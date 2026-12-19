@@ -61,47 +61,19 @@ theorem exists_pf_pos_zero_approximation
       (∀ k, IsPolyaFreqSeq (a k)) ∧
       (∀ k, 0 < a k 0) ∧
       ∀ n, Tendsto (fun k => a k n) atTop (𝓝 (f n)) := by
-  have hexists : ∃ n, f n ≠ 0 := by
-    by_contra h
-    apply hfn
-    funext n
-    exact not_ne_iff.mp ((not_exists.mp h) n)
-  let r : ℕ := Nat.find hexists
-  let u : ℕ → ℝ := fun n => f (n + r)
-  let ε : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
-  let a : ℕ → ℕ → ℝ := fun k => regularizedSequence r u (ε k)
-  have hrne : f r ≠ 0 := Nat.find_spec hexists
-  have hrpos : 0 < f r :=
-    lt_of_le_of_ne (hf.nonneg r) (Ne.symm hrne)
-  have hzero : ∀ k < r, f k = 0 := by
-    intro k hk
-    by_contra hk0
-    exact (Nat.not_lt_of_ge (Nat.find_min' hexists hk0)) hk
-  have hu_pf : IsPolyaFreqSeq u := hf.tail_of_zeros r hzero
-  have hu0pos : 0 < u 0 := by simpa [u] using hrpos
-  have hf_eq : f = fun n => if r ≤ n then u (n - r) else 0 := by
-    funext n
-    by_cases hrn : r ≤ n
-    · rw [ite_eq_left hrn]
-      simp [u, Nat.sub_add_cancel hrn]
-    · rw [ite_eq_right hrn]
-      exact hzero n (Nat.lt_of_not_ge hrn)
-  have hεpos : ∀ k, 0 < ε k := by
-    intro k
-    dsimp [ε]
-    positivity
-  have hεlim : Tendsto ε atTop (𝓝 0) := by
-    simpa [ε] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have ha_pf : ∀ k, IsPolyaFreqSeq (a k) :=
-    fun k => regularizedSequence_isPolyaFreqSeq hu_pf r (le_of_lt (hεpos k))
-  have ha0pos : ∀ k, 0 < a k 0 :=
-    fun k => regularizedSequence_zero_pos (hεpos k) hu0pos
-  have halim : ∀ n, Tendsto (fun k => a k n) atTop (𝓝 (f n)) := by
-    intro n
-    rw [hf_eq]
-    simpa [a] using tendsto_regularizedSequence hεlim r u n
-  exact ⟨a, ha_pf, ha0pos, halim⟩
+  obtain ⟨r, hrne, hzero⟩ : ∃ r, f r ≠ 0 ∧ ∀ k < r, f k = 0 :=
+    let hex := Function.ne_iff.1 hfn
+    ⟨Nat.find hex, Nat.find_spec hex, fun k hk => not_not.1 (Nat.find_min hex hk)⟩
+  have hεpos : ∀ k : ℕ, (0 : ℝ) < 1 / ((k : ℝ) + 1) := fun k => by positivity
+  refine ⟨fun k => regularizedSequence r (fun n => f (n + r)) (1 / ((k : ℝ) + 1)),
+    fun k => regularizedSequence_isPolyaFreqSeq (hf.tail_of_zeros r hzero) r (hεpos k).le,
+    fun k => regularizedSequence_zero_pos (hεpos k)
+      (by simpa using lt_of_le_of_ne (hf.nonneg r) hrne.symm), fun n => ?_⟩
+  convert tendsto_regularizedSequence (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)) r
+    (fun n => f (n + r)) n using 2
+  by_cases hrn : r ≤ n
+  · simp [hrn, Nat.sub_add_cancel hrn]
+  · simp [hrn, hzero n (by lia)]
 
 /-- Every PF sequence, including the zero sequence, is a coefficientwise limit
 of PF sequences with positive zeroth coefficient. -/

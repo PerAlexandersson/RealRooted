@@ -81,47 +81,31 @@ theorem exists_perturbationA_le_of_sum_le (hs : 2 ≤ s)
   have hs' : (2 : ℝ) ≤ s := by exact_mod_cast hs
   have hs1 : (0 : ℝ) < (s : ℝ) - 1 := by linarith
   set q : ℝ := (s : ℝ) / (s - 1) with hqdef
-  have hq1 : 1 < q := by rw [hqdef, lt_div_iff₀ hs1]; linarith
+  have hq1 : 1 < q := (one_lt_div hs1).2 (by linarith)
   set R : ℝ := Real.sqrt q with hRdef
   have hR1 : 1 < R := by rw [hRdef]; exact Real.lt_sqrt_of_sq_lt (by simpa using hq1)
   have hR2 : R ^ 2 = q := Real.sq_sqrt (by linarith)
   have hkey := rpow_mul_sqrt_pow hs
   rw [← hqdef, ← hRdef] at hkey
-  set S : ℝ := ∑ j ∈ Finset.Icc 2 s, (j : ℝ) * |c j| with hSdef
-  have hSR : S * R ^ (s + 1) ≤ 1 / (s - 1) := by
-    calc S * R ^ (s + 1) ≤ 1 / s * (1 - 1 / (s : ℝ)) ^ (((s : ℝ) - 1) / 2) * R ^ (s + 1) :=
-          mul_le_mul_of_nonneg_right hS (by positivity)
-      _ = 1 / s * q := by rw [mul_assoc, hkey]
-      _ = 1 / (s - 1) := by rw [hqdef]; field_simp
-  refine ⟨R, hR1, ?_, ?_⟩
-  · calc perturbationA s c R ≤ ∑ j ∈ Finset.Icc 2 s, (j : ℝ) * |c j| * R ^ (s + 1) := by
-          unfold perturbationA
-          refine Finset.sum_le_sum fun j hj => ?_
-          have := (Finset.mem_Icc.mp hj).2
-          have h0 : (0 : ℝ) ≤ j * |c j| := by positivity
-          exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR1.le (by lia)) h0
-      _ = S * R ^ (s + 1) := by rw [hSdef, Finset.sum_mul]
-      _ ≤ 1 / (s - 1) := hSR
-      _ = R ^ 2 - 1 := by rw [hR2, hqdef]; field_simp; ring
-  · calc perturbationB s c R ≤ ∑ j ∈ Finset.Icc 2 s, ((s : ℝ) - 1) * ((j : ℝ) * |c j|) *
-            R ^ (s + 1) := by
-          unfold perturbationB
-          refine Finset.sum_le_sum fun j hj => ?_
-          have hj2 := Finset.mem_Icc.mp hj
-          have hjs : (j : ℝ) ≤ s := by exact_mod_cast hj2.2
-          have h0 : (0 : ℝ) ≤ (j : ℝ) * |c j| := by positivity
-          have h1 : (j : ℝ) * (j - 1) * |c j| ≤ ((s : ℝ) - 1) * ((j : ℝ) * |c j|) := by
-            have : (0 : ℝ) ≤ ((s : ℝ) - j) * ((j : ℝ) * |c j|) := mul_nonneg (by linarith) h0
-            nlinarith
-          calc (j : ℝ) * (j - 1) * |c j| * R ^ (j + 1)
-              ≤ ((s : ℝ) - 1) * ((j : ℝ) * |c j|) * R ^ (j + 1) := by gcongr
-            _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR1.le (by lia))
-              (mul_nonneg hs1.le h0)
-      _ = ((s : ℝ) - 1) * (S * R ^ (s + 1)) := by
-          rw [hSdef, Finset.sum_mul, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun j _ => by ring
-      _ ≤ ((s : ℝ) - 1) * (1 / (s - 1)) := mul_le_mul_of_nonneg_left hSR hs1.le
-      _ = 1 := by field_simp
+  have hSR : ∑ j ∈ Finset.Icc 2 s, (j : ℝ) * |c j| * R ^ (s + 1) ≤ 1 / (s - 1) := by
+    rw [← Finset.sum_mul]
+    exact (mul_le_mul_of_nonneg_right hS (by positivity)).trans_eq
+      (by rw [mul_assoc, hkey, hqdef]; field_simp)
+  have hB := mul_le_mul_of_nonneg_left hSR hs1.le
+  rw [Finset.mul_sum] at hB
+  unfold perturbationA perturbationB
+  refine ⟨R, hR1, le_trans (Finset.sum_le_sum fun j hj => ?_) (hSR.trans_eq ?_),
+    le_trans (Finset.sum_le_sum fun j hj => ?_) (hB.trans_eq (by field_simp))⟩
+  · have := (Finset.mem_Icc.mp hj).2
+    gcongr
+    exact hR1.le
+  · rw [hR2, hqdef]; field_simp; ring
+  · have := (Finset.mem_Icc.mp hj).2
+    have hjs : (j : ℝ) ≤ s := by exact_mod_cast this
+    have := mul_le_mul_of_nonneg_left (mul_le_mul (sub_le_sub_right hjs 1)
+      (pow_le_pow_right₀ hR1.le (by lia : j + 1 ≤ s + 1)) (pow_pos (by linarith) _).le hs1.le)
+      (by positivity : (0 : ℝ) ≤ j * |c j|)
+    linarith
 
 theorem splits_row_of_sum_le (hs : 2 ≤ s)
     (hS : ∑ j ∈ Finset.Icc 2 s, (j : ℝ) * |c j| ≤ 1 / s * (1 - 1 / (s : ℝ)) ^ (((s : ℝ) - 1) / 2))

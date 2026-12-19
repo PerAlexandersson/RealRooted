@@ -27,48 +27,30 @@ theorem exists_interval_of_continuousOn_crossing {f : ℝ → ℝ} {A B L U : �
     (hA : f A < L) (hB : U < f B) :
     ∃ x y, x < y ∧ Icc x y ⊆ Icc A B ∧ f x = L ∧ f y = U ∧
       ∀ t ∈ Ioo x y, f t ∈ Ioo L U := by
-  let upper := Icc A B ∩ f ⁻¹' {U}
-  have hupper_closed : IsClosed upper :=
-    hf.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
-  have hupper_compact : IsCompact upper :=
-    isCompact_Icc.of_isClosed_subset hupper_closed inter_subset_left
-  have hupper_nonempty : upper.Nonempty := by
-    obtain ⟨t, ht, he⟩ := intermediate_value_Icc hAB hf ⟨hA.le.trans hLU.le, hB.le⟩
-    exact ⟨t, ht, he⟩
-  obtain ⟨y, hy⟩ := hupper_compact.exists_isLeast hupper_nonempty
-  have hyAB : y ∈ Icc A B := hy.1.1
+  have hcomp : ∀ {a b : ℝ} (v : ℝ), ContinuousOn f (Icc a b) → IsCompact (Icc a b ∩ f ⁻¹' {v}) :=
+    fun v h => isCompact_Icc.of_isClosed_subset
+      (h.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton) inter_subset_left
+  obtain ⟨y, hy⟩ := (hcomp U hf).exists_isLeast
+    (intermediate_value_Icc hAB hf ⟨(hA.trans hLU).le, hB.le⟩)
   have hfy : f y = U := hy.1.2
-  have hbelow {t : ℝ} (ht : t ∈ Icc A B) (hty : t < y) : f t < U := by
-    by_contra he
-    obtain ⟨z, hz, hfz⟩ := intermediate_value_Icc ht.1
-      (hf.mono (Icc_subset_Icc le_rfl ht.2)) ⟨hA.le.trans hLU.le, le_of_not_gt he⟩
-    have hyz := hy.2 (show z ∈ upper from ⟨⟨hz.1, hz.2.trans ht.2⟩, hfz⟩)
-    linarith [hz.2]
-  let lower := Icc A y ∩ f ⁻¹' {L}
-  have hlower_cont : ContinuousOn f (Icc A y) :=
-    hf.mono (Icc_subset_Icc le_rfl hyAB.2)
-  have hlower_closed : IsClosed lower :=
-    hlower_cont.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
-  have hlower_compact : IsCompact lower :=
-    isCompact_Icc.of_isClosed_subset hlower_closed inter_subset_left
-  have hlower_nonempty : lower.Nonempty := by
-    obtain ⟨t, ht, he⟩ := intermediate_value_Icc hyAB.1 hlower_cont
-      ⟨hA.le, by rw [hfy]; exact hLU.le⟩
-    exact ⟨t, ht, he⟩
-  obtain ⟨x, hx⟩ := hlower_compact.exists_isGreatest hlower_nonempty
-  have hxAy : x ∈ Icc A y := hx.1.1
+  have hlow := hf.mono (Icc_subset_Icc le_rfl hy.1.1.2)
+  obtain ⟨x, hx⟩ := (hcomp L hlow).exists_isGreatest
+    (intermediate_value_Icc hy.1.1.1 hlow ⟨hA.le, hLU.le.trans hfy.ge⟩)
   have hfx : f x = L := hx.1.2
-  have hxy : x < y := hxAy.2.lt_of_ne (by intro he; rw [he, hfy] at hfx; linarith)
-  refine ⟨x, y, hxy, Icc_subset_Icc hxAy.1 hyAB.2, hfx, hfy, ?_⟩
-  intro t ht
-  refine ⟨?_, hbelow ⟨hxAy.1.trans ht.1.le, ht.2.le.trans hyAB.2⟩ ht.2⟩
-  by_contra he
-  obtain ⟨z, hz, hfz⟩ := intermediate_value_Icc ht.2.le
-    (hlower_cont.mono (Icc_subset_Icc (hxAy.1.trans ht.1.le) le_rfl))
-    ⟨le_of_not_gt he, by rw [hfy]; exact hLU.le⟩
-  have hzx := hx.2 (show z ∈ lower from
-    ⟨⟨(hxAy.1.trans ht.1.le).trans hz.1, hz.2⟩, hfz⟩)
-  linarith [hz.1, ht.1]
+  refine ⟨x, y, hx.1.1.2.lt_of_ne (by rintro rfl; linarith),
+    Icc_subset_Icc hx.1.1.1 hy.1.1.2, hfx, hfy, fun t ht => ⟨?_, ?_⟩⟩
+  · by_contra he
+    obtain ⟨z, hz, hfz⟩ := intermediate_value_Icc ht.2.le
+      (hlow.mono (Icc_subset_Icc (hx.1.1.1.trans ht.1.le) le_rfl))
+      ⟨le_of_not_gt he, hLU.le.trans hfy.ge⟩
+    linarith [hx.2 (show z ∈ Icc A y ∩ f ⁻¹' {L} from
+      ⟨⟨(hx.1.1.1.trans ht.1.le).trans hz.1, hz.2⟩, hfz⟩), hz.1, ht.1]
+  · by_contra he
+    obtain ⟨z, hz, hfz⟩ := intermediate_value_Icc (hx.1.1.1.trans ht.1.le)
+      (hf.mono (Icc_subset_Icc le_rfl (ht.2.le.trans hy.1.1.2)))
+      ⟨(hA.trans hLU).le, le_of_not_gt he⟩
+    linarith [hy.2 (show z ∈ Icc A B ∩ f ⁻¹' {U} from
+      ⟨⟨hz.1, hz.2.trans (ht.2.le.trans hy.1.1.2)⟩, hfz⟩), hz.2, ht.2]
 
 /-- The continuous phase taking values in the lower semicircle. -/
 noncomputable def lowerPhase (z : ℂ) : ℝ := -Real.arccos (z.re / ‖z‖)

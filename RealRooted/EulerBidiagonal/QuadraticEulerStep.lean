@@ -435,41 +435,21 @@ theorem exists_comparison_roots_with_last
       (ss ++ [σ]).Pairwise (· < ·) := by
   obtain ⟨ss, hlen, hint, hroots, hss⟩ :=
     exists_inner_comparison_roots κ a b v q rs hκ hq hrs_sorted hrs_eq
-  have hr_mem_roots : r ∈ q.roots := by
-    rw [← hrs_eq]
-    exact Multiset.mem_coe.mpr hr_mem
-  have hneg := generalComparison_eval_neg_at_last_root κ a b v q rs r hκ hq
-    hrs_sorted hrs_eq hr_mem hr_last hr_neg
-  have hzero := generalComparison_eval_zero_pos κ a b v q hκ ha hb hq
-  obtain ⟨σ, hrσ, hσ0, hσroot⟩ := exists_last_comparison_root κ a b v q r
-    hκ hq hr_mem_roots (by
-      intro x hx
-      have hx' : x ∈ (↑rs : Multiset ℝ) := by rwa [hrs_eq]
-      exact hr_last x (Multiset.mem_coe.mp hx'))
-    hr_neg hzero hneg
-  have hrsσ : ∀ x ∈ rs, x ≤ σ := by exact fun x hx => (hr_last x hx).trans (le_of_lt hrσ)
-  have hrs_ne : rs ≠ [] := by
-    intro hrs_nil
-    subst rs
-    simp at hr_mem
-  have hint' := listInterlaces_append_endpoint hint hrs_ne hrsσ (le_of_lt hσ0)
-  have hcross : ∀ s ∈ ss, s < σ := by
-    intro s hs
-    have hle : s ≤ r := listInterlaces_left_le_of_right_le hint
-      (fun x hx => hr_last x hx) s hs
-    exact hle.trans_lt hrσ
-  have hpair : (ss ++ [σ]).Pairwise (· < ·) := by
-    apply List.pairwise_append.mpr
-    refine ⟨hss, by simp, ?_⟩
-    intro s hs t ht
-    simp only [List.mem_singleton.mp ht]
-    exact hcross s hs
-  refine ⟨ss, σ, hlen, hint', ?_, hpair⟩
-  intro s hs
-  simp only [List.mem_append, List.mem_singleton] at hs
-  rcases hs with hs | rfl
-  · exact hroots s hs
-  · exact hσroot
+  obtain ⟨σ, hrσ, hσ0, hσroot⟩ := exists_last_comparison_root κ a b v q r hκ hq
+    (hrs_eq ▸ Multiset.mem_coe.mpr hr_mem)
+    (fun x hx => hr_last x (Multiset.mem_coe.mp (hrs_eq.symm ▸ hx))) hr_neg
+    (generalComparison_eval_zero_pos κ a b v q hκ ha hb hq)
+    (generalComparison_eval_neg_at_last_root κ a b v q rs r hκ hq hrs_sorted hrs_eq hr_mem
+      hr_last hr_neg)
+  refine ⟨ss, σ, hlen, listInterlaces_append_endpoint hint (List.ne_nil_of_mem hr_mem)
+    (fun x hx => (hr_last x hx).trans hrσ.le) hσ0.le, fun s hs => ?_,
+    List.pairwise_append.mpr ⟨hss, by simp, fun s hs t ht => ?_⟩⟩
+  · rcases List.mem_append.1 hs with hs | hs
+    · exact hroots s hs
+    · rw [List.mem_singleton.1 hs]
+      exact hσroot
+  · rw [List.mem_singleton.1 ht]
+    exact (listInterlaces_left_le_of_right_le hint hr_last s hs).trans_lt hrσ
 
 theorem generalStep_natDegree_and_leadingCoeff
     (κ a b u v : ℝ) (q : ℝ[X]) (m : ℕ)

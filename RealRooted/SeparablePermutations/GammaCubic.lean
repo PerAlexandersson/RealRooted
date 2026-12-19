@@ -272,45 +272,32 @@ private theorem exists_series_gammaPolynomial : ∃ G : (Polynomial ℝ)⟦X⟧,
         ((N + 1 - k).choose k : ℝ) / (N + 1 - k : ℕ) * coeff (N - k) (Fk k) else 0 := by
   obtain ⟨J, hJ, hJ0, hJc⟩ := exists_series_cubic
   have hcJ : ∀ m k : ℕ, coeff k (coeff (m + 1) J) =
-      ((m + 1).choose k : ℝ) / (m + 1 : ℕ) * coeff m (Fk k) := by
-    intro m k
+      ((m + 1).choose k : ℝ) / (m + 1 : ℕ) * coeff m (Fk k) := fun m k => by
     have := congrArg (coeff k) (hJc m)
     rw [coeff_coeff_geom_sq_mul_phiS_pow, show ((m : Q) + 1) = C ((m : ℝ) + 1) by simp,
       coeff_C_mul] at this
     rw [div_mul_eq_mul_div, eq_div_iff (by positivity), ← this]
     push_cast
     ring
-  refine ⟨X * seriesDiagonal J, ?_, ?_, ?_, ?_⟩
-  · have e : J = 1 + X * J + C sA * X * J ^ 2 + C sA * X * J ^ 3 := by linear_combination hJ
-    have := congrArg seriesDiagonalHom e
-    simp only [map_add, map_mul, map_pow, map_one, seriesDiagonalHom_X, sA,
+  refine ⟨X * seriesDiagonal J, ?_, by simp, ?_, fun N k => ?_⟩
+  · have := congrArg seriesDiagonalHom hJ
+    simp only [map_sub, map_add, map_mul, map_pow, map_one, seriesDiagonalHom_X, sA,
       seriesDiagonalHom_C_X] at this
     rw [show seriesDiagonalHom J = seriesDiagonal J from rfl] at this
-    conv_lhs => rw [this]
-    ring
-  · simp
+    linear_combination X * this
   · rw [coeff_succ_X_mul]
     ext k
     rw [coeff_seriesDiagonal, Polynomial.coeff_one]
-    rcases k with _ | k
-    · rw [ite_eq_left le_rfl, Nat.sub_self, coeff_zero_eq_constantCoeff_apply (R := Q) J, hJ0]
-      simp
-    · simp
-  · intro N k
-    rw [coeff_succ_X_mul, coeff_seriesDiagonal]
-    by_cases hk : k ≤ N + 1
-    · rw [ite_eq_left hk]
-      by_cases h2 : 2 * k ≤ N + 1
-      · rw [ite_eq_left h2]
-        obtain ⟨m, hm⟩ : ∃ m, N + 1 - k = m + 1 := ⟨N - k, by lia⟩
-        rw [hm, hcJ, show N - k = m by lia]
-      · rw [ite_eq_right h2]
-        rcases hm : N + 1 - k with _ | m
-        · rw [coeff_zero_eq_constantCoeff_apply (R := Q) J, hJ0, coeff_one,
-            ite_eq_right (by lia)]
-        · rw [hcJ, Nat.choose_eq_zero_of_lt (by lia)]
-          simp
-    · rw [ite_eq_right hk, ite_eq_right (by lia)]
+    rcases k with _ | k <;> simp [coeff_zero_eq_constantCoeff_apply, hJ0]
+  · rw [coeff_succ_X_mul, coeff_seriesDiagonal]
+    rcases hm : N + 1 - k with _ | m
+    · simp [coeff_zero_eq_constantCoeff_apply, hJ0, coeff_one, show k ≠ 0 by lia]
+    · split_ifs with h1 h2
+      · rw [hcJ, show N - k = m by lia]
+      · rw [hcJ, Nat.choose_eq_zero_of_lt (by lia)]
+        simp
+      · lia
+      · rfl
 
 end RealRooted.SeparablePermutations.GammaCubic
 

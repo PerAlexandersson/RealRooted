@@ -44,48 +44,26 @@ theorem hessenbergSeries_parityBlock_natAdd_zero (A : Matrix (Fin (n + 1)) (Fin 
     (hrow : ∀ ⦃i j : Fin (n + 1)⦄, i ≤ j → A i j = A j j) :
     hessenbergSeries (n := n + 1 + n) (parityBlock A) (parityIndex n) =
       hessenbergCoeffs (hessenbergDet A) * hessenbergSeries (n := n + 1 + n) (parityBlock A) 0 := by
-  have hrowB : ∀ ⦃i j : Fin (n + 1 + (n + 1))⦄, i ≤ j →
-      parityBlock A i j = parityBlock A j j :=
-    fun i j h => parityBlock_row_eq hrow h
   set S := hessenbergSeries (n := n + 1 + n) (parityBlock A) with hS
-  have hmul := hessenbergSeries_mulVec (n := n + 1 + n) (parityBlock A) hrowB
-  -- the row relation, split into the two blocks of columns
-  have hsplit : ∀ i, S i + PowerSeries.X *
-      (∑ j : Fin (n + 1), hessenbergEmbed (parityBlock A i (Fin.castAdd (n + 1) j) -
-          parityBlock A (Fin.castAdd (n + 1) j) (Fin.castAdd (n + 1) j)) *
-        S (Fin.castAdd (n + 1) j) +
-      ∑ j : Fin (n + 1), hessenbergEmbed (parityBlock A i (Fin.natAdd (n + 1) j) -
-          parityBlock A (Fin.natAdd (n + 1) j) (Fin.natAdd (n + 1) j)) *
-        S (Fin.natAdd (n + 1) j)) = S 0 := fun i => by
-    rw [← Fin.sum_univ_add (fun j =>
-      hessenbergEmbed (parityBlock A i j - parityBlock A j j) * S j)]
-    exact hmul i
+  have hmul : ∀ i : Fin (n + 1 + (n + 1)), S i + PowerSeries.X *
+      ∑ j, hessenbergEmbed (parityBlock A i j - parityBlock A j j) * S j = S 0 :=
+    hessenbergSeries_mulVec (n := n + 1 + n) (parityBlock A) fun i j h => parityBlock_row_eq hrow h
   have hdiag (j : Fin (n + 1)) : A 0 j = A j j := hrow (Fin.zero_le j)
-  -- the top block solves the triangular system of `A`
-  have hT : ∀ i, (fun j => S (Fin.castAdd (n + 1) j)) i + PowerSeries.X *
-      ∑ j, hessenbergEmbed (A i j - A j j) * (fun j => S (Fin.castAdd (n + 1) j)) j =
-        (fun j => S (Fin.castAdd (n + 1) j)) 0 := fun i => by
-    have h := hsplit (Fin.castAdd (n + 1) i)
+  have hkey := X_mul_sum_diag_mul_eq A hrow (fun j => S (Fin.castAdd (n + 1) j)) fun i => by
+    have h := hmul (Fin.castAdd (n + 1) i)
+    rw [Fin.sum_univ_add] at h
     simp only [parityBlock_castAdd_castAdd, parityBlock_castAdd_natAdd,
-      parityBlock_natAdd_natAdd, hdiag, sub_self, map_zero, zero_mul,
-      Finset.sum_const_zero, add_zero] at h
+      parityBlock_natAdd_natAdd, hdiag, sub_self, map_zero, zero_mul, Finset.sum_const_zero,
+      add_zero] at h
     exact h
-  have hkey := X_mul_sum_diag_mul_eq A hrow (fun j => S (Fin.castAdd (n + 1) j)) hT
-  have h := hsplit (Fin.natAdd (n + 1) (0 : Fin (n + 1)))
-  have hneg : ∑ j : Fin (n + 1), hessenbergEmbed (parityBlock A
-        (Fin.natAdd (n + 1) (0 : Fin (n + 1))) (Fin.castAdd (n + 1) j) -
-        parityBlock A (Fin.castAdd (n + 1) j) (Fin.castAdd (n + 1) j)) *
-      S (Fin.castAdd (n + 1) j) =
-        -∑ j, hessenbergEmbed (A j j) * S (Fin.castAdd (n + 1) j) := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [parityBlock_natAdd_castAdd, parityBlock_castAdd_castAdd, zero_sub, map_neg, neg_mul]
-  rw [hneg] at h
-  simp only [parityBlock_natAdd_natAdd, hdiag, sub_self, map_zero, zero_mul,
-    Finset.sum_const_zero, add_zero] at h
+  have h := hmul (Fin.natAdd (n + 1) (0 : Fin (n + 1)))
+  rw [Fin.sum_univ_add] at h
+  simp only [parityBlock_natAdd_castAdd, parityBlock_castAdd_castAdd,
+    parityBlock_natAdd_natAdd, hdiag, sub_self, map_zero, zero_mul, Finset.sum_const_zero,
+    add_zero, zero_sub, map_neg, neg_mul, Finset.sum_neg_distrib] at h
+  change S (Fin.natAdd (n + 1) (0 : Fin (n + 1))) = _
   have hc : S (Fin.castAdd (n + 1) (0 : Fin (n + 1))) = S 0 := rfl
   rw [hc] at hkey
-  change S (Fin.natAdd (n + 1) (0 : Fin (n + 1))) = _
   linear_combination h + hkey
 
 /-! ### The rows -/
