@@ -73,40 +73,25 @@ private theorem isRealRootedIn_map_of_move_root {J S : Set ℝ} (hJ : J.OrdConne
   let ε : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1)
   let r : ℕ → ℝ := fun k ↦ c + ε k * (a - c)
   have hepos (k : ℕ) : 0 < ε k := by dsimp [ε]; positivity
-  have hele (k : ℕ) : ε k ≤ 1 := by
-    dsimp [ε]
-    exact (div_le_one (by positivity)).mpr (by have := Nat.cast_nonneg (α := ℝ) k; linarith)
-  have hrJ (k : ℕ) : r k ∈ J := by
-    have h := hJ.convex hcJ haJ (sub_nonneg.mpr (hele k)) (hepos k).le
-      (sub_add_cancel 1 (ε k))
-    convert h using 1
-    dsimp [r]
-    ring
-  have hrc (k : ℕ) : r k ≠ c := by
-    dsimp [r]
-    intro h
-    have h0 : ε k * (a - c) = 0 := by linarith
-    exact hac (sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left (hepos k).ne'))
+  have hrJ (k : ℕ) : r k ∈ J :=
+    hJ.convex.add_smul_sub_mem hcJ haJ ⟨(hepos k).le,
+      div_le_one_of_le₀ (le_add_of_nonneg_left k.cast_nonneg) (by positivity)⟩
+  have hrc (k : ℕ) : r k ≠ c := by simp [r, ε, hac, sub_eq_zero, Nat.cast_add_one_ne_zero]
   let P : ℕ → ℝ[X] := fun k ↦ (X - C (r k)) * q
   have hPm (k : ℕ) : (P k).Monic := (monic_X_sub_C _).mul hqm
   have hPJ (k : ℕ) : IsRealRootedIn J (P k) := (IsRealRootedIn.X_sub_C (hrJ k)).mul hq
   have hPd (k : ℕ) : (P k).natDegree = n := by
-    change ((X - C (r k)) * q).natDegree = n
-    rw [natDegree_mul (X_sub_C_ne_zero _) hq.ne_zero, natDegree_X_sub_C]
+    simp only [P, natDegree_mul (X_sub_C_ne_zero _) hq.ne_zero, natDegree_X_sub_C]
     lia
   have hPS (k : ℕ) : IsRealRootedIn S (T (P k)) := by
     rcases ha with hqzero | hsign
     · exact hzero (r k) (hrJ k) (hrc k) hqzero
-    · apply hpos (P k) (hPm k) (hPJ k) (hPd k)
-      have hprod := mul_pos (hepos k) hsign
-      simpa only [P, eval_mul, eval_sub, eval_X, eval_C] using
-        (show 0 < (c - r k) * q.eval c by dsimp [r]; nlinarith [hprod])
+    · refine hpos (P k) (hPm k) (hPJ k) (hPd k) ?_
+      simp only [P, r, eval_mul, eval_sub, eval_X, eval_C]
+      nlinarith [mul_pos (hepos k) hsign]
   have hlin (k : ℕ) : T (P k) = T p + C (c - r k) * T q := by
-    have hid : P k = p + C (c - r k) * q := by
-      rw [← hfact, map_sub]
-      dsimp [P]
-      ring
-    rw [hid, map_add, linearMap_C_mul]
+    rw [show P k = p + C (c - r k) * q by rw [← hfact]; simp only [P, C_sub]; ring, map_add,
+      linearMap_C_mul]
   have hrLim : Tendsto r atTop (𝓝 c) := by
     simpa only [r, ε, zero_mul, add_zero] using tendsto_const_nhds.add
       ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).mul_const (a - c))

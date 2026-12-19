@@ -208,53 +208,39 @@ theorem isPFPolynomial_map_and_strictInterl_of_rational_substitution_rule
     IsPFPolynomial (T p) ∧
       ∀ r : ℝ, 0 < r → StrictInterl (T p) (T ((X + C r) * p)) := by
   classical
-  have hpne : p ≠ 0 := by
-    intro h
-    simp only [h, coeff_zero, lt_self_iff_false] at hp0
+  have hpne : p ≠ 0 := by rintro rfl; simp at hp0
   have hlc : 0 < p.leadingCoeff := hp.hasNonnegCoeffs.pos_leadingCoeff hpne
   obtain ⟨z, hz, hfac⟩ := hp.splits.exists_fin_eq_C_mul_prod
-  have hroots (i : Fin p.natDegree) : 0 < -z i := by
-    have hmem : z i ∈ p.roots := by
-      rw [← hz]
-      exact Multiset.mem_map.mpr ⟨i, by simp, rfl⟩
-    exact neg_pos.mpr
-      (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs hp0.ne' _ hmem)
+  have hroots (i : Fin p.natDegree) : 0 < -z i :=
+    neg_pos.mpr (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs hp0.ne' _
+      (by rw [← hz]; exact Multiset.mem_map.mpr ⟨i, by simp, rfl⟩))
   have hfac' : p = C p.leadingCoeff * ∏ i : Fin p.natDegree, (X + C (-z i)) := by
     simpa only [sub_eq_add_neg, map_neg] using hfac
-  have hmap : T p = C p.leadingCoeff * T (∏ i : Fin p.natDegree, (X + C (-z i))) := by
+  have hTp (u : ℝ[X]) : T (u * p) =
+      C p.leadingCoeff * T (u * ∏ i : Fin p.natDegree, (X + C (-z i))) := by
+    rw [← Polynomial.linearMap_C_mul]
+    congr 1
     conv_lhs => rw [hfac']
-    rw [Polynomial.linearMap_C_mul]
+    ring
+  have hmap : T p = C p.leadingCoeff * T (∏ i : Fin p.natDegree, (X + C (-z i))) := by
+    simpa using hTp 1
   constructor
   · rw [hmap]
     exact (interl_map_prod_erase_of_rational_substitution_rule T hb hl hd hTnn hTc hT1 hstep
       Finset.univ (fun i : Fin p.natDegree => -z i) (fun i _ => hroots i)).1.const_mul hlc
   · intro r hr
     let v : Option (Fin p.natDegree) → ℝ := fun i => i.elim r (fun i => -z i)
-    have hv : ∀ i ∈ (Finset.univ : Finset (Option (Fin p.natDegree))), 0 < v i := by
-      intro i _
-      cases i with
-      | none => exact hr
-      | some z => exact hroots z
     have H := (interl_map_prod_erase_of_rational_substitution_rule T hb hl hd hTnn hTc hT1 hstep
-      Finset.univ v hv).2 none (Finset.mem_univ _)
+      Finset.univ v (fun i _ => by cases i with
+        | none => exact hr
+        | some z => exact hroots z)).2 none (Finset.mem_univ _)
     have hprod : (∏ i : Option (Fin p.natDegree), (X + C (v i))) =
         (X + C r) * ∏ i : Fin p.natDegree, (X + C (-z i)) := by
       simp only [Fintype.prod_option, v, Option.elim_none, Option.elim_some]
-    have hdel : (∏ i ∈ (Finset.univ : Finset (Option (Fin p.natDegree))).erase none,
-        (X + C (v i))) = ∏ i : Fin p.natDegree, (X + C (-z i)) := by
-      apply mul_left_cancel₀ (Polynomial.X_add_C_ne_zero r)
-      exact (Finset.mul_prod_erase Finset.univ
-        (fun i : Option (Fin p.natDegree) => X + C (v i))
-        (Finset.mem_univ none)).trans hprod
-    rw [hprod, hdel] at H
-    have hmap' : T ((X + C r) * p) = C p.leadingCoeff *
-        T ((X + C r) * ∏ i : Fin p.natDegree, (X + C (-z i))) := by
-      conv_lhs => rw [hfac']
-      rw [show (X + C r) * (C p.leadingCoeff *
-        ∏ i : Fin p.natDegree, (X + C (-z i))) = C p.leadingCoeff *
-          ((X + C r) * ∏ i : Fin p.natDegree, (X + C (-z i))) by ring,
-        Polynomial.linearMap_C_mul]
-    rw [hmap, hmap']
+    rw [hprod, mul_left_cancel₀ (Polynomial.X_add_C_ne_zero r)
+      ((Finset.mul_prod_erase Finset.univ (fun i : Option (Fin p.natDegree) => X + C (v i))
+        (Finset.mem_univ none)).trans hprod)] at H
+    rw [hmap, hTp]
     exact (H.C_mul_left hlc.ne').C_mul_right hlc.ne'
 
 /-- The rational substitution product rule preserves the PF cone, including zero

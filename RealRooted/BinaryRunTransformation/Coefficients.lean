@@ -346,59 +346,25 @@ theorem coeff_comp_binaryRunPolynomial_all
   · subst k
     rw [coeff_zero_comp_binaryRunPolynomial n m hm0 hm]
     simp
-  have hk0' : 0 < k := Nat.pos_of_ne_zero hk0
-  by_cases hk : k ≤ m
-  · by_cases hkA : k ≤ n + 1 - m
-    · rw [coeff_comp_binaryRunPolynomial_pos n m k hm0 hm hk hkA hk0']
-      have hkn : k ≤ n := hk.trans hm
-      have hnm : (Nat.choose n m : ℝ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (Nat.choose_pos hm).ne'
-      have hnk : (Nat.choose n k : ℝ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (Nat.choose_pos hkn).ne'
-      have hmul := Nat.choose_mul (n := n) (k := m) (s := k) hk
-      have hmulR : (Nat.choose n m : ℝ) * (Nat.choose m k : ℝ) =
-          (Nat.choose n k : ℝ) *
-            (Nat.choose (n - k) (m - k) : ℝ) := by
-        exact_mod_cast hmul
-      field_simp
-      calc
-        (Nat.choose (n + 1 - m) k : ℝ) *
-              (Nat.choose (n - k) (m - k) : ℝ) *
-              (Nat.choose n k : ℝ) =
-            (Nat.choose (n + 1 - m) k : ℝ) *
-              ((Nat.choose n k : ℝ) *
-                (Nat.choose (n - k) (m - k) : ℝ)) := by ring
-        _ = (Nat.choose (n + 1 - m) k : ℝ) *
-              ((Nat.choose n m : ℝ) * (Nat.choose m k : ℝ)) := by
-            rw [← hmulR]
-        _ = (Nat.choose (n + 1 - m) k : ℝ) *
-              (Nat.choose n m : ℝ) * (Nat.choose m k : ℝ) := by ring
-    · have hkAlt : n + 1 - m < k := Nat.lt_of_not_ge hkA
-      rw [coeff_comp_binaryRunPolynomial n m k hm0,
-        Nat.choose_eq_zero_of_lt hkAlt]
-      simp only [Nat.cast_zero, mul_zero, zero_div]
-      apply Finset.sum_eq_zero
-      intro r hr
-      by_cases hrk : r < k
-      · rw [Nat.choose_eq_zero_of_lt hrk]
-        simp
-      · have hAr : n + 1 - m < r :=
-          lt_of_lt_of_le hkAlt (Nat.le_of_not_gt hrk)
-        rw [Nat.choose_eq_zero_of_lt hAr]
-        simp
-  · have hmkt : m < k := Nat.lt_of_not_ge hk
-    rw [coeff_comp_binaryRunPolynomial n m k hm0,
-      Nat.choose_eq_zero_of_lt hmkt]
-    simp only [Nat.cast_zero, zero_mul, zero_div]
-    apply Finset.sum_eq_zero
-    intro r hr
-    by_cases hrk : r < k
-    · rw [Nat.choose_eq_zero_of_lt hrk]
-      simp
-    · have hmr : m < r := lt_of_lt_of_le hmkt (Nat.le_of_not_gt hrk)
-      have hidx : m - 1 < r - 1 := by lia
-      rw [Nat.choose_eq_zero_of_lt hidx]
-      simp
+  by_cases hk : k ≤ m ∧ k ≤ n + 1 - m
+  · rw [coeff_comp_binaryRunPolynomial_pos n m k hm0 hm hk.1 hk.2 (Nat.pos_of_ne_zero hk0),
+      div_eq_div_iff (Nat.cast_ne_zero.2 (Nat.choose_pos hm).ne')
+        (Nat.cast_ne_zero.2 (Nat.choose_pos (hk.1.trans hm)).ne')]
+    have hmulR : (Nat.choose n m : ℝ) * (Nat.choose m k : ℝ) =
+        (Nat.choose n k : ℝ) * (Nat.choose (n - k) (m - k) : ℝ) := by
+      exact_mod_cast Nat.choose_mul (n := n) (k := m) (s := k) hk.1
+    linear_combination (-(Nat.choose (n + 1 - m) k : ℝ)) * hmulR
+  · rw [coeff_comp_binaryRunPolynomial n m k hm0]
+    rw [not_and_or, not_le, not_le] at hk
+    have h0 : (Nat.choose m k : ℝ) * (Nat.choose (n + 1 - m) k : ℝ) = 0 := by
+      rcases hk with h | h <;> simp [Nat.choose_eq_zero_of_lt h]
+    rw [h0, zero_div]
+    refine Finset.sum_eq_zero fun r _ => ?_
+    rcases lt_or_ge r k with hrk | hrk
+    · simp [Nat.choose_eq_zero_of_lt hrk]
+    · rcases hk with h | h
+      · simp [Nat.choose_eq_zero_of_lt (by lia : m - 1 < r - 1)]
+      · simp [Nat.choose_eq_zero_of_lt (by lia : n + 1 - m < r)]
 
 /-- Coefficients of a shifted binary-run transform, expressed directly in
 the input coefficients. -/

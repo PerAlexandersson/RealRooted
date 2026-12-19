@@ -437,58 +437,44 @@ private theorem exists_affine_nonreal_positive_ratio {a b c d : ℝ}
       A x = 0 ∧ A 0 ≠ 0 ∧ B x ≠ 0 ∧
         ∃ z₀ : ℂ, ∃ t : ℝ,
           0 < t ∧ t < 1 ∧ q z₀ = (t : ℂ) ∧ z₀.im ≠ 0 ∧ B z₀ ≠ 0 := by
-  let A : ℂ → ℂ := fun z ↦ (a : ℂ) * z + b
-  let B : ℂ → ℂ := fun z ↦ (c : ℂ) * z + d
-  let q : ℂ → ℂ := fun z ↦ A z ^ 2 / (-4 * B z)
-  let x : ℂ := ((-b / a : ℝ) : ℂ)
+  intro A B q x
   have hA (z : ℂ) : AnalyticAt ℂ A z := by dsimp [A]; fun_prop
   have hB (z : ℂ) : AnalyticAt ℂ B z := by dsimp [B]; fun_prop
   have hAx : A x = 0 := by
-    dsimp [A, x]
+    simp only [A, x]
     push_cast
     field_simp [ha.ne']
     ring
-  have hA0 : A 0 ≠ 0 := by
-    simp only [A, mul_zero, zero_add]
-    exact_mod_cast hb.ne'
+  have hA0 : A 0 ≠ 0 := by simpa [A] using hb.ne'
   have hBxpos : 0 < (B x).re := by
-    have hreal : 0 < d - c * b / a := by
-      apply (sub_pos).mpr
-      apply (div_lt_iff₀ ha).mpr
-      nlinarith [habcd]
-    convert hreal using 1
-    dsimp [B, x]
-    push_cast
-    simp
+    convert div_pos (sub_pos.2 habcd) ha using 1
+    simp [B, x]
+    field_simp
     ring
-  have hBx : B x ≠ 0 := fun heq ↦ by simp [heq] at hBxpos
+  have hBx : B x ≠ 0 := fun h ↦ by simp [h] at hBxpos
   have hq0 : q x = 0 := by simp [q, hAx]
-  have hqnconst : ¬∀ᶠ z in 𝓝 x, q z = q x :=
-    affine_ratio_not_locally_constant hA hB hAx hA0 hBx hBx
-  have hq : AnalyticAt ℂ q x := by
-    have hden : (-4 : ℂ) * B x ≠ 0 := mul_ne_zero (by norm_num) hBx
-    exact (hA x).pow 2 |>.div (analyticAt_const.mul (hB x)) hden
-  have hBposNear : ∀ᶠ z in 𝓝 x, 0 < (B z).re :=
-    continuousAt_const.eventually_lt
-      (Complex.continuous_re.continuousAt.comp (hB x).continuousAt) hBxpos
-  obtain ⟨ρ, hρ, hBpos⟩ := Metric.mem_nhds_iff.mp hBposNear
+  have hqnconst : ¬∀ᶠ z in 𝓝 x, q z = q x := affine_ratio_not_locally_constant hA hB hAx hA0 hBx hBx
+  have hq : AnalyticAt ℂ q x :=
+    (hA x).pow 2 |>.div (analyticAt_const.mul (hB x)) (mul_ne_zero (by norm_num) hBx)
+  obtain ⟨ρ, hρ, hBpos⟩ : ∃ ρ > 0, ∀ z ∈ ball x ρ, 0 < (B z).re := Metric.mem_nhds_iff.mp
+    (continuousAt_const.eventually_lt
+      (Complex.continuous_re.continuousAt.comp (hB x).continuousAt) hBxpos)
   have hreal (z : ℂ) (hz : z ∈ ball x ρ) (hzim : z.im = 0)
       (t : ℝ) (ht : 0 < t) : q z ≠ (t : ℂ) := by
     intro hqz
-    have hBz : B z ≠ 0 := fun heq ↦ by have := hBpos hz; simp [heq] at this
-    have hden : (-4 : ℂ) * B z ≠ 0 := mul_ne_zero (by norm_num) hBz
-    have heq : A z ^ 2 = (t : ℂ) * (-4 * B z) := (div_eq_iff hden).mp hqz
-    have hzreal : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hzim]
-    have hAim : (A z).im = 0 := by rw [hzreal]; simp [A]
+    have hBz : B z ≠ 0 := fun h ↦ by have := hBpos z hz; simp [h] at this
+    have heq : A z ^ 2 = (t : ℂ) * (-4 * B z) :=
+      (div_eq_iff (mul_ne_zero (by norm_num) hBz)).mp hqz
+    have hAim : (A z).im = 0 := by simp [A, hzim]
     have hEq := congrArg Complex.re heq
     simp only [pow_two, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
       mul_zero, sub_zero, zero_mul, hAim] at hEq
     norm_num at hEq
-    nlinarith [sq_nonneg (A z).re, mul_pos ht (hBpos hz)]
+    nlinarith [sq_nonneg (A z).re, mul_pos ht (hBpos z hz)]
   obtain ⟨z₀, hz₀, t, ht0, ht1, hqz₀, hzim⟩ :=
     exists_nonreal_positive_ratio hρ hq hq0 hqnconst hreal
-  have hBz : B z₀ ≠ 0 := fun heq ↦ by have := hBpos hz₀; simp [heq] at this
-  exact ⟨hA, hB, hAx, hA0, hBx, z₀, t, ht0, ht1, hqz₀, hzim, hBz⟩
+  exact ⟨hA, hB, hAx, hA0, hBx, z₀, t, ht0, ht1, hqz₀, hzim,
+    fun h ↦ by have := hBpos z₀ hz₀; simp [h] at this⟩
 
 /-- A positive subunit ratio yields distinct equimodular local quadratic branches. -/
 private theorem exists_local_equimodular_branches {A B : ℂ → ℂ} {z₀ : ℂ} {t : ℝ}

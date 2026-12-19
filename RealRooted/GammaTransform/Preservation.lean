@@ -242,62 +242,37 @@ theorem isRealRooted_and_hasRootsNonpos_gammaTransform_of_isRealRooted_of_hasRoo
       ((gammaTransform d γ) ≠ 0 ∧
       (gammaTransform d γ).Splits) ∧
       HasRootsNonpos (gammaTransform d γ) := by
-  let P : ℕ → Prop := fun n =>
-    ∀ d : ℕ, ∀ γ : ℝ[X],
-      γ.natDegree = n →
-      γ.natDegree ≤ d / 2 →
-      (γ ≠ 0 ∧ γ.Splits) →
-      HasRootsNonpos γ →
-      ((gammaTransform d γ) ≠ 0 ∧ (gammaTransform d γ).Splits) ∧
-        HasRootsNonpos (gammaTransform d γ)
-  have hP : ∀ n : ℕ, P n := by
-    intro n
-    refine Nat.strong_induction_on n ?_
-    intro n ih d δ hδdeg hbound hδ_rr hδ_nonpos
+  induction hn : γ.natDegree using Nat.strong_induction_on generalizing d γ with
+  | _ n ih =>
     by_cases hn0 : n = 0
-    · have hδC : δ = C (δ.coeff 0) := by
-        simpa [hn0] using
-          (Polynomial.eq_C_of_natDegree_le_zero (show δ.natDegree ≤ 0 by lia))
-      have hcoeff_ne : δ.coeff 0 ≠ 0 := by grind
-      have hgt :
-          gammaTransform d (C (δ.coeff 0)) = C (δ.coeff 0) * (X + 1) ^ d := by
-        simpa [gammaBasisTerm_zero] using
-          (gammaTransform_monomial d 0 (δ.coeff 0))
-      rw [hδC, hgt]
+    · have hC : γ = C (γ.coeff 0) := eq_C_of_natDegree_le_zero (by lia)
+      have hcoeff_ne : γ.coeff 0 ≠ 0 := by grind
+      have hgt : gammaTransform d (C (γ.coeff 0)) = C (γ.coeff 0) * (X + 1) ^ d := by
+        simpa [gammaBasisTerm_zero] using (gammaTransform_monomial d 0 (γ.coeff 0))
+      rw [hC, hgt]
       refine ⟨isRealRooted_C_mul
-        (isRealRooted_X_add_one_pow d).1 (isRealRooted_X_add_one_pow d).2 hcoeff_ne, ?_⟩
-      intro r hr
+        (isRealRooted_X_add_one_pow d).1 (isRealRooted_X_add_one_pow d).2 hcoeff_ne,
+        fun r hr => ?_⟩
       rw [roots_C_mul _ hcoeff_ne] at hr
       exact roots_nonpos_of_hasNonnegCoeffs (hasNonnegCoeffs_X_add_one.pow d) r hr
-    · have hroots_pos : 0 < δ.roots.card := by
-        rw [Polynomial.splits_iff_card_roots.mp hδ_rr.2, hδdeg]
-        lia
-      obtain ⟨r, hr_mem⟩ := Multiset.card_pos_iff_exists_mem.mp hroots_pos
-      have hr_root : δ.IsRoot r := (mem_roots hδ_rr.1).mp hr_mem
-      have hr_nonpos : r ≤ 0 := hδ_nonpos r hr_mem
-      obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr hr_root
-      have hδq : δ = (X - C r) * q := by lia
-      have hq_dvd : q ∣ δ := ⟨X - C r, by grind⟩
+    · obtain ⟨r, hr_mem⟩ := Multiset.card_pos_iff_exists_mem.mp
+        (by rw [Polynomial.splits_iff_card_roots.mp hγ_splits, hn]; lia : 0 < γ.roots.card)
+      have hr_nonpos : r ≤ 0 := hγ_nonpos r hr_mem
+      obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr ((mem_roots hγ_ne).mp hr_mem)
+      have hγq : γ = (X - C r) * q := by lia
+      have hq_dvd : q ∣ γ := ⟨X - C r, by grind⟩
       have hq_ne : q ≠ 0 := by simp_all
-      have hq_rr : (q ≠ 0 ∧ q.Splits) := isRealRooted_of_dvd hδ_rr.1 hδ_rr.2 hq_ne hq_dvd
-      have hq_nonpos : HasRootsNonpos q :=
-        hasRootsNonpos_of_dvd hδ_nonpos hδ_rr.1 hq_dvd hq_ne
       have hqdeg_lt : q.natDegree < n := by
-        rw [hδq, natDegree_mul (X_sub_C_ne_zero r) hq_ne, natDegree_X_sub_C] at hδdeg
+        rw [hγq, natDegree_mul (X_sub_C_ne_zero r) hq_ne, natDegree_X_sub_C] at hn
         lia
       have hqbound : q.natDegree ≤ (d - 2) / 2 := by lia
-      have hd : d = (d - 2) + 2 := by lia
-      have ihq : ((gammaTransform (d - 2) q) ≠ 0 ∧
-            (gammaTransform (d - 2) q).Splits) ∧
-            HasRootsNonpos (gammaTransform (d - 2) q) :=
-        ih q.natDegree hqdeg_lt (d - 2) q rfl hqbound hq_rr hq_nonpos
-      rw [hd, hδq, gammaTransform_X_sub_C_mul_two hqbound r]
-      refine ⟨?_, ?_⟩
-      · exact isRealRooted_mul (isRealRooted_gammaQuadraticFactor hr_nonpos).1
-          (isRealRooted_gammaQuadraticFactor hr_nonpos).2 ihq.1.1 ihq.1.2
-      · exact (hasRootsNonpos_gammaQuadraticFactor hr_nonpos).mul ihq.2
-          (isRealRooted_gammaQuadraticFactor hr_nonpos).1 ihq.1.1
-  grind
+      have hq_rr := isRealRooted_of_dvd hγ_ne hγ_splits hq_ne hq_dvd
+      have ihq := ih q.natDegree hqdeg_lt hqbound hq_rr.1 hq_rr.2
+        (hasRootsNonpos_of_dvd hγ_nonpos hγ_ne hq_dvd hq_ne) rfl
+      have hQ := isRealRooted_gammaQuadraticFactor hr_nonpos
+      rw [show d = (d - 2) + 2 by lia, hγq, gammaTransform_X_sub_C_mul_two hqbound r]
+      exact ⟨isRealRooted_mul hQ.1 hQ.2 ihq.1.1 ihq.1.2,
+        (hasRootsNonpos_gammaQuadraticFactor hr_nonpos).mul ihq.2 hQ.1 ihq.1.1⟩
 
 lemma gammaTransform_even_shift (m k : ℕ) (γ : ℝ[X]) (hγ : γ.natDegree ≤ m) :
     gammaTransform (2 * (m + k)) γ =

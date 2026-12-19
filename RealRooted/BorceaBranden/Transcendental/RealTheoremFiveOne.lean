@@ -144,36 +144,26 @@ theorem isRealStableLimit_of_cofinal_constExp_realGlue_stableOrZero
           (constExp σ (b m + 1)))) :
     IsRealStableLimit P := by
   classical
-  by_cases hzero : ∀ α, P α = 0
-  · exact isRealStableLimit_of_forall_eq_zero P hzero
-  obtain ⟨α₀, hα₀⟩ := not_forall.mp hzero
-  obtain ⟨γ₀, hγ₀⟩ := MvPolynomial.ne_zero_iff.mp hα₀
+  refine (em (∀ α, P α = 0)).elim (isRealStableLimit_of_forall_eq_zero P) fun hzero => ?_
+  obtain ⟨α₀, γ₀, hγ₀⟩ := (not_forall.mp hzero).imp fun _ h => MvPolynomial.ne_zero_iff.mp h
   let e₀ : τ ⊕ σ →₀ ℕ := Finsupp.sumFinsuppEquivProdFinsupp.symm (γ₀, α₀)
   have he₀ : realSeriesCoeff P e₀ ≠ 0 := by simpa [e₀, realSeriesCoeff] using hγ₀
   let f : ℕ → MvPolynomial (τ ⊕ σ) ℝ := fun m =>
     realGlue P (fun α => MvPolynomial.jensen α (constExp σ (b m + 1))) (constExp σ (b m + 1))
   let fc : ℕ → MvPolynomial (τ ⊕ σ) ℂ := fun m => complexifyMv (f m)
-  have hfc : ∀ m, fc m = glue (complexifyFamily P)
-      (fun α => MvPolynomial.jensen α (constExp σ (b m + 1))) (constExp σ (b m + 1)) :=
-    fun m => complexifyMv_realGlue _ _ _
+  have hfc : ∀ m, fc m = _ := fun m => complexifyMv_realGlue _ _ _
   let κ : ℕ → (τ ⊕ σ →₀ ℕ) → ℝ := fun m e =>
     MvPolynomial.jensen (Finsupp.sumFinsuppEquivProdFinsupp e).2 (constExp σ (b m + 1))
-  have hcoef : ∀ m e, (fc m).coeff e = (κ m e : ℂ) * (realSeriesCoeff P e : ℂ) := by
-    intro m e
+  have hcoef : ∀ m e, (fc m).coeff e = (κ m e : ℂ) * (realSeriesCoeff P e : ℂ) := fun m e => by
     rw [hfc, coeff_glue, seriesCoeff_complexifyFamily]
     split_ifs with hle
     · rfl
     · rw [show κ m e = 0 from MvPolynomial.jensen_eq_zero_of_not_le hle, Complex.ofReal_zero]
-  have hκt : ∀ e, Tendsto (fun m => κ m e) atTop (𝓝 1) := fun e =>
-    (tendsto_jensen_constExp (Finsupp.sumFinsuppEquivProdFinsupp e).2).comp hb
-  have hcst : ∀ m, MvUpperHalfPlaneStable (fc m) ∨ fc m = 0 := by
-    intro m
-    have hg := h m
-    rw [mvRealStableOrZero_iff_complexifyMv, complexifyMv_realGlue] at hg
-    rw [hfc]
-    rcases hg with hz | hs
-    · exact Or.inr (MvPolynomial.funext fun x => by rw [eval_glue_jensen, hz]; simp)
-    refine Or.inl fun x hx => ?_
+  have hκt (e) : Tendsto (fun m => κ m e) atTop (𝓝 1) := (tendsto_jensen_constExp _).comp hb
+  simp only [mvRealStableOrZero_iff_complexifyMv, complexifyMv_realGlue] at h
+  have hcst : ∀ m, MvUpperHalfPlaneStable (fc m) ∨ fc m = 0 := fun m => by
+    rw [hfc]; refine (h m).symm.imp (fun hs x hx => ?_)
+      fun hz => MvPolynomial.funext fun x => by rw [eval_glue_jensen, hz]; simp
     rw [eval_glue_jensen]
     refine hs _ ?_
     rintro (t | j)
@@ -181,22 +171,19 @@ theorem isRealStableLimit_of_cofinal_constExp_realGlue_stableOrZero
     · simp only [Sum.elim_inr, Set.mem_ofPred_eq]
       rw [Complex.div_natCast_im]
       exact div_pos (hx (Sum.inr j)) (by positivity)
-  obtain ⟨B, C, m₀, hB⟩ :=
-    exists_norm_eval_le_exp_sq (fun e => (realSeriesCoeff P e : ℂ)) κ fc hcoef hκt hcst
-  obtain ⟨m₁, hm₁⟩ := eventually_atTop.mp ((hκt e₀).eventually_ne one_ne_zero)
-  let M := max m₀ m₁
+  obtain ⟨B, C, m₀, hB⟩ := exists_norm_eval_le_exp_sq _ κ fc hcoef hκt hcst
+  obtain ⟨M, hM⟩ := eventually_atTop.mp
+    ((eventually_ge_atTop m₀).and ((hκt e₀).eventually_ne one_ne_zero))
   obtain ⟨hsum, hconv⟩ :=
     MvPolynomial.tendstoLocallyUniformly_of_bounded_of_coeff_tendsto
       (fun k => fc (k + M)) (fun e => (realSeriesCoeff P e : ℂ))
       (fun r hr => ⟨B * Real.exp (C * r ^ 2), fun k z hz =>
-        hB (k + M) (le_trans (le_max_left _ _) (Nat.le_add_left _ _)) r hr.le z hz⟩)
+        hB (k + M) (hM _ (Nat.le_add_left _ _)).1 r hr.le z hz⟩)
       (fun e => by simpa [hcoef] using ((Complex.continuous_ofReal.tendsto 1).comp
         ((hκt e).comp (tendsto_add_atTop_nat M))).mul_const (realSeriesCoeff P e : ℂ))
   refine ⟨fun k => f (k + M), fun k => (hcst (k + M)).resolve_right fun hz => ?_, hsum, hconv⟩
-  have hc := hcoef (k + M) e₀
-  rw [hz, AddMonoidAlgebra.coeff_zero] at hc
-  exact mul_ne_zero (Complex.ofReal_ne_zero.2 (hm₁ _ (le_trans (le_max_right _ _)
-    (Nat.le_add_left _ _)))) (Complex.ofReal_ne_zero.2 he₀) hc.symm
+  exact mul_ne_zero (Complex.ofReal_ne_zero.2 (hM _ (Nat.le_add_left _ _)).2)
+    (Complex.ofReal_ne_zero.2 he₀) ((hcoef _ _).symm.trans (by rw [hz]; rfl))
 
 /-- Borcea--Brändén, arXiv:0809.0401, Theorem 5.1, reverse real
 implication: real stable-or-zero falling-factorial truncations produce a

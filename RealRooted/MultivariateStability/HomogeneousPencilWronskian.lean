@@ -151,43 +151,15 @@ theorem MvRealStable.eval_coordinateWronskian_nonneg_of_homogeneous_affineExtens
       eval_realAffineLineRestriction, map_sum] at hw
     simpa [A] using hw
   change 0 ≤ A i
-  apply le_of_forall_pos_le_add
-  intro ε hε
-  let S := (Finset.univ.erase i).sum A
-  let δ := ε / (|S| + 1)
-  have hden : 0 < |S| + 1 := by positivity
-  have hδ : 0 < δ := div_pos hε hden
-  let b : σ → ℝ := fun j => if j = i then 1 else δ
-  have hb : ∀ j, 0 < b j := by
-    intro j
-    by_cases hji : j = i
-    · simp [b, hji]
-    · simp [b, hji, hδ]
-  have hw := hweighted b hb
-  have hsum : (∑ j, b j * A j) = A i + δ * S := by
-    calc
-      (∑ j, b j * A j) =
-          (Finset.univ.erase i).sum (fun j => b j * A j) + b i * A i :=
-        (Finset.sum_erase_add Finset.univ (fun j => b j * A j)
-          (Finset.mem_univ i)).symm
-      _ = δ * S + A i := by
-        simp only [b, ite_eq_left, one_mul]
-        rw [Finset.mul_sum]
-        apply congrArg (fun y => y + A i)
-        apply Finset.sum_congr rfl
-        intro j hj
-        have hji : j ≠ i := Finset.ne_of_mem_erase hj
-        rw [ite_eq_right hji]
-      _ = A i + δ * S := by ring
-  rw [hsum] at hw
-  have hδ_nonneg : 0 ≤ δ := hδ.le
-  have hmul : δ * S ≤ δ * |S| :=
-    mul_le_mul_of_nonneg_left (le_abs_self S) hδ_nonneg
-  have hquot : δ * |S| < ε := by
-    dsimp only [δ]
-    rw [div_mul_eq_mul_div]
-    apply (div_lt_iff₀ hden).2
-    linarith [abs_nonneg S]
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  let δ := ε / (|∑ j, A j| + 1)
+  have hδ : 0 < δ := div_pos hε (by positivity)
+  have hw := hweighted (fun j => δ + if j = i then 1 else 0) fun j =>
+    add_pos_of_pos_of_nonneg hδ (by split_ifs <;> norm_num)
+  simp only [add_mul, Finset.sum_add_distrib, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true, ← Finset.mul_sum] at hw
+  have h1 : δ * (|∑ j, A j| + 1) = ε := div_mul_cancel₀ _ (by positivity)
+  have h2 := mul_le_mul_of_nonneg_left (le_abs_self (∑ j, A j)) hδ.le
   linarith
 
 end
