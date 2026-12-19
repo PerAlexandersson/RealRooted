@@ -354,50 +354,27 @@ private theorem basisTransformSeries_exp_subst
           (PowerSeries.C X * B.map C)) =
       (polynomialRowEGF Q).subst (B.map C) := by
   have hBmap : PowerSeries.constantCoeff (B.map C) = 0 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      PowerSeries.coeff_map,
+    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map,
       PowerSeries.coeff_zero_eq_constantCoeff_apply, hB, map_zero]
-  have hinner : PowerSeries.constantCoeff
-      (PowerSeries.C X * B.map C) = 0 := by
-    rw [map_mul, hBmap, mul_zero]
-  have hBsubst : PowerSeries.HasSubst (B.map C) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' hBmap
-  have hinnersubst : PowerSeries.HasSubst
-      (PowerSeries.C X * B.map C) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' hinner
-  apply PowerSeries.ext
-  intro n
+  have hinner : PowerSeries.constantCoeff (PowerSeries.C X * B.map C) = 0 := by simp [hBmap]
+  have hBsubst := PowerSeries.HasSubst.of_constantCoeff_zero' hBmap
+  have hinnersubst := PowerSeries.HasSubst.of_constantCoeff_zero' hinner
+  refine PowerSeries.ext fun n => ?_
   simp only [basisTransformSeries, PowerSeries.coeff_mk]
-  rw [PowerSeries.coeff_subst' hinnersubst,
-    PowerSeries.coeff_subst' hBsubst]
+  rw [PowerSeries.coeff_subst' hinnersubst, PowerSeries.coeff_subst' hBsubst]
   change (basisTransformₗ Q).toAddMonoidHom (∑ᶠ d : ℕ,
       PowerSeries.coeff d (PowerSeries.exp ℝ[X]) •
         PowerSeries.coeff n ((PowerSeries.C X * B.map C) ^ d)) = _
   rw [AddMonoidHom.map_finsum (basisTransformₗ Q).toAddMonoidHom
     (PowerSeries.coeff_subst_finite' hinnersubst (PowerSeries.exp ℝ[X]) n)]
-  apply finsum_congr
-  intro d
+  refine finsum_congr fun d => ?_
   simp only [PowerSeries.coeff_exp, polynomialRowEGF,
     PowerSeries.coeff_mk]
   rw [mul_pow, ← map_pow, PowerSeries.coeff_C_mul,
     ← map_pow, PowerSeries.coeff_map]
-  have hrat : (algebraMap ℚ ℝ[X]) (1 / (d.factorial : ℚ)) =
-      C ((d.factorial : ℝ)⁻¹) := by
-    change (algebraMap ℚ ℝ[X]) (1 / (d.factorial : ℚ)) =
-      (algebraMap ℝ ℝ[X]) ((d.factorial : ℝ)⁻¹)
-    rw [IsScalarTower.algebraMap_apply ℚ ℝ ℝ[X]]
-    congr 1
-    norm_num
-  rw [hrat]
-  simp only [smul_eq_mul]
-  change basisTransform Q
-      (C ((d.factorial : ℝ)⁻¹) *
-        (X ^ d * C (PowerSeries.coeff n (B ^ d)))) = _
-  rw [show C ((d.factorial : ℝ)⁻¹) *
-      (X ^ d * C (PowerSeries.coeff n (B ^ d))) =
-      C ((d.factorial : ℝ)⁻¹ * PowerSeries.coeff n (B ^ d)) * X ^ d by
-    rw [map_mul]
-    ring, basisTransform_C_mul_X_pow, map_mul]
+  rw [show (algebraMap ℚ ℝ[X]) (1 / (d.factorial : ℚ)) = C ((d.factorial : ℝ)⁻¹) by simp]
+  simp only [smul_eq_mul, LinearMap.toAddMonoidHom_coe, basisTransformₗ_apply]
+  rw [mul_comm (X ^ d), ← mul_assoc, ← C_mul, basisTransform_C_mul_X_pow, map_mul]
   ring
 
 private theorem polynomialRowEGF_basisTransform_of_comp

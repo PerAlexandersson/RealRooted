@@ -473,54 +473,35 @@ lemma bmInterlace_of_sign (n : ℕ) (hn : 1 ≤ n)
       0 < (bmM n).eval r * (derivative (narayanaN n)).eval r) :
     BMInterlace n := by
   obtain ⟨ρ, hmono, hneg, hroots⟩ := narayanaN_roots n
-  -- sign of `M_n` at the roots of `N_n`
-  have hsignρ : ∀ j < n, 0 < (-1:ℝ)^(n - 1 - j) * (bmM n).eval (ρ j) := by
-    intro j hj
+  have hsignρ : ∀ j < n, 0 < (-1:ℝ)^(n - 1 - j) * (bmM n).eval (ρ j) := fun j hj => by
     have hd := sign_deriv_at_sorted_root hmono (narayanaN_natDegree n) hroots
       (narayanaN_ne_zero n) (by rw [narayanaN_leadingCoeff]; norm_num) hj
-    have hr : (narayanaN n).IsRoot (ρ j) := by
-      have : ρ j ∈ (narayanaN n).roots := by rw [hroots]; simp only
-          [Multiset.mem_coe, List.mem_map, List.mem_range]; exact ⟨j, hj, rfl⟩
-      exact ((mem_roots (narayanaN_ne_zero n)).1 this)
-    have hw := hS (ρ j) hr
-    have hsq : ((-1:ℝ)^(n - 1 - j))^2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
-    by_contra hcon
-    push Not at hcon
-    have : ((-1:ℝ)^(n - 1 - j) * (bmM n).eval (ρ j)) *
-        ((-1:ℝ)^(n - 1 - j) * (derivative (narayanaN n)).eval (ρ j)) ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg hcon hd.le
-    nlinarith
+    have hr : (narayanaN n).IsRoot (ρ j) := (mem_roots (narayanaN_ne_zero n)).1
+      (by rw [hroots, Multiset.mem_coe]; exact List.mem_map_of_mem (List.mem_range.2 hj))
+    have hsq : (-1:ℝ)^(n - 1 - j) * (-1)^(n - 1 - j) = 1 := by rw [← mul_pow]; simp
+    refine (pos_iff_pos_of_mul_pos ?_).2 hd
+    rw [mul_mul_mul_comm, hsq, one_mul]
+    exact hS _ hr
   obtain ⟨T, hTB, hT⟩ := exists_far_left (bmM n) (by rw [bmM_natDegree]; lia)
     (bmM_leadingCoeff_pos n) (ρ 0)
   rw [bmM_natDegree] at hT
-  set t : ℕ → ℝ := fun j => if j = 0 then T else ρ (j-1) with ht_def
-  have htt : ∀ j < n, t j < t (j+1) := by
-    intro j hj
-    simp only [ht_def]
-    rcases Nat.eq_zero_or_pos j with rfl | hj0
-    · simpa using hTB
-    · simp only [show j ≠ 0 by lia, show j + 1 ≠ 0 by lia, ite_false]
-      exact hmono _ _ (by lia) (by lia)
-  have hsg : ∀ j < n, (bmM n).eval (t j) * (bmM n).eval (t (j+1)) < 0 := by
-    intro j hj
-    simp only [ht_def]
-    rcases Nat.eq_zero_or_pos j with rfl | hj0
-    · simp only [ite_true, show (0 + 1 ≠ 0) from by lia, ite_false, Nat.add_sub_cancel]
-      have a1 := hsignρ 0 (by lia)
-      have hT' : 0 < (-1:ℝ)^((n - 1 - 0) + 1) * (bmM n).eval T := by
-        rw [show (n - 1 - 0) + 1 = n by lia]; exact hT
-      nlinarith [sign_mul_neg a1 hT']
-    · simp only [show j ≠ 0 by lia, show j + 1 ≠ 0 by lia, ite_false]
-      have a1 := hsignρ (j-1) (by lia)
-      have a2 := hsignρ j (by lia)
-      rw [show n - 1 - (j-1) = (n - 1 - j) + 1 by lia] at a1
-      rw [show j + 1 - 1 = j by lia]
-      nlinarith [sign_mul_neg a2 a1]
-  obtain ⟨μ, hμ, hM0, hμroots⟩ := roots_of_alternation (bmM n) n hn (bmM_natDegree n) t htt hsg
-  refine ⟨ρ, μ, hmono, hneg, hroots, mono_of_interleave hμ, fun j hj => ?_, fun j hj => ?_,
-    hM0, hμroots⟩
-  · have := (hμ j hj).2; simpa [ht_def] using this
-  · have := (hμ (j+1) hj).1; simpa [ht_def] using this
+  let t : ℕ → ℝ := fun | 0 => T | j + 1 => ρ j
+  have hσ : ∀ j ≤ n, 0 < (-1:ℝ)^(n - j) * (bmM n).eval (t j)
+    | 0, _ => hT
+    | j + 1, hj => by
+      rw [show n - (j + 1) = n - 1 - j by lia]
+      exact hsignρ j (by lia)
+  obtain ⟨μ, hμ, hM0, hμroots⟩ := roots_of_alternation (bmM n) n hn (bmM_natDegree n) t
+    (fun j hj => by
+      cases j with
+      | zero => exact hTB
+      | succ j => exact hmono j (j + 1) (by lia) hj)
+    fun j hj => by
+      rw [mul_comm]
+      exact sign_mul_neg (a := n - (j + 1)) (hσ (j + 1) hj)
+        (by rw [show n - (j + 1) + 1 = n - j by lia]; exact hσ j hj.le)
+  exact ⟨ρ, μ, hmono, hneg, hroots, mono_of_interleave hμ, fun j hj => (hμ j hj).2,
+    fun j hj => (hμ (j + 1) hj).1, hM0, hμroots⟩
 
 /-- Theorem 1.1 (first part), from the interlacing data. -/
 lemma bmM_roots_of_interlace (n : ℕ) (h : BMInterlace n) :

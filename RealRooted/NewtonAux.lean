@@ -151,7 +151,7 @@ private theorem newton_transform_coeffs
   · simpa using key 2 0 rfl
 
 /-- The transformed quadratic discriminant contradicts failure of Newton's inequality. -/
-private lemma false_of_newton_transform_discrim
+private theorem false_of_newton_transform_discrim
     {g q : ℝ[X]} {j : ℕ} (hj0 : 0 < j) (hj : j < g.natDegree)
     (hneg : ¬ (g.coeff (j - 1) * g.coeff (j + 1) *
         ((j + 1 : ℝ) * ((g.natDegree - j + 1 : ℕ) : ℝ)) ≤
@@ -166,44 +166,31 @@ private lemma false_of_newton_transform_discrim
       ((g.natDegree - j - 1 + 2).descFactorial (g.natDegree - j - 1)) *
         ((j - 1).descFactorial (j - 1)) * g.coeff (j - 1))
     (hdisc : 4 * q.coeff 0 * q.coeff 2 ≤ q.coeff 1 ^ 2) : False := by
-  simp only [Nat.descFactorial_eq_factorial_mul_choose] at *
-  rcases j with _ | j
-  · contradiction
-  · have hq0 : q.coeff 0 =
-        ((g.natDegree - (j + 1) - 1).factorial : ℝ) * j.factorial *
-          ((j + 2).choose j : ℝ) * g.coeff (j + 2) := by
-      rw [hq_coeff0]
-      simp only [Nat.choose_self, mul_one, add_tsub_cancel_right, Nat.cast_mul,
-        mul_eq_mul_right_iff]
-      left
-      ring
-    have hq1 : q.coeff 1 =
-        ((g.natDegree - (j + 1) - 1).factorial : ℝ) *
-          ((g.natDegree - (j + 1) - 1 + 1).choose
-            (g.natDegree - (j + 1) - 1) : ℝ) *
-          j.factorial * ((j + 1).choose j : ℝ) * g.coeff (j + 1) := by
-      rw [hq_coeff1]
-      simp only [Nat.choose_succ_self_right, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-        add_tsub_cancel_right, mul_eq_mul_right_iff]
-      left
-      ring
-    have hq2 : q.coeff 2 =
-        ((g.natDegree - (j + 1) - 1).factorial : ℝ) *
-          ((g.natDegree - (j + 1) - 1 + 2).choose
-            (g.natDegree - (j + 1) - 1) : ℝ) *
-          j.factorial * (j.choose j : ℝ) * g.coeff j := by
-      rw [hq_coeff2]
-      simp
-    rw [hq0, hq1, hq2, Nat.cast_choose, Nat.cast_choose] at hdisc
-    · norm_num [Nat.succ_sub, Nat.factorial_succ] at hdisc
-      field_simp at hdisc
-      rw [Nat.sub_sub, Nat.cast_sub (by linarith)] at hdisc
-      push_cast at hneg
-      rw [Nat.cast_sub (by linarith)] at hneg
-      push_cast at hneg hdisc
-      linarith [(by norm_cast : (j : ℝ) + 1 < g.natDegree)]
-    · linarith
-    · linarith
+  obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia⟩
+  obtain ⟨m, hm⟩ : ∃ m, g.natDegree = m + k + 2 := ⟨g.natDegree - k - 2, by lia⟩
+  have key : ∀ n d : ℕ, (((n + d).descFactorial n : ℕ) : ℝ) * (d.factorial : ℕ) =
+      (((n + d).factorial : ℕ) : ℝ) := fun n d => by
+    exact_mod_cast by simpa [mul_comm] using Nat.factorial_mul_descFactorial (n.le_add_right d)
+  have e2 : m + k + 2 - (k + 1) = m + 1 := by lia
+  rw [hm] at hneg hq_coeff0 hq_coeff1 hq_coeff2
+  simp only [e2, Nat.add_sub_cancel, Nat.descFactorial_self] at hneg hq_coeff0 hq_coeff1 hq_coeff2
+  have a1 := key m 1
+  have a2 := key m 2
+  have b1 := key k 1
+  have b2 : (((k + 1 + 1).descFactorial k : ℕ) : ℝ) * (Nat.factorial 2 : ℕ) =
+      (((k + 2).factorial : ℕ) : ℝ) := key k 2
+  simp only [Nat.factorial_succ, Nat.factorial_zero, zero_add, Nat.cast_mul, Nat.cast_add,
+    Nat.cast_one, mul_one] at a1 a2 b1 b2
+  rw [hq_coeff0, hq_coeff1, hq_coeff2] at hdisc
+  have hpos : (0 : ℝ) < m.factorial ^ 2 * k.factorial ^ 2 * ((m + 1) * (k + 1)) := by positivity
+  push_cast at hneg
+  refine hneg (le_of_mul_le_mul_left ?_ hpos)
+  rw [show (((m + 1).descFactorial m : ℕ) : ℝ) = (m + 1) * m.factorial by linarith,
+    show (((m + 2).descFactorial m : ℕ) : ℝ) = (m + 2) * (m + 1) * m.factorial / 2 by linarith,
+    show (((k + 1).descFactorial k : ℕ) : ℝ) = (k + 1) * k.factorial by linarith,
+    show (((k + 1 + 1).descFactorial k : ℕ) : ℝ) = (k + 2) * (k + 1) * k.factorial / 2 by
+      linarith] at hdisc
+  nlinarith [hdisc]
 
 lemma newton_poly {g : ℝ[X]} (hg : Multiset.card g.roots = g.natDegree)
     {j : ℕ} (hj0 : 0 < j) (hj : j < g.natDegree) :

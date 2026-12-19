@@ -324,51 +324,29 @@ theorem columnPermanent_mvRealStable_of_decreasingColumns_from_zeroOne
       Matrix.IsZeroOne B → Matrix.HasWeaklyDecreasingColumns B →
         MvRealStable (columnPermanent B)) :
     MvRealStable (columnPermanent A) := by
-  let Good : Finset (Fin n) → Prop := fun s =>
-    ∀ B : Matrix (Fin n) (Fin n) ℝ,
+  have hGood : ∀ s : Finset (Fin n), ∀ B : Matrix (Fin n) (Fin n) ℝ,
       Matrix.HasWeaklyDecreasingColumns B →
-      (∀ j, j ∉ s → ∀ i, B i j = 0 ∨ B i j = 1) →
-      MvRealStable (columnPermanent B)
-  have hGood : ∀ s : Finset (Fin n), Good s := by
+      (∀ j, j ∉ s → ∀ i, B i j = 0 ∨ B i j = 1) → MvRealStable (columnPermanent B) := by
     intro s
     induction s using Finset.induction_on with
-    | empty =>
-        intro B hBcols hBzeroOne
-        apply hzeroOne B
-        · exact fun i j => hBzeroOne j (by simp) i
-        · exact hBcols
+    | empty => exact fun B hc hz => hzeroOne B (fun i j => hz j (by simp) i) hc
     | @insert j s hjs ih =>
-        intro B hBcols hBzeroOne
-        cases n with
-        | zero => exact Fin.elim0 j
-        | succ m =>
-            have hv : IsWeaklyDecreasingVector (fun i => B i j) := by
-              exact (hasWeaklyDecreasingColumns_iff_columns B).1 hBcols j
-            have hreplacement : ∀ q : Fin (m + 1) → ℝ,
-                (∀ i, q i = 0 ∨ q i = 1) →
-                IsWeaklyDecreasingVector q →
-                MvRealStable (columnPermanent (B.updateCol j q)) := by
-              intro q hqZeroOne hqDecreasing
-              apply ih (B.updateCol j q)
-              · rw [hasWeaklyDecreasingColumns_iff_columns]
-                intro k
-                by_cases hkj : k = j
-                · subst k
-                  simpa only [Matrix.updateCol_self] using hqDecreasing
-                · intro i l hil
-                  simpa only [Matrix.updateCol_ne hkj] using
-                    hBcols k i l hil
-              · intro k hks i
-                by_cases hkj : k = j
-                · subst k
-                  rw [Matrix.updateCol_self]
-                  exact hqZeroOne i
-                · rw [Matrix.updateCol_ne hkj]
-                  exact hBzeroOne k (by simp [hkj, hks]) i
-            have hstable :=
-              columnPermanent_updateCol_stable_of_zeroOne_decreasing
-                B j (fun i => B i j) hv hreplacement
-            simpa only [Matrix.updateCol_eq_self] using hstable
+      intro B hBcols hBzeroOne
+      cases n with
+      | zero => exact Fin.elim0 j
+      | succ m =>
+        simpa only [Matrix.updateCol_eq_self] using
+          columnPermanent_updateCol_stable_of_zeroOne_decreasing B j (fun i => B i j)
+            ((hasWeaklyDecreasingColumns_iff_columns B).1 hBcols j) fun q hq hqd =>
+            ih (B.updateCol j q)
+              ((hasWeaklyDecreasingColumns_iff_columns _).2 fun k => by
+                rcases eq_or_ne k j with rfl | hkj
+                · simpa using hqd
+                · simpa [hkj] using (hasWeaklyDecreasingColumns_iff_columns B).1 hBcols k)
+              fun k hks i => by
+                rcases eq_or_ne k j with rfl | hkj
+                · simpa using hq i
+                · simpa [hkj] using hBzeroOne k (by simp [hkj, hks]) i
   exact hGood Finset.univ A hcols (by simp)
 
 end
