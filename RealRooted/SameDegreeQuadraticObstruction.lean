@@ -57,62 +57,34 @@ theorem discrim_neg_of_quadratic_roots_separated
     {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) (hsep : d < a) :
     ∃ t : ℝ, 0 < t ∧
       discrim (1 + t) (-((a + b) + t * (c + d))) (a * b + t * (c * d)) < 0 := by
-  have hS : 0 < (b - c) * (a - d) + (b - d) * (a - c) :=
-    neg_pencil_linear_coeff_pos_of_separated hab hcd hsep
-  have hbc : 0 < b - c := by linarith
-  have had : 0 < a - d := by linarith
+  obtain ⟨S, hSdef⟩ : ∃ S, S = (b - c) * (a - d) + (b - d) * (a - c) := ⟨_, rfl⟩
+  have hS : 0 < S := hSdef ▸ neg_pencil_linear_coeff_pos_of_separated hab hcd hsep
+  have hq (t : ℝ) : discrim (1 + t) (-((a + b) + t * (c + d))) (a * b + t * (c * d)) =
+      (a - b) ^ 2 - 2 * S * t + (c - d) ^ 2 * t ^ 2 := by
+    rw [discrim_pencil_quadratics, hSdef]
+    ring
   by_cases hcd0 : c = d
-  · subst hcd0
-    have hden : 0 < (b - c) * (a - c) := by linarith
-    refine ⟨((a - b) ^ 2 + 1) / (2 * ((b - c) * (a - c))), ?_, ?_⟩
-    · exact div_pos (by positivity) (by linarith)
-    · rw [discrim_pencil_quadratics]
-      have hval :
-          (a - b) ^ 2 +
-                (2 * (a + b) * (c + c) - 4 * a * b - 4 * c * c) *
-                  (((a - b) ^ 2 + 1) / (2 * ((b - c) * (a - c)))) +
-              (c - c) ^ 2 *
-                (((a - b) ^ 2 + 1) / (2 * ((b - c) * (a - c)))) ^ 2 =
-            -(a - b) ^ 2 - 2 := by grind
-      rw [hval]
-      linarith [sq_nonneg (a - b)]
-  · have hcd' : c < d := lt_of_le_of_ne hcd hcd0
-    have hq : 0 < (c - d) ^ 2 := by
-      have : c - d ≠ 0 := by grind
+  · refine ⟨((a - b) ^ 2 + 1) / S, by positivity, ?_⟩
+    have h : S * (((a - b) ^ 2 + 1) / S) = (a - b) ^ 2 + 1 := by field_simp
+    rw [hq, hcd0, sub_self]
+    linarith [sq_nonneg (a - b)]
+  · have hu : 0 < (c - d) ^ 2 := by
+      have : c - d ≠ 0 := sub_ne_zero.mpr hcd0
       positivity
-    have hnonneg : 0 ≤ (b - a) * (d - c) :=
-      mul_nonneg (by linarith) (by linarith)
-    have hlin :
-        (b - a) * (d - c) <
-          (b - c) * (a - d) + (b - d) * (a - c) := by
-      linarith [mul_pos had hbc]
-    have hSsq :
-        (a - b) ^ 2 * (c - d) ^ 2 <
-          ((b - c) * (a - d) + (b - d) * (a - c)) ^ 2 := by
+    have hSsq : (a - b) ^ 2 * (c - d) ^ 2 < S ^ 2 := by
+      have := pow_lt_pow_left₀ (show (b - a) * (d - c) < S by
+        rw [hSdef]; linarith [mul_pos (sub_pos.2 hsep) (show 0 < b - c by linarith)])
+        (mul_nonneg (by linarith) (by linarith)) two_ne_zero
       linarith
-        [mul_pos
-          (show
-            (0 : ℝ) <
-              ((b - c) * (a - d) + (b - d) * (a - c)) -
-                (b - a) * (d - c) by linarith)
-          (show
-            (0 : ℝ) <
-              ((b - c) * (a - d) + (b - d) * (a - c)) +
-                (b - a) * (d - c) by grind)]
-    refine
-      ⟨((b - c) * (a - d) + (b - d) * (a - c)) / ((c - d) ^ 2), ?_, ?_⟩
-    · positivity
-    · rw [discrim_pencil_quadratics]
-      set S := (b - c) * (a - d) + (b - d) * (a - c) with hSdef
-      have hKeq :
-          2 * (a + b) * (c + d) - 4 * a * b - 4 * c * d = -(2 * S) := by grind
-      rw [hKeq]
-      have hval :
-          (a - b) ^ 2 + -(2 * S) * (S / (c - d) ^ 2) +
-              (c - d) ^ 2 * (S / (c - d) ^ 2) ^ 2 =
-            (a - b) ^ 2 - S ^ 2 / (c - d) ^ 2 := by grind
-      rw [hval, sub_neg, lt_div_iff₀ hq]
-      simp_all
+    refine ⟨S / (c - d) ^ 2, by positivity, ?_⟩
+    have h : (c - d) ^ 2 * (S / (c - d) ^ 2) = S := by field_simp
+    have h2 : (c - d) ^ 2 * (S / (c - d) ^ 2) ^ 2 = S * (S / (c - d) ^ 2) := by
+      rw [sq (S / (c - d) ^ 2), ← mul_assoc, h]
+    have h3 : (a - b) ^ 2 < S * (S / (c - d) ^ 2) := by
+      rw [← mul_div_assoc, lt_div_iff₀ hu]
+      linarith
+    rw [hq]
+    linarith
 
 /-- Polynomial form of the degree-two same-degree obstruction.
 

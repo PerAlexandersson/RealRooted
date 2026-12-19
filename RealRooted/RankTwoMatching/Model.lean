@@ -97,43 +97,14 @@ theorem disjointSubsetWeight_eq_diagonal_coeff
             ((∏ i ∈ Bᶜ,
               (1 + Polynomial.C (a i) * Polynomial.X)).coeff k)
         else 0 := by
-    have hleft :
-        (∏ i ∈ B, Polynomial.C (Polynomial.C (b i)) * Polynomial.X) =
-          Polynomial.C (Polynomial.C (∏ i ∈ B, b i)) *
-            Polynomial.X ^ B.card := by
-      simpa only [map_prod] using
-        (prod_C_mul_X_eq B (fun i ↦ Polynomial.C (b i)))
-    have hright :
-        (∏ i ∈ Bᶜ,
-            Polynomial.C (1 + Polynomial.C (a i) * Polynomial.X)) =
-          Polynomial.C
-            (∏ i ∈ Bᶜ, (1 + Polynomial.C (a i) * Polynomial.X)) := by
-      rw [map_prod]
-    rw [hleft, hright]
-    have hcombine :
-        (Polynomial.C (Polynomial.C (∏ i ∈ B, b i)) *
-            Polynomial.X ^ B.card) *
-            Polynomial.C
-              (∏ i ∈ Bᶜ, (1 + Polynomial.C (a i) * Polynomial.X)) =
-          Polynomial.C
-              (Polynomial.C (∏ i ∈ B, b i) *
-                ∏ i ∈ Bᶜ, (1 + Polynomial.C (a i) * Polynomial.X)) *
-            Polynomial.X ^ B.card := by
-      rw [Polynomial.C_mul]
-      ring
-    rw [hcombine, Polynomial.coeff_C_mul_X_pow]
-    split_ifs with hk
+    rw [prod_C_mul_X_eq B (fun i => Polynomial.C (b i)), ← map_prod Polynomial.C,
+      ← map_prod Polynomial.C, mul_right_comm, ← Polynomial.C_mul, Polynomial.coeff_C_mul_X_pow]
+    split_ifs
     · rw [Polynomial.coeff_C_mul]
     · simp
-  simp_rw [houter]
-  simp_rw [coeff_prod_one_add_C_mul_X]
-  have hpowerset_univ :
-      (Finset.univ : Finset I).powerset =
-        (Finset.univ : Finset (Finset I)) := by
-    ext B
-    simp
+  simp_rw [houter, coeff_prod_one_add_C_mul_X]
   simp only [disjointSubsetWeight]
-  rw [Finset.powersetCard_eq_filter, Finset.sum_filter, hpowerset_univ]
+  rw [Finset.powersetCard_eq_filter, Finset.sum_filter, Finset.powerset_univ]
   simp only [Finset.compl_eq_univ_sdiff, eq_comm]
 
 private theorem diagonal_coeff_rawFactor_prod_eq_subset_sum

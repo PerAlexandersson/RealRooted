@@ -162,15 +162,12 @@ private theorem det_restricted_vandermonde_ne_zero {K : Type*} [Field K] {r s : 
       if (j.val < r ↔ i ∈ I) then α i ^ (r + s - 1 - j.val) else 0).det ≠ 0 := by
   classical
   have hc : Fintype.card {i : Fin (r + s) // i ∉ I} = s := by
-    rw [Fintype.card_subtype_compl, Fintype.card_fin]
-    have hp : Fintype.card {i : Fin (r + s) // i ∈ I} = r := by
-      simpa only [Fintype.card_coe] using hI
-    rw [hp]
+    rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_coe, hI]
     lia
   let eI : Fin r ≃ {i : Fin (r + s) // i ∈ I} :=
-    Fintype.equivOfCardEq (by simpa only [Fintype.card_fin, Fintype.card_coe] using hI.symm)
+    Fintype.equivOfCardEq (by simpa using hI.symm)
   let eC : Fin s ≃ {i : Fin (r + s) // i ∉ I} :=
-    Fintype.equivOfCardEq (by simpa only [Fintype.card_fin] using hc.symm)
+    Fintype.equivOfCardEq (by simpa using hc.symm)
   let e := (Equiv.sumCongr eI eC).trans (Equiv.sumCompl (fun i => i ∈ I))
   let M : Matrix (Fin (r + s)) (Fin (r + s)) K := Matrix.of fun i j =>
     if (j.val < r ↔ i ∈ I) then α i ^ (r + s - 1 - j.val) else 0
@@ -182,39 +179,23 @@ private theorem det_restricted_vandermonde_ne_zero {K : Type*} [Field K] {r s : 
     refine Matrix.ext fun i j => ?_
     have heI (i : Fin r) : (eI i).val ∈ I := (eI i).property
     have heC (i : Fin s) : (eC i).val ∉ I := (eC i).property
-    cases i <;> cases j <;>
-      simp only [Matrix.submatrix_apply, M, Matrix.of_apply, e, Equiv.trans_apply,
-        Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.sumCompl_apply_inl,
-        Equiv.sumCompl_apply_inr, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-        Fin.val_castAdd, Fin.val_natAdd, heI, heC, iff_true, iff_false,
-        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, A, D]
-    · rename_i i j
-      rw [ite_eq_left j.isLt, show r + s - 1 - j.val = s + (r - 1 - j.val) by lia, pow_add]
-    · rw [ite_eq_right (by lia)]
-    · rename_i i j
-      rw [ite_eq_right (not_not.mpr j.isLt)]
-    · rw [ite_eq_left (by lia)]
-      congr 1
-      lia
+    have h1 (j : Fin r) : r + s - 1 - j.val = s + (r - 1 - j.val) := by lia
+    have h2 (j : ℕ) : r + s - 1 - (r + j) = s - 1 - j := by lia
+    cases i <;> cases j <;> simp [M, A, D, e, heI, heC, h1, h2, pow_add]
   have hA : A.det ≠ 0 := by
-    change (Matrix.of fun i j : Fin r =>
-      (fun i => α (eI i) ^ s) i * (Matrix.of fun i j : Fin r =>
-        α (eI i) ^ (r - 1 - j.val)) i j).det ≠ 0
-    rw [Matrix.det_mul_column]
+    rw [show A.det = _ from Matrix.det_mul_column (fun i => α (eI i) ^ s)
+      (Matrix.of fun i j : Fin r => α (eI i) ^ (r - 1 - j.val))]
     exact mul_ne_zero (prod_ne_zero_iff.mpr fun i _ => pow_ne_zero s (hz _))
-      (det_vandermonde_desc_ne_zero _
-        (hinj.comp (Subtype.coe_injective.comp eI.injective)))
+      (det_vandermonde_desc_ne_zero _ (hinj.comp (Subtype.coe_injective.comp eI.injective)))
   have hD : D.det ≠ 0 := det_vandermonde_desc_ne_zero _
     (hinj.comp (Subtype.coe_injective.comp eC.injective))
   have hM : (M.submatrix e finSumFinEquiv).det ≠ 0 := by
     rw [hblock, Matrix.det_fromBlocks_zero₂₁]
     exact mul_ne_zero hA hD
   intro hzero
-  change M.det = 0 at hzero
   apply hM
-  have he := Matrix.det_reindex e.symm finSumFinEquiv.symm M
-  simpa only [Matrix.reindex_apply, Equiv.symm_symm, hzero, mul_zero] using he
+  simpa only [Matrix.reindex_apply, Equiv.symm_symm, show M.det = 0 from hzero, mul_zero] using
+    Matrix.det_reindex e.symm finSumFinEquiv.symm M
 
 /-- Every subset coefficient is nonzero for a distinct nonzero root alphabet.
 This includes arbitrary coincidences between the subset products themselves. -/
