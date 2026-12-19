@@ -628,36 +628,20 @@ theorem noSinkFromPolynomial_succ {m k : ℕ} (a : Data (m + 1))
   intro O hO
   by_cases hno : a.init.NoSinkFrom O.1 k
   · simp only [hno, and_true]
-    calc
-      (∑ cut : InsertionCut a O.1,
-          if cut.lower ≠ a.lastEarlierNeighbors then
-            Graph.orientationMonomial q (a.extendOrientation O.1 cut) else 0) =
-          ∑ cut : InsertionCut a O.1,
-            Graph.orientationMonomial q O.1 *
-              C (if cut.lower ≠ a.lastEarlierNeighbors then
-                q ^ cut.lower.card else 0) := by
-        apply Finset.sum_congr rfl
-        intro cut hcut
-        by_cases hproper : cut.lower ≠ a.lastEarlierNeighbors
-        · rw [ite_eq_left hproper, ite_eq_left hproper]
-          rw [Graph.orientationMonomial, Graph.orientationMonomial,
-            a.extendOrientation_ascentCount,
-            a.extendOrientation_sinkCount_of_properCut O.1 cut hproper,
-            pow_add, map_mul]
-          ring
-        · simp [hproper]
-      _ = Graph.orientationMonomial q O.1 *
-          C (∑ cut : InsertionCut a O.1,
-            if cut.lower ≠ a.lastEarlierNeighbors then
-              q ^ cut.lower.card else 0) := by
-        rw [map_sum, Finset.mul_sum]
-      _ = Graph.orientationMonomial q O.1 *
-          C (qNat q a.lastEarlierNeighbors.card) := by
-        rw [a.sum_properInsertionCuts O q]
-      _ = C (qNat q (a.width (Fin.last m))) *
-          Graph.orientationMonomial q O.1 := by
-        rw [a.card_lastEarlierNeighbors]
+    have h1 (cut : InsertionCut a O.1) :
+        (if cut.lower ≠ a.lastEarlierNeighbors then
+          Graph.orientationMonomial q (a.extendOrientation O.1 cut) else 0) =
+        Graph.orientationMonomial q O.1 *
+          C (if cut.lower ≠ a.lastEarlierNeighbors then q ^ cut.lower.card else 0) := by
+      by_cases hproper : cut.lower ≠ a.lastEarlierNeighbors
+      · rw [ite_eq_left hproper, ite_eq_left hproper, Graph.orientationMonomial,
+          Graph.orientationMonomial, a.extendOrientation_ascentCount,
+          a.extendOrientation_sinkCount_of_properCut O.1 cut hproper, pow_add, map_mul]
         ring
+      · simp [hproper]
+    rw [Finset.sum_congr rfl fun cut _ => h1 cut, ← Finset.mul_sum, ← map_sum,
+      a.sum_properInsertionCuts O q, a.card_lastEarlierNeighbors]
+    exact mul_comm _ _
   · simp [hno]
 
 /-- Iterating the proper-cut recurrence factors a suffix sink-avoidance sum

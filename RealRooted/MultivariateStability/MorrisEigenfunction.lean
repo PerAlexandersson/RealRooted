@@ -282,44 +282,21 @@ private theorem morrisDOnDownset_isTriangular {N q : ℕ}
   intro i
   let i' : {mu : N.Partition // mu.parts.card ≤ q} :=
     ⟨i.1, i.2.2⟩
-  let b := fun mu : {mu : N.Partition // mu.parts.card ≤ q} =>
-    msymm (Fin q) ℝ mu.1
   have htri := morrisD_isTriangularOn_msymm
     (R := ℝ) (N := N) (q := q) i'
-  have hlower : LinearMap.lowerSpan (R := ℝ) b i' ≤
-      morrisDownsetSubmodule q lambda :=
-    lowerSpan_le_morrisDownset i
-  have hlift {x : MvPolynomial (Fin q) ℝ}
-      (hx : x ∈ LinearMap.lowerSpan (R := ℝ) b i') :
-      (⟨x, hlower hx⟩ : MorrisDownsetSpace q lambda) ∈
-        LinearMap.lowerSpan (R := ℝ)
-          (morrisDownsetBasis lambda) i := by
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-        rcases hx with ⟨mu, hmu, rfl⟩
-        let j : MorrisDownsetIndex q lambda :=
-          morrisDownsetIndexOfLt i mu hmu
-        apply Submodule.subset_span
-        refine ⟨j, ?_, ?_⟩
-        · change mu.1 < i.1
-          exact hmu
-        · apply Subtype.ext
-          rw [coe_morrisDownsetBasis]
-          rfl
-    | zero =>
-        exact (LinearMap.lowerSpan (R := ℝ)
-          (morrisDownsetBasis lambda) i).zero_mem
-    | add x y _ _ hx hy =>
-        exact
-          (LinearMap.lowerSpan (R := ℝ)
-            (morrisDownsetBasis lambda) i).add_mem hx hy
-    | smul r x _ hx =>
-        exact
-          (LinearMap.lowerSpan (R := ℝ)
-            (morrisDownsetBasis lambda) i).smul_mem r hx
-  have hl := hlift htri
-  convert hl using 1
+  have hmap : LinearMap.lowerSpan (R := ℝ)
+      (fun mu : {mu : N.Partition // mu.parts.card ≤ q} => msymm (Fin q) ℝ mu.1) i' ≤
+      (LinearMap.lowerSpan (R := ℝ) (morrisDownsetBasis lambda) i).map
+        (morrisDownsetSubmodule q lambda).subtype := by
+    refine Submodule.span_le.2 ?_
+    rintro _ ⟨mu, hmu, rfl⟩
+    exact ⟨_, Submodule.subset_span ⟨morrisDownsetIndexOfLt i mu hmu, hmu, rfl⟩,
+      coe_morrisDownsetBasis lambda _⟩
+  obtain ⟨y, hy, hyx⟩ := hmap htri
+  rw [SetLike.mem_coe] at hy
+  convert hy using 1
   apply Subtype.ext
+  refine Eq.trans ?_ hyx.symm
   change morrisD q
       ((morrisDownsetBasis lambda i :
         MorrisDownsetSpace q lambda) : MvPolynomial (Fin q) ℝ) -

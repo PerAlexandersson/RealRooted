@@ -736,15 +736,11 @@ private theorem monic_recurrence_pos {a c b d : ℝ}
   ext k
   simp only [sub_mul, coeff_sub, coeff_C_mul, coeff_X_mul_ite,
     coeff_monicThreeFTwo ha hc hb hd]
-  obtain ⟨m, he | ho⟩ := Nat.even_or_odd' (n - 1)
-  · have hn' : n = 2 * m + 1 := by lia
-    subst n
-    have h := term_recurrence ha hc (u := d + (m + 1)) (v := b + (m + 1))
-      (by linarith [Nat.cast_nonneg (α := ℝ) m])
-      (by linarith [Nat.cast_nonneg (α := ℝ) m]) (n := 2 * m + 1) (by lia) k
-    dsimp only at h
-    push_cast at h
-    simp only [add_assoc] at h
+  have hm (m : ℕ) : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  obtain ⟨m, rfl | rfl⟩ : ∃ m, n = 2 * m + 1 ∨ n = 2 * m + 2 := ⟨(n - 1) / 2, by lia⟩
+  · have h := term_recurrence ha hc (u := d + (m + 1)) (v := b + (m + 1))
+      (by linarith [hm m]) (by linarith [hm m]) (n := 2 * m + 1) (by lia) k
+    push_cast [add_assoc] at h
     norm_num only at h
     rw [part_odd a c b d m ⟨0, by decide⟩, part_odd a c b d m ⟨1, by decide⟩,
       part_odd a c b d m ⟨2, by decide⟩, part_odd a c b d m ⟨3, by decide⟩,
@@ -755,27 +751,18 @@ private theorem monic_recurrence_pos {a c b d : ℝ}
       term_symm a c (d + (m + 1)) (b + (m + 1)) (2 * m + 3) k,
       term_symm a c (d + (m + 1)) (b + (m + 1)) (2 * m + 3) (k - 1),
       term_symm a c (d + m) (b + m) (2 * m + 1) k] at h
-    simp only [Nat.add_assoc] at ⊢
-    norm_num [upperOne, upperTwo, Nat.add_div] at ⊢
+    norm_num [Nat.add_assoc, upperOne, upperTwo, Nat.add_div]
     simpa only [add_assoc, mul_assoc] using h
-  · have hn' : n = 2 * m + 2 := by lia
-    subst n
-    have h := term_recurrence ha hc (u := b + (m + 2)) (v := d + (m + 1))
-      (by linarith [Nat.cast_nonneg (α := ℝ) m])
-      (by linarith [Nat.cast_nonneg (α := ℝ) m]) (n := 2 * m + 2) (by lia) k
-    dsimp only at h
-    push_cast at h
-    simp only [add_assoc] at h
+  · have h := term_recurrence ha hc (u := b + (m + 2)) (v := d + (m + 1))
+      (by linarith [hm m]) (by linarith [hm m]) (n := 2 * m + 2) (by lia) k
+    push_cast [add_assoc] at h
     norm_num only at h
     rw [part_even a c b d m ⟨0, by decide⟩, part_even a c b d m ⟨1, by decide⟩,
       part_even a c b d m ⟨2, by decide⟩, part_even a c b d m ⟨3, by decide⟩,
       part_even a c b d m ⟨4, by decide⟩, part_even a c b d m ⟨5, by decide⟩] at h
-    have hshift₁ : b + (m + 2) - 1 = b + (m + 1) := by ring
-    have hshift₂ : d + (m + 1) - 1 = d + m := by ring
-    rw [hshift₁, hshift₂,
+    rw [show b + (m + 2) - 1 = b + (m + 1) by ring, show d + (m + 1) - 1 = d + m by ring,
       term_symm a c (d + (m + 1)) (b + (m + 1)) (2 * m + 3) k] at h
-    simp only [Nat.add_assoc] at ⊢
-    norm_num [upperOne, upperTwo, Nat.add_div] at ⊢
+    norm_num [Nat.add_assoc, upperOne, upperTwo, Nat.add_div]
     simpa only [add_assoc, mul_assoc] using h
 
 private theorem monic_recurrence_zero {a c b d : ℝ}

@@ -245,44 +245,33 @@ private theorem lemma_1_1_sufficiency {f g : Polynomial ℝ} {d : ℕ} {α : Fin
     | last => exact (not_lt_of_ge (Fin.le_last _) hij).elim
     | cast i =>
       cases j using Fin.lastCases with
-      | last => simpa only [x, Fin.snoc_castSucc, Fin.snoc_last] using
-          (hB (Set.mem_range_self i)).trans_lt hM
-      | cast j => simpa only [x, Fin.snoc_castSucc] using hf.strictMono hij
+      | last => simpa [x] using (hB (Set.mem_range_self i)).trans_lt hM
+      | cast j => simpa [x] using hf.strictMono hij
   have hxsign : ∀ i, 0 < (-1 : ℝ) ^ (d - i.val) * g.eval (x i) := by
     intro i
     cases i using Fin.lastCases with
-    | last => simpa only [x, Fin.snoc_last, Fin.val_last, Nat.sub_self, pow_zero,
-        one_mul] using hMpos
-    | cast i => simpa only [x, Fin.snoc_castSucc, Fin.val_castSucc] using hgsign i
+    | last => simpa [x] using hMpos
+    | cast i => simpa [x] using hgsign i
   rcases hdeg with ⟨hd, hdpos⟩ | hd
   · obtain ⟨β, hβ, hb⟩ := rootList_of_signed_grid hg_lc hd x hx hxsign
     rw [hd]
-    refine ⟨β, hβ, Or.inl ⟨rfl, hdpos, ?_, ?_⟩⟩
-    · intro i
-      simpa only [x, Fin.snoc_castSucc, Fin.cast_refl, id_eq] using (hb i).1
-    · intro i hi
-      have heq : i.succ = (⟨i.val + 1, hi⟩ : Fin d).castSucc := rfl
-      simpa only [x, heq, Fin.snoc_castSucc, Fin.cast_refl, id_eq] using (hb i).2
+    exact ⟨β, hβ, Or.inl ⟨rfl, hdpos, fun i => by simpa [x] using (hb i).1, fun i hi => by
+      simpa only [x, show i.succ = (⟨i.val + 1, hi⟩ : Fin d).castSucc from rfl,
+        Fin.snoc_castSucc, Fin.cast_refl, id_eq] using (hb i).2⟩⟩
   · obtain ⟨L, hL⟩ := Finite.bddBelow_range x
     obtain ⟨A, hA, hAsign⟩ := exists_sign_lt hg_lc L
     let y : Fin (d + 1 + 1) → ℝ := Fin.cons A x
-    have hy : StrictMono y := Fin.strictMono_cons.mpr
-      ⟨fun i => hA.trans_le (hL (Set.mem_range_self i)), hx⟩
     have hysign : ∀ i, 0 < (-1 : ℝ) ^ (d + 1 - i.val) * g.eval (y i) := by
       intro i
       cases i using Fin.cases with
-      | zero => simpa only [y, Fin.cons_zero, Fin.val_zero, Nat.sub_zero, ← hd] using hAsign
-      | succ i => simpa only [y, Fin.cons_succ, Fin.val_succ, Nat.add_sub_add_right]
-          using hxsign i
-    obtain ⟨β, hβ, hb⟩ := rootList_of_signed_grid hg_lc hd y hy hysign
+      | zero => simpa [y, ← hd] using hAsign
+      | succ i => simpa [y] using hxsign i
+    obtain ⟨β, hβ, hb⟩ := rootList_of_signed_grid hg_lc hd y
+      (Fin.strictMono_cons.mpr ⟨fun i => hA.trans_le (hL (Set.mem_range_self i)), hx⟩) hysign
     rw [hd]
-    refine ⟨β, hβ, Or.inr ⟨rfl, ?_, ?_⟩⟩
-    · intro i
-      change β i.castSucc < α i
-      simpa [y, x] using (hb i.castSucc).2
-    · intro i
-      change α i < β i.succ
-      simpa [y, x, ← Fin.succ_castSucc] using (hb i.succ).1
+    exact ⟨β, hβ, Or.inr ⟨rfl, fun i => by
+      change β i.castSucc < α i; simpa [y, x] using (hb i.castSucc).2, fun i => by
+      change α i < β i.succ; simpa [y, x, ← Fin.succ_castSucc] using (hb i.succ).1⟩⟩
 
 /-- The same derivative-sign API applies directly at the right roots. -/
 private lemma eval_sign_of_wronskian_at_right_root {f g : ℝ[X]} {e : ℕ}
