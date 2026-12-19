@@ -380,54 +380,33 @@ private theorem continuousNarayanaGamma_root_package {theta : ℝ}
       let u : ℝ[X] := 1 + C (4 * ((n + 1 : ℕ) : ℝ) / d) * X
       let v : ℝ[X] := C (2 / d) * X * (1 - C 4 * X)
       have hd_pos : 0 < d := by dsimp [d]; push_cast; linarith
-      have hf_pos : HasPosLeadingCoeff f := by
-        exact continuousNarayanaGamma_hasPosLeadingCoeff htheta (n + 1)
-      have hg_pos : HasPosLeadingCoeff g := by
-        exact continuousNarayanaGamma_hasPosLeadingCoeff htheta (n + 2)
+      have hf_pos : HasPosLeadingCoeff f := continuousNarayanaGamma_hasPosLeadingCoeff htheta _
+      have hg_pos : HasPosLeadingCoeff g := continuousNarayanaGamma_hasPosLeadingCoeff htheta _
       have hf_splits : f.Splits := (ih.2.2.1).2.1.2
-      have hf_simple : HasSimpleRoots f := by
-        exact (ih.2.2.1.hasSimpleRoots_of_no_common_root
-          (fun r hr ↦ ih.2.2.2 r hr.1 hr.2)).2
+      have hf_simple : HasSimpleRoots f :=
+        (ih.2.2.1.hasSimpleRoots_of_no_common_root (fun r hr ↦ ih.2.2.2 r hr.1 hr.2)).2
       have hrec : g = u * f + v * f.derivative := by
         simpa [f, g, u, v, d, Nat.add_assoc] using
           (continuousNarayanaGamma_deriv_rec_normalized htheta
             (n := n + 1) (by lia))
-      have hdeg_lo : f.natDegree ≤ g.natDegree := by
-        dsimp [f, g]
-        rw [natDegree_continuousNarayanaGamma htheta,
-          natDegree_continuousNarayanaGamma htheta]
-        lia
-      have hdeg_hi : g.natDegree ≤ f.natDegree + 1 := by
-        dsimp [f, g]
-        rw [natDegree_continuousNarayanaGamma htheta,
-          natDegree_continuousNarayanaGamma htheta]
+      have hdeg : f.natDegree ≤ g.natDegree ∧ g.natDegree ≤ f.natDegree + 1 := by
+        simp only [f, g, natDegree_continuousNarayanaGamma htheta]
         lia
       have hv_neg {r : ℝ} (hr : f.IsRoot r) : v.eval r < 0 := by
-        have hrmem : r ∈ f.roots := (mem_roots hf_pos.ne_zero).2 hr
-        have hrneg : r < 0 := continuousNarayanaGamma_roots_neg htheta (n + 1) r hrmem
-        have hc : 0 < 2 / d := div_pos (by norm_num) hd_pos
-        have hcr : 2 / d * r < 0 := mul_neg_of_pos_of_neg hc hrneg
-        have hfactor : 0 < 1 - 4 * r := by linarith
-        dsimp [v]
-        simp only [eval_mul, eval_C, eval_X, eval_sub, eval_one]
-        exact mul_neg_of_neg_of_pos hcr hfactor
+        have hrneg := continuousNarayanaGamma_roots_neg htheta (n + 1) r
+          ((mem_roots hf_pos.ne_zero).2 hr)
+        simp only [v, eval_mul, eval_C, eval_X, eval_sub, eval_one]
+        exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (div_pos two_pos hd_pos) hrneg)
+          (by linarith)
       have hstrict : StrictInterl f g := by
         rw [hrec]
         exact MaWang.strictInterl_derivative_of_nonpos_of_splits hf_splits
-          (by simpa only [hrec] using hdeg_lo)
-          (by simpa only [hrec] using hdeg_hi)
-          (by simpa only [hrec] using hg_pos) hf_pos
-          (fun r hr ↦ (hv_neg hr).le)
-      have hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r := by
-        intro r hfr hgr
-        have heval := congrArg (eval r) hrec
-        have hzero : v.eval r * f.derivative.eval r = 0 := by
-          rw [hgr.eq_zero, eval_add, eval_mul, eval_mul, hfr.eq_zero,
-            mul_zero, zero_add] at heval
-          exact heval.symm
-        exact (mul_ne_zero (hv_neg hfr).ne
-          (hf_simple.eval_derivative_ne_zero hfr)) hzero
-      exact ⟨hf_splits, hf_simple, hstrict, hno⟩
+          (by rw [← hrec]; exact hdeg.1) (by rw [← hrec]; exact hdeg.2) (hrec ▸ hg_pos) hf_pos
+          fun r hr ↦ (hv_neg hr).le
+      refine ⟨hf_splits, hf_simple, hstrict, fun r hfr hgr => ?_⟩
+      have h := congrArg (eval r) hrec
+      rw [hgr.eq_zero, eval_add, eval_mul, eval_mul, hfr.eq_zero, mul_zero, zero_add] at h
+      exact mul_ne_zero (hv_neg hfr).ne (hf_simple.eval_derivative_ne_zero hfr) h.symm
 
 /-- Every continuous Narayana gamma polynomial splits over the reals. -/
 theorem continuousNarayanaGamma_splits {theta : ℝ}

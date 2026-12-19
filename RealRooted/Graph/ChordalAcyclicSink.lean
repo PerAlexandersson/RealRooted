@@ -722,71 +722,39 @@ theorem exists_insertionCut_card {m k : ℕ}
     (O : Orientation.AcyclicOrientation P.init.graph)
     (hk : k ≤ P.lastEarlierNeighbors.card) :
     ∃ cut : InsertionCut P O.1, cut.lower.card = k := by
-  let S : Finset (RankedNeighbor P O) := Finset.univ
-  have hcard : S.card = P.lastEarlierNeighbors.card := by
-    rw [Finset.card_univ]
-    calc
-      Fintype.card (RankedNeighbor P O) =
-          Fintype.card {x // x ∈ P.lastEarlierNeighbors} :=
-        Fintype.card_congr RankedNeighbor.equivSubtype
-      _ = P.lastEarlierNeighbors.card := Fintype.card_coe _
-  let e : Fin P.lastEarlierNeighbors.card ≃o {x // x ∈ S} :=
-    S.orderIsoOfFin hcard
+  have hcard : Fintype.card (RankedNeighbor P O) = P.lastEarlierNeighbors.card := by
+    simpa using Fintype.card_congr RankedNeighbor.equivSubtype
+  let e := Fintype.orderIsoFinOfCardEq (RankedNeighbor P O) hcard
   let indices : Finset (Fin P.lastEarlierNeighbors.card) :=
     Finset.univ.map (Fin.castLEEmb hk)
-  let lower : Finset (Fin m) :=
-    indices.image fun i ↦ (e i).1.val
-  have hlowerSubset : lower ⊆ P.lastEarlierNeighbors := by
-    intro x hx
+  let lower : Finset (Fin m) := indices.image fun i ↦ (e i).val
+  refine ⟨⟨lower, ?_, ?_⟩, ?_⟩
+  · intro x hx
+    rcases Finset.mem_image.mp hx with ⟨i, -, rfl⟩
+    exact (e i).mem_neighbors
+  · intro x hx y hyK hyLower
     rcases Finset.mem_image.mp hx with ⟨i, hi, rfl⟩
-    exact (e i).1.mem_neighbors
-  have hdirected :
-      ∀ ⦃x⦄, x ∈ lower →
-        ∀ ⦃y⦄, y ∈ P.lastEarlierNeighbors → y ∉ lower →
-          O.1.Directed x y := by
-    intro x hx y hyK hyLower
-    rcases Finset.mem_image.mp hx with ⟨i, hi, rfl⟩
-    let yR : RankedNeighbor P O := ⟨y, hyK⟩
-    let yS : {z // z ∈ S} := ⟨yR, Finset.mem_univ _⟩
-    let j : Fin P.lastEarlierNeighbors.card := e.symm yS
-    have hej : (e j).1.val = y :=
-      congrArg (fun z ↦ z.val)
-        (congrArg Subtype.val (e.apply_symm_apply yS))
-    have hjnot : j ∉ indices := by
-      intro hj
-      apply hyLower
-      exact Finset.mem_image.mpr ⟨j, hj, hej⟩
+    let j := e.symm ⟨y, hyK⟩
+    have hej : (e j).val = y := congrArg RankedNeighbor.val (e.apply_symm_apply _)
+    have hkVal : k ≤ j.val := by
+      by_contra hjlt
+      exact hyLower <| Finset.mem_image.mpr ⟨j, Finset.mem_map.mpr
+        ⟨⟨j.val, Nat.lt_of_not_ge hjlt⟩, Finset.mem_univ _, Fin.ext rfl⟩, hej⟩
     have hiVal : i.val < k := by
       rcases Finset.mem_map.mp hi with ⟨i₀, -, rfl⟩
       exact i₀.isLt
-    have hkVal : k ≤ j.val := by
-      by_contra hjlt
-      apply hjnot
-      refine Finset.mem_map.mpr ⟨⟨j.val, Nat.lt_of_not_ge hjlt⟩, Finset.mem_univ _, ?_⟩
-      exact Fin.ext rfl
-    have hij : i < j := show i.val < j.val from lt_of_lt_of_le hiVal hkVal
-    have hrank :
-        O.topologicalRank (e i).1.val < O.topologicalRank (e j).1.val :=
-      e.lt_iff_lt.mpr hij
-    have hne : (e i).1.val ≠ y := by grind
-    have hadj : P.init.graph.Adj (e i).1.val y :=
-      P.lastEarlierNeighbors_isClique (e i).1.mem_neighbors hyK hne
+    have hrank : O.topologicalRank (e i).val < O.topologicalRank (e j).val :=
+      e.lt_iff_lt.mpr (show i.val < j.val from lt_of_lt_of_le hiVal hkVal)
+    have hne : (e i).val ≠ y := by grind
+    have hadj : P.init.graph.Adj (e i).val y :=
+      P.lastEarlierNeighbors_isClique (e i).mem_neighbors hyK hne
     by_contra hnot
-    have hrev : O.1.Directed y (e i).1.val :=
+    have hrev : O.1.Directed y (e i).val :=
       (O.1.directed_of_adj_iff_not_directed_reverse hadj.symm).2 hnot
-    have hreverseRank := O.directed_topologicalRank_lt hrev
+    have := O.directed_topologicalRank_lt hrev
     grind
-  refine ⟨{
-    lower := lower
-    lower_subset := hlowerSubset
-    directed_across := hdirected }, ?_⟩
-  have hcardIndices : indices.card = k := by simp [indices]
-  rw [show lower.card = indices.card by
-    exact Finset.card_image_iff.mpr fun i _ j _ hij ↦ by
-      apply e.injective
-      apply Subtype.ext
-      exact RankedNeighbor.ext hij]
-  exact hcardIndices
+  · rw [Finset.card_image_of_injective _ fun i j hij ↦ e.injective (RankedNeighbor.ext hij)]
+    simp [indices]
 
 /-- Two directed cuts in the same oriented clique are nested. -/
 theorem insertionCut_comparable {m : ℕ}

@@ -439,67 +439,51 @@ private theorem gammaK_eq_prod {d n k : ℕ} (hk : k ≤ d) (x : ℝ) :
   unfold rise; rw [prod_div_distrib, prod_div_distrib, mul_div_mul_comm]
   congr 2 <;> exact prod_congr rfl fun t _ => by ring
 
+/-- Product bounds for the shifted factor pairs used in `betaK_sub_gammaK`. -/
+private theorem prod_pair_bounds {c n x s : ℝ} {m : ℕ} (hc1 : 1 ≤ c) (hn : 2 * c ≤ n)
+    (hx0 : 0 ≤ x) (hxn : x ≤ n) (hs : 0 ≤ s) (hm : ∀ t : ℕ, t < m → s + t + 2 ≤ c) :
+    |∏ t ∈ range m, (x + (-(t : ℝ))) / (n + (-(s + t))) -
+        ∏ t ∈ range m, (x + (1 + (t : ℝ))) / (n + (2 + (s + t)))| ≤ m * 3 ^ m * (20 * c / n) ∧
+      |∏ t ∈ range m, (x + (-(t : ℝ))) / (n + (-(s + t)))| ≤ 3 ^ m ∧
+      |∏ t ∈ range m, (x + (1 + (t : ℝ))) / (n + (2 + (s + t)))| ≤ 3 ^ m := by
+  have key (t : ℕ) (ht : t < m) : |(x + (-(t : ℝ))) / (n + (-(s + t)))| ≤ 3 ∧
+      |(x + (1 + (t : ℝ))) / (n + (2 + (s + t)))| ≤ 3 ∧
+      |(x + (-(t : ℝ))) / (n + (-(s + t))) - (x + (1 + (t : ℝ))) / (n + (2 + (s + t)))| ≤
+        20 * c / n := by
+    have h1 := hm t ht
+    have h2 := t.cast_nonneg (α := ℝ)
+    have a1 : |-(t : ℝ)| ≤ c := abs_le.2 ⟨by linarith, by linarith⟩
+    have a2 : |-(s + t)| ≤ c := abs_le.2 ⟨by linarith, by linarith⟩
+    have a3 : |1 + (t : ℝ)| ≤ c := abs_le.2 ⟨by linarith, by linarith⟩
+    have a4 : |2 + (s + t)| ≤ c := abs_le.2 ⟨by linarith, by linarith⟩
+    exact ⟨factor_bound hc1 hn hx0 hxn a1 a2, factor_bound hc1 hn hx0 hxn a3 a4,
+      factor_diff hc1 hn hx0 hxn a1 a2 a3 a4⟩
+  exact ⟨abs_prod_sub_prod_le (by norm_num) (div_nonneg (by linarith) (by linarith)) m
+    (fun t ht => (key t ht).1) (fun t ht => (key t ht).2.1) fun t ht => (key t ht).2.2,
+    abs_prod_le_pow m fun t ht => (key t ht).1, abs_prod_le_pow m fun t ht => (key t ht).2.1⟩
+
 private theorem betaK_sub_gammaK {d n k : ℕ} (hk : k ≤ d) (hn : 2 * (2 * (d : ℝ) + 2) ≤ n) {x : ℝ}
     (hx0 : 0 ≤ x) (hxn : x ≤ n) :
     |betaK d n x k - gammaK d n x k| ≤ d * 3 ^ d * (20 * (2 * (d : ℝ) + 2) / n) := by
   set c : ℝ := 2 * (d : ℝ) + 2 with hc
-  have hc1 : 1 ≤ c := by
-    have : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-    linarith
+  have hd0 : (0 : ℝ) ≤ d := d.cast_nonneg
   have hdn : d ≤ n := by exact_mod_cast (show (d : ℝ) ≤ n by linarith)
-  have hn0 : 0 < (n : ℝ) := by linarith
-  have hδ : 0 ≤ 20 * c / n := by positivity
   have hkd : (k : ℝ) ≤ d := by exact_mod_cast hk
   rw [betaK_eq_prod hk hdn, gammaK_eq_prod hk]
+  obtain ⟨hA, -, hAb⟩ := prod_pair_bounds (m := k) (s := 0) (by linarith) hn hx0 hxn le_rfl
+    fun t ht => by
+      have : (t : ℝ) + 1 ≤ k := by exact_mod_cast ht
+      linarith
+  obtain ⟨hB, hBb, -⟩ := prod_pair_bounds (m := d - k) (s := k) (x := (n : ℝ) - x) (by linarith) hn
+    (by linarith) (by linarith) k.cast_nonneg fun t ht => by
+      have : ((k + t : ℕ) : ℝ) + 1 ≤ d := by exact_mod_cast (show k + t + 1 ≤ d by lia)
+      push_cast at this
+      linarith
+  simp only [zero_add] at hA hAb
   set A := ∏ t ∈ range k, (x + (-(t : ℝ))) / ((n : ℝ) + (-(t : ℝ)))
   set B := ∏ t ∈ range (d - k), (((n : ℝ) - x) + (-(t : ℝ))) / ((n : ℝ) + (-((k : ℝ) + t)))
   set A' := ∏ t ∈ range k, (x + (1 + (t : ℝ))) / ((n : ℝ) + (2 + (t : ℝ)))
   set B' := ∏ t ∈ range (d - k), (((n : ℝ) - x) + (1 + (t : ℝ))) / ((n : ℝ) + (2 + ((k : ℝ) + t)))
-  have ht1 : ∀ t, t < k → (t : ℝ) + 2 ≤ c := by
-    intro t ht; have : (t : ℝ) + 1 ≤ k := by exact_mod_cast ht
-    linarith
-  have ht2 : ∀ t, t < d - k → (k : ℝ) + t + 2 ≤ c := by
-    intro t ht; have : ((k + t : ℕ) : ℝ) + 1 ≤ d := by exact_mod_cast (show k + t + 1 ≤ d by lia)
-    push_cast at this; linarith
-  have hnx0 : 0 ≤ (n : ℝ) - x := by linarith
-  have hnxn : (n : ℝ) - x ≤ n := by linarith
-  have abs_le_of {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ c) : |y| ≤ c := by rw [abs_of_nonneg h0]; exact h1
-  have abs_neg_le_of {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ c) : |-y| ≤ c := by
-    rw [abs_neg, abs_of_nonneg h0]; exact h1
-  have hA : |A - A'| ≤ k * 3 ^ k * (20 * c / n) := by
-    apply abs_prod_sub_prod_le (by norm_num) hδ k
-    · intro t ht
-      exact factor_bound hc1 hn hx0 hxn (abs_neg_le_of (by positivity) (by linarith [ht1 t ht]))
-        (abs_neg_le_of (by positivity) (by linarith [ht1 t ht]))
-    · intro t ht
-      exact factor_bound hc1 hn hx0 hxn (abs_le_of (by positivity) (by linarith [ht1 t ht]))
-        (abs_le_of (by positivity) (by linarith [ht1 t ht]))
-    · intro t ht
-      exact factor_diff hc1 hn hx0 hxn (abs_neg_le_of (by positivity) (by linarith [ht1 t ht]))
-        (abs_neg_le_of (by positivity) (by linarith [ht1 t ht]))
-        (abs_le_of (by positivity) (by linarith [ht1 t ht]))
-        (abs_le_of (by positivity) (by linarith [ht1 t ht]))
-  have hB : |B - B'| ≤ ((d - k : ℕ) : ℝ) * 3 ^ (d - k) * (20 * c / n) := by
-    apply abs_prod_sub_prod_le (by norm_num) hδ (d - k)
-    · intro t ht
-      exact factor_bound hc1 hn hnx0 hnxn (abs_neg_le_of (by positivity) (by linarith [ht2 t ht]))
-        (abs_neg_le_of (by positivity) (by linarith [ht2 t ht]))
-    · intro t ht
-      exact factor_bound hc1 hn hnx0 hnxn (abs_le_of (by positivity) (by linarith [ht2 t ht]))
-        (abs_le_of (by positivity) (by linarith [ht2 t ht]))
-    · intro t ht
-      exact factor_diff hc1 hn hnx0 hnxn (abs_neg_le_of (by positivity) (by linarith [ht2 t ht]))
-        (abs_neg_le_of (by positivity) (by linarith [ht2 t ht]))
-        (abs_le_of (by positivity) (by linarith [ht2 t ht]))
-        (abs_le_of (by positivity) (by linarith [ht2 t ht]))
-  have hBb : |B| ≤ 3 ^ (d - k) := by
-    apply abs_prod_le_pow; intro t ht
-    exact factor_bound hc1 hn hnx0 hnxn (abs_neg_le_of (by positivity) (by linarith [ht2 t ht]))
-      (abs_neg_le_of (by positivity) (by linarith [ht2 t ht]))
-  have hAb : |A'| ≤ 3 ^ k := by
-    apply abs_prod_le_pow; intro t ht
-    exact factor_bound hc1 hn hx0 hxn (abs_le_of (by positivity) (by linarith [ht1 t ht]))
-      (abs_le_of (by positivity) (by linarith [ht1 t ht]))
   have hsplit : (d : ℝ) = k + ((d - k : ℕ) : ℝ) := by push_cast [Nat.cast_sub hk]; ring
   have h3 : (3 : ℝ) ^ d = 3 ^ k * 3 ^ (d - k) := by rw [← pow_add]; congr 1; lia
   calc |A * B - A' * B'| = |(A - A') * B + A' * (B - B')| := by ring_nf

@@ -573,8 +573,7 @@ theorem morrisB_eq_smul_of_isSymmetric_of_isMultiaffine_of_isHomogeneous
       (∑ i, ∑ j, if _hij : i ≠ j then X j * pderiv j P else 0) =
         (q - 1) • ∑ i, X i * pderiv i P := by
     rw [Finset.sum_comm]
-    simp_rw [sum_dite_ne_eq_pred_nsmul']
-    exact Finset.smul_sum.symm
+    simpa only [sum_dite_ne_eq_pred_nsmul'] using Finset.smul_sum.symm
   have hcross :
       (∑ i, ∑ j, if hij : i ≠ j then
         X i * X j * pderiv i (pderiv j P) else 0) =
@@ -592,42 +591,28 @@ theorem morrisB_eq_smul_of_isSymmetric_of_isMultiaffine_of_isHomogeneous
         · rw [not_ne_iff.mp hij, dite_eq_right (not_ne_iff.mpr rfl),
             hma.pderiv_pderiv_self_eq_zero]
           simp
-      _ = ∑ i, X i * ((n - 1) • pderiv i P) := by
-        exact Finset.sum_congr rfl fun i _ =>
+      _ = ∑ i, X i * ((n - 1) • pderiv i P) :=
+        Finset.sum_congr rfl fun i _ =>
           congrArg (X i * ·) (hhom.pderiv (i := i)).sum_X_mul_pderiv
       _ = (n - 1) • ∑ i, X i * pderiv i P := by
         simp only [Finset.smul_sum, nsmul_eq_mul]
         exact Finset.sum_congr rfl fun _ _ => by ring
-  rw [morrisB_eq_morrisBOrdered_of_isSymmetric hP,
-    morrisBOrdered_apply]
-  have hexpand :
-      (∑ i, ∑ j, if hij : i ≠ j then
-        squaredPDerivDividedDifference i j hij P else 0) =
-        (∑ i, ∑ j, if _hij : i ≠ j then
-          X i * pderiv i P else 0) +
-        (∑ i, ∑ j, if _hij : i ≠ j then
-          X j * pderiv j P else 0) -
-        ∑ i, ∑ j, if hij : i ≠ j then
-          X i * X j * pderiv i (pderiv j P) else 0 := by
-    rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
+  have hpt (i j : Fin q) : (if hij : i ≠ j then squaredPDerivDividedDifference i j hij P
+      else 0) = (if _hij : i ≠ j then X i * pderiv i P else 0) +
+        (if _hij : i ≠ j then X j * pderiv j P else 0) -
+        if hij : i ≠ j then X i * X j * pderiv i (pderiv j P) else 0 := by
     by_cases hij : i ≠ j
     · simp only [dite_eq_left hij]
       rw [squaredPDerivDividedDifference_eq_of_isMultiaffine hP hma i j hij]
     · simp [hij]
-  rw [hexpand, hleft, hright, hcross, hhom.sum_X_mul_pderiv]
-  by_cases hn : n = 0
-  · subst n
-    simp
-  have hnpos : 0 < n := Nat.pos_of_ne_zero hn
-  have hqpos : 0 < q := hnpos.trans_le hnq
-  have hn2q : n ≤ 2 * q := by lia
-  have hone : 1 ≤ 2 * q - n := by lia
+  rw [morrisB_eq_morrisBOrdered_of_isSymmetric hP, morrisBOrdered_apply]
+  simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  rw [hleft, hright, hcross, hhom.sum_X_mul_pderiv]
+  rcases Nat.eq_zero_or_pos n with rfl | hnpos
+  · simp
   simp only [nsmul_eq_mul]
-  push_cast [Nat.cast_sub hqpos, Nat.cast_sub hnpos,
-    Nat.cast_sub hn2q, Nat.cast_sub hone]
+  push_cast [Nat.cast_sub (hnpos.trans_le hnq), Nat.cast_sub hnpos,
+    Nat.cast_sub (show n ≤ 2 * q by lia), Nat.cast_sub (show 1 ≤ 2 * q - n by lia)]
   ring
 
 /-- Equation (4.11) of Liu--Zhang, arXiv:2609.15201v2. -/

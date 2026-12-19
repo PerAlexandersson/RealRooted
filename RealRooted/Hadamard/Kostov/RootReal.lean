@@ -55,7 +55,7 @@ lemma tendsto_eval_eigen_combo (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n)
     simpa using this
 
 /-- Every monic preimage with the Bernstein root bound factors over the prescribed interval. -/
-private lemma bernOp_preimage_factorization
+private theorem bernOp_preimage_factorization
     (n m r : ℕ) (hn : 2 ≤ n) (hm : 2 ≤ m) (hmn : m ≤ n)
     (z : ℕ → ℝ) (hz : z = fun i : ℕ => ((i : ℝ) + 3 / 2) / n)
     (F : ℝ[X])
@@ -69,19 +69,12 @@ private lemma bernOp_preimage_factorization
       Fr r = X * (X - C 1) * ∏ i, (X - C (w i)) := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
   have hlt1 : ((n - 1 : ℕ) : ℝ) / n < 1 := by
-    rw [div_lt_one hn0, Nat.cast_sub (by lia)]
-    simp
-  set s₀ := (Finset.range (m - 2)).image z with hs₀
-  have hzinj : Set.InjOn z (Finset.range (m - 2)) := by
-    intro i _ j _ h
-    simp only [hz] at h
-    field_simp at h
-    exact_mod_cast (show (i : ℝ) = j by linarith)
-  have hs₀c : s₀.card = m - 2 := by rw [hs₀, Finset.card_image_of_injOn hzinj, Finset.card_range]
-  have hne : ((bernOp n) ^ r) (Fr r) ≠ 0 := by
-    rw [hBFr]
-    exact smul_ne_zero (pow_ne_zero _ (mu_pos n m hmn).ne') hFmon.ne_zero
-  obtain ⟨s, hs, hs'⟩ := bernOp_pow_roots_le n hn r (Fr r) hFr0 hFr1 hne s₀ (by
+    rw [div_lt_one hn0]; exact_mod_cast (by lia : n - 1 < n)
+  have hzinj : z.Injective := fun i j h => by simpa [hz, hn0.ne'] using h
+  have hne : ((bernOp n) ^ r) (Fr r) ≠ 0 :=
+    hBFr ▸ smul_ne_zero (pow_ne_zero _ (mu_pos n m hmn).ne') hFmon.ne_zero
+  obtain ⟨s, hs, hs'⟩ := bernOp_pow_roots_le n hn r (Fr r) hFr0 hFr1 hne
+    ((Finset.range (m - 2)).image z) (by
     intro y hy
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
     rw [Finset.mem_range] at hi
@@ -97,30 +90,22 @@ private lemma bernOp_preimage_factorization
       rw [Nat.cast_sub (by lia)]
       push_cast
       linarith)
-  obtain ⟨t, hts, htc⟩ := Finset.exists_subset_card_eq (show m - 2 ≤ s.card by lia)
+  obtain ⟨t, hts, htc⟩ := Finset.exists_subset_card_eq (show m - 2 ≤ s.card by
+    simpa [Finset.card_image_of_injective _ hzinj] using hs)
   have h1t : (1 : ℝ) ∉ t := fun h => by linarith [(hs' 1 (hts h)).2.2]
   have h0t : (0 : ℝ) ∉ insert 1 t := by
-    intro h
-    rcases Finset.mem_insert.mp h with h | h
-    · norm_num at h
-    · have := (hs' 0 (hts h)).2.1
-      have : (0 : ℝ) < 1 / n := by positivity
-      linarith
-  have hcard : (insert (0 : ℝ) (insert 1 t)).card = (Fr r).natDegree := by
-    rw [Finset.card_insert_of_notMem h0t, Finset.card_insert_of_notMem h1t, htc, hFrd]
-    lia
-  have hprod := monic_eq_prod_of_roots (Fr r) hFrmon _ (by
+    rw [Finset.mem_insert, not_or]
+    exact ⟨zero_ne_one, fun h => by linarith [(hs' 0 (hts h)).2.1, (by positivity : (0:ℝ) < 1 / n)]⟩
+  have hprod := monic_eq_prod_of_roots (Fr r) hFrmon (insert (0 : ℝ) (insert 1 t)) (by
     intro y hy
-    rcases Finset.mem_insert.mp hy with rfl | hy
-    · exact hFr0
-    rcases Finset.mem_insert.mp hy with rfl | hy
-    · exact hFr1
-    · exact (hs' y (hts hy)).1) hcard
+    simp only [Finset.mem_insert] at hy
+    rcases hy with rfl | rfl | hy
+    exacts [hFr0, hFr1, (hs' y (hts hy)).1])
+    (by rw [Finset.card_insert_of_notMem h0t, Finset.card_insert_of_notMem h1t, htc, hFrd]; lia)
   rw [Finset.prod_insert h0t, Finset.prod_insert h1t, map_zero, sub_zero] at hprod
   set e := t.orderIsoOfFin htc
-  refine ⟨fun i => (e i : ℝ), fun i => ?_, ?_⟩
-  · obtain ⟨-, h2, h3⟩ := hs' _ (hts (e i).2)
-    exact ⟨h2.le, h3.le⟩
+  refine ⟨fun i => (e i : ℝ), fun i => ⟨(hs' _ (hts (e i).2)).2.1.le,
+    (hs' _ (hts (e i).2)).2.2.le⟩, ?_⟩
   · rw [hprod, mul_assoc]
     congr 2
     rw [← Finset.prod_coe_sort t]

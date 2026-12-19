@@ -568,64 +568,49 @@ lemma strictInterl_of_wronskian_pos_succ {n : ℕ}
   obtain ⟨hq_nodup, hp_nodup⟩ := Polynomial.roots_nodup_of_wronskian_pos hW
   obtain ⟨s, hs_mono, hs_roots⟩ := Polynomial.exists_strictMono_roots hq_splits hq_deg hq_nodup
   obtain ⟨t, ht_mono, ht_roots⟩ := Polynomial.exists_strictMono_roots hp_splits hp_deg hp_nodup
-  have hs_surj : ∀ x ∈ q.roots, ∃ i, s i = x :=
-    fun x hx ↦ exists_index_eq_of_mem_roots s hs_mono hs_roots hq_ne hq_deg.le x hx
-  have ht_surj : ∀ x ∈ p.roots, ∃ i, t i = x :=
-    fun x hx ↦ exists_index_eq_of_mem_roots t ht_mono ht_roots hp_ne hp_deg.le x hx
   rcases eq_or_ne n 0 with hn₀ | hn
   · subst hn₀
     have hq_roots : q.roots = 0 := by
       rw [← Multiset.card_eq_zero, ← Splits.natDegree_eq_card_roots hq_splits, hq_deg]
-    have hp_roots : p.roots = {t 0} := by
-      have : p.roots.card = 1 := by rw [← Splits.natDegree_eq_card_roots hp_splits, hp_deg]
-      obtain ⟨a, ha⟩ := Multiset.card_eq_one.mp this
-      have ht₀_mem : t 0 ∈ p.roots := mem_roots'.mpr ⟨hp_ne, ht_roots 0⟩
-      rw [ha] at ht₀_mem ⊢
-      rw [Multiset.mem_singleton.mp ht₀_mem]
-    refine ⟨⟨hq_ne, hq_splits⟩, ⟨hp_ne, hp_splits⟩, [], [t 0], by simp, by simp,
-      by simp [hq_roots], by simp [hp_roots], ?_⟩
-    left
-    constructor <;> simp [ListInterlaces]
-  classical
+    obtain ⟨a, ha⟩ := Multiset.card_eq_one.mp
+      (by rw [← Splits.natDegree_eq_card_roots hp_splits, hp_deg] : p.roots.card = 1)
+    refine ⟨⟨hq_ne, hq_splits⟩, ⟨hp_ne, hp_splits⟩, [], [a], by simp, by simp,
+      by simp [hq_roots], by simp [ha], Or.inl ⟨rfl, by simp [ListInterlaces]⟩⟩
   obtain ⟨xl, h_xl_root, h_xl_lt⟩ :=
     exists_root_below_min_of_wronskian_pos hn hp_pos hq_pos hp_deg hq_deg hW s hs_mono hs_roots
   obtain ⟨xh, h_xh_root, h_xh_gt⟩ :=
     exists_root_above_max_of_wronskian_pos hn hp_pos hq_pos hp_deg hq_deg hW s hs_mono hs_roots
-  have hj_lt (j : Fin (n - 1)) : j.val < n := by lia
-  have hj_succ_lt (j : Fin (n - 1)) : j.val + 1 < n := by lia
-  have h_between (j : Fin (n - 1)) :
-      ∃ x, p.IsRoot x ∧ s ⟨j.val, hj_lt j⟩ < x ∧ x < s ⟨j.val + 1, hj_succ_lt j⟩ := by
-    exact exists_root_between_consecutive_of_wronskian_pos hq_pos hq_deg hW s hs_mono
-      hs_roots ⟨j.val, hj_lt j⟩ (hj_succ_lt j)
-  choose xb h_xb_root h_xb_lo h_xb_hi using h_between
+  choose xb h_xb_root h_xb_lo h_xb_hi using fun j : Fin (n - 1) ↦
+    exists_root_between_consecutive_of_wronskian_pos hq_pos hq_deg hW s hs_mono hs_roots
+      ⟨j.val, by lia⟩ (by lia)
   obtain ⟨u, hu_mono, hu_hi, hu_lo, hu_root⟩ :=
     exists_strictMono_u_of_bounds hn s xl xh h_xl_lt h_xh_gt xb h_xb_lo h_xb_hi
       (fun x ↦ p.IsRoot x) h_xl_root h_xh_root h_xb_root
   have h_interlace (k : Fin n) : t k.castSucc < s k ∧ s k < t k.succ :=
-    interlace_of_interlaced_roots hp_ne t ht_mono ht_surj u hu_mono hu_root s hs_mono hu_hi hu_lo k
+    interlace_of_interlaced_roots hp_ne t ht_mono
+      (fun x hx ↦ exists_index_eq_of_mem_roots t ht_mono ht_roots hp_ne hp_deg.le x hx)
+      u hu_mono hu_root s hs_mono hu_hi hu_lo k
   have h_len_st : (List.ofFn s).length + 1 = (List.ofFn t).length := by simp
   refine
     ⟨⟨hq_ne, hq_splits⟩, ⟨hp_ne, hp_splits⟩, q.roots.sort (· ≤ ·),
       p.roots.sort (· ≤ ·), Multiset.pairwise_sort _ _, Multiset.pairwise_sort _ _,
       by simp, by simp, Or.inl ⟨?_, ?_⟩⟩
-  · rw [Multiset.length_sort, Multiset.length_sort]
-    rw [← Splits.natDegree_eq_card_roots hp_splits, ← Splits.natDegree_eq_card_roots hq_splits,
+  · rw [Multiset.length_sort, Multiset.length_sort,
+      ← Splits.natDegree_eq_card_roots hp_splits, ← Splits.natDegree_eq_card_roots hq_splits,
       hp_deg, hq_deg]
-  · rw [Polynomial.roots_sort_eq_ofFn hq_ne hq_splits hq_deg hq_nodup s hs_mono hs_surj,
-      Polynomial.roots_sort_eq_ofFn hp_ne hp_splits hp_deg hp_nodup t ht_mono ht_surj]
+  · rw [Polynomial.roots_sort_eq_ofFn hq_ne hq_splits hq_deg hq_nodup s hs_mono
+        (fun x hx ↦ exists_index_eq_of_mem_roots s hs_mono hs_roots hq_ne hq_deg.le x hx),
+      Polynomial.roots_sort_eq_ofFn hp_ne hp_splits hp_deg hp_nodup t ht_mono
+        (fun x hx ↦ exists_index_eq_of_mem_roots t ht_mono ht_roots hp_ne hp_deg.le x hx)]
     apply listInterlaces_of_interleaves_of_length h_len_st
     apply List.Interleaves.mono (r := fun a b : ℝ => a < b) (fun a b h => h.le)
     rw [← List.interleaves_reverse_reverse_of_length_eq_length_add_one
       (r := fun a b : ℝ => a > b) h_len_st]
     apply List.Interleaves.ofFn_succ s t
-    · intro i j hij
-      rcases j with ⟨j_val, hj⟩
-      subst hij
-      exact (h_interlace ⟨i.val, i.isLt⟩).2
-    · intro i j hij
-      have hlt : t (⟨j.val, j.isLt⟩ : Fin n).castSucc < s ⟨j.val, j.isLt⟩ :=
-        (h_interlace ⟨j.val, j.isLt⟩).1
-      exact (ht_mono.monotone (by simp only [Fin.le_def, Fin.val_castSucc]; lia)).trans_lt hlt
+    · rintro i ⟨j, hj⟩ rfl
+      exact (h_interlace i).2
+    · exact fun i j _ ↦ (ht_mono.monotone
+        (by simp only [Fin.le_def, Fin.val_castSucc]; lia)).trans_lt (h_interlace j).1
 lemma StrictInterlSameDegree.of_splits_and_posDef {n : ℕ}
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)
     (hp_deg : p.natDegree = n) (hq_deg : q.natDegree = n)

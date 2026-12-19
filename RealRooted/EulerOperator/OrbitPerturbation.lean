@@ -510,69 +510,52 @@ theorem centeredEulerOrbit_small_critical {α b : ℝ} (hα : 1 / 2 ≤ α)
     |b * c ^ n| < |(centeredEulerOrbit α n).eval c| := by
   have hαpos : 0 < α := by linarith
   have hbound (k : ℕ) : |b * c ^ k| ≤ |c ^ k| := by
-    rw [abs_mul]
-    exact mul_le_of_le_one_left (abs_nonneg _) hb
+    rw [abs_mul]; exact mul_le_of_le_one_left (abs_nonneg _) hb
   interval_cases n
   · rw [centeredEulerOrbit_one] at hcrit
     simp at hcrit
   · have hc0 : c = 0 := by
       rw [centeredEulerOrbit_two] at hcrit
-      simp only [derivative_sub, derivative_mul, derivative_pow, derivative_X,
-        derivative_C, eval_add, eval_mul, eval_C, eval_X, eval_zero,
-        Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, mul_one, zero_mul,
-        sub_zero] at hcrit
-      nlinarith
+      simp at hcrit
+      exact hcrit.resolve_left (by linarith)
     subst c
     rw [centeredEulerOrbit_two]
     simpa [abs_of_pos hαpos] using hαpos
   · let A := (1 + α) * (1 + 2 * α)
     let D := α * (3 + 2 * α)
     have hA : 1 < 2 * A := by dsimp [A]; nlinarith [sq_nonneg α]
-    have hD : 0 < D := by dsimp [D]; positivity
     have hcritical : 3 * A * c ^ 2 = D := by
       rw [centeredEulerOrbit_three] at hcrit
-      simp only [derivative_sub, derivative_mul, derivative_pow, derivative_X,
-        derivative_C, eval_sub, eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_zero,
-        Nat.cast_ofNat, Nat.add_one_sub_one, mul_one, zero_mul,
-        ] at hcrit
-      dsimp [A, D]
-      nlinarith
-    have hcne : c ≠ 0 := by intro h; subst c; norm_num at hcritical; linarith
+      simp at hcrit
+      dsimp [A, D]; nlinarith
+    have hcne : c ≠ 0 := by
+      rintro rfl; nlinarith [mul_pos hαpos (by linarith : 0 < 3 + 2 * α)]
     have hvalue : (centeredEulerOrbit α 3).eval c = -(2 * A) * c ^ 3 := by
       rw [centeredEulerOrbit_three]
       simp only [eval_sub, eval_mul, eval_pow, eval_C, eval_X]
-      have hmul : D * c = 3 * A * c ^ 3 := by rw [← hcritical]; ring
-      dsimp [A, D] at *
-      nlinarith
+      dsimp [A, D] at hcritical ⊢
+      linear_combination c * hcritical
     apply lt_of_le_of_lt (hbound 3)
     rw [hvalue, abs_mul, abs_neg, abs_of_pos (by linarith : 0 < 2 * A)]
     nlinarith [abs_pos.mpr (pow_ne_zero 3 hcne)]
   · let A := (1 + α) * (1 + 2 * α) * (1 + 3 * α)
     let B := 2 * α * (1 + α) * (3 + 4 * α)
     let C₀ := α ^ 2 * (3 + 2 * α)
-    have hA : 0 < A := by dsimp [A]; positivity
-    have hC : 0 < C₀ := by dsimp [C₀]; positivity
-    have hP : 0 < 24 * α ^ 5 + 92 * α ^ 4 + 160 * α ^ 3 + 112 * α ^ 2 +
-        22 * α - 3 := by
+    have hP : 0 < 24 * α ^ 5 + 92 * α ^ 4 + 160 * α ^ 3 + 112 * α ^ 2 + 22 * α - 3 := by
       nlinarith [pow_nonneg hαpos.le 2, pow_nonneg hαpos.le 3,
         pow_nonneg hαpos.le 4, pow_nonneg hαpos.le 5]
     have hcertificate : 0 < A * (B ^ 2 - 4 * A * C₀) - B ^ 2 := by
       calc
-        _ = 4 * α ^ 2 * (1 + α) ^ 2 *
-            (24 * α ^ 5 + 92 * α ^ 4 + 160 * α ^ 3 + 112 * α ^ 2 +
+        _ = 4 * α ^ 2 * (1 + α) ^ 2 * (24 * α ^ 5 + 92 * α ^ 4 + 160 * α ^ 3 + 112 * α ^ 2 +
               22 * α - 3) := by dsimp [A, B, C₀]; ring
         _ > 0 := by positivity
     have hcritical : 2 * c * (2 * A * c ^ 2 - B) = 0 := by
       rw [centeredEulerOrbit_four] at hcrit
-      simp only [derivative_add, derivative_sub, derivative_mul, derivative_pow,
-        derivative_X, derivative_C, eval_sub, eval_add, eval_mul, eval_pow, eval_C,
-        eval_X, eval_zero, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one,
-        mul_one, zero_mul] at hcrit
-      dsimp [A, B]
-      nlinarith
+      simp [derivative_pow] at hcrit
+      dsimp [A, B]; nlinarith
     apply lt_of_le_of_lt (hbound 4)
     rw [centeredEulerOrbit_four, abs_of_nonneg (by positivity : 0 ≤ c ^ 4)]
     simpa only [eval_add, eval_sub, eval_mul, eval_C, eval_pow, eval_X, A, B, C₀] using
-      quartic_stationary_gap A B C₀ c hA hC hcertificate hcritical
+      quartic_stationary_gap A B C₀ c (by positivity) (by positivity) hcertificate hcritical
 
 end RealRooted

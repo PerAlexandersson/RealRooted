@@ -561,7 +561,7 @@ private theorem upper_det {b : ℤ → ℝ} {μ σ η c ε : ℝ} (hnn : ∀ j, 
 
 /-! ### Right tail -/
 
-private lemma desc_det {b : ℤ → ℝ} {μ σ η y : ℝ}
+private theorem desc_det {b : ℤ → ℝ} {μ σ η y : ℝ}
     (hQ : ∀ i k j, i ≤ k → k ≤ j → min (b i) (b j) ≤ b k)
     (hσ : 4 ≤ σ) (hy : 4 ≤ y)
     (hη : 4 * η < φ (y - 3 / 2) - φ (y - 5 / 4)) (hH : WinApprox b μ σ η) :
@@ -577,60 +577,43 @@ private lemma desc_det {b : ℤ → ℝ} {μ σ η y : ℝ}
   have hxk1b : y - 1 / σ < xs μ σ k1 := by unfold xs; rw [lt_div_iff₀ hσ0]; field_simp; linarith
   have hk1j : k1 ≤ j := by
     have : μ + σ * y ≤ j := by unfold xs at hj; rw [le_div_iff₀ hσ0] at hj; linarith
-    have : (k1 : ℝ) ≤ j := hk1a.trans this
-    exact_mod_cast this
+    exact_mod_cast hk1a.trans this
   set L : ℕ := ⌊σ⌋₊
   have hLa : (L : ℝ) ≤ σ := Nat.floor_le hσ0.le
   have hLb : σ < L + 1 := Nat.lt_floor_add_one σ
-  -- windows
-  have hmono : ∀ i, i ≤ k1 - 2 * L → b i ≤ b (i + 2 * L) := fun i hi =>
-    mono_left_of_lt hQ hcon (by lia) (by lia)
   have hS : ∑ i ∈ Finset.Icc (k1 - 3 * L) (k1 - 2 * L), b i ≤
       ∑ i ∈ Finset.Icc (k1 - L) k1, b i := by
-    calc ∑ i ∈ Finset.Icc (k1 - 3 * L) (k1 - 2 * L), b i
-        ≤ ∑ i ∈ Finset.Icc (k1 - 3 * L) (k1 - 2 * L), b (i + 2 * L) :=
-          Finset.sum_le_sum fun i hi => hmono i (Finset.mem_Icc.1 hi).2
-      _ = ∑ i ∈ Finset.Icc (k1 - L) k1, b i := by
-          rw [sum_Icc_shift, show k1 - 3 * (L : ℤ) + 2 * L = k1 - L by ring,
-            show k1 - 2 * (L : ℤ) + 2 * L = k1 by ring]
+    have := Finset.sum_le_sum (s := Finset.Icc (k1 - 3 * L) (k1 - 2 * L))
+      (g := fun i => b (i + 2 * L)) fun i hi =>
+        mono_left_of_lt hQ hcon (i := i) (i' := i + 2 * L) (by lia)
+          (by have := (Finset.mem_Icc.1 hi).2; lia)
+    rwa [sum_Icc_shift, show k1 - 3 * (L : ℤ) + 2 * L = k1 - L by ring,
+      show k1 - 2 * (L : ℤ) + 2 * L = k1 by ring] at this
   have hS1 := hH.ge (p := k1 - 3 * L) (q := k1 - 2 * L) (by lia)
   have hS2 := hH.le (p := k1 - L) (q := k1) (by lia)
-  have e3 : xs μ σ (k1 - 3 * L) = xs μ σ k1 - 3 * L / σ := by rw [xs_sub _ _ hσ0]; push_cast; ring
-  have e2 : xs μ σ (k1 - 2 * L) = xs μ σ k1 - 2 * L / σ := by rw [xs_sub _ _ hσ0]; push_cast; ring
+  have e3 : xs μ σ (k1 - 3 * L) = xs μ σ k1 - 3 * (L / σ) := by
+    rw [xs_sub _ _ hσ0]; push_cast; ring
+  have e2 : xs μ σ (k1 - 2 * L) = xs μ σ k1 - 2 * (L / σ) := by
+    rw [xs_sub _ _ hσ0]; push_cast; ring
   have e1 : xs μ σ (k1 - L) = xs μ σ k1 - L / σ := by rw [xs_sub _ _ hσ0]; norm_cast
   have hLσ : (L : ℝ) / σ ≤ 1 := by rw [div_le_one hσ0]; exact hLa
   have hLσ' : 3 / 4 ≤ (L : ℝ) / σ := by rw [le_div_iff₀ hσ0]; linarith
   have h1σ : 1 / σ ≤ 1 / 4 := by rw [div_le_div_iff₀ hσ0 (by norm_num)]; linarith
-  have hx3 : 0 ≤ xs μ σ (k1 - 3 * L) := by
-    rw [e3]; have : 3 * (L : ℝ) / σ ≤ 3 := by rw [mul_div_assoc]; linarith
-    linarith
+  have hx3 : 0 ≤ xs μ σ (k1 - 3 * L) := by rw [e3]; linarith
+  have hx2 : 0 ≤ xs μ σ (k1 - 2 * L) := hx3.trans (xs_mono μ σ hσ0 (by lia))
+  have hx1 : 0 ≤ xs μ σ (k1 - L) := hx2.trans (xs_mono μ σ hσ0 (by lia))
   have hI1 : L / σ * φ (y - 3 / 2) ≤
       ∫ t in xs μ σ (k1 - 3 * L)..xs μ σ (k1 - 2 * L), φ t := by
-    have h := int_gpdf_lower_anti hx3 (xs_mono μ σ hσ0 (by lia : k1 - 3 * L ≤ k1 - 2 * L))
-    have hlen : xs μ σ (k1 - 2 * L) - xs μ σ (k1 - 3 * L) = L / σ := by rw [e2, e3]; ring
-    rw [hlen] at h
-    have hx2 : xs μ σ (k1 - 2 * L) ≤ y - 3 / 2 := by
-      rw [e2]
-      have : 2 - 2 / σ ≤ 2 * (L : ℝ) / σ := by rw [le_div_iff₀ hσ0]; field_simp; linarith
-      have : 2 / σ ≤ 1 / 2 := by rw [div_le_iff₀ hσ0]; linarith
-      linarith
-    have hx20 : 0 ≤ xs μ σ (k1 - 2 * L) := hx3.trans (xs_mono μ σ hσ0 (by lia))
-    nlinarith [gpdf_antitone hx20 hx2, gpdf_pos (y - 3 / 2),
-      gpdf_pos (xs μ σ (k1 - 2 * L)), show (0 : ℝ) ≤ L / σ by positivity]
+    refine le_trans ?_ (int_gpdf_lower_anti hx3 (xs_mono μ σ hσ0 (by lia)))
+    rw [show xs μ σ (k1 - 2 * L) - xs μ σ (k1 - 3 * L) = L / σ by rw [e2, e3]; ring]
+    exact mul_le_mul_of_nonneg_left (gpdf_antitone hx2 (by rw [e2]; linarith)) (by positivity)
   have hI2 : ∫ t in xs μ σ (k1 - L)..xs μ σ k1, φ t ≤ L / σ * φ (y - 5 / 4) := by
-    have hx10 : 0 ≤ xs μ σ (k1 - L) := hx3.trans (xs_mono μ σ hσ0 (by lia))
-    have h := int_gpdf_upper_anti hx10 (xs_mono μ σ hσ0 (by lia : k1 - L ≤ k1))
-    have hlen : xs μ σ k1 - xs μ σ (k1 - L) = L / σ := by rw [e1]; ring
-    rw [hlen] at h
-    have hx1 : y - 5 / 4 ≤ xs μ σ (k1 - L) := by rw [e1]; linarith
-    nlinarith [gpdf_antitone (show 0 ≤ y - 5 / 4 by linarith) hx1,
-      show (0 : ℝ) ≤ L / σ by positivity]
+    refine (int_gpdf_upper_anti hx1 (xs_mono μ σ hσ0 (by lia))).trans ?_
+    rw [show xs μ σ k1 - xs μ σ (k1 - L) = L / σ by rw [e1]; ring]
+    exact mul_le_mul_of_nonneg_left (gpdf_antitone (by linarith) (by rw [e1]; linarith))
+      (by positivity)
   have hgap := gpdf_strictAnti (s := y - 3 / 2) (t := y - 5 / 4) (by linarith) (by linarith)
-  have h1 : L / σ * (φ (y - 3 / 2) - φ (y - 5 / 4)) ≤ 2 * η := by linarith
-  have h2 : 3 / 4 * (φ (y - 3 / 2) - φ (y - 5 / 4)) ≤
-      L / σ * (φ (y - 3 / 2) - φ (y - 5 / 4)) :=
-    mul_le_mul_of_nonneg_right hLσ' (by linarith)
-  linarith
+  nlinarith [mul_le_mul_of_nonneg_right hLσ' (by linarith : 0 ≤ φ (y - 3 / 2) - φ (y - 5 / 4))]
 
 private lemma rtail_det {b : ℤ → ℝ} {μ σ η y : ℝ}
     (hdesc : ∀ j, y ≤ xs μ σ j → b (j + 1) ≤ b j) (hσ : 1 ≤ σ) (hy : 0 ≤ y)

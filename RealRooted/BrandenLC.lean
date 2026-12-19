@@ -279,7 +279,7 @@ private lemma wH_mul (G : ℝ[X]) (r : ℝ) (k : ℕ) :
       rw [ite_eq_right this]; simp
 
 /-- A normalized polynomial with strictly negative roots gives a good sequence. -/
-private lemma good_wH : ∀ (n : ℕ) (H : ℝ[X]), H.natDegree = n → H.Splits →
+private theorem good_wH : ∀ (n : ℕ) (H : ℝ[X]), H.natDegree = n → H.Splits →
     (∀ r ∈ H.roots, r < 0) →
     H.eval 0 = 1 → Good (wH H) := by
   intro n
@@ -299,51 +299,32 @@ private lemma good_wH : ∀ (n : ℕ) (H : ℝ[X]), H.natDegree = n → H.Splits
     set H₁ := H /ₘ (X - C r) with hH₁
     have hfac : (X - C r) * H₁ = H :=
       mul_divByMonic_eq_iff_isRoot.mpr ((mem_roots hH0).mp hr)
-    have hH₁0 : H₁ ≠ 0 := by rintro h; rw [h, mul_zero] at hfac; exact hH0 hfac.symm
     have hdeg₁ : H₁.natDegree = n := by
-      have := congrArg natDegree hfac
-      rw [natDegree_mul (X_sub_C_ne_zero r) hH₁0, natDegree_X_sub_C] at this
-      lia
-    have hs₁ : H₁.Splits := splits_X_sub_C_mul_iff.mp (hfac ▸ hs)
-    have hroots₁ : ∀ x ∈ H₁.roots, x < 0 := by
-      intro x hx
-      apply hneg
-      rw [← hfac, roots_mul (hfac.symm ▸ hH0)]
-      simp [hx]
-    have h0₁ : H₁.eval 0 = -1 / r := by
-      have := congrArg (eval 0) hfac
-      rw [eval_mul, h0] at this
-      simp only [eval_sub, eval_X, eval_C, zero_sub] at this
-      rw [eq_div_iff hr0.ne]
-      linarith
+      simp [H₁, natDegree_divByMonic _ (monic_X_sub_C r), hn]
     set G := C (-r) * H₁ with hG
-    have hGdeg : G.natDegree = n := by rw [hG, natDegree_C_mul (by linarith)]; exact hdeg₁
-    have hGs : G.Splits := hs₁.C_mul _
-    have hGroots : ∀ x ∈ G.roots, x < 0 := by
-      intro x hx
-      rw [hG, roots_C_mul _ (by linarith)] at hx
-      exact hroots₁ _ hx
     have hG0 : G.eval 0 = 1 := by
-      rw [hG, eval_mul, eval_C, h0₁]
-      field_simp [hr0.ne]
-    have hgood := ih G hGdeg hGs hGroots hG0
+      have := congrArg (eval 0) hfac
+      simp only [eval_mul, eval_sub, eval_X, eval_C, zero_sub, h0] at this
+      rw [hG, eval_mul, eval_C]
+      linarith
+    have hgood := ih G (by rw [hG, natDegree_C_mul (by linarith)]; exact hdeg₁)
+      (splits_X_sub_C_mul_iff.mp (hfac ▸ hs) |>.C_mul _)
+      (fun x hx => by
+        rw [hG, roots_C_mul _ (by linarith)] at hx
+        apply hneg
+        rw [← hfac, roots_mul (hfac.symm ▸ hH0)]
+        simp [hx]) hG0
     have hHG : H = G - C (1 / r) * X * G := by
-      rw [← hfac, hG]
-      have hC : C (1 / r) * C (-r) = (-1 : ℝ[X]) := by
-        rw [← C_mul]
-        field_simp [hr0.ne]
-        simp
-      have hC' : C (1 / r) * (-C r) = (-1 : ℝ[X]) := by simpa using hC
-      rw [map_neg]
-      linear_combination (X * H₁) * hC'
+      have hC : C (1 / r) * C r = (1 : ℝ[X]) := by
+        rw [← C_mul, one_div, inv_mul_cancel₀ hr0.ne, C_1]
+      rw [← hfac, hG, map_neg]
+      linear_combination (-(X * H₁)) * hC
     set c := Real.sqrt (-1 / r)
-    have hc : c ^ 2 = -1 / r := Real.sq_sqrt (by
-      apply div_nonneg_of_nonpos (by norm_num) hr0.le)
+    have hc : c ^ 2 = -1 / r := Real.sq_sqrt (div_nonneg_of_nonpos (by norm_num) hr0.le)
     have hw : wH H = wstep (wstep (wH G) c) (-c) := by
       funext k
-      rw [wstep_wstep, hHG, wH_mul]
-      have : ((c : ℂ)) ^ 2 = ((-1 / r : ℝ) : ℂ) := by rw [← Complex.ofReal_pow, hc]
-      rw [this]
+      rw [wstep_wstep, hHG, wH_mul,
+        show ((c : ℂ)) ^ 2 = ((-1 / r : ℝ) : ℂ) by rw [← Complex.ofReal_pow, hc]]
       push_cast
       ring
     rw [hw]

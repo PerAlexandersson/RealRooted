@@ -662,23 +662,17 @@ private theorem count_G (P : ℕ → List ℕ → Prop) (Ext : List ℕ → ℕ 
   induction n with
   | zero =>
     intro L t hL hlen
-    rw [List.length_eq_zero_iff] at hlen
-    subst hlen
-    have : perms (P t) [] = {[]} := by
-      ext l
-      simp only [mem_perms, Finset.mem_singleton]
-      constructor
-      · exact fun h => List.perm_nil.mp h.1
-      · rintro rfl
-        exact ⟨List.Perm.refl _, hnil t⟩
-    rw [this]; simp [G]
+    obtain rfl := List.length_eq_zero_iff.mp hlen
+    rw [show perms (P t) [] = {[]} from Finset.ext fun l => by
+      simp +contextual [mem_perms, hnil]]
+    simp [G]
   | succ n ih =>
     intro L t hL hlen
     have hL0 : L ≠ [] := by rintro rfl; simp at hlen
     set S := L.toFinset
     have hScard : S.card = n + 1 := by rw [List.toFinset_card_of_nodup hL, hlen]
     have hlen' : ∀ x ∈ L, (L.erase x).length = n := fun x hx => by
-      rw [List.length_erase_of_mem hx, hlen]; rfl
+      simp [List.length_erase_of_mem hx, hlen]
     have inner : ∀ x ∈ S, (perms (fun l => P t (x :: l)) (L.erase x)).card =
         if x < t then G n (S.filter (x < ·)).card
         else if Ext L t x then G n (cnt L t - 1) else 0 := by
@@ -686,35 +680,26 @@ private theorem count_G (P : ℕ → List ℕ → Prop) (Ext : List ℕ → ℕ 
       have hx : x ∈ L := List.mem_toFinset.mp hxS
       by_cases hxt : x < t
       · rw [ite_eq_left hxt, perms_congr_pred (fun l hl => hlt L t x hL hx l hl hxt),
-          ih _ _ (List.Nodup.erase x hL) (hlen' x hx)]
-        congr 1
-        rw [cnt, toFinset_erase_of_nodup hL]
-        congr 1
-        ext y; simp only [Finset.mem_filter, Finset.mem_erase]
-        exact ⟨fun ⟨⟨_, h1⟩, h2⟩ => ⟨h1, by lia⟩,
-          fun ⟨h1, h2⟩ => ⟨⟨by lia, h1⟩, by lia⟩⟩
-      · rw [ite_eq_right hxt]
-        push Not at hxt
+          ih _ _ (hL.erase x) (hlen' x hx), cnt, toFinset_erase_of_nodup hL]
+        congr 2
+        ext y
+        simp only [Finset.mem_filter, Finset.mem_erase]
+        grind
+      · push Not at hxt
+        rw [ite_eq_right (not_lt.2 hxt)]
         by_cases hE : Ext L t x
         · rw [ite_eq_left hE, perms_congr_pred (fun l hl => (hge L t x hL hx l hl hxt).trans
-            (and_iff_right hE)), ih _ _ (List.Nodup.erase x hL) (hlen' x hx)]
-          congr 1
-          rw [cnt, cnt, toFinset_erase_of_nodup hL, Finset.filter_erase,
+            (and_iff_right hE)), ih _ _ (hL.erase x) (hlen' x hx), cnt, cnt,
+            toFinset_erase_of_nodup hL, Finset.filter_erase,
             Finset.card_erase_of_mem (by simp [hx, hxt])]
         · rw [ite_eq_right hE, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
           intro l hl
-          have hl' := mem_perms.mp hl
-          rw [hge L t x hL hx l hl'.1 hxt] at hl'
-          exact hE hl'.2.1
+          exact hE ((hge L t x hL hx l (mem_perms.mp hl).1 hxt).1 (mem_perms.mp hl).2).1
     rw [card_perms_cons _ _ hL0, Finset.sum_congr rfl inner, Finset.sum_ite, Finset.sum_ite,
       Finset.sum_const_zero, add_zero, Finset.sum_const, smul_eq_mul, rank_sum, hScard,
       Finset.filter_filter]
-    have hf : S.filter (fun x => ¬ x < t ∧ Ext L t x) =
-        S.filter (fun x => t ≤ x ∧ Ext L t x) := by
-      apply Finset.filter_congr; intro x _; simp only [not_lt]
-    rw [hf, hExt L t hL, G]
-    change _ = (if cnt L t = 0 then 0 else G n (cnt L t - 1)) + _
-    rw [add_comm]
+    simp only [not_lt, G]
+    rw [hExt L t hL, add_comm]
     congr 1
     split_ifs <;> simp
 

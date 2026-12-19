@@ -163,25 +163,18 @@ theorem isPFPolynomial_map_and_strictInterl_of_mixed_symbol
           ∀ r : ℝ, 0 < r → StrictInterl (T p) (T ((X + C r) * p))) := by
     induction D with
     | zero =>
-      constructor
-      · intro p hp hpdeg
-        have hpc : p = C (p.coeff 0) := eq_C_of_natDegree_eq_zero (by lia)
-        rw [hpc, ← mul_one (C (p.coeff 0)), Polynomial.linearMap_C_mul, hT1, mul_one]
-        exact IsPFPolynomial.of_C_nonneg (hp.hasNonnegCoeffs 0)
-      · intro p _ _ hpdeg
-        lia
+      refine ⟨fun {p} hp hpdeg => ?_, fun _ _ h => by lia⟩
+      have hpc : p = C (p.coeff 0) := eq_C_of_natDegree_eq_zero (by lia)
+      rw [hpc, ← mul_one (C (p.coeff 0)), Polynomial.linearMap_C_mul, hT1, mul_one]
+      exact IsPFPolynomial.of_C_nonneg (hp.hasNonnegCoeffs 0)
     | succ D ih =>
-      have hlow : ∀ {f g : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial g →
-          f.natDegree ≤ D → g.natDegree ≤ D → Interl f g → Interl (T f) (T g) :=
-        fun hf hg hfd hgd hfg =>
-          interl_map_of_pos_constant_factor T hTnn hTc hTdeg ih.1 ih.2 hf hg hfd hgd hfg
       have hfactor {p : ℝ[X]} (hp : IsPFPolynomial p) (hp0 : 0 < p.coeff 0)
           (hpdeg : p.natDegree < D + 1) (r : ℝ) (hr : 0 < r) :
           StrictInterl (T p) (T ((X + C r) * p)) :=
         strictInterl_factor_of_mixed_symbol T hK hα hβ hαβ hΦ0 hΦ hP hPne hPeq
-          hTnn hTc hkernel hstep ih.1 hlow hp hp0 (by lia) hr
-      refine ⟨?_, fun hp hp0 hpdeg r hr => hfactor hp hp0 hpdeg r hr⟩
-      intro p hp hpdeg
+          hTnn hTc hkernel hstep ih.1
+          (interl_map_of_pos_constant_factor T hTnn hTc hTdeg ih.1 ih.2) hp hp0 (by lia) hr
+      refine ⟨fun hp hpdeg => ?_, hfactor⟩
       apply isPFPolynomial_map_of_isNegativeSimple_of_natDegree_le T _ hp hpdeg
       intro q hq hqdeg
       by_cases hsmall : q.natDegree ≤ D
@@ -195,22 +188,13 @@ theorem isPFPolynomial_map_and_strictInterl_of_mixed_symbol
       have hconstant : 0 < -u * v.coeff 0 := by
         simpa only [hfac, mul_coeff_zero, coeff_sub, coeff_X_zero, coeff_C_zero, zero_sub]
           using hq0
-      have hu' : 0 < -u := by
-        have := hv.hasNonnegCoeffs 0
-        nlinarith
-      have hv0 : 0 < v.coeff 0 := by
-        have := hv.hasNonnegCoeffs 0
-        nlinarith
-      have H := hfactor hv hv0 (by lia) (-u) hu'
+      have hvnn := hv.hasNonnegCoeffs 0
+      have H := hfactor hv (by nlinarith) (by lia) (-u) (by nlinarith)
       have hs : (T q).Splits := by
-        have hvfac : q = (X + C (-u)) * v := by simpa only [sub_eq_add_neg, map_neg] using hfac
-        rw [hvfac]
+        rw [show q = (X + C (-u)) * v by simpa only [sub_eq_add_neg, map_neg] using hfac]
         exact H.2.1.2
       exact IsPFPolynomial.of_realRooted_nonneg (hTnn q hqpf.hasNonnegCoeffs) hs
-  constructor
-  · intro p hp
-    exact (hbounded p.natDegree).1 hp le_rfl
-  · intro p hp hp0 r hr
-    exact (hbounded (p.natDegree + 1)).2 hp hp0 (Nat.lt_succ_self _) r hr
+  exact ⟨fun {p} hp => (hbounded p.natDegree).1 hp le_rfl,
+    fun {p} hp hp0 r hr => (hbounded (p.natDegree + 1)).2 hp hp0 (Nat.lt_succ_self _) r hr⟩
 
 end RealRooted.ExponentialRows
