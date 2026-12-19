@@ -120,73 +120,34 @@ theorem AllComboMvRealStableOrZero.affineExtension_zero_or_of_wronskian
     MvRealStableOrZero
       (MvPolynomial.rename some F + MvPolynomial.X none *
         MvPolynomial.rename some G) := by
-  let P := MvPolynomial.rename some F
-  let Q := MvPolynomial.rename some G
-  have hPma : MvPolynomial.IsMultiaffine P :=
-    hF.rename (Option.some_injective σ)
-  have hQma : MvPolynomial.IsMultiaffine Q :=
-    hG.rename (Option.some_injective σ)
-  have hnoneP : none ∉ P.vars := by
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some F hnone
-    exact (Option.some_ne_none i) hi
-  have hnoneQ : none ∉ Q.vars := by
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some G hnone
-    exact (Option.some_ne_none i) hi
-  have hPrayleigh : MvPolynomial.IsRayleigh P :=
-    (hall.left.isRayleigh_of_isMultiaffine hF).rename some
-      (Option.some_injective σ)
-  have hQrayleigh : MvPolynomial.IsRayleigh Q :=
-    (hall.right.isRayleigh_of_isMultiaffine hG).rename some
-      (Option.some_injective σ)
-  have hcrossRename : ∀ o x, 0 ≤ MvPolynomial.eval x
-      (MvPolynomial.coordinateWronskian Q P o) := by
-    intro o x
-    cases o with
-    | none =>
-        rw [MvPolynomial.coordinateWronskian,
-          MvPolynomial.pderiv_eq_zero_of_notMem_vars hnoneP,
-          MvPolynomial.pderiv_eq_zero_of_notMem_vars hnoneQ]
-        simp
-    | some i =>
-        rw [MvPolynomial.coordinateWronskian_rename some
-          (Option.some_injective σ), MvPolynomial.eval_rename]
-        exact hcross i (x ∘ some)
-  have hdisc := hall.eval_affineRayleighDiscriminant_nonpos hF hG
-  have hdiscRename : ∀ i j x, i ≠ none → j ≠ none →
-      MvPolynomial.eval x
-        (MvPolynomial.affineRayleighDiscriminant P Q i j) ≤ 0 := by
-    intro i j x hi hj
-    cases i with
-    | none => exact (hi rfl).elim
-    | some i =>
-        cases j with
-        | none => exact (hj rfl).elim
-        | some j =>
-            rw [MvPolynomial.affineRayleighDiscriminant_rename some
-              (Option.some_injective σ), MvPolynomial.eval_rename]
-            exact hdisc i j (x ∘ some)
-  have hextRayleigh : MvPolynomial.IsRayleigh
-      (P + MvPolynomial.X none * Q) :=
-    hPrayleigh.add_X_mul_of_fresh hQrayleigh hPma hQma
-      hnoneP hnoneQ hcrossRename hdiscRename
-  have hextMa : MvPolynomial.IsMultiaffine
-      (P + MvPolynomial.X none * Q) :=
-    hPma.add (hQma.X_mul_of_notMem_vars hnoneQ)
-  apply MvPolynomial.IsRayleigh.mvRealStableOrZero_of_allCombo_specializeZero_pderiv
-    hextRayleigh hextMa none
-  have hzero : MvPolynomial.specializeZero none
-      (P + MvPolynomial.X none * Q) = P := by
-    rw [MvPolynomial.specializeZero_add, MvPolynomial.specializeZero_mul,
-      MvPolynomial.specializeZero_eq_self_of_notMem_vars none P hnoneP,
+  have fresh (R : MvPolynomial σ ℝ) : none ∉ (MvPolynomial.rename some R).vars := by
+    intro h
+    obtain ⟨i, -, hi⟩ := MvPolynomial.mem_vars_rename some R h
+    exact Option.some_ne_none i hi
+  have hinj := Option.some_injective σ
+  have hP := hF.rename hinj
+  have hQ := hG.rename hinj
+  have hr := (hall.left.isRayleigh_of_isMultiaffine hF).rename some hinj
+  have hs := (hall.right.isRayleigh_of_isMultiaffine hG).rename some hinj
+  have hdF := MvPolynomial.pderiv_eq_zero_of_notMem_vars (fresh F)
+  have hdG := MvPolynomial.pderiv_eq_zero_of_notMem_vars (fresh G)
+  refine MvPolynomial.IsRayleigh.mvRealStableOrZero_of_allCombo_specializeZero_pderiv
+    (hr.add_X_mul_of_fresh hs hP hQ (fresh F) (fresh G) ?_ ?_)
+    (hP.add (hQ.X_mul_of_notMem_vars (fresh G))) none ?_
+  · rintro (_ | i) x
+    · simp [MvPolynomial.coordinateWronskian, hdF, hdG]
+    · rw [MvPolynomial.coordinateWronskian_rename some hinj, MvPolynomial.eval_rename]
+      exact hcross i (x ∘ some)
+  · rintro (_ | i) (_ | j) x hi hj
+    · exact (hi rfl).elim
+    · exact (hi rfl).elim
+    · exact (hj rfl).elim
+    rw [MvPolynomial.affineRayleighDiscriminant_rename some hinj, MvPolynomial.eval_rename]
+    exact hall.eval_affineRayleighDiscriminant_nonpos hF hG i j (x ∘ some)
+  · rw [MvPolynomial.specializeZero_add, MvPolynomial.specializeZero_mul,
+      MvPolynomial.specializeZero_eq_self_of_notMem_vars _ _ (fresh F),
       MvPolynomial.specializeZero_X_self]
-    simp
-  rw [hzero]
-  have hallRename := hall.rename some
-  simpa [P, Q,
-    MvPolynomial.pderiv_eq_zero_of_notMem_vars hnoneP,
-    MvPolynomial.pderiv_eq_zero_of_notMem_vars hnoneQ] using hallRename
+    simpa [hdF, hdG] using hall.rename some
 
 end
 

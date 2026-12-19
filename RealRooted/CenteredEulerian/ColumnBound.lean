@@ -305,80 +305,47 @@ theorem columnBound : ColumnBound := by
   intro N j
   have hc := column_le N j
   have ha := aConst_bounds
-  have hT := tail_const_le
   have hw := wb_le
   have hu := ub_bounds
-  have hdiv : 2 / aConst * aConst = 2 := div_mul_cancel₀ _ (by linarith)
+  have ha0 : 0 < aConst := by linarith
+  have hdiv := div_mul_cancel₀ (2 : ℝ) ha0.ne'
   have hscale (s : ℝ) (hs : s ≤ 5 / 3 - 2 / aConst) :
       aConst * s ≤ 5 / 3 * aConst - 2 := by
-    calc
-      _ ≤ aConst * (5 / 3 - 2 / aConst) := mul_le_mul_of_nonneg_left hs (by linarith)
-      _ = _ := by
-        rw [mul_sub, mul_comm aConst (2 / aConst), hdiv]
-        ring
+    linarith [mul_le_mul_of_nonneg_right hs ha0.le]
+  have htail (i : ℕ) {b : ℝ}
+      (h : ∑ k ∈ Finset.range N, |phi i (k + 2)| * (π / 6) ^ (k + 2) ≤ b) :=
+    mul_le_mul tail_const_le h (Finset.sum_nonneg fun k _ => by positivity) (by norm_num)
   rcases j with _ | _ | j
-  · have hP := sum_abs_phi_tail_zero_le N
-    simp only [ite_true, show (0 : ℕ) ≠ 1 by decide, ite_false, add_zero] at hc
-    rw [abs_of_neg (by linarith : 2 - aConst < 0)] at hc
-    have e1 := hscale _ (weighted_h_col0_le N)
-    have e2 : 36 * aConst * Ssum 3 *
-        ∑ k ∈ Finset.range N, |phi 0 (k + 2)| * (π / 6) ^ (k + 2) ≤
-        4.771 * (cW / π ^ 3) := mul_le_mul hT hP
-          (Finset.sum_nonneg (fun k _ => by positivity))
-          (by norm_num)
+  · simp only [ite_true, show (0 : ℕ) ≠ 1 by decide, ite_false, add_zero,
+      abs_of_neg (by linarith : 2 - aConst < 0)] at hc
     rw [show columnWeight 0 = 1 by simp [columnWeight]]
-    linarith
-  · have hP := sum_abs_phi_tail_one_le N
-    simp only [ite_true, show (0 + 1 : ℕ) ≠ 0 by decide, ite_false, add_zero, zero_add] at hc
-    rw [abs_of_pos (by linarith : 0 < 3 - aConst)] at hc
-    have e1 := hscale _ (weighted_h_col1_le N)
-    have hP' := hP.trans wb_ub_sub_le
-    have e2 : 36 * aConst * Ssum 3 *
-        ∑ k ∈ Finset.range N, |phi 1 (k + 2)| * (π / 6) ^ (k + 2) ≤
-        4.771 * 0.07 := mul_le_mul hT hP' (Finset.sum_nonneg (fun k _ => by positivity))
-          (by norm_num)
+    linarith [hscale _ (weighted_h_col0_le N), htail 0 (sum_abs_phi_tail_zero_le N)]
+  · simp only [ite_true, show (0 + 1 : ℕ) ≠ 0 by decide, ite_false, add_zero, zero_add,
+      abs_of_pos (by linarith : 0 < 3 - aConst)] at hc
     rw [show columnWeight (0 + 1) = 1 by simp [columnWeight]]
-    linarith
-  · have hP := sum_abs_phi_tail_le (j + 2) N
-    simp only [show j + 1 + 1 ≠ 0 by lia, show j + 1 + 1 ≠ 1 by lia, ite_false,
+    linarith [hscale _ (weighted_h_col1_le N),
+      htail 1 ((sum_abs_phi_tail_one_le N).trans wb_ub_sub_le)]
+  · simp only [show j + 1 + 1 ≠ 0 by lia, show j + 1 + 1 ≠ 1 by lia, ite_false,
       add_zero] at hc
-    have hom : columnWeight (j + 1 + 1) = 2 := by simp [columnWeight]
-    rw [hom]
-    set U := (π / 6) / (1 - (π / 6) ^ 2 / 6) with hU
-    set W := 1 + cW / π ^ 3 with hW
-    have e1 : aConst *
-        ∑ i ∈ Finset.range N, columnWeight i * |coeff (i + 2) (hS * X ^ (j + 2))| ≤
-        aConst * (columnWeight j + 2 * (1 - 1 / aConst)) :=
-      mul_le_mul_of_nonneg_left (weighted_h_col_ge2_le j N) (by linarith)
-    have e5 : aConst * (columnWeight j + 2 * (1 - 1 / aConst)) =
+    rw [show columnWeight (j + 1 + 1) = 2 by simp [columnWeight]]
+    have hcol := mul_le_mul_of_nonneg_left (weighted_h_col_ge2_le j N) ha0.le
+    have heq : aConst * (columnWeight j + 2 * (1 - 1 / aConst)) =
         aConst * columnWeight j + 2 * aConst - 2 := by
-      have : aConst * (1 / aConst) = 1 := by rw [mul_one_div]; exact div_self (by linarith)
-      linear_combination (-2) * this
-    have hU2 : U ^ (j + 2) ≤ U ^ 2 := pow_le_pow_of_le_one hu.1 (by linarith) (by lia)
-    have hU2' : U ^ 2 ≤ 0.5487 ^ 2 := pow_le_pow_left₀ hu.1 hu.2 2
-    have hsum0 : 0 ≤ ∑ k ∈ Finset.range N, |phi (j + 2) (k + 2)| * (π / 6) ^ (k + 2) :=
-      Finset.sum_nonneg (fun k _ => by positivity)
-    rcases Nat.lt_or_ge j 2 with hj | hj
-    · have hom' : columnWeight j = 1 := by simp [columnWeight, hj]
-      have e2 : 36 * aConst * Ssum 3 *
-          ∑ k ∈ Finset.range N, |phi (j + 2) (k + 2)| * (π / 6) ^ (k + 2) ≤
-          4.771 * (1.0813 * 0.5487 ^ 2) := by
-        refine mul_le_mul hT (hP.trans ?_) hsum0 (by norm_num)
-        exact mul_le_mul hw (hU2.trans hU2') (pow_nonneg hu.1 _) (by norm_num)
-      rw [hom'] at e5
-      norm_num at e2 ⊢
-      nlinarith
-    · have hom' : columnWeight j = 2 := by simp [columnWeight]; lia
-      have hU4 : U ^ (j + 2) ≤ U ^ 4 := pow_le_pow_of_le_one hu.1 (by linarith) (by lia)
-      have hU4' : U ^ 4 ≤ 0.5487 ^ 4 := pow_le_pow_left₀ hu.1 hu.2 4
-      have e2 : 36 * aConst * Ssum 3 *
-          ∑ k ∈ Finset.range N, |phi (j + 2) (k + 2)| * (π / 6) ^ (k + 2) ≤
-          4.771 * (1.0813 * 0.5487 ^ 4) := by
-        refine mul_le_mul hT (hP.trans ?_) hsum0 (by norm_num)
-        exact mul_le_mul hw (hU4.trans hU4') (pow_nonneg hu.1 _) (by norm_num)
-      rw [hom'] at e5
-      norm_num at e2 ⊢
-      nlinarith
+      linear_combination -hdiv
+    rw [heq] at hcol
+    have bound (m : ℕ) (hm : m ≤ j + 2) := htail (j + 2)
+      ((sum_abs_phi_tail_le (j + 2) N).trans (mul_le_mul hw
+        ((pow_le_pow_of_le_one hu.1 (by linarith) hm).trans (pow_le_pow_left₀ hu.1 hu.2 m))
+        (pow_nonneg hu.1 _) (by norm_num)))
+    by_cases hj : j < 2
+    · rw [show columnWeight j = 1 by simp [columnWeight, hj]] at hcol
+      have hb := bound 2 (by lia)
+      norm_num at hb ⊢
+      linarith
+    · rw [show columnWeight j = 2 by simp [columnWeight, hj]] at hcol
+      have hb := bound 4 (by lia)
+      norm_num at hb ⊢
+      linarith
 
 /-- **Centered root disk for `p_n`**: every complex zero `c` of `p_n` (`n ≥ 2`) satisfies
 `|c|² < 13/3`. -/

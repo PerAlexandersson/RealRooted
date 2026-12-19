@@ -120,70 +120,39 @@ theorem MvRealStable.strictInterl_commonPhaseRestriction_pderiv
       (Polynomial.C (wt i) *
         commonPhaseRestriction wt (MvPolynomial.pderiv i P))
       (commonPhaseRestriction (Function.update wt i 0) P) := by
-  let A := commonPhaseRestriction (Function.update wt i 0) P
-  let D := Polynomial.C (wt i) *
-    commonPhaseRestriction wt (MvPolynomial.pderiv i P)
-  have hHB : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial A D) := by
-    intro z hz
-    have hstable := hP (Function.update (fun j => (wt j : ℂ) * z) i
-      ((wt i : ℂ) * Complex.I)) (by
-        intro j
-        by_cases hji : j = i
-        · subst j
-          simp only [Function.update_self]
-          simpa using hwt i
-        · rw [Function.update_of_ne hji]
-          change 0 < ((wt j : ℂ) * z).im
-          simpa only [Complex.mul_im, Complex.ofReal_re,
-            Complex.ofReal_im, zero_mul, add_zero] using
-              mul_pos (hwt j) hz)
-    have haff := MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one
-      (p := complexifyMv P) (i := i)
-      (by
-        apply MvPolynomial.degreeOf_le_iff.mpr
-        intro d hd
-        apply MvPolynomial.degreeOf_le_iff.mp (hma i) d
-        apply MvPolynomial.mem_support_iff.mpr
-        intro hcoeff
-        apply MvPolynomial.mem_support_iff.mp hd
-        rw [complexifyMv, MvPolynomial.coeff_map, hcoeff, map_zero])
-      (fun j => (wt j : ℂ) * z) ((wt i : ℂ) * Complex.I)
-    rw [haff] at hstable
-    have hderiv :
-        MvPolynomial.eval (fun j => (wt j : ℂ) * z)
-            (MvPolynomial.pderiv i (complexifyMv P)) =
-          (complexify
-            (commonPhaseRestriction wt (MvPolynomial.pderiv i P))).eval z := by
-      rw [eval_complexify_commonPhaseRestriction]
-      simp only [complexifyMv]
-      rw [MvPolynomial.pderiv_map]
-    have hconst :
-        MvPolynomial.eval
-            (Function.update (fun j => (wt j : ℂ) * z) i 0)
-            (complexifyMv P) =
-          (complexify
-            (commonPhaseRestriction (Function.update wt i 0) P)).eval z := by
-      rw [eval_complexify_commonPhaseRestriction]
-      congr 2
-      funext j
-      by_cases hji : j = i
-      · subst j
-        simp
-      · simp [hji]
-    rw [hderiv, hconst] at hstable
-    rw [eval_hermiteBiehlerPolynomial]
-    dsimp [A, D]
-    unfold complexify
-    unfold complexify at hstable
-    have hcast : (wt i : ℂ) = Complex.ofRealHom (wt i) := rfl
-    rw [hcast] at hstable
-    rw [Polynomial.map_mul, Polynomial.eval_mul, Polynomial.map_C,
-      Polynomial.eval_C]
-    intro hzero
-    apply hstable
-    convert hzero using 1
-    ring
-  exact strictInterl_of_upperHalfPlaneStable_hermiteBiehler hA hD hHB
+  apply strictInterl_of_upperHalfPlaneStable_hermiteBiehler hA hD
+  intro z hz
+  let v := fun j => (wt j : ℂ) * z
+  have hstable := hP (Function.update v i ((wt i : ℂ) * Complex.I)) (by
+    intro j
+    by_cases hji : j = i
+    · subst j
+      simpa using hwt i
+    · rw [Function.update_of_ne hji]
+      change 0 < (v j).im
+      simpa [v, Complex.mul_im] using mul_pos (hwt j) hz)
+  have hdeg : (complexifyMv P).degreeOf i ≤ 1 :=
+    MvPolynomial.degreeOf_le_iff.mpr fun d hd =>
+      MvPolynomial.degreeOf_le_iff.mp (hma i) d
+        (MvPolynomial.support_map_subset Complex.ofRealHom P hd)
+  rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hdeg] at hstable
+  have hv : Function.update v i 0 = fun j => ((Function.update wt i 0 j : ℝ) : ℂ) * z := by
+    funext j
+    by_cases hji : j = i <;> simp [v, hji]
+  rw [hv, ← eval_complexify_commonPhaseRestriction] at hstable
+  have hd : MvPolynomial.pderiv i (complexifyMv P) =
+      complexifyMv (MvPolynomial.pderiv i P) := by
+    simp only [complexifyMv, MvPolynomial.pderiv_map]
+  rw [hd] at hstable
+  rw [eval_hermiteBiehlerPolynomial]
+  have hmul (p : ℝ[X]) : complexify (Polynomial.C (wt i) * p) =
+      Polynomial.C (wt i : ℂ) * complexify p := by simp [complexify]
+  rw [hmul, Polynomial.eval_mul, Polynomial.eval_C, eval_complexify_commonPhaseRestriction wt]
+  change _ + Complex.I * ((wt i : ℂ) * MvPolynomial.eval v _) ≠ 0
+  intro hzero
+  apply hstable
+  convert hzero using 1
+  ring
 
 /-- Common-phase restriction commutes with renaming variables. -/
 theorem commonPhaseRestriction_rename {σ τ : Type*}

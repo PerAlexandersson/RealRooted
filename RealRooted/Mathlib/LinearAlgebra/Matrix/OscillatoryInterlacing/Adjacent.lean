@@ -41,44 +41,6 @@ open scoped BigOperators
 
 section WhitneyElimination
 
-/-- In a TN square matrix with positive diagonal, a zero in the first column
-forces the entire tail below it to vanish. -/
-private theorem IsTotallyNonneg.firstColumn_zero_tail_of_diagonal_pos
-    {N : ℕ} {A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ}
-    (hA : A.IsTotallyNonneg) (hdiag : ∀ i, 0 < A i i)
-    {i : Fin (N + 1)} (hi : A i 0 = 0) :
-    ∀ j, i < j → A j 0 = 0 := by
-  intro j hij
-  have hi0 : (0 : Fin (N + 1)) < i := by
-    apply Fin.pos_iff_ne_zero.2
-    intro hieq
-    subst i
-    exact (hdiag 0).ne' hi
-  let rows : Fin 2 → Fin (N + 1) := ![i, j]
-  let cols : Fin 2 → Fin (N + 1) := ![0, i]
-  have hrows : StrictMono rows := strictMono_pair hij
-  have hcols : StrictMono cols := strictMono_pair hi0
-  have hminor := hA hrows hcols
-  simp only [Matrix.det_fin_two, Matrix.submatrix_apply, rows, cols,
-    Matrix.cons_val_zero, Matrix.cons_val_one] at hminor
-  have hj0 : 0 ≤ A j 0 := hA.nonneg j 0
-  rw [hi, zero_mul, zero_sub] at hminor; nlinarith [hdiag i]
-
-/-- Nonzero first-column support in a TN matrix with positive diagonal has no
-gaps: a positive entry has a positive immediate predecessor. -/
-private theorem IsTotallyNonneg.firstColumn_pred_pos_of_pos
-    {N : ℕ} {A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ}
-    (hA : A.IsTotallyNonneg) (hdiag : ∀ i, 0 < A i i)
-    (i : Fin (N + 1)) (hi0 : i ≠ 0) (hi : 0 < A i 0) :
-    0 < A (i.pred hi0).castSucc 0 := by
-  have hnonneg := hA.nonneg (i.pred hi0).castSucc 0
-  by_cases hzero : A (i.pred hi0).castSucc 0 = 0
-  · have htail := hA.firstColumn_zero_tail_of_diagonal_pos hdiag hzero i
-    have hlt : (i.pred hi0).castSucc < i :=
-      Fin.castSucc_pred_lt hi0
-    exact (hi.ne' (htail hlt)).elim
-  · exact lt_of_le_of_ne hnonneg (Ne.symm hzero)
-
 end WhitneyElimination
 
 /-- In a TN matrix with positive adjacent off-diagonal entries, the two
@@ -294,67 +256,38 @@ private theorem adjacent_pos_rotate_transvection {N : ℕ}
       0 < (D * Matrix.transvection s.succ s.castSucc a)
         i.succ i.castSucc := by
   have hdiag := hD.diagonal_pos_of_det_ne_zero hdet
+  have preserve (i j : Fin (N + 1)) (h : 0 < D i j) :
+      0 < (D * Matrix.transvection s.succ s.castSucc a) i j := by
+    by_cases hj : j = s.castSucc
+    · subst j
+      rw [Matrix.mul_transvection_apply_same]
+      exact add_pos_of_pos_of_nonneg h (mul_nonneg ha (hD.nonneg _ _))
+    · rwa [Matrix.mul_transvection_apply_of_ne
+        (i := s.succ) (j := s.castSucc) i j hj]
   constructor
   · intro i
+    apply preserve
+    have h := hsuper i
     by_cases hi : i.castSucc = s.succ
-    · have hsi : s.castSucc < i.castSucc := by simp [hi]
-      have hik : i.castSucc < i.succ := i.castSucc_lt_succ
-      by_cases hzero : D i.castSucc i.succ = 0
-      · have hfar : D s.castSucc i.succ = 0 :=
-          hD.northeast_zero_of_southeast_zero hsi hik hzero
-            (hdiag i.castSucc)
-        have hzero' : D s.succ i.succ = 0 := by simpa [hi] using hzero
-        have hcontra := hsuper i
-        rw [hi, Matrix.transvection_mul_apply_same, hzero', hfar,
-          mul_zero, add_zero] at hcontra
-        exact (lt_irrefl 0 hcontra).elim
-      · have hcol : i.succ ≠ s.castSucc :=
-          ne_of_gt (hsi.trans hik)
-        rw [Matrix.mul_transvection_apply_of_ne
-          (i := s.succ) (j := s.castSucc) i.castSucc i.succ hcol]
-        exact lt_of_le_of_ne (hD.nonneg i.castSucc i.succ)
-          (Ne.symm hzero)
-    · have hDsuper : 0 < D i.castSucc i.succ := by
-        have h := hsuper i
-        rw [Matrix.transvection_mul_apply_of_ne
-          (i := s.succ) (j := s.castSucc) i.castSucc i.succ hi] at h
-        exact h
-      by_cases hcol : i.succ = s.castSucc
-      · rw [hcol, Matrix.mul_transvection_apply_same]
-        exact add_pos_of_pos_of_nonneg (by simpa only [hcol] using hDsuper)
-          (mul_nonneg ha (hD.nonneg i.castSucc s.succ))
-      · rw [Matrix.mul_transvection_apply_of_ne
-          (i := s.succ) (j := s.castSucc) i.castSucc i.succ hcol]
-        exact hDsuper
+    · refine (hD.nonneg _ _).lt_of_ne fun hz => ?_
+      have hfar := hD.northeast_zero_of_southeast_zero
+        (show s.castSucc < i.castSucc by simp [hi]) i.castSucc_lt_succ hz.symm (hdiag _)
+      rw [hi, Matrix.transvection_mul_apply_same, ← hi, ← hz, hfar, mul_zero, add_zero] at h
+      exact lt_irrefl _ h
+    · rwa [Matrix.transvection_mul_apply_of_ne
+        (i := s.succ) (j := s.castSucc) _ _ hi] at h
   · intro i
-    by_cases hi : i.castSucc = s.castSucc
-    · have hisucc : i.succ = s.succ := by
-        apply Fin.ext
-        simpa using congrArg Fin.val hi
-      by_cases hazero : a = 0
-      · have h := hsub i
-        rw [hisucc, Matrix.transvection_mul_apply_same, hazero,
-          zero_mul, add_zero] at h
-        rw [hi, Matrix.mul_transvection_apply_same, hazero,
-          zero_mul, add_zero]
-        simpa only [hisucc, hi] using h
-      · have hapos : 0 < a := lt_of_le_of_ne ha (Ne.symm hazero)
-        rw [hi, Matrix.mul_transvection_apply_same, ← hisucc]
-        exact add_pos_of_nonneg_of_pos (hD.nonneg i.succ s.castSucc)
-          (mul_pos hapos (hdiag i.succ))
-    · have hrow : i.succ ≠ s.succ := by
-        intro h
-        apply hi
-        apply Fin.ext
-        simpa using congrArg Fin.val h
-      have hDsub : 0 < D i.succ i.castSucc := by
-        have h := hsub i
-        rw [Matrix.transvection_mul_apply_of_ne
-          (i := s.succ) (j := s.castSucc) i.succ i.castSucc hrow] at h
-        exact h
-      rw [Matrix.mul_transvection_apply_of_ne
-        (i := s.succ) (j := s.castSucc) i.succ i.castSucc hi]
-      exact hDsub
+    have h := hsub i
+    by_cases hi : i = s
+    · subst i
+      rw [Matrix.mul_transvection_apply_same]
+      rcases ha.eq_or_lt with rfl | ha'
+      · rw [Matrix.transvection_mul_apply_same, zero_mul, add_zero] at h
+        rwa [zero_mul, add_zero]
+      · exact add_pos_of_nonneg_of_pos (hD.nonneg _ _) (mul_pos ha' (hdiag _))
+    · apply preserve
+      rwa [Matrix.transvection_mul_apply_of_ne (i := s.succ) (j := s.castSucc)
+        _ _ (show i.succ ≠ s.succ by simpa using hi)] at h
 
 private theorem whitneyClearColumnCycle_adjacent_pos {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)

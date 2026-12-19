@@ -77,7 +77,7 @@ private lemma variable_last_self_pencil {q s t : ℝ}
     ring
 
 /-- The affine pencil test for a constant block and a variable last row. -/
-private lemma variableLastRow_has2x2 {m n : ℕ}
+private theorem variableLastRow_has2x2 {m n : ℕ}
     {A : Fin m → Fin (n + 1) → ℝ} (hA : Matrix.IsTP2 A)
     {q : Fin n → ℝ} (hq : ∀ j, 0 ≤ q j)
     (hcross : ∀ i j k, j ≤ k → A i j.castSucc * q k ≤ A i k.castSucc * q j) :
@@ -95,64 +95,28 @@ private lemma variableLastRow_has2x2 {m n : ℕ}
   induction i₂ using Fin.lastCases with
   | cast i₂ =>
     obtain ⟨i₁, rfl⟩ := Fin.exists_castSucc_eq.mpr
-      (Fin.ne_last_of_lt (lt_of_le_of_lt hi (Fin.castSucc_lt_last i₂)))
+      (Fin.ne_last_of_lt (hi.trans_lt (Fin.castSucc_lt_last i₂)))
     simp only [Fin.lastCases_castSucc]
-    intro s t hs ht
-    apply interl_const_entries_affine_of_det_nonneg
-      (A := A i₁ j₁) (b := A i₁ j₂) (c := A i₂ j₁) (d := A i₂ j₂)
-      (hA.nonneg _ _) (hA.nonneg _ _) (hA.nonneg _ _) (hA.nonneg _ _) hs
-    by_cases hi' : i₁ = i₂
-    · subst i₂
-      exact le_of_eq (mul_comm _ _)
-    by_cases hj' : j₁ = j₂
-    · subst j₂
-      exact le_rfl
-    have hminor := hA.minor_nonneg
-      (lt_of_le_of_ne (show i₁ ≤ i₂ from hi) hi')
-      (lt_of_le_of_ne hj hj')
-    linarith
+    exact hA.has2x2InterlacingProperty0 i₁ i₂ j₁ j₂ hi hj
   | last =>
-    induction i₁ using Fin.lastCases with
-    | cast i₁ =>
-      simp only [Fin.lastCases_castSucc, Fin.lastCases_last]
-      induction j₂ using Fin.lastCases with
-      | cast j₂ =>
-        obtain ⟨j₁, rfl⟩ := Fin.exists_castSucc_eq.mpr
-          (Fin.ne_last_of_lt (lt_of_le_of_lt hj (Fin.castSucc_lt_last j₂)))
-        simp only [Fin.lastCases_castSucc]
-        exact fun s t hs ht => constant_variable_pencil
-          (hA.nonneg _ _) (hA.nonneg _ _) (hq _) (hq _)
-          (hcross _ _ _ (Fin.castSucc_le_castSucc_iff.mp hj)) hs ht
-      | last =>
-        simp only [Fin.lastCases_last]
-        induction j₁ using Fin.lastCases with
-        | cast j₁ =>
-          simp only [Fin.lastCases_castSucc]
-          exact fun s t hs ht => constant_variable_last_pencil
-            (hA.nonneg _ _) (hA.nonneg _ _) (hq _) hs ht
-        | last =>
-          simp only [Fin.lastCases_last]
-          intro s t hs ht
-          exact interl_const_entries_affine_of_det_nonneg
-            (hA.nonneg _ _) (hA.nonneg _ _) zero_le_one zero_le_one hs (by simp)
+    simp only [Fin.lastCases_last]
+    induction j₂ using Fin.lastCases with
+    | cast j₂ =>
+      obtain ⟨j₁, rfl⟩ := Fin.exists_castSucc_eq.mpr
+        (Fin.ne_last_of_lt (hj.trans_lt (Fin.castSucc_lt_last j₂)))
+      induction i₁ using Fin.lastCases <;>
+        simp only [Fin.lastCases_castSucc, Fin.lastCases_last]
+      · exact fun s t hs _ => variable_self_pencil (hq _) (hq _) hs
+      · exact fun s t hs ht => constant_variable_pencil
+          (hA.nonneg _ _) (hA.nonneg _ _) (hq _) (hq _) (hcross _ _ _ hj) hs ht
     | last =>
-      simp only [Fin.lastCases_last]
-      induction j₂ using Fin.lastCases with
-      | cast j₂ =>
-        obtain ⟨j₁, rfl⟩ := Fin.exists_castSucc_eq.mpr
-          (Fin.ne_last_of_lt (lt_of_le_of_lt hj (Fin.castSucc_lt_last j₂)))
-        simp only [Fin.lastCases_castSucc]
-        exact fun s t hs _ => variable_self_pencil (hq _) (hq _) hs
-      | last =>
-        simp only [Fin.lastCases_last]
-        induction j₁ using Fin.lastCases with
-        | cast j₁ =>
-          simp only [Fin.lastCases_castSucc]
-          exact fun s t hs ht => variable_last_self_pencil (hq _) hs ht
-        | last =>
-          simp only [Fin.lastCases_last]
-          intro s t hs ht
-          simpa [add_assoc] using interl_affine_self (t := t + 1) hs
+      induction j₁ using Fin.lastCases <;> induction i₁ using Fin.lastCases <;>
+        simp only [Fin.lastCases_castSucc, Fin.lastCases_last] <;> intro s t hs ht
+      · simpa [add_assoc] using interl_affine_self (t := t + 1) hs
+      · exact interl_const_entries_affine_of_det_nonneg
+          (hA.nonneg _ _) (hA.nonneg _ _) zero_le_one zero_le_one hs (by simp)
+      · exact variable_last_self_pencil (hq _) hs ht
+      · exact constant_variable_last_pencil (hA.nonneg _ _) (hA.nonneg _ _) (hq _) hs ht
 
 /-- The augmented matrix preserves zero-aware nonnegative real-rooted interlacing sequences.
 The cross-product hypothesis is opposite to the constant-minor inequality because the last

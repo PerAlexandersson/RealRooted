@@ -455,66 +455,44 @@ theorem RootCountBranches.of_forall_pos_exists_roots_rel
           g.roots g'.roots ∧
         RootCountBranches f' g') :
     RootCountBranches f g := by
-  have widenRootsRel {δ ρ : ℝ} (hδρ : δ ≤ ρ) {u v : Multiset ℝ}
-      (h : Multiset.Rel
-        (fun x x' : ℝ => |x' - x| < δ) u v) :
-      Multiset.Rel (fun x x' : ℝ => |x' - x| < ρ) u v :=
-    h.mono fun _ _ _ _ hxy => hxy.trans_le hδρ
-  obtain ⟨r, hr⟩ :=
-    exists_isLargestRoot hf_ne hf (Nat.pos_of_ne_zero hf_deg)
-  obtain ⟨s, hs⟩ :=
-    exists_isLargestRoot hg_ne hg (Nat.pos_of_ne_zero hg_deg)
-  have hrs_ne : r ≠ s := by
-    intro hrs
-    subst s
-    exact (hno r hr.isRoot) hs.isRoot
-  rcases lt_or_gt_of_ne hrs_ne with hrs | hsr
+  obtain ⟨r, hr⟩ := exists_isLargestRoot hf_ne hf (Nat.pos_of_ne_zero hf_deg)
+  obtain ⟨s, hs⟩ := exists_isLargestRoot hg_ne hg (Nat.pos_of_ne_zero hg_deg)
+  have hne : r ≠ s := by rintro rfl; exact hno r hr.isRoot hs.isRoot
+  have approx (ρ : ℝ) (hρ : 0 < ρ) :
+      ∃ f' g' : ℝ[X], ∃ r' s' : ℝ, f' ≠ 0 ∧ g' ≠ 0 ∧ f'.Splits ∧ g'.Splits ∧
+        Multiset.Rel (fun x y : ℝ => |y - x| < ρ) f.roots f'.roots ∧
+        Multiset.Rel (fun x y : ℝ => |y - x| < ρ) g.roots g'.roots ∧
+        (r < s → RightRootCountBranch f' g' r' s') ∧
+        (s < r → LeftRootCountBranch f' g' r' s') := by
+    let δ := min ρ (|r - s| / 2)
+    have hδ : 0 < δ := lt_min hρ (half_pos (abs_pos.mpr (sub_ne_zero.mpr hne)))
+    obtain ⟨f', g', hf', hg', hfs, hgs, hff, hgg, r', s', hb⟩ := hclose δ hδ
+    have hle : δ ≤ ρ := min_le_left _ _
+    have hgap : δ ≤ |r - s| / 2 := min_le_right _ _
+    refine ⟨f', g', r', s', hf', hg', hfs, hgs, hff.mono fun _ _ _ _ h => h.trans_le hle,
+      hgg.mono fun _ _ _ _ h => h.trans_le hle, ?_⟩
+    have hfr := hb.elim (fun h => h.f_largest) (fun h => h.f_largest)
+    have hgs' := hb.elim (fun h => h.g_largest) (fun h => h.g_largest)
+    have h₁ := abs_lt.mp (IsLargestRoot.abs_sub_lt_of_roots_rel hf_ne hf' hr hfr hff)
+    have h₂ := abs_lt.mp (IsLargestRoot.abs_sub_lt_of_roots_rel hg_ne hg' hs hgs' hgg)
+    constructor
+    · intro h
+      rw [abs_of_neg (sub_neg.mpr h)] at hgap
+      exact hb.resolve_left fun hl => by linarith [hl.largest_ge]
+    · intro h
+      rw [abs_of_pos (sub_pos.mpr h)] at hgap
+      exact hb.resolve_right fun hr' => by linarith [hr'.largest_lt]
+  rcases lt_or_gt_of_ne hne with h | h
   · apply RootCountBranches.of_right
-    apply RightRootCountBranch.of_forall_pos_exists_close
-      hf_ne hg_ne hf hg hr hs hrs
+    apply RightRootCountBranch.of_forall_pos_exists_close hf_ne hg_ne hf hg hr hs h
     intro ρ hρ
-    let δ : ℝ := min ρ ((s - r) / 2)
-    have hδ : 0 < δ := lt_min hρ (half_pos (sub_pos.mpr hrs))
-    have hδ_le_ρ : δ ≤ ρ := min_le_left _ _
-    have hδ_le_gap : δ ≤ (s - r) / 2 := min_le_right _ _
-    obtain ⟨f', g', hf'_ne, hg'_ne, hf'_split, hg'_split,
-        hff', hgg', hbranches⟩ := hclose δ hδ
-    obtain ⟨r', s', hbranch'⟩ := hbranches
-    rcases hbranch' with hleft' | hright'
-    · exfalso
-      have hr_close :=
-        _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel
-          hf_ne hf'_ne hr hleft'.f_largest hff'
-      have hs_close :=
-        _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel
-          hg_ne hg'_ne hs hleft'.g_largest hgg'
-      rw [abs_lt] at hr_close hs_close
-      linarith [hleft'.largest_ge, hδ_le_gap]
-    · exact ⟨f', g', r', s', hf'_ne, hg'_ne, hf'_split, hg'_split,
-        widenRootsRel hδ_le_ρ hff', widenRootsRel hδ_le_ρ hgg', hright'⟩
+    obtain ⟨p, q, x, y, hp, hq, hps, hqs, hfp, hgq, hR, _⟩ := approx ρ hρ
+    exact ⟨p, q, x, y, hp, hq, hps, hqs, hfp, hgq, hR h⟩
   · apply RootCountBranches.of_left
-    apply LeftRootCountBranch.of_forall_pos_exists_close
-      hf_ne hg_ne hf hg hr hs
+    apply LeftRootCountBranch.of_forall_pos_exists_close hf_ne hg_ne hf hg hr hs
     intro ρ hρ
-    let δ : ℝ := min ρ ((r - s) / 2)
-    have hδ : 0 < δ := lt_min hρ (half_pos (sub_pos.mpr hsr))
-    have hδ_le_ρ : δ ≤ ρ := min_le_left _ _
-    have hδ_le_gap : δ ≤ (r - s) / 2 := min_le_right _ _
-    obtain ⟨f', g', hf'_ne, hg'_ne, hf'_split, hg'_split,
-        hff', hgg', hbranches⟩ := hclose δ hδ
-    obtain ⟨r', s', hbranch'⟩ := hbranches
-    rcases hbranch' with hleft' | hright'
-    · exact ⟨f', g', r', s', hf'_ne, hg'_ne, hf'_split, hg'_split,
-        widenRootsRel hδ_le_ρ hff', widenRootsRel hδ_le_ρ hgg', hleft'⟩
-    · exfalso
-      have hr_close :=
-        _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel
-          hf_ne hf'_ne hr hright'.f_largest hff'
-      have hs_close :=
-        _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel
-          hg_ne hg'_ne hs hright'.g_largest hgg'
-      rw [abs_lt] at hr_close hs_close
-      linarith [hright'.largest_lt, hδ_le_gap]
+    obtain ⟨p, q, x, y, hp, hq, hps, hqs, hfp, hgq, _, hL⟩ := approx ρ hρ
+    exact ⟨p, q, x, y, hp, hq, hps, hqs, hfp, hgq, hL h⟩
 
 end LiuOppositeSigns
 end RealRooted

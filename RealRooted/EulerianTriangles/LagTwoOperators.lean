@@ -308,59 +308,29 @@ private theorem lagTwoEulerBridge_data {d : ℕ} {p : ℝ[X]}
     exact hd.trans (le_natDegree_of_ne_zero hcoeff)
   have hpolar : StrictInterl (polarTheta d p) p :=
     strictInterl_polarTheta_self hpf (by rw [hp.natDegree_eq]) (by lia)
-  have hderiv : StrictInterl p.derivative p :=
-    (derivative_interlaces_of_natDegree_ne_zero hp.splits (by
-      rw [hp.natDegree_eq]
-      lia)).toStrictInterl
-  have hpolarPF : IsPFPolynomial (polarTheta d p) :=
-    polarTheta_preserves_pf hpf (by rw [hp.natDegree_eq])
-  have hpolarPos : HasPosLeadingCoeff (polarTheta d p) :=
-    hpolarPF.hasNonnegCoeffs.pos_leadingCoeff hpolar.1.1
-  have hderivPos : HasPosLeadingCoeff p.derivative :=
-    hp.pos.derivative (by rw [hp.natDegree_eq]; lia)
+  have hd0 : p.natDegree ≠ 0 := by rw [hp.natDegree_eq]; lia
   have hinter : StrictInterl (lagTwoEulerBridge d p) p := by
     rw [lagTwoEulerBridge_eq]
-    exact StrictInterl.add_of_right_of_posLeadingCoeff
-      hpolar hderiv hpolarPos hderivPos
+    have hpf' := polarTheta_preserves_pf hpf hp.natDegree_eq.le
+    exact StrictInterl.add_of_right_of_posLeadingCoeff hpolar
+      (derivative_interlaces_of_natDegree_ne_zero hp.splits hd0).toStrictInterl
+      (hpf'.hasNonnegCoeffs.pos_leadingCoeff hpolar.1.1) (hp.pos.derivative hd0)
   have hno : ∀ r, (lagTwoEulerBridge d p).IsRoot r → ¬ p.IsRoot r := by
     intro r hr hpr
-    have hrneg := hp.isRoot_neg hpr
-    have heval : (lagTwoEulerBridge d p).eval r =
-        (1 - r) * p.derivative.eval r := by
-      simp [lagTwoEulerBridge, hpr.eq_zero]
-    rw [hr.eq_zero] at heval
-    exact mul_ne_zero (by linarith) (hp.simple.eval_derivative_ne_zero hpr) heval.symm
+    apply mul_ne_zero (show 1 - r ≠ 0 by linarith [hp.isRoot_neg hpr])
+      (hp.simple.eval_derivative_ne_zero hpr)
+    simpa [lagTwoEulerBridge, hpr.eq_zero] using hr.eq_zero
   have hsimple : HasSimpleRoots (lagTwoEulerBridge d p) :=
     (hinter.hasSimpleRoots_of_no_common_root fun r hr ↦ hno r hr.1 hr.2).1
   have hdegree : (lagTwoEulerBridge d p).natDegree = d - 1 := by
-    apply natDegree_eq_of_le_of_coeff_ne_zero
-    · rw [natDegree_le_iff_coeff_eq_zero]
-      intro k hk
-      by_cases hkd : k = d
-      · subst k
-        have hz : p.coeff (d + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by rw [hp.natDegree_eq]; lia)
-        rw [coeff_lagTwoEulerBridge, hz]
-        ring
-      · have hdk : d < k := by lia
-        have hz0 : p.coeff k = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by rw [hp.natDegree_eq]; lia)
-        have hz1 : p.coeff (k + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by rw [hp.natDegree_eq]; lia)
-        rw [coeff_lagTwoEulerBridge, hz0, hz1]
-        ring
-    · rw [coeff_lagTwoEulerBridge]
-      have htop : 0 < p.coeff d := by
-        simpa [HasPosLeadingCoeff, leadingCoeff, hp.natDegree_eq] using hp.pos
-      have hprev : 0 ≤ p.coeff (d - 1) := hp.nonneg _
-      have hdreal : (0 : ℝ) < d := by positivity
-      have hindex : d - 1 + 1 = d := by lia
-      have hcast : (d : ℝ) - (d - 1 : ℕ) = 1 := by
-        rw [Nat.cast_sub (by lia)]
-        push_cast
-        ring
-      rw [hindex, hcast]
-      nlinarith
+    have hne : (lagTwoEulerBridge d p).natDegree ≠ d := by
+      intro heq
+      have ht := leadingCoeff_ne_zero.mpr hinter.1.1
+      rw [leadingCoeff, heq, coeff_lagTwoEulerBridge,
+        coeff_eq_zero_of_natDegree_lt (show p.natDegree < d + 1 by rw [hp.natDegree_eq]; lia)]
+        at ht
+      simp at ht
+    lia [hinter.natDegree_bounds, hp.natDegree_eq]
   have hnonneg : HasNonnegCoeffs (lagTwoEulerBridge d p) := by
     rw [lagTwoEulerBridge_eq]
     exact (hp.nonneg.polarTheta (by rw [hp.natDegree_eq])).add hp.nonneg.derivative
@@ -493,77 +463,50 @@ theorem SimpleNegRooted.lagTwoEulerCore_strictInterl_step
     StrictInterl (RealRooted.lagTwoEulerCore d p) (lagTwoEulerStep d a b p) := by
   cases d with
   | zero =>
-      have hpder : p.derivative = 0 := derivative_eq_zero.mpr hp.natDegree_eq
-      have hcore : RealRooted.lagTwoEulerCore 0 p = p := by
-        change polarTheta 1 (thetaPlusOne p) = p
-        simp [thetaPlusOne, polarTheta, theta, hpder]
-      have hstep : lagTwoEulerStep 0 a b p = C a * (1 + X) * p := by
-        simp [lagTwoEulerStep, theta, hpder]
-        ring
-      rw [hcore, hstep]
-      have hlin : StrictInterl (1 : ℝ[X]) (1 + X) := by
-        have hdeg : (1 + X : ℝ[X]).natDegree = 1 := by
-          simp [show (1 + X : ℝ[X]) = X + C (1 : ℝ) by grind]
-        have hne : (1 + X : ℝ[X]) ≠ 0 := by
-          intro hzero
-          have hcoeff := congrArg (fun q : ℝ[X] ↦ q.coeff 0) hzero
-          simp at hcoeff
-        exact StrictInterl.of_degree_zero_right_of_degree_one
-          one_ne_zero Splits.one hne (Splits.of_natDegree_le_one hdeg.le) (by simp) hdeg
-      have hscaled := hlin.mul_common_factor hp.pos.ne_zero hp.splits
-      simpa [mul_assoc, mul_left_comm, mul_comm] using
-        hscaled.C_mul_right ha.ne'
+    have hpder := derivative_eq_zero.mpr hp.natDegree_eq
+    have hcore : RealRooted.lagTwoEulerCore 0 p = p := by
+      simp [lagTwoEulerCore, thetaPlusOne, polarTheta, theta, hpder]
+    have hstep : lagTwoEulerStep 0 a b p = C a * (1 + X) * p := by
+      simp [lagTwoEulerStep, theta, hpder]
+      ring
+    rw [hcore, hstep]
+    have hdeg : (1 + X : ℝ[X]).natDegree = 1 := by
+      simp [show (1 + X : ℝ[X]) = X + C (1 : ℝ) by grind]
+    have hlin : StrictInterl (1 : ℝ[X]) (1 + X) :=
+      StrictInterl.of_degree_zero_right_of_degree_one one_ne_zero Splits.one
+        (fun h => by simp [h] at hdeg) (Splits.of_natDegree_le_one hdeg.le) (by simp) hdeg
+    simpa [mul_assoc, mul_left_comm, mul_comm] using
+      (hlin.mul_common_factor hp.pos.ne_zero hp.splits).C_mul_right ha.ne'
   | succ d =>
-      let D := d + 1
-      have hD : 0 < D := by simp [D]
-      have hpD : SimpleNegRooted p D := by simpa [D] using hp
-      have hq : SimpleNegRooted (RealRooted.lagTwoEulerCore D p) D :=
-        hpD.lagTwoEulerCore
-      have hpf : IsPFPolynomial p :=
-        IsPFPolynomial.of_realRooted_nonneg hpD.nonneg hpD.splits
-      have htheta := simpleNegRooted_thetaPlusOne hpD
-      have hqR : StrictInterl (RealRooted.lagTwoEulerCore D p) (thetaPlusOne p) := by
-        have hshift : 2 ≤ (reciprocalShift (D + 1) (thetaPlusOne p)).natDegree := by
-          have hcoeff :
-              (reciprocalShift (D + 1) (thetaPlusOne p)).coeff (D + 1) ≠ 0 := by
-            simpa using htheta.coeff_zero_pos.ne'
-          exact (by lia : 2 ≤ D + 1).trans (le_natDegree_of_ne_zero hcoeff)
-        exact strictInterl_polarTheta_self
-          (thetaPlusOne_preserves_pf hpf) (by rw [htheta.natDegree_eq]; lia) (by lia)
-      have hpolar := simpleNegRooted_polarTheta_succ hD hpD
-      have hqS : StrictInterl (RealRooted.lagTwoEulerCore D p) (X * polarTheta (D + 1) p) := by
-        rw [lagTwoEulerCore_eq_derivative_X_mul_polarTheta]
-        apply (derivative_interlaces_of_natDegree_ne_zero
-          (Splits.X.mul hpolar.splits) ?_).toStrictInterl
-        rw [natDegree_mul X_ne_zero hpolar.pos.ne_zero, natDegree_X,
-          hpolar.natDegree_eq]
-        lia
-      obtain ⟨hh, hhq⟩ := lagTwoEulerBridge_package hD hpD
-      have hqXh : StrictInterl (RealRooted.lagTwoEulerCore D p)
-          (X * lagTwoEulerBridge D p) :=
-        strictInterl_mul_X_of_strictInterl_of_nonneg hhq
-          hh.nonneg hq.nonneg
-      have hRpos : HasPosLeadingCoeff (thetaPlusOne p) := htheta.pos
-      have hSpos : HasPosLeadingCoeff (X * polarTheta (D + 1) p) := hpolar.pos.X_mul
-      have hXhpos : HasPosLeadingCoeff (X * lagTwoEulerBridge D p) := hh.pos.X_mul
-      have hsum : StrictInterl (RealRooted.lagTwoEulerCore D p)
-          (weightedSum [(a, thetaPlusOne p),
-            (a, X * polarTheta (D + 1) p),
-            (b - a, X * lagTwoEulerBridge D p)]) := by
-        apply StrictInterl.weightedSum_left_of_common_left
-        · simp [ha.le, sub_nonneg.mpr hab]
-        · intro cq hcq
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-          rcases hcq with rfl | rfl | rfl
-          exacts [hqR, hqS, hqXh]
-        · exact hq.pos
-        · intro cq hcq
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-          rcases hcq with rfl | rfl | rfl
-          exacts [hRpos, hSpos, hXhpos]
-        · exact ⟨(a, thetaPlusOne p), by simp [ha]⟩
-      rw [lagTwoEulerStep_eq]
-      simpa [weightedSum, weightedSum_cons, lagTwoEulerBridge, D,
-        mul_add, add_assoc] using hsum
+    let D := d + 1
+    have hD : 0 < D := Nat.succ_pos d
+    have hq := hp.lagTwoEulerCore
+    have ht := simpleNegRooted_thetaPlusOne hp
+    have hp' := simpleNegRooted_polarTheta_succ hD hp
+    obtain ⟨hh, hhq⟩ := lagTwoEulerBridge_package hD hp
+    have hR : StrictInterl (RealRooted.lagTwoEulerCore D p) (thetaPlusOne p) := by
+      apply strictInterl_polarTheta_self (IsPFPolynomial.of_realRooted_nonneg ht.nonneg ht.splits)
+      · rw [ht.natDegree_eq]; lia
+      · refine le_trans (show 1 ≤ D + 1 by lia) (le_natDegree_of_ne_zero ?_)
+        simpa using ht.coeff_zero_pos.ne'
+    have hS : StrictInterl (RealRooted.lagTwoEulerCore D p) (X * polarTheta (D + 1) p) := by
+      rw [lagTwoEulerCore_eq_derivative_X_mul_polarTheta]
+      apply (derivative_interlaces_of_natDegree_ne_zero (Splits.X.mul hp'.splits) ?_).toStrictInterl
+      rw [natDegree_mul X_ne_zero hp'.pos.ne_zero, natDegree_X]
+      lia
+    have hX := strictInterl_mul_X_of_strictInterl_of_nonneg hhq hh.nonneg hq.nonneg
+    have hsum : StrictInterl (RealRooted.lagTwoEulerCore D p)
+        (weightedSum [(a, thetaPlusOne p), (a, X * polarTheta (D + 1) p),
+          (b - a, X * lagTwoEulerBridge D p)]) := by
+      apply StrictInterl.weightedSum_left_of_common_left
+      · simp [ha.le, sub_nonneg.mpr hab]
+      · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+        exact ⟨hR, hS, hX⟩
+      · exact hq.pos
+      · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+        exact ⟨ht.pos, hp'.pos.X_mul, hh.pos.X_mul⟩
+      · exact ⟨(a, thetaPlusOne p), by simp [ha]⟩
+    rw [lagTwoEulerStep_eq]
+    simpa [weightedSum, weightedSum_cons, lagTwoEulerBridge, D, mul_add, add_assoc] using hsum
 
 end RealRooted

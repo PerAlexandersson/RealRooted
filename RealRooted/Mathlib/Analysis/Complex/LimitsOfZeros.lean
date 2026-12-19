@@ -209,60 +209,30 @@ theorem not_isLimitOfZeros_two_step_of_roots {A B U V u v : ℂ → ℂ}
     (hV.sub (hv.mul hU)).div (hu.sub hv) hden
   have hαv : AnalyticAt ℂ αv z₀ :=
     ((hu.mul hU).sub hV).div (hu.sub hv) hden
-  have hα : ∀ k ∈ (Finset.univ : Finset Bool), ContinuousAt (α k) z₀ := by
-    intro k _
-    cases k with
-    | false => simpa [α] using hαv.continuousAt
-    | true => simpa [α] using hαu.continuousAt
-  have hβ : ∀ k ∈ (Finset.univ : Finset Bool), ContinuousAt (β k) z₀ := by
-    intro k _
-    cases k with
-    | false => simpa [β] using hv.continuousAt
-    | true => simpa [β] using hu.continuousAt
-  have hform (n : ℕ) (z : ℂ) (hz : z ∈ ball z₀ ρ) :
-      W n z = αu z * u z ^ n + αv z * v z ^ n := by
-    have hrz := hroots z hz
-    simpa [αu, αv, ← h0, ← h1] using eq_mul_pow_add_mul_pow_of_two_step
-      (fun m => W m z) (A z) (B z) (u z) (v z)
-        (fun m => hrec m z) hrz.1 hrz.2.1 hrz.2.2 n
-  rcases lt_or_gt_of_ne hnorm with huv | hvu
-  · have hv0 : v z₀ ≠ 0 := norm_pos_iff.mp ((norm_nonneg (u z₀)).trans_lt huv)
-    have hαv0 : αv z₀ ≠ 0 := div_ne_zero (hcoeffv huv) hden
-    obtain ⟨r₁, hr₁, hne⟩ :=
-      Complex.eventually_forall_ne_zero_of_unique_dominant
-        (Finset.univ : Finset Bool) α β false (by simp) hα hβ
-        (by simpa [β] using hv0)
-        (by
-          intro k _ hki
-          cases k <;> simp_all [β])
-        (by simpa [α] using hαv0)
-    let r := min ρ r₁
-    have hr : 0 < r := lt_min hρ hr₁
-    intro hlim
-    obtain ⟨n, hn, z, hz, hzero⟩ :=
-      (hne.and (hlim r hr)).exists
-    have hzρ : z ∈ ball z₀ ρ := ball_subset_ball (min_le_left ρ r₁) hz
-    have hzr₁ : z ∈ ball z₀ r₁ := ball_subset_ball (min_le_right ρ r₁) hz
-    apply hn z hzr₁
-    simpa [α, β, Fintype.sum_bool, add_comm] using hform n z hzρ ▸ hzero
-  · have hu0 : u z₀ ≠ 0 := norm_pos_iff.mp ((norm_nonneg (v z₀)).trans_lt hvu)
-    have hαu0 : αu z₀ ≠ 0 := div_ne_zero (hcoeffu hvu) hden
-    obtain ⟨r₁, hr₁, hne⟩ :=
-      Complex.eventually_forall_ne_zero_of_unique_dominant
-        (Finset.univ : Finset Bool) α β true (by simp) hα hβ
-        (by simpa [β] using hu0)
-        (by
-          intro k _ hki
-          cases k <;> simp_all [β])
-        (by simpa [α] using hαu0)
-    let r := min ρ r₁
-    have hr : 0 < r := lt_min hρ hr₁
-    intro hlim
-    obtain ⟨n, hn, z, hz, hzero⟩ :=
-      (hne.and (hlim r hr)).exists
-    have hzρ : z ∈ ball z₀ ρ := ball_subset_ball (min_le_left ρ r₁) hz
-    have hzr₁ : z ∈ ball z₀ r₁ := ball_subset_ball (min_le_right ρ r₁) hz
-    apply hn z hzr₁
-    simpa [α, β, Fintype.sum_bool, add_comm] using hform n z hzρ ▸ hzero
+  obtain ⟨i, hi, hsmall, hne⟩ : ∃ i, β i z₀ ≠ 0 ∧
+      (∀ k, k ≠ i → ‖β k z₀‖ < ‖β i z₀‖) ∧ α i z₀ ≠ 0 := by
+    rcases lt_or_gt_of_ne hnorm with h | h
+    · exact ⟨false, norm_pos_iff.mp ((norm_nonneg _).trans_lt h),
+        by rintro (_ | _) <;> simp [β, h], div_ne_zero (hcoeffv h) hden⟩
+    · exact ⟨true, norm_pos_iff.mp ((norm_nonneg _).trans_lt h),
+        by rintro (_ | _) <;> simp [β, h], div_ne_zero (hcoeffu h) hden⟩
+  obtain ⟨r, hr, hsum⟩ := Complex.eventually_forall_ne_zero_of_unique_dominant
+    Finset.univ α β i (Finset.mem_univ _)
+    (by
+      rintro (_ | _) _
+      · exact hαv.continuousAt
+      · exact hαu.continuousAt)
+    (by
+      rintro (_ | _) _
+      · exact hv.continuousAt
+      · exact hu.continuousAt)
+    hi (fun k _ => hsmall k) hne
+  intro hlim
+  obtain ⟨n, hn, z, hz, hzero⟩ := (hsum.and (hlim _ (lt_min hρ hr))).exists
+  apply hn z (ball_subset_ball (min_le_right _ _) hz)
+  obtain ⟨hs, hp, hd⟩ := hroots z (ball_subset_ball (min_le_left _ _) hz)
+  rw [eq_mul_pow_add_mul_pow_of_two_step (fun m => W m z) (A z) (B z) (u z) (v z)
+    (fun m => hrec m z) hs hp hd n] at hzero
+  simpa [α, β, Fintype.sum_bool, αu, αv, h0, h1] using hzero
 
 end RealRooted

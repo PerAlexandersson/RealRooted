@@ -418,69 +418,47 @@ theorem eigPoly_coeff_one_ne_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     simp only [natDegree_X, natDegree_X_sub_C, Finset.sum_const, Finset.card_range, smul_eq_mul,
       mul_one]
     lia
-  have hF0 : F.eval 0 = 0 := by simp [hF]
-  have hF1 : F.eval 1 = 0 := by simp [hF]
-  obtain ⟨a, hFa, ham⟩ := eig_expand n m hmn F hFdeg.le hF0 hF1
+  obtain ⟨a, hFa, ham⟩ := eig_expand n m hmn F hFdeg.le (by simp [hF]) (by simp [hF])
   have ham1 : a m = 1 := by rw [ham, ← hFdeg]; exact hFmon.leadingCoeff
-  have hmud : ∀ d ∈ Finset.Icc 2 m, mu n d ≠ 0 := fun d hd =>
-    (mu_pos n d (by simp at hd; lia)).ne'
-  set Fr : ℕ → ℝ[X] := fun r =>
-    ∑ d ∈ Finset.Icc 2 m, (a d * (mu n m / mu n d) ^ r) • eigPoly n d with hFr
-  have hBFr : ∀ r, ((bernOp n) ^ r) (Fr r) = (mu n m) ^ r • F := by
-    intro r
-    rw [hFr, map_sum, hFa, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun d hd => ?_
-    rw [map_smul, bernOp_pow_eigPoly n d (by simp at hd; lia) (by simp at hd; lia),
-      smul_smul, smul_smul, div_pow]
-    congr 1
-    field_simp [pow_ne_zero r (hmud d hd)]
-  have hFr0 : ∀ r, (Fr r).eval 0 = 0 := by
-    intro r
-    rw [hFr, eval_finsetSum]
-    exact Finset.sum_eq_zero fun d hd => by
-      simp [eigPoly_eval_zero n d (by simp at hd; lia) (by simp at hd; lia)]
-  have hFr1 : ∀ r, (Fr r).eval 1 = 0 := by
-    intro r
-    rw [hFr, eval_finsetSum]
-    exact Finset.sum_eq_zero fun d hd => by
-      simp [eigPoly_eval_one n d (by simp at hd; lia) (by simp at hd; lia)]
-  have hFrc : ∀ r k, (Fr r).coeff k =
-      ∑ d ∈ Finset.Icc 2 m, a d * (mu n m / mu n d) ^ r * (eigPoly n d).coeff k := by
-    intro r k
-    simp [hFr]
-  have hFrdeg : ∀ r, (Fr r).natDegree ≤ m := by
-    intro r
+  have hn : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
+  apply abs_pos.mp
+  refine lt_of_lt_of_le (show 0 < (1 / (n : ℝ)) ^ (m - 2) by positivity) ?_
+  apply ge_of_tendsto (tendsto_coeff_one_eigen_combo n m hm hmn a ham1).abs
+  refine Filter.Eventually.of_forall fun r => ?_
+  let P := ∑ d ∈ Finset.Icc 2 m, (a d * (mu n m / mu n d) ^ r) • eigPoly n d
+  have hdeg (d : ℕ) (hd : d ∈ Finset.Icc 2 m) : (eigPoly n d).natDegree = d :=
+    (eigPoly_spec n d (Finset.mem_Icc.mp hd).1 ((Finset.mem_Icc.mp hd).2.trans hmn)).2.1
+  have hle : P.natDegree ≤ m := by
     refine natDegree_sum_le_of_forall_le _ _ fun d hd => ?_
-    exact (natDegree_smul_le _ _).trans <| by
-      rw [(eigPoly_spec n d (by simp at hd; lia) (by simp at hd; lia)).2.1]
-      simp at hd
-      lia
-  have hFrm : ∀ r, (Fr r).coeff m = 1 := by
-    intro r
-    rw [hFrc, Finset.sum_eq_single m]
+    exact (natDegree_smul_le _ _).trans ((hdeg d hd).le.trans (Finset.mem_Icc.mp hd).2)
+  have hc : P.coeff m = 1 := by
+    unfold P
+    rw [finsetSum_coeff, Finset.sum_eq_single_of_mem m
+      (Finset.mem_Icc.mpr ⟨hm, le_rfl⟩)]
     · simp [div_self (mu_pos n m hmn).ne', eigPoly_coeff_self n m hm hmn, ham1]
     · intro d hd hdm
-      rw [coeff_eq_zero_of_natDegree_lt]
-      · ring
-      simpa [(eigPoly_spec n d (by simp at hd; lia) (by simp at hd; lia)).2.1] using
-        (show d < m by simp at hd; lia)
-    · intro h; simp at h; lia
-  have hFrd : ∀ r, (Fr r).natDegree = m := fun r =>
-    natDegree_eq_of_le_of_coeff_ne_zero (hFrdeg r) (by rw [hFrm r]; exact one_ne_zero)
-  have hFrmon : ∀ r, (Fr r).Monic := fun r => by simp [Monic, leadingCoeff, hFrd r, hFrm r]
-  have hbound : ∀ r, (1 / (n : ℝ)) ^ (m - 2) ≤ |(Fr r).coeff 1| := by
-    intro r
-    exact coeff_one_lower_bound_of_bernOp_iterate n m r hm hmn z F (Fr r) hz hF hFmon
-      (hBFr r) (hFr0 r) (hFr1 r) (hFrmon r) (hFrd r)
-  have hT : Filter.Tendsto (fun r => (Fr r).coeff 1) Filter.atTop
-      (nhds ((eigPoly n m).coeff 1)) := by
-    simpa [hFr] using tendsto_coeff_one_eigen_combo n m hm hmn a ham1
-  have := ge_of_tendsto hT.abs (Filter.Eventually.of_forall hbound)
-  intro h0
-  rw [h0, abs_zero] at this
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
-  have : 0 < (1 / (n : ℝ)) ^ (m - 2) := by positivity
-  linarith
+      have hlt : (eigPoly n d).natDegree < m :=
+        (hdeg d hd).trans_lt (lt_of_le_of_ne (Finset.mem_Icc.mp hd).2 hdm)
+      simp [coeff_eq_zero_of_natDegree_lt hlt]
+  refine coeff_one_lower_bound_of_bernOp_iterate n m r hm hmn z F P hz hF hFmon ?_ ?_ ?_
+    (monic_of_natDegree_le_of_coeff_eq_one m hle hc)
+    (natDegree_eq_of_le_of_coeff_ne_zero hle (hc.trans_ne one_ne_zero))
+  · unfold P
+    rw [map_sum, hFa, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun d hd => ?_
+    obtain ⟨hd₂, hdm⟩ := Finset.mem_Icc.mp hd
+    have hdn := hdm.trans hmn
+    rw [map_smul, bernOp_pow_eigPoly n d hd₂ hdn, smul_smul, smul_smul, div_pow]
+    congr 1
+    field_simp [(mu_pos n d hdn).ne']
+  · unfold P
+    rw [eval_finsetSum]
+    exact Finset.sum_eq_zero fun d hd => by
+      simp [eigPoly_eval_zero n d (by simp at hd; lia) (by simp at hd; lia)]
+  · unfold P
+    rw [eval_finsetSum]
+    exact Finset.sum_eq_zero fun d hd => by
+      simp [eigPoly_eval_one n d (by simp at hd; lia) (by simp at hd; lia)]
 
 lemma natDegree_one_sub_X : (1 - X : ℝ[X]).natDegree = 1 := by
   rw [natDegree_sub_eq_right_of_natDegree_lt] <;> simp

@@ -40,14 +40,8 @@ private theorem cubic_tie_coefficients {α β γ : ℝ} {x : ℂ} (hx : x.im ≠
   have hsi : s.im ≠ 0 := by
     intro hsi
     apply hx
-    have hb := congrArg Complex.im hβs
-    have hx' := congrArg Complex.im hes
-    simp only [Complex.ofReal_im, Complex.sub_im, Complex.mul_im,
-      Complex.add_re, Complex.add_im, Complex.ofReal_re, hsi, mul_zero, add_zero,
-      zero_mul] at hb hx'
-    have hpim : a.re * b.im + a.im * b.re = 0 := by linarith
-    rw [hpim] at hx'
-    simpa only [zero_mul, zero_add, sub_self] using hx'
+    rw [hes, show a * b = (β : ℂ) + ((α : ℂ) + s) * s from sub_eq_iff_eq_add.mp hβs.symm]
+    simp [Complex.mul_im, hsi]
   have hs : s ≠ 0 := by intro hs; exact hsi (by rw [hs]; rfl)
   let k := Complex.normSq a / Complex.normSq s
   let q := k - 1
@@ -63,46 +57,30 @@ private theorem cubic_tie_coefficients {α β γ : ℝ} {x : ℂ} (hx : x.im ≠
   simp only [Complex.ofReal_re, Complex.sub_re, Complex.mul_re, Complex.ofReal_im,
     Complex.sub_im, Complex.mul_im, pow_two, zero_mul, sub_zero] at hreal him
   have hu : 2 * q * s.re = α := by
-    have hz : s.im * (2 * q * s.re - α) = 0 := by nlinarith [him]
-    have := (mul_eq_zero.mp hz).resolve_left hsi
-    linarith
+    apply mul_right_cancel₀ hsi
+    linear_combination -him
   have hb : q * (s.re ^ 2 + s.im ^ 2) = -β := by linear_combination hreal + s.re * hu
   by_cases hq : q = 0
-  · right; right
-    rw [hq, mul_zero, zero_mul] at hu
-    rw [hq, zero_mul] at hb
-    exact ⟨hu.symm, by linarith⟩
-  · have hnorm : Complex.normSq a = k * Complex.normSq s := by
-      dsimp [k]
-      exact (div_mul_cancel₀ _ (Complex.normSq_pos.mpr hs).ne').symm
-    have hgap : Complex.normSq ((α : ℂ) + s) - Complex.normSq a =
-        α ^ 2 + 2 * α * s.re + β := by
-      rw [hnorm]
-      simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
-        Complex.ofReal_re, Complex.ofReal_im, zero_add]
-      dsimp [q] at hb
-      linear_combination -hb
-    have hle : α ^ 2 + 2 * α * s.re + β ≤ 0 := by
+  · exact Or.inr (Or.inr ⟨by simpa [hq] using hu.symm, by simpa [hq] using hb.symm⟩)
+  · have hle : α ^ 2 + 2 * α * s.re + β ≤ 0 := by
       have hc' : ‖(α : ℂ) + s‖ ≤ ‖a‖ := by simpa only [s, add_assoc] using hc
-      rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq] at hgap
-      nlinarith [norm_nonneg ((α : ℂ) + s), norm_nonneg a]
+      have h := pow_le_pow_left₀ (norm_nonneg _) hc' 2
+      have ha : Complex.normSq a = k * Complex.normSq s :=
+        (div_mul_cancel₀ _ (Complex.normSq_pos.mpr hs).ne').symm
+      rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq, ha] at h
+      simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
+        Complex.ofReal_re, Complex.ofReal_im, zero_add] at h
+      dsimp [q] at hb
+      linear_combination h + hb
     have hxi := congrArg Complex.im hes
     rw [hp] at hxi
     simp only [Complex.sub_im, Complex.ofReal_im, Complex.mul_im, Complex.mul_re,
       Complex.ofReal_re, Complex.add_re, Complex.add_im, pow_two, zero_mul,
       zero_add, sub_zero] at hxi
-    have hG : α ^ 2 + 2 * α * s.re + β =
-        q * (2 * α * s.re + 3 * s.re ^ 2 - s.im ^ 2) := by
-      rw [← hu]
-      linear_combination hb
-    have hprod : q * x.im = -k * s.im * (α ^ 2 + 2 * α * s.re + β) := by
-      rw [hG, hxi]
-      ring
     have hg : α ^ 2 + 2 * α * s.re + β < 0 := by
-      apply lt_of_le_of_ne hle
-      intro hz
-      rw [hz, mul_zero] at hprod
-      exact hx ((mul_eq_zero.mp hprod).resolve_left hq)
+      refine lt_of_le_of_ne hle fun hz => mul_ne_zero hq hx ?_
+      rw [hxi]
+      linear_combination -k * s.im * (hz - hb + (α + 2 * s.re) * hu)
     have ht := (exists_cubic_tie_parameters_iff α β).mp
       ⟨q, s.re, s.im, by dsimp [q]; linarith, hq, hsi, hu, hb, hg⟩
     exact ht.imp_right Or.inl

@@ -136,73 +136,21 @@ theorem strictInterl_add_derivative_add_thetaPlusOne
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     StrictInterl (p + C a * p.derivative + C b * r)
       (thetaPlusOne p) := by
-  have hp0 : p ≠ 0 := hrp.2.1.1
-  have hpnn : HasNonnegCoeffs p := hp.hasNonnegCoeffs
-  have hderp : StrictInterl p.derivative p :=
-    (derivative_interlaces_of_natDegree_ne_zero
-      (hp.ne_zero_and_splits hp0).2 (by lia)).toStrictInterl
-  have hder0 : p.derivative ≠ 0 := hderp.1.1
-  have hdernn : HasNonnegCoeffs p.derivative := hpnn.derivative
-  have hderpos : HasPosLeadingCoeff p.derivative :=
-    hdernn.pos_leadingCoeff hder0
-  have hrpos : HasPosLeadingCoeff r := hr.pos_leadingCoeff hrp.1.1
+  have hp0 := hrp.2.1.1
+  have hd := (derivative_interlaces_of_natDegree_ne_zero
+    (hp.ne_zero_and_splits hp0).2 (by lia)).toStrictInterl
+  have hnn := hp.hasNonnegCoeffs.derivative
+  have hX := strictInterl_mul_X_of_strictInterl_of_nonneg
+    (StrictInterl.refl hd.1.1 hd.1.2) hnn hnn
   let u := C a * p.derivative + C b * r
-  have hunn : HasNonnegCoeffs u :=
-    (hasNonnegCoeffs_C_mul ha.le hdernn).add
-      (hasNonnegCoeffs_C_mul hb.le hr)
-  have hup : StrictInterl u p := by
-    dsimp [u]
-    simpa [weightedSum, weightedSum_cons] using
-      StrictInterl.weightedSum_right_of_nonneg
-        [(a, p.derivative), (b, r)] p
-        (by
-          intro cq hcq
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-          rcases hcq with rfl | rfl
-          · exact ha.le
-          · exact hb.le)
-        (by
-          intro cq hcq
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-          rcases hcq with rfl | rfl
-          · exact hderp
-          · exact hrp)
-        (by
-          intro cq hcq
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-          rcases hcq with rfl | rfl
-          · exact hderpos
-          · exact hrpos)
-        (by simp [ha, hb])
-  have hderXder : StrictInterl p.derivative (X * p.derivative) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg
-      (StrictInterl.refl hder0 hderp.1.2) hdernn hdernn
-  have huXder : StrictInterl u (X * p.derivative) := by
-    dsimp [u]
-    simpa [weightedSum, weightedSum_cons] using
-      StrictInterl.weightedSum_right_of_nonneg
-        [(a, p.derivative), (b, r)] (X * p.derivative)
-        (by
-          intro cq hcq
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-          rcases hcq with rfl | rfl
-          · exact ha.le
-          · exact hb.le)
-        (by
-          intro cq hcq
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-          rcases hcq with rfl | rfl
-          · exact hderXder
-          · exact hrXder)
-        (by
-          intro cq hcq
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-          rcases hcq with rfl | rfl
-          · exact hderpos
-          · exact hrpos)
-        (by simp [ha, hb])
-  simpa [u, add_assoc] using
-    strictInterl_add_thetaPlusOne_of_correction
-      hp hp0 hpdeg hunn hup huXder
+  have hu : HasNonnegCoeffs u :=
+    (hasNonnegCoeffs_C_mul ha.le hnn).add (hasNonnegCoeffs_C_mul hb.le hr)
+  have combine {q : ℝ[X]} (hdq : StrictInterl p.derivative q) (hrq : StrictInterl r q) :
+      StrictInterl u q :=
+    (hdq.C_mul_left ha.ne').add_of_right_of_posLeadingCoeff (hrq.C_mul_left hb.ne')
+      (hasPosLeadingCoeff_C_mul ha (hnn.pos_leadingCoeff hd.1.1))
+      (hasPosLeadingCoeff_C_mul hb (hr.pos_leadingCoeff hrp.1.1))
+  simpa only [u, add_assoc] using strictInterl_add_thetaPlusOne_of_correction
+    hp hp0 hpdeg hu (combine hd hrp) (combine hX hrXder)
 
 end RealRooted

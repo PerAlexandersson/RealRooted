@@ -824,72 +824,33 @@ theorem isLimitOfZeros_finset_two_dominant_closure {κ : Type*}
     (hsmall : ∀ k ∈ s, k ≠ i → k ≠ j → ‖β k z₀‖ < ‖β j z₀‖)
     (hnconst : ¬∀ᶠ z in 𝓝 z₀, β i z / β j z = β i z₀ / β j z₀) :
     IsLimitOfZeros (fun n z => ∑ k ∈ s, α k z * β k z ^ n) z₀ := by
-  classical
   let r : ℂ → ℂ := fun z => β i z / β j z
   have hr : AnalyticAt ℂ r z₀ := (hβ i hi).div (hβ j hj) hβj0
-  have hrunit : ‖r z₀‖ = 1 := by simp [r, heq, hβj0]
-  have hβjev : ∀ᶠ z in 𝓝 z₀, β j z ≠ 0 :=
-    (hβ j hj).continuousAt.eventually_ne hβj0
-  have hαev : ∀ᶠ z in 𝓝 z₀, ∀ k ∈ s, AnalyticAt ℂ (α k) z :=
+  have hsmall' : ∀ᶠ z in 𝓝 z₀, ∀ k ∈ s, k ≠ i → k ≠ j → ‖β k z‖ < ‖β j z‖ := by
+    refine (eventually_all_finset s).2 fun k hk =>
+      eventually_all.2 fun hki => eventually_all.2 fun hkj => ?_
+    exact (hβ k hk).continuousAt.norm.eventually_lt
+      (hβ j hj).continuousAt.norm (hsmall k hk hki hkj)
+  have ha : ∀ᶠ z in 𝓝 z₀, ∀ k ∈ s, AnalyticAt ℂ (α k) z :=
     (eventually_all_finset s).2 fun k hk => (hα k hk).eventually_analyticAt
-  have hβev : ∀ᶠ z in 𝓝 z₀, ∀ k ∈ s, AnalyticAt ℂ (β k) z :=
+  have hb : ∀ᶠ z in 𝓝 z₀, ∀ k ∈ s, AnalyticAt ℂ (β k) z :=
     (eventually_all_finset s).2 fun k hk => (hβ k hk).eventually_analyticAt
-  have hsmallev : ∀ᶠ z in 𝓝 z₀,
-      ∀ k ∈ s, k ≠ i → k ≠ j → ‖β k z‖ < ‖β j z‖ := by
-    apply (eventually_all_finset s).2
-    intro k hk
-    by_cases hki : k = i
-    · exact Eventually.of_forall fun z hne _ => (hne hki).elim
-    by_cases hkj : k = j
-    · exact Eventually.of_forall fun z _ hne => (hne hkj).elim
-    exact ((hβ k hk).continuousAt.norm.eventually_lt
-      (hβ j hj).continuousAt.norm (hsmall k hk hki hkj)).mono
-      (fun z hz _ _ => hz)
-  have hnear : ∀ᶠ z in 𝓝 z₀,
-      β j z ≠ 0 ∧ (∀ k ∈ s, AnalyticAt ℂ (α k) z) ∧
-        (∀ k ∈ s, AnalyticAt ℂ (β k) z) ∧
-        (∀ k ∈ s, k ≠ i → k ≠ j → ‖β k z‖ < ‖β j z‖) ∧
-        AnalyticAt ℂ r z := by
-    filter_upwards [hβjev, hαev, hβev, hsmallev,
-      hr.eventually_analyticAt] with z hβjz hαz hβz hsmallz hrz
-    exact ⟨hβjz, hαz, hβz, hsmallz, hrz⟩
-  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.mp hnear
-  have hranalytic : ∀ z ∈ ball z₀ ρ, AnalyticAt ℂ r z := by exact fun z hz => (hball hz).2.2.2.2
-  have hnonconstAt := not_locally_constant_on_analytic_ball hρ hranalytic hnconst
+  have hj' := (hβ j hj).continuousAt.eventually_ne hβj0
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.mp
+    (hr.eventually_analyticAt.and (hj'.and (hsmall'.and (ha.and hb))))
+  have hnc := not_locally_constant_on_analytic_ball (r := r) hρ
+    (fun _ hz => (hball hz).1) hnconst
   let F : ℕ → ℂ → ℂ := fun n z => ∑ k ∈ s, α k z * β k z ^ n
-  have hclosed : IsClosed {z | IsLimitOfZeros F z} := isClosed_isLimitOfZeros F
-  have hcl : z₀ ∈ closure {z | IsLimitOfZeros F z} := by
-    apply Metric.mem_closure_iff.mpr
-    intro ε hε
-    let δ := min ε ρ / 2
-    have hδ : 0 < δ := by dsimp [δ]; positivity
-    have hδε : δ ≤ ε := by
-      dsimp [δ]
-      linarith [min_le_left ε ρ]
-    have hδρ : δ ≤ ρ := by
-      dsimp [δ]
-      linarith [min_le_right ε ρ]
-    obtain ⟨z, hzδ, hz0, hzunit, hαiz, hαjz⟩ :=
-      exists_nearby_equimodular_nonzero hr (hα i hi) (hα j hj)
-        hrunit hnconst hαigerm hαjgerm hδ
-    have hzρ : z ∈ ball z₀ ρ := ball_subset_ball hδρ hzδ
-    have hdata := hball hzρ
-    change β j z ≠ 0 ∧ (∀ k ∈ s, AnalyticAt ℂ (α k) z) ∧
-      (∀ k ∈ s, AnalyticAt ℂ (β k) z) ∧
-      (∀ k ∈ s, k ≠ i → k ≠ j → ‖β k z‖ < ‖β j z‖) ∧
-      AnalyticAt ℂ r z at hdata
-    have heqz : ‖β i z‖ = ‖β j z‖ := by
-      have hnorm : ‖β i z‖ / ‖β j z‖ = 1 := by simpa [r, norm_div] using hzunit
-      exact (div_eq_one_iff_eq (norm_ne_zero_iff.mpr hdata.1)).mp hnorm
-    have hzlim : IsLimitOfZeros F z :=
-      isLimitOfZeros_finset_two_dominant s α β i j hi hj hij
-        hdata.2.1 hdata.2.2.1 hαiz hαjz hdata.1 heqz
-        hdata.2.2.2.1 (hnonconstAt z hzρ)
-    exact ⟨z, hzlim, by
-      rw [dist_comm]
-      exact (ball_subset_ball hδε hzδ)⟩
-  change IsLimitOfZeros F z₀
-  simpa only [hclosed.closure_eq, Set.mem_ofPred_eq] using hcl
+  apply (isClosed_isLimitOfZeros F).closure_subset
+  refine Metric.mem_closure_iff.mpr fun ε hε => ?_
+  obtain ⟨z, hz, -, hu, hai, haj⟩ := exists_nearby_equimodular_nonzero hr
+    (hα i hi) (hα j hj) (by simp [r, heq, hβj0]) hnconst hαigerm hαjgerm (lt_min hε hρ)
+  have hzρ := ball_subset_ball (min_le_right ε ρ) hz
+  obtain ⟨-, hjz, hs, ha, hb⟩ := hball hzρ
+  rw [show r z = β i z / β j z from rfl, norm_div,
+    div_eq_one_iff_eq (norm_ne_zero_iff.mpr hjz)] at hu
+  exact ⟨z, isLimitOfZeros_finset_two_dominant s α β i j hi hj hij ha hb hai haj hjz hu hs
+    (hnc z hzρ), by rw [dist_comm]; exact ball_subset_ball (min_le_left ε ρ) hz⟩
 
 /-- **Unique dominant index.** If the base `β i` strictly dominates every other base at `z₀`,
 and the coefficient `α i` vanishes at `z₀` without vanishing identically near `z₀`, then

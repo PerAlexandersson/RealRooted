@@ -657,12 +657,7 @@ private theorem step_next_last (H : EulerianEdge a b u c w) (L : Level a b u c w
     ∃ Y : ℕ → ℝ, IsNegRoots (weightedTriangle a b u c w (n + 3 + 1) (n + 3)) (n + 1) Y ∧
       ∀ i ≤ n, W i < Y (i + 1) := by
   set Q := weightedTriangle a b u c w (n + 3 + 1) (n + 3) with hQ
-  have hWle : ∀ ⦃i j⦄, i ≤ j → j ≤ n → W i ≤ W j := fun i j hij hj => by
-    rcases eq_or_lt_of_le hij with rfl | h
-    · exact le_rfl
-    · exact (hW.mono h (by lia)).le
-  have hsk : ∀ i ≤ n, 0 < (-1 : ℝ) ^ (n + 1 - i) *
-      (weightedTriangle a b u c w (n + 3) (n + 2)).eval (W i) := by
+  have hQsign : ∀ i ≤ n, 0 < (-1 : ℝ) ^ (n + 3 - (i + 1)) * Q.eval (W i) := by
     intro i hi
     have h := L.sign_last H (κ := i + 1) (by lia)
       (fun l hl => (L.mono_le_last (by lia : l ≤ i) (by lia)).trans_lt (hWR i hi))
@@ -672,62 +667,51 @@ private theorem step_next_last (H : EulerianEdge a b u c w) (L : Level a b u c w
         · obtain rfl : l = i + 1 := by lia
           rw [L.last_last_zero]
           exact hW.last_neg)
-    rwa [show n + 2 - (i + 1) = n + 1 - i by lia] at h
-  have hQsign : ∀ i ≤ n, 0 < (-1 : ℝ) ^ (n + 3 - (i + 1)) * Q.eval (W i) := by
-    intro i hi
     have hsub := congrArg (eval (W i)) (weightedTriangle_sub_succ (a := a) (b := b) (u := u)
       (c := c) (w := w) (m := n + 3) (j := n + 2) (by lia) (by lia))
     simp only [eval_sub, eval_mul, eval_C, eval_X, eval_one] at hsub
-    rw [(hW.root i (by lia)).eq_zero] at hsub
-    have hWneg : W i < 0 := (hWle hi le_rfl).trans_lt hW.last_neg
-    have hcw : c (n + 3) * W i ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (H.c_pos _).le hWneg.le
+    rw [(hW.root i (by lia)).eq_zero, zero_sub] at hsub
+    have hWneg : W i < 0 := by
+      rcases hi.eq_or_lt with rfl | hi'
+      · exact hW.last_neg
+      · exact (hW.mono hi' (by lia)).trans hW.last_neg
+    have hcw := mul_nonpos_of_nonneg_of_nonpos (H.c_pos (n + 3)).le hWneg.le
     have hfac : 0 < (1 - c (n + 3) * W i) * w (n + 3) (n + 2) :=
       mul_pos (by linarith) (H.w_pos _ _)
-    rw [show n + 3 - (i + 1) = n + 1 - i + 1 by lia, pow_succ]
-    have hev : Q.eval (W i) = -((1 - c (n + 3) * W i) * w (n + 3) (n + 2) *
-        (weightedTriangle a b u c w (n + 3) (n + 2)).eval (W i)) := by linarith
-    rw [hev]
-    calc 0 < (1 - c (n + 3) * W i) * w (n + 3) (n + 2) *
-          ((-1 : ℝ) ^ (n + 1 - i) *
-            (weightedTriangle a b u c w (n + 3) (n + 2)).eval (W i)) :=
-          mul_pos hfac (hsk i hi)
-      _ = _ := by ring
+    rw [show n + 3 - (i + 1) = n + 2 - (i + 1) + 1 by lia, pow_succ,
+      mul_assoc, neg_one_mul, hQ, hsub, mul_left_comm]
+    exact mul_pos hfac h
   have hdeg : Q.natDegree = n + 3 := H.natDegree_weightedTriangle_last (n + 2)
   have hlc : 0 < Q.leadingCoeff := H.leadingCoeff_weightedTriangle_last_pos (n + 2)
   obtain ⟨L0, hL0, hL0sign⟩ := exists_neg_eval_sign_of_leadingCoeff hlc (W 0)
   rw [hdeg] at hL0sign
   obtain ⟨ε, hεB, hε0, hεQ⟩ := exists_eval_neg_of_coeff_zero_of_coeff_one_pos
     (coeff_zero_weightedTriangle_of_ne_zero (j := n + 3) (by lia))
-    (coeff_one_weightedTriangle_pos H.a_pos H.u_pos (fun m k => (H.w_pos m k).le)
+    (coeff_one_weightedTriangle_pos (b := b) (c := c) H.a_pos H.u_pos (fun m k => (H.w_pos m k).le)
       (j := n + 3) (m := n + 3 + 1) (by lia) (by lia)) hW.last_neg
-  let x : ℕ → ℝ := fun t => if t = 0 then L0 else if t ≤ n + 1 then W (t - 1) else ε
-  have hx0 : x 0 = L0 := by simp [x]
-  have hxmid : ∀ t, t ≠ 0 → t ≤ n + 1 → x t = W (t - 1) := fun t h0 h1 => by
-    simp only [x, h0, h1, ↓reduceIte]
+  let x : ℕ → ℝ
+    | 0 => L0
+    | t + 1 => if t ≤ n then W t else ε
+  have hx (i : ℕ) (hi : i ≤ n) : x (i + 1) = W i := by simp [x, hi]
   have hxlast : x (n + 2) = ε := by simp [x]
   obtain ⟨Y, hY⟩ := exists_isRoot_between_of_alternating (f := Q) (N := n + 2) (e := n + 3)
-    (x := x) (by lia)
-    (by
-      intro t ht
-      rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rwa [hx0, hxmid 1 one_ne_zero (by lia)]
-      rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | hteq
-      · rw [hxmid t ht0.ne' (by lia), hxmid (t + 1) (by lia) (by lia)]
-        exact hW.mono (by lia) (by lia)
-      · rw [hteq, hxmid (n + 1) (by lia) le_rfl, hxlast, Nat.add_sub_cancel]
-        exact hεB)
-    (by
-      intro t ht
-      rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rwa [hx0]
-      rcases lt_or_eq_of_le ht with ht' | rfl
-      · rw [hxmid t ht0.ne' (by lia), show n + 3 - t = n + 3 - (t - 1 + 1) by lia]
-        exact hQsign (t - 1) (by lia)
-      · rw [hxlast, show n + 3 - (n + 2) = 1 by lia, pow_one]
-        linarith)
-  refine ⟨Y, isNegRoots_of_between hY (by rw [hxlast]; exact hε0.le), fun i hi => ?_⟩
-  have h := (hY (i + 1) (by lia)).1
-  rwa [hxmid (i + 1) (by lia) (by lia), Nat.add_sub_cancel] at h
+    (x := x) (by lia) (by
+      rintro (_ | t) ht
+      · rw [hx 0 (by lia)]; exact hL0
+      · rw [hx t (by lia)]
+        rcases (show t ≤ n by lia).eq_or_lt with rfl | h
+        · rwa [hxlast]
+        · rw [hx (t + 1) h]
+          exact hW.mono (by lia) (by lia)) (by
+      rintro (_ | t) ht
+      · exact hL0sign
+      · by_cases h : t ≤ n
+        · rw [hx t h]; exact hQsign t h
+        · rw [show t = n + 1 by lia, hxlast, show n + 3 - (n + 2) = 1 by lia, pow_one]
+          linarith)
+  refine ⟨Y, isNegRoots_of_between hY (hxlast ▸ hε0.le), fun i hi => ?_⟩
+  rw [← hx i hi]
+  exact (hY (i + 1) (by lia)).1
 
 /-- The induction step: row `n + 4` has ordered roots with the within-row chain. -/
 private theorem level_succ (H : EulerianEdge a b u c w) (L : Level a b u c w n R) :
