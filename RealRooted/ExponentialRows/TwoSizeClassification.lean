@@ -230,51 +230,36 @@ theorem exists_not_splits_two_size {a b c d : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
     (hdet : a * d < b * c) :
     ∃ n : ℕ, ¬ (hermiteHomogeneous (C a + C b * X) (C c + C d * X) n).Splits := by
-  have hbpos : 0 < b := by
-    by_contra h
-    have hbzero : b = 0 := le_antisymm (le_of_not_gt h) hb
-    rw [hbzero, zero_mul] at hdet
-    exact (not_lt_of_ge (mul_nonneg ha hd)) hdet
+  have hbpos : 0 < b := hb.lt_of_ne (by rintro rfl; nlinarith [mul_nonneg ha hd])
   obtain ⟨M, hM, hbadM⟩ := exists_bad_affine_interval ha hb hd hdet
   obtain ⟨m, hm⟩ := exists_nat_gt (4 / M)
-  have hmpos : 0 < (m + 2 : ℝ) := by positivity
-  have hbound : 4 / (m + 2 : ℝ) < M := by
-    rw [div_lt_iff₀ hmpos]
-    have hcancel : 4 / M * M = 4 := div_mul_cancel₀ _ hM.ne'
-    nlinarith
+  rw [div_lt_iff₀ hM] at hm
   obtain ⟨v, hv, hvm, hroot⟩ := matching_exists_small_inverse_root m
   have hvM : 2 * v < M := by
     have hdiv : 2 * (2 / (m + 2 : ℝ)) = 4 / (m + 2 : ℝ) := by ring
+    have : 4 / (m + 2 : ℝ) < M := by rw [div_lt_iff₀ (by positivity)]; nlinarith
     linarith
-  let F : ℝ[X] := (C a + C b * X) ^ 2 + C (2 * v) * (C c + C d * X)
-  have hbad : ¬ F.Splits := hbadM (2 * v) (by positivity) hvM
-  obtain ⟨z, hz, hzim⟩ : ∃ z : ℂ, (F.map Complex.ofRealHom).eval z = 0 ∧ z.im ≠ 0 := by
+  obtain ⟨z, hz, hzim⟩ : ∃ z : ℂ, (((C a + C b * X) ^ 2 + C (2 * v) * (C c + C d * X)).map
+      Complex.ofRealHom).eval z = 0 ∧ z.im ≠ 0 := by
     by_contra! h
-    exact hbad (Polynomial.splits_of_all_roots_real h)
-  refine ⟨2 * (m + 2), ?_⟩
-  intro hs
-  let G := hermiteHomogeneous (C a + C b * X) (C c + C d * X) (2 * (m + 2))
-  have hGne : G ≠ 0 := by
+    exact hbadM (2 * v) (by positivity) hvM (Polynomial.splits_of_all_roots_real h)
+  refine ⟨2 * (m + 2), fun hs => ?_⟩
+  have H := map_hermiteHomogeneous (evalRingHom (1 : ℝ)) (C a + C b * X) (C c + C d * X)
+    (2 * (m + 2))
+  simp only [coe_evalRingHom, eval_add, eval_mul, eval_C, eval_X, mul_one] at H
+  have hGne : hermiteHomogeneous (C a + C b * X) (C c + C d * X) (2 * (m + 2)) ≠ 0 := by
     intro hzero
-    have he : G.eval 1 = hermiteHomogeneous (a + b) (c + d) (2 * (m + 2)) := by
-      dsimp only [G]
-      have H := map_hermiteHomogeneous (evalRingHom (1 : ℝ))
-        (C a + C b * X) (C c + C d * X) (2 * (m + 2))
-      change (hermiteHomogeneous (C a + C b * X) (C c + C d * X)
-        (2 * (m + 2))).eval 1 = hermiteHomogeneous
-          ((C a + C b * X).eval 1) ((C c + C d * X).eval 1) (2 * (m + 2)) at H
-      simpa only [eval_add, eval_mul, eval_C, eval_X, mul_one] using H
-    rw [hzero, eval_zero] at he
-    exact (hermite_pos (by linarith) (by positivity) (2 * (m + 2))).ne' he.symm
-  have hGz : (G.map Complex.ofRealHom).IsRoot z := by
+    rw [hzero, eval_zero] at H
+    exact (hermite_pos (by linarith) (by positivity) (2 * (m + 2))).ne H
+  have hGz : (map Complex.ofRealHom
+      (hermiteHomogeneous (C a + C b * X) (C c + C d * X) (2 * (m + 2)))).IsRoot z := by
     rw [Polynomial.IsRoot.def, Polynomial.eval_map]
-    change (eval₂RingHom Complex.ofRealHom z) G = 0
-    dsimp only [G]
+    change (eval₂RingHom Complex.ofRealHom z) _ = 0
     rw [map_hermiteHomogeneous]
     apply hermite_eq_zero_of_matching_root hv hroot
     change (eval₂ Complex.ofRealHom z (C a + C b * X)) ^ 2 +
       (2 * v : ℂ) * eval₂ Complex.ofRealHom z (C c + C d * X) = 0
-    simpa only [F, eval_map, eval₂_add, eval₂_pow, eval₂_mul, eval₂_C, eval₂_ofNat,
+    simpa only [eval_map, eval₂_add, eval₂_pow, eval₂_mul, eval₂_C, eval₂_ofNat,
       map_mul, map_ofNat, Complex.ofRealHom_eq_coe] using hz
   obtain ⟨r, hr⟩ := hs.mem_range_of_isRoot hGne hGz
   exact hzim (by rw [← hr]; exact Complex.ofReal_im r)

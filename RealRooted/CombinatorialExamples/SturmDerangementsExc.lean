@@ -171,47 +171,27 @@ lemma coeff_sturmDerangementsExc_symm :
   | 2, m, hm => by
       have hm0 : m = 0 ∨ m = 1 ∨ m = 2 := by lia
       rcases hm0 with rfl | rfl | rfl <;> simp [sturmDerangementsExc_two, coeff_X]
-  | n + 3, 0, hm => by
-      have hcoeff0 : (sturmDerangementsExc (n + 3)).coeff 0 = 0 := by
+  | n + 3, m, hm => by
+      have h0 : (sturmDerangementsExc (n + 3)).coeff 0 = 0 := by
         rcases X_dvd_sturmDerangementsExc (n + 3) with ⟨q, hq⟩
         simp [hq]
-      have hcoeff_hi : (sturmDerangementsExc (n + 3)).coeff (n + 3) = 0 := by
-        rcases coeff_sturmDerangementsExc_top_and_above (n + 3) (by lia) with ⟨_, habove⟩
-        simp_all
-      lia
-  | n + 3, m + 1, hm => by
+      have hT : (sturmDerangementsExc (n + 3)).coeff (n + 3) = 0 :=
+        (coeff_sturmDerangementsExc_top_and_above (n + 3) (by lia)).2 _ (by lia)
+      rcases m with _ | m
+      · simp [h0, hT]
       by_cases htop : m + 1 = n + 3
-      · have hcoeff_hi : (sturmDerangementsExc (n + 3)).coeff (m + 1) = 0 := by
-          rcases coeff_sturmDerangementsExc_top_and_above (n + 3) (by lia) with ⟨_, habove⟩
-          simp_all
-        have hcoeff0 : (sturmDerangementsExc (n + 3)).coeff 0 = 0 := by
-          rcases X_dvd_sturmDerangementsExc (n + 3) with ⟨q, hq⟩
-          simp [hq]
-        simp_all
-      · have hm_le : m ≤ n + 1 := by lia
-        have hm_succ_le : m + 1 ≤ n + 2 := by lia
-        have hsub : n + 2 - (m + 1) = n + 1 - m := by lia
+      · simp [htop, h0, hT]
+      · have hsub : n + 2 - (m + 1) = n + 1 - m := by lia
         have hidx : (n + 1 - m) + 1 = n + 2 - m := by lia
-        have hgoal : n + 3 - (m + 1) = n + 2 - m := by lia
-        have hs1 :=
-          coeff_sturmDerangementsExc_symm (n + 1) m hm_le
-        have hs2m :=
-          coeff_sturmDerangementsExc_symm (n + 2) m (by lia)
-        have hs2m1 :
-            (sturmDerangementsExc (n + 2)).coeff (m + 1) =
-              (sturmDerangementsExc (n + 2)).coeff (n + 1 - m) := by
-          simpa [hsub] using
-            coeff_sturmDerangementsExc_symm (n + 2) (m + 1) hm_succ_le
-        have hrec1 := coeff_sturmDerangementsExc_succ n m
-        have hrec2 :
-            (sturmDerangementsExc (n + 3)).coeff (n + 2 - m) =
-              (n + 2 : ℝ) * (sturmDerangementsExc (n + 1)).coeff (n + 1 - m) +
-              ((n + 2 : ℝ) - ↑(n + 1 - m)) * (sturmDerangementsExc (n + 2)).coeff (n + 1 - m) +
-              (((n + 1 - m : Nat) : ℝ) + 1) *
-                (sturmDerangementsExc (n + 2)).coeff (n + 2 - m) := by
-          simpa [hidx] using coeff_sturmDerangementsExc_succ n (n + 1 - m)
-        rw [hgoal, hrec1, hrec2, hs1, hs2m, hs2m1]
-        have hcast1 : (((n + 1 - m : Nat) : ℝ)) = (n + 1 : ℝ) - m := by simp_all
+        have hs2m1 := coeff_sturmDerangementsExc_symm (n + 2) (m + 1) (by lia)
+        rw [hsub] at hs2m1
+        have hrec2 := coeff_sturmDerangementsExc_succ n (n + 1 - m)
+        rw [hidx] at hrec2
+        rw [show n + 3 - (m + 1) = n + 2 - m by lia, coeff_sturmDerangementsExc_succ n m, hrec2,
+          coeff_sturmDerangementsExc_symm (n + 1) m (by lia),
+          coeff_sturmDerangementsExc_symm (n + 2) m (by lia), hs2m1]
+        have hcast : (((n + 1 - m : Nat) : ℝ)) = (n + 1 : ℝ) - m := by
+          rw [Nat.cast_sub (by lia)]; push_cast; ring
         grind
 
 lemma natDegree_sturmDerangementsExc {n : Nat} (hn : 2 ≤ n) :

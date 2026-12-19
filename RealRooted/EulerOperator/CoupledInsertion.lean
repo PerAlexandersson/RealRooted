@@ -160,38 +160,26 @@ theorem coupledEuler_strictInterl
     (hcrossNo : ∀ n r, (P n).IsRoot r → ¬ (Q (n + 1)).IsRoot r)
     (hbase : StrictInterl (Q 0) (Q 1)) :
     ∀ n, StrictInterl (Q n) (Q (n + 1)) := by
-  intro n
-  cases n with
-  | zero => exact hbase
-  | succ n =>
-      have hrec := coupledEuler_secondOrder ht hP hQ n
-      have hroots : ∀ k r, (Q k).IsRoot r → r < 0 :=
-        derivLag_roots_neg (fun k ↦ hQpos k) hnn he0
-      have hsign : ∀ r, (Q (n + 1)).IsRoot r →
-          (Q (n + 2)).eval r * (Q (n + 1)).derivative.eval r < 0 := by
-        intro r hr
-        have hrneg := hroots (n + 1) r hr
-        have hprod : 0 < (P n).eval r * (Q (n + 1)).derivative.eval r :=
-          (hcross n).eval_mul_derivative_pos_of_right_root_of_no_common
-            (hPpos n) (hQpos (n + 1)) (hcrossNo n) hr
-        have hderiv_ne : (Q (n + 1)).derivative.eval r ≠ 0 := by
-          intro hz
-          rw [hz, mul_zero] at hprod
-          exact (lt_irrefl 0 hprod).elim
-        have hfactor : 0 ≤ lam n * (t (n + 1) - t n - 1) :=
-          mul_nonneg (hlam n) (by linarith [ht_step n])
-        have heval : (Q (n + 2)).eval r =
-            (r - r ^ 2) * ((Q (n + 1)).derivative.eval r +
-              lam n * (t (n + 1) - t n - 1) * (P n).eval r) := by
-          rw [hrec]
-          simp [Polynomial.IsRoot.def.mp hr]
-          ring
-        rw [heval]
-        nlinarith [sq_pos_of_ne_zero hderiv_ne, mul_nonneg hfactor hprod.le,
-          sq_nonneg r]
-      exact (strictInterl_package_of_eval_mul_derivative_neg_succ
-        (hcross n).2.1.2 (hQpos (n + 1)) (hQpos (n + 2))
-        (hdeg (n + 1)) (by simpa [Nat.add_assoc] using hdeg (n + 2)) hsign).1
+  rintro (_ | n)
+  · exact hbase
+  have hrec := coupledEuler_secondOrder ht hP hQ n
+  refine (strictInterl_package_of_eval_mul_derivative_neg_succ
+    (hcross n).2.1.2 (hQpos (n + 1)) (hQpos (n + 2))
+    (hdeg (n + 1)) (by simpa [Nat.add_assoc] using hdeg (n + 2)) fun r hr => ?_).1
+  have hrneg := derivLag_roots_neg (fun k ↦ hQpos k) hnn he0 (n + 1) r hr
+  have hprod : 0 < (P n).eval r * (Q (n + 1)).derivative.eval r :=
+    (hcross n).eval_mul_derivative_pos_of_right_root_of_no_common
+      (hPpos n) (hQpos (n + 1)) (hcrossNo n) hr
+  have heval : (Q (n + 2)).eval r =
+      (r - r ^ 2) * ((Q (n + 1)).derivative.eval r +
+        lam n * (t (n + 1) - t n - 1) * (P n).eval r) := by
+    rw [hrec]
+    simp [Polynomial.IsRoot.def.mp hr]
+    ring
+  rw [heval]
+  nlinarith [sq_pos_of_ne_zero (right_ne_zero_of_mul hprod.ne'), sq_nonneg r,
+    mul_nonneg (mul_nonneg (hlam n) (by linarith [ht_step n] : 0 ≤ t (n + 1) - t n - 1))
+      hprod.le]
 
 /-- The first coupled recurrence propagates all row invariants needed by the
 strict insertion step. -/

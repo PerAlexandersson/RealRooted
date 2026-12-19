@@ -790,37 +790,18 @@ private theorem eq_morrisDownset_of_eigen_topCoeff_of_tendsto {N q : ℕ}
     Q = (morrisDownsetFinBasis lambda hlambda).equivFun.symm y := by
   let b := morrisDownsetFinBasis lambda hlambda
   let e := b.equivFun
-  let b' := b.map e
-  let Tlin := e.conj (morrisDOnDownset q lambda)
-  let T := LinearMap.toContinuousLinearMap Tlin
-  change ∀ z, b'.repr z (Fin.last _) = 1 →
-    Tendsto (fun t : ℝ => Real.exp (-t * morrisEigenvalue q lambda) •
-      NormedSpace.exp (t • T) z) atTop (𝓝 y) at hlim
-  have hQnorm : b'.repr (e Q) (Fin.last _) = 1 := by
-    change b'.equivFun (e Q) (Fin.last _) = 1
-    simpa [b', e, b, morrisDownsetTopCoeff] using hQ.2
-  have hQflow (t : ℝ) :
-      Real.exp (-t * morrisEigenvalue q lambda) •
-          NormedSpace.exp (t • T) (e Q) = e Q := by
-    have hQrestrict : morrisDOnDownset q lambda Q =
-        (morrisEigenvalue q lambda : ℝ) • Q := Subtype.ext hQ.1
-    have hQeigen : T (e Q) =
-        (morrisEigenvalue q lambda : ℝ) • e Q := by
-      simpa [T, Tlin, e, LinearEquiv.conj_apply,
-        LinearMap.comp_apply] using congrArg e hQrestrict
-    rw [show NormedSpace.exp (t • T) (e Q) =
-        Real.exp (t * morrisEigenvalue q lambda) • e Q by
-      apply ContinuousLinearMap.exp_apply_of_eigenvector
-      simpa [smul_apply, smul_smul] using congrArg (t • ·) hQeigen]
-    rw [smul_smul, ← Real.exp_add]
-    ring_nf
-    simp
-  have hconst : Tendsto (fun _ : ℝ => e Q) atTop (𝓝 y) :=
-    (hlim (e Q) hQnorm).congr hQflow
-  have heq : e Q = y := tendsto_nhds_unique tendsto_const_nhds hconst
-  change Q = e.symm y
-  apply e.injective
-  rwa [e.apply_symm_apply]
+  let T := LinearMap.toContinuousLinearMap (e.conj (morrisDOnDownset q lambda))
+  have hQnorm : (b.map e).repr (e Q) (Fin.last _) = 1 := by
+    simpa [b, e, morrisDownsetTopCoeff] using hQ.2
+  have hQeigen : T (e Q) = (morrisEigenvalue q lambda : ℝ) • e Q := by
+    simpa [T, e, LinearEquiv.conj_apply, LinearMap.comp_apply] using
+      congrArg e (Subtype.ext hQ.1 : morrisDOnDownset q lambda Q =
+        (morrisEigenvalue q lambda : ℝ) • Q)
+  refine e.eq_symm_apply.2 (tendsto_nhds_unique tendsto_const_nhds
+    ((hlim (e Q) hQnorm).congr fun t => ?_))
+  rw [ContinuousLinearMap.exp_apply_of_eigenvector (t • T) _ (t * morrisEigenvalue q lambda)
+    (by rw [smul_apply, hQeigen, smul_smul]), smul_smul, ← Real.exp_add]
+  simp
 
 private theorem exists_unique_stable_morrisEigenfunction {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q)

@@ -363,48 +363,27 @@ theorem eval_derivative_derivative_basis_of_ne {q : ℕ}
             (x i - x j)) /
         ((x i - x j) *
           (Lagrange.nodal Finset.univ x).derivative.eval (x j)) := by
-  let v := Lagrange.nodal Finset.univ x
-  let r := Lagrange.nodal (Finset.univ.erase j) x
-  let b := Lagrange.basis Finset.univ x j
-  let di := v.derivative.eval (x i)
-  let dj := v.derivative.eval (x j)
+  set v := Lagrange.nodal Finset.univ x
+  set r := Lagrange.nodal (Finset.univ.erase j) x
   have hsub : x i - x j ≠ 0 := sub_ne_zero.mpr (fun h ↦ hij (hx h))
-  have hdj : dj ≠ 0 := eval_derivative_nodal_ne_zero x hx j
+  have hdj : v.derivative.eval (x j) ≠ 0 := eval_derivative_nodal_ne_zero x hx j
   have hri : r.eval (x i) = 0 :=
     Lagrange.eval_nodal_at_node (Finset.mem_erase.mpr ⟨hij, mem_univ i⟩)
-  have hv : v = (X - C (x j)) * r :=
-    Lagrange.nodal_eq_mul_nodal_erase (mem_univ j)
-  have hdi : di = (x i - x j) * r.derivative.eval (x i) := by
-    dsimp only [di]
+  have hv : v = (X - C (x j)) * r := Lagrange.nodal_eq_mul_nodal_erase (mem_univ j)
+  have hdi : v.derivative.eval (x i) = (x i - x j) * r.derivative.eval (x i) := by
     rw [hv, derivative_mul]
-    simp only [eval_add, eval_mul, derivative_sub, derivative_X,
-      derivative_C, sub_zero, eval_sub, eval_X, eval_C, hri,
-      one_mul, zero_add]
+    simp [hri]
   have hddi : v.derivative.derivative.eval (x i) =
-      2 * r.derivative.eval (x i) +
-        (x i - x j) * r.derivative.derivative.eval (x i) := by
+      2 * r.derivative.eval (x i) + (x i - x j) * r.derivative.derivative.eval (x i) := by
     rw [hv, derivative_mul, derivative_add, derivative_mul, derivative_mul]
-    simp only [derivative_sub, derivative_X, derivative_C, sub_zero,
-      derivative_one, zero_mul, zero_add, eval_add, eval_mul, eval_one,
-      eval_sub, eval_X, eval_C]
+    simp
     ring
-  have hsecond : r.derivative.derivative.eval (x i) * (x i - x j) ^ 2 =
-      v.derivative.derivative.eval (x i) * (x i - x j) - 2 * di := by
-    linear_combination -(x i - x j) * hddi + 2 * hdi
-  have hb : b = C dj⁻¹ * r := by
-    rw [show b = C (Lagrange.nodalWeight Finset.univ x j) * r by
-      dsimp only [b, r]
-      rw [Lagrange.basis_eq_prod_sub_inv_mul_nodal_div (mem_univ j),
-        ← Lagrange.nodal_erase_eq_nodal_div (mem_univ j)]]
-    rw [Lagrange.nodalWeight_eq_eval_derivative_nodal (mem_univ j)]
-  rw [show (Lagrange.basis Finset.univ x j).derivative.derivative.eval (x i) =
-      dj⁻¹ * r.derivative.derivative.eval (x i) by
-    change b.derivative.derivative.eval (x i) = _
-    rw [hb, derivative_C_mul, derivative_C_mul, eval_mul, eval_C]]
-  change dj⁻¹ * r.derivative.derivative.eval (x i) =
-    (v.derivative.derivative.eval (x i) - 2 * di / (x i - x j)) /
-      ((x i - x j) * dj)
+  have hb : Lagrange.basis Finset.univ x j = C (v.derivative.eval (x j))⁻¹ * r := by
+    rw [Lagrange.basis_eq_prod_sub_inv_mul_nodal_div (mem_univ j),
+      ← Lagrange.nodal_erase_eq_nodal_div (mem_univ j),
+      Lagrange.nodalWeight_eq_eval_derivative_nodal (mem_univ j)]
+  rw [hb, derivative_C_mul, derivative_C_mul, eval_mul, eval_C]
   field_simp [hsub, hdj]
-  linarith [hsecond]
+  linear_combination -(x i - x j) * hddi + 2 * hdi
 
 end Lagrange

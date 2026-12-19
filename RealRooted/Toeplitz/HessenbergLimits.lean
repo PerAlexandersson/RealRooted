@@ -171,47 +171,32 @@ theorem exists_ball_hessenberg_roots {ι : Type*}
       (∀ t ∈ ball t₀ r, Set.InjOn (fun k => z k t) s) ∧
       ∀ t ∈ ball t₀ r, Q - C t * X = C a * Lagrange.nodal s (fun k => z k t) := by
   classical
-  have ha : a ≠ 0 := by
-    intro h
-    have he := congrArg (fun p : ℂ[X] => p.coeff 0) hf
-    simp [h, hQ] at he
-  have hsmall (t : ℂ) : (C t * X : ℂ[X]).degree < Q.degree :=
-    Polynomial.degree_lt_degree
-      ((natDegree_C_mul_le t X).trans_lt (by simp only [natDegree_X]; lia))
-  have hdQ : Q.degree = s.card := by
-    simpa only [degree_sub_eq_left_of_degree_lt (hsmall t₀), degree_C_mul ha,
-      Lagrange.degree_nodal] using congrArg Polynomial.degree hf
+  have ha : a ≠ 0 := by rintro rfl; simpa [hQ] using congrArg (·.coeff 0) hf
+  have hsmall : (C t₀ * X : ℂ[X]).degree < Q.degree :=
+    degree_lt_degree ((natDegree_C_mul_le t₀ X).trans_lt (by simp only [natDegree_X]; lia))
+  have hN : Q.natDegree = s.card := natDegree_eq_of_degree_eq_some (by
+    simpa only [degree_sub_eq_left_of_degree_lt hsmall, degree_C_mul ha,
+      Lagrange.degree_nodal] using congrArg Polynomial.degree hf)
   have hlQ : Q.leadingCoeff = a := by
-    simpa only [leadingCoeff_sub_of_degree_lt (hsmall t₀),
+    simpa only [leadingCoeff_sub_of_degree_lt hsmall,
       (Lagrange.nodal_monic (s := s) (v := w)).leadingCoeff_C_mul] using
         congrArg Polynomial.leadingCoeff hf
   let e : Fin s.card ≃ s := s.equivFin.symm
   have hprod (v : ι → ℂ) : (∏ i : Fin s.card, (X - C (v (e i)))) = Lagrange.nodal s v := by
     rw [Lagrange.nodal, ← Finset.prod_coe_sort s]
     exact Fintype.prod_equiv e _ _ fun _ => rfl
-  have hN := natDegree_eq_of_degree_eq_some hdQ
-  obtain ⟨r, hr, z, hz0, hza, hzi, hzf⟩ := exists_ball_banded_roots Q hN (by lia : 1 < s.card)
-    t₀ (fun i => w (e i))
+  obtain ⟨r, hr, z, hz0, hza, hzi, hzf⟩ := exists_ball_banded_roots Q
+    hN (by lia : 1 < s.card) t₀ (fun i => w (e i))
     (fun i j he => e.injective (Subtype.ext (hinj (e i).property (e j).property he)))
     (by simpa only [pow_one, hlQ, hprod] using hf)
   let u (k : ι) (t : ℂ) := if hk : k ∈ s then z (e.symm ⟨k, hk⟩) t else w k
-  have hu (k : ι) (hk : k ∈ s) : u k = z (e.symm ⟨k, hk⟩) := by
-    funext t
-    exact dite_eq_left hk
-  refine ⟨r, hr, u, ?_, ?_, ?_, ?_⟩
-  · intro k hk
-    rw [hu k hk, hz0]
-    exact congrArg w (congrArg Subtype.val (e.apply_symm_apply ⟨k, hk⟩))
-  · intro k hk
-    rw [hu k hk]
-    exact hza (e.symm ⟨k, hk⟩)
-  · intro t ht i hi j hj hij
-    exact congrArg Subtype.val (e.symm.injective
+  have hu (k : ι) (hk : k ∈ s) : u k = z (e.symm ⟨k, hk⟩) := funext fun _ => dite_eq_left hk
+  refine ⟨r, hr, u, fun k hk => by rw [hu k hk, hz0, e.apply_symm_apply],
+    fun k hk => by rw [hu k hk]; exact hza _, fun t ht i hi j hj hij => ?_, fun t ht => ?_⟩
+  · exact congrArg Subtype.val (e.symm.injective
       (hzi t ht (by simpa only [hu i hi, hu j hj] using hij)))
-  · intro t ht
-    have he (i : Fin s.card) : u (e i) t = z i t := by
-      rw [hu (e i) (e i).property]
-      exact congrArg (fun j => z j t) (e.symm_apply_apply i)
+  · have he (i : Fin s.card) : u (e i) t = z i t := by
+      rw [hu _ (e i).property, e.symm_apply_apply]
     simpa only [pow_one, hlQ, ← hprod (fun k => u k t), he] using hzf t ht
 
 /-- A continuous inverse root agrees locally with its simple analytic branch. -/

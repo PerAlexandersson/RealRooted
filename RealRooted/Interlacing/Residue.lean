@@ -93,44 +93,29 @@ theorem countP_eq_interlaces_strict :
     | [r] => simp
     | r₁ :: r₂ :: rest => simp [ListInterlaces] at hint
   | cons s ss ih =>
-    intro hss_sorted hrs_sorted hint
+    intro hss hrs hint
     match rs with
     | [] => simp
     | [r] => simp [ListInterlaces] at hint
     | r₁ :: r₂ :: rest =>
       obtain ⟨h₁, h₂, htail⟩ := hint
-      have hrs_sorted' := hrs_sorted
-      rw [List.pairwise_cons] at hrs_sorted
-      obtain ⟨hr₁_lt, hrs_tail_sorted⟩ := hrs_sorted
-      rw [List.pairwise_cons] at hss_sorted
-      obtain ⟨hs_lt, hss_tail_sorted⟩ := hss_sorted
+      have hlen := listInterlaces_cons_length_eq htail
+      rw [List.pairwise_cons] at hss
       intro x hx hxnss
-      simp only [List.mem_cons] at hx
-      simp only [List.mem_cons, not_or] at hxnss
-      obtain ⟨hxs, hxss⟩ := hxnss
-      rcases hx with hxr₁ | hx₂
-      · subst hxr₁
-        have hr₁s : x < s := lt_of_le_of_ne h₁ hxs
-        rw [countP_min_strict x (r₂ :: rest) hrs_sorted']
-        have hcg : (s :: ss).countP (fun r => decide (x < r)) = (s :: ss).length := by
-          apply List.countP_eq_length.mpr
-          intro a ha; simp only [decide_eq_true_eq]
-          rcases List.mem_cons.mp ha with rfl | hass
-          · exact hr₁s
-          · exact hr₁s.trans (hs_lt a hass)
-        rw [hcg, List.length_cons]
-        have hlen : (r₂ :: rest).length = ss.length + 1 := by
-          have := listInterlaces_cons_length_eq htail
-          simp [*]
-        simp_all
-      · have hxmem : x ∈ r₂ :: rest := List.mem_cons.mpr hx₂
-        have hr₂x : r₂ ≤ x := by
-          rcases hx₂ with rfl | hxrest
-          · simp
-          · exact le_of_lt (List.rel_of_pairwise_cons hrs_tail_sorted hxrest)
-        have hxr₁' : ¬ x < r₁ := by linarith [hr₁_lt r₂ (by simp : r₂ ∈ r₂ :: rest)]
-        have hxs' : ¬ x < s := by linarith
-        simp [*]
+      rcases List.mem_cons.mp hx with rfl | hx₂
+      · rw [countP_min_strict x _ hrs, List.countP_eq_length.mpr]
+        · simp [*]
+        · intro a ha
+          simp only [List.mem_cons] at ha
+          grind
+      · have hr₂x : r₂ ≤ x := by
+          rcases List.mem_cons.mp hx₂ with rfl | hxrest
+          · rfl
+          · exact (List.rel_of_pairwise_cons (List.pairwise_cons.mp hrs).2 hxrest).le
+        have hr₁ := (List.pairwise_cons.mp hrs).1 r₂ (by simp)
+        have := ih (r₂ :: rest) hss.2 (List.pairwise_cons.mp hrs).2 htail x hx₂
+          (by simp_all)
+        simp_all [not_lt.mpr (hr₁.le.trans hr₂x), not_lt.mpr (h₂.trans hr₂x)]
 
 theorem countP_eq_alternates_strict :
     ∀ (ss rs : List ℝ), ss.Pairwise (· < ·) → rs.Pairwise (· < ·) →

@@ -132,48 +132,26 @@ private theorem det_borderAt {q : ℕ} (A : Matrix (Fin q) (Fin q) R)
   have hat (u v : Fin (q + 1)) : borderAt A u v b x a =
       F.submatrix u.cycleRange v.cycleRange := by
     ext i j
-    change (@Fin.insertNth q (fun _ ↦ Fin (q + 1) → R) u
-        (@Fin.insertNth q (fun _ ↦ R) v a x)
-        (fun k ↦ @Fin.insertNth q (fun _ ↦ R) v (b k) (A k))) i j =
-      (@Fin.cons q (fun _ ↦ Fin (q + 1) → R)
-        (@Fin.cons q (fun _ ↦ R) a x)
-        (fun k ↦ @Fin.cons q (fun _ ↦ R) (b k) (A k)))
-          (u.cycleRange i) (v.cycleRange j)
+    rw [Matrix.submatrix_apply]
+    simp only [borderAt, F]
     rw [insertNth_apply_eq_cons_cycleRange]
-    change (@Fin.cons q (fun _ ↦ Fin (q + 1) → R)
-        (v.insertNth a x) (fun k ↦ v.insertNth (b k) (A k)))
-          (u.cycleRange i) j = _
     refine Fin.cases ?_ (fun k ↦ ?_) (u.cycleRange i)
     · exact insertNth_apply_eq_cons_cycleRange v a x j
     · exact insertNth_apply_eq_cons_cycleRange v (b _) (A _) j
-  have hborderAtLast : borderAt A (Fin.last q) (Fin.last q) b x a =
-      border A b x a := by
-    ext i j
-    refine Fin.lastCases ?_ (fun i ↦ ?_) i
-    · simp [borderAt, border]
-    · refine Fin.lastCases ?_ (fun j ↦ ?_) j <;>
-        simp [borderAt, border]
-  have hlast : border A b x a =
-      F.submatrix (Fin.last q).cycleRange (Fin.last q).cycleRange := by
-    rw [← hborderAtLast]
-    exact hat (Fin.last q) (Fin.last q)
   have hdet (u v : Fin (q + 1)) :
       (F.submatrix u.cycleRange v.cycleRange).det =
         (-1 : R) ^ ((u : ℕ) + (v : ℕ)) * F.det := by
-    calc
-      (F.submatrix u.cycleRange v.cycleRange).det =
-          ((F.submatrix id v.cycleRange).submatrix u.cycleRange id).det := by
-            rfl
-      _ = (Equiv.Perm.sign u.cycleRange : R) *
-          (F.submatrix id v.cycleRange).det :=
-            Matrix.det_permute u.cycleRange _
-      _ = (Equiv.Perm.sign u.cycleRange : R) *
-          ((Equiv.Perm.sign v.cycleRange : R) * F.det) := by
-            rw [Matrix.det_permute']
-      _ = (-1 : R) ^ ((u : ℕ) + (v : ℕ)) * F.det := by
-            simp [pow_add, mul_assoc]
+    rw [show F.submatrix u.cycleRange v.cycleRange =
+      (F.submatrix id v.cycleRange).submatrix u.cycleRange id from rfl, Matrix.det_permute,
+      Matrix.det_permute']
+    simp [pow_add, mul_assoc]
+  have hlast : border A b x a = borderAt A (Fin.last q) (Fin.last q) b x a := by
+    ext i j
+    refine Fin.lastCases ?_ (fun i ↦ ?_) i
+    · simp [borderAt, border]
+    · refine Fin.lastCases ?_ (fun j ↦ ?_) j <;> simp [borderAt, border]
   have hlastSign : (-1 : R) ^ (q + q) = 1 := by rw [show q + q = 2 * q by lia, pow_mul]; simp
-  rw [hat, hdet, hlast, hdet]
+  rw [hat, hdet, hlast, hat, hdet]
   simp only [Fin.val_last, hlastSign]; ring
 
 /-- The bordered-minor identity with the adjoined row and column inserted in

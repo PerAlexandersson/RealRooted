@@ -391,31 +391,16 @@ theorem exists_whitneyUpperHessenberg_adjacent_pos {N : ℕ}
     intro t ht
     induction t with
     | zero =>
-        exact ⟨A, hA, hdet, rfl, rfl, id, fun _ _ hk _ ↦ (by simp_all),
-          hsuper, hsub⟩
+        exact ⟨A, hA, hdet, rfl, rfl, id, fun _ _ hk _ ↦ (by simp_all), hsuper, hsub⟩
     | succ t ih =>
-        have htN : t < N := by lia
-        obtain ⟨B, hB, hBdet, hBchar, hBtrailing, hBupper,
-            hBprefix, hBsuper, hBsub⟩ := ih htN.le
-        let c : Fin (N + 1) := ⟨t, by lia⟩
-        obtain ⟨C, hC, hCdet, hCchar, hCtrailing, hCupper,
-            hCprefix, hCsuper, hCsub⟩ :=
-          exists_whitneyClearColumn_adjacent_pos B hB hBdet c (by
-            exact fun r k hkt hkr => hBprefix r k hkt hkr) hBsuper hBsub
-        refine ⟨C, hC, hCdet, hCchar.trans hBchar,
-          hCtrailing.trans hBtrailing, ?_, ?_, hCsuper, hCsub⟩
-        · exact fun hupper ↦ hCupper (hBupper hupper)
-        · intro r k hkt hkr
-          apply hCprefix r k
-          · dsimp [c]
-            lia
-          · assumption
-  obtain ⟨H, hH, hHdet, hHchar, hHtrailing, hHupper,
-      hHprefix, hHsuper, hHsub⟩ := hsweep N le_rfl
-  refine ⟨H, hH, hHdet, hHchar, hHtrailing, hHupper, ?_,
-    hHsuper, hHsub⟩
-  intro r k hkr
-  exact hHprefix r k (by have := r.isLt; lia) hkr
+        obtain ⟨B, hB, hBdet, hBchar, hBtr, hBup, hBpre, hBs, hBsub⟩ := ih (by lia)
+        obtain ⟨C, hC, hCdet, hCchar, hCtr, hCup, hCpre, hCs, hCsub⟩ :=
+          exists_whitneyClearColumn_adjacent_pos B hB hBdet ⟨t, by lia⟩ hBpre hBs hBsub
+        exact ⟨C, hC, hCdet, hCchar.trans hBchar, hCtr.trans hBtr, hCup ∘ hBup,
+          fun r k hkt hkr ↦ hCpre r k (by simp only; lia) hkr, hCs, hCsub⟩
+  obtain ⟨H, hH, hHdet, hHchar, hHtr, hHup, hHpre, hHs, hHsub⟩ := hsweep N le_rfl
+  exact ⟨H, hH, hHdet, hHchar, hHtr, hHup,
+    fun r k hkr ↦ hHpre r k (by have := r.isLt; lia) hkr, hHs, hHsub⟩
 
 /-- A nonsingular TN matrix satisfying the oscillatory adjacent-entry
 criterion is isospectral, together with its trailing principal section, to a

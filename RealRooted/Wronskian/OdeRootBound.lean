@@ -29,47 +29,23 @@ theorem eval_derivative_ne_zero_of_ode
   have hm : 1 < p.rootMultiplicity z :=
     (one_lt_rootMultiplicity_iff_isRoot hp0).2 ⟨hz, hz'⟩
   have hp'_mult := derivative_rootMultiplicity_of_root hz
-  have hp'0 : p.derivative ≠ 0 := by
-    intro hzero
-    rw [hzero, rootMultiplicity_zero] at hp'_mult
+  have hp''0 : p.derivative.derivative ≠ 0 := fun h => by
+    have := rootMultiplicity_le_natDegree p.derivative z
+    rw [derivative_eq_zero.mp h] at this
     lia
-  have hp'_degree : p.derivative.natDegree ≠ 0 := by
-    have hmult_pos : 0 < p.derivative.rootMultiplicity z :=
-      (rootMultiplicity_pos hp'0).2 hz'
-    have hmult_le := rootMultiplicity_le_natDegree p.derivative z
-    lia
-  have hp''0 : p.derivative.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr hp'_degree
-  have hA0 : A ≠ 0 := by
-    intro hzero
-    simp [hzero] at hA
-  have hprod0 : A * p.derivative.derivative ≠ 0 := mul_ne_zero hA0 hp''0
-  have hA_mult : A.rootMultiplicity z = 0 :=
-    rootMultiplicity_eq_zero (by simpa [Polynomial.IsRoot.def] using hA)
-  have hp''_mult : p.derivative.derivative.rootMultiplicity z =
-      p.rootMultiplicity z - 2 := by
-    rw [derivative_rootMultiplicity_of_root hz',
-      derivative_rootMultiplicity_of_root hz, Nat.sub_sub]
-  have hdiv_p' : (X - Polynomial.C z) ^ (p.rootMultiplicity z - 1) ∣
-      p.derivative := by
-    apply (le_rootMultiplicity_iff hp'0).mp
-    rw [hp'_mult]
-  have hdiv_p : (X - Polynomial.C z) ^ (p.rootMultiplicity z - 1) ∣ p := by
-    apply (le_rootMultiplicity_iff hp0).mp
-    exact Nat.sub_le _ _
-  have hdiv_rhs : (X - Polynomial.C z) ^ (p.rootMultiplicity z - 1) ∣
-      B * p.derivative + C * p :=
-    dvd_add (dvd_mul_of_dvd_right hdiv_p' B) (dvd_mul_of_dvd_right hdiv_p C)
-  have hleft : A * p.derivative.derivative = -(B * p.derivative + C * p) := by
-    linear_combination hode
-  have hdiv_left : (X - Polynomial.C z) ^ (p.rootMultiplicity z - 1) ∣
+  have hp'0 : p.derivative ≠ 0 := fun h => hp''0 (by rw [h, derivative_zero])
+  have hprod0 : A * p.derivative.derivative ≠ 0 :=
+    mul_ne_zero (fun h => hA (by simp [h])) hp''0
+  have hdiv : (X - Polynomial.C z) ^ (p.rootMultiplicity z - 1) ∣
       A * p.derivative.derivative := by
-    rw [hleft]
-    exact dvd_neg.mpr hdiv_rhs
-  have hmult_left : p.rootMultiplicity z - 1 ≤
-      (A * p.derivative.derivative).rootMultiplicity z :=
-    (le_rootMultiplicity_iff hprod0).2 hdiv_left
-  rw [rootMultiplicity_mul hprod0, hA_mult, zero_add, hp''_mult] at hmult_left
+    have : A * p.derivative.derivative = -(B * p.derivative + C * p) := by
+      linear_combination hode
+    rw [this, dvd_neg]
+    exact dvd_add (dvd_mul_of_dvd_right ((le_rootMultiplicity_iff hp'0).mp hp'_mult.ge) B)
+      (dvd_mul_of_dvd_right ((le_rootMultiplicity_iff hp0).mp (Nat.sub_le _ _)) C)
+  have hmult_left := (le_rootMultiplicity_iff hprod0).2 hdiv
+  rw [rootMultiplicity_mul hprod0, rootMultiplicity_eq_zero hA, zero_add,
+    derivative_rootMultiplicity_of_root hz', hp'_mult] at hmult_left
   lia
 
 /-- At a root of a splitting polynomial, the first three derivatives satisfy
