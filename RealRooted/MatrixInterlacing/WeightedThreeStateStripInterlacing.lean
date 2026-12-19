@@ -35,44 +35,31 @@ private theorem next_mul_im_neg {A mu a v q : ℝ} {B z : ℂ} {n : ℕ}
     (hzero : A * mu ^ n + 2 * (B * z ^ n).re = 0)
     (hnext : q = A * mu ^ (n + 1) + 2 * (B * z ^ (n + 1)).re) :
     q * (B * z ^ n).im < 0 := by
-  let Z := B * z ^ n
-  have hz : z ≠ 0 := by intro h; rw [h, Complex.zero_im] at him; linarith
-  have hRn : 0 < ‖z‖ ^ n := pow_pos (norm_pos_iff.mpr hz) _
-  have hpow : (mu ^ n) ^ 2 ≤ (‖z‖ ^ n) ^ 2 := by
-    have hp := pow_le_pow_left₀ (abs_nonneg mu) hmu n
-    have hpa : |mu ^ n| ≤ ‖z‖ ^ n := by simpa only [abs_pow] using hp
-    have hp2 := mul_self_le_mul_self (abs_nonneg (mu ^ n)) hpa
-    nlinarith [sq_abs (mu ^ n)]
-  have hmod : Z.re ^ 2 + Z.im ^ 2 = Complex.normSq B * (‖z‖ ^ n) ^ 2 := by
-    calc
-      _ = Complex.normSq Z := by simp only [Complex.normSq_apply]; ring
-      _ = Complex.normSq B * (Complex.normSq z) ^ n := by
-        simp only [Z, map_mul, map_pow]
-      _ = _ := by
-        rw [← Complex.sq_norm z]
-        congr 1
-        rw [← pow_mul, ← pow_mul, Nat.mul_comm 2 n]
-  have hzs : (2 * Z.re) ^ 2 = (A * mu ^ n) ^ 2 := by
-    rw [show 2 * Z.re = -(A * mu ^ n) by linarith [hzero]]
-    ring
-  have hscale := mul_lt_mul_of_pos_right hgap (sq_pos_of_pos hRn)
-  have hcomp := mul_le_mul_of_nonneg_left hpow
-    (mul_nonneg (sq_nonneg A) (add_nonneg (sq_nonneg v) (sq_nonneg (mu - a))))
-  have hmodv := congrArg (fun x : ℝ => 4 * v ^ 2 * x) hmod
-  have hstrict : (A * mu ^ n * (mu - a)) ^ 2 < (2 * Z.im * v) ^ 2 := by
-    nlinarith [hscale, hcomp, hmodv]
-  have hq : q = A * mu ^ n * (mu - a) - 2 * Z.im * v := by
-    have hn : q = A * mu ^ n * mu + 2 * (Z * z).re := by
-      simpa only [Z, pow_succ, mul_assoc] using hnext
+  have hw : 0 < Complex.normSq z ^ n := pow_pos (by
+    rw [Complex.normSq_apply, hre, him]; nlinarith [mul_pos hv hv, mul_self_nonneg a]) n
+  have hpow : (mu ^ n) ^ 2 ≤ Complex.normSq z ^ n := by
+    rw [← pow_mul, mul_comm, pow_mul]
+    refine pow_le_pow_left₀ (sq_nonneg _) ?_ n
+    rw [Complex.normSq_eq_norm_sq]
+    exact sq_le_sq' (abs_le.1 hmu).1 (abs_le.1 hmu).2
+  have hmod : (B * z ^ n).re ^ 2 + (B * z ^ n).im ^ 2 =
+      Complex.normSq B * Complex.normSq z ^ n := by
+    rw [sq, sq, ← Complex.normSq_apply, map_mul, map_pow]
+  have hstrict : (A * mu ^ n * (mu - a)) ^ 2 < (2 * (B * z ^ n).im * v) ^ 2 := by
+    nlinarith [mul_lt_mul_of_pos_right hgap hw, mul_le_mul_of_nonneg_left hpow
+      (mul_nonneg (sq_nonneg A) (add_nonneg (sq_nonneg v) (sq_nonneg (mu - a)))),
+      congrArg (fun x : ℝ => 4 * v ^ 2 * x) hmod,
+      congrArg (fun x : ℝ => x ^ 2) (show 2 * (B * z ^ n).re = -(A * mu ^ n) by linarith)]
+  have hq : q = A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v := by
+    have hn : q = A * mu ^ n * mu + 2 * ((B * z ^ n) * z).re := by
+      rw [hnext, pow_succ, pow_succ, mul_assoc, mul_assoc]
     rw [Complex.mul_re, hre, him] at hn
     linear_combination hn + a * hzero
-  have hprod : q * (2 * Z.im * v) < 0 := by
+  have hprod : q * (2 * (B * z ^ n).im * v) < 0 := by
     rw [hq]
-    nlinarith [sq_nonneg (A * mu ^ n * (mu - a) - 2 * Z.im * v)]
-  have hprod' : (q * Z.im) * (2 * v) < 0 := by nlinarith [hprod]
+    nlinarith [sq_nonneg (A * mu ^ n * (mu - a) - 2 * (B * z ^ n).im * v)]
   by_contra hn
-  have hnonneg : 0 ≤ q * Z.im := le_of_not_gt hn
-  exact (not_lt_of_ge (mul_nonneg hnonneg (by positivity : 0 ≤ 2 * v))) hprod'
+  nlinarith [mul_nonneg (not_lt.1 hn) (by positivity : 0 ≤ 2 * v)]
 
 /-- At every negative root in the positive-`rho` strip, the next row has
 strictly opposite sign to the imaginary part of the dominant mode. -/

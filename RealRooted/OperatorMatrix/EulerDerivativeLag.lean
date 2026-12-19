@@ -408,23 +408,17 @@ theorem not_preservesOrderedPF_transition_x_target (source : FactorLabel) :
 theorem not_preservesOrderedPF_transition_identity_identity :
     ¬ PreservesOrderedPF (transition .identity .identity) := by
   intro hpreserves
-  have hp : IsPFPolynomial (X + C 2 : ℝ[X]) :=
-    isPFPolynomial_X_add_C (by norm_num)
-  have hp3 : IsPFPolynomial (X + C 3 : ℝ[X]) :=
-    isPFPolynomial_X_add_C (by norm_num)
-  have hq : IsPFPolynomial ((X + C 2) * (X + C 3) : ℝ[X]) := hp.mul hp3
-  have hpq : Interl (X + C 2 : ℝ[X]) ((X + C 2) * (X + C 3)) := by
-    have hbase : StrictInterl (1 : ℝ[X]) (X + C 3) :=
-      (interlaces_one_linear (natDegree_X_add_C 3)).toStrictInterl
-    have hcommon := hbase.mul_common_factor
-      (X_add_C_ne_zero 2) (Polynomial.Splits.X_add_C 2)
-    simpa only [mul_one] using hcommon.toInterl
+  have hp : IsPFPolynomial (X + C 2 : ℝ[X]) := isPFPolynomial_X_add_C (by norm_num)
+  have hp3 : IsPFPolynomial (X + C 3 : ℝ[X]) := isPFPolynomial_X_add_C (by norm_num)
   have hseed : IsOrderedPF ![(X + C 2 : ℝ[X]), (X + C 2) * (X + C 3)] := by
     rw [isOrderedPF_pair_iff]
-    exact ⟨hp, hq, hpq⟩
+    refine ⟨hp, hp.mul hp3, ?_⟩
+    have hbase : StrictInterl (1 : ℝ[X]) (X + C 3) :=
+      (interlaces_one_linear (natDegree_X_add_C 3)).toStrictInterl
+    simpa only [mul_one] using
+      (hbase.mul_common_factor (X_add_C_ne_zero 2) (Polynomial.Splits.X_add_C 2)).toInterl
   have himage := hpreserves ![(X + C 2 : ℝ[X]), (X + C 2) * (X + C 3)] hseed
-  rw [apply_transition_pair, isOrderedPF_pair_iff] at himage
-  rw [show C (2 : ℝ) = (2 : ℝ[X]) from map_ofNat C 2,
+  rw [apply_transition_pair, isOrderedPF_pair_iff, show C (2 : ℝ) = (2 : ℝ[X]) from map_ofNat C 2,
     show C (3 : ℝ) = (3 : ℝ[X]) from map_ofNat C 3] at himage
   have hf : IsPFPolynomial (6 + 5 * X + X ^ 2 : ℝ[X]) := by
     convert himage.1 using 1
@@ -435,17 +429,10 @@ theorem not_preservesOrderedPF_transition_identity_identity :
     simp [FactorLabel.leftQuotient, mul_apply_eq_comp, Letter.linearMap_x,
       Letter.linearMap_theta, RealRooted.theta, derivative_mul]
     ring
-  have hsign :
-      0 < (5 * X + 3 * X ^ 2 : ℝ[X]).eval (-2) *
-        (6 + 5 * X + X ^ 2 : ℝ[X]).derivative.eval (-2) := by
-    norm_num
-  have hf0 : (6 + 5 * X + X ^ 2 : ℝ[X]) ≠ 0 := fun hzero => by
-    simp [hzero] at hsign
-  have hg0 : (5 * X + 3 * X ^ 2 : ℝ[X]) ≠ 0 := fun hzero => by
-    simp [hzero] at hsign
-  apply not_interl_of_left_root_sign_pos hf hg hf0 hg0 (r := -2)
-  · norm_num [Polynomial.IsRoot.def]
-  · exact hsign
+  have hsign : 0 < (5 * X + 3 * X ^ 2 : ℝ[X]).eval (-2) *
+      (6 + 5 * X + X ^ 2 : ℝ[X]).derivative.eval (-2) := by norm_num
+  refine not_interl_of_left_root_sign_pos hf hg (fun hz => by simp [hz] at hsign)
+    (fun hz => by simp [hz] at hsign) (r := -2) (by norm_num [Polynomial.IsRoot.def]) hsign ?_
   convert himage.2.2 using 1 <;>
     simp [FactorLabel.rightFactor, FactorLabel.leftQuotient, mul_apply_eq_comp,
       Letter.linearMap_one, Letter.linearMap_x, Letter.linearMap_theta,

@@ -219,24 +219,19 @@ private lemma polynomialA120986_zero : polynomialA120986 0 = 1 := by
   · rw [Nat.choose_eq_zero_of_lt (by lia : 2 * 0 + 2 < k + 1 + (0 + 2))]
     simp
 
-private lemma polynomialA120986_recurrence (n : ℕ) :
+private theorem polynomialA120986_recurrence (n : ℕ) :
     C (denominator n) * polynomialA120986 (n + 1) =
       C (40 + 49 * (n : ℝ) + 15 * (n : ℝ) ^ 2) * polynomialA120986 n +
         C (20 + 32 * (n : ℝ) + 12 * (n : ℝ) ^ 2) * (X * polynomialA120986 n) +
         C (1 + (n : ℝ)) * (polynomialA120986 n).derivative +
         C (13 + 7 * (n : ℝ)) * (X * (polynomialA120986 n).derivative) -
         C (14 + 8 * (n : ℝ)) * (X * (X * (polynomialA120986 n).derivative)) := by
-  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-  have hn' : (n : ℝ) + 1 + 1 ≠ 0 := by positivity
   have h2 (j : ℕ) : ((2 * (n + 1) + 2).choose (j + 1 + 1) : ℝ) =
       (2 * n + 2).choose j + 2 * (2 * n + 2).choose (j + 1) +
-        (2 * n + 2).choose (j + 1 + 1) := by
-    rw [show 2 * (n + 1) + 2 = 2 * n + 2 + 2 by lia]
-    exact choose_add_two _ _
+        (2 * n + 2).choose (j + 1 + 1) := choose_add_two _ _
   ext k
   rcases k with _ | k
-  · have hn3 : (n : ℝ) + 1 + 1 + 1 ≠ 0 := by positivity
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul_zero, coeff_derivative,
+  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul_zero, coeff_derivative,
       coeff_polynomialA120986, denominator, show 0 + (n + 1 + 2) = n + 1 + 1 + 1 by lia,
       show 0 + (n + 2) = n + 1 + 1 by lia, show 0 + 1 + (n + 2) = n + 1 + 1 + 1 by lia, h2,
       choose_succ_eq (2 * n + 2) (n + 1 + 1), choose_succ_eq (2 * n + 2) (n + 1),
@@ -244,24 +239,16 @@ private lemma polynomialA120986_recurrence (n : ℕ) :
     push_cast
     field_simp
     ring
-  · obtain ⟨m, hm⟩ : ∃ m, m = k + n + 2 := ⟨_, rfl⟩
-    have hmk : (m : ℝ) = k + n + 2 := by exact_mod_cast hm
-    have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-    have hk2 : (k : ℝ) + 1 + 1 ≠ 0 := by positivity
-    have hm1 : (k : ℝ) + n + 2 + 1 ≠ 0 := by positivity
-    have hm2 : (k : ℝ) + n + 2 + 1 + 1 ≠ 0 := by positivity
-    have h1 : ((n + 1 + 1).choose (k + 1) : ℝ) = (n + 1).choose k + (n + 1).choose (k + 1) := by
-      rw [Nat.choose_succ_succ' (n + 1)]
-      push_cast
-      ring
+  · have h1 : ((n + 1 + 1).choose (k + 1) : ℝ) = (n + 1).choose k + (n + 1).choose (k + 1) := by
+      rw [Nat.choose_succ_succ' (n + 1), Nat.cast_add]
     simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative,
       Polynomial.coeff_X_mul_derivative, coeff_polynomialA120986, denominator,
-      show k + 1 + (n + 1 + 2) = m + 1 + 1 by lia, show k + 1 + (n + 2) = m + 1 by lia,
-      show k + 1 + 1 + (n + 2) = m + 1 + 1 by lia, show k + (n + 2) = m by lia, h1, h2,
+      show k + 1 + (n + 1 + 2) = k + (n + 2) + 1 + 1 by lia,
+      show k + 1 + (n + 2) = k + (n + 2) + 1 by lia,
+      show k + 1 + 1 + (n + 2) = k + (n + 2) + 1 + 1 by lia, h1, h2,
       choose_succ_eq (n + 1) (k + 1), choose_succ_eq (n + 1) k,
-      choose_succ_eq (2 * n + 2) (m + 1), choose_succ_eq (2 * n + 2) m]
+      choose_succ_eq (2 * n + 2) (k + (n + 2) + 1), choose_succ_eq (2 * n + 2) (k + (n + 2))]
     push_cast
-    rw [hmk]
     field_simp
     ring
 

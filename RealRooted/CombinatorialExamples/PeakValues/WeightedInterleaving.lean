@@ -87,47 +87,23 @@ theorem pderiv_none_identifyLast_peakValuePolynomial_ne_zero
     (n : ℕ) (hn : 2 ≤ n) :
     MvPolynomial.pderiv none
       (identifyLast n (peakValuePolynomial (n + 1))) ≠ 0 := by
-  let Q := identifyLast n (peakValuePolynomial (n + 1))
-  let z : Option (Fin n) → ℝ := fun _ => 1
-  let z0 := Function.update z none 0
-  have hrec := identifyLast_peakValuePolynomial_succ n hn
-  have hQ1 := congrArg (MvPolynomial.eval z) hrec
-  have hQ0 := congrArg (MvPolynomial.eval z0) hrec
-  have hevalOld :
-      MvPolynomial.eval z (liftOld (peakValuePolynomial n)) = n.factorial := by
-    simp [z, liftOld, MvPolynomial.eval_rename, Function.comp_def]
-  have hevalOld0 :
-      MvPolynomial.eval z0 (liftOld (peakValuePolynomial n)) = n.factorial := by
-    simp [z0, z, liftOld, MvPolynomial.eval_rename, Function.comp_def]
-  simp only [map_add, map_mul, map_sum, MvPolynomial.eval_C,
-    MvPolynomial.eval_X] at hQ1 hQ0
-  simp only [mul_one, hevalOld, map_sub, map_one, MvPolynomial.eval_X,
-    sub_self, zero_mul, Finset.sum_const_zero, mul_zero, add_zero,
-    Function.update_self, hevalOld0, ne_eq, reduceCtorEq, not_false_eq_true,
-    Function.update_of_ne, z, z0] at hQ1 hQ0
-  have haff := MvPolynomial.IsMultiaffine.eval_update_eq_eval_pderiv_mul_add
-    (identifyLast_peakValuePolynomial_isMultiaffine n) none z 1
-  have hzself : Function.update z none 1 = z := by
-    funext j
-    by_cases hj : j = none <;> simp [z, hj]
-  rw [hzself] at haff
-  change MvPolynomial.eval z Q =
-    MvPolynomial.eval z (MvPolynomial.pderiv none Q) * 1 +
-      MvPolynomial.eval z0 Q at haff
-  change MvPolynomial.eval z Q = _ at hQ1
-  change MvPolynomial.eval z0 Q = _ at hQ0
   intro hpzero
-  rw [hpzero] at haff
-  simp only [map_zero, zero_mul, zero_add] at haff
-  have hfac : 0 < (n.factorial : ℝ) := by positivity
-  have hnminus : 0 < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast Nat.sub_pos_of_lt (by lia : 1 < n)
-  have hprod : 0 < ((n - 1 : ℕ) : ℝ) * (n.factorial : ℝ) :=
-    mul_pos hnminus hfac
-  have hnsub : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    rw [Nat.cast_sub (by lia : 1 ≤ n)]
-    norm_num
-  rw [hnsub] at hprod
-  linarith
+  let z : Option (Fin n) → ℝ := fun _ => 1
+  have hrec := identifyLast_peakValuePolynomial_succ n hn
+  have hold (u : Option (Fin n) → ℝ) (hu : ∀ j, u (some j) = 1) :
+      MvPolynomial.eval u (liftOld (peakValuePolynomial n)) = n.factorial := by
+    simp [liftOld, MvPolynomial.eval_rename, Function.comp_def, hu]
+  have haff := MvPolynomial.IsMultiaffine.eval_update_eq_eval_pderiv_mul_add
+    (identifyLast_peakValuePolynomial_isMultiaffine n) none z (z none)
+  rw [Function.update_eq_self, hpzero] at haff
+  have hQ1 := congrArg (MvPolynomial.eval z) hrec
+  have hQ0 := congrArg (MvPolynomial.eval (Function.update z none 0)) hrec
+  simp only [map_add, map_mul, map_sum, MvPolynomial.eval_C, MvPolynomial.eval_X,
+    hold z (fun _ => rfl), hold (Function.update z none 0) (fun j => Function.update_of_ne
+      (Option.some_ne_none j) _ _), map_sub, map_one, sub_self, zero_mul, Finset.sum_const_zero,
+    mul_zero, add_zero, Function.update_self, z, map_zero] at hQ1 hQ0 haff
+  have h1n : (1 : ℝ) < n := by exact_mod_cast hn
+  nlinarith [mul_pos (sub_pos.2 h1n) (show (0 : ℝ) < n.factorial by positivity)]
 
 /-- The weights on `Option (Fin n)` sending `none` to `wt (Fin.last n)` and `some j` to `wt
 j.castSucc`. -/

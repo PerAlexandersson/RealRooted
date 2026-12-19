@@ -36,36 +36,25 @@ private theorem strictInterl_map_comp_X_add_C
     (hf : IsPFPolynomial f) (hg : IsPFPolynomial g) (hgdeg : g.natDegree ≤ D)
     (eps : ℝ) (heps : 0 < eps) :
     StrictInterl (T (f.comp (X + C eps))) (T (g.comp (X + C eps))) := by
-  classical
   let U : ℝ[X] →ₗ[ℝ] ℝ[X] := T.comp (Polynomial.aeval (X + C eps)).toLinearMap
-  have hU (p : ℝ[X]) : U p = T (p.comp (X + C eps)) := by
-    simp only [U, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
-      ← Polynomial.comp_eq_aeval]
+  have hU (p : ℝ[X]) : U p = T (p.comp (X + C eps)) := rfl
   have hUpf {p : ℝ[X]} (hp : IsPFPolynomial p) (hp0 : p ≠ 0) (hpdeg : p.natDegree ≤ D) :
       IsPFPolynomial (U p) ∧ U p ≠ 0 := by
-    have htrans := hp.comp_X_add_C_and_coeff_zero_pos hp0 heps
-    have hpos : 0 < (U p).coeff 0 := by rw [hU, hTc]; exact htrans.2
-    refine ⟨?_, ?_⟩
-    · rw [hU]
-      exact hmap htrans.1 (by
-        simpa only [natDegree_comp, natDegree_X_add_C, mul_one] using hpdeg)
-    · intro hz
-      simp only [hz, coeff_zero, lt_self_iff_false] at hpos
+    have ht := hp.comp_X_add_C_and_coeff_zero_pos hp0 heps
+    rw [hU]
+    exact ⟨hmap ht.1 (by simpa only [natDegree_comp, natDegree_X_add_C, mul_one] using hpdeg),
+      fun hz => ht.2.ne' (by rw [← hTc, hz, coeff_zero])⟩
   apply strictInterl_map_of_pfLinearFactor (T := U) (D := D)
     hstrict hf.hasNonnegCoeffs hg.hasNonnegCoeffs hgdeg
   · intro p hp
-    rw [hU]
-    apply hTnn
-    rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def]
-    exact hasNonnegCoeffs_finsetSum _ _ fun n _ =>
-      hasNonnegCoeffs_C_mul (hp n) ((hasNonnegCoeffs_X_add_C heps.le).pow n)
-  · intro p hp hp0 hpdeg
-    exact ⟨(hUpf hp hp0 hpdeg).2, (hUpf hp hp0 hpdeg).1.splits⟩
+    rw [hU, comp_eq_sum_left, sum_def]
+    exact hTnn _ (hasNonnegCoeffs_finsetSum _ _ fun n _ =>
+      hasNonnegCoeffs_C_mul (hp n) ((hasNonnegCoeffs_X_add_C heps.le).pow n))
+  · exact fun p hp hp0 hpdeg => ⟨(hUpf hp hp0 hpdeg).2, (hUpf hp hp0 hpdeg).1.splits⟩
   · intro p r hp hp0 hr hpdeg
     have ht := hp.comp_X_add_C_and_coeff_zero_pos hp0 heps
     have H := hfactor ht.1 ht.2 (by
-      have hpne : p ≠ 0 := hp0
-      rw [natDegree_mul (X_add_C_ne_zero r) hpne, natDegree_X_add_C] at hpdeg
+      rw [natDegree_mul (X_add_C_ne_zero r) hp0, natDegree_X_add_C] at hpdeg
       rw [natDegree_comp, natDegree_X_add_C, mul_one]
       lia) (r + eps) (by linarith)
     simpa only [hU, mul_comp, add_comp, X_comp, C_comp, map_add, add_assoc,

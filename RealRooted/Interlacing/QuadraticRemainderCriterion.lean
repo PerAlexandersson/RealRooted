@@ -304,33 +304,20 @@ private theorem quadratic_remainder_signs_of_ordered_roots
   have hs := hs₁r₂.trans hr₂s₂
   have hf := quadratic_factor_of_roots hr.ne hfr₁ hfr₂
   have hg := quadratic_factor_of_roots hs.ne hgs₁ hgs₂
-  let u := a * B - A * b
-  let v := a * d - A * c
-  have hrem (x : ℝ) (hx : a * x ^ 2 + b * x + c = 0) :
-      u * x + v = a * (A * (x - s₁) * (x - s₂)) := by
-    unfold u v
-    rw [← quadratic_leading_term_cancellation, hx, mul_zero, sub_zero, hg]
-  have h₁ : 0 < u * r₁ + v := by
-    rw [hrem r₁ hfr₁]
-    exact mul_pos ha (mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg hA (sub_neg.mpr hr₁s₁))
-      (sub_neg.mpr (hr₁s₁.trans hs)))
-  have h₂ : u * r₂ + v < 0 := by
-    rw [hrem r₂ hfr₂]
-    exact mul_neg_of_pos_of_neg ha
-      (mul_neg_of_pos_of_neg (mul_pos hA (sub_pos.mpr hs₁r₂)) (sub_neg.mpr hr₂s₂))
-  have hprod : c = a * r₁ * r₂ := by simpa [mul_assoc] using hf 0
-  have hsum : b = -a * (r₁ + r₂) := by linear_combination hf 1 - hprod
-  refine ⟨show u < 0 by nlinarith only [h₁, h₂, hr], ?_, ?_, ?_⟩
-  · have heq : a * v ^ 2 - b * u * v + c * u ^ 2 = a * (u * r₁ + v) * (u * r₂ + v) := by
-      linear_combination -u * v * hsum + u ^ 2 * hprod
-    change a * v ^ 2 - b * u * v + c * u ^ 2 < 0
-    rw [heq]
-    exact mul_neg_of_pos_of_neg (mul_pos ha h₁) h₂
-  · rw [quadratic_eval, hf]
-    exact mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg ha (sub_neg.mpr hLr₁))
-      (sub_neg.mpr (hLr₁.trans hr))
-  · rw [quadratic_derivative_eval, hsum]
-    nlinarith only [mul_pos ha (sub_pos.mpr hLr₁), mul_pos ha (sub_pos.mpr (hLr₁.trans hr))]
+  have h₁ : 0 < A * r₁ ^ 2 + B * r₁ + d := by
+    rw [hg]; exact mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg hA (sub_neg.2 hr₁s₁))
+      (sub_neg.2 (hr₁s₁.trans hs))
+  have h₂ : A * r₂ ^ 2 + B * r₂ + d < 0 := by
+    rw [hg]; exact mul_neg_of_pos_of_neg (mul_pos hA (sub_pos.2 hs₁r₂)) (sub_neg.2 hr₂s₂)
+  obtain rfl : c = a * r₁ * r₂ := by simpa [mul_assoc] using hf 0
+  obtain rfl : b = -a * (r₁ + r₂) := by linear_combination hf 1
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · nlinarith only [mul_pos ha h₁, mul_neg_of_pos_of_neg ha h₂, hr]
+  · nlinarith only [mul_neg_of_pos_of_neg (pow_pos ha 3) (mul_neg_of_pos_of_neg h₁ h₂)]
+  · rw [quadratic_eval]
+    nlinarith only [mul_pos (mul_pos ha (sub_pos.2 hLr₁)) (sub_pos.2 (hLr₁.trans hr))]
+  · rw [quadratic_derivative_eval]
+    nlinarith only [mul_pos ha (sub_pos.2 hLr₁), mul_pos ha (sub_pos.2 (hLr₁.trans hr))]
 
 /-- Two positive-leading quadratics have roots in the strict order
 `L < r₁ < s₁ < r₂ < s₂` if and only if the cancelled linear remainder has negative

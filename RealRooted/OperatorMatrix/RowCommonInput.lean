@@ -290,7 +290,7 @@ private lemma row_of_natDegree_zero {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
 
 /-- Common derivative-shift regularization proves the row statement without simple-root
 hypotheses, using coefficientwise continuity only on the input degree box. -/
-private lemma row_of_commonInput {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
+private theorem row_of_commonInput {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
     (hA : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → IsPFPolynomial (A p))
     (hB : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → IsPFPolynomial (B p))
     (hP : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → Compatible (A p) (B p))
@@ -302,39 +302,29 @@ private lemma row_of_commonInput {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
   · simpa using hB _ hq hqN
   · simpa using hA _ hp hpN
   by_cases hqdeg : q.natDegree = 0
-  · have hpdeg : p.natDegree = 0 := by
-      have := hpq.natDegree_eq_or_eq_succ
-      lia
-    exact row_of_natDegree_zero A B hA hB hP hp hq hpdeg hqdeg
+  · exact row_of_natDegree_zero A B hA hB hP hp hq
+      (by have := hpq.natDegree_eq_or_eq_succ; lia) hqdeg
   let eps : ℕ → ℝ := fun n => 1 / (n + 1 : ℝ)
   have heps (n : ℕ) : 0 < eps n := by positivity
-  let P : ℕ → ℝ[X] := fun n => iterateTDeriv (-(eps n)) N p
-  let Q : ℕ → ℝ[X] := fun n => iterateTDeriv (-(eps n)) N q
-  have hPF {f : ℝ[X]} (hf : IsPFPolynomial f) (n : ℕ) :
-      IsPFPolynomial (iterateTDeriv (-(eps n)) N f) :=
-    IsPFPolynomial.of_realRooted_nonneg
-      (hf.hasNonnegCoeffs.iterateTDeriv_neg (heps n).le N)
-      (splits_iterateTDeriv_all hf.splits _)
-  have hPN (n : ℕ) : (P n).natDegree ≤ N := by simpa [P] using hpN
-  have hQN (n : ℕ) : (Q n).natDegree ≤ N := by simpa [Q] using hqN
-  have hout (n : ℕ) : IsPFPolynomial (A (P n) + B (Q n)) := by
-    apply row_of_right_nodup A B hA hB hP hX (hPF hp n) (hPF hq n)
-      (hpq.iterateTDeriv_common (-(eps n)) N) (hQN n)
-    · exact (hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le
+  have hPF {f : ℝ[X]} (hf : IsPFPolynomial f) (n : ℕ) := IsPFPolynomial.of_realRooted_nonneg
+    (hf.hasNonnegCoeffs.iterateTDeriv_neg (heps n).le N) (splits_iterateTDeriv_all hf.splits _)
+  have hout (n : ℕ) := row_of_right_nodup A B hA hB hP hX (hPF hp n) (hPF hq n)
+      (hpq.iterateTDeriv_common (-(eps n)) N) (by simpa using hqN)
+      (hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le
         (heps n) hpq.2.1.1 hpq.2.1.2 hqN).roots_nodup
-    · simp only [natDegree_iterateTDeriv]
-      lia
+      (by simp only [natDegree_iterateTDeriv]; lia)
   have hepslim : Tendsto (fun n => -(eps n)) atTop (𝓝 0) := by
     simpa [eps] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg
   have hcoeff (f : ℝ[X]) (i : ℕ) :
       Tendsto (fun n => (iterateTDeriv (-(eps n)) N f).coeff i) atTop (𝓝 (f.coeff i)) := by
     simpa [Function.comp_def] using
       (continuousAt_coeff_iterateTDeriv_zero N f i).tendsto.comp hepslim
-  have hAP := tendsto_coeff_linearMap_apply_of_coeff_tendsto A hPN (hcoeff p)
-  have hBQ := tendsto_coeff_linearMap_apply_of_coeff_tendsto B hQN (hcoeff q)
-  apply IsPFPolynomial.of_coeff_tendsto hout
-  intro i
-  simpa only [coeff_add] using (hAP i).add (hBQ i)
+  have hAP := tendsto_coeff_linearMap_apply_of_coeff_tendsto A (fun _ => by simpa using hpN)
+    (hcoeff p)
+  have hBQ := tendsto_coeff_linearMap_apply_of_coeff_tendsto B (fun _ => by simpa using hqN)
+    (hcoeff q)
+  exact IsPFPolynomial.of_coeff_tendsto hout fun i => by
+    simpa only [coeff_add] using (hAP i).add (hBQ i)
 
 /-- A degree-bounded operator row preserves ordered PF pairs exactly when its positive
 successor-input tests hold below the cap. At cap zero the tests are vacuous. -/

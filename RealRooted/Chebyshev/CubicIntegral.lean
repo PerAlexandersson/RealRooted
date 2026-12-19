@@ -534,13 +534,11 @@ private theorem phat_eq : ∀ (n : ℕ) (w : ℝ), Real.cos w ≠ 0 →
       atomMass * (Real.cos ((2 * (n : ℝ) + 1) * w) / Real.cos w) +
         8 / Real.pi * Zk w (2 * (n : ℝ) + 1)
   | 0, w, hw => by
-      have hpi := Real.pi_ne_zero
       rw [show (2 * ((0:ℕ) : ℝ) + 1) = 1 by norm_num, Zk_one, one_mul, phat]
       simp only [polynomial, eval_one, pow_zero, div_one]
       field_simp
       ring
   | 1, w, hw => by
-      have hpi := Real.pi_ne_zero
       have hden := (den5_pos w).ne'
       rw [show (2 * ((1:ℕ) : ℝ) + 1) = 3 by norm_num, Zk_three, Real.cos_three_mul,
         show 4 * Real.cos w ^ 3 - 3 * Real.cos w =
@@ -550,30 +548,12 @@ private theorem phat_eq : ∀ (n : ℕ) (w : ℝ), Real.cos w ≠ 0 →
       field_simp
       ring
   | n + 2, w, hw => by
-      have h0 := phat_eq n w hw
-      have h1 := phat_eq (n + 1) w hw
-      have hp := phat_rec n w
-      have hgg := gg_eq n w
       have hz := Zrec w (2 * (n : ℝ) + 3)
-      rw [congrArg (Zk w) (show 2 * (n : ℝ) + 3 + 2 = 2 * (n : ℝ) + 5 from by ring),
-        congrArg (Zk w) (show 2 * (n : ℝ) + 3 - 2 = 2 * (n : ℝ) + 1 from by ring)] at hz
-      rw [congrArg Real.cos (show (2 * (((n + 1 : ℕ)) : ℝ) + 1) * w
-            = (2 * (n : ℝ) + 3) * w from by push_cast; ring),
-        congrArg (Zk w) (show 2 * (((n + 1 : ℕ)) : ℝ) + 1 = 2 * (n : ℝ) + 3 from by
-          push_cast; ring)] at h1
-      rw [congrArg Real.cos (show (2 * (((n + 2 : ℕ)) : ℝ) + 1) * w
-            = (2 * (n : ℝ) + 5) * w from by push_cast; ring),
-        congrArg (Zk w) (show 2 * (((n + 2 : ℕ)) : ℝ) + 1 = 2 * (n : ℝ) + 5 from by
-          push_cast; ring)]
-      have ecos : Real.cos ((2 * (n : ℝ) + 5) * w) =
-          2 * Real.cos (2 * w) * Real.cos ((2 * (n : ℝ) + 3) * w) -
-            Real.cos ((2 * (n : ℝ) + 1) * w) := by
-        have h := cos_ladder w ((2 * (n : ℝ) + 3) * w)
-        rw [show (2 * (n : ℝ) + 3) * w + 2 * w = (2 * (n : ℝ) + 5) * w from by ring,
-          show (2 * (n : ℝ) + 3) * w - 2 * w = (2 * (n : ℝ) + 1) * w from by ring] at h
-        exact h
-      rw [hp, h0, h1, hgg, ecos]
-      linear_combination (-8 / Real.pi) * hz
+      have hc := cos_ladder w ((2 * (n : ℝ) + 3) * w)
+      rw [phat_rec n w, phat_eq n w hw, phat_eq (n + 1) w hw, gg_eq n w]
+      push_cast
+      ring_nf at hz hc ⊢
+      linear_combination (-8 / Real.pi) * hz - (atomMass / Real.cos w) * hc
 
 
 

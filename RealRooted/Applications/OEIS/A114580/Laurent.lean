@@ -147,41 +147,21 @@ private theorem logarithmTerm_eq_pointingTerm (n m k : ℕ) (hk : k ≠ 0) :
   by_cases hm : m = 0
   · subst m
     simp [pointingTerm, hk, hkpos.not_ge]
-  have hmpos : 0 < m := Nat.pos_of_ne_zero hm
   rw [pointingTerm, ite_eq_right hm, ite_eq_right hk]
-  by_cases hkm : k ≤ m
-  · by_cases hmn : 2 * m ≤ n
-    · have hkr : k ≤ n + 1 - m := by lia
-      have hr : 0 < n + 1 - m := by lia
-      rw [ite_eq_left ⟨hkm, hkr⟩]
-      have h1 : ((n + 1 - m : ℕ) : ℝ) * ((n - m).choose (k - 1) : ℝ) =
-          ((n + 1 - m).choose k : ℝ) * k := by
-        have h := Nat.add_one_mul_choose_eq (n - m) (k - 1)
-        rw [show n - m + 1 = n + 1 - m by lia,
-          Nat.sub_add_cancel hkpos] at h
-        exact_mod_cast h
-      have h2 : ((n + 1 - m : ℕ) : ℝ) * ((n - m).choose m : ℝ) =
-          ((n + 1 - m).choose (m + 1) : ℝ) * (m + 1) := by
-        have h := Nat.add_one_mul_choose_eq (n - m) m
-        rw [show n - m + 1 = n + 1 - m by lia] at h
-        exact_mod_cast h
-      rw [show n + 1 - m - 1 = n - m by lia]
-      have hkreal : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk
-      have hmreal : (m : ℝ) + 1 ≠ 0 := by positivity
-      field_simp [hkreal, hmreal]
-      apply (mul_left_cancel₀ (by exact_mod_cast hr.ne' : ((n + 1 - m : ℕ) : ℝ) ≠ 0))
-      linear_combination
-        ((m - 1).choose (k - 1) : ℝ) *
-          ((n + 1 - m).choose (m + 1) : ℝ) * ((m : ℝ) + 1) * h1 -
-        ((m - 1).choose (k - 1) : ℝ) * ((n + 1 - m).choose k : ℝ) * k * h2
-    · have hsmall : n - m < m := by lia
-      have hrsmall : n + 1 - m < m + 1 := by lia
-      rw [Nat.choose_eq_zero_of_lt hsmall, Nat.cast_zero, zero_mul, zero_mul, zero_div]
-      split_ifs
-      · rw [Nat.choose_eq_zero_of_lt hrsmall, Nat.cast_zero, mul_zero, mul_zero]
-      · rw [mul_zero]
-  · have hsmall : m - 1 < k - 1 := by lia
-    simp [Nat.choose_eq_zero_of_lt hsmall, hkm]
+  by_cases h : k ≤ m ∧ k ≤ n + 1 - m
+  · have h1 := Nat.add_one_mul_choose_eq (n - m) (k - 1)
+    have h2 := Nat.add_one_mul_choose_eq (n - m) m
+    rw [show n - m + 1 = n + 1 - m by lia] at h1 h2
+    rw [Nat.sub_add_cancel hkpos] at h1
+    rify at h1 h2
+    rw [ite_eq_left h, show n + 1 - m - 1 = n - m by lia]
+    field_simp
+    refine mul_left_cancel₀ (Nat.cast_ne_zero.2 (by lia : n + 1 - m ≠ 0)) ?_
+    linear_combination ((m - 1).choose (k - 1) : ℝ) * ((n + 1 - m).choose (m + 1) : ℝ) *
+      ((m : ℝ) + 1) * h1 - ((m - 1).choose (k - 1) : ℝ) * ((n + 1 - m).choose k : ℝ) * k * h2
+  · rcases not_and_or.1 h with h' | h'
+    · simp [h, Nat.choose_eq_zero_of_lt (show m - 1 < k - 1 by lia)]
+    · simp [h, Nat.choose_eq_zero_of_lt (show n + 1 - m < k by lia)]
 
 /-- The positive coefficients of every row are the binary-run model coefficients. -/
 theorem coeff_coeff_logarithmSeries_succ {k : ℕ} (hk : k ≠ 0) (n : ℕ) :
