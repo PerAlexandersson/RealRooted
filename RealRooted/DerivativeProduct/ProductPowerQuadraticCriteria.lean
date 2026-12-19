@@ -38,46 +38,33 @@ private theorem betaProductPowMap_criterion_of_pos {β : ℝ} (hβ : 1 ≤ β)
       IsRealRootedIn univ (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p) := by
   classical
   have hβpos : 0 < β := lt_of_lt_of_le zero_lt_one hβ
-  have hc : assocCoeff β⁻¹ 1 = betaCoeff β := by
+  have hc : assocCoeff β⁻¹ ((X * (X + 1) : ℝ[X]).coeff 2) = betaCoeff β := by
     funext k
-    rw [assocCoeff_one_eq_betaCoeff (inv_pos.mpr hβpos), inv_inv]
-  have hA : 0 ≤ (X * (X + 1) : ℝ[X]).coeff 2 := by
-    rw [coeff_two_X_mul_X_add_one]
-    exact zero_le_one
+    rw [coeff_two_X_mul_X_add_one, assocCoeff_one_eq_betaCoeff (inv_pos.mpr hβpos), inv_inv]
+  have hA : 0 ≤ (X * (X + 1) : ℝ[X]).coeff 2 :=
+    coeff_two_X_mul_X_add_one ▸ zero_le_one
   refine ⟨fun h p hp _ ↦ h p hp, fun h ↦ ?_⟩
-  have htest : ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ 2 →
-      IsRealRootedIn univ
-        (derivProductPowMap (X * (X + 1))
-          (assocCoeff β⁻¹ ((X * (X + 1) : ℝ[X]).coeff 2)) g p) := by
-    simpa only [coeff_two_X_mul_X_add_one, hc] using h
-  have hresult : ∀ p : ℝ[X], IsRealRootedIn J p → IsRealRootedIn univ
-      (derivProductPowMap (X * (X + 1))
-        (assocCoeff β⁻¹ ((X * (X + 1) : ℝ[X]).coeff 2)) g p) := by
-    by_cases he : g.eval (-1) ∈ interior J ∧ g.eval 0 ∈ interior J
-    · have hself : ∀ r ∈ J, (betaProduct β (g - C r) (g - C r)).Splits := by
-        intro r hr
-        have hs := (h _ ((IsRealRootedIn.X_sub_C hr).pow 2) (by simp)).splits
-        simpa only [pow_two, derivProductPowMap_X_sub_C_mul (betaCoeff_zero β),
-          derivProductPowMap_X_sub_C (betaCoeff_zero β), betaProduct] using hs
-      have hcrit := quadratic_derivative_roots_mem_Icc_of_endpoint_tests hβ hd hg
-        (hself _ (interior_subset he.2)) (hself _ (interior_subset he.1))
-      apply (derivProductPowMap_realRooted_iff_critical_points (inv_pos.mpr hβpos)
-        natDegree_X_mul_X_add_one_le hA (by
-          change 0 < g.leadingCoeff
-          rwa [leadingCoeff, hd]) (by lia) hJ (by norm_num)
-        setOf_eval_X_mul_X_add_one_nonpos hcrit (Or.inl (by rw [hd]; exact even_two))).mpr htest
-    · apply (derivProductPowMap_realRooted_iff_Icc (inv_pos.mpr hβpos)
-        natDegree_X_mul_X_add_one_le hA (by lia) hJ (by norm_num)
-        setOf_eval_X_mul_X_add_one_nonpos).mpr
-      intro p hp hpd
-      have hb : (interiorEndpointValues g J (-1) 0).card ≤ 1 := by
-        apply Finset.card_le_one.mpr
-        intro x hx y hy
-        simp only [interiorEndpointValues, Finset.mem_filter, Finset.mem_insert,
-          Finset.mem_singleton] at hx hy
-        grind
-      exact htest p hp (hpd.trans (max_le le_rfl (by lia)))
-  simpa only [coeff_two_X_mul_X_add_one, hc] using hresult
+  have htest := h
+  rw [← hc] at htest ⊢
+  by_cases he : g.eval (-1) ∈ interior J ∧ g.eval 0 ∈ interior J
+  · have hself : ∀ r ∈ J, (betaProduct β (g - C r) (g - C r)).Splits := by
+      intro r hr
+      have hs := (h _ ((IsRealRootedIn.X_sub_C hr).pow 2) (by simp)).splits
+      simpa only [pow_two, derivProductPowMap_X_sub_C_mul (betaCoeff_zero β),
+        derivProductPowMap_X_sub_C (betaCoeff_zero β), betaProduct] using hs
+    have hcrit := quadratic_derivative_roots_mem_Icc_of_endpoint_tests hβ hd hg
+      (hself _ (interior_subset he.2)) (hself _ (interior_subset he.1))
+    exact (derivProductPowMap_realRooted_iff_critical_points (inv_pos.mpr hβpos)
+      natDegree_X_mul_X_add_one_le hA (by change 0 < g.leadingCoeff; rwa [leadingCoeff, hd])
+      (by lia) hJ (by norm_num) setOf_eval_X_mul_X_add_one_nonpos hcrit
+      (Or.inl (by rw [hd]; exact even_two))).mpr htest
+  · refine (derivProductPowMap_realRooted_iff_Icc (inv_pos.mpr hβpos)
+      natDegree_X_mul_X_add_one_le hA (by lia) hJ (by norm_num)
+      setOf_eval_X_mul_X_add_one_nonpos).mpr fun p hp hpd ↦ ?_
+    refine htest p hp (hpd.trans (max_le le_rfl (Nat.succ_le_succ ?_)))
+    refine Finset.card_le_one.mpr fun x hx y hy ↦ ?_
+    simp only [interiorEndpointValues, Finset.mem_filter, Finset.mem_insert,
+      Finset.mem_singleton] at hx hy; grind
 
 /-- For every real quadratic kernel and every source interval, generalized diamond with
 `β ≥ 1` preserves all input degrees exactly when its linear and mixed quadratic tests pass. -/

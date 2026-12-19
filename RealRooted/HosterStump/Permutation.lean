@@ -46,52 +46,38 @@ followed by the order-isomorphic copy of `σ` on the remaining letters. -/
 theorem descentSet_decomposeFin'Symm {n : ℕ} (i : Fin (n + 2)) (σ : Equiv.Perm (Fin (n + 1))) :
     (Equiv.Perm.decomposeFin'Symm i σ).descentSet =
       (if (σ 0 : ℕ) < i then {0} else ∅) ∪ σ.descentSet.image Nat.succ := by
+  have key : ∀ j : Fin n,
+      Equiv.Perm.decomposeFin'Symm i σ j.succ.succ <
+          Equiv.Perm.decomposeFin'Symm i σ j.succ.castSucc ↔
+        σ j.succ < σ j.castSucc := fun j => by
+    rw [← Fin.succ_castSucc, Equiv.Perm.decomposeFin'Symm_succ,
+      Equiv.Perm.decomposeFin'Symm_succ]
+    exact (Fin.strictMono_succAbove i).lt_iff_lt
+  have h1 : Equiv.Perm.decomposeFin'Symm i σ (Fin.succ 0) <
+      Equiv.Perm.decomposeFin'Symm i σ (Fin.castSucc 0) ↔ (σ 0 : ℕ) < i := by
+    rw [Equiv.Perm.decomposeFin'Symm_succ,
+      show Equiv.Perm.decomposeFin'Symm i σ (Fin.castSucc 0) = i from
+        Equiv.Perm.decomposeFin'Symm_zero i σ, Fin.succAbove_lt_iff_castSucc_lt]
+    exact Iff.rfl
   ext m
   rw [Finset.mem_union, Finset.mem_image, Equiv.Perm.mem_descentSet]
   cases m with
   | zero =>
     have h0 : ¬∃ a ∈ σ.descentSet, a.succ = 0 := by simp
-    have h1 : (∃ j : Fin (n + 1), (j : ℕ) = 0 ∧
-        Equiv.Perm.decomposeFin'Symm i σ j.succ < Equiv.Perm.decomposeFin'Symm i σ j.castSucc) ↔
-        (σ 0 : ℕ) < i := by
-      have e1 : Equiv.Perm.decomposeFin'Symm i σ (Fin.succ 0) = i.succAbove (σ 0) :=
-        Equiv.Perm.decomposeFin'Symm_succ i σ 0
-      have e2 : Equiv.Perm.decomposeFin'Symm i σ (Fin.castSucc 0) = i :=
-        Equiv.Perm.decomposeFin'Symm_zero i σ
-      constructor
-      · rintro ⟨j, hj, hlt⟩
-        have : j = 0 := Fin.ext hj
-        subst this
-        rwa [e1, e2, Fin.succAbove_lt_iff_castSucc_lt] at hlt
-      · intro h
-        refine ⟨0, rfl, ?_⟩
-        rwa [e1, e2, Fin.succAbove_lt_iff_castSucc_lt]
-    simp only [h0, or_false, h1]
+    simp only [h0, or_false]
+    have h2 : (∃ j : Fin (n + 1), (j : ℕ) = 0 ∧ Equiv.Perm.decomposeFin'Symm i σ j.succ <
+        Equiv.Perm.decomposeFin'Symm i σ j.castSucc) ↔ (σ 0 : ℕ) < i :=
+      ⟨fun ⟨j, hj, h⟩ => by obtain rfl : j = 0 := Fin.ext hj; exact h1.mp h,
+        fun h => ⟨0, rfl, h1.mpr h⟩⟩
+    rw [h2]
     split_ifs <;> simp_all
   | succ m =>
     have h0 : (m + 1) ∉ (if (σ 0 : ℕ) < i then ({0} : Finset ℕ) else ∅) := by split_ifs <;> simp
-    have key : ∀ j : Fin n,
-        Equiv.Perm.decomposeFin'Symm i σ j.succ.succ <
-            Equiv.Perm.decomposeFin'Symm i σ j.succ.castSucc ↔
-          σ j.succ < σ j.castSucc := by
-      intro j
-      rw [← Fin.succ_castSucc, Equiv.Perm.decomposeFin'Symm_succ,
-        Equiv.Perm.decomposeFin'Symm_succ]
-      exact (Fin.strictMono_succAbove i).lt_iff_lt
-    simp only [h0, false_or]
-    constructor
-    · rintro ⟨j, hj, hlt⟩
-      have hm : m < n := by
-        have := j.2
-        lia
-      have hjj : j = (⟨m, hm⟩ : Fin n).succ := Fin.ext (by simp [hj])
-      subst hjj
-      exact ⟨m, Equiv.Perm.mem_descentSet.mpr ⟨⟨m, hm⟩, rfl, (key ⟨m, hm⟩).mp hlt⟩, rfl⟩
-    · rintro ⟨a, ha, haj⟩
-      obtain ⟨j, hj, hlt⟩ := Equiv.Perm.mem_descentSet.mp ha
-      refine ⟨j.succ, ?_, (key j).mpr hlt⟩
-      simp only [Fin.val_succ]
-      lia
+    simp only [h0, false_or, Equiv.Perm.mem_descentSet]
+    refine ⟨fun ⟨j, hj, hlt⟩ => ?_, fun ⟨a, ⟨j, hj, hlt⟩, haj⟩ => ?_⟩
+    · obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr (show j ≠ 0 from by rintro rfl; simp at hj)
+      exact ⟨j, ⟨j, rfl, (key j).mp hlt⟩, by simpa using hj⟩
+    · exact ⟨j.succ, by simp_all, (key j).mpr hlt⟩
 
 /-! ### Set-theoretic translation lemmas -/
 

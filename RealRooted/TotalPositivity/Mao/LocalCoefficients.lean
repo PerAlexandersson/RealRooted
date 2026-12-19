@@ -837,42 +837,26 @@ private theorem coeffMinor_pair_cauchy_binet {n : ℕ} (r : Fin n → ℝ)
         ((upperToeplitz (rootDeletionPoly r (I ∪ J)).coeff).submatrix
           (fun a ↦ (L a).1) K).det := by
   let U := I ∪ J
-  let F : Fin 3 → ℝ[X] :=
-    ![rootDeletionFactor r U,
-      Polynomial.X * rootDeletionFactor r (U \ I),
-      Polynomial.X ^ 2 * rootDeletionFactor r (U \ J)]
-  have hvec :
-      ![rootDeletionPoly r ∅,
-        Polynomial.X * rootDeletionPoly r I,
-        Polynomial.X ^ 2 * rootDeletionPoly r J] =
-      fun a ↦ F a * rootDeletionPoly r U := by
-    funext a; fin_cases a
-    · change rootDeletionPoly r ∅ =
-        rootDeletionFactor r U * rootDeletionPoly r U
+  have hgen : ∀ (k : ℕ) (s : Finset (Fin n)), s.card + k ≤ 3 → ∀ j : ℕ, 4 ≤ j →
+      (Polynomial.X ^ k * rootDeletionFactor r s).coeff j = 0 := fun k s hs j hj => by
+    rw [Polynomial.coeff_X_pow_mul']
+    split_ifs
+    exacts [coeff_rootDeletionFactor_eq_zero_of_lt r s (by lia), rfl]
+  refine (congrArg (coeffMinor · K) (funext fun a ↦ ?_ : _ =
+    fun a ↦ ![rootDeletionFactor r U, Polynomial.X * rootDeletionFactor r (U \ I),
+      Polynomial.X ^ 2 * rootDeletionFactor r (U \ J)] a * rootDeletionPoly r U)).trans ?_
+  · fin_cases a
+    · change rootDeletionPoly r ∅ = rootDeletionFactor r U * rootDeletionPoly r U
       rw [mul_comm, rootDeletionPoly_mul_rootDeletionFactor]
-    · change Polynomial.X * rootDeletionPoly r I =
-        Polynomial.X * rootDeletionFactor r (U \ I) * rootDeletionPoly r U
-      rw [rootDeletionPoly_eq_mul_of_subset r (U := U) Finset.subset_union_left]; ring
-    · change Polynomial.X ^ 2 * rootDeletionPoly r J =
-        Polynomial.X ^ 2 * rootDeletionFactor r (U \ J) *
-          rootDeletionPoly r U
-      rw [rootDeletionPoly_eq_mul_of_subset r (U := U) Finset.subset_union_right]; ring
-  have hdeg : ∀ a : Fin 3, ∀ j : ℕ, 4 ≤ j → (F a).coeff j = 0 := by
-    intro a j hj; fin_cases a
-    · have hUc : U.card ≤ 3 := le_trans (Finset.card_union_le I J) (by lia)
-      exact coeff_rootDeletionFactor_eq_zero_of_lt r U (by lia)
-    · change (Polynomial.X * rootDeletionFactor r (U \ I)).coeff j = 0
-      have hc : (U \ I).card ≤ 2 :=
-        le_trans (Finset.card_le_card fun x hx ↦ by grind) hJ
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ j by lia)
-      rw [Polynomial.coeff_X_mul]; exact coeff_rootDeletionFactor_eq_zero_of_lt r (U \ I) (by lia)
-    · change (Polynomial.X ^ 2 * rootDeletionFactor r (U \ J)).coeff j = 0
-      have hc : (U \ J).card ≤ 1 :=
-        le_trans (Finset.card_le_card fun x hx ↦ by grind) hI
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ j by lia)
-      rw [Polynomial.coeff_X_pow_mul]
-      exact coeff_rootDeletionFactor_eq_zero_of_lt r (U \ J) (by lia)
-  rw [hvec, coeffMinor_mul_eq_sum_fin hdeg (rootDeletionPoly r U) K]
+    · simp [rootDeletionPoly_eq_mul_of_subset r (U := U) Finset.subset_union_left]; ring
+    · simp [rootDeletionPoly_eq_mul_of_subset r (U := U) Finset.subset_union_right]; ring
+  · refine coeffMinor_mul_eq_sum_fin (fun a j hj ↦ ?_) (rootDeletionPoly r U) K
+    fin_cases a
+    · simpa using hgen 0 U (by have := Finset.card_union_le I J; lia) j hj
+    · simpa using hgen 1 (U \ I) (by
+        have := Finset.card_le_card (show U \ I ⊆ J by grind); lia) j hj
+    · exact hgen 2 (U \ J) (by
+        have := Finset.card_le_card (show U \ J ⊆ I by grind); lia) j hj
 
 /-- General Cauchy–Binet grouping of `D_K(f, x V, x^2 Q)` into local coefficients `Φ_U(L)` times
 `3 × 3` Toeplitz minors `det T_{f_U}(L, K)`. -/

@@ -68,14 +68,10 @@ theorem chowDerangement_geometricScale
       | succ n =>
           let P : R[X] := ∑ k : Fin (n + 1),
             C (A (n + 1) k) * chowDerangement A k
-          have hPdegree : P.natDegree ≤ n := by
-            refine Polynomial.natDegree_sum_le_of_forall_le Finset.univ
-              (fun k : Fin (n + 1) =>
-                C (A (n + 1) k) * chowDerangement A k) ?_
-            intro k _
-            exact (Polynomial.natDegree_C_mul_le _ _).trans
-              ((natDegree_chowDerangement_le A k).trans
-                (Nat.lt_succ_iff.mp k.isLt))
+          have hPdegree : P.natDegree ≤ n :=
+            Polynomial.natDegree_sum_le_of_forall_le Finset.univ _ fun k _ =>
+              (Polynomial.natDegree_C_mul_le _ _).trans
+                ((natDegree_chowDerangement_le A k).trans (Nat.lt_succ_iff.mp k.isLt))
           have hsum :
               (∑ k : Fin (n + 1),
                 C ((LowerTriangularMatrix.geometricScale c A)
@@ -84,22 +80,10 @@ theorem chowDerangement_geometricScale
                     (LowerTriangularMatrix.geometricScale c A) k) =
                 C (c ^ (n + 1)) * P := by
             rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro k _
-            rw [ih k k.isLt]
-            have hk : (k : ℕ) ≤ n + 1 := Nat.le_of_lt k.isLt
-            have hpow : c ^ (n + 1 - (k : ℕ)) * c ^ (k : ℕ) =
-                c ^ (n + 1) := by
-              rw [← pow_add, Nat.sub_add_cancel hk]
-            simp only [LowerTriangularMatrix.geometricScale_apply]
-            change
-              C (c ^ (n + 1 - (k : ℕ)) * A (n + 1) k) *
-                  (C (c ^ (k : ℕ)) * chowDerangement A k) =
-                C (c ^ (n + 1)) *
-                  (C (A (n + 1) k) * chowDerangement A k)
-            simp only [map_mul]
-            rw [← hpow]
-            simp only [map_mul]
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [ih k k.isLt, show c ^ (n + 1) = c ^ (n + 1 - (k : ℕ)) * c ^ (k : ℕ) by
+              rw [← pow_add, Nat.sub_add_cancel (Nat.le_of_lt k.isLt)]]
+            simp only [LowerTriangularMatrix.geometricScale_apply, map_mul]
             ring
           rw [chowDerangement_succ, chowDerangement_succ, hsum,
             Polynomial.chowS_C_mul n (c ^ (n + 1)) P hPdegree]

@@ -170,44 +170,21 @@ private theorem derivative_closed_form {P : ℕ → ℝ[X]} {a b : ℝ[X]}
           derivativeDominantConstant P a b lam nu) * lam ^ n +
         (derivativeCompanionCoeff P a b lam nu * (n : ℝ) +
           derivativeCompanionConstant P a b lam nu) * nu ^ n := by
-  let S : ℕ → ℝ := fun n => (P n).eval 1
-  let T : ℕ → ℝ := fun n => (P n).derivative.eval 1
-  have hS : ∀ n, S n = dominantCoeff P lam nu * lam ^ n +
-      companionCoeff P lam nu * nu ^ n := value_closed_form hP hLam hNu hDistinct
   obtain ⟨hsum, hprod⟩ := root_sum_product hLam hNu hDistinct
-  have hnuSimple : 2 * nu - a.eval 1 ≠ 0 := by
-    intro h
-    apply hDistinct
-    linarith [hsum]
+  have hnuSimple : nu * 2 - a.eval 1 ≠ 0 := fun h => hDistinct (by linarith [hsum])
   have hSimple' : lam * 2 - a.eval 1 ≠ 0 := by simpa only [mul_comm] using hSimple
-  have hnuSimple' : nu * 2 - a.eval 1 ≠ 0 := by simpa only [mul_comm] using hnuSimple
-  have hT : ∀ n, T (n + 2) = a.eval 1 * T (n + 1) + b.eval 1 * T n +
-      a.derivative.eval 1 * S (n + 1) + b.derivative.eval 1 * S n := by
-    intro n
-    dsimp [S, T]
-    rw [Polynomial.derivative_eval_one_recurrence hP n]
+  refine LinearRecurrence.forced_linear_two_mode_solution (S := fun n => (P n).eval 1)
+    (T := fun n => (P n).derivative.eval 1) (u := a.derivative.eval 1) (v := b.derivative.eval 1)
+    (fun n => ?_) hsum hprod
+    (value_closed_form hP hLam hNu hDistinct) ?_ ?_
+    (LinearRecurrence.two_mode_linear_initial_values rfl rfl hDistinct).1
+    (LinearRecurrence.two_mode_linear_initial_values rfl rfl hDistinct).2
+  · rw [Polynomial.derivative_eval_one_recurrence hP n]
     ring
-  have hα : derivativeDominantCoeff P a b lam nu * lam *
-      (2 * lam - a.eval 1) = dominantCoeff P lam nu *
-        (a.derivative.eval 1 * lam + b.derivative.eval 1) := by
-    unfold derivativeDominantCoeff rootLogSlope
+  · unfold derivativeDominantCoeff rootLogSlope
     field_simp [hLamNe, hSimple']
-  have hγ : derivativeCompanionCoeff P a b lam nu * nu *
-      (2 * nu - a.eval 1) = companionCoeff P lam nu *
-        (a.derivative.eval 1 * nu + b.derivative.eval 1) := by
-    unfold derivativeCompanionCoeff rootLogSlope
-    field_simp [hNuNe, hnuSimple']
-  have hβ : derivativeDominantConstant P a b lam nu =
-      ((P 1).derivative.eval 1 - derivativeDominantCoeff P a b lam nu * lam -
-        derivativeCompanionCoeff P a b lam nu * nu -
-        nu * (P 0).derivative.eval 1) / (lam - nu) := by
-    rfl
-  have hδ : derivativeCompanionConstant P a b lam nu =
-      (P 0).derivative.eval 1 - derivativeDominantConstant P a b lam nu := by
-    rfl
-  have hinit := LinearRecurrence.two_mode_linear_initial_values hβ hδ hDistinct
-  exact LinearRecurrence.forced_linear_two_mode_solution hT hsum hprod hS hα hγ
-    (by simpa only [T] using hinit.1) (by simpa only [T] using hinit.2)
+  · unfold derivativeCompanionCoeff rootLogSlope
+    field_simp [hNuNe, hnuSimple]
 
 private theorem second_derivative_closed_form_mode {a b : ℝ[X]} {x : ℝ} (D E : ℝ) (hx : x ≠ 0)
     (hs : 2 * x - a.eval 1 ≠ 0) :

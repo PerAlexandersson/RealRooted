@@ -103,51 +103,21 @@ theorem choose_pred_mul_choose_succ_lt_sq (m k : ℕ)
     (hk0 : 0 < k) (hkm : k < m) :
     (Nat.choose m (k - 1) : ℝ) * (Nat.choose m (k + 1) : ℝ) <
       (Nat.choose m k : ℝ) ^ 2 := by
-  have hk_le : k ≤ m := hkm.le
-  have hprev_nat := Nat.choose_succ_right_eq m (k - 1)
-  have hnext_nat := Nat.choose_succ_right_eq m k
-  have hprev_nat' :
-      Nat.choose m k * k = Nat.choose m (k - 1) * (m - k + 1) := by
-    have hpred : k - 1 + 1 = k := by lia
-    have hsub : m - (k - 1) = m - k + 1 := by lia
-    simpa only [hpred, hsub] using hprev_nat
-  have hnext_nat' :
-      Nat.choose m (k + 1) * (k + 1) = Nat.choose m k * (m - k) :=
-    hnext_nat
-  have hprev_cast := congrArg (fun x : ℕ => (x : ℝ)) hprev_nat'
-  have hnext_cast := congrArg (fun x : ℕ => (x : ℝ)) hnext_nat'
-  have hprev :
-      (Nat.choose m k : ℝ) * (k : ℝ) =
-        (Nat.choose m (k - 1) : ℝ) * ((m : ℝ) - (k : ℝ) + 1) := by
-    push_cast [Nat.cast_sub hk_le] at hprev_cast
-    exact hprev_cast
-  have hnext :
-      (Nat.choose m (k + 1) : ℝ) * ((k : ℝ) + 1) =
-        (Nat.choose m k : ℝ) * ((m : ℝ) - (k : ℝ)) := by
-    push_cast [Nat.cast_sub hk_le] at hnext_cast
-    exact hnext_cast
-  have hb : 0 < (Nat.choose m k : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos hk_le)
-  have hkm1 : 0 < (m : ℝ) - (k : ℝ) + 1 := by exact_mod_cast (by lia : 0 < m - k + 1)
-  have hk1 : 0 < (k : ℝ) + 1 := by positivity
-  have hprev_eq :
-      (Nat.choose m (k - 1) : ℝ) =
-        (Nat.choose m k : ℝ) * (k : ℝ) / ((m : ℝ) - (k : ℝ) + 1) := by
-    field_simp
-    nlinarith [hprev]
-  have hnext_eq :
-      (Nat.choose m (k + 1) : ℝ) =
-        (Nat.choose m k : ℝ) * ((m : ℝ) - (k : ℝ)) / ((k : ℝ) + 1) := by
-    field_simp
-    nlinarith [hnext]
-  rw [hprev_eq, hnext_eq]
-  have hgap :
-      (k : ℝ) * ((m : ℝ) - (k : ℝ)) <
-        ((m : ℝ) - (k : ℝ) + 1) * ((k : ℝ) + 1) := by
-    nlinarith
-  have hden : 0 < ((m : ℝ) - (k : ℝ) + 1) * ((k : ℝ) + 1) :=
-    mul_pos hkm1 hk1
-  field_simp
-  nlinarith [hgap, sq_pos_of_pos hb]
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0.ne'
+  have hA := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq m j)
+  have hB := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq m (j + 1))
+  push_cast [Nat.cast_sub (show j ≤ m by lia), Nat.cast_sub (show j + 1 ≤ m by lia)] at hA hB
+  have hb : 0 < (Nat.choose m (j + 1) : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos hkm.le)
+  have hm : (j : ℝ) + 2 ≤ m := by exact_mod_cast hkm
+  have hD : 0 < ((m : ℝ) - j) * (j + 2) := by have := j.cast_nonneg (α := ℝ); nlinarith
+  rw [Nat.succ_sub_one]
+  refine lt_of_mul_lt_mul_right (a := ((m : ℝ) - j) * (j + 2)) ?_ hD.le
+  have e : (Nat.choose m j : ℝ) * Nat.choose m (j + 1 + 1) * (((m : ℝ) - j) * (j + 2)) =
+      (Nat.choose m (j + 1) : ℝ) ^ 2 * ((j + 1) * ((m : ℝ) - j - 1)) := by
+    linear_combination (-((Nat.choose m (j + 1 + 1) : ℝ) * (j + 2))) * hA +
+      ((Nat.choose m (j + 1) : ℝ) * (j + 1)) * hB
+  rw [e]
+  exact mul_lt_mul_of_pos_left (by nlinarith) (by positivity)
 
 /-- The binomial row with weights `q ^ (k * (d - k))` splits for every base `q ≥ 2`. -/
 theorem deformedRow_choose_splits (q : ℝ) (d : ℕ) (hq : 2 ≤ q) :

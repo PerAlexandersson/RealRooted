@@ -166,41 +166,25 @@ theorem coeff_continuousNarayanaGamma_deriv_rec {theta : ℝ}
   by_cases hk : 2 * k ≤ n
   · exact continuousNarayanaGammaCoeff_deriv_rec_core htheta hkpos hk
   · by_cases htop : 2 * k ≤ n + 1
-    · have heq : 2 * k = n + 1 := by lia
-      rw [coeff_continuousNarayanaGamma_of_two_mul_le theta htop,
+    · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkpos
+      obtain rfl : n = 2 * j + 1 := by lia
+      have hP := (ascPochhammer_pos j (theta + 1) (by linarith)).ne'
+      have hQ : theta + 1 + (j : ℝ) ≠ 0 := by
+        have := j.cast_nonneg (α := ℝ)
+        exact (by linarith : 0 < theta + 1 + (j : ℝ)).ne'
+      rw [Nat.succ_sub_one, coeff_continuousNarayanaGamma_of_two_mul_le theta htop,
         coeff_continuousNarayanaGamma_of_lt_two_mul theta (by lia),
         coeff_continuousNarayanaGamma_of_two_mul_le theta (by lia)]
-      unfold continuousNarayanaGammaCoeff
-      have hgap0 : n + 1 - 2 * k = 0 := by lia
-      have hgap1 : n - 2 * (k - 1) = 1 := by lia
-      rw [hgap0, hgap1]
-      have hpoch := ascPochhammer_succ_eval (S := ℝ) (k - 1) (theta + 1)
-      have hpoch_ne : (ascPochhammer ℝ (k - 1)).eval (theta + 1) ≠ 0 :=
-        (ascPochhammer_pos (k - 1) (theta + 1) (by linarith)).ne'
-      have htheta_k : theta + (k : ℝ) ≠ 0 := by
-        have hk_one : (1 : ℝ) ≤ k := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hkpos)
-        linarith
-      rw [show k - 1 + 1 = k by lia] at hpoch
-      have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
-        rw [Nat.cast_sub (by lia)]
-        norm_num
-      rw [hpoch, hcast, factorial_succ_cast n, factorial_cast_pred hkpos]
-      norm_num only [Nat.factorial_zero, Nat.factorial_one, Nat.cast_one,
-        mul_zero, add_zero]
-      field_simp [hpoch_ne, htheta_k, factorial_cast_ne_zero]
-      have heqR := congrArg (fun m : ℕ ↦ (m : ℝ)) heq
-      push_cast at heqR ⊢
-      have hnR : (n : ℝ) = 2 * (k : ℝ) - 1 := by linarith
-      rw [hnR]
+      simp only [continuousNarayanaGammaCoeff, ascPochhammer_succ_eval,
+        show 2 * j + 1 + 1 - 2 * j.succ = 0 by lia, show 2 * j + 1 - 2 * j = 1 by lia,
+        Nat.factorial_succ, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_succ]
+      field_simp [factorial_cast_ne_zero]
       ring
     · rw [coeff_continuousNarayanaGamma_of_lt_two_mul theta (by lia),
         coeff_continuousNarayanaGamma_of_lt_two_mul theta (by lia)]
       by_cases hprev : 2 * (k - 1) ≤ n
-      · have heq : 2 * k = n + 2 := by lia
-        have heqR := congrArg (fun m : ℕ ↦ (m : ℝ)) heq
-        push_cast at heqR
-        have hfactor : 4 * (n : ℝ) + 8 - 8 * k = 0 := by linarith
-        rw [hfactor]
+      · have heqR : (2 * k : ℝ) = n + 2 := by exact_mod_cast (by lia : 2 * k = n + 2)
+        rw [show 4 * (n : ℝ) + 8 - 8 * k = 0 by linarith]
         ring
       · rw [coeff_continuousNarayanaGamma_of_lt_two_mul theta (by lia)]
         ring

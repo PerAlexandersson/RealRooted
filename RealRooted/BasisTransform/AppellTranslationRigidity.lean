@@ -228,45 +228,31 @@ private theorem appellCoefficient_natDegree_eq_zero_of_quadraticCoefficient_eq_z
   have hQdeg := appellCoefficient_natDegree_le hPdeg hPmonic hpres
   have hfirst {n : ℕ} (hn : 1 ≤ n) :
       (P n).coeff (n - 1) = (appellCoefficient P 1).coeff 0 * n := by
-    rw [coeff_sub_one_eq_linear_add_choose
-      (isAppellExpansion_appellCoefficient P) hQdeg hn, hbeta, zero_mul, add_zero]
+    rw [coeff_sub_one_eq_linear_add_choose (isAppellExpansion_appellCoefficient P) hQdeg hn,
+      hbeta, zero_mul, add_zero]
   intro k
   by_cases hk : 2 ≤ k
   · let q := C (k.factorial : ℝ) * appellCoefficient P k
     let A := (P k).coeff (k - 1) ^ 2 - 2 * (P k).coeff (k - 2)
-    have hslope :
-        k * (P (k - 1)).coeff (k - 2) -
-          (k - 1) * (P k).coeff (k - 1) = 0 := by
-      have hprev := hfirst (n := k - 1) (by lia)
-      have hcurr := hfirst (n := k) (by lia)
-      rw [show k - 2 = k - 1 - 1 by lia, hprev, hcurr, Nat.cast_sub (by lia : 1 ≤ k)]
+    have hslope : k * (P (k - 1)).coeff (k - 2) - (k - 1) * (P k).coeff (k - 1) = 0 := by
+      rw [show k - 2 = k - 1 - 1 by lia, hfirst (n := k - 1) (by lia), hfirst (n := k) (by lia),
+        Nat.cast_sub (by lia : 1 ≤ k)]
       ring
-    have hbound : ∀ r : ℝ, 0 ≤ r → (q.eval (-r)) ^ 2 ≤ A ^ k := by
-      intro r hr
-      have hsplits : (shiftedPowerImage P k r).Splits := by
-        have hinput : ((X + C r) ^ k : ℝ[X]).Splits :=
-          (Polynomial.Splits.X_add_C r).pow k
-        have hroots : ∀ x ∈ ((X + C r) ^ k : ℝ[X]).roots, x ≤ 0 := by
-          intro x hx
-          rw [roots_pow, roots_X_add_C] at hx
-          have hx' : x = -r :=
-            Multiset.mem_singleton.mp (Multiset.mem_nsmul.mp hx).2
-          linarith
-        exact (splits_shiftedPowerImage_iff P k r).2 (hpres _ hinput hroots)
+    have hbound : ∀ r : ℝ, 0 ≤ r → (q.eval (-r)) ^ 2 ≤ A ^ k := fun r hr ↦ by
+      have hroots : ∀ x ∈ ((X + C r) ^ k : ℝ[X]).roots, x ≤ 0 := fun x hx ↦ by
+        rw [roots_pow, roots_X_add_C] at hx
+        linarith [Multiset.mem_singleton.mp (Multiset.mem_nsmul.mp hx).2]
       have hroot := eval_zero_sq_le_coeff_sq_sub_two_mul_pow
         (shiftedPowerImage_monic hPdeg hPmonic k r)
-        (shiftedPowerImage_natDegree hPdeg hPmonic k r) hk hsplits
-      rw [eval_zero_shiftedPowerImage,
-        coeff_shiftedPowerImage_sub_one hPdeg hPmonic (by lia) r,
-        coeff_shiftedPowerImage_sub_two hPdeg hPmonic hk r, hslope,
-        zero_mul, add_zero] at hroot
+        (shiftedPowerImage_natDegree hPdeg hPmonic k r) hk
+        ((splits_shiftedPowerImage_iff P k r).2
+          (hpres _ ((Polynomial.Splits.X_add_C r).pow k) hroots))
+      rw [eval_zero_shiftedPowerImage, coeff_shiftedPowerImage_sub_one hPdeg hPmonic (by lia) r,
+        coeff_shiftedPowerImage_sub_two hPdeg hPmonic hk r, hslope, zero_mul, add_zero] at hroot
       simpa only [q, A, eval_mul, eval_C] using hroot
-    have hqzero := natDegree_eq_zero_of_sq_eval_neg_le_const hbound
-    have hfactorial : (k.factorial : ℝ) ≠ 0 := by positivity
-    simpa only [q, natDegree_C_mul hfactorial] using hqzero
-  · have hk' : k ≤ 1 := by lia
-    have hkhalf : k / 2 = 0 := Nat.div_eq_of_lt (by lia)
-    exact Nat.eq_zero_of_le_zero ((hQdeg k).trans_eq hkhalf)
+    simpa only [q, natDegree_C_mul (by positivity : (k.factorial : ℝ) ≠ 0)] using
+      natDegree_eq_zero_of_sq_eval_neg_le_const hbound
+  · exact Nat.eq_zero_of_le_zero ((hQdeg k).trans_eq (Nat.div_eq_of_lt (by lia)))
 
 /-- Under nonpositive-root preservation, the canonical quadratic coefficient
 vanishes exactly when every differential coefficient is constant. -/
