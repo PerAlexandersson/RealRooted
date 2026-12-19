@@ -412,7 +412,7 @@ private noncomputable def Ef (nn m u r d : ℝ) : ℝ :=
   (nn + 1) / m * (r ^ 2 + ((1 - ((nn + 3) - m) * (1 - u)) / ((nn + 3) * (1 - u))) * r * d
     + (m * u / ((nn + 3) * (1 - u))) * d ^ 2)
 
-private lemma large_lower (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1)
+private theorem large_lower (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1)
     (hlam1 : 1 < (nn + 3) * (1 - u)) (hlm : (nn + 3) * (1 - u) ≤ m) (hmn : m ≤ nn) :
     r ^ 2 ≤ Ef nn m u r d := by
   have hq : 0 < 1 - u := by linarith
@@ -421,47 +421,31 @@ private lemma large_lower (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1)
   have hm0 : 0 < m := by linarith
   have hlam0 : 0 < lam := by linarith
   set a := nn + 3 - m with ha
-  have ha3 : 3 ≤ a := by rw [ha]; linarith
   set dj := 1 - a * q with hdj
-  have key : (nn + 3) * (m * a * q * u - dj ^ 2) = m * (a - 1) + a * (lam - 1) * (m + 1 - lam) := by
-    rw [hdj, hlam_def, ha, hq_def]; ring
-  have hpos : 0 < m * (a - 1) + a * (lam - 1) * (m + 1 - lam) := by
-    exact add_pos_of_pos_of_nonneg (mul_pos (by linarith) (by linarith))
-      (mul_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith))
   have hdj2 : dj ^ 2 < m * a * q * u := by
-    exact sub_pos.mp ((mul_pos_iff_of_pos_left (by linarith : 0 < nn + 3)).mp
-      (by rw [key]; exact hpos))
-  -- the quadratic form
+    have h1 : 0 < m * (a - 1) + a * (lam - 1) * (m + 1 - lam) :=
+      add_pos_of_pos_of_nonneg (mul_pos (by linarith) (by rw [ha]; linarith))
+        (mul_nonneg (mul_nonneg (by rw [ha]; linarith) (by linarith)) (by linarith))
+    have : (nn + 3) * (m * a * q * u - dj ^ 2) = m * (a - 1) + a * (lam - 1) * (m + 1 - lam) := by
+      rw [hdj, hlam_def, ha, hq_def]; ring
+    exact sub_pos.mp ((mul_pos_iff_of_pos_left (by linarith : 0 < nn + 3)).mp (this ▸ h1))
   set A := (nn + 1 - m) * lam with hA
   set B := (nn + 1) * dj with hB
   set Cc := (nn + 1) * m * u with hC
-  have hA0 : 0 < A := by
-    rw [hA]; apply mul_pos _ hlam0
-    linarith
+  have hA0 : 0 < A := mul_pos (by linarith) hlam0
   have hdisc : B ^ 2 ≤ 4 * A * Cc := by
-    rw [hA, hB, hC]
-    have hn1 : 0 < nn + 1 := by linarith
-    have h1 : (nn + 1) * dj ^ 2 ≤ (nn + 1) * (m * a * q * u) :=
-      mul_le_mul_of_nonneg_left hdj2.le hn1.le
     have h2 : (nn + 1) * a ≤ 4 * (nn + 1 - m) * (nn + 3) := by
       rw [ha]
       nlinarith only [mul_nonneg (sub_nonneg.mpr hmn)
         (by linarith only [hm0, hmn] : 0 ≤ 3 * nn + 11), hm0, hmn]
-    have h3 : (nn + 1) * (m * a * q * u) ≤
-        4 * (nn + 1 - m) * (nn + 3) * (m * q * u) := by
-      convert mul_le_mul_of_nonneg_right h2 (by positivity : 0 ≤ m * q * u) using 1; ring
-    have : ((nn + 1) * dj) ^ 2 = (nn + 1) * ((nn + 1) * dj ^ 2) := by ring
-    rw [this]
-    have : 4 * ((nn + 1 - m) * lam) * ((nn + 1) * m * u) =
-        (nn + 1) * (4 * (nn + 1 - m) * (nn + 3) * (m * q * u)) := by rw [hlam_def]; ring
-    rw [this]
-    exact mul_le_mul_of_nonneg_left (h1.trans h3) hn1.le
+    have h3 := mul_le_mul_of_nonneg_right h2 (by positivity : 0 ≤ m * q * u)
+    have h1 := mul_le_mul_of_nonneg_left hdj2.le (by linarith : (0 : ℝ) ≤ nn + 1)
+    rw [hA, hB, hC, hlam_def]
+    nlinarith [mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ nn + 1),
+      mul_le_mul_of_nonneg_left h3 (by linarith : (0 : ℝ) ≤ nn + 1)]
   have hQ : 0 ≤ A * r ^ 2 + B * r * d + Cc * d ^ 2 := by
-    have hd : discrim A (B * d) (Cc * d ^ 2) ≤ 0 := by
-      unfold discrim
-      nlinarith only [mul_nonneg (sub_nonneg.mpr hdisc) (sq_nonneg d)]
-    simpa only [pow_two, mul_assoc, mul_left_comm, mul_comm] using
-      Quadratic.nonneg_of_pos_of_discrim_nonpos hA0 hd r
+    refine nonneg_of_mul_nonneg_right (a := 4 * A) ?_ (by linarith)
+    nlinarith [sq_nonneg (2 * A * r + B * d), mul_nonneg (sub_nonneg.mpr hdisc) (sq_nonneg d)]
   have hE : m * lam * (Ef nn m u r d - r ^ 2) = A * r ^ 2 + B * r * d + Cc * d ^ 2 := by
     unfold Ef
     rw [← hq_def, ← hlam_def, hA, hB, hC, hdj, ha]

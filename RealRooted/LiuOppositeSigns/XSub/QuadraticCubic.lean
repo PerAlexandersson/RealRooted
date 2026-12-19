@@ -67,30 +67,22 @@ noncomputable def xSubQuadraticCubic (a b c d e μ : ℝ) : ℝ[X] :=
     C μ * ((X - C c) * (X - C d) * (X - C e))
 
 /-- The normalized degree-three pencil is a specialization of the general tail theorem. -/
-private lemma normalized_cubic {a b c d e μ : ℝ}
+private theorem normalized_cubic {a b c d e μ : ℝ}
     (hab : a ≤ b) (hcd : c ≤ d) (hde : d ≤ e) (hca : c ≤ a)
     (hdb : d ≤ b) (hae : a ≤ e) (hb0 : b ≤ 0) (he0 : e ≤ 0)
     (hμ : 0 < μ) : (xSubQuadraticCubic a b c d e μ).Splits := by
   let p : ℝ[X] := (X - C a) * (X - C b)
   let q : ℝ[X] := (X - C c) * (X - C d) * (X - C e)
   let k : ℝ[X] := (X - C c) * (X - C (max a d)) * (X - C (max b e))
-  have hp : p.Monic := (monic_X_sub_C a).mul (monic_X_sub_C b)
-  have hq : q.Monic := ((monic_X_sub_C c).mul (monic_X_sub_C d)).mul (monic_X_sub_C e)
-  have hk : k.Monic :=
-    ((monic_X_sub_C c).mul (monic_X_sub_C (max a d))).mul (monic_X_sub_C (max b e))
-  have hp_split : p.Splits := (Splits.X_sub_C a).mul (Splits.X_sub_C b)
-  have hq_split : q.Splits := ((Splits.X_sub_C c).mul (Splits.X_sub_C d)).mul (Splits.X_sub_C e)
-  have hk_split : k.Splits :=
-    ((Splits.X_sub_C c).mul (Splits.X_sub_C (max a d))).mul (Splits.X_sub_C (max b e))
-  have hp_roots : p.roots = (↑[a, b] : Multiset ℝ) := by
-    change p.roots = {a, b}
-    simp [p, roots_mul, X_sub_C_ne_zero]
-  have hq_roots : q.roots = (↑[c, d, e] : Multiset ℝ) := by
-    change q.roots = {c, d, e}
-    simp [q, roots_mul, X_sub_C_ne_zero]
-  have hk_roots : k.roots = (↑[c, max a d, max b e] : Multiset ℝ) := by
-    change k.roots = {c, max a d, max b e}
-    simp [k, roots_mul, X_sub_C_ne_zero]
+  have hp : p.Monic := by simp [p, Monic.def, leadingCoeff_mul]
+  have hq : q.Monic := by simp [q, Monic.def, leadingCoeff_mul]
+  have hk : k.Monic := by simp [k, Monic.def, leadingCoeff_mul]
+  have hp_split : p.Splits := by simp [p, Splits.mul]
+  have hq_split : q.Splits := by simp [q, Splits.mul]
+  have hk_split : k.Splits := by simp [k, Splits.mul]
+  have hp_roots : p.roots = {a, b} := by simp [p, roots_mul, X_sub_C_ne_zero]
+  have hq_roots : q.roots = {c, d, e} := by simp [q, roots_mul, X_sub_C_ne_zero]
+  have hk_roots : k.roots = {c, max a d, max b e} := by simp [k, roots_mul, X_sub_C_ne_zero]
   have hpk : StrictInterl p k := by
     refine ⟨⟨hp.ne_zero, hp_split⟩, ⟨hk.ne_zero, hk_split⟩,
       [a, b], [c, max a d, max b e], ?_, ?_, hp_roots.symm, hk_roots.symm, Or.inl ?_⟩
@@ -103,26 +95,21 @@ private lemma normalized_cubic {a b c d e μ : ℝ}
     · simp [hcd, hde, hcd.trans hde]
     · grind [List.pairwise_cons, max_le_iff, le_max_iff]
     · exact ⟨rfl, by simp [ListAlternates, ListInterlaces, hae, hde, hcd, max_le_iff]⟩
+  obtain ⟨hdp, hdq, hdk⟩ : p.natDegree = 2 ∧ q.natDegree = 3 ∧ k.natDegree = 3 := by
+    simp [p, q, k, natDegree_mul, X_sub_C_ne_zero]
   have hpair : PositiveSplitRootCountPair p q := by
     refine ⟨hasPosLeadingCoeff_of_monic hp, hasPosLeadingCoeff_of_monic hq,
       hp_split, hq_split, ?_⟩
     apply RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot hp.ne_zero hq.ne_zero
     intro x _ _
-    have hpbound := succDegreeRootCountAboveOriented_of_strictInterl hpk
-      (by simp [p, k, natDegree_mul, X_sub_C_ne_zero]) x
-    have hqdeg : k.natDegree = q.natDegree := by simp [q, k, natDegree_mul, X_sub_C_ne_zero]
-    have hqbound :=
-      (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
-        hk_split hq_split hqdeg.symm x).mpr
-          (sameDegreeRootCountOriented_of_strictInterl hqk hqdeg x)
+    have hpbound := succDegreeRootCountAboveOriented_of_strictInterl hpk (by lia) x
+    have hqbound := (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
+      hk_split hq_split (by lia) x).mpr (sameDegreeRootCountOriented_of_strictInterl hqk (by lia) x)
     constructor <;> lia
-  have hpnn : HasNonnegCoeffs p :=
-    (hasNonnegCoeffs_X_sub_C (hab.trans hb0)).mul (hasNonnegCoeffs_X_sub_C hb0)
-  have hqnn : HasNonnegCoeffs q :=
-    ((hasNonnegCoeffs_X_sub_C (hcd.trans (hde.trans he0))).mul
-      (hasNonnegCoeffs_X_sub_C (hde.trans he0))).mul (hasNonnegCoeffs_X_sub_C he0)
-  have hdeg : q.natDegree = p.natDegree + 1 := by simp [p, q, natDegree_mul, X_sub_C_ne_zero]
-  exact hpair.xSub_splits_of_right_successor_nonneg hpnn hqnn hdeg hμ
+  have hn : ∀ r : ℝ, r ≤ 0 → HasNonnegCoeffs (X - C r) := fun r hr => hasNonnegCoeffs_X_sub_C hr
+  exact hpair.xSub_splits_of_right_successor_nonneg
+    ((hn a (hab.trans hb0)).mul (hn b hb0))
+    (((hn c (by linarith)).mul (hn d (hde.trans he0))).mul (hn e he0)) (by lia) hμ
 
 /-- Expanded form of the normalized quadratic/cubic endpoint polynomial. -/
 lemma xSubQuadraticCubic_eq_cubic_expansion (a b c d e μ : ℝ) :

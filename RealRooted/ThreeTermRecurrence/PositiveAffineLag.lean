@@ -152,48 +152,31 @@ theorem ratio_interlacing_and_roots
   let A : ℕ → ℝ[X] := fun n ↦ C (a n)
   let B : ℕ → ℝ[X] := fun n ↦ C (d n) * X - C (b n)
   have hdata := ratio_coefficients_and_degree hp hrho hpq hb hd ha hP0 hP1 hrec
-  have hroots : ∀ n r, (P n).IsRoot r → r < 0 := by
-    intro n r hr
-    have hrle := isRoot_nonpos_of_hasNonnegCoeffs (hdata n).1
-      (hdata n).2.2.2.2.ne_zero hr
-    have hrne : r ≠ 0 := by
-      intro hrzero
-      subst r
-      exact (hdata n).2.2.1.ne' hr.eq_zero
-    exact lt_of_le_of_ne hrle hrne
-  have hB_ne : ∀ n r, (P (n + 1)).IsRoot r → (B n).eval r ≠ 0 := by
-    intro n r hr
+  have hroots : ∀ n r, (P n).IsRoot r → r < 0 := fun n r hr =>
+    (isRoot_nonpos_of_hasNonnegCoeffs (hdata n).1 (hdata n).2.2.2.2.ne_zero hr).lt_of_ne
+      fun h => (hdata n).2.2.1.ne' (h ▸ hr).eq_zero
+  have hBneg : ∀ n r, (P (n + 1)).IsRoot r → (B n).eval r < 0 := fun n r hr => by
     have hdr : d n * r < 0 := mul_neg_of_pos_of_neg (hd n) (hroots (n + 1) r hr)
     simp only [B, eval_sub, eval_mul, eval_C, eval_X]
-    exact ne_of_lt (by linarith [hb n])
-  have hbase : StrictInterl (P 0) (P 1) := by
-    have hone := StrictInterl.refl (one_ne_zero : (1 : ℝ[X]) ≠ 0) (Splits.C 1)
-    have hq : 0 < q := lt_of_lt_of_le (mul_pos hrho hp) hpq
-    rw [hP0, hP1]
-    simpa using (hone.C_mul_left hp.ne').C_mul_right hq.ne'
+    linarith [hb n]
   have hno : ∀ n r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r := by
-    apply threeTerm_not_isRoot_of_isRoot_succ (P := P) (a := A) (b := B) hrec hB_ne
+    apply threeTerm_not_isRoot_of_isRoot_succ (P := P) (a := A) (b := B) hrec
+      fun n r hr => (hBneg n r hr).ne
     intro r hr
     rw [hP1, Polynomial.IsRoot.def] at hr
     simp [lt_of_lt_of_le (mul_pos hrho hp) hpq |>.ne'] at hr
   have hinter : ∀ n, StrictInterl (P n) (P (n + 1)) := by
     apply LiuWang.strictInterl_succ_of_recurrence_of_eval_nonpos
-      (P := P) (A := A) (B := B) hbase (fun n ↦ (hdata n).2.2.2.2) hrec
-    · intro n
-      rw [(hdata (n + 1)).2.2.2.1, (hdata (n + 2)).2.2.2.1]
-      lia
-    · intro n
-      rw [(hdata (n + 1)).2.2.2.1, (hdata (n + 2)).2.2.2.1]
-      lia
-    · intro n r hr
-      have hdr : d n * r < 0 := mul_neg_of_pos_of_neg (hd n) (hroots (n + 1) r hr)
-      simp only [B, eval_sub, eval_mul, eval_C, eval_X]
-      linarith [hb n]
-  have hsimple : ∀ n, HasSimpleRoots (P n) := by
-    intro n
-    exact ((hinter n).hasSimpleRoots_of_no_common_root fun r hrs ↦
-      hno n r hrs.2 hrs.1).1
-  exact ⟨hinter, hsimple, hroots, hno⟩
+      (P := P) (A := A) (B := B) _ (fun n ↦ (hdata n).2.2.2.2) hrec
+    · exact fun n => by rw [(hdata (n + 1)).2.2.2.1, (hdata (n + 2)).2.2.2.1]; lia
+    · exact fun n => by rw [(hdata (n + 1)).2.2.2.1, (hdata (n + 2)).2.2.2.1]; lia
+    · exact fun n r hr => (hBneg n r hr).le
+    · have hone := StrictInterl.refl (one_ne_zero : (1 : ℝ[X]) ≠ 0) (Splits.C 1)
+      have hq : 0 < q := lt_of_lt_of_le (mul_pos hrho hp) hpq
+      rw [hP0, hP1]
+      simpa using (hone.C_mul_left hp.ne').C_mul_right hq.ne'
+  exact ⟨hinter, fun n => ((hinter n).hasSimpleRoots_of_no_common_root fun r hrs ↦
+    hno n r hrs.2 hrs.1).1, hroots, hno⟩
 
 /-! ## Ratio one -/
 
