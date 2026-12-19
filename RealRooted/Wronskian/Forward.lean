@@ -237,58 +237,32 @@ private theorem exists_lower_padded_root_enumeration {q : ℝ[X]} {n : ℕ}
       (q * (X - C m)).roots.Nodup := by
   have hqm_ne : q * (X - C m) ≠ 0 := mul_ne_zero hq_ne (X_sub_C_ne_zero m)
   have hroots : (q * (X - C m)).roots = q.roots + {m} := by rw [roots_mul hqm_ne, roots_X_sub_C]
-  have hm_not_root : m ∉ q.roots := by
-    intro hmem
-    obtain ⟨k, hk⟩ := hr_surj m hmem
-    exact (hmr k).ne' hk
-  have hnodup : (q * (X - C m)).roots.Nodup := by
-    rw [hroots]
-    refine Multiset.nodup_add.mpr ⟨hq_nodup, Multiset.nodup_singleton m, ?_⟩
-    simpa using hm_not_root
-  let rm : Fin (n + 1) → ℝ := fun i =>
-    if h : (i : ℕ) = 0 then m else r ⟨(i : ℕ) - 1, by have := i.isLt; lia⟩
-  have hrm_eq_m : ∀ i : Fin (n + 1), (i : ℕ) = 0 → rm i = m := by
-    intro i h
-    simp only [rm]
-    rw [dite_eq_left h]
-  have hrm_zero : rm 0 = m := hrm_eq_m 0 rfl
+  let rm : Fin (n + 1) → ℝ := Fin.cons m r
   have hrm_pos : ∀ (i : Fin (n + 1)) (h : (i : ℕ) ≠ 0),
       rm i = r ⟨(i : ℕ) - 1, by have := i.isLt; lia⟩ := by
     intro i h
-    simp only [rm]
-    rw [dite_eq_right h]
-  have hrm_mono : StrictMono rm := by
-    intro i j hij
-    have hj0 : (j : ℕ) ≠ 0 := by
-      have := Fin.lt_def.mp hij
-      lia
-    rw [hrm_pos j hj0]
-    by_cases hi0 : (i : ℕ) = 0
-    · rw [hrm_eq_m i hi0]
-      exact hmr _
-    · rw [hrm_pos i hi0]
-      apply hr_mono
-      simp only [Fin.lt_def]
-      have := Fin.lt_def.mp hij
-      lia
-  have hrm_roots : ∀ i, (q * (X - C m)).IsRoot (rm i) := by
-    intro i
-    by_cases hi0 : (i : ℕ) = 0
-    · rw [hrm_eq_m i hi0]
-      simp [IsRoot.def, eval_mul]
-    · rw [hrm_pos i hi0]
-      have h0 : q.eval (r ⟨(i : ℕ) - 1, by have := i.isLt; lia⟩) = 0 := hr_roots _
-      simp [IsRoot.def, eval_mul, h0]
-  have hrm_surj : ∀ x ∈ (q * (X - C m)).roots, ∃ i, rm i = x := by
-    intro x hx
-    rw [hroots, Multiset.mem_add] at hx
+    cases i using Fin.cases with
+    | zero => simp at h
+    | succ k => simp [rm]
+  refine ⟨rm, ?_, rfl, hrm_pos, fun i => ?_, fun x hx => ?_, ?_⟩
+  · intro i j hij
+    cases j using Fin.cases with
+    | zero => exact absurd hij (Fin.not_lt_zero _)
+    | succ j =>
+      cases i using Fin.cases with
+      | zero => simpa [rm] using hmr j
+      | succ i => simpa [rm] using hr_mono (Fin.succ_lt_succ_iff.mp hij)
+  · cases i using Fin.cases with
+    | zero => simp [rm, IsRoot.def, eval_mul]
+    | succ k => simp [rm, IsRoot.def, eval_mul, (hr_roots k).eq_zero]
+  · rw [hroots, Multiset.mem_add] at hx
     rcases hx with hx | hx
     · obtain ⟨k, hk⟩ := hr_surj x hx
-      refine ⟨k.succ, ?_⟩
-      rw [hrm_pos k.succ (by simp)]
-      simpa using hk
-    · exact ⟨0, by rw [hrm_zero]; exact (Multiset.mem_singleton.mp hx).symm⟩
-  exact ⟨rm, hrm_mono, hrm_zero, hrm_pos, hrm_roots, hrm_surj, hnodup⟩
+      exact ⟨k.succ, by simpa [rm] using hk⟩
+    · exact ⟨0, (Multiset.mem_singleton.mp hx).symm⟩
+  · rw [hroots]
+    refine Multiset.nodup_add.mpr ⟨hq_nodup, Multiset.nodup_singleton m, ?_⟩
+    exact Multiset.disjoint_singleton.mpr fun hmem => let ⟨k, hk⟩ := hr_surj m hmem; (hmr k).ne' hk
 
 /-- Padding above all roots turns a degree-one interlacing into a same-degree one. -/
 private theorem strictInterlSameDegree_upper_pad {p q : ℝ[X]} {n : ℕ}

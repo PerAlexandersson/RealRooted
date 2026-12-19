@@ -462,49 +462,33 @@ private theorem exists_cramer_approximants {L U Q : ℝ[X]} {R : ℕ → ℝ[X]}
     (Q.coeff m * U.coeff (m - 1) - U.coeff m * Q.coeff (m - 1)) / D n
   let bn : ℕ → ℝ := fun n =>
     ((R n).coeff m * Q.coeff (m - 1) - Q.coeff m * (R n).coeff (m - 1)) / D n
-  have htop : ∀ n, (C (an n) * R n + C (bn n) * U).coeff m = Q.coeff m := by
-    intro n
-    dsimp only [an, bn]
-    simp only [coeff_add, coeff_C_mul]
-    field_simp [show D n ≠ 0 by simpa only [D] using hdetn n]
-    ring
-  have hprev : ∀ n, (C (an n) * R n + C (bn n) * U).coeff (m - 1) =
-      Q.coeff (m - 1) := by
-    intro n
-    dsimp only [an, bn]
-    simp only [coeff_add, coeff_C_mul]
-    field_simp [show D n ≠ 0 by simpa only [D] using hdetn n]
-    ring
+  have hco : ∀ n, (C (an n) * R n + C (bn n) * U).coeff m = Q.coeff m ∧
+      (C (an n) * R n + C (bn n) * U).coeff (m - 1) = Q.coeff (m - 1) := fun n => by
+    have hD : D n ≠ 0 := hdetn n
+    simp only [an, bn, coeff_add, coeff_C_mul]
+    constructor <;> (field_simp; ring)
   have hDTendsto : Filter.Tendsto D Filter.atTop (nhds
-      (L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1))) := by
-    dsimp only [D]
-    exact ((hR m).mul_const _).sub (tendsto_const_nhds.mul (hR (m - 1)))
-  have hanLimit :
-      (Q.coeff m * U.coeff (m - 1) - U.coeff m * Q.coeff (m - 1)) /
-        (L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1)) = a := by
-    apply (div_eq_iff hdet).2
-    rw [hQ]
-    simp only [coeff_add, coeff_C_mul]
-    ring
-  have hbnLimit :
-      (L.coeff m * Q.coeff (m - 1) - Q.coeff m * L.coeff (m - 1)) /
-        (L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1)) = b := by
-    apply (div_eq_iff hdet).2
-    rw [hQ]
-    simp only [coeff_add, coeff_C_mul]
-    ring
-  have hanTendsto : Filter.Tendsto an Filter.atTop (nhds a) := by
-    rw [← hanLimit]
-    exact tendsto_const_nhds.div hDTendsto hdet
-  have hbnTendsto : Filter.Tendsto bn Filter.atTop (nhds b) := by
-    rw [← hbnLimit]
-    exact ((hR m).mul_const _).sub (tendsto_const_nhds.mul (hR (m - 1))) |>.div
-      hDTendsto hdet
-  refine ⟨an, bn, htop, hprev, fun k => ?_⟩
-  simp only [coeff_add, coeff_C_mul]
-  rw [hQ]
-  simp only [coeff_add, coeff_C_mul]
-  exact (hanTendsto.mul (hR k)).add (hbnTendsto.mul_const _)
+      (L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1))) :=
+    ((hR m).mul_const _).sub (tendsto_const_nhds.mul (hR (m - 1)))
+  have hlim : ∀ (N : ℕ → ℝ) (c l : ℝ), Filter.Tendsto N Filter.atTop (nhds l) →
+      l = c * (L.coeff m * U.coeff (m - 1) - U.coeff m * L.coeff (m - 1)) →
+        Filter.Tendsto (fun n => N n / D n) Filter.atTop (nhds c) := fun N c l hN h => by
+    subst h
+    have := hN.div hDTendsto hdet
+    rwa [mul_div_cancel_right₀ _ hdet] at this
+  have hq : ∀ k, Q.coeff k = a * L.coeff k + b * U.coeff k := fun k => by
+    rw [hQ]; simp only [coeff_add, coeff_C_mul]
+  have hq : ∀ k, Q.coeff k = a * L.coeff k + b * U.coeff k := fun k => by
+    rw [hQ]; simp only [coeff_add, coeff_C_mul]
+  have hanTendsto : Filter.Tendsto an Filter.atTop (nhds a) :=
+    hlim (fun _ => Q.coeff m * U.coeff (m - 1) - U.coeff m * Q.coeff (m - 1)) a _
+      tendsto_const_nhds (by rw [hq, hq]; ring)
+  have hbnTendsto : Filter.Tendsto bn Filter.atTop (nhds b) :=
+    hlim (fun n => (R n).coeff m * Q.coeff (m - 1) - Q.coeff m * (R n).coeff (m - 1)) b _
+      (((hR m).mul_const _).sub (tendsto_const_nhds.mul (hR (m - 1)))) (by rw [hq, hq]; ring)
+  refine ⟨an, bn, fun n => (hco n).1, fun n => (hco n).2, fun k => ?_⟩
+  rw [hq]
+  simpa only [coeff_add, coeff_C_mul, hq] using (hanTendsto.mul (hR k)).add (hbnTendsto.mul_const _)
 
 /-- Scaling by the limiting leading coefficient reduces split closure to the monic case. -/
 private theorem splits_of_coeff_tendsto_of_natDegree_eq {Q : ℝ[X]}

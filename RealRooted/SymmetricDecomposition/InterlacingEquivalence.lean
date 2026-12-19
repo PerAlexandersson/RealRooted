@@ -1038,57 +1038,23 @@ theorem BrandenSolus.strictInterl_iff_of_isIdDecomposition :
       (StrictInterl b p ↔ StrictInterl (idTransform d p) p) ∧
       (StrictInterl (idTransform d p) p ↔
         StrictInterl (rdTransform d (fPolynomial d p)) (fPolynomial d p)) := by
-  let P : ℕ → Prop := fun d =>
-    ∀ (p a b : ℝ[X]),
-      p.natDegree ≤ d →
-      IsIdDecomposition d p a b →
-      HasNonnegCoeffs a →
-      HasNonnegCoeffs b →
-      a ≠ 0 →
-      b ≠ 0 →
-      (StrictInterl b a ↔ StrictInterl a p) ∧
-      (StrictInterl a p ↔ StrictInterl b p) ∧
-      (StrictInterl b p ↔ StrictInterl (idTransform d p) p) ∧
-      (StrictInterl (idTransform d p) p ↔
-        StrictInterl (rdTransform d (fPolynomial d p)) (fPolynomial d p))
-  have hmain : ∀ d, P d := by
-    intro d
-    refine Nat.strong_induction_on d ?_
-    intro d ih p a b hd hid ha_nonneg hb_nonneg ha0 hb0
-    have ha_deg : a.natDegree ≤ d := hid.2.1
-    have hb_deg : b.natDegree ≤ d - 1 := hid.2.2.1
+  intro d
+  induction d using Nat.strong_induction_on with
+  | _ d ih =>
+    intro p a b hd hid ha_nonneg hb_nonneg ha0 hb0
     by_cases ha_le : a.natDegree ≤ b.natDegree
-    · refine ⟨?_, ?_, ?_, BrandenSolus.last_equiv hd hid ha_nonneg hb_nonneg⟩
-      · exact BrandenSolus.first_equiv_of_natDegree_le
-          hd hid ha_nonneg hb_nonneg ha_le hb0
-      · exact BrandenSolus.second_equiv_of_natDegree_le
-          hd hid ha_nonneg hb_nonneg ha_le ha0 hb0
-      · exact ⟨BrandenSolus.ordered_bridge_forward_of_natDegree_le
+    · exact ⟨BrandenSolus.first_equiv_of_natDegree_le hd hid ha_nonneg hb_nonneg ha_le hb0,
+        BrandenSolus.second_equiv_of_natDegree_le hd hid ha_nonneg hb_nonneg ha_le ha0 hb0,
+        ⟨BrandenSolus.ordered_bridge_forward_of_natDegree_le
             hd hid ha_nonneg hb_nonneg ha_le ha0 hb0,
           BrandenSolus.ordered_bridge_converse_of_natDegree_le
-            hd hid ha_nonneg hb_nonneg ha0 hb0 ha_le⟩
+            hd hid ha_nonneg hb_nonneg ha0 hb0 ha_le⟩,
+        BrandenSolus.last_equiv hd hid ha_nonneg hb_nonneg⟩
     · by_cases ha_top : a.natDegree = d
       · exact BrandenSolus.topDegreeBoundary hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top
-      · have ha_lt : a.natDegree < d := lt_of_le_of_ne ha_deg ha_top
-        have hb_lt : b.natDegree < d - 1 := by lia
-        have hd2 : 2 ≤ d := by lia
-        have hprev :
-            ∀ {q a' b' : ℝ[X]},
-              q.natDegree ≤ d - 2 →
-              IsIdDecomposition (d - 2) q a' b' →
-              HasNonnegCoeffs a' →
-              HasNonnegCoeffs b' →
-              a' ≠ 0 →
-              b' ≠ 0 →
-              (StrictInterl b' a' ↔ StrictInterl a' q) ∧
-              (StrictInterl a' q ↔ StrictInterl b' q) ∧
-              (StrictInterl b' q ↔ StrictInterl (idTransform (d - 2) q) q) ∧
-              (StrictInterl (idTransform (d - 2) q) q ↔
-                StrictInterl (rdTransform (d - 2) (fPolynomial (d - 2) q))
-                  (fPolynomial (d - 2) q)) := by
-          grind
-        exact BrandenSolus.descend_of_lt_top
-          hd hd2 hid ha_nonneg hb_nonneg ha0 hb0 ha_lt hb_lt hprev
-  simpa [P] using hmain
+      · have ha_lt : a.natDegree < d := lt_of_le_of_ne hid.2.1 ha_top
+        have hb_deg : b.natDegree ≤ d - 1 := hid.2.2.1
+        exact BrandenSolus.descend_of_lt_top hd (by lia) hid ha_nonneg hb_nonneg ha0 hb0 ha_lt
+          (by lia) (ih (d - 2) (by lia))
 
 end RealRooted

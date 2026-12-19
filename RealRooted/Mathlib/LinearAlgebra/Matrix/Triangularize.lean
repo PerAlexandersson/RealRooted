@@ -152,45 +152,23 @@ private theorem exists_unitsConj_blockTriangular_aux [IsAlgClosed K] :
     have hN21 : Nm.toBlocks₂₁ = 0 := by
       ext i j
       have hj : (j : m) = i₀ := j.prop
-      have hi : (i : m) ≠ i₀ := i.prop
-      simp only [toBlocks₂₁, of_apply, hNdef, submatrix_apply, hedef,
-        Equiv.sumCompl_apply_inr, Equiv.sumCompl_apply_inl]
-      rw [hj]
-      exact hMcol _ hi
+      simpa only [toBlocks₂₁, of_apply, hNdef, submatrix_apply, hedef, Equiv.sumCompl_apply_inr,
+        Equiv.sumCompl_apply_inl, hj, Matrix.zero_apply] using hMcol _ i.prop
     have hcardS : Fintype.card {a : m // ¬a = i₀} = n := by
-      have h1 : Fintype.card {a : m // a = i₀} = 1 := Fintype.card_subtype_eq i₀
-      have h2 := Fintype.card_subtype_compl (fun a : m => a = i₀)
-      rw [h1, hcard] at h2
-      rw [h2]
-      lia
+      simp [Fintype.card_subtype_compl, hcard]
     obtain ⟨Q, b', hb'inj, hb'tri⟩ := ih hcardS Nm.toBlocks₂₂
     -- the block conjugator, extended by the identity on the distinguished index
     obtain ⟨Et, c, hcinj, hGtri⟩ :=
       exists_unitsConj_blockTriangular_sum Nm hN21 Q b' hb'inj hb'tri
-    set E₁ : (Matrix m m K)ˣ :=
-      ⟨Et.val.submatrix e.symm e.symm, (Et⁻¹).val.submatrix e.symm e.symm,
-        by rw [submatrix_mul_equiv, Units.mul_inv, submatrix_one_equiv],
-        by rw [submatrix_mul_equiv, Units.inv_mul, submatrix_one_equiv]⟩
-    -- assemble
-    refine ⟨P₁ * E₁, c ∘ e.symm, hcinj.comp e.symm.injective, ?_⟩
-    have hMN : M = Nm.submatrix e.symm e.symm := by
-      rw [hNdef, submatrix_submatrix]
-      simp
-    have hexp : ((P₁ * E₁)⁻¹).val * A * (P₁ * E₁).val
-        = ((Et⁻¹).val * Nm * Et.val).submatrix e.symm e.symm := by
-      rw [show (P₁ * E₁)⁻¹ = E₁⁻¹ * P₁⁻¹ from _root_.mul_inv_rev _ _,
-        Units.val_mul, Units.val_mul]
-      have hinv : (E₁⁻¹).val = (Et⁻¹).val.submatrix e.symm e.symm := rfl
-      have hval : E₁.val = Et.val.submatrix e.symm e.symm := rfl
-      calc (E₁⁻¹).val * (P₁⁻¹).val * A * (P₁.val * E₁.val)
-          = (E₁⁻¹).val * ((P₁⁻¹).val * A * P₁.val) * E₁.val := by
-            simp only [Matrix.mul_assoc]
-        _ = (E₁⁻¹).val * M * E₁.val := by rw [hMdef]
-        _ = (Et⁻¹).val.submatrix e.symm e.symm * Nm.submatrix e.symm e.symm *
-              Et.val.submatrix e.symm e.symm := by rw [hinv, hval, hMN]
-        _ = ((Et⁻¹).val * Nm * Et.val).submatrix e.symm e.symm := by
-            rw [submatrix_mul_equiv (Et⁻¹).val Nm _ e.symm _,
-              submatrix_mul_equiv ((Et⁻¹).val * Nm) Et.val _ e.symm _]
+    let f := (reindexAlgEquiv K K e).toMulEquiv
+    refine ⟨P₁ * Units.mapEquiv f Et, c ∘ e.symm, hcinj.comp e.symm.injective, ?_⟩
+    have hMN : M = f Nm := by
+      simp [f, hNdef, submatrix_submatrix]
+    have hexp : ((P₁ * Units.mapEquiv f Et)⁻¹).val * A * (P₁ * Units.mapEquiv f Et).val =
+        f ((Et⁻¹).val * Nm * Et.val) := by
+      rw [map_mul, map_mul, ← hMN, hMdef]
+      simp only [_root_.mul_inv_rev, ← map_inv (Units.mapEquiv f) Et,
+        Units.val_mul, Units.coe_mapEquiv, Matrix.mul_assoc]
     rw [hexp]
     exact fun i j hij => hGtri hij
 

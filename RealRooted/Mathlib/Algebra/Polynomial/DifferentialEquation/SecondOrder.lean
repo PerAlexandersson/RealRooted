@@ -32,62 +32,27 @@ theorem eval_derivative_ne_zero_of_second_order_ode
     (hr : T.IsRoot r) (hAr : A.eval r ≠ 0) :
     T.derivative.eval r ≠ 0 := by
   intro hder_eval
-  have hder_root : T.derivative.IsRoot r := by simpa [Polynomial.IsRoot.def] using hder_eval
-  let k := T.rootMultiplicity r
-  have hk2 : 2 ≤ k := by
-    dsimp [k]
-    exact (one_lt_rootMultiplicity_iff_isRoot hT).2 ⟨hr, hder_root⟩
-  have hT_degree_pos : 0 < T.degree := degree_pos_of_root hT hr
-  have hT_natDegree_pos : 0 < T.natDegree :=
-    natDegree_pos_iff_degree_pos.mpr hT_degree_pos
-  have hder_ne : T.derivative ≠ 0 :=
-    derivative_ne_zero.mpr hT_natDegree_pos.ne'
-  have hder_degree_pos : 0 < T.derivative.degree :=
-    degree_pos_of_root hder_ne hder_root
-  have hder_natDegree_pos : 0 < T.derivative.natDegree :=
-    natDegree_pos_iff_degree_pos.mpr hder_degree_pos
-  have hderder_ne : T.derivative.derivative ≠ 0 :=
-    derivative_ne_zero.mpr hder_natDegree_pos.ne'
-  have hmult_der : T.derivative.rootMultiplicity r = k - 1 := by
-    dsimp [k]
-    exact derivative_rootMultiplicity_of_root hr
-  have hmult_derder :
-      T.derivative.derivative.rootMultiplicity r = k - 2 := by
-    rw [derivative_rootMultiplicity_of_root hder_root, hmult_der]
+  have hd : T.derivative.IsRoot r := hder_eval
+  have h1 := derivative_rootMultiplicity_of_root hr
+  have h2 := derivative_rootMultiplicity_of_root hd
+  have hk : 2 ≤ T.rootMultiplicity r := (one_lt_rootMultiplicity_iff_isRoot hT).2 ⟨hr, hd⟩
+  have hT1 : T.derivative ≠ 0 := by
+    intro h0
+    rw [h0, rootMultiplicity_zero] at h1
     lia
-  have hA_notroot : ¬A.IsRoot r := by simpa [Polynomial.IsRoot.def] using hAr
-  have hA_ne : A ≠ 0 := by
-    intro hA
-    subst A
-    simp at hAr
-  have hmult_A : A.rootMultiplicity r = 0 :=
-    rootMultiplicity_eq_zero hA_notroot
-  have hleft_ne : A * T.derivative.derivative ≠ 0 :=
-    mul_ne_zero hA_ne hderder_ne
-  have hmult_left :
-      (A * T.derivative.derivative).rootMultiplicity r = k - 2 := by
-    rw [rootMultiplicity_mul hleft_ne, hmult_A, hmult_derder, zero_add]
-  have hdiv_der :
-      (X - C r) ^ (k - 1) ∣ T.derivative := by
-    apply (le_rootMultiplicity_iff hder_ne).mp
-    rw [hmult_der]
-  have hdiv_T : (X - C r) ^ (k - 1) ∣ T :=
-    (pow_dvd_pow (X - C r) (by lia : k - 1 ≤ k)).trans
-      (pow_rootMultiplicity_dvd T r)
-  have hdiv_lower :
-      (X - C r) ^ (k - 1) ∣ B * T.derivative + C₀ * T :=
-    dvd_add (dvd_mul_of_dvd_right hdiv_der B) (dvd_mul_of_dvd_right hdiv_T C₀)
-  have hlower_eq :
-      B * T.derivative + C₀ * T = -(A * T.derivative.derivative) := by
-    rw [eq_neg_iff_add_eq_zero]
-    simpa only [add_assoc, add_comm, add_left_comm] using hode
-  have hdiv_left : (X - C r) ^ (k - 1) ∣ A * T.derivative.derivative := by
-    rw [hlower_eq] at hdiv_lower
-    simpa using hdiv_lower
-  have hmult_ge :
-      k - 1 ≤ (A * T.derivative.derivative).rootMultiplicity r :=
-    (le_rootMultiplicity_iff hleft_ne).mpr hdiv_left
-  rw [hmult_left] at hmult_ge
+  have hT2 : T.derivative.derivative ≠ 0 :=
+    derivative_ne_zero.mpr (natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hT1 hd)).ne'
+  have hA : A ≠ 0 := fun h => hAr (by simp [h])
+  have hA0 : A.rootMultiplicity r = 0 := rootMultiplicity_eq_zero fun h => hAr h
+  have hdvd : (X - C r) ^ (T.rootMultiplicity r - 1) ∣ A * T.derivative.derivative := by
+    have e : A * T.derivative.derivative = -(B * T.derivative + C₀ * T) := by
+      linear_combination hode
+    rw [e]
+    refine (dvd_add (dvd_mul_of_dvd_right ?_ B) (dvd_mul_of_dvd_right ?_ C₀)).neg_right
+    · exact (le_rootMultiplicity_iff hT1).mp h1.ge
+    · exact (pow_dvd_pow _ (by lia)).trans (pow_rootMultiplicity_dvd T r)
+  have := (le_rootMultiplicity_iff (mul_ne_zero hA hT2)).mpr hdvd
+  rw [rootMultiplicity_mul (mul_ne_zero hA hT2), hA0, h2] at this
   lia
 
 /-- Eliminate the second derivative from a factorized second-order ODE after

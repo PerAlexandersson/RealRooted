@@ -29,65 +29,39 @@ theorem splits_finiteFreeAdditiveConvolution
     (hp : p.Splits) (hq : q.Splits)
     (hpdeg : p.natDegree ≤ d) (hqdeg : q.natDegree ≤ d) :
     (finiteFreeAdditiveConvolution d p q).Splits := by
-  by_cases hp0 : p = 0
-  · subst p
-    simp [finiteFreeAdditiveConvolution, finiteFreeAdditiveConvolutionCoeff]
-  by_cases hq0 : q = 0
-  · subst q
-    simp [finiteFreeAdditiveConvolution, finiteFreeAdditiveConvolutionCoeff]
-  have hpdegC : (complexify p).natDegree ≤ d := by
+  rcases eq_or_ne p 0 with rfl | hp0
+  · simp [finiteFreeAdditiveConvolution, finiteFreeAdditiveConvolutionCoeff]
+  rcases eq_or_ne q 0 with rfl | hq0
+  · simp [finiteFreeAdditiveConvolution, finiteFreeAdditiveConvolutionCoeff]
+  have hdeg (r : ℝ[X]) (h : r.natDegree ≤ d) : (complexify r).natDegree ≤ d := by
     rwa [complexify, Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective]
-  have hqdegC : (complexify q).natDegree ≤ d := by
-    rwa [complexify, Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective]
-  have hpstable : IsUpperHalfPlaneStable (complexify p) :=
-    isUpperHalfPlaneStable_complexify_of_splits hp hp0
-  have hqstable : IsUpperHalfPlaneStable (complexify q) :=
-    isUpperHalfPlaneStable_complexify_of_splits hq hq0
   have hFstable : MvUpperHalfPlaneStable
       (signedMultiaffineReciprocal (polarization d (complexify p))) :=
     MvUpperHalfPlaneStable.signedMultiaffineReciprocal
-      (mvUpperHalfPlaneStable_polarization hpdegC hpstable)
+      (mvUpperHalfPlaneStable_polarization (hdeg p hpdeg)
+        (isUpperHalfPlaneStable_complexify_of_splits hp hp0))
       (isMultiaffine_polarization d _)
   have hGstable : MvUpperHalfPlaneStable (polarization d (complexify q)) :=
-    mvUpperHalfPlaneStable_polarization hqdegC hqstable
+    mvUpperHalfPlaneStable_polarization (hdeg q hqdeg)
+      (isUpperHalfPlaneStable_complexify_of_splits hq hq0)
   rcases hFstable.liebSokal_multiaffine hGstable
       (isMultiaffine_signedMultiaffineReciprocal _)
       (isMultiaffine_polarization d _) with hzero | hstable
   · have hdiagzero := congrArg (diagonalProjection d) hzero
-    change diagonalProjection d
-      (applyNegDifferential
-        (signedMultiaffineReciprocal
-          (polarization d (p.map Complex.ofRealHom)))
-        (polarization d (q.map Complex.ofRealHom))) = 0 at hdiagzero
-    rw [diagonal_applyNegDifferential_signedPolarization] at hdiagzero
-    have hscalar : Polynomial.C ((-1 : ℂ) ^ d) ≠ 0 :=
-      Polynomial.C_ne_zero.mpr (pow_ne_zero _ (by norm_num))
+    rw [complexify, complexify, map_zero, diagonal_applyNegDifferential_signedPolarization]
+      at hdiagzero
     have hmapzero : (finiteFreeAdditiveConvolution d p q).map Complex.ofRealHom = 0 :=
-      (mul_eq_zero.mp hdiagzero).resolve_left hscalar
-    have hconvzero : finiteFreeAdditiveConvolution d p q = 0 :=
-      (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp hmapzero
-    simp [hconvzero]
-  · have hdiagstable : IsUpperHalfPlaneStable
-        (diagonalProjection d
-          (applyNegDifferential
-            (signedMultiaffineReciprocal (polarization d (complexify p)))
-            (polarization d (complexify q)))) := by
-      intro z hz
+      (mul_eq_zero.mp hdiagzero).resolve_left
+        (Polynomial.C_ne_zero.mpr (pow_ne_zero _ (by norm_num)))
+    simp [(Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp hmapzero]
+  · have hdiag : IsUpperHalfPlaneStable (diagonalProjection d (applyNegDifferential
+        (signedMultiaffineReciprocal (polarization d (complexify p)))
+        (polarization d (complexify q)))) := fun z hz => by
       rw [eval_diagonalProjection]
-      exact hstable (fun _ => z) (fun _ => hz)
-    change IsUpperHalfPlaneStable
-      (diagonalProjection d
-        (applyNegDifferential
-          (signedMultiaffineReciprocal
-            (polarization d (p.map Complex.ofRealHom)))
-          (polarization d (q.map Complex.ofRealHom)))) at hdiagstable
-    rw [diagonal_applyNegDifferential_signedPolarization] at hdiagstable
-    have hconvstable : IsUpperHalfPlaneStable
-        ((finiteFreeAdditiveConvolution d p q).map Complex.ofRealHom) := by
-      intro z hz hzero
-      apply hdiagstable z hz
-      simp [hzero]
-    exact IsUpperHalfPlaneStable.splits_complexify hconvstable
+      exact hstable (fun _ => z) fun _ => hz
+    rw [complexify, complexify, diagonal_applyNegDifferential_signedPolarization] at hdiag
+    exact IsUpperHalfPlaneStable.splits_complexify fun z hz hzero =>
+      hdiag z hz (by rw [complexify] at hzero; simp [hzero])
 
 end
 

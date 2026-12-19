@@ -104,53 +104,23 @@ theorem iff_roots_nodup_pairwise_gap {p : ℝ[X]} {α : ℝ} (hα : 0 < α) :
       simpa [rs, List.getD_eq_getElem?_getD,
         List.getElem?_eq_getElem (by lia : i < rs.length),
         List.getElem?_eq_getElem hi, Option.getD_some] using hgap
-    have htrans : Trans (fun a b : ℝ => a + α ≤ b)
-        (fun a b : ℝ => a + α ≤ b) (fun a b : ℝ => a + α ≤ b) :=
-      ⟨by intro a b c hab hbc; linarith⟩
-    have hpair : rs.Pairwise (fun a b : ℝ => a + α ≤ b) :=
-      @List.IsChain.pairwise ℝ (fun a b : ℝ => a + α ≤ b) rs htrans hchain
-    intro r hr s hs hrs_ne
-    have hr' : r ∈ rs := by simpa [rs] using hr
-    have hs' : s ∈ rs := by simpa [rs] using hs
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hr'
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hs'
-    have hij_ne : i ≠ j := by
-      intro hij
-      subst j
-      exact hrs_ne rfl
-    rcases lt_or_gt_of_ne hij_ne with hij | hji
-    · have hgap := List.pairwise_iff_getElem.mp hpair i j hi hj hij
-      rw [abs_of_nonpos]
-      · linarith
-      · linarith
-    · have hgap := List.pairwise_iff_getElem.mp hpair j i hj hi hji
-      rw [abs_of_nonneg]
-      · linarith
-      · linarith
+    have : Trans (fun a b : ℝ => a + α ≤ b) (fun a b : ℝ => a + α ≤ b)
+        (fun a b : ℝ => a + α ≤ b) := ⟨fun hab hbc => by linarith⟩
+    have : Std.Symm (fun a b : ℝ => α ≤ |a - b|) := ⟨fun a b h => by rwa [abs_sub_comm]⟩
+    have hpair : rs.Pairwise (fun a b : ℝ => α ≤ |a - b|) :=
+      (List.isChain_iff_pairwise.mp hchain).imp fun {a b} hab => by
+        linarith [neg_le_abs (a - b)]
+    intro r hr s hs hne
+    exact hpair.forall ((Multiset.mem_sort _).2 hr) ((Multiset.mem_sort _).2 hs) hne
   · rintro ⟨hp, hnodup, hgap⟩
-    refine ⟨hp, hα.le, ?_⟩
-    have hrs_nodup : rs.Nodup := by
-      rwa [← Multiset.coe_nodup, show (↑rs : Multiset ℝ) = p.roots by simp [rs]]
-    intro i hi
+    refine ⟨hp, hα.le, fun i hi => ?_⟩
+    have hrs_nodup : rs.Nodup := Multiset.coe_nodup.mp (by simpa [rs] using hnodup)
     have hi0 : i < rs.length := by lia
-    have hne : rs[i] ≠ rs[i + 1] := by
-      intro heq
-      have hij : (⟨i, hi0⟩ : Fin rs.length) = ⟨i + 1, hi⟩ :=
-        hrs_nodup.injective_get heq
-      have := congrArg Fin.val hij
-      simp at this
-    have hmem0 : rs[i] ∈ p.roots := by
-      have hmem : rs[i] ∈ (↑rs : Multiset ℝ) := by simp
-      rwa [show (↑rs : Multiset ℝ) = p.roots by simp [rs]] at hmem
-    have hmem1 : rs[i + 1] ∈ p.roots := by
-      have hmem : rs[i + 1] ∈ (↑rs : Multiset ℝ) := by simp
-      rwa [show (↑rs : Multiset ℝ) = p.roots by simp [rs]] at hmem
-    have hdist := hgap rs[i] hmem0 rs[i + 1] hmem1 hne
-    have hle := List.pairwise_iff_getElem.mp hrs i (i + 1) hi0 hi (by lia)
-    have habs : |rs[i] - rs[i + 1]| = rs[i + 1] - rs[i] := by
-      rw [abs_of_nonpos (sub_nonpos.mpr hle)]
-      ring
-    rw [habs] at hdist
+    have hdist := hgap rs[i] ((Multiset.mem_sort _).1 (List.getElem_mem _)) rs[i + 1]
+      ((Multiset.mem_sort _).1 (List.getElem_mem _))
+      fun heq => by have := hrs_nodup.getElem_inj_iff.mp heq; lia
+    rw [abs_of_nonpos (sub_nonpos.mpr (List.pairwise_iff_getElem.mp hrs i (i + 1) hi0 hi
+      (by lia)))] at hdist
     simpa [rs, List.getD_eq_getElem?_getD,
       List.getElem?_eq_getElem hi0, List.getElem?_eq_getElem hi,
       Option.getD_some] using (show rs[i] + α ≤ rs[i + 1] by linarith)

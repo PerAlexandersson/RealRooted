@@ -910,28 +910,20 @@ private lemma refined_last_interlaces_next (n : ℕ) (hn : 3 ≤ n)
       · have := h2' i; rw [← heq_q2]; simpa using this
   exact (lemma_1_3_shift_iff hq_top_neg hO_n1_neg (by lia)).mpr hint_O_q2'
 
-private lemma P_ind_step (n : ℕ) (hn : 3 ≤ n) (hprev : P_ind (n - 1)) (hcur : P_ind n) :
+private theorem P_ind_step (n : ℕ) (hn : 3 ≤ n) (hprev : P_ind (n - 1)) (hcur : P_ind n) :
     P_ind (n + 1) := by
-  have hpos_n1 := posCoeffs_O2_and_qtilde2 (n + 1) (by lia)
   rcases hcur.O_rr with ⟨rO_n, hO_n_rr, hO_n_neg⟩
-  -- Step 2a (Inner induction on `k ∈ [1, n + 1]`):
-  -- `refined (n + 1) k` is real-rooted with negative roots and `refined n m ≺_str refined (n + 1)
-  -- k` for `m ≥ k`.
   have hStep2a := refined_next_roots n hn hcur
-  -- Step 2b: Pairwise strict interlacing `refined (n + 1) b ≺_str refined (n + 1) a` for `1 ≤ a <
-  -- b ≤ n + 1`
   have hStep2b := refined_next_pairwise n hn hcur
-  -- Step 3: Real-rootedness of `polynomial (n + 1)` and `polynomial n ≺_str polynomial (n + 1)`
-  have hW_O := consecutive_wronskian_pos n hn hcur
-  have hpos_On1 := hpos_n1.1
+  have hpos_On1 := (posCoeffs_O2_and_qtilde2 (n + 1) (by lia)).1
   have hdeg_On1 : ((polynomial (n + 1)).natDegree = n / 2 ∧ 0 < n / 2) ∨
       (polynomial (n + 1)).natDegree = n / 2 + 1 := by
     rw [hpos_On1.deg]; lia
-  rcases lemma_1_1_sufficiency hO_n_rr hpos_On1.lc_pos hdeg_On1
-      (fun i => hW_O (rO_n i)) with ⟨rO_raw, hrO_raw, hint_On1_raw⟩
+  obtain ⟨rO_raw, hrO_raw, hint_On1_raw⟩ := lemma_1_1_sufficiency hO_n_rr hpos_On1.lc_pos
+    hdeg_On1 fun i => consecutive_wronskian_pos n hn hcur (rO_n i)
   let rO_n1 : Fin ((n + 1) / 2) → ℝ := fun i => rO_raw (i.cast hpos_On1.deg.symm)
-  have hO_n1_rr : RootList (polynomial (n + 1)) ((n + 1) / 2) rO_n1 := by
-    exact hrO_raw.reindex hpos_On1.deg.symm
+  have hO_n1_rr : RootList (polynomial (n + 1)) ((n + 1) / 2) rO_n1 :=
+    hrO_raw.reindex hpos_On1.deg.symm
   have hO_n1_neg : ∀ i, rO_n1 i < 0 := fun i => hpos_On1.root_neg (hO_n1_rr.eval_root i)
   have hint_q1_O : TupleStrictInterlace rO_n rO_n1 := by
     rcases hint_On1_raw with ⟨heq, hpos, h1', h2'⟩ | ⟨heq, h1', h2'⟩
@@ -941,40 +933,27 @@ private lemma P_ind_step (n : ℕ) (hn : 3 ≤ n) (hprev : P_ind (n - 1)) (hcur 
     · refine Or.inr ⟨by rw [hpos_On1.deg] at heq; lia, fun i => ?_, fun i => ?_⟩
       · simpa [rO_n1] using h1' i
       · simpa [rO_n1] using h2' i
-  -- Step 4: Strict interlacing `refined (n + 1) (n + 1) ≺_str polynomial (n + 1)` via Lemma 3.1!
-  have hW_top := marked_last_wronskian_pos n hn hprev hcur
-  -- Deduce `refined (n + 1) (n + 1) ≺_str polynomial (n + 1)` from `hW_top`!
   rcases hStep2a (n + 1) (by lia) le_rfl with ⟨rq_top, hq_top_rr, hq_top_neg, _⟩
   have hint_top_O := refined_last_interlaces_next n hn rO_n1 hO_n1_rr rq_top hq_top_rr
-      hq_top_neg hO_n1_neg hW_top
-  -- Step 5: Assemble `P_ind (n + 1)` using the Sandwich Lemma!
-  refine ⟨⟨rO_n1, hO_n1_rr, hO_n1_neg⟩, fun k hk1 hkn1 => ?_,
-    fun _ i j hi1 hij hjn1 ri rj hri hrj => by
-      exact hStep2b i j hi1 hij hjn1 ri rj hri hrj,
+      hq_top_neg hO_n1_neg (marked_last_wronskian_pos n hn hprev hcur)
+  refine ⟨⟨rO_n1, hO_n1_rr, hO_n1_neg⟩, fun k hk1 hkn1 => ?_, fun _ => hStep2b,
     fun _ k hk1 hkn1 rk rO hrk hrO => ?_⟩
-  · rcases hStep2a k hk1 hkn1 with ⟨rq, hrq, hrq_neg, _⟩
+  · obtain ⟨rq, hrq, hrq_neg, -⟩ := hStep2a k hk1 hkn1
     exact ⟨rq, by simpa using hrq, hrq_neg⟩
   · rw [hrO.unique_roots hO_n1_rr]
-    have h1 : ∀ i : Fin (n / 2), rq_top i ≤ rk i := by
-      by_cases hkn : k = n + 1
-      · subst hkn; rw [hrk.unique_roots hq_top_rr]; intro i; exact le_rfl
-      · have hint := hStep2b k (n + 1) hk1 (by lia) le_rfl rk rq_top hrk hq_top_rr
-        rcases hint with ⟨_, _, hle, _⟩ | ⟨heq, _, _⟩
-        · intro i; exact le_of_lt (hle i)
-        · lia
-    have h2 : ∀ i : Fin (n / 2), rk i ≤ rO_n i := by
-      by_cases hk1' : k = 1
-      · subst hk1'
-        have hq1_rr : RootList (refined (n + 1) 1) (n / 2) rO_n := by
-          rwa [refined_succ_one n (by lia)]
-        rw [hrk.unique_roots hq1_rr]; intro i; exact le_rfl
-      · have hq1_rr : RootList (refined (n + 1) 1) (n / 2) rO_n := by
-          rwa [refined_succ_one n (by lia)]
-        have hint := hStep2b 1 k le_rfl (by lia) hkn1 rO_n rk hq1_rr hrk
-        rcases hint with ⟨_, _, hle, _⟩ | ⟨heq, _, _⟩
-        · intro i; exact le_of_lt (hle i)
-        · lia
-    exact lemma_1_4_sandwich h1 h2 hint_top_O hint_q1_O
+    have key : ∀ {α β : Fin (n / 2) → ℝ} (_ : TupleStrictInterlace α β) i, α i ≤ β i := by
+      rintro α β (⟨_, _, hle, _⟩ | ⟨heq, _, _⟩) i
+      · exact (hle i).le
+      · lia
+    have hq1_rr : RootList (refined (n + 1) 1) (n / 2) rO_n := by
+      rwa [refined_succ_one n (by lia)]
+    refine lemma_1_4_sandwich (fun i => ?_) (fun i => ?_) hint_top_O hint_q1_O
+    · by_cases hkn : k = n + 1
+      · subst hkn; rw [hrk.unique_roots hq_top_rr]
+      · exact key (hStep2b k (n + 1) hk1 (by lia) le_rfl rk rq_top hrk hq_top_rr) i
+    · by_cases hk1' : k = 1
+      · subst hk1'; rw [hrk.unique_roots hq1_rr]
+      · exact key (hStep2b 1 k le_rfl (by lia) hkn1 rO_n rk hq1_rr hrk) i
 
 /-- Full induction: `P_ind n` holds for all `n ≥ 1`. -/
 private theorem P_ind_all : ∀ n ≥ 1, P_ind n := by

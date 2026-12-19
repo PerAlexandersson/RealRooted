@@ -189,64 +189,30 @@ theorem appellKernelCoefficient_coordinate_eq_summand (m i j : ℕ)
         appellKernelCoefficient m ((m : ℝ) + c + d - 1 + δ) c d i j *
           (r * z) ^ i * ((1 - r) * (1 - z)) ^ j =
       summand m δ c d U V i j * xi ^ (m - i - j) := by
-  have hsplit : xi ^ m = xi ^ (i + j) * xi ^ (m - i - j) := by
-    rw [← pow_add]
-    congr 1
-    lia
-  have hcoordinates : xi ^ (i + j) * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j =
-      (-1 : ℝ) ^ (i + j) * U ^ i * V ^ j := by
-    calc
-      xi ^ (i + j) * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j =
-          (xi * r * z) ^ i * (xi * (1 - r) * (1 - z)) ^ j := by
-        simp only [pow_add, mul_pow]
-        ring
-      _ = (-U) ^ i * (-V) ^ j := by rw [hU, hV]
-      _ = (-1 : ℝ) ^ (i + j) * U ^ i * V ^ j := by
-        rw [neg_pow U i, neg_pow V j, pow_add]
-        ring
-  have hxi_coordinates : xi ^ m * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j =
+  have hsub : m - i - j = m - (i + j) := by lia
+  have hc : xi ^ m * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j =
       (-1 : ℝ) ^ (i + j) * U ^ i * V ^ j * xi ^ (m - i - j) := by
-    calc
-      xi ^ m * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j =
-          (xi ^ (i + j) * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j) *
-            xi ^ (m - i - j) := by
-        rw [hsplit]
-        ring
-      _ = (-1 : ℝ) ^ (i + j) * U ^ i * V ^ j * xi ^ (m - i - j) := by
-        rw [hcoordinates]
+    have hsplit : xi ^ m = xi ^ i * xi ^ j * xi ^ (m - i - j) := by
+      rw [← pow_add, ← pow_add]
+      congr 1
+      lia
+    calc _ = (xi * r * z) ^ i * (xi * (1 - r) * (1 - z)) ^ j * xi ^ (m - i - j) := by
+          rw [hsplit]
+          simp only [mul_pow]
+          ring
+      _ = _ := by
+          rw [hU, hV, neg_pow U, neg_pow V, pow_add]
+          ring
   have hratio : (m.descFactorial (i + j) : ℝ) =
       (m.factorial : ℝ) / ((m - (i + j)).factorial : ℝ) := by
-    apply (eq_div_iff (by positivity)).2
-    rw [mul_comm]
+    rw [eq_div_iff (by positivity), mul_comm]
     exact_mod_cast Nat.factorial_mul_descFactorial hij
-  have hsub : m - i - j = m - (i + j) := by lia
-  rw [appellKernelCoefficient, ite_eq_left hij, risingFactorial_neg_natCast]
-  calc
-    _ = ((-1 : ℝ) ^ m * (-1 : ℝ) ^ m * (-1 : ℝ) ^ (i + j)) *
-          (m.descFactorial (i + j) : ℝ) *
-          risingFactorial ((m : ℝ) + c + d - 1 + δ) (i + j) /
-            (risingFactorial c i * risingFactorial d j * i.factorial * j.factorial) *
-          (xi ^ m * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j) := by ring
-    _ = ((-1 : ℝ) ^ m * (-1 : ℝ) ^ m * (-1 : ℝ) ^ (i + j)) *
-          (m.descFactorial (i + j) : ℝ) *
-          risingFactorial ((m : ℝ) + c + d - 1 + δ) (i + j) /
-            (risingFactorial c i * risingFactorial d j * i.factorial * j.factorial) *
-          ((-1 : ℝ) ^ (i + j) * U ^ i * V ^ j * xi ^ (m - i - j)) := by
-      rw [hxi_coordinates]
-    _ = summand m δ c d U V i j * xi ^ (m - i - j) := by
-      unfold summand
-      rw [hsub, hratio]
-      ring_nf
-      rw [show (-1 : ℝ) ^ (m * 2) = 1 by
-            rw [Nat.mul_comm, pow_mul]
-            norm_num,
-        show (-1 : ℝ) ^ (i * 2) = 1 by
-            rw [Nat.mul_comm, pow_mul]
-            norm_num,
-        show (-1 : ℝ) ^ (j * 2) = 1 by
-            rw [Nat.mul_comm, pow_mul]
-            norm_num]
-      ring
+  rw [appellKernelCoefficient, ite_eq_left hij, risingFactorial_neg_natCast, summand, hsub,
+    hratio, show ∀ p X : ℝ, p * xi ^ m * X * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j =
+      p * X * (xi ^ m * (r * z) ^ i * ((1 - r) * (1 - z)) ^ j) from fun p X => by ring, hc, ← hsub]
+  ring_nf
+  simp only [mul_comm _ (2 : ℕ), pow_mul, neg_one_sq, one_pow]
+  ring
 
 /-! ## Jacobi transport of the finite Appell kernel
 

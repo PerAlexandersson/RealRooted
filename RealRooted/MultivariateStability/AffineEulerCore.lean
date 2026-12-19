@@ -341,29 +341,6 @@ theorem MvRealStable.eval_coordinateWronskian_directionalPDeriv_plucker
       hnn hhom hd
   dsimp only at hpencils
   intro i x
-  have hexpand :
-      MvPolynomial.coordinateWronskian
-          (MvPolynomial.rename some D + MvPolynomial.X none *
-            MvPolynomial.rename some E)
-          (MvPolynomial.rename some H + MvPolynomial.X none *
-            MvPolynomial.rename some D) (some i) =
-        MvPolynomial.rename some
-            (MvPolynomial.coordinateWronskian D H i) +
-          MvPolynomial.X none * MvPolynomial.rename some
-            (MvPolynomial.coordinateWronskian E H i) +
-          MvPolynomial.X none ^ 2 * MvPolynomial.rename some
-            (MvPolynomial.coordinateWronskian E D i) := by
-    rw [MvPolynomial.coordinateWronskian_add_X_mul_add_X_mul_of_ne
-      _ _ _ _ (some i) none (Option.some_ne_none i)]
-    rw [MvPolynomial.coordinateWronskian_rename some
-        (Option.some_injective σ) D H i,
-      MvPolynomial.coordinateWronskian_rename some
-        (Option.some_injective σ) D D i,
-      MvPolynomial.coordinateWronskian_rename some
-        (Option.some_injective σ) E H i,
-      MvPolynomial.coordinateWronskian_rename some
-        (Option.some_injective σ) E D i]
-    simp
   have hscalar : ∀ t : Real,
       0 ≤ MvPolynomial.eval x
             (MvPolynomial.coordinateWronskian E D i) * (t * t) +
@@ -372,18 +349,14 @@ theorem MvRealStable.eval_coordinateWronskian_directionalPDeriv_plucker
           MvPolynomial.eval x
             (MvPolynomial.coordinateWronskian D H i) := by
     intro t
-    let y : Option σ → Real := fun o => o.elim t x
-    have ht := hpencils i y
-    rw [hexpand] at ht
-    simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
-      MvPolynomial.eval_X, MvPolynomial.eval_pow,
+    have ht := hpencils i fun o => o.elim t x
+    rw [MvPolynomial.coordinateWronskian_add_X_mul_add_X_mul_of_ne _ _ _ _ (some i) none
+      (Option.some_ne_none i)] at ht
+    simp only [MvPolynomial.coordinateWronskian_rename _ (Option.some_injective σ),
+      MvPolynomial.eval_add, MvPolynomial.eval_mul, MvPolynomial.eval_X, MvPolynomial.eval_pow,
       MvPolynomial.eval_rename] at ht
-    have hy : y ∘ some = x := by funext j; simp [y]
-    have hynone : y none = t := by simp [y]
-    rw [hy, hynone] at ht
-    simpa [pow_two, mul_comm, add_comm, add_left_comm, add_assoc] using ht
-  have hdisc := discrim_le_zero hscalar
-  simpa [discrim] using hdisc
+    simpa [Function.comp_def, pow_two, mul_comm, add_comm, add_left_comm, add_assoc] using ht
+  simpa [discrim] using discrim_le_zero hscalar
 
 /-- A positive-degree homogeneous stable polynomial with nonnegative
 coefficients gives an oriented affine Euler core after dehomogenization. -/

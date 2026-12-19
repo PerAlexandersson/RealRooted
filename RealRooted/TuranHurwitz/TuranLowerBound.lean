@@ -82,8 +82,7 @@ theorem family_turan_norm_lower_of_tau_eq_zero {c : Parameters} (hc : c.Admissib
   have hdeq : normalizedExponent c = d := by simp [normalizedExponent, ht, d]
   have hh := normalizedOffset_mem_Icc hc ha hden
   rw [hdeq] at hh
-  have hnormv : ‖(v : ℂ)‖ = v := by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith)]
+  have hnormv : ‖(v : ℂ)‖ = v := Complex.norm_of_nonneg (by linarith)
   have hscale : normalizationScale c (1 - (c.lam : ℂ)) = (s : ℂ) := by
     simp [normalizationScale, ht, s]
   have harg : normalizationArgument c (1 - (c.lam : ℂ)) = (v : ℂ) := by
@@ -92,46 +91,32 @@ theorem family_turan_norm_lower_of_tau_eq_zero {c : Parameters} (hc : c.Admissib
     dsimp [v, s]
     push_cast
     field_simp [Complex.ofReal_ne_zero.mpr ha.ne']
-  have hscaleNe : normalizationScale c (1 - (c.lam : ℂ)) ≠ 0 := by
-    rw [hscale]
-    exact Complex.ofReal_ne_zero.mpr hs.ne'
-  rw [aeval_family_turan_normalization c ha.ne' hden.ne' _ hscaleNe,
+  rw [aeval_family_turan_normalization c ha.ne' hden.ne' _
+      (by rw [hscale]; exact Complex.ofReal_ne_zero.mpr hs.ne'),
     hscale, harg, hdeq, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos hs]
   have hbase := normalized_turan_norm_lower hd hh.1 hh.2 m n
     (u := (v : ℂ)) (by rw [hnormv]; exact hv)
   rw [hnormv] at hbase
-  have hprod : d * (v - 1) = (c.b₁ + c.b₂) / s := by
-    dsimp [d, v]
-    field_simp
-    ring
-  have hsmall : c.b₂ / s ≤ d * (v - 1) := by rw [hprod]; gcongr; linarith
-  have hR : (c.b₂ / s) ^ m ≤ d ^ m * (v - 1) ^ m := by
-    rw [← mul_pow]
-    exact pow_le_pow_left₀ (div_nonneg hb₂.le hs.le) hsmall m
-  have hG : (2 * c.b₂ / s) ^ n ≤ (2 * d) ^ n * (v - 1) ^ n := by
-    rw [← mul_pow]
-    apply pow_le_pow_left₀ (by positivity)
-    convert mul_le_mul_of_nonneg_left hsmall (show (0 : ℝ) ≤ 2 by norm_num) using 1 <;> ring
+  have hsmall : c.b₂ / s ≤ d * (v - 1) := by
+    have : d * (v - 1) = c.b₂ / s + c.b₁ / s := by
+      dsimp [d, v]
+      field_simp
+      ring
+    linarith [div_pos hb hs]
   have hfac : 0 < ((2 * n).factorial : ℝ) := by exact_mod_cast Nat.factorial_pos _
-  have hlower : ((c.b₂ / s) ^ m) ^ 2 *
-      ((2 * c.b₂ / s) ^ n / ((2 * n).factorial : ℝ)) ≤
-      ‖Polynomial.aeval (v : ℂ)
-        (turan m n (normalized d (normalizedOffset c)))‖ := by
-    apply le_trans _ hbase
-    apply mul_le_mul (pow_le_pow_left₀ (by positivity) hR 2)
-    · simpa only [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using
-        div_le_div_of_nonneg_right hG hfac.le
-    · positivity
-    · positivity
-  apply le_trans _ (mul_le_mul_of_nonneg_left hlower (pow_nonneg hs.le _))
-  apply le_of_eq
-  have hidentity : s ^ (2 * m + 2 * n) *
-      (((c.b₂ / s) ^ m) ^ 2 * ((2 * c.b₂ / s) ^ n / ((2 * n).factorial : ℝ))) =
-      c.a₁ ^ n * c.b₂ ^ (2 * m + n) / ((2 * n).factorial : ℝ) := by
-    dsimp [s]
-    simp only [div_pow, mul_pow, pow_add, pow_mul']
-    field_simp [ha.ne', hfac.ne']
-  exact hidentity.symm
+  have h2 : 2 * c.b₂ / s ≤ 2 * d * (v - 1) := by
+    rw [mul_assoc, mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left hsmall zero_le_two
+  have hlower : ((c.b₂ / s) ^ m) ^ 2 * ((2 * c.b₂ / s) ^ n / ((2 * n).factorial : ℝ)) ≤
+      ‖Polynomial.aeval (v : ℂ) (turan m n (normalized d (normalizedOffset c)))‖ :=
+    calc _ ≤ ((d * (v - 1)) ^ m) ^ 2 * ((2 * d * (v - 1)) ^ n / ((2 * n).factorial : ℝ)) := by
+          gcongr
+      _ = _ := by simp only [mul_pow]; ring
+      _ ≤ _ := hbase
+  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left hlower (pow_nonneg hs.le _))
+  dsimp [s]
+  simp only [div_pow, mul_pow, pow_add, pow_mul']
+  field_simp [ha.ne', hfac.ne']
 
 end RealRooted.TuranHurwitz

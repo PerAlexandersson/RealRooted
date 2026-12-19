@@ -528,13 +528,11 @@ private theorem ferrersLastOneContribution_eq_expansion {n : ℕ}
   classical
   have h1 : ferrersLastOneContribution A =
       ∑ π : Equiv.Perm (Fin (n + 1)),
-        MvPolynomial.C (A (π (Fin.last n)) (Fin.last n)) *
-          ferrersPermutationTerm A π := by
+        MvPolynomial.C (A (π (Fin.last n)) (Fin.last n)) * ferrersPermutationTerm A π := by
     unfold ferrersLastOneContribution
     rw [Finset.sum_filter]
     refine Finset.sum_congr rfl fun π _ => ?_
-    rcases hA.1 (π (Fin.last n)) (Fin.last n) with h | h <;>
-      simp [h]
+    rcases hA.1 (π (Fin.last n)) (Fin.last n) with h | h <;> simp [h]
   rw [h1, ← ((Equiv.permCongr finSuccEquivLast).trans
     Equiv.Perm.decomposeOption).symm.sum_comp, Fintype.sum_prod_type,
     Finset.mul_sum, Finset.sum_comm]
@@ -542,39 +540,27 @@ private theorem ferrersLastOneContribution_eq_expansion {n : ℕ}
   rw [Fintype.sum_option]
   set e := (finSuccEquivLast.permCongr.trans
     (Equiv.Perm.decomposeOption (α := Fin n))).symm with he
-  have he_last : ∀ p,
-      e (p, σ) (Fin.last n) = finSuccEquivLast.symm p := by
-    intro p; simp [he]
-  have he_cs : ∀ p x,
-      e (p, σ) x.castSucc =
-        finSuccEquivLast.symm (Equiv.swap none p (some (σ x))) := by
-    intro p x; simp [he]
-  have hF1 : ∀ j, A (Fin.last n) j = 0 := by
-    intro j
-    have hle := hA.2.2 (Fin.last n) j (Fin.last n) (Fin.le_last _)
-    rcases hA.1 (Fin.last n) j with h | h
-    · exact h
-    · linarith
+  have he_last : ∀ p, e (p, σ) (Fin.last n) = finSuccEquivLast.symm p := fun p => by simp [he]
+  have he_cs : ∀ p x, e (p, σ) x.castSucc =
+      finSuccEquivLast.symm (Equiv.swap none p (some (σ x))) := fun p x => by simp [he]
+  have hF1 : ∀ j, A (Fin.last n) j = 0 := fun j =>
+    (hA.1 (Fin.last n) j).resolve_right fun h => by
+      linarith [hA.2.2 (Fin.last n) j (Fin.last n) (Fin.le_last _)]
   rw [he_last, finSuccEquivLast_symm_none, hcorner, map_zero,
     zero_mul, zero_add, ← (Equiv.sum_comp σ _), Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
-  rw [he_last, finSuccEquivLast_symm_some]
   unfold ferrersPermutationTerm
-  rw [Fin.prod_univ_castSucc, he_last, finSuccEquivLast_symm_some,
-    ← Finset.mul_prod_erase _ _ (Finset.mem_univ q)]
-  rw [he_cs, Equiv.swap_apply_right, finSuccEquivLast_symm_none, hF1]
-  rw [Finset.prod_congr rfl (g := fun j =>
-    MvPolynomial.C (A (σ j).castSucc j.castSucc) *
-        MvPolynomial.X (Sum.inr j.castSucc) +
-      MvPolynomial.C (1 - A (σ j).castSucc j.castSucc) *
-        MvPolynomial.X (Sum.inl (σ j).castSucc)) ?_]
-  · rcases hA.1 (σ q).castSucc (Fin.last n) with h | h <;>
-      simp [h]
-    ring
-  · intro x hx
+  rw [he_last, finSuccEquivLast_symm_some, Fin.prod_univ_castSucc, he_last,
+    finSuccEquivLast_symm_some, ← Finset.mul_prod_erase _ _ (Finset.mem_univ q), he_cs,
+    Equiv.swap_apply_right, finSuccEquivLast_symm_none, hF1]
+  rw [Finset.prod_congr rfl fun x hx => ?_]
+  rotate_left 2
+  · rename_i x hx
     have hxq : σ x ≠ σ q := by intro h; simp [σ.injective h] at hx
-    rw [he_cs, Equiv.swap_apply_of_ne_of_ne (by simp)
-      (by simpa using hxq), finSuccEquivLast_symm_some]
+    rw [he_cs, Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using hxq),
+      finSuccEquivLast_symm_some]
+  · rcases hA.1 (σ q).castSucc (Fin.last n) with h | h <;> simp [h]
+    ring
 
 /-- The one terms in the last column form the marked-derivative half of the
 Ferrers deletion recurrence. Its formal permutation
