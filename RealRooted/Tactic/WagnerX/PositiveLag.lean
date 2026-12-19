@@ -140,50 +140,16 @@ theorem natDegree_pos_X_lag_combo_sequence {P : Nat → ℝ[X]}
       | m + 2 =>
           obtain ⟨hdeg1, hpos1⟩ := ih (m + 1) (by lia)
           obtain ⟨hdeg0, hpos0⟩ := ih m (by lia)
-          have hhead_deg :
-              (C (a m) * P (m + 1)).natDegree = d + (m + 1) / 2 := by
-            rw [natDegree_C_mul (ne_of_gt (ha m)), hdeg1]
-          have hhead_pos : HasPosLeadingCoeff (C (a m) * P (m + 1)) :=
-            hasPosLeadingCoeff_C_mul (ha m) hpos1
-          have hCX_ne : C (c m) * X ≠ 0 :=
-            mul_ne_zero (by simpa using ne_of_gt (hc m)) X_ne_zero
-          have hCX_deg : (C (c m) * X).natDegree = 1 := by
-            rw [natDegree_C_mul (ne_of_gt (hc m)), natDegree_X]
-          have hlag_deg :
-              ((C (c m) * X) * P m).natDegree = d + m / 2 + 1 := by
-            rw [natDegree_mul hCX_ne hpos0.ne_zero, hCX_deg, hdeg0]
-            lia
-          have hlag_pos : HasPosLeadingCoeff ((C (c m) * X) * P m) := by
+          have hlag : HasPosLeadingCoeff ((C (c m) * X) * P m) := by
             rw [mul_assoc]
             exact hasPosLeadingCoeff_C_mul (hc m) hpos0.X_mul
-          rcases (by lia :
-              d + (m + 1) / 2 < d + m / 2 + 1 ∨
-                d + (m + 1) / 2 = d + m / 2 + 1) with hlt | heq
-          · have hdlt :
-                (C (a m) * P (m + 1)).natDegree <
-                  ((C (c m) * X) * P m).natDegree := by
-              rwa [hhead_deg, hlag_deg]
-            refine ⟨?_, ?_⟩
-            · rw [hrec m,
-                Polynomial.natDegree_add_eq_right_of_natDegree_lt
-                  hdlt,
-                hlag_deg]
-              lia
-            · rw [hrec m]
-              exact hasPosLeadingCoeff_add_of_natDegree_lt_right hdlt hlag_pos
-          · have hdeq :
-                (C (a m) * P (m + 1)).natDegree =
-                  ((C (c m) * X) * P m).natDegree := by
-              rwa [hhead_deg, hlag_deg]
-            refine ⟨?_, ?_⟩
-            · rw [hrec m,
-                natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff
-                  hdeq hhead_pos hlag_pos,
-                hhead_deg]
-              lia
-            · rw [hrec m]
-              exact hasPosLeadingCoeff_add_of_same_natDegree
-                hdeq hhead_pos hlag_pos
+          obtain ⟨hp, hd⟩ :=
+            (hasPosLeadingCoeff_C_mul (ha m) hpos1).add_and_natDegree hlag
+          rw [hrec m]
+          refine ⟨?_, hp⟩
+          rw [hd, mul_assoc, natDegree_C_mul (ha m).ne', natDegree_C_mul (hc m).ne',
+            natDegree_X_mul hpos0.ne_zero, hdeg0, hdeg1]
+          lia
 
 /-- Degree profile for a positive scalar-current, positive `X`-lag sequence
 whose second base row has degree one more than its first.

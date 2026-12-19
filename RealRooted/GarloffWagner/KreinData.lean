@@ -189,57 +189,28 @@ theorem fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted
       (X - C u) ^ (g.rootMultiplicity u) ∣
         h - weightedSum (roots.map fun v => (a v, q v)) := by
   induction roots generalizing h with
-  | nil =>
-      simp
+  | nil => simp
   | cons x xs ih =>
       intro u hu
-      have hx_not_mem : x ∉ xs := (List.nodup_cons.mp hnodup).1
-      have hxs_nodup : xs.Nodup := (List.nodup_cons.mp hnodup).2
+      obtain ⟨hx_not_mem, hxs_nodup⟩ := List.nodup_cons.mp hnodup
+      have hne (v : ℝ) (hv : v ∈ xs) : v ≠ x :=
+        fun hvx => hx_not_mem (by simpa [hvx] using hv)
       rcases List.mem_cons.mp hu with hux | hu_xs
       · subst u
-        have hdvd_x :
-            (X - C x) ^ (g.rootMultiplicity x) ∣ h - C (a x) * q x :=
-          hgain x (by simp)
-        have htail_factor :
-            ∀ ap ∈ xs.map fun v => (a v, q v),
-              ∃ y : ℝ, g = (X - C y) * ap.2 ∧ x ≠ y := by
-          intro ap hap
+        convert fullRootMultiplicity_dvd_sub_weightedSum_deletedSummands_of_forall_ne hg0
+          (hgain x (by simp)) ?_ using 1
+        · simp [weightedSum_cons]
+          ring_nf
+        · intro ap hap
           rcases List.mem_map.mp hap with ⟨y, hy, rfl⟩
-          have hxy : x ≠ y := by exact fun hxy => hx_not_mem (by simpa [hxy] using hy)
-          exact ⟨y, hfactor y (by simp [hy]), hxy⟩
-        have htail_dvd :
-            (X - C x) ^ (g.rootMultiplicity x) ∣
-              (h - C (a x) * q x) - weightedSum (xs.map fun v => (a v, q v)) :=
-          fullRootMultiplicity_dvd_sub_weightedSum_deletedSummands_of_forall_ne
-            hg0 hdvd_x htail_factor
-        convert htail_dvd using 1
-        simp [weightedSum_cons]
-        ring_nf
-      · have hfactor_tail : ∀ v ∈ xs, g = (X - C v) * q v :=
-          fun v hv => hfactor v (by simp [hv])
-        have hgain_tail : ∀ v ∈ xs,
-            (X - C v) ^ (g.rootMultiplicity v) ∣
-              (h - C (a x) * q x) - C (a v) * q v := by
-          intro v hv
-          have hdvd_v :
-              (X - C v) ^ (g.rootMultiplicity v) ∣ h - C (a v) * q v :=
-            hgain v (by simp [hv])
-          have hvx : v ≠ x := by exact fun hvx => hx_not_mem (by simpa [hvx] using hv)
-          have hpres :
-              (X - C v) ^ (g.rootMultiplicity v) ∣
-                (h - C (a v) * q v) - C (a x) * q x :=
-            fullRootMultiplicity_dvd_sub_kreinDeletedSummand_of_ne
-              hdvd_v hg0 (hfactor x (by simp)) hvx
-          convert hpres using 1
+          exact ⟨y, hfactor y (by simp [hy]), (hne y hy).symm⟩
+      · convert ih (h := h - C (a x) * q x) hxs_nodup (fun v hv => hfactor v (by simp [hv]))
+          (fun v hv => ?_) u hu_xs using 1
+        · simp [weightedSum_cons]
+          ring_nf
+        · convert fullRootMultiplicity_dvd_sub_kreinDeletedSummand_of_ne
+            (hgain v (by simp [hv])) hg0 (hfactor x (by simp)) (hne v hv) using 1
           ring
-        have htail_dvd :
-            (X - C u) ^ (g.rootMultiplicity u) ∣
-              (h - C (a x) * q x) -
-                weightedSum (xs.map fun v => (a v, q v)) :=
-          ih hxs_nodup hfactor_tail hgain_tail u hu_xs
-        convert htail_dvd using 1
-        simp [weightedSum_cons]
-        ring_nf
 
 /-- If a residual is divisible by every full root power of a splitting
 polynomial `g`, then it is divisible by `g`. -/

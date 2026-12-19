@@ -266,8 +266,7 @@ theorem exists_ball_tendstoUniformlyOn_hessenberg_residue {ι : Type*}
         (u t * (Q - C t * X).derivative.eval (u t))⁻¹)
       (fun _ => (0 : ℂ)) atTop (ball t₀ δ) := by
   classical
-  obtain ⟨r, hr, z, hz0, hza, hzi, hzf⟩ :=
-    exists_ball_hessenberg_roots Q hQ hdeg s w t₀ a hinj hf
+  obtain ⟨r, hr, z, hz0, hza, hzi, hzf⟩ := exists_ball_hessenberg_roots Q hQ hdeg s w t₀ a hinj hf
   have hzroot (t : ℂ) (ht : t ∈ ball t₀ r) (k : ι) (hk : k ∈ s) :=
     roots_of_factorization Q hQ s (fun k => z k t) t a (hzi t ht) (hzf t ht) hk
   have hn (t : ℂ) (ht : t ∈ ball t₀ r) (k : ι) (hk : k ∈ s) : z k t ≠ 0 :=
@@ -275,47 +274,35 @@ theorem exists_ball_tendstoUniformlyOn_hessenberg_residue {ι : Type*}
   have heq := eventually_eq_hessenberg_branch Q hQ s z hr hza hzi hzf hi u hu
     (hu0.trans (hz0 i hi).symm) hroot
   let α (k : ι) (t : ℂ) := -(z k t * (Q - C t * X).derivative.eval (z k t))⁻¹
+  have hb : t₀ ∈ ball t₀ r := mem_ball_self hr
+  have hks (k : ι) (hk : k ∈ s.erase i) : k ∈ s := Finset.mem_of_mem_erase hk
   obtain ⟨ρ, hρ, htail⟩ := Complex.exists_ball_tendstoUniformlyOn_sum_mul_pow_zero
     (s.erase i) α (fun k t => u t * (z k t)⁻¹)
-    (fun k hk => (analyticAt_residue Q
-      (hza k (Finset.mem_of_mem_erase hk) t₀ (mem_ball_self hr))
-      (hn _ (mem_ball_self hr) k (Finset.mem_of_mem_erase hk))
-      (hzroot _ (mem_ball_self hr) k (Finset.mem_of_mem_erase hk)).2).continuousAt)
-    (fun k hk => hu.mul ((hza k (Finset.mem_of_mem_erase hk) t₀
-      (mem_ball_self hr)).continuousAt.inv₀
-      (hn _ (mem_ball_self hr) k (Finset.mem_of_mem_erase hk))))
+    (fun k hk => (analyticAt_residue Q (hza k (hks k hk) t₀ hb) (hn _ hb k (hks k hk))
+      (hzroot _ hb k (hks k hk)).2).continuousAt)
+    (fun k hk => hu.mul ((hza k (hks k hk) t₀ hb).continuousAt.inv₀ (hn _ hb k (hks k hk))))
     (fun k hk => by
-      rw [norm_mul, norm_inv, hu0, hz0 k (Finset.mem_of_mem_erase hk), ← div_eq_mul_inv]
-      exact (div_lt_one (norm_pos_iff.mpr (by
-        simpa only [hz0 k (Finset.mem_of_mem_erase hk)] using
-          hn _ (mem_ball_self hr) k (Finset.mem_of_mem_erase hk)))).mpr
-        (hmin k (Finset.mem_of_mem_erase hk) (Finset.ne_of_mem_erase hk)))
+      rw [norm_mul, norm_inv, hu0, hz0 k (hks k hk), ← div_eq_mul_inv]
+      refine (div_lt_one (norm_pos_iff.mpr ?_)).mpr
+        (hmin k (hks k hk) (Finset.ne_of_mem_erase hk))
+      simpa only [hz0 k (hks k hk)] using hn _ hb k (hks k hk))
   obtain ⟨σ, hσ, hσeq⟩ := Metric.mem_nhds_iff.mp heq
   refine ⟨min r (min ρ σ), lt_min hr (lt_min hρ hσ), ?_⟩
   apply (htail.mono (ball_subset_ball (le_trans (min_le_right _ _) (min_le_left _ _)))).congr
-  exact Filter.Eventually.of_forall fun n t ht => by
-    have htr := ball_subset_ball (min_le_left r (min ρ σ)) ht
-    have hts := ball_subset_ball (le_trans (min_le_right r (min ρ σ)) (min_le_right ρ σ)) ht
-    have hui : u t = z i t := hσeq hts
-    dsimp only
-    rw [eval_charpoly_hessenbergSymbol_eq_sum Q hQ t s (fun k => z k t)
-      ⟨i, hi⟩ (hzi t htr) a (hzf t htr)]
-    have he := Finset.sum_erase_add s (fun k => α k t * ((z k t)⁻¹) ^ n) hi
-    have hp : (z i t)⁻¹ ^ n * u t ^ n = 1 := by
-      rw [← mul_pow, hui, inv_mul_cancel₀ (hn t htr i hi), one_pow]
-    change (∑ k ∈ s.erase i, α k t * (u t * (z k t)⁻¹) ^ n) = _
-    have hsum : (∑ k ∈ s.erase i, α k t * (u t * (z k t)⁻¹) ^ n) =
-        (∑ k ∈ s.erase i, α k t * (z k t)⁻¹ ^ n) * u t ^ n := by
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [mul_pow]
-      ring
-    rw [hsum]
-    change _ = (∑ k ∈ s, α k t * (z k t)⁻¹ ^ n) * u t ^ n + _
-    rw [← he, add_mul, mul_assoc, hp, mul_one, hui]
-    dsimp only [α]
+  refine Filter.Eventually.of_forall fun n t ht => ?_
+  have htr := ball_subset_ball (min_le_left r (min ρ σ)) ht
+  have hui : u t = z i t := hσeq (ball_subset_ball ((min_le_right _ _).trans (min_le_right _ _)) ht)
+  dsimp only
+  rw [eval_charpoly_hessenbergSymbol_eq_sum Q hQ t s _ ⟨i, hi⟩ (hzi t htr) a (hzf t htr)]
+  change (∑ k ∈ s.erase i, α k t * (u t * (z k t)⁻¹) ^ n) =
+    (∑ k ∈ s, α k t * (z k t)⁻¹ ^ n) * u t ^ n + _
+  have h0 : α i t * (z i t)⁻¹ ^ n * u t ^ n +
+      (u t * (Q - C t * X).derivative.eval (u t))⁻¹ = 0 := by
+    rw [mul_assoc, ← mul_pow, hui, inv_mul_cancel₀ (hn t htr i hi), one_pow, mul_one]
+    simp only [α, ← hui]
     ring
+  rw [← Finset.sum_erase_add s _ hi, add_mul, Finset.sum_mul, add_assoc, h0, add_zero]
+  exact Finset.sum_congr rfl fun k _ => by rw [mul_pow]; ring
 
 /-- A smallest-modulus tie among a complete set of simple analytic inverse branches gives a
 liminf limit of zeros of the actual Toeplitz characteristic polynomials. Any number of roots

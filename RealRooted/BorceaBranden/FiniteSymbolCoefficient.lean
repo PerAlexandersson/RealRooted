@@ -60,59 +60,30 @@ private theorem foldl_pderiv_indicator_monomial
         MvPolynomial.monomial
           (Finsupp.indicator (t \ l.toFinset) (fun _ _ => 1)) c
       else 0 := by
-  have foldl_zero (u : List sigma) :
-      u.foldl (fun Q i => MvPolynomial.pderiv i Q)
-          (0 : MvPolynomial sigma R) = 0 := by
-    induction u with
-    | nil => rfl
-    | cons i u ih =>
-        rw [List.foldl_cons]
-        simpa using ih
   induction l generalizing t c with
-  | nil =>
-      have hempty : t \ (∅ : Finset sigma) = t := by
-        ext i
-        simp
-      rw [List.toFinset_nil, hempty, ite_eq_left (by simp)]
-      rfl
+  | nil => rw [List.toFinset_nil, Finset.sdiff_empty]; simp
   | cons x l ih =>
-      have hxl : x ∉ l := List.nodup_cons.mp hl |>.1
-      have hlnodup : l.Nodup := List.nodup_cons.mp hl |>.2
+      have hxl : x ∉ l := (List.nodup_cons.mp hl).1
       rw [List.foldl_cons, MvPolynomial.pderiv_monomial]
       by_cases hxt : x ∈ t
       · have hexponent :
             Finsupp.indicator t (fun _ _ => 1) - Finsupp.single x 1 =
               Finsupp.indicator (t.erase x) (fun _ _ => 1) := by
           ext i
-          by_cases hix : i = x
-          · subst i
-            simp [hxt]
-          · simp [hix]
+          by_cases hix : i = x <;> simp [hix, hxt]
         rw [Finsupp.indicator_of_mem hxt, hexponent, Nat.cast_one, mul_one,
-          ih hlnodup]
-        have hsubset :
-            l.toFinset ⊆ t.erase x ↔ (x :: l).toFinset ⊆ t := by
-          constructor
-          · intro h i hi
-            rcases (by simpa using hi : i = x ∨ i ∈ l.toFinset) with rfl | hil
-            · exact hxt
-            · exact (Finset.mem_erase.mp (h hil)).2
-          · intro h i hi
-            refine Finset.mem_erase.mpr ⟨?_, h (by simp [hi])⟩
-            intro hix
-            subst i
-            exact hxl (by simpa using hi)
-        have hset :
-            t.erase x \ l.toFinset = t \ (x :: l).toFinset := by
+          ih (List.nodup_cons.mp hl).2]
+        have hsubset : l.toFinset ⊆ t.erase x ↔ (x :: l).toFinset ⊆ t := by
+          simp only [Finset.subset_iff, List.mem_toFinset, Finset.mem_erase, List.mem_cons]
+          grind
+        have hset : t.erase x \ l.toFinset = t \ (x :: l).toFinset := by
           ext i
           simp [and_assoc, and_left_comm]
-        by_cases hlt : l.toFinset ⊆ t.erase x
-        · rw [ite_eq_left hlt, ite_eq_left (hsubset.mp hlt), hset]
-        · rw [ite_eq_right hlt, ite_eq_right (fun h => hlt (hsubset.mpr h))]
-      · rw [Finsupp.indicator_of_notMem hxt, Nat.cast_zero, mul_zero,
-          MvPolynomial.monomial_zero, foldl_zero]
-        rw [ite_eq_right]
-        exact fun h => hxt (h (by simp))
+        rw [hset]
+        simp only [hsubset]
+      · rw [Finsupp.indicator_of_notMem hxt, Nat.cast_zero, mul_zero, MvPolynomial.monomial_zero,
+          List.foldl_fixed' fun b => map_zero (MvPolynomial.pderiv b), eq_comm, ite_eq_right_iff]
+        exact fun h => (hxt (h (by simp))).elim
 
 /-- On squarefree basis monomials, `partial^s z^t` is `z^(t \ s)` when
 `s` is contained in `t`, and is zero otherwise. This is the coefficient

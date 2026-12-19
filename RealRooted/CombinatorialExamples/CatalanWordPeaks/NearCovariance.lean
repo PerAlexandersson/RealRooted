@@ -449,61 +449,48 @@ private theorem nearConjugate_loss_integral_lt {d : ℝ} {n : ℕ}
       ‖weighted n (fun t => nearAmplitude d t - nearConjugateRatio d t) s‖) /
         mass n < 3 / 20 := by
   let A : ℝ := 11
-  let B : ℝ := 1 + 11 * (n : ℝ) / 8
-  let C : ℝ := (n : ℝ) / 8
-  let p (s : ℝ) := A * (s ^ (1 : ℕ) * rayWeight n s) +
-    B * (s ^ (2 : ℕ) * rayWeight n s) + C * (s ^ (3 : ℕ) * rayWeight n s)
-  let f := fun s => nearAmplitude d s - nearConjugateRatio d s
-  let g := fun s => ‖weighted n f s‖
-  have hn0 : 0 < n := by lia
+  let p : ℝ → ℝ := (fun s => 11 * (s ^ (1 : ℕ) * rayWeight n s)) +
+    (fun s => (1 + 11 * (n : ℝ) / 8) * (s ^ (2 : ℕ) * rayWeight n s)) +
+    fun s => (n : ℝ) / 8 * (s ^ (3 : ℕ) * rayWeight n s)
+  let g := fun s => ‖weighted n (fun t => nearAmplitude d t - nearConjugateRatio d t) s‖
   have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
-  have hL : 2 ≤ (n : ℝ) * d :=
-    (by norm_num : (2 : ℝ) ≤ 150 * (1 / 2)).trans
-      (mul_le_mul hnR hdHalf (by norm_num) (by positivity))
-  have hM := mass_pos hn0
-  have hH : IntegrableOn (weighted n (nearAmplitude d)) (Ioi 0) :=
-    nearAmplitude_weighted_integrable hd hD hn0
-  have hc := conjugate_weighted_integrable hd hD hn hS
-  have hf : IntegrableOn g (Ioi 0) := (weighted_sub hH hc).norm
-  have h1 := (integrableOn_moment (n := n) (j := 1) (by norm_num; linarith)).const_mul A
-  have h2 := (integrableOn_moment (n := n) (j := 2) (by norm_num; linarith)).const_mul B
-  have h3 := (integrableOn_moment (n := n) (j := 3) (by norm_num; linarith)).const_mul C
-  have h12 : IntegrableOn (fun s => A * (s ^ (1 : ℕ) * rayWeight n s) +
-      B * (s ^ (2 : ℕ) * rayWeight n s)) (Ioi 0) := h1.add h2
-  have hP : IntegrableOn p (Ioi 0) := h12.add h3
+  have hf : IntegrableOn g (Ioi 0) :=
+    (weighted_sub (nearAmplitude_weighted_integrable hd hD (by lia))
+      (conjugate_weighted_integrable hd hD hn hS)).norm
+  have h1 := (integrableOn_moment (n := n) (j := 1) (by norm_num; linarith)).const_mul 11
+  have h2 := (integrableOn_moment (n := n) (j := 2) (by norm_num; linarith)).const_mul
+    (1 + 11 * (n : ℝ) / 8)
+  have h3 := (integrableOn_moment (n := n) (j := 3) (by norm_num; linarith)).const_mul
+    ((n : ℝ) / 8)
+  have hg (s : ℝ) (hs : 0 ≤ s) :
+      g s = rayWeight n s * ‖nearAmplitude d s - nearConjugateRatio d s‖ := by
+    simp only [g, weighted, norm_mul, norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (rayWeight_nonneg n hs)]
   have hPint : (∫ s in Ioi (0 : ℝ), p s) / mass n =
-      A * moment n 1 + B * moment n 2 + C * moment n 3 := by
-    change (∫ s in Ioi (0 : ℝ),
-      (fun t => A * (t ^ (1 : ℕ) * rayWeight n t) + B * (t ^ (2 : ℕ) * rayWeight n t)) s +
-      C * (s ^ (3 : ℕ) * rayWeight n s)) / mass n = _
-    rw [integral_add h12 h3, integral_add h1 h2, integral_const_mul, integral_const_mul,
+      11 * moment n 1 + (1 + 11 * (n : ℝ) / 8) * moment n 2 + (n : ℝ) / 8 * moment n 3 := by
+    simp only [p]
+    rw [integral_add' (h1.add h2) h3, integral_add' h1 h2, integral_const_mul, integral_const_mul,
       integral_const_mul, ← rawMoment, ← rawMoment, ← rawMoment]
     simp only [add_div, mul_div_assoc, moment]
-  have hloc (s : ℝ) (hs : s ∈ Ioc 0 (1 / 6)) : g s ≤ p s := by
-    simp only [g, weighted, norm_mul, norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (rayWeight_nonneg n hs.1.le)]
-    calc
-      _ ≤ rayWeight n s * (A * s + B * s ^ 2 + C * s ^ 3) :=
-        mul_le_mul_of_nonneg_left
-          (nearAmplitude_conjugate_error hd hD hdHalf hS hs.1.le hs.2) (rayWeight_nonneg n hs.1.le)
-      _ = p s := by simp only [p, pow_one]; ring
-  have htail (s : ℝ) (hs : s ∈ Ioi (1 / 6)) : g s ≤ affineTail n s := by
-    have hs' : 0 ≤ s := (by norm_num : (0 : ℝ) ≤ 1 / 6).trans hs.le
-    simp only [g, weighted, norm_mul, norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (rayWeight_nonneg n hs')]
-    exact (mul_le_mul_of_nonneg_left (nearConjugate_error_global hd hD hS hL hs')
-      (rayWeight_nonneg n hs')).trans_eq (mul_comm _ _)
-  have hgInt : (∫ s in Ioi (0 : ℝ), g s) / mass n < 3 / 20 := by
-    have hcInt := piecewise_upper_bound hf hP (affineTail_integrable hn)
-      (fun s hs => by
-        have hw := rayWeight_nonneg n hs.le
-        dsimp [p, A, B, C]
-        positivity) hloc htail
-    apply (div_le_div_of_nonneg_right hcInt hM.le).trans_lt
-    rw [add_div, hPint]
-    exact (add_lt_add_of_le_of_lt le_rfl (covariance_tail_integral_bound hn)).trans
-      (small_real_part_numeric hn)
-  exact hgInt
+  have hcInt := piecewise_upper_bound hf ((h1.add h2).add h3) (affineTail_integrable hn)
+    (fun s hs => by have := rayWeight_nonneg n hs.le; simp only [Pi.add_apply]; positivity)
+    (fun s hs => by
+      rw [hg s hs.1.le]
+      refine (mul_le_mul_of_nonneg_left
+        (nearAmplitude_conjugate_error hd hD hdHalf hS hs.1.le hs.2)
+        (rayWeight_nonneg n hs.1.le)).trans_eq ?_
+      simp only [Pi.add_apply, pow_one]
+      ring)
+    (fun s hs => by
+      have hs' : 0 ≤ s := (by norm_num : (0 : ℝ) ≤ 1 / 6).trans hs.le
+      rw [hg s hs']
+      exact (mul_le_mul_of_nonneg_left
+        (nearConjugate_error_global hd hD hS (by nlinarith) hs') (rayWeight_nonneg n hs')).trans_eq
+        (mul_comm _ _))
+  refine (div_le_div_of_nonneg_right hcInt (mass_pos (by lia : 0 < n)).le).trans_lt ?_
+  rw [add_div, hPint]
+  exact (add_lt_add_of_le_of_lt le_rfl (covariance_tail_integral_bound hn)).trans
+    (small_real_part_numeric hn)
 
 /-- The lower bound (10) on the actual near-ray mean in the small-angle sector. -/
 theorem nearMean_re_gt_seventeen_twentieths {d : ℝ} {n : ℕ}

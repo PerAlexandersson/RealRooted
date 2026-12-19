@@ -253,55 +253,32 @@ private theorem mixedEulerStep_nonneg_degree_leading
       P.natDegree = f.natDegree + 1 ∧
       P.leadingCoeff = ((n : ℝ) + 2 - f.natDegree) * f.leadingCoeff ∧
       HasPosLeadingCoeff P := by
-  dsimp
+  intro P
   have hgdeg : g.natDegree ≤ n := by lia
-  have hEf_nonneg : HasNonnegCoeffs (eulerInsertionStep 0 (n + 1) f) :=
-    hf.eulerInsertionStep (by norm_num) hfdeg
-  have hEg_nonneg : HasNonnegCoeffs (eulerInsertionStep 1 n g) :=
-    hg.eulerInsertionStep (by norm_num) hgdeg
-  have hP_nonneg : HasNonnegCoeffs
-      (eulerInsertionStep 0 (n + 1) f + C lam * eulerInsertionStep 1 n g) := by
-    intro i
-    simp only [coeff_add, coeff_C_mul]
-    exact add_nonneg (hEf_nonneg i) (mul_nonneg hlam.le (hEg_nonneg i))
-  have htop : 0 < ((n : ℝ) + 2 - f.natDegree) * f.leadingCoeff := by
-    have hcast : (f.natDegree : ℝ) ≤ n + 1 := by exact_mod_cast hfdeg
-    exact mul_pos (by linarith) hf_pos
-  have hcoeff :
-      (eulerInsertionStep 0 (n + 1) f + C lam * eulerInsertionStep 1 n g).coeff
-          (f.natDegree + 1) =
-        ((n : ℝ) + 2 - f.natDegree) * f.leadingCoeff := by
-    rw [coeff_add, coeff_C_mul, coeff_eulerInsertionStep_succ]
-    have hfzero : f.coeff (f.natDegree + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by lia)
-    have hEgdeg := (eulerInsertionStep_degree_pos (c := (1 : ℝ)) hgdeg hg_pos).1
-    have hEgzero :
-        (eulerInsertionStep 1 n g).coeff (f.natDegree + 1) = 0 := by
-      apply coeff_eq_zero_of_natDegree_lt
-      rw [hEgdeg, hdeg]
-      lia
-    rw [hfzero, hEgzero]
+  have hEg := (eulerInsertionStep_degree_pos (c := (1 : ℝ)) hgdeg hg_pos).1
+  have hcast : (f.natDegree : ℝ) ≤ n + 1 := by exact_mod_cast hfdeg
+  have htop : 0 < ((n : ℝ) + 2 - f.natDegree) * f.leadingCoeff :=
+    mul_pos (by linarith) hf_pos
+  have hcoeff : P.coeff (f.natDegree + 1) =
+      ((n : ℝ) + 2 - f.natDegree) * f.leadingCoeff := by
+    simp only [P]
+    rw [coeff_add, coeff_C_mul, coeff_eulerInsertionStep_succ,
+      coeff_eq_zero_of_natDegree_lt (p := f) (by lia),
+      coeff_eq_zero_of_natDegree_lt (p := eulerInsertionStep 1 n g) (by lia)]
     simp only [mul_zero, add_zero, zero_add]
-    change
-      (((n + 1 : ℕ) : ℝ) + 1 - f.natDegree) * f.leadingCoeff = _
+    change (((n + 1 : ℕ) : ℝ) + 1 - f.natDegree) * f.leadingCoeff = _
     push_cast
     ring
-  have hPdeg :
-      (eulerInsertionStep 0 (n + 1) f + C lam * eulerInsertionStep 1 n g).natDegree =
-        f.natDegree + 1 := by
-    apply natDegree_eq_of_le_of_coeff_ne_zero
-    · refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-      · exact natDegree_eulerInsertionStep_le 0 (n + 1) f
-      · exact (natDegree_C_mul_le lam _).trans <| by
-          rw [(eulerInsertionStep_degree_pos (c := (1 : ℝ)) hgdeg hg_pos).1, hdeg]
-          lia
-    · rw [hcoeff]
-      exact htop.ne'
-  have hlead :
-      (eulerInsertionStep 0 (n + 1) f + C lam * eulerInsertionStep 1 n g).leadingCoeff =
-        ((n : ℝ) + 2 - f.natDegree) * f.leadingCoeff := by
+  have hPdeg : P.natDegree = f.natDegree + 1 :=
+    natDegree_eq_of_le_of_coeff_ne_zero
+      ((natDegree_add_le _ _).trans (max_le (natDegree_eulerInsertionStep_le 0 (n + 1) f)
+        ((natDegree_C_mul_le lam _).trans (by lia)))) (by rw [hcoeff]; exact htop.ne')
+  have hlead : P.leadingCoeff = ((n : ℝ) + 2 - f.natDegree) * f.leadingCoeff := by
     rw [Polynomial.leadingCoeff, hPdeg, hcoeff]
-  exact ⟨hP_nonneg, hPdeg, hlead, by rw [HasPosLeadingCoeff, hlead]; exact htop⟩
+  refine ⟨fun i => ?_, hPdeg, hlead, by rw [HasPosLeadingCoeff, hlead]; exact htop⟩
+  rw [coeff_add, coeff_C_mul]
+  exact add_nonneg (hf.eulerInsertionStep (by norm_num) hfdeg i)
+    (mul_nonneg hlam.le (hg.eulerInsertionStep (by norm_num) hgdeg i))
 
 /-- At a root of the mixed input, its interlacing residue stays left of the Euler pole. -/
 private theorem mixedEulerStep_root_residue_bound
