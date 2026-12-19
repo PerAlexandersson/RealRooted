@@ -81,45 +81,30 @@ private theorem evenTop_odd_successor (n : ℕ) (hn : 2 ≤ n)
   have hrec' : g = C ((n + 1 : ℕ) : ℝ) * f + (1 - X) * f.derivative := by
     dsimp [f, g]
     simpa [add_comm] using hrec
-  have hupper : f.natDegree < n := evenTop_degree_lt_index n (by lia)
-  have hc : ((n + 1 : ℕ) : ℝ) ≠ (f.natDegree : ℝ) := by
-    exact ne_of_gt (by exact_mod_cast (lt_trans hupper (by lia : n < n + 1)))
+  have hlt : (f.natDegree : ℝ) < ((n + 1 : ℕ) : ℝ) := by
+    exact_mod_cast (evenTop_degree_lt_index n (by lia)).trans n.lt_succ_self
   have hstrict : RealRooted.StrictInterl g f := by
     rw [hrec']
-    apply RealRooted.strictInterl_affine_derivative'
-    · exact hgood.1
-    · exact hdegree
-    · exact evenTopDescentPolynomial_pos_leadingCoeff n
-    · intro r hr
-      exact le_of_lt (evenTop_roots_negative n r
-        (by simpa [f] using hr))
-    · exact_mod_cast (lt_trans hupper (by lia : n < n + 1))
+    exact RealRooted.strictInterl_affine_derivative' hgood.1 hdegree
+      (evenTopDescentPolynomial_pos_leadingCoeff n)
+      (fun r hr => (evenTop_roots_negative n r (by simpa [f] using hr)).le) hlt
   have hno : ∀ r : ℝ, ¬ (g.IsRoot r ∧ f.IsRoot r) := by
-    intro r ⟨hgr, hfr⟩
+    rintro r ⟨hgr, hfr⟩
     have heval := RealRooted.eval_affineDeriv_at_root hfr ((n + 1 : ℕ) : ℝ)
-    rw [← hrec'] at heval
+    rw [← hrec', hgr.eq_zero] at heval
     have hrneg : r < 0 := evenTop_roots_negative n r
       ((Polynomial.mem_roots (evenTopDescentPolynomial_ne_zero n)).mpr hfr)
-    have hder_ne := hgood.2.1.eval_derivative_ne_zero hfr
-    have hzero : g.eval r = 0 := hgr
-    rw [hzero] at heval
-    have : (1 - r) * f.derivative.eval r = 0 := heval.symm
-    rcases mul_eq_zero.mp this with hfac | hder
-    · have : 1 - r ≠ 0 := by linarith
-      exact this hfac
-    · exact hder_ne hder
+    exact (mul_eq_zero.mp heval.symm).elim (fun h => by linarith)
+      (hgood.2.1.eval_derivative_ne_zero hfr)
   have hpair : StrictlyAlternatingRoots g f := evenTop_alt_of_strict hstrict hno
-  refine ⟨?_, ?_, ?_⟩
-  · exact ⟨hstrict.1.2, hpair.2.1, evenTop_roots_negative (n + 1)⟩
-  · refine ⟨Or.inr hstrict, hpair.2.2.1, hpair.2.1, ?_⟩
-    intro r hr hgr
-    exact hno r ⟨
+  refine ⟨⟨hstrict.1.2, hpair.2.1, evenTop_roots_negative (n + 1)⟩,
+    ⟨Or.inr hstrict, hpair.2.2.1, hpair.2.1, fun r hr hgr => hno r ⟨
       (Polynomial.mem_roots (evenTopDescentPolynomial_ne_zero (n + 1))).mp hgr,
-      (Polynomial.mem_roots (evenTopDescentPolynomial_ne_zero n)).mp hr⟩
-  · change g.natDegree = f.natDegree
-    rw [hrec']
-    exact RealRooted.natDegree_affineDeriv (evenTopDescentPolynomial_ne_zero n)
-      hdegree hc
+      (Polynomial.mem_roots (evenTopDescentPolynomial_ne_zero n)).mp hr⟩⟩, ?_⟩
+  change g.natDegree = f.natDegree
+  rw [hrec']
+  exact RealRooted.natDegree_affineDeriv (evenTopDescentPolynomial_ne_zero n)
+    hdegree hlt.ne'
 
 /-- The even-rank quadratic recurrence raises degree when its top coefficient does not cancel. -/
 private lemma natDegree_evenTop_quadratic_step {f g : ℝ[X]} (n : ℕ) (hf : f ≠ 0)
