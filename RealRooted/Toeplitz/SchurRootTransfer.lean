@@ -51,44 +51,29 @@ theorem splits_of_schurGrid {p : ℝ[X]} {n : ℕ}
           Complex.I))) :
     p.natDegree = n ∧ p.Splits ∧ p.roots.Nodup ∧
       ∀ z ∈ p.roots, x 0 < z ∧ z < x (Fin.last n) := by
-  let q (i : Fin (n + 1)) : ℝ :=
-    (rectangularSchurQuotient n (a i) (c i)
-      (Complex.exp (((((i.val + 1 : ℕ) : ℝ) * Real.pi / (n + 2) : ℝ) : ℂ) * Complex.I))
-      (Complex.exp (((-(((i.val + 1 : ℕ) : ℝ) * Real.pi / (n + 2)) : ℝ) : ℂ) *
-        Complex.I))).re
-  have hs (i : Fin (n + 1)) :
-      0 < (-1 : ℝ) ^ (i.val + 2) * c i ^ (n + 2) * q i :=
-    rectangularSchurQuotient_grid_signed_pos n (i.val + 1) (a i) (c i)
-      (ha i) (hc i) (by lia) (by lia)
-  have he (i : Fin (n + 1)) : p.eval (x i) = scale i * q i := by
-    have h := congrArg Complex.re (heval i)
-    simpa [q, Complex.mul_re] using h
+  have key (i : Fin (n + 1)) : ∃ q : ℝ, p.eval (x i) = scale i * q ∧
+      0 < (-1 : ℝ) ^ (i.val + 2) * c i ^ (n + 2) * q :=
+    ⟨_, by simpa [Complex.mul_re] using congrArg Complex.re (heval i),
+      rectangularSchurQuotient_grid_signed_pos n (i.val + 1) (a i) (c i)
+        (ha i) (hc i) (by lia) (by lia)⟩
+  choose q he hs using key
   apply Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree x hx
   intro i
-  let ε : ℝ := (-1) ^ (i.val + 2)
-  have hε : ε ^ 2 = 1 := by
-    dsimp [ε]
-    rw [← pow_mul, mul_comm, pow_mul]
-    simp
-  have h1 : 0 < ε * c i.castSucc ^ (n + 2) * q i.castSucc := hs i.castSucc
+  obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ε = (-1) ^ (i.val + 2) := ⟨_, rfl⟩
+  have hε2 : ε ^ 2 = 1 := by rw [hε, ← pow_mul, mul_comm, pow_mul]; simp
+  have h1 : 0 < ε * c i.castSucc ^ (n + 2) * q i.castSucc := hε ▸ hs i.castSucc
   have h2 : 0 < -ε * c i.succ ^ (n + 2) * q i.succ := by
-    simpa [ε, pow_succ, mul_assoc] using hs i.succ
-  have hprod := mul_pos h1 h2
-  have hid :
-      (ε * c i.castSucc ^ (n + 2) * q i.castSucc) *
-        (-ε * c i.succ ^ (n + 2) * q i.succ) =
-      -(c i.castSucc * c i.succ) ^ (n + 2) * (q i.castSucc * q i.succ) := by
-    calc
-      _ = -ε ^ 2 * (c i.castSucc * c i.succ) ^ (n + 2) *
-          (q i.castSucc * q i.succ) := by rw [mul_pow]; ring
-      _ = _ := by rw [hε]; ring
-  rw [hid] at hprod
-  have hC : 0 < (c i.castSucc * c i.succ) ^ (n + 2) := pow_pos (hcc i) _
-  have hq : q i.castSucc * q i.succ < 0 := by nlinarith
+    simpa [hε, pow_succ, mul_assoc] using hs i.succ
+  have hC := pow_pos (hcc i) (n + 2)
+  have hq : q i.castSucc * q i.succ < 0 := by
+    have := mul_pos h1 h2
+    rw [show ε * c i.castSucc ^ (n + 2) * q i.castSucc * (-ε * c i.succ ^ (n + 2) * q i.succ) =
+      -(c i.castSucc * c i.succ) ^ (n + 2) * (q i.castSucc * q i.succ) by
+        rw [mul_pow]; linear_combination (-(c i.castSucc ^ (n + 2) * c i.succ ^ (n + 2) *
+          q i.castSucc * q i.succ)) * hε2] at this
+    nlinarith
   rw [he, he]
-  have ht := mul_neg_of_pos_of_neg (hscale i) hq
-  convert ht using 1
-  ring
+  linarith [mul_neg_of_pos_of_neg (hscale i) hq]
 
 /-- A continuous separated outer root and a monotone spectral parameter turn the
 Schur formula into simple real roots in every degree. The formula is an explicit

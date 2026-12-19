@@ -383,47 +383,33 @@ theorem IsInterlacingDiagram.of_five {n : ℕ} {T : Finset ℕ}
     (hcol : ∀ k, k ≤ n + 1 → Interl (top (n + 1) T k) (bot (n + 1) T k))
     (hdiag : Interl (top (n + 1) T n) (bot (n + 1) T 1)) :
     IsInterlacingDiagram (n + 1) T := by
-  have htm : ∀ k, k ≤ n + 1 → Interl (top (n + 1) T k) (mid (n + 1) T k) := fun k hk => by
+  have htmb : ∀ k, k ≤ n + 1 → Interl (top (n + 1) T k) (mid (n + 1) T k) ∧
+      Interl (mid (n + 1) T k) (bot (n + 1) T k) := fun k hk => by
     rw [mid_eq_top_add_bot]
-    exact interl_add_right_of_common_left_of_nonneg (Interl.refl (hsp k hk).1) (hcol k hk)
-      (nn_top _ _ _) (nn_bot _ _ _)
-  have hmb : ∀ k, k ≤ n + 1 → Interl (mid (n + 1) T k) (bot (n + 1) T k) := fun k hk => by
-    rw [mid_eq_top_add_bot]
-    exact interl_add_left_of_common_right_of_nonneg (hcol k hk) (Interl.refl (hsp k hk).2.2)
-      (nn_top _ _ _) (nn_bot _ _ _)
+    exact ⟨interl_add_right_of_common_left_of_nonneg (Interl.refl (hsp k hk).1) (hcol k hk)
+      (nn_top _ _ _) (nn_bot _ _ _), interl_add_left_of_common_right_of_nonneg (hcol k hk)
+      (Interl.refl (hsp k hk).2.2) (nn_top _ _ _) (nn_bot _ _ _)⟩
   have hend : Interl (top (n + 1) T 0) (bot (n + 1) T (n + 1)) := by
-    rw [top_zero_eq_mid_zero, bot_self_eq_mid_self]
-    exact hm 0 (n + 1) (by lia) le_rfl
-  refine ⟨ht, hm, hb, ?_, ?_, ?_, hmne, hsp⟩
-  · intro i j hij hj
-    by_cases hj0 : j = 0
-    · subst hj0
-      obtain rfl : i = 0 := by lia
-      exact htm 0 (by lia)
-    by_cases hi : i = n + 1
-    · rw [hi, top_self]
-      exact interl_zero_left _
-    · exact (path_col (n + 1) _ _ _ (fun k hk => htne k (by lia)) hmne hbne ht hm hb htm hmb
-        hend hij hj (by lia) (by lia)).1
-  · intro i j hij hj
-    by_cases hj0 : j = 0
-    · rw [hj0, bot_zero]
-      exact interl_zero_right _
-    by_cases hi : i = n + 1
+    simpa only [top_zero_eq_mid_zero, bot_self_eq_mid_self] using hm 0 (n + 1) (by lia) le_rfl
+  have hpc : ∀ i j, i ≤ j → j ≤ n + 1 → ¬(j = 0 ∨ i = n + 1) →
+      Interl (top (n + 1) T i) (mid (n + 1) T j) ∧ Interl (mid (n + 1) T i) (bot (n + 1) T j) :=
+    fun i j hij hj h => path_col (n + 1) _ _ _ (fun k hk => htne k (by lia)) hmne hbne ht hm hb
+      (fun k hk => (htmb k hk).1) (fun k hk => (htmb k hk).2) hend hij hj (by lia) (by lia)
+  refine ⟨ht, hm, hb, ?_, ?_, ?_, hmne, hsp⟩ <;> intro i j h1 h2 <;>
+    by_cases h : j = 0 ∨ i = n + 1
+  · rcases h with rfl | rfl
+    · obtain rfl : i = 0 := by lia
+      exact (htmb 0 (by lia)).1
+    · simp [top_self, interl_zero_left]
+  · exact (hpc i j h1 h2 h).1
+  · rcases h with rfl | rfl
+    · simp [bot_zero, interl_zero_right]
     · obtain rfl : j = n + 1 := by lia
-      rw [hi]
-      exact hmb _ le_rfl
-    · exact (path_col (n + 1) _ _ _ (fun k hk => htne k (by lia)) hmne hbne ht hm hb htm hmb
-        hend hij hj (by lia) (by lia)).2
-  · intro i j hi hj
-    by_cases hj0 : j = 0
-    · rw [hj0, bot_zero]
-      exact interl_zero_right _
-    by_cases hin : i = n + 1
-    · rw [hin, top_self]
-      exact interl_zero_left _
-    · exact path_diag n _ _ htne hbne (fun a c h1 h2 => ht a c h1 (by lia))
-        hb hdiag hend (by lia) (by lia) hj
+      exact (htmb _ le_rfl).2
+  · exact (hpc i j h1 h2 h).2
+  · rcases h with rfl | rfl <;> simp [bot_zero, top_self, interl_zero_left, interl_zero_right]
+  · exact path_diag n _ _ htne hbne (fun a c h1 h2 => ht a c h1 (by lia))
+      hb hdiag hend (by lia) (by lia) h2
 
 /-! ### The induction step -/
 

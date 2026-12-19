@@ -800,58 +800,25 @@ private lemma schurNext_coeff_interior (n k : ℕ) (hk : k + 2 ≤ n) :
   grind
 
 /-- The top two coefficients and coefficients above the degree satisfy the Schur update. -/
-private lemma schurNext_coeff_boundary (n k : ℕ) (hk : ¬ k + 2 ≤ n) :
+private theorem schurNext_coeff_boundary (n k : ℕ) (hk : ¬ k + 2 ≤ n) :
     (A111910Schur (n + 2)).coeff (k + 2) = (schurNext n).coeff (k + 2) := by
   unfold schurNext
   simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
     coeff_derivative, coeff_ofNat_mul]
-  have hcases :
-      k + 2 = n + 1 ∨ k + 2 = n + 2 ∨ n + 2 < k + 2 := by lia
-  rcases hcases with hnext | htop | habove
-  · have hn : n = k + 1 := by lia
-    subst n
-    have ht :
-        (A111910Schur (k + 3)).coeff (k + 2) =
-          ((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) + 1) *
-            (2 * ((k + 3 : ℕ) : ℝ) + 1) / 6 := by
-      simpa only [show k + 3 - 1 = k + 2 by lia] using
-        coeff_pred_A111910Schur (k + 3) (by lia)
-    have hq :
-        (A111910Schur (k + 2)).coeff (k + 1) =
-          ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1) *
-            (2 * ((k + 2 : ℕ) : ℝ) + 1) / 6 := by
-      simpa only [show k + 2 - 1 = k + 1 by lia] using
-        coeff_pred_A111910Schur (k + 2) (by lia)
-    have hr :
-        (A111910Schur (k + 1)).coeff k =
-          ((k + 1 : ℕ) : ℝ) * (((k + 1 : ℕ) : ℝ) + 1) *
-            (2 * ((k + 1 : ℕ) : ℝ) + 1) / 6 := by
-      simpa only [show k + 1 - 1 = k by lia] using
-        coeff_pred_A111910Schur (k + 1) (by lia)
-    rw [ht, coeff_self_A111910Schur, hq,
-      coeff_A111910Schur_eq_zero_of_lt (by lia : k + 1 < k + 2),
-      coeff_self_A111910Schur, hr]
-    have h₁ : ((k : ℝ) + 1) + 4 ≠ 0 := by positivity
-    have h₂ : 2 * ((k : ℝ) + 1) + 7 ≠ 0 := by positivity
+  have h₁ : (n : ℝ) + 4 ≠ 0 := by positivity
+  have h₂ : 2 * (n : ℝ) + 7 ≠ 0 := by positivity
+  rcases show k + 2 = n + 1 ∨ k + 2 = n + 2 ∨ n + 2 < k + 2 by lia with h | h | h
+  · obtain rfl : n = k + 1 := by lia
+    have ht := coeff_pred_A111910Schur (k + 3) (by lia)
+    have hq := coeff_pred_A111910Schur (k + 2) (by lia)
+    have hr := coeff_pred_A111910Schur (k + 1) (by lia)
+    simp only [Nat.add_sub_cancel] at ht hq hr
+    simp (disch := lia) [coeff_A111910Schur_eq_zero_of_lt]
     grind
-  · have hn : n = k := by lia
-    subst n
-    rw [coeff_self_A111910Schur,
-      coeff_A111910Schur_eq_zero_of_lt (by lia : k + 1 < k + 2),
-      coeff_self_A111910Schur,
-      coeff_A111910Schur_eq_zero_of_lt (by lia : k < k + 2),
-      coeff_A111910Schur_eq_zero_of_lt (by lia : k < k + 1),
-      coeff_self_A111910Schur]
-    have h₁ : (k : ℝ) + 4 ≠ 0 := by positivity
-    have h₂ : 2 * (k : ℝ) + 7 ≠ 0 := by positivity
+  · obtain rfl : n = k := by lia
+    simp (disch := lia) [coeff_A111910Schur_eq_zero_of_lt]
     grind
-  · rw [coeff_A111910Schur_eq_zero_of_lt (by assumption : n + 2 < k + 2),
-      coeff_A111910Schur_eq_zero_of_lt (by lia : n + 1 < k + 2),
-      coeff_A111910Schur_eq_zero_of_lt (by lia : n + 1 < k + 1),
-      coeff_A111910Schur_eq_zero_of_lt (by lia : n < k + 2),
-      coeff_A111910Schur_eq_zero_of_lt (by lia : n < k + 1),
-      coeff_A111910Schur_eq_zero_of_lt (by lia : n < k)]
-    ring
+  · simp (disch := lia) [coeff_A111910Schur_eq_zero_of_lt]
 
 private lemma A111910Schur_succ (n : ℕ) :
     A111910Schur (n + 2) =

@@ -456,37 +456,24 @@ private theorem strictInterl_of_strict_signs_of_strict_outer_roots
   have hrs_len : rs.length = f.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hf_splits]
   obtain ⟨r, rs', rfl⟩ := List.exists_cons_of_ne_nil (by grind : rs ≠ [])
-  have huL_lt_uR : uL < uR := lt_trans (huL_lt r (by simp)) (huR_lt r (by simp))
-  have huL_lt_all_us : ∀ u ∈ us, uL < u :=
-    listInterlaces_all_gt_of_lowerBound hus_int huL_lt
-  have hall_us_lt_uR : ∀ u ∈ us, u < uR :=
-    listInterlaces_all_lt_of_upperBound hus_int huR_lt
-  have husuR_pw : (us ++ [uR]).Pairwise (· < ·) := by grind
+  have hL := listInterlaces_all_gt_of_lowerBound hus_int huL_lt
+  have hR := listInterlaces_all_lt_of_upperBound hus_int huR_lt
   have hws_pw : (uL :: us ++ [uR]).Pairwise (· < ·) := by
-    refine List.pairwise_cons.mpr ⟨?_, husuR_pw⟩
-    intro x hx
+    have h1 := lt_trans (huL_lt r (by simp)) (huR_lt r (by simp))
+    have h2 : (us ++ [uR]).Pairwise (· < ·) := by grind
+    refine List.pairwise_cons.mpr ⟨fun x hx => ?_, h2⟩
     rcases List.mem_append.mp hx with hx | hx <;> simp_all
-  have hws_sub : (↑(uL :: us ++ [uR]) : Multiset ℝ) ≤ F.roots := by
+  have hws_eq : (↑(uL :: us ++ [uR]) : Multiset ℝ) = F.roots := by
+    refine Multiset.eq_of_le_of_card_le ?_ ((card_roots' F).trans (by simp_all))
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hws_pw.imp ne_of_lt))]
     intro x hx
-    rcases List.mem_cons.mp (Multiset.mem_coe.mp hx) with rfl | hx'
-    · simp_all
-    rcases List.mem_append.mp hx' with hx_us | hx_uR <;> simp_all
-  have hws_len : (uL :: us ++ [uR]).length = F.natDegree := by simp_all
-  have hws_eq : (↑(uL :: us ++ [uR]) : Multiset ℝ) = F.roots := by
-    apply Multiset.eq_of_le_of_card_le hws_sub
-    rw [Multiset.coe_card, hws_len]
-    exact card_roots' F
-  have hF : F ≠ 0 ∧ F.Splits :=
-    ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr (by rw [← hws_eq, Multiset.coe_card, hws_len])⟩
-  have hws_sorted : (uL :: us ++ [uR]).Pairwise (· ≤ ·) := hws_pw.imp le_of_lt
-  have hshape : ListInterlaces (r :: rs') (uL :: us ++ [uR]) :=
-    listInterlaces_with_outer (by simp) hrs_sorted hus_int
-      (fun r hr => le_of_lt (huL_lt r hr))
-      (fun r hr => le_of_lt (huR_lt r hr))
-  have hlen_shape : (r :: rs').length + 1 = (uL :: us ++ [uR]).length := by lia
-  exact ⟨⟨hf_ne, hf_splits⟩, hF, r :: rs', uL :: us ++ [uR], hrs_sorted,
-    hws_sorted, hrs_eq, hws_eq, Or.inl ⟨hlen_shape, hshape⟩⟩
+    rw [Multiset.mem_coe] at hx
+    rw [Polynomial.mem_roots hF_ne]
+    grind
+  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr (by
+    rw [← hws_eq, Multiset.coe_card]; simp_all)⟩, r :: rs', uL :: us ++ [uR], hrs_sorted,
+    hws_pw.imp le_of_lt, hrs_eq, hws_eq, Or.inl ⟨by simp_all, listInterlaces_with_outer
+      (by simp) hrs_sorted hus_int (fun r hr => (huL_lt r hr).le) fun r hr => (huR_lt r hr).le⟩⟩
 
 /-- Right-hand IVT bridge: if a polynomial is nonpositive at `r` and tends to
 `+∞` at `+∞`, then it has a real root to the right of `r`. -/

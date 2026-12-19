@@ -257,52 +257,25 @@ theorem translationLahSubstitutionSeries_subst (β b : ℝ) :
       translationLahSubstitutionSeries (β + b) := by
   let P := translationLahSubstitutionSeries β
   let Q := translationLahSubstitutionSeries (β + b)
-  let D : PowerSeries ℝ := 1 - PowerSeries.C β * PowerSeries.X
-  let R : PowerSeries ℝ := 1 - PowerSeries.C b * P
-  have hP : P * D = PowerSeries.X := by
-    simpa [P, D] using translationLahSubstitutionSeries_mul_one_sub β
-  have hQ : Q * (1 - PowerSeries.C (β + b) * PowerSeries.X) =
-      PowerSeries.X := by
-    simpa [Q] using translationLahSubstitutionSeries_mul_one_sub (β + b)
+  have hP := translationLahSubstitutionSeries_mul_one_sub β
+  have hQ := translationLahSubstitutionSeries_mul_one_sub (β + b)
+  rw [map_add] at hQ
   have hPsubst : PowerSeries.HasSubst P := by
     apply PowerSeries.HasSubst.of_constantCoeff_zero'
     simp [P]
-  have hsub : (translationLahSubstitutionSeries b).subst P * R = P := by
-    have hidentity := translationLahSubstitutionSeries_mul_one_sub b
-    rw [PowerSeries.C_eq_algebraMap] at hidentity
+  have hsub : (translationLahSubstitutionSeries b).subst P * (1 - PowerSeries.C b * P) = P := by
     have hmap := congrArg (PowerSeries.substAlgHom hPsubst)
-      hidentity
-    rw [map_mul, map_sub, map_one, map_mul,
-      PowerSeries.substAlgHom_X] at hmap
-    rw [(PowerSeries.substAlgHom hPsubst).commutes b] at hmap
-    simpa [PowerSeries.coe_substAlgHom, PowerSeries.algebraMap_eq,
-      PowerSeries.C_apply, R] using hmap
-  have hRD : R * D = 1 - PowerSeries.C (β + b) * PowerSeries.X := by
-    calc
-      R * D = D - PowerSeries.C b * (P * D) := by
-        simp only [R]
-        ring
-      _ = D - PowerSeries.C b * PowerSeries.X := by rw [hP]
-      _ = 1 - PowerSeries.C (β + b) * PowerSeries.X := by
-        simp only [D, map_add]
-        ring
-  have hD : D ≠ 0 := by
-    intro hzero
-    have hconstant := congrArg PowerSeries.constantCoeff hzero
-    simp [D] at hconstant
-  have hQR : Q * R = P := by
-    apply mul_right_cancel₀ hD
-    calc
-      Q * R * D = Q * (R * D) := by ring
-      _ = Q * (1 - PowerSeries.C (β + b) * PowerSeries.X) := by rw [hRD]
-      _ = PowerSeries.X := hQ
-      _ = P * D := hP.symm
-  have hR : R ≠ 0 := by
-    intro hzero
-    have hconstant := congrArg PowerSeries.constantCoeff hzero
-    simp [R, P] at hconstant
-  apply mul_right_cancel₀ hR
-  exact hsub.trans hQR.symm
+      (translationLahSubstitutionSeries_mul_one_sub b)
+    rw [PowerSeries.C_eq_algebraMap] at hmap
+    simp only [map_mul, map_sub, map_one, PowerSeries.substAlgHom_X, AlgHom.commutes] at hmap
+    simpa [PowerSeries.coe_substAlgHom, PowerSeries.algebraMap_eq, PowerSeries.C_apply] using hmap
+  have hD : (1 - PowerSeries.C β * PowerSeries.X : PowerSeries ℝ) ≠ 0 := fun h => by
+    simpa using congrArg PowerSeries.constantCoeff h
+  have hR : (1 - PowerSeries.C b * P : PowerSeries ℝ) ≠ 0 := fun h => by
+    simpa [P] using congrArg PowerSeries.constantCoeff h
+  refine mul_right_cancel₀ hR (hsub.trans ?_)
+  refine mul_right_cancel₀ hD ?_
+  linear_combination (-1) * hQ + (Q * PowerSeries.C b + 1) * hP
 
 /-- Prepending an atom multiplies the prefactor by its formal exponential. -/
 theorem translationLahPrefactorSeries_cons

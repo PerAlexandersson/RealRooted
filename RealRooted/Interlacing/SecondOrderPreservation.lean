@@ -144,36 +144,20 @@ theorem secondOrder_exists_gapPoint {p : ℝ[X]}
   have hno := not_isRoot_C_mul_add_derivative_and_isRoot hp_simple v
   obtain ⟨ss, rs, halt, hss_lt, hrs_lt, hdisj, hss_len, hrs_len, hss_roots, hrs_roots⟩ :=
     exists_strict_alternating_root_lists hp hp_simple hqp hno hqdeg
-  let i := p.natDegree - j
-  have hi : i < ss.length := by
-    dsimp [i]
-    rw [hss_len]
-    lia
-  let x := ss[i]
-  have hxmem : x ∈ ss := List.getElem_mem hi
-  have hxq : q.IsRoot x := by
-    apply (mem_roots hqp.1.1).mp
-    rw [← hss_roots]
-    exact Multiset.mem_coe.mpr hxmem
-  have hxnotp : ¬p.IsRoot x := fun hxp ↦ hno x ⟨hxq, hxp⟩
-  have hcount_list := countP_lt_getElem_of_listAlternates_strict
-    halt hss_lt hrs_lt hdisj (by rw [hss_len, hrs_len]) i hi
-  have hcount : p.roots.countP (fun r ↦ x < r) = j := by
-    rw [← hrs_roots, Multiset.coe_countP]
-    simpa [x, i, hss_len, Nat.sub_sub_self hjdeg] using hcount_list
-  have hxneg : x < 0 := by
-    obtain ⟨r, hrmem, hxr⟩ : ∃ r ∈ p.roots, x < r := by
-      have hpos : 0 < p.roots.countP (fun r ↦ x < r) := by lia
-      simpa using (Multiset.countP_pos.mp hpos)
-    exact hxr.trans (hp_neg r hrmem)
-  have hratio : p.derivative.eval x / p.eval x = -v := by
-    have hqeval := hxq.eq_zero
-    have hpeval : p.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hxnotp
-    dsimp [q] at hqeval
-    simp only [eval_add, eval_mul, eval_C] at hqeval
-    apply (div_eq_iff hpeval).2
+  have hi : p.natDegree - j < ss.length := by lia
+  obtain ⟨x, hxmem, hcount⟩ : ∃ x ∈ ss, p.roots.countP (fun r ↦ x < r) = j :=
+    ⟨ss[p.natDegree - j], List.getElem_mem hi, by
+      rw [← hrs_roots, Multiset.coe_countP]
+      simpa [hss_len, Nat.sub_sub_self hjdeg] using countP_lt_getElem_of_listAlternates_strict
+        halt hss_lt hrs_lt hdisj (by rw [hss_len, hrs_len]) _ hi⟩
+  have hxq : q.IsRoot x := (mem_roots hqp.1.1).1 (hss_roots ▸ Multiset.mem_coe.2 hxmem)
+  have hpeval : p.eval x ≠ 0 := fun h ↦ hno x ⟨hxq, h⟩
+  refine ⟨x, ?_, hxq, hpeval, hcount, (div_eq_iff hpeval).2 ?_⟩
+  · obtain ⟨r, hr, hxr⟩ := Multiset.countP_pos.1 (by lia : 0 < p.roots.countP (fun r ↦ x < r))
+    exact (by simpa using hxr : x < r).trans (hp_neg r hr)
+  · have := hxq.eq_zero
+    simp only [q, eval_add, eval_mul, eval_C] at this
     linarith
-  exact ⟨x, hxneg, by simpa [q] using hxq, hxnotp, hcount, hratio⟩
 
 /-- A root `r < 0` of `p` to the right of `x` contributes at least `1` to the root sum. -/
 private theorem one_le_div_sub_of_lt {x r : ℝ} (hrneg : r < 0) (hxr : x < r) :

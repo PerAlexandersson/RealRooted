@@ -149,53 +149,27 @@ theorem sort_eq_iff_compat {n N : ℕ} (u : Fin n → Fin N) (π : Equiv.Perm (F
       ∀ i ∈ descentSet π, ∀ h : i.val + 1 < n, (u ∘ π) i < (u ∘ π) ⟨i.val + 1, h⟩ := by
   rw [eq_comm, Tuple.eq_sort_iff]
   set f := u ∘ π with hf
-  constructor
-  · rintro ⟨hm, ht⟩
-    refine ⟨hm, fun i hi h => ?_⟩
-    simp only [descentSet, mem_filter, mem_univ, true_and] at hi
+  refine and_congr_right fun hm => ⟨fun ht i hi h => ?_, fun hs i j hij he => ?_⟩
+  · simp only [descentSet, mem_filter, mem_univ, true_and] at hi
     obtain ⟨h', hd⟩ := hi
-    have hle : f i ≤ f ⟨i.val + 1, h⟩ := hm (Fin.mk_le_mk.2 (by simp))
-    rcases hle.lt_or_eq with hlt | heq
-    · exact hlt
-    · exfalso
-      have := ht (Fin.mk_le_mk.2 (by simp)) heq
-      exact (not_lt_of_ge this) hd
-  · rintro ⟨hm, hs⟩
-    refine ⟨hm, ?_⟩
-    have base : ∀ (i : Fin n) (h : i.val + 1 < n), f i = f ⟨i.val + 1, h⟩ →
-        π i < π ⟨i.val + 1, h⟩ := by
-      intro i h he
-      have hnot : i ∉ descentSet π := fun hi => (hs i hi h).ne he
-      simp only [descentSet, mem_filter, mem_univ, true_and, not_exists, not_lt] at hnot
-      refine lt_of_le_of_ne (hnot h) ?_
-      intro hc
-      have := π.injective hc
-      rw [Fin.ext_iff] at this
-      simp at this
-    have key : ∀ k (i : Fin n) (h : i.val + k + 1 < n), f i = f ⟨i.val + k + 1, h⟩ →
-        π i < π ⟨i.val + k + 1, h⟩ := by
-      intro k
-      induction k with
-      | zero => intro i h he; exact base i h he
-      | succ k ih =>
-        intro i h he
-        have h1 : f i ≤ f ⟨i.val + k + 1, by lia⟩ :=
-          hm (Fin.le_def.2 (show i.val ≤ i.val + k + 1 by lia))
-        have h2 : f ⟨i.val + k + 1, by lia⟩ ≤ f ⟨i.val + (k + 1) + 1, h⟩ :=
-          hm (Fin.mk_le_mk.2 (by lia))
-        have e1 : f i = f ⟨i.val + k + 1, by lia⟩ := le_antisymm h1 (he ▸ h2)
-        have e2 : f ⟨i.val + k + 1, by lia⟩ = f ⟨i.val + (k + 1) + 1, h⟩ := e1.symm.trans he
-        have := ih i (by lia) e1
-        have := base ⟨i.val + k + 1, by lia⟩ (by lia) e2
-        exact lt_trans ‹π i < _› (by simpa [add_assoc] using this)
-    intro i j hij he
+    exact (hm (Fin.mk_le_mk.2 (by simp))).lt_of_ne fun heq =>
+      not_lt_of_ge (ht (Fin.mk_le_mk.2 (by simp)) heq) hd
+  · have base : ∀ (i : Fin n) (h : i.val + 1 < n), f i = f ⟨i.val + 1, h⟩ →
+        π i < π ⟨i.val + 1, h⟩ := fun i h he =>
+      lt_of_le_of_ne (not_lt.1 fun hd => (hs i (by simp [descentSet, h, hd]) h).ne he)
+        fun hc => by simpa [Fin.ext_iff] using π.injective hc
+    have key : ∀ m, i.val + 1 ≤ m → ∀ hmn : m < n, f i = f ⟨m, hmn⟩ → π i < π ⟨m, hmn⟩ := by
+      intro m him
+      induction m, him using Nat.le_induction with
+      | base => exact base i
+      | succ m hlt ih =>
+        intro hmn he
+        have e1 : f i = f ⟨m, by lia⟩ := le_antisymm (hm (Fin.le_def.2 (by simp; lia)))
+          (by rw [he]; exact hm (Fin.mk_le_mk.2 (by lia)))
+        exact (ih _ e1).trans (base ⟨m, by lia⟩ hmn (e1.symm.trans he))
     rcases hij.eq_or_lt with rfl | hij
     · exact le_rfl
-    obtain ⟨k, hk⟩ : ∃ k, j.val = i.val + k + 1 := ⟨j.val - i.val - 1, by
-      rw [Fin.lt_def] at hij; lia⟩
-    have hj : j = ⟨i.val + k + 1, by lia⟩ := Fin.ext hk
-    rw [hj] at he ⊢
-    exact (key k i _ he).le
+    · exact (key j.val hij j.2 he).le
 
 theorem card_sort_eq {n N : ℕ} (π : Equiv.Perm (Fin n)) :
     (univ.filter (fun u : Fin n → Fin N => Tuple.sort u = π)).card

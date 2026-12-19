@@ -230,36 +230,19 @@ boundary pairs and repeated transformed roots, using bounded-degree closure. -/
 theorem splits_brandenE_alphabetFactor_of_closed_unitDisk {Q : ℝ[X]} (hQ : Q ≠ 0)
     (hroot : ∀ z : ℂ, aeval z Q = 0 → Complex.normSq z ≤ 1) :
     (brandenE (X * (X ^ 2 - 1) * Q)).Splits := by
-  let t (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
-  have ht (n : ℕ) : 0 < t n ∧ t n < 1 := by
-    dsimp only [t]
-    have hn : (1 : ℝ) < n + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
-    have hp : 0 < 1 / ((n : ℝ) + 2) := by positivity
-    have hlt : 1 / ((n : ℝ) + 2) < 1 := (div_lt_one (by positivity)).mpr hn
-    constructor <;> linarith
-  have htlim : Tendsto t atTop (𝓝 1) := by
-    have hzero : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 2)) atTop (𝓝 0) := by
-      exact tendsto_const_nhds.div_atTop
-        (tendsto_atTop_add_const_right atTop 2 tendsto_natCast_atTop_atTop)
-    simpa only [sub_zero] using tendsto_const_nhds.sub hzero
+  obtain ⟨t, -, ht, htlim⟩ := exists_seq_strictMono_tendsto' (zero_lt_one' ℝ)
   let P (s : ℝ) := brandenE (X * (X ^ 2 - 1) * Q.scaleRoots s)
   have hdegree (n : ℕ) : (P (t n)).natDegree ≤ Q.natDegree + 3 := by
     change (brandenE (X * (X ^ 2 - 1) * Q.scaleRoots (t n))).natDegree ≤ _
     apply (basisTransform_natDegree_le_of_natDegree_le
       (fun i => (orderedBellPolynomial_natDegree (R := ℝ) i).le) _).trans
-    have hb : (X * (X ^ 2 - 1) : ℝ[X]).natDegree ≤ 3 := by
-      calc
-        _ ≤ (X : ℝ[X]).natDegree + (X ^ 2 - 1 : ℝ[X]).natDegree := natDegree_mul_le
-        _ ≤ 1 + 2 := add_le_add (by simp)
-          ((natDegree_sub_le _ _).trans (by simp))
-        _ = 3 := rfl
+    have hb : (X * (X ^ 2 - 1) : ℝ[X]).natDegree ≤ 3 := by compute_degree
     have hh := natDegree_mul_le (p := (X * (X ^ 2 - 1) : ℝ[X])) (q := Q.scaleRoots (t n))
     rw [natDegree_scaleRoots] at hh
     lia
-  have hsplits (n : ℕ) : P (t n) = 0 ∨ (P (t n)).Splits := by
-    right
-    exact splits_brandenE_alphabetFactor_of_open_unitDisk (scaleRoots_ne_zero hQ _)
-      (scaleRoots_open_unitDisk hQ hroot (ht n).1 (ht n).2)
+  have hsplits (n : ℕ) : P (t n) = 0 ∨ (P (t n)).Splits :=
+    .inr (splits_brandenE_alphabetFactor_of_open_unitDisk (scaleRoots_ne_zero hQ _)
+      (scaleRoots_open_unitDisk hQ hroot (ht n).1 (ht n).2))
   have heval (z : ℂ) : Continuous (fun s : ℝ => ((P s).map Complex.ofRealHom).eval z) := by
     simp only [P, brandenE_alphabetFactor_scaleRoots, Polynomial.map_sum, Polynomial.map_mul,
       Polynomial.map_C, eval_finsetSum, eval_mul, eval_C]
@@ -271,13 +254,9 @@ theorem splits_brandenE_alphabetFactor_of_closed_unitDisk {Q : ℝ[X]} (hQ : Q �
     (fun z => (heval z).continuousAt.tendsto.comp htlim)
   have hP : P 1 = brandenE (X * (X ^ 2 - 1) * Q) := by simp only [P, scaleRoots_one]
   rw [hP] at hlim
-  apply hlim.resolve_left
-  intro hz
-  have hb : (X * (X ^ 2 - 1) : ℝ[X]) ≠ 0 :=
-    mul_ne_zero X_ne_zero (by
-      have hd : (X ^ 2 - 1 : ℝ[X]).natDegree = 2 := by compute_degree; norm_num
-      exact ne_zero_of_natDegree_gt (p := (X ^ 2 - 1 : ℝ[X]))
-        (n := 0) (by rw [hd]; norm_num))
-  exact mul_ne_zero hb hQ (brandenE_injective (by simpa only [brandenE_zero] using hz))
+  refine hlim.resolve_left fun hz => ?_
+  have hb : (X ^ 2 - 1 : ℝ[X]) ≠ 0 := by simpa using X_pow_sub_C_ne_zero (R := ℝ) two_pos 1
+  exact mul_ne_zero (mul_ne_zero X_ne_zero hb) hQ
+    (brandenE_injective (by simpa only [brandenE_zero] using hz))
 
 end RealRooted

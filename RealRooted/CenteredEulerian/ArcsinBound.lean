@@ -62,52 +62,28 @@ lemma Wkey (N : ℕ) (s : ℝ) : (1 - s ^ 2) * Wder N s - s * Wsum N s =
 
 lemma Wsum_mul_sqrt_le (N : ℕ) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) :
     Wsum N s * Real.sqrt (1 - s ^ 2) ≤ 1 := by
+  have hW : Continuous (Wsum N) :=
+    continuous_iff_continuousAt.2 fun t => (hasDerivAt_Wsum N t).continuousAt
   set u : ℝ → ℝ := fun t => Real.sqrt (1 - t ^ 2) * Wsum N t with hu
   have hanti : AntitoneOn u (Set.Ico 0 1) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Ico 0 1)
-    · apply ContinuousOn.mul
-      · exact (continuous_sqrt.comp (continuous_const.sub (continuous_pow 2))).continuousOn
-      · exact fun t _ => (hasDerivAt_Wsum N t).continuousAt.continuousWithinAt
-    · intro t ht
-      rw [interior_Ico] at ht
+    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ico 0 1)
+      (f' := fun t => ((1 - t ^ 2) * Wder N t - t * Wsum N t) / Real.sqrt (1 - t ^ 2))
+      (by simp only [hu]; fun_prop : Continuous u).continuousOn (fun t ht => ?_) fun t ht => ?_
+    · rw [interior_Ico] at ht
       have hpos : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-      apply DifferentiableAt.differentiableWithinAt
-      apply DifferentiableAt.mul
-      · exact DifferentiableAt.sqrt ((differentiableAt_const _).sub (differentiableAt_pow 2))
-          hpos.ne'
-      · exact (hasDerivAt_Wsum N t).differentiableAt
-    · intro t ht
-      rw [interior_Ico] at ht
-      have hpos : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-      have hsq : HasDerivAt (fun t => Real.sqrt (1 - t ^ 2))
-          (-(t) / Real.sqrt (1 - t ^ 2)) t := by
-        have h1 : HasDerivAt (fun t : ℝ => 1 - t ^ 2) (-(2 * t)) t := by
-          have := (hasDerivAt_pow 2 t).const_sub 1
-          simpa using this
-        have h2 := (Real.hasDerivAt_sqrt hpos.ne').comp t h1
-        convert h2 using 1
-        · rfl
-        · have hsqrt : Real.sqrt (1 - t ^ 2) ≠ 0 := (Real.sqrt_pos.2 hpos).ne'
-          field_simp [hsqrt]
-      have hd : HasDerivAt u (-t / Real.sqrt (1 - t ^ 2) * Wsum N t +
-          Real.sqrt (1 - t ^ 2) * Wder N t) t := hsq.mul (hasDerivAt_Wsum N t)
-      rw [hd.deriv]
-      have hsqrt : 0 < Real.sqrt (1 - t ^ 2) := Real.sqrt_pos.mpr hpos
-      have key := Wkey N t
+      have hsqrt : Real.sqrt (1 - t ^ 2) ≠ 0 := (Real.sqrt_pos.2 hpos).ne'
+      have := (((hasDerivAt_pow 2 t).const_sub 1).sqrt hpos.ne').mul (hasDerivAt_Wsum N t)
+      convert this.hasDerivWithinAt using 1
+      field_simp
+      rw [Real.sq_sqrt hpos.le]
+      ring
+    · rw [interior_Ico] at ht
       have hnum : (1 - t ^ 2) * Wder N t - t * Wsum N t ≤ 0 := by
-        rw [key]
+        rw [Wkey]
         have := (ic_props (N - 1)).1; have := (ic_props N).1
-        have ht0 : 0 ≤ t := ht.1.le
-        have : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-        have : 0 ≤ (N : ℝ) * ic (N - 1) * t ^ N + (N + 1) * ic N * t ^ (N + 1) := by positivity
-        linarith
-      have : -t / Real.sqrt (1 - t ^ 2) * Wsum N t + Real.sqrt (1 - t ^ 2) * Wder N t =
-          ((1 - t ^ 2) * Wder N t - t * Wsum N t) / Real.sqrt (1 - t ^ 2) := by
-        field_simp
-        rw [Real.sq_sqrt hpos.le]
-        ring
-      rw [this]
-      exact div_nonpos_of_nonpos_of_nonneg hnum hsqrt.le
+        have := ht.1.le
+        exact neg_nonpos.2 (by positivity)
+      exact div_nonpos_of_nonpos_of_nonneg hnum (Real.sqrt_nonneg _)
   have h0 : u 0 = 1 := by simp [hu, Wsum, Finset.sum_range_succ', ic_zero]
   have := hanti ⟨le_refl 0, by norm_num⟩ ⟨hs0, hs1⟩ hs0
   rw [h0] at this
