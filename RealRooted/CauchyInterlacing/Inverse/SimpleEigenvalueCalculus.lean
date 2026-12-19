@@ -419,7 +419,7 @@ private lemma eventually_eigenvaluesInc_near {m : ℕ}
 
 /-- A continuous local eigenvalue branch agrees with its sorted eigenvalue
 near a simple spectrum. -/
-private lemma eventually_eigenvaluesInc_eq_of_eigenpair {m : ℕ}
+private theorem eventually_eigenvaluesInc_eq_of_eigenpair {m : ℕ}
     {M₀ : Matrix (Fin m) (Fin m) ℝ} (hM₀ : M₀.IsHermitian)
     (hsimple : StrictMono hM₀.eigenvaluesInc) (i : Fin m)
     (wMap : Matrix (Fin m) (Fin m) ℝ → EuclideanSpace ℝ (Fin m))
@@ -431,49 +431,28 @@ private lemma eventually_eigenvaluesInc_eq_of_eigenpair {m : ℕ}
     ∀ᶠ M in 𝓝 M₀, ∀ hM : M.IsHermitian,
       hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i) = lamMap M := by
   let μ : Fin m → ℝ := fun r ↦ hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm r)
+  have hμ : Function.Injective μ := hsimple.injective.comp (Fin.cast_injective _)
   let gap : Fin m → ℝ := fun j ↦ if j = i then 1 else |μ j - μ i| / 2
-  have hgap_pos : ∀ j ∈ (Finset.univ : Finset (Fin m)), 0 < gap j := by
-    intro j _
-    dsimp [gap]
+  have hgap_pos (j : Fin m) : 0 < gap j := by
+    dsimp only [gap]
     split_ifs with hji
-    · exact zero_lt_one
-    · have hne : μ j ≠ μ i := by
-        intro h
-        apply hji
-        have hcast : Fin.cast (Fintype.card_fin m).symm j = Fin.cast (Fintype.card_fin m).symm i :=
-          hsimple.injective h
-        exact Fin.ext (by simpa using congrArg Fin.val hcast)
-      exact half_pos (abs_pos.mpr (sub_ne_zero.mpr hne))
-  let ε : ℝ := Finset.univ.inf' ⟨i, Finset.mem_univ i⟩ gap
-  have hε_pos : 0 < ε := (Finset.lt_inf'_iff _).mpr hgap_pos
-  have hU₂ := eventually_eigenvaluesInc_near hM₀ (half_pos hε_pos)
-  have hU₃ : ∀ᶠ M in 𝓝 M₀, |lamMap M - μ i| < ε / 2 := by
-    have hlamM₀ : lamMap M₀ = μ i := hstart
-    have hcont := Metric.tendsto_nhds.mp hlam_contDiff.continuousAt (ε / 2) (half_pos hε_pos)
-    filter_upwards [hcont] with M hM
-    simpa only [hlamM₀, Real.dist_eq] using hM
+    · exact one_pos
+    · exact half_pos (abs_pos.2 (sub_ne_zero.2 fun h ↦ hji (hμ h)))
+  have : Nonempty (Fin m) := ⟨i⟩
+  obtain ⟨j₀, hj₀⟩ := Finite.exists_min gap
+  have hU₂ := eventually_eigenvaluesInc_near hM₀ (half_pos (hgap_pos j₀))
+  have hU₃ := hlam_contDiff.continuousAt.eventually
+    (Metric.ball_mem_nhds _ (half_pos (hgap_pos j₀)))
   filter_upwards [hU₁, hU₂, hU₃] with M ⟨heigM, hnormM⟩ hnearM hlamM hM
-  have hw_ne : wMap M ≠ 0 := by
-    intro hw0
-    rw [hw0, inner_zero_left] at hnormM
-    exact zero_ne_one hnormM
+  have hw_ne : wMap M ≠ 0 := fun hw0 ↦ by simp [hw0] at hnormM
   obtain ⟨k, hk⟩ := exists_eigenvaluesInc_eq_of_eigenvector hM hw_ne
     ((toEuclideanLin_eq_smul_iff M _ _).mp heigM)
-  have hki : k = i := by
-    by_contra hne
-    have hε_le : ε ≤ |μ k - μ i| / 2 := by
-      have hle := Finset.inf'_le gap (Finset.mem_univ k)
-      dsimp [ε, gap] at hle
-      rwa [ite_eq_right_iff.mpr fun h ↦ absurd h hne] at hle
-    have hk_near := hnearM hM k
-    dsimp [μ] at hk_near hε_le hlamM
-    rw [hk] at hk_near
-    have htri : |μ k - μ i| ≤ |lamMap M - μ k| + |lamMap M - μ i| := by
-      calc |μ k - μ i| = |(μ k - lamMap M) + (lamMap M - μ i)| := by ring_nf
-        _ ≤ |μ k - lamMap M| + |lamMap M - μ i| := abs_add_le _ _
-        _ = |lamMap M - μ k| + |lamMap M - μ i| := by rw [abs_sub_comm]
-    linarith
-  rw [← hki, hk]
+  by_cases hki : k = i
+  · rw [← hki, hk]
+  have hε_le : gap j₀ ≤ |μ k - μ i| / 2 := (hj₀ k).trans_eq (by simp [gap, hki])
+  have hk_near : |lamMap M - μ k| < gap j₀ / 2 := hk ▸ hnearM hM k
+  have hlam : |lamMap M - μ i| < gap j₀ / 2 := by rwa [Real.dist_eq, hstart] at hlamM
+  linarith [hgap_pos j₀, abs_sub_le (μ k) (lamMap M) (μ i), abs_sub_comm (μ k) (lamMap M)]
 
 private theorem exists_smooth_local_eigenpair {m : ℕ}
     {M₀ : Matrix (Fin m) (Fin m) ℝ} (hM₀ : M₀.IsHermitian)

@@ -618,45 +618,33 @@ theorem strictInterl_affine_derivative' {f : ℝ[X]} (hf : f.Splits) (hdeg : 1 �
   have hpmonic : p.Monic := monic_C_mul_of_mul_leadingCoeff_eq_one
     (inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hF0))
   have hpdeg : p.natDegree = f.natDegree := by
-    rw [show p = C a * F from rfl, natDegree_C_mul ha]
-    simp only [F, natDegree_comp, natDegree_neg, natDegree_X, Nat.mul_one]
-  have hps : p.Splits := (Splits.C _).mul hf.comp_neg_X
+    simp only [p, natDegree_C_mul ha, F, natDegree_comp, natDegree_neg, natDegree_X, Nat.mul_one]
   have hppos : HasPosLeadingCoeff p := hasPosLeadingCoeff_of_monic hpmonic
   let q := C c * p + (C (-1) + C (-1) * X) * p.derivative
-  have htop : (c + (-1) * (p.natDegree : ℝ)) * p.leadingCoeff ≠ 0 := by
-    rw [hpmonic.leadingCoeff, mul_one, hpdeg]
-    linarith
-  have hdata := Polynomial.natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
-    p c (-1) (-1) htop
-  have hqdeg : q.natDegree = p.natDegree := hdata.1
+  obtain ⟨hqdeg, hqlc⟩ := Polynomial.natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
+    p c (-1) (-1) (by rw [hpmonic.leadingCoeff, mul_one, hpdeg]; linarith)
   have hqpos : HasPosLeadingCoeff q := by
-    change 0 < q.leadingCoeff
-    rw [hdata.2, hpmonic.leadingCoeff, mul_one, hpdeg]
+    rw [HasPosLeadingCoeff, hqlc, hpmonic.leadingCoeff, mul_one, hpdeg]
     linarith
-  have hp_nonneg : ∀ r, p.IsRoot r → 0 ≤ r := by
-    intro r hr
-    have hrmem : r ∈ p.roots := (mem_roots hpmonic.ne_zero).mpr hr
-    rw [show p.roots = F.roots by exact roots_C_mul F ha, roots_comp_neg_X] at hrmem
-    obtain ⟨t, ht, rfl⟩ := Multiset.mem_map.mp hrmem
-    exact neg_nonneg.mpr (hroots_nonpos t ht)
-  have hder : Interlaces p.derivative p :=
-    interlaces_derivative_of_pos_natDegree hpmonic.ne_zero hps hppos (hpdeg ▸ hdeg)
   have hint : StrictInterl p q :=
-    MaWang.strictInterl_of_interlaces_evalCoeff_nonpos hder
+    MaWang.strictInterl_of_interlaces_evalCoeff_nonpos
+      (interlaces_derivative_of_pos_natDegree hpmonic.ne_zero ((Splits.C _).mul hf.comp_neg_X)
+        hppos (hpdeg ▸ hdeg))
       (hppos.derivative (by rw [hpdeg]; lia)) hqpos hqdeg.ge (by lia) (by
         intro r hr
-        have := hp_nonneg r hr
+        have hrmem : r ∈ p.roots := (mem_roots hpmonic.ne_zero).mpr hr
+        rw [show p.roots = F.roots from roots_C_mul F ha, roots_comp_neg_X] at hrmem
+        obtain ⟨t, ht, rfl⟩ := Multiset.mem_map.mp hrmem
+        have := hroots_nonpos t ht
         simp only [eval_add, eval_C, eval_mul, eval_X]
         linarith)
   have hrev := hint.comp_neg_X_of_natDegree_eq hqdeg.symm
-  have hp_reflect : p.comp (-X) = C a * f := by simp [p, F, comp_assoc]
-  have hq_reflect : q.comp (-X) = C a * (C c * f + (1 - X) * f.derivative) := by
-    dsimp [q, p, F]
-    simp only [derivative_mul, derivative_C, zero_mul, zero_add, derivative_comp,
-      derivative_X, mul_comp, add_comp, C_comp, neg_comp, X_comp,
-      comp_neg_X_comp_neg_X, map_neg, map_one, one_comp]
-    ring
-  rw [hp_reflect, hq_reflect] at hrev
+  rw [show p.comp (-X) = C a * f by simp [p, F, comp_assoc],
+    show q.comp (-X) = C a * (C c * f + (1 - X) * f.derivative) by
+      simp only [q, p, F, derivative_mul, derivative_C, zero_mul, zero_add, derivative_comp,
+        derivative_X, mul_comp, add_comp, C_comp, neg_comp, X_comp,
+        comp_neg_X_comp_neg_X, map_neg, map_one, one_comp]
+      ring] at hrev
   convert (hrev.C_mul_left (inv_ne_zero ha)).C_mul_right (inv_ne_zero ha) using 1 <;>
     simp [← mul_assoc, ← C_mul, ha]
 

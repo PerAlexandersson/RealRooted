@@ -309,7 +309,7 @@ private lemma expo_hasSum {γ : ℝ} {α β : ℕ → ℝ}
     · linear_combination (-(psum β (n + 1)) * x ^ (n + 1) / (n + 1)) * hs
   · rfl
 
-private lemma expo_hasFPowerSeriesAt {γ : ℝ} {α β : ℕ → ℝ}
+private theorem expo_hasFPowerSeriesAt {γ : ℝ} {α β : ℕ → ℝ}
     (hα : ∀ i, 0 ≤ α i) (hβ : ∀ i, 0 ≤ β i) (sα : Summable α) (sβ : Summable β) :
     HasFPowerSeriesAt (expo γ α β) (FormalMultilinearSeries.ofScalars ℝ (coef γ α β))
       0 := by
@@ -324,46 +324,33 @@ private lemma expo_hasFPowerSeriesAt {γ : ℝ} {α β : ℕ → ℝ}
   have hrA : r * A = 1 / 2 := by rw [hrdef]; field_simp
   have hr1 : r ≤ 1 := by nlinarith
   set R : NNReal := ⟨r, hr0.le⟩
-  refine ⟨R, ?_, ?_, ?_⟩
+  refine ⟨R, ?_, ENNReal.coe_pos.2 (NNReal.coe_pos.1 hr0), fun {y} hy => ?_⟩
   · refine FormalMultilinearSeries.le_radius_of_bound _
       (∑' i, α i + ∑' i, β i + |γ|) (fun n => ?_)
     rw [FormalMultilinearSeries.ofScalars_norm, Real.norm_eq_abs]
     change |coef γ α β n| * r ^ n ≤ _
     rcases n with _ | n
     · simp only [coef, abs_zero, pow_zero, mul_one]; positivity
-    have hαr : ∀ i, α i * r ≤ 1 := fun i => by nlinarith [hAα i, hα i]
-    have hβr : ∀ i, β i * r ≤ 1 := fun i => by nlinarith [hAβ i, hβ i]
-    have b1 := psum_bound hα sα hr0.le hr1 hαr n
-    have b2 := psum_bound hβ sβ hr0.le hr1 hβr n
+    have b1 := psum_bound hα sα hr0.le hr1 (fun i => by nlinarith [hAα i, hα i]) n
+    have b2 := psum_bound hβ sβ hr0.le hr1 (fun i => by nlinarith [hAβ i, hβ i]) n
     have p1 := psum_nonneg hα (n + 1)
     have p2 := psum_nonneg hβ (n + 1)
     have hrn : r ^ (n + 1) ≤ 1 := pow_le_one₀ hr0.le hr1
-    have hrn0 : 0 ≤ r ^ (n + 1) := by positivity
-    have hn1 : (1 : ℝ) ≤ n + 1 := by linarith [(n.cast_nonneg : (0:ℝ) ≤ n)]
-    have habs : |(-1) ^ n * psum α (n + 1) + psum β (n + 1)| ≤
-        psum α (n + 1) + psum β (n + 1) := by
-      rcases neg_one_pow_eq_or ℝ n with h | h <;> rw [h] <;> rw [abs_le] <;> constructor <;>
-        linarith
-    simp only [coef]
-    have h1 : |((-1) ^ n * psum α (n + 1) + psum β (n + 1)) / (n + 1)| ≤
-        psum α (n + 1) + psum β (n + 1) := by
-      rw [abs_div, abs_of_pos (by linarith : (0:ℝ) < n + 1)]
-      exact (div_le_self (by positivity) hn1).trans' (div_le_div_of_nonneg_right habs (by linarith))
-    have h2 : |(if n = 0 then γ else 0 : ℝ)| ≤ |γ| := by split_ifs <;> simp
-    calc |((-1) ^ n * psum α (n + 1) + psum β (n + 1)) / (n + 1) + if n = 0 then γ else 0| *
-          r ^ (n + 1) ≤ (psum α (n + 1) + psum β (n + 1) + |γ|) * r ^ (n + 1) :=
-          mul_le_mul_of_nonneg_right ((abs_add_le _ _).trans (add_le_add h1 h2)) hrn0
-      _ = psum α (n + 1) * r ^ (n + 1) + psum β (n + 1) * r ^ (n + 1) + |γ| * r ^ (n + 1) := by
-          ring
-      _ ≤ _ := by nlinarith [abs_nonneg γ]
-  · exact ENNReal.coe_pos.2 (NNReal.coe_pos.1 (show (0 : ℝ) < (R : ℝ) from hr0))
-  · intro y hy
-    have hy' : |y| < r := by
+    have h : |coef γ α β (n + 1)| ≤ psum α (n + 1) + psum β (n + 1) + |γ| := by
+      simp only [coef]
+      refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+      · rw [abs_div, abs_of_pos (a := (n : ℝ) + 1) n.cast_add_one_pos]
+        refine (div_le_self (abs_nonneg _) (by linarith [(n.cast_nonneg : (0:ℝ) ≤ n)])).trans
+          ((abs_add_le _ _).trans ?_)
+        simp [abs_of_nonneg p1, abs_of_nonneg p2]
+      · split_ifs <;> simp
+    nlinarith [mul_le_mul_of_nonneg_right h (pow_nonneg hr0.le (n + 1)),
+      mul_le_of_le_one_right (abs_nonneg γ) hrn]
+  · have hy' : |y| < r := by
       exact NNReal.coe_lt_coe.2 (by
         simpa only [Metric.mem_eball, edist_zero_right, eNorm_lt_coe] using hy)
-    have hx : |y| * A ≤ 1 / 2 := by nlinarith
     simpa [FormalMultilinearSeries.ofScalars_apply_eq, mul_comm] using
-      expo_hasSum (γ := γ) hα hβ sα sβ hAα hAβ hx
+      expo_hasSum (γ := γ) hα hβ sα sβ hAα hAβ (by nlinarith : |y| * A ≤ 1 / 2)
 
 private lemma tprod_eq_exp_logSum {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) (sα : Summable α)
     {A : ℝ} (hA : ∀ i, α i ≤ A) {x : ℝ} (hx : |x| * A ≤ 1 / 2) :

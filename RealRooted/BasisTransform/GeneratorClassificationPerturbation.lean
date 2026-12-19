@@ -75,31 +75,24 @@ theorem splits_X_pow_add_C_of_scaled_coeff_tendsto
     (hcoeff : ∀ k < m, Tendsto (fun n => (P n).coeff k / ε n ^ m) atTop (𝓝 (v k))) :
     (X ^ m + C (v 0) : ℝ[X]).Splits := by
   let Q : ℕ → ℝ[X] := fun n => C ((ε n ^ m)⁻¹) * (P n).comp (C (ε n) * X)
-  have hQdeg (n : ℕ) : (Q n).natDegree ≤ m := by
-    apply (natDegree_C_mul_le _ _).trans
-    calc
-      ((P n).comp (C (ε n) * X)).natDegree ≤
-          (P n).natDegree * (C (ε n) * X).natDegree := natDegree_comp_le
-      _ ≤ m * 1 := Nat.mul_le_mul (hdegree n).le
-        ((natDegree_C_mul_le _ _).trans (by simp))
-      _ = m := mul_one m
+  have hlin (n : ℕ) : (C (ε n) * X).natDegree ≤ 1 := (natDegree_C_mul_le _ _).trans (by simp)
+  have hQdeg (n : ℕ) : (Q n).natDegree ≤ m :=
+    (natDegree_C_mul_le _ _).trans <| (natDegree_comp_le.trans
+      (Nat.mul_le_mul (hdegree n).le (hlin n))).trans_eq (mul_one m)
   have hQcoeff (n k : ℕ) : (Q n).coeff k = (P n).coeff k / ε n ^ m * ε n ^ k := by
     simp only [Q, coeff_C_mul, comp_C_mul_X_coeff, div_eq_mul_inv]
     ring
   have hQtop (n : ℕ) : (Q n).coeff m = 1 := by
     rw [hQcoeff, ← hdegree n, (hmonic n).coeff_natDegree, hdegree]
     exact div_mul_cancel₀ _ (pow_ne_zero _ (hε n))
-  have hQmonic (n : ℕ) : (Q n).Monic :=
-    monic_of_natDegree_le_of_coeff_eq_one m (hQdeg n) (hQtop n)
-  have hQexact (n : ℕ) : (Q n).natDegree = m :=
-    natDegree_eq_of_le_of_coeff_ne_zero (hQdeg n) (by rw [hQtop]; norm_num)
   have hfdeg : (X ^ m + C (v 0) : ℝ[X]).natDegree = m := natDegree_X_pow_add_C
-  apply splits_of_monic_of_coeff_tendsto (monic_X_pow_add_C (v 0) hm) hQmonic
-    (fun n => (hQexact n).trans hfdeg.symm)
-    (fun n => (Splits.C _).mul ((hsplits n).comp_of_natDegree_le_one
-      ((natDegree_C_mul_le _ _).trans (by simp))))
+  apply splits_of_monic_of_coeff_tendsto (monic_X_pow_add_C (v 0) hm)
+    (fun n => monic_of_natDegree_le_of_coeff_eq_one m (hQdeg n) (hQtop n))
+    (fun n => (natDegree_eq_of_le_of_coeff_ne_zero (hQdeg n) (by rw [hQtop]; norm_num)).trans
+      hfdeg.symm)
+    (fun n => (Splits.C _).mul ((hsplits n).comp_of_natDegree_le_one (hlin n)))
   intro k
-  by_cases hkm : k < m
+  rcases lt_trichotomy k m with hkm | rfl | hmk
   · simp only [coeff_add, coeff_X_pow, coeff_C, ite_eq_right (ne_of_lt hkm), zero_add]
     simp_rw [hQcoeff]
     by_cases hk : k = 0
@@ -108,19 +101,14 @@ theorem splits_X_pow_add_C_of_scaled_coeff_tendsto
     · have hpow : Tendsto (fun n => ε n ^ k) atTop (𝓝 0) := by
         simpa only [zero_pow hk] using hεlim.pow k
       simpa only [mul_zero, ite_eq_right hk] using (hcoeff k hkm).mul hpow
-  · by_cases hkeq : k = m
-    · subst k
-      simp_rw [hQtop]
-      simpa only [coeff_add, coeff_X_pow_self, coeff_C, ite_eq_right hm, add_zero]
-        using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1))
-    · have hmk : m < k := by lia
-      have hzero (n : ℕ) : (Q n).coeff k = 0 :=
-        coeff_eq_zero_of_natDegree_lt ((hQdeg n).trans_lt hmk)
-      simp_rw [hzero]
-      have hfzero : (X ^ m + C (v 0) : ℝ[X]).coeff k = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by rw [hfdeg]; exact hmk)
-      rw [hfzero]
-      exact tendsto_const_nhds
+  · simp_rw [hQtop]
+    simpa only [coeff_add, coeff_X_pow_self, coeff_C, ite_eq_right hm, add_zero]
+      using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1))
+  · have hz (n : ℕ) := coeff_eq_zero_of_natDegree_lt ((hQdeg n).trans_lt hmk)
+    have hf0 : (X ^ m + C (v 0) : ℝ[X]).coeff k = 0 :=
+      coeff_eq_zero_of_natDegree_lt (by rw [hfdeg]; exact hmk)
+    simp_rw [hz, hf0]
+    exact tendsto_const_nhds
 
 /-- A real-rooted perturbation of a repeated root of order at least three has zero
 constant first variation at the `ε ^ m` time scale. -/

@@ -47,49 +47,37 @@ theorem tendsto_betaDegreeDiameter_zero_iff {β : ℕ → ℝ} {ds : ℕ → Lis
     Tendsto (fun n => betaDegreeDiameter (β n) (ds n)) atTop (𝓝 0) ↔
       Tendsto (fun n => β n / (ds n).sum) atTop (𝓝 0) ∧
       Tendsto (fun n => (((ds n).foldr max 0 : ℕ) : ℝ) / (ds n).sum) atTop (𝓝 0) := by
-  have hn : ∀ᶠ n in atTop, (ds n).sum ≠ 0 :=
-    (hN.eventually (eventually_ge_atTop 1)).mono (fun n hn => by lia)
+  have hn : ∀ᶠ n in atTop, (ds n).sum ≠ 0 := hN.eventually_ne_atTop 0
   have hi : Tendsto (fun n => 1 / ((ds n).sum : ℝ)) atTop (𝓝 0) :=
     (tendsto_natCast_atTop_atTop.comp hN).const_div_atTop 1
   have hq0 (n : ℕ) : 0 ≤
-      ((ds n).map fun d : ℕ => (d : ℝ) ^ 2).sum / ((ds n).sum : ℝ) ^ 2 := by
-    apply div_nonneg _ (sq_nonneg _)
-    exact List.sum_nonneg (fun x hx => by
+      ((ds n).map fun d : ℕ => (d : ℝ) ^ 2).sum / ((ds n).sum : ℝ) ^ 2 :=
+    div_nonneg (List.sum_nonneg fun x hx => by
       obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx
-      positivity)
+      positivity) (sq_nonneg _)
   constructor
   · intro hδ
-    have hq : Tendsto (fun n =>
-        ((ds n).map fun d : ℕ => (d : ℝ) ^ 2).sum / ((ds n).sum : ℝ) ^ 2)
-        atTop (𝓝 0) := by
-      apply squeeze_zero' (Eventually.of_forall hq0)
-        (hn.mono (fun n hn => sum_sq_div_le_betaDegreeDiameter (hβ n) hn))
-      simpa only [zero_add] using hδ.add hi
-    have hsq : Tendsto (fun n =>
-        ((((ds n).foldr max 0 : ℕ) : ℝ) / (ds n).sum) ^ 2) atTop (𝓝 0) :=
-      squeeze_zero' (Eventually.of_forall (fun n => sq_nonneg _))
-        (Eventually.of_forall (fun n => sq_max_div_le_sum_sq_div (ds n))) hq
+    have hq := squeeze_zero' (Eventually.of_forall hq0)
+      (hn.mono (fun n hn => sum_sq_div_le_betaDegreeDiameter (hβ n) hn))
+      (by simpa only [zero_add] using hδ.add hi)
     have hD : Tendsto (fun n => (((ds n).foldr max 0 : ℕ) : ℝ) / (ds n).sum)
         atTop (𝓝 0) := by
       simpa only [Real.sqrt_sq (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)),
-        Real.sqrt_zero] using hsq.sqrt
+        Real.sqrt_zero] using (squeeze_zero' (Eventually.of_forall (fun n => sq_nonneg _))
+          (Eventually.of_forall (fun n => sq_max_div_le_sum_sq_div (ds n))) hq).sqrt
     refine ⟨?_, hD⟩
     have hbnd : Tendsto (fun n =>
         (betaDegreeDiameter (β n) (ds n) + 1 / (ds n).sum) /
           (1 - betaDegreeDiameter (β n) (ds n))) atTop (𝓝 0) := by
-      convert (hδ.add hi).div (tendsto_const_nhds.sub hδ)
-        (by norm_num : (1 : ℝ) - 0 ≠ 0) using 1
-      norm_num
+      simpa [Pi.div_def] using
+        (hδ.add hi).div (tendsto_const_nhds.sub hδ) (by norm_num : (1 : ℝ) - 0 ≠ 0)
     apply squeeze_zero' (Eventually.of_forall (fun n =>
       div_nonneg (hβ n).le (Nat.cast_nonneg _))) ?_ hbnd
     filter_upwards [hn, hδ.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1))] with n hn hlt
     exact div_total_le_betaDegreeDiameter (hβ n) hn hlt
   · rintro ⟨hb, hD⟩
-    have hq : Tendsto (fun n =>
-        ((ds n).map fun d : ℕ => (d : ℝ) ^ 2).sum / ((ds n).sum : ℝ) ^ 2)
-        atTop (𝓝 0) :=
-      squeeze_zero' (Eventually.of_forall hq0)
-        (hn.mono (fun n hn => sum_sq_div_le_max_div hn)) hD
+    have hq := squeeze_zero' (Eventually.of_forall hq0)
+      (hn.mono (fun n hn => sum_sq_div_le_max_div hn)) hD
     have hc := ((hb.add hq).sub hi).div ((tendsto_const_nhds.add hb).sub hi)
       (by norm_num : (1 : ℝ) + 0 - 0 ≠ 0)
     apply Tendsto.congr' (hn.mono (fun n hn =>

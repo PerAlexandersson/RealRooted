@@ -757,51 +757,33 @@ private theorem derivative_sub_leadingCoeffRatio_interl_of_natDegree_ne_zero
   let beta : ℝ := g.leadingCoeff / p.leadingCoeff
   let lead : ℝ := (p.natDegree : ℝ) * g.leadingCoeff
   let delta : ℕ → ℝ := fun M ↦ ((M : ℝ) + 1)⁻¹
-  let P : ℕ → ℝ[X] := fun M ↦ iterateTDeriv (-(delta M)) g.natDegree p
-  let G : ℕ → ℝ[X] := fun M ↦ iterateTDeriv (-(delta M)) g.natDegree g
-  let H : ℕ → ℝ[X] := fun M ↦ (G M).derivative - C beta * P M
-  let H₀ : ℝ[X] := g.derivative - C beta * p
-  have hlead_pos : 0 < lead := mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
-  have hdelta_pos (M : ℕ) : 0 < delta M := by positivity
-  have hdelta : Tendsto delta atTop (nhds 0) := by
-    simpa [delta, one_div] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hneg_delta : Tendsto (fun M ↦ -(delta M)) atTop (nhds 0) := by simpa using hdelta.neg
-  have hPdeg (M : ℕ) : (P M).natDegree = p.natDegree := by simp [P]
-  have hGdeg (M : ℕ) : (G M).natDegree = p.natDegree + 1 := by simp [G, hdeg]
-  have hPlc (M : ℕ) : (P M).leadingCoeff = p.leadingCoeff := by simp [P]
-  have hGlc (M : ℕ) : (G M).leadingCoeff = g.leadingCoeff := by simp [G]
-  have hHdata (M : ℕ) :
-      (H M).natDegree = p.natDegree ∧ (H M).leadingCoeff = lead := by
-    simpa [H, P, G, beta, lead] using
-      derivative_sub_leadingCoeffRatio_degree_leadingCoeff
-        (show (G M).natDegree = (P M).natDegree + 1 by rw [hPdeg, hGdeg])
-        (show HasPosLeadingCoeff (P M) by simpa [HasPosLeadingCoeff, hPlc M])
-        (show HasPosLeadingCoeff (G M) by simpa [HasPosLeadingCoeff, hGlc M])
-        (by simpa [hPdeg M] using hpdeg)
-  have hH₀data : H₀.natDegree = p.natDegree ∧ H₀.leadingCoeff = lead := by
-    simpa [H₀, beta, lead] using
-      derivative_sub_leadingCoeffRatio_degree_leadingCoeff hdeg hp_pos hg_pos hpdeg
-  have hinter (M : ℕ) : Interlaces (H M) (G M) := by
-    simpa [H, P, G, beta] using
-      iterateTDeriv_derivative_sub_ratio_interlaces
-        hpg hdeg hp_pos hg_pos hpdeg (hdelta_pos M)
-  have hPcoeff (i : ℕ) : Tendsto (fun M ↦ (P M).coeff i) atTop
-      (nhds (p.coeff i)) := by
-    simpa [P, Function.comp_def] using
-      (continuousAt_coeff_iterateTDeriv_zero g.natDegree p i).tendsto.comp hneg_delta
-  have hGcoeff (i : ℕ) : Tendsto (fun M ↦ (G M).coeff i) atTop
-      (nhds (g.coeff i)) := by
-    simpa [G, Function.comp_def] using
-      (continuousAt_coeff_iterateTDeriv_zero g.natDegree g i).tendsto.comp hneg_delta
-  have hHcoeff (i : ℕ) : Tendsto (fun M ↦ (H M).coeff i) atTop
-      (nhds (H₀.coeff i)) := by
-    simp only [H, H₀, coeff_sub, coeff_derivative, coeff_C_mul]
-    exact (((hGcoeff (i + 1)).mul tendsto_const_nhds).sub
-      (tendsto_const_nhds.mul (hPcoeff i)))
-  exact (interlaces_of_fixed_leadingCoeff_of_coeff_tendsto
-    hlead_pos hg_pos (fun M ↦ (hHdata M).2) hGlc hH₀data.2 rfl
-    (fun M ↦ (hHdata M).1) hGdeg hH₀data.1 hdeg hinter hHcoeff hGcoeff).toStrictInterl.toInterl
+  let F : ℝ[X] → ℕ → ℝ[X] := fun q M ↦ iterateTDeriv (-(delta M)) g.natDegree q
+  let H : ℕ → ℝ[X] := fun M ↦ (F g M).derivative - C beta * F p M
+  have hneg : Tendsto (fun M ↦ -(delta M)) atTop (nhds 0) := by
+    simpa [delta, one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg
+  have hdegF (q : ℝ[X]) (M : ℕ) : (F q M).natDegree = q.natDegree := by simp [F]
+  have hlcF (q : ℝ[X]) (M : ℕ) : (F q M).leadingCoeff = q.leadingCoeff := by simp [F]
+  have hcoefF (q : ℝ[X]) (i : ℕ) :
+      Tendsto (fun M ↦ (F q M).coeff i) atTop (nhds (q.coeff i)) := by
+    simpa [F, Function.comp_def] using
+      (continuousAt_coeff_iterateTDeriv_zero g.natDegree q i).tendsto.comp hneg
+  have hHdata (M : ℕ) : (H M).natDegree = p.natDegree ∧ (H M).leadingCoeff = lead := by
+    simpa [H, beta, lead, hdegF, hlcF] using
+      derivative_sub_leadingCoeffRatio_degree_leadingCoeff (p := F p M) (g := F g M)
+        (by rw [hdegF, hdegF, hdeg]) (by simpa [HasPosLeadingCoeff, hlcF] using hp_pos)
+        (by simpa [HasPosLeadingCoeff, hlcF] using hg_pos) (by rwa [hdegF])
+  have hH₀data := derivative_sub_leadingCoeffRatio_degree_leadingCoeff hdeg hp_pos hg_pos hpdeg
+  exact (interlaces_of_fixed_leadingCoeff_of_coeff_tendsto (P := H) (G := F g)
+    (mul_pos (Nat.cast_pos.2 hpdeg) hg_pos) hg_pos (fun M ↦ (hHdata M).2) (hlcF g)
+    hH₀data.2 rfl (fun M ↦ (hHdata M).1) (by simp [hdegF, hdeg]) hH₀data.1 hdeg
+    (fun M ↦ by
+      simpa [H, F, beta] using iterateTDeriv_derivative_sub_ratio_interlaces
+        hpg hdeg hp_pos hg_pos hpdeg (inv_pos.2 M.cast_add_one_pos))
+    (fun i ↦ by
+      simp only [H, coeff_sub, coeff_derivative, coeff_C_mul]
+      exact ((hcoefF g (i + 1)).mul tendsto_const_nhds).sub
+        (tendsto_const_nhds.mul (hcoefF p i)))
+    (hcoefF g)).toStrictInterl.toInterl
 
 /-- The derivative-minus-interlacer lemma, including repeated roots and the
 zero output in degree one. -/
