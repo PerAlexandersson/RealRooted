@@ -166,47 +166,30 @@ private theorem eval_update_monomial_affine
       MvPolynomial.eval z
           (MvPolynomial.pderiv i (MvPolynomial.monomial d c)) * t +
         MvPolynomial.eval (Function.update z i 0) (MvPolynomial.monomial d c) := by
+  have hsplit (u : S) : d.prod (fun j e => Function.update z i u j ^ e) =
+      u ^ d i * (d.erase i).prod (fun j e => z j ^ e) := by
+    by_cases hi : i ∈ d.support
+    · rw [← Finsupp.mul_prod_erase d i _ hi]
+      simp only [Function.update_self]
+      congr 1
+      refine Finsupp.prod_congr fun j hj => ?_
+      rw [Finsupp.support_erase] at hj
+      simp [Finset.ne_of_mem_erase hj]
+    · rw [Finsupp.notMem_support_iff.mp hi, Finsupp.erase_of_notMem_support hi]
+      simp only [pow_zero, one_mul]
+      exact Finsupp.prod_congr fun j hj => by
+        simp [Function.update_of_ne (show j ≠ i from fun h => hi (h ▸ hj))]
   rw [MvPolynomial.eval_monomial, MvPolynomial.pderiv_monomial,
-    MvPolynomial.eval_monomial, MvPolynomial.eval_monomial]
-  have hcases : d i = 0 ∨ d i = 1 := by lia
-  rcases hcases with h | h
-  · have hi : i ∉ d.support := by simpa [Finsupp.mem_support_iff] using h
-    have hupdate (u : S) :
-        d.prod (fun j e => Function.update z i u j ^ e) =
-          d.prod (fun j e => z j ^ e) := by
-      apply Finsupp.prod_congr
-      intro j hj
-      have hji : j ≠ i := by
-        intro hji
-        subst j
-        exact hi hj
-      simp [hji]
-    rw [hupdate t, hupdate 0]
-    simp [h]
-  · have hi : i ∈ d.support := by simp [Finsupp.mem_support_iff, h]
-    have herase : d - Finsupp.single i 1 = d.erase i := by
+    MvPolynomial.eval_monomial, MvPolynomial.eval_monomial, hsplit, hsplit]
+  rcases (by lia : d i = 0 ∨ d i = 1) with h | h
+  · simp [h]
+  · have herase : d - Finsupp.single i 1 = d.erase i := by
       ext j
       by_cases hji : j = i
-      · subst j
+      · subst hji
         simp [h]
       · simp [Finsupp.single_eq_of_ne hji, Finsupp.erase, hji]
-    rw [herase]
-    have hleft := Finsupp.mul_prod_erase d i
-      (fun j e => Function.update z i t j ^ e) hi
-    have hzero := Finsupp.mul_prod_erase d i
-      (fun j e => Function.update z i 0 j ^ e) hi
-    have hzprod :
-        (d.erase i).prod (fun j e => z j ^ e) =
-          (d.erase i).prod (fun j e => Function.update z i t j ^ e) := by
-      apply Finsupp.prod_congr
-      intro j hj
-      have hji : j ≠ i := by
-        intro hji
-        subst j
-        simp at hj
-      simp [hji]
-    rw [← hleft, ← hzero]
-    simp [h, hzprod]
+    simp [h, herase]
     ring
 
 /-- Evaluation is affine in a coordinate whose degree is at most one, with

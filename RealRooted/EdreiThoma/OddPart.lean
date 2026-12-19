@@ -369,7 +369,7 @@ private lemma norm_deriv_add_le_of_posMean_F_le
   nlinarith [mul_le_mul_of_nonneg_left hin hfac]
 
 /-- The common pointwise estimates give the same circle-average bound for `wK` and `wM`. -/
-private lemma circleAverage_posLog_wK_and_wM_le
+private theorem circleAverage_posLog_wK_and_wM_le
     {g F P Q : ℂ → ℂ} (hg : Differentiable ℂ g)
     (hF : Differentiable ℂ F) (hP : Differentiable ℂ P)
     (hQ : Differentiable ℂ Q) {C r D : ℝ} (hC : 0 ≤ C) (hr : 0 < r) (hD : 0 ≤ D)
@@ -380,45 +380,32 @@ private lemma circleAverage_posLog_wK_and_wM_le
         2 * C * (2 + r) ^ 2 + Real.log (D + 2) ∧
       circleAverage (fun z => log⁺ ‖wM g F P Q z‖) 0 r ≤
         2 * C * (2 + r) ^ 2 + Real.log (D + 2) := by
-  have hg' := hg.deriv
-  have hF' := hF.deriv
-  have hP' := hP.deriv
-  have hQ' := hQ.deriv
   have hK : Differentiable ℂ (wK g F P Q) := by unfold wK; fun_prop
   have hM : Differentiable ℂ (wM g F P Q) := by unfold wM; fun_prop
   set E := Real.exp (C * (2 + r) ^ 2) with hE
-  have hE0 : 0 ≤ E := (Real.exp_pos _).le
   have hle : Real.exp (C * (1 + r) ^ 2) ≤ E := Real.exp_le_exp.mpr
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) 2) hC)
-  have hlogb : ∀ X : ℂ, ‖X‖ ≤ E ^ 2 * (D + 2) →
-      log⁺ ‖X‖ ≤ 2 * C * (2 + r) ^ 2 + Real.log (D + 2) := by
-    intro X hX
+  have hfin (W : ℂ → ℂ) (hW : Differentiable ℂ W)
+      (hbd : ∀ z : ℂ, ‖z‖ = r → ‖W z‖ ≤ E ^ 2 * (‖deriv g z‖ + ‖deriv F z‖ + 2)) :
+      circleAverage (fun z => log⁺ ‖W z‖) 0 r ≤ 2 * C * (2 + r) ^ 2 + Real.log (D + 2) := by
+    refine circleAverage_posLog_le hW hr fun z hz => ?_
     have hl0 : 0 ≤ Real.log (D + 2) := Real.log_nonneg (by linarith)
     apply posLog_le_of_le_exp (norm_nonneg _) (by positivity)
-    rw [Real.exp_add, Real.exp_log (by linarith)]
-    have : E ^ 2 = Real.exp (2 * C * (2 + r) ^ 2) := by
-      rw [hE, sq, ← Real.exp_add]
-      ring_nf
-    rwa [← this]
-  constructor
-  · exact circleAverage_posLog_le hK hr fun z hz => hlogb _ <|
-      (norm_wK_bound (a := deriv g z) (b := deriv F z) (p := P (-z))
-        (p' := deriv P (-z)) (q := Q z) (q' := deriv Q z) hE0
-        ((hPb (-z)).trans (by rw [norm_neg, hz]; exact hle))
-        ((norm_deriv_le_exp hP hC hPb (-z)).trans (by rw [norm_neg, hz]))
-        ((hQb z).trans (by rw [hz]; exact hle))
-        ((norm_deriv_le_exp hQ hC hQb z).trans (by rw [hz]))).trans <| by
-          gcongr
-          exact hder z hz
-  · exact circleAverage_posLog_le hM hr fun z hz => hlogb _ <|
-      (norm_wM_bound (a := deriv g z) (b := deriv F z) (p := P z)
-        (p' := deriv P z) (q := Q z) (q' := deriv Q z) hE0
-        ((hPb z).trans (by rw [hz]; exact hle))
-        ((norm_deriv_le_exp hP hC hPb z).trans (by rw [hz]))
-        ((hQb z).trans (by rw [hz]; exact hle))
-        ((norm_deriv_le_exp hQ hC hQb z).trans (by rw [hz]))).trans <| by
-          gcongr
-          exact hder z hz
+    rw [Real.exp_add, Real.exp_log (by linarith), show Real.exp (2 * C * (2 + r) ^ 2) = E ^ 2 by
+      rw [hE, ← Real.exp_nat_mul]; ring_nf]
+    exact (hbd z hz).trans (by have := hder z hz; gcongr)
+  exact ⟨hfin _ hK fun z hz => (norm_wK_bound (a := deriv g z) (b := deriv F z) (p := P (-z))
+      (p' := deriv P (-z)) (q := Q z) (q' := deriv Q z) (Real.exp_pos _).le
+      ((hPb (-z)).trans (by rw [norm_neg, hz]; exact hle))
+      ((norm_deriv_le_exp hP hC hPb (-z)).trans (by rw [norm_neg, hz]))
+      ((hQb z).trans (by rw [hz]; exact hle))
+      ((norm_deriv_le_exp hQ hC hQb z).trans (by rw [hz]))),
+    hfin _ hM fun z hz => (norm_wM_bound (a := deriv g z) (b := deriv F z) (p := P z)
+      (p' := deriv P z) (q := Q z) (q' := deriv Q z) (Real.exp_pos _).le
+      ((hPb z).trans (by rw [hz]; exact hle))
+      ((norm_deriv_le_exp hP hC hPb z).trans (by rw [hz]))
+      ((hQb z).trans (by rw [hz]; exact hle))
+      ((norm_deriv_le_exp hQ hC hQb z).trans (by rw [hz])))⟩
 
 /-- Mean-log bound for `c * A * B` when `A`, `B` have exponential-square growth bounds. -/
 private theorem circleAverage_posLog_mul_le {A B : ℂ → ℂ} {c : ℂ} {C r : ℝ} (hC : 0 ≤ C)

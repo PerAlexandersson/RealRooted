@@ -441,7 +441,6 @@ theorem cauchy_interlacing (𝕜 : Type*) [RCLike 𝕜] :
   intro n A hA i k
   constructor
   · obtain ⟨W_A, hW_A₁, hW_A₂⟩ := (courant_fischer 𝕜 A hA k.succ).1
-    generalize_proofs at *
     obtain ⟨T, hT₁, hT₂⟩ :=
       exists_submodule_le_finrank_eq (W_A ⊓ LinearMap.range (embedComplₗ i)) (k + 1)
         (by
@@ -450,34 +449,21 @@ theorem cauchy_interlacing (𝕜 : Type*) [RCLike 𝕜] :
           simp_all [finrank_range_embedComplₗ]
           linarith [show Module.finrank 𝕜 (↥(W_A ⊔ (embedComplₗ i).range)) ≤ n + 1 from
             le_trans (Submodule.finrank_le _) (by simp)])
-    generalize_proofs at *
     obtain ⟨y, hy₁, hy₂⟩ :=
-      courant_fischer 𝕜 (A.submatrix i.succAbove i.succAbove) ‹_› k |>.2
+      courant_fischer 𝕜 (A.submatrix i.succAbove i.succAbove) (hA.submatrix i.succAbove) k |>.2
         (Submodule.comap (embedComplₗ i) T)
         (by
-          have hT₃ : Module.finrank 𝕜
-              (Submodule.map (embedComplₗ i) (Submodule.comap (embedComplₗ i) T)) =
-                Module.finrank 𝕜 T := by
-            rw [Submodule.map_comap_eq_self]
-            simp_all
-          generalize_proofs at *
-          rw [← hT₂, ← hT₃, finrank_map_embedComplₗ])
-    generalize_proofs at *
+          rw [← finrank_map_embedComplₗ, Submodule.map_comap_eq_self (hT₁.trans inf_le_right), hT₂])
     have := hW_A₂ (embedCompl i y) ?_ ?_
     · exact this.trans (by simpa only [rayleigh_submatrix_embedCompl] using hy₂.2)
     · exact (hT₁ hy₁).1
     · exact fun h => hy₂.1 (by ext a; simpa using congr_fun h (i.succAbove a))
   · obtain ⟨W, hW₁, hW₂⟩ :=
       courant_fischer 𝕜 (A.submatrix i.succAbove i.succAbove) (hA.submatrix i.succAbove) k |>.1
-    generalize_proofs at *
     obtain ⟨x, hx₁, hx₂, hx₃⟩ :=
       courant_fischer 𝕜 A hA (Fin.castSucc k) |>.2 (Submodule.map (embedComplₗ (𝕜 := 𝕜) i) W)
-        (by
-          convert finrank_map_embedComplₗ i W using 1
-          simp_all)
-    generalize_proofs at *
+        (by convert finrank_map_embedComplₗ i W using 1; simp_all)
     obtain ⟨y, hy₁, rfl⟩ := Submodule.mem_map.mp hx₁
-    generalize_proofs at *
     refine (hW₂ y hy₁ ?_).trans ?_
     · grind
     · simpa only [embedComplₗ_apply, rayleigh_submatrix_embedCompl] using hx₃

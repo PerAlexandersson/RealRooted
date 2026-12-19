@@ -168,49 +168,35 @@ theorem PreservesStabilityAt.strictInterl {N : ℕ} {P : ℕ → ℝ[X]}
     (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g)
     (hfdeg : f.natDegree ≤ N) (hgdeg : g.natDegree ≤ N) :
     StrictInterl (basisTransform P f) (basisTransform P g) := by
-  have hF := basisTransform_degree_leadingCoeff hrows hf.ne_zero hfdeg
-  have hG := basisTransform_degree_leadingCoeff hrows hg.ne_zero hgdeg
-  have hFpos : HasPosLeadingCoeff (basisTransform P f) := by
-    rw [HasPosLeadingCoeff, hF.2.2]
-    exact mul_pos hf (hrows f.natDegree hfdeg).2
-  have hGpos : HasPosLeadingCoeff (basisTransform P g) := by
-    rw [HasPosLeadingCoeff, hG.2.2]
-    exact mul_pos hg (hrows g.natDegree hgdeg).2
+  have key : ∀ {h : ℝ[X]}, HasPosLeadingCoeff h → h.natDegree ≤ N →
+      HasPosLeadingCoeff (basisTransform P h) ∧ (basisTransform P h).natDegree = h.natDegree :=
+    fun hh hd => by
+      obtain ⟨-, hdeg, hl⟩ := basisTransform_degree_leadingCoeff hrows hh.ne_zero hd
+      exact ⟨by rw [HasPosLeadingCoeff, hl]; exact mul_pos hh (hrows _ hd).2, hdeg⟩
+  obtain ⟨hFpos, hFd⟩ := key hf hfdeg
+  obtain ⟨hGpos, hGd⟩ := key hg hgdeg
   by_cases hgzero : (basisTransform P g).natDegree = 0
   · have hfzero : (basisTransform P f).natDegree = 0 := by
       have := hfg.natDegree_le
-      rw [hG.2.1] at hgzero
-      rw [hF.2.1]
       lia
-    have hfc : (basisTransform P f).coeff 0 ≠ 0 := by
-      rw [← hfzero, coeff_natDegree]
-      exact leadingCoeff_ne_zero.mpr hF.1
-    have hgc : (basisTransform P g).coeff 0 ≠ 0 := by
-      rw [← hgzero, coeff_natDegree]
-      exact leadingCoeff_ne_zero.mpr hG.1
     rw [eq_C_of_natDegree_eq_zero hfzero, eq_C_of_natDegree_eq_zero hgzero]
     simpa only [mul_one] using
-      ((StrictInterl.refl (f := (1 : ℝ[X])) one_ne_zero Splits.one).C_mul_left hfc).C_mul_right hgc
+      ((StrictInterl.refl (f := (1 : ℝ[X])) one_ne_zero Splits.one).C_mul_left
+        (by rw [← hfzero, coeff_natDegree]; exact hFpos.ne')).C_mul_right
+        (by rw [← hgzero, coeff_natDegree]; exact hGpos.ne')
   have hs : MvRealStable (polynomialAt (0 : Fin 2) g +
       MvPolynomial.X 1 * polynomialAt 0 f) := by
     rw [MvRealStable, complexifyMv_real_pencil]
     exact mvUpperHalfPlaneStable_bivariatePencil_iff.mpr
       (isUpperHalfPlaneStablePencil_of_strictInterl hg hf hfg)
-  have hd : (polynomialAt (0 : Fin 2) g +
-      MvPolynomial.X 1 * polynomialAt 0 f).degreeOf 0 ≤ N := by
-    apply (MvPolynomial.degreeOf_add_le _ _ _).trans
-    apply max_le
-    · rwa [degreeOf_polynomialAt]
-    · apply (MvPolynomial.degreeOf_mul_le _ _ _).trans
-      simpa only [degreeOf_polynomialAt,
-        MvPolynomial.degreeOf_X_of_ne (by decide : (0 : Fin 2) ≠ 1), zero_add] using hfdeg
-  have hout := hP (Fin 2) 0 _ hd hs
+  have hout := hP (Fin 2) 0 _ ((MvPolynomial.degreeOf_add_le _ _ _).trans
+    (max_le (by rwa [degreeOf_polynomialAt]) ((MvPolynomial.degreeOf_mul_le _ _ _).trans
+      (by simpa only [degreeOf_polynomialAt,
+        MvPolynomial.degreeOf_X_of_ne (by decide : (0 : Fin 2) ≠ 1), zero_add] using hfdeg)))) hs
   rw [sequenceMapAt_real_pencil, mvRealStableOrZero_iff_complexifyMv,
     complexifyMv_real_pencil] at hout
-  have hpencil := hout.eq_zero_pair_or_stablePencil
-  rcases hpencil with hz | hpencil
-  · exact (hG.1 hz.1).elim
-  · exact (isUpperHalfPlaneStablePencil_iff_strictInterl hGpos hFpos hgzero).mp hpencil
+  exact (isUpperHalfPlaneStablePencil_iff_strictInterl hGpos hFpos hgzero).mp
+    (hout.eq_zero_pair_or_stablePencil.resolve_left fun hz => hGpos.ne_zero hz.1)
 
 /-- Genuine strictness: selected-variable sequence maps with positive exact-degree
 rows send positive-leading coprime interlacing pairs to directed coprime pairs. -/

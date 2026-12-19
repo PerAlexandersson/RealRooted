@@ -147,36 +147,24 @@ theorem card_filter_gt_endpoint_eq_of_local_lower_counts
   obtain ⟨δ, hδ_pos, hδ⟩ :=
     card_filter_gt_add_C_mul_eventually_eq hf_pos hg_pos hdeg hf_split hx
       hlocal_lower
-  let μ₀ : ℝ := min (δ / 2) (1 / 2)
-  have hμ₀_pos : 0 < μ₀ := lt_min (by positivity) (by norm_num)
-  have hμ₀_le_one : μ₀ ≤ 1 := by linarith [min_le_right (δ / 2) (1 / 2)]
-  have hμ₀_ltδ : μ₀ < δ := by grind
-  have hsmall := hδ μ₀ hμ₀_pos hμ₀_ltδ
+  obtain ⟨μ₀, hμ₀_pos, hμ₀_le_one, hμ₀_ltδ⟩ : ∃ μ₀ : ℝ, 0 < μ₀ ∧ μ₀ ≤ 1 ∧ μ₀ < δ :=
+    ⟨min (δ / 2) 1, by positivity, min_le_right _ _, (min_le_left _ _).trans_lt (by linarith)⟩
   have hlt : f.natDegree < g.natDegree := by simp [hdeg]
+  have hpos : ∀ μ ∈ Set.Icc μ₀ 1, 0 < μ := fun μ hμ => hμ₀_pos.trans_le hμ.1
   have hdeg_fg : ∀ μ ∈ Set.Icc μ₀ 1,
-      (f + C μ * g).natDegree = (f + C μ₀ * g).natDegree := by
-    intro μ hμ
-    have hμ_pos : 0 < μ := lt_of_lt_of_le hμ₀_pos hμ.1
-    rw [Polynomial.natDegree_add_C_mul_of_natDegree_lt (ne_of_gt hμ_pos) hlt,
-      Polynomial.natDegree_add_C_mul_of_natDegree_lt (ne_of_gt hμ₀_pos) hlt]
-  have hfg_eq :=
-    rightFamily_card_roots_gt_eq_of_local_lower_counts (f := f) (g := g)
-      (μ₀ := μ₀) (μ₁ := 1) (x := x) hμ₀_le_one hdeg_fg
-      (fun μ hμ => hfg_split μ (lt_of_lt_of_le hμ₀_pos hμ.1) hμ.2)
-      (fun μ hμ => hfg_no μ (lt_of_lt_of_le hμ₀_pos hμ.1) hμ.2)
-      (fun μ hμ ρ hρ => positiveParameter_local_lower_count
-        (fun ν hν => hfg_split ν (lt_of_lt_of_le hμ₀_pos hν.1) hν.2)
-        hdeg_fg hμ hρ)
+      (f + C μ * g).natDegree = (f + C μ₀ * g).natDegree := fun μ hμ => by
+    rw [natDegree_add_C_mul_of_natDegree_lt (hpos μ hμ).ne' hlt,
+      natDegree_add_C_mul_of_natDegree_lt hμ₀_pos.ne' hlt]
+  have hfg_eq := rightFamily_card_roots_gt_eq_of_local_lower_counts (μ₁ := 1) hμ₀_le_one hdeg_fg
+    (fun μ hμ => hfg_split μ (hpos μ hμ) hμ.2) (fun μ hμ => hfg_no μ (hpos μ hμ) hμ.2)
+    (fun μ hμ ρ hρ => positiveParameter_local_lower_count
+      (fun ν hν => hfg_split ν (hpos ν hν) hν.2) hdeg_fg hμ hρ)
   have hdeg_gf : ∀ ν ∈ Set.Icc (0 : ℝ) 1,
-      (g + C ν * f).natDegree = (g + C (0 : ℝ) * f).natDegree := by
-    intro ν _
-    simpa using Polynomial.natDegree_add_eq_left_of_natDegree_lt
-      ((Polynomial.natDegree_C_mul_le ν f).trans_lt hlt)
-  have hgf_eq :=
-    rightFamily_card_roots_gt_eq_of_local_lower_counts (f := g) (g := f)
-      (μ₀ := 0) (μ₁ := 1) (x := x) zero_le_one hdeg_gf
-      hgf_split hgf_no
-      (fun μ hμ ρ hρ ↦ positiveParameter_local_lower_count hgf_split hdeg_gf hμ hρ)
-  grind
+      (g + C ν * f).natDegree = (g + C (0 : ℝ) * f).natDegree := fun ν _ => by
+    simpa using natDegree_add_eq_left_of_natDegree_lt ((natDegree_C_mul_le ν f).trans_lt hlt)
+  have hgf_eq := rightFamily_card_roots_gt_eq_of_local_lower_counts (μ₀ := 0) (μ₁ := 1)
+    zero_le_one hdeg_gf hgf_split hgf_no
+    (fun μ hμ ρ hρ ↦ positiveParameter_local_lower_count hgf_split hdeg_gf hμ hρ)
+  grind [hδ μ₀ hμ₀_pos hμ₀_ltδ]
 
 end RealRooted

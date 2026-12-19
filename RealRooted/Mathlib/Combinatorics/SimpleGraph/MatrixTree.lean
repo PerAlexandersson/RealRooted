@@ -272,52 +272,39 @@ theorem det_weightedLapMatrix_submatrix [CommRing R] (w : Sym2 V → R) (r : V) 
     ((G.weightedLapMatrix w).submatrix (Subtype.val : {v // v ≠ r} → V) Subtype.val).det =
       ∑ T ∈ G.spanningTrees, ∏ e ∈ T, w e := by
   set d : Sym2 V → R := fun e => if e ∈ G.edgeSet then w e else 0
-  set C : Matrix {v // v ≠ r} (Sym2 V) R :=
-    (Sym2.orientedIncMatrix R V).submatrix Subtype.val id
+  set C : Matrix {v // v ≠ r} (Sym2 V) R := (Sym2.orientedIncMatrix R V).submatrix Subtype.val id
   have hL : (G.weightedLapMatrix w).submatrix Subtype.val Subtype.val =
-      C * (diagonal d * Cᵀ) := by
-    rw [weightedLapMatrix_eq_mul, Matrix.mul_assoc]
-    rfl
+      C * (diagonal d * Cᵀ) := by rw [weightedLapMatrix_eq_mul, Matrix.mul_assoc]; rfl
   let e : (S : {S : Finset (Sym2 V) // S.card = Fintype.card {v // v ≠ r}}) →
       {v // v ≠ r} ≃ S.1 := fun S => Fintype.equivOfCardEq (by simp [S.2])
   have hterm : ∀ S, (C.submatrix id (fun i => (e S i : Sym2 V))).det *
       ((diagonal d * Cᵀ).submatrix (fun i => (e S i : Sym2 V)) id).det =
       (if (fromEdgeSet (S.1 : Set (Sym2 V))).Connected then 1 else 0) * ∏ x ∈ S.1, d x := by
     intro S
-    have hrange : Set.range (fun i => (e S i : Sym2 V)) = S.1 := by
-      ext x
-      simp only [Set.mem_range, Finset.mem_coe]
-      exact ⟨fun ⟨i, hi⟩ => hi ▸ (e S i).2,
-        fun hx => ⟨(e S).symm ⟨x, hx⟩, by simp⟩⟩
-    have hcast : C.submatrix id (fun i => (e S i : Sym2 V)) = (Int.castRingHom R).mapMatrix
-        ((Sym2.orientedIncMatrix ℤ V).submatrix Subtype.val (fun i => (e S i : Sym2 V))) := by
-      ext i j
-      simp [C, Sym2.orientedIncMatrix]
-    have hdiag : (diagonal d * Cᵀ).submatrix (fun i => (e S i : Sym2 V)) id =
-        diagonal (fun i => d (e S i)) * (C.submatrix id (fun i => (e S i : Sym2 V)))ᵀ := by
-      ext i j
-      simp [diagonal_mul]
-    have hprod : ∏ i, d (e S i) = ∏ x ∈ S.1, d x := by
-      rw [Equiv.prod_comp (e S) (fun x => d x), prod_coe_sort S.1 d]
-    rw [hdiag, det_mul, det_diagonal, det_transpose, hprod, hcast, ← RingHom.map_det,
+    set f : {v // v ≠ r} → Sym2 V := fun i => (e S i : Sym2 V)
+    have hcast : C.submatrix id f = (Int.castRingHom R).mapMatrix
+        ((Sym2.orientedIncMatrix ℤ V).submatrix Subtype.val f) := by
+      ext i j; simp [C, Sym2.orientedIncMatrix]
+    have hdiag : (diagonal d * Cᵀ).submatrix f id =
+        diagonal (fun i => d (e S i)) * (C.submatrix id f)ᵀ := by
+      ext i j; simp [diagonal_mul, f]
+    rw [hdiag, det_mul, det_diagonal, det_transpose, Equiv.prod_comp (e S) (fun x => d x),
+      prod_coe_sort S.1 d, hcast, ← RingHom.map_det,
       mul_left_comm, ← map_mul, ← sq, Sym2.sq_det_orientedIncMatrix_submatrix]
-    simp only [hrange]
-    split_ifs <;> simp
-  rw [hL, det_mul_eq_sum_minors C _ e]
-  simp_rw [hterm]
+    simp [f, ← Function.comp_def, Set.range_comp]
+  simp_rw [hL, det_mul_eq_sum_minors C _ e, hterm]
   rw [← sum_subtype (univ.filter fun S : Finset (Sym2 V) => S.card = Fintype.card {v // v ≠ r})
       (by simp) (fun S => (if (fromEdgeSet (S : Set (Sym2 V))).Connected then 1 else 0) *
         ∏ x ∈ S, d x),
     sum_filter, ← Fintype.sum_ite_mem G.spanningTrees]
   refine sum_congr rfl fun S _ => ?_
   by_cases hS : S ⊆ G.edgeFinset
-  · have hprod : ∏ x ∈ S, d x = ∏ x ∈ S, w x :=
-      prod_congr rfl fun x hx => by simp [d, mem_edgeFinset.mp (hS hx)]
-    simp only [hprod, mem_spanningTrees, isTree_fromEdgeSet_iff G hS r]
+  · rw [prod_congr rfl (g := w) fun x hx => by simp [d, mem_edgeFinset.mp (hS hx)]]
+    simp only [mem_spanningTrees, isTree_fromEdgeSet_iff G hS r]
     split_ifs <;> simp_all
   · obtain ⟨x, hx, hxE⟩ := not_subset.mp hS
-    have hzero : ∏ x ∈ S, d x = 0 := prod_eq_zero hx (by simp [d, mem_edgeFinset.not.mp hxE])
-    simp [hzero, mem_spanningTrees, hS]
+    simp [prod_eq_zero (f := d) hx (by simp [d, mem_edgeFinset.not.mp hxE]),
+      mem_spanningTrees, hS]
 
 end SimpleGraph
 
