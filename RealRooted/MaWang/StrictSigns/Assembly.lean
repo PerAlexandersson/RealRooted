@@ -368,10 +368,9 @@ theorem strictInterl_same_of_strict_signs_of_right_root
   obtain ⟨us, hus_len, hus_int, hus_roots, hus_pw⟩ :=
     exists_roots_strictly_interlacing_of_consecutive_signs (F := F) hrs_sorted hsign
   have hrs_len : rs.length = f.natDegree := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hf_splits]
+    simpa [← hrs_eq] using Polynomial.splits_iff_card_roots.mp hf_splits
   obtain ⟨r, rs', rfl⟩ := List.exists_cons_of_ne_nil (by grind : rs ≠ [])
-  have hall_us_lt_uR : ∀ u ∈ us, u < uR :=
-    listInterlaces_all_lt_of_upperBound hus_int huR_lt
+  have hall := listInterlaces_all_lt_of_upperBound hus_int huR_lt
   have hws_pw : (us ++ [uR]).Pairwise (· < ·) := by grind
   have hws_sub : (↑(us ++ [uR]) : Multiset ℝ) ≤ F.roots := by
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hws_pw.imp ne_of_lt))]
@@ -381,27 +380,16 @@ theorem strictInterl_same_of_strict_signs_of_right_root
   have hws_eq : (↑(us ++ [uR]) : Multiset ℝ) = F.roots := by
     apply Multiset.eq_of_le_of_card_le hws_sub
     simpa [Multiset.coe_card, hws_len] using card_roots' F
-  have hF : F ≠ 0 ∧ F.Splits :=
-    ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr (by rw [← hws_eq, Multiset.coe_card, hws_len])⟩
-  have hws_sorted : (us ++ [uR]).Pairwise (· ≤ ·) := hws_pw.imp le_of_lt
   have hshape : ListAlternates (r :: rs') (us ++ [uR]) := by
-    cases us with
-    | nil =>
-        have hrs_single : rs' = [] := by grind
-        subst rs'
-        simp [ListAlternates, ListInterlaces, le_of_lt (huR_lt r (by simp))]
-    | cons s ss =>
-        have hint' : ListInterlaces (s :: ss) (r :: rs') := by lia
-        cases rs' with
-        | nil =>
-            simp [ListInterlaces] at hint'
-        | cons r₂ rest =>
-            obtain ⟨hrs, hs_r₂, htail⟩ := hint'
-            exact ⟨hrs, listInterlaces_of_interlacing_append_right
-              (rs := r₂ :: rest) (by lia) htail hs_r₂ (by grind)⟩
-  have hlen_shape : (r :: rs').length = (us ++ [uR]).length := by lia
-  exact ⟨⟨hf_ne, hf_splits⟩, hF, r :: rs', us ++ [uR], hrs_sorted, hws_sorted, hrs_eq, hws_eq,
-    Or.inr ⟨hlen_shape, hshape⟩⟩
+    rcases us with _ | ⟨s, ss⟩
+    · simp [ListAlternates, ListInterlaces, (huR_lt r (by simp)).le, show rs' = [] by grind]
+    · rcases rs' with _ | ⟨r₂, rest⟩
+      · simp [ListInterlaces] at hus_int
+      · exact ⟨hus_int.1, listInterlaces_of_interlacing_append_right (by lia) hus_int.2.2
+          hus_int.2.1 (by grind)⟩
+  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr
+    (by rw [← hws_eq, Multiset.coe_card, hws_len])⟩, r :: rs', us ++ [uR], hrs_sorted,
+    hws_pw.imp le_of_lt, hrs_eq, hws_eq, Or.inr ⟨by lia, hshape⟩⟩
 
 /-- Add one outer point on each side of a sorted interlacing layout. -/
 private lemma listInterlaces_with_outer :

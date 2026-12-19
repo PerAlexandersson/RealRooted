@@ -428,50 +428,38 @@ lemma wronskian_ne_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (t : ℝ)
   set f := eigPoly n m with hf
   set g := eigPoly n (m + 1) with hg
   obtain ⟨hfmon, hfdeg, -⟩ := eigPoly_spec n m hm (by lia)
-  obtain ⟨hgmon, hgdeg, -⟩ := eigPoly_spec n (m + 1) (by lia) hmn
+  obtain ⟨-, hgdeg, -⟩ := eigPoly_spec n (m + 1) (by lia) hmn
   have hf0 := eigPoly_eval_zero n m hm (by lia)
   have hf1 := eigPoly_eval_one n m hm (by lia)
-  have hg0 := eigPoly_eval_zero n (m + 1) (by lia) hmn
-  have hg1 := eigPoly_eval_one n (m + 1) (by lia) hmn
-  have hsimple : f.eval t = 0 → (derivative f).eval t ≠ 0 := by
-    intro h h'
-    have := double_root_degree f hfmon.ne_zero hf0 hf1 t ht0 ht1 h h' (m - 2)
-      (eigPoly_alt n m hm (by lia))
-    lia
   have hH : ∀ c : ℝ, (g - c • f).eval t = 0 →
       (derivative (g - c • f)).eval t = 0 → False := by
     intro c h h'
-    have hdeg : (g - c • f).natDegree ≤ m + 1 :=
-      (natDegree_sub_le _ _).trans (max_le hgdeg.le ((natDegree_smul_le _ _).trans (by lia)))
     have hne : g - c • f ≠ 0 := by
       intro h0
-      have := congrArg (fun P => P.coeff (m + 1)) h0
-      simp only [coeff_sub, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_zero] at this
-      rw [coeff_eq_zero_of_natDegree_lt (by lia : f.natDegree < m + 1), ← hgdeg,
-        hgmon.coeff_natDegree] at this
-      norm_num at this
-    have := double_root_degree (g - c • f) hne (by simp [hf, hg, hg0, hf0])
-      (by simp [hf, hg, hg1, hf1]) t ht0
-      ht1 h h' (m - 2) (alt_comb n m hm hmn c)
+      have := natDegree_smul_le c f
+      rw [← sub_eq_zero.mp h0] at this
+      lia
+    have := double_root_degree (g - c • f) hne
+      (by simp [hf, hg, eigPoly_eval_zero n (m + 1) (by lia) hmn, hf0])
+      (by simp [hf, hg, eigPoly_eval_one n (m + 1) (by lia) hmn, hf1]) t ht0 ht1 h h' (m - 2)
+      (alt_comb n m hm hmn c)
+    have := natDegree_sub_le g (c • f)
+    have := natDegree_smul_le c f
     lia
   intro hW
   simp only [eval_sub, eval_mul] at hW
   by_cases hft : f.eval t = 0
-  · have hf't := hsimple hft
-    rw [hft, zero_mul, zero_sub, neg_eq_zero] at hW
-    have hgt : g.eval t = 0 := (mul_eq_zero.mp hW).resolve_left hf't
-    apply hH ((derivative g).eval t / (derivative f).eval t)
-    · simp [hgt, hft]
-    · simp only [derivative_sub, derivative_smul, eval_sub, eval_smul, smul_eq_mul]
-      field_simp
-      ring
-  · apply hH (g.eval t / f.eval t)
-    · simp only [eval_sub, eval_smul, smul_eq_mul]
-      field_simp
-      ring
-    · simp only [derivative_sub, derivative_smul, eval_sub, eval_smul, smul_eq_mul]
-      field_simp
-      linear_combination hW
+  · have hf't : (derivative f).eval t ≠ 0 := fun h' => by
+      have := double_root_degree f hfmon.ne_zero hf0 hf1 t ht0 ht1 hft h' (m - 2)
+        (eigPoly_alt n m hm (by lia))
+      lia
+    have hgt : g.eval t = 0 := by simpa [hft, hf't] using hW
+    refine hH ((derivative g).eval t / (derivative f).eval t) (by simp [hgt, hft]) ?_
+    simp [hf't]
+  · refine hH (g.eval t / f.eval t) (by simp [hft]) ?_
+    simp only [derivative_sub, derivative_smul, eval_sub, eval_smul, smul_eq_mul]
+    field_simp
+    linear_combination hW
 
 /-- Between two zeros of `G_{m+1}` in `(0,1)` there is a zero of `G_m` (Rolle). -/
 lemma zero_between (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (a b : ℝ) (ha0 : 0 < a)

@@ -86,41 +86,21 @@ theorem MvUpperHalfPlaneStableOrZero.of_tendsto_eval_of_totalDegree_le
   obtain ⟨b, hb, hP₀b⟩ := exists_upperHalfPlane_eval_ne_zero hP₀
   let v : σ → ℂ := fun i => b i - a i
   let A : ℂ[X] := MvPolynomial.affineLineRestriction a v P₀
-  let p : ℕ → ℂ[X] := fun k =>
-    MvPolynomial.affineLineRestriction a v (P k)
-  let U : Set ℂ := {t | ∀ i, 0 < (a i + v i * t).im}
-  have hUopen : IsOpen U := by
-    rw [show U = ⋂ i, {t : ℂ | 0 < (a i + v i * t).im} by
-      ext t
-      simp [U]]
-    exact isOpen_iInter_of_finite fun i =>
-      isOpen_lt continuous_const (by fun_prop)
-  have hzeroU : (0 : ℂ) ∈ U := by
-    intro i
-    simpa using ha i
+  let p : ℕ → ℂ[X] := fun k => MvPolynomial.affineLineRestriction a v (P k)
   have hA0 : A.eval 0 = 0 := by simpa [A] using hP₀a
   have hA1 : A.eval 1 ≠ 0 := by simpa [A, v] using hP₀b
-  have hA : A ≠ 0 := by
-    intro hzero
-    rw [hzero, Polynomial.eval_zero] at hA1
-    exact hA1 rfl
-  have hpdeg (k : ℕ) : (p k).natDegree ≤ N :=
-    (MvPolynomial.natDegree_affineLineRestriction_le a v (P k)).trans
-      (hdeg k)
-  have hproots (k : ℕ) (r : ℂ) (hr : r ∈ (p k).roots) : r ∈ Uᶜ := by
-    intro hrU
-    apply hstable k (fun i => a i + v i * r) hrU
-    rw [← MvPolynomial.eval_affineLineRestriction]
-    exact (Polynomial.mem_roots'.mp hr).2
-  have hpeval (t : ℂ) :
-      Tendsto (fun k => (p k).eval t) atTop (𝓝 (A.eval t)) := by
-    simpa only [p, A, MvPolynomial.eval_affineLineRestriction] using
-      heval (fun i => a i + v i * t)
-  have hroot : (0 : ℂ) ∈ A.roots :=
-    Polynomial.mem_roots'.mpr ⟨hA, hA0⟩
-  have hclosed := Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
-    hUopen.isClosed_compl hpdeg hproots hpeval 0 hroot
-  exact hclosed hzeroU
+  refine Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
+    (isOpen_iInter_of_finite fun i =>
+      isOpen_lt continuous_const (by fun_prop)).isClosed_compl
+    (fun k => (MvPolynomial.natDegree_affineLineRestriction_le a v (P k)).trans (hdeg k))
+    (fun k r hr hrU => hstable k (fun i => a i + v i * r) (Set.mem_iInter.1 hrU) <| by
+      rw [← MvPolynomial.eval_affineLineRestriction]
+      exact (Polynomial.mem_roots'.mp hr).2)
+    (fun t => by
+      simpa only [p, A, MvPolynomial.eval_affineLineRestriction] using
+        heval (fun i => a i + v i * t))
+    0 (Polynomial.mem_roots'.mpr ⟨fun h => hA1 (by simp [h]), hA0⟩)
+    (Set.mem_iInter.2 fun i => by simpa using ha i)
 
 /-- Uniformly bounded-degree coefficientwise limits of stable multivariate
 polynomials on finitely many variables are stable or zero. -/

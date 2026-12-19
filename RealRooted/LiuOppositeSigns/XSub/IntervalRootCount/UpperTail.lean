@@ -89,46 +89,31 @@ private theorem two_le_card_xSub_ge_of_left_largest_right_root_zero_aux
     (hR_pos : HasPosLeadingCoeff (p - C μ * q.divX)) (hμ : 0 < μ) :
     2 ≤ ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card := by
   let R := p - C μ * q.divX
-  have hqa : ¬ q.IsRoot a := hno a ha.isRoot
-  have hcard : (q.roots.filter (a < ·)).card = 1 := by
-    apply le_antisymm
-    · exact hpair.card_right_roots_filter_gt_le_one_of_left_largest_root ha
-    · exact Multiset.card_pos_iff_exists_mem.mpr
-        ⟨0, Multiset.mem_filter.mpr ⟨hzero_mem, ha0⟩⟩
-  have hq_a_neg : q.eval a < 0 :=
-    (hpair.right_splits.eval_neg_iff_odd_card_roots_gt
-      (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr (by simp [hcard])
   have hq_zero : q.IsRoot (0 : ℝ) :=
     (Polynomial.mem_roots hpair.right_pos.ne_zero).mp hzero_mem
-  have hq0 : q.coeff 0 = 0 := by
-    simpa [Polynomial.IsRoot.def, Polynomial.coeff_zero_eq_eval_zero] using hq_zero
+  have hcard : (q.roots.filter (a < ·)).card = 1 :=
+    le_antisymm (hpair.card_right_roots_filter_gt_le_one_of_left_largest_root ha)
+      (Multiset.card_pos_iff_exists_mem.mpr ⟨0, Multiset.mem_filter.mpr ⟨hzero_mem, ha0⟩⟩)
+  have hq_a_neg : q.eval a < 0 :=
+    (hpair.right_splits.eval_neg_iff_odd_card_roots_gt
+      (by simpa [HasPosLeadingCoeff] using hpair.right_pos) (hno a ha.isRoot)).mpr
+      (by simp [hcard])
   have hqX : q = X * q.divX := by
-    symm
-    simpa [hq0] using Polynomial.X_mul_divX_add q
+    simpa [coeff_zero_eq_eval_zero, hq_zero.eq_zero] using (X_mul_divX_add q).symm
   have hqdiv_a_pos : 0 < q.divX.eval a := by
-    have hq_eval_a : q.eval a = a * q.divX.eval a := by
-      calc
-        q.eval a = (X * q.divX).eval a := congrArg (fun P : ℝ[X] => P.eval a) hqX
-        _ = a * q.divX.eval a := by simp [eval_mul]
+    have : q.eval a = a * q.divX.eval a := by simpa using congrArg (eval a) hqX
     nlinarith
-  have hp_nat_pos : 0 < p.natDegree := by
-    rw [← Polynomial.splits_iff_card_roots.mp hpair.left_splits]
-    exact Multiset.card_pos_iff_exists_mem.mpr
-      ⟨a, (Polynomial.mem_roots hpair.left_pos.ne_zero).mpr ha.isRoot⟩
   have hR_degree_pos : 0 < R.degree :=
-    Polynomial.natDegree_pos_iff_degree_pos.mp (by simpa [R, hR_natDegree])
+    natDegree_pos_iff_degree_pos.mp (by
+      simpa [R, hR_natDegree] using natDegree_pos_of_isRoot hpair.left_pos.ne_zero ha.isRoot)
   have hR_a_neg : R.eval a < 0 := by
-    have hp_a : p.eval a = 0 := by simpa [Polynomial.IsRoot.def] using ha.isRoot
-    simp only [R, eval_sub, eval_mul, eval_C, hp_a, zero_sub]
-    exact neg_lt_zero.mpr (mul_pos hμ hqdiv_a_pos)
+    simp only [R, eval_sub, eval_mul, eval_C, ha.isRoot.eq_zero]
+    nlinarith [mul_pos hμ hqdiv_a_pos]
   obtain ⟨c, hac, hc⟩ :=
     exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop
       (p := R) (r := a) hR_a_neg.le
       (R.tendsto_atTop_of_leadingCoeff_nonneg hR_degree_pos (by simpa [R] using hR_pos.le))
-  have hP_factor : X * p - C μ * q = X * R := by
-    rw [hqX]
-    simp [R]
-    ring
+  have hP_factor : X * p - C μ * q = X * R := by rw [hqX]; simp only [R]; ring
   simpa [hP_factor] using
     two_le_card_roots_filter_ge_of_X_mul_of_one_root_ge hR_pos.ne_zero ha0.le hac hc
 

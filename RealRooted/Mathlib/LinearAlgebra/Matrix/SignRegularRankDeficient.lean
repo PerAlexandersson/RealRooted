@@ -126,44 +126,27 @@ theorem Matrix.signedRowCofactor_spec_of_minor_ne_zero
         (B.submatrix i0.succAbove j.succAbove).det
     A.rank = k ∧ B.mulVec z = 0 ∧ z j0 ≠ 0 ∧
       (A.submatrix id j0.succAbove).rank = k := by
-  let B : Matrix (Fin (k + 1)) (Fin (k + 1)) R :=
-    A.submatrix rows id
-  let z : Fin (k + 1) → R := fun j =>
-    (-1 : R) ^ (i0 + j : ℕ) *
-      (B.submatrix i0.succAbove j.succAbove).det
-  change A.rank = k ∧ B.mulVec z = 0 ∧ z j0 ≠ 0 ∧
-    (A.submatrix id j0.succAbove).rank = k
+  intro B z
   have hunit : IsUnit (B.submatrix i0.succAbove j0.succAbove) := by
     simpa only [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, B] using hminor
-  have hrank_ge : k ≤ A.rank := by
-    calc
-      k = (B.submatrix i0.succAbove j0.succAbove).rank :=
-        by simpa using (Matrix.rank_of_isUnit _ hunit).symm
-      _ ≤ B.rank :=
-        Matrix.rank_submatrix_le B i0.succAbove j0.succAbove
-      _ ≤ A.rank := Matrix.rank_submatrix_le A rows id
-  have hrank : A.rank = k := by lia
+  have hrank : A.rank = k := by
+    have := (Matrix.rank_submatrix_le B i0.succAbove j0.succAbove).trans
+      ((Matrix.rank_submatrix_le A rows id : B.rank ≤ A.rank))
+    rw [Matrix.rank_of_isUnit _ hunit] at this
+    simp only [Fintype.card_fin] at this
+    lia
   have hdet : B.det = 0 := by
     by_contra hdet
-    have hBunit : IsUnit B := by
-      simpa only [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] using hdet
-    have hBrank : B.rank = k + 1 := by simpa using Matrix.rank_of_isUnit B hBunit
-    have hle : B.rank ≤ A.rank := Matrix.rank_submatrix_le A rows id
-    rw [hBrank, hrank] at hle
+    have := (Matrix.rank_submatrix_le A rows id : B.rank ≤ A.rank)
+    rw [Matrix.rank_of_isUnit B ((Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet)),
+      hrank] at this
+    simp only [Fintype.card_fin] at this
     lia
-  have hkernel : B.mulVec z = 0 :=
-    B.mulVec_signedRowCofactor_eq_zero_of_det_eq_zero i0 hdet
-  have hzj0 : z j0 ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ (by simp)) (by
-      simpa only [B] using hminor)
-  have hminorA :
-      (A.submatrix (rows ∘ i0.succAbove)
-        (j0.succAbove ∘ (id : Fin k → Fin k))).det ≠ 0 := by
-    simpa only [B, Matrix.submatrix_submatrix, Function.id_comp,
-      Function.comp_id] using hminor
-  exact ⟨hrank, hkernel, hzj0,
-    A.rank_deleteColumn_eq_of_minor_ne_zero hrank j0
-      (rows ∘ i0.succAbove) id hminorA⟩
+  exact ⟨hrank, B.mulVec_signedRowCofactor_eq_zero_of_det_eq_zero i0 hdet,
+    mul_ne_zero (pow_ne_zero _ (by simp)) hminor,
+    A.rank_deleteColumn_eq_of_minor_ne_zero hrank j0 (rows ∘ i0.succAbove) id (by
+      simpa only [B, Matrix.submatrix_submatrix, Function.id_comp, Function.comp_id] using
+        hminor)⟩
 
 /-- A zero coefficient can be removed together with its matrix column when
 forming a matrix-vector product. -/
