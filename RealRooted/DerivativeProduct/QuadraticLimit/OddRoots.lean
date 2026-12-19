@@ -45,46 +45,32 @@ private theorem exists_derivative_row_one_factor {c : ℝ}
     ∃ a b d : ℝ, -1 < a ∧ a < b ∧ b < d ∧ d < 0 ∧
       (row (2 * c - 1) 1).derivative =
         C 24 * ((X - C a) * (X - C b) * (X - C d)) := by
+  obtain ⟨hdeg, hlc0⟩ := row_natDegree_leadingCoeff (2 * c - 1) 1
   let p := (row (2 * c - 1) 1).derivative
-  have h0 : c ≠ 0 := by linarith
-  have hne1 : c ≠ 1 := ne_of_gt h1
-  have hp := derivative_row_one_isRealRootedIn hc h0 hne1
+  have hp := derivative_row_one_isRealRootedIn hc (by linarith) (ne_of_gt h1)
   have hs := (row_one_hasSimpleRoots hc (by intro h; linarith)
     (by intro h; linarith)).derivative_of_splits
-      (row_one_isRealRootedIn hc.le).splits (by
-        rw [(row_natDegree_leadingCoeff _ _).1]; norm_num)
-  have hd : p.natDegree = 3 := by
-    dsimp [p]
-    rw [natDegree_derivative, (row_natDegree_leadingCoeff _ _).1]
-  have hlc : p.leadingCoeff = 24 := by
-    rw [leadingCoeff, hd, coeff_derivative]
-    norm_num only [Nat.cast_ofNat, Nat.reduceAdd]
-    rw [← show (row (2 * c - 1) 1).natDegree = 4 from
-      (row_natDegree_leadingCoeff _ _).1, coeff_natDegree,
-      (row_natDegree_leadingCoeff _ _).2]
-    norm_num
+      (row_one_isRealRootedIn hc.le).splits (by rw [hdeg]; norm_num)
+  have hd : p.natDegree = 3 := by simp [p, hdeg]
+  have hlc : p.leadingCoeff = 24 := by norm_num [p, hlc0, hdeg, Nat.factorial]
   obtain ⟨a, b, d, hL⟩ := List.length_eq_three.mp (show
       (p.roots.sort (· ≤ ·)).length = 3 by
     rw [Multiset.length_sort, ← hp.splits.natDegree_eq_card_roots, hd])
-  have habd : a < b ∧ b < d := by
-    have ht := hs.roots_sort_sortedLT
-    change (p.roots.sort (· ≤ ·)).SortedLT at ht
-    rw [hL] at ht
-    have ha := (List.sortedLT_cons.mp ht).1
-    have hb := (List.sortedLT_cons.mp (List.sortedLT_cons.mp ht).2).1
-    exact ⟨ha b (by simp), hb d (by simp)⟩
+  have ht := hs.roots_sort_sortedLT
+  change (p.roots.sort (· ≤ ·)).SortedLT at ht
+  rw [hL] at ht
   have hroots : p.roots = (a ::ₘ b ::ₘ d ::ₘ 0) := by
     rw [← Multiset.sort_eq p.roots (· ≤ ·), hL]
     rfl
-  have hai : -1 < a := (hp.mem_of_mem_roots (by rw [hroots]; simp)).1
-  have hdi : d < 0 := (hp.mem_of_mem_roots (by rw [hroots]; simp)).2
-  have hfact : p = C 24 * ((X - C a) * (X - C b) * (X - C d)) := by
-    have he := hp.splits.eq_prod_roots
-    change p = C p.leadingCoeff * (p.roots.map fun x => X - C x).prod at he
-    rw [hlc, hroots] at he
-    simpa only [Multiset.map_cons, Multiset.map_zero, Multiset.prod_cons,
-      Multiset.prod_zero, mul_one, mul_assoc] using he
-  exact ⟨a, b, d, hai, habd.1, habd.2, hdi, hfact⟩
+  have hmem : ∀ x ∈ p.roots, -1 < x ∧ x < 0 := fun x hx => hp.mem_of_mem_roots hx
+  refine ⟨a, b, d, (hmem a (by simp [hroots])).1, (List.sortedLT_cons.mp ht).1 b (by simp),
+    (List.sortedLT_cons.mp (List.sortedLT_cons.mp ht).2).1 d (by simp),
+    (hmem d (by simp [hroots])).2, ?_⟩
+  have he := hp.splits.eq_prod_roots
+  change p = C p.leadingCoeff * (p.roots.map fun x => X - C x).prod at he
+  rw [hlc, hroots] at he
+  simpa only [Multiset.map_cons, Multiset.map_zero, Multiset.prod_cons,
+    Multiset.prod_zero, mul_one, mul_assoc] using he
 
 /-- Three interior critical points give alternating signs for the limiting sextic. -/
 private theorem exists_limit_interior_samples {c : ℝ}

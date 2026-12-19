@@ -50,39 +50,21 @@ private theorem exists_coordinateFallingFactorialTransform_stableOrZero
               ((β i).descFactorial (e (Sum.inr i)) : ℝ) : ℝ) : ℂ) * f.coeff e := by
   classical
   induction s using Finset.induction_on with
-  | empty =>
-      refine ⟨f, hf.orZero, ?_⟩
-      intro e
-      simp
+  | empty => exact ⟨f, hf.orZero, fun e => by simp⟩
   | @insert q s hqs ih =>
-      obtain ⟨g, hg, hcoeff⟩ := ih
-      rcases hg with hzero | hg
-      · subst g
-        refine ⟨0, Or.inl rfl, ?_⟩
-        intro e
-        have hz :
-            ((∏ i ∈ s,
-              ((β i).descFactorial (e (Sum.inr i)) : ℝ) : ℝ) : ℂ) * f.coeff e = 0 :=
-          (hcoeff e).symm
-        push_cast at hz
-        rw [Finset.prod_insert hqs]
-        push_cast
-        rw [mul_assoc, hz, mul_zero]
-        simp only [AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
-      · let gamma : ℕ → ℝ := fun k => ((β q).descFactorial k : ℝ)
-        let g' := coordinateDiagonalOperator gamma (Sum.inr q) g
-        have hg' : MvUpperHalfPlaneStableOrZero g' :=
-          IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability
-            (isPFMultiplierSequence_descFactorial (β q))
-              (g.degreeOf (Sum.inr q)) (Sum.inr q) le_rfl hg
-        refine ⟨g', hg', ?_⟩
-        intro e
-        rw [show g' = coordinateDiagonalOperator gamma (Sum.inr q) g from rfl,
-          coeff_coordinateDiagonalOperator, hcoeff]
-        simp only [gamma]
-        rw [Finset.prod_insert hqs]
-        push_cast
-        ring
+    obtain ⟨g, hg, hcoeff⟩ := ih
+    refine ⟨coordinateDiagonalOperator (fun k => ((β q).descFactorial k : ℝ)) (Sum.inr q) g,
+      ?_, fun e => ?_⟩
+    · rcases hg with rfl | hg
+      · left
+        ext e
+        simp
+      · exact IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability
+          (isPFMultiplierSequence_descFactorial (β q)) (g.degreeOf (Sum.inr q)) (Sum.inr q)
+          le_rfl hg
+    · rw [coeff_coordinateDiagonalOperator, hcoeff, Finset.prod_insert hqs]
+      push_cast
+      ring
 
 /-- The operator `Λbar_β : z^γ w^α ↦ (β)_α z^γ w^α` preserves
 upper-half-plane stability, with zero output allowed.  This is the spectator-variable form of

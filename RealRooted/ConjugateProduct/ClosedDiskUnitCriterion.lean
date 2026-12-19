@@ -70,43 +70,31 @@ private theorem isSchurStable_iff_minors_degree (n : ℕ) :
     intro p hp hd
     cases n with
     | zero =>
-      constructor
-      · intro _ k hk hkn
-        lia
-      · intro _
-        refine ⟨hp, fun z hz => ?_⟩
-        have hC := eq_C_of_natDegree_eq_zero hd
-        have hc : p.coeff 0 ≠ 0 := by exact fun h0 => hp (by rw [hC, h0, C_0])
-        have hz0 : p.coeff 0 = 0 := by
-          change p.eval z = 0 at hz
-          rwa [hC, eval_C] at hz
-        exact False.elim (hc hz0)
+      have hC := eq_C_of_natDegree_eq_zero hd
+      refine ⟨fun _ k hk hkn => by lia, fun _ => ⟨hp, fun z hz => ?_⟩⟩
+      rw [hC, IsRoot.def, eval_C] at hz
+      exact (hp (by rw [hC, hz, C_0])).elim
     | succ n =>
       have hn : p.natDegree ≠ 0 := by lia
+      have hTd (hlt : ‖p.coeff 0‖ < ‖p.leadingCoeff‖) : p.schurTransform.natDegree = n := by
+        rw [natDegree_schurTransform hlt, hd, Nat.add_sub_cancel]
       rw [isSchurStable_iff hn]
       constructor
       · rintro ⟨hlt, hT⟩ k hk hkn
-        have hTd : p.schurTransform.natDegree = n := by
-          rw [natDegree_schurTransform hlt, hd, Nat.add_sub_cancel]
-        rcases k with _ | k
+        have := hTd hlt
+        rcases k with _ | _ | k
         · lia
-        rcases k with _ | k
         · rw [det_unitSchurMatrix_one, Complex.ofReal_re]
           exact (schurPivot_pos_iff p).2 hlt
-        · apply (det_unitSchurMatrix_schurTransform_pos_iff hlt (by lia)).1
-          exact (ih n (by lia) p.schurTransform hT.1 hTd).1 hT (k + 1) (by lia) (by lia)
+        · exact (det_unitSchurMatrix_schurTransform_pos_iff hlt (by lia)).1
+            ((ih n (by lia) _ hT.1 this).1 hT (k + 1) (by lia) (by lia))
       · intro hm
-        have hδ : 0 < p.schurPivot := by
-          have := hm 1 (by lia) (by lia)
-          rwa [det_unitSchurMatrix_one, Complex.ofReal_re] at this
-        have hlt := (schurPivot_pos_iff p).1 hδ
-        have hTd : p.schurTransform.natDegree = n := by
-          rw [natDegree_schurTransform hlt, hd, Nat.add_sub_cancel]
-        refine ⟨hlt, (ih n (by lia) p.schurTransform
-          (schurTransform_ne_zero_of_norm_lt hlt hn) hTd).2 ?_⟩
-        intro k hk hkn
-        exact (det_unitSchurMatrix_schurTransform_pos_iff hlt (by lia)).2
-          (hm (k + 1) (by lia) (by lia))
+        have hlt := (schurPivot_pos_iff p).1 (by
+          simpa only [det_unitSchurMatrix_one, Complex.ofReal_re] using hm 1 (by lia) (by lia))
+        have := hTd hlt
+        exact ⟨hlt, (ih n (by lia) _ (schurTransform_ne_zero_of_norm_lt hlt hn) this).2 fun k _ _ =>
+          (det_unitSchurMatrix_schurTransform_pos_iff hlt (by lia)).2
+            (hm (k + 1) (by lia) (by lia))⟩
 
 /-- A nonzero polynomial is Schur stable exactly when all leading Schur
 minors are positive. Repeated interior roots are allowed. -/

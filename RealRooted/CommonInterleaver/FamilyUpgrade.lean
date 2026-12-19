@@ -157,45 +157,20 @@ private theorem hasCommonLeftInterleaver_of_pairwiseHasCommonLeftInterleaver_ge_
     (hpos : ∀ p ∈ f :: g :: fs, HasPosLeadingCoeff p)
     (hpair : PairwiseHasCommonLeftInterleaver (f :: g :: fs)) :
     HasCommonLeftInterleaver (f :: g :: fs) := by
-  let ps : List ℝ[X] := f :: g :: fs
-  have hrr_ps : ∀ p ∈ ps, p.Splits := by grind
-  have hpos_ps : ∀ p ∈ ps, HasPosLeadingCoeff p := by grind
-  have hpair_ps : PairwiseHasCommonLeftInterleaver ps := by lia
-  have hseq :
-      HasCommonLeftInterleaverSeq ps :=
-    hasCommonLeftInterleaverSeq_of_pairwiseHasCommonLeftInterleaver hpair_ps
+  set ps : List ℝ[X] := f :: g :: fs
+  have hseq := hasCommonLeftInterleaverSeq_of_pairwiseHasCommonLeftInterleaver hpair
   have hps_ne : ps ≠ [] := by lia
-  let d : ℕ := leftCsDegree ps
-  let xs : Fin d → ℝ := fun j => Classical.choose (hseq j.1)
-  let xlist : List ℝ := List.ofFn xs
+  let xlist : List ℝ := List.ofFn fun j : Fin (leftCsDegree ps) => Classical.choose (hseq j.1)
   have hx_pair : xlist.Pairwise (· ≥ ·) := by
-    simpa [d, xs, xlist] using
-      (pairwise_ge_of_commonLeftInterleaverSeq (fs := ps) hseq hrr_ps hps_ne)
-  let h : ℝ[X] := rootPolynomial (xlist : Multiset ℝ)
-  refine ⟨h, ?_⟩
-  intro p hp
-  have hp_mem : p ∈ ps := by lia
-  have hp_rr : p.Splits := hrr_ps p hp_mem
+    simpa [xlist] using pairwise_ge_of_commonLeftInterleaverSeq (fs := ps) hseq hrr hps_ne
+  refine ⟨rootPolynomial (xlist : Multiset ℝ), fun p hp => ?_⟩
   have hp_deg_lo : xlist.length ≤ p.natDegree := by
-    have : leftCsDegree ps ≤ p.natDegree :=
-      leftCsDegree_le_natDegree (fs := ps) hp_mem
-    grind
+    simpa [xlist] using leftCsDegree_le_natDegree (fs := ps) hp
   have hp_deg_hi : p.natDegree ≤ xlist.length + 1 := by
-    have : p.natDegree ≤ leftCsDegree ps + 1 :=
-      natDegree_le_leftCsDegree_succ_of_pairwiseHasCommonLeftInterleaver
-        (fs := ps) (f := p) hps_ne hp_mem hpair_ps
-    grind
-  have hslot :
-      ∀ j (hj : j < xlist.length),
-        xlist.get ⟨j, hj⟩ ∈ rootSlotInterval (rootSeqDesc p)
-          ⟨j + 1, by
-            have : j < p.natDegree := lt_of_lt_of_le hj hp_deg_lo
-            simpa [rootSeqDesc_length hp_rr] using Nat.succ_lt_succ this⟩ := by
-    grind
-  have hp_strictInterl : StrictInterl (rootPolynomial (xlist : Multiset ℝ)) p :=
-    strictInterl_left_of_shifted_slots_rootPolynomial
-      (hpos p hp_mem).ne_zero hp_rr hx_pair hp_deg_lo hp_deg_hi hslot
-  lia
+    simpa [xlist] using natDegree_le_leftCsDegree_succ_of_pairwiseHasCommonLeftInterleaver
+      (fs := ps) (f := p) hps_ne hp hpair
+  exact strictInterl_left_of_shifted_slots_rootPolynomial (hpos p hp).ne_zero (hrr p hp) hx_pair
+    hp_deg_lo hp_deg_hi (by grind)
 
 /-- If every member of `fs` splits and has positive leading coefficient, then pairwise common left
 interleavers upgrade to a single common left interleaver. -/

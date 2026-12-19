@@ -43,46 +43,32 @@ theorem eventually_posDef_schurPolynomialMatrix
     (hdisk : ∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 ≤ R) :
     ∀ᶠ s : ℝ in 𝓝[>] R, ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).map
       (eval (s : ℂ))).PosDef := by
-  have hchain := (forall_isRoot_norm_sq_le_iff_rightPositive hp hR.le).mp hdisk
   have hsmall : ∀ᶠ s : ℝ in 𝓝[>] R, ∀ k : Fin p.natDegree,
       0 < (realRadialSchurMinor p (k.val + 1)).eval s :=
     (forall_rightPositive_iff_eventually_pos
-      (fun k : Fin p.natDegree => realRadialSchurMinor p (k.val + 1)) R).mp hchain
+      (fun k : Fin p.natDegree => realRadialSchurMinor p (k.val + 1)) R).mp
+      ((forall_isRoot_norm_sq_le_iff_rightPositive hp hR.le).mp hdisk)
   filter_upwards [hsmall, self_mem_nhdsWithin] with s hs hRs
   have hspos : 0 < s := hR.trans hRs
-  have hherm := isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree p.natDegree s
-  apply hherm.posDef_of_leading_det_pos
+  apply (isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree p.natDegree
+    s).posDef_of_leading_det_pos
   intro k hk hk0
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hk0
-  have hi : j < p.natDegree := by lia
-  have hd := hs ⟨j, hi⟩
+  have hd := hs ⟨j, by lia⟩
   rw [eval_realRadialSchurMinor, eval_radialSchurMinor p.coeff hk
-    (Complex.ofReal_ne_zero.mpr hspos.ne')] at hd
-  have hm := RingHom.map_det (evalRingHom (s : ℂ))
-    (schurPolynomialMatrix p.coeff p.natDegree (j + 1))
-  change ((schurPolynomialMatrix p.coeff p.natDegree (j + 1)).det).eval (s : ℂ) =
-    ((schurPolynomialMatrix p.coeff p.natDegree (j + 1)).map (eval (s : ℂ))).det at hm
-  rw [hm, ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv, Complex.mul_re,
-    Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, ← div_eq_mul_inv,
+    (Complex.ofReal_ne_zero.mpr hspos.ne'), ← Complex.ofReal_pow, Complex.div_ofReal_re,
     div_pos_iff_of_pos_right (pow_pos hspos _)] at hd
   let B := (schurPolynomialMatrix p.coeff p.natDegree (j + 1)).map (eval (s : ℂ))
+  have hdet : B.det = ((schurPolynomialMatrix p.coeff p.natDegree (j + 1)).det).eval (s : ℂ) :=
+    (RingHom.map_det (evalRingHom (s : ℂ)) _).symm
   have hB := isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree (j + 1) s
-  have hstar : star B.det = B.det := by rw [← det_conjTranspose, hB.eq]
-  have him : B.det.im = 0 := by
-    have he := congrArg Complex.im hstar
-    simp only [Complex.star_def, Complex.conj_im] at he
-    linarith
-  have hdet : 0 < B.det := by
-    apply RCLike.pos_iff.mpr
-    constructor
-    · simpa only [RCLike.re_eq_complex_re] using hd
-    · simpa only [RCLike.im_eq_complex_im] using him
   have hmap : ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).map
-      (eval (s : ℂ))).submatrix (Fin.castLE hk) (Fin.castLE hk) = B := by
-    change ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).submatrix _ _).map
-      (eval (s : ℂ)) = B
-    rw [schurPolynomialMatrix_submatrix p.coeff p.natDegree hk]
-  rwa [hmap]
+      (eval (s : ℂ))).submatrix (Fin.castLE hk) (Fin.castLE hk) = B :=
+    congrArg (Matrix.map · (eval (s : ℂ)))
+      (schurPolynomialMatrix_submatrix p.coeff p.natDegree hk)
+  rw [hmap, Complex.pos_iff]
+  exact ⟨hdet ▸ hd, (Complex.conj_eq_iff_im.mp (by
+    rw [← Complex.star_def, ← det_conjTranspose, hB.eq])).symm⟩
 
 /-- Completeness direction of Theorem FO: containment and simple boundary
 roots imply the complete first-order row test at positive squared radius. -/

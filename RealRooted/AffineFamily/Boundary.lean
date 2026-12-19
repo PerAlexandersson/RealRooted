@@ -270,7 +270,7 @@ companion to `AffineFamily.isRealRooted_add_left_of_affine_family_of_natDegree_s
 but unlike that lemma it does not require any a priori degree comparison: the
 `X * f` term always raises the left degree by one, so the boundary family is
 automatically at least as large as `f` itself. -/
-private lemma isRealRooted_add_X_mul_right_of_affine_family
+private theorem isRealRooted_add_X_mul_right_of_affine_family
     {f g : ℝ[X]}
     (hf0 : f ≠ 0) (hg0 : g ≠ 0)
     (hfnn : HasNonnegCoeffs f)
@@ -279,42 +279,17 @@ private lemma isRealRooted_add_X_mul_right_of_affine_family
       ∀ {s t : ℝ}, 0 < s → 0 < t →
         ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits))
     {s : ℝ} (hs : 0 < s) : ((g + C s * (X * f)) ≠ 0 ∧ (g + C s * (X * f)).Splits) := by
-  have hf_pos : HasPosLeadingCoeff f := hfnn.pos_leadingCoeff hf0
-  have hg_pos : HasPosLeadingCoeff g := hgnn.pos_leadingCoeff hg0
-  have hXf_pos : HasPosLeadingCoeff (X * f) := hf_pos.X_mul
-  have hCsXf_pos : HasPosLeadingCoeff (C s * (X * f)) :=
-    hasPosLeadingCoeff_C_mul hs hXf_pos
-  have hCsXf_nonneg : HasNonnegCoeffs (C s * (X * f)) :=
-    hasNonnegCoeffs_C_mul hs.le hfnn.X_mul
-  have hbase_nonneg := hgnn.add hCsXf_nonneg
-  have hbase_ne : g + C s * (X * f) ≠ 0 := by
-    rw [add_comm]
-    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hCsXf_nonneg hgnn hg0
-  have hbase_pos := hbase_nonneg.pos_leadingCoeff hbase_ne
-  have hbase_deg : f.natDegree ≤ (g + C s * (X * f)).natDegree := by
-    rcases lt_trichotomy g.natDegree (X * f).natDegree with hdeg | hdeg | hdeg
-    · have hsum_deg : (g + C s * (X * f)).natDegree = (C s * (X * f)).natDegree :=
-        Polynomial.natDegree_add_eq_right_of_natDegree_lt
-          (by simpa [natDegree_C_mul hs.ne'] using hdeg)
-      rw [hsum_deg, natDegree_C_mul hs.ne', natDegree_mul X_ne_zero hf0, natDegree_X]
-      lia
-    · have hsum_deg : (g + C s * (X * f)).natDegree = g.natDegree :=
-        natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff
-          (by simpa [natDegree_C_mul hs.ne'] using hdeg) hg_pos hCsXf_pos
-      simp_all
-    · have hsum_deg : (g + C s * (X * f)).natDegree = g.natDegree :=
-        Polynomial.natDegree_add_eq_left_of_natDegree_lt
-          (by simpa [natDegree_C_mul hs.ne'] using hdeg)
-      rw [hsum_deg]
-      have hXf_deg : (X * f).natDegree = f.natDegree + 1 := by simp_all
-      lia
-  apply AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_le
-  · intro t ht
-    simpa [add_assoc, add_left_comm, add_comm, mul_assoc, left_distrib, right_distrib] using
+  have hnn : HasNonnegCoeffs (C s * (X * f)) := hasNonnegCoeffs_C_mul hs.le hfnn.X_mul
+  have hf_pos := hfnn.pos_leadingCoeff hf0
+  refine AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_le
+    (fun {t} ht => ?_) hf_pos ((hgnn.add hnn).pos_leadingCoeff ?_) ?_
+  · simpa [add_assoc, add_left_comm, add_comm, mul_assoc, left_distrib, right_distrib] using
       haff hs ht
-  · lia
-  · assumption
-  · lia
+  · rw [add_comm]
+    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hnn hgnn hg0
+  · refine (Nat.le_succ _).trans (le_natDegree_of_ne_zero (n := f.natDegree + 1) ?_)
+    rw [coeff_add, coeff_C_mul, coeff_X_mul, coeff_natDegree]
+    exact (add_pos_of_nonneg_of_pos (hgnn _) (mul_pos hs hf_pos)).ne'
 
 /-- The affine-family hypothesis already implies that the fixed right-hand pair
 `(g, X * f)` satisfies the restricted Obreschkoff condition: every strictly

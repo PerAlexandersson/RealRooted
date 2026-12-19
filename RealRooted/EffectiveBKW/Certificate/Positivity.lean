@@ -310,42 +310,31 @@ private theorem eval_pos_of_bernsteinCoeffs {p : IntPoly} {lo hi : QNum}
   have hdlo : (0 : ℝ) < lo.den := by exact_mod_cast (of_decide_eq_true hlo : 0 < lo.den)
   have hdhi : (0 : ℝ) < hi.den := by exact_mod_cast (of_decide_eq_true hhi : 0 < hi.den)
   by_cases he : x = hi.val
-  · have hp' : (0 : ℝ) < p.evalScaled hi.num hi.den := by exact_mod_cast hp
-    rw [evalScaled_eq p hi hhi] at hp'
-    rw [he]
-    exact (mul_pos_iff_of_pos_left (pow_pos hdhi _)).mp hp'
+  · rw [he]
+    exact (mul_pos_iff_of_pos_left (pow_pos hdhi p.length)).mp
+      (by rw [← evalScaled_eq p hi hhi]; exact_mod_cast hp)
   · let d : ℝ := lo.den * hi.den
     let l : ℝ := lo.num * hi.den
     let u : ℝ := hi.num * lo.den
     have hlx := (div_le_iff₀ hdlo).mp hx.1
     have hxu := (lt_div_iff₀ hdhi).mp (lt_of_le_of_ne hx.2 he)
-    have hl : 0 ≤ d * x - l := by
-      dsimp [d, l]
-      nlinarith [mul_le_mul_of_nonneg_right hlx hdhi.le]
-    have hu : 0 < u - d * x := by
-      dsimp [u, d]
-      nlinarith [mul_lt_mul_of_pos_right hxu hdlo]
+    have hl : 0 ≤ d * x - l := by dsimp [d, l]; nlinarith [mul_le_mul_of_nonneg_right hlx hdhi.le]
+    have hu : 0 < u - d * x := by dsimp [u, d]; nlinarith [mul_lt_mul_of_pos_right hxu hdlo]
     let s := (d * x - l) / (u - d * x)
     have hs : 0 ≤ s := div_nonneg hl hu.le
     have hz : 0 < d + d * s := by dsimp [d]; positivity
     have harg : (l + u * s) / (d + d * s) = x := by
-      apply (div_eq_iff hz.ne').mpr
-      dsimp [s]
-      field_simp
-      ring
+      rw [div_eq_iff hz.ne']; dsimp [s]; field_simp; ring
     have hq := eval_pos_of_all hne hc hs
     rw [bernsteinCoeffs, eval_trim, eval_homogenize] at hq
     have hlin (a b : ℤ) : eval [a, b] s = a + s * b := by simp [eval, polynomial, ofList_cons]
     simp only [intervalData] at hq
     simp only [hlin, Int.cast_mul, Int.cast_natCast] at hq
-    have hq' : 0 < bernsteinEval (p.map (fun a : ℤ => (a : ℝ)))
-        (l + u * s) (d + d * s) := by simpa [d, l, u, mul_comm] using hq
     have hid := bernsteinEval_mul p (l + u * s) (d + d * s) hz.ne'
     rw [harg] at hid
-    have hprod : 0 < (d + d * s) ^ p.length * p.eval x := by
-      rw [← hid]
-      exact mul_pos hz hq'
-    exact (mul_pos_iff_of_pos_left (pow_pos hz _)).mp hprod
+    refine (mul_pos_iff_of_pos_left (pow_pos hz p.length)).mp ?_
+    rw [← hid]
+    exact mul_pos hz (by simpa [d, l, u, mul_comm] using hq)
 
 /-- Soundness of the automatic interval checker. -/
 theorem posOn_sound {p : IntPoly} {lo hi : QNum} (h : p.posOn lo hi = true)

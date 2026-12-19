@@ -129,34 +129,7 @@ private theorem key_main {k m : ℕ} :
     show 2 * k + m + 1 - 2 * k = m + 1 from by lia,
     show 2 * k + m - 2 * k = m from by lia,
     show 2 * k + m + 2 - 2 * (k + 1) = m from by lia]
-  have e1 : (((2 * k + m + 1).factorial : ℕ) : ℝ) =
-      (2 * (k : ℝ) + m + 1) * (((2 * k + m).factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  have e2 : (((2 * k + m + 2).factorial : ℕ) : ℝ) =
-      (2 * (k : ℝ) + m + 2) * (2 * (k : ℝ) + m + 1) *
-        (((2 * k + m).factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ (2 * k + m + 1), Nat.factorial_succ (2 * k + m)]
-    push_cast
-    ring
-  have e3 : (((m + 1).factorial : ℕ) : ℝ) =
-      ((m : ℝ) + 1) * ((m.factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  have e4 : (((m + 2).factorial : ℕ) : ℝ) =
-      ((m : ℝ) + 2) * ((m : ℝ) + 1) * ((m.factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ (m + 1), Nat.factorial_succ m]
-    push_cast
-    ring
-  have e5 : (((k + 1).factorial : ℕ) : ℝ) =
-      ((k : ℝ) + 1) * ((k.factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  rw [e1, e2, e3, e4, e5]
-  push_cast
+  push_cast [Nat.factorial_succ]
   field_simp
   ring
 

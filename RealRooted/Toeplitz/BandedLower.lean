@@ -75,11 +75,8 @@ private theorem hasNondegenerateDominance_subset_products {N : ℕ} (r : ℕ)
       ¬EqOn (α i) (fun t => ω * α j t) D) :
     Complex.HasNondegenerateDominance (univ.powersetCard r)
       (fun I t => a * ∏ i ∈ I, α i t) D := by
-  intro I hI J hJ hIJ ω hω heq
-  apply Set.eq_empty_iff_forall_notMem.mpr
-  intro x hx
-  have hcard : I.card = J.card := (mem_powersetCard.mp hI).2.trans
-    (mem_powersetCard.mp hJ).2.symm
+  refine fun I hI J hJ hIJ ω hω heq => Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_
+  have hcard : I.card = J.card := (mem_powersetCard.mp hI).2.trans (mem_powersetCard.mp hJ).2.symm
   obtain ⟨i, hi, hiJ⟩ := Finset.not_subset.mp
     (fun hs : I ⊆ J => hIJ (eq_of_subset_of_card_le hs hcard.ge))
   obtain ⟨j, hj, hjI⟩ := Finset.not_subset.mp
@@ -89,26 +86,18 @@ private theorem hasNondegenerateDominance_subset_products {N : ℕ} (r : ℕ)
   have hVD : V ⊆ D := fun t ht => (interior_subset ht).1
   have hnorm (t : ℂ) (ht : t ∈ V) : ‖α i t‖ = ‖α j t‖ := by
     have hdomI : ∀ K : Finset (Fin N), K ⊆ univ → K.card = I.card →
-        ‖∏ k ∈ K, α k t‖ ≤ ‖∏ k ∈ I, α k t‖ := by
-      intro K hK hc
-      have hle := (interior_subset ht).2 K (mem_powersetCard.mpr
-        ⟨hK, hc.trans (mem_powersetCard.mp hI).2⟩)
-      simpa only [norm_mul, mul_le_mul_iff_right₀ (norm_pos_iff.mpr ha)] using hle
+        ‖∏ k ∈ K, α k t‖ ≤ ‖∏ k ∈ I, α k t‖ := fun K hK hc => by
+      simpa [norm_mul, ha] using (interior_subset ht).2 K
+        (mem_powersetCard.mpr ⟨hK, hc.trans (mem_powersetCard.mp hI).2⟩)
     have hp : ‖∏ k ∈ I, α k t‖ = ‖∏ k ∈ J, α k t‖ := by
-      have h := congrArg norm (heq (hVD ht))
-      simp only [norm_mul, hω, one_mul] at h
-      exact mul_left_cancel₀ (norm_ne_zero_iff.mpr ha) h
-    have hdomJ : ∀ K : Finset (Fin N), K ⊆ univ → K.card = J.card →
-        ‖∏ k ∈ K, α k t‖ ≤ ‖∏ k ∈ J, α k t‖ := by
-      intro K hK hc
-      rw [← hp]
-      exact hdomI K hK (hc.trans hcard.symm)
-    have hsepI := (dominant_subset_prod_iff (fun k => α k t) (subset_univ I)
-      (fun k _ => hn t (hVD ht) k)).mp hdomI
-    have hsepJ := (dominant_subset_prod_iff (fun k => α k t) (subset_univ J)
-      (fun k _ => hn t (hVD ht) k)).mp hdomJ
-    exact le_antisymm (hsepJ j hj i (mem_univ i) hiJ)
-      (hsepI i hi j (mem_univ j) hjI)
+      simpa [norm_mul, hω, ha] using congrArg norm (heq (hVD ht))
+    have hsep := fun S (h : ∀ K : Finset (Fin N), K ⊆ univ → K.card = S.card →
+        ‖∏ k ∈ K, α k t‖ ≤ ‖∏ k ∈ S, α k t‖) =>
+      (dominant_subset_prod_iff (fun k => α k t) (subset_univ S)
+        fun k _ => hn t (hVD ht) k).mp h
+    exact le_antisymm
+      (hsep J (fun K hK hc => hp ▸ hdomI K hK (hc.trans hcard.symm)) j hj i (mem_univ i) hiJ)
+      (hsep I hdomI i hi j (mem_univ j) hjI)
   obtain ⟨c, hc, hce⟩ := Complex.exists_norm_eq_one_eqOn_mul (hα i) (hα j) hDc
     ⟨x, hVD hx, hn x (hVD hx) j⟩ isOpen_interior hVD ⟨x, hx⟩ hnorm
   exact hprop i j (fun hij => hjI (hij ▸ hi)) c hc hce

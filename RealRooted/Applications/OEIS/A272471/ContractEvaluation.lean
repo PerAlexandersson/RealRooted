@@ -74,40 +74,27 @@ theorem eval_sign_pos_of_node {θ r p x : ℝ}
     (n j : ℕ) (hnode : ((n + 3 : ℕ) : ℝ) * θ = j * Real.pi) :
     0 < (-1 : ℝ) ^ j * (a272471Polynomial n).eval x := by
   have hr0 : 0 < r := by linarith
-  have hpr : p < 2 * r := by nlinarith
-  obtain ⟨ha, hb, hab, hbq, hq1, hq0⟩ := contraction_parameters hr hp2 hp3 hpr
+  obtain ⟨ha, hb, hab, hbq, hq1, hq0⟩ := contraction_parameters hr hp2 hp3 (by nlinarith)
   let F := C r * rescale (1 / r) (generatingSeries x)
   have hfact := denominator_rescale_eq hr0.ne' hroot hx
-  have hcp : p / r = 2 * Real.cos θ := by rw [hp]; field_simp
-  rw [hcp] at hfact
+  rw [show p / r = 2 * Real.cos θ by rw [hp]; field_simp] at hfact
   have hF : (1 - C (2 * Real.cos θ) * X + X ^ 2) *
       (1 + C ((p - 2) / r) * X + C (1 / r ^ 4) * X ^ 2) * F =
         X * (1 - C (1 / r) * X) := by
-    rw [← hfact]
-    calc
-      _ = C r * rescale (1 / r) (denominator x * generatingSeries x) := by
-        rw [map_mul]
-        dsimp [F]
-        ring
-      _ = X * (1 - C (1 / r) * X) := by
-        rw [denominator_mul_generatingSeries]
-        simp only [map_mul, map_sub, map_one, rescale_X]
-        have hrr : C r * C (1 / r) = (1 : PowerSeries ℝ) := by
-          rw [← map_mul, mul_one_div_cancel hr0.ne', map_one]
-        calc
-          _ = (C r * C (1 / r)) * (X * (1 - C (1 / r) * X)) := by ring
-          _ = _ := by rw [hrr, one_mul]
+    have hrr : C r * C (1 / r) = (1 : PowerSeries ℝ) := by
+      rw [← map_mul, mul_one_div_cancel hr0.ne', map_one]
+    have h := congrArg (rescale (1 / r)) (denominator_mul_generatingSeries x)
+    generalize C (2 * Real.cos θ) = k at hfact ⊢
+    simp only [map_mul, map_sub, map_one, rescale_X, hfact] at h
+    dsimp only [F]
+    linear_combination C r * h + (X * (1 - C (1 / r) * X)) * hrr
   have hpos := coeff_sign_pos_of_quadratic_contract ha hb hc0 hc1 hab hbq hq1 hq0
     hF hθ0 hθπ (by lia : 2 ≤ n + 3) hnode
-  have heq : coeff (n + 3) F = r * (1 / r) ^ (n + 3) *
-      (a272471Polynomial n).eval x := by
+  rw [show coeff (n + 3) F = r * (1 / r) ^ (n + 3) * (a272471Polynomial n).eval x by
     simp only [F, coeff_C_mul, coeff_rescale, ← eval_eq_coeff_generatingSeries]
-    ring
-  rw [heq] at hpos
-  have hfactor : 0 < r * (1 / r) ^ (n + 3) := by positivity
-  have hmul : 0 < (r * (1 / r) ^ (n + 3)) *
-      ((-1 : ℝ) ^ j * (a272471Polynomial n).eval x) := by
-    convert hpos using 1; ring
-  exact (mul_pos_iff_of_pos_left hfactor).mp hmul
+    ring] at hpos
+  refine (mul_pos_iff_of_pos_left (by positivity : 0 < r * (1 / r) ^ (n + 3))).mp ?_
+  convert hpos using 1
+  ring
 
 end RealRooted.Applications.OEIS.A272471

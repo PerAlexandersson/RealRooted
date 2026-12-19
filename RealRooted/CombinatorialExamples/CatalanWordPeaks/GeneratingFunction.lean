@@ -57,46 +57,32 @@ theorem exists_series : ∃ V : PowerSeries (Polynomial ℝ),
       V = X * ((1 + V) ^ 2 + C Polynomial.X * V * (1 + V)) ∧
       ∀ m : ℕ, (m + 1 : Polynomial ℝ) * coeff (m + 1) V = coeff m (lagrangeKernel ^ (m + 1)) := by
   let c : PowerSeries (Polynomial ℝ) := C Polynomial.X
-  let T : PowerSeries (Polynomial ℝ) → PowerSeries (Polynomial ℝ) :=
-    fun V ↦ X * ((1 + V) ^ 2 + c * V * (1 + V))
-  obtain ⟨V, hV0, hTV⟩ := exists_constantCoeff_eq_zero_apply_eq_self T
-    (by intro a _; simp only [T, map_mul, constantCoeff_X, zero_mul])
-    (by
-      intro a b j _ _ hab
-      have heq : T a - T b = (a - b) * X * (2 + a + b + c * (1 + a + b)) := by
-        simp only [T]
-        ring
-      rw [heq, pow_succ]
+  obtain ⟨V, hV0, hTV⟩ := exists_constantCoeff_eq_zero_apply_eq_self
+    (fun V ↦ X * ((1 + V) ^ 2 + c * V * (1 + V)))
+    (fun a _ ↦ by simp only [map_mul, constantCoeff_X, zero_mul])
+    (fun a b j _ _ hab ↦ by
+      rw [show X * ((1 + a) ^ 2 + c * a * (1 + a)) - X * ((1 + b) ^ 2 + c * b * (1 + b)) =
+        (a - b) * X * (2 + a + b + c * (1 + a + b)) by ring, pow_succ]
       exact dvd_mul_of_dvd_left (mul_dvd_mul hab (dvd_refl X)) _)
   have hV : HasSubst V := HasSubst.of_constantCoeff_zero' hV0
   let σ := substAlgHom (R := Polynomial ℝ) hV
   have hσX : σ X = V := substAlgHom_X hV
-  have hσc : σ c = c := by
-    rw [coe_substAlgHom]
-    exact subst_C _
+  have hσc : σ c = c := by rw [coe_substAlgHom]; exact subst_C _
   have hσφ : σ lagrangeKernel = (1 + V) ^ 2 + c * V * (1 + V) := by
     change σ ((1 + X) ^ 2 + c * X * (1 + X)) = _
     simp only [map_add, map_pow, map_mul, map_one, hσX, hσc]
-  have hVX : V = X * σ lagrangeKernel := by
-    rw [hσφ]
-    exact hTV.symm
   obtain ⟨ρ, hρ⟩ : ∃ ρ : PowerSeries (Polynomial ℝ), ρ * lagrangeKernel = 1 := by
-    have hu : IsUnit lagrangeKernel := by
-      rw [isUnit_iff_constantCoeff]
-      simp only [lagrangeKernel, map_add, map_pow, map_mul, constantCoeff_one,
-        constantCoeff_X, add_zero, one_pow, mul_zero, zero_mul]
-      exact isUnit_one
-    obtain ⟨u, hu⟩ := hu
-    exact ⟨↑u⁻¹, by rw [← hu]; simp⟩
+    refine IsUnit.exists_left_inv ?_
+    rw [isUnit_iff_constantCoeff]
+    simp [lagrangeKernel]
   have hsubst : subst V (X * ρ) = X := by
     rw [← coe_substAlgHom hV, map_mul, hσX]
     calc
-      V * σ ρ = X * (σ ρ * σ lagrangeKernel) := by rw [hVX]; ring
+      V * σ ρ = X * (σ ρ * σ lagrangeKernel) := by rw [hσφ]; linear_combination σ ρ * hTV.symm
       _ = X := by rw [← map_mul, hρ, map_one, mul_one]
-  refine ⟨V, hV0, hTV.symm, ?_⟩
-  intro m
-  have h := succ_mul_coeff_succ_subst ρ lagrangeKernel V X hρ hV0 hsubst m
-  simpa only [subst_X hV, derivative_X, one_mul, Nat.cast_add, Nat.cast_one] using h
+  refine ⟨V, hV0, hTV.symm, fun m ↦ ?_⟩
+  simpa only [subst_X hV, derivative_X, one_mul, Nat.cast_add, Nat.cast_one] using
+    succ_mul_coeff_succ_subst ρ lagrangeKernel V X hρ hV0 hsubst m
 
 private lemma kernel_pow (p : ℕ) :
     lagrangeKernel ^ p = ∑ j ∈ Finset.range (p + 1),

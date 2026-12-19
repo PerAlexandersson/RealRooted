@@ -263,45 +263,25 @@ theorem exceptionalEulerInverse_upper_eq_rPolynomial
     exceptionalEulerInverse m ε
         ((ε : ℝ) + 1 / 2 + m + 1 / 2) =
       rPolynomial m ε m := by
-  let c : ℝ := ε + 1 / 2
-  let B : ℝ := c + m + 1 / 2
-  have hc : 0 < c := by
-    dsimp only [c]
-    positivity
-  have hB : 0 < B := by
-    dsimp only [B]
-    positivity
+  have hc : 0 < (ε : ℝ) + 1 / 2 := by positivity
+  set B : ℝ := (ε : ℝ) + 1 / 2 + m + 1 / 2 with hB
+  have hB0 : 0 < B := by rw [hB]; positivity
   ext k
   rw [coeff_exceptionalEulerInverse, coeff_rPolynomial]
   split_ifs
-  · have hC : 0 < realRisingFactorial c k :=
-      realRisingFactorial_pos k hc
-    have hD : 0 < realRisingFactorial (B + 1) k := by
-      apply realRisingFactorial_pos
-      positivity
-    have hF : 0 < (k.factorial : ℝ) := by positivity
+  · have hC := (realRisingFactorial_pos k hc).ne'
+    have hD := (realRisingFactorial_pos (a := B + 1) k (by positivity)).ne'
+    have hF : (k.factorial : ℝ) ≠ 0 := by positivity
     have hBk : B + (k : ℝ) ≠ 0 := by positivity
     have hratio := realRisingFactorial_mul_shift B k
-    simp only [exceptionalBaseCoeff, rCoeff]
-    change
-      (realRisingFactorial (-(m : ℝ)) k *
-            realRisingFactorial (c + m) k /
-          (realRisingFactorial c k * k.factorial)) * B / (B + k) =
-        realRisingFactorial (-(m : ℝ)) k *
-            realRisingFactorial ((m : ℝ) + 1 + ε) k *
-            realRisingFactorial (c + m) k /
-          (realRisingFactorial c k *
-            realRisingFactorial (c + m + 3 / 2) k * k.factorial)
-    have hfirst : (m : ℝ) + 1 + ε = B := by
-      dsimp only [B, c]
-      ring
-    have hsecond : c + m + 3 / 2 = B + 1 := by
-      dsimp only [B]
-      ring
-    rw [hfirst, hsecond]
-    field_simp [hC.ne', hD.ne', hF.ne', hBk]
-    linear_combination (realRisingFactorial (-(m : ℝ)) k *
-      realRisingFactorial (c + m) k) * hratio
+    simp only [exceptionalBaseCoeff, rCoeff,
+      show (m : ℝ) + 1 + ε = B by rw [hB]; ring,
+      show (ε : ℝ) + 1 / 2 + m + 3 / 2 = B + 1 by rw [hB]; ring]
+    generalize realRisingFactorial (-(m : ℝ)) k = R₀
+    generalize realRisingFactorial ((ε : ℝ) + 1 / 2 + m) k = R₂
+    generalize realRisingFactorial ((ε : ℝ) + 1 / 2) k = R₁ at hC ⊢
+    field_simp
+    linear_combination R₀ * R₂ * hratio
   · rfl
 
 /-- There are parameters strictly between two endpoints that converge to the lower endpoint. -/
