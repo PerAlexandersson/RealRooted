@@ -627,8 +627,15 @@ private lemma P_ind_three : P_ind 3 := by
     · rw [hrk.unique_roots hq2_rr]; exact hlin_int (-3) (-(6 : ℝ) / 7) (by norm_num)
     · rw [hrk.unique_roots hq3_rr]; exact hlin_int (-5) (-(6 : ℝ) / 7) (by norm_num)
 
+/-- Reindex the second tuple of a strict interlacing along an equality of lengths. -/
+private theorem TupleStrictInterlace.reindex_right {d e e' : ℕ} {α : Fin d → ℝ}
+    {β : Fin e → ℝ} (h : TupleStrictInterlace α β) (he : e' = e) :
+    TupleStrictInterlace α (fun i : Fin e' => β (i.cast he)) := by
+  subst he
+  exact h
+
 /-- refined next roots. -/
-private lemma refined_next_roots (n : ℕ) (hn : 3 ≤ n) (hcur : P_ind n) : ∀ k, 1 ≤ k → k ≤ n + 1 →
+private theorem refined_next_roots (n : ℕ) (hn : 3 ≤ n) (hcur : P_ind n) : ∀ k, 1 ≤ k → k ≤ n + 1 →
     ∃ rq : Fin (n / 2) → ℝ, RootList (refined (n + 1) k) (n / 2) rq ∧ (∀ i, rq i < 0) ∧
       (∀ m, k ≤ m → m ≤ n → ∀ rm, RootList (refined n m) ((n - 1) / 2) rm →
         TupleStrictInterlace rm rq) := by
@@ -644,49 +651,28 @@ private lemma refined_next_roots (n : ℕ) (hn : 3 ≤ n) (hcur : P_ind n) : ∀
       exact hcur.qO_interlace (by lia) m hm1 hmn rm rO_n hrm hO_n_rr
     · rcases ih (by lia) (by lia) with ⟨rq_prev, hq_prev_rr, _, hprev_int⟩
       rcases hcur.q_rr k' (by lia) (by lia) with ⟨rm_k', hm_k'_rr, _⟩
-      have hint_k' : TupleStrictInterlace rm_k' rq_prev :=
-        hprev_int k' le_rfl (by lia) rm_k' hm_k'_rr
       have hpos_next := hpos_n1.2 (k' + 1) (by lia) hkn1
       simp only [Nat.add_sub_cancel] at hpos_next
-      have hW_pos : ∀ t : ℝ, 0 < (wronskian (refined n k') (refined (n + 1) (k' + 1))).eval t := by
-        intro t
-        rw [refined_succ_succ n k' (by lia) (by lia) (by lia), Polynomial.wronskian_add_right,
-          Polynomial.wronskian_self_eq_zero, add_zero]
-        exact lemma_1_1_necessity hm_k'_rr hq_prev_rr hint_k' t
-      have hdeg_rel : ((refined (n + 1) (k' + 1)).natDegree = (n - 1) / 2 ∧ 0 < (n - 1) / 2) ∨
-          (refined (n + 1) (k' + 1)).natDegree = (n - 1) / 2 + 1 := by
-        rw [hpos_next.deg]; lia
-      rcases lemma_1_1_sufficiency hm_k'_rr hpos_next.lc_pos hdeg_rel
-          (fun i => hW_pos (rm_k' i)) with ⟨rq_raw, hrq_raw_rr, _⟩
-      let rq : Fin (n / 2) → ℝ := fun i => rq_raw (i.cast hpos_next.deg.symm)
-      have hrq_rr : RootList (refined (n + 1) (k' + 1)) (n / 2) rq := by
-        exact hrq_raw_rr.reindex hpos_next.deg.symm
-      have hrq_neg : ∀ i, rq i < 0 := fun i => hpos_next.root_neg (hrq_rr.eval_root i)
-      refine ⟨rq, hrq_rr, hrq_neg, fun m hm_ge hmn rm hrm => ?_⟩
+      rcases lemma_1_1_sufficiency hm_k'_rr hpos_next.lc_pos (by rw [hpos_next.deg]; lia)
+          (fun i => by
+            rw [refined_succ_succ n k' (by lia) (by lia) (by lia), Polynomial.wronskian_add_right,
+              Polynomial.wronskian_self_eq_zero, add_zero]
+            exact lemma_1_1_necessity hm_k'_rr hq_prev_rr
+              (hprev_int k' le_rfl (by lia) rm_k' hm_k'_rr) _) with ⟨rq_raw, hrq_raw_rr, _⟩
+      have hrq_rr := hrq_raw_rr.reindex hpos_next.deg.symm
+      refine ⟨_, hrq_rr, fun i => hpos_next.root_neg (hrq_rr.eval_root i),
+        fun m hm_ge hmn rm hrm => ?_⟩
       -- Right cone: `refined n m ≺_str refined (n + 1) k'` AND `refined n m ≺_str refined n k'`!
-      have h1 := hprev_int m (by lia) hmn rm hrm
-      have h2 := hcur.q_interlace hn k' m (by lia) (by lia) hmn rm_k' rm hm_k'_rr hrm
-      have hW_m : ∀ t : ℝ, 0 < (wronskian (refined n m) (refined (n + 1) (k' + 1))).eval t := by
-        intro t
-        rw [refined_succ_succ n k' (by lia) (by lia) (by lia), Polynomial.wronskian_add_right,
-          eval_add]
-        exact add_pos (lemma_1_1_necessity hrm hq_prev_rr h1 t)
-          (lemma_1_1_necessity hrm hm_k'_rr h2 t)
-      rcases lemma_1_1_sufficiency hrm hpos_next.lc_pos hdeg_rel
-          (fun i => hW_m (rm i)) with ⟨rq_m, hrq_m_rr, hint_m⟩
-      -- Transfer `hint_m` from `rq_m` to `rq` via uniqueness of roots!
-      have heq_roots : (fun i : Fin (n / 2) => rq_m (i.cast hpos_next.deg.symm)) = rq := by
-        have hrq_m_rr' : RootList (refined (n + 1) (k' + 1)) (n / 2)
-            (fun i => rq_m (i.cast hpos_next.deg.symm)) := by
-          exact hrq_m_rr.reindex hpos_next.deg.symm
-        exact hrq_m_rr'.unique_roots hrq_rr
-      rcases hint_m with ⟨heq, hpos, h1', h2'⟩ | ⟨heq, h1', h2'⟩
-      · refine Or.inl ⟨by rw [hpos_next.deg] at heq; lia, hpos, fun i => ?_, fun i hi => ?_⟩
-        · have := h1' i; rw [← heq_roots]; simpa using this
-        · have := h2' i hi; rw [← heq_roots]; simpa using this
-      · refine Or.inr ⟨by rw [hpos_next.deg] at heq; lia, fun i => ?_, fun i => ?_⟩
-        · have := h1' i; rw [← heq_roots]; simpa using this
-        · have := h2' i; rw [← heq_roots]; simpa using this
+      rcases lemma_1_1_sufficiency hrm hpos_next.lc_pos (by rw [hpos_next.deg]; lia)
+          (fun i => by
+            rw [refined_succ_succ n k' (by lia) (by lia) (by lia), Polynomial.wronskian_add_right,
+              eval_add]
+            exact add_pos (lemma_1_1_necessity hrm hq_prev_rr (hprev_int m (by lia) hmn rm hrm) _)
+              (lemma_1_1_necessity hrm hm_k'_rr
+                (hcur.q_interlace hn k' m (by lia) (by lia) hmn rm_k' rm hm_k'_rr hrm) _))
+        with ⟨rq_m, hrq_m_rr, hint_m⟩
+      rw [hrq_m_rr.unique_roots hrq_raw_rr] at hint_m
+      exact hint_m.reindex_right hpos_next.deg.symm
 
 /-- refined next pairwise. -/
 private lemma refined_next_pairwise (n : ℕ) (hn : 3 ≤ n) (hcur : P_ind n) : ∀ a b, 1 ≤ a → a < b

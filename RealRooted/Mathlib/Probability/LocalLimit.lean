@@ -835,7 +835,7 @@ private lemma Phi_sub_le {u v : ℝ} (h : u ≤ v) : Phi v - Phi u ≤ (v - u) /
 
 /-- Pólya's theorem for the Gaussian limit: pointwise convergence of distribution functions to
 `Phi` is uniform. -/
-private lemma polya {F : ℕ → ℝ → ℝ} (hmono : ∀ n, Monotone (F n))
+private theorem polya {F : ℕ → ℝ → ℝ} (hmono : ∀ n, Monotone (F n))
     (h0 : ∀ n x, 0 ≤ F n x)
     (h1 : ∀ n x, F n x ≤ 1) (hconv : ∀ x, Tendsto (fun n => F n x) atTop (𝓝 (Phi x)))
     {η : ℝ} (hη : 0 < η) : ∀ᶠ n in atTop, ∀ x, |F n x - Phi x| < η := by
@@ -846,48 +846,35 @@ private lemma polya {F : ℕ → ℝ → ℝ} (hmono : ∀ n, Monotone (F n))
   set m : ℕ := ⌈(b - a) / (η / 2)⌉₊
   set g : ℕ → ℝ := fun i => a + i * (η / 2)
   have hgm : b ≤ g m := by
-    have : (b - a) / (η / 2) ≤ m := Nat.le_ceil _
-    rw [div_le_iff₀ hη2] at this
+    have : b - a ≤ m * (η / 2) := (div_le_iff₀ hη2).1 (Nat.le_ceil _)
     simp only [g]; linarith
   have hev : ∀ᶠ n in atTop, ∀ i ∈ Finset.range (m + 1),
       |F n (g i) - Phi (g i)| < η / 2 := by
     rw [Filter.eventually_all_finset]
-    intro i _
-    have := (hconv (g i)).sub_const (Phi (g i))
-    rw [sub_self] at this
-    have := this.abs
-    rw [abs_zero] at this
-    exact this.eventually (gt_mem_nhds hη2)
+    exact fun i _ => (hconv (g i)).eventually (Metric.ball_mem_nhds _ hη2)
   filter_upwards [hev] with n hn
   intro x
-  have hga : g 0 = a := by simp [g]
-  by_cases hxa : x < a
-  · have e1 := hn 0 (by simp)
-    rw [hga] at e1
+  rcases lt_or_ge x a with hxa | hxa
+  · have e1 : |F n a - Phi a| < η / 2 := by simpa [g] using hn 0 (by simp)
     rw [abs_lt] at e1 ⊢
     constructor <;>
       linarith [hmono n hxa.le, ha a le_rfl, Phi_mono hxa.le, h0 n x,
         show 0 ≤ Phi x from
           setIntegral_nonneg measurableSet_Iic fun t _ => (gpdf_pos t).le]
-  push Not at hxa
-  by_cases hxb : g m ≤ x
+  rcases le_or_gt (g m) x with hxb | hxb
   · have e1 := hn m (by simp)
     rw [abs_lt] at e1 ⊢
     constructor <;>
       linarith [hmono n hxb, hb (g m) hgm, Phi_mono hxb, h1 n x,
         show Phi x ≤ 1 by rw [Phi_eq_cdf]; exact cdf_le_one _ _]
-  push Not at hxb
   set i : ℕ := ⌊(x - a) / (η / 2)⌋₊
-  have hi1 : (i : ℝ) ≤ (x - a) / (η / 2) := Nat.floor_le (div_nonneg (by linarith) hη2.le)
-  have hi2 : (x - a) / (η / 2) < i + 1 := Nat.lt_floor_add_one _
-  have hgi : g i ≤ x := by rw [le_div_iff₀ hη2] at hi1; simp only [g]; linarith
-  have hgi1 : x < g (i + 1) := by rw [div_lt_iff₀ hη2] at hi2; simp only [g]; push_cast; linarith
-  have him : i < m := by
-    by_contra hc; push Not at hc
-    have : g m ≤ g i := by
-      simp only [g]; have : (m : ℝ) ≤ i := by exact_mod_cast hc
-      nlinarith
-    linarith
+  have hi1 : (i : ℝ) * (η / 2) ≤ x - a :=
+    (le_div_iff₀ hη2).1 (Nat.floor_le (div_nonneg (sub_nonneg.2 hxa) hη2.le))
+  have hi2 : x - a < (i + 1) * (η / 2) := (div_lt_iff₀ hη2).1 (Nat.lt_floor_add_one _)
+  have hgi : g i ≤ x := by simp only [g]; linarith
+  have hgi1 : x < g (i + 1) := by simp only [g]; push_cast; linarith
+  have him : i < m := (Nat.floor_lt (div_nonneg (sub_nonneg.2 hxa) hη2.le)).2
+    ((div_lt_iff₀ hη2).2 (by simp only [g] at hxb; linarith))
   have e1 := hn i (by simp; lia)
   have e2 := hn (i + 1) (by simp; lia)
   have hstep : g (i + 1) - g i = η / 2 := by simp only [g]; push_cast; ring

@@ -222,44 +222,31 @@ theorem tendstoLocallyUniformly_eval_coeffPoly
       (Finsupp.sumFinsuppEquivProdFinsupp e).1
   have hcoef : ∀ γ : τ →₀ ℕ,
       Tendsto (fun k => (coeffPoly α (p k)).coeff γ) atTop
-        (𝓝 ((P α).coeff γ)) := by
-    intro γ
-    have hc : c (γ.sumElim α) = (P α).coeff γ := by
-      simp only [c, show γ.sumElim α =
-        Finsupp.sumFinsuppEquivProdFinsupp.symm (γ, α) from rfl,
-        Equiv.apply_symm_apply]
-    rw [← hc]
-    simpa only [coeff_coeffPoly] using
+        (𝓝 ((P α).coeff γ)) := fun γ => by
+    simpa only [coeff_coeffPoly, c, show γ.sumElim α =
+        Finsupp.sumFinsuppEquivProdFinsupp.symm (γ, α) from rfl, Equiv.apply_symm_apply] using
       tendsto_coeff_of_tendstoLocallyUniformly_tsum p c hsum hconv (γ.sumElim α)
   have hbound : ∀ r : ℝ, 0 < r → ∃ K : ℝ, ∀ k (z : τ → ℂ),
       (∀ i, ‖z i‖ ≤ r) → ‖MvPolynomial.eval z (coeffPoly α (p k))‖ ≤ K := by
     intro r hr
     obtain ⟨K, hK⟩ := exists_eval_bound_of_tendstoLocallyUniformly_tsum p c hsum hconv
-      (max r 1) (lt_of_lt_of_le zero_lt_one (le_max_right r 1))
+      (max r 1) (by positivity)
     refine ⟨K, fun k z hz => ?_⟩
-    have hs : ∀ w : σ → ℂ, (∀ i, ‖w i‖ = 1) →
-        ‖MvPolynomial.eval w (rightSlice z (p k))‖ ≤ K := by
-      intro w hw
-      rw [eval_rightSlice]
-      apply hK
-      rintro (i | i)
-      · exact (hz i).trans (le_max_left r 1)
-      · exact (hw i).le.trans (le_max_right r 1)
     have hcauchy := norm_coeff_mul_pow_le_of_forall_norm_eval_le
-      (rightSlice z (p k)) (by norm_num : (0 : ℝ) < 1) hs α
-    rwa [coeff_rightSlice, one_pow, mul_one] at hcauchy
+      (rightSlice z (p k)) (M := K) (by norm_num : (0 : ℝ) < 1) (fun w hw => ?_) α
+    · rwa [coeff_rightSlice, one_pow, mul_one] at hcauchy
+    · rw [eval_rightSlice]
+      exact hK _ _ fun
+        | .inl i => (hz i).trans (le_max_left r 1)
+        | .inr i => (hw i).le.trans (le_max_right r 1)
   obtain ⟨_, hlocal⟩ := tendstoLocallyUniformly_of_bounded_of_coeff_tendsto
     (fun k => coeffPoly α (p k)) (fun γ => (P α).coeff γ) hbound hcoef
   have heval : ∀ z : τ → ℂ,
       HasSum (fun γ : τ →₀ ℕ => (P α).coeff γ * ∏ i, z i ^ γ i)
-        (MvPolynomial.eval z (P α)) := by
-    intro z
+        (MvPolynomial.eval z (P α)) := fun z => by
     rw [MvPolynomial.eval_eq']
-    apply hasSum_sum_of_ne_finset_zero
-    intro γ hγ
-    rw [MvPolynomial.notMem_support_iff.mp hγ, zero_mul]
-  convert hlocal using 1
-  funext z
-  exact (heval z).tsum_eq.symm
+    exact hasSum_sum_of_ne_finset_zero fun γ hγ => by
+      rw [MvPolynomial.notMem_support_iff.mp hγ, zero_mul]
+  simpa only [(heval _).tsum_eq] using hlocal
 
 end MvPolynomial

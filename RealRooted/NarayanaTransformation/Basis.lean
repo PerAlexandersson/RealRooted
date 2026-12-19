@@ -336,11 +336,10 @@ theorem risingFactorialStep_pf_shiftStrictInterl
   have hf_pos : HasPosLeadingCoeff f := hf.hasNonnegCoeffs.pos_leadingCoeff hfrr.1
   have hfμrr : fμ ≠ 0 ∧ fμ.Splits :=
     isRealRooted_comp_X_add_C hfrr.1 hfrr.2 μ
-  have hfμnn : HasNonnegCoeffs fμ :=
-    hasNonnegCoeffs_comp_X_add_C_of_roots_le hf_pos hfrr.2 fun s hs => by
-      linarith [hf.roots_nonpos s hs]
   have hfμ : IsPFPolynomial fμ :=
-    IsPFPolynomial.of_realRooted_nonneg hfμnn hfμrr.2
+    IsPFPolynomial.of_realRooted_nonneg
+      (hasNonnegCoeffs_comp_X_add_C_of_roots_le hf_pos hfrr.2 fun s hs => by
+        linarith [hf.roots_nonpos s hs]) hfμrr.2
   have hf_Xfμ : StrictInterl f (X * fμ) := by
     simpa [fμ] using
       strictInterl_mul_X_of_strictInterl_of_nonneg hshift hfμ.hasNonnegCoeffs hf.hasNonnegCoeffs
@@ -356,34 +355,22 @@ theorem risingFactorialStep_pf_shiftStrictInterl
   have hfμ_g0 : Interl fμ (X * fμ + C r * f) :=
     interl_add_right_of_common_left_of_nonneg hfμ_Xfμ.toInterl
       (Interl.C_mul_right_of_nonneg hshift.toInterl hr) hXfμnn hrf_nn
-  have hg0 : X * fμ + C r * f ≠ 0 := by
-    intro hg
-    have hcoeff := congrArg
-      (fun p : ℝ[X] => p.coeff (X * fμ).natDegree) hg
-    have hXpos : HasPosLeadingCoeff (X * fμ) :=
-      (hfμ.hasNonnegCoeffs.pos_leadingCoeff hfμrr.1).X_mul
-    have hXcoeff : 0 < (X * fμ).coeff (X * fμ).natDegree := by
-      change 0 < (X * fμ).coeff (X * fμ).natDegree at hXpos
-      exact hXpos
-    have hrf_coeff := hrf_nn (X * fμ).natDegree
-    simp only [coeff_add, coeff_zero] at hcoeff
-    linarith
-  have hfg : StrictInterl f (X * fμ + C r * f) :=
-    hf_g0.toStrictInterl_of_ne hfrr.1 hg0
-  have hfμg : StrictInterl fμ (X * fμ + C r * f) :=
-    hfμ_g0.toStrictInterl_of_ne hfμrr.1 hg0
   have hfμdeg : fμ.natDegree = f.natDegree := by simp [fμ, Polynomial.natDegree_comp]
   have hXfμdeg : (X * fμ).natDegree = f.natDegree + 1 := by
-    rw [Polynomial.natDegree_mul X_ne_zero hfμrr.1, Polynomial.natDegree_X, hfμdeg]
-    simp [add_comm]
-  have hrfdeg : (C r * f).natDegree ≤ f.natDegree := Polynomial.natDegree_C_mul_le r f
+    simp [Polynomial.natDegree_mul X_ne_zero hfμrr.1, hfμdeg, add_comm]
   have hgdeg : (X * fμ + C r * f).natDegree = f.natDegree + 1 := by
     rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt]
     · exact hXfμdeg
-    · lia
-  have hgpf : IsPFPolynomial (X * fμ + C r * f) :=
-    IsPFPolynomial.of_realRooted_nonneg (hXfμnn.add hrf_nn) hfg.2.1.2
-  exact ⟨hgpf, strictInterl_comp_X_add_C_of_two_interlacings hμ hfg hfμg (by lia)⟩
+    · have := Polynomial.natDegree_C_mul_le r f
+      lia
+  have hg0 : X * fμ + C r * f ≠ 0 := fun hg => by
+    rw [hg] at hgdeg
+    simp at hgdeg
+  have hfg : StrictInterl f (X * fμ + C r * f) :=
+    hf_g0.toStrictInterl_of_ne hfrr.1 hg0
+  exact ⟨IsPFPolynomial.of_realRooted_nonneg (hXfμnn.add hrf_nn) hfg.2.1.2,
+    strictInterl_comp_X_add_C_of_two_interlacings hμ hfg
+      (hfμ_g0.toStrictInterl_of_ne hfμrr.1 hg0) (by lia)⟩
 
 end RealRooted
 

@@ -284,8 +284,6 @@ theorem one_sub_X_pow_mul_iterate_derivative_jPolynomial_eq
     (1 - X) ^ (d + 1) * (derivative^[d]) (jPolynomial m ε) =
       C ((d.factorial : ℝ) * jCoeff m ε d) *
         eulerTransformedPolynomial m ε d := by
-  let p : ℝ[X] :=
-    (1 - X) ^ (d + 1) * (derivative^[d]) (jPolynomial m ε)
   let scale : ℝ := (d.factorial : ℝ) * jCoeff m ε d
   have hdata := iteratedDerivative_jPolynomial_intervalRootData m ε d hm hd
   have hscaleEval :
@@ -297,24 +295,14 @@ theorem one_sub_X_pow_mul_iterate_derivative_jPolynomial_eq
     rw [hscaleEval] at hpos
     exact right_ne_zero_of_mul (ne_of_gt hpos)
   have hα : -1 < (ε : ℝ) + d + 1 := by
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    have hdReal : 0 ≤ (d : ℝ) := by positivity
+    have : (0 : ℝ) ≤ ε + d := by positivity
     linarith
   apply eq_of_jacobi_differential_equation m
     (α := (ε : ℝ) + d + 1) (β := -((d : ℝ) + 1)) hα
-  · calc
-      ((1 - X) ^ (d + 1) *
-          (derivative^[d]) (jPolynomial m ε)).natDegree ≤
-          ((1 - X : ℝ[X]) ^ (d + 1)).natDegree +
-            ((derivative^[d]) (jPolynomial m ε)).natDegree :=
-        Polynomial.natDegree_mul_le
-      _ = d + 1 + (m - 1 - d) := by
-        have hw : (1 - X : ℝ[X]).natDegree = 1 := by
-          rw [show (1 - X : ℝ[X]) = -(X - 1) by ring,
-            Polynomial.natDegree_neg]
-          simpa using (Polynomial.natDegree_X_sub_C (R := ℝ) 1)
-        rw [Polynomial.natDegree_pow, hdata.natDegree_eq, hw, mul_one]
-      _ = m := by lia
+  · refine natDegree_mul_le.trans ?_
+    rw [Polynomial.natDegree_pow, hdata.natDegree_eq,
+      show (1 - X : ℝ[X]).natDegree = 1 by compute_degree!]
+    lia
   · rw [Polynomial.natDegree_C_mul hscale]
     exact natDegree_eulerTransformedPolynomial_le m ε d
   · rw [coeff_zero_eq_eval_zero, coeff_zero_eq_eval_zero]

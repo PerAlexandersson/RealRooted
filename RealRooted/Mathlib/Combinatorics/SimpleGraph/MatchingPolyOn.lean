@@ -125,45 +125,12 @@ theorem sum_filter_mem_matchingsOn {S : Finset V} {v u : V} (hv : v ∈ S)
   rw [matchingPolyOn, ← sum_neg_distrib]
   apply sum_nbij' (·.erase s(v, u)) (insert s(v, u))
   · intro M hM
-    rw [mem_filter, mem_matchingsOn] at hM
-    obtain ⟨⟨hE, hD⟩, he⟩ := hM
-    rw [mem_matchingsOn]
-    refine ⟨fun f hf => ?_, fun f hf g hg hfg =>
-      hD f (mem_of_mem_erase hf) g (mem_of_mem_erase hg) hfg⟩
-    obtain ⟨hfe, hfM⟩ := mem_erase.1 hf
-    refine ⟨(hE f hfM).1, fun x hx =>
-      mem_erase.2 ⟨?_, mem_erase.2 ⟨?_, (hE f hfM).2 x hx⟩⟩⟩
-    · rintro rfl
-      exact hD _ he _ hfM (Ne.symm hfe) x (Sym2.mem_mk_right _ _) hx
-    · rintro rfl
-      exact hD _ he _ hfM (Ne.symm hfe) x (Sym2.mem_mk_left _ _) hx
+    simp only [mem_filter, mem_matchingsOn, mem_erase] at hM ⊢
+    grind [Sym2.mem_mk_left, Sym2.mem_mk_right]
   · intro N hN
-    rw [mem_matchingsOn] at hN
-    obtain ⟨hE, hD⟩ := hN
-    have hout : ∀ f ∈ N, ∀ x ∈ f, x ≠ v ∧ x ≠ u ∧ x ∈ S := by
-      intro f hf x hx
-      have := (hE f hf).2 x hx
-      simp only [mem_erase] at this
-      exact ⟨this.2.1, this.1, this.2.2⟩
-    rw [mem_filter, mem_matchingsOn]
-    refine ⟨⟨fun f hf => ?_, fun f hf g hg hfg x hxf hxg => ?_⟩, mem_insert_self _ _⟩
-    · rcases mem_insert.1 hf with rfl | hf
-      · refine ⟨hadj, fun x hx => ?_⟩
-        rcases Sym2.mem_iff.1 hx with rfl | rfl
-        · exact hv
-        · exact mem_of_mem_erase hu
-      · exact ⟨(hE f hf).1, fun x hx => (hout f hf x hx).2.2⟩
-    · rcases mem_insert.1 hf with rfl | hf <;> rcases mem_insert.1 hg with rfl | hg
-      · exact hfg rfl
-      · have := hout g hg x hxg
-        rcases Sym2.mem_iff.1 hxf with rfl | rfl
-        · exact this.1 rfl
-        · exact this.2.1 rfl
-      · have := hout f hf x hxf
-        rcases Sym2.mem_iff.1 hxg with rfl | rfl
-        · exact this.1 rfl
-        · exact this.2.1 rfl
-      · exact hD f hf g hg hfg x hxf hxg
+    have hmem : s(v, u) ∈ G.edgeSet := hadj
+    simp only [mem_filter, mem_matchingsOn, mem_erase, mem_insert] at hN ⊢
+    grind [Sym2.mem_mk_left, Sym2.mem_mk_right]
   · exact fun M hM => insert_erase (mem_filter.1 hM).2
   · intro N hN
     refine erase_insert fun he => ?_

@@ -332,48 +332,29 @@ private theorem strictInterl_sub_of_triple_of_repeated_root
   rw [Multiset.nodup_iff_count_le_one] at hdup
   push Not at hdup
   obtain ⟨r, hcount⟩ := hdup
+  rw [count_roots] at hcount
   let qf : ℝ[X] := f /ₘ (X - C r)
   let qg : ℝ[X] := g /ₘ (X - C r)
   let qh : ℝ[X] := h /ₘ (X - C r)
-  have hg_mult : 2 ≤ g.rootMultiplicity r := by rwa [← count_roots]
-  have hrg' : g.IsRoot r :=
-    (rootMultiplicity_pos hfg.2.1.1).mp (by lia)
-  have hf_mult : 1 ≤ f.rootMultiplicity r := by
-    have := (hfg.rootMultiplicity_bounds r).2
-    lia
-  have hrf' : f.IsRoot r :=
-    (rootMultiplicity_pos hfg.1.1).mp (by lia)
-  have hh_mult : 1 ≤ h.rootMultiplicity r := by
-    have := (hgh.rootMultiplicity_bounds r).1
-    lia
-  have hrh' : h.IsRoot r :=
-    (rootMultiplicity_pos hgh.2.1.1).mp (by lia)
-  have hffactor : f = (X - C r) * qf :=
-    (mul_divByMonic_eq_iff_isRoot.mpr hrf').symm
-  have hgfactor : g = (X - C r) * qg :=
-    (mul_divByMonic_eq_iff_isRoot.mpr hrg').symm
-  have hhfactor : h = (X - C r) * qh :=
-    (mul_divByMonic_eq_iff_isRoot.mpr hrh').symm
-  have hqfg := hfg.cofactor_of_common_root hrg' hrf'
-  have hqgh := hgh.cofactor_of_common_root hrh' hrg'
-  have hqfh := hfh.cofactor_of_common_root hrh' hrf'
+  have hrg' : g.IsRoot r := (rootMultiplicity_pos hfg.2.1.1).mp (by lia)
+  have hrf' : f.IsRoot r := (rootMultiplicity_pos hfg.1.1).mp
+    (by have := (hfg.rootMultiplicity_bounds r).2; lia)
+  have hrh' : h.IsRoot r := (rootMultiplicity_pos hgh.2.1.1).mp
+    (by have := (hgh.rootMultiplicity_bounds r).1; lia)
+  have hffactor : f = (X - C r) * qf := (mul_divByMonic_eq_iff_isRoot.mpr hrf').symm
+  have hgfactor : g = (X - C r) * qg := (mul_divByMonic_eq_iff_isRoot.mpr hrg').symm
+  have hhfactor : h = (X - C r) * qh := (mul_divByMonic_eq_iff_isRoot.mpr hrh').symm
   have hqf_pos := hf_pos.divByMonic_X_sub_C hrf'
   have hqg_pos := hg_pos.divByMonic_X_sub_C hrg'
   have hqh_pos := hh_pos.divByMonic_X_sub_C hrh'
-  have hsub_factor : h - f = (X - C r) * (qh - qf) := by
-    rw [hffactor, hhfactor]
-    ring
-  have hqsub_pos : HasPosLeadingCoeff (qh - qf) := by
-    apply hasPosLeadingCoeff_of_X_sub_C_mul
-    simpa [hsub_factor] using hsub_pos
+  have hsub_factor : h - f = (X - C r) * (qh - qf) := by rw [hffactor, hhfactor]; ring
   have hqg_deg : qg.natDegree + 1 = g.natDegree := by
-    rw [hgfactor, natDegree_mul (X_sub_C_ne_zero r) hqg_pos.ne_zero,
-      natDegree_X_sub_C]
+    rw [hgfactor, natDegree_mul (X_sub_C_ne_zero r) hqg_pos.ne_zero, natDegree_X_sub_C]
     lia
-  have hqstrictInterl : StrictInterl qg (qh - qf) :=
-    ih qg.natDegree (by lia) rfl hqfg hqgh hqfh
-      hqf_pos hqg_pos hqh_pos hqsub_pos
-  have hmul := hqstrictInterl.mul_common_factor
+  have hmul := (ih qg.natDegree (by lia) rfl (hfg.cofactor_of_common_root hrg' hrf')
+    (hgh.cofactor_of_common_root hrh' hrg') (hfh.cofactor_of_common_root hrh' hrf')
+    hqf_pos hqg_pos hqh_pos (hasPosLeadingCoeff_of_X_sub_C_mul
+      (by simpa [hsub_factor] using hsub_pos))).mul_common_factor
     (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2
   simpa [hgfactor, hsub_factor] using hmul
 
