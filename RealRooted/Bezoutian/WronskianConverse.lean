@@ -467,7 +467,7 @@ lemma strictMono_of_lt_and_lt {n : ℕ} {α : Type*} [LinearOrder α]
 lemma interlace_of_interlaced_roots {n : ℕ} {p : ℝ[X]} (hp_ne : p ≠ 0)
     (t : Fin (n + 1) → ℝ) (ht_mono : StrictMono t) (ht_surj : ∀ x ∈ p.roots, ∃ i, t i = x)
     (u : Fin (n + 1) → ℝ) (hu_mono : StrictMono u) (hu_root : ∀ i, p.IsRoot (u i))
-    (s : Fin n → ℝ) (hs_mono : StrictMono s)
+    (s : Fin n → ℝ)
     (hu_hi : ∀ i : Fin n, u i.castSucc < s i)
     (hu_lo : ∀ i : Fin n, s i < u i.succ)
     (k : Fin n) : t k.castSucc < s k ∧ s k < t k.succ := by
@@ -475,8 +475,7 @@ lemma interlace_of_interlaced_roots {n : ℕ} {p : ℝ[X]} (hp_ne : p ≠ 0)
   have h_card_l : k.val + 1 ≤ (Finset.univ.filter (fun i ↦ t i < s k)).card :=
     card_lt_le_of_inj_roots ht_surj hp_ne (fun j : Fin (k.val + 1) ↦ u (Fin.castLE h_le j))
       (hu_mono.comp (Fin.strictMono_castLE h_le)).injective (fun j ↦ hu_root _)
-      fun j ↦ (hu_hi ⟨j, by lia⟩).trans_le
-        (hs_mono.monotone (Fin.le_def.2 (show (j : ℕ) ≤ k by lia)))
+      fun j ↦ (hu_mono.monotone (Fin.le_def.2 (by simp; lia))).trans_lt (hu_hi k)
   have h_card_h : n - k.val ≤ (Finset.univ.filter (fun i ↦ s k < t i)).card :=
     card_gt_le_of_inj_roots ht_surj hp_ne
       (fun j : Fin (n - k.val) ↦ u ⟨k.val + j.val + 1, by lia⟩)
@@ -552,7 +551,7 @@ lemma strictInterl_of_wronskian_pos_succ {n : ℕ}
   have h_interlace (k : Fin n) : t k.castSucc < s k ∧ s k < t k.succ :=
     interlace_of_interlaced_roots hp_ne t ht_mono
       (fun x hx ↦ exists_index_eq_of_mem_roots t ht_mono ht_roots hp_ne hp_deg.le x hx)
-      u hu_mono hu_root s hs_mono hu_hi hu_lo k
+      u hu_mono hu_root s hu_hi hu_lo k
   have h_len_st : (List.ofFn s).length + 1 = (List.ofFn t).length := by simp
   refine
     ⟨⟨hq_ne, hq_splits⟩, ⟨hp_ne, hp_splits⟩, q.roots.sort (· ≤ ·),
