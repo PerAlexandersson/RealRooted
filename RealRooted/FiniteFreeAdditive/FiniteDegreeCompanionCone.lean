@@ -90,46 +90,22 @@ theorem isPFPolynomial_and_interl_of_forall_differential_images
     IsPFPolynomial k ∧ Interl k h := by
   let D := max h.natDegree k.natDegree
   let cap : ℕ → ℕ := fun n => n + D + 1
-  have hcap_pos (n : ℕ) : 0 < cap n := by
-    dsimp [cap]
-    lia
-  have htests (n : ℕ) :
-      IsPFPolynomial (jensenDifferentialTest (cap n) h) ∧
-        IsPFPolynomial (jensenDifferentialTest (cap n) k) ∧
-          Interl (jensenDifferentialTest (cap n) k)
-            (jensenDifferentialTest (cap n) h) := by
-    apply (PreservesOrderedPFUpTo.iff_jensenDifferentialTests
-      (cap n) h k).mp
-    intro p hp _
-    exact hpres p hp
-  have hscale_pos (n : ℕ) : 0 < (cap n : ℝ)⁻¹ :=
-    inv_pos.mpr (by exact_mod_cast hcap_pos n)
-  have hhpf (n : ℕ) :
-      IsPFPolynomial (rescaledJensenDifferentialTest (cap n) h) := by
+  have hscale_pos (n : ℕ) : 0 < (cap n : ℝ)⁻¹ := inv_pos.mpr (Nat.cast_pos.2 (Nat.succ_pos _))
+  have htests (n : ℕ) := (PreservesOrderedPFUpTo.iff_jensenDifferentialTests (cap n) h k).mp
+    fun hp _ => hpres _ hp
+  have hhpf (n : ℕ) : IsPFPolynomial (rescaledJensenDifferentialTest (cap n) h) := by
     simpa [rescaledJensenDifferentialTest] using
       (htests n).1.comp_C_mul_X_add_C (hscale_pos n) le_rfl
-  have hkpf (n : ℕ) :
-      IsPFPolynomial (rescaledJensenDifferentialTest (cap n) k) := by
+  have hkpf (n : ℕ) : IsPFPolynomial (rescaledJensenDifferentialTest (cap n) k) := by
     simpa [rescaledJensenDifferentialTest] using
       (htests n).2.1.comp_C_mul_X_add_C (hscale_pos n) le_rfl
-  have horder (n : ℕ) :
-      Interl (rescaledJensenDifferentialTest (cap n) k)
-        (rescaledJensenDifferentialTest (cap n) h) := by
-    exact (htests n).2.2.comp_C_mul_X (hscale_pos n)
-  have hhcoeff (j : ℕ) : Tendsto
-      (fun n => (rescaledJensenDifferentialTest (cap n) h).coeff j)
-      atTop (nhds (h.coeff j)) :=
-    tendsto_coeff_rescaledJensenDifferentialTest_add D h j
-  have hkcoeff (j : ℕ) : Tendsto
-      (fun n => (rescaledJensenDifferentialTest (cap n) k).coeff j)
-      atTop (nhds (k.coeff j)) :=
-    tendsto_coeff_rescaledJensenDifferentialTest_add D k j
+  have hhcoeff (j : ℕ) := tendsto_coeff_rescaledJensenDifferentialTest_add D h j
+  have hkcoeff (j : ℕ) := tendsto_coeff_rescaledJensenDifferentialTest_add D k j
   refine ⟨IsPFPolynomial.of_coeff_tendsto hkpf hkcoeff, ?_⟩
-  apply interl_of_pf_coeff_tendsto_of_natDegree_le (N := D) hkpf hhpf horder
-    (fun n => (natDegree_rescaledJensenDifferentialTest_le (cap n) k).trans
-      (le_max_right _ _))
-    (fun n => (natDegree_rescaledJensenDifferentialTest_le (cap n) h).trans
-      (le_max_left _ _))
+  exact interl_of_pf_coeff_tendsto_of_natDegree_le (N := D) hkpf hhpf
+    (fun n => (htests n).2.2.comp_C_mul_X (hscale_pos n))
+    (fun n => (natDegree_rescaledJensenDifferentialTest_le (cap n) k).trans (le_max_right _ _))
+    (fun n => (natDegree_rescaledJensenDifferentialTest_le (cap n) h).trans (le_max_left _ _))
     hkcoeff hhcoeff
 
 /-- For a nonzero PF parent symbol, ordered PF images on every PF input are

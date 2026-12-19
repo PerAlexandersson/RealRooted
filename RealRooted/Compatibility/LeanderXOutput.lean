@@ -89,44 +89,31 @@ private theorem leanderXOutputRegion_compatible_of_lt {n : ℕ}
     {h k : Fin n} (hhk : h < k) :
     Compatible (leanderXOutputRegion f i j a b h)
       (leanderXOutputRegion f i j a b k) := by
+  have hX : ∀ h, X * f h ≠ 0 ∧ (X * f h).Splits :=
+    fun h => isRealRooted_X_mul_of_isRealRooted (hrr h)
+  have aff : ∀ {p q : ℝ[X]}, p ≠ 0 ∧ p.Splits → q ≠ 0 ∧ q.Splits → HasPosLeadingCoeff p →
+      HasPosLeadingCoeff q → Compatible p q → Compatible (X * p) q →
+      Compatible (leanderAffineFactor b a * p) q := by
+    intro p q hp hq hpp hqp h1 h2
+    simpa [leanderAffineFactor, add_mul, mul_assoc] using
+      Compatible.C_mul_add_C_mul_left_of_pairwise_three (a := p) (b := X * p) hb ha hp
+        (isRealRooted_X_mul_of_isRealRooted hp) hq hpp hpp.X_mul hqp
+        (Compatible.self_X_mul_of_splits hp.2) h1 h2
   by_cases hleft : h < i
   · by_cases kleft : k < i
     · simpa [leanderXOutputRegion, hleft, kleft] using
         (hff hhk).X_mul.mul_common_factor (leanderAffineFactor_splits b a)
     · by_cases kmiddle : k ≤ j
-      · have hleftmiddle : Compatible
-            (leanderAffineFactor b a * (X * f h)) (X * f k) := by
-          simpa [leanderAffineFactor, add_mul, mul_assoc] using
-            Compatible.C_mul_add_C_mul_left_of_pairwise_three
-              (a := X * f h) (b := X * (X * f h)) (c := X * f k) hb ha
-              (isRealRooted_X_mul_of_isRealRooted (hrr h))
-              (isRealRooted_X_mul_of_isRealRooted
-                (isRealRooted_X_mul_of_isRealRooted (hrr h)))
-              (isRealRooted_X_mul_of_isRealRooted (hrr k))
-              (hpos h).X_mul (hpos h).X_mul.X_mul (hpos k).X_mul
-              (Compatible.self_X_mul_of_splits
-                (isRealRooted_X_mul_of_isRealRooted (hrr h)).2)
-              ((hff hhk).X_mul) ((hXf hhk).X_mul)
-        simpa [leanderXOutputRegion, hleft, kleft, kmiddle] using hleftmiddle
+      · simpa [leanderXOutputRegion, hleft, kleft, kmiddle] using
+          aff (hX h) (hX k) (hpos h).X_mul (hpos k).X_mul (hff hhk).X_mul (hXf hhk).X_mul
       · simpa [leanderXOutputRegion, hleft, kleft, kmiddle] using
           (hXf hhk).mul_common_factor (leanderAffineFactor_splits b a)
   · have ik : ¬k < i := fun hki => hleft (lt_trans hhk hki)
     by_cases hmiddle : h ≤ j
     · by_cases kmiddle : k ≤ j
+      · simpa [leanderXOutputRegion, hleft, ik, hmiddle, kmiddle] using (hff hhk).X_mul
       · simpa [leanderXOutputRegion, hleft, ik, hmiddle, kmiddle] using
-          (hff hhk).X_mul
-      · have hmiddleright : Compatible
-            (leanderAffineFactor b a * f k) (X * f h) := by
-          simpa [leanderAffineFactor, add_mul, mul_assoc] using
-            Compatible.C_mul_add_C_mul_left_of_pairwise_three
-              (a := f k) (b := X * f k) (c := X * f h) hb ha
-              (hrr k) (isRealRooted_X_mul_of_isRealRooted (hrr k))
-              (isRealRooted_X_mul_of_isRealRooted (hrr h))
-              (hpos k) (hpos k).X_mul (hpos h).X_mul
-              (Compatible.self_X_mul_of_splits (hrr k).2)
-              (hXf hhk).comm ((hff hhk).X_mul).comm
-        simpa [leanderXOutputRegion, hleft, ik, hmiddle, kmiddle] using
-          hmiddleright.comm
+          (aff (hrr k) (hX h) (hpos k) (hpos h).X_mul (hXf hhk).comm (hff hhk).X_mul.comm).comm
     · have kmiddle : ¬k ≤ j := fun hkj => hmiddle (le_trans hhk.le hkj)
       simpa [leanderXOutputRegion, hleft, ik, hmiddle, kmiddle] using
         (hff hhk).mul_common_factor (leanderAffineFactor_splits b a)

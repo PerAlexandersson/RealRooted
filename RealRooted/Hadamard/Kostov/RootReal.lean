@@ -350,27 +350,13 @@ lemma isEigenpoly_eq_prod_of {n j : ℕ} (hj : j + 3 ≤ n) {Q : ℝ[X]} (hQ : I
     simp only [eval_mul, eval_X, eval_pow, eval_add, eval_one, eval_sub, eval_C,
       eval_prod] at h1
     have hm := prod_moebius n (j + 2) (by lia) (by lia) z (fun i => (hz01 i).2.ne) x hx1
-    have h2 : x * (x + 1) ^ (n - j - 2) * Q.eval x =
-        x * (x + 1) ^ (n - j - 2) * (k * ∏ i, (x - w i)) := by
-      have hpow : (1 / (1 + x)) ^ n * (1 + x) ^ n = 1 := by
-        rw [← mul_pow, one_div_mul_cancel hx1', one_pow]
-      calc x * (x + 1) ^ (n - j - 2) * Q.eval x
-          = (1 / (1 + x)) ^ n * (x * (x + 1) ^ (n - j - 2) * Q.eval x) * (1 + x) ^ n := by
-            rw [mul_comm ((1 / (1 + x)) ^ n) _, mul_assoc _ ((1 / (1 + x)) ^ n), hpow, mul_one]
-        _ = c * ((1 + x) ^ n * (x / (1 + x) * (x / (1 + x) - 1) *
-              ∏ i, (x / (1 + x) - z i))) := by rw [h1]; ring
-        _ = _ := by
-            rw [hm, hk, Nat.sub_sub, add_comm x 1]
-            ring
-    have hne : x * (x + 1) ^ (n - j - 2) ≠ 0 :=
-      mul_ne_zero hx0 (pow_ne_zero _ (by rwa [add_comm]))
-    rw [mul_right_inj' hne] at h2
-    rw [h2]
-    simp [eval_prod]
-  have hpm : (∏ i, (X - C (w i))).Monic := monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _
-  have hk1 : k = 1 := by
-    have := hmon.leadingCoeff
-    rwa [hQk, leadingCoeff_mul, leadingCoeff_C, hpm.leadingCoeff, mul_one] at this
+    have hpow : (1 + x) ^ n * (1 / (1 + x)) ^ n = 1 := by
+      rw [one_div, ← mul_pow, mul_inv_cancel₀ hx1', one_pow]
+    have hne : x * (x + 1) ^ (n - j - 2) ≠ 0 := mul_ne_zero hx0 (pow_ne_zero _ (by rwa [add_comm]))
+    refine mul_left_cancel₀ hne ?_
+    simp only [eval_mul, eval_C, eval_prod, eval_sub, eval_X, hk]
+    linear_combination (1 + x) ^ n * h1 + c * hm - (x * eval x Q * (1 + x) ^ (n - j - 2)) * hpow
+  have hk1 : k = 1 := by simpa [hQk, leadingCoeff_prod] using hmon.leadingCoeff
   rw [hQk, hk1, map_one, one_mul]
 
 /-- The eigenpolynomial `Q_{n,j}` is `∏ (X - w_i)` with `j` distinct positive `w_i`
