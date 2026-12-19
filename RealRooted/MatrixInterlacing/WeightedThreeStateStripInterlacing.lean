@@ -90,50 +90,38 @@ theorem weightedStripRow_eval_mul_im_neg {rho e r : ℝ} (hr : 0 < r)
   let B := weightedThreeStateAmplitudeB r v A
   let z : ℂ := 1 + r / 2 + v * Complex.I
   obtain ⟨hv, hv2, hA, hB, hL⟩ := weightedStripPhase_coordinates (e := e) hr hrrho
-  change 0 < v at hv
-  change v ^ 2 = s + 3 * r ^ 2 / 4 at hv2
-  change weightedStripPhaseAmplitude rho e r = B at hB
-  change weightedStripPhaseRoot rho r = (h : ℂ) * z at hL
-  have hv0 : v ≠ 0 := hv.ne'
   have hs : 0 < s := characteristicScale_pos hr hrrho
-  have hk : 0 < k := div_pos hs (sq_pos_of_pos hr)
-  have hc : r ^ 3 = s * (rho - r) := by
-    dsimp [s, characteristicScale]
-    exact (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm
-  have hAk : weightedThreeStateAmplitudeA e k = A := by
-    exact (weightedThreeStateAmplitudeA_eq_residue hr.ne').trans hA.symm
+  have hc : r ^ 3 = s * (rho - r) :=
+    (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm
   have hvk : v ^ 2 = r ^ 2 * (k + 3 / 4) := by
     dsimp [k]
     rw [mul_add, mul_div_cancel₀ _ (sq_pos_of_pos hr).ne']
     nlinarith [hv2]
-  have hgap := weightedThreeStateAmplitude_gap_pos hr hv hk hehalf hvk
-  rw [hAk] at hgap
+  have hgap := weightedThreeStateAmplitude_gap_pos hr hv (div_pos hs (sq_pos_of_pos hr))
+    hehalf hvk
+  rw [(weightedThreeStateAmplitudeA_eq_residue hr.ne').trans hA.symm] at hgap
   have hg : A ^ 2 * (v ^ 2 + ((1 - r) - (1 + r / 2)) ^ 2) <
       4 * Complex.normSq B * v ^ 2 := by
-    have hvv : 0 < v ^ 2 := sq_pos_of_pos hv
+    have hm := mul_pos hgap (sq_pos_of_pos hv)
     have heq : A ^ 2 * (1 + 9 * r ^ 2 / (4 * v ^ 2)) * v ^ 2 =
         A ^ 2 * (v ^ 2 + ((1 - r) - (1 + r / 2)) ^ 2) := by
-      field_simp [hv0]
+      field_simp [show v ≠ 0 from hv.ne']
       ring
-    have hm := mul_pos hgap hvv
-    rw [sub_mul, heq] at hm
-    exact sub_pos.mp hm
-  have hmu : |1 - r| ≤ ‖z‖ := by
-    apply le_of_lt
-    apply abs_lt_of_sq_lt_sq _ (norm_nonneg _)
-    rw [Complex.sq_norm, normSq_weightedThreeStateCharacteristicRoot hv2]
-    nlinarith
+    linarith
+  have hmu : |1 - r| ≤ ‖z‖ :=
+    (abs_lt_of_sq_lt_sq (by
+      rw [Complex.sq_norm, normSq_weightedThreeStateCharacteristicRoot hv2]
+      nlinarith) (norm_nonneg _)).le
   have heval := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 n
   have heval' := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 (n + 1)
   rw [← hA] at heval heval'
-  have hzero : A * (1 - r) ^ n + 2 * (B * z ^ n).re = 0 := heval.symm.trans hroot
   have hsign := next_mul_im_neg (A := A) (mu := 1 - r) (a := 1 + r / 2)
-    (v := v) (B := B) (z := z) hv (by simp [z]) (by simp [z]) hmu hg hzero heval'
+    (v := v) (B := B) (z := z) hv (by simp [z]) (by simp [z]) hmu hg
+    (heval.symm.trans hroot) heval'
   have hh : 0 < h ^ n := pow_pos (Real.sqrt_pos.mpr (sub_pos.mpr hrrho)) _
   have hscaled : (weightedStripPhaseAmplitude rho e r *
       weightedStripPhaseRoot rho r ^ n).im = h ^ n * (B * z ^ n).im := by
-    rw [hB, hL, mul_pow, mul_left_comm B, ← Complex.ofReal_pow]
-    simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+    rw [hB, hL, mul_pow, mul_left_comm B, ← Complex.ofReal_pow, Complex.im_ofReal_mul]
   rw [hscaled]
   nlinarith [mul_neg_of_pos_of_neg hh hsign]
 

@@ -43,52 +43,15 @@ theorem strictInterl_add_thetaPlusOne_of_correction
       (hp.ne_zero_and_splits hp0).2 (by lia)).toStrictInterl
   have hpXder : StrictInterl p (X * p.derivative) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg hderp hpnn.derivative hpnn
-  have hXdernn : HasNonnegCoeffs (X * p.derivative) :=
-    hasNonnegCoeffs_X.mul hpnn.derivative
   have hXderpos : HasPosLeadingCoeff (X * p.derivative) :=
-    hXdernn.pos_leadingCoeff hpXder.2.1.1
+    (hasNonnegCoeffs_X.mul hpnn.derivative).pos_leadingCoeff hpXder.2.1.1
   have hsump : StrictInterl (p + u) p := by
     simpa [add_comm] using
       StrictInterl.nonneg_combo_right hup hupos hppos
         (a := 1) (b := 1) (by norm_num) (by norm_num)
         (Or.inl (by norm_num))
-  have hsumXder : StrictInterl (p + u) (X * p.derivative) := by
-    simpa using StrictInterl.sum_right [p, u] (X * p.derivative)
-      (by
-        intro q hq
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-        rcases hq with rfl | rfl
-        · exact hpXder
-        · exact huXder)
-      (by
-        intro q hq
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-        rcases hq with rfl | rfl
-        · exact hppos
-        · exact hupos)
-      (by simp)
-  have hsumpos : HasPosLeadingCoeff (p + u) :=
-    (hpnn.add hu).pos_leadingCoeff hsump.1.1
-  have hfinal :
-      StrictInterl (p + u)
-        (weightedSum [(1, p), (1, X * p.derivative)]) := by
-    apply StrictInterl.weightedSum_left_of_common_left
-      [(1, p), (1, X * p.derivative)] (p + u)
-    · simp
-    · intro aq haq
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at haq
-      rcases haq with rfl | rfl
-      · exact hsump
-      · exact hsumXder
-    · exact hsumpos
-    · intro aq haq
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at haq
-      rcases haq with rfl | rfl
-      · exact hppos
-      · exact hXderpos
-    · simp
-  simpa [weightedSum, weightedSum_cons, thetaPlusOne, theta,
-    add_comm, add_left_comm, add_assoc] using hfinal
+  simpa [thetaPlusOne, theta, add_comm] using StrictInterl.add_of_left hsump
+    (hpXder.add_of_right_of_posLeadingCoeff huXder hppos hupos) hppos hXderpos
 
 /-- A nontrivial nonnegative combination of `p'` and a polynomial above
 `p'` precedes the zero-adjoined derivative. -/

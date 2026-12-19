@@ -259,7 +259,7 @@ private lemma subseqRatio_cons_eq_weighted_avg {α : Type*} [DecidableEq α] {m 
 
 /-- Core induction step comparing $\rho_{m + 1}(v)$ with $\rho_{m + 1}(a :: v)$ for $m \ge 1$ once
 suffix monotonicity of $\rho_m$ is known. -/
-private lemma subseqRatio_succ_le_cons_of_ih {m : ℕ} (hm : 1 ≤ m)
+private theorem subseqRatio_succ_le_cons_of_ih {m : ℕ} (hm : 1 ≤ m)
     (ih : ∀ u x : List α, x.subseqRatio m ≤ (u ++ x).subseqRatio m)
     (a : α) (v : List α) :
     v.subseqRatio (m + 1) ≤ (a :: v).subseqRatio (m + 1) := by
@@ -267,58 +267,44 @@ private lemma subseqRatio_succ_le_cons_of_ih {m : ℕ} (hm : 1 ≤ m)
   have hsuf_le : ∀ {x : List α}, x <:+ v → x.subseqRatio m ≤ v.subseqRatio m := by
     rintro x ⟨u, rfl⟩
     exact ih u x
-  rcases eq_or_lt_of_le (subseqRatio_nonneg v (m + 1)) with hv0 | hv_pos
-  · rw [← hv0]
-    exact subseqRatio_nonneg (a :: v) (m + 1)
-  · have hcnt_v1 : 0 < v.subseqCount (m + 1) := (subseqRatio_pos_iff.mp hv_pos).2
-    have hcnt_v : 0 < v.subseqCount m :=
-      subseqCount_pos_of_le_of_pos (Nat.le_succ m) hcnt_v1
-    let S : Finset α := v.alphabetFinset.erase a
-    have haS : a ∉ S := Finset.notMem_erase a v.alphabetFinset
-    let f : List α → α → ℚ := fun w b ↦
-      ((w.letterTail b).subseqCount (m - 1) : ℚ) * (w.letterTail b).subseqRatio m
-    let g : List α → α → ℚ := fun w b ↦ ((w.letterTail b).subseqCount (m - 1) : ℚ)
-    let N : ℚ := ∑ b ∈ S, f v b
-    let W : ℚ := ∑ b ∈ S, g v b
-    let M : ℚ := v.subseqRatio m
-    let W' : ℚ := (v.subseqCount (m - 1) : ℚ)
-    have hN_le : N ≤ W * M := by
-      calc N = ∑ b ∈ S, g v b * (v.letterTail b).subseqRatio m := rfl
-        _ ≤ ∑ b ∈ S, g v b * M := by
-            refine Finset.sum_le_sum fun b _ ↦ ?_
-            exact mul_le_mul_of_nonneg_left (hsuf_le (v.letterTail_isSuffix b)) (by positivity)
-        _ = W * M := (Finset.sum_mul S (g v) M).symm
-    obtain ⟨hv_den_pos, hv_avg⟩ := subseqRatio_succ_eq_weighted_avg hm hcnt_v
-    have hav_avg := subseqRatio_cons_eq_weighted_avg hm a v hcnt_v
-    rw [hv_avg, hav_avg]
-    change (∑ b ∈ v.alphabetFinset, f v b) / (∑ b ∈ v.alphabetFinset, g v b) ≤
-      (N + W' * M) / (W + W')
-    have hv_den_pos' : 0 < ∑ b ∈ v.alphabetFinset, g v b := hv_den_pos
-    by_cases hav_in : a ∈ v
-    · have hv_alph : v.alphabetFinset = insert a S :=
-        (Finset.insert_erase (mem_alphabetFinset.mpr hav_in)).symm
-      have hv_num : ∑ b ∈ v.alphabetFinset, f v b = f v a + N := by
-        rw [hv_alph, Finset.sum_insert haS]
-      have hv_den : ∑ b ∈ v.alphabetFinset, g v b = g v a + W := by
-        rw [hv_alph, Finset.sum_insert haS]
-      have hden_pos : 0 < W + g v a := by linarith
-      have hwa_le : g v a ≤ W' := by
-        dsimp only [g, W']
-        exact_mod_cast (v.letterTail_isSuffix a).subseqCount_le (m - 1)
-      have hNa_le : f v a ≤ g v a * M :=
-        mul_le_mul_of_nonneg_left (hsuf_le (v.letterTail_isSuffix a)) (by positivity)
-      rw [hv_num, hv_den, add_comm (f v a) N, add_comm (g v a) W]
-      exact weighted_avg_le_of_replace_and_increase_weight hden_pos hwa_le hN_le hNa_le
-    · have hv_alph : v.alphabetFinset = S :=
-        (Finset.erase_eq_of_notMem (mt mem_alphabetFinset.mp hav_in)).symm
-      have hv_num : ∑ b ∈ v.alphabetFinset, f v b = N := by rw [hv_alph]
-      have hv_den : ∑ b ∈ v.alphabetFinset, g v b = W := by rw [hv_alph]
-      have hden_pos : 0 < W + 0 := by linarith
-      have hW'_nonneg : 0 ≤ W' := by positivity
-      rw [hv_num, hv_den]
-      simpa using weighted_avg_le_of_replace_and_increase_weight
-        (N := N) (W := W) (N_a := 0) (w_a := 0) (W' := W') (M := M)
-        hden_pos hW'_nonneg hN_le (by simp)
+  refine (subseqRatio_nonneg v (m + 1)).eq_or_lt.elim
+    (fun h => h ▸ subseqRatio_nonneg _ _) fun hv_pos => ?_
+  have hcnt_v : 0 < v.subseqCount m :=
+    subseqCount_pos_of_le_of_pos (Nat.le_succ m) (subseqRatio_pos_iff.mp hv_pos).2
+  let S : Finset α := v.alphabetFinset.erase a
+  let f : List α → α → ℚ := fun w b ↦
+    ((w.letterTail b).subseqCount (m - 1) : ℚ) * (w.letterTail b).subseqRatio m
+  let g : List α → α → ℚ := fun w b ↦ ((w.letterTail b).subseqCount (m - 1) : ℚ)
+  let N : ℚ := ∑ b ∈ S, f v b
+  let W : ℚ := ∑ b ∈ S, g v b
+  let M : ℚ := v.subseqRatio m
+  let W' : ℚ := (v.subseqCount (m - 1) : ℚ)
+  have hN_le : N ≤ W * M :=
+    (Finset.sum_le_sum fun b _ ↦ mul_le_mul_of_nonneg_left
+      (hsuf_le (v.letterTail_isSuffix b)) (by positivity) :
+        N ≤ ∑ b ∈ S, g v b * M).trans_eq (Finset.sum_mul S (g v) M).symm
+  obtain ⟨hv_den_pos, hv_avg⟩ : 0 < ∑ b ∈ v.alphabetFinset, g v b ∧
+    v.subseqRatio (m + 1) = (∑ b ∈ v.alphabetFinset, f v b) / ∑ b ∈ v.alphabetFinset, g v b :=
+    subseqRatio_succ_eq_weighted_avg hm hcnt_v
+  have hav_avg : (a :: v).subseqRatio (m + 1) = (N + W' * M) / (W + W') :=
+    subseqRatio_cons_eq_weighted_avg hm a v hcnt_v
+  rw [hv_avg, hav_avg]
+  by_cases hav_in : a ∈ v
+  · have hn := Finset.sum_erase_add _ (f v) (mem_alphabetFinset.mpr hav_in)
+    have hd := Finset.sum_erase_add _ (g v) (mem_alphabetFinset.mpr hav_in)
+    rw [← hn, ← hd]
+    rw [← hd] at hv_den_pos
+    exact weighted_avg_le_of_replace_and_increase_weight hv_den_pos
+      (Nat.cast_le.mpr ((v.letterTail_isSuffix a).subseqCount_le (m - 1))) hN_le
+      (mul_le_mul_of_nonneg_left (hsuf_le (v.letterTail_isSuffix a)) (by positivity))
+  · have hS : S = v.alphabetFinset := Finset.erase_eq_of_notMem (mt mem_alphabetFinset.mp hav_in)
+    have hN : N = ∑ b ∈ v.alphabetFinset, f v b := by simp only [N, hS]
+    have hW : W = ∑ b ∈ v.alphabetFinset, g v b := by simp only [W, hS]
+    rw [← hN, ← hW]
+    rw [← hW] at hv_den_pos
+    simpa using weighted_avg_le_of_replace_and_increase_weight
+      (N := N) (W := W) (N_a := 0) (w_a := 0) (W' := W') (M := M)
+      (by simpa using hv_den_pos) (by positivity) hN_le (by simp)
 
 /-- Left-append monotonicity of $\rho_k$: for all words $u, v$ and every $k \in \mathbb{N}$,
 $\rho_k(v) \le \rho_k(u \mathbin{+\!\!+} v)$. -/

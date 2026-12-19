@@ -51,58 +51,34 @@ theorem signVariations_le_of_tendsto
     (hf : Tendsto f l (𝓝 x))
     (hr : ∀ᶠ a in l, signVariations (f a) ≤ r) :
     signVariations x ≤ r := by
-  let raw : List SignType := List.ofFn (SignType.sign ∘ x)
-  let nz : List SignType := raw.filter (· ≠ 0)
+  let nz : List SignType := (List.ofFn (SignType.sign ∘ x)).filter (· ≠ 0)
   let d : List SignType := nz.destutter (· ≠ ·)
-  have hsub : d.Sublist raw :=
-    (List.destutter_sublist (· ≠ ·) nz).trans List.filter_sublist
-  obtain ⟨e, he⟩ :=
-    List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp hsub
-  have hrawlen : raw.length = n := by simp [raw]
-  let eN : Fin d.length ↪o Fin n :=
-    e.trans (Fin.castOrderIso hrawlen).toOrderEmbedding
-  have he' (k : Fin d.length) :
-      d.get k = SignType.sign (x (eN k)) := by
-    rw [he k]
-    simp only [raw, List.get_ofFn, Function.comp_apply]
-    congr 2
-  have hd_ne (z : SignType) (hz : z ∈ d) : z ≠ 0 := by
-    have hz_nz : z ∈ nz :=
-      (List.destutter_sublist (· ≠ ·) nz).mem hz
-    exact of_decide_eq_true (List.mem_filter.mp hz_nz).2
-  have hd_filter : d.filter (· ≠ 0) = d := by
-    rw [List.filter_eq_self]
-    intro z hz
-    simp [hd_ne z hz]
-  have hsign :
-      ∀ᶠ a in l, ∀ k : Fin d.length,
-        d.get k = SignType.sign (f a (eN k)) := by
+  have hd_ne (z : SignType) (hz : z ∈ d) : z ≠ 0 :=
+    of_decide_eq_true (List.mem_filter.mp ((List.destutter_sublist (· ≠ ·) nz).mem hz)).2
+  have hd_filter : d.filter (· ≠ 0) = d :=
+    List.filter_eq_self.mpr fun z hz => by simp [hd_ne z hz]
+  have key (y : Fin n → ℝ) : d.Sublist (List.ofFn (SignType.sign ∘ y)) ↔
+      ∃ e : Fin d.length ↪o Fin n, ∀ k, d.get k = SignType.sign (y (e k)) := by
+    rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
+    constructor
+    · rintro ⟨e, he⟩
+      refine ⟨e.trans (Fin.castOrderIso (by simp)).toOrderEmbedding, fun k => ?_⟩
+      rw [he k]
+      simp
+      rfl
+    · rintro ⟨e, he⟩
+      exact ⟨e.trans (Fin.castOrderIso (by simp)).toOrderEmbedding, fun k => by rw [he k]; simp⟩
+  obtain ⟨eN, he'⟩ := (key x).mp
+    ((List.destutter_sublist (· ≠ ·) nz).trans List.filter_sublist)
+  have hmono : ∀ᶠ a in l, signVariations x ≤ signVariations (f a) := by
     filter_upwards [eventually_sign_eq_of_tendsto hf] with a ha
-    intro k
-    have hxne : x (eN k) ≠ 0 := by
-      rw [← sign_ne_zero, ← he' k]
-      exact hd_ne _ (List.get_mem d k)
-    rw [he' k, ha (eN k) hxne]
-  have hmono :
-      ∀ᶠ a in l, signVariations x ≤ signVariations (f a) := by
-    filter_upwards [hsign] with a ha
-    let rawA : List SignType := List.ofFn (SignType.sign ∘ f a)
-    have hrawAlen : rawA.length = n := by simp [rawA]
-    let eA : Fin d.length ↪o Fin rawA.length :=
-      eN.trans (Fin.castOrderIso hrawAlen.symm).toOrderEmbedding
-    have hdsub : d.Sublist rawA := by
-      apply List.sublist_iff_exists_fin_orderEmbedding_get_eq.mpr
-      refine ⟨eA, ?_⟩
-      intro k
-      rw [ha k]
-      simp only [rawA, List.get_ofFn, Function.comp_apply]
-      congr 2
-    have hdsub_nz : d.Sublist (rawA.filter (· ≠ 0)) := by
+    have hdsub := (key (f a)).mpr ⟨eN, fun k => by
+      rw [he' k, ha (eN k) (by rw [← sign_ne_zero, ← he' k]; exact hd_ne _ (List.get_mem d k))]⟩
+    have hdsub_nz : d.Sublist ((List.ofFn (SignType.sign ∘ f a)).filter (· ≠ 0)) := by
       simpa only [hd_filter] using hdsub.filter (· ≠ 0)
-    have hlen :=
-      (List.isChain_destutter (· ≠ ·) nz).length_le_length_destutter_ne hdsub_nz
-    simpa only [signVariations, List.signVariations, List.map_ofFn, d, nz, raw,
-      rawA] using Nat.sub_le_sub_right hlen 1
+    simpa only [signVariations, List.signVariations, List.map_ofFn, d, nz] using
+      Nat.sub_le_sub_right ((List.isChain_destutter (· ≠ ·) nz).length_le_length_destutter_ne
+        hdsub_nz) 1
   obtain ⟨a, hxa, har⟩ := (hmono.and hr).exists
   exact hxa.trans har
 

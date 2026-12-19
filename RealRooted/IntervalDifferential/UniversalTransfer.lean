@@ -114,52 +114,28 @@ theorem zigzagTransform_parity_roots_of_disk (Q : ℝ[X]) (hQ0 : Q ≠ 0)
   have hMroot : ∀ c : ℂ, (M.map (algebraMap ℝ ℂ)).eval c = 0 →
       Complex.normSq c ≤ 13 / 3 :=
     root_normSq_le_of_dvd (normalize_dvd_iff.mpr dvd_rfl) hroot
-  have hMform : M = C Q.leadingCoeff⁻¹ * Q := by
-    rw [show M = normalize Q by rfl, normalize_apply,
-      coe_normUnit_of_ne_zero hQ0, mul_comm]
+  have hQform : Q = C Q.leadingCoeff * M := (leadingCoeff_mul_normalize Q).symm
+  have hQlc : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hQ0
   have hMparity : M.comp (-X) = M ∨ M.comp (-X) = -M := by
-    rcases hparity with heven | hodd
-    · left
-      rw [hMform, mul_comp, C_comp, heven]
-    · right
-      rw [hMform, mul_comp, C_comp, hodd]
-      ring
+    have hMform : M = C Q.leadingCoeff⁻¹ * Q := by
+      simp [M, normalize_apply, hQ0, mul_comm]
+    rw [hMform]
+    rcases hparity with h | h <;> simp [mul_comp, h]
   have hMgood : intervalSimple (zigzagTransform M) := by
     by_cases hthree : M.natDegree = 3
     · obtain ⟨k, hshape⟩ := monic_parity_cubic_shape hMmonic hthree hMparity
       rw [hshape] at hMroot ⊢
       exact zigzagTransform_cubic_roots_of_disk k hMroot
-    · have hfour : 4 ≤ M.natDegree := by lia
-      obtain ⟨k, p, hfactor⟩ :=
-        exists_even_quartic_divisor_of_parity M hfour hMparity
-      let S : ℝ[X] := X ^ 4 + C k * X ^ 2 + C p
-      have hSmonic : S.Monic := (quartic_seed_monic_natDegree k p).1
-      have hSdegree : S.natDegree = 4 := (quartic_seed_monic_natDegree k p).2
-      have hS0 : S ≠ 0 := hSmonic.ne_zero
-      have hSdvd : S ∣ M := hfactor
-      obtain ⟨R, hMR⟩ := hSdvd
-      have hSdvd : S ∣ M := ⟨R, hMR⟩
-      have hSRmonic : (S * R).Monic := hMR ▸ hMmonic
-      have hRmonic : R.Monic := hSmonic.of_mul_monic_left hSRmonic
-      have hSdisk : ∀ c : ℂ, (S.map (algebraMap ℝ ℂ)).eval c = 0 →
-          Complex.normSq c ≤ 13 / 3 := root_normSq_le_of_dvd hSdvd hMroot
-      have hRdisk : ∀ c : ℂ, (R.map (algebraMap ℝ ℂ)).eval c = 0 →
-          Complex.normSq c ≤ 13 / 3 :=
-        root_normSq_le_of_dvd (P := R) (Q := M)
-          ⟨S, by rw [hMR]; ring⟩ hMroot
-      have hSgood : intervalSimple (zigzagTransform S) :=
-        zigzagTransform_quartic_roots_of_disk k p hSdisk
-      have hresult := intervalSimple_of_monic_remainder S R hS0
-        (by rw [hSdegree]) hSgood hRmonic hRdisk
+    · obtain ⟨k, p, R, hMR⟩ := exists_even_quartic_divisor_of_parity M (by lia) hMparity
+      obtain ⟨hSmonic, hSdegree⟩ := quartic_seed_monic_natDegree k p
+      have hRmonic : R.Monic := hSmonic.of_mul_monic_left (hMR ▸ hMmonic)
+      have hresult := intervalSimple_of_monic_remainder _ R hSmonic.ne_zero
+        (by rw [hSdegree])
+        (zigzagTransform_quartic_roots_of_disk k p (root_normSq_le_of_dvd ⟨R, hMR⟩ hMroot))
+        hRmonic (root_normSq_le_of_dvd ⟨_, by rw [hMR, mul_comm]⟩ hMroot)
       simpa only [hMR, mul_comm] using hresult
-  have hQlc : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hQ0
-  have hQform : Q = C Q.leadingCoeff * M := by
-    rw [hMform, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hQlc, map_one, one_mul]
   rw [hQform, zigzagTransform_C_mul]
-  refine ⟨hMgood.1.C_mul _, ?_, ?_⟩
-  · simpa only [roots_C_mul _ hQlc] using hMgood.2.1
-  · intro r hr
-    rw [roots_C_mul _ hQlc] at hr
-    exact hMgood.2.2 r hr
+  refine ⟨hMgood.1.C_mul _, ?_⟩
+  simpa only [roots_C_mul _ hQlc] using hMgood.2
 
 end RealRooted.IntervalDifferential
