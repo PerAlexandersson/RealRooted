@@ -89,41 +89,28 @@ theorem card_roots_derivProductPowMap_lt_eq_ite (ha : 0 < a) (hw : w.natDegree �
     natDegree_derivProductPowMap hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA) hg hq
   have hpos := mapsPosRealRootedIn_derivProductPowMap_of_even hw hA (assocCoeff_zero _ _)
     (assocCoeff_nonneg ha.le hA) (assocProduct_assoc ha.le hw hA) hg he hT
-  have hrr : IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) :=
-    ⟨(hd hp).1, hT p rfl hp, fun _ _ ↦ trivial⟩
-  have hLC := (hpos p rfl (hasPosLeadingCoeff_of_monic hpm) hp).1
-  have hN : Even (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p).natDegree := by
-    rw [(hd hp).2]
-    exact he.mul_right _
-  have heval := eval_derivProductPowMap_of_eval_eq_zero (g := g)
-    (assocCoeff_zero a (w.coeff 2)) hu0 p
+  have key : ∀ q : ℝ[X], q.natDegree = p.natDegree → IsRealRootedIn J q → q.Monic →
+      q.eval (g.eval u) ≠ 0 →
+      ((derivProductPowMap w (assocCoeff a (w.coeff 2)) g q).roots.filter (· < u)).card =
+        if q.eval (g.eval u) < 0 then 1 else 0 := by
+    intro q hqd hq hqm hne
+    have heval := eval_derivProductPowMap_of_eval_eq_zero (g := g)
+      (assocCoeff_zero a (w.coeff 2)) hu0 q
+    rw [← heval]
+    exact card_roots_filter_lt_eq_ite_of_le_one (hT q hqd hq)
+      (hpos q hqd (hasPosLeadingCoeff_of_monic hqm) hq).1
+      (by rw [(hd hq).2, hqd]; exact he.mul_right _) (by rw [heval]; exact hne)
+      (card_roots_derivProductPowMap_lt_le_one ha hw hA hg hJ hq hqm (hqd.symm ▸ he)
+        (by rw [hqd]; exact hT) hu)
   by_cases hz : p.eval (g.eval u) = 0
-  · have hloc : IsRealRootedIn (Ici u)
-        (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
+  · have hc := (isRealRootedIn_Ici_iff_card_lt_eq_zero (hd hp).1 (hT p rfl hp) u).mp (by
       apply isRealRootedIn_derivProductPowMap_of_eval_eq_zero ha hw hA hg hJ isClosed_Ici
         (fun r hr ↦ hu r hr) hp hpm he hT hz
       intro q hqm hq hqd hqpos
-      have hqrr : IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q) :=
-        ⟨(hd hq).1, hT q hqd hq, fun _ _ ↦ trivial⟩
-      have hqLC := (hpos q hqd (hasPosLeadingCoeff_of_monic hqm) hq).1
-      have hqeval := eval_derivProductPowMap_of_eval_eq_zero (g := g)
-        (assocCoeff_zero a (w.coeff 2)) hu0 q
-      have hQpos : 0 < (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q).eval u :=
-        hqeval.symm ▸ hqpos
-      have hNq : Even (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q).natDegree := by
-        rw [(hd hq).2, hqd]
-        exact he.mul_right _
-      apply (isRealRootedIn_Ici_iff_card_lt_eq_zero (hd hq).1 hqrr.splits u).mpr
-      rw [card_roots_filter_lt_eq_ite_of_le_one hqrr.splits hqLC hNq hQpos.ne'
-        (card_roots_derivProductPowMap_lt_le_one ha hw hA hg hJ hq hqm (hqd.symm ▸ he)
-          (by rw [hqd]; exact hT) hu)]
-      exact ite_eq_right (not_lt.mpr hQpos.le)
-    have hc := (isRealRootedIn_Ici_iff_card_lt_eq_zero (hd hp).1 hrr.splits u).mp hloc
+      exact (isRealRootedIn_Ici_iff_card_lt_eq_zero (hd hq).1 (hT q hqd hq) u).mpr
+        ((key q hqd hq hqm hqpos.ne').trans (ite_eq_right (not_lt.mpr hqpos.le))))
     simpa only [hz, lt_self_iff_false, ite_false] using hc
-  · rw [← heval]
-    exact card_roots_filter_lt_eq_ite_of_le_one hrr.splits hLC hN
-      (by rw [heval]; exact hz)
-      (card_roots_derivProductPowMap_lt_le_one ha hw hA hg hJ hp hpm he hT hu)
+  · exact key p rfl hp hpm hz
 
 /-- For compact admissible intervals, even-source output location is equivalent to the two
 nonnegative scalar endpoint evaluations, including zeros. -/

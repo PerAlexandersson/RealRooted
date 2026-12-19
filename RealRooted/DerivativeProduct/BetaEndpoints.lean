@@ -74,40 +74,27 @@ private theorem beta_endpoint_term {β e : ℝ} (hβ : 0 < β) (he : e = 0 ∨ e
       endpointTail β e u v k - endpointTail β e u v (k + 1) := by
   have hpow : (X * (X + 1) : ℝ[X]) * (X * (X + 1)) ^ (k - 1) * (k : ℝ[X]) =
       (X * (X + 1)) ^ k * (k : ℝ[X]) := by
-    cases k with
-    | zero => simp
-    | succ k => rw [Nat.add_sub_cancel]; ring
-  have hs : C (β * betaCoeff β (k + 1)) * ((k : ℝ[X]) + 1) =
-      C (betaCoeff (β + 1) k) := by
-    rw [← C_1, ← C_eq_natCast, ← C_add, ← C_mul, betaCoeff_param_succ_shift hβ]
-  have hc : C β * C (betaCoeff β k) =
-      (C β + (k : ℝ[X])) * C (betaCoeff (β + 1) k) := by
+    cases k with | zero => simp | succ k => rw [Nat.add_sub_cancel]; ring
+  have hs : C β * C (betaCoeff β (k + 1)) * ((k : ℝ[X]) + 1) = C (betaCoeff (β + 1) k) := by
+    rw [← C_1, ← C_eq_natCast, ← C_add, ← C_mul, ← C_mul, betaCoeff_param_succ_shift hβ]
+  have hc : C β * C (betaCoeff β k) = (C β + (k : ℝ[X])) * C (betaCoeff (β + 1) k) := by
     rw [← C_eq_natCast, ← C_add, ← C_mul, ← C_mul, betaCoeff_param_succ_mul hβ]
-  simp only [map_mul] at hs
+  have hee : (C e : ℝ[X]) * C e = C e := by rcases he with rfl | rfl <;> simp
   simp only [iterate_derivative_endpoint_mul, endpointTail, Nat.add_sub_cancel,
     derivative_mul, derivative_C, derivative_pow, derivative_X,
     derivative_one, zero_mul, zero_add, one_mul,
     ← Function.iterate_succ_apply', map_pow, map_mul, map_add, map_sub, map_one, map_natCast,
     Nat.cast_add, Nat.cast_one]
-  rcases he with rfl | rfl
-  · simp only [map_zero, sub_zero, add_zero] at hc hs ⊢
-    linear_combination
-      (-(X * C (betaCoeff (β + 1) k) * (X + X + 1) * (derivative^[k]) u *
+  linear_combination
+      (-((X + C e) * C (betaCoeff (β + 1) k) * (X + X + 1) * (derivative^[k]) u *
         (derivative^[k]) v)) * hpow +
-      ((X ^ 2 * (X * (X + 1)) ^ k * (derivative^[k]) u * (derivative^[k]) v)) * hc +
+      (((X + C e) ^ 2 * (X * (X + 1)) ^ k * (derivative^[k]) u * (derivative^[k]) v)) * hc +
       ((X * (X + 1)) ^ (k + 1) *
         (((k : ℝ[X]) + 1) * (derivative^[k]) u * (derivative^[k]) v +
-          X * ((derivative^[k]) u * (derivative^[k + 1]) v +
-            (derivative^[k + 1]) u * (derivative^[k]) v))) * hs
-  · simp only [map_one, mul_one, sub_self, zero_add] at hc hs ⊢
-    linear_combination
-      (-(C (betaCoeff (β + 1) k) * (X + 1) * (X + X + 1) * (derivative^[k]) u *
-        (derivative^[k]) v)) * hpow +
-      (((X + 1) ^ 2 * (X * (X + 1)) ^ k * (derivative^[k]) u * (derivative^[k]) v)) * hc +
-      ((X * (X + 1)) ^ (k + 1) *
-        (((k : ℝ[X]) + 1) * (derivative^[k]) u * (derivative^[k]) v +
-          (X + 1) * ((derivative^[k]) u * (derivative^[k + 1]) v +
-            (derivative^[k + 1]) u * (derivative^[k]) v))) * hs
+          (X + C e) * ((derivative^[k]) u * (derivative^[k + 1]) v +
+            (derivative^[k + 1]) u * (derivative^[k]) v))) * hs +
+      (((k : ℝ[X]) + 1) * C (betaCoeff (β + 1) k) * (X * (X + 1)) ^ k * (derivative^[k]) u *
+        (derivative^[k]) v) * hee
 
 /-- Generalized diamond endpoint identity, simultaneously for endpoints zero and minus one. -/
 theorem betaProduct_endpoint_mul {β e : ℝ} (hβ : 0 < β) (he : e = 0 ∨ e = 1)

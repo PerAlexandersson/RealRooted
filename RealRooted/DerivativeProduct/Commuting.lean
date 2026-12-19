@@ -297,36 +297,28 @@ theorem eval_eq_mul_eval_of_commute (d : ℕ) (q : ℕ → ℝ[X])
     (Veronese.differentialSum d q p).eval r =
       (Veronese.differentialSum d q 1).eval r * p.eval r := by
   let A := Veronese.differentialSum d q
-  have hrw : r * (r + 1) = 0 := by rcases hr with rfl | rfl <;> norm_num
-  have hs : 2 * r + 1 ≠ 0 := by rcases hr with rfl | rfl <;> norm_num
+  have hrs : r * (r + 1) = 0 ∧ 2 * r + 1 ≠ 0 := by rcases hr with rfl | rfl <;> norm_num
   have hrec (n : ℕ) :
       (A ((X - C r) ^ (n + 2))).eval r =
         -(2 * r + 1) * (A ((X - C r) ^ (n + 1))).eval r := by
-    have he := congrArg (fun T : Module.End ℝ ℝ[X] => (T ((X - C r) ^ (n + 1))).eval r)
-      hA.eq
-    simp only [mul_apply_eq_comp, weightedDerivative_sub_pow r hrw,
+    have he := congrArg (fun T : Module.End ℝ ℝ[X] => (T ((X - C r) ^ (n + 1))).eval r) hA.eq
+    simp only [mul_apply_eq_comp, weightedDerivative_sub_pow r hrs.1,
       linearMap_C_mul, LinearMap.map_add, weightedDerivative_apply, eval_mul, eval_C,
       eval_add, eval_X, eval_one] at he
-    rw [hrw, zero_mul] at he
-    have hn : (n + 1 : ℝ) ≠ 0 := by positivity
-    have hz := (mul_eq_zero.mp he).resolve_left hn
+    rw [hrs.1, zero_mul] at he
+    have hz := (mul_eq_zero.mp he).resolve_left (by positivity : (n + 1 : ℝ) ≠ 0)
     linarith
   have hpow (n : ℕ) : (A ((X - C r) ^ (n + 1))).eval r =
       (-(2 * r + 1)) ^ n * (A (X - C r)).eval r := by
     induction n with
     | zero => simp only [zero_add, pow_one, pow_zero, one_mul]
     | succ n ih => rw [show n + 1 + 1 = n + 2 by lia, hrec n, ih, pow_succ]; ring
-  have hlinear : (A (X - C r)).eval r = 0 := by
-    have hz := eval_differentialSum_pow_eq_zero d q r (Nat.lt_succ_self d)
-    change (A ((X - C r) ^ (d + 1))).eval r = 0 at hz
-    rw [hpow] at hz
-    exact (mul_eq_zero.mp hz).resolve_left (pow_ne_zero d (neg_ne_zero.mpr hs))
+  have hlinear : (A (X - C r)).eval r = 0 :=
+    (mul_eq_zero.mp ((hpow d).symm.trans (eval_differentialSum_pow_eq_zero d q r d.lt_succ_self))
+      ).resolve_left (pow_ne_zero d (neg_ne_zero.mpr hrs.2))
   have hall (n : ℕ) : (A ((X - C r) ^ n)).eval r =
       (A 1).eval r * (((X - C r) ^ n).eval r) := by
-    cases n with
-    | zero => simp only [pow_zero, eval_one, mul_one]
-    | succ n => simp only [hpow, hlinear, mul_zero, eval_pow, eval_sub, eval_X, eval_C,
-        sub_self, zero_pow (Nat.succ_ne_zero n)]
+    rcases n with _ | n <;> simp [hpow, hlinear, -map_sub]
   have hshift (f : ℝ[X]) : (A (f.comp (X - C r))).eval r =
       (A 1).eval r * (f.comp (X - C r)).eval r := by
     induction f using Polynomial.induction_on' with
@@ -334,11 +326,8 @@ theorem eval_eq_mul_eval_of_commute (d : ℕ) (q : ℕ → ℝ[X])
     | monomial n a =>
       rw [monomial_comp, linearMap_C_mul, eval_mul, eval_C, hall, eval_mul, eval_C]
       ring
-  have heq : (p.comp (X + C r)).comp (X - C r) = p := by
-    rw [comp_assoc]
-    simp
-  have hresult := hshift (p.comp (X + C r))
-  rwa [heq] at hresult
+  have heq : (p.comp (X + C r)).comp (X - C r) = p := by rw [comp_assoc]; simp
+  exact heq ▸ hshift (p.comp (X + C r))
 
 /-- Every finite-order polynomial differential operator commuting with `D` has a unique
 scalar part and generalized-diamond kernel. -/

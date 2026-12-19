@@ -116,50 +116,22 @@ lemma coeff_sturmDerangementsExc_top_and_above :
     ∀ n : Nat, 2 ≤ n →
       (sturmDerangementsExc n).coeff (n - 1) = 1 ∧
       ∀ m > n - 1, (sturmDerangementsExc n).coeff m = 0
-  | 0, h => by lia
-  | 1, h => by lia
-  | 2, _ => by
-      grind [sturmDerangementsExc_two, coeff_X]
+  | 0, h | 1, h => by lia
+  | 2, _ => by grind [sturmDerangementsExc_two, coeff_X]
   | 3, _ => by
-      constructor
-      · rw [sturmDerangementsExc_three]
-        norm_num [coeff_X_pow, coeff_X]
-      · intro m hm
-        have hm' : 2 < m := by lia
-        rw [sturmDerangementsExc_three]
-        have hX2 : (X ^ 2 : ℝ[X]).coeff m = 0 := by grind
-        have hX : (X : ℝ[X]).coeff m = 0 := by
-          have hm1' : ¬1 = m := by lia
-          simp [coeff_X, hm1']
-        simp [hX2, hX]
+      rw [sturmDerangementsExc_three]
+      refine ⟨by norm_num [coeff_X_pow, coeff_X], fun m hm => ?_⟩
+      simp [coeff_X_pow, coeff_X, show m ≠ 2 by lia, show 1 ≠ m by lia]
   | n + 4, _ => by
-      rcases coeff_sturmDerangementsExc_top_and_above (n + 2) (by lia) with
-        ⟨hsmall_top, hsmall_hi⟩
-      rcases coeff_sturmDerangementsExc_top_and_above (n + 3) (by lia) with ⟨hbig_top, hbig_hi⟩
-      constructor
-      · have hsmall_zero : (sturmDerangementsExc (n + 2)).coeff (n + 2) = 0 :=
-          hsmall_hi (n + 2) (by lia)
-        have hbig_zero : (sturmDerangementsExc (n + 3)).coeff (n + 3) = 0 :=
-          hbig_hi (n + 3) (by lia)
-        have hbig_top' : (sturmDerangementsExc (n + 3)).coeff (n + 2) = 1 := by lia
-        have htop :
-            (sturmDerangementsExc (n + 4)).coeff (n + 3) = 1 := by
-          rw [coeff_sturmDerangementsExc_succ (n + 1) (n + 2)]
-          simp [hsmall_zero, hbig_top', hbig_zero]
-        lia
-      · intro m hm
-        cases m with
-        | zero =>
-            lia
-        | succ m =>
-            have hsmall_zero : (sturmDerangementsExc (n + 2)).coeff m = 0 :=
-              hsmall_hi m (by lia)
-            have hbig_zero₁ : (sturmDerangementsExc (n + 3)).coeff m = 0 :=
-              hbig_hi m (by lia)
-            have hbig_zero₂ : (sturmDerangementsExc (n + 3)).coeff (m + 1) = 0 :=
-              hbig_hi (m + 1) (by lia)
-            rw [coeff_sturmDerangementsExc_succ (n + 1) m]
-            simp [hsmall_zero, hbig_zero₁, hbig_zero₂]
+      obtain ⟨hs_top, hs_hi⟩ := coeff_sturmDerangementsExc_top_and_above (n + 2) (by lia)
+      obtain ⟨hb_top, hb_hi⟩ := coeff_sturmDerangementsExc_top_and_above (n + 3) (by lia)
+      have hb_top' : (sturmDerangementsExc (n + 3)).coeff (n + 2) = 1 := by lia
+      refine ⟨?_, fun m hm => ?_⟩
+      · rw [show n + 4 - 1 = n + 2 + 1 from rfl, coeff_sturmDerangementsExc_succ (n + 1) (n + 2)]
+        simp [hs_hi (n + 2) (by lia), hb_top', hb_hi (n + 3) (by lia)]
+      · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : m ≠ 0)
+        rw [coeff_sturmDerangementsExc_succ (n + 1) m]
+        simp [hs_hi m (by lia), hb_hi m (by lia), hb_hi (m + 1) (by lia)]
 
 lemma coeff_sturmDerangementsExc_symm :
     ∀ n : Nat, ∀ m ≤ n,

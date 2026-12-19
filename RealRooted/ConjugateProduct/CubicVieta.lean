@@ -77,43 +77,26 @@ theorem constantTermCubic_not_hasUniqueSimpleDominantRoot_iff_vieta
   have hp := (monic_constantTermCubic α β γ x).ne_zero
   constructor
   · intro hf
-    obtain ⟨a, ha, b, hb, hab⟩ :=
-      (constantTermCubic_not_hasUniqueSimpleDominantRoot_iff hx).mp hf
+    obtain ⟨a, ha, b, hb, hab⟩ := (constantTermCubic_not_hasUniqueSimpleDominantRoot_iff hx).mp hf
     obtain ⟨ha, han⟩ := mem_dominantRoots.mp ha
     obtain ⟨hb, hbn⟩ := mem_dominantRoots.mp hb
-    obtain ⟨hβ, he⟩ := constantTermCubic_vieta hab ((mem_roots hp).mp ha)
-      ((mem_roots hp).mp hb)
-    refine ⟨a, b, hab, han.trans hbn.symm, hβ, he, ?_⟩
+    obtain ⟨hβ, he⟩ := constantTermCubic_vieta hab ((mem_roots hp).mp ha) ((mem_roots hp).mp hb)
     have hc : (constantTermCubic α β γ x).IsRoot (-((α : ℂ) + a + b)) := by
-      rw [IsRoot, constantTermCubic_eq_mul_of_vieta hβ he]
-      simp only [eval_mul, eval_sub, eval_X, eval_C, sub_self, mul_zero]
+      rw [IsRoot, constantTermCubic_eq_mul_of_vieta hβ he]; simp
     have := norm_le_rootRadius ((mem_roots hp).mpr hc)
-    rwa [norm_neg, ← han] at this
+    exact ⟨a, b, hab, han.trans hbn.symm, hβ, he, by rwa [norm_neg, ← han] at this⟩
   · rintro ⟨a, b, hab, hn, hβ, he, hc⟩
-    have hf := constantTermCubic_eq_mul_of_vieta hβ he
-    have ha : a ∈ (constantTermCubic α β γ x).roots := by
-      apply (mem_roots hp).mpr
-      rw [IsRoot, hf]
-      simp
-    have hb : b ∈ (constantTermCubic α β γ x).roots := by
-      apply (mem_roots hp).mpr
-      rw [IsRoot, hf]
-      simp
+    have hr (z : ℂ) : z ∈ (constantTermCubic α β γ x).roots ↔
+        (z = a ∨ z = b) ∨ z = -((α : ℂ) + a + b) := by
+      rw [mem_roots hp, IsRoot, constantTermCubic_eq_mul_of_vieta hβ he]; simp [sub_eq_zero]
     rintro ⟨z, hz, _, hu⟩
-    have hz' := (mem_roots hp).mp hz
-    rw [IsRoot, hf] at hz'
-    simp only [eval_mul, eval_sub, eval_X, eval_C, mul_eq_zero, sub_eq_zero] at hz'
-    rcases hz' with (rfl | rfl) | rfl
-    · have := hu b hb hab.symm
-      linarith
-    · have := hu a ha hab
-      linarith
-    · by_cases haz : a = -((α : ℂ) + a + b)
-      · have := hu b hb (by intro h; exact hab (haz.trans h.symm))
-        rw [← haz] at this
-        linarith
-      · have := hu a ha haz
-        rw [norm_neg] at this
-        linarith
+    have ha := (hr a).mpr (by simp)
+    have hb := (hr b).mpr (by simp)
+    rcases (hr z).mp hz with (rfl | rfl) | rfl
+    · exact (hu b hb hab.symm).ne hn.symm
+    · exact (hu a ha hab).ne hn
+    · rcases eq_or_ne a (-((α : ℂ) + a + b)) with haz | haz
+      · have := hu b hb fun h => hab (haz.trans h.symm); rw [← haz] at this; linarith
+      · have := hu a ha haz; rw [norm_neg] at this; linarith
 
 end Polynomial

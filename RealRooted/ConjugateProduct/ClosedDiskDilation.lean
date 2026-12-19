@@ -39,14 +39,13 @@ theorem eval_radialSchurMinor_sq_eq_det_unit (p : ℂ[X]) {r : ℝ} (hr : r ≠ 
   have hdeg : q.natDegree = p.natDegree := by
     rw [natDegree_comp, natDegree_C_mul hrC, natDegree_X, mul_one]
   let E : Matrix (Fin k) (Fin k) ℂ := diagonal fun i => (r : ℂ) ^ i.val
-  have hE : E.det ≠ 0 := by
-    dsimp only [E]
-    rw [det_diagonal]
-    exact Finset.prod_ne_zero_iff.2 fun i _ => pow_ne_zero _ hrC
+  have hE : E.det ≠ 0 := by simp [E, det_diagonal, Finset.prod_eq_zero_iff, hrC]
+  have key : ∀ a b c d e : ℕ, a + 2 * b = c + d + e →
+      (r : ℂ) ^ a * ((r : ℂ) ^ 2) ^ b = (r : ℂ) ^ c * (r : ℂ) ^ d * (r : ℂ) ^ e :=
+    fun a b c d e h => by rw [← pow_mul, ← pow_add, ← pow_add, ← pow_add, h]
   have heq : E * (evalRingHom ((r : ℂ) ^ 2)).mapMatrix
         (radialSchurMatrix p.coeff p.natDegree k) = unitSchurMatrix q k * E := by
-    apply Matrix.ext
-    intro i j
+    ext i j
     simp only [E, diagonal_mul, mul_diagonal, RingHom.mapMatrix_apply, Matrix.map_apply,
       coe_evalRingHom, radialSchurMatrix, eval_finsetSum, eval_sub, eval_mul, eval_C,
       eval_pow, eval_X, unitSchurMatrix, schurKernelMatrix, schurKernelEntry, hdeg,
@@ -59,24 +58,14 @@ theorem eval_radialSchurMinor_sq_eq_det_unit (p : ℂ[X]) {r : ℝ} (hr : r ≠ 
     have hni : p.natDegree - (i.val - l) = p.natDegree - i.val + l := by lia
     have hnj : p.natDegree - (j.val - l) = p.natDegree - j.val + l := by lia
     simp only [q, comp_C_mul_X_coeff, map_mul, map_pow, Complex.conj_ofReal, hni, hnj]
-    have hh : (r : ℂ) ^ i.val * ((r : ℂ) ^ 2) ^ (p.natDegree + l - i.val) =
-        (r : ℂ) ^ (p.natDegree - i.val + l) *
-          (r : ℂ) ^ (p.natDegree - j.val + l) * (r : ℂ) ^ j.val := by
-      simp only [← pow_mul, ← pow_add]
-      congr 1
-      lia
-    have hl : (r : ℂ) ^ i.val * ((r : ℂ) ^ 2) ^ (j.val - l) =
-        (r : ℂ) ^ (i.val - l) * (r : ℂ) ^ (j.val - l) * (r : ℂ) ^ j.val := by
-      simp only [← pow_mul, ← pow_add]
-      congr 1
-      lia
     linear_combination
-      (conj (p.coeff (p.natDegree - i.val + l)) *
-        p.coeff (p.natDegree - j.val + l)) * hh -
-      (p.coeff (i.val - l) * conj (p.coeff (j.val - l))) * hl
+      (conj (p.coeff (p.natDegree - i.val + l)) * p.coeff (p.natDegree - j.val + l)) *
+        key i.val (p.natDegree + l - i.val) (p.natDegree - i.val + l)
+          (p.natDegree - j.val + l) j.val (by lia) -
+      (p.coeff (i.val - l) * conj (p.coeff (j.val - l))) *
+        key i.val (j.val - l) (i.val - l) (j.val - l) j.val (by lia)
   have hd := congrArg Matrix.det heq
   rw [det_mul, det_mul, ← RingHom.map_det] at hd
-  apply mul_left_cancel₀ hE
-  exact hd.trans (mul_comm _ _)
+  exact mul_left_cancel₀ hE (hd.trans (mul_comm _ _))
 
 end Polynomial

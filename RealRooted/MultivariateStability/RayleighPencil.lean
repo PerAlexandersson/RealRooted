@@ -65,47 +65,34 @@ theorem MvPolynomial.IsRayleigh.mvRealStableOrZero_of_allCombo_specializeZero_pd
       (MvPolynomial.specializeZero i P) (MvPolynomial.pderiv i P)) :
     MvRealStableOrZero P := by
   classical
-  by_cases hP0 : P = 0
-  · exact Or.inl hP0
-  refine Or.inr fun z hz => ?_
+  refine (eq_or_ne P 0).imp_right fun hP0 z hz => ?_
   let a : σ → ℝ := fun j => (z j).re
   let b : σ → ℝ := fun j => (z j).im
-  let F := MvPolynomial.specializeZero i P
-  let G := MvPolynomial.pderiv i P
-  let f := realAffineLineRestriction a b F
-  let g := realAffineLineRestriction a b G
   have hb : ∀ j, 0 < b j := hz
-  have hb0 : ∀ j, 0 ≤ Function.update b i 0 j := fun j => by
-    by_cases hji : j = i <;> simp [hji, (hb j).le]
-  have hfline : f = realAffineLineRestriction (Function.update a i 0)
-      (Function.update b i 0) P := realAffineLineRestriction_specializeZero a b P i
-  have hgline : g = realAffineLineRestriction (Function.update a i 0) (Function.update b i 0) G :=
-    MvPolynomial.IsMultiaffine.realAffineLineRestriction_pderiv_update_zero hma a b i
-  have hWline : ∀ t : ℝ, 0 ≤ (Polynomial.wronskian g f).eval t := fun t => by
-    rw [hfline, hgline]
-    exact MvPolynomial.IsRayleigh.wronskian_eval_realAffineLineRestriction_pderiv_nonneg
-      hP _ _ hb0 i t
+  have hb0 : (0 : σ → ℝ) ≤ Function.update b i 0 :=
+    le_update_iff.2 ⟨le_rfl, fun j _ => (hb j).le⟩
   rcases eq_zero_pair_or_isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
-      (hall.allComboRealRooted_realAffineLineRestriction a b hb) hWline with
+      (hall.allComboRealRooted_realAffineLineRestriction a b hb) (fun t => by
+        rw [realAffineLineRestriction_specializeZero a b P i,
+          MvPolynomial.IsMultiaffine.realAffineLineRestriction_pderiv_update_zero hma a b i]
+        exact MvPolynomial.IsRayleigh.wronskian_eval_realAffineLineRestriction_pderiv_nonneg
+          hP _ _ hb0 i t) with
     ⟨hf0, hg0⟩ | hstable
-  · have hF0 : F = 0 := hall.left.resolve_right fun h =>
-      (h.realAffineLineRestriction_splits_ne_zero a b hb).2 hf0
-    have hG0 : G = 0 := hall.right.resolve_right fun h =>
-      (h.realAffineLineRestriction_splits_ne_zero a b hb).2 hg0
-    exact (hP0 (by
+  · exact (hP0 (by
       rw [MvPolynomial.IsMultiaffine.eq_specializeZero_add_X_mul_pderiv hma i]
-      simp [F, G, hF0, hG0])).elim
+      simp [hall.left.resolve_right fun h =>
+        (h.realAffineLineRestriction_splits_ne_zero a b hb).2 hf0, hall.right.resolve_right
+        fun h => (h.realAffineLineRestriction_splits_ne_zero a b hb).2 hg0])).elim
   · intro hzero
     apply hstable Complex.I (z i) (by simp) (hz i)
-    have haz : (fun j => (a j : ℂ) + (b j : ℂ) * Complex.I) = z := by
-      funext j
-      apply Complex.ext <;> simp [a, b]
+    have haz : (fun j => (a j : ℂ) + (b j : ℂ) * Complex.I) = z :=
+      funext fun j => Complex.re_add_im (z j)
     have he : ∀ Q, (complexify (realAffineLineRestriction a b Q)).eval Complex.I =
         MvPolynomial.eval z (complexifyMv Q) := fun Q =>
       haz ▸ eval_complexify_realAffineLineRestriction a b Q Complex.I
-    rw [he F, he G]
+    rw [he (MvPolynomial.specializeZero i P), he (MvPolynomial.pderiv i P)]
     rw [MvPolynomial.IsMultiaffine.eq_specializeZero_add_X_mul_pderiv hma i] at hzero
-    simpa [complexifyMv, F, G] using hzero
+    simpa [complexifyMv] using hzero
 
 /-- For a finite multiaffine stable span, the oriented coordinate-Wronskian
 sign is sufficient to make the corresponding fresh-coordinate affine

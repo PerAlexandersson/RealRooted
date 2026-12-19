@@ -98,47 +98,34 @@ private theorem choose_mul_choose_core (u d1 d2 A B : ℕ) (hAB : A + B = d1 + d
       ∑ j ∈ range (d2 + 1),
         B.choose j * (u + d1).choose (d1 + d2 - j) * (d1 + d2 - j).choose d1 := by
     rw [← vandermonde_range u B d2, mul_sum, ← sum_range_reflect]
-    apply sum_congr rfl
-    intro j hj
+    refine sum_congr rfl fun j hj => ?_
     rw [mem_range] at hj
     rw [show d2 + 1 - 1 - j = d2 - j by lia, show d2 - (d2 - j) = j by lia]
     have := Nat.choose_mul (n := u + d1) (k := d1 + (d2 - j)) (s := d1) (by lia)
     rw [show u + d1 - d1 = u by lia, show d1 + (d2 - j) - d1 = d2 - j by lia] at this
-    rw [show d1 + d2 - j = d1 + (d2 - j) by lia]
-    calc (u + d1).choose d1 * (u.choose (d2 - j) * B.choose j)
-        = B.choose j * ((u + d1).choose d1 * u.choose (d2 - j)) := by ring
-      _ = _ := by rw [← this]; ring
-  have hR : ∑ s ∈ range (d2 + 1),
-        B.choose s * A.choose (d2 - s) * (u + d1 + s).choose (d1 + d2) =
-      ∑ j ∈ range (d2 + 1),
-        B.choose j * (u + d1).choose (d1 + d2 - j) * (d1 + d2 - j).choose d1 := by
-    have h1 : ∀ s ∈ range (d2 + 1),
-        B.choose s * A.choose (d2 - s) * (u + d1 + s).choose (d1 + d2) =
-        ∑ j ∈ range (d2 + 1), (u + d1).choose (d1 + d2 - j) *
-          (B.choose s * s.choose j * A.choose (d2 - s)) := by
-      intro s hs
-      rw [mem_range] at hs
-      have hv : (u + d1 + s).choose (d1 + d2) =
-          ∑ j ∈ range (d2 + 1), s.choose j * (u + d1).choose (d1 + d2 - j) := by
-        rw [add_comm (u + d1) s, ← vandermonde_range s (u + d1) (d1 + d2)]
-        symm
-        apply sum_subset
-        · intro x; simp only [mem_range]; lia
-        · intro x hx hx2
-          simp only [mem_range] at hx hx2
-          rw [Nat.choose_eq_zero_of_lt (n := s) (k := x) (by lia)]; simp
-      rw [hv, mul_sum]
-      apply sum_congr rfl
-      intro j _
-      ring
-    rw [sum_congr rfl h1, sum_comm]
-    apply sum_congr rfl
-    intro j hj
-    rw [mem_range] at hj
-    rw [← mul_sum, sum_choose_mul_choose_mul_choose A B d2 j (by lia), hAB]
-    rw [Nat.choose_symm_of_eq_add (show d1 + d2 - j = d1 + (d2 - j) by lia)]
+    rw [show d1 + d2 - j = d1 + (d2 - j) by lia, mul_assoc, this]
     ring
-  rw [hL, hR]
+  have h1 : ∀ s ∈ range (d2 + 1),
+      B.choose s * A.choose (d2 - s) * (u + d1 + s).choose (d1 + d2) =
+      ∑ j ∈ range (d2 + 1), (u + d1).choose (d1 + d2 - j) *
+        (B.choose s * s.choose j * A.choose (d2 - s)) := by
+    intro s hs
+    rw [mem_range] at hs
+    have hv : (u + d1 + s).choose (d1 + d2) =
+        ∑ j ∈ range (d2 + 1), s.choose j * (u + d1).choose (d1 + d2 - j) := by
+      rw [add_comm (u + d1) s, ← vandermonde_range s (u + d1) (d1 + d2)]
+      symm
+      refine sum_subset (fun x => by simp only [mem_range]; lia) fun x hx hx2 => ?_
+      simp only [mem_range] at hx hx2
+      rw [Nat.choose_eq_zero_of_lt (n := s) (k := x) (by lia), zero_mul]
+    rw [hv, mul_sum]
+    exact sum_congr rfl fun j _ => by ring
+  rw [hL, sum_congr rfl h1, sum_comm]
+  refine sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hj
+  rw [← mul_sum, sum_choose_mul_choose_mul_choose A B d2 j (by lia), hAB,
+    Nat.choose_symm_of_eq_add (show d1 + d2 - j = d1 + (d2 - j) by lia)]
+  ring
 
 /-- The binomial product identity behind the kernel (Brändén–Ferroni–Jochemko, Lemma 2.3). -/
 theorem choose_mul_choose_eq_sum_kern {d₁ d₂ i j : ℕ}
@@ -218,35 +205,15 @@ theorem coeff_polynomialValueEulerNumerator_mul {p q : ℝ[X]} (hp : p ≠ 0) (h
     intro t
     rw [eval_mul, eval_nat_eq_sum_eulerNumerator_coeff_mul_choose p t,
       eval_nat_eq_sum_eulerNumerator_coeff_mul_choose q t, hN, sum_mul_sum]
-    have h2 : ∀ i ∈ range (p.natDegree + 1), ∀ j ∈ range (q.natDegree + 1),
-        (polynomialValueEulerNumerator p).coeff i *
-            ((t + p.natDegree - i).choose p.natDegree : ℝ) *
-          ((polynomialValueEulerNumerator q).coeff j *
-            ((t + q.natDegree - j).choose q.natDegree : ℝ)) =
-        ∑ k ∈ range (p.natDegree + q.natDegree + 1),
-          (polynomialValueEulerNumerator p).coeff i * (polynomialValueEulerNumerator q).coeff j *
-            (kern p.natDegree q.natDegree i j k : ℝ) *
-            ((t + (p.natDegree + q.natDegree) - k).choose (p.natDegree + q.natDegree) : ℝ) := by
-      intro i hi j hj
-      rw [mem_range] at hi hj
-      have := choose_mul_choose_eq_sum_kern (d₁ := p.natDegree) (d₂ := q.natDegree)
-        (by lia : i ≤ p.natDegree) (by lia : j ≤ q.natDegree) t
-      have hc := congr_arg (fun n : ℕ => (n : ℝ)) this
-      simp only [Nat.cast_mul, Nat.cast_sum] at hc
-      calc (polynomialValueEulerNumerator p).coeff i *
-            ((t + p.natDegree - i).choose p.natDegree : ℝ) *
-            ((polynomialValueEulerNumerator q).coeff j *
-              ((t + q.natDegree - j).choose q.natDegree : ℝ))
-          = (polynomialValueEulerNumerator p).coeff i *
-            (polynomialValueEulerNumerator q).coeff j *
-            (((t + p.natDegree - i).choose p.natDegree : ℝ) *
-              ((t + q.natDegree - j).choose q.natDegree : ℝ)) := by ring
-        _ = _ := by
-          rw [hc, mul_sum]
-          exact sum_congr rfl fun x _ => by ring
-    rw [sum_congr rfl (fun i hi => sum_congr rfl (h2 i hi)), sum_comm]
-    simp_rw [sum_comm (s := range (q.natDegree + 1)), sum_mul]
-    exact sum_comm
+    simp_rw [sum_mul, sum_comm (s := range (p.natDegree + q.natDegree + 1))]
+    refine sum_congr rfl fun i hi => sum_congr rfl fun j hj => ?_
+    rw [mem_range] at hi hj
+    have hc := congr_arg (fun n : ℕ => (n : ℝ)) (choose_mul_choose_eq_sum_kern
+      (d₁ := p.natDegree) (d₂ := q.natDegree) (by lia : i ≤ p.natDegree)
+      (by lia : j ≤ q.natDegree) t)
+    simp only [Nat.cast_mul, Nat.cast_sum] at hc
+    rw [mul_mul_mul_comm, hc, mul_sum]
+    exact sum_congr rfl fun x _ => by ring
   · rw [coeff_polynomialValueEulerNumerator_eq_zero_of_natDegree_lt _ hk]
     symm
     refine sum_eq_zero fun i hi => sum_eq_zero fun j hj => ?_

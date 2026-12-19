@@ -170,48 +170,32 @@ private lemma mul_le_mul_of_interl_affine {u v U V : ℝ} (hu : 0 < u) (hv : 0 �
 `a, b, d ≥ 0` and `a l ≤ c`. -/
 theorem _root_.RealRooted.PreservesScaledPFTriple.nonneg {l a b c d : ℝ} (hl : 0 < l)
     (h : PreservesScaledPFTriple l a b c d) : 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ d ∧ a * l ≤ c := by
-  have h001 : IsOrderedPFTriple (0 : ℝ[X]) 0 1 :=
-    ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, IsPFPolynomial.one,
-      interl_zero_left 0, interl_zero_left 1, interl_zero_left 1⟩
-  have h010 : IsOrderedPFTriple (0 : ℝ[X]) 1 0 :=
-    ⟨IsPFPolynomial.zero, IsPFPolynomial.one, IsPFPolynomial.zero,
-      interl_zero_left 1, interl_zero_left 0, interl_zero_right 1⟩
-  have h100 : IsOrderedPFTriple (1 : ℝ[X]) 0 0 :=
-    ⟨IsPFPolynomial.one, IsPFPolynomial.zero, IsPFPolynomial.zero,
-      interl_zero_right 1, interl_zero_right 1, interl_zero_left 0⟩
-  have h1 := (h 0 0 1 h001).2.2.1.hasNonnegCoeffs
-  have h2 := (h 0 1 0 h010).2.2.1.hasNonnegCoeffs
-  have h3 := (h 1 0 0 h100).2.2.1.hasNonnegCoeffs
+  have h1 := (h 0 0 1 ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, IsPFPolynomial.one,
+    interl_zero_left 0, interl_zero_left 1, interl_zero_left 1⟩).2.2.1.hasNonnegCoeffs
+  have h2 := (h 0 1 0 ⟨IsPFPolynomial.zero, IsPFPolynomial.one, IsPFPolynomial.zero,
+    interl_zero_left 1, interl_zero_left 0, interl_zero_right 1⟩).2.2.1.hasNonnegCoeffs
+  have h3 := (h 1 0 0 ⟨IsPFPolynomial.one, IsPFPolynomial.zero, IsPFPolynomial.zero,
+    interl_zero_right 1, interl_zero_right 1, interl_zero_left 0⟩).2.2.1.hasNonnegCoeffs
   have ha : 0 ≤ a := by simpa using h1 0
+  have hc0 : 0 ≤ c := by simpa using h3 1
   have hb : 0 ≤ b := by simpa using h1 1
   have hd : 0 ≤ d := by simpa using h2 1
-  have hc0 : 0 ≤ c := by simpa using h3 1
   refine ⟨ha, hb, hd, ?_⟩
   by_contra hlt
   push Not at hlt
-  have hapos : 0 < a := by
-    by_contra ha0
-    have : a = 0 := le_antisymm (not_lt.mp ha0) ha
-    subst this
-    simp at hlt
-    linarith
+  have hapos : 0 < a := ha.lt_of_ne (by rintro rfl; simp at hlt; linarith)
   have hgap : 0 < a * l - c := sub_pos.mpr hlt
   set K : ℝ := 1 + b / (a * l - c) with hK
   have hKpos : 0 < K := by positivity
   have hcross : (a * l - c) * K > b := by
     rw [hK, mul_add, mul_div_cancel₀ _ hgap.ne']
     linarith
-  have htriple : IsOrderedPFTriple (C K) 0 1 :=
-    ⟨IsPFPolynomial.of_C_nonneg hKpos.le, IsPFPolynomial.zero, IsPFPolynomial.one,
-      interl_zero_right _, interl_C_C K 1, interl_zero_left 1⟩
-  have hLN := (h (C K) 0 1 htriple).2.2.2.2.2
+  have hLN := (h (C K) 0 1 ⟨IsPFPolynomial.of_C_nonneg hKpos.le, IsPFPolynomial.zero,
+    IsPFPolynomial.one, interl_zero_right _, interl_C_C K 1, interl_zero_left 1⟩).2.2.2.2.2
   have hL : (1 : ℝ[X]) + C l * (X * C K) = C (l * K) * X + C 1 := by
-    simp only [map_mul, map_one]
-    ring
+    simp only [map_mul, map_one]; ring
   have hN : C c * (X * C K) + C d * (X * 0) + (C a + C b * X) * 1 =
-      C (c * K + b) * X + C a := by
-    simp only [map_mul, map_add]
-    ring
+      C (c * K + b) * X + C a := by simp only [map_mul, map_add]; ring
   rw [hL, hN] at hLN
   have hineq := mul_le_mul_of_interl_affine (mul_pos hl hKpos) zero_le_one
     (by positivity) hapos hLN
