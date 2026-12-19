@@ -155,47 +155,30 @@ lemma domPS_wS_wM : DomPS wS wM := fun k => by
 lemma sum_wM_le (K : ℕ) :
     ∑ k ∈ Finset.range K, coeff k wM * (π / 6) ^ k ≤ 1 + cW / π ^ 3 := by
   have hpi := Real.pi_pos
-  have hnn : NonnegPS wM := domPS_wS_wM.nonneg
+  have hc : 0 ≤ cW * (8 / π ^ 3) / 9 := by rw [cW]; positivity
   refine (sum_le_sum_two_mul
-    (fun k => mul_nonneg (hnn k) (pow_nonneg (by positivity) k)) K).trans ?_
-  have hterm : ∀ r, coeff (2 * r) wM * (π / 6) ^ (2 * r) +
-      coeff (2 * r + 1) wM * (π / 6) ^ (2 * r + 1) =
-      (if r = 0 then 1 else 0) + (if r = 0 then 0 else cW * (8 / π ^ 3) * (1 / 9) ^ r) := by
+    (fun k => mul_nonneg (domPS_wS_wM.nonneg k) (pow_nonneg (by positivity) k)) K).trans ?_
+  have hterm : ∀ r, coeff (2 * (r + 1)) wM * (π / 6) ^ (2 * (r + 1)) +
+      coeff (2 * (r + 1) + 1) wM * (π / 6) ^ (2 * (r + 1) + 1) =
+      cW * (8 / π ^ 3) / 9 * (1 / 9) ^ r := by
     intro r
-    rcases Nat.eq_zero_or_pos r with h | h
-    · subst h; simp [wM]
-    · have h1 : ¬ Even (2 * r + 1) := by simp [parity_simps]
-      have h2 : 2 * r ≠ 0 := by lia
-      have h3 : 2 * r + 1 ≠ 0 := by lia
-      have h4 : r ≠ 0 := by lia
-      simp only [wM, coeff_mk, h1, h2, h3, h4, even_two_mul, ite_false, ite_true, zero_mul,
-        add_zero, zero_add]
-      rw [show 2 * r + 3 = 3 + 2 * r by ring, pow_add, pow_mul, pow_mul]
-      have h9 : (2 / π) ^ 2 * (π / 6) ^ 2 = 1 / 9 := by field_simp; ring
-      calc cW * ((2 / π) ^ 3 * ((2 / π) ^ 2) ^ r) * ((π / 6) ^ 2) ^ r
-          = cW * (2 / π) ^ 3 * ((2 / π) ^ 2 * (π / 6) ^ 2) ^ r := by rw [mul_pow]; ring
-        _ = _ := by rw [h9, div_pow]; ring
-  simp_rw [hterm]
-  rw [Finset.sum_add_distrib]
-  have h1 : ∑ r ∈ Finset.range K, (if r = 0 then (1 : ℝ) else 0) ≤ 1 := by
-    rw [Finset.sum_ite_eq']; split_ifs <;> norm_num
-  have h2 : ∑ r ∈ Finset.range K, (if r = 0 then (0 : ℝ) else cW * (8 / π ^ 3) * (1 / 9) ^ r) ≤
-      cW / π ^ 3 := by
-    have hc : 0 ≤ cW * (8 / π ^ 3) := by rw [cW]; positivity
-    calc ∑ r ∈ Finset.range K, (if r = 0 then (0 : ℝ) else cW * (8 / π ^ 3) * (1 / 9) ^ r)
-        ≤ ∑ r ∈ Finset.range (K + 1),
-            (if r = 0 then (0 : ℝ) else cW * (8 / π ^ 3) * (1 / 9) ^ r) := by
-          apply Finset.sum_le_sum_of_subset_of_nonneg (by simp)
-          intro r _ _; split_ifs <;> positivity
-      _ = ∑ r ∈ Finset.range K, cW * (8 / π ^ 3) * (1 / 9) ^ (r + 1) := by
-          rw [Finset.sum_range_succ']; simp
-      _ = cW * (8 / π ^ 3) * (1 / 9) * ∑ r ∈ Finset.range K, (1 / 9 : ℝ) ^ r := by
-          rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro r _; ring
-      _ ≤ cW * (8 / π ^ 3) * (1 / 9) * (1 / (1 - 1 / 9)) :=
-          mul_le_mul_of_nonneg_left (geom_partial_le (by norm_num) (by norm_num) K)
-            (by positivity)
-      _ = cW / π ^ 3 := by field_simp; ring
-  linarith
+    have h1 : ¬ Even (2 * (r + 1) + 1) := by simp [parity_simps]
+    simp only [wM, coeff_mk, h1, show 2 * (r + 1) ≠ 0 by lia, show 2 * (r + 1) + 1 ≠ 0 by lia,
+      even_two_mul, ite_false, ite_true, zero_mul, add_zero]
+    calc _ = cW * (2 / π) ^ 3 * ((2 / π) * (π / 6)) ^ (2 * (r + 1)) := by
+          rw [mul_pow, pow_add]; ring
+      _ = _ := by rw [show (2 / π) * (π / 6) = 1 / 3 by field_simp; ring, pow_mul]; norm_num; ring
+  cases K with
+  | zero => simp only [Finset.sum_range_zero]; rw [cW]; positivity
+  | succ K =>
+    rw [Finset.sum_range_succ', Finset.sum_congr rfl fun r _ => hterm r]
+    have hg := mul_le_mul_of_nonneg_left
+      (geom_partial_le (y := 1 / 9) (by norm_num) (by norm_num) K) hc
+    rw [Finset.mul_sum] at hg
+    have e : cW * (8 / π ^ 3) / 9 * (1 / (1 - 1 / 9)) = cW / π ^ 3 := by field_simp; ring
+    have h0 : coeff (2 * 0) wM * (π / 6) ^ (2 * 0) +
+        coeff (2 * 0 + 1) wM * (π / 6) ^ (2 * 0 + 1) = 1 := by simp [wM]
+    linarith
 
 /-! ### Bounds for `∑ |φ_{jk}| x^k` at `x = π/6` -/
 

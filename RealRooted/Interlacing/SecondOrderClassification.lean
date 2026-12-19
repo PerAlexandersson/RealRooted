@@ -259,37 +259,20 @@ theorem secondOrder_perGap_lower_bounds
         A + H * s / v + f * v / s * q ∧
       A + H * s / v + f * v / s * (s ^ 2 / positive.length) ≤
         A + H * s / v + f * v / s * q := by
-  dsimp only
+  intro s q
   obtain ⟨hcard, hsquare⟩ :=
     sum_sq_ge_card_and_sum_sq positive negative hpositive hnegative hsum
-  have hneg_sum : negative.sum ≤ 0 := by
-    have aux : ∀ l : List ℝ, (∀ x ∈ l, x ≤ 0) → l.sum ≤ 0 := by
-      intro l hl
-      induction l with
-      | nil => simp
-      | cons x xs ih =>
-          simp only [List.sum_cons]
-          linarith [hl x (by simp), ih (fun y hy => hl y (by simp [hy]))]
-    exact aux negative hnegative
-  have hpos_sum : 0 < positive.sum := by linarith
-  have hnonempty : positive ≠ [] := by
-    intro hnil
-    simp [hnil] at hpos_sum
-  have hcard_pos : (0 : ℝ) < positive.length := by
-    have hlen : positive.length ≠ 0 := by
-      intro hzero
-      apply hnonempty
-      simpa using hzero
-    have : 0 < positive.length := Nat.pos_of_ne_zero hlen
-    exact_mod_cast this
-  have hcoef : 0 ≤ f * v / (positive.sum + negative.sum) := by positivity
-  have hdiv : (positive.sum + negative.sum) ^ 2 / positive.length ≤
-      (positive.map (fun x ↦ x ^ 2)).sum +
-        (negative.map (fun x ↦ x ^ 2)).sum := by
-    rw [div_le_iff₀ hcard_pos]
-    simpa [mul_comm] using hsquare
-  constructor <;>
-    gcongr
+  have hneg : negative.sum ≤ 0 := by
+    simpa only [nsmul_zero] using List.sum_le_length_nsmul negative 0 hnegative
+  have hpos : (0 : ℝ) < positive.length := by
+    refine Nat.cast_pos.mpr (List.length_pos_iff.mpr ?_)
+    rintro rfl
+    simp only [List.sum_nil] at hsum
+    linarith
+  have hcoef : 0 ≤ f * v / s := div_nonneg (mul_nonneg hf hv.le) hsum.le
+  have hdiv : s ^ 2 / positive.length ≤ q :=
+    (div_le_iff₀ hpos).mpr (by linarith [hsquare])
+  constructor <;> gcongr
 
 /-- Algebraic logarithmic-derivative identity used in every gap. -/
 theorem secondOrder_perGap_identity

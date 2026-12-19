@@ -26,46 +26,22 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 theorem sum_le_w (v w : K) (hv : 0 < v) (hw : 0 < w) (r N : ℕ) :
     ∑ k ∈ range N, (v / (v + w * ((k : K) + 1))) ^ (r + 2)
       ≤ v / (w * ((r : K) + 1)) := by
-  have hApos : ∀ k : ℕ, (0 : K) < v + w * (k : K) := by
-    intro k
-    have : (0 : K) ≤ w * (k : K) := by positivity
-    linarith
   set f : ℕ → K := fun k => 1 / (v + w * (k : K)) ^ (r + 1) with hf
-  have hrpos : (0 : K) < w * ((r : K) + 1) := by positivity
-  have hvpow : (0 : K) < v ^ (r + 2) := by positivity
-  have hterm : ∀ k ∈ range N,
-      (v / (v + w * ((k : K) + 1))) ^ (r + 2)
-        ≤ v ^ (r + 2) / (w * ((r : K) + 1)) * (f k - f (k + 1)) := by
-    intro k _
-    have hA := hApos k
-    have hstep' : w * ((r : K) + 1) / (v + w * ((k : K) + 1)) ^ (r + 2)
-        ≤ 1 / (v + w * (k : K)) ^ (r + 1)
-          - 1 / (v + w * ((k : K) + 1)) ^ (r + 1) := by
-      have h := step_ineq_w hA hw r
-      rwa [show v + w * (k : K) + w = v + w * ((k : K) + 1) by ring] at h
-    have hfk : f k = 1 / (v + w * (k : K)) ^ (r + 1) := rfl
-    have hfk1 : f (k + 1) = 1 / (v + w * ((k : K) + 1)) ^ (r + 1) := by
-      simp only [hf, Nat.cast_add, Nat.cast_one]
-    rw [hfk, hfk1]
-    have hc : (0 : K) < v ^ (r + 2) / (w * ((r : K) + 1)) := div_pos hvpow hrpos
-    have hmul := mul_le_mul_of_nonneg_left hstep' hc.le
-    refine le_trans (le_of_eq ?_) hmul
-    rw [div_pow]
-    field_simp
-  have hsum := Finset.sum_le_sum hterm
-  rw [← Finset.mul_sum, Finset.sum_range_sub' f N] at hsum
-  refine le_trans hsum ?_
-  have hfN : 0 < f N := by
-    have := hApos N
-    simp only [hf]
-    positivity
-  have hf0 : f 0 = 1 / v ^ (r + 1) := by simp [hf]
-  have hc : (0 : K) < v ^ (r + 2) / (w * ((r : K) + 1)) := div_pos hvpow hrpos
-  have hbound : v ^ (r + 2) / (w * ((r : K) + 1)) * (f 0 - f N)
-      ≤ v ^ (r + 2) / (w * ((r : K) + 1)) * f 0 :=
-    mul_le_mul_of_nonneg_left (by linarith) hc.le
-  refine le_trans hbound (le_of_eq ?_)
-  rw [hf0, pow_succ]
-  field_simp
+  have hc : (0 : K) < v ^ (r + 2) / (w * ((r : K) + 1)) := by positivity
+  have hfN : 0 < f N := by positivity
+  calc _ ≤ ∑ k ∈ range N, v ^ (r + 2) / (w * ((r : K) + 1)) * (f k - f (k + 1)) :=
+        sum_le_sum fun k _ => by
+          have h := step_ineq_w (A := v + w * (k : K)) (by positivity) hw r
+          rw [show v + w * (k : K) + w = v + w * ((k : K) + 1) by ring] at h
+          calc _ = v ^ (r + 2) / (w * ((r : K) + 1)) *
+                  (w * ((r : K) + 1) / (v + w * ((k : K) + 1)) ^ (r + 2)) := by
+                rw [div_pow]; field_simp
+            _ ≤ _ := by simpa only [hf, Nat.cast_add, Nat.cast_one] using
+                mul_le_mul_of_nonneg_left h hc.le
+    _ = v ^ (r + 2) / (w * ((r : K) + 1)) * (f 0 - f N) := by
+        rw [← mul_sum, sum_range_sub']
+    _ ≤ v ^ (r + 2) / (w * ((r : K) + 1)) * f 0 :=
+        mul_le_mul_of_nonneg_left (by linarith) hc.le
+    _ = _ := by simp only [hf, Nat.cast_zero, mul_zero, add_zero, pow_succ]; field_simp
 
 end RealRooted.Analysis.PowerTail

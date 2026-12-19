@@ -45,45 +45,31 @@ lemma weakUpDownWordSeries_step (k : ℕ) :
         (1 - 2 * X ^ 2 - X * weakUpDownWordSeries k) =
       weakUpDownWordSeries k + X := by
   ext n
-  have hA := weakUpDownWordCount_recurrence n k
-  have hAR : (2 : ℝ) * weakUpDownWordCount n (k + 1) = 2 * weakUpDownWordCount n k +
-      ∑ p ∈ Finset.range n,
-        (weakUpDownWordCount p k : ℝ) * weakUpDownWordCount (n - 1 - p) (k + 1) +
-      (if n = 1 then 1 else 0) +
-        (if 2 ≤ n then (weakUpDownWordCount (n - 2) (k + 1) : ℝ) else 0) := by
-    have h := congrArg (Nat.cast : ℕ → ℝ) hA
-    push_cast at h
-    split_ifs at h ⊢ <;> linarith
-  have e1 :
-      (weakUpDownWordSeries (k + 1) *
-        (1 - 2 * X ^ 2 - X * weakUpDownWordSeries k) : ℝ⟦X⟧) =
-      weakUpDownWordSeries (k + 1) - 2 * (X ^ 2 * weakUpDownWordSeries (k + 1)) -
-        X * (weakUpDownWordSeries k * weakUpDownWordSeries (k + 1)) := by ring
-  rw [e1, map_sub, map_sub, map_add, coeff_X_mul', coeff_X]
-  rw [show (2 : ℝ⟦X⟧) * (X ^ 2 * weakUpDownWordSeries (k + 1)) =
-      C (2 : ℝ) * (X ^ 2 * weakUpDownWordSeries (k + 1))
-    by rw [map_ofNat], coeff_C_mul, coeff_X_pow_mul']
+  have hA := congrArg (Nat.cast : ℕ → ℝ) (weakUpDownWordCount_recurrence n k)
+  push_cast at hA
+  have e1 : weakUpDownWordSeries (k + 1) * (1 - 2 * X ^ 2 - X * weakUpDownWordSeries k) =
+      weakUpDownWordSeries (k + 1) - C (2 : ℝ) * (X ^ 2 * weakUpDownWordSeries (k + 1)) -
+        X * (weakUpDownWordSeries k * weakUpDownWordSeries (k + 1)) := by
+    rw [map_ofNat]; ring
+  rw [e1, map_sub, map_sub, map_add, coeff_C_mul, coeff_X_pow_mul', coeff_X_mul', coeff_X,
+    coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp only [weakUpDownWordSeries, coeff_mk]
   rcases n with _ | n
   · simp [weakUpDownWordCount_zero]
-  · rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp only [coeff_mk, Nat.add_sub_cancel, show 1 ≤ n + 1 by lia, ite_true]
-    have hconv : ∑ p ∈ Finset.range (n + 1), (2 : ℝ) ^ p * (weakUpDownWordCount p k : ℝ) *
-        ((2 : ℝ) ^ (n - p) * weakUpDownWordCount (n - p) (k + 1)) =
-        2 ^ n * ∑ p ∈ Finset.range (n + 1), (weakUpDownWordCount p k : ℝ) *
-          weakUpDownWordCount (n + 1 - 1 - p) (k + 1) := by
+  · simp only [Nat.add_sub_cancel, Nat.succ_eq_add_one, show 1 ≤ n + 1 by lia, ite_true] at hA ⊢
+    have hconv : ∑ p ∈ Finset.range (n + 1), (2 : ℝ) ^ p * weakUpDownWordCount p k *
+        (2 ^ (n - p) * weakUpDownWordCount (n - p) (k + 1)) = 2 ^ n * ∑ p ∈ Finset.range (n + 1),
+        (weakUpDownWordCount p k : ℝ) * weakUpDownWordCount (n - p) (k + 1) := by
       rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl; intro p hp
-      have hp' := Finset.mem_range.mp hp
-      rw [show n + 1 - 1 - p = n - p by lia]
-      rw [show (2 : ℝ) ^ n = 2 ^ p * 2 ^ (n - p) by rw [← pow_add]; congr 1; lia]
+      refine Finset.sum_congr rfl fun p hp => ?_
+      rw [← pow_mul_pow_sub (2 : ℝ) (Nat.lt_succ_iff.mp (Finset.mem_range.mp hp))]
       ring
     rw [hconv]
     rcases n with _ | n
-    · simp at hAR ⊢; linarith
-    · simp only [show ¬ (n + 1 + 1 = 1) by lia, ite_false, show 2 ≤ n + 1 + 1 by lia,
-        ite_true, show n + 1 + 1 - 2 = n by lia, add_zero] at hAR ⊢
-      linear_combination (2 : ℝ) ^ n * 2 * hAR
+    · simp at hA ⊢; linarith
+    · simp only [show ¬ (n + 1 + 1 = 1) by lia, ite_false, show 2 ≤ n + 1 + 1 by lia, ite_true,
+        show n + 1 + 1 - 2 = n by lia, add_zero] at hA ⊢
+      linear_combination (2 : ℝ) ^ n * 2 * hA
 
 /-- (A.3): `p_n(2k+1) = 2ⁿ Ω_n(k)` for `n ≥ 2`. -/
 theorem polynomial_eval_odd_weakWordCount {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :

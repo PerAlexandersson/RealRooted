@@ -321,21 +321,8 @@ private theorem weightedCliquePairDeletionFamily_pairwiseCompatible
       (X * weightedIndepPolyOn G
         (deleteClosedNeighborSupport G (S \ K) v) wt)) :
     PairwiseCompatible (weightedCliquePairDeletionFamily G wt S K L) := by
-  apply pairwiseCompatible_of_forall_mem
-  intro f hf g hg
-  simp only [weightedCliquePairDeletionFamily, List.mem_cons,
-    List.mem_append, List.mem_map, Finset.mem_toList] at hf hg
-  rcases hf with rfl | ⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩ <;>
-    rcases hg with rfl | ⟨v, hv, rfl⟩ | ⟨v, hv, rfl⟩
-  · exact Compatible.self_of_splits hbase
-  · exact hbaseK v hv
-  · exact hbaseL v hv
-  · exact (hbaseK u hu).comm
-  · exact hKK u hu v hv
-  · exact hKL u hu v hv
-  · exact (hbaseL u hu).comm
-  · exact (hKL v hv u hu).comm
-  · exact hLL u hu v hv
+  refine pairwiseCompatible_of_forall_mem ?_; grind [weightedCliquePairDeletionFamily,
+    Compatible.comm, Compatible.self_of_splits, Finset.mem_toList]
 
 /-- Weighted support-level simplicial-pair compatibility induction step. -/
 theorem weightedSupportSimplicialPairCompatible_of_smaller

@@ -27,39 +27,16 @@ theorem weightedDerivativeKernel_signed_sub_X_mul (R : Type*) [CommRing R]
     (X : R[X]) • (checkerboard
       ((weightedDerivativeKernel κ b).submatrix Fin.val Fin.val :
         Matrix (Fin n) (Fin n) R)).map C := by
-  let f : ℕ → R[X] := fun k ↦ C ((-1 : R) ^ k * q k)
-  let g : ℕ → R[X] := fun k ↦ C ((-1 : R) ^ k * b k)
-  have hseq :
-      (fun k ↦ (-1 : R[X]) ^ k * (C (q k) - X * C (b k))) = f - (X : R[X]) • g := by
+  have hseq : (fun k ↦ (-1 : R[X]) ^ k * (C (q k) - X * C (b k))) =
+      (fun k ↦ C ((-1 : R) ^ k * q k)) - (X : R[X]) • fun k ↦ C ((-1 : R) ^ k * b k) := by
     funext k
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, f, g, map_mul,
-      map_pow, map_neg, map_one]
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, map_mul, map_pow, map_neg, map_one]
     ring
-  rw [hseq, weightedDerivativeKernel_sub, weightedDerivativeKernel_smul]
-  change
-    ((weightedDerivativeKernel (C κ) f).submatrix Fin.val Fin.val :
-      Matrix (Fin n) (Fin n) R[X]) -
-    (X : R[X]) • ((weightedDerivativeKernel (C κ) g).submatrix Fin.val Fin.val :
-      Matrix (Fin n) (Fin n) R[X]) = _
-  have hf :
-      ((weightedDerivativeKernel (C κ) f).submatrix Fin.val Fin.val :
-        Matrix (Fin n) (Fin n) R[X]) =
-      (((weightedDerivativeKernel κ (fun k ↦ (-1 : R) ^ k * q k)).submatrix
-        Fin.val Fin.val : Matrix (Fin n) (Fin n) R).map C) := by
-    exact congrArg (fun A : Matrix ℕ ℕ R[X] ↦
-      (A.submatrix Fin.val Fin.val : Matrix (Fin n) (Fin n) R[X]))
-      (weightedDerivativeKernel_map C κ (fun k ↦ (-1 : R) ^ k * q k)).symm
-  have hg :
-      ((weightedDerivativeKernel (C κ) g).submatrix Fin.val Fin.val :
-        Matrix (Fin n) (Fin n) R[X]) =
-      (((weightedDerivativeKernel κ (fun k ↦ (-1 : R) ^ k * b k)).submatrix
-        Fin.val Fin.val : Matrix (Fin n) (Fin n) R).map C) := by
-    exact congrArg (fun A : Matrix ℕ ℕ R[X] ↦
-      (A.submatrix Fin.val Fin.val : Matrix (Fin n) (Fin n) R[X]))
-      (weightedDerivativeKernel_map C κ (fun k ↦ (-1 : R) ^ k * b k)).symm
-  rw [hf, hg, weightedDerivativeKernel_signed_fin κ b n]
-  apply Matrix.ext
-  intro i j
-  simp
+  have hc := weightedDerivativeKernel_signed_fin κ b n
+  rw [hseq, weightedDerivativeKernel_sub, weightedDerivativeKernel_smul,
+    ← weightedDerivativeKernel_map C κ, ← weightedDerivativeKernel_map C κ,
+    neg_eq_iff_eq_neg.mp hc.symm]
+  ext i j : 2
+  simp [sub_eq_add_neg]
 
 end RealRooted.BrandenLeite

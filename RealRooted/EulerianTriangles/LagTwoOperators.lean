@@ -199,47 +199,33 @@ private theorem simpleNegRooted_thetaPlusOne {d : ℕ} {p : ℝ[X]}
 private theorem simpleNegRooted_polarTheta_succ {d : ℕ} {p : ℝ[X]}
     (hd : 0 < d) (hp : SimpleNegRooted p d) :
     SimpleNegRooted (polarTheta (d + 1) p) d := by
-  have hpf : IsPFPolynomial p :=
-    IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits
+  have hpf := IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits
   have hpolarPF : IsPFPolynomial (polarTheta (d + 1) p) :=
     polarTheta_preserves_pf hpf (by rw [hp.natDegree_eq]; lia)
-  have hshift : 2 ≤ (reciprocalShift (d + 1) p).natDegree := by
-    have hcoeff : (reciprocalShift (d + 1) p).coeff (d + 1) ≠ 0 := by
-      simpa using hp.coeff_zero_pos.ne'
-    exact (by lia : 2 ≤ d + 1).trans (le_natDegree_of_ne_zero hcoeff)
   have hinter : StrictInterl (polarTheta (d + 1) p) p :=
-    strictInterl_polarTheta_self hpf (by rw [hp.natDegree_eq]; lia) (by lia)
+    strictInterl_polarTheta_self hpf (by rw [hp.natDegree_eq]; lia)
+      ((by lia : 1 ≤ d + 1).trans
+        (le_natDegree_of_ne_zero (n := d + 1) (by simpa using hp.coeff_zero_pos.ne')))
   have hno : ∀ r, ¬ ((polarTheta (d + 1) p).IsRoot r ∧ p.IsRoot r) := by
-    intro r hr
-    have hrneg := hp.isRoot_neg hr.2
-    have heval : (polarTheta (d + 1) p).eval r =
-        -(r * p.derivative.eval r) := by
-      simp [polarTheta, theta, hr.2.eq_zero]
-    have hder := hp.simple.eval_derivative_ne_zero hr.2
-    rw [hr.1.eq_zero] at heval
-    exact mul_ne_zero hrneg.ne hder (neg_eq_zero.mp heval.symm)
+    rintro r ⟨h1, h2⟩
+    have h3 := h1.eq_zero
+    simp [polarTheta, theta, h2.eq_zero] at h3
+    exact hp.simple.eval_derivative_ne_zero h2 (h3.resolve_left (hp.isRoot_neg h2).ne)
   have hsimple : HasSimpleRoots (polarTheta (d + 1) p) :=
     (hinter.hasSimpleRoots_of_no_common_root hno).1
-  have hdegree : (polarTheta (d + 1) p).natDegree = d := by
-    apply natDegree_eq_of_le_of_coeff_ne_zero
+  have htop : p.coeff d ≠ 0 := by
+    have := leadingCoeff_ne_zero.mpr hp.pos.ne_zero
+    rwa [leadingCoeff, hp.natDegree_eq] at this
+  refine ⟨?_, hpolarPF.hasNonnegCoeffs.pos_leadingCoeff hsimple.ne_zero,
+    hpolarPF.hasNonnegCoeffs, ?_, hinter.1.2, hsimple⟩
+  · apply natDegree_eq_of_le_of_coeff_ne_zero
     · rw [natDegree_le_iff_coeff_eq_zero]
       intro k hk
-      rw [coeff_polarTheta, coeff_eq_zero_of_natDegree_lt (hp.natDegree_eq ▸ hk),
-        mul_zero]
+      rw [coeff_polarTheta, coeff_eq_zero_of_natDegree_lt (hp.natDegree_eq ▸ hk), mul_zero]
     · rw [coeff_polarTheta]
-      have htop : p.coeff d ≠ 0 := by
-        rw [← hp.natDegree_eq, coeff_natDegree]
-        exact leadingCoeff_ne_zero.mpr hp.pos.ne_zero
-      have hfactor : (0 : ℝ) < (d + 1 : ℕ) - d := by
-        push_cast
-        norm_num
-      exact mul_ne_zero hfactor.ne' htop
-  refine ⟨hdegree,
-    hpolarPF.hasNonnegCoeffs.pos_leadingCoeff hsimple.ne_zero,
-    hpolarPF.hasNonnegCoeffs, ?_, hinter.1.2, hsimple⟩
-  rw [coeff_polarTheta]
-  simpa [Nat.cast_add, Nat.cast_one] using
-    mul_pos (show (0 : ℝ) < d + 1 by positivity) hp.coeff_zero_pos
+      exact mul_ne_zero (by simp) htop
+  · rw [coeff_polarTheta]
+    simpa using mul_pos (show (0 : ℝ) < d + 1 by positivity) hp.coeff_zero_pos
 
 /-- The auxiliary operator preserves simple negative roots. -/
 protected theorem SimpleNegRooted.lagTwoEulerCore {d : ℕ} {p : ℝ[X]}

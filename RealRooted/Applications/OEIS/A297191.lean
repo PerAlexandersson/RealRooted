@@ -129,46 +129,27 @@ theorem polynomial_eq_gammaTransform (n : ℕ) :
     polynomial n = gammaTransform (2 * n) (gammaPolynomial n) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      match n with
-      | 0 => simp [polynomial, gammaPolynomial, gammaTransform]
-      | 1 =>
-          have hgamma : gammaTransform 2 (1 + X : ℝ[X]) = (X + 1) ^ 2 + X := by
-            simp [gammaTransform, gammaBasisTerm, Finset.sum_range_succ,
-              coeff_one, coeff_X]
-          change 1 + 3 * X + X ^ 2 = gammaTransform 2 (1 + X)
-          rw [hgamma]
-          ring
-      | n + 2 =>
-          rw [polynomial, ih (n + 1) (by lia), ih n (by lia),
-            gammaPolynomial_add_two]
-          have hdeg :
-              (gammaPolynomial (n + 1)).natDegree ≤ (2 * (n + 1)) / 2 := by
-            rw [natDegree_gammaPolynomial]
-            lia
-          calc
-            (1 + 4 * X + X ^ 2) *
-                  gammaTransform (2 * (n + 1)) (gammaPolynomial (n + 1)) -
-                X ^ 2 * gammaTransform (2 * n) (gammaPolynomial n) =
-                gammaTransform (2 * (n + 2))
-                  (gammaPolynomial (n + 1) +
-                    C 2 * (X * gammaPolynomial (n + 1)) +
-                      C (-1) * (X * (X * gammaPolynomial n))) := by
-                have hambientSucc : 2 * (n + 2) = 2 * (n + 1) + 2 := by lia
-                have hambientPrev : 2 * (n + 1) = 2 * n + 2 := by lia
-                rw [gammaTransform_add, gammaTransform_add,
-                  gammaTransform_C_mul, gammaTransform_C_mul]
-                rw [hambientSucc, gammaTransform_pad_two hdeg,
-                  gammaTransform_X_mul_two (2 * (n + 1))]
-                rw [hambientPrev, gammaTransform_X_mul_two (2 * n + 2),
-                  gammaTransform_X_mul_two (2 * n)]
-                norm_num [map_ofNat, map_neg, map_one]
-                ring
-            _ = gammaTransform (2 * (n + 2))
-                  ((1 + 2 * X) * gammaPolynomial (n + 1) +
-                    (-1 * X ^ 2) * gammaPolynomial n) := by
-                congr 1
-                norm_num [map_ofNat, map_neg, map_one]
-                ring
+    rcases n with _ | _ | n
+    · simp [polynomial, gammaPolynomial, gammaTransform]
+    · norm_num [polynomial, gammaPolynomial, gammaTransform, gammaBasisTerm,
+        Finset.sum_range_succ, coeff_one, coeff_X]
+      ring
+    · rw [polynomial, ih (n + 1) (by lia), ih n (by lia), gammaPolynomial_add_two]
+      have hdeg : (gammaPolynomial (n + 1)).natDegree ≤ (2 * (n + 1)) / 2 := by
+        rw [natDegree_gammaPolynomial]
+        lia
+      have hrw : (1 + 2 * X) * gammaPolynomial (n + 1) + (-1 * X ^ 2) * gammaPolynomial n =
+          gammaPolynomial (n + 1) + C 2 * (X * gammaPolynomial (n + 1)) +
+            C (-1) * (X * (X * gammaPolynomial n)) := by
+        norm_num [map_ofNat, map_neg, map_one]
+        ring
+      rw [hrw, gammaTransform_add, gammaTransform_add, gammaTransform_C_mul,
+        gammaTransform_C_mul, show 2 * (n + 2) = 2 * (n + 1) + 2 by lia,
+        gammaTransform_pad_two hdeg, gammaTransform_X_mul_two,
+        show 2 * (n + 1) = 2 * n + 2 by lia, gammaTransform_X_mul_two,
+        gammaTransform_X_mul_two]
+      norm_num [map_ofNat, map_neg, map_one]
+      ring
 
 /-- Consecutive A297191 rows are joined by their missing-degree half step. -/
 theorem strictInterl_polynomial_two_step (n : ℕ) :
