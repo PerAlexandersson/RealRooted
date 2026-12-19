@@ -112,47 +112,21 @@ lemma prefixRowStage_succ {N s : ℕ} (hs : s < N)
     prefixRowStage M (s + 1) =
       addPreviousRow (prefixRowStage M s) ⟨s, hs⟩ := by
   ext i j
-  let target : Fin (N + 1) := Fin.succ ⟨s, hs⟩
-  by_cases hi : i = target
-  · subst i
-    have hIic : Finset.Iic target = insert target (Finset.Iic ⟨s, by lia⟩) := by
+  by_cases hi : i = Fin.succ ⟨s, hs⟩
+  · subst hi
+    have hIic : Finset.Iic (Fin.succ ⟨s, hs⟩) =
+        insert (Fin.succ ⟨s, hs⟩) (Finset.Iic (Fin.castSucc ⟨s, hs⟩)) := by
       ext k
-      simp only [Finset.mem_Iic, Finset.mem_insert]
-      constructor
-      · intro hk
-        by_cases hkt : k = target
-        · exact Or.inl hkt
-        · right
-          apply Fin.le_def.mpr
-          have hkval := Fin.le_def.mp hk
-          simp [target] at hkval
-          have hkne : k.val ≠ s + 1 := fun h => hkt (Fin.ext (by simpa [target] using h))
-          lia
-      · rintro (rfl | hk)
-        · exact le_rfl
-        · apply Fin.le_def.mpr
-          have hkval := Fin.le_def.mp hk
-          simp [target] at hkval ⊢
-          lia
-    simp only [addPreviousRow]
-    simp only [prefixRowStage, Matrix.of_apply]
-    rw [ite_eq_left (by simp [target]), updateRow_self]
-    simp only [Pi.add_apply]
-    simp only [Matrix.of_apply]
-    rw [ite_eq_right (by simp), ite_eq_left (by simp)]
-    change (∑ k ∈ Finset.Iic target, M k j) =
-      M target j + ∑ k ∈ Finset.Iic ⟨s, by lia⟩, M k j
-    rw [hIic, Finset.sum_insert]
-    simp [target]
-  · have hupdate : i ≠ Fin.succ ⟨s, hs⟩ := hi
-    simp only [addPreviousRow, updateRow_ne hupdate, prefixRowStage, Matrix.of_apply]
-    by_cases his : i.val ≤ s
-    · rw [ite_eq_left his, ite_eq_left (le_trans his (Nat.le_succ s))]
-    · have his' : ¬i.val ≤ s + 1 := by
-        intro h
-        have hieq : i.val = s + 1 := by lia
-        exact hi (Fin.ext (by simpa [target] using hieq))
-      rw [ite_eq_right his, ite_eq_right his']
+      simp only [Finset.mem_Iic, Finset.mem_insert, Fin.le_castSucc_iff]
+      exact le_iff_eq_or_lt
+    simp only [prefixRowStage, addPreviousRow, of_apply, updateRow_self, Pi.add_apply,
+      Fin.val_succ, Fin.val_castSucc, le_refl, Nat.not_succ_le_self, ite_true,
+      ite_false, hIic, Finset.sum_insert, Finset.mem_Iic, Fin.le_castSucc_iff, lt_irrefl,
+      not_false_eq_true, add_comm]
+  · have h1 : i.val ≤ s + 1 ↔ i.val ≤ s := by
+      refine ⟨fun h => ?_, fun h => by lia⟩
+      exact Nat.lt_succ_iff.mp (lt_of_le_of_ne h fun e => hi (Fin.ext e))
+    simp only [prefixRowStage, addPreviousRow, updateRow_ne hi, of_apply, h1]
 
 /-- A finite matrix stays totally nonnegative after any bounded prefix-row stage. -/
 theorem prefixRowStage_isTotallyNonneg {N s : ℕ} (hs : s ≤ N)

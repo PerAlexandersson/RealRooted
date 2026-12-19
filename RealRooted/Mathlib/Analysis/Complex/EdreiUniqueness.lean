@@ -220,49 +220,37 @@ private theorem moment_unique {u₁ u₂ v₁ v₂ : ℕ → ℝ}
 /-- Sum of logarithms. -/
 private def logSum (α : ℕ → ℝ) (x : ℝ) : ℝ := ∑' i, Real.log (1 + α i * x)
 
-private lemma logSum_series {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) (sα : Summable α)
+private theorem logSum_series {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) (sα : Summable α)
     {A : ℝ} (hA : ∀ i, α i ≤ A) {x : ℝ} (hx : |x| * A ≤ 1 / 2) :
     HasSum (fun i => Real.log (1 + α i * x)) (logSum α x) ∧
     HasSum (fun n : ℕ => (-1) ^ n * psum α (n + 1) / (n + 1) * x ^ (n + 1)) (logSum α x) := by
   set f : ℕ × ℕ → ℝ := fun p => (-1) ^ p.2 * (α p.1 * x) ^ (p.2 + 1) / (p.2 + 1) with hf
-  have hsmall : ∀ i, |α i * x| ≤ 1 / 2 := by
-    intro i; rw [abs_mul, abs_of_nonneg (hα i)]; nlinarith [abs_nonneg x, hA i, hα i]
-  have hlog : ∀ i, HasSum (fun n => f (i, n)) (Real.log (1 + α i * x)) := by
-    intro i
+  have h0 (i : ℕ) : 0 ≤ α i * |x| := mul_nonneg (hα i) (abs_nonneg x)
+  have h1 (i : ℕ) : α i * |x| ≤ 1 / 2 := by nlinarith [abs_nonneg x, hA i, hα i]
+  have hlog (i : ℕ) : HasSum (fun n => f (i, n)) (Real.log (1 + α i * x)) := by
     have h := (Real.hasSum_pow_div_log_of_abs_lt_one
-      (x := -(α i * x)) (by rw [abs_neg]; linarith [hsmall i])).neg
+      (x := -(α i * x)) (by rw [abs_neg, abs_mul, abs_of_nonneg (hα i)]; linarith [h1 i])).neg
     rw [sub_neg_eq_add, neg_neg] at h
-    convert h using 1
-    funext n
+    convert h using 2 with n
     simp only [hf]
-    rw [neg_pow (α i * x) (n + 1), pow_succ (-1 : ℝ) n]
     ring
   have hsum : Summable f := by
     refine Summable.of_norm_bounded
       (g := fun p : ℕ × ℕ => (α p.1 * |x|) * (1 / 2 : ℝ) ^ p.2)
-      (Summable.mul_of_nonneg (sα.mul_right |x|) summable_geometric_two
-        (fun i => mul_nonneg (hα i) (abs_nonneg x)) (fun n => by positivity)) ?_
-    rintro ⟨i, n⟩
-    simp only [hf, Real.norm_eq_abs]
-    have hai : |α i * x| = α i * |x| := by rw [abs_mul, abs_of_nonneg (hα i)]
-    rw [abs_div, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_pow, hai,
-      abs_of_pos (by positivity : (0:ℝ) < n + 1)]
-    have h1 : α i * |x| ≤ 1 / 2 := hai ▸ hsmall i
-    have h0 : 0 ≤ α i * |x| := mul_nonneg (hα i) (abs_nonneg x)
+      (Summable.mul_of_nonneg (sα.mul_right |x|) summable_geometric_two h0
+        (fun n => by positivity)) fun ⟨i, n⟩ => ?_
+    simp only [hf, Real.norm_eq_abs, abs_div, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
+      abs_of_nonneg (hα i), abs_of_pos (by positivity : (0 : ℝ) < n + 1)]
     calc (α i * |x|) ^ (n + 1) / (n + 1) ≤ (α i * |x|) ^ (n + 1) :=
-          div_le_self (pow_nonneg h0 _) (by linarith [(n.cast_nonneg : (0:ℝ) ≤ n)])
+          div_le_self (pow_nonneg (h0 i) _) (by linarith [(n.cast_nonneg : (0:ℝ) ≤ n)])
       _ = α i * |x| * (α i * |x|) ^ n := by ring
       _ ≤ α i * |x| * (1 / 2) ^ n :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ h0 h1 n) h0
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (h0 i) (h1 i) n) (h0 i)
   have part1 := hsum.hasSum.prod_fiberwise hlog
-  have heq : logSum α x = ∑' p, f p := part1.tsum_eq
-  refine ⟨heq ▸ part1, ?_⟩
-  rw [heq]
-  have hsw : HasSum (f ∘ Prod.swap) (∑' p, f p) :=
-    (Equiv.prodComm ℕ ℕ).hasSum_iff.mpr hsum.hasSum
-  refine hsw.prod_fiberwise (fun n => ?_)
-  have := (hsw.summable.prod_factor n).hasSum
-  convert this using 1
+  rw [show logSum α x = ∑' p, f p from part1.tsum_eq]
+  have hsw : HasSum (f ∘ Prod.swap) (∑' p, f p) := (Equiv.prodComm ℕ ℕ).hasSum_iff.mpr hsum.hasSum
+  refine ⟨part1, hsw.prod_fiberwise fun n => ?_⟩
+  convert (hsw.summable.prod_factor n).hasSum using 1
   simp only [Function.comp, Prod.swap, hf, psum]
   rw [← tsum_mul_left, ← tsum_div_const, ← tsum_mul_right]
   congr 1; funext i; ring

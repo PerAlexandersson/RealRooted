@@ -268,22 +268,16 @@ theorem norm_bernoulli_charFun_sub_le {q s : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1
     ‖(((1 - q : ℝ) : ℂ) + (q : ℂ) * cexp ((s : ℂ) * I)) * cexp (((-s * q : ℝ) : ℂ) * I) -
         cexp ((-(q * (1 - q) * s ^ 2 / 2) : ℝ))‖ ≤ 2 * (q * (1 - q) * |s| ^ 3) := by
   have h1q : 0 ≤ 1 - q := by linarith
-  have hsa := abs_nonneg s
-  have hsq : |-s * q| ≤ 1 := by rw [abs_mul, abs_neg, abs_of_nonneg hq0]; nlinarith
-  have hsq' : |s * (1 - q)| ≤ 1 := by rw [abs_mul, abs_of_nonneg h1q]; nlinarith
-  have e1 := norm_cexp_mul_I_sub_le hsq
-  have e2 := norm_cexp_mul_I_sub_le hsq'
   have hs2 : s ^ 2 = |s| ^ 2 := (sq_abs s).symm
   have hq4 : q * (1 - q) ≤ 1 / 4 := by nlinarith [sq_nonneg (q - 1 / 2)]
-  have hs1 : |s| ^ 2 ≤ 1 := by nlinarith
-  have hx : |q * (1 - q) * s ^ 2 / 2| ≤ 1 := by
+  have hs1 : |s| ^ 2 ≤ 1 := by nlinarith [abs_nonneg s]
+  have e1 := norm_cexp_mul_I_sub_le (y := -s * q)
+    (by rw [abs_mul, abs_neg, abs_of_nonneg hq0]; nlinarith [abs_nonneg s])
+  have e2 := norm_cexp_mul_I_sub_le (y := s * (1 - q))
+    (by rw [abs_mul, abs_of_nonneg h1q]; nlinarith [abs_nonneg s])
+  have e3 := abs_one_sub_sub_exp_neg_le (x := q * (1 - q) * s ^ 2 / 2) (by
     rw [abs_of_nonneg (by positivity), hs2]
-    linarith [mul_le_mul hq4 hs1 (sq_nonneg _) (by norm_num)]
-  have e3 := abs_one_sub_sub_exp_neg_le hx
-  have hB : cexp ((s : ℂ) * I) * cexp (((-s * q : ℝ) : ℂ) * I) =
-      cexp (((s * (1 - q) : ℝ) : ℂ) * I) := by
-    rw [← Complex.exp_add]
-    congr 1; push_cast; ring
+    linarith [mul_le_mul hq4 hs1 (sq_nonneg _) (by norm_num)])
   have hsplit : (((1 - q : ℝ) : ℂ) + (q : ℂ) * cexp ((s : ℂ) * I)) *
         cexp (((-s * q : ℝ) : ℂ) * I) - cexp ((-(q * (1 - q) * s ^ 2 / 2) : ℝ)) =
       ((1 - q : ℝ) : ℂ) * (cexp (((-s * q : ℝ) : ℂ) * I) -
@@ -291,25 +285,21 @@ theorem norm_bernoulli_charFun_sub_le {q s : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1
         (q : ℂ) * (cexp (((s * (1 - q) : ℝ) : ℂ) * I) -
           (1 + ((s * (1 - q) : ℝ) : ℂ) * I - ((s * (1 - q) : ℝ) : ℂ) ^ 2 / 2)) +
         ((1 - q * (1 - q) * s ^ 2 / 2 - Real.exp (-(q * (1 - q) * s ^ 2 / 2)) : ℝ) : ℂ) := by
-    rw [add_mul, mul_assoc, hB]
+    rw [add_mul, mul_assoc, ← Complex.exp_add]
     push_cast
-    ring
-  have hkey : (1 - q) * |-s * q| ^ 3 + q * |s * (1 - q)| ^ 3 + (q * (1 - q) * s ^ 2 / 2) ^ 2 =
-      q * (1 - q) * |s| ^ 3 * (1 - 2 * (q * (1 - q)) + q * (1 - q) * |s| / 4) := by
-    rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg hq0, abs_of_nonneg h1q, hs2]
-    ring
-  calc _ = _ := by rw [hsplit]
-    _ ≤ _ := norm_add₃_le
+    ring_nf
+  calc _ ≤ _ := (congrArg norm hsplit).le.trans norm_add₃_le
     _ ≤ (1 - q) * |-s * q| ^ 3 + q * |s * (1 - q)| ^ 3 + (q * (1 - q) * s ^ 2 / 2) ^ 2 := by
       simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs]
       rw [abs_of_nonneg h1q, abs_of_nonneg hq0]
       gcongr
+    _ = q * (1 - q) * |s| ^ 3 * (1 - 2 * (q * (1 - q)) + q * (1 - q) * |s| / 4) := by
+      rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg hq0, abs_of_nonneg h1q, hs2]
+      ring
     _ ≤ _ := by
-      rw [hkey]
       have hw : 0 ≤ q * (1 - q) * |s| ^ 3 := by positivity
-      have hst : 1 - 2 * (q * (1 - q)) + q * (1 - q) * |s| / 4 ≤ 2 := by
-        nlinarith [mul_nonneg hq0 h1q, mul_le_mul hq4 hs hsa (by norm_num)]
-      linarith [mul_le_mul_of_nonneg_left hst hw]
+      nlinarith [mul_nonneg hq0 h1q, mul_le_mul hq4 hs (abs_nonneg s) (by norm_num),
+        mul_nonneg hw (mul_nonneg hq0 h1q)]
 
 private theorem norm_multiset_prod_le_one {ι : Type*} (s : Multiset ι) (f : ι → ℂ)
     (hf : ∀ i ∈ s, ‖f i‖ ≤ 1) : ‖(s.map f).prod‖ ≤ 1 := by

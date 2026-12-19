@@ -128,44 +128,30 @@ theorem norm_coeff_mul_pow_le_of_forall_norm_eval_le {τ : Type*} [Fintype τ]
     (m : τ →₀ ℕ) : ‖P.coeff m‖ * r ^ (∑ i, m i) ≤ M := by
   classical
   by_cases hmem : m ∈ P.support
-  · set N := P.totalDegree + 1 with hNdef
-    have hN : P.totalDegree < N := Nat.lt_succ_self _
+  · obtain ⟨N, hN⟩ : ∃ N, P.totalDegree < N := ⟨_, Nat.lt_succ_self _⟩
     have hN0 : N ≠ 0 := by lia
     have hω := Complex.isPrimitiveRoot_exp N hN0
-    have hmN : ∀ i, m i < N := fun i => lt_of_le_of_lt
-      ((MvPolynomial.monomial_le_degreeOf i hmem).trans
-        (MvPolynomial.degreeOf_le_totalDegree _ _)) hN
     have hz : ∀ (f : τ → Fin N) i,
         ‖(r : ℂ) * Complex.exp (2 * Real.pi * Complex.I * ((f i : ℕ) : ℂ) / N)‖ = r := by
       intro f i
       rw [exp_eq_pow, norm_mul, norm_pow, hω.norm'_eq_one hN0]
       simp [abs_of_pos hr]
     have hs : 0 < r ^ (∑ i, m i) := pow_pos hr _
-    have hterm : ∀ f : τ → Fin N,
-        ‖MvPolynomial.eval (fun i => (r : ℂ) *
-          Complex.exp (2 * Real.pi * Complex.I * (f i : ℕ) / N)) P *
-          (∏ i, ((r : ℂ) * Complex.exp (2 * Real.pi * Complex.I * (f i : ℕ) / N)) ^
-            (m i))⁻¹‖ ≤ M * (r ^ (∑ i, m i))⁻¹ := by
-      intro f
-      rw [norm_mul, norm_inv, norm_prod]
+    rw [coeff_eq_rootOfUnity_avg P hr hN m fun i => lt_of_le_of_lt
+      ((MvPolynomial.monomial_le_degreeOf i hmem).trans
+        (MvPolynomial.degreeOf_le_totalDegree _ _)) hN, norm_mul, norm_inv, norm_pow,
+      Complex.norm_natCast, inv_mul_eq_div, div_mul_eq_mul_div,
+      div_le_iff₀ (pow_pos (by exact_mod_cast Nat.pos_of_ne_zero hN0) _)]
+    refine (mul_le_mul_of_nonneg_right ((norm_sum_le _ _).trans
+      (Finset.sum_le_card_nsmul _ _ (M * (r ^ (∑ i, m i))⁻¹) fun f _ => ?_)) hs.le).trans_eq ?_
+    · rw [norm_mul, norm_inv, norm_prod]
       simp_rw [norm_pow, hz f]
       rw [Finset.prod_pow_eq_pow_sum]
-      exact mul_le_mul_of_nonneg_right (hM _ (hz f)) (inv_nonneg.mpr hs.le)
-    rw [coeff_eq_rootOfUnity_avg P hr hN m hmN, norm_mul, norm_inv, norm_pow,
-      Complex.norm_natCast]
-    have hc : (0 : ℝ) < (N : ℝ) ^ Fintype.card τ :=
-      pow_pos (by exact_mod_cast Nat.pos_of_ne_zero hN0) _
-    calc
-      ((N : ℝ) ^ Fintype.card τ)⁻¹ * ‖∑ f : τ → Fin N, _‖ * r ^ (∑ i, m i) ≤
-          ((N : ℝ) ^ Fintype.card τ)⁻¹ *
-              (∑ f : τ → Fin N, M * (r ^ (∑ i, m i))⁻¹) * r ^ (∑ i, m i) := by
-        gcongr
-        exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun f _ => hterm f)
-      _ = M := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
-          nsmul_eq_mul]
-        push_cast
-        field_simp
+      gcongr
+      exact hM _ (hz f)
+    · rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, nsmul_eq_mul]
+      push_cast
+      field_simp
   · rw [MvPolynomial.notMem_support_iff.mp hmem, norm_zero, zero_mul]
     exact (norm_nonneg _).trans (hM (fun _ => r) (by simp [abs_of_pos hr]))
 

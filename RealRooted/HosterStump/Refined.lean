@@ -326,13 +326,8 @@ private theorem natDegree_refined_le_aux (n : ℕ) :
     split_ifs <;> simp
   | succ n ih =>
     intro m k S T hT
-    have hT' : shiftDown T ⊆ Finset.range (m - 1) := by
-      intro i hi
-      have := hT (mem_shiftDown.mp hi)
-      simp only [Finset.mem_range] at this ⊢
-      lia
-    have hT'' : (shiftDown T).erase 0 ⊆ Finset.range (m - 1) :=
-      (Finset.erase_subset _ _).trans hT'
+    have hT' : shiftDown T ⊆ Finset.range (m - 1) := fun i hi =>
+      Finset.mem_range.2 (by have := Finset.mem_range.1 (hT (mem_shiftDown.mp hi)); lia)
     have hsecond : (if 0 ∈ S then (0 : ℝ[X]) else
         ∑ j ∈ Finset.Ico k (n + 1), refined n j (shiftDown S) (shiftDown T)).natDegree
           ≤ m / 2 := by
@@ -341,26 +336,18 @@ private theorem natDegree_refined_le_aux (n : ℕ) :
       · refine natDegree_sum_le_of_forall_le _ _ fun j _ => ?_
         have := (ih (m - 1) j (shiftDown S) (shiftDown T) hT').1
         lia
-    have hfirst : 0 ∈ T → (if 0 ∈ T then X * ∑ j ∈ Finset.range k,
-        refined n j (shiftDown S) ((shiftDown T).erase 0) else 0).natDegree ≤ (m + 1) / 2 := by
-      intro h0T
-      have hm : 0 < m := by
-        have := hT h0T
-        simpa using this
-      simp only [h0T, ↓reduceIte]
-      refine (natDegree_mul_le_of_le natDegree_X_le (m := 1) (n := (m - 1) / 2) ?_).trans
-        (by lia)
-      refine natDegree_sum_le_of_forall_le _ _ fun j _ => ?_
-      exact (ih (m - 1) j (shiftDown S) _ hT'').2 (by simp)
     rw [refined_succ]
-    constructor
-    · refine natDegree_add_le_of_degree_le ?_ (hsecond.trans (by lia))
-      by_cases h0T : 0 ∈ T
-      · exact hfirst h0T
+    refine ⟨natDegree_add_le_of_degree_le ?_ (hsecond.trans (by lia)),
+      fun h0T => natDegree_add_le_of_degree_le ?_ hsecond⟩
+    · by_cases h0T : 0 ∈ T
+      · have hm := Finset.mem_range.1 (hT h0T)
+        simp only [h0T, ↓reduceIte]
+        refine (natDegree_mul_le_of_le natDegree_X_le (m := 1) (n := (m - 1) / 2) ?_).trans
+          (by lia)
+        refine natDegree_sum_le_of_forall_le _ _ fun j _ => ?_
+        exact (ih (m - 1) j (shiftDown S) _ ((Finset.erase_subset _ _).trans hT')).2 (by simp)
       · simp [h0T]
-    · intro h0T
-      refine natDegree_add_le_of_degree_le ?_ hsecond
-      simp [h0T]
+    · simp [h0T]
 
 /-- Degree bound: if all positions of `T` are below `m`, the degree is at most `(m + 1) / 2`. -/
 theorem natDegree_refined_le {m : ℕ} {T : Finset ℕ} (hT : T ⊆ Finset.range m) (n k : ℕ)

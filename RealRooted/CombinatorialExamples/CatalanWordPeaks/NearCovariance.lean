@@ -392,42 +392,32 @@ theorem nearMean_step_lt_one_div {d : ℝ} {n : ℕ}
   let c := fun s => g s - g s₀
   have hn0 : 0 < n := by lia
   have hnR : (150 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hL : 2 ≤ (n : ℝ) * d :=
-    (by norm_num : (2 : ℝ) ≤ 150 * (1 / 2)).trans
-      (mul_le_mul hnR hdHalf (by norm_num) (by positivity))
-  have hS' : 2 ≤ ((n + 1 : ℕ) : ℝ) * Real.sqrt (1 - d ^ 2) :=
-    hS.trans (mul_le_mul_of_nonneg_right (by push_cast; linarith) (Real.sqrt_nonneg _))
   have hg0 := conjugate_weighted_integrable hd hD hn hS
-  have hg1 := conjugate_weighted_integrable hd hD (by lia) hS'
+  have hg1 := conjugate_weighted_integrable (n := n + 1) hd hD (by lia)
+    (by push_cast; nlinarith [Real.sqrt_nonneg (1 - d ^ 2)])
   have hf : IntegrableOn (signedIntegrand n f) (Ioi 0) := signed_integrable
     (weighted_sub (nearAmplitude_weighted_integrable hd hD hn0) hg0)
     (weighted_sub (nearAmplitude_weighted_integrable hd hD (Nat.succ_pos n)) hg1)
   have hc : IntegrableOn (signedIntegrand n c) (Ioi 0) := signed_integrable
     (weighted_sub hg0 (weighted_const_integrable hn0 (g s₀)))
     (weighted_sub hg1 (weighted_const_integrable (Nat.succ_pos n) (g s₀)))
-  have hF := signed_integral_envelope hn hf
-    (A := 11) (B := 1 + 11 * (n : ℝ) / 8) (C := (n : ℝ) / 8)
-    (by norm_num) (by positivity) (by positivity)
-    (fun s hs => nearAmplitude_conjugate_error hd hD hdHalf hS hs.1.le hs.2)
-    (fun s hs => nearConjugate_error_global hd hD hS hL
-      ((by norm_num : (0 : ℝ) ≤ 1 / 6).trans hs.le))
-  have hF' : ‖∫ s in Ioi (0 : ℝ), signedIntegrand n f s‖ / (mass n * tiltAverage n) <
-      3 / (4 * (n : ℝ)) := by
-    rw [← div_div]
-    exact ((div_lt_div_iff_of_pos_right (tiltAverage_pos hn)).mpr hF).trans
-      (small_covariance_numeric hn)
+  have hF := ((div_lt_div_iff_of_pos_right (tiltAverage_pos hn)).mpr
+    (signed_integral_envelope hn hf (A := 11) (B := 1 + 11 * (n : ℝ) / 8) (C := (n : ℝ) / 8)
+      (by norm_num) (by positivity) (by positivity)
+      (fun s hs => nearAmplitude_conjugate_error hd hD hdHalf hS hs.1.le hs.2)
+      (fun s hs => nearConjugate_error_global hd hD hS (by nlinarith)
+        ((by norm_num : (0 : ℝ) ≤ 1 / 6).trans hs.le)))).trans (small_covariance_numeric hn)
   have hC := conjugate_signed_integral hd hD hn hS hc
   have hmass := mul_pos (mass_pos hn0) (tiltAverage_pos hn)
-  have heq (s : ℝ) : signedIntegrand n (fun t => nearAmplitude d t - g s₀) s =
-      signedIntegrand n f s + signedIntegrand n c s := by
-    simp only [signedIntegrand, f, c]
-    ring
   rw [nearMean_step_signed hd hD hn0 (g s₀), norm_div, norm_neg,
     norm_real, Real.norm_eq_abs, abs_of_pos hmass,
-    setIntegral_congr_fun measurableSet_Ioi (fun s _ => heq s), integral_add hf hc]
+    setIntegral_congr_fun measurableSet_Ioi (fun s _ => (by
+      simp only [signedIntegrand, f, c]; ring :
+        _ = signedIntegrand n f s + signedIntegrand n c s)), integral_add hf hc]
   apply (div_le_div_of_nonneg_right (norm_add_le _ _) hmass.le).trans_lt
   rw [add_div]
-  exact (add_lt_add_of_lt_of_le hF' hC).trans_le (by ring_nf; linarith)
+  rw [div_div] at hF
+  exact (add_lt_add_of_lt_of_le hF hC).trans_le (by ring_nf; linarith)
 
 /-- The cubic pointwise loss and affine tail give the integrated real-part margin. -/
 private theorem nearConjugate_loss_integral_lt {d : ℝ} {n : ℕ}
