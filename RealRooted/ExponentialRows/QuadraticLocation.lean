@@ -52,57 +52,36 @@ theorem im_mul_conj_pos_of_quadratic_eq_zero {β γ ν : ℝ} {η ω : ℂ}
       linear_combination ω.re * hi - ω.im * hr
     simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im]
     nlinarith
-  · let κ : ℝ := ν / β
-    have hκ : 0 ≤ κ := div_nonneg hν hβ
-    let δ : ℝ := Real.sqrt (κ ^ 2 + 4 * κ)
-    have hδ : δ ^ 2 = κ ^ 2 + 4 * κ := Real.sq_sqrt (by positivity)
-    have hδ0 : 0 ≤ δ := Real.sqrt_nonneg _
-    let r : ℝ := (-κ + δ) / 2
-    let s : ℝ := (-κ - δ) / 2
-    have hr : r < 1 := by dsimp [r]; nlinarith
-    have hs : s < 1 := by dsimp [s]; nlinarith
-    have hrs : r + s = -κ := by dsimp [r, s]; ring
-    have hrsm : r * s = -κ := by dsimp [r, s]; nlinarith
+  · obtain ⟨κ, hκ, hκβ⟩ : ∃ κ : ℝ, 0 ≤ κ ∧ κ * β = ν :=
+      ⟨ν / β, div_nonneg hν hβ, div_mul_cancel₀ ν hβ0⟩
+    obtain ⟨r, s, hr, hs, hrs, hrsm⟩ :
+        ∃ r s : ℝ, r < 1 ∧ s < 1 ∧ r + s = -κ ∧ r * s = -κ := by
+      obtain ⟨δ, hδ0, hδ⟩ : ∃ δ : ℝ, 0 ≤ δ ∧ δ ^ 2 = κ ^ 2 + 4 * κ :=
+        ⟨_, Real.sqrt_nonneg _, Real.sq_sqrt (by positivity)⟩
+      exact ⟨(-κ + δ) / 2, (-κ - δ) / 2, by nlinarith, by nlinarith, by ring, by nlinarith⟩
     let ζ : ℂ := 1 + (β : ℂ) * η
-    have hκβ : κ * β = ν := div_mul_cancel₀ ν hβ0
-    have hz : ζ ^ 2 + (κ : ℂ) * ζ - (κ : ℂ) = (ν * γ : ℝ) * ω ^ 2 := by
-      dsimp [ζ]
+    have hz : ζ ^ 2 + (κ : ℂ) * ζ - (κ : ℂ) = (ν : ℂ) * γ * ω ^ 2 := by
       have hk : (κ : ℂ) * (β : ℂ) = (ν : ℂ) := by exact_mod_cast hκβ
-      push_cast
       linear_combination heq + η * hk
-    let A := (ζ - (r : ℂ)) * starRingEnd ℂ ω
-    let B := (ζ - (s : ℂ)) * starRingEnd ℂ ω
-    have hab : A * B = ((ν * γ : ℝ) : ℂ) * (ω * starRingEnd ℂ ω) ^ 2 := by
+    have hab : ((ζ - (r : ℂ)) * starRingEnd ℂ ω) * ((ζ - (s : ℂ)) * starRingEnd ℂ ω) =
+        ((ν * γ * Complex.normSq ω ^ 2 : ℝ) : ℂ) := by
       have ha : (r : ℂ) + (s : ℂ) = -(κ : ℂ) := by exact_mod_cast hrs
       have hb : (r : ℂ) * (s : ℂ) = -(κ : ℂ) := by exact_mod_cast hrsm
-      dsimp [A, B]
+      push_cast
+      rw [← Complex.mul_conj]
       linear_combination (starRingEnd ℂ ω) ^ 2 * hz -
         ζ * (starRingEnd ℂ ω) ^ 2 * ha + (starRingEnd ℂ ω) ^ 2 * hb
     by_contra h
-    have hy : (η * starRingEnd ℂ ω).im ≤ 0 := le_of_not_gt h
-    have hA : A.im < 0 := by
-      dsimp [A, ζ]
+    have hy := le_of_not_gt h
+    have key (t : ℝ) (ht : t < 1) : ((ζ - (t : ℂ)) * starRingEnd ℂ ω).im < 0 := by
+      dsimp [ζ]
       simp only [Complex.mul_im, Complex.sub_im, Complex.add_im, Complex.one_im,
         Complex.ofReal_im, Complex.ofReal_re, Complex.mul_re, Complex.add_re,
         Complex.one_re, Complex.sub_re, Complex.conj_im, Complex.conj_re,
         zero_mul, sub_zero, zero_add] at hy ⊢
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos hβ hy,
-        mul_pos (sub_pos.mpr hr) hωi]
-    have hB : B.im < 0 := by
-      dsimp [B, ζ]
-      simp only [Complex.mul_im, Complex.sub_im, Complex.add_im, Complex.one_im,
-        Complex.ofReal_im, Complex.ofReal_re, Complex.mul_re, Complex.add_re,
-        Complex.one_re, Complex.sub_re, Complex.conj_im, Complex.conj_re,
-        zero_mul, sub_zero, zero_add] at hy ⊢
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos hβ hy,
-        mul_pos (sub_pos.mpr hs) hωi]
-    have hi : (A * B).im = 0 := by
-      rw [hab, Complex.mul_conj, ← Complex.ofReal_pow, ← Complex.ofReal_mul,
-        Complex.ofReal_im]
-    have hp : 0 ≤ (A * B).re := by
-      rw [hab, Complex.mul_conj, ← Complex.ofReal_pow, ← Complex.ofReal_mul,
-        Complex.ofReal_re]
-      exact mul_nonneg (mul_nonneg hν hγ) (sq_nonneg _)
-    exact (not_lt_of_ge hp) (re_mul_neg_of_im_neg hA hB hi)
+      nlinarith [mul_nonpos_of_nonneg_of_nonpos hβ hy, mul_pos (sub_pos.mpr ht) hωi]
+    have hAB := re_mul_neg_of_im_neg (key r hr) (key s hs) (by rw [hab, Complex.ofReal_im])
+    rw [hab, Complex.ofReal_re] at hAB
+    exact absurd hAB (not_lt.2 (by positivity))
 
 end RealRooted.ExponentialRows

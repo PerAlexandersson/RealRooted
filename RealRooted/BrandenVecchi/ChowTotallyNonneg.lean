@@ -158,50 +158,30 @@ private theorem weightedSum_reflection_relations
   have hscaledReflect : ∀ j, j ≤ n →
       HasNonnegCoeffs (C (a j) * (d j).reflect n) :=
     fun j hj => hasNonnegCoeffs_C_mul (ha j hj) ((hdnn j hj).reflect n)
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have hA : ∀ x, (∀ j, j ≤ n → Interl x ((d j).reflect n)) → Interl x (F.reflect n) :=
+    fun x hx => by
+      rw [hreflectF]
+      exact Interl.finsetSum_left_of_nonneg _ _ _
+        (fun j hj => (hx j (hle hj)).C_mul_right_of_nonneg (ha j (hle hj)))
+        fun j hj => hscaledReflect j (hle hj)
+  have hB : ∀ x, (∀ j, j ≤ n → Interl (d j) x) → Interl F x := fun x hx => by
+    rw [hF]
+    exact Interl.finsetSum_right_of_nonneg _ _ _
+      (fun j hj => (hx j (hle hj)).C_mul_left_of_nonneg (ha j (hle hj)))
+      fun j hj => hscaled j (hle hj)
+  refine ⟨hA _ fun j hj => hdirectReflect 0 n.zero_le j hj,
+    hB _ fun j hj => hdirectReflect j hj 0 n.zero_le, ?_,
+    hB _ fun j hj => hdirectReflect j hj n le_rfl,
+    hA _ fun j hj => hdirectReflect n le_rfl j hj, hA _ hreflectRight, ?_⟩
   · rw [hreflectF]
-    apply Interl.finsetSum_left_of_nonneg
-    · intro j hj
-      exact Interl.C_mul_right_of_nonneg
-        (hdirectReflect 0 (Nat.zero_le n) j (hle hj)) (ha j (hle hj))
-    · exact fun j hj => hscaledReflect j (hle hj)
-  · rw [hF]
-    apply Interl.finsetSum_right_of_nonneg
-    · intro j hj
-      exact Interl.C_mul_left_of_nonneg
-        (hdirectReflect j (hle hj) 0 (Nat.zero_le n)) (ha j (hle hj))
-    · exact fun j hj => hscaled j (hle hj)
-  · rw [hreflectF]
-    apply Interl.finsetSum_right_of_nonneg
-    · intro j hj
-      exact Interl.C_mul_left_of_nonneg (hreflectLeft j (hle hj)) (ha j (hle hj))
-    · exact fun j hj => hscaledReflect j (hle hj)
-  · rw [hF]
-    apply Interl.finsetSum_right_of_nonneg
-    · intro j hj
-      exact Interl.C_mul_left_of_nonneg
-        (hdirectReflect j (hle hj) n le_rfl) (ha j (hle hj))
-    · exact fun j hj => hscaled j (hle hj)
-  · rw [hreflectF]
-    apply Interl.finsetSum_left_of_nonneg
-    · intro j hj
-      exact Interl.C_mul_right_of_nonneg
-        (hdirectReflect n le_rfl j (hle hj)) (ha j (hle hj))
-    · exact fun j hj => hscaledReflect j (hle hj)
-  · rw [hreflectF]
-    apply Interl.finsetSum_left_of_nonneg
-    · intro j hj
-      exact Interl.C_mul_right_of_nonneg (hreflectRight j (hle hj)) (ha j (hle hj))
-    · exact fun j hj => hscaledReflect j (hle hj)
+    exact Interl.finsetSum_right_of_nonneg _ _ _
+      (fun j hj => (hreflectLeft j (hle hj)).C_mul_left_of_nonneg (ha j (hle hj)))
+      fun j hj => hscaledReflect j (hle hj)
   · rw [hreflectF, hF]
-    apply Interl.finsetSum_pairwise_of_nonneg
-    · intro i hi j hj
-      exact Interl.C_mul_right_of_nonneg
-        (Interl.C_mul_left_of_nonneg
-          (hdirectReflect i (hle hi) j (hle hj)) (ha i (hle hi)))
-        (ha j (hle hj))
-    · exact fun i hi => hscaled i (hle hi)
-    · exact fun j hj => hscaledReflect j (hle hj)
+    exact Interl.finsetSum_pairwise_of_nonneg _ _ _ _
+      (fun i hi j hj => ((hdirectReflect i (hle hi) j (hle hj)).C_mul_left_of_nonneg
+        (ha i (hle hi))).C_mul_right_of_nonneg (ha j (hle hj)))
+      (fun i hi => hscaled i (hle hi)) fun j hj => hscaledReflect j (hle hj)
 
 private theorem resolvedChowWeightSum_endpoint_pairs
     {A : LowerTriangularMatrix ℝ}

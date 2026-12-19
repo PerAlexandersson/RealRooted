@@ -277,62 +277,35 @@ theorem jacobiBetaOneLogFunctional_X_sub_C_mul_sq_pos {α r : ℝ}
     rwa [← jacobiBetaOneFunctional_eq_integral hα]
   have hlogInt := intervalIntegrable_jacobiBetaOneLogIntegrand hα p
   have hregInt := intervalIntegrable_jacobiBetaOneIntegrand hα p
-  have hfInt : IntervalIntegrable f MeasureTheory.volume 0 1 := by
-    have hsub := hlogInt.sub (hregInt.const_mul (Real.log r))
-    convert hsub using 1
+  have hfeq : (fun x : ℝ => p.eval x * x ^ α * (1 - x) * Real.log x -
+      Real.log r * (p.eval x * x ^ α * (1 - x))) = f := by
     ext x
     simp only [f, p, eval_mul, eval_sub, eval_X, eval_C, eval_pow]
     ring
-  have hIntegral : jacobiBetaOneLogFunctional α p =
-      ∫ x : ℝ in 0..1, f x := by
-    rw [jacobiBetaOneLogFunctional_eq_integral hα]
-    rw [show (∫ x : ℝ in 0..1,
-        p.eval x * x ^ α * (1 - x) * Real.log x) =
-      (∫ x : ℝ in 0..1, p.eval x * x ^ α * (1 - x) * Real.log x) -
-        Real.log r * ∫ x : ℝ in 0..1, p.eval x * x ^ α * (1 - x) by
-          rw [hreg, mul_zero, sub_zero]]
-    rw [← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_sub hlogInt (hregInt.const_mul (Real.log r))]
-    apply intervalIntegral.integral_congr
-    intro x hx
-    simp only [f, p, eval_mul, eval_sub, eval_X, eval_C, eval_pow]
-    ring
+  have hfInt : IntervalIntegrable f MeasureTheory.volume 0 1 := by
+    rw [← hfeq]
+    exact hlogInt.sub (hregInt.const_mul (Real.log r))
+  have hIntegral : jacobiBetaOneLogFunctional α p = ∫ x : ℝ in 0..1, f x := by
+    rw [jacobiBetaOneLogFunctional_eq_integral hα, ← hfeq,
+      intervalIntegral.integral_sub hlogInt (hregInt.const_mul (Real.log r)),
+      intervalIntegral.integral_const_mul, hreg, mul_zero, sub_zero]
   have hf_nonneg : 0 ≤ᵐ[MeasureTheory.volume.restrict (Set.uIoc 0 1)] f := by
     rw [Set.uIoc_of_le zero_le_one, Filter.EventuallyLE,
       MeasureTheory.ae_restrict_iff' measurableSet_Ioc]
     filter_upwards with x hx
-    have hfirst := sub_mul_log_sub_nonneg hr.1 hx.1
-    have hpow : 0 < x ^ α := Real.rpow_pos_of_pos hx.1 α
-    have hone : 0 ≤ 1 - x := sub_nonneg.mpr hx.2
-    dsimp only [f]
-    exact mul_nonneg (mul_nonneg (mul_nonneg hfirst (sq_nonneg _)) hpow.le) hone
-  let forbidden : Finset ℝ := q.roots.toFinset ∪ {r}
-  obtain ⟨x, hx, havoid⟩ :=
-    (Set.Ioo_infinite (show (0 : ℝ) < 1 by norm_num)).exists_notMem_finset forbidden
-  have hxr : x ≠ r := by
-    intro h
-    apply havoid
-    simp [forbidden, h]
-  have hqx : q.eval x ≠ 0 := by
-    intro heval
-    apply havoid
-    simp [forbidden, (Polynomial.mem_roots hq).mpr (by
-      simpa [Polynomial.IsRoot.def])]
-  have hfx : 0 < f x := by
-    have hfirst := sub_mul_log_sub_pos hr.1 hx.1 hxr
-    have hpow : 0 < x ^ α := Real.rpow_pos_of_pos hx.1 α
-    have hqpos : 0 < (q.eval x) ^ 2 := sq_pos_of_ne_zero hqx
-    have hone : 0 < 1 - x := sub_pos.mpr hx.2
-    dsimp only [f]
-    positivity
+    exact mul_nonneg (mul_nonneg (mul_nonneg (sub_mul_log_sub_nonneg hr.1 hx.1) (sq_nonneg _))
+      (Real.rpow_pos_of_pos hx.1 α).le) (sub_nonneg.mpr hx.2)
+  obtain ⟨x, hx, havoid⟩ := (Set.Ioo_infinite (show (0 : ℝ) < 1 by norm_num)).exists_notMem_finset
+    (q.roots.toFinset ∪ {r})
+  have hxr : x ≠ r := fun h => havoid (by simp [h])
+  have hqx : q.eval x ≠ 0 := fun h => havoid (by simp [(Polynomial.mem_roots hq).mpr h])
+  have hfx : 0 < f x :=
+    mul_pos (mul_pos (mul_pos (sub_mul_log_sub_pos hr.1 hx.1 hxr) (sq_pos_of_ne_zero hqx))
+      (Real.rpow_pos_of_pos hx.1 α)) (sub_pos.mpr hx.2)
   have hfcont : ContinuousAt f x := by
     have hx0 : x ≠ 0 := hx.1.ne'
     dsimp only [f]
-    exact (((((continuousAt_id.sub continuousAt_const).mul
-      ((Real.continuousAt_log hx0).sub continuousAt_const)).mul
-        (q.continuousAt.pow 2)).mul
-          (continuousAt_id.rpow_const (Or.inl hx0))).mul
-            (continuousAt_const.sub continuousAt_id))
+    fun_prop (disch := simp [hx0])
   rw [hIntegral]
   exact intervalIntegral_pos_of_continuousAt_pos hfInt hf_nonneg hx hfx hfcont
 

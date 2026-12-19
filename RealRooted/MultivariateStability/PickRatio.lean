@@ -208,7 +208,7 @@ private lemma pf_eval {K : Type*} [Field K] [Algebra ℝ K] (F G Q : ℝ[X]) (S 
   field_simp
 
 /-- Behaviour at infinity: the polynomial part has degree `≤ 1` and nonpositive slope. -/
-private lemma poly_part (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
+private theorem poly_part (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
     (h : ∀ w : ℂ, 0 < w.im →
       (aeval w Q + ∑ r ∈ S, (c r : ℂ) / (w - r)).im ≤ 0) :
     Q.natDegree ≤ 1 ∧ Q.coeff 1 ≤ 0 := by
@@ -217,22 +217,17 @@ private lemma poly_part (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
   · exact ⟨by lia, le_of_eq (coeff_eq_zero_of_natDegree_lt (by lia))⟩
   have hQ0 : Q ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by simpa [d] using hdpos)
   have hq : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hQ0
-  have key : ∀ θ : ℝ, 0 < θ → θ < Real.pi →
-      0 ≤ (-Q.leadingCoeff) * Real.sin (d * θ) := by
+  have key : ∀ θ : ℝ, 0 < θ → θ < Real.pi → 0 ≤ (-Q.leadingCoeff) * Real.sin (d * θ) := by
     intro θ hθ0 hθπ
     set ζ : ℂ := Complex.exp (θ * Complex.I) with hζ
     have hζ0 : ζ ≠ 0 := Complex.exp_ne_zero _
-    have hζim' : ζ.im = Real.sin θ := Complex.exp_ofReal_mul_I_im θ
-    have hζim : 0 < ζ.im := hζim' ▸ Real.sin_pos_of_pos_of_lt_pi hθ0 hθπ
+    have hζim : 0 < ζ.im := by
+      rw [hζ, Complex.exp_ofReal_mul_I_im]; exact Real.sin_pos_of_pos_of_lt_pi hθ0 hθπ
     set φ : ℝ → ℂ := fun s =>
       ∑ i ∈ Finset.range (d + 1), (Q.coeff i : ℂ) * ζ ^ i * (s : ℂ) ^ (d - i) +
         ∑ r ∈ S, (c r : ℂ) * (s : ℂ) ^ (d + 1) / (ζ - r * s) with hφ
     have hcont : ContinuousAt φ 0 := by
-      apply ContinuousAt.add
-      · exact (continuous_finsetSum _ fun i _ => by fun_prop).continuousAt
-      · refine tendsto_finsetSum _ fun r _ => ?_
-        refine ContinuousAt.div (by fun_prop) (by fun_prop) ?_
-        simpa using hζ0
+      dsimp only [φ]; fun_prop (disch := simp [hζ0])
     have hφ0 : φ 0 = (Q.leadingCoeff : ℂ) * Complex.exp ((d * θ : ℝ) * Complex.I) := by
       simp only [φ, Complex.ofReal_zero]
       rw [Finset.sum_eq_single d]
@@ -240,8 +235,7 @@ private lemma poly_part (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
           rw [hζ, ← Complex.exp_nat_mul]; push_cast; ring_nf
         rw [hpow, hd]; simp
       · intro i hi hne
-        have hdiff : 0 < d - i := by grind
-        simp [zero_pow hdiff.ne']
+        simp [zero_pow (show d - i ≠ 0 by grind)]
       · exact fun h => absurd (Finset.mem_range.2 (Nat.lt_succ_self d)) h
     have hpos : ∀ s : ℝ, 0 < s → (φ s).im ≤ 0 := by
       intro s hs
@@ -253,27 +247,16 @@ private lemma poly_part (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
         congr 1
         · refine Finset.sum_congr rfl fun i hi => ?_
           have hi' : i ≤ d := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-          rw [Complex.real_smul]
-          push_cast
+          rw [Complex.real_smul]; push_cast
           rw [show (s : ℂ) ^ d = (s : ℂ) ^ (d - i) * (s : ℂ) ^ i by
-            rw [← pow_add, Nat.sub_add_cancel hi']]
-          rw [div_pow]
+            rw [← pow_add, Nat.sub_add_cancel hi'], div_pow]
           field_simp
         · refine Finset.sum_congr rfl fun r _ => ?_
-          have hne : ζ - r * s ≠ 0 := by
-            intro h0
-            have him := congrArg Complex.im h0
-            simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_im,
-              Complex.ofReal_re, zero_mul, mul_zero, add_zero, sub_zero,
-              Complex.zero_im] at him
-            linarith
-          have hne' : ζ / s - r ≠ 0 := by
-            rw [div_sub' hs0]; exact div_ne_zero (by rwa [mul_comm]) hs0
-          push_cast
-          rw [div_sub' hs0]; field_simp; ring
+          have hne : ζ - r * s ≠ 0 := fun h0 => hζim.ne' (by simpa using congrArg Complex.im h0)
+          push_cast; rw [div_sub' hs0]; field_simp; ring
       rw [heq, Complex.im_ofReal_mul]
-      refine mul_nonpos_of_nonneg_of_nonpos (by positivity) (h _ ?_)
-      rw [Complex.div_ofReal_im]; exact div_pos hζim hs
+      exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
+        (h _ (by rw [Complex.div_ofReal_im]; exact div_pos hζim hs))
     have h0 := im_nonpos_of_continuousAt φ hcont hpos
     rw [hφ0, Complex.im_ofReal_mul, Complex.exp_ofReal_mul_I_im] at h0; linarith
   obtain ⟨h1, h2⟩ := sign_lemma (-Q.leadingCoeff) d hdpos (neg_ne_zero.2 hq) key

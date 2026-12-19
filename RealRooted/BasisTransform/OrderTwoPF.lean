@@ -228,6 +228,23 @@ private theorem orderTwoConstants_lower_root_le_initial
     nlinarith
   linarith [hw n, hwbound n]
 
+/-- Nonnegativity of the recurrence terms from nonnegative roots `h ≤ s` and `k`. -/
+private theorem orderTwoConstants_nonneg_of_roots {a c s h k : ℝ} (hh : 0 ≤ h) (hk : 0 ≤ k)
+    (hsum : h + k = a) (hprod : h * k = -c) (hs : h ≤ s) (n : ℕ) :
+    0 ≤ orderTwoConstants a c s n := by
+  have hvsol : (LinearRecurrence.quadratic a c).IsSolution (orderTwoConstants a c s) := by
+    rw [LinearRecurrence.quadratic_isSolution_iff]
+    intro n
+    simp [orderTwoConstants]
+  have htel (n : ℕ) : orderTwoConstants a c s (n + 1) - h * orderTwoConstants a c s n =
+      k ^ n * (s - h) := by
+    simpa [orderTwoConstants] using LinearRecurrence.quadratic_telescope hvsol hsum hprod n
+  induction n with
+  | zero => simp [orderTwoConstants]
+  | succ n ih =>
+      have := mul_nonneg (pow_nonneg hk n) (sub_nonneg.2 hs)
+      nlinarith [htel n]
+
 /-- Nonnegativity of every term in the scalar order-two recurrence is
 equivalent to the sharp discriminant and initial-value inequalities. -/
 theorem orderTwoConstants_nonneg_iff {a c s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) :
@@ -237,70 +254,28 @@ theorem orderTwoConstants_nonneg_iff {a c s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s)
   · intro hall
     have hdisc := orderTwoConstants_discriminant_nonneg ha hall
     refine ⟨hdisc, ?_⟩
+    by_cases hsa : a ≤ 2 * s
+    · exact Or.inl hsa
+    right
     by_cases hc : 0 ≤ c
-    · by_cases hsa : a ≤ 2 * s
-      · exact Or.inl hsa
-      · right
-        nlinarith [mul_nonpos_of_nonneg_of_nonpos hs (by linarith : s - a ≤ 0)]
-    · have hcneg : c < 0 := lt_of_not_ge hc
-      have hlower := orderTwoConstants_lower_root_le_initial
-        ha hcneg hdisc hall
-      let delta := Real.sqrt (a ^ 2 + 4 * c)
-      have hdeltasq : delta ^ 2 = a ^ 2 + 4 * c := by
-        dsimp [delta]
-        nlinarith [Real.sq_sqrt hdisc]
-      by_cases hsa : a ≤ 2 * s
-      · exact Or.inl hsa
-      · right
-        dsimp [delta] at hdeltasq hlower
-        nlinarith
+    · nlinarith [mul_nonpos_of_nonneg_of_nonpos hs (by linarith : s - a ≤ 0)]
+    · have hlower := orderTwoConstants_lower_root_le_initial ha (lt_of_not_ge hc) hdisc hall
+      nlinarith [Real.sq_sqrt hdisc, Real.sqrt_nonneg (a ^ 2 + 4 * c)]
   · rintro ⟨hdisc, hinitial⟩
     by_cases hc : 0 ≤ c
     · intro n
       induction n using Nat.twoStepInduction with
       | zero => simp [orderTwoConstants]
       | one => simpa [orderTwoConstants] using hs
-      | more n ih₀ ih₁ =>
-          simp only [orderTwoConstants]
-          positivity
-    · have hcneg : c < 0 := lt_of_not_ge hc
-      let delta := Real.sqrt (a ^ 2 + 4 * c)
-      let h := (a - delta) / 2
-      let k := (a + delta) / 2
-      have hdelta : 0 ≤ delta := Real.sqrt_nonneg _
-      have hdeltasq : delta ^ 2 = a ^ 2 + 4 * c := by
-        dsimp [delta]
-        nlinarith [Real.sq_sqrt hdisc]
-      have hdelta_le : delta ≤ a := by nlinarith [sq_nonneg (a - delta), sq_nonneg (a + delta)]
-      have hh : 0 ≤ h := by dsimp [h]; linarith
-      have hk : 0 ≤ k := by dsimp [k]; linarith
-      have hsum : h + k = a := by dsimp [h, k]; ring
-      have hprod : h * k = -c := by
-        dsimp [h, k]
-        nlinarith
-      have hhs : h ≤ s := by
-        rcases hinitial with hsa | hquad
-        · dsimp [h]
-          linarith
-        · dsimp [h, delta]
-          nlinarith
-      have hvsol : (LinearRecurrence.quadratic a c).IsSolution
-          (orderTwoConstants a c s) := by
-        rw [LinearRecurrence.quadratic_isSolution_iff]
-        intro n
-        simp [orderTwoConstants]
-      have htelescope (n : ℕ) :
-          orderTwoConstants a c s (n + 1) -
-              h * orderTwoConstants a c s n = k ^ n * (s - h) := by
-        simpa [orderTwoConstants] using
-          LinearRecurrence.quadratic_telescope hvsol hsum hprod n
-      intro n
-      induction n with
-      | zero => simp [orderTwoConstants]
-      | succ n ih =>
-          have htel := htelescope n
-          have : 0 ≤ k ^ n * (s - h) := mul_nonneg (pow_nonneg hk n) (by linarith)
-          nlinarith
+      | more n ih₀ ih₁ => simp only [orderTwoConstants]; positivity
+    · obtain ⟨δ, hδ0, hδ⟩ : ∃ δ : ℝ, 0 ≤ δ ∧ δ ^ 2 = a ^ 2 + 4 * c :=
+        ⟨_, Real.sqrt_nonneg _, Real.sq_sqrt hdisc⟩
+      have hδa : δ ≤ a := by nlinarith
+      refine orderTwoConstants_nonneg_of_roots (h := (a - δ) / 2) (k := (a + δ) / 2)
+        (by linarith) (by linarith) (by ring) (by nlinarith) ?_
+      rcases hinitial with hsa | hquad
+      · linarith
+      · nlinarith
 
 private def orderTwoFactorMatrix (r a : ℝ) : List (List ℝ[X]) :=
   [[C r, 1], [X, C (r + a)]]

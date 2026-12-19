@@ -288,39 +288,19 @@ theorem signedWordEnumerator_extend {q p q' p' : ℕ}
       signedCollisionNumber_map e.toEmbedding w]
   have houtside : ∀ w ∈ targetWords, w ∉ mappedWords → targetTerm w = 0 := by
     intro w hw hnot
-    have hexists : ∃ i, w i ∉ Set.range e := by
+    obtain ⟨i, hi⟩ : ∃ i, w i ∉ Set.range e := by
       by_contra hall
-      have hall' : ∀ i, ∃ a, e a = w i := by
-        intro i
-        by_contra hi
-        exact hall ⟨i, by simpa [Set.mem_range] using hi⟩
-      let v : Fin n → SignedLetter q p := fun i => Classical.choose (hall' i)
-      have hmap : mapSignedWord e.toEmbedding v = w := by
-        funext i
-        exact Classical.choose_spec (hall' i)
-      have hv : v ∈ sourceWords := by
-        rw [mem_signedWords_iff, ← isSignedWord_map_iff e hneg, hmap]
-        exact mem_signedWords_iff.mp hw
-      exact hnot (Finset.mem_map.mpr ⟨v, hv, hmap⟩)
-    obtain ⟨i, hi⟩ := hexists
-    have hzero : extendSignedLetterWeight e.toEmbedding weight (w i) = 0 :=
-      extendSignedLetterWeight_eq_zero_of_not_mem_range e.toEmbedding weight hi
-    have hwordzero :
-        signedWordWeight (extendSignedLetterWeight e.toEmbedding weight) w = 0 :=
-      signedWordWeight_eq_zero_of_exists _ w hzero
-    simp [targetTerm, hwordzero]
-  calc
-    signedWordEnumerator weight n = ∑ w ∈ sourceWords, sourceTerm w := by
-      rfl
-    _ = ∑ w ∈ mappedWords, targetTerm w := by
-      rw [Finset.sum_map]
-      apply Finset.sum_congr rfl
-      exact fun w _ => (hterm w).symm
-    _ = ∑ w ∈ targetWords, targetTerm w :=
-      Finset.sum_subset hmapped houtside
-    _ = signedWordEnumerator
-        (extendSignedLetterWeight e.toEmbedding weight) n := by
-      rfl
+      push Not at hall
+      choose v hv using hall
+      have hmap : mapSignedWord e.toEmbedding v = w := funext hv
+      refine hnot (Finset.mem_map.mpr ⟨v, ?_, hmap⟩)
+      rw [mem_signedWords_iff, ← isSignedWord_map_iff e hneg, hmap]
+      exact mem_signedWords_iff.mp hw
+    simp [targetTerm, signedWordWeight_eq_zero_of_exists _ w
+      (extendSignedLetterWeight_eq_zero_of_not_mem_range e.toEmbedding weight hi)]
+  change ∑ w ∈ sourceWords, sourceTerm w = ∑ w ∈ targetWords, targetTerm w
+  rw [← Finset.sum_subset hmapped houtside, Finset.sum_map]
+  exact Finset.sum_congr rfl fun w _ => (hterm w).symm
 
 /-- Embed an alphabet by adding `r` new outer negative letters and `s` new
 largest positive letters. -/

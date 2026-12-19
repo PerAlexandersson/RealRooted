@@ -113,57 +113,39 @@ private theorem IsStrictlyHurwitzStable.routhNumerator_divX_interlacing_data
     rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, sub_eq_zero]
     exact routhCoefficient_mul_coeff_zero odd even hodd0.ne'
   have hqRoot : q.IsRoot 0 := by rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
-  have hredNe : routhReducedOddPart c odd even ≠ 0 :=
+  have hqNe : q ≠ 0 := fun hqzero : q = 0 =>
     h.routhReducedOddPart_ne_zero_of_oddShape hodd heven hdegree hdegreePos
-  have hqNe : q ≠ 0 := by
-    intro hqzero
-    apply hredNe
-    simp [routhReducedOddPart, q, hqzero]
+      (by change q.divX = 0; simp [hqzero])
   have hall : AllComboRealRooted odd q := by
     simpa only [q] using allComboRealRooted_routhNumerator hstrictInterl c
   have hqSplits : q.Splits := hall.right_splits
-  have hqDegreeLe : q.natDegree ≤ odd.natDegree := by
-    dsimp only [q]
-    exact (Polynomial.natDegree_sub_le _ _).trans <|
-      max_le hdegree.le (Polynomial.natDegree_C_mul_le c odd)
+  have hqDegreeLe : q.natDegree ≤ odd.natDegree :=
+    (Polynomial.natDegree_sub_le _ _).trans
+      (max_le hdegree.le (Polynomial.natDegree_C_mul_le c odd))
   have hclose := natDegree_close_of_allComboRealRooted hall hodd.ne_zero hqNe
-  have hoddNeg : ∀ r, odd.IsRoot r → r < 0 := by
-    intro r hr
-    have hrNonpos := roots_nonpos_of_hasNonnegCoeffs hoddnn r
-      ((Polynomial.mem_roots hodd.ne_zero).mpr hr)
-    refine lt_of_le_of_ne hrNonpos fun hr0 => ?_
-    subst r
-    change odd.eval 0 = 0 at hr
-    rw [← Polynomial.coeff_zero_eq_eval_zero] at hr
-    exact hodd0.ne' hr
+  have hoddNeg : ∀ r, odd.IsRoot r → r < 0 := fun r hr =>
+    lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hoddnn r
+      ((Polynomial.mem_roots hodd.ne_zero).mpr hr)) fun hr0 =>
+      hodd0.ne' (by subst hr0; rw [Polynomial.coeff_zero_eq_eval_zero]; exact hr)
   have hqDegree : q.natDegree = odd.natDegree := by
-    rcases show q.natDegree = odd.natDegree ∨
-        q.natDegree + 1 = odd.natDegree by lia with heq | hsucc
-    · exact heq
-    · have hqodd : StrictInterl q odd := by
-        rcases strictInterl_of_allComboRealRooted hqNe hqSplits
-            hodd.ne_zero hstrictInterl.1.2 hall.comm (Or.inl hsucc) with hqodd | hoddq
-        · exact hqodd
-        · rcases hoddq.natDegree_eq_or_eq_succ with hs | hs <;> lia
-      have hqNeg := roots_neg_of_interlaces_of_right_roots_neg
-        (hqodd.toInterlaces hsucc) hoddNeg
-      exact False.elim ((ne_of_lt (hqNeg 0 hqRoot)) rfl)
-  have hstrictInterlQ : StrictInterl odd q := by
-    rcases strictInterl_of_allComboRealRooted hodd.ne_zero hstrictInterl.1.2
-        hqNe hqSplits hall (Or.inr hqDegree.symm) with hoddq | hqodd
-    · exact hoddq
-    · have hqNeg :=
-        roots_neg_of_strictInterl_sameDegree_of_roots_neg hqodd hqDegree hoddNeg
-      exact False.elim ((ne_of_lt (hqNeg 0 hqRoot)) rfl)
+    refine (show _ ∨ q.natDegree + 1 = odd.natDegree by lia).resolve_right fun hsucc => ?_
+    have hqodd : StrictInterl q odd :=
+      (strictInterl_of_allComboRealRooted hqNe hqSplits hodd.ne_zero hstrictInterl.1.2
+        hall.comm (Or.inl hsucc)).resolve_right fun hoddq => by
+          rcases hoddq.natDegree_eq_or_eq_succ with hs | hs <;> lia
+    exact (roots_neg_of_interlaces_of_right_roots_neg (hqodd.toInterlaces hsucc) hoddNeg 0
+      hqRoot).false
+  have hstrictInterlQ : StrictInterl odd q :=
+    (strictInterl_of_allComboRealRooted hodd.ne_zero hstrictInterl.1.2
+        hqNe hqSplits hall (Or.inr hqDegree.symm)).resolve_right fun hqodd =>
+      (roots_neg_of_strictInterl_sameDegree_of_roots_neg hqodd hqDegree hoddNeg 0 hqRoot).false
   have hqNonpos : ∀ r, q.IsRoot r → r ≤ 0 :=
     roots_nonpos_of_strictInterl_sameDegree_of_zero_root_of_left_roots_neg
       hstrictInterlQ hqDegree.symm hqRoot hoddNeg
-  have hredStrictInterl : StrictInterl q.divX odd :=
+  exact ⟨hqNe, hqSplits, hq0,
     strictInterl_divX_left_of_strictInterl_sameDegree_of_roots_nonpos_coeff_zero
-      hstrictInterlQ
-      (fun r hr => hqNonpos r ((Polynomial.mem_roots hqNe).mp hr))
-      hq0 hqDegree
-  exact ⟨hqNe, hqSplits, hq0, hredStrictInterl, hqNonpos⟩
+      hstrictInterlQ (fun r hr => hqNonpos r ((Polynomial.mem_roots hqNe).mp hr)) hq0 hqDegree,
+    hqNonpos⟩
 
 /-- The odd-shape Wronskian makes the reduced Routh part positive at zero. -/
 private theorem IsStrictlyHurwitzStable.coeff_zero_routhReducedOddPart_pos

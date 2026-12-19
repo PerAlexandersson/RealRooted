@@ -350,26 +350,20 @@ private theorem lagTwoEulerBridge_strictInterl_core {d : ℕ} {p : ℝ[X]}
   have hq := hp.lagTwoEulerCore
   have hpf : IsPFPolynomial p :=
     IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits
+  have hpne : ∀ r, (lagTwoEulerBridge d p).IsRoot r → p.eval r ≠ 0 := fun r hr hpzero =>
+    hno r hr (by simpa [Polynomial.IsRoot] using hpzero)
   have hsignProduct : ∀ r, (lagTwoEulerBridge d p).IsRoot r →
       0 < (lagTwoEulerCore d p).eval r * p.eval r := by
     intro r hr
     have hrneg := hh.isRoot_neg hr
-    have hpne : p.eval r ≠ 0 := by
-      exact fun hpzero => hno r hr (by simpa [Polynomial.IsRoot] using hpzero)
     have hrel : (d : ℝ) * p.eval r + (1 - r) * p.derivative.eval r = 0 := by
       simpa [lagTwoEulerBridge] using hr.eq_zero
     let s : ℝ := -r / (1 - r)
     have hden : 1 - r ≠ 0 := by linarith
-    have hspos : 0 < s := by
-      dsimp [s]
-      exact div_pos (by linarith) (by linarith)
-    have hslt : s < 1 := by
-      dsimp [s]
-      rw [div_lt_one (by linarith)]
-      linarith
-    have hpder : p.derivative.eval r = -(d : ℝ) * p.eval r / (1 - r) := by
-      apply (eq_div_iff hden).2
-      nlinarith [hrel]
+    have hspos : 0 < s := div_pos (by linarith) (by linarith)
+    have hslt : s < 1 := (div_lt_one (by linarith)).2 (by linarith)
+    have hpder : p.derivative.eval r = -(d : ℝ) * p.eval r / (1 - r) :=
+      (eq_div_iff hden).2 (by nlinarith [hrel])
     have htheta : 0 ≤ (thetaLaguerreForm p).eval r :=
       theta_laguerreForm_nonneg_of_isPF hpf r
     have hidentity :
@@ -383,14 +377,12 @@ private theorem lagTwoEulerBridge_strictInterl_core {d : ℕ} {p : ℝ[X]}
       dsimp [s]
       field_simp
       ring
-    rw [hidentity]
     have hfactor : 0 < (d : ℝ) + 1 + (d : ℝ) ^ 2 * s * (1 - s) := by
-      have hsnonneg : 0 ≤ s * (1 - s) :=
-        mul_nonneg hspos.le (sub_nonneg.mpr hslt.le)
+      have hsnonneg : 0 ≤ s * (1 - s) := mul_nonneg hspos.le (sub_nonneg.mpr hslt.le)
       positivity
-    exact add_pos_of_nonneg_of_pos
-      (mul_nonneg (by linarith) htheta)
-      (mul_pos hfactor (sq_pos_of_ne_zero hpne))
+    rw [hidentity]
+    exact add_pos_of_nonneg_of_pos (mul_nonneg (by linarith) htheta)
+      (mul_pos hfactor (sq_pos_of_ne_zero (hpne r hr)))
   have hsign : ∀ r, (lagTwoEulerBridge d p).IsRoot r →
       (lagTwoEulerCore d p).eval r *
         (lagTwoEulerBridge d p).derivative.eval r < 0 := by
@@ -398,21 +390,13 @@ private theorem lagTwoEulerBridge_strictInterl_core {d : ℕ} {p : ℝ[X]}
     have hpSign := hhp.eval_mul_derivative_neg_of_left_root_of_no_common
       hh.pos hp.pos hno hr
     have hqp := hsignProduct r hr
-    rcases lt_or_gt_of_ne (show p.eval r ≠ 0 by
-      exact fun hpzero => hno r hr (by simpa [Polynomial.IsRoot] using hpzero)) with hpneg | hppos
-    · have hqneg : (lagTwoEulerCore d p).eval r < 0 := by nlinarith
-      have hhderpos : 0 < (lagTwoEulerBridge d p).derivative.eval r := by nlinarith
-      exact mul_neg_of_neg_of_pos hqneg hhderpos
-    · have hqpos : 0 < (lagTwoEulerCore d p).eval r := by nlinarith
-      have hhderneg : (lagTwoEulerBridge d p).derivative.eval r < 0 := by nlinarith
-      exact mul_neg_of_pos_of_neg hqpos hhderneg
+    rcases lt_or_gt_of_ne (hpne r hr) with hpneg | hppos
+    · exact mul_neg_of_neg_of_pos (by nlinarith) (by nlinarith)
+    · exact mul_neg_of_pos_of_neg (by nlinarith) (by nlinarith)
   apply strictInterl_of_eval_mul_derivative_neg hh.splits hh.pos hq.pos
-  · rw [hh.natDegree_eq]
-    lia
-  · rw [hh.natDegree_eq, hq.natDegree_eq]
-    lia
-  · rw [hh.natDegree_eq, hq.natDegree_eq]
-    lia
+  · rw [hh.natDegree_eq]; lia
+  · rw [hh.natDegree_eq, hq.natDegree_eq]; lia
+  · rw [hh.natDegree_eq, hq.natDegree_eq]; lia
   · exact hsign
 
 private theorem lagTwoEulerBridge_package {d : ℕ} {p : ℝ[X]}

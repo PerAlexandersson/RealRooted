@@ -302,48 +302,29 @@ private theorem quasiJacobiTwoPointGram_posDef
     (quasiJacobiTwoPointGram α β w x i j).PosDef := by
   let ei := normalizedJacobiCardinal α β x i
   let ej := normalizedJacobiCardinal α β x j
-  have hwi := shiftedJacobi_quadratureWeight_pos_of_roots
-    hq hα hβ x hx hroot i
-  have hwj := shiftedJacobi_quadratureWeight_pos_of_roots
-    hq hα hβ x hx hroot j
-  have hsi : Real.sqrt (Lagrange.quadratureWeight
-      (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i) ≠ 0 :=
-    (Real.sqrt_pos.2 hwi).ne'
-  have hsj : Real.sqrt (Lagrange.quadratureWeight
-      (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x j) ≠ 0 :=
-    (Real.sqrt_pos.2 hwj).ne'
+  have hsq (m : Fin q) : Real.sqrt (Lagrange.quadratureWeight
+      (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x m) ≠ 0 :=
+    (Real.sqrt_pos.2 (shiftedJacobi_quadratureWeight_pos_of_roots hq hα hβ x hx hroot m)).ne'
+  have hself (m : Fin q) : (normalizedJacobiCardinal α β x m).eval (x m) =
+      (Real.sqrt (Lagrange.quadratureWeight
+        (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x m))⁻¹ := by
+    simp [normalizedJacobiCardinal, Lagrange.eval_basis_self hx.injOn (mem_univ m)]
+  have hoff {m n : Fin q} (h : m ≠ n) : (normalizedJacobiCardinal α β x m).eval (x n) = 0 := by
+    simp [normalizedJacobiCardinal, Lagrange.eval_basis_of_ne h (mem_univ n)]
   refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ ?_
   · apply Matrix.IsHermitian.ext
     intro a b
-    fin_cases a <;> fin_cases b <;>
-      simp [quasiJacobiTwoPointGram,
-        hcomm]
+    fin_cases a <;> fin_cases b <;> simp [quasiJacobiTwoPointGram, hcomm]
   · intro y hy
     let p := C (y 0) * ei + C (y 1) * ej
     have hp : p ≠ 0 := by
       intro hpzero
       have hi := congrArg (Polynomial.eval (x i)) hpzero
       have hj := congrArg (Polynomial.eval (x j)) hpzero
-      have hei_i : ei.eval (x i) = (Real.sqrt (Lagrange.quadratureWeight
-          (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i))⁻¹ := by
-        simp [ei, normalizedJacobiCardinal,
-          Lagrange.eval_basis_self hx.injOn (mem_univ i)]
-      have hei_j : ei.eval (x j) = 0 := by
-        simp [ei, normalizedJacobiCardinal,
-          Lagrange.eval_basis_of_ne hij (mem_univ j)]
-      have hej_i : ej.eval (x i) = 0 := by
-        simp [ej, normalizedJacobiCardinal,
-          Lagrange.eval_basis_of_ne hij.symm (mem_univ i)]
-      have hej_j : ej.eval (x j) = (Real.sqrt (Lagrange.quadratureWeight
-          (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x j))⁻¹ := by
-        simp [ej, normalizedJacobiCardinal,
-          Lagrange.eval_basis_self hx.injOn (mem_univ j)]
-      simp only [p, eval_add, eval_mul, eval_C, eval_zero,
-        hei_i, hei_j, hej_i, hej_j, mul_zero, add_zero, zero_add] at hi hj
-      have hyi : y 0 = 0 :=
-        (mul_eq_zero.mp hi).resolve_right (inv_ne_zero hsi)
-      have hyj : y 1 = 0 :=
-        (mul_eq_zero.mp hj).resolve_right (inv_ne_zero hsj)
+      simp only [p, ei, ej, eval_add, eval_mul, eval_C, eval_zero, hself, hoff hij,
+        hoff hij.symm, mul_zero, add_zero, zero_add] at hi hj
+      have hyi := (mul_eq_zero.mp hi).resolve_right (inv_ne_zero (hsq i))
+      have hyj := (mul_eq_zero.mp hj).resolve_right (inv_ne_zero (hsq j))
       apply hy
       funext a
       fin_cases a <;> assumption

@@ -271,7 +271,7 @@ private lemma rowCoeff_succ (d k : ℕ) (hk : k ≤ d) :
   field_simp [h₁, h₂]
   ring
 
-private lemma rowCoeff_transition (d k : ℕ) :
+private theorem rowCoeff_transition (d k : ℕ) :
     transitionScale d * rowCoeff (d + 1) k =
       ((d : ℝ) + 1) * (k + 1) * rowCoeff d (k + 1) +
         ((7 * (d : ℝ) + 19) * k +
@@ -285,13 +285,7 @@ private lemma rowCoeff_transition (d k : ℕ) :
     rcases k with _ | _ | k
     · norm_num [transitionScale, rowCoeff, Nat.choose]
     · norm_num [transitionScale, rowCoeff, Nat.choose]
-    · simp only [ite_eq_left (by lia : 1 ≤ k + 2)]
-      rw [rowCoeff_eq_zero 1 (k + 2) (by lia),
-        rowCoeff_eq_zero 0 (k + 3) (by lia),
-        rowCoeff_eq_zero 0 (k + 2) (by lia)]
-      have hindex : k + 2 - 1 = k + 1 := by lia
-      rw [hindex, rowCoeff_eq_zero 0 (k + 1) (by lia)]
-      ring
+    · simp [transitionScale, rowCoeff, Nat.choose_eq_zero_iff]
   have hdpos : 0 < d := Nat.pos_of_ne_zero hd
   by_cases hk : k ≤ d
   · rw [rowCoeff_succ d k hk]
@@ -305,19 +299,10 @@ private lemma rowCoeff_transition (d k : ℕ) :
     · by_cases hklt : k < d
       · rw [ite_eq_left (by lia : 1 ≤ k), rowCoeff_right d k hklt,
           rowCoeff_left d k (by lia) hk]
-        have hk' : (k : ℝ) ≤ d := by exact_mod_cast hk
         have hklt' : (k : ℝ) < d := by exact_mod_cast hklt
         unfold transitionScale
-        have hden₁ : (k : ℝ) + 1 ≠ 0 := by positivity
-        have hden₂ : (d : ℝ) + k + 4 ≠ 0 := by positivity
-        have hden₃ : (d : ℝ) + 3 ≠ 0 := by positivity
-        have hden₄ : 2 * (d : ℝ) + 5 ≠ 0 := by positivity
-        have hden₅ : (d : ℝ) - k + 1 ≠ 0 := by nlinarith
-        have hden₆ : (d : ℝ) - k + 2 ≠ 0 := by nlinarith
-        have hden₇ : (d : ℝ) + 1 - k ≠ 0 := by nlinarith
-        have hden₈ : (d : ℝ) + 2 - k ≠ 0 := by nlinarith
-        field_simp [hden₁, hden₂, hden₃, hden₄, hden₅, hden₆,
-          hden₇, hden₈]
+        field_simp [show (d : ℝ) - k + 1 ≠ 0 by linarith, show (d : ℝ) - k + 2 ≠ 0 by linarith,
+          show (d : ℝ) + 1 - k ≠ 0 by linarith, show (d : ℝ) + 2 - k ≠ 0 by linarith]
         ring
       · have hkeq : k = d := by lia
         subst k
@@ -335,12 +320,9 @@ private lemma rowCoeff_transition (d k : ℕ) :
       norm_num [Nat.choose_eq_zero_of_lt]
       field_simp (discharger := positivity)
       ring
-    · have hgt : d + 1 < k := by lia
-      have hprev : d < k - 1 := by lia
-      rw [ite_eq_left (by lia : 1 ≤ k)]
-      rw [rowCoeff_eq_zero (d + 1) k hgt,
+    · rw [ite_eq_left (by lia : 1 ≤ k), rowCoeff_eq_zero (d + 1) k (by lia),
         rowCoeff_eq_zero d (k + 1) (by lia), rowCoeff_eq_zero d k (by lia),
-        rowCoeff_eq_zero d (k - 1) hprev]
+        rowCoeff_eq_zero d (k - 1) (by lia)]
       ring
 
 /-- The first-order transition from the degree-`d` row to the degree-`d+1`

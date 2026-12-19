@@ -204,12 +204,8 @@ private theorem allComboRealRooted_of_strictInterl_sameDegree_pos_of_no_common
   have hg : (g ≠ 0 ∧ g.Splits) := hfg.2.1
   by_cases hdeg0 : f.natDegree = 0
   · intro α β
-    have hgdeg0 : g.natDegree = 0 := by lia
-    rw [eq_C_of_natDegree_eq_zero hdeg0, eq_C_of_natDegree_eq_zero hgdeg0]
-    have hsum :
-        C α * C (f.coeff 0) + C β * C (g.coeff 0) =
-          C (α * f.coeff 0 + β * g.coeff 0) := by simp
-    rw [hsum]
+    rw [eq_C_of_natDegree_eq_zero hdeg0, eq_C_of_natDegree_eq_zero (by lia : g.natDegree = 0),
+      ← C_mul, ← C_mul, ← C_add]
     exact Polynomial.Splits.C (R := ℝ) _
   have hdeg_pos : 1 ≤ f.natDegree := by lia
   obtain ⟨uR, huR_root, huR_max⟩ :=
@@ -227,43 +223,32 @@ private theorem allComboRealRooted_of_strictInterl_sameDegree_pos_of_no_common
   by_cases hβ0 : β = 0
   · simp_all
   · rcases lt_or_gt_of_ne hβ0 with hβneg | hβpos
-    · by_cases hα_nonpos : α ≤ 0
-      · have hrr_neg :
-          ((C (-α) * f + C (-β) * g) ≠ 0 ∧ (C (-α) * f + C (-β) * g).Splits) :=
-        StrictInterl.isRealRooted_nonneg_combo
-          hfg hf_pos hg_pos (by simp_all) (by grind) (Or.inr (by simp_all))
-        have hrr := isRealRooted_C_mul hrr_neg.1 hrr_neg.2 (by simp : (-1 : ℝ) ≠ 0)
-        grind
-      · have hαpos : 0 < α := lt_of_not_ge hα_nonpos
-        have hcomb_neg : C (-α) * f + C (-β) * g ≠ 0 :=
-          fun hlin =>
-            ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
-              hf.1 hf.2 hno (by lia) (neg_ne_zero.mpr hαpos.ne') (neg_ne_zero.mpr hβ0) hlin
-        have hrr_neg :
-            ((C (-α) * f + C (-β) * g) ≠ 0 ∧ (C (-α) * f + C (-β) * g).Splits) := by
-          simpa [hqg] using
+    · have hrr_neg :
+          ((C (-α) * f + C (-β) * g) ≠ 0 ∧ (C (-α) * f + C (-β) * g).Splits) := by
+        rcases le_or_gt α 0 with hα_nonpos | hαpos
+        · exact StrictInterl.isRealRooted_nonneg_combo
+            hfg hf_pos hg_pos (by simp_all) (by grind) (Or.inr (by simp_all))
+        · simpa [hqg] using
             isRealRooted_of_right_factor_combo_posβ
               (f := f) (q := qg) (uR := uR) (α := -α) (β := -β)
-              hqg_inter hqg_pos hqg_no hroot_lt (by simp_all) (by lia)
+              hqg_inter hqg_pos hqg_no hroot_lt (by simp_all)
+              (fun hlin => ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
+                hf.1 hf.2 hno (by lia) (neg_ne_zero.mpr hαpos.ne') (neg_ne_zero.mpr hβ0)
+                (by simp_all))
               hdeg_pos
-        have hrr := isRealRooted_C_mul hrr_neg.1 hrr_neg.2 (by simp : (-1 : ℝ) ≠ 0)
-        grind
-    · by_cases hα_nonneg : 0 ≤ α
+      have hrr := isRealRooted_C_mul hrr_neg.1 hrr_neg.2 (by simp : (-1 : ℝ) ≠ 0)
+      grind
+    · rcases le_or_gt 0 α with hα_nonneg | hαneg
       · exact
           (StrictInterl.isRealRooted_nonneg_combo
             hfg hf_pos hg_pos hα_nonneg (le_of_lt hβpos)
             (Or.inr hβpos)).2
-      · have hαneg : α < 0 := lt_of_not_ge hα_nonneg
-        have hcomb_pos : C α * f + C β * ((X - C uR) * qg) ≠ 0 := by
-          intro hlin_q
-          have hlin : C α * f + C β * g = 0 := by simp_all
-          exact
-            ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
-              hf.1 hf.2 hno (by lia) hαneg.ne hβpos.ne' hlin
-        simpa [hqg] using
+      · simpa [hqg] using
           (isRealRooted_of_right_factor_combo_posβ
             (f := f) (q := qg) (uR := uR) (α := α) (β := β)
-            hqg_inter hqg_pos hqg_no hroot_lt hβpos hcomb_pos hdeg_pos).2
+            hqg_inter hqg_pos hqg_no hroot_lt hβpos (fun hlin_q =>
+              ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
+                hf.1 hf.2 hno (by lia) hαneg.ne hβpos.ne' (by simp_all)) hdeg_pos).2
 
 /-- Forward direction of Obreschkoff: if `f ≪ g` then all real combinations
 `αf + βg` are real-rooted (or zero). Follows from Wagner addition. -/
