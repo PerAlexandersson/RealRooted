@@ -129,33 +129,14 @@ theorem dividedDifference_mul_X_sub_C :
       ring
   | succ n ih =>
       intro v hv p r
-      rw [dividedDifference_succ (n + 1) v]
-      rw [ih (fun i : Fin (n + 2) => v i.succ)
-        (hv.comp (Fin.succ_injective (n + 2))),
-        ih (fun i : Fin (n + 2) => v i.castSucc)
-          (hv.comp (Fin.castSucc_injective (n + 2)))]
-      rw [dividedDifference_succ (n + 1) v p]
-      rw [dividedDifference_succ n (fun i : Fin (n + 2) => v i.castSucc) p]
-      have hlast : (Fin.last (n + 1)).succ = Fin.last (n + 2) := by
-        apply Fin.ext
-        simp
-      have hmiddle :
-          (fun i : Fin (n + 1) => v i.castSucc.succ) =
-            fun i : Fin (n + 1) => v i.succ.castSucc := by
-        funext i
-        congr 1
-      have hzero : (Fin.castSucc 0 : Fin (n + 3)) = 0 := rfl
-      rw [hlast, hmiddle, hzero]
-      have hden : v (Fin.last (n + 2)) - v 0 ≠ 0 :=
-        sub_ne_zero.mpr (hv.ne (by simp))
-      have htail : v (Fin.last (n + 2)) - v (Fin.succ 0) ≠ 0 := by
-        apply sub_ne_zero.mpr
-        apply hv.ne
-        apply Fin.ne_of_gt
-        change 1 < n + 2
-        exact Nat.lt_of_lt_of_le (by decide) (Nat.le_add_left 2 n)
-      have hinit : v (Fin.last (n + 1)).castSucc - v 0 ≠ 0 :=
-        sub_ne_zero.mpr (hv.ne (by simp))
+      have hne (i j : Fin (n + 3)) (h : i ≠ j) : v i - v j ≠ 0 := sub_ne_zero.mpr (hv.ne h)
+      rw [dividedDifference_succ (n + 1) v, ih (fun i => v i.succ) (hv.comp (Fin.succ_injective _)),
+        ih (fun i => v i.castSucc) (hv.comp (Fin.castSucc_injective _)),
+        dividedDifference_succ (n + 1) v p, dividedDifference_succ n (fun i => v i.castSucc) p]
+      simp only [Fin.succ_last, Fin.succ_castSucc, Fin.castSucc_zero]
+      have hden := hne (Fin.last (n + 2)) 0 (by simp [Fin.ext_iff])
+      have htail := hne (Fin.last (n + 2)) (Fin.succ 0) (by simp [Fin.ext_iff])
+      have hinit := hne (Fin.last (n + 1)).castSucc 0 (by simp [Fin.ext_iff])
       field_simp
       ring
 

@@ -56,42 +56,27 @@ theorem affineNegativePowerCoeff_charpoly_root_data
     ((affineNegativePowerCoeff κ Q B n).IsRoot x ↔ H.charpoly.IsRoot (-x)) ∧
       (affineNegativePowerCoeff κ Q B n).rootMultiplicity x =
         H.charpoly.rootMultiplicity (-x) := by
-  let M := ((weightedDerivativeKernel κ
-    (fun k => (-1 : ℝ) ^ k * PowerSeries.coeff k Q)).submatrix Fin.val Fin.val :
-      Matrix (Fin n) (Fin n) ℝ)
-  let L := ((weightedDerivativeKernel κ (fun k => PowerSeries.coeff k B)).submatrix
-    Fin.val Fin.val : Matrix (Fin n) (Fin n) ℝ)
+  intro M L H
   let A := checkerboard L
-  let H := A⁻¹ * M
-  have hLdet : 0 < L.det :=
-    det_weightedDerivativeKernel_fin_pos_of_coeff_one_pos hκ B hB hB₁ n
-  have hAunit : IsUnit A.det := isUnit_det_checkerboard L hLdet.ne'.isUnit
+  have hAunit : IsUnit A.det := isUnit_det_checkerboard L
+    (det_weightedDerivativeKernel_fin_pos_of_coeff_one_pos hκ B hB hB₁ n).ne'.isUnit
   have hdet := det_weightedDerivativeKernel_affineNegativePowerCoeff κ Q B hQ hB n
   change det (M.map Polynomial.C + (Polynomial.X : ℝ[X]) • A.map Polynomial.C) =
     (n.factorial : ℝ[X]) * affineNegativePowerCoeff κ Q B n at hdet
-  rw [Matrix.det_map_add_X_smul_eq_det_mul_of_mul_eq_one M A A⁻¹
-      (A.mul_nonsing_inv hAunit),
-    Matrix.det_X_smul_one_add_map_eq_C_mul_charpoly_comp_neg_X] at hdet
-  have hpoly : Polynomial.C (n.factorial : ℝ) * affineNegativePowerCoeff κ Q B n =
-      Polynomial.C (A.det * (-1 : ℝ) ^ n) * H.charpoly.comp (-Polynomial.X) := by
-    simpa only [Fintype.card_fin, ← mul_assoc, ← Polynomial.C_mul,
-      Polynomial.C_eq_natCast] using hdet.symm
+  rw [det_map_add_X_smul_eq_det_mul_of_mul_eq_one M A A⁻¹ (A.mul_nonsing_inv hAunit),
+    det_X_smul_one_add_map_eq_C_mul_charpoly_comp_neg_X, ← mul_assoc, ← Polynomial.C_mul,
+    ← Polynomial.C_eq_natCast] at hdet
   have hf : (n.factorial : ℝ) ≠ 0 := by positivity
-  have hc : A.det * (-1 : ℝ) ^ n ≠ 0 :=
-    mul_ne_zero hAunit.ne_zero (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero))
+  have hc : A.det * (-1 : ℝ) ^ Fintype.card (Fin n) ≠ 0 :=
+    mul_ne_zero hAunit.ne_zero (pow_ne_zero _ (by norm_num))
   constructor
-  · have hr : (Polynomial.C (n.factorial : ℝ) *
-        affineNegativePowerCoeff κ Q B n).IsRoot x ↔
-      (Polynomial.C (A.det * (-1 : ℝ) ^ n) *
-        H.charpoly.comp (-Polynomial.X)).IsRoot x := by rw [hpoly]
-    simpa only [Polynomial.IsRoot.def, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_comp, Polynomial.eval_neg, Polynomial.eval_X,
-      mul_eq_zero, hf, hc, false_or] using hr
-  · have hm := congrArg (fun p : ℝ[X] => p.rootMultiplicity x) hpoly
-    rw [Polynomial.rootMultiplicity_C_mul hf,
-      Polynomial.rootMultiplicity_C_mul hc] at hm
-    apply hm.trans
-    simpa using Polynomial.rootMultiplicity_comp_C_mul_X_add_C
+  · simpa only [Polynomial.IsRoot.def, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_comp, Polynomial.eval_neg, Polynomial.eval_X, mul_eq_zero, hf, hc,
+      false_or] using (Iff.of_eq (congrArg (fun p => p.IsRoot x) hdet)).symm
+  · have hm := congrArg (rootMultiplicity x) hdet
+    rw [rootMultiplicity_C_mul hc, rootMultiplicity_C_mul hf] at hm
+    rw [← hm]
+    simpa using rootMultiplicity_comp_C_mul_X_add_C
       H.charpoly (-1) 0 x (isUnit_iff_ne_zero.mpr (by norm_num))
 
 /-- The first superdiagonal of the signed denominator kernel is positive when `Q(0) = 1`. -/

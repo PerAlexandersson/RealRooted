@@ -201,38 +201,26 @@ private theorem basisImage_one_eq_sub (n : ℕ) :
 /-- Consecutive Eulerian-transform binomial rows strictly interlace. -/
 theorem binomial_strictInterl_succ (n : ℕ) :
     StrictInterl (binomial n) (binomial (n + 1)) := by
-  let d := n + 1
-  let p := binomial d
+  let p := binomial (n + 1)
   let g := binomial n
-  let q := basisImage d 1
-  have hdirect : IsInterlacingSeq0NonnegRealRooted (row d) :=
-    (row_reflectionInterlacing d).closedSequence.sublist (by
+  let q := basisImage (n + 1) 1
+  have hdirect : IsInterlacingSeq0NonnegRealRooted (row (n + 1)) :=
+    (row_reflectionInterlacing (n + 1)).closedSequence.sublist (by
       simp [BrandenVecchi.reflectionClosure])
-  let first : Fin (row d).length := ⟨0, by simp [row]⟩
-  let second : Fin (row d).length := ⟨1, by simp [row, d]⟩
+  let first : Fin (row (n + 1)).length := ⟨0, by simp [row]⟩
+  let second : Fin (row (n + 1)).length := ⟨1, by simp [row]⟩
   have hpq : Interl p q := by
     simpa [p, q, first, second, row, basisImage, binomial] using
       hdirect.interlacingSeq0.interl (i := first) (j := second) (by simp [first, second])
-  have hp_pos : HasPosLeadingCoeff p :=
-    hasPosLeadingCoeff_of_monic (binomial_monic d)
-  have hg_pos : HasPosLeadingCoeff g :=
-    hasPosLeadingCoeff_of_monic (binomial_monic n)
-  have hq_pos : HasPosLeadingCoeff q := by
-    have hinput : (X ^ 1 * (1 + X) ^ (d - 1) : ℝ[X]).Monic :=
-      (monic_X.pow 1).mul (one_add_X_monic.pow (d - 1))
-    exact hasPosLeadingCoeff_of_monic
-      (Polynomial.basisTransform_monic_of_monic
-        (B := image) image_natDegree image_monic hinput)
-  have hp_ne : p ≠ 0 := hp_pos.ne_zero
-  have hq_ne : q ≠ 0 := hq_pos.ne_zero
-  have hpq_strict : StrictInterl p q := hpq.toStrictInterl_of_ne hp_ne hq_ne
-  have hall_pq : AllComboRealRooted p q :=
-    allComboRealRooted_of_strictInterl hpq_strict
-  have hq_eq : q = p - g := by
-    simp only [q, p, g, d]
-    exact basisImage_one_eq_sub n
+  have hp_pos : HasPosLeadingCoeff p := hasPosLeadingCoeff_of_monic (binomial_monic _)
+  have hg_pos : HasPosLeadingCoeff g := hasPosLeadingCoeff_of_monic (binomial_monic _)
+  have hq_pos : HasPosLeadingCoeff q := hasPosLeadingCoeff_of_monic
+    (Polynomial.basisTransform_monic_of_monic (B := image) image_natDegree image_monic
+      ((monic_X.pow 1).mul (one_add_X_monic.pow n)))
+  have hpq_strict := hpq.toStrictInterl_of_ne hp_pos.ne_zero hq_pos.ne_zero
+  have hq_eq : q = p - g := basisImage_one_eq_sub n
   have hall_pg : AllComboRealRooted p g := by
-    apply hall_pq.linear_recombination
+    apply (allComboRealRooted_of_strictInterl hpq_strict).linear_recombination
         (f := p) (g := q) (a := 1) (b := 0) (c := 1) (d := -1)
     · simp
     · rw [hq_eq]
@@ -245,10 +233,7 @@ theorem binomial_strictInterl_succ (n : ℕ) :
     unfold wronskian
     simp only [derivative_sub]
     ring_nf
-  have hstrict :=
-    strictInterl_of_allComboRealRooted_of_wronskian_nonneg
-      hp_pos hg_pos hall_pg hW
-  simpa [p, g, d] using hstrict
+  exact strictInterl_of_allComboRealRooted_of_wronskian_nonneg hp_pos hg_pos hall_pg hW
 
 /-- The order-two update in the downstream A046802 presentation. -/
 def nextRow (n : ℕ) (p q : ℝ[X]) : ℝ[X] :=

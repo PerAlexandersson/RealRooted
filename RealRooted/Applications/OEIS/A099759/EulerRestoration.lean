@@ -108,36 +108,22 @@ private theorem endpointRow_negative_witness {n : ℕ} (hn : 8 ≤ n) {c : ℝ}
     have hb := (interiorRow_low_coefficient_invariant (n := n + 2) (by lia)).1
     have hn' : (8 : ℝ) ≤ n := by exact_mod_cast hn
     push_cast at hb
-    apply (div_lt_iff₀ ha).mpr
-    linarith
-  have hs1 : s ≤ 1 := by linarith
-  have hsplit := (interiorRow_roots (n := n + 2) (by lia)).1
-  have hprod := interiorRow_mul_eval_neg_ge (n := n + 2) (by lia) hsplit hs0.le
+    exact (div_lt_iff₀ ha).mpr (by linarith)
+  have hprod := interiorRow_mul_eval_neg_ge (n := n + 2) (by lia)
+    (interiorRow_roots (n := n + 2) (by lia)).1 hs0.le
     (show s * (interiorRow (n + 2)).coeff 0 ≤ 21 / 5 by rw [hsa]; norm_num)
   rw [hsa] at hprod
-  have hpow : s ^ (n + 2) ≤ s := by
-    rw [show n + 2 = (n + 1) + 1 by lia, pow_succ]
-    exact (mul_le_mul_of_nonneg_right (pow_le_one₀ hs0.le hs1) hs0.le).trans_eq
-      (one_mul s)
-  have hendpoint : c * (1 + (-s) ^ (n + 2)) ≤ 1 + s := by
-    have hab := le_abs_self (1 + (-s) ^ (n + 2))
-    have hb := abs_add_le (1 : ℝ) ((-s) ^ (n + 2))
-    rw [abs_one, abs_pow, abs_neg, abs_of_pos hs0] at hb
-    have hmul := mul_le_mul_of_nonneg_left (hab.trans hb) hc.le
-    have hlast := mul_le_mul_of_nonneg_right hc1
-      (by positivity : 0 ≤ 1 + s ^ (n + 2))
-    linarith
+  have hpow := pow_le_of_le_one hs0.le (by linarith) (by lia : n + 2 ≠ 0)
+  have hneg : (-s) ^ (n + 2) ≤ s ^ (n + 2) :=
+    (le_abs_self _).trans (by rw [abs_pow, abs_neg, abs_of_pos hs0])
   refine ⟨s, hs0, ?_, ?_⟩
   · change (X * interiorRow (n + 2) + C c * (1 + X ^ (n + 2))).eval (-s) < 0
     simp only [eval_add, eval_mul, eval_C, eval_X, eval_one, eval_pow]
-    linarith
+    nlinarith [pow_nonneg hs0.le (n + 2)]
   · have hsle : s ≤ 2 / (interiorRow n).coeff 0 := by
-      have ha0 := (interiorRow_coefficient_bounds hn).1
-      have ha1 := (interiorRow_coefficient_bounds (n := n + 1) (by lia)).1
-      have hgrow := (interiorRow_coefficient_bounds hn).2.2.1
-      have hgrow' := (interiorRow_coefficient_bounds (n := n + 1) (by lia)).2.2.1
-      apply (div_le_div_iff₀ ha ha0).mpr
-      nlinarith only [hgrow, hgrow', ha1]
+      obtain ⟨ha0, -, hgrow, -⟩ := interiorRow_coefficient_bounds hn
+      obtain ⟨ha1, -, hgrow', -⟩ := interiorRow_coefficient_bounds (n := n + 1) (by lia)
+      exact (div_le_div_iff₀ ha ha0).mpr (by nlinarith only [hgrow, hgrow', ha1])
     intro r hr
     have hrneg := (interiorRow_interlacing hn).2.2.2.1 r hr
     by_contra! hcon
@@ -145,7 +131,7 @@ private theorem endpointRow_negative_witness {n : ℕ} (hn : 8 ≤ n) {c : ℝ}
       (interiorRow_interlacing hn).1.2.1.2 (neg_pos.mpr hrneg)
       (show -r ≤ 2 / (interiorRow n).coeff 0 by linarith)
     rw [neg_neg, hr.eq_zero] at he
-    exact lt_irrefl 0 he
+    exact he.false
 
 /-- From rank ten, every common endpoint weight in `(0,1]` gives distinct negative roots. -/
 theorem endpointRow_high_roots {n : ℕ} (hn : 8 ≤ n) {c : ℝ}

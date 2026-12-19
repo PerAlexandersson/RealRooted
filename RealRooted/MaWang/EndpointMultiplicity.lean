@@ -189,8 +189,6 @@ theorem endpointStep_rootMultiplicity {c a b : ℝ} {p : ℝ[X]}
       then p.rootMultiplicity (-c) + 1 else p.rootMultiplicity (-c) := by
   let m := p.rootMultiplicity (-c)
   let q := p /ₘ (X + C c) ^ m
-  let H := ((C a + C (m : ℝ)) * X + C b) * q +
-    X * (X + C c) * q.derivative
   have hfactor : (X + C c) ^ m * q = p := by
     dsimp [q, m]
     rw [endpointFactor_eq]
@@ -199,38 +197,24 @@ theorem endpointStep_rootMultiplicity {c a b : ℝ} {p : ℝ[X]}
     dsimp [q, m]
     rw [endpointFactor_eq]
     exact eval_divByMonic_pow_rootMultiplicity_ne_zero (-c) hp.ne_zero
-  have hq : q ≠ 0 := fun hq => hqeval (by rw [hq, eval_zero])
-  have hFfactor : endpointStep c a b p = (X + C c) ^ m * H := by
-    dsimp [H]
-    exact endpointStep_factorization c a b p q m hfactor
-  have hFne : endpointStep c a b p ≠ 0 :=
-    (endpointStep_natDegree_eq_and_leadingCoeff_pos (c := c) (b := b) ha hp).2.ne_zero
-  have hH : H ≠ 0 := by
-    intro hzero
-    apply hFne
-    rw [hFfactor, hzero, mul_zero]
-  have hmult : (endpointStep c a b p).rootMultiplicity (-c) =
-      m + H.rootMultiplicity (-c) := by
-    rw [hFfactor, endpointFactor_eq,
-      rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) hH),
+  have hHeval := endpointCofactor_eval c a b q m
+  have hH := endpointStep_factorization c a b p q m hfactor
+  have hFne := (endpointStep_natDegree_eq_and_leadingCoeff_pos (c := c) (b := b) ha hp).2.ne_zero
+  generalize ((C a + C (m : ℝ)) * X + C b) * q + X * (X + C c) * q.derivative = H at *
+  have hH0 : H ≠ 0 := fun hz => hFne (by rw [hH, hz, mul_zero])
+  have hmult : (endpointStep c a b p).rootMultiplicity (-c) = m + H.rootMultiplicity (-c) := by
+    rw [hH, endpointFactor_eq, rootMultiplicity_mul
+      (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) hH0),
       rootMultiplicity_X_sub_C_pow]
-  have hinter := endpointStep_strictInterl (b := b) ha hp hs hroots
-  have hupper : (endpointStep c a b p).rootMultiplicity (-c) ≤ m + 1 := by
-    have hbound := (hinter.rootMultiplicity_bounds (-c)).2
-    dsimp [m]
-    lia
-  have hHeval : H.eval (-c) = (b - c * (a + m)) * q.eval (-c) := by
-    dsimp [H]
-    exact endpointCofactor_eval c a b q m
+  have hbound := ((endpointStep_strictInterl (b := b) ha hp hs hroots).rootMultiplicity_bounds
+    (-c)).2
   split_ifs with heq
-  · have hHroot : H.IsRoot (-c) := by rw [Polynomial.IsRoot.def, hHeval, heq, sub_self, zero_mul]
-    have hpos : 0 < H.rootMultiplicity (-c) := (rootMultiplicity_pos hH).2 hHroot
+  · have hpos : 0 < H.rootMultiplicity (-c) := (rootMultiplicity_pos hH0).2
+      (by rw [IsRoot.def, hHeval, heq, sub_self, zero_mul])
     lia
-  · have hscalar : b - c * (a + m) ≠ 0 := sub_ne_zero.mpr heq
-    have hHnotroot : ¬H.IsRoot (-c) := by
-      rw [Polynomial.IsRoot.def, hHeval]
-      exact mul_ne_zero hscalar hqeval
-    rw [hmult, rootMultiplicity_eq_zero hHnotroot, add_zero]
+  · rw [hmult, rootMultiplicity_eq_zero, add_zero]
+    rw [IsRoot.def, hHeval]
+    exact mul_ne_zero (sub_ne_zero.mpr heq) hqeval
 
 /-- The endpoint step has no root below `-c` exactly up to the affine
 multiplicity threshold. -/
