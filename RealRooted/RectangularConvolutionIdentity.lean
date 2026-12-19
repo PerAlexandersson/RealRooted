@@ -34,51 +34,12 @@ private theorem triangle_reindex
     (Finset.range (n + 1))
     (fun x => if x.1 ≤ x.2 then F x.1 x.2 else 0)]
   rw [← Finset.sum_filter, Finset.sum_sigma']
-  apply Finset.sum_bij
-      (fun x _ => ⟨n - x.2 + x.1, n - x.2⟩)
+  refine Finset.sum_nbij' (fun x => ⟨n - x.2 + x.1, n - x.2⟩) (fun y => (y.1 - y.2, n - y.2))
+    ?_ ?_ ?_ ?_ ?_ <;>
   · intro x hx
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hx
-    rw [Finset.mem_sigma]
-    simp only [Finset.mem_range]
-    have hx2le : x.2 ≤ n := by lia
-    have hcancel := Nat.sub_add_cancel hx2le
-    constructor <;> lia
-  · intro x₁ hx₁ x₂ hx₂ heq
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hx₁ hx₂
-    have hfst := congrArg Sigma.fst heq
-    have hsnd := congrArg (fun z => z.2) heq
-    have hx₁le : x₁.2 ≤ n := by lia
-    have hx₂le : x₂.2 ≤ n := by lia
-    have hcancel₁ := Nat.sub_add_cancel hx₁le
-    have hcancel₂ := Nat.sub_add_cancel hx₂le
-    apply Prod.ext
-    · dsimp at hfst hsnd
-      lia
-    · dsimp at hsnd
-      lia
-  · intro y hy
-    rw [Finset.mem_sigma] at hy
-    rcases y with ⟨K, a⟩
-    simp only [Finset.mem_range] at hy
-    let x : ℕ × ℕ := (K - a, n - a)
-    have haK : a ≤ K := Nat.lt_succ_iff.mp hy.2
-    have hKn : K ≤ n := Nat.lt_succ_iff.mp hy.1
-    have han : a ≤ n := haK.trans hKn
-    refine ⟨x, ?_, ?_⟩
-    · rw [Finset.mem_filter, Finset.mem_product]
-      simp only [Finset.mem_range, x]
-      constructor
-      · constructor <;> lia
-      · lia
-    · apply Sigma.ext
-      · dsimp [x]
-        rw [Nat.sub_sub_self han]
-        lia
-      · simp [x, Nat.sub_sub_self han]
-  · intro x hx
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hx
-    have hx2le : x.2 ≤ n := by lia
-    simp [Nat.sub_sub_self hx2le]
+    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_sigma] at hx ⊢
+    have hle : x.2 ≤ n := by lia
+    first | lia | (simp only [Sigma.ext_iff, heq_eq_eq]; lia) | simp [Nat.sub_sub_self hle]
 
 private theorem rectangularDifferentialTerm
     (m n i k : ℕ) (hi : i ≤ k) (a b : ℂ) :

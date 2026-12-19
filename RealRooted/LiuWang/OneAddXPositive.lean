@@ -32,53 +32,23 @@ theorem natDegree_of_one_add_X_positive_coeff
     (ha : a ≠ 0)
     (n : ℕ) :
     (P n).natDegree = n := by
-  have hcoeff_succ (n k : ℕ) :
-      AddMonoidAlgebra.coeff (P (n + 2)) (k + 1) =
-        AddMonoidAlgebra.coeff (P (n + 1)) (k + 1)
-          + AddMonoidAlgebra.coeff (P (n + 1)) k + c n * AddMonoidAlgebra.coeff (P n) k := by
-    rw [hrec n]
-    have hsplit :
-        (1 + X) * P (n + 1) + (C (c n) * X) * P n =
-          P (n + 1) + X * P (n + 1) + C (c n) * (X * P n) := by
-      ring
-    simp_all
-  have habove : ∀ n N : ℕ, n < N → AddMonoidAlgebra.coeff (P n) N = 0 := by
+  have hP : ∀ n, (P n).natDegree = n ∧ (P (n + 1)).natDegree = n + 1 := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-        intro N hN
-        match n with
-        | 0 =>
-            rw [h0, coeff_one]
-            grind
-        | 1 =>
-            rcases N with _ | k
-            · simp at hN
-            · rcases k with _ | k
-              · simp at hN
-              · simp_all
-        | k + 2 =>
-            rcases N with _ | j
-            · lia
-            · rw [hcoeff_succ]
-              grind
-  have htop : ∀ n : ℕ, AddMonoidAlgebra.coeff (P n) n ≠ 0 := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-        match n with
-        | 0 =>
-            simp_all
-        | 1 =>
-            rw [h1]
-            change AddMonoidAlgebra.coeff (1 + C a * X) 1 ≠ 0
-            rw [coeff_add, coeff_one, coeff_C_mul, coeff_X]
-            grind
-        | k + 2 =>
-            simp_all
-  exact natDegree_eq_of_le_of_coeff_ne_zero
-    (natDegree_le_iff_coeff_eq_zero.mpr (fun N hN ↦ habove n N hN))
-    (htop n)
+    induction n with
+    | zero => exact ⟨by simp [h0], by rw [h1]; compute_degree!⟩
+    | succ n ih =>
+      refine ⟨ih.2, ?_⟩
+      have hne : P (n + 1) ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
+      have hmul : ((1 + X) * P (n + 1)).natDegree = n + 2 := by
+        have h1X : (1 + X : ℝ[X]).natDegree = 1 := by compute_degree!
+        rw [natDegree_mul (ne_zero_of_natDegree_gt (n := 0) (by lia)) hne, ih.2, h1X]
+        lia
+      have hlt : (C (c n) * X * P n).natDegree < n + 2 := by
+        have : (C (c n) * X).natDegree ≤ 1 := by compute_degree
+        have := natDegree_mul_le (p := C (c n) * X) (q := P n)
+        lia
+      rw [hrec, natDegree_add_eq_left_of_natDegree_lt (by lia), hmul]
+  exact (hP n).1
 
 theorem interlaces_of_one_add_X_positive_coeff_with_base
     (P : ℕ → ℝ[X]) (c : ℕ → ℝ)

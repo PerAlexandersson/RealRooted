@@ -76,25 +76,14 @@ theorem sum_sq_sharp (u : K) (hu : 0 < u) (r N : ℕ)
         ≤ (u / (u + 2)) ^ (r + 2)
             * ((u + 2) / ((u + 2) + 4 * (k : K))) ^ (r + 2) := by
     intro k _
-    have hk : (0 : K) ≤ (k : K) := Nat.cast_nonneg k
-    have hden : (u + 2) + 4 * (k : K)
-        ≤ u + ((k : K) + 1) * ((k : K) + 2) := by
-      rcases Nat.eq_zero_or_pos k with rfl | hkpos
-      · norm_num
-      · have h1 : (1 : K) ≤ (k : K) := by exact_mod_cast hkpos
-        nlinarith [h1]
-    have hd1 : (0 : K) < (u + 2) + 4 * (k : K) := by linarith
-    have hstep : u / (u + ((k : K) + 1) * ((k : K) + 2))
-        ≤ u / ((u + 2) + 4 * (k : K)) :=
-      div_le_div_of_nonneg_left hu.le hd1 hden
-    have hnn : (0 : K) ≤ u / (u + ((k : K) + 1) * ((k : K) + 2)) := by
-      have : (0 : K) < u + ((k : K) + 1) * ((k : K) + 2) := by linarith [hk]
-      positivity
-    refine le_trans (pow_le_pow_left₀ hnn hstep _) (le_of_eq ?_)
+    have hk : (k : K) ≤ (k : K) ^ 2 := by exact_mod_cast Nat.le_self_pow two_ne_zero k
+    have hd : (u + 2) + 4 * (k : K) ≤ u + ((k : K) + 1) * ((k : K) + 2) := by nlinarith
     rw [← mul_pow]
-    congr 1
-    field_simp
-  refine le_trans (Finset.sum_le_sum hterm) ?_
+    refine pow_le_pow_left₀ (by positivity) ?_ _
+    calc _ ≤ u / ((u + 2) + 4 * (k : K)) :=
+          div_le_div_of_nonneg_left hu.le (by positivity) hd
+      _ = _ := by field_simp
+  refine (Finset.sum_le_sum hterm).trans ?_
   rw [← Finset.mul_sum]
   have hgeo : ∑ k ∈ range N,
       ((u + 2) / ((u + 2) + 4 * (k : K))) ^ (r + 2) ≤ 2 := by
@@ -102,24 +91,12 @@ theorem sum_sq_sharp (u : K) (hu : 0 < u) (r N : ℕ)
     | zero => simp
     | succ M =>
         rw [Finset.sum_range_succ']
-        have h0 : ((u + 2) / ((u + 2) + 4 * ((0 : ℕ) : K))) ^ (r + 2) = 1 := by
-          norm_num
-          rw [div_self (ne_of_gt hvpos), one_pow]
-        rw [h0]
-        have hrest : ∑ k ∈ range M,
-            ((u + 2) / ((u + 2) + 4 * (((k : ℕ) + 1 : ℕ) : K))) ^ (r + 2)
-              ≤ (u + 2) / (4 * ((r : K) + 1)) := by
-          have h := sum_le_w (u + 2) 4 hvpos (by norm_num) r M
-          refine le_trans (le_of_eq (Finset.sum_congr rfl (fun k _ => ?_))) h
-          push_cast
-          ring_nf
+        have h := sum_le_w (u + 2) 4 hvpos (by norm_num) r M
         have hle1 : (u + 2) / (4 * ((r : K) + 1)) ≤ 1 := by rwa [div_le_one (by positivity)]
+        simp only [Nat.cast_zero, mul_zero, add_zero, div_self hvpos.ne', one_pow]
+        push_cast
         linarith
-  have hbase : (0 : K) ≤ (u / (u + 2)) ^ (r + 2) := by positivity
-  calc
-    (u / (u + 2)) ^ (r + 2)
-        * ∑ k ∈ range N, ((u + 2) / ((u + 2) + 4 * (k : K))) ^ (r + 2)
-      ≤ (u / (u + 2)) ^ (r + 2) * 2 := mul_le_mul_of_nonneg_left hgeo hbase
-    _ = 2 * (u / (u + 2)) ^ (r + 2) := by ring
+  rw [mul_comm]
+  exact mul_le_mul_of_nonneg_right hgeo (by positivity)
 
 end RealRooted.Analysis.PowerTail

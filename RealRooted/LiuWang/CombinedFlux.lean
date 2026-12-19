@@ -221,35 +221,18 @@ theorem strictInterl_derivative_lag_of_combined_flux
       (by simpa [hder_zero] using hdeg_lo)
       (by simpa [hder_zero] using hdeg_hi)
     simpa [hder_zero] using hsingle
-  · have hdeg_pos : 1 ≤ f.natDegree := by lia
-    have hder : StrictInterl f.derivative f :=
-      (interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf hf_pos hdeg_pos).toStrictInterl
-    have hder_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative hdeg0
-    let g₂ : Fin 2 → ℝ[X] := fun i ↦ if i = 0 then f.derivative else g
-    let b₂ : Fin 2 → ℝ[X] := fun i ↦ if i = 0 then v else w
-    have hsum : u * f + ∑ i ∈ (Finset.univ : Finset (Fin 2)), b₂ i * g₂ i =
+  · have hder : StrictInterl f.derivative f :=
+      (interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf hf_pos (by lia)).toStrictInterl
+    have hsum : u * f + ∑ i, ![v, w] i * ![f.derivative, g] i =
         u * f + v * f.derivative + w * g := by
-      simp [g₂, b₂, Fin.sum_univ_two]
-      ring
+      simp [Fin.sum_univ_two, add_assoc]
     have hstep := strictInterl_mul_add_sum_mul_of_combined_flux_of_pos hf_pos hf
-      (s := (Finset.univ : Finset (Fin 2))) (b := b₂) (g := g₂)
-      (fun i hi ↦ by
-        fin_cases i
-        · simpa [g₂] using hder
-        · simpa [g₂] using hgf)
-      (fun i hi ↦ by
-        fin_cases i
-        · simpa [g₂] using hder_pos
-        · simpa [g₂] using hg_pos)
-      (fun r hr ↦ by
-        simpa [b₂, g₂, Fin.sum_univ_two, eval_add, eval_mul, add_mul] using hflux r hr)
-      (fun i hi r hr hm ↦ by
-        fin_cases i
-        · simpa [b₂] using hv_repeated r hr hm
-        · simpa [b₂] using hw_repeated r hr hm)
-      (by rw [hsum]; exact hF_pos)
-      (by rw [hsum]; exact hdeg_lo)
-      (by rw [hsum]; exact hdeg_hi)
+      (s := Finset.univ) (b := ![v, w]) (g := ![f.derivative, g])
+      (by simpa [Fin.forall_fin_two] using ⟨hder, hgf⟩)
+      (by simpa [Fin.forall_fin_two] using ⟨hf_pos.derivative hdeg0, hg_pos⟩)
+      (fun r hr ↦ by simpa [Fin.sum_univ_two, add_mul] using hflux r hr)
+      (by simpa [Fin.forall_fin_two] using ⟨hv_repeated, hw_repeated⟩)
+      (hsum ▸ hF_pos) (hsum ▸ hdeg_lo) (hsum ▸ hdeg_hi)
     rwa [hsum] at hstep
 
 end RealRooted.LiuWang

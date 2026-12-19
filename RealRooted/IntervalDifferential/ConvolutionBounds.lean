@@ -170,50 +170,37 @@ theorem sum_euler_tail_bound (t e S : ℕ → ℚ)
   have hfirst : (N : ℚ) * (∑ n ∈ Ico N M, e n) ≤
       ∑ n ∈ Ico N M, ∑ j ∈ range n, t (n - j) * e j := by
     rw [mul_sum]
-    apply sum_le_sum
-    intro n hn
-    have hnn := mem_Ico.mp hn
-    exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hnn.1) (he n)).trans
-      (hrec n (by lia))
-  have hpad n (hn : n ∈ Ico N M) :
-      (∑ j ∈ range n, t (n - j) * e j) =
-        ∑ j ∈ range M, if j < n then t (n - j) * e j else 0 := by
-    rw [← sum_filter]
-    congr 1
-    ext j
-    have hnn := mem_Ico.mp hn
-    simp only [mem_filter, mem_range]
-    lia
+    refine sum_le_sum fun n hn => (mul_le_mul_of_nonneg_right ?_ (he n)).trans
+      (hrec n (by simp only [mem_Ico] at hn; lia))
+    exact_mod_cast (mem_Ico.mp hn).1
   have hrect : (∑ n ∈ Ico N M, ∑ j ∈ range n, t (n - j) * e j) =
       ∑ j ∈ range M, e j * (∑ n ∈ Ico N M, if j < n then t (n - j) else 0) := by
     calc
-      _ = ∑ n ∈ Ico N M, ∑ j ∈ range M, if j < n then t (n - j) * e j else 0 :=
-        sum_congr rfl hpad
+      _ = ∑ n ∈ Ico N M, ∑ j ∈ range M, if j < n then t (n - j) * e j else 0 := by
+        refine sum_congr rfl fun n hn => ?_
+        rw [← sum_filter]
+        congr 1
+        ext j
+        simp only [mem_Ico, mem_filter, mem_range] at hn ⊢
+        lia
       _ = ∑ j ∈ range M, ∑ n ∈ Ico N M, if j < n then t (n - j) * e j else 0 := sum_comm
-      _ = _ := by
-        apply sum_congr rfl
-        intro j _
+      _ = _ := sum_congr rfl fun j _ => by
         rw [mul_sum]
-        exact sum_congr rfl (fun n _ => by split_ifs <;> ring)
+        exact sum_congr rfl fun n _ => by split_ifs <;> ring
   rw [hrect] at hfirst
   have hbound : (∑ j ∈ range M, e j * (∑ n ∈ Ico N M, if j < n then t (n - j) else 0)) ≤
       ∑ j ∈ range M, e j * S (if j < N then N - j else 1) := by
-    apply sum_le_sum
-    intro j hj
+    refine sum_le_sum fun j hj => ?_
     rw [shifted_tail t (mem_range.mp hj)]
     have hl : max N (j + 1) - j = if j < N then N - j else 1 := by split_ifs <;> lia
     rw [hl]
-    apply mul_le_mul_of_nonneg_left _ (he j)
+    refine mul_le_mul_of_nonneg_left ?_ (he j)
     apply hS <;> split_ifs <;> lia
   have hsplit : (∑ j ∈ range M, e j * S (if j < N then N - j else 1)) =
       (∑ j ∈ range N, e j * S (N - j)) + S 1 * ∑ j ∈ Ico N M, e j := by
     rw [← sum_range_add_sum_Ico _ hNM, mul_sum]
-    congr 1
-    · exact sum_congr rfl (fun j hj => by rw [ite_eq_left (mem_range.mp hj)])
-    · exact sum_congr rfl (fun j hj => by
-        rw [ite_eq_right (by have := mem_Ico.mp hj; lia)]
-        ring)
-  rw [hsplit] at hbound
-  nlinarith
+    congr 1 <;> refine sum_congr rfl fun j hj => ?_ <;> simp only [mem_range, mem_Ico] at hj <;>
+      split_ifs <;> first | lia | ring
+  linarith
 
 end RealRooted.IntervalDifferential

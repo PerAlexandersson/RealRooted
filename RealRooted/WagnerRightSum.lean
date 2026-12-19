@@ -313,7 +313,7 @@ private theorem exists_sum_root_lt_of_same_degree_alternates {f g h : ℝ[X]}
     exact ⟨c, fin c (hcf.trans hs₁f_le) hc, hc⟩
 
 /-- Wagner's right-sum argument for three positive equal degrees. -/
-private lemma strictInterl_add_of_right_same_same_pos {f g h : ℝ[X]}
+private theorem strictInterl_add_of_right_same_same_pos {f g h : ℝ[X]}
     (hfh : StrictInterl f h) (hgh : StrictInterl g h)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hno : ∀ r : ℝ, h.IsRoot r → ¬ (f + g).IsRoot r)
@@ -323,28 +323,16 @@ private lemma strictInterl_add_of_right_same_same_pos {f g h : ℝ[X]}
     hfh.exists_listAlternates_of_natDegree_eq hfdeg
   obtain ⟨ss_g, rs_g, hss_g_sorted, hrs_g_sorted, hss_g_eq, hrs_g_eq, halt_g⟩ :=
     hgh.exists_listAlternates_of_natDegree_eq hgdeg
-  have hrs_eq' : rs = rs_g := by
-    apply List.Perm.eq_of_pairwise' hrs_sorted hrs_g_sorted
-    exact Multiset.coe_eq_coe.mp (hrs_eq.trans hrs_g_eq.symm)
-  subst rs_g
+  obtain rfl : rs = rs_g := List.Perm.eq_of_pairwise' hrs_sorted hrs_g_sorted
+    (Multiset.coe_eq_coe.mp (hrs_eq.trans hrs_g_eq.symm))
   have hrs_len := hfh.2.1.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
   have hsf_len := hfh.1.2.length_eq_natDegree_of_coe_eq_roots hss_f_eq
   have hsg_len := hgh.1.2.length_eq_natDegree_of_coe_eq_roots hss_g_eq
-  obtain ⟨r₁, rest_rs, rfl⟩ : ∃ a l, rs = a :: l := by
-    cases rs with
-    | nil => simp at hrs_len; lia
-    | cons r rs => exact ⟨r, rs, rfl⟩
-  obtain ⟨s₁f, rest_f, rfl⟩ : ∃ a l, ss_f = a :: l := by
-    cases ss_f with
-    | nil => simp at hsf_len; lia
-    | cons s ss => exact ⟨s, ss, rfl⟩
-  obtain ⟨s₁g, rest_g, rfl⟩ : ∃ a l, ss_g = a :: l := by
-    cases ss_g with
-    | nil => simp at hsg_len; lia
-    | cons s ss => exact ⟨s, ss, rfl⟩
+  obtain ⟨r₁, rest_rs, rfl⟩ := List.exists_cons_of_length_pos (show 0 < rs.length by lia)
+  obtain ⟨s₁f, rest_f, rfl⟩ := List.exists_cons_of_length_pos (show 0 < ss_f.length by lia)
+  obtain ⟨s₁g, rest_g, rfl⟩ := List.exists_cons_of_length_pos (show 0 < ss_g.length by lia)
   simp only [List.length_cons] at hrs_len hsf_len hsg_len
-  obtain ⟨hs₁f_le, hint_f⟩ := halt_f
-  obtain ⟨hs₁g_le, hint_g⟩ := halt_g
+  obtain ⟨⟨hs₁f_le, hint_f⟩, hs₁g_le, hint_g⟩ := And.intro halt_f halt_g
   obtain ⟨c, hc_lt, hc_root⟩ := exists_sum_root_lt_of_same_degree_alternates
     hfh hgh hf_pos hg_pos hno hrs_eq hss_f_eq hss_g_eq (by lia)
     hs₁f_le hint_f hs₁g_le hint_g
@@ -360,8 +348,8 @@ private lemma strictInterl_add_of_right_same_same_pos {f g h : ℝ[X]}
     ⟨fun w hw => hc_lt.trans_le (listInterlaces_all_ge us rest_rs r₁ hus_int w hw), hus_pw⟩
   have hfg_deg := natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff
     (hfdeg.trans hgdeg.symm) hf_pos hg_pos
-  have hfg_ne :=
-    add_ne_zero_of_same_natDegree_of_posLeadingCoeff (hfdeg.trans hgdeg.symm) hf_pos hg_pos
+  have hfg_ne := add_ne_zero_of_same_natDegree_of_posLeadingCoeff
+    (hfdeg.trans hgdeg.symm) hf_pos hg_pos
   obtain ⟨hroots_eq, hfg_splits⟩ := roots_eq_and_splits_of_pairwise_roots
     hfg_ne hpw (fun u hu => (List.mem_cons.mp hu).elim (· ▸ hc_root) (hus_root u))
     (by simp only [List.length_cons]; lia)
