@@ -1782,64 +1782,51 @@ private lemma Ypoly_last_eval (n : ℕ) (hn : 1 ≤ n) (w : ℝ) : (Ypoly n (n-1
 
 /-- Backward uniqueness: at a zero `u ≠ 0` of `R_{n,n}`, the remainders are proportional to
 the `Y_{n,k}`. -/
-private lemma Rpoly_eq_Y_ratio (n : ℕ) (hn : 2 ≤ n) (u : ℝ) (hu : u ≠ 0)
+private theorem Rpoly_eq_Y_ratio (n : ℕ) (hn : 2 ≤ n) (u : ℝ) (hu : u ≠ 0)
     (hR : (Rpoly n n).eval u = 0) :
     (Ypoly n 0).eval u ≠ 0 ∧
       ∀ k ≤ n, (Rpoly n k).eval u = (Ypoly n k).eval u / (Ypoly n 0).eval u := by
   set r : ℕ → ℝ := fun k => (Rpoly n k).eval u
   set y : ℕ → ℝ := fun k => (Ypoly n k).eval u
   set D : ℕ → ℝ := fun k => r k * y (n-1) - y k * r (n-1)
-  have hyn : y n = 0 := by simp [y, Ypoly, Qpoly]
   have hD : ∀ t, t ≤ n - 1 → D (n - 1 - t) = 0 ∧ D (n - t) = 0 := by
     intro t ht
     induction t with
     | zero =>
-      refine ⟨by simp only [D, Nat.sub_zero]; ring, ?_⟩
-      simp only [D, Nat.sub_zero]
-      rw [show r n = 0 from hR, hyn]; ring
+      have hyn : y n = 0 := by simp [y, Ypoly, Qpoly]
+      simp only [D, Nat.sub_zero, show r n = 0 from hR, hyn]
+      exact ⟨by ring, by ring⟩
     | succ t ih =>
       obtain ⟨h1, h2⟩ := ih (by lia)
       refine ⟨?_, by simpa [show n - (t + 1) = n - 1 - t by lia] using h1⟩
-      -- recurrence at `k = n - 1 - t`
       set k := n - 1 - t with hk
-      have hk1 : 1 ≤ k := by lia
       have hkn : k < n := by lia
-      have er := Rpoly_rec_eval n k hk1 hkn u
-      have ey := Ypoly_rec_eval n k hk1 hkn u hu
-      have hD1 : D (k+1) = 0 := by rw [show k + 1 = n - t by lia]; exact h2
-      have hrec : ((n:ℝ) - k) * u * D (k-1) =
-          ((2 * (n:ℝ) - k + 3) * u - k - 2) * D k - ((n:ℝ) - k + 1) * D (k+1) := by
-        simp only [D, r, y]
-        linear_combination (Polynomial.eval u (Ypoly n (n-1))) * er
-          - (Polynomial.eval u (Rpoly n (n-1))) * ey
-      rw [h1, hD1] at hrec
+      have er := Rpoly_rec_eval n k (by lia) hkn u
+      have ey := Ypoly_rec_eval n k (by lia) hkn u hu
+      have h3 : D (k + 1) = 0 := by rw [show k + 1 = n - t by lia]; exact h2
       have hnk : ((n : ℝ) - k) * u ≠ 0 :=
         mul_ne_zero (sub_ne_zero.mpr (by exact_mod_cast hkn.ne')) hu
       rw [show n - 1 - (t + 1) = k - 1 by lia]
-      have : ((n:ℝ) - k) * u * D (k-1) = 0 := by rw [hrec]; ring
-      exact (mul_eq_zero.1 this).resolve_left hnk
-  have hyl : y (n-1) = u ^ (n-1) := Ypoly_last_eval n (by lia) u
-  have hyl0 : y (n-1) ≠ 0 := by rw [hyl]; exact pow_ne_zero _ hu
-  have hD0 : D 0 = 0 := by simpa using (hD (n - 1) le_rfl).1
+      refine (mul_eq_zero.1 (?_ : ((n : ℝ) - k) * u * D (k - 1) = 0)).resolve_left hnk
+      simp only [D, r, y] at h1 h3 ⊢
+      linear_combination ((2 * (n : ℝ) - k + 3) * u - k - 2) * h1 - ((n : ℝ) - k + 1) * h3
+        + (Polynomial.eval u (Ypoly n (n-1))) * er - (Polynomial.eval u (Rpoly n (n-1))) * ey
+  have hyl0 : y (n-1) ≠ 0 := by
+    rw [show y (n-1) = u ^ (n-1) from Ypoly_last_eval n (by lia) u]; exact pow_ne_zero _ hu
   have hr0 : r 0 = 1 := by simp [r, Rpoly_zero]
-  have hy0 : y 0 ≠ 0 := by
-    intro h0
-    simp only [D, hr0, h0] at hD0
-    exact hyl0 (by linarith)
+  have hD0 := (hD (n - 1) le_rfl).1
+  simp only [Nat.sub_self, D, hr0] at hD0
+  have hy0 : y 0 ≠ 0 := fun h0 => hyl0 (by simpa [h0] using hD0)
   refine ⟨hy0, fun k hk => ?_⟩
   have hDk : D k = 0 := by
     rcases Nat.eq_or_lt_of_le hk with rfl | hk'
     · simpa using (hD 0 (by lia)).2
     · simpa [show n - 1 - (n - 1 - k) = k by lia] using (hD (n - 1 - k) (by lia)).1
-  have hrn : r (n-1) = y (n-1) / y 0 := by
-    simp only [D, hr0] at hD0
-    field_simp; linarith
   change r k = y k / y 0
-  simp only [D] at hDk
-  rw [hrn] at hDk
-  field_simp at hDk ⊢
+  rw [eq_div_iff hy0]
   apply mul_right_cancel₀ hyl0
-  linarith
+  simp only [D] at hDk
+  linear_combination y 0 * hDk - y k * hD0
 
 private lemma Jpoly_eval_one (n : ℕ) : (Jpoly n).eval 1 = 1 := by
   unfold Jpoly

@@ -454,33 +454,19 @@ private theorem step_last (H : EulerianEdge a b u c w) (L : Level a b u c w n R)
     have hUneg := L.neg_of_between hUR hUn ht
     rw [hQ, hself, (hU0 t (by lia)).eq_zero, show n + 3 - (t + 1) = n + 1 - t + 1 by lia,
       pow_succ]
-    calc 0 < -U t * (u (n + 3) - c (n + 3) * a (n + 3)) *
-          ((-1 : ℝ) ^ (n + 1 - t) * (weightedTriangle a b u c w (n + 3) 0).eval (U t)) :=
-          mul_pos (mul_pos (neg_pos.mpr hUneg) (sub_pos.mpr hlt)) hs
-      _ = _ := by ring
-  let x : ℕ → ℝ := fun t => if t = 0 then L0 else U (t - 1)
-  have hx0 : x 0 = L0 := by simp [x]
-  have hxs : ∀ t, x (t + 1) = U t := fun t => by simp [x]
+    exact (mul_pos (mul_pos (neg_pos.mpr hUneg) (sub_pos.mpr hlt)) hs).trans_eq (by ring)
+  let x : ℕ → ℝ := fun | 0 => L0 | t + 1 => U t
   obtain ⟨Z, hZ⟩ := exists_isRoot_between_of_alternating (f := Q) (N := n + 2) (e := n + 3)
     (x := x) (by lia)
     (by
-      intro t ht
-      rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rwa [hx0, hxs]
-      · obtain ⟨t, rfl⟩ : ∃ t', t = t' + 1 := ⟨t - 1, by lia⟩
-        rw [hxs, hxs]
-        exact hUmono (Nat.lt_succ_self t) (by lia))
+      rintro (_ | t) ht
+      · exact hL0
+      · exact hUmono (Nat.lt_succ_self t) (by lia))
     (by
-      intro t ht
-      rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rwa [hx0]
-      · obtain ⟨t, rfl⟩ : ∃ t', t = t' + 1 := ⟨t - 1, by lia⟩
-        rw [hxs]
-        exact hsign t (by lia))
-  refine ⟨Z, isNegRoots_of_between hZ (by rw [hxs]; exact hUn.le), fun t ht => ?_⟩
-  have h := (hZ t (by lia)).2.1
-  rw [hxs] at h
-  exact h.le
+      rintro (_ | t) ht
+      · exact hL0sign
+      · exact hsign t (by lia))
+  exact ⟨Z, isNegRoots_of_between hZ hUn.le, fun t ht => (hZ t (by lia)).2.1.le⟩
 
 /-- Step 3: the sign of `p (n+4) k` at the negative roots of `p (n+3) k`. -/
 private theorem sign_middle (H : EulerianEdge a b u c w) (L : Level a b u c w n R) {k : ℕ}

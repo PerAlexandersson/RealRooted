@@ -84,55 +84,40 @@ theorem PreservesInterlacingSeq0.weightedThreeStateMatrix_iff (b alpha d : ℝ) 
       0 ≤ b ∧ 0 ≤ alpha ∧ 0 ≤ d ∧ d ≤ b ∧ alpha ≤ b := by
   constructor
   · intro hpreserves
-    have hnn := hpreserves.hasNonnegCoeffs
-      (weightedThreeStateMatrix_rect b alpha d)
+    have hnn := hpreserves.hasNonnegCoeffs (weightedThreeStateMatrix_rect b alpha d)
     have hb : 0 ≤ b := by
-      have hCb : HasNonnegCoeffs (C b) := hnn [1, C b, C d]
-        (by simp [weightedThreeStateMatrix]) (C b) (by simp)
-      simpa using hCb 0
+      simpa using hnn [1, C b, C d] (by simp [weightedThreeStateMatrix]) (C b) (by simp) 0
     have halpha : 0 ≤ alpha := by
-      have hCalphaX : HasNonnegCoeffs (C alpha * X) := hnn [X, C alpha * X, 1]
-        (by simp [weightedThreeStateMatrix]) (C alpha * X) (by simp)
-      simpa using hCalphaX 1
+      have h := hnn [X, C alpha * X, 1] (by simp [weightedThreeStateMatrix])
+        (C alpha * X) (by simp)
+      simpa using h 1
     have hd : 0 ≤ d := by
-      have hCd : HasNonnegCoeffs (C d) := hnn [1, C b, C d]
-        (by simp [weightedThreeStateMatrix]) (C d) (by simp)
-      simpa using hCd 0
+      simpa using hnn [1, C b, C d] (by simp [weightedThreeStateMatrix]) (C d) (by simp) 0
     have hdb : d ≤ b := by
-      have hcriterion := hpreserves.has2x2InterlacingProperty0
-        (weightedThreeStateMatrix_rect b alpha d)
-        (i₁ := ⟨0, by simp [weightedThreeStateMatrix]⟩)
-        (i₂ := ⟨1, by simp [weightedThreeStateMatrix]⟩)
-        (j₁ := ⟨1, by norm_num⟩) (j₂ := ⟨2, by norm_num⟩)
-        (by norm_num) (by norm_num)
-      have hinterl := hcriterion 1 1 (by norm_num) (by norm_num)
+      have hinterl := hpreserves.has2x2InterlacingProperty0
+        (weightedThreeStateMatrix_rect b alpha d) (i₁ := ⟨0, by simp [weightedThreeStateMatrix]⟩)
+        (i₂ := ⟨1, by simp [weightedThreeStateMatrix]⟩) (j₁ := ⟨1, by norm_num⟩)
+        (j₂ := ⟨2, by norm_num⟩) (by norm_num) (by norm_num) 1 1 (by norm_num) (by norm_num)
       simp only [weightedThreeStateMatrix, List.get_eq_getElem,
         List.getElem_cons_zero, List.getElem_cons_succ] at hinterl
-      have hinterl' : Interl (C d * X + C (d + 1))
-          (C b * X + C (b + 1)) := by
-        convert hinterl using 1 <;> norm_num <;> ring
-      have hcross := affine_cross_nonneg_of_interl hd (by positivity) hb
-        (by positivity) hinterl'
+      have := affine_cross_nonneg_of_interl hd (by positivity) hb (by positivity)
+        (show Interl (C d * X + C (d + 1)) (C b * X + C (b + 1)) by
+          convert hinterl using 1 <;> norm_num <;> ring)
       nlinarith
     have halpha_b : alpha ≤ b := by
-      have hcriterion := hpreserves.has2x2InterlacingProperty0
-        (weightedThreeStateMatrix_rect b alpha d)
-        (i₁ := ⟨0, by simp [weightedThreeStateMatrix]⟩)
-        (i₂ := ⟨2, by simp [weightedThreeStateMatrix]⟩)
-        (j₁ := ⟨0, by norm_num⟩) (j₂ := ⟨1, by norm_num⟩)
-        (by norm_num) (by norm_num)
-      have hinterl := hcriterion 1 1 (by norm_num) (by norm_num)
+      have hinterl := hpreserves.has2x2InterlacingProperty0
+        (weightedThreeStateMatrix_rect b alpha d) (i₁ := ⟨0, by simp [weightedThreeStateMatrix]⟩)
+        (i₂ := ⟨2, by simp [weightedThreeStateMatrix]⟩) (j₁ := ⟨0, by norm_num⟩)
+        (j₂ := ⟨1, by norm_num⟩) (by norm_num) (by norm_num) 1 1 (by norm_num) (by norm_num)
       simp only [weightedThreeStateMatrix, List.get_eq_getElem,
         List.getElem_cons_zero, List.getElem_cons_succ] at hinterl
-      have hinterl' : Interl (C (b + alpha) * X + C b)
-          (C 2 * X + C 1) := by
-        convert hinterl using 1
-        · norm_num
-          ring
-        · rw [show (2 : ℝ) = 1 + 1 by norm_num, map_add, C_1]
-          ring
-      have hcross := affine_cross_nonneg_of_interl (add_nonneg hb halpha) hb
-        (by norm_num) (by norm_num) hinterl'
+      have := affine_cross_nonneg_of_interl (add_nonneg hb halpha) hb (by norm_num) (by norm_num)
+        (show Interl (C (b + alpha) * X + C b) (C 2 * X + C 1) by
+          convert hinterl using 1
+          · norm_num
+            ring
+          · rw [show (2 : ℝ) = 1 + 1 by norm_num, map_add, C_1]
+            ring)
       linarith
     exact ⟨hb, halpha, hd, hdb, halpha_b⟩
   · rintro ⟨hb, halpha, hd, hdb, halpha_b⟩

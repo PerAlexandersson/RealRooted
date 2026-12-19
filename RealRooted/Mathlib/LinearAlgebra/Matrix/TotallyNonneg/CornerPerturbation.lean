@@ -82,53 +82,22 @@ theorem IsTotallyNonneg.add_single_zero_zero {R : Type*}
   cases n with
   | zero => simp
   | succ n =>
-      by_cases hr : rows 0 = 0
-      · by_cases hc : cols 0 = 0
-        · have hmatrix :
-              (A + Matrix.single 0 0 t).submatrix rows cols =
-                A.submatrix rows cols + Matrix.single 0 0 t := by
-            have hrows_zero (i : Fin (n + 1)) : 0 = rows i ↔ 0 = i := by
-              constructor
-              · exact fun hi => hrows.injective (hr.trans hi)
-              · rintro rfl
-                exact hr.symm
-            have hcols_zero (j : Fin (n + 1)) : 0 = cols j ↔ 0 = j := by
-              constructor
-              · exact fun hj => hcols.injective (hc.trans hj)
-              · rintro rfl
-                exact hc.symm
-            ext i j
-            simp only [Matrix.submatrix_apply, Matrix.add_apply,
-              Matrix.single_apply]
-            simp only [hrows_zero, hcols_zero]
-          rw [hmatrix, det_add_single_zero_zero]
-          exact add_nonneg (hA hrows hcols)
-            (mul_nonneg ht <| hA (hrows.comp Fin.strictMono_succ)
-              (hcols.comp Fin.strictMono_succ))
-        · have hcols_ne : ∀ j, cols j ≠ 0 := by
-            intro j hj
-            apply hc
-            apply le_antisymm
-            · simpa [hj] using hcols.monotone (Fin.zero_le j)
-            · exact Fin.zero_le _
-          have hmatrix :
-              (A + Matrix.single 0 0 t).submatrix rows cols =
-                A.submatrix rows cols := by
-            ext i j
-            simp [ne_comm, hcols_ne j]
-          rw [hmatrix]
-          exact hA hrows hcols
-      · have hrows_ne : ∀ i, rows i ≠ 0 := by
-          intro i hi
-          apply hr
-          apply le_antisymm
-          · simpa [hi] using hrows.monotone (Fin.zero_le i)
-          · exact Fin.zero_le _
-        have hmatrix :
-            (A + Matrix.single 0 0 t).submatrix rows cols =
-              A.submatrix rows cols := by
+      by_cases h : rows 0 = 0 ∧ cols 0 = 0
+      · have e1 (i) : 0 = rows i ↔ 0 = i := by rw [← h.1]; exact hrows.injective.eq_iff
+        have e2 (j) : 0 = cols j ↔ 0 = j := by rw [← h.2]; exact hcols.injective.eq_iff
+        have hmatrix : (A + Matrix.single 0 0 t).submatrix rows cols =
+            A.submatrix rows cols + Matrix.single 0 0 t := by
           ext i j
-          simp [ne_comm, hrows_ne i]
+          simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.single_apply, e1, e2]
+        rw [hmatrix, det_add_single_zero_zero]
+        exact add_nonneg (hA hrows hcols) (mul_nonneg ht <| hA (hrows.comp Fin.strictMono_succ)
+          (hcols.comp Fin.strictMono_succ))
+      · have hmatrix : (A + Matrix.single 0 0 t).submatrix rows cols = A.submatrix rows cols := by
+          ext i j
+          have : ¬(0 = rows i ∧ 0 = cols j) := fun ⟨h1, h2⟩ =>
+            h ⟨Fin.le_zero_iff.1 (h1 ▸ hrows.monotone (Fin.zero_le i)),
+              Fin.le_zero_iff.1 (h2 ▸ hcols.monotone (Fin.zero_le j))⟩
+          simp [this]
         rw [hmatrix]
         exact hA hrows hcols
 
