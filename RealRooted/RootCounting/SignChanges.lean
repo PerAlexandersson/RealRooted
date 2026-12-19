@@ -169,39 +169,29 @@ theorem splits_of_normalized_alternating_approx
     (happrox : ∀ i : Fin d,
       |(-1 : ℝ) ^ (d + 1 + (i : ℕ)) * p.eval (x i) / A i - 1| < 1) :
     p.Splits := by
-  have hp : p ≠ 0 := by
-    intro hp
-    simp [hp] at hlc
+  have hp : p ≠ 0 := Polynomial.leadingCoeff_ne_zero.mp hlc.ne'
   have hpos := positive_signed_eval_of_approx hA happrox
   rcases Nat.even_or_odd d with heven | hodd
   · let q := p.comp (-X)
     let r : Fin d → ℝ := fun i => -x i
-    have hq0 : q ≠ 0 := by exact fun hq => hp (Polynomial.comp_neg_X_eq_zero_iff.mp hq)
-    have hqdeg : q.natDegree = d := by
-      simp only [q, Polynomial.natDegree_comp, hdeg, natDegree_neg, natDegree_X,
-        mul_one]
+    have hq0 : q ≠ 0 := mt Polynomial.comp_neg_X_eq_zero_iff.mp hp
+    have hqdeg : q.natDegree = d := by simp [q, Polynomial.natDegree_comp, hdeg]
     have hqlc : 0 < q.leadingCoeff := by
-      simpa only [q, Polynomial.comp_neg_X_leadingCoeff_eq, hdeg,
-        heven.neg_one_pow, one_mul] using hlc
-    have hr : StrictMono r := by exact fun i j hij => neg_lt_neg (hx hij)
+      simpa [q, Polynomial.comp_neg_X_leadingCoeff_eq, hdeg, heven.neg_one_pow] using hlc
     have hqsplit : q.Splits := by
-      apply splits_of_sign_changes_with_left_endpoint hd hq0 hqdeg hqlc r hr
+      apply splits_of_sign_changes_with_left_endpoint hd hq0 hqdeg hqlc r
+        (fun i j hij => neg_lt_neg (hx hij))
       · have hzero := hpos (⟨0, hd⟩ : Fin d)
-        simp only [add_zero, pow_succ, heven.neg_one_pow, one_mul, neg_one_mul] at hzero
-        simp only [q, r, Polynomial.eval_comp, eval_neg, eval_X, neg_neg,
-          heven.neg_one_pow, one_mul]
+        simp only [add_zero, pow_succ, heven.neg_one_pow, one_mul, neg_one_mul, q, r,
+          Polynomial.eval_comp, eval_neg, eval_X, neg_neg] at hzero ⊢
         linarith
       · intro k hk
-        have hk0 := hpos (⟨k, by lia⟩ : Fin d)
-        have hk1 := hpos (⟨k + 1, hk⟩ : Fin d)
-        have hsign := mul_neg_of_consecutive_signed_pos hk0 (by
-          simpa only [Fin.val_mk, Nat.add_assoc] using hk1)
-        simpa only [q, r, Polynomial.eval_comp, eval_neg, eval_X, neg_neg] using hsign
+        simpa only [q, r, Polynomial.eval_comp, eval_neg, eval_X, neg_neg] using
+          mul_neg_of_consecutive_signed_pos (hpos (⟨k, by lia⟩ : Fin d))
+            (by simpa only [Fin.val_mk, Nat.add_assoc] using hpos (⟨k + 1, hk⟩ : Fin d))
     simpa only [q, Polynomial.comp_neg_X_comp_neg_X] using hqsplit.comp_neg_X
   · let r : Fin d → ℝ := fun i => x i.rev
-    have hr : StrictMono r := by
-      change StrictMono (x ∘ Fin.rev)
-      exact hx.comp Fin.rev_strictAnti
+    have hr : StrictMono r := hx.comp Fin.rev_strictAnti
     apply splits_of_sign_changes_with_left_endpoint hd hp hdeg hlc r hr
     · have hlast := hpos (Fin.rev (⟨0, hd⟩ : Fin d))
       have he : Even (d + 1 + (Fin.rev (⟨0, hd⟩ : Fin d) : ℕ)) := ⟨d, by
@@ -211,15 +201,12 @@ theorem splits_of_normalized_alternating_approx
       simp only [r, hodd.neg_one_pow, neg_one_mul]
       linarith
     · intro k hk
-      let i : Fin d := ⟨k, by lia⟩
-      let j : Fin d := ⟨k + 1, hk⟩
-      have hj := hpos j.rev
-      have hi := hpos i.rev
-      have hexp : d + 1 + (i.rev : ℕ) = d + 1 + (j.rev : ℕ) + 1 := by
-        simp only [i, j, Fin.val_rev]
+      have hexp : d + 1 + (Fin.rev (⟨k, by lia⟩ : Fin d) : ℕ) =
+          d + 1 + (Fin.rev (⟨k + 1, hk⟩ : Fin d) : ℕ) + 1 := by
+        simp only [Fin.val_rev]
         lia
-      rw [hexp] at hi
-      simpa only [r, i, j, mul_comm] using mul_neg_of_consecutive_signed_pos hj hi
+      simpa only [r] using (mul_comm _ _).trans_lt (mul_neg_of_consecutive_signed_pos
+        (hpos (Fin.rev (⟨k + 1, hk⟩ : Fin d))) (hexp ▸ hpos (Fin.rev (⟨k, by lia⟩ : Fin d))))
 
 example : (X : ℝ[X]).Splits := by
   apply splits_of_normalized_alternating_approx (d := 1)

@@ -265,53 +265,19 @@ theorem strictInterl_balancedRunPolynomial_succ
         rw [balancedRunPolynomial_zero]
         exact (interlaces_one_linear
           (natDegree_balancedRunPolynomial_eq n 1 (by lia))).toStrictInterl
-      have hmpos_nat : 0 < m := Nat.pos_of_ne_zero hm0
-      have hmdeg : (balancedRunPolynomial n m).natDegree = m :=
-        natDegree_balancedRunPolynomial_eq n m (by lia)
-      have hsuccdeg :
-          (balancedRunPolynomial n (m + 1)).natDegree = m + 1 :=
-        natDegree_balancedRunPolynomial_eq n (m + 1) (by lia)
-      have hmpos : HasPosLeadingCoeff (balancedRunPolynomial n m) :=
-        hasPosLeadingCoeff_balancedRunPolynomial n m (by lia)
-      have hsuccpos :
-          HasPosLeadingCoeff (balancedRunPolynomial n (m + 1)) :=
-        hasPosLeadingCoeff_balancedRunPolynomial n (m + 1) (by lia)
+      have hmdeg := natDegree_balancedRunPolynomial_eq n m (by lia)
+      have hsuccdeg := natDegree_balancedRunPolynomial_eq n (m + 1) (by lia)
+      have hmpos := hasPosLeadingCoeff_balancedRunPolynomial n m (by lia)
+      have hsuccpos := hasPosLeadingCoeff_balancedRunPolynomial n (m + 1) (by lia)
       have hmsplits : (balancedRunPolynomial n m).Splits := by
-        have hprev := ih (m - 1) (by lia) (by lia)
-        simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using hprev.2.1.2
-      let u : ℝ[X] :=
-        C ((m + 1 : ℝ) / ((n - m : ℕ) : ℝ)) +
-          C (((n - 2 * m - 1 : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) * X
-      let c : ℝ :=
-        ((n - 2 * m - 1 : ℕ) : ℝ) / (((n - m : ℕ) : ℝ) ^ 2)
-      let v : ℝ[X] := C c * X * (1 - X)
-      have hrec :
-          balancedRunPolynomial n (m + 1) =
-            u * balancedRunPolynomial n m +
-              v * (balancedRunPolynomial n m).derivative := by
-        simpa [u, c, v, mul_assoc] using
-          balancedRunPolynomial_differential_recurrence_normalized n m hmid
-      have hc : 0 ≤ c := by
-        dsimp [c]
-        positivity
-      have hv : ∀ r, (balancedRunPolynomial n m).IsRoot r → v.eval r ≤ 0 := by
-        intro r hr
-        have hr_nonpos : r ≤ 0 :=
-          roots_nonpos_of_realrooted_of_nonneg_coeffs
-            ⟨hmpos.ne_zero, hmsplits⟩
-            (hasNonnegCoeffs_balancedRunPolynomial n m) r hr
-        dsimp [v]
-        exact eval_C_mul_X_mul_one_sub_X_nonpos_of_nonneg_of_nonpos hc hr_nonpos
-      have hstep :
-          StrictInterl (balancedRunPolynomial n m)
-            (u * balancedRunPolynomial n m +
-              v * (balancedRunPolynomial n m).derivative) :=
-        MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree
-          hmsplits (by rw [hmdeg]; exact hmpos_nat)
-          (by rw [← hrec, hmdeg, hsuccdeg]; lia)
-          (by rw [← hrec, hmdeg, hsuccdeg])
-          (by rw [← hrec]; exact hsuccpos) hmpos hv
-      rwa [← hrec] at hstep
+        simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using (ih (m - 1) (by lia) (by lia)).2.1.2
+      have hrec := balancedRunPolynomial_differential_recurrence_normalized n m hmid
+      rw [hrec] at hsuccdeg hsuccpos ⊢
+      refine MaWang.strictInterl_derivative_of_nonpos_of_splits hmsplits (by lia) (by lia)
+        hsuccpos hmpos fun r hr => ?_
+      exact eval_C_mul_X_mul_one_sub_X_nonpos_of_nonneg_of_nonpos (by positivity)
+        (roots_nonpos_of_realrooted_of_nonneg_coeffs ⟨hmpos.ne_zero, hmsplits⟩
+          (hasNonnegCoeffs_balancedRunPolynomial n m) r hr)
 
 /-- The balanced kernel is invariant under complementing its basis index. -/
 theorem balancedRunPolynomial_reflection (n m : ℕ) (hm : m ≤ n) :

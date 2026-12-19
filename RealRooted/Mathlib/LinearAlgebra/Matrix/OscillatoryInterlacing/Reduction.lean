@@ -466,45 +466,27 @@ private theorem whitneyClearFirstAux_spec {N : ℕ}
       let B := whitneyClearFirstAux A t
       have hsval : s.succ.val = N - t := by simp [s]; lia
       have hBdetne : B.det ≠ 0 := by rw [hBdet]; exact hdet
+      have htail : ∀ i : Fin (N + 1), N - (t + 1) < i.val → i ≠ s.succ → B i 0 = 0 :=
+        fun i hi his ↦ hBtail i (by have := Fin.val_ne_iff.2 his; lia)
       rw [whitneyClearFirstAux, dite_eq_left htN]
       dsimp only
       by_cases hzero : B s.succ 0 = 0
       · rw [ite_eq_left hzero]
-        refine ⟨hB, hBdet, ?_⟩
-        intro i hi
-        by_cases his : i = s.succ
-        · simpa [his] using hzero
-        · apply hBtail i
-          rw [← hsval]
-          have hv : i.val ≠ s.succ.val := fun h ↦ his (Fin.ext h)
-          lia
+        exact ⟨hB, hBdet, fun i hi ↦ if his : i = s.succ then his ▸ hzero else htail i hi his⟩
       · rw [ite_eq_right hzero]
-        have htarget : 0 < B s.succ 0 :=
-          lt_of_le_of_ne (hB.nonneg s.succ 0) (Ne.symm hzero)
+        have htarget : 0 < B s.succ 0 := lt_of_le_of_ne (hB.nonneg s.succ 0) (Ne.symm hzero)
         have hpivot : 0 < B s.castSucc 0 := by
-          have hpred := hB.firstColumn_pred_pos_of_det_ne_zero
-            hBdetne s.succ (by simp) htarget
-          simpa using hpred
-        have htail : ∀ i, s.succ < i → B i 0 = 0 := by
-          intro i hi
-          apply hBtail i
-          rwa [← hsval]
-        have hTN := hB.toRect.whitneyEliminateFirst s hpivot htail
-        have hdetEq : (whitneyEliminateFirst B s).det = A.det := by
-          rw [det_whitneyEliminateFirst, hBdet]
-        refine ⟨hTN.toSquare, hdetEq, ?_⟩
-        intro i hi
+          simpa using hB.firstColumn_pred_pos_of_det_ne_zero hBdetne s.succ (by simp) htarget
+        have htail' : ∀ i, s.succ < i → B i 0 = 0 :=
+          fun i hi ↦ htail i (by have := Fin.lt_def.1 hi; lia) hi.ne'
+        refine ⟨(hB.toRect.whitneyEliminateFirst s hpivot htail').toSquare,
+          by rw [det_whitneyEliminateFirst, hBdet], fun i hi ↦ ?_⟩
+        change (whitneyEliminateFirst B s) i 0 = 0
         by_cases his : i = s.succ
         · subst i
-          change (whitneyEliminateFirst B s) s.succ 0 = 0
           simp [whitneyEliminateFirst, whitneyEliminateAt, hpivot.ne']
-        · have hit : s.succ < i := by
-            apply Fin.lt_def.2
-            rw [hsval]
-            have hv : i.val ≠ s.succ.val := fun h ↦ his (Fin.ext h)
-            lia
-          change (whitneyEliminateFirst B s) i 0 = 0
-          simp [whitneyEliminateFirst, whitneyEliminateAt, his, htail i hit]
+        · simp [whitneyEliminateFirst, whitneyEliminateAt, his, htail' i (by
+            exact Fin.lt_def.2 (by have := Fin.val_ne_iff.2 his; lia))]
 
 private theorem whitneyClearLowerAux_spec {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
