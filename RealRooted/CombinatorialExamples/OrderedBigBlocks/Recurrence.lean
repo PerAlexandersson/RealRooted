@@ -227,7 +227,7 @@ private lemma sum_Ico_one_weighted {M : Type*} [AddCommMonoid M] [Module ℝ M]
     simp only [Nat.add_sub_cancel, Ico_self, sum_empty, add_zero, Finset.sum_smul]
 
 /-- wronskian expand next. -/
-private lemma wronskian_expand_next (n : ℕ) (hn : 2 ≤ n) :
+private theorem wronskian_expand_next (n : ℕ) (hn : 2 ≤ n) :
     W (markedRefined (n + 1) (n + 1)) (polynomial (n + 1)) =
           C ((n + 1 : ℕ) : ℝ) * (polynomial n) ^ 2
           + ∑ j ∈ Ico 1 (n + 1), C ((n + 1 - j : ℕ) : ℝ) * W (X * polynomial n) (markedRefined n j)
@@ -235,18 +235,13 @@ private lemma wronskian_expand_next (n : ℕ) (hn : 2 ≤ n) :
           + (∑ k ∈ Ico 1 (n + 1), C ((n + 2 - k : ℕ) : ℝ) * W (markedRefined n k) (polynomial n)
             - ∑ p ∈ (Ico 1 (n + 1) ×ˢ Ico 1 (n + 1)).filter (fun p => p.1 < p.2),
                 C ((p.2 : ℝ) - p.1) * W (markedRefined n p.1) (markedRefined n p.2)) := by
-  set O1 := polynomial (n - 1)
-  set tO1 := X * O1
-  set q : ℕ → Polynomial ℝ := markedRefined (n - 1)
-  set α : ℕ → ℝ := fun a => ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2
-  set β : ℕ → ℝ := fun a => (n : ℝ) - a
   rw [markedRefined_succ n (n + 1) (by lia) (by lia) le_rfl, polynomial_succ n (by lia)]
   simp only [W_add_left, W_add_right, W_C_mul_right, W_sum_left, W_sum_right, W_X_mul_self]
-  have hsplit_n1 :
-      C ((n + 1 : ℕ) : ℝ) * ∑ k ∈ Ico 1 (n + 1), W (markedRefined n k) (polynomial n) =
-      (∑ k ∈ Ico 1 (n + 1), C ((k - 1 : ℕ) : ℝ) * W (markedRefined n k) (polynomial n))
-        + ∑ k ∈ Ico 1 (n + 1), C ((n + 2 - k : ℕ) : ℝ) * W (markedRefined n k) (polynomial
-            n) := by
+  set I := Ico 1 (n + 1)
+  set M := markedRefined n
+  have hsplit_n1 : C ((n + 1 : ℕ) : ℝ) * ∑ k ∈ I, W (M k) (polynomial n) =
+      (∑ k ∈ I, C ((k - 1 : ℕ) : ℝ) * W (M k) (polynomial n)) +
+        ∑ k ∈ I, C ((n + 2 - k : ℕ) : ℝ) * W (M k) (polynomial n) := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl; intro k hk
     have hk1 : 1 ≤ k := (Finset.mem_Ico.mp hk).1
@@ -255,32 +250,25 @@ private lemma wronskian_expand_next (n : ℕ) (hn : 2 ≤ n) :
     congr 2
     rw [Nat.cast_sub hk1, Nat.cast_sub (by lia : k ≤ n + 2)]
     push_cast; ring
-  have hqq :
-      ∑ j ∈ Ico 1 (n + 1), C ((n + 1 - j : ℕ) : ℝ) *
-          (W (X * polynomial n) (markedRefined n j) + ∑ i ∈ Ico 1 (n + 1), W (markedRefined
-              n i) (markedRefined n j)) =
-      (∑ j ∈ Ico 1 (n + 1), C ((n + 1 - j : ℕ) : ℝ) * W (X * polynomial n) (markedRefined n j))
-        - ∑ p ∈ (Ico 1 (n + 1) ×ˢ Ico 1 (n + 1)).filter (fun p => p.1 < p.2),
-            C ((p.2 : ℝ) - p.1) * W (markedRefined n p.1) (markedRefined n p.2) := by
+  have hqq : ∑ j ∈ I, C ((n + 1 - j : ℕ) : ℝ) *
+        (W (X * polynomial n) (M j) + ∑ i ∈ I, W (M i) (M j)) =
+      (∑ j ∈ I, C ((n + 1 - j : ℕ) : ℝ) * W (X * polynomial n) (M j)) -
+        ∑ p ∈ (I ×ˢ I).filter (fun p => p.1 < p.2),
+          C ((p.2 : ℝ) - p.1) * W (M p.1) (M p.2) := by
     simp only [mul_add, Finset.sum_add_distrib, sub_eq_add_neg]
     congr 1
     rw [← Finset.sum_neg_distrib]
-    have h1 :
-        ∑ j ∈ Ico 1 (n + 1), C ((n + 1 - j : ℕ) : ℝ) * ∑ i ∈ Ico 1 (n + 1), W (markedRefined
-            n i) (markedRefined n j) =
-        ∑ p ∈ (Ico 1 (n + 1) ×ˢ Ico 1 (n + 1)).filter (fun p => p.1 < p.2),
-          C (((n + 1 - p.2 : ℕ) : ℝ) - ((n + 1 - p.1 : ℕ) : ℝ)) * W (markedRefined n p.1)
-              (markedRefined n p.2) := by
-      rw [← double_sum_W_antisym (Ico 1 (n + 1)) (fun _ j => ((n + 1 - j : ℕ) : ℝ))
-          (markedRefined n),
-        Finset.sum_comm]
-      apply Finset.sum_congr rfl; intro j _
-      rw [Finset.mul_sum]
+    have h1 : ∑ j ∈ I, C ((n + 1 - j : ℕ) : ℝ) * ∑ i ∈ I, W (M i) (M j) =
+        ∑ p ∈ (I ×ˢ I).filter (fun p => p.1 < p.2),
+          C (((n + 1 - p.2 : ℕ) : ℝ) - ((n + 1 - p.1 : ℕ) : ℝ)) * W (M p.1) (M p.2) := by
+      rw [← double_sum_W_antisym I (fun _ j => ((n + 1 - j : ℕ) : ℝ)) M, Finset.sum_comm]
+      exact Finset.sum_congr rfl fun j _ => by rw [Finset.mul_sum]
     rw [h1]
     apply Finset.sum_congr rfl; intro p hp
-    simp only [mem_filter, mem_product, mem_Ico] at hp
-    rw [Nat.cast_sub (by lia : p.2 ≤ n + 1), Nat.cast_sub (by lia : p.1 ≤ n + 1)]
-    rw [← neg_mul, ← map_neg]; congr 2; push_cast; ring
+    simp only [mem_filter, mem_product, mem_Ico, I] at hp
+    rw [Nat.cast_sub (by lia : p.2 ≤ n + 1), Nat.cast_sub (by lia : p.1 ≤ n + 1),
+      ← neg_mul, ← map_neg]
+    congr 2; push_cast; ring
   linear_combination hsplit_n1 + hqq
 
 /-- marked weighted sum. -/

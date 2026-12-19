@@ -468,46 +468,31 @@ theorem IsTotallyNonnegRect.whitneyRestoreFirst_nonneg {m n : ℕ}
       by_cases hi : i = p
       · subst i
         simp [Matrix.whitneyRestoreFirst, M, v, prev, hp]
-      · have hne : rows i ≠ s.succ := by exact fun h => hi (hrows.injective (h.trans hp.symm))
-        simp [Matrix.whitneyRestoreFirst, M, v, prev, hi, hne]
-    rw [hsub, Matrix.det_updateRow_add, Matrix.updateRow_eq_self,
-      Matrix.det_updateRow_smul]
-    have hM : 0 ≤ M.det := hA hrows hcols
+      · simp [Matrix.whitneyRestoreFirst, M, v, prev, hi,
+          show rows i ≠ s.succ from fun h => hi (hrows.injective (h.trans hp.symm))]
+    rw [hsub, Matrix.det_updateRow_add, Matrix.updateRow_eq_self, Matrix.det_updateRow_smul]
     by_cases hprev : ∃ r, rows r = prev
     · obtain ⟨r, hr⟩ := hprev
       have hrp : r ≠ p := by
-        intro h
-        subst r
+        rintro rfl
         exact (Fin.ne_of_gt s.castSucc_lt_succ) (hp.symm.trans hr)
       have hzero : (M.updateRow p v).det = 0 := by
         apply Matrix.det_zero_of_row_eq hrp
         funext j
         simp [M, v, Matrix.updateRow_apply, hrp, hr]
-      rwa [hzero, mul_zero, add_zero]
+      simpa [hzero] using hA hrows hcols
     · simp only [not_exists] at hprev
-      let rows' := Function.update rows p prev
-      have hrows' : StrictMono rows' := by
-        apply strictMono_update_at rows p prev hrows
-        · intro i hi
-          have hlt := hrows hi
-          have hle : rows i ≤ prev := by
-            rw [hp] at hlt
-            exact Fin.le_iff_val_le_val.2 (by
-              change (rows i).val < s.val + 1 at hlt
-              exact Nat.lt_succ_iff.mp hlt)
-          exact lt_of_le_of_ne hle (hprev i)
-        · intro i hi
-          exact lt_trans s.castSucc_lt_succ (by rw [← hp]; exact hrows hi)
-      have hreplace : M.updateRow p v = A.submatrix rows' cols := by rw [updateRow_submatrix]
-      rw [hreplace]
-      exact add_nonneg hM (mul_nonneg hc (hA hrows' hcols))
+      have hrows' : StrictMono (Function.update rows p prev) :=
+        strictMono_update_at rows p prev hrows
+          (fun i hi => lt_of_le_of_ne (Fin.le_castSucc_iff.2 (hp ▸ hrows hi)) (hprev i))
+          (fun i hi => s.castSucc_lt_succ.trans (hp ▸ hrows hi))
+      rw [show M.updateRow p v = A.submatrix (Function.update rows p prev) cols by
+        rw [updateRow_submatrix]]
+      exact add_nonneg (hA hrows hcols) (mul_nonneg hc (hA hrows' hcols))
   · simp only [not_exists] at hu
-    have hsub : (Matrix.whitneyRestoreFirst A s c).submatrix rows cols =
-        A.submatrix rows cols := by
-      ext i j
-      simp [Matrix.whitneyRestoreFirst, Matrix.updateRow_apply, hu i]
-    rw [hsub]
-    exact hA hrows hcols
+    convert hA hrows hcols using 2
+    ext i j
+    simp [Matrix.whitneyRestoreFirst, Matrix.updateRow_apply, hu i]
 
 /-- Adjacent row restoration is left multiplication by the corresponding
 elementary lower transvection. -/

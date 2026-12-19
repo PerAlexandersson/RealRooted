@@ -138,15 +138,10 @@ private theorem exists_root_limit_of_not_isLimitOfZeros {κ : Type*}
       TendstoLocallyUniformlyOn G g atTop (ball z₀ r) ∧
       ∀ n z, z ∈ ball z₀ r → G n z ^ p n = ∑ k ∈ s, α k z * β k z ^ p n := by
   classical
-  obtain ⟨ε, hε, hbad⟩ : ∃ ε > 0, ∃ᶠ n in atTop,
-      ¬∃ z ∈ ball z₀ ε, (∑ k ∈ s, α k z * β k z ^ n) = 0 := by
-    simp only [IsLimitOfZeros, not_forall, not_eventually] at hnot
-    obtain ⟨ε, hε, hbad⟩ := hnot
-    exact ⟨ε, hε, hbad⟩
-  have hbad' : ∃ᶠ n in atTop, n ≠ 0 ∧
-      ¬∃ z ∈ ball z₀ ε, (∑ k ∈ s, α k z * β k z ^ n) = 0 :=
-    (hbad.and_eventually (eventually_ne_atTop 0)).mono fun n hn => hn.symm
-  obtain ⟨p, hp, hpbad⟩ := extraction_of_frequently_atTop hbad'
+  simp only [IsLimitOfZeros, not_forall, not_eventually] at hnot
+  obtain ⟨ε, hε, hbad⟩ := hnot
+  obtain ⟨p, hp, hpbad⟩ := extraction_of_frequently_atTop
+    ((eventually_ne_atTop 0).and_frequently hbad)
   obtain ⟨δ, hδ, hδD⟩ := Metric.mem_nhds_iff.mp (hDo.mem_nhds hz₀)
   obtain ⟨ρ, hρ, M, hM, hbound⟩ := exists_ball_sum_norm_le s α β
     (fun k hk => (hα k hk z₀ hz₀).continuousAt)
@@ -155,34 +150,26 @@ private theorem exists_root_limit_of_not_isLimitOfZeros {κ : Type*}
   have hR : 0 < R := lt_min hε (lt_min hδ hρ)
   have hRD : ball z₀ R ⊆ D := fun z hz => hδD
     (ball_subset_ball ((min_le_right ε _).trans (min_le_left δ ρ)) hz)
-  have hRε : ball z₀ R ⊆ ball z₀ ε := ball_subset_ball (min_le_left _ _)
-  have hRρ : ball z₀ R ⊆ ball z₀ ρ := ball_subset_ball
-    ((min_le_right ε _).trans (min_le_right δ ρ))
   have hroots : ∀ n, ∃ u : ℂ → ℂ, DifferentiableOn ℂ u (ball z₀ R) ∧
-      EqOn (fun z => u z ^ p n) (fun z => ∑ k ∈ s, α k z * β k z ^ p n) (ball z₀ R) := by
-    intro n
+      EqOn (fun z => u z ^ p n) (fun z => ∑ k ∈ s, α k z * β k z ^ p n) (ball z₀ R) := fun n => by
     have : ContractibleSpace (ball z₀ R) := Metric.contractibleSpace_ball hR
-    apply TauCeti.exists_differentiableOn_pow_eq (SimplyConnectedSpace.ofContractible _)
-      isOpen_ball ?_ ?_ (hpbad n).1
-    · intro z hz
-      exact (Finset.analyticAt_fun_sum s fun k hk =>
-        (hα k hk z (hRD hz)).mul
-          ((hβ k hk z (hRD hz)).pow (p n))).differentiableAt.differentiableWithinAt
-    · rintro ⟨z, hz, hzero⟩
-      exact (hpbad n).2 ⟨z, hRε hz, hzero⟩
+    exact TauCeti.exists_differentiableOn_pow_eq (SimplyConnectedSpace.ofContractible _)
+      isOpen_ball (fun z hz => (Finset.analyticAt_fun_sum s fun k hk => (hα k hk z (hRD hz)).mul
+        ((hβ k hk z (hRD hz)).pow (p n))).differentiableAt.differentiableWithinAt)
+      (fun ⟨z, hz, hzero⟩ => (hpbad n).2 ⟨z, ball_subset_ball (min_le_left _ _) hz, hzero⟩)
+      (hpbad n).1
   choose G hG hGeq using hroots
-  have hGbound : ∀ n z, z ∈ ball z₀ R → ‖G n z‖ ≤ M * M := by
-    intro n z hz
-    exact norm_root_sum_le s (fun k => α k z) (fun k => β k z) hM (hpbad n).1
-      (hbound z (hRρ hz)).1 (hbound z (hRρ hz)).2 (hGeq n hz)
+  have hGbound : ∀ n z, z ∈ ball z₀ R → ‖G n z‖ ≤ M * M := fun n z hz =>
+    have hb := hbound z (ball_subset_ball ((min_le_right ε _).trans (min_le_right δ ρ)) hz)
+    norm_root_sum_le s (fun k => α k z) (fun k => β k z) hM (hpbad n).1 hb.1 hb.2 (hGeq n hz)
   have hhalf : 2 * (R / 2) = R := by ring
   obtain ⟨φ, g, hφ, hgd, hconv⟩ := exists_strictMono_tendstoLocallyUniformlyOn_ball
     (r := R / 2) (by positivity) (by simpa only [hhalf] using hG)
     (by simpa only [hhalf] using hGbound)
-  refine ⟨R / 2, by positivity, (ball_subset_ball (by linarith)).trans hRD,
+  exact ⟨R / 2, by positivity, (ball_subset_ball (by linarith)).trans hRD,
     p ∘ φ, (fun n => G (φ n)), g, hp.tendsto_atTop.comp hφ.tendsto_atTop,
-    (fun n => (hpbad (φ n)).1), hgd, hconv, ?_⟩
-  exact fun n z hz => hGeq (φ n) (ball_subset_ball (by linarith) hz)
+    (fun n => (hpbad (φ n)).1), hgd, hconv,
+    fun n z hz => hGeq (φ n) (ball_subset_ball (by linarith) hz)⟩
 
 /-- The root limit has the maximum modulus of the bases throughout the smaller disc.
 We first identify it at points of unique dominance, then use continuity and density. -/

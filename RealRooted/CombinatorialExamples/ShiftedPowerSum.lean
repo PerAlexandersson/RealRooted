@@ -211,56 +211,36 @@ theorem isRoot_shiftedPowerSumPoly_cotHalf {d : ℕ} (m : Fin d) :
   set θ : ℝ := oddPiAngle d m
   set r : ℂ := Complex.exp ((θ : ℂ) * Complex.I)
   set z : ℂ := (-1 / 2 : ℂ) + (cotHalf θ : ℂ) * Complex.I
-  have hθ_mem : θ ∈ Set.Ioo 0 (2 * Real.pi) := oddPiAngle_mem_Ioo m
-  have hcos_ne : 1 - Real.cos θ ≠ 0 := (one_sub_cos_pos_of_mem_Ioo hθ_mem).ne'
-  have hr_eq : r = (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I := by
-    simp only [r, Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin]
-  have hd_ne : (d : ℝ) ≠ 0 := by
-    have hd_pos : 0 < d := Nat.lt_of_le_of_lt (Nat.zero_le _) m.isLt
-    exact Nat.cast_ne_zero.mpr hd_pos.ne'
+  have hcos_ne : 1 - Real.cos θ ≠ 0 := (one_sub_cos_pos_of_mem_Ioo (oddPiAngle_mem_Ioo m)).ne'
+  have hd_ne : (d : ℝ) ≠ 0 := by have := m.pos; positivity
   have hr_pow : r ^ d = -1 := by
-    rw [show r ^ d = Complex.exp ((d : ℕ) * ((θ : ℂ) * Complex.I)) by
-      simpa [r] using (Complex.exp_nat_mul ((θ : ℂ) * Complex.I) d).symm]
     have hmul : (d : ℝ) * θ = (m.val : ℝ) * (2 * Real.pi) + Real.pi := by
-      dsimp only [θ]
-      rw [oddPiAngle_def]
+      simp only [θ, oddPiAngle_def]
       field_simp
-    have hexp : (d : ℕ) * ((θ : ℂ) * Complex.I) =
-        (m.val : ℕ) * (2 * (Real.pi : ℂ) * Complex.I) + (Real.pi : ℂ) * Complex.I := by
-      calc
-        (d : ℕ) * ((θ : ℂ) * Complex.I) = (((d : ℝ) * θ : ℝ) : ℂ) * Complex.I := by
-          push_cast; ring
-        _ = (((m.val : ℝ) * (2 * Real.pi) + Real.pi : ℝ) : ℂ) * Complex.I := by rw [hmul]
-        _ = (m.val : ℕ) * (2 * (Real.pi : ℂ) * Complex.I) + (Real.pi : ℂ) * Complex.I := by
-          push_cast; ring
-    rw [hexp, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, Complex.exp_pi_mul_I]
+    have hmul' : (d : ℂ) * θ = (m.val : ℂ) * (2 * Real.pi) + Real.pi := by exact_mod_cast hmul
+    rw [← Complex.exp_nat_mul, show (d : ℂ) * (θ * Complex.I) =
+      (m.val : ℕ) * (2 * (Real.pi : ℂ) * Complex.I) + (Real.pi : ℂ) * Complex.I by
+        linear_combination Complex.I * hmul',
+      Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, Complex.exp_pi_mul_I]
     ring
-  have hr_re : r.re = Real.cos θ := by
-    rw [hr_eq, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im]
-    ring
-  have hr_im : r.im = Real.sin θ := by
-    rw [hr_eq, Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im]
-    ring
+  have hr_re : r.re = Real.cos θ := Complex.exp_ofReal_mul_I_re θ
+  have hr_im : r.im = Real.sin θ := Complex.exp_ofReal_mul_I_im θ
   have hz1_re : (z + 1).re = 1 / 2 := by norm_num [z]
   have hz1_im : (z + 1).im = cotHalf θ := by simp [z]
   have hz_eq : z = r * (z + 1) := by
     apply Complex.ext
-    · have hz_re : z.re = -1 / 2 := by simp [z]
-      rw [hz_re, Complex.mul_re, hr_re, hr_im, hz1_re, hz1_im, cotHalf_def]
+    · rw [show z.re = -1 / 2 by simp [z], Complex.mul_re, hr_re, hr_im, hz1_re, hz1_im,
+        cotHalf_def]
       have hsq := Real.sin_sq_add_cos_sq θ
       field_simp
       linarith
-    · have hz_im : z.im = cotHalf θ := by simp [z]
-      rw [hz_im, Complex.mul_im, hr_re, hr_im, hz1_re, hz1_im, cotHalf_def]
+    · rw [show z.im = cotHalf θ by simp [z], Complex.mul_im, hr_re, hr_im, hz1_re, hz1_im,
+        cotHalf_def]
       field_simp
       ring
-  rw [IsRoot.def, eval_map_shiftedPowerSumPoly]
-  calc
-    (z + 1) ^ d + z ^ d = (z + 1) ^ d + (r * (z + 1)) ^ d := by rw [← hz_eq]
-    _ = (1 + r ^ d) * (z + 1) ^ d := by rw [mul_pow]; ring
-    _ = 0 := by rw [hr_pow]; ring
+  have hzd : z ^ d = r ^ d * (z + 1) ^ d := by rw [← mul_pow, ← hz_eq]
+  rw [IsRoot.def, eval_map_shiftedPowerSumPoly, hzd, hr_pow]
+  ring
 
 /-- For `d ≥ 1`, a complex number `z` is a root of `shiftedPowerSumPoly d` if and only if it is
 of the form `-1 / 2 + cotHalf (oddPiAngle d m) * I` for some `m : Fin d`. -/

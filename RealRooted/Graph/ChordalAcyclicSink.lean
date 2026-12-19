@@ -194,50 +194,28 @@ theorem weightedIndepPolyOn_scaleWeightsOn_clique
         C (1 - c) * weightedIndepPolyOn G (T \ K) wt := by
   classical
   let L := K ∩ T
-  have hL : G.IsClique (L : Set W) := fun x hx y hy hxy ↦
-    hK (Finset.mem_inter.mp hx).1 (Finset.mem_inter.mp hy).1 hxy
-  have hLT : L ⊆ T := fun x hx ↦ (Finset.mem_inter.mp hx).2
+  have hL : G.IsClique (L : Set W) :=
+    hK.subset (Finset.coe_subset.2 Finset.inter_subset_left)
+  have hLT : L ⊆ T := Finset.inter_subset_right
   have hsdiff : T \ L = T \ K := by ext x; simp [L]
-  have hbase :
-      weightedIndepPolyOn G (T \ L) (scaleWeightsOn K c wt) =
-        weightedIndepPolyOn G (T \ K) wt := by
-    rw [hsdiff]
-    exact weightedIndepPolyOn_congr G fun x hx ↦ by
-      simp [scaleWeightsOn, (Finset.mem_sdiff.mp hx).2]
-  have hres (v : W) (hv : v ∈ L) :
-      weightedIndepPolyOn G (deleteClosedNeighborSupport G T v)
-          (scaleWeightsOn K c wt) =
+  have hmain : weightedIndepPolyOn G T (scaleWeightsOn K c wt) =
+      weightedIndepPolyOn G (T \ K) wt + C c * ∑ v ∈ L, C (wt v) * X *
         weightedIndepPolyOn G (deleteClosedNeighborSupport G T v) wt := by
-    refine weightedIndepPolyOn_congr G fun x hx ↦ ?_
-    have hvK : v ∈ K := (Finset.mem_inter.mp hv).1
-    have hxData := Finset.mem_filter.mp hx
-    have hxK : x ∉ K := fun hxK ↦
-      hxData.2 (hK hvK hxK (Finset.mem_erase.mp hxData.1).1.symm)
-    simp [scaleWeightsOn, hxK]
-  have hscaled := weightedIndepPolyOn_sdiff_clique
-    G (scaleWeightsOn K c wt) T L hL hLT
-  have hold := weightedIndepPolyOn_sdiff_clique G wt T L hL hLT
-  rw [hbase, Finset.sum_congr rfl fun v hv ↦ by rw [hres v hv]] at hscaled
-  have hcoefficient (v : W) (hv : v ∈ L) :
-      C (scaleWeightsOn K c wt v) = C c * C (wt v) := by
-    simp [scaleWeightsOn, (Finset.mem_inter.mp hv).1, map_mul]
-  rw [Finset.sum_congr rfl fun v hv ↦ by rw [hcoefficient v hv]] at hscaled
-  have hfactor :
-      (∑ v ∈ L, (C c * C (wt v)) * X *
-          weightedIndepPolyOn G (deleteClosedNeighborSupport G T v) wt) =
-        C c * ∑ v ∈ L, C (wt v) * X *
-          weightedIndepPolyOn G (deleteClosedNeighborSupport G T v) wt := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro v hv
-    ring
-  rw [hscaled, hold, hfactor, hsdiff]
+    rw [weightedIndepPolyOn_sdiff_clique G _ T L hL hLT, Finset.mul_sum, hsdiff]
+    congr 1
+    · exact weightedIndepPolyOn_congr G fun x hx ↦ by
+        simp [scaleWeightsOn, (Finset.mem_sdiff.mp hx).2]
+    · refine Finset.sum_congr rfl fun v hv ↦ ?_
+      have hvK := (Finset.mem_inter.mp hv).1
+      rw [weightedIndepPolyOn_congr G (wt' := wt) fun x hx ↦ ?_]
+      · simp [scaleWeightsOn, hvK]
+        ring
+      · have hxData := Finset.mem_filter.mp hx
+        have hxK : x ∉ K := fun hxK ↦
+          hxData.2 (hK hvK hxK (Finset.mem_erase.mp hxData.1).1.symm)
+        simp [scaleWeightsOn, hxK]
+  rw [hmain, weightedIndepPolyOn_sdiff_clique G wt T L hL hLT, hsdiff]
   simp only [map_sub, map_one]
-  ring_nf
-  congr 1
-  apply congrArg (fun p : ℝ[X] ↦ C c * p)
-  apply Finset.sum_congr rfl
-  intro x hx
   ring
 
 /-- An ordering in which the earlier neighbors of every vertex form a clique. -/

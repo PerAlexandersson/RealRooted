@@ -152,50 +152,27 @@ private theorem exists_limit_sign_samples {c : ℝ} (hc : (2 * c - 1) ^ 2 < 3 / 
   let R : ℝ → ℝ := fun x => 2 * (x + c) * p.eval x + x * (x + 1) * p.derivative.eval x
   obtain ⟨a, b, d, hai, hab, hbd, hdi, hRa, hRb, hRd⟩ :=
     exists_limit_interior_samples hc h1
-  have habd : a < b ∧ b < d := ⟨hab, hbd⟩
   have heval (x : ℝ) : (row (2 * c - 1) 2).eval x = x * (x + 1) * R x := by
     change (differential (2 * c - 1) (row (2 * c - 1) 1)).eval x = _
     norm_num [differential, R, p]
     ring
   have hRcont : Continuous R := by dsimp [R]; fun_prop
   have hRm : R (-1) < 0 := by
-    have he : R (-1) = -8 * (c - 1) ^ 3 := by
-      norm_num [R, p, row_one, derivative_mul, derivative_pow]
-      ring
-    rw [he]
-    exact mul_neg_of_neg_of_pos (by norm_num) (pow_pos (sub_pos.mpr h1) 3)
+    have := pow_pos (sub_pos.mpr h1) 3
+    norm_num [R, p, row_one, derivative_mul, derivative_pow]
+    nlinarith
   have hR0 : 0 < R 0 := by
-    have he : R 0 = 8 * c ^ 3 := by
-      norm_num [R, p, row_one, derivative_mul, derivative_pow]
-      ring
-    rw [he]
+    norm_num [R, p, row_one, derivative_mul, derivative_pow]
     positivity
-  obtain ⟨ε, hε, hnear⟩ := Metric.eventually_nhds_iff.mp
-    (hRcont.continuousAt.eventually_lt_const hRm)
-  let y := -1 - ε / 2
-  have hy : y < -1 := by dsimp [y]; linarith
-  have hRy : R y < 0 := hnear (by
-    simp only [Real.dist_eq, y]
-    rw [show -1 - ε / 2 - -1 = -(ε / 2) by ring, abs_neg,
-      abs_of_pos (half_pos hε)]
-    exact half_lt_self hε)
-  obtain ⟨η, hη, hnear0⟩ := Metric.eventually_nhds_iff.mp
-    (hRcont.continuousAt.eventually_const_lt hR0)
-  let e := -(min η (-d)) / 2
-  have hmin : 0 < min η (-d) := lt_min hη (neg_pos.mpr hdi)
-  have he0 : e < 0 := by dsimp [e]; linarith
-  have hde : d < e := by dsimp [e]; have := min_le_right η (-d); linarith
-  have hRe : 0 < R e := hnear0 (by
-    simp only [Real.dist_eq, sub_zero, e, abs_div, abs_neg,
-      abs_of_pos hmin, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    have := min_le_left η (-d)
-    linarith)
-  refine ⟨y, a, b, d, e, hy, hai, habd.1, habd.2, hde, he0, ?_, hRa, hRb, hRd, ?_⟩
+  obtain ⟨y, hRy, hy⟩ := (((hRcont.continuousAt.eventually_lt_const hRm).filter_mono
+    nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Set.Iio (-1)))).exists
+  obtain ⟨e, hRe, hde, he0⟩ := (((hRcont.continuousAt.eventually_const_lt hR0).filter_mono
+    nhdsWithin_le_nhds).and (Ioo_mem_nhdsLT hdi)).exists
+  refine ⟨y, a, b, d, e, hy, hai, hab, hbd, hde, he0, ?_, hRa, hRb, hRd, ?_⟩
   · rw [heval]
     exact mul_neg_of_pos_of_neg (mul_pos_of_neg_of_neg (by linarith) (by linarith)) hRy
   · rw [heval]
-    exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos he0 (by linarith [hai, habd.1,
-      habd.2, hde])) hRe
+    exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos he0 (by linarith)) hRe
 
 /-- The left endpoint value of a scaled cubic is the product of its source-level differences. -/
 theorem scaledTriple_eval_neg_one (β c r s t : ℝ) :

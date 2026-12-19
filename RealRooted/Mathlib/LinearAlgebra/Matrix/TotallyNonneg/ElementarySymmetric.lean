@@ -160,53 +160,32 @@ theorem elementarySymmetricStepProduct_apply
       else 0 := by
   induction r generalizing i j with
   | zero =>
-      rw [elementarySymmetricStepProduct]
+      rw [elementarySymmetricStepProduct, Matrix.one_apply]
       by_cases hij : i = j
       · subst j
         simp
       · by_cases hji : j.val ≤ i.val
-        · have hlt : j.val < i.val := lt_of_le_of_ne hji
-            (fun h => hij (Fin.ext h.symm))
-          rw [ite_eq_left hji, Matrix.one_apply, ite_eq_right hij]
+        · have hlt : j.val < i.val := lt_of_le_of_ne hji (Fin.val_ne_of_ne (Ne.symm hij))
           have hempty : Multiset.powersetCard (i.val - j.val) (0 : Multiset R) = 0 :=
             Multiset.powersetCard_eq_empty _ (by simpa using Nat.sub_pos_of_lt hlt)
-          simp [elementarySymmetricPrefix, Multiset.esymm, hempty]
-        · rw [ite_eq_right hji, Matrix.one_apply, ite_eq_right hij]
+          simp [hij, hji, elementarySymmetricPrefix, Multiset.esymm, hempty]
+        · simp [hij, hji]
   | succ r ih =>
       rw [elementarySymmetricStepProduct, elementarySymmetricStep_mul_apply,
         ih (by lia)]
-      by_cases hji : j.val ≤ i.val
-      · simp only [ite_eq_left hji]
-        by_cases hri : r < i.val
-        · rw [ite_eq_left hri]
-          let p : Fin (N + 1) := ⟨i.val - 1, by lia⟩
-          change elementarySymmetricPrefix w (min r i.val) (i.val - j.val) +
-              w r * elementarySymmetricStepProduct w N r p j =
-            elementarySymmetricPrefix w (min (r + 1) i.val) (i.val - j.val)
-          by_cases hij : i = j
-          · subst j
-            rw [ih (by lia), ite_eq_right (by simp [p]; lia)]
-            simp
-          · have hji' : j.val < i.val := lt_of_le_of_ne hji
-                (fun h => hij (Fin.ext h.symm))
-            have hjp : j.val ≤ p.val := by simp [p]; lia
-            rw [ih (by lia), ite_eq_left hjp]
-            rw [min_eq_left (by lia), min_eq_left (by simp [p]; lia),
-              min_eq_left (by lia),
-              show i.val - j.val = (p.val - j.val) + 1 by simp [p]; lia,
-              elementarySymmetricPrefix_succ]
-        · rw [ite_eq_right hri]
-          have hir : i.val ≤ r := by lia
-          rw [min_eq_right hir, min_eq_right (by lia : i.val ≤ r + 1)]
-          simp
-      · simp only [ite_eq_right hji]
-        by_cases hri : r < i.val
-        · rw [ite_eq_left hri]
-          have hpj : ¬j.val ≤ i.val - 1 := by lia
-          rw [ih (by lia), ite_eq_right hpj]
-          simp
-        · rw [ite_eq_right hri]
-          simp
+      by_cases hri : r < i.val
+      · rw [ih (by lia)]
+        simp only [hri, ite_true, min_eq_left hri.le, min_eq_left (Nat.succ_le_of_lt hri),
+          min_eq_left (show r ≤ i.val - 1 by lia)]
+        by_cases hji : j.val ≤ i.val - 1
+        · simp only [hji, show j.val ≤ i.val by lia, ite_true,
+            show i.val - j.val = (i.val - 1 - j.val) + 1 by lia,
+            elementarySymmetricPrefix_succ]
+        · by_cases hjj : j.val ≤ i.val
+          · simp [hji, hjj, show i.val - j.val = 0 by lia]
+          · simp [hji, hjj]
+      · simp [hri, min_eq_right (show i.val ≤ r by lia),
+          min_eq_right (show i.val ≤ r + 1 by lia)]
 
 /-- Exact bidiagonal factorization of every leading finite truncation. -/
 theorem elementarySymmetricTriangleFin_eq_stepProduct

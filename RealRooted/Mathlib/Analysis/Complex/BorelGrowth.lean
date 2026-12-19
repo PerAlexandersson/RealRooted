@@ -394,52 +394,34 @@ private theorem exists_borel_sup_majorant {T : ℝ → ℝ} (hT0 : ∀ r, 0 ≤ 
       ∀ r ρ, 1 ≤ r → r < ρ →
         U r ≤ 2 * Real.log (2 + 2 * ρ / (ρ - r) ^ 2 * (4 * U ρ + C * (1 + ρ) ^ 2)) +
           C * (1 + r) ^ 2 := by
-  have hbddI : ∀ R, BddAbove (T '' Set.Icc 1 R) := by
-    intro R
+  have hbddI : ∀ R, BddAbove (T '' Set.Icc 1 R) := fun R => by
     obtain ⟨B, hB⟩ := hbdd R
     exact ⟨B, by rintro _ ⟨s, hs, rfl⟩; exact hB s ⟨by linarith [hs.1], hs.2⟩⟩
   let U : ℝ → ℝ := fun r => sSup (T '' Set.Icc 1 (max r 1))
   have hne : ∀ r, (T '' Set.Icc 1 (max r 1)).Nonempty :=
     fun r => ⟨T 1, 1, ⟨le_refl _, le_max_right _ _⟩, rfl⟩
-  have hUmono : Monotone U := by
-    intro r r' hrr'
-    apply csSup_le_csSup (hbddI _) (hne r)
-    exact Set.image_mono (Set.Icc_subset_Icc (le_refl _) (max_le_max hrr' (le_refl _)))
-  have hTU : ∀ r, 1 ≤ r → T r ≤ U r := by
-    intro r hr
-    apply le_csSup (hbddI _)
-    exact ⟨r, ⟨hr, le_max_left _ _⟩, rfl⟩
-  have hU0 : ∀ r, 0 ≤ U r := fun r =>
-    le_trans (hT0 1) (le_csSup (hbddI _) ⟨1, ⟨le_refl _, le_max_right _ _⟩, rfl⟩)
-  refine ⟨U, hUmono, hU0, hTU, ?_⟩
+  have hTU : ∀ r, 1 ≤ r → T r ≤ U r := fun r hr =>
+    le_csSup (hbddI _) ⟨r, ⟨hr, le_max_left _ _⟩, rfl⟩
+  refine ⟨U, fun r r' hrr' => csSup_le_csSup (hbddI _) (hne r)
+    (Set.image_mono (Set.Icc_subset_Icc le_rfl (max_le_max hrr' le_rfl))),
+    fun r => (hT0 1).trans (le_csSup (hbddI _) ⟨1, ⟨le_rfl, le_max_right _ _⟩, rfl⟩), hTU, ?_⟩
   intro r ρ hr hrρ
   apply csSup_le (hne r)
   rintro _ ⟨s, ⟨hs1, hs2⟩, rfl⟩
   rw [max_eq_left hr] at hs2
-  have hsρ : s < ρ := lt_of_le_of_lt hs2 hrρ
-  refine (hGI s ρ hs1 hsρ).trans ?_
-  have hρ0 : 0 < ρ := by linarith
-  have hTρ : T ρ ≤ U ρ := hTU ρ (by linarith)
-  have hd : (ρ - r) ^ 2 ≤ (ρ - s) ^ 2 := by
-    have : 0 < ρ - r := by linarith
-    nlinarith
-  have hdr : 0 < (ρ - r) ^ 2 := pow_pos (by linarith) 2
+  refine (hGI s ρ hs1 (hs2.trans_lt hrρ)).trans ?_
+  have := hT0 ρ
+  have := hTU ρ (by linarith)
+  have : 0 < ρ := by linarith
+  have : 0 < ρ - r := by linarith
+  have : 0 ≤ 1 + s := by linarith
+  have hsq : (1 + s) ^ 2 ≤ (1 + r) ^ 2 := by gcongr
+  have hd : (ρ - r) ^ 2 ≤ (ρ - s) ^ 2 := by nlinarith
   have hq : 2 * ρ / (ρ - s) ^ 2 ≤ 2 * ρ / (ρ - r) ^ 2 :=
-    div_le_div_of_nonneg_left (by positivity) hdr hd
-  have hinner : 0 ≤ 4 * T ρ + C * (1 + ρ) ^ 2 := by
-    have := hT0 ρ
-    positivity
-  have harg1 : 0 < 2 + 2 * ρ / (ρ - s) ^ 2 * (4 * T ρ + C * (1 + ρ) ^ 2) := by
-    have := hT0 ρ
-    positivity
-  have harg : 2 + 2 * ρ / (ρ - s) ^ 2 * (4 * T ρ + C * (1 + ρ) ^ 2) ≤
-      2 + 2 * ρ / (ρ - r) ^ 2 * (4 * U ρ + C * (1 + ρ) ^ 2) := by
-    have : 0 ≤ 2 * ρ / (ρ - s) ^ 2 := by positivity
-    gcongr
-  have hlog := Real.log_le_log harg1 harg
-  have hsq : (1 + s) ^ 2 ≤ (1 + r) ^ 2 := by
-    have : 0 ≤ 1 + s := by linarith
-    gcongr
+    div_le_div_of_nonneg_left (by linarith) (by positivity) hd
+  have hlog := Real.log_le_log (by positivity : 0 < 2 + 2 * ρ / (ρ - s) ^ 2 *
+    (4 * T ρ + C * (1 + ρ) ^ 2)) (by gcongr : 2 + 2 * ρ / (ρ - s) ^ 2 *
+      (4 * T ρ + C * (1 + ρ) ^ 2) ≤ 2 + 2 * ρ / (ρ - r) ^ 2 * (4 * U ρ + C * (1 + ρ) ^ 2))
   nlinarith [mul_le_mul_of_nonneg_left hsq hC]
 
 /-- From the "growth inequality" (the output of the Nevanlinna-type estimate) to a quadratic

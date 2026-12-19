@@ -108,55 +108,30 @@ theorem growingZeroStep_rootMultiplicity
     (growingZeroStep a b u v f).rootMultiplicity 0 =
       if a + u * (f.rootMultiplicity 0 : ℝ) = 0
       then f.rootMultiplicity 0 + 1 else f.rootMultiplicity 0 := by
-  simp only [Polynomial.rootMultiplicity_eq_natTrailingDegree']
-  let m := f.natTrailingDegree
-  change (growingZeroStep a b u v f).natTrailingDegree =
-    if a + u * (m : ℝ) = 0 then m + 1 else m
-  have hm_le : m ≤ f.natDegree := f.natTrailingDegree_le_natDegree
-  have hfm_pos : 0 < f.coeff m := by
-    dsimp [m]
-    rw [← Polynomial.rootMultiplicity_eq_natTrailingDegree']
-    exact coeff_rootMultiplicity_pos hf hfnonneg
-  have hbelow : ∀ k < m, (growingZeroStep a b u v f).coeff k = 0 := by
-    intro k hk
-    apply growingZeroStep_coeff_eq_zero_of_lt_rootMultiplicity k
-    rwa [Polynomial.rootMultiplicity_eq_natTrailingDegree']
-  split_ifs with heffective
-  · apply le_antisymm
-    · apply natTrailingDegree_le_of_ne_zero
+  have hcoef := growingZeroStep_coeff_rootMultiplicity a b u v f
+  have hfm_pos := coeff_rootMultiplicity_pos hf hfnonneg
+  have hbelow := fun k => growingZeroStep_coeff_eq_zero_of_lt_rootMultiplicity (a := a)
+    (b := b) (u := u) (v := v) (f := f) k
+  simp only [Polynomial.rootMultiplicity_eq_natTrailingDegree'] at hcoef hfm_pos hbelow ⊢
+  set m := f.natTrailingDegree
+  have hg : growingZeroStep a b u v f ≠ 0 := leadingCoeff_ne_zero.mp (by
+    rw [(growingZeroStep_natDegree_and_leadingCoeff hf hraise).2]
+    exact mul_ne_zero (by linarith) (leadingCoeff_ne_zero.mpr hf))
+  split_ifs with h
+  · refine le_antisymm (natTrailingDegree_le_of_ne_zero ?_)
+      (Polynomial.le_natTrailingDegree hg fun k hk => ?_)
+    · have hm : (m : ℝ) ≤ f.natDegree := by exact_mod_cast f.natTrailingDegree_le_natDegree
       rw [growingZeroStep_coeff_succ]
-      have hfactor : a + u * ((m : ℝ) + 1) = u := by linarith
-      rw [hfactor]
-      have hsecond : 0 < (b - v * (m : ℝ)) * f.coeff m := by
-        apply mul_pos
-        · have hm_cast : (m : ℝ) ≤ (f.natDegree : ℝ) := by exact_mod_cast hm_le
-          nlinarith
-        · exact hfm_pos
-      exact ne_of_gt (add_pos_of_nonneg_of_pos (mul_nonneg hu (hfnonneg (m + 1))) hsecond)
-    · apply Polynomial.le_natTrailingDegree
-      · apply leadingCoeff_ne_zero.mp
-        rw [(growingZeroStep_natDegree_and_leadingCoeff hf hraise).2]
-        exact mul_ne_zero (by linarith) (leadingCoeff_ne_zero.mpr hf)
-      · intro k hk
-        by_cases hkm : k < m
-        · exact hbelow k hkm
-        · have hkm_eq : k = m := by lia
-          rw [hkm_eq, show m = f.rootMultiplicity 0 by
-            simp only [Polynomial.rootMultiplicity_eq_natTrailingDegree']; rfl,
-            growingZeroStep_coeff_rootMultiplicity]
-          rw [Polynomial.rootMultiplicity_eq_natTrailingDegree', heffective, zero_mul]
-  · apply le_antisymm
-    · apply natTrailingDegree_le_of_ne_zero
-      rw [show m = f.rootMultiplicity 0 by
-        simp only [Polynomial.rootMultiplicity_eq_natTrailingDegree']; rfl,
-        growingZeroStep_coeff_rootMultiplicity]
-      rw [Polynomial.rootMultiplicity_eq_natTrailingDegree']
-      exact mul_ne_zero heffective hfm_pos.ne'
-    · apply Polynomial.le_natTrailingDegree
-      · apply leadingCoeff_ne_zero.mp
-        rw [(growingZeroStep_natDegree_and_leadingCoeff hf hraise).2]
-        exact mul_ne_zero (by linarith) (leadingCoeff_ne_zero.mpr hf)
-      · exact hbelow
+      have h1 : 0 ≤ (a + u * ((m : ℝ) + 1)) * f.coeff (m + 1) :=
+        mul_nonneg (by linarith) (hfnonneg _)
+      have h2 : 0 < (b - v * (m : ℝ)) * f.coeff m :=
+        mul_pos (by nlinarith [mul_le_mul_of_nonneg_left hm hv]) hfm_pos
+      exact (add_pos_of_nonneg_of_pos h1 h2).ne'
+    · rcases lt_or_eq_of_le (Nat.lt_succ_iff.1 hk) with hkm | rfl
+      · exact hbelow k hkm
+      · rw [hcoef, h, zero_mul]
+  · exact le_antisymm (natTrailingDegree_le_of_ne_zero (by
+      rw [hcoef]; exact mul_ne_zero h hfm_pos.ne')) (Polynomial.le_natTrailingDegree hg hbelow)
 
 /-- The support-sensitive nonnegative-coefficient criterion for a derivative step. -/
 theorem growingZeroStep_hasNonnegCoeffs_iff
