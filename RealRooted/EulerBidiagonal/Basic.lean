@@ -279,7 +279,7 @@ theorem step_sub (a b ρ : ℝ) (p : ℝ[X]) :
   simpa [stepLinearMap, smul_eq_C_mul] using h
 
 /-- The `X`-shifted step is a positive weighted sum strictly above the original step. -/
-private lemma step_X_mul_eq_weightedSum_and_strictInterl
+private theorem step_X_mul_eq_weightedSum_and_strictInterl
     {a b c : ℝ} {d : ℕ} (q : ℝ[X])
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : c = a + b + 1)
     (hq : SimpleNegRooted q d)
@@ -289,53 +289,32 @@ private lemma step_X_mul_eq_weightedSum_and_strictInterl
         weightedSum [(1, X * step a b q), (2, X * comparison c q)] ∧
       StrictInterl (step a b q) (step a b (X * q)) := by
   have hF_nonneg : HasNonnegCoeffs (step a b q) := hA.1.nonneg
-  have hF_ne : step a b q ≠ 0 := hA.1.pos.ne_zero
-  have hcpos : 0 < c := by
-    rw [hc]
-    nlinarith
+  have hcpos : 0 < c := by linarith
   have hU_nonneg : HasNonnegCoeffs (comparison c q) := by
     intro k
     rw [coeff_comparison]
     exact mul_nonneg (by positivity) (hq.nonneg k)
-  have hU_top : (c / 2 + (d : ℝ)) * q.leadingCoeff ≠ 0 :=
-    mul_ne_zero (ne_of_gt (by nlinarith)) (leadingCoeff_ne_zero.mpr hq.pos.ne_zero)
-  have hU_data := u_natDegree_and_leadingCoeff c q d hq.natDegree_eq hU_top
-  have hU_pos : HasPosLeadingCoeff (comparison c q) := by
-    rw [HasPosLeadingCoeff, hU_data.2]
-    exact mul_pos (by nlinarith) hq.pos
-  have hU_ne : comparison c q ≠ 0 := hU_pos.ne_zero
   have hXF : StrictInterl (step a b q) (X * step a b q) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg
-      (StrictInterl.refl hF_ne hA.1.splits) hF_nonneg hF_nonneg
+      (StrictInterl.refl hA.1.pos.ne_zero hA.1.splits) hF_nonneg hF_nonneg
   have hXU : StrictInterl (step a b q) (X * comparison c q) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg hA.2 hU_nonneg hF_nonneg
   have hXF_pos : HasPosLeadingCoeff (X * step a b q) :=
     hF_nonneg.X_mul.pos_leadingCoeff hXF.2.1.1
   have hXU_pos : HasPosLeadingCoeff (X * comparison c q) :=
-    hU_nonneg.X_mul.pos_leadingCoeff (mul_ne_zero X_ne_zero hU_ne)
+    hU_nonneg.X_mul.pos_leadingCoeff hXU.2.1.1
   have hcone : StrictInterl (step a b q)
       (weightedSum [(1, X * step a b q), (2, X * comparison c q)]) := by
-    apply StrictInterl.weightedSum_left_of_common_left_signed
-      [(1, X * step a b q), (2, X * comparison c q)] (step a b q)
-    · norm_num
-    · simp_all
-    · simp_all
-    · exact ⟨(1, X * step a b q), by simp, by norm_num⟩
+    refine StrictInterl.weightedSum_left_of_common_left_signed _ _ (by norm_num) ?_ ?_
+      ⟨(1, X * step a b q), by simp, by norm_num⟩ <;> simp_all
   have hshift : step (a + 1) (b + 1) q = step a b q + C 2 * comparison c q := by
-    have hs := step_shift_sub a b q
-    calc
-      step (a + 1) (b + 1) q =
-          (C 2 * theta q + C (a + b + 1) * q) + step a b q :=
-        sub_eq_iff_eq_add.mp hs
-      _ = step a b q + C 2 * comparison c q := by
-        simp only [comparison, theta]
-        rw [hc]
-        have hC : C (a + b + 1) = C 2 * C ((a + b + 1) / 2) := by
-          rw [← C_mul]
-          congr 1
-          ring
-        rw [hC]
-        ring
+    have hC : C (a + b + 1) = C 2 * C (c / 2) := by
+      rw [← C_mul, hc]
+      congr 1
+      ring
+    rw [← sub_eq_iff_eq_add', step_shift_sub, hC]
+    simp only [comparison, theta]
+    ring
   have hstepX : step a b (X * q) =
       weightedSum [(1, X * step a b q), (2, X * comparison c q)] := by
     rw [step_X_mul, hshift]

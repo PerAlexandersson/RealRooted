@@ -108,7 +108,7 @@ section DiagonalInductiveHomeomorphism
 private lemma mem_polytopeG_iff {n : ℕ} (lam : Fin n → ℝ) (μ : EuclideanSpace ℝ (Fin (n + 1))) :
     μ ∈ polytopeG lam ↔ ∀ i : Fin n, μ i.castSucc ≤ lam i ∧ lam i ≤ μ i.succ := Iff.rfl
 
-private lemma tildeGHomeomorph_zero {lam : Fin 0 → ℝ} :
+private theorem tildeGHomeomorph_zero {lam : Fin 0 → ℝ} :
     ∃ (e : domainG 0 ≃ₜ polytopeG lam)
       (eInt : interior (domainG 0) ≃ₜ interior (polytopeG lam))
       (g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 0) × ℝ),
@@ -118,14 +118,8 @@ private lemma tildeGHomeomorph_zero {lam : Fin 0 → ℝ} :
       (∀ μ (hμ : μ ∈ interior (polytopeG lam)),
         g μ = (eInt.symm ⟨μ, hμ⟩ : EuclideanSpace ℝ (Fin 0) × ℝ)) ∧
       ContDiffOn ℝ ⊤ g (interior (polytopeG lam)) := by
-  have hdom_univ : domainG 0 = Set.univ := by
-    ext pc
-    simp only [mem_domainG_iff, mem_stdOrthant_iff, Set.mem_univ, iff_true]
-    exact fun i => Fin.elim0 i
-  have hpoly_univ : polytopeG lam = Set.univ := by
-    ext μ
-    simp only [mem_polytopeG_iff, Set.mem_univ, iff_true]
-    exact fun i => Fin.elim0 i
+  have hdom_univ : domainG 0 = Set.univ := by ext pc; simp [mem_domainG_iff, mem_stdOrthant_iff]
+  have hpoly_univ : polytopeG lam = Set.univ := by ext μ; simp [mem_polytopeG_iff]
   have htilde_eq : ∀ pc : EuclideanSpace ℝ (Fin 0) × ℝ,
       tildeG lam pc = WithLp.toLp 2 (fun _ : Fin 1 ↦ pc.2) := by
     intro pc
@@ -138,39 +132,31 @@ private lemma tildeGHomeomorph_zero {lam : Fin 0 → ℝ} :
     (EuclideanSpace.proj (0 : Fin 1)).smulRight ((0 : EuclideanSpace ℝ (Fin 0)), (1 : ℝ))
   let g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 0) × ℝ := gCLM
   have hg_apply : ∀ μ : EuclideanSpace ℝ (Fin 1), g μ = (0, μ 0) := fun μ ↦
-    Prod.ext (WithLp.ofLp_injective 2 (funext fun i ↦ Fin.elim0 i)) (mul_one _)
+    Prod.ext (Subsingleton.elim _ _) (mul_one _)
   have hg_diff : ContDiff ℝ ⊤ g := gCLM.contDiff
-  let e : domainG 0 ≃ₜ polytopeG lam :=
-    { toFun := fun pc ↦ ⟨tildeG lam pc.1, hpoly_univ ▸ Set.mem_univ _⟩
-      invFun := fun μ ↦ ⟨g μ.1, hdom_univ ▸ Set.mem_univ _⟩
-      left_inv := fun pc ↦ Subtype.ext <| by
-        dsimp only
-        rw [hg_apply]
-        exact Prod.ext (WithLp.ofLp_injective 2 (funext fun i ↦ Fin.elim0 i))
-          (by simp [htilde_eq])
-      right_inv := fun μ ↦ Subtype.ext <| by
-        ext j
-        fin_cases j
-        simp [hg_apply, htilde_eq]
-      continuous_toFun := ((continuous_tildeG lam).comp continuous_subtype_val).subtype_mk _
-      continuous_invFun := (hg_diff.continuous.comp continuous_subtype_val).subtype_mk _ }
-  let eInt : interior (domainG 0) ≃ₜ interior (polytopeG lam) :=
-    { toFun := fun pc ↦ ⟨tildeG lam pc.1, by simp [hpoly_univ]⟩
-      invFun := fun μ ↦ ⟨g μ.1, by simp [hdom_univ]⟩
-      left_inv := fun pc ↦ Subtype.ext <| by
-        dsimp only
-        rw [hg_apply]
-        exact Prod.ext (WithLp.ofLp_injective 2 (funext fun i ↦ Fin.elim0 i))
-          (by simp [htilde_eq])
-      right_inv := fun μ ↦ Subtype.ext <| by
-        ext j
-        fin_cases j
-        simp [hg_apply, htilde_eq]
-      continuous_toFun := ((continuous_tildeG lam).comp continuous_subtype_val).subtype_mk
-        fun _ ↦ by simp [hpoly_univ]
-      continuous_invFun := (hg_diff.continuous.comp continuous_subtype_val).subtype_mk
-        fun _ ↦ by simp [hdom_univ] }
-  exact ⟨e, eInt, g, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, hg_diff.contDiffOn⟩
+  have mk (S : Set (EuclideanSpace ℝ (Fin 0) × ℝ)) (T : Set (EuclideanSpace ℝ (Fin 1)))
+      (hS : S = Set.univ) (hT : T = Set.univ) :
+      ∃ e : S ≃ₜ T, (∀ pc : S, (e pc : EuclideanSpace ℝ (Fin 1)) = tildeG lam pc) ∧
+        ∀ μ (hμ : μ ∈ T), g μ = ↑(e.symm ⟨μ, hμ⟩) := by
+    subst hS hT
+    refine ⟨{ toFun := fun pc ↦ ⟨tildeG lam pc.1, trivial⟩
+              invFun := fun μ ↦ ⟨g μ.1, trivial⟩
+              left_inv := fun pc ↦ Subtype.ext <| by
+                dsimp only
+                rw [hg_apply]
+                exact Prod.ext (Subsingleton.elim _ _) (by simp [htilde_eq])
+              right_inv := fun μ ↦ Subtype.ext <| by
+                ext j
+                fin_cases j
+                simp [hg_apply, htilde_eq]
+              continuous_toFun :=
+                ((continuous_tildeG lam).comp continuous_subtype_val).subtype_mk _
+              continuous_invFun := (hg_diff.continuous.comp continuous_subtype_val).subtype_mk _ },
+      fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+  obtain ⟨e, he1, he3⟩ := mk _ _ hdom_univ hpoly_univ
+  obtain ⟨eInt, hi1, hi3⟩ := mk (interior (domainG 0)) (interior (polytopeG lam))
+    (by simp [hdom_univ]) (by simp [hpoly_univ])
+  exact ⟨e, eInt, g, he1, hi1, hi3, hg_diff.contDiffOn⟩
 
 /-- The diagonal spectral map carries boundary points to boundary points. -/
 private lemma mapsTo_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)

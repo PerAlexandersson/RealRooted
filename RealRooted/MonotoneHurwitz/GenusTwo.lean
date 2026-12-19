@@ -166,35 +166,28 @@ private theorem eval_iterate_derivative_two_legendreReal_recursion (x : ℝ) (k 
 theorem onePointTransformed_one_root_bound {m : ℕ} {r : ℝ} (hr : (J 1 (m + 1)).IsRoot r) :
     24 * r ^ 2 < (5 * (m : ℝ) ^ 2 + 23 * m + 12) * (1 - r ^ 2) := by
   set c : ℝ := 5 * (m : ℝ) ^ 2 + 23 * m + 12 with hc
-  have hm0 : (0 : ℝ) ≤ m := m.cast_nonneg
   have hc0 : 0 < c := by positivity
   set M := Real.sqrt (c / (c + 24))
   have hM2 : M ^ 2 = c / (c + 24) := Real.sq_sqrt (by positivity)
   have hM : 0 < M := Real.sqrt_pos.2 (by positivity)
-  have hF (x : ℝ) : (derivative^[2] (P (m + 1 + 2))).eval x = 3 * (J 1 (m + 1)).eval x := by
-    have h := congrArg (eval x) (onePointTransformed_one_eq (m + 1))
-    simp only [eval_mul, eval_C] at h
-    exact h.symm
   have hkey : ∀ k : ℕ, k + 1 ≤ m → 4 * ((k : ℝ) + 1) * (k + 5) * chainWeight m k ≤
       (2 * k + 5) * (2 * k + 7) * M ^ 2 * (chainWeight m k + 2) := by
     intro k hk
     have hk0 : (0 : ℝ) ≤ k := k.cast_nonneg
     have hL0 : 0 ≤ chainWeight m k := (chainWeight_pos (by lia)).le
     have h12 : 12 * chainWeight m k ≤ c := by
-      rcases (show m = 1 ∨ 2 ≤ m by lia) with hm | hm
-      · have hk' : k = 0 := by lia
-        simp only [chainWeight, hc, hm, hk']
+      simp only [chainWeight, hc]
+      rcases (show m = 1 ∨ 2 ≤ m by lia) with rfl | hm
+      · obtain rfl : k = 0 := by lia
         norm_num
-      · have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
-        simp only [chainWeight, hc]
-        nlinarith [sq_nonneg ((m : ℝ) + 1 - 2 * k)]
+      · nlinarith [sq_nonneg ((m : ℝ) + 1 - 2 * k), (show (2 : ℝ) ≤ m by exact_mod_cast hm)]
     have hL : chainWeight m k ≤ M ^ 2 * (chainWeight m k + 2) := by
       rw [hM2, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
       nlinarith
     nlinarith [mul_le_mul_of_nonneg_left hL (by positivity : (0 : ℝ) ≤ (2 * k + 5) * (2 * k + 7))]
   have hpos : ∀ x, M ≤ x → 0 < (J 1 (m + 1)).eval x := by
     intro x hx
-    have h := chain_step (f := fun k => (derivative^[2] (P (k + 2))).eval x) hM hx
+    obtain ⟨hfm, hrat⟩ := chain_step (f := fun k => (derivative^[2] (P (k + 2))).eval x) hM hx
       (by
         simp only [zero_add, iterate_derivative_legendreReal_self, Finset.prod_range_succ,
           Finset.prod_range_zero, eval_C]
@@ -204,26 +197,19 @@ theorem onePointTransformed_one_root_bound {m : ℕ} {r : ℝ} (hr : (J 1 (m + 1
           Finset.prod_range_succ, Finset.prod_range_zero, eval_mul, eval_C, eval_X]
         norm_num)
       (eval_iterate_derivative_two_legendreReal_recursion x) hkey m le_rfl
-    obtain ⟨hfm, hrat⟩ := h
     have hLm := chainWeight_pos (m := m) (k := m) (by lia)
     have hLm1 := chainWeight_pos (m := m) (k := m + 1) le_rfl
-    have h3 : 0 < 2 * ((m : ℝ) + 1) * chainWeight m m * (derivative^[2] (P (m + 1 + 2))).eval x :=
-      lt_of_lt_of_le (by positivity) hrat
-    have h4 := pos_of_mul_pos_right h3 (by positivity)
-    rw [hF] at h4
+    have h4 := pos_of_mul_pos_right (lt_of_lt_of_le (by positivity) hrat) (by positivity)
+    have h5 := congrArg (eval x) (onePointTransformed_one_eq (m + 1))
+    simp only [eval_mul, eval_C] at h5
     linarith
   have hroot : (J 1 (m + 1)).eval r = 0 := hr
-  have hlt : r < M := by
-    by_contra hge
-    exact (hpos r (not_lt.1 hge)).ne' hroot
-  have hgt : -M < r := by
-    by_contra hle
-    have h := hpos (-r) (by linarith [not_lt.1 hle])
+  have hlt : r < M := lt_of_not_ge fun hge => (hpos r hge).ne' hroot
+  have hgt : -M < r := lt_of_not_ge fun hle => by
+    have h := hpos (-r) (by linarith)
     rw [onePointTransformed_eval_neg, hroot, mul_zero] at h
     exact lt_irrefl 0 h
-  have hr2 : r ^ 2 < c / (c + 24) := by
-    rw [← hM2]
-    nlinarith
+  have hr2 : r ^ 2 < c / (c + 24) := by rw [← hM2]; exact sq_lt_sq' hgt hlt
   rw [lt_div_iff₀ (by positivity)] at hr2
   linarith
 

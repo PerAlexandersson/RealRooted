@@ -432,13 +432,10 @@ theorem parameter_bounds_of_strictInterl {a b l : ℝ} (hb : 0 < b) (hl : 0 < l)
       (∀ r, (perturbation a b l c (n + 1)).IsRoot r →
         ¬ (perturbation a b l c (n + 2)).IsRoot r)) :
     a ^ 2 ≤ 4 * b ∧ a ^ 2 < 8 * l * b := by
-  have ha : a ≤ 2 * Real.sqrt b := by
-    have he := nonneg_parameter_of_interlacing hb hl h (Real.sqrt b) (Real.sqrt_pos.mpr hb)
-    have hbdiv : b / Real.sqrt b = Real.sqrt b := by
-      apply (div_eq_iff (Real.sqrt_pos.mpr hb).ne').mpr
-      nlinarith [Real.sq_sqrt hb.le]
-    rw [hbdiv] at he
-    linarith
+  have hs := Real.sqrt_pos.mpr hb
+  have hsq := Real.sq_sqrt hb.le
+  have ha := nonneg_parameter_of_interlacing hb hl h _ hs
+  rw [Real.div_sqrt] at ha
   have hal : a ^ 2 < 8 * l * b := by
     have hr : (perturbation a b l (a / 2) 1).IsRoot (a * l - a / 2) := by
       simp only [perturbation, row, IsRoot.def, eval_add, eval_sub,
@@ -452,43 +449,32 @@ theorem parameter_bounds_of_strictInterl {a b l : ℝ} (hb : 0 < b) (hl : 0 < l)
       (a * l - a / 2)
     norm_num [wronskian, perturbation, row] at hw
     nlinarith
-  refine ⟨?_, hal⟩
-  by_cases han : 0 ≤ a
-  · nlinarith [Real.sq_sqrt hb.le]
-  · have href : ∀ c n, StrictInterl (perturbation (-a) b l c (n + 1))
-        (perturbation (-a) b l c (n + 2)) ∧
-        (∀ r, (perturbation (-a) b l c (n + 1)).IsRoot r →
-          ¬ (perturbation (-a) b l c (n + 2)).IsRoot r) := by
-      intro c n
-      have hi := h (-c) n
-      have hr := interlaces_comp_neg_X (hi.1.toInterlaces (by
-        simp only [(perturbation_isMonicOfDegree a b l (-c) _).natDegree_eq]))
-      have he1 := perturbation_comp_neg_X (-a) b l c (n + 1)
-      have he2 := perturbation_comp_neg_X (-a) b l c (n + 2)
-      simp only [neg_neg] at he1 he2
-      rw [he1, he2] at hr
-      have hn1 : (-1 : ℝ) ^ (n + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
-      have hn2 : (-1 : ℝ) ^ (n + 2) ≠ 0 := pow_ne_zero _ (by norm_num)
-      have hr' := (hr.toStrictInterl.C_mul_left (inv_ne_zero hn1)).C_mul_right
-        (inv_ne_zero hn2)
-      simp only [← mul_assoc, ← C_mul, inv_mul_cancel₀ hn1, inv_mul_cancel₀ hn2,
-        C_1, one_mul] at hr'
-      refine ⟨hr', ?_⟩
-      intro r hroot hnext
-      apply hi.2 (-r)
-      · have he := congrArg (fun p : ℝ[X] => p.eval r) he1
-        simpa only [IsRoot.def, eval_comp, eval_neg, eval_X, eval_mul, eval_C,
-          hroot.eq_zero, mul_zero] using he
-      · have he := congrArg (fun p : ℝ[X] => p.eval r) he2
-        simpa only [IsRoot.def, eval_comp, eval_neg, eval_X, eval_mul, eval_C,
-          hnext.eq_zero, mul_zero] using he
-    have he := nonneg_parameter_of_interlacing hb hl href
-      (Real.sqrt b) (Real.sqrt_pos.mpr hb)
-    have hbdiv : b / Real.sqrt b = Real.sqrt b := by
-      apply (div_eq_iff (Real.sqrt_pos.mpr hb).ne').mpr
-      nlinarith [Real.sq_sqrt hb.le]
-    rw [hbdiv] at he
-    nlinarith [Real.sq_sqrt hb.le]
+  have href : ∀ c n, StrictInterl (perturbation (-a) b l c (n + 1))
+      (perturbation (-a) b l c (n + 2)) ∧
+      (∀ r, (perturbation (-a) b l c (n + 1)).IsRoot r →
+        ¬ (perturbation (-a) b l c (n + 2)).IsRoot r) := by
+    intro c n
+    have hi := h (-c) n
+    have hr := interlaces_comp_neg_X (hi.1.toInterlaces (by
+      simp only [(perturbation_isMonicOfDegree a b l (-c) _).natDegree_eq]))
+    have he1 := perturbation_comp_neg_X (-a) b l c (n + 1)
+    have he2 := perturbation_comp_neg_X (-a) b l c (n + 2)
+    simp only [neg_neg] at he1 he2
+    rw [he1, he2] at hr
+    have hn1 : (-1 : ℝ) ^ (n + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
+    have hn2 : (-1 : ℝ) ^ (n + 2) ≠ 0 := pow_ne_zero _ (by norm_num)
+    have hr' := (hr.toStrictInterl.C_mul_left (inv_ne_zero hn1)).C_mul_right
+      (inv_ne_zero hn2)
+    simp only [← mul_assoc, ← C_mul, inv_mul_cancel₀ hn1, inv_mul_cancel₀ hn2,
+      C_1, one_mul] at hr'
+    refine ⟨hr', fun r hroot hnext => hi.2 (-r) ?_ ?_⟩
+    · simpa only [IsRoot.def, eval_comp, eval_neg, eval_X, eval_mul, eval_C,
+        hroot.eq_zero, mul_zero] using congrArg (fun p : ℝ[X] => p.eval r) he1
+    · simpa only [IsRoot.def, eval_comp, eval_neg, eval_X, eval_mul, eval_C,
+        hnext.eq_zero, mul_zero] using congrArg (fun p : ℝ[X] => p.eval r) he2
+  have he := nonneg_parameter_of_interlacing hb hl href _ hs
+  rw [Real.div_sqrt] at he
+  exact ⟨by nlinarith, hal⟩
 
 /-- Sharp all-parameter theorem: for every fixed real `c`, all positive-degree
 consecutive rows interlace without common roots if and only if

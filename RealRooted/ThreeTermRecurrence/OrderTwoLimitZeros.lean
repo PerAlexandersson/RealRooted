@@ -408,20 +408,14 @@ theorem isLimitOfZeros_two_step_of_roots_closure {A B U V u v : ℂ → ℂ}
   let αu : ℂ → ℂ := fun z => (V z - v z * U z) / (u z - v z)
   let αv : ℂ → ℂ := fun z => (u z * U z - V z) / (u z - v z)
   have hden : u z₀ - v z₀ ≠ 0 := sub_ne_zero.mpr hunu
-  have hαu : AnalyticAt ℂ αu z₀ :=
-    (hV.sub (hv.mul hU)).div (hu.sub hv) hden
-  have hαv : AnalyticAt ℂ αv z₀ :=
-    ((hu.mul hU).sub hV).div (hu.sub hv) hden
   have hdenev : ∀ᶠ z in 𝓝 z₀, u z - v z ≠ 0 :=
     (hu.sub hv).continuousAt.eventually_ne hden
-  have hαugerm : ¬∀ᶠ z in 𝓝 z₀, αu z = 0 := by
-    intro h
-    apply hcoeffu
+  have hαu : AnalyticAt ℂ αu z₀ := (hV.sub (hv.mul hU)).div (hu.sub hv) hden
+  have hαv : AnalyticAt ℂ αv z₀ := ((hu.mul hU).sub hV).div (hu.sub hv) hden
+  have hαugerm : ¬∀ᶠ z in 𝓝 z₀, αu z = 0 := fun h => hcoeffu <| by
     filter_upwards [h, hdenev] with z hz hzden
     exact (div_eq_zero_iff.mp hz).resolve_right hzden
-  have hαvgerm : ¬∀ᶠ z in 𝓝 z₀, αv z = 0 := by
-    intro h
-    apply hcoeffv
+  have hαvgerm : ¬∀ᶠ z in 𝓝 z₀, αv z = 0 := fun h => hcoeffv <| by
     filter_upwards [h, hdenev] with z hz hzden
     exact (div_eq_zero_iff.mp hz).resolve_right hzden
   have hform (n : ℕ) (z : ℂ) (hz : z ∈ ball z₀ ρ) :
@@ -430,28 +424,14 @@ theorem isLimitOfZeros_two_step_of_roots_closure {A B U V u v : ℂ → ℂ}
     simpa [αu, αv, ← h0, ← h1] using eq_mul_pow_add_mul_pow_of_two_step
       (fun n => W n z) (A z) (B z) (u z) (v z)
         (fun n => hrec n z) hrz.1 hrz.2.1 hrz.2.2 n
-  let α : Bool → ℂ → ℂ := fun k => if k then αu else αv
-  let β : Bool → ℂ → ℂ := fun k => if k then u else v
   have htwo : Complex.IsLimitOfZeros
       (fun n z => αu z * u z ^ n + αv z * v z ^ n) z₀ := by
-    have h := Complex.isLimitOfZeros_finset_two_dominant_closure
-      (Finset.univ : Finset Bool) α β true false
-      (by simp) (by simp) (by decide)
-      (by
-        intro k _
-        cases k with
-        | false => simpa [α] using hαv
-        | true => simpa [α] using hαu)
-      (by
-        intro k _
-        cases k with
-        | false => simpa [β] using hv
-        | true => simpa [β] using hu)
-      (by simpa [α] using hαugerm) (by simpa [α] using hαvgerm)
-      (by simpa [β] using hv0) (by simpa [β] using heq)
-      (by intro k _ hki hkj; cases k <;> simp_all)
-      (by simpa [β] using hnconst)
-    simpa [α, β, Fintype.sum_bool, add_comm] using h
+    have h := Complex.isLimitOfZeros_finset_two_dominant_closure (Finset.univ : Finset Bool)
+      (fun b => cond b αu αv) (fun b => cond b u v) true false (by simp) (by simp) (by decide)
+      (fun k _ => by cases k <;> simpa) (fun k _ => by cases k <;> simpa)
+      (by simpa using hαugerm) (by simpa using hαvgerm) (by simpa using hv0)
+      (by simpa using heq) (by intro k _ hki hkj; cases k <;> simp_all) (by simpa using hnconst)
+    simpa [Fintype.sum_bool, add_comm] using h
   exact Complex.isLimitOfZeros_of_eventually_zero_imp hρ htwo <|
     Eventually.of_forall fun n z hz hzero => by
     rwa [hform n z hz]

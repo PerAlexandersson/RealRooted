@@ -189,31 +189,25 @@ theorem strictInterl_polynomial_shift {m : ℕ} {δ c d U V : ℝ}
   let p : ℝ[X] := polynomial m δ c d U V
   let b : ℝ := (m : ℝ) + c + d - 1 + δ
   have hm1 : 1 ≤ m := by lia
-  have hb : 0 < b := by
-    dsimp [b]
-    exact base_pos_of_one_le hm1 hδ hc hd
+  have hb : 0 < b := base_pos_of_one_le hm1 hδ hc hd
   have hpdeg : p.natDegree = m := natDegree_polynomial m δ c d U V
   have hp0 : p ≠ 0 := (monic_polynomial m δ c d U V).ne_zero
-  have hconst : 0 < p.coeff 0 :=
-    coeff_zero_pos_of_pos hm1 hδ hc hd hU hV
-  have hreflect : 2 ≤ (reciprocalShift m p).natDegree := by
-    have htop : (reciprocalShift m p).coeff m ≠ 0 := by simp [hconst.ne']
-    exact hm.trans (le_natDegree_of_ne_zero htop)
+  have hconst : 0 < p.coeff 0 := coeff_zero_pos_of_pos hm1 hδ hc hd hU hV
+  have hreflect : 2 ≤ (reciprocalShift m p).natDegree :=
+    hm.trans (le_natDegree_of_ne_zero (by simp [hconst.ne'] : (reciprocalShift m p).coeff m ≠ 0))
   have hpolar : StrictInterl (polarTheta m p) p :=
     strictInterl_polarTheta_self hp hpdeg.le (by lia)
-  have hpolarPos : HasPosLeadingCoeff (polarTheta m p) :=
-    (polarTheta_preserves_pf hp hpdeg.le).hasNonnegCoeffs.pos_leadingCoeff
-      hpolar.1.1
-  have hpPos : HasPosLeadingCoeff p :=
-    hp.hasNonnegCoeffs.pos_leadingCoeff hp0
   have hcombo : StrictInterl (polarTheta m p + C b * p) p := by
-    simpa using hpolar.nonneg_combo_right hpolarPos hpPos
+    simpa using hpolar.nonneg_combo_right
+      ((polarTheta_preserves_pf hp hpdeg.le).hasNonnegCoeffs.pos_leadingCoeff hpolar.1.1)
+      (hp.hasNonnegCoeffs.pos_leadingCoeff hp0)
       (a := 1) (b := b) zero_le_one hb.le (Or.inl zero_lt_one)
   have hop : C (b + m) * p - theta p = polarTheta m p + C b * p := by
     simp [polarTheta]
     ring
+  have hshift := polynomial_shift m δ c d U V (by simpa [b] using hb.ne')
   have hstrict : StrictInterl (polynomial m (δ + 1) c d U V) p := by
-    rw [polynomial_shift m δ c d U V (by simpa [b] using hb.ne')]
+    rw [hshift]
     change StrictInterl (C b⁻¹ * (C (b + m) * p - theta p)) p
     rw [hop]
     exact StrictInterl.C_mul_left hcombo (inv_ne_zero hb.ne')
@@ -223,23 +217,16 @@ theorem strictInterl_polynomial_shift {m : ℕ} {δ c d U V : ℝ}
   have hno : ∀ r : ℝ,
       ¬ ((polynomial m (δ + 1) c d U V).IsRoot r ∧ p.IsRoot r) := by
     intro r hr
-    have hp_eval : p.eval r = 0 := hr.2
-    have hder_ne : p.derivative.eval r ≠ 0 := hsimple.eval_derivative_ne_zero hr.2
-    have hr_mem : r ∈ p.roots := (mem_roots hp0).mpr hr.2
-    have hr_ne : r ≠ 0 := ne_of_lt (hrootsneg r hr_mem)
+    have hr_ne : r ≠ 0 := (hrootsneg r ((mem_roots hp0).mpr hr.2)).ne
     have heval : (polynomial m (δ + 1) c d U V).eval r =
         -b⁻¹ * r * p.derivative.eval r := by
-      rw [polynomial_shift m δ c d U V (by simpa [b] using hb.ne')]
+      rw [hshift]
       simp only [eval_mul, eval_C, eval_sub, eval_X]
       change b⁻¹ * ((b + m) * p.eval r - r * p.derivative.eval r) = _
-      rw [hp_eval]
+      rw [hr.2.eq_zero]
       ring
-    have hne : -b⁻¹ * r * p.derivative.eval r ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero hb.ne')) hr_ne)
-        hder_ne
-    apply hne
-    rw [← heval]
-    exact hr.1
+    exact mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero hb.ne')) hr_ne)
+      (hsimple.eval_derivative_ne_zero hr.2) (heval ▸ hr.1)
   exact ⟨hstrict, (hstrict.hasSimpleRoots_of_no_common_root hno).1⟩
 
 /-- Simple roots persist through every integral Jacobi parameter shift once

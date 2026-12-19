@@ -43,34 +43,6 @@ lemma listInterlaces_ofFn_succ :
       · grind
       · simp_all
 
-/-- A strictly increasing full-degree family of roots forces the root multiset to be nodup. -/
-private lemma roots_nodup_of_strictMono_isRoot {n : ℕ} {p : ℝ[X]}
-    (hp_ne : p ≠ 0) (hp_deg : p.natDegree = n) (x : Fin n → ℝ)
-    (hx_mono : StrictMono x) (hx_root : ∀ k, p.IsRoot (x k)) : p.roots.Nodup := by
-  have hx_sub : Finset.image x Finset.univ ⊆ p.roots.toFinset := by
-    rw [Finset.image_subset_iff]
-    exact fun k _ => Multiset.mem_toFinset.mpr (mem_roots'.mpr ⟨hp_ne, hx_root k⟩)
-  have hx_card : n ≤ p.roots.toFinset.card := by
-    calc n = (Finset.image x Finset.univ).card := by
-            rw [Finset.card_image_of_injective _ hx_mono.injective, Finset.card_univ,
-              Fintype.card_fin]
-      _ ≤ p.roots.toFinset.card := Finset.card_le_card hx_sub
-  have hp_roots_card : p.roots.card = n := by
-    refine le_antisymm ?_ ?_
-    · rw [← hp_deg]
-      exact card_roots' p
-    · exact le_trans hx_card (Multiset.toFinset_card_le _)
-  have h_toFinset_n : p.roots.toFinset.card = n :=
-    le_antisymm (le_trans (Multiset.toFinset_card_le _) hp_roots_card.le) hx_card
-  have h_dedup_card : Multiset.card p.roots.dedup = Multiset.card p.roots := by
-    rw [← Multiset.toFinset_val]
-    simp only [Finset.card] at h_toFinset_n
-    lia
-  have h_dedup_eq : p.roots.dedup = p.roots :=
-    Multiset.eq_of_le_of_card_le (Multiset.dedup_le _) (le_of_eq h_dedup_card.symm)
-  rw [← h_dedup_eq]
-  simp
-
 /-- A strict Wronskian sign at every root of the higher-degree polynomial
 forces strict interlacing across a one-degree increase. -/
 theorem interlaces_of_wronskian_neg_succ_atRoots {n : ℕ}
@@ -101,41 +73,19 @@ theorem interlaces_of_wronskian_neg_succ_atRoots {n : ℕ}
     calc x a < r a.succ := hx_hi a
       _ ≤ r b.castSucc := hr_mono.monotone (by simp_all)
       _ < x b := hx_lo b
-  have hf_nodup := roots_nodup_of_strictMono_isRoot hf_ne hf_deg x hx_mono hx_root
-  obtain ⟨s, hs_mono, hs_roots⟩ :
-      ∃ s : Fin n → ℝ, StrictMono s ∧ ∀ k, f.IsRoot (s k) :=
-    Polynomial.exists_strictMono_roots hf_splits hf_deg hf_nodup
-  have hs_surj : ∀ y ∈ f.roots, ∃ k, s k = y :=
-    exists_index_eq_of_mem_roots s hs_mono hs_roots hf_ne hf_deg.le
-  have hxs_eq : ∀ k, x k = s k := by
-    obtain ⟨σ, hσ⟩ : ∃ σ : Fin n → Fin n, ∀ k, s (σ k) = x k := by
-      refine ⟨fun k => Classical.choose (hs_surj (x k)
-        (mem_roots'.mpr ⟨hf_ne, hx_root k⟩)), ?_⟩
-      exact fun k => Classical.choose_spec (hs_surj (x k)
-        (mem_roots'.mpr ⟨hf_ne, hx_root k⟩))
-    have hσ_mono : StrictMono σ := by
-      intro a b hab
-      have hlt : s (σ a) < s (σ b) := by
-        rw [hσ a, hσ b]
-        exact hx_mono hab
-      exact hs_mono.lt_iff_lt.mp hlt
-    have hσ_id : ∀ k, σ k = k := fun k =>
-      le_antisymm (StrictMono.apply_le hσ_mono) (StrictMono.le_apply hσ_mono)
-    simp_all
-  have h_gap_s : ∀ k : Fin n, r k.castSucc < s k ∧ s k < r k.succ := by simp_all
   refine ⟨⟨hg_ne, hg_splits⟩, ⟨hf_ne, hf_splits⟩, by simp_all, ?_⟩
-  refine ⟨List.ofFn r, List.ofFn s, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨List.ofFn r, List.ofFn x, ?_, ?_, ?_, ?_, ?_⟩
   · rw [List.pairwise_ofFn]
     exact fun i j hij => hr_mono.monotone hij.le
   · rw [List.pairwise_ofFn]
-    exact fun i j hij => hs_mono.monotone hij.le
+    exact fun i j hij => hx_mono.monotone hij.le
   · rw [List.ofFn_eq_map,
       ← Polynomial.roots_sort_eq_of_isRoot hg_ne hg_deg r hr_roots hr_mono]
     simp
   · rw [List.ofFn_eq_map,
-      ← Polynomial.roots_sort_eq_of_isRoot hf_ne hf_deg s hs_roots hs_mono]
+      ← Polynomial.roots_sort_eq_of_isRoot hf_ne hf_deg x hx_root hx_mono]
     simp
-  · exact listInterlaces_ofFn_succ s r hr_mono h_gap_s
+  · exact listInterlaces_ofFn_succ x r hr_mono fun k => ⟨hx_lo k, hx_hi k⟩
 
 /-- A global strict Wronskian sign implies the root-local hypothesis of
 `interlaces_of_wronskian_neg_succ_atRoots`. -/

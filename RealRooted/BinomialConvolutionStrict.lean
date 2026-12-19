@@ -76,39 +76,28 @@ theorem PreservesRealRootedUpTo.isCoprime
     IsCoprime (T f) (T g) := by
   have hall := allComboRealRooted_of_strictInterl hfg
   have hbound (a b : ℝ) : (C a * f + C b * g).natDegree ≤ N :=
-    (natDegree_add_le _ _).trans
-      (max_le ((natDegree_C_mul_le ..).trans hfdeg) ((natDegree_C_mul_le ..).trans hgdeg))
-  have hout := allComboRealRooted_map_of_pencil hall
-    (fun a b hp => hT (hbound a b) hp.2)
+    natDegree_add_le_of_degree_le ((natDegree_C_mul_le ..).trans hfdeg)
+      ((natDegree_C_mul_le ..).trans hgdeg)
+  have hout := allComboRealRooted_map_of_pencil hall (fun a b hp => hT (hbound a b) hp.2)
   have hTf := hne f hfdeg hf.ne_zero hfg.1.2
   have hTg := hne g hgdeg hg.ne_zero hfg.2.1.2
-  have hor : StrictInterl (T f) (T g) ∨ StrictInterl (T g) (T f) := by
-    rcases interl_or_reverse_of_allComboRealRooted hout with h | h
-    · exact Or.inl (h.toStrictInterl_of_ne hTf hTg)
-    · exact Or.inr (h.toStrictInterl_of_ne hTg hTf)
   have hno : ∀ r, ¬ ((T f).IsRoot r ∧ (T g).IsRoot r) := by
     intro r hr
     by_cases hfd : f.natDegree = 0
-    · have hfc := eq_C_of_natDegree_eq_zero hfd
-      have heq : T f = C (f.coeff 0 * c) := by
-        conv_lhs => rw [hfc]
-        rw [show (C (f.coeff 0) : ℝ[X]) = f.coeff 0 • 1 by
-          rw [smul_eq_C_mul, mul_one], T.map_smul, h1, smul_eq_C_mul, ← C_mul]
-      have hn : f.coeff 0 * c ≠ 0 := by exact fun hz => hTf (by rw [heq, hz, C_0])
-      exact hn (by simpa only [heq, IsRoot.def, eval_C] using hr.1)
-    have hno : ∀ t, f.IsRoot t → ¬ g.IsRoot t :=
-      fun _ hfr hgr => hcop.not_isRoot_right hfr hgr
+    · have heq : T f = C (f.coeff 0 * c) := by
+        rw [C_mul, ← h1, ← linearMap_C_mul, mul_one, ← eq_C_of_natDegree_eq_zero hfd]
+      exact hTf (by simpa [heq] using hr.1)
     have hs := hfg.hasSimpleRoots_of_isCoprime hcop
     have hsF := hT.isSimpleRealRooted hc h1 hne ⟨hf.ne_zero, hfg.1.2, hs.1⟩ hfdeg
     have hsG := hT.isSimpleRealRooted hc h1 hne ⟨hg.ne_zero, hfg.2.1.2, hs.2⟩ hgdeg
+    have hno : ∀ t, f.IsRoot t → ¬ g.IsRoot t := fun _ hfr hgr => hcop.not_isRoot_right hfr hgr
     have hW (t : ℝ) := wronskian_eval_pos_of_strictInterl hf hg hfg hno
       (by have := hfg.natDegree_le; lia) t
     have hsource :=
       ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
         hall (fun t hz => by
           have hw := hW t
-          simp only [ObreschkoffConverse.wronskianPoly, eval_sub, eval_mul] at hz
-          simp only [wronskian, eval_sub, eval_mul] at hw
+          simp only [ObreschkoffConverse.wronskianPoly, wronskian, eval_sub, eval_mul] at hz hw
           linarith)
     let a := (T g).derivative.eval r
     let b := -(T f).derivative.eval r
@@ -120,16 +109,14 @@ theorem PreservesRealRootedUpTo.isCoprime
     have hsout := hT.isSimpleRealRooted hc h1 hne
       ⟨hin, hall a b, ((hsource a b).resolve_left hin).2⟩ (hbound a b)
     rw [T.map_add, linearMap_C_mul, linearMap_C_mul] at hsout
-    have hroot : (C a * T f + C b * T g).IsRoot r := by
-      simp only [IsRoot.def, eval_add, eval_mul, eval_C, hr.1.eq_zero, hr.2.eq_zero,
-        mul_zero, add_zero]
+    have hroot : (C a * T f + C b * T g).IsRoot r := by simp [hr.1.eq_zero, hr.2.eq_zero]
     apply hsout.2.2.eval_derivative_ne_zero hroot
-    simp only [derivative_add, derivative_C_mul, eval_add, eval_mul, eval_C]
-    dsimp [a, b]
+    simp only [derivative_add, derivative_C_mul, eval_add, eval_mul, eval_C, a, b]
     ring
-  rcases hor with h | h
-  · exact h.isCoprime_iff_no_common_root.mpr hno
-  · exact (h.isCoprime_iff_no_common_root.mpr fun r hr => hno r hr.symm).symm
+  rcases interl_or_reverse_of_allComboRealRooted hout with h | h
+  · exact (h.toStrictInterl_of_ne hTf hTg).isCoprime_iff_no_common_root.mpr hno
+  · exact ((h.toStrictInterl_of_ne hTg hTf).isCoprime_iff_no_common_root.mpr
+      fun r hr => hno r hr.symm).symm
 
 end BorceaBranden
 end RealRooted

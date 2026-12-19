@@ -193,21 +193,11 @@ private theorem hasSimpleRoots_betaProduct_one_of_posLeadingCoeff {f g : ℝ[X]}
   · rw [eq_C_of_natDegree_eq_zero hd, betaProduct_C_left]
     exact hf.2.2.C_mul (fun h => hg.ne_zero (by
       rw [eq_C_of_natDegree_eq_zero hd, h, C_0]))
-  have hevent := (hg.eventually_add_C_mul hgs hgpos hd (h := 1) (by simp)).and
-    (hg.eventually_add_C_mul hgs hgpos hd
-      (h := X) (by rw [natDegree_X]; exact Nat.pos_of_ne_zero hd))
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hevent
-  let ε := δ / 2
-  have hε : 0 < ε := half_pos hδ
-  have hsmall (u : ℝ) (hu : u ∈ Icc (-ε) ε) :
-      (IsRealRootedIn (Ioo (-1) 0) (g + C u * 1) ∧
-        HasPosLeadingCoeff (g + C u * 1)) ∧
-      (IsRealRootedIn (Ioo (-1) 0) (g + C u * X) ∧
-        HasPosLeadingCoeff (g + C u * X)) := by
-    apply hball
-    change dist u 0 < δ
-    rw [Real.dist_eq, sub_zero]
-    exact (abs_le.mpr hu).trans_lt (half_lt_self hδ)
+  obtain ⟨ε, hε, hball⟩ := Metric.nhds_basis_closedBall.eventually_iff.mp
+    ((hg.eventually_add_C_mul hgs hgpos hd (h := 1) (by simp)).and
+      (hg.eventually_add_C_mul hgs hgpos hd
+        (h := X) (by rw [natDegree_X]; exact Nat.pos_of_ne_zero hd)))
+  have hsmall (u : ℝ) (hu : u ∈ Icc (-ε) ε) := hball (by simpa [Real.closedBall_eq_Icc] using hu)
   have hpos {G : ℝ[X]} (hG : IsRealRootedIn (Ioo (-1) 0) G)
       (hGp : HasPosLeadingCoeff G) : HasPosLeadingCoeff (betaProduct 1 G f) :=
     leadingCoeff_derivProduct_pos natDegree_X_mul_X_add_one_le
@@ -220,21 +210,17 @@ private theorem hasSimpleRoots_betaProduct_one_of_posLeadingCoeff {f g : ℝ[X]}
   have hout : betaProduct 1 g f ≠ 0 := (hpos hg hgpos).ne_zero
   intro r hr
   by_contra hm
-  have hmult : 1 < (betaProduct 1 g f).rootMultiplicity r := by
-    have hp := (rootMultiplicity_pos hout).mpr hr
-    lia
-  have hfr : f.IsRoot r := by
-    apply isRoot_of_splits_segment_of_one_lt_rootMultiplicity hε _ hmult
-    intro u hu
-    have heq : betaProduct 1 g f + C u * f = betaProduct 1 (g + C u * 1) f := by
-      rw [betaProduct_add_left, betaProduct_C_mul_left, betaProduct_one_left]
-    rw [heq]
-    exact ⟨hpos (hsmall u hu).1.1 (hsmall u hu).1.2, hspl (hsmall u hu).1.1⟩
-  have hXr : (betaProduct 1 X f).IsRoot r := by
+  have hmult : 1 < (betaProduct 1 g f).rootMultiplicity r :=
+    lt_of_le_of_ne ((rootMultiplicity_pos hout).mpr hr) (Ne.symm hm)
+  have key (G : ℝ[X]) (hG : ∀ u ∈ Icc (-ε) ε, IsRealRootedIn (Ioo (-1) 0) (g + C u * G) ∧
+      HasPosLeadingCoeff (g + C u * G)) : (betaProduct 1 G f).IsRoot r := by
     apply isRoot_of_splits_segment_of_one_lt_rootMultiplicity hε _ hmult
     intro u hu
     rw [← betaProduct_C_mul_left, ← betaProduct_add_left]
-    exact ⟨hpos (hsmall u hu).2.1 (hsmall u hu).2.2, hspl (hsmall u hu).2.1⟩
+    exact ⟨hpos (hG u hu).1 (hG u hu).2, hspl (hG u hu).1⟩
+  have hfr : f.IsRoot r := by
+    simpa only [betaProduct_one_left] using key 1 fun u hu => (hsmall u hu).1
+  have hXr := key X fun u hu => (hsmall u hu).2
   have hdf := hf.2.2.eval_derivative_ne_zero hfr
   have hw : r * (r + 1) = 0 := by
     have hx := hXr.eq_zero
@@ -242,12 +228,9 @@ private theorem hasSimpleRoots_betaProduct_one_of_posLeadingCoeff {f g : ℝ[X]}
     norm_num only [inv_one, C_1, one_mul, eval_add, eval_mul, eval_X, eval_one,
       hfr.eq_zero, mul_zero, zero_add] at hx
     exact (mul_eq_zero.mp hx).resolve_right hdf
-  have hder : (betaProduct 1 g f).derivative.eval r = 0 :=
+  exact eval_derivative_betaProduct_one_ne_zero_at_endpoint hf.2.2 hg hfr
+    ((mul_eq_zero.mp hw).imp id fun h => by linarith)
     ((one_lt_rootMultiplicity_iff_isRoot hout).mp hmult).2
-  apply eval_derivative_betaProduct_one_ne_zero_at_endpoint hf.2.2 hg hfr _ hder
-  rcases mul_eq_zero.mp hw with hr0 | hr1
-  · exact Or.inl hr0
-  · exact Or.inr (by linarith)
 
 /-- A simple kernel with all roots strictly inside `(-1, 0)` preserves simple real roots
 on every nonzero simple real-rooted input. Nonzero constant kernels are included. -/

@@ -56,11 +56,9 @@ theorem strictInterl_reverse_of_pf_of_natDegree_add_one
     (hpconst : p.coeff 0 ≠ 0) (hqconst : q.coeff 0 ≠ 0) :
     StrictInterl p.reverse q.reverse := by
   have hqXp : StrictInterl q (X * p) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hpq
-      hp.hasNonnegCoeffs hq.hasNonnegCoeffs
+    strictInterl_mul_X_of_strictInterl_of_nonneg hpq hp.hasNonnegCoeffs hq.hasNonnegCoeffs
   let N := q.natDegree
   have hp0 : p ≠ 0 := hpq.1.1
-  have hq0 : q ≠ 0 := hpq.2.1.1
   have hXpdeg : (X * p).natDegree = N := by
     rw [natDegree_mul X_ne_zero hp0, natDegree_X]
     grind
@@ -69,48 +67,25 @@ theorem strictInterl_reverse_of_pf_of_natDegree_add_one
     rw [Polynomial.reflect_eq_X_pow_mul_reverse q hqdeg.le]
     simp [hqdeg]
   have hRXp : reflect N (X * p) = p.reverse := by
-    rw [Polynomial.reflect_eq_X_pow_mul_reverse
-      (X * p) hXpdeg.le]
-    rw [hXpdeg, Nat.sub_self, pow_zero, one_mul,
-      Polynomial.reverse_X_mul]
-  have hall : AllComboRealRooted q.reverse p.reverse := by
-    intro a b
-    have hs := allComboRealRooted_of_strictInterl hqXp a b
-    have hcomboDeg :
-        (C a * q + C b * (X * p)).natDegree ≤ N :=
-      (natDegree_add_le _ _).trans
-        (max_le
-          ((natDegree_C_mul_le a q).trans hqdeg.le)
-          ((natDegree_C_mul_le b (X * p)).trans hXpdeg.le))
-    have hreflect :
-        reflect N (C a * q + C b * (X * p)) =
-          C a * q.reverse + C b * p.reverse := by
-      simp_all
-    rw [← hreflect]
-    exact Polynomial.Splits.reflect hs hcomboDeg
-  have hprev0 : p.reverse ≠ 0 := by simp [hp0]
-  have hqrev0 : q.reverse ≠ 0 := by simp [hq0]
-  have hprevSplits : p.reverse.Splits :=
-    Polynomial.Splits.reverse hpq.1.2
-  have hqrevSplits : q.reverse.Splits :=
-    Polynomial.Splits.reverse hpq.2.1.2
-  have hptrail : p.natTrailingDegree = 0 :=
-    Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr hpconst)
-  have hqtrail : q.natTrailingDegree = 0 :=
-    Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr hqconst)
-  have hprevdeg : p.reverse.natDegree = p.natDegree := by
-    rw [Polynomial.reverse_natDegree, hptrail]
-    simp
-  have hqrevdeg : q.reverse.natDegree = q.natDegree := by
-    rw [Polynomial.reverse_natDegree, hqtrail]
-    simp
-  rcases strictInterl_of_allComboRealRooted hprev0 hprevSplits
-      hqrev0 hqrevSplits (AllComboRealRooted.comm hall)
+    rw [Polynomial.reflect_eq_X_pow_mul_reverse (X * p) hXpdeg.le]
+    rw [hXpdeg, Nat.sub_self, pow_zero, one_mul, Polynomial.reverse_X_mul]
+  have hall : AllComboRealRooted q.reverse p.reverse := fun a b => by
+    have hcomboDeg : (C a * q + C b * (X * p)).natDegree ≤ N :=
+      natDegree_add_le_of_degree_le ((natDegree_C_mul_le a q).trans hqdeg.le)
+        ((natDegree_C_mul_le b (X * p)).trans hXpdeg.le)
+    simpa [hRq, hRXp] using
+      Polynomial.Splits.reflect (allComboRealRooted_of_strictInterl hqXp a b) hcomboDeg
+  have hrd (r : ℝ[X]) (h : r.coeff 0 ≠ 0) : r.reverse.natDegree = r.natDegree := by
+    rw [Polynomial.reverse_natDegree, Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr h)]
+    rfl
+  have hprevdeg := hrd p hpconst
+  have hqrevdeg := hrd q hqconst
+  rcases strictInterl_of_allComboRealRooted (by simp [hp0])
+      (Polynomial.Splits.reverse hpq.1.2) (by simp [hpq.2.1.1])
+      (Polynomial.Splits.reverse hpq.2.1.2) (AllComboRealRooted.comm hall)
       (Or.inl (by simp_all)) with hforward | hreverse
   · exact hforward
-  · exfalso
-    have hle := StrictInterl.natDegree_le hreverse
-    rw [hprevdeg, hqrevdeg] at hle
+  · have hle := StrictInterl.natDegree_le hreverse
     lia
 
 /-- Applying adjacent tight polar operators preserves a strict PF pair of

@@ -250,53 +250,24 @@ theorem resolvedChowCombination_endpoint_interl
       resolvedChowDerangement resolution n j ∈
         resolvedChowRow resolution n :=
     fun j hj => List.mem_map.mpr ⟨j, by simpa using hj, rfl⟩
-  have hself : ∀ j, j ≤ n →
-      Interl (resolvedChowDerangement resolution n j)
-        (resolvedChowDerangement resolution n j) :=
-    fun j hj => Interl.refl (hdirect.splits (hmem j hj))
-  have hleft : ∀ j, j ≤ n →
-      Interl (resolvedChowDerangement resolution n 0)
-        (resolvedChowDerangement resolution n j) := by
-    intro j hj
-    rcases eq_or_lt_of_le (Nat.zero_le j) with rfl | hjpos
-    · exact hself 0 (Nat.zero_le n)
-    · let first : Fin (resolvedChowRow resolution n).length :=
-        ⟨0, by simp⟩
-      let current : Fin (resolvedChowRow resolution n).length :=
-        ⟨j, by simpa using hj⟩
-      simpa [first, current, resolvedChowRow] using
-        hdirect.interlacingSeq0.interl (i := first) (j := current) hjpos
-  have hright : ∀ j, j ≤ n →
-      Interl (resolvedChowDerangement resolution n j)
-        (resolvedChowDerangement resolution n n) := by
-    intro j hj
-    by_cases hEq : j = n
-    · subst j
-      exact hself n le_rfl
-    · have hjlt : j < n := Nat.lt_of_le_of_ne hj hEq
-      let current : Fin (resolvedChowRow resolution n).length :=
-        ⟨j, by simpa using hj⟩
-      let last : Fin (resolvedChowRow resolution n).length :=
-        ⟨n, by simp⟩
-      simpa [current, last, resolvedChowRow] using
-        hdirect.interlacingSeq0.interl (i := current) (j := last) hjlt
+  have hint : ∀ i j, i ≤ j → j ≤ n → Interl (resolvedChowDerangement resolution n i)
+      (resolvedChowDerangement resolution n j) := by
+    intro i j hij hj
+    rcases hij.eq_or_lt with rfl | hlt
+    · exact Interl.refl (hdirect.splits (hmem i hj))
+    · simpa [resolvedChowRow] using hdirect.interlacingSeq0.interl
+        (i := ⟨i, by simpa using hij.trans hj⟩) (j := ⟨j, by simpa using hj⟩) hlt
+  have hjn {j : ℕ} (hj : j ∈ Finset.range (n + 1)) : j ≤ n := Nat.lt_succ_iff.mp (by simpa using hj)
+  have hnn {j : ℕ} (hj : j ∈ Finset.range (n + 1)) :
+      HasNonnegCoeffs (C (a j) * resolvedChowDerangement resolution n j) :=
+    hasNonnegCoeffs_C_mul (ha j (hjn hj)) (hdirect.nonnegCoeffs _ (hmem j (hjn hj)))
   constructor
-  · apply Interl.finsetSum_left_of_nonneg
-    · intro j hj
-      have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-      exact Interl.C_mul_right_of_nonneg (hleft j hjn) (ha j hjn)
-    · intro j hj
-      have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-      exact hasNonnegCoeffs_C_mul (ha j hjn)
-        (hdirect.nonnegCoeffs _ (hmem j hjn))
-  · apply Interl.finsetSum_right_of_nonneg
-    · intro j hj
-      have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-      exact Interl.C_mul_left_of_nonneg (hright j hjn) (ha j hjn)
-    · intro j hj
-      have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-      exact hasNonnegCoeffs_C_mul (ha j hjn)
-        (hdirect.nonnegCoeffs _ (hmem j hjn))
+  · exact Interl.finsetSum_left_of_nonneg _ _ _ (fun j hj =>
+      Interl.C_mul_right_of_nonneg (hint 0 j (Nat.zero_le j) (hjn hj)) (ha j (hjn hj)))
+      fun j hj => hnn hj
+  · exact Interl.finsetSum_right_of_nonneg _ _ _ (fun j hj =>
+      Interl.C_mul_left_of_nonneg (hint j n (hjn hj) le_rfl) (ha j (hjn hj)))
+      fun j hj => hnn hj
 
 /-- Strict endpoint form of Theorem 4.16.  All three nonvanishing hypotheses
 are explicit because resolution weights may vanish. -/

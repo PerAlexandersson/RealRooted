@@ -254,57 +254,39 @@ private theorem compatible_schurSzego_jensen_of_pos_coeff_zero_of_nonconstant
       (X * schurSzegoComp d B p) := by
   let U := schurSzegoComp d A p
   let V := schurSzegoComp d B p
-  have hd : d ≠ 0 := by
-    intro hd0
-    subst d
-    exact hpdeg0 (Nat.eq_zero_of_le_zero hpdeg)
-  have hp1 : 0 < p.coeff 1 :=
-    hp.coeff_one_pos_of_coeff_zero_pos hp0 hpdeg0
+  have hd : d ≠ 0 := by rintro rfl; exact hpdeg0 (Nat.le_zero.mp hpdeg)
   have hU : IsPFPolynomial U := hA.schurSzegoComp hp hAdeg hpdeg
   have hV : IsPFPolynomial V := hB.schurSzegoComp hp hBdeg hpdeg
   have hXV : IsPFPolynomial (X * V) := hV.X_mul
   have hU0 : 0 < U.coeff 0 := coeff_zero_schurSzegoComp_pos d hA0 hp0
   have hV0 : 0 < V.coeff 0 := coeff_zero_schurSzegoComp_pos d hB0 hp0
   have hUne : U ≠ 0 := ne_zero_of_coeff_zero_pos hU0
-  have hVne : V ≠ 0 := ne_zero_of_coeff_zero_pos hV0
-  have hXVne : X * V ≠ 0 := mul_ne_zero X_ne_zero hVne
-  have hrec := rootCount_band_signedReciprocal_schurSzegoComp hd hA hB hp
-    hAdeg hBdeg hpdeg hA0 hB0 hp0.ne' hp1 hcompat
-  have hcount : LiuOppositeSigns.RootCountCompatible U (X * V) := by
-    apply LiuOppositeSigns.RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot
-      hUne hXVne
-    intro x _hxU hxXV
-    rcases lt_trichotomy x 0 with hx | rfl | hx
-    · have hxne : x ≠ 0 := ne_of_lt hx
-      have hs : 0 < -x⁻¹ := neg_pos.mpr (inv_lt_zero.mpr hx)
-      have hr := hrec (-x⁻¹)
-      rw [card_roots_signedReciprocal_filter_gt hV
-          (natDegree_schurSzegoComp_le d B p) hV0.ne' hs,
-        card_roots_signedReciprocal_filter_gt hU
-          (natDegree_schurSzegoComp_le d A p) hU0.ne' hs] at hr
-      have hthreshold : -(-x⁻¹)⁻¹ = x := by simp
-      rw [hthreshold] at hr
-      have hXVcount :
-          ((X * V).roots.filter (x < ·)).card =
-            (V.roots.filter (x < ·)).card + 1 := by
-        rw [Polynomial.roots_mul hXVne, Polynomial.roots_X,
-          Multiset.filter_add, Multiset.card_add,
-          Multiset.filter_singleton]
-        simp [hx, Nat.add_comm]
-      rw [hXVcount]
-      have hmin : min 2 d ≤ 2 := min_le_left 2 d
-      constructor <;> lia
-    · exfalso
-      apply hxXV
-      simp [Polynomial.IsRoot.def]
-    · have hUcount : (U.roots.filter (x < ·)).card = 0 := by
-        rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-        exact fun r hr => not_lt_of_ge ((hU.roots_nonpos r hr).trans hx.le)
-      have hXVcount : ((X * V).roots.filter (x < ·)).card = 0 := by
-        rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-        exact fun r hr => not_lt_of_ge ((hXV.roots_nonpos r hr).trans hx.le)
-      simp [hUcount, hXVcount]
-  exact hcount.compatible_of_pf hU hXV hUne hXVne
+  have hXVne : X * V ≠ 0 := mul_ne_zero X_ne_zero (ne_zero_of_coeff_zero_pos hV0)
+  have hrec := rootCount_band_signedReciprocal_schurSzegoComp hd hA hB hp hAdeg hBdeg hpdeg
+    hA0 hB0 hp0.ne' (hp.coeff_one_pos_of_coeff_zero_pos hp0 hpdeg0) hcompat
+  refine LiuOppositeSigns.RootCountCompatible.compatible_of_pf ?_ hU hXV hUne hXVne
+  refine LiuOppositeSigns.RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot hUne hXVne ?_
+  intro x _ hxXV
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · have hs : 0 < -x⁻¹ := neg_pos.mpr (inv_lt_zero.mpr hx)
+    have hr := hrec (-x⁻¹)
+    rw [card_roots_signedReciprocal_filter_gt hV (natDegree_schurSzegoComp_le d B p) hV0.ne' hs,
+      card_roots_signedReciprocal_filter_gt hU (natDegree_schurSzegoComp_le d A p) hU0.ne' hs,
+      show -(-x⁻¹)⁻¹ = x by simp] at hr
+    have hXVcount : ((X * V).roots.filter (x < ·)).card = (V.roots.filter (x < ·)).card + 1 := by
+      rw [Polynomial.roots_mul hXVne, Polynomial.roots_X, Multiset.filter_add,
+        Multiset.card_add, Multiset.filter_singleton]
+      simp [hx, Nat.add_comm]
+    rw [hXVcount]
+    have hmin : min 2 d ≤ 2 := min_le_left 2 d
+    constructor <;> lia
+  · exact absurd (by simp [Polynomial.IsRoot.def]) hxXV
+  · have h0 {W : ℝ[X]} (hW : IsPFPolynomial W) : (W.roots.filter (x < ·)).card = 0 := by
+      rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
+      exact fun r hr => not_lt_of_ge ((hW.roots_nonpos r hr).trans hx.le)
+    have h1 := h0 hU
+    have h2 := h0 hXV
+    constructor <;> lia
 
 /-- Schur--Szegő composition preserves Jensen-pencil compatibility when all
 three PF inputs have positive constant coefficient. -/
