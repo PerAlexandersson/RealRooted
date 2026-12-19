@@ -427,6 +427,11 @@ private lemma castTarget_comp_right {s v t₁ t₂ : V} (h : t₁ = t₂)
     ArrowWalk.castTarget h (p₁.comp p₂) = p₁.comp (ArrowWalk.castTarget h p₂) := by
   cases h; rfl
 
+/-- Casting the target of an arrow walk gives a heterogeneously equal walk. -/
+private theorem heq_castTarget {s t₁ t₂ : V} (h : t₁ = t₂) (p : ArrowWalk Q s t₁) :
+    HEq (ArrowWalk.castTarget h p) p := by
+  cases h; rfl
+
 theorem swapPathTails_involutive (hacyc : @Quiver.IsAcyclic V ⟨Q⟩) {A B : Fin r → V}
     {σ : Equiv.Perm (Fin r)} (P : PathTuple Q A B σ) {i j : Fin r} (hij : i ≠ j) {v : V}
     (hvi : v ∈ (P i).vertices) (hvj : v ∈ (P j).vertices) :
@@ -443,46 +448,28 @@ theorem swapPathTails_involutive (hacyc : @Quiver.IsAcyclic V ⟨Q⟩) {A B : Fi
         SignedPathTuple Q A B) = ⟨σ, P⟩ := by
   let _ : _root_.Quiver V := ⟨Q⟩
   intro P' hvi' hvj'
-  have hperm_cancel : (σ * Equiv.swap i j) * Equiv.swap i j = σ := by
+  have hperm : (σ * Equiv.swap i j) * Equiv.swap i j = σ := by
     rw [mul_assoc, Equiv.swap_mul_self, mul_one]
-  have hcast_apply : ∀ {τ₁ τ₂ : Equiv.Perm (Fin r)} (hτ : τ₁ = τ₂)
-      (Q' : PathTuple Q A B τ₁) (k : Fin r),
-      (cast (congrArg (PathTuple Q A B) hτ) Q') k =
-        ArrowWalk.castTarget (congrArg (fun τ ↦ B (τ k)) hτ) (Q' k) := by
-    rintro τ₁ _ rfl Q' k; rfl
-  refine Sigma.ext hperm_cancel (heq_of_cast_eq (congrArg (PathTuple Q A B) hperm_cancel) ?_)
-  funext k
-  change (cast (congrArg (PathTuple Q A B) hperm_cancel) (swapPathTails P' hij hvi' hvj')) k = P k
-  rw [hcast_apply hperm_cancel]
-  have hPi' : P' i = (splitPrefix (P i) hvi).comp
-      (ArrowWalk.castTarget (congrArg B ((Equiv.Perm.mul_apply σ (Equiv.swap i j) i).trans
-        (congrArg σ (Equiv.swap_apply_left i j)))).symm (splitSuffix (P j) hvj)) := by
-    change swapPathTails P hij hvi hvj i = _; rw [swapPathTails_apply_left, castTarget_comp_right]
-  have hPj' : P' j = (splitPrefix (P j) hvj).comp
-      (ArrowWalk.castTarget (congrArg B ((Equiv.Perm.mul_apply σ (Equiv.swap i j) j).trans
-        (congrArg σ (Equiv.swap_apply_right i j)))).symm (splitSuffix (P i) hvi)) := by
-    change swapPathTails P hij hvi hvj j = _; rw [swapPathTails_apply_right, castTarget_comp_right]
-  obtain ⟨hpre_i, hsuf_i⟩ := splitPrefix_splitSuffix_eq_of_comp hacyc hvi' _ _ hPi'
-  obtain ⟨hpre_j, hsuf_j⟩ := splitPrefix_splitSuffix_eq_of_comp hacyc hvj' _ _ hPj'
-  have hcomp_cast : ∀ {s t₁ t₂ : V} (h₁ : t₁ = t₂) (h₂ : t₂ = t₁)
-      (q₁ : ArrowWalk Q s v) (q₂ : ArrowWalk Q v t₁),
-      ArrowWalk.castTarget h₂ (q₁.comp (ArrowWalk.castTarget h₁ q₂)) = q₁.comp q₂ := by
-    rintro s t₁ _ rfl h₂ q₁ q₂; cases Subsingleton.elim h₂ rfl; rfl
+  obtain ⟨hpre_i, hsuf_i⟩ := splitPrefix_splitSuffix_eq_of_comp hacyc hvi' _ _
+    ((swapPathTails_apply_left P hij hvi hvj).trans (castTarget_comp_right _ _ _))
+  obtain ⟨hpre_j, hsuf_j⟩ := splitPrefix_splitSuffix_eq_of_comp hacyc hvj' _ _
+    ((swapPathTails_apply_right P hij hvi hvj).trans (castTarget_comp_right _ _ _))
+  refine Sigma.ext hperm (Function.hfunext rfl fun k _ hk => ?_)
+  obtain rfl := eq_of_heq hk
+  dsimp only
   by_cases hki : k = i
   · subst hki
-    rw [swapPathTails_apply_left, ArrowWalk.castTarget_castTarget, hpre_i, hsuf_j,
-      hcomp_cast, splitPrefix_comp_splitSuffix]
+    rw [swapPathTails_apply_left, hpre_i, hsuf_j, ← castTarget_comp_right,
+      ArrowWalk.castTarget_castTarget, splitPrefix_comp_splitSuffix]
+    exact heq_castTarget _ _
   · by_cases hkj : k = j
     · subst hkj
-      rw [swapPathTails_apply_right, ArrowWalk.castTarget_castTarget, hpre_j, hsuf_i,
-        hcomp_cast, splitPrefix_comp_splitSuffix]
-    · rw [swapPathTails_apply_of_ne P' hij hki hkj hvi' hvj']
-      have hPk' : P' k = ArrowWalk.castTarget
-          (congrArg B ((Equiv.Perm.mul_apply σ (Equiv.swap i j) k).trans
-            (congrArg σ (Equiv.swap_apply_of_ne_of_ne hki hkj)))).symm (P k) :=
-        swapPathTails_apply_of_ne P hij hki hkj hvi hvj
-      rw [hPk', ArrowWalk.castTarget_castTarget, ArrowWalk.castTarget_castTarget]
-      exact ArrowWalk.castTarget_rfl (P k)
+      rw [swapPathTails_apply_right, hpre_j, hsuf_i, ← castTarget_comp_right,
+        ArrowWalk.castTarget_castTarget, splitPrefix_comp_splitSuffix]
+      exact heq_castTarget _ _
+    · rw [swapPathTails_apply_of_ne P' hij hki hkj hvi' hvj',
+        show P' k = _ from swapPathTails_apply_of_ne P hij hki hkj hvi hvj]
+      exact (heq_castTarget _ _).trans (heq_castTarget _ _)
 
 private def hasLaterIntersection {A B : Fin r → V} {σ : Equiv.Perm (Fin r)}
     (P : PathTuple Q A B σ) (i : Fin r) : Prop :=

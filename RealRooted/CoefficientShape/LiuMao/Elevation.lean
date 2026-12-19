@@ -421,36 +421,16 @@ theorem GLCN.reduce {n : ℕ} {u : ℕ → ℝ} (h : GLCN (n + 1) u) : GLCN n (D
   · intro p hp
     by_cases hpn : n ≤ p
     · rw [Dop_zero_of_gt (j := p + 1) hz (by lia), mul_zero]; exact sq_nonneg _
-    have hpc : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by rw [Nat.cast_sub (by lia)]; simp
     have hnp : (p : ℝ) + 1 ≤ n := by exact_mod_cast (show p + 1 ≤ n by lia)
     have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp
-    have hD1 : Dop (n + 1) u (p - 1) =
-        ((((n : ℝ) + 1 - p) - (-1)) * u (p - 1) + (((p : ℝ) + 1) + (-1)) * u p) /
-          (((n + 1 : ℕ) : ℝ) + 1) := by
-      unfold Dop
-      rw [hpc, show p - 1 + 1 = p by lia]
-      push_cast
-      ring_nf
-    have hD2 : Dop (n + 1) u (p + 1) =
-        ((((n : ℝ) + 1 - p) + (-1)) * u (p + 1) + (((p : ℝ) + 1) - (-1)) * u (p + 1 + 1)) /
-          (((n + 1 : ℕ) : ℝ) + 1) := by
-      unfold Dop
-      push_cast
-      ring_nf
-    have hD0 : Dop (n + 1) u p =
-        (((n : ℝ) + 1 - p) * u p + ((p : ℝ) + 1) * u (p + 1)) / (((n + 1 : ℕ) : ℝ) + 1) := by
-      unfold Dop; push_cast; ring_nf
-    have l₁ : u (p - 1) * u (p + 1) ≤ u p ^ 2 := hg.lc p hp
-    have l₂ : u p * u (p + 1 + 1) ≤ u (p + 1) ^ 2 := by
-      have := hg.lc (p + 1) (by lia)
-      simpa using this
-    have l₃ : u (p - 1) * u (p + 1 + 1) ≤ u p * u (p + 1) :=
-      hg.inner_outer (by lia) (by lia) (by lia)
+    have l₂ : u p * u (p + 1 + 1) ≤ u (p + 1) ^ 2 := by simpa using hg.lc (p + 1) (by lia)
     have core := two_term_core ((n : ℝ) + 1 - p) ((p : ℝ) + 1) (-1) (u (p - 1)) (u p) (u (p + 1))
       (u (p + 1 + 1)) (by linarith) (by linarith) (by linarith) (by linarith)
-      l₁ l₂ l₃
-    rw [hD1, hD2, hD0, div_mul_div_comm, div_pow, ← pow_two]
-    exact div_le_div_of_nonneg_right core (by positivity)
+      (hg.lc p hp) l₂ (hg.inner_outer (by lia) (by lia) (by lia))
+    unfold Dop
+    rw [Nat.sub_add_cancel hp, Nat.cast_sub hp, div_mul_div_comm, ← sq, div_pow]
+    push_cast
+    exact div_le_div_of_nonneg_right (by linarith [core]) (by positivity)
   · intro i j k hij hjk hi hk
     have wit : ∀ q, Dop (n + 1) u q ≠ 0 → ∃ α, q ≤ α ∧ α ≤ q + 1 ∧ u α ≠ 0 := by
       intro q hne

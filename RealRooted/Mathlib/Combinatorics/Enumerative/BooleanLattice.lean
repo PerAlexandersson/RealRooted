@@ -63,50 +63,21 @@ theorem sum_powerset_neg_one_smul_upperZeta {α A : Type*}
   have hinner (T : Finset α) (hTU : T ⊆ U) :
       (∑ D ∈ (U \ S).powerset,
         if S ∪ D ⊆ T then (-1 : ℤ) ^ D.card • F T else 0) =
-        if S ⊆ T then (if T = S then F T else 0) else 0 := by
+        if T = S then F T else 0 := by
     by_cases hST : S ⊆ T
-    · have hfilter :
-          (U \ S).powerset.filter (fun D => S ∪ D ⊆ T) =
-            (T \ S).powerset := by
+    · have hfilter : (U \ S).powerset.filter (fun D => S ∪ D ⊆ T) = (T \ S).powerset := by
         ext D
-        simp only [Finset.mem_filter, Finset.mem_powerset]
-        constructor
-        · rintro ⟨hDUS, hSDT⟩ x hxD
-          exact Finset.mem_sdiff.mpr
-            ⟨hSDT (Finset.mem_union_right S hxD),
-              (Finset.mem_sdiff.mp (hDUS hxD)).2⟩
-        · intro hDTS
-          refine ⟨?_, Finset.union_subset hST ?_⟩
-          · intro x hxD
-            have hxTS := Finset.mem_sdiff.mp (hDTS hxD)
-            exact Finset.mem_sdiff.mpr ⟨hTU hxTS.1, hxTS.2⟩
-          · exact fun x hxD => (Finset.mem_sdiff.mp (hDTS hxD)).1
-      rw [ite_eq_left hST, ← Finset.sum_filter, hfilter,
-        sum_zsmul_neg_one_pow_card_powerset]
+        simp only [Finset.mem_filter, Finset.mem_powerset, Finset.union_subset_iff,
+          Finset.subset_sdiff]
+        grind
+      rw [← Finset.sum_filter, hfilter, sum_zsmul_neg_one_pow_card_powerset]
       simp only [Finset.sdiff_eq_empty_iff_subset]
-      by_cases hTS : T ⊆ S
-      · rw [ite_eq_left hTS, ite_eq_left (Finset.Subset.antisymm hTS hST)]
-      · rw [ite_eq_right hTS, ite_eq_right]
-        exact fun hTS' => hTS (hTS' ▸ Finset.Subset.rfl)
-    · simp only [ite_eq_right hST]
-      apply Finset.sum_eq_zero
-      intro D hD
-      rw [ite_eq_right]
-      exact fun hSDT => hST (Finset.Subset.trans Finset.subset_union_left hSDT)
-  calc
-    (∑ T ∈ U.powerset, ∑ D ∈ (U \ S).powerset,
-        if S ∪ D ⊆ T then (-1 : ℤ) ^ D.card • F T else 0) =
-        ∑ T ∈ U.powerset,
-          if S ⊆ T then (if T = S then F T else 0) else 0 := by
-      apply Finset.sum_congr rfl
-      exact fun T hTU => hinner T (Finset.mem_powerset.mp hTU)
-    _ = (if S ⊆ S then (if S = S then F S else 0) else 0) := by
-      apply Finset.sum_eq_single S
-      · intro T _ hTS
-        rw [ite_eq_right hTS]
-        split <;> rfl
-      · exact fun hS => False.elim (hS (Finset.mem_powerset.mpr hSU))
-    _ = F S := by simp
+      exact if_congr ⟨fun h => h.antisymm hST, fun h => h ▸ Finset.Subset.rfl⟩ rfl rfl
+    · rw [ite_eq_right fun h => hST h.symm.subset]
+      exact Finset.sum_eq_zero fun D _ =>
+        ite_eq_right fun h => hST (Finset.subset_union_left.trans h)
+  rw [Finset.sum_congr rfl fun T hT => hinner T (Finset.mem_powerset.mp hT)]
+  simp [hSU]
 
 /-- A function is recovered from any function equal to its upper zeta
 transform on the ambient Boolean lattice. -/
