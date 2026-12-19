@@ -357,39 +357,23 @@ theorem PreservesOrderedPF.theta_x_iff_rowCut_or_columnCut
   rw [PreservesOrderedPF.letters_iff L hm hn]
   constructor
   · intro hblocks
-    have hxleft : ∀ i, ∀ {j l : Fin n}, j < l → L i l = .x → L i j = .x :=
-      fun i j l hjl ↦ x_left_of_allowed_blocks L hm halpha hblocks i hjl
-    have hxbelow : ∀ j, ∀ {i k : Fin m}, i < k → L i j = .x → L k j = .x :=
-      fun j i k hik ↦ x_below_of_allowed_blocks L hn halpha hblocks hik j
     by_cases hmixed : ∃ a u v, u < v ∧ L a u = .x ∧ L a v = .theta
     · obtain ⟨a, u, v, huv, hau, hav⟩ := hmixed
-      obtain ⟨c, hc, hcut⟩ := exists_x_prefix_cut (L a) (halpha a) (hxleft a)
-      left
-      refine ⟨c, hc, fun i j ↦ ?_⟩
+      obtain ⟨c, hc, hcut⟩ := exists_x_prefix_cut (L a) (halpha a)
+        (x_left_of_allowed_blocks L hm halpha hblocks a)
+      refine .inl ⟨c, hc, fun i j ↦ ?_⟩
       rw [row_eq_of_mixed_row L hm halpha hblocks huv hau hav i j]
       exact hcut j
     · let z : Fin n := ⟨0, by lia⟩
-      have hrowConstant : ∀ i j, L i j = L i z := by
-        intro i j
-        by_cases hjz : j = z
-        · subst j
-          rfl
-        have hzj : z < j := by
-          apply Fin.mk_lt_mk.mpr
-          exact Nat.pos_of_ne_zero fun hj0 ↦ hjz (Fin.ext hj0)
-        rcases halpha i z with hiz | hiz
-        · rcases halpha i j with hij | hij
-          · exact hij.trans hiz.symm
-          · exact Letter.noConfusion (hiz.symm.trans (hxleft i hzj hij))
-        · rcases halpha i j with hij | hij
-          · exact (hmixed ⟨i, z, j, hzj, hiz, hij⟩).elim
-          · exact hij.trans hiz.symm
+      have hrow : ∀ i j, L i j = L i z := fun i j ↦ by
+        rcases (show z ≤ j from Nat.zero_le _).eq_or_lt with rfl | hzj
+        · rfl
+        have := x_left_of_allowed_blocks L hm halpha hblocks i hzj
+        have := fun h₁ h₂ ↦ hmixed ⟨i, z, j, hzj, h₁, h₂⟩
+        grind [halpha i z, halpha i j]
       obtain ⟨r, hr, hcut⟩ := exists_x_suffix_cut (fun i ↦ L i z)
-        (fun hik hix ↦ hxbelow z hik hix)
-      right
-      refine ⟨r, hr, fun i j ↦ ?_⟩
-      rw [hrowConstant i j]
-      exact hcut i
+        (fun hik hix ↦ x_below_of_allowed_blocks L hn halpha hblocks hik z hix)
+      exact .inr ⟨r, hr, fun i j ↦ by rw [hrow i j]; exact hcut i⟩
   · rintro (⟨c, hc, hcut⟩ | ⟨r, hr, hcut⟩) <;>
       intro i k j l hik hjl <;>
       have hij := hcut i j <;>

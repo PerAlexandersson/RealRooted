@@ -98,37 +98,26 @@ theorem posSemidef_quadratic_pencil_transport_of_sq_le {ι : Type*} [Finite ι]
         (a * d + b * c - 2 * r) • Z := by
   have := Fintype.ofFinite ι
   classical
-  have hres : 2 * r ≤ a * d + b * c :=
-    le_of_sq_le_sq (by nlinarith [sq_nonneg (a * d - b * c)])
-      (add_nonneg (mul_nonneg ha hd) (mul_nonneg hb hc))
-  have hsym : (fromBlocks H₀ S Sᵀ H₂)ᵀ = fromBlocks H₀ S Sᵀ H₂ := by
-    simpa only [conjTranspose_eq_transpose_of_trivial] using hB.isHermitian.eq
-  have h₀ : H₀ᵀ = H₀ := by
-    ext i j
-    exact congrArg (fun M => M (Sum.inl i) (Sum.inl j)) hsym
-  have h₂ : H₂ᵀ = H₂ := by
-    ext i j
-    exact congrArg (fun M => M (Sum.inr i) (Sum.inr j)) hsym
-  have hZsym : Zᵀ = Z := by
-    simpa only [conjTranspose_eq_transpose_of_trivial] using hZ.isHermitian.eq
-  refine ⟨hZ.smul (sub_nonneg.mpr hres), ?_, ?_⟩
-  · have hcong := hB.conjTranspose_mul_mul_same
-      (fromBlocks (d • 1) (c • 1) (b • 1) (a • 1) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
-    rw [conjTranspose_eq_transpose_of_trivial] at hcong
-    have hcorr := hZ.fromBlocks_smul (mul_nonneg hb hd) (mul_nonneg ha hc) hr
-    convert hcong.add hcorr using 1
-    rw [h₁]
+  have hsym := hB.isHermitian.eq
+  rw [conjTranspose_eq_transpose_of_trivial, fromBlocks_transpose, transpose_transpose,
+    fromBlocks_inj] at hsym
+  obtain ⟨h₀, -, -, h₂⟩ := hsym
+  have hZsym : Zᵀ = Z := by simpa using hZ.isHermitian.eq
+  refine ⟨hZ.smul (sub_nonneg.mpr (le_of_sq_le_sq
+    (by nlinarith [sq_nonneg (a * d - b * c)]) (by positivity))), ?_, ?_⟩
+  · convert (hB.conjTranspose_mul_mul_same
+      (fromBlocks (d • 1) (c • 1) (b • 1) (a • 1) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)).add
+      (hZ.fromBlocks_smul (mul_nonneg hb hd) (mul_nonneg ha hc) hr) using 1
     have hbase := fromBlocks_quadratic_transform_eq H₀ H₂ S Z h₀ h₂ a b c d
-    simp only [transpose_smul, transpose_add, transpose_transpose, h₀, h₂, hZsym]
-      at hbase ⊢
+    simp only [h₁, conjTranspose_eq_transpose_of_trivial, transpose_smul, transpose_add,
+      transpose_transpose, h₀, h₂, hZsym] at hbase ⊢
     ext i j
     have hij := congrArg (fun M => M i j) hbase
     rcases i with i | i <;> rcases j with j | j <;>
       simp only [fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
         fromBlocks_apply₂₂, Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply,
         smul_eq_mul] at hij ⊢ <;> linarith
-  · rw [h₁]
-    simp only [transpose_add, transpose_smul, transpose_transpose, h₀, h₂, hZsym]
+  · simp only [h₁, transpose_add, transpose_smul, transpose_transpose, h₀, h₂, hZsym]
     module
 
 /-- The two equivalent scalar descriptions of the canonical residual. -/

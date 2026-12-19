@@ -253,52 +253,20 @@ theorem state_succ_eq_companion_mulVec {k : ℕ} (hk : 2 ≤ k) {y : R} {u : ℕ
     (hu : ∀ n, u (n + k) = u (n + k - 1) + y * u n) (n : ℕ) :
     state k u (n + 1) = companion k y *ᵥ state k u n := by
   ext i
+  simp only [state, companion, Matrix.mulVec, dotProduct]
   by_cases hi : i.val + 1 < k
-  · have hsum :
-        (∑ j : Fin k, (if j.val = i.val + 1 then 1 else 0) * u (n + j)) =
-          u (n + 1 + i.val) := by
-      rw [Finset.sum_eq_single ⟨i.val + 1, hi⟩]
-      · simp
-        congr 1
-        lia
-      · intro b _ hb
-        split_ifs with hbval
-        · exact (hb (Fin.ext hbval)).elim
-        · simp
-      · simp
-    simpa only [state, companion, Matrix.mulVec, dotProduct, hi, ite_true,
-      one_mul, zero_mul] using hsum.symm
-  · have hilast : i.val + 1 = k := by lia
-    let last : Fin k := ⟨k - 1, by lia⟩
-    have hfirst : (∑ j : Fin k, if j.val = 0 then y * u (n + j) else 0) =
-        y * u n := by
-      rw [Finset.sum_eq_single (⟨0, by lia⟩ : Fin k)]
-      · simp
-      · intro b _ hb
-        split_ifs with hbval
-        · exact (hb (Fin.ext hbval)).elim
-        · simp
-      · simp
-    have hlast : (∑ j : Fin k, if j.val + 1 = k then u (n + j) else 0) =
-        u (n + k - 1) := by
-      rw [Finset.sum_eq_single last]
-      · rw [ite_eq_left (by simp only [last]; lia)]
-        congr 1
-        simp only [last]
-        lia
-      · intro b _ hb
-        split_ifs with hbval
-        · have : b = last := by
-            apply Fin.ext
-            simp only [last]
-            lia
-          exact (hb this).elim
-        · simp
-      · simp
-    have hindex : i.val + (n + 1) = n + k := by lia
-    simpa [state, companion, Matrix.mulVec, dotProduct, hi, hilast, add_mul,
-      Finset.sum_add_distrib, hfirst, hlast, last, hindex, add_comm,
-      Nat.add_assoc] using hu n
+  · have hj : ∀ j : Fin k, j.val = i.val + 1 ↔ j = ⟨i.val + 1, hi⟩ := fun j => by
+      simp [Fin.ext_iff]
+    simp only [hi, ite_true, hj, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ]
+    congr 1
+    lia
+  · have hj0 : ∀ j : Fin k, j.val = 0 ↔ j = ⟨0, by lia⟩ := fun j => by simp [Fin.ext_iff]
+    have hj1 : ∀ j : Fin k, j.val + 1 = k ↔ j = ⟨k - 1, by lia⟩ := fun j => by
+      simp only [Fin.ext_iff]; lia
+    simp only [hi, ite_false, add_mul, Finset.sum_add_distrib, hj0, hj1, ite_mul, zero_mul,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [show n + 1 + i.val = n + k by lia, hu n, show n + k - 1 = n + (k - 1) by lia]
+    ring
 
 /-- Every arithmetic subsequence of a general path-power lag recurrence
 satisfies the characteristic recurrence of the powered companion matrix. -/

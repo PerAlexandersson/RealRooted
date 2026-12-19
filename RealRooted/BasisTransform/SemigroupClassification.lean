@@ -130,40 +130,15 @@ theorem _root_.RealRooted.RaySemigroup.forall_isPFPolynomial_iff (a b : ℝ) :
     refine ⟨ha, ?_⟩
     by_contra hb
     have hbneg : b < 0 := lt_of_not_ge hb
-    let r := |a + b| + 1
-    have hr : 0 ≤ r := by dsimp [r]; positivity
-    have hfactor : 0 < 2 * r + (a + b) := by
-      dsimp [r]
-      have habs : -(a + b) ≤ |a + b| := neg_le_abs (a + b)
-      linarith
-    have hin : IsPFPolynomial ((X + C r) ^ 2) :=
-      (isPFPolynomial_X_add_C hr).pow 2
-    have hout := hpres 1 zero_le_one hin
-    have hformula := raySemigroupTransform_shifted_square a b 1 r
-    simp only [one_mul, one_pow] at hformula
-    rw [hformula] at hout
-    have hdisc :
-        discrim (1 : ℝ) (2 * (r + (a + b)))
-          (r ^ 2 + 2 * r * a + a * (a + b)) < 0 := by
-      rw [show discrim (1 : ℝ) (2 * (r + (a + b)))
-          (r ^ 2 + 2 * r * a + a * (a + b)) =
-          4 * b * (2 * r + (a + b)) by simp [discrim]; ring]
-      exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by norm_num) hbneg) hfactor
-    have hne :
-        X ^ 2 + C (2 * (r + (a + b))) * X +
-            C (r ^ 2 + 2 * r * 1 * a + a * (a + b)) ≠ 0 := by
-      intro hzero
-      have htop :
-          (X ^ 2 + C (2 * (r + (a + b))) * X +
-            C (r ^ 2 + 2 * r * 1 * a + a * (a + b))).coeff 2 = 1 := by
-        simp only [Polynomial.coeff_add, Polynomial.coeff_X_pow,
-          Polynomial.coeff_C_mul_X, Polynomial.coeff_C]
-        norm_num
-      have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff 2) hzero
-      rw [htop] at hcoeff
-      simp at hcoeff
-    apply quadraticPoly_not_splits_of_discrim_neg one_ne_zero hdisc
-    simpa using (hout.ne_zero_and_splits hne).2
+    obtain ⟨r, hr, hfactor⟩ : ∃ r : ℝ, 0 ≤ r ∧ 0 < 2 * r + (a + b) :=
+      ⟨|a + b| + 1, by positivity, by linarith [neg_abs_le (a + b), abs_nonneg (a + b)]⟩
+    have hout := hpres 1 zero_le_one ((isPFPolynomial_X_add_C hr).pow 2)
+    rw [raySemigroupTransform_shifted_square] at hout
+    have hdisc : discrim (1 : ℝ) (2 * (r + 1 * (a + b)))
+        (r ^ 2 + 2 * r * 1 * a + 1 ^ 2 * a * (a + b)) < 0 := by
+      unfold discrim
+      nlinarith [mul_neg_of_neg_of_pos hbneg hfactor]
+    exact quadraticPoly_not_splits_of_discrim_neg one_ne_zero hdisc (by simpa using hout.splits)
   · rintro ⟨ha, hb⟩ t ht p hp
     exact raySemigroupTransform_isPFPolynomial ha hb ht hp
 

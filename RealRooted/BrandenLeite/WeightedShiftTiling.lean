@@ -449,43 +449,22 @@ theorem sum_markedShiftKernel_pair
   have hj0 : j0.val + r = i.val := by simp only [j0]; lia
   have hj1 : j1.val + r + 1 = i.val := by simp only [j1]; lia
   have hj2 : j2.val + r + 2 = i.val := by simp only [j2]; lia
-  have h01 : j0 ≠ j1 := by intro h; have := congrArg Fin.val h; simp [j0, j1] at this; lia
-  have h02 : j0 ≠ j2 := by intro h; have := congrArg Fin.val h; simp [j0, j2] at this; lia
-  have h12 : j1 ≠ j2 := by intro h; have := congrArg Fin.val h; simp [j1, j2] at this; lia
-  calc
-    (∑ j : Fin (N + 1), C (markedShiftKernel [u, v] N r i j) * P j) =
-        ∑ j ∈ ({j0, j1, j2} : Finset (Fin (N + 1))),
-          C (markedShiftKernel [u, v] N r i j) * P j := by
-      symm
-      apply Finset.sum_subset (Finset.subset_univ _)
-      intro j _ hj
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
-      have hjne0 : j ≠ j0 := hj.1
-      have hjne1 : j ≠ j1 := hj.2.1
-      have hjne2 : j ≠ j2 := hj.2.2
-      by_cases hle : j.val + r ≤ i.val
-      · have hlt : j.val + r + 2 < i.val := by
-          by_contra hnot
-          have hor : i.val = j.val + r ∨ i.val = j.val + r + 1 ∨
-              i.val = j.val + r + 2 := by lia
-          rcases hor with h | h | h
-          · exact hjne0 (Fin.ext (by simp only [j0]; lia))
-          · exact hjne1 (Fin.ext (by simp only [j1]; lia))
-          · exact hjne2 (Fin.ext (by simp only [j2]; lia))
-        rw [markedShiftKernel_pair_apply_eq_zero_of_second_lag_lt
-          u v N r i j hlt, map_zero, zero_mul]
-      · rw [markedShiftKernel_apply_eq_orderedOptionalRiseCoefficient,
-          ite_eq_right hle, map_zero, zero_mul]
-    _ = P j0 + C (u i.val + v i.val) * P j1 +
-        C (u i.val * v (i.val - 1)) * P j2 := by
-      simp [h01, h02, h12,
-        markedShiftKernel_pair_apply_displacement u v N r i j0 hj0,
-        markedShiftKernel_pair_apply_first_lag u v N r i j1 hj1,
-        markedShiftKernel_pair_apply_second_lag u v N r i j2 hj2]
-      ring
-    _ = P ⟨i.val - r, by lia⟩ +
-        C (u i.val + v i.val) * P ⟨i.val - r - 1, by lia⟩ +
-        C (u i.val * v (i.val - 1)) * P ⟨i.val - r - 2, by lia⟩ := rfl
+  have h01 : j0 ≠ j1 := fun h => by simp [Fin.ext_iff, j0, j1] at h; lia
+  have h02 : j0 ≠ j2 := fun h => by simp [Fin.ext_iff, j0, j2] at h; lia
+  have h12 : j1 ≠ j2 := fun h => by simp [Fin.ext_iff, j1, j2] at h; lia
+  rw [← Finset.sum_subset (Finset.subset_univ {j0, j1, j2})]
+  · simp [h01, h02, h12,
+      markedShiftKernel_pair_apply_displacement u v N r i j0 hj0,
+      markedShiftKernel_pair_apply_first_lag u v N r i j1 hj1,
+      markedShiftKernel_pair_apply_second_lag u v N r i j2 hj2]
+    ring
+  · intro j _ hj
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or, Fin.ext_iff, j0, j1, j2] at hj
+    by_cases hle : j.val + r ≤ i.val
+    · rw [markedShiftKernel_pair_apply_eq_zero_of_second_lag_lt u v N r i j (by lia),
+        map_zero, zero_mul]
+    · rw [markedShiftKernel_apply_eq_orderedOptionalRiseCoefficient,
+        ite_eq_right hle, map_zero, zero_mul]
 
 /-- Exact three-term marked part of the two-factor nonstationary recurrence. -/
 theorem weightedShiftTilingRow_pair_succ_eq

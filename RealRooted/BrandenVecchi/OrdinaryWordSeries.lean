@@ -296,45 +296,15 @@ theorem weightedWordEndingSeries_eq_geometric
           PowerSeries.C X *
             ∑ j ∈ Finset.Ioi i,
               weightedWordEndingSeries weight j) := by
-  let ending := weightedWordEndingSeries weight i
-  let marked := PowerSeries.C (C (weight i)) * PowerSeries.X
-  let body :=
-    1 + (∑ j ∈ Finset.Iio i, weightedWordEndingSeries weight j) +
-      PowerSeries.C X *
-        ∑ j ∈ Finset.Ioi i, weightedWordEndingSeries weight j
-  have happend : ending = marked * (body + ending) := by
-    calc
-      ending = PowerSeries.X *
-          (PowerSeries.C (C (weight i)) *
-            (1 +
-              (∑ j ∈ Finset.Iio i,
-                weightedWordEndingSeries weight j) +
-              weightedWordEndingSeries weight i +
-              PowerSeries.C X *
-                ∑ j ∈ Finset.Ioi i,
-                  weightedWordEndingSeries weight j)) :=
-        weightedWordEndingSeries_eq_append weight i
-      _ = marked * (body + ending) := by
-        dsimp only [ending, marked, body]
-        ring
-  have hrun :
-      ordinaryRunSeries (weight i) * (1 - marked) = marked := by
-    dsimp only [marked]
-    exact ordinaryRunSeries_mul_one_sub (weight i)
-  have hregular : IsRegular (1 - marked) := by
+  have hregular : IsRegular (1 - PowerSeries.C (C (weight i)) * PowerSeries.X) := by
     apply PowerSeries.isRegular_of_isRegular_constantCoeff
-    simpa [marked] using (isRegular_one : IsRegular (1 : R[X]))
+    simpa using (isRegular_one : IsRegular (1 : R[X]))
   apply hregular.left
-  calc
-    (1 - marked) * ending = marked * body := by
-      linear_combination happend
-    _ = (1 - marked) * (ordinaryRunSeries (weight i) * body) := by
-      symm
-      calc
-        (1 - marked) * (ordinaryRunSeries (weight i) * body) =
-            (ordinaryRunSeries (weight i) * (1 - marked)) * body := by
-          ring
-        _ = marked * body := by rw [hrun]
+  dsimp only
+  linear_combination weightedWordEndingSeries_eq_append weight i -
+    (1 + (∑ j ∈ Finset.Iio i, weightedWordEndingSeries weight j) +
+      PowerSeries.C X * ∑ j ∈ Finset.Ioi i, weightedWordEndingSeries weight j) *
+      ordinaryRunSeries_mul_one_sub (weight i)
 
 /-- The literal ordinary-word series satisfies the same finite-product
 equation as geometric-run substitution into Smirnov words. -/

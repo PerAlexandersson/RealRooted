@@ -343,41 +343,16 @@ theorem aeval_quasiJacobiCollocationMatrix_apply_eq_kernel_sum
             (shiftedJacobiMonic n α β).eval (x j) /
               shiftedJacobiMonicNorm n α β := by
   rw [aeval_quasiJacobiCollocationMatrix_apply hq hα hβ x hx hroot, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro n _
-  let ri := quasiJacobiCollocationScale q α β τ x i
-  let rj := quasiJacobiCollocationScale q α β τ x j
-  let wj := Lagrange.quadratureWeight
-    (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x j
-  let hn := shiftedJacobiMonicNorm n α β
-  let H := shiftedJacobiMonicNorm (q - 1) α β
-  have hri : ri ≠ 0 :=
-    quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot i
-  have hrj : rj ≠ 0 :=
-    quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot j
-  have hhn : hn ≠ 0 := (shiftedJacobiMonicNorm_pos hα hβ n).ne'
-  have hscale := quadratureWeight_mul_quasiJacobiCollocationScale_sq
-    hq hα hβ x hx hroot j
-  change wj * rj ^ 2 = H at hscale
-  have hwj : wj * rj = H / rj := by
-    apply (eq_div_iff hrj).2
-    calc
-      wj * rj * rj = wj * rj ^ 2 := by ring
-      _ = H := hscale
-  simp only [quasiJacobiEigenvectorMatrixInv,
-    quasiJacobiEigenvectorMatrix, jacobiEvaluationMatrixInv]
-  change
-    (shiftedJacobiMonic n α β).eval (x i) / ri *
-          p.eval (eigenvalue (α + β + 2) n) *
-        (wj * (shiftedJacobiMonic n α β).eval (x j) / hn * rj) =
-      H / (ri * rj) *
-        (p.eval (eigenvalue (α + β + 2) n) *
-          (shiftedJacobiMonic n α β).eval (x i) *
-          (shiftedJacobiMonic n α β).eval (x j) / hn)
-  rw [show wj * (shiftedJacobiMonic n α β).eval (x j) / hn * rj =
-      (wj * rj) * (shiftedJacobiMonic n α β).eval (x j) / hn by ring,
-    hwj]
-  field_simp [hri, hrj, hhn]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  have hri := quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot i
+  have hrj := quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot j
+  have hhn := (shiftedJacobiMonicNorm_pos hα hβ n).ne'
+  have hscale := quadratureWeight_mul_quasiJacobiCollocationScale_sq hq hα hβ x hx hroot j
+  change _ * _ ^ 2 = shiftedJacobiMonicNorm (q - 1) α β at hscale
+  rw [← hscale]
+  simp only [quasiJacobiEigenvectorMatrixInv, quasiJacobiEigenvectorMatrix,
+    jacobiEvaluationMatrixInv]
+  field_simp
 
 /-- Characteristic polynomial of the signed collocation matrix. -/
 theorem quasiJacobiCollocationMatrix_charpoly

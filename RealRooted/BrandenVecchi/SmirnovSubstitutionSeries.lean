@@ -328,40 +328,17 @@ theorem smirnovSubstitutionEndingSeries_eq {m : ℕ}
   let : TopologicalSpace A := ⊥
   let : DiscreteTopology A := ⟨rfl⟩
   have hend (j : Fin m) :
-      Summable (fun n ↦
-        smirnovSubstitutionEndingFixed t weight n j) :=
-    (hasSum_smirnovSubstitutionEndingFixed
-      t weight hweight j).summable
-  have hsum (s : Finset (Fin m)) :
-      Summable (fun n ↦
-        ∑ j ∈ s, smirnovSubstitutionEndingFixed t weight n j) := by
-    classical
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert j s hj ih =>
-        simpa [Finset.sum_insert hj] using (hend j).add ih
-  have hlo := hsum (Finset.Iio i)
-  have hhi := hsum (Finset.Ioi i)
-  have hhiMul :
-      Summable (fun n ↦ PowerSeries.C t *
-        ∑ j ∈ Finset.Ioi i,
-          smirnovSubstitutionEndingFixed t weight n j) :=
-    hhi.mul_left (PowerSeries.C t)
-  have hbody : Summable (fun n ↦
-      (∑ j ∈ Finset.Iio i,
-        smirnovSubstitutionEndingFixed t weight n j) +
-      PowerSeries.C t *
-        ∑ j ∈ Finset.Ioi i,
-          smirnovSubstitutionEndingFixed t weight n j) :=
-    hlo.add hhiMul
-  rw [smirnovSubstitutionEndingSeries_eq_tsum t weight hweight i]
-  rw [(hend i).tsum_eq_zero_add,
+      Summable (fun n ↦ smirnovSubstitutionEndingFixed t weight n j) :=
+    (hasSum_smirnovSubstitutionEndingFixed t weight hweight j).summable
+  have hlo := summable_sum (s := Finset.Iio i) fun j _ => hend j
+  have hhi := summable_sum (s := Finset.Ioi i) fun j _ => hend j
+  have hhiMul := hhi.mul_left (PowerSeries.C t)
+  rw [smirnovSubstitutionEndingSeries_eq_tsum t weight hweight i, (hend i).tsum_eq_zero_add,
     smirnovSubstitutionEndingFixed_zero]
   simp_rw [smirnovSubstitutionEndingFixed_succ]
-  rw [hbody.tsum_mul_left, hlo.tsum_add hhiMul, hhi.tsum_mul_left]
-  rw [Summable.tsum_finsetSum (fun j hj ↦ hend j), Summable.tsum_finsetSum (fun j hj ↦ hend j)]
-  simp_rw [← smirnovSubstitutionEndingSeries_eq_tsum
-    t weight hweight]
+  rw [(hlo.add hhiMul).tsum_mul_left, hlo.tsum_add hhiMul, hhi.tsum_mul_left,
+    Summable.tsum_finsetSum (fun j _ ↦ hend j), Summable.tsum_finsetSum (fun j _ ↦ hend j)]
+  simp_rw [← smirnovSubstitutionEndingSeries_eq_tsum t weight hweight]
   ring
 
 /-! ## An algebraic finite-alphabet telescope -/

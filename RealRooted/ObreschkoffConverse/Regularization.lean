@@ -88,7 +88,7 @@ private lemma no_common_root_linear_change
 
 private lemma wronskian_eval_ne_zero_of_eq_zero_or_simple_combo
     {f g : ℝ[X]}
-    (hf_ne : f ≠ 0) (hg_ne : g ≠ 0) (hg_splits : g.Splits)
+    (hg_ne : g ≠ 0) (hg_splits : g.Splits)
     (hcombo :
       ∀ α β : ℝ,
         C α * f + C β * g = 0 ∨
@@ -98,43 +98,30 @@ private lemma wronskian_eval_ne_zero_of_eq_zero_or_simple_combo
     (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r)
     {x : ℝ} :
     (wronskianPoly f g).eval x ≠ 0 := by
-  let p : ℝ[X] := C (g.eval x) * f + C (-f.eval x) * g
-  have hp_root : p.IsRoot x := by
-    simp [p, Polynomial.IsRoot.def]
-    ring
   intro hw
-  have hp_der_eval_eq : p.derivative.eval x = (wronskianPoly f g).eval x := by
-    simp [p, wronskian_eval]
+  have hp_root : (C (g.eval x) * f + C (-f.eval x) * g).IsRoot x := by
+    simp [Polynomial.IsRoot.def]
     ring
-  have hp_der_eval : p.derivative.eval x = 0 := by lia
-  have hp_der_root : p.derivative.IsRoot x := by simp_all
+  have hp_der_root : (C (g.eval x) * f + C (-f.eval x) * g).derivative.IsRoot x := by
+    rw [Polynomial.IsRoot.def, ← hw]
+    simp [wronskian_eval]
+    ring
   rcases hcombo (g.eval x) (-f.eval x) with hp0 | ⟨hp_rr, hp_simple⟩
   · by_cases hgx0 : g.eval x = 0
-    · simp_all
-    · have hEq1 : C (g.eval x) * f = C (f.eval x) * g := by grind
-      have hscalar : f = C (f.eval x / g.eval x) * g := by
-        ext n
-        have hcoeff := congrArg (fun q : ℝ[X] => q.coeff n) hEq1
-        grind
-      have hfx0 : f.eval x ≠ 0 := by grind
-      have hscale_ne : f.eval x / g.eval x ≠ 0 := div_ne_zero hfx0 hgx0
-      have hdeg_eq : f.natDegree = g.natDegree := by rw [hscalar, natDegree_C_mul hscale_ne]
-      have hg_deg_pos : 0 < g.natDegree := by grind
-      obtain ⟨r, hr⟩ : ∃ r : ℝ, g.IsRoot r := by
-        simpa [Polynomial.IsRoot.def] using hg_splits.exists_eval_eq_zero
-          (degree_pos_of_ne_zero_of_nonunit hg_ne
-            (not_isUnit_of_natDegree_pos g hg_deg_pos)).ne'
-      have hfr : f.IsRoot r := by
-        have hgr_eval : g.eval r = 0 := by simpa [Polynomial.IsRoot.def] using hr
-        have hfr_eval : f.eval r = 0 := by
-          rw [hscalar, eval_mul, eval_C]
-          simp [hgr_eval]
-        simpa [Polynomial.IsRoot.def] using hfr_eval
-      grind
-  · have hp_ne : p ≠ 0 := hp_rr.1
-    have hmult : 1 < p.rootMultiplicity x :=
-      (one_lt_rootMultiplicity_iff_isRoot hp_ne).2 ⟨hp_root, hp_der_root⟩
-    have hsimple := hp_simple x hp_root
+    · exact hno x (by simpa [hgx0, hg_ne] using hp0) hgx0
+    · have hEq : C (g.eval x) * f = C (f.eval x) * g := by
+        rw [map_neg] at hp0
+        linear_combination hp0
+      have hdeg : f.natDegree ≤ g.natDegree := by
+        rw [← natDegree_C_mul hgx0, hEq]
+        exact natDegree_C_mul_le _ _
+      obtain ⟨r, hr⟩ := hg_splits.exists_eval_eq_zero
+        (degree_ne_of_natDegree_ne (n := 0) (by lia))
+      have := congrArg (eval r) hEq
+      simp [hr] at this
+      exact hno r (this.resolve_left hgx0) hr
+  · have := (one_lt_rootMultiplicity_iff_isRoot hp_rr.1).2 ⟨hp_root, hp_der_root⟩
+    have := hp_simple x hp_root
     lia
 
 private lemma hasSimpleRoots_combo_of_wronskian_eval_ne_zero
@@ -360,7 +347,7 @@ private theorem no_common_root_iterateTDeriv_of_allComboRealRooted
 
 private lemma wronskian_eval_mul_pos_of_le_of_eq_zero_or_simple_combo
     {f g : ℝ[X]}
-    (hf_ne : f ≠ 0) (hg_ne : g ≠ 0) (hg_splits : g.Splits)
+    (hg_ne : g ≠ 0) (hg_splits : g.Splits)
     (hcombo :
       ∀ α β : ℝ,
         C α * f + C β * g = 0 ∨
@@ -374,7 +361,7 @@ private lemma wronskian_eval_mul_pos_of_le_of_eq_zero_or_simple_combo
   obtain ⟨z, _, _, hz_root⟩ :=
     exists_isRoot_between_of_eval_mul_nonpos hxy (not_lt.mp hnonpos)
   exact (wronskian_eval_ne_zero_of_eq_zero_or_simple_combo
-    hf_ne hg_ne hg_splits hcombo hdeg_pos hno (x := z)) (by simp_all)
+    hg_ne hg_splits hcombo hdeg_pos hno (x := z)) (by simp_all)
 
 private theorem strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
     {f g : ℝ[X]}
@@ -398,7 +385,7 @@ private theorem strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
       by simp [hf0], by simp [hg0], Or.inr ⟨by lia, by simp [ListAlternates]⟩⟩
   have hW {x y : ℝ} (h : x ≤ y) :=
     wronskian_eval_mul_pos_of_le_of_eq_zero_or_simple_combo
-      hf_ne hg_ne hg_splits hcombo (by grind) hno h
+      hg_ne hg_splits hcombo (by grind) hno h
   have hprod (x : ℝ) :
       0 < (wronskianPoly f g).eval 0 * (wronskianPoly f g).eval x := by
     rcases le_total 0 x with hx | hx
@@ -501,7 +488,7 @@ private theorem strictInterl_of_eq_zero_or_simple_combo_succDegree
       hf_ne hf_splits hg_ne hg_splits hdeg0 hgdeg1
   have hf_deg_pos : 1 ≤ f.natDegree := by lia
   have hW_ne x : (wronskianPoly f g).eval x ≠ 0 :=
-    wronskian_eval_ne_zero_of_eq_zero_or_simple_combo hf_ne hg_ne hg_splits
+    wronskian_eval_ne_zero_of_eq_zero_or_simple_combo hg_ne hg_splits
       hcombo (by simp_all) hno
   have hq_pos : HasPosLeadingCoeff (-wronskianPoly f g) := by
     refine hasPosLeadingCoeff_neg ?_
