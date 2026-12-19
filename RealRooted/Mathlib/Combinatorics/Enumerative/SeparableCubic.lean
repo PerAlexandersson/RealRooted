@@ -169,6 +169,24 @@ private theorem sepSeries_cubic :
 end Series
 
 
+/-- Coefficient of a product of power series as a sum over `range`. -/
+private theorem coeff_mul_range {R : Type*} [CommRing R] (F G : PowerSeries R) (n : ℕ) :
+    PowerSeries.coeff n (F * G) =
+      ∑ i ∈ Finset.range (n + 1), PowerSeries.coeff i F * PowerSeries.coeff (n - i) G := by
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun i j => PowerSeries.coeff i F * PowerSeries.coeff j G)]
+
+/-- Coefficient of a triple product of power series as an iterated sum over `range`. -/
+private theorem coeff_mul_mul_range {R : Type*} [CommRing R] (F G H : PowerSeries R) (n : ℕ) :
+    PowerSeries.coeff n (F * (G * H)) =
+      ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1 - i),
+      PowerSeries.coeff i F * PowerSeries.coeff j G * PowerSeries.coeff (n - i - j) H := by
+  rw [coeff_mul_range]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have := Finset.mem_range.mp hi
+  rw [coeff_mul_range, Finset.mul_sum, show n - i + 1 = n + 1 - i by lia]
+  simp only [mul_assoc]
+
 /-- **Cubic recurrence for the descent enumerator of separable permutations.**
 
 With `S_n` the descent enumerator of the separable permutations of `Fin n` for `n ≥ 1` and
@@ -186,41 +204,11 @@ theorem shiftedSeparableEnumerator_cubic_recurrence (R : Type*) [CommRing R] {n 
         shiftedSeparableEnumerator R i * shiftedSeparableEnumerator R j *
           shiftedSeparableEnumerator R (n - i - j)) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
-  have hm : m + 1 ≠ 1 := by lia
-  have hc1 : PowerSeries.coeff (m + 1) (PowerSeries.X * sepSeries R) =
-      shiftedSeparableEnumerator R m := by
-    rw [PowerSeries.coeff_succ_X_mul, sepSeries, PowerSeries.coeff_mk]
-  have hc2 : PowerSeries.coeff (m + 1) (PowerSeries.X * (sepSeries R * sepSeries R)) =
-      ∑ i ∈ Finset.range (m + 1),
-        shiftedSeparableEnumerator R i * shiftedSeparableEnumerator R (m + 1 - 1 - i) := by
-    rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mul,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i j => PowerSeries.coeff i (sepSeries R) * PowerSeries.coeff j (sepSeries R)) m]
-    simp only [sepSeries, PowerSeries.coeff_mk, Nat.add_sub_cancel]
-  have hc3 : PowerSeries.coeff (m + 1) (sepSeries R * (sepSeries R * sepSeries R)) =
-      ∑ i ∈ Finset.range (m + 1 + 1), ∑ j ∈ Finset.range (m + 1 + 1 - i),
-        shiftedSeparableEnumerator R i * shiftedSeparableEnumerator R j *
-          shiftedSeparableEnumerator R (m + 1 - i - j) := by
-    rw [PowerSeries.coeff_mul,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i r => PowerSeries.coeff i (sepSeries R) *
-          PowerSeries.coeff r (sepSeries R * sepSeries R)) (m + 1)]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    have hi' := Finset.mem_range.mp hi
-    rw [PowerSeries.coeff_mul,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun a b => PowerSeries.coeff a (sepSeries R) * PowerSeries.coeff b (sepSeries R))
-        (m + 1 - i), Finset.mul_sum, show m + 1 + 1 - i = (m + 1 - i).succ by lia]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [sepSeries, PowerSeries.coeff_mk, mul_assoc]
   have h := congrArg (PowerSeries.coeff (m + 1)) (sepSeries_cubic R)
-  simp only [map_add, PowerSeries.coeff_X, PowerSeries.coeff_C_mul, hc1, hc2, hc3, hm,
-    ↓reduceIte, zero_add] at h
-  have h0 : shiftedSeparableEnumerator R (m + 1) =
-      PowerSeries.coeff (m + 1) (sepSeries R) := by
-    rw [sepSeries, PowerSeries.coeff_mk]
-  rw [h0, h]
-  simp only [Nat.add_sub_cancel]
+  simp only [map_add, PowerSeries.coeff_X, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
+    show m + 1 ≠ 1 by lia, ↓reduceIte, zero_add] at h
+  rw [coeff_mul_mul_range, coeff_mul_range] at h
+  simpa only [sepSeries, PowerSeries.coeff_mk, Nat.add_sub_cancel] using h
 
 
 end Equiv.Perm

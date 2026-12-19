@@ -362,38 +362,19 @@ private theorem polynomialRowEGF_basisTransform_of_comp
       (A * D.subst B).map C *
         (PowerSeries.exp ℝ[X]).subst
           (PowerSeries.C X * (E.subst B).map C) := by
-  have hBmap : PowerSeries.constantCoeff (B.map C) = 0 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      PowerSeries.coeff_map,
-      PowerSeries.coeff_zero_eq_constantCoeff_apply, hB, map_zero]
-  have hEmap : PowerSeries.constantCoeff (E.map C) = 0 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      PowerSeries.coeff_map,
-      PowerSeries.coeff_zero_eq_constantCoeff_apply, hE, map_zero]
-  have hinner : PowerSeries.constantCoeff
-      (PowerSeries.C X * E.map C) = 0 := by
-    rw [map_mul, hEmap, mul_zero]
+  have hmapC {S : PowerSeries ℝ} (hS : PowerSeries.constantCoeff S = 0) :
+      PowerSeries.constantCoeff (S.map C) = 0 := by
+    simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply, hS]
   have hBsubst : PowerSeries.HasSubst (B.map C) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' hBmap
-  have hinnersubst : PowerSeries.HasSubst
-      (PowerSeries.C X * E.map C) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' hinner
-  have hmapD : (D.map C).subst (B.map C) = (D.subst B).map C := by
-    symm
-    exact PowerSeries.map_subst
-      (PowerSeries.HasSubst.of_constantCoeff_zero' hB) D
-  have hmapE : (E.map C).subst (B.map C) = (E.subst B).map C := by
-    symm
-    exact PowerSeries.map_subst
-      (PowerSeries.HasSubst.of_constantCoeff_zero' hB) E
-  rw [polynomialRowEGF_basisTransform, hP,
-    basisTransformSeries_map_mul,
-    basisTransformSeries_exp_subst Q B hB, hQ]
-  rw [PowerSeries.subst_mul hBsubst, hmapD, PowerSeries.subst_comp_subst_apply hinnersubst hBsubst]
-  rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_C,
-    hmapE, map_mul]
-  rw [show (MvPowerSeries.C X : PowerSeries ℝ[X]) =
-    PowerSeries.C X by rfl]
+    PowerSeries.HasSubst.of_constantCoeff_zero' (hmapC hB)
+  have hinnersubst : PowerSeries.HasSubst (PowerSeries.C X * E.map C) :=
+    PowerSeries.HasSubst.of_constantCoeff_zero' (by rw [map_mul, hmapC hE, mul_zero])
+  have hmap (S : PowerSeries ℝ) : (S.map C).subst (B.map C) = (S.subst B).map C :=
+    (PowerSeries.map_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hB) S).symm
+  rw [polynomialRowEGF_basisTransform, hP, basisTransformSeries_map_mul,
+    basisTransformSeries_exp_subst Q B hB, hQ, PowerSeries.subst_mul hBsubst, hmap D,
+    PowerSeries.subst_comp_subst_apply hinnersubst hBsubst, PowerSeries.subst_mul hBsubst,
+    PowerSeries.subst_C, hmap E, map_mul]
   exact (mul_assoc _ _ _).symm
 
 private theorem raySemigroupBasis_translation (a : ℝ) (n : ℕ) :
@@ -597,47 +578,30 @@ private theorem raySemigroupBasis_lah_eq_coeff (b : ℝ) (n : ℕ) :
     let B := translationLahSubstitutionSeries b
     let F := (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C)
     raySemigroupBasis 0 b 1 n = C (n.factorial : ℝ) * PowerSeries.coeff n F := by
-  dsimp only
-  let B := translationLahSubstitutionSeries b
-  let F := (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C)
-  change raySemigroupBasis 0 b 1 n =
-    C (n.factorial : ℝ) * PowerSeries.coeff n F
+  intro B F
   induction n with
   | zero =>
       have hBmap : PowerSeries.constantCoeff (B.map C) = 0 := by
-        rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-          PowerSeries.coeff_map,
+        rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map,
           PowerSeries.coeff_zero_eq_constantCoeff_apply]
         simp [B]
       have hinner : PowerSeries.constantCoeff (PowerSeries.C X * B.map C) = 0 := by
         rw [map_mul, hBmap, mul_zero]
       have hconst : PowerSeries.constantCoeff F = 1 := by
-        dsimp only [F]
         rw [PowerSeries.constantCoeff_eq,
           PowerSeries.constantCoeff_subst_of_constantCoeff_zero hinner]
         simp
-      simp [raySemigroupBasis, PowerSeries.coeff_zero_eq_constantCoeff_apply,
-        hconst]
+      simp [raySemigroupBasis, PowerSeries.coeff_zero_eq_constantCoeff_apply, hconst]
   | succ n ih =>
-      have hrec :=
-        coeff_succ_exp_subst_translationLahSubstitutionSeries b n
+      have hrec := coeff_succ_exp_subst_translationLahSubstitutionSeries b n
       change C (n + 1 : ℝ) * PowerSeries.coeff (n + 1) F = _ at hrec
       rw [raySemigroupBasis_succ, ih]
       simp only [zero_add, one_mul, mul_one]
-      rw [derivative_mul, derivative_C, zero_mul, zero_add]
-      calc
-        (X + C (b * n)) * (C (n.factorial : ℝ) * PowerSeries.coeff n F) +
-            C b * X * (C (n.factorial : ℝ) *
-              (PowerSeries.coeff n F).derivative) =
-            C (n.factorial : ℝ) *
-              ((X + C (b * n)) * PowerSeries.coeff n F +
-                C b * X * (PowerSeries.coeff n F).derivative) := by ring
-        _ = C (n.factorial : ℝ) *
-            (C (n + 1 : ℝ) * PowerSeries.coeff (n + 1) F) := by rw [hrec]
-        _ = C ((n + 1).factorial : ℝ) * PowerSeries.coeff (n + 1) F := by
-          rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-            map_mul]
-          ring
+      rw [derivative_mul, derivative_C, zero_mul, zero_add,
+        show C ((n + 1).factorial : ℝ) = C (n.factorial : ℝ) * C (n + 1 : ℝ) by
+          rw [← map_mul, Nat.factorial_succ]; push_cast; ring_nf,
+        mul_assoc (C (n.factorial : ℝ)), hrec]
+      ring
 
 private theorem polynomialRowEGF_raySemigroupBasis_lah (b : ℝ) :
     polynomialRowEGF (raySemigroupBasis 0 b 1) =

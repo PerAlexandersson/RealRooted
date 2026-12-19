@@ -304,45 +304,11 @@ theorem quadraticRodRow_add_four (n : ℕ) :
         C 2 * X * quadraticRodRow (n + 1) + X * quadraticRodRow n := by
   have h := monomerRodRow_succ 1 1 (r := 2) (by norm_num) [1, 1] (n + 3)
   simp_rw [coeff_quadraticMarkedFactorSeries] at h
-  have hC (j : ℕ) :
-      Polynomial.C (if j = 1 then (1 : ℝ) else if j = 2 then 2 else
-        if j = 3 then 1 else 0) =
-        if j = 1 then 1 else if j = 2 then C 2 else
-          if j = 3 then 1 else 0 := by
-    by_cases h1 : j = 1
-    · simp [h1]
-    · by_cases h2 : j = 2
-      · simp [h2]
-      · by_cases h3 : j = 3 <;> simp [h1, h2, h3]
-  simp_rw [hC] at h
-  have hsum :
-      ∑ j ∈ Finset.range (n + 4),
-          (if j = 1 then 1 else if j = 2 then C 2 else
-            if j = 3 then 1 else 0) *
-            monomerRodRow 1 1 2 [1, 1] (n + 3 - j) =
-        monomerRodRow 1 1 2 [1, 1] (n + 2) +
-          C 2 * monomerRodRow 1 1 2 [1, 1] (n + 1) +
-            monomerRodRow 1 1 2 [1, 1] n := by
-    have hsplit (j : ℕ) :
-        (if j = 1 then 1 else if j = 2 then C 2 else
-          if j = 3 then 1 else 0) *
-            monomerRodRow 1 1 2 [1, 1] (n + 3 - j) =
-          (if j = 1 then monomerRodRow 1 1 2 [1, 1] (n + 3 - j) else 0) +
-          (if j = 2 then C 2 * monomerRodRow 1 1 2 [1, 1] (n + 3 - j) else 0) +
-          (if j = 3 then monomerRodRow 1 1 2 [1, 1] (n + 3 - j) else 0) := by
-      by_cases h1 : j = 1
-      · simp [h1]
-      · by_cases h2 : j = 2
-        · simp [h2]
-        · by_cases h3 : j = 3 <;> simp [h1, h2, h3]
-    simp_rw [hsplit, Finset.sum_add_distrib]
-    rw [Finset.sum_ite_eq', Finset.sum_ite_eq', Finset.sum_ite_eq']
-    simp [show 1 < n + 4 by lia, show 2 < n + 4 by lia,
-      show 3 < n + 4 by lia]
-  rw [show n + 3 + 1 = n + 4 by lia, hsum] at h
-  simp [quadraticRodRow] at h ⊢
-  ring_nf at h ⊢
-  exact h
+  rw [Finset.sum_range_succ', Finset.sum_range_succ', Finset.sum_range_succ',
+    Finset.sum_range_succ'] at h
+  simp only [quadraticRodRow]
+  simp at h
+  linear_combination h
 
 /-- Positive monomer weight excludes zero from every root multiset. -/
 theorem monomerRodRow_roots_neg

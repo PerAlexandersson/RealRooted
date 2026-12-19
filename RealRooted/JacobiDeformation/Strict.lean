@@ -55,39 +55,23 @@ theorem polynomial_strict_package {m : ℕ} (hm : 1 ≤ m) {δ c d U V : ℝ}
       HasSimpleRoots (polynomial m δ c d U V) ∧
       (∀ r, (polynomial m 0 c d U V).derivative.IsRoot r →
         ¬(polynomial m δ c d U V).IsRoot r) := by
-  obtain ⟨t, htinj, ht, hnodes⟩ :=
-    exists_shiftedJacobiMonic_interior_nodes m hc hd
+  obtain ⟨t, htinj, ht, hnodes⟩ := exists_shiftedJacobiMonic_interior_nodes m hc hd
   have hbase := polynomial_zero_eq_imageProduct m hc hd hU hV t ht hnodes
   obtain ⟨hder0, hderSplits, _, hderBound⟩ :=
     imageProduct_derivative_package hm hU hV t htinj ht
-  have hhSplits : (polynomial m 0 c d U V).derivative.Splits := by rwa [hbase]
-  have hhPos : HasPosLeadingCoeff (polynomial m 0 c d U V).derivative :=
-    (hasPosLeadingCoeff_of_monic (monic_polynomial m 0 c d U V)).derivative
-      (by rw [natDegree_polynomial]; lia)
-  have hgPos : HasPosLeadingCoeff (polynomial m δ c d U V) :=
-    hasPosLeadingCoeff_of_monic (monic_polynomial m δ c d U V)
-  have hhDegree : (polynomial m 0 c d U V).derivative.natDegree = m - 1 := by
-    rw [(polynomial m 0 c d U V).natDegree_derivative,
-      natDegree_polynomial]
-  have hgDegree : (polynomial m δ c d U V).natDegree = (m - 1) + 1 := by
-    rw [natDegree_polynomial, Nat.sub_add_cancel hm]
-  have hsign : ∀ r, (polynomial m 0 c d U V).derivative.IsRoot r →
-      (polynomial m δ c d U V).eval r *
-        (polynomial m 0 c d U V).derivative.derivative.eval r < 0 := by
-    intro r hr
-    by_cases hm2 : 2 ≤ m
-    · have hrImage : (imageProduct U V t).derivative.IsRoot r := by simpa only [hbase] using hr
-      have hrMem : r ∈ (imageProduct U V t).derivative.roots :=
-        (Polynomial.mem_roots hder0).mpr hrImage
-      have hrBound := hderBound r hrMem
-      have hcritical := polynomial_eval_mul_imageProduct_secondDerivative_neg
-        hm2 hc hd hU hV hδ hδ1 t htinj ht hnodes hrBound hrImage
-      simpa only [hbase] using hcritical
-    · have hmEq : m = 1 := by lia
-      subst m
-      simp [polynomial_one] at hr
-  exact strictInterl_package_of_eval_mul_derivative_neg_succ
-    hhSplits hhPos hgPos hhDegree hgDegree hsign
+  refine strictInterl_package_of_eval_mul_derivative_neg_succ (n := m - 1) (by rwa [hbase])
+    ((hasPosLeadingCoeff_of_monic (monic_polynomial m 0 c d U V)).derivative
+      (by rw [natDegree_polynomial]; lia))
+    (hasPosLeadingCoeff_of_monic (monic_polynomial m δ c d U V))
+    (by rw [natDegree_derivative, natDegree_polynomial])
+    (by rw [natDegree_polynomial, Nat.sub_add_cancel hm]) fun r hr => ?_
+  by_cases hm2 : 2 ≤ m
+  · have hrImage : (imageProduct U V t).derivative.IsRoot r := by simpa only [hbase] using hr
+    simpa only [hbase] using polynomial_eval_mul_imageProduct_secondDerivative_neg
+      hm2 hc hd hU hV hδ hδ1 t htinj ht hnodes
+      (hderBound r ((Polynomial.mem_roots hder0).mpr hrImage)) hrImage
+  · obtain rfl : m = 1 := by lia
+    simp [polynomial_one] at hr
 
 /-- In the open increment range, the deformation has exactly its degree many
 simple real roots and every root is strictly negative. -/

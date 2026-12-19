@@ -129,38 +129,22 @@ theorem strictInterl_of_stable_general {f g : ℝ[X]}
   induction n using Nat.strong_induction_on generalizing f g with
   | _ n ih =>
     subst hn
+    obtain ⟨hgle, hfle⟩ := natDegree_shape_of_stable hf hg hstab
     by_cases hcom : ∃ r : ℝ, f.IsRoot r ∧ g.IsRoot r
     · obtain ⟨r, hrf, hrg⟩ := hcom
-      have hstab₁ := isUpperHalfPlaneStable_cofactor_of_stable hrf hrg hstab
-      have hf₁ : HasPosLeadingCoeff (f /ₘ (X - C r)) :=
-        hf.divByMonic_X_sub_C hrf
-      have hg₁ : HasPosLeadingCoeff (g /ₘ (X - C r)) :=
-        hg.divByMonic_X_sub_C hrg
-      have hf₁deg : (f /ₘ (X - C r)).natDegree < f.natDegree := by
-        rw [natDegree_divByMonic_X_sub_C]
-        lia
-      by_cases hd₁ : 1 ≤ (f /ₘ (X - C r)).natDegree
-      · exact (ih _ hf₁deg hf₁ hg₁ hstab₁ hd₁ rfl).of_cofactor_of_common_root hrf hrg
-      · push Not at hd₁
-        have hf₁d₀ : (f /ₘ (X - C r)).natDegree = 0 := by lia
-        have hfd₁ : f.natDegree = 1 := by
-          rw [natDegree_divByMonic_X_sub_C] at hf₁d₀
-          lia
-        obtain ⟨hgle, hfle⟩ := natDegree_shape_of_stable hf hg hstab
-        have hg₁d₀ : (g /ₘ (X - C r)).natDegree = 0 := by
-          rw [natDegree_divByMonic_X_sub_C]
-          lia
-        have hcofactor : StrictInterl (g /ₘ (X - C r)) (f /ₘ (X - C r)) := by
-          obtain ⟨⟨hg₁₀, hg₁s⟩, ⟨hf₁₀, hf₁s⟩⟩ :
-              ((g /ₘ (X - C r)) ≠ 0 ∧ (g /ₘ (X - C r)).Splits) ∧
-                ((f /ₘ (X - C r)) ≠ 0 ∧ (f /ₘ (X - C r)).Splits) :=
-            ⟨isRealRooted_of_deg_zero hg₁.ne_zero hg₁d₀,
-              isRealRooted_of_deg_zero hf₁.ne_zero hf₁d₀⟩
-          exact StrictInterl.of_degree_zero_degree_zero
-            hg₁₀ hg₁s hf₁₀ hf₁s hg₁d₀ hf₁d₀
-        exact hcofactor.of_cofactor_of_common_root hrf hrg
+      have hf₁ := hf.divByMonic_X_sub_C hrf
+      have hg₁ := hg.divByMonic_X_sub_C hrg
+      refine StrictInterl.of_cofactor_of_common_root ?_ hrf hrg
+      have hfd := natDegree_divByMonic_X_sub_C f r
+      have hgd := natDegree_divByMonic_X_sub_C g r
+      rcases Nat.eq_zero_or_pos (f /ₘ (X - C r)).natDegree with h0 | h0
+      · have hg₀ : (g /ₘ (X - C r)).natDegree = 0 := by lia
+        exact StrictInterl.of_degree_zero_degree_zero hg₁.ne_zero
+          (isRealRooted_of_deg_zero hg₁.ne_zero hg₀).2 hf₁.ne_zero
+          (isRealRooted_of_deg_zero hf₁.ne_zero h0).2 hg₀ h0
+      · exact ih _ (by lia) hf₁ hg₁
+          (isUpperHalfPlaneStable_cofactor_of_stable hrf hrg hstab) h0 rfl
     · push Not at hcom
-      obtain ⟨hgle, hfle⟩ := natDegree_shape_of_stable hf hg hstab
       rcases Nat.lt_or_ge g.natDegree f.natDegree with hglt | hgge
       · exact strictInterl_of_stable_succ_degree hf hg hstab
           (fun ⟨r, hrf, hrg⟩ => hcom r hrf hrg) (by lia)
