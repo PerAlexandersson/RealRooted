@@ -185,54 +185,37 @@ private lemma mem_S {n : ℕ} {L : List ℕ} : L ∈ S n ↔ L.Perm (List.range 
 /-- 132-avoiding permutation lists of `range n` with `k` descents. -/
 private def Xs (n k : ℕ) : Finset (List ℕ) := (S n).filter fun L => lavoid L ∧ ldes L = k
 
-private lemma A_eq_card_Xs (n k : ℕ) : A n k = (Xs n k).card := by
+private theorem A_eq_card_Xs (n k : ℕ) : A n k = (Xs n k).card := by
   unfold A Xs
   apply Finset.card_bij (fun σ _ => List.ofFn (fun i => ((σ i : Fin n) : ℕ)))
   · intro σ hσ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hσ
     simp only [Finset.mem_filter, mem_S]
     refine ⟨?_, ?_, ?_⟩
-    · have hnd : (List.ofFn (fun i => ((σ i : Fin n) : ℕ))).Nodup := by
-        rw [List.nodup_ofFn]
-        intro i j h; exact σ.injective (Fin.ext h)
-      have := perm_range_of_lt hnd (by
-        intro x hx
-        rw [List.mem_ofFn] at hx
-        obtain ⟨i, rfl⟩ := hx
-        simp)
-      simpa using this
-    · rw [lavoid_ofFn]; exact fun i j k hij hjk => by
-        exact hσ.1 i j k hij hjk
+    · simpa using perm_range_of_lt (L := List.ofFn fun i => ((σ i : Fin n) : ℕ))
+        (by rw [List.nodup_ofFn]; exact fun i j h => σ.injective (Fin.ext h)) (by simp)
+    · rw [lavoid_ofFn]; exact hσ.1
     · rw [ldes_ofFn, ← hσ.2]; rfl
-  · intro σ _ τ _ h
-    ext i
-    exact congrFun (List.ofFn_injective h) i
+  · exact fun σ _ τ _ h => Equiv.ext fun i => Fin.ext (congrFun (List.ofFn_injective h) i)
   · intro L hL
     simp only [Finset.mem_filter, mem_S] at hL
     obtain ⟨hp, hav, hdes⟩ := hL
     have hlen : L.length = n := by simpa using hp.length_eq
     have hnd : L.Nodup := hp.nodup_iff.2 List.nodup_range
-    have hlt : ∀ i : Fin n, L.get (i.cast hlen.symm) < n := by
-      intro i
-      have := hp.subset (List.get_mem L (i.cast hlen.symm))
-      simpa using this
+    have hlt : ∀ i : Fin n, L.get (i.cast hlen.symm) < n := fun i => by
+      simpa using hp.subset (List.get_mem L (i.cast hlen.symm))
     let f : Fin n → Fin n := fun i => ⟨L.get (i.cast hlen.symm), hlt i⟩
-    have hf : Function.Injective f := by
-      intro i j h
-      simp only [f, Fin.mk.injEq] at h
-      have := (hnd.get_inj_iff).1 h
+    have hf : Function.Injective f := fun i j h => by
+      have := (hnd.get_inj_iff).1 (congrArg Fin.val h)
       ext; simpa using congrArg Fin.val this
     let σ := Equiv.ofBijective f (Finite.injective_iff_bijective.1 hf)
-    have hσ : List.ofFn (fun i => ((σ i : Fin n) : ℕ)) = L := by
-      apply List.ext_get (by simp [hlen])
-      intro i h1 h2
-      simp [σ, f]
+    have hσ : List.ofFn (fun i => ((σ i : Fin n) : ℕ)) = L :=
+      List.ext_get (by simp [hlen]) fun i h1 h2 => by simp [σ, f]
     refine ⟨σ, ?_, hσ⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     rw [← hσ] at hav hdes
     rw [lavoid_ofFn] at hav
-    refine ⟨fun i j k hij hjk => hav i j k hij hjk, ?_⟩
-    rw [← hdes, ldes_ofFn]; rfl
+    exact ⟨hav, by rw [← hdes, ldes_ofFn]; rfl⟩
 
 /-- Right blocks, counted with the extra descent coming from the maximum in front. -/
 private def Xs' (l i : ℕ) : Finset (List ℕ) :=

@@ -113,7 +113,7 @@ private lemma row_of_tests {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
 
 /-- Apply the row reduction to an affine pencil of the two output coordinates. Multiplication
 is postcomposition on each entry, so no entries are commuted. -/
-private lemma affine_row_of_tests {N : ℕ} {A B C D : ℝ[X] →ₗ[ℝ] ℝ[X]}
+private theorem affine_row_of_tests {N : ℕ} {A B C D : ℝ[X] →ₗ[ℝ] ℝ[X]}
     (hC : CommonInputColumnsUpTo N A B C D)
     (hP : CommonInputProportionalUpTo N A B C D)
     (hX : CommonInputSuccessorUpTo N A B C D)
@@ -137,30 +137,18 @@ private lemma affine_row_of_tests {N : ℕ} {A B C D : ℝ[X] →ₗ[ℝ] ℝ[X]
         (hC h hh hhN).2.1 (hC h hh hhN).2.2.1 hs ht
     · intro h hh hhN r hr
       obtain ⟨hf, hg, hfg⟩ := hP h hh hhN r hr
-      have hpf := hfg.isPFPolynomial_affine hf hg hs ht
-      have heq : U h + Polynomial.C r * V h =
-          L * (A h + Polynomial.C r * B h) + (C h + Polynomial.C r * D h) := by
-        rw [hU, hV]
-        ring
-      rwa [heq]
+      convert hfg.isPFPolynomial_affine hf hg hs ht using 1
+      rw [hU, hV]
+      ring
     · intro h hh hhN r hr
       obtain ⟨hf, hg, hfg⟩ := hX h hh hhN r hr
-      have hpf := hfg.isPFPolynomial_affine hf hg hs ht
-      have heq : Polynomial.C r * U h + V (X * h) =
-          L * (Polynomial.C r * A h + B (X * h)) +
-            (Polynomial.C r * C h + D (X * h)) := by
-        rw [hU, hV]
-        ring
-      rwa [heq]
-    · exact hp
-    · exact hq
-    · exact hpq
-    · exact hpN
-    · exact hqN
-  have heq : U p + V q = L * (A p + B q) + (C p + D q) := by
-    rw [hU, hV]
-    ring
-  rwa [heq] at hout
+      convert hfg.isPFPolynomial_affine hf hg hs ht using 1
+      rw [hU, hV]
+      ring
+    exacts [hp, hq, hpq, hpN, hqN]
+  convert hout using 1
+  rw [hU, hV]
+  ring
 
 /-- Three common-input tests characterize bounded block preservation, including cap zero.
 Both output PF conditions remain explicit throughout the equivalence. -/

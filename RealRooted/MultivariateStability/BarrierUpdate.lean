@@ -129,45 +129,33 @@ theorem aboveRoots_sub_pderiv_of_barrier_le {m : ℕ}
   intro v hv
   let w := z + v
   have hw : AboveRoots p w := aboveRoots_add_nonneg habove hv
-  have hbarrier_w : barrier j p w < 1 := by
-    have hle := barrier_le_of_nonneg hstable habove j hv
-    calc
-      barrier j p w ≤ barrier j p z := hle
-      _ ≤ 1 - 1 / δ := hbarrier
-      _ < 1 := by nlinarith [one_div_pos.mpr hδ]
+  have hbarrier_w : barrier j p w < 1 :=
+    ((barrier_le_of_nonneg hstable habove j hv).trans hbarrier).trans_lt
+      (by nlinarith [one_div_pos.mpr hδ])
   let q := coordinateRestriction w j p
-  have hqpos : ∀ t, 0 ≤ t → 0 < q.eval t := by
-    exact fun t ht => coordinateRestriction_eval_pos_of_aboveRoots j hw t ht
-  have hqroots : ∀ r ∈ q.roots, r < 0 := coordinateRestriction_roots_lt_zero_of_aboveRoots j hw
+  have hqpos : ∀ t, 0 ≤ t → 0 < q.eval t := fun t ht =>
+    coordinateRestriction_eval_pos_of_aboveRoots j hw t ht
   have hqsplit : q.Splits := by
     rcases hstable.orZero.coordinateRestriction_zero_or_splits w j with hzero | hsplits
     · have := hqpos 0 (by positivity)
       simp_all [q]
     · exact hsplits
-  have hqbarrier : univariateBarrier q 0 < 1 := by rwa [← barrier_eq_coordinateRestriction w j p]
   have hpositive := sub_derivative_eval_pos_of_univariateBarrier_lt_one
-    hqsplit hqpos hqroots hqbarrier (δ) hδ.le
-  have hpoly : coordinateRestriction w j (p - MvPolynomial.pderiv j p) = q - q.derivative := by
-    apply Polynomial.funext
-    intro t
-    simp only [q, eval_coordinateRestriction, MvPolynomial.eval_sub, Polynomial.eval_sub]
-    rw [eval_derivative_coordinateRestriction_at]
-  rw [← hpoly] at hpositive
-  have heval : (coordinateRestriction w j (p - MvPolynomial.pderiv j p)).eval δ =
-      MvPolynomial.eval (w + δ • Function.update (0 : Fin m → ℝ) j 1)
-        (p - MvPolynomial.pderiv j p) := by
+    hqsplit hqpos (coordinateRestriction_roots_lt_zero_of_aboveRoots j hw)
+    (by rwa [← barrier_eq_coordinateRestriction w j p]) δ hδ.le
+  have hpoly : coordinateRestriction w j (p - MvPolynomial.pderiv j p) = q - q.derivative :=
+    Polynomial.funext fun t => by
+      simp only [q, eval_coordinateRestriction, MvPolynomial.eval_sub, Polynomial.eval_sub]
+      rw [eval_derivative_coordinateRestriction_at]
+  have heval : MvPolynomial.eval (z + δ • Function.update (0 : Fin m → ℝ) j 1 + v)
+      (p - MvPolynomial.pderiv j p) =
+      (coordinateRestriction w j (p - MvPolynomial.pderiv j p)).eval δ := by
     rw [eval_coordinateRestriction]
     apply congrArg (fun f : Fin m → ℝ =>
       MvPolynomial.eval f (p - MvPolynomial.pderiv j p))
     funext k
-    by_cases hkj : k = j <;> simp_all [w, Function.update, add_comm]
-  have hpoint : z + δ • Function.update (0 : Fin m → ℝ) j 1 + v =
-      w + δ • Function.update (0 : Fin m → ℝ) j 1 := by
-    funext k
-    simp only [Pi.add_apply, Pi.smul_apply]
-    dsimp [w]
-    ring
-  rwa [hpoint, ← heval]
+    by_cases hkj : k = j <;> simp [w, Function.update, hkj, add_comm, add_left_comm]
+  rwa [heval, hpoly]
 
 /-- The MSS barrier does not increase under one derivative update. -/
 theorem barrier_sub_pderiv_le_of_barrier_le {m : ℕ}

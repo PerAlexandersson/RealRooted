@@ -99,48 +99,20 @@ theorem amplitude_le_amplitude_of_convex (hpos : ∀ i, 0 < g i) (hsm : StrictMo
     amplitude g n k ≤ amplitude g n (k + 1) := by
   classical
   refine amplitude_le_amplitude_of_core g hpos hsm n k hk1 ?_
-  have hDpos : (0 : K) ≤ g (k + 1) - g k :=
-    le_of_lt (sub_pos.mpr (hsm (Nat.lt_succ_self k)))
-  have hb : ∀ y ∈ range k, 0 < g k - g y :=
-    fun _ hy => sub_pos.mpr (hsm (Finset.mem_range.mp hy))
-  have ha : ∀ x ∈ Ico (k + 2) n, 0 < g x - g (k + 1) := by
-    intro x hx
-    rw [Finset.mem_Ico] at hx
-    exact sub_pos.mpr (hsm (by lia : k + 1 < x))
-  have hmain : ∏ j ∈ Ico (k + 2) n, (1 + (g (k + 1) - g k) / (g j - g (k + 1)))
-      ≤ ∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j)) := by
-    refine prod_one_add_div_le_of_inj hDpos (Ico (k + 2) n) (range k)
-      (fun j => g j - g (k + 1)) (fun j => g k - g j) hb ha
-      (fun j => 2 * k + 1 - j) ?_ ?_ ?_
-    · intro x hx
-      rw [Finset.mem_Ico] at hx
-      rw [Finset.mem_range]
-      lia
-    · intro x hx y hy hxy
-      rw [Finset.mem_Ico] at hx hy
-      lia
-    · intro x hx
-      rw [Finset.mem_Ico] at hx
-      obtain ⟨t, hxt, htk⟩ : ∃ t, x = k + 1 + t ∧ t ≤ k :=
-        ⟨x - k - 1, by lia, by lia⟩
-      subst hxt
-      have hindex : 2 * k + 1 - (k + 1 + t) = k - t := by lia
-      rw [hindex]
-      exact dist_below_le_dist_above g hconv htk
-  have hRbelow_positive :
-      (0 : K) < ∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j)) := by
-    refine Finset.prod_pos ?_
-    intro j hj
-    have hone := one_le_one_add_div hDpos (hb j hj)
-    linarith
-  have hone : (1 : K) ≤ 1 + (g (k + 1) - g k) / g k :=
-    one_le_one_add_div hDpos (hpos k)
-  calc
-    _ ≤ ∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j)) := hmain
-    _ = 1 * ∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j)) := by ring
-    _ ≤ (1 + (g (k + 1) - g k) / g k) *
-        ∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j)) :=
-      mul_le_mul_of_nonneg_right hone hRbelow_positive.le
+  have hD : (0 : K) ≤ g (k + 1) - g k := (sub_pos.mpr (hsm k.lt_succ_self)).le
+  have hb : ∀ y ∈ range k, 0 < g k - g y := fun _ hy => sub_pos.mpr (hsm (mem_range.mp hy))
+  have ha : ∀ x ∈ Ico (k + 2) n, 0 < g x - g (k + 1) := fun x hx =>
+    sub_pos.mpr (hsm (by rw [mem_Ico] at hx; lia))
+  have hmain := prod_one_add_div_le_of_inj hD (Ico (k + 2) n) (range k)
+    (fun j => g j - g (k + 1)) (fun j => g k - g j) hb ha (fun j => 2 * k + 1 - j)
+    (fun x hx => by rw [mem_Ico] at hx; rw [mem_range]; lia)
+    (fun x hx y hy hxy => by rw [mem_Ico] at hx hy; lia) (fun x hx => by
+      rw [mem_Ico] at hx
+      obtain ⟨t, rfl⟩ : ∃ t, x = k + 1 + t := ⟨x - k - 1, by lia⟩
+      rw [show 2 * k + 1 - (k + 1 + t) = k - t by lia]
+      exact dist_below_le_dist_above g hconv (by lia))
+  exact hmain.trans (le_mul_of_one_le_left (prod_nonneg fun j hj =>
+    zero_le_one.trans (one_le_one_add_div hD (hb j hj))) (one_le_one_add_div hD (hpos k)))
 
 /-- Amplitude monotonicity from convexity with an explicit bound for the
 unpaired upper tail. -/

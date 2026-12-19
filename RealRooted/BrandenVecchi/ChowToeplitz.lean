@@ -203,44 +203,17 @@ theorem eq_toeplitzChowSeries_of_rescale_mul
   let denominator :=
     PowerSeries.rescale X (toeplitzCoefficientSeries a) -
       PowerSeries.C X * toeplitzCoefficientSeries a
-  have hFdenominator :
-      denominator * F =
-        (1 - PowerSeries.C X) * toeplitzCoefficientSeries a := by
+  have hFdenominator : denominator * F = (1 - PowerSeries.C X) * toeplitzCoefficientSeries a := by
     dsimp only [denominator]
     linear_combination hF
-  have hchowDenominator :
-      denominator * toeplitzChowSeries a =
-        (1 - PowerSeries.C X) * toeplitzCoefficientSeries a :=
-    toeplitzChowSeries_mul_denominator a ha0
-  have hconstantCoefficient :
-      PowerSeries.constantCoeff (toeplitzCoefficientSeries a) = 1 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  have hconstant : PowerSeries.constantCoeff denominator = 1 - X := by
+    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, map_sub, PowerSeries.coeff_rescale,
+      PowerSeries.coeff_C_mul]
     simp [ha0]
-  have hconstantRescale :
-      PowerSeries.constantCoeff
-          (PowerSeries.rescale X (toeplitzCoefficientSeries a)) = 1 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-    simp [ha0]
-  have hconstant :
-      PowerSeries.constantCoeff denominator = 1 - X := by
-    simp [denominator, hconstantCoefficient, hconstantRescale]
-  have hregularConstant : IsRegular (1 - X : R[X]) := by
-    have hleft : IsLeftRegular (1 - X : R[X]) := by
-      intro p q hpq
-      apply (monic_X_sub_C (1 : R)).isRegular.left
-      calc
-        (X - C 1) * p = -((1 - X) * p) := by
-          simp only [C_1]
-          ring
-        _ = -((1 - X) * q) := congrArg Neg.neg hpq
-        _ = (X - C 1) * q := by
-          simp only [C_1]
-          ring
-    exact ⟨hleft, fun p q hpq => hleft (by simpa [mul_comm] using hpq)⟩
-  apply (PowerSeries.isRegular_of_isRegular_constantCoeff
-    (hconstant ▸ hregularConstant)).left
-  change denominator * F = denominator * toeplitzChowSeries a
-  exact hFdenominator.trans hchowDenominator.symm
+  have hregular : IsRegular (1 - X : R[X]) := by
+    simpa using (isUnit_one.neg.isRegular.mul (monic_X_sub_C (1 : R)).isRegular)
+  exact (PowerSeries.isRegular_of_isRegular_constantCoeff (hconstant ▸ hregular)).left
+    (hFdenominator.trans (toeplitzChowSeries_mul_denominator a ha0).symm)
 
 end
 

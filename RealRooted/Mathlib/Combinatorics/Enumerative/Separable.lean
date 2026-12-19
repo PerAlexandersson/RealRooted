@@ -192,48 +192,34 @@ theorem exists_eq_directSum_of_hasDirectSumCut {m k : ℕ} {σ : Perm (Fin (m + 
   have hlt : ∀ i : Fin m, (σ (Fin.castAdd k i)).val < m := fun i =>
     val_lt_of_hasDirectSumCut h (by simp)
   let f : Fin m → Fin m := fun i => ⟨(σ (Fin.castAdd k i)).val, hlt i⟩
-  have hf : Function.Injective f := by
-    intro i i' hii
-    have hv : (f i).val = (f i').val := congrArg Fin.val hii
-    have : σ (Fin.castAdd k i) = σ (Fin.castAdd k i') := Fin.ext hv
-    exact Fin.castAdd_injective m k (σ.injective this)
+  have hf : Function.Injective f := fun i i' hii =>
+    Fin.castAdd_injective m k (σ.injective (Fin.ext (by simpa [f] using hii)))
   let a : Perm (Fin m) := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf)
   have hge : ∀ j : Fin k, m ≤ (σ (Fin.natAdd m j)).val := by
     intro j
     by_contra hcon
     push Not at hcon
     obtain ⟨i, hi⟩ := a.surjective ⟨(σ (Fin.natAdd m j)).val, hcon⟩
-    have hv : (a i).val = (σ (Fin.natAdd m j)).val := congrArg Fin.val hi
-    have hi' : σ (Fin.castAdd k i) = σ (Fin.natAdd m j) := Fin.ext hv
-    have := congrArg Fin.val (σ.injective hi')
+    have := congrArg Fin.val (σ.injective (Fin.ext (by simpa [a, f] using hi)))
     simp only [Fin.val_castAdd, Fin.val_natAdd] at this
     have := i.isLt
     lia
-  have hlt' : ∀ j : Fin k, (σ (Fin.natAdd m j)).val - m < k := fun j => by
+  let g : Fin k → Fin k := fun j => ⟨(σ (Fin.natAdd m j)).val - m, by
     have := (σ (Fin.natAdd m j)).isLt
     have := hge j
-    have := j.isLt
-    lia
-  let g : Fin k → Fin k := fun j => ⟨(σ (Fin.natAdd m j)).val - m, hlt' j⟩
-  have hg : Function.Injective g := by
-    intro j j' hjj
-    have h1 := hge j
-    have h2 := hge j'
-    have hv : (σ (Fin.natAdd m j)).val = (σ (Fin.natAdd m j')).val := by
-      have := congrArg Fin.val hjj
-      change (σ (Fin.natAdd m j)).val - m = (σ (Fin.natAdd m j')).val - m at this
-      lia
-    exact Fin.natAdd_injective k m (σ.injective (Fin.ext hv))
-  let b : Perm (Fin k) := Equiv.ofBijective g (Finite.injective_iff_bijective.mp hg)
-  refine ⟨a, b, Equiv.ext fun x => ?_⟩
-  refine Fin.addCases (fun i => ?_) (fun j => ?_) x
+    lia⟩
+  have hg : Function.Injective g := fun j j' hjj => by
+    have := congrArg Fin.val hjj
+    have := hge j
+    have := hge j'
+    exact Fin.natAdd_injective k m (σ.injective (Fin.ext (by change _ - m = _ - m at *; lia)))
+  refine ⟨a, Equiv.ofBijective g (Finite.injective_iff_bijective.mp hg),
+    Equiv.ext fun x => Fin.addCases (fun i => ?_) (fun j => ?_) x⟩
   · rw [directSum_apply_left]
     exact Fin.ext (by simp [a, f])
   · rw [directSum_apply_right]
     have := hge j
-    refine Fin.ext ?_
-    simp only [Fin.val_natAdd, b, g, Equiv.ofBijective_apply]
-    lia
+    exact Fin.ext (by simp only [Fin.val_natAdd, g, Equiv.ofBijective_apply]; lia)
 
 /-- A permutation of `Fin (m + k)` with a skew-sum cut at `m` is a skew sum of its blocks. -/
 theorem exists_eq_skewSum_of_hasSkewSumCut {m k : ℕ} {σ : Perm (Fin (m + k))}

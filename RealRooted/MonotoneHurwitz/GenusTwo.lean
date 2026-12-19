@@ -120,8 +120,6 @@ private theorem chain_step {m : ℕ} {M x : ℝ} {f : ℕ → ℝ} (hM : 0 < M) 
     obtain ⟨hfk, hrat⟩ := ih (by lia)
     have hLk := chainWeight_pos (m := m) (k := k) (by lia)
     have hLk1 := chainWeight_pos (m := m) (k := k + 1) (by lia)
-    have hLk2 := chainWeight_pos (m := m) (k := k + 2) (by lia)
-    have hk0 : (0 : ℝ) ≤ k := k.cast_nonneg
     have hfk1 : 0 < f (k + 1) := by
       have h : 0 < 2 * ((k : ℝ) + 1) * chainWeight m k * f (k + 1) :=
         lt_of_lt_of_le (by positivity) hrat
@@ -129,27 +127,13 @@ private theorem chain_step {m : ℕ} {M x : ℝ} {f : ℕ → ℝ} (hM : 0 < M) 
     refine ⟨hfk1, ?_⟩
     rw [show k + 1 + 1 = k + 2 from rfl]
     push_cast
-    have hA : 0 ≤ M * chainWeight m (k + 1) * f (k + 1) * ((2 * k + 5) * (2 * k + 7)) *
-        (x - M) := by
-      have := sub_nonneg.2 hMx
-      positivity
-    have hB : 0 ≤ 2 * ((k : ℝ) + 5) * (2 * (k + 1) * chainWeight m k * f (k + 1) -
-        M * (2 * k + 5) * chainWeight m (k + 1) * f k) :=
-      mul_nonneg (by positivity) (sub_nonneg.2 hrat)
-    have hC : 0 ≤ f (k + 1) * ((2 * k + 5) * (2 * k + 7) * M ^ 2 * (chainWeight m k + 2) -
-        4 * ((k : ℝ) + 1) * (k + 5) * chainWeight m k) :=
-      mul_nonneg hfk1.le (sub_nonneg.2 (hkey k (by lia)))
-    have hid : M * (2 * k + 5) * (2 * ((k : ℝ) + 1 + 1) * chainWeight m (k + 1) * f (k + 2)) -
-        M * (2 * k + 5) * (M * (2 * ((k : ℝ) + 1) + 5) * chainWeight m (k + 2) * f (k + 1)) =
-        2 * (M * chainWeight m (k + 1) * f (k + 1) * ((2 * k + 5) * (2 * k + 7)) * (x - M)) +
-          2 * ((k : ℝ) + 5) * (2 * (k + 1) * chainWeight m k * f (k + 1) -
-            M * (2 * k + 5) * chainWeight m (k + 1) * f k) +
-          f (k + 1) * ((2 * k + 5) * (2 * k + 7) * M ^ 2 * (chainWeight m k + 2) -
-            4 * ((k : ℝ) + 1) * (k + 5) * chainWeight m k) := by
-      linear_combination (2 * M * (2 * k + 5) * chainWeight m (k + 1)) * hrec k +
-        ((2 * k + 5) * (2 * k + 7) * M ^ 2 * f (k + 1)) * chainWeight_concave m k
+    have hA := mul_nonneg (by positivity : 0 ≤ M * chainWeight m (k + 1) * f (k + 1) *
+      ((2 * (k : ℝ) + 5) * (2 * k + 7))) (sub_nonneg.2 hMx)
+    have hB := mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * ((k : ℝ) + 5)) (sub_nonneg.2 hrat)
+    have hC := mul_nonneg hfk1.le (sub_nonneg.2 (hkey k (by lia)))
     refine le_of_mul_le_mul_left ?_ (by positivity : 0 < M * (2 * (k : ℝ) + 5))
-    linarith
+    linear_combination 2 * hA + hB + hC - (2 * M * (2 * k + 5) * chainWeight m (k + 1)) * hrec k -
+      ((2 * k + 5) * (2 * k + 7) * M ^ 2 * f (k + 1)) * chainWeight_concave m k
 
 /-- The values `f_k = P''_{k+2}(x)` satisfy the hypotheses of `chain_step`. -/
 private theorem eval_iterate_derivative_two_legendreReal_recursion (x : ℝ) (k : ℕ) :
