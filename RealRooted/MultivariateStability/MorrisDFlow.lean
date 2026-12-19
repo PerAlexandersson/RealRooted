@@ -641,38 +641,17 @@ private theorem morrisBFlow_mem {q N : ℕ} (t : ℝ)
       (fun i => morrisElementary_mem_morrisDegreeSubmodule i.2.1 i.2.2
         (Nat.lt_succ_iff.mp i.1.isLt))
       (morrisDegreeSubmodule_eq_elementary q N).symm
-  let x : MorrisDegreeSpace q N := ⟨P, hP0⟩
-  have hx : x ∈ Submodule.span ℝ (Set.range b) := by rw [htop]; trivial
-  change morrisBFlowAmbient q N t x ∈ morrisDegreeSubmodule q N
-  have hclosed : ∀ y ∈ Submodule.span ℝ (Set.range b),
-      morrisBFlowAmbient q N t y ∈ morrisDegreeSubmodule q N := by
-    intro y hy
-    induction hy using Submodule.span_induction with
-    | mem E hE =>
-        obtain ⟨i, rfl⟩ := hE
-        change (morrisBFlow q t
-          ⟨morrisElementaryPoly q N i,
-            isSymmetric_of_mem_morrisDegreeSubmodule
-              (morrisElementary_mem_morrisDegreeSubmodule i.2.1 i.2.2
-                (Nat.lt_succ_iff.mp i.1.isLt))⟩ :
-            MvPolynomial (Fin q) ℝ) ∈ morrisDegreeSubmodule q N
-        have heigen := morrisBFlow_morrisElementary q t i.2.1 i.2.2
-        rw [show (morrisBFlow q t
-            ⟨morrisElementaryPoly q N i,
-              isSymmetric_of_mem_morrisDegreeSubmodule
-                (morrisElementary_mem_morrisDegreeSubmodule i.2.1 i.2.2
-                  (Nat.lt_succ_iff.mp i.1.isLt))⟩ :
-              MvPolynomial (Fin q) ℝ) =
-            Real.exp (t * morrisBWeight q i.2.1.conjugate) •
-              morrisElementaryPoly q N i by
-          exact congrArg Subtype.val heigen]
-        exact Submodule.smul_mem _ _
-          (morrisElementary_mem_morrisDegreeSubmodule i.2.1 i.2.2
-            (Nat.lt_succ_iff.mp i.1.isLt))
-    | zero => simpa only [map_zero] using Submodule.zero_mem (morrisDegreeSubmodule q N)
-    | add P Q _ _ hP hQ => simpa only [map_add] using Submodule.add_mem _ hP hQ
-    | smul r P _ hP => simpa only [map_smul] using Submodule.smul_mem _ r hP
-  exact hclosed x hx
+  have hle : Submodule.span ℝ (Set.range b) ≤
+      (morrisDegreeSubmodule q N).comap (morrisBFlowAmbient q N t) := by
+    rw [Submodule.span_le]
+    rintro _ ⟨i, rfl⟩
+    change (morrisBFlow q t _ : MvPolynomial (Fin q) ℝ) ∈ morrisDegreeSubmodule q N
+    rw [show (morrisBFlow q t (morrisDegreeToSymmetric q N (b i)) :
+        MvPolynomial (Fin q) ℝ) = _ from
+      congrArg Subtype.val (morrisBFlow_morrisElementary q t i.2.1 i.2.2)]
+    exact Submodule.smul_mem _ _ (b i).2
+  change morrisBFlowAmbient q N t ⟨P, hP0⟩ ∈ morrisDegreeSubmodule q N
+  exact hle (by rw [htop]; trivial)
 
 theorem morrisBFlowAmbient_mem {q N : ℕ} (t : ℝ)
     (P : MorrisDegreeSpace q N) :

@@ -134,45 +134,34 @@ theorem negative_roots_of_narayana_recurrence {α : ℝ} (hα : 0 < α)
     (P n).natDegree = n ∧ 0 < (P n).coeff 0 ∧
       (P n).Splits ∧ ∀ r ∈ (P n).roots, r < 0 := by
   change ∀ n, P (n + 2) = step α n (P (n + 1)) (P n) at hrec
-  have hpack : ∀ m, (P m).natDegree ≤ m ∧
-      fallingFactorialTransform α 1 m (P m) = model α m := by
-    intro m
-    induction m using Nat.twoStepInduction with
+  obtain ⟨hdeg, heq⟩ :
+      (P n).natDegree ≤ n ∧ fallingFactorialTransform α 1 n (P n) = model α n := by
+    induction n using Nat.twoStepInduction with
     | zero =>
-        rw [h0]
-        refine ⟨by simp, ?_⟩
-        change fallingFactorialTransform α 1 0 (C 1) = _
-        rw [fallingFactorialTransform_C]
-        simp [model]
+        exact ⟨by simp [h0], by rw [h0, ← C_1, fallingFactorialTransform_C]; simp [model]⟩
     | one =>
         rw [h1]
         refine ⟨by simp, ?_⟩
-        change fallingFactorialTransform α 1 1 (C 1 + X) = _
         have hx := fallingFactorialTransform_smul_X (s := 1) (by norm_num) α 0 (C 1)
         rw [fallingFactorialTransform_C] at hx
         simp only [C_1, mul_one, ascPochhammer_zero, eval_one, one_mul, one_comp] at hx
-        rw [fallingFactorialTransform_add, fallingFactorialTransform_C, hx]
+        rw [← C_1, fallingFactorialTransform_add, fallingFactorialTransform_C, hx]
         simp [model, add_comm]
     | more m ih0 ih1 =>
         rw [hrec]
-        refine ⟨step_degree α m ih1.1 ih0.1, ?_⟩
-        rw [transform_step α m ih1.1 ih0.1, ih0.2, ih1.2, ← model_step hα]
+        exact ⟨step_degree α m ih1.1 ih0.1, by
+          rw [transform_step α m ih1.1 ih0.1, ih0.2, ih1.2, ← model_step hα]⟩
   have hpf := model_isPF hα n
   have hc : 0 < (model α n).coeff 0 := by
     simpa only [model, coeff_zero_eq_eval_zero, eval_comp, eval_add, eval_X, eval_C,
       zero_add] using ascPochhammer_pos n α hα
-  have hz : model α n ≠ 0 := by
-    intro h
-    simp [h] at hc
-  apply fallingFactorialTransform_negative_roots hα (by norm_num : (0 : ℝ) < 1) (hpack n).1
-  · rw [(hpack n).2]
-    simp [model, natDegree_comp, ascPochhammer_natDegree]
-  · rw [(hpack n).2]
-    exact hpf.hasNonnegCoeffs.pos_leadingCoeff hz
-  · rw [(hpack n).2]
-    exact (hpf.ne_zero_and_splits hz).2
-  · rw [(hpack n).2]
-    exact roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hpf.hasNonnegCoeffs hc.ne'
+  have hz : model α n ≠ 0 := fun h => by simp [h] at hc
+  refine fallingFactorialTransform_negative_roots hα (by norm_num : (0 : ℝ) < 1) hdeg ?_ ?_ ?_ ?_
+    <;> rw [heq]
+  · simp [model, natDegree_comp, ascPochhammer_natDegree]
+  · exact hpf.hasNonnegCoeffs.pos_leadingCoeff hz
+  · exact (hpf.ne_zero_and_splits hz).2
+  · exact roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hpf.hasNonnegCoeffs hc.ne'
 
 namespace OEIS
 

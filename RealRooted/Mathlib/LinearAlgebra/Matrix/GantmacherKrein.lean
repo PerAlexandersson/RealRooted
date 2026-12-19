@@ -367,40 +367,24 @@ private theorem exists_selection_eq_perronRoot_and_dominance
         (∏ k, μ (powersetEnum s k)) ≠
           ((perronRoot (compound q A) : ℝ) : ℂ) →
         ‖∏ k, μ (powersetEnum s k)‖ < perronRoot (compound q A) := by
-  let B := compound q A
-  have hBprim := hprim
-  have hBnn : ∀ s t, 0 ≤ B s t := hBprim.nonneg
+  have hnn := hprim.nonneg
   let _ : Nonempty (Set.powersetCard (Fin n) q) :=
     ⟨⟨topFinset n q, Set.powersetCard.mem_iff.mpr (topFinset_card hqn)⟩⟩
-  obtain ⟨v, -, hv_ne, hv_eig⟩ := exists_nonneg_mulVec_eq_perronRoot_smul hBnn
-  have hroot : B.charpoly.IsRoot (perronRoot B) :=
-    mem_spectrum_iff_isRoot_charpoly.mp (mem_spectrum_of_eigenvalue hv_ne hv_eig)
-  have hrootC : (B.charpoly.map (algebraMap ℝ ℂ)).eval
-      ((perronRoot B : ℝ) : ℂ) = 0 := by
-    have hmap : (B.charpoly.map (algebraMap ℝ ℂ)).eval
-        ((algebraMap ℝ ℂ) (perronRoot B)) =
-        (algebraMap ℝ ℂ) (B.charpoly.eval (perronRoot B)) := by
-      rw [Polynomial.eval_map, Polynomial.eval₂_at_apply]
-    simpa [hroot.eq_zero] using hmap
-  obtain ⟨s₀, hs₀⟩ : ∃ s : Set.powersetCard (Fin n) q,
-      ∏ k, μ (powersetEnum s k) = ((perronRoot B : ℝ) : ℂ) := by
-    rw [show B = compound q A by rfl, hcomp, Polynomial.eval_prod,
-      Finset.prod_eq_zero_iff] at hrootC
-    obtain ⟨s, -, hs⟩ := hrootC
-    refine ⟨s, ?_⟩
-    have h := hs
-    simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C,
-      sub_eq_zero] at h
-    simpa only [B] using h.symm
-  refine ⟨s₀, by simpa only [B] using hs₀, fun s hne => ?_⟩
-  have heig : (∏ k, μ (powersetEnum s k)) ∈
-      spectrum ℂ (B.map (algebraMap ℝ ℂ)) := by
-    rw [mem_spectrum_iff_isRoot_charpoly, charpoly_map, IsRoot.def,
-      show B = compound q A by rfl, hcomp, Polynomial.eval_prod]
-    exact Finset.prod_eq_zero (Finset.mem_univ s)
-      (by simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_self])
-  apply spectral_dominance_of_primitive' hBprim hBnn _ heig
-  simpa only [B] using hne
+  obtain ⟨v, -, hv_ne, hv_eig⟩ := exists_nonneg_mulVec_eq_perronRoot_smul hnn
+  have hspec : ∀ z : ℂ, z ∈ spectrum ℂ ((compound q A).map (algebraMap ℝ ℂ)) ↔
+      ∃ s : Set.powersetCard (Fin n) q, ∏ k, μ (powersetEnum s k) = z := fun z => by
+    rw [mem_spectrum_iff_isRoot_charpoly, charpoly_map, IsRoot.def, hcomp,
+      Polynomial.eval_prod, Finset.prod_eq_zero_iff]
+    simp only [Finset.mem_univ, true_and, Polynomial.eval_sub, Polynomial.eval_X,
+      Polynomial.eval_C, sub_eq_zero]
+    exact exists_congr fun _ => eq_comm
+  obtain ⟨s₀, hs₀⟩ := (hspec ((perronRoot (compound q A) : ℝ) : ℂ)).1 <|
+    mem_spectrum_iff_isRoot_charpoly.2 <| by
+      rw [charpoly_map]
+      exact (mem_spectrum_iff_isRoot_charpoly.1
+        (mem_spectrum_of_eigenvalue hv_ne hv_eig)).map (algebraMap ℝ ℂ)
+  exact ⟨s₀, hs₀, fun s hne =>
+    spectral_dominance_of_primitive' hprim hnn _ ((hspec _).2 ⟨s, rfl⟩) hne⟩
 
 private lemma prod_topFinset {M : Type*} [CommMonoid M] {μ : Fin n → M} {q : ℕ} (hqn : q ≤ n) :
     ∏ i ∈ topFinset n q, μ i = ∏ k : Fin q, μ (Fin.castLE hqn k) := by

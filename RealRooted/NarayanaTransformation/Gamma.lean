@@ -92,52 +92,24 @@ private lemma coeff_narayanaZeroGammaPolynomial_eq_factorial
   field_simp [factorial_cast_ne_zero]
   simpa [Nat.cast_mul, pow_two, mul_assoc] using h
 
-private lemma narayanaZeroGammaCoeff_deriv_rec_core
+private theorem narayanaZeroGammaCoeff_deriv_rec_core
     {n k : ℕ} (hkpos : k ≠ 0) (hk : 2 * k ≤ n) :
     ((n + 1 : ℕ) : ℝ) * (narayanaZeroGammaPolynomial (n + 1)).coeff k =
       (((n + 1 : ℕ) : ℝ) + 2 * (k : ℝ)) *
           (narayanaZeroGammaPolynomial n).coeff k +
         (4 * (n : ℝ) + 8 - 8 * (k : ℝ)) *
           (narayanaZeroGammaPolynomial n).coeff (k - 1) := by
-  let F : ℝ := (Nat.factorial n : ℝ) /
-    ((Nat.factorial k : ℝ) ^ 2 * Nat.factorial (n - 2 * k + 2))
-  have hF₁ : (narayanaZeroGammaPolynomial (n + 1)).coeff k =
-      (((n + 1 : ℕ) : ℝ) * ((n - 2 * k + 2 : ℕ) : ℝ)) * F := by
-    rw [coeff_narayanaZeroGammaPolynomial_eq_factorial (by lia)]
-    dsimp only [F]
-    field_simp [factorial_cast_ne_zero]
-    rw [factorial_succ_cast n]
-    rw [show n - 2 * k + 2 = (n + 1 - 2 * k) + 1 by lia,
-      factorial_succ_cast (n + 1 - 2 * k)]
-    push_cast
-    ring
-  have hF₂ : (narayanaZeroGammaPolynomial n).coeff k =
-      (((n - 2 * k + 2 : ℕ) : ℝ) *
-        ((n - 2 * k + 1 : ℕ) : ℝ)) * F := by
-    rw [coeff_narayanaZeroGammaPolynomial_eq_factorial hk]
-    dsimp only [F]
-    field_simp [factorial_cast_ne_zero]
-    rw [show n - 2 * k + 2 = (n - 2 * k + 1) + 1 by lia,
-      factorial_succ_cast (n - 2 * k + 1),
-      show n - 2 * k + 1 = (n - 2 * k) + 1 by lia,
-      factorial_succ_cast (n - 2 * k)]
-    push_cast
-    ring
-  have hF₃ : (narayanaZeroGammaPolynomial n).coeff (k - 1) =
-      ((k : ℝ) ^ 2) * F := by
-    rw [coeff_narayanaZeroGammaPolynomial_eq_factorial (by lia)]
-    dsimp only [F]
-    have hkfac : (Nat.factorial k : ℝ) =
-        (k : ℝ) * Nat.factorial (k - 1) := factorial_cast_pred hkpos
-    have hgap : n - 2 * (k - 1) = n - 2 * k + 2 := by lia
-    rw [hgap, hkfac]
-    field_simp [factorial_cast_ne_zero]
-  rw [hF₁, hF₂, hF₃]
-  have hcast : ((n - 2 * k : ℕ) : ℝ) = (n : ℝ) - 2 * (k : ℝ) := by
-    rw [Nat.cast_sub hk]
-    norm_num
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkpos
+  rw [coeff_narayanaZeroGammaPolynomial_eq_factorial (by lia),
+    coeff_narayanaZeroGammaPolynomial_eq_factorial hk,
+    Nat.succ_sub_one, coeff_narayanaZeroGammaPolynomial_eq_factorial (by lia),
+    show 2 * j.succ + m + 1 - 2 * j.succ = m + 1 by lia,
+    show 2 * j.succ + m - 2 * j.succ = m by lia,
+    show 2 * j.succ + m - 2 * j = m + 2 by lia]
+  simp only [Nat.factorial_succ]
   push_cast
-  rw [hcast]
+  field_simp [factorial_cast_ne_zero]
   ring
 
 theorem coeff_narayanaZeroGammaPolynomial_deriv_rec

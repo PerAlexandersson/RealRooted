@@ -510,42 +510,19 @@ private theorem exists_secondOrderGapCertificate_of_lt_threshold
   by_cases hlower : a ^ 2 > (j : ℝ) ^ 2 * delta + 4 * b * f * j
   · obtain ⟨hv, hH, hvalue⟩ :=
       secondOrder_lower_formula_certificate (a := a) hb hd hf hdelta.le hjr hdisc
-    refine ⟨2 * b / (d + Real.sqrt (delta + 4 * b * f / j)), hv, ?_⟩
-    left
-    refine ⟨hH, ?_⟩
-    have hc' := hc
-    rw [secondOrderGapThreshold_eq_lower hlower, ← hvalue] at hc'
-    exact (lt_div_iff₀ hv).mp hc'
-  · by_cases hmiddle :
-        |(j : ℝ) ^ 2 * delta - a ^ 2| ≤ 4 * b * f * j
-    · have hdpos : 0 < d := by
-        have : 0 < d ^ 2 := by nlinarith [mul_pos hb hf]
-        nlinarith [sq_nonneg d]
-      obtain ⟨hv, hvalue⟩ :=
-        secondOrder_middle_formula_certificate ha hb hdpos hjr hdisc
-      obtain ⟨hHlow, hHhigh⟩ :=
-        secondOrder_middle_formula_regime ha hb hdpos hf.le hjr hdisc hmiddle
-      refine ⟨2 * b * j / (a + d * j), hv, ?_⟩
-      right
-      left
-      refine ⟨hHlow, hHhigh, ?_⟩
-      have hc' := hc
-      rw [secondOrderGapThreshold_eq_middle hlower hmiddle, ← hvalue] at hc'
-      exact (lt_div_iff₀ hv).mp hc'
-    · obtain ⟨hv, hz, hH, hzsq, hvalue⟩ :=
-        secondOrder_upper_formula_certificate ha hb hd hf hdelta hjr hdisc
-      let L := a ^ 2 + 4 * b * f * j
-      let k := Real.sqrt (delta * L)
-      let v := 2 * b * L / (d * L + a * k)
-      let z := 2 * b * f * j * k / (d * L + a * k)
-      refine ⟨v, hv, ?_⟩
-      right
-      right
-      refine ⟨z, hz.le, hH, hzsq, ?_⟩
-      have hc' := hc
-      rw [secondOrderGapThreshold_eq_upper hlower hmiddle, ← hvalue] at hc'
-      have hc'' := (lt_div_iff₀ hv).mp hc'
-      simpa [v, z, L, k] using hc''
+    rw [secondOrderGapThreshold_eq_lower hlower, ← hvalue] at hc
+    exact ⟨_, hv, Or.inl ⟨hH, (lt_div_iff₀ hv).mp hc⟩⟩
+  by_cases hmiddle : |(j : ℝ) ^ 2 * delta - a ^ 2| ≤ 4 * b * f * j
+  · have hdpos : 0 < d := by nlinarith [mul_pos hb hf]
+    obtain ⟨hv, hvalue⟩ := secondOrder_middle_formula_certificate ha hb hdpos hjr hdisc
+    obtain ⟨hHlow, hHhigh⟩ :=
+      secondOrder_middle_formula_regime ha hb hdpos hf.le hjr hdisc hmiddle
+    rw [secondOrderGapThreshold_eq_middle hlower hmiddle, ← hvalue] at hc
+    exact ⟨_, hv, Or.inr (Or.inl ⟨hHlow, hHhigh, (lt_div_iff₀ hv).mp hc⟩)⟩
+  obtain ⟨hv, hz, hH, hzsq, hvalue⟩ :=
+    secondOrder_upper_formula_certificate ha hb hd hf hdelta hjr hdisc
+  rw [secondOrderGapThreshold_eq_upper hlower hmiddle, ← hvalue] at hc
+  exact ⟨_, hv, Or.inr (Or.inr ⟨_, hz.le, hH, hzsq, (lt_div_iff₀ hv).mp hc⟩)⟩
 
 /-- A strict gap certificate makes the exact operator quotient positive. -/
 private theorem secondOrderRayOperator_eval_div_pos_of_gapCertificate

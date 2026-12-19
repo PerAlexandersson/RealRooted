@@ -221,48 +221,31 @@ theorem isProperMap_tildeG {n : ℕ} (lam : Fin n → ℝ) :
   refine isProperMap_domRestrict_of_isBounded_preimage (isClosed_domainG n)
     (continuous_tildeG lam).continuousOn fun B hB ↦ ?_
   obtain ⟨R, hR⟩ := hB.exists_norm_le
-  let C : ℝ := max R 0
-  have hC_nonneg : 0 ≤ C := le_max_right R 0
-  have hBC : ∀ μ ∈ B, ‖μ‖ ≤ C := fun μ hμ ↦ (hR μ hμ).trans (le_max_left R 0)
-  let M : ℝ :=
-    max (Real.sqrt ((C ^ 2 + ∑ k : Fin n, lam k ^ 2) / 2))
-      ((n + 1 : ℝ) * C + ∑ k : Fin n, |lam k|)
+  have hS : 0 ≤ ∑ k : Fin n, lam k * lam k := Finset.sum_nonneg fun k _ ↦ mul_self_nonneg _
+  have hL : 0 ≤ ∑ k : Fin n, |lam k| := Finset.sum_nonneg fun k _ ↦ abs_nonneg (lam k)
   rw [isBounded_iff_forall_norm_le]
-  refine ⟨M, fun pc ⟨_, hpcB⟩ ↦ ?_⟩
+  refine ⟨1 + max R 0 ^ 2 + (∑ k : Fin n, lam k * lam k) +
+    ((n + 1 : ℝ) * max R 0 + ∑ k : Fin n, |lam k|), fun pc ⟨_, hpcB⟩ ↦ ?_⟩
   let μ : EuclideanSpace ℝ (Fin (n + 1)) := tildeG lam pc
-  have hμC : ‖μ‖ ≤ C := hBC μ hpcB
-  have hμ_coord : ∀ j : Fin (n + 1), |μ j| ≤ C := fun j ↦
-    (PiLp.norm_apply_le μ j).trans hμC
-  let D := Matrix.diagonal lam
-  have hD : D.IsHermitian := Matrix.isHermitian_diagonal lam
+  have hμC : ‖μ‖ ≤ max R 0 := (hR μ hpcB).trans (le_max_left R 0)
+  have hj (j : Fin (n + 1)) : |μ j| ≤ max R 0 := (PiLp.norm_apply_le μ j).trans hμC
+  have hD : (Matrix.diagonal lam).IsHermitian := Matrix.isHermitian_diagonal lam
   have hsum : ∑ j : Fin (n + 1), μ j = (∑ k : Fin n, lam k) + pc.2 := by
-    have hs := sum_mapG hD pc.1 pc.2
-    simpa [μ, tildeG_def, D, Matrix.trace_diagonal] using hs
-  have hc_abs : |pc.2| ≤ (n + 1 : ℝ) * C + ∑ k : Fin n, |lam k| := by
-    have hceq : pc.2 = (∑ j : Fin (n + 1), μ j) - ∑ k : Fin n, lam k := by linarith
-    rw [hceq]
-    calc |(∑ j : Fin (n + 1), μ j) - ∑ k : Fin n, lam k|
-        ≤ |∑ j : Fin (n + 1), μ j| + |∑ k : Fin n, lam k| := abs_sub _ _
-      _ ≤ (∑ j : Fin (n + 1), |μ j|) + ∑ k : Fin n, |lam k| :=
-          add_le_add (Finset.abs_sum_le_sum_abs _ _) (Finset.abs_sum_le_sum_abs _ _)
-      _ ≤ (∑ _ : Fin (n + 1), C) + ∑ k : Fin n, |lam k| :=
-          add_le_add_left (Finset.sum_le_sum fun j _ ↦ hμ_coord j) _
-      _ = (n + 1 : ℝ) * C + ∑ k : Fin n, |lam k| := by
-          simp [Finset.sum_const, Fintype.card_fin, Nat.cast_add]
-  have hnorm_sq : ‖μ‖ ^ 2 = (∑ k : Fin n, lam k ^ 2) + 2 * ‖pc.1‖ ^ 2 + pc.2 ^ 2 := by
-    have hn := norm_sq_mapG hD pc.1 pc.2
-    have htr2 : (D * D).trace = ∑ k : Fin n, lam k ^ 2 := by
-      simp [D, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal, sq]
-    simpa [μ, tildeG_def, htr2] using hn
-  have hp_norm : ‖pc.1‖ ≤ Real.sqrt ((C ^ 2 + ∑ k : Fin n, lam k ^ 2) / 2) := by
-    have hμsq : ‖μ‖ ^ 2 ≤ C ^ 2 := by nlinarith [norm_nonneg μ]
-    have hsum_nonneg : 0 ≤ ∑ k : Fin n, lam k ^ 2 :=
-      Finset.sum_nonneg fun k _ ↦ sq_nonneg (lam k)
-    have hpsq : ‖pc.1‖ ^ 2 ≤ (C ^ 2 + ∑ k : Fin n, lam k ^ 2) / 2 := by nlinarith [sq_nonneg pc.2]
-    exact Real.le_sqrt_of_sq_le hpsq
+    simpa [μ, tildeG_def, Matrix.trace_diagonal] using sum_mapG hD pc.1 pc.2
+  have hc_abs : |pc.2| ≤ (n + 1 : ℝ) * max R 0 + ∑ k : Fin n, |lam k| := by
+    have h1 : |∑ j : Fin (n + 1), μ j| ≤ (n + 1 : ℝ) * max R 0 := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      simpa using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ hj j
+    rw [show pc.2 = (∑ j : Fin (n + 1), μ j) - ∑ k : Fin n, lam k by linarith]
+    exact (abs_sub _ _).trans (add_le_add h1 (Finset.abs_sum_le_sum_abs _ _))
+  have hnorm_sq :
+      ‖μ‖ ^ 2 = (∑ k : Fin n, lam k * lam k) + 2 * ‖pc.1‖ ^ 2 + pc.2 ^ 2 := by
+    simpa [μ, tildeG_def] using norm_sq_mapG hD pc.1 pc.2
   rw [Prod.norm_def]
-  exact max_le (hp_norm.trans (le_max_left _ _))
-    ((Real.norm_eq_abs pc.2).le.trans (hc_abs.trans (le_max_right _ _)))
+  refine max_le ?_ ((Real.norm_eq_abs pc.2).le.trans (hc_abs.trans ?_)) <;>
+    nlinarith [sq_nonneg (‖pc.1‖ - 1), sq_nonneg pc.2, sq_nonneg (max R 0),
+      pow_le_pow_left₀ (norm_nonneg μ) hμC 2,
+      mul_nonneg (by positivity : (0 : ℝ) ≤ n + 1) (le_max_right R 0)]
 
 end Properness
 
