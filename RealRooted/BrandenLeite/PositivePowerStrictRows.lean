@@ -171,47 +171,26 @@ theorem AffineNegativePowerCoeff.hasSimpleRoots_and_no_common_root_of_kernels
       Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
   let L := ((weightedDerivativeKernel κ (fun k => PowerSeries.coeff k B)).submatrix
     Fin.val Fin.val : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
-  let H := (checkerboard L)⁻¹ * M
   have hLtri : L.IsLowerTriangular :=
     weightedDerivativeKernel_isLowerTriangular_fin κ B hB (n + 1)
   have hLdet : 0 < L.det :=
     det_weightedDerivativeKernel_fin_pos_of_coeff_one_pos hκ B hB hB₁ (n + 1)
-  have hsuper : ∀ i : Fin n, 0 < M i.castSucc i.succ := fun i =>
-    signedKernel_superdiagonal_pos hQ i
-  have hsub : ∀ i : Fin n, 0 < M i.succ i.castSucc ∨
-      (0 < L i.succ i.castSucc ∧ 0 < M i.castSucc i.castSucc) := fun i =>
-    hsecond.imp (fun hQ₂ => signedKernel_subdiagonal_pos hκ hQ₂ i)
-      fun hB₂ =>
-        ⟨numeratorKernel_subdiagonal_pos hκ hB₂ i, signedKernel_diagonal_pos hκ hQ₁ i⟩
-  obtain ⟨hi, hcop, -⟩ :=
-    hLtri.checkerboard_inv_mul_charpoly_interlaces_and_isCoprime
-      hL hLdet hM hMdet hsuper hsub
+  obtain ⟨hi, hcop, -⟩ := hLtri.checkerboard_inv_mul_charpoly_interlaces_and_isCoprime
+    hL hLdet hM hMdet (fun i => signedKernel_superdiagonal_pos hQ i)
+    fun i => hsecond.imp (fun hQ₂ => signedKernel_subdiagonal_pos hκ hQ₂ i) fun hB₂ =>
+      ⟨numeratorKernel_subdiagonal_pos hκ hB₂ i, signedKernel_diagonal_pos hκ hQ₁ i⟩
   obtain ⟨hsmall, hfull⟩ := hi.toStrictInterl.hasSimpleRoots_of_isCoprime hcop
-  have hdisjoint : ∀ x : ℝ, ¬ (H.charpoly.IsRoot x ∧
-      (H.submatrix Fin.castSucc Fin.castSucc).charpoly.IsRoot x) :=
-    fun _ hx => hcop.not_isRoot_right hx.2 hx.1
-  have hAunit := isUnit_det_checkerboard L hLdet.ne'.isUnit
-  have hlead : H.submatrix Fin.castSucc Fin.castSucc =
+  have hlead : ((checkerboard L)⁻¹ * M).submatrix Fin.castSucc Fin.castSucc =
       (checkerboard (L.submatrix Fin.castSucc Fin.castSucc))⁻¹ *
         M.submatrix Fin.castSucc Fin.castSucc := by
-    dsimp only [H]
-    rw [(isLowerTriangular_checkerboard hLtri).leading_submatrix_inv_mul hAunit,
-      checkerboard_submatrix_castSucc]
-  have hrowFull (x : ℝ) :=
-    affineNegativePowerCoeff_charpoly_root_data hκ Q B hQ hB hB₁ (n + 1) x
-  constructor
-  · intro x hx
-    have hd := affineNegativePowerCoeff_charpoly_root_data hκ Q B hQ hB hB₁ n x
-    rw [hlead] at hsmall
-    exact hd.2.trans (hsmall (-x) (hd.1.mp hx))
-  constructor
-  · exact fun x hx => (hrowFull x).2.trans (hfull (-x) ((hrowFull x).1.mp hx))
-  · intro x hx
-    apply hdisjoint (-x)
-    constructor
-    · exact (hrowFull x).1.mp hx.2
-    · rw [hlead]
-      exact (affineNegativePowerCoeff_charpoly_root_data hκ Q B hQ hB hB₁ n x).1.mp hx.1
+    rw [(isLowerTriangular_checkerboard hLtri).leading_submatrix_inv_mul
+      (isUnit_det_checkerboard L hLdet.ne'.isUnit), checkerboard_submatrix_castSucc]
+  have rd := affineNegativePowerCoeff_charpoly_root_data hκ Q B hQ hB hB₁
+  rw [hlead] at hsmall
+  exact ⟨fun x hx => (rd n x).2.trans (hsmall (-x) ((rd n x).1.mp hx)),
+    fun x hx => (rd (n + 1) x).2.trans (hfull (-x) ((rd (n + 1) x).1.mp hx)),
+    fun x hx => hcop.not_isRoot_right (by rw [hlead]; exact (rd n x).1.mp hx.1)
+      ((rd (n + 1) x).1.mp hx.2)⟩
 
 /-- A nonempty product of positive normalized linear factors has a positive
 linear coefficient. -/

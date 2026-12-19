@@ -40,50 +40,35 @@ theorem sum_coeff_mul_shifted_choose_bfjOutput_homogenize
         c * (Nat.choose (t + a + b - i) (a + b) : R) := by
     change (Polynomial.C c * Polynomial.X ^ i).sum (fun j d =>
       (Nat.choose (t + a + b - j) (a + b) : R) * d) = _
-    rw [Polynomial.C_mul_X_pow_eq_monomial, Polynomial.sum_monomial_index]
-    · exact mul_comm _ _
-    · simp
+    rw [Polynomial.C_mul_X_pow_eq_monomial, Polynomial.sum_monomial_index] <;> simp [mul_comm]
   have hL_range (r : R[X]) (hr : r.natDegree ≤ a + b) :
       L r = ∑ i ∈ Finset.range (a + b + 1), r.coeff i *
         (Nat.choose (t + a + b - i) (a + b) : R) := by
     change r.sum (fun i c =>
       (Nat.choose (t + a + b - i) (a + b) : R) * c) = _
     rw [Polynomial.sum_over_range' r (fun _ => by simp) (a + b + 1) (by lia)]
-    apply Finset.sum_congr rfl
-    exact fun i _ => mul_comm _ _
-  rw [← hL_range _
-    (natDegree_bfjOutput_le (Polynomial.isHomogeneous_homogenize p)
-      (Polynomial.isHomogeneous_homogenize q))]
-  rw [Polynomial.homogenize_eq_sum_range_C_mul_X_pow hp,
-    Polynomial.homogenize_eq_sum_range_C_mul_X_pow hq,
-    bfjOutput_finsetSum_left]
-  simp_rw [bfjOutput_C_mul_left, bfjOutput_finsetSum_right,
-    bfjOutput_C_mul_right]
+    exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+  rw [← hL_range _ (natDegree_bfjOutput_le (Polynomial.isHomogeneous_homogenize p)
+      (Polynomial.isHomogeneous_homogenize q)),
+    Polynomial.homogenize_eq_sum_range_C_mul_X_pow hp,
+    Polynomial.homogenize_eq_sum_range_C_mul_X_pow hq, bfjOutput_finsetSum_left]
+  simp_rw [bfjOutput_C_mul_left, bfjOutput_finsetSum_right, bfjOutput_C_mul_right]
   rw [map_sum, Finset.sum_mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Polynomial.C_mul', map_smul, map_sum]
-  simp only [smul_eq_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro l hl
-  rw [Polynomial.C_mul', map_smul]
-  simp only [smul_eq_mul]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  simp only [Polynomial.C_mul', map_smul, map_sum, smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun l hl => ?_
   have hmono :
       L (bfjOutput
           (X (0 : Fin 2) ^ k * X 1 ^ (a - k))
           (X (0 : Fin 2) ^ l * X 1 ^ (b - l)) b) =
         (Nat.choose (t + a - k) a : R) *
           (Nat.choose (t + b - l) b : R) := by
-    rw [bfjOutput_monomial_monomial_guarded a b k l
-      (by simpa using hk) (by simpa using hl)]
-    rw [map_sum]
-    simp_rw [← Polynomial.C_eq_natCast, ← Polynomial.C_mul,
-      hL_C_mul_X_pow]
-    have hn := (Nat.shifted_choose_mul_eq_sum a b k l t
-      (by simpa using hk) (by simpa using hl)).symm
+    rw [bfjOutput_monomial_monomial_guarded a b k l (by simpa using hk) (by simpa using hl),
+      map_sum]
+    simp_rw [← Polynomial.C_eq_natCast, ← Polynomial.C_mul, hL_C_mul_X_pow]
     simpa only [map_sum, map_mul, map_natCast, Nat.coe_castRingHom] using
-      congrArg (Nat.castRingHom R) hn
+      congrArg (Nat.castRingHom R) (Nat.shifted_choose_mul_eq_sum a b k l t
+        (by simpa using hk) (by simpa using hl)).symm
   rw [hmono]
   ac_rfl
 

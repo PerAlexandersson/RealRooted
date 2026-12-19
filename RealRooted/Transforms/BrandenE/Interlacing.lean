@@ -138,65 +138,40 @@ theorem brandenE_strictInterl_rootPolynomial_cons_move
     (huv : u ≤ v) :
     StrictInterl (brandenE (rootPolynomial (u ::ₘ s)))
       (brandenE (rootPolynomial (v ::ₘ s))) := by
+  rw [brandenE_rootPolynomial_cons, brandenE_rootPolynomial_cons]
   by_cases hs0 : s = 0
   · subst s
-    simp only [brandenE_rootPolynomial_cons]
     have he : brandenE (rootPolynomial (0 : Multiset ℝ)) = 1 := by
-      rw [show rootPolynomial (0 : Multiset ℝ) = 1 by rfl]
-      rw [show (1 : ℝ[X]) = X ^ 0 by simp, brandenE_X_pow]
+      rw [show rootPolynomial (0 : Multiset ℝ) = 1 by rfl,
+        show (1 : ℝ[X]) = X ^ 0 by simp, brandenE_X_pow]
       rfl
-    have hstep (r : ℝ) : brandenEulerStep (-r) (brandenE (rootPolynomial 0)) =
-        X + C (-r) := by
-      rw [he]
-      simp [brandenEulerStep]
-    rw [hstep, hstep]
-    apply StrictInterl.X_add_C_iff.mpr
-    linarith
-  · let p := brandenE (rootPolynomial s)
-    let F := brandenEulerStep (-u) p
-    let G := brandenEulerStep (-v) p
-    have hp_pf : IsPFPolynomial p :=
-      brandenE_isPFPolynomial_of_roots_mem_Icc
-        (rootPolynomial_splits s)
+    rw [he]
+    simp only [brandenEulerStep, derivative_one, mul_one, mul_zero, add_zero]
+    exact StrictInterl.X_add_C_iff.mpr (by linarith)
+  · have hp_pf : IsPFPolynomial (brandenE (rootPolynomial s)) :=
+      brandenE_isPFPolynomial_of_roots_mem_Icc (rootPolynomial_splits s)
         (hasPosLeadingCoeff_of_monic (rootPolynomial_monic s)) (by
           intro r hr
           simpa using hs r (by simpa using hr))
-    have hp_ne : p ≠ 0 := brandenE_rootPolynomial_ne_zero s
-    have hp_splits : p.Splits := (hp_pf.ne_zero_and_splits hp_ne).2
-    have hp_pos : HasPosLeadingCoeff p :=
-      hp_pf.hasNonnegCoeffs.pos_leadingCoeff hp_ne
-    have hp_deg : p.natDegree = s.card := (brandenE_rootPolynomial_degree_pos s).1
-    have hp_deg_pos : 1 ≤ s.card := Multiset.card_pos.mpr hs0
-    have hp_lo : ∀ r ∈ p.roots, (-1 : ℝ) ≤ r :=
-      brandenE_rootPolynomial_roots_ge_neg_one s hs
-    have hp_hi : ∀ r ∈ p.roots, r ≤ 0 := by exact fun r hr => hp_pf.roots_nonpos r hr
-    have hpF : StrictInterl p F := by
-      exact brandenEulerStep_strictInterl hp_splits hp_pos hp_deg hp_deg_pos hp_lo hp_hi
-    have hF_degree_pos := brandenEulerStep_degree_pos (r := -u) hp_pos hp_deg
-    have hG_degree_pos := brandenEulerStep_degree_pos (r := -v) hp_pos hp_deg
-    have hFG : StrictInterl F G := by
-      have hidentity : G = 1 * F + (-C (v - u)) * p := by
-        dsimp [F, G]
-        simp only [brandenEulerStep, one_mul]
-        rw [show C (-u) = -C u by simp,
-          show C (-v) = -C v by simp,
-          show C (v - u) = C v - C u by simp]
-        ring
-      have h := strictInterl_of_interlaces_evalCoeff_nonpos
-        (f := F) (g := p) (a := 1) (b := -C (v - u))
-        (hpF.toInterlaces (by
-          dsimp [F]
-          rw [hp_deg, hF_degree_pos.1])) hp_pos (by
-          rw [← hidentity]
-          exact hG_degree_pos.2) (by
-            rw [← hidentity, hF_degree_pos.1, hG_degree_pos.1]) (by
-              rw [← hidentity, hF_degree_pos.1, hG_degree_pos.1]
-              lia) (by
-                intro r hr
-                simp only [eval_neg, eval_C]
-                linarith)
-      simpa only [hidentity] using h
-    simpa only [brandenE_rootPolynomial_cons, p, F, G] using hFG
+    have hp_ne := brandenE_rootPolynomial_ne_zero s
+    have hp_pos := hp_pf.hasNonnegCoeffs.pos_leadingCoeff hp_ne
+    have hp_deg := (brandenE_rootPolynomial_degree_pos s).1
+    set p := brandenE (rootPolynomial s)
+    have hF := brandenEulerStep_degree_pos (r := -u) hp_pos hp_deg
+    have hG := brandenEulerStep_degree_pos (r := -v) hp_pos hp_deg
+    have hpF : StrictInterl p (brandenEulerStep (-u) p) :=
+      brandenEulerStep_strictInterl (hp_pf.ne_zero_and_splits hp_ne).2 hp_pos hp_deg
+        (Multiset.card_pos.mpr hs0) (brandenE_rootPolynomial_roots_ge_neg_one s hs)
+        fun r hr => hp_pf.roots_nonpos r hr
+    have hid : brandenEulerStep (-v) p = 1 * brandenEulerStep (-u) p + (-C (v - u)) * p := by
+      simp only [brandenEulerStep, one_mul, map_neg, map_sub]
+      ring
+    have h := strictInterl_of_interlaces_evalCoeff_nonpos
+      (f := brandenEulerStep (-u) p) (g := p) (a := 1) (b := -C (v - u))
+      (hpF.toInterlaces (by rw [hp_deg, hF.1])) hp_pos (by rw [← hid]; exact hG.2)
+      (by rw [← hid, hF.1, hG.1]) (by rw [← hid, hF.1, hG.1]; lia)
+      fun r _ => by simp only [eval_neg, eval_C]; linarith
+    rwa [← hid] at h
 
 /-- Arbitrary monic-factor form of the oriented one-root replacement step. -/
 theorem brandenE_strictInterl_one_root_replacement

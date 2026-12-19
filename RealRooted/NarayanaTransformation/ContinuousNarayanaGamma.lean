@@ -127,7 +127,7 @@ private lemma coeff_continuousNarayanaGamma_of_lt_two_mul
     (continuousNarayanaGamma theta n).coeff k = 0 := by
   rw [coeff_continuousNarayanaGamma, ite_eq_right (by lia)]
 
-private lemma continuousNarayanaGammaCoeff_deriv_rec_core
+private theorem continuousNarayanaGammaCoeff_deriv_rec_core
     {theta : ℝ} (htheta : -1 < theta) {n k : ℕ}
     (hkpos : k ≠ 0) (hk : 2 * k ≤ n) :
     ((n : ℝ) + 2 * theta + 1) *
@@ -136,61 +136,21 @@ private lemma continuousNarayanaGammaCoeff_deriv_rec_core
           (continuousNarayanaGamma theta n).coeff k +
         (4 * (n : ℝ) + 8 - 8 * k) *
           (continuousNarayanaGamma theta n).coeff (k - 1) := by
-  let F : ℝ := (n.factorial : ℝ) /
-    (k.factorial * (n - 2 * k + 2).factorial *
-      (ascPochhammer ℝ k).eval (theta + 1))
-  have hPk_ne : (ascPochhammer ℝ k).eval (theta + 1) ≠ 0 :=
-    (ascPochhammer_pos k (theta + 1) (by linarith)).ne'
-  have hF1 : (continuousNarayanaGamma theta (n + 1)).coeff k =
-      ((n + 1 : ℕ) : ℝ) * ((n - 2 * k + 2 : ℕ) : ℝ) * F := by
-    rw [coeff_continuousNarayanaGamma_of_two_mul_le theta (by lia)]
-    unfold continuousNarayanaGammaCoeff
-    dsimp only [F]
-    field_simp [hPk_ne, factorial_cast_ne_zero]
-    rw [factorial_succ_cast n]
-    rw [show n - 2 * k + 2 = (n + 1 - 2 * k) + 1 by lia,
-      factorial_succ_cast (n + 1 - 2 * k)]
-    push_cast
-    ring
-  have hF2 : (continuousNarayanaGamma theta n).coeff k =
-      ((n - 2 * k + 2 : ℕ) : ℝ) * ((n - 2 * k + 1 : ℕ) : ℝ) * F := by
-    rw [coeff_continuousNarayanaGamma_of_two_mul_le theta hk]
-    unfold continuousNarayanaGammaCoeff
-    dsimp only [F]
-    field_simp [hPk_ne, factorial_cast_ne_zero]
-    rw [show n - 2 * k + 2 = (n - 2 * k + 1) + 1 by lia,
-      factorial_succ_cast (n - 2 * k + 1),
-      show n - 2 * k + 1 = (n - 2 * k) + 1 by lia,
-      factorial_succ_cast (n - 2 * k)]
-    push_cast
-    ring
-  have hF3 : (continuousNarayanaGamma theta n).coeff (k - 1) =
-      (k : ℝ) * (theta + k) * F := by
-    rw [coeff_continuousNarayanaGamma_of_two_mul_le theta (by lia)]
-    unfold continuousNarayanaGammaCoeff
-    dsimp only [F]
-    have hkfac : (k.factorial : ℝ) = k * (k - 1).factorial :=
-      factorial_cast_pred hkpos
-    have hgap : n - 2 * (k - 1) = n - 2 * k + 2 := by lia
-    have hpoch := ascPochhammer_succ_eval (S := ℝ) (k - 1) (theta + 1)
-    have hpoch_ne : (ascPochhammer ℝ (k - 1)).eval (theta + 1) ≠ 0 :=
-      (ascPochhammer_pos (k - 1) (theta + 1) (by linarith)).ne'
-    have htheta_k : theta + (k : ℝ) ≠ 0 := by
-      have hk_one : (1 : ℝ) ≤ k := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hkpos)
-      linarith
-    rw [show k - 1 + 1 = k by lia] at hpoch
-    have hcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
-      rw [Nat.cast_sub (by lia)]
-      norm_num
-    rw [hgap, hkfac, hpoch, hcast]
-    field_simp [hpoch_ne, htheta_k, factorial_cast_ne_zero]
-    ring
-  rw [hF1, hF2, hF3]
-  have hcast : ((n - 2 * k : ℕ) : ℝ) = (n : ℝ) - 2 * k := by
-    rw [Nat.cast_sub hk]
-    norm_num
-  push_cast
-  rw [hcast]
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkpos
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+  have hP := (ascPochhammer_pos j (theta + 1) (by linarith)).ne'
+  have hQ : theta + 1 + (j : ℝ) ≠ 0 := by
+    have := j.cast_nonneg (α := ℝ)
+    exact (by linarith : 0 < theta + 1 + (j : ℝ)).ne'
+  rw [Nat.succ_sub_one, coeff_continuousNarayanaGamma_of_two_mul_le theta (by lia),
+    coeff_continuousNarayanaGamma_of_two_mul_le theta (by lia),
+    coeff_continuousNarayanaGamma_of_two_mul_le theta (by lia)]
+  simp only [continuousNarayanaGammaCoeff, ascPochhammer_succ_eval,
+    show 2 * j.succ + m + 1 - 2 * j.succ = m + 1 by lia,
+    show 2 * j.succ + m - 2 * j.succ = m by lia,
+    show 2 * j.succ + m - 2 * j = m + 2 by lia, Nat.factorial_succ, Nat.cast_mul,
+    Nat.cast_add, Nat.cast_ofNat, Nat.cast_succ]
+  field_simp [factorial_cast_ne_zero]
   ring
 
 /-- Coefficient form of the differential recurrence for the continuous

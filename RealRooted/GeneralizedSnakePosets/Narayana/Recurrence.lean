@@ -223,63 +223,22 @@ theorem auxiliaryGPencil_natDegree_of_narayanaRecurrence
     {m : ℕ} {lam nu : ℝ} (hm : 2 ≤ m) (hlam : 0 ≤ lam) :
     ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
       FiniteSkewBoard.rookSum m).natDegree = m - 1 := by
-  have hfac : (C lam * X + C nu : ℝ[X]).natDegree ≤ 1 := by
-    have hlin : (C lam * X : ℝ[X]).natDegree ≤ 1 := by
-      calc
-        _ ≤ (C lam : ℝ[X]).natDegree + (X : ℝ[X]).natDegree := natDegree_mul_le
-        _ ≤ 1 := by simp
-    exact (natDegree_add_le _ _).trans (max_le hlin (by simp))
-  have hGprev_deg :
-      (FiniteSkewBoard.rookSum (m - 1)).natDegree = m - 2 := by
-    simpa only [show m - 1 - 1 = m - 2 by lia] using
-      auxiliaryG_natDegree_of_narayanaRecurrence hrec2 (m - 1) (by lia)
-  have hGm_deg : (FiniteSkewBoard.rookSum m).natDegree = m - 1 :=
-    auxiliaryG_natDegree_of_narayanaRecurrence hrec2 m (by lia)
-  have hprod :
-      ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1)).natDegree ≤
-        m - 1 := by
-    calc
-      _ ≤ (C lam * X + C nu : ℝ[X]).natDegree +
-          (FiniteSkewBoard.rookSum (m - 1)).natDegree := natDegree_mul_le
-      _ ≤ 1 + (m - 2) := Nat.add_le_add hfac (by rw [hGprev_deg])
-      _ = m - 1 := by lia
-  have hle :
-      ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
-        FiniteSkewBoard.rookSum m).natDegree ≤ m - 1 :=
-    (natDegree_add_le _ _).trans (max_le hprod (by rw [hGm_deg]))
-  have hGprev_top :
-      (FiniteSkewBoard.rookSum (m - 1)).coeff (m - 2) =
-        ((m - 1 : ℕ) : ℝ) := by
-    simpa only [show m - 1 - 1 = m - 2 by lia] using
-      auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (m - 1) (by lia)
-  have hXGprev_top :
-      (X * FiniteSkewBoard.rookSum (m - 1)).coeff (m - 1) =
-        ((m - 1 : ℕ) : ℝ) := by
-    have hindex : (m - 2) + 1 = m - 1 := by lia
-    calc
-      _ = (FiniteSkewBoard.rookSum (m - 1)).coeff (m - 2) := by
-        simpa only [hindex] using
-          (coeff_X_mul (p := FiniteSkewBoard.rookSum (m - 1)) (n := m - 2))
-      _ = ((m - 1 : ℕ) : ℝ) := hGprev_top
-  have hGprev_above :
-      (FiniteSkewBoard.rookSum (m - 1)).coeff (m - 1) = 0 :=
-    auxiliaryG_coeff_self_of_narayanaRecurrence hrec2 (m - 1)
-  have hGm_top :
-      (FiniteSkewBoard.rookSum m).coeff (m - 1) = m :=
-    auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 m (by lia)
-  have hcoeff :
-      ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
-        FiniteSkewBoard.rookSum m).coeff (m - 1) =
-          lam * ((m - 1 : ℕ) : ℝ) + (m : ℝ) := by
-    rw [show
-      (C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) =
-        C lam * (X * FiniteSkewBoard.rookSum (m - 1)) +
-          C nu * FiniteSkewBoard.rookSum (m - 1) by ring]
-    simp only [coeff_add, coeff_C_mul]
-    rw [hXGprev_top, hGprev_above, hGm_top]
-    ring
+  obtain ⟨j, rfl⟩ : ∃ j, m = j + 2 := ⟨m - 2, by lia⟩
+  have e : j + 2 - 1 = j + 1 := rfl
+  rw [e]
+  have hG := auxiliaryG_natDegree_of_narayanaRecurrence hrec2 (j + 1) (by lia)
+  have hH := auxiliaryG_natDegree_of_narayanaRecurrence hrec2 (j + 2) (by lia)
+  have h1 := auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (j + 1) (by lia)
+  have h2 := auxiliaryG_coeff_self_of_narayanaRecurrence hrec2 (j + 1)
+  have h3 := auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (j + 2) (by lia)
+  simp only [e, Nat.add_sub_cancel] at hG hH h1 h3
+  have hA : (C lam * X + C nu : ℝ[X]).natDegree ≤ 1 := by compute_degree
+  have hle : ((C lam * X + C nu) * FiniteSkewBoard.rookSum (j + 1) +
+      FiniteSkewBoard.rookSum (j + 2)).natDegree ≤ j + 1 :=
+    (natDegree_add_le _ _).trans (max_le (natDegree_mul_le.trans (by lia)) (by lia))
   apply natDegree_eq_of_le_of_coeff_ne_zero hle
-  rw [hcoeff]
+  simp only [add_mul, coeff_add, mul_assoc, coeff_C_mul, coeff_X_mul, h1, h2, h3, mul_zero,
+    add_zero]
   positivity
 
 end GeneralizedSnakePosets

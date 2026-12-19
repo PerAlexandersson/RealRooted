@@ -168,56 +168,34 @@ theorem balancedRunPolynomial_differential_recurrence
   ext k
   have hm : m ≤ n := by lia
   have hmsucc : m + 1 ≤ n := by lia
-  by_cases hk0 : k = 0
-  · subst k
-    simp only [coeff_C_mul, coeff_add, coeff_X_mul_zero,
+  rcases Nat.eq_zero_or_pos k with rfl | hkpos
+  · simp only [coeff_C_mul, coeff_add, coeff_X_mul_zero,
       coeff_X_mul_one_sub_X_mul_derivative,
       coeff_balancedRunPolynomial_eq_balancedRunCoeff n (m + 1) 0 hmsucc,
       coeff_balancedRunPolynomial_eq_balancedRunCoeff n m 0 hm]
     simp only [balancedRunCoeff, Nat.choose_zero_right, Nat.cast_one,
       one_mul, Nat.zero_sub, Nat.cast_zero, zero_mul, mul_zero, sub_zero,
       add_zero]
-    have hnchoose : (Nat.choose n m : ℝ) ≠ 0 :=
-      Nat.cast_choose_ne_zero hm
-    have hnchoose_succ : (Nat.choose n (m + 1) : ℝ) ≠ 0 :=
-      Nat.cast_choose_ne_zero hmsucc
-    have hden :
-        (Nat.choose n (m + 1) : ℝ) * (m + 1 : ℝ) =
-          (Nat.choose n m : ℝ) * ((n - m : ℕ) : ℝ) := by
+    have hden : (Nat.choose n (m + 1) : ℝ) * (m + 1 : ℝ) =
+        (Nat.choose n m : ℝ) * ((n - m : ℕ) : ℝ) := by
       exact_mod_cast Nat.choose_succ_right_eq n m
-    field_simp [hnchoose, hnchoose_succ]
+    field_simp [Nat.cast_choose_ne_zero hm, Nat.cast_choose_ne_zero hmsucc]
     nlinarith [hden]
-  have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
-  have hX :
-      (X * balancedRunPolynomial n m).coeff k =
-        (balancedRunPolynomial n m).coeff (k - 1) := by
-    simpa [Nat.sub_add_cancel (by lia : 1 ≤ k)] using
-      Polynomial.coeff_X_mul (balancedRunPolynomial n m) (k - 1)
+  have hX : (X * balancedRunPolynomial n m).coeff k =
+      (balancedRunPolynomial n m).coeff (k - 1) := by
+    simpa [Nat.sub_add_cancel hkpos] using coeff_X_mul (balancedRunPolynomial n m) (k - 1)
+  simp only [coeff_C_mul, coeff_add, hX, coeff_X_mul_one_sub_X_mul_derivative,
+    coeff_balancedRunPolynomial_eq_balancedRunCoeff n (m + 1) k hmsucc,
+    coeff_balancedRunPolynomial_eq_balancedRunCoeff n m k hm,
+    coeff_balancedRunPolynomial_eq_balancedRunCoeff n m (k - 1) hm]
   by_cases hkm : k ≤ m + 1
-  · rw [coeff_C_mul, coeff_add, coeff_add, coeff_C_mul,
-      coeff_C_mul, coeff_C_mul, hX,
-      coeff_X_mul_one_sub_X_mul_derivative,
-      coeff_balancedRunPolynomial_eq_balancedRunCoeff n (m + 1) k hmsucc,
-      coeff_balancedRunPolynomial_eq_balancedRunCoeff n m k hm,
-      coeff_balancedRunPolynomial_eq_balancedRunCoeff n m (k - 1) hm]
-    have hrec := balancedRunCoeff_recurrence n m k hmid hkpos hkm
-    simp only [Nat.cast_sub hm,
-      Nat.cast_sub (by lia : 2 * m ≤ n),
-      Nat.cast_sub (by lia : 1 ≤ n - 2 * m),
-      Nat.cast_sub (by lia : m ≤ n + 1),
-      Nat.cast_sub (by lia : k ≤ n + 1 - m),
-      Nat.cast_sub (by lia : 1 ≤ k), Nat.cast_add, Nat.cast_one,
-      Nat.cast_mul] at hrec ⊢
+  · have hrec := balancedRunCoeff_recurrence n m k hmid hkpos hkm
+    simp only [Nat.cast_sub hm, Nat.cast_sub (by lia : 2 * m ≤ n),
+      Nat.cast_sub (by lia : 1 ≤ n - 2 * m), Nat.cast_sub (by lia : m ≤ n + 1),
+      Nat.cast_sub (by lia : k ≤ n + 1 - m), Nat.cast_sub (by lia : 1 ≤ k), Nat.cast_add,
+      Nat.cast_one, Nat.cast_mul] at hrec ⊢
     linear_combination hrec
-  · have hkm' : m + 1 < k := Nat.lt_of_not_ge hkm
-    rw [coeff_C_mul, coeff_add, coeff_add, coeff_C_mul,
-      coeff_C_mul, coeff_C_mul, hX,
-      coeff_X_mul_one_sub_X_mul_derivative,
-      coeff_balancedRunPolynomial_eq_balancedRunCoeff n (m + 1) k hmsucc,
-      coeff_balancedRunPolynomial_eq_balancedRunCoeff n m k hm,
-      coeff_balancedRunPolynomial_eq_balancedRunCoeff n m (k - 1) hm]
-    simp [balancedRunCoeff,
-      Nat.choose_eq_zero_of_lt hkm',
+  · simp [balancedRunCoeff, Nat.choose_eq_zero_of_lt (by lia : m + 1 < k),
       Nat.choose_eq_zero_of_lt (by lia : m < k),
       Nat.choose_eq_zero_of_lt (by lia : m < k - 1)]
 
