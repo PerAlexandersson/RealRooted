@@ -392,49 +392,37 @@ theorem StrictInterl.add_of_right_of_posLeadingCoeff {f g h : ℝ[X]}
     (hfh : StrictInterl f h) (hgh : StrictInterl g h)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g) :
     StrictInterl (f + g) h := by
-  have hP :
-      ∀ n, ∀ (f g h : ℝ[X]), h.natDegree = n →
-        StrictInterl f h → StrictInterl g h →
-        HasPosLeadingCoeff f → HasPosLeadingCoeff g →
-        StrictInterl (f + g) h :=
-    fun n => Nat.strong_induction_on n (fun n ih =>
-      show ∀ (f g h : ℝ[X]), h.natDegree = n →
-        StrictInterl f h → StrictInterl g h →
-        HasPosLeadingCoeff f → HasPosLeadingCoeff g →
-        StrictInterl (f + g) h from by
-        intro f g h hn hfh hgh hf_pos hg_pos
-        by_cases hcommon : ∃ r : ℝ, h.IsRoot r ∧ (f + g).IsRoot r
-        · rcases hcommon with ⟨r, hrh, hrfg⟩
-          have hfrg : f.IsRoot r ∧ g.IsRoot r :=
-            isRoot_of_isRoot_right_of_isRoot_add hfh hgh hf_pos hg_pos hrh hrfg
-          obtain ⟨qf, hqf⟩ := dvd_iff_isRoot.mpr hfrg.1
-          obtain ⟨qg, hqg⟩ := dvd_iff_isRoot.mpr hfrg.2
-          obtain ⟨qh, hqh⟩ := dvd_iff_isRoot.mpr hrh
-          have hfh' : StrictInterl qf qh := by
-            apply StrictInterl.of_mul_X_sub_C_both (r := r)
-            lia
-          have hgh' : StrictInterl qg qh := by
-            apply StrictInterl.of_mul_X_sub_C_both (r := r)
-            lia
-          have hqf_pos : HasPosLeadingCoeff qf := by
-            unfold HasPosLeadingCoeff at hf_pos ⊢
-            simp_all
-          have hqg_pos : HasPosLeadingCoeff qg := by
-            unfold HasPosLeadingCoeff at hg_pos ⊢
-            simp_all
-          have hh_ne : h ≠ 0 := hfh.2.1.1
-          have hqh_ne : qh ≠ 0 := by grind
-          have hqh_lt : qh.natDegree < n := by
-            rw [← hn, hqh, natDegree_mul (X_sub_C_ne_zero r) hqh_ne, natDegree_X_sub_C]
-            lia
-          have hsum' : StrictInterl (qf + qg) qh := by grind
-          have hmul : StrictInterl ((X - C r) * (qf + qg)) ((X - C r) * qh) :=
-            hsum'.mul_common_factor
-              (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2
-          grind
-        · have hno : ∀ r : ℝ, h.IsRoot r → ¬ (f + g).IsRoot r := by grind
-          exact StrictInterl.add_of_right_of_no_common_right hfh hgh hf_pos hg_pos hno)
-  exact hP h.natDegree f g h rfl hfh hgh hf_pos hg_pos
+  generalize hn : h.natDegree = n
+  induction n using Nat.strong_induction_on generalizing f g h with
+  | ind n ih =>
+    by_cases hcommon : ∃ r : ℝ, h.IsRoot r ∧ (f + g).IsRoot r
+    · obtain ⟨r, hrh, hrfg⟩ := hcommon
+      have hfrg := isRoot_of_isRoot_right_of_isRoot_add hfh hgh hf_pos hg_pos hrh hrfg
+      obtain ⟨qf, hqf⟩ := dvd_iff_isRoot.mpr hfrg.1
+      obtain ⟨qg, hqg⟩ := dvd_iff_isRoot.mpr hfrg.2
+      obtain ⟨qh, hqh⟩ := dvd_iff_isRoot.mpr hrh
+      have hfh' : StrictInterl qf qh := by
+        apply StrictInterl.of_mul_X_sub_C_both (r := r)
+        lia
+      have hgh' : StrictInterl qg qh := by
+        apply StrictInterl.of_mul_X_sub_C_both (r := r)
+        lia
+      have hqf_pos : HasPosLeadingCoeff qf := by
+        unfold HasPosLeadingCoeff at hf_pos ⊢
+        simp_all
+      have hqg_pos : HasPosLeadingCoeff qg := by
+        unfold HasPosLeadingCoeff at hg_pos ⊢
+        simp_all
+      have hh_ne : h ≠ 0 := hfh.2.1.1
+      have hqh_ne : qh ≠ 0 := by grind
+      have hqh_lt : qh.natDegree < n := by
+        rw [← hn, hqh, natDegree_mul (X_sub_C_ne_zero r) hqh_ne, natDegree_X_sub_C]
+        lia
+      have hsum' : StrictInterl (qf + qg) qh := by grind
+      have hmul : StrictInterl ((X - C r) * (qf + qg)) ((X - C r) * qh) :=
+        hsum'.mul_common_factor (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2
+      grind
+    · exact StrictInterl.add_of_right_of_no_common_right hfh hgh hf_pos hg_pos (by grind)
 
 /-! ## Deprecated Wagner sum names -/
 

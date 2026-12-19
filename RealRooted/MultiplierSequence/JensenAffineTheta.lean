@@ -98,37 +98,24 @@ private theorem source_interlaces_succ (n : ℕ) :
     Interlaces (affineThetaSource n) (affineThetaSource (n + 1)) := by
   cases n with
   | zero =>
-      rw [source_zero, source_succ_factor]
-      have h := interlaces_one_linear (p := (3 + 4 * X : ℝ[X]))
-        (by compute_degree!)
-      convert h.C_mul_both (c := (2 : ℝ)) (d := (1 : ℝ))
-          (by norm_num) one_ne_zero using 1
-      · rw [mul_one]
-        exact (map_ofNat (Polynomial.C : ℝ →+* ℝ[X]) 2).symm
-      · norm_num only [Nat.cast_zero, zero_add, zero_mul, pow_zero, one_mul,
-          C_1]
-        rw [show C (3 : ℝ) = 3 from map_ofNat C 3,
-          show C (4 : ℝ) = 4 from map_ofNat C 4]
+      rw [source_zero, source_succ_factor, show (2 : ℝ[X]) = C 2 from (map_ofNat C 2).symm]
+      simpa using interlaces_C_linear (p := C 3 + C 4 * X) (c := 2) two_ne_zero (by compute_degree!)
   | succ n =>
       rw [source_succ_factor n, source_succ_factor (n + 1)]
+      have hn : (0 : ℝ) ≤ n := n.cast_nonneg
       have hlinear : Interlaces
           (C (n + 3 : ℝ) + C (2 * n + 4 : ℝ) * X)
           ((1 + X) * (C (n + 4 : ℝ) + C (2 * n + 6 : ℝ) * X)) := by
-        have h := interlaces_linear_quadratic_of_roots_between
-          (c := (2 * n + 6 : ℝ))
-          (r := (-1 : ℝ))
-          (s := -((n + 4 : ℝ) / (2 * n + 6 : ℝ)))
-          (α := -((n + 3 : ℝ) / (2 * n + 4 : ℝ)))
-          (by positivity) (by
+        have h := interlaces_linear_quadratic_of_roots_between (c := (2 * n + 6 : ℝ))
+          (r := (-1 : ℝ)) (s := -((n + 4 : ℝ) / (2 * n + 6 : ℝ)))
+          (α := -((n + 3 : ℝ) / (2 * n + 4 : ℝ))) (by positivity) (by
             rw [neg_le_neg_iff, div_le_one (by positivity : (0 : ℝ) < 2 * n + 4)]
-            have hn : (0 : ℝ) ≤ n := by positivity
             nlinarith) (by
             rw [neg_le_neg_iff, div_le_div_iff₀ (by positivity : (0 : ℝ) < 2 * n + 6)
               (by positivity : (0 : ℝ) < 2 * n + 4)]
-            have hn : (0 : ℝ) ≤ n := by positivity
             nlinarith)
-        convert h.C_mul_both (c := (2 * n + 4 : ℝ))
-            (d := (1 : ℝ)) (by positivity) one_ne_zero using 1 <;>
+        convert h.C_mul_both (c := (2 * n + 4 : ℝ)) (d := (1 : ℝ)) (by positivity)
+            one_ne_zero using 1 <;>
           apply Polynomial.funext <;> intro x <;>
           simp only [eval_mul, eval_add, eval_sub, eval_C, eval_X, eval_one] <;>
           field_simp <;> ring_nf

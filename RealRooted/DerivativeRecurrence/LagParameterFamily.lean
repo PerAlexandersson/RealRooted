@@ -210,40 +210,25 @@ private theorem strictInterl_derivativeLagFamily_succ_of_add_one
   let shifted := derivativeLagFamily beta m (a + 2)
   have hf_nonneg : HasNonnegCoeffs f :=
     hasNonnegCoeffs_derivativeLagFamily hbeta (by positivity) m
-  have hshifted_nonneg : HasNonnegCoeffs shifted :=
-    hasNonnegCoeffs_derivativeLagFamily hbeta (by positivity) m
-  have hfirst : StrictInterl f (X * shifted) := by
-    apply strictInterl_mul_X_of_strictInterl_of_nonneg
-    · simpa [f, shifted] using hsame
-    · exact hshifted_nonneg
-    · exact hf_nonneg
   have hf_degree : f.natDegree = m := by simp [f, natDegree_derivativeLagFamily]
-  have hderivative : StrictInterl f.derivative f :=
-    (derivative_interlaces_of_natDegree_ne_zero hsame.2.1.2 (by
-      rwa [hf_degree])).toStrictInterl
-  have hsecond : StrictInterl f (X * f.derivative) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hderivative
-      hf_nonneg.derivative hf_nonneg
   have hf_pos : HasPosLeadingCoeff f :=
     hasPosLeadingCoeff_of_monic (monic_derivativeLagFamily beta (a + 1) m)
-  have hshifted_pos : HasPosLeadingCoeff (X * shifted) :=
-    hasPosLeadingCoeff_of_monic
-      (monic_X.mul (monic_derivativeLagFamily beta (a + 2) m))
-  have hderivative_pos : HasPosLeadingCoeff (X * f.derivative) :=
-    (hf_pos.derivative (by rwa [hf_degree])).X_mul
   have hweighted : StrictInterl f
       (weightedSum [(1, X * shifted), (beta, X * f.derivative), (a, f)]) := by
     apply StrictInterl.weightedSum_left_of_common_left
     · simp [hbeta, ha]
-    · intro ap hap
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hap
-      rcases hap with rfl | rfl | rfl
-      exacts [hfirst, hsecond, StrictInterl.refl hsame.2.1.1 hsame.2.1.2]
+    · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+      refine ⟨strictInterl_mul_X_of_strictInterl_of_nonneg (by simpa [f, shifted] using hsame)
+        (hasNonnegCoeffs_derivativeLagFamily hbeta (by positivity) m) hf_nonneg,
+        strictInterl_mul_X_of_strictInterl_of_nonneg
+          (derivative_interlaces_of_natDegree_ne_zero hsame.2.1.2
+            (by rwa [hf_degree])).toStrictInterl hf_nonneg.derivative hf_nonneg,
+        StrictInterl.refl hsame.2.1.1 hsame.2.1.2⟩
     · exact hf_pos
-    · intro ap hap
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hap
-      rcases hap with rfl | rfl | rfl
-      exacts [hshifted_pos, hderivative_pos, hf_pos]
+    · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
+      exact ⟨hasPosLeadingCoeff_of_monic
+        (monic_X.mul (monic_derivativeLagFamily beta (a + 2) m)),
+        (hf_pos.derivative (by rwa [hf_degree])).X_mul, hf_pos⟩
     · exact ⟨(1, X * shifted), by simp⟩
   simpa [f, shifted, weightedSum, derivativeLagFamily_succ, add_assoc] using hweighted
 

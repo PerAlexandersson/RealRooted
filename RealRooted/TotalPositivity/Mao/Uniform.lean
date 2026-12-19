@@ -280,7 +280,7 @@ private lemma one_sub_X_mul_deriv_rootDeletionSum_one {n : ℕ} (r : Fin n → �
     linear_combination -h
 
 include hrec in
-private lemma uniform_step_one_and_two
+private theorem uniform_step_one_and_two
     {n : ℕ} (r : Fin n → ℝ) (hf : P n = rootDeletionPoly r ∅) :
     let f := rootDeletionPoly r ∅
     let G₁ := rootDeletionSum r 1
@@ -293,39 +293,19 @@ private lemma uniform_step_one_and_two
         Polynomial.C (α (n + 1) - α n + β) * (Polynomial.X * f) + Polynomial.X ^ 2 * Q := by
   intro f G₁ G₂ V Q
   have hf' : (1 - Polynomial.X) * f.derivative = G₁ - Polynomial.C (n : ℝ) * f := by
-    have h := rootDeletionSum_one_eq r
-    linear_combination -h
-  have hG1' : (1 - Polynomial.X) * G₁.derivative =
-      Polynomial.C (2 : ℝ) * G₂ - Polynomial.C ((n : ℝ) - 1) * G₁ :=
-    one_sub_X_mul_deriv_rootDeletionSum_one r
+    linear_combination -(rootDeletionSum_one_eq r)
+  have hG1' := one_sub_X_mul_deriv_rootDeletionSum_one r
   have h1 : P (n + 1) = f + Polynomial.X * V := by
     rw [hrec n, hf]
-    have hmul :
-        Polynomial.C β * Polynomial.X * (1 - Polynomial.X) * f.derivative =
-          Polynomial.C β * Polynomial.X * ((1 - Polynomial.X) * f.derivative) := by ring
-    rw [hmul, hf']
-    simp only [V, map_add, map_mul]; ring
+    simp only [V, map_add, map_mul]
+    linear_combination (Polynomial.C β * Polynomial.X) * hf'
   refine ⟨h1, ?_⟩
   rw [hrec (n + 1), h1]
-  have hderiv :
-      (f + Polynomial.X * V).derivative =
-        f.derivative + V +
-          Polynomial.X * (Polynomial.C (α n) * f.derivative + Polynomial.C β * G₁.derivative) := by
-    simp only [V, Polynomial.derivative_add, Polynomial.derivative_mul, Polynomial.derivative_X,
-      Polynomial.derivative_C, zero_mul, zero_add, one_mul]
-    ring
-  have hmul2 :
-      Polynomial.C β * Polynomial.X * (1 - Polynomial.X) * (f + Polynomial.X * V).derivative =
-        Polynomial.C β * Polynomial.X * ((1 - Polynomial.X) * f.derivative) +
-          Polynomial.C β * Polynomial.X * (1 - Polynomial.X) * V +
-          Polynomial.C β * Polynomial.X ^ 2 *
-            (Polynomial.C (α n) * ((1 - Polynomial.X) * f.derivative) +
-              Polynomial.C β * ((1 - Polynomial.X) * G₁.derivative)) := by
-    rw [hderiv]; ring
-  rw [hmul2, hf', hG1']
-  simp only [V, Q, map_add, map_sub, map_mul, map_pow, map_one, map_ofNat,
-    Nat.cast_add, Nat.cast_one]
-  ring
+  simp only [V, Q, derivative_mul, derivative_X, derivative_C, zero_mul, zero_add,
+    one_mul, map_add, map_sub, map_mul, map_pow, map_one, map_ofNat, Nat.cast_add, Nat.cast_one]
+    at hf' hG1' ⊢
+  linear_combination (Polynomial.C β * Polynomial.X + Polynomial.C β * Polynomial.C (α n) *
+    Polynomial.X ^ 2) * hf' + (Polynomial.C β ^ 2 * Polynomial.X ^ 2) * hG1'
 
 include hrec in
 private lemma uniform_coeffMinor_split

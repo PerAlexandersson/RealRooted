@@ -296,41 +296,28 @@ theorem shiftedJacobiMonic_strictInterl_alpha_add_two (n : ℕ) {α β : ℝ}
       let p₀ := shiftedJacobiMonic (m + 1) α β
       let p₁ := shiftedJacobiMonic (m + 1) (α + 1) β
       let p₂ := shiftedJacobiMonic (m + 1) (α + 2) β
-      have hp₀_pos : HasPosLeadingCoeff p₀ :=
-        hasPosLeadingCoeff_of_monic (monic_shiftedJacobiMonic (m + 1) hα hβ)
-      have hp₁_pos : HasPosLeadingCoeff p₁ :=
-        hasPosLeadingCoeff_of_monic
-          (monic_shiftedJacobiMonic (m + 1) (by linarith) hβ)
-      have hp₂_pos : HasPosLeadingCoeff p₂ :=
-        hasPosLeadingCoeff_of_monic
-          (monic_shiftedJacobiMonic (m + 1) (by linarith) hβ)
-      have hp₀_deg : p₀.natDegree = m + 1 :=
-        natDegree_shiftedJacobiMonic (m + 1) hα hβ
-      have hp₁_deg : p₁.natDegree = m + 1 :=
-        natDegree_shiftedJacobiMonic (m + 1) (by linarith) hβ
-      have hp₂_deg : p₂.natDegree = m + 1 :=
-        natDegree_shiftedJacobiMonic (m + 1) (by linarith) hβ
-      have hstrict : StrictInterlSameDegree p₀ p₁ :=
-        shiftedJacobiMonic_strictInterlSameDegree_alpha_add_one (m + 1) hα hβ
+      have hpos : ∀ γ, -1 < γ → HasPosLeadingCoeff (shiftedJacobiMonic (m + 1) γ β) :=
+        fun γ hγ => hasPosLeadingCoeff_of_monic (monic_shiftedJacobiMonic (m + 1) hγ hβ)
+      have hdeg : ∀ γ, -1 < γ → (shiftedJacobiMonic (m + 1) γ β).natDegree = m + 1 :=
+        fun γ hγ => natDegree_shiftedJacobiMonic (m + 1) hγ hβ
+      have hα₁ : -1 < α + 1 := by linarith
+      have hα₂ : -1 < α + 2 := by linarith
       have hroot_sign : ∀ x, p₀.IsRoot x → p₂.eval x * p₀.derivative.eval x < 0 := by
         intro x hx
         have hder_mid : p₀.derivative.eval x * p₁.eval x < 0 :=
-          hstrict.derivative_mul_eval_neg hp₀_pos hp₁_pos hp₀_deg hp₁_deg hx
+          (shiftedJacobiMonic_strictInterlSameDegree_alpha_add_one (m + 1) hα hβ
+            ).derivative_mul_eval_neg (hpos α hα) (hpos _ hα₁) (hdeg α hα) (hdeg _ hα₁) hx
         have hmid_high : 0 < p₁.eval x * p₂.eval x :=
-          shiftedJacobiMonic_eval_mul_alpha_add_one_two_pos
-            (m + 1) hα hβ hx
-        rcases mul_neg_iff.mp hder_mid with hder | hder <;>
-          rcases mul_pos_iff.mp hmid_high with hmid | hmid <;>
-          nlinarith
-      have hinter : Interlaces p₀.derivative p₀ :=
-        interlaces_derivative_of_pos_natDegree hp₀_pos.ne_zero
-          (shiftedJacobiMonic_splits (m + 1) hα hβ) hp₀_pos (by
-            rw [hp₀_deg]
-            lia)
-      have hder_pos : HasPosLeadingCoeff p₀.derivative :=
-        hp₀_pos.derivative (by rw [hp₀_deg]; lia)
-      exact strictInterl_of_interlaces_eval_mul_neg_same hinter hder_pos hp₂_pos
-        (by rw [hp₂_deg, hp₀_deg]) hroot_sign
+          shiftedJacobiMonic_eval_mul_alpha_add_one_two_pos (m + 1) hα hβ hx
+        have h := mul_neg_of_neg_of_pos hder_mid hmid_high
+        rw [show p₀.derivative.eval x * p₁.eval x * (p₁.eval x * p₂.eval x) =
+          p₂.eval x * p₀.derivative.eval x * p₁.eval x ^ 2 by ring] at h
+        exact neg_of_mul_neg_left h (sq_nonneg _)
+      exact strictInterl_of_interlaces_eval_mul_neg_same
+        (interlaces_derivative_of_pos_natDegree (hpos α hα).ne_zero
+          (shiftedJacobiMonic_splits (m + 1) hα hβ) (hpos α hα) (by rw [hdeg α hα]; lia))
+        ((hpos α hα).derivative (by rw [hdeg α hα]; lia)) (hpos _ hα₂)
+        (by rw [hdeg _ hα₂, hdeg α hα]) hroot_sign
 
 /-- The two-unit first-parameter comparison is strictly interleaving. -/
 theorem shiftedJacobiMonic_strictInterlSameDegree_alpha_add_two (n : ℕ) {α β : ℝ}

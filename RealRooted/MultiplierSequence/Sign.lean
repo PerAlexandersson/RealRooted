@@ -127,44 +127,24 @@ theorem IsMultiplierSequence.exists_pf_sign_normalization
         IsPFMultiplierSequence (fun k => -((-1 : ℝ) ^ k * gamma k))) := by
   have signDichotomy (f : ℕ → ℝ) (h : ∀ a b, 0 ≤ f a * f b) :
       (∀ a, 0 ≤ f a) ∨ (∀ a, f a ≤ 0) := by
-    by_cases hnonneg : ∀ a, 0 ≤ f a
-    · exact Or.inl hnonneg
-    · push Not at hnonneg
-      obtain ⟨a, ha⟩ := hnonneg
-      exact Or.inr fun b => by
-        have hab := h a b
-        nlinarith
+    by_contra! ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
+    nlinarith [h a b]
+  have hk {P : ℕ → Prop} (he : ∀ a, P (2 * a)) (ho : ∀ a, P (2 * a + 1)) (k : ℕ) : P k := by
+    obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' k
+    exacts [he a, ho a]
+  have hneg : IsMultiplierSequence (fun k => -gamma k) := by simpa using hgamma.const_mul (-1)
+  have halt : IsMultiplierSequence (fun k => -((-1 : ℝ) ^ k * gamma k)) := by
+    simpa using hgamma.alternating.const_mul (-1)
   rcases signDichotomy (fun a => gamma (2 * a)) hgamma.even_mul_nonneg with
       heven | heven <;>
     rcases signDichotomy (fun a => gamma (2 * a + 1)) hgamma.odd_mul_nonneg with
       hodd | hodd
-  · left
-    left
-    exact hgamma.toPF fun k => by
-      obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' k
-      · exact heven a
-      · exact hodd a
-  · right
-    left
-    exact hgamma.alternating.toPF fun k => by
-      obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' k
-      · simpa [pow_mul] using heven a
-      · simpa [pow_succ, pow_mul] using hodd a
-  · right
-    right
-    have hmult : IsMultiplierSequence
-        (fun k => -((-1 : ℝ) ^ k * gamma k)) := by
-      simpa using hgamma.alternating.const_mul (-1)
-    exact hmult.toPF fun k => by
-      obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' k
-      · simpa [pow_mul] using heven a
-      · simpa [pow_succ, pow_mul] using hodd a
-  · left
-    right
-    have hmult : IsMultiplierSequence (fun k => -gamma k) := by simpa using hgamma.const_mul (-1)
-    exact hmult.toPF fun k => by
-      obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' k
-      · simpa using heven a
-      · simpa using hodd a
+  · exact .inl (.inl (hgamma.toPF (hk heven hodd)))
+  · exact .inr (.inl (hgamma.alternating.toPF (hk (fun a => by simpa [pow_mul] using heven a)
+      fun a => by simpa [pow_succ, pow_mul] using hodd a)))
+  · exact .inr (.inr (halt.toPF (hk (fun a => by simpa [pow_mul] using heven a)
+      fun a => by simpa [pow_succ, pow_mul] using hodd a)))
+  · exact .inl (.inr (hneg.toPF (hk (fun a => by simpa using heven a)
+      fun a => by simpa using hodd a)))
 
 end RealRooted

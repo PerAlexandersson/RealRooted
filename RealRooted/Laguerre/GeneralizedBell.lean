@@ -376,46 +376,14 @@ theorem LaguerreCombination.isRealRootedIn_Ioi_and_hasSimpleRoots
     (hQroots : ∀ r ∈ (laguerrePochhammerSum K gamma).roots, r < alpha + 1) :
     IsRealRootedIn (Set.Ioi 0) (laguerreCombination K gamma n alpha) ∧
       HasSimpleRoots (laguerreCombination K gamma n alpha) := by
-  apply isRealRootedIn_and_hasSimpleRoots_iff.mpr
-  let F := ∑ j ∈ Finset.range (K + 1),
-    C ((-1 : ℝ) ^ j * gamma j) * generalizedLaguerre (n - j) alpha
-  have hpack := isRealRootedIn_and_hasSimpleRoots_iff.mp
-    (LaguerreCombination.isRealRootedIn_Iio_and_hasSimpleRoots_signed
-      hKn hgamma halpha hQsplits hQroots)
-  have href := laguerreCombination_comp_neg_X hKn gamma alpha
+  obtain ⟨hF, hFs⟩ := LaguerreCombination.isRealRootedIn_Iio_and_hasSimpleRoots_signed
+    hKn hgamma halpha hQsplits hQroots
   have hsign : (-1 : ℝ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hcompSplits :
-      ((laguerreCombination K gamma n alpha).comp (-X)).Splits := by
-    rw [href]
-    exact hpack.1.C_mul _
-  have hsplits : (laguerreCombination K gamma n alpha).Splits := by
-    have h := hcompSplits.comp_neg_X
-    simpa [comp_neg_X_comp_neg_X] using h
-  have hcompSimple :
-      HasSimpleRoots ((laguerreCombination K gamma n alpha).comp (-X)) := by
-    rw [href]
-    exact hpack.2.1.C_mul hsign
-  have hsimple : HasSimpleRoots (laguerreCombination K gamma n alpha) := by
-    have h := hcompSimple.comp_C_mul_X_add_C
-      (a := (-1 : ℝ)) (b := 0) (by norm_num)
-    simpa [comp_neg_X_comp_neg_X] using h
-  refine ⟨hsplits, hsimple, ?_⟩
-  intro r hr
-  have hrroot : (laguerreCombination K gamma n alpha).IsRoot r :=
-    (Polynomial.mem_roots hsimple.ne_zero).mp hr
-  have hcompRoot :
-      ((laguerreCombination K gamma n alpha).comp (-X)).IsRoot (-r) := by
-    rw [Polynomial.IsRoot.def] at hrroot ⊢
-    simpa [eval_comp] using hrroot
-  have hFroot : F.IsRoot (-r) := by
-    rw [href] at hcompRoot
-    rw [Polynomial.IsRoot.def] at hcompRoot ⊢
-    simpa [F, hsign] using hcompRoot
-  have hFmem : -r ∈ F.roots :=
-    (Polynomial.mem_roots hpack.2.1.ne_zero).mpr hFroot
-  have hneg : -r < 0 := hpack.2.2 (-r) hFmem
-  change 0 < r
-  linarith
+  have hF' := hF.C_mul hsign
+  have hFs' := hFs.C_mul hsign
+  rw [← laguerreCombination_comp_neg_X hKn gamma alpha] at hF' hFs'
+  have h2 := hFs'.comp_C_mul_X_add_C (a := (-1 : ℝ)) (b := 0) (by norm_num)
+  simpa [comp_neg_X_comp_neg_X] using And.intro hF'.comp_neg_X h2
 
 end RealRooted
 

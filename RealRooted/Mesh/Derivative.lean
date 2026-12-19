@@ -67,52 +67,26 @@ private theorem key {n : ℕ} (x : Fin n → ℝ) (hx : StrictMono x) (δ : ℝ)
         apply mul_pos_of_neg_of_neg <;> linarith
     · linarith
 
-private lemma sign_near_simple_root (p : ℝ[X]) (s t : ℝ) (hs : p.IsRoot s)
+private theorem sign_near_simple_root (p : ℝ[X]) (s t : ℝ) (hs : p.IsRoot s)
     (hd : eval s (derivative p) ≠ 0) (hts : t ≠ s)
     (hno : ∀ u ∈ Set.uIcc s t, u ≠ s → ¬p.IsRoot u) :
     0 < (t - s) * (eval t p * eval s (derivative p)) := by
-  set r := p /ₘ (X - C s) with hr
-  have hpr : (X - C s) * r = p := mul_divByMonic_eq_iff_isRoot.mpr hs
-  have hrs : eval s r = eval s (derivative p) := by
-    rw [← hpr, derivative_mul]
-    simp
-  have hpt : ∀ u, eval u p = (u - s) * eval u r := by
-    intro u
-    rw [← hpr]
-    simp
+  obtain ⟨r, rfl⟩ := dvd_iff_isRoot.mpr hs
+  have hrs : eval s r = eval s (derivative ((X - C s) * r)) := by simp [derivative_mul]
   have hrne : ∀ u ∈ Set.uIcc s t, eval u r ≠ 0 := by
-    intro u hu
+    intro u hu h0
     by_cases hus : u = s
-    · subst hus
-      rwa [hrs]
-    · intro h0
-      apply hno u hu hus
-      rw [IsRoot, hpt, h0, mul_zero]
+    · exact hd (hrs ▸ hus ▸ h0)
+    · exact hno u hu hus (by simp [IsRoot, h0])
   have hpos : 0 < eval t r * eval s r := by
     by_contra hcon
-    push Not at hcon
-    have hcont : ContinuousOn (fun u => eval u r) (Set.uIcc s t) :=
-      r.continuous.continuousOn
-    have h0 : (0 : ℝ) ∈ Set.uIcc (eval s r) (eval t r) := by
-      rw [Set.mem_uIcc]
-      rcases lt_or_gt_of_ne (hrne s Set.left_mem_uIcc) with h | h
-      · left
-        constructor
-        · exact h.le
-        · by_contra h'
-          push Not at h'
-          nlinarith
-      · right
-        constructor
-        · by_contra h'
-          push Not at h'
-          nlinarith
-        · exact h.le
-    obtain ⟨u, hu, hu0⟩ := intermediate_value_uIcc hcont h0
+    obtain ⟨u, hu, hu0⟩ := intermediate_value_uIcc r.continuous.continuousOn (a := s) (b := t)
+      (Set.mem_uIcc.2 ((mul_nonpos_iff.1 (not_lt.1 hcon)).imp (fun h => ⟨h.2, h.1⟩)
+        fun h => ⟨h.1, h.2⟩))
     exact hrne u hu hu0
-  rw [hpt, ← hrs]
-  have hsq : 0 < (t - s) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hts)
-  nlinarith
+  rw [← hrs]
+  simp only [eval_mul, eval_sub, eval_X, eval_C]
+  nlinarith [mul_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hts)) hpos]
 
 private lemma gap_root (p : ℝ[X]) (c : ℝ) (s t : ℝ) (hst : s < t)
     (hs : p.IsRoot s) (ht : p.IsRoot t)

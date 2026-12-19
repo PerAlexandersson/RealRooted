@@ -214,45 +214,32 @@ theorem sign_lower_at_root (hR : 0 ≤ R) (hA : perturbationA s c R ≤ R ^ 2 - 
     (hhi : ((m : ℝ) + 2) * θ < j * Real.pi + Real.pi / 2) :
     (-1 : ℝ) ^ j * (row s c m).eval (lam s c R θ) < 0 := by
   have hsin : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
-  obtain ⟨hρ0, hρR, hphi⟩ := rho_spec (s := s) (c := c) (θ := θ) hR hA
+  obtain ⟨hρ0, -, -⟩ := rho_spec (s := s) (c := c) (θ := θ) hR hA
   have h1 := sin_mul_row_eval hθ hR hA (m + 1)
-  have e : ∀ k : ℕ, (((m + 1 : ℕ) : ℝ) + 1 - k) = (m : ℝ) + 2 - k := fun k => by
-    push_cast; ring
-  simp only [e, hroot, mul_zero] at h1
+  simp only [fun k : ℕ => (by push_cast; ring :
+    (((m + 1 : ℕ) : ℝ) + 1 - k) = (m : ℝ) + 2 - k), hroot, mul_zero] at h1
   have h0 := sum_sin_eq (invCoeff s c R θ) θ m
   rw [← h1] at h0
   have h2 := sin_mul_row_eval hθ hR hA m
   rw [sum_sin_lower, ← h1, mul_zero, zero_sub] at h2
-  have hRr : (1 / 2 : ℝ) ^ (m + 1) ≤
-      ∑ k ∈ Finset.range (m + 2), invCoeff s c R θ k * Real.cos (k * θ) :=
-    half_pow_le_sum_cos hθ hR hA hB (m + 1) θ
+  have hRr := half_pow_le_sum_cos hθ hR hA hB (m + 1) θ
   have hZ := sum_cos_eq (invCoeff s c R θ) θ m
-  generalize ∑ k ∈ Finset.range (m + 2), invCoeff s c R θ k * Real.cos (k * θ) = Rr at h0 hRr hZ
-  generalize ∑ k ∈ Finset.range (m + 2), invCoeff s c R θ k * Real.sin (k * θ) = Ri at h0 hZ
-  generalize ∑ k ∈ Finset.range (m + 2),
-    invCoeff s c R θ k * Real.cos (((m : ℝ) + 2 - k) * θ) = Z at h2 hZ
-  generalize hadef : ((m : ℝ) + 2) * θ = a at h0 hZ hlo hhi
-  have hZc : Z * Real.cos a = Rr := by
-    rw [hZ]
-    linear_combination (-Real.sin a) * h0.symm + Rr * Real.sin_sq_add_cos_sq a
+  generalize ∑ k ∈ Finset.range (m + 2), invCoeff s c R θ k * Real.cos (k * θ) = Rr,
+    ∑ k ∈ Finset.range (m + 2), invCoeff s c R θ k * Real.sin (k * θ) = Ri,
+    ∑ k ∈ Finset.range (m + 2), invCoeff s c R θ k * Real.cos (((m : ℝ) + 2 - k) * θ) = Z,
+    ((m : ℝ) + 2) * θ = a at h0 hRr hZ h2 hlo hhi
   have hcos := neg_one_pow_mul_cos_pos j hlo hhi
   have hsq : ((-1 : ℝ) ^ j) * (-1) ^ j = 1 := by rw [← mul_pow]; simp
-  have hRr0 : 0 < Rr := lt_of_lt_of_le (by positivity) hRr
   have hZ' : 0 < (-1 : ℝ) ^ j * Z := by
+    refine (mul_pos_iff_of_pos_right hcos).mp ?_
     have : ((-1 : ℝ) ^ j * Z) * ((-1 : ℝ) ^ j * Real.cos a) = Rr := by
-      calc _ = ((-1 : ℝ) ^ j * (-1) ^ j) * (Z * Real.cos a) := by ring
-        _ = Rr := by rw [hsq, hZc, one_mul]
-    exact (mul_pos_iff_of_pos_right hcos).mp (this ▸ hRr0)
-  have h3 : (Real.sin θ * rho s c R θ ^ m) *
-      ((-1 : ℝ) ^ j * (row s c m).eval (lam s c R θ)) =
-      -(Real.sin θ * ((-1 : ℝ) ^ j * Z)) := by
-    linear_combination (-1 : ℝ) ^ j * h2
-  have hlt : (Real.sin θ * rho s c R θ ^ m) *
-      ((-1 : ℝ) ^ j * (row s c m).eval (lam s c R θ)) < 0 := by
-    rw [h3]; exact neg_neg_of_pos (mul_pos hsin hZ')
-  by_contra h
-  push Not at h
-  exact absurd (mul_nonneg (mul_pos hsin (pow_pos hρ0 m)).le h) (not_le.mpr hlt)
+      linear_combination (Z * Real.cos a) * hsq + Real.cos a * hZ + Real.sin a * h0 +
+        Rr * Real.sin_sq_add_cos_sq a
+    exact this ▸ lt_of_lt_of_le (by positivity) hRr
+  have h3 : (Real.sin θ * rho s c R θ ^ m) * ((-1 : ℝ) ^ j * (row s c m).eval (lam s c R θ)) =
+      -(Real.sin θ * ((-1 : ℝ) ^ j * Z)) := by linear_combination (-1 : ℝ) ^ j * h2
+  exact neg_of_mul_neg_right (h3 ▸ neg_neg_of_pos (mul_pos hsin hZ'))
+    (mul_pos hsin (pow_pos hρ0 m)).le
 
 end Signs
 

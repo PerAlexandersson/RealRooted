@@ -77,46 +77,21 @@ theorem weightedLowerShift_pow_apply
     (weightedLowerShift b N ^ q) i j =
       if i.val = j.val + q then descendingWeightProduct b i.val q else 0 := by
   induction q generalizing i j with
-  | zero =>
-      by_cases hij : i = j
-      · subst i
-        simp [descendingWeightProduct]
-      · have hval : i.val ≠ j.val := fun h => hij (Fin.ext h)
-        simp [hij, hval]
+  | zero => simp [descendingWeightProduct, Fin.ext_iff, Matrix.one_apply]
   | succ q ih =>
-      rw [pow_succ, Matrix.mul_apply]
-      by_cases hj : j.val + 1 < N + 1
-      · let k : Fin (N + 1) := ⟨j.val + 1, hj⟩
-        rw [Finset.sum_eq_single k]
-        · rw [weightedLowerShift_apply, ite_eq_left (by rfl), ih]
-          by_cases hi : i.val = j.val + (q + 1)
-          · rw [ite_eq_left hi]
-            have hik : i.val = k.val + q := by
-              simp only [k]
-              lia
-            rw [ite_eq_left hik, descendingWeightProduct,
-              descendingWeightProduct, Finset.prod_range_succ]
-            congr 1
-            simp only [k]
-            congr 1
-            lia
-          · rw [ite_eq_right hi]
-            have hik : i.val ≠ k.val + q := by
-              simp only [k]
-              lia
-            rw [ite_eq_right hik, zero_mul]
-        · intro k' _ hk'
-          rw [weightedLowerShift_apply]
-          have hne : k'.val ≠ j.val + 1 := by exact fun heq => hk' (Fin.ext (heq.trans (by rfl)))
-          simp [hne]
-        · simp
-      · have hjmax : j.val = N := by lia
-        have hzero (k : Fin (N + 1)) : weightedLowerShift b N k j = 0 := by
-          rw [weightedLowerShift_apply]
-          simp [show k.val ≠ j.val + 1 by lia]
-        rw [Finset.sum_eq_zero (fun k _ => by rw [hzero k, mul_zero])]
-        have hne : i.val ≠ j.val + (q + 1) := by lia
-        rw [ite_eq_right hne]
+      rw [pow_succ', Matrix.mul_apply]
+      rcases Nat.eq_zero_or_pos i.val with h0 | hpos
+      · rw [Finset.sum_eq_zero fun k _ => by simp [h0], ite_eq_right (by lia)]
+      · obtain ⟨i', hi'⟩ : ∃ i', i.val = i' + 1 := ⟨i.val - 1, by lia⟩
+        have hk : i' < N + 1 := by have := i.isLt; lia
+        rw [Finset.sum_eq_single ⟨i', hk⟩ (fun k _ hk' => by
+          simp [hi', show i' ≠ k.val from fun h => hk' (Fin.ext h.symm)]) (by simp), ih]
+        simp only [weightedLowerShift_apply, hi', ite_true]
+        by_cases h : i' = j.val + q
+        · rw [ite_eq_left h, ite_eq_left (by lia), descendingWeightProduct,
+            descendingWeightProduct, Finset.prod_range_succ', h]
+          simp [mul_comm, Nat.add_sub_add_right]
+        · rw [ite_eq_right h, ite_eq_right (by lia), mul_zero]
 
 /-- On `N + 1` levels, every weighted lower shift is nilpotent at exponent
 `N + 1`. -/

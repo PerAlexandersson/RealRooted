@@ -152,37 +152,23 @@ theorem MvUpperHalfPlaneStable.directionalPDeriv_pencil
     (c i : ℂ) * MvPolynomial.eval x (MvPolynomial.pderiv i P)
   have hq : q ≠ 0 := hP x fun i => hz (some i)
   have hratio : (d / q).im ≤ 0 := by
-    have heq : d / q = ∑ i : σ, (c i : ℂ) *
-        (MvPolynomial.eval x (MvPolynomial.pderiv i P) / q) := by
-      simp only [d]
-      rw [div_eq_mul_inv, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun _ _ => by ring
-    rw [heq, Complex.im_sum]
+    simp only [d, Finset.sum_div, Complex.im_sum, mul_div_assoc]
     exact Finset.sum_nonpos fun i _ => by
-      rw [Complex.mul_im]
-      simpa only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero] using
-        mul_nonpos_of_nonneg_of_nonpos (hc i)
-          (hP.eval_pderiv_div_eval_im_nonpos i x fun j => hz (some j))
-  have hzne : z none ≠ 0 := fun h => (ne_of_gt (hz none)) (by simpa using congrArg Complex.im h)
-  have hw : 0 < (-1 / z none).im := by
-    rw [neg_div, one_div, Complex.neg_im, Complex.inv_im]
-    exact neg_pos.mpr (div_neg_of_neg_of_pos (neg_neg_of_pos (hz none))
-      (Complex.normSq_pos.mpr hzne))
+      rw [Complex.im_ofReal_mul]
+      exact mul_nonpos_of_nonneg_of_nonpos (hc i)
+        (hP.eval_pderiv_div_eval_im_nonpos i x fun j => hz (some j))
+  have hzn : 0 < (z none).im := hz none
+  have hzne : z none ≠ 0 := fun h => hzn.ne' (by simp [h])
   simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
     MvPolynomial.eval_X, MvPolynomial.eval_rename, directionalPDeriv,
     map_sum, MvPolynomial.eval_C]
   change q + z none * d ≠ 0
   intro hzero
-  have heq : d / q = -1 / z none := by
-    apply (div_eq_iff hq).2
-    rw [div_mul_eq_mul_div]
-    apply (eq_div_iff hzne).2
-    calc
-      d * z none = z none * d := mul_comm _ _
-      _ = -q := eq_neg_of_add_eq_zero_right hzero
-      _ = -1 * q := by ring
-  rw [heq] at hratio
-  linarith
+  have heq : d / q = -(z none)⁻¹ := by
+    field_simp
+    linear_combination hzero
+  rw [heq, Complex.neg_im, Complex.inv_im, neg_div, neg_neg] at hratio
+  exact hratio.not_gt (div_pos hzn (Complex.normSq_pos.mpr hzne))
 
 /-- A nonnegative directional-derivative pencil over a real stable polynomial
 is real stable. -/

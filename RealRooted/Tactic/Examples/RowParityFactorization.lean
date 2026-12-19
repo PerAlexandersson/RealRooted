@@ -80,50 +80,37 @@ def a156308 : ℕ → ℝ[X]
 private theorem a156308_shapes (k : ℕ) :
     a156308 (2 * k) = (upper k) ^ 2 ∧
       a156308 (2 * k + 1) = (X + C 4) * (lower k) ^ 2 := by
-  induction k using Nat.strong_induction_on with
-  | ind k ih =>
-      match k with
-      | 0 =>
-          constructor
-          · norm_num [a156308, upper]
-          · rw [show a156308 1 = 4 + X from rfl, show lower 0 = 1 from rfl]
-            norm_num [map_ofNat]
-            ring
-      | 1 =>
-          constructor
-          · rw [show a156308 2 = 9 + 6 * X + X ^ 2 from rfl, show upper 1 = X + 3 from rfl]
-            ring
-          · rw [show a156308 3 =
-                (3 + X) * a156308 2 + (-3 - X) * a156308 1 + a156308 0 from rfl]
-            rw [show a156308 2 = 9 + 6 * X + X ^ 2 from rfl]
-            rw [show a156308 1 = 4 + X from rfl, show a156308 0 = 1 from rfl]
-            rw [show lower 1 = X + 2 from rfl]
-            norm_num [map_ofNat]
-            ring
-      | j + 2 =>
-          obtain ⟨he1, ho1⟩ := ih (j + 1) (by lia)
-          obtain ⟨_, ho0⟩ := ih j (by lia)
-          have hC1 := upper_succ_eq_lower_succ_add_lower (j + 1)
-          have hC0 := upper_succ_eq_lower_succ_add_lower j
-          have hB2 : lower (j + 2) = (X + 2) * lower (j + 1) - lower j := rfl
-          constructor
-          · rw [show 2 * (j + 2) = 2 * j + 4 by lia]
-            rw [show 2 * j + 4 = (2 * j + 1) + 3 by lia, a156308]
-            rw [show 2 * j + 1 + 2 = 2 * (j + 1) + 1 by lia]
-            rw [show 2 * j + 1 + 1 = 2 * (j + 1) by lia, ho1, he1, ho0, hC1, hC0, hB2]
-            norm_num [map_ofNat]
-            ring
-          · have he2 : a156308 (2 * (j + 2)) = (upper (j + 2)) ^ 2 := by
-              rw [show 2 * (j + 2) = 2 * j + 4 by lia]
-              rw [show 2 * j + 4 = (2 * j + 1) + 3 by lia, a156308]
-              rw [show 2 * j + 1 + 2 = 2 * (j + 1) + 1 by lia]
-              rw [show 2 * j + 1 + 1 = 2 * (j + 1) by lia, ho1, he1, ho0, hC1, hC0, hB2]
-              norm_num [map_ofNat]
-              ring
-            rw [show 2 * (j + 2) + 1 = 2 * (j + 1) + 3 by lia, a156308]
-            rw [show 2 * (j + 1) + 2 = 2 * (j + 2) by lia, he2, ho1, he1, hC1, hC0, hB2]
-            norm_num [map_ofNat]
-            ring
+  induction k using Nat.twoStepInduction with
+  | zero =>
+      refine ⟨by norm_num [a156308, upper], ?_⟩
+      rw [show a156308 1 = 4 + X from rfl, show lower 0 = 1 from rfl]
+      norm_num [map_ofNat]
+      ring
+  | one =>
+      refine ⟨?_, ?_⟩
+      · rw [show a156308 2 = 9 + 6 * X + X ^ 2 from rfl, show upper 1 = X + 3 from rfl]
+        ring
+      · rw [show a156308 3 = (3 + X) * a156308 2 + (-3 - X) * a156308 1 + a156308 0 from rfl,
+          show a156308 2 = 9 + 6 * X + X ^ 2 from rfl, show a156308 1 = 4 + X from rfl,
+          show a156308 0 = 1 from rfl, show lower 1 = X + 2 from rfl]
+        norm_num [map_ofNat]
+        ring
+  | more j ih0 ih1 =>
+      obtain ⟨he1, ho1⟩ := ih1
+      have hC1 := upper_succ_eq_lower_succ_add_lower (j + 1)
+      have hC0 := upper_succ_eq_lower_succ_add_lower j
+      have hB2 : lower (j + 2) = (X + 2) * lower (j + 1) - lower j := rfl
+      have he2 : a156308 (2 * (j + 2)) = (upper (j + 2)) ^ 2 := by
+        rw [show 2 * (j + 2) = (2 * j + 1) + 3 by lia, a156308,
+          show 2 * j + 1 + 2 = 2 * (j + 1) + 1 by lia,
+          show 2 * j + 1 + 1 = 2 * (j + 1) by lia, ho1, he1, ih0.2, hC1, hC0, hB2]
+        norm_num [map_ofNat]
+        ring
+      refine ⟨he2, ?_⟩
+      rw [show 2 * (j + 2) + 1 = 2 * (j + 1) + 3 by lia, a156308,
+        show 2 * (j + 1) + 2 = 2 * (j + 2) by lia, he2, ho1, he1, hC1, hC0, hB2]
+      norm_num [map_ofNat]
+      ring
 
 private theorem a156308_splits (n : ℕ) : (a156308 n).Splits := by
   apply RealRooted.splits_of_parity_factorization

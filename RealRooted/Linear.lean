@@ -339,50 +339,21 @@ by the same positive scalar, so its relative order is unchanged. -/
 lemma StrictInterl.comp_C_mul_X {f g : ℝ[X]} (h : StrictInterl f g)
     {a : ℝ} (ha : 0 < a) :
     StrictInterl (f.comp (C a * X)) (g.comp (C a * X)) := by
-  rcases h with ⟨hf, hg, ss, rs, _, _, hss_eq, hrs_eq, hcase⟩
-  have ha_ne : a ≠ 0 := ne_of_gt ha
-  have ha_unit : IsUnit a := isUnit_iff_ne_zero.mpr ha_ne
-  have hfcomp : f.comp (C a * X) ≠ 0 ∧ (f.comp (C a * X)).Splits :=
-    ⟨mt (comp_C_mul_X_eq_zero_iff (by simp [ha_ne])).mp hf.1,
-      hf.2.comp_of_natDegree_le_one (by simp [ha_ne])⟩
-  have hgcomp : g.comp (C a * X) ≠ 0 ∧ (g.comp (C a * X)).Splits :=
-    ⟨mt (comp_C_mul_X_eq_zero_iff (by simp [ha_ne])).mp hg.1,
-      hg.2.comp_of_natDegree_le_one (by simp [ha_ne])⟩
-  have hmono : ∀ {x y : ℝ}, x ≤ y → a⁻¹ * x ≤ a⁻¹ * y := by
-    exact fun {_ _} hxy => mul_le_mul_of_nonneg_left hxy (inv_nonneg.mpr ha.le)
-  have hroots_f :
-      (↑(ss.map (a⁻¹ * ·)) : Multiset ℝ) =
-        (f.comp (C a * X)).roots := by
-    change (↑ss : Multiset ℝ).map (a⁻¹ * ·) = _
-    rw [hss_eq]
-    simpa using (Polynomial.roots_comp_C_mul_X_add_C f a 0 ha_unit).symm
-  have hroots_g :
-      (↑(rs.map (a⁻¹ * ·)) : Multiset ℝ) =
-        (g.comp (C a * X)).roots := by
-    change (↑rs : Multiset ℝ).map (a⁻¹ * ·) = _
-    rw [hrs_eq]
-    simpa using (Polynomial.roots_comp_C_mul_X_add_C g a 0 ha_unit).symm
-  rcases hcase with ⟨hlen, hinterlaces⟩ | ⟨hlen, halternates⟩
-  · have hinter :
-        List.Interleaves (fun x y : ℝ => x ≤ y)
-          (ss.map (a⁻¹ * ·)) (rs.map (a⁻¹ * ·)) :=
-      (interleaves_of_listInterlaces_of_length hlen hinterlaces).map
-        (a⁻¹ * ·) @hmono
-    refine ⟨hfcomp, hgcomp,
-      ss.map (a⁻¹ * ·), rs.map (a⁻¹ * ·),
-      hinter.pairwise_left, hinter.pairwise_right, hroots_f, hroots_g,
-      Or.inl ⟨by simpa using hlen, ?_⟩⟩
-    exact listInterlaces_of_interleaves_of_length (by simpa using hlen) hinter
-  · have hinter :
-        List.Interleaves (fun x y : ℝ => x ≤ y)
-          (rs.map (a⁻¹ * ·)) (ss.map (a⁻¹ * ·)) :=
-      (interleaves_of_listAlternates_of_length hlen halternates).map
-        (a⁻¹ * ·) @hmono
-    refine ⟨hfcomp, hgcomp,
-      ss.map (a⁻¹ * ·), rs.map (a⁻¹ * ·),
-      hinter.pairwise_right, hinter.pairwise_left, hroots_f, hroots_g,
-      Or.inr ⟨by simpa using hlen, ?_⟩⟩
-    exact listAlternates_of_interleaves_of_length (by simpa using hlen) hinter
+  rcases h with ⟨hf, hg, ss, rs, hss, hrs, hss_eq, hrs_eq, hcase⟩
+  have hmono : ∀ {x y : ℝ}, x ≤ y → a⁻¹ * x ≤ a⁻¹ * y := fun hxy => by gcongr
+  have hroots : ∀ {p : ℝ[X]} {l : List ℝ}, (↑l : Multiset ℝ) = p.roots →
+      (↑(l.map (a⁻¹ * ·)) : Multiset ℝ) = (p.comp (C a * X)).roots := by
+    intro p l hl
+    rw [← Multiset.map_coe, hl]
+    simpa using (Polynomial.roots_comp_C_mul_X_add_C p a 0 (isUnit_iff_ne_zero.2 ha.ne')).symm
+  refine ⟨isRealRooted_comp_C_mul_X hf.1 hf.2 ha.ne', isRealRooted_comp_C_mul_X hg.1 hg.2 ha.ne',
+    ss.map (a⁻¹ * ·), rs.map (a⁻¹ * ·), hss.map _ fun _ _ => hmono, hrs.map _ fun _ _ => hmono,
+    hroots hss_eq, hroots hrs_eq, ?_⟩
+  rcases hcase with ⟨hlen, h⟩ | ⟨hlen, h⟩
+  · exact Or.inl ⟨by simpa using hlen, listInterlaces_of_interleaves_of_length
+      (by simpa using hlen) ((interleaves_of_listInterlaces_of_length hlen h).map _ @hmono)⟩
+  · exact Or.inr ⟨by simpa using hlen, listAlternates_of_interleaves_of_length
+      (by simpa using hlen) ((interleaves_of_listAlternates_of_length hlen h).map _ @hmono)⟩
 
 /-- Reflection through the origin reverses same-degree proper position. -/
 lemma StrictInterl.comp_neg_X_of_natDegree_eq {f g : ℝ[X]}
