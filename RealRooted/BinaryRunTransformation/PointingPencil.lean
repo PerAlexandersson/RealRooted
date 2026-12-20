@@ -189,34 +189,17 @@ theorem sourceCoefficientGeneral_binaryRunHomogenizedSource_monomial
         (∑ m ∈ Finset.range (n + 2),
           ((scalePolynomial t p).coeff m : ℂ) * Nat.choose m k *
             Nat.choose (n + 1 - m) l) := by
-  rw [sourceCoefficientGeneral_binaryRunHomogenizedSource_index]
-  calc
-    _ = ∑ m ∈ Finset.range (n + 2),
-          MvPolynomial.monomial
-            (binaryRunOutputIndex (n + 1 - k - l))
-            (((scalePolynomial t p).coeff m : ℂ) * Nat.choose m k *
-              Nat.choose (n + 1 - m) l) := by
-        apply Finset.sum_congr rfl; intro m hm
-        have hmle : m ≤ n + 1 := by
-          simp only [Finset.mem_range] at hm
-          lia
-        by_cases hkm : k ∈ Finset.range (m + 1)
-        · rw [ite_eq_left hkm]
-          by_cases hkl : l ∈ Finset.range (n + 2 - m)
-          · rw [ite_eq_left hkl]
-          · rw [ite_eq_right hkl]
-            have hlt : n + 1 - m < l := by
-              simp only [Finset.mem_range, not_lt] at hkl
-              lia
-            rw [Nat.choose_eq_zero_of_lt hlt]
-            simp
-        · rw [ite_eq_right hkm]
-          have hlt : m < k := by
-            simp only [Finset.mem_range, not_lt] at hkm
-            lia
-          rw [Nat.choose_eq_zero_of_lt hlt]
-          simp
-    _ = _ := by simp
+  rw [sourceCoefficientGeneral_binaryRunHomogenizedSource_index, map_sum]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  rw [Finset.mem_range] at hm
+  split_ifs with hk hl
+  · rfl
+  · rw [Finset.mem_range, not_lt] at hl
+    rw [Nat.choose_eq_zero_of_lt (show n + 1 - m < l by lia)]
+    simp
+  · rw [Finset.mem_range, not_lt] at hk
+    rw [Nat.choose_eq_zero_of_lt (show m < k by lia)]
+    simp
 
 theorem binaryRunHomogenizedSource_diagonal_scalar
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) (t : ℝ)

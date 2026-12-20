@@ -249,37 +249,15 @@ theorem snakeCoverEdge_takePrefix_succ_shift_iff
         (a + 2 * (w.length - (last + 1)))
         (b + 2 * (w.length - (last + 1))) = true ↔
       snakeCoverEdge (w.takePrefix (last + 1)) a b = true := by
-  let m := w.length - (last + 1)
-  have hprefix_len : (w.takePrefix (last + 1)).length = last + 1 :=
-    hlast.takePrefix_succ_length
-  have hlast_lt : last < w.length := hlast.index_lt_length
-  change snakeCoverEdge w (a + 2 * m) (b + 2 * m) = true ↔
-    snakeCoverEdge (w.takePrefix (last + 1)) a b = true
+  have hlast_lt := hlast.index_lt_length
+  have hbound : b + 2 * (w.length - (last + 1)) < snakeCodeBound w ↔
+      b < snakeCodeBound (w.takePrefix (last + 1)) := by
+    rw [snakeCodeBound, snakeCodeBound, hlast.takePrefix_succ_length]
+    lia
   rw [snakeCoverEdge, snakeCoverEdge]
   simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
-  rw [show snakeCrossCoverEdge w (a + 2 * m) (b + 2 * m) = true ↔
-      snakeCrossCoverEdge (w.takePrefix (last + 1)) a b = true by
-    dsimp [m]
-    exact snakeCrossCoverEdge_takePrefix_succ_shift_iff hlast]
-  constructor
-  · rintro (⟨hstep, hbound⟩ | hcross)
-    · left
-      constructor
-      · lia
-      · have hbound0 : b + 2 * m < 2 * (w.length + 1) := by simpa [snakeCodeBound] using hbound
-        rw [snakeCodeBound, hprefix_len]
-        dsimp [m] at hbound0
-        lia
-    · exact Or.inr hcross
-  · rintro (⟨hstep, hbound⟩ | hcross)
-    · left
-      constructor
-      · lia
-      · have hbound0 : b < 2 * (last + 1 + 1) := by simpa [snakeCodeBound, hprefix_len] using hbound
-        rw [snakeCodeBound]
-        dsimp [m]
-        lia
-    · exact Or.inr hcross
+  rw [snakeCrossCoverEdge_takePrefix_succ_shift_iff hlast, hbound]
+  exact or_congr_left (and_congr_left' ⟨fun h => by lia, fun h => by lia⟩)
 
 /-- Every cover edge strictly increases the numeric code. -/
 theorem snakeCoverEdge_lt {w : SnakeWord} {a b : ℕ}

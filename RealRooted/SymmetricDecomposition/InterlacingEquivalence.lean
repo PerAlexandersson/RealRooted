@@ -314,32 +314,18 @@ private theorem strictInterl_b_component_of_strictInterl_left_top
     (ha_top : a.natDegree = d)
     (hap : StrictInterl a p) :
     StrictInterl b a := by
-  have hp_eq : p = a + X * b := hid.1
-  have hXb_case :
-      (X * b).natDegree = d ∨ (X * b).natDegree + 1 = d :=
-    natDegree_X_mul_component_eq_or_succ_of_strictInterl_left_top
-      hd hp_eq ha_nonneg hb_nonneg ha_top hb0 hap
-  rcases hXb_case with hXb_top | hXb_gap
+  rcases natDegree_X_mul_component_eq_or_succ_of_strictInterl_left_top
+      hd hid.1 ha_nonneg hb_nonneg ha_top hb0 hap with hXb_top | hXb_gap
   · exact
       strictInterl_b_component_of_strictInterl_left_top_of_sameDegree
         hid ha_nonneg hb_nonneg ha0 hb0 ha_top hXb_top hap
-  · exfalso
-    have hall_aXb : AllComboRealRooted a (X * b) :=
-      allComboRealRooted_addend_of_strictInterl_left hp_eq hap
-    have hXb_rr : ((X * b) ≠ 0 ∧ (X * b).Splits) :=
-      ⟨mul_ne_zero X_ne_zero hb0, hall_aXb.right_splits⟩
-    have hall_Xba : AllComboRealRooted (X * b) a := by
-      intro α β
-      simpa [add_comm, add_left_comm, add_assoc] using hall_aXb β α
-    have hstrictInterl_or : StrictInterl (X * b) a ∨ StrictInterl a (X * b) := by
-      have hdeg : (X * b).natDegree + 1 = a.natDegree := by lia
-      exact
-        strictInterl_of_allComboRealRooted
-          hXb_rr.1 hXb_rr.2 hap.1.1 hap.1.2 hall_Xba (Or.inl hdeg)
-    have hbad : StrictInterl a (X * b) :=
-      strictInterl_X_mul_component_of_strictInterl_or hid ha_nonneg ha0 ha_top hstrictInterl_or
-    have hbound : a.natDegree ≤ (X * b).natDegree := hbad.natDegree_le
-    lia
+  · have hall_aXb := allComboRealRooted_addend_of_strictInterl_left hid.1 hap
+    have hbad := strictInterl_X_mul_component_of_strictInterl_or hid ha_nonneg ha0 ha_top
+      (strictInterl_of_allComboRealRooted (mul_ne_zero X_ne_zero hb0) hall_aXb.right_splits
+        hap.1.1 hap.1.2 (by
+          intro α β
+          simpa [add_comm, add_left_comm, add_assoc] using hall_aXb β α) (Or.inl (by lia)))
+    exact absurd hbad.natDegree_le (by lia)
 
 private theorem strictInterl_b_component_of_strictInterl_right_top
     {d : ℕ} {p a b : ℝ[X]}
