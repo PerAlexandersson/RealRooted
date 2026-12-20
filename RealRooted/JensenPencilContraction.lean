@@ -235,34 +235,22 @@ theorem Compatible.schurSzegoComp_jensenPencil
     (hcompat : Compatible A (X * B)) :
     Compatible (schurSzegoComp d A p) (X * schurSzegoComp d B p) := by
   have hB : IsPFPolynomial B := isPFPolynomial_of_X_mul hXB
-  by_cases hA0 : A = 0
-  · subst A
-    simp only [schurSzegoComp_zero_left]
-    apply Compatible.zero_left_of_eq_zero_or_splits
-    exact (hB.schurSzegoComp hp hBdeg hpdeg).X_mul.eq_zero_or_splits
-  by_cases hB0 : B = 0
-  · subst B
-    simp only [schurSzegoComp_zero_left, mul_zero]
-    apply Compatible.zero_right_of_eq_zero_or_splits
-    exact (hA.schurSzegoComp hp hAdeg hpdeg).eq_zero_or_splits
-  by_cases hp0 : p = 0
-  · subst p
-    simpa using
-      (Compatible.zero_left_of_eq_zero_or_splits (p := (0 : ℝ[X]))
-        (Or.inl rfl))
-  apply compatible_jensen_output_of_translate_core hA hB hp
-    hAdeg hBdeg hpdeg
-  intro eps heps
+  obtain rfl | hA0 := eq_or_ne A 0
+  · simpa only [schurSzegoComp_zero_left] using Compatible.zero_left_of_eq_zero_or_splits
+      (hB.schurSzegoComp hp hBdeg hpdeg).X_mul.eq_zero_or_splits
+  obtain rfl | hB0 := eq_or_ne B 0
+  · simpa only [schurSzegoComp_zero_left, mul_zero] using
+      Compatible.zero_right_of_eq_zero_or_splits
+      (hA.schurSzegoComp hp hAdeg hpdeg).eq_zero_or_splits
+  obtain rfl | hp0 := eq_or_ne p 0
+  · simpa using Compatible.zero_left_of_eq_zero_or_splits (p := (0 : ℝ[X])) (Or.inl rfl)
+  refine compatible_jensen_output_of_translate_core hA hB hp hAdeg hBdeg hpdeg fun heps => ?_
   have hTA := hA.comp_X_add_C_and_coeff_zero_pos hA0 heps
   have hTB := hB.comp_X_add_C_and_coeff_zero_pos hB0 heps
   have hTp := hp.comp_X_add_C_and_coeff_zero_pos hp0 heps
-  apply compatible_schurSzego_jensen_of_pos_coeff_zero hTA.1 hTB.1 hTp.1
-  · simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C] using hAdeg
-  · simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C] using hBdeg
-  · simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C] using hpdeg
-  · exact hTA.2
-  · exact hTB.2
-  · exact hTp.2
-  · exact compatible_jensen_translate hA hB hA0 hB0 hcompat heps
+  have hd {q : ℝ[X]} (hq : q.natDegree ≤ d) (e : ℝ) : (q.comp (X + C e)).natDegree ≤ d := by
+    simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C] using hq
+  exact compatible_schurSzego_jensen_of_pos_coeff_zero hTA.1 hTB.1 hTp.1 (hd hAdeg _) (hd hBdeg _)
+    (hd hpdeg _) hTA.2 hTB.2 hTp.2 (compatible_jensen_translate hA hB hA0 hB0 hcompat heps)
 
 end RealRooted

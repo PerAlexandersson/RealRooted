@@ -183,11 +183,9 @@ theorem X_mul_sum_diag_mul_eq (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (hS : ∀ i, S i + PowerSeries.X * ∑ j, hessenbergEmbed (A i j - A j j) * S j = S 0) :
     PowerSeries.X * ∑ j, hessenbergEmbed (A j j) * S j =
       S 0 * (hessenbergCoeffs (hessenbergDet A) - 1) := by
-  set L : Matrix (Fin (n + 1)) (Fin (n + 1)) (PowerSeries ℝ[X]) :=
-    Matrix.of fun i j => hessenbergEmbed (A i j - A j j) with hL
+  set L : Matrix _ _ (PowerSeries ℝ[X]) := .of fun i j => hessenbergEmbed (A i j - A j j) with hL
   set c : Fin (n + 1) → PowerSeries ℝ[X] := fun j => hessenbergEmbed (A j j) with hc
-  set B : Matrix (Fin (n + 1)) (Fin (n + 1)) (PowerSeries ℝ[X]) :=
-    1 + (PowerSeries.X : PowerSeries ℝ[X]) • L with hBdef
+  set B : Matrix _ _ (PowerSeries ℝ[X]) := 1 + (PowerSeries.X : PowerSeries ℝ[X]) • L with hBdef
   have hLlow : ∀ i j, i ≤ j → L i j = 0 := fun i j hij => by simp [hL, hrow hij]
   have hB : B.det = 1 := det_one_add_smul_of_lower _ L hLlow
   have hdet : hessenbergCoeffs (hessenbergDet A) =
@@ -197,24 +195,15 @@ theorem X_mul_sum_diag_mul_eq (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
       simp only [hc, hL, Matrix.map_apply, Matrix.of_apply, ← map_add]
       congr 1
       ring
-  have hmul : B *ᵥ S = fun _ => S 0 := by
-    rw [hBdef, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
-    funext i
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    exact hS i
   have hsol : S = S 0 • (B⁻¹ *ᵥ fun _ => 1) := by
-    have hinv := Matrix.nonsing_inv_mul B (by rw [hB]; exact isUnit_one)
-    have hconst : (fun _ : Fin (n + 1) => S 0) = S 0 • fun _ => (1 : PowerSeries ℝ[X]) := by
-      funext j; simp
-    calc S = (B⁻¹ * B) *ᵥ S := by rw [hinv, Matrix.one_mulVec]
-      _ = B⁻¹ *ᵥ (B *ᵥ S) := by rw [Matrix.mulVec_mulVec]
-      _ = B⁻¹ *ᵥ (S 0 • fun _ => 1) := by rw [hmul, hconst]
-      _ = S 0 • (B⁻¹ *ᵥ fun _ => 1) := by rw [Matrix.mulVec_smul]
-  have hsum : ∑ j, hessenbergEmbed (A j j) * S j = S 0 * (c ⬝ᵥ (B⁻¹ *ᵥ fun _ => 1)) := by
-    have h2 := congrArg (fun v => c ⬝ᵥ v) hsol
-    simp only [dotProduct_smul, smul_eq_mul] at h2
-    rw [show ∑ j, hessenbergEmbed (A j j) * S j = c ⬝ᵥ S from rfl, h2, mul_comm]
-  rw [hsum, hdet]
+    have hmul : B *ᵥ S = S 0 • fun _ => 1 := by
+      rw [hBdef, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
+      exact funext fun i => (hS i).trans (mul_one _).symm
+    rw [← Matrix.mulVec_smul, ← hmul, Matrix.mulVec_mulVec,
+      Matrix.nonsing_inv_mul B (by rw [hB]; exact isUnit_one), Matrix.one_mulVec]
+  have h2 := congrArg (c ⬝ᵥ ·) hsol
+  simp only [dotProduct_smul, smul_eq_mul] at h2
+  rw [show ∑ j, hessenbergEmbed (A j j) * S j = c ⬝ᵥ S from rfl, h2, hdet]
   ring
 
 /-- **Generating function of the signed vector.** For a matrix whose entries satisfy

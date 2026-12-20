@@ -93,40 +93,17 @@ theorem arrowWalk_comp_inj_of_isAcyclic (hacyc : @Quiver.IsAcyclic V ⟨Q⟩) {s
     {p₁ q₁ : ArrowWalk Q s v} {p₂ q₂ : ArrowWalk Q v t}
     (h : p₁.comp p₂ = q₁.comp q₂) : p₁ = q₁ ∧ p₂ = q₂ := by
   let _ : _root_.Quiver V := ⟨Q⟩
-  have hlen : p₁.length = q₁.length := by
-    by_contra hne
-    wlog hlt : p₁.length < q₁.length generalizing p₁ q₁ p₂ q₂
-    · exact this h.symm (Ne.symm hne) (Nat.lt_of_le_of_ne (Nat.not_lt.mp hlt) (Ne.symm hne))
-    have hnd := @Quiver.IsAcyclic.vertices_nodup V ⟨Q⟩ hacyc s t (q₁.comp q₂)
-    have hlt_v : p₁.length < (q₁.comp q₂).vertices.length := by rw [← h]; simp
-    have hget₁' : (q₁.comp q₂).vertices[p₁.length]'hlt_v = v := by
-      simpa [h] using (by simp : (p₁.comp p₂).vertices[p₁.length]'(by simp) = v)
-    have hinj := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨p₁.length, hlt_v⟩)
-      (a₂ := ⟨q₁.length, by simp⟩) (hget₁'.trans (by simp))
-    exact hlt.ne (congrArg Fin.val hinj)
-  have hlen₂ : @_root_.Quiver.Path.length V ⟨Q⟩ v t p₂ =
-      @_root_.Quiver.Path.length V ⟨Q⟩ v t q₂ := by
-    have hlen₁ : @_root_.Quiver.Path.length V ⟨Q⟩ s v p₁ =
-      @_root_.Quiver.Path.length V ⟨Q⟩ s v q₁ := hlen
-    have htot := (@_root_.Quiver.Path.length_comp V ⟨Q⟩ s v p₁ t p₂).symm.trans
-      ((congrArg (@_root_.Quiver.Path.length V ⟨Q⟩ s t) h).trans
-        (@_root_.Quiver.Path.length_comp V ⟨Q⟩ s v q₁ t q₂))
-    lia
-  induction p₂ with
-  | nil =>
-    obtain rfl := _root_.Quiver.Path.eq_nil_of_length_zero q₂ hlen₂.symm
-    exact ⟨h, rfl⟩
-  | @cons x y p₂' e ih =>
-    cases q₂ with
-    | nil => simp at hlen₂
-    | @cons x' _ q₂' e' =>
-      have hcons : (p₁.comp p₂').cons e = (q₁.comp q₂').cons e' := h
-      obtain rfl : x = x' := _root_.Quiver.Path.obj_eq_of_cons_eq_cons hcons
-      obtain ⟨hcomp', he'⟩ := (_root_.Quiver.Path.cons.inj hcons).2
-      obtain rfl : e = e' := eq_of_heq he'
-      simp only [_root_.Quiver.Path.length_cons] at hlen₂
-      obtain ⟨rfl, rfl⟩ := ih (eq_of_heq hcomp') (by lia)
-      exact ⟨rfl, rfl⟩
+  refine (_root_.Quiver.Path.comp_inj' ?_).1 h
+  by_contra hne
+  wlog hlt : p₁.length < q₁.length generalizing p₁ q₁ p₂ q₂
+  · exact this h.symm (Ne.symm hne) (Nat.lt_of_le_of_ne (Nat.not_lt.mp hlt) (Ne.symm hne))
+  have hnd := @Quiver.IsAcyclic.vertices_nodup V ⟨Q⟩ hacyc s t (q₁.comp q₂)
+  have hlt_v : p₁.length < (q₁.comp q₂).vertices.length := by rw [← h]; simp
+  have hget₁' : (q₁.comp q₂).vertices[p₁.length]'hlt_v = v := by
+    simpa [h] using (by simp : (p₁.comp p₂).vertices[p₁.length]'(by simp) = v)
+  have hinj := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨p₁.length, hlt_v⟩)
+    (a₂ := ⟨q₁.length, by simp⟩) (hget₁'.trans (by simp))
+  exact hlt.ne (congrArg Fin.val hinj)
 
 /-- splitPrefix; adapted from `PaperLib.Combinatorics.Network.GesselViennot`. -/
 noncomputable def splitPrefix {s t v : V} (p : ArrowWalk Q s t) (hv : v ∈ p.vertices) :

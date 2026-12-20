@@ -109,9 +109,8 @@ private theorem coeff_binomial_product (m : ℕ) :
   have he (k : ℕ) :
       ((C X * X - 1 : Polynomial ℝ[X]) ^ m).coeff k =
         X ^ k * C ((-1 : ℝ) ^ (m - k)) * (m.choose k : ℝ[X]) := by
-    have h : (C X * X - 1 : Polynomial ℝ[X]) ^ m =
-        ((X + C (-1 : ℝ[X])) ^ m).comp (C X * X) := by simp [sub_eq_add_neg]
-    rw [h, comp_C_mul_X_coeff, coeff_X_add_C_pow]
+    rw [show (C X * X - 1 : Polynomial ℝ[X]) ^ m = ((X + C (-1 : ℝ[X])) ^ m).comp (C X * X) by
+      simp [sub_eq_add_neg], comp_C_mul_X_coeff, coeff_X_add_C_pow]
     simp only [map_pow, map_neg, map_one]
     ring
   rw [mul_pow, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -126,21 +125,12 @@ private theorem coeff_binomial_product (m : ℕ) :
     show m - (m - k) = k by lia, he k,
     add_comm (C X) X, coeff_X_add_C_pow, Nat.choose_symm hkm,
     show m - (m - k) = k by lia]
-  have hpow : (-(X ^ 2) : ℝ[X]) ^ k = C ((-1 : ℝ) ^ k) * X ^ (2 * k) := by
-    simp only [map_pow, map_neg, map_one]
-    rw [neg_pow, pow_mul]
-  have hsign : (-1 : ℝ) ^ m * (-1) ^ k = (-1) ^ (m - k) := by
-    have hm : (-1 : ℝ) ^ m = (-1) ^ (m - k) * (-1) ^ k := by rw [← pow_add, Nat.sub_add_cancel hkm]
-    rw [hm, mul_assoc, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, mul_one]
-  simp only [mul_comp, C_comp, pow_comp, X_comp, narayanaTransformCoeff,
-    zero_add, add_zero, Nat.choose_self, Nat.cast_one, div_one]
-  rw [hpow]
-  simp only [map_mul]
-  have hc := congrArg (C : ℝ →+* ℝ[X]) hsign
-  simp only [map_mul] at hc
-  simp only [C_eq_natCast]
-  rw [pow_mul, pow_two, ← hc]
-  ring
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hkm
+  simp only [Nat.add_sub_cancel_left, mul_comp, pow_comp, X_comp, natCast_comp,
+    narayanaTransformCoeff, zero_add, add_zero, Nat.choose_self, Nat.cast_one, div_one,
+    map_mul, map_pow, map_neg, map_one, C_eq_natCast]
+  have h : (-1 : ℝ[X]) ^ k * (-1) ^ k = 1 := by rw [← mul_pow]; simp
+  linear_combination (-(((k + d).choose k : ℝ[X]) ^ 2) * X ^ (2 * k) * (-1) ^ d) * h
 
 private def joukowskiPolynomial (n : ℕ) (B : ℝ[X]) : MvPolynomial (Option Unit) ℝ :=
   ∑ j ∈ range (n / 2 + 1),

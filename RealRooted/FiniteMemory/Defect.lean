@@ -198,35 +198,19 @@ theorem SharpResidueMinimizers.exists_exact_minimizer
       ∀ v, IsLagWord r active v → wordLag v = n → K (n % q) ≤ wordCost δ v := by
   let a : Fin p := ⟨n % p, Nat.mod_lt n h.p_pos⟩
   let b := h.bridge a
-  have ha_mod : Nat.ModEq p a.1 n := by simp only [a, Nat.ModEq, Nat.mod_mod]
-  have hb_mod : Nat.ModEq p (wordLag b) n := (h.congruent a).trans ha_mod
-  have hb_lt : wordLag b < n + p := by
-    have hsharp := h.sharp a
-    dsimp only [b] at hsharp ⊢
-    lia
-  have hb_le : wordLag b ≤ n := hb_mod.le_of_lt_add hb_lt
+  have hb_mod : Nat.ModEq p (wordLag b) n := (h.congruent a).trans (Nat.mod_modEq n p)
+  have hb_le : wordLag b ≤ n := hb_mod.le_of_lt_add (by have := h.sharp a; lia)
   obtain ⟨t, ht⟩ := (Nat.modEq_iff_exists_eq_add hb_le).mp hb_mod
-  let w := b ++ List.replicate t p
-  have hw_lag : wordLag w = n := by
-    simp only [w, wordLag, List.sum_append, List.sum_replicate]
-    calc
-      b.sum + t * p = b.sum + p * t := by rw [mul_comm t p]
-      _ = n := ht.symm
-  have hw_valid : IsLagWord r active w := by
-    intro l hl
-    simp only [w, List.mem_append, List.mem_replicate] at hl
+  refine ⟨b ++ List.replicate t p, fun l hl => ?_, ?_, ?_, fun v hv hv_lag => ?_⟩
+  · simp only [List.mem_append, List.mem_replicate] at hl
     rcases hl with hl | ⟨_, rfl⟩
-    · exact h.valid a l hl
-    · exact ⟨h.critical_active, h.p_pos, h.critical_le⟩
-  have hb_mod_q : wordLag b % q = n % q := hb_mod.of_dvd h.q_dvd_p
-  have hw_cost : wordCost δ w = K (n % q) := by
-    simp only [w, wordCost, List.map_append, List.sum_append, List.map_replicate,
+    exacts [h.valid a l hl, ⟨h.critical_active, h.p_pos, h.critical_le⟩]
+  · simp only [wordLag, List.sum_append, List.sum_replicate, smul_eq_mul] at ht ⊢
+    lia
+  · simp only [wordCost, List.map_append, List.sum_append, List.map_replicate,
       List.sum_replicate, h.critical_cost, nsmul_zero, add_zero]
-    change wordCost δ b = K (n % q)
-    rw [h.realizes a, hb_mod_q]
-  refine ⟨w, hw_valid, hw_lag, hw_cost, ?_⟩
-  intro v hv hv_lag
-  simpa only [hv_lag] using h.minimal v hv
+    exact (h.realizes a).trans (congrArg K (hb_mod.of_dvd h.q_dvd_p))
+  · simpa only [hv_lag] using h.minimal v hv
 
 /-- The active lags of zero defect. -/
 def criticalLags (active : Set ℕ) (δ : ℕ → ℕ) : Set ℕ :=

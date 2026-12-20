@@ -66,30 +66,13 @@ theorem chainPolynomial_toeplitz_eq_compositionRow
   apply congrArg (X * ·)
   rw [← Fin.sum_univ_eq_sum_range]
   symm
-  exact Fintype.sum_equiv Fin.revPerm
-    (fun j =>
-      C (PowerSeries.coeff (j + 1) (positivePartSeries a)) *
-        chainPolynomial A (m - j))
-    (fun k =>
-      C (A (m + 1) k) * chainPolynomial A k)
-    (fun j => by
-      simp only [coeff_positivePartSeries_of_pos a (Nat.succ_pos _),
-        Fin.revPerm_apply, A, toeplitz_apply]
-      rw [ite_eq_left (by lia)]
-      have hsum := j.add_rev_cast
-      have harg : m + 1 - (j.rev : ℕ) = (j : ℕ) + 1 := by
-        calc
-          m + 1 - (j.rev : ℕ) =
-              ((j : ℕ) + (j.rev : ℕ)) + 1 - (j.rev : ℕ) := by rw [hsum]
-          _ = ((j : ℕ) + 1) + (j.rev : ℕ) - (j.rev : ℕ) := by
-            rw [Nat.add_assoc, Nat.add_comm (j.rev : ℕ) 1, ← Nat.add_assoc]
-          _ = (j : ℕ) + 1 := Nat.add_sub_cancel_right _ _
-      have hindex : m - (j : ℕ) = (j.rev : ℕ) := by
-        calc
-          m - (j : ℕ) =
-              ((j : ℕ) + (j.rev : ℕ)) - (j : ℕ) := by rw [hsum]
-          _ = (j.rev : ℕ) := Nat.add_sub_cancel_left _ _
-      rw [harg, hindex])
+  refine Fintype.sum_equiv Fin.revPerm _ _ fun j ↦ ?_
+  simp only [coeff_positivePartSeries_of_pos a (Nat.succ_pos _), Fin.revPerm_apply, A,
+    toeplitz_apply]
+  rw [ite_eq_left (by lia)]
+  have := j.isLt
+  rw [show m + 1 - (j.rev : ℕ) = j + 1 by simp only [Fin.val_rev]; lia,
+    show m - (j : ℕ) = j.rev by simp only [Fin.val_rev]; lia]
 
 /-- Positive-order composition rows of a PF sequence with positive zeroth
 entry are PF polynomials. -/

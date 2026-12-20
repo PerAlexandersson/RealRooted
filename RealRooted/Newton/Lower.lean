@@ -88,34 +88,23 @@ private theorem binomialMean_prefix_mul_le_sq (t : Multiset ℝ) {a : ℝ} (ha :
     exact fun k hk _ _ => elementaryMean_mul_le_sq t hk
   | succ s ih =>
     intro k hk hkN hkn
-    by_cases hk1 : k = 1
-    · subst k
+    rcases Nat.lt_or_ge k 2 with hk2 | hk2
+    · obtain rfl : k = 1 := by lia
       have h := ih 1 (by lia) hkN hkn
-      simp only [Nat.sub_self, binomialMean_zero, one_mul] at h
-      rw [binomialMean_succ t a s (by lia : 2 ≠ 0),
-        binomialMean_succ t a s (by lia : 1 ≠ 0)]
-      simp only [Nat.sub_self, binomialMean_zero, one_mul, Nat.reduceSub,
-        mul_one]
       have hn := binomialMean_nonneg t ha hE s hkN
+      rw [binomialMean_succ t a s (by lia : 2 ≠ 0), binomialMean_succ t a s (by lia : 1 ≠ 0)]
+      simp only [Nat.sub_self, binomialMean_zero, one_mul, Nat.reduceSub, mul_one] at h ⊢
       nlinarith [mul_nonneg ha hn, sq_nonneg a]
-    · have hcross : binomialMean t a s (k - 2) * binomialMean t a s (k + 1) ≤
-          binomialMean t a s (k - 1) * binomialMean t a s k := by
-        have h := mul_le_of_logConcave (M := binomialMean t a s)
-          (l := k - 1) (k := k + 1) (by lia) (by lia)
-          (fun q _ hq ↦ binomialMean_nonneg t ha hE s (by lia))
-          (fun q hq hq' ↦ ih q (by lia) (by lia) (by lia))
-          (fun q hq hq' hp h0 h1 ↦ binomialMean_eq_zero_of_adj_eq_zero t ha hE
-            (by lia) (by lia) hp h0 h1 (by lia) (by lia))
-          (Or.inr (Or.inl (binomialMean_nonneg t ha hE s (k := k - 1 - 1) (by lia))))
-        simpa only [Nat.sub_sub, Nat.add_sub_cancel, show 1 + 1 = 2 by rfl] using h
-      rw [binomialMean_succ t a s (by lia : k - 1 ≠ 0),
-        binomialMean_succ t a s (by lia : k + 1 ≠ 0),
-        binomialMean_succ t a s (by lia : k ≠ 0), Nat.add_sub_cancel,
-        show k - 1 - 1 = k - 2 by lia]
-      exact linear_convolution_mul_le_sq ha
-        (by simpa only [show k - 1 - 1 = k - 2 by lia,
-          Nat.sub_add_cancel (by lia : 1 ≤ k)] using ih (k - 1) (by lia) (by lia) (by lia))
-        (ih k hk hkN hkn) hcross
+    · obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by lia⟩
+      have hcross := mul_le_of_logConcave (M := binomialMean t a s) (l := j + 1) (k := j + 3)
+        (by lia) (by lia) (fun q _ hq ↦ binomialMean_nonneg t ha hE s (by lia))
+        (fun q hq hq' ↦ ih q (by lia) (by lia) (by lia))
+        (fun q hq hq' hp h0 h1 ↦ binomialMean_eq_zero_of_adj_eq_zero t ha hE
+          (by lia) (by lia) hp h0 h1 (by lia) (by lia))
+        (Or.inr (Or.inl (binomialMean_nonneg t ha hE s (by lia))))
+      simp only [binomialMean_succ t a s (Nat.succ_ne_zero _), Nat.reduceSubDiff]
+      exact linear_convolution_mul_le_sq ha (ih (j + 1) (by lia) (by lia) (by lia))
+        (ih (j + 2) hk hkN hkn) hcross
 
 /-- Under the paper's prefix sign assumptions, the lower-index binomial
 inequalities hold as well as the unrestricted inequalities above the order. -/

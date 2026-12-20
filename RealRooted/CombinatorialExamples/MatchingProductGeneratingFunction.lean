@@ -95,39 +95,17 @@ theorem coeff_coeff_kernel_pow (p m k : ℕ) :
       if k ≤ m then (p.choose k : K) * (p.choose (m - k) : K) else 0 := by
   classical
   rw [kernel_pow, map_sum, Polynomial.finsetSum_coeff]
-  have hterm (j : ℕ) :
-      (coeff m (C (Polynomial.X ^ j * (p.choose j : Polynomial K)) *
-        X ^ j * (1 + X) ^ p)).coeff k =
-      if k = j then
-        if k ≤ m then (p.choose k : K) * (p.choose (m - k) : K) else 0
-      else 0 := by
-    rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul']
-    by_cases hj : j ≤ m
-    · rw [ite_eq_left hj, coeff_one_add_X_pow]
-      have he : Polynomial.X ^ j * (p.choose j : Polynomial K) *
-          (p.choose (m - j) : Polynomial K) =
-          Polynomial.C ((p.choose j : K) * (p.choose (m - j) : K)) * Polynomial.X ^ j := by
-        simp only [map_mul, map_natCast]
-        ring
-      rw [he, Polynomial.coeff_C_mul_X_pow]
-      by_cases hkj : k = j
-      · subst k
-        simp only [ite_true, ite_eq_left hj]
-      · simp only [ite_eq_right hkj]
-    · rw [ite_eq_right hj, mul_zero, Polynomial.coeff_zero]
-      by_cases hkj : k = j
-      · subst k
-        simp only [ite_true, ite_eq_right hj]
-      · simp only [ite_eq_right hkj]
-  simp_rw [hterm]
-  rw [Finset.sum_ite_eq]
-  split_ifs with hk hm hm
-  · rfl
-  · rfl
-  · rw [Finset.mem_range] at hk
-    rw [Nat.choose_eq_zero_of_lt (by lia : p < k)]
-    simp
-  · rfl
+  simp only [mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_one_add_X_pow]
+  rw [Finset.sum_eq_single k]
+  · by_cases h : k ≤ m <;> simp [h, Polynomial.coeff_X_pow_mul']
+  · intro x _ hx
+    split_ifs
+    · rw [← Nat.cast_mul, Polynomial.coeff_X_pow_mul', Polynomial.coeff_natCast_ite]
+      split_ifs <;> first | rfl | exact Nat.cast_zero | (exfalso; lia)
+    · simp
+  · intro hk
+    rw [Finset.mem_range] at hk
+    simp [Nat.choose_eq_zero_of_lt (by lia : p < k)]
 
 /-- The coefficient formula for the unique quadratic Narayana series. -/
 theorem coeff_coeff_of_quadratic {G : PowerSeries (Polynomial K)}

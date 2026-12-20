@@ -305,35 +305,17 @@ lemma Polynomial.wronskian_at_root_pos_of_interlacing {n : ℕ}
     (k : Fin n) :
     0 < q.derivative.eval (r k) * p.eval (r k) := by
   obtain ⟨hp_nodup, _⟩ := h.roots_nodup
-  have hp_splits := h.1.2
-  obtain ⟨s, hs_mono, hs_roots⟩ := exists_strictMono_roots hp_splits hp_deg hp_nodup
-  obtain ⟨c₁, hc₁⟩ :
-      ∃ c₁ : ℝ, 0 < c₁ ∧ p = C c₁ * ∏ j : Fin n, (X - C (s j)) :=
-    ⟨p.leadingCoeff, hp_pos,
-      splits_eq_C_mul_prod (leadingCoeff_ne_zero.mp hp_pos.ne')
-        hp_deg s hs_roots hs_mono.injective⟩
-  obtain ⟨c₂, hc₂⟩ :
-      ∃ c₂ : ℝ, 0 < c₂ ∧ q = C c₂ * ∏ j : Fin n, (X - C (r j)) :=
-    ⟨q.leadingCoeff, hq_pos,
-      splits_eq_C_mul_prod (leadingCoeff_ne_zero.mp hq_pos.ne')
-        hq_deg r hr_roots hr_sorted.injective⟩
-  have h_eval : q.derivative.eval (r k) * p.eval (r k) = c₂ * c₁ * (∏ j : Fin n,
-    (r k - s j)) * (∏ j ∈ Finset.univ.erase k, (r k - r j)) := by
-    rw [hc₂.2, hc₁.2]
-    simp only [Finset.prod_eq_prod_sdiff_singleton_mul (Finset.mem_univ k),
-      derivative_mul, derivative_C, zero_mul, derivative_sub, derivative_X, sub_zero,
-      mul_one, zero_add, eval_mul, eval_C, eval_add, eval_sub, eval_X, sub_self,
-      mul_zero, eval_prod, Finset.sdiff_singleton_eq_erase]
-    ring
-  have h_prod :
-      0 < (∏ j : Fin n, (r k - s j)) * (∏ j ∈ Finset.univ.erase k, (r k - r j)) := by
-    have h_interlacing :=
-      StrictInterlSameDegree.interlacing_fin h hq_deg s hs_roots hs_mono r
-        hr_roots hr_sorted
-    exact StrictMono.prod_sub_mul_prod_sub_pos_of_interlacing s r hr_sorted
-      h_interlacing.1 h_interlacing.2 k
-  rw [h_eval, mul_assoc]
-  simp_all
+  obtain ⟨s, hs_mono, hs_roots⟩ := exists_strictMono_roots h.1.2 hp_deg hp_nodup
+  have hc₁ := splits_eq_C_mul_prod (leadingCoeff_ne_zero.mp hp_pos.ne') hp_deg s hs_roots
+    hs_mono.injective
+  have hc₂ := splits_eq_C_mul_prod (leadingCoeff_ne_zero.mp hq_pos.ne') hq_deg r hr_roots
+    hr_sorted.injective
+  have hint := StrictInterlSameDegree.interlacing_fin h hq_deg s hs_roots hs_mono r hr_roots
+    hr_sorted
+  have hprod := StrictMono.prod_sub_mul_prod_sub_pos_of_interlacing s r hr_sorted hint.1 hint.2 k
+  rw [hc₂, eval_derivative_C_mul_prod_X_sub_C_univ_at_root, hc₁]
+  simp only [eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+  nlinarith [mul_pos (mul_pos hq_pos hp_pos) hprod]
 
 /-- At every root of the left polynomial in a strict same-degree interleaving,
 the derivative of the left polynomial and the value of the right polynomial
