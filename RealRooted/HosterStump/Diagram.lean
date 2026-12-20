@@ -187,45 +187,22 @@ private lemma splits_two_mul_X : (2 * X : ℝ[X]).Splits :=
   (isRealRooted_of_degree_one (p := 2 * X) (by compute_degree!)).2
 
 /-- The diagram `D_2({0})`, the paper's `D_2({1})`, is an interlacing diagram. -/
-theorem isInterlacingDiagram_two_range_one : IsInterlacingDiagram 2 (Finset.range 1) where
-  top_row i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e1_top0, e1_top1, e1_top2] <;>
-      first | exact interl_zero_left _ | exact interl_zero_right _
-  mid_row i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e1_mid0, e1_mid1, e1_mid2] <;>
-      first | exact interl_one_X | exact interl_X_X
-  bot_row i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e1_bot0, e1_bot1, e1_bot2] <;>
-      first | exact interl_zero_left _ | exact interl_X_X
-  top_mid i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e1_top0, e1_top1, e1_top2, e1_mid0, e1_mid1, e1_mid2] <;>
-      first | exact interl_one_one | exact interl_one_X | exact interl_zero_left _
-  mid_bot i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e1_mid0, e1_mid1, e1_mid2, e1_bot0, e1_bot1, e1_bot2] <;>
-      first | exact interl_one_X | exact interl_X_X | exact interl_zero_right _
-  top_bot i j hi hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e1_top0, e1_top1, e1_top2, e1_bot0, e1_bot1, e1_bot2] <;>
-      first | exact interl_one_X | exact interl_zero_left _ | exact interl_zero_right _
-  mid_ne_zero k hk := by
-    interval_cases k <;> simp only [e1_mid0, e1_mid1, e1_mid2] <;>
-      first | exact one_ne_zero | exact X_ne_zero
-  splits k hk := by
-    interval_cases k <;>
+theorem isInterlacingDiagram_two_range_one : IsInterlacingDiagram 2 (Finset.range 1) := by
+  refine ⟨fun i j hij hj => ?_, fun i j hij hj => ?_, fun i j hij hj => ?_,
+    fun i j hij hj => ?_, fun i j hij hj => ?_, fun i j hij hj => ?_,
+    fun k hk => ?_, fun k hk => ?_⟩ <;>
+  first
+  | (interval_cases j <;> interval_cases i <;>
       simp only [e1_top0, e1_top1, e1_top2, e1_mid0, e1_mid1, e1_mid2, e1_bot0, e1_bot1,
         e1_bot2] <;>
-      refine ⟨?_, ?_, ?_⟩ <;>
-      first
-        | exact fun h => absurd rfl h
-        | exact fun _ => splits_one
-        | exact fun _ => splits_X
-        | exact splits_one
-        | exact splits_X
+      first | exact interl_zero_left _ | exact interl_zero_right _ | exact interl_one_X |
+        exact interl_X_X | exact interl_one_one)
+  | (interval_cases k <;>
+      simp only [e1_top0, e1_top1, e1_top2, e1_mid0, e1_mid1, e1_mid2, e1_bot0, e1_bot1,
+        e1_bot2] <;>
+      first | exact one_ne_zero | exact X_ne_zero | (refine ⟨?_, ?_, ?_⟩ <;>
+        first | exact fun h => absurd rfl h | exact fun _ => splits_one |
+          exact fun _ => splits_X | exact splits_one | exact splits_X))
 
 /-- The diagram `D_2({0, 1})`, the paper's `D_2([1, 2])`, is an interlacing diagram. -/
 theorem isInterlacingDiagram_two_range_two : IsInterlacingDiagram 2 (Finset.range 2) := by

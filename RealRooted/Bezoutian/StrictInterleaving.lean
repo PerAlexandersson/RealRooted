@@ -153,28 +153,17 @@ protected lemma interlaced_of_interleaves_reverse {ss rs : List ℝ}
       List.interleaves_append_singleton_append_singleton_of_length_eq_length h_eq_len,
       ← List.reverse_cons] at h_inter
     obtain ⟨hsr, h_inter_tail⟩ := h_inter
-    have h_len_left : ss.length + 1 = (r :: rs).length := by simp [h_len]
-    have h_tail :
-        (∀ (i : Fin ss.length) (j : Fin (r :: rs).length),
-          i.val + 1 = j.val → ss[i.val] < (r :: rs)[j.val]) ∧
-        (∀ (i : Fin (r :: rs).length) (j : Fin ss.length),
-          i.val < j.val + 1 → (r :: rs)[i.val] < ss[j.val]) :=
-      RealRooted.interlaced_of_interleaves_reverse_left h_len_left h_inter_tail
-    constructor
-    · intro k
-      rcases k with ⟨_ | k_val, hk⟩
+    have h_tail := RealRooted.interlaced_of_interleaves_reverse_left
+      (by simp [h_len]) h_inter_tail
+    refine ⟨?_, ?_⟩
+    · rintro ⟨_ | k, hk⟩
       · exact hsr
-      · have h_lt : k_val + 1 < (r :: rs).length := by lia
-        exact h_tail.1 ⟨k_val, Nat.lt_of_succ_lt_succ hk⟩ ⟨k_val + 1, h_lt⟩ rfl
-    · intro i j hij
-      rcases i with ⟨_ | i_val, hi⟩
-      · rcases j with ⟨_ | j_val, hj⟩
-        · lia
-        · exact h_tail.2 ⟨0, Nat.zero_lt_succ _⟩ ⟨j_val, Nat.lt_of_succ_lt_succ hj⟩ hij
-      · rcases j with ⟨_ | j_val, hj⟩
-        · contradiction
-        · have h_lt : i_val + 1 < (r :: rs).length := by lia
-          exact h_tail.2 ⟨i_val + 1, h_lt⟩ ⟨j_val, Nat.lt_of_succ_lt_succ hj⟩ hij
+      · exact h_tail.1 ⟨k, Nat.lt_of_succ_lt_succ hk⟩ ⟨k + 1, by lia⟩ rfl
+    · rintro ⟨_ | i, hi⟩ ⟨_ | j, hj⟩ hij
+      · lia
+      · exact h_tail.2 ⟨0, Nat.zero_lt_succ _⟩ ⟨j, Nat.lt_of_succ_lt_succ hj⟩ hij
+      · contradiction
+      · exact h_tail.2 ⟨i + 1, by lia⟩ ⟨j, Nat.lt_of_succ_lt_succ hj⟩ hij
 
 private lemma interleaves_lt_of_le_of_forall_ne :
     ∀ {l₁ l₂ : List ℝ}, List.Interleaves (· ≤ ·) l₁ l₂ →

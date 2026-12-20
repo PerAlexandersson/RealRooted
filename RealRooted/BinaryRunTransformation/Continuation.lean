@@ -536,40 +536,26 @@ private theorem isPFPolynomial_binaryRunTransform_of_le_three
     (hpdeg : p.natDegree ≤ n) :
     IsPFPolynomial (binaryRunTransform n p) := by
   let q := binaryRunTransform n p
-  have hqnn : HasNonnegCoeffs q := hp.hasNonnegCoeffs.binaryRunTransform
+  refine IsPFPolynomial.of_realRooted_nonneg hp.hasNonnegCoeffs.binaryRunTransform ?_
   by_cases hn3 : n = 3
   · subst n
-    have hqdeg : q.natDegree ≤ 2 :=
-      natDegree_binaryRunTransform_le hpdeg
-    have hpSplit : p.Splits := hp.splits
-    have hnewton :=
-      two_mul_coeff_zero_mul_coeff_two_le_coeff_one_sq_of_splits_of_natDegree_le
-        (n := 3) (by norm_num) hpdeg hpSplit
+    have hnewton := two_mul_coeff_zero_mul_coeff_two_le_coeff_one_sq_of_splits_of_natDegree_le
+      (n := 3) (by norm_num) hpdeg hp.splits
     obtain ⟨hq0, hq1, hq2⟩ := coeff_binaryRunTransform_three hpdeg
-    have hdisc : 4 * q.coeff 2 * q.coeff 0 ≤ q.coeff 1 ^ 2 := by
+    by_cases hqd : q.natDegree = 2
+    · refine splits_of_natDegree_eq_two_of_discrim_nonneg hqd ?_
+      unfold discrim
       rw [hq0, hq1, hq2]
       norm_num at hnewton
       have htail : 0 ≤ 2 * p.coeff 2 / 3 + p.coeff 3 := by
-        exact add_nonneg
-          (div_nonneg (mul_nonneg (by norm_num) (hp.hasNonnegCoeffs 2)) (by norm_num))
-          (hp.hasNonnegCoeffs 3)
+        linarith [hp.hasNonnegCoeffs 2, hp.hasNonnegCoeffs 3]
       nlinarith [mul_nonneg (hp.hasNonnegCoeffs 0) (hp.hasNonnegCoeffs 2),
-        mul_nonneg (hp.hasNonnegCoeffs 1) htail,
-        sq_nonneg (2 * p.coeff 2 / 3 + p.coeff 3)]
-    have hqSplit : q.Splits := by
-      by_cases hq2 : q.natDegree = 2
-      · apply splits_of_natDegree_eq_two_of_discrim_nonneg hq2
-        unfold discrim
-        nlinarith
-      · apply Polynomial.Splits.of_natDegree_le_one
-        lia
-    exact IsPFPolynomial.of_realRooted_nonneg hqnn hqSplit
-  · have hn2 : n ≤ 2 := by lia
-    apply IsPFPolynomial.of_realRooted_nonneg hqnn
-    apply Polynomial.Splits.of_natDegree_le_one
-    exact (natDegree_binaryRunTransform_le hpdeg).trans <| by
-      have : (n + 1) / 2 ≤ 1 := by lia
-      exact this
+        mul_nonneg (hp.hasNonnegCoeffs 1) htail, sq_nonneg (2 * p.coeff 2 / 3 + p.coeff 3)]
+    · refine Polynomial.Splits.of_natDegree_le_one ?_
+      have := natDegree_binaryRunTransform_le hpdeg
+      lia
+  · exact Polynomial.Splits.of_natDegree_le_one
+      ((natDegree_binaryRunTransform_le hpdeg).trans (by lia))
 
 /-- The normalized binary-run basis transformation preserves PF polynomials,
 equivalently real-rooted polynomials with nonnegative coefficients and
