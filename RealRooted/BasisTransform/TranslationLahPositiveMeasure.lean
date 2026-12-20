@@ -903,32 +903,11 @@ theorem sum_alternating_choose_mul_atomicMoment
       ∑ q ∈ s, w q * u q ^ j * (β - u q) ^ k := by
   simp_rw [atomicMoment, Finset.mul_sum]
   rw [sum_comm]
-  apply sum_congr rfl
-  intro q hq
-  have hpow :
-      (β - u q) ^ k =
-        ∑ i ∈ range (k + 1),
-          (-1 : ℝ) ^ i * (Nat.choose k i : ℝ) *
-            β ^ (k - i) * u q ^ i := by
-    rw [show β - u q = -u q + β by ring, add_pow]
-    apply sum_congr rfl
-    intro i hi
-    rw [neg_pow]
-    ring
-  calc
-    ∑ i ∈ range (k + 1),
-        (-1 : ℝ) ^ i * (Nat.choose k i : ℝ) * β ^ (k - i) *
-          (w q * u q ^ (j + i)) =
-        w q * u q ^ j *
-          ∑ i ∈ range (k + 1),
-            (-1 : ℝ) ^ i * (Nat.choose k i : ℝ) *
-              β ^ (k - i) * u q ^ i := by
-      rw [mul_sum]
-      apply sum_congr rfl
-      intro i hi
-      rw [pow_add]
-      ring
-    _ = w q * u q ^ j * (β - u q) ^ k := by rw [hpow]
+  refine sum_congr rfl fun q _ => ?_
+  rw [sub_eq_neg_add β (u q), add_pow, mul_sum]
+  refine sum_congr rfl fun i _ => ?_
+  rw [neg_pow]
+  ring
 
 /-- All Hausdorff finite differences of the moments of a positive atomic
 measure supported in `[0, β]` are nonnegative. -/

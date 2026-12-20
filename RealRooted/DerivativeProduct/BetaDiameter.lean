@@ -51,37 +51,23 @@ private theorem rootwiseLE_of_separated_roots {f g : ℝ[X]}
 private theorem rootwiseLE_interval_endpoints {f : ℝ[X]}
     (hf : IsRealRootedIn (Icc (-1 : ℝ) 0) f) :
     RootwiseLE ((X + 1) ^ f.natDegree) f ∧ RootwiseLE f (X ^ f.natDegree) := by
-  have hl : IsRealRootedIn (Icc (-1 : ℝ) 0) ((X + 1) ^ f.natDegree) :=
-    (by
-      have h := (IsRealRootedIn.X_sub_C
-        (show (-1 : ℝ) ∈ Icc (-1 : ℝ) 0 by norm_num)).pow f.natDegree
-      simpa only [map_neg, C_1, sub_neg_eq_add] using h)
-  have hu : IsRealRootedIn (Icc (-1 : ℝ) 0) (X ^ f.natDegree) :=
-    (IsRealRootedIn.X (by norm_num)).pow _
-  have hlc : ((X + 1 : ℝ[X]) ^ f.natDegree).roots.card = f.roots.card := by
-    rw [← hl.splits.natDegree_eq_card_roots, ← hf.splits.natDegree_eq_card_roots,
-      natDegree_pow, show (X + 1 : ℝ[X]).natDegree = 1 by
-        simpa only [C_1] using natDegree_X_add_C (1 : ℝ), mul_one]
-  have huc : f.roots.card = (X ^ f.natDegree : ℝ[X]).roots.card := by
-    rw [← hu.splits.natDegree_eq_card_roots, ← hf.splits.natDegree_eq_card_roots,
-      natDegree_pow, natDegree_X, mul_one]
+  have h1 : ((X + 1) ^ f.natDegree : ℝ[X]).roots = Multiset.replicate f.natDegree (-1) := by
+    rw [roots_pow, show (X + 1 : ℝ[X]) = X - C (-1) by simp, roots_X_sub_C,
+      Multiset.nsmul_singleton]
+  have h0 : (X ^ f.natDegree : ℝ[X]).roots = Multiset.replicate f.natDegree 0 := by
+    rw [roots_X_pow]
+    exact Multiset.nsmul_singleton _ _
+  have hn := hf.splits.natDegree_eq_card_roots
   constructor
-  · apply rootwiseLE_of_separated_roots hlc
+  · refine rootwiseLE_of_separated_roots (by rw [h1, Multiset.card_replicate, hn]) ?_
     intro x hx y hy
-    have hx' : x = -1 := by
-      have hm := hx
-      simp only [roots_pow, show (X + 1 : ℝ[X]) = X + C (1 : ℝ) by simp,
-        roots_X_add_C, Multiset.nsmul_singleton, Multiset.mem_replicate] at hm
-      exact hm.2
-    rw [hx']
+    rw [h1] at hx
+    rw [Multiset.eq_of_mem_replicate hx]
     exact (hf.mem_of_mem_roots hy).1
-  · apply rootwiseLE_of_separated_roots huc
+  · refine rootwiseLE_of_separated_roots (by rw [h0, Multiset.card_replicate, hn]) ?_
     intro x hx y hy
-    have hy' : y = 0 := by
-      have hm := hy
-      simp only [roots_X_pow, Multiset.nsmul_singleton, Multiset.mem_replicate] at hm
-      exact hm.2
-    rw [hy']
+    rw [h0] at hy
+    rw [Multiset.eq_of_mem_replicate hy]
     exact (hf.mem_of_mem_roots hx).2
 
 private theorem endpoint_factors {ds : List ℕ} (a : ℝ) (ha : -a ∈ Icc (-1 : ℝ) 0) :

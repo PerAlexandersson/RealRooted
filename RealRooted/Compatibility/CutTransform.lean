@@ -117,33 +117,20 @@ theorem singleton (P Q : Fin 1 → ℝ[X])
     (hpq : Compatible (P 0) (Q 0))
     (hxpq : Compatible (X * P 0) (Q 0)) :
     OrderedCutCompatible P Q := by
-  have hp_splits := hpq.isRealRooted_left hp_pos
-  have hq_splits := hpq.isRealRooted_right hq_pos
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro i
-    simpa [Fin.eq_zero i] using hp_pos
-  · intro i
-    simpa [Fin.eq_zero i] using hp_nonneg
-  · intro i
-    simpa [Fin.eq_zero i] using hq_pos
-  · intro i
-    simpa [Fin.eq_zero i] using hq_nonneg
-  · intro i j _
-    simpa [Fin.eq_zero i, Fin.eq_zero j] using
-      Compatible.self_of_splits hp_splits.2
-  · intro i j _
-    simpa [Fin.eq_zero i, Fin.eq_zero j] using
-      (Compatible.self_X_mul_of_splits hp_splits.2).comm
-  · intro i j
-    simpa [Fin.eq_zero i, Fin.eq_zero j] using hpq
-  · intro i j
-    simpa [Fin.eq_zero i, Fin.eq_zero j] using hxpq
-  · intro i j _
-    simpa [Fin.eq_zero i, Fin.eq_zero j] using
-      Compatible.self_of_splits hq_splits.2
-  · intro i j _
-    simpa [Fin.eq_zero i, Fin.eq_zero j] using
-      (Compatible.self_X_mul_of_splits hq_splits.2).comm
+  have hp_splits := (hpq.isRealRooted_left hp_pos).2
+  have hq_splits := (hpq.isRealRooted_right hq_pos).2
+  exact ⟨fun i => by simpa [Fin.eq_zero i] using hp_pos,
+    fun i => by simpa [Fin.eq_zero i] using hp_nonneg,
+    fun i => by simpa [Fin.eq_zero i] using hq_pos,
+    fun i => by simpa [Fin.eq_zero i] using hq_nonneg,
+    fun i j _ => by simpa [Fin.eq_zero i, Fin.eq_zero j] using Compatible.self_of_splits hp_splits,
+    fun i j _ => by
+      simpa [Fin.eq_zero i, Fin.eq_zero j] using (Compatible.self_X_mul_of_splits hp_splits).comm,
+    fun i j => by simpa [Fin.eq_zero i, Fin.eq_zero j] using hpq,
+    fun i j => by simpa [Fin.eq_zero i, Fin.eq_zero j] using hxpq,
+    fun i j _ => by simpa [Fin.eq_zero i, Fin.eq_zero j] using Compatible.self_of_splits hq_splits,
+    fun i j _ => by
+      simpa [Fin.eq_zero i, Fin.eq_zero j] using (Compatible.self_X_mul_of_splits hq_splits).comm⟩
 
 end OrderedCutCompatible
 

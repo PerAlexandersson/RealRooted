@@ -192,26 +192,15 @@ theorem rootwiseLE_monomialChain_rootPolynomial_list_set
     RootwiseLE
       (T (rootPolynomial (r : Multiset ℝ)))
       (T (rootPolynomial ((r.set i b : List ℝ) : Multiset ℝ))) := by
-  have hTpres : ∀ {f g : ℝ[X]}, f.natDegree = D → g.natDegree = D →
-      HasNonnegCoeffs f → HasNonnegCoeffs g → StrictInterl f g →
-      StrictInterl (T f) (T g) := by
-    intro f g hfdeg hgdeg hf hg hfg
-    exact strictInterl_map_of_monomialChain hfg hf hg
-      (by rw [hgdeg]) hTnn hTrr hmono
-  have hdeg_r : (rootPolynomial (r : Multiset ℝ)).natDegree = D := by
-    rw [natDegree_rootPolynomial]
-    simp [hD]
-  have hset_length : (r.set i b : List ℝ).length = D := by simp [hD]
-  have hdeg_set :
-      (rootPolynomial ((r.set i b : List ℝ) : Multiset ℝ)).natDegree = D := by
-    rw [natDegree_rootPolynomial]
-    simp [hset_length]
-  have hstrict := strictInterl_rootPolynomial_list_set r i hi hmove
-  have hTstrict := hTpres hdeg_r hdeg_set
-    (hasNonnegCoeffs_rootPolynomial_of_nonpos _ hr)
-    (hasNonnegCoeffs_rootPolynomial_of_nonpos _ hr_set) hstrict
-  exact RootwiseLE.of_strictInterl_sameDegree hTstrict
-    ((hTdegree hdeg_r).trans (hTdegree hdeg_set).symm)
+  have hdeg (l : List ℝ) (hl : l.length = D) :
+      (rootPolynomial (l : Multiset ℝ)).natDegree = D :=
+    (natDegree_rootPolynomial _).trans (by simpa using hl)
+  have hset : (r.set i b).length = D := (List.length_set ..).trans hD
+  exact RootwiseLE.of_strictInterl_sameDegree
+    (strictInterl_map_of_monomialChain (strictInterl_rootPolynomial_list_set r i hi hmove)
+      (hasNonnegCoeffs_rootPolynomial_of_nonpos _ hr)
+      (hasNonnegCoeffs_rootPolynomial_of_nonpos _ hr_set) (hdeg _ hset).le hTnn hTrr hmono)
+    ((hTdegree (hdeg _ hD)).trans (hTdegree (hdeg _ hset)).symm)
 
 private theorem rootPolynomial_replicate_neg
     (c : ℝ) (n : ℕ) :

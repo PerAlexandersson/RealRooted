@@ -141,32 +141,21 @@ theorem sum_factorial_recip_eq (m k : ℕ) :
       (Nat.factorial (2 * m + 2 * k) : ℝ) /
         ((Nat.factorial k : ℝ) * (Nat.factorial (m + k) : ℝ) ^ 2 *
           (Nat.factorial (2 * m + k) : ℝ)) := by
-  have h_binom : (∑ i ∈ Finset.range (k + 1),
-        (1 : ℝ) /
-          ((Nat.factorial i : ℝ) * (Nat.factorial (m + i) : ℝ) *
-            (Nat.factorial (k - i) : ℝ) *
-            (Nat.factorial (m + k - i) : ℝ))) =
-      ∑ i ∈ Finset.range (k + 1),
-        ((Nat.choose k i : ℝ) * (Nat.choose (2 * m + k) (m + i) : ℝ)) /
-          ((Nat.factorial k : ℝ) * (Nat.factorial (2 * m + k) : ℝ)) := by
-    refine Finset.sum_congr rfl fun i hi => ?_
+  have hv := congr_arg (Nat.cast : ℕ → ℝ) (sum_choose_mul_choose_shift m k)
+  push_cast at hv
+  have h : ∀ i ∈ Finset.range (k + 1), (1 : ℝ) / ((Nat.factorial i : ℝ) *
+      (Nat.factorial (m + i) : ℝ) * (Nat.factorial (k - i) : ℝ) *
+      (Nat.factorial (m + k - i) : ℝ)) = (Nat.choose k i : ℝ) *
+      (Nat.choose (2 * m + k) (m + i) : ℝ) / ((Nat.factorial k : ℝ) *
+      (Nat.factorial (2 * m + k) : ℝ)) := fun i hi => by
     have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
     have hmi : m + i ≤ 2 * m + k := by lia
-    rw [Nat.cast_choose ℝ hik, Nat.cast_choose ℝ hmi]
+    rw [Nat.cast_choose ℝ hik, Nat.cast_choose ℝ hmi,
+      show 2 * m + k - (m + i) = m + k - i by lia]
     field_simp
-    rw [show 2 * m + k - (m + i) = m + k - i by lia]
-  rw [h_binom]
-  convert congr_arg
-      (fun x : ℕ =>
-        (x : ℝ) / ((Nat.factorial k : ℝ) * (Nat.factorial (2 * m + k) : ℝ)))
-      (sum_choose_mul_choose_shift m k) using 1
-  · norm_num [Finset.sum_div]
-  · rw [Nat.cast_choose]
-    · rw [show 2 * m + 2 * k - (m + k) = m + k by
-        rw [Nat.sub_eq_of_eq_add]
-        ring]
-      ring
-    · lia
+  rw [Finset.sum_congr rfl h, ← Finset.sum_div, hv, Nat.cast_choose ℝ (by lia),
+    show 2 * m + 2 * k - (m + k) = m + k by lia]
+  field_simp
 
 /-- Each summand of the Chu--Vandermonde sum factors as a constant independent
 of `i` times a reciprocal-factorial term. -/

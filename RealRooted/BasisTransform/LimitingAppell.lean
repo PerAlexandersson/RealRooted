@@ -244,32 +244,14 @@ theorem tendsto_coeff_rescaledBasisPower
     Tendsto (fun m => (rescaledBasisPower P N m).coeff i) atTop
       (nhds ((limitingAppellPolynomial
         (fun j => (appellCoefficient P (2 * j)).coeff j) N).coeff i)) := by
-  have hrepr : (fun m => (rescaledBasisPower P N m).coeff i) =
-      fun m => (∑ k ∈ range (N + 1),
-        C (N.descFactorial k : ℝ) *
-          (scaledAppellCoefficient (appellCoefficient P k) k
-            (((m + 1 : ℕ) : ℝ))⁻¹ * X ^ (N - k))).coeff i := by
-    funext m
-    rw [rescaledBasisPower_eq_sum_scaled hPdeg hPmonic hpres]
-  rw [hrepr]
-  have hsum : Tendsto (fun m => (∑ k ∈ range (N + 1),
-      C (N.descFactorial k : ℝ) *
-        (scaledAppellCoefficient (appellCoefficient P k) k
-          (((m + 1 : ℕ) : ℝ))⁻¹ * X ^ (N - k))).coeff i) atTop
-      (nhds ((∑ k ∈ range (N + 1),
-        C (N.descFactorial k : ℝ) *
-          (scaledAppellCoefficient (appellCoefficient P k) k 0 *
-            X ^ (N - k))).coeff i)) := by
-    simp only [finsetSum_coeff, coeff_C_mul, coeff_mul_X_pow']
-    apply tendsto_finsetSum
-    intro k hk
-    by_cases hki : N - k ≤ i
-    · simp only [hki, ite_true]
-      exact tendsto_const_nhds.mul
-        (tendsto_coeff_scaledAppellCoefficient _ _ _ tendsto_inv_nat_succ)
-    · simp only [hki, ite_false, mul_zero]
-      exact tendsto_const_nhds
-  rwa [sum_scaledAppellCoefficient_zero_eq_limiting] at hsum
+  rw [← sum_scaledAppellCoefficient_zero_eq_limiting (appellCoefficient P) N]
+  simp_rw [rescaledBasisPower_eq_sum_scaled hPdeg hPmonic hpres]
+  simp only [finsetSum_coeff, coeff_C_mul, coeff_mul_X_pow']
+  refine tendsto_finsetSum _ fun k _ => ?_
+  split_ifs
+  · exact tendsto_const_nhds.mul
+      (tendsto_coeff_scaledAppellCoefficient _ _ _ tendsto_inv_nat_succ)
+  · exact tendsto_const_nhds
 
 /-- The normalized zeroth differential coefficient of a monic basis with
 `(P n).natDegree = n` has constant coefficient one. -/

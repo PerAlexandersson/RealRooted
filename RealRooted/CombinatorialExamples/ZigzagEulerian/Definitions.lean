@@ -120,38 +120,25 @@ theorem swapSet_subset_erase_last {n : ℕ} (hn : 0 < n)
 strictly greater than one. This bound does not require alternation. -/
 theorem swapCount_le_sub_two {n : ℕ} (hn : 2 ≤ n)
     (π : Equiv.Perm (Fin n)) : swapCount π ≤ n - 2 := by
-  let s := swapSet π
-  have hsub : s ⊆ (univ : Finset (Fin n)).erase ⟨n - 1, by lia⟩ :=
-    swapSet_subset_erase_last (by lia) π
-  by_contra hbound
-  change ¬s.card ≤ n - 2 at hbound
-  have hbig : n - 1 ≤ s.card := by lia
-  have heq : s = (univ : Finset (Fin n)).erase ⟨n - 1, by lia⟩ := by
-    apply eq_of_subset_of_card_le hsub
-    simpa [card_erase_of_mem] using hbig
-  have hpos : ∀ j : ℕ, ∀ hj : j < n,
-      2 * j ≤ (π.symm (⟨j, hj⟩ : Fin n)).val := by
+  by_contra hb
+  change ¬(swapSet π).card ≤ n - 2 at hb
+  have heq := eq_of_subset_of_card_le (swapSet_subset_erase_last (by lia) π)
+    (by rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]; lia)
+  have hpos : ∀ j (hj : j < n), 2 * j ≤ (π.symm ⟨j, hj⟩).val := by
     intro j
     induction j with
-    | zero =>
-      intro hj
-      simp
+    | zero => intro hj; simp
     | succ j ih =>
       intro hj
-      have hj0 : j < n := by lia
-      have himem : (⟨j, hj0⟩ : Fin n) ∈ s := by
+      have hmem : (⟨j, by lia⟩ : Fin n) ∈ swapSet π := by
         rw [heq]
-        refine mem_erase.mpr ⟨?_, mem_univ _⟩
-        intro he
-        have hv := congrArg Fin.val he
-        lia
-      obtain ⟨k, hk, hgap⟩ := (mem_filter.mp himem).2
-      have hkeq : k = (⟨j + 1, hj⟩ : Fin n) := Fin.ext hk.symm
-      rw [hkeq] at hgap
-      have hprev := ih hj0
+        exact mem_erase.mpr ⟨fun he => by have := congrArg Fin.val he; lia, mem_univ _⟩
+      obtain ⟨k, hk, hgap⟩ := (mem_filter.mp hmem).2
+      obtain rfl : k = ⟨j + 1, hj⟩ := Fin.ext hk.symm
+      have := ih (by lia)
       lia
-  have hfinal := hpos (n - 1) (by lia)
-  have hlt := (π.symm (⟨n - 1, by lia⟩ : Fin n)).isLt
+  have := hpos (n - 1) (by lia)
+  have := (π.symm (⟨n - 1, by lia⟩ : Fin n)).isLt
   lia
 
 /-- Every coefficient of the actual up-down permutation sum is nonnegative. -/

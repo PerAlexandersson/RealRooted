@@ -226,7 +226,7 @@ private lemma diag_pos_of_pd {n : ℕ} (R Q : Matrix (Fin n) (Fin n) ℝ) (d : F
   rw [star_trivial, hR, mulVec_mulVec, e1, ← mulVec_mulVec, dotProduct_mulVec, e2] at h
   simpa [diagonal_mulVec_single] using h
 
-private lemma simul_diag {n : ℕ} (Y₀ Y₁ : Matrix (Fin n) (Fin n) ℝ) (h0 : Y₀.PosDef)
+private theorem simul_diag {n : ℕ} (Y₀ Y₁ : Matrix (Fin n) (Fin n) ℝ) (h0 : Y₀.PosDef)
     (h1 : Y₁.IsHermitian) :
     ∃ V Vi : Matrix (Fin n) (Fin n) ℝ, ∃ d : Fin n → ℝ, V * Vi = 1 ∧ Vi * V = 1 ∧
       Y₀ = V * Vᵀ ∧ Y₁ = V * diagonal d * Vᵀ := by
@@ -234,32 +234,22 @@ private lemma simul_diag {n : ℕ} (Y₀ Y₁ : Matrix (Fin n) (Fin n) ℝ) (h0 
   have hl : ∀ k, 0 < l k := diag_pos_of_pd Y₀ Q l hQ1 hY0 h0
   obtain ⟨U, hU⟩ : ∃ U, U = Q * diagonal (fun k => Real.sqrt (l k)) := ⟨_, rfl⟩
   obtain ⟨Ui, hUi⟩ : ∃ Ui, Ui = diagonal (fun k => 1 / Real.sqrt (l k)) * Qᵀ := ⟨_, rfl⟩
-  have hsq : ∀ k, Real.sqrt (l k) * (1 / Real.sqrt (l k)) = 1 := fun k => by
-    have := Real.sqrt_pos.mpr (hl k); field_simp
   have hUUi : U * Ui = 1 := by
     rw [hU, hUi, mul_assoc, ← mul_assoc (diagonal _), diagonal_mul_diagonal]
-    simp only [hsq]; rw [diagonal_one, one_mul, hQ2]
-  have hUiU : Ui * U = 1 := by
-    rw [hU, hUi, mul_assoc, ← mul_assoc Qᵀ, hQ1, one_mul, diagonal_mul_diagonal]
-    simp only [mul_comm (1 / _) (Real.sqrt _), hsq]; rw [diagonal_one]
+    simp only [fun k => mul_one_div_cancel (Real.sqrt_pos.mpr (hl k)).ne']
+    rw [diagonal_one, one_mul, hQ2]
   have hUUT : U * Uᵀ = Y₀ := by
     rw [hU, transpose_mul, diagonal_transpose, mul_assoc, ← mul_assoc (diagonal _),
       diagonal_mul_diagonal, hY0]
-    have : (fun k => Real.sqrt (l k) * Real.sqrt (l k)) = l :=
-      funext fun k => Real.mul_self_sqrt (hl k).le
-    rw [this, mul_assoc]
-  obtain ⟨T, hT⟩ : ∃ T, T = Ui * Y₁ * Uiᵀ := ⟨_, rfl⟩
-  have hTh : T.IsHermitian := by
-    have : Tᵀ = T := by simp [hT, transpose_mul, herm_T h1, mul_assoc]
-    simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using this
-  obtain ⟨R, d, hR1, hR2, hTR⟩ := spectral' T hTh
-  refine ⟨U * R, Rᵀ * Ui, d, ?_, ?_, ?_, ?_⟩
-  · rw [mul_assoc, ← mul_assoc R, hR2, one_mul, hUUi]
-  · rw [mul_assoc, ← mul_assoc Ui, hUiU, one_mul, hR1]
+    simp only [fun k => Real.mul_self_sqrt (hl k).le, mul_assoc]
+  obtain ⟨R, d, hR1, hR2, hTR⟩ := spectral' (Ui * Y₁ * Uiᵀ)
+    (by rw [← conjTranspose_eq_transpose_of_trivial]; exact isHermitian_mul_mul_conjTranspose Ui h1)
+  have h : U * R * (Rᵀ * Ui) = 1 := by rw [mul_assoc, ← mul_assoc R, hR2, one_mul, hUUi]
+  refine ⟨U * R, Rᵀ * Ui, d, h, mul_eq_one_comm.1 h, ?_, ?_⟩
   · rw [transpose_mul, mul_assoc, ← mul_assoc R, hR2, one_mul, hUUT]
-  · have : U * R * diagonal d * (U * R)ᵀ = U * T * Uᵀ := by
-      rw [hTR, transpose_mul]; simp only [mul_assoc]
-    rw [this, hT, ← mul_assoc, ← mul_assoc, hUUi, one_mul, mul_assoc, ← transpose_mul, hUUi,
+  · have : U * R * diagonal d * (U * R)ᵀ = U * (R * diagonal d * Rᵀ) * Uᵀ := by
+      simp only [transpose_mul, mul_assoc]
+    rw [this, ← hTR, ← mul_assoc, ← mul_assoc, hUUi, one_mul, mul_assoc, ← transpose_mul, hUUi,
       transpose_one, mul_one]
 
 private lemma pair_add {n : ℕ} (A B H : Matrix (Fin n) (Fin n) ℝ) :

@@ -96,31 +96,22 @@ private theorem scaled_complexDiagonal_monic_and_natDegree {q : ℕ} {t : ℝ}
         BorceaBranden.realDiagonalOperator
           (quadraticExponentialMultiplier t)
           (polarizationRootPolynomial x)).natDegree = q := by
-  let a : ℝ := Real.exp (t * (q * (q - 1) : ℕ))
-  let f := polarizationRootPolynomial x
-  let g := Polynomial.C (a : ℂ) * BorceaBranden.realDiagonalOperator
-    (quadraticExponentialMultiplier t) f
-  have hfcoeff : f.coeff q = 1 := by
-    rw [← (monic_polarizationRootPolynomial x).leadingCoeff,
-      leadingCoeff, natDegree_polarizationRootPolynomial]
+  let g := Polynomial.C (Real.exp (t * (q * (q - 1) : ℕ)) : ℂ) *
+    BorceaBranden.realDiagonalOperator (quadraticExponentialMultiplier t)
+      (polarizationRootPolynomial x)
+  have hfcoeff : (polarizationRootPolynomial x).coeff q = 1 := by
+    rw [← (monic_polarizationRootPolynomial x).leadingCoeff, leadingCoeff,
+      natDegree_polarizationRootPolynomial]
   have hgcoeff : g.coeff q = 1 := by
-    rw [Polynomial.coeff_C_mul,
-      BorceaBranden.coeff_realDiagonalOperator, hfcoeff]
-    dsimp only [a]
-    rw [quadraticExponentialMultiplier]
-    simp only [mul_one]
-    rw [← Complex.ofReal_mul]
-    norm_cast
-    rw [← Real.exp_add]
-    convert Real.exp_zero using 2
-    ring
-  have hgle : g.natDegree ≤ q := by
-    exact (Polynomial.natDegree_C_mul_le _ _).trans
-      ((BorceaBranden.natDegree_realDiagonalOperator_le _ f).trans
+    rw [Polynomial.coeff_C_mul, BorceaBranden.coeff_realDiagonalOperator, hfcoeff,
+      quadraticExponentialMultiplier, mul_one, ← Complex.ofReal_mul, ← Real.exp_add]
+    simp
+  have hgle : g.natDegree ≤ q :=
+    (Polynomial.natDegree_C_mul_le _ _).trans
+      ((BorceaBranden.natDegree_realDiagonalOperator_le _ _).trans
         (natDegree_polarizationRootPolynomial x).le)
-  have hgdeg : g.natDegree = q :=
-    le_antisymm hgle (le_natDegree_of_ne_zero (hgcoeff.symm ▸ one_ne_zero))
-  exact ⟨monic_of_natDegree_le_of_coeff_eq_one q hgle hgcoeff, hgdeg⟩
+  exact ⟨monic_of_natDegree_le_of_coeff_eq_one q hgle hgcoeff,
+    le_antisymm hgle (le_natDegree_of_ne_zero (hgcoeff.symm ▸ one_ne_zero))⟩
 
 private theorem scaledDiagonal_coeff {q : ℕ} (t : ℝ)
     (x : Fin q → ℂ) (k : Fin q) :
