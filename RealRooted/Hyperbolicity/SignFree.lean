@@ -43,42 +43,23 @@ private theorem MvRealStable.homogeneousComponent_totalDegree_fin
       (MvPolynomial.homogeneousComponent P.totalDegree P) := by
   classical
   let w : Fin n → ℤ := fun _ => -1
-  have hmin : ∀ d ∈ P.support,
-      -(P.totalDegree : ℤ) ≤ Finsupp.weight w d := by
-    intro d hd
-    rw [show Finsupp.weight w d = -(d.degree : ℤ) by
-      simpa [w] using weight_neg_one_eq_neg_degree d]
-    apply neg_le_neg
-    exact_mod_cast MvPolynomial.le_totalDegree hd
+  have hw : ∀ e : Fin n →₀ ℕ, Finsupp.weight w e = -(e.degree : ℤ) := fun e => by
+    simpa [w] using weight_neg_one_eq_neg_degree e
   obtain ⟨d, hd, hdegree⟩ := Finset.exists_mem_eq_sup P.support
     (MvPolynomial.support_nonempty.mpr hst.ne_zero) (fun e => e.degree)
   have htotal : P.totalDegree = d.degree := by
-    have hfun :
-        (fun e : Fin n →₀ ℕ => e.sum fun _ k => k) =
-          fun e => e.degree := by
-      funext e
-      rw [Finsupp.degree_apply]
-      rfl
-    rwa [MvPolynomial.totalDegree, hfun]
-  have hex : ∃ d ∈ P.support,
-      Finsupp.weight w d = -(P.totalDegree : ℤ) := by
-    refine ⟨d, hd, ?_⟩
-    rw [show Finsupp.weight w d = -(d.degree : ℤ) by
-      simpa [w] using weight_neg_one_eq_neg_degree d, htotal]
-  have hstable : JumpSystem.Stable
-      (MvPolynomial.weightedHomogeneousComponent w
-        (-(P.totalDegree : ℤ)) P) :=
-    JumpSystem.Stable.weightedHomogeneousComponent hst w
-      (-(P.totalDegree : ℤ)) hmin hex
-  have heq :
-      MvPolynomial.weightedHomogeneousComponent w
-          (-(P.totalDegree : ℤ)) P =
-        MvPolynomial.homogeneousComponent P.totalDegree P := by
+    rw [MvPolynomial.totalDegree, ← hdegree]
+    rfl
+  have hstable := JumpSystem.Stable.weightedHomogeneousComponent hst w (-(P.totalDegree : ℤ))
+    (fun e he => by
+      rw [hw]
+      exact neg_le_neg (by exact_mod_cast MvPolynomial.le_totalDegree he))
+    ⟨d, hd, by rw [hw, htotal]⟩
+  have heq : MvPolynomial.weightedHomogeneousComponent w (-(P.totalDegree : ℤ)) P =
+      MvPolynomial.homogeneousComponent P.totalDegree P := by
     ext e
     rw [MvPolynomial.coeff_weightedHomogeneousComponent,
-      MvPolynomial.coeff_homogeneousComponent]
-    rw [show Finsupp.weight w e = -(e.degree : ℤ) by
-      simpa [w] using weight_neg_one_eq_neg_degree e]
+      MvPolynomial.coeff_homogeneousComponent, hw]
     simp
   rwa [heq] at hstable
 

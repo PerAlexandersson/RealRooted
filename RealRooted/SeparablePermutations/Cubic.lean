@@ -92,7 +92,7 @@ def transformedPolynomial (Γ : ℕ → ℝ[X]) (n : ℕ) : ℝ[X] :=
     transformedPolynomial Γ 0 = 0 := by
   simp [transformedPolynomial, hΓ]
 
-private lemma transformedPolynomial_mul_sum
+private theorem transformedPolynomial_mul_sum
     {Γ : ℕ → ℝ[X]} (hzero : Γ 0 = 0)
     (hdeg : ∀ m, (Γ m).natDegree ≤ (m - 1) / 2) {n : ℕ} (hn : 2 ≤ n) :
     gammaTransform (n - 1)
@@ -102,39 +102,15 @@ private lemma transformedPolynomial_mul_sum
   by_cases hn2 : n = 2
   · subst n
     simp [transformedPolynomial, hzero, Finset.sum_range_succ]
-  have hn3 : 3 ≤ n := by lia
-  calc
-    gammaTransform (n - 1) (X * ∑ i ∈ range n, Γ i * Γ (n - 1 - i)) =
-        gammaTransform ((n - 3) + 2) (X * ∑ i ∈ range n, Γ i * Γ (n - 1 - i)) := by
-      congr 1; lia
-    _ = X * gammaTransform (n - 3) (∑ i ∈ range n, Γ i * Γ (n - 1 - i)) :=
-      gammaTransform_X_mul_two _ _
-    _ = X * ∑ i ∈ range n, transformedPolynomial Γ i *
-          transformedPolynomial Γ (n - 1 - i) := by
-      rw [gammaTransform_finset_sum]
-      apply congrArg (fun p : ℝ[X] => X * p)
-      apply Finset.sum_congr rfl
-      intro i hi
-      apply congrArg (fun p : ℝ[X] => p)
-      by_cases hi0 : i = 0
-      · subst hi0
-        simp [transformedPolynomial, hzero]
-      by_cases hj0 : n - 1 - i = 0
-      · rw [hj0]
-        simp [transformedPolynomial, hzero]
-      have hi_pos : 1 ≤ i := by lia
-      have hj_pos : 1 ≤ n - 1 - i := by lia
-      have hmul := gammaTransform_mul_of_natDegree_le
-        (a := i - 1) (b := n - 1 - i - 1) (p := Γ i) (q := Γ (n - 1 - i))
-        (hdeg i) (hdeg (n - 1 - i))
-      calc
-        gammaTransform (n - 3) (Γ i * Γ (n - 1 - i)) =
-            gammaTransform (i - 1 + (n - 1 - i - 1))
-              (Γ i * Γ (n - 1 - i)) := by congr 1; lia
-        _ = gammaTransform (i - 1) (Γ i) *
-              gammaTransform (n - 1 - i - 1) (Γ (n - 1 - i)) := hmul
-        _ = transformedPolynomial Γ i * transformedPolynomial Γ (n - 1 - i) := by
-          rfl
+  have h := gammaTransform_X_mul_two (n - 3) (∑ i ∈ range n, Γ i * Γ (n - 1 - i))
+  rw [show n - 3 + 2 = n - 1 by lia] at h
+  rw [h, gammaTransform_finset_sum]
+  refine congrArg _ (Finset.sum_congr rfl fun i hi => ?_)
+  rw [Finset.mem_range] at hi
+  by_cases h0 : i = 0 ∨ n - 1 - i = 0
+  · rcases h0 with h0 | h0 <;> simp [transformedPolynomial, hzero, h0]
+  rw [show n - 3 = i - 1 + (n - 1 - i - 1) by lia]
+  exact gammaTransform_mul_of_natDegree_le (hdeg i) (hdeg _)
 
 private theorem transformedPolynomial_three_sum
     {Γ : ℕ → ℝ[X]} (hzero : Γ 0 = 0)

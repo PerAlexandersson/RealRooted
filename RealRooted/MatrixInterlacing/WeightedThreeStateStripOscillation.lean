@@ -135,40 +135,28 @@ theorem weightedStripOscillation_mode_lt {rho e r : ℝ} (hrho : 0 < rho)
   let B := weightedStripPhaseAmplitude rho e r
   let R := ‖weightedStripPhaseRoot rho r‖
   let u := (1 - r) * Real.sqrt (rho - r)
-  have hA := weightedStripAmplitude_mem hrho he hehalf hr
-  have hB : 1 - A ≤ 2 * ‖B‖ := by
-    have hb := Complex.re_le_norm B
-    change (1 - A) / 2 ≤ ‖B‖ at hb
-    linarith
-  rcases hr.1.eq_or_lt with hzero | hrpos
-  · subst r
-    have hAz : weightedStripAmplitude rho e 0 = 1 / 3 := by
-      unfold weightedStripAmplitude
-      field_simp [hrho.ne']
-      ring
-    have hLz : weightedStripPhaseRoot rho 0 = (Real.sqrt rho : ℝ) := by
-      apply Complex.ext <;> simp [weightedStripPhaseRoot]
-    have hBz : weightedStripPhaseAmplitude rho e 0 = (1 / 3 : ℝ) := by
-      apply Complex.ext <;> norm_num [weightedStripPhaseAmplitude, hAz]
-    change |weightedStripAmplitude rho e 0 * ((1 - 0) * Real.sqrt (rho - 0)) ^ n| < _
-    rw [hAz, hBz, hLz]
-    norm_num [abs_mul, abs_pow, Real.sqrt_nonneg]
-    nlinarith [pow_pos (abs_pos.mpr (Real.sqrt_pos.mpr hrho).ne') n]
-  · have hR : 0 < R := norm_pos_iff.mpr
-      (Complex.slitPlane_ne_zero (weightedStripPhaseRoot_mem_slitPlane hrho hr))
-    have hgap : |u| < R := weightedStripPhaseRoot_norm_gt hrpos hr.2
-    have hp : |u| ^ n < R ^ n := pow_lt_pow_left₀ hgap (abs_nonneg _) hn
-    rw [abs_mul, abs_of_nonneg hA.1, abs_pow]
-    rcases eq_or_lt_of_le hA.1 with hAz | hApos
-    · rw [← hAz, zero_mul]
-      have hBpos : 0 < ‖B‖ :=
-        (weightedStripPhaseAmplitude_re_pos hrho he hehalf hr).trans_le (Complex.re_le_norm B)
-      exact mul_pos (mul_pos (by norm_num) hBpos) (pow_pos hR _)
-    · calc
-        A * |u| ^ n < A * R ^ n := mul_lt_mul_of_pos_left hp hApos
-        _ ≤ (1 - A) * R ^ n := mul_le_mul_of_nonneg_right (by linarith [hA.2])
-          (pow_nonneg hR.le _)
-        _ ≤ 2 * ‖B‖ * R ^ n := mul_le_mul_of_nonneg_right hB (pow_nonneg hR.le _)
+  have hA : 0 ≤ A ∧ A ≤ 1 / 2 := weightedStripAmplitude_mem hrho he hehalf hr
+  have hB : (1 - A) / 2 ≤ ‖B‖ := Complex.re_le_norm B
+  have hR : 0 < R := norm_pos_iff.mpr
+    (Complex.slitPlane_ne_zero (weightedStripPhaseRoot_mem_slitPlane hrho hr))
+  have key : |u| ^ n ≤ R ^ n ∧ (|u| ^ n < R ^ n ∨ A < 1 / 2) := by
+    rcases hr.1.eq_or_lt with hzero | hrpos
+    · subst hzero
+      have hle : |u| ≤ R := by
+        simpa [u, R, weightedStripPhaseRoot] using
+          Complex.abs_re_le_norm (weightedStripPhaseRoot rho 0)
+      exact ⟨pow_le_pow_left₀ (abs_nonneg _) hle n,
+        Or.inr (by simp [A, weightedStripAmplitude, div_lt_iff₀, hrho]; linarith)⟩
+    · have h := pow_lt_pow_left₀ (weightedStripPhaseRoot_norm_gt hrpos hr.2) (abs_nonneg _) hn
+      exact ⟨h.le, Or.inl h⟩
+  change |A * u ^ n| < 2 * ‖B‖ * R ^ n
+  rw [abs_mul, abs_of_nonneg hA.1, abs_pow]
+  have hT := pow_pos hR n
+  have hB' := mul_le_mul_of_nonneg_right hB hT.le
+  rcases key with ⟨hp, h | h⟩
+  · nlinarith [mul_pos (by linarith : 0 < 1 - A) (sub_pos.2 h),
+      mul_nonneg (by linarith : 0 ≤ 1 - 2 * A) (pow_nonneg (abs_nonneg u) n)]
+  · nlinarith [mul_pos (sub_pos.2 h) hT, mul_nonneg hA.1 (sub_nonneg.2 hp)]
 
 private theorem mul_pow_eq_polar (w z : ℂ) (n : ℕ) :
     w * z ^ n = ((‖w‖ * ‖z‖ ^ n : ℝ) : ℂ) *

@@ -233,41 +233,28 @@ theorem CoupledQuadraticRecurrence.signedParityLift_ladder (hu : 0 < u) (hv : 0 
   u_nonneg _ := hu.le
   v_pos _ := hv
   A_zero := by simp [signedParityLift]
-  B_one := by
-    refine eq_of_forall_eval_eq_of_ne_zero fun r hr => ?_
-    have := eval_signedParityLift_ladderC u v 0 hr
-    simpa using this
-  A_one := by
-    refine eq_of_forall_eval_eq_of_ne_zero fun r hr => ?_
-    have := eval_signedParityLift_ladderL u v 1 hr
-    simp only [ladderL_one, eval_add, eval_mul, eval_C, eval_X, eval_one, eval_sub,
-      eval_pow] at this ⊢
-    rw [this]
+  B_one := eq_of_forall_eval_eq_of_ne_zero fun r hr => by
+    simpa using eval_signedParityLift_ladderC u v 0 hr
+  A_one := eq_of_forall_eval_eq_of_ne_zero fun r hr => by
+    simp only [eval_signedParityLift_ladderL u v 1 hr]
+    simp only [ladderL_one, eval_add, eval_mul, eval_C, eval_X, eval_one, eval_sub, eval_pow]
     field_simp
     ring
-  B_succ n := by
-    refine eq_of_forall_eval_eq_of_ne_zero fun r hr => ?_
-    have e1 : 2 * (n + 2) - 1 = 2 * (n + 1) + 1 := by lia
-    have e2 : 2 * (n + 1) - 1 = 2 * n + 1 := by lia
-    have hs : r ^ 2 * -(r ^ 2)⁻¹ = -1 := by field_simp
-    simp only [e1, e2, eval_sub, eval_mul, eval_add, eval_C, eval_X]
-    rw [eval_signedParityLift_ladderC u v (n + 1) hr, eval_signedParityLift_ladderL u v (n + 1) hr,
-      eval_signedParityLift_ladderC u v n hr, ladderC_succ]
-    simp only [eval_add, eval_mul, eval_C, eval_X]
-    linear_combination (v * r ^ (2 * n + 1) * (ladderC u v (n + 1)).eval (-(r ^ 2)⁻¹)) * hs
-  A_succ n := by
-    refine eq_of_forall_eval_eq_of_ne_zero fun r hr => ?_
-    have e2 : 2 * (n + 1) - 1 = 2 * n + 1 := by lia
-    have hs : r ^ 2 * -(r ^ 2)⁻¹ = -1 := by field_simp
-    simp only [e2, eval_sub, eval_mul, eval_add, eval_C, eval_X, eval_pow, eval_ofNat]
-    rw [eval_signedParityLift_ladderL u v (n + 2) hr, eval_signedParityLift_ladderL u v (n + 1) hr,
-      eval_signedParityLift_ladderC u v n hr, eval_signedParityLift_ladderL u v n hr,
-      ladderL_add_two]
-    simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one, eval_ofNat]
-    linear_combination (u * r ^ (2 * n + 2) * (ladderL u v (n + 1)).eval (-(r ^ 2)⁻¹)
-      + 2 * v * r ^ (2 * n + 2) * (ladderC u v (n + 1)).eval (-(r ^ 2)⁻¹)
-      + v ^ 2 * r ^ (2 * n) * (ladderL u v n).eval (-(r ^ 2)⁻¹)
-        * (r ^ 2 * -(r ^ 2)⁻¹ - 1)) * hs
+  B_succ n := eq_of_forall_eval_eq_of_ne_zero fun r hr => by
+    simp only [show 2 * (n + 2) - 1 = 2 * (n + 1) + 1 by lia, show 2 * (n + 1) - 1 = 2 * n + 1
+      by lia, eval_sub, eval_mul, eval_signedParityLift_ladderC u v (n + 1) hr,
+      eval_signedParityLift_ladderL u v (n + 1) hr, eval_signedParityLift_ladderC u v n hr]
+    simp only [ladderC_succ (n + 1), eval_add, eval_mul, eval_C, eval_X]
+    field_simp
+    ring
+  A_succ n := eq_of_forall_eval_eq_of_ne_zero fun r hr => by
+    simp only [show 2 * (n + 1) - 1 = 2 * n + 1 by lia, eval_sub, eval_mul, eval_add,
+      eval_signedParityLift_ladderL u v (n + 2) hr, eval_signedParityLift_ladderL u v (n + 1) hr,
+      eval_signedParityLift_ladderC u v n hr, eval_signedParityLift_ladderL u v n hr]
+    simp only [ladderL_add_two n, eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one,
+      eval_ofNat]
+    field_simp
+    ring
 
 /-! ### Splitting and simple roots -/
 

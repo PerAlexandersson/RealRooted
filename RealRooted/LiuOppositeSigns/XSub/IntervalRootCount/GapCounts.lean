@@ -40,43 +40,19 @@ theorem RootCountCompatible.card_right_roots_filter_Ioo_le_two_of_left_no_isRoot
     (hp_no : ∀ z : ℝ, a < z → z < b → ¬ p.IsRoot z)
     (hqb : ¬ q.IsRoot b) :
     (q.roots.filter (fun r => a < r ∧ r < b)).card ≤ 2 := by
-  let P := (p.roots.filter (a < ·)).card
-  let Qa := (q.roots.filter (a < ·)).card
-  let Qb := (q.roots.filter (b < ·)).card
-  let I := (q.roots.filter (fun r => a < r ∧ r < b)).card
-  by_cases htwo : 2 ≤ I
-  · have hQa_eq : Qa = P + 1 := by
-      simpa [P, Qa, I] using
-        hcount.card_right_roots_gt_eq_left_roots_gt_add_one_of_left_no_isRoot_Ioo
-          hp_ne hq_ne hab hp_no hqb htwo
-    have hP_at_b : rootCountAtOrAbove p b = P := by
-      have hfilter :
-          p.roots.filter (fun r => b ≤ r) = p.roots.filter (a < ·) := by
-        apply Multiset.filter_congr
-        intro r hr
-        constructor
-        · exact fun hbr => lt_of_lt_of_le hab hbr
-        · intro har
-          by_contra hbr
-          exact hp_no r har (lt_of_not_ge hbr)
-            ((Polynomial.mem_roots hp_ne).mp hr)
-      simp [rootCountAtOrAbove, P, hfilter]
-    have hQ_at_b : rootCountAtOrAbove q b = Qb := by
-      simpa [Qb] using rootCountAtOrAbove_eq_rootCountAbove_of_not_isRoot
-        hq_ne hqb
-    have hP_Qb_le : ((P : ℤ) - Qb) ≤ 1 := by simpa [hP_at_b, hQ_at_b] using (hcount.bounds b).1
-    have hq_not_mem_b : b ∉ q.roots := by
-      exact fun hb_mem => hqb ((Polynomial.mem_roots hq_ne).mp hb_mem)
-    have hpart : I + Qb = Qa := by
-      simpa [I, Qb, Qa] using
-        card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
-          q.roots (le_of_lt hab) hq_not_mem_b
-    have hI_le_int : (I : ℤ) ≤ 2 := by
-      have hpart_int : (I : ℤ) + Qb = Qa := by exact_mod_cast hpart
-      have hQa_eq_int : (Qa : ℤ) = P + 1 := by exact_mod_cast hQa_eq
-      linarith
-    exact_mod_cast hI_le_int
-  · exact Nat.le_of_not_ge htwo
+  by_contra! h2
+  have hQa := hcount.card_right_roots_gt_eq_left_roots_gt_add_one_of_left_no_isRoot_Ioo
+    hp_ne hq_ne hab hp_no hqb (by lia)
+  have hpart := card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
+    q.roots hab.le fun hb => hqb ((Polynomial.mem_roots hq_ne).mp hb)
+  have hP : rootCountAtOrAbove p b = (p.roots.filter (a < ·)).card := by
+    rw [rootCountAtOrAbove]
+    congr 1
+    refine Multiset.filter_congr fun r hr => ⟨hab.trans_le, fun har => ?_⟩
+    exact not_lt.mp fun hbr => hp_no r har hbr ((Polynomial.mem_roots hp_ne).mp hr)
+  have hb := (hcount.bounds b).1
+  rw [hP, rootCountAtOrAbove_eq_rootCountAbove_of_not_isRoot hq_ne hqb] at hb
+  lia
 
 /-- Odd right-root count in a left-root gap gives at least one root of the
 x-subtraction pencil in that gap. -/

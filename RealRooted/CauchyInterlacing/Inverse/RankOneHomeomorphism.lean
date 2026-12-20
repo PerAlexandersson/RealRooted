@@ -316,47 +316,29 @@ private theorem injOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hla
     exact WithLp.ofLp_injective 2 (eq_of_insertNth_pair_eq k₀ (lam i) hk hk'
       (by rw [← hrepr, ← hrepr']; exact congrArg WithLp.ofLp heq))
 
-private lemma tildeF_frontier_homeomorph {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
+private theorem tildeF_frontier_homeomorph {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (hbij_sub : ∀ i : Fin (n + 1),
       Set.BijOn (tildeF (lam ∘ i.succAbove)) (stdOrthant n) (polytopeF (lam ∘ i.succAbove))) :
     ∃ eB : frontier (stdOrthant (n + 1)) ≃ₜ frontier (polytopeF lam),
       ∀ p : frontier (stdOrthant (n + 1)),
         (eB p : EuclideanSpace ℝ (Fin (n + 1))) = tildeF lam p.1 := by
-  have hmaps : MapsTo (tildeF lam) (frontier (stdOrthant (n + 1))) (frontier (polytopeF lam)) :=
-    mapsTo_frontier_tildeF hlam
-  have hsurj : SurjOn (tildeF lam) (frontier (stdOrthant (n + 1))) (frontier (polytopeF lam)) :=
-    surjOn_frontier_tildeF hlam hbij_sub
-  have hinj : InjOn (tildeF lam) (frontier (stdOrthant (n + 1))) :=
-    injOn_frontier_tildeF hlam hbij_sub
   let fB : frontier (stdOrthant (n + 1)) → frontier (polytopeF lam) :=
-    fun p ↦ ⟨tildeF lam p.1, hmaps p.2⟩
+    fun p ↦ ⟨tildeF lam p.1, mapsTo_frontier_tildeF hlam p.2⟩
   have hfB_cont : Continuous fB :=
     ((continuous_tildeF lam).comp continuous_subtype_val).subtype_mk _
   have hfB_bij : Function.Bijective fB := by
-    refine ⟨fun a b hab ↦ Subtype.ext (hinj a.2 b.2 (congrArg Subtype.val hab)), ?_⟩
+    refine ⟨fun a b hab ↦ Subtype.ext
+      (injOn_frontier_tildeF hlam hbij_sub a.2 b.2 (congrArg Subtype.val hab)), ?_⟩
     rintro ⟨μ, hμ⟩
-    obtain ⟨p, hp, rfl⟩ := hsurj hμ
+    obtain ⟨p, hp, rfl⟩ := surjOn_frontier_tildeF hlam hbij_sub hμ
     exact ⟨⟨p, hp⟩, rfl⟩
   have hfr_sub : frontier (stdOrthant (n + 1)) ⊆ stdOrthant (n + 1) :=
     (isClosed_stdOrthant (n + 1)).frontier_eq ▸ Set.sdiff_subset
-  have hfB_closed : IsClosedMap fB := by
-    intro s hs
-    have hs_closed : IsClosed (Subtype.val '' s) :=
-      (isClosed_frontier.isClosedEmbedding_subtypeVal).isClosedMap s hs
-    let sD : Set (stdOrthant (n + 1)) := Subtype.val ⁻¹' (Subtype.val '' s)
-    have hsD_closed : IsClosed sD := hs_closed.preimage continuous_subtype_val
-    have himg_closed : IsClosed (((stdOrthant (n + 1)).domRestrict (tildeF lam)) '' sD) :=
-      (isProperMap_tildeF lam).isClosedMap sD hsD_closed
-    rw [IsEmbedding.subtypeVal.isClosed_iff]
-    refine ⟨((stdOrthant (n + 1)).domRestrict (tildeF lam)) '' sD, himg_closed, ?_⟩
-    ext μ
-    simp only [mem_preimage, mem_image, Set.domRestrict_apply, fB, sD]
-    constructor
-    · rintro ⟨⟨p, hpD⟩, ⟨⟨p', hp'_fr⟩, hp'_s, hp'_eq⟩, hμ_eq⟩
-      obtain rfl : p' = p := hp'_eq
-      exact ⟨⟨p', hp'_fr⟩, hp'_s, Subtype.ext hμ_eq⟩
-    · rintro ⟨⟨p, hp_fr⟩, hp_s, rfl⟩
-      exact ⟨⟨p, hfr_sub hp_fr⟩, ⟨⟨p, hp_fr⟩, hp_s, rfl⟩, rfl⟩
+  have hι := (IsClosedEmbedding.inclusion hfr_sub
+    (isClosed_frontier.preimage continuous_subtype_val)).isProperMap
+  have hg := (isProperMap_tildeF lam).comp hι
+  have hfB_closed : IsClosedMap fB :=
+    (isProperMap_of_comp_of_t2 hfB_cont continuous_subtype_val hg).isClosedMap
   exact ⟨(Equiv.ofBijective fB hfB_bij).toHomeomorphOfContinuousClosed hfB_cont hfB_closed,
     fun _ ↦ rfl⟩
 
