@@ -219,7 +219,7 @@ private theorem exists_homeomorph_of_interior_frontier {D : Set E} {P : Set F}
 
 open Classical in
 /-- The inverse function theorem makes the global interior inverse smooth. -/
-private lemma contDiffOn_inverse_of_homeomorph {D : Set E} {P : Set F}
+private theorem contDiffOn_inverse_of_homeomorph {D : Set E} {P : Set F}
     {n : ℕ∞ω} (hn : 1 ≤ n) {H : E → F}
     (h2_diff : ContDiffOn ℝ n H (interior D))
     (h2_inv : ∀ x ∈ interior D, (fderiv ℝ H x).IsInvertible)
@@ -229,38 +229,24 @@ private lemma contDiffOn_inverse_of_homeomorph {D : Set E} {P : Set F}
     ContDiffOn ℝ n
       (fun y ↦ if hy : y ∈ interior P then (eInt.symm ⟨y, hy⟩ : E) else 0)
       (interior P) := by
-  classical
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
-  let g : F → E := fun y ↦ if hy : y ∈ interior P then (eInt.symm ⟨y, hy⟩ : E) else 0
-  let hInt : interior D → interior P := fun x ↦ ⟨H x.1, hmaps_int x.2⟩
-  have hInt_eq : hInt = eInt := funext fun x ↦ Subtype.ext (heInt x).symm
-  have hInt_inj : Function.Injective hInt := hInt_eq.symm ▸ eInt.injective
   intro y hy
-  let x : interior D := eInt.symm ⟨y, hy⟩
-  obtain ⟨L, hL⟩ := h2_inv x.1 x.2
+  obtain ⟨L, hL⟩ := h2_inv _ (eInt.symm ⟨y, hy⟩).2
   obtain ⟨Θ, hΘ_eq, hxΘ, hΘ_sub, hΘ_symm⟩ :=
-    TauCeti.ContDiffOn.exists_openPartialHomeomorph h2_diff isOpen_interior x.2 hn hL
-  have hy_tgt : y ∈ Θ.target := by
-    have hHx : H x.1 = y := by
-      have happ : eInt x = ⟨y, hy⟩ := eInt.apply_symm_apply ⟨y, hy⟩
-      exact (heInt _).symm.trans (congrArg Subtype.val happ)
-    rw [← hHx, ← hΘ_eq]
-    exact Θ.map_source hxΘ
-  have hev : g =ᶠ[𝓝 y] Θ.symm := by
-    have hmem : Θ.target ∩ interior P ∈ 𝓝 y :=
-      (Θ.open_target.inter isOpen_interior).mem_nhds ⟨hy_tgt, hy⟩
-    refine eventually_of_mem hmem fun z ⟨hz_tgt, hz_int⟩ ↦ ?_
-    change (if hz : z ∈ interior P then (eInt.symm ⟨z, hz⟩ : E) else 0) = Θ.symm z
-    rw [dite_eq_left_of_eq_true (eq_true hz_int)]
-    have hHz : H (Θ.symm z) = z := by rw [← hΘ_eq]; exact Θ.right_inv hz_tgt
-    have hHe : H (eInt.symm ⟨z, hz_int⟩).1 = z := by
-      have happ : eInt (eInt.symm ⟨z, hz_int⟩) = ⟨z, hz_int⟩ := eInt.apply_symm_apply ⟨z, hz_int⟩
-      exact (heInt _).symm.trans (congrArg Subtype.val happ)
-    exact congrArg Subtype.val (hInt_inj (a₁ := eInt.symm ⟨z, hz_int⟩)
-      (a₂ := ⟨Θ.symm z, hΘ_sub (Θ.map_target hz_tgt)⟩) (Subtype.ext (hHe.trans hHz.symm)))
-  exact ((hΘ_symm.contDiffWithinAt hy_tgt).contDiffAt (Θ.open_target.mem_nhds hy_tgt)
-    |>.congr_of_eventuallyEq hev).contDiffWithinAt
+    TauCeti.ContDiffOn.exists_openPartialHomeomorph h2_diff isOpen_interior
+      (eInt.symm ⟨y, hy⟩).2 hn hL
+  have hy_tgt : y ∈ Θ.target := by simpa [hΘ_eq, ← heInt] using Θ.map_source hxΘ
+  refine ((hΘ_symm.contDiffWithinAt hy_tgt).contDiffAt (Θ.open_target.mem_nhds hy_tgt)
+    |>.congr_of_eventuallyEq (eventually_of_mem
+      ((Θ.open_target.inter isOpen_interior).mem_nhds ⟨hy_tgt, hy⟩)
+      fun z ⟨hz_tgt, hz_int⟩ ↦ ?_)).contDiffWithinAt
+  have ha : Θ.symm z ∈ interior D := hΘ_sub (Θ.map_target hz_tgt)
+  have hHz : H (Θ.symm z) = z := by rw [← hΘ_eq]; exact Θ.right_inv hz_tgt
+  have e : eInt ⟨Θ.symm z, ha⟩ = ⟨H (Θ.symm z), hmaps_int ha⟩ := Subtype.ext (heInt _)
+  exact (dite_eq_left_of_eq_true (eq_true hz_int)).trans (congrArg Subtype.val
+    (eInt.symm_apply_eq.2 ((Subtype.ext hHz.symm).trans e.symm) :
+      eInt.symm ⟨z, hz_int⟩ = ⟨Θ.symm z, ha⟩))
 
 /-- **Global homeomorphism lemma**: let `D ⊆ E` and `P ⊆ F` be closed
 convex subsets of finite-dimensional real normed spaces, and `H : E → F` satisfy:

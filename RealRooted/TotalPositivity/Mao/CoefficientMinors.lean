@@ -272,40 +272,19 @@ theorem coeffMinor_mul_eq_sum_fin {s D : ℕ} {F : Fin s → ℝ[X]}
         coeffMinor F (fun a ↦ (L a).1) *
           ((upperToeplitz g.coeff).submatrix (fun a ↦ (L a).1) K).det := by
   classical
-  let M : ℕ := max D (Finset.univ.sup K + 1)
-  have hDM : D ≤ M := le_max_left _ _
-  have hK : ∀ j : Fin s, K j < M := fun j ↦
-    lt_of_lt_of_le (Nat.lt_succ_of_le (Finset.le_sup (f := K) (Finset.mem_univ j)))
-      (le_max_right _ _)
-  rw [coeffMinor_mul_eq_sum F g K hK]
-  let incl : Fin D ↪o Fin M := Fin.castLEOrderEmb hDM
-  let emb : (Fin s ↪o Fin D) → (Fin s ↪o Fin M) := fun L ↦ L.trans incl
-  have hemb_inj : Function.Injective emb := by
-    intro L₁ L₂ h
-    ext a
-    have ha := congrArg (fun e : Fin s ↪o Fin M ↦ (e a).1) h
-    simpa [emb, incl] using ha
-  have hzero : ∀ L : Fin s ↪o Fin M, L ∉ Finset.univ.image emb →
-      coeffMinor F (fun a ↦ (L a).1) *
-        ((upperToeplitz g.coeff).submatrix (fun a ↦ (L a).1) K).det = 0 := by
-    intro L hL
-    have hex : ∃ a : Fin s, D ≤ (L a).1 := by
-      by_contra hno
-      push Not at hno
-      let L' : Fin s ↪o Fin D :=
-        ⟨⟨fun a ↦ ⟨(L a).1, hno a⟩,
-          fun a b hab ↦ L.injective (Fin.ext (congrArg (Fin.val (n := D)) hab))⟩,
-          fun {a b} ↦ L.map_rel_iff⟩
-      apply hL
-      refine Finset.mem_image.mpr ⟨L', Finset.mem_univ L', ?_⟩
-      ext a
-      rfl
-    obtain ⟨a, ha⟩ := hex
-    rw [coeffMinor_eq_zero_of_degree_lt hdeg ha, zero_mul]
-  rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image emb)) (fun L _ hL ↦ hzero L hL),
-    Finset.sum_image (fun L₁ _ L₂ _ h ↦ hemb_inj h)]
-  refine Finset.sum_congr rfl fun L _ ↦ ?_
-  rfl
+  have hDM : D ≤ max D (Finset.univ.sup K + 1) := le_max_left _ _
+  rw [coeffMinor_mul_eq_sum F g K fun j ↦
+    lt_max_of_lt_right (Nat.lt_succ_of_le (Finset.le_sup (f := K) (Finset.mem_univ j)))]
+  refine (Finset.sum_bij_ne_zero (fun L _ _ ↦ L.trans (Fin.castLEOrderEmb hDM))
+    (fun _ _ _ ↦ Finset.mem_univ _) (fun L₁ _ _ L₂ _ _ h ↦ ?_) (fun L _ hL ↦ ?_)
+    fun _ _ _ ↦ rfl).symm
+  · ext a
+    simpa using congrArg (fun e ↦ (e a).1) h
+  · have hno : ∀ a, (L a).1 < D := fun a ↦ by
+      by_contra! ha
+      exact hL (by rw [coeffMinor_eq_zero_of_degree_lt hdeg ha, zero_mul])
+    exact ⟨OrderEmbedding.ofStrictMono (fun a ↦ ⟨(L a).1, hno a⟩) fun a b h ↦ L.strictMono h,
+      Finset.mem_univ _, hL, by ext a; rfl⟩
 
 end ToeplitzCauchyBinet
 /-- Positive root parameters give nonnegative upper Toeplitz minors. -/

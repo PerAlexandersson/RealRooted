@@ -80,38 +80,16 @@ theorem card_zeros_eval_cos_sub_trig_le {p : ℝ[X]} {n : ℕ} {c s : ℝ}
       p.eval (Real.cos t) - (c * Real.cos (n * t) + s * Real.sin (n * t)) ≠ 0) :
     z.card ≤ 2 * n := by
   obtain ⟨d, hd⟩ := exists_eval_cos_eq_sum_cos hp
-  let a : ℕ → ℝ := fun k ↦ d k - if k = n then c else 0
-  let b : ℕ → ℝ := fun k ↦ -(if k = n then s else 0)
   have hsum (t : ℝ) :
-      ∑ k ∈ range (n + 1),
-          (a k * Real.cos (k * t) + b k * Real.sin (k * t)) =
+      ∑ k ∈ range (n + 1), ((d k - if k = n then c else 0) * Real.cos (k * t) +
+          -(if k = n then s else 0) * Real.sin (k * t)) =
         p.eval (Real.cos t) - (c * Real.cos (n * t) + s * Real.sin (n * t)) := by
-    calc
-      ∑ k ∈ range (n + 1),
-          (a k * Real.cos (k * t) + b k * Real.sin (k * t)) =
-          ∑ k ∈ range (n + 1),
-            (d k * Real.cos (k * t) -
-              if k = n then c * Real.cos (n * t) + s * Real.sin (n * t) else 0) := by
-        apply sum_congr rfl
-        intro k hk
-        by_cases hkn : k = n
-        · subst k
-          simp [a, b]
-          ring
-        · simp [a, b, hkn]
-      _ = (∑ k ∈ range (n + 1), d k * Real.cos (k * t)) -
-          ∑ k ∈ range (n + 1),
-            if k = n then c * Real.cos (n * t) + s * Real.sin (n * t) else 0 := by
-        rw [sum_sub_distrib]
-      _ = p.eval (Real.cos t) -
-          (c * Real.cos (n * t) + s * Real.sin (n * t)) := by
-        rw [← hd t]
-        simp
-  apply Real.card_zeros_trigPolynomial_le hz
-  · intro t ht
-    rw [hsum]
-    exact hzero t ht
-  · obtain ⟨t, ht⟩ := hne
-    exact ⟨t, hsum t ▸ ht⟩
+    simp only [sub_mul, neg_mul, ite_mul, zero_mul, sum_add_distrib, sum_sub_distrib,
+      sum_neg_distrib, sum_ite_eq', mem_range, Nat.lt_succ_self, ite_true, ← hd t]
+    ring
+  refine Real.card_zeros_trigPolynomial_le hz (a := fun k ↦ d k - if k = n then c else 0)
+    (b := fun k ↦ -(if k = n then s else 0)) (fun t ht ↦ (hsum t).trans (hzero t ht)) ?_
+  obtain ⟨t, ht⟩ := hne
+  exact ⟨t, hsum t ▸ ht⟩
 
 end Polynomial

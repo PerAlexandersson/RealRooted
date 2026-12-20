@@ -59,43 +59,27 @@ private theorem coeff_jacobi_endpoint_factor
     (C ((-1 : ℝ) ^ p) *
       (X ^ p * ((1 - X) ^ q * shiftedJacobi (n - (p + q)) p q))).coeff n =
         (shiftedJacobi n (-(p : ℝ)) (-(q : ℝ))).coeff n := by
-  let N := n - (p + q)
-  have hsum : p + (q + N) = n := by dsimp [N]; lia
-  have hN : (N : ℝ) = n - p - q := by
-    dsimp [N]
-    rw [Nat.cast_sub hs, Nat.cast_add]
-    ring
-  have hb : (1 - X : ℝ[X]) = -(X - C 1) := by simp
-  have hbdeg : (1 - X : ℝ[X]).natDegree = 1 := by rw [hb, natDegree_neg, natDegree_X_sub_C]
-  have hblc : (1 - X : ℝ[X]).leadingCoeff = -1 := by rw [hb, leadingCoeff_neg, leadingCoeff_X_sub_C]
-  have hqdeg : ((1 - X : ℝ[X]) ^ q).natDegree = q := by rw [natDegree_pow, hbdeg, mul_one]
+  obtain ⟨N, rfl⟩ := Nat.exists_eq_add_of_le hs
+  rw [Nat.add_sub_cancel_left]
+  have h1 : (1 - X : ℝ[X]).natDegree ≤ 1 := (natDegree_sub_le _ _).trans (by simp)
+  have hqdeg : ((1 - X : ℝ[X]) ^ q).natDegree ≤ q := by
+    simpa using natDegree_pow_le_of_le q h1
   have hqcoeff : ((1 - X : ℝ[X]) ^ q).coeff q = (-1 : ℝ) ^ q := by
-    calc
-      _ = ((1 - X : ℝ[X]) ^ q).leadingCoeff := by rw [leadingCoeff, hqdeg]
-      _ = _ := by rw [leadingCoeff_pow, hblc]
-  have hpoly :
-      (X ^ p * ((1 - X) ^ q * shiftedJacobi N (p : ℝ) q)).coeff n =
-        (-1 : ℝ) ^ q * (shiftedJacobi N (p : ℝ) q).coeff N := by
-    rw [← hsum, coeff_mul_add_eq_of_natDegree_le
+    simpa [coeff_one] using coeff_pow_of_natDegree_le (m := q) h1
+  rw [coeff_C_mul, add_assoc, coeff_mul_add_eq_of_natDegree_le
       (by simp) (natDegree_mul_le.trans (by
         have := natDegree_shiftedJacobi_le N (p : ℝ) q
-        rw [hqdeg]
         lia)), coeff_X_pow_self, one_mul,
-      coeff_mul_add_eq_of_natDegree_le hqdeg.le (natDegree_shiftedJacobi_le N (p : ℝ) q),
+      coeff_mul_add_eq_of_natDegree_le hqdeg (natDegree_shiftedJacobi_le N (p : ℝ) q),
       hqcoeff]
-  rw [coeff_C_mul, hpoly]
   simp only [coeff_shiftedJacobi, le_refl, ite_true, Nat.sub_self,
     Ring.choose_zero_right, mul_one]
-  have htop0 : (N : ℝ) + p + q + N = ((n + N : ℕ) : ℝ) := by
-    push_cast
-    linarith
-  have htop1 : (n : ℝ) + -(p : ℝ) + -(q : ℝ) + n = ((n + N : ℕ) : ℝ) := by
-    push_cast
-    linarith
-  rw [htop0, htop1, Ring.choose_natCast, Ring.choose_natCast, Nat.choose_symm_add]
-  have hsign : (-1 : ℝ) ^ p * ((-1 : ℝ) ^ q * (-1 : ℝ) ^ N) = (-1 : ℝ) ^ n := by
-    rw [← pow_add, ← pow_add, hsum]
-  linear_combination (Nat.choose (n + N) N : ℝ) * hsign
+  rw [show ((p + (q + N) : ℕ) : ℝ) + -(p : ℝ) + -(q : ℝ) + ((p + (q + N) : ℕ) : ℝ) =
+      ((p + q + N + N : ℕ) : ℝ) by push_cast; ring,
+    show (N : ℝ) + p + q + N = ((p + q + N + N : ℕ) : ℝ) by push_cast; ring,
+    Ring.choose_natCast, Ring.choose_natCast,
+    Nat.choose_symm_of_eq_add (show p + q + N + N = N + (p + (q + N)) by ring)]
+  ring
 
 /-- Exact two-negative-parameter endpoint factorization, including zero endpoint
 exponents. When their sum exceeds `n`, use `shiftedJacobi_eq_zero_iff` instead. -/

@@ -133,43 +133,30 @@ theorem choose_mul_choose_eq_sum_kern {d₁ d₂ i j : ℕ}
     (t + d₁ - i).choose d₁ * (t + d₂ - j).choose d₂ =
       ∑ k ∈ range (d₁ + d₂ + 1), kern d₁ d₂ i j k *
         (t + (d₁ + d₂) - k).choose (d₁ + d₂) := by
+  have hz : ∀ k, (k < i ∨ k < j ∨ i + d₂ < k ∨ t < k) →
+      kern d₁ d₂ i j k * (t + (d₁ + d₂) - k).choose (d₁ + d₂) = 0 := fun k hk ↦ by
+    simp [kern, Nat.choose_eq_zero_iff]
+    lia
   by_cases ht : i ≤ t ∧ j ≤ t
-  · obtain ⟨hit, hjt⟩ := ht
-    have h1 := choose_mul_choose_core (t - i) d₁ d₂ (d₁ - i + j) (d₂ - j + i) (by lia)
-    rw [show t - i + d₁ = t + d₁ - i by lia,
-      show t - i + (d₂ - j + i) = t + d₂ - j by lia] at h1
-    rw [h1]
-    have hsplit : d₁ + d₂ + 1 = i + (d₂ + 1) + (d₁ - i) := by lia
-    rw [hsplit, sum_range_add _ (i + (d₂ + 1)) (d₁ - i), sum_range_add _ i (d₂ + 1)]
-    rw [sum_eq_zero (s := range i) (fun k hk => by
-      rw [mem_range] at hk; unfold kern; rw [ite_eq_right (by lia)]; simp), zero_add]
-    rw [sum_eq_zero (s := range (d₁ - i)) (fun k hk => by
-      unfold kern
-      split_ifs with h
-      · rw [Nat.choose_eq_zero_of_lt (n := d₂ - j + i) (by lia)]; simp
-      · simp), add_zero]
-    rw [← sum_range_reflect]
-    apply sum_congr rfl
-    intro s hs
+  · have h1 := choose_mul_choose_core (t - i) d₁ d₂ (d₁ - i + j) (d₂ - j + i) (by lia)
+    rw [show t + d₁ - i = t - i + d₁ by lia, show t + d₂ - j = t - i + (d₂ - j + i) by lia,
+      h1]
+    refine Eq.trans ?_ (sum_subset (s₁ := Ico i (i + (d₂ + 1)))
+      (fun k hk ↦ by simp only [mem_Ico, mem_range] at hk ⊢; lia)
+      fun k _ hk ↦ hz k (by simp only [mem_Ico] at hk; lia))
+    rw [sum_Ico_eq_sum_range, add_tsub_cancel_left, ← sum_range_reflect]
+    refine sum_congr rfl fun s hs ↦ ?_
     rw [mem_range] at hs
     unfold kern
     rw [show d₂ + 1 - 1 - s = d₂ - s by lia, show d₂ - (d₂ - s) = s by lia,
-      show t + d₁ - i + (d₂ - s) = t + (d₁ + d₂) - (i + s) by lia,
-      show i + s - i = s by lia]
+      show t - i + d₁ + (d₂ - s) = t + (d₁ + d₂) - (i + s) by lia, show i + s - i = s by lia]
     split_ifs with h
     · rw [Nat.choose_symm_of_eq_add (show d₂ - j + i = (d₂ - s) + (i + s - j) by lia)]
       ring
     · rw [Nat.choose_eq_zero_of_lt (n := d₂ - j + i) (by lia)]; simp
-  · rw [not_and_or] at ht
-    rw [sum_eq_zero]
-    · rcases ht with ht | ht
-      · rw [Nat.choose_eq_zero_of_lt (n := t + d₁ - i) (by lia)]; simp
-      · rw [Nat.choose_eq_zero_of_lt (n := t + d₂ - j) (by lia)]; simp
-    · intro k hk
-      unfold kern
-      split_ifs with h
-      · rw [Nat.choose_eq_zero_of_lt (n := t + (d₁ + d₂) - k) (by lia)]; simp
-      · simp
+  · rw [sum_eq_zero fun k _ ↦ hz k (by lia)]
+    rcases (show t + d₁ - i < d₁ ∨ t + d₂ - j < d₂ by lia) with h | h <;>
+      simp [Nat.choose_eq_zero_of_lt h]
 
 /-! ### The coefficient formula -/
 
