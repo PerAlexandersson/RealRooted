@@ -73,7 +73,7 @@ end TopologyAndCombinatorialHelpers
 
 section DiagonalInductiveHomeomorphism
 
-private lemma tildeFHomeomorph_zero {lam : Fin 0 → ℝ} :
+private theorem tildeFHomeomorph_zero {lam : Fin 0 → ℝ} :
     ∃ (e : stdOrthant 0 ≃ₜ polytopeF lam)
       (eInt : interior (stdOrthant 0) ≃ₜ interior (polytopeF lam))
       (g : EuclideanSpace ℝ (Fin 0) → EuclideanSpace ℝ (Fin 0)),
@@ -83,32 +83,19 @@ private lemma tildeFHomeomorph_zero {lam : Fin 0 → ℝ} :
       (∀ μ (hμ : μ ∈ interior (polytopeF lam)),
         g μ = (eInt.symm ⟨μ, hμ⟩ : EuclideanSpace ℝ (Fin 0))) ∧
       ContDiffOn ℝ ⊤ g (interior (polytopeF lam)) := by
-  have hstd_univ : stdOrthant 0 = Set.univ := by
-    ext p
-    simp only [mem_stdOrthant_iff, Set.mem_univ, iff_true]
-    exact fun i => Fin.elim0 i
-  have hpoly_univ : polytopeF lam = Set.univ := by
-    ext μ
-    exact iff_of_true (fun i ↦ Fin.elim0 i) trivial
-  have hint_std_univ : interior (stdOrthant 0) = Set.univ := by rw [hstd_univ, interior_univ]
-  have hint_poly_univ : interior (polytopeF lam) = Set.univ := by rw [hpoly_univ, interior_univ]
-  let g : EuclideanSpace ℝ (Fin 0) → EuclideanSpace ℝ (Fin 0) := fun _ ↦ 0
-  let e : stdOrthant 0 ≃ₜ polytopeF lam :=
-    { toFun := fun p ↦ ⟨tildeF lam p.1, hpoly_univ ▸ Set.mem_univ _⟩
-      invFun := fun _ ↦ ⟨0, hstd_univ ▸ Set.mem_univ _⟩
-      left_inv := fun _ ↦ Subtype.ext (Subsingleton.elim _ _)
-      right_inv := fun _ ↦ Subtype.ext (Subsingleton.elim _ _)
-      continuous_toFun := ((continuous_tildeF lam).comp continuous_subtype_val).subtype_mk _
-      continuous_invFun := continuous_const.subtype_mk _ }
-  let eInt : interior (stdOrthant 0) ≃ₜ interior (polytopeF lam) :=
-    { toFun := fun p ↦ ⟨tildeF lam p.1, hint_poly_univ ▸ Set.mem_univ _⟩
-      invFun := fun _ ↦ ⟨0, hint_std_univ ▸ Set.mem_univ _⟩
-      left_inv := fun _ ↦ Subtype.ext (Subsingleton.elim _ _)
-      right_inv := fun _ ↦ Subtype.ext (Subsingleton.elim _ _)
-      continuous_toFun := ((continuous_tildeF lam).comp continuous_subtype_val).subtype_mk _
-      continuous_invFun := continuous_const.subtype_mk _ }
-  exact ⟨e, eInt, g, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ Subsingleton.elim _ _,
-    contDiffOn_const⟩
+  have key : ∀ S T : Set (EuclideanSpace ℝ (Fin 0)), S.Nonempty → T.Nonempty →
+      Nonempty (S ≃ₜ T) := fun S T hS hT => by
+    have : Unique S := ⟨⟨hS.some, hS.some_mem⟩, fun _ => Subsingleton.elim _ _⟩
+    have : Unique T := ⟨⟨hT.some, hT.some_mem⟩, fun _ => Subsingleton.elim _ _⟩
+    exact ⟨Homeomorph.homeomorphOfUnique S T⟩
+  have hstd : stdOrthant 0 = Set.univ :=
+    Set.eq_univ_of_forall fun p => (mem_stdOrthant_iff ..).2 fun i => i.elim0
+  have hpoly : polytopeF lam = Set.univ := Set.eq_univ_of_forall fun μ i => i.elim0
+  obtain ⟨e⟩ := key (stdOrthant 0) (polytopeF lam) (by simp [hstd]) (by simp [hpoly])
+  obtain ⟨eInt⟩ := key (interior (stdOrthant 0)) (interior (polytopeF lam))
+    (by simp [hstd]) (by simp [hpoly])
+  exact ⟨e, eInt, 0, fun _ => Subsingleton.elim _ _, fun _ => Subsingleton.elim _ _,
+    fun _ _ => Subsingleton.elim _ _, contDiffOn_const⟩
 
 /-- The one-dimensional rank-one spectral map is the scalar square map. -/
 private lemma tildeF_one (lam : Fin 1 → ℝ) : ∀ p : EuclideanSpace ℝ (Fin 1),

@@ -471,36 +471,14 @@ theorem triangleFamily_diagonal_relation (m ε d : ℕ) :
         triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (d + 1) (d + 1) =
       -(C (3 / 2 : ℝ) * (1 - X) *
         triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (d + 1) d) := by
-  have hvertical := triangleFamily_vertical_differentialEquation m ε d d
-  have hb :
-      (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 - d =
-        (ε : ℝ) + 1 / 2 + d + 7 / 2 := by
-    ring
-  rw [hb] at hvertical
-  have hshift := insertionOperator_add_parameters
-    ((ε : ℝ) + 1 / 2 + d) ((ε : ℝ) + 1 / 2 + d + 2) (3 / 2)
+  have hv := triangleFamily_vertical_differentialEquation m ε d d
+  have hs := insertionOperator_add_parameters ((ε : ℝ) + 1 / 2 + d)
+    ((ε : ℝ) + 1 / 2 + d + 2) (3 / 2)
     (triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (d + 1) d)
-  have hshiftB :
-      (ε : ℝ) + 1 / 2 + d + 2 + 3 / 2 =
-        (ε : ℝ) + 1 / 2 + d + 7 / 2 := by
-    ring
-  rw [hshiftB] at hshift
-  rw [hshift] at hvertical
-  have hdiagonal :
-      triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (d + 1) (d + 1) =
-        insertionOperator ((ε : ℝ) + 1 / 2 + d)
-          ((ε : ℝ) + 1 / 2 + d + 2)
-          (triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (d + 1) d) := by
-    rw [triangleFamily_succ]
-    have hdiagB :
-        (ε : ℝ) + 1 / 2 + (d + 1) + 1 =
-          (ε : ℝ) + 1 / 2 + d + 2 := by
-      ring
-    push_cast
-    rw [hdiagB]
-  rw [hdiagonal]
-  apply eq_neg_of_add_eq_zero_left
-  simpa only [add_assoc] using hvertical
+  rw [triangleFamily_succ]
+  push_cast
+  ring_nf at hv hs ⊢
+  linear_combination hv - hs
 
 /-- Signed form of the last-square relation. This is the diagonal recurrence
 whose correction term has positive coefficient `3/2`. -/

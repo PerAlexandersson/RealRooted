@@ -696,34 +696,11 @@ theorem sum_firstColumnCells_nonNestingPlacementsWithCell_eq_mul_sum
       X * ((List.range lam.length).map fun i =>
         ferrersRookPolynomial (partitionPrefix (partitionSubOne lam) i)).sum := by
   classical
-  have hinj : Set.InjOn (fun i : ℕ => (i, 1)) ↑(Finset.range lam.length) := by
-    intro a _ha b _hb h
-    simpa using congrArg (fun x : ℕ × ℕ => x.1) h
-  rw [firstColumnCells, Finset.sum_image hinj]
-  calc
-    (Finset.range lam.length).sum (fun i =>
-        ((ferrers lam).nonNestingPlacementsWithCell (i, 1)).sum
-          (fun P => (X : ℝ[X]) ^ P.card))
-        = (Finset.range lam.length).sum (fun i =>
-            X * ferrersRookPolynomial (partitionPrefix (partitionSubOne lam) i)) := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          exact sum_nonNestingPlacementsWithFirstColumnCell_eq_mul_partitionPrefix
-            (firstColumn_mem_ferrers_of_isIntegerPartition hpart
-              (Finset.mem_range.mp hi))
-    _ = (List.map (fun i =>
-          X * ferrersRookPolynomial (partitionPrefix (partitionSubOne lam) i))
-          (List.range lam.length)).sum := by
-          rw [← List.sum_toFinset (fun i =>
-            X * ferrersRookPolynomial (partitionPrefix (partitionSubOne lam) i))
-              List.nodup_range]
-          congr 1
-          ext i
-          simp
-    _ = X * ((List.range lam.length).map fun i =>
-          ferrersRookPolynomial (partitionPrefix (partitionSubOne lam) i)).sum :=
-          List.sum_map_mul_left (List.range lam.length)
-            (fun i => ferrersRookPolynomial (partitionPrefix (partitionSubOne lam) i)) X
+  rw [firstColumnCells, Finset.sum_image fun a _ b _ h => by simpa using congrArg Prod.fst h,
+    ← List.sum_toFinset _ List.nodup_range, List.toFinset_range, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i hi =>
+    sum_nonNestingPlacementsWithFirstColumnCell_eq_mul_partitionPrefix
+      (firstColumn_mem_ferrers_of_isIntegerPartition hpart (Finset.mem_range.mp hi))
 
 /-- The first-column deletion identity for the finite Ferrers-board
 non-nesting rook polynomials.  The partition hypothesis is needed: without

@@ -229,32 +229,16 @@ theorem sum_min_part_fin_eq_sum_min_parts {n q : ℕ}
   have hheight : Y.colLen 0 ≤ q := by
     simpa [Y, ← YoungDiagram.length_rowLens,
       YoungDiagram.rowLens_ofPartition_eq_sort_parts] using hmu
-  have hsub : range (Y.colLen 0) ⊆ range q :=
-    range_mono hheight
-  calc
-    ∑ i ∈ range q, min k (Y.rowLen i) =
-        ∑ i ∈ range (Y.colLen 0), min k (Y.rowLen i) := by
-      symm
-      apply Finset.sum_subset hsub
-      intro i _ hi
-      have hle : Y.colLen 0 ≤ i := by simpa using hi
-      have hirow : Y.rowLen i = 0 := by
-        apply Nat.eq_zero_of_not_pos
-        intro hpos
-        have hcell : (i, 0) ∈ Y :=
-          YoungDiagram.mem_iff_lt_rowLen.mpr hpos
-        exact (Nat.not_lt_of_ge hle)
-          (YoungDiagram.mem_iff_lt_colLen.mp hcell)
-      simp [hirow]
-    _ = (Y.rowLens.map (min k)).sum := by
-      rw [YoungDiagram.rowLens, Finset.sum_eq_multiset_sum,
-        Finset.range_val, Multiset.range, Multiset.map_coe,
-        Multiset.sum_coe]
-      simp only [List.map_map, Function.comp_def]
-    _ = (mu.parts.map (min k)).sum := by
-      rw [YoungDiagram.rowLens_ofPartition_eq_sort_parts]
-      rw [← Multiset.sum_coe, ← Multiset.map_coe,
-        Multiset.sort_eq]
+  have hrow : (Y.rowLens.map (min k)).sum = (mu.parts.map (min k)).sum := by
+    rw [YoungDiagram.rowLens_ofPartition_eq_sort_parts, ← Multiset.sum_coe,
+      ← Multiset.map_coe, Multiset.sort_eq]
+  rw [← hrow, YoungDiagram.rowLens, ← Finset.sum_subset (range_mono hheight) fun i _ hi => ?_]
+  · rw [Finset.sum_eq_multiset_sum, Finset.range_val, Multiset.range, Multiset.map_coe,
+      Multiset.sum_coe]
+    simp only [List.map_map, Function.comp_def]
+  · rw [Nat.eq_zero_of_not_pos fun hp => hi (mem_range.2
+      (YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr hp))),
+      Nat.min_zero]
 
 /-- Two partitions of `n` with the same prefix sums are equal. -/
 theorem eq_of_forall_prefixSum_eq {n : ℕ}

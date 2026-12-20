@@ -198,34 +198,17 @@ private theorem sum_scaledAppellCoefficient_zero_eq_limiting
       limitingAppellPolynomial (fun j => (Q (2 * j)).coeff j) N := by
   simp_rw [scaledAppellCoefficient_zero]
   simp only [ite_mul, mul_ite, zero_mul, mul_zero]
-  change (∑ k ∈ range (N + 1), if Even k then
-      C (N.descFactorial k : ℝ) *
-        (C ((-1 : ℝ) ^ (k / 2) * (Q k).coeff (k / 2)) * X ^ (N - k))
-      else 0) = _
   rw [← Finset.sum_filter, limitingAppellPolynomial]
   symm
-  apply Finset.sum_bij (fun j _ => 2 * j)
-  · intro j hj
-    simp only [mem_filter, mem_range, even_two_mul, and_true]
-    have := Finset.mem_range.mp hj
+  refine Finset.sum_bij (fun j _ => 2 * j) (fun j hj => ?_) (fun i _ j _ h => by lia)
+    (fun k hk => ?_) fun j _ => ?_
+  · simp only [mem_filter, mem_range, even_two_mul, and_true] at hj ⊢
     lia
-  · intro i hi j hj hij
-    lia
-  · intro k hk
-    simp only [mem_filter, mem_range] at hk
-    obtain ⟨j, hj⟩ := hk.2
-    refine ⟨j, Finset.mem_range.mpr ?_, ?_⟩ <;> lia
-  · intro j hj
-    simp only [show 2 * j / 2 = j by lia]
-    rw [show C (N.descFactorial (2 * j) : ℝ) *
-        (C ((-1 : ℝ) ^ j * (Q (2 * j)).coeff j) * X ^ (N - 2 * j)) =
-      (C (N.descFactorial (2 * j) : ℝ) *
-        C ((-1 : ℝ) ^ j * (Q (2 * j)).coeff j)) * X ^ (N - 2 * j) by ring]
-    rw [← C_mul]
-    rw [show (-1 : ℝ) ^ j * (N.descFactorial (2 * j) : ℝ) *
-        (Q (2 * j)).coeff j =
-      (N.descFactorial (2 * j) : ℝ) *
-        ((-1 : ℝ) ^ j * (Q (2 * j)).coeff j) by ring]
+  · obtain ⟨j, hj⟩ := (mem_filter.mp hk).2
+    exact ⟨j, mem_range.mpr (by have := mem_range.mp (mem_filter.mp hk).1; lia), by lia⟩
+  · rw [Nat.mul_div_cancel_left j two_pos]
+    simp only [C_mul]
+    ring
 
 /-- The coefficient formula defining the limiting Appell polynomial. -/
 theorem coeff_limitingAppellPolynomial (d : ℕ → ℝ) (N k : ℕ) :

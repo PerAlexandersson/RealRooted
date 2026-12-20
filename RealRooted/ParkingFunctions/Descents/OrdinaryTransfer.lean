@@ -150,36 +150,17 @@ theorem sum_words_filter_isParkingWord_relabelWord (n : ℕ)
         (X : ℤ[X]) ^ (List.ofFn w).descentCount) =
       ∑ w ∈ parkingWords (n + 1), (X : ℤ[X]) ^ (List.ofFn w).descentCount := by
   classical
+  have hundo (w : Fin (n + 1) → Fin (n + 2)) : relabelWord e (relabelWord e.symm w) = w := by
+    simpa using relabelWord_symm_relabelWord e.symm w
+  rw [← sum_parkingWords_relabelWord n e.symm]
   unfold parkingWordRelabelPreimage
-  calc
-    (∑ w ∈ (Finset.univ : Finset (Fin (n + 1) → Fin (n + 2))).filter
-        (fun w => IsParkingWord (relabelWord e w)),
-        (X : ℤ[X]) ^ (List.ofFn w).descentCount) =
-      ∑ w ∈ parkingWords (n + 1),
-        (X : ℤ[X]) ^ (List.ofFn (relabelWord e.symm w)).descentCount := by
-      apply Finset.sum_bij (fun w _ => relabelWord e w)
-      · intro w hw
-        rw [Finset.mem_filter] at hw
-        rw [mem_parkingWords_iff]
-        exact hw.2
-      · intro w₁ _ w₂ _ h
-        funext i
-        exact e.injective (congrFun h i)
-      · intro w hw
-        refine ⟨relabelWord e.symm w, ?_, ?_⟩
-        · rw [Finset.mem_filter]
-          refine ⟨Finset.mem_univ _, ?_⟩
-          have hundo : relabelWord e (relabelWord e.symm w) = w := by
-            funext i
-            exact e.apply_symm_apply (w i)
-          rw [hundo]
-          exact mem_parkingWords_iff.mp hw
-        · funext i
-          exact e.apply_symm_apply (w i)
-      · intro w _
-        rw [relabelWord_symm_relabelWord]
-    _ = ∑ w ∈ parkingWords (n + 1), (X : ℤ[X]) ^ (List.ofFn w).descentCount :=
-      sum_parkingWords_relabelWord n e.symm
+  refine Finset.sum_nbij' (relabelWord e) (relabelWord e.symm) (fun w hw => ?_)
+    (fun w hw => ?_) (fun w _ => relabelWord_symm_relabelWord e w) (fun w _ => hundo w)
+    fun w _ => by rw [relabelWord_symm_relabelWord]
+  · exact mem_parkingWords_iff.2 (Finset.mem_filter.1 hw).2
+  · refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+    rw [hundo]
+    exact mem_parkingWords_iff.1 hw
 
 /-- Pollak's unique shift upgrades the cardinality factor to the full
 integral descent polynomial in positive length. -/

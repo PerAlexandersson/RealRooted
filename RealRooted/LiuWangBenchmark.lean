@@ -487,42 +487,20 @@ lemma roots_nonpos_liuWangRec_threshold (d : Nat) :
     exact roots_neg_liuWangRec_of_lt_threshold d (d + 1) (by lia) hbound
   exact roots_nonpos_of_interlaces_of_zero_root_of_roots_neg hInter hzero hneg
 
-private lemma weakStrictInterl_liuWangRec_step (d n : Nat) (hn : 1 ≤ n)
+private theorem weakStrictInterl_liuWangRec_step (d n : Nat) (hn : 1 ≤ n)
     (hInter : Interlaces (liuWangRec d n) (liuWangRec d (n + 1)))
     (hnonpos : ∀ r, (liuWangRec d (n + 1)).IsRoot r → r ≤ 0) :
     StrictInterl (liuWangRec d (n + 1)) (liuWangRec d (n + 2)) := by
-  have hg_pos : HasPosLeadingCoeff (liuWangRec d n) :=
-    liuWangRec_posLeadingCoeff d n hn
-  have hF_pos : HasPosLeadingCoeff (liuWangRec d (n + 2)) :=
-    liuWangRec_posLeadingCoeff d (n + 2) (by lia)
-  have hdeg_lo :
-      (liuWangRec d (n + 1)).natDegree ≤
-        (((C (((d : ℝ) - n) / (n + 1 : ℝ)) + C (2 : ℝ) * X) * liuWangRec d (n + 1)) +
-          X * (1 - X) * liuWangRec d n).natDegree := by
-    rw [← liuWangRec_succ_succ, natDegree_liuWangRec d (n + 1) (by lia),
-      natDegree_liuWangRec d (n + 2) (by lia)]
+  have hF := liuWangRec_posLeadingCoeff d (n + 2) (by lia)
+  have hdeg : (liuWangRec d (n + 2)).natDegree = (liuWangRec d (n + 1)).natDegree + 1 := by
+    rw [natDegree_liuWangRec d (n + 1) (by lia), natDegree_liuWangRec d (n + 2) (by lia)]
     lia
-  have hdeg_hi :
-      (((C (((d : ℝ) - n) / (n + 1 : ℝ)) + C (2 : ℝ) * X) * liuWangRec d (n + 1)) +
-          X * (1 - X) * liuWangRec d n).natDegree ≤
-        (liuWangRec d (n + 1)).natDegree + 1 := by
-    rw [← liuWangRec_succ_succ, natDegree_liuWangRec d (n + 1) (by lia),
-      natDegree_liuWangRec d (n + 2) (by lia)]
-    lia
-  have hb_nonpos :
-      ∀ r, (liuWangRec d (n + 1)).IsRoot r →
-        (X * (1 - X : ℝ[X])).eval r ≤ 0 := by
-    intro r hr
-    have hr_nonpos : r ≤ 0 := hnonpos r hr
-    have : r * (1 - r) ≤ 0 := by nlinarith
-    simp_all
-  simpa [liuWangRec_succ_succ] using
-    (strictInterl_of_interlaces_evalCoeff_nonpos
-      (f := liuWangRec d (n + 1))
-      (g := liuWangRec d n)
-      (a := C (((d : ℝ) - n) / (n + 1 : ℝ)) + C (2 : ℝ) * X)
-      (b := X * (1 - X))
-      hInter hg_pos hF_pos hdeg_lo hdeg_hi hb_nonpos)
+  rw [liuWangRec_succ_succ] at hF hdeg ⊢
+  refine strictInterl_of_interlaces_evalCoeff_nonpos (b := X * (1 - X)) hInter
+    (liuWangRec_posLeadingCoeff d n hn) hF (by lia) hdeg.le fun r hr => ?_
+  have := hnonpos r hr
+  simp only [eval_mul, eval_X, eval_sub, eval_one]
+  nlinarith
 
 lemma interlaces_liuWangRec_threshold_succ (d : Nat) :
     Interlaces (liuWangRec d (d + 2)) (liuWangRec d (d + 3)) := by

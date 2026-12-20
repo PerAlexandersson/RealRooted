@@ -419,31 +419,11 @@ theorem weightedSmirnovEndingSeries_eq_letter_mul_cutCore
           PowerSeries.C X *
             ∑ i, if k + 1 ≤ i.val then
               weightedSmirnovEndingSeries weight i else 0) := by
-  let kfin : Fin m := ⟨k, hk⟩
-  have hIio :
-      (∑ i ∈ Finset.Iio kfin,
-          weightedSmirnovEndingSeries weight i) =
-        ∑ i, if i.val < k then
-          weightedSmirnovEndingSeries weight i else 0 := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_Iio]
-    rfl
-  have hIoi :
-      (∑ i ∈ Finset.Ioi kfin,
-          weightedSmirnovEndingSeries weight i) =
-        ∑ i, if k + 1 ≤ i.val then
-          weightedSmirnovEndingSeries weight i else 0 := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_Ioi]
-    exact Nat.lt_iff_add_one_le
-  rw [weightedSmirnovEndingSeries_eq, hIio, hIoi]
-  simp only [smirnovLetterSeries]
+  have h := weightedSmirnovEndingSeries_eq weight ⟨k, hk⟩
+  simp only [← Finset.filter_gt_eq_Iio, ← Finset.filter_lt_eq_Ioi, Finset.sum_filter,
+    Fin.lt_def] at h
+  rw [h]
+  simp only [smirnovLetterSeries, Nat.add_one_le_iff]
   ring
 
 /-- One local factor moves the telescope cut past a letter. -/

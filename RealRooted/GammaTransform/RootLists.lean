@@ -137,30 +137,12 @@ lemma GammaTransform.listInterlaces_reciprocalCenterRoots_same_iff
         (reciprocalCenterRoots (m + 1) rs).length := by
     simp [reciprocalCenterRoots, hlen]
     lia
-  rw [listInterlaces_iff_interleaves_of_length hfull_len]
-  constructor
-  · intro h
-    have hc := ((List.interleaves_iff_length_isChain_interleave).1 h).2
-    rw [interleave_reciprocalCenterRoots_same m hlen,
-      isChain_reverse_inv_center_iff m] at hc
-    · apply (listAlternates_iff_interleaves_of_length hlen).2
-      exact (List.interleaves_iff_length_isChain_interleave).2
-        ⟨by simp [hlen], hc⟩
-    · intro x hx
-      rcases mem_interleave ss rs hx with hx | hx
-      · exact hss x hx
-      · exact hrs x hx
-  · intro h
-    have hi := (listAlternates_iff_interleaves_of_length hlen).1 h
-    apply (List.interleaves_iff_length_isChain_interleave).2
-    refine ⟨by simp [wcovBy_iff_eq_or_covBy, hfull_len], ?_⟩
-    rw [interleave_reciprocalCenterRoots_same m hlen,
-      isChain_reverse_inv_center_iff m]
-    · exact ((List.interleaves_iff_length_isChain_interleave).1 hi).2
-    · intro x hx
-      rcases mem_interleave ss rs hx with hx | hx
-      · exact hss x hx
-      · exact hrs x hx
+  rw [listInterlaces_iff_interleaves_of_length hfull_len,
+    listAlternates_iff_interleaves_of_length hlen,
+    List.interleaves_iff_length_isChain_interleave, List.interleaves_iff_length_isChain_interleave,
+    interleave_reciprocalCenterRoots_same m hlen,
+    isChain_reverse_inv_center_iff m fun x hx => (mem_interleave ss rs hx).elim (hss x) (hrs x)]
+  simp [hlen, wcovBy_iff_eq_or_covBy, hfull_len]
 
 /-- Successive gamma degrees remove one central root from the right transform.
 This is the second backward case in Hoster--Stump, Proposition 2.5. -/
