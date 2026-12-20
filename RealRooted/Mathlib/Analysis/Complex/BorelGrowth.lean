@@ -200,40 +200,29 @@ theorem norm_deriv_le_posMean {h : ℂ → ℂ} (hh : Differentiable ℂ h) {ρ 
     ‖deriv h z‖ ≤ 2 * ρ / (ρ - ‖z‖) ^ 2 * (2 * posMean h ρ - (h 0).re) := by
   have hρ : 0 < ρ := lt_of_le_of_lt (norm_nonneg _) hz
   set S := 2 * posMean h ρ - (h 0).re
-  have hd : Differentiable ℂ (deriv h) :=
-    differentiableOn_univ.mp ((hh.differentiableOn (s := Set.univ)).deriv isOpen_univ)
-  have hT := Complex.hasSum_taylorSeries_of_entire hd 0 z
+  have hT := Complex.hasSum_taylorSeries_of_entire hh.deriv 0 z
+  have hG := (hasSum_succ_mul_geometric (by positivity : 0 ≤ ‖z‖ / ρ)
+    ((div_lt_one hρ).2 hz)).mul_left (2 * S / ρ)
   set x := ‖z‖ / ρ
-  have hx0 : 0 ≤ x := by positivity
-  have hx1 : x < 1 := by rw [div_lt_one hρ]; exact hz
-  have hG := (hasSum_succ_mul_geometric hx0 hx1).mul_left (2 * S / ρ)
   have hb := hT.norm_le_of_bounded hG ?_
   · convert hb using 1
     simp only [sub_zero] at *
-    have : ρ - ‖z‖ ≠ 0 := by linarith
-    have hx' : 1 - x = (ρ - ‖z‖) / ρ := by simp only [x]; field_simp
-    rw [hx']
-    field_simp
+    rw [show 1 - x = (ρ - ‖z‖) / ρ by simp only [x]; field_simp]
+    field_simp [(sub_pos.2 hz).ne']
   · intro m
     simp only [sub_zero, smul_eq_mul, norm_mul, norm_inv, norm_pow, Complex.norm_natCast]
     rw [← iteratedDeriv_succ']
     have hc := coeff_bound' hh hρ (n := m + 1) (by lia)
-    rw [norm_div, Complex.norm_natCast, Nat.factorial_succ, Nat.cast_mul] at hc
-    have hfac : (0 : ℝ) < m.factorial := by positivity
-    have hρm : 0 < ρ ^ (m + 1) := pow_pos hρ _
     have hc' : ‖iteratedDeriv (m + 1) h 0‖ ≤
         2 * S * (((m : ℝ) + 1) * m.factorial) / ρ ^ (m + 1) := by
-      rw [le_div_iff₀ hρm]
-      have := hc
-      rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)] at this
-      push_cast at this
+      rw [le_div_iff₀ (by positivity)]
+      rw [norm_div, Complex.norm_natCast, Nat.factorial_succ, Nat.cast_mul,
+        Nat.cast_succ, div_mul_eq_mul_div, div_le_iff₀ (by positivity)] at hc
       linarith
-    calc (m.factorial : ℝ)⁻¹ * (‖z‖ ^ m * ‖iteratedDeriv (m + 1) h 0‖)
-        ≤ (m.factorial : ℝ)⁻¹ * (‖z‖ ^ m *
-            (2 * S * (((m:ℝ) + 1) * m.factorial) / ρ ^ (m + 1))) := by gcongr
-      _ = 2 * S / ρ * (((m : ℝ) + 1) * x ^ m) := by
-        simp only [x, div_pow, pow_succ]
-        field_simp
+    refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hc' (by positivity))
+      (by positivity)).trans_eq ?_
+    simp only [x, div_pow, pow_succ]
+    field_simp
 
 /-- Taylor coefficients of degree `> k` vanish under a growth bound on `posMean`. -/
 private theorem coeff_eq_zero_of_growth {g : ℂ → ℂ} (hg : Differentiable ℂ g)

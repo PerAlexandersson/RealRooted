@@ -85,34 +85,19 @@ private theorem matching_exists_small_inverse_root (m : ℕ) :
     have h := matching_natDegree (m + 2)
     rw [hz, natDegree_zero] at h
     lia)
-  have hg : IsPFPolynomial g := hf.reverse.const_mul (inv_pos.mpr hlc)
   obtain ⟨h0, h1, h2⟩ := matching_reverse_low_coeff m
   have hm : 0 < (m + 2 : ℝ) := by positivity
-  let e := (m + 1 : ℝ) / (3 * (m + 2))
-  have he : 2 * g.coeff 2 = e * g.coeff 1 ^ 2 := by
-    rw [h1, h2]
-    dsimp only [e]
-    field_simp
-    ring
-  have he2 : e < 1 / 2 := by
-    dsimp only [e]
-    rw [div_lt_iff₀ (by positivity)]
-    linarith
+  have hg : IsPFPolynomial g := hf.reverse.const_mul (inv_pos.mpr hlc)
   obtain ⟨v, hv, hroot, _, _, _, hvlt, _, _, _⟩ :=
-    hg.exists_largest_root_lt_two_div_coeff_one h0 (h1 ▸ hm) he he2
-  refine ⟨v, hv, ?_, ?_⟩
-  · rwa [h1] at hvlt
-  · have hrev : -v ∈ f.reverse.roots := by
-      simpa only [g, roots_C_mul _ (inv_ne_zero hlc.ne')] using hroot
-    obtain ⟨r, hr, heq⟩ := (DegreeDropReversal.mem_roots_reverse_iff hf.splits
-      (by
-        rw [coeff_completeMatchingPolynomial, completeMatchingCount_zero_right]
-        exact one_ne_zero)).mp hrev
-    have hrval : r = -v⁻¹ := by
-      have h := congrArg Inv.inv heq
-      simpa only [inv_inv, inv_neg] using h
-    rw [← hrval]
-    exact isRoot_of_mem_roots hr
+    hg.exists_largest_root_lt_two_div_coeff_one
+      h0 (h1 ▸ hm) (ε := (m + 1 : ℝ) / (3 * (m + 2)))
+      (by rw [h1, h2]; field_simp; ring) (by rw [div_lt_iff₀ (by positivity)]; linarith)
+  obtain ⟨r, hr, heq⟩ := (DegreeDropReversal.mem_roots_reverse_iff hf.splits
+    (by rw [coeff_completeMatchingPolynomial, completeMatchingCount_zero_right]
+        exact one_ne_zero)).mp (by simpa only [g, roots_C_mul _ (inv_ne_zero hlc.ne')] using hroot)
+  refine ⟨v, hv, h1 ▸ hvlt, ?_⟩
+  rw [show -v⁻¹ = r by simpa only [inv_inv, inv_neg] using (congrArg Inv.inv heq).symm]
+  exact isRoot_of_mem_roots hr
 
 /-- Evaluation of the complete matching polynomial is a homogeneous Hermite
 polynomial with half the matching activity as variance. -/

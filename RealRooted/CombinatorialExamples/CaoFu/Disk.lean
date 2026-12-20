@@ -102,30 +102,19 @@ private theorem norm_principalPart_odd_le (n : ℕ) (c : ℂ) (k : ℕ) :
         ((2 / ((2 * (k : ℝ) + 1) * Real.pi)) ^ (2 * (j + 1)) : ℝ)‖ := norm_sum_le _ _
     _ = ∑ j ∈ range (n + 1),
         (principalCoeff n j * (2 / Real.pi) ^ (2 * (j + 1))) * t ^ (j + 1) := by
-      apply sum_congr rfl
-      intro j _
-      rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
-        Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (principalCoeff_nonneg n j),
-        abs_of_nonneg (by positivity), norm_pow]
-      have hratio : ‖c‖ ^ 2 * (2 / ((2 * (k : ℝ) + 1) * Real.pi)) ^ 2 =
-          (2 / Real.pi) ^ 2 * (‖c‖ ^ 2 / (2 * (k : ℝ) + 1) ^ 2) := by
-        field_simp
-      dsimp [t]
-      rw [Complex.normSq_eq_norm_sq]
-      rw [mul_assoc, show ‖c‖ ^ (2 * (j + 1)) *
-          (2 / ((2 * (k : ℝ) + 1) * Real.pi)) ^ (2 * (j + 1)) =
-          (‖c‖ ^ 2 * (2 / ((2 * (k : ℝ) + 1) * Real.pi)) ^ 2) ^ (j + 1) by
-        rw [mul_pow, pow_mul, pow_mul]]
-      rw [hratio, mul_pow, ← pow_mul]
+      refine sum_congr rfl fun j _ => ?_
+      rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+        Real.norm_eq_abs, abs_of_nonneg (principalCoeff_nonneg n j), abs_of_nonneg (by positivity),
+        norm_pow]
+      simp only [t, Complex.normSq_eq_norm_sq, div_pow, mul_pow, ← pow_mul]
+      generalize 2 * (k : ℝ) + 1 = a
       ring
     _ ≤ (∑ j ∈ range (n + 1), principalCoeff n j * (2 / Real.pi) ^ (2 * (j + 1))) *
         max t (t ^ (n + 1)) := by
       rw [sum_mul]
-      apply sum_le_sum
-      intro j hj
-      apply mul_le_mul_of_nonneg_left
-        (pow_le_max_endpoints ht (by lia) (by have := mem_range.mp hj; lia))
-      exact mul_nonneg (principalCoeff_nonneg n j) (by positivity)
+      gcongr with j hj
+      · exact mul_nonneg (principalCoeff_nonneg n j) (by positivity)
+      · exact pow_le_max_endpoints ht (by lia) (mem_range.1 hj)
     _ ≤ (1 / 2 : ℝ) * max t (t ^ (n + 1)) :=
       mul_le_mul_of_nonneg_right (sum_principalCoeff_two_div_pi_pow_le n)
         (le_max_of_le_left ht)

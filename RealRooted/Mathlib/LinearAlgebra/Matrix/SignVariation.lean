@@ -755,38 +755,14 @@ theorem nodalPerturbationCoreSigns_eq_of_no_interior_zero
     (hinterior : ∀ i : Fin n, x i.succ.castSucc ≠ 0) :
     (List.ofFn (SignType.sign ∘ x)).filter (· ≠ 0) =
       Fin.nodalPerturbationCoreSigns x y := by
-  let sourceMiddle : List SignType :=
-    List.ofFn (fun i : Fin n =>
-      SignType.sign (x i.succ.castSucc))
-  let targetMiddle : List SignType :=
-    List.ofFn (fun i : Fin n =>
-      SignType.sign (y i.succ.castSucc))
-  have hsourceMiddle :
-      sourceMiddle.filter (· ≠ 0) = sourceMiddle := by
-    apply List.filter_eq_self.2
-    intro s hs
-    simp only [sourceMiddle, List.mem_ofFn] at hs
-    obtain ⟨i, rfl⟩ := hs
-    exact decide_eq_true (sign_ne_zero.mpr (hinterior i))
-  have hmiddle : sourceMiddle = targetMiddle := by
-    simp only [sourceMiddle, targetMiddle]
-    congr 1
-    funext i
-    exact (hsign i.succ.castSucc (hinterior i)).symm
-  have hfilterEndpoint (i : Fin (n + 2)) :
-      [SignType.sign (x i)].filter (· ≠ 0) =
-        if x i = 0 then [] else [SignType.sign (y i)] := by
-    by_cases hi : x i = 0 <;> simp [hi, hsign]
-  rw [List.ofFn_two_endpoints]
-  change
-    (([SignType.sign (x 0)] ++ sourceMiddle ++
-      [SignType.sign (x (Fin.last (n + 1)))]).filter (· ≠ 0)) =
-      (if x 0 = 0 then [] else [SignType.sign (y 0)]) ++
-        targetMiddle ++
-        (if x (Fin.last (n + 1)) = 0 then []
-          else [SignType.sign (y (Fin.last (n + 1)))])
-  rw [List.filter_append, List.filter_append, hfilterEndpoint,
-    hsourceMiddle, hmiddle, hfilterEndpoint]
+  have hmid : (List.ofFn fun i : Fin n => SignType.sign (x i.succ.castSucc)).filter (· ≠ 0) =
+      List.ofFn fun i : Fin n => SignType.sign (y i.succ.castSucc) := by
+    rw [List.filter_eq_self.2]
+    · exact congrArg _ (funext fun i => (hsign _ (hinterior i)).symm)
+    · simpa [List.mem_ofFn] using fun i => sign_ne_zero.mpr (hinterior i)
+  rw [List.ofFn_two_endpoints, Fin.nodalPerturbationCoreSigns, ← hmid]
+  by_cases h0 : x 0 = 0 <;> by_cases h1 : x (Fin.last (n + 1)) = 0 <;>
+    simp [List.filter_append, h0, h1, hsign]
 
 /-- Nodal insertions transform the filtered original sign list into the
 perturbed core sign list. -/
