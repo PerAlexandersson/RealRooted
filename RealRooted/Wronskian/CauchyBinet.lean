@@ -79,37 +79,23 @@ theorem le_eval_wronskian_sum_sum {m : ℕ} (a b : Fin m → ℝ) (h : Fin m →
       (wronskian (∑ k, C (a k) * h k) (∑ k, C (b k) * h k)).eval x := by
   have hW : (wronskian (∑ k, C (a k) * h k) (∑ k, C (b k) * h k)).eval x =
       ∑ k, ∑ ℓ, a k * b ℓ * (wronskian (h k) (h ℓ)).eval x := by
-    rw [wronskian_sum_left, eval_finsetSum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [wronskian_sum_right, eval_finsetSum]
-    refine Finset.sum_congr rfl fun ℓ _ => ?_
-    rw [wronskian_C_mul_left, wronskian_C_mul_right, ← mul_assoc, ← C_mul]
-    simp [eval_mul]
-  rw [hW, sum_sum_eq_sum_sum_lt]
-  have hdiag : ∑ k, a k * b k * (wronskian (h k) (h k)).eval x = 0 := by
-    simp [wronskian_self_eq_zero]
-  have hterm : ∀ k ℓ, (if k < ℓ then a k * b ℓ * (wronskian (h k) (h ℓ)).eval x +
-      a ℓ * b k * (wronskian (h ℓ) (h k)).eval x else 0) =
-        if k < ℓ then (a k * b ℓ - a ℓ * b k) * (wronskian (h k) (h ℓ)).eval x else 0 := by
-    intro k ℓ
-    split_ifs
-    · rw [← wronskian_neg_eq (h k) (h ℓ), eval_neg]
-      ring
-    · rfl
-  simp only [hdiag, add_zero, hterm]
-  have hnn' : ∀ k ℓ, 0 ≤ (if k < ℓ then (a k * b ℓ - a ℓ * b k) *
-      (wronskian (h k) (h ℓ)).eval x else 0) := fun k ℓ => by
-    split_ifs with hlt
-    · exact hnn k ℓ hlt
-    · exact le_rfl
-  calc _ = (if k₀ < ℓ₀ then (a k₀ * b ℓ₀ - a ℓ₀ * b k₀) * (wronskian (h k₀) (h ℓ₀)).eval x
-        else 0) := by simp [hk]
-    _ ≤ ∑ ℓ, (if k₀ < ℓ then (a k₀ * b ℓ - a ℓ * b k₀) * (wronskian (h k₀) (h ℓ)).eval x
-        else 0) := Finset.single_le_sum (f := fun ℓ => if k₀ < ℓ then (a k₀ * b ℓ - a ℓ * b k₀) *
-          (wronskian (h k₀) (h ℓ)).eval x else 0) (fun ℓ _ => hnn' k₀ ℓ) (Finset.mem_univ ℓ₀)
-    _ ≤ _ := Finset.single_le_sum (f := fun k => ∑ ℓ, (if k < ℓ then
-          (a k * b ℓ - a ℓ * b k) * (wronskian (h k) (h ℓ)).eval x else 0))
-        (fun k _ => Finset.sum_nonneg fun ℓ _ => hnn' k ℓ) (Finset.mem_univ k₀)
+    rw [wronskian_sum_left]
+    simp only [wronskian_sum_right, wronskian_C_mul_left, wronskian_C_mul_right, eval_mul,
+      eval_finsetSum, eval_C, mul_assoc, mul_left_comm]
+  let g (k ℓ : Fin m) : ℝ := if k < ℓ then a k * b ℓ * (wronskian (h k) (h ℓ)).eval x +
+    a ℓ * b k * (wronskian (h ℓ) (h k)).eval x else 0
+  have hpair (k ℓ : Fin m) : a k * b ℓ * (wronskian (h k) (h ℓ)).eval x +
+      a ℓ * b k * (wronskian (h ℓ) (h k)).eval x =
+        (a k * b ℓ - a ℓ * b k) * (wronskian (h k) (h ℓ)).eval x := by
+    rw [← wronskian_neg_eq, eval_neg]; ring
+  have hg (k ℓ : Fin m) : 0 ≤ g k ℓ := by
+    by_cases hlt : k < ℓ <;> simp [g, hlt, hpair, hnn k ℓ]
+  rw [hW, sum_sum_eq_sum_sum_lt, show ∑ k, a k * b k * (wronskian (h k) (h k)).eval x = 0 by
+    simp [wronskian_self_eq_zero], add_zero]
+  calc _ = g k₀ ℓ₀ := by simp [g, hpair, hk]
+    _ ≤ ∑ ℓ, g k₀ ℓ := Finset.single_le_sum (fun ℓ _ => hg k₀ ℓ) (Finset.mem_univ ℓ₀)
+    _ ≤ _ := Finset.single_le_sum (f := fun k => ∑ ℓ, g k ℓ)
+        (fun k _ => Finset.sum_nonneg fun ℓ _ => hg k ℓ) (Finset.mem_univ k₀)
 
 end RealRooted
 

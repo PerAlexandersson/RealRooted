@@ -217,31 +217,19 @@ theorem intervalQuadraticFactor_roots_of_eval_mul_neg (c a b u : ℝ) (F : ℝ[X
   obtain ⟨hG, hGnd, hGi⟩ := intervalLinearFactor_roots c u F hc hF hF0 hnd hi hu
   have hG0 := intervalLinearFactor_ne_zero c u F hc hF0
   apply splits_nodup_interval_of_root_derivative_signs hG hG0 hGnd hGi
-  · rw [intervalQuadraticFactor_natDegree c a b F hc hF0,
-      intervalLinearFactor_natDegree c u F hc hF0]
+  · rw [intervalQuadraticFactor_natDegree _ _ _ _ hc hF0,
+      intervalLinearFactor_natDegree _ _ _ hc hF0]
   · intro s hs
     have hg := (mem_roots hG0).mp hs
     have hf := intervalLinearFactor_eval_base_ne_zero c u s F hF0 hnd hi hg
-    have hprod := mul_neg_of_neg_of_pos (hneg s (hGi s hs) hf hg)
-      (intervalLinearFactor_eval_derivative_mul_pos c u s F hc hF hi hf hg)
-    have hsq := sq_pos_of_ne_zero hf
-    nlinarith [hprod]
-  · have he := (eval_endpoints_ne_zero_of_roots_mem_Ioo hF0 hi).1
-    have hp : 0 < c + u := by linarith [hu.1]
-    have hpp := hends.1
-    have hh := mul_pos (mul_pos hp hpp) (sq_pos_of_ne_zero he)
-    simp only [intervalQuadraticFactor, eval_add, eval_mul, eval_C,
-      intervalLinearFactor_eval]
-    norm_num only
-    nlinarith [hh]
-  · have he := (eval_endpoints_ne_zero_of_roots_mem_Ioo hF0 hi).2
-    have hp : 0 < c - u := by linarith [hu.2]
-    have hpp := hends.2
-    have hh := mul_pos (mul_pos hp hpp) (sq_pos_of_ne_zero he)
-    simp only [intervalQuadraticFactor, eval_add, eval_mul, eval_C,
-      intervalLinearFactor_eval]
-    norm_num only
-    nlinarith [hh]
+    nlinarith [mul_neg_of_neg_of_pos (hneg s (hGi s hs) hf hg)
+      (intervalLinearFactor_eval_derivative_mul_pos c u s F hc hF hi hf hg), sq_pos_of_ne_zero hf]
+  · simp only [intervalQuadraticFactor, eval_add, eval_mul, eval_C, intervalLinearFactor_eval]
+    nlinarith [mul_pos (mul_pos (show 0 < c + u by linarith [hu.1]) hends.1)
+      (sq_pos_of_ne_zero (eval_endpoints_ne_zero_of_roots_mem_Ioo hF0 hi).1)]
+  · simp only [intervalQuadraticFactor, eval_add, eval_mul, eval_C, intervalLinearFactor_eval]
+    nlinarith [mul_pos (mul_pos (show 0 < c - u by linarith [hu.2]) hends.2)
+      (sq_pos_of_ne_zero (eval_endpoints_ne_zero_of_roots_mem_Ioo hF0 hi).2)]
 
 /-- Conjugate pairs in the elliptic spectral region preserve simple interval roots. -/
 theorem intervalQuadraticFactor_roots (c a b : ℝ) (F : ℝ[X]) (hc : 0 < c)

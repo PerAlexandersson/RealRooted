@@ -77,40 +77,20 @@ private theorem exp_neg_div_le {T : ℝ} (hT : 0 < T) :
 private theorem inner_sum_le {d : ℝ} (hd : 0 < d) (N l : ℕ) :
     ∑ j ∈ range N, Real.exp (-((j + 1 : ℕ) * d)) ^ (l + 1) / ((l : ℝ) + 1)
       ≤ 1 / (((l : ℝ) + 1) ^ 2 * d) := by
-  set r : ℝ := Real.exp (-((l + 1 : ℕ) * d)) with hr
+  have hl : (0 : ℝ) < (l : ℝ) + 1 := by positivity
   have hT : (0 : ℝ) < ((l : ℝ) + 1) * d := by positivity
-  have hswap : ∀ j : ℕ,
-      Real.exp (-((j + 1 : ℕ) * d)) ^ (l + 1) = r ^ (j + 1) := by
+  have hswap : ∀ j : ℕ, Real.exp (-((j + 1 : ℕ) * d)) ^ (l + 1)
+      = Real.exp (-(((l : ℝ) + 1) * d)) ^ (j + 1) := by
     intro j
-    rw [hr, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
+    rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]
     congr 1
     push_cast
     ring
-  have hsum :
-      ∑ j ∈ range N, Real.exp (-((j + 1 : ℕ) * d)) ^ (l + 1) / ((l : ℝ) + 1)
-        = (∑ j ∈ range N, r ^ (j + 1)) / ((l : ℝ) + 1) := by
-    rw [div_eq_mul_inv, Finset.sum_mul]
-    exact Finset.sum_congr rfl (fun j _ => by rw [hswap j, div_eq_mul_inv])
-  have hr0 : (0 : ℝ) < r := Real.exp_pos _
-  have hr1 : r < 1 := by
-    rw [hr]
-    exact Real.exp_lt_one_iff.mpr (by
-      push_cast
-      linarith [hd, Nat.cast_nonneg (α := ℝ) l])
-  have hgeo : ∑ j ∈ range N, r ^ (j + 1) ≤ r / (1 - r) :=
-    geom_partial_le hr0.le hr1 N
-  have hrT : r / (1 - r) ≤ 1 / (((l : ℝ) + 1) * d) := by
-    have hcast : r = Real.exp (-(((l : ℝ) + 1) * d)) := by
-      rw [hr]
-      push_cast
-      ring_nf
-    rw [hcast]
-    exact exp_neg_div_le hT
-  have hl : (0 : ℝ) < (l : ℝ) + 1 := by positivity
-  rw [hsum, div_le_div_iff₀ hl (by positivity)]
-  have hchain : ∑ j ∈ range N, r ^ (j + 1) ≤ 1 / (((l : ℝ) + 1) * d) :=
-    le_trans hgeo hrT
-  rw [le_div_iff₀ hT] at hchain
+  have hr1 : Real.exp (-(((l : ℝ) + 1) * d)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have h := (geom_partial_le (Real.exp_pos _).le hr1 N).trans (exp_neg_div_le hT)
+  rw [le_div_iff₀ hT] at h
+  simp only [hswap]
+  rw [← Finset.sum_div, div_le_div_iff₀ hl (by positivity)]
   nlinarith
 
 private theorem sum_neg_log_le {d : ℝ} (hd : 0 < d) (N : ℕ) :

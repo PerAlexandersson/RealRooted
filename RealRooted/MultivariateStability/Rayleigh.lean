@@ -113,37 +113,23 @@ theorem isRayleigh_bivariate_iff (a b c d : ℝ) :
           MvPolynomial.C c * MvPolynomial.X 1 +
           MvPolynomial.C d * MvPolynomial.X 0 * MvPolynomial.X 1) ↔
       0 ≤ b * c - a * d := by
-  let P : MvPolynomial (Fin 2) ℝ :=
-    MvPolynomial.C a +
-      MvPolynomial.C b * MvPolynomial.X 0 +
-      MvPolynomial.C c * MvPolynomial.X 1 +
-      MvPolynomial.C d * MvPolynomial.X 0 * MvPolynomial.X 1
-  have hma : MvPolynomial.IsMultiaffine P := by
-    simpa [P] using MvPolynomial.isMultiaffine_bivariate
-      (0 : Fin 2) 1 (by decide) a b c d
-  have hdiff : MvPolynomial.rayleighDifference P 0 1 =
-      MvPolynomial.C (b * c - a * d) := by
-    simpa [P] using MvPolynomial.rayleighDifference_bivariate
-      (0 : Fin 2) 1 (by decide) a b c d
+  have hma := MvPolynomial.isMultiaffine_bivariate (R := ℝ) (0 : Fin 2) 1 (by decide) a b c d
+  have hdiff := MvPolynomial.rayleighDifference_bivariate (0 : Fin 2) 1 (by decide) a b c d
   constructor
   · intro h
     have h01 := h 0 1 (fun _ => 0)
     rw [hdiff] at h01
     simpa using h01
   · intro hdet i j x
-    change 0 ≤ MvPolynomial.eval x
-      (MvPolynomial.rayleighDifference P i j)
-    fin_cases i
-    · fin_cases j
-      · exact hma.eval_rayleighDifference_self_nonneg 0 x
-      · norm_num [P, MvPolynomial.rayleighDifference,
-          MvPolynomial.pderiv_mul]
-        linarith
-    · fin_cases j
-      · norm_num [P, MvPolynomial.rayleighDifference,
-          MvPolynomial.pderiv_mul]
-        linarith
-      · exact hma.eval_rayleighDifference_self_nonneg 1 x
+    match i, j with
+    | 0, 0 => exact hma.eval_rayleighDifference_self_nonneg 0 x
+    | 1, 1 => exact hma.eval_rayleighDifference_self_nonneg 1 x
+    | 0, 1 =>
+      rw [hdiff]
+      simpa using hdet
+    | 1, 0 =>
+      rw [MvPolynomial.rayleighDifference_comm, hdiff]
+      simpa using hdet
 
 /-- A real bivariate multiaffine polynomial is stable exactly when it is
 nonzero and its coefficient determinant is nonnegative. -/

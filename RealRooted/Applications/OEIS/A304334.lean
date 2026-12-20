@@ -53,7 +53,6 @@ theorem interlaces_of_recurrence
     {P : ℕ → ℝ[X]}
     (hzero : P 0 = 1)
     (hone : P 1 = X)
-    (htwo : P 2 = X + 6 * X ^ 2)
     (hrec : ∀ n : ℕ,
       P (n + 2) =
         X ^ 2 * (P (n + 1)).derivative.derivative +
@@ -65,27 +64,16 @@ theorem interlaces_of_recurrence
     induction m with
     | zero => simpa only [dividedRows, generalRows, mul_one] using hone
     | succ m ih =>
-        rcases m with _ | m
-        · exact htwo.trans (by
-            norm_num [dividedRows, generalRows, generalStep, theta, map_ofNat]
-            ring)
-        · rw [hrec, ih, recurrence_step_X_mul]
-          rfl
+      rw [hrec, ih, recurrence_step_X_mul]
+      rfl
   cases n with
-  | zero =>
-      rw [hzero, hone]
-      exact interlaces_one_linear (p := (X : ℝ[X])) natDegree_X
+  | zero => rw [hzero, hone]; exact interlaces_one_linear (p := (X : ℝ[X])) natDegree_X
   | succ n =>
-      rw [heq n, heq (n + 1)]
-      have hstrict : StrictInterl (X * dividedRows n) (X * dividedRows (n + 1)) :=
-        by simpa using (strictInterl_dividedRows_succ n).mul_X_sub_C_both 0
-      apply hstrict.toInterlaces
-      have hspec :=
-        isNegativeSimple_generalRows 1 1 1 6 4 (by norm_num) (by norm_num)
-          (by norm_num) (fun k => by positivity) comparisonDefect_neg
-      rw [natDegree_mul X_ne_zero (hspec n).1.1,
-        natDegree_mul X_ne_zero (hspec (n + 1)).1.1,
-        natDegree_X, (hspec n).2, (hspec (n + 1)).2]
-      lia
+    have hspec := isNegativeSimple_generalRows 1 1 1 6 4 (by norm_num) (by norm_num)
+      (by norm_num) (fun k => by positivity) comparisonDefect_neg
+    rw [heq n, heq (n + 1)]
+    refine StrictInterl.toInterlaces (by simpa using
+      (strictInterl_dividedRows_succ n).mul_X_sub_C_both 0) ?_
+    simp [(hspec n).1.1, (hspec (n + 1)).1.1, (hspec n).2, (hspec (n + 1)).2]
 
 end RealRooted.Applications.OEIS.A304334

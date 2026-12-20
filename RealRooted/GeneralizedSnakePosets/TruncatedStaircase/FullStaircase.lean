@@ -464,34 +464,23 @@ theorem fullStaircaseReflectedPairColumns_orderedSubsetPairFullStaircasePlacemen
     (hAB : (A, B) ∈ Finset.orderedKSubsetPairs n k) :
     fullStaircaseReflectedPairColumns n
       (orderedSubsetPairFullStaircasePlacement n (A, B)) = B := by
-  classical
-  rw [Finset.mem_orderedKSubsetPairs] at hAB
-  rcases hAB with ⟨_hA, hAcard, hB, hBcard, _hle⟩
+  obtain ⟨_, hAcard, hB, hBcard, _⟩ := Finset.mem_orderedKSubsetPairs.mp hAB
   rw [fullStaircaseReflectedPairColumns_eq_image_reflectedColumn]
-  let rows := A.sort (· ≤ ·)
   let cols := B.sort (· ≤ ·)
   let cols' := cols.map fun b => n - 1 - b
-  let L := rows.zip cols'
+  let L := (A.sort (· ≤ ·)).zip cols'
   have hsnd : L.map Prod.snd = cols' := by
     simpa [L] using List.map_snd_zip
-      (l₁ := rows) (l₂ := cols') (by simp [rows, cols, cols', hAcard, hBcard])
+      (l₁ := A.sort (· ≤ ·)) (l₂ := cols') (by simp [cols, cols', hAcard, hBcard])
   have hreflect : cols'.map (fun b => n - 1 - b) = cols := by
     simp only [cols', List.map_map]
-    calc
-      cols.map ((fun b => n - 1 - b) ∘ fun b => n - 1 - b) = cols.map id := by
-        apply List.map_congr_left
-        intro b hb
-        simp only [Function.comp_apply, id_eq]
-        have hbB : b ∈ B := by simpa [cols] using hb
-        have hb_lt : b < n := Finset.mem_range.mp (hB hbB)
-        lia
-      _ = cols := by simp
+    refine (List.map_congr_left fun b hb => ?_).trans (List.map_id _)
+    have := Finset.mem_range.mp (hB (by simpa [cols] using hb))
+    simp only [Function.comp_apply, id_eq]
+    lia
   have hmap : L.map (fun x => n - 1 - x.2) = cols := by
-    calc
-      L.map (fun x => n - 1 - x.2) = (L.map Prod.snd).map (fun b => n - 1 - b) := by
-        simp [List.map_map, Function.comp_def]
-      _ = cols'.map (fun b => n - 1 - b) := by rw [hsnd]
-      _ = cols := hreflect
+    rw [← hreflect, ← hsnd, List.map_map]
+    rfl
   rw [orderedSubsetPairFullStaircasePlacement]
   change (L.toFinset.image fun x => n - 1 - x.2) = B
   ext b

@@ -349,35 +349,23 @@ theorem inverse_roots {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {n : ℕ}
       ∃ z : Fin n → ℝ, Monotone z ∧ univ.val.map z = (inverse w s hsum p).roots ∧
         ∀ i, z i ∈ Set.Icc (r i - b) (r i - a) := by
   classical
-  have hrroot : ∀ i, p.IsRoot (r i) := by
-    intro i
-    apply (mem_roots hp).mp
-    rw [← hr]
-    exact Multiset.mem_map.mpr ⟨i, by simp, rfl⟩
+  have hrroot : ∀ i, p.IsRoot (r i) := fun i =>
+    (mem_roots hp).mp (hr ▸ Multiset.mem_map_of_mem r (mem_univ i))
   by_cases hk : ∃ k, 0 < w k ∧ a < s k
   · obtain ⟨hqs, _, z, hzmono, hzroots, hzloc⟩ :=
       inverse_roots_Ico hw hsum hs hp hdegree r hrroot hgap hk
     exact ⟨hqs, z, hzmono.monotone, hzroots, fun i => ⟨(hzloc i).1, (hzloc i).2.le⟩⟩
-  · have hsactive : ∀ i, w i ≠ 0 → s i = a := by
-      intro i hi
-      have hwi : 0 < w i := lt_of_le_of_ne (hw i) (Ne.symm hi)
-      exact le_antisymm (le_of_not_gt (fun h => hk ⟨i, hwi, h⟩)) (hs i).1
-    have hsplit : p.Splits := by
-      apply splits_iff_card_roots.mpr
-      rw [← hr]
-      simp only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin, hdegree]
+  · have hsactive : ∀ i, w i ≠ 0 → s i = a := fun i hi =>
+      le_antisymm (le_of_not_gt fun h => hk ⟨i, lt_of_le_of_ne (hw i) hi.symm, h⟩) (hs i).1
+    obtain ⟨i, hi⟩ : ∃ i, 0 < w i := by
+      by_contra! h
+      linarith [(sum_nonpos fun i _ => h i : ∑ i, w i ≤ 0)]
     rw [inverse_eq_taylor hsum hsactive]
-    refine ⟨hsplit.comp_X_add_C a, fun i => r i - a, ?_, ?_, ?_⟩
-    · exact fun i j hij => sub_le_sub_right (hmono hij) a
-    · rw [taylor_apply]
-      simpa [← hr, Function.comp_def] using (roots_comp_C_mul_X_add_C p 1 a isUnit_one).symm
-    · have hpos : ∃ i, 0 < w i := by
-        by_contra! h
-        have : ∑ i, w i ≤ 0 := sum_nonpos (fun i _ => h i)
-        linarith
-      obtain ⟨i, hi⟩ := hpos
-      have hab : a ≤ b := (hsactive i hi.ne').symm ▸ (hs i).2
-      exact fun j => ⟨sub_le_sub_left hab (r j), le_rfl⟩
+    refine ⟨(splits_iff_card_roots.mpr (by simp [← hr, hdegree])).comp_X_add_C a,
+      fun i => r i - a, fun i j hij => sub_le_sub_right (hmono hij) a, ?_,
+      fun j => ⟨sub_le_sub_left ((hsactive i hi.ne').symm ▸ (hs i).2) (r j), le_rfl⟩⟩
+    rw [taylor_apply]
+    simpa [← hr, Function.comp_def] using (roots_comp_C_mul_X_add_C p 1 a isUnit_one).symm
 
 /-- Vanishing averages at separated sites select distinct ordered roots, including the
 point-mass boundary case. No degree assumption is needed for this selection lemma. -/

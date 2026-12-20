@@ -228,40 +228,22 @@ theorem natDegree_right_le_succ
     {f g : ℝ[X]} (h : Compatible f g)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g) :
     g.natDegree ≤ f.natDegree + 1 := by
-  refine
-    Nat.strong_induction_on
-      (motive := fun n =>
-        ∀ {f g : ℝ[X]},
-          f.natDegree = n →
-          Compatible f g →
-          HasPosLeadingCoeff f →
-          HasPosLeadingCoeff g →
-          g.natDegree ≤ f.natDegree + 1)
-      f.natDegree ?_ rfl h hf_pos hg_pos
-  intro n ih f g hfdeg hfg hf_pos hg_pos
-  by_cases hf_deg0 : f.natDegree = 0
-  · have hf_ne : f ≠ 0 := hf_pos.ne_zero
-    let c : ℝ := f.coeff 0
-    have hcoeff0 : f.coeff 0 = f.leadingCoeff := by
-      simpa [hf_deg0] using (Polynomial.coeff_natDegree (p := f))
-    have hc : 0 < c := by
-      dsimp [c]
-      rwa [hcoeff0]
-    have hf_const : f = C c := by simpa [c] using eq_C_of_natDegree_eq_zero hf_deg0
-    have hfg_const : Compatible (C c) g := by lia
-    have hbound : g.natDegree ≤ 1 :=
-      natDegree_le_one_of_const_left hc hg_pos hfg_const
-    lia
-  · by_cases hg_deg0 : g.natDegree = 0
-    · lia
-    · have hf_deg1 : 1 ≤ f.natDegree := by lia
-      have hg_deg1 : 1 ≤ g.natDegree := by lia
-      have hf'_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative (by lia)
-      have hg'_pos : HasPosLeadingCoeff g.derivative := hg_pos.derivative (by lia)
-      have hfg' : Compatible f.derivative g.derivative := derivative hfg
-      have hf'_deg : f.derivative.natDegree = f.natDegree - 1 := f.natDegree_derivative
-      have hg'_deg : g.derivative.natDegree = g.natDegree - 1 := g.natDegree_derivative
-      grind
+  induction hn : f.natDegree using Nat.strong_induction_on generalizing f g with
+  | _ n ih =>
+    by_cases hf_deg0 : f.natDegree = 0
+    · obtain ⟨c, rfl⟩ : ∃ c, f = C c := ⟨_, eq_C_of_natDegree_eq_zero hf_deg0⟩
+      have hc : 0 < c := by
+        have h0 : 0 < (C c).leadingCoeff := hf_pos
+        simpa using h0
+      exact (natDegree_le_one_of_const_left hc hg_pos h).trans (by simp)
+    · by_cases hg_deg0 : g.natDegree = 0
+      · lia
+      · have hf'_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative (by lia)
+        have hg'_pos : HasPosLeadingCoeff g.derivative := hg_pos.derivative (by lia)
+        have hfg' : Compatible f.derivative g.derivative := derivative h
+        have hf'_deg : f.derivative.natDegree = f.natDegree - 1 := f.natDegree_derivative
+        have hg'_deg : g.derivative.natDegree = g.natDegree - 1 := g.natDegree_derivative
+        grind
 
 /-- Article 3.2: a positive-leading compatible pair has degree gap at most
 one. -/

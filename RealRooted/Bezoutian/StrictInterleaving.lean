@@ -50,37 +50,23 @@ protected lemma interleaves_reverse_of_interlaced :
       List.Interleaves (· > ·) ss.reverse rs.reverse := by
   intro ss
   induction ss with
-  | nil =>
-    intro rs h _ _
-    rcases rs with _ | ⟨r, rs⟩
-    · simp
-    · simp at h
+  | nil => intro rs h _ _; cases rs <;> simp at h ⊢
   | cons s ss ih =>
     intro rs h h_lt₁ h_lt₂
     rcases rs with _ | ⟨r, rs⟩
     · simp at h
-    have h_len : ss.length = rs.length := by
-      simp only [List.length_cons] at h ⊢
-      lia
-    have h_eq_len : ss.reverse.length = rs.reverse.length := by simp_all
+    have h_len : ss.length = rs.length := by simpa using h
     rw [List.reverse_cons, List.reverse_cons,
-      List.interleaves_append_singleton_append_singleton_of_length_eq_length h_eq_len,
+      List.interleaves_append_singleton_append_singleton_of_length_eq_length (by simp [h_len]),
       ← List.reverse_cons]
-    have h_len_left : ss.length + 1 = (r :: rs).length := by simp [h_len]
     refine ⟨h_lt₁ ⟨0, Nat.zero_lt_succ _⟩,
-            RealRooted.interleaves_reverse_of_interlaced_left h_len_left ?_ ?_⟩
-    · intro i j hij
-      rcases i with ⟨i_val, hi⟩
-      rcases j with ⟨_ | j_val, hj⟩
-      · lia
-      · have h_eq : i_val = j_val := by lia
-        subst h_eq
-        exact h_lt₁ ⟨i_val + 1, Nat.succ_lt_succ hi⟩
-    · intro i j hij
-      rcases i with ⟨_ | i_val, hi⟩
-      · exact h_lt₂ ⟨0, Nat.zero_lt_succ _⟩ ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩
-          (Nat.zero_lt_succ _)
-      · exact h_lt₂ ⟨i_val + 1, h.symm ▸ hi⟩ ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩ hij
+      RealRooted.interleaves_reverse_of_interlaced_left (by simp [h_len]) ?_ ?_⟩
+    · rintro i ⟨j, hj⟩ hij
+      dsimp only at hij
+      subst hij
+      exact h_lt₁ ⟨i + 1, h.symm ▸ hj⟩
+    · exact fun i j hij =>
+        h_lt₂ ⟨i, h.symm ▸ i.2⟩ ⟨j + 1, Nat.succ_lt_succ j.2⟩ hij
 
 protected lemma List.Interleaves.ofFn {n : ℕ}
     (s r : Fin n → ℝ)
