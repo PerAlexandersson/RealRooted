@@ -191,38 +191,16 @@ theorem brandenEulerStep_degree_pos {r : ℝ} {p : ℝ[X]} {n : ℕ}
     (hp_pos : HasPosLeadingCoeff p) (hdeg : p.natDegree = n) :
     (brandenEulerStep r p).natDegree = n + 1 ∧
       HasPosLeadingCoeff (brandenEulerStep r p) := by
-  have hupper : (brandenEulerStep r p).natDegree ≤ n + 1 := by
-    rw [brandenEulerStep]
-    apply (Polynomial.natDegree_add_le _ _).trans
-    apply max_le
-    · calc
-        ((X + C r) * p).natDegree
-            ≤ (X + C r).natDegree + p.natDegree := Polynomial.natDegree_mul_le
-        _ = n + 1 := by rw [natDegree_X_add_C, hdeg]; lia
-    · by_cases hn : n = 0
-      · have hpder : p.derivative = 0 := by
-          have hpdeg0 : p.natDegree = 0 := by simpa [hn] using hdeg
-          rw [Polynomial.eq_C_of_natDegree_eq_zero hpdeg0]
-          simp
-        simp [hpder]
-      · calc
-          (X * (1 + X) * p.derivative).natDegree
-              ≤ (X * (1 + X)).natDegree + p.derivative.natDegree :=
-                Polynomial.natDegree_mul_le
-          _ ≤ 2 + (n - 1) := by
-            apply Nat.add_le_add
-            · compute_degree
-            · rw [p.natDegree_derivative, hdeg]
-          _ = n + 1 := by lia
   have hp_top : 0 < p.coeff n := by rwa [← hdeg]
-  have hp_above : p.coeff (n + 1) = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by rw [hdeg]; lia)
+  have hz (k : ℕ) (hk : n < k) : p.coeff k = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
   have hcoeff : 0 < (brandenEulerStep r p).coeff (n + 1) := by
-    rw [coeff_brandenEulerStep, hp_above]
+    rw [coeff_brandenEulerStep, hz _ (by lia)]
     norm_num
     positivity
   have hdegree : (brandenEulerStep r p).natDegree = n + 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero hupper hcoeff.ne'
+    natDegree_eq_of_le_of_coeff_ne_zero (natDegree_le_iff_coeff_eq_zero.2 fun k hk ↦ by
+      rw [coeff_brandenEulerStep, hz k (by lia), hz (k - 1) (by lia)]
+      simp) hcoeff.ne'
   refine ⟨hdegree, ?_⟩
   rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]
 

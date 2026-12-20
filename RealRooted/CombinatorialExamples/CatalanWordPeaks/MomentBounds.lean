@@ -183,40 +183,29 @@ theorem affine_tail_le {n N : ℕ} {r A B : ℝ} (hN : (3 / 2 : ℝ) < (N : ℝ)
     (hr : 0 ≤ r) (hA : 0 ≤ A) (hB : 0 ≤ B) :
     (∫ s in Ioi r, (A + B * s) * rayWeight n s) / mass n ≤
       mass N / mass n * (A + B * moment N 1) * ((1 + r)⁻¹) ^ (n - N) := by
-  have hNnR : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hNn
-  have hnR : (0 : ℝ) < (n : ℝ) := by linarith
-  have hn : 0 < n := by exact_mod_cast hnR
-  let Q : ℝ := ((1 + r)⁻¹) ^ (n - N)
-  have hQ : 0 ≤ Q := by dsimp [Q]; positivity
+  have hnR : (3 / 2 : ℝ) < n := hN.trans_le (by exact_mod_cast hNn)
+  have hn : 0 < n := by exact_mod_cast hnR.trans' (by norm_num : (0 : ℝ) < 3 / 2)
   have hi := affine_moment hN A B
   have sub : Ioi r ⊆ Ioi 0 := Ioi_subset_Ioi hr
-  have hf : IntegrableOn (fun s => (A + B * s) * rayWeight n s) (Ioi r) :=
-    (affine_moment (by linarith : (3 / 2 : ℝ) < (n : ℝ)) A B).1.mono_set sub
-  have hg : IntegrableOn (fun s => Q * ((A + B * s) * rayWeight N s)) (Ioi r) :=
-    (hi.1.mono_set sub).const_mul Q
-  have hcomparison := setIntegral_mono_on hf hg measurableSet_Ioi (fun s hs => by
-    have hs' : r < s := hs
-    have hs0 : 0 ≤ s := hr.trans hs'.le
-    have hsum : 0 < 1 + s := by positivity
-    have hbase : (1 + s)⁻¹ ≤ (1 + r)⁻¹ :=
-      (inv_le_inv₀ hsum (by positivity)).mpr (by linarith)
-    have hpow := pow_le_pow_left₀ (by positivity : 0 ≤ (1 + s)⁻¹) hbase (n - N)
-    rw [rayWeight_shift hNn s, ← mul_assoc, mul_comm Q]
-    exact mul_le_mul_of_nonneg_left hpow (mul_nonneg (by positivity)
-      (rayWeight_nonneg N hs0)))
-  have hfull : (∫ s in Ioi r, (A + B * s) * rayWeight N s) ≤
-      ∫ s in Ioi (0 : ℝ), (A + B * s) * rayWeight N s := by
-    apply setIntegral_mono_set hi.1 _ (Filter.Eventually.of_forall sub)
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
-    have hs0 : 0 ≤ s := (mem_Ioi.mp hs).le
-    exact mul_nonneg (by positivity) (rayWeight_nonneg N hs0)
+  have hAB : ∀ s : ℝ, 0 ≤ s → 0 ≤ A + B * s := fun s hs => by positivity
+  have hcomparison := setIntegral_mono_on ((affine_moment hnR A B).1.mono_set sub)
+    ((hi.1.mono_set sub).const_mul (((1 + r)⁻¹) ^ (n - N))) measurableSet_Ioi (fun s hs => by
+    have hs0 : 0 ≤ s := hr.trans (mem_Ioi.mp hs).le
+    have hpow := pow_le_pow_left₀ (by positivity : 0 ≤ (1 + s)⁻¹)
+      ((inv_le_inv₀ (by positivity) (by positivity)).mpr (by linarith [mem_Ioi.mp hs]) :
+        (1 + s)⁻¹ ≤ (1 + r)⁻¹) (n - N)
+    rw [rayWeight_shift hNn s]
+    nlinarith [mul_le_mul_of_nonneg_left hpow (mul_nonneg (hAB s hs0) (rayWeight_nonneg N hs0))])
   rw [integral_const_mul] at hcomparison
-  calc
-    _ ≤ Q * (∫ s in Ioi r, (A + B * s) * rayWeight N s) / mass n :=
-      div_le_div_of_nonneg_right hcomparison (mass_pos hn).le
-    _ ≤ Q * (∫ s in Ioi (0 : ℝ), (A + B * s) * rayWeight N s) / mass n :=
-      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hfull hQ) (mass_pos hn).le
-    _ = _ := by rw [hi.2]; dsimp [Q]; ring
+  have hfull : (∫ s in Ioi r, (A + B * s) * rayWeight N s) ≤
+      ∫ s in Ioi (0 : ℝ), (A + B * s) * rayWeight N s :=
+    setIntegral_mono_set hi.1 (ae_restrict_of_forall_mem measurableSet_Ioi fun s hs =>
+      mul_nonneg (hAB s (mem_Ioi.mp hs).le) (rayWeight_nonneg N (mem_Ioi.mp hs).le))
+      (Filter.Eventually.of_forall sub)
+  rw [div_mul_eq_mul_div, div_mul_eq_mul_div]
+  refine div_le_div_of_nonneg_right ?_ (mass_pos hn).le
+  rw [← hi.2]
+  linarith [mul_le_mul_of_nonneg_left hfull (by positivity : 0 ≤ ((1 + r)⁻¹) ^ (n - N))]
 
 /-- The normalized integral of the common affine tail envelope in (6) and (11). -/
 theorem ray_tail_le {n : ℕ} (hn : 150 ≤ n) {r : ℝ} (hr : 0 ≤ r) :

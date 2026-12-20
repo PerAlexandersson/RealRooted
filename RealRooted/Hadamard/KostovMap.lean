@@ -141,38 +141,19 @@ private theorem coeffMatrix_eq_scaledVandermonde {n : ℕ}
       rowScale n i * (ratio n i) ^ j.1) := by
   ext i j
   have hdi : (Nat.choose (n - 1) i.1 : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.ne_of_gt (kostov_choose_prev_pos i))
+    exact_mod_cast (kostov_choose_prev_pos i).ne'
   have hci : (Nat.choose n (i.1 + 1) : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.ne_of_gt (kostov_choose_pos hn i))
-  change ((Nat.choose (n - 1) (i.1 + 1) : ℝ) ^ (j.1 + 1) *
-      (Nat.choose (n - 1) i.1 : ℝ) ^ (n - 2 - j.1)) /
-      (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 2) =
-    rowScale n i * (ratio n i) ^ j.1
-  rw [rowScale, kostov_ratio_eq_choose_ratio hn, div_pow]
-  field_simp [hdi, hci]
-  have hde : n - 2 - j.1 + 1 + j.1 = n - 1 := by lia
-  have hdexp :
+    exact_mod_cast (kostov_choose_pos hn i).ne'
+  have hpow : (Nat.choose (n - 1) i.1 : ℝ) ^ (n - 1) =
       (Nat.choose (n - 1) i.1 : ℝ) ^ (n - 2 - j.1) *
-          (Nat.choose (n - 1) i.1 : ℝ) *
-          (Nat.choose (n - 1) i.1 : ℝ) ^ j.1 =
-        (Nat.choose (n - 1) i.1 : ℝ) ^ (n - 1) := by
-    rw [← pow_succ, ← pow_add, hde]
-  have hbexp :
-      (Nat.choose (n - 1) (i.1 + 1) : ℝ) ^ (j.1 + 1) =
-        (Nat.choose (n - 1) (i.1 + 1) : ℝ) ^ j.1 *
-          Nat.choose (n - 1) (i.1 + 1) := by
-    rw [pow_succ]
-  rw [hbexp]
-  calc
-    _ = (Nat.choose (n - 1) (i.1 + 1) : ℝ) ^ j.1 *
-          Nat.choose (n - 1) (i.1 + 1) *
-          ((Nat.choose (n - 1) i.1 : ℝ) ^ (n - 2 - j.1) *
-            (Nat.choose (n - 1) i.1 : ℝ) *
-            (Nat.choose (n - 1) i.1 : ℝ) ^ j.1) := by ring
-    _ = (Nat.choose (n - 1) (i.1 + 1) : ℝ) ^ j.1 *
-          Nat.choose (n - 1) (i.1 + 1) *
-          (Nat.choose (n - 1) i.1 : ℝ) ^ (n - 1) := by rw [hdexp]
-    _ = _ := by ring
+        (Nat.choose (n - 1) i.1 : ℝ) ^ (j.1 + 1) := by
+    rw [← pow_add]
+    congr 1
+    lia
+  simp only [coeffMatrix, Matrix.of_apply, rowScale, kostov_ratio_eq_choose_ratio hn, div_pow,
+    hpow]
+  field_simp
+  ring
 
 /-- The coefficient matrix is invertible for every ambient degree. -/
 theorem det_coeffMatrix_ne_zero (n : ℕ) :

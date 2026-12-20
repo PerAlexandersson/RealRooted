@@ -255,32 +255,14 @@ theorem IsLowerTriangular.admissible_minor_pos_of_contiguous_pos {N r : ℕ}
   induction s using Nat.strong_induction_on with
   | ind s ih =>
     intro hsr
-    match s with
-    | 0 =>
-      intro rows cols _ _ _
-      rw [Matrix.det_isEmpty]
-      exact zero_lt_one
-    | 1 =>
-      intro rows cols _ _ hadm
-      have hn : (rows 0).1 + 1 ≤ N := (rows 0).2
-      have hk : (cols 0).1 ≤ (rows 0).1 := hadm 0
-      have hmat : M.submatrix rows cols =
-          M.submatrix (fun a : Fin 1 ↦ ⟨(rows 0).1 + a.1, by lia⟩)
-            (fun b : Fin 1 ↦ ⟨(cols 0).1 + b.1, by lia⟩) := by
-        ext a b
-        have ha : a = 0 := Subsingleton.elim a 0
-        have hb : b = 0 := Subsingleton.elim b 0
-        subst ha hb
-        simp
-      rw [hmat]
-      exact hcontig le_rfl hsr hn hk
-    | t + 2 =>
-      have hprev : ∀ ⦃u : ℕ⦄, u < t + 2 → ∀ ⦃rows cols : Fin u → Fin N⦄,
-          StrictMono rows → StrictMono cols → IsAdmissibleMinor rows cols →
-          0 < (M.submatrix rows cols).det :=
-        fun u hu ↦ ih u hu (le_trans (le_of_lt hu) hsr)
-      intro rows cols hrows hcols hadm
-      exact admissible_minor_pos_of_previous hM hcontig hsr hprev _ hrows hcols hadm rfl
+    rcases s with _ | _ | t
+    · intro rows cols _ _ _
+      simp
+    · intro rows cols _ _ hadm
+      simpa [Matrix.det_unique] using hcontig le_rfl hsr (rows 0).2 (hadm 0)
+    · intro rows cols hrows hcols hadm
+      exact admissible_minor_pos_of_previous hM hcontig hsr
+        (fun u hu ↦ ih u hu (hu.le.trans hsr)) _ hrows hcols hadm rfl
 
 /-- Lower-triangular Fekete criterion for total nonnegativity of order `r` on a finite `N × N`
 real matrix: positivity of all contiguous `s × s` minors with `1 ≤ s ≤ r` and `k₀ ≤ n₀` implies

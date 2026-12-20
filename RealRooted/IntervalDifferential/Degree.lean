@@ -67,41 +67,19 @@ private theorem zigzagOperator_top_coeff (F : ℝ[X]) :
 every nonzero real polynomial. Appendix C. -/
 theorem zigzagOperator_natDegree (F : ℝ[X]) (hF : F ≠ 0) :
     (zigzagOperator F).natDegree = F.natDegree + 1 := by
-  let d := F.natDegree
-  have hupper : (zigzagOperator F).natDegree ≤ d + 1 := by
-    by_cases hd : d = 0
-    · have hder : F.derivative = 0 := derivative_of_natDegree_zero hd
-      rw [zigzagOperator_apply, hder]
-      simp only [mul_zero, zero_add]
-      calc
-        (C 3 * X * F).natDegree ≤ (X * F).natDegree := by
-          rw [mul_assoc]
-          exact natDegree_C_mul_le 3 (X * F)
-        _ = d + 1 := by simpa only [d] using natDegree_X_mul hF
-    · have hpos : 1 ≤ d := by lia
-      have hfirst : ((X ^ 2 - 1) * F.derivative).natDegree ≤ d + 1 := by
-        calc
-          _ ≤ (X ^ 2 - 1 : ℝ[X]).natDegree + F.derivative.natDegree :=
-            natDegree_mul_le
-          _ ≤ 2 + (d - 1) := by
-            have hquad : (X ^ 2 - 1 : ℝ[X]).natDegree = 2 := by
-              simpa only [C_1] using
-                (natDegree_X_pow_sub_C (n := 2) (a := (1 : ℝ)))
-            rw [hquad]
-            exact Nat.add_le_add_left (natDegree_derivative_le F) 2
-          _ ≤ d + 1 := by lia
-      have hsecond : (C 3 * X * F).natDegree ≤ d + 1 := by
-        calc
-          _ ≤ (X * F).natDegree := by
-            rw [mul_assoc]
-            exact natDegree_C_mul_le 3 (X * F)
-          _ = d + 1 := by simpa only [d] using natDegree_X_mul hF
-      rw [zigzagOperator_apply]
-      exact (natDegree_add_le _ _).trans (max_le hfirst hsecond)
-  have hcoef : (zigzagOperator F).coeff (d + 1) ≠ 0 := by
-    rw [show d = F.natDegree by rfl, zigzagOperator_top_coeff]
+  have hquad : (X ^ 2 - 1 : ℝ[X]).natDegree ≤ 2 := by
+    simpa only [C_1] using (natDegree_X_pow_sub_C (n := 2) (a := (1 : ℝ))).le
+  have hsecond : (C 3 * X * F).natDegree ≤ F.natDegree + 1 := by
+    rw [mul_assoc]
+    exact (natDegree_C_mul_le 3 (X * F)).trans (natDegree_X_mul hF).le
+  refine natDegree_eq_of_le_of_coeff_ne_zero ?_ ?_
+  · rw [zigzagOperator_apply]
+    refine (natDegree_add_le _ _).trans (max_le ?_ hsecond)
+    rcases F.natDegree.eq_zero_or_pos with hd | hd
+    · simp [derivative_of_natDegree_zero hd]
+    · exact (natDegree_mul_le_of_le hquad (natDegree_derivative_le F)).trans (by lia)
+  · rw [zigzagOperator_top_coeff]
     exact mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hF)
-  exact natDegree_eq_of_le_of_coeff_ne_zero hupper hcoef
 
 /-- The exact leading coefficient of the raised polynomial. Appendix C. -/
 theorem zigzagOperator_leadingCoeff (F : ℝ[X]) (hF : F ≠ 0) :

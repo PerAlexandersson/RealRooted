@@ -130,38 +130,22 @@ theorem affineBidiagonalResidual_stable (d : ℕ) :
         MvPolynomial.C 6 * MvPolynomial.X 0 * MvPolynomial.X 1 +
         MvPolynomial.C ((d + 1 : ℕ) : ℝ) * MvPolynomial.X 0 +
         MvPolynomial.X 1 : MvPolynomial (Fin 2) ℝ))) := by
-  intro z hz
-  simp only [complexifyMv, Fin.isValue, Nat.cast_add, Nat.cast_mul,
-    Nat.cast_ofNat, MvPolynomial.C_add, MvPolynomial.C_mul, map_natCast,
-    ne_eq]
-  intro hzero
+  intro z hz hzero
   have hb : 0 < (z 0).im := hz 0
   have he : 0 < (z 1).im := hz 1
-  have hA : 0 < (4 : ℝ) * d + 6 := by positivity
   have hre := congrArg Complex.re hzero
   have him := congrArg Complex.im hzero
-  simp only [Fin.isValue, pow_two, map_add, map_mul, MvPolynomial.map_X,
-    map_natCast, MvPolynomial.map_C, Complex.ofRealHom_eq_coe,
-    MvPolynomial.eval_X, MvPolynomial.eval_C, Complex.add_re, Complex.mul_re,
-    Complex.natCast_re, Complex.add_im, Complex.natCast_im,
-    add_zero, zero_mul, sub_zero, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, Complex.zero_re, Complex.zero_im] at hre him
-  have hbracket :
-      0 < 6 * ((4 : ℝ) * d + 6) *
-          (((z 0).re + 1 / 6) ^ 2 + (z 0).im ^ 2) + (d : ℝ) / 3 := by
+  simp only [complexifyMv, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
+    map_natCast, Fin.isValue, pow_two, Nat.cast_one, map_add,
+    map_mul, MvPolynomial.map_C, Complex.ofRealHom_eq_coe, Complex.ofReal_ofNat, MvPolynomial.map_X,
+    map_one, MvPolynomial.eval_C, MvPolynomial.eval_X, Complex.add_re, Complex.mul_re,
+    Complex.re_ofNat, Complex.natCast_re, Complex.im_ofNat, Complex.natCast_im, mul_zero, sub_zero,
+    Complex.add_im, Complex.mul_im, zero_mul, add_zero, Complex.one_re, Complex.one_im,
+    Complex.zero_re, Complex.zero_im] at hre him
+  have key : 0 < (z 1).im * ((6 * (z 0).re + 1) ^ 2 + (6 * (z 0).im) ^ 2) +
+      (z 0).im * (6 * ((4 : ℝ) * d + 6) * (((z 0).re + 1 / 6) ^ 2 + (z 0).im ^ 2) + d / 3) := by
     positivity
-  have hcombo :
-      (z 1).im * ((6 * (z 0).re + 1) ^ 2 + (6 * (z 0).im) ^ 2) +
-        (z 0).im *
-          (6 * ((4 : ℝ) * d + 6) *
-            (((z 0).re + 1 / 6) ^ 2 + (z 0).im ^ 2) + (d : ℝ) / 3) = 0 := by
-    linear_combination
-      (6 * (z 0).re + 1) * him - 6 * (z 0).im * hre
-  have hdenpos :
-      0 < (6 * (z 0).re + 1) ^ 2 + (6 * (z 0).im) ^ 2 := by
-    nlinarith [sq_pos_of_pos (mul_pos (by norm_num : (0 : ℝ) < 6) hb),
-      sq_nonneg (6 * (z 0).re + 1)]
-  linarith [mul_pos he hdenpos, mul_pos hb hbracket]
+  exact key.ne' (by linear_combination (6 * (z 0).re + 1) * him - 6 * (z 0).im * hre)
 
 /-- The finite algebraic symbol of `mOperator` is stable on every positive box. -/
 theorem affineBidiagonalSymbol_stable (d : ℕ) (hd : 1 ≤ d) :
