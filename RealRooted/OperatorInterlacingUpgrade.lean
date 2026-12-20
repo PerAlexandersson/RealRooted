@@ -278,29 +278,12 @@ theorem preservesPFLinearFactorInterlacingOnDegree_of_shift
       natDegree_mul (X_add_C_ne_zero a) hq0, natDegree_X_add_C] using hdeg
   have hstep : StrictInterl (T q) (T (X * q)) := by
     simpa using hTshift (q := q) (m := 0) hq hq0 (by simpa using hXqdeg)
-  have hqnn : HasNonnegCoeffs (T q) := hTnn hq.hasNonnegCoeffs
-  have hXqnn : HasNonnegCoeffs (T (X * q)) :=
-    hTnn (isPFPolynomial_X.mul hq).hasNonnegCoeffs
-  have hqpos : HasPosLeadingCoeff (T q) :=
-    hqnn.pos_leadingCoeff hstep.1.1
-  have hXqpos : HasPosLeadingCoeff (T (X * q)) :=
-    hXqnn.pos_leadingCoeff hstep.2.1.1
-  have hsum :
-      StrictInterl (T q)
-        (weightedSum [((1 : ℝ), T (X * q)), (a, T q)]) := by
-    apply StrictInterl.weightedSum_left_of_common_left_signed
-    · simp [ha]
-    · intro ap hap
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hap
-      rcases hap with rfl | rfl
-      · exact hstep
-      · exact StrictInterl.refl hstep.1.1 hstep.1.2
-    · intro ap hap
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hap
-      rcases hap with rfl | rfl
-      · exact hXqpos
-      · exact hqpos
-    · exact ⟨((1 : ℝ), T (X * q)), by simp, zero_lt_one⟩
+  have hqpos := (hTnn hq.hasNonnegCoeffs).pos_leadingCoeff hstep.1.1
+  have hXqpos := (hTnn (isPFPolynomial_X.mul hq).hasNonnegCoeffs).pos_leadingCoeff hstep.2.1.1
+  have hsum : StrictInterl (T q) (weightedSum [((1 : ℝ), T (X * q)), (a, T q)]) :=
+    StrictInterl.weightedSum_left_of_common_left_signed _ _ (by simp [ha])
+      (by simp [hstep, StrictInterl.refl hstep.1.1 hstep.1.2]) (by simp [hqpos, hXqpos])
+      ⟨((1 : ℝ), T (X * q)), by simp, zero_lt_one⟩
   rw [show (X + C a) * q = X * q + a • q by simp only [smul_eq_C_mul]; ring,
     T.map_add, T.map_smul]
   simpa [weightedSum_cons, smul_eq_C_mul] using hsum

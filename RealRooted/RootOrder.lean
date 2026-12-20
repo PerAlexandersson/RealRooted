@@ -34,31 +34,19 @@ theorem rootwiseLE_map_rootPolynomial_of_degree
   induction hxy generalizing fixed with
   | nil => exact RootwiseLE.refl _
   | @cons x y xs ys hxy htail ih =>
-    let s : Multiset ℝ := (xs : Multiset ℝ) + fixed
-    have hx : (rootPolynomial (x ::ₘ s)).natDegree = d := by
+    have hd (z : ℝ) : (rootPolynomial (z ::ₘ ((xs : Multiset ℝ) + fixed))).natDegree = d := by
       rw [natDegree_rootPolynomial]
-      simpa only [s, Multiset.card_cons, Multiset.card_add, Multiset.coe_card,
-        List.length_cons, Nat.add_right_comm] using htotal
-    have hy : (rootPolynomial (y ::ₘ s)).natDegree = d := by
-      rw [natDegree_rootPolynomial]
-      simpa only [s, Multiset.card_cons, Multiset.card_add, Multiset.coe_card,
+      simpa only [Multiset.card_cons, Multiset.card_add, Multiset.coe_card,
         List.length_cons, Nat.add_right_comm] using htotal
     have hstep := RootwiseLE.of_strictInterl_sameDegree
-      (hinterl hx hy (strictInterl_rootPolynomial_cons_move s hxy))
-      ((hdeg (rootPolynomial_ne_zero _) hx).trans
-        (hdeg (rootPolynomial_ne_zero _) hy).symm)
-    have htotal' : xs.length + (y ::ₘ fixed).card = d := by
+      (hinterl (hd x) (hd y) (strictInterl_rootPolynomial_cons_move _ hxy))
+      ((hdeg (rootPolynomial_ne_zero _) (hd x)).trans
+        (hdeg (rootPolynomial_ne_zero _) (hd y)).symm)
+    have hrec := ih (fixed := y ::ₘ fixed) (by
       simpa only [Multiset.card_cons, List.length_cons, Nat.add_right_comm,
-        Nat.add_assoc] using htotal
-    have hrec := ih (fixed := y ::ₘ fixed) htotal'
-    have heq : (↑(y :: ys) : Multiset ℝ) + fixed =
-        (↑ys : Multiset ℝ) + (y ::ₘ fixed) := by
-      change (y ::ₘ (↑ys : Multiset ℝ)) + fixed = _
-      rw [Multiset.cons_add, Multiset.add_cons]
-    have heqx : (↑(x :: xs) : Multiset ℝ) + fixed = x ::ₘ s :=
-      Multiset.cons_add x (↑xs : Multiset ℝ) fixed
-    rw [heqx, heq]
-    exact hstep.trans (by simpa only [s, Multiset.add_cons] using hrec)
+        Nat.add_assoc] using htotal)
+    rw [← Multiset.cons_coe, ← Multiset.cons_coe, Multiset.cons_add, Multiset.cons_add]
+    exact hstep.trans (by simpa only [Multiset.add_cons] using hrec)
 
 /-- A homogeneous interlacing preserver with fixed output degree preserves coordinatewise
 root order on arbitrary nonzero split inputs of a common degree. -/

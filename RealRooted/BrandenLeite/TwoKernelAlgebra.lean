@@ -261,33 +261,15 @@ theorem one_sub_mul_twoKernelGeneratingSeries
   intro n
   apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
   intro k
-  rw [show PowerSeries.coeff n
-        (twoKernelGeneratingSeries g h -
-          PowerSeries.C X *
-            (polynomialLift (g * h) * twoKernelGeneratingSeries g h)) =
-      PowerSeries.coeff n (twoKernelGeneratingSeries g h) -
-        PowerSeries.coeff n
-          (PowerSeries.C X *
-            (polynomialLift (g * h) * twoKernelGeneratingSeries g h)) by
-      exact
-        (PowerSeries.coeff n : PowerSeries R[X] →ₗ[R[X]] R[X]).map_sub _ _]
-  rw [PowerSeries.coeff_C_mul, coeff_twoKernelGeneratingSeries,
+  rw [map_sub, PowerSeries.coeff_C_mul, coeff_twoKernelGeneratingSeries,
     coeff_polynomialLift, Polynomial.coeff_sub]
   cases k with
-  | zero =>
-      simp [coeff_twoKernelRow hzero]
+  | zero => simp [coeff_twoKernelRow hzero]
   | succ k =>
-      rw [coeff_twoKernelRow hzero,
-        Polynomial.coeff_X_mul,
-        coeff_polynomialLift_mul_twoKernelGeneratingSeries
-          (g * h) hzero n k]
-      have hseries :
-          g ^ (k + 1 + 1) * h ^ (k + 1) =
-            (g * h) * (g ^ (k + 1) * h ^ k) := by
-        rw [pow_succ g (k + 1), pow_succ h k, pow_succ g k]
-        ac_rfl
-      rw [hseries, sub_self]
-      simp
+    rw [coeff_twoKernelRow hzero, Polynomial.coeff_X_mul,
+      coeff_polynomialLift_mul_twoKernelGeneratingSeries (g * h) hzero n k,
+      show g ^ (k + 1 + 1) * h ^ (k + 1) = (g * h) * (g ^ (k + 1) * h ^ k) by ring]
+    simp
 
 /-- Literal formal quotient identity for the two-kernel rows.  The coefficient
 of series degree `n` on the left is the finite polynomial
