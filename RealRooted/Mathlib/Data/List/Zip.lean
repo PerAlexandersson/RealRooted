@@ -6,7 +6,7 @@ Authors: Per Alexandersson
 module
 
 import Mathlib.Data.List.Zip
-public import Mathlib.Order.Basic
+import Mathlib.Order.Basic
 public import Batteries.Data.List.Basic
 public import Mathlib.Order.Defs.LinearOrder
 public import Aesop.BuiltinRules
