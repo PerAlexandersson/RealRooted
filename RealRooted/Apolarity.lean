@@ -705,44 +705,29 @@ theorem polarDeriv_natDegree {n : Nat} {c : ℂ} {r : ℝ} {ζ : ℂ}
     (hAroots : A.RootsIn (Metric.closedBall c r))
     (hζ : ζ ∉ Metric.closedBall c r) :
     (polarDeriv n ζ A).natDegree = n - 1 := by
-  refine le_antisymm ?_ ?_
-  · exact polarDeriv_natDegree_le hn hA.le
-  · refine Polynomial.le_natDegree_of_ne_zero ?_
-    have h_coeff : (polarDeriv n ζ A).coeff (n - 1)
-        = A.coeff n * ((n : ℂ) * ζ - Multiset.sum A.roots) := by
-      have h_coeff : (polarDeriv n ζ A).coeff (n - 1)
-          = ((n : ℂ) - (n - 1)) * A.coeff (n - 1) + ζ * (n : ℂ) * A.coeff n := by
-        unfold polarDeriv
-        simp only [map_natCast, sub_mul, coeff_add, coeff_natCast_mul,
-          coeff_sub, coeff_C_mul, coeff_derivative, sub_sub_cancel, one_mul,
-          mul_assoc]
-        rcases n with (_ | _ | n) <;>
-          simp_all [Polynomial.coeff_derivative, mul_comm]; ring
-      have h_vieta : A.coeff (n - 1)
-          = A.leadingCoeff * (-1) ^ (n - (n - 1)) * Multiset.esymm A.roots (n - (n - 1)) := by
-        simpa [hA] using Polynomial.coeff_eq_esymm_roots_of_card
-          (splits_iff_card_roots.mp (IsAlgClosed.splits A))
-          (show n - 1 ≤ A.natDegree by lia)
-      rcases n with ( _ | _ | n ) <;> simp_all [ Multiset.esymm ];
-      · simp_all [ Multiset.powersetCard_one, mul_sub ]; ring_nf;
-        rw [ Polynomial.leadingCoeff, hA ]; ring;
-      · simp_all [ Multiset.powersetCard_one, Polynomial.leadingCoeff ]; ring;
-    simp_all only [ne_eq]
-    refine mul_ne_zero ?_ ?_
-    · rw [← hA, Polynomial.coeff_natDegree]
-      aesop
-    · intro h
-      rw [sub_eq_zero] at h
-      have hcard : A.roots.card = n :=
-        (Polynomial.splits_iff_card_roots.mp (IsAlgClosed.splits A)).trans hA
-      have h_avg : A.roots.sum / (A.roots.card : ℂ) ∈ Metric.closedBall c r := by
-        apply multiset_avg_mem_closedBall
-        · rw [ ← Multiset.card_pos , hcard]
-          linarith
-        · exact fun z hz => hAroots z <| Polynomial.isRoot_of_mem_roots hz
-      rw [← h, mul_div_assoc, hcard] at h_avg
-      simp_all [mul_div_cancel₀, ne_of_gt (zero_lt_one.trans_le hn)]
-      linarith
+  refine le_antisymm (polarDeriv_natDegree_le hn hA.le) (le_natDegree_of_ne_zero ?_)
+  have hs := IsAlgClosed.splits A
+  have hv := hs.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
+  rw [nextCoeff_of_natDegree_pos (by lia), hA] at hv
+  have hcard : A.roots.card = n := hs.natDegree_eq_card_roots.symm.trans hA
+  have hlc : A.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hA; lia)
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by lia⟩
+  have hc : (polarDeriv (k + 1) ζ A).coeff k = A.leadingCoeff * ((k + 1) * ζ - A.roots.sum) := by
+    have hl : A.leadingCoeff = A.coeff (k + 1) := by rw [leadingCoeff, hA]
+    rcases k with _ | k
+    · simp [polarDeriv, coeff_derivative] at hv ⊢
+      linear_combination hv - ζ * hl
+    · simp only [polarDeriv, map_natCast, sub_mul, coeff_add, coeff_sub, coeff_natCast_mul,
+        coeff_C_mul, coeff_X_mul, coeff_derivative]
+      push_cast
+      rw [Nat.add_sub_cancel] at hv
+      linear_combination hv - ((k : ℂ) + 2) * ζ * hl
+  rw [Nat.add_sub_cancel, hc]
+  refine mul_ne_zero hlc fun h => hζ ?_
+  have := multiset_avg_mem_closedBall A.roots (Multiset.card_pos.mp (by rw [hcard]; lia))
+    fun z hz => hAroots z (isRoot_of_mem_roots hz)
+  rwa [hcard, ← sub_eq_zero.mp h, Nat.cast_add_one, mul_div_cancel_left₀ _
+    (Nat.cast_add_one_ne_zero k)] at this
 
 /-
 The apolar pairing rewritten so that the binomial weights are absorbed into

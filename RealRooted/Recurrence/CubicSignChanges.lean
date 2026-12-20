@@ -43,42 +43,17 @@ theorem roots_of_phase_signs {p : ℝ[X]} {n : ℕ} (hn : 0 < n)
     (hsign : ∀ i : Fin n, 0 < (-1 : ℝ) ^ (i : ℕ) * p.eval (x i)) :
     p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, z < 0 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
-  let n := m + 1
-  have hp : p ≠ 0 := by intro h; simp [h] at hlc
   obtain ⟨R, hRlt, hRsign⟩ := exists_left_endpoint_sign hdegree hlc (x (Fin.last m))
-  let r : Fin (n + 1) → ℝ := Fin.cases R (fun i => x i.rev)
-  have hr0 : r 0 = R := rfl
-  have hrsucc (i : Fin n) : r i.succ = x i.rev := rfl
-  have hr : StrictMono r := by
-    apply Fin.strictMono_iff_lt_succ.mpr
-    intro i
-    cases i using Fin.cases with
-    | zero =>
-        simpa only [r, Fin.castSucc_zero, Fin.cases_zero, Fin.cases_succ,
-          Fin.rev_zero] using hRlt
-    | succ i =>
-        simpa only [r, Fin.castSucc_succ, Fin.cases_succ] using
-          hx (Fin.rev_lt_rev.mpr i.castSucc_lt_succ)
-  apply roots_of_ordered_signs hp hdegree r hr
-  · intro i
-    cases i using Fin.cases with
-    | zero => exact hRlt.le.trans (hneg _)
-    | succ i => exact hneg _
-  · intro i
-    cases i using Fin.cases with
-    | zero =>
-        have hlast := hsign (Fin.last m)
-        have hs := opposite_signs hlast hRsign
-        simpa only [r, Fin.castSucc_zero, Fin.cases_zero, Fin.cases_succ,
-          Fin.rev_zero, mul_comm] using hs
-    | succ i =>
-        have h₁ := hsign i.succ.rev
-        have h₂ := hsign i.castSucc.rev
-        have he : (i.castSucc.rev : ℕ) = (i.succ.rev : ℕ) + 1 := by
-          simp only [Fin.val_rev, Fin.val_castSucc, Fin.val_succ]
-          lia
-        rw [he] at h₂
-        simpa only [r, Fin.castSucc_succ, Fin.cases_succ, mul_comm] using
-          opposite_signs h₁ h₂
+  refine roots_of_ordered_signs (by rintro rfl; simp at hlc) hdegree
+    (Matrix.vecCons R fun i => x i.rev) ((hx.comp Fin.rev_strictAnti).vecCons hRlt)
+    (Fin.forall_fin_succ.2 ⟨hRlt.le.trans (hneg _), fun i => hneg _⟩) ?_
+  refine Fin.forall_fin_succ.2 ⟨(mul_comm _ _).trans_lt (opposite_signs (hsign (Fin.last m))
+    hRsign), fun i => ?_⟩
+  have he : (i.castSucc.rev : ℕ) = (i.succ.rev : ℕ) + 1 := by
+    simp only [Fin.val_rev, Fin.val_castSucc, Fin.val_succ]
+    lia
+  have h₂ := hsign i.castSucc.rev
+  rw [he] at h₂
+  exact (mul_comm _ _).trans_lt (opposite_signs (hsign i.succ.rev) h₂)
 
 end RealRooted.CubicRecurrence

@@ -119,37 +119,25 @@ theorem row_eq_X_pow_mul_expand_binomialRay {ℓ k i₀ j₀ : ℕ}
   ext m
   rw [coeff_row hℓ hk]
   split_ifs with hcond
-  · let j := (ℓ * i₀ + k * j₀ - ℓ * m) / k
-    have hdecomp : ℓ * m + k * j = ℓ * i₀ + k * j₀ := by
-      dsimp [j]
-      rw [Nat.mul_div_cancel' hcond.2]
-      exact Nat.add_sub_of_le hcond.1
-    obtain ⟨u, hm, hj⟩ := shortIndex_of_decomposition hk hcop hi₀ hdecomp
-    change ((m + j).choose m : ℝ) = _
-    rw [hm, coeff_expand_mul_X_pow k i₀ u (by lia), hcoeff]
-    have htop : i₀ + k * u + j = i₀ + j₀ + (k - ℓ) * u := by nlinarith
-    rw [htop]
-  · rw [coeff_X_pow_mul']
-    split_ifs with hm
-    · rw [coeff_expand (by lia : 0 < k)]
-      split_ifs with hdiv
-      · let u := (m - i₀) / k
-        have hmul : k * u = m - i₀ := Nat.mul_div_cancel' hdiv
-        have hmu : m = i₀ + k * u := by lia
-        have hju : j₀ < ℓ * u := by
-          by_contra hju
-          have hsub : j₀ - ℓ * u + ℓ * u = j₀ := Nat.sub_add_cancel (by lia)
-          have heq : ℓ * i₀ + k * j₀ = ℓ * m + k * (j₀ - ℓ * u) := by
-            rw [hmu]
-            nlinarith
-          apply hcond
-          refine ⟨by nlinarith, ?_⟩
-          rw [heq, Nat.add_sub_cancel_left]
-          exact dvd_mul_right k _
-        rw [hcoeff]
-        have hlt : i₀ + j₀ + (k - ℓ) * u < i₀ + k * u := by nlinarith
-        rw [Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero]
-      · rfl
+  · obtain ⟨u, rfl, hj⟩ := shortIndex_of_decomposition hk hcop hi₀
+      (j₀ := j₀) (i := m) (j := (ℓ * i₀ + k * j₀ - ℓ * m) / k)
+      (by rw [Nat.mul_div_cancel' hcond.2]; exact Nat.add_sub_of_le hcond.1)
+    rw [coeff_expand_mul_X_pow k i₀ u (by lia), hcoeff]
+    congr 2
+    nlinarith
+  · simp only [coeff_X_pow_mul', coeff_expand (by lia : 0 < k)]
+    split_ifs with hm hdiv
+    · obtain ⟨u, hu⟩ := hdiv
+      obtain rfl : m = i₀ + k * u := by lia
+      have hju : j₀ < ℓ * u := by
+        by_contra hju
+        obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le (not_lt.mp hju)
+        refine hcond ⟨by nlinarith, t, ?_⟩
+        rw [Nat.sub_eq_iff_eq_add (by nlinarith), ht]
+        ring
+      rw [Nat.add_sub_cancel_left, Nat.mul_div_cancel_left _ (by lia), hcoeff,
+        Nat.choose_eq_zero_of_lt (by nlinarith), Nat.cast_zero]
+    · rfl
     · rfl
 
 private theorem pow_normalized_coefficient {ℓ k : ℕ} (hℓk : ℓ ≤ k)

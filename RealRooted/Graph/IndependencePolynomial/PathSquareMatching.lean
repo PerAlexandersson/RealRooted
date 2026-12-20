@@ -508,43 +508,28 @@ private lemma polynomial_natDegree_of_lt_four {u v : ℝ} (hu : 0 < u) (hv : 0 �
   · have huv : 2 * u + v ≠ 0 := ne_of_gt (by positivity)
     rw [h3, natDegree_one_add, Polynomial.natDegree_C_mul_X _ huv]
 
-private lemma polynomial_natDegree_add_four {u v : ℝ} (hu : 0 < u) (hv : 0 ≤ v)
+private theorem polynomial_natDegree_add_four {u v : ℝ} (hu : 0 < u) (hv : 0 ≤ v)
     (n : ℕ) (hprev : ∀ m < n + 4, (polynomial u v m).natDegree = m / 2) :
     (polynomial u v (n + 4)).natDegree = (n + 4) / 2 := by
   have h0 := hprev n (by lia)
   have h1 := hprev (n + 1) (by lia)
   have h2 := hprev (n + 2) (by lia)
   have h3 := hprev (n + 3) (by lia)
+  have hCX (a : ℝ) : (C a * X).natDegree ≤ 1 := (natDegree_C_mul_le a X).trans natDegree_X_le
   have hle : (polynomial u v (n + 4)).natDegree ≤ (n + 4) / 2 := by
     rw [polynomial_add_four]
-    refine (natDegree_add_le _ _).trans (max_le
-      ((natDegree_add_le _ _).trans (max_le
-        ((natDegree_add_le _ _).trans (max_le ?_ ?_)) ?_)) ?_)
-    · rw [h3]; lia
-    · refine natDegree_mul_le.trans ?_
-      have hf : (C u * X).natDegree ≤ 1 := by simpa using Polynomial.natDegree_C_mul_X_pow_le u 1
-      rw [h2]
-      lia
-    · refine natDegree_mul_le.trans ?_
-      have hf : (C v * X).natDegree ≤ 1 := by simpa using Polynomial.natDegree_C_mul_X_pow_le v 1
-      rw [h1]
-      lia
-    · refine natDegree_mul_le.trans ?_
-      have hf := Polynomial.natDegree_C_mul_X_pow_le (v ^ 2) 2
-      rw [h0]
-      lia
+    exact natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le
+      (natDegree_add_le_of_degree_le (h3.le.trans (by lia))
+        ((natDegree_mul_le_of_le (hCX u) h2.le).trans (by lia)))
+      ((natDegree_mul_le_of_le (hCX v) h1.le).trans (by lia)))
+      ((natDegree_mul_le_of_le (natDegree_C_mul_X_pow_le (v ^ 2) 2) h0.le).trans (by lia))
   have hpos : 0 < (C u * X * polynomial u v (n + 2)).coeff ((n + 4) / 2) := by
-    have heq : (n + 4) / 2 = (n + 2) / 2 + 1 := by lia
-    rw [heq, mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul,
-      ← h2, ← Polynomial.leadingCoeff]
-    exact mul_pos hu
-      ((polynomial_hasNonnegCoeffs hu.le hv (n + 2)).pos_leadingCoeff (by
-        intro h
-        have := congrArg (fun p : ℝ[X] ↦ p.coeff 0) h
-        simp [polynomial_coeff_zero] at this))
-  apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hle
-  rw [polynomial_add_four, Polynomial.coeff_add, Polynomial.coeff_add,
-    Polynomial.coeff_add]
+    rw [show (n + 4) / 2 = (n + 2) / 2 + 1 by lia, mul_assoc, Polynomial.coeff_C_mul,
+      Polynomial.coeff_X_mul, ← h2, ← Polynomial.leadingCoeff]
+    exact mul_pos hu ((polynomial_hasNonnegCoeffs hu.le hv (n + 2)).pos_leadingCoeff
+      fun h => by simpa [h] using polynomial_coeff_zero u v (n + 2))
+  refine Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hle ?_
+  rw [polynomial_add_four, Polynomial.coeff_add, Polynomial.coeff_add, Polynomial.coeff_add]
   have hC := ((hasNonnegCoeffs_C hv).mul hasNonnegCoeffs_X |>.mul
     (polynomial_hasNonnegCoeffs hu.le hv (n + 1))) ((n + 4) / 2)
   have hD := ((hasNonnegCoeffs_C (sq_nonneg v)).mul (hasNonnegCoeffs_X.pow 2) |>.mul

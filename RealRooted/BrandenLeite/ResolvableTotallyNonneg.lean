@@ -95,41 +95,23 @@ theorem restoreAux_apply (N k t : ℕ) (hk : k < N) (ht : t ≤ N - k)
   induction t generalizing i j with
   | zero =>
       rw [restoreAux_zero]
-      by_cases hi : i.val ≤ k
-      · rw [ite_eq_left (by simpa using hi)]
-        exact resolution.coefficientStage_succ_apply_of_le N k i j hi
-      · rw [ite_eq_right (by simpa using hi)]
+      split_ifs with hi
+      · exact resolution.coefficientStage_succ_apply_of_le N k i j (by simpa using hi)
+      · rfl
   | succ t ih =>
       have hktN : k + t < N := by lia
       rw [resolution.restoreAux_succ_of_lt N k t hktN]
       simp only [Matrix.whitneyRestoreFirst, Matrix.updateRow_apply]
       let s : Fin N := ⟨k + t, hktN⟩
       by_cases his : i = s.succ
-      · rw [ite_eq_left his]
-        subst i
-        have hsval : s.succ.val = k + t + 1 := by simp [s]
-        have hpval : s.castSucc.val = k + t := by rfl
-        rw [Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      · subst his
+        rw [ite_eq_left rfl, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
           ih (by lia) s.succ j, ih (by lia) s.castSucc j]
-        rw [ite_eq_right (by rw [hsval]; lia), ite_eq_left (by rw [hpval]),
-          ite_eq_left (by rw [hsval]; lia)]
-        unfold coefficientStage
-        rw [ite_eq_right (by rw [hsval]; lia), ite_eq_right (by rw [hpval]; lia),
-          ite_eq_right (by rw [hsval]; lia)]
-        have hrec := resolution.recurrence (k + t) k (by lia)
-        have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff j.val) hrec
-        simpa only [hsval, hpval, coeff_add, coeff_C_mul] using hcoeff.symm
+        have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff j.val)
+          (resolution.recurrence (k + t) k (by lia))
+        simpa [coefficientStage, s, show ¬ k + t + 1 < k by lia] using hcoeff.symm
       · rw [ite_eq_right his, ih (by lia) i j]
-        by_cases hiold : i.val ≤ k + t
-        · rw [ite_eq_left hiold, ite_eq_left (by lia)]
-        · rw [ite_eq_right hiold]
-          have hinew : ¬i.val ≤ k + (t + 1) := by
-            intro hinew
-            have hval : i.val = k + t + 1 := by lia
-            apply his
-            apply Fin.ext
-            simpa [s] using hval
-          rw [ite_eq_right hinew]
+        split_ifs <;> first | rfl | lia
 
 theorem restoreAux_final (N k : ℕ) (hk : k < N) :
     resolution.restoreAux N k (N - k) =

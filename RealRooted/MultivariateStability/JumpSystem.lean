@@ -530,43 +530,27 @@ theorem not_stable_two_term {F : MvPolynomial (Fin n) ℝ} (hF : Stable F) (h0 :
     (hex : ∃ γ ∈ F.support, γ ≠ 0) : False := by
   classical
   set c := F.coeff 0 with hc
-  set G := F - C c with hG
-  have hcoeffG : ∀ γ, G.coeff γ = if γ = 0 then 0 else F.coeff γ := by
-    intro γ; rw [hG, coeff_sub, coeff_C]
-    split_ifs with h1 h2 h2
-    · subst h2; simp [hc]
-    · exact absurd h1.symm h2
-    · exact absurd h2.symm h1
-    · simp
-  have hsuppG : ∀ γ ∈ G.support, γ ≠ 0 ∧ γ ∈ F.support := by
-    intro γ hγ; rw [mem_support_iff, hcoeffG] at hγ
-    split_ifs at hγ <;> simp_all [mem_support_iff]
-  have hG0 : G ≠ 0 := by
-    obtain ⟨γ, hγ, hγ0⟩ := hex
-    intro h; have := congrArg (fun q => q.coeff γ) h
-    rw [hcoeffG, ite_eq_right hγ0, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
-    exact mem_support_iff.mp hγ this
-  obtain ⟨x, hxpos, hκ⟩ := exists_pos_eval_ne_zero hG0
-  set κ := eval x G with hκdef
+  have hcG (γ : Fin n →₀ ℕ) (hγ : γ ≠ 0) : (F - C c).coeff γ = F.coeff γ := by
+    rw [coeff_sub, coeff_C, ite_eq_right (Ne.symm hγ), sub_zero]
+  obtain ⟨γ₀, hγ₀, hγ₀0⟩ := hex
+  obtain ⟨x, hxpos, hκ⟩ := exists_pos_eval_ne_zero
+    (show F - C c ≠ 0 from fun h => mem_support_iff.mp hγ₀ (by rw [← hcG γ₀ hγ₀0, h]; rfl))
+  set κ := eval x (F - C c) with hκdef
   obtain ⟨ζ, hζim, hζN⟩ :=
     exists_upper_root N hN (-c / κ) (div_ne_zero (neg_ne_zero.mpr h0) hκ)
-  set z : Fin n → ℂ := fun j => ζ * (x j : ℂ) with hz
-  have hzim : ∀ j, 0 < (z j).im := by
-    intro j; simp only [hz, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
-      zero_add]
-    exact mul_pos hζim (hxpos j)
-  apply hF z hzim
-  have hFG : F = C c + G := by rw [hG]; ring
-  have hevalG : eval z (map (algebraMap ℝ ℂ) G) = ζ ^ N * (κ : ℂ) := by
+  refine hF (fun j => ζ * (x j : ℂ)) (fun j => ?_) ?_
+  · simpa using mul_pos hζim (hxpos j)
+  have hevalG : eval (fun j => ζ * (x j : ℂ)) (map (algebraMap ℝ ℂ) (F - C c)) =
+      ζ ^ N * (κ : ℂ) := by
     rw [eval_map_eq_sum, hκdef, eval_eq', Complex.ofReal_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun γ hγ => ?_
-    obtain ⟨hγ0, hγF⟩ := hsuppG γ hγ
-    have hdeg := hdeg γ hγF hγ0
-    simp only [hz, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg,
+    have hγ0 : γ ≠ 0 := fun h => (mem_support_iff.mp hγ) (by simp [h, hc])
+    have hdeg := hdeg γ (mem_support_iff.mpr (by rwa [mem_support_iff, hcG γ hγ0] at hγ)) hγ0
+    simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg,
       Complex.ofReal_mul, Complex.ofReal_prod, Complex.ofReal_pow]
     ring
-  rw [hFG, map_add, map_C, eval_add, eval_C, hevalG, hζN]
   have hκ' : (κ : ℂ) ≠ 0 := by exact_mod_cast hκ
+  rw [show F = C c + (F - C c) by ring, map_add, map_C, eval_add, eval_C, hevalG, hζN]
   push_cast; field_simp; simp
 
 /-- Choose a support exponent of minimal outside-to-inside slope, breaking ties by height. -/

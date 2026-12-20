@@ -318,39 +318,12 @@ theorem ratio_growth_of_poles (v d : ℕ → ℝ) {K : ℝ} (hK : 1 < K)
   obtain ⟨hpos, hlow, hhigh⟩ := pole_ratio_bounds v d hK hn (hv n hn) (hd n hn)
   obtain ⟨_, hlow', _⟩ := pole_ratio_bounds v d hK hn' (hv (n + 1) hn') (hd (n + 1) hn')
   have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) ≤ n := by positivity
-  have hpow : 0 < (4 / 3 : ℝ) ^ n := by positivity
+  have hcube : (n : ℝ) ≤ (n : ℝ) ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
   have hgrowth := exponential_dominates hn
-  have hcube : (n : ℝ) ≤ (n : ℝ) ^ 3 := by
-    have h1 : (1 : ℝ) ≤ (n : ℝ) := by linarith only [hnR]
-    have hsq : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by simpa using pow_le_pow_left₀ zero_le_one h1 2
-    calc
-      _ = (n : ℝ) * 1 := by ring
-      _ ≤ (n : ℝ) * (n : ℝ) ^ 2 := mul_le_mul_of_nonneg_left hsq hn0
-      _ = _ := by ring
-  have hmain : (4 / 3 : ℝ) ^ n < K * (4 / 3 : ℝ) ^ n / (1111 / 1600) := by
-    apply (lt_div_iff₀ (show (0 : ℝ) < 1111 / 1600 by norm_num)).mpr
-    have h : (1111 / 1600 : ℝ) < K := by linarith only [hK]
-    simpa only [mul_comm] using mul_lt_mul_of_pos_right h hpow
-  let c : ℝ := (4 / 3) / (1111 / 1600) - 1 / (1089 / 1600)
-  have hc : (3 / 10 : ℝ) < c := by norm_num [c]
-  have hcomp : (3 / 10) * (4 / 3 : ℝ) ^ n <
-      K * (4 / 3 : ℝ) ^ (n + 1) / (1111 / 1600) -
-        K * (4 / 3 : ℝ) ^ n / (1089 / 1600) := by
-    have heq : K * (4 / 3 : ℝ) ^ (n + 1) / (1111 / 1600) -
-        K * (4 / 3 : ℝ) ^ n / (1089 / 1600) = K * (4 / 3 : ℝ) ^ n * c := by
-      rw [pow_succ]
-      dsimp only [c]
-      ring
-    rw [heq]
-    calc
-      _ < c * (4 / 3 : ℝ) ^ n := mul_lt_mul_of_pos_right hc hpow
-      _ = 1 * (4 / 3 : ℝ) ^ n * c := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right hK.le hpow.le) (by norm_num [c])
+  have hmain := lt_mul_of_one_lt_left (pow_pos (by norm_num : (0 : ℝ) < 4 / 3) n) hK
   push_cast at hlow'
-  exact ⟨hpos, by linarith only [hlow, hmain, hcube, hgrowth],
-    by linarith only [hlow', hhigh, hcomp, hcube, hgrowth, hnR]⟩
+  rw [pow_succ] at hlow'
+  exact ⟨hpos, by linarith, by linarith⟩
 
 /-- The transition value is positive, with the two logarithmic-derivative growth margins. -/
 theorem transition_bounds {n : ℕ} (hn : 150 ≤ n) :

@@ -51,37 +51,20 @@ lemma scaledLowerShiftFin_mul_scaledLowerFin (N : ℕ)
       simp [scaledLowerShiftFin, scaledLowerFin, hd]
     · have hk' : k ≠ (0 : Fin (N + 1)) := by simpa using hk
       simp [scaledLowerShiftFin, scaledLowerFin, hk', Ne.symm hk']
-  · let j₀ : Fin (N + 1) := ⟨r, by lia⟩
-    rw [Finset.sum_eq_single j₀]
-    · by_cases hk : k.val ≤ r
-      · have hkj₀ : k ≤ j₀ := hk
-        have hki : k ≤ (⟨r + 1, hir⟩ : Fin (N + 1)) :=
-          Fin.mk_le_mk.mpr (hk.trans (Nat.le_succ r))
-        have hik : (⟨r + 1, hir⟩ : Fin (N + 1)) ≠ k := by
-          intro h
-          have hv : r + 1 = k.val := by simpa using congrArg Fin.val h
-          lia
-        simp [scaledLowerShiftFin, scaledLowerFin, j₀, hkj₀, hki, hik]
-        field_simp [hd]
-      · by_cases hkeq : k.val = r + 1
-        · have hki : k = (⟨r + 1, hir⟩ : Fin (N + 1)) := Fin.ext hkeq
-          subst k
-          simp [scaledLowerShiftFin, scaledLowerFin, j₀, hd]
-        · have hkj₀ : ¬k ≤ j₀ := by exact fun h => hk h
-          have hki : ¬k ≤ (⟨r + 1, hir⟩ : Fin (N + 1)) := by
-            change ¬k.val ≤ r + 1
-            lia
-          have hik : (⟨r + 1, hir⟩ : Fin (N + 1)) ≠ k := by
-            exact fun h => hkeq (congrArg Fin.val h).symm
-          simp [scaledLowerShiftFin, scaledLowerFin, j₀, hkj₀, hki, hik]
-    · intro j hj hne
-      have hval : r ≠ j.val := by
-        intro h
-        apply hne
-        apply Fin.ext
-        simp [j₀, h]
-      simp [scaledLowerShiftFin, hval]
-    · simp [j₀]
+  · rw [Finset.sum_eq_single (⟨r, by lia⟩ : Fin (N + 1))]
+    · by_cases hk : k.val = r + 1
+      · obtain rfl : k = ⟨r + 1, hir⟩ := Fin.ext hk
+        simp [scaledLowerShiftFin, scaledLowerFin, hd]
+      · simp only [scaledLowerShiftFin, scaledLowerFin, Matrix.sub_apply, Matrix.one_apply,
+          Matrix.of_apply, Fin.ext_iff, Fin.le_def, ite_true]
+        split_ifs <;> first
+          | lia
+          | simp only [mul_zero, sub_self]
+          | (rw [sub_zero]; field_simp [hd])
+    · intro j _ hne
+      have : r ≠ j.val := by simpa [Fin.ext_iff, eq_comm] using hne
+      simp [scaledLowerShiftFin, this]
+    · simp
 
 /-- The unit lower-bidiagonal matrix that inverts a scaled lower-ones
 matrix. -/

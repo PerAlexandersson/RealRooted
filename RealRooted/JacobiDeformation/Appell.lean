@@ -581,42 +581,20 @@ theorem polynomial_eval_eq_appellJacobiKernel_coordinates (m : ℕ)
     (polynomial m δ c d U V).eval xi =
       (-1 : ℝ) ^ m * xi ^ m *
         (appellJacobiKernel m ((m : ℝ) + c + d - 1 + δ) c d z).eval r := by
-  calc
-    (polynomial m δ c d U V).eval xi =
-        ∑ k ∈ range (m + 1), ∑ ij ∈ antidiagonal (m - k),
-          summand m δ c d U V ij.1 ij.2 * xi ^ k := by
-      unfold polynomial
-      rw [eval_finsetSum]
-      refine Finset.sum_congr rfl ?_
-      intro k _
-      simp only [eval_mul, eval_C, eval_pow, eval_X]
-      rw [Finset.sum_mul]
-    _ = ∑ l ∈ range (m + 1), ∑ ij ∈ antidiagonal l,
-          summand m δ c d U V ij.1 ij.2 * xi ^ (m - l) :=
-      sum_range_reverse_antidiagonal m xi (summand m δ c d U V)
-    _ = ∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
-          if i + j ≤ m then summand m δ c d U V i j * xi ^ (m - i - j) else 0 :=
-      sum_antidiagonal_triangle m (fun i j k => summand m δ c d U V i j * xi ^ k)
-    _ = (-1 : ℝ) ^ m * xi ^ m *
-          appellKernelValue m ((m : ℝ) + c + d - 1 + δ) c d
-            (r * z) ((1 - r) * (1 - z)) := by
-      unfold appellKernelValue
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl ?_
-      intro i _
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl ?_
-      intro j _
-      by_cases hij : i + j ≤ m
-      · rw [ite_eq_left hij]
-        have h := appellKernelCoefficient_coordinate_eq_summand
-          m i j δ c d U V xi r z hij hU hV
-        ring_nf at h ⊢
-        exact h.symm
-      · rw [ite_eq_right hij, appellKernelCoefficient, ite_eq_right hij]
-        ring
-    _ = (-1 : ℝ) ^ m * xi ^ m *
-          (appellJacobiKernel m ((m : ℝ) + c + d - 1 + δ) c d z).eval r := by
-      rw [eval_appellJacobiKernel]
+  have h1 : (polynomial m δ c d U V).eval xi =
+      ∑ k ∈ range (m + 1), ∑ ij ∈ antidiagonal (m - k),
+        summand m δ c d U V ij.1 ij.2 * xi ^ k := by
+    simp only [polynomial, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X, Finset.sum_mul]
+  rw [eval_appellJacobiKernel, appellKernelValue, Finset.mul_sum, h1,
+    sum_range_reverse_antidiagonal m xi (summand m δ c d U V)]
+  refine (sum_antidiagonal_triangle m (fun i j k => summand m δ c d U V i j * xi ^ k)).trans ?_
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  by_cases hij : i + j ≤ m
+  · have h := appellKernelCoefficient_coordinate_eq_summand m i j δ c d U V xi r z hij hU hV
+    rw [ite_eq_left hij]
+    linear_combination -h
+  · simp [appellKernelCoefficient, hij]
 
 end RealRooted.JacobiDeformation

@@ -150,34 +150,20 @@ theorem roots_ge_iff_neg_one_pow_mul_eval_nonneg_of_interlaces (hinter : Interla
     linarith [hFL t ht]
   · intro hFL
     rcases eq_or_lt_of_le hFL with hzero | hFL
-    · let qf := f.comp (-X + C L)
-      let qF := F.comp (-X + C L)
-      have hinter' : Interlaces qf qF := by
-        simpa [qf, qF, sub_eq_add_neg] using interlaces_comp_neg_X_sub_C hinter (-L)
-      have hqfneg : ∀ r, qf.IsRoot r → r < 0 := by
-        intro r hr
-        have hr' : f.IsRoot (L - r) := by
-          simpa [qf, Polynomial.IsRoot.def, Polynomial.eval_comp, sub_eq_add_neg,
-            add_comm, add_left_comm, add_assoc] using hr
-        have hrmem : L - r ∈ f.roots := (mem_roots hinter.2.1.1).mpr hr'
-        have := hfL (L - r) hrmem
-        linarith
-      have hqFzero : qF.IsRoot 0 := by
-        have : F.eval L = 0 := by
-          exact (mul_eq_zero.mp hzero.symm).resolve_left (pow_ne_zero _ (by norm_num))
-        simpa [qF, Polynomial.IsRoot.def, Polynomial.eval_comp] using this
-      have hqFnonpos := roots_nonpos_of_interlaces_of_zero_root_of_roots_neg hinter'
-        hqFzero hqfneg
-      intro t ht
-      have htF : F.IsRoot t := (mem_roots hinter.1.1).mp ht
-      have ht' : qF.IsRoot (L - t) := by
-        simpa [qF, Polynomial.IsRoot.def, Polynomial.eval_comp, sub_eq_add_neg,
-          add_comm, add_left_comm, add_assoc] using htF
-      have := hqFnonpos (L - t) ht'
-      linarith
-    · intro t ht
-      exact ((roots_gt_iff_neg_one_pow_mul_eval_pos_of_interlaces hinter hFpos hfL).mpr hFL)
-        t ht |>.le
+    · have hinter' : Interlaces (f.comp (-X + C L)) (F.comp (-X + C L)) := by
+        simpa [sub_eq_add_neg] using interlaces_comp_neg_X_sub_C hinter (-L)
+      have hroot {g : ℝ[X]} (r : ℝ) :
+          (g.comp (-X + C L)).IsRoot r ↔ g.IsRoot (L - r) := by
+        simp [Polynomial.IsRoot.def, eval_comp, sub_eq_add_neg, add_comm]
+      have hF0 : F.eval L = 0 :=
+        (mul_eq_zero.mp hzero.symm).resolve_left (pow_ne_zero _ (by norm_num))
+      have := roots_nonpos_of_interlaces_of_zero_root_of_roots_neg hinter'
+        ((hroot 0).mpr (by simpa using hF0))
+        (fun r hr => by linarith [hfL (L - r) ((mem_roots hinter.2.1.1).mpr ((hroot r).mp hr))])
+      exact fun t ht => by
+        linarith [this (L - t) ((hroot _).mpr (by simpa using (mem_roots hinter.1.1).mp ht))]
+    · exact fun t ht => ((roots_gt_iff_neg_one_pow_mul_eval_pos_of_interlaces hinter hFpos hfL).mpr
+        hFL) t ht |>.le
 
 end Endpoint
 
