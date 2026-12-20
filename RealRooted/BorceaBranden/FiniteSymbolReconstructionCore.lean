@@ -85,11 +85,33 @@ theorem specializeRight_zero_targetMul_input
         (MvPolynomial.eval (fun _ : sigma => 0) D) := by
   classical
   unfold specializeRight
-  rw [map_mul, MvPolynomial.aeval_rename, MvPolynomial.aeval_rename]
+  rw [map_mul]
   congr 1
-  · simp
-  · exact (MvPolynomial.eval₂_comp_left (MvPolynomial.C (σ := tau)) (RingHom.id ℂ)
-      (fun _ : sigma => 0) D).symm
+  · rw [MvPolynomial.aeval_rename]
+    have h (P : MvPolynomial tau ℂ) :
+        MvPolynomial.aeval MvPolynomial.X P = P := by
+      induction P using MvPolynomial.induction_on with
+      | C c => simp
+      | add P Q hP hQ => rw [map_add, hP, hQ]
+      | mul_X P i hP =>
+          rw [map_mul, MvPolynomial.aeval_X, hP]
+    exact h A
+  · rw [MvPolynomial.aeval_rename]
+    have h (P : MvPolynomial sigma ℂ) :
+        MvPolynomial.aeval
+            (MvPolynomial.C ∘ (fun _ : sigma => 0)) P =
+          MvPolynomial.C (σ := tau)
+            (MvPolynomial.eval (fun _ : sigma => 0) P) := by
+      induction P using MvPolynomial.induction_on with
+      | C c => simp
+      | add P Q hP hQ =>
+          rw [map_add, hP, hQ, map_add]
+          exact (map_add MvPolynomial.C _ _).symm
+      | mul_X P i hP =>
+          rw [map_mul, MvPolynomial.aeval_X, hP, map_mul,
+            MvPolynomial.eval_X]
+          simp
+    simpa using h D
 
 end
 
