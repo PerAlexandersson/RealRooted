@@ -153,17 +153,12 @@ summands are `≥ 0` since `a` and `g = exp (ε ·)` are PF, and the summand `K 
 theorem A_natCauchyConvolution_expSeq_pos {a : ℕ → ℝ} (ha : IsPolyaFreqSeq a)
     (h0 : a 0 = 1) {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     0 < A (natCauchyConvolution a (expSeq ε)) n m := by
-  rw [A_eq, minor_conv a (expSeq ε) n (fun i => m + i) (fun j => j) (m + n)
-    (fun i => by lia)]
+  rw [A_eq, minor_conv a (expSeq ε) n (fun i => m + i) (fun j => j) (m + n) fun i => by lia]
   let S0 : {S : Finset (Fin (m+n)) // S.card = Fintype.card (Fin n)} :=
     ⟨Finset.univ.map (Fin.natAddEmb m), by simp⟩
-  have hS0 : ∀ j, sEnum S0 j = m + j := by
-    intro j
-    have := Finset.orderEmbOfFin_unique (S0.2.trans (Fintype.card_fin n)) (f := Fin.natAdd m)
-      (fun x => by simp [S0]) (Fin.strictMono_natAdd m)
-    simp only [sEnum]
-    rw [← this]
-    simp
+  have hS0 : ∀ j, sEnum S0 j = m + j := fun j => by
+    simp [sEnum, ← Finset.orderEmbOfFin_unique (S0.2.trans (Fintype.card_fin n))
+      (f := Fin.natAdd m) (fun x => by simp [S0]) (Fin.strictMono_natAdd m)]
   have hT : Matrix.det (Matrix.of fun i j : Fin n => toeplitz a (m + i) (sEnum S0 j)) = 1 := by
     simp_rw [hS0]
     rw [Matrix.det_of_isLowerTriangular]
@@ -172,22 +167,15 @@ theorem A_natCauchyConvolution_expSeq_pos {a : ℕ → ℝ} (ha : IsPolyaFreqSeq
       have : (i:ℕ) < j := hij
       simp [toeplitz_apply]
       lia
-  have hpos : 0 < Matrix.det (Matrix.of fun i j : Fin n =>
-      toeplitz (expSeq ε) (sEnum S0 i) j) := by
-    simp_rw [hS0]
-    rw [← A_eq]
-    exact A_expSeq_pos hε n m
-  calc (0:ℝ) < _ := by show 0 < _ * _; rw [hT, one_mul]; exact hpos
-    _ ≤ _ := Finset.single_le_sum
-      (f := fun S : {S : Finset (Fin (m+n)) // S.card = Fintype.card (Fin n)} =>
-        Matrix.det (Matrix.of fun i j : Fin n => toeplitz a (m + i) (sEnum S j)) *
-          Matrix.det (Matrix.of fun i j : Fin n => toeplitz (expSeq ε) (sEnum S i) j))
-        (fun S _ => mul_nonneg
-          (ha (rows := fun i => m + i) (cols := sEnum S)
-            (fun x y h => by simpa using h) (sEnum_strictMono S))
-          (isPolyaFreqSeq_expSeq hε.le (rows := sEnum S) (cols := fun j => j)
-            (sEnum_strictMono S) (fun x y h => h)))
-        (Finset.mem_univ S0)
+  refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun S _ => mul_nonneg
+    (ha (rows := fun i => m + i) (cols := sEnum S) (fun x y h => by simpa using h)
+      (sEnum_strictMono S))
+    (isPolyaFreqSeq_expSeq hε.le (rows := sEnum S) (cols := fun j => j)
+      (sEnum_strictMono S) fun x y h => h)) (Finset.mem_univ S0))
+  show 0 < _ * _
+  erw [hT, one_mul]
+  rw [funext hS0]
+  exact A_eq _ n m ▸ A_expSeq_pos hε n m
 
 /-- **Reduction of Edrei–Thoma to the case with property (P).** For a Pólya frequency
 sequence `a` with `a 0 = 1` and `ε > 0`, the perturbed sequence `a ⋆ exp (ε ·)` is again a
