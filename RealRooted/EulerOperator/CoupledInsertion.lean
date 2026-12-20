@@ -219,7 +219,7 @@ private lemma coupledEuler_p_row_data
 
 /-- Each row of the second family inherits its invariants from the preceding
 row of the first family. -/
-private lemma coupledEuler_q_row_data
+private theorem coupledEuler_q_row_data
     {P Q : ℕ → ℝ[X]} {c : ℝ} {lam b t : ℕ → ℝ}
     (hc : 0 < c) (hlam : ∀ n, 0 ≤ lam n)
     (hb : ∀ n : ℕ, (n : ℝ) < b n) (ht : ∀ n, t n = b n + lam n)
@@ -233,30 +233,17 @@ private lemma coupledEuler_q_row_data
     ∀ n, (Q n).natDegree = n ∧ HasPosLeadingCoeff (Q n) ∧
       HasNonnegCoeffs (Q n) ∧ (Q n).Splits ∧ HasSimpleRoots (Q n) ∧
       0 < (Q n).eval 0 ∧ (∀ r, (Q n).IsRoot r → r < 0) := by
-  intro n
-  cases n with
-  | zero =>
-      rw [hQ0]
-      refine ⟨by simp, hasPosLeadingCoeff_one, hasNonnegCoeffs_one,
-        Polynomial.Splits.one, ?_, by simp, ?_⟩
-      · intro r hr
-        simp [Polynomial.IsRoot.def] at hr
-      · intro r hr
-        simp [Polynomial.IsRoot.def] at hr
-  | succ n =>
-      obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, hzero, _⟩ := hPdata n
-      have ha : ((P n).natDegree : ℝ) < t n := by
-        rw [hdeg, ht n]
-        linarith [hb n, hlam n]
-      have hpack := realEulerInsertionStep_simple_roots_strictInterl
-        (c := c) (a := t n) hc ha hpos hnn hsplits hsimple hzero
-      obtain ⟨hnextdeg, hnextpos, hnextnn, hnextsplits, hnextsimple,
-        hnextneg, _, _, hnextzero⟩ := hpack
-      have heq : Q (n + 1) = realEulerInsertionStep c (t n) (P n) := by
-        simpa [realEulerInsertionStep] using hQ n
-      rw [heq]
-      exact ⟨by rw [hnextdeg, hdeg], hnextpos, hnextnn, hnextsplits,
-        hnextsimple, hnextzero, hnextneg⟩
+  rintro (_ | n)
+  · rw [hQ0]
+    refine ⟨by simp, hasPosLeadingCoeff_one, hasNonnegCoeffs_one, .one, ?_, by simp, ?_⟩ <;>
+      intro r hr <;> simp [Polynomial.IsRoot.def] at hr
+  · obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, hzero, -⟩ := hPdata n
+    obtain ⟨hd, hp, hn, hs, hsi, hng, -, -, hz⟩ :=
+      realEulerInsertionStep_simple_roots_strictInterl (c := c) (a := t n) hc
+        (by rw [hdeg, ht n]; linarith [hb n, hlam n]) hpos hnn hsplits hsimple hzero
+    rw [show Q (n + 1) = realEulerInsertionStep c (t n) (P n) by
+      simpa [realEulerInsertionStep] using hQ n]
+    exact ⟨by rw [hd, hdeg], hp, hn, hs, hsi, hz, hng⟩
 
 /-- The first-family insertion step gives its adjacent strict interlacing. -/
 private lemma coupledEuler_p_strictInterl

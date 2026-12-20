@@ -200,40 +200,23 @@ private theorem complex_fiber_natDegree_ne_zero_of_im_ne_zero
     {A B : ℝ[X]} (hB : B ≠ 0) (hratio : HasNonconstantRatio A B)
     {z : ℂ} (hz : z.im ≠ 0) :
     (A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom).natDegree ≠ 0 := by
-  let F := A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom
   intro hdegree
-  change F.natDegree = 0 at hdegree
-  have hcoeff (n : ℕ) (hn : 0 < n) : F.coeff n = 0 := by
-    apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    rwa [hdegree]
+  have hcoeff (n : ℕ) (hn : 0 < n) :
+      (A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom).coeff n = 0 :=
+    coeff_eq_zero_of_natDegree_lt (by rwa [hdegree])
   have hBcoeff (n : ℕ) (hn : 0 < n) : B.coeff n = 0 := by
-    have h := congrArg Complex.im (hcoeff n hn)
-    simp [F] at h
-    exact h.resolve_left hz
+    simpa [hz] using congrArg Complex.im (hcoeff n hn)
   have hAcoeff (n : ℕ) (hn : 0 < n) : A.coeff n = 0 := by
-    have h := hcoeff n hn
-    have h' : (A.coeff n : ℂ) = 0 := by simpa [F, hBcoeff n hn] using h
-    exact Complex.ofReal_injective h'
-  have hAdegree : A.natDegree = 0 := by
-    apply Nat.eq_zero_of_le_zero
-    exact Polynomial.natDegree_le_iff_coeff_eq_zero.mpr hAcoeff
-  have hBdegree : B.natDegree = 0 := by
-    apply Nat.eq_zero_of_le_zero
-    exact Polynomial.natDegree_le_iff_coeff_eq_zero.mpr hBcoeff
-  let a := A.coeff 0
-  let b := B.coeff 0
-  have hAeq : A = C a := Polynomial.eq_C_of_natDegree_eq_zero hAdegree
-  have hBeq : B = C b := Polynomial.eq_C_of_natDegree_eq_zero hBdegree
+    simpa [hBcoeff n hn] using hcoeff n hn
+  obtain ⟨a, rfl⟩ : ∃ a, A = C a :=
+    ⟨_, eq_C_of_natDegree_le_zero (natDegree_le_iff_coeff_eq_zero.mpr hAcoeff)⟩
+  obtain ⟨b, rfl⟩ : ∃ b, B = C b :=
+    ⟨_, eq_C_of_natDegree_le_zero (natDegree_le_iff_coeff_eq_zero.mpr hBcoeff)⟩
   have hb : b ≠ 0 := by
-    intro h
-    apply hB
-    rw [hBeq, h, C_0]
+    rintro rfl
+    simp at hB
   apply hratio ((a : ℂ) / (b : ℂ))
-  rw [hAeq, hBeq]
-  simp only [Polynomial.map_C, ← Polynomial.C_mul]
-  change C (a : ℂ) - C ((a : ℂ) / (b : ℂ) * (b : ℂ)) = 0
-  rw [div_mul_cancel₀, sub_self]
-  exact_mod_cast hb
+  simp [← C_mul, hb]
 
 private theorem splits_of_rationalSubstitution_splits
     {A B p : ℝ[X]} (hp : p ≠ 0) (hB : B ≠ 0)

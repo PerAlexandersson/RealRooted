@@ -412,40 +412,16 @@ theorem coeff_starC_X_pow_next (c : ℝ) (f : ℝ[X]) (N : ℕ)
     (hfdeg : f.natDegree ≠ 0) (hN : f.natDegree ≤ N) :
     (starC c f (X ^ N)).coeff (f.natDegree + N - 1) =
       f.nextCoeff + c * f.natDegree * N * f.leadingCoeff := by
-  rw [starC_X_pow_eq_X_pow_mul c f N hN, show f.natDegree + N - 1 = f.natDegree - 1 + N by lia]
-  rw [coeff_X_pow_mul, finsetSum_coeff]
+  rw [starC_X_pow_eq_X_pow_mul c f N hN, show f.natDegree + N - 1 = f.natDegree - 1 + N by lia,
+    coeff_X_pow_mul, finsetSum_coeff]
   obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero hfdeg
-  rw [hd, Finset.sum_range_succ', Finset.sum_range_succ']
-  have htail :
-      ∑ j ∈ Finset.range d,
-        (C (c ^ (j + 1 + 1) / ((j + 1 + 1).factorial : ℝ)) *
-          C (N.descFactorial (j + 1 + 1) : ℝ) *
-            (derivative^[j + 1 + 1]) f).coeff (d.succ - 1) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j hj
-    rw [← map_mul, coeff_C_mul, coeff_iterate_derivative]
-    rw [f.coeff_eq_zero_of_natDegree_lt (by rw [hd]; lia)]
-    simp
-  rw [htail, zero_add]
-  have hfirst :
-      (C c * C (N.descFactorial 1 : ℝ) * (derivative^[1]) f).coeff d =
-        c * N * (d + 1) * f.coeff (d + 1) := by
-    rw [← map_mul, coeff_C_mul, Function.iterate_one, coeff_derivative]
-    simp only [Nat.descFactorial_one]
+  have hlc : f.coeff (d + 1) = f.leadingCoeff := by rw [← coeff_natDegree, hd]
+  rw [hd, Finset.sum_range_succ', Finset.sum_range_succ', Finset.sum_eq_zero fun j _ => ?_]
+  · simp [Polynomial.nextCoeff, hd, mul_assoc, coeff_derivative, hlc]
     ring
-  have hzero : (C 1 * C 1 * f).coeff d = f.coeff d := by simp
-  norm_num only [Nat.zero_add, pow_zero, pow_one, Nat.factorial_zero,
-    Nat.factorial_one, Nat.cast_one, div_one, Nat.descFactorial_zero,
-    Function.iterate_zero_apply, Nat.succ_sub_one]
-  rw [hfirst, hzero]
-  have hlc : f.coeff (d + 1) = f.leadingCoeff := by
-    rw [show d + 1 = d.succ by rfl, ← hd]
-    exact coeff_natDegree
-  simp only [Polynomial.nextCoeff, hd, Nat.succ_ne_zero, ite_false,
-    Nat.succ_sub_one]
-  rw [hlc]
-  push_cast
-  ring
+  · rw [← map_mul, coeff_C_mul, coeff_iterate_derivative,
+      f.coeff_eq_zero_of_natDegree_lt (by rw [hd]; lia)]
+    simp
 
 /-- For a negative parameter, every affine factor with positive slope fails
 to preserve the PF cone: a sufficiently high monomial exposes a negative
