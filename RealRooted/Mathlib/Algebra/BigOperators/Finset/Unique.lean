@@ -36,28 +36,13 @@ theorem sum_eq_card_nsmul_of_existsUnique_mem_and_filter_sum
   classical
   have hone (a : α) (ha : a ∈ objects) :
       (∑ i ∈ indices, if success i a then weight a else 0) = weight a := by
-    obtain ⟨i, hi, hunique⟩ := hunique a ha
-    rw [Finset.sum_eq_single i]
-    · simp [hi.2]
-    · intro j hj hji
-      have hn : ¬success j a := by exact fun hsuccess => hji (hunique j ⟨hj, hsuccess⟩)
-      simp [hn]
-    · exact fun hi' => (hi' hi.1).elim
-  calc
-    (∑ a ∈ objects, weight a) =
-        ∑ a ∈ objects, ∑ i ∈ indices,
-          if success i a then weight a else 0 := by
-      apply Finset.sum_congr rfl
-      exact fun a ha => (hone a ha).symm
-    _ = ∑ i ∈ indices, ∑ a ∈ objects,
-        if success i a then weight a else 0 := by
-      rw [Finset.sum_comm]
-    _ = ∑ i ∈ indices, fiberSum := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [← Finset.sum_filter]
-      exact hfiber i hi
-    _ = indices.card • fiberSum := by
-      simp
+    obtain ⟨i, hi, hu⟩ := hunique a ha
+    rw [Finset.sum_eq_single_of_mem i hi.1 fun j hj hji => by
+      have hn : ¬success j a := fun h => hji (hu j ⟨hj, h⟩)
+      simp [hn]]
+    simp [hi.2]
+  rw [Finset.sum_congr rfl fun a ha => (hone a ha).symm, Finset.sum_comm,
+    Finset.sum_congr rfl fun i hi => (Finset.sum_filter _ _).symm.trans (hfiber i hi)]
+  simp
 
 end Finset

@@ -283,30 +283,14 @@ theorem IsTotallyNonnegRect.map_interlacingSeq_of_posLeadingCoeff
         HasPosLeadingCoeff p ∧ p.Splits := by
   obtain ⟨r, hshift⟩ :=
     exists_comp_X_add_C_isInterlacingSeqNonneg fs hfs_real hfs
-  have hshift_len : (fs.map fun p => p.comp (X + C r)).length = n := by simpa using hfs_len
-  have hout := hA.map_interlacingSeq
-    (fs.map fun p => p.comp (X + C r)) hshift_len hshift
-  rw [tnnMatrixAction_map_comp_X_add_C,
-    filter_map_comp_X_add_C_ne_zero] at hout
-  refine ⟨(isInterlacingSeq_map_comp_X_add_C_iff
-    ((tnnMatrixAction A fs).filter (· ≠ 0)) r).mp hout.2, ?_⟩
-  intro p hp
-  have hp_shift_mem :
-      p.comp (X + C r) ∈
-        ((tnnMatrixAction A fs).filter (· ≠ 0)).map
-          (fun q => q.comp (X + C r)) :=
-    List.mem_map.mpr ⟨p, hp, rfl⟩
-  have hp_shift := hout.realRooted (p.comp (X + C r)) hp_shift_mem
-  have hp_shift_pos := hout.posLeadingCoeff
-    (p.comp (X + C r)) hp_shift_mem
-  have hp_pos_back := hp_shift_pos.comp_X_add_C (-r)
-  have hp_real_back := isRealRooted_comp_X_add_C
-    hp_shift.1 hp_shift.2 (-r)
-  constructor
-  · simpa [Polynomial.comp_assoc, add_assoc, add_left_comm, add_comm,
-      sub_eq_add_neg] using hp_pos_back
-  · simpa [Polynomial.comp_assoc, add_assoc, add_left_comm, add_comm,
-      sub_eq_add_neg] using hp_real_back.2
+  have hout := hA.map_interlacingSeq (fs.map fun p => p.comp (X + C r))
+    (by simpa using hfs_len) hshift
+  rw [tnnMatrixAction_map_comp_X_add_C, filter_map_comp_X_add_C_ne_zero] at hout
+  refine ⟨(isInterlacingSeq_map_comp_X_add_C_iff _ r).mp hout.2, fun p hp => ?_⟩
+  have hb : (p.comp (X + C r)).comp (X + C (-r)) = p := by simp [comp_assoc]
+  rw [← hb]
+  exact ⟨(hout.posLeadingCoeff _ (List.mem_map_of_mem hp)).comp_X_add_C (-r),
+    (hout.realRooted _ (List.mem_map_of_mem hp)).2.comp_X_add_C (-r)⟩
 
 /-- Square totally nonnegative matrices are a direct special case of the
 rectangular positive-leading mixing theorem. -/

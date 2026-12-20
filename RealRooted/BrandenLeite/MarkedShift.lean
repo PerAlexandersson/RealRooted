@@ -257,28 +257,17 @@ theorem weightedGreenKernel_markedShiftKernel_pf_and_interl
           i.castSucc)
         (kernelRow (weightedGreenKernel b N) (markedShiftKernel as N r)
           i.succ) := by
-  apply kernelRows_pf_and_interl_of_tendsto
-    (g := 1)
-    (η := fun m => markedShiftEpsilon m ^ r)
-    (G := weightedGreenKernel b N)
-    (H := fun m => markedShiftApproximation as N r (markedShiftEpsilon m))
-    (K := markedShiftKernel as N r)
-  · norm_num
-  · exact fun m => pow_pos (markedShiftEpsilon_pos m) r
-  · exact weightedGreenKernel_isTotallyNonneg hb N
-  · intro m
-    exact markedShiftApproximation_isTotallyNonneg has
-      (markedShiftEpsilon_pos m).le N r
-  · intro i j hij
-    exact weightedGreenKernel_apply_eq_zero_of_lt b N
-      (Fin.mk_lt_mk.mp hij)
-  · intro m i j hij
-    exact markedShiftApproximation_apply_eq_zero_of_lt as N r
-      (markedShiftEpsilon m) hij
-  · exact fun i j hij => markedShiftKernel_apply_eq_zero_of_le as N hr hij
-  · exact weightedGreenKernel_apply_self b N
-  · exact fun m => markedShiftApproximation_apply_self as N r (markedShiftEpsilon m)
-  · exact tendsto_markedShiftApproximation as N r
+  exact kernelRows_pf_and_interl_of_tendsto (g := 1) (η := fun m => markedShiftEpsilon m ^ r)
+    (H := fun m => markedShiftApproximation as N r (markedShiftEpsilon m)) one_pos
+    (fun m => pow_pos (markedShiftEpsilon_pos m) r) (weightedGreenKernel_isTotallyNonneg hb N)
+    (fun m => markedShiftApproximation_isTotallyNonneg has (markedShiftEpsilon_pos m).le N r)
+    (fun i j hij => weightedGreenKernel_apply_eq_zero_of_lt b N (Fin.mk_lt_mk.mp hij))
+    (fun m i j hij =>
+      markedShiftApproximation_apply_eq_zero_of_lt as N r (markedShiftEpsilon m) hij)
+    (fun i j hij => markedShiftKernel_apply_eq_zero_of_le as N hr hij)
+    (weightedGreenKernel_apply_self b N)
+    (fun m => markedShiftApproximation_apply_self as N r (markedShiftEpsilon m))
+    (tendsto_markedShiftApproximation as N r)
 
 end
 

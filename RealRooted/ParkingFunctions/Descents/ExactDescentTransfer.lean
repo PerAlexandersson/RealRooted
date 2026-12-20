@@ -87,33 +87,17 @@ theorem sum_parkingWords_descentSetWeight_relabelWord
         weight (descentSet (relabelWord e w))) =
       ∑ w ∈ parkingWords (n + 1), weight (descentSet w) := by
   classical
-  have hpartition :
-      (∑ μ ∈ parkingWordContents (n + 1),
-          ∑ w ∈ fixedContentWords (n := n + 1) μ,
-            weight (descentSet w)) =
-        ∑ w ∈ parkingWords (n + 1), weight (descentSet w) := by
+  have hpart (g : (Fin (n + 1) → Fin (n + 2)) → M) :
+      ∑ w ∈ parkingWords (n + 1), g w =
+        ∑ μ ∈ parkingWordContents (n + 1), ∑ w ∈ fixedContentWords (n := n + 1) μ, g w := by
     unfold parkingWordContents
     rw [← Finset.sum_fiberwise_of_maps_to
       (fun w hw => Finset.mem_image_of_mem wordContent hw)]
-    apply Finset.sum_congr rfl
-    intro μ hμ
-    rw [parkingWords_filter_wordContent_eq μ hμ]
-  rw [← hpartition]
-  unfold parkingWordContents
-  rw [← Finset.sum_fiberwise_of_maps_to
-    (fun w hw => Finset.mem_image_of_mem wordContent hw)]
-  apply Finset.sum_congr rfl
-  intro μ hμ
-  rw [parkingWords_filter_wordContent_eq μ hμ]
-  calc
-    (∑ w ∈ fixedContentWords (n := n + 1) μ,
-        weight (descentSet (relabelWord e w))) =
-        ∑ w ∈ fixedContentWords (n := n + 1) (μ.map e),
-          weight (descentSet w) :=
-      sum_fixedContentWords_descentSetWeight_relabelWord weight μ e
-    _ = ∑ w ∈ fixedContentWords (n := n + 1) μ,
-        weight (descentSet w) :=
-      sum_fixedContentWords_descentSetWeight_map_equiv weight μ e
+    exact Finset.sum_congr rfl fun μ hμ => by rw [parkingWords_filter_wordContent_eq μ hμ]
+  rw [hpart, hpart]
+  exact Finset.sum_congr rfl fun μ _ =>
+    (sum_fixedContentWords_descentSetWeight_relabelWord weight μ e).trans
+      (sum_fixedContentWords_descentSetWeight_map_equiv weight μ e)
 
 /-- Reindexing a relabel-preimage gives the parking-word descent-set weight
 sum. -/

@@ -244,32 +244,20 @@ theorem IsRayleigh.add_X_mul_of_fresh
     (hdisc : ∀ i j x, i ≠ k → j ≠ k →
       eval x (affineRayleighDiscriminant P Q i j) ≤ 0) :
     IsRayleigh (P + X k * Q) := by
-  classical
-  have hma : IsMultiaffine (P + X k * Q) :=
-    hPma.add (hQma.X_mul_of_notMem_vars hkQ)
   intro i j x
-  by_cases hik : i = k
-  · subst i
-    by_cases hjk : j = k
-    · subst j
-      exact hma.eval_rayleighDifference_self_nonneg k x
-    · rw [rayleighDifference_add_X_mul_fresh P Q k j hjk hkP hkQ]
+  obtain rfl | hik := eq_or_ne i k
+  · obtain rfl | hjk := eq_or_ne j i
+    · exact (hPma.add (hQma.X_mul_of_notMem_vars hkQ)).eval_rayleighDifference_self_nonneg _ x
+    · rw [rayleighDifference_add_X_mul_fresh P Q _ j hjk hkP hkQ]
       exact hcross j x
-  · by_cases hjk : j = k
-    · subst j
-      rw [rayleighDifference_comm, rayleighDifference_add_X_mul_fresh P Q k i hik hkP hkQ]
+  · obtain rfl | hjk := eq_or_ne j k
+    · rw [rayleighDifference_comm, rayleighDifference_add_X_mul_fresh P Q _ i hik hkP hkQ]
       exact hcross i x
     · rw [rayleighDifference_add_X_mul_of_ne P Q k i j hik hjk]
-      simp only [map_add, map_mul, map_pow, eval_X]
-      have hdisceval :
-          discrim (eval x (rayleighDifference Q i j))
-              (eval x (mixedRayleighDifference P Q i j))
-              (eval x (rayleighDifference P i j)) ≤ 0 := by
-        simpa [affineRayleighDiscriminant, discrim] using
-          hdisc i j x hik hjk
-      have hquad := Quadratic.nonneg_of_nonneg_of_discrim_nonpos
-        (hQ i j x) (hP i j x) hdisceval (x k)
-      simpa [pow_two, add_comm, add_left_comm, add_assoc, mul_comm] using hquad
+      simpa [pow_two, add_comm, add_left_comm, add_assoc, mul_comm] using
+        Quadratic.nonneg_of_nonneg_of_discrim_nonpos (hQ i j x) (hP i j x)
+          (b := eval x (mixedRayleighDifference P Q i j))
+          (by simpa [affineRayleighDiscriminant, discrim] using hdisc i j x hik hjk) (x k)
 
 end
 

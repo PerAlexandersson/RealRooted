@@ -225,33 +225,14 @@ theorem weightedSmirnovEnding_succ_split {m : ℕ}
         ((∑ j ∈ Finset.Iio i, weightedSmirnovEnding weight n j) +
           X * ∑ j ∈ Finset.Ioi i,
             weightedSmirnovEnding weight n j) := by
-  have hIio (f : Fin m → R[X]) :
-      (∑ j ∈ Finset.Iio i, f j) =
-        ∑ j, if j < i then f j else 0 := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext j
-    simp
-  have hIoi (f : Fin m → R[X]) :
-      (∑ j ∈ Finset.Ioi i, f j) =
-        ∑ j, if i < j then f j else 0 := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext j
-    simp
-  rw [weightedSmirnovEnding_succ, mul_add, Finset.mul_sum, ← mul_assoc, Finset.mul_sum, hIio, hIoi]
-  rw [← Finset.sum_add_distrib]
-  apply Fintype.sum_congr
-  intro j
-  by_cases hlt : j < i
-  · have hne : j ≠ i := ne_of_lt hlt
-    have hnlt : ¬i < j := not_lt_of_ge (le_of_lt hlt)
-    simp [hlt, hne, hnlt]
-  · by_cases hgt : i < j
-    · have hne : j ≠ i := ne_of_gt hgt
-      simp [hlt, hgt, hne]
-    · have heq : j = i := le_antisymm (not_lt.mp hgt) (not_lt.mp hlt)
-      simp [heq]
+  rw [weightedSmirnovEnding_succ, ← Finset.filter_gt_eq_Iio, ← Finset.filter_lt_eq_Ioi,
+    Finset.sum_filter, Finset.sum_filter, Finset.mul_sum, ← Finset.sum_add_distrib,
+    Finset.mul_sum]
+  refine Fintype.sum_congr _ _ fun j => ?_
+  rcases lt_trichotomy j i with h | rfl | h
+  · simp [h, h.ne, h.not_gt]
+  · simp
+  · simp [h, h.ne', h.not_gt, mul_assoc]
 
 /-- Every nonempty Smirnov word belongs to exactly one final-letter
 refinement. -/

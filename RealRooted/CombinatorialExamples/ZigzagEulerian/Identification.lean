@@ -64,32 +64,14 @@ theorem zigzagCenteredQuotient_eval_identity (n : ℕ) (hn : 2 ≤ n)
       (2 / (n.factorial : ℝ)) * (zigzagTransform (zigzagCenteredQuotient n)).eval z := by
   classical
   have hfac : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have hpoly := zigzagCenteredQuotient_transform n hn
-  have heval := congrArg (fun p : ℝ[X] => p.eval z) hpoly
+  have heval := congrArg (fun p : ℝ[X] => p.eval z) (zigzagCenteredQuotient_transform n hn)
   rw [zigzagHomogenizedSum] at heval
   simp only [eval_mul, eval_C, eval_finsetSum, eval_pow, eval_sub, eval_add,
     eval_X, eval_one] at heval
-  have hsum : (z + 1) ^ (n - 2) *
-      (zigzagEulerianPolynomial n).eval ((z - 1) / (z + 1)) =
-        ∑ π ∈ (univ : Finset (Equiv.Perm (Fin n))).filter IsUpDown,
-          (z - 1) ^ swapCount π * (z + 1) ^ (n - 2 - swapCount π) := by
-    rw [zigzagEulerianPolynomial, eval_finsetSum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro π hπ
-    rw [eval_pow, eval_X]
-    exact zigzag_rational_monomial (n - 2) (swapCount π)
-      (swapCount_le_sub_two hn π) z hz
-  rw [hsum]
-  apply (mul_left_cancel₀ hfac)
-  calc
-    (n.factorial : ℝ) *
-        ∑ π ∈ (univ : Finset (Equiv.Perm (Fin n))).filter IsUpDown,
-          (z - 1) ^ swapCount π * (z + 1) ^ (n - 2 - swapCount π) =
-      2 * (zigzagTransform (zigzagCenteredQuotient n)).eval z := by
-        simpa only [mul_comm] using heval.symm
-    _ = (n.factorial : ℝ) *
-        ((2 / (n.factorial : ℝ)) *
-          (zigzagTransform (zigzagCenteredQuotient n)).eval z) := by
-            field_simp
+  rw [zigzagEulerianPolynomial, eval_finsetSum, Finset.mul_sum, div_mul_eq_mul_div,
+    eq_div_iff hfac, Finset.sum_congr rfl fun π _ => ?_]
+  · linarith
+  · rw [eval_pow, eval_X]
+    exact zigzag_rational_monomial (n - 2) (swapCount π) (swapCount_le_sub_two hn π) z hz
 
 end RealRooted.ZigzagEulerian

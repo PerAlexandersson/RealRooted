@@ -79,32 +79,12 @@ theorem sum_support_smul_eq_integral_add_windingNumber_sum
           + c • ∑ s ∈ S, Complex.Contour.windingNumber (⇑γ) γ.a γ.b s • w s)
       = integral g C
         + c • ∑ s ∈ S, windingNumber s C • w s := by
-  have hswap : ∀ γ : PiecewiseC1ClosedCurve,
-      (FreeAbelianGroup.coeff γ C : ℂ) •
-          (c • ∑ s ∈ S, Complex.Contour.windingNumber (⇑γ) γ.a γ.b s • w s)
-        = ∑ s ∈ S, c • ((FreeAbelianGroup.coeff γ C : ℂ) •
-            (Complex.Contour.windingNumber (⇑γ) γ.a γ.b s • w s)) := fun γ ↦ by
-    rw [Finset.smul_sum, Finset.smul_sum]
-    exact Finset.sum_congr rfl fun s _ ↦ smul_comm _ _ _
-  calc
-    ∑ γ ∈ FreeAbelianGroup.support C, FreeAbelianGroup.coeff γ C •
-          ((∫ t in γ.a..γ.b, deriv (⇑γ) t • g (γ t))
-            + c • ∑ s ∈ S, Complex.Contour.windingNumber (⇑γ) γ.a γ.b s • w s)
-        = (∑ γ ∈ FreeAbelianGroup.support C, FreeAbelianGroup.coeff γ C •
-              (∫ t in γ.a..γ.b, deriv (⇑γ) t • g (γ t)))
-            + ∑ γ ∈ FreeAbelianGroup.support C, FreeAbelianGroup.coeff γ C •
-                (c • ∑ s ∈ S, Complex.Contour.windingNumber (⇑γ) γ.a γ.b s • w s) := by
-          simp only [smul_add]
-          exact Finset.sum_add_distrib
-    _ = integral g C
-          + c • ∑ s ∈ S, windingNumber s C • w s := by
-          rw [← integral_eq_sum_support]
-          refine congrArg _ ?_
-          simp only [← Int.cast_smul_eq_zsmul ℂ]
-          rw [Finset.sum_congr rfl fun γ _ ↦ hswap γ, Finset.sum_comm, Finset.smul_sum]
-          refine Finset.sum_congr rfl fun s _ ↦ ?_
-          rw [windingNumber_eq_sum_support, Finset.sum_smul, Finset.smul_sum]
-          exact Finset.sum_congr rfl fun x _ ↦ by rw [mul_smul]
+  rw [integral_eq_sum_support]
+  simp only [smul_add, Finset.sum_add_distrib, ← Int.cast_smul_eq_zsmul ℂ]
+  refine congrArg _ ?_
+  simp only [windingNumber_eq_sum_support, Finset.sum_smul, Finset.smul_sum, mul_smul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun γ _ => Finset.sum_congr rfl fun s _ => smul_comm _ _ _
 
 /-- **Ordinary-integral formula off the trace.** At a point `z` outside a contour cycle's trace,
 the generalized winding number is the normalized ordinary cycle integral of the Cauchy kernel

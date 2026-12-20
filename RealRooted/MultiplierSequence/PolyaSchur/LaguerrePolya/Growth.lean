@@ -94,31 +94,21 @@ theorem IsLaguerrePolya.exists_tendsto_sum_inv_sq_sub_roots {f : ℂ → ℂ}
           (_root_.deriv (_root_.deriv f) (x : ℂ)).re / (f (x : ℂ)).re)) := by
   have hxre : (f (x : ℂ)).re ≠ 0 := by exact fun h => hx (Complex.ext h (hf.im_ofReal x))
   obtain ⟨p, hp, hlim⟩ := hf
-  have hs : ∀ n, (p n).Splits := fun n =>
-    (hp n).elim (fun h => h ▸ Polynomial.Splits.zero) id
+  have hs (n : ℕ) : (p n).Splits := (hp n).elim (fun h => h ▸ Polynomial.Splits.zero) id
   refine ⟨p, hs, hlim, ?_⟩
   have h0 := tendstoLocallyUniformlyOn_univ.mpr hlim
-  have h1 := h0.deriv
-    (Eventually.of_forall fun n =>
-      (Polynomial.differentiable ((p n).map Complex.ofRealHom)).differentiableOn)
-    isOpen_univ
-  have h2 := h1.deriv
-    (Eventually.of_forall fun n =>
-      (Polynomial.differentiable ((p n).map Complex.ofRealHom)).differentiableOn.deriv isOpen_univ)
-    isOpen_univ
-  have p0 := (Complex.continuous_re.tendsto _).comp (h0.tendsto_at (Set.mem_univ (x : ℂ)))
-  have p1 := (Complex.continuous_re.tendsto _).comp (h1.tendsto_at (Set.mem_univ (x : ℂ)))
-  have p2 := (Complex.continuous_re.tendsto _).comp (h2.tendsto_at (Set.mem_univ (x : ℂ)))
-  have hvariance := ((p1.div p0 hxre).pow 2).sub (p2.div p0 hxre)
-  apply hvariance.congr'
+  have h1 := h0.deriv (.of_forall fun _ => by fun_prop) isOpen_univ
+  have h2 := h1.deriv (Eventually.of_forall fun _ =>
+    (Polynomial.differentiable _).differentiableOn.deriv isOpen_univ) isOpen_univ
+  have key {F : ℕ → ℂ → ℂ} {G} (h : TendstoLocallyUniformlyOn F G atTop .univ) :=
+    (Complex.continuous_re.tendsto _).comp (h.tendsto_at (Set.mem_univ (x : ℂ)))
+  apply (((key h1).div (key h0) hxre).pow 2 |>.sub ((key h2).div (key h0) hxre)).congr'
   have hre (q : ℝ[X]) : ((q.map Complex.ofRealHom).eval (x : ℂ)).re = q.eval x := by
-    rw [Polynomial.eval_map, show (x : ℂ) = Complex.ofRealHom x from rfl,
-      Polynomial.eval₂_at_apply]
-    rfl
-  have hderiv (q : ℂ[X]) : _root_.deriv (fun w => q.eval w) = fun w => q.derivative.eval w :=
-    funext fun _ => Polynomial.deriv q
-  filter_upwards [p0.eventually_ne hxre] with n hn
-  simp only [Pi.div_apply, Function.comp_apply, hderiv, Polynomial.derivative_map, hre] at hn ⊢
+    rw [Polynomial.eval_map, ← Complex.ofRealHom_eq_coe, Polynomial.eval₂_at_apply,
+      Complex.ofRealHom_eq_coe, Complex.ofReal_re]
+  have hd (q : ℂ[X]) : _root_.deriv (eval · q) = (eval · q.derivative) := funext fun _ => q.deriv
+  filter_upwards [(key h0).eventually_ne hxre] with n hn
+  simp only [Pi.div_apply, Function.comp_apply, hd, Polynomial.derivative_map, hre] at hn ⊢
   exact ((hs n).sum_inv_sq_sub_roots hn).symm
 
 /-- A nonzero Laguerre–Pólya function is nonzero at some real point. -/

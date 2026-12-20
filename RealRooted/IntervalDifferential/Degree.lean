@@ -31,36 +31,14 @@ namespace RealRooted.IntervalDifferential
 private theorem zigzagOperator_top_coeff (F : ℝ[X]) :
     (zigzagOperator F).coeff (F.natDegree + 1) =
       ((F.natDegree : ℝ) + 3) * F.leadingCoeff := by
-  let d := F.natDegree
-  by_cases hd : d = 0
-  · have hder : F.derivative = 0 := derivative_of_natDegree_zero hd
-    rw [zigzagOperator_apply, hder]
-    simp only [mul_zero, zero_add]
-    rw [mul_assoc, coeff_C_mul]
-    have hidx : d + 1 = 0 + 1 := by lia
-    rw [hidx, coeff_X_mul]
-    simp only [d, hd, Nat.cast_zero, zero_add, leadingCoeff]
-  · have hpos : 1 ≤ d := by lia
-    have hidx : d + 1 = (d - 1) + 2 := by lia
-    have hX2 : (X ^ 2 * F.derivative).coeff (d + 1) =
-        F.derivative.coeff (d - 1) := by
-      rw [hidx]
-      exact coeff_X_pow_mul F.derivative 2 (d - 1)
-    have hder0 : F.derivative.coeff (d + 1) = 0 := by
-      apply coeff_eq_zero_of_natDegree_lt
-      have hbound := natDegree_derivative_le F
-      lia
-    have hderCoeff : F.derivative.coeff (d - 1) =
-        F.leadingCoeff * (d : ℝ) := by
-      rw [coeff_derivative, show d - 1 + 1 = d by lia]
-      simp only [leadingCoeff, d]
-      congr 1
-      exact_mod_cast (show d - 1 + 1 = d by lia)
-    have hX : (C 3 * X * F).coeff (d + 1) = 3 * F.leadingCoeff := by
-      rw [mul_assoc, coeff_C_mul, coeff_X_mul]
-      simp only [leadingCoeff, d]
-    rw [zigzagOperator_apply, sub_mul, coeff_add, coeff_sub, one_mul,
-      hX2, hder0, hderCoeff, hX]
+  rcases hd : F.natDegree with _ | d
+  · rw [zigzagOperator_apply, derivative_of_natDegree_zero hd, mul_zero, zero_add, mul_assoc,
+      coeff_C_mul, zero_add, coeff_X_mul, leadingCoeff, hd, Nat.cast_zero, zero_add]
+  · have h0 : F.coeff (d + 2 + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
+    rw [zigzagOperator_apply, sub_mul, coeff_add, coeff_sub, one_mul, mul_assoc, coeff_C_mul,
+      coeff_X_mul, show d + 1 + 1 = d + 2 from rfl, coeff_X_pow_mul, coeff_derivative,
+      coeff_derivative, h0, leadingCoeff, hd]
+    push_cast
     ring
 
 /-- The centered zigzag operator raises natural degree by exactly one on

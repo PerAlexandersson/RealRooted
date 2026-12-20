@@ -582,32 +582,11 @@ theorem sum_bottomRowCells_nonNestingPlacementsWithCell_eq_mul_sum
       X * ((List.range (n - i)).map fun c =>
         truncatedStaircaseRookPolynomial (n - c - 1) i).sum := by
   classical
-  have hinj : Set.InjOn (fun c : ℕ => (i, c)) ↑(Finset.range (n - i)) := by
-    intro a _ha b _hb h
-    simpa using congrArg (fun x : ℕ × ℕ => x.2) h
-  rw [bottomRowCells, Finset.sum_image hinj]
-  calc
-    (Finset.range (n - i)).sum (fun c =>
-        ((truncatedStaircase n (i + 1)).nonNestingPlacementsWithCell (i, c)).sum
-          (fun P => (X : ℝ[X]) ^ P.card))
-        = (Finset.range (n - i)).sum (fun c =>
-            X * truncatedStaircaseRookPolynomial (n - c - 1) i) := by
-          apply Finset.sum_congr rfl
-          intro c hc
-          exact
-            sum_nonNestingPlacementsWithCell_eq_mul_truncatedStaircaseRookPolynomial_of_lt
-              (Finset.mem_range.mp hc)
-    _ = (List.map (fun c => X * truncatedStaircaseRookPolynomial (n - c - 1) i)
-          (List.range (n - i))).sum := by
-          rw [← List.sum_toFinset (fun c =>
-            X * truncatedStaircaseRookPolynomial (n - c - 1) i) List.nodup_range]
-          congr 1
-          ext c
-          simp
-    _ = X * ((List.range (n - i)).map fun c =>
-          truncatedStaircaseRookPolynomial (n - c - 1) i).sum :=
-          List.sum_map_mul_left (List.range (n - i))
-            (fun c => truncatedStaircaseRookPolynomial (n - c - 1) i) X
+  rw [bottomRowCells, Finset.sum_image fun a _ b _ h => by simpa using congrArg Prod.snd h,
+    ← List.sum_map_mul_left, ← List.sum_toFinset _ List.nodup_range]
+  exact Finset.sum_congr (by ext; simp) fun c hc =>
+    sum_nonNestingPlacementsWithCell_eq_mul_truncatedStaircaseRookPolynomial_of_lt
+      (by simpa using hc)
 
 /-- The truncated staircase with zero rows is the empty board. -/
 @[simp] theorem truncatedStaircase_zero_rows (n : ℕ) :

@@ -34,31 +34,19 @@ theorem tendsto_coeff_regularizedKernelRow
     Tendsto (fun m => (regularizedKernelRow G (H m) i).coeff q) atTop
       (𝓝 ((regularizedKernelRow G K i).coeff q)) := by
   by_cases hq : q < N + 1
-  · rw [coeff_regularizedKernelRow, ite_eq_left hq]
-    simp_rw [coeff_regularizedKernelRow, ite_eq_left hq]
-    have hHmat : Tendsto H atTop (𝓝 K) :=
-      tendsto_pi_nhds.mpr fun a => tendsto_pi_nhds.mpr (hH a)
-    have hGHmat : Tendsto (fun m => G * H m) atTop (𝓝 (G * K)) :=
-      tendsto_const_nhds.mul hHmat
-    have hLmat : Tendsto
-        (fun m => Matrix.strictLowerPart (G * H m)) atTop
-        (𝓝 (Matrix.strictLowerPart (G * K))) := by
-      apply tendsto_pi_nhds.mpr
-      intro a
-      apply tendsto_pi_nhds.mpr
-      intro b
-      have hab := (tendsto_pi_nhds.mp
-        (tendsto_pi_nhds.mp hGHmat a) b)
+  · simp only [coeff_regularizedKernelRow, ite_eq_left hq]
+    have hL : Continuous fun M : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ =>
+        (G * M).strictLowerPart := by
+      refine continuous_pi fun a => continuous_pi fun b => ?_
       by_cases hba : b < a
-      · simpa [Matrix.strictLowerPart, hba] using hab
-      · simp [Matrix.strictLowerPart, hba]
-    have hresult : Tendsto
-        (fun m => Matrix.strictLowerPart (G * H m) ^ q * G) atTop
-        (𝓝 (Matrix.strictLowerPart (G * K) ^ q * G)) :=
-      (hLmat.pow q).mul tendsto_const_nhds
-    exact tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hresult i) 0
-  · have hq' : ¬q < N + 1 := hq
-    simp [coeff_regularizedKernelRow, hq']
+      · simp only [Matrix.strictLowerPart_apply_of_lt _ hba, Matrix.mul_apply]
+        fun_prop
+      · simp only [Matrix.strictLowerPart_apply_of_not_lt _ hba]
+        exact continuous_const
+    exact (((continuous_apply 0).comp ((continuous_apply i).comp
+      ((hL.pow q).mul continuous_const))).tendsto K).comp
+      (tendsto_pi_nhds.2 fun a => tendsto_pi_nhds.2 (hH a))
+  · simp [coeff_regularizedKernelRow, hq]
 
 /-- Every regularized row in a positive finite approximation is PF. -/
 theorem regularizedKernelRow_isPFPolynomial
