@@ -229,43 +229,30 @@ lemma bern_of_linearPart_eigen (n : ℕ) (hn : 2 ≤ n) (v : Fin (n - 1) → ℝ
   have ht : (fun i : Fin (n - 1) => (Tv n v).coeff (i.1 + 1)) =
       lam • ((coeffMatrix n).mulVec v) := by
     have := congrArg (Matrix.mulVec (coeffMatrix n)) h
-    rw [linearPart_eq, Matrix.mulVec_mulVec,
+    rwa [linearPart_eq, Matrix.mulVec_mulVec,
       Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (coeffMatrix_det_ne_zero n hn)),
       Matrix.one_mulVec, Matrix.mulVec_smul] at this
-    exact this
-  set d : ℕ → ℝ := fun k =>
-    (Gv n v).eval ((k : ℝ) / n) * n.choose k - lam⁻¹ * (Tv n v).coeff k with hd
   have hD := bernOp_Gv_sub n hn v lam⁻¹
-  have hdk : ∀ k ∈ Finset.range (n + 1), k ≠ 0 → d k = 0 := by
-    intro k hk hk0
-    rw [Finset.mem_range] at hk
-    by_cases hkn : k = n
-    · subst hkn
-      simp only [hd, div_self hn0, Gv_eval_one, zero_mul, zero_sub]
-      rw [coeff_eq_zero_of_natDegree_lt ((Tv_natDegree k hn v).trans_lt (by lia)), mul_zero,
-        neg_zero]
-    · have := congrFun ht ⟨k - 1, by lia⟩
-      simp only [Pi.smul_apply, smul_eq_mul] at this
-      rw [coeffMatrix_mulVec n hn, show k - 1 + 1 = k by lia] at this
-      have hk1 : (((k - 1 : ℕ) : ℝ) + 1) = k := by rw [Nat.cast_sub (by lia)]; push_cast; ring
-      rw [hk1] at this
-      simp only [hd]
+  rw [Finset.sum_eq_single 0 (fun k hk hk0 => ?_) (by simp)] at hD
+  · have hcn : (bernOp n (Gv n v) - lam⁻¹ • Gv n v).coeff n = 0 :=
+      coeff_eq_zero_of_natDegree_lt ((natDegree_sub_le_of_le
+        (bernOp_deg n (by lia) (n - 1) (Gv n v) (Gv_natDegree n hn v)).1
+        ((natDegree_smul_le _ _).trans (Gv_natDegree n hn v))).trans_lt (by lia))
+    rw [hD, bb, coeff_C_mul, pow_zero, one_mul, Nat.sub_zero, coeff_one_sub_X_pow] at hcn
+    have hd0 := (mul_eq_zero.mp hcn).resolve_right (pow_ne_zero _ (by norm_num))
+    rw [← sub_eq_zero, hD, hd0, map_zero, zero_mul]
+  · rw [Finset.mem_range] at hk
+    rw [show _ - _ = (0 : ℝ) from ?_, map_zero, zero_mul]
+    rcases eq_or_ne k n with rfl | hkn
+    · simp [hn0, Gv_eval_one,
+        coeff_eq_zero_of_natDegree_lt ((Tv_natDegree k hn v).trans_lt (by lia : k - 1 < k))]
+    · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
+      have := congrFun ht ⟨j, by lia⟩
+      simp only [Pi.smul_apply, smul_eq_mul, coeffMatrix_mulVec n hn] at this
       rw [this]
+      push_cast
       field_simp
       ring
-  rw [Finset.sum_eq_single 0 (fun k hk hk0 => by
-    have := hdk k hk hk0
-    simp only [hd] at this
-    rw [this, map_zero, zero_mul]) (by simp)] at hD
-  have hdeg : (bernOp n (Gv n v) - lam⁻¹ • Gv n v).natDegree ≤ n - 1 := by
-    have h1 := (bernOp_deg n (by lia) (n - 1) (Gv n v) (Gv_natDegree n hn v)).1
-    exact (natDegree_sub_le _ _).trans (max_le h1 ((natDegree_smul_le _ _).trans
-      (Gv_natDegree n hn v)))
-  have hcn : (bernOp n (Gv n v) - lam⁻¹ • Gv n v).coeff n = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by lia)
-  rw [hD, bb, coeff_C_mul, pow_zero, one_mul, Nat.sub_zero, coeff_one_sub_X_pow] at hcn
-  have hd0 := (mul_eq_zero.mp hcn).resolve_right (pow_ne_zero _ (by norm_num))
-  rw [← sub_eq_zero, hD, hd0, map_zero, zero_mul]
 
 lemma exists_v_of_T (n : ℕ) (hn : 2 ≤ n) (T : ℝ[X]) (hT : T.natDegree ≤ n - 1)
     (h1 : T.eval (-1) = 0) : ∃ v : Fin (n - 1) → ℝ, Tv n v = T := by

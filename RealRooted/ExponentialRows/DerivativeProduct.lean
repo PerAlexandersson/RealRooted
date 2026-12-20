@@ -333,11 +333,8 @@ theorem derivativeProductVector_eq_bracket (s c : ℝ) (r : ℕ → ℝ) (m : �
     induction i using Fin.lastCases with
     | last => simpa [derivativeProductVector, derivativeProductPrefix] using hf0.symm
     | cast i =>
-      have hi : (i : ℕ) ≠ m + 1 := by have := i.isLt; lia
-      have hz : (derivativeProductPrefix r m i.castSucc).coeff 0 = 0 := by
-        simp [derivativeProductPrefix, hi]
-      rw [polynomialBracket_zero_of_coeff_zero hz]
-      simp [derivativeProductVector]
+      simp [derivativeProductVector, derivativeProductPrefix, i.isLt.ne,
+        polynomialBracket_zero_of_coeff_zero]
   | succ n ih =>
     have haux := derivativeProductAux_eq_bracket r m n f _ ih
     intro i
@@ -345,26 +342,15 @@ theorem derivativeProductVector_eq_bracket (s c : ℝ) (r : ℕ → ℝ) (m : �
     | cast i =>
       simpa only [derivativeProductVector, Fin.lastCases_castSucc] using haux i
     | last =>
-      simp only [derivativeProductPrefix, Fin.val_last, ↓reduceIte, polynomialBracket_one]
-      simp only [derivativeProductVector, Fin.lastCases_last]
-      change C s * derivativeProductVector s c r m n (Fin.last (m + 1)) +
-        C (c / (n + 1)) * (X * derivativeProductAux r m n
-          (derivativeProductVector s c r m n) 0) = _
-      rw [ih, haux]
-      simp only [derivativeProductPrefix, Fin.val_last, Fin.val_castSucc,
-        Fin.val_zero, ↓reduceIte, polynomialBracket_one,
-        show (0 : ℕ) ≠ m + 1 by lia]
       have hX := polynomialBracket_linear_mul 0 (derivativeProductFactor r m) f n
-      simp only [map_zero, add_zero, zero_mul, zero_add] at hX
-      change polynomialBracket (X * derivativeProductFactor r m) f (n + 1) = _ at hX
-      change C s * factorialCoeff f n + C (c / (n + 1)) *
-        (X * polynomialBracket (X * derivativeProductFactor r m) f (n + 1)) = _
-      rw [hX, hf]
-      have hN : (n + 1 : ℝ) ≠ 0 := by positivity
-      have hcancel : c / (n + 1 : ℝ) * (n + 1) = c := div_mul_cancel₀ c hN
-      have hpoly : C (c / (n + 1 : ℝ)) * C (n + 1 : ℝ) = C c := by rw [← map_mul, hcancel]
-      linear_combination hpoly *
-        (X * polynomialBracket (derivativeProductFactor r m) f n)
+      simp only [map_zero, add_zero, zero_mul, zero_add, derivativeProductFactor] at hX hf
+      simp only [derivativeProductVector, Fin.lastCases_last]
+      rw [ih, haux]
+      simp only [derivativeProductPrefix, Fin.val_last, Fin.val_castSucc, Fin.val_zero,
+        ↓reduceIte, polynomialBracket_one, zero_add, m.succ_ne_zero.symm]
+      rw [hX, hf, show C c = C (c / (n + 1 : ℝ)) * C (n + 1 : ℝ) by
+        rw [← map_mul, div_mul_cancel₀ _ (by positivity)]]
+      ring
 
 /-- The formal exponent `s z + t B(z)`. -/
 noncomputable def singletonExponent (s : ℝ) (B : ℝ[X]) : PowerSeries ℝ[X] :=

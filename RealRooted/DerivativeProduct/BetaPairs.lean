@@ -83,38 +83,22 @@ theorem StrictInterl.betaProduct_of_two_pairs {β : ℝ}
     (hfpos : HasPosLeadingCoeff f) (hhpos : HasPosLeadingCoeff h)
     (hppos : HasPosLeadingCoeff p) (hqpos : HasPosLeadingCoeff q) :
     StrictInterl (RealRooted.betaProduct β f p) (RealRooted.betaProduct β h q) := by
-  obtain ⟨l, hl, hw, hr, hex⟩ :=
-    hfh.exists_endpointReplacement_expansion hdeg hf hh hfpos hhpos
-  obtain ⟨m, hm, hv, hs, hey⟩ :=
-    hpq.exists_endpointReplacement_expansion hpdeg hp hq hppos hqpos
+  obtain ⟨l, hl, hw, hr, hex⟩ := hfh.exists_endpointReplacement_expansion hdeg hf hh hfpos hhpos
+  obtain ⟨m, hm, hv, hs, hy⟩ := hpq.exists_endpointReplacement_expansion hpdeg hp hq hppos hqpos
   have hstep {r : ℝ[X]} (hrp : IsEndpointReplacement p r) :
       StrictInterl (RealRooted.betaProduct β f p) (RealRooted.betaProduct β h r) := by
     rw [hl, betaProduct_weightedSum_left]
-    apply StrictInterl.weightedSum_left_of_common_left_signed
-    · intro ap hap
-      obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-      exact hw ap0 hap0
-    · intro ap hap
-      obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-      exact strictInterl_betaProduct_replacements hβ hβ1 (hr ap0 hap0) hrp hf hp hfpos hppos
-    · intro ap hap
-      obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-      exact ((hr ap0 hap0).isRealRootedIn_and_hasPosLeadingCoeff hf hfpos).2.betaProduct hβ
-        (hrp.isRealRootedIn_and_hasPosLeadingCoeff hp hppos).2
-    · obtain ⟨ap, hap, hapos⟩ := hex
-      exact ⟨(ap.1, RealRooted.betaProduct β ap.2 r), List.mem_map.mpr ⟨ap, hap, rfl⟩, hapos⟩
+    refine StrictInterl.weightedSum_left_of_common_left_signed _ _ (List.forall_mem_map.mpr hw)
+      (List.forall_mem_map.mpr fun ap hap =>
+        strictInterl_betaProduct_replacements hβ hβ1 (hr ap hap) hrp hf hp hfpos hppos)
+      (List.forall_mem_map.mpr fun ap hap =>
+        ((hr ap hap).isRealRootedIn_and_hasPosLeadingCoeff hf hfpos).2.betaProduct hβ
+          (hrp.isRealRootedIn_and_hasPosLeadingCoeff hp hppos).2) (by simpa using hex)
   rw [hm, betaProduct_weightedSum_right]
-  apply StrictInterl.weightedSum_left_of_common_left_signed
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hv ap0 hap0
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hstep (hs ap0 hap0)
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hhpos.betaProduct hβ ((hs ap0 hap0).isRealRootedIn_and_hasPosLeadingCoeff hp hppos).2
-  · obtain ⟨ap, hap, hapos⟩ := hey
-    exact ⟨(ap.1, RealRooted.betaProduct β h ap.2), List.mem_map.mpr ⟨ap, hap, rfl⟩, hapos⟩
+  refine StrictInterl.weightedSum_left_of_common_left_signed _ _ (List.forall_mem_map.mpr hv)
+    (List.forall_mem_map.mpr fun ap hap => hstep (hs ap hap))
+    (List.forall_mem_map.mpr fun ap hap =>
+      hhpos.betaProduct hβ ((hs ap hap).isRealRootedIn_and_hasPosLeadingCoeff hp hppos).2)
+    (by simpa using hy)
 
 end RealRooted

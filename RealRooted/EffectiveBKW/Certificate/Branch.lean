@@ -182,43 +182,30 @@ theorem bernsteinCoeffs_reconstruction {f : IntPoly2} {lo hi : QNum}
     let (d, l, u) := IntPoly.intervalData lo hi
     (smul ((d * (u - l)) ^ (f.length - 1)) f).eqCheck
       (bernsteinList [[-l], [d]] [[u], [-d]] (bernsteinCoeffs f lo hi)) = true := by
-  by_cases hf : f = []
-  · subst f
+  by_cases hn : f.length = 0
+  · obtain rfl := List.length_eq_zero_iff.mp hn
     rfl
-  have hn : f.length ≠ 0 := fun h => hf (List.length_eq_zero_iff.mp h)
   let d : ℤ := lo.den * hi.den
   let l : ℤ := lo.num * hi.den
   let u : ℤ := hi.num * lo.den
-  have hd : 0 < d := by
-    exact mul_pos (Int.natCast_pos.mpr (of_decide_eq_true hlo))
-      (Int.natCast_pos.mpr (of_decide_eq_true hhi))
-  have hlu : l < u := of_decide_eq_true hlt
-  have hD : (0 : ℝ) < (d : ℝ) * (u - l) := by exact_mod_cast mul_pos hd (sub_pos.mpr hlu)
-  let coeffs := bernsteinCoeffs f lo hi
-  let rhs := bernsteinList [[-l], [d]] [[u], [-d]] coeffs
-  apply eqCheck_of_forall_eval_eq
-  intro t y
-  have hp : (smul ((d * (u - l)) ^ (f.length - 1)) f).polynomial t = rhs.polynomial t := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply (Set.Iio_infinite ((u : ℝ) / d)).mono
-    intro y hy
-    have hdr : (0 : ℝ) < d := by exact_mod_cast hd
-    have hz : (u : ℝ) - d * y ≠ 0 := by
-      apply ne_of_gt
-      have := (lt_div_iff₀ hdr).mp hy
-      linarith
-    have hc (s : ℝ) : coeffs.eval t s = bernsteinEval (f.map (fun p => p.eval t))
-        (l + u * s) (d + d * s) := by
-      have hlin (a b : ℤ) (v : ℝ) : eval [[a], [b]] t v = a + v * b := by
-        simp [eval, IntPoly.eval, IntPoly.polynomial, ofList_cons]
-      simp only [coeffs, bernsteinCoeffs, IntPoly.intervalData, eval_trim, eval_homogenize, hlin]
-      dsimp only [d, l, u]
-      push_cast
-      simp only [mul_comm]
-    have he := bernstein_reconstruction_eval f coeffs d l u t y hn hlen hD hz hc
-    simp only [mem_ofPred_eq, eval_polynomial]
-    simpa only [eval_smul, Int.cast_pow, Int.cast_mul, Int.cast_sub] using he
-  simpa only [eval_polynomial, rhs, d, l, u, IntPoly.intervalData] using
+  have hd : 0 < d := mul_pos (Int.natCast_pos.mpr (of_decide_eq_true hlo))
+    (Int.natCast_pos.mpr (of_decide_eq_true hhi))
+  have hD : (0 : ℝ) < (d : ℝ) * (u - l) := by
+    exact_mod_cast mul_pos hd (sub_pos.mpr (of_decide_eq_true hlt : l < u))
+  refine eqCheck_of_forall_eval_eq fun t y => ?_
+  have hp : (smul ((d * (u - l)) ^ (f.length - 1)) f).polynomial t =
+      (bernsteinList [[-l], [d]] [[u], [-d]] (bernsteinCoeffs f lo hi)).polynomial t := by
+    refine Polynomial.eq_of_infinite_eval_eq _ _
+      ((Set.Iio_infinite ((u : ℝ) / d)).mono fun y hy => ?_)
+    have hz : (u : ℝ) - d * y ≠ 0 :=
+      (sub_pos.mpr ((lt_div_iff₀' (Int.cast_pos.mpr hd)).mp hy)).ne'
+    have hc (s : ℝ) : (bernsteinCoeffs f lo hi).eval t s =
+        bernsteinEval (f.map (fun p => p.eval t)) (l + u * s) (d + d * s) := by
+      simp [bernsteinCoeffs, IntPoly.intervalData, eval_trim, eval_homogenize, eval,
+        IntPoly.eval, IntPoly.polynomial, ofList_cons, d, l, u, mul_comm]
+    simpa only [mem_ofPred_eq, eval_polynomial, eval_smul, Int.cast_pow, Int.cast_mul,
+      Int.cast_sub] using bernstein_reconstruction_eval f _ d l u t y hn hlen hD hz hc
+  simpa only [eval_polynomial, d, l, u, IntPoly.intervalData] using
     congrArg (Polynomial.eval y) hp
 
 /-- Assemble a box check by proving reconstruction symbolically and checking only coefficients. -/

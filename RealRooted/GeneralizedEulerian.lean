@@ -182,46 +182,19 @@ theorem coeff_symm_generalizedEulerian (c : ℝ) : ∀ n i j : ℕ, i + j = n �
     (generalizedEulerian c n).coeff i = (generalizedEulerian c n).coeff j := by
   intro n
   induction n with
-  | zero =>
-      intro i j hij
-      have hi : i = 0 := by lia
-      have hj : j = 0 := by lia
-      rw [hi, hj]
+  | zero => intro i j hij; rw [show i = 0 by lia, show j = 0 by lia]
   | succ n ih =>
       intro i j hij
-      match i, j with
-      | 0, j =>
-          have hj : j = n + 1 := by lia
-          rw [hj, coeff_zero_generalizedEulerian, coeff_top_generalizedEulerian]
-      | i, 0 =>
-          have hi : i = n + 1 := by lia
-          rw [hi, coeff_zero_generalizedEulerian, coeff_top_generalizedEulerian]
-      | i' + 1, j' + 1 =>
-          have hn : 1 ≤ n := by lia
-          have hsum : i' + j' = n - 1 := by lia
-          have hleft := coeff_generalizedEulerian_succ c n i'
-          have hright := coeff_generalizedEulerian_succ c n j'
-          have hcross_left :
-              (generalizedEulerian c n).coeff (i' + 1) =
-                (generalizedEulerian c n).coeff j' :=
-            ih (i' + 1) j' (by lia)
-          have hcross_right :
-              (generalizedEulerian c n).coeff i' =
-                (generalizedEulerian c n).coeff (j' + 1) :=
-            ih i' (j' + 1) (by lia)
-          rw [hleft, hright, hcross_left, hcross_right]
-          have hcast : (i' : ℝ) + (j' : ℝ) = (n : ℝ) - 1 := by
-            have hcast' : ((i' + j' : ℕ) : ℝ) = ((n - 1 : ℕ) : ℝ) := by exact_mod_cast hsum
-            push_cast [Nat.cast_sub hn] at hcast'
-            linarith
-          have hfactor_left :
-              1 + c * ((i' : ℝ) + 1) = 1 + c * ((n : ℝ) - (j' : ℝ)) := by
-            rw [show (n : ℝ) - (j' : ℝ) = (i' : ℝ) + 1 by linarith]
-          have hfactor_right :
-              1 + c * ((n : ℝ) - (i' : ℝ)) = 1 + c * ((j' : ℝ) + 1) := by
-            rw [show (n : ℝ) - (i' : ℝ) = (j' : ℝ) + 1 by linarith]
-          rw [hfactor_left, hfactor_right]
-          ring
+      rcases i with _ | i <;> rcases j with _ | j
+      · lia
+      · rw [show j + 1 = n + 1 by lia, coeff_zero_generalizedEulerian,
+          coeff_top_generalizedEulerian]
+      · rw [show i + 1 = n + 1 by lia, coeff_zero_generalizedEulerian,
+          coeff_top_generalizedEulerian]
+      · have hc : (i : ℝ) + j + 1 = n := by exact_mod_cast (by lia : i + j + 1 = n)
+        rw [coeff_generalizedEulerian_succ, coeff_generalizedEulerian_succ,
+          ih (i + 1) j (by lia), ih i (j + 1) (by lia), ← hc]
+        ring
 
 /-- Reflection through the degree fixes every generalized Eulerian polynomial,
 for every real parameter. -/

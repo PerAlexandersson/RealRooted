@@ -108,20 +108,14 @@ theorem endpoint_bound_of_betaProduct_self_test {β e ε : ℝ} (hβ : 0 < β)
     2 * g.natDegree * (g.eval e - r) ^ 2 <
       2 * (ε * g.derivative.eval e) * (g.eval e - r) +
         (ε * g.derivative.eval e) ^ 2 / β := by
-  have hgr : g - C r ≠ 0 := by
-    intro h
-    apply hg
-    simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree h
-  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
-  have hw' : (X * (X + 1) : ℝ[X]).derivative.eval e = ε := by
+  have hgr : g - C r ≠ 0 := fun h => hg (by rw [sub_eq_zero.mp h, natDegree_C])
+  obtain ⟨hw, hw', hε⟩ : (X * (X + 1) : ℝ[X]).eval e = 0 ∧
+      (X * (X + 1) : ℝ[X]).derivative.eval e = ε ∧ ε ^ 2 = 1 := by
     rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> norm_num [derivative_mul]
-  have hε : ε ^ 2 = 1 := by rcases he with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> norm_num
   by_cases hv : g.eval e = r
   · rw [hv, sub_self]
-    simp only [zero_pow, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, mul_zero,
-      zero_add]
-    apply div_pos _ hβ
-    exact sq_pos_of_ne_zero (mul_ne_zero (by intro h; rw [h] at hε; norm_num at hε) hder)
+    have hε0 : ε ≠ 0 := by rintro rfl; norm_num at hε
+    linarith [div_pos (sq_pos_of_ne_zero (mul_ne_zero hε0 hder)) hβ]
   · have hpos : 0 < (betaProduct β (g - C r) (g - C r)).eval e := by
       rw [betaProduct, eval_derivProduct_of_eval_eq_zero hw, betaCoeff_zero,
         one_mul, eval_sub, eval_C]
@@ -135,15 +129,8 @@ theorem endpoint_bound_of_betaProduct_self_test {β e ε : ℝ} (hβ : 0 < β)
       eval_derivative_derivProduct_of_eval_eq_zero hw, betaCoeff_zero,
       betaCoeff_one, hw'] at h
     simp only [derivative_sub, derivative_C, sub_zero, eval_sub, eval_C, one_mul] at h
-    have heq : ε * (g.derivative.eval e * (g.eval e - r) +
-        (g.eval e - r) * g.derivative.eval e +
-        β⁻¹ * ε * g.derivative.eval e * g.derivative.eval e) =
-      2 * (ε * g.derivative.eval e) * (g.eval e - r) +
-        (ε * g.derivative.eval e) ^ 2 / β := by ring
-    rw [heq] at h
-    convert h using 1
-    push_cast
-    ring
+    push_cast at h
+    convert h using 1 <;> ring
 
 /-- The non-strict quadratic endpoint source bound holds for every square test, including
 zero kernel derivative and zero endpoint value. -/

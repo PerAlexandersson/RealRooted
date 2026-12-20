@@ -480,7 +480,7 @@ private lemma listAlternates_map_transformedRoot_of_one_lt :
         (rs.map (fun r : ℝ => r / (1 - r))) :=
   listAlternates_map_of_mono fun hx _ hxy => transformedRoot_mono_of_one_lt hxy hx
 
-private lemma StrictInterl.fPolynomial_natDegree_of_root_property {P : ℝ → Prop}
+private theorem StrictInterl.fPolynomial_natDegree_of_root_property {P : ℝ → Prop}
     {f g : ℝ[X]} (h : StrictInterl f g) (hf₁ : ¬ f.IsRoot 1) (hg₁ : ¬ g.IsRoot 1)
     (hf : ∀ r ∈ f.roots, P r) (hg : ∀ r ∈ g.roots, P r)
     (hpair : ∀ {rs : List ℝ}, rs.Pairwise (· ≤ ·) → (∀ r ∈ rs, P r) →
@@ -493,37 +493,23 @@ private lemma StrictInterl.fPolynomial_natDegree_of_root_property {P : ℝ → P
         (rs.map fun r => r / (1 - r))) :
     StrictInterl (fPolynomial f.natDegree f) (fPolynomial g.natDegree g) := by
   rcases h with ⟨hf₀, hg₀, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
+  have key : ∀ {p : ℝ[X]}, (p ≠ 0 ∧ p.Splits) → ¬ p.IsRoot 1 →
+      fPolynomial p.natDegree p ≠ 0 ∧ (fPolynomial p.natDegree p).Splits := fun hp₀ hp₁ =>
+    ⟨fPolynomial_ne_zero_of_ne_zero_of_not_isRoot_one hp₁, Polynomial.splits_iff_card_roots.mpr (by
+      rw [roots_fPolynomial_natDegree_eq_map hp₀.1 hp₀.2 hp₁, Multiset.card_map,
+        Polynomial.splits_iff_card_roots.mp hp₀.2, natDegree_fPolynomial_natDegree hp₁])⟩
+  have hss_bound : ∀ r ∈ ss, P r := fun r hr => hf r (hss_eq ▸ Multiset.mem_coe.mpr hr)
+  have hrs_bound : ∀ r ∈ rs, P r := fun r hr => hg r (hrs_eq ▸ Multiset.mem_coe.mpr hr)
   have hfdeg := natDegree_fPolynomial_natDegree hf₁
   have hgdeg := natDegree_fPolynomial_natDegree hg₁
-  have hfr : fPolynomial f.natDegree f ≠ 0 ∧ (fPolynomial f.natDegree f).Splits := by
-    refine ⟨fPolynomial_ne_zero_of_ne_zero_of_not_isRoot_one hf₁, ?_⟩
-    apply Polynomial.splits_iff_card_roots.mpr
-    rw [roots_fPolynomial_natDegree_eq_map hf₀.1 hf₀.2 hf₁, Multiset.card_map,
-      Polynomial.splits_iff_card_roots.mp hf₀.2, hfdeg]
-  have hgr : fPolynomial g.natDegree g ≠ 0 ∧ (fPolynomial g.natDegree g).Splits := by
-    refine ⟨fPolynomial_ne_zero_of_ne_zero_of_not_isRoot_one hg₁, ?_⟩
-    apply Polynomial.splits_iff_card_roots.mpr
-    rw [roots_fPolynomial_natDegree_eq_map hg₀.1 hg₀.2 hg₁, Multiset.card_map,
-      Polynomial.splits_iff_card_roots.mp hg₀.2, hgdeg]
-  have hss_bound : ∀ r ∈ ss, P r := by
-    intro r hr
-    exact hf r (hss_eq ▸ Multiset.mem_coe.mpr hr)
-  have hrs_bound : ∀ r ∈ rs, P r := by
-    intro r hr
-    exact hg r (hrs_eq ▸ Multiset.mem_coe.mpr hr)
-  have hss_map_eq := congrArg (Multiset.map fun r : ℝ => r / (1 - r)) hss_eq
-  have hrs_map_eq := congrArg (Multiset.map fun r : ℝ => r / (1 - r)) hrs_eq
-  refine ⟨hfr, hgr, ss.map (fun r => r / (1 - r)), rs.map (fun r => r / (1 - r)),
-    hpair hss hss_bound, hpair hrs hrs_bound, ?_, ?_, ?_⟩
+  refine ⟨key hf₀ hf₁, key hg₀ hg₁, ss.map (fun r => r / (1 - r)), rs.map (fun r => r / (1 - r)),
+    hpair hss hss_bound, hpair hrs hrs_bound, ?_, ?_, hshape.imp
+      (fun hd => ⟨by simpa [hfdeg, hgdeg] using hd.1, hinter hd.2 hss_bound hrs_bound⟩)
+      (fun hs => ⟨by simpa [hfdeg, hgdeg] using hs.1, halt hs.2 hss_bound hrs_bound⟩)⟩
   · rw [roots_fPolynomial_natDegree_eq_map hf₀.1 hf₀.2 hf₁]
-    simpa using hss_map_eq
+    simpa using congrArg (Multiset.map fun r : ℝ => r / (1 - r)) hss_eq
   · rw [roots_fPolynomial_natDegree_eq_map hg₀.1 hg₀.2 hg₁]
-    simpa using hrs_map_eq
-  · rcases hshape with hdiff | hsame
-    · exact Or.inl ⟨by simpa [hfdeg, hgdeg] using hdiff.1,
-        hinter hdiff.2 hss_bound hrs_bound⟩
-    · exact Or.inr ⟨by simpa [hfdeg, hgdeg] using hsame.1,
-        halt hsame.2 hss_bound hrs_bound⟩
+    simpa using congrArg (Multiset.map fun r : ℝ => r / (1 - r)) hrs_eq
 
 /-- Strict interlacing is preserved when all roots lie below one. -/
 theorem StrictInterl.fPolynomial_natDegree_of_roots_lt_one {f g : ℝ[X]}

@@ -139,43 +139,19 @@ theorem eq_zero_of_sum_choose_mul_pow_eq_zero_on_window
       ∑ j ∈ Finset.range k,
         C (((N₀ + t).choose j : ℝ) * r ^ (N₀ + t - j)) * E j = 0) :
     ∀ j < k, E j = 0 := by
-  have hscalar : ∀ m : ℕ, ∀ t < k,
-      ∑ j ∈ Finset.range k,
-        ((N₀ + t).choose j : ℝ) * ((r⁻¹) ^ j * (E j).coeff m) = 0 := by
-    intro m t ht
-    have hcoeff := congrArg (Polynomial.lcoeff ℝ m) (h t ht)
-    have hcoeff' : ∑ j ∈ Finset.range k,
-        ((N₀ + t).choose j : ℝ) * r ^ (N₀ + t - j) * (E j).coeff m = 0 := by
-      simpa only [map_sum, map_zero, Polynomial.lcoeff_apply, coeff_C_mul] using hcoeff
-    have hrpow : r ^ (N₀ + t) ≠ 0 := pow_ne_zero _ hr
-    apply (mul_left_cancel₀ hrpow)
-    rw [mul_zero, Finset.mul_sum, ← hcoeff']
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hjN : j ≤ N₀ + t := by
-      have hjk : j < k := Finset.mem_range.mp hj
-      lia
-    have hpow : r ^ (N₀ + t) * (r⁻¹) ^ j = r ^ (N₀ + t - j) := by
-      calc
-        r ^ (N₀ + t) * (r⁻¹) ^ j =
-            r ^ (N₀ + t - j) * r ^ j * (r⁻¹) ^ j := by
-              rw [← pow_add, Nat.sub_add_cancel hjN]
-        _ = r ^ (N₀ + t - j) := by
-          rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hr, one_pow, mul_one]
-    calc
-      r ^ (N₀ + t) *
-          ((N₀ + t).choose j * ((r⁻¹) ^ j * (E j).coeff m)) =
-          ((N₀ + t).choose j : ℝ) *
-            (r ^ (N₀ + t) * (r⁻¹) ^ j) * (E j).coeff m := by ring
-      _ = ((N₀ + t).choose j : ℝ) * r ^ (N₀ + t - j) *
-          (E j).coeff m := by rw [hpow]
   intro j hj
   apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
   intro m
   have hv := Polynomial.eq_zero_of_sum_choose_eq_zero_on_window
-    (fun i ↦ (r⁻¹) ^ i * (E i).coeff m) (hscalar m) j hj
-  have hinv : (r⁻¹) ^ j ≠ 0 := pow_ne_zero _ (inv_ne_zero hr)
-  simpa using (mul_eq_zero.mp hv).resolve_left hinv
+    (fun i ↦ (r⁻¹) ^ i * (E i).coeff m) (fun t ht => by
+      have hcoeff := congrArg (Polynomial.lcoeff ℝ m) (h t ht)
+      simp only [map_sum, map_zero, Polynomial.lcoeff_apply, coeff_C_mul] at hcoeff
+      refine mul_left_cancel₀ (pow_ne_zero (N₀ + t) hr) ?_
+      rw [mul_zero, Finset.mul_sum, ← hcoeff]
+      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [pow_sub₀ r hr (by have := Finset.mem_range.mp hi; lia), inv_pow]
+      field_simp) j hj
+  simpa using (mul_eq_zero.mp hv).resolve_left (pow_ne_zero _ (inv_ne_zero hr))
 
 /-- A bounded-degree perturbation of a high power of a nonconstant linear
 factor cannot split unless the perturbation vanishes. -/
