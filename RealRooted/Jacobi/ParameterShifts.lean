@@ -420,35 +420,17 @@ theorem _root_.RealRooted.JacobiCoefficientPolynomial.diagonalOperator_iff_eq_mu
       diagonalOperator (fun k ↦ p.eval (k : ℝ))
         (jacobiCoefficientPolynomial n (a + r) (a + r))) ↔
       p = eulerShiftMultiplierPolynomial a r := by
-  have hb : -1 < a + (r : ℝ) := by
-    have hr : 0 ≤ (r : ℝ) := by positivity
-    linarith
-  have hmodel : ∀ n, jacobiCoefficientPolynomial n a (a + r) =
-      diagonalOperator
-        (fun k ↦ (eulerShiftMultiplierPolynomial a r).eval (k : ℝ))
-        (jacobiCoefficientPolynomial n (a + r) (a + r)) := by
-    intro n
-    calc
-      jacobiCoefficientPolynomial n a (a + r) =
-          C (risingFactorial (a + 1) r)⁻¹ *
-            eulerShiftRange (a + 1) r
-              (jacobiCoefficientPolynomial n (a + r) (a + r)) :=
-        jacobiCoefficientPolynomial_eq_C_mul_eulerShiftRange a r n ha
-      _ = diagonalOperator
-            (fun k ↦ (eulerShiftMultiplierPolynomial a r).eval (k : ℝ))
-            (jacobiCoefficientPolynomial n (a + r) (a + r)) :=
-        (diagonalOperator_eulerShiftMultiplierPolynomial a r _).symm
+  have hb : -1 < a + (r : ℝ) := ha.trans_le (le_add_of_nonneg_right r.cast_nonneg)
+  have hmodel := fun n => (jacobiCoefficientPolynomial_eq_C_mul_eulerShiftRange a r n ha).trans
+    (diagonalOperator_eulerShiftMultiplierPolynomial a r _).symm
   constructor
   · intro hp
     apply eq_of_infinite_eval_eq
     apply (Set.infinite_range_of_injective Nat.cast_injective).mono
     rintro x ⟨k, rfl⟩
     simp only [Set.mem_ofPred_eq]
-    rw [
-      RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div
-        hb hp k,
-      RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div
-        hb hmodel k]
+    rw [RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div hb hp k,
+      RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div hb hmodel k]
   · rintro rfl
     exact hmodel
 

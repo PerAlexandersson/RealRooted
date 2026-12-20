@@ -219,37 +219,26 @@ theorem SchurCertificate.exists_factorization {d : ℕ} {q : ℝ[X]} {R : ℝ}
     ∃ s : Multiset ℂ, s.card = d ∧ (∀ a ∈ s, ‖a‖ < R⁻¹) ∧
       q.map Complex.ofRealHom = (s.map fun a => (1 : ℂ[X]) - C a * X).prod := by
   let p := schurPolynomial d (fun j => q.coeff j)
-  have hdeg : p.natDegree = d := natDegree_schurPolynomial d _ (by rw [hzero]; norm_num)
-  have hm : p.Monic := by
-    change p.leadingCoeff = 1
-    rw [leadingCoeff_schurPolynomial _ _ (by rw [hzero]; norm_num), hzero]
-    rfl
+  have hb : (fun j => q.coeff j) 0 ≠ 0 := by simp [hzero]
+  have hdeg : p.natDegree = d := natDegree_schurPolynomial d _ hb
+  have hm : p.Monic := (leadingCoeff_schurPolynomial d _ hb).trans (by simp [hzero])
   have hp : p = reflect d (q.map Complex.ofRealHom) := by
     simpa only [one_pow, mul_one, Complex.ofReal_one, C_1, one_mul, comp_X] using
       schurPolynomial_eq_reflect d q 1 hq
   refine ⟨p.roots, (IsAlgClosed.card_roots_eq_natDegree (p := p)).trans hdeg, ?_, ?_⟩
   · intro a ha
-    by_cases ha0 : a = 0
-    · rw [ha0, norm_zero]
-      exact inv_pos.mpr hR
-    have he : (reflect d (q.map Complex.ofRealHom)).eval a = 0 := by
-      rw [← hp]
-      exact (isRoot_of_mem_roots ha).eq_zero
+    rcases eq_or_ne a 0 with rfl | ha0
+    · simpa using hR
     let : Invertible a⁻¹ := invertibleOfNonzero (inv_ne_zero ha0)
     have heq : (q.map Complex.ofRealHom).eval a⁻¹ = 0 := by
       apply (eval₂_reflect_eq_zero_iff (RingHom.id ℂ) a⁻¹ d _ (by
         simpa only [natDegree_map] using hq)).1
-      simpa only [invOf_eq_inv, inv_inv, eval₂_id] using he
+      simpa only [invOf_eq_inv, inv_inv, eval₂_id] using hp ▸ (isRoot_of_mem_roots ha).eq_zero
     have hn := h.lt_norm_of_isRoot hq hR (z := a⁻¹) heq
-    rw [norm_inv] at hn
-    exact (lt_inv_comm₀ (norm_pos_iff.mpr ha0) hR).mpr hn
-  · calc
-      q.map Complex.ofRealHom = reflect d p := by rw [hp, reflect_reflect]
-      _ = reflect p.roots.card (p.roots.map fun a => (X : ℂ[X]) - C a).prod := by
-        rw [IsAlgClosed.card_roots_eq_natDegree, hdeg,
-          prod_multiset_X_sub_C_of_monic_of_roots_card_eq hm
-            (IsAlgClosed.card_roots_eq_natDegree (p := p))]
-      _ = _ := reflect_prod_linear p.roots
+    exact (lt_inv_comm₀ (norm_pos_iff.mpr ha0) hR).mpr (norm_inv a ▸ hn)
+  · rw [← reflect_prod_linear, prod_multiset_X_sub_C_of_monic_of_roots_card_eq hm
+      (IsAlgClosed.card_roots_eq_natDegree (p := p)), IsAlgClosed.card_roots_eq_natDegree, hdeg,
+      hp, reflect_reflect]
 
 private theorem norm_coeff_mul_le {f g : PowerSeries ℂ} {F G : PowerSeries ℝ}
     (hf : ∀ n, ‖PowerSeries.coeff n f‖ ≤ PowerSeries.coeff n F)

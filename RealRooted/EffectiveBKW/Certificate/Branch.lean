@@ -143,36 +143,25 @@ private theorem bernstein_reconstruction_eval (f coeffs : IntPoly2) (d l u : ℤ
       (l + u * s) (d + d * s)) :
     ((d : ℝ) * (u - l)) ^ (f.length - 1) * f.eval t y =
       (bernsteinList [[-l], [d]] [[u], [-d]] coeffs).eval t y := by
-  have hlin (a b : ℤ) (v : ℝ) : eval [[a], [b]] t v = a + v * b := by
-    simp [eval, IntPoly.eval, IntPoly.polynomial, ofList_cons]
-  let z : ℝ := u - d * y
-  let s : ℝ := (-l + d * y) / z
-  have hw : (d : ℝ) + d * s = (d : ℝ) * (u - l) / z := by
-    dsimp [s, z]
-    field_simp
-    ring
-  have hw0 : (d : ℝ) + d * s ≠ 0 := by rw [hw]; exact div_ne_zero hD.ne' hz
+  set s : ℝ := (-l + d * y) / (u - d * y) with hsd
+  have hs : s * (u - d * y) = -l + d * y := div_mul_cancel₀ _ hz
+  have hwz : ((d : ℝ) + d * s) * (u - d * y) = (d : ℝ) * (u - l) := by
+    linear_combination d * hs
+  have hw0 : (d : ℝ) + d * s ≠ 0 := fun h => hD.ne' (by rw [← hwz, h, zero_mul])
   have ha : ((l : ℝ) + u * s) / ((d : ℝ) + d * s) = y := by
-    apply (div_eq_iff hw0).mpr
-    dsimp [s, z]
-    field_simp
-    ring
-  have he₁ := bernsteinEval_mul_eval coeffs t (-l + d * y) z hz
-  have heval : (bernsteinList [[-l], [d]] [[u], [-d]] coeffs).eval t y =
-      bernsteinEval (coeffs.map (fun p => p.eval t)) (-l + d * y) z := by
-    simp only [eval_bernsteinList, hlin, Int.cast_neg, mul_neg, mul_comm,
-      z, sub_eq_add_neg]
-  rw [← heval, hlen] at he₁
+    rw [div_eq_iff hw0]
+    exact mul_right_cancel₀ hz (by linear_combination (u - y * d) * hs)
+  have he₁ := bernsteinEval_mul_eval coeffs t (-l + d * y) (u - d * y) hz
+  rw [← show (bernsteinList [[-l], [d]] [[u], [-d]] coeffs).eval t y =
+      bernsteinEval (coeffs.map (fun p => p.eval t)) (-l + d * y) (u - d * y) by
+    simp [eval_bernsteinList, eval, IntPoly.eval, IntPoly.polynomial, ofList_cons, mul_comm,
+      sub_eq_add_neg], hlen, ← hsd] at he₁
   have he₂ := bernsteinEval_mul_eval f t (l + u * s) (d + d * s) hw0
   rw [ha, ← hc s] at he₂
-  have hwz : ((d : ℝ) + d * s) * z = (d : ℝ) * (u - l) := by rw [hw, div_mul_cancel₀ _ hz]
-  have hprod : ((d : ℝ) * (u - l)) * (bernsteinList [[-l], [d]] [[u], [-d]] coeffs).eval t y =
-      ((d : ℝ) * (u - l)) ^ f.length * f.eval t y := by
-    rw [← hwz, mul_pow]
-    linear_combination ((d : ℝ) + d * s) * he₁ + z ^ f.length * he₂
   apply mul_left_cancel₀ hD.ne'
-  rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn)]
-  exact hprod.symm
+  rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn), ← hwz,
+    mul_pow]
+  linear_combination (-1 : ℝ) * (((d : ℝ) + d * s) * he₁ + (u - d * y) ^ f.length * he₂)
 
 /-- The automatic Bernstein coefficients reconstruct the original polynomial when trimming
 preserves the expected degree. -/

@@ -33,36 +33,22 @@ theorem StrictInterl.roots_neg_of_eval_zero_pos {f g : ℝ[X]}
   rcases h.natDegree_eq_or_eq_succ with heq | hsucc
   · obtain ⟨ss, rs, hss, hrs, hss_eq, hrs_eq, halt⟩ :=
       h.exists_listAlternates_of_natDegree_eq heq.symm
-    have hsneg : ∀ s ∈ ss, s < 0 := by
-      intro s hs
-      exact hf s ((mem_roots h.1.1).mp (by simpa [hss_eq] using (Multiset.mem_coe.mpr hs)))
-    have hdrop := listAlternates_dropLast_right_lt_zero_of_left_lt_zero halt hsneg
+    have hdrop := listAlternates_dropLast_right_lt_zero_of_left_lt_zero halt fun s hs =>
+      hf s ((mem_roots h.1.1).mp (by simpa [hss_eq] using (Multiset.mem_coe.mpr hs)))
     by_cases hrnil : rs = []
-    · intro r hr
-      have := (mem_roots h.2.1.1).mpr hr
-      simp [← hrs_eq, hrnil] at this
+    · exact fun r hr => by simpa [← hrs_eq, hrnil] using (mem_roots h.2.1.1).mpr hr
     · have hp : 0 < (rs.dropLast.map (0 - ·)).prod :=
-        list_prod_pos_of_forall_pos (by
-          intro x hx
+        list_prod_pos_of_forall_pos fun x hx => by
           obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
-          exact sub_pos.mpr (hdrop r hr))
-      have hev : g.eval 0 = g.leadingCoeff * (rs.map (0 - ·)).prod := by
-        rw [h.2.1.2.eval_eq_prod_roots 0, ← hrs_eq]
-        simp
+          exact sub_pos.mpr (hdrop r hr)
       have hlast : rs.getLast hrnil < 0 := by
-        rw [hev, ← List.dropLast_append_getLast hrnil, List.map_append,
-          List.prod_append] at hzero
-        simp only [List.map, List.prod_singleton] at hzero
-        have := (mul_pos_iff_of_pos_left hg).mp hzero
-        have := (mul_pos_iff_of_pos_left hp).mp this
-        linarith
+        rw [h.2.1.2.eval_eq_prod_roots 0, ← hrs_eq, Multiset.map_coe, Multiset.prod_coe,
+          ← List.dropLast_append_getLast hrnil, List.map_append, List.prod_append] at hzero
+        simpa using (mul_pos_iff_of_pos_left hp).mp ((mul_pos_iff_of_pos_left hg).mp hzero)
       intro r hr
-      have hrmem : r ∈ rs := by
-        have := (mem_roots h.2.1.1).mpr hr
-        simpa [← hrs_eq] using this
-      by_cases hr : r = rs.getLast hrnil
-      · simpa [hr] using hlast
-      · exact hdrop r (List.mem_dropLast_of_mem_of_ne_getLast hrmem hr)
+      have hrmem : r ∈ rs := by simpa [← hrs_eq] using (mem_roots h.2.1.1).mpr hr
+      exact (eq_or_ne r (rs.getLast hrnil)).elim (fun hr' => hr' ▸ hlast) fun hr' =>
+        hdrop r (List.mem_dropLast_of_mem_of_ne_getLast hrmem hr')
   · exact roots_neg_of_interlaces_of_eval_zero_pos (h.toInterlaces hsucc.symm) hg hzero hf
 
 /-- The strict sign test also records the absence of common roots. -/
