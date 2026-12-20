@@ -25,30 +25,18 @@ private theorem generalizedRisingFactorialPreservesPF_shiftStrictInterl {μ : �
   | ind n ih =>
       intro p hpdeg hp0 hp
       by_cases hn0 : n = 0
-      · have hpdeg0 : p.natDegree = 0 := by lia
-        have hpC : p = C (p.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hpdeg0
-        have htransform : basisTransform (risingFactorialPolynomial μ) p = p := by
-          rw [hpC]
+      · obtain ⟨c, rfl⟩ : ∃ c, p = C c := ⟨_, eq_C_of_natDegree_eq_zero (by lia)⟩
+        have h : basisTransform (risingFactorialPolynomial μ) (C c) = C c := by
           simp [risingFactorialPolynomial]
-        rw [htransform]
-        dsimp
-        have hpcomp : p.comp (X + C μ) = p := by
-          rw [hpC]
-          simp
-        rw [hpcomp]
+        simp only [h, C_comp]
         exact ⟨hp, StrictInterl.refl hp0 (hp.ne_zero_and_splits hp0).2⟩
-      · have hnpos : 0 < p.natDegree := by lia
-        rcases hp.exists_X_sub_C_factor_of_pos_natDegree hnpos with
-          ⟨u, q, hu, hfactor, hq, hqdeg⟩
-        have hq0 : q ≠ 0 := by
-          intro hqzero
-          apply hp0
-          simp [hfactor, hqzero]
-        have ihq := ih q.natDegree (by lia) q rfl hq0 hq
-        have hstep := risingFactorialStep_pf_shiftStrictInterl hμ.le (neg_nonneg.mpr hu)
-          ihq.1 ihq.2
-        have hfactor' : p = (X + C (-u)) * q := by simpa [sub_eq_add_neg] using hfactor
-        rwa [hfactor', basisTransform_risingFactorial_mul_X_add_C]
+      · obtain ⟨u, q, hu, hfactor, hq, hqdeg⟩ :=
+          hp.exists_X_sub_C_factor_of_pos_natDegree (by lia)
+        obtain ⟨h1, h2⟩ := ih q.natDegree (by lia) q rfl
+          (right_ne_zero_of_mul (hfactor ▸ hp0)) hq
+        rw [show p = (X + C (-u)) * q by simpa [sub_eq_add_neg] using hfactor,
+          basisTransform_risingFactorial_mul_X_add_C]
+        exact risingFactorialStep_pf_shiftStrictInterl hμ.le (neg_nonneg.mpr hu) h1 h2
 
 /-- Su--Yang--Zhang generalized rising-factorial transform preserves PF polynomials. -/
 theorem generalizedRisingFactorialPreservesPF :

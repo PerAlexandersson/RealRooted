@@ -386,35 +386,20 @@ private theorem meshGE_left_cofactor (rs : List ℝ) {α β : ℝ}
     (hgap : rs.IsChain (fun a b : ℝ => a + β ≤ b)) (k : ℕ) :
     (rootPolynomial
       (((rs.take k).map (· + β) ++ rs.drop (k + 1)) : Multiset ℝ)).MeshGE α := by
-  have hleft : ((rs.take k).map (· + β)).IsChain
-      (fun a b : ℝ => a + α ≤ b) := by
-    rw [List.isChain_map]
-    exact (hgap.take k).imp (by intro a b hab; linarith)
-  have hright : (rs.drop (k + 1)).IsChain (fun a b : ℝ => a + α ≤ b) :=
-    (hgap.drop (k + 1)).imp (by intro a b hab; linarith)
   apply meshGE_rootPolynomial_of_chain _ hα
-  apply hleft.append hright
+  apply List.IsChain.append
+  · rw [List.isChain_map]
+    exact (hgap.take k).imp fun a b h => by linarith
+  · exact (hgap.drop (k + 1)).imp fun a b h => by linarith
   intro x hx y hy
-  by_cases hk : k = 0
-  · simp [hk] at hx
-  have hkpos : 0 < k := Nat.pos_of_ne_zero hk
-  by_cases hlast : k + 1 < rs.length
-  · have hkprev : k - 1 < rs.length := by lia
-    have htake : rs.take k = rs.take (k - 1) ++ [rs[k - 1]] := by simp [Nat.sub_add_cancel hkpos]
-    have hlast_take : (rs.take k).getLast? = some rs[k - 1] := by
-      rw [htake, List.getLast?_append]
-      simp
-    rw [List.getLast?_map, hlast_take] at hx
-    simp [List.head?_drop, List.getElem?_eq_getElem hlast] at hy
-    have hxeq : rs[k - 1] + β = x := by simpa using hx
-    subst x
-    subst y
-    have hgap1 := List.isChain_iff_getElem.mp hgap (k - 1) (by lia)
-    have hgap2 := List.isChain_iff_getElem.mp hgap k hlast
-    simp only [Nat.sub_add_cancel hkpos] at hgap1
-    linarith
-  · have hdrop : rs.drop (k + 1) = [] := List.drop_eq_nil_of_le (by lia)
-    simp [hdrop] at hy
+  obtain ⟨hl, rfl⟩ := List.getElem?_eq_some_iff.mp (by simpa [List.head?_drop] using hy)
+  obtain _ | k := k
+  · simp at hx
+  obtain rfl : rs[k] + β = x := by
+    simpa [List.getLast?_eq_getElem?, Nat.min_eq_left (by lia : k + 1 ≤ rs.length)] using hx
+  have h1 := List.isChain_iff_getElem.mp hgap k (by lia)
+  have h2 := List.isChain_iff_getElem.mp hgap (k + 1) hl
+  linarith
 
 private theorem meshGE_right_cofactor (rs : List ℝ) {α β : ℝ}
     (hα : 0 ≤ α) (hαβ : α ≤ β)

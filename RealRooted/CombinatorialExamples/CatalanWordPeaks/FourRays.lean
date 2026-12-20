@@ -166,37 +166,24 @@ private theorem logSector_cut_difference {d : ℝ} (hd : 0 < d) (hD : d < 1)
 private theorem large_quotient_norm_le {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
     {z B : ℂ} (hz : 2 ≤ ‖z‖) (hB : B ^ 2 = quartic c z) :
     ‖(1 - z ^ 2 - B) / (2 * z * ((c : ℂ) - z))‖ ≤ 5 := by
-  let r := ‖z‖
-  have hr : 2 ≤ r := hz
-  have hcNorm : ‖(c : ℂ)‖ = c := by simp [abs_of_nonneg hc]
-  have hp : ‖1 + z ^ 2‖ ≤ 1 + r ^ 2 := by
-    calc
-      _ ≤ ‖(1 : ℂ)‖ + ‖z ^ 2‖ := norm_add_le _ _
-      _ = _ := by rw [norm_one, Complex.norm_pow]
-  have hBsq : ‖B‖ ^ 2 ≤ (1 + r ^ 2) ^ 2 + 4 * r := by
+  have hp : ‖1 + z ^ 2‖ ≤ 1 + ‖z‖ ^ 2 := (norm_add_le _ _).trans_eq (by rw [norm_one, norm_pow])
+  have hBsq : ‖B‖ ^ 2 ≤ (1 + ‖z‖ ^ 2) ^ 2 + 4 * ‖z‖ := by
     rw [← norm_pow, hB, quartic]
     refine (norm_sub_le _ _).trans ?_
-    simp only [norm_pow, norm_mul, Complex.norm_ofNat, hcNorm]
+    simp only [norm_pow, norm_mul, Complex.norm_ofNat, Complex.norm_of_nonneg hc]
     exact add_le_add (pow_le_pow_left₀ (norm_nonneg _) hp 2)
       (by nlinarith [mul_nonneg (norm_nonneg z) (sub_nonneg.mpr hc₁)])
-  have hBn : ‖B‖ ≤ r ^ 2 + 2 :=
-    (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
-      (hBsq.trans (by nlinarith [sq_nonneg (r - 1)]))
-  have hNum : ‖1 - z ^ 2 - B‖ ≤ 5 * r ^ 2 := by
-    have hp' : ‖1 - z ^ 2‖ ≤ 1 + r ^ 2 := by
-      calc
-        _ ≤ ‖(1 : ℂ)‖ + ‖z ^ 2‖ := norm_sub_le _ _
-        _ = _ := by rw [norm_one, Complex.norm_pow]
-    exact (norm_sub_le _ _).trans (by nlinarith [sq_nonneg (r - 1)])
-  have hgap : r - c ≤ ‖(c : ℂ) - z‖ := by
-    simpa only [hcNorm, norm_sub_rev] using norm_sub_norm_le z (c : ℂ)
-  have hDen : r ^ 2 ≤ ‖2 * z * ((c : ℂ) - z)‖ := by
+  have hp' : ‖1 - z ^ 2‖ ≤ 1 + ‖z‖ ^ 2 := (norm_sub_le _ _).trans_eq (by rw [norm_one, norm_pow])
+  have hBn : ‖B‖ ≤ ‖z‖ ^ 2 + 2 := by nlinarith [norm_nonneg B]
+  have hgap : ‖z‖ - c ≤ ‖(c : ℂ) - z‖ := by
+    simpa only [Complex.norm_of_nonneg hc, norm_sub_rev] using norm_sub_norm_le z (c : ℂ)
+  have hDen : ‖z‖ ^ 2 ≤ ‖2 * z * ((c : ℂ) - z)‖ := by
     simp only [norm_mul, Complex.norm_ofNat]
     nlinarith [mul_nonneg (norm_nonneg z) (sub_nonneg.mpr hgap),
-      mul_nonneg (norm_nonneg z) (show 0 ≤ r - 2 * c by linarith)]
+      mul_nonneg (norm_nonneg z) (show 0 ≤ ‖z‖ - 2 * c by linarith)]
   rw [norm_div]
-  exact (div_le_iff₀ ((pow_pos (by linarith : 0 < r) 2).trans_le hDen)).mpr
-    (hNum.trans (by nlinarith))
+  exact (div_le_iff₀ ((pow_pos (by linarith : 0 < ‖z‖) 2).trans_le hDen)).mpr
+    ((norm_sub_le _ _).trans (by nlinarith))
 
 /-- The coefficient integrand decays exponentially in the logarithmic radius. -/
 private theorem logSector_norm_le_large {d : ℝ} (hd : 0 < d) (hD : d < 1)

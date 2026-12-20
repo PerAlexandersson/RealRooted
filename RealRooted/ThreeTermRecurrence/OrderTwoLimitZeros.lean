@@ -349,27 +349,16 @@ theorem isLimitOfZeros_two_step_of_roots {A B U V u v : ℂ → ℂ}
     (heq : ‖u z₀‖ = ‖v z₀‖)
     (hnconst : ¬∀ᶠ z in 𝓝 z₀, u z / v z = u z₀ / v z₀) :
     Complex.IsLimitOfZeros W z₀ := by
-  let αu : ℂ → ℂ := fun z => (V z - v z * U z) / (u z - v z)
-  let αv : ℂ → ℂ := fun z => (u z * U z - V z) / (u z - v z)
+  subst h0 h1
   have hden : u z₀ - v z₀ ≠ 0 := sub_ne_zero.mpr hunu
-  have hαu : AnalyticAt ℂ αu z₀ :=
-    (hV.sub (hv.mul hU)).div (hu.sub hv) hden
-  have hαv : AnalyticAt ℂ αv z₀ :=
-    ((hu.mul hU).sub hV).div (hu.sub hv) hden
-  have hαu0 : αu z₀ ≠ 0 := div_ne_zero hcoeffu hden
-  have hαv0 : αv z₀ ≠ 0 := div_ne_zero hcoeffv hden
-  have hform (n : ℕ) (z : ℂ) (hz : z ∈ ball z₀ ρ) :
-      W n z = αu z * u z ^ n + αv z * v z ^ n := by
-    have hrz := hroots z hz
-    simpa [αu, αv, ← h0, ← h1] using eq_mul_pow_add_mul_pow_of_two_step
-      (fun n => W n z) (A z) (B z) (u z) (v z)
-        (fun n => hrec n z) hrz.1 hrz.2.1 hrz.2.2 n
-  have htwo : Complex.IsLimitOfZeros
-      (fun n z => αu z * u z ^ n + αv z * v z ^ n) z₀ :=
-    Complex.isLimitOfZeros_two_terms hαu hαv hu hv hαu0 hαv0 hv0 heq hnconst
-  exact Complex.isLimitOfZeros_of_eventually_zero_imp hρ htwo <|
-    Eventually.of_forall fun n z hz hzero => by
-    rwa [hform n z hz]
+  refine Complex.isLimitOfZeros_of_eventually_zero_imp hρ
+    (Complex.isLimitOfZeros_two_terms (α₁ := fun z => (W 1 z - v z * W 0 z) / (u z - v z))
+      (α₂ := fun z => (u z * W 0 z - W 1 z) / (u z - v z))
+      ((hV.sub (hv.mul hU)).div (hu.sub hv) hden) (((hu.mul hU).sub hV).div (hu.sub hv) hden)
+      hu hv (div_ne_zero hcoeffu hden) (div_ne_zero hcoeffv hden) hv0 heq hnconst)
+    (Eventually.of_forall fun n z hz hzero => ?_)
+  exact (eq_mul_pow_add_mul_pow_of_two_step (fun n => W n z) _ _ _ _ (fun n => hrec n z)
+    (hroots z hz).1 (hroots z hz).2.1 (hroots z hz).2.2 n).trans hzero
 
 /-- The order-two two-dominant theorem when interpolation coefficients may vanish at the
 equimodular point but are nonzero analytic germs. This is the coefficient-zero closure

@@ -59,37 +59,20 @@ theorem hasNonnegCoeffs_hermiteHomogeneous_affine {κ β : ℝ}
 private theorem hermiteHomogeneous_affine_degree_coeff (κ β : ℝ) (n : ℕ) :
     (hermiteHomogeneous (C κ + C β * X) X n).natDegree ≤ n ∧
       (hermiteHomogeneous (C κ + C β * X) X n).coeff n = β ^ n := by
+  have hu : (C κ + C β * X).natDegree ≤ 1 := by compute_degree
   induction n using Nat.twoStepInduction with
   | zero => simp
-  | one =>
-    constructor
-    · apply natDegree_add_le_of_degree_le (by simp)
-      exact (natDegree_C_mul_le _ _).trans (by simp)
-    · simp
+  | one => exact ⟨hu, by simp⟩
   | more n ih ih' =>
-    have hu : (C κ + C β * X).natDegree ≤ 1 := by
-      apply natDegree_add_le_of_degree_le (by simp)
-      exact (natDegree_C_mul_le _ _).trans (by simp)
-    have hfirst := natDegree_mul_le (p := C κ + C β * X)
-      (q := hermiteHomogeneous (C κ + C β * X) X (n + 1))
-    have hsecond : ((2 : ℝ[X]) * ((n + 1 : ℕ) : ℝ[X]) * X *
-        hermiteHomogeneous (C κ + C β * X) X n).natDegree ≤ n + 1 := by
-      have hs : ((2 : ℝ[X]) * ((n + 1 : ℕ) : ℝ[X]) * X).natDegree ≤ 1 := by compute_degree
-      exact natDegree_mul_le.trans (by lia)
-    constructor
-    · rw [hermiteHomogeneous_add_two]
-      exact natDegree_add_le_of_degree_le (by lia) (by lia)
-    · have hvanish := coeff_eq_zero_of_natDegree_lt (p :=
-        hermiteHomogeneous (C κ + C β * X) X (n + 1)) (show
-          (hermiteHomogeneous (C κ + C β * X) X (n + 1)).natDegree < n + 2 by lia)
-      rw [hermiteHomogeneous_add_two, coeff_add,
-        coeff_eq_zero_of_natDegree_lt (p := (2 : ℝ[X]) * ((n + 1 : ℕ) : ℝ[X]) * X *
-          hermiteHomogeneous (C κ + C β * X) X n) (by lia), add_zero]
-      rw [add_mul]
-      simp only [coeff_add, coeff_C_mul, mul_assoc, coeff_X_mul, hvanish, mul_zero,
-        zero_add, ih'.2]
-      rw [pow_succ]
-      ring
+    have h1 := natDegree_mul_le_of_le hu ih'.1
+    have h2 := natDegree_mul_le_of_le
+      (show ((2 : ℝ[X]) * ((n + 1 : ℕ) : ℝ[X]) * X).natDegree ≤ 1 by compute_degree) ih.1
+    rw [hermiteHomogeneous_add_two]
+    refine ⟨natDegree_add_le_of_degree_le (h1.trans (by lia)) (h2.trans (by lia)), ?_⟩
+    have hc : (C κ + C β * X).coeff 1 = β := by simp
+    rw [coeff_add, coeff_eq_zero_of_natDegree_lt (h2.trans_lt (by lia)), add_zero,
+      show n + 2 = 1 + (n + 1) by lia, coeff_mul_add_eq_of_natDegree_le hu ih'.1, hc, ih'.2]
+    ring
 
 /-- A positive affine slope gives degree exactly the Hermite index. -/
 theorem natDegree_hermiteHomogeneous_affine (κ : ℝ) {β : ℝ}

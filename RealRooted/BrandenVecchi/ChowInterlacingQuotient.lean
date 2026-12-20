@@ -27,40 +27,29 @@ noncomputable section
 
 namespace RealRooted
 
-private lemma listInterlaces_right_le_of_left_lt_of_mem
+private theorem listInterlaces_right_le_of_left_lt_of_mem
     {ss rs : List ℝ} {c : ℝ} (hint : ListInterlaces ss rs)
     (hleft : ∀ s ∈ ss, s < c) (hc : c ∈ rs) :
     ∀ r ∈ rs, r ≤ c := by
   induction ss generalizing rs with
   | nil =>
-      cases rs with
-      | nil => simp at hc
-      | cons r rs =>
-          cases rs with
-          | nil =>
-              have hcr : c = r := by simpa using hc
-              have hr : r = c := hcr.symm
-              subst r
-              simp
-          | cons r₂ rs => simp [ListInterlaces] at hint
+    match rs with
+    | [] => simp at hc
+    | [_] => simp_all
+    | _ :: _ :: _ => simp [ListInterlaces] at hint
   | cons s ss ih =>
-      cases rs with
-      | nil => simp at hc
-      | cons r₁ rs =>
-          cases rs with
-          | nil => simp [ListInterlaces] at hint
-          | cons r₂ rs =>
-              rcases hint with ⟨hr₁s, hsr₂, htail⟩
-              rcases List.mem_cons.mp hc with hc | hc
-              · subst r₁
-                exfalso
-                linarith [hleft s (by simp)]
-              · have htail_le := ih htail
-                  (fun x hx => hleft x (by simp [hx])) hc
-                intro x hx
-                rcases List.mem_cons.mp hx with rfl | hx
-                · exact hr₁s.trans (hsr₂.trans (htail_le r₂ (by simp)))
-                · exact htail_le x hx
+    match rs with
+    | [] => simp at hc
+    | [_] => simp [ListInterlaces] at hint
+    | r₁ :: r₂ :: rs =>
+      obtain ⟨h₁, h₂, htail⟩ := hint
+      rcases List.mem_cons.mp hc with rfl | hc
+      · linarith [hleft s (by simp)]
+      · have htail_le := ih htail (fun x hx => hleft x (by simp [hx])) hc
+        intro x hx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact h₁.trans (h₂.trans (htail_le r₂ (by simp)))
+        · exact htail_le x hx
 
 private lemma listAlternates_right_le_of_left_lt_of_mem
     {ss rs : List ℝ} {c : ℝ} (halt : ListAlternates ss rs)

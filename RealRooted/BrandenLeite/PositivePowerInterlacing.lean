@@ -67,29 +67,16 @@ theorem interlaces_affineNegativePowerCoeff_succ_of_kernels
       Fin.val Fin.val : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).IsTotallyNonneg) :
     Interlaces (affineNegativePowerCoeff κ Q B n)
       (affineNegativePowerCoeff κ Q B (n + 1)) := by
-  have hi := Matrix.IsLowerTriangular.leading_det_map_add_X_smul_checkerboard_interlaces
-    (weightedDerivativeKernel_isLowerTriangular_fin κ B hB (n + 1)) hL
-      (det_weightedDerivativeKernel_fin_pos_of_coeff_one_pos hκ B hB hB₁ (n + 1)) hM
-  change Interlaces
-    (Matrix.det ((((weightedDerivativeKernel κ
-        (fun k => (-1 : ℝ) ^ k * PowerSeries.coeff k Q)).submatrix
-          Fin.val Fin.val : Matrix (Fin n) (Fin n) ℝ).map Polynomial.C) +
-      (Polynomial.X : ℝ[X]) • (checkerboard
-        ((weightedDerivativeKernel κ (fun k => PowerSeries.coeff k B)).submatrix
-          Fin.val Fin.val : Matrix (Fin n) (Fin n) ℝ)).map Polynomial.C))
-    (Matrix.det ((((weightedDerivativeKernel κ
-        (fun k => (-1 : ℝ) ^ k * PowerSeries.coeff k Q)).submatrix
-          Fin.val Fin.val : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).map Polynomial.C) +
-      (Polynomial.X : ℝ[X]) • (checkerboard
-        ((weightedDerivativeKernel κ (fun k => PowerSeries.coeff k B)).submatrix
-          Fin.val Fin.val : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)).map Polynomial.C)) at hi
-  rw [det_weightedDerivativeKernel_affineNegativePowerCoeff κ Q B hQ hB n,
-    det_weightedDerivativeKernel_affineNegativePowerCoeff κ Q B hQ hB (n + 1)] at hi
-  have hf : (n.factorial : ℝ) ≠ 0 := by positivity
-  have hfs : ((n + 1).factorial : ℝ) ≠ 0 := by positivity
-  have hi' := hi.C_mul_both (inv_ne_zero hf) (inv_ne_zero hfs)
-  simpa only [← map_natCast Polynomial.C, ← mul_assoc, ← map_mul,
-    inv_mul_cancel₀ hf, inv_mul_cancel₀ hfs, map_one, one_mul] using hi'
+  have hf : ∀ k : ℕ, (k.factorial : ℝ) ≠ 0 := fun k => by positivity
+  simpa only [Matrix.submatrix_submatrix, Function.comp_def, Fin.val_castSucc,
+    det_weightedDerivativeKernel_affineNegativePowerCoeff κ Q B hQ hB n,
+    det_weightedDerivativeKernel_affineNegativePowerCoeff κ Q B hQ hB (n + 1),
+    ← map_natCast Polynomial.C, ← mul_assoc, ← map_mul, inv_mul_cancel₀ (hf n),
+    inv_mul_cancel₀ (hf (n + 1)), map_one, one_mul] using
+    (Matrix.IsLowerTriangular.leading_det_map_add_X_smul_checkerboard_interlaces
+      (weightedDerivativeKernel_isLowerTriangular_fin κ B hB (n + 1)) hL
+      (det_weightedDerivativeKernel_fin_pos_of_coeff_one_pos hκ B hB hB₁ (n + 1)) hM).C_mul_both
+        (inv_ne_zero (hf n)) (inv_ne_zero (hf (n + 1)))
 
 /-- Split signed-denominator and numerator polynomials give consecutive
 negative-power row interlacing when the numerator has a simple zero at zero. -/

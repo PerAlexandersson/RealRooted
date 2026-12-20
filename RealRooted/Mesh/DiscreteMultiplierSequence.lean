@@ -764,36 +764,21 @@ theorem isDiscreteMultiplierSequence_iff_adjacent_of_two_nonzero {a : ℕ → �
     (h2 : ∃ i j, ∀ k, k ≠ i → k ≠ j → a k = 0) :
     IsDiscreteMultiplierSequence a ↔
       ∃ m, 0 ≤ a m * a (m + 1) ∧ ∀ i, i ≠ m → i ≠ m + 1 → a i = 0 := by
-  constructor
-  · intro ha
-    obtain ⟨i, j, hz⟩ := h2
-    wlog hij : i ≤ j generalizing i j
-    · exact this j i (fun k h1 h2' => hz k h2' h1) (le_of_not_ge hij)
-    by_cases hai : a i = 0
-    · refine ⟨j, ?_, fun k hk hk1 => ?_⟩
-      · rw [hz (j + 1) (by lia) (by lia), mul_zero]
-      · by_cases hki : k = i
-        · rw [hki, hai]
-        · exact hz k hki hk
-    by_cases haj : a j = 0
-    · refine ⟨i, ?_, fun k hk hk1 => ?_⟩
-      · by_cases h : i + 1 = j
-        · rw [h, haj, mul_zero]
-        · rw [hz (i + 1) (by lia) h, mul_zero]
-      · by_cases hkj : k = j
-        · rw [hkj, haj]
-        · exact hz k hk hkj
-    rcases hij.eq_or_lt with rfl | hlt
-    · exact ⟨i, by rw [hz (i + 1) (by lia) (by lia), mul_zero], fun k hk _ => hz k hk hk⟩
-    · by_cases hadj : j = i + 1
-      · subst hadj
-        refine ⟨i, ?_, fun k hk hk1 => hz k hk hk1⟩
-        rcases ha.nonneg_or_nonpos with h | h
-        · exact mul_nonneg (h i) (h _)
-        · exact mul_nonneg_of_nonpos_of_nonpos (h i) (h _)
-      · exact (ha.not_two_apart (by lia) hai haj hz).elim
-  · rintro ⟨m, hm, hz⟩
-    exact isDiscreteMultiplierSequence_of_adjacent hm hz
+  refine ⟨fun ha => ?_, fun ⟨m, hm, hz⟩ => isDiscreteMultiplierSequence_of_adjacent hm hz⟩
+  obtain ⟨i, j, hz⟩ := h2
+  wlog hij : i ≤ j generalizing i j
+  · exact this j i (fun k h1 h2' => hz k h2' h1) (le_of_not_ge hij)
+  have key : ∀ m, (∀ k, k ≠ m → a k = 0) →
+      ∃ m, 0 ≤ a m * a (m + 1) ∧ ∀ i, i ≠ m → i ≠ m + 1 → a i = 0 :=
+    fun m h => ⟨m, by rw [h (m + 1) (by lia), mul_zero], fun k hk _ => h k hk⟩
+  by_cases hai : a i = 0
+  · exact key j fun k hk => if hki : k = i then hki ▸ hai else hz k hki hk
+  by_cases haj : a j = 0
+  · exact key i fun k hk => if hkj : k = j then hkj ▸ haj else hz k hk hkj
+  rcases (by lia : i = j ∨ j = i + 1 ∨ i + 2 ≤ j) with rfl | rfl | h
+  · exact key i fun k hk => hz k hk hk
+  · exact ⟨i, by rcases ha.nonneg_or_nonpos with h | h <;> nlinarith [h i, h (i + 1)], hz⟩
+  · exact (ha.not_two_apart h hai haj hz).elim
 
 end
 

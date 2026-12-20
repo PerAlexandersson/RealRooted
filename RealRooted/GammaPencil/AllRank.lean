@@ -84,35 +84,23 @@ theorem gammaU_strictInterl_gammaV (n : ℕ) (hn : 2 ≤ n) :
   have hall := gammaUV_allComboRealRooted n hn
   have hUne := gammaU_ne_zero n hn
   have hVne := gammaV_ne_zero n hn
-  have hUsplits := hall.left_splits
-  have hVsplits := hall.right_splits
-  have hUnn := gammaU_hasNonnegCoeffs n hn
   have hVnn := gammaV_hasNonnegCoeffs n hn
-  have hUzero := gammaU_coeff_zero n hn
-  have hVzero := gammaV_coeff_zero n hn
-  have hVroot : (gammaV n).IsRoot 0 := by
-    rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
-  rcases natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted
-      hall hUne hVne with hsame | hsucc | hrevsucc
-  · apply strictInterl_of_allComboRealRooted_of_sameDegree_of_nonneg_of_eval_cross_gt
-      hUne hVne hUnn hVnn hall hsame
-    have hVpos := HasNonnegCoeffs.pos_leadingCoeff hVnn hVne
-    rw [← Polynomial.coeff_zero_eq_eval_zero,
-      ← Polynomial.coeff_zero_eq_eval_zero, hUzero, hVzero]
-    simpa only [zero_mul, one_mul, HasPosLeadingCoeff] using hVpos
-  · rcases strictInterl_of_allComboRealRooted hUne hUsplits hVne hVsplits hall
-        (Or.inl hsucc) with hstrictInterl | hreverse
-    · exact hstrictInterl
-    · exact (hreverse.not_of_right_natDegree_lt_left (by lia)).elim
-  · have hreverse : StrictInterl (gammaV n) (gammaU n) := by
-      rcases strictInterl_of_allComboRealRooted hVne hVsplits hUne hUsplits
-          (hall.comm) (Or.inl hrevsucc) with hforward | hbackward
-      · exact hforward
-      · exact (hbackward.not_of_right_natDegree_lt_left (by lia)).elim
-    have hVneg : ∀ r, (gammaV n).IsRoot r → r < 0 :=
-      roots_neg_of_interlaces_of_right_roots_neg
-        (hreverse.toInterlaces hrevsucc) (gammaU_roots_neg n hn)
-    exact ((lt_irrefl 0) (hVneg 0 hVroot)).elim
+  rcases natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted hall hUne hVne with
+    hsame | hsucc | hrevsucc
+  · refine strictInterl_of_allComboRealRooted_of_sameDegree_of_nonneg_of_eval_cross_gt
+      hUne hVne (gammaU_hasNonnegCoeffs n hn) hVnn hall hsame ?_
+    rw [← Polynomial.coeff_zero_eq_eval_zero, ← Polynomial.coeff_zero_eq_eval_zero,
+      gammaU_coeff_zero n hn, gammaV_coeff_zero n hn]
+    simpa only [zero_mul, one_mul, HasPosLeadingCoeff] using
+      HasNonnegCoeffs.pos_leadingCoeff hVnn hVne
+  · exact (strictInterl_of_allComboRealRooted hUne hall.left_splits hVne hall.right_splits hall
+      (Or.inl hsucc)).resolve_right fun h => h.not_of_right_natDegree_lt_left (by lia)
+  · exact (roots_neg_of_interlaces_of_right_roots_neg
+      (((strictInterl_of_allComboRealRooted hVne hall.right_splits hUne hall.left_splits
+        hall.comm (Or.inl hrevsucc)).resolve_right
+          fun h => h.not_of_right_natDegree_lt_left (by lia)).toInterlaces hrevsucc)
+      (gammaU_roots_neg n hn) 0 (Polynomial.IsRoot.def.2
+        ((Polynomial.coeff_zero_eq_eval_zero _).symm.trans (gammaV_coeff_zero n hn)))).false.elim
 
 /-- Every displayed affine gamma-pencil member is nonzero. -/
 theorem gammaU_add_C_mul_gammaV_ne_zero (a : ℝ) (n : ℕ) (hn : 2 ≤ n) :

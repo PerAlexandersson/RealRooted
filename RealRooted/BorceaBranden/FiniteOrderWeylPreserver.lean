@@ -257,11 +257,6 @@ private theorem invertVariable_fintype_sum {ι σ : Type*} [Fintype ι]
   | empty => exact invertVariable_zero n
   | @insert i s hi ih => simp only [Finset.sum_insert hi, invertVariable_add, ih]
 
-private theorem mul_mul_mul_mul_self {R : Type*} [CommMonoid R]
-    (A B u v : R) :
-    A * (B * u) * (u * v) = A * B * (u * u) * v := by
-  ac_rfl
-
 private theorem invertVariable_signed_monomial {σ : Type*}
     (n j : ℕ) (hj : j ≤ n) (a : ℂ) (P : MvPolynomial σ ℂ) :
     invertVariable n
@@ -272,30 +267,14 @@ private theorem invertVariable_signed_monomial {σ : Type*}
   apply (MvPolynomial.optionEquivLeft ℂ σ).injective
   unfold invertVariable
   rw [AlgEquiv.apply_symm_apply]
-  have hcomp :
-      (MvPolynomial.optionEquivLeft ℂ σ
-        (MvPolynomial.rename some P *
-          MvPolynomial.C (a * (-1 : ℂ) ^ j) *
-          MvPolynomial.X none ^ j)).comp (-Polynomial.X) =
-        Polynomial.C (P * MvPolynomial.C a) * Polynomial.X ^ j := by
-    simp only [map_mul, map_pow, optionEquivLeft_rename_some,
+  simp only [map_mul, map_pow, optionEquivLeft_rename_some,
       MvPolynomial.optionEquivLeft_C, MvPolynomial.optionEquivLeft_X_none,
       Polynomial.mul_comp, Polynomial.pow_comp, Polynomial.C_comp,
-      Polynomial.X_comp]
-    simp only [map_neg, map_one]
-    have hsign :
-        ((-1 : Polynomial (MvPolynomial σ ℂ)) ^ j) *
-          (-1 : Polynomial (MvPolynomial σ ℂ)) ^ j = 1 := by
-      rw [← pow_add]
-      exact Even.neg_one_pow (α := Polynomial (MvPolynomial σ ℂ))
-        (Even.add_self j)
-    rw [neg_pow (Polynomial.X : Polynomial (MvPolynomial σ ℂ)) j,
-      mul_mul_mul_mul_self, hsign, mul_one]
-  rw [hcomp, Polynomial.reflect_C_mul_X_pow, Polynomial.revAt_le hj]
-  rw [map_mul, map_mul, map_mul, map_pow, MvPolynomial.optionEquivLeft_C,
-    optionEquivLeft_rename_some, MvPolynomial.optionEquivLeft_X_none,
-    mul_comm (Polynomial.C P)
-    (Polynomial.C (MvPolynomial.C a))]
+      Polynomial.X_comp, map_neg, map_one, Polynomial.neg_comp, Polynomial.one_comp, mul_assoc]
+  rw [← mul_pow, show (-1 * -Polynomial.X : Polynomial (MvPolynomial σ ℂ)) = Polynomial.X by ring,
+    ← mul_assoc, ← Polynomial.C_mul, Polynomial.reflect_C_mul_X_pow, Polynomial.revAt_le hj,
+    Polynomial.C_mul]
+  ring
 
 private theorem invertVariable_descFactorial_signedWeylSymbol
     {σ : Type*} (m n : ℕ) (Q : Fin (m + 1) → MvPolynomial σ ℂ) :
