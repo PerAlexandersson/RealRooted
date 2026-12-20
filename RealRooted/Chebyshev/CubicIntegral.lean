@@ -488,38 +488,25 @@ private theorem gg_eq : ∀ (m : ℕ) (w : ℝ),
     gg (m + 2) w = 8 * par w ^ 2 / Real.pi * Tk w (2 * (m : ℝ) + 3)
   | 0, w => by
       have hpi := Real.pi_ne_zero
-      rw [show ((0 : ℕ) + 2) = 2 from rfl, gg_two,
-        show (2 * ((0:ℕ) : ℝ) + 3) = 3 by norm_num, Tk_three]
+      simp only [Nat.cast_zero, mul_zero, zero_add, gg_two, Tk_three]
       field_simp
       ring
   | 1, w => by
       have hpi := Real.pi_ne_zero
-      rw [show ((1 : ℕ) + 2) = 3 from rfl, gg_three,
-        show (2 * ((1:ℕ) : ℝ) + 3) = 5 by norm_num, Tk_five]
+      norm_num [gg_three, Tk_five]
       field_simp
       ring
   | m + 2, w => by
+      have h4 : ((m : ℝ) + 4) ≠ 0 := by positivity
+      have hg := gg_rec (m + 2) w
       have h0 := gg_eq m w
       have h1 := gg_eq (m + 1) w
-      have hg := gg_rec (m + 2) w
       have ht := Trec w (2 * (m : ℝ) + 5)
-      have e1 : Tk w (2 * (((m : ℕ) + 1 : ℕ) : ℝ) + 3) = Tk w (2 * (m : ℝ) + 5) :=
-        congrArg (Tk w) (by push_cast; ring)
-      have e2 : Tk w (2 * (m : ℝ) + 5 + 2) = Tk w (2 * (m : ℝ) + 7) :=
-        congrArg (Tk w) (by ring)
-      have e3 : Tk w (2 * (m : ℝ) + 5 - 2) = Tk w (2 * (m : ℝ) + 3) :=
-        congrArg (Tk w) (by ring)
-      rw [e2, e3] at ht
-      rw [e1] at h1
-      simp only [show m + 2 + 2 = m + 4 from rfl, show m + 2 + 1 = m + 3 from rfl] at hg
-      simp only [show m + 1 + 2 = m + 3 from rfl] at h1
-      rw [show ((m + 2 : ℕ) + 2) = m + 4 from rfl,
-        show (2 * (((m : ℕ) + 2 : ℕ) : ℝ) + 3) = 2 * (m : ℝ) + 7 by push_cast; ring]
-      push_cast at hg h0 h1 ⊢
-      rw [h0, h1] at hg
-      have h4 : ((m : ℝ) + 4) ≠ 0 := by positivity
       apply mul_left_cancel₀ h4
-      linear_combination hg - (4 * par w ^ 2 / Real.pi) * ht
+      push_cast at hg h1 ⊢
+      ring_nf at hg h0 h1 ht ⊢
+      linear_combination hg + (1 - 2 * par w ^ 2) * (2 * ((m : ℝ) + 2) + 1) * h1 -
+        ((m : ℝ) + 1) * h0 - (4 * par w ^ 2 / Real.pi) * ht
 
 
 private theorem cos_ladder (w t : ℝ) :

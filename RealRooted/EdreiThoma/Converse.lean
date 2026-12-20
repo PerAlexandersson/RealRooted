@@ -512,36 +512,23 @@ theorem exists_hasSum_edreiFunction {a : ℕ → ℝ} (h : IsPolyaFreqSeq a) (h0
       Summable α ∧ Summable β ∧
       ∀ᶠ z in 𝓝 (0 : ℂ), HasSum (fun n => (a n : ℂ) * z ^ n)
         (Complex.EdreiThoma.edreiFunction 1 γ 0 α β z) := by
-  obtain ⟨γ₁, α₁, β₁, hγ₁, hα₁, hβ₁, sα₁, sβ₁, h₁⟩ :=
+  obtain ⟨γ₁, α₁, β₁, -, hα₁, hβ₁, sα₁, sβ₁, h₁⟩ :=
     exists_edreiFunction_eq_mul_exp h h0 one_pos
-  have hge : ∀ ε : ℝ, 0 < ε → -ε ≤ γ₁ - 1 := by
-    intro ε hε
-    obtain ⟨γ₂, α₂, β₂, hγ₂, hα₂, hβ₂, sα₂, sβ₂, h₂⟩ :=
+  refine ⟨γ₁ - 1, α₁, β₁, le_of_forall_pos_le_add fun ε hε => ?_, hα₁, hβ₁,
+    sα₁, sβ₁, ?_⟩
+  · obtain ⟨γ₂, α₂, β₂, hγ₂, hα₂, hβ₂, sα₂, sβ₂, h₂⟩ :=
       exists_edreiFunction_eq_mul_exp h h0 hε
-    have hev : ∀ᶠ z in 𝓝 (0 : ℂ),
-        Complex.EdreiThoma.edreiFunction 1 (γ₁ + ε) 0 α₁ β₁ z =
-          Complex.EdreiThoma.edreiFunction 1 (γ₂ + 1) 0 α₂ β₂ z := by
-      filter_upwards [h₁, h₂] with z e1 e2
-      rw [edreiFun_add_gamma, edreiFun_add_gamma, e1, e2]
-      push_cast; ring
-    obtain ⟨-, -, hγ, -, -⟩ :=
-      Complex.EdreiThoma.params_eq_of_edreiFunction_eq one_pos one_pos hα₁ hβ₁ hα₂ hβ₂
-        sα₁ sβ₁ sα₂ sβ₂ hev
-    linarith
-  have hγ : 0 ≤ γ₁ - 1 := by
-    by_contra hneg
-    push Not at hneg
-    have := hge ((1 - γ₁) / 2) (by linarith)
-    linarith
-  refine ⟨γ₁ - 1, α₁, β₁, hγ, hα₁, hβ₁, sα₁, sβ₁, ?_⟩
+    linarith [hγ₂, (Complex.EdreiThoma.params_eq_of_edreiFunction_eq (γ₁ := γ₁ + ε)
+      (γ₂ := γ₂ + 1) (k₁ := 0) (k₂ := 0) one_pos one_pos hα₁ hβ₁ hα₂ hβ₂
+      sα₁ sβ₁ sα₂ sβ₂ (by
+        filter_upwards [h₁, h₂] with z e1 e2
+        rw [edreiFun_add_gamma, edreiFun_add_gamma, e1, e2]
+        push_cast; ring)).2.2.1]
   filter_upwards [h₁, Lib.eventually_hasSum_genFun h h0] with z e1 e2
   convert e2 using 1
   have e3 := edreiFun_add_gamma 1 (γ₁ - 1) 1 0 α₁ β₁ z
   rw [sub_add_cancel, e1] at e3
-  have hz : Complex.exp ((1 : ℝ) * z) ≠ 0 := Complex.exp_ne_zero _
-  push_cast at e3 hz ⊢
-  apply mul_left_cancel₀ hz
-  rw [← e3]; ring
+  exact mul_left_cancel₀ (Complex.exp_ne_zero _) (e3.symm.trans (mul_comm _ _))
 
 /-- A normalized Pólya-frequency sequence has the parameters of a formal Edrei--Thoma
 `canonicalProduct`; its generating series has the corresponding analytic germ. -/

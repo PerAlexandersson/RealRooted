@@ -217,42 +217,29 @@ private theorem tendsto_exp_of_upperTriangular {k : ℕ} (M : Matrix (Fin k) (Fi
     Matrix.exp_conj _ _ ((Matrix.isUnit_iff_isUnit_det _).2 hdet)]
   simp [mul_assoc, Matrix.nonsing_inv_mul _ hdet, Matrix.nonsing_inv_mul_cancel_left _ _ hdet]
 
-private lemma exists_kernel_vec {n : ℕ} (S : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+private theorem exists_kernel_vec {n : ℕ} (S : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (hS : S.IsUpperTriangular) (hlast : S (Fin.last n) (Fin.last n) = 0)
     (hdiag : ∀ i : Fin n, S i.castSucc i.castSucc ≠ 0) :
     ∃ η : Fin (n + 1) → ℝ, S *ᵥ η = 0 ∧ η (Fin.last n) = 1 := by
-  have hdet : S.det = 0 := by
-    rw [Matrix.det_of_isUpperTriangular hS]
-    exact Finset.prod_eq_zero (Finset.mem_univ (Fin.last n)) hlast
+  have hdet : S.det = 0 := (Matrix.det_of_isUpperTriangular hS).trans
+    (Finset.prod_eq_zero (Finset.mem_univ (Fin.last n)) hlast)
   obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hdet
-  have hne : (Finset.univ.filter fun j => v j ≠ 0).Nonempty := by
+  obtain ⟨i, hi, hgt⟩ : ∃ i, v i ≠ 0 ∧ ∀ j, i < j → v j = 0 := by
     obtain ⟨j, hj⟩ := Function.ne_iff.mp hv0
-    refine ⟨j, Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩⟩
-    simpa only [Pi.zero_apply] using hj
-  set i := (Finset.univ.filter fun j => v j ≠ 0).max' hne with hidef
-  have hi : v i ≠ 0 := by simpa only [← hidef] using (Finset.mem_filter.1 (Finset.max'_mem _ hne)).2
-  have hgt : ∀ j, i < j → v j = 0 := fun j hj => by
-    by_contra h
-    exact not_le.2 hj (Finset.le_max' _ j (by simp [h]))
+    obtain ⟨i, hi, hmax⟩ := Finset.exists_max_image (Finset.univ.filter fun j => v j ≠ 0) id
+      ⟨j, by simpa using hj⟩
+    exact ⟨i, (Finset.mem_filter.1 hi).2, fun k hk => by_contra fun h =>
+      not_le.2 hk (hmax k (by simpa using h))⟩
   have hSi : S i i * v i = 0 := by
     have := congrFun hv i
     simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at this
-    rw [Finset.sum_eq_single i] at this
-    · exact this
-    · intro j _ hji
-      rcases lt_or_gt_of_ne hji with h | h
-      · change j < i at h
-        rw [@hS i j h, zero_mul]
-      · rw [hgt j h, mul_zero]
-    · simp
-  have hii : S i i = 0 := (mul_eq_zero.1 hSi).resolve_right hi
-  have hil : i = Fin.last n := by
-    by_contra h
-    obtain ⟨i', hi'⟩ := Fin.exists_castSucc_eq.2 h
-    rw [← hi'] at hii
-    exact hdiag i' hii
+    rwa [Finset.sum_eq_single i (fun j _ hji => (lt_or_gt_of_ne hji).elim
+      (fun h => by rw [@hS i j h, zero_mul]) fun h => by rw [hgt j h, mul_zero])
+      fun h => absurd (Finset.mem_univ i) h] at this
+  obtain ⟨i', rfl⟩ | rfl := Fin.eq_castSucc_or_eq_last i
+  · exact absurd ((mul_eq_zero.1 hSi).resolve_right hi) (hdiag i')
   refine ⟨(v (Fin.last n))⁻¹ • v, by rw [Matrix.mulVec_smul, hv, smul_zero], ?_⟩
-  rw [← hil, Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hi]
+  rw [Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hi]
 
 private theorem matrix_main {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (hA : A.IsUpperTriangular)
