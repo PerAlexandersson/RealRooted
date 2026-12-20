@@ -61,33 +61,17 @@ theorem MvUpperHalfPlaneStable.directionalPDeriv_zero_or
   let pencil : MvPolynomial (Option σ) ℂ :=
     MvPolynomial.rename some P + MvPolynomial.X none *
       MvPolynomial.rename some D
-  have hpencil : MvUpperHalfPlaneStable pencil :=
-    hP.directionalPDeriv_pencil c hc
-  have hbaseVars : none ∉ (MvPolynomial.rename some P).vars := by
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some P hnone
-    exact (Option.some_ne_none i) hi
-  have hderivVars : none ∉ (MvPolynomial.rename some D).vars := by
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some D hnone
-    exact (Option.some_ne_none i) hi
-  have hbaseDegree : (MvPolynomial.rename some P).degreeOf none = 0 :=
-    not_ne_iff.mp ((MvPolynomial.mem_vars_iff_degreeOf_ne_zero.not).mp hbaseVars)
-  have hderivDegree : (MvPolynomial.rename some D).degreeOf none = 0 :=
-    not_ne_iff.mp ((MvPolynomial.mem_vars_iff_degreeOf_ne_zero.not).mp hderivVars)
-  have hpencilDegree : pencil.degreeOf none ≤ 1 := by
-    apply (MvPolynomial.degreeOf_add_le none _ _).trans
-    apply max_le
-    · simp [hbaseDegree]
-    · apply (MvPolynomial.degreeOf_mul_le none _ _).trans
-      simp [hderivDegree]
-  have hpderiv := hpencil.pderiv_zero_or_of_degreeOf_le_one none hpencilDegree
-  have hpderivEq : MvPolynomial.pderiv none pencil =
-      MvPolynomial.rename some D := by
-    have hbasePDeriv := MvPolynomial.pderiv_eq_zero_of_notMem_vars hbaseVars
-    have hderivPDeriv := MvPolynomial.pderiv_eq_zero_of_notMem_vars hderivVars
-    simp [pencil, hbasePDeriv, hderivPDeriv]
-  rw [hpderivEq] at hpderiv
+  have hv (Q : MvPolynomial σ ℂ) : none ∉ (MvPolynomial.rename some Q).vars := fun h => by
+    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some Q h
+    exact Option.some_ne_none i hi
+  have hd (Q : MvPolynomial σ ℂ) : (MvPolynomial.rename some Q).degreeOf none = 0 :=
+    not_ne_iff.mp ((MvPolynomial.mem_vars_iff_degreeOf_ne_zero.not).mp (hv Q))
+  have hpderiv := (hP.directionalPDeriv_pencil c hc).pderiv_zero_or_of_degreeOf_le_one none
+    ((MvPolynomial.degreeOf_add_le none _ _).trans (max_le (by simp [hd])
+      ((MvPolynomial.degreeOf_mul_le none _ _).trans (by simp [hd]))))
+  rw [show MvPolynomial.pderiv none pencil = MvPolynomial.rename some D by
+    simp [pencil, MvPolynomial.pderiv_eq_zero_of_notMem_vars (hv P),
+      MvPolynomial.pderiv_eq_zero_of_notMem_vars (hv D)]] at hpderiv
   exact MvUpperHalfPlaneStableOrZero.of_rename hpderiv
     (Option.some_injective σ)
 
