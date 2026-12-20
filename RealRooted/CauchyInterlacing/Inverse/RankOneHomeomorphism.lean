@@ -49,47 +49,25 @@ private lemma removeIdx_mem_polytopeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hla
     Fin.le_def.mpr (Nat.succ_le_of_lt (Fin.lt_def.mp hab))
   exact ((hμ a).2 ha1).trans (hlam.monotone hle_b)
 
-private lemma removeIdx_pred_mem_polytopeF {n : ℕ} {lam : Fin (n + 1) → ℝ}
+private theorem removeIdx_pred_mem_polytopeF {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (hlam : StrictMono lam) (k : Fin (n + 1)) (hk : k.1 + 1 < n + 1)
     {μ : EuclideanSpace ℝ (Fin (n + 1))} (hμ : μ ∈ polytopeF lam) :
     removeIdx k μ ∈ polytopeF (lam ∘ (⟨k.1 + 1, hk⟩ : Fin (n + 1)).succAbove) := by
-  let i : Fin (n + 1) := ⟨k.1 + 1, hk⟩
+  have hv (p : Fin (n + 1)) (s : Fin n) :
+      (p.succAbove s).1 = if s.1 < p.1 then s.1 else s.1 + 1 := by
+    unfold Fin.succAbove
+    split_ifs <;> simp_all [Fin.lt_def]
   intro r
   simp only [removeIdx_apply, Function.comp_apply]
-  by_cases hrk : r.1 < k.1
-  · have hkr : k.succAbove r = ⟨r.1, by lia⟩ :=
-      Fin.succAbove_of_castSucc_lt k r (Fin.lt_def.mpr hrk)
-    have hir : i.succAbove r = ⟨r.1, by lia⟩ :=
-      Fin.succAbove_of_castSucc_lt i r (Fin.lt_def.mpr (by dsimp [i]; lia))
-    rw [hkr, hir]
-    refine ⟨(hμ ⟨r.1, by lia⟩).1, fun hr ↦ ?_⟩
-    have hir1 : i.succAbove ⟨r.1 + 1, hr⟩ = ⟨r.1 + 1, by lia⟩ :=
-      Fin.succAbove_of_castSucc_lt i ⟨r.1 + 1, hr⟩ (Fin.lt_def.mpr (by simp [i]; lia))
-    rw [hir1]
-    exact (hμ ⟨r.1, by lia⟩).2 (by dsimp; lia)
-  · have hkr : k.succAbove r = ⟨r.1 + 1, by lia⟩ :=
-      Fin.succAbove_of_le_castSucc k r (Fin.le_def.mpr (by simp; lia))
-    rw [hkr]
-    by_cases heq : r.1 = k.1
-    · have hir : i.succAbove r = k := by
-        rw [Fin.succAbove_of_castSucc_lt i r (Fin.lt_def.mpr (by simp [i]; lia))]
-        exact Fin.ext (by dsimp [i]; lia)
-      have hkr_eq : (⟨r.1 + 1, by lia⟩ : Fin (n + 1)) = i := Fin.ext (by dsimp [i]; lia)
-      rw [hir, hkr_eq]
-      refine ⟨(hlam (Fin.lt_def.mpr (by simp [i]))).le.trans (hμ i).1, fun hr ↦ ?_⟩
-      have hir1 : i.succAbove ⟨r.1 + 1, hr⟩ = ⟨i.1 + 1, by dsimp [i]; lia⟩ := by
-        rw [Fin.succAbove_of_le_castSucc i ⟨r.1 + 1, hr⟩ (Fin.le_def.mpr (by simp [i, heq]))]
-        exact Fin.ext (by dsimp [i]; lia)
-      rw [hir1]
-      exact (hμ i).2 (by dsimp [i]; lia)
-    · have hir : i.succAbove r = ⟨r.1 + 1, by lia⟩ :=
-        Fin.succAbove_of_le_castSucc i r (Fin.le_def.mpr (by simp [i]; lia))
-      rw [hir]
-      refine ⟨(hμ ⟨r.1 + 1, by lia⟩).1, fun hr ↦ ?_⟩
-      have hir1 : i.succAbove ⟨r.1 + 1, hr⟩ = ⟨(r.1 + 1) + 1, by lia⟩ :=
-        Fin.succAbove_of_le_castSucc i ⟨r.1 + 1, hr⟩ (Fin.le_def.mpr (by simp [i]; lia))
-      rw [hir1]
-      exact (hμ ⟨r.1 + 1, by lia⟩).2 (by dsimp; lia)
+  refine ⟨(hlam.monotone (Fin.le_def.mpr ?_)).trans (hμ _).1, fun hr ↦ ?_⟩
+  · simp only [hv]
+    split_ifs <;> lia
+  · have hab : (k.succAbove r).1 + 1 ≤
+        (Fin.succAbove ⟨k.1 + 1, hk⟩ ⟨r.1 + 1, hr⟩).1 := by
+      simp only [hv]
+      split_ifs <;> lia
+    exact ((hμ _).2 (lt_of_le_of_lt hab (Fin.is_lt _))).trans
+      (hlam.monotone (Fin.le_def.mpr hab))
 
 end TopologyAndCombinatorialHelpers
 

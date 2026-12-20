@@ -343,39 +343,27 @@ private theorem splits_of_coeff_tendsto {p : ℕ → ℝ[X]} {q : ℝ[X]} {N : �
 theorem row_splits_of_sq_lt {a : ℝ} (ha : a ^ 2 < 3 / 2) (hm : a ≠ -1) (hp : a ≠ 1)
     (n : ℕ) : (row a n).Splits := by
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (eventually_scaledSquare_splits ha hm hp)
-  let ε : ℕ → ℝ := fun m => min δ 1 / (m + 2)
+  let ε : ℕ → ℝ := fun m => δ / ((m + 2 : ℕ) : ℝ)
   have hepos (m : ℕ) : 0 < ε m := by dsimp [ε]; positivity
-  have hsmall (m : ℕ) : ε m < δ := by
-    have hmin : min δ 1 ≤ δ := min_le_left _ _
-    have hm : (1 : ℝ) < m + 2 := by have := Nat.cast_nonneg (α := ℝ) m; linarith
-    exact (div_lt_self (lt_min hδ zero_lt_one) hm).trans_le hmin
-  have helim : Tendsto ε atTop (𝓝 0) := by
-    have ht := (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).comp
-      (tendsto_add_atTop_nat 2)
-    simpa only [ε, Nat.cast_add, Nat.cast_ofNat, mul_zero, mul_one_div, Function.comp_def] using
-      ht.const_mul (min δ 1)
+  have hsmall (m : ℕ) : ε m < δ := div_lt_self hδ (Nat.one_lt_cast.mpr (by lia))
+  have helim : Tendsto ε atTop (𝓝 0) :=
+    (tendsto_const_div_atTop_nhds_zero_nat δ).comp (tendsto_add_atTop_nat 2)
   have hsplit (m : ℕ) : (scaledRow (ε m) a n).Splits := by
     have hsq := hball (show ε m ∈ Metric.ball (0 : ℝ) δ by
       simpa only [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (hepos m)] using hsmall m)
     change (scaledSquare (ε m) a).Splits at hsq
     rw [scaledSquare_eq (hepos m).ne'] at hsq
-    have hsq' : (betaProduct (ε m) (kernel ((a + 1) / 2))
-        (kernel ((a + 1) / 2))).Splits :=
-      (splits_mul'.mp hsq).2.resolve_right (C_ne_zero.mpr (hepos m).ne')
+    have hsq' := (splits_mul'.mp hsq).2.resolve_right (C_ne_zero.mpr (hepos m).ne')
     have hc : assocCoeff (ε m)⁻¹ 1 = betaCoeff (ε m) := by
       funext k
       rw [assocCoeff_one_eq_betaCoeff (inv_pos.mpr (hepos m)), inv_inv]
     have hall := (forall_isRealRootedIn_derivProductPow_iff (inv_pos.mpr (hepos m))
-      natDegree_X_mul_X_add_one_le
-      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
+      natDegree_X_mul_X_add_one_le (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
       (kernel_monic_natDegree _).1.ne_zero).mpr
       ⟨(Splits.of_natDegree_le_one (by simp)).pow 2, by
         simpa only [assocProduct, coeff_two_X_mul_X_add_one, hc, betaProduct] using hsq'⟩
     rw [scaledRow_eq (hepos m).ne']
-    have hpow : (derivProductPow (X * (X + 1)) (betaCoeff (ε m))
-        (kernel ((a + 1) / 2)) (n + 1)).Splits := by
-      simpa only [coeff_two_X_mul_X_add_one, hc] using (hall (n + 1)).splits
-    exact hpow.C_mul _
+    simpa only [coeff_two_X_mul_X_add_one, hc] using (hall (n + 1)).splits.C_mul _
   apply splits_of_coeff_tendsto (row_ne_zero a n)
     (fun m => (scaledRow_natDegree (hepos m) a n).le) hsplit
     (fun k => ?_) (row_natDegree_leadingCoeff a n).1.le

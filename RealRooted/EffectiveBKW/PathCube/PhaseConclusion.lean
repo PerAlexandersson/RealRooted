@@ -124,37 +124,26 @@ theorem row_splits_nodup_of_check (hbranch : branch.check = true)
     (r : ℕ) : (row r).natDegree = r ∧ (row r).Splits ∧ (row r).roots.Nodup ∧
       ∀ x ∈ (row r).roots, x < 0 := by
   obtain ⟨l, u, hlu, hsub, hl, hu, hi⟩ := exists_collision_interval_of_check hbranch
+  obtain ⟨hcont, hcurve, -⟩ := Branch.check_sound hbranch
   have hpos (t : ℝ) (ht : t ∈ Icc l u) := branch_pos_of_check hbranch (hsub ht)
-  have hneg (t : ℝ) (ht : t ∈ Icc l u) := parameter_neg (hsub ht)
-  have hcurve (t : ℝ) (ht : t ∈ Icc l u) := (Branch.check_sound hbranch).2.1 t (hsub ht)
-  have hclosed (t : ℝ) (ht : t ∈ Icc l u) : pairReal t (branch.y t) ^ 2 ≤ branch.y t :=
-    pair_sq_le_on_collision_interval hbranch hsub hl hu hi ht
-  have hden (t : ℝ) (ht : t ∈ Icc l u) : amplitudeDenominator t (branch.y t) ≠ 0 :=
-    amplitudeDenominator_ne_zero_of_pointwise (hneg t ht) (hpos t ht) (hclosed t ht)
-      (hcurve t ht) (hPlus t (hsub ht))
-  have hFne (t : ℝ) (ht : t ∈ Icc l u) : phaseAmplitude t (branch.y t) ≠ 0 :=
-    phaseAmplitude_ne_zero_of_pointwise (hneg t ht) (hpos t ht) (hclosed t ht)
-      (hcurve t ht) (hPlus t (hsub ht))
-  have hF : ContinuousOn (fun t ↦ phaseAmplitude t (branch.y t)) (Icc l u) :=
-    continuousOn_phaseAmplitude ((Branch.check_sound hbranch).1.mono hsub) hpos hden
-  have hδ : ContinuousOn (fun t ↦ lowerPhase (phaseAmplitude t (branch.y t))) (Icc l u) :=
-    continuousOn_lowerPhase hF hFne
-  refine row_splits_nodup_of_sine_error hlu
-    (fun t ↦ Real.arccos (normalizedReal t (branch.y t)))
-    (fun t ↦ lowerPhase (phaseAmplitude t (branch.y t)))
+  have hs (t : ℝ) (ht : t ∈ Ioo l u) := hsub (Ioo_subset_Icc_self ht)
+  have hpos' (t : ℝ) (ht : t ∈ Ioo l u) := branch_pos_of_check hbranch (hs t ht)
+  refine row_splits_nodup_of_sine_error hlu _ _
     (fun t ↦ Real.sqrt (branch.y t)) (fun t ↦ ‖phaseAmplitude t (branch.y t)‖)
-    ((continuousOn_branch_ratio hbranch).mono hsub).arccos hδ
-    (by simp only [normalizedReal, hl, Real.arccos_neg_one])
-    (by simp only [normalizedReal, hu, Real.arccos_one])
-    (lowerPhase_mem _).1 (lowerPhase_mem _).2 ?_ ?_ ?_ r
-  · exact fun t ht => Real.sqrt_pos.mpr (hpos t (Ioo_subset_Icc_self ht))
-  · intro t ht
-    rw [sin_arccos_normalizedReal (hpos t (Ioo_subset_Icc_self ht)) (hi t ht).le]
-    exact normalizedImag_pos (hpos t (Ioo_subset_Icc_self ht)) (hi t ht)
-  · intro n t ht
-    have hcc := Ioo_subset_Icc_self ht
-    have hh := hsub hcc
-    exact pointwise_sine_error_lt (hneg t hcc) (hpos t hcc) (hi t ht) (hcurve t hcc)
-      (hG₁ t hh) (hG₂ t hh) (hPlus t hh) (hMinus t hh) (hWIND t hh) n
+    ((continuousOn_branch_ratio hbranch).mono hsub).arccos
+    (continuousOn_lowerPhase (continuousOn_phaseAmplitude (hcont.mono hsub) hpos fun t ht =>
+      amplitudeDenominator_ne_zero_of_pointwise (parameter_neg (hsub ht)) (hpos t ht)
+        (pair_sq_le_on_collision_interval hbranch hsub hl hu hi ht) (hcurve t (hsub ht))
+        (hPlus t (hsub ht))) fun t ht =>
+      phaseAmplitude_ne_zero_of_pointwise (parameter_neg (hsub ht)) (hpos t ht)
+        (pair_sq_le_on_collision_interval hbranch hsub hl hu hi ht) (hcurve t (hsub ht))
+        (hPlus t (hsub ht)))
+    (by simp only [hl, Real.arccos_neg_one]) (by simp only [hu, Real.arccos_one])
+    (lowerPhase_mem _).1 (lowerPhase_mem _).2 (fun t ht => Real.sqrt_pos.mpr (hpos' t ht))
+    (fun t ht => (normalizedImag_pos (hpos' t ht) (hi t ht)).trans_eq
+      (sin_arccos_normalizedReal (hpos' t ht) (hi t ht).le).symm)
+    (fun n t ht => pointwise_sine_error_lt (parameter_neg (hs t ht)) (hpos' t ht) (hi t ht)
+      (hcurve t (hs t ht)) (hG₁ t (hs t ht)) (hG₂ t (hs t ht)) (hPlus t (hs t ht))
+      (hMinus t (hs t ht)) (hWIND t (hs t ht)) n) r
 
 end RealRooted.EffectiveBKW.PathCube

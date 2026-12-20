@@ -473,7 +473,7 @@ private lemma two_le_card_roots_filter_le_of_gap_signs
 
 /-- With one lower exterior root, the upper-tail parity gives a sign change
 between the first left root and negative infinity. -/
-private lemma one_le_card_xSub_le_of_negative_leading_parity
+private theorem one_le_card_xSub_le_of_negative_leading_parity
     {p q : ℝ[X]} (hpair : PositiveSplitRootCountPair p q) {a μ : ℝ} {upper : ℕ}
     (ha : p.IsRoot a) (hqa : ¬ q.IsRoot a) (hμ : 0 < μ)
     (hupper_eq : upper = (q.roots.filter (a < ·)).card)
@@ -481,39 +481,20 @@ private lemma one_le_card_xSub_le_of_negative_leading_parity
     (hP_natDegree : (X * p - C μ * q).natDegree = q.natDegree)
     (hnegP_pos : HasPosLeadingCoeff (-(X * p - C μ * q))) :
     1 ≤ ((X * p - C μ * q).roots.filter (fun x => x ≤ a)).card := by
-  let P := X * p - C μ * q
-  have hP_ne : P ≠ 0 := neg_ne_zero.mp hnegP_pos.ne_zero
-  have hP_degree_pos : 0 < P.degree := natDegree_pos_iff_degree_pos.mp (by
-    change 0 < (X * p - C μ * q).natDegree
-    rw [hP_natDegree, hq_upper]
-    exact Nat.succ_pos _)
-  rcases Nat.even_or_odd upper with hupper_even | hupper_odd
-  · have hq_a_pos : 0 < q.eval a :=
-      (hpair.right_splits.eval_pos_iff_even_card_roots_gt
-        (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr
-          (by simpa [hupper_eq] using hupper_even)
-    have hP_odd : Odd P.natDegree := by
-      rw [hP_natDegree, hq_upper]
-      exact Even.add_one hupper_even
-    have hbot : Tendsto (fun x => P.eval x) atBot atTop :=
-      tendsto_eval_atBot_atTop_of_neg_posLeadingCoeff_odd
-        hnegP_pos hP_degree_pos hP_odd
-    exact
-      one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonneg
-        ha hq_a_pos.le hμ (by simpa [P] using hP_ne) (by simpa [P] using hbot)
-  · have hq_a_neg : q.eval a < 0 :=
-      (hpair.right_splits.eval_neg_iff_odd_card_roots_gt
-        (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr
-          (by simpa [hupper_eq] using hupper_odd)
-    have hP_even : Even P.natDegree := by
-      rw [hP_natDegree, hq_upper]
-      exact Odd.add_one hupper_odd
-    have hbot : Tendsto (fun x => P.eval x) atBot atBot :=
-      tendsto_eval_atBot_atBot_of_neg_posLeadingCoeff_even
-        hnegP_pos hP_degree_pos hP_even
-    exact
-      one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonpos
-        ha (le_of_lt hq_a_neg) hμ (by simpa [P] using hP_ne) (by simpa [P] using hbot)
+  have hP_ne := neg_ne_zero.mp hnegP_pos.ne_zero
+  have hdeg : 0 < (X * p - C μ * q).degree := natDegree_pos_iff_degree_pos.mp (by lia)
+  have hpos : HasPosLeadingCoeff q := by simpa [HasPosLeadingCoeff] using hpair.right_pos
+  rcases Nat.even_or_odd upper with he | ho
+  · exact one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonneg ha
+      ((hpair.right_splits.eval_pos_iff_even_card_roots_gt hpos hqa).mpr
+        (by simpa [hupper_eq] using he)).le hμ hP_ne
+      (tendsto_eval_atBot_atTop_of_neg_posLeadingCoeff_odd hnegP_pos hdeg
+        (by rw [hP_natDegree, hq_upper]; exact he.add_one))
+  · exact one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonpos ha
+      ((hpair.right_splits.eval_neg_iff_odd_card_roots_gt hpos hqa).mpr
+        (by simpa [hupper_eq] using ho)).le hμ hP_ne
+      (tendsto_eval_atBot_atBot_of_neg_posLeadingCoeff_even hnegP_pos hdeg
+        (by rw [hP_natDegree, hq_upper]; exact ho.add_one))
 
 /-- In the right-successor degree case, if the lower exterior right-root tail
 below the first left root has size two, then the x-subtraction pencil has at

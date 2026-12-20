@@ -285,7 +285,7 @@ private lemma affineFactorProduct_roots_mem_Icc (rs : List ℝ)
   have h := hrs r hr
   constructor <;> linarith [h.1, h.2]
 
-private lemma polynomialValueEulerNumerator_cube_midpoint_monic
+private theorem polynomialValueEulerNumerator_cube_midpoint_monic
     {d : ℕ} (hd : 0 < d) :
     StrictInterl
       (polynomialValueEulerNumerator
@@ -295,14 +295,9 @@ private lemma polynomialValueEulerNumerator_cube_midpoint_monic
   have hrslen : rs.length = d := by
     simp [rs]
     lia
-  have hrs_nonneg : ∀ r ∈ rs, 0 ≤ r := by
-    intro r hr
-    simp only [rs, List.mem_append, List.mem_replicate, List.mem_singleton] at hr
-    rcases hr with ⟨_, rfl⟩ | rfl <;> norm_num
-  have hrs_Icc : ∀ r ∈ rs, r ∈ Set.Icc (0 : ℝ) 1 := by
-    intro r hr
-    simp only [rs, List.mem_append, List.mem_replicate, List.mem_singleton] at hr
-    rcases hr with ⟨_, rfl⟩ | rfl <;> norm_num
+  have hrs : ∀ r ∈ rs, r ∈ Set.Icc (0 : ℝ) 1 := by
+    simp only [rs, List.mem_append, List.mem_replicate, List.mem_singleton]
+    rintro r (⟨-, rfl⟩ | rfl) <;> norm_num
   have hleft : affineFactorProduct rs =
       (X + 1) ^ (d - 1) * (X + C (1 / 2 : ℝ)) := by
     dsimp [rs]
@@ -311,21 +306,15 @@ private lemma polynomialValueEulerNumerator_cube_midpoint_monic
   have hright : affineFactorProduct (List.replicate rs.length 0) = X ^ d := by
     rw [affineFactorProduct_replicate, hrslen]
     simp
-  have hright_Icc : ∀ r ∈ List.replicate rs.length (0 : ℝ),
-      r ∈ Set.Icc (0 : ℝ) 1 := by simp
-  have hW := polynomialValueEulerNumerator_strictInterl_of_rootwiseLE
-    (affineFactorProduct_monic rs)
-    (affineFactorProduct_monic (List.replicate rs.length 0))
-    (affineFactorProduct_splits rs)
-    (affineFactorProduct_splits (List.replicate rs.length 0))
+  rw [← hleft, ← hright]
+  exact polynomialValueEulerNumerator_strictInterl_of_rootwiseLE
+    (affineFactorProduct_monic rs) (affineFactorProduct_monic _)
+    (affineFactorProduct_splits rs) (affineFactorProduct_splits _)
     (affineFactorProduct_natDegree rs)
-    (by simpa using
-      affineFactorProduct_natDegree (List.replicate rs.length 0))
+    (by simpa using affineFactorProduct_natDegree (List.replicate rs.length 0))
     (by simpa [hrslen] using hd.ne')
-    (affineFactorProduct_roots_mem_Icc rs hrs_Icc)
-    (affineFactorProduct_roots_mem_Icc _ hright_Icc)
-    (affineFactorProduct_rootwiseLE_zero rs hrs_nonneg)
-  rwa [hleft, hright] at hW
+    (affineFactorProduct_roots_mem_Icc rs hrs) (affineFactorProduct_roots_mem_Icc _ (by simp))
+    (affineFactorProduct_rootwiseLE_zero rs fun r hr => (hrs r hr).1)
 
 private def cubeMonicSource (d l : ℕ) : ℝ[X] :=
   X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l)
