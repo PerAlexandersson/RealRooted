@@ -72,30 +72,17 @@ theorem preservesAffineRealRooted_of_isUpperHalfPlaneStablePencil_starC_X
   have hlc := leadingCoeff_ne_zero.mpr hf0
   have hinter : StrictInterl f (starC c f X) := by
     rcases lt_or_gt_of_ne hlc with hlcneg | hlcpos
-    · have hleft : HasPosLeadingCoeff (-(starC c f X)) := by
-        unfold HasPosLeadingCoeff
-        rw [leadingCoeff_neg, leadingCoeff_starC_X hf0]
-        linarith
-      have hright : HasPosLeadingCoeff (-f) := by
-        unfold HasPosLeadingCoeff
-        rw [leadingCoeff_neg]
-        linarith
-      have hneg := strictInterl_of_stable_general hleft hright
+    · have h := strictInterl_of_stable_general
+        (by simpa [HasPosLeadingCoeff, leadingCoeff_starC_X hf0] using hlcneg)
+        (by simpa [HasPosLeadingCoeff] using hlcneg)
         hstable.neg_neg.hermiteBiehler (by rw [natDegree_neg, hAdeg]; lia)
-      have h := (hneg.C_mul_left (a := -1) (by norm_num)).C_mul_right
-        (a := -1) (by norm_num)
-      simpa using h
-    · have hleft : HasPosLeadingCoeff (starC c f X) := by
-        unfold HasPosLeadingCoeff
-        rwa [leadingCoeff_starC_X hf0]
-      have hright : HasPosLeadingCoeff f := hlcpos
-      exact strictInterl_of_stable_general hleft hright hstable.hermiteBiehler
-        (by rw [hAdeg]; lia)
-  have hall : AllComboRealRooted f (starC c f X) :=
-    allComboRealRooted_of_strictInterl hinter
+      simpa using (h.C_mul_left (a := -1) (by norm_num)).C_mul_right (a := -1) (by norm_num)
+    · exact strictInterl_of_stable_general
+        (by simpa [HasPosLeadingCoeff, leadingCoeff_starC_X hf0] using hlcpos) hlcpos
+        hstable.hermiteBiehler (by rw [hAdeg]; lia)
   intro a b
   rw [starC_affine_right]
-  convert hall a b using 1
+  convert allComboRealRooted_of_strictInterl hinter a b using 1
   rw [starC_X_right]
   ring
 

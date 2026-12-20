@@ -59,37 +59,24 @@ private theorem partial_fractions {k g : ℝ} (hk : 1 < k) :
     C (weight k) * (1 - C g * X ^ 2) =
       (C (amplitude k g) - C ((k + 1) * numeratorWeight k g) * X) * residualFactor k +
       (C (residualInitial k g) + C (k * numeratorWeight k g) * X) * dominantFactor k := by
-  have hm : 2 * k + 1 ≠ 0 := by linarith
-  have h1 : k * amplitude k g - (k + 1) * residualInitial k g - numeratorWeight k g = 0 := by
-    dsimp [amplitude, residualInitial, weight, numeratorWeight]
+  have hs : scale k * (2 * k + 1) = k * (k + 1) - 1 := by
+    have : 2 * k + 1 ≠ 0 := by linarith
+    unfold scale
+    field_simp
+  have ha : 2 * amplitude k g = weight k + (2 * k + 1) * (3 * k * (k + 1) + 2 * g - 1) := by
+    unfold amplitude
     ring
-  have h2 : amplitude k g * residualCoeff k + residualInitial k g * dominantCoeff k -
-      2 * k * (k + 1) * numeratorWeight k g = -g * weight k := by
-    dsimp [amplitude, residualInitial, weight, numeratorWeight, dominantCoeff, residualCoeff,
-      scale]
-    field_simp; ring
-  have h3 : k * numeratorWeight k g * dominantCoeff k -
-      (k + 1) * numeratorWeight k g * residualCoeff k = 0 := by
-    dsimp [dominantCoeff, residualCoeff]
-    ring
-  have hsum : amplitude k g + residualInitial k g = weight k := by
-    dsimp [residualInitial]
-    ring
-  symm
-  calc
-    _ = C (amplitude k g + residualInitial k g) +
-        C (k * amplitude k g - (k + 1) * residualInitial k g - numeratorWeight k g) * X +
-        C (amplitude k g * residualCoeff k + residualInitial k g * dominantCoeff k -
-          2 * k * (k + 1) * numeratorWeight k g) * X ^ 2 +
-        C (k * numeratorWeight k g * dominantCoeff k -
-          (k + 1) * numeratorWeight k g * residualCoeff k) * X ^ 3 := by
-      dsimp [dominantFactor, residualFactor]
-      simp only [map_add, map_sub, map_mul, map_one, map_ofNat]
-      ring
-    _ = _ := by
-      rw [h1, h2, h3, hsum]
-      simp only [map_zero, zero_mul, add_zero, map_neg, map_mul]
-      ring
+  have hs' := congrArg (C (R := ℝ)) hs
+  have ha' := congrArg (C (R := ℝ)) ha
+  have h2 : (2 : PowerSeries ℝ) ≠ 0 := by
+    rw [← map_ofNat (C (R := ℝ)) 2, ← map_zero (C (R := ℝ))]
+    exact C_injective.ne two_ne_zero
+  refine mul_left_cancel₀ h2 ?_
+  dsimp only [residualInitial, weight, numeratorWeight, dominantCoeff, residualCoeff,
+    dominantFactor, residualFactor] at hs' ha' ⊢
+  simp only [map_add, map_sub, map_mul, map_one, map_ofNat, map_pow] at hs' ha' ⊢
+  linear_combination 2 * X ^ 2 * (C g - 4 * C k ^ 2 * (C k + 1) ^ 2) * hs' +
+    X * (X * C (scale k) - 2 * C k - 1) * ha'
 
 private theorem exists_quadratic_decomposition {k g : ℝ} (hk : 1 < k) :
     ∃ D S : ℕ → ℝ,

@@ -146,34 +146,21 @@ theorem positivePivotReconstruction_of_factorization {d s t a b u : ℕ → ℝ}
     IsPositivePivotReconstruction d s t (fun i => a i + b i)
       (fun i => if i = 0 then 0 else a i * b (i - 1)) u := by
   have hd0 : d 0 = u 0 := by
-    have h := congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ => M 0 0) (he 1)
-    simpa [tetradiagonalMatrix, Matrix.threeBidiagonalProduction_zero_zero] using h
+    simpa [tetradiagonalMatrix, Matrix.threeBidiagonalProduction_zero_zero] using
+      congr_fun₂ (he 1) 0 0
   have hd (i : ℕ) : d (i + 1) = u (i + 1) + (a i + b i) := by
-    have h := congrArg (fun M : Matrix (Fin (i + 2)) (Fin (i + 2)) ℝ =>
-      M ⟨i + 1, by lia⟩ ⟨i + 1, by lia⟩) (he (i + 2))
-    rw [Matrix.threeBidiagonalProduction_diag_succ] at h
-    simpa [tetradiagonalMatrix] using h
+    simpa [tetradiagonalMatrix, Matrix.threeBidiagonalProduction_diag_succ] using
+      congr_fun₂ (he (i + 2)) ⟨i + 1, by lia⟩ ⟨i + 1, by lia⟩
   have hs (i : ℕ) : s (i + 1) = (a i + b i) * u i +
       (if i = 0 then 0 else a i * b (i - 1)) := by
-    have h := congrArg (fun M : Matrix (Fin (i + 2)) (Fin (i + 2)) ℝ =>
-      M ⟨i + 1, by lia⟩ ⟨i, by lia⟩) (he (i + 2))
-    rw [Matrix.threeBidiagonalProduction_apply] at h
-    cases i <;> simpa [tetradiagonalMatrix, Matrix.threeBidiagonalSub] using h
+    have h := congr_fun₂ (he (i + 2)) ⟨i + 1, by lia⟩ ⟨i, by lia⟩
+    cases i <;> simpa [tetradiagonalMatrix, Matrix.threeBidiagonalProduction_apply,
+      Matrix.threeBidiagonalSub] using h
   have ht (i : ℕ) : t (i + 2) = a (i + 1) * b i * u i := by
-    have h := congrArg (fun M : Matrix (Fin (i + 3)) (Fin (i + 3)) ℝ =>
-      M ⟨i + 2, by lia⟩ ⟨i, by lia⟩) (he (i + 3))
-    rw [Matrix.threeBidiagonalProduction_sub_two] at h
-    simpa [tetradiagonalMatrix, show i ≠ i + 2 + 1 by lia] using h
-  refine ⟨hu, hd0.symm, by simp, ?_, ?_, ?_⟩
-  · intro i
-    simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
-      Nat.add_sub_cancel]
-    exact (eq_div_iff (hu i).ne').mpr (ht i).symm
-  · intro i
-    apply (eq_div_iff (hu i).ne').mpr
-    linarith [hs i]
-  · intro i
-    linarith [hd i]
+    simpa [tetradiagonalMatrix, Matrix.threeBidiagonalProduction_sub_two,
+      show i ≠ i + 2 + 1 by lia] using congr_fun₂ (he (i + 3)) ⟨i + 2, by lia⟩ ⟨i, by lia⟩
+  refine ⟨hu, hd0.symm, by simp, fun i => (eq_div_iff (hu i).ne').mpr (by simpa using (ht i).symm),
+    fun i => (eq_div_iff (hu i).ne').mpr (by linarith [hs i]), fun i => by linarith [hd i]⟩
 
 /-- The complete uniform coefficient criterion: compatible nonnegative lower
 factors and positive upper pivots exist exactly when positive-pivot reconstruction

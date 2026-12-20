@@ -79,34 +79,14 @@ theorem quadratureWeight_pos {q : ℕ} (hq : 2 ≤ q)
     (hpos : ∀ p : ℝ[X], p ≠ 0 → p.natDegree < q → 0 < L (p * p))
     (i : Fin q) :
     0 < quadratureWeight L x i := by
-  let b : ℝ[X] := Lagrange.basis Finset.univ x i
-  have hbne : b ≠ 0 :=
-    Lagrange.basis_ne_zero hx.injOn (mem_univ i)
-  have hbdeg : b.natDegree = q - 1 := by
-    simpa [b] using Lagrange.natDegree_basis hx.injOn (mem_univ i)
-  have hbdeglt : b.natDegree < q := by lia
-  have hsqdeg : (b * b).natDegree ≤ 2 * q - 2 := by
-    calc
-      (b * b).natDegree ≤ b.natDegree + b.natDegree := natDegree_mul_le
-      _ = 2 * q - 2 := by rw [hbdeg]; lia
-  have hexact := quadrature_exact hq L x hx horth hsqdeg
-  have hpositive := hpos b hbne hbdeglt
-  rw [hexact] at hpositive
-  have hsum :
-      (∑ j : Fin q, quadratureWeight L x j * (b * b).eval (x j)) =
-        quadratureWeight L x i := by
-    calc
-      (∑ j : Fin q, quadratureWeight L x j * (b * b).eval (x j)) =
-          quadratureWeight L x i * (b * b).eval (x i) := by
-        apply Fintype.sum_eq_single i
-        intro j hji
-        rw [eval_mul, show b.eval (x j) = 0 by
-          exact Lagrange.eval_basis_of_ne hji.symm (mem_univ j), zero_mul, mul_zero]
-      _ = quadratureWeight L x i := by
-        rw [eval_mul, show b.eval (x i) = 1 by
-          exact Lagrange.eval_basis_self hx.injOn (mem_univ i)]
-        ring
-  rwa [hsum] at hpositive
+  have hbdeg : (Lagrange.basis Finset.univ x i).natDegree = q - 1 := by
+    simpa using Lagrange.natDegree_basis hx.injOn (mem_univ i)
+  have h := hpos _ (Lagrange.basis_ne_zero hx.injOn (mem_univ i)) (by lia)
+  rw [quadrature_exact hq L x hx horth (natDegree_mul_le.trans (by lia)),
+    Fintype.sum_eq_single i] at h
+  · simpa [Lagrange.eval_basis_self hx.injOn (mem_univ i)] using h
+  · intro j hji
+    simp [Lagrange.eval_basis_of_ne hji.symm (mem_univ j)]
 
 /-- Exact quadrature isolates a single weight when one factor is a Lagrange
 cardinal polynomial. -/

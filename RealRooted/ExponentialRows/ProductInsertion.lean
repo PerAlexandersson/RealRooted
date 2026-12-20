@@ -256,41 +256,31 @@ private theorem productVector_aux_eq_bracket (c : ℝ) (ρ : ℕ → ℝ) (d n :
       polynomialBracket_linear_mul]
 
 /-- Every recurrence coordinate is the coefficient row of its partial product times the EGF. -/
-private lemma productVector_eq_bracket (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ) :
+private theorem productVector_eq_bracket (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ) :
     ∀ i : Fin (d + 2), productVector c ρ d n i = polynomialBracket
       (prefixProduct ρ (d + 1 - i))
       (insertionSeries (markedBlockWeights (C c * blockProduct ρ d))) n := by
   induction n with
   | zero =>
-    intro i
-    induction i using Fin.lastCases with
-    | last => simp [productVector, partialProductVector, prefixProduct, polynomialBracket,
+    refine Fin.lastCases ?_ (fun i => ?_)
+    · simp [productVector, partialProductVector, prefixProduct, polynomialBracket,
         factorialCoeff, PowerSeries.coeff_zero_eq_constantCoeff_apply]
-    | cast i =>
-      have hpos : 0 < d + 1 - (i : ℕ) := by have := i.isLt; lia
-      simp only [Fin.val_castSucc]
-      rw [polynomialBracket_zero_of_coeff_zero (prefixProduct_coeff_zero ρ hpos)]
+    · have hpos : 0 < d + 1 - (i : ℕ) := by have := i.isLt; lia
+      rw [Fin.val_castSucc, polynomialBracket_zero_of_coeff_zero (prefixProduct_coeff_zero ρ hpos)]
       simp [productVector, partialProductVector]
   | succ n ih =>
-    intro i
-    induction i using Fin.lastCases with
-    | cast i => exact productVector_aux_eq_bracket c ρ d n _ ih i
-    | last =>
-      have hzero := markedProduct_coeff_small c ρ d (k := 0) (by lia)
-      have hone := markedProduct_coeff_small c ρ d (k := 1) (by lia)
-      have hscalar := ih (Fin.last (d + 1))
-      simp only [Fin.val_last, Nat.sub_self, prefixProduct, range_zero, prod_empty,
-        polynomialBracket_one] at hscalar ⊢
-      change partialProductRow _ _ (d + 1) (n + 1) = _
-      rw [partialProductRow_succ]
-      change productVector c ρ d n (Fin.last (d + 1)) + X *
-        (∑ j : Fin (d + 1), C (c * newtonDerivativeCoeff (productNodes ρ) (d + 2)
-          (d + 1 - j)) * productVector c ρ d n j.castSucc) = _
-      simp_rw [ih]
-      simp only [Fin.val_castSucc, Fin.val_last, Nat.sub_self, prefixProduct,
-        range_zero, prod_empty, polynomialBracket_one]
-      rw [factorialCoeff_marked_succ _ hzero hone, polynomialBracket_product_derivative]
-      rfl
+    refine Fin.lastCases ?_ (fun i => productVector_aux_eq_bracket c ρ d n _ ih i)
+    change partialProductRow _ _ (d + 1) (n + 1) = _
+    rw [partialProductRow_succ]
+    change productVector c ρ d n (Fin.last (d + 1)) + X *
+      (∑ j : Fin (d + 1), C (c * newtonDerivativeCoeff (productNodes ρ) (d + 2)
+        (d + 1 - j)) * productVector c ρ d n j.castSucc) = _
+    simp_rw [ih]
+    simp only [Fin.val_castSucc, Fin.val_last, Nat.sub_self, prefixProduct,
+      range_zero, prod_empty, polynomialBracket_one]
+    rw [factorialCoeff_marked_succ _ (markedProduct_coeff_small c ρ d (k := 0) (by lia))
+      (markedProduct_coeff_small c ρ d (k := 1) (by lia)), polynomialBracket_product_derivative]
+    rfl
 
 /-- The product recurrence is exactly the standard block-weight insertion recurrence. -/
 theorem productRow_eq_insertionRow (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ) :
