@@ -306,29 +306,17 @@ private theorem iLowering_fixed_second_coordinate (m : ℕ) (b c d r z : ℝ)
       (z - r) * ∑ i ∈ Finset.range (m + 1),
         appellLeftOperatorCoefficient m b c d i j * (r * z) ^ i *
           ((1 - r) * (1 - z)) ^ j := by
-  let leftTerm : ℕ → ℝ := fun i =>
-    appellKernelCoefficient m b c d i j * z ^ i * (1 - z) ^ j *
-      ((i : ℝ) * ((i : ℝ) + c - 1)) * (jacobiBernstein (i - 1) j).eval r
-  let rightTerm : ℕ → ℝ := fun i =>
-    appellKernelCoefficient m b c d i j * r ^ i * (1 - r) ^ j *
-      ((i : ℝ) * ((i : ℝ) + c - 1)) * (jacobiBernstein (i - 1) j).eval z
   have htop : appellKernelCoefficient m b c d (m + 1) j = 0 :=
     appellKernelCoefficient_eq_zero_of_lt (by lia)
-  have hleft := sum_range_shift_of_boundary_zero leftTerm m
-    (by simp [leftTerm]) (by simp [leftTerm, htop])
-  have hright := sum_range_shift_of_boundary_zero rightTerm m
-    (by simp [rightTerm]) (by simp [rightTerm, htop])
-  change (∑ i ∈ Finset.range (m + 1), leftTerm i) -
-      ∑ i ∈ Finset.range (m + 1), rightTerm i = _
-  rw [hleft, hright, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [leftTerm, rightTerm, appellLeftOperatorCoefficient,
-    Nat.add_sub_cancel, jacobiBernstein, eval_mul, eval_X,
-    eval_pow, eval_sub, eval_one]
-  rw [mul_pow, mul_pow]
-  push_cast
-  ring
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, sum_range_shift_of_boundary_zero _ m ?_ ?_]
+  · refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [appellLeftOperatorCoefficient, Nat.add_sub_cancel, jacobiBernstein, eval_mul,
+      eval_X, eval_pow, eval_sub, eval_one]
+    rw [mul_pow, mul_pow]
+    push_cast
+    ring
+  · simp
+  · simp [htop]
 
 private theorem jLowering_fixed_first_coordinate (m : ℕ) (b c d r z : ℝ)
     (i : ℕ) :
@@ -343,29 +331,17 @@ private theorem jLowering_fixed_first_coordinate (m : ℕ) (b c d r z : ℝ)
       (r - z) * ∑ j ∈ Finset.range (m + 1),
         appellRightOperatorCoefficient m b c d i j * (r * z) ^ i *
           ((1 - r) * (1 - z)) ^ j := by
-  let leftTerm : ℕ → ℝ := fun j =>
-    appellKernelCoefficient m b c d i j * z ^ i * (1 - z) ^ j *
-      ((j : ℝ) * ((j : ℝ) + d - 1)) * (jacobiBernstein i (j - 1)).eval r
-  let rightTerm : ℕ → ℝ := fun j =>
-    appellKernelCoefficient m b c d i j * r ^ i * (1 - r) ^ j *
-      ((j : ℝ) * ((j : ℝ) + d - 1)) * (jacobiBernstein i (j - 1)).eval z
   have htop : appellKernelCoefficient m b c d i (m + 1) = 0 :=
     appellKernelCoefficient_eq_zero_of_lt (by lia)
-  have hleft := sum_range_shift_of_boundary_zero leftTerm m
-    (by simp [leftTerm]) (by simp [leftTerm, htop])
-  have hright := sum_range_shift_of_boundary_zero rightTerm m
-    (by simp [rightTerm]) (by simp [rightTerm, htop])
-  change (∑ j ∈ Finset.range (m + 1), leftTerm j) -
-      ∑ j ∈ Finset.range (m + 1), rightTerm j = _
-  rw [hleft, hright, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  simp only [leftTerm, rightTerm, appellRightOperatorCoefficient,
-    Nat.add_sub_cancel, jacobiBernstein, eval_mul, eval_sub,
-    eval_one, eval_pow, eval_X]
-  rw [mul_pow, mul_pow]
-  push_cast
-  ring
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, sum_range_shift_of_boundary_zero _ m ?_ ?_]
+  · refine Finset.sum_congr rfl fun j _ => ?_
+    simp only [appellRightOperatorCoefficient, Nat.add_sub_cancel, jacobiBernstein, eval_mul,
+      eval_X, eval_pow, eval_sub, eval_one]
+    rw [mul_pow, mul_pow]
+    push_cast
+    ring
+  · simp
+  · simp [htop]
 
 private theorem iLowering_difference (m : ℕ) (b c d r z : ℝ) :
     (∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 1),

@@ -6,7 +6,7 @@ Authors: Per Alexandersson
 module
 
 import Mathlib.Data.List.Zip
-public import Mathlib.Order.Basic
+import Mathlib.Order.Basic
 public import Batteries.Data.List.Basic
 public import Mathlib.Order.Defs.LinearOrder
 public import Aesop.BuiltinRules
@@ -62,34 +62,19 @@ theorem not_mem_of_mem_zip_tail_of_pairwise_lt
     (hleft : left < z) (hzright : z < right) :
     z ∉ xs := by
   induction xs with
-  | nil =>
-      simp at hab
+  | nil => simp at hab
   | cons x xs ih =>
-      cases xs with
-      | nil =>
-          simp at hab
-      | cons y ys =>
-          simp only [tail_cons, zip_cons_cons, mem_cons] at hab
-          rcases hab with hhead | htail
-          · rcases hhead with ⟨rfl, rfl⟩
-            rw [pairwise_cons] at hxs
-            intro hz
-            rcases List.mem_cons.mp hz with hz_eq | hz_tail
-            · rw [hz_eq] at hleft
-              exact (lt_irrefl left hleft).elim
-            · rcases List.mem_cons.mp hz_tail with hz_eq | hz_ys
-              · rw [hz_eq] at hzright
-                exact (lt_irrefl right hzright).elim
-              · have hright_z : right < z := (pairwise_cons.mp hxs.2).1 z hz_ys
-                exact (not_lt_of_ge (le_of_lt hzright)) hright_z
-          · rw [pairwise_cons] at hxs
-            intro hz
-            rcases List.mem_cons.mp hz with hz_eq | hz_tail
-            · have hleft_mem : left ∈ y :: ys :=
-                fst_mem_of_mem_zip htail
-              have hxleft : x < left := hxs.1 left hleft_mem
-              have hbad : x < x := lt_trans hxleft (by simpa [hz_eq] using hleft)
-              exact (lt_irrefl x hbad).elim
-            · exact ih hxs.2 htail hz_tail
+    cases xs with
+    | nil => simp at hab
+    | cons y ys =>
+      simp only [tail_cons, zip_cons_cons, mem_cons] at hab
+      rw [pairwise_cons] at hxs
+      rw [mem_cons, not_or]
+      rcases hab with ⟨rfl, rfl⟩ | htail
+      · rw [mem_cons, not_or]
+        exact ⟨hleft.ne', hzright.ne, fun hz =>
+          lt_asymm hzright ((pairwise_cons.mp hxs.2).1 z hz)⟩
+      · refine ⟨fun hz => ?_, ih hxs.2 htail⟩
+        exact lt_irrefl x ((hxs.1 left (fst_mem_of_mem_zip htail)).trans hleft |>.trans_eq hz)
 
 end List

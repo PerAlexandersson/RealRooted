@@ -98,36 +98,13 @@ theorem jacobiEvaluationMatrixInv_mul
     (x : Fin q → ℝ) (hx : Function.Injective x)
     (hroot : ∀ i, (quasiJacobiPolynomial q α β τ).IsRoot (x i)) :
     jacobiEvaluationMatrixInv q α β x * jacobiEvaluationMatrix q α β x = 1 := by
-  apply Matrix.ext
-  intro n k
-  rw [Matrix.mul_apply]
-  simp only [jacobiEvaluationMatrixInv, jacobiEvaluationMatrix]
-  rw [Matrix.one_apply]
-  have hsum :
-      (∑ j : Fin q,
-          Lagrange.quadratureWeight
-                (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x j *
-              (shiftedJacobiMonic n α β).eval (x j) /
-                shiftedJacobiMonicNorm n α β *
-              (shiftedJacobiMonic k α β).eval (x j)) =
-        (∑ j : Fin q,
-            Lagrange.quadratureWeight
-                (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x j *
-              (shiftedJacobiMonic n α β).eval (x j) *
-              (shiftedJacobiMonic k α β).eval (x j)) /
-            shiftedJacobiMonicNorm n α β := by
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  rw [hsum, shiftedJacobiMonic_quadrature_orthogonality
-    hq hα hβ x hx hroot]
-  by_cases hnk : n = k
-  · subst k
-    simp only [↓reduceIte]
-    rw [div_self (shiftedJacobiMonicNorm_pos hα hβ n).ne']
-  · simp only [hnk, ↓reduceIte]
-    rw [zero_div]
+  ext n k
+  simp only [Matrix.mul_apply, jacobiEvaluationMatrixInv, jacobiEvaluationMatrix,
+    Matrix.one_apply, div_mul_eq_mul_div]
+  rw [← Finset.sum_div, shiftedJacobiMonic_quadrature_orthogonality hq hα hβ x hx hroot]
+  split_ifs
+  · exact div_self (shiftedJacobiMonicNorm_pos hα hβ n).ne'
+  · exact zero_div _
 
 theorem jacobiEvaluationMatrix_mul_inv
     {q : ℕ} (hq : 2 ≤ q) {α β τ : ℝ}

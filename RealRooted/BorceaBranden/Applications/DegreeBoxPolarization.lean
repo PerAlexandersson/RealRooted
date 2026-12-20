@@ -289,33 +289,18 @@ theorem mvUpperHalfPlaneStable_sourceBlockPolarization
       (sourceBlockPolarization n P) := by
   intro z hz
   let x : τ → ℂ := fun i => z (Sum.inl i)
-  let y : Fin n → ℂ := fun i => z (Sum.inr i)
-  let p : Polynomial ℂ :=
-    MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-      (_root_.RealRooted.specializeLeft x P)
-  have hpdeg : p.natDegree ≤ n := by
-    exact
-      (_root_.RealRooted.natDegree_uniqueAlgEquiv_specializeLeft_le_degreeOf
-        x P).trans hdeg
-  have hpstable :
-      ∀ w : ℂ, 0 < w.im → p.eval w ≠ 0 := by
-    intro w hw
-    change
-      Polynomial.eval₂ (RingHom.id ℂ) w
-        (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-          (_root_.RealRooted.specializeLeft x P)) ≠ 0
-    rw [MvPolynomial.eval₂_const_uniqueAlgEquiv]
-    exact (hstable.specializeLeft fun i => hz (Sum.inl i))
-      (fun _ => w) (fun _ => hw)
-  have hnonzero :=
-    (_root_.RealRooted.mvUpperHalfPlaneStable_polarization hpdeg hpstable)
-      y (fun i => hz (Sum.inr i))
-  rw [← specializeLeft_sourceBlockPolarization n P x] at hnonzero
-  rw [_root_.RealRooted.eval_specializeLeft] at hnonzero
-  have hxy : Sum.elim x y = z := by
-    funext i
-    cases i <;> rfl
-  simpa only [hxy] using hnonzero
+  have hnonzero := _root_.RealRooted.mvUpperHalfPlaneStable_polarization
+    ((_root_.RealRooted.natDegree_uniqueAlgEquiv_specializeLeft_le_degreeOf x P).trans hdeg)
+    (fun w hw => by
+      change Polynomial.eval₂ (RingHom.id ℂ) w
+        (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) (_root_.RealRooted.specializeLeft x P)) ≠ 0
+      rw [MvPolynomial.eval₂_const_uniqueAlgEquiv]
+      exact (hstable.specializeLeft fun i => hz (Sum.inl i)) (fun _ => w) (fun _ => hw))
+    (fun i => z (Sum.inr i)) (fun i => hz (Sum.inr i))
+  rw [← specializeLeft_sourceBlockPolarization n P x,
+    _root_.RealRooted.eval_specializeLeft] at hnonzero
+  have hxy : Sum.elim x (fun i => z (Sum.inr i)) = z := Sum.elim_comp_inl_inr z
+  rwa [hxy] at hnonzero
 
 /-- Extracting a source coefficient commutes with a finite sum. -/
 theorem sourceCoefficient_sum {τ ι : Type*} (s : Finset ι)

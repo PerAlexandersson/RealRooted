@@ -160,37 +160,20 @@ private theorem exists_bad_affine_interval {a b c d : ℝ}
     ∃ M : ℝ, 0 < M ∧ ∀ v : ℝ, 0 < v → v < M →
       ¬ ((C a + C b * X) ^ 2 + C v * (C c + C d * X)).Splits := by
   have hbpos : 0 < b := by
-    by_contra h
-    have hbzero : b = 0 := le_antisymm (le_of_not_gt h) hb
-    rw [hbzero, zero_mul] at hdet
+    refine hb.lt_of_ne fun h => ?_
+    rw [← h, zero_mul] at hdet
     exact (not_lt_of_ge (mul_nonneg ha hd)) hdet
-  let u := b * (b * c - a * d)
-  have hu : 0 < u := mul_pos hbpos (sub_pos.mpr hdet)
-  let M := u / (d ^ 2 + u + 1)
-  have hden : 0 < d ^ 2 + u + 1 := by positivity
-  have hM : 0 < M := div_pos hu hden
-  have hMeq : M * (d ^ 2 + u + 1) = u := div_mul_cancel₀ _ hden.ne'
-  have hMd : M * d ^ 2 < u := by nlinarith
-  refine ⟨M, hM, ?_⟩
-  intro v hv hvM
-  have hvd : v * d ^ 2 < u :=
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_right hvM.le (sq_nonneg d)) hMd
-  let F : ℝ[X] := (C a + C b * X) ^ 2 + C v * (C c + C d * X)
-  have he : F = C (b ^ 2) * X ^ 2 + C (2 * a * b + v * d) * X +
-      C (a ^ 2 + v * c) := by
-    dsimp only [F]
+  have hu : 0 < b * (b * c - a * d) := mul_pos hbpos (sub_pos.mpr hdet)
+  refine ⟨b * (b * c - a * d) / (d ^ 2 + 1), by positivity, fun v hv hvM => ?_⟩
+  rw [lt_div_iff₀ (by positivity)] at hvM
+  have he : (C a + C b * X) ^ 2 + C v * (C c + C d * X) =
+      C (b ^ 2) * X ^ 2 + C (2 * a * b + v * d) * X + C (a ^ 2 + v * c) := by
     simp only [map_add, map_mul, map_pow, map_ofNat]
     ring
-  change ¬ F.Splits
   rw [he]
-  apply quadraticPoly_not_splits_of_discrim_neg (pow_ne_zero _ hbpos.ne')
+  refine quadraticPoly_not_splits_of_discrim_neg (pow_ne_zero _ hbpos.ne') ?_
   rw [discrim]
-  have heq : (2 * a * b + v * d) ^ 2 -
-      4 * b ^ 2 * (a ^ 2 + v * c) = v * (v * d ^ 2 - 4 * u) := by
-    dsimp only [u]
-    ring
-  rw [heq]
-  exact mul_neg_of_pos_of_neg hv (by linarith)
+  nlinarith [mul_neg_of_pos_of_neg hv (show v * d ^ 2 - 4 * (b * (b * c - a * d)) < 0 by nlinarith)]
 
 /-- An affine two-size family outside the determinant boundary has a
 nonsplitting homogeneous Hermite row. The row index is not uniformly bounded. -/

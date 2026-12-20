@@ -446,36 +446,20 @@ lemma interlaces_liuWangRec_threshold (d : Nat) :
   | zero =>
       simpa using interlaces_liuWangRec_one_two 0
   | succ d =>
-      have hprev := strictData_liuWangRec (d + 1) (d + 1) (by lia) (by lia)
-      have hInter : Interlaces (liuWangRec (d + 1) (d + 1)) (liuWangRec (d + 1) (d + 2)) :=
-        hprev.1
-      have hNoCommon :
-          ∀ r,
-            (liuWangRec (d + 1) (d + 2)).IsRoot r →
-              ¬ (liuWangRec (d + 1) (d + 1)).IsRoot r :=
-        hprev.2.1
-      have hNeg :
-          ∀ r, (liuWangRec (d + 1) (d + 2)).IsRoot r → r < 0 :=
-        hprev.2.2
-      have hdeg :
-          (liuWangRec (d + 1) (d + 3)).natDegree =
-            (liuWangRec (d + 1) (d + 2)).natDegree + 1 := by
+      obtain ⟨hInter, hNoCommon, hNeg⟩ :=
+        strictData_liuWangRec (d + 1) (d + 1) (by lia) (by lia)
+      have hdeg : (liuWangRec (d + 1) (d + 3)).natDegree =
+          (liuWangRec (d + 1) (d + 2)).natDegree + 1 := by
         rw [natDegree_liuWangRec (d + 1) (d + 3) (by lia),
           natDegree_liuWangRec (d + 1) (d + 2) (by lia)]
         lia
-      have hStrictInterl : StrictInterl (liuWangRec (d + 1) (d + 2)) (liuWangRec (d + 1) (d + 3)) :=
-        strictInterl_of_interlaces_evalCoeff_neg_succ hInter
-          (liuWangRec_posLeadingCoeff (d + 1) (d + 1) (by lia))
-          (liuWangRec_posLeadingCoeff (d + 1) (d + 3) (by lia))
-          hdeg
-          hNoCommon
-          (by
-            intro r hr
-            have hr_neg : r < 0 := hNeg r hr
-            have : (r : ℝ) * (1 - r) < 0 := by nlinarith
-            simp_all)
       simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
-        hStrictInterl.toInterlaces hdeg.symm
+        (strictInterl_of_interlaces_evalCoeff_neg_succ hInter
+          (liuWangRec_posLeadingCoeff (d + 1) (d + 1) (by lia))
+          (liuWangRec_posLeadingCoeff (d + 1) (d + 3) (by lia)) hdeg hNoCommon
+          (fun r hr => by
+            have : (r : ℝ) * (1 - r) < 0 := by nlinarith [hNeg r hr]
+            simp_all)).toInterlaces hdeg.symm
 
 lemma roots_nonpos_liuWangRec_threshold (d : Nat) :
     ∀ r, (liuWangRec d (d + 2)).IsRoot r → r ≤ 0 := by

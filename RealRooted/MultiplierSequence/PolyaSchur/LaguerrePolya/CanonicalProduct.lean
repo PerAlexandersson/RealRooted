@@ -318,35 +318,25 @@ private theorem exists_tendstoLocallyUniformly_canonicalProduct
       TendstoLocallyUniformly (fun n (z : ℂ) => ((p n).map Complex.ofRealHom).eval z)
         (fun z => (c : ℂ) * z ^ m * Complex.exp (-(a : ℂ) * z ^ 2 + b * z) *
           ∏' k, (1 - (y k : ℂ) * z) * Complex.exp (y k * z)) Filter.atTop := by
-  classical
   refine ⟨LaguerrePolya.approx c m a b y,
     fun n => LaguerrePolya.realRootedOrZero_approx c m ha b y n, ?_⟩
   set g : ℂ → ℂ := fun z =>
     (c : ℂ) * z ^ m * Complex.exp (-(a : ℂ) * z ^ 2 + b * z) with hg
-  have hP : TendstoLocallyUniformly
-      (fun n (z : ℂ) => ∏ k ∈ Finset.range n,
-        (1 - (y k : ℂ) * z) * Complex.exp (y k * z))
-      (fun z => ∏' k, (1 - (y k : ℂ) * z) * Complex.exp (y k * z)) Filter.atTop := by
-    rw [tendstoLocallyUniformly_iff_forall_isCompact]
-    exact fun K hK => LaguerrePolya.tendstoUniformlyOn_canonicalProduct y hy hK
+  have hP := tendstoLocallyUniformly_iff_forall_isCompact.2
+    fun K hK => LaguerrePolya.tendstoUniformlyOn_canonicalProduct y hy hK
   have hPc := hP.continuous (Filter.Frequently.of_forall fun n => by fun_prop)
   have hgc : Continuous g := by fun_prop
   have hG : TendstoLocallyUniformly (fun _ : ℕ => g) g Filter.atTop := fun u hu x =>
     ⟨Set.univ, Filter.univ_mem, Filter.Eventually.of_forall fun _ _ _ => refl_mem_uniformity hu⟩
-  have hcorrection := LaguerrePolya.tendstoLocallyUniformly_of_closedBall
-    (LaguerrePolya.tendstoUniformlyOn_correction a b y hy)
-  have hconv := (hG.mul₀ hP hgc hPc).mul₀ hcorrection (hgc.mul hPc) continuous_const
-  refine (hconv.congr ?_).congr_right ?_
-  · intro n z
-    rw [LaguerrePolya.eval_approx, hg]
+  have hconv := (hG.mul₀ hP hgc hPc).mul₀ (LaguerrePolya.tendstoLocallyUniformly_of_closedBall
+    (LaguerrePolya.tendstoUniformlyOn_correction a b y hy)) (hgc.mul hPc) continuous_const
+  refine (hconv.congr fun n z => ?_).congr_right fun z => ?_
+  · rw [LaguerrePolya.eval_approx, hg]
     simp only [Pi.mul_apply, Finset.prod_mul_distrib]
-    have h1 : Complex.exp (-(a : ℂ) * z ^ 2 + b * z) ≠ 0 := Complex.exp_ne_zero _
-    have h2 : ∏ k ∈ Finset.range n, Complex.exp ((y k : ℂ) * z) ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr fun _ _ => Complex.exp_ne_zero _
-    rw [← mul_div_assoc, div_eq_iff (mul_ne_zero h1 h2)]
+    rw [← mul_div_assoc, div_eq_iff (mul_ne_zero (Complex.exp_ne_zero _)
+      (Finset.prod_ne_zero_iff.mpr fun _ _ => Complex.exp_ne_zero _))]
     ring
-  · intro z
-    simp only [Pi.mul_apply, mul_one, hg]
+  · simp only [Pi.mul_apply, mul_one, hg]
 
 /-- **Laguerre–Pólya class, product form.** Every function
 `c z ^ m e^(-a z² + b z) ∏ₖ (1 - yₖ z) e^(yₖ z)` with `a ≥ 0` and `∑ yₖ² < ∞` is a locally

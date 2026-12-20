@@ -80,7 +80,7 @@ private theorem admissible_minor_pos_contiguous_cols {N r s : ℕ} {M : Matrix (
   congr 1; ext; dsimp; lia
 
 /-- Inserting an interior column preserves admissibility when there is no zero cut. -/
-private lemma inserted_columns_le_rows {N t : ℕ} {rows cols : Fin (t + 2) → Fin N}
+private theorem inserted_columns_le_rows {N t : ℕ} {rows cols : Fin (t + 2) → Fin N}
     {cols' : Fin (t + 3) → Fin N} {q : Fin (t + 1)}
     (hadm : IsAdmissibleMinor rows cols)
     (hcut : ∀ l : Fin (t + 1), cols l.succ ≤ rows l.castSucc)
@@ -88,34 +88,18 @@ private lemma inserted_columns_le_rows {N t : ℕ} {rows cols : Fin (t + 2) → 
     (hcomp : cols' ∘ q.castSucc.succ.succAbove = cols) :
     ∀ a : Fin (t + 2), cols' a.succ ≤ rows a := by
   intro a
-  have hcmp : a.1 < q.1 ∨ a.1 = q.1 ∨ q.1 < a.1 := by lia
-  rcases hcmp with hlt | heq | hgt'
-  · have hidx : a.succ = (q.castSucc.succ).succAbove ⟨a.1 + 1, by lia⟩ := by
-      rw [Fin.succAbove_of_castSucc_lt _ _ (show (⟨a.1 + 1, by lia⟩ :
-        Fin (t + 2)).castSucc < q.castSucc.succ by change a.1 + 1 < q.1 + 1; lia)]
-      ext; simp
-    have hval : cols' a.succ = cols ⟨a.1 + 1, by lia⟩ := by
-      rw [hidx, ← Function.comp_apply (f := cols'), hcomp]
-    rw [hval]
-    exact hcut ⟨a.1, by lia⟩
-  · have hlt' : cols' a.succ < cols' q.succ.succ := by
-      apply hcols'
-      change a.1 + 1 < q.1 + 2; lia
-    have hidx : q.succ.succ = (q.castSucc.succ).succAbove q.succ := by
-      rw [Fin.succAbove_of_le_castSucc _ _ (show q.castSucc.succ ≤ q.succ.castSucc by
-        change q.1 + 1 ≤ q.1 + 1; lia)]
-    have hval : cols' q.succ.succ = cols q.succ := by
-      rw [hidx, ← Function.comp_apply (f := cols'), hcomp]
-    rw [hval] at hlt'
-    have ha_eq : a = q.castSucc := by ext; exact heq
-    rw [ha_eq] at hlt' ⊢
-    exact le_trans (le_of_lt hlt') (hcut q)
-  · have hidx : a.succ = (q.castSucc.succ).succAbove a := by
-      rw [Fin.succAbove_of_le_castSucc _ _ (show q.castSucc.succ ≤ a.castSucc by
-        change q.1 + 1 ≤ a.1; lia)]
-    have hval : cols' a.succ = cols a := by rw [hidx, ← Function.comp_apply (f := cols'), hcomp]
-    rw [hval]
+  have hc : ∀ y, cols' (q.castSucc.succ.succAbove y) = cols y := fun y => congr_fun hcomp y
+  rcases lt_or_ge q.1 a.1 with h | h
+  · rw [← Fin.succAbove_of_le_castSucc q.castSucc.succ a (by change q.1 + 1 ≤ a.1; lia), hc]
     exact hadm a
+  · let l : Fin (t + 1) := ⟨a.1, by lia⟩
+    have hle : a.succ ≤ q.castSucc.succ.succAbove l.succ := by
+      rcases lt_or_ge l.succ.castSucc q.castSucc.succ with h' | h'
+      · rw [Fin.succAbove_of_castSucc_lt _ _ h']
+        exact le_rfl
+      · rw [Fin.succAbove_of_le_castSucc _ _ h']
+        exact Fin.castSucc_le_succ l.succ
+    exact (hcols'.monotone hle).trans ((hc _).le.trans (hcut l))
 
 /-- A structural zero cut factors the minor into two positive minors of smaller order. -/
 private lemma admissible_minor_pos_of_cut {N t : ℕ}
