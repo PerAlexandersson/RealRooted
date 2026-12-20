@@ -121,41 +121,22 @@ theorem polarDeriv_rootsIn_lowerHalf_of_natDegree_le
     (hζ : ζ ∉ lowerHalf b) :
     (polarDeriv n ζ A).RootsIn (lowerHalf b) := by
   intro w hw0
+  by_contra hwmem
   have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by lia)
-  by_cases hA0 : A.natDegree = 0
-  · have hder : derivative A = 0 :=
-      Polynomial.derivative_eq_zero.mpr hA0
-    apply hAroots w
-    have h : (n : ℂ) * eval w A = 0 := by
-      simpa only [IsRoot, polarDeriv, hder, mul_zero, add_zero,
-        eval_mul, eval_C] using hw0
-    exact (mul_eq_zero.mp h).resolve_left hn0
-  · by_contra hwmem
-    have hAw : eval w A ≠ 0 :=
-      fun h ↦ hwmem (hAroots w h)
-    have heq : (n : ℂ) * eval w A +
-        (ζ - w) * eval w (derivative A) = 0 := by
-      have h := hw0
-      simp only [IsRoot, polarDeriv, eval_add, eval_mul,
-        eval_sub, eval_C, eval_X] at h
-      simp_all
-    have hwζ : w - ζ ≠ 0 := by grind
-    have hsplit : A.Splits := IsAlgClosed.splits A
-    have hcard : A.roots.card = A.natDegree :=
-      splits_iff_card_roots.mp hsplit
-    have hroots_ne : A.roots ≠ 0 := by
-      rw [← Multiset.card_pos, hcard]
-      exact Nat.pos_of_ne_zero hA0
-    have hcard_le : A.roots.card ≤ n := hcard.trans_le hA
-    have hscaled : (n : ℂ) / (w - ζ) =
-        (A.roots.map (fun z ↦ 1 / (w - z))).sum := by
-      rw [← hsplit.eval_derivative_div_eval_of_ne_zero hAw]
-      grind
-    have : ζ ∈ lowerHalf b := by
-      exact mem_lowerHalf_of_recip_sum_of_card_le
-        A.roots hroots_ne hcard_le hwmem
-        (fun z hz ↦ hAroots z (isRoot_of_mem_roots hz)) hscaled
-    exact hζ this
+  have hAw : eval w A ≠ 0 := fun h ↦ hwmem (hAroots w h)
+  have heq : (n : ℂ) * eval w A + (ζ - w) * eval w (derivative A) = 0 := by
+    simpa only [IsRoot, polarDeriv, eval_add, eval_mul, eval_sub, eval_C, eval_X] using hw0
+  have hwζ : w - ζ ≠ 0 := by grind
+  have hsplit : A.Splits := IsAlgClosed.splits A
+  have hcard : A.roots.card = A.natDegree := splits_iff_card_roots.mp hsplit
+  have hroots_ne : A.roots ≠ 0 := by
+    intro h0
+    have : A.natDegree = 0 := by rw [← hcard, h0, Multiset.card_zero]
+    simp [derivative_eq_zero.mpr this, hn0, hAw] at heq
+  refine hζ (mem_lowerHalf_of_recip_sum_of_card_le A.roots hroots_ne (hcard.trans_le hA)
+    hwmem (fun z hz ↦ hAroots z (isRoot_of_mem_roots hz)) ?_)
+  rw [← hsplit.eval_derivative_div_eval_of_ne_zero hAw]
+  grind
 
 theorem multiset_avg_mem_lowerHalf {b : ℝ} (S : Multiset ℂ) (hS : S ≠ 0)
     (hz : ∀ z ∈ S, z ∈ lowerHalf b) :

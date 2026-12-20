@@ -286,44 +286,26 @@ theorem shiftedJacobiInner_X_pow_eq_zero
     {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     {n j : ℕ} (hj : j < n) :
     shiftedJacobiInner α β (shiftedJacobi n α β) (X ^ j) = 0 := by
-  induction j with
-  | zero =>
-      have hs := shiftedJacobiInner_operator_symm hα hβ
-        (shiftedJacobi n α β) (X ^ 0)
-      rw [jacobiDifferentialOperator_shiftedJacobi,
-        jacobiDifferentialOperator_X_pow] at hs
-      simp only [shiftedJacobiInner_C_mul_left, Nat.cast_zero, zero_mul,
-        zero_add, sub_self, map_zero, shiftedJacobiInner_zero_right,
-        pow_zero] at hs
-      have hn : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by lia)
-      have hn1 : 1 ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by lia)
-      have hfactor : 0 < (n : ℝ) + α + β + 1 := by linarith
-      exact (mul_eq_zero.mp hs).resolve_left
-        (neg_ne_zero.mpr (mul_ne_zero hn.ne' hfactor.ne'))
-  | succ j ih =>
-      have hih := ih (by lia : j < n)
-      have hs := shiftedJacobiInner_operator_symm hα hβ
-        (shiftedJacobi n α β) (X ^ (j + 1))
-      rw [jacobiDifferentialOperator_shiftedJacobi,
-        jacobiDifferentialOperator_X_pow] at hs
-      simp only [shiftedJacobiInner_C_mul_left,
-        shiftedJacobiInner_sub_right,
-        shiftedJacobiInner_C_mul_right, Nat.succ_sub_one] at hs
-      rw [hih, mul_zero, zero_sub] at hs
-      have hjn : (j + 1 : ℝ) < n := by exact_mod_cast hj
-      have hsum : 0 < (n : ℝ) + (j + 1 : ℝ) + α + β + 1 := by
-        have hj0 : 0 ≤ (j + 1 : ℝ) := by positivity
-        linarith
-      have hdiff : 0 < (n : ℝ) * (n + α + β + 1) -
-          (j + 1 : ℝ) * (j + 1 + α + β + 1) := by
-        linarith [mul_pos (sub_pos.mpr hjn) hsum]
-      have hproduct : ((j + 1 : ℝ) * (j + 1 + α + β + 1) -
-          (n : ℝ) * (n + α + β + 1)) *
-          shiftedJacobiInner α β
-            (shiftedJacobi n α β) (X ^ (j + 1)) = 0 := by
-        push_cast at hs ⊢
-        linear_combination hs
-      exact (mul_eq_zero.mp hproduct).resolve_left (by linarith)
+  induction j using Nat.strong_induction_on with
+  | _ j ih =>
+  have hs := shiftedJacobiInner_operator_symm hα hβ (shiftedJacobi n α β) (X ^ j)
+  rw [jacobiDifferentialOperator_shiftedJacobi, jacobiDifferentialOperator_X_pow] at hs
+  simp only [shiftedJacobiInner_C_mul_left, shiftedJacobiInner_sub_right,
+    shiftedJacobiInner_C_mul_right] at hs
+  have hprev : (j : ℝ) * (j + (α + 1) - 1) *
+      shiftedJacobiInner α β (shiftedJacobi n α β) (X ^ (j - 1)) = 0 := by
+    rcases j.eq_zero_or_pos with rfl | hj0
+    · simp
+    · rw [ih (j - 1) (by lia) (by lia), mul_zero]
+  rw [hprev, zero_sub] at hs
+  have hjn : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
+  have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+  have hsum : 0 < (n : ℝ) + j + α + β + 1 := by linarith
+  have hprod : ((n : ℝ) * (n + α + β + 1) - j * (j + α + β + 1)) *
+      shiftedJacobiInner α β (shiftedJacobi n α β) (X ^ j) = 0 := by
+    linear_combination -hs
+  exact (mul_eq_zero.mp hprod).resolve_left
+    (by nlinarith [mul_pos (by linarith : (0 : ℝ) < n - j) hsum])
 
 /-- A shifted Jacobi polynomial is orthogonal to every polynomial of strictly
 smaller degree. -/

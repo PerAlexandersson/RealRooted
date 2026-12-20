@@ -50,25 +50,13 @@ theorem pointingModel_recurrence (n : ℕ) :
   have h := congrArg (PowerSeries.coeff (n + 3)) generatingFunction_differential
   have he : PowerSeries.X * differentialU * PowerSeries.derivative generatingFunction =
       differentialU * powerSeriesEuler generatingFunction := by
-    have hEuler : powerSeriesEuler generatingFunction =
-        PowerSeries.X * PowerSeries.derivative generatingFunction := by
-      apply PowerSeries.ext
-      intro j
-      rw [coeff_powerSeriesEuler]
-      cases j with
-      | zero => simp
-      | succ j =>
-        rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative]
-        push_cast
-        ring
-    rw [hEuler]
+    rw [show powerSeriesEuler generatingFunction =
+      PowerSeries.X * PowerSeries.derivative generatingFunction by
+        ext j; cases j <;> simp [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative,
+          mul_comm]]
     ring
-  have hR : PowerSeries.coeff (n + 3) differentialR = 0 := by
-    rw [differentialR, ← map_ofNat (PowerSeries.C (R := Polynomial ℝ)) 10]
-    rw [map_sub, PowerSeries.coeff_C, ite_eq_right (by lia : n + 3 ≠ 0),
-      PowerSeries.coeff_C_mul, PowerSeries.coeff_X,
-      ite_eq_right (by lia : n + 3 ≠ 1), mul_zero, sub_self]
-  rw [he, hR] at h
+  rw [he, show PowerSeries.coeff (n + 3) differentialR = 0 by
+    simp [differentialR, ← map_ofNat (PowerSeries.C (R := Polynomial ℝ)) 10]] at h
   simp only [differentialU, differentialV, differentialW, add_mul, sub_mul, mul_assoc,
     map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_ofNat_mul,
     PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X_pow_mul',
@@ -76,14 +64,12 @@ theorem pointingModel_recurrence (n : ℕ) :
     show n + 3 - 2 = n + 1 by lia, show n + 3 - 3 = n by lia,
     coeff_powerSeriesEuler, PowerSeries.coeff_mapDerivation, Polynomial.derivative'_apply,
     coeff_generatingFunction] at h
-  apply Polynomial.funext
-  intro z
+  refine Polynomial.funext fun z ↦ ?_
   have hz := congrArg (Polynomial.eval z) h
   simp only [eval_add, eval_sub, eval_mul, eval_X, eval_pow, eval_ofNat,
     eval_natCast, eval_zero, eval_one] at hz
   simp only [pointingStep, eval_add, eval_mul, eval_C, eval_X, eval_pow]
-  have hn : (5 : ℝ) + n ≠ 0 := by positivity
-  field_simp [hn]
+  field_simp
   push_cast at hz
   linear_combination hz
 

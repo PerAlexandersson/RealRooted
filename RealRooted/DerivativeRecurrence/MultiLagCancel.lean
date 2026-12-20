@@ -87,29 +87,16 @@ theorem natDegree_eq_and_leadingCoeff_pos_of_topWindow {k e : ℕ} {D : ℕ → 
         0 < (rhs terms P n).coeff (D (n + k)) ∧ S (n + k) (rhs terms P n))
     (n : ℕ) :
     (P n).natDegree = D n ∧ 0 < (P n).leadingCoeff ∧ S n (P n) := by
-  have key : ∀ m,
-      (P m).natDegree ≤ D m ∧ 0 < (P m).coeff (D m) ∧ S m (P m) := by
-    intro m
-    induction m using Nat.strong_induction_on with
-    | ind m ih =>
-        by_cases hm : m < k
-        · exact hbase m hm
-        · obtain ⟨q, rfl⟩ : ∃ q, m = q + k := ⟨m - k, by lia⟩
-          have hprev : ∀ j < k,
-              (P (q + j)).natDegree ≤ D (q + j) ∧
-                0 < (P (q + j)).coeff (D (q + j)) ∧ S (q + j) (P (q + j)) := by
-            exact fun j hj => ih (q + j) (by lia)
-          obtain ⟨hcancel, hpos, hstate⟩ := hstep q hprev
-          rw [hrec q]
-          exact ⟨natDegree_le_of_le_add_of_coeff_window_eq_zero
-            (rhs_natDegree_le_add_of_degreeLaw q hlag (hD q)
-              (fun t ht => hA t ht q) (fun j hj => (hprev j hj).1)) hcancel,
-            hpos, hstate⟩
-  obtain ⟨hle, hpos, hstate⟩ := key n
-  have hdeg : (P n).natDegree = D n :=
-    natDegree_eq_of_le_of_coeff_ne_zero hle hpos.ne'
-  refine ⟨hdeg, ?_, hstate⟩
-  rwa [leadingCoeff, hdeg]
+  have key : ∀ m, (P m).natDegree ≤ D m ∧ 0 < (P m).coeff (D m) ∧ S m (P m) := fun m => by
+    induction m using Nat.strong_induction_on with | _ m ih =>
+    refine if hm : m < k then hbase m hm else ?_
+    obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le' (not_lt.1 hm)
+    obtain ⟨hc, hpos, hs⟩ := hstep q fun j hj => ih (q + j) (by lia)
+    refine hrec q ▸ ⟨natDegree_le_of_le_add_of_coeff_window_eq_zero ?_ hc, hpos, hs⟩
+    exact rhs_natDegree_le_add_of_degreeLaw q hlag (hD q) (hA · · q) fun j hj => (ih _ (by lia)).1
+  obtain ⟨hle, hpos, hs⟩ := key n
+  have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hle hpos.ne'
+  exact ⟨hdeg, by rwa [leadingCoeff, hdeg], hs⟩
 
 /-- Multi-lag cancellation with a finite excess window and a top-two coefficient invariant.
 The ratio may depend on the row index, so the theorem also covers periodic degree laws. -/

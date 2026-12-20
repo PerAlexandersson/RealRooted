@@ -25,41 +25,27 @@ theorem reverseHermiteBasis_derivative_succ_succ
         C ((n : R) + 2) * reverseHermiteBasis (n + 1) +
           C (((n + 2).choose 2 : ℕ) : R) * reverseHermiteBasis n := by
   intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      rw [reverseHermiteBasis_succ_succ]
-      simp only [derivative_mul, derivative_X, one_mul, derivative_add,
-        derivative_C, zero_mul, zero_add]
-      cases n with
-      | zero =>
-          simp [reverseHermiteBasis, map_ofNat]
-          ring
-      | succ n =>
-          rw [ih n (by lia)]
-          cases n with
-          | zero =>
-              simp [reverseHermiteBasis, map_ofNat]
-              ring
-          | succ n =>
-              rw [ih n (by lia)]
-              simp only [reverseHermiteBasis_succ_succ]
-              simp only [Nat.choose_succ_succ, Nat.choose_zero_right,
-                Nat.choose_one_right]
-              push_cast
-              simp only [map_add, map_one, map_natCast, map_ofNat]
-              have hchooseNat : n + 2 * n.choose 2 = n ^ 2 := by
-                rw [Nat.choose_two_right, Nat.mul_comm 2,
-                  Nat.div_two_mul_two_of_even (Nat.even_mul_pred_self n)]
-                cases n with
-                | zero => simp
-                | succ n =>
-                    simp
-                    ring
-              have hchoose := congrArg (fun k : ℕ => (k : R[X])) hchooseNat
-              push_cast at hchoose
-              ring_nf
-              rw [← hchoose]
-              ring
+  induction n using Nat.twoStepInduction with
+  | zero => simp [reverseHermiteBasis, map_ofNat]; ring
+  | one => simp [reverseHermiteBasis, map_ofNat]; ring
+  | more n h0 h1 =>
+    rw [reverseHermiteBasis_succ_succ]
+    simp only [derivative_mul, derivative_X, one_mul, derivative_add, derivative_C, zero_mul,
+      zero_add]
+    rw [h1, h0]
+    simp only [reverseHermiteBasis_succ_succ, Nat.choose_succ_succ, Nat.choose_zero_right,
+      Nat.choose_one_right]
+    push_cast
+    simp only [map_add, map_one, map_natCast, map_ofNat]
+    have hc : ∀ k : ℕ, k + 2 * k.choose 2 = k ^ 2 := fun k => by
+      induction k with
+      | zero => rfl
+      | succ k ih => rw [Nat.choose_succ_succ, Nat.choose_one_right]; lia
+    have hchoose := congrArg (fun k : ℕ => (k : R[X])) (hc n)
+    push_cast at hchoose
+    ring_nf
+    rw [← hchoose]
+    ring
 
 /-- The derivative of a reverse-Hermite basis polynomial in the two preceding
 basis elements. -/

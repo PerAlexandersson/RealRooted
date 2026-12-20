@@ -285,48 +285,23 @@ private lemma binomialCoefficientPerturbation_normalized_eq
       intro j hj
       rw [normalizedPerturbationCoefficient_apply a hj]
 
-private lemma normalizedPerturbationCoefficient_bound
+private theorem normalizedPerturbationCoefficient_bound
     {n : ℕ} {a : ℕ → ℝ} (ha : BinomialPerturbationBound n a) :
     ∑ k ∈ Finset.range n,
         ‖normalizedPerturbationCoefficient n a k‖ ^ 2 / (n.choose k : ℝ) ≤ 1 := by
-  let s := Finset.Icc 1 (n / 2)
-  let e : ℕ → ℕ := fun j ↦ n - 2 * j
-  let t : ℕ → ℝ := fun k ↦
-    ‖normalizedPerturbationCoefficient n a k‖ ^ 2 / (n.choose k : ℝ)
-  have himage : s.image e ⊆ Finset.range n := by
-    intro k hk
-    rcases Finset.mem_image.mp hk with ⟨j, hj, rfl⟩
-    exact Finset.mem_range.mpr (normalized_exponent_lt hj)
-  have hsupport : ∑ k ∈ Finset.range n, t k = ∑ k ∈ s.image e, t k := by
-    symm
-    apply Finset.sum_subset himage
-    intro k hkRange hkImage
-    dsimp [t]
-    rw [normalizedPerturbationCoefficient_eq_zero a hkImage]
-    simp
-  rw [hsupport, Finset.sum_image (normalized_exponent_injective n)]
-  change ∑ j ∈ s,
-      ‖normalizedPerturbationCoefficient n a (e j)‖ ^ 2 /
-        (n.choose (e j) : ℝ) ≤ 1
-  have hterm (j : ℕ) (hj : j ∈ s) :
-      ‖normalizedPerturbationCoefficient n a (e j)‖ ^ 2 /
-          (n.choose (e j) : ℝ) =
-        a j ^ 2 / (16 ^ j * (n.choose (2 * j) : ℝ)) := by
-    have hj' := Finset.mem_Icc.mp hj
-    have htwo : 2 * j ≤ n := by lia
-    rw [normalizedPerturbationCoefficient_apply a hj, Nat.choose_symm htwo]
-    simp only [norm_div, Complex.norm_real, Real.norm_eq_abs, norm_pow,
-      Complex.norm_ofNat]
-    rw [div_pow, sq_abs]
-    have hpow : ((4 : ℝ) ^ j) ^ 2 = 16 ^ j := by
-      calc
-        _ = (4 : ℝ) ^ (j * 2) := (pow_mul (4 : ℝ) j 2).symm
-        _ = (4 : ℝ) ^ (2 * j) := by rw [mul_comm]
-        _ = ((4 : ℝ) ^ 2) ^ j := pow_mul (4 : ℝ) 2 j
-        _ = _ := by norm_num
-    rw [hpow]
-    ring
-  rwa [Finset.sum_congr rfl hterm]
+  have himage : (Finset.Icc 1 (n / 2)).image (fun j ↦ n - 2 * j) ⊆ Finset.range n := by
+    simp only [Finset.image_subset_iff, Finset.mem_range]
+    exact fun j hj ↦ normalized_exponent_lt hj
+  rw [← Finset.sum_subset himage fun k _ hk ↦ by
+      simp [normalizedPerturbationCoefficient_eq_zero a hk],
+    Finset.sum_image (normalized_exponent_injective n)]
+  refine le_of_eq_of_le (Finset.sum_congr rfl fun j hj ↦ ?_) ha
+  have htwo : 2 * j ≤ n := by have := Finset.mem_Icc.mp hj; lia
+  rw [normalizedPerturbationCoefficient_apply a hj, Nat.choose_symm htwo]
+  simp only [norm_div, Complex.norm_real, Real.norm_eq_abs, norm_pow, Complex.norm_ofNat,
+    div_pow, sq_abs]
+  rw [← pow_mul, mul_comm, pow_mul, div_div]
+  norm_num
 
 private lemma joukowski_re_pos {z : ℂ} (hz : 0 < z.re) :
     0 < ((z + z⁻¹) / 2).re := by

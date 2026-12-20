@@ -419,32 +419,18 @@ theorem rootSign_derivativeLag
       HasPosLeadingCoeff F ∧ StrictInterl f F ∧ F.Splits ∧
       HasSimpleRoots F ∧ (∀ r ∈ F.roots, r < 0) ∧
       ∀ k ≤ F.natDegree, 0 < F.coeff k := by
-  classical
-  have hsimple := HasSimpleRoots.of_roots_nodup hf_pos.ne_zero hf_nodup
-  have hder_ne : ∀ r, f.IsRoot r → f.derivative.eval r ≠ 0 :=
-    fun _ hr ↦ hsimple.eval_derivative_ne_zero hr
-  have hsign : ∀ r, f.IsRoot r → F.eval r * f.derivative.eval r < 0 := by
-    intro r hr
-    have hv_term : v.eval r * (f.derivative.eval r) ^ 2 < 0 :=
-      mul_neg_of_neg_of_pos (hv r hr) (sq_pos_iff.mpr (hder_ne r hr))
-    have hsum :
-        ∑ i ∈ s, (w i).eval r * (g i).eval r * f.derivative.eval r ≤ 0 := by
-      apply Finset.sum_nonpos
-      intro i hi
-      rw [mul_assoc]
-      exact mul_nonpos_of_nonpos_of_nonneg (hw i hi r hr)
+  refine rootSign_of_strict_sign_of_coeff_nonneg hf_splits hf_pos hf_degree hf_nodup hf_neg
+    hF_degree hF_zero (fun r hr => ?_) htop
+  have hv_term := mul_neg_of_neg_of_pos (hv r hr) (sq_pos_iff.mpr
+    ((HasSimpleRoots.of_roots_nodup hf_pos.ne_zero hf_nodup).eval_derivative_ne_zero hr))
+  have hsum : ∑ i ∈ s, (w i).eval r * (g i).eval r * f.derivative.eval r ≤ 0 :=
+    Finset.sum_nonpos fun i hi => by
+      rw [mul_assoc]; exact mul_nonpos_of_nonpos_of_nonneg (hw i hi r hr)
         ((hg_interl i hi).eval_mul_eval_derivative_nonneg (hg_pos i hi) hf_pos hr)
-    calc
-      F.eval r * f.derivative.eval r =
-          v.eval r * (f.derivative.eval r) ^ 2 +
-            ∑ i ∈ s, (w i).eval r * (g i).eval r * f.derivative.eval r := by
-        rw [hF, eval_add, eval_add, eval_mul, hr.eq_zero, mul_zero, zero_add,
-          eval_mul, eval_finsetSum, add_mul, Finset.sum_mul]
-        simp only [eval_mul]
-        ring
-      _ < 0 := by linarith
-  exact rootSign_of_strict_sign_of_coeff_nonneg hf_splits hf_pos hf_degree hf_nodup hf_neg
-    hF_degree hF_zero hsign htop
+  have hF' : F.eval r * f.derivative.eval r = v.eval r * (f.derivative.eval r) ^ 2 +
+      ∑ i ∈ s, (w i).eval r * (g i).eval r * f.derivative.eval r := by
+    simp only [hF, eval_add, eval_mul, eval_finsetSum, hr.eq_zero, add_mul, Finset.sum_mul]; ring
+  linarith
 
 /-- The normalized one-lag polynomial
 `((a + b X) f + c X (1 - X) f' - d (1 - X) g) / (a - d)` of the endpoint criterion. -/

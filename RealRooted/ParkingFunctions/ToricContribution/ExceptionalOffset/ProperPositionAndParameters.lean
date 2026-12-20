@@ -133,40 +133,20 @@ private theorem neg_coeff_one_le_of_strictInterl_sameDegree_of_roots_pos
     (hfpos : ∀ r ∈ f.roots, 0 < r) :
     -g.coeff 1 ≤ -f.coeff 1 := by
   rcases hstrictInterl with
-    ⟨hf, hg, ss, rs, hssSorted, hrsSorted, hssRoots, hrsRoots, hshape⟩
+    ⟨hf, hg, ss, rs, _, _, hssRoots, hrsRoots, hshape⟩
   have hssLength : ss.length = f.natDegree := by
     rw [← Multiset.coe_card, hssRoots, Polynomial.splits_iff_card_roots.mp hf.2]
   have hrsLength : rs.length = g.natDegree := by
     rw [← Multiset.coe_card, hrsRoots, Polynomial.splits_iff_card_roots.mp hg.2]
-  have halt : ListAlternates ss rs := by
-    rcases hshape with hinter | halt
-    · exfalso
-      lia
-    · exact halt.2
-  have hcoord : List.Forall₂ (fun x y : ℝ => x ≤ y) ss rs :=
-    listAlternates_forall₂_le halt
-  have hssPos : ∀ x ∈ ss, 0 < x := by
-    intro x hx
-    apply hfpos x
-    rw [← hssRoots]
-    exact Multiset.mem_coe.mpr hx
-  have hsumInv : (rs.map fun x => x⁻¹).sum ≤
-      (ss.map fun x => x⁻¹).sum :=
-    sum_map_inv_le_sum_map_inv_of_forall₂_le hcoord hssPos
-  have hssMap : (↑(ss.map fun x => x⁻¹) : Multiset ℝ) =
-      f.roots.map fun x => x⁻¹ := by
-    simpa using congrArg (Multiset.map fun x : ℝ => x⁻¹) hssRoots
-  have hrsMap : (↑(rs.map fun x => x⁻¹) : Multiset ℝ) =
-      g.roots.map fun x => x⁻¹ := by
-    simpa using congrArg (Multiset.map fun x : ℝ => x⁻¹) hrsRoots
-  have hsumRoots : (g.roots.map fun x => x⁻¹).sum ≤
-      (f.roots.map fun x => x⁻¹).sum := by
-    simpa [← Multiset.sum_coe, hssMap, hrsMap] using hsumInv
-  have hfCoeff := neg_coeff_one_eq_sum_roots_inv
-    hf.2 hfzero hfdegree
-  have hgCoeff := neg_coeff_one_eq_sum_roots_inv
-    hg.2 hgzero (by rw [← hdegree]; exact hfdegree)
-  linarith
+  have hsumInv := sum_map_inv_le_sum_map_inv_of_forall₂_le
+    (listAlternates_forall₂_le (hshape.resolve_left fun _ => by lia).2)
+    (fun x hx => hfpos x (hssRoots ▸ Multiset.mem_coe.mpr hx))
+  have hs : (f.roots.map fun x => x⁻¹).sum = (ss.map fun x => x⁻¹).sum := by
+    rw [← hssRoots]; simp
+  have hr : (g.roots.map fun x => x⁻¹).sum = (rs.map fun x => x⁻¹).sum := by
+    rw [← hrsRoots]; simp
+  linarith [neg_coeff_one_eq_sum_roots_inv hf.2 hfzero hfdegree,
+    neg_coeff_one_eq_sum_roots_inv hg.2 hgzero (hdegree ▸ hfdegree)]
 
 /-- The exceptional Euler-inverse family has a fully real-rooted real pencil. -/
 theorem exceptionalEulerInverse_allComboRealRooted
