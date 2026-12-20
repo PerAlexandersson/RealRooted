@@ -129,34 +129,20 @@ theorem sum_abs_coeff_mul_pow_erase_lt_of_logConcave {p : ℝ[X]} {N : ℕ}
     (hlower : (p.coeff (j - 1) * s ^ (j - 1)) / (p.coeff j * s ^ j) < 1 / 3) :
     ∑ i ∈ (range (N + 1)).erase j, |p.coeff i| * s ^ i < |p.coeff j| * s ^ j := by
   classical
-  set t : ℕ → ℝ := fun i => p.coeff i * s ^ i with ht
-  have hpositive_t : ∀ i, i < N + 1 → 0 < t i := by
-    intro i hi
-    rw [ht]
-    exact mul_pos (hpositive i (by lia)) (by positivity)
-  have hlog_concave_t : ∀ i, i + 2 < N + 1 → t i * t (i + 2) ≤ (t (i + 1)) ^ 2 := by
-    intro i hi
-    have hlocal := hlog_concave (i + 1) (by lia) (by lia)
-    have hsub : i + 1 - 1 = i := by lia
-    rw [hsub] at hlocal
-    have hsquare : (0 : ℝ) ≤ (s ^ (i + 1)) ^ 2 := by positivity
-    calc
-      t i * t (i + 2) = (p.coeff i * p.coeff (i + 2)) * (s ^ (i + 1)) ^ 2 := by
-        rw [ht]
-        simp only
-        ring
-      _ ≤ (p.coeff (i + 1)) ^ 2 * (s ^ (i + 1)) ^ 2 :=
-          mul_le_mul_of_nonneg_right hlocal hsquare
-      _ = (t (i + 1)) ^ 2 := by
-        rw [ht]
-        simp only
-        ring
-  have hdominates := sum_erase_lt hpositive_t hlog_concave_t hj (by lia) hupper hlower
-  have habs : ∀ i ∈ (range (N + 1)).erase j, |p.coeff i| * s ^ i = t i := by
-    intro i hi
-    have hindex : i < N + 1 := Finset.mem_range.mp (Finset.mem_of_mem_erase hi)
-    rw [abs_of_pos (hpositive i (by lia)), ht]
-  rwa [Finset.sum_congr rfl habs, abs_of_pos (hpositive j (by lia))]
+  have habs : ∀ i, i < N + 1 → |p.coeff i| * s ^ i = p.coeff i * s ^ i := fun i hi => by
+    rw [abs_of_pos (hpositive i (by lia))]
+  rw [Finset.sum_congr rfl fun i hi => habs i (Finset.mem_range.mp (Finset.mem_of_mem_erase hi)),
+    habs j (by lia)]
+  refine sum_erase_lt (t := fun i => p.coeff i * s ^ i)
+    (fun i hi => mul_pos (hpositive i (by lia)) (by positivity)) (fun i hi => ?_) hj (by lia)
+    hupper hlower
+  have hlocal := hlog_concave (i + 1) (by lia) (by lia)
+  rw [Nat.add_sub_cancel] at hlocal
+  calc p.coeff i * s ^ i * (p.coeff (i + 2) * s ^ (i + 2))
+      = (p.coeff i * p.coeff (i + 2)) * (s ^ (i + 1)) ^ 2 := by ring
+    _ ≤ (p.coeff (i + 1)) ^ 2 * (s ^ (i + 1)) ^ 2 :=
+      mul_le_mul_of_nonneg_right hlocal (sq_nonneg _)
+    _ = (p.coeff (i + 1) * s ^ (i + 1)) ^ 2 := by ring
 
 /-- A polynomial with positive log-concave coefficients has no negative root at
 a point whose two adjacent coefficient terms are each below one third of the

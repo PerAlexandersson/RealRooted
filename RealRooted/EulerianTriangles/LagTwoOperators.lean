@@ -161,36 +161,26 @@ theorem HasNonnegCoeffs.lagTwoEulerCore_nonneg {d : ℕ} {p : ℝ[X]}
 private theorem simpleNegRooted_thetaPlusOne {d : ℕ} {p : ℝ[X]}
     (hp : SimpleNegRooted p d) :
     SimpleNegRooted (thetaPlusOne p) d := by
-  have hpf : IsPFPolynomial p :=
-    IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits
   have hthetaPF : IsPFPolynomial (thetaPlusOne p) :=
-    thetaPlusOne_preserves_pf hpf
-  have hdegree : (thetaPlusOne p).natDegree = d := by
-    apply natDegree_eq_of_le_of_coeff_ne_zero
-    · exact (natDegree_thetaPlusOne_le p).trans_eq hp.natDegree_eq
-    · rw [coeff_thetaPlusOne]
-      have htop : p.coeff d ≠ 0 := by
-        rw [← hp.natDegree_eq, coeff_natDegree]
-        exact leadingCoeff_ne_zero.mpr hp.pos.ne_zero
-      exact mul_ne_zero (by positivity) htop
-  have hXpSimple : HasSimpleRoots (X * p) := by
-    apply hp.simple.X_mul
-    intro hroot
-    rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero] at hroot
-    exact hp.coeff_zero_pos.ne' hroot
+    thetaPlusOne_preserves_pf (IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits)
+  have hdegree : (thetaPlusOne p).natDegree = d :=
+    natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_thetaPlusOne_le p).trans_eq hp.natDegree_eq) (by
+      rw [coeff_thetaPlusOne, ← hp.natDegree_eq, coeff_natDegree]
+      exact mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hp.pos.ne_zero))
+  have hXpSimple : HasSimpleRoots (X * p) :=
+    hp.simple.X_mul fun hroot => hp.coeff_zero_pos.ne' (by
+      rwa [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero] at hroot)
   have hder : StrictInterl (thetaPlusOne p) (X * p) := by
     rw [thetaPlusOne_eq_derivative_X_mul]
     apply (derivative_interlaces_of_natDegree_ne_zero
       (Splits.X.mul hp.splits) ?_).toStrictInterl
     rw [natDegree_mul X_ne_zero hp.pos.ne_zero, natDegree_X, hp.natDegree_eq]
     lia
-  have hno : ∀ r, ¬ ((thetaPlusOne p).IsRoot r ∧ (X * p).IsRoot r) := by
-    intro r hr
-    have hne := hXpSimple.eval_derivative_ne_zero hr.2
-    rw [← thetaPlusOne_eq_derivative_X_mul] at hne
-    exact hne hr.1.eq_zero
   have hsimple : HasSimpleRoots (thetaPlusOne p) :=
-    (hder.hasSimpleRoots_of_no_common_root hno).1
+    (hder.hasSimpleRoots_of_no_common_root fun r hr => by
+      have hne := hXpSimple.eval_derivative_ne_zero hr.2
+      rw [← thetaPlusOne_eq_derivative_X_mul] at hne
+      exact hne hr.1.eq_zero).1
   refine ⟨hdegree,
     hthetaPF.hasNonnegCoeffs.pos_leadingCoeff hsimple.ne_zero,
     hthetaPF.hasNonnegCoeffs, ?_, hder.1.2, hsimple⟩

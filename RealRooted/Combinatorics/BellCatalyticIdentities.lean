@@ -164,39 +164,27 @@ theorem thresholdBell_natDegree {j : ℕ} (hj : 2 ≤ j) (n : ℕ) :
     (thresholdBell j n).natDegree = n / j := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      by_cases hn : n < j
-      · rw [thresholdBell_eq_C_bellSmall hj hn, natDegree_C, Nat.div_eq_of_lt hn]
-      · obtain ⟨m, rfl⟩ : ∃ m, n = m + j := ⟨n - j, by lia⟩
-        have hm : (thresholdBell j m).natDegree = m / j := ih m (by lia)
-        have hle : (thresholdBell j (m + j)).derivative.natDegree ≤ m / j := by
-          rw [thresholdBell_derivative_add hj]
-          apply natDegree_sum_le_of_forall_le
-          intro r _
-          exact (natDegree_C_mul_le _ _).trans
-            ((ih (m - r) (by lia)).le.trans (Nat.div_le_div_right (Nat.sub_le m r)))
-        have hpos : 0 < (thresholdBell j (m + j)).derivative.coeff (m / j) := by
-          rw [thresholdBell_derivative_add hj, finsetSum_coeff]
-          have hfirst : 0 < (C ((m + j).choose (j + 0) : ℝ) *
-              thresholdBell j (m - 0)).coeff (m / j) := by
-            rw [coeff_C_mul, Nat.add_zero, Nat.sub_zero, ← hm, coeff_natDegree]
-            exact mul_pos (by exact_mod_cast Nat.choose_pos (by lia))
-              ((thresholdBell_hasNonnegCoeffs j m).pos_leadingCoeff
-                (thresholdBell_ne_zero hj m))
-          exact hfirst.trans_le (single_le_sum
-            (fun r _ => (hasNonnegCoeffs_C_mul
-              (a := ((m + j).choose (j + r) : ℝ)) (by positivity)
-              (thresholdBell_hasNonnegCoeffs j (m - r))) (m / j))
-            (mem_range.mpr (by lia) : 0 ∈ range (m + 1)))
-        have hder0 : (thresholdBell j (m + j)).derivative ≠ 0 := by
-          intro hz
-          rw [hz, coeff_zero] at hpos
-          exact (lt_irrefl 0) hpos
-        have hdeg : (thresholdBell j (m + j)).derivative.natDegree = m / j :=
-          le_antisymm hle (le_natDegree_of_ne_zero hpos.ne')
-        have hn0 := derivative_ne_zero.mp hder0
-        rw [Polynomial.natDegree_derivative] at hdeg
-        rw [Nat.add_div_right m (by lia)]
-        lia
+    by_cases hn : n < j
+    · rw [thresholdBell_eq_C_bellSmall hj hn, natDegree_C, Nat.div_eq_of_lt hn]
+    · obtain ⟨m, rfl⟩ : ∃ m, n = m + j := ⟨n - j, by lia⟩
+      have hle : (thresholdBell j (m + j)).derivative.natDegree ≤ m / j := by
+        rw [thresholdBell_derivative_add hj]
+        refine natDegree_sum_le_of_forall_le _ _ fun r _ => (natDegree_C_mul_le _ _).trans
+          ((ih (m - r) (by lia)).le.trans (Nat.div_le_div_right (Nat.sub_le m r)))
+      have hpos : 0 < (thresholdBell j (m + j)).derivative.coeff (m / j) := by
+        rw [thresholdBell_derivative_add hj, finsetSum_coeff]
+        refine lt_of_lt_of_le ?_ (single_le_sum (f := fun r => (C ((m + j).choose (j + r) : ℝ) *
+            thresholdBell j (m - r)).coeff (m / j))
+          (fun r _ => (hasNonnegCoeffs_C_mul (a := ((m + j).choose (j + r) : ℝ)) (by positivity)
+            (thresholdBell_hasNonnegCoeffs j (m - r))) (m / j))
+          (mem_range.mpr (by lia) : 0 ∈ range (m + 1)))
+        rw [coeff_C_mul, Nat.add_zero, Nat.sub_zero, ← ih m (by lia), coeff_natDegree]
+        exact mul_pos (by exact_mod_cast Nat.choose_pos (by lia))
+          ((thresholdBell_hasNonnegCoeffs j m).pos_leadingCoeff (thresholdBell_ne_zero hj m))
+      rw [natDegree_derivative] at hle
+      rw [coeff_derivative] at hpos
+      rw [Nat.add_div_right m (by lia)]
+      exact natDegree_eq_of_le_of_coeff_ne_zero (by lia) (left_ne_zero_of_mul hpos.ne')
 
 /-- Differentiation is nonzero as soon as one large block fits. -/
 theorem thresholdBell_derivative_ne_zero {j k : ℕ} (hj : 2 ≤ j) (hk : j ≤ k) :
