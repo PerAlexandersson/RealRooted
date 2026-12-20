@@ -130,25 +130,14 @@ private theorem diagonal_applyNegDifferential_polarization_term
           Polynomial.X ^ (d - i - j)
       else 0 := by
   by_cases hij : i + j ≤ d
-  · rw [ite_eq_left hij, diagonal_applyNegDifferential_term d i j hij]
-    have hgamma :
-        (finiteFreeAdditiveConvolutionGamma d i j : ℂ) =
-          ((i + j).choose j : ℂ) * (d.choose (d - i - j) : ℂ) /
-            ((d.choose i : ℂ) * (d.choose j : ℂ)) := by
-      rw [finiteFreeAdditiveConvolutionGamma_eq_choose_ratio d i j hij]
-      have hchoose : d.choose (i + j) = d.choose (d - i - j) := by
-        simpa only [Nat.sub_sub] using (Nat.choose_symm hij).symm
-      rw [hchoose]
-      simp only [Complex.ofReal_div, Complex.ofReal_mul,
-        Complex.ofReal_natCast]
-    rw [hgamma]
+  · rw [ite_eq_left hij, diagonal_applyNegDifferential_term d i j hij, Nat.sub_sub,
+      finiteFreeAdditiveConvolutionGamma_eq_choose_ratio d i j hij, Nat.choose_symm hij]
+    push_cast
     congr 1
-    ring_nf
-  · rw [ite_eq_right hij]
-    have hijd : ¬ i ≤ d - j := by exact fun h => hij ((Nat.le_sub_iff_add_le hj).mp h)
-    rw [applyNegDifferential_C_mul_left,
-      applyNegDifferential_C_mul_right,
-      applyNegDifferential_esymm i (d - j), ite_eq_right hijd]
+    ring
+  · rw [ite_eq_right hij, applyNegDifferential_C_mul_left, applyNegDifferential_C_mul_right,
+      applyNegDifferential_esymm i (d - j),
+      ite_eq_right fun h => hij ((Nat.le_sub_iff_add_le hj).mp h)]
     simp
 
 /- The square sum of polarized terms restricts to the convolution triangle. -/

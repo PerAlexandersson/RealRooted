@@ -49,26 +49,16 @@ private theorem det_coeff_invOfUnit (p : R[X]) (hp : p.coeff 0 = 1) (n : ℕ) :
   have hsuper (i : ℕ) : A i (i + 1) = -1 := by simp [A, hp]
   have hv (i : ℕ) : ∑ j ∈ Finset.range (i + 2), A i j * v j = 0 := by
     have h := congrArg (PowerSeries.coeff (i + 1))
-      (PowerSeries.invOfUnit_mul (p : PowerSeries R) 1
-        (by simpa only [Polynomial.constantCoeff_coe, Units.val_one] using hp))
+      (PowerSeries.invOfUnit_mul (p : PowerSeries R) 1 (by simpa using hp))
     rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
     simp only [Polynomial.coeff_coe, PowerSeries.coeff_one, Nat.add_eq_zero_iff,
       one_ne_zero, and_false, ite_false] at h
-    calc
-      _ = -(∑ j ∈ Finset.range (i + 2), v j * p.coeff (i + 1 - j)) := by
-        rw [← Finset.sum_neg_distrib]
-        apply Finset.sum_congr rfl
-        intro j hj
-        have hj' : j ≤ i + 1 := by
-          have := Finset.mem_range.mp hj
-          lia
-        simp only [A, ite_eq_left hj', neg_mul, mul_comm]
-      _ = 0 := by simpa only [v, Nat.succ_eq_add_one, Nat.add_assoc, Nat.reduceAdd, neg_zero]
-        using congrArg Neg.neg h
-  cases n with
-  | zero => simpa only [Matrix.det_isEmpty] using hzero.symm
-  | succ n =>
-    have hd := Matrix.det_eq_superdiagonal_prod_mul_of_mulVec_eq_single
+    rw [← neg_eq_zero, ← h, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    simp [A, v, Nat.le_of_lt_succ (Finset.mem_range.mp hj), mul_comm]
+  rcases n with _ | n
+  · simpa only [Matrix.det_isEmpty] using hzero.symm
+  · have hd := Matrix.det_eq_superdiagonal_prod_mul_of_mulVec_eq_single
       (A.submatrix (Fin.val : Fin (n + 1) → ℕ) Fin.val)
       (fun i j hij => hA i.val j.val hij) (fun j => v j.val) hzero _
       (Matrix.leading_mulVec_eq_single_of_sum_eq_zero A v hA hv n)

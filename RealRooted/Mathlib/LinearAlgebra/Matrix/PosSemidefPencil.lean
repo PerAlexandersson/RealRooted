@@ -286,7 +286,7 @@ private lemma diag_sq_form {n : ℕ} (d w : Fin n → ℝ) :
   simp only [dotProduct, mulVec_diagonal]
   exact Finset.sum_congr rfl fun k _ => by ring
 
-private lemma dual_PD {n : ℕ} (H₀ H₁ H₂ Y₀ Y₁ Y₂ : Matrix (Fin n) (Fin n) ℝ)
+private theorem dual_PD {n : ℕ} (H₀ H₁ H₂ Y₀ Y₁ Y₂ : Matrix (Fin n) (Fin n) ℝ)
     (hP : ∀ t : ℝ, 0 ≤ t →
       ∀ x, 0 ≤ x ⬝ᵥ ((H₀ + t • H₁ + t ^ 2 • H₂) *ᵥ x))
     (hH2 : H₂.PosSemidef) (hY0 : Y₀.PosDef) (hY1 : Y₁.PosSemidef) (hY2 : Y₂.IsHermitian)
@@ -294,36 +294,26 @@ private lemma dual_PD {n : ℕ} (H₀ H₁ H₂ Y₀ Y₁ Y₂ : Matrix (Fin n) 
       0 ≤ x ⬝ᵥ (Y₀ *ᵥ x) + 2 * (x ⬝ᵥ (Y₁ *ᵥ y)) + y ⬝ᵥ (Y₂ *ᵥ y)) :
     0 ≤ pair Y₀ H₀ + pair Y₁ H₁ + pair Y₂ H₂ := by
   obtain ⟨V, Vi, d, hVVi, hViV, h0, h1⟩ := simul_diag Y₀ Y₁ hY0 hY1.1
-  have hd : ∀ k, 0 ≤ d k := diag_nonneg_gen Y₁ V Vi d hViV h1 (psd_quad hY1)
+  have e0 : Y₀ = V * diagonal (fun _ => 1) * Vᵀ := by rw [diagonal_one, mul_one, h0]
   set D2 := V * diagonal (fun k => d k ^ 2) * Vᵀ with hD2
   have hR2 : (Y₂ - D2).PosSemidef := by
-    apply PosSemidef.of_dotProduct_mulVec_nonneg
-    · have : (Y₂ - D2)ᵀ = Y₂ - D2 := by
-        simp [hD2, transpose_sub, transpose_mul, herm_T hY2, mul_assoc]
-      simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using this
-    · intro y
-      rw [star_trivial]
+    refine PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun y => ?_
+    · simp [IsHermitian, conjTranspose_eq_transpose_of_trivial, hD2, transpose_sub,
+        transpose_mul, herm_T hY2, mul_assoc]
+    · rw [star_trivial]
       set w := Vᵀ *ᵥ y
       have h := hq (-(Viᵀ *ᵥ (diagonal d *ᵥ w))) y
       have e : Vᵀ *ᵥ (-(Viᵀ *ᵥ (diagonal d *ᵥ w))) = -(diagonal d *ᵥ w) := by
         rw [mulVec_neg, mulVec_mulVec, ← transpose_mul, hViV, transpose_one, one_mulVec]
-      have e0 : Y₀ = V * 1 * Vᵀ := by rw [mul_one, h0]
       rw [e0, conj_form, e, h1, conj_form, e] at h
       rw [sub_mulVec, dotProduct_sub, hD2, conj_form, diag_sq_form]
-      simp only [one_mulVec, neg_dotProduct, dotProduct_neg] at h
+      simp only [diagonal_one, one_mulVec, neg_dotProduct, dotProduct_neg] at h
       linarith
-  have e0 : Y₀ = V * diagonal (fun _ => 1) * Vᵀ := by rw [diagonal_one, mul_one, h0]
-  have eY2 : Y₂ = D2 + (Y₂ - D2) := by abel
-  rw [eY2, pair_add, e0, h1, hD2, pair_conj_diag, pair_conj_diag, pair_conj_diag]
-  have key : 0 ≤ ∑ k,
-      ((fun _ => (1 : ℝ)) k * ((fun i => V i k) ⬝ᵥ (H₀ *ᵥ fun i => V i k)) +
-      d k * ((fun i => V i k) ⬝ᵥ (H₁ *ᵥ fun i => V i k)) +
-      d k ^ 2 * ((fun i => V i k) ⬝ᵥ (H₂ *ᵥ fun i => V i k))) := by
-    refine Finset.sum_nonneg fun k _ => ?_
-    have := hP (d k) (hd k) (fun i => V i k)
-    simpa [add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul] using this
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at key
-  linarith [pair_psd_nonneg _ _ hR2 hH2]
+  rw [show Y₂ = D2 + (Y₂ - D2) by abel, pair_add, e0, h1, hD2, pair_conj_diag, pair_conj_diag,
+    pair_conj_diag, ← add_assoc, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine add_nonneg (Finset.sum_nonneg fun k _ => ?_) (pair_psd_nonneg _ _ hR2 hH2)
+  simpa [add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul] using
+    hP (d k) (diag_nonneg_gen Y₁ V Vi d hViV h1 (psd_quad hY1) k) (fun i => V i k)
 
 private theorem dual {n : ℕ} (H₀ H₁ H₂ Y₀ Y₁ Y₂ : Matrix (Fin n) (Fin n) ℝ)
     (hP : ∀ t : ℝ, 0 ≤ t →

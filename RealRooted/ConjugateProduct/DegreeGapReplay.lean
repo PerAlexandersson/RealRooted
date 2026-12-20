@@ -43,36 +43,24 @@ theorem exists_distinct_dominant_of_root_outside {p : ℝ[X]} {r : ℝ}
         z ≠ w ∧ ‖z‖ = ‖w‖ ∧
           ∀ v ∈ (p.map Complex.ofRealHom).roots, ‖v‖ ≤ ‖z‖ := by
   obtain ⟨u, hu, hur⟩ := hout
-  have hp := ne_zero_of_mem_roots hu
-  have hd : (p.map Complex.ofRealHom).natDegree ≠ 0 := by
-    have hcard := Multiset.card_pos_iff_exists_mem.mpr ⟨u, hu⟩
-    rw [← (IsAlgClosed.splits (p.map Complex.ofRealHom)).natDegree_eq_card_roots] at hcard
-    exact hcard.ne'
+  have hd : (p.map Complex.ofRealHom).natDegree ≠ 0 := fun h => by
+    rw [eq_C_of_natDegree_eq_zero h, roots_C] at hu; simp at hu
   obtain ⟨z, hz, hzn⟩ := exists_norm_eq_rootRadius hd
   have hzout : r < ‖z‖ := hur.trans_le (hzn ▸ norm_le_rootRadius hu)
-  have hzim : z.im ≠ 0 := by
-    intro hi
-    have he : (z.re : ℂ) = z := Complex.ext (by simp) (by simp [hi])
-    have hr : p.IsRoot z.re := by
-      have hh := (isRoot_of_mem_roots hz).eq_zero
-      rw [← he] at hh
-      change (p.map Complex.ofRealHom).eval (Complex.ofRealHom z.re) = 0 at hh
-      rw [eval_map_apply] at hh
-      exact Complex.ofRealHom.injective hh
-    have hbound := hreal z.re hr
-    rw [← he, Complex.norm_real, Real.norm_eq_abs] at hzout
-    exact (not_lt_of_ge hbound) hzout
+  have hzim : z.im ≠ 0 := fun hi => by
+    obtain ⟨t, rfl⟩ : ∃ t : ℝ, (t : ℂ) = z := ⟨z.re, Complex.ext (by simp) (by simp [hi])⟩
+    have hh := (isRoot_of_mem_roots hz).eq_zero
+    change (p.map Complex.ofRealHom).eval (Complex.ofRealHom t) = 0 at hh
+    rw [eval_map_apply] at hh
+    rw [Complex.norm_real, Real.norm_eq_abs] at hzout
+    exact (not_lt_of_ge (hreal t (Complex.ofRealHom.injective hh))) hzout
   have hconj : conj z ∈ (p.map Complex.ofRealHom).roots := by
-    apply (mem_roots hp).mpr
-    have he : (p.map Complex.ofRealHom).eval (conj z) =
-        conj ((p.map Complex.ofRealHom).eval z) := by
-      change (p.map (algebraMap ℝ ℂ)).eval (conj z) =
-        conj ((p.map (algebraMap ℝ ℂ)).eval z)
-      simpa only [eval_map_algebraMap] using aeval_conj p z
-    rw [IsRoot, he, (isRoot_of_mem_roots hz).eq_zero, map_zero]
-  refine ⟨z, hz, conj z, hconj, ?_, (Complex.norm_conj z).symm, ?_⟩
-  · exact fun he => hzim (Complex.conj_eq_iff_im.mp he.symm)
-  · exact fun v hv => hzn ▸ norm_le_rootRadius hv
+    refine (mem_roots (ne_zero_of_mem_roots hu)).mpr ?_
+    have he := aeval_conj p z
+    simp only [← eval_map_algebraMap] at he
+    exact he.trans ((congrArg conj (isRoot_of_mem_roots hz).eq_zero).trans (map_zero _))
+  exact ⟨z, hz, conj z, hconj, fun he => hzim (Complex.conj_eq_iff_im.mp he.symm),
+    (Complex.norm_conj z).symm, fun v hv => hzn ▸ norm_le_rootRadius hv⟩
 
 /-- The two outer conjugate roots refute unique simple dominance. -/
 theorem not_hasUniqueSimpleDominantRoot_of_root_outside {p : ℝ[X]} {r : ℝ}

@@ -426,36 +426,15 @@ private theorem derivative_sub_ratio_root_weight_nonneg {p g : ℝ[X]}
     ∀ r ∈ g.roots.toFinset,
       0 ≤ 1 - (g.leadingCoeff / p.leadingCoeff) *
         (p.eval r / g.derivative.eval r) := by
-  let beta : ℝ := g.leadingCoeff / p.leadingCoeff
-  have hbeta_pos : 0 < beta := by
-    dsimp [beta]
-    exact div_pos hg_pos hp_pos
-  have hres_nonneg : ∀ r ∈ g.roots,
-      0 ≤ p.eval r / g.derivative.eval r := by
-    intro r hr
-    exact residue_nonneg_of_right_nodup hpg hg_pos hp_pos
-      hg_simple.roots_nodup r hr
-  have hsum :
-      ∑ r ∈ g.roots.toFinset, p.eval r / g.derivative.eval r = 1 / beta := by
-    rw [leadingCoeffRatio_eq_sum_residues hpg.2.1.2 hg_simple.roots_nodup hdeg]
-    dsimp [beta]
-    field_simp [hp_pos.ne', hg_pos.ne']
   intro r hr
-  have hrm : r ∈ g.roots := Multiset.mem_toFinset.mp hr
-  have hle : p.eval r / g.derivative.eval r ≤
-      ∑ s ∈ g.roots.toFinset, p.eval s / g.derivative.eval s := by
-    apply Finset.single_le_sum
-      (f := fun s ↦ p.eval s / g.derivative.eval s)
-      (s := g.roots.toFinset)
-    · exact fun s hs => hres_nonneg s (Multiset.mem_toFinset.mp hs)
-    · exact hr
-  have hone : beta *
-      (∑ s ∈ g.roots.toFinset,
-        p.eval s / g.derivative.eval s) = 1 := by
-    rw [hsum]
-    field_simp [hbeta_pos.ne']
-  dsimp [beta] at hone ⊢
-  nlinarith
+  have hle := Finset.single_le_sum (f := fun s ↦ p.eval s / g.derivative.eval s)
+    (fun s hs => residue_nonneg_of_right_nodup hpg hg_pos hp_pos hg_simple.roots_nodup s
+      (Multiset.mem_toFinset.mp hs)) hr
+  rw [leadingCoeffRatio_eq_sum_residues hpg.2.1.2 hg_simple.roots_nodup hdeg] at hle
+  have h1 := mul_le_mul_of_nonneg_left hle (div_pos hg_pos hp_pos).le
+  have h2 : g.leadingCoeff / p.leadingCoeff * (p.leadingCoeff / g.leadingCoeff) = 1 := by
+    field_simp [hp_pos.ne', hg_pos.ne']
+  linarith
 
 /-- Lagrange expansion of the derivative-minus-interlacer polynomial in the
 root-deletion cofactor basis. -/
@@ -568,36 +547,18 @@ theorem derivative_sub_leadingCoeffRatio_degree_leadingCoeff {p g : ℝ[X]}
     h.natDegree = p.natDegree ∧
       h.leadingCoeff = (p.natDegree : ℝ) * g.leadingCoeff := by
   dsimp
-  let beta := g.leadingCoeff / p.leadingCoeff
-  let h := g.derivative - C beta * p
-  have hcoeff : h.coeff p.natDegree =
+  have hcoeff : (g.derivative - C (g.leadingCoeff / p.leadingCoeff) * p).coeff p.natDegree =
       (p.natDegree : ℝ) * g.leadingCoeff := by
-    dsimp [h]
-    rw [coeff_derivative, coeff_C_mul]
-    have hgcoeff : g.coeff (p.natDegree + 1) = g.leadingCoeff := by
-      rw [← hdeg]
-      rfl
-    rw [hgcoeff, show p.coeff p.natDegree = p.leadingCoeff by rfl]
-    change (g.leadingCoeff * ((p.natDegree : ℝ) + 1) -
-      beta * p.leadingCoeff) = (p.natDegree : ℝ) * g.leadingCoeff
-    dsimp [beta]
-    field_simp [hp_pos.ne']
+    rw [coeff_sub, coeff_derivative, coeff_C_mul, ← hdeg, coeff_natDegree, coeff_natDegree,
+      div_mul_cancel₀ _ hp_pos.ne']
     ring
-  have hcoeff_ne : h.coeff p.natDegree ≠ 0 := by
-    rw [hcoeff]
-    exact mul_ne_zero (Nat.cast_ne_zero.mpr (by lia)) hg_pos.ne'
-  have hlower : p.natDegree ≤ h.natDegree :=
-    le_natDegree_of_ne_zero hcoeff_ne
-  have hderdeg : g.derivative.natDegree ≤ p.natDegree := by
-    rw [g.natDegree_derivative, hdeg]
+  have hder : g.derivative.natDegree ≤ p.natDegree := by
+    rw [natDegree_derivative, hdeg]
     lia
-  have hscaleddeg : (C beta * p).natDegree ≤ p.natDegree :=
-    natDegree_C_mul_le beta p
-  have hupper : h.natDegree ≤ p.natDegree := by
-    simpa [h] using natDegree_sub_le_of_le hderdeg hscaleddeg
-  have hnat : h.natDegree = p.natDegree := le_antisymm hupper hlower
-  refine ⟨hnat, ?_⟩
-  rwa [leadingCoeff, hnat]
+  have hnat := natDegree_eq_of_le_of_coeff_ne_zero
+    ((natDegree_sub_le_of_le hder (natDegree_C_mul_le _ p)).trans_eq (max_self _))
+    (by rw [hcoeff]; exact mul_ne_zero (Nat.cast_ne_zero.mpr (by lia)) hg_pos.ne')
+  exact ⟨hnat, by rw [leadingCoeff, hnat, hcoeff]⟩
 
 /-! ## Repeated-root closure -/
 

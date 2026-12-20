@@ -543,36 +543,19 @@ private theorem coeff_succ_exp_subst_translationLahSubstitutionSeries
       (X + C (b * n)) * PowerSeries.coeff n F +
         C b * X * (PowerSeries.coeff n F).derivative := by
   dsimp only
-  let B := translationLahSubstitutionSeries b
-  let F := (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C)
   have hode := derivative_exp_subst_translationLahSubstitutionSeries b
-  change PowerSeries.derivative F = _ at hode
-  rw [show PowerSeries.C (C b) * PowerSeries.X * PowerSeries.derivative F =
-      PowerSeries.C (C b) *
-        (PowerSeries.X * PowerSeries.derivative F) by ring] at hode
-  rw [show PowerSeries.C (C b * X) =
-      PowerSeries.C (C b) * PowerSeries.C X by
-    rw [map_mul]] at hode
-  rw [show PowerSeries.C (C b) * PowerSeries.C X * (B.map C * F) =
-      PowerSeries.C (C b) *
-        (PowerSeries.C X * (B.map C * F)) by ring] at hode
-  have hcoeff := congrArg (PowerSeries.coeff n) hode
-  dsimp only [F, B] at hcoeff
   have hpoly := coeff_mul_exp_subst_translationLahSubstitutionSeries b n
-  change PowerSeries.coeff n (B.map C * F) = _ at hpoly
+  dsimp only at hode hpoly
+  have hcoeff := congrArg (PowerSeries.coeff n) hode
+  simp only [map_add, map_mul, mul_assoc, PowerSeries.coeff_C_mul, hpoly] at hcoeff
   cases n with
   | zero =>
-      simp only [map_add, PowerSeries.coeff_C_mul] at hcoeff
-      rw [hpoly] at hcoeff
-      simp [PowerSeries.coeff_derivative] at hcoeff ⊢
-      simpa only [mul_assoc] using hcoeff
+    simp [PowerSeries.coeff_derivative] at hcoeff ⊢
+    simpa only [mul_assoc] using hcoeff
   | succ n =>
-      simp only [map_add, PowerSeries.coeff_C_mul] at hcoeff
-      rw [hpoly] at hcoeff
-      simp [PowerSeries.coeff_derivative,
-        PowerSeries.coeff_succ_X_mul] at hcoeff ⊢
-      ring_nf at hcoeff ⊢
-      exact hcoeff
+    simp [PowerSeries.coeff_derivative, PowerSeries.coeff_succ_X_mul] at hcoeff ⊢
+    ring_nf at hcoeff ⊢
+    exact hcoeff
 
 private theorem raySemigroupBasis_lah_eq_coeff (b : ℝ) (n : ℕ) :
     let B := translationLahSubstitutionSeries b

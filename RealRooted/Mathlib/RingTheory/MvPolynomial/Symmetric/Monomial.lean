@@ -121,37 +121,18 @@ theorem coeff_msymm [Fintype σ] [DecidableEq σ]
       if Nat.Partition.ofSym
         (⟨Finsupp.toMultiset d, Finsupp.card_toMultiset d |>.trans hd⟩ : Sym σ n) = mu
       then 1 else 0 := by
-  let s : Sym σ n :=
-    ⟨Finsupp.toMultiset d, Finsupp.card_toMultiset d |>.trans hd⟩
-  change (msymm σ R mu).coeff d =
-    if Nat.Partition.ofSym s = mu then 1 else 0
+  let s : Sym σ n := ⟨Finsupp.toMultiset d, Finsupp.card_toMultiset d |>.trans hd⟩
+  change (msymm σ R mu).coeff d = if Nat.Partition.ofSym s = mu then 1 else 0
+  have hiff (t : Sym σ n) : Multiset.toFinsupp t.1 = d ↔ t = s := by
+    rw [Multiset.toFinsupp_eq_iff, ← Sym.coe_inj]
+    rfl
   rw [msymm, coeff_sum]
-  simp_rw [prod_map_X_eq_monomial_toFinsupp, coeff_monomial]
-  by_cases hs : Nat.Partition.ofSym s = mu
-  · simp only [hs, reduceIte]
-    let smu : {a : Sym σ n // Nat.Partition.ofSym a = mu} := ⟨s, hs⟩
-    rw [Fintype.sum_eq_single smu]
-    · simp [smu, s]
-    · intro t hts
-      simp only [ite_eq_right_iff]
-      intro heq
-      have ht : t = smu := by
-        apply Subtype.ext
-        apply Sym.ext
-        simpa [smu, s] using Multiset.toFinsupp_eq_iff.mp heq
-      exact (hts ht).elim
-  · simp only [hs, reduceIte]
-    apply Finset.sum_eq_zero
-    intro t _
-    simp only [ite_eq_right_iff]
-    intro heq
-    have ht : (t : Sym σ n) = s := by
-      apply Sym.ext
-      simpa [s] using Multiset.toFinsupp_eq_iff.mp heq
-    have : Nat.Partition.ofSym s = mu := by
-      rw [← ht]
-      exact t.2
-    exact (hs this).elim
+  simp_rw [prod_map_X_eq_monomial_toFinsupp, coeff_monomial, hiff]
+  split_ifs with hs
+  · rw [Fintype.sum_eq_single ⟨s, hs⟩ fun t ht =>
+      ite_eq_right_iff.mpr fun h => (ht (Subtype.ext h)).elim]
+    simp
+  · exact Finset.sum_eq_zero fun t _ => ite_eq_right_iff.mpr fun h => (hs (h ▸ t.2)).elim
 
 /-- A monomial symmetric polynomial is homogeneous of the size of its
 indexing partition. -/

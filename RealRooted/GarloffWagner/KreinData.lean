@@ -300,34 +300,20 @@ theorem exists_kreinSummand_factor_of_isRoot {g : ℝ[X]} (hg0 : g ≠ 0)
         q ≠ 0 ∧ q.Splits ∧
         r ≠ 0 ∧ r.Splits ∧
         IsKreinSummand g q := by
-  obtain ⟨r, hgr, hr_nodvd⟩ :=
-    exists_eq_pow_rootMultiplicity_mul_and_not_dvd g hg0 u
-  let q : ℝ[X] := (X - C u) ^ (g.rootMultiplicity u - 1) * r
-  have hm : 1 ≤ g.rootMultiplicity u :=
-    Nat.succ_le_of_lt ((rootMultiplicity_pos hg0).2 hu)
-  have hfactor : g = (X - C u) * q := by
-    rw [hgr]
-    change (X - C u) ^ g.rootMultiplicity u * r =
-      (X - C u) * ((X - C u) ^ (g.rootMultiplicity u - 1) * r)
-    nth_rw 1 [show g.rootMultiplicity u = g.rootMultiplicity u - 1 + 1 by
-      exact (Nat.sub_add_cancel hm).symm]
-    ring
-  have hq0 : q ≠ 0 := by
-    intro hq0
-    rw [hq0, mul_zero] at hfactor
-    exact hg0 hfactor
-  have hq_dvd : q ∣ g := ⟨X - C u, by simpa [mul_comm] using hfactor⟩
-  have hq_split : q.Splits := (isRealRooted_of_dvd hg0 hgs hq0 hq_dvd).2
+  obtain ⟨r, hgr, hr_nodvd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd g hg0 u
+  have hm : 1 ≤ g.rootMultiplicity u := Nat.succ_le_of_lt ((rootMultiplicity_pos hg0).2 hu)
+  have hfactor : g = (X - C u) * ((X - C u) ^ (g.rootMultiplicity u - 1) * r) := by
+    rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel hm, ← hgr]
   have hr0 : r ≠ 0 := by
-    intro hr0
-    rw [hr0, mul_zero] at hgr
-    exact hg0 hgr
-  have hr_dvd : r ∣ g := ⟨(X - C u) ^ g.rootMultiplicity u, by
-    simpa [mul_comm] using hgr⟩
-  have hr_split : r.Splits := (isRealRooted_of_dvd hg0 hgs hr0 hr_dvd).2
-  exact ⟨q, r, hfactor, rfl, hr_nodvd,
-    (fun hroot => hr_nodvd ((dvd_iff_isRoot).2 hroot)),
-    hq0, hq_split, hr0, hr_split, Or.inr ⟨u, hfactor⟩⟩
+    rintro rfl
+    exact hg0 (by simpa using hgr)
+  have hq0 : (X - C u) ^ (g.rootMultiplicity u - 1) * r ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero u)) hr0
+  have hsp (s : ℝ[X]) (hs : s ∣ g) (hs0 : s ≠ 0) : s.Splits :=
+    (isRealRooted_of_dvd hg0 hgs hs0 hs).2
+  exact ⟨_, r, hfactor, rfl, hr_nodvd, fun h => hr_nodvd (dvd_iff_isRoot.2 h), hq0,
+    hsp _ ⟨X - C u, hfactor.trans (mul_comm _ _)⟩ hq0, hr0,
+    hsp _ ⟨(X - C u) ^ g.rootMultiplicity u, hgr.trans (mul_comm _ _)⟩ hr0, Or.inr ⟨u, hfactor⟩⟩
 
 /-- Single-root coefficient package for the Garloff--Wagner Lemma 7
 construction.  For a root `u` of the right polynomial, this chooses the

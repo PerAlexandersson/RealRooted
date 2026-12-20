@@ -325,28 +325,17 @@ theorem eulerInsertionStep_derivative_strictInterl_zeroStep
       ((Polynomial.derivative_ne_zero (p := p)).mpr (by lia)), natDegree_X,
       p.natDegree_derivative, hpdeg]
     lia
-  have hbase : StrictInterl p (theta p) := by
-    have hder : StrictInterl p.derivative p :=
-      (derivative_interlaces_of_natDegree_ne_zero (hp.ne_zero_and_splits hp_ne).2
-        (by rw [hpdeg]; lia)).toStrictInterl
-    simpa [theta] using
-      strictInterl_mul_X_of_strictInterl_of_nonneg hder
-        hp.hasNonnegCoeffs.derivative hp.hasNonnegCoeffs
-  have hlower : StrictInterl (loweringEulerStep M p)
-      (loweringEulerStep M (theta p)) :=
-    loweringEulerStep_strictInterl (by lia) hM hp htheta hpdeg htheta_deg hbase
-  have hpM : p.natDegree ≤ M := by rw [hpdeg]; lia
-  have hthetaM : (theta p).natDegree ≤ M := by rw [htheta_deg]; lia
-  have hlower_p_nn : HasNonnegCoeffs (loweringEulerStep M p) :=
-    loweringEulerStep_nonneg hp.hasNonnegCoeffs hpM
-  have hlower_theta_nn : HasNonnegCoeffs (loweringEulerStep M (theta p)) :=
-    loweringEulerStep_nonneg htheta.hasNonnegCoeffs hthetaM
-  have hshift : StrictInterl (loweringEulerStep M (theta p))
-      (X * loweringEulerStep M p) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hlower hlower_p_nn hlower_theta_nn
-  rw [loweringEulerStep_theta_eq (by lia : 2 ≤ M),
+  have hder : StrictInterl p.derivative p :=
+    (derivative_interlaces_of_natDegree_ne_zero (hp.ne_zero_and_splits hp_ne).2
+      (by rw [hpdeg]; lia)).toStrictInterl
+  have hshift := strictInterl_mul_X_of_strictInterl_of_nonneg
+    (loweringEulerStep_strictInterl (by lia) hM hp htheta hpdeg htheta_deg
+      (by simpa [theta] using strictInterl_mul_X_of_strictInterl_of_nonneg hder
+            hp.hasNonnegCoeffs.derivative hp.hasNonnegCoeffs))
+    (loweringEulerStep_nonneg hp.hasNonnegCoeffs (by rw [hpdeg]; lia))
+    (loweringEulerStep_nonneg htheta.hasNonnegCoeffs (by rw [htheta_deg]; lia))
+  rwa [loweringEulerStep_theta_eq (by lia : 2 ≤ M),
     X_mul_loweringEulerStep_eq (by lia : 1 ≤ M)] at hshift
-  exact hshift
 
 /-- Four crossed Euler completions have one explicit common left
 interleaver. -/

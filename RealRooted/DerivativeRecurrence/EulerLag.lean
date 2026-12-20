@@ -196,34 +196,21 @@ theorem eq_iterate_add_of_cycle_recurrence (q : ℕ → ℝ[X]) (r : ℝ)
     q (n + 1) = (fun p : ℝ[X] ↦ (X - 1) * p + C r * theta p)^[n + 1] 1 +
       (-1) ^ (n + 1) * (X - 1) := by
   let L (p : ℝ[X]) := (X - 1) * p + C r * theta p
-  have hstep := (lagTwo_iff_sub_eq_prod_mul (fun i ↦ q (i + 1)) (fun _ ↦ -1)
-    (fun _ ↦ L)).mp (by
-      intro i
-      change q (i + 3) = L (q (i + 2)) + -1 * q (i + 2) - -1 * L (q (i + 1))
-      rw [hq i]
-      dsimp [L]
-      ring)
   have hsign (k : ℕ) (p : ℝ[X]) : L ((-1) ^ k * p) = (-1) ^ k * L p := by
-    induction k with
-    | zero => rw [pow_zero, one_mul, one_mul]
-    | succ k ih =>
-      have hneg (s : ℝ[X]) : L (-s) = -L s := by
-        simp only [L, theta, map_neg, mul_neg]
-        ring
-      rw [pow_succ, mul_neg_one, neg_mul, neg_mul, hneg, ih]
-  have hL : L 1 = X - 1 := by simp [L, theta]
+    simp [L, theta, derivative_mul, derivative_pow]; ring
+  have hadd (p s : ℝ[X]) : L (p + s) = L p + L s := by simp only [L, theta, map_add]; ring
   have hseed : X * (X + C r - 1) = L (X - 1) + (X - 1) := by
-    simp only [L, theta, map_sub, derivative_X, derivative_one, sub_zero, mul_one]
-    ring
+    simp only [L, theta, map_sub, derivative_X, derivative_one, sub_zero, mul_one]; ring
+  have hstep := (lagTwo_iff_sub_eq_prod_mul (fun i ↦ q (i + 1)) (fun _ ↦ -1)
+    (fun _ ↦ L)).mp fun i ↦ by
+      change q (i + 3) = L (q (i + 2)) + -1 * q (i + 2) - -1 * L (q (i + 1))
+      rw [hq i]; dsimp [L]; ring
   change q (n + 1) = L^[n + 1] 1 + (-1) ^ (n + 1) * (X - 1)
   induction n with
-  | zero => simp [h₁, hL]
+  | zero => simp [h₁, L, theta]
   | succ n ih =>
     have hs : q (n + 2) - L (q (n + 1)) = (-1) ^ n * (L (X - 1) + (X - 1)) := by
       simpa [h₁, h₂, hseed, L, theta] using hstep n
-    have hadd (p s : ℝ[X]) : L (p + s) = L p + L s := by
-      simp only [L, theta, map_add]
-      ring
     rw [sub_eq_iff_eq_add.mp hs, ih, hadd, hsign, Function.iterate_succ_apply' L (n + 1)]
     ring
 

@@ -138,34 +138,9 @@ private theorem diagonalForm_isAdjointPair_X
   intro i j
   simp only [LinearMap.comp_apply, LinearMap.compl₂_apply,
     LinearMap.mulLeft_apply, hrec.basis_apply]
-  rcases i with _ | i <;> rcases j with _ | j
-  · simp [hrec.X_mul_zero, diagonalForm_apply_basis]
-  · rw [hrec.X_mul_zero, hrec.X_mul_succ j]
-    by_cases hj : j = 0
-    · subst j
-      simp [diagonalForm_apply_basis, favardNormSq_succ, mul_comm]
-    · simp [diagonalForm_apply_basis, hj, Ne.symm hj]
-  · rw [hrec.X_mul_succ i, hrec.X_mul_zero]
-    by_cases hi : i = 0
-    · subst i
-      simp [diagonalForm_apply_basis, favardNormSq_succ, mul_comm]
-    · simp [diagonalForm_apply_basis, hi]
-  · rw [hrec.X_mul_succ i, hrec.X_mul_succ j]
-    by_cases hij : i = j
-    · subst j
-      simp [diagonalForm_apply_basis]
-    · by_cases hij1 : i + 1 = j
-      · subst j
-        have hne : i ≠ i + 1 + 1 := by lia
-        simp [diagonalForm_apply_basis, favardNormSq_succ, mul_comm, hne]
-      · by_cases hji1 : j + 1 = i
-        · subst i
-          have hne : j + 1 + 1 ≠ j := by lia
-          simp [diagonalForm_apply_basis, favardNormSq_succ, mul_comm, hne]
-        · have h1 : i + 2 ≠ j + 1 := by lia
-          have h3 : i ≠ j + 1 := by lia
-          have h5 : i + 1 ≠ j := by lia
-          simp [diagonalForm_apply_basis, hij, h1, h3, h5]
+  rcases i with _ | i <;> rcases j with _ | j <;>
+    simp [hrec.X_mul_zero, hrec.X_mul_succ, diagonalForm_apply_basis, favardNormSq_succ,
+      mul_comm] <;> grind
 
 /-- The pointwise self-adjointness identity for multiplication by `X`. -/
 private theorem diagonalForm_X_mul

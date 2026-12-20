@@ -200,40 +200,23 @@ private theorem complex_fiber_natDegree_ne_zero_of_im_ne_zero
     {A B : ℝ[X]} (hB : B ≠ 0) (hratio : HasNonconstantRatio A B)
     {z : ℂ} (hz : z.im ≠ 0) :
     (A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom).natDegree ≠ 0 := by
-  let F := A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom
   intro hdegree
-  change F.natDegree = 0 at hdegree
-  have hcoeff (n : ℕ) (hn : 0 < n) : F.coeff n = 0 := by
-    apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    rwa [hdegree]
+  have hcoeff (n : ℕ) (hn : 0 < n) :
+      (A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom).coeff n = 0 :=
+    coeff_eq_zero_of_natDegree_lt (by rwa [hdegree])
   have hBcoeff (n : ℕ) (hn : 0 < n) : B.coeff n = 0 := by
-    have h := congrArg Complex.im (hcoeff n hn)
-    simp [F] at h
-    exact h.resolve_left hz
+    simpa [hz] using congrArg Complex.im (hcoeff n hn)
   have hAcoeff (n : ℕ) (hn : 0 < n) : A.coeff n = 0 := by
-    have h := hcoeff n hn
-    have h' : (A.coeff n : ℂ) = 0 := by simpa [F, hBcoeff n hn] using h
-    exact Complex.ofReal_injective h'
-  have hAdegree : A.natDegree = 0 := by
-    apply Nat.eq_zero_of_le_zero
-    exact Polynomial.natDegree_le_iff_coeff_eq_zero.mpr hAcoeff
-  have hBdegree : B.natDegree = 0 := by
-    apply Nat.eq_zero_of_le_zero
-    exact Polynomial.natDegree_le_iff_coeff_eq_zero.mpr hBcoeff
-  let a := A.coeff 0
-  let b := B.coeff 0
-  have hAeq : A = C a := Polynomial.eq_C_of_natDegree_eq_zero hAdegree
-  have hBeq : B = C b := Polynomial.eq_C_of_natDegree_eq_zero hBdegree
+    simpa [hBcoeff n hn] using hcoeff n hn
+  obtain ⟨a, rfl⟩ : ∃ a, A = C a :=
+    ⟨_, eq_C_of_natDegree_le_zero (natDegree_le_iff_coeff_eq_zero.mpr hAcoeff)⟩
+  obtain ⟨b, rfl⟩ : ∃ b, B = C b :=
+    ⟨_, eq_C_of_natDegree_le_zero (natDegree_le_iff_coeff_eq_zero.mpr hBcoeff)⟩
   have hb : b ≠ 0 := by
-    intro h
-    apply hB
-    rw [hBeq, h, C_0]
+    rintro rfl
+    simp at hB
   apply hratio ((a : ℂ) / (b : ℂ))
-  rw [hAeq, hBeq]
-  simp only [Polynomial.map_C, ← Polynomial.C_mul]
-  change C (a : ℂ) - C ((a : ℂ) / (b : ℂ) * (b : ℂ)) = 0
-  rw [div_mul_cancel₀, sub_self]
-  exact_mod_cast hb
+  simp [← C_mul, hb]
 
 private theorem splits_of_rationalSubstitution_splits
     {A B p : ℝ[X]} (hp : p ≠ 0) (hB : B ≠ 0)
@@ -313,35 +296,22 @@ theorem exists_mem_eq_eval_div_of_isRoot
     (hI : ∀ x ∈ (rationalSubstitution A B p).roots, x ∈ I)
     (hr : p.IsRoot r) (hfiber : (A - C r * B).natDegree ≠ 0) :
     ∃ x ∈ I, B.eval x ≠ 0 ∧ r = A.eval x / B.eval x := by
-  have hH0 := rationalSubstitution_ne_zero hp hratio
   have hmain := (rationalSubstitution_splits_iff hp hB hcop hratio).mp hH
   have hrmem : r ∈ p.roots := (Polynomial.mem_roots hp).mpr hr
-  have hfsplit := hmain.2 r hrmem
-  have hcard : (A - C r * B).roots.card = (A - C r * B).natDegree :=
-    Polynomial.splits_iff_card_roots.mp hfsplit
   obtain ⟨x, hxmem⟩ : ∃ x, x ∈ (A - C r * B).roots := by
-    rw [← Multiset.card_pos_iff_exists_mem, hcard]
+    rw [← Multiset.card_pos_iff_exists_mem,
+      Polynomial.splits_iff_card_roots.mp (hmain.2 r hrmem)]
     exact Nat.pos_of_ne_zero hfiber
-  have hfactor : A - C r * B ∣ rationalSubstitution A B p := by
+  have hxroot := Polynomial.isRoot_of_mem_roots hxmem
+  have hxH : (rationalSubstitution A B p).IsRoot x := hxroot.dvd (by
     rw [rationalSubstitution_eq_prod_of_splits hmain.1]
     exact dvd_mul_of_dvd_right
-      (Multiset.dvd_prod (Multiset.mem_map.mpr ⟨r, hrmem, rfl⟩)) _
-  have hxroot : (A - C r * B).IsRoot x :=
-    Polynomial.isRoot_of_mem_roots hxmem
-  have hxHroot : (rationalSubstitution A B p).IsRoot x := hxroot.dvd hfactor
-  have hxHmem : x ∈ (rationalSubstitution A B p).roots :=
-    (Polynomial.mem_roots hH0).mpr hxHroot
-  have hBeval : B.eval x ≠ 0 := by
-    intro hzero
-    have hBroot : B.IsRoot x := hzero
-    have hAroot : A.IsRoot x := by
-      rw [Polynomial.IsRoot.def] at hxroot ⊢
-      simpa [hzero] using hxroot
-    exact hcop.not_isRoot_right hAroot hBroot
-  refine ⟨x, hI x hxHmem, hBeval, ?_⟩
-  apply (eq_div_iff hBeval).mpr
-  rw [Polynomial.IsRoot.def] at hxroot
-  simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C] at hxroot
+      (Multiset.dvd_prod (Multiset.mem_map.mpr ⟨r, hrmem, rfl⟩)) _)
+  have hBeval : B.eval x ≠ 0 := fun hzero => hcop.not_isRoot_right
+    (by simpa [Polynomial.IsRoot.def, hzero] using hxroot) hzero
+  refine ⟨x, hI x ((Polynomial.mem_roots (rationalSubstitution_ne_zero hp hratio)).mpr hxH),
+    hBeval, (eq_div_iff hBeval).mpr ?_⟩
+  simp only [Polynomial.IsRoot.def, eval_sub, eval_mul, eval_C] at hxroot
   exact (sub_eq_zero.mp hxroot).symm
 
 /-- Distinct numerator and denominator degrees, with positive numerator

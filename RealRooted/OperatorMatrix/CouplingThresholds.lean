@@ -206,34 +206,16 @@ theorem couplingRayCriterion_quadratic_iff_of_boundary
         (fun t ↦ s₀ + s₁ * t + s₂ * t ^ 2) w ↔
       (0 ≤ s₁ ∨ s₁ ^ 2 ≤ 4 * w * j₁) ∧
         (s₁ ≤ j₁ ∨ (j₁ - s₁) ^ 2 ≤ 4 * w * j₁) := by
-  rw [show CouplingRayCriterion
-      (fun t ↦ j₀ + j₁ * t + j₂ * t ^ 2)
-      (fun t ↦ s₀ + s₁ * t + s₂ * t ^ 2) w ↔
-      QuadraticRaySide j₀ j₁ j₂ s₀ s₁ s₂ w ∧
-        QuadraticRaySide j₀ j₁ j₂ (j₀ - s₀) (j₁ - s₁)
-          (j₂ - s₂) w by
-    simp only [CouplingRayCriterion, QuadraticRaySide]
-    constructor
-    · intro h
-      constructor
-      · exact fun t ht => (h t ht).1
-      · intro t ht
-        rcases (h t ht).2 with hle | hsq
-        · left
-          linarith
-        · right
-          convert hsq using 1; ring
-    · rintro ⟨hlower, hupper⟩ t ht
-      constructor
-      · exact hlower t ht
-      · rcases hupper t ht with hnonneg | hsq
-        · exact Or.inl (by linarith)
-        · exact Or.inr (by convert hsq using 1; ring)]
-  rw [quadraticRaySide_iff_middle_of_boundary hw hj₀ hj₂ hs₀ hs₀j
-      hs₂ hs₂j hboundary,
-    quadraticRaySide_iff_middle_of_boundary hw hj₀ hj₂ (by linarith)
-      (by linarith) (by linarith) (by linarith) hboundary]
-  simp only [sub_nonneg]
+  have h1 := quadraticRaySide_iff_middle_of_boundary (j₁ := j₁) (p₁ := s₁) hw hj₀ hj₂ hs₀ hs₀j
+    hs₂ hs₂j hboundary
+  have h2 := quadraticRaySide_iff_middle_of_boundary (j₁ := j₁) (p₁ := j₁ - s₁) hw hj₀ hj₂
+    (sub_nonneg.2 hs₀j) (by linarith) (sub_nonneg.2 hs₂j) (by linarith) hboundary
+  rw [sub_nonneg] at h2
+  rw [← h1, ← h2]
+  simp only [CouplingRayCriterion, QuadraticRaySide, imp_and, forall_and]
+  refine and_congr Iff.rfl (forall_congr' fun t => imp_congr_right fun _ => or_congr ?_ ?_)
+  · constructor <;> intro h <;> linarith
+  · ring_nf
 
 private theorem middle_criterion_iff_distance_sq {s j w : ℝ}
     (hw : 0 ≤ w) (hj : 0 ≤ j) :
