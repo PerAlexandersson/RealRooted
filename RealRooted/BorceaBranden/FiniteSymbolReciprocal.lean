@@ -143,31 +143,11 @@ theorem paperNormalized_signedMultiaffineReciprocalRight_algebraicSymbol_one
             (T (basisDegreeOfLE (R := ℂ) (fun _ : sigma => 1) m)) *
           ∏ i : sigma, (-X (Sum.inr i)) ^ m.1 i := by
   classical
-  rw [algebraicSymbol, signedMultiaffineReciprocalRight_sum,
-    Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro m hm
-  rw [MvPolynomial.boxChoose_one_of_le_one m.1 m.2, Nat.cast_one, map_one, one_mul]
-  rw [signedMultiaffineReciprocalRight_target_mul]
-  · calc
-      C ((-1 : ℂ) ^ Fintype.card sigma) *
-          (rename Sum.inl
-              (T (basisDegreeOfLE (R := ℂ) (fun _ : sigma => 1) m)) *
-            signedMultiaffineReciprocalRight
-              (rightComplementMonomial (R := ℂ) (τ := tau)
-                (fun _ : sigma => 1) m.1)) =
-          rename Sum.inl
-              (T (basisDegreeOfLE (R := ℂ) (fun _ : sigma => 1) m)) *
-            (C ((-1 : ℂ) ^ Fintype.card sigma) *
-              signedMultiaffineReciprocalRight
-                (rightComplementMonomial (R := ℂ) (τ := tau)
-                  (fun _ : sigma => 1) m.1)) := by
-        ring
-      _ = rename Sum.inl
-              (T (basisDegreeOfLE (R := ℂ) (fun _ : sigma => 1) m)) *
-            ∏ i : sigma, (-X (Sum.inr i)) ^ m.1 i := by
-        rw [normalized_reciprocal_rightComplementMonomial_one m]
-  · exact degreeOf_rightComplementMonomial_one_le m
+  rw [algebraicSymbol, signedMultiaffineReciprocalRight_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [MvPolynomial.boxChoose_one_of_le_one m.1 m.2, Nat.cast_one, map_one, one_mul,
+    signedMultiaffineReciprocalRight_target_mul _ _ (degreeOf_rightComplementMonomial_one_le m),
+    mul_left_comm, normalized_reciprocal_rightComplementMonomial_one m]
 
 end
 

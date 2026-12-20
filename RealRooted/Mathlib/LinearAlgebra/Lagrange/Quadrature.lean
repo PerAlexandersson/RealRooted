@@ -54,36 +54,21 @@ theorem quadrature_exact {q : ℕ} (hq : 2 ≤ q)
       L (Lagrange.nodal Finset.univ x * g) = 0)
     {f : ℝ[X]} (hf : f.natDegree ≤ 2 * q - 2) :
     L f = ∑ i : Fin q, quadratureWeight L x i * f.eval (x i) := by
-  let n : ℝ[X] := Lagrange.nodal Finset.univ x
-  let g : ℝ[X] := f /ₘ n
-  let r : ℝ[X] := f %ₘ n
-  have hn : n.Monic := by simpa [n] using Lagrange.nodal_monic (s := Finset.univ) (v := x)
-  have hndeg : n.natDegree = q := by simp [n]
-  have hg : g.natDegree ≤ q - 2 := by
-    dsimp only [g]
-    rw [natDegree_divByMonic f hn, hndeg]
+  set n : ℝ[X] := Lagrange.nodal Finset.univ x
+  have hn : n.Monic := Lagrange.nodal_monic
+  have hg : (f /ₘ n).natDegree ≤ q - 2 := by
+    rw [natDegree_divByMonic f hn, show n.natDegree = q by simp [n]]
     lia
-  have hrdeg : r.degree < (q : WithBot ℕ) := by simpa [r, n] using degree_modByMonic_lt f hn
-  have hinterp : r = Lagrange.interpolate Finset.univ x (fun i => r.eval (x i)) := by
-    apply Lagrange.eq_interpolate hx.injOn
-    simpa using hrdeg
-  have hrem_eval (i : Fin q) : r.eval (x i) = f.eval (x i) := by
-    have hnode : n.eval (x i) = 0 :=
-      Lagrange.eval_nodal_at_node (s := Finset.univ) (v := x) (mem_univ i)
-    have hdecomp := congrArg (Polynomial.eval (x i)) (modByMonic_add_div f n)
-    simpa only [r, g, eval_add, eval_mul, hnode, zero_mul, add_zero] using hdecomp
-  have hdecomp : f = r + n * g := (modByMonic_add_div f n).symm
-  calc
-    L f = L r := by rw [hdecomp, map_add, horth g hg, add_zero]
-    _ = L (Lagrange.interpolate Finset.univ x (fun i => r.eval (x i))) := congrArg L hinterp
-    _ = ∑ i : Fin q, quadratureWeight L x i * f.eval (x i) := by
-      rw [Lagrange.interpolate_apply, map_sum]
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [← smul_eq_C_mul, map_smul]
-      simp only [smul_eq_mul, quadratureWeight]
-      rw [hrem_eval]
-      ring
+  have hdecomp := modByMonic_add_div f n
+  have hinterp := Lagrange.eq_interpolate (s := Finset.univ) hx.injOn
+    (by simpa [n] using degree_modByMonic_lt f hn)
+  have hrem (i : Fin q) : (f %ₘ n).eval (x i) = f.eval (x i) := by
+    conv_rhs => rw [← hdecomp]
+    simp [n, Lagrange.eval_nodal_at_node]
+  conv_lhs =>
+    rw [← hdecomp, map_add, horth _ hg, add_zero, hinterp, Lagrange.interpolate_apply, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← smul_eq_C_mul, map_smul, hrem, smul_eq_mul, quadratureWeight, mul_comm]
 
 /-- Positivity of every quadrature weight follows by applying exactness to the
 square of its cardinal polynomial. -/

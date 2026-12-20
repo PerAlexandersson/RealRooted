@@ -318,34 +318,16 @@ theorem polynomialFrom_add_four (u v : ℝ) (a n : ℕ) :
         C u * X * polynomialFrom u v (a + 2) (n + 2) +
         C v * X * polynomialFrom u v (a + 3) (n + 1) +
         C (v ^ 2) * X ^ 2 * polynomialFrom u v (a + 4) n := by
-  have haux :
-      Graph.weightedIndepPolyOn conflictGraph
-          (insert (long (a + 1)) (support (a + 3) (n + 1))) (weight u v) =
-        Graph.weightedIndepPolyOn conflictGraph (support (a + 3) (n + 1))
-            (weight u v) +
-          C v * X *
-            Graph.weightedIndepPolyOn conflictGraph (support (a + 4) n) (weight u v) := by
-    rw [Graph.weightedIndepPolyOn_erase conflictGraph (weight u v)
-      (S := insert (long (a + 1)) (support (a + 3) (n + 1)))
-      (v := long (a + 1)) (by simp)]
-    rw [delete_second_long_support]
-    simp [weight]
   have hmain := Graph.weightedIndepPolyOn_sdiff_clique conflictGraph (weight u v)
     (support a (n + 4)) {short a, long a} (initial_edges_clique a)
     (initial_edges_subset a n)
-  rw [support_add_four_sdiff] at hmain
-  rw [Finset.sum_insert (by simp : short a ∉ ({long a} : Finset PathSquareEdge)),
-    Finset.sum_singleton] at hmain
-  rw [delete_short_support, delete_long_support, haux] at hmain
+  rw [support_add_four_sdiff, Finset.sum_insert (by simp), Finset.sum_singleton,
+    delete_short_support, delete_long_support,
+    Graph.weightedIndepPolyOn_erase conflictGraph (weight u v)
+      (S := insert (long (a + 1)) (support (a + 3) (n + 1))) (v := long (a + 1)) (by simp),
+    delete_second_long_support, Finset.erase_insert (by simp)] at hmain
   simp only [weight] at hmain
-  change Graph.weightedIndepPolyOn conflictGraph (support a (n + 4)) (weight u v) =
-    Graph.weightedIndepPolyOn conflictGraph (support (a + 1) (n + 3)) (weight u v) +
-      C u * X *
-        Graph.weightedIndepPolyOn conflictGraph (support (a + 2) (n + 2)) (weight u v) +
-      C v * X *
-        Graph.weightedIndepPolyOn conflictGraph (support (a + 3) (n + 1)) (weight u v) +
-      C (v ^ 2) * X ^ 2 *
-        Graph.weightedIndepPolyOn conflictGraph (support (a + 4) n) (weight u v)
+  unfold polynomialFrom
   rw [hmain, map_pow]
   ring
 

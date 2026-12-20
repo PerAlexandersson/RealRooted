@@ -107,42 +107,24 @@ private lemma quadratic_discrim_pos_of_remainder_value_neg
 
 /-- A positive discriminant, together with positivity and decrease at `L`, places both
 quadratic roots strictly to the right of `L`. -/
-private lemma quadratic_roots_strictly_right_of_point
+private theorem quadratic_roots_strictly_right_of_point
     {a b c L : ℝ} (ha : 0 < a) (hD : 0 < b ^ 2 - 4 * a * c)
     (hfL : 0 < a * L ^ 2 + b * L + c) (hfL' : 2 * a * L + b < 0) :
     ∃ r₁ r₂ : ℝ, L < r₁ ∧ r₁ < r₂ ∧
       a * r₁ ^ 2 + b * r₁ + c = 0 ∧ a * r₂ ^ 2 + b * r₂ + c = 0 := by
-  let D := b ^ 2 - 4 * a * c
-  let sqrtD := Real.sqrt D
-  have hsqrtD2 : sqrtD ^ 2 = D := Real.sq_sqrt (by simpa [D] using hD.le)
-  have hsqrtD : 0 < sqrtD := Real.sqrt_pos.mpr (by simpa [D] using hD)
-  let r₁ := (-b - sqrtD) / (2 * a)
-  let r₂ := (-b + sqrtD) / (2 * a)
-  have hr₁r₂ : r₁ < r₂ := by
-    dsimp [r₁, r₂]
-    apply div_lt_div_of_pos_right _ (by positivity)
-    linarith
-  have hsum : a * (r₁ + r₂) = -b := by
-    dsimp [r₁, r₂]
+  have hs2 : Real.sqrt (b ^ 2 - 4 * a * c) ^ 2 = b ^ 2 - 4 * a * c := Real.sq_sqrt hD.le
+  have hs : 0 < Real.sqrt (b ^ 2 - 4 * a * c) := Real.sqrt_pos.mpr hD
+  generalize Real.sqrt (b ^ 2 - 4 * a * c) = s at hs2 hs
+  have hroot : ∀ t : ℝ, t ^ 2 = b ^ 2 - 4 * a * c →
+      a * ((-b + t) / (2 * a)) ^ 2 + b * ((-b + t) / (2 * a)) + c = 0 := by
+    intro t ht
     field_simp
-    ring
-  have hprod : a * (r₁ * r₂) = c := by
-    dsimp [r₁, r₂]
-    field_simp
-    linear_combination (-1 : ℝ) * hsqrtD2
-  have hfr₁ : a * r₁ ^ 2 + b * r₁ + c = 0 := by linear_combination r₁ * hsum - hprod
-  have hfr₂ : a * r₂ ^ 2 + b * r₂ + c = 0 := by linear_combination r₂ * hsum - hprod
-  have hfour := four_mul_quadratic_eq a b c L
-  have hLd : 2 * a * L + b < -sqrtD := by
-    have hsq : D < (2 * a * L + b) ^ 2 := by
-      rw [hfour] at *
-      nlinarith
-    nlinarith
-  have hLr₁ : L < r₁ := by
-    dsimp [r₁]
-    apply (lt_div_iff₀' (by positivity)).mpr
-    nlinarith
-  exact ⟨r₁, r₂, hLr₁, hr₁r₂, hfr₁, hfr₂⟩
+    linear_combination ht
+  have hLd : 2 * a * L + b < -s := by nlinarith [mul_pos ha hfL]
+  refine ⟨(-b + -s) / (2 * a), (-b + s) / (2 * a), ?_, ?_,
+    hroot _ ((neg_sq s).trans hs2), hroot _ hs2⟩
+  · exact (lt_div_iff₀' (by positivity)).mpr (by linarith)
+  · exact div_lt_div_of_pos_right (by linarith) (by positivity)
 
 /-- If the scaled value at the linear remainder's root is negative, that root lies
 strictly between the two roots of the quadratic. -/
