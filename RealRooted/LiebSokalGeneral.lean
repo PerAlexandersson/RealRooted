@@ -356,39 +356,23 @@ private theorem scaled_blockwisePolarization_basis
     (BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa p).1 =
       factorialPolarizationFactors kappa m.1 := by
   classical
-  dsimp only
-  let c : ℂ := ((∏ i, (kappa i).descFactorial (m.1 i) : ℕ) : ℂ)
-  let p : MvPolynomial.degreeOfLE sigma ℂ kappa :=
-    ⟨descFactorialScale kappa
-        (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m).1,
-      descFactorialScale_mem_degreeOfLE kappa _⟩
-  have hp :
-      p =
-        c • MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m := by
-    apply Subtype.ext
-    dsimp [p]
-    rw [MvPolynomial.coe_basisDegreeOfLE, descFactorialScale_monomial]
-    rw [MvPolynomial.smul_eq_C_mul, MvPolynomial.C_mul_monomial]
-  change (BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa p).1 = _
-  calc
-    (BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa p).1 =
-        (BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa
-          (c • MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m)).1 := by
-            exact congrArg (fun q =>
-              (BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa q).1) hp
-    _ = factorialPolarizationFactors kappa m.1 := by
-      rw [map_smul]
-      simp only [Submodule.coe_smul, MvPolynomial.smul_eq_C_mul,
-        BorceaBranden.blockwisePolarizationDegreeBoxGeneral_basis]
-      rw [blockwisePolarizationBasis_eq_normalizedFactors]
-      unfold c normalizedPolarizationFactors factorialPolarizationFactors
-      simp only [Nat.cast_prod, map_prod]
-      rw [← Finset.prod_mul_distrib]
-      apply Finset.prod_congr rfl
-      intro i _hi
-      simp only [map_mul, MvPolynomial.rename_C]
-      rw [← mul_assoc, ← map_mul,
-        descFactorial_mul_choose_inv (m.2 i)]
+  intro p
+  have hp : p = ((∏ i, (kappa i).descFactorial (m.1 i) : ℕ) : ℂ) •
+      MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m :=
+    Subtype.ext (by
+      dsimp [p]
+      rw [MvPolynomial.coe_basisDegreeOfLE, descFactorialScale_monomial,
+        MvPolynomial.smul_eq_C_mul, MvPolynomial.C_mul_monomial])
+  rw [hp, map_smul]
+  simp only [Submodule.coe_smul, MvPolynomial.smul_eq_C_mul,
+    BorceaBranden.blockwisePolarizationDegreeBoxGeneral_basis,
+    blockwisePolarizationBasis_eq_normalizedFactors]
+  unfold normalizedPolarizationFactors factorialPolarizationFactors
+  simp only [Nat.cast_prod, map_prod]
+  rw [← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  simp only [map_mul, MvPolynomial.rename_C]
+  rw [← mul_assoc, ← map_mul, descFactorial_mul_choose_inv (m.2 i)]
 
 private theorem blockwisePolarization_basis
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ)

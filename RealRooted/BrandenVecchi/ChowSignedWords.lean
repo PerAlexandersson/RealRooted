@@ -286,35 +286,13 @@ theorem signedRunSmirnovSeries_product_identity
           PowerSeries.C X *
             smirnovSubstitutionSeries (A := R[X]) X
               (signedRunSeries weight)) := by
-  let left : PowerSeries R[X] :=
-    ∏ letter : SignedLetter q p,
-      (1 + PowerSeries.C X * signedRunSeries weight letter)
-  let right : PowerSeries R[X] :=
-    ∏ letter : SignedLetter q p,
-      (1 + signedRunSeries weight letter)
-  let base : PowerSeries R[X] :=
-    ∏ letter : SignedLetter q p,
-      signedLetterBaseSeries weight letter
-  let series : PowerSeries R[X] :=
-    smirnovSubstitutionSeries (A := R[X]) X (signedRunSeries weight)
-  let tail : PowerSeries R[X] :=
-    1 - PowerSeries.C X + PowerSeries.C X * series
-  have hsmirnov : left * series = right * tail :=
-    signedRunSeries_smirnov_product_identity weight
-  have hcross : PowerSeries.rescale X base * right = base * left :=
-    rescale_prod_signedLetterBaseSeries_mul_prod_one_add_run weight
-  have hregular : IsRegular left :=
-    isRegular_prod_one_add_C_mul_signedRunSeries weight
-  apply hregular.left
-  change left * (PowerSeries.rescale X base * series) =
-    left * (base * tail)
-  calc
-    left * (PowerSeries.rescale X base * series) =
-        PowerSeries.rescale X base * (left * series) := by ring
-    _ = PowerSeries.rescale X base * (right * tail) := by rw [hsmirnov]
-    _ = (PowerSeries.rescale X base * right) * tail := by ring
-    _ = (base * left) * tail := by rw [hcross]
-    _ = left * (base * tail) := by ring
+  refine (isRegular_prod_one_add_C_mul_signedRunSeries weight).left ?_
+  linear_combination
+    (PowerSeries.rescale X (∏ letter : SignedLetter q p, signedLetterBaseSeries weight letter)) *
+      signedRunSeries_smirnov_product_identity weight +
+    (1 - PowerSeries.C X + PowerSeries.C X *
+      smirnovSubstitutionSeries (A := R[X]) X (signedRunSeries weight)) *
+      rescale_prod_signedLetterBaseSeries_mul_prod_one_add_run weight
 
 /-- The finite signed-run Smirnov series is the Chow series of the finite
 supersymmetric Toeplitz coefficients. -/

@@ -111,38 +111,24 @@ theorem tendstoLocallyUniformly_eval_lambdaBar
     TendstoLocallyUniformly
       (fun k x => MvPolynomial.eval x (lambdaBar β (F k)))
       (fun x => MvPolynomial.eval x (glue P (fun α => fall α β) β)) atTop := by
-  let f : (σ →₀ ℕ) → ℕ → (τ ⊕ σ → ℂ) → ℂ := fun α k x =>
-    (fall α β : ℂ) *
-      MvPolynomial.eval (fun i => x (Sum.inl i)) (MvPolynomial.coeffPoly α (F k)) *
-        ∏ i, x (Sum.inr i) ^ α i
-  let g : (σ →₀ ℕ) → (τ ⊕ σ → ℂ) → ℂ := fun α x =>
-    (fall α β : ℂ) * MvPolynomial.eval (fun i => x (Sum.inl i)) (P α) *
-      ∏ i, x (Sum.inr i) ^ α i
-  have hterm : ∀ α ∈ Finset.Iic β, TendstoLocallyUniformly (f α) (g α) atTop := by
-    intro α hα
-    have hc := MvPolynomial.tendstoLocallyUniformly_eval_coeffPoly F P hsum hconv α
-    have hleft := hc.comp (fun x : τ ⊕ σ → ℂ => fun i => x (Sum.inl i)) (by fun_prop)
-    let q : (τ ⊕ σ → ℂ) → ℂ := fun x =>
-      (fall α β : ℂ) * ∏ i, x (Sum.inr i) ^ α i
-    have hq := tendstoLocallyUniformly_const_function q (atTop : Filter ℕ)
-    have hcontinuousEval : Continuous fun z : τ → ℂ => MvPolynomial.eval z (P α) := by
-      simp only [MvPolynomial.eval_eq']
-      fun_prop
-    have hmul := hq.mul₀ hleft (by fun_prop) (hcontinuousEval.comp (by fun_prop))
-    convert hmul using 1
-    · funext k x
-      simp only [f, q, Pi.mul_apply, Function.comp_apply]
-      ring_nf
-    · funext x
-      simp only [g, q, Pi.mul_apply, Function.comp_apply]
-      ring_nf
-  have hsumconv := tendstoLocallyUniformly_finset_sum
-    (Finset.Iic β) f g atTop hterm
-  convert hsumconv using 1
+  let f (α : σ →₀ ℕ) (Q : MvPolynomial τ ℂ) (x : τ ⊕ σ → ℂ) : ℂ :=
+    (fall α β : ℂ) * MvPolynomial.eval (fun i => x (Sum.inl i)) Q * ∏ i, x (Sum.inr i) ^ α i
+  convert tendstoLocallyUniformly_finset_sum (Finset.Iic β)
+    (fun α k => f α (MvPolynomial.coeffPoly α (F k))) (fun α => f α (P α)) atTop
+    fun α _ => ?_ using 1
   · funext k x
     rw [lambdaBar_eq_glue_coeffPoly, eval_glue]
   · funext x
     rw [eval_glue]
+  · have hleft := (MvPolynomial.tendstoLocallyUniformly_eval_coeffPoly F P hsum hconv α).comp
+      (fun x : τ ⊕ σ → ℂ => fun i => x (Sum.inl i)) (by fun_prop)
+    have hcont : Continuous fun z : τ → ℂ => MvPolynomial.eval z (P α) := by
+      simp only [MvPolynomial.eval_eq']
+      fun_prop
+    convert (tendstoLocallyUniformly_const_function
+      (fun x : τ ⊕ σ → ℂ => (fall α β : ℂ) * ∏ i, x (Sum.inr i) ^ α i) atTop).mul₀ hleft
+      (by fun_prop) (hcont.comp (by fun_prop)) using 1 <;>
+      (ext; simp only [f, Pi.mul_apply, Function.comp_apply]; ring)
 
 omit [Fintype τ] [Fintype σ] [DecidableEq σ] in
 /-- A locally uniform limit of stable-or-zero multivariate polynomials that is itself a

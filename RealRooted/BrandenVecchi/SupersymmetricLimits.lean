@@ -115,37 +115,16 @@ theorem tendsto_coeff_inv_of_constantCoeff_one
   intro d
   induction d using Nat.strong_induction_on with
   | ind d ih =>
-      cases d with
-      | zero =>
-          have hleft : (fun a => PowerSeries.coeff 0 (f a)⁻¹) = fun _ => 1 := by
-            funext a
-            simp [PowerSeries.coeff_inv, hf a]
-          have hright : PowerSeries.coeff 0 f₀⁻¹ = 1 := by simp [PowerSeries.coeff_inv, hf₀]
-          rw [hleft, hright]
-          exact tendsto_const_nhds
-      | succ d =>
-          have hleft (a : ι) : PowerSeries.coeff (d + 1) (f a)⁻¹ =
-              -1 * ∑ x ∈ Finset.HasAntidiagonal.antidiagonal (d + 1),
-                if x.2 < d + 1 then
-                  PowerSeries.coeff x.1 (f a) *
-                    PowerSeries.coeff x.2 (f a)⁻¹
-                else 0 := by
-            rw [PowerSeries.coeff_inv, ite_eq_right (Nat.succ_ne_zero d), hf a]
-            norm_num
-          have hright : PowerSeries.coeff (d + 1) f₀⁻¹ =
-              -1 * ∑ x ∈ Finset.HasAntidiagonal.antidiagonal (d + 1),
-                if x.2 < d + 1 then
-                  PowerSeries.coeff x.1 f₀ * PowerSeries.coeff x.2 f₀⁻¹
-                else 0 := by
-            rw [PowerSeries.coeff_inv, ite_eq_right (Nat.succ_ne_zero d), hf₀]
-            norm_num
-          simp_rw [hleft, hright]
-          refine tendsto_const_nhds.mul (tendsto_finsetSum _ fun x _ => ?_)
-          by_cases hx : x.2 < d + 1
-          · simp only [ite_eq_left hx]
-            exact (hcoeff x.1).mul (ih x.2 hx)
-          · simp only [ite_eq_right hx]
-            exact tendsto_const_nhds
+    cases d with
+    | zero =>
+      simp only [PowerSeries.coeff_inv 0, hf, hf₀, ite_true, inv_one]
+      exact tendsto_const_nhds
+    | succ d =>
+      simp only [PowerSeries.coeff_inv (d + 1), hf, hf₀, Nat.add_one_ne_zero, ite_false, inv_one]
+      refine tendsto_const_nhds.mul (tendsto_finsetSum _ fun x _ => ?_)
+      by_cases hx : x.2 < d + 1
+      · simpa only [hx, ite_true] using (hcoeff x.1).mul (ih x.2 hx)
+      · simpa only [hx, ite_false] using tendsto_const_nhds
 
 /-- The `N`-factor binomial approximation to `exp (gamma X)`. -/
 def exponentialTruncation (gamma : ℝ) (N : ℕ) : PowerSeries ℝ :=

@@ -65,44 +65,20 @@ theorem sign_near_zero_of_pos_coeffs {p : K[X]}
     {s : K} (hs0 : 0 < s) (hs1 : s ≤ 1)
     (hlt : s * p.eval 1 < p.coeff 0) :
     0 < p.eval (-s) := by
-  classical
-  have hsum1 : p.eval 1 =
-      ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k :=
-    p.eval_one_eq_sum_range' (Nat.lt_succ_self _)
-  have hbound :
-      ∑ k ∈ (Finset.range (p.natDegree + 1)).erase 0,
-          |p.coeff k| * s ^ k ≤ s * p.eval 1 := by
-    rw [hsum1, Finset.mul_sum]
-    refine le_trans (Finset.sum_le_sum (g := fun k => s * p.coeff k) fun k hk => ?_) ?_
-    · have hk0 : k ≠ 0 := (Finset.mem_erase.mp hk).1
-      have hkdeg : k ≤ p.natDegree := by
-        have hk' := Finset.mem_of_mem_erase hk
-        rw [Finset.mem_range] at hk'
-        lia
-      rw [abs_of_pos (hpos k hkdeg)]
-      have hpow : s ^ k ≤ s := by
-        calc
-          s ^ k = s * s ^ (k - 1) := by
-            rw [← pow_succ']
-            congr 1
-            lia
-          _ ≤ s * 1 := mul_le_mul_of_nonneg_left (pow_le_one₀ hs0.le hs1) hs0.le
-          _ = s := by ring
-      nlinarith [hpow, hpos k hkdeg]
-    · refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) ?_
-      intro k hk _
-      have hkdeg : k ≤ p.natDegree := by
-        rw [Finset.mem_range] at hk
-        lia
-      exact le_of_lt (mul_pos hs0 (hpos k hkdeg))
-  have hcoeff0 : 0 < p.coeff 0 := hpos 0 (Nat.zero_le _)
-  have hdom :
-      ∑ k ∈ (Finset.range (p.natDegree + 1)).erase 0,
-          |p.coeff k| * s ^ k < |p.coeff 0| * s ^ 0 := by
-    rw [abs_of_pos hcoeff0, pow_zero, mul_one]
-    exact lt_of_le_of_lt hbound hlt
-  simpa using sign_of_dominant hs0 (Nat.lt_succ_self _) (Nat.zero_lt_succ _)
-    hcoeff0 hdom
+  have hp (k : ℕ) (hk : k ∈ Finset.range (p.natDegree + 1)) : 0 < p.coeff k :=
+    hpos k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
+  have hbound : ∑ k ∈ (Finset.range (p.natDegree + 1)).erase 0, |p.coeff k| * s ^ k ≤
+      s * p.eval 1 := by
+    rw [p.eval_one_eq_sum_range' (Nat.lt_succ_self _), Finset.mul_sum]
+    refine le_trans (Finset.sum_le_sum (g := fun k => s * p.coeff k) fun k hk => ?_)
+      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) fun k hk _ =>
+        (mul_pos hs0 (hp k hk)).le)
+    have hk' := Finset.mem_erase.mp hk
+    rw [abs_of_pos (hp k hk'.2), mul_comm s]
+    exact mul_le_mul_of_nonneg_left (pow_le_of_le_one hs0.le hs1 hk'.1) (hp k hk'.2).le
+  have h0 := hpos 0 (Nat.zero_le _)
+  simpa using sign_of_dominant hs0 (Nat.lt_succ_self _) (Nat.zero_lt_succ _) h0
+    (by rw [abs_of_pos h0, pow_zero, mul_one]; exact hbound.trans_lt hlt)
 
 /-- A convenient far-left sign criterion whose size hypothesis uses the
 evaluation at one rather than an explicit coefficient sum. -/
