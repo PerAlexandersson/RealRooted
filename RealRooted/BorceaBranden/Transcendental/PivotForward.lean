@@ -143,35 +143,21 @@ theorem mvUpperHalfPlaneStableOrZero_of_tendstoLocallyUniformly
       (fun x => MvPolynomial.eval x q) atTop) :
     MvUpperHalfPlaneStableOrZero q := by
   by_cases hzero : ∃ᶠ k in atTop, p k = 0
-  · left
-    apply MvPolynomial.funext
-    intro x
-    have heval := hconv.tendstoLocallyUniformlyOn.tendsto_at (Set.mem_univ x)
-    have hfrequent : ∃ᶠ k in atTop, MvPolynomial.eval x (p k) = 0 :=
-      hzero.mono fun k hk => by simp only [hk, map_zero]
-    exact tendsto_nhds_unique_of_frequently_eq heval tendsto_const_nhds hfrequent
-  · have hnonzero : ∀ᶠ k in atTop, p k ≠ 0 := by simpa only [not_frequently] using hzero
-    have hstable : ∀ᶠ k in atTop, MvUpperHalfPlaneStable (p k) := by
-      filter_upwards [hnonzero] with k hk
-      rcases hp k with hkzero | hkstable
-      · exact (hk hkzero).elim
-      · exact hkstable
-    rw [eventually_atTop] at hstable
-    obtain ⟨N, hN⟩ := hstable
+  · refine Or.inl (MvPolynomial.funext fun x => ?_)
+    exact tendsto_nhds_unique_of_frequently_eq
+      (hconv.tendstoLocallyUniformlyOn.tendsto_at (Set.mem_univ x)) tendsto_const_nhds
+      (hzero.mono fun k hk => by simp only [hk, map_zero])
+  · obtain ⟨N, hN⟩ := eventually_atTop.1 (not_frequently.1 hzero)
     have hconvTail : TendstoLocallyUniformly
         (fun k (x : τ ⊕ σ → ℂ) => MvPolynomial.eval x (p (k + N)))
-        (fun x => MvPolynomial.eval x q) atTop := by
-      intro u hu x
-      obtain ⟨s, hs, hlast⟩ := hconv u hu x
-      exact ⟨s, hs, (tendsto_add_atTop_nat N).eventually hlast⟩
-    have hhurwitz := MvPolynomial.eval_ne_zero_or_eq_zero_of_tendstoLocallyUniformlyOn
+        (fun x => MvPolynomial.eval x q) atTop := fun u hu x =>
+      let ⟨s, hs, hlast⟩ := hconv u hu x
+      ⟨s, hs, (tendsto_add_atTop_nat N).eventually hlast⟩
+    rcases MvPolynomial.eval_ne_zero_or_eq_zero_of_tendstoLocallyUniformlyOn
       (fun k => p (k + N)) q
-      (fun k z hz => hN (k + N) (Nat.le_add_left N k) z hz)
-      hconvTail.tendstoLocallyUniformlyOn
-    rcases hhurwitz with hstableq | hzeroq
-    · right
-      exact fun z hz => hstableq z hz
-    · exact Or.inl hzeroq
+      (fun k z hz => ((hp (k + N)).resolve_left (hN _ (Nat.le_add_left N k))) z hz)
+      hconvTail.tendstoLocallyUniformlyOn with hstableq | hzeroq
+    exacts [Or.inr fun z hz => hstableq z hz, Or.inl hzeroq]
 
 omit [Fintype τ] in
 /-- If the falling-factorial transforms of a stable-limit witness converge locally uniformly to

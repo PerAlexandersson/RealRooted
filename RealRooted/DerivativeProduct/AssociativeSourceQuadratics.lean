@@ -106,35 +106,23 @@ theorem isRealRootedIn_normalizedBetaTransform_pair {β r s : ℝ} (hβ : 0 < β
   have ha : 0 < 1 + β⁻¹ := by positivity
   have hn : (C (1 + β⁻¹) * X ^ 2 + C (β⁻¹ - r - s) * X + C (r * s) : ℝ[X]) ≠ 0 :=
     ne_zero_of_natDegree_gt (n := 1) (by rw [natDegree_quadratic ha.ne']; norm_num)
-  have hb : 0 ≤ β⁻¹ - r - s ∧ β⁻¹ - r - s ≤ 2 * (1 + β⁻¹) := by
-    rcases hside with ⟨hr0, hs0⟩ | ⟨hr0, hs0⟩
-    · constructor <;> nlinarith [sq_nonneg r, sq_nonneg s, inv_pos.mpr hβ]
-    · have hrr : 0 ≤ r * (r + 1) := mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
-      have hss : 0 ≤ s * (s + 1) := mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
-      constructor <;> nlinarith [inv_pos.mpr hβ]
-  have hc : 0 ≤ r * s := by rcases hside with h | h <;> nlinarith [h.1, h.2]
-  have he : β⁻¹ - r - s ≤ 1 + β⁻¹ + r * s := by
-    rcases hside with h | h
-    · nlinarith [mul_pos h.1 h.2]
-    · nlinarith [mul_pos_of_neg_of_neg (show r + 1 < 0 by linarith [h.1])
-        (show s + 1 < 0 by linarith [h.2])]
+  obtain ⟨hb0, hb1, hc, he⟩ : 0 ≤ β⁻¹ - r - s ∧ β⁻¹ - r - s ≤ 2 * (1 + β⁻¹) ∧ 0 ≤ r * s ∧
+      0 ≤ (1 + r) * (1 + s) := by
+    have := inv_pos.mpr hβ
+    rcases hside with ⟨hr0, hs0⟩ | ⟨hr0, hs0⟩ <;> refine ⟨?_, ?_, ?_, ?_⟩ <;>
+      nlinarith [sq_nonneg r, sq_nonneg s]
   refine ⟨by rwa [normalizedBetaTransform_pair],
-    splits_normalizedBetaTransform_pair hβ hr hs, ?_⟩
-  intro x hx
+    splits_normalizedBetaTransform_pair hβ hr hs, fun x hx => ?_⟩
   rw [normalizedBetaTransform_pair] at hx
-  have hroot := (mem_roots hn).mp hx
   have hx0 : (1 + β⁻¹) * x ^ 2 + (β⁻¹ - r - s) * x + r * s = 0 := by
-    simpa only [IsRoot.def, eval_add, eval_mul, eval_C, eval_pow, eval_X] using hroot
+    simpa only [IsRoot.def, eval_add, eval_mul, eval_C, eval_pow, eval_X] using
+      (mem_roots hn).mp hx
   constructor
-  · by_contra h
-    have hx1 : x < -1 := lt_of_not_ge h
-    have hm : 0 < (x + 1) * ((1 + β⁻¹) * (x - 1) + (β⁻¹ - r - s)) :=
-      mul_pos_of_neg_of_neg (by linarith) (by
-        have ht := mul_neg_of_pos_of_neg ha (show x + 1 < 0 by linarith)
-        linarith [hb.2])
-    nlinarith
-  · by_contra h
-    have hx1 : 0 < x := lt_of_not_ge h
-    nlinarith [mul_nonneg hb.1 hx1.le, mul_pos ha (sq_pos_of_pos hx1)]
+  · by_contra! h
+    have h1 := mul_neg_of_pos_of_neg ha (show x + 1 < 0 by linarith)
+    nlinarith [mul_pos_of_neg_of_neg (show x + 1 < 0 by linarith)
+      (show (1 + β⁻¹) * (x - 1) + (β⁻¹ - r - s) < 0 by nlinarith)]
+  · by_contra! h
+    nlinarith [mul_nonneg hb0 h.le, mul_pos ha (sq_pos_of_pos h)]
 
 end RealRooted

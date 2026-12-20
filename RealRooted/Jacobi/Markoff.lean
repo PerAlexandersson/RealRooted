@@ -523,41 +523,25 @@ nonzero real polynomial. -/
 theorem jacobiBetaOneFunctional_sq_pos {α : ℝ} (hα : -1 < α)
     {q : ℝ[X]} (hq : q ≠ 0) :
     0 < jacobiBetaOneFunctional α (q ^ 2) := by
-  let f : ℝ → ℝ := fun x => (q.eval x) ^ 2 * x ^ α * (1 - x)
-  have hfInt : IntervalIntegrable f MeasureTheory.volume 0 1 := by
-    convert intervalIntegrable_jacobiBetaOneIntegrand hα (q ^ 2) using 1
-    ext x
-    simp only [f, eval_pow]
-  have hf_nonneg : 0 ≤ᵐ[MeasureTheory.volume.restrict (Set.uIoc 0 1)] f := by
-    rw [Set.uIoc_of_le zero_le_one, Filter.EventuallyLE,
-      MeasureTheory.ae_restrict_iff' measurableSet_Ioc]
-    filter_upwards with x hx
-    have hpow : 0 < x ^ α := Real.rpow_pos_of_pos hx.1 α
-    have hone : 0 ≤ 1 - x := sub_nonneg.mpr hx.2
-    dsimp only [f]
-    positivity
-  obtain ⟨x, hx, havoid⟩ :=
-    (Set.Ioo_infinite (show (0 : ℝ) < 1 by norm_num)).exists_notMem_finset
-      q.roots.toFinset
-  have hqx : q.eval x ≠ 0 := by
-    intro heval
-    apply havoid
-    have hroot : q.IsRoot x := by simpa [Polynomial.IsRoot.def]
-    exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hq).mpr hroot)
-  have hfx : 0 < f x := by
-    have hpow : 0 < x ^ α := Real.rpow_pos_of_pos hx.1 α
-    have hone : 0 < 1 - x := sub_pos.mpr hx.2
-    dsimp only [f]
-    positivity
-  have hfcont : ContinuousAt f x := by
-    have hx0 : x ≠ 0 := hx.1.ne'
-    dsimp only [f]
-    exact (((q.continuousAt.pow 2).mul
-      (continuousAt_id.rpow_const (Or.inl hx0))).mul
-        (continuousAt_const.sub continuousAt_id))
+  obtain ⟨x, hx, hqx⟩ : ∃ x ∈ Set.Ioo (0 : ℝ) 1, q.eval x ≠ 0 := by
+    by_contra! hcon
+    exact hq (q.eq_zero_of_infinite_isRoot ((Set.Ioo_infinite zero_lt_one).mono hcon))
+  have ⟨hx0, hx1⟩ := hx
   rw [jacobiBetaOneFunctional_eq_integral hα]
-  convert intervalIntegral_pos_of_continuousAt_pos hfInt hf_nonneg hx hfx hfcont using 1
-  simp only [f, eval_pow]
+  refine intervalIntegral_pos_of_continuousAt_pos
+    (intervalIntegrable_jacobiBetaOneIntegrand hα _) ?_ hx ?_
+    (((q ^ 2).continuousAt.mul (continuousAt_id.rpow_const (Or.inl hx0.ne'))).mul
+      (continuousAt_const.sub continuousAt_id))
+  · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_uIoc] with y hy
+    rw [Set.uIoc_of_le zero_le_one] at hy
+    have := Real.rpow_nonneg hy.1.le α
+    have := sub_nonneg.2 hy.2
+    rw [Pi.zero_apply, eval_pow]
+    positivity
+  · have := Real.rpow_pos_of_pos hx0 α
+    have := sub_pos.2 hx1
+    rw [eval_pow]
+    positivity
 
 /-- Every root of a monic shifted Jacobi polynomial is simple. -/
 theorem shiftedJacobiMonic_derivative_eval_ne_zero (n : ℕ) {α β r : ℝ}
