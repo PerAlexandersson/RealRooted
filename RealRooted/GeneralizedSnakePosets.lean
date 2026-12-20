@@ -470,39 +470,27 @@ theorem firstColumnRemainder_isNonNestingPlacement
     (ferrers (partitionPrefix (partitionSubOne lam) i)).IsNonNestingPlacement
       (firstColumnRemainder i P) := by
   classical
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
+  have key : ∀ x ∈ firstColumnRemainder i P,
+      ∃ a ∈ P.erase (i, 1), a ∈ P ∧ (a.1, a.2 - 1) = x := fun x hx => by
     rw [firstColumnRemainder] at hx
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases a with ⟨row, col⟩
-    have haP : (row, col) ∈ P := (Finset.mem_erase.mp ha).2
-    have ha_cell := hP.1 haP
-    rw [mem_ferrers_cells] at ha_cell ⊢
-    have hrow_lt := row_lt_of_mem_erase_firstColumn hP hfirst ha
-    have hcol_gt := one_lt_col_of_mem_erase_firstColumn hP hfirst (row, col) ha
-    refine ⟨?_, Nat.sub_pos_of_lt hcol_gt, ?_⟩
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+    exact ⟨a, ha, (Finset.mem_erase.mp ha).2, rfl⟩
+  refine ⟨fun x hx => ?_, fun x hx y hy hxy => ?_, fun x hx y hy hxy => ?_⟩
+  · obtain ⟨⟨row, col⟩, ha, haP, rfl⟩ := key x hx
+    have hc := mem_ferrers_cells.mp (hP.1 haP)
+    have hr := row_lt_of_mem_erase_firstColumn hP hfirst ha
+    refine mem_ferrers_cells.mpr
+      ⟨?_, Nat.sub_pos_of_lt (one_lt_col_of_mem_erase_firstColumn hP hfirst _ ha), ?_⟩
     · rw [partitionPrefix_length]
-      exact lt_min hrow_lt (by simpa [partitionSubOne] using ha_cell.1)
-    · rw [partitionPrefix_getD_of_lt hrow_lt, partitionSubOne_getD]
-      exact Nat.sub_le_sub_right ha_cell.2.2 1
-  · intro x hx y hy hxy
-    rw [firstColumnRemainder] at hx hy
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-    have haP : a ∈ P := (Finset.mem_erase.mp ha).2
-    have hbP : b ∈ P := (Finset.mem_erase.mp hb).2
-    have hab : a ≠ b := by grind
-    exact hP.2.1 a haP b hbP hab
-  · intro x hx y hy hxy
-    rw [firstColumnRemainder] at hx hy
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-    have haP : a ∈ P := (Finset.mem_erase.mp ha).2
-    have hbP : b ∈ P := (Finset.mem_erase.mp hb).2
-    have hcol := hP.2.2 a haP b hbP hxy
-    have hb_cell := hP.1 hbP
-    rw [mem_ferrers_cells] at hb_cell
-    exact Nat.sub_lt_sub_right hb_cell.2.1 hcol
+      exact lt_min hr (by simpa [partitionSubOne] using hc.1)
+    · rw [partitionPrefix_getD_of_lt hr, partitionSubOne_getD]
+      exact Nat.sub_le_sub_right hc.2.2 1
+  · obtain ⟨a, -, haP, rfl⟩ := key x hx
+    obtain ⟨b, -, hbP, rfl⟩ := key y hy
+    exact hP.2.1 a haP b hbP (by grind)
+  · obtain ⟨a, -, haP, rfl⟩ := key x hx
+    obtain ⟨b, -, hbP, rfl⟩ := key y hy
+    exact Nat.sub_lt_sub_right (mem_ferrers_cells.mp (hP.1 hbP)).2.1 (hP.2.2 a haP b hbP hxy)
 
 private theorem row_lt_of_mem_partitionPrefix_subOne
     {lam : List ℕ} {Q : Finset (ℕ × ℕ)} {i : ℕ}

@@ -28,39 +28,20 @@ protected lemma interleaves_reverse_of_interlaced_left :
       (h_lt₂ : ∀ (i : Fin rs.length) (j : Fin ss.length),
         i.val < j.val + 1 → rs[i.val] < ss[j.val]),
       List.Interleaves (· > ·) ss.reverse rs.reverse := by
-  intro ss
-  induction ss with
-  | nil =>
-    intro rs h _ _
-    rcases rs with _ | ⟨r, _ | ⟨r₂, rs⟩⟩
-    · simp
-    · simp
-    · simp at h
+  intro ss rs h h_lt₁ h_lt₂
+  rw [List.interleaves_reverse_reverse_of_length_eq_length_add_one h]
+  induction ss generalizing rs with
+  | nil => rcases rs with _ | ⟨r, _ | ⟨r₂, rs⟩⟩ <;> simp at h ⊢
   | cons s ss ih =>
-    intro rs h h_lt₁ h_lt₂
-    rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs⟩⟩
-    · simp at h
-    · simp at h
-    have h_len : ss.length + 1 = (r₂ :: rs).length := by
-      simp only [List.length_cons] at h ⊢
-      lia
-    have h_eq_len₁ : ss.reverse.length + 1 = (rs.reverse ++ [r₂]).length := by simp_all
-    have h_eq_len₂ : ss.reverse.length = rs.reverse.length := by simpa using h_len
-    rw [List.reverse_cons, List.reverse_cons, List.reverse_cons,
-      List.interleaves_append_singleton_append_singleton_of_length_eq_length_add_one h_eq_len₁,
-      List.interleaves_append_singleton_append_singleton_of_length_eq_length h_eq_len₂,
-      ← List.reverse_cons]
-    refine ⟨h_lt₂ ⟨0, Nat.zero_lt_succ _⟩ ⟨0, Nat.zero_lt_succ _⟩ Nat.zero_lt_one,
-      h_lt₁ ⟨0, Nat.zero_lt_succ _⟩ ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ _)⟩ rfl,
-      ih h_len ?_ ?_⟩
-    · intro i j hij
-      exact
-        h_lt₁ ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩
-          ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩ (by lia)
-    · intro i j hij
-      exact
-        h_lt₂ ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩
-          ⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩ (by lia)
+    rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs⟩⟩ <;>
+      simp only [List.length_cons, List.length_nil] at h
+    · lia
+    · lia
+    rw [List.interleaves_cons_cons, List.interleaves_cons_cons]
+    exact ⟨h_lt₂ ⟨0, by simp⟩ ⟨0, by simp⟩ (by simp), h_lt₁ ⟨0, by simp⟩ ⟨1, by simp⟩ rfl,
+      ih (by simp only [List.length_cons]; lia)
+        (fun i j hij => h_lt₁ i.succ j.succ (by simpa using hij))
+        (fun i j hij => h_lt₂ i.succ j.succ (by simpa using hij))⟩
 
 protected lemma interleaves_reverse_of_interlaced :
     ∀ {ss rs : List ℝ} (h : ss.length = rs.length)

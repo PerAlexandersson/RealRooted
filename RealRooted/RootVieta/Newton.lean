@@ -379,46 +379,33 @@ private lemma ofReal_dotProduct_hermiteMatrix_mulVec (p : ℝ[X])
       intro j _
       ring
 
-private lemma lagrange_im_coeff_eval_sq {s : Finset ℂ} {z r : ℂ}
+private theorem lagrange_im_coeff_eval_sq {s : Finset ℂ} {z r : ℂ}
     (hz : z ∈ s) (hr : r ∈ s) (hstar : ∀ w ∈ s, star w ∈ s)
     (hzstar : star z ≠ z) {n : ℕ} (hcard : s.card ≤ n) :
     (∑ i : Fin n, ((Lagrange.basis s id z).coeff i).im * r ^ i.val : ℂ) ^ 2 =
       if r = z ∨ r = star z then -1 / 4 else 0 := by
   classical
-  let f : ℂ[X] := Lagrange.basis s id z
   have hinj : Set.InjOn (id : ℂ → ℂ) (↑s : Set ℂ) := Set.injOn_id _
-  have hspos : 0 < s.card := Finset.card_pos.mpr ⟨z, hz⟩
-  have hdeg : f.natDegree < n := by
+  have hdeg : (Lagrange.basis s id z).natDegree < n := by
     rw [Lagrange.natDegree_basis hinj hz]
+    have := Finset.card_pos.mpr ⟨z, hz⟩
     lia
-  have heval_one : f.eval z = 1 := by
-    dsimp [f]
-    exact Lagrange.eval_basis_self (s := s) (v := id) (i := z) hinj hz
-  have heval_zero {w : ℂ} (hw : w ∈ s) (hzw : z ≠ w) : f.eval w = 0 := by
-    dsimp [f]
-    exact Lagrange.eval_basis_of_ne (s := s) (v := id) (i := z) (j := w) hzw hw
-  have hconst : ((1 : ℂ) / (2 * Complex.I)) ^ 2 = -1 / 4 := by
-    apply Complex.ext <;>
-      norm_num [Complex.div_re, Complex.div_im, pow_two, Complex.mul_re,
-        Complex.mul_im]
+  have h0 {w : ℂ} (hw : w ∈ s) (hzw : z ≠ w) : (Lagrange.basis s id z).eval w = 0 :=
+    Lagrange.eval_basis_of_ne (v := id) hzw hw
+  have h1 : (Lagrange.basis s id z).eval z = 1 := Lagrange.eval_basis_self (v := id) hinj hz
+  have hc (x : ℂ) (hx : x ^ 2 = 1) : (x / (2 * Complex.I)) ^ 2 = -1 / 4 := by
+    rw [div_pow, hx, mul_pow, Complex.I_sq]
+    norm_num
   rw [sum_im_coeff_mul_pow hdeg]
-  by_cases hrz : r = z
-  · subst r
-    rw [heval_one, heval_zero (hstar z hz) (Ne.symm hzstar)]
-    simpa only [star_zero, sub_zero, true_or, ite_true] using hconst
-  · by_cases hrstar : r = star z
-    · subst r
-      rw [heval_zero (hstar z hz) (Ne.symm hzstar)]
-      have hevalstar : f.eval (star (star z)) = 1 := by simpa only [star_star] using heval_one
-      rw [hevalstar]
-      simp only [star_one, zero_sub, or_true, ite_true]
-      convert hconst using 1
-      ring
-    · have hne : z ≠ star r := by grind [star_star]
-      rw [heval_zero hr (Ne.symm hrz), heval_zero (hstar r hr) hne]
-      simp only [star_zero, sub_zero, zero_div, zero_pow (by norm_num : 2 ≠ 0),
-        hrz, false_or]
-      simp only [hrstar, ite_false]
+  split_ifs with hif
+  · rcases hif with rfl | rfl
+    · rw [h1, h0 (hstar _ hz) hzstar.symm]
+      exact hc _ (by simp)
+    · rw [star_star, h1, h0 hr hzstar.symm]
+      exact hc _ (by simp)
+  · rw [not_or] at hif
+    rw [h0 hr (Ne.symm hif.1), h0 (hstar r hr) fun h => hif.2 (by rw [h, star_star])]
+    simp
 
 /-- **Hermite--Sylvester criterion.** A monic real polynomial splits over the
 reals if and only if its Hermite matrix is positive semidefinite. -/

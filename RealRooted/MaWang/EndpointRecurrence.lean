@@ -146,38 +146,25 @@ theorem exists_natDegree_lt_and_mul_generatingSeries_eq_of_pureLag
     ∃ M : R[X], M.natDegree < q ∧
       (Q : PowerSeries R) * PowerSeries.mk P = (M : PowerSeries R) := by
   let F := (Q : PowerSeries R) * PowerSeries.mk P
-  let M := PowerSeries.trunc q F
-  have hdegree : M.natDegree < q := by
-    obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hq
-    simpa [M, Nat.add_comm] using PowerSeries.natDegree_trunc_lt F r
-  refine ⟨M, hdegree, ?_⟩
-  change F = (M : PowerSeries R)
+  refine ⟨PowerSeries.trunc q F, ?_, ?_⟩
+  · obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hq.ne'
+    exact PowerSeries.natDegree_trunc_lt F r
   ext i
   by_cases hi : i < q
   · exact (PowerSeries.coeff_coe_trunc_of_lt (f := F) hi).symm
-  · obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_gt hi)
-    have hcoeff : PowerSeries.coeff (q + n) F = 0 := by
-      change PowerSeries.coeff (q + n)
-        ((Q : PowerSeries R) * PowerSeries.mk P) = 0
-      rw [PowerSeries.coeff_mul,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-      simp only [Polynomial.coeff_coe, PowerSeries.coeff_mk]
-      have hsubset :
-          (∑ j ∈ range (q + 1), Q.coeff j * P (q + n - j)) =
-            ∑ j ∈ range (q + n + 1), Q.coeff j * P (q + n - j) := by
-        apply Finset.sum_subset (Finset.range_subset_range.mpr (by lia))
-        intro j hjbig hjsmall
-        have hj : q < j := by
-          rw [Finset.mem_range] at hjbig
-          rw [Finset.mem_range, not_lt] at hjsmall
-          lia
-        rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hQdeg.trans_lt hj), zero_mul]
-      rw [← hsubset, Finset.sum_range_succ', hQ0, one_mul, add_comm q n]
-      simp only [Nat.sub_zero]
-      rw [hrec n]
-      simp
-    rw [hcoeff]
-    simp [M, PowerSeries.coeff_trunc, Nat.not_lt.mpr (Nat.le_add_right q n)]
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_gt hi)
+  have hcoeff : PowerSeries.coeff (q + n) F = 0 := by
+    change PowerSeries.coeff (q + n) ((Q : PowerSeries R) * PowerSeries.mk P) = 0
+    rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    simp only [Polynomial.coeff_coe, PowerSeries.coeff_mk]
+    rw [← Finset.sum_subset (Finset.range_subset_range.mpr (by lia : q + 1 ≤ q + n + 1))
+      fun j _ hjs => by
+        have h2 := Finset.mem_range.not.1 hjs
+        rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hQdeg.trans_lt (by lia)), zero_mul],
+      Finset.sum_range_succ', hQ0, one_mul, add_comm q n]
+    simp [hrec n]
+  rw [hcoeff]
+  simp [PowerSeries.coeff_trunc]
 
 /-- An eventual pure-lag recurrence gives a polynomial-denominator identity;
 the numerator is supported before the recurrence's first output index. -/

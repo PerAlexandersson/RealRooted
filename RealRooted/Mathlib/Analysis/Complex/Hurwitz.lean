@@ -482,37 +482,25 @@ private theorem exists_ball_eventually_normalized_perturb_in_closedBall
       ∀ᶠ n in atTop,
       Set.MapsTo (fun z => (h z - T n z) / h z₀)
         (ball z₀ δ) (closedBall 1 (1 / 2)) := by
-  have hclose0 : ‖h z₀ / h z₀ - 1‖ < (1 / 4 : ℝ) := by simp [hh0]
   have hcloseev : ∀ᶠ z in 𝓝 z₀, ‖h z / h z₀ - 1‖ < (1 / 4 : ℝ) :=
     ((hh.div_const _).sub continuousAt_const).norm.eventually
-      (eventually_lt_nhds hclose0)
+      (eventually_lt_nhds (by simp [hh0]))
   obtain ⟨ε, hε, hclose⟩ := Metric.mem_nhds_iff.mp hcloseev
-  let δ := min ε ρ
-  have hδ : 0 < δ := lt_min hε hρ
-  have hδρ : δ ≤ ρ := min_le_right _ _
-  have hδε : δ ≤ ε := min_le_left _ _
+  have hnear : ∀ z ∈ ball z₀ (min ε ρ), ‖h z / h z₀ - 1‖ < 1 / 4 := fun z hz =>
+    hclose (ball_subset_ball (min_le_left _ _) hz)
   rw [Metric.tendstoUniformlyOn_iff] at hT
-  have hlim := hT (‖h z₀‖ / 4) (by positivity)
-  refine ⟨δ, hδ, hδρ, ?_, ?_⟩
-  · intro z hz
-    rw [mem_closedBall, dist_eq_norm]
-    exact (hclose (ball_subset_ball hδε hz)).le.trans (by norm_num)
-  filter_upwards [hlim] with n hn z hz
+  refine ⟨min ε ρ, lt_min hε hρ, min_le_right _ _, fun z hz => ?_, ?_⟩
+  · rw [mem_closedBall, dist_eq_norm]
+    linarith [hnear z hz]
+  filter_upwards [hT (‖h z₀‖ / 4) (by positivity)] with n hn z hz
   rw [mem_closedBall, dist_eq_norm]
-  have hsmall : ‖T n z‖ < ‖h z₀‖ / 4 := by
-    simpa [dist_zero_left] using hn z (ball_subset_ball hδρ hz)
+  have hsmall := hn z (ball_subset_ball (min_le_right _ _) hz)
+  rw [dist_zero_left] at hsmall
   have hratio : ‖T n z / h z₀‖ < 1 / 4 := by
-    rw [norm_div]
-    exact (div_lt_iff₀ (norm_pos_iff.mpr hh0)).mpr (by linarith)
-  have hnear : ‖h z / h z₀ - 1‖ < 1 / 4 :=
-    hclose (ball_subset_ball hδε hz)
-  calc
-    ‖(h z - T n z) / h z₀ - 1‖ =
-        ‖(h z / h z₀ - 1) - T n z / h z₀‖ := by
-      congr 1
-      ring
-    _ ≤ ‖h z / h z₀ - 1‖ + ‖T n z / h z₀‖ := norm_sub_le _ _
-    _ ≤ 1 / 2 := by linarith
+    rw [norm_div, div_lt_iff₀ (norm_pos_iff.mpr hh0)]
+    linarith
+  rw [show (h z - T n z) / h z₀ - 1 = (h z / h z₀ - 1) - T n z / h z₀ by ring]
+  linarith [norm_sub_le (h z / h z₀ - 1) (T n z / h z₀), hnear z hz]
 
 private theorem tendstoUniformlyOn_normalized_perturb
     {h : ℂ → ℂ} {T : ℕ → ℂ → ℂ} {z₀ : ℂ} {s : Set ℂ}

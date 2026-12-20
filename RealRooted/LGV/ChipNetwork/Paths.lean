@@ -235,38 +235,24 @@ theorem exists_arrow_vertexAt {v w : Vertex S N} (p : Quiver.Path v w)
     p.exists_eq_comp_and_length_eq_of_lt_length r.val (by
       rw [p.vertices_length]
       lia)
-  have hp₂len : p₂.length ≠ 0 := by
+  obtain ⟨y, e, p₃, hp₂, _⟩ := (Quiver.Path.length_ne_zero_iff_eq_comp p₂).mp (by
     intro hzero
     have hlength := congrArg Quiver.Path.length hp
     simp only [Quiver.Path.length_comp, hp₁, hzero, Nat.add_zero] at hlength
+    lia)
+  have hxmem : x ∈ p.vertices := by simp [hp, Quiver.Path.start_mem_vertices]
+  have hymem : y ∈ p.vertices := by simp [hp, hp₂, Quiver.Path.start_mem_vertices]
+  have hxs : stage x = stage v + r.val := by
+    have := stage_add_length p₁
     lia
-  obtain ⟨y, e, p₃, hp₂, _⟩ :=
-    (Quiver.Path.length_ne_zero_iff_eq_comp p₂).mp hp₂len
-  have hxmem : x ∈ p.vertices := by
-    rw [hp, Quiver.Path.vertices_comp]
-    exact List.mem_append_right _ (Quiver.Path.start_mem_vertices p₂)
-  have hymem : y ∈ p.vertices := by
-    rw [hp, hp₂, Quiver.Path.vertices_comp, Quiver.Path.vertices_comp]
-    apply List.mem_append_right
-    exact List.mem_append_right _ (Quiver.Path.start_mem_vertices p₃)
-  have hxstage : stage x = stage (vertexAt p r.castSucc) := by
-    have hp₁stage := stage_add_length p₁
-    have hat := stage_vertexAt p r.castSucc
-    rw [hp₁] at hp₁stage
-    exact hp₁stage.symm.trans hat.symm
-  have hystage : stage y = stage (vertexAt p r.succ) := by
-    have he := arrow_stage_succ e
-    have hat := stage_vertexAt p r.succ
-    rw [hxstage, stage_vertexAt p r.castSucc] at he
-    simpa using he.trans hat.symm
-  have hx : x = vertexAt p r.castSucc :=
-    eq_of_mem_vertices_of_stage_eq p hxmem
-      (vertexAt_mem_vertices p r.castSucc) hxstage
-  have hy : y = vertexAt p r.succ :=
-    eq_of_mem_vertices_of_stage_eq p hymem
-      (vertexAt_mem_vertices p r.succ) hystage
-  subst x
-  subst y
+  have hx : x = vertexAt p r.castSucc := eq_of_mem_vertices_of_stage_eq p hxmem
+    (vertexAt_mem_vertices p _) (by rw [stage_vertexAt, Fin.val_castSucc]; exact hxs)
+  have hy : y = vertexAt p r.succ := eq_of_mem_vertices_of_stage_eq p hymem
+    (vertexAt_mem_vertices p _) (by
+      rw [stage_vertexAt, Fin.val_succ]
+      have := arrow_stage_succ e
+      lia)
+  subst hx hy
   exact ⟨e⟩
 
 /-- A chip path never rises between consecutive indexed vertices. -/

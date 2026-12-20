@@ -89,13 +89,6 @@ theorem inverseEuler_mem_of_newtonBasisPolynomial {r : ℕ → ℝ} {m : ℕ}
     (hscale : ∀ {c : ℝ} {p}, 0 ≤ c → S p → S (C c * p))
     (hN : ∀ j ≤ m, S (newtonBasisPolynomial r j)) :
     ∀ j ≤ m, S (inverseEuler a b (newtonBasisPolynomial r j)) := by
-  have hsum (s : Finset ℕ) (f : ℕ → ℝ[X]) (hf : ∀ i ∈ s, S (f i)) :
-      S (∑ i ∈ s, f i) := by
-    induction s using Finset.induction_on with
-    | empty => simpa only [sum_empty] using hzero
-    | @insert i s hi ih =>
-      rw [sum_insert hi]
-      exact hadd (hf i (mem_insert_self _ _)) (ih fun j hj => hf j (mem_insert_of_mem hj))
   intro j
   induction j using Nat.strong_induction_on with
   | ind j ih =>
@@ -103,22 +96,15 @@ theorem inverseEuler_mem_of_newtonBasisPolynomial {r : ℕ → ℝ} {m : ℕ}
     have hc : 0 < a + b * j := by positivity
     have hrec := C_mul_inverseEuler_prod_X_add_C ha hb r (range j)
     rw [card_range, ← newtonBasisPolynomial_eq_prod] at hrec
-    have heq : inverseEuler a b (newtonBasisPolynomial r j) = C (a + b * j)⁻¹ *
-        (newtonBasisPolynomial r j + C b *
-          ∑ i ∈ range j, C (r i) * inverseEuler a b
-            (∏ k ∈ (range j).erase i, (X + C (r k)))) := by
-      rw [← hrec, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hc.ne', map_one, one_mul]
-    rw [heq]
-    apply hscale (inv_nonneg.mpr hc.le)
-    apply hadd (hN j hj)
-    apply hscale hb
-    apply hsum
-    intro i hi
+    suffices S (C (a + b * j) * inverseEuler a b (newtonBasisPolynomial r j)) by
+      simpa only [← mul_assoc, ← C_mul, inv_mul_cancel₀ hc.ne', C_1, one_mul] using
+        hscale (inv_nonneg.mpr hc.le) this
+    rw [hrec]
+    refine hadd (hN j hj) (hscale hb (sum_induction _ S (fun _ _ => hadd) hzero fun i hi => ?_))
     apply hscale (hr0 i (by have := mem_range.mp hi; lia))
     rw [prod_erase_eq_sum_newtonBasisPolynomial r (mem_range.mp hi), map_sum]
     simp_rw [Polynomial.linearMap_C_mul]
-    apply hsum
-    intro k hk
+    refine sum_induction _ S (fun _ _ => hadd) hzero fun k hk => ?_
     have hk' := mem_Ico.mp hk
     exact hscale (prod_sub_nonneg_of_monotoneOn hr hk'.1 hj) (ih k hk'.2 (by lia))
 
