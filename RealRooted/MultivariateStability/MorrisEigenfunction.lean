@@ -406,38 +406,14 @@ private theorem morrisDOnDownset_isTriangular_fin {N q : ℕ}
         (morrisDownsetFinEquiv lambda hlambda i).1 : ℝ)) := by
   intro i
   let e := morrisDownsetFinEquiv lambda hlambda
-  let j : MorrisDownsetIndex q lambda := e i
-  have htri := morrisDOnDownset_isTriangular lambda j
-  have hlift {x : MorrisDownsetSpace q lambda}
-      (hx : x ∈ LinearMap.lowerSpan (R := ℝ)
-        (morrisDownsetBasis lambda) j) :
-      x ∈ LinearMap.lowerSpan (R := ℝ)
-        (morrisDownsetFinBasis lambda hlambda) i := by
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-        rcases hx with ⟨k, hkj, rfl⟩
-        let l := e.symm k
-        apply Submodule.subset_span
-        refine ⟨l, ?_, ?_⟩
-        · change l < i
-          calc
-            l < e.symm (e i) := by
-              simpa [l, j, e] using finEquiv_symm_lt lambda hlambda hkj
-            _ = i := e.symm_apply_apply i
-        · rw [morrisDownsetFinBasis, Module.Basis.reindex_apply]
-          change morrisDownsetBasis lambda (e l) =
-            morrisDownsetBasis lambda k
-          rw [show e l = k by exact e.apply_symm_apply k]
-    | zero =>
-        exact (LinearMap.lowerSpan (R := ℝ)
-          (morrisDownsetFinBasis lambda hlambda) i).zero_mem
-    | add x y _ _ hx hy =>
-        exact (LinearMap.lowerSpan (R := ℝ)
-          (morrisDownsetFinBasis lambda hlambda) i).add_mem hx hy
-    | smul r x _ hx =>
-        exact (LinearMap.lowerSpan (R := ℝ)
-          (morrisDownsetFinBasis lambda hlambda) i).smul_mem r hx
-  simpa [morrisDownsetFinBasis, j, e] using hlift htri
+  have hle : LinearMap.lowerSpan (R := ℝ) (morrisDownsetBasis lambda) (e i) ≤
+      LinearMap.lowerSpan (R := ℝ) (morrisDownsetFinBasis lambda hlambda) i := by
+    refine Submodule.span_le.2 ?_
+    rintro _ ⟨k, hk, rfl⟩
+    refine Submodule.subset_span ⟨e.symm k, ?_, ?_⟩
+    · simpa [e] using finEquiv_symm_lt lambda hlambda hk
+    · simp [morrisDownsetFinBasis, e]
+  simpa [morrisDownsetFinBasis, e] using hle (morrisDOnDownset_isTriangular lambda (e i))
 
 private theorem morrisElementary_sub_msymm_mem_downsetLower {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q) :

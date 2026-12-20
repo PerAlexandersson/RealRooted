@@ -195,36 +195,22 @@ private theorem ordered_eigenvalue_eq_zero_of_rank_le
     (hprodR : ∀ q, q ≤ r →
       ∏ i ∈ rankPrefix n q, μC i = ((R q : ℝ) : ℂ))
     (i : Fin n) (hi : r ≤ (i : ℕ)) : μC i = 0 := by
-  by_cases hrn' : r = n
-  · subst n
-    exact absurd (hi.trans_lt i.isLt) (Nat.lt_irrefl r)
-  · have hrlt : r < n := lt_of_le_of_ne hrn hrn'
-    let support : Finset (Fin n) := insert i (rankPrefix n r)
-    have hiNot : i ∉ rankPrefix n r := by simp [rankPrefix, Nat.not_lt.mpr hi]
-    have hcard : support.card = r + 1 := by simp [support, hiNot, rankPrefix_card hrn]
-    let s : Set.powersetCard (Fin n) (r + 1) :=
-      ⟨support, Set.powersetCard.mem_iff.mpr hcard⟩
-    have hcompound : compound (r + 1) A = 0 := by
-      apply compound_eq_zero_of_rank_lt A
-      rw [hrank]
-      exact Nat.lt_succ_self r
-    have hroot : ((compound (r + 1) A).charpoly.map (algebraMap ℝ ℂ)).IsRoot
-        (∏ k, μC (powersetEnum s k)) := by
-      rw [IsRoot.def, hcomp (r + 1), Polynomial.eval_prod]
-      exact Finset.prod_eq_zero (Finset.mem_univ s)
-        (by simp only [Polynomial.eval_sub, Polynomial.eval_X,
-          Polynomial.eval_C, sub_self])
-    have hproductZero : ∏ k, μC (powersetEnum s k) = 0 := by
-      rw [hcompound, Matrix.charpoly_zero, Polynomial.map_pow, Polynomial.map_X,
-        Polynomial.IsRoot.def, Polynomial.eval_pow, Polynomial.eval_X] at hroot
-      have hcardPos : 0 < Fintype.card (Set.powersetCard (Fin n) (r + 1)) :=
-        Fintype.card_pos_iff.mpr ⟨s⟩
-      exact (pow_eq_zero_iff hcardPos.ne').mp hroot
-    rw [prod_powersetEnum s μC] at hproductZero
-    change ∏ j ∈ support, μC j = 0 at hproductZero
-    rw [Finset.prod_insert hiNot, hprodR r le_rfl] at hproductZero
-    exact (mul_eq_zero.mp hproductZero).resolve_right
-      (Complex.ofReal_ne_zero.mpr (hRpos r le_rfl).ne')
+  have hiNot : i ∉ rankPrefix n r := by simp [rankPrefix, Nat.not_lt.mpr hi]
+  have hcard : (insert i (rankPrefix n r)).card = r + 1 := by
+    simp [hiNot, rankPrefix_card hrn]
+  let s : Set.powersetCard (Fin n) (r + 1) :=
+    ⟨insert i (rankPrefix n r), Set.powersetCard.mem_iff.mpr hcard⟩
+  have h := congrArg (Polynomial.eval (∏ k, μC (powersetEnum s k))) (hcomp (r + 1))
+  rw [compound_eq_zero_of_rank_lt A (by lia), Matrix.charpoly_zero, Polynomial.map_pow,
+    Polynomial.map_X, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_prod] at h
+  have hz : ∏ k, μC (powersetEnum s k) = 0 :=
+    (pow_eq_zero_iff (Fintype.card_pos_iff.mpr ⟨s⟩).ne').mp
+      (h.trans (Finset.prod_eq_zero (Finset.mem_univ s) (by
+        simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_self])))
+  rw [prod_powersetEnum s μC] at hz
+  change ∏ j ∈ insert i (rankPrefix n r), μC j = 0 at hz
+  rw [Finset.prod_insert hiNot, hprodR r le_rfl] at hz
+  exact (mul_eq_zero.mp hz).resolve_right (Complex.ofReal_ne_zero.mpr (hRpos r le_rfl).ne')
 
 /-- Rank-sensitive Gantmacher--Krein factorization.  If the compounds through
 the rank are primitive, all eigenvalues can be enumerated in `ℝ_{≥0}`; the

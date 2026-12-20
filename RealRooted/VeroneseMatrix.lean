@@ -258,37 +258,21 @@ theorem matPolyAction_veroneseLinearFactorMatrixDesc
   · simp [matPolyAction]
   · intro n hn₁ hn₂
     let i : Fin r := ⟨n, by simp_all⟩
+    unfold matPolyAction veroneseLinearFactorMatrixDesc
+    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_ofFn]
     by_cases hi : i.1 + 1 < r
-    · have hrow :=
-        zipWith_mul_veroneseLinearFactorRowDesc_sum_eq_of_succ
-          (r := r) a i hi (veroneseSectionPolynomialListDesc r p)
-          (length_veroneseSectionPolynomialListDesc r p)
-      have hk_succ : r - 1 - i.1 = (r - 1 - (i.1 + 1)) + 1 := by lia
-      have hk_lt : (r - 1 - (i.1 + 1)) + 1 < r := by lia
-      have hrec :=
-        veroneseSectionPolynomial_X_add_C_mul_succ
-          (r := r) (k := r - 1 - (i.1 + 1)) hk_lt a p
-      unfold matPolyAction
-      unfold veroneseLinearFactorMatrixDesc
-      simp only [List.get_eq_getElem, List.getElem_map, List.getElem_ofFn]
-      rw [hrow]
+    · rw [zipWith_mul_veroneseLinearFactorRowDesc_sum_eq_of_succ (r := r) a i hi _
+        (length_veroneseSectionPolynomialListDesc r p)]
       unfold veroneseSectionPolynomialListDesc
       simp only [List.get_eq_getElem, List.getElem_ofFn]
-      rw [hk_succ, add_comm, hrec.symm]
-    · have hrow :=
-        zipWith_mul_veroneseLinearFactorRowDesc_sum_eq_of_last
-          (r := r) a i hi (veroneseSectionPolynomialListDesc r p)
-          (length_veroneseSectionPolynomialListDesc r p)
-      have hi_last : i.1 = r - 1 := by lia
-      have hrec := veroneseSectionPolynomial_X_add_C_mul_zero (r := r) hr a p
-      have h_zero : r - 1 - n = 0 := by simpa [i] using congrArg (fun m => r - 1 - m) hi_last
-      unfold matPolyAction
-      unfold veroneseLinearFactorMatrixDesc
-      simp only [List.get_eq_getElem, List.getElem_map, List.getElem_ofFn]
-      rw [hrow]
+      rw [show r - 1 - i.1 = (r - 1 - (i.1 + 1)) + 1 by lia, add_comm,
+        (veroneseSectionPolynomial_X_add_C_mul_succ (k := r - 1 - (i.1 + 1)) (by lia) a p).symm]
+    · rw [zipWith_mul_veroneseLinearFactorRowDesc_sum_eq_of_last (r := r) a i hi _
+        (length_veroneseSectionPolynomialListDesc r p)]
       unfold veroneseSectionPolynomialListDesc
       simp only [List.get_eq_getElem, List.getElem_ofFn]
-      rw [h_zero, hrec, Nat.sub_zero, add_comm]
+      rw [show r - 1 - n = 0 by lia, veroneseSectionPolynomial_X_add_C_mul_zero hr a p,
+        Nat.sub_zero, add_comm]
 
 /-! ## Cyclic matrix 2-by-2 check and preserver step -/
 

@@ -80,37 +80,17 @@ theorem mem_lowerHalf_of_recip_sum_of_card_le
       (S.map (fun z ↦ 1 / (w - z))).sum) :
     ζ ∈ lowerHalf b := by
   have hd : 0 < S.card := Multiset.card_pos.mpr hS
-  have hn : 0 < n := lt_of_lt_of_le hd hcard
-  let t : ℝ := (S.card : ℝ) / (n : ℝ)
-  have ht_pos : 0 < t := by
-    dsimp [t]
-    positivity
-  have ht_le : t ≤ 1 := by
-    dsimp [t]
-    rw [div_le_one]
-    · exact_mod_cast hcard
-    · exact_mod_cast hn
-  let ζ' : ℂ := w - (t : ℂ) * (w - ζ)
-  have hscaled :
-      (S.card : ℂ) / (w - ζ') =
-        (S.map (fun z ↦ 1 / (w - z))).sum := by
-    rw [← hζ]
-    dsimp [ζ', t]
-    have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-    have hd0 : (S.card : ℂ) ≠ 0 := by exact_mod_cast (Multiset.card_pos.mpr hS).ne'
-    by_cases hwζ : w - ζ = 0
-    · simp [hwζ]
-    · push_cast
-      field_simp [hn0, hd0, hwζ]
-      ring
-  have hζ' : ζ' ∈ lowerHalf b :=
-    mem_lowerHalf_of_recip_avg S hS hw hz hscaled
+  have hn : (0 : ℝ) < n := by exact_mod_cast hd.trans_le hcard
+  have hc : (S.card : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+  have ht : 0 < (S.card : ℝ) / n ∧ (S.card : ℝ) / n ≤ 1 :=
+    ⟨div_pos (by exact_mod_cast hd) hn, (div_le_one hn).2 (by exact_mod_cast hcard)⟩
+  have hζ' := mem_lowerHalf_of_recip_avg (ζ := w - (((S.card : ℝ) / n : ℝ) : ℂ) * (w - ζ))
+    S hS hw hz (by
+      rw [← hζ, sub_sub_cancel]; push_cast; rw [← div_div, div_div_cancel₀ hc])
   have hw_im : b < w.im := by simpa [lowerHalf] using hw
-  simp only [mem_lowerHalf] at hζ' ⊢
-  dsimp [ζ'] at hζ'
-  simp only [Complex.sub_im, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero] at hζ'
-  nlinarith
+  simp only [mem_lowerHalf, Complex.sub_im, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, zero_mul, add_zero] at hζ' ⊢
+  nlinarith [ht.1, ht.2]
 
 /-- A polar derivative preserves a closed lower half-plane when its ambient
 degree only bounds, rather than equals, the polynomial degree. -/

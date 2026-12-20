@@ -162,39 +162,19 @@ private theorem quadraticRaySide_middle_of_const_zero
     0 ≤ p₁ ∨ p₁ ^ 2 ≤ 4 * w * j₁ := by
   by_cases hp₁ : 0 ≤ p₁
   · exact Or.inl hp₁
-  · right
-    let r : ℕ → ℝ := fun n ↦ 1 / (n + 1 : ℝ)
-    have hr : Filter.Tendsto r Filter.atTop (nhds 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    have hneg : ∀ᶠ n in Filter.atTop, p₁ + p₂ * r n < 0 := by
-      have hlim : Filter.Tendsto (fun n ↦ p₁ + p₂ * r n) Filter.atTop (nhds p₁) := by
-        simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hr)
-      exact hlim.eventually (Iio_mem_nhds (lt_of_not_ge hp₁))
-    have hineq : ∀ᶠ n in Filter.atTop,
-        (p₁ + p₂ * r n) ^ 2 ≤ 4 * w * (j₁ + j₂ * r n) := by
-      filter_upwards [hneg] with n hn
-      have hrpos : 0 < r n := by positivity
-      have hs := hside (r n) hrpos
-      rcases hs with hs | hs
-      · rw [hp₀] at hs
-        have hprod : r n * (p₁ + p₂ * r n) < 0 := mul_neg_of_pos_of_neg hrpos hn
-        nlinarith [sq_nonneg (r n)]
-      · rw [hj₀, hp₀] at hs
-        have hs' : (r n) ^ 2 * (p₁ + p₂ * r n) ^ 2 ≤
-            (r n) ^ 2 * (4 * w * (j₁ + j₂ * r n)) := by
-          convert hs using 1 <;> ring
-        exact le_of_mul_le_mul_left hs' (sq_pos_of_pos hrpos)
-    have hlim : Filter.Tendsto
-        (fun n ↦ (p₁ + p₂ * r n) ^ 2 - 4 * w * (j₁ + j₂ * r n))
-        Filter.atTop (nhds (p₁ ^ 2 - 4 * w * j₁)) := by
-      have hleft : Filter.Tendsto (fun n ↦ p₁ + p₂ * r n) Filter.atTop (nhds p₁) := by
-        simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hr)
-      have hright : Filter.Tendsto (fun n ↦ 4 * w * (j₁ + j₂ * r n))
-          Filter.atTop (nhds (4 * w * j₁)) := by
-        simpa using tendsto_const_nhds.mul
-          (tendsto_const_nhds.add (tendsto_const_nhds.mul hr))
-      exact (hleft.pow 2).sub hright
-    exact sub_nonpos.mp (le_of_tendsto hlim (hineq.mono fun _ h ↦ sub_nonpos.mpr h))
+  refine Or.inr (not_lt.1 fun hlt => ?_)
+  subst hj₀ hp₀
+  have hc : Continuous fun t : ℝ => p₁ + p₂ * t := by fun_prop
+  have hq : Continuous fun t : ℝ => (p₁ + p₂ * t) ^ 2 := by fun_prop
+  have hd : Continuous fun t : ℝ => 4 * w * (j₁ + j₂ * t) := by fun_prop
+  have h1 := (hc.continuousAt (x := 0)).eventually_lt (continuousAt_const (y := (0 : ℝ)))
+    (by simpa using lt_of_not_ge hp₁)
+  have h2 := (hd.continuousAt (x := 0)).eventually_lt hq.continuousAt (by simpa using hlt)
+  obtain ⟨t, ⟨h1, h2⟩, ht⟩ := (((h1.and h2).filter_mono nhdsWithin_le_nhds).and
+    (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ nhdsWithin 0 (Set.Ioi 0))).exists
+  rcases hside t ht with hs | hs
+  · nlinarith [mul_neg_of_pos_of_neg ht h1]
+  · nlinarith [mul_pos (pow_pos ht 2) (sub_pos.2 h2)]
 
 /-- On a boundary face of `J`, a quadratic violates the interval only through
 its middle coefficient.  This is the one-sided form of Theorem 8 in the note. -/
