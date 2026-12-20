@@ -90,35 +90,23 @@ theorem coeff_insertionRow_quartic_pos {a b c : ℝ}
     rcases n with _ | _ | _ | _ | n
     · lia
     · lia
-    · have hk1 : k = 1 := by lia
-      rw [hk1]
-      change 0 < (insertionRow (markedBlockWeights
-        (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) 2).coeff 1
-      rw [insertionRow_quartic_two, coeff_add, coeff_one, coeff_C_mul, coeff_X_one]
-      norm_num
+    · obtain rfl : k = 1 := by lia
+      rw [insertionRow_quartic_two]
+      norm_num [coeff_one]
       positivity
-    · have hk1 : k = 1 := by lia
-      rw [hk1]
-      change 0 < (insertionRow (markedBlockWeights
-        (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) 3).coeff 1
-      rw [insertionRow_quartic_three, coeff_add, coeff_one, coeff_C_mul, coeff_X_one]
-      norm_num
+    · obtain rfl : k = 1 := by lia
+      rw [insertionRow_quartic_three]
+      norm_num [coeff_one]
       positivity
     · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
-      have hpos := ih (n + 2) (by lia) j (by lia)
       have hnn := hasNonnegCoeffs_insertionRow_quartic ha.le hb hc
+      have := ih (n + 2) (by lia) j (by lia)
+      have := hnn (n + 3) (j + 1)
+      have := hnn (n + 1) j
+      have := hnn n j
       rw [insertionRow_quartic_add_four]
       simp only [coeff_add, mul_assoc, coeff_C_mul, coeff_X_mul]
-      have hmain : 0 < 2 * a * (n + 3 : ℝ) *
-          (insertionRow (markedBlockWeights
-            (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) (n + 2)).coeff j := by
-        positivity
-      have h₁ := hnn (n + 3) (j + 1)
-      have h₂ := mul_nonneg (show 0 ≤ 3 * b * (n + 3 : ℝ) * (n + 2) by positivity)
-        (hnn (n + 1) j)
-      have h₃ := mul_nonneg
-        (show 0 ≤ 4 * c * (n + 3 : ℝ) * (n + 2) * (n + 1) by positivity) (hnn n j)
-      linarith
+      positivity
 
 /-- Positive pair weight makes the degree of the quartic row exactly `n / 2`. -/
 theorem natDegree_insertionRow_quartic {a b c : ℝ}

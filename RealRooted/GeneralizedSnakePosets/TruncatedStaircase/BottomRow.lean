@@ -115,40 +115,25 @@ theorem bottomRookRemainder_isNonNestingPlacement
     (truncatedStaircase (n - c - 1) i).IsNonNestingPlacement
       (bottomRookRemainder i c P) := by
   classical
+  have key {x : ℕ × ℕ} (hx : x ∈ bottomRookRemainder i c P) :
+      ∃ a ∈ P.erase (i, c), (a.1, a.2 - (c + 1)) = x := Finset.mem_image.mp hx
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
-    rw [bottomRookRemainder, shiftColumnsAfter] at hx
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases a with ⟨row, col⟩
-    have haP : (row, col) ∈ P := (Finset.mem_erase.mp ha).2
-    have ha_cell := hP.1 haP
+    obtain ⟨⟨row, col⟩, ha, rfl⟩ := key hx
+    have ha_cell := hP.1 (Finset.mem_of_mem_erase ha)
     rw [mem_truncatedStaircase_cells] at ha_cell ⊢
-    have hrow : row < i := row_lt_of_mem_erase_bottomRook hP hbottom ha
-    have hcol_gt : c < col := bottom_col_lt_of_mem_erase_bottomRook hP hbottom ha
-    have hcol_row : col + row < n := Nat.add_lt_of_lt_sub ha_cell.2
-    refine ⟨hrow, ?_⟩
-    lia
+    have hcol_gt := bottom_col_lt_of_mem_erase_bottomRook hP hbottom ha
+    exact ⟨row_lt_of_mem_erase_bottomRook hP hbottom ha, by lia⟩
+  · intro x hx y hy hxy hrow
+    obtain ⟨a, ha, rfl⟩ := key hx
+    obtain ⟨b, hb, rfl⟩ := key hy
+    exact hP.2.1 a (Finset.mem_of_mem_erase ha) b (Finset.mem_of_mem_erase hb)
+      (by rintro rfl; exact hxy rfl) hrow
   · intro x hx y hy hxy
-    rw [bottomRookRemainder, shiftColumnsAfter] at hx hy
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-    intro hrow
-    have haP : a ∈ P := (Finset.mem_erase.mp ha).2
-    have hbP : b ∈ P := (Finset.mem_erase.mp hb).2
-    have hab : a ≠ b := by
-      intro hab
-      subst b
-      exact hxy rfl
-    exact hP.2.1 a haP b hbP hab hrow
-  · intro x hx y hy hxy
-    rw [bottomRookRemainder, shiftColumnsAfter] at hx hy
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-    have haP : a ∈ P := (Finset.mem_erase.mp ha).2
-    have hbP : b ∈ P := (Finset.mem_erase.mp hb).2
-    have hcol := hP.2.2 a haP b hbP hxy
-    have hb_col_gt : c < b.2 := bottom_col_lt_of_mem_erase_bottomRook hP hbottom hb
-    exact Nat.sub_lt_sub_right (Nat.succ_le_of_lt hb_col_gt) hcol
+    obtain ⟨a, ha, rfl⟩ := key hx
+    obtain ⟨b, hb, rfl⟩ := key hy
+    exact Nat.sub_lt_sub_right (bottom_col_lt_of_mem_erase_bottomRook hP hbottom hb)
+      (hP.2.2 a (Finset.mem_of_mem_erase ha) b (Finset.mem_of_mem_erase hb) hxy)
 
 /-- Removing a bottom-row rook and shifting columns preserves the cardinality
 of the remaining placement. -/

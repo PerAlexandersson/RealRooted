@@ -272,30 +272,14 @@ theorem Matrix.supportedColumnRelation_spec
       Function.extend selected d 0 - Pi.single j0 1
     A.mulVec z = 0 ∧ z j0 = -1 ∧
       (A.submatrix id j0.succAbove).rank = r := by
-  let selected : Fin r → Fin (m + 1) := j0.succAbove ∘ cols
-  let z : Fin (m + 1) → R :=
-    Function.extend selected d 0 - Pi.single j0 1
-  change A.mulVec z = 0 ∧ z j0 = -1 ∧
-    (A.submatrix id j0.succAbove).rank = r
-  have hselected : Function.Injective selected :=
-    (Fin.strictMono_succAbove j0).injective.comp hcols
-  have hj0 : j0 ∉ Set.range selected := by
-    rintro ⟨i, hi⟩
-    exact (Fin.succAbove_ne j0 (cols i)) (by
-      simpa only [selected, Function.comp_apply] using hi)
-  have hkernel : A.mulVec z = 0 := by
-    change A.mulVec
-      (Function.extend selected d 0 - Pi.single j0 1) = 0
-    rw [Matrix.mulVec_sub,
-      A.mulVec_extend_eq_submatrix_mulVec selected hselected d,
+  intro selected z
+  have hsel : Function.Injective selected := (Fin.strictMono_succAbove j0).injective.comp hcols
+  have hj0 : j0 ∉ Set.range selected := fun ⟨i, hi⟩ => Fin.succAbove_ne j0 (cols i) hi
+  refine ⟨?_, ?_, A.rank_deleteColumn_eq_of_minor_ne_zero hrank j0 rows cols hminor⟩
+  · rw [show z = _ from rfl, Matrix.mulVec_sub, A.mulVec_extend_eq_submatrix_mulVec _ hsel d,
       Matrix.mulVec_single_one]
-    simpa only [selected] using sub_eq_zero.mpr hcombo
-  have hzj0 : z j0 = -1 := by
-    simp only [z, Pi.sub_apply]
-    rw [Function.extend_apply' d (0 : Fin (m + 1) → R) j0 hj0,
-      Pi.zero_apply, Pi.single_eq_same, zero_sub]
-  exact ⟨hkernel, hzj0,
-    A.rank_deleteColumn_eq_of_minor_ne_zero hrank j0 rows cols hminor⟩
+    exact sub_eq_zero.mpr hcombo
+  · simp [z, Function.extend_apply' d (0 : Fin (m + 1) → R) j0 hj0]
 
 /-- A rank-sized minor avoiding `j0` produces Karlin's supported Case B
 relation and proves that deleting `j0` preserves rank. The printed source's
@@ -417,40 +401,25 @@ theorem Matrix.IsSignConsistentOrder.signVariations_mulVec_le_rank_sub_one
     (hrank : A.rank = r)
     (c : Fin m → ℝ) :
     Fin.signVariations (A.mulVec c) ≤ r - 1 := by
-  have hzero :
-      ∀ {p : ℕ} {B : Matrix (Fin n) (Fin p) ℝ},
-        B.rank = 0 →
-        ∀ d : Fin p → ℝ,
-          Fin.signVariations (B.mulVec d) ≤ 0 := by
-    intro p B hBrank d
+  have hzero : ∀ {p : ℕ} {B : Matrix (Fin n) (Fin p) ℝ}, B.rank = 0 → ∀ d : Fin p → ℝ,
+      Fin.signVariations (B.mulVec d) ≤ 0 := fun {p B} hB d => by
     rw [← Matrix.mulVecLin_apply,
-      show B.mulVecLin = 0 from
-        LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp hBrank),
-      LinearMap.zero_apply,
+      LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp hB), LinearMap.zero_apply,
       Fin.signVariations_zero]
   induction m generalizing r with
   | zero =>
-      have hrzero : r = 0 := Nat.eq_zero_of_le_zero (hrank ▸ A.rank_le_width)
-      rw [hrzero] at hrank ⊢
-      exact hzero hrank c
+    obtain rfl : r = 0 := Nat.eq_zero_of_le_zero (hrank ▸ A.rank_le_width)
+    exact hzero hrank c
   | succ k ih =>
-      by_cases hrzero : r = 0
-      · rw [hrzero] at hrank ⊢
-        exact hzero hrank c
-      · have hrpos : 0 < r := Nat.pos_of_ne_zero hrzero
-        have hrle : r ≤ k + 1 := hrank ▸ A.rank_le_width
-        by_cases hrfull : r = k + 1
-        · rw [hrfull] at hA hrank ⊢
-          have hkn : k + 1 ≤ n := hrank ▸ A.rank_le_height
-          have hAinj : Function.Injective A.mulVec := by
-            rw [Matrix.mulVec_injective_iff,
-              linearIndependent_iff_card_eq_finrank_span]
-            simpa only [Fintype.card_fin, Set.finrank] using
-              hrank.symm.trans (Matrix.rank_eq_finrank_span_cols A)
-          exact hA.signVariations_mulVec_le_card_sub_one hkn hAinj c
-        · have hrlt : r < k + 1 := lt_of_le_of_ne hrle hrfull
-          exact hA.signVariations_mulVec_le_rank_sub_one_of_induction
-            hrank hrlt hrpos ih c
+    rcases Nat.eq_zero_or_pos r with rfl | hrpos
+    · exact hzero hrank c
+    rcases (hrank ▸ A.rank_le_width : r ≤ k + 1).eq_or_lt with rfl | hrlt
+    · exact hA.signVariations_mulVec_le_card_sub_one (hrank ▸ A.rank_le_height)
+        (by
+          rw [Matrix.mulVec_injective_iff, linearIndependent_iff_card_eq_finrank_span]
+          simpa only [Fintype.card_fin, Set.finrank] using
+            hrank.symm.trans (Matrix.rank_eq_finrank_span_cols A)) c
+    · exact hA.signVariations_mulVec_le_rank_sub_one_of_induction hrank hrlt hrpos ih c
 
 /-- Right multiplication by a totally nonnegative rectangular matrix preserves
 the common weak sign of ordered minors of a fixed size. Cauchy--Binet expands

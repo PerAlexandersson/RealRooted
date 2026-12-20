@@ -120,33 +120,20 @@ theorem IsPFPolynomial.generalStep_of_natDegree_le_of_comparisonDefect_nonpos
   set e : ℕ → ℝ := fun j => 1 / ((j : ℝ) + 1) with he_def
   have he : Tendsto e atTop (𝓝 0) := tendsto_inv_succ_nat
   have hepos : ∀ j, 0 < e j := fun j => by simp only [he_def]; positivity
-  have hraise : ∀ k : ℕ, k ≤ d → 0 ≤ u + v * k := by
-    intro k hk
-    have hk' : (k : ℝ) ≤ d := by exact_mod_cast hk
+  have hraise : ∀ k : ℕ, k ≤ d → 0 ≤ u + v * k := fun k hk => by
     rcases le_total 0 v with hv | hv
     · nlinarith [mul_nonneg hv (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-    · nlinarith [mul_le_mul_of_nonpos_left hk' hv]
+    · nlinarith [mul_le_mul_of_nonpos_left (Nat.cast_le.mpr hk : (k : ℝ) ≤ d) hv]
+  obtain ⟨hm, hv⟩ : 0 ≤ max v 0 ∧ v ≤ max v 0 := ⟨le_max_right _ _, le_max_left _ _⟩
   refine IsPFPolynomial.of_coeff_tendsto
     (p := fun j => EulerBidiagonal.generalStep κ (a + e j) (b + e j)
       (u + e j * (1 + max v 0)) v p) (fun j => ?_) (fun i => ?_)
-  · have hm : 0 ≤ max v 0 := le_max_right _ _
-    refine IsPFPolynomial.generalStep_of_natDegree_le hpdeg hκ (by linarith [hepos j])
+  · refine IsPFPolynomial.generalStep_of_natDegree_le hpdeg hκ (by linarith [hepos j])
       (by linarith [hepos j]) (fun k hk => ?_) (fun t ht => ?_) hp
-    · have := hraise k hk
-      nlinarith [mul_pos (hepos j) (by linarith : 0 < 1 + max v 0)]
-    · have hid : EulerBidiagonal.comparisonDefect κ (a + e j) (b + e j)
-          (u + e j * (1 + max v 0)) v t =
-          EulerBidiagonal.comparisonDefect κ a b u v t - κ * e j +
-            e j * (1 + max v 0 - v) * t := by
-        unfold EulerBidiagonal.comparisonDefect
-        ring
-      have hv : v ≤ max v 0 := le_max_left _ _
-      have h1 := hQ t ht
-      have h2 : e j * (1 + max v 0 - v) * t ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (mul_nonneg (hepos j).le (by linarith)) ht
-      have h3 : 0 < κ * e j := mul_pos hκ (hepos j)
-      rw [hid]
-      linarith
+    · nlinarith [hraise k hk, mul_pos (hepos j) (by linarith : 0 < 1 + max v 0)]
+    · unfold EulerBidiagonal.comparisonDefect at hQ ⊢
+      nlinarith [hQ t ht, mul_pos hκ (hepos j), mul_nonpos_of_nonneg_of_nonpos
+        (mul_nonneg (hepos j).le (by linarith : 0 ≤ 1 + max v 0 - v)) ht]
   · refine EulerBidiagonal.tendsto_coeff_generalStep v p i tendsto_const_nhds ?_ ?_ ?_
     · simpa using (tendsto_const_nhds (x := a)).add he
     · simpa using (tendsto_const_nhds (x := b)).add he

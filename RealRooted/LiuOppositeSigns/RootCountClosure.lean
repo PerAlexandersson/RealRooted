@@ -352,28 +352,16 @@ theorem LeftRootCountBranch.of_forall_pos_exists_close
           g.roots g'.roots ∧
         LeftRootCountBranch f' g' r' s') :
     LeftRootCountBranch f g r s := by
-  obtain ⟨f', g', r', s', hf'_ne, hg'_ne, hf'_split, hg'_split,
-      hff', hgg', hbranch'⟩ := hclose 1 zero_lt_one
-  have hf_degree : f'.natDegree = f.natDegree := by
-    simpa only [Polynomial.splits_iff_card_roots.mp hf'_split,
-      Polynomial.splits_iff_card_roots.mp hf] using
-      (Multiset.card_eq_card_of_rel hff').symm
-  have hg_degree : g'.natDegree = g.natDegree := by
-    simpa only [Polynomial.splits_iff_card_roots.mp hg'_split,
-      Polynomial.splits_iff_card_roots.mp hg] using
-      (Multiset.card_eq_card_of_rel hgg').symm
-  have hdegrees :=
-    hbranch'.natDegree_eq_or_eq_succ_or_eq_succ_succ
-      hf'_ne hf'_split hg'_split
-  rw [hf_degree, hg_degree] at hdegrees
-  rcases hdegrees with hdeg | hdeg | hdeg
-  · exact LeftRootCountBranch.of_forall_pos_exists_close_of_sameDegree
-      hf_ne hg_ne hf hg hr hs hdeg hclose
-  · exact LeftRootCountBranch.of_forall_pos_exists_close_of_degree_eq_succ
-      hf_ne hg_ne hf hg hr hs hdeg hclose
-  · exact
-      LeftRootCountBranch.of_forall_pos_exists_close_of_degree_eq_succ_succ
-        hf_ne hg_ne hf hg hr hs hdeg hclose
+  obtain ⟨f', g', r', s', hf0, hg0, hfs, hgs, hf2, hg2, hb⟩ := hclose 1 zero_lt_one
+  have hd := hb.natDegree_eq_or_eq_succ_or_eq_succ_succ hf0 hfs hgs
+  rw [hfs.natDegree_eq_card_roots.trans
+      ((Multiset.card_eq_card_of_rel hf2).symm.trans hf.natDegree_eq_card_roots.symm),
+    hgs.natDegree_eq_card_roots.trans
+      ((Multiset.card_eq_card_of_rel hg2).symm.trans hg.natDegree_eq_card_roots.symm)] at hd
+  rcases hd with h | h | h
+  · exact of_forall_pos_exists_close_of_sameDegree hf_ne hg_ne hf hg hr hs h hclose
+  · exact of_forall_pos_exists_close_of_degree_eq_succ hf_ne hg_ne hf hg hr hs h hclose
+  · exact of_forall_pos_exists_close_of_degree_eq_succ_succ hf_ne hg_ne hf hg hr hs h hclose
 
 /-- A fixed right branch is closed under close approximations. -/
 theorem RightRootCountBranch.of_forall_pos_exists_close

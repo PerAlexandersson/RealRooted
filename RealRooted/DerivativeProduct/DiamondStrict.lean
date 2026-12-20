@@ -90,39 +90,27 @@ theorem IsRealRootedIn.eventually_add_C_mul {g h : ℝ[X]} {a b : ℝ}
   classical
   let p : ℝ → ℝ[X] := fun u => g + C u * h
   have hcoeff (i : ℕ) : Continuous fun u => (p u).coeff i := by
-    simp only [p, coeff_add, coeff_C_mul]
-    fun_prop
-  have hdeg : ∀ᶠ u in 𝓝 0, (p u).natDegree = g.natDegree := by
-    apply Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff p
-      (by simp [p]) (by simpa [p] using hg.ne_zero) _ hcoeff
-    intro u
-    exact (natDegree_add_le _ _).trans
-      (max_le le_rfl ((natDegree_C_mul_le _ _).trans hh))
-  obtain ⟨ξ, hξbase, hbranches⟩ := exists_eventually_polynomial_root_branches p hd hdeg
-    (by simpa [p] using hg.splits) (by simpa [p] using hs) (by
-      intro x _
+    simp only [p, coeff_add, coeff_C_mul]; fun_prop
+  have hdeg : ∀ᶠ u in 𝓝 0, (p u).natDegree = g.natDegree :=
+    Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff p (by simp [p])
+      (by simpa [p] using hg.ne_zero) (fun u => (natDegree_add_le _ _).trans
+        (max_le le_rfl ((natDegree_C_mul_le _ _).trans hh))) hcoeff
+  obtain ⟨ξ, hξ, hbr⟩ := exists_eventually_polynomial_root_branches p hd hdeg
+    (by simpa [p] using hg.splits) (by simpa [p] using hs) fun x _ => by
       simp only [p, eval_add, eval_mul, eval_C]
       exact (((Polynomial.contDiff_aeval g 1).comp contDiff_snd).add
-        (contDiff_fst.mul ((Polynomial.contDiff_aeval h 1).comp contDiff_snd))).contDiffAt)
-  have hnear : ∀ᶠ u in 𝓝 0, ∀ i, ξ i u ∈ Ioo a b := by
-    rw [Filter.eventually_all]
-    intro i
-    have hi : ξ i 0 ∈ Ioo a b := by
-      rw [hξbase]
-      apply hg.mem_of_mem_roots
-      have := Multiset.mem_toFinset.mp i.2
-      simpa [p] using this
-    exact ((hbranches.self_of_nhds).2.2.1 i).continuousAt.eventually
-      (isOpen_Ioo.mem_nhds hi)
+        (contDiff_fst.mul ((Polynomial.contDiff_aeval h 1).comp contDiff_snd))).contDiffAt
+  have hnear : ∀ᶠ u in 𝓝 0, ∀ i, ξ i u ∈ Ioo a b :=
+    Filter.eventually_all.2 fun i => ((hbr.self_of_nhds).2.2.1 i).continuousAt.eventually
+      (isOpen_Ioo.mem_nhds ((hξ i).symm ▸ hg.mem_of_mem_roots (by simpa [p] using i.2)))
   have hpos : ∀ᶠ u in 𝓝 0, 0 < (p u).coeff g.natDegree :=
     (hcoeff g.natDegree).continuousAt.eventually (Ioi_mem_nhds (by
       simpa [p, coeff_natDegree, HasPosLeadingCoeff] using hp))
-  filter_upwards [hbranches, hnear, hpos, hdeg] with u hu hnu hpu hdu
-  refine ⟨⟨hu.2.1.ne_zero, hu.1, fun r hr => ?_⟩, ?_⟩
-  · obtain ⟨i, rfl⟩ := (hu.2.2.2 r).mp ((mem_roots hu.2.1.ne_zero).mp hr)
-    exact hnu i
-  · change 0 < (p u).leadingCoeff
-    rwa [leadingCoeff, hdu]
+  filter_upwards [hbr, hnear, hpos, hdeg] with u hu hnu hpu hdu
+  refine ⟨⟨hu.2.1.ne_zero, hu.1, fun r hr =>
+    ((hu.2.2.2 r).mp ((mem_roots hu.2.1.ne_zero).mp hr)).elim fun i hi => hi ▸ hnu i⟩, ?_⟩
+  change 0 < (p u).leadingCoeff
+  rwa [leadingCoeff, hdu]
 
 private theorem eval_add_derivative_zero_ne_zero {g : ℝ[X]}
     (hg : IsRealRootedIn (Ioo (-1) 0) g) : g.eval 0 + g.derivative.eval 0 ≠ 0 := by

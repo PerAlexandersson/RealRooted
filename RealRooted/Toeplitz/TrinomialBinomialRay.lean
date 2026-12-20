@@ -42,42 +42,19 @@ theorem coeff_binomialRay {N K a b : ℕ} (hNK : K ≤ N) (hab : a < b) (hKb : K
   rw [binomialRay, PFRiordan.coeff_rowPolynomial, PFRiordan.array,
     mk_rationalPFCoeff_replicate, mk_rationalPFCoeff_replicate]
   simp only [pow_zero, one_mul]
-  let G : PowerSeries ℝ := PowerSeries.mk (1 : ℕ → ℝ)
-  have hL : b - a - 1 + 1 = b - a := by lia
-  have hE : K + 1 + (b - K - 1) = b := by lia
-  have hprod : PowerSeries.X *
-      (PowerSeries.X ^ (b - a - 1) * G ^ (b - K - 1)) =
-      PowerSeries.X ^ (b - a) * G ^ (b - K - 1) := by
-    rw [← mul_assoc, ← pow_succ', hL]
-  change PowerSeries.coeff (N - K)
-    ((G ^ (K + 1)) ^ (j + 1) *
-      (PowerSeries.X * (PowerSeries.X ^ (b - a - 1) * G ^ (b - K - 1))) ^ j) = _
-  rw [hprod]
-  have hpower : (G ^ (K + 1)) ^ (j + 1) *
-      (PowerSeries.X ^ (b - a) * G ^ (b - K - 1)) ^ j =
-      PowerSeries.X ^ ((b - a) * j) * G ^ (K + b * j + 1) := by
-    rw [mul_pow, ← pow_mul, ← pow_mul, ← pow_mul]
-    calc
-      _ = PowerSeries.X ^ ((b - a) * j) *
-          G ^ ((K + 1) * (j + 1) + (b - K - 1) * j) := by rw [pow_add]; ring
-      _ = _ := by
-        congr 2
-        nlinarith
+  obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hab
+  obtain ⟨e, he⟩ := Nat.exists_eq_add_of_lt hKb
+  rw [show a + c + 1 - a - 1 = c by lia, show a + c + 1 - K - 1 = e by lia]
+  set G : PowerSeries ℝ := PowerSeries.mk 1
+  have hpower : (G ^ (K + 1)) ^ (j + 1) * (PowerSeries.X * (PowerSeries.X ^ c * G ^ e)) ^ j =
+      PowerSeries.X ^ ((c + 1) * j) * G ^ (K + (a + c + 1) * j + 1) := by
+    rw [show K + (a + c + 1) * j + 1 = (K + 1) * (j + 1) + e * j by rw [he]; ring]
+    ring
   rw [hpower, PowerSeries.coeff_X_pow_mul']
   split_ifs with h
   · rw [PowerSeries.mk_one_pow_eq_mk_choose_add, PowerSeries.coeff_mk]
-    have htop : K + b * j + (N - K - (b - a) * j) = N + a * j := by
-      have h₁ := Nat.sub_add_cancel hNK
-      have h₂ := Nat.sub_add_cancel h
-      have h₃ := Nat.sub_add_cancel hab.le
-      nlinarith
-    rw [htop]
-  · have hlt : N + a * j < K + b * j := by
-      have h₁ := Nat.sub_add_cancel hNK
-      have h₂ := Nat.sub_add_cancel hab.le
-      have h₃ : N - K < (b - a) * j := by lia
-      nlinarith
-    rw [Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero]
+    rw [show K + (a + c + 1) * j + (N - K - (c + 1) * j) = N + a * j by lia]
+  · rw [Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero]
 
 /-- Every binomial-ray row is a PF polynomial under the natural parameter bounds. -/
 theorem binomialRay_isPFPolynomial (N K a b : ℕ) : IsPFPolynomial (binomialRay N K a b) := by
