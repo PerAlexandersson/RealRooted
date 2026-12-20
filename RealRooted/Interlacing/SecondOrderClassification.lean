@@ -192,29 +192,15 @@ theorem sum_sq_ge_card_and_sum_sq
         (positive.length : ℝ) *
           ((positive.map (fun x ↦ x ^ 2)).sum +
             (negative.map (fun x ↦ x ^ 2)).sum) := by
-  have hneg_sum : negative.sum ≤ 0 := by
+  have hn : negative.sum ≤ 0 := by
     simpa only [nsmul_zero] using List.sum_le_length_nsmul negative 0 hnegative
-  have hneg_sq : 0 ≤ (negative.map (fun x ↦ x ^ 2)).sum := by
-    exact List.sum_nonneg fun x hx => by
-      obtain ⟨y, -, rfl⟩ := List.mem_map.mp hx
-      positivity
-  have hpos_card : (positive.length : ℝ) ≤
-      (positive.map (fun x ↦ x ^ 2)).sum := by
-    simpa only [List.length_map, _root_.nsmul_eq_mul, mul_one] using
-      List.length_nsmul_le_sum (positive.map (fun x ↦ x ^ 2)) (1 : ℝ) (by
-        intro y hy
-        obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hy
-        nlinarith [hpositive x hx])
-  have hcs := RealRooted.Samuelson.sq_sum_le_card_mul_sum_sq
-    (Multiset.ofList positive)
-  have htotal_le : positive.sum + negative.sum ≤ positive.sum := by linarith
-  have hpos_sum : 0 < positive.sum := lt_of_lt_of_le hsum htotal_le
-  have hsquares : (positive.sum + negative.sum) ^ 2 ≤ positive.sum ^ 2 := by nlinarith
-  constructor
-  · linarith
-  · simpa using
-      hsquares.trans (hcs.trans (mul_le_mul_of_nonneg_left
-        (le_add_of_nonneg_right hneg_sq) (Nat.cast_nonneg positive.length)))
+  have hq : 0 ≤ (negative.map (fun x ↦ x ^ 2)).sum := List.sum_nonneg (by simp [sq_nonneg])
+  have hc : (positive.length : ℝ) ≤ (positive.map (fun x ↦ x ^ 2)).sum := by
+    simpa using List.sum_le_sum (l := positive) (f := fun _ => (1 : ℝ)) (g := fun x ↦ x ^ 2)
+      fun x hx => by nlinarith [hpositive x hx]
+  have hcs := RealRooted.Samuelson.sq_sum_le_card_mul_sum_sq (Multiset.ofList positive)
+  simp only [Multiset.sum_coe, Multiset.coe_card, Multiset.map_coe] at hcs
+  exact ⟨by linarith, by nlinarith [mul_nonneg (Nat.cast_nonneg positive.length) hq]⟩
 
 /-- If every root-sum term is nonpositive or at least one, a positive total
 has sum of squares at least both the total and one. -/

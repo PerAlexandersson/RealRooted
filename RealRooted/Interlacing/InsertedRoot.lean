@@ -72,32 +72,20 @@ theorem strictInterl_insertedRoot_step {p f g : ℝ[X]} {a : ℝ}
     (hs : ∀ r, f.IsRoot r → p.eval r * g.eval r < 0) :
     StrictInterl ((X - C a) * f) g ∧
       ∀ r, ((X - C a) * f).IsRoot r → ¬g.IsRoot r := by
-  have hlin : HasPosLeadingCoeff (X - C a) :=
-    hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
   have hd : ((X - C a) * f).natDegree = f.natDegree + 1 := by
-    rw [natDegree_mul (X_sub_C_ne_zero a) hf.ne_zero, natDegree_X_sub_C]
-    lia
-  refine strictInterl_and_no_common_of_eval_mul_derivative_neg
-    ((Splits.X_sub_C a).mul hprev.2.1.2) (hlin.mul hf) hg (by lia)
-    (by lia) (by lia) ?_
-  intro r hr
-  have hrprod : (r - a) * f.eval r = 0 := by simpa [Polynomial.IsRoot.def] using hr
-  rcases mul_eq_zero.mp hrprod with hr | hr
-  · have hra : r = a := sub_eq_zero.mp hr
-    subst r
+    rw [natDegree_mul (X_sub_C_ne_zero a) hf.ne_zero, natDegree_X_sub_C, add_comm]
+  refine strictInterl_and_no_common_of_eval_mul_derivative_neg ((Splits.X_sub_C a).mul
+    hprev.2.1.2) (hasPosLeadingCoeff_X_sub_C_mul hf) hg (by lia) (by lia) (by lia) fun r hr => ?_
+  rcases mul_eq_zero.mp (by simpa [Polynomial.IsRoot.def] using hr : (r - a) * f.eval r = 0)
+    with hr | hr
+  · obtain rfl := sub_eq_zero.mp hr
     simpa [derivative_mul, mul_comm] using ha
-  · have hr : f.IsRoot r := hr
-    have hv := hprev.eval_mul_derivative_pos_of_right_root_of_no_common
-      (hlin.mul hp) hf hno hr
-    have hs' := hs r hr
-    simp only [eval_mul, eval_sub, eval_X, eval_C] at hv
-    have he : (((X - C a) * f).derivative).eval r =
-        (r - a) * f.derivative.eval r := by
-      simp [derivative_mul, hr.eq_zero]
-    rw [he]
-    have hprod := mul_neg_of_pos_of_neg hv hs'
-    have hp2 : 0 < (p.eval r) ^ 2 := sq_pos_of_ne_zero (left_ne_zero_of_mul hs'.ne)
-    nlinarith [mul_assoc (g.eval r) (r - a) (f.derivative.eval r)]
+  · have hv := hprev.eval_mul_derivative_pos_of_right_root_of_no_common
+      (hasPosLeadingCoeff_X_sub_C_mul hp) hf hno hr
+    have hp2 := sq_pos_of_ne_zero (left_ne_zero_of_mul (hs r hr).ne)
+    simp only [derivative_mul, derivative_sub, derivative_X, derivative_C, eval_mul, eval_add,
+      eval_sub, eval_X, eval_C, eval_one, hr] at hv ⊢
+    nlinarith [mul_neg_of_pos_of_neg hv (hs r hr)]
 
 /-- Alternation at a fixed negative point propagates an inserted-root
 interlacing through every index. The starting index can be shifted in `F`. -/

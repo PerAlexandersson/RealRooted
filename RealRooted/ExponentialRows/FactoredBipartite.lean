@@ -213,34 +213,22 @@ theorem strictInterl_factoredBipartiteRow_succ_left {R S : ℝ[X]}
     let D : PowerSeries ℝ := ((S - C (S.coeff 0) : ℝ[X]) : PowerSeries ℝ)
     StrictInterl (factoredBipartiteRow B D m n) (factoredBipartiteRow B D (m + 1) n) ∧
       IsCoprime (factoredBipartiteRow B D m n) (factoredBipartiteRow B D (m + 1) n) := by
-  dsimp only
+  have hRc := constantCoeff_polynomial_sub R
+  have hSc := constantCoeff_polynomial_sub S
   by_cases hn : n = 0
   · subst n
-    rw [factoredBipartiteRow_zero_right (constantCoeff_polynomial_sub R)
-      (constantCoeff_polynomial_sub S),
-      factoredBipartiteRow_zero_right (constantCoeff_polynomial_sub R)
-        (constantCoeff_polynomial_sub S)]
+    simp only [factoredBipartiteRow_zero_right hRc hSc]
     exact ⟨StrictInterl.refl one_ne_zero (by simp), isCoprime_one_left⟩
-  rw [factoredBipartiteRow_eq_factorialHadamardProduct
-    (constantCoeff_polynomial_sub R) (constantCoeff_polynomial_sub S),
-    factoredBipartiteRow_eq_factorialHadamardProduct
-    (constantCoeff_polynomial_sub R) (constantCoeff_polynomial_sub S)]
-  have hB1 : 0 < PowerSeries.coeff 1
-      (((R - C (R.coeff 0) : ℝ[X]) : PowerSeries ℝ)) := by simpa using hR1
-  have hD1 : 0 < PowerSeries.coeff 1
-      (((S - C (S.coeff 0) : ℝ[X]) : PowerSeries ℝ)) := by simpa using hS1
-  apply (strictInterl_singletonExponentialRow hR m).factorialHadamardProduct_right_of_natDegree_lt
+  simp only [factoredBipartiteRow_eq_factorialHadamardProduct hRc hSc]
+  have h := natDegree_singletonExponentialRow hRc hR.coeff_polynomial_sub_nonneg
+    (by simpa using hR1)
+  refine (strictInterl_singletonExponentialRow hR m).factorialHadamardProduct_right_of_natDegree_lt
     (isPFPolynomial_singletonExponentialRow hR m)
     (isPFPolynomial_singletonExponentialRow hR (m + 1))
-    (isPFPolynomial_singletonExponentialRow hS n)
-    (by simp) (by simp)
-    (coeff_singletonExponentialRow_pos (constantCoeff_polynomial_sub S)
-      hS.coeff_polynomial_sub_nonneg hD1 (by lia : 1 ≤ n)).ne'
-  rw [natDegree_singletonExponentialRow (constantCoeff_polynomial_sub R)
-    hR.coeff_polynomial_sub_nonneg hB1,
-    natDegree_singletonExponentialRow (constantCoeff_polynomial_sub R)
-      hR.coeff_polynomial_sub_nonneg hB1]
-  exact Nat.lt_succ_self m
+    (isPFPolynomial_singletonExponentialRow hS n) (by simp) (by simp)
+    (coeff_singletonExponentialRow_pos hSc hS.coeff_polynomial_sub_nonneg
+      (by simpa using hS1) (by lia : 1 ≤ n)).ne'
+    ((h m).trans_lt (m.lt_succ_self.trans_eq (h (m + 1)).symm))
 
 /-- Increasing the second coordinate gives the same strict separation,
 including equal positive output degrees. -/

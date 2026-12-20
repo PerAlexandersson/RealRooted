@@ -602,41 +602,28 @@ theorem normalizedQuadraticFamily_interlaces_mul_X_add_one_of_le
     simp [normalizedQuadraticFamily_natDegree]
   simpa only [map_neg, map_one, neg_neg, sub_neg_eq_add] using hfactor.toInterlaces hdeg
 
-private lemma strictInterl_of_interlaces_mul_X_add_one
+private theorem strictInterl_of_interlaces_mul_X_add_one
     {f g : ℝ[X]} (h : Interlaces f ((X + C 1) * g))
     (hg₀ : g ≠ 0) (hgs : g.Splits)
     (hfdeg : f.natDegree = 2) (hgdeg : g.natDegree = 2)
     (hgroots : ∀ r ∈ g.roots, -1 ≤ r) :
     StrictInterl f g := by
   rcases h with ⟨hprod, hf, _, rs, ss, hrs, hss, hrsRoots, hssRoots, hint⟩
-  let sg := g.roots.sort (· ≤ ·)
-  have hsg : sg.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hsgRoots : (↑sg : Multiset ℝ) = g.roots := Multiset.sort_eq ..
-  have hminusOneSg : (-1 :: sg).Pairwise (· ≤ ·) := by
-    simp only [List.pairwise_cons]
-    refine ⟨?_, hsg⟩
-    intro r hr
-    apply hgroots r
-    rw [← hsgRoots]
-    exact Multiset.mem_coe.mpr hr
-  have hprod₀ : (X + C 1) * g ≠ 0 := mul_ne_zero (X_add_C_ne_zero 1) hg₀
+  obtain ⟨sg, hsg, hsgRoots⟩ :
+      ∃ sg : List ℝ, sg.Pairwise (· ≤ ·) ∧ (↑sg : Multiset ℝ) = g.roots :=
+    ⟨_, Multiset.pairwise_sort .., Multiset.sort_eq ..⟩
   have hprodRoots : ((X + C 1) * g).roots = (↑(-1 :: sg) : Multiset ℝ) := by
-    rw [roots_mul hprod₀, roots_X_add_C, ← hsgRoots]
+    rw [roots_mul (mul_ne_zero (X_add_C_ne_zero 1) hg₀), roots_X_add_C, ← hsgRoots]
     simp
-  have hrsPerm : rs.Perm (-1 :: sg) := by
-    apply Multiset.coe_eq_coe.mp
-    rw [hrsRoots, hprodRoots]
-  have hrsEq : rs = -1 :: sg :=
-    List.Perm.eq_of_pairwise' hrs hminusOneSg hrsPerm
-  have hssLen : ss.length = 2 := by
-    rw [← Multiset.coe_card, hssRoots, Polynomial.splits_iff_card_roots.mp hf.2, hfdeg]
-  have hsgLen : sg.length = 2 := by
-    rw [← Multiset.coe_card, hsgRoots, Polynomial.splits_iff_card_roots.mp hgs, hgdeg]
-  have halt : ListAlternates ss sg := by
-    rw [hrsEq] at hint
-    exact listAlternates_of_listInterlaces_cons hint
-  exact ⟨hf, ⟨hg₀, hgs⟩, ss, sg, hss, hsg, hssRoots, hsgRoots,
-    Or.inr ⟨by rw [hssLen, hsgLen], halt⟩⟩
+  have hrsEq : rs = -1 :: sg := List.Perm.eq_of_pairwise' hrs
+    (List.pairwise_cons.2 ⟨fun r hr => hgroots r (hsgRoots ▸ Multiset.mem_coe.2 hr), hsg⟩)
+    (Multiset.coe_eq_coe.1 (hrsRoots.trans hprodRoots))
+  have hlen : ∀ (l : List ℝ) (q : ℝ[X]), (↑l : Multiset ℝ) = q.roots → q.Splits →
+      l.length = q.natDegree := fun l q hl hq => by
+    rw [← Multiset.coe_card, hl, Polynomial.splits_iff_card_roots.mp hq]
+  exact ⟨hf, ⟨hg₀, hgs⟩, ss, sg, hss, hsg, hssRoots, hsgRoots, Or.inr
+    ⟨by rw [hlen ss f hssRoots hf.2, hlen sg g hsgRoots hgs, hfdeg, hgdeg],
+      listAlternates_of_listInterlaces_cons (hrsEq ▸ hint)⟩⟩
 
 /-- On `[0, 1/3]`, `H_y` interlaces `(X + 1) H_z` exactly when `z ≤ y`. -/
 theorem normalizedQuadraticFamily_interlaces_mul_X_add_one_iff

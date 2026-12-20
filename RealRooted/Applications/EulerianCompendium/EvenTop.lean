@@ -268,25 +268,13 @@ theorem surviving_evenTop_positions_card {n : ℕ}
   rw [surviving_evenTop_positions_eq_filter]
   change (S.filter fun j => slot ≠ j.succ).card = _
   by_cases hD : slot ∈ evenTopDestroySlots π
-  · obtain ⟨j₀, hj₀, hslot⟩ := (mem_evenTopDestroySlots_iff π slot).mp hD
-    have hj₀S : j₀ ∈ S := by simpa [S] using hj₀
-    have hiff (j : Fin n) : slot = j.succ ↔ j = j₀ := by
-      constructor
-      · exact fun h => (Fin.succ_injective n) (h.symm.trans hslot)
-      · rintro rfl
-        exact hslot
-    have hfilter : S.filter (fun j => slot ≠ j.succ) = S.erase j₀ := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_erase]
-      constructor
-      · rintro ⟨hj, hne⟩; exact ⟨fun h => hne ((hiff j).2 h), hj⟩
-      · rintro ⟨hne, hj⟩; exact ⟨hj, fun h => hne ((hiff j).1 h)⟩
-    rw [hfilter, Finset.card_erase_of_mem hj₀S, hS]
+  · obtain ⟨j₀, hj₀, rfl⟩ := (mem_evenTopDestroySlots_iff π slot).mp hD
+    simp only [(Fin.succ_injective n).ne_iff, Finset.filter_ne]
+    rw [Finset.card_erase_of_mem (by simpa [S] using hj₀), hS]
     simp [hD]
-  · have hfilter : S.filter (fun j => slot ≠ j.succ) = S :=
-      Finset.filter_eq_self.2 fun j hj hs => hD ((mem_evenTopDestroySlots_iff π slot).2
-        ⟨j, by simpa [S] using hj, hs⟩)
-    rw [hfilter, hS]
+  · rw [Finset.filter_true_of_mem (s := S) (p := fun j => slot ≠ j.succ)
+      fun j hj hs => hD ((mem_evenTopDestroySlots_iff π slot).2
+        ⟨j, by simpa [S] using hj, hs⟩), hS]
     simp [hD]
 
 /-- The insertion change depends only on whether the slot destroys an old

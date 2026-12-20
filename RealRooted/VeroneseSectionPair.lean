@@ -32,32 +32,20 @@ theorem strictInterl_veroneseSectionPolynomial_of_residue_lt
     (hk0 : veroneseSectionPolynomial r k p ≠ 0) :
     StrictInterl (veroneseSectionPolynomial r k p)
       (veroneseSectionPolynomial r j p) := by
-  let fs := veroneseSectionPolynomialListDesc r p
   have hpkg :=
     isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_of_realRooted_nonneg
       hr hpnn hp0 hps
-  let ir : Fin r := ⟨r - 1 - k, by lia⟩
-  let qr : Fin r := ⟨r - 1 - j, by lia⟩
-  let i : Fin fs.length := ⟨ir.1, by simp [fs]⟩
-  let q : Fin fs.length := ⟨qr.1, by simp [fs]⟩
-  have hiq : i < q := by
-    simp [i, q, ir, qr]
-    lia
-  have hinterl : Interl (fs.get i) (fs.get q) :=
-    (isInterlacingSeq0_iff_pairwise.mp hpkg.1.1).rel_get_of_lt hiq
-  have hi : fs.get i = veroneseSectionPolynomial r k p := by
-    rw [show fs.get i = veroneseSectionPolynomial r (r - 1 - ir.1) p by
-      exact get_veroneseSectionPolynomialListDesc (p := p) ir]
-    simp [ir]
+  have hg : ∀ x < r, (veroneseSectionPolynomialListDesc r p).get
+      ⟨r - 1 - x, by rw [length_veroneseSectionPolynomialListDesc]; lia⟩ =
+      veroneseSectionPolynomial r x p := fun x hx => by
+    rw [get_veroneseSectionPolynomialListDesc p (⟨r - 1 - x, by lia⟩ : Fin r)]
     congr 1
     lia
-  have hq : fs.get q = veroneseSectionPolynomial r j p := by
-    rw [show fs.get q = veroneseSectionPolynomial r (r - 1 - qr.1) p by
-      exact get_veroneseSectionPolynomialListDesc (p := p) qr]
-    simp [qr]
-    congr 1
-    lia
-  rw [hi, hq] at hinterl
-  exact hinterl.toStrictInterl_of_ne hk0 hj0
+  have h := (isInterlacingSeq0_iff_pairwise.mp hpkg.1.1).rel_get_of_lt
+    (a := ⟨r - 1 - k, by rw [length_veroneseSectionPolynomialListDesc]; lia⟩)
+    (b := ⟨r - 1 - j, by rw [length_veroneseSectionPolynomialListDesc]; lia⟩)
+    (Fin.mk_lt_mk.mpr (by lia))
+  rw [hg k hk, hg j (by lia)] at h
+  exact h.toStrictInterl_of_ne hk0 hj0
 
 end RealRooted

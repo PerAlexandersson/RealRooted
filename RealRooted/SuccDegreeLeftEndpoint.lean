@@ -254,30 +254,11 @@ theorem splits_of_closedSegment_family_of_succDegree
   refine splits_of_add_C_mul_family_of_succDegree ?_ hf_pos hg_pos hsucc
   intro μ hμ
   have hμ1 : (0 : ℝ) < μ + 1 := by linarith
-  have hne : μ + 1 ≠ 0 := hμ1.ne'
-  set β : ℝ := μ / (μ + 1) with hβdef
-  have hβpos : 0 < β := by
-    rw [hβdef]
-    exact div_pos hμ hμ1
-  have hβlt : β < 1 := by
-    rw [hβdef, div_lt_one hμ1]
-    linarith
-  have hseg := hfamily hβpos hβlt
-  have hscaled := isRealRooted_C_mul hseg.1 hseg.2 hne
-  have hEq : C (μ + 1) * (C (1 - β) * f + C β * g) = f + C μ * g := by
-    have h1 : (μ + 1) * (1 - β) = 1 := by
-      rw [hβdef]
-      field_simp
-      ring
-    have h2 : (μ + 1) * β = μ := by
-      rw [hβdef]
-      field_simp
-    calc
-      C (μ + 1) * (C (1 - β) * f + C β * g)
-          = C ((μ + 1) * (1 - β)) * f + C ((μ + 1) * β) * g := by
-            simp only [mul_add, ← mul_assoc, ← C_mul]
-      _ = f + C μ * g := by rw [h1, h2, C_1, one_mul]
-  rwa [hEq] at hscaled
+  obtain ⟨h0, hs⟩ := hfamily (β := μ / (μ + 1)) (by positivity)
+    ((div_lt_one hμ1).2 (by linarith))
+  have h := isRealRooted_C_mul h0 hs hμ1.ne'
+  simp only [mul_add, ← mul_assoc, ← C_mul, mul_sub, mul_one, mul_div_cancel₀ _ hμ1.ne'] at h
+  simpa using h
 
 /-- Succ-degree positive-combination families split at the lower-degree
 endpoint. -/
