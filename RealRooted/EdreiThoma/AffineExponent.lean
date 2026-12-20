@@ -136,45 +136,29 @@ private lemma tprod_ofReal_eq {α : ℕ → ℝ} (sα : Summable α) (r : ℝ) :
   congr 1; ext i; simp
 
 /-- Entire `h` with `Re h` of at most linear growth is affine. -/
-private lemma affine_of_re_le {h : ℂ → ℂ} (hh : Differentiable ℂ h) {A B : ℝ}
+private theorem affine_of_re_le {h : ℂ → ℂ} (hh : Differentiable ℂ h) {A B : ℝ}
     (hb : ∀ z, (h z).re ≤ A + B * ‖z‖) : ∃ a : ℂ, ∀ z, h z = h 0 + a * z := by
   set f : ℂ → ℂ := fun z => Complex.exp (h z - h 0) with hf
   have hfd : Differentiable ℂ f := (hh.sub_const _).cexp
-  have hf0 : f 0 = 1 := by simp [hf]
-  set C : ℝ := |A - (h 0).re| + |B|
-  have hC : ∀ z, ‖f z‖ ≤ Real.exp (C * (1 + ‖z‖)) := by
-    intro z
-    rw [hf, Complex.norm_exp]
+  obtain ⟨a, b, hab⟩ := hfd.exists_eq_exp_affine_of_norm_le_exp
+    (fun _ => Complex.exp_ne_zero _) (C := |A - (h 0).re| + |B|) fun z => by
+    rw [Complex.norm_exp]
     refine Real.exp_le_exp.2 ?_
-    have h1 := hb z
-    have h2 : A - (h 0).re ≤ |A - (h 0).re| := le_abs_self _
-    have h3 : B * ‖z‖ ≤ |B| * ‖z‖ :=
-      mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _)
-    change (h z - h 0).re ≤ (|A - (h 0).re| + |B|) * (1 + ‖z‖)
-    rw [sub_re]
-    nlinarith [abs_nonneg B, mul_nonneg (abs_nonneg (A - (h 0).re)) (norm_nonneg z)]
-  obtain ⟨a, b, hab⟩ :=
-    hfd.exists_eq_exp_affine_of_norm_le_exp (fun _ => Complex.exp_ne_zero _) hC
-  have hb : Complex.exp b = 1 := by simpa [hf0] using (hab 0).symm
-  have ha : ∀ w, f w = Complex.exp (a * w) := by
-    intro w
-    rw [hab w, Complex.exp_add, hb, mul_one]
+    rw [Complex.sub_re]
+    nlinarith [hb z, le_abs_self (A - (h 0).re), abs_nonneg B,
+      mul_le_mul_of_nonneg_right (le_abs_self B) (norm_nonneg z),
+      mul_nonneg (abs_nonneg (A - (h 0).re)) (norm_nonneg z)]
+  have hb : Complex.exp b = 1 := by simpa [hf] using (hab 0).symm
   refine ⟨a, fun z => ?_⟩
   set g : ℂ → ℂ := fun w => h w - h 0 - a * w with hg
   have hgd : Differentiable ℂ g := (hh.sub_const _).sub (differentiable_id.const_mul a)
-  have hexp : ∀ w, Complex.exp (g w) = 1 := by
-    intro w
-    have := ha w
-    simp only [hf] at this
-    simp only [hg, sub_eq_add_neg _ (a * w)]
-    rw [Complex.exp_add, this, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
-  have hderiv : ∀ w, deriv g w = 0 := by
-    intro w
-    have h1 : deriv (fun w => Complex.exp (g w)) w = Complex.exp (g w) * deriv g w :=
-      deriv_cexp (hgd w)
-    rw [show (fun w => Complex.exp (g w)) = fun _ => (1 : ℂ) from funext hexp,
-      deriv_const, hexp] at h1
-    simpa using h1.symm
+  have hexp (w : ℂ) : Complex.exp (g w) = 1 := by
+    have := hab w
+    simp only [Complex.exp_add, hb, mul_one] at this
+    rw [hg, Complex.exp_sub]
+    exact (div_eq_one_iff_eq (Complex.exp_ne_zero _)).2 this
+  have hderiv (w : ℂ) : deriv g w = 0 := by
+    simpa [hexp] using (deriv_cexp (hgd w)).symm
   have := is_const_of_deriv_eq_zero hgd hderiv z 0
   simp only [hg, sub_self, mul_zero] at this
   linear_combination this

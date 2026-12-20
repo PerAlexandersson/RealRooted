@@ -333,24 +333,12 @@ theorem coupledEuler_simple_roots_strictInterl
     (∀ n, StrictInterl (P n) (Q (n + 1))) ∧
     (∀ n, StrictInterl (Q n) (Q (n + 1))) := by
   have hPdata := coupledEuler_p_row_data hc hlam hb hP0 hP
-  have hQdata := coupledEuler_q_row_data hc hlam hb ht hQ0 hQ hPdata
-  have hPadj := coupledEuler_p_strictInterl hc hlam hb hP hPdata
-  have hcrossData := coupledEuler_cross_strictInterl hc hlam hb ht hQ hPdata
-  have hcross : ∀ n, StrictInterl (P n) (Q (n + 1)) := fun n ↦ (hcrossData n).1
-  have hcrossNo : ∀ n r, (P n).IsRoot r → ¬ (Q (n + 1)).IsRoot r :=
-    fun n ↦ (hcrossData n).2
-  have hQadj : ∀ n, StrictInterl (Q n) (Q (n + 1)) := by
-    apply coupledEuler_strictInterl ht hP hQ hlam ht_step
-      (fun n ↦ (hQdata n).1) (fun n ↦ (hPdata n).2.1)
-      (fun n ↦ (hQdata n).2.1) (fun n ↦ (hQdata n).2.2.1)
-      (fun n ↦ (hQdata n).2.2.2.2.2.1) hcross hcrossNo
-    simpa [hP0, hQ0] using hcross 0
-  refine ⟨?_, ?_, hPadj, hcross, hQadj⟩
-  · intro n
-    obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, _, hneg⟩ := hPdata n
-    exact ⟨hdeg, hpos, hnn, hsplits, hsimple, hneg⟩
-  · intro n
-    obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, _, hneg⟩ := hQdata n
-    exact ⟨hdeg, hpos, hnn, hsplits, hsimple, hneg⟩
+  choose hcross hcrossNo using coupledEuler_cross_strictInterl hc hlam hb ht hQ hPdata
+  choose qd qp qn qs qsi qe qr using coupledEuler_q_row_data hc hlam hb ht hQ0 hQ hPdata
+  refine ⟨fun n ↦ let ⟨a, b, c, d, e, _, g⟩ := hPdata n; ⟨a, b, c, d, e, g⟩,
+    fun n ↦ ⟨qd n, qp n, qn n, qs n, qsi n, qr n⟩,
+    coupledEuler_p_strictInterl hc hlam hb hP hPdata, hcross,
+    coupledEuler_strictInterl ht hP hQ hlam ht_step qd (hPdata · |>.2.1) qp qn qe hcross
+      hcrossNo (by simpa [hP0, hQ0] using hcross 0)⟩
 
 end RealRooted

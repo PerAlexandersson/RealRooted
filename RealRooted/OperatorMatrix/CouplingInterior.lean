@@ -82,33 +82,15 @@ theorem couplingRayCriterion_iff_common_remainder
     have hray := hcriterion tau htau
     rw [hJ tau htau, hS tau htau, hEtau] at hray
     simp only [mul_zero, add_zero] at hray
-    constructor
-    · exact raySide_of_pos_rescaling htau hray.1
-    · have hupper :
-          0 ≤ (h - c) * tau ∨
-            ((h - c) * tau) ^ 2 ≤ 4 * w * tau * (h * tau) := by
-        rcases hray.2 with hle | hsq
-        · left
-          nlinarith
-        · right
-          convert hsq using 1
-          ring
-      rcases raySide_of_pos_rescaling htau hupper with hle | hsq
-      · exact Or.inl (sub_nonneg.mp hle)
-      · exact Or.inr hsq
+    refine ⟨raySide_of_pos_rescaling htau hray.1, ?_⟩
+    exact (raySide_of_pos_rescaling (p := h - c) (h := h) htau
+      (by simpa only [sub_mul, sub_nonneg] using hray.2)).imp sub_nonneg.mp id
   · rintro ⟨hlower, hupper⟩ t ht
     rw [hJ t ht, hS t ht]
-    constructor
-    · exact raySide_of_nonneg_remainder hw ht (hE t ht) htheta₀ hlower
-    · have hupper' : 0 ≤ h - c ∨ (h - c) ^ 2 ≤ 4 * w * h := by simpa only [sub_nonneg] using hupper
-      have hu := raySide_of_nonneg_remainder hw ht (hE t ht)
-        (sub_nonneg.mpr htheta₁) hupper'
-      rcases hu with hu | hu
-      · left
-        nlinarith
-      · right
-        convert hu using 1
-        ring
+    refine ⟨raySide_of_nonneg_remainder hw ht (hE t ht) htheta₀ hlower, ?_⟩
+    have hu := raySide_of_nonneg_remainder (p := h - c) (h := h) hw ht (hE t ht)
+      (sub_nonneg.mpr htheta₁) (by simpa only [sub_nonneg] using hupper)
+    exact hu.imp (fun hu => by nlinarith) fun hu => by convert hu using 1; ring
 
 /-- Proportional endpoint coefficients give an exact scalar test on the
 whole nonnegative endpoint cone, including either vanishing endpoint. -/
@@ -124,36 +106,16 @@ theorem couplingRayCriterion_iff_proportional_endpoints
         (j + 2 * a * b - (s + 2 * theta * a * b)) ^ 2 ≤
           4 * w * (j + 2 * a * b)) := by
   by_cases hab : a * b = 0
-  · have hboundary : a ^ 2 * b ^ 2 = 0 := by
-      rw [← mul_pow, hab]
-      norm_num
-    have hs₀ : theta * a ^ 2 ≤ a ^ 2 := by
-      simpa only [one_mul] using mul_le_mul_of_nonneg_right htheta₁ (sq_nonneg a)
-    have hs₂ : theta * b ^ 2 ≤ b ^ 2 := by
-      simpa only [one_mul] using mul_le_mul_of_nonneg_right htheta₁ (sq_nonneg b)
-    have hcriterion := couplingRayCriterion_quadratic_iff_of_boundary (j₁ := j) (s₁ := s) hw
-      (sq_nonneg a) (sq_nonneg b) (mul_nonneg htheta₀ (sq_nonneg a)) hs₀
-      (mul_nonneg htheta₀ (sq_nonneg b)) hs₂ hboundary
-    have hab₂ : 2 * a * b = 0 := by nlinarith [hab]
-    have habtheta : 2 * theta * a * b = 0 := by
-      calc
-        2 * theta * a * b = 2 * theta * (a * b) := by ring
-        _ = 0 := by rw [hab, mul_zero]
-    simpa only [hab₂, habtheta, add_zero] using hcriterion
-  · have ha₀ : a ≠ 0 := fun h ↦ hab (by rw [h, zero_mul])
-    have hb₀ : b ≠ 0 := fun h ↦ hab (by rw [h, mul_zero])
-    have hapos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha₀)
-    have hbpos : 0 < b := lt_of_le_of_ne hb (Ne.symm hb₀)
-    apply couplingRayCriterion_iff_common_remainder
-      (E := fun t ↦ (a - b * t) ^ 2) (tau := a / b)
-      hw htheta₀ htheta₁ (div_pos hapos hbpos)
-    · exact fun t ht => sq_nonneg _
-    · intro t ht
-      ring
-    · intro t ht
-      ring
-    · have hcancel : b * (a / b) = a := by field_simp [hb₀]
-      rw [hcancel, sub_self, zero_pow (by decide : 2 ≠ 0)]
+  · have hcriterion := couplingRayCriterion_quadratic_iff_of_boundary (j₁ := j) (s₁ := s) hw
+      (sq_nonneg a) (sq_nonneg b) (mul_nonneg htheta₀ (sq_nonneg a))
+      (mul_le_of_le_one_left (sq_nonneg a) htheta₁) (mul_nonneg htheta₀ (sq_nonneg b))
+      (mul_le_of_le_one_left (sq_nonneg b) htheta₁) (by simp [← mul_pow, hab])
+    simpa [mul_assoc, hab] using hcriterion
+  · obtain ⟨ha₀, hb₀⟩ := mul_ne_zero_iff.mp hab
+    exact couplingRayCriterion_iff_common_remainder (E := fun t ↦ (a - b * t) ^ 2)
+      (tau := a / b) hw htheta₀ htheta₁ (div_pos (ha.lt_of_ne' ha₀) (hb.lt_of_ne' hb₀))
+      (fun _ _ => sq_nonneg _) (fun t _ => by ring) (fun t _ => by ring)
+      (by field_simp; simp)
 
 /-- The least scalar coupling is a single interval distance when the
 constant and quadratic endpoint coefficients have the same proportion. -/

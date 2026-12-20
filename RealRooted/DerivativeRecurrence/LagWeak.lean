@@ -82,30 +82,16 @@ theorem derivativeLag_strictInterl_of_affine_lag_of_base_nonneg
       C (a n) * Q (n + 1) + 0 * (Q (n + 1)).derivative + (C (c n) * X) * Q n := by
     intro n
     have h := congrArg (fun p : ℝ[X] => p.comp (X + C r)) (hrec n)
-    simpa [Q, add_comp, mul_comp, sub_comp, X_comp, C_comp, sub_eq_add_neg,
-      add_assoc] using h
-  have hQnonneg : ∀ n, HasNonnegCoeffs (Q n) := by
-    intro n
-    induction n using Nat.twoStepInduction with
-    | zero => simpa [Q] using hzero
-    | one => simpa [Q] using hone
-    | more n hn hn1 =>
-        rw [hQrec n]
-        simpa using ((hasNonnegCoeffs_C (ha n).le).mul hn1).add
-          (((hasNonnegCoeffs_C (hc n)).mul hasNonnegCoeffs_X).mul hn)
-  have hQbase : StrictInterl (Q 0) (Q 1) := by
-    simpa [Q] using (StrictInterl.comp_X_add_C_iff (f := P 0) (g := P 1) r).2 hbase
-  have hQstep : ∀ n, (Q (n + 1)).natDegree = (Q n).natDegree ∨
-      (Q (n + 1)).natDegree = (Q n).natDegree + 1 := by
-    intro n
-    simpa [Q, natDegree_comp, natDegree_X_add_C] using hstep n
-  have hQpos : ∀ n, HasPosLeadingCoeff (Q n) := fun n => by
-    simpa [Q] using (hpos n).comp_X_add_C r
-  have hQstrict := derivativeLag_strictInterl_of_nonnegCoeffs_of_step hQrec hQstep hQpos
-    hQnonneg (by simp) (by
-      intro n x hx
-      simp only [eval_mul, eval_C, eval_X]
-      exact mul_nonpos_of_nonneg_of_nonpos (hc n) hx) hQbase
-  exact fun n => (StrictInterl.comp_X_add_C_iff (f := P n) (g := P (n + 1)) r).1 (hQstrict n)
+    simpa [Q, add_comp, mul_comp, sub_comp, X_comp, C_comp, sub_eq_add_neg, add_assoc] using h
+  have hQnonneg : ∀ n, HasNonnegCoeffs (Q n) :=
+    Nat.twoStepInduction hzero hone fun n hn hn1 => by
+      simpa [hQrec n] using ((hasNonnegCoeffs_C (ha n).le).mul hn1).add
+        (((hasNonnegCoeffs_C (hc n)).mul hasNonnegCoeffs_X).mul hn)
+  exact fun n => (StrictInterl.comp_X_add_C_iff (f := P n) (g := P (n + 1)) r).1
+    (derivativeLag_strictInterl_of_nonnegCoeffs_of_step hQrec
+      (fun n => by simpa [Q, natDegree_comp, natDegree_X_add_C] using hstep n)
+      (fun n => by simpa [Q] using (hpos n).comp_X_add_C r) hQnonneg (by simp)
+      (fun n x hx => by simpa using mul_nonpos_of_nonneg_of_nonpos (hc n) hx)
+      (by simpa [Q] using (StrictInterl.comp_X_add_C_iff (f := P 0) (g := P 1) r).2 hbase) n)
 
 end RealRooted

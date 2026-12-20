@@ -93,37 +93,14 @@ private theorem accumulate_esymmColumnMultiplicity
   | @cons k s ih =>
       have hkpos : 0 < k := hspos k (by simp)
       have hkq : k ≤ q := hsq k (by simp)
-      let i : Fin q :=
-        ⟨k - 1, (Nat.sub_lt hkpos Nat.zero_lt_one).trans_le hkq⟩
-      rw [esymmColumnMultiplicity_cons q k s hkpos hkq,
-        Fin.accumulate_apply]
-      simp only [Finsupp.add_apply, Finset.sum_add_distrib]
-      have ih' := ih (fun l hl ↦ hspos l (by simp [hl]))
-        (fun l hl ↦ hsq l (by simp [hl]))
+      have hji : (j : ℕ) ≤ k - 1 ↔ j.val < k := Nat.le_sub_one_iff_lt hkpos
+      have ih' := ih (fun l hl ↦ hspos l (by simp [hl])) (fun l hl ↦ hsq l (by simp [hl]))
       rw [Fin.accumulate_apply] at ih'
-      rw [ih', Multiset.filter_cons]
-      by_cases hjk : j.val < k
-      · rw [ite_eq_left hjk, Multiset.card_add,
-          Multiset.card_singleton]
-        have hji : j ≤ i := by
-          rw [Fin.le_def]
-          lia
-        rw [Finset.sum_eq_single i]
-        · simp [i]
-        · exact fun x _ hxi => Finsupp.single_eq_of_ne hxi
-        · simp [hji]
-      · rw [ite_eq_right hjk]
-        have hij : ¬j ≤ i := by
-          rw [Fin.le_def]
-          lia
-        rw [Finset.sum_eq_zero]
-        · simp
-        · intro x hx
-          simp only [Finsupp.single_apply]
-          split
-          · subst x
-            exact (hij (Finset.mem_filter.mp hx).2).elim
-          · rfl
+      rw [esymmColumnMultiplicity_cons q k s hkpos hkq, Fin.accumulate_apply]
+      simp only [Finsupp.add_apply, Finset.sum_add_distrib, ih', Finsupp.single_apply,
+        Finset.sum_ite_eq, Finset.mem_filter, Finset.mem_univ, true_and, hji,
+        Multiset.filter_cons]
+      by_cases hjk : j.val < k <;> simp [hjk, add_comm]
 
 private theorem accumulate_esymmColumnMultiplicity_conjugate_parts
     {n q : ℕ} (lambda : n.Partition)

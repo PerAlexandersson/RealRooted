@@ -874,22 +874,8 @@ private noncomputable def Lam (n j : ℕ) : ℝ :=
 
 private lemma mom_zero (n : ℕ) : mom n 0 = 1 := by simp [mom, mu_zero]
 
-private lemma narC_mul (n j : ℕ) (hj : j ≤ n) :
-    narC n j * ((j : ℝ) + 1) * ((n : ℝ) - j + 1) =
-      (n.choose j : ℝ) ^ 2 * ((n : ℝ) + 1) := by
-  have h := Nat.choose_mul_succ_eq n j
-  have h' : ((n.choose j : ℕ) : ℝ) * ((n:ℝ) + 1) =
-      ((n+1).choose j : ℝ) * ((n:ℝ) - j + 1) := by
-    have := congrArg (fun x : ℕ => (x : ℝ)) h
-    simp only [Nat.cast_mul] at this
-    rw [Nat.cast_sub (by lia)] at this
-    push_cast at this; linarith
-  unfold narC
-  field_simp
-  linear_combination (-(n.choose j : ℝ)) * h'
-
 /-- `L(d(n))_{n-j} = d_n(n)^2 N_{n,j} Λ_{n,j}`. -/
-private lemma bmL_eq_Lam (n j : ℕ) (hj : j ≤ n) :
+private theorem bmL_eq_Lam (n j : ℕ) (hj : j ≤ n) :
     bmL n (n - j) = bmCoeff n n ^ 2 * narC n j * Lam n j := by
   unfold bmL Lam
   rcases Nat.eq_zero_or_pos j with rfl | hj0
@@ -901,35 +887,22 @@ private lemma bmL_eq_Lam (n j : ℕ) (hj : j ≤ n) :
   · rw [ite_eq_right (by lia)]
     rw [show n - j - 1 = n - (j + 1) by lia, show n - j + 1 = n - (j - 1) by lia,
       bmCoeff_rev n j hj, bmCoeff_rev n (j+1) (by lia), bmCoeff_rev n (j-1) (by lia)]
-    have hN := narC_mul n j hj
-    have hb : ((n.choose (j+1) : ℕ) : ℝ) * ((j:ℝ) + 1) =
-        (n.choose j : ℝ) * ((n:ℝ) - j) := by
-      have := congrArg (fun x : ℕ => (x : ℝ)) (Nat.choose_succ_right_eq n j)
-      simp only [Nat.cast_mul] at this
-      rw [Nat.cast_sub (by lia)] at this
-      push_cast at this; linarith
-    have hc : (n.choose j : ℝ) * (j:ℝ) =
-        ((n.choose (j-1) : ℕ) : ℝ) * ((n:ℝ) - j + 1) := by
-      have := congrArg (fun x : ℕ => (x : ℝ)) (Nat.choose_succ_right_eq n (j-1))
-      simp only [Nat.cast_mul] at this
-      rw [Nat.cast_sub (by lia), show j - 1 + 1 = j by lia, Nat.cast_sub (by lia)] at this
-      push_cast at this; linarith
+    have cast (k : ℕ) (hk : k < n) :
+        (n.choose (k + 1) : ℝ) * (k + 1) = n.choose k * ((n : ℝ) - k) := by
+      have := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq n k)
+      push_cast [Nat.cast_sub hk.le] at this; linarith
+    have hb := cast j hjn
+    have hc := cast (j - 1) (by lia)
+    rw [Nat.sub_add_cancel hj0, Nat.cast_sub hj0, Nat.cast_one] at hc
+    have hp := Nat.choose_succ_succ' n (j - 1)
+    rw [Nat.sub_add_cancel hj0] at hp
     have hj1 : (0:ℝ) < (j:ℝ) + 1 := by positivity
-    have hj2 : (0:ℝ) < (n:ℝ) - j + 1 := by
-      have : (j:ℝ) ≤ n := by exact_mod_cast hj
-      linarith
-    have hn1 : (0:ℝ) < (n:ℝ) + 1 := by positivity
-    set a := (n.choose j : ℝ)
-    set c := ((n.choose (j+1) : ℕ) : ℝ)
-    set e := ((n.choose (j-1) : ℕ) : ℝ)
-    set N := narC n j
-    set d := bmCoeff n n
-    -- `N = a^2 (n+1)/((j+1)(n-j+1))`
-    have hNa : N = a ^ 2 * ((n:ℝ) + 1) / (((j:ℝ) + 1) * ((n:ℝ) - j + 1)) := by
-      rw [eq_div_iff (by positivity)]; linarith
-    have hca : c = a * ((n:ℝ) - j) / ((j:ℝ) + 1) := by rw [eq_div_iff hj1.ne']; linarith
-    have hea : e = a * j / ((n:ℝ) - j + 1) := by rw [eq_div_iff hj2.ne']; linarith
-    rw [hNa, hca, hea]
+    have hj2 : (0:ℝ) < (n:ℝ) - j + 1 := by linarith [(by exact_mod_cast hj : (j:ℝ) ≤ n)]
+    have hca : (n.choose (j + 1) : ℝ) = n.choose j * ((n : ℝ) - j) / ((j : ℝ) + 1) := by
+      rw [eq_div_iff hj1.ne']; linarith
+    have hea : (n.choose (j - 1) : ℝ) = n.choose j * j / ((n : ℝ) - j + 1) := by
+      rw [eq_div_iff hj2.ne']; linarith
+    simp only [narC, hp, Nat.cast_add, hca, hea]
     field_simp; ring
 
 private lemma tt_add_one : tt + 1 = xx * yy := by simp [tt]

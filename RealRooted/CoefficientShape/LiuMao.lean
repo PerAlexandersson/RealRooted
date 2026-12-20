@@ -250,39 +250,26 @@ private theorem diag_lcniz {N : ℕ} {C : ℕ → ℕ → ℝ}
     (hniz : ∀ i j k, i < j → j < k → k ≤ N → C i i ≠ 0 → C k k ≠ 0 →
       C j j ≠ 0) :
     LCNIZ N (fun k => C k k) := by
-  refine ⟨fun k hk => h0 k k hk hk, ?_, hniz⟩
-  intro k hk0 hkN
+  refine ⟨fun k hk => h0 k k hk hk, fun k hk0 hkN => ?_, hniz⟩
   simp only
   have e1 := hRR (k - 1) k (k - 1) k (by lia) (by lia) (by lia) (by lia)
   have e2 := hRR k (k + 1) k (k + 1) (by lia) (by lia) (by lia) (by lia)
-  have e3 := hcol k (by lia) k hk0 hkN
-  have e4 := hrow k (by lia) k hk0 hkN
-  have p1 := h0 (k - 1) (k - 1) (by lia) (by lia)
   have p2 := h0 k k (by lia) (by lia)
   have p3 := h0 (k + 1) (k + 1) (by lia) (by lia)
   have q1 := h0 (k - 1) k (by lia) (by lia)
   have q2 := h0 k (k - 1) (by lia) (by lia)
   have q3 := h0 k (k + 1) (by lia) (by lia)
-  have q4 := h0 (k + 1) k (by lia) (by lia)
   rcases eq_or_lt_of_le p2 with hc | hc
-  · -- the diagonal entry vanishes: use no internal zeros
-    by_contra hcon
+  · by_contra hcon
     push Not at hcon
     rw [← hc] at hcon
     have ha : C (k - 1) (k - 1) ≠ 0 := fun h => by simp [h] at hcon
     have he : C (k + 1) (k + 1) ≠ 0 := fun h => by simp [h] at hcon
     exact hniz (k - 1) k (k + 1) (by lia) (by lia) (by lia) ha he hc.symm
-  · have key : C (k - 1) (k - 1) * C (k + 1) (k + 1) * (C k k * C k k) ≤
-        (C k k ^ 2) * (C k k * C k k) := by
-      calc C (k - 1) (k - 1) * C (k + 1) (k + 1) * (C k k * C k k)
-          = (C (k - 1) (k - 1) * C k k) * (C k k * C (k + 1) (k + 1)) := by ring
-        _ ≤ (C (k - 1) k * C k (k - 1)) * (C k (k + 1) * C (k + 1) k) :=
-          mul_le_mul e1 e2 (mul_nonneg p2 p3) (mul_nonneg q1 q2)
-        _ = (C (k - 1) k * C (k + 1) k) * (C k (k - 1) * C k (k + 1)) := by ring
-        _ ≤ (C k k ^ 2) * (C k k ^ 2) :=
-          mul_le_mul e3 e4 (mul_nonneg q2 q3) (sq_nonneg _)
-        _ = (C k k ^ 2) * (C k k * C k k) := by ring
-    exact le_of_mul_le_mul_right key (mul_pos hc hc)
+  · refine le_of_mul_le_mul_right ?_ (mul_pos hc hc)
+    nlinarith [mul_le_mul e1 e2 (mul_nonneg p2 p3) (mul_nonneg q1 q2),
+      mul_le_mul (hcol k (by lia) k hk0 hkN) (hrow k (by lia) k hk0 hkN)
+        (mul_nonneg q2 q3) (sq_nonneg _)]
 
 private theorem lcniz_coeff_zero (d : ℕ) : LCNIZ d (0 : ℝ[X]).coeff := by
   rw [show ⇑(0 : ℝ[X]).coeff = fun _ => 0 from _root_.funext coeff_zero]
