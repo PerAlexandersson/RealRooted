@@ -572,33 +572,15 @@ theorem ObreschkoffConverse.strictInterlOrReverseRegularized
     StrictInterl (iterateTDeriv eps n f) (iterateTDeriv eps n g) ∨
       StrictInterl (iterateTDeriv eps n g) (iterateTDeriv eps n f) := by
   dsimp
-  let F := iterateTDeriv eps (max f.natDegree g.natDegree) f
-  let G := iterateTDeriv eps (max f.natDegree g.natDegree) g
-  have hsimple_data :
-      AllComboRealRooted F G ∧ (F ≠ 0 ∧ F.Splits) ∧ (G ≠ 0 ∧ G.Splits) ∧
-        HasSimpleRoots F ∧ HasSimpleRoots G ∧
-        (F.natDegree + 1 = G.natDegree ∨ F.natDegree = G.natDegree) := by
-    simpa [F, G] using
-      simple_pair_of_allComboRealRooted_iterateTDeriv hf_ne hg_ne hf_splits hg_splits hall hdeg heps
-  have hcombo_simple :
-      ∀ α β : ℝ,
-        C α * F + C β * G = 0 ∨
-          (((C α * F + C β * G) ≠ 0 ∧ (C α * F + C β * G).Splits) ∧
-            HasSimpleRoots (C α * F + C β * G)) := by
-    intro α β
-    have hcombo :=
-      allComboRealRooted_eq_zero_or_isRealRooted_and_hasSimpleRoots_iterateTDeriv
+  obtain ⟨-, hF, hG, -, -, hdeg'⟩ := simple_pair_of_allComboRealRooted_iterateTDeriv hf_ne hg_ne
+    hf_splits hg_splits hall hdeg heps
+  exact strictInterl_of_eq_zero_or_simple_combo_of_no_common hF.1 hF.2 hG.1 hG.2
+    (fun α β => by
+      have := allComboRealRooted_eq_zero_or_isRealRooted_and_hasSimpleRoots_iterateTDeriv
         hall heps α β
-    dsimp [F, G]
-    grind
-  have hno_simple : ∀ r, F.IsRoot r → ¬ G.IsRoot r := by
-    simpa [F, G] using
-      no_common_root_iterateTDeriv_of_allComboRealRooted
-        hf_ne hg_ne hf_splits hg_splits hall hdeg heps hno
-  rcases hsimple_data with ⟨_, hf_iter, hg_iter, _, _, hdeg_iter⟩
-  simpa [F, G] using
-    strictInterl_of_eq_zero_or_simple_combo_of_no_common
-      hf_iter.1 hf_iter.2 hg_iter.1 hg_iter.2 hcombo_simple hdeg_iter hno_simple
+      grind)
+    hdeg' (no_common_root_iterateTDeriv_of_allComboRealRooted hf_ne hg_ne hf_splits hg_splits
+      hall hdeg heps hno)
 
 /-- In the succ-degree branch, the regularized pair has forced orientation by
 degree, so the converse endgame returns the left orientation outright. -/

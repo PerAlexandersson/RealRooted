@@ -284,40 +284,19 @@ theorem basisTransform_injective_of_natDegree_eq
     (hdegree : ∀ n, (B n).natDegree = n)
     (hnonzero : ∀ n, B n ≠ 0) :
     Function.Injective (basisTransform B) := by
-  have htransform_ne : ∀ {p : R[X]}, p ≠ 0 → basisTransform B p ≠ 0 := by
-    intro p hp hzero
-    let d := p.natDegree
-    have hdmem : d ∈ p.support := natDegree_mem_support_of_ne_zero hp
-    have hcoeff := congrArg (fun q : R[X] => q.coeff d) hzero
-    rw [coeff_basisTransform, Polynomial.sum_def] at hcoeff
-    have hsum :
-        ∑ k ∈ p.support, p.coeff k * (B k).coeff d =
-          p.coeff d * (B d).coeff d := by
-      apply Finset.sum_eq_single d
-      · intro k hk hkd
-        have hk_le : k ≤ d :=
-          le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hk)
-        have hk_lt : k < d := lt_of_le_of_ne hk_le hkd
-        have hvanish : (B k).coeff d = 0 := by
-          apply coeff_eq_zero_of_natDegree_lt
-          simp_all
-        simp [hvanish]
-      · simp_all
-    rw [hsum] at hcoeff
-    have hpcoeff : p.coeff d ≠ 0 := Polynomial.mem_support_iff.mp hdmem
-    have hBcoeff : (B d).coeff d ≠ 0 := by
-      have hlead : (B d).leadingCoeff ≠ 0 :=
-        leadingCoeff_ne_zero.mpr (hnonzero d)
-      rw [← coeff_natDegree, hdegree d] at hlead
-      simpa using hlead
-    simp_all
   intro p q hpq
-  apply sub_eq_zero.mp
-  by_contra hsub
-  apply htransform_ne hsub
-  rw [show p - q = p + (-1 : R) • q by simp [sub_eq_add_neg],
-    basisTransform_add, basisTransform_smul, hpq]
-  simp
+  by_contra hne
+  obtain ⟨r, hr, h0⟩ : ∃ r : R[X], r ≠ 0 ∧ basisTransform B r = 0 :=
+    ⟨p - q, sub_ne_zero.2 hne, by simpa [hpq] using (basisTransformₗ B).map_sub p q⟩
+  have hc : (basisTransform B r).coeff r.natDegree = 0 := by rw [h0, coeff_zero]
+  have hB := leadingCoeff_ne_zero.2 (hnonzero r.natDegree)
+  rw [← coeff_natDegree, hdegree] at hB
+  rw [coeff_basisTransform, Polynomial.sum_def, Finset.sum_eq_single r.natDegree] at hc
+  · exact mul_ne_zero (leadingCoeff_ne_zero.2 hr) hB hc
+  · intro k hk hkd
+    rw [coeff_eq_zero_of_natDegree_lt (p := B k) (by
+      rw [hdegree]; exact lt_of_le_of_ne (le_natDegree_of_mem_supp k hk) hkd), mul_zero]
+  · exact fun h => absurd (natDegree_mem_support_of_ne_zero hr) h
 
 /-- A degree-triangular polynomial basis sends nonzero polynomials to nonzero
 polynomials. -/

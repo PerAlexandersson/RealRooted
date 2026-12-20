@@ -326,38 +326,23 @@ lemma card_true_cons_max (k m : ℕ) :
   · simp [wordsF_zero, Finset.filter_singleton]
   · rw [ite_eq_right (by lia), Nat.add_sub_cancel]
     unfold wordCount
-    apply Finset.card_nbij' (fun s => s.tail) (fun s => k :: s)
-    · intro s hs
-      simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF] at hs ⊢
-      obtain ⟨⟨h1, h2⟩, h3⟩ := hs
-      cases s with
-      | nil => simp at h1
-      | cons b t =>
-        rw [altB_true_cons_of_le (fun y hy => by have := h2 y hy; lia)] at h3
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at h3
-        exact ⟨⟨by simpa using h1, fun y hy => h2 y (by simp at hy; simp [hy])⟩, h3.2⟩
-    · intro s hs
-      simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF] at hs ⊢
-      obtain ⟨⟨h1, h2⟩, h3⟩ := hs
-      refine ⟨⟨by simp [h1], fun y hy => ?_⟩, ?_⟩
-      · simp only [List.mem_cons] at hy; rcases hy with rfl | hy
-        · lia
-        · exact h2 y hy
-      · rw [altB_true_cons_of_le (fun y hy => by
-          simp only [List.mem_cons] at hy; rcases hy with rfl | hy
-          · exact le_rfl
-          · have := h2 y hy; lia)]
-        simp [h3]
-    · intro s hs
-      simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF] at hs
-      obtain ⟨⟨h1, h2⟩, h3⟩ := hs
-      cases s with
-      | nil => simp at h1
-      | cons b t =>
-        rw [altB_true_cons_of_le (fun y hy => by have := h2 y hy; lia)] at h3
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at h3
-        simp [h3.1]
-    · intro s _; rfl
+    refine Eq.trans ?_ (Finset.card_image_of_injective _ (List.cons_injective (a := k)))
+    congr 1
+    ext s
+    simp only [Finset.mem_filter, Finset.mem_image, mem_wordsF]
+    constructor
+    · rintro ⟨⟨h1, h2⟩, h3⟩
+      obtain _ | ⟨b, t⟩ := s
+      · simp at h1
+      rw [altB_true_cons_of_le (fun y hy => by have := h2 y hy; lia)] at h3
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at h3
+      exact ⟨t, ⟨⟨by simpa using h1, fun y hy => h2 y (by simp [hy])⟩, h3.2⟩,
+        by rw [h3.1]⟩
+    · rintro ⟨t, ⟨⟨h1, h2⟩, h3⟩, rfl⟩
+      have hle : ∀ y ∈ k :: t, y ≤ k := fun y hy =>
+        (List.mem_cons.1 hy).elim Eq.le fun hy => by have := h2 y hy; lia
+      exact ⟨⟨by simp [h1], fun y hy => by have := hle y hy; lia⟩,
+        by rw [altB_true_cons_of_le hle]; simp [h3]⟩
 
 /-- Partition the count by absence or first occurrence of the new maximal letter. -/
 lemma wordCount_succ_split (up : Bool) (n k : ℕ) :

@@ -222,24 +222,13 @@ private theorem wronskian_identity {g F P Q : ℂ → ℂ} (hg : Differentiable 
       2 * Complex.exp (F z) * Q z) (z : ℂ) :
     Complex.exp (g z) * wM g F P Q z = wK g F P Q z := by
   unfold wM wK
-  have hL : HasDerivAt (fun w => Complex.exp (g w / 2) * P w + Complex.exp (-(g w) / 2) * P (-w))
-      (Complex.exp (g z / 2) * (deriv g z / 2) * P z + Complex.exp (g z / 2) * deriv P z +
-        (Complex.exp (-(g z) / 2) * (-(deriv g z) / 2) * P (-z) +
-          Complex.exp (-(g z) / 2) * (deriv P (-z) * (-1)))) z := by
-    have h1 : HasDerivAt (fun w => g w / 2) (deriv g z / 2) z :=
-      (hg z).hasDerivAt.div_const 2
-    have h2 : HasDerivAt (fun w => -(g w) / 2) (-(deriv g z) / 2) z :=
-      (hg z).hasDerivAt.neg.div_const 2
-    have h3 : HasDerivAt (fun w => P (-w)) (deriv P (-z) * (-1)) z :=
-      (hP (-z)).hasDerivAt.comp z (hasDerivAt_neg z)
-    exact ((h1.cexp.mul (hP z).hasDerivAt)).add (h2.cexp.mul h3)
-  have hR : HasDerivAt (fun w => 2 * Complex.exp (F w) * Q w)
-      (2 * (Complex.exp (F z) * deriv F z) * Q z + 2 * Complex.exp (F z) * deriv Q z) z :=
+  have h1 := (hg z).hasDerivAt.div_const 2
+  have h2 := (hg z).hasDerivAt.neg.div_const 2
+  have h3 : HasDerivAt (fun w => P (-w)) (deriv P (-z) * (-1)) z :=
+    (hP (-z)).hasDerivAt.comp z (hasDerivAt_neg z)
+  have E1 := (((h1.cexp.mul (hP z).hasDerivAt).add (h2.cexp.mul h3)).congr_of_eventuallyEq
+    (.of_forall fun w => (heq w).symm)).unique
     (((hF z).hasDerivAt.cexp.const_mul 2).mul (hQ z).hasDerivAt)
-  have hfun : (fun w => Complex.exp (g w / 2) * P w + Complex.exp (-(g w) / 2) * P (-w)) =
-      fun w => 2 * Complex.exp (F w) * Q w := funext heq
-  rw [hfun] at hL
-  have E1 := hL.unique hR
   have E0 := heq z
   set x := Complex.exp (g z / 2)
   set y := Complex.exp (-(g z) / 2)

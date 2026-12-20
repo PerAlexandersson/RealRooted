@@ -176,41 +176,29 @@ theorem circleNonneg_of_weighted_abs_sum (b : ℕ →₀ ℝ) (R : ℝ)
     (hR : 0 < R) (h : R⁻¹ ≤ b 1 * R -
       ∑ k ∈ b.support.erase 1, (k : ℝ) * |b k| * R ^ k) : CircleNonneg b R := by
   intro u hu
-  have huabs : |u| ≤ 1 := abs_le.mpr hu
-  have hbound (k : ℕ) :
-      -(k : ℝ) * |b k| * R ^ k ≤
-        b k * R ^ k * (Chebyshev.U ℝ ((k : ℤ) - 1)).eval u := by
+  have hbound (k : ℕ) : -((k : ℝ) * |b k| * R ^ k) ≤
+      b k * R ^ k * (Chebyshev.U ℝ ((k : ℤ) - 1)).eval u := by
     cases k with
     | zero => simp
     | succ k =>
-      have hb := Chebyshev.abs_eval_U_le (K := ℝ) k huabs
-      have hab : |b (k + 1) * R ^ (k + 1) * (Chebyshev.U ℝ (k : ℤ)).eval u| ≤
-          (k + 1 : ℝ) * |b (k + 1)| * R ^ (k + 1) := by
-        rw [abs_mul, abs_mul, abs_of_pos (pow_pos hR _)]
-        have := mul_le_mul_of_nonneg_left hb
-          (by positivity : 0 ≤ |b (k + 1)| * R ^ (k + 1))
-        nlinarith
-      convert (abs_le.mp hab).1 using 1 <;> push_cast <;> ring_nf
+      have hb := Chebyshev.abs_eval_U_le (K := ℝ) k (abs_le.mpr hu)
+      have := neg_abs_le (b (k + 1) * R ^ (k + 1) * (Chebyshev.U ℝ (k : ℤ)).eval u)
+      rw [abs_mul, abs_mul, abs_of_pos (pow_pos hR _)] at this
+      have := mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ |b (k + 1)| * R ^ (k + 1))
+      push_cast
+      rw [add_sub_cancel_right]
+      linarith
   have hs := Finset.sum_le_sum (s := b.support.erase 1) (fun k _ => hbound k)
-  have heq : b.sum (fun k a => a * R ^ k * (Chebyshev.U ℝ ((k : ℤ) - 1)).eval u) =
-      b 1 * R + ∑ k ∈ b.support.erase 1,
-        b k * R ^ k * (Chebyshev.U ℝ ((k : ℤ) - 1)).eval u := by
+  rw [Finset.sum_neg_distrib] at hs
+  have heq : (circlePolynomial b R).eval u = -R⁻¹ + (b 1 * R +
+      ∑ k ∈ b.support.erase 1, b k * R ^ k * (Chebyshev.U ℝ ((k : ℤ) - 1)).eval u) := by
+    simp only [circlePolynomial, Finsupp.sum, eval_add, eval_neg, eval_C, eval_finsetSum, eval_mul]
+    congr 2
     by_cases hb1 : 1 ∈ b.support
-    · rw [Finsupp.sum, ← Finset.sum_erase_add _ _ hb1]
+    · rw [← Finset.sum_erase_add _ _ hb1]
       simp [add_comm]
-    · have hbzero : b 1 = 0 := Finsupp.notMem_support_iff.mp hb1
-      simp [Finsupp.sum, hbzero]
-  change 0 ≤ (circlePolynomial b R).eval u
-  simp only [circlePolynomial, Finsupp.sum, eval_add, eval_neg, eval_C,
-    eval_finsetSum, eval_mul]
-  rw [show (∑ x ∈ b.support, b x * R ^ x * (Chebyshev.U ℝ ((x : ℤ) - 1)).eval u) =
-    b 1 * R + ∑ x ∈ b.support.erase 1,
-      b x * R ^ x * (Chebyshev.U ℝ ((x : ℤ) - 1)).eval u from heq]
-  have hsneg : (∑ k ∈ b.support.erase 1, -(k : ℝ) * |b k| * R ^ k) =
-      -(∑ k ∈ b.support.erase 1, (k : ℝ) * |b k| * R ^ k) := by
-    simp [← Finset.sum_neg_distrib]
-  rw [hsneg] at hs
-  linarith
+    · simp [Finsupp.notMem_support_iff.mp hb1]
+  linarith [heq]
 
 /-- Uniformly small signed tails give simple real roots and consecutive interlacing.
 This strengthens the original perturbation statement: its second inequality is unnecessary. -/

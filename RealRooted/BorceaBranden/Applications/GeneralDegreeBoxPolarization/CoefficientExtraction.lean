@@ -85,40 +85,20 @@ theorem MvUpperHalfPlaneStable.optionEquivLeft_coeff_zero_or_of_finite
     (hP : MvUpperHalfPlaneStable P) (k : ℕ) :
     MvUpperHalfPlaneStableOrZero
       ((MvPolynomial.optionEquivLeft ℂ σ P).coeff k) := by
-  have hderiv := iterate_pderiv_none_zero_or_of_finite hP k
   have hspecial : MvUpperHalfPlaneStableOrZero
       (MvPolynomial.specializeZero none ((MvPolynomial.pderiv none)^[k] P)) := by
-    rcases hderiv with hzero | hstable
+    rcases iterate_pderiv_none_zero_or_of_finite hP k with hzero | hstable
     · left
       simp [hzero]
     · exact hstable.specializeZero_zero_or_general none
   rw [MvPolynomial.specializeZero_none_iterate_pderiv_eq_factorial_coeff] at hspecial
-  rcases hspecial with hzero | hstable
-  · left
-    have hrename : MvPolynomial.rename some
-        ((MvPolynomial.optionEquivLeft ℂ σ P).coeff k) = 0 :=
-      (mul_eq_zero.mp hzero).resolve_left (MvPolynomial.C_ne_zero.mpr
-        (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)))
-    exact (MvPolynomial.rename_eq_zero_iff_of_injective _
-      (Option.some_injective σ)).mp hrename
-  · right
-    intro z hz
-    let w : Option σ → ℂ := fun o => o.elim Complex.I z
-    have hw : ∀ o, 0 < (w o).im := by
-      intro o
-      cases o with
-      | none => simp [w]
-      | some i => exact hz i
-    have hne := hstable w hw
-    simp only [MvPolynomial.eval_mul, MvPolynomial.eval_C,
-      MvPolynomial.eval_rename] at hne
-    have hcomp : w ∘ some = z := by
-      funext i
-      rfl
-    rw [hcomp] at hne
-    intro hzero
-    rw [hzero, mul_zero] at hne
-    exact hne rfl
+  have h := hspecial.C_mul ((k.factorial : ℂ)⁻¹)
+  rw [← mul_assoc, ← MvPolynomial.C_mul, inv_mul_cancel₀
+    (Nat.cast_ne_zero.mpr k.factorial_ne_zero), map_one, one_mul] at h
+  rcases h with hzero | hstable
+  · exact Or.inl ((MvPolynomial.rename_eq_zero_iff_of_injective _
+      (Option.some_injective σ)).mp hzero)
+  · exact Or.inr (hstable.of_rename (Option.some_injective σ))
 
 end
 

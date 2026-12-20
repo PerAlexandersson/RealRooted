@@ -240,36 +240,23 @@ theorem PreservesFullDegreeRootMoves.rootwiseLE_bounds
     RootwiseLE (T ((X + C b) ^ D)) (T p) ∧
       RootwiseLE (T p) (T ((X + C a) ^ D)) := by
   let ps := p.roots.sort (· ≤ ·)
-  have hps_len : ps.length = D := by simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
-  have hps_sort : (↑ps : Multiset ℝ) = p.roots :=
-    Multiset.sort_eq p.roots (· ≤ ·)
-  have hlo_list : List.Forall₂ (· ≤ ·) (List.replicate D (-b)) ps := by
-    apply List.forall₂_of_length_eq_of_get
-    · simp [hps_len]
-    intro i hi_left hi_right
-    have hroot : ps[i] ∈ p.roots := by
-      rw [← hps_sort]
-      exact Multiset.mem_coe.mpr (List.get_mem _ _)
-    simpa using hlo _ hroot
-  have hhi_list : List.Forall₂ (· ≤ ·) ps (List.replicate D (-a)) := by
-    apply List.forall₂_of_length_eq_of_get
-    · simp [hps_len]
-    intro i hi_left hi_right
-    have hroot : ps[i] ∈ p.roots := by
-      rw [← hps_sort]
-      exact Multiset.mem_coe.mpr (List.get_mem _ _)
-    simpa using hhi _ hroot
-  have hPpoly : rootPolynomial (ps : Multiset ℝ) = p := by
-    rw [hps_sort]
+  have hps : (↑ps : Multiset ℝ) = p.roots := Multiset.sort_eq p.roots (· ≤ ·)
+  have hlen : ps.length = D := by simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
+  have hP : rootPolynomial (ps : Multiset ℝ) = p := by
+    rw [hps]
     simpa [rootPolynomial] using (hsplits.eq_prod_roots_of_monic hmonic).symm
-  have hlo := rootwiseLE_map_rootPolynomial_of_forall₂
-    ⟨hT.1, hT.2⟩ hlo_list 0 (by simp)
-  have hhi' := rootwiseLE_map_rootPolynomial_of_forall₂
-    ⟨hT.1, hT.2⟩ hhi_list 0 (by simp [hps_len])
-  simp only [Multiset.add_zero] at hlo hhi'
-  rw [rootPolynomial_replicate_neg b D, hPpoly] at hlo
-  rw [hPpoly, rootPolynomial_replicate_neg a D] at hhi'
-  exact ⟨hlo, hhi'⟩
+  have hmem {x : ℝ} (hx : x ∈ ps) : x ∈ p.roots := by
+    rw [← hps]; exact Multiset.mem_coe.2 hx
+  have hlo_list : List.Forall₂ (· ≤ ·) (List.replicate D (-b)) ps := by
+    rw [← hlen, ← List.map_const', List.forall₂_map_left_iff, List.forall₂_same]
+    exact fun x hx => hlo x (hmem hx)
+  have hhi_list : List.Forall₂ (· ≤ ·) ps (List.replicate D (-a)) := by
+    rw [← hlen, ← List.map_const', List.forall₂_map_right_iff, List.forall₂_same]
+    exact fun x hx => hhi x (hmem hx)
+  exact ⟨by simpa [rootPolynomial_replicate_neg, hP] using
+      rootwiseLE_map_rootPolynomial_of_forall₂ hT hlo_list 0 (by simp),
+    by simpa [rootPolynomial_replicate_neg, hP] using
+      rootwiseLE_map_rootPolynomial_of_forall₂ hT hhi_list 0 (by simp [hlen])⟩
 
 /-- Endpoint bounds for a monomial-chain operator on a nonpositive root box.
 The lower endpoint assumption `0 ≤ a` supplies nonnegative coefficients at every

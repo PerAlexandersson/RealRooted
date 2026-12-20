@@ -354,43 +354,30 @@ lemma mem_support_invert {p : MvPolynomial (Fin n) ℝ} {j : Fin n} {D : ℕ}
 
 theorem Stable.invert {p : MvPolynomial (Fin n) ℝ} (hp : Stable p) {j : Fin n} {D : ℕ}
     (hD : ∀ d ∈ p.support, d j ≤ D) : Stable (invertAt j D p) := by
-  intro z hz; have hzj : z j ≠ 0 := fun h => by have := hz j; rw [h] at this; simp at this
+  intro z hz
+  have hzj : z j ≠ 0 := fun h => (hz j).ne' (by simp [h])
   set w : ℂ := -1 / z j with hw
   have hwim : 0 < w.im := by
-    rw [hw, neg_div, Complex.neg_im, Complex.div_im]
-    simp only [Complex.one_re, Complex.one_im, zero_mul, one_mul, zero_div]
-    rw [zero_sub, neg_neg]
-    exact div_pos (hz j) (Complex.normSq_pos.mpr hzj)
-  have hz' : ∀ l, 0 < (Function.update z j w l).im := by
-    intro l; by_cases hl : l = j
-    · subst hl; simpa using hwim
-    · simpa [Function.update_apply, hl] using hz l
+    rw [hw, neg_div, Complex.neg_im, one_div, Complex.inv_im, neg_div, neg_neg]
+    exact div_pos (hz j) (Complex.normSq_pos.2 hzj)
+  have hz' : ∀ l, 0 < (Function.update z j w l).im := fun l => by
+    by_cases hl : l = j <;> simp [hl, hwim, hz]
   have heval : eval z (map (algebraMap ℝ ℂ) (invertAt j D p)) =
       z j ^ D * eval (Function.update z j w) (map (algebraMap ℝ ℂ) p) := by
-    rw [eval_map_eq_sum _ p, Finset.mul_sum]
-    unfold invertAt
-    rw [map_sum, map_sum]
+    rw [eval_map_eq_sum _ p, Finset.mul_sum, invertAt, map_sum, map_sum]
     refine Finset.sum_congr rfl fun d hd => ?_
-    rw [map_monomial, eval_monomial, Finsupp.prod_fintype _ _ (fun _ => by simp)]
-    have hdj := hD d hd
-    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j),
-      ← Finset.mul_prod_erase _ _ (Finset.mem_univ j)]
     have hrest : ∏ x ∈ Finset.univ.erase j, z x ^ (Finsupp.update d j (D - d j)) x =
-        ∏ x ∈ Finset.univ.erase j, Function.update z j w x ^ d x := by
-      refine Finset.prod_congr rfl fun l hl => ?_
-      have hl' := Finset.ne_of_mem_erase hl
-      simp [Finsupp.update_apply, hl']
-    rw [hrest]
+        ∏ x ∈ Finset.univ.erase j, Function.update z j w x ^ d x :=
+      Finset.prod_congr rfl fun l hl => by simp [Finsupp.update_apply, Finset.ne_of_mem_erase hl]
+    rw [map_monomial, eval_monomial, Finsupp.prod_fintype _ _ (fun _ => by simp),
+      ← Finset.mul_prod_erase _ _ (Finset.mem_univ j),
+      ← Finset.mul_prod_erase _ _ (Finset.mem_univ j), hrest]
     simp only [Finsupp.update_apply, ite_eq_left, Function.update_self, map_mul, map_pow, map_neg,
       map_one]
-    rw [hw, div_pow, neg_one_pow_eq_pow_mod_two]
-    have : z j ^ D = z j ^ (D - d j) * z j ^ d j := by rw [← pow_add]; congr 1; lia
-    rw [this]
+    rw [hw, div_pow, neg_one_pow_eq_pow_mod_two, ← pow_sub_mul_pow (z j) (hD d hd)]
     field_simp
-    rw [mul_comm]
-    rfl
-  rw [heval]
-  exact mul_ne_zero (pow_ne_zero _ hzj) (hp _ hz')
+    exact mul_comm _ _
+  rw [heval]; exact mul_ne_zero (pow_ne_zero _ hzj) (hp _ hz')
 
 theorem exists_reflect {p : MvPolynomial (Fin n) ℝ} (hp : Stable p) (j : Fin n) (D : ℕ)
     (hD : ∀ d ∈ p.support, d j ≤ D) :
