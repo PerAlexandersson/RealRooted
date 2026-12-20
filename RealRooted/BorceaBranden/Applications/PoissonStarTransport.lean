@@ -204,40 +204,26 @@ shift orients equal-degree pairs. -/
 theorem IsAdmissible.strictInterl_starC {c : ℝ} {f : ℝ[X]}
     (hf : IsAdmissible c f) {g h : ℝ[X]} (hgh : StrictInterl g h) :
     StrictInterl (starC c f g) (starC c f h) := by
-  have hg0 : g ≠ 0 := hgh.1.1
-  have hh0 : h ≠ 0 := hgh.2.1.1
-  have hgs : g.Splits := hgh.1.2
-  have hhs : h.Splits := hgh.2.1.2
-  have hfg0 : starC c f g ≠ 0 := starC_ne_zero hf.1 hg0
-  have hfh0 : starC c f h ≠ 0 := starC_ne_zero hf.1 hh0
-  have hfgs : (starC c f g).Splits := by
-    rcases hf.preservesRealRootedOrZero g ⟨hg0, hgs⟩ with hzero | hsplits
-    · exact (hfg0 hzero).elim
-    · exact hsplits
-  have hfhs : (starC c f h).Splits := by
-    rcases hf.preservesRealRootedOrZero h ⟨hh0, hhs⟩ with hzero | hsplits
-    · exact (hfh0 hzero).elim
-    · exact hsplits
-  have hall : AllComboRealRooted (starC c f g) (starC c f h) :=
-    preservesAllComboPairs_of_preservesRealRootedOrZero
-      hf.preservesRealRootedOrZero (allComboRealRooted_of_strictInterl hgh)
+  obtain ⟨hg0, hgs⟩ := hgh.1
+  obtain ⟨hh0, hhs⟩ := hgh.2.1
+  have hfg0 := starC_ne_zero (c := c) hf.1 hg0
+  have hfh0 := starC_ne_zero (c := c) hf.1 hh0
+  have hfgs := (hf.preservesRealRootedOrZero g ⟨hg0, hgs⟩).resolve_left hfg0
+  have hfhs := (hf.preservesRealRootedOrZero h ⟨hh0, hhs⟩).resolve_left hfh0
+  have hor := strictInterl_of_allComboRealRooted hfg0 hfgs hfh0 hfhs
+    (preservesAllComboPairs_of_preservesRealRootedOrZero hf.preservesRealRootedOrZero
+      (allComboRealRooted_of_strictInterl hgh))
   rcases hgh.natDegree_eq_or_eq_succ with hsame | hsucc
   · have hdeg : (starC c f g).natDegree = (starC c f h).natDegree := by
       rw [natDegree_starC hf.1 hg0, natDegree_starC hf.1 hh0, hsame]
-    have hor := strictInterl_of_allComboRealRooted hfg0 hfgs hfh0 hfhs hall
-      (Or.inr hdeg)
-    rcases hor with hforward | hreverse
-    · exact hforward
-    · apply hreverse.of_reverse_of_roots_sum_le hdeg
-      rw [roots_sum_starC hf.1 hg0 hf.2.1 hgs hfgs,
-        roots_sum_starC hf.1 hh0 hf.2.1 hhs hfhs, hsame]
-      linarith [hgh.roots_sum_le_of_sameDegree hsame.symm]
-  · have hdeg : (starC c f h).natDegree = (starC c f g).natDegree + 1 := by
+    refine (hor (Or.inr hdeg)).elim id fun hr => hr.of_reverse_of_roots_sum_le hdeg ?_
+    rw [roots_sum_starC hf.1 hg0 hf.2.1 hgs hfgs, roots_sum_starC hf.1 hh0 hf.2.1 hhs hfhs,
+      hsame]
+    linarith [hgh.roots_sum_le_of_sameDegree hsame.symm]
+  · have hdeg : (starC c f g).natDegree + 1 = (starC c f h).natDegree := by
       rw [natDegree_starC hf.1 hh0, natDegree_starC hf.1 hg0, hsucc]
       lia
-    apply StrictInterl.forward_of_orientation_of_succDegree hdeg
-    exact strictInterl_of_allComboRealRooted hfg0 hfgs hfh0 hfhs hall
-      (Or.inl hdeg.symm)
+    exact .forward_of_orientation_of_succDegree hdeg.symm (hor (Or.inl hdeg))
 
 /-- A positive affine Poisson step preserves the PF cone and positive constant term, and the
 strict Ma--Wang sign at every old root gives simple strictly negative new roots with no common

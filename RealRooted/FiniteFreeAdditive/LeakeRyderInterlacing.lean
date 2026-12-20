@@ -41,35 +41,23 @@ theorem Interlaces.finiteFreeAdditiveConvolution_of_degree_sum
       (finiteFreeAdditiveConvolution n f g) := by
   have hhf := hfh.toStrictInterl
   have hhn : h.natDegree ≤ n := hhf.natDegree_le.trans hfn
-  have hh := finiteFreeAdditiveConvolution_ne_zero_and_natDegree
-    hhf.1.1 hg hhn hgn hsum
+  have hh := finiteFreeAdditiveConvolution_ne_zero_and_natDegree hhf.1.1 hg hhn hgn hsum
   have hf := finiteFreeAdditiveConvolution_ne_zero_and_natDegree
-    hhf.2.1.1 hg hfn hgn (by have := hhf.natDegree_le; lia)
+    hhf.2.1.1 hg hfn hgn (hsum.trans (Nat.add_le_add_right hhf.natDegree_le _))
+  have hdeg : (finiteFreeAdditiveConvolution n h g).natDegree + 1 =
+      (finiteFreeAdditiveConvolution n f g).natDegree := by
+    rw [hh.2, hf.2, ← hfh.2.2.1]
+    lia
   let T : ℝ[X] →ₗ[ℝ] ℝ[X] :=
     { toFun := fun p => finiteFreeAdditiveConvolution n p g
       map_add' := fun p q => finiteFreeAdditiveConvolution_add_left n p q g
       map_smul' := fun c p => by
         simpa only [smul_eq_C_mul, RingHom.id_apply] using
           finiteFreeAdditiveConvolution_C_mul_left n c p g }
-  have horient := interl_or_reverse_map_of_pencil (T := T)
-    (allComboRealRooted_of_strictInterl hhf) (fun a b hab => by
-      right
-      exact splits_finiteFreeAdditiveConvolution n hab.2 hgs
-        ((natDegree_add_le _ _).trans
-          (max_le ((natDegree_C_mul_le a h).trans hhn)
-            ((natDegree_C_mul_le b f).trans hfn))) hgn)
-  have hdeg : (finiteFreeAdditiveConvolution n h g).natDegree + 1 =
-      (finiteFreeAdditiveConvolution n f g).natDegree := by
-    rw [hh.2, hf.2]
-    have := hfh.2.2.1
-    lia
-  apply StrictInterl.toInterlaces (hdeg := hdeg)
-  rcases horient with hforward | hreverse
-  · exact hforward.toStrictInterl_of_ne hh.1 hf.1
-  · have hbad := (hreverse.toStrictInterl_of_ne hf.1 hh.1).natDegree_le
-    change (finiteFreeAdditiveConvolution n f g).natDegree ≤
-      (finiteFreeAdditiveConvolution n h g).natDegree at hbad
-    lia
+  exact interlaces_map_of_pencil (T := T) (allComboRealRooted_of_strictInterl hhf)
+    (fun a b hab => Or.inr (splits_finiteFreeAdditiveConvolution n hab.2 hgs
+      ((natDegree_add_le _ _).trans (max_le ((natDegree_C_mul_le a h).trans hhn)
+        ((natDegree_C_mul_le b f).trans hfn))) hgn)) hh.1 hf.1 hdeg
 
 /-- Deleting any linear factor interlaces the original convolution, even
 when neither convolution factor has full ambient degree. -/

@@ -146,35 +146,23 @@ theorem IsHomogeneous.optionEquivLeft_coeff_eq_C_coeff_zero_dehomogenize
     (optionEquivLeft R σ p).coeff d =
       C ((dehomogenize p).coeff 0) := by
   let q : Polynomial (MvPolynomial σ R) := optionEquivLeft R σ p
-  have hqdeg : q.natDegree ≤ d := by
-    calc
-      q.natDegree = p.degreeOf none :=
-        natDegree_optionEquivLeft (R := R) (σ := σ) p
-      _ ≤ p.totalDegree := degreeOf_le_totalDegree p none
-      _ ≤ d := hp.totalDegree_le
+  have hqdeg : q.natDegree ≤ d := (natDegree_optionEquivLeft (R := R) (σ := σ) p).trans_le
+    ((degreeOf_le_totalDegree p none).trans hp.totalDegree_le)
+  have hhom (i : ℕ) (hi : i ≤ d) : (q.coeff i).IsHomogeneous (d - i) :=
+    coeff_isHomogeneous_of_optionEquivLeft_symm (n := d) (by simpa [q] using hp) i (d - i)
+      (by lia)
   have hconst : q.coeff d = C ((q.coeff d).coeff 0) := by
     rw [← totalDegree_eq_zero_iff_eq_C, totalDegree_zero_iff_isHomogeneous]
-    exact coeff_isHomogeneous_of_optionEquivLeft_symm
-      (n := d) (i := d) (j := 0) (by simpa [q] using hp) (by lia)
-  rw [show optionEquivLeft R σ p = q by rfl, hconst]
+    simpa using hhom d le_rfl
+  rw [show optionEquivLeft R σ p = q by rfl, hconst, dehomogenize_eq_optionEquivLeft_eval_one]
   congr 1
-  rw [dehomogenize_eq_optionEquivLeft_eval_one]
   change (q.coeff d).coeff 0 = (q.eval 1).coeff 0
   rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hqdeg)]
   simp only [one_pow, mul_one]
   rw [coeff_sum, Finset.sum_eq_single d]
   · intro i hi hid
-    have hi_le : i ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-    have hihom : (q.coeff i).IsHomogeneous (d - i) := by
-      apply coeff_isHomogeneous_of_optionEquivLeft_symm
-        (n := d) (i := i) (j := d - i)
-      · simpa [q] using hp
-      · lia
-    by_contra hcoeff
-    have hmem : 0 ∈ (q.coeff i).support := mem_support_iff.mpr hcoeff
-    have hdegree := hihom.degree_eq_sum_deg_support hmem
-    have : d - i = 0 := by simpa using hdegree
-    lia
+    rw [Finset.mem_range] at hi
+    exact (hhom i (by lia)).coeff_eq_zero (by simp; lia)
   · simp
 
 @[simp] theorem dehomogenize_X_none {σ R : Type*} [CommSemiring R] :

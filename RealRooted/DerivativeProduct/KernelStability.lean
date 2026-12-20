@@ -73,38 +73,26 @@ theorem MvUpperHalfPlaneStable.assocProductAt_or_zero {σ : Type*} [Finite σ]
     (hA : 0 ≤ w.coeff 2) {g : ℝ[X]} (hg : IsRealRootedIn {r | w.eval r ≤ 0} g)
     {p : MvPolynomial σ ℂ} (hp : MvUpperHalfPlaneStable p) :
     MvUpperHalfPlaneStableOrZero (assocProductAt q a w g p) := by
+  have key : ∀ (b : ℝ) (γ : ℕ → ℝ), 0 < b → IsPFMultiplierSequence γ → (∀ n, 0 < γ n) →
+      assocCoeff a (w.coeff 2) = (fun k => b ^ k * (γ k / (k.factorial : ℝ))) →
+      MvUpperHalfPlaneStableOrZero (assocProductAt q a w g p) := by
+    intro b γ hb hγ hγpos hc
+    rw [assocProductAt, hc, ← derivProductAt_C_mul_weight]
+    refine hp.derivProductAt_or_zero q hγ hγpos ((natDegree_C_mul_le _ _).trans hw)
+      (by rw [coeff_C_mul]; positivity) (hg.mono fun r hr => ?_)
+    simp only [mem_ofPred_eq, eval_mul, eval_C] at hr ⊢
+    exact mul_nonpos_of_nonneg_of_nonpos hb.le hr
   rcases hA.eq_or_lt with hA0 | hApos
-  · have hcoeff : assocCoeff a (w.coeff 2) =
-        fun k => a ^ k * ((1 : ℝ) / (k.factorial : ℝ)) := by
-      funext k
-      simp [assocCoeff, ← hA0, div_eq_mul_inv]
-    rw [assocProductAt, hcoeff, ← derivProductAt_C_mul_weight]
-    refine hp.derivProductAt_or_zero q isPFMultiplierSequence_one_sequence
-      (fun _ => one_pos) ((natDegree_C_mul_le _ _).trans hw)
-      (by rw [coeff_C_mul, ← hA0, mul_zero]) ?_
-    refine hg.mono fun r hr => ?_
-    simp only [mem_ofPred_eq, eval_mul, eval_C] at hr ⊢
-    exact mul_nonpos_of_nonneg_of_nonpos ha.le hr
-  · have hAne : w.coeff 2 ≠ 0 := hApos.ne'
-    have hβ : 0 < (a * w.coeff 2)⁻¹ := inv_pos.mpr (mul_pos ha hApos)
-    have hcoeff : assocCoeff a (w.coeff 2) = fun k => (w.coeff 2)⁻¹ ^ k *
-        (((ascPochhammer ℝ k).eval (a * w.coeff 2)⁻¹)⁻¹ / (k.factorial : ℝ)) := by
-      funext k
-      have h1 := pow_mul_assocCoeff a (w.coeff 2) k
-      rw [assocCoeff_one_eq_betaCoeff (mul_pos ha hApos), betaCoeff] at h1
-      have hk : w.coeff 2 ^ k ≠ 0 := pow_ne_zero _ hAne
-      have h2 : assocCoeff a (w.coeff 2) k =
-          (w.coeff 2 ^ k)⁻¹ * (w.coeff 2 ^ k * assocCoeff a (w.coeff 2) k) := by field_simp
-      rw [h2, h1, inv_pow, one_div, mul_inv, div_eq_mul_inv,
-        mul_comm ((k.factorial : ℝ)⁻¹)]
-    rw [assocProductAt, hcoeff, ← derivProductAt_C_mul_weight]
-    refine hp.derivProductAt_or_zero q (isPFMultiplierSequence_inv_ascPochhammer hβ)
-      (fun n => inv_pos.mpr (ascPochhammer_pos n _ hβ))
-      ((natDegree_C_mul_le _ _).trans hw)
-      (by rw [coeff_C_mul, inv_mul_cancel₀ hAne]; exact zero_le_one) ?_
-    refine hg.mono fun r hr => ?_
-    simp only [mem_ofPred_eq, eval_mul, eval_C] at hr ⊢
-    exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr hApos.le) hr
+  · refine key a _ ha isPFMultiplierSequence_one_sequence (fun _ => one_pos)
+      (funext fun k => ?_)
+    simp [assocCoeff, ← hA0, div_eq_mul_inv]
+  · have hβ : 0 < (a * w.coeff 2)⁻¹ := inv_pos.mpr (mul_pos ha hApos)
+    refine key _ _ (inv_pos.mpr hApos) (isPFMultiplierSequence_inv_ascPochhammer hβ)
+      (fun n => inv_pos.mpr (ascPochhammer_pos n _ hβ)) (funext fun k => ?_)
+    have h1 := (pow_mul_assocCoeff a (w.coeff 2) k).trans
+      (assocCoeff_one_eq_betaCoeff (mul_pos ha hApos) k)
+    rw [inv_pow, eq_inv_mul_iff_mul_eq₀ (pow_ne_zero _ hApos.ne'), h1, betaCoeff, one_div,
+      mul_inv, div_eq_mul_inv, mul_comm ((k.factorial : ℝ)⁻¹)]
 
 /-- A nonzero interval kernel sends a stable polynomial to a nonzero stable polynomial
 for every positive generalized-diamond parameter. -/

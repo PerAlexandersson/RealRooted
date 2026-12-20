@@ -629,34 +629,21 @@ theorem Matrix.IsTotallyNonnegRect.card_sub_one_le_signVariations_add_two_of_sur
     (hnodal : ∀ i : Fin n, x i.succ.castSucc = 0 →
       x i.castSucc.castSucc * x i.succ.succ < 0) :
     rows - 1 ≤ Fin.signVariations x + 2 := by
-  cases rows with
-  | zero => simp
-  | succ k =>
-      let alt : Fin (k + 1) → ℝ := fun i => (-1 : ℝ) ^ (i : ℕ)
-      obtain ⟨z, hz⟩ := hsurj alt
-      let f : ℝ → Fin (n + 2) → ℝ := fun t => x + t • z
-      have hf :
-          Tendsto f (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (𝓝 x) := by
-        simpa only [f, id_eq, zero_smul, add_zero] using
-          (tendsto_const_nhds.add (tendsto_id.smul_const z)).mono_left
-            (show nhdsWithin (0 : ℝ) (Set.Ioi 0) ≤ 𝓝 0 by
-              exact inf_le_left)
-      have hbound :=
-        Fin.eventually_signVariations_le_add_two_of_tendsto_of_interior_nodal
-          hf hnodal
-      obtain ⟨t, htbound, ht⟩ := (hbound.and self_mem_nhdsWithin).exists
-      have himage :
-          A.mulVec (f t) =
-            fun i : Fin (k + 1) => (-1 : ℝ) ^ (i : ℕ) * t := by
-        rw [show f t = x + t • z by rfl, Matrix.mulVec_add,
-          Matrix.mulVec_smul, hker, hz]
-        funext i
-        simp only [Pi.smul_apply, zero_add, alt, smul_eq_mul, mul_comm]
-      have hlower : k ≤ Fin.signVariations (A.mulVec (f t)) := by
-        rw [himage]
-        exact Fin.StrictlyAlternates.le_signVariations_of_strictMono
-          (Fin.strictlyAlternates_alternating k ht) strictMono_id
-      simpa using hlower.trans ((hA.signVariations_mulVec_le (f t)).trans htbound)
+  rcases rows with _ | k
+  · simp
+  obtain ⟨z, hz⟩ := hsurj fun i : Fin (k + 1) => (-1 : ℝ) ^ (i : ℕ)
+  have hf : Tendsto (fun t : ℝ => x + t • z) (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (𝓝 x) := by
+    simpa only [id_eq, zero_smul, add_zero] using
+      (tendsto_const_nhds.add (tendsto_id.smul_const z)).mono_left (nhdsWithin_le_nhds (a := (0:ℝ)))
+  obtain ⟨t, htbound, ht⟩ :=
+    ((Fin.eventually_signVariations_le_add_two_of_tendsto_of_interior_nodal hf hnodal).and
+      self_mem_nhdsWithin).exists
+  have hlower : k ≤ Fin.signVariations (A.mulVec (x + t • z)) := by
+    rw [show A.mulVec (x + t • z) = fun i : Fin (k + 1) => (-1 : ℝ) ^ (i : ℕ) * t by
+      simp [Matrix.mulVec_add, Matrix.mulVec_smul, hker, hz, mul_comm, funext_iff]]
+    exact Fin.StrictlyAlternates.le_signVariations_of_strictMono
+      (Fin.strictlyAlternates_alternating k ht) strictMono_id
+  simpa using hlower.trans ((hA.signVariations_mulVec_le _).trans htbound)
 
 /-- Cardinality-equality wrapper for the surjective totally nonnegative nodal
 kernel bound. -/
