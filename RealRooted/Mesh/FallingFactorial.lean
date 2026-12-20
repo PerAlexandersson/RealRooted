@@ -202,32 +202,16 @@ private theorem meshGE_one_of_strictInterl_comp_succ {Q W : ℝ[X]} (h1 : Strict
     rw [← Multiset.coe_card, hss_eq, splits_iff_card_roots.mp hQs]
   have hlenrs : rs.length = W.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, splits_iff_card_roots.mp hWs]
-  have hint : ListInterlaces ss rs := by
-    rcases hshape with ⟨-, h⟩ | ⟨hl, -⟩
-    · exact h
-    · exfalso
-      lia
-  have hrs_sort : rs = W.roots.sort (· ≤ ·) := list_eq_sort hrs hrs_eq
-  have hrs'_sort : rs' = W.roots.sort (· ≤ ·) := list_eq_sort hrs' hrs'_eq
-  have hmapsorted : (ss.map (· + 1)).Pairwise (· ≤ ·) := by
-    rw [List.pairwise_map]
-    exact hss.imp (by intro a b hab; linarith)
-  have hss'_map : ss' = ss.map (· + 1) := by
-    have e1 := list_eq_sort hss' hss'_eq
-    have e2 := list_eq_sort (s := (Q.comp (X - C 1)).roots) hmapsorted
-      (by rw [roots_comp_X_sub_C_one', ← hss_eq, Multiset.map_coe])
-    rw [e1, e2]
-  have hint' : ListInterlaces (ss.map (· + 1)) rs := by
-    rw [← hss'_map, hrs_sort, ← hrs'_sort]
-    rcases hshape' with ⟨-, h⟩ | ⟨hl, -⟩
-    · exact h
-    · exfalso
-      have : rs'.length = rs.length := by rw [hrs'_sort, hrs_sort]
-      rw [hss'_map, List.length_map] at hl
-      lia
+  have hint := (hshape.resolve_right fun ⟨hl, _⟩ => by lia).2
+  obtain rfl : rs' = rs := (list_eq_sort hrs' hrs'_eq).trans (list_eq_sort hrs hrs_eq).symm
+  obtain rfl : ss' = ss.map (· + 1) :=
+    (list_eq_sort hss' hss'_eq).trans (list_eq_sort (s := (Q.comp (X - C 1)).roots)
+      (List.pairwise_map.2 (hss.imp fun h => by linarith))
+      (by rw [roots_comp_X_sub_C_one', ← hss_eq, Multiset.map_coe])).symm
+  have hint' := (hshape'.resolve_right fun ⟨hl, _⟩ => by rw [List.length_map] at hl; lia).2
   apply meshGE_of_pairwise_sort hWs
-  rw [← hrs_sort]
-  exact pairwise_of_listInterlaces_map ss rs hint hint'
+  rw [← list_eq_sort hrs hrs_eq]
+  exact pairwise_of_listInterlaces_map ss _ hint hint'
 
 /-! ### The inductive step -/
 

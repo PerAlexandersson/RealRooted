@@ -237,27 +237,13 @@ theorem morrisD_mem_morrisDownsetSubmodule {N q : ℕ}
   induction hP using Submodule.span_induction with
   | mem P hP =>
       obtain ⟨i, rfl⟩ := hP
-      let i' : {mu : N.Partition // mu.parts.card ≤ q} :=
-        ⟨i.1, i.2.2⟩
-      let b := fun mu : {mu : N.Partition // mu.parts.card ≤ q} =>
-        msymm (Fin q) ℝ mu.1
-      let c := fun mu : {mu : N.Partition // mu.parts.card ≤ q} =>
-        (morrisEigenvalue q mu.1 : ℝ)
-      have htri := morrisD_isTriangularOn_msymm
-        (R := ℝ) (N := N) (q := q) i'
-      have hlower : LinearMap.lowerSpan (R := ℝ) b i' ≤
+      have hrem := lowerSpan_le_morrisDownset i
+        (morrisD_isTriangularOn_msymm (R := ℝ) (N := N) (q := q) ⟨i.1, i.2.2⟩)
+      have hdiag : (morrisEigenvalue q i.1 : ℝ) • msymm (Fin q) ℝ i.1 ∈
           morrisDownsetSubmodule q lambda :=
-        lowerSpan_le_morrisDownset i
-      have hrem : morrisD q (b i') - c i' • b i' ∈
-          morrisDownsetSubmodule q lambda :=
-        hlower htri
-      have hdiag : c i' • b i' ∈
-          morrisDownsetSubmodule q lambda := by
-        apply Submodule.smul_mem
-        exact Submodule.subset_span ⟨i, rfl⟩
-      change morrisD q (b i') ∈ morrisDownsetSubmodule q lambda
-      simpa only [sub_add_cancel] using
-        (morrisDownsetSubmodule q lambda).add_mem hrem hdiag
+        Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+      have := (morrisDownsetSubmodule q lambda).add_mem hrem hdiag
+      rwa [sub_add_cancel] at this
   | zero => simp
   | add P Q _ _ hP hQ =>
       rw [map_add]

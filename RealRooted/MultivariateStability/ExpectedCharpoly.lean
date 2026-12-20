@@ -170,41 +170,30 @@ private lemma zeroAt_oneSubPderiv_Qdet (i : σ) (B0 : Matrix (Fin n) (Fin n) ℝ
   rw [Matrix.expected_det_sub_vecMulVec MvPolynomial.C _ v p hp]
 
 /-- Independence: averaging over coordinate `i` separately. -/
-private lemma indep_sum {τ : Type*} [Fintype τ] [DecidableEq τ]
+private theorem indep_sum {τ : Type*} [Fintype τ] [DecidableEq τ]
     (ι : τ → Type) [∀ i, Fintype (ι i)]
     (p : ∀ i, ι i → ℝ) (i : τ) (hp : ∑ a, p i a = 1) {V : Type*} [AddCommMonoid V]
     [Module ℝ V] (f : ι i → (∀ j, ι j) → V)
     (hf : ∀ a b s, f a (Function.update s i b) = f a s) :
     ∑ a, p i a • ∑ s, (∏ j, p j (s j)) • f a s =
       ∑ s, (∏ j, p j (s j)) • f (s i) s := by
-  have hprod : ∀ (s : ∀ j, ι j) (a : ι i),
+  have hprod (s : ∀ j, ι j) (a : ι i) :
       p i (s i) * ∏ j, p j (Function.update s i a j) = p i a * ∏ j, p j (s j) := by
-    intro s a
-    rw [Fintype.prod_eq_mul_prod_compl i, Fintype.prod_eq_mul_prod_compl i (fun j => p j (s j))]
-    simp only [Function.update_self]
-    have : ∏ j ∈ {i}ᶜ, p j (Function.update s i a j) = ∏ j ∈ {i}ᶜ, p j (s j) :=
-      Finset.prod_congr rfl fun j hj => by
-        rw [Function.update_of_ne (by simpa using hj)]
-    rw [this]; ring
+    rw [Fintype.prod_eq_mul_prod_compl i, Fintype.prod_eq_mul_prod_compl i (fun j => p j (s j)),
+      Function.update_self, Finset.prod_congr rfl (g := fun j => p j (s j)) fun j hj => by
+        rw [Function.update_of_ne (by simpa using hj)]]
+    ring
   let Φ : ι i × (∀ j, ι j) ≃ ι i × (∀ j, ι j) :=
-    { toFun := fun x => (x.2 i, Function.update x.2 i x.1)
-      invFun := fun x => (x.2 i, Function.update x.2 i x.1)
-      left_inv := fun x => by
-        simp only [Function.update_self, Function.update_idem, Function.update_eq_self]
-      right_inv := fun x => by
-        simp only [Function.update_self, Function.update_idem, Function.update_eq_self] }
-  let G : ι i × (∀ j, ι j) → V := fun x => p i x.1 • (∏ j, p j (x.2 j)) • f x.1 x.2
-  have hL : ∑ a, p i a • ∑ s, (∏ j, p j (s j)) • f a s = ∑ x, G x := by
+    ⟨fun x => (x.2 i, Function.update x.2 i x.1), fun x => (x.2 i, Function.update x.2 i x.1),
+      fun x => by simp, fun x => by simp⟩
+  have hL : ∑ a, p i a • ∑ s, (∏ j, p j (s j)) • f a s =
+      ∑ x : ι i × (∀ j, ι j), p i x.1 • (∏ j, p j (x.2 j)) • f x.1 x.2 := by
     rw [Fintype.sum_prod_type]
-    simp only [G, Finset.smul_sum]
-  rw [hL, ← Equiv.sum_comp Φ G, Fintype.sum_prod_type]
-  have hG : ∀ a s, G (Φ (a, s)) = p i a • (∏ j, p j (s j)) • f (s i) s := by
-    intro a s
-    simp only [G, Φ, Equiv.coe_fn_mk, hf, smul_smul, hprod]
-  simp only [hG]
+    simp only [Finset.smul_sum]
+  rw [hL, ← Equiv.sum_comp Φ, Fintype.sum_prod_type]
+  simp only [Φ, Equiv.coe_fn_mk, hf, smul_smul, hprod]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  rw [← Finset.sum_smul, hp, one_smul]
+  exact Finset.sum_congr rfl fun s _ => by rw [← Finset.sum_smul, ← Finset.sum_mul, hp, one_mul]
 
 /-- The general induction statement, peeling one independent vector at a time. -/
 private theorem main_general {τ : Type*} [Fintype τ] [DecidableEq τ] {n : ℕ}

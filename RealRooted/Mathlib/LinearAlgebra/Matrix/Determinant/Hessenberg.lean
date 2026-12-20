@@ -70,30 +70,16 @@ theorem leading_mulVec_eq_single_of_sum_eq_zero
   ext i
   change (∑ j : Fin (n + 1), A i.val j.val * v j.val) = _
   rw [Fin.sum_univ_eq_sum_range (fun j => A i.val j * v j) (n + 1)]
+  have key : ∑ j ∈ Finset.range (n + 2), A i.val j * v j = 0 := by
+    rw [← hv i.val]
+    refine (Finset.sum_subset (Finset.range_mono (by have := i.isLt; lia)) fun j _ hj => ?_).symm
+    rw [hA i.val j (by rw [Finset.mem_range, not_lt] at hj; lia), zero_mul]
+  rw [Finset.sum_range_succ] at key
   by_cases hi : i = Fin.last n
   · subst i
-    simp only [Fin.val_last, Pi.single_eq_same]
-    have hn := hv n
-    rw [show n + 2 = (n + 1) + 1 by lia, Finset.sum_range_succ] at hn
-    exact eq_neg_of_add_eq_zero_left hn
+    simpa only [Fin.val_last, Pi.single_eq_same] using eq_neg_of_add_eq_zero_left key
   · rw [Pi.single_eq_of_ne hi]
-    have hin : i.val < n := by
-      have hi' := i.isLt
-      have : i.val ≠ n := by
-        intro h
-        apply hi
-        exact Fin.ext h
-      lia
-    have hsum :
-        (∑ j ∈ Finset.range (i.val + 2), A i.val j * v j) =
-          ∑ j ∈ Finset.range (n + 1), A i.val j * v j := by
-      apply Finset.sum_subset (Finset.range_mono (by lia))
-      intro j _ hj
-      have hj' : ¬j < i.val + 2 := by simpa using hj
-      rw [hA i.val j (by lia)]
-      simp
-    rw [← hsum]
-    exact hv i.val
+    rwa [hA i.val (n + 1) (by have := Fin.val_lt_last hi; lia), zero_mul, add_zero] at key
 
 /-- If a normalized formal vector is annihilated by a lower-Hessenberg
 matrix with superdiagonal `1,2,3,...`, each leading determinant recovers

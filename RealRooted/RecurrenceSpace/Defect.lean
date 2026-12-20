@@ -194,34 +194,19 @@ theorem liftDefect_eq_zero_from_of_lagDefect_eq_zero_from {k : ℕ}
     (hfactor : defectCorrection a d₁ A₁ B = C gamma * lagCharacteristic a)
     (hseed : ∀ n, n₀ ≤ n → n < n₀ + k → liftDefect d₁ d₀ A₁ A₀ B P n = 0) :
     ∀ n, n₀ ≤ n → liftDefect d₁ d₀ A₁ A₀ B P n = 0 := by
-  let E := liftDefect d₁ d₀ A₁ A₀ B P
   have hcorr := shiftAction_defectCorrection_eq_smul_lagDefect a d₁ A₁ B gamma P hfactor
   intro m hm
   induction m using Nat.strong_induction_on with
   | ind m ih =>
       by_cases hmk : m < n₀ + k
       · exact hseed m hm hmk
-      · let n := m - k
-        have hn : n₀ ≤ n := by
-          dsimp only [n]
-          lia
-        have hnk : n + k = m := by
-          dsimp only [n]
-          lia
+      · obtain ⟨n, rfl⟩ : ∃ n, m = n + k := ⟨m - k, by lia⟩
         have hid := lagDefect_liftDefect a d₁ d₀ A₁ A₀ B P n
         have hc := congr_fun hcorr n
-        have hRn := hsource n hn
-        have hRn1 := hsource (n + 1) (by lia)
-        simp only [Pi.smul_apply, smul_eq_mul, hRn, hRn1, map_zero, mul_zero,
-          sub_zero, zero_add] at hid hc
+        simp only [Pi.smul_apply, smul_eq_mul, hsource n (by lia), hsource (n + 1) (by lia),
+          map_zero, mul_zero, sub_zero, zero_add] at hid hc
         rw [hc] at hid
-        change E (n + k) - ∑ i, a i * E (n + i) = 0 at hid
-        have hrec : E (n + k) = ∑ i, a i * E (n + i) := sub_eq_zero.mp hid
-        change E m = 0
-        rw [← hnk, hrec]
-        apply sum_eq_zero
-        intro i _
-        change a i * liftDefect d₁ d₀ A₁ A₀ B P (n + i) = 0
+        refine (sub_eq_zero.mp hid).trans (sum_eq_zero fun i _ => ?_)
         rw [ih (n + i) (by have := i.isLt; lia) (by lia), mul_zero]
 
 /-- Conversely, a differential lift, one zero source-defect seed, and nonvanishing affine

@@ -76,41 +76,30 @@ private lemma norm_le_of_sum_eq_zero {a : ℕ → ℝ} {n : ℕ} {M : ℝ} (h0 :
       field_simp)
   rwa [norm_div, Complex.norm_real, Real.norm_of_nonneg hM0.le, div_le_one hM0] at h
 
-private lemma le_norm_of_sum_eq_zero {a : ℕ → ℝ} {n : ℕ} {m : ℝ} (hn : 0 < a n)
+private theorem le_norm_of_sum_eq_zero {a : ℕ → ℝ} {n : ℕ} {m : ℝ} (hn : 0 < a n)
     (hm0 : 0 < m) (hm : ∀ i < n, m * a (i + 1) ≤ a i) {z : ℂ}
     (hz : ∑ k ∈ range (n + 1), (a k : ℂ) * z ^ k = 0) : m ≤ ‖z‖ := by
-  have hpos : ∀ j ≤ n, 0 < a (n - j) := by
-    intro j
-    induction j with
-    | zero => simpa using hn
-    | succ j ih =>
-      intro hj
-      have h := hm (n - (j + 1)) (by lia)
-      rw [show n - (j + 1) + 1 = n - j by lia] at h
-      exact (mul_pos hm0 (ih (by lia))).trans_le h
+  have hpos : 0 < a 0 := Nat.decreasingInduction' (motive := fun k => 0 < a k)
+    (fun i hi _ h => (mul_pos hm0 h).trans_le (hm i hi)) (Nat.zero_le n) hn
   have hz0 : z ≠ 0 := by
     rintro rfl
     have h0 : (a 0 : ℂ) = 0 := by simpa [sum_range_succ'] using hz
-    exact (by simpa using hpos n le_rfl : 0 < a 0).ne' (mod_cast h0)
-  have hwz : z⁻¹ * z = 1 := inv_mul_cancel₀ hz0
+    exact hpos.ne' (mod_cast h0)
   have h := norm_le_of_sum_eq_zero (a := fun k => a (n - k)) (n := n) (M := m⁻¹) (z := z⁻¹)
     (by simpa using hn) (inv_pos.2 hm0) (fun i hi => by
       have h := hm (n - (i + 1)) (by lia)
       rw [show n - (i + 1) + 1 = n - i by lia] at h
-      rw [le_inv_mul_iff₀ hm0]
-      exact h) ?_
+      rwa [le_inv_mul_iff₀ hm0]) ?_
   · rw [norm_inv] at h
     exact (inv_le_inv₀ (norm_pos_iff.2 hz0) hm0).1 h
-  · calc ∑ k ∈ range (n + 1), (a (n - k) : ℂ) * z⁻¹ ^ k
-        = ∑ j ∈ range (n + 1), (a (n - (n + 1 - 1 - j)) : ℂ) * z⁻¹ ^ (n + 1 - 1 - j) :=
-          (sum_range_reflect (fun k => (a (n - k) : ℂ) * z⁻¹ ^ k) (n + 1)).symm
-      _ = z⁻¹ ^ n * ∑ j ∈ range (n + 1), (a j : ℂ) * z ^ j := by
-          rw [mul_sum]
-          refine sum_congr rfl fun j hj => ?_
-          obtain ⟨i, hi⟩ := Nat.exists_eq_add_of_le (Nat.lt_succ_iff.1 (mem_range.1 hj))
-          rw [show n + 1 - 1 - j = i by lia, show n - i = j by lia, hi]
-          linear_combination (-(a j : ℂ) * z⁻¹ ^ i) * congrArg (· ^ j) hwz
-      _ = 0 := by rw [hz, mul_zero]
+  · have : ∑ k ∈ range (n + 1), (a (n - k) : ℂ) * z⁻¹ ^ k =
+        z⁻¹ ^ n * ∑ j ∈ range (n + 1), (a j : ℂ) * z ^ j := by
+      rw [← sum_range_reflect, mul_sum]
+      refine sum_congr rfl fun j hj => ?_
+      have hj := Nat.lt_succ_iff.1 (mem_range.1 hj)
+      rw [Nat.add_sub_cancel, Nat.sub_sub_self hj, inv_pow, inv_pow, pow_sub₀ _ hz0 hj]
+      field_simp
+    rw [this, hz, mul_zero]
 
 private lemma sum_eq_zero_of_isRoot {p : ℝ[X]} {z : ℂ}
     (hz : (p.map (algebraMap ℝ ℂ)).IsRoot z) :

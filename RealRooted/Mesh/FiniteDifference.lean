@@ -421,36 +421,16 @@ private theorem meshGE_right_cofactor (rs : List ℝ) {α β : ℝ}
     (hgap : rs.IsChain (fun a b : ℝ => a + β ≤ b)) (k : ℕ) :
     (rootPolynomial
       (((rs.drop 1).take k ++ (rs.drop (k + 1)).map (· + β)) : Multiset ℝ)).MeshGE α := by
-  have hleft : ((rs.drop 1).take k).IsChain (fun a b : ℝ => a + α ≤ b) :=
-    ((hgap.drop 1).take k).imp (by intro a b hab; linarith)
-  have hright : ((rs.drop (k + 1)).map (· + β)).IsChain
-      (fun a b : ℝ => a + α ≤ b) := by
-    rw [List.isChain_map]
-    exact (hgap.drop (k + 1)).imp (by intro a b hab; linarith)
   apply meshGE_rootPolynomial_of_chain _ hα
-  apply hleft.append hright
-  intro x hx y hy
-  by_cases hk : k = 0
-  · simp [hk] at hx
-  have hkpos : 0 < k := Nat.pos_of_ne_zero hk
-  by_cases hlast : k + 1 < rs.length
-  · have hkprev : k - 1 < (rs.drop 1).length := by simp; lia
-    have htake : (rs.drop 1).take k =
-        (rs.drop 1).take (k - 1) ++ [rs[k]] := by
-      simpa [Nat.sub_add_cancel hkpos] using
-        (List.take_concat_get' (rs.drop 1) (k - 1) hkprev).symm
-    have hlast_take : ((rs.drop 1).take k).getLast? = some rs[k] := by
-      rw [htake, List.getLast?_append]
-      simp
-    rw [hlast_take] at hx
-    simp [List.head?_drop, List.getElem?_eq_getElem hlast] at hy
-    have hxeq : rs[k] = x := by simpa using hx
-    subst x
-    subst y
-    have hstep := List.isChain_iff_getElem.mp hgap k hlast
-    linarith
-  · have hdrop : rs.drop (k + 1) = [] := List.drop_eq_nil_of_le (by lia)
-    simp [hdrop] at hy
+  refine (((hgap.drop 1).take k).imp fun a b hab => by linarith).append
+    (List.isChain_map _ |>.mpr ((hgap.drop (k + 1)).imp fun a b hab => by linarith))
+    fun x hx y hy => ?_
+  rw [← List.take_append_drop (k + 1) rs, List.isChain_append] at hgap
+  rw [List.take_drop, List.getLast?_drop, Nat.add_comm 1 k] at hx
+  obtain ⟨z, hz, rfl⟩ := Option.mem_map.mp (List.head?_map .. ▸ hy)
+  split_ifs at hx with h
+  · simp at hx
+  · linarith [hgap.2.2 x hx z hz]
 
 private theorem rootPolynomial_insert (u v : List ℝ) (a : ℝ) :
     rootPolynomial ((u ++ a :: v : List ℝ) : Multiset ℝ) =

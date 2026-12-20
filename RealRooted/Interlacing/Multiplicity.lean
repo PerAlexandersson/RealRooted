@@ -22,37 +22,23 @@ theorem interlaces_dup_mem {ss rs : List ℝ} (hrs : rs.Pairwise (· ≤ ·))
     (hint : ListInterlaces ss rs) (hnd : ¬ rs.Nodup) :
     ∃ r ∈ rs, r ∈ ss := by
   induction ss generalizing rs with
-  | nil =>
-    match rs with
-    | [] => simp at hnd
-    | [r] => simp at hnd
-    | r₁ :: r₂ :: rest => simp [ListInterlaces] at hint
+  | nil => rcases rs with _ | ⟨r, _ | ⟨r₂, rest⟩⟩ <;> simp_all [ListInterlaces]
   | cons s ss ih =>
-    match rs with
-    | [] => simp at hnd
-    | [r] => simp at hnd
-    | r₁ :: r₂ :: rest =>
-      obtain ⟨h₁, h₂, htail⟩ := hint
-      rw [List.pairwise_cons] at hrs
-      obtain ⟨h_r₁_le, h_rs_tail⟩ := hrs
-      by_cases h_r₁_r₂ : r₁ = r₂
-      · have h₂' : s ≤ r₁ := h_r₁_r₂ ▸ h₂
-        have h_s_r₁ : s = r₁ := le_antisymm h₂' h₁
-        simp [*]
-      · have h_r₁_lt : r₁ < r₂ :=
-          lt_of_le_of_ne (h_r₁_le r₂ (by simp)) h_r₁_r₂
-        rw [List.pairwise_cons] at h_rs_tail
-        obtain ⟨h_r₂_le, hrest⟩ := h_rs_tail
-        have h_r₁_notin : r₁ ∉ r₂ :: rest := by
-          intro hmem
-          rcases List.mem_cons.mp hmem with rfl | hm
-          · simp_all
-          · exact absurd (h_r₂_le r₁ hm) (not_le.mpr h_r₁_lt)
-        have h_dup_tail : ¬ (r₂ :: rest).Nodup := fun hnod ↦
-          hnd (List.nodup_cons.mpr ⟨h_r₁_notin, hnod⟩)
-        obtain ⟨r, h_r_mem, h_r_ss⟩ :=
-          ih (List.pairwise_cons.mpr ⟨h_r₂_le, hrest⟩) htail h_dup_tail
-        exact ⟨r, List.mem_cons_of_mem r₁ h_r_mem, List.mem_cons_of_mem s h_r_ss⟩
+    rcases rs with _ | ⟨r₁, _ | ⟨r₂, rest⟩⟩
+    · simp at hnd
+    · simp at hnd
+    · obtain ⟨h₁, h₂, htail⟩ := hint
+      obtain ⟨hle, hrs'⟩ := List.pairwise_cons.1 hrs
+      by_cases hd : (r₂ :: rest).Nodup
+      · have hmem : r₁ ∈ r₂ :: rest :=
+          Classical.byContradiction fun h => hnd (List.nodup_cons.2 ⟨h, hd⟩)
+        have hr : r₁ = r₂ := by
+          rcases List.mem_cons.1 hmem with h | h
+          · exact h
+          · exact le_antisymm (hle r₂ (by simp)) ((List.pairwise_cons.1 hrs').1 r₁ h)
+        exact ⟨r₁, by simp, List.mem_cons.2 (Or.inl (le_antisymm (by rwa [hr]) h₁).symm)⟩
+      · obtain ⟨r, hr, hs⟩ := ih hrs' htail hd
+        exact ⟨r, List.mem_cons_of_mem _ hr, List.mem_cons_of_mem _ hs⟩
 
 theorem alternates_dup_mem {ss rs : List ℝ} (hrs : rs.Pairwise (· ≤ ·))
     (halt : ListAlternates ss rs) (hnd : ¬ rs.Nodup) :
