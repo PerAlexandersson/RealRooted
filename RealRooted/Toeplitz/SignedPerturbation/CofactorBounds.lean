@@ -78,26 +78,39 @@ theorem sum_range_succ_id (m : ℕ) : ∑ i ∈ Finset.range m, ((i : ℝ) + 1) 
 theorem sum_abs_coeff_qPoly_le (x : ℝ) (hU : ∀ m : ℕ, |chebU x m| ≤ m + 1) (j N : ℕ)
     (hj : 2 ≤ j) :
     ∑ ℓ ∈ Finset.range N, |(qPoly x j).coeff (ℓ + 1)| ≤ j * (j - 1) / 2 := by
-  have hterm : ∀ ℓ, |(qPoly x j).coeff (ℓ + 1)| ≤ ((j - 1 - ℓ : ℕ) : ℝ) := by
+  have hterm : ∀ ℓ, |(qPoly x j).coeff (ℓ + 1)| ≤
+      if ℓ + 1 < j then (((j - 2 - ℓ : ℕ) : ℝ) + 1) else 0 := by
     intro ℓ
     rw [coeff_qPoly]
     split_ifs with h
-    · rw [show j - 1 - ℓ = j - 1 - (ℓ + 1) + 1 by lia, Nat.cast_succ]
-      exact hU _
+    · have := hU (j - 1 - (ℓ + 1))
+      rw [show j - 1 - (ℓ + 1) = j - 2 - ℓ by lia] at this ⊢
+      exact this
     · simp
-  have hsum := congrArg (Nat.cast : ℕ → ℝ) (Finset.sum_range_id_mul_two j)
-  push_cast [Nat.cast_sub (by lia : 1 ≤ j)] at hsum
   calc ∑ ℓ ∈ Finset.range N, |(qPoly x j).coeff (ℓ + 1)|
-      ≤ ∑ ℓ ∈ Finset.range (N + j), ((j - 1 - ℓ : ℕ) : ℝ) :=
-        (Finset.sum_le_sum fun ℓ _ => hterm ℓ).trans
-          (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr (by lia))
-            fun _ _ _ => Nat.cast_nonneg _)
-    _ = ∑ ℓ ∈ Finset.range j, ((j - 1 - ℓ : ℕ) : ℝ) :=
-        (Finset.sum_subset (Finset.range_subset_range.mpr (by lia)) fun ℓ hℓ hnot => by
-          simp only [Finset.mem_range] at hℓ hnot
-          rw [show j - 1 - ℓ = 0 by lia]; rfl).symm
-    _ = ∑ i ∈ Finset.range j, (i : ℝ) := Finset.sum_range_reflect (fun i => (i : ℝ)) j
-    _ = j * (j - 1) / 2 := by linarith
+      ≤ ∑ ℓ ∈ Finset.range N, (if ℓ + 1 < j then (((j - 2 - ℓ : ℕ) : ℝ) + 1) else 0) :=
+        Finset.sum_le_sum fun ℓ _ => hterm ℓ
+    _ ≤ ∑ ℓ ∈ Finset.range (N + j), (if ℓ + 1 < j then (((j - 2 - ℓ : ℕ) : ℝ) + 1) else 0) := by
+        refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr (by lia))
+          fun ℓ _ _ => ?_
+        split_ifs <;> positivity
+    _ = ∑ ℓ ∈ Finset.range (j - 1), (if ℓ + 1 < j then (((j - 2 - ℓ : ℕ) : ℝ) + 1) else 0) := by
+        symm
+        refine Finset.sum_subset (Finset.range_subset_range.mpr (by lia)) fun ℓ hℓ hnot => ?_
+        have := Finset.mem_range.mp hℓ
+        have : ¬ ℓ < j - 1 := fun h => hnot (Finset.mem_range.mpr h)
+        simp [show ¬ ℓ + 1 < j by lia]
+    _ = ∑ ℓ ∈ Finset.range (j - 1), (((j - 2 - ℓ : ℕ) : ℝ) + 1) := by
+        refine Finset.sum_congr rfl fun ℓ hℓ => ?_
+        simp [show ℓ + 1 < j by have := Finset.mem_range.mp hℓ; lia]
+    _ = ∑ i ∈ Finset.range (j - 1), ((i : ℝ) + 1) := by
+        rw [← Finset.sum_range_reflect (fun i => ((i : ℝ) + 1)) (j - 1)]
+        refine Finset.sum_congr rfl fun ℓ _ => ?_
+        congr 2
+    _ = j * (j - 1) / 2 := by
+        rw [sum_range_succ_id]
+        have : ((j - 1 : ℕ) : ℝ) = j - 1 := by rw [Nat.cast_sub (by lia)]; simp
+        rw [this]; ring
 
 /-- Bound on the `ℓ¹` norm of the nonconstant part of the cofactor. -/
 theorem sum_abs_coeff_cofactor_le (s : ℕ) (c : ℕ → ℝ) (ρ x : ℝ) (hρ : 0 ≤ ρ)
