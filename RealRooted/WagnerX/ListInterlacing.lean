@@ -409,42 +409,25 @@ theorem StrictInterl.of_mul_X_sub_C_both {f g : ℝ[X]} {r : ℝ}
     StrictInterl f g := by
   rcases h with
     ⟨hXf, hXg, ss_mul, rs_mul, hss_mul, hrs_mul, hss_mul_eq, hrs_mul_eq, hcase⟩
-  have hf0 : f ≠ 0 := right_ne_zero_of_mul hXf.1
-  have hg0 : g ≠ 0 := right_ne_zero_of_mul hXg.1
-  have hf : f ≠ 0 ∧ f.Splits :=
-    ⟨hf0, hXf.2.of_dvd hXf.1 (dvd_mul_left f _)⟩
-  have hg : g ≠ 0 ∧ g.Splits :=
-    ⟨hg0, hXg.2.of_dvd hXg.1 (dvd_mul_left g _)⟩
-  set ss := f.roots.sort (· ≤ ·)
-  set rs := g.roots.sort (· ≤ ·)
-  have hss_eq : (↑ss : Multiset ℝ) = f.roots := Multiset.sort_eq ..
-  have hrs_eq : (↑rs : Multiset ℝ) = g.roots := Multiset.sort_eq ..
-  have hss_sorted : ss.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hrs_sorted : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hss_insert_eq :
-      (↑(ss.orderedInsert (· ≤ ·) r) : Multiset ℝ) = ((X - C r) * f).roots :=
-    coe_orderedInsert_eq_roots_mul_X_sub_C hf.1 hss_eq r
-  have hrs_insert_eq :
-      (↑(rs.orderedInsert (· ≤ ·) r) : Multiset ℝ) = ((X - C r) * g).roots :=
-    coe_orderedInsert_eq_roots_mul_X_sub_C hg.1 hrs_eq r
-  have hss_mul_is : ss_mul = ss.orderedInsert (· ≤ ·) r :=
-    List.Perm.eq_of_pairwise' hss_mul (hss_sorted.orderedInsert _ _)
-      (Multiset.coe_eq_coe.mp (hss_mul_eq.trans hss_insert_eq.symm))
-  have hrs_mul_is : rs_mul = rs.orderedInsert (· ≤ ·) r :=
-    List.Perm.eq_of_pairwise' hrs_mul (hrs_sorted.orderedInsert _ _)
-      (Multiset.coe_eq_coe.mp (hrs_mul_eq.trans hrs_insert_eq.symm))
-  refine ⟨hf, hg, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq, ?_⟩
-  rcases hcase with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
-  · rw [hss_mul_is, hrs_mul_is] at hint hlen
-    have hlen' : ss.length + 1 = rs.length := by
-      simp only [List.orderedInsert_length] at hlen
-      lia
-    exact Or.inl ⟨hlen', listInterlaces_of_orderedInsert r hlen' hss_sorted hrs_sorted hint⟩
-  · rw [hss_mul_is, hrs_mul_is] at halt hlen
-    have hlen' : ss.length = rs.length := by
-      simp only [List.orderedInsert_length] at hlen
-      lia
-    exact Or.inr ⟨hlen', listAlternates_of_orderedInsert r hlen' hss_sorted hrs_sorted halt⟩
+  have key : ∀ {p : ℝ[X]}, p ≠ 0 → ∀ {l : List ℝ}, l.Pairwise (· ≤ ·) →
+      (↑l : Multiset ℝ) = ((X - C r) * p).roots →
+      l = (p.roots.sort (· ≤ ·)).orderedInsert (· ≤ ·) r := fun hp _ hl he =>
+    List.Perm.eq_of_pairwise' hl ((Multiset.pairwise_sort ..).orderedInsert _ _)
+      (Multiset.coe_eq_coe.mp (he.trans
+        (coe_orderedInsert_eq_roots_mul_X_sub_C hp (Multiset.sort_eq ..) r).symm))
+  have hf0 := right_ne_zero_of_mul hXf.1
+  have hg0 := right_ne_zero_of_mul hXg.1
+  obtain rfl := key hf0 hss_mul hss_mul_eq
+  obtain rfl := key hg0 hrs_mul hrs_mul_eq
+  refine ⟨⟨hf0, hXf.2.of_dvd hXf.1 (dvd_mul_left f _)⟩,
+    ⟨hg0, hXg.2.of_dvd hXg.1 (dvd_mul_left g _)⟩, _, _, Multiset.pairwise_sort ..,
+    Multiset.pairwise_sort .., Multiset.sort_eq .., Multiset.sort_eq .., ?_⟩
+  rcases hcase with ⟨hlen, hint⟩ | ⟨hlen, halt⟩ <;>
+    simp only [List.orderedInsert_length] at hlen
+  · exact Or.inl ⟨by lia, listInterlaces_of_orderedInsert r (by lia)
+      (Multiset.pairwise_sort ..) (Multiset.pairwise_sort ..) hint⟩
+  · exact Or.inr ⟨by lia, listAlternates_of_orderedInsert r (by lia)
+      (Multiset.pairwise_sort ..) (Multiset.pairwise_sort ..) halt⟩
 
 /-- Multiplication by the same affine factor on both sides is an equivalence
 on strict interlacing. -/
