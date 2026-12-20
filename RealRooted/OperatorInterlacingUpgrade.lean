@@ -224,37 +224,17 @@ theorem strictInterl_map_of_preservesPFKreinInterlacingOnDegree
     (hTnn : ∀ ⦃p : ℝ[X]⦄, HasNonnegCoeffs p → HasNonnegCoeffs (T p))
     (hTkrein : PreservesPFKreinInterlacingOnDegree T D) :
     StrictInterl (T f) (T g) := by
-  have hfpos : HasPosLeadingCoeff f := hf.pos_leadingCoeff hfg.1.1
-  have hgpos : HasPosLeadingCoeff g := hg.pos_leadingCoeff hfg.2.1.1
-  have hpf : IsPFPolynomial g :=
-    IsPFPolynomial.of_realRooted_nonneg hg hfg.2.1.2
-  have hexp : ∃ l : List (ℝ × ℝ[X]),
-      f = weightedSum l ∧
-        (∀ ap ∈ l, 0 ≤ ap.1) ∧
-        (∀ ap ∈ l, IsKreinSummand g ap.2) ∧
-        ∃ ap ∈ l, 0 < ap.1 := by
-    by_cases hgdeg : g.natDegree = 0
-    · exact exists_kreinSummandExpansion_nonneg_right_of_natDegree_eq_zero
-        hfg hfpos hgpos hgdeg
-    · exact exists_kreinSummandExpansion_nonneg_right_of_pos_natDegree
-        hfg hfpos hgpos (Nat.pos_of_ne_zero hgdeg)
-  obtain ⟨l, hfl, hnonneg, hsummand, hex⟩ := hexp
-  rw [hfl, RealRooted.map_weightedSum T l]
-  apply StrictInterl.weightedSum_right_of_nonneg
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap₀, hap₀, rfl⟩
-    exact hnonneg ap₀ hap₀
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap₀, hap₀, rfl⟩
-    exact hTkrein hpf hfg.2.1.1 hgdeg (hsummand ap₀ hap₀)
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap₀, hap₀, rfl⟩
-    have hinterl : StrictInterl (T ap₀.2) (T g) :=
-      hTkrein hpf hfg.2.1.1 hgdeg (hsummand ap₀ hap₀)
-    exact (hTnn ((hsummand ap₀ hap₀).isPFPolynomial
-      hpf).hasNonnegCoeffs).pos_leadingCoeff hinterl.1.1
-  · rcases hex with ⟨ap, hap, hapos⟩
-    exact ⟨(ap.1, T ap.2), List.mem_map.mpr ⟨ap, hap, rfl⟩, hapos⟩
+  obtain ⟨l, rfl, hnonneg, hsummand, ap, hap, hapos⟩ := hfg.exists_kreinSummandExpansion
+    (hf.pos_leadingCoeff hfg.1.1) (hg.pos_leadingCoeff hfg.2.1.1)
+  have hpf : IsPFPolynomial g := IsPFPolynomial.of_realRooted_nonneg hg hfg.2.1.2
+  have hT (ap) (hap : ap ∈ l) : StrictInterl (T ap.2) (T g) :=
+    hTkrein hpf hfg.2.1.1 hgdeg (hsummand ap hap)
+  rw [RealRooted.map_weightedSum T l]
+  exact StrictInterl.weightedSum_right_of_nonneg _ _ (List.forall_mem_map.2 hnonneg)
+    (List.forall_mem_map.2 hT)
+    (List.forall_mem_map.2 fun ap hap => (hTnn ((hsummand ap hap).isPFPolynomial
+      hpf).hasNonnegCoeffs).pos_leadingCoeff (hT ap hap).1.1)
+    ⟨(ap.1, T ap.2), List.mem_map.2 ⟨ap, hap, rfl⟩, hapos⟩
 
 /-- The PF linear-factor condition implies the PF Krein condition, provided
 nonzero PF inputs have nonzero splitting images. -/

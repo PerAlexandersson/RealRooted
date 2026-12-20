@@ -117,29 +117,17 @@ private theorem strictInterl_factor_of_mixed_symbol
       f.natDegree ≤ D → g.natDegree ≤ D → Interl f g → Interl (T f) (T g))
     {p : ℝ[X]} (hp : IsPFPolynomial p) (hp0 : 0 < p.coeff 0) (hpdeg : p.natDegree ≤ D)
     {r : ℝ} (hr : 0 < r) : StrictInterl (T p) (T ((X + C r) * p)) := by
-  have hne : T p ≠ 0 := by
-    intro hz
-    have h := hp0
-    rw [← hTc, hz, coeff_zero] at h
-    exact (lt_irrefl 0) h
-  have hnewne : T ((X + C r) * p) ≠ 0 := by
-    intro hz
-    have h : 0 < (T ((X + C r) * p)).coeff 0 := by
-      rw [hTc, mul_coeff_zero, coeff_add, coeff_X_zero, coeff_C_zero, zero_add]
-      exact mul_pos hr hp0
-    rw [hz, coeff_zero] at h
-    exact (lt_irrefl 0) h
+  have hne (q : ℝ[X]) (hq : 0 < q.coeff 0) : T q ≠ 0 := fun hz => by simp [← hTc q, hz] at hq
   have hnn := hTnn p hp.hasNonnegCoeffs
-  have hdiffnn := hTnn _ (hasNonnegCoeffs_applyAsDifferentialOperator
-    hΦ.derivative hp.hasNonnegCoeffs)
-  have h := interl_map_applyDifferential_of_mixed_symbol T hK hα hβ hαβ hΦ0 hΦ hP hPne
-    hPeq hTnn hTc hkernel hstep hmap hinterl hp hp0 hpdeg
-  have hX := interl_mul_X_of_interl h hdiffnn hnn
-  have hout := interl_add_right_of_common_left_of_nonneg hX
-    ((hmap hp hpdeg).interl_self.C_mul_right_of_nonneg hr.le)
-    hdiffnn.X_mul (hasNonnegCoeffs_C_mul hr.le hnn)
-  rw [← hstep, ← Polynomial.linearMap_C_mul, ← map_add, ← add_mul] at hout
-  exact hout.toStrictInterl_of_ne hne hnewne
+  have hd := hTnn _ (hasNonnegCoeffs_applyAsDifferentialOperator hΦ.derivative hp.hasNonnegCoeffs)
+  refine Interl.toStrictInterl_of_ne ?_ (hne p hp0)
+    (hne _ (by simpa [mul_coeff_zero] using mul_pos hr hp0))
+  rw [add_mul, map_add, hstep, Polynomial.linearMap_C_mul]
+  exact interl_add_right_of_common_left_of_nonneg (interl_mul_X_of_interl
+    (interl_map_applyDifferential_of_mixed_symbol T hK hα hβ hαβ hΦ0 hΦ hP hPne hPeq hTnn hTc
+      hkernel hstep hmap hinterl hp hp0 hpdeg) hd hnn)
+    ((hmap hp hpdeg).interl_self.C_mul_right_of_nonneg hr.le) hd.X_mul
+    (hasNonnegCoeffs_C_mul hr.le hnn)
 
 /-- Mixed PF symbols give PF preservation in all degrees and positive-factor
 interlacing. This includes zero roots of the symbol and constant symbols. -/

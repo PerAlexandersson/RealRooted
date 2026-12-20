@@ -43,39 +43,25 @@ theorem sum_mul_iterate_derivative_eq_zero_or_splits {m : ℕ} (a : Fin (m + 1) 
     {g : ℝ[X]} (hg0 : g ≠ 0) (hgs : g.Splits) :
     ∑ j : Fin (m + 1), a j * (derivative^[j]) g = 0 ∨
       (∑ j : Fin (m + 1), a j * (derivative^[j]) g).Splits := by
-  have hW : MvUpperHalfPlaneStable
-      (BorceaBranden.signedWeylSymbol m (fun j ↦ (complexify (a j)).toMvPolynomial ())) := by
-    intro z hz
-    have h := hsym (z (some ())) (z none) (hz (some ())) (hz none)
+  have hW : MvUpperHalfPlaneStable (BorceaBranden.signedWeylSymbol m
+      fun j ↦ (complexify (a j)).toMvPolynomial ()) := fun z hz ↦ by
     simp only [BorceaBranden.signedWeylSymbol, map_sum, MvPolynomial.eval_mul,
       MvPolynomial.eval_rename, Function.comp_apply, MvPolynomial.eval_C, MvPolynomial.eval_pow,
       MvPolynomial.eval_X, MvPolynomial.eval_toMvPolynomial]
-    convert h using 1
+    convert hsym (z (some ())) (z none) (hz (some ())) (hz none) using 1
     exact Finset.sum_congr rfl fun j _ ↦ by ring
-  have hgStable : MvUpperHalfPlaneStable ((complexify g).toMvPolynomial ()) := by
-    intro z hz
-    rw [MvPolynomial.eval_toMvPolynomial]
-    exact isUpperHalfPlaneStable_complexify_of_splits hgs hg0 (z ()) (hz ())
-  have hout := MvUpperHalfPlaneStable.finiteOrderWeylOperator () m _ hW hgStable
-  have hop : BorceaBranden.finiteOrderWeylOperator () m
-      (fun j ↦ (complexify (a j)).toMvPolynomial ()) ((complexify g).toMvPolynomial ()) =
-        (complexify (∑ j : Fin (m + 1), a j * (derivative^[j]) g)).toMvPolynomial () := by
-    rw [BorceaBranden.finiteOrderWeylOperator]
-    change (∑ j : Fin (m + 1), (complexify (a j)).toMvPolynomial () *
-      iteratedPDerivAt () (j : ℕ) ((complexify g).toMvPolynomial ())) = _
-    simp only [iteratedPDerivAt_toMvPolynomial, complexify, Polynomial.map_sum, map_sum,
-      ← map_mul, ← iterate_derivative_map, Polynomial.map_mul]
-  rw [hop] at hout
-  rcases hout with hzero | hstable
-  · left
-    have hcomplex : complexify (∑ j : Fin (m + 1), a j * (derivative^[j]) g) = 0 :=
-      Polynomial.toMvPolynomial_injective () (by rw [hzero]; simp)
-    exact (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp hcomplex
-  · right
-    apply IsUpperHalfPlaneStable.splits_complexify
-    intro z hz
-    have heval := hstable (fun _ : Unit ↦ z) (fun _ ↦ hz)
-    simpa only [MvPolynomial.eval_toMvPolynomial] using heval
+  have hout : MvUpperHalfPlaneStableOrZero
+      ((complexify (∑ j : Fin (m + 1), a j * (derivative^[j]) g)).toMvPolynomial ()) := by
+    convert MvUpperHalfPlaneStable.finiteOrderWeylOperator () m _ hW fun z hz ↦ by
+      rw [MvPolynomial.eval_toMvPolynomial]
+      exact isUpperHalfPlaneStable_complexify_of_splits hgs hg0 (z ()) (hz ()) using 2
+    simp only [BorceaBranden.finiteOrderWeylOperator, LinearMap.coe_mk, AddHom.coe_mk,
+      iteratedPDerivAt_toMvPolynomial, complexify, Polynomial.map_sum, map_sum, ← map_mul,
+      ← iterate_derivative_map, Polynomial.map_mul]
+  refine hout.imp (fun hzero ↦ ?_) fun hstable ↦ ?_
+  · simpa [complexify] using Polynomial.toMvPolynomial_injective () (hzero.trans (map_zero _).symm)
+  · exact IsUpperHalfPlaneStable.splits_complexify fun z hz ↦ by
+      simpa only [MvPolynomial.eval_toMvPolynomial] using hstable (fun _ : Unit ↦ z) fun _ ↦ hz
 
 end
 

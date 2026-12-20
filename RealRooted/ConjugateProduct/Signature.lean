@@ -257,40 +257,20 @@ theorem weightedHermiteMatrix_signature {p : ℝ[X]} (hp : p.Monic) (hd : p.natD
     Matrix.signature (weightedHermiteMatrix p g) =
       ∑ r ∈ p.roots.toFinset, (SignType.sign (g.eval r) : ℤ) := by
   classical
-  have hs : p.complexRoots.toFinset.card ≤ p.natDegree := by
-    calc
-      _ ≤ p.complexRoots.card := Multiset.toFinset_card_le _
-      _ = p.natDegree := by
-        rw [complexRoots, ← (IsAlgClosed.splits (p.map Complex.ofRealHom)).natDegree_eq_card_roots,
-          hp.natDegree_map]
-  have he := conjugateNodeEvaluation_surjective p.complexRoots.toFinset
-    (Nat.pos_of_ne_zero hd) hs (complexRoots_toFinset_conj p)
+  have he := conjugateNodeEvaluation_surjective p.complexRoots.toFinset (Nat.pos_of_ne_zero hd)
+    ((Multiset.toFinset_card_le _).trans_eq (by
+      rw [complexRoots, ← (IsAlgClosed.splits (p.map Complex.ofRealHom)).natDegree_eq_card_roots,
+        hp.natDegree_map])) (complexRoots_toFinset_conj p)
   rw [Matrix.signature_def, ← rootCoordinateForm_comp,
-    QuadraticForm.sigPos_comp_of_surjective _ he, QuadraticForm.sigNeg_comp_of_surjective _ he]
-  let w : (p.complexRoots.toFinset.filter fun z => z.im = 0) → ℝ :=
-    fun z => (p.complexRoots.count (z : ℂ) : ℝ) * (g.eval₂ Complex.ofRealHom z).re
-  have hreal : (_root_.sigPos (QuadraticMap.weightedSumSquares ℝ w) : ℤ) -
-      (_root_.sigNeg (QuadraticMap.weightedSumSquares ℝ w) : ℤ) =
-      ∑ z, (SignType.sign (w z) : ℤ) := by
-    rw [← Matrix.toQuadraticForm'_diagonal, ← Matrix.signature_def, Matrix.signature_diagonal]
-    apply Finset.sum_congr rfl
-    intro z _
+    QuadraticForm.sigPos_comp_of_surjective _ he, QuadraticForm.sigNeg_comp_of_surjective _ he,
+    rootCoordinateForm, QuadraticForm.sigPos_prod, QuadraticForm.sigNeg_prod,
+    conjugatePairForm_sigNeg_eq_sigPos, Nat.cast_add, Nat.cast_add, add_sub_add_right_eq_sub,
+    ← Matrix.toQuadraticForm'_diagonal, ← Matrix.signature_def, Matrix.signature_diagonal,
+    ← sum_real_root_sign hp.ne_zero g,
+    ← Finset.sum_coe_sort (p.complexRoots.toFinset.filter fun z => z.im = 0)]
+  exact Finset.sum_congr rfl fun z _ => by
     simp only [sign_apply]
     split_ifs <;> rfl
-  have hprod : (_root_.sigPos (rootCoordinateForm p g) : ℤ) -
-      (_root_.sigNeg (rootCoordinateForm p g) : ℤ) =
-      (_root_.sigPos (QuadraticMap.weightedSumSquares ℝ w) : ℤ) -
-        (_root_.sigNeg (QuadraticMap.weightedSumSquares ℝ w) : ℤ) := by
-    rw [rootCoordinateForm, QuadraticForm.sigPos_prod, QuadraticForm.sigNeg_prod,
-      conjugatePairForm_sigNeg_eq_sigPos, Nat.cast_add, Nat.cast_add]
-    ring
-  rw [hprod, hreal]
-  change (∑ z : p.complexRoots.toFinset.filter (fun z => z.im = 0),
-    (SignType.sign ((p.complexRoots.count (z : ℂ) : ℝ) *
-      (g.eval₂ Complex.ofRealHom z).re) : ℤ)) = _
-  exact (Finset.sum_coe_sort (p.complexRoots.toFinset.filter (fun z => z.im = 0))
-    (fun z => (SignType.sign ((p.complexRoots.count z : ℝ) *
-      (g.eval₂ Complex.ofRealHom z).re) : ℤ))).trans (sum_real_root_sign hp.ne_zero g)
 
 /-- The matrix signature used in the weighted Hermite theorem is the number of
 positive eigenvalues minus the number of negative eigenvalues, with multiplicity. -/

@@ -63,42 +63,14 @@ parameter tends to positive infinity. -/
 theorem tendsto_gaussianMatrix_atTop (n : ℕ) :
     Tendsto (gaussianMatrix n) atTop
       (𝓝 (1 : Matrix (Fin n) (Fin n) ℝ)) := by
-  change Tendsto
-    (fun a => (gaussianMatrix n a : Fin n → Fin n → ℝ)) atTop
-    (𝓝 ((1 : Matrix (Fin n) (Fin n) ℝ) : Fin n → Fin n → ℝ))
-  apply tendsto_pi_nhds.2
-  intro i
-  apply tendsto_pi_nhds.2
-  intro j
+  refine tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => ?_
   by_cases hij : i = j
-  · subst j
-    simp only [gaussianMatrix_apply_self, Matrix.one_apply, ite_eq_left]
-    exact tendsto_const_nhds
-  · have hcast :
-        (((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)) ≠ 0 := by
-      rw [sub_ne_zero]
-      intro heq
-      have hval : (i : ℕ) = (j : ℕ) := by exact_mod_cast heq
-      exact hij (Fin.ext hval)
-    have hsquare :
-        0 < (((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)) ^ 2 :=
-      sq_pos_of_ne_zero hcast
-    have hneg :
-        -(((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)) ^ 2 < 0 :=
-      neg_lt_zero.mpr hsquare
-    have hlinear :
-        Tendsto
-          (fun a : ℝ =>
-            a * -(((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)) ^ 2)
-          atTop atBot :=
-      tendsto_id.atTop_mul_const_of_neg hneg
-    have hexp :=
-      Real.tendsto_exp_atBot.comp hlinear
-    convert hexp using 1
-    · funext a
-      simp only [Function.comp_apply, gaussianMatrix_apply]
-      ring_nf
-    · simp [hij]
+  · subst hij
+    simp
+  · have hsq : 0 < (((i : ℕ) : ℝ) - ((j : ℕ) : ℝ)) ^ 2 :=
+      sq_pos_of_ne_zero (sub_ne_zero.2 (by exact_mod_cast fun h => hij (Fin.ext h)))
+    simp only [gaussianMatrix_apply, neg_mul, Matrix.one_apply_ne hij]
+    exact Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.atTop_mul_const hsq)
 
 /-- The finite restriction of Karlin's exponential kernel `exp (x * y)`. -/
 noncomputable def exponentialKernelMatrix {i j : Type*}
