@@ -547,39 +547,21 @@ theorem IsPFPolynomial.coeffLogConcaveUpTo_of_isPF_jensenPolynomial
     {n : ℕ} {gamma : ℕ → ℝ} (hj : IsPFPolynomial (jensenPolynomial n gamma)) :
     CoeffLogConcaveUpTo n gamma := by
   intro k hk0 hkn
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
   have hulc := coeffUltraLogConcaveUpTo_of_natDegree_le
-    (natDegree_jensenPolynomial_le n gamma) hj.eq_zero_or_splits k hk0 hkn
-  simp only [coeff_jensenPolynomial, ite_eq_left (by lia : k - 1 ≤ n),
-    ite_eq_left (by lia : k + 1 ≤ n), ite_eq_left hkn.le] at hulc
-  have hprev := Nat.cast_choose_succ_right_eq (R := ℝ) n (k - 1)
-  have hnext := Nat.cast_choose_succ_right_eq (R := ℝ) n k
-  have hkpred : k - 1 + 1 = k := by lia
-  have hsub : n - (k - 1) = n - k + 1 := by lia
-  have hkpred_cast : ((k - 1 : ℕ) : ℝ) + 1 = k := by exact_mod_cast hkpred
-  rw [hkpred_cast, hkpred, hsub] at hprev
-  have hscaled := mul_le_mul_of_nonneg_right hulc
-    (Nat.cast_nonneg (n - k + 1) : (0 : ℝ) ≤ ((n - k + 1 : ℕ) : ℝ))
-  have hleft :
-      (Nat.choose n (k - 1) : ℝ) * gamma (k - 1) *
-          ((Nat.choose n (k + 1) : ℝ) * gamma (k + 1)) *
-          ((k + 1 : ℝ) * ((n - k + 1 : ℕ) : ℝ)) * ((n - k + 1 : ℕ) : ℝ) =
-        gamma (k - 1) * gamma (k + 1) * (Nat.choose n k : ℝ) ^ 2 * (k : ℝ) *
-          ((n - k : ℕ) : ℝ) * ((n - k + 1 : ℕ) : ℝ) := by
-    calc
-      _ = gamma (k - 1) * gamma (k + 1) *
-          ((Nat.choose n (k - 1) : ℝ) * ((n - k + 1 : ℕ) : ℝ)) *
-          ((Nat.choose n (k + 1) : ℝ) * (k + 1 : ℝ)) *
-          ((n - k + 1 : ℕ) : ℝ) := by ring
-      _ = _ := by rw [← hprev, hnext]; ring
-  rw [hleft] at hscaled
-  have hcommon_pos : 0 < (Nat.choose n k : ℝ) ^ 2 * (k : ℝ) *
-      ((n - k : ℕ) : ℝ) * ((n - k + 1 : ℕ) : ℝ) := by
-    have hchoose : 0 < (Nat.choose n k : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos hkn.le)
-    have hk : 0 < (k : ℝ) := Nat.cast_pos.mpr hk0
-    have hnk : 0 < ((n - k : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.sub_pos_of_lt hkn)
-    positivity
-  apply le_of_mul_le_mul_right _ hcommon_pos
-  convert hscaled using 1 <;> ring
+    (natDegree_jensenPolynomial_le n gamma) hj.eq_zero_or_splits (j + 1) hk0 hkn
+  have e1 := Nat.cast_choose_succ_right_eq (R := ℝ) n j
+  have e2 := Nat.cast_choose_succ_right_eq (R := ℝ) n (j + 1)
+  have hY : 0 < (n.choose (j + 1) : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos hkn.le)
+  simp only [coeff_jensenPolynomial, Nat.add_sub_cancel, ite_eq_left (by lia : j + 1 + 1 ≤ n),
+    ite_eq_left hkn.le, ite_eq_left (by lia : j ≤ n)] at hulc ⊢
+  push_cast [Nat.cast_sub hkn.le, Nat.cast_sub (by lia : j ≤ n)] at hulc e1 e2
+  have hd : (0 : ℝ) < n - (j + 1) := sub_pos.mpr (by exact_mod_cast hkn)
+  refine le_of_mul_le_mul_right ?_ (by positivity :
+    0 < (n.choose (j + 1) : ℝ) ^ 2 * (j + 1) * (n - (j + 1)))
+  linear_combination hulc +
+    gamma j * gamma (j + 1 + 1) * ((n.choose (j + 1) : ℝ) * (n - (j + 1))) * e1 -
+    gamma j * gamma (j + 1 + 1) * ((n.choose j : ℝ) * (n - j)) * e2
 
 /-- Adjacent log-concavity inequalities extracted from a degree-three PF
 Jensen polynomial. -/

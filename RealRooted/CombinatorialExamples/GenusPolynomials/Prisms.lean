@@ -90,39 +90,29 @@ private theorem wheel_one_strictInterl_prism_one :
 theorem wheel_strictInterl_prism {n : ℕ} (hn : 1 ≤ n) :
     StrictInterl (wheel n) (prism n) ∧
       ∀ r, (wheel n).IsRoot r → ¬(prism n).IsRoot r := by
-  by_cases hn1 : n = 1
-  · subst n
-    exact wheel_one_strictInterl_prism_one
+  obtain rfl | hn1 := eq_or_ne n 1
+  · exact wheel_one_strictInterl_prism_one
   · obtain ⟨d, hl, hu, hd⟩ := exists_wheel_insertion
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by lia⟩
-    have hi := (wheel_quadratic_inserted_root hl hu hd k).1
-    have hneg : ∀ r, (wheel (k + 2)).IsRoot r → r < 0 :=
-      (wheel_quadratic_inserted_root hl hu hd k).2.2
-    apply strictInterl_of_quadratic_elimination
-      (p := wheel (k + 1)) (h := wheel (k + 3))
+    obtain ⟨hi, -, hneg⟩ := wheel_quadratic_inserted_root hl hu hd k
+    refine strictInterl_of_quadratic_elimination (h := wheel (k + 3))
       (U := 4 * (13 * X - 2)) (V := -(2508 * X ^ 2 - 351 * X + 32))
-      (T := -(1188 * X ^ 2 * (11 * X - 1)))
-      (A := 2028) (B := -173) (K := 40)
-      (wheel_pos_natDegree (k + 1)).1 (wheel_pos_natDegree (k + 2)).1
-      (prism_pos_natDegree (k + 2)).1 hi.1 hi.2
+      (T := -(1188 * X ^ 2 * (11 * X - 1))) (A := 2028) (B := -173) (K := 40)
+      (wheel_pos_natDegree _).1 (wheel_pos_natDegree _).1 (prism_pos_natDegree _).1 hi.1 hi.2
       (by rw [(wheel_pos_natDegree _).2]; lia)
       (by rw [(wheel_pos_natDegree _).2, (prism_pos_natDegree _).2]; lia)
       (by rw [(prism_pos_natDegree _).2, (wheel_pos_natDegree _).2]; lia)
       hneg (by norm_num) (by norm_num) (by linarith) (by linarith)
-    · simpa only [map_ofNat, map_neg, neg_mul, sub_eq_add_neg] using wheel_elimination k
-    · intro r hr
-      have hs := wheel_neighbor_sign (n := k + 2) (by lia) (hneg r hr) hr
-      simpa only [show k + 2 - 1 = k + 1 by lia, Nat.add_assoc, Nat.reduceAdd] using hs
-    · intro r hr
-      have hs := hneg r hr
-      simp only [eval_mul, eval_sub, eval_ofNat, eval_X]
-      linarith
-    · intro r hr
-      have hs := hneg r hr
-      have hsq : 0 < 1188 * r ^ 2 := mul_pos (by norm_num) (sq_pos_of_neg hs)
-      have hm := mul_neg_of_pos_of_neg hsq (show 11 * r - 1 < 0 by linarith)
-      simpa only [eval_neg, eval_mul, eval_pow, eval_sub, eval_ofNat, eval_X, eval_one]
-        using neg_pos.mpr hm
+      (by simpa only [map_ofNat, map_neg, neg_mul, sub_eq_add_neg] using wheel_elimination k)
+      (fun r hr => by
+        simpa only [show k + 2 - 1 = k + 1 by lia, Nat.add_assoc, Nat.reduceAdd] using
+          wheel_neighbor_sign (n := k + 2) (by lia) (hneg r hr) hr)
+      (fun r hr => by simpa only [eval_mul, eval_sub, eval_ofNat, eval_X] using
+        (by linarith [hneg r hr] : (4 : ℝ) * (13 * r - 2) < 0))
+      fun r hr => ?_
+    have := mul_pos (sq_pos_of_neg (hneg r hr)) (show 0 < 1 - 11 * r by linarith [hneg r hr])
+    simp only [eval_neg, eval_mul, eval_pow, eval_sub, eval_ofNat, eval_X, eval_one]
+    linarith
 
 /-- Theorem 1.3: `W_n ≺ P_n ≺ W_(n+1)` for every positive index,
 with strictness recorded by the absence of shared roots. -/

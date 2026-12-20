@@ -83,34 +83,21 @@ theorem IsTranslationLahWordClosure.exists_measure
   have hp (M : ℕ) := translationLahParameters_word (hvalid M)
   obtain ⟨ν, hfinite, hsupport, hmoments⟩ :=
     exists_measure_translationLah_moments_of_tendsto hp hβ hm
-  have hβ0 : 0 ≤ translationLahBeta P :=
-    ge_of_tendsto hβ (.of_forall fun M => (hp M).beta_nonneg)
-  refine ⟨translationLahBeta P, ν, hβ0, hfinite, hsupport, ?_⟩
-  have hlog : ∀ n, Tendsto
-      (fun M => PowerSeries.coeff n (translationLahLogSeries (translationLahWordAtoms (words M))))
-      atTop (𝓝 (PowerSeries.coeff n (translationLahMeasureLogSeries ν))) := by
-    intro n
-    cases n with
-    | zero =>
-        simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
-          constantCoeff_translationLahLogSeries, constantCoeff_translationLahMeasureLogSeries]
-        exact tendsto_const_nhds
-    | succ j =>
-        rw [coeff_translationLahMeasureLogSeries_succ, hmoments j]
-        simpa only [coeff_translationLahLogSeries_succ] using hm j
-  change polynomialRowEGF P = translationLahEGFSeries _ _
-  apply PowerSeries.ext
-  intro n
+  refine ⟨_, ν, ge_of_tendsto hβ (.of_forall fun M => (hp M).beta_nonneg), hfinite, hsupport,
+    PowerSeries.ext fun n => ?_⟩
   ext k
-  have h := tendsto_translationLahEGFSeries
-    (fun M => constantCoeff_translationLahLogSeries (translationLahWordAtoms (words M)))
-    (constantCoeff_translationLahMeasureLogSeries ν) hβ hlog n k
-  have hw (M : ℕ) : polynomialRowEGF (translationLahWordBasis (words M)) =
-      translationLahEGFSeries (translationLahWordBeta (words M))
-        (translationLahLogSeries (translationLahWordAtoms (words M))) :=
-    hasTranslationLahEGF_word (words M)
-  simp_rw [← hw] at h
-  exact tendsto_nhds_unique (tendsto_polynomialRowEGF_iff.mpr ht n k) h
+  refine tendsto_nhds_unique (tendsto_polynomialRowEGF_iff.mpr ht n k)
+    ((tendsto_translationLahEGFSeries
+      (fun M => constantCoeff_translationLahLogSeries (translationLahWordAtoms (words M)))
+      (constantCoeff_translationLahMeasureLogSeries ν) hβ ?_ n k).congr fun M =>
+      congrArg (fun s => (PowerSeries.coeff n s).coeff k)
+        (hasTranslationLahEGF_word (words M)).symm)
+  rintro (_ | j)
+  · simpa only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
+      constantCoeff_translationLahLogSeries, constantCoeff_translationLahMeasureLogSeries]
+      using tendsto_const_nhds
+  · rw [coeff_translationLahMeasureLogSeries_succ, hmoments j]
+    simpa only [coeff_translationLahLogSeries_succ] using hm j
 
 /-- The coefficientwise closure of translation--Lah words consists exactly
 of the positive-measure EGFs from issue #2185. -/

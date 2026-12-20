@@ -140,7 +140,7 @@ private theorem transformedPolynomial_three_sum
 
 /-- The gamma substitution sends the Fu--Lin--Zeng cubic recurrence to the descent cubic. -/
 theorem transformedPolynomial_cubic
-    {Γ : ℕ → ℝ[X]} (hzero : Γ 0 = 0) (hone : Γ 1 = 1)
+    {Γ : ℕ → ℝ[X]} (hzero : Γ 0 = 0)
     (hdeg : ∀ n, (Γ n).natDegree ≤ (n - 1) / 2)
     (hrec : ∀ {n : ℕ}, 2 ≤ n →
       Γ n = Γ (n - 1) + X * (∑ i ∈ range n, Γ i * Γ (n - 1 - i)) +
@@ -155,25 +155,13 @@ theorem transformedPolynomial_cubic
           transformedPolynomial Γ i * transformedPolynomial Γ j *
             transformedPolynomial Γ (n - i - j)) := by
   intro n hn
-  have hbase : transformedPolynomial Γ 1 = 1 := by
-    simp [transformedPolynomial, hone, RealRooted.gammaTransform]
-  rw [transformedPolynomial, hrec hn, gammaTransform_add, gammaTransform_add]
-  have hprev : (Γ (n - 1)).natDegree ≤ (n - 2) / 2 := by
-    simpa [show n - 1 - 1 = n - 2 by lia] using hdeg (n - 1)
-  have hshift := gammaTransform_succ_of_natDegree_le (n - 2) (Γ (n - 1)) hprev
-  have hshift' : gammaTransform (n - 1) (Γ (n - 1)) =
-      (X + 1) * gammaTransform (n - 2) (Γ (n - 1)) := by
-    calc
-      gammaTransform (n - 1) (Γ (n - 1)) =
-          gammaTransform ((n - 2) + 1) (Γ (n - 1)) := by congr 1; lia
-      _ = (X + 1) * gammaTransform (n - 2) (Γ (n - 1)) := hshift
-  have hquad := transformedPolynomial_mul_sum hzero hdeg hn
-  have hcube := transformedPolynomial_three_sum hzero hdeg hn
-  have hprevpoly : transformedPolynomial Γ (n - 1) =
-      gammaTransform (n - 2) (Γ (n - 1)) := by
-    unfold transformedPolynomial
-    rw [show n - 1 - 1 = n - 2 by lia]
-  rw [hshift', hquad, hcube, hprevpoly]
+  have h1 := gammaTransform_succ_of_natDegree_le (n - 2) (Γ (n - 1))
+    (by simpa [show n - 1 - 1 = n - 2 by lia] using hdeg (n - 1))
+  rw [show n - 2 + 1 = n - 1 by lia] at h1
+  rw [transformedPolynomial, hrec hn, gammaTransform_add, gammaTransform_add, h1,
+    transformedPolynomial_mul_sum hzero hdeg hn, transformedPolynomial_three_sum hzero hdeg hn,
+    show transformedPolynomial Γ (n - 1) = gammaTransform (n - 2) (Γ (n - 1)) by
+      rw [transformedPolynomial, show n - 1 - 1 = n - 2 by lia]]
   ring
 
 /-- The descent-polynomial cubic follows once the separate gamma-polynomial cubic is supplied.
@@ -199,7 +187,6 @@ theorem descentPolynomial_cubic_of_gammaPolynomial_cubic
     | N + 2 => rw [natDegree_gammaPolynomial (by lia)]
   intro n hn
   simpa [transformedPolynomial, descentPolynomial] using
-    (transformedPolynomial_cubic (Γ := gammaPolynomial) gammaPolynomial_zero
-      gammaPolynomial_one hdeg hrec hn)
+    (transformedPolynomial_cubic (Γ := gammaPolynomial) gammaPolynomial_zero hdeg hrec hn)
 
 end RealRooted.SeparablePermutations

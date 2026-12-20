@@ -39,40 +39,24 @@ ordered Pólya-frequency triples, including triples and outputs with zero coordi
 theorem PreservesCubicTransition.of_nonneg {α γ w : ℝ}
     (hα : 0 ≤ α) (hγ : 0 ≤ γ) (hw : 0 ≤ w) :
     PreservesCubicTransition α γ w := by
-  intro q p r h
-  rcases h with ⟨hq, hp, hr, hqp, hqr, hpr⟩
-  have hqXq : Interl q (X * q) :=
-    interl_mul_X_of_interl hq.interl_self hq.hasNonnegCoeffs hq.hasNonnegCoeffs
-  have hpXq : Interl p (X * q) :=
-    interl_mul_X_of_interl hqp hq.hasNonnegCoeffs hp.hasNonnegCoeffs
-  have hrXq : Interl r (X * q) :=
-    interl_mul_X_of_interl hqr hq.hasNonnegCoeffs hr.hasNonnegCoeffs
-  have hαq : IsPFPolynomial (C α * q) :=
-    (IsPFPolynomial.of_C_nonneg hα).mul hq
-  have hγr : IsPFPolynomial (C γ * r) :=
-    (IsPFPolynomial.of_C_nonneg hγ).mul hr
-  have hwXq : IsPFPolynomial (C w * (X * q)) :=
-    (IsPFPolynomial.of_C_nonneg hw).mul hq.X_mul
-  have hA_pf : IsPFPolynomial (C α * q + p) :=
-    hαq.add_of_interl hp (hqp.C_mul_left_of_nonneg hα)
-  have hC_pf : IsPFPolynomial (C γ * r + C w * (X * q)) :=
-    hγr.add_of_interl hwXq
-      ((hrXq.C_mul_left_of_nonneg hγ).C_mul_right_of_nonneg hw)
-  have hAr : Interl (C α * q + p) r :=
-    interl_add_left_of_common_right_of_nonneg
-      (hqr.C_mul_left_of_nonneg hα) hpr hαq.hasNonnegCoeffs hp.hasNonnegCoeffs
-  have hAXq : Interl (C α * q + p) (X * q) :=
-    interl_add_left_of_common_right_of_nonneg
-      (hqXq.C_mul_left_of_nonneg hα) hpXq hαq.hasNonnegCoeffs hp.hasNonnegCoeffs
-  have hAC : Interl (C α * q + p) (C γ * r + C w * (X * q)) :=
-    interl_add_right_of_common_left_of_nonneg
-      (hAr.C_mul_right_of_nonneg hγ) (hAXq.C_mul_right_of_nonneg hw)
-      hγr.hasNonnegCoeffs hwXq.hasNonnegCoeffs
-  have hrC : Interl r (C γ * r + C w * (X * q)) :=
-    interl_add_right_of_common_left_of_nonneg
-      (hr.interl_self.C_mul_right_of_nonneg hγ) (hrXq.C_mul_right_of_nonneg hw)
-      hγr.hasNonnegCoeffs hwXq.hasNonnegCoeffs
-  exact ⟨hA_pf, hr, hC_pf, hAr, hAC, hrC⟩
+  rintro q p r ⟨hq, hp, hr, hqp, hqr, hpr⟩
+  have hqn := hq.hasNonnegCoeffs
+  have hpXq := interl_mul_X_of_interl hqp hqn hp.hasNonnegCoeffs
+  have hrXq := interl_mul_X_of_interl hqr hqn hr.hasNonnegCoeffs
+  have hαq := (IsPFPolynomial.of_C_nonneg hα).mul hq
+  have hγr := (IsPFPolynomial.of_C_nonneg hγ).mul hr
+  have hwXq := (IsPFPolynomial.of_C_nonneg hw).mul hq.X_mul
+  have hAr := interl_add_left_of_common_right_of_nonneg
+    (hqr.C_mul_left_of_nonneg hα) hpr hαq.hasNonnegCoeffs hp.hasNonnegCoeffs
+  have hAXq := interl_add_left_of_common_right_of_nonneg
+    ((interl_mul_X_of_interl hq.interl_self hqn hqn).C_mul_left_of_nonneg hα) hpXq
+    hαq.hasNonnegCoeffs hp.hasNonnegCoeffs
+  refine ⟨hαq.add_of_interl hp (hqp.C_mul_left_of_nonneg hα), hr,
+    hγr.add_of_interl hwXq ((hrXq.C_mul_left_of_nonneg hγ).C_mul_right_of_nonneg hw), hAr,
+    interl_add_right_of_common_left_of_nonneg (hAr.C_mul_right_of_nonneg hγ)
+      (hAXq.C_mul_right_of_nonneg hw) hγr.hasNonnegCoeffs hwXq.hasNonnegCoeffs,
+    interl_add_right_of_common_left_of_nonneg (hr.interl_self.C_mul_right_of_nonneg hγ)
+      (hrXq.C_mul_right_of_nonneg hw) hγr.hasNonnegCoeffs hwXq.hasNonnegCoeffs⟩
 
 /-- The three-coordinate cubic transition preserves all ordered PF triples
 exactly when all three scalar parameters are nonnegative. -/
