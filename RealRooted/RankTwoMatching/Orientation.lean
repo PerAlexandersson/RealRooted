@@ -220,34 +220,9 @@ theorem orientationWeightProduct
     (∏ e ∈ M.attach, edgeOrientationWeight a b e.1 (o e.1 e.2)) =
       (∏ i ∈ orientationLeftVertices o, a i) *
         ∏ j ∈ orientationRightVertices o ho, b j := by
-  have hleft :
-      (∏ e ∈ M.attach, a (o e.1 e.2)) =
-        ∏ i ∈ orientationLeftVertices o, a i := by
-    apply Finset.prod_bij (fun e _ ↦ o e.1 e.2)
-    · intro e he
-      rw [orientationLeftVertices, Finset.mem_image]
-      exact ⟨e, he, rfl⟩
-    · exact fun e he f hf hef => matchingOrientation_injective hM o ho hef
-    · intro i hi
-      rw [orientationLeftVertices, Finset.mem_image] at hi
-      obtain ⟨e, he, rfl⟩ := hi
-      exact ⟨e, he, rfl⟩
-    · simp
-  have hright :
-      (∏ e ∈ M.attach, b (Sym2.Mem.other' (ho e.1 e.2))) =
-        ∏ j ∈ orientationRightVertices o ho, b j := by
-    apply Finset.prod_bij
-        (fun e _ ↦ Sym2.Mem.other' (ho e.1 e.2))
-    · intro e he
-      rw [orientationRightVertices, Finset.mem_image]
-      exact ⟨e, he, rfl⟩
-    · exact fun e he f hf hef => matchingOrientation_other_injective hM o ho hef
-    · intro i hi
-      rw [orientationRightVertices, Finset.mem_image] at hi
-      obtain ⟨e, he, rfl⟩ := hi
-      exact ⟨e, he, rfl⟩
-    · simp
   simp_rw [edgeOrientationWeight, dite_eq_left (ho _ _)]
-  rw [Finset.prod_mul_distrib, hleft, hright]
+  rw [Finset.prod_mul_distrib, orientationLeftVertices, orientationRightVertices,
+    Finset.prod_image fun _ _ _ _ h => matchingOrientation_injective hM o ho h,
+    Finset.prod_image fun _ _ _ _ h => matchingOrientation_other_injective hM o ho h]
 
 end RealRooted.Graph.RankTwo

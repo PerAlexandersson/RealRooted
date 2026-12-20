@@ -187,7 +187,7 @@ private lemma endpointStep_noCommonRoot {a b : ℝ} {p : ℝ[X]}
   simpa only [MaWang.endpointStep, eval_add, eval_mul, eval_C, eval_X,
     map_one, eval_one, hzero, mul_zero, zero_add] using hnext'
 
-private lemma normalized_properties {φ : ℕ → ℝ} {u : ℝ}
+private theorem normalized_properties {φ : ℕ → ℝ} {u : ℝ}
     (hφ : ∀ i, 0 < i → |φ i| + u < 0) (n : ℕ) :
     HasPosLeadingCoeff (normalized φ u n) ∧
       (normalized φ u n).natDegree = n ∧
@@ -195,36 +195,26 @@ private lemma normalized_properties {φ : ℕ → ℝ} {u : ℝ}
       HasSimpleRoots (normalized φ u n) := by
   induction n with
   | zero =>
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · simp [normalized, HasPosLeadingCoeff]
-    · simp [normalized]
-    · exact IsRealRootedIn.one
-    · exact hasSimpleRoots_of_natDegree_le_one one_ne_zero (by simp [normalized])
+    exact ⟨by simp [normalized, HasPosLeadingCoeff], by simp [normalized], IsRealRootedIn.one,
+      hasSimpleRoots_of_natDegree_le_one one_ne_zero (by simp [normalized])⟩
   | succ n ih =>
+    obtain ⟨h1, h2, h3, h4⟩ := ih
     have habs := hφ (n + 1) (by lia)
     have hu : 0 < -u := by linarith [abs_nonneg (φ (n + 1))]
-    have hb : 0 < -(u + φ (n + 1)) / 2 := by linarith [le_abs_self (φ (n + 1))]
-    have hba : -(u + φ (n + 1)) / 2 < -u := by linarith [neg_abs_le (φ (n + 1))]
-    have hclosed : ∀ r ∈ (normalized φ u n).roots, -1 ≤ r ∧ r < 0 :=
-      fun r hr ↦ ⟨(ih.2.2.1.mem_of_mem_roots hr).1.le,
-        (ih.2.2.1.mem_of_mem_roots hr).2⟩
-    have hpack := MaWang.endpointStep_natDegree_eq_and_leadingCoeff_pos hu ih.1
+    have hpack := MaWang.endpointStep_natDegree_eq_and_leadingCoeff_pos hu h1
       (c := 1) (b := -(u + φ (n + 1)) / 2)
-    have hinter := MaWang.endpointStep_strictInterl hu ih.1 ih.2.2.1.splits hclosed
-      (b := -(u + φ (n + 1)) / 2)
-    have hsimple : HasSimpleRoots
-        (MaWang.endpointStep 1 (-u) (-(u + φ (n + 1)) / 2) (normalized φ u n)) := by
-      by_cases hn : (normalized φ u n).natDegree = 0
-      · exact hasSimpleRoots_of_natDegree_le_one hpack.2.ne_zero (by lia)
-      · apply (MaWang.strictInterl_and_hasSimpleRoots_of_eval_neg ih.2.2.1.splits
-          ih.1 hpack.2 hn hpack.1 ih.2.2.2 rfl ?_).2
-        intro r hr
-        have hloc := ih.2.2.1.mem_of_isRoot hr
-        simp only [eval_mul, eval_add, eval_X, map_one, eval_one]
-        exact mul_neg_of_neg_of_pos hloc.2 (by linarith [hloc.1])
-    exact ⟨hpack.2, hpack.1.trans (congrArg (· + 1) ih.2.1),
-      ⟨hpack.2.ne_zero, hinter.2.1.2,
-        endpointStep_roots _ _ hu hb hba ih.1 ih.2.2.1.splits ih.2.2.1.2.2⟩, hsimple⟩
+    refine ⟨hpack.2, hpack.1.trans (congrArg (· + 1) h2),
+      ⟨hpack.2.ne_zero, (MaWang.endpointStep_strictInterl hu h1 h3.splits
+        (fun r hr ↦ And.imp_left le_of_lt (h3.mem_of_mem_roots hr))
+        (b := -(u + φ (n + 1)) / 2)).2.1.2,
+        endpointStep_roots _ _ hu (by linarith [le_abs_self (φ (n + 1))])
+          (by linarith [neg_abs_le (φ (n + 1))]) h1 h3.splits h3.2.2⟩, ?_⟩
+    by_cases hn : (normalized φ u n).natDegree = 0
+    · exact hasSimpleRoots_of_natDegree_le_one hpack.2.ne_zero (hpack.1.trans_le (by lia))
+    · refine (MaWang.strictInterl_and_hasSimpleRoots_of_eval_neg h3.splits h1 hpack.2 hn
+        hpack.1 h4 rfl fun r hr ↦ ?_).2
+      simp only [eval_mul, eval_add, eval_X, map_one, eval_one]
+      exact mul_neg_of_neg_of_pos (h3.mem_of_isRoot hr).2 (by linarith [(h3.mem_of_isRoot hr).1])
 
 /-- The parameter condition gives exact degree and simple roots in `(-1,0)`
 for the recurrence, including the empty-root constant at index zero. -/

@@ -37,21 +37,10 @@ theorem not_forall_rootCountBranches_of_compatible :
         hasPosLeadingCoeff_one
         (by unfold HasPosLeadingCoeff; simp)
         (by simp) (by simp)).neg_right
-  have hgsplits : (-(X ^ 2) : ℝ[X]).Splits := by
-    simpa only [pow_two] using
-      (Polynomial.Splits.X.mul Polynomial.Splits.X).neg
-  have hcompat : Compatible (X : ℝ[X]) (-(X ^ 2)) := by
-    simpa [pow_two] using
-      hbase.mul_common_factor
-        (d := (X : ℝ[X])) Polynomial.Splits.X
-  have hsgn : OppositeLeadingSigns (X : ℝ[X]) (-(X ^ 2)) := by norm_num [OppositeLeadingSigns]
-  have hfdeg : (X : ℝ[X]).natDegree ≠ 0 := by simp
-  have hgdeg : (-(X ^ 2) : ℝ[X]).natDegree ≠ 0 := by
-    norm_num [Polynomial.natDegree_neg, Polynomial.natDegree_pow]
-  obtain ⟨r, s, hleft | hright⟩ :=
-    hforward
-      (f := (X : ℝ[X])) (g := -(X ^ 2))
-      Polynomial.Splits.X hgsplits hsgn hfdeg hgdeg hcompat
+  have hgsplits : (-(X ^ 2) : ℝ[X]).Splits := (Polynomial.Splits.X.pow 2).neg
+  obtain ⟨r, s, hleft | hright⟩ := hforward (f := (X : ℝ[X])) (g := -(X ^ 2))
+    Polynomial.Splits.X hgsplits (by norm_num [OppositeLeadingSigns]) (by simp) (by simp)
+    (by simpa [pow_two] using hbase.mul_common_factor (d := (X : ℝ[X])) Polynomial.Splits.X)
   · have hgap :=
       hleft.count.natDegree_abs_sub_le_one
         (deleteRootFactor_splits_of_isRoot
@@ -61,8 +50,7 @@ theorem not_forall_rootCountBranches_of_compatible :
       Polynomial.natDegree_pow] at hgap
   · have hr : r = 0 := by simpa [Polynomial.IsRoot.def] using hright.f_largest.isRoot
     have hs : s = 0 := by simpa [Polynomial.IsRoot.def] using hright.g_largest.isRoot
-    have hfalse : (0 : ℝ) < 0 := by simpa [hr, hs] using hright.largest_lt
-    exact (lt_irrefl 0) hfalse
+    simpa [hr, hs] using hright.largest_lt
 
 end LiuOppositeSigns
 end RealRooted

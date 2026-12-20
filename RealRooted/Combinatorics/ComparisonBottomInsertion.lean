@@ -239,30 +239,16 @@ theorem positiveInsertionPolynomial_cons
         | b :: t =>
             (if a < b then 1 else MvPolynomial.X (b + 1)) *
               positiveInsertionPolynomial (b :: t) := by
+  rw [positiveInsertionPolynomial, List.length_cons, Fin.sum_univ_succ,
+    Fin.val_zero, zero_add, comparisonBottomMonomial_step_one_cons hpos]
   cases w with
-  | nil =>
-      rw [positiveInsertionPolynomial]
-      simp only [List.length_cons, List.length_nil]
-      rw [Fin.sum_univ_succ]
-      simp [comparisonBottomMonomial_step_one_cons hpos]
+  | nil => simp
   | cons b w =>
-      rw [positiveInsertionPolynomial]
-      simp only [List.length_cons]
-      rw [Fin.sum_univ_succ]
-      rw [show comparisonBottomMonomial
-          (step ((0 : Fin ((b :: w).length + 1)).1 + 1) (a :: b :: w)) =
-          MvPolynomial.X 1 *
-            MvPolynomial.rename succEmbedding
-              (comparisonBottomMonomial (b :: w)) by
-        simpa using comparisonBottomMonomial_step_one_cons (R := R) hpos]
-      change _ +
-          (∑ r : Fin (b :: w).length,
-            comparisonBottomMonomial
-              (step (r.1 + 2) (a :: b :: w))) = _
-      rw [positiveInsertionPolynomial, Finset.mul_sum]
+      dsimp only
       congr 1
-      apply Finset.sum_congr rfl
-      intro r _
+      rw [positiveInsertionPolynomial, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun r _ => ?_
+      rw [Fin.val_succ]
       by_cases hab : a < b <;>
         simpa [hab] using comparisonBottomMonomial_step_add_two_cons
           (R := R) hpos hnodup (by simpa using r.isLt)

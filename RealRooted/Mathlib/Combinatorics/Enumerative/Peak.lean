@@ -236,42 +236,27 @@ theorem peakCount_le (l : List α) : 2 * l.peakCount ≤ l.length - 1 := by
 /-- Reversal sends an interior peak at `i` to one at `length - 1 - i`. -/
 theorem peakSet_reverse (l : List α) :
     l.reverse.peakSet = l.peakSet.image (fun i => l.length - 1 - i) := by
+  have key : ∀ (l : List α) (i : ℕ), i ∈ l.peakSet →
+      l.length - 1 - i ∈ l.reverse.peakSet := by
+    intro l i hi
+    obtain ⟨hi0, hi1, hlt⟩ := mem_peakSet.mp hi
+    refine mem_peakSet.mpr ⟨by lia, by simpa only [List.length_reverse] using (by lia), ?_⟩
+    simp only [List.getElem_reverse]
+    have h1 : l.length - 1 - (l.length - 1 - i - 1) = i + 1 := by lia
+    have h2 : l.length - 1 - (l.length - 1 - i + 1) = i - 1 := by lia
+    have h3 : l.length - 1 - (l.length - 1 - i) = i := by lia
+    simpa [h1, h2, h3] using And.intro hlt.2 hlt.1
   ext i
+  rw [Finset.mem_image]
   constructor
   · intro hi
-    obtain ⟨hi0, hi1, hlt⟩ := mem_peakSet.mp hi
-    have hi1' : i + 1 < l.length := by simpa only [List.length_reverse] using hi1
-    let a := l.length - 1 - i
-    have ha0 : 0 < a := by
-      dsimp [a]
+    refine ⟨l.length - 1 - i, ?_, ?_⟩
+    · simpa using key _ _ hi
+    · obtain ⟨_, h, _⟩ := mem_peakSet.mp hi
+      simp only [List.length_reverse] at h
       lia
-    have ha1 : a + 1 < l.length := by
-      dsimp [a]
-      lia
-    have hleft : a - 1 = l.length - 1 - (i + 1) := by
-      dsimp [a]
-      lia
-    have hright : a + 1 = l.length - 1 - (i - 1) := by
-      dsimp [a]
-      lia
-    have hlt' := hlt
-    simp only [List.getElem_reverse] at hlt'
-    have ha : a ∈ l.peakSet := mem_peakSet.mpr ⟨ha0, ha1, by
-      simpa [a, hleft, hright] using And.intro hlt'.2 hlt'.1⟩
-    exact Finset.mem_image.mpr ⟨a, ha, by dsimp [a]; lia⟩
-  · intro hi
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hi
-    obtain ⟨ha0, ha1, hlt⟩ := mem_peakSet.mp ha
-    have hi0 : 0 < l.length - 1 - a := by lia
-    have hi1 : l.length - 1 - a + 1 < l.length := by lia
-    have hleft : l.length - 1 - (l.length - 1 - a - 1) = a + 1 := by lia
-    have hright : l.length - 1 - (l.length - 1 - a + 1) = a - 1 := by lia
-    have hcenter : l.length - 1 - (l.length - 1 - a) = a := by lia
-    have hi1' : l.length - 1 - a + 1 < l.reverse.length := by
-      simpa only [List.length_reverse] using hi1
-    refine mem_peakSet.mpr ⟨hi0, hi1', ?_⟩
-    simp only [List.getElem_reverse]
-    simpa [hleft, hright, hcenter] using And.intro hlt.2 hlt.1
+  · rintro ⟨a, ha, rfl⟩
+    exact key l a ha
 
 /-- The empty word has no peaks. -/
 @[simp] theorem peakSet_nil : peakSet ([] : List α) = ∅ := by
