@@ -296,28 +296,16 @@ theorem exists_nonneg_disjointSubsetWeight_eq_coeff_sum
   classical
   obtain ⟨s, a, b, hs, hscard, hp_factor, ha, hb, hab⟩ :=
     exists_factors_of_isPFPolynomial hp hconst hdegree
-  refine ⟨a, b, ha, hb, ?_⟩
-  intro k
-  rw [disjointSubsetWeight_eq_diagonal_coeff]
-  have hcard : Fintype.card s ≤ M := by simpa [Multiset.card_coe, hscard] using hdegree
-  have hp_factor' :
-      p = ∏ i : s, (1 + Polynomial.C (i : ℝ) * Polynomial.X) := by
-    exact hp_factor.trans (multiset_prod_map_eq_fintype_prod s _)
-  have hcoeff :=
-    diagonal_coeff_rawFactor_prod_eq_coeff_sum
-      (p := p) (M := M) (fun i : s ↦ (i : ℝ))
-      hcard hp_factor' k
+  refine ⟨a, b, ha, hb, fun k => ?_⟩
   rw [multiset_prod_map_eq_fintype_prod s] at hab
-  have hdiag :=
-    congrArg (fun q : Bivariate ↦ (q.coeff k).coeff k) hab
-  have hleft :
-      ((embedReal (p.eval 1) *
-            (∏ j, normalizedFactor (a j) (b j))).coeff k).coeff k =
-        p.eval 1 *
-          ((∏ j, normalizedFactor (a j) (b j)).coeff k).coeff k := by
+  have hcoeff := diagonal_coeff_rawFactor_prod_eq_coeff_sum (p := p) (M := M)
+    (fun i : s ↦ (i : ℝ)) (by simpa [Multiset.card_coe, hscard] using hdegree)
+    (hp_factor.trans (multiset_prod_map_eq_fintype_prod s _)) k
+  have hdiag := congrArg (fun q : Bivariate ↦ (q.coeff k).coeff k) hab
+  have hleft : ((embedReal (p.eval 1) * ∏ j, normalizedFactor (a j) (b j)).coeff k).coeff k =
+      p.eval 1 * ((∏ j, normalizedFactor (a j) (b j)).coeff k).coeff k := by
     simp [embedReal, embedRealHom, Polynomial.coeff_C_mul]
-  rw [hleft] at hdiag
-  rw [hdiag]
+  rw [disjointSubsetWeight_eq_diagonal_coeff, ← hleft, hdiag]
   simpa [Multiset.card_coe, hscard] using hcoeff
 
 end

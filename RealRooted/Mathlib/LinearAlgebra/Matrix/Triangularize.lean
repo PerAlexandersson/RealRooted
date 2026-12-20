@@ -97,34 +97,21 @@ private theorem exists_unitsConj_blockTriangular_sum {ι κ : Type*} [Fintype ι
       Function.Injective c ∧ ((E⁻¹).val * N * E.val).BlockTriangular c := by
   set Et : Matrix (ι ⊕ κ) (ι ⊕ κ) K := fromBlocks 1 0 0 Q.val with hEtdef
   set Et' : Matrix (ι ⊕ κ) (ι ⊕ κ) K := fromBlocks 1 0 0 (Q⁻¹).val with hEt'def
-  have hEE' : Et * Et' = 1 := by
-    rw [hEtdef, hEt'def, fromBlocks_multiply]
-    simp [← fromBlocks_one]
-  have hE'E : Et' * Et = 1 := by
-    rw [hEtdef, hEt'def, fromBlocks_multiply]
-    simp [← fromBlocks_one]
+  have hEE' : Et * Et' = 1 := by rw [hEtdef, hEt'def, fromBlocks_multiply]; simp [← fromBlocks_one]
+  have hE'E : Et' * Et = 1 := by rw [hEtdef, hEt'def, fromBlocks_multiply]; simp [← fromBlocks_one]
   have hG : Et' * N * Et =
       fromBlocks N.toBlocks₁₁ (N.toBlocks₁₂ * Q.val) 0
         ((Q⁻¹).val * N.toBlocks₂₂ * Q.val) := by
     conv_lhs => rw [← fromBlocks_toBlocks N, hN21]
     rw [hEtdef, hEt'def, fromBlocks_multiply, fromBlocks_multiply]
     simp [Matrix.mul_assoc]
-  set c : ι ⊕ κ → ℕ := Sum.elim (fun _ => 0) (fun s => b s + 1) with hcdef
-  have hGtri : (Et' * N * Et).BlockTriangular c := by
+  refine ⟨⟨Et, Et', hEE', hE'E⟩, Sum.elim (fun _ => 0) (fun s => b s + 1), ?_, ?_⟩
+  · exact (Function.injective_of_subsingleton _).sumElim ((add_left_injective 1).comp hbinj)
+      fun _ _ => (Nat.succ_ne_zero _).symm
+  · change (Et' * N * Et).BlockTriangular _
     rw [hG]
-    rintro (i | i) (j | j) hij
-    · exact absurd hij (lt_irrefl 0)
-    · exact absurd hij (Nat.not_lt_zero _)
-    · simp [fromBlocks]
-    · have hb : b j < b i := by simpa [hcdef] using hij
-      simpa [fromBlocks] using hbtri hb
-  have hcinj : Function.Injective c := by
-    rintro (i | i) (j | j) hij
-    · exact congrArg Sum.inl (Subsingleton.elim i j)
-    · exact absurd hij.symm (by simp [hcdef])
-    · exact absurd hij (by simp [hcdef])
-    · exact congrArg Sum.inr (hbinj (by simpa [hcdef] using hij))
-  exact ⟨⟨Et, Et', hEE', hE'E⟩, c, hcinj, hGtri⟩
+    rintro (i | i) (j | j) hij <;>
+      first | exact hbtri (by simpa using hij) | simp [fromBlocks] at hij ⊢
 
 /-- The induction behind `exists_unitsConj_blockTriangular`, phrased over the
 cardinality of the index type. -/

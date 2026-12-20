@@ -29,33 +29,18 @@ private theorem exponential_bound_of_nonneg_logConcave_zero_tail
   have hstep : ∀ n, a (n + 1) ≤ r * a n := by
     intro n
     induction n with
-    | zero =>
-        dsimp [r]
-        field_simp
-        exact le_rfl
+    | zero => exact (div_mul_cancel₀ _ h0.ne').ge
     | succ n ih =>
-        by_cases hz : a (n + 1) = 0
-        · have htail' : a (n + 2) = 0 := htail hz (by lia)
-          simp [hz, htail']
-        · have hprevne : a n ≠ 0 :=
-            fun hzero => hz (htail hzero (by lia))
-          have hprev : 0 < a n :=
-            lt_of_le_of_ne (hnonneg _) (Ne.symm hprevne)
-          have hmul : a n * a (n + 2) ≤ a n * (r * a (n + 1)) := by
-            calc
-              a n * a (n + 2) ≤ a (n + 1) ^ 2 := hlog n
-              _ ≤ (r * a n) * a (n + 1) := by
-                rw [pow_two]
-                exact mul_le_mul_of_nonneg_right ih (hnonneg _)
-              _ = a n * (r * a (n + 1)) := by ring
-          exact le_of_mul_le_mul_left hmul hprev
+      by_cases hz : a (n + 1) = 0
+      · simp [hz, htail hz (by lia : n + 1 ≤ n + 2)]
+      · have hprev : 0 < a n :=
+          lt_of_le_of_ne (hnonneg _) fun h => hz (htail h.symm (by lia))
+        refine le_of_mul_le_mul_left ((hlog n).trans ((sq _).trans_le ?_)) hprev
+        exact (mul_le_mul_of_nonneg_right ih (hnonneg _)).trans_eq (by ring)
   induction n with
   | zero => simp
   | succ n ih =>
-      calc
-        a (n + 1) ≤ r * a n := hstep n
-        _ ≤ r * (a 0 * r ^ n) := mul_le_mul_of_nonneg_left ih hr
-        _ = a 0 * r ^ (n + 1) := by rw [pow_succ]; ring
+    exact (hstep n).trans ((mul_le_mul_of_nonneg_left ih hr).trans_eq (by ring))
 
 /-- A positive initial coefficient and PF multiplier property prevent a later
 coefficient zero from being followed by a nonzero coefficient. -/

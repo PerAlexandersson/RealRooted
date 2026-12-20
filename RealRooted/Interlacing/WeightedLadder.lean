@@ -138,43 +138,30 @@ theorem coeff_zero_ladderC_succ (u v : ℝ) (n : ℕ) : (ladderC u v (n + 1)).co
   simpa [coeff_zero_eq_eval_zero] using coeff_zero_ladderL u v n
 
 /-- The nonnegativity, leading-coefficient and constant-term invariants of the ladder. -/
-private lemma hasNonnegCoeffs_ladder (hu : 0 < u) (hv : 0 ≤ v) (n : ℕ) :
+private theorem hasNonnegCoeffs_ladder (hu : 0 < u) (hv : 0 ≤ v) (n : ℕ) :
     HasNonnegCoeffs (ladderL u v n) ∧ HasNonnegCoeffs (ladderL u v (n + 1)) ∧
       HasNonnegCoeffs (ladderC u v (n + 1)) ∧ 0 < (ladderL u v n).coeff n ∧
       0 < (ladderL u v (n + 1)).coeff (n + 1) := by
+  have hlin : HasNonnegCoeffs (1 + C u * X) :=
+    hasNonnegCoeffs_one.add (hasNonnegCoeffs_C_mul hu.le hasNonnegCoeffs_X)
+  have hvX : HasNonnegCoeffs (C v * X) := hasNonnegCoeffs_C_mul hv hasNonnegCoeffs_X
   induction n with
   | zero =>
     refine ⟨by simpa using hasNonnegCoeffs_one, ?_, by simpa using hasNonnegCoeffs_one, by simp,
       by simp [ladderL_one, coeff_one, hu]⟩
-    rw [ladderL_one]
-    exact hasNonnegCoeffs_one.add (hasNonnegCoeffs_C_mul hu.le hasNonnegCoeffs_X)
+    rwa [ladderL_one]
   | succ n ih =>
     obtain ⟨hL0, hL1, hC1, hp0, hp1⟩ := ih
-    have hlin : HasNonnegCoeffs (1 + C u * X) :=
-      hasNonnegCoeffs_one.add (hasNonnegCoeffs_C_mul hu.le hasNonnegCoeffs_X)
-    have hvX : HasNonnegCoeffs (C v * X) := hasNonnegCoeffs_C_mul hv hasNonnegCoeffs_X
-    have hC2 : HasNonnegCoeffs (ladderC u v (n + 2)) := by
-      rw [ladderC_succ]
-      exact hL1.add (hvX.mul hC1)
-    have hT1 : HasNonnegCoeffs ((1 + C u * X) * ladderL u v (n + 1)) := hlin.mul hL1
     have hT2 : HasNonnegCoeffs (2 * C v * X * ladderC u v (n + 1)) := by
-      have : (2 * C v * X * ladderC u v (n + 1) : ℝ[X]) =
-          C (2 : ℝ) * (C v * X) * ladderC u v (n + 1) := by
-        rw [show C (2 : ℝ) = (2 : ℝ[X]) from map_ofNat C 2]
-        ring
-      rw [this]
-      exact (hasNonnegCoeffs_C_mul (by norm_num) hvX).mul hC1
+      have := (hasNonnegCoeffs_C_mul (by norm_num : (0 : ℝ) ≤ 2) hvX).mul hC1
+      simpa only [map_ofNat, mul_assoc] using this
     have hT3 : HasNonnegCoeffs (C v ^ 2 * X ^ 2 * ladderL u v n) :=
       (((hasNonnegCoeffs_C hv).pow 2).mul (hasNonnegCoeffs_X.pow 2)).mul hL0
-    have hL2 : HasNonnegCoeffs (ladderL u v (n + 2)) := by
-      rw [ladderL_add_two]
-      exact (hT1.add hT2).add hT3
-    refine ⟨hL1, hL2, hC2, hp1, ?_⟩
-    rw [ladderL_add_two, coeff_add, coeff_add, coeff_one_add_C_mul_X_mul_succ]
-    have := hT2 (n + 1 + 1)
-    have := hT3 (n + 1 + 1)
-    have := hL1 (n + 1 + 1)
-    nlinarith [mul_pos hu hp1]
+    refine ⟨hL1, ?_, ?_, hp1, ?_⟩
+    · rw [ladderL_add_two]; exact ((hlin.mul hL1).add hT2).add hT3
+    · rw [ladderC_succ]; exact hL1.add (hvX.mul hC1)
+    · rw [ladderL_add_two, coeff_add, coeff_add, coeff_one_add_C_mul_X_mul_succ]
+      nlinarith [mul_pos hu hp1, hT2 (n + 1 + 1), hT3 (n + 1 + 1), hL1 (n + 1 + 1)]
 
 /-- `Lₙ` has nonnegative coefficients. -/
 theorem hasNonnegCoeffs_ladderL (hu : 0 < u) (hv : 0 ≤ v) (n : ℕ) :
