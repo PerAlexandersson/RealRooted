@@ -249,38 +249,22 @@ private theorem intervalSpectralApply_roots_of_moment (Q F : ℝ[X])
   | ind n ih =>
     by_cases hz : n = 0
     · have hconst := eq_C_of_natDegree_eq_zero (hn.trans hz)
-      have hcoef : Q.coeff 0 ≠ 0 := by
-        intro hh
-        apply hQ
-        rw [hconst, hh, map_zero]
+      have hcoef : Q.coeff 0 ≠ 0 := C_ne_zero.mp (hconst ▸ hQ)
       rw [hconst, intervalSpectralApply_C]
-      refine ⟨IntervalSimple.C_mul hF hcoef, ?_⟩
-      simp only [natDegree_C_mul hcoef, hz, zero_add]
+      exact ⟨IntervalSimple.C_mul hF hcoef, by rw [natDegree_C_mul hcoef, hz, zero_add]⟩
     · obtain ⟨z, hzmem, hgood⟩ := exists_insertion_root Q F (by lia) hdegree hmoment
       have hzeval := (mem_roots (Polynomial.map_ne_zero hQ)).mp hzmem
-      have hzaeval : aeval z Q = 0 := by simpa only [IsRoot.def, eval_map_algebraMap] using hzeval
-      obtain ⟨A, U, hfac, hA, hU, hAdeg, hG, hGdeg⟩ :=
-        insertion_factor Q F hQ hF z hzaeval (hdisk z hzeval) hgood
+      obtain ⟨A, U, hfac, hA, hU, hAdeg, hG, hGdeg⟩ := insertion_factor Q F hQ hF z
+        (by simpa only [IsRoot.def, eval_map_algebraMap] using hzeval) (hdisk z hzeval) hgood
       have hdeg := natDegree_mul hA hU
       rw [← hfac, hn] at hdeg
-      have hUdeg : U.natDegree < n := by lia
-      have hAdisk (w : ℂ) (hw : (A.map (algebraMap ℝ ℂ)).eval w = 0) :
-          Complex.normSq w ≤ 25 / 16 := by
-        apply hdisk w
-        rw [hfac, Polynomial.map_mul, eval_mul, hw, zero_mul]
-      have hUdisk (w : ℂ) (hw : (U.map (algebraMap ℝ ℂ)).eval w = 0) :
-          Complex.normSq w ≤ 25 / 16 := by
-        apply hdisk w
-        rw [hfac, Polynomial.map_mul, eval_mul, hw, mul_zero]
-      have hbound := rootSquareSum_le A hAdisk
-      have hsum := rootSquareSum_mul hA hU
-      rw [← hfac] at hsum
-      have hnext := ih U.natDegree hUdeg U (intervalSpectralApply 4 A F) hU hG hUdisk
-        (by lia) (by rw [hGdeg]; push_cast; nlinarith [hmoment, hsum, hbound]) rfl
+      have hbound := rootSquareSum_le A fun w hw => hdisk w (by simp [hfac, hw])
+      rw [hfac, rootSquareSum_mul hA hU] at hmoment
+      have hnext := ih U.natDegree (by lia) U (intervalSpectralApply 4 A F) hU hG
+        (fun w hw => hdisk w (by simp [hfac, hw])) (by lia)
+        (by rw [hGdeg]; push_cast; nlinarith [hmoment, hbound]) rfl
       rw [hfac, mul_comm A U, intervalSpectralApply_mul]
-      refine ⟨hnext.1, ?_⟩
-      rw [hnext.2, hGdeg]
-      lia
+      exact ⟨hnext.1, by rw [hnext.2, hGdeg]; lia⟩
 
 /-- The iterated half-operator forms a degree-triangular polynomial basis. -/
 private theorem intervalOperator_iterates (c : ℝ) (hc : 0 < c) (n : ℕ) :

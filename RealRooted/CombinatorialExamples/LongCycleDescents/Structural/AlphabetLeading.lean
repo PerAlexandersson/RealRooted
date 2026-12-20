@@ -167,41 +167,26 @@ theorem lossRow_leading_signs {k : ℕ} (hk : 3 ≤ k) (n : ℕ) :
     · rw [hn, lossRow_zero]
       simp only [coeff_one]
       norm_num
-    · have he (h : ℕ) := congrArg (fun p : ℚ[X] => p.coeff h) (lossRow_equation k hn)
+    · have he (j : ℕ) := congrArg (fun p : ℚ[X] => p.coeff j) (lossRow_equation k hn)
       simp only [← C_eq_natCast, coeff_C_mul, finsetSum_coeff] at he
       have hnq : (0 : ℚ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+      have ih' := fun i (hi : i ∈ range n) => ih i (mem_range.mp hi)
       have h0 : 0 ≤ (lossRow k n).coeff 0 := by
-        have hh : 0 ≤ ∑ i ∈ range n,
-            (lossKernel k (n - i) * lossRow k i).coeff 0 := by
-          apply sum_nonneg
-          intro i hi
-          rw [mul_coeff_zero, coeff_lossKernel_zero]
-          exact mul_nonneg (by split_ifs <;> norm_num) (ih i (mem_range.mp hi)).1
-        rw [← he 0] at hh
-        exact nonneg_of_mul_nonneg_right hh hnq
-      have h1 : (lossRow k n).coeff 1 = 0 := by
-        have hh : (∑ i ∈ range n,
-            (lossKernel k (n - i) * lossRow k i).coeff 1) = 0 := by
-          apply sum_eq_zero
-          intro i hi
-          rw [mul_coeff_one, coeff_lossKernel_one hk, (ih i (mem_range.mp hi)).2.1]
-          ring
-        rw [← he 1] at hh
-        exact (mul_eq_zero.mp hh).resolve_left hnq.ne'
-      refine ⟨h0, h1, ?_⟩
-      have hh : (∑ i ∈ range n,
-          (lossKernel k (n - i) * lossRow k i).coeff 2) ≤ 0 := by
-        apply sum_nonpos
-        intro i hi
-        rw [mul_coeff_two, coeff_lossKernel_one hk, zero_mul, add_zero]
-        apply add_nonpos
-        · rw [coeff_lossKernel_zero]
-          exact mul_nonpos_of_nonneg_of_nonpos (by split_ifs <;> norm_num)
-            (ih i (mem_range.mp hi)).2.2
-        · exact mul_nonpos_of_nonpos_of_nonneg (coeff_lossKernel_two_nonpos hk _)
-            (ih i (mem_range.mp hi)).1
-      rw [← he 2] at hh
-      exact nonpos_of_mul_nonpos_right hh hnq
+        refine nonneg_of_mul_nonneg_right ?_ hnq
+        rw [he 0]
+        refine sum_nonneg fun i hi => ?_
+        rw [mul_coeff_zero, coeff_lossKernel_zero]
+        exact mul_nonneg (by positivity) (ih' i hi).1
+      refine ⟨h0, ?_, ?_⟩
+      · refine (mul_eq_zero.mp ((he 1).trans (sum_eq_zero fun i hi => ?_))).resolve_left hnq.ne'
+        rw [mul_coeff_one, coeff_lossKernel_one hk, (ih' i hi).2.1]
+        ring
+      · refine nonpos_of_mul_nonpos_right ?_ hnq
+        rw [he 2]
+        refine sum_nonpos fun i hi => ?_
+        rw [mul_coeff_two, coeff_lossKernel_one hk, zero_mul, add_zero, coeff_lossKernel_zero]
+        exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos (by positivity) (ih' i hi).2.2)
+          (mul_nonpos_of_nonpos_of_nonneg (coeff_lossKernel_two_nonpos hk _) (ih' i hi).1)
 
 /-- The leading mass includes the contribution of the single full cycle. -/
 theorem one_le_mul_coeff_lossRow_zero {n k : ℕ} (hk : 3 ≤ k) (hkn : k ≤ n) :

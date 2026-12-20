@@ -1792,50 +1792,36 @@ private lemma Jpoly_natDegree (n : ℕ) : (Jpoly n).natDegree ≤ n := by
   lia
 
 /-- The product of the leading coefficients. -/
-private lemma key_lc (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k + 1 ≤ n) :
+private theorem key_lc (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k + 1 ≤ n) :
     (Rpoly n k).coeff k * (Gpoly n k).eval 1 =
       (Rpoly n n).coeff n * (((n : ℝ) - k + 1) * ((n : ℝ) - k) / (2 * (n : ℝ) - k + 3)) := by
-  obtain ⟨t, rfl⟩ : ∃ t, k = n - 1 - t := ⟨n - 1 - k, by lia⟩
-  induction t with
+  obtain ⟨t, ht⟩ : ∃ t, n = k + 1 + t := ⟨n - k - 1, by lia⟩
+  induction t generalizing k with
   | zero =>
-    simp only [Nat.sub_zero] at *
-    rw [Gpoly_eval_one_last n (by lia)]
-    have h := Rpoly_coeff_succ n (n-1) hk1 (by lia)
-    rw [show n - 1 + 1 = n by lia] at h
-    rw [h]
-    have hn : (1:ℝ) ≤ ((n - 1 : ℕ) : ℝ) := by exact_mod_cast hk1
-    push_cast [Nat.cast_sub (show 1 ≤ n by lia)] at hn ⊢
-    have h2 : (2:ℝ) * n - (n - 1) + 3 ≠ 0 := by linarith
-    have h3 : (n:ℝ) - (n - 1) + 1 ≠ 0 := by linarith
-    field_simp; ring
+    obtain rfl : n = k + 1 := ht
+    have h := Rpoly_coeff_succ (k + 1) k hk1 (by lia)
+    have hG : (Gpoly (k + 1) k).eval 1 = 1 := Gpoly_eval_one_last (k + 1) (by lia)
+    rw [hG, h]
+    push_cast
+    ring_nf
+    field_simp
+    ring
   | succ t ih =>
-    have ih := ih (by lia) (by lia)
-    set k := n - 1 - (t + 1) with hk
-    have e : n - 1 - t = k + 1 := by lia
-    rw [e] at ih
+    have ih := ih (k + 1) (by lia) (by lia) (by lia)
     have hc := Rpoly_coeff_succ n k hk1 (by lia)
-    have hg := Gpoly_eval_one_rec n (k+1) (by lia) (by lia)
+    have hg := Gpoly_eval_one_rec n (k + 1) (by lia) (by lia)
     simp only [Nat.add_sub_cancel] at hg
-    rw [hc] at ih
     push_cast at ih hg
-    have hk' : (k:ℝ) + 2 ≤ n := by
-      have : k + 2 ≤ n := by lia
-      exact_mod_cast this
-    have h1 : (n:ℝ) - (k + 1) ≠ 0 := by linarith
-    have h2 : (n:ℝ) - k + 1 ≠ 0 := by linarith
-    have h3 : 2 * (n:ℝ) - k + 3 ≠ 0 := by linarith
-    have h4 : 2 * (n:ℝ) - (k + 1) + 3 ≠ 0 := by linarith
-    have hG : (Gpoly n k).eval 1 = (2 * (n:ℝ) - (k + 1) + 3) / ((n:ℝ) - (k + 1)) *
-        (Gpoly n (k+1)).eval 1 := by
-      rw [div_mul_eq_mul_div, eq_div_iff h1]; linarith [hg]
-    have ha : (Rpoly n k).coeff k * (Gpoly n (k+1)).eval 1 = (Rpoly n n).coeff n *
-        (((n:ℝ) - (k + 1) + 1) * ((n:ℝ) - (k + 1)) / (2 * (n:ℝ) - (k + 1) + 3)) *
-        (((n:ℝ) - k + 1) / (2 * (n:ℝ) - k + 3)) := by
-      rw [← ih]; field_simp
-    rw [hG, show (Rpoly n k).coeff k * ((2 * (n:ℝ) - (k + 1) + 3) / ((n:ℝ) - (k + 1)) *
-        (Gpoly n (k+1)).eval 1) = ((2 * (n:ℝ) - (k + 1) + 3) / ((n:ℝ) - (k + 1))) *
-        ((Rpoly n k).coeff k * (Gpoly n (k+1)).eval 1) by ring, ha]
-    field_simp; ring
+    have hk' : (k : ℝ) + 2 ≤ n := by exact_mod_cast (by lia : k + 2 ≤ n)
+    have h1 : (n : ℝ) - (k + 1) ≠ 0 := by linarith
+    have h2 : (n : ℝ) - k + 1 ≠ 0 := by linarith
+    have h3 : 2 * (n : ℝ) - k + 3 ≠ 0 := by linarith
+    have h4 : 2 * (n : ℝ) - (k + 1) + 3 ≠ 0 := by linarith
+    rw [hc] at ih
+    field_simp at ih
+    rw [← mul_div_assoc, eq_div_iff h3]
+    apply mul_left_cancel₀ h1
+    linear_combination ((2 * (n : ℝ) - k + 3) * (Rpoly n k).coeff k) * hg + ih
 
 open Classical in
 /-- **Gaussian bound.** -/

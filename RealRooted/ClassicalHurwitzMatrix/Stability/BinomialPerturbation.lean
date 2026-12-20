@@ -510,50 +510,30 @@ def IsExceptionalBinomialPerturbation (n : ℕ) (a : ℕ → ℝ) : Prop :=
   ∃ m, n = 2 * m ∧ a m = -(2 : ℝ) ^ n ∧
     ∀ j ∈ Finset.Icc 1 (n / 2), j ≠ m → a j = 0
 
-private lemma isExceptionalBinomialPerturbation_of_boundary
+private theorem isExceptionalBinomialPerturbation_of_boundary
     {n : ℕ} (hn : 0 < n) (a : ℕ → ℝ)
     (hboundary : ∀ k < n, normalizedPerturbationCoefficient n a k =
       if k = 0 then -1 else 0) :
     IsExceptionalBinomialPerturbation n a := by
-  have hc0 := hboundary 0 hn
-  rw [ite_eq_left (Eq.refl 0)] at hc0
-  have himage : 0 ∈ (Finset.Icc 1 (n / 2)).image (fun j ↦ n - 2 * j) := by
+  have key : ∀ j ∈ Finset.Icc 1 (n / 2), a j = if n - 2 * j = 0 then -(4 : ℝ) ^ j else 0 := by
+    intro j hj
+    have h := hboundary _ (normalized_exponent_lt hj)
+    rw [normalizedPerturbationCoefficient_apply a hj, div_eq_iff (pow_ne_zero _ (by norm_num))] at h
+    split_ifs at h ⊢ <;> simp only [neg_mul, one_mul, zero_mul] at h <;> exact_mod_cast h
+  obtain ⟨m, hm, hmzero⟩ : ∃ m ∈ Finset.Icc 1 (n / 2), n - 2 * m = 0 := by
     by_contra hnot
-    have hzero := normalizedPerturbationCoefficient_eq_zero a hnot
-    rw [hzero] at hc0
-    norm_num at hc0
-  rcases Finset.mem_image.mp himage with ⟨m, hm, hmzero⟩
+    have h0 := hboundary 0 hn
+    rw [normalizedPerturbationCoefficient_eq_zero a (by simpa using hnot)] at h0
+    simp at h0
   have hn_eq : n = 2 * m := by
-    have hm' := Finset.mem_Icc.mp hm
+    have := Finset.mem_Icc.mp hm
     lia
-  refine ⟨m, hn_eq, ?_, ?_⟩
-  · have hcm := hboundary (n - 2 * m) (normalized_exponent_lt hm)
-    rw [normalizedPerturbationCoefficient_apply a hm, ite_eq_left hmzero] at hcm
-    have hden : (4 : ℂ) ^ m ≠ 0 := pow_ne_zero _ (by norm_num)
-    rw [div_eq_iff hden, neg_one_mul] at hcm
-    have hfour : (4 : ℂ) ^ m = ((4 : ℝ) ^ m : ℂ) := by norm_num
-    rw [hfour] at hcm
-    have hreal : a m = -(4 : ℝ) ^ m := by exact_mod_cast hcm
-    rw [hn_eq]
-    have hpow : (4 : ℝ) ^ m = (2 : ℝ) ^ (2 * m) := by
-      calc
-        _ = ((2 : ℝ) ^ 2) ^ m := by norm_num
-        _ = _ := (pow_mul (2 : ℝ) 2 m).symm
-    calc
-      a m = -(4 : ℝ) ^ m := hreal
-      _ = -(2 : ℝ) ^ (2 * m) := by rw [hpow]
-  · intro j hj hjm
-    have hcj := hboundary (n - 2 * j) (normalized_exponent_lt hj)
-    rw [normalizedPerturbationCoefficient_apply a hj] at hcj
-    have hne : n - 2 * j ≠ 0 := by
-      intro heq
-      have hj' := Finset.mem_Icc.mp hj
-      apply hjm
-      lia
-    rw [ite_eq_right hne] at hcj
-    have hden : (4 : ℂ) ^ j ≠ 0 := pow_ne_zero _ (by norm_num)
-    have haj : (a j : ℂ) = 0 := (div_eq_zero_iff.mp hcj).resolve_right hden
-    exact_mod_cast haj
+  refine ⟨m, hn_eq, ?_, fun j hj hjm => ?_⟩
+  · rw [key m hm, ite_eq_left hmzero, hn_eq, pow_mul]
+    norm_num
+  · rw [key j hj, ite_eq_right]
+    have := Finset.mem_Icc.mp hj
+    lia
 
 /-- Away from the displayed exceptional vector, the auxiliary odd/even
 polynomial is strictly Hurwitz stable. -/

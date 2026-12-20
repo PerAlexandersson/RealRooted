@@ -49,43 +49,26 @@ private theorem matching_reverse_low_coeff (m : ℕ) :
     let g := C (f.leadingCoeff)⁻¹ * f.reverse
     g.coeff 0 = 1 ∧ g.coeff 1 = (m + 2 : ℝ) ∧
       g.coeff 2 = (m + 2 : ℝ) * (m + 1) / 6 := by
-  let f := completeMatchingPolynomial (2 * (m + 2))
+  intro f g
   have hdeg : f.natDegree = m + 2 := matching_natDegree (m + 2)
-  have hc (k : ℕ) (hk : k ≤ m + 2) :
-      f.reverse.coeff k = completeMatchingCount (2 * (m + 2)) (m + 2 - k) := by
-    rw [coeff_reverse, hdeg, revAt_le hk, coeff_completeMatchingPolynomial]
+  have hc (k j : ℕ) (hk : k ≤ m + 2) (hj : j = m + 2 - k) :
+      f.reverse.coeff k = completeMatchingCount (2 * (m + 2)) j := by
+    rw [hj, coeff_reverse, hdeg, revAt_le hk, coeff_completeMatchingPolynomial]
   have hlc : f.leadingCoeff = completeMatchingCount (2 * (m + 2)) (m + 2) := by
-    rw [leadingCoeff, hdeg, coeff_completeMatchingPolynomial]
-  have ha : f.leadingCoeff ≠ 0 := by
-    rw [hlc]
-    exact (completeMatchingCount_pos (by lia)).ne'
-  change (C f.leadingCoeff⁻¹ * f.reverse).coeff 0 = 1 ∧ _
-  simp only [coeff_C_mul]
+    rw [← coeff_zero_reverse, hc 0 (m + 2) (by lia) (by lia)]
+  have ha : f.leadingCoeff ≠ 0 := hlc ▸ (completeMatchingCount_pos (by lia)).ne'
+  simp only [g, coeff_C_mul]
   refine ⟨?_, ?_, ?_⟩
-  · rw [coeff_reverse, revAt_le (Nat.zero_le _), Nat.sub_zero, coeff_natDegree,
-      inv_mul_cancel₀ ha]
-  · rw [hc 1 (by lia), hlc,
-      show m + 2 - 1 = m + 1 by lia,
-      completeMatchingCount_of_le (by lia), completeMatchingCount_of_le (by lia),
-      show 2 * (m + 2) - 2 * (m + 2) = 0 by lia,
+  · rw [coeff_zero_reverse, inv_mul_cancel₀ ha]
+  · rw [hc 1 (m + 1) (by lia) (by lia), hlc, completeMatchingCount_of_le (by lia),
+      completeMatchingCount_of_le (by lia), Nat.sub_self,
       show 2 * (m + 2) - 2 * (m + 1) = 2 by lia]
-    have hF : ((2 * (m + 2)).factorial : ℝ) ≠ 0 := by positivity
-    have hM : (m.factorial : ℝ) ≠ 0 := by positivity
-    generalize ((2 * (m + 2)).factorial : ℝ) = F at hF ⊢
-    simp only [Nat.factorial_zero, Nat.cast_one,
-      Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, pow_succ]
+    push_cast [Nat.factorial, pow_succ]
     field_simp
     ring
-  · rw [hc 2 (by lia), hlc,
-      show m + 2 - 2 = m by lia,
-      completeMatchingCount_of_le (by lia), completeMatchingCount_of_le (by lia),
-      show 2 * (m + 2) - 2 * (m + 2) = 0 by lia,
-      show 2 * (m + 2) - 2 * m = 4 by lia]
-    have hF : ((2 * (m + 2)).factorial : ℝ) ≠ 0 := by positivity
-    have hM : (m.factorial : ℝ) ≠ 0 := by positivity
-    generalize ((2 * (m + 2)).factorial : ℝ) = F at hF ⊢
-    norm_num only [Nat.factorial_zero, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
-      Nat.cast_one, Nat.cast_ofNat, pow_succ]
+  · rw [hc 2 m (by lia) (by lia), hlc, completeMatchingCount_of_le (by lia),
+      completeMatchingCount_of_le (by lia), Nat.sub_self, show 2 * (m + 2) - 2 * m = 4 by lia]
+    push_cast [Nat.factorial, pow_succ]
     field_simp
     ring
 
