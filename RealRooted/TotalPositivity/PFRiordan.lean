@@ -392,43 +392,18 @@ theorem evenBinomial_denominator_mul_rowGeneratingSeries :
           BrandenLeite.polynomialLift (PowerSeries.X ^ 3)) *
       rowGeneratingSeries geometricOneCoeff evenBinomialKCoeff =
         BrandenLeite.polynomialLift (1 - PowerSeries.X) := by
-  have hd :
-      (1 - PowerSeries.X) ^ 2 * PowerSeries.mk geometricOneCoeff =
-        1 - PowerSeries.X := by
-    calc
-      (1 - PowerSeries.X) ^ 2 * PowerSeries.mk geometricOneCoeff =
-          (1 - PowerSeries.X) *
-            (PowerSeries.mk geometricOneCoeff * (1 - PowerSeries.X)) := by ring
-      _ = 1 - PowerSeries.X := by rw [mk_geometricOneCoeff_mul_one_sub]; ring
-  have hK :
-      PowerSeries.X * (1 - PowerSeries.X) *
-          PowerSeries.mk evenBinomialKCoeff = PowerSeries.X ^ 3 := by
-    calc
-      PowerSeries.X * (1 - PowerSeries.X) *
-          PowerSeries.mk evenBinomialKCoeff =
-          PowerSeries.X *
-            (PowerSeries.mk evenBinomialKCoeff * (1 - PowerSeries.X)) := by ring
-      _ = PowerSeries.X ^ 3 := by
-        rw [mk_evenBinomialKCoeff_mul_one_sub]
-        ring
-  have hd' :
-      PowerSeries.mk
-            (fun n => PowerSeries.coeff n ((1 - PowerSeries.X) ^ 2)) *
-          PowerSeries.mk geometricOneCoeff =
-        PowerSeries.mk (fun n => PowerSeries.coeff n (1 - PowerSeries.X)) := by
-    simpa only [BrandenLeite.mk_coeff_eq] using hd
-  have hK' :
-      PowerSeries.X *
-          PowerSeries.mk (fun n => PowerSeries.coeff n (1 - PowerSeries.X)) *
-          PowerSeries.mk evenBinomialKCoeff =
-        PowerSeries.mk (fun n => PowerSeries.coeff n (PowerSeries.X ^ 3)) := by
-    simpa only [BrandenLeite.mk_coeff_eq] using hK
-  simpa only [BrandenLeite.mk_coeff_eq] using
-    denominator_mul_rowGeneratingSeries
+  have h := denominator_mul_rowGeneratingSeries
       (D₀ := fun n => PowerSeries.coeff n ((1 - PowerSeries.X) ^ 2))
       (L := fun n => PowerSeries.coeff n (PowerSeries.X ^ 3))
       (N := fun n => PowerSeries.coeff n (1 - PowerSeries.X))
-      (d := geometricOneCoeff) (K := evenBinomialKCoeff) hd' hK'
+      (d := geometricOneCoeff) (K := evenBinomialKCoeff)
+      (by
+        simp only [BrandenLeite.mk_coeff_eq]
+        linear_combination (1 - PowerSeries.X) * mk_geometricOneCoeff_mul_one_sub)
+      (by
+        simp only [BrandenLeite.mk_coeff_eq]
+        linear_combination PowerSeries.X * mk_evenBinomialKCoeff_mul_one_sub)
+  simpa only [BrandenLeite.mk_coeff_eq] using h
 
 /-- Every even-binomial Riordan row splits and has only nonpositive roots. -/
 theorem evenBinomialRow_splits_and_roots_nonpos (m : ℕ) :

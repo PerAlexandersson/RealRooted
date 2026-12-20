@@ -351,42 +351,29 @@ theorem deriv_nonpos_and_second_deriv_nonneg (F G : ℝ[X]) (hF : F ≠ 0) (hs :
     (t : ℝ) (ht : ∀ r ∈ F.roots, r < t) :
     deriv (fun s => G.eval s / F.eval s) t ≤ 0 ∧
       deriv (deriv (fun s => G.eval s / F.eval s)) t ≥ 0 := by
-  classical
   let := EuclideanDomain.gcdMonoid ℝ[X]
   obtain ⟨G', F', hGe, hFe, hcop'⟩ := extract_gcd G F
-  let D := gcd G F
-  change G = D * G' at hGe
-  change F = D * F' at hFe
-  have hF' : F' ≠ 0 := right_ne_zero_of_mul (hFe ▸ hF)
-  have hdvd : F' ∣ F := ⟨gcd G F, by rw [mul_comm]; exact hFe⟩
-  have hcop : ∀ r ∈ F'.roots, G'.eval r ≠ 0 := by
-    intro r hr
-    exact (Polynomial.aeval_ne_zero_of_isCoprime
-      ((gcd_isUnit_iff G' F').mp hcop') r).resolve_right
-      (by simpa using (isRoot_of_mem_roots hr).eq_zero)
+  generalize gcd G F = D at hGe hFe
+  have hdvd : F' ∣ F := Dvd.intro_left _ hFe.symm
   have hcancel {K : Type} [Field K] [Algebra ℝ K] (x : K) (hx : aeval x F ≠ 0) :
       aeval x G / aeval x F = aeval x G' / aeval x F' := by
     simp only [hFe, hGe, map_mul] at hx ⊢
     exact mul_div_mul_left _ _ (left_ne_zero_of_mul hx)
-  have hUHP' : ∀ w : ℂ, 0 < w.im →
-      (F'.map (algebraMap ℝ ℂ)).eval w ≠ 0 ∧
-        ((G'.map (algebraMap ℝ ℂ)).eval w /
-          (F'.map (algebraMap ℝ ℂ)).eval w).im ≤ 0 := by
-    intro w hw
-    obtain ⟨h1, h2⟩ := hUHP w hw
-    simp only [eval_map_algebraMap] at h1 h2 ⊢
-    rw [hcancel w h1] at h2
-    rw [hFe, map_mul] at h1
-    exact ⟨right_ne_zero_of_mul h1, h2⟩
-  have hresult := coprime_case F' G' hF'
-    (hs.of_dvd hF hdvd) hcop hUHP' t
-    (fun r hr => ht r (Multiset.mem_of_le (roots.le_of_dvd hF hdvd) hr))
-  have hFt : F.eval t ≠ 0 := fun h => lt_irrefl t (ht t ((mem_roots hF).mpr h))
   have heq : (fun s => G.eval s / F.eval s) =ᶠ[nhds t]
       (fun s => G'.eval s / F'.eval s) := by
-    filter_upwards [F.continuous.continuousAt.eventually_ne hFt] with x hx
+    filter_upwards [F.continuous.continuousAt.eventually_ne
+      fun h => lt_irrefl t (ht t ((mem_roots hF).mpr h))] with x hx
     simpa using hcancel x (by simpa using hx)
-  simpa only [heq.deriv_eq, heq.deriv.deriv_eq] using hresult
+  simpa only [heq.deriv_eq, heq.deriv.deriv_eq] using coprime_case F' G'
+    (right_ne_zero_of_mul (hFe ▸ hF)) (hs.of_dvd hF hdvd)
+    (fun r hr => (aeval_ne_zero_of_isCoprime ((gcd_isUnit_iff G' F').mp hcop') r).resolve_right
+      (by simpa using (isRoot_of_mem_roots hr).eq_zero))
+    (fun w hw => by
+      obtain ⟨h1, h2⟩ := hUHP w hw
+      simp only [eval_map_algebraMap] at h1 h2 ⊢
+      exact ⟨right_ne_zero_of_mul (by rwa [hFe, map_mul] at h1),
+        hcancel w h1 ▸ h2⟩) t
+    (fun r hr => ht r (Multiset.mem_of_le (roots.le_of_dvd hF hdvd) hr))
 
 end PickRatio
 end

@@ -129,39 +129,27 @@ theorem exists_isGammaExpansion_of_idTransform_eq :
   | _ d ih =>
   intro p hdeg hfix
   rcases d with _ | d
-  · refine ⟨p, by simpa using hdeg, rfl, ?_⟩
-    rw [IsGammaExpansion, show gammaTransform 0 p = C (p.coeff 0) by
-      simp [gammaTransform, gammaBasisTerm]]
-    exact eq_C_of_natDegree_le_zero hdeg
+  · exact ⟨p, by simpa using hdeg, rfl, by
+      simpa [IsGammaExpansion, gammaTransform, gammaBasisTerm] using
+        eq_C_of_natDegree_le_zero hdeg⟩
   obtain ⟨hlt, hfix'⟩ := gamma_expansion_remainder hdeg hfix (Nat.succ_pos d)
   set p' : ℝ[X] := p - C (p.coeff 0) * (X + 1) ^ (d + 1) with hp'
-  have hbin :
-      gammaTransform (d + 1) (C (p.coeff 0)) = C (p.coeff 0) * (X + 1) ^ (d + 1) := by
+  have hbin : gammaTransform (d + 1) (C (p.coeff 0)) = C (p.coeff 0) * (X + 1) ^ (d + 1) := by
     simpa using gammaTransform_C_mul_X_pow (D := d + 1) (i := 0) (p.coeff 0) (Nat.zero_le _)
-  have hp'0 : p'.coeff 0 = 0 := by simp [hp', coeff_X_add_one_pow]
   rcases d with _ | d
   · have hp'zero : p' = 0 := by
-      rw [eq_C_of_natDegree_le_zero (by lia : p'.natDegree ≤ 0), hp'0]
-      simp
+      rw [eq_C_of_natDegree_le_zero (by lia : p'.natDegree ≤ 0)]; simp [hp']
     refine ⟨C (p.coeff 0), by simp, by simp, ?_⟩
     rw [IsGammaExpansion, hbin]
     linear_combination hp'zero
   · obtain ⟨q, hq, hqfix⟩ := exists_eq_X_mul_of_idTransform_fixed_of_natDegree_lt hfix' hlt
     have hqdeg : q.natDegree ≤ d := by
-      by_cases hq0 : q = 0
-      · simp [hq0]
-      · have := natDegree_X_mul hq0
-        rw [← hq] at this
-        lia
+      rcases eq_or_ne q 0 with rfl | h0
+      exacts [by simp, by rw [hq, natDegree_X_mul h0] at hlt; lia]
     obtain ⟨γ, hγdeg, hγ0, hγ⟩ := ih d (by lia) q hqdeg (by simpa using hqfix)
-    refine ⟨C (p.coeff 0) + X * γ, ?_, ?_, ?_⟩
-    · have h3 : (X * γ).natDegree ≤ γ.natDegree + 1 := by
-        simpa [add_comm] using natDegree_mul_le (p := X) (q := γ)
-      have h2 : (C (p.coeff 0) + X * γ).natDegree ≤
-          max (C (p.coeff 0)).natDegree (X * γ).natDegree := natDegree_add_le _ _
-      simp only [natDegree_C] at h2
-      lia
-    · simp
+    refine ⟨C (p.coeff 0) + X * γ, ?_, by simp, ?_⟩
+    · exact natDegree_add_le_of_degree_le (by simp)
+        (natDegree_mul_le.trans (by rw [natDegree_X]; lia))
     · rw [IsGammaExpansion, gammaTransform_add, hbin, gammaTransform_X_mul_two, ← hγ]
       linear_combination hq
 

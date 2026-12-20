@@ -271,39 +271,25 @@ theorem evenBinomPolyReal_add_exists_roots_in_tangent_intervals
       -(Real.tan ((j : ℝ) * Real.pi / (2 * (d : ℝ)))) ^ 2
     (∀ j, j + 1 < d → ∃ x, grid (j + 1) < x ∧ x < grid j ∧ p.IsRoot x) ∧
       ∃ x, x < grid (d - 1) ∧ p.IsRoot x := by
-  let p := C alpha * BigDescents.evenBinomPolyReal (2 * d) + h
-  let grid := fun j : ℕ =>
-    -(Real.tan ((j : ℝ) * Real.pi / (2 * (d : ℝ)))) ^ 2
+  intro p grid
   have hpdata := evenBinomPolyReal_add_natDegree_and_coeff_pos
     halpha hMalpha hdegree hcoeff
   have hpdegree : p.natDegree = d := by simpa [p] using hpdata.1
-  have hpcoeff : ∀ k ≤ d, 0 < p.coeff k := by simpa [p] using hpdata.2
-  have hplead : 0 < p.leadingCoeff := by
-    rw [leadingCoeff, hpdegree]
-    exact hpcoeff d le_rfl
+  have hplead : 0 < p.leadingCoeff := by rw [leadingCoeff, hpdegree]; exact hpdata.2 d le_rfl
   have hgridSign (k : ℕ) (hk : k < d) :
       0 < (-1 : ℝ) ^ k * p.eval (grid k) := by
     simpa [p, grid] using evenBinomPolyReal_add_grid_sign
       hd hdegree hMalpha hcoeff k hk
-  have hgridAnti := neg_tan_sq_grid_strictAnti d hd
-  constructor
-  · intro j hj
-    have hleft : grid (j + 1) < grid j := by
-      have hlt := hgridAnti (show (⟨j, by lia⟩ : Fin d) < ⟨j + 1, hj⟩ by simp)
-      simpa [grid] using hlt
-    have hprod : p.eval (grid (j + 1)) * p.eval (grid j) < 0 := by
-      apply mul_neg_of_signed_pos (hgridSign (j + 1) hj) (hgridSign j (by lia))
-      exact ⟨j, by lia⟩
-    exact MaWang.exists_isRoot_between_of_eval_mul_neg hleft hprod
-  · obtain ⟨R, hRleft, hRsign⟩ :=
-      exists_left_endpoint_sign hpdegree hplead (grid (d - 1))
-    have hlast := hgridSign (d - 1) (by lia)
-    have hprod : p.eval R * p.eval (grid (d - 1)) < 0 := by
-      apply mul_neg_of_signed_pos hRsign hlast
-      exact ⟨d - 1, by lia⟩
-    obtain ⟨x, _, hxright, hxroot⟩ :=
-      MaWang.exists_isRoot_between_of_eval_mul_neg hRleft hprod
-    exact ⟨x, hxright, hxroot⟩
+  refine ⟨fun j hj => ?_, ?_⟩
+  · have hleft : grid (j + 1) < grid j := by
+      simpa [grid] using neg_tan_sq_grid_strictAnti d hd
+        (show (⟨j, by lia⟩ : Fin d) < ⟨j + 1, hj⟩ by simp)
+    exact MaWang.exists_isRoot_between_of_eval_mul_neg hleft
+      (mul_neg_of_signed_pos (hgridSign (j + 1) hj) (hgridSign j (by lia)) ⟨j, by lia⟩)
+  · obtain ⟨R, hR, hRsign⟩ := exists_left_endpoint_sign hpdegree hplead (grid (d - 1))
+    obtain ⟨x, -, hx, hroot⟩ := MaWang.exists_isRoot_between_of_eval_mul_neg hR
+      (mul_neg_of_signed_pos hRsign (hgridSign (d - 1) (by lia)) ⟨d - 1, by lia⟩)
+    exact ⟨x, hx, hroot⟩
 
 /-- At the closed coefficient bound, every perturbation is a Pólya-frequency
 polynomial; degree drops and repeated roots are allowed. -/

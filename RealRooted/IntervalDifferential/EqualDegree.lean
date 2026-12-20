@@ -166,39 +166,27 @@ private theorem equal_degree_eval_mul_neg (c a d b s : ℝ) {F E : ℝ[X]}
     (hw : 0 ≤ c * s - a - (d * s - b) ∧ c * s - a - (d * s - b) ≤ 2)
     (hT : (intervalLinearFactor c a F).eval s = 0) :
     (intervalLinearFactor d b E).eval s * F.eval s < 0 := by
-  classical
-  have hsimple := hFE.hasSimpleRoots_of_isCoprime hcop
   have hF1 : 0 < F.eval 1 :=
     eval_pos_of_all_roots_lt hFE.1.1 hFE.1.2 hFpos (fun r hr => (hFi r hr).2)
-  have hE1 : 0 < E.eval 1 :=
-    eval_pos_of_all_roots_lt hFE.2.1.1 hFE.2.1.2 hEpos (fun r hr => (hEi r hr).2)
-  have hexp := eq_endpoint_root_deletion_sum hFE.1.2 hsimple.1.roots_nodup
-    hn hdeg.ge hF1.ne'
+  have hexp := eq_endpoint_root_deletion_sum hFE.1.2
+    (hFE.hasSimpleRoots_of_isCoprime hcop).1.roots_nodup hn hdeg.ge hF1.ne'
   have hbase : (intervalLinearFactor d b F).eval s * F.eval s ≤ 0 := by
-    have hsame : (intervalLinearFactor d b F).eval s =
-        -(c * s - a - (d * s - b)) * F.eval s := by
-      rw [intervalLinearFactor_eval] at hT ⊢
-      linear_combination hT
-    rw [hsame]
-    nlinarith [mul_nonneg hw.1 (sq_nonneg (F.eval s))]
-  have hsum : (∑ r ∈ F.roots.toFinset,
-      ((E.eval r / F.derivative.eval r) / (r - 1)) *
-        ((intervalLinearFactor d b ((X - 1) * (F /ₘ (X - C r)))).eval s * F.eval s)) < 0 := by
-    apply Finset.sum_neg
-    · intro r hr
-      have hrF := Multiset.mem_toFinset.mp hr
-      exact mul_neg_of_pos_of_neg
-        (endpoint_residue_pos hFE hcop hFpos hEpos hrF (hFi r hrF).2)
-        (endpoint_cofactor_eval_mul_neg c a d b s r hs (hFi r hrF) hw
-          (isRoot_of_mem_roots hrF) hFs hT)
-    · obtain ⟨r, hr⟩ := Multiset.exists_mem_of_ne_zero (hFE.1.2.roots_ne_zero (by lia))
-      exact ⟨r, Multiset.mem_toFinset.mpr hr⟩
+    rw [intervalLinearFactor_eval] at hT ⊢
+    nlinarith [mul_nonneg hw.1 (sq_nonneg (F.eval s)), mul_eq_zero_of_left hT (F.eval s)]
   conv_lhs => rw [hexp]
-  rw [intervalLinearFactor_add, intervalLinearFactor_C_mul, intervalLinearFactor_sum,
-    eval_add, eval_mul, eval_C, eval_finsetSum, add_mul, Finset.sum_mul]
-  simp only [intervalLinearFactor_C_mul, eval_mul, eval_C, mul_assoc]
-  exact add_neg_of_nonpos_of_neg
-    (mul_nonpos_of_nonneg_of_nonpos (div_pos hE1 hF1).le hbase) hsum
+  simp only [intervalLinearFactor_add, intervalLinearFactor_C_mul, intervalLinearFactor_sum,
+    eval_add, eval_mul, eval_C, eval_finsetSum, add_mul, Finset.sum_mul, mul_assoc]
+  refine add_neg_of_nonpos_of_neg
+    (mul_nonpos_of_nonneg_of_nonpos
+      (div_pos (eval_pos_of_all_roots_lt hFE.2.1.1 hFE.2.1.2 hEpos fun r hr => (hEi r hr).2)
+        hF1).le hbase) (Finset.sum_neg ?_ ?_)
+  · intro r hr
+    have hrF := Multiset.mem_toFinset.mp hr
+    exact mul_neg_of_pos_of_neg
+      (endpoint_residue_pos hFE hcop hFpos hEpos hrF (hFi r hrF).2)
+      (endpoint_cofactor_eval_mul_neg c a d b s r hs (hFi r hrF) hw
+        (isRoot_of_mem_roots hrF) hFs hT)
+  · exact Multiset.toFinset_nonempty.mpr (hFE.1.2.roots_ne_zero (by lia))
 
 /-- Affine interval steps preserve coprime ordered interlacing in equal positive degree
 when their difference lies in `[0, 2]`. Both outputs have simple roots in `(-1, 1)`.
