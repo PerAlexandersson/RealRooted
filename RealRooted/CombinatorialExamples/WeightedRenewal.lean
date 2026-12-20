@@ -128,28 +128,15 @@ private theorem coeff_weightedGapPolynomial_succ {d : ℕ} [NeZero d]
         · rw [ih N (Nat.lt_succ_self N) 0, coeff_zero_weightedGapPolynomial]
           simpa [coeff_zero_periodicRenewalProduct] using
             (coeff_periodicRenewalProduct_succ a N 0).symm
-        · rw [ih N (Nat.lt_succ_self N) (j + 1)]
-          have hlag : N + 1 - (d * ℓ + 1) < N + 1 := Nat.sub_lt (Nat.succ_pos N) (by positivity)
-          rw [ih (N + 1 - (d * ℓ + 1)) hlag j]
-          have hindex :
-              N + 1 - (d * ℓ + 1) - d * ℓ * j = N - d * ℓ * (j + 1) := by
-            ring_nf
-            lia
-          rw [hindex]
-          by_cases hbound : d * ℓ * (j + 1) ≤ N
-          · have hsucc : N + 1 - d * ℓ * (j + 1) =
-                (N - d * ℓ * (j + 1)) + 1 := by
-              lia
-            rw [hsucc, coeff_periodicRenewalProduct_succ]
-            have hweight := periodicRenewalWeight_sub_mul a N (ℓ * (j + 1))
-              (by simpa [mul_assoc] using hbound)
-            rw [show d * (ℓ * (j + 1)) = d * ℓ * (j + 1) by ring] at hweight
-            rw [hweight]
-          · have hzero : N + 1 ≤ d * ℓ * (j + 1) := by lia
-            have hzero' : N ≤ d * ℓ * (j + 1) := by lia
-            rw [Nat.sub_eq_zero_of_le hzero, Nat.sub_eq_zero_of_le hzero']
-            simp only [periodicRenewalProduct, range_zero, prod_empty, coeff_one,
-              Nat.succ_ne_zero, ite_false, mul_zero, add_zero]
+        · rw [ih N (Nat.lt_succ_self N) (j + 1), ih _ (by lia) j,
+            show N + 1 - (d * ℓ + 1) - d * ℓ * j = N - d * ℓ * (j + 1) by ring_nf; lia]
+          rcases le_or_gt (d * ℓ * (j + 1)) N with hb | hb
+          · rw [show N + 1 - d * ℓ * (j + 1) = N - d * ℓ * (j + 1) + 1 by lia,
+              coeff_periodicRenewalProduct_succ, mul_assoc d ℓ (j + 1),
+              periodicRenewalWeight_sub_mul a N (ℓ * (j + 1)) (by rwa [← mul_assoc])]
+          · rw [Nat.sub_eq_zero_of_le (by lia : N + 1 ≤ d * ℓ * (j + 1)),
+              Nat.sub_eq_zero_of_le hb.le]
+            simp [periodicRenewalProduct, coeff_one]
 
 private theorem periodicRenewalProduct_block {d : ℕ} [NeZero d]
     (a : Fin d → ℝ) (k : ℕ) :

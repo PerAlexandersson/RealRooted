@@ -319,31 +319,13 @@ theorem contraction_parameters {r p : ℝ} (hr : 1 < r) (hp2 : 2 < p)
   have hr4 : 0 < r ^ 4 := by positivity
   refine ⟨by positivity, by positivity, ?_, ?_,
     by simpa using one_div_le_one_div_of_le zero_lt_one hr.le, by positivity⟩
-  · by_cases hr3 : r ≤ 3 / 2
-    · let s := r - 1
-      have hs0 : 0 < s := by dsimp [s]; linarith
-      have hs1 : s ≤ 1 / 2 := by dsimp [s]; linarith
-      have hs2 : s ^ 2 ≤ 1 / 4 := by nlinarith
-      have hs3 : s ^ 3 ≤ 1 / 8 := by nlinarith [mul_le_mul_of_nonneg_right hs2 hs0.le]
-      have hpoly : r ^ 4 - 2 * r ^ 3 + 1 < 0 := by
-        have hid : r ^ 4 - 2 * r ^ 3 + 1 = s * (s ^ 3 + 2 * s ^ 2 - 2) := by
-          dsimp [s]
-          ring
-        rw [hid]
-        exact mul_neg_of_pos_of_neg hs0 (by linarith)
-      have heq : (p - 2) / r + 1 / r ^ 4 = ((p - 2) * r ^ 3 + 1) / r ^ 4 := by field_simp
-      rw [heq, div_lt_one hr4]
-      nlinarith [mul_lt_mul_of_pos_right hpr (pow_pos hr0 3)]
-    · have hbig : 3 / 2 ≤ r := le_of_lt (lt_of_not_ge hr3)
-      have ha : (p - 2) / r < 2 / 3 := by
-        rw [div_lt_iff₀ hr0]
-        linarith
-      have hb : 1 / r ^ 4 ≤ 16 / 81 := by
-        rw [div_le_iff₀ hr4]
-        have := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 3 / 2) hbig 4
-        norm_num at this
-        linarith
-      linarith
+  · have heq : (p - 2) / r + 1 / r ^ 4 = ((p - 2) * r ^ 3 + 1) / r ^ 4 := by field_simp
+    rw [heq, div_lt_one hr4]
+    have h3 := pow_pos hr0 3
+    rcases le_or_gt r (3 / 2) with h | h
+    · nlinarith [mul_lt_mul_of_pos_right hpr h3, mul_pos (sub_pos.2 hr) h3,
+        mul_pos (mul_pos (sub_pos.2 hr) hr0) hr0, mul_pos (sub_pos.2 hr) hr0]
+    · nlinarith [mul_lt_mul_of_pos_right hp3 h3, pow_le_pow_left₀ (by norm_num) h.le 3]
   · apply one_div_le_one_div_of_le hr0
     nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) hr.le 3,
       mul_nonneg (sub_nonneg.mpr hr.le) (sq_nonneg r)]
