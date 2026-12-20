@@ -152,43 +152,32 @@ private theorem quartic_sum_certificates {u v w : ℝ} {S : QuarticInterlacingSt
     key hS.d_interl_s (interl_mul_X_of_interl hS.f1_interl_d hnn hS.d_pf.hasNonnegCoeffs), hs⟩
 
 /-- Both retained row coordinates precede the new row by the left cone lemma. -/
-private lemma quartic_row_comparisons {u v w : ℝ} {S : QuarticInterlacingState}
+private theorem quartic_row_comparisons {u v w : ℝ} {S : QuarticInterlacingState}
     (hS : S.IsAdmissible u v w) (hu : 0 < u) (hw : 0 ≤ w) (hwv : w ≤ v) :
     Interl S.f1 (quarticInterlacingStep u v w S).f2 ∧
       Interl S.f2 (quarticInterlacingStep u v w S).f2 := by
-  let f3 : ℝ[X] :=
-    S.f2 + C u * S.s + C (u + v - w) * (X * S.f1) + C w * (X * S.f0)
   have hu0 : 0 ≤ u := hu.le
   have huvw : 0 ≤ u + v - w := by linarith
-  have hf1_Xf0 : Interl S.f1 (X * S.f0) :=
-    interl_mul_X_of_interl hS.f0_interl_f1
-      hS.f0_pf.hasNonnegCoeffs hS.f1_pf.hasNonnegCoeffs
-  have hf2_Xf0 : Interl S.f2 (X * S.f0) :=
-    interl_mul_X_of_interl hS.f0_interl_f2
-      hS.f0_pf.hasNonnegCoeffs hS.f2_pf.hasNonnegCoeffs
-  have hf2_Xf1 : Interl S.f2 (X * S.f1) :=
-    interl_mul_X_of_interl hS.f1_interl_f2
-      hS.f1_pf.hasNonnegCoeffs hS.f2_pf.hasNonnegCoeffs
-  have hf1_Xf1 : Interl S.f1 (X * S.f1) :=
-    interl_mul_X_of_interl hS.f1_pf.interl_self
-      hS.f1_pf.hasNonnegCoeffs hS.f1_pf.hasNonnegCoeffs
-  have hf1_f3 : Interl S.f1 f3 := by
+  have key : ∀ g, Interl g S.f2 → Interl g S.s → Interl g (X * S.f1) →
+      Interl g (X * S.f0) →
+      Interl g (S.f2 + C u * S.s + C (u + v - w) * (X * S.f1) + C w * (X * S.f0)) :=
+    fun g h2 hs h1 h0 => by
     have h := interl_weightedSum_left
-      [(1, S.f2), (u, S.s), (u + v - w, X * S.f1), (w, X * S.f0)] S.f1
-      (by simp [hu0, huvw, hw])
-      (by simp [hS.f1_interl_f2, hS.f1_interl_s, hf1_Xf1, hf1_Xf0])
+      [(1, S.f2), (u, S.s), (u + v - w, X * S.f1), (w, X * S.f0)] g
+      (by simp [hu0, huvw, hw]) (by simp [h2, hs, h1, h0])
       (by simp [hS.f2_pf.hasNonnegCoeffs, hS.s_pf.hasNonnegCoeffs,
         hS.f1_pf.hasNonnegCoeffs.X_mul, hS.f0_pf.hasNonnegCoeffs.X_mul])
-    simpa [f3, weightedSum, add_assoc] using h
-  have hf2_f3 : Interl S.f2 f3 := by
-    have h := interl_weightedSum_left
-      [(1, S.f2), (u, S.s), (u + v - w, X * S.f1), (w, X * S.f0)] S.f2
-      (by simp [hu0, huvw, hw])
-      (by simp [hS.f2_pf.interl_self, hS.f2_interl_s, hf2_Xf1, hf2_Xf0])
-      (by simp [hS.f2_pf.hasNonnegCoeffs, hS.s_pf.hasNonnegCoeffs,
-        hS.f1_pf.hasNonnegCoeffs.X_mul, hS.f0_pf.hasNonnegCoeffs.X_mul])
-    simpa [f3, weightedSum, add_assoc] using h
-  exact ⟨hf1_f3, hf2_f3⟩
+    simpa [weightedSum, add_assoc] using h
+  exact ⟨key _ hS.f1_interl_f2 hS.f1_interl_s
+      (interl_mul_X_of_interl hS.f1_pf.interl_self
+        hS.f1_pf.hasNonnegCoeffs hS.f1_pf.hasNonnegCoeffs)
+      (interl_mul_X_of_interl hS.f0_interl_f1
+        hS.f0_pf.hasNonnegCoeffs hS.f1_pf.hasNonnegCoeffs),
+    key _ hS.f2_pf.interl_self hS.f2_interl_s
+      (interl_mul_X_of_interl hS.f1_interl_f2
+        hS.f1_pf.hasNonnegCoeffs hS.f2_pf.hasNonnegCoeffs)
+      (interl_mul_X_of_interl hS.f0_interl_f2
+        hS.f0_pf.hasNonnegCoeffs hS.f2_pf.hasNonnegCoeffs)⟩
 
 /-- Solve the balance identity to express the first auxiliary update as a positive cone. -/
 private lemma quartic_auxiliary_eq_weightedSum {u v w : ℝ} {S : QuarticInterlacingState}

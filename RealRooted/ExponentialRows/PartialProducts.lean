@@ -248,34 +248,24 @@ theorem partialProductRow_no_common_root {r q : ℕ → ℝ}
   induction n with
   | zero => simp [partialProductRow, partialProductVector]
   | succ n ih =>
-    intro x hx
+    rintro x ⟨h1, h2⟩
     have hv := partialProductVector_interlacing hr hq hstep (n + 1)
-    have hpair := hv.interlacingSeq0
-    rw [isInterlacingSeq0_iff_pairwise, List.pairwise_ofFn] at hpair
-    have href : (partialProductVector r q (m + 1) (n + 1)
-        (Fin.last m).castSucc).eval x ≠ 0 := by
-      rw [partialProductVector_last_aux, eval_mul, eval_C]
-      apply mul_ne_zero (by positivity)
-      exact fun hz => ih x ⟨hz, hx.1⟩
+    have hpair := List.pairwise_ofFn.1 (isInterlacingSeq0_iff_pairwise.1 hv.interlacingSeq0)
     have hsum := sum_eval_ne_zero_of_common_right
       (f := fun j : Fin (m + 1) => partialProductVector r q (m + 1) (n + 1) j.castSucc)
       (h := partialProductRow r q (m + 1) (n + 1)) (q := fun j => q j)
       (fun j => hpair (i := j.castSucc) (j := Fin.last (m + 1)) (Fin.castSucc_lt_last _))
       (fun j => hv.nonnegCoeffs _ (List.mem_ofFn.mpr ⟨j.castSucc, rfl⟩))
-      (fun j => hq j j.isLt) (Fin.last m) hqpos hx.1
-      (partialProductRow_ne_zero r q (m + 1) (n + 1)) href
-    have hxne : x ≠ 0 := by
-      intro hz
-      have hx' := hx.1
-      rw [Polynomial.IsRoot.def, hz, ← coeff_zero_eq_eval_zero,
-        partialProductRow_coeff_zero] at hx'
-      exact one_ne_zero hx'
-    have hxnew := hx.2
-    rw [Polynomial.IsRoot.def, partialProductRow_succ, eval_add, eval_mul, eval_X] at hxnew
-    have hxold : (partialProductRow r q (m + 1) (n + 1)).eval x = 0 :=
-      hx.1
-    rw [hxold, zero_add] at hxnew
-    exact mul_ne_zero hxne hsum hxnew
+      (fun j => hq j j.isLt) (Fin.last m) hqpos h1
+      (partialProductRow_ne_zero r q (m + 1) (n + 1)) (by
+        rw [partialProductVector_last_aux, eval_mul, eval_C]
+        exact mul_ne_zero (by positivity) fun hz => ih x ⟨hz, h1⟩)
+    have hxne : x ≠ 0 := fun hz => one_ne_zero (by
+      rwa [Polynomial.IsRoot.def, hz, ← coeff_zero_eq_eval_zero,
+        partialProductRow_coeff_zero] at h1)
+    rw [Polynomial.IsRoot.def, partialProductRow_succ, eval_add, eval_mul, eval_X,
+      h1.eq_zero, zero_add] at h2
+    exact mul_ne_zero hxne hsum h2
 
 /-- Positive `V¹` weight gives simple roots in every scalar row. -/
 theorem partialProductRow_hasSimpleRoots {r q : ℕ → ℝ}

@@ -52,40 +52,29 @@ theorem eval_of_chebyshev_root (s u v : ℝ) (n : ℕ) {r : ℝ}
 /-- Every row has at least its degree minus two distinct real roots when `v ≠ s`. -/
 theorem le_card_real_roots {s v : ℝ} (hs : 0 < s) (hv : v ≠ s) (u : ℝ) (n : ℕ) :
     n ≤ (polynomial s u v (n + 2)).roots.toFinset.card := by
-  classical
-  have hint := (strictInterl_of_lt hs hs 0 n).toInterlaces (by
-    rw [(isMonicOfDegree s 0 0 n).natDegree_eq,
-      (isMonicOfDegree s 0 0 (n + 1)).natDegree_eq])
-  obtain ⟨hf, hg, _, rs, ss, hrs, _, hfr, hgr, hlist⟩ := hint
+  obtain ⟨hf, hg, _, rs, ss, hrs, _, hfr, hgr, hlist⟩ :=
+    (strictInterl_of_lt hs hs 0 n).toInterlaces (by
+      rw [(isMonicOfDegree s 0 0 n).natDegree_eq, (isMonicOfDegree s 0 0 (n + 1)).natDegree_eq])
   have hlen : rs.length = n + 1 := by
     rw [← Multiset.coe_card, hfr, ← hf.2.natDegree_eq_card_roots,
       (isMonicOfDegree s 0 0 (n + 1)).natDegree_eq]
-  have hsign : ∀ (pre : List ℝ) {a b : ℝ} {rest : List ℝ},
-      rs = pre ++ a :: b :: rest →
-        (polynomial s u v (n + 2)).eval a * (polynomial s u v (n + 2)).eval b < 0 := by
-    intro pre a b rest heq
-    have ha := MaWang.isRoot_of_mem_sorted_roots_eq hfr heq
-    have hb := MaWang.isRoot_of_mem_sorted_roots_eq hfr
-      (show rs = (pre ++ [a]) ++ b :: rest by simpa [List.append_assoc] using heq)
-    have hane : (polynomial s 0 0 n).eval a ≠ 0 := by
-      exact fun he => no_common_root_of_lt hs hs 0 n a ⟨he, ha⟩
-    have hbne : (polynomial s 0 0 n).eval b ≠ 0 := by
-      exact fun he => no_common_root_of_lt hs hs 0 n b ⟨he, hb⟩
-    have hneg : (polynomial s 0 0 n).eval a * (polynomial s 0 0 n).eval b < 0 :=
-      lt_of_le_of_ne (eval_mul_eval_nonpos_of_interlacing_consecutive hg.2 hrs hgr hlist heq)
-        (mul_ne_zero hane hbne)
-    rw [eval_of_chebyshev_root s u v n ha, eval_of_chebyshev_root s u v n hb]
-    nlinarith [mul_neg_of_pos_of_neg (sq_pos_of_ne_zero (sub_ne_zero.mpr hv)) hneg]
   obtain ⟨ts, htslen, _, hroots, hsorted⟩ :=
-    exists_roots_strictly_interlacing_of_consecutive_signs hrs hsign
-  have hnodup : ts.Nodup := hsorted.nodup
-  have hsubset : ts.toFinset ⊆ (polynomial s u v (n + 2)).roots.toFinset := by
-    intro r hr
-    apply Multiset.mem_toFinset.2
-    apply (mem_roots (isMonicOfDegree s u v (n + 2)).monic.ne_zero).2
-    exact hroots r (List.mem_toFinset.1 hr)
-  have he := Finset.card_le_card hsubset
-  rw [List.toFinset_card_of_nodup hnodup] at he
+    exists_roots_strictly_interlacing_of_consecutive_signs hrs (by
+      intro pre a b rest heq
+      have ha := MaWang.isRoot_of_mem_sorted_roots_eq hfr heq
+      have hb := MaWang.isRoot_of_mem_sorted_roots_eq hfr
+        (show rs = (pre ++ [a]) ++ b :: rest by simpa [List.append_assoc] using heq)
+      have hneg := lt_of_le_of_ne
+        (eval_mul_eval_nonpos_of_interlacing_consecutive hg.2 hrs hgr hlist heq)
+        (mul_ne_zero (fun he => no_common_root_of_lt hs hs 0 n a ⟨he, ha⟩)
+          fun he => no_common_root_of_lt hs hs 0 n b ⟨he, hb⟩)
+      rw [eval_of_chebyshev_root s u v n ha, eval_of_chebyshev_root s u v n hb]
+      nlinarith [mul_neg_of_pos_of_neg (sq_pos_of_ne_zero (sub_ne_zero.mpr hv)) hneg])
+  have he := Finset.card_le_card (t := (polynomial s u v (n + 2)).roots.toFinset)
+    (s := ts.toFinset) fun r hr => Multiset.mem_toFinset.2
+      ((mem_roots (isMonicOfDegree s u v (n + 2)).monic.ne_zero).2
+        (hroots r (List.mem_toFinset.1 hr)))
+  rw [List.toFinset_card_of_nodup hsorted.nodup] at he
   lia
 
 end RealRooted.QuadraticNumerator

@@ -180,35 +180,24 @@ private theorem modulus_gap_of_pow {N M r q d : ℕ} (hd : 0 < d)
     (hf : ∀ i, w i ^ d = v (f i))
     (hgap : ‖v ⟨q - 1, by lia⟩‖ < ‖v ⟨q, hqM⟩‖) :
     ‖w ⟨r - 1, by lia⟩‖ < ‖w ⟨r, hrN⟩‖ := by
-  classical
-  have hrp : 0 < r := by rw [hr]; exact Nat.mul_pos hd hq
+  have hrp : 0 < r := hr ▸ Nat.mul_pos hd hq
   let A := univ.filter fun i => f i < (⟨q, hqM⟩ : Fin M)
   have hA : A.card = r := by
-    have he := sum_card_fiberwise_eq_card_filter univ (Iio (⟨q, hqM⟩ : Fin M)) f
-    simp only [mem_Iio] at he
-    change #{i | f i < (⟨q, hqM⟩ : Fin M)} = r
-    rw [← he]
-    simp only [card_fiber_pow hd hN w hw v f hf, sum_const, smul_eq_mul, Fin.card_Iio]
-    exact (Nat.mul_comm q d).trans hr.symm
+    rw [hr, Nat.mul_comm]
+    simpa only [mem_Iio, card_fiber_pow hd hN w hw v f hf, sum_const, smul_eq_mul, Fin.card_Iio]
+      using (sum_card_fiberwise_eq_card_filter univ (Iio (⟨q, hqM⟩ : Fin M)) f).symm
   obtain ⟨i, hi, hni⟩ := exists_mem_notMem_of_card_lt_card
-    (show (Iio (⟨r - 1, by lia⟩ : Fin N)).card < A.card by
-      rw [Fin.card_Iio, hA]; lia)
+    (show (Iio (⟨r - 1, by lia⟩ : Fin N)).card < A.card by rw [Fin.card_Iio, hA]; lia)
   obtain ⟨j, hj, hnj⟩ := exists_mem_notMem_of_card_lt_card
     (show A.card < (Iic (⟨r, hrN⟩ : Fin N)).card by rw [Fin.card_Iic, hA]; lia)
   have hiq : (f i).val ≤ q - 1 := by
-    have h := (mem_filter.mp hi).2
-    change (f i).val < q at h
-    lia
+    have h := (mem_filter.mp hi).2; change (f i).val < q at h; lia
   have hjq : q ≤ (f j).val := by
-    have h : ¬f j < (⟨q, hqM⟩ : Fin M) := by simpa only [A, mem_filter, mem_univ,
-      true_and] using hnj
-    exact le_of_not_gt h
-  have hp : ‖w i‖ ^ d < ‖w j‖ ^ d := by
-    rw [← norm_pow, hf, ← norm_pow, hf]
-    exact (hmv hiq).trans_lt (hgap.trans_le (hmv hjq))
-  have hri : (⟨r - 1, by lia⟩ : Fin N) ≤ i := by simpa only [mem_Iio, not_lt] using hni
-  exact (hmw hri).trans_lt
-    ((lt_of_pow_lt_pow_left₀ d (norm_nonneg _) hp).trans_le (hmw (mem_Iic.mp hj)))
+    simpa only [A, mem_filter, mem_univ, true_and, Fin.lt_def, not_lt] using hnj
+  exact (hmw (by simpa only [mem_Iio, not_lt] using hni)).trans_lt
+    ((lt_of_pow_lt_pow_left₀ d (norm_nonneg _) (by
+      rw [← norm_pow, hf, ← norm_pow, hf]
+      exact (hmv hiq).trans_lt (hgap.trans_le (hmv hjq)))).trans_le (hmw (mem_Iic.mp hj)))
 
 /-- Central ties descend through expansion; power fibers retain multiplicities. -/
 private theorem modulus_tie_of_expand {N M r q d : ℕ} (hd : 0 < d)

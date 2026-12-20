@@ -201,25 +201,13 @@ theorem rankOne_or_transcendentalSymbol_stableLimit_of_preservesComplexStability
         (transcendentalSymbolPolynomial T) p.totalDegree (by
           intro m hm
           left
-          let β := constExp σ (m + 1)
-          have hpreserves :=
-            preservesComplexStabilityOnDegreeBox_of_preservesComplexStability T hT β
-          have hpβ : ∀ i, p.degreeOf i ≤ β i := by
-            intro i
-            change p.degreeOf i ≤ m + 1
-            exact (MvPolynomial.degreeOf_le_totalDegree p i).trans
-              (hm.trans (Nat.le_succ m))
-          have hnrank : ¬HasStableRankOneRepresentation (fun i => β i)
-              (degreeBoxRestriction (fun i => β i) T) :=
-            not_hasStableRankOneRepresentation_of_bad_polynomial
-              T p hp (fun i => β i) hpβ
-          have halgebraic : MvUpperHalfPlaneStable
-              (MvPolynomial.algebraicSymbol (fun i => β i)
-                (degreeBoxRestriction (fun i => β i) T)) :=
-            ((finiteComplexSymbolClassification σ (fun i => β i)
-              (degreeBoxRestriction (fun i => β i) T)).1 hpreserves).resolve_left hnrank
-          exact (algebraicSymbol_stable_iff_jensenTruncation_stable β T).1
-            halgebraic)
+          have hpβ : ∀ i, p.degreeOf i ≤ constExp σ (m + 1) i := fun i =>
+            (MvPolynomial.degreeOf_le_totalDegree p i).trans (hm.trans (Nat.le_succ m))
+          exact (algebraicSymbol_stable_iff_jensenTruncation_stable (constExp σ (m + 1)) T).1
+            (((finiteComplexSymbolClassification σ _ _).1
+              (preservesComplexStabilityOnDegreeBox_of_preservesComplexStability T hT
+                _)).resolve_left
+              (not_hasStableRankOneRepresentation_of_bad_polynomial T p hp _ hpβ)))
     exact ⟨F, fun k => (hF k).symm, hsum, hconv⟩
 
 /-- **Complex Borcea--Brändén Theorem 1.3** (arXiv:0809.0401).

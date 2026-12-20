@@ -321,38 +321,18 @@ private theorem shift_realDetPencil {n m : ℕ}
     shift (realDetPencil 0 As) = realDetPencil 0 (fun k => match k with
       | Sum.inl _ => 1
       | Sum.inr i => As i) := by
-  let φ : MvPolynomial (Fin m) ℝ →+* MvPolynomial (Sum (Fin 1) (Fin m)) ℝ :=
-    MvPolynomial.eval₂Hom MvPolynomial.C
-      (fun i : Fin m => MvPolynomial.X (Sum.inr i) +
-        MvPolynomial.X (Sum.inl 0))
-  change φ (realDetPencil 0 As) = realDetPencil 0 (fun k => match k with
-    | Sum.inl _ => 1
-    | Sum.inr i => As i)
-  let M : Matrix (Fin n) (Fin n) (MvPolynomial (Fin m) ℝ) := fun i j =>
-    MvPolynomial.C ((0 : Matrix (Fin n) (Fin n) ℝ) i j) +
-      ∑ k, MvPolynomial.X k * MvPolynomial.C (As k i j)
-  let N : Matrix (Fin n) (Fin n)
-      (MvPolynomial (Sum (Fin 1) (Fin m)) ℝ) := fun i j =>
-    MvPolynomial.C ((0 : Matrix (Fin n) (Fin n) ℝ) i j) + ∑ k,
-      MvPolynomial.X k * MvPolynomial.C ((match k with
-        | Sum.inl _ => 1
-        | Sum.inr k => As k) i j)
-  change φ M.det = N.det
-  rw [RingHom.map_det φ M]
-  apply congrArg Matrix.det
-  apply Matrix.ext
-  intro i j
-  change φ (M i j) = N i j
-  have hsum_entry := congr_fun (congr_fun hsum i) j
-  rcases eq_or_ne i j with rfl | hij <;>
-    simp only [M, N, φ, MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X',
-      map_add, map_sum, map_mul, MvPolynomial.eval₂Hom_C] <;>
-    rw [Fintype.sum_sum_type] <;>
-    simp only [Fin.isValue, Fin.sum_univ_one] <;>
-    rw [← hsum_entry, Matrix.sum_apply, map_sum] <;>
-    simp_rw [add_mul] <;>
-    rw [Finset.sum_add_distrib, Finset.mul_sum] <;>
-    ring
+  change shift (Matrix.det _) = Matrix.det _
+  erw [RingHom.map_det]
+  congr 1
+  refine Matrix.ext fun i j => ?_
+  change shift (MvPolynomial.C ((0 : Matrix (Fin n) (Fin n) ℝ) i j) +
+    ∑ k, MvPolynomial.X k * MvPolynomial.C (As k i j)) = _
+  have h := congr_fun (congr_fun hsum i) j
+  simp only [shift, map_add, map_sum, map_mul, MvPolynomial.eval₂Hom_C,
+    MvPolynomial.eval₂Hom_X', Fintype.sum_sum_type, Fin.sum_univ_one]
+  rw [← h, Matrix.sum_apply, map_sum]
+  simp [add_mul, Finset.sum_add_distrib, Finset.mul_sum]
+  ring
 
 /-- Pointwise MSS Lemma 5.2 bridge between the mixed characteristic polynomial
     and the translated determinant-pencil stage. -/

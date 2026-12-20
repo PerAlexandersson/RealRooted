@@ -48,37 +48,22 @@ theorem natDegree_and_leadingCoeff_residueEulerStep
     (hrdeg : r.natDegree < f.natDegree) (a b : ℝ) :
     (residueEulerStep a b f h r).natDegree = f.natDegree + 1 ∧
       (residueEulerStep a b f h r).leadingCoeff = f.leadingCoeff := by
-  let tail : ℝ[X] := -C a * X * h + C b * X * r
-  have hhX : (X * h).natDegree ≤ f.natDegree := by
-    calc
-      (X * h).natDegree ≤ X.natDegree + h.natDegree := natDegree_mul_le
-      _ ≤ f.natDegree := by simp only [natDegree_X]; lia
-  have hrX : (X * r).natDegree ≤ f.natDegree := by
-    calc
-      (X * r).natDegree ≤ X.natDegree + r.natDegree := natDegree_mul_le
-      _ ≤ f.natDegree := by simp only [natDegree_X]; lia
-  have hleft : (-C a * X * h).natDegree ≤ f.natDegree := by
-    simpa [mul_assoc] using (natDegree_C_mul_le (-a) (X * h)).trans hhX
-  have hright : (C b * X * r).natDegree ≤ f.natDegree := by
-    simpa [mul_assoc] using (natDegree_C_mul_le b (X * r)).trans hrX
-  have htail : tail.natDegree ≤ f.natDegree :=
-    (natDegree_add_le _ _).trans (max_le hleft hright)
-  have htop :
-      ((-1 : ℝ) * (f.natDegree : ℝ) + ((f.natDegree : ℝ) + 1)) *
-          f.leadingCoeff ≠ 0 := by
-    simpa using leadingCoeff_ne_zero.mpr hf
-  have hdegree :=
-    Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-      f tail 1 (-1) 1 ((f.natDegree : ℝ) + 1) htail htop
-  have hform :
-      residueEulerStep a b f h r =
-        (C 1 * X + C (-1) * X ^ 2) * f.derivative +
-          (C 1 + C ((f.natDegree : ℝ) + 1) * X) * f + tail := by
-    simp [residueEulerStep, tail]
+  have hX (c : ℝ) {g : ℝ[X]} (hg : g.natDegree < f.natDegree) :
+      (C c * X * g).natDegree ≤ f.natDegree :=
+    (natDegree_mul_le_of_le ((natDegree_C_mul_le c X).trans natDegree_X_le)
+      (Nat.le_sub_one_of_lt hg)).trans (by lia)
+  have htop : ((-1 : ℝ) * (f.natDegree : ℝ) + ((f.natDegree : ℝ) + 1)) *
+      f.leadingCoeff ≠ 0 := by simpa using leadingCoeff_ne_zero.mpr hf
+  have hdegree := Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
+    f (C (-a) * X * h + C b * X * r) 1 (-1) 1 ((f.natDegree : ℝ) + 1)
+    (natDegree_add_le_of_degree_le (hX _ hhdeg) (hX _ hrdeg)) htop
+  have hform : residueEulerStep a b f h r =
+      (C 1 * X + C (-1) * X ^ 2) * f.derivative +
+        (C 1 + C ((f.natDegree : ℝ) + 1) * X) * f + (C (-a) * X * h + C b * X * r) := by
+    simp [residueEulerStep]
     ring
   rw [hform]
-  refine ⟨hdegree.1, hdegree.2.trans ?_⟩
-  ring
+  exact ⟨hdegree.1, hdegree.2.trans (by ring)⟩
 
 /-- A monic input gives a monic residue-controlled Euler step. -/
 theorem monic_residueEulerStep

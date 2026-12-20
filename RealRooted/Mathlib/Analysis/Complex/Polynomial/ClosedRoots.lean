@@ -95,34 +95,21 @@ theorem roots_mem_of_tendsto_eval_of_natDegree_le
     ∀ μ ∈ p₀.roots, μ ∈ S := by
   intro μ hμ
   by_contra hμS
-  -- an `ε`-ball around `μ` misses `S`
   obtain ⟨ε, hε, hball⟩ : ∃ ε > 0, Metric.ball μ ε ⊆ Sᶜ :=
     Metric.isOpen_iff.mp hS.isOpen_compl μ hμS
-  have hfar : ∀ k, ∀ r ∈ (p k).roots, ε ≤ ‖μ - r‖ := by
-    intro k r hr
+  have hfar : ∀ k, ∀ r ∈ (p k).roots, ε ≤ ‖μ - r‖ := fun k r hr => by
     by_contra hlt
-    have hmem : r ∈ Metric.ball μ ε := by
-      rw [Metric.mem_ball, dist_comm, dist_eq_norm]
-      exact lt_of_not_ge hlt
-    exact (hball hmem) (hroots k r hr)
-  have h0 : p₀.eval μ = 0 := (mem_roots'.mp hμ).2
-  have hp₀ne : p₀ ≠ 0 := (mem_roots'.mp hμ).1
-  obtain ⟨t, ht⟩ : ∃ t : ℂ, p₀.eval t ≠ 0 := by
-    by_contra hnone
-    push Not at hnone
-    exact hp₀ne (Polynomial.funext fun x => by simpa using hnone x)
-  have hlimμ : Tendsto (fun k => ‖(p k).eval μ‖) atTop (𝓝 0) := by simpa [h0] using (heval μ).norm
-  have hlimBound : Tendsto
-      (fun k => (1 + ‖t - μ‖ / ε) ^ N * ‖(p k).eval μ‖)
-      atTop (𝓝 0) := by
-    simpa using hlimμ.const_mul ((1 + ‖t - μ‖ / ε) ^ N)
-  have hlimt : Tendsto (fun k => ‖(p k).eval t‖) atTop (𝓝 0) :=
-    squeeze_zero (fun _ => norm_nonneg _)
-      (fun k => norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub
-        hε (hdeg k) (hfar k)) hlimBound
-  have htzero : ‖p₀.eval t‖ = 0 :=
-    tendsto_nhds_unique (heval t).norm hlimt
-  exact ht (norm_eq_zero.mp htzero)
+    exact hball (by rw [Metric.mem_ball, dist_comm, dist_eq_norm]; exact lt_of_not_ge hlt)
+      (hroots k r hr)
+  obtain ⟨hp₀ne, h0⟩ := mem_roots'.mp hμ
+  obtain ⟨t, ht⟩ := not_forall.mp fun h : ∀ t, p₀.eval t = 0 =>
+    hp₀ne (Polynomial.funext fun x => by simpa using h x)
+  have hlimμ : Tendsto (fun k => ‖(p k).eval μ‖) atTop (𝓝 0) := by
+    simpa [h0.eq_zero] using (heval μ).norm
+  exact ht (norm_eq_zero.mp (tendsto_nhds_unique (heval t).norm (squeeze_zero
+    (fun _ => norm_nonneg _)
+    (fun k => norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub hε (hdeg k) (hfar k))
+    (by simpa using hlimμ.const_mul ((1 + ‖t - μ‖ / ε) ^ N)))))
 
 /-- Compatibility form for fixed-degree monic sequences. -/
 theorem roots_mem_of_tendsto_eval {S : Set ℂ} (hS : IsClosed S)

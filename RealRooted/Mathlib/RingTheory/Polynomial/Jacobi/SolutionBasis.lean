@@ -123,35 +123,22 @@ theorem mem_jacobiSolutionSpace_iff_exists_eq_sum
         C d * (X ^ p * shiftedJacobi (u - p) p β) := by
   have hℓu : ℓ < u := hℓp.trans_le hpu
   have hs' : (ℓ : ℝ) + u + -(p : ℝ) + β + 1 = 0 := by linarith
-  have heq := jacobiSolutionSpace_eq ℓ u (-(p : ℝ)) β hs'
-  have hlow : shiftedJacobi ℓ (-(p : ℝ)) β ∈
-      jacobiSolutionSpace u (-(p : ℝ)) β := by
-    rw [← heq]
-    exact shiftedJacobi_mem_jacobiSolutionSpace _ _ _
-  have hhigh := X_pow_mul_shiftedJacobi_mem_jacobiSolutionSpace u p β hpu
-  have hlowc := coeff_shiftedJacobi_ne_zero_of_degree_sum ℓ u (-(p : ℝ)) β hℓu.le hs'
-  have hhighc := coeff_X_pow_mul_shiftedJacobi_ne_zero ℓ u p β hℓp hpu hs
-  have hlowu : (shiftedJacobi ℓ (-(p : ℝ)) β).coeff u = 0 :=
-    coeff_eq_zero_of_natDegree_lt ((natDegree_shiftedJacobi_le _ _ _).trans_lt hℓu)
-  have hhighℓ : (X ^ p * shiftedJacobi (u - p) p β).coeff ℓ = 0 := by
-    simp [coeff_X_pow_mul', not_le.mpr hℓp]
-  constructor
-  · intro hf
-    refine ⟨f.coeff ℓ / (shiftedJacobi ℓ (-(p : ℝ)) β).coeff ℓ,
-      f.coeff u / (X ^ p * shiftedJacobi (u - p) p β).coeff u, ?_⟩
-    apply eq_of_mem_jacobiSolutionSpace_of_two_coeff_eq u ℓ u (-(p : ℝ)) β
-      (Or.inr rfl) hs' hf
-    · simpa only [smul_eq_C_mul] using
-        (jacobiSolutionSpace u (-(p : ℝ)) β).add_mem
-          ((jacobiSolutionSpace u (-(p : ℝ)) β).smul_mem _ hlow)
-          ((jacobiSolutionSpace u (-(p : ℝ)) β).smul_mem _ hhigh)
-    · simp [coeff_C_mul, hhighℓ, hlowc]
-    · simp [coeff_C_mul, hlowu, hhighc]
+  have hlow : shiftedJacobi ℓ (-(p : ℝ)) β ∈ jacobiSolutionSpace u (-(p : ℝ)) β := by
+    rw [← jacobiSolutionSpace_eq ℓ u _ β hs']; exact shiftedJacobi_mem_jacobiSolutionSpace _ _ _
+  have hmem (c d : ℝ) : C c * shiftedJacobi ℓ (-(p : ℝ)) β +
+      C d * (X ^ p * shiftedJacobi (u - p) p β) ∈ jacobiSolutionSpace u (-(p : ℝ)) β := by
+    simpa only [smul_eq_C_mul] using add_mem (Submodule.smul_mem _ c hlow)
+      (Submodule.smul_mem _ d (X_pow_mul_shiftedJacobi_mem_jacobiSolutionSpace u p β hpu))
+  refine ⟨fun hf => ⟨f.coeff ℓ / (shiftedJacobi ℓ (-(p : ℝ)) β).coeff ℓ,
+      f.coeff u / (X ^ p * shiftedJacobi (u - p) p β).coeff u, ?_⟩, ?_⟩
+  · refine eq_of_mem_jacobiSolutionSpace_of_two_coeff_eq u ℓ u (-(p : ℝ)) β
+      (Or.inr rfl) hs' hf (hmem _ _) ?_ ?_
+    · simp [coeff_C_mul, coeff_X_pow_mul', not_le.mpr hℓp,
+        coeff_shiftedJacobi_ne_zero_of_degree_sum ℓ u (-(p : ℝ)) β hℓu.le hs']
+    · simp [coeff_C_mul, coeff_X_pow_mul_shiftedJacobi_ne_zero ℓ u p β hℓp hpu hs,
+        coeff_eq_zero_of_natDegree_lt ((natDegree_shiftedJacobi_le _ _ _).trans_lt hℓu)]
   · rintro ⟨c, d, rfl⟩
-    simpa only [smul_eq_C_mul] using
-      (jacobiSolutionSpace u (-(p : ℝ)) β).add_mem
-        ((jacobiSolutionSpace u (-(p : ℝ)) β).smul_mem c hlow)
-        ((jacobiSolutionSpace u (-(p : ℝ)) β).smul_mem d hhigh)
+    exact hmem c d
 
 /-- The standard polynomial vanishes exactly when its index is the upper
 candidate and the full solution space is two-dimensional. -/

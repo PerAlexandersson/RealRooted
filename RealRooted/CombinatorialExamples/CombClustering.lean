@@ -1000,19 +1000,15 @@ one hundredth for every `n ≥ 100`. -/
 theorem quarticMajorant_tail {n : ℕ} (hn : 100 ≤ n) :
     (∑' j, quarticMajorant (n + 1 + j)) < 1 / 100 ∧
       81 * (n : ℝ) * quarticMajorant (n + 1) < 1 / 100 := by
-  have hdec (m : ℕ) (hm : 100 ≤ m) :
-      81 * (m + 1 : ℝ) * quarticMajorant (m + 2) ≤
-        81 * (m : ℝ) * quarticMajorant (m + 1) := by
-    have h1 := mul_le_mul_of_nonneg_left (quarticMajorant_succ_le (n := m + 1) (by lia))
-      (show 0 ≤ 81 * (m + 1 : ℝ) by positivity)
-    have h2 : (81 : ℝ) * (m + 1) * (3 / 4) ≤ 81 * m := by
-      have : (100 : ℝ) ≤ m := by exact_mod_cast hm
-      linarith
-    linarith [mul_le_mul_of_nonneg_right h2 (quarticMajorant_nonneg (m + 1))]
   have hsmall : 81 * (n : ℝ) * quarticMajorant (n + 1) < 1 / 100 := by
     induction n, hn using Nat.le_induction with
     | base => norm_num [quarticMajorant, Nat.choose]
-    | succ m hm ih => exact lt_of_le_of_lt (by simpa using hdec m hm) ih
+    | succ m hm ih =>
+      have hm' : (100 : ℝ) ≤ m := by exact_mod_cast hm
+      push_cast
+      nlinarith [mul_le_mul_of_nonneg_left (quarticMajorant_succ_le (n := m + 1) (by lia))
+        (by positivity : (0 : ℝ) ≤ m + 1), quarticMajorant_nonneg (m + 1),
+        mul_nonneg (quarticMajorant_nonneg (m + 1)) (sub_nonneg.2 hm')]
   refine ⟨?_, hsmall⟩
   have hbound (j : ℕ) : quarticMajorant (n + 1 + j) ≤
       (3 / 4 : ℝ) ^ j * quarticMajorant (n + 1) := by
@@ -1020,19 +1016,13 @@ theorem quarticMajorant_tail {n : ℕ} (hn : 100 ≤ n) :
     | zero => simp
     | succ j ih =>
       exact (quarticMajorant_succ_le (n := n + 1 + j) (by lia)).trans
-        (by
-          rw [pow_succ]
-          nlinarith [mul_le_mul_of_nonneg_left ih (by norm_num : 0 ≤ (3 / 4 : ℝ))])
+        (by rw [pow_succ]; linarith)
   have hg := (hasSum_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 3 / 4)
     (by norm_num)).mul_right (quarticMajorant (n + 1))
-  have hsummable : Summable fun j => quarticMajorant (n + 1 + j) :=
-    Summable.of_nonneg_of_le (fun _ => quarticMajorant_nonneg _) hbound hg.summable
-  have hsum : (∑' j, quarticMajorant (n + 1 + j)) ≤
-      (1 - 3 / 4)⁻¹ * quarticMajorant (n + 1) := by
-    rw [← hg.tsum_eq]
-    exact Summable.tsum_le_tsum hbound hsummable hg.summable
-  have hn' : (100 : ℝ) ≤ n := by exact_mod_cast hn
+  have hsum := (Summable.of_nonneg_of_le (fun _ => quarticMajorant_nonneg _) hbound
+    hg.summable).tsum_le_tsum hbound hg.summable
+  rw [hg.tsum_eq] at hsum
   norm_num at hsum
-  nlinarith [mul_le_mul_of_nonneg_right hn' (quarticMajorant_nonneg (n + 1))]
+  nlinarith [mul_le_mul_of_nonneg_right (Nat.ofNat_le_cast.2 hn) (quarticMajorant_nonneg (n + 1))]
 
 end RealRooted.CombClustering

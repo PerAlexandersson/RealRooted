@@ -127,35 +127,21 @@ theorem normalized_coeff_mul_le_sq {n j : ℕ} {p : ℝ[X]} (hp : p.natDegree �
       (p.coeff j / (n.choose j : ℝ)) ^ 2 := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hj
   simp only [zero_add, Nat.add_sub_cancel] at hjn ⊢
-  have hN := coeffUltraLogConcaveUpTo_of_natDegree_le hp (Or.inr hs)
-    (j + 1) (by lia) hjn
+  have hN := coeffUltraLogConcaveUpTo_of_natDegree_le hp (Or.inr hs) (j + 1) (by lia) hjn
   simp only [Nat.add_sub_cancel] at hN
   rw [show n - (j + 1) + 1 = n - j by lia] at hN
-  have hA : (0 : ℝ) < n.choose j := by exact_mod_cast Nat.choose_pos (by lia)
-  have hB : (0 : ℝ) < n.choose (j + 1) := by exact_mod_cast Nat.choose_pos (by lia)
-  have hC : (0 : ℝ) < n.choose (j + 1 + 1) := by exact_mod_cast Nat.choose_pos (by lia)
+  obtain ⟨hA, hB, hC⟩ : (0 : ℝ) < n.choose j ∧ (0 : ℝ) < n.choose (j + 1) ∧
+      (0 : ℝ) < n.choose (j + 1 + 1) := by
+    refine ⟨?_, ?_, ?_⟩ <;> exact_mod_cast Nat.choose_pos (by lia)
   have hd : (0 : ℝ) < ((n - (j + 1) : ℕ) : ℝ) := by exact_mod_cast (by lia : 0 < n - (j + 1))
-  have hAB : (n.choose (j + 1) : ℝ) * ((j + 1 : ℕ) : ℝ) =
-      n.choose j * ((n - j : ℕ) : ℝ) := by
-    exact_mod_cast Nat.choose_succ_right_eq n j
-  have hBC : (n.choose (j + 1 + 1) : ℝ) * ((j + 1 + 1 : ℕ) : ℝ) =
-      n.choose (j + 1) * ((n - (j + 1) : ℕ) : ℝ) := by
-    exact_mod_cast Nat.choose_succ_right_eq n (j + 1)
+  have hAB := congrArg (Nat.cast (R := ℝ)) (Nat.choose_succ_right_eq n j)
+  have hBC := congrArg (Nat.cast (R := ℝ)) (Nat.choose_succ_right_eq n (j + 1))
   rw [div_mul_div_comm, div_pow, div_le_div_iff₀ (by positivity) (by positivity)]
-  refine le_of_mul_le_mul_right ?_
-    (mul_pos (by positivity : (0 : ℝ) < ((j + 1 : ℕ) : ℝ)) hd)
+  refine le_of_mul_le_mul_right ?_ (mul_pos (by positivity : (0 : ℝ) < ((j + 1 : ℕ) : ℝ)) hd)
   push_cast at hN hAB hBC ⊢
-  calc
-    p.coeff j * p.coeff (j + 1 + 1) * (n.choose (j + 1) : ℝ) ^ 2 *
-        ((j + 1) * ((n - (j + 1) : ℕ) : ℝ)) =
-        n.choose j * n.choose (j + 1 + 1) * (p.coeff j * p.coeff (j + 1 + 1) *
-          ((j + 1 + 1) * ((n - j : ℕ) : ℝ))) := by
-      linear_combination p.coeff j * p.coeff (j + 1 + 1) *
-        (n.choose (j + 1) : ℝ) * ((n - (j + 1) : ℕ) : ℝ) * hAB -
-        p.coeff j * p.coeff (j + 1 + 1) * (n.choose j : ℝ) * ((n - j : ℕ) : ℝ) * hBC
-    _ ≤ (n.choose j : ℝ) * n.choose (j + 1 + 1) *
-        (p.coeff (j + 1) ^ 2 * ((j + 1) * ((n - (j + 1) : ℕ) : ℝ))) :=
-      mul_le_mul_of_nonneg_left hN (mul_nonneg hA.le hC.le)
-    _ = _ := by ring
+  linear_combination mul_le_mul_of_nonneg_left hN (mul_nonneg hA.le hC.le) +
+    p.coeff j * p.coeff (j + 1 + 1) *
+      ((n.choose (j + 1) : ℝ) * ((n - (j + 1) : ℕ) : ℝ) * hAB -
+        (n.choose j : ℝ) * ((n - j : ℕ) : ℝ) * hBC)
 
 end RealRooted.Newton
