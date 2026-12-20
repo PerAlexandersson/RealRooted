@@ -214,33 +214,20 @@ theorem tendsto_coeff_regularizedKernelRow_of_tendsto
       Filter.atTop
       (𝓝 ((regularizedKernelRow G₀ H₀ i).coeff q)) := by
   by_cases hq : q < N + 1
-  · rw [coeff_regularizedKernelRow, ite_eq_left hq]
-    simp_rw [coeff_regularizedKernelRow, ite_eq_left hq]
-    have hGmat : Filter.Tendsto G Filter.atTop (𝓝 G₀) :=
-      tendsto_pi_nhds.mpr fun a ↦ tendsto_pi_nhds.mpr (hG a)
-    have hHmat : Filter.Tendsto H Filter.atTop (𝓝 H₀) :=
-      tendsto_pi_nhds.mpr fun a ↦ tendsto_pi_nhds.mpr (hH a)
-    have hGHmat : Filter.Tendsto (fun m ↦ G m * H m) Filter.atTop
-        (𝓝 (G₀ * H₀)) := hGmat.mul hHmat
-    have hLmat : Filter.Tendsto
-        (fun m ↦ Matrix.strictLowerPart (G m * H m)) Filter.atTop
+  · simp_rw [coeff_regularizedKernelRow, ite_eq_left hq]
+    have hmat {F : ℕ → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ}
+        {F₀ : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ}
+        (h : ∀ i j, Filter.Tendsto (fun m ↦ F m i j) Filter.atTop (𝓝 (F₀ i j))) :
+        Filter.Tendsto F Filter.atTop (𝓝 F₀) :=
+      tendsto_pi_nhds.mpr fun a ↦ tendsto_pi_nhds.mpr (h a)
+    have hL : Filter.Tendsto (fun m ↦ Matrix.strictLowerPart (G m * H m)) Filter.atTop
         (𝓝 (Matrix.strictLowerPart (G₀ * H₀))) := by
-      apply tendsto_pi_nhds.mpr
-      intro a
-      apply tendsto_pi_nhds.mpr
-      intro b
-      have hab := tendsto_pi_nhds.mp
-        (tendsto_pi_nhds.mp hGHmat a) b
+      refine hmat fun a b ↦ ?_
+      have hab := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp ((hmat hG).mul (hmat hH)) a) b
       by_cases hba : b < a
       · simpa [Matrix.strictLowerPart, hba] using hab
       · simp [Matrix.strictLowerPart, hba]
-    have hresult : Filter.Tendsto
-        (fun m ↦ Matrix.strictLowerPart (G m * H m) ^ q * G m)
-        Filter.atTop
-        (𝓝 (Matrix.strictLowerPart (G₀ * H₀) ^ q * G₀)) :=
-      (hLmat.pow q).mul hGmat
-    exact tendsto_pi_nhds.mp
-      (tendsto_pi_nhds.mp hresult i) 0
+    exact tendsto_pi_nhds.mp (tendsto_pi_nhds.mp ((hL.pow q).mul (hmat hG)) i) 0
   · simp [coeff_regularizedKernelRow, hq]
 
 /-- A numerator row is the corresponding row of every finite Toeplitz

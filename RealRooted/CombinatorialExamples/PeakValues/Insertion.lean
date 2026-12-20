@@ -77,40 +77,23 @@ lemma succAbove_mem_peakSet_insertMaximum_iff {n : ℕ}
       (j : ℕ) ∈ π.peakSet ∧
         slot.val ≠ j.val ∧ slot.val ≠ j.val + 1 := by
   rw [Equiv.Perm.mem_peakSet, Equiv.Perm.mem_peakSet]
+  have hne {K : Fin (n + 1)}
+      (h : insertMaximum slot π K < insertMaximum slot π (slot.succAbove j)) : K ≠ slot := by
+    rintro rfl
+    exact absurd (by simpa using h : Fin.last n < (π j).castSucc) (not_lt.2 (Fin.le_last _))
   constructor
   · rintro ⟨I, K, hIJ, hJK, hI, hK⟩
-    have hI_ne : I ≠ slot := by
-      intro h
-      subst I
-      have hbad : Fin.last n < (π j).castSucc := by simpa using hI
-      have hjlt := (π j).isLt
-      have hbadval : n < (π j).val := hbad
-      lia
-    have hK_ne : K ≠ slot := by
-      intro h
-      subst K
-      have hbad : Fin.last n < (π j).castSucc := by simpa using hK
-      have hjlt := (π j).isLt
-      have hbadval : n < (π j).val := hbad
-      lia
-    obtain ⟨i, hi⟩ := Fin.exists_succAbove_eq hI_ne
-    obtain ⟨k, hk⟩ := Fin.exists_succAbove_eq hK_ne
-    subst I
-    subst K
+    obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq (hne hI)
+    obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq (hne hK)
     have hij := (succAbove_adjacent_iff slot i j).mp hIJ
     have hjk := (succAbove_adjacent_iff slot j k).mp hJK
-    refine ⟨⟨i, k, hij.1, hjk.1, ?_, ?_⟩, hij.2, ?_⟩
-    · simpa using hI
-    · simpa using hK
-    · exact fun heq => hjk.2 (by lia)
+    exact ⟨⟨i, k, hij.1, hjk.1, by simpa using hI, by simpa using hK⟩, hij.2,
+      fun heq => hjk.2 (by lia)⟩
   · rintro ⟨⟨i, k, hij, hjk, hi, hk⟩, hbefore, hafter⟩
-    refine ⟨slot.succAbove i, slot.succAbove k, ?_, ?_, ?_, ?_⟩
-    · exact (succAbove_adjacent_iff slot i j).mpr ⟨hij, hbefore⟩
-    · apply (succAbove_adjacent_iff slot j k).mpr
-      refine ⟨hjk, ?_⟩
-      exact fun heq => hafter (by lia)
-    · simpa using hi
-    · simpa using hk
+    exact ⟨slot.succAbove i, slot.succAbove k,
+      (succAbove_adjacent_iff slot i j).mpr ⟨hij, hbefore⟩,
+      (succAbove_adjacent_iff slot j k).mpr ⟨hjk, fun heq => hafter (by lia)⟩,
+      by simpa using hi, by simpa using hk⟩
 
 theorem last_mem_peakValues_insertMaximum_iff {n : ℕ}
     (slot : Fin (n + 1)) (π : Equiv.Perm (Fin n)) :

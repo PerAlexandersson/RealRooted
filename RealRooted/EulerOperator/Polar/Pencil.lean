@@ -238,39 +238,27 @@ theorem strictInterl_self_add_C_mul_theta_X_polarTheta_boundary
     (hconst : p.coeff 0 ≠ 0) {b : ℝ} (hb : 0 < b) :
     StrictInterl (p + C b * theta p) (X * polarTheta N p) := by
   have hp0 : p ≠ 0 := fun hzero ↦ hconst (by simp_all)
-  have hpolar_pf : IsPFPolynomial (polarTheta N p) :=
-    polarTheta_preserves_pf hp (le_of_eq hpdeg)
+  have hpolar_pf := polarTheta_preserves_pf hp (le_of_eq hpdeg)
   have hpolar0 : polarTheta N p ≠ 0 := by
     intro hzero
     have hcoeff := coeff_polarTheta N p 0
     rw [hzero] at hcoeff
     simp_all
-  have hshift : 2 ≤ (reciprocalShift N p).natDegree := by
-    have hcoeff : (reciprocalShift N p).coeff N ≠ 0 := by simp_all
-    exact hN.trans (le_natDegree_of_ne_zero hcoeff)
-  have hpolar_p : StrictInterl (polarTheta N p) p :=
-    strictInterl_polarTheta_self hp (le_of_eq hpdeg) (by lia)
-  have hp_right : StrictInterl p (X * polarTheta N p) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hpolar_p
-      hpolar_pf.hasNonnegCoeffs hp.hasNonnegCoeffs
-  have hder_polar : StrictInterl p.derivative (polarTheta N p) :=
-    strictInterl_derivative_polarTheta_boundary hp (by lia)
-      (le_of_eq hpdeg) hpolar0 hpolar_p
-  have htheta_right : StrictInterl (theta p) (X * polarTheta N p) := by
-    simpa [theta] using
-      hder_polar.mul_common_factor Polynomial.X_ne_zero Polynomial.Splits.X
-  have hbtheta_right : StrictInterl (C b * theta p) (X * polarTheta N p) :=
-    StrictInterl.C_mul_left htheta_right hb.ne'
-  have hp_pos : HasPosLeadingCoeff p :=
-    hp.hasNonnegCoeffs.pos_leadingCoeff hp0
+  have hshift : 2 ≤ (reciprocalShift N p).natDegree :=
+    hN.trans (le_natDegree_of_ne_zero (by simp_all : (reciprocalShift N p).coeff N ≠ 0))
+  have hpolar_p := strictInterl_polarTheta_self hp (le_of_eq hpdeg) (by lia)
+  have hder_polar := strictInterl_derivative_polarTheta_boundary hp (by lia)
+    (le_of_eq hpdeg) hpolar0 hpolar_p
   have htheta0 : theta p ≠ 0 := by
     unfold theta
-    exact mul_ne_zero Polynomial.X_ne_zero
-      (p.derivative_ne_zero.mpr (by lia))
-  have hbtheta_pos : HasPosLeadingCoeff (C b * theta p) :=
-    hasPosLeadingCoeff_C_mul hb
-      ((theta_preserves_pf hp).hasNonnegCoeffs.pos_leadingCoeff htheta0)
+    exact mul_ne_zero Polynomial.X_ne_zero (p.derivative_ne_zero.mpr (by lia))
   exact StrictInterl.add_of_right_of_posLeadingCoeff
-    hp_right hbtheta_right hp_pos hbtheta_pos
+    (strictInterl_mul_X_of_strictInterl_of_nonneg hpolar_p
+      hpolar_pf.hasNonnegCoeffs hp.hasNonnegCoeffs)
+    (StrictInterl.C_mul_left (by simpa [theta] using
+      hder_polar.mul_common_factor Polynomial.X_ne_zero Polynomial.Splits.X) hb.ne')
+    (hp.hasNonnegCoeffs.pos_leadingCoeff hp0)
+    (hasPosLeadingCoeff_C_mul hb
+      ((theta_preserves_pf hp).hasNonnegCoeffs.pos_leadingCoeff htheta0))
 
 end RealRooted

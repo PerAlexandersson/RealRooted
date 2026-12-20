@@ -231,44 +231,23 @@ private theorem thetaX_rowCut_ne_internalColumnCut {m n : ℕ} (hm : 2 ≤ m) (h
 
 private theorem thetaXBoardOf_injective {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
     Function.Injective (@thetaXBoardOf m n) := by
+  have hc (c d : Fin (n + 1)) (h : c.1 < d.1) (heq : @thetaXBoardOf m n (Sum.inl c) =
+      thetaXBoardOf (Sum.inl d)) : False := by
+    have := congrFun (congrFun heq ⟨0, by lia⟩) ⟨c.1, by have := d.2; lia⟩
+    simp [thetaXBoardOf, h] at this
+  have hr (s t : Fin (m - 1)) (h : s.1 < t.1) (heq : @thetaXBoardOf m n (Sum.inr s) =
+      thetaXBoardOf (Sum.inr t)) : False := by
+    have := congrFun (congrFun heq ⟨s.1 + 1, by have := s.2; lia⟩) ⟨0, by lia⟩
+    have hts : ¬ t.1 + 1 ≤ s.1 + 1 := by lia
+    simp [thetaXBoardOf, hts] at this
   intro p q hpq
-  cases p with
-  | inl c =>
-      cases q with
-      | inl d =>
-          congr 1
-          apply Fin.ext
-          by_contra hne
-          rcases lt_or_gt_of_ne hne with hcd | hdc
-          · let i0 : Fin m := ⟨0, by lia⟩
-            let j : Fin n := ⟨c.1, by have := d.2; lia⟩
-            have heval := congrFun (congrFun hpq i0) j
-            simp [thetaXBoardOf, j, hcd] at heval
-          · let i0 : Fin m := ⟨0, by lia⟩
-            let j : Fin n := ⟨d.1, by have := c.2; lia⟩
-            have heval := congrFun (congrFun hpq i0) j
-            simp [thetaXBoardOf, j, hdc] at heval
-      | inr s =>
-          exact False.elim (thetaX_rowCut_ne_internalColumnCut hm hn c s hpq)
-  | inr s =>
-      cases q with
-      | inl c =>
-          exact False.elim (thetaX_rowCut_ne_internalColumnCut hm hn c s hpq.symm)
-      | inr t =>
-          congr 1
-          apply Fin.ext
-          by_contra hne
-          rcases lt_or_gt_of_ne hne with hst | hts
-          · let i : Fin m := ⟨s.1 + 1, by have := s.2; lia⟩
-            let j0 : Fin n := ⟨0, by lia⟩
-            have heval := congrFun (congrFun hpq i) j0
-            have hti : ¬ t.1 + 1 ≤ i.1 := by simp only [i]; lia
-            simp [thetaXBoardOf, i, hti] at heval
-          · let i : Fin m := ⟨t.1 + 1, by have := t.2; lia⟩
-            let j0 : Fin n := ⟨0, by lia⟩
-            have heval := congrFun (congrFun hpq i) j0
-            have hsi : ¬ s.1 + 1 ≤ i.1 := by simp only [i]; lia
-            simp [thetaXBoardOf, i, hsi] at heval
+  rcases p with c | s <;> rcases q with d | t
+  · refine congrArg _ (Fin.ext (by_contra fun hne ↦ ?_))
+    exact (lt_or_gt_of_ne hne).elim (fun h ↦ hc c d h hpq) fun h ↦ hc d c h hpq.symm
+  · exact (thetaX_rowCut_ne_internalColumnCut hm hn c t hpq).elim
+  · exact (thetaX_rowCut_ne_internalColumnCut hm hn d s hpq.symm).elim
+  · refine congrArg _ (Fin.ext (by_contra fun hne ↦ ?_))
+    exact (lt_or_gt_of_ne hne).elim (fun h ↦ hr s t h hpq) fun h ↦ hr t s h hpq.symm
 
 /-- For `m, n ≥ 2`, the canonical row-cut-or-column-cut parametrization contains exactly
 `m + n` distinct boards. -/

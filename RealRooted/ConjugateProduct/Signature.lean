@@ -227,41 +227,28 @@ private theorem sum_real_root_sign {p : ℝ[X]} (hp : p ≠ 0) (g : ℝ[X]) :
       (SignType.sign ((p.complexRoots.count z : ℝ) * (g.eval₂ Complex.ofRealHom z).re) : ℤ)) =
       ∑ r ∈ p.roots.toFinset, (SignType.sign (g.eval r) : ℤ) := by
   classical
-  have hmap : p.map Complex.ofRealHom ≠ 0 :=
-    map_ne_zero hp
-  apply Finset.sum_bij (fun z _ => z.re)
+  have hreal {z : ℂ} (hz : z.im = 0) : ((z.re : ℝ) : ℂ) = z :=
+    Complex.conj_eq_iff_re.mp (Complex.conj_eq_iff_im.mpr hz)
+  have hroot (r : ℝ) : (r : ℂ) ∈ p.complexRoots.toFinset ↔ r ∈ p.roots.toFinset := by
+    rw [Multiset.mem_toFinset, Multiset.mem_toFinset, mem_roots hp]
+    change (r : ℂ) ∈ (p.map Complex.ofRealHom).roots ↔ _
+    rw [mem_roots (map_ne_zero hp), IsRoot, IsRoot, show (r : ℂ) = Complex.ofRealHom r from rfl,
+      eval_map, eval₂_at_apply]
+    exact map_eq_zero _
+  refine Finset.sum_nbij' (fun z ↦ z.re) (fun r ↦ (r : ℂ)) ?_ ?_ ?_ ?_ ?_
   · intro z hz
     obtain ⟨hz, hz0⟩ := Finset.mem_filter.mp hz
-    have hzreal : (z.re : ℂ) = z := (Complex.conj_eq_iff_re.mp
-      (Complex.conj_eq_iff_im.mpr hz0))
-    apply Multiset.mem_toFinset.mpr
-    apply (mem_roots hp).mpr
-    apply Complex.ofReal_injective
-    have hzroot := (mem_roots hmap).mp (Multiset.mem_toFinset.mp hz)
-    rw [IsRoot, eval_map, ← hzreal] at hzroot
-    change p.eval₂ Complex.ofRealHom (Complex.ofRealHom z.re) = 0 at hzroot
-    rwa [eval₂_at_apply] at hzroot
-  · intro z hz w hw he
-    apply Complex.ext he
-    exact (Finset.mem_filter.mp hz).2.trans (Finset.mem_filter.mp hw).2.symm
-  · intro r hr
-    refine ⟨(r : ℂ), Finset.mem_filter.mpr ⟨?_, Complex.ofReal_im r⟩, Complex.ofReal_re r⟩
-    apply Multiset.mem_toFinset.mpr
-    apply (mem_roots hmap).mpr
-    change (p.map Complex.ofRealHom).eval (Complex.ofRealHom r) = 0
-    rw [eval_map, eval₂_at_apply, (mem_roots hp).mp (Multiset.mem_toFinset.mp hr), map_zero]
+    exact (hroot _).mp (hreal hz0 ▸ hz)
+  · exact fun r hr ↦ Finset.mem_filter.mpr ⟨(hroot r).mpr hr, Complex.ofReal_im r⟩
+  · exact fun z hz ↦ hreal (Finset.mem_filter.mp hz).2
+  · exact fun r _ ↦ Complex.ofReal_re r
   · intro z hz
     obtain ⟨hz, hz0⟩ := Finset.mem_filter.mp hz
-    have hzreal : (z.re : ℂ) = z := (Complex.conj_eq_iff_re.mp
-      (Complex.conj_eq_iff_im.mpr hz0))
-    have hcount : 0 < (p.complexRoots.count z : ℝ) := by
+    obtain ⟨r, rfl⟩ : ∃ r : ℝ, (r : ℂ) = z := ⟨z.re, hreal hz0⟩
+    have hcount : 0 < (p.complexRoots.count (r : ℂ) : ℝ) := by
       exact_mod_cast Multiset.count_pos.mpr (Multiset.mem_toFinset.mp hz)
-    have hval : (g.eval₂ Complex.ofRealHom z).re = g.eval z.re := by
-      rw [← hzreal]
-      change (g.eval₂ Complex.ofRealHom (Complex.ofRealHom z.re)).re = _
-      rw [eval₂_at_apply]
-      rfl
-    rw [hval, sign_mul, sign_pos hcount, one_mul]
+    rw [show g.eval₂ Complex.ofRealHom (r : ℂ) = ((g.eval r : ℝ) : ℂ) from eval₂_at_apply _ r,
+      Complex.ofReal_re, Complex.ofReal_re, sign_mul, sign_pos hcount, one_mul]
 
 /-- The weighted Hermite matrix signature is the sum of the weight signs over
 the distinct real roots. Repeated roots are allowed. -/

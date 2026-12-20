@@ -775,39 +775,26 @@ private theorem weightedQ_eq_sum (ν₀ ν₁ ν₂ : ℝ) {n : ℕ} (r : Fin n 
       ∑ J ∈ (Finset.univ : Finset (Finset (Fin n))).filter (fun J ↦ J.card ≤ 2),
         Polynomial.C (localWeightQ ν₀ ν₁ ν₂ J.card * rootDeletionWeight r J) *
           rootDeletionPoly r J := by
-  have hsplit :
-      (Finset.univ : Finset (Finset (Fin n))).filter (fun J ↦ J.card ≤ 2) =
-        ((Finset.univ : Finset (Fin n)).powersetCard 0 ∪
-          (Finset.univ : Finset (Fin n)).powersetCard 1) ∪
-          (Finset.univ : Finset (Fin n)).powersetCard 2 := by
+  have hk (k : ℕ) : ∑ J ∈ (Finset.univ : Finset (Fin n)).powersetCard k,
+      Polynomial.C (localWeightQ ν₀ ν₁ ν₂ J.card * rootDeletionWeight r J) *
+        rootDeletionPoly r J =
+      Polynomial.C (localWeightQ ν₀ ν₁ ν₂ k) * rootDeletionSum r k := by
+    rw [rootDeletionSum_def, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun J hJ ↦ ?_
+    rw [(Finset.mem_powersetCard.mp hJ).2, map_mul, mul_assoc]
+  have hsplit : (Finset.univ : Finset (Finset (Fin n))).filter (fun J ↦ J.card ≤ 2) =
+      ((Finset.univ : Finset (Fin n)).powersetCard 0 ∪
+        (Finset.univ : Finset (Fin n)).powersetCard 1) ∪
+        (Finset.univ : Finset (Fin n)).powersetCard 2 := by
     ext J
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
       Finset.mem_powersetCard, Finset.subset_univ]
     lia
-  have hdisj01 : Disjoint ((Finset.univ : Finset (Fin n)).powersetCard 0)
-      ((Finset.univ : Finset (Fin n)).powersetCard 1) :=
-    Finset.disjoint_left.mpr fun J h0 h1 ↦ by
-      have := (Finset.mem_powersetCard.mp h0).2; have := (Finset.mem_powersetCard.mp h1).2; lia
-  have hdisj012 : Disjoint
-      ((Finset.univ : Finset (Fin n)).powersetCard 0 ∪
-        (Finset.univ : Finset (Fin n)).powersetCard 1)
-      ((Finset.univ : Finset (Fin n)).powersetCard 2) :=
-    Finset.disjoint_left.mpr fun J h01 h2 ↦ by
-      have := (Finset.mem_powersetCard.mp h2).2
-      rcases Finset.mem_union.mp h01 with h0 | h1
-      · have := (Finset.mem_powersetCard.mp h0).2; lia
-      · have := (Finset.mem_powersetCard.mp h1).2; lia
-  rw [hsplit, Finset.sum_union hdisj012, Finset.sum_union hdisj01]
-  congr 1
-  · congr 1
-    · rw [Finset.powersetCard_zero, Finset.sum_singleton]
-      simp [rootDeletionWeight_empty]
-    · rw [rootDeletionSum_def, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun J hJ ↦ ?_
-      simp [(Finset.mem_powersetCard.mp hJ).2, map_mul, mul_assoc]
-  · rw [rootDeletionSum_def, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun J hJ ↦ ?_
-    simp [(Finset.mem_powersetCard.mp hJ).2, map_mul, mul_assoc]
+  rw [hsplit, Finset.sum_union (Finset.disjoint_union_left.2
+    ⟨Finset.disjoint_powersetCard_of_ne (by lia) _ _,
+      Finset.disjoint_powersetCard_of_ne (by lia) _ _⟩),
+    Finset.sum_union (Finset.disjoint_powersetCard_of_ne (by lia) _ _), hk, hk, hk]
+  simp [localWeightQ]
 
 private theorem coeffMinor_pair_cauchy_binet {n : ℕ} (r : Fin n → ℝ)
     {I J : Finset (Fin n)} (hI : I.card ≤ 1) (hJ : J.card ≤ 2) (K : Fin 3 → ℕ) :

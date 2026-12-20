@@ -213,46 +213,31 @@ private lemma derivative_rootDeletionPoly {n : ℕ} (r : Fin n → R) (I : Finse
   ext k
   simp [Finset.mem_erase, Finset.mem_compl]
 
-private lemma sum_powersetCard_insert {M : Type*} [AddCommMonoid M] {n : ℕ}
+private theorem sum_powersetCard_insert {M : Type*} [AddCommMonoid M] {n : ℕ}
     (j : ℕ) (F : Finset (Fin n) → M) :
     ∑ I ∈ (Finset.univ : Finset (Fin n)).powersetCard j, ∑ i ∈ Iᶜ, F (insert i I) =
       (j + 1) • ∑ J ∈ (Finset.univ : Finset (Fin n)).powersetCard (j + 1), F J := by
-  have hlhs : ∑ I ∈ (Finset.univ : Finset (Fin n)).powersetCard j, ∑ i ∈ Iᶜ, F (insert i I) =
-      ∑ p ∈ ((Finset.univ : Finset (Fin n)).powersetCard j).sigma (fun I ↦ Iᶜ),
-        F (insert p.2 p.1) := by
-    rw [Finset.sum_sigma']
   have hrhs : (j + 1) • ∑ J ∈ (Finset.univ : Finset (Fin n)).powersetCard (j + 1), F J =
-      ∑ q ∈ ((Finset.univ : Finset (Fin n)).powersetCard (j + 1)).sigma (fun J ↦ J), F q.1 := by
-    rw [Finset.sum_sigma, Finset.smul_sum]
+      ∑ J ∈ (Finset.univ : Finset (Fin n)).powersetCard (j + 1), ∑ _i ∈ J, F J := by
+    rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun J hJ ↦ ?_
-    have hcard : J.card = j + 1 := (Finset.mem_powersetCard.mp hJ).2
-    dsimp only
-    rw [Finset.sum_const, hcard]
-  rw [hlhs, hrhs]
-  refine Finset.sum_bij (fun p _ ↦ ⟨insert p.2 p.1, p.2⟩) ?_ ?_ ?_ (fun _ _ ↦ rfl)
-  · intro p hp
+    rw [Finset.sum_const, (Finset.mem_powersetCard.mp hJ).2]
+  rw [hrhs, Finset.sum_sigma', Finset.sum_sigma']
+  refine Finset.sum_nbij' (fun p ↦ ⟨insert p.2 p.1, p.2⟩) (fun q ↦ ⟨q.1.erase q.2, q.2⟩)
+    ?_ ?_ ?_ ?_ fun _ _ ↦ rfl
+  · rintro ⟨I, i⟩ h
     simp only [Finset.mem_sigma, Finset.mem_powersetCard, Finset.subset_univ, true_and,
-      Finset.mem_compl] at hp ⊢
-    exact ⟨by rw [Finset.card_insert_of_notMem hp.2, hp.1], Finset.mem_insert_self p.2 p.1⟩
-  · intro p₁ hp₁ p₂ hp₂ heq
+      Finset.mem_compl] at h ⊢
+    exact ⟨by rw [Finset.card_insert_of_notMem h.2, h.1], Finset.mem_insert_self i I⟩
+  · rintro ⟨J, i⟩ h
     simp only [Finset.mem_sigma, Finset.mem_powersetCard, Finset.subset_univ, true_and,
-      Finset.mem_compl] at hp₁ hp₂
-    cases p₁ with | mk I₁ i₁ =>
-    cases p₂ with | mk I₂ i₂ =>
-    simp only [Sigma.mk.inj_iff, heq_eq_eq] at heq
-    rcases heq with ⟨hins, rfl⟩
-    have hI : I₁ = I₂ := by
-      have := congr_arg (fun s : Finset (Fin n) ↦ s.erase i₁) hins
-      simpa [Finset.erase_insert hp₁.2, Finset.erase_insert hp₂.2] using this
-    subst hI
-    rfl
-  · intro q hq
-    simp only [Finset.mem_sigma, Finset.mem_powersetCard, Finset.subset_univ, true_and] at hq
-    refine ⟨⟨q.1.erase q.2, q.2⟩, ?_, ?_⟩
-    · simp only [Finset.mem_sigma, Finset.mem_powersetCard, Finset.subset_univ, true_and,
-        Finset.mem_compl, Finset.mem_erase, not_and]
-      exact ⟨by rw [Finset.card_erase_of_mem hq.2, hq.1]; lia, fun h _ ↦ h rfl⟩
-    · simp [Finset.insert_erase hq.2]
+      Finset.mem_compl] at h ⊢
+    exact ⟨by rw [Finset.card_erase_of_mem h.2, h.1]; rfl, Finset.notMem_erase i J⟩
+  · rintro ⟨I, i⟩ h
+    simp only [Finset.mem_sigma, Finset.mem_compl] at h
+    simp [Finset.erase_insert h.2]
+  · rintro ⟨J, i⟩ h
+    simp [Finset.insert_erase (Finset.mem_sigma.mp h).2]
 
 /-- Fisk's iterated root-deletion differential recurrence over any commutative ring `R`: for all
 `j : ℕ`,
