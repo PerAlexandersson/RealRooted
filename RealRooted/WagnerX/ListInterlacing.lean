@@ -91,35 +91,14 @@ lemma listInterlaces_orderedInsert :
   | [], [r], hlen, hint, a => by
       by_cases har : a ≤ r
       · simp [ListInterlaces, har]
-      · have hra : r ≤ a := le_of_not_ge har
-        simp [ListInterlaces, har, hra]
+      · simp [ListInterlaces, har, le_of_not_ge har]
   | s :: ss, r₁ :: r₂ :: rs, hlen, hint, a => by
       obtain ⟨hr₁s, hsr₂, htail⟩ := hint
-      by_cases har₁ : a ≤ r₁
-      · have has : a ≤ s := le_trans har₁ hr₁s
-        rw [List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁,
-          List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := ss) has]
-        exact ⟨le_rfl, har₁, ⟨hr₁s, hsr₂, htail⟩⟩
-      · by_cases has : a ≤ s
-        · have har₂ : a ≤ r₂ := le_trans has hsr₂
-          rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁,
-            List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := rs) har₂]
-          exact ⟨le_of_not_ge har₁, le_rfl, has, hsr₂, htail⟩
-        · by_cases har₂ : a ≤ r₂
-          · have htail_ge : ∀ b ∈ ss, a ≤ b :=
-              fun b hb => le_trans har₂ (listInterlaces_all_ge ss rs r₂ htail b hb)
-            rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-              List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := rs) har₂,
-              orderedInsert_eq_cons_of_forall_le htail_ge]
-            exact ⟨hr₁s, le_of_not_ge has, le_rfl, har₂, htail⟩
-          · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := rs) har₂]
-            exact ⟨hr₁s, hsr₂, by
-              simpa [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := rs) har₂] using
-                listInterlaces_orderedInsert (by simp_all) htail a⟩
+      have ih := listInterlaces_orderedInsert (by simpa using hlen) htail a
+      have h1 : a ≤ r₁ → a ≤ s := fun h => h.trans hr₁s
+      have h2 : a ≤ s → a ≤ r₂ := fun h => h.trans hsr₂
+      by_cases har₁ : a ≤ r₁ <;> by_cases has : a ≤ s <;> by_cases har₂ : a ≤ r₂ <;>
+        simp_all [List.orderedInsert, ListInterlaces, le_of_lt, not_le_of_gt]
   | [], _ :: _ :: _, hlen, _, _ => by simp at hlen
   | _ :: _, [], hlen, _, _ => by simp at hlen
   | _ :: _, [_], hlen, _, _ => by simp at hlen

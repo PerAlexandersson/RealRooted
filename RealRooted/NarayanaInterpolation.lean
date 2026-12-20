@@ -254,40 +254,18 @@ private theorem narayanaInterpolationGammaCoeff_eq_factorial
       (n.factorial : ℝ) /
         ((j.factorial : ℝ) * (n - 2 * j).factorial *
           (ascPochhammer ℝ j).eval (θ + 1)) := by
-  have hα : 0 < θ + 1 := by linarith
-  have hjn : j ≤ n := by lia
-  have hjrest : j ≤ n - j := by lia
-  have hpoch : (ascPochhammer ℝ j).eval (θ + 1) ≠ 0 :=
-    (ascPochhammer_pos j (θ + 1) hα).ne'
-  have hchoose : Ring.choose (θ + j) j ≠ 0 := by
-    intro h
-    have heq := factorial_mul_ring_choose_eq_ascPochhammer θ j
-    rw [h, mul_zero] at heq
-    exact hpoch heq.symm
-  have hden := factorial_mul_ring_choose_eq_ascPochhammer θ j
-  have hfirst := Nat.choose_mul_factorial_mul_factorial hjn
-  have hsecond := Nat.choose_mul_factorial_mul_factorial hjrest
-  rw [show n - j - j = n - 2 * j by lia] at hsecond
-  have hnat :
-      (Nat.choose n j * Nat.choose (n - j) j) *
-          (j.factorial * j.factorial * (n - 2 * j).factorial) = n.factorial := by
-    calc
-      (Nat.choose n j * Nat.choose (n - j) j) *
-            (j.factorial * j.factorial * (n - 2 * j).factorial) =
-          Nat.choose n j * j.factorial *
-            (Nat.choose (n - j) j * j.factorial *
-              (n - 2 * j).factorial) := by ring
-      _ = Nat.choose n j * j.factorial * (n - j).factorial := by rw [hsecond]
-      _ = n.factorial := hfirst
-  have hnatR :
-      ((Nat.choose n j * Nat.choose (n - j) j : ℕ) : ℝ) *
-          ((j.factorial : ℝ) * j.factorial * (n - 2 * j).factorial) =
-        n.factorial := by
-    exact_mod_cast hnat
+  have hP := factorial_mul_ring_choose_eq_ascPochhammer θ j
+  have hpoch := (ascPochhammer_pos j (θ + 1) (by linarith)).ne'
+  have hc : Ring.choose (θ + j) j ≠ 0 := fun h => hpoch (by rw [← hP, h, mul_zero])
+  have h1 : (n.choose j : ℝ) * j.factorial * (n - j).factorial = n.factorial := by
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by lia : j ≤ n)
+  have h2 : ((n - j).choose j : ℝ) * j.factorial * (n - 2 * j).factorial = (n - j).factorial := by
+    rw [← show n - j - j = n - 2 * j by lia]
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by lia : j ≤ n - j)
   unfold narayanaInterpolationGammaCoeff
-  rw [← hden]
-  field_simp [hchoose, hpoch]
-  simpa [pow_two, mul_assoc] using hnatR
+  rw [div_eq_div_iff hc (mul_ne_zero (by positivity) hpoch), ← hP]
+  push_cast
+  linear_combination (Ring.choose (θ + j) j) * ((n.choose j : ℝ) * j.factorial * h2 + h1)
 
 /-- Zeng's gamma expansion for the continuous Narayana interpolation. -/
 theorem narayanaInterpolation_eq_sum_gamma {θ : ℝ} (hθ : -1 < θ) (n : ℕ) :

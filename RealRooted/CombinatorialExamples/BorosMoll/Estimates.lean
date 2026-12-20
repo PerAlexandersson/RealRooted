@@ -453,13 +453,15 @@ private theorem large_lower (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1)
   have := (mul_nonneg_iff_of_pos_left (mul_pos hm0 hlam0)).1 (by rw [hE]; exact hQ)
   linarith
 
-private lemma large_step (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1) (hnn : 0 ≤ nn)
+private theorem large_step (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1) (hnn : 0 ≤ nn)
     (hm : 1 ≤ m - 1) (hmn : m ≤ nn + 1)
     (hE : r ^ 2 ≤ Ef nn m u r d) :
     Ef nn (m - 1) u (r + ((m-1) * u / m * d - ((nn + 3) * (1 - u)) / m * r))
       ((m-1) * u / m * d - ((nn + 3) * (1 - u)) / m * r) ≤ Ef nn m u r d := by
   have hm0 : 0 < m := by linarith
+  have hm0 : 0 < m := by linarith
   have hq : 0 < 1 - u := by linarith
+  have hk : (nn + 1) / (4 * (nn + 3) * m) ≤ 1 := by rw [div_le_one (by positivity)]; nlinarith
   have hid : Ef nn (m - 1) u (r + ((m-1)*u/m*d - ((nn + 3) * (1 - u))/m*r))
       ((m-1)*u/m*d - ((nn + 3) * (1 - u))/m*r) =
       u * Ef nn m u r d - (nn + 1) * u / (((nn + 3) * (1 - u)) * m) * d *
@@ -468,31 +470,17 @@ private lemma large_step (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1) (hnn : 0
     have : m - 1 ≠ 0 := by linarith
     field_simp
     ring
+  have key : 0 ≤ (1 - u) * r ^ 2 + (nn + 1) * u / (((nn + 3) * (1 - u)) * m) * d *
+      ((1 - u) * r + u * d) := by
+    have e : (1 - u) * r ^ 2 + (nn + 1) * u / (((nn + 3) * (1 - u)) * m) * d *
+        ((1 - u) * r + u * d) = (nn + 1) / (4 * (nn + 3) * (1 - u) * m) *
+        (2 * u * d + (1 - u) * r) ^ 2 + (1 - (nn + 1) / (4 * (nn + 3) * m)) * (1 - u) * r ^ 2 := by
+      field_simp
+      ring
+    rw [e]
+    exact add_nonneg (by positivity) (mul_nonneg (mul_nonneg (sub_nonneg.2 hk) hq.le) (sq_nonneg r))
   rw [hid]
-  have hdq : -( (1 - u) ^ 2 * r ^ 2 / (4 * u)) ≤ d * ((1 - u) * r + u * d) := by
-    have e : d * ((1 - u) * r + u * d) - (-( (1 - u) ^ 2 * r ^ 2 / (4 * u))) =
-        (2 * u * d + (1 - u) * r) ^ 2 / (4 * u) := by
-      field_simp; ring
-    have : 0 ≤ (2 * u * d + (1 - u) * r) ^ 2 / (4 * u) := by positivity
-    linarith
-  have hc : 0 < (nn + 1) * u / (((nn + 3) * (1 - u)) * m) := by positivity
-  have h1 : -((nn + 1) * u / (((nn + 3) * (1 - u)) * m) * d * ((1 - u) * r + u * d)) ≤
-      (nn + 1) * u / (((nn + 3) * (1 - u)) * m) * ((1 - u) ^ 2 * r ^ 2 / (4 * u)) := by
-    have := mul_le_mul_of_nonneg_left hdq hc.le
-    linarith
-  have h2 : (nn + 1) * u / (((nn + 3) * (1 - u)) * m) * ((1 - u) ^ 2 * r ^ 2 / (4 * u)) =
-      ((nn + 1) / (4 * (nn + 3) * m)) * (1 - u) * r ^ 2 := by
-    field_simp
-  have h3 : (nn + 1) / (4 * (nn + 3) * m) ≤ 1 := by rw [div_le_one (by positivity)]; nlinarith
-  have hE0 : 0 ≤ Ef nn m u r d := (sq_nonneg r).trans hE
-  have h4 : ((nn + 1) / (4 * (nn + 3) * m)) * (1 - u) * r ^ 2 ≤ (1 - u) * Ef nn m u r d := by
-    have h5 : 0 ≤ (nn + 1) / (4 * (nn + 3) * m) := by positivity
-    calc ((nn + 1) / (4 * (nn + 3) * m)) * (1 - u) * r ^ 2
-        ≤ 1 * (1 - u) * r ^ 2 := by
-          apply mul_le_mul_of_nonneg_right _ (sq_nonneg r)
-          exact mul_le_mul_of_nonneg_right h3 hq.le
-      _ ≤ (1 - u) * Ef nn m u r d := by nlinarith
-  nlinarith
+  nlinarith [mul_le_mul_of_nonneg_left hE hq.le]
 
 /-- Large `λ`: if `1 < λ ≤ n - k + 1`, then `R k ^ 2 ≤ u`. -/
 private theorem energy_large {n : ℕ} {u : ℝ} {R : ℕ → ℝ} (h : RRec n u R)

@@ -548,38 +548,26 @@ theorem onePointTransformed_strictInterl_succ_of_cross (g : ℕ)
   have hpos := onePointTransformed_hasPosLeadingCoeff
   induction m with
   | zero =>
-    refine ⟨StrictInterl.of_natDegree_eq_zero_left (by simp) (by simp)
-      (hpos _ 1).ne_zero (natDegree_onePointTransformed _ 1).le, fun x hx => ?_⟩
-    simp at hx
+    exact ⟨StrictInterl.of_natDegree_eq_zero_left (by simp) (by simp)
+      (hpos _ 1).ne_zero (natDegree_onePointTransformed _ 1).le, by simp⟩
   | succ m ih =>
     obtain ⟨hcons, hno⟩ := ih
-    obtain ⟨hcr, hnocr⟩ := hcross (m + 1)
     have hsign (r : ℝ) (hr : (J (g + 1) (m + 1)).IsRoot r) :
         (J (g + 1) (m + 2)).eval r * (J (g + 1) (m + 1)).derivative.eval r < 0 := by
-      have h1 := hcons.eval_mul_derivative_pos_of_right_root_of_no_common (hpos _ _) (hpos _ _)
-        hno hr
-      have h2 := hcr.eval_mul_derivative_neg_of_left_root_of_no_common (hpos _ _) (hpos _ _)
-        hnocr hr
       have hrec := congrArg (eval r) (onePointTransformed_succ_add_two g m)
       simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X, hr.eq_zero, mul_zero,
         zero_sub] at hrec
-      have hm : (0 : ℝ) < (m : ℝ) + 4 := by positivity
-      refine neg_of_mul_neg_right (a := (m : ℝ) + 4) ?_ hm.le
-      have h3 : 0 < ((m : ℝ) + 1) *
-          ((J (g + 1) m).eval r * (J (g + 1) (m + 1)).derivative.eval r) :=
-        mul_pos (by positivity) h1
-      have h4 : ((m : ℝ) + 4) * ((m : ℝ) + 3) ^ 2 *
-          ((J g (m + 2)).eval r * (J (g + 1) (m + 1)).derivative.eval r) < 0 :=
-        mul_neg_of_pos_of_neg (by positivity) h2
-      linear_combination (J (g + 1) (m + 1)).derivative.eval r * hrec + h3 + h4
-    refine ⟨strictInterl_of_eval_mul_derivative_neg hcons.2.1.2 (hpos _ _) (hpos _ _)
-      (by rw [natDegree_onePointTransformed]; lia)
-      (by rw [natDegree_onePointTransformed, natDegree_onePointTransformed]; lia)
-      (by rw [natDegree_onePointTransformed, natDegree_onePointTransformed]) hsign,
-      fun r hr hr' => ?_⟩
-    have := hsign r hr
-    rw [hr'.eq_zero, zero_mul] at this
-    exact lt_irrefl 0 this
+      refine neg_of_mul_neg_right (a := (m : ℝ) + 4) ?_ (by positivity)
+      linear_combination (J (g + 1) (m + 1)).derivative.eval r * hrec +
+        mul_pos (Nat.cast_add_one_pos m) (hcons.eval_mul_derivative_pos_of_right_root_of_no_common
+          (hpos _ _) (hpos _ _) hno hr) +
+        mul_neg_of_pos_of_neg (by positivity : (0 : ℝ) < (m + 4) * (m + 3) ^ 2)
+          ((hcross (m + 1)).1.eval_mul_derivative_neg_of_left_root_of_no_common
+            (hpos _ _) (hpos _ _) (hcross (m + 1)).2 hr)
+    exact ⟨strictInterl_of_eval_mul_derivative_neg hcons.2.1.2 (hpos _ _) (hpos _ _)
+      (by simp [natDegree_onePointTransformed]) (by simp [natDegree_onePointTransformed])
+      (by simp [natDegree_onePointTransformed]) hsign,
+      fun r hr hr' => by simpa [hr'.eq_zero] using hsign r hr⟩
 
 /-! ### The weighted cross-genus Wronskian -/
 

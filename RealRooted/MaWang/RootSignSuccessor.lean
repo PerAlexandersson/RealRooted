@@ -533,28 +533,17 @@ theorem normalizedDerivativeLag_rootSign
       HasSimpleRoots F ∧ (∀ r ∈ F.roots, r < 0) ∧
       ∀ k ≤ F.natDegree, 0 < F.coeff k := by
   intro F
-  change (normalizedLagPoly f g a b c d).coeff (m + 1) = _ ∧
-    (normalizedLagPoly f g a b c d).natDegree =
-      (if (normalizedLagPoly f g a b c d).coeff (m + 1) = 0 then m else m + 1) ∧ _
-  have hsimple := HasSimpleRoots.of_roots_nodup hf_pos.ne_zero hf_nodup
   have hg_degree : g.natDegree ≤ m := hf_degree ▸ hgf.natDegree_le
-  have hg_top_nonneg : 0 ≤ g.coeff m := by
-    by_cases hgm : g.natDegree = m
-    · simpa [leadingCoeff, hgm] using hg_pos.le
-    · rw [coeff_eq_zero_of_natDegree_lt]
-      exact lt_of_le_of_ne hg_degree hgm
-  have htop_formula := coeff_normalizedLagPoly_succ (a := a) (b := b) (c := c) (d := d)
-    hf_degree hg_degree
-  have htop_nonneg : 0 ≤ (normalizedLagPoly f g a b c d).coeff (m + 1) := by
-    rw [htop_formula]
-    exact mul_nonneg (inv_pos.mpr (sub_pos.mpr ha)).le <| add_nonneg
-      (mul_nonneg (sub_nonneg.mpr hb) hf_pos.le) (mul_nonneg hd hg_top_nonneg)
-  refine ⟨htop_formula, ?_⟩
-  exact rootSign_of_strict_sign_of_coeff_nonneg hf_splits hf_pos hf_degree hf_nodup hf_neg
+  have htop := coeff_normalizedLagPoly_succ (a := a) (b := b) (c := c) (d := d) hf_degree hg_degree
+  refine ⟨htop, rootSign_of_strict_sign_of_coeff_nonneg hf_splits hf_pos hf_degree hf_nodup hf_neg
     (natDegree_normalizedLagPoly_le hf_degree hg_degree)
     (eval_zero_normalizedLagPoly_pos hf_zero hg_zero ha)
-    (fun r hr ↦ eval_mul_derivative_normalizedLagPoly_neg hsimple hf_pos hf_neg hgf hg_pos
-      hc hd ha hr) htop_nonneg
+    (fun r hr ↦ eval_mul_derivative_normalizedLagPoly_neg
+      (.of_roots_nodup hf_pos.ne_zero hf_nodup) hf_pos hf_neg hgf hg_pos hc hd ha hr)
+    (htop ▸ mul_nonneg (inv_pos.2 (sub_pos.2 ha)).le (add_nonneg
+      (mul_nonneg (sub_nonneg.2 hb) hf_pos.le) (mul_nonneg hd (hg_degree.lt_or_eq.elim
+        (by simp [coeff_eq_zero_of_natDegree_lt ·]) fun h => by
+          simpa [leadingCoeff, h] using hg_pos.le))))⟩
 
 end RealRooted
 

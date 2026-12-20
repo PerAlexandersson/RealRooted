@@ -87,25 +87,11 @@ private theorem listAlternates_of_drop_bounds :
       | nil => cases ts <;> simp_all [ListAlternates, ListInterlaces]
       | cons s₂ ss' =>
           have ht_le_s₂ : t ≤ s₂ := by
-            obtain ⟨u, hu_mem, hu_le⟩ := hexists [] rfl
-            have ht_le_u : t ≤ u := by simpa using hts.head!_le hu_mem
-            grind
-          have hge' :
-              ∀ (pre : List ℝ) {s' : ℝ} {rest : List ℝ},
-                s₂ :: ss' = pre ++ s' :: rest →
-                ∀ u ∈ (t :: ts).drop (pre.length + 1), s' ≤ u := by
-            grind
-          have hexists' :
-              ∀ (pre : List ℝ) {s₁ s₂' : ℝ} {rest : List ℝ},
-                s₂ :: ss' = pre ++ s₁ :: s₂' :: rest →
-                ∃ u, u ∈ (t :: ts).drop (pre.length + 1) ∧ u ≤ s₂' := by
-            intro pre s₁ s₂' rest hEq
-            have hEq' : s :: s₂ :: ss' = (s :: pre) ++ s₁ :: s₂' :: rest := by
-              simp [List.cons_append, hEq]
-            simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
-              hexists (s :: pre) hEq'
-          exact ⟨hs_le_t, listInterlaces_of_drop_bounds
-            (List.pairwise_cons.mp hss).2 hts (by simp_all) (by simp_all) hge' hexists'⟩
+            obtain ⟨u, hu, hle⟩ := hexists [] rfl
+            exact (by simpa using hts.head!_le hu : t ≤ u).trans hle
+          exact ⟨hs_le_t, listInterlaces_of_drop_bounds (List.pairwise_cons.mp hss).2 hts
+            (by simp_all) (by simp_all) (by grind) fun pre _ _ _ hEq => by
+              simpa [Nat.add_comm] using hexists (s :: pre) (congrArg (s :: ·) hEq)⟩
 
 /-- If a sorted list has at most `k` entries strictly below `s`, then every entry
 in the `drop k` tail is `≥ s`. This is the count-to-tail bridge needed to feed
