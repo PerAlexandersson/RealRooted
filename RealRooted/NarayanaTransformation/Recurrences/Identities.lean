@@ -386,37 +386,25 @@ theorem coeff_narayanaPolynomial_pure_rec (m n k : ℕ) (hk : 2 ≤ k) :
           ((narayanaPolynomial m n).coeff k -
             2 * (narayanaPolynomial m n).coeff (k - 1) +
             (narayanaPolynomial m n).coeff (k - 2)) := by
-  rcases le_or_gt k n with hkn | hnk
-  · have hkn₁ : k ≤ n + 1 := by lia
-    have hkn₂ : k ≤ n + 2 := by lia
-    have hk₁n : k - 1 ≤ n := by lia
-    have hk₂n : k - 2 ≤ n := by lia
-    have hk₁n₁ : k - 1 ≤ n + 1 := by lia
-    rw [coeff_narayanaPolynomial_of_le hkn₂, coeff_narayanaPolynomial_of_le hkn₁,
-      coeff_narayanaPolynomial_of_le hk₁n₁, coeff_narayanaPolynomial_of_le hkn,
-      coeff_narayanaPolynomial_of_le hk₁n, coeff_narayanaPolynomial_of_le hk₂n]
+  rcases (by lia : k ≤ n ∨ k = n + 1 ∨ k = n + 2 ∨ n + 2 < k) with hkn | rfl | rfl | hnk
+  · rw [coeff_narayanaPolynomial_of_le (by lia : k ≤ n + 2),
+      coeff_narayanaPolynomial_of_le (by lia : k ≤ n + 1),
+      coeff_narayanaPolynomial_of_le (by lia : k - 1 ≤ n + 1),
+      coeff_narayanaPolynomial_of_le hkn, coeff_narayanaPolynomial_of_le (by lia : k - 1 ≤ n),
+      coeff_narayanaPolynomial_of_le (by lia : k - 2 ≤ n)]
     exact narayanaTransformCoeff_pure_rec m n k hk hkn
-  · rcases eq_or_lt_of_le (by lia : n + 1 ≤ k) with rfl | hk
-    · exact coeff_narayanaPolynomial_pure_rec_boundary m n (by lia)
-    · rcases eq_or_lt_of_le (by lia : n + 2 ≤ k) with rfl | hk
-      · change _ = _ * (_ + (narayanaPolynomial m (n + 1)).coeff (n + 1)) -
-          _ * (_ - 2 * (narayanaPolynomial m n).coeff (n + 1) + (narayanaPolynomial m n).coeff n)
-        rw [coeff_narayanaPolynomial_of_le le_rfl,
-          narayanaTransformCoeff_self,
-          coeff_narayanaPolynomial_of_lt (Nat.lt_succ_self (n + 1)),
-          coeff_narayanaPolynomial_of_le le_rfl,
-          coeff_narayanaPolynomial_of_lt (Nat.lt_succ_of_lt (Nat.lt_succ_self n)),
-          coeff_narayanaPolynomial_of_lt (Nat.lt_succ_self n),
-          coeff_narayanaPolynomial_of_le le_rfl]
-        rw [narayanaTransformCoeff_self, narayanaTransformCoeff_self]
-        ring
-      · rw [coeff_narayanaPolynomial_of_lt hk,
-          coeff_narayanaPolynomial_of_lt (by lia : n + 1 < k),
-          coeff_narayanaPolynomial_of_lt (by lia : n + 1 < k - 1),
-          coeff_narayanaPolynomial_of_lt (by lia : n < k),
-          coeff_narayanaPolynomial_of_lt (by lia : n < k - 1),
-          coeff_narayanaPolynomial_of_lt (by lia : n < k - 2)]
-        simp
+  · exact coeff_narayanaPolynomial_pure_rec_boundary m n (by lia)
+  · change _ = _ * (_ + (narayanaPolynomial m (n + 1)).coeff (n + 1)) -
+      _ * (_ - 2 * (narayanaPolynomial m n).coeff (n + 1) + (narayanaPolynomial m n).coeff n)
+    rw [coeff_narayanaPolynomial_of_le le_rfl, narayanaTransformCoeff_self,
+      coeff_narayanaPolynomial_of_lt (Nat.lt_succ_self (n + 1)),
+      coeff_narayanaPolynomial_of_le le_rfl,
+      coeff_narayanaPolynomial_of_lt (Nat.lt_succ_of_lt (Nat.lt_succ_self n)),
+      coeff_narayanaPolynomial_of_lt (Nat.lt_succ_self n), coeff_narayanaPolynomial_of_le le_rfl,
+      narayanaTransformCoeff_self, narayanaTransformCoeff_self]
+    ring
+  · simp [coeff_narayanaPolynomial_of_lt, show n + 1 < k - 1 by lia, show n < k - 2 by lia,
+      show n + 1 < k by lia, show n < k by lia, show n < k - 1 by lia, hnk]
 
 theorem narayanaPolynomial_pure_rec (m n : ℕ) :
     C ((n : ℝ) + 2 * m + 2) * narayanaPolynomial m (n + 2) =

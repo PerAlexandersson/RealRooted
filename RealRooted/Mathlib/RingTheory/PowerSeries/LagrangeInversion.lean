@@ -43,45 +43,30 @@ variable {A : Type*} [CommRing A]
 private lemma hasSubst_X_mul (ρ : A⟦X⟧) : HasSubst (X * ρ) :=
   HasSubst.of_constantCoeff_zero' (by simp)
 
-private lemma coeff_pred_X_mul_pow_mul_derivative [IsDomain A] [CharZero A] (ρ φ : A⟦X⟧)
+private theorem coeff_pred_X_mul_pow_mul_derivative [IsDomain A] [CharZero A] (ρ φ : A⟦X⟧)
     (h : ρ * φ = 1) (i n : ℕ) (hi : i < n) :
     coeff (n - 1) ((X * ρ) ^ i * d⁄dX (X * ρ) * φ ^ n) = if i = n - 1 then 1 else 0 := by
   obtain ⟨j, rfl⟩ : ∃ j, n = i + j + 1 := ⟨n - i - 1, by lia⟩
-  have hd : d⁄dX (X * ρ) = ρ + X * d⁄dX ρ := by
-    rw [Derivation.leibniz, derivative_X, smul_eq_mul, smul_eq_mul]
-    ring
+  have h2 : d⁄dX ρ * φ ^ 2 = - d⁄dX φ := by
+    have := congrArg (fun f : A⟦X⟧ => d⁄dX f) h
+    rw [Derivation.leibniz, Derivation.map_one_eq_zero, smul_eq_mul, smul_eq_mul] at this
+    linear_combination φ * this - d⁄dX φ * h
   have e1 : (X * ρ) ^ i * d⁄dX (X * ρ) * φ ^ (i + j + 1) =
       X ^ i * (φ ^ j + X * d⁄dX ρ * φ ^ (j + 1)) := by
-    rw [hd]
+    rw [Derivation.leibniz, derivative_X, smul_eq_mul, smul_eq_mul]
     calc _ = X ^ i * (ρ * φ) ^ i * (ρ * φ * φ ^ j + X * d⁄dX ρ * φ ^ (j + 1)) := by ring
     _ = _ := by rw [h]; ring
   rw [e1, coeff_X_pow_mul', ite_eq_left (by lia), show i + j + 1 - 1 - i = j by lia]
   rcases j with _ | j
   · simp
-  · rw [ite_eq_right (by lia)]
-    have hρ' : d⁄dX ρ * φ = - (ρ * d⁄dX φ) := by
-      have := congrArg (fun f : A⟦X⟧ => d⁄dX f) h
-      rw [Derivation.leibniz, Derivation.map_one_eq_zero, smul_eq_mul, smul_eq_mul] at this
-      linear_combination this
-    have e2 : X * d⁄dX ρ * φ ^ (j + 1 + 1) = - (X * (d⁄dX φ * φ ^ j)) := by
-      calc _ = X * (d⁄dX ρ * φ) * φ ^ (j + 1) := by ring
-      _ = - (X * (d⁄dX φ * φ ^ j) * (ρ * φ)) := by rw [hρ']; ring
-      _ = _ := by rw [h, mul_one]
-    rw [e2, map_add, map_neg]
-    rw [show (coeff (j + 1)) (X * (d⁄dX φ * φ ^ j)) = coeff j (d⁄dX φ * φ ^ j) by
-      rw [coeff_succ_X_mul]]
+  · rw [ite_eq_right (by lia), show X * d⁄dX ρ * φ ^ (j + 1 + 1) = - (X * (d⁄dX φ * φ ^ j)) by
+      linear_combination X * φ ^ j * h2, map_add, map_neg, coeff_succ_X_mul]
+    have hj : ((j : A) + 1) ≠ 0 := by exact_mod_cast j.succ_ne_zero
     have e3 := coeff_derivative (φ ^ (j + 1)) j
-    rw [derivative_pow] at e3
-    rw [show ((↑(j + 1) : A⟦X⟧) * φ ^ (j + 1 - 1) * d⁄dX φ) =
-        C ((j : A) + 1) * (d⁄dX φ * φ ^ j) by
-      rw [show j + 1 - 1 = j by lia, show ((↑(j + 1) : A⟦X⟧)) = C ((j : A) + 1) by simp]
-      ring, coeff_C_mul] at e3
-    have hj : ((j : A) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero j
-    have : coeff j (d⁄dX φ * φ ^ j) = coeff (j + 1) (φ ^ (j + 1)) := by
-      apply mul_left_cancel₀ hj
-      rw [e3]
-      ring
-    rw [this]
+    rw [Derivation.leibniz_pow, Nat.add_sub_cancel, map_nsmul, smul_eq_mul, nsmul_eq_mul] at e3
+    push_cast at e3
+    rw [mul_left_cancel₀ hj (show ((j : A) + 1) * coeff j (d⁄dX φ * φ ^ j) =
+      ((j : A) + 1) * coeff (j + 1) (φ ^ (j + 1)) by rw [mul_comm (d⁄dX φ), e3, mul_comm])]
     ring
 
 private lemma coeff_derivative_subst_X_mul_mul_pow [IsDomain A] [CharZero A]

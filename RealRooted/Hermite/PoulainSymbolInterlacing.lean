@@ -94,39 +94,26 @@ theorem eq_zero_pair_or_stablePencil_applyAsDifferentialOperator
         (applyAsDifferentialOperator q t) := by
   by_cases ht0 : t = 0
   · simp [ht0]
-  let m : ℕ := max p.natDegree q.natDegree
-  have hp : p.natDegree < m + 1 := by dsimp [m]; lia
-  have hq : q.natDegree < m + 1 := by dsimp [m]; lia
+  obtain ⟨m, hp, hq⟩ : ∃ m, p.natDegree < m + 1 ∧ q.natDegree < m + 1 :=
+    ⟨max p.natDegree q.natDegree, by lia, by lia⟩
   let a : Fin (m + 1) → MvPolynomial (Fin 2) ℂ := fun j =>
-    MvPolynomial.C (q.coeff j : ℂ) -
-      MvPolynomial.X 1 * MvPolynomial.C (p.coeff j : ℂ)
+    MvPolynomial.C (q.coeff j : ℂ) - MvPolynomial.X 1 * MvPolynomial.C (p.coeff j : ℂ)
   have heval (f : ℝ[X]) (hf : f.natDegree < m + 1) (u : ℂ) :
-      ∑ j : Fin (m + 1), (f.coeff j : ℂ) * (-u) ^ j.val =
-        (complexify f).eval (-u) := by
-    rw [Fin.sum_univ_eq_sum_range
-      (fun j => (f.coeff j : ℂ) * (-u) ^ j) (m + 1)]
-    simpa [complexify, eval_map] using
-      (eval₂_eq_sum_range' Complex.ofRealHom hf (-u)).symm
+      ∑ j : Fin (m + 1), (f.coeff j : ℂ) * (-u) ^ j.val = (complexify f).eval (-u) := by
+    rw [Fin.sum_univ_eq_sum_range (fun j => (f.coeff j : ℂ) * (-u) ^ j) (m + 1)]
+    simpa [complexify, eval_map] using (eval₂_eq_sum_range' Complex.ofRealHom hf (-u)).symm
   have hW : MvUpperHalfPlaneStable (BorceaBranden.signedWeylSymbol m a) := by
     intro z hz
-    have hs := signed_symbol_ne_zero h (hz none) (hz (some 1))
-    convert hs using 1
-    simp only [BorceaBranden.signedWeylSymbol, map_sum, MvPolynomial.eval_mul,
-      MvPolynomial.eval_rename, MvPolynomial.eval_C, MvPolynomial.eval_pow,
-      MvPolynomial.eval_X, a, MvPolynomial.eval_sub, Function.comp_apply]
-    simp only [← mul_pow, ← neg_eq_neg_one_mul, sub_mul,
-      Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum]
-    rw [heval q hq, heval p hp]
-  have htStable : MvUpperHalfPlaneStable ((complexify t).toMvPolynomial (0 : Fin 2)) := by
-    intro z hz
+    convert signed_symbol_ne_zero h (hz none) (hz (some 1)) using 1
+    rw [BorceaBranden.signedWeylSymbol, map_sum, ← heval q hq, ← heval p hp, Finset.mul_sum,
+      ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun j _ => by simp [a, sub_mul, mul_assoc, ← mul_pow]
+  have hout := MvUpperHalfPlaneStable.finiteOrderWeylOperator 0 m a hW fun z hz => by
     rw [MvPolynomial.eval_toMvPolynomial]
     exact RealRooted.isUpperHalfPlaneStable_complexify_of_splits ht ht0 (z 0) (hz 0)
-  have hout := MvUpperHalfPlaneStable.finiteOrderWeylOperator 0 m a hW htStable
   rw [show a = _ from rfl, weylOperator_eq_bivariatePencil p q t m hp hq] at hout
-  rcases hout.eq_zero_pair_or_stablePencil with hzero | hstable
-  · exact Or.inl ⟨neg_eq_zero.mp hzero.2, hzero.1⟩
-  · right
-    simpa using hstable.swap_neg.neg_neg
+  exact hout.eq_zero_pair_or_stablePencil.imp (fun hz => ⟨neg_eq_zero.mp hz.2, hz.1⟩)
+    (by simpa using ·.swap_neg.neg_neg)
 
 /-- A nonzero constant term in the symbol preserves the input degree. -/
 theorem natDegree_applyAsDifferentialOperator_of_coeff_zero_ne_zero

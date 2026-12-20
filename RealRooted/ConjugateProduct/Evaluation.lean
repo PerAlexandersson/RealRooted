@@ -76,39 +76,25 @@ theorem conjugateNodeEvaluation_surjective (s : Finset ℂ) {n : ℕ}
   classical
   intro v
   let value : ℂ → ℂ := fun z =>
-    if hz : z ∈ s then
-      if hzero : z.im = 0 then (v.1 ⟨z, Finset.mem_filter.mpr ⟨hz, hzero⟩⟩ : ℂ)
-      else if hpos : 0 < z.im then v.2 ⟨z, Finset.mem_filter.mpr ⟨hz, hpos⟩⟩
-      else conj (v.2 ⟨conj z, Finset.mem_filter.mpr ⟨hc z hz,
-        by
-          simp only [Complex.conj_im]
-          exact neg_pos.mpr (lt_of_le_of_ne (le_of_not_gt hpos) hzero)⟩⟩)
-    else 0
+    if h : z ∈ s.filter fun z => 0 < z.im then v.2 ⟨z, h⟩
+    else if h : conj z ∈ s.filter fun z => 0 < z.im then conj (v.2 ⟨conj z, h⟩)
+    else if h : z ∈ s.filter fun z => z.im = 0 then (v.1 ⟨z, h⟩ : ℂ) else 0
   let q := Lagrange.interpolate s id value
   have hdeg : q.natDegree < n := by
     by_cases hq : q = 0
     · simpa only [hq, natDegree_zero] using hn
-    · apply (natDegree_lt_iff_degree_lt hq).mpr
-      exact (Lagrange.degree_interpolate_lt _ (Set.injOn_id _)).trans_le
-        (by exact_mod_cast hs)
+    · exact (natDegree_lt_iff_degree_lt hq).mpr
+        ((Lagrange.degree_interpolate_lt _ (Set.injOn_id _)).trans_le (by exact_mod_cast hs))
   have heval (z : ℂ) (hz : z ∈ s) : q.eval z = value z :=
     Lagrange.eval_interpolate_at_node value (Set.injOn_id _) hz
-  refine ⟨fun i => (q.coeff i).re, ?_⟩
-  apply Prod.ext
-  · funext z
-    have hz := (Finset.mem_filter.mp z.property).1
-    have hz0 := (Finset.mem_filter.mp z.property).2
-    have hzconj : conj (z : ℂ) = (z : ℂ) := Complex.conj_eq_iff_im.mpr hz0
+  refine ⟨fun i => (q.coeff i).re, Prod.ext ?_ ?_⟩ <;> funext z
+  · obtain ⟨hz, hz0⟩ := Finset.mem_filter.mp z.property
     change (∑ i : Fin n, ((q.coeff i).re : ℂ) * (z : ℂ) ^ i.val).re = v.1 z
-    rw [sum_re_coeff_mul_pow hdeg, hzconj, heval _ hz]
+    rw [sum_re_coeff_mul_pow hdeg, Complex.conj_eq_iff_im.mpr hz0, heval _ hz]
     simp [value, hz, hz0]
-  · funext z
-    have hz := (Finset.mem_filter.mp z.property).1
-    have hzpos := (Finset.mem_filter.mp z.property).2
-    have hz0 : (z : ℂ).im ≠ 0 := hzpos.ne'
-    have hzconj := hc _ hz
+  · obtain ⟨hz, hzpos⟩ := Finset.mem_filter.mp z.property
     change (∑ i : Fin n, ((q.coeff i).re : ℂ) * (z : ℂ) ^ i.val) = v.2 z
-    rw [sum_re_coeff_mul_pow hdeg, heval _ hz, heval _ hzconj]
-    simp [value, hz, hz0, hzpos, hzconj, not_lt_of_ge hzpos.le]
+    rw [sum_re_coeff_mul_pow hdeg, heval _ hz, heval _ (hc _ hz)]
+    simp [value, hz, hzpos, hc _ hz, not_lt_of_ge hzpos.le]
 
 end Polynomial

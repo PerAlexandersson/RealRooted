@@ -86,42 +86,23 @@ theorem esym_le_topProd_mul (x : ℕ → K) (hpos : ∀ i, 0 < x i) {n j : ℕ}
     (hjn : j ≤ n) :
     esym x n j ≤ topProd x j * (∏ i ∈ range j, (1 + x (j - 1) / x i))
       * ∏ l ∈ Ico j n, (1 + x l / x (j - 1)) := by
-  set c : K := x (j - 1) with hc
+  set c : K := x (j - 1)
   have hcpos : 0 < c := hpos _
   have hkey := esym_mul_pow_le x (fun i => (hpos i).le) (n := n) (j := j)
     (t := 1 / c) (by positivity)
-  rw [show ∏ i ∈ range n, (1 + x i * (1 / c)) =
-      (∏ i ∈ range j, (1 + x i * (1 / c))) * ∏ l ∈ Ico j n, (1 + x l * (1 / c)) by
-        rw [← Finset.prod_union]
-        · congr 1
-          rw [Finset.range_eq_Ico, Finset.range_eq_Ico, ← Finset.Ico_union_Ico_eq_Ico
-            (Nat.zero_le j) hjn]
-        · rw [Finset.range_eq_Ico]
-          exact Finset.Ico_disjoint_Ico_consecutive 0 j n] at hkey
-  have hhead : (∏ i ∈ range j, (1 + x i * (1 / c))) * c ^ j
+  rw [← Finset.prod_range_mul_prod_Ico _ hjn, div_pow, one_pow, mul_one_div,
+    div_le_iff₀ (by positivity)] at hkey
+  simp only [mul_one_div] at hkey
+  have hhead : (∏ i ∈ range j, (1 + x i / c)) * c ^ j
       = topProd x j * ∏ i ∈ range j, (1 + c / x i) := by
-    rw [show (c : K) ^ j = ∏ _i ∈ range j, c by
-      rw [Finset.prod_const, card_range]]
-    rw [← Finset.prod_mul_distrib, topProd, ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl (fun i _ => ?_)
-    have hxi : x i ≠ 0 := ne_of_gt (hpos i)
+    rw [topProd, ← Finset.prod_mul_distrib, show c ^ j = ∏ _i ∈ range j, c by simp,
+      ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun i _ => ?_
+    have := (hpos i).ne'
     field_simp
     ring
-  have hcj : (0 : K) < c ^ j := by positivity
-  rw [div_pow, one_pow, mul_one_div, div_le_iff₀ hcj] at hkey
-  calc
-    esym x n j
-        ≤ ((∏ i ∈ range j, (1 + x i * (1 / c)))
-            * ∏ l ∈ Ico j n, (1 + x l * (1 / c))) * c ^ j := hkey
-    _ = ((∏ i ∈ range j, (1 + x i * (1 / c))) * c ^ j)
-          * ∏ l ∈ Ico j n, (1 + x l * (1 / c)) := by ring
-    _ = (topProd x j * ∏ i ∈ range j, (1 + c / x i))
-          * ∏ l ∈ Ico j n, (1 + x l / c) := by
-        rw [hhead]
-        congr 1
-        exact Finset.prod_congr rfl (fun l _ => by rw [mul_one_div])
-    _ = topProd x j * (∏ i ∈ range j, (1 + c / x i))
-          * ∏ l ∈ Ico j n, (1 + x l / c) := by ring
+  refine hkey.trans (le_of_eq ?_)
+  rw [mul_right_comm, hhead]
 
 /-- A product of positive additive factors is bounded by the exponential of
 their additive corrections. -/

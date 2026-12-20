@@ -215,42 +215,30 @@ lemma eig_expand (n : ℕ) : ∀ m : ℕ, m ≤ n → ∀ F : ℝ[X], F.natDegre
     F.eval 0 = 0 → F.eval 1 = 0 → ∃ a : ℕ → ℝ,
       F = ∑ d ∈ Finset.Icc 2 m, a d • eigPoly n d ∧ a m = F.coeff m := by
   intro m
-  induction m with
-  | zero =>
-    intro _ F hF h0 h1
-    have : F = 0 := eq_zero_of_natDegree_le_one_of_eval F (by lia) h0 h1
-    exact ⟨0, by simp [this], by simp [this]⟩
-  | succ m ih =>
-    intro hmn F hF h0 h1
-    by_cases hm : m = 0
-    · subst hm
-      have : F = 0 := eq_zero_of_natDegree_le_one_of_eval F hF h0 h1
-      exact ⟨0, by simp [this], by simp [this]⟩
-    obtain ⟨hmon, hdeg, -⟩ := eigPoly_spec n (m + 1) (by lia) hmn
-    set c := F.coeff (m + 1) with hc
-    set F' := F - c • eigPoly n (m + 1) with hF'
-    have hF'd : F'.natDegree ≤ m := by
-      rw [natDegree_le_iff_coeff_eq_zero]
-      intro k hk
-      rw [hF', coeff_sub, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
-      rcases Nat.lt_or_ge (m + 1) k with h | h
-      · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hF h),
-          coeff_eq_zero_of_natDegree_lt (by lia)]
-        simp
-      · obtain rfl : k = m + 1 := by lia
-        rw [eigPoly_coeff_self n (m + 1) (by lia) hmn]
-        ring
-    have hF'0 : F'.eval 0 = 0 := by simp [hF', h0, eigPoly_eval_zero n (m + 1) (by lia) hmn]
-    have hF'1 : F'.eval 1 = 0 := by simp [hF', h1, eigPoly_eval_one n (m + 1) (by lia) hmn]
-    obtain ⟨a', ha', -⟩ := ih (by lia) F' hF'd hF'0 hF'1
-    refine ⟨Function.update a' (m + 1) c, ?_, by simp⟩
-    rw [Finset.sum_Icc_succ_top (by lia), Function.update_self]
-    have : ∑ d ∈ Finset.Icc 2 m, Function.update a' (m + 1) c d • eigPoly n d =
-        ∑ d ∈ Finset.Icc 2 m, a' d • eigPoly n d := by
-      refine Finset.sum_congr rfl fun d hd => ?_
-      rw [Function.update_of_ne (by simp at hd; lia)]
-    rw [this, ← ha', hF']
-    abel
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+  intro hmn F hF h0 h1
+  by_cases hm : m ≤ 1
+  · obtain rfl := eq_zero_of_natDegree_le_one_of_eval F (hF.trans hm) h0 h1
+    exact ⟨0, by simp, by simp⟩
+  obtain ⟨m, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
+  obtain ⟨-, hdeg, -⟩ := eigPoly_spec n (m + 1) (by lia) hmn
+  set c := F.coeff (m + 1) with hc
+  set F' := F - c • eigPoly n (m + 1) with hF'
+  have hF'd : F'.natDegree ≤ m := by
+    refine natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_
+    rw [hF', coeff_sub, AddMonoidAlgebra.coeff_smul_apply]
+    obtain rfl | h : k = m + 1 ∨ m + 1 < k := by lia
+    · simp [hc, eigPoly_coeff_self n _ (by lia) hmn]
+    · simp [coeff_eq_zero_of_natDegree_lt, hF.trans_lt h, hdeg.trans_lt h]
+  have hF'0 : F'.eval 0 = 0 := by simp [hF', h0, eigPoly_eval_zero n (m + 1) (by lia) hmn]
+  have hF'1 : F'.eval 1 = 0 := by simp [hF', h1, eigPoly_eval_one n (m + 1) (by lia) hmn]
+  obtain ⟨a', ha', -⟩ := ih m (by lia) (by lia) F' hF'd hF'0 hF'1
+  refine ⟨Function.update a' (m + 1) c, ?_, by simp⟩
+  rw [Finset.sum_Icc_succ_top (by lia), Function.update_self,
+    Finset.sum_congr rfl fun d hd => by rw [Function.update_of_ne (by simp at hd; lia)],
+    ← ha', hF']
+  abel
 
 /-- A monic polynomial with as many distinct roots as its degree is the product of the
 corresponding linear factors. -/

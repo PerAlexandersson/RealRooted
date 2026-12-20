@@ -86,41 +86,29 @@ private theorem charpoly_pseudoSimilar_of_range
     (Q : Matrix (Fin N) (Fin H.rank) 𝕜) (hQ : Qᴴ * Q = 1)
     (hrange : LinearMap.range Q.toEuclideanLin = LinearMap.range H.toEuclideanLin) :
     (pseudoSimilar H A).charpoly = X ^ (K - H.rank) * (Qᴴ * A * Q).charpoly := by
-  let G : Matrix (Fin K) (Fin N) 𝕜 :=
-    toEuclideanLin.symm H.toEuclideanLin.moorePenroseInverse
+  let G : Matrix (Fin K) (Fin N) 𝕜 := toEuclideanLin.symm H.toEuclideanLin.moorePenroseInverse
   obtain ⟨hHGH, hHG⟩ := moorePenroseMatrix_projection H
   have hQQH : Q * Qᴴ * H = H := by
-    apply toEuclideanLin.injective
-    apply LinearMap.ext
-    intro x
+    refine toEuclideanLin.injective (LinearMap.ext fun x => ?_)
     obtain ⟨y, hy⟩ := LinearMap.mem_range.mp
       (hrange.symm ▸ LinearMap.mem_range_self H.toEuclideanLin x)
-    simp only [toLpLin_mul_same, LinearMap.comp_apply]
-    rw [← hy]
-    change (Q.toEuclideanLin ∘ₗ Qᴴ.toEuclideanLin ∘ₗ Q.toEuclideanLin) y = _
-    have hleft : Qᴴ.toEuclideanLin ∘ₗ Q.toEuclideanLin = LinearMap.id := by
-      rw [← toLpLin_mul_same, hQ, toLpLin_one]
-    rw [hleft, LinearMap.comp_id]
+    have hleft := congrArg (fun M => M.toEuclideanLin y) hQ
+    simp only [toLpLin_mul_same, LinearMap.comp_apply, toLpLin_one, LinearMap.id_apply] at hleft ⊢
+    rw [← hy, hleft]
   have hHGQ : H * G * Q = Q := by
-    apply toEuclideanLin.injective
-    apply LinearMap.ext
-    intro x
+    refine toEuclideanLin.injective (LinearMap.ext fun x => ?_)
     obtain ⟨y, hy⟩ := LinearMap.mem_range.mp
       (hrange ▸ LinearMap.mem_range_self Q.toEuclideanLin x)
-    simp only [toLpLin_mul_same, LinearMap.comp_apply]
-    rw [← hy]
     have heq := congrArg (fun M => M.toEuclideanLin y) hHGH
-    simpa only [toLpLin_mul_same, LinearMap.comp_apply] using heq
-  have hQHG : Qᴴ * (H * G) = Qᴴ := by
-    have h := congrArg conjTranspose hHGQ
-    rwa [conjTranspose_mul, hHG.eq] at h
+    simpa only [toLpLin_mul_same, LinearMap.comp_apply, ← hy] using heq
+  have hQHG : Qᴴ * H * G = Qᴴ := by
+    rw [Matrix.mul_assoc, ← hHG.eq, ← conjTranspose_mul]
+    exact congrArg conjTranspose hHGQ
   have hfactor : pseudoSimilar H A = (G * A * Q) * (Qᴴ * H) := by
     change G * A * H = _
-    conv_lhs => rw [← hQQH]
-    simp only [Matrix.mul_assoc]
+    rw [Matrix.mul_assoc (G * A) Q, ← Matrix.mul_assoc Q, hQQH]
   rw [hfactor, charpoly_mul_comm_of_le _ _ (by simpa using H.rank_le_card_width)]
-  have hcore : Qᴴ * H * G * A * Q = Qᴴ * A * Q := by rw [Matrix.mul_assoc Qᴴ H G, hQHG]
-  simp only [Fintype.card_fin, ← Matrix.mul_assoc, hcore]
+  simp only [Fintype.card_fin, ← Matrix.mul_assoc, hQHG]
 
 /-- The characteristic polynomial of any pseudo-similarity has a structural
 zero factor and a rank-sized compression factor. Hermiticity is not required. -/

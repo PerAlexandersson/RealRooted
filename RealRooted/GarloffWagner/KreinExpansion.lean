@@ -333,35 +333,13 @@ theorem StrictInterl.divFactorialShift {f g : ℝ[X]} (hfg : StrictInterl f g) (
   have hsg : sg ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hg0)
   have hfg_scaled : StrictInterl (C sf * f) (C sg * g) :=
     StrictInterl.C_mul_right (StrictInterl.C_mul_left hfg hsf) hsg
-  have hsf_pos : HasPosLeadingCoeff (C sf * f) :=
-    hasPosLeadingCoeff_C_inv_leadingCoeff_mul hf0
-  have hsg_pos : HasPosLeadingCoeff (C sg * g) :=
-    hasPosLeadingCoeff_C_inv_leadingCoeff_mul hg0
-  rcases StrictInterl.exists_kreinSummandExpansion (f := C sf * f) (g := C sg * g)
-      hfg_scaled hsf_pos hsg_pos with
-    ⟨l, hf, hnonneg, hsummand, hex⟩
-  -- Inside this declaration, the bare name `divFactorialShift` refers to the
-  -- theorem itself, so the operator is written with its full name.
-  have hscaled :
-      StrictInterl (RealRooted.divFactorialShift k (C sf * f))
-        (RealRooted.divFactorialShift k (C sg * g)) :=
-    divFactorialShift_strictInterl_of_kreinSummandExpansion hf hfg_scaled.2.1.1 hfg_scaled.2.1.2
-      hsg_pos hnonneg hsummand hex
-  have hscaled' : StrictInterl (C sf * RealRooted.divFactorialShift k f)
-      (C sg * RealRooted.divFactorialShift k g) := by
-    simpa [divFactorialShift_C_mul] using hscaled
-  have hleft :
-      StrictInterl (RealRooted.divFactorialShift k f)
-        (C sg * RealRooted.divFactorialShift k g) := by
-    have htmp := StrictInterl.C_mul_left hscaled' (inv_ne_zero hsf)
-    have hscale : C sf⁻¹ * (C sf * RealRooted.divFactorialShift k f) =
-        RealRooted.divFactorialShift k f := by
-      rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hsf, C_1, one_mul]
-    simpa [hscale] using htmp
-  have hright := StrictInterl.C_mul_right hleft (inv_ne_zero hsg)
-  have hscale : C sg⁻¹ * (C sg * RealRooted.divFactorialShift k g) =
-      RealRooted.divFactorialShift k g := by
-    rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hsg, C_1, one_mul]
-  simpa [hscale] using hright
+  have hsg_pos : HasPosLeadingCoeff (C sg * g) := hasPosLeadingCoeff_C_inv_leadingCoeff_mul hg0
+  obtain ⟨l, hf, hnonneg, hsummand, hex⟩ := StrictInterl.exists_kreinSummandExpansion
+    hfg_scaled (hasPosLeadingCoeff_C_inv_leadingCoeff_mul hf0) hsg_pos
+  have h := divFactorialShift_strictInterl_of_kreinSummandExpansion (k := k) hf
+    hfg_scaled.2.1.1 hfg_scaled.2.1.2 hsg_pos hnonneg hsummand hex
+  simp only [divFactorialShift_C_mul] at h
+  simpa [← mul_assoc, ← C_mul, hsf, hsg] using
+    (h.C_mul_left (inv_ne_zero hsf)).C_mul_right (inv_ne_zero hsg)
 
 end RealRooted

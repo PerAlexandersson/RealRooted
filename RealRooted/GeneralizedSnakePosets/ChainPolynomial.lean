@@ -135,34 +135,21 @@ theorem chainPolynomial_eq_erase_add [DecidableEq α] {r : α → α → Prop} (
     ext P
     simp only [Finset.mem_filter, Finset.mem_powerset, Finset.subset_erase]
     tauto
-  · refine Finset.sum_nbij' (fun S => S.erase c) (fun T => insert c T) ?_ ?_ ?_ ?_ ?_
+  · refine Finset.sum_nbij' (fun S => S.erase c) (fun T => insert c T) ?_ ?_
+      (fun S hS => Finset.insert_erase (Finset.mem_filter.mp hS).2) ?_ fun S hS => ?_
     · intro S hS
-      obtain ⟨hS, hcS⟩ := Finset.mem_filter.mp hS
-      obtain ⟨hSD, hS⟩ := mem_chains.mp hS
-      refine mem_chains.mpr ⟨?_, hS.mono (Finset.erase_subset _ _)⟩
-      intro d hd
-      obtain ⟨hdc, hdS⟩ := Finset.mem_erase.mp hd
-      exact mem_comparableWith.mpr ⟨hSD hdS, hS d hdS c hcS hdc⟩
+      simp only [Finset.mem_filter, Finset.mem_powerset, Finset.subset_iff, mem_comparableWith,
+        IsRelChain] at hS ⊢
+      grind
     · intro T hT
-      obtain ⟨hTD, hT⟩ := mem_chains.mp hT
-      refine Finset.mem_filter.mpr ⟨mem_chains.mpr ⟨?_, ?_⟩, Finset.mem_insert_self _ _⟩
-      · exact Finset.insert_subset hc fun d hd => (mem_comparableWith.mp (hTD hd)).1
-      · intro a ha b hb hab
-        rcases Finset.mem_insert.mp ha with ha' | ha' <;>
-          rcases Finset.mem_insert.mp hb with hb' | hb'
-        · exact absurd (ha'.trans hb'.symm) hab
-        · rw [ha']
-          exact (mem_comparableWith.mp (hTD hb')).2.symm
-        · rw [hb']
-          exact (mem_comparableWith.mp (hTD ha')).2
-        · exact hT a ha' b hb' hab
-    · exact fun S hS => Finset.insert_erase (Finset.mem_filter.mp hS).2
+      simp only [Finset.mem_filter, Finset.mem_powerset, Finset.subset_iff, mem_comparableWith,
+        IsRelChain] at hT ⊢
+      grind
     · intro T hT
-      have hcT : c ∉ T := fun h =>
-        (mem_comparableWith.mp ((mem_chains.mp hT).1 h)).2.elim (hirr c) (hirr c)
-      exact Finset.erase_insert hcT
-    · intro S hS
-      rw [← pow_succ', Finset.card_erase_add_one (Finset.mem_filter.mp hS).2]
+      simp only [Finset.mem_filter, Finset.mem_powerset, Finset.subset_iff, mem_comparableWith,
+        IsRelChain] at hT
+      grind
+    · rw [← pow_succ', Finset.card_erase_add_one (Finset.mem_filter.mp hS).2]
 
 /-- **Expansion along an antichain.** If no two elements of `Q ⊆ D` are
 related, every chain meets `Q` at most once. -/
