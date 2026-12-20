@@ -600,45 +600,21 @@ theorem degreeOf_pderiv_binaryRunHomogenizedSource_source_one_le
     (MvPolynomial.pderiv (Sum.inr 0)
       (binaryRunHomogenizedSource n p t)).degreeOf (Sum.inr 1) ≤ n := by
   rw [pderiv_binaryRunHomogenizedSource_eq_sum]
-  refine (MvPolynomial.degreeOf_sum_le (Sum.inr 1) (Finset.range (n + 2))
-    (fun m =>
-      MvPolynomial.C ((m : ℂ) * (scalePolynomial t p).coeff m) *
-        (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 0)) ^ (m - 1) *
-          (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 1)) ^
-            (n + 1 - m))).trans ?_
-  apply Finset.sup_le; intro m _hm
-  by_cases hm0 : m = 0
-  · subst m
-    simp
-  · let A : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ :=
-      MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 0)
-    let B : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ :=
-      MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 1)
-    change (MvPolynomial.C
-        ((m : ℂ) * (scalePolynomial t p).coeff m) * A ^ (m - 1) *
-          B ^ (n + 1 - m)).degreeOf (Sum.inr 1) ≤ n
-    have hfirst : A.degreeOf (Sum.inr 1) ≤ 0 :=
-      (MvPolynomial.degreeOf_add_le _ _ _).trans (by
-        simp [MvPolynomial.degreeOf_X])
-    have hsecond : B.degreeOf (Sum.inr 1) ≤ 1 :=
-      (MvPolynomial.degreeOf_add_le _ _ _).trans (by
-        simp [MvPolynomial.degreeOf_X])
-    calc
-      _ ≤ (MvPolynomial.C
-          ((m : ℂ) * (scalePolynomial t p).coeff m) *
-            A ^ (m - 1)).degreeOf (Sum.inr 1) +
-          (B ^ (n + 1 - m)).degreeOf (Sum.inr 1) :=
-        MvPolynomial.degreeOf_mul_le _ _ _
-      _ ≤ (0 + 0) + (n + 1 - m) := Nat.add_le_add
-        ((MvPolynomial.degreeOf_mul_le _ _ _).trans <|
-          Nat.add_le_add (le_of_eq (MvPolynomial.degreeOf_C _ _))
-            ((MvPolynomial.degreeOf_pow_le _ _ _).trans <| by
-              simpa using Nat.mul_le_mul_left (m - 1) hfirst))
-        ((MvPolynomial.degreeOf_pow_le _ _ _).trans <| by
-          simpa using Nat.mul_le_mul_left (n + 1 - m) hsecond)
-      _ ≤ n := by
-        have hmpos : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr hm0
-        lia
+  refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun m _ => ?_)
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp
+  · refine (MvPolynomial.degreeOf_mul_le _ _ _).trans ?_
+    refine (add_le_add ((MvPolynomial.degreeOf_C_mul_le _ _ _).trans
+      (MvPolynomial.degreeOf_pow_le _ _ _)) (MvPolynomial.degreeOf_pow_le _ _ _)).trans ?_
+    have hfirst : (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 0) :
+        MvPolynomial (Fin 2 ⊕ Fin 2) ℂ).degreeOf (Sum.inr 1) ≤ 0 :=
+      (MvPolynomial.degreeOf_add_le _ _ _).trans (by simp [MvPolynomial.degreeOf_X])
+    have hsecond : (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 1) :
+        MvPolynomial (Fin 2 ⊕ Fin 2) ℂ).degreeOf (Sum.inr 1) ≤ 1 :=
+      (MvPolynomial.degreeOf_add_le _ _ _).trans (by simp [MvPolynomial.degreeOf_X])
+    have h1 := Nat.mul_le_mul_left (m - 1) hfirst
+    have h2 := Nat.mul_le_mul_left (n + 1 - m) hsecond
+    lia
 
 /-- Both contracted source variables of the pointing source lie in the
 degree-`n` box required by normalized diagonal contraction. -/

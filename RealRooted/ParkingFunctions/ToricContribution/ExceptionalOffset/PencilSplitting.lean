@@ -98,41 +98,18 @@ theorem exceptionalPencilExteriorDensity_ne_zero_of_lt
     (hxzero : exceptionalPencilExteriorDensity
       m ε γ₁ γ₂ a b x = 0) :
     exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b y ≠ 0 := by
-  let A := a * (exceptionalEulerInverse m ε γ₁).eval 1
-  let B := b * (exceptionalEulerInverse m ε γ₂).eval 1
-  let e := (ε : ℝ) + 1 / 2 - γ₂ - 1
-  let d := γ₂ - γ₁
   have hxpos : 0 < x := lt_trans one_pos hx
-  have hypos : 0 < y := lt_trans hxpos hxy
-  have hd : 0 < d := by
-    dsimp only [d]
-    linarith
-  have hxFactor :
-      exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x =
-        x ^ e * (A * x ^ d + B) := by
-    simpa only [A, B, e, d] using
-      exceptionalPencilExteriorDensity_factor m ε γ₁ γ₂ a b hxpos
-  have hyFactor :
-      exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b y =
-        y ^ e * (A * y ^ d + B) := by
-    simpa only [A, B, e, d] using
-      exceptionalPencilExteriorDensity_factor m ε γ₁ γ₂ a b hypos
-  have hxLinear : A * x ^ d + B = 0 := by
-    rw [hxFactor] at hxzero
-    exact (mul_eq_zero.mp hxzero).resolve_left
-      (Real.rpow_pos_of_pos hxpos e).ne'
+  have key : ∀ z : ℝ, 0 < z → exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b z = 0 →
+      a * (exceptionalEulerInverse m ε γ₁).eval 1 * z ^ (γ₂ - γ₁) +
+        b * (exceptionalEulerInverse m ε γ₂).eval 1 = 0 := fun z hz h => by
+    rw [exceptionalPencilExteriorDensity_factor m ε γ₁ γ₂ a b hz] at h
+    exact (mul_eq_zero.mp h).resolve_left (Real.rpow_pos_of_pos hz _).ne'
   intro hyzero
-  have hyLinear : A * y ^ d + B = 0 := by
-    rw [hyFactor] at hyzero
-    exact (mul_eq_zero.mp hyzero).resolve_left
-      (Real.rpow_pos_of_pos hypos e).ne'
-  have hA : A ≠ 0 := left_ne_zero_of_mul_add_eq_zero hcoeff hxLinear
-  have hpowers : x ^ d = y ^ d := by
-    apply mul_left_cancel₀ hA
-    linarith
-  have hpowlt : x ^ d < y ^ d :=
-    Real.rpow_lt_rpow hxpos.le hxy hd
-  linarith
+  have hxl := key x hxpos hxzero
+  have hyl := key y (hxpos.trans hxy) hyzero
+  have hA := left_ne_zero_of_mul_add_eq_zero hcoeff hxl
+  exact (Real.rpow_lt_rpow hxpos.le hxy (sub_pos.2 hγ)).ne
+    (mul_left_cancel₀ hA (by linarith))
 
 private theorem exceptionalPencilExteriorDensity_crossing_pos
     (m ε : ℕ) {γ₁ γ₂ a b κ x : ℝ}
@@ -560,35 +537,16 @@ private theorem exceptionalPencil_count_false_of_density_ne_zero
           C b * exceptionalEulerInverse m ε γ₂)).natDegree < m)
     (hKNo : ∀ x : ℝ, 1 < x →
       exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x ≠ 0) : False := by
-  let Q := C a * exceptionalEulerInverse m ε γ₁ +
-    C b * exceptionalEulerInverse m ε γ₂
-  let P := interiorRootProduct Q
-  let test : ℝ[X] := P
-  have hInterior :
-      0 < Q.eval 1 *
-        (∫ x : ℝ in 0..1,
-          (Q * test).eval x * x ^ ((ε : ℝ) - 1 / 2)) := by
-    simpa only [test, P, Q, mul_one] using
-      interiorRootProduct_signedIntegral_pos
-        hQ hQOne hα 1 (by simp)
-  have htestDeg : test.natDegree < m := by simpa only [test, P, Q] using hPdeg
+  have hInterior := interiorRootProduct_signedIntegral_pos hQ hQOne hα 1 (by simp)
   have hmoment := exceptionalEulerInverse_pencil_signedMomentIdentity
-    m ε (a := a) (b := b) test hγ₁ hγ₂ htestDeg
-  have hbounds := exceptionalPencil_parameter_bounds hγ₁ hγ₂ htestDeg
-  have hExtInt := integrableOn_mul_exceptionalPencilExteriorDensity
-    m ε (a := a) (b := b) test hbounds.1 hbounds.2
-  have hPpos : ∀ x : ℝ, 1 < x → 0 < P.eval x :=
-    fun _ hx => interiorRootProduct_eval_pos_of_one_le Q hx.le
-  have hExterior :
-      0 < Q.eval 1 *
-        (∫ x in Ioi (1 : ℝ), test.eval x *
-          exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x) := by
-    simpa only [Q, test] using
-      exceptionalPencilExteriorIntegral_pos_of_ne_zero
-        m ε hQOne hKNo hPpos hExtInt
-  have hEq := congrArg (fun z : ℝ => Q.eval 1 * z) hmoment
-  dsimp only [Q] at hEq
-  nlinarith
+    m ε (a := a) (b := b) _ hγ₁ hγ₂ hPdeg
+  have hbounds := exceptionalPencil_parameter_bounds hγ₁ hγ₂ hPdeg
+  have hExterior := exceptionalPencilExteriorIntegral_pos_of_ne_zero m ε hQOne hKNo
+    (fun _ hx => interiorRootProduct_eval_pos_of_one_le _ hx.le)
+    (integrableOn_mul_exceptionalPencilExteriorDensity m ε (a := a) (b := b) _
+      hbounds.1 hbounds.2)
+  rw [mul_one, hmoment, mul_neg] at hInterior
+  linarith
 
 /-- A generic nonzero exceptional pencil member has at least `m - 1` roots,
 counted with multiplicity, in the open unit interval. -/

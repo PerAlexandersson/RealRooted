@@ -140,45 +140,27 @@ lemma evenBinomPolyReal_eval_neg_tan_sq_mul_cos_pow
     (evenBinomPolyReal n).eval (-(Real.tan theta) ^ 2) *
         (Real.cos theta) ^ n =
       Real.cos ((n : ℝ) * theta) := by
-  have hidentity := evenBinom_eval_sq_identity n
-    (Complex.I * (Real.tan theta : ℂ))
-  have hsq :
-      (Complex.I * (Real.tan theta : ℂ)) ^ 2 =
-        ((-(Real.tan theta) ^ 2 : ℝ) : ℂ) := by
+  have hidentity := evenBinom_eval_sq_identity n (Complex.I * (Real.tan theta : ℂ))
+  have hsq : (Complex.I * (Real.tan theta : ℂ)) ^ 2 = ((-(Real.tan theta) ^ 2 : ℝ) : ℂ) := by
     push_cast
     rw [mul_pow]
     simp
-  rw [hsq] at hidentity
-  have hevalcast :
-      ((evenBinomPolyReal n).map (algebraMap ℝ ℂ)).eval
-          ((-(Real.tan theta) ^ 2 : ℝ) : ℂ) =
-        (((evenBinomPolyReal n).eval (-(Real.tan theta) ^ 2) : ℝ) : ℂ) := by
-    exact Polynomial.eval_map_apply (p := evenBinomPolyReal n)
-      (algebraMap ℝ ℂ) (-(Real.tan theta) ^ 2)
-  rw [hevalcast] at hidentity
-  rw [one_add_I_mul_tan_eq theta hcos,
-    one_sub_I_mul_tan_eq theta hcos] at hidentity
-  rw [div_pow, div_pow] at hidentity
-  have hplus := Complex.cos_add_sin_mul_I_pow n (theta : ℂ)
-  have hminus := Complex.cos_add_sin_mul_I_pow n (-(theta : ℂ))
-  have hplus' :
-      ((Real.cos theta : ℂ) + (Real.sin theta : ℂ) * Complex.I) ^ n =
-        (Real.cos ((n : ℝ) * theta) : ℂ) +
-          (Real.sin ((n : ℝ) * theta) : ℂ) * Complex.I := by
-    simpa using hplus
-  have hminus' :
-      ((Real.cos theta : ℂ) - (Real.sin theta : ℂ) * Complex.I) ^ n =
-        (Real.cos ((n : ℝ) * theta) : ℂ) -
-          (Real.sin ((n : ℝ) * theta) : ℂ) * Complex.I := by
-    simpa [Complex.cos_neg, Complex.sin_neg, sub_eq_add_neg] using hminus
-  rw [hplus', hminus'] at hidentity
-  have hcosC : (Real.cos theta : ℂ) ^ n ≠ 0 :=
-    pow_ne_zero _ (Complex.ofReal_ne_zero.mpr hcos)
-  have hcomplex :
-      ((((evenBinomPolyReal n).eval (-(Real.tan theta) ^ 2) : ℝ) : ℂ) *
-          ((Real.cos theta : ℂ) ^ n)) =
-        (Real.cos ((n : ℝ) * theta) : ℂ) := by grind
-  exact_mod_cast hcomplex
+  have hev : ((evenBinomPolyReal n).map (algebraMap ℝ ℂ)).eval
+      ((-(Real.tan theta) ^ 2 : ℝ) : ℂ) =
+        (((evenBinomPolyReal n).eval (-(Real.tan theta) ^ 2) : ℝ) : ℂ) :=
+    Polynomial.eval_map_apply (algebraMap ℝ ℂ) _
+  have hplus : ((Real.cos theta : ℂ) + (Real.sin theta : ℂ) * Complex.I) ^ n =
+      (Real.cos ((n : ℝ) * theta) : ℂ) + (Real.sin ((n : ℝ) * theta) : ℂ) * Complex.I := by
+    simpa using Complex.cos_add_sin_mul_I_pow n (theta : ℂ)
+  have hminus : ((Real.cos theta : ℂ) - (Real.sin theta : ℂ) * Complex.I) ^ n =
+      (Real.cos ((n : ℝ) * theta) : ℂ) - (Real.sin ((n : ℝ) * theta) : ℂ) * Complex.I := by
+    simpa [Complex.cos_neg, Complex.sin_neg, sub_eq_add_neg] using
+      Complex.cos_add_sin_mul_I_pow n (-(theta : ℂ))
+  rw [hsq, hev, one_add_I_mul_tan_eq theta hcos, one_sub_I_mul_tan_eq theta hcos, div_pow,
+    div_pow, hplus, hminus] at hidentity
+  have hcosC : (Real.cos theta : ℂ) ^ n ≠ 0 := pow_ne_zero _ (Complex.ofReal_ne_zero.mpr hcos)
+  exact_mod_cast (by grind : ((((evenBinomPolyReal n).eval (-(Real.tan theta) ^ 2) : ℝ) : ℂ) *
+    ((Real.cos theta : ℂ) ^ n)) = (Real.cos ((n : ℝ) * theta) : ℂ))
 
 lemma evenBinomPolyReal_recurrence (n : ℕ) :
     evenBinomPolyReal (n + 2) =

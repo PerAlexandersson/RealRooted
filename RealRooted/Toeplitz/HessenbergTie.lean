@@ -145,44 +145,30 @@ private theorem exists_analyticOnNhd_minimal_root_extension (Q : ℂ[X])
     ∃ R > 0, ∃ u : ℂ → ℂ, AnalyticOnNhd ℂ u (ball t₀ R) ∧
       (∀ t ∈ ball t₀ R, Q.eval (u t) = t * u t) ∧
       ∀ t ∈ ball t₀ R \ {t₀}, ∀ z, Q.eval z = t * z → ‖u t‖ ≤ ‖z‖ := by
-  classical
-  obtain ⟨u, hua, huroot⟩ := exists_analyticOnNhd_minimal_root Q hQ hdeg
-    htie
+  obtain ⟨u, hua, huroot⟩ := exists_analyticOnNhd_minimal_root Q hQ hdeg htie
   obtain ⟨M, hM⟩ := eventually_hessenberg_roots_bounded Q hQ hdeg t₀
   obtain ⟨ρ, hρ, hρM⟩ := Metric.mem_nhds_iff.mp hM
   let R := min r ρ
   have hR : 0 < R := lt_min hr hρ
   have hsub : ball t₀ R \ {t₀} ⊆ ball t₀ r \ {t₀} :=
     sdiff_subset_sdiff_left (ball_subset_ball (min_le_left r ρ))
-  have hb : BddAbove (norm ∘ u '' (ball t₀ R \ {t₀})) := by
-    refine ⟨M, ?_⟩
-    rintro _ ⟨t, ht, rfl⟩
-    exact hρM (ball_subset_ball (min_le_right r ρ) ht.1) (u t) (huroot t (hsub ht)).1
+  have hb : BddAbove (norm ∘ u '' (ball t₀ R \ {t₀})) :=
+    ⟨M, by
+      rintro _ ⟨t, ht, rfl⟩
+      exact hρM (ball_subset_ball (min_le_right r ρ) ht.1) (u t) (huroot t (hsub ht)).1⟩
   let v := Function.update u t₀ (limUnder (𝓝[≠] t₀) u)
   have hv : DifferentiableOn ℂ v (ball t₀ R) :=
     Complex.differentiableOn_update_limUnder_of_bddAbove (ball_mem_nhds t₀ hR)
       ((hua.mono hsub).differentiableOn) hb
-  have hveq : ∀ t ∈ ball t₀ R \ {t₀}, v t = u t := by
-    exact fun t ht => Function.update_of_ne ht.2 _ _
-  refine ⟨R, hR, v, hv.analyticOnNhd isOpen_ball, ?_, ?_⟩
-  · intro t ht
-    by_cases htc : t = t₀
-    · subst t
-      have hc : ContinuousAt (fun t => Q.eval (v t) - t * v t) t₀ :=
-        (Q.continuousAt.comp (hv.differentiableAt
-          (ball_mem_nhds t₀ hR)).continuousAt).sub
-          (continuousAt_id.mul (hv.differentiableAt (ball_mem_nhds t₀ hR)).continuousAt)
-      have he : (fun t => Q.eval (v t) - t * v t) =ᶠ[𝓝[≠] t₀] fun _ => 0 := by
-        filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
-          (ball_mem_nhds t₀ hR)] with s hsc hs
-        rw [hveq s ⟨hs, hsc⟩, (huroot s (hsub ⟨hs, hsc⟩)).1, sub_self]
-      exact sub_eq_zero.mp (tendsto_nhds_unique
-        (hc.tendsto.mono_left nhdsWithin_le_nhds) (tendsto_const_nhds.congr' he.symm))
-    · rw [hveq t ⟨ht, htc⟩]
-      exact (huroot t (hsub ⟨ht, htc⟩)).1
-  · intro t ht z hz
-    rw [hveq t ht]
-    exact (huroot t (hsub ht)).2 z hz
+  have hveq : ∀ t ∈ ball t₀ R \ {t₀}, v t = u t := fun t ht => Function.update_of_ne ht.2 _ _
+  have heq : Set.EqOn (fun t => Q.eval (v t)) (fun t => t * v t) (ball t₀ R) :=
+    Set.EqOn.of_subset_closure (s := ball t₀ R \ {t₀})
+      (fun t ht => by simp only [hveq t ht]; exact (huroot t (hsub ht)).1)
+      (Q.continuous.comp_continuousOn hv.continuousOn) (continuousOn_id.mul hv.continuousOn)
+      sdiff_subset ((dense_compl_singleton t₀).open_subset_closure_inter isOpen_ball)
+  refine ⟨R, hR, v, hv.analyticOnNhd isOpen_ball, fun t ht => heq ht, fun t ht z hz => ?_⟩
+  rw [hveq t ht]
+  exact (huroot t (hsub ht)).2 z hz
 
 /-- A continued minimal branch cannot have a critical inverse root at the center. -/
 private theorem hessenberg_root_derivative_ne_zero (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)

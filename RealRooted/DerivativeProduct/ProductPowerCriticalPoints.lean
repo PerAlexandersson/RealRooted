@@ -97,39 +97,23 @@ theorem derivProductPowMap_realRooted_iff_lower_levels
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p)) ↔
     ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ 2 →
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
-  classical
   refine ⟨fun h p hp _ ↦ h p hp, fun h p hp ↦ ?_⟩
-  let K := J ∩ Ici (min (g.eval u) (g.eval v))
-  have hpair : ∀ {r s : ℝ}, r ∈ J → s ∈ J →
-      (assocProduct a w (g - C r) (g - C s)).Splits := fun hr hs ↦
-    splits_assocProduct_levels_of_degree_two (fun q hq hqd ↦ (h q hq hqd).splits) hr hs
   obtain ⟨hu0, hv0⟩ := eval_endpoints_eq_zero_of_nonpos_set_Icc huv hW
   refine isRealRootedIn_derivProductPowMap_of_admissible_levels ha hw hA
-    (K := K) ?_ ?_ hp
-  · intro r hr hrK
-    rw [hW]
-    apply hgood r hr
-    exact lt_of_not_ge (fun hge ↦ hrK ⟨hr, hge⟩)
-  · intro q hq
-    refine isRealRootedIn_derivProductPowMap_of_source_cuts
-      {max (g.eval u) (g.eval v)} ha hw hA ?_ ?_ hq
-    · intro r hr s hs hcuts
-      change r ∈ J ∧ min (g.eval u) (g.eval v) ≤ r at hr
-      change s ∈ J ∧ min (g.eval u) (g.eval v) ≤ s at hs
-      rw [hW]
-      apply (isRealRootedIn_assocProduct_levels_Icc_iff ha hw hA hg hJ
-        (fun r hr s hs ↦ hpair hr hs) hr.1 hs.1 hu0 hv0 hW).mpr
+    (K := J ∩ Ici (min (g.eval u) (g.eval v))) ?_ ?_ hp
+  · exact fun r hr hrK ↦ hW ▸ hgood r hr (lt_of_not_ge fun hge ↦ hrK ⟨hr, hge⟩)
+  · refine fun q hq ↦ isRealRootedIn_derivProductPowMap_of_source_cuts
+      {max (g.eval u) (g.eval v)} ha hw hA (fun r hr s hs hcuts ↦ ?_) (fun f hf hfd ↦ ?_) hq
+    · rw [hW]
+      refine (isRealRootedIn_assocProduct_levels_Icc_iff ha hw hA hg hJ
+        (fun r hr s hs ↦ splits_assocProduct_levels_of_degree_two
+          (fun q hq hqd ↦ (h q hq hqd).splits) hr hs) hr.1 hs.1 hu0 hv0 hW).mpr ?_
       have hmax := hcuts _ (Finset.mem_singleton_self _)
-      rcases le_total (g.eval u) (g.eval v) with he | he
-      · simp only [min_eq_left he] at hr hs
-        simp only [max_eq_right he] at hmax
-        exact ⟨by rcases lt_or_ge r (g.eval u) with hl | hl <;> grind, hmax⟩
-      · simp only [min_eq_right he] at hr hs
-        simp only [max_eq_left he] at hmax
-        exact ⟨hmax, by rcases lt_or_ge r (g.eval v) with hl | hl <;> grind⟩
-    · intro f hf hfd
-      apply h f (hf.mono (fun x hx ↦ hx.1))
-      simpa only [Finset.card_singleton, Nat.reduceAdd, max_self] using hfd
+      obtain ⟨_, hr⟩ := hr
+      obtain ⟨_, hs⟩ := hs
+      grind
+    · exact h f (hf.mono fun x hx ↦ hx.1)
+        (by simpa only [Finset.card_singleton, Nat.reduceAdd, max_self] using hfd)
 
 /-- If all levels strictly between the ordered endpoint values are individually admissible,
 the other two source classes can be paired, leaving a universal degree-two criterion. -/

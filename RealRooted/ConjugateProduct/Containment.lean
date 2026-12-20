@@ -65,42 +65,24 @@ private theorem disk_pair {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   have hK : 0 ≤ 1 + a * b - 2 * c := by nlinarith [sq_nonneg (c - 1), sq_nonneg d]
   constructor
   · rintro ⟨ha1, hb1⟩
-    have hab : a * b ≤ 1 :=
-      (mul_le_mul_of_nonneg_right ha1 hb).trans (by simpa only [one_mul] using hb1)
+    have hab : a * b ≤ 1 := by nlinarith
     refine ⟨hab, mul_nonneg (mul_nonneg (by linarith) (by linarith)) hK, ?_⟩
-    by_cases hab : a * b < 1
-    · exact Or.inl hab
-    · right
-      have hc1 : c ≤ 1 := by nlinarith [sq_nonneg d, sq_nonneg (c - 1)]
-      linarith
+    exact (lt_or_ge (a * b) 1).imp_right fun _ => by nlinarith [sq_nonneg d, sq_nonneg (c - 1)]
   · rintro ⟨hab, he, hg⟩
-    have bound (a b : ℝ) (ha : 0 ≤ a)
-        (hc : c ^ 2 + d ^ 2 = a * b) (hab : a * b ≤ 1)
+    have bound (a b : ℝ) (ha : 0 ≤ a) (hc : c ^ 2 + d ^ 2 = a * b) (hab : a * b ≤ 1)
         (he : 0 ≤ (1 - a) * (1 - b) * (1 + a * b - 2 * c))
         (hg : a * b < 1 ∨ a + b + 2 * c ≤ 4) : a ≤ 1 := by
-      by_contra ha1
-      have ha1 : 1 < a := lt_of_not_ge ha1
-      have hb1 : b < 1 := by
-        by_contra hb1
-        have := mul_le_mul_of_nonneg_left (le_of_not_gt hb1) ha
-        nlinarith
-      have hneg : (1 - a) * (1 - b) < 0 :=
-        mul_neg_of_neg_of_pos (by linarith) (by linarith)
+      by_contra! ha1
+      have hb1 : b < 1 := by nlinarith
       have hKle : 1 + a * b - 2 * c ≤ 0 := by
-        by_contra h
-        have := mul_neg_of_neg_of_pos hneg (lt_of_not_ge h)
-        linarith
+        by_contra! h
+        nlinarith [mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (sub_neg.2 ha1) (sub_pos.2 hb1)) h]
       have hc1 : c = 1 := by nlinarith [sq_nonneg (c - 1), sq_nonneg d]
-      have hab1 : a * b = 1 := by nlinarith [sq_nonneg d]
-      have hs : a + b ≤ 2 := by rcases hg with h | h <;> linarith
-      have := mul_le_mul_of_nonneg_left hs ha
-      nlinarith [sq_nonneg (a - 1)]
+      have hs : a + b ≤ 2 := by rcases hg with h | h <;> nlinarith [sq_nonneg d]
+      nlinarith [mul_le_mul_of_nonneg_left hs ha, sq_nonneg (a - 1), sq_nonneg d]
     exact ⟨bound a b ha hc hab he hg,
       bound b a hb (by nlinarith) (by nlinarith) (by nlinarith [he])
-        (by
-          rcases hg with h | h
-          · exact Or.inl (by nlinarith)
-          · exact Or.inr (by linarith))⟩
+        (hg.imp (fun h => by nlinarith) fun h => by linarith)⟩
 
 /-- The closed-unit-disk test for two roots, including the self-inversive case. -/
 theorem normSq_disk_pair (u v : ℂ) :

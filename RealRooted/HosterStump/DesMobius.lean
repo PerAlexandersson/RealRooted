@@ -41,13 +41,12 @@ theorem desLeCount_eq_sum_desCount (n k : ℕ) (E : Finset ℕ) :
 
 /-- Möbius inversion on the Boolean lattice: if `G T = ∑ D ⊆ T, F D` for all `T ⊆ S`, then
 `F S = ∑ T ⊆ S, (-1)^|S \ T| G T`. -/
-private lemma eq_sum_powerset_neg_one_pow_card_mul (F G : Finset ℕ → ℝ) (S : Finset ℕ)
+private theorem eq_sum_powerset_neg_one_pow_card_mul (F G : Finset ℕ → ℝ) (S : Finset ℕ)
     (h : ∀ T ⊆ S, G T = ∑ D ∈ T.powerset, F D) :
     F S = ∑ T ∈ S.powerset, (-1 : ℝ) ^ (S \ T).card * G T := by
   have h1 : ∑ T ∈ S.powerset, (-1 : ℝ) ^ (S \ T).card * G T =
-      ∑ T ∈ S.powerset, ∑ D ∈ T.powerset, (-1 : ℝ) ^ (S \ T).card * F D := by
-    refine sum_congr rfl fun T hT => ?_
-    rw [h T (mem_powerset.mp hT), mul_sum]
+      ∑ T ∈ S.powerset, ∑ D ∈ T.powerset, (-1 : ℝ) ^ (S \ T).card * F D :=
+    sum_congr rfl fun T hT => by rw [h T (mem_powerset.mp hT), mul_sum]
   rw [h1, sum_comm' (t' := S.powerset) (s' := fun D => S.powerset.filter (D ⊆ ·))
     (h := fun T D => by
       simp only [mem_powerset, mem_filter]
@@ -56,33 +55,13 @@ private lemma eq_sum_powerset_neg_one_pow_card_mul (F G : Finset ℕ → ℝ) (S
       if D = S then F S else 0 := by
     intro D hD
     have hDS := mem_powerset.mp hD
-    rw [← sum_mul]
     have h3 : ∑ T ∈ S.powerset.filter (D ⊆ ·), (-1 : ℝ) ^ (S \ T).card =
-        ∑ U ∈ (S \ D).powerset, (-1 : ℝ) ^ U.card := by
-      refine sum_nbij' (fun T => S \ T) (fun U => S \ U) ?_ ?_ ?_ ?_ ?_
-      · intro T hT
-        simp only [mem_filter, mem_powerset] at hT ⊢
-        grind
-      · intro U hU
-        simp only [mem_filter, mem_powerset] at hU ⊢
-        grind
-      · intro T hT
-        simp only [mem_filter, mem_powerset] at hT
-        grind
-      · intro U hU
-        simp only [mem_powerset] at hU
-        grind
-      · intro T _
-        rfl
-    have h4 := congrArg (Int.cast : ℤ → ℝ)
-      (sum_powerset_neg_one_pow_card (x := S \ D))
-    push_cast at h4
-    rw [h3, h4]
-    by_cases hDS' : D = S
-    · subst hDS'
-      simp only [sdiff_self, bot_eq_empty, ↓reduceIte, one_mul]
-    · have : S \ D ≠ ∅ := fun he => hDS' (Subset.antisymm hDS (sdiff_eq_empty_iff_subset.mp he))
-      simp only [this, hDS', ↓reduceIte, zero_mul]
+        ∑ U ∈ (S \ D).powerset, (-1 : ℝ) ^ U.card :=
+      sum_nbij' (S \ ·) (S \ ·) (by grind) (by grind) (by grind) (by grind) fun _ _ => rfl
+    have h4 : ∑ U ∈ (S \ D).powerset, (-1 : ℝ) ^ U.card = if S \ D = ∅ then 1 else 0 := by
+      exact_mod_cast sum_powerset_neg_one_pow_card (x := S \ D)
+    rw [← sum_mul, h3, h4]
+    grind
   rw [sum_congr rfl h2, sum_ite_eq' S.powerset S (fun _ => F S)]
   simp only [mem_powerset, subset_refl, ↓reduceIte]
 

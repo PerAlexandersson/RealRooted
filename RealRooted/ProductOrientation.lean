@@ -73,34 +73,17 @@ lemma eval_cross_le_of_strictInterl_sameDegree_of_nonneg
   have hlen_rs : rs.length = g.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
   have halt : ListAlternates ss rs := by simp_all
-  have hpair : List.Forall₂ (fun x y : ℝ ↦ x ≤ y) ss rs :=
-    listAlternates_forall₂_le halt
-  have hpair_neg :
-      List.Forall₂ (fun x y : ℝ => x ≤ y)
-        (rs.map (0 - ·)) (ss.map (0 - ·)) :=
-    forall₂_map_zero_sub_rev hpair
-  have hrs_nonneg : ∀ x ∈ rs.map (0 - ·), 0 ≤ x := by
-    intro x hx
-    simp only [List.mem_map] at hx
-    obtain ⟨r, hr, rfl⟩ := hx
-    have hrroot : r ∈ g.roots := by
-      rw [← hrs_eq]
-      exact Multiset.mem_coe.mpr hr
-    have := roots_nonpos_of_hasNonnegCoeffs hgnn r hrroot
+  have hnn : ∀ {p : ℝ[X]} {l : List ℝ}, HasNonnegCoeffs p → (l : Multiset ℝ) = p.roots →
+      ∀ x ∈ l.map (0 - ·), 0 ≤ x := by
+    intro p l hp hl x hx
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
+    have := roots_nonpos_of_hasNonnegCoeffs hp r (hl ▸ Multiset.mem_coe.mpr hr)
     linarith
-  have hss_nonneg : ∀ x ∈ ss.map (0 - ·), 0 ≤ x := by
-    intro x hx
-    simp only [List.mem_map] at hx
-    obtain ⟨r, hr, rfl⟩ := hx
-    have hrroot : r ∈ f.roots := by
-      rw [← hss_eq]
-      exact Multiset.mem_coe.mpr hr
-    have := roots_nonpos_of_hasNonnegCoeffs hfnn r hrroot
-    linarith
-  have hprod : (rs.map (0 - ·)).prod ≤ (ss.map (0 - ·)).prod :=
-    prod_le_prod_of_forall₂_of_nonneg hpair_neg hrs_nonneg hss_nonneg
-  have hflc : 0 < f.leadingCoeff := hfnn.pos_leadingCoeff hf.1
-  have hglc : 0 < g.leadingCoeff := hgnn.pos_leadingCoeff hg.1
+  have hprod := prod_le_prod_of_forall₂_of_nonneg
+    (forall₂_map_zero_sub_rev (listAlternates_forall₂_le halt)) (hnn hgnn hrs_eq)
+    (hnn hfnn hss_eq)
+  have hflc := hfnn.pos_leadingCoeff hf.1
+  have hglc := hgnn.pos_leadingCoeff hg.1
   rw [Polynomial.Splits.eval_eq_prod_roots hf.2 0,
     Polynomial.Splits.eval_eq_prod_roots hg.2 0, ← hss_eq, ← hrs_eq]
   simp only [Multiset.map_coe, Multiset.prod_coe]
