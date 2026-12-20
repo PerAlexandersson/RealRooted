@@ -142,32 +142,20 @@ private theorem induction_step {m : ℕ} {P : MvPolynomial (Fin m) ℝ}
       MvRealStable (stage P k hk) ∧
         AboveRoots (stage P k hk) (point t δ k hk) ∧
           ∀ i, barrier i (stage P k hk) (point t δ k hk) ≤ ε / t := by
-  intro k
+  intro k hk
   induction k with
   | zero =>
-      intro hk
-      refine ⟨hstable, ?_, ?_⟩
-      · simpa only [stage_zero, point_zero t δ (Nat.zero_le m)] using habove
-      · intro i
-        simpa only [stage_zero, point_zero t δ (Nat.zero_le m)] using hbarrier i
+      simp only [stage_zero, point_zero t δ (Nat.zero_le m)] at habove hbarrier ⊢
+      exact ⟨hstable, habove, hbarrier⟩
   | succ k ih =>
-      intro hk
-      have hk_le : k ≤ m := Nat.le_trans (Nat.le_succ k) hk
-      obtain ⟨hstable_k, habove_k, hbarrier_k⟩ := ih hk_le
-      let j : Fin m := ⟨k, Nat.lt_of_succ_le hk⟩
-      have hbarrier_j : barrier j (stage P k hk_le) (point t δ k hk_le) ≤
-          1 - 1 / δ := (hbarrier_k j).trans hthreshold
-      have habove_succ := aboveRoots_sub_pderiv_of_barrier_le
-        hstable_k habove_k hδ hbarrier_j
-      have hstable_succ := hstable_k.oneSubPderiv j
-      refine ⟨?_, ?_, ?_⟩
-      · simpa only [stage_succ, j] using hstable_succ
-      · simpa only [stage_succ, j, oneSubPderiv, point_succ] using habove_succ
-      · intro i
-        have hbarrier_succ := barrier_sub_pderiv_le_of_barrier_le (i := i)
-          hstable_k habove_k hδ hbarrier_j
-        have hbound := hbarrier_succ.trans (hbarrier_k i)
-        simpa only [stage_succ, j, oneSubPderiv, point_succ] using hbound
+      obtain ⟨hs, ha, hb⟩ := ih (Nat.le_trans (Nat.le_succ k) hk)
+      have hj := (hb ⟨k, Nat.lt_of_succ_le hk⟩).trans hthreshold
+      refine ⟨?_, ?_, fun i => ?_⟩
+      · simpa only [stage_succ] using hs.oneSubPderiv ⟨k, Nat.lt_of_succ_le hk⟩
+      · simpa only [stage_succ, oneSubPderiv, point_succ] using
+          aboveRoots_sub_pderiv_of_barrier_le hs ha hδ hj
+      · simpa only [stage_succ, oneSubPderiv, point_succ] using
+          (barrier_sub_pderiv_le_of_barrier_le (i := i) hs ha hδ hj).trans (hb i)
 
 /-- The ordered MSS updates keep the final diagonal roots at most `t + δ`. -/
 theorem diagonal_roots_le_of_mss_induction {m : ℕ}

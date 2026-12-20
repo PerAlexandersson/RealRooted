@@ -47,29 +47,19 @@ theorem hermiteBiehlerConverse_general :
     obtain ⟨hgle, hfle⟩ := natDegree_shape_of_stable hf hg hstab
     rcases Nat.eq_zero_or_pos n with h0 | hn
     · exact strictInterl_or_reverse_of_natDegree_le_one hg hf (by lia) (by lia)
-    · by_cases hc : ∃ r : ℝ, f.IsRoot r ∧ g.IsRoot r
-      · obtain ⟨r, hrf, hrg⟩ := hc
-        set f₁ := f /ₘ (X - C r) with hf₁
-        set g₁ := g /ₘ (X - C r) with hg₁
-        have h_f_drop : f₁.natDegree = f.natDegree - 1 :=
-          hf₁ ▸ natDegree_divByMonic_X_sub_C f r
-        have h_f₁_pos : HasPosLeadingCoeff f₁ :=
-          hf₁ ▸ hf.divByMonic_X_sub_C hrf
-        have h_g₁_pos : HasPosLeadingCoeff g₁ :=
-          hg₁ ▸ hg.divByMonic_X_sub_C hrg
-        have h_stab₁ : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial f₁ g₁) :=
-          isUpperHalfPlaneStable_cofactor_of_stable hrf hrg hstab
-        have h_lt₁ : f₁.natDegree < n := by rw [h_f_drop, h_fn]; lia
-        rcases ih f₁.natDegree h_lt₁ f₁ g₁ rfl h_f₁_pos h_g₁_pos h_stab₁ with h | h
-        · exact Or.inl (h.of_cofactor_of_common_root hrf hrg)
-        · exact Or.inr (h.of_cofactor_of_common_root hrg hrf)
-      · push Not at hc
-        rcases Nat.lt_or_ge g.natDegree f.natDegree with h_g_lt | h_g_ge
-        · exact Or.inl (strictInterl_of_stable_succ_degree hf hg hstab (by
-            simp_all) (by lia))
-        · have h_deg : f.natDegree = g.natDegree := by lia
-          exact Or.inl (strictInterl_of_stable_same_degree_no_common hf hg hstab
-            (by simp_all) h_deg (by lia))
+    by_cases hc : ∃ r : ℝ, f.IsRoot r ∧ g.IsRoot r
+    · obtain ⟨r, hrf, hrg⟩ := hc
+      rcases ih (f /ₘ (X - C r)).natDegree
+          (lt_of_eq_of_lt (natDegree_divByMonic_X_sub_C f r) (by lia)) _ (g /ₘ (X - C r)) rfl
+          (hf.divByMonic_X_sub_C hrf) (hg.divByMonic_X_sub_C hrg)
+          (isUpperHalfPlaneStable_cofactor_of_stable hrf hrg hstab) with h | h
+      · exact Or.inl (h.of_cofactor_of_common_root hrf hrg)
+      · exact Or.inr (h.of_cofactor_of_common_root hrg hrf)
+    push Not at hc
+    rcases Nat.lt_or_ge g.natDegree f.natDegree with h | h
+    · exact Or.inl (strictInterl_of_stable_succ_degree hf hg hstab (by simp_all) (by lia))
+    · exact Or.inl (strictInterl_of_stable_same_degree_no_common hf hg hstab
+        (by simp_all) (by lia) (by lia))
 
 theorem hermiteBiehlerConverse {f g : ℝ[X]}
     (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g)

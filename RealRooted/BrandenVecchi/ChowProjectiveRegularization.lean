@@ -161,30 +161,14 @@ theorem geometricScale_regularizedSequence
     BrandenLeite.regularizedSequence, natCauchyConvolution,
     BrandenLeite.shiftedPowerCoeffs]
   rw [Finset.mul_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
+  refine Finset.sum_congr rfl fun k hk => ?_
   rw [Polynomial.coeff_X_add_C_pow, Polynomial.coeff_X_add_C_pow]
-  have hkd : k ≤ d := by
-    have := Finset.mem_range.mp hk
-    lia
-  by_cases hkN : k ≤ N
-  · have hpow : epsilon ^ d * epsilon ^ (N - k) =
-        epsilon ^ N * epsilon ^ (d - k) := by
-      rw [← pow_add, ← pow_add]
-      congr 1
-      lia
-    simp only [one_pow, one_mul]
-    calc
-      epsilon ^ d *
-          (epsilon ^ (N - k) * (N.choose k : ℝ) * a (d - k)) =
-          (epsilon ^ d * epsilon ^ (N - k)) *
-            (N.choose k : ℝ) * a (d - k) := by ring
-      _ = epsilon ^ N * epsilon ^ (d - k) *
-            (N.choose k : ℝ) * a (d - k) := by rw [hpow]
-      _ = epsilon ^ N *
-          ((N.choose k : ℝ) * (epsilon ^ (d - k) * a (d - k))) := by ring
-  · have hNk : N < k := lt_of_not_ge hkN
-    rw [Nat.choose_eq_zero_of_lt hNk]
+  rcases le_or_gt k N with hkN | hkN
+  · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le (Finset.mem_range_succ_iff.mp hk)
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkN
+    simp only [Nat.add_sub_cancel_left]
+    ring
+  · rw [Nat.choose_eq_zero_of_lt hkN]
     simp
 
 @[simp]

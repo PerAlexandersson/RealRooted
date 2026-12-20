@@ -75,34 +75,23 @@ theorem integral_theta_modifiedLaguerre_eq {n : ℕ} {s r : ℝ}
         (fractionalEuler s (theta (modifiedLaguerre n s))).eval x / x) =
       (∫ x in 0..r, (theta (modifiedLaguerre n s)).eval x ^ 2) +
         (n : ℝ) / 2 * (∫ x in 0..r, (modifiedLaguerre n s).eval x ^ 2) := by
-  let q := modifiedLaguerre n s
-  have heq : (∫ x in 0..r, (theta q).eval x *
-      (fractionalEuler s (theta q)).eval x / x) =
-      ∫ x in 0..r, (theta q).eval x ^ 2 -
-        (n : ℝ) * (x * q.eval x * q.derivative.eval x) := by
-    apply intervalIntegral.integral_congr_ae
-    filter_upwards [Measure.ae_ne _ (0 : ℝ)] with x hx
-    intro _
+  set q := modifiedLaguerre n s
+  have key : ∀ f : ℝ → ℝ, Continuous f → IntervalIntegrable f volume 0 r :=
+    fun f hf => hf.intervalIntegrable 0 r
+  have hmix := key (fun x => x * q.eval x * q.derivative.eval x) (by fun_prop)
+  have hb := integral_eval_sq_add_mul_derivative (q := q) hr
+  rw [intervalIntegral.integral_add (key (fun x => q.eval x ^ 2 / 2) (by fun_prop)) hmix,
+    intervalIntegral.integral_div] at hb
+  refine (intervalIntegral.integral_congr_ae
+    (g := fun x => (theta q).eval x ^ 2 - n * (x * q.eval x * q.derivative.eval x)) ?_).trans ?_
+  · filter_upwards [Measure.ae_ne _ (0 : ℝ)] with x hx _
     rw [show fractionalEuler s (theta q) = X * (theta q - C (n : ℝ) * q) from
       fractionalEuler_theta_modifiedLaguerre n s]
     simp only [theta, eval_mul, eval_X, eval_sub, eval_C]
     field_simp [hx]
-  have hqint : IntervalIntegrable (fun x => q.eval x ^ 2) volume 0 r :=
-    (q.continuous.pow 2).intervalIntegrable 0 r
-  have hthetaint : IntervalIntegrable (fun x => (theta q).eval x ^ 2) volume 0 r :=
-    ((theta q).continuous.pow 2).intervalIntegrable 0 r
-  have hmixint : IntervalIntegrable (fun x => x * q.eval x * q.derivative.eval x) volume 0 r :=
-    ((continuous_id.mul q.continuous).mul q.derivative.continuous).intervalIntegrable 0 r
-  have hboundary := integral_eval_sq_add_mul_derivative (q := q) hr
-  rw [intervalIntegral.integral_add (hqint.div_const 2) hmixint,
-    intervalIntegral.integral_div] at hboundary
-  change (∫ x in 0..r, (theta q).eval x *
-      (fractionalEuler s (theta q)).eval x / x) = _
-  rw [heq, intervalIntegral.integral_sub hthetaint (hmixint.const_mul n),
-    intervalIntegral.integral_const_mul]
-  change _ = (∫ x in 0..r, (theta q).eval x ^ 2) +
-    (n : ℝ) / 2 * (∫ x in 0..r, q.eval x ^ 2)
-  linear_combination -(n : ℝ) * hboundary
+  rw [intervalIntegral.integral_sub (key (fun x => (theta q).eval x ^ 2) (by fun_prop))
+    (hmix.const_mul n), intervalIntegral.integral_const_mul]
+  linear_combination -(n : ℝ) * hb
 
 /-- No positive zero of `Q_{n,s}` can be multiple when `1 ≤ s ≤ 2`.
 This is the collision-exclusion step of Kabluchko–Marynych (2026),

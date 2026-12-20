@@ -67,9 +67,6 @@ namespace RealRooted.Applications.PeakPolynomials
 
 /-! ## Utility lemmas -/
 
-private lemma eval_zero_nonneg {p : ℝ[X]} (hp : HasNonnegCoeffs p) : 0 ≤ p.eval 0 :=
-  hp.eval_nonneg le_rfl
-
 /-- `W = X * D + U` is nonzero when `A = D + U` is nonzero. -/
 private lemma X_mul_add_ne_zero {D U : ℝ[X]}
     (hD : HasNonnegCoeffs D) (hU : HasNonnegCoeffs U) (hA : D + U ≠ 0) :
@@ -879,36 +876,25 @@ lemma interl_nextBoundary_A_last_W_castSucc (hC : F.Conditions) (k : Fin m) :
     Interl ((F.nextBoundary).A (Fin.last m)) ((F.nextBoundary).W (Fin.castSucc k)) := by
   let tailD : ℝ[X] := (Finset.univ.filter (k ≤ ·)).sum F.D
   let tailU : ℝ[X] := (Finset.univ.filter (k ≤ ·)).sum F.U
-  let H : ℝ[X] := F.S k + tailD
-  have htailD_nn : HasNonnegCoeffs tailD :=
-    hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i)
-  have htailU_nn : HasNonnegCoeffs tailU :=
-    hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i)
-  have hH_nn : HasNonnegCoeffs H := (F.hasNonnegCoeffs_S k).add htailD_nn
-  have hP_eq : F.P = H + tailU := by
+  have hD : HasNonnegCoeffs tailD := hasNonnegCoeffs_finsetSum _ _ fun i _ => F.hasNonnegCoeffs_D i
+  have hU : HasNonnegCoeffs tailU := hasNonnegCoeffs_finsetSum _ _ fun i _ => F.hasNonnegCoeffs_U i
+  have hP : F.P = F.S k + tailD + tailU := by
     rw [← F.S_add_sum_le_A k, F.sum_A_eq_sum_D_add_sum_U]
     ring
-  have hW_eq : X * F.S k + F.T k = F.P + (X - C 1) * H := by
-    rw [hP_eq, T, F.sum_W_eq_sum_X_mul_D_add_sum_U, ← Finset.mul_sum, C_1]
+  rw [nextBoundary_A_last]
+  refine interl_of_shift_difference (H := F.S k + tailD) ?_ ?_ F.hasNonnegCoeffs_P
+    ((F.hasNonnegCoeffs_S k).add hD) hC.splits_P (F.nextBoundary.hasNonnegCoeffs_W _)
+  · rw [nextBoundary_W_castSucc, hP, T, F.sum_W_eq_sum_X_mul_D_add_sum_U, ← Finset.mul_sum,
+      C_1]
     ring
-  have hS_tailU : Interl (F.S k) tailU :=
-    Interl.finsetSum_pairwise_of_nonneg _ _ F.A F.U
-      (fun i hi r hr => hC.interl_A_U_of_lt
-        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2))
-      (fun i _ => F.hasNonnegCoeffs_A i) (fun r _ => F.hasNonnegCoeffs_U r)
-  have htailD_tailU : Interl tailD tailU :=
-    Interl.finsetSum_pairwise_of_nonneg _ _ F.D F.U (fun i _ r _ => hC.interl_D_U i r)
-      (fun i _ => F.hasNonnegCoeffs_D i) (fun r _ => F.hasNonnegCoeffs_U r)
-  have hH_P : Interl H F.P :=
-    interl_left_of_eq_add hP_eq
-      (interl_add_right hS_tailU htailD_tailU (F.hasNonnegCoeffs_S k) htailD_nn)
-      hH_nn htailU_nn hC.splits_P
-  have hbound : H.eval 0 ≤ F.P.eval 0 := by
-    have h0 := eval_zero_nonneg htailU_nn
-    rw [hP_eq, eval_add (p := H)]
-    linarith
-  rw [nextBoundary_A_last, nextBoundary_W_castSucc, hW_eq]
-  exact interl_add_X_sub_C_one_mul hH_P F.hasNonnegCoeffs_P hH_nn hC.splits_P hbound
+  · exact interl_left_of_eq_add hP (interl_add_right
+      (Interl.finsetSum_pairwise_of_nonneg _ _ F.A F.U
+        (fun i hi r hr => hC.interl_A_U_of_lt
+          (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2))
+        (fun i _ => F.hasNonnegCoeffs_A i) fun r _ => F.hasNonnegCoeffs_U r)
+      (Interl.finsetSum_pairwise_of_nonneg _ _ F.D F.U (fun i _ r _ => hC.interl_D_U i r)
+        (fun i _ => F.hasNonnegCoeffs_D i) fun r _ => F.hasNonnegCoeffs_U r)
+      (F.hasNonnegCoeffs_S k) hD) ((F.hasNonnegCoeffs_S k).add hD) hU hC.splits_P
 
 /-- **Boundary induction step**: if `F` satisfies the six conditions, then so does the
 boundary-aware next family `F.nextBoundary`, whose extra top index carries

@@ -40,34 +40,23 @@ theorem generalRows_spec (κ a b u v : ℝ) (hκ : 0 < κ) (ha : 0 < a) (hb : 0 
       (generalRows κ a b u v n).natDegree = n ∧
       StrictInterl (generalRows κ a b u v n) (generalRows κ a b u v (n + 1)) ∧
       ∀ r, ¬ ((generalRows κ a b u v n).IsRoot r ∧ (generalRows κ a b u v (n + 1)).IsRoot r) := by
-  have hone : IsNegativeSimple (1 : ℝ[X]) := by
-    refine ⟨by norm_num, Splits.one, ?_, hasPosLeadingCoeff_one, ?_⟩
-    · exact fun r hr => absurd hr (by simp)
-    · exact fun r hr => absurd hr (by simp)
-  have hnext : ∀ n : ℕ, IsNegativeSimple (generalRows κ a b u v n) →
-      (generalRows κ a b u v n).natDegree = n →
-      IsNegativeSimple (generalRows κ a b u v (n + 1)) ∧
-        (generalRows κ a b u v (n + 1)).natDegree = n + 1 := by
-    intro n h1 h2
-    exact isNegativeSimple_generalStep_of_natDegree κ a b u v _ n h1 h2 hκ ha hb
-      (fun k _ => hell k) hQ
-  intro n
+  have hrow : ∀ n, IsNegativeSimple (generalRows κ a b u v n) ∧
+      (generalRows κ a b u v n).natDegree = n := fun n => by
+    induction n with
+    | zero => exact ⟨isNegativeSimple_one, by simp [generalRows]⟩
+    | succ n ih =>
+      exact isNegativeSimple_generalStep_of_natDegree κ a b u v _ n ih.1 ih.2 hκ ha hb
+        (fun k _ => hell k) hQ
+  refine fun n => ⟨(hrow n).1, (hrow n).2, ?_⟩
   induction n with
   | zero =>
-      have h1 := hnext 0 hone (by simp [generalRows])
-      refine ⟨by simpa [generalRows] using hone, by simp [generalRows], ?_, ?_⟩
-      · exact strictInterl_one_of_natDegree_eq_one h1.1.1 h1.1.2.1 h1.2
-      · intro r hr
-        have hzero : (1 : ℝ[X]).eval r = 0 := by
-          simpa [generalRows, Polynomial.IsRoot.def] using hr.1
-        norm_num at hzero
+    exact ⟨strictInterl_one_of_natDegree_eq_one (hrow 1).1.1 (hrow 1).1.2.1 (hrow 1).2,
+      fun r hr => by simpa [generalRows] using hr.1⟩
   | succ n ih =>
-      obtain ⟨h1, h2, h3, h4⟩ := ih
-      obtain ⟨h5, h6⟩ := hnext n h1 h2
-      have hstep := strictInterl_generalStep_of_strictInterl κ a b u v _ _ n h1 h5 h2 h6 h3
-        (fun s hs hs' => h4 s ⟨hs, hs'⟩) hκ ha hb (fun k _ => hell k) hQ
-      refine ⟨h5, h6, hstep.1, ?_⟩
-      exact fun r hr => hstep.2 r hr.1 hr.2
+    have h := strictInterl_generalStep_of_strictInterl κ a b u v _ _ n (hrow n).1
+      (hrow (n + 1)).1 (hrow n).2 (hrow (n + 1)).2 ih.1 (fun s hs hs' => ih.2 s ⟨hs, hs'⟩)
+      hκ ha hb (fun k _ => hell k) hQ
+    exact ⟨h.1, fun r hr => h.2 r hr.1 hr.2⟩
 
 /-- Consecutive rows strictly interlace and have no common root. -/
 theorem strictInterl_generalRows (κ a b u v : ℝ) (hκ : 0 < κ) (ha : 0 < a) (hb : 0 < b)

@@ -218,28 +218,15 @@ theorem forced_linear_two_mode_solution {S T : ℕ → ℝ}
     (h1 : T 1 = (α + β) * r + (γ + δ) * s) :
     ∀ n, T n = (α * (n : ℝ) + β) * r ^ n +
       (γ * (n : ℝ) + δ) * s ^ n := by
-  have hr : r ^ 2 = p * r + q := by linear_combination r * hsum - hprod
-  have hs : s ^ 2 = p * s + q := by linear_combination s * hsum - hprod
-  let C : ℕ → ℝ := fun n =>
-    (α * (n : ℝ) + β) * r ^ n + (γ * (n : ℝ) + δ) * s ^ n
-  have hC : ∀ n : ℕ, C (n + 2) =
-      p * C (n + 1) + q * C n + u * S (n + 1) + v * S n := by
-    intro n
-    dsimp [C]
-    simp only [pow_succ]
-    rw [hSform n, hSform (n + 1)]
-    push_cast
-    ring_nf
-    linear_combination r ^ n * hα + s ^ n * hγ +
-      α * (n : ℝ) * r ^ n * hr + β * r ^ n * hr +
-      γ * (n : ℝ) * s ^ n * hs + δ * s ^ n * hs
   intro n
   induction n using Nat.twoStepInduction with
-  | zero => change T 0 = C 0; simpa [C] using h0
-  | one => change T 1 = C 1; simpa [C] using h1
+  | zero => simpa using h0
+  | one => simpa using h1
   | more n ih0 ih1 =>
-      change T (n + 2) = C (n + 2)
-      rw [hT n, hC n, ih0, ih1]
+    rw [hT n, ih0, ih1, hSform n, hSform (n + 1)]
+    push_cast
+    linear_combination -(r ^ n * hα + s ^ n * hγ + (α * n + β) * r ^ n * (r * hsum - hprod) +
+      (γ * n + δ) * s ^ n * (s * hsum - hprod))
 
 /-- The doubly forced recurrence has a solution with quadratic-in-`n` mode coefficients. -/
 theorem forced_quadratic_two_mode_solution {S T U : ℕ → ℝ}
