@@ -92,33 +92,17 @@ theorem inverseEuler_mem_of_subproducts {ι : Type*}
     (hprod : ∀ t ⊆ s, S (∏ i ∈ t, (X + C (r i)))) :
     S (inverseEuler a b (∏ i ∈ s, (X + C (r i)))) := by
   classical
-  have hsum {t : Finset ι} {f : ι → ℝ[X]} (hf : ∀ i ∈ t, S (f i)) :
-      S (∑ i ∈ t, f i) := by
-    induction t using Finset.induction_on with
-    | empty => simpa only [sum_empty] using hzero
-    | @insert i t hi ih =>
-      rw [sum_insert hi]
-      exact hadd (hf i (mem_insert_self _ _)) (ih fun j hj => hf j (mem_insert_of_mem hj))
   have hmem : ∀ t ⊆ s, S (inverseEuler a b (∏ i ∈ t, (X + C (r i)))) := by
     intro t
-    induction t using Finset.strongInductionOn
-    rename_i t ih
+    induction t using Finset.strongInductionOn with
+    | _ t ih =>
     intro ht
     have hc : 0 < a + b * t.card := by positivity
-    have heq : inverseEuler a b (∏ i ∈ t, (X + C (r i))) =
-        C (a + b * t.card)⁻¹ * ((∏ i ∈ t, (X + C (r i))) +
-          C b * ∑ i ∈ t, C (r i) *
-            inverseEuler a b (∏ j ∈ t.erase i, (X + C (r j)))) := by
-      rw [← C_mul_inverseEuler_prod_X_add_C ha hb, ← mul_assoc, ← map_mul,
-        inv_mul_cancel₀ hc.ne', map_one, one_mul]
-    rw [heq]
-    apply hscale (inv_nonneg.mpr hc.le)
-    apply hadd (hprod t ht)
-    apply hscale hb
-    apply hsum
-    intro i hi
-    exact hscale (hr i (ht hi)) (ih (t.erase i) (erase_ssubset hi)
-      ((erase_subset i t).trans ht))
+    rw [← one_mul (inverseEuler _ _ _), ← map_one C, ← inv_mul_cancel₀ hc.ne', map_mul,
+      mul_assoc, C_mul_inverseEuler_prod_X_add_C ha hb]
+    exact hscale (inv_nonneg.mpr hc.le) (hadd (hprod t ht) (hscale hb
+      (sum_induction _ S (fun _ _ => hadd) hzero fun i hi =>
+        hscale (hr i (ht hi)) (ih _ (erase_ssubset hi) ((erase_subset i t).trans ht)))))
   exact hmem s Subset.rfl
 
 end Polynomial

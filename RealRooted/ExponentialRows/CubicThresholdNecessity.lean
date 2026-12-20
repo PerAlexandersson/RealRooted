@@ -34,37 +34,27 @@ private theorem exists_admissibleMarkedSeries_cubic_of_preserver {a b c : ℝ}
       (PowerSeries.C a * B + PowerSeries.C b * B ^ 2 + PowerSeries.C c * B ^ 3)) :
     ∃ s : ℝ, 0 ≤ s ∧ 4 * s ^ 2 < 9 ∧ AdmissibleMarkedSeries
       (PowerSeries.X + PowerSeries.C s * PowerSeries.X ^ 2 + PowerSeries.X ^ 3) := by
-  let r := Real.sqrt (a / c)
-  have hr : 0 < r := Real.sqrt_pos.mpr (div_pos ha hc)
-  have hr2 : c * r ^ 2 = a := by
-    dsimp [r]
-    rw [Real.sq_sqrt (div_pos ha hc).le]
-    field_simp
-  let s := b * r / a
-  have hs : 0 ≤ s := by dsimp [s]; positivity
-  have hrs : a * r * s = b * r ^ 2 := by dsimp [s]; field_simp
+  obtain ⟨r, hr, hr2⟩ : ∃ r : ℝ, 0 < r ∧ c * r ^ 2 = a :=
+    ⟨Real.sqrt (a / c), Real.sqrt_pos.mpr (div_pos ha hc),
+      by rw [Real.sq_sqrt (div_pos ha hc).le]; field_simp⟩
+  obtain ⟨s, hs, hrs⟩ : ∃ s : ℝ, 0 ≤ s ∧ a * r * s = b * r ^ 2 :=
+    ⟨b * r / a, by positivity, by field_simp⟩
   have hrc : a * r = c * r ^ 3 := by linear_combination -r * hr2
-  have hsb : 4 * s ^ 2 < 9 := by
-    dsimp [s]
-    rw [div_pow, mul_div_assoc', div_lt_iff₀ (sq_pos_of_pos ha)]
-    nlinarith [mul_pos (sub_pos.mpr hsub) (sq_pos_of_pos hr)]
-  let Xs : PowerSeries ℝ := PowerSeries.X
-  let Q := Xs + PowerSeries.C s * Xs ^ 2 + Xs ^ 3
-  have hx := hpres (PowerSeries.C r * Xs) (admissibleMarkedSeries_C_mul_X hr)
-  have hid : PowerSeries.C a * (PowerSeries.C r * Xs) +
-      PowerSeries.C b * (PowerSeries.C r * Xs) ^ 2 +
-      PowerSeries.C c * (PowerSeries.C r * Xs) ^ 3 = PowerSeries.C (a * r) * Q := by
+  have hx := hpres (PowerSeries.C r * PowerSeries.X) (admissibleMarkedSeries_C_mul_X hr)
+  have hid : PowerSeries.C a * (PowerSeries.C r * PowerSeries.X) +
+      PowerSeries.C b * (PowerSeries.C r * PowerSeries.X) ^ 2 +
+      PowerSeries.C c * (PowerSeries.C r * PowerSeries.X) ^ 3 = PowerSeries.C (a * r) *
+        (PowerSeries.X + PowerSeries.C s * PowerSeries.X ^ 2 + PowerSeries.X ^ 3) := by
     have h1 := congrArg (PowerSeries.C (R := ℝ)) hrs
     have h2 := congrArg (PowerSeries.C (R := ℝ)) hrc
-    simp only [map_mul, map_pow] at h1 h2
-    dsimp only [Q]
-    rw [map_mul]
-    linear_combination -Xs ^ 2 * h1 - Xs ^ 3 * h2
-  rw [hid] at hx
-  have h := AdmissibleMarkedSeries.const_mul (inv_pos.mpr (mul_pos ha hr)) hx
-  refine ⟨s, hs, hsb, ?_⟩
-  simpa only [← mul_assoc, ← map_mul, inv_mul_cancel₀ (mul_pos ha hr).ne', map_one, one_mul]
-    using h
+    simp only [map_mul, map_pow] at h1 h2 ⊢
+    linear_combination -PowerSeries.X ^ 2 * h1 - PowerSeries.X ^ 3 * h2
+  have h := AdmissibleMarkedSeries.const_mul (inv_pos.mpr (mul_pos ha hr)) (hid ▸ hx)
+  refine ⟨s, hs, ?_, ?_⟩
+  · refine lt_of_mul_lt_mul_left (a := (a * r) ^ 2) ?_ (by positivity)
+    nlinarith [mul_pos (sub_pos.mpr hsub) (pow_pos hr 4), congrArg (· ^ 2) hrs]
+  · simpa only [← mul_assoc, ← map_mul, inv_mul_cancel₀ (mul_pos ha hr).ne', map_one, one_mul]
+      using h
 
 /-- If the rows `cubicExponentialRow 1 s n` fail to split for all large `n`, then
 `X + s X ^ 2 + X ^ 3` is not admissible. -/

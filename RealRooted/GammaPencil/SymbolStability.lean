@@ -56,28 +56,17 @@ private theorem gammaSymbol_residual_stable
   rw [← BorceaBranden.complexPolynomialInFirstMv_complexify p,
     ← BorceaBranden.complexPolynomialInFirstMv_complexify q]
   intro z hz hzero
-  have hpzero : p ≠ 0 := hp.ne_zero
-  have hpsplits : p.Splits := hpq.2.1.2
   have hpz : (complexify p).eval (z 0) ≠ 0 :=
-    eval_complexify_ne_zero_of_splits_of_im_pos hpsplits hpzero (hz 0)
-  have hratio : ((complexify q).eval (z 0) / (complexify p).eval (z 0)).im ≤ 0 :=
-    im_ratio_nonpos_general hp hq hpq hdegree (hz 0)
-  have hzone : z 1 ≠ 0 := by
-    intro hz0
-    have := hz 1
-    simp [hz0] at this
-  have heval :
-      (complexify p).eval (z 0) + z 1 * (complexify q).eval (z 0) = 0 := by
+    eval_complexify_ne_zero_of_splits_of_im_pos hpq.2.1.2 hp.ne_zero (hz 0)
+  have hzone : z 1 ≠ 0 := fun h0 => by simpa [h0] using hz 1
+  have heval : (complexify p).eval (z 0) + z 1 * (complexify q).eval (z 0) = 0 := by
     simpa [eval_complexPolynomialInFirstMv] using hzero
-  have hratio_eq :
-      (complexify q).eval (z 0) / (complexify p).eval (z 0) = -(1 / z 1) := by
-    field_simp [hpz, hzone]
-    linear_combination heval
-  rw [hratio_eq] at hratio
-  have hnorm : 0 < Complex.normSq (z 1) := Complex.normSq_pos.mpr hzone
+  have hratio := im_ratio_nonpos_general hp hq hpq hdegree (hz 0)
+  rw [show (complexify q).eval (z 0) / (complexify p).eval (z 0) = -(1 / z 1) by
+    field_simp [hpz, hzone]; linear_combination heval] at hratio
   have hpositive : 0 < (-(1 / z 1)).im := by
     rw [one_div, Complex.neg_im, Complex.inv_im]
-    simpa only [neg_div, neg_neg] using div_pos (hz 1) hnorm
+    simpa only [neg_div, neg_neg] using div_pos (hz 1) (Complex.normSq_pos.mpr hzone)
   linarith
 
 /-- In the even case the first residual factor is a positive multiple of `X`. -/

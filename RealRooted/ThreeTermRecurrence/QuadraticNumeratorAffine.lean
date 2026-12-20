@@ -140,36 +140,22 @@ theorem forall_simple_comp_affine_iff {s u v a b : ℝ} (hs : 0 < s) (ha : a ≠
         ((polynomial s u v (n + 1)).comp (C a * X + C b)) ∧
       ∀ r, ¬ (((polynomial s u v n).comp (C a * X + C b)).IsRoot r ∧
         ((polynomial s u v (n + 1)).comp (C a * X + C b)).IsRoot r)) ↔ v < s := by
+  have hroot : ∀ (p : ℝ[X]) r, (p.comp (C a * X + C b)).IsRoot r ↔ p.IsRoot (a * r + b) := by
+    simp [Polynomial.IsRoot.def]
   constructor
   · intro h
-    have hv := (forall_interlaces_comp_affine_iff hs ha).1 (fun n => (h n).2.1)
-    have hne : v ≠ s := by
-      intro heq
-      have he : a * ((-u - b) / a) + b = -u := by
-        field_simp [ha]
-        ring
-      have hfirst : (polynomial s u v 1).IsRoot (-u) := by simp
-      have hsecond : (polynomial s u v 2).IsRoot (-u) := by
-        rw [Polynomial.IsRoot.def, polynomial_two_eval_neg, heq, sub_self]
-      apply (h 1).2.2 ((-u - b) / a)
-      constructor
-      · simpa only [Polynomial.IsRoot.def, eval_comp, eval_add, eval_mul,
-          eval_C, eval_X, he] using hfirst
-      · simpa only [Polynomial.IsRoot.def, eval_comp, eval_add, eval_mul,
-          eval_C, eval_X, he] using hsecond
-    exact lt_of_le_of_ne hv hne
+    refine lt_of_le_of_ne ((forall_interlaces_comp_affine_iff hs ha).1 fun n => (h n).2.1) ?_
+    intro heq
+    have he : a * ((-u - b) / a) + b = -u := by
+      field_simp [ha]
+      ring
+    exact (h 1).2.2 ((-u - b) / a) ⟨(hroot _ _).2 (by rw [he]; simp),
+      (hroot _ _).2 (by rw [he, Polynomial.IsRoot.def, polynomial_two_eval_neg, heq, sub_self])⟩
   · intro hv n
     have hp := isSimpleRealRooted_of_lt hs hv u n
     have hsimple := hp.2.2.comp_C_mul_X_add_C (a := a) (b := b) ha
-    refine ⟨⟨hsimple.ne_zero, hp.2.1.comp_of_natDegree_le_one
-      (by rw [natDegree_linear ha]), hsimple⟩,
-      interlaces_comp_affine_of_le hs hv.le ha n, ?_⟩
-    rintro r ⟨hr, hrnext⟩
-    apply no_common_root_of_lt hs hv u n (a * r + b)
-    constructor
-    · simpa only [Polynomial.IsRoot.def, eval_comp, eval_add, eval_mul,
-        eval_C, eval_X] using hr
-    · simpa only [Polynomial.IsRoot.def, eval_comp, eval_add, eval_mul,
-        eval_C, eval_X] using hrnext
+    exact ⟨⟨hsimple.ne_zero, hp.2.1.comp_of_natDegree_le_one (by rw [natDegree_linear ha]),
+      hsimple⟩, interlaces_comp_affine_of_le hs hv.le ha n, fun r ⟨hr, hrn⟩ =>
+      no_common_root_of_lt hs hv u n (a * r + b) ⟨(hroot _ _).1 hr, (hroot _ _).1 hrn⟩⟩
 
 end RealRooted.QuadraticNumerator

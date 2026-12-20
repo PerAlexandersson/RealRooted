@@ -360,34 +360,19 @@ theorem hermiteBiehlerForwardPos {f g : ℝ[X]}
     subst hn
     by_cases h_deg_le : f.natDegree ≤ 1
     · exact hermiteBiehlerForwardPos_of_natDegree_le_one hf hg h h_deg_le
-    · push Not at h_deg_le
-      have h_deg₁ : 1 ≤ f.natDegree := by lia
-      by_cases hcom : ∃ r, r ∈ f.roots ∧ r ∈ g.roots
-      · obtain ⟨r, hrf, hrg⟩ := hcom
-        have hrfroot : f.IsRoot r := isRoot_of_mem_roots hrf
-        have hrgroot : g.IsRoot r := isRoot_of_mem_roots hrg
-        apply isUpperHalfPlaneStable_of_cofactor hrfroot hrgroot
-        have hf₁deg : (f /ₘ (X - C r)).natDegree < f.natDegree := by
-          rw [natDegree_divByMonic_X_sub_C]
-          lia
-        have hpq₁ : StrictInterl (g /ₘ (X - C r)) (f /ₘ (X - C r)) :=
-          h.cofactor_of_common_root hrfroot hrgroot
-        have hf₁ : HasPosLeadingCoeff (f /ₘ (X - C r)) :=
-          hf.divByMonic_X_sub_C hrfroot
-        have hg₁ : HasPosLeadingCoeff (g /ₘ (X - C r)) :=
-          hg.divByMonic_X_sub_C hrgroot
-        exact ih (f /ₘ (X - C r)).natDegree hf₁deg hf₁ hg₁ hpq₁ rfl
-      · push Not at hcom
-        have hfnd : f.roots.Nodup := by
-          by_contra hnd
-          obtain ⟨r, hrf, hrg⟩ := exists_common_root_of_not_nodup h hnd
-          simp_all
-        have hgnd : g.roots.Nodup := by
-          by_contra hnd
-          obtain ⟨r, hrf, hrg⟩ := exists_common_root_of_not_nodup_g h hnd
-          simp_all
-        exact hermiteBiehlerForwardPos_of_distinct hf hg h hfnd hgnd
-          (fun s hsf hsg ↦ hcom s hsf hsg) h_deg₁
+    by_cases hcom : ∃ r, r ∈ f.roots ∧ r ∈ g.roots
+    · obtain ⟨r, hrf, hrg⟩ := hcom
+      have hrfroot := isRoot_of_mem_roots hrf
+      have hrgroot := isRoot_of_mem_roots hrg
+      refine isUpperHalfPlaneStable_of_cofactor hrfroot hrgroot
+        (ih _ ?_ (hf.divByMonic_X_sub_C hrfroot) (hg.divByMonic_X_sub_C hrgroot)
+          (h.cofactor_of_common_root hrfroot hrgroot) rfl)
+      rw [natDegree_divByMonic_X_sub_C]
+      lia
+    · exact hermiteBiehlerForwardPos_of_distinct hf hg h
+        (by_contra fun hnd => hcom (exists_common_root_of_not_nodup h hnd))
+        (by_contra fun hnd => hcom (exists_common_root_of_not_nodup_g h hnd))
+        (fun s hsf hsg => hcom ⟨s, hsf, hsg⟩) (by lia)
 
 /-- Concrete obstruction to a sign-free forward Hermite--Biehler route:
 `X - i` has the upper-half-plane root `i`. -/

@@ -53,39 +53,21 @@ lemma interlaces_comp_neg_X {g f : ℝ[X]} (h : Interlaces g f) :
     Interlaces (g.comp (-X)) (f.comp (-X)) := by
   rcases h with
     ⟨⟨hfne, hfs⟩, ⟨hgne, hgs⟩, hdeg, ⟨rs, ss, hrs, hss, hfr, hgsr, hlist⟩⟩
-  have comp_ne : ∀ {p : ℝ[X]}, p ≠ 0 → p.comp (-X) ≠ 0 := by
-    intro p hp
-    rw [Ne, Polynomial.comp_eq_zero_iff]
-    intro hh
-    rcases hh with hh | ⟨_, hq⟩
-    · exact hp hh
-    · have hc := congrArg (fun q : ℝ[X] => q.coeff 1) hq
-      simp at hc
-  refine ⟨⟨comp_ne hfne, hfs.comp_neg_X⟩,
-    ⟨comp_ne hgne, hgs.comp_neg_X⟩, ?_,
+  have hne {p : ℝ[X]} (hp : p ≠ 0) : p.comp (-X) ≠ 0 := fun h0 =>
+    hp (by simpa [comp_assoc] using congrArg (·.comp (-X)) h0)
+  have hlen {p : ℝ[X]} {l : List ℝ} (hs : p.Splits) (hl : (↑l : Multiset ℝ) = p.roots) :
+      l.length = p.natDegree := by
+    simpa [← hl] using Polynomial.splits_iff_card_roots.mp hs
+  refine ⟨⟨hne hfne, hfs.comp_neg_X⟩, ⟨hne hgne, hgs.comp_neg_X⟩, ?_,
     ⟨(rs.map Neg.neg).reverse, (ss.map Neg.neg).reverse, ?_, ?_, ?_, ?_, ?_⟩⟩
   · simpa [Polynomial.natDegree_comp] using hdeg
   · exact pairwise_reverse_map_neg hrs
   · exact pairwise_reverse_map_neg hss
-  · rw [Polynomial.roots_comp_neg_X]
-    calc
-      (↑(rs.map Neg.neg).reverse : Multiset ℝ) = Multiset.map Neg.neg (↑rs) := by
-        simp
-      _ = Multiset.map Neg.neg f.roots := by rw [hfr]
-  · rw [Polynomial.roots_comp_neg_X]
-    calc
-      (↑(ss.map Neg.neg).reverse : Multiset ℝ) = Multiset.map Neg.neg (↑ss) := by
-        simp
-      _ = Multiset.map Neg.neg g.roots := by rw [hgsr]
-  · have hrslen : rs.length = f.natDegree := by
-      have hc : (↑rs : Multiset ℝ).card = f.natDegree := by
-        rw [hfr, Polynomial.splits_iff_card_roots.mp hfs]
-      simpa using hc
-    have hsslen : ss.length = g.natDegree := by
-      have hc : (↑ss : Multiset ℝ).card = g.natDegree := by
-        rw [hgsr, Polynomial.splits_iff_card_roots.mp hgs]
-      simpa using hc
-    exact interlaces_reverse_map_neg hlist (by lia)
+  · rw [Polynomial.roots_comp_neg_X, ← hfr]
+    simp
+  · rw [Polynomial.roots_comp_neg_X, ← hgsr]
+    simp
+  · exact interlaces_reverse_map_neg hlist (by rw [hlen hfs hfr, hlen hgs hgsr]; lia)
 
 /-- Translation of the variable preserves legacy interlacing. -/
 lemma interlaces_comp_X_add_C {g f : ℝ[X]} (h : Interlaces g f) (r : ℝ) :
