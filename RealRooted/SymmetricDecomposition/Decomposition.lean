@@ -238,41 +238,30 @@ theorem idDecompositionFormula_eq_of_system {d : ℕ} {p a b : ℝ[X]} (hd : p.n
   rw [idDecompositionFormula_eq_add_X_mul hd] at hp
   grind
 
-private lemma idDecompositionFormulas_fixed {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
+private theorem idDecompositionFormulas_fixed {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
     idTransform d (idDecompositionAFormula d p) = idDecompositionAFormula d p ∧
       idTransform (d - 1) (idDecompositionBFormula d p) = idDecompositionBFormula d p := by
   cases d with
   | zero =>
-      have hp0 : p = C (p.coeff 0) := Polynomial.eq_C_of_natDegree_le_zero hd
-      have hI0 : idTransform 0 p = p := by
-        rw [hp0, idTransform, Polynomial.reflect_C]
-        lia
-      have hB0 : idDecompositionBFormula 0 p = 0 := by
-        rw [idDecompositionBFormula, hI0, sub_self, zero_divByMonic]
-      have hA0 : idDecompositionAFormula 0 p = p := by
-        simpa [hB0] using (idDecompositionFormula_eq_add_X_mul (d := 0) hd).symm
-      simp [hA0, hB0, hI0]
+    have hI0 : idTransform 0 p = p := by
+      rw [Polynomial.eq_C_of_natDegree_le_zero hd, idTransform, Polynomial.reflect_C]
+      lia
+    obtain ⟨h1, h2⟩ := idDecompositionFormula_eq_of_system hd (a := p) (b := 0)
+      (by simp) (by simpa using hI0)
+    rw [← h1, ← h2]
+    simp [hI0]
   | succ n =>
-      let a := idDecompositionAFormula (n + 1) p
-      let b := idDecompositionBFormula (n + 1) p
-      have ha : p = a + X * b := by
-        simpa [a, b] using idDecompositionFormula_eq_add_X_mul (d := n + 1) hd
-      have hI : idTransform (n + 1) p = a + b := by
-        simpa [a, b] using idDecompositionFormula_idTransform_eq_add (d := n + 1) hd
-      have hbdeg : b.natDegree ≤ n := by
-        simpa [b] using natDegree_idDecompositionBFormula_le (d := n + 1) hd
-      have ha' : p = idTransform (n + 1) a + X * idTransform n b := by
-        have h0 : p = idTransform (n + 1) a + idTransform (n + 1) b := by
-          simpa [idTransform, Polynomial.reflect_add, a, b] using
-            (congrArg (idTransform (n + 1)) hI)
-        rw [idTransform_of_natDegree_le_pred (d := n + 1) (Nat.succ_pos _) hbdeg] at h0
-        lia
-      have hI' : idTransform (n + 1) p = idTransform (n + 1) a + idTransform n b := by
-        have h0 : idTransform (n + 1) p = idTransform (n + 1) a + idTransform (n + 1) (X * b) := by
-          simp_all
-        rw [idTransform_X_mul_of_natDegree_le_pred (d := n + 1) (Nat.succ_pos _) hbdeg] at h0
-        lia
-      simpa [a, b] using idDecompositionFormula_eq_of_system (d := n + 1) (p := p) hd ha' hI'
+    have hb := natDegree_idDecompositionBFormula_le hd
+    refine idDecompositionFormula_eq_of_system hd
+      (a := idTransform (n + 1) (idDecompositionAFormula (n + 1) p))
+      (b := idTransform n (idDecompositionBFormula (n + 1) p)) ?_ ?_
+    · have h3 : idTransform (n + 1) (idTransform (n + 1) p) = p := by simp [idTransform]
+      rw [idDecompositionFormula_idTransform_eq_add hd, idTransform_add,
+        idTransform_of_natDegree_le_pred (Nat.succ_pos _) hb, Nat.succ_sub_one] at h3
+      exact h3.symm
+    · refine (congrArg (idTransform (n + 1)) (idDecompositionFormula_eq_add_X_mul hd)).trans ?_
+      rw [idTransform_add, idTransform_X_mul_of_natDegree_le_pred (Nat.succ_pos _) hb,
+        Nat.succ_sub_one]
 
 lemma idDecompositionBFormula_fixed {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
     idTransform (d - 1) (idDecompositionBFormula d p) = idDecompositionBFormula d p :=

@@ -39,35 +39,23 @@ theorem prod_erase_eq_sum_newtonBasisPolynomial (r : ℕ → ℝ) {n i : ℕ} (h
   induction n with
   | zero => lia
   | succ n ih =>
-    by_cases hin : i = n
-    · subst i
-      rw [range_add_one, Finset.erase_insert (Finset.notMem_range_self)]
-      simp only [Nat.Ico_succ_singleton, sum_singleton, Ico_self, prod_empty, map_one, one_mul]
-      rw [newtonBasisPolynomial_eq_prod]
-    have hi' : i < n := by lia
-    have hmul : (X + C (r i)) * (∏ j ∈ (range n).erase i, (X + C (r j))) =
-        newtonBasisPolynomial r n := by
-      rw [newtonBasisPolynomial_eq_prod]
-      exact Finset.mul_prod_erase (range n) (fun j => X + C (r j)) (mem_range.mpr hi')
-    have hmul' : (X + C (r i)) * (∏ j ∈ (range (n + 1)).erase i, (X + C (r j))) =
-        newtonBasisPolynomial r (n + 1) := by
-      rw [newtonBasisPolynomial_eq_prod]
-      exact Finset.mul_prod_erase (range (n + 1)) (fun j => X + C (r j)) (mem_range.mpr hi)
-    have hrec : (∏ j ∈ (range (n + 1)).erase i, (X + C (r j))) =
-        newtonBasisPolynomial r n + C (r n - r i) *
-          (∏ j ∈ (range n).erase i, (X + C (r j))) := by
-      apply mul_left_cancel₀ (X_add_C_ne_zero (r i))
-      rw [hmul', newtonBasisPolynomial_succ, map_sub]
-      linear_combination -(X + C (r n) - (X + C (r i))) * hmul
-    rw [hrec, ih hi', sum_Ico_succ_top (by lia)]
-    simp only [Ico_self, prod_empty, map_one, one_mul]
-    rw [add_comm]
-    congr 1
-    rw [mul_sum]
-    apply sum_congr rfl
-    intro j hj
-    rw [prod_Ico_succ_top (by have := mem_Ico.mp hj; lia), map_mul]
-    ring
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi' | rfl
+    · have hrec : (∏ j ∈ (range (n + 1)).erase i, (X + C (r j))) =
+          newtonBasisPolynomial r n + C (r n - r i) *
+            (∏ j ∈ (range n).erase i, (X + C (r j))) := by
+        have hmul := Finset.mul_prod_erase (range n) (fun j => X + C (r j)) (mem_range.mpr hi')
+        rw [← newtonBasisPolynomial_eq_prod] at hmul
+        rw [range_add_one, Finset.erase_insert_of_ne (by lia), prod_insert (by simp), ← hmul,
+          map_sub]
+        ring
+      rw [hrec, ih hi', sum_Ico_succ_top (by lia), mul_sum, add_comm, Ico_self, prod_empty,
+        map_one, one_mul]
+      congr 1
+      refine sum_congr rfl fun j hj => ?_
+      rw [prod_Ico_succ_top (by have := mem_Ico.mp hj; lia), map_mul]
+      ring
+    · rw [range_add_one, Finset.erase_insert (Finset.notMem_range_self), Nat.Ico_succ_singleton,
+        sum_singleton, Ico_self, prod_empty, map_one, one_mul, newtonBasisPolynomial_eq_prod]
 
 /-- For nondecreasing root parameters, every coefficient in the deletion expansion
 is nonnegative, including when parameters repeat. -/

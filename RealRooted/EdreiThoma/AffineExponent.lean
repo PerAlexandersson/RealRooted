@@ -223,7 +223,7 @@ private theorem re_le_of_series {h : ℂ → ℂ} {c : ℂ}
 
 
 /-- Step 2: the linear coefficient is real. -/
-private lemma im_eq_zero_of_affine {h : ℂ → ℂ} {a : ℂ}
+private theorem im_eq_zero_of_affine {h : ℂ → ℂ} {a : ℂ}
     (ha : ∀ z, h z = h 0 + a * z) {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i)
     (sα : Summable α) {p : ℕ → ℝ} {ε : ℝ}
     (hu1 : ∀ z : ℂ, HasSum (fun n => (p n : ℂ) * z ^ n)
@@ -232,32 +232,22 @@ private lemma im_eq_zero_of_affine {h : ℂ → ℂ} {a : ℂ}
   have h0 : Real.sin (h 0).im = 0 := by simpa [Complex.exp_im] using him 0
   set r : ℝ := 1 / (|a.im| + 1) with hr
   have hrpos : 0 < r := by positivity
-  have hP : (∏' i, (1 + α i * r) : ℝ) ≠ 0 := by
-    have := one_le_norm_tprod hα (z := (r : ℂ))
-      (by simpa only [Complex.ofReal_re] using hrpos.le)
-    rw [tprod_ofReal_eq sα r] at this
-    intro h'
-    norm_num [h'] at this
-  have h1 := him r
-  rw [tprod_ofReal_eq sα r, Complex.im_mul_ofReal, Complex.exp_im, ha r] at h1
+  have hP : (∏' i, (1 + α i * r) : ℝ) ≠ 0 := fun h' => by
+    have := one_le_norm_tprod hα (z := (r : ℂ)) (by simpa using hrpos.le)
+    rw [tprod_ofReal_eq sα r, h'] at this
+    norm_num at this
   have h2 : Real.sin ((h 0).im + a.im * r) = 0 := by
-    have := mul_eq_zero.1 h1
-    rcases this with h3 | h3
-    · rcases mul_eq_zero.1 h3 with h4 | h4
-      · exact absurd h4 (Real.exp_pos _).ne'
-      · simpa [Complex.mul_im] using h4
-    · exact absurd h3 hP
-  rw [Real.sin_add, h0, zero_mul, zero_add] at h2
-  have hcos : Real.cos (h 0).im ≠ 0 := by
-    intro hc
-    nlinarith [Real.sin_sq_add_cos_sq (h 0).im]
-  have h3 : Real.sin (a.im * r) = 0 := (mul_eq_zero.1 h2).resolve_left hcos
-  have hlt : |a.im * r| < 1 := by
+    have h1 := him r
+    rw [tprod_ofReal_eq sα r, Complex.im_mul_ofReal, Complex.exp_im, ha r] at h1
+    simpa [Complex.mul_im, hP] using h1
+  have h3 : Real.sin (a.im * r) = 0 := by
+    rw [← add_sub_cancel_left (h 0).im (a.im * r), Real.sin_sub, h0, h2]
+    simp
+  obtain ⟨hl, hu⟩ := abs_lt.1 (show |a.im * r| < 1 by
     rw [abs_mul, abs_of_pos hrpos, hr, mul_one_div, div_lt_one (by positivity)]
-    linarith
-  have h4 := (Real.sin_eq_zero_iff_of_lt_of_lt (by linarith [neg_abs_le (a.im * r),
-    Real.pi_gt_three]) (by linarith [le_abs_self (a.im * r), Real.pi_gt_three])).1 h3
-  exact (mul_eq_zero.1 h4).resolve_right hrpos.ne'
+    linarith)
+  exact (mul_eq_zero.1 ((Real.sin_eq_zero_iff_of_lt_of_lt (by linarith [Real.pi_gt_three])
+    (by linarith [Real.pi_gt_three])).1 h3)).resolve_right hrpos.ne'
 
 /-- Step 5: the (real) linear coefficient is nonnegative. -/
 private theorem nonneg_of_affine {h : ℂ → ℂ} {γ : ℝ}

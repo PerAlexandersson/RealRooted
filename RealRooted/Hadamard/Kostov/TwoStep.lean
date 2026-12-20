@@ -342,31 +342,19 @@ private theorem eigenpoly_two_step {n j : ℕ} (hj1 : 1 ≤ j) (hj : j + 5 ≤ n
       (Odd j → x ((j - 1) / 2) = 1 ∧ z ((j + 1) / 2) = 1) := by
   obtain ⟨x, z, hx, hz, hQx, hRz, hmain, hodd⟩ := eigenpoly_two_step_aux hj1 hj hQ hR
   refine ⟨fun i => if h : i < j then x ⟨i, h⟩ else 0,
-    fun i => if h : i < j + 2 then z ⟨i, h⟩ else 0, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro a ha b hb hab
-    simp only [Set.mem_Iio] at ha hb
-    simp only [ha, hb, dite_true]
-    exact hx (by simpa [Fin.lt_def] using hab)
-  · intro a ha b hb hab
-    simp only [Set.mem_Iio] at ha hb
-    simp only [ha, hb, dite_true]
-    exact hz (by simpa [Fin.lt_def] using hab)
-  · intro i hi
-    simp only [hi, dite_true]
-    exact hQx _
-  · intro i hi
-    simp only [hi, dite_true]
-    exact hRz _
-  · intro i hi
-    have h := hmain i hi
-    have hs : i < j ∧ i < j + 2 ∧ i + 1 < j + 2 ∧ j - i < j + 2 ∧
-        j - 1 - i < j ∧ j + 1 - i < j + 2 := by lia
-    obtain ⟨e1, e2, e3, e4, e5, e6⟩ := hs
-    simpa only [e1, e2, e3, e4, e5, e6, dite_true] using h
-  · intro ho
-    have h := hodd ho
-    have hs : (j - 1) / 2 < j ∧ (j + 1) / 2 < j + 2 := by lia
-    simpa only [hs.1, hs.2, dite_true] using h
+    fun i => if h : i < j + 2 then z ⟨i, h⟩ else 0, fun a ha b hb hab => ?_,
+    fun a ha b hb hab => ?_, fun i hi => ?_, fun i hi => ?_, fun i hi => ?_, fun ho => ?_⟩
+  · simpa only [show a < j from ha, show b < j from hb, dite_true] using
+      hx (show (⟨a, ha⟩ : Fin j) < ⟨b, hb⟩ from hab)
+  · simpa only [show a < j + 2 from ha, show b < j + 2 from hb, dite_true] using
+      hz (show (⟨a, ha⟩ : Fin (j + 2)) < ⟨b, hb⟩ from hab)
+  · simpa only [hi, dite_true] using hQx ⟨i, hi⟩
+  · simpa only [hi, dite_true] using hRz ⟨i, hi⟩
+  · simpa only [show i < j by lia, show i < j + 2 by lia, show i + 1 < j + 2 by lia,
+      show j - i < j + 2 by lia, show j - 1 - i < j by lia, show j + 1 - i < j + 2 by lia,
+      dite_true] using hmain i hi
+  · simpa only [show (j - 1) / 2 < j by lia, show (j + 1) / 2 < j + 2 by lia, dite_true]
+      using hodd ho
 
 /-- The canonical reduced eigenpolynomials satisfy Kostov's two-step comparison. -/
 theorem eigenpolynomial_two_step (n j : ℕ) (hj1 : 1 ≤ j) (hj : j + 5 ≤ n) :

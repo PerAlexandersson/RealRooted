@@ -181,30 +181,19 @@ private theorem rootCoordinateForm_comp (p g : ℝ[X]) :
   rw [weightedHermiteMatrix_quadraticForm_sum]
   simp only [rootCoordinateForm, QuadraticMap.comp_apply, QuadraticMap.prod_apply,
     QuadraticMap.weightedSumSquares_apply, conjugatePairForm_apply,
-    conjugateNodeEvaluation, LinearMap.coe_mk, AddHom.coe_mk]
-  have he (z : ℂ) (hz : z.im = 0) :
-      (g.eval₂ Complex.ofRealHom z *
-        (∑ i : Fin p.natDegree, (b i : ℂ) * z ^ i.val) ^ 2).re =
-      (g.eval₂ Complex.ofRealHom z).re *
-        (∑ i : Fin p.natDegree, (b i : ℂ) * z ^ i.val).re ^ 2 := by
-    have hzconj : conj z = z := Complex.conj_eq_iff_im.mpr hz
-    have hr : ((∑ i : Fin p.natDegree, (b i : ℂ) * z ^ i.val).re : ℂ) =
-        ∑ i : Fin p.natDegree, (b i : ℂ) * z ^ i.val := by
-      apply Complex.conj_eq_iff_re.mp
-      simp only [map_sum, map_mul, map_pow, Complex.conj_ofReal, hzconj]
-    rw [← hr, ← Complex.ofReal_pow]
-    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
-  simp only [smul_eq_mul]
+    conjugateNodeEvaluation, LinearMap.coe_mk, AddHom.coe_mk, smul_eq_mul]
   apply congrArg₂ (· + ·)
   · rw [← Finset.sum_coe_sort (p.complexRoots.toFinset.filter (fun z => z.im = 0))]
-    apply Finset.sum_congr rfl
-    intro z hz
-    rw [he z (Finset.mem_filter.mp z.property).2]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    obtain ⟨r, hr⟩ : ∃ r : ℝ, ∑ i : Fin p.natDegree, (b i : ℂ) * (z : ℂ) ^ i.val = r :=
+      ⟨_, (Complex.conj_eq_iff_re.mp (by
+        simp only [map_sum, map_mul, map_pow, Complex.conj_ofReal,
+          Complex.conj_eq_iff_im.mpr (Finset.mem_filter.mp z.property).2])).symm⟩
+    rw [hr, ← Complex.ofReal_pow, Complex.re_mul_ofReal, Complex.ofReal_re]
     ring
   · rw [← Finset.sum_coe_sort (p.complexRoots.toFinset.filter (fun z => 0 < z.im)),
       Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro z hz
+    refine Finset.sum_congr rfl fun z _ => ?_
     simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
       zero_mul, sub_zero]
     ring

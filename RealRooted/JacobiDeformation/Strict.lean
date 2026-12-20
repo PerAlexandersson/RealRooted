@@ -130,36 +130,18 @@ theorem polynomial_nonneg_parameter_splits_roots_neg
     (hc : 0 < c) (hd : 0 < d) (hU : 0 < U) (hV : 0 < V) :
     (polynomial m δ c d U V).Splits ∧
       ∀ r ∈ (polynomial m δ c d U V).roots, r < 0 := by
-  let n : ℕ := ⌊δ⌋₊
-  let ε : ℝ := δ - n
-  have hnle : (n : ℝ) ≤ δ :=
-    Nat.floor_le hδ
-  have hnlt : δ < (n : ℝ) + 1 :=
-    Nat.lt_floor_add_one δ
-  have hε : 0 ≤ ε := by
-    dsimp only [ε]
-    linarith
-  have hε1 : ε < 1 := by
-    dsimp only [ε]
-    linarith
-  have hδeq : δ = ε + n := by
-    dsimp only [ε]
-    ring
+  obtain ⟨n, ε, hε, hε1, rfl⟩ : ∃ (n : ℕ) (ε : ℝ), 0 ≤ ε ∧ ε < 1 ∧ δ = ε + n :=
+    ⟨⌊δ⌋₊, δ - ⌊δ⌋₊, by linarith [Nat.floor_le hδ], by linarith [Nat.lt_floor_add_one δ],
+      by ring⟩
   have hpε : IsPFPolynomial (polynomial m ε c d U V) := by
-    by_cases hεzero : ε = 0
-    · rw [hεzero]
-      obtain ⟨t, _, ht, hnodes⟩ :=
-        exists_shiftedJacobiMonic_interior_nodes m hc hd
-      have hbase := polynomial_zero_eq_imageProduct m hc hd hU hV t ht hnodes
-      apply IsPFPolynomial.of_realRooted_nonneg
-        (hasNonnegCoeffs_polynomial_of_pos hm (by norm_num) hc hd hU hV)
-      rw [hbase]
+    rcases hε.eq_or_lt with rfl | hεpos
+    · obtain ⟨t, _, ht, hnodes⟩ := exists_shiftedJacobiMonic_interior_nodes m hc hd
+      refine IsPFPolynomial.of_realRooted_nonneg
+        (hasNonnegCoeffs_polynomial_of_pos hm (by norm_num) hc hd hU hV) ?_
+      rw [polynomial_zero_eq_imageProduct m hc hd hU hV t ht hnodes]
       exact imageProduct_splits U V t
-    · exact isPFPolynomial_polynomial_strict hm hc hd hU hV
-        (lt_of_le_of_ne hε (Ne.symm hεzero)) hε1
-  have hshift := polynomial_nat_shift_splits_roots_neg
-    hm hε hc hd hU hV hpε n
-  simpa only [hδeq] using hshift
+    · exact isPFPolynomial_polynomial_strict hm hc hd hU hV hεpos hε1
+  exact polynomial_nat_shift_splits_roots_neg hm hε hc hd hU hV hpε n
 
 /-- The all-rank nonnegative-parameter theorem, including the constant rank
 zero boundary. -/

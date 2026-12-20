@@ -38,29 +38,18 @@ private theorem continuous_coeff_row (a b : ℝ) (n k : ℕ) :
   induction n using Nat.strong_induction_on generalizing k with
   | ind n ih =>
     rcases n with _ | _ | _ | _ | n
-    · show Continuous fun c : ℝ => (row a b c 0).coeff k
-      simp only [row, insertionRow_zero]
-      exact continuous_const
-    · change Continuous fun c : ℝ => (row a b c 1).coeff k
-      have h (c : ℝ) : row a b c 1 = 1 := by simp [row, insertionRow_succ]
-      simp only [h]
-      exact continuous_const
-    · change Continuous fun c : ℝ => (row a b c 2).coeff k
-      simp only [row, insertionRow_quartic_two]
-      exact continuous_const
-    · change Continuous fun c : ℝ => (row a b c 3).coeff k
-      simp only [row, insertionRow_quartic_three]
-      exact continuous_const
+    · simpa [insertionRow_zero] using continuous_const
+    · simpa [insertionRow_succ] using continuous_const
+    · simpa [insertionRow_quartic_two] using continuous_const
+    · simpa [insertionRow_quartic_three] using continuous_const
     · have h3 := ih (n + 3) (by lia)
       have h2 := ih (n + 2) (by lia)
       have h1 := ih (n + 1) (by lia)
       have h0 := ih n (by lia)
-      simp only [row] at h3 h2 h1 h0 ⊢
       simp only [insertionRow_quartic_add_four, coeff_add, mul_assoc, coeff_C_mul]
       cases k with
       | zero =>
-        simp only [coeff_X_mul_zero, mul_zero, add_zero]
-        exact h3 0
+        simpa only [coeff_X_mul_zero, mul_zero, add_zero] using h3 0
       | succ k =>
         simp only [coeff_X_mul]
         have := h3 (k + 1)

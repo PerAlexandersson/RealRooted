@@ -286,40 +286,25 @@ private theorem combineBlocks_mem_Xs {m k : ℕ} {a}
     lia
 
 /-- The block-combination map is injective on admissible block pairs. -/
-private lemma combineBlocks_injective {m k : ℕ} {a b}
+private theorem combineBlocks_injective {m k : ℕ} {a b}
     (ha : a ∈ decompPieces m k) (hb : b ∈ decompPieces m k)
     (h : combineBlocks m a = combineBlocks m b) : a = b := by
-  rcases a with ⟨⟨⟨j, l⟩, ⟨i, i'⟩⟩, ⟨L1, L2⟩⟩
-  rcases b with ⟨⟨⟨j', l'⟩, ⟨i2, i2'⟩⟩, ⟨L1', L2'⟩⟩
-  simp only [decompPieces, Finset.mem_sigma, Finset.mem_product,
-    Finset.HasAntidiagonal.mem_antidiagonal, Xs, Xs', Finset.mem_filter] at ha hb
-  obtain ⟨⟨hjl, hii⟩, ⟨hL1, hav1, hd1⟩, ⟨hL2, hav2, hd2⟩⟩ := ha
-  obtain ⟨⟨hjl', hii'⟩, ⟨hL1', hav1', hd1'⟩, ⟨hL2', hav2', hd2'⟩⟩ := hb
-  simp only [combineBlocks] at h
-  have hm1 : m ∉ L1.map (· + l) := by
-    intro hm
-    simp only [List.mem_map] at hm
-    obtain ⟨y, hy, hy'⟩ := hm
-    have := lt_of_mem_S hL1 hy
+  rcases a with ⟨⟨⟨j, l⟩, i, i'⟩, L1, L2⟩
+  rcases b with ⟨⟨⟨j', l'⟩, i2, i2'⟩, L1', L2'⟩
+  simp only [decompPieces, Finset.mem_sigma, Finset.mem_product, combineBlocks,
+    Finset.HasAntidiagonal.mem_antidiagonal, Xs, Xs', Finset.mem_filter] at ha hb h
+  obtain ⟨⟨hjl, hii⟩, ⟨hL1, -, hd1⟩, ⟨hL2, -, -⟩⟩ := ha
+  obtain ⟨⟨hjl', hii'⟩, ⟨hL1', -, hd1'⟩, ⟨hL2', -, -⟩⟩ := hb
+  have hm : ∀ {L j l}, L ∈ S j → j + l = m → m ∉ L.map (· + l) := fun hL hjl hmem => by
+    obtain ⟨y, hy, hy'⟩ := List.mem_map.1 hmem
+    have := lt_of_mem_S hL hy
     lia
-  have hm2 : m ∉ L1'.map (· + l') := by
-    intro hm
-    simp only [List.mem_map] at hm
-    obtain ⟨y, hy, hy'⟩ := hm
-    have := lt_of_mem_S hL1' hy
-    lia
-  obtain ⟨e1, e2⟩ := append_cons_cancel hm1 hm2 h
-  subst e2
-  have hll : l = l' := by rw [← length_of_mem_S hL2, ← length_of_mem_S hL2']
-  subst hll
-  have hjj : j = j' := by lia
-  subst hjj
-  have e3 : L1 = L1' := (List.map_injective_iff.2 (add_left_injective l)) e1
-  subst e3
-  have : i = i2 := by rw [← hd1, ← hd1']
-  subst this
-  have : i' = i2' := by lia
-  subst this
+  obtain ⟨e1, rfl⟩ := append_cons_cancel (hm hL1 hjl) (hm hL1' hjl') h
+  obtain rfl : l = l' := by rw [← length_of_mem_S hL2, ← length_of_mem_S hL2']
+  obtain rfl : j = j' := by lia
+  obtain rfl := List.map_injective_iff.2 (add_left_injective l) e1
+  obtain rfl : i = i2 := by rw [← hd1, ← hd1']
+  obtain rfl : i' = i2' := by lia
   rfl
 
 /-- Every value in the right block is smaller than the block's length. -/

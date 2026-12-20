@@ -199,38 +199,26 @@ one degree. -/
 theorem reflectedShiftedChebyshevFamily_natDegree_eq_sub_one
     (c : ℝ) (n : ℕ) (hn : 0 < n) (h : n + 1 + n * c = 0) :
     (reflectedShiftedChebyshevFamily c n).natDegree = n - 1 := by
-  let p := shiftedChebyshevFamily c n
-  have hpdeg : p.natDegree = n := by
-    simpa [p, shiftedChebyshevFamily] using
-      (constantLagFamily_isMonicOfDegree 1 2 c n).natDegree_eq
-  have hproot : p.IsRoot 0 := by
-    change (shiftedChebyshevFamily c n).IsRoot 0
-    rwa [Polynomial.IsRoot.def, shiftedChebyshevFamily_eval_zero]
-  have hpsimple : HasSimpleRoots p := by
-    simpa [p, shiftedChebyshevFamily] using
+  have hpdeg : (shiftedChebyshevFamily c n).natDegree = n := by
+    simpa [shiftedChebyshevFamily] using (constantLagFamily_isMonicOfDegree 1 2 c n).natDegree_eq
+  have hpsimple : HasSimpleRoots (shiftedChebyshevFamily c n) := by
+    simpa [shiftedChebyshevFamily] using
       constantLagFamily_hasSimpleRoots (b := 1) one_ne_zero 2 c n
-  have hpcoeff_one : p.coeff 1 ≠ 0 := by
-    have hder := hpsimple.eval_derivative_ne_zero hproot
-    rw [← coeff_zero_eq_eval_zero] at hder
-    simpa [coeff_derivative] using hder
+  have hder := hpsimple.eval_derivative_ne_zero
+    (show (shiftedChebyshevFamily c n).IsRoot 0 by
+      rwa [IsRoot.def, shiftedChebyshevFamily_eval_zero])
+  rw [← coeff_zero_eq_eval_zero, coeff_derivative] at hder
   rw [reflectedShiftedChebyshevFamily_eq_reflect]
   apply natDegree_eq_of_le_of_coeff_ne_zero
-  · rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
+  · refine natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_
     rw [coeff_reflect]
     by_cases hkn : k ≤ n
-    · rw [revAt_le hkn]
-      have hnk : n - k = 0 := by lia
-      rw [hnk, coeff_zero_eq_eval_zero]
-      change (shiftedChebyshevFamily c n).eval 0 = 0
-      rw [shiftedChebyshevFamily_eval_zero, h]
+    · rw [revAt_le hkn, show n - k = 0 by lia, coeff_zero_eq_eval_zero,
+        shiftedChebyshevFamily_eval_zero, h]
     · rw [revAt_eq_self_of_lt (by lia)]
-      apply coeff_eq_zero_of_natDegree_lt
-      rw [hpdeg]
-      lia
-  · rw [coeff_reflect, revAt_le (by lia)]
-    have hsub : n - (n - 1) = 1 := by lia
-    simpa [hsub] using hpcoeff_one
+      exact coeff_eq_zero_of_natDegree_lt (by lia)
+  · rw [coeff_reflect, revAt_le (by lia), show n - (n - 1) = 0 + 1 by lia]
+    simpa using hder
 
 /-- Every reflected row is real-rooted, including at the degree-cancellation
 parameter. -/

@@ -156,34 +156,21 @@ theorem integral_logRadius_improper {E : Type*} [NormedAddCommGroup E] [NormedSp
     IntegrableOn transport (Ioi 0) ∧
       (∫ x in Ioi (Real.log R), g x) = ∫ s in Ioi 0, transport s := by
   let f : ℝ → ℝ := fun s ↦ Real.log (R * (1 + s))
-  have hf : ∀ s ∈ Ioi (0 : ℝ), HasDerivWithinAt f ((1 + s)⁻¹) (Ioi 0) s := by
-    intro s hs
-    change 0 < s at hs
-    change HasDerivWithinAt (fun t : ℝ ↦ Real.log (R * (1 + t))) _ _ _
-    have hp : 0 < 1 + s := by linarith [hs]
-    convert ((((hasDerivAt_id s).const_add 1).const_mul R).log
-      (mul_pos hR hp).ne').hasDerivWithinAt using 1
-    · simp only [id_eq]
-    · simp [div_mul_eq_div_div, hR.ne']
-  have hi : InjOn f (Ioi 0) := by
-    intro s hs t ht h
-    change 0 < s at hs
-    change 0 < t at ht
-    have hp : 0 < R * (1 + s) := mul_pos hR (by linarith [hs])
-    have hq : 0 < R * (1 + t) := mul_pos hR (by linarith [ht])
-    have he := (Real.log_injOn_pos hp hq h)
-    dsimp [f] at h
-    nlinarith
-  have he : f '' Ioi 0 = Ioi (Real.log R) := logRadius_image hR
-  have habs (s : ℝ) (hs : s ∈ Ioi (0 : ℝ)) : |(1 + s)⁻¹| = (1 + s)⁻¹ :=
-    abs_of_pos (inv_pos.mpr (by linarith [show 0 < s from hs]))
-  rw [← he] at hInt ⊢
+  have h1 : ∀ s ∈ Ioi (0 : ℝ), 0 < 1 + s := fun s hs ↦ add_pos one_pos hs
+  have hp : ∀ s ∈ Ioi (0 : ℝ), 0 < R * (1 + s) := fun s hs ↦ mul_pos hR (h1 s hs)
+  have hf : ∀ s ∈ Ioi (0 : ℝ), HasDerivWithinAt f ((1 + s)⁻¹) (Ioi 0) s := fun s hs ↦
+    (((((hasDerivAt_id s).const_add 1).const_mul R).log (hp s hs).ne').hasDerivWithinAt).congr_deriv
+      (by simp [div_mul_eq_div_div, hR.ne'])
+  have hi : InjOn f (Ioi 0) := fun s hs t ht h ↦
+    add_left_cancel (mul_left_cancel₀ hR.ne' (Real.log_injOn_pos (hp s hs) (hp t ht) h))
+  have hc : ∀ s ∈ Ioi (0 : ℝ), |(1 + s)⁻¹| • g (f s) = (1 + s)⁻¹ • g (f s) :=
+    fun s hs ↦
+    congrArg (· • g (f s)) (abs_of_pos (inv_pos.2 (h1 s hs)))
+  rw [← logRadius_image hR] at hInt ⊢
   constructor
   · exact ((integrableOn_image_iff_integrableOn_abs_deriv_smul
-      measurableSet_Ioi hf hi g).mp hInt).congr_fun
-      (fun s hs ↦ congrArg (· • g (f s)) (habs s hs)) measurableSet_Ioi
+      measurableSet_Ioi hf hi g).mp hInt).congr_fun hc measurableSet_Ioi
   · rw [integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hf hi]
-    exact setIntegral_congr_fun measurableSet_Ioi
-      (fun s hs ↦ congrArg (· • g (f s)) (habs s hs))
+    exact setIntegral_congr_fun measurableSet_Ioi hc
 
 end RealRooted.CatalanWordPeaks.LogarithmicContour

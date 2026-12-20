@@ -146,35 +146,21 @@ theorem eq_sum_residue_geometricSeries {z : Fin 4 → ℂ} (hz : ∀ i, z i ≠ 
     (hp : (denominatorPolynomial z : PowerSeries ℂ) * p = N) :
     p = ∑ i, PowerSeries.C (residue z N i) * geometricSeries (z i) := by
   classical
-  have hDpoly : denominatorPolynomial z ≠ 0 := by
-    apply Finset.prod_ne_zero_iff.mpr
-    intro i _ he
-    have hh := congrArg (fun f : Polynomial ℂ ↦ f.eval 0) he
-    simp [linearPolynomial] at hh
   have hD : (denominatorPolynomial z : PowerSeries ℂ) ≠ 0 := by
-    exact fun he => hDpoly (Polynomial.coe_eq_zero_iff.mp he)
-  have hidentity := congrArg
-    (Polynomial.coeToPowerSeries.ringHom (R := ℂ))
+    rw [Ne, Polynomial.coe_eq_zero_iff]
+    refine Finset.prod_ne_zero_iff.mpr fun i _ he => ?_
+    simpa [linearPolynomial] using congrArg (Polynomial.eval 0) he
+  have hid := congrArg (Polynomial.coeToPowerSeries.ringHom (R := ℂ))
     (sum_residue_mul_cofactor hz hinj N hN)
-  have hidentity' : (N : PowerSeries ℂ) =
-      ∑ i, PowerSeries.C (residue z N i) * (cofactorPolynomial z i : PowerSeries ℂ) := by
-    simpa only [map_sum, map_mul, Polynomial.coeToPowerSeries.ringHom_apply,
-      Polynomial.coe_C] using hidentity
-  apply mul_left_cancel₀ hD
-  rw [hp, Finset.mul_sum, hidentity']
-  apply Finset.sum_congr rfl
-  intro i _
-  have hfactor : (linearPolynomial (z i) : PowerSeries ℂ) *
-      (cofactorPolynomial z i : PowerSeries ℂ) = denominatorPolynomial z := by
-    simpa only [Polynomial.coe_mul] using congrArg
-      (fun f : Polynomial ℂ ↦ (f : PowerSeries ℂ)) (linear_mul_cofactor z i)
-  symm
-  calc
-    _ = PowerSeries.C (residue z N i) * (cofactorPolynomial z i : PowerSeries ℂ) *
-        ((linearPolynomial (z i) : PowerSeries ℂ) * geometricSeries (z i)) := by
-      rw [← hfactor]
-      ring
-    _ = _ := by rw [linear_mul_geometricSeries, mul_one]
+  simp only [map_sum, map_mul, Polynomial.coeToPowerSeries.ringHom_apply,
+    Polynomial.coe_C] at hid
+  refine mul_left_cancel₀ hD ?_
+  rw [hp, Finset.mul_sum, hid]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← linear_mul_cofactor z i, Polynomial.coe_mul]
+  linear_combination
+    (-(PowerSeries.C (residue z N i) * (cofactorPolynomial z i : PowerSeries ℂ))) *
+      linear_mul_geometricSeries (z i)
 
 /-- Extract the exact geometric-mode formula for every coefficient. -/
 theorem coeff_eq_sum_residue_mul_pow {z : Fin 4 → ℂ} (hz : ∀ i, z i ≠ 0)

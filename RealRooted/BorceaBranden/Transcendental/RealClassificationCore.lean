@@ -108,30 +108,15 @@ theorem realGlue_negRight_stableOrZero_of_algebraicSymbolNegRight_realStable
       (realGlue (negRightFamily (realTranscendentalSymbolPolynomial T))
         (fun α => fall α β) β) := by
   classical
-  let R := T.comp (MvPolynomial.degreeOfLE σ ℝ (fun i => β i)).subtype
-  let Tn := sourceNegatedRealOperator T
-  let c : ℝ := ∏ i, (-1 : ℝ) ^ β i
-  have hc : c ≠ 0 := by
-    dsimp only [c]
-    positivity
-  have hReflected : MvRealStable
-      (MvPolynomial.algebraicSymbol (fun i => β i)
-        (sourceReflectedOperator (fun i => β i) R)) := by
-    rwa [algebraicSymbol_sourceReflectedOperator]
-  have hOperator : sourceReflectedOperator (fun i => β i) R =
-      c • (Tn.comp (MvPolynomial.degreeOfLE σ ℝ (fun i => β i)).subtype) := by
-    exact reflectedDegreeBox_eq_smul_sourceNegated T (fun i => β i)
-  rw [hOperator, MvPolynomial.algebraicSymbol_smul] at hReflected
-  have hNegatedSymbol : MvRealStable
-      (MvPolynomial.algebraicSymbol (fun i => β i)
-        (Tn.comp (MvPolynomial.degreeOfLE σ ℝ (fun i => β i)).subtype)) := by
-    intro z hz
-    have hv := hReflected z hz
-    simp only [MvPolynomial.smul_eq_C_mul, complexifyMv, map_mul,
-      MvPolynomial.map_C, MvPolynomial.eval_C] at hv
-    exact (mul_ne_zero_iff.mp hv).2
+  rw [← algebraicSymbol_sourceReflectedOperator, reflectedDegreeBox_eq_smul_sourceNegated,
+    MvPolynomial.algebraicSymbol_smul] at hSymbol
   have hj := realGlue_stableOrZero_of_algebraicSymbol_realStable
-    Tn β hNegatedSymbol
+    (sourceNegatedRealOperator T) β (by
+      intro z hz
+      have hv := hSymbol z hz
+      simp only [MvPolynomial.smul_eq_C_mul, complexifyMv, map_mul,
+        MvPolynomial.map_C, MvPolynomial.eval_C] at hv
+      exact (mul_ne_zero_iff.mp hv).2)
   rwa [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator] at hj
 
 /-- The negative-right transcendental-symbol branch of real Theorem 1.4

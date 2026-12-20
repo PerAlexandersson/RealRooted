@@ -407,30 +407,17 @@ theorem compatibleSuccDegreeRootCountAbove_le_two_of_natDegree_le_two
       ((g.roots.filter (x < ·)).card : ℤ) -
           (f.roots.filter (x < ·)).card ≤ 2 := by
   by_cases hfdeg_two : 2 ≤ f.natDegree
-  · have hder_bound :
-        ∀ y : ℝ,
-          ¬ f.derivative.IsRoot y → ¬ g.derivative.IsRoot y →
-            ((f.derivative.roots.filter (y < ·)).card : ℤ) -
-                (g.derivative.roots.filter (y < ·)).card ≤ 1 ∧
-            ((g.derivative.roots.filter (y < ·)).card : ℤ) -
-                (f.derivative.roots.filter (y < ·)).card ≤ 1 := by
-      intro y _hyf _hyg
-      exact
-        compatibleSuccDegreeRootCountAbove_of_natDegree_le_one
-          hcomp.derivative (hf_pos.derivative (by lia))
-          (hg_pos.derivative (by rw [hdeg]; lia))
-          (succDegree_derivative_natDegree_eq hdeg (by lia))
-          (derivative_interlaces_of_natDegree_ne_zero hf_split (by lia)).2.1.2
-          (by rw [f.natDegree_derivative]; lia) y
-    exact
-      compatibleSuccDegreeRootCountAbove_le_two_of_derivative_bound
-        hcomp hg_pos hdeg hf_split hfdeg_two hder_bound x
-  · have hfdeg_le_one : f.natDegree ≤ 1 :=
-      Nat.lt_succ_iff.mp (Nat.lt_of_not_ge hfdeg_two)
-    obtain ⟨hfg_le, hgf_le⟩ :=
-      compatibleSuccDegreeRootCountAbove_of_natDegree_le_one
-        hcomp hf_pos hg_pos hdeg hf_split hfdeg_le_one x
-    constructor <;> linarith
+  · refine compatibleSuccDegreeRootCountAbove_le_two_of_derivative_bound
+      hcomp hg_pos hdeg hf_split hfdeg_two (fun y _ _ => ?_) x
+    exact compatibleSuccDegreeRootCountAbove_of_natDegree_le_one
+      hcomp.derivative (hf_pos.derivative (by lia))
+      (hg_pos.derivative (by rw [hdeg]; lia))
+      (succDegree_derivative_natDegree_eq hdeg (by lia))
+      (derivative_interlaces_of_natDegree_ne_zero hf_split (by lia)).2.1.2
+      (by rw [f.natDegree_derivative]; lia) y
+  · exact (compatibleSuccDegreeRootCountAbove_of_natDegree_le_one
+      hcomp hf_pos hg_pos hdeg hf_split (by lia) x).imp
+        (fun h => h.trans one_le_two) fun h => h.trans one_le_two
 
 /-- An even integer between `-1` and `1` is zero. -/
 private lemma int_eq_zero_of_even_of_le_one_of_neg_le_one {z : ℤ}

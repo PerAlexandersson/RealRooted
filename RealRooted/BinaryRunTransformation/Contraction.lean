@@ -253,25 +253,10 @@ theorem normalizedDiagonalContraction_eq_box_sum
   classical
   unfold normalizedDiagonalContraction binaryRunSourcePolarization
   unfold sourceBlockwisePolarizationGeneral
-  rw [map_sum]
-  change specializeRight (fun _ : Fin n ⊕ Fin n => 0)
-      (contractMappedVariablePairs BorceaBranden.paperSourceEmbedding
-        BorceaBranden.paperInputEmbedding (differentialVariableOrder (Fin n))
-        (∑ a : {a : Fin 2 →₀ ℕ // ∀ i, a i ≤ n},
-          MvPolynomial.rename
-            (Equiv.sumCongr (Equiv.refl τ) (binaryRunSourceEquiv n))
-            (MvPolynomial.C
-                ((MvPolynomial.boxChoose (fun _ : Fin 2 => n) a.1 : ℂ)⁻¹) *
-              MvPolynomial.rename Sum.inl (sourceCoefficientGeneral P a.1) *
-                MvPolynomial.rename Sum.inr
-                  (blockElementarySymmetric
-                    (fun _ : Fin 2 => n) a.1)))) = _
-  rw [contractMappedVariablePairs_sum]
+  rw [map_sum, contractMappedVariablePairs_sum]
   unfold specializeRight
   rw [map_sum]
-  apply Fintype.sum_congr
-  intro a
-  exact normalizedDiagonalContraction_polarizedTerm n
+  exact Fintype.sum_congr _ _ fun a => normalizedDiagonalContraction_polarizedTerm n
     (sourceCoefficientGeneral P a.1) a.1
       ((MvPolynomial.boxChoose (fun _ : Fin 2 => n) a.1 : ℂ)⁻¹)
 

@@ -307,34 +307,23 @@ theorem coeff_weightedTriangle_nonneg (ha : ∀ m, 0 ≤ a m) (hb : ∀ m, 0 ≤
   induction m generalizing j N with
   | zero => simp
   | succ m ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm
-    · rcases Nat.eq_zero_or_pos j with rfl | hj
-      · rw [weightedTriangle_one_zero, coeff_one]
-        split_ifs
-        · exact zero_le_one
-        · exact le_rfl
-      · rw [weightedTriangle_eq_zero_of_le (by lia), coeff_zero]
-    have hsum : ∀ (s : Finset ℕ) (M : ℕ),
-        0 ≤ ∑ k ∈ s, w m k * (weightedTriangle a b u c w m k).coeff M :=
+    rcases lt_or_ge m j with hjm | hjm
+    · rw [weightedTriangle_eq_zero_of_le hjm, coeff_zero]
+    have hsum : ∀ s M, 0 ≤ ∑ k ∈ s, w m k * (weightedTriangle a b u c w m k).coeff M :=
       fun s M => sum_nonneg fun k _ => mul_nonneg (hw m k) (ih k M)
-    rcases Nat.eq_zero_or_pos j with rfl | hj
-    · cases N with
-      | zero =>
-        rw [coeff_zero_weightedTriangle_succ_zero hm.ne']
-        exact add_nonneg (mul_nonneg (ha m) (ih 0 0)) (hsum _ _)
-      | succ N =>
-        rw [coeff_weightedTriangle_succ_zero hm.ne']
-        exact add_nonneg (add_nonneg (mul_nonneg (ha m) (ih 0 _)) (mul_nonneg (hb m) (ih 0 _)))
-          (hsum _ _)
-    rcases le_or_gt j m with hjm | hjm
-    · cases N with
-      | zero =>
-        rw [coeff_zero_weightedTriangle_succ_of_le hj.ne' hjm]
-        exact hsum _ _
-      | succ N =>
-        rw [coeff_weightedTriangle_succ_of_le hj.ne' hjm]
-        exact add_nonneg (add_nonneg (mul_nonneg (hu m) (ih 0 _)) (mul_nonneg (hc m) (hsum _ _)))
-          (hsum _ _)
-    · rw [weightedTriangle_eq_zero_of_le (by lia), coeff_zero]
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · obtain rfl : j = 0 := by lia
+      rw [weightedTriangle_one_zero, coeff_one]
+      positivity
+    rcases j with _ | j <;> rcases N with _ | N
+    · rw [coeff_zero_weightedTriangle_succ_zero hm.ne']
+      exact add_nonneg (mul_nonneg (ha m) (ih 0 0)) (hsum _ _)
+    · rw [coeff_weightedTriangle_succ_zero hm.ne']
+      exact add_nonneg (add_nonneg (mul_nonneg (ha m) (ih 0 _)) (mul_nonneg (hb m) (ih 0 _)))
+        (hsum _ _)
+    · exact (hsum _ _).trans_eq (coeff_zero_weightedTriangle_succ_of_le j.succ_ne_zero hjm).symm
+    · rw [coeff_weightedTriangle_succ_of_le j.succ_ne_zero hjm]
+      exact add_nonneg (add_nonneg (mul_nonneg (hu m) (ih 0 _)) (mul_nonneg (hc m) (hsum _ _)))
+        (hsum _ _)
 
 end RealRooted

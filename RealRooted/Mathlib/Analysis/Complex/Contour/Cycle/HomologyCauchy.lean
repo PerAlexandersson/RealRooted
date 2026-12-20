@@ -152,38 +152,28 @@ vanish, even though the individual generator jumps need not vanish. -/
 private theorem differentiable_cycleDixonFunction {f : ℂ → ℂ} {C : Cycle} {U : Set ℂ}
     (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) (hCU : IsIn C U)
     (hnull : IsNullHomologous C U) : Differentiable ℂ (cycleDixonFunction f U C) := by
-  have hH1 : DifferentiableOn ℂ (cycleDixonH1 f C) U := by
-    unfold cycleDixonH1
-    exact DifferentiableOn.fun_sum fun γ hγ ↦
+  have hH1 : DifferentiableOn ℂ (cycleDixonH1 f C) U :=
+    DifferentiableOn.fun_sum fun γ hγ ↦
       (Complex.Contour.differentiableOn_dixonH1 hU hf γ.continuousOn
-        (mapsTo_of_mem_support hCU hγ) γ.intervalIntegrable_deriv).const_mul
-          (FreeAbelianGroup.coeff γ C : ℂ)
+        (mapsTo_of_mem_support hCU hγ) γ.intervalIntegrable_deriv).const_mul _
   intro w
   by_cases hwU : w ∈ U
-  · refine (hH1.differentiableAt (hU.mem_nhds hwU)).congr_of_eventuallyEq ?_
-    filter_upwards [hU.mem_nhds hwU] with w' hw'U
-    rw [cycleDixonFunction, ite_eq_left hw'U]
+  · exact (hH1.differentiableAt (hU.mem_nhds hwU)).congr_of_eventuallyEq
+      (eventuallyEq_of_mem (hU.mem_nhds hwU) fun w' h ↦ by rw [cycleDixonFunction, ite_eq_left h])
   · have hwtrace : w ∉ trace C := fun hw ↦ hwU (isIn_iff.mp hCU hw)
-    have hH2 : DifferentiableAt ℂ (cycleDixonH2 f C) w := by
-      unfold cycleDixonH2
-      exact DifferentiableAt.fun_sum fun γ hγ ↦ by
+    have hH2 : DifferentiableAt ℂ (cycleDixonH2 f C) w :=
+      DifferentiableAt.fun_sum fun γ hγ ↦ by
         have hoff := avoids_of_mem_support hwtrace hγ
         exact (Complex.Contour.differentiableAt_dixonH2 γ.continuousOn hoff
           (Complex.Contour.cauchy_integrand_intervalIntegrable hf.continuousOn γ.continuousOn
-            (mapsTo_of_mem_support hCU hγ) γ.intervalIntegrable_deriv hoff)).const_mul
-              (FreeAbelianGroup.coeff γ C : ℂ)
-    obtain ⟨ε, hε, hball⟩ :=
-      Metric.isOpen_iff.mp (isCompact_trace C).isClosed.isOpen_compl w hwtrace
+            (mapsTo_of_mem_support hCU hγ) γ.intervalIntegrable_deriv hoff)).const_mul _
     refine hH2.congr_of_eventuallyEq ?_
-    filter_upwards [Metric.ball_mem_nhds w hε] with w' hw'
-    have hw'trace : w' ∉ trace C := hball hw'
-    have hw'comp : w' ∈ connectedComponentIn (trace C)ᶜ w :=
-      (convex_ball w ε).isPreconnected.subset_connectedComponentIn
-        (Metric.mem_ball_self hε) hball hw'
-    have hw'wind : windingNumber w' C = 0 := by
-      rw [windingNumber_eq_of_mem_connectedComponentIn hw'comp]
-      exact isNullHomologous_iff.mp hnull w hwU
-    exact cycleDixonFunction_eq_cycleDixonH2 hf.continuousOn hCU hw'trace hw'wind
+    filter_upwards [(isCompact_trace C).isClosed.isOpen_compl.connectedComponentIn.mem_nhds
+      (mem_connectedComponentIn hwtrace)] with w' hw'
+    exact cycleDixonFunction_eq_cycleDixonH2 hf.continuousOn hCU
+      (connectedComponentIn_subset _ _ hw')
+      ((windingNumber_eq_of_mem_connectedComponentIn hw').trans
+        (isNullHomologous_iff.mp hnull w hwU))
 
 /-- The cycle `h₂` function tends to zero at infinity, termwise over the finite support. -/
 private theorem cycleDixonH2_tendsto_zero {f : ℂ → ℂ} {C : Cycle} {U : Set ℂ}

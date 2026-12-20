@@ -31,41 +31,25 @@ namespace RealRooted.LeiteTomei
 
 section TopologyAndCombinatorialHelpers
 
-private lemma removeIdx_castSucc_mem_polytopeG {n : ℕ} {lam : Fin (n + 1) → ℝ}
+private theorem removeIdx_castSucc_mem_polytopeG {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (hlam : StrictMono lam) (i : Fin (n + 1))
     {μ : EuclideanSpace ℝ (Fin (n + 2))} (hμ : μ ∈ polytopeG lam) :
     removeIdx (Fin.castSucc i) μ ∈ polytopeG (lam ∘ i.succAbove) := by
   intro r
   simp only [removeIdx_apply, Function.comp_apply]
-  by_cases hri : r.1 < i.1
-  · have hsucc_r : i.succAbove r = Fin.castSucc r :=
-      Fin.succAbove_of_castSucc_lt i r (Fin.lt_def.mpr hri)
-    have hlow : (Fin.castSucc i).succAbove (Fin.castSucc r) =
-        Fin.castSucc (Fin.castSucc r) :=
-      Fin.succAbove_of_castSucc_lt _ _ (Fin.lt_def.mpr (by simpa using hri))
-    rw [hsucc_r, hlow]
-    refine ⟨(hμ (Fin.castSucc r)).1, ?_⟩
-    by_cases hr1 : r.1 + 1 < i.1
-    · have hup : (Fin.castSucc i).succAbove r.succ = Fin.castSucc r.succ :=
-        Fin.succAbove_of_castSucc_lt _ _ (Fin.lt_def.mpr (by simpa using hr1))
-      rw [hup]
-      exact (hμ (Fin.castSucc r)).2
-    · have hle_i : Fin.castSucc i ≤ Fin.castSucc r.succ :=
-        Fin.le_def.mpr (by simp; lia)
-      have hup : (Fin.castSucc i).succAbove r.succ = r.succ.succ :=
-        Fin.succAbove_of_le_castSucc _ _ hle_i
-      have hup_eq : r.succ.succ = i.succ := Fin.ext (by simp; lia)
-      rw [hup, hup_eq]
-      exact (hlam (Fin.lt_def.mpr (by simpa using hri))).le.trans (hμ i).2
-  · have hir : i.1 ≤ r.1 := Nat.le_of_not_lt hri
-    have hsucc_r : i.succAbove r = r.succ :=
-      Fin.succAbove_of_le_castSucc i r (Fin.le_def.mpr hir)
-    have hlow : (Fin.castSucc i).succAbove (Fin.castSucc r) = (Fin.castSucc r).succ :=
-      Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.mpr (by simpa using hir))
-    have hup : (Fin.castSucc i).succAbove r.succ = r.succ.succ :=
-      Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.mpr (by simp; lia))
-    rw [hsucc_r, hlow, hup]
-    exact ⟨(hμ r.succ).1, (hμ r.succ).2⟩
+  by_cases h : Fin.castSucc r < i
+  · rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.succAbove_castSucc_of_lt _ _ h]
+    refine ⟨(hμ _).1, ?_⟩
+    by_cases h' : r.succ < i
+    · rw [Fin.succAbove_castSucc_of_lt _ _ h', ← Fin.succ_castSucc]
+      exact (hμ _).2
+    · rw [Fin.succAbove_castSucc_of_le _ _ (not_lt.1 h'),
+        le_antisymm (Fin.castSucc_lt_iff_succ_le.1 h) (not_lt.1 h')]
+      exact (hlam h).le.trans (hμ i).2
+  · rw [Fin.succAbove_of_le_castSucc _ _ (not_lt.1 h), Fin.succAbove_castSucc_of_le _ _
+      (not_lt.1 h), Fin.succ_castSucc, Fin.succAbove_castSucc_of_le _ _
+      ((not_lt.1 h).trans r.castSucc_le_succ)]
+    exact hμ r.succ
 
 private lemma removeIdx_succ_mem_polytopeG {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (hlam : StrictMono lam) (i : Fin (n + 1))
