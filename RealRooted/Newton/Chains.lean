@@ -106,38 +106,26 @@ theorem rpow_inv_le_of_logConcave {M : ℕ → ℝ} {k : ℕ} (hm0 : M 0 = 1)
       ∀ r, q ≤ r → r ≤ k → M r = 0) :
     ∀ i j, 1 ≤ i → i ≤ j → j ≤ k →
       M j ^ (1 / (j : ℝ)) ≤ M i ^ (1 / (i : ℝ)) := by
-  have hnn (m : ℕ) (hm : m ≤ k) : 0 ≤ M m := by
-    rcases m with _ | m
-    · rw [hm0]; exact zero_le_one
-    · exact hnonneg _ (by lia) hm
-  have habs (m : ℕ) (hm : m ≤ k) : |M m| = M m := abs_of_nonneg (hnn m hm)
-  have hpos (m : ℕ) (hm : m < k) (hmpos : 0 < M (m + 1)) : 0 < M m := by
-    by_cases hm0' : m = 0
-    · simpa only [hm0', hm0] using zero_lt_one (α := ℝ)
-    have hcross := mul_le_of_logConcave (M := M) (l := 1) (k := m + 1)
-      le_rfl (by lia) (fun q hq hq' ↦ hnonneg q hq (by lia))
-      (fun q hq hq' ↦ hlog q hq (by lia))
-      (fun q hq hq' hp h0 h1 ↦ hgap q hq (by lia) hp h0 h1 (m + 1) (by lia) hm)
-      (Or.inr (Or.inl (by rw [Nat.sub_self, hm0]; exact zero_le_one)))
-    simp only [Nat.sub_self, hm0, one_mul, Nat.add_sub_cancel] at hcross
-    exact pos_of_mul_pos_right (hmpos.trans_le hcross) (hnn 1 (by lia))
-  have hstep (m : ℕ) (hm : 1 ≤ m) (hmk : m < k) :
-      M (m + 1) ^ (1 / ((m + 1 : ℕ) : ℝ)) ≤ M m ^ (1 / (m : ℝ)) := by
-    have h := Maclaurin.rpow_inv_succ_le_of_logConcave (E := fun q ↦ |M q|) (n := k)
-      (by rw [hm0, abs_one]) (fun _ ↦ abs_nonneg _)
-      (fun q hq hp ↦ by
-        rw [habs _ (by lia)] at hp
-        rw [habs _ hq.le]
-        exact hpos q hq hp)
-      (fun q hq hq' ↦ by
-        simpa only [habs _ (by lia : q - 1 ≤ k), habs _ (by lia : q + 1 ≤ k),
-          habs _ hq'.le] using hlog q hq hq') hm hmk
-    simpa only [habs _ hmk, habs _ hmk.le, Nat.cast_add, Nat.cast_one] using h
+  have habs : ∀ m ≤ k, |M m| = M m
+    | 0, _ => by simp [hm0]
+    | m + 1, hm => abs_of_nonneg (hnonneg _ (by lia) hm)
+  have hpos : ∀ m < k, 0 < M (m + 1) → 0 < M m
+    | 0, _, _ => by simp [hm0]
+    | m + 1, hm, h => by
+      have hc := mul_le_of_logConcave (M := M) (l := 1) (k := m + 2) le_rfl (by lia)
+        (fun q hq hq' ↦ hnonneg q hq (by lia)) (fun q hq hq' ↦ hlog q hq (by lia))
+        (fun q hq _ hp h0 h1 ↦ hgap q hq (by lia) hp h0 h1 (m + 2) (by lia) hm) (by simp [hm0])
+      exact pos_of_mul_pos_right (h.trans_le (by simpa [hm0] using hc)) (hnonneg 1 le_rfl (by lia))
   intro i j hi1 hij hjk
-  obtain ⟨d, rfl⟩ : ∃ d, j = i + d := ⟨j - i, by lia⟩
-  induction d with
-  | zero => simp
-  | succ d ih =>
-    exact (hstep (i + d) (by lia) (by lia)).trans (ih (by lia) (by lia))
+  induction j, hij using Nat.le_induction with
+  | base => simp
+  | succ j hij ih =>
+    refine le_trans ?_ (ih (by lia))
+    simpa (disch := lia) only [habs, Nat.cast_add, Nat.cast_one] using
+      Maclaurin.rpow_inv_succ_le_of_logConcave (E := fun q ↦ |M q|) (n := k)
+        (by rw [hm0, abs_one]) (fun _ ↦ abs_nonneg _)
+        (fun q hq hp ↦ by simp (disch := lia) only [habs] at hp ⊢; exact hpos q hq hp)
+        (fun q hq hq' ↦ by simpa (disch := lia) only [habs] using hlog q hq hq')
+        (by lia : 0 < j) (by lia : j < k)
 
 end RealRooted.Newton

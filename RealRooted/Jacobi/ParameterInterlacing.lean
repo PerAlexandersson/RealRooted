@@ -149,38 +149,20 @@ theorem shiftedJacobiMonic_strictInterl_beta_add_one (n : ℕ) {α β : ℝ}
   | zero =>
       simpa using (StrictInterl.refl (f := (1 : ℝ[X])) (by simp) (by simp))
   | succ m =>
-      let f := shiftedJacobiMonic (m + 1) α (β + 1)
-      let g := shiftedJacobiMonic m α (β + 1)
-      let F := shiftedJacobiMonic (m + 1) α β
-      obtain ⟨a, b, ha, hb, hcombination⟩ :=
+      obtain ⟨a, b, -, hb, hc⟩ :=
         exists_shiftedJacobiMonic_beta_add_one_linearCombination m hα hβ
-      change F = C a * f + C b * g at hcombination
-      have hgf : Interlaces g f := by
-        apply (shiftedJacobiMonic_strictInterl_succ m
-          (by linarith) (by linarith)).toInterlaces
-        rw [natDegree_shiftedJacobiMonic m (by linarith) (by linarith),
+      rw [hc]
+      refine strictInterl_of_interlaces_evalCoeff_neg_same
+        ((shiftedJacobiMonic_strictInterl_succ m (by linarith) (by linarith)).toInterlaces
+          (by rw [natDegree_shiftedJacobiMonic m (by linarith) (by linarith),
+            natDegree_shiftedJacobiMonic (m + 1) (by linarith) (by linarith)]))
+        (hasPosLeadingCoeff_of_monic (monic_shiftedJacobiMonic m (by linarith) (by linarith)))
+        ?_ ?_ (fun r hf hg => shiftedJacobiMonic_noCommonRoot_succ m (by linarith) (by linarith)
+          r hg hf) (fun _ _ => by simpa using hb)
+      · rw [← hc]
+        exact hasPosLeadingCoeff_of_monic (monic_shiftedJacobiMonic (m + 1) hα hβ)
+      · rw [← hc, natDegree_shiftedJacobiMonic (m + 1) hα hβ,
           natDegree_shiftedJacobiMonic (m + 1) (by linarith) (by linarith)]
-      have hg_pos : HasPosLeadingCoeff g := by
-        apply hasPosLeadingCoeff_of_monic
-        dsimp only [g]
-        exact monic_shiftedJacobiMonic m (by linarith) (by linarith)
-      have hsum_pos : HasPosLeadingCoeff (C a * f + C b * g) := by
-        rw [← hcombination]
-        apply hasPosLeadingCoeff_of_monic
-        dsimp only [F]
-        exact monic_shiftedJacobiMonic (m + 1) hα hβ
-      have hsame : (C a * f + C b * g).natDegree = f.natDegree := by
-        rw [← hcombination]
-        dsimp only [F, f]
-        rw [natDegree_shiftedJacobiMonic (m + 1) hα hβ,
-          natDegree_shiftedJacobiMonic (m + 1) (by linarith) (by linarith)]
-      have hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r := by
-        intro r hf hg
-        exact shiftedJacobiMonic_noCommonRoot_succ m (by linarith) (by linarith) r hg hf
-      change StrictInterl f F
-      rw [hcombination]
-      exact strictInterl_of_interlaces_evalCoeff_neg_same hgf hg_pos hsum_pos hsame hno
-        (fun _ _ => by simpa using hb)
 
 /-- Consecutive second-parameter shifts of a monic shifted Jacobi polynomial
 have no common root. -/

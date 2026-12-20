@@ -337,33 +337,21 @@ theorem tildeFHomeomorph {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono lam)
   induction n with
   | zero => exact tildeFHomeomorph_zero
   | succ n ih =>
-    cases n with
-    | zero => exact tildeFHomeomorph_one hlam
-    | succ m =>
-      have hbij_sub : ∀ i : Fin (m + 1 + 1),
-          Set.BijOn (tildeF (lam ∘ i.succAbove)) (stdOrthant (m + 1))
-            (polytopeF (lam ∘ i.succAbove)) := by
-        intro i
-        obtain ⟨eHat, _, _, heHat, _, _, _⟩ := ih (hlam.comp (Fin.strictMono_succAbove i))
-        refine ⟨fun p hp ↦ ?_, fun p₁ hp₁ p₂ hp₂ hpeq ↦ ?_, fun μ hμ ↦ ?_⟩
-        · rw [← heHat ⟨p, hp⟩]
-          exact (eHat ⟨p, hp⟩).2
-        · have hsub : eHat ⟨p₁, hp₁⟩ = eHat ⟨p₂, hp₂⟩ :=
-            Subtype.ext ((heHat ⟨p₁, hp₁⟩).trans (hpeq.trans (heHat ⟨p₂, hp₂⟩).symm))
-          exact congrArg Subtype.val (eHat.injective hsub)
-        · refine ⟨(eHat.symm ⟨μ, hμ⟩).1, (eHat.symm ⟨μ, hμ⟩).2, ?_⟩
-          rw [← heHat (eHat.symm ⟨μ, hμ⟩)]
-          exact congrArg Subtype.val (eHat.apply_symm_apply ⟨μ, hμ⟩)
-      exact homeomorph_of_proper_localDiffeo
-        (isClosed_stdOrthant (m + 1 + 1)) (convex_stdOrthant (m + 1 + 1))
-        (isClosed_polytopeF lam) (convex_polytopeF lam)
-        le_top
-        (continuous_tildeF lam).continuousOn (isProperMap_tildeF lam)
-        (contDiffOn_tildeF_interior hlam)
-        (fun _ hp ↦ isInvertible_fderiv_tildeF hlam hp)
-        (exists_mem_interior_tildeF_mem_interior hlam)
-        (tildeF_frontier_homeomorph hlam hbij_sub)
-        (fun _ hp ↦ tildeF_notMem_frontier_of_mem_interior hlam hp)
+    rcases n with _ | m
+    · exact tildeFHomeomorph_one hlam
+    have hbij_sub (i : Fin (m + 1 + 1)) : Set.BijOn (tildeF (lam ∘ i.succAbove))
+        (stdOrthant (m + 1)) (polytopeF (lam ∘ i.succAbove)) := by
+      obtain ⟨eHat, -, -, heHat, -⟩ := ih (hlam.comp (Fin.strictMono_succAbove i))
+      exact ⟨fun p hp ↦ heHat ⟨p, hp⟩ ▸ (eHat ⟨p, hp⟩).2, fun p₁ hp₁ p₂ hp₂ h ↦
+        congrArg Subtype.val (eHat.injective (Subtype.ext
+          ((heHat ⟨p₁, hp₁⟩).trans (h.trans (heHat ⟨p₂, hp₂⟩).symm)))),
+        fun μ hμ ↦ ⟨_, (eHat.symm ⟨μ, hμ⟩).2, by rw [← heHat]; simp⟩⟩
+    exact homeomorph_of_proper_localDiffeo (isClosed_stdOrthant _) (convex_stdOrthant _)
+      (isClosed_polytopeF lam) (convex_polytopeF lam) le_top
+      (continuous_tildeF lam).continuousOn (isProperMap_tildeF lam)
+      (contDiffOn_tildeF_interior hlam) (fun _ ↦ isInvertible_fderiv_tildeF hlam)
+      (exists_mem_interior_tildeF_mem_interior hlam) (tildeF_frontier_homeomorph hlam hbij_sub)
+      fun _ hp ↦ tildeF_notMem_frontier_of_mem_interior hlam hp
 
 end DiagonalInductiveHomeomorphism
 

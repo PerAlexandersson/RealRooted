@@ -32,41 +32,14 @@ theorem weighted_vandermonde
     (∑ j ∈ Finset.range (n + 1),
       Nat.choose A j * Nat.choose B (n - j) * Nat.choose j r) =
       Nat.choose A r * Nat.choose (A - r + B) (n - r) := by
-  calc
-    (∑ j ∈ Finset.range (n + 1),
-        Nat.choose A j * Nat.choose B (n - j) * Nat.choose j r) =
-        ∑ j ∈ Finset.Icc r n,
-          Nat.choose A j * Nat.choose B (n - j) * Nat.choose j r := by
-      symm
-      apply Finset.sum_subset <;> grind
-    _ = Nat.choose A r *
-        ∑ j ∈ Finset.Icc r n,
-          Nat.choose (A - r) (j - r) * Nat.choose B (n - j) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j hj
-      have hrj : r ≤ j := (Finset.mem_Icc.mp hj).1
-      rw [mul_assoc, mul_comm (Nat.choose B (n - j)) (Nat.choose j r), ← mul_assoc,
-        Nat.choose_mul hrj]
-      ring
-    _ = Nat.choose A r *
-        ∑ s ∈ Finset.range (n - r + 1),
-          Nat.choose (A - r) s * Nat.choose B (n - r - s) := by
-      congr 1
-      have hIcc : Finset.Icc r n = Finset.Ico r (n + 1) := by
-        ext j
-        simp only [Finset.mem_Icc, Finset.mem_Ico]
-        lia
-      rw [hIcc, Finset.sum_Ico_eq_sum_range, show n + 1 - r = n - r + 1 by lia]
-      apply Finset.sum_congr rfl
-      intro s hs
-      congr 2
-      · exact Nat.add_sub_cancel_left r s
-      · lia
-    _ = Nat.choose A r * Nat.choose (A - r + B) (n - r) := by
-      have hv := Nat.add_choose_eq (A - r) B (n - r)
-      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hv
-      simpa [Nat.succ_eq_add_one] using congrArg (Nat.choose A r * ·) hv.symm
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hrn
+  rw [Nat.add_sub_cancel_left, Nat.add_choose_eq, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.mul_sum, show r + k + 1 = r + (k + 1) by ring, Finset.sum_range_add,
+    Finset.sum_eq_zero fun j hj ↦ by simp [Nat.choose_eq_zero_of_lt (Finset.mem_range.1 hj)],
+    zero_add]
+  refine Finset.sum_congr rfl fun s _ ↦ ?_
+  rw [Nat.add_sub_add_left, mul_right_comm, Nat.choose_mul (Nat.le_add_right r s),
+    Nat.add_sub_cancel_left, mul_assoc]
 
 private theorem nanjundiah_aux
     (A B m n x y : ℕ) (hAB : A + B = m + n)

@@ -936,46 +936,34 @@ private lemma choose_term (n i s : ℕ) (hs : s ≤ i) :
   rw [Nat.cast_sub hs] at h3
   linear_combination ((n:ℝ) - (s + 1)) * (-h1) + ((s:ℝ) + 1) * h2 - ((i:ℝ) + 1) * h3
 
-private lemma sum_choose_E_terms (n j : ℕ) :
+private theorem sum_choose_E_terms (n j : ℕ) :
     ∑ r ∈ Finset.range (j + 1), (j.choose r : ℝ) * ((r : ℝ) *
       (((n : ℝ) - r) * Emom n (r - 1) - ((r : ℝ) - 1) * Emom n (r - 2))) =
       (j : ℝ) * ((n : ℝ) - j) * (2 * mom n (j + 1) * mom n (j-1) - 2 * mom n j ^ 2) := by
   rcases j with _ | i
   · simp
-  have hE := sum_choose_Emom n i
-  simp only [Nat.add_sub_cancel]
+  simp only [Nat.add_sub_cancel, mul_sub, Finset.sum_sub_distrib]
   rw [show i + 1 + 1 = i + 2 by ring] at *
-  simp only [mul_sub, Finset.sum_sub_distrib]
-  -- first sum
-  have hA : ∑ r ∈ Finset.range (i + 2),
-      (((i+1).choose r : ℕ) : ℝ) * ((r:ℝ) * (((n:ℝ) - r) *
-      Emom n (r - 1))) = ∑ s ∈ Finset.range (i + 1), (((i+1).choose (s+1) : ℕ) : ℝ) *
-      ((s:ℝ) + 1) * ((n:ℝ) - (s + 1)) * Emom n s := by
+  have hA : ∑ r ∈ Finset.range (i + 2), (((i + 1).choose r : ℕ) : ℝ) *
+      ((r : ℝ) * (((n : ℝ) - r) * Emom n (r - 1))) = ∑ s ∈ Finset.range (i + 1),
+      (((i + 1).choose (s + 1) : ℕ) : ℝ) * ((s : ℝ) + 1) * ((n : ℝ) - (s + 1)) * Emom n s := by
     rw [Finset.sum_range_succ']
     simp only [Nat.cast_zero, zero_mul, mul_zero, add_zero, Nat.add_sub_cancel]
-    apply Finset.sum_congr rfl; intro s _; push_cast; ring
-  have hB : ∑ r ∈ Finset.range (i + 2),
-      (((i+1).choose r : ℕ) : ℝ) * ((r:ℝ) * (((r:ℝ) - 1) *
-      Emom n (r - 2))) = ∑ s ∈ Finset.range (i + 1), (((i+1).choose (s+2) : ℕ) : ℝ) *
-      ((s:ℝ) + 2) * ((s:ℝ) + 2 - 1) * Emom n s := by
+    exact Finset.sum_congr rfl fun s _ ↦ by push_cast; ring
+  have hB : ∑ r ∈ Finset.range (i + 2), (((i + 1).choose r : ℕ) : ℝ) *
+      ((r : ℝ) * (((r : ℝ) - 1) * Emom n (r - 2))) = ∑ s ∈ Finset.range (i + 1),
+      (((i + 1).choose (s + 2) : ℕ) : ℝ) * ((s : ℝ) + 2) * ((s : ℝ) + 2 - 1) * Emom n s := by
     rw [Finset.sum_range_succ', Finset.sum_range_succ', Finset.sum_range_succ _ i,
       Nat.choose_eq_zero_of_lt (show i + 1 < i + 2 by lia)]
     simp only [Nat.cast_zero, zero_mul, mul_zero, add_zero, Nat.cast_one, sub_self, zero_add]
-    apply Finset.sum_congr rfl; intro s _
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
     rw [show s + 1 + 1 = s + 2 by ring, show s + 2 - 2 = s by lia]; push_cast; ring
   rw [hA, hB, ← Finset.sum_sub_distrib]
-  rw [show ∑ s ∈ Finset.range (i + 1), ((((i+1).choose (s+1) : ℕ) : ℝ) *
-      ((s:ℝ) + 1) * ((n:ℝ) - (s + 1)) * Emom n s - (((i+1).choose (s+2) : ℕ) : ℝ) *
-      ((s:ℝ) + 2) * ((s:ℝ) + 2 - 1) * Emom n s) =
-      ((i:ℝ) + 1) * ((n:ℝ) - (i + 1)) *
-        ∑ s ∈ Finset.range (i + 1), (i.choose s : ℝ) * Emom n s by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro s hs
-    simp only [Finset.mem_range] at hs
-    have := choose_term n i s (by lia)
-    linear_combination (Emom n s) * this]
-  rw [hE]
-  push_cast; ring
+  calc _ = ∑ s ∈ Finset.range (i + 1), ((i : ℝ) + 1) * ((n : ℝ) - (i + 1)) *
+        ((i.choose s : ℝ) * Emom n s) := Finset.sum_congr rfl fun s hs ↦ by
+        linear_combination
+          (Emom n s) * choose_term n i s (Nat.lt_succ_iff.1 (Finset.mem_range.1 hs))
+    _ = _ := by rw [← Finset.mul_sum, sum_choose_Emom]; push_cast; ring
 
 /-- Binomial expansion: `∑_{r ≤ j} C(j,r) η_{n,r} = Λ_{n,j}`. -/
 private lemma sum_choose_eta (n j : ℕ) :

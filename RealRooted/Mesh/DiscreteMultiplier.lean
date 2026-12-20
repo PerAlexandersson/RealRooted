@@ -117,42 +117,28 @@ private theorem sub_comp_X_sub_C_one_natDegree_coeff {p : ℝ[X]} {m : ℕ}
     (hp : p.natDegree = m + 1) :
     (p - p.comp (X - C 1)).natDegree = m ∧
       (p - p.comp (X - C 1)).coeff m = ((m : ℝ) + 1) * p.leadingCoeff := by
-  have hp0 : p ≠ 0 := by
-    rintro rfl
-    simp at hp
+  have hp0 : p ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
   have hq : p.comp (X - C 1) = taylor (-1 : ℝ) p := by
-    rw [taylor_apply]
-    congr 1
-    simp [sub_eq_add_neg]
-  rw [hq]
+    simp [taylor_apply, sub_eq_add_neg]
   have htop : (taylor (-1 : ℝ) p).coeff (m + 1) = p.coeff (m + 1) := by
     rw [← hp, coeff_taylor_natDegree, leadingCoeff]
-  have hmid : (taylor (-1 : ℝ) p).coeff m = p.coeff m - ((m : ℝ) + 1) * p.leadingCoeff := by
-    rw [taylor_coeff]
+  have hcoef : (p - taylor (-1 : ℝ) p).coeff m = ((m : ℝ) + 1) * p.leadingCoeff := by
     have hdeg : (hasseDeriv m p).natDegree < 2 := by
       have := natDegree_hasseDeriv_le p m
       lia
-    rw [eval_eq_sum_range' hdeg]
     have h1 : (1 + m).choose m = m + 1 := by simp [add_comm]
     have h2 : p.coeff (1 + m) = p.leadingCoeff := by rw [add_comm, leadingCoeff, hp]
+    rw [coeff_sub, taylor_coeff, eval_eq_sum_range' hdeg]
     simp [Finset.sum_range_succ, hasseDeriv_coeff, h1, h2]
-    ring
-  have hcoef : (p - taylor (-1 : ℝ) p).coeff m = ((m : ℝ) + 1) * p.leadingCoeff := by
-    rw [coeff_sub, hmid]
-    ring
-  have hle : (p - taylor (-1 : ℝ) p).natDegree ≤ m := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro N hN
-    rw [coeff_sub]
-    rcases Nat.lt_or_ge (m + 1) N with h | h
-    · rw [coeff_eq_zero_of_natDegree_lt (by lia),
-        coeff_eq_zero_of_natDegree_lt (by rw [natDegree_taylor]; lia), sub_zero]
-    · have hN' : N = m + 1 := by lia
-      subst hN'
-      rw [htop, sub_self]
-  have hne : ((m : ℝ) + 1) * p.leadingCoeff ≠ 0 :=
-    mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hp0)
-  exact ⟨natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [hcoef]; exact hne), hcoef⟩
+  rw [hq]
+  refine ⟨natDegree_eq_of_le_of_coeff_ne_zero ?_ (by
+    rw [hcoef]; exact mul_ne_zero (by positivity) (leadingCoeff_ne_zero.2 hp0)), hcoef⟩
+  refine natDegree_le_iff_coeff_eq_zero.2 fun N hN ↦ ?_
+  rw [coeff_sub]
+  rcases Nat.eq_or_lt_of_le hN with rfl | h
+  · rw [htop, sub_self]
+  · rw [coeff_eq_zero_of_natDegree_lt (by lia),
+      coeff_eq_zero_of_natDegree_lt (by rw [natDegree_taylor]; lia), sub_zero]
 
 /-- Proper position of the difference `p - p(X - 1)` with `p(x)` and `p(x - 1)`, for `p` of
 positive leading coefficient and mesh at least one. -/

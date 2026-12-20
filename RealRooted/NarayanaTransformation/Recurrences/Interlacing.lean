@@ -67,43 +67,20 @@ position.  This exposes the full Liu--Wang conclusion already constructed by
 the recurrence proof below, rather than retaining only real-rootedness. -/
 theorem strictInterl_narayanaPolynomial_succ (m n : ℕ) :
     StrictInterl (narayanaPolynomial m (n + 1)) (narayanaPolynomial m (n + 2)) := by
-  set P : ℕ → ℝ[X] := fun k => narayanaPolynomial m (k + 1) with hP
-  have hpos (k : ℕ) : HasPosLeadingCoeff (P k) :=
-    hasPosLeadingCoeff_narayanaPolynomial m (k + 1)
-  have hdeg_succ (k : ℕ) : (P k).natDegree + 1 = (P (k + 1)).natDegree := by
-    simp only [hP, natDegree_narayanaPolynomial]
-  have hno (k : ℕ) (r : ℝ) (hr : (P (k + 1)).IsRoot r) : ¬ (P k).IsRoot r :=
-    narayanaPolynomial_no_common_root m (k + 1) r hr
-  have hrec (k : ℕ) :
-      P (k + 2) =
-        (C (((k + 1 : ℕ) : ℝ) + 2 * m + 2)⁻¹ *
-          (C (((k + 1 : ℕ) : ℝ) + 2 * m + 2)
-            + C ((3 * (k + 1 : ℕ) : ℝ) + 2 * m + 4) * X)) * P (k + 1)
-        + (C (((k + 1 : ℕ) : ℝ) + 2 * m + 2)⁻¹ *
-            (C (2 : ℝ) * X - C (2 : ℝ) * X ^ 2)) *
-            (P (k + 1)).derivative
-        + 0 * P k := by
-    grind [narayanaPolynomial_deriv_lag_rec m (k + 1)]
-  have hbase : StrictInterl (P 0) (P 1) := strictInterl_narayanaPolynomial_one_two m
-  have hV_nonpos (k : ℕ) (r : ℝ) (hr : (P (k + 1)).IsRoot r) :
-      (C (((k + 1 : ℕ) : ℝ) + 2 * m + 2)⁻¹ *
-        (C (2 : ℝ) * X - C (2 : ℝ) * X ^ 2)).eval r ≤ 0 := by
-    rw [eval_mul, eval_C]
-    have : 0 ≤ (((k + 1 : ℕ) : ℝ) + 2 * m + 2)⁻¹ := by positivity
-    exact mul_nonpos_of_nonneg_of_nonpos this
-      (two_mul_sub_two_mul_sq_nonpos_of_nonpos (narayanaPolynomial_root_nonpos hr))
-  have hW_nonpos (k : ℕ) (r : ℝ) (_ : (P (k + 1)).IsRoot r) :
-      (0 : ℝ[X]).eval r ≤ 0 := by
-    simp
-  have hbuild := LiuWang.strictInterl_derivative_lag_sequence
-    (P := P)
+  exact LiuWang.strictInterl_derivative_lag_sequence
+    (P := fun k => narayanaPolynomial m (k + 1))
     (U := fun k ↦ C (((k + 1 : ℕ) : ℝ) + 2 * m + 2)⁻¹ *
-      (C (((k + 1 : ℕ) : ℝ) + 2 * m + 2) +
-        C ((3 * (k + 1 : ℕ) : ℝ) + 2 * m + 4) * X))
+      (C (((k + 1 : ℕ) : ℝ) + 2 * m + 2) + C ((3 * (k + 1 : ℕ) : ℝ) + 2 * m + 4) * X))
     (V := fun k => C (((k + 1 : ℕ) : ℝ) + 2 * m + 2)⁻¹ *
       (C (2 : ℝ) * X - C (2 : ℝ) * X ^ 2))
-    (W := fun _ => 0)
-    hbase hpos hrec hV_nonpos hW_nonpos hdeg_succ hno
-  simpa [P] using hbuild n
+    (W := fun _ => 0) (strictInterl_narayanaPolynomial_one_two m)
+    (fun k => hasPosLeadingCoeff_narayanaPolynomial m (k + 1))
+    (fun k => by grind [narayanaPolynomial_deriv_lag_rec m (k + 1)])
+    (fun k r hr => by
+      rw [eval_mul, eval_C]
+      exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
+        (two_mul_sub_two_mul_sq_nonpos_of_nonpos (narayanaPolynomial_root_nonpos hr)))
+    (fun _ _ _ => by simp) (fun k => by simp only [natDegree_narayanaPolynomial])
+    (fun k r hr => narayanaPolynomial_no_common_root m (k + 1) r hr) n
 
 end RealRooted

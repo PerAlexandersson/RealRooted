@@ -195,38 +195,21 @@ theorem specializeAt_one_affineEulerCore
     specializeAt (e i) 1 (affineEulerCore e c P) =
       affineEulerCore e c (specializeAt (e i) 1 P) := by
   classical
-  have hweighted :
-      specializeAt (e i) 1
-          (∑ j : ι, X (e j) * pderiv (e j) P) =
-        (∑ j : ι, X (e j) *
-          pderiv (e j) (specializeAt (e i) 1 P)) +
-          specializeAt (e i) 1 (pderiv (e i) P) := by
-    rw [specializeAt_sum, ← Finset.sum_erase_add _ _ (Finset.mem_univ i),
-      ← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
-    simp only [specializeAt_mul, specializeAt_X,
-      pderiv_specializeAt_self, mul_zero, add_zero]
-    simp only [ite_true, map_one, one_mul]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hji : j ≠ i := Finset.ne_of_mem_erase hj
-    have heji : e j ≠ e i := fun h => hji (he h)
-    rw [ite_eq_right heji, pderiv_specializeAt_of_ne heji]
-  have hderivs :
-      specializeAt (e i) 1 (∑ j : ι, pderiv (e j) P) =
-        (∑ j : ι, pderiv (e j) (specializeAt (e i) 1 P)) +
-          specializeAt (e i) 1 (pderiv (e i) P) := by
-    rw [specializeAt_sum, ← Finset.sum_erase_add _ _ (Finset.mem_univ i),
-      ← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
-    simp only [pderiv_specializeAt_self, add_zero]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hji : j ≠ i := Finset.ne_of_mem_erase hj
-    exact (pderiv_specializeAt_of_ne (fun h => hji (he h)) 1 P).symm
+  set A := specializeAt (e i) 1 (pderiv (e i) P)
+  have key (j : ι) : specializeAt (e i) 1 (pderiv (e j) P) =
+      pderiv (e j) (specializeAt (e i) 1 P) + if j = i then A else 0 := by
+    split_ifs with h
+    · subst h; simp [A]
+    · rw [add_zero, pderiv_specializeAt_of_ne (he.ne h)]
+  have key2 (j : ι) : specializeAt (e i) 1 (X (e j) * pderiv (e j) P) =
+      X (e j) * pderiv (e j) (specializeAt (e i) 1 P) + if j = i then A else 0 := by
+    by_cases h : j = i
+    · subst h; simp [A]
+    · simp [h, he.ne h, key]
   unfold affineEulerCore
-  simp only [specializeAt_add, specializeAt_sub, specializeAt_mul,
-    specializeAt_C, hweighted, hderivs]
+  rw [specializeAt_add, specializeAt_sub, specializeAt_sum, specializeAt_sum, specializeAt_mul,
+    specializeAt_C]
+  simp only [key, key2, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   ring
 
 /-- Affine Euler cores preserve multiaffineness. -/
