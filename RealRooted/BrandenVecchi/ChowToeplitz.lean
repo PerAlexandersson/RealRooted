@@ -103,34 +103,19 @@ theorem toeplitzChowDerangementSeries_mul_rescale
       1 - PowerSeries.C X +
         PowerSeries.C X * toeplitzChowSeries a := by
   apply PowerSeries.ext
-  intro n
-  cases n with
-  | zero =>
-      rw [PowerSeries.coeff_mul]
-      have hzero := chowDerangement_zero (RealRooted.toeplitz a)
-      simp [ha0, toeplitzChowDerangementSeries,
-        toeplitzCoefficientSeries, toeplitzChowSeries,
-        chowPolynomial, hzero, RealRooted.toeplitz_apply]
-  | succ n =>
-      rw [PowerSeries.coeff_mul]
-      simp only [coeff_toeplitzChowDerangementSeries,
-        PowerSeries.coeff_rescale, coeff_toeplitzCoefficientSeries]
-      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-      have hrhs :
-          PowerSeries.coeff (n + 1)
-              (1 - PowerSeries.C X +
-                PowerSeries.C X * toeplitzChowSeries a) =
-            X * chowPolynomial (RealRooted.toeplitz a) (n + 1) := by
-        simp
-      rw [hrhs]
-      have hreflect := reflect_chowPolynomial_succ
-        (RealRooted.toeplitz a)
-        (fun k => by simp [RealRooted.toeplitz_apply, ha0]) n
-      rw [reflect_chowPolynomial_toeplitz] at hreflect
-      rw [← hreflect]
-      apply Finset.sum_congr rfl
-      intro k hk
-      ring
+  rintro (_ | n) <;> rw [PowerSeries.coeff_mul]
+  · simp [ha0, chowDerangement_zero (RealRooted.toeplitz a), toeplitzChowSeries,
+      chowPolynomial, RealRooted.toeplitz_apply]
+  · simp only [coeff_toeplitzChowDerangementSeries, PowerSeries.coeff_rescale,
+      coeff_toeplitzCoefficientSeries]
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    have hreflect := reflect_chowPolynomial_succ (RealRooted.toeplitz a)
+      (fun k => by simp [RealRooted.toeplitz_apply, ha0]) n
+    rw [reflect_chowPolynomial_toeplitz] at hreflect
+    simp only [map_add, map_sub, PowerSeries.coeff_C_mul, coeff_toeplitzChowSeries,
+      PowerSeries.coeff_one, PowerSeries.coeff_C, Nat.succ_ne_zero, ite_false, sub_zero,
+      zero_add, ← hreflect]
+    exact Finset.sum_congr rfl fun k _ => by ring
 
 /-- The Chow series of a unit-diagonal Toeplitz matrix satisfies the
 denominator identity of Brändén--Vecchi, Theorem 8.1. -/

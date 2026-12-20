@@ -82,31 +82,20 @@ private theorem tendsto_translationLah_prefactor
       Polynomial.coeToPowerSeries.ringHom) l
       (𝓝 ((((PowerSeries.exp ℝ).subst L).map C).map
         Polynomial.coeToPowerSeries.ringHom)) := by
-  let e : ℝ[X] →+* PowerSeries ℝ := Polynomial.coeToPowerSeries.ringHom
-  have he (f : PowerSeries ℝ[X]) (j d : ℕ) :
-      PowerSeries.coeff d (PowerSeries.coeff j ((MvPowerSeries.map e) f)) =
-        (PowerSeries.coeff j f).coeff d := by
-    change PowerSeries.coeff d (e (PowerSeries.coeff j f)) = _
-    dsimp only [e]
-    rw [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe]
-  have hc (f : PowerSeries ℝ) (j : ℕ) :
-      PowerSeries.coeff j ((MvPowerSeries.map C) f) = C (PowerSeries.coeff j f) := by
-    rfl
+  have key (f : PowerSeries ℝ) (j d : ℕ) :
+      PowerSeries.coeff d (PowerSeries.coeff j
+        (MvPowerSeries.map Polynomial.coeToPowerSeries.ringHom (MvPowerSeries.map C f))) =
+        if d = 0 then PowerSeries.coeff j f else 0 := by
+    change PowerSeries.coeff d (Polynomial.coeToPowerSeries.ringHom (C (PowerSeries.coeff j f)))
+      = _
+    rw [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe, coeff_C]
   have hA := PowerSeries.WithPiTopology.tendsto_coeff_subst_of_constantCoeff_zero
     hLs hL (F := fun _ => PowerSeries.exp ℝ) (fun _ => tendsto_const_nhds) hlim
-  have hAm : Tendsto
-      (fun i => (((PowerSeries.exp ℝ).subst (Ls i)).map C).map e)
-      l (𝓝 ((((PowerSeries.exp ℝ).subst L).map C).map e)) := by
-    apply (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr
-    intro j
-    apply (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr
-    intro d
-    simp only [he, hc]
-    by_cases hd : d = 0
-    · simpa only [coeff_C, hd, ite_true] using hA j
-    · simp only [coeff_C, ite_eq_right hd]
-      exact tendsto_const_nhds
-  exact hAm
+  refine (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr fun j =>
+    (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr fun d => ?_
+  rcases eq_or_ne d 0 with rfl | hd
+  · simpa only [key, ite_true] using hA j
+  · simpa only [key, hd, ite_false] using tendsto_const_nhds
 
 /-- Simultaneous limits of the Lah parameter and prefactor logarithm pass to
 every polynomial coefficient of the formal EGF. -/

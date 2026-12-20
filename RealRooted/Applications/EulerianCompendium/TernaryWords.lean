@@ -131,32 +131,16 @@ theorem ternaryWordAscents_snoc {n : ℕ} (w : Fin n → Fin 3) (a : Fin 3) :
   cases n with
   | zero => simp [ternaryWordAscents]
   | succ n =>
-      have hprefix :
-          (Finset.range n).filter (fun i =>
-            ternaryWordLetterAt (ternaryWordSnoc w a) i <
-              ternaryWordLetterAt (ternaryWordSnoc w a) (i + 1)) =
-            ternaryWordAscents w := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_range, ternaryWordAscents]
-        constructor
-        · rintro ⟨hi, hlt⟩
-          rw [ternaryWordLetterAt_snoc_prefix w a (by lia)] at hlt
-          rw [ternaryWordLetterAt_snoc_prefix w a (by lia)] at hlt
-          exact ⟨hi, hlt⟩
-        · rintro ⟨hi, hlt⟩
-          refine ⟨hi, ?_⟩
-          rw [ternaryWordLetterAt_snoc_prefix w a (by lia)]
-          rwa [ternaryWordLetterAt_snoc_prefix w a (by lia)]
-      have hfinal :
-          (ternaryWordLetterAt (ternaryWordSnoc w a) n <
-            ternaryWordLetterAt (ternaryWordSnoc w a) (n + 1)) ↔
-            ternaryWordLetterAt w n < a := by
-        simp only [ternaryWordLetterAt_snoc_prefix (w := w) (a := a) (i := n) (by lia),
-          ternaryWordLetterAt_snoc_last]
-      simp only [ternaryWordAscents]
-      change (Finset.range (n + 1)).filter _ = _
+      have hprefix : ((Finset.range n).filter fun i =>
+          ternaryWordLetterAt (ternaryWordSnoc w a) i <
+            ternaryWordLetterAt (ternaryWordSnoc w a) (i + 1)) = ternaryWordAscents w :=
+        Finset.filter_congr fun i hi => by
+          rw [Finset.mem_range] at hi
+          rw [ternaryWordLetterAt_snoc_prefix w a (by lia),
+            ternaryWordLetterAt_snoc_prefix w a (by lia)]
+      simp only [ternaryWordAscents, Nat.add_sub_cancel] at hprefix ⊢
       rw [Finset.range_add_one, Finset.filter_insert]
-      simp [hprefix, ternaryWordAscents]
+      simp [hprefix]
 
 theorem ternaryWordRunCount_snoc {n : ℕ} (w : Fin n → Fin 3) (a : Fin 3) :
     ternaryWordRunCount (ternaryWordSnoc w a) =

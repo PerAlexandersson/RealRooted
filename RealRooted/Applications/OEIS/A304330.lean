@@ -93,34 +93,23 @@ theorem affineBidiagonalSymbol_eq (d : ℕ) (hd : 1 ≤ d) :
           MvPolynomial.C 6 * MvPolynomial.X 0 * MvPolynomial.X 1 +
           MvPolynomial.C ((d + 1 : ℕ) : ℝ) * MvPolynomial.X 0 +
           MvPolynomial.X 1) := by
+  obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by lia⟩
   let x : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0
   let y : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 1
-  let S : MvPolynomial (Fin 2) ℝ := (x + y) ^ d
-  have hsum : RealRooted.BorceaBranden.affineBidiagonalSymbol alpha beta d =
-      (1 + MvPolynomial.C 6 * x) * S +
-        (1 + MvPolynomial.C 4 * x) * (x * MvPolynomial.pderiv 0 S) := by
-    rw [show S = ∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) * x ^ k * y ^ (d - k) from
-        symbol_binomial_sum d x y]
+  have hsum : RealRooted.BorceaBranden.affineBidiagonalSymbol alpha beta (e + 1) =
+      (1 + MvPolynomial.C 6 * x) * (x + y) ^ (e + 1) +
+        (1 + MvPolynomial.C 4 * x) * (x * MvPolynomial.pderiv 0 ((x + y) ^ (e + 1))) := by
+    rw [symbol_binomial_sum]
     simp only [RealRooted.BorceaBranden.affineBidiagonalSymbol, map_sum,
       Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [symbol_term_derivative d x y (by simp [x]) (by simp [y])]
-    simp only [alpha, beta, map_add, map_mul, map_one, map_natCast, map_ofNat]
-    dsimp only [x, y]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [symbol_term_derivative _ x y (by simp [x]) (by simp [y])]
+    simp only [alpha, beta, x, y, map_add, map_mul, map_one, map_natCast, map_ofNat]
     ring
-  have hder : MvPolynomial.pderiv 0 S =
-      MvPolynomial.C (d : ℝ) * (x + y) ^ (d - 1) := by
-    simp [S, x, y]
-  rw [hsum, hder]
-  have hpow : S = (x + y) ^ (d - 1) * (x + y) := by
-    dsimp only [S]
-    conv_lhs => rw [show d = (d - 1) + 1 by lia, pow_succ]
-  rw [hpow]
-  dsimp only [x, y]
+  rw [hsum, Nat.add_sub_cancel, show MvPolynomial.pderiv 0 ((x + y) ^ (e + 1)) =
+    MvPolynomial.C ((e + 1 : ℕ) : ℝ) * (x + y) ^ e by simp [x, y]]
   push_cast
-  simp only [map_add, map_mul, map_natCast, map_ofNat, map_one]
+  simp only [x, y, map_add, map_mul, map_natCast, map_ofNat, map_one, pow_succ]
   ring
 
 /-- The residual quadratic factor in the A304330 finite symbol is stable. -/

@@ -125,34 +125,21 @@ theorem StrictInterl.eval_mul_derivative_nonpos_of_left_root
     g.eval r * f.derivative.eval r ≤ 0 := by
   obtain ⟨bf, hbf⟩ := exists_root_upper_bound f
   obtain ⟨bg, hbg⟩ := exists_root_upper_bound g
-  let b : ℝ := max bf bg + 1
-  have hf_le : ∀ x ∈ f.roots, x ≤ b :=
-    fun x hx => (hbf x hx).trans (by dsimp [b]; linarith [le_max_left bf bg])
-  have hg_le : ∀ x ∈ g.roots, x ≤ b :=
-    fun x hx => (hbg x hx).trans (by dsimp [b]; linarith [le_max_right bf bg])
-  have hr_lt : r < b := by
-    have hr_mem : r ∈ f.roots := (mem_roots hstrictInterl.1.1).mpr hr
-    have := hbf r hr_mem
-    dsimp [b]
-    linarith [le_max_left bf bg]
+  obtain ⟨b, hf_le, hg_le, hr_lt⟩ : ∃ b : ℝ, (∀ x ∈ f.roots, x ≤ b) ∧ (∀ x ∈ g.roots, x ≤ b) ∧
+      r < b :=
+    ⟨max bf bg + 1, fun x hx => by linarith [hbf x hx, le_max_left bf bg],
+      fun x hx => by linarith [hbg x hx, le_max_right bf bg],
+      by linarith [hbf r ((mem_roots hstrictInterl.1.1).mpr hr), le_max_left bf bg]⟩
   have hpad : StrictInterl g ((X - C b) * f) := by
     rcases hstrictInterl.natDegree_eq_or_eq_succ with hsame | hsucc
     · exact hstrictInterl.mul_X_sub_C_of_sameDegree_of_roots_le
         b hsame.symm hf_pos hg_pos hf_le hg_le
     · exact (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le
         b hstrictInterl.1.2 hstrictInterl.2.1.2 hf_pos hg_pos hf_le hg_le (by lia)).mp hstrictInterl
-  have hpad_pos : HasPosLeadingCoeff ((X - C b) * f) :=
-    hasPosLeadingCoeff_X_sub_C_mul hf_pos
-  have hroot_pad : ((X - C b) * f).IsRoot r := by
-    simp [Polynomial.IsRoot.def, Polynomial.IsRoot.def.mp hr]
-  have hsign :=
-    hpad.eval_mul_eval_derivative_nonneg
-      hg_pos hpad_pos hroot_pad
-  have hder_eval : ((X - C b) * f).derivative.eval r =
-      (r - b) * f.derivative.eval r := by
-    rw [derivative_mul]
-    simp [Polynomial.IsRoot.def.mp hr]
-  rw [hder_eval] at hsign
+  have hsign := hpad.eval_mul_eval_derivative_nonneg (r := r) hg_pos
+    (hasPosLeadingCoeff_X_sub_C_mul hf_pos)
+    (by simp [Polynomial.IsRoot.def, Polynomial.IsRoot.def.mp hr])
+  simp [derivative_mul, Polynomial.IsRoot.def.mp hr] at hsign
   nlinarith
 
 /-- At a root of the left polynomial in a positive-leading coprime
