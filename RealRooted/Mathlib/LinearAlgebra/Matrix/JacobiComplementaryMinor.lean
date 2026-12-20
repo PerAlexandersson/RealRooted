@@ -61,41 +61,30 @@ private lemma swap_strictMono_comp {u : Finset (Fin N)} {x y : Fin N} (hxy : y.v
   split_ifs with a b c d e f g h <;> simp only [Fin.lt_def] <;>
     simp_all [Fin.ext_iff] <;> lia
 
-private lemma sortEquiv_move {s : Finset (Fin N)} {k : ℕ} (h : s.card = k) {x y : Fin N}
+/-- Swapping adjacent values carries the sorted enumeration of `u` to that of `v`. -/
+private theorem orderEmbOfFin_swap {u v : Finset (Fin N)} {m : ℕ} (hu : u.card = m)
+    (hv : v.card = m) {x y : Fin N} (hxy : y.val = x.val + 1) (h : ¬(x ∈ u ∧ y ∈ u))
+    (hm : ∀ z ∈ u, Equiv.swap x y z ∈ v) (i : Fin m) :
+    v.orderEmbOfFin hv i = Equiv.swap x y (u.orderEmbOfFin hu i) :=
+  (congrFun (Finset.orderEmbOfFin_unique hv (f := fun i => Equiv.swap x y (u.orderEmbOfFin hu i))
+    (fun i => hm _ (u.orderEmbOfFin_mem hu i))
+    (swap_strictMono_comp hxy h (u.orderEmbOfFin hu).strictMono (u.orderEmbOfFin_mem hu))) i).symm
+
+private theorem sortEquiv_move {s : Finset (Fin N)} {k : ℕ} (h : s.card = k) {x y : Fin N}
     (hxy : y.val = x.val + 1) (hx : x ∈ s) (hy : y ∉ s) (h' : (insert y (s.erase x)).card = k) :
     sortEquiv (insert y (s.erase x)) h' = (sortEquiv s h).trans (Equiv.swap x y) := by
   have hne : x ≠ y := by rintro rfl; exact hy hx
+  have hc : sᶜ.card = N - k := by rw [Finset.card_compl, Fintype.card_fin, h]
   ext (i | i) : 1
   · simp only [sortEquiv, finSumEquivOfFinset_inl, Equiv.trans_apply]
-    have := Finset.orderEmbOfFin_unique h'
-      (f := fun i => Equiv.swap x y (s.orderEmbOfFin h i)) ?_ ?_
-    · exact (congrFun this i).symm
-    · intro i
-      have hi := s.orderEmbOfFin_mem h i
-      simp only [Equiv.swap_apply_def]
-      split_ifs with a b
-      · simp
-      · rw [b] at hi; exact absurd hi hy
-      · simp [Finset.mem_erase, a, hi]
-    · exact swap_strictMono_comp hxy (fun hh => hy hh.2) (s.orderEmbOfFin h).strictMono
-        (s.orderEmbOfFin_mem h)
+    refine orderEmbOfFin_swap h h' hxy (fun hh => hy hh.2) (fun z hz => ?_) i
+    simp only [Equiv.swap_apply_def]
+    split_ifs <;> simp_all
   · simp only [sortEquiv, finSumEquivOfFinset_inr, Equiv.trans_apply]
-    have hc : (insert y (s.erase x))ᶜ.card = N - k := by
-      rw [Finset.card_compl, Fintype.card_fin, h']
-    have := Finset.orderEmbOfFin_unique hc
-      (f := fun i => Equiv.swap x y
-        (sᶜ.orderEmbOfFin (by rw [Finset.card_compl, Fintype.card_fin, h]) i)) ?_ ?_
-    · exact (congrFun this i).symm
-    · intro i
-      have hi := sᶜ.orderEmbOfFin_mem (by rw [Finset.card_compl, Fintype.card_fin, h]) i
-      rw [Finset.mem_compl] at hi
-      simp only [Equiv.swap_apply_def]
-      split_ifs with a b
-      · rw [a] at hi; exact absurd hx hi
-      · simp [Finset.mem_erase, Finset.mem_compl, hne]
-      · simp [Finset.mem_erase, a, b]
-    · exact swap_strictMono_comp hxy (fun hh => (Finset.mem_compl.1 hh.1) hx)
-        (sᶜ.orderEmbOfFin _).strictMono (sᶜ.orderEmbOfFin_mem _)
+    refine orderEmbOfFin_swap hc (by rw [Finset.card_compl, Fintype.card_fin, h'])
+      hxy (fun hh => (Finset.mem_compl.1 hh.1) hx) (fun z hz => ?_) i
+    simp only [Equiv.swap_apply_def]
+    split_ifs <;> simp_all
 
 private def initSeg (N k : ℕ) : Finset (Fin N) := univ.filter (fun z => z.val < k)
 

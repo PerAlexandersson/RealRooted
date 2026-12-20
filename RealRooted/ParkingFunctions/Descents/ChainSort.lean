@@ -270,32 +270,21 @@ theorem sortedLT_map_sortChains_of_disjoint {n : ℕ} : ∀ (L : List (List (Fin
       ∀ l ∈ L, (l.map (sortChains L f)).SortedLT := by
   intro L
   induction L with
-  | nil =>
-    intro _ _ _ f _ l hl
-    simp at hl
+  | nil => simp
   | cons head L ih =>
-    intro hLnodup hnodup hdisj f hvalues l' hl'
-    obtain ⟨hnotmem, hLnodup⟩ := List.nodup_cons.mp hLnodup
+    rintro (_ | ⟨hne, hLnodup⟩) hnodup hdisj f hvalues l' hl'
+    have hm {l} (hl : l ∈ L) : l ∈ head :: L := List.mem_cons_of_mem _ hl
     change (l'.map (sortChains L (sortAlong head f))).SortedLT
-    by_cases hEq : l' = head
-    · subst l'
-      rw [map_sortChains_eq_of_forall_not_mem L head (sortAlong head f) (fun l'' hl'' i hi =>
-        hdisj head List.mem_cons_self l'' (List.mem_cons_of_mem _ hl'')
-          (fun hEq => hnotmem (hEq ▸ hl'')) i hi)]
-      exact sortedLT_map_sortAlong_of_nodup head (hnodup head List.mem_cons_self) f
-        (hvalues head List.mem_cons_self)
-    · exact ih
-        hLnodup
-        (fun l'' hl'' => hnodup l'' (List.mem_cons_of_mem _ hl''))
-        (fun l₁ hl₁ l₂ hl₂ hne' =>
-          hdisj l₁ (List.mem_cons_of_mem _ hl₁) l₂ (List.mem_cons_of_mem _ hl₂) hne')
-        (sortAlong head f)
-        (fun l'' hl'' => by
-          rw [map_sortAlong_eq_of_forall_not_mem head l'' f (fun i hi =>
-            hdisj l'' (List.mem_cons_of_mem _ hl'') head List.mem_cons_self
-              (fun hEq => hnotmem (hEq ▸ hl'')) i hi)]
-          exact hvalues l'' (List.mem_cons_of_mem _ hl''))
-        l' ((List.mem_cons.mp hl').resolve_left hEq)
+    rcases List.mem_cons.mp hl' with rfl | hl'
+    · rw [map_sortChains_eq_of_forall_not_mem L _ _ fun l hl =>
+        hdisj _ List.mem_cons_self l (hm hl) (hne l hl)]
+      exact sortedLT_map_sortAlong_of_nodup _ (hnodup _ List.mem_cons_self) f
+        (hvalues _ List.mem_cons_self)
+    · exact ih hLnodup (fun l hl => hnodup l (hm hl))
+        (fun l₁ hl₁ l₂ hl₂ => hdisj l₁ (hm hl₁) l₂ (hm hl₂)) (sortAlong head f)
+        (fun l hl => (map_sortAlong_eq_of_forall_not_mem head l f
+          (hdisj l (hm hl) head List.mem_cons_self (hne l hl).symm)).symm ▸ hvalues l (hm hl))
+        l' hl'
 
 /-- Sorting a list of chains already weakly increasing on each chain is the
 identity. -/

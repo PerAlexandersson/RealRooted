@@ -492,26 +492,14 @@ theorem secondOrder_exists_gapPoint_eval_div_pos
       0 < (secondOrderRayOperator a b c d f p).eval x / p.eval x := by
   obtain ⟨v, hcert⟩ := exists_secondOrderGapCertificate_of_lt_threshold
     ha hb hd hf hdelta hj hdisc hc
-  have hv : 0 < v := hcert.1
   obtain ⟨x, hx, _, hxroot, hcount, hratio⟩ :=
-    secondOrder_exists_gapPoint hp hp_pos hp_simple hp_neg hv hj hjdeg
-  let terms := p.roots.map fun r ↦ x / (x - r)
-  let s := terms.sum
-  let q := (terms.map fun y ↦ y ^ 2).sum
+    secondOrder_exists_gapPoint hp hp_pos hp_simple hp_neg hcert.1 hj hjdeg
   obtain ⟨hs, hqj, hqs⟩ :=
-    secondOrder_gap_squareSum_bound_multiset hp hp_neg hx hxroot hv hratio hcount
-  have hspos : 0 < s := by
-    dsimp only [s] at hs ⊢
-    rw [hs]
-    exact mul_pos_of_neg_of_neg (neg_neg_of_pos hv) hx
-  have heval := secondOrderRayOperator_eval_div_at_gapPoint
-    a b c d f hp hx.ne hv.ne' hxroot hratio
-  dsimp only at heval
-  change (secondOrderRayOperator a b c d f p).eval x / p.eval x =
-    a - c * v + (d * v - b - f * v ^ 2) * s / v + f * v / s * q at heval
-  have hpos := secondOrderRayOperator_eval_div_pos_of_gapCertificate
-    hf (show (0 : ℝ) < j by positivity) hspos hqj hqs hcert
-  exact ⟨x, hx, hxroot, hcount, heval.symm ▸ hpos⟩
+    secondOrder_gap_squareSum_bound_multiset hp hp_neg hx hxroot hcert.1 hratio hcount
+  refine ⟨x, hx, hxroot, hcount, ?_⟩
+  rw [secondOrderRayOperator_eval_div_at_gapPoint a b c d f hp hx.ne hcert.1.ne' hxroot hratio]
+  exact secondOrderRayOperator_eval_div_pos_of_gapCertificate hf (by positivity)
+    (by rw [hs]; exact mul_pos_of_neg_of_neg (neg_neg_of_pos hcert.1) hx) hqj hqs hcert
 
 /-- A positive `X p` coefficient raises the degree by one and determines
 the leading coefficient of the second-order ray operator. -/

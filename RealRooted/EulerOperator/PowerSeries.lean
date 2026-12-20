@@ -85,33 +85,12 @@ theorem secondOrder_derivation_eq_zero_of_square
     (hhom : D R - R + 2 * W * K = 0) :
     delta * ((derivationShift D 4)^[2]) (K * s) +
         V * derivationShift D 4 (K * s) + W * (K * s) = 0 := by
-  let Q := derivationShift D 4 (K * s)
-  have hDs : 2 * s * D s = D delta := by
-    have h := congrArg D hsq
-    rw [D.leibniz] at h
-    simp only [smul_eq_mul] at h
-    linear_combination h
-  have hQ : 2 * s * Q = R := by
-    rw [hR]
-    dsimp only [Q, derivationShift]
-    simp only [D.leibniz, smul_eq_mul, map_ofNat]
-    rw [← hDs, ← hsq]
-    ring
-  have hDQ : 2 * s * D Q + 2 * Q * D s = D R := by
-    have h := congrArg D hQ
-    simp only [D.leibniz, smul_eq_mul] at h
-    have hD2 : D (2 : A) = 0 := D.map_natCast 2
-    simp only [hD2, mul_zero, add_zero] at h
-    linear_combination h
-  have hhom' : 2 * s * D Q + 2 * Q * D s - 2 * s * Q + 2 * W * K = 0 := by rwa [hDQ, hQ]
-  change delta * derivationShift D 4 Q + V * Q + W * (K * s) = 0
-  rw [derivationShift]
-  norm_num
-  have htwo :
-      2 * (delta * (D Q - 4 * Q) + V * Q + W * (K * s)) = 0 := by
-    linear_combination s * hhom' + Q * hV - Q * hDs -
-      2 * (D Q - Q) * hsq
-  exact (mul_eq_zero.mp htwo).resolve_left two_ne_zero
+  have h2 : D (2 : A) = 0 := D.map_natCast 2
+  have h4 : D (4 : A) = 0 := D.map_natCast 4
+  subst hsq hR
+  simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id_eq,
+    derivationShift, map_ofNat, D.leibniz, smul_eq_mul, map_add, map_sub, h2, h4] at *
+  linear_combination (1 / 2 : A) * s * hhom + (1 / 2 : A) * (K * D s + s * D K - 4 * (K * s)) * hV
 
 /-- Shifted derivation commutes with subtraction. -/
 private theorem derivationShift_sub
