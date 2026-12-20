@@ -168,28 +168,16 @@ theorem pairHasCommonInterleaver_of_slotIntersections
     ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h := by
   classical
   let n : ℕ := f.natDegree + 1
-  let x : Fin n → ℝ := fun j =>
-    Classical.choose (hslot j.1 (by simpa [n] using j.2))
-  let xs : List ℝ := List.ofFn x
-  have hxs_pair : xs.Pairwise (· ≥ ·) := by
-    refine pairwise_ge_of_rootSlot_points hf (n := n) (by simp [n]) x ?_
-    intro j hj
-    have hraw := (Classical.choose_spec (hslot j (by simpa [n] using hj))).1
-    simpa [x] using hraw
-  let h : ℝ[X] := rootPolynomial (xs : Multiset ℝ)
-  refine ⟨h, ?_, ?_⟩
-  · simpa [h, xs] using
-      strictInterl_rootPolynomial_of_ofFn_slots hf₀ hf hxs_pair
-        (by simp [n]) (by simp [n])
-        (fun j hj => by
-          have hraw := (Classical.choose_spec (hslot j (by simpa [n] using hj))).1
-          simpa [x] using hraw)
-  · simpa [h, xs] using
-      strictInterl_rootPolynomial_of_ofFn_slots hg₀ hg hxs_pair
-        (by simp only [n]; lia) (by simp only [n]; lia)
-        (fun j hj => by
-          have hraw := (Classical.choose_spec (hslot j (by simpa [n] using hj))).2
-          simpa [x] using hraw)
+  let x : Fin n → ℝ := fun j => Classical.choose (hslot j.1 (by simpa [n] using j.2))
+  have hx (j : ℕ) (hj : j < n) := Classical.choose_spec (hslot j (by simpa [n] using hj))
+  have hxs : (List.ofFn x).Pairwise (· ≥ ·) :=
+    pairwise_ge_of_rootSlot_points hf (n := n) (by simp [n]) x fun j hj => by
+      simpa [x] using (hx j hj).1
+  exact ⟨rootPolynomial (List.ofFn x : Multiset ℝ),
+    strictInterl_rootPolynomial_of_ofFn_slots hf₀ hf hxs (by simp [n]) (by simp [n])
+      fun j hj => by simpa [x] using (hx j hj).1,
+    strictInterl_rootPolynomial_of_ofFn_slots hg₀ hg hxs (by simp only [n]; lia)
+      (by simp only [n]; lia) fun j hj => by simpa [x] using (hx j hj).2⟩
 
 /-- Matching nonempty shifted root-slot intersections for two close-degree
 real-rooted polynomials produce a common left interleaver.  This is the

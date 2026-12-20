@@ -322,7 +322,7 @@ private lemma sum_im_coeff_mul_pow {f : ℂ[X]} {n : ℕ}
   intro i _
   ring
 
-private lemma ofReal_dotProduct_hermiteMatrix_mulVec (p : ℝ[X])
+private theorem ofReal_dotProduct_hermiteMatrix_mulVec (p : ℝ[X])
     (b : Fin p.natDegree → ℝ) :
     ((b ⬝ᵥ hermiteMatrix p *ᵥ b : ℝ) : ℂ) =
       ∑ r ∈ (complexRoots p).toFinset,
@@ -335,29 +335,11 @@ private lemma ofReal_dotProduct_hermiteMatrix_mulVec (p : ℝ[X])
   change (∑ i, (b i : ℂ) * ∑ j,
       (newtonSum p (i.val + j.val) : ℂ) * (b j : ℂ)) = _
   simp_rw [ofReal_newtonSum, complexNewtonSum, Multiset.powerSum,
-    Finset.sum_multiset_map_count]
-  simp_rw [nsmul_eq_mul, Finset.sum_mul, Finset.mul_sum]
-  calc
-    _ = ∑ x, ∑ r ∈ (complexRoots p).toFinset, ∑ j,
-        (b x : ℂ) * ((complexRoots p).count r * r ^ (x.val + j.val) *
-          (b j : ℂ)) := by
-      apply Finset.sum_congr rfl
-      intro x _
-      rw [Finset.sum_comm]
-    _ = ∑ r ∈ (complexRoots p).toFinset, ∑ x, ∑ j,
-        (b x : ℂ) * ((complexRoots p).count r * r ^ (x.val + j.val) *
-          (b j : ℂ)) := by
-      rw [Finset.sum_comm]
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro r _
-      rw [pow_two]
-      simp_rw [pow_add, Finset.sum_mul, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      apply Finset.sum_congr rfl
-      intro j _
-      ring
+    Finset.sum_multiset_map_count, nsmul_eq_mul, sq, Finset.sum_mul, Finset.mul_sum]
+  refine (Finset.sum_congr rfl fun x _ => Finset.sum_comm).trans (Finset.sum_comm.trans ?_)
+  refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun i _ =>
+    Finset.sum_congr rfl fun j _ => ?_
+  ring
 
 private theorem lagrange_im_coeff_eval_sq {s : Finset ℂ} {z r : ℂ}
     (hz : z ∈ s) (hr : r ∈ s) (hstar : ∀ w ∈ s, star w ∈ s)

@@ -210,32 +210,21 @@ theorem no_common_root_transform_X_pow {w s : ι → ℝ} {h : ℝ}
   let g := transform w s hsum h (X ^ (n + 1))
   have hfd : f.natDegree = n := by rw [natDegree_transform, natDegree_X_pow]
   have hgd : g.natDegree = n + 1 := by rw [natDegree_transform, natDegree_X_pow]
-  have hfsimple := hasSimpleRoots_transform_X_pow hw hsum hs hh hnot n
-  have hfx : f.derivative.eval x ≠ 0 := hfsimple.eval_derivative_ne_zero hx.1
+  have hfx : f.derivative.eval x ≠ 0 :=
+    (hasSimpleRoots_transform_X_pow hw hsum hs hh hnot n).eval_derivative_ne_zero hx.1
   let c : ℝ := -g.derivative.eval x / f.derivative.eval x
-  let q := C c * f + g
-  have hqdeg : q.natDegree = n + 1 := by
-    rw [natDegree_add_eq_right_of_natDegree_lt]
-    · exact hgd
-    · exact (natDegree_C_mul_le _ _).trans_lt (by lia)
-  have hq : q ≠ 0 := by
-    intro hq0
-    rw [hq0, natDegree_zero] at hqdeg
-    lia
-  have hqsimple : HasSimpleRoots q := by
-    simpa only [C_1, one_mul, q, f, g] using
-      hasSimpleRoots_basis_pencil hw hsum hs hh hnot n c 1
-        (by simpa only [C_1, one_mul] using hq)
-  have hqx : q.IsRoot x := by
-    simp only [q, f, g, Polynomial.IsRoot.def, eval_add, eval_mul, eval_C,
-      Polynomial.IsRoot.def.mp hx.1, Polynomial.IsRoot.def.mp hx.2, mul_zero, add_zero]
-  have hder : q.derivative.eval x = 0 := by
-    simp only [q, derivative_add, derivative_mul, derivative_C, zero_mul, zero_add,
-      eval_add, eval_mul, eval_C]
-    dsimp [c]
+  have hq : C c * f + C 1 * g ≠ 0 := ne_zero_of_natDegree_gt (n := n) (by
+    rw [C_1, one_mul, natDegree_add_eq_right_of_natDegree_lt
+      ((natDegree_C_mul_le _ _).trans_lt (by lia)), hgd]; lia)
+  have hqsimple : HasSimpleRoots (C c * f + C 1 * g) :=
+    hasSimpleRoots_basis_pencil hw hsum hs hh hnot n c 1 hq
+  refine hqsimple.eval_derivative_ne_zero (r := x) ?_ ?_
+  · rw [IsRoot.def, eval_add, eval_mul, eval_mul, eval_C, eval_C, hx.1.eq_zero, hx.2.eq_zero]
+    ring
+  · simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add, eval_add,
+      eval_mul, eval_C, c]
     field_simp
     ring
-  exact hqsimple.eval_derivative_ne_zero hqx hder
 
 /-- A nonconcentrated finite average gives exactly one simple basis-row root in each open
 grid interval `(-j*h, -(j-1)*h)`, indexed here in increasing order. -/

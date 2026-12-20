@@ -188,35 +188,18 @@ theorem one_sub_X_pow_mul_iterate_derivative_jPolynomial_differentialEquation
         insertionOperator (ε + d + 2) (ε + 2)
           (((1 - X) ^ (d + 1) *
             (derivative^[d]) (jPolynomial m ε)).derivative) = 0 := by
-  let f := (derivative^[d]) (jPolynomial m ε)
-  let a : ℝ := ε + d + 2
-  let eigenvalue : ℝ :=
-    (((m - 1 : ℕ) : ℝ) - d) * ((m - 1 : ℕ) + d + ε + 3)
-  have hbase :
-      C eigenvalue * f +
-        insertionOperator a (a + (d + 1) + 1) f.derivative = 0 := by
-    have h := iteratedDerivative_jPolynomial_differentialEquation m ε d
-    dsimp only [f, a, eigenvalue]
-    have hparameter :
-        (ε : ℝ) + d + 2 + (d + 1) + 1 = (ε : ℝ) + 2 * d + 4 := by
-      ring
-    rw [hparameter]
-    simpa only [Function.iterate_succ_apply'] using h
-  have hgauge := one_sub_X_pow_succ_gauge_differentialEquation
-    a eigenvalue d f
-  have haLow : a - (d + 1) + 1 = (ε : ℝ) + 2 := by
-    dsimp only [a]
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
+  have h := iteratedDerivative_jPolynomial_differentialEquation (k + 1) ε d
+  rw [Function.iterate_succ_apply', Nat.add_sub_cancel,
+    show (ε : ℝ) + 2 * d + 4 = ε + d + 2 + (d + 1) + 1 by ring] at h
+  have hg := one_sub_X_pow_succ_gauge_differentialEquation ((ε : ℝ) + d + 2)
+    (((k : ℝ) - d) * (k + d + ε + 3)) d
+    ((derivative^[d]) (jPolynomial (k + 1) ε))
+  rw [h, mul_zero] at hg
+  convert hg using 3
+  · push_cast
     ring
-  have heigen : eigenvalue + (d + 1) * a =
-      (m : ℝ) * (m + ε + 1) := by
-    have hmCast : (((m - 1 : ℕ) : ℝ)) = (m : ℝ) - 1 := by
-      rw [Nat.cast_sub (by lia)]
-      norm_num
-    dsimp only [eigenvalue, a]
-    rw [hmCast]
-    ring
-  rw [hbase, mul_zero] at hgauge
-  rwa [heigen, haLow] at hgauge
+  · ring
 
 /-- Finite Euler transformation for the derivative row of `J`, normalized by
 its constant coefficient. -/

@@ -98,32 +98,12 @@ lemma quadraticSubLinear_splits_of_right_root_le_upper
     simp only [C_add, C_mul, C_neg, C_1]
     ring
   have hdisc : 0 ≤ discrim 1 (-(a + b + μ)) (a * b + μ * c) := by
-    by_cases hac : a ≤ c
-    · let u : ℝ := c - a
-      let v : ℝ := b - c
-      have hu : 0 ≤ u := by dsimp [u]; linarith
-      have hv : 0 ≤ v := by dsimp [v]; linarith
-      have hdisc_eq :
-          discrim 1 (-(a + b + μ)) (a * b + μ * c) =
-            (μ + v - u) ^ 2 + 4 * u * v := by
-        dsimp [u, v]
-        unfold discrim
-        ring_nf
-      rw [hdisc_eq]
-      positivity
-    · have hca : c ≤ a := le_of_not_ge hac
-      let u : ℝ := a - c
-      let v : ℝ := b - a
-      have hu : 0 ≤ u := by dsimp [u]; linarith
-      have hv : 0 ≤ v := by dsimp [v]; linarith
-      have hdisc_eq :
-          discrim 1 (-(a + b + μ)) (a * b + μ * c) =
-            μ ^ 2 + 4 * μ * u + 2 * μ * v + v ^ 2 := by
-        dsimp [u, v]
-        unfold discrim
-        ring_nf
-      rw [hdisc_eq]
-      positivity
+    unfold discrim
+    rcases le_total a c with h | h
+    · nlinarith [sq_nonneg (μ + (b - c) - (c - a)),
+        mul_nonneg (sub_nonneg.2 h) (sub_nonneg.2 hcb)]
+    · nlinarith [sq_nonneg (b - a), mul_nonneg hμ.le (sub_nonneg.2 h),
+        mul_nonneg hμ.le (sub_nonneg.2 hab)]
   simpa [hpoly] using quadraticPoly_splits_of_discrim_nonneg one_ne_zero hdisc
 
 /-- Boundary case of the quadratic/quadratic leaf when the right endpoint has

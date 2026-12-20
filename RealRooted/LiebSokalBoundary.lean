@@ -129,32 +129,12 @@ theorem oneSubPderivList_mixedCharacteristicQuadratic :
         MvPolynomial.C 2 := by
   let S : MvPolynomial (Fin 3) ℝ :=
     MvPolynomial.X 0 + MvPolynomial.X 1 + MvPolynomial.X 2
-  have hdy : MvPolynomial.pderiv 1 S = 1 := by
-    simp [S, MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 3) ≠ 1),
-      MvPolynomial.pderiv_X_of_ne (by decide : (2 : Fin 3) ≠ 1)]
-  have hdz : MvPolynomial.pderiv 2 S = 1 := by
-    simp [S, MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 3) ≠ 2),
-      MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 3) ≠ 2)]
-  have hdc : MvPolynomial.pderiv (2 : Fin 3)
-      (2 : MvPolynomial (Fin 3) ℝ) = 0 := by
-    change MvPolynomial.pderiv 2 (MvPolynomial.C 2) = 0
-    exact MvPolynomial.pderiv_C
-  have hfirst : MvPolynomial.pderiv 1 (S ^ 2) = 2 * S := by
-    rw [MvPolynomial.pderiv_pow, hdy]
-    norm_num
-  have hsecond : MvPolynomial.pderiv 2 (S ^ 2 - 2 * S) = 2 * S - 2 := by
-    rw [map_sub, MvPolynomial.pderiv_pow, hdz, MvPolynomial.pderiv_mul,
-      hdc, hdz]
-    norm_num
+  have hd1 : MvPolynomial.pderiv 1 S = 1 := by simp [S, MvPolynomial.pderiv_X]
+  have hd2 : MvPolynomial.pderiv 2 S = 1 := by simp [S, MvPolynomial.pderiv_X]
   change oneSubPderiv 2 (oneSubPderiv 1 (S ^ 2)) =
     S ^ 2 - MvPolynomial.C 4 * S + MvPolynomial.C 2
-  rw [show oneSubPderiv 1 (S ^ 2) = S ^ 2 - 2 * S by
-    rw [oneSubPderiv, hfirst]]
-  rw [oneSubPderiv, hsecond]
-  rw [_root_.map_ofNat
-      (MvPolynomial.C : ℝ →+* MvPolynomial (Fin 3) ℝ) 2,
-    _root_.map_ofNat
-      (MvPolynomial.C : ℝ →+* MvPolynomial (Fin 3) ℝ) 4]
+  simp only [oneSubPderiv, map_sub, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_mul,
+    Derivation.map_natCast, Derivation.map_one_eq_zero, Nat.reduceSub, pow_one, hd1, hd2, map_ofNat]
   ring
 
 /-- Specializing the two auxiliary variables to zero yields

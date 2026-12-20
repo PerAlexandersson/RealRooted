@@ -277,7 +277,7 @@ private lemma lowerProduct_eq (n : ℕ) :
     simp [upperBidiagonalFin_apply, Matrix.one_apply]
   simp [threeBidiagonalProduction, lowerFactor, hunit]
 
-private lemma lowerProduct_apply (n : ℕ) (i j : Fin n) :
+private theorem lowerProduct_apply (n : ℕ) (i j : Fin n) :
     (lowerFactor (1 / 2) n * lowerFactor (3 / 2) n) i j =
       if i.val = j.val then 1
       else if i.val = j.val + 1 then 2 * (i.val : ℝ)
@@ -294,25 +294,10 @@ private lemma lowerProduct_apply (n : ℕ) (i j : Fin n) :
       2 * (k + 1) := by
     cases k <;> simp [threeBidiagonalSub] <;> ring
   rw [hd, hs]
-  by_cases hdiag : i.val = j.val
-  · rw [ite_eq_left hdiag, ite_eq_left hdiag]
-  · rw [ite_eq_right hdiag, ite_eq_right hdiag]
-    by_cases hsuper : j.val = i.val + 1
-    · rw [ite_eq_left hsuper,
-        ite_eq_right (by lia : i.val ≠ j.val + 1),
-        ite_eq_right (by lia : i.val ≠ j.val + 2)]
-      ring
-    · rw [ite_eq_right hsuper]
-      by_cases hsub : i.val = j.val + 1
-      · rw [ite_eq_left hsub, ite_eq_left hsub, hsub]
-        push_cast
-        ring
-      · rw [ite_eq_right hsub, ite_eq_right hsub]
-        by_cases hsubtwo : i.val = j.val + 2
-        · rw [ite_eq_left hsubtwo, ite_eq_left hsubtwo, hsubtwo]
-          push_cast
-          ring
-        · rw [ite_eq_right hsubtwo, ite_eq_right hsubtwo]
+  obtain ⟨i, hi⟩ := i
+  obtain ⟨j, hj⟩ := j
+  dsimp only
+  split_ifs <;> subst_vars <;> first | lia | (push_cast; ring)
 
 private def pencil (n : ℕ) : Matrix (Fin n) (Fin n) ℝ[X] :=
   (1 - upperShift n).map C +

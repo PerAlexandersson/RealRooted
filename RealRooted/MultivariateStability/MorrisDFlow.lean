@@ -188,38 +188,16 @@ theorem morrisB_mem_morrisDegreeSubmodule {q N : ℕ}
     {P : MvPolynomial (Fin q) ℝ}
     (hP : P ∈ morrisDegreeSubmodule q N) :
     morrisB q P ∈ morrisDegreeSubmodule q N := by
-  induction hP using Submodule.span_induction with
-  | mem P hP =>
-      obtain ⟨i, rfl⟩ := hP
-      let mu : {mu : i.1.val.Partition // mu.parts.card ≤ q} := i.2
-      let b := fun eta : {eta : i.1.val.Partition // eta.parts.card ≤ q} =>
-        msymm (Fin q) ℝ eta.1
-      let c := fun eta : {eta : i.1.val.Partition // eta.parts.card ≤ q} =>
-        (morrisBWeight q eta.1.conjugate : ℝ)
-      have htri := morrisB_isTriangularOn_msymm
-        (R := ℝ) (N := i.1.val) (q := q) mu
-      have hlower : LinearMap.lowerSpan (R := ℝ) b mu ≤
-          morrisDegreeSubmodule q N := by
-        apply Submodule.span_le.mpr
-        rintro _ ⟨eta, _heta, rfl⟩
-        exact msymm_mem_morrisDegreeSubmodule eta.1 eta.2
-          (Nat.lt_succ_iff.mp i.1.isLt)
-      have hrem : morrisB q (b mu) - c mu • b mu ∈
-          morrisDegreeSubmodule q N := hlower htri
-      have hdiag : c mu • b mu ∈ morrisDegreeSubmodule q N := by
-        apply Submodule.smul_mem
-        exact msymm_mem_morrisDegreeSubmodule mu.1 mu.2
-          (Nat.lt_succ_iff.mp i.1.isLt)
-      change morrisB q (b mu) ∈ morrisDegreeSubmodule q N
-      simpa only [sub_add_cancel] using
-        (morrisDegreeSubmodule q N).add_mem hrem hdiag
-  | zero => simp
-  | add P Q _ _ hP hQ =>
-      rw [map_add]
-      exact Submodule.add_mem _ hP hQ
-  | smul r P _ hP =>
-      rw [map_smul]
-      exact Submodule.smul_mem _ r hP
+  refine (Submodule.map_span_le (morrisB q) _ _).2 ?_ (Submodule.mem_map_of_mem hP)
+  rintro _ ⟨i, rfl⟩
+  have hb (eta : {eta : i.1.val.Partition // eta.parts.card ≤ q}) :
+      msymm (Fin q) ℝ eta.1 ∈ morrisDegreeSubmodule q N :=
+    msymm_mem_morrisDegreeSubmodule eta.1 eta.2 (Nat.lt_succ_iff.mp i.1.isLt)
+  have hlower : LinearMap.lowerSpan (R := ℝ) (fun eta => msymm (Fin q) ℝ eta.1) i.2 ≤
+      morrisDegreeSubmodule q N :=
+    Submodule.span_le.mpr (by rintro _ ⟨eta, _, rfl⟩; exact hb eta)
+  exact (Submodule.sub_mem_iff_left _ (Submodule.smul_mem _ _ (hb i.2))).1
+    (hlower (morrisB_isTriangularOn_msymm (R := ℝ) (N := i.1.val) (q := q) i.2))
 
 /-- The operator `A_q`, restricted to `MorrisDegreeSpace q N`. -/
 def morrisAOnDegree (q N : ℕ) :

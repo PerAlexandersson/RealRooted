@@ -107,42 +107,24 @@ private lemma quadratic_discrim_pos_of_remainder_value_neg
 
 /-- A positive discriminant, together with positivity and decrease at `L`, places both
 quadratic roots strictly to the right of `L`. -/
-private lemma quadratic_roots_strictly_right_of_point
+private theorem quadratic_roots_strictly_right_of_point
     {a b c L : ℝ} (ha : 0 < a) (hD : 0 < b ^ 2 - 4 * a * c)
     (hfL : 0 < a * L ^ 2 + b * L + c) (hfL' : 2 * a * L + b < 0) :
     ∃ r₁ r₂ : ℝ, L < r₁ ∧ r₁ < r₂ ∧
       a * r₁ ^ 2 + b * r₁ + c = 0 ∧ a * r₂ ^ 2 + b * r₂ + c = 0 := by
-  let D := b ^ 2 - 4 * a * c
-  let sqrtD := Real.sqrt D
-  have hsqrtD2 : sqrtD ^ 2 = D := Real.sq_sqrt (by simpa [D] using hD.le)
-  have hsqrtD : 0 < sqrtD := Real.sqrt_pos.mpr (by simpa [D] using hD)
-  let r₁ := (-b - sqrtD) / (2 * a)
-  let r₂ := (-b + sqrtD) / (2 * a)
-  have hr₁r₂ : r₁ < r₂ := by
-    dsimp [r₁, r₂]
-    apply div_lt_div_of_pos_right _ (by positivity)
-    linarith
-  have hsum : a * (r₁ + r₂) = -b := by
-    dsimp [r₁, r₂]
+  have hs2 : Real.sqrt (b ^ 2 - 4 * a * c) ^ 2 = b ^ 2 - 4 * a * c := Real.sq_sqrt hD.le
+  have hs : 0 < Real.sqrt (b ^ 2 - 4 * a * c) := Real.sqrt_pos.mpr hD
+  generalize Real.sqrt (b ^ 2 - 4 * a * c) = s at hs2 hs
+  have hroot : ∀ t : ℝ, t ^ 2 = b ^ 2 - 4 * a * c →
+      a * ((-b + t) / (2 * a)) ^ 2 + b * ((-b + t) / (2 * a)) + c = 0 := by
+    intro t ht
     field_simp
-    ring
-  have hprod : a * (r₁ * r₂) = c := by
-    dsimp [r₁, r₂]
-    field_simp
-    linear_combination (-1 : ℝ) * hsqrtD2
-  have hfr₁ : a * r₁ ^ 2 + b * r₁ + c = 0 := by linear_combination r₁ * hsum - hprod
-  have hfr₂ : a * r₂ ^ 2 + b * r₂ + c = 0 := by linear_combination r₂ * hsum - hprod
-  have hfour := four_mul_quadratic_eq a b c L
-  have hLd : 2 * a * L + b < -sqrtD := by
-    have hsq : D < (2 * a * L + b) ^ 2 := by
-      rw [hfour] at *
-      nlinarith
-    nlinarith
-  have hLr₁ : L < r₁ := by
-    dsimp [r₁]
-    apply (lt_div_iff₀' (by positivity)).mpr
-    nlinarith
-  exact ⟨r₁, r₂, hLr₁, hr₁r₂, hfr₁, hfr₂⟩
+    linear_combination ht
+  have hLd : 2 * a * L + b < -s := by nlinarith [mul_pos ha hfL]
+  refine ⟨(-b + -s) / (2 * a), (-b + s) / (2 * a), ?_, ?_,
+    hroot _ ((neg_sq s).trans hs2), hroot _ hs2⟩
+  · exact (lt_div_iff₀' (by positivity)).mpr (by linarith)
+  · exact div_lt_div_of_pos_right (by linarith) (by positivity)
 
 /-- If the scaled value at the linear remainder's root is negative, that root lies
 strictly between the two roots of the quadratic. -/
@@ -683,35 +665,23 @@ theorem normalizedQuadraticRows_interlaces_iff
       y (n + 1) ≤ y n := by
   let f := normalizedQuadraticFamily (y n)
   let g := normalizedQuadraticFamily (y (n + 1))
-  have hfdeg : f.natDegree = 2 := normalizedQuadraticFamily_natDegree _
-  have hgdeg : g.natDegree = 2 := normalizedQuadraticFamily_natDegree _
-  have hg₀ : g ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hgdeg]; norm_num)
+  have hg₀ : g ≠ 0 := ne_zero_of_natDegree_gt (n := 0)
+    (by simp [g, normalizedQuadraticFamily_natDegree])
+  rw [← normalizedQuadraticFamily_interlaces_mul_X_add_one_iff (hy₀ n) (hy₁ n) (hy₀ (n + 1))
+    (hy₁ (n + 1))]
   constructor
   · intro h
     have hstrict : StrictInterl ((X - C (-1 : ℝ)) ^ n * f)
         ((X - C (-1 : ℝ)) ^ n * ((X - C (-1 : ℝ)) * g)) := by
       simpa only [f, g, map_neg, map_one, neg_neg, sub_neg_eq_add, pow_succ,
         mul_assoc] using h.toStrictInterl
-    have hbase : StrictInterl f ((X - C (-1 : ℝ)) * g) :=
-      strictInterl_of_strictInterl_mul_pow_X_sub_C_both (-1) n hstrict
-    have hrightdeg : ((X - C (-1 : ℝ)) * g).natDegree = 3 := by
-      rw [natDegree_mul (X_sub_C_ne_zero (-1)) hg₀, hgdeg]
-      simp
-    have hbaseInter : Interlaces f ((X - C (-1 : ℝ)) * g) :=
-      hbase.toInterlaces (by rw [hfdeg, hrightdeg])
-    have hplus : Interlaces (normalizedQuadraticFamily (y n))
-        ((X + C 1) * normalizedQuadraticFamily (y (n + 1))) := by
-      simpa only [f, g, map_neg, map_one, neg_neg, sub_neg_eq_add] using hbaseInter
-    exact (normalizedQuadraticFamily_interlaces_mul_X_add_one_iff
-      (hy₀ n) (hy₁ n) (hy₀ (n + 1)) (hy₁ (n + 1))).mp hplus
-  · intro hle
-    have hbase := (normalizedQuadraticFamily_interlaces_mul_X_add_one_iff
-      (hy₀ n) (hy₁ n) (hy₀ (n + 1)) (hy₁ (n + 1))).mpr hle
-    have hfactorSplits : ((X + C 1) ^ n : ℝ[X]).Splits := (Splits.X_add_C 1).pow n
-    have hfactor₀ : ((X + C 1) ^ n : ℝ[X]) ≠ 0 :=
-      pow_ne_zero n (X_add_C_ne_zero 1)
-    simpa only [pow_succ, mul_assoc] using
-      hbase.mul_both_of_splits hfactorSplits hfactor₀
+    simpa only [f, g, map_neg, map_one, neg_neg, sub_neg_eq_add] using
+      (strictInterl_of_strictInterl_mul_pow_X_sub_C_both (-1) n hstrict).toInterlaces
+        (by rw [natDegree_mul (X_sub_C_ne_zero (-1)) hg₀]; simp [f, g,
+          normalizedQuadraticFamily_natDegree])
+  · intro hbase
+    simpa only [pow_succ, mul_assoc] using hbase.mul_both_of_splits
+      ((Splits.X_add_C 1).pow n) (pow_ne_zero n (X_add_C_ne_zero 1))
 
 /-- Every row `(X + 1)^n H_y` has degree `n + 2`, positive coefficients through its
 degree, and all roots in `[-1, 0)`. -/

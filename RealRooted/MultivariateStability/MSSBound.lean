@@ -326,36 +326,19 @@ theorem mixedCharacteristic_eval_bridge {n m : ℕ}
       (MvPolynomial.diagonal (stage (realDetPencil 0 As) m (le_refl m))).eval x := by
   have hpoly : MixedCharacteristic.mixedCharacteristicMv As =
       shift (stage (realDetPencil 0 As) m (le_refl m)) := by
-    rw [show MixedCharacteristic.mixedCharacteristicMv As =
-        oneSubPderivList (List.ofFn (fun i : Fin m => Sum.inr i))
-          (realDetPencil 0 (fun k => match k with
-            | Sum.inl _ => 1
-            | Sum.inr i => As i)) from rfl, ← shift_realDetPencil As hsum]
-    have hlist : List.ofFn (fun i : Fin m => Sum.inr i) =
-        (List.ofFn (fun i : Fin m => i)).map
-          (Sum.inr : Fin m → Sum (Fin 1) (Fin m)) := by
-      rw [List.map_ofFn]
-      rfl
-    rw [hlist, oneSubPderivList_shift]
-    rfl
-  rw [show mixedCharacteristic As =
-      commonPhaseRestriction (fun k : Sum (Fin 1) (Fin m) =>
-        match k with
-        | Sum.inl _ => 1
-        | Sum.inr _ => 0) (MixedCharacteristic.mixedCharacteristicMv As) from rfl,
-    commonPhaseRestriction_eval, hpoly]
-  calc
-    _ = MvPolynomial.eval (fun k : Sum (Fin 1) (Fin m) =>
-        match k with
-        | Sum.inl _ => x
-        | Sum.inr _ => 0) (shift (stage (realDetPencil 0 As) m (le_refl m))) := by
-      apply congrArg (fun f : Sum (Fin 1) (Fin m) → ℝ =>
-        MvPolynomial.eval f (shift (stage (realDetPencil 0 As) m (le_refl m))))
-      funext k
-      cases k <;> simp
-    _ = MvPolynomial.eval (fun _ : Fin m => x)
-        (stage (realDetPencil 0 As) m (le_refl m)) := eval_shift x _
-    _ = _ := by rw [MvPolynomial.eval_diagonal]
+    have := oneSubPderivList_shift (stageIndices m (le_refl m)) (realDetPencil 0 As)
+    rw [shift_realDetPencil As hsum, stageIndices, List.map_ofFn] at this
+    exact this
+  have hw : (fun i => outputWeights m i * x) = fun k : Sum (Fin 1) (Fin m) =>
+      match k with
+      | Sum.inl _ => x
+      | Sum.inr _ => 0 := by
+    funext k
+    cases k
+    exacts [one_mul x, zero_mul x]
+  rw [show (mixedCharacteristic As).eval x = _ from
+    commonPhaseRestriction_eval (outputWeights m) _ x, hpoly, hw, eval_shift,
+    MvPolynomial.eval_diagonal]
 
 /-- The mixed-characteristic polynomial is the diagonal specialization of the
     translated determinant-pencil stage. -/

@@ -44,33 +44,22 @@ private theorem phase_step {d : ℝ} (hd : 0 < d) (hD : d < 1) (n : ℕ) :
   let ρ := (d : ℂ) - (σ : ℂ) * I
   let B := rayPrefactor d 0 z
   have hA : 0 < a := radius_pos hd.le
-  have ha : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr hA.ne'
-  have hz : z ≠ 0 := by
-    apply norm_ne_zero_iff.mp
-    simpa only [z, nearPoint_norm hd hD] using hA.ne'
-  have hB : (‖B‖ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr
-    (rayPrefactor_near_ne_zero hd hD))
+  have hz : z ≠ 0 := norm_ne_zero_iff.mp (by simpa only [z, nearPoint_norm hd hD] using hA.ne')
+  have hB : (‖B‖ : ℂ) ≠ 0 :=
+    ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (rayPrefactor_near_ne_zero hd hD))
   have hσ : σ ^ 2 = 1 - d ^ 2 := Real.sq_sqrt (by nlinarith)
   have hprod : z * ρ = (a : ℂ) := by
-    have hre : z.re = a * d := rfl
-    have him : z.im = a * σ := nearPoint_im_eq hd
-    apply Complex.ext
-    · simp only [mul_re, mul_im, ρ, sub_re, sub_im, ofReal_re, ofReal_im,
-        I_re, I_im, mul_zero, add_zero, sub_zero, mul_one, hre, him]
-      linear_combination a * hσ
-    · simp only [mul_im, mul_re, ρ, sub_re, sub_im, ofReal_re, ofReal_im,
-        I_re, I_im, mul_zero, add_zero, sub_zero, mul_one, hre, him]
-      ring
-  have hρ : ρ = z⁻¹ * (a : ℂ) := by
-    calc
-      ρ = (z⁻¹ * z) * ρ := by rw [inv_mul_cancel₀ hz, one_mul]
-      _ = z⁻¹ * (a : ℂ) := by rw [mul_assoc, hprod]
+    rw [show z = ⟨a * d, a * σ⟩ from Complex.ext rfl (nearPoint_im_eq hd)]
+    refine Complex.ext ?_ ?_ <;>
+      simp only [ρ, mul_re, sub_re, ofReal_re, mul_im, sub_im, ofReal_im, I_re, I_im]
+    · linear_combination a * hσ
+    · ring
   change -(z⁻¹ ^ (n + 1)) * B / ((((a⁻¹) ^ (n + 1) * ‖B‖ : ℝ)) : ℂ) =
     ρ * (-(z⁻¹ ^ n) * B / ((((a⁻¹) ^ n * ‖B‖ : ℝ)) : ℂ))
-  rw [hρ]
+  rw [(eq_inv_mul_iff_mul_eq₀ hz).2 hprod]
   push_cast
   rw [pow_succ (z⁻¹), pow_succ ((a : ℂ)⁻¹)]
-  field_simp [hz, ha, hB]
+  field_simp [hz, ofReal_ne_zero.mpr hA.ne', hB]
 
 private theorem im_sign_of_near_unit {u z : ℂ} {e : ℝ}
     (hu : ‖u‖ = 1) (he : e ^ 2 = 1) (heU : 0 < e * u.im)
