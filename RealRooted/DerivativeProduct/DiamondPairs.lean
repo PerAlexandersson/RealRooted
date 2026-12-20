@@ -111,40 +111,27 @@ theorem StrictInterl.exists_endpointReplacement_expansion {f h : ℝ[X]}
       (∀ ap ∈ l, 0 ≤ ap.1) ∧ (∀ ap ∈ l, IsEndpointReplacement f ap.2) ∧
       ∃ ap ∈ l, 0 < ap.1 := by
   classical
-  have hXfpos : HasPosLeadingCoeff (X * f) := by
-    simpa only [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_X, one_mul] using hfpos
+  have hf_le : ∀ r ∈ f.roots, r ≤ 0 := fun r hr => (hf.mem_of_mem_roots hr).2
   have hhXf : StrictInterl h (X * f) := by
-    simpa using hfh.mul_X_sub_C_of_sameDegree_of_roots_le 0 hdeg hfpos hhpos
-      (fun r hr => (hf.mem_of_mem_roots hr).2) (fun r hr => (hh.mem_of_mem_roots hr).2)
-  obtain ⟨l, hl, hw, hk, _⟩ := hhXf.exists_kreinSummandExpansion hhpos hXfpos
-  have hpf : IsPFPolynomial (X * f) :=
-    IsPFPolynomial.of_realRooted_nonneg
-      ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hhXf.2.1.2).mpr
-        ⟨hXfpos, fun r hr => by
-          have hX := (IsRealRootedIn.X (show (0 : ℝ) ∈ Icc (-1 : ℝ) 0 by norm_num)).mul hf
-          exact (hX.mem_of_mem_roots hr).2⟩).1 hhXf.2.1.2
-  have hnn : ∀ ap ∈ l, HasNonnegCoeffs ap.2 :=
-    fun ap hap => ((hk ap hap).isPFPolynomial hpf).hasNonnegCoeffs
-  have hz : ∀ ap ∈ l, ap.2 = X * f → ap.1 = 0 := by
-    intro ap hap heq
+    simpa using hfh.mul_X_sub_C_of_sameDegree_of_roots_le 0 hdeg hfpos hhpos hf_le
+      (fun r hr => (hh.mem_of_mem_roots hr).2)
+  obtain ⟨l, hl, hw, hk, _⟩ := hhXf.exists_kreinSummandExpansion hhpos hfpos.X_mul
+  have hfnn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hf.splits).mpr
+    ⟨hfpos, hf_le⟩).1
+  have hnn : ∀ ap ∈ l, HasNonnegCoeffs ap.2 := fun ap hap =>
+    ((hk ap hap).isPFPolynomial (.of_realRooted_nonneg hfnn.X_mul hhXf.2.1.2)).hasNonnegCoeffs
+  have hz : ∀ ap ∈ l, ap.2 = X * f → ap.1 = 0 := fun ap hap heq => by
     have hle := weighted_coeff_le hw hnn hap (f.natDegree + 1)
     rw [← hl, coeff_eq_zero_of_natDegree_lt (by lia : h.natDegree < f.natDegree + 1),
       heq, coeff_X_mul, coeff_natDegree] at hle
-    have hnonneg := hw ap hap
-    have hpos : 0 < f.leadingCoeff := hfpos
-    nlinarith
-  let l' := l.filter fun ap => ap.2 ≠ X * f
-  have hl' : h = weightedSum l' := hl.trans (weightedSum_filter_ne (X * f) l hz).symm
-  have hw' : ∀ ap ∈ l', 0 ≤ ap.1 :=
-    fun ap hap => hw ap (List.mem_of_mem_filter hap)
-  refine ⟨l', hl', hw', ?_, ?_⟩
-  · intro ap hap
-    obtain ⟨hapl, hne⟩ := List.mem_filter.mp hap
+    nlinarith [hw ap hap, show 0 < f.leadingCoeff from hfpos]
+  have hl' := hl.trans (weightedSum_filter_ne (X * f) l hz).symm
+  refine ⟨_, hl', fun ap hap => hw ap (List.mem_of_mem_filter hap), fun ap hap => ?_, ?_⟩
+  · obtain ⟨hapl, hne⟩ := List.mem_filter.mp hap
     exact endpointReplacement_of_krein hf (hk ap hapl) (of_decide_eq_true hne)
-  · by_contra hn
-    have hz' : ∀ ap ∈ l', ap.1 = 0 := by
-      exact fun ap hap => le_antisymm (not_lt.mp (fun hp => hn ⟨ap, hap, hp⟩)) (hw' ap hap)
-    exact hh.ne_zero (hl'.trans (weightedSum_eq_zero_of_forall_coeff_zero l' hz'))
+  · by_contra! hn
+    exact hh.ne_zero (hl'.trans (weightedSum_eq_zero_of_forall_coeff_zero _ fun ap hap =>
+      le_antisymm (hn ap hap) (hw ap (List.mem_of_mem_filter hap))))
 
 /-- Replacing a root by zero preserves the interval and the leading sign. -/
 theorem IsEndpointReplacement.isRealRootedIn_and_hasPosLeadingCoeff {f q : ℝ[X]}
@@ -232,31 +219,17 @@ theorem StrictInterl.betaProduct_one_of_two_pairs {f h p q : ℝ[X]}
   have hstep {r : ℝ[X]} (hrp : IsEndpointReplacement p r) :
       StrictInterl (betaProduct 1 f p) (betaProduct 1 h r) := by
     rw [hl, betaProduct_one_weightedSum_left]
-    apply StrictInterl.weightedSum_left_of_common_left_signed
-    · intro ap hap
-      obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-      exact hw ap0 hap0
-    · intro ap hap
-      obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-      exact strictInterl_betaProduct_one_replacements (hr ap0 hap0) hrp hf hp hfpos hppos
-    · intro ap hap
-      obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-      exact ((hr ap0 hap0).isRealRootedIn_and_hasPosLeadingCoeff hf hfpos).2.betaProduct_one
-        (hrp.isRealRootedIn_and_hasPosLeadingCoeff hp hppos).2
-    · obtain ⟨ap, hap, hapos⟩ := hex
-      exact ⟨(ap.1, betaProduct 1 ap.2 r), List.mem_map.mpr ⟨ap, hap, rfl⟩, hapos⟩
+    refine StrictInterl.weightedSum_left_of_common_left_signed _ _ (List.forall_mem_map.mpr hw)
+      (List.forall_mem_map.mpr fun ap hap =>
+        strictInterl_betaProduct_one_replacements (hr ap hap) hrp hf hp hfpos hppos)
+      (List.forall_mem_map.mpr fun ap hap =>
+        ((hr ap hap).isRealRootedIn_and_hasPosLeadingCoeff hf hfpos).2.betaProduct_one
+          (hrp.isRealRootedIn_and_hasPosLeadingCoeff hp hppos).2) (by simpa using hex)
   rw [hm, betaProduct_one_weightedSum_right]
-  apply StrictInterl.weightedSum_left_of_common_left_signed
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hv ap0 hap0
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hstep (hs ap0 hap0)
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hhpos.betaProduct_one ((hs ap0 hap0).isRealRootedIn_and_hasPosLeadingCoeff hp hppos).2
-  · obtain ⟨ap, hap, hapos⟩ := hey
-    exact ⟨(ap.1, betaProduct 1 h ap.2), List.mem_map.mpr ⟨ap, hap, rfl⟩, hapos⟩
+  refine StrictInterl.weightedSum_left_of_common_left_signed _ _ (List.forall_mem_map.mpr hv)
+    (List.forall_mem_map.mpr fun ap hap => hstep (hs ap hap))
+    (List.forall_mem_map.mpr fun ap hap =>
+      hhpos.betaProduct_one ((hs ap hap).isRealRootedIn_and_hasPosLeadingCoeff hp hppos).2)
+    (by simpa using hey)
 
 end RealRooted

@@ -269,43 +269,22 @@ private theorem strictInterl_comp_X_add_C_of_two_interlacings
     (hpq : StrictInterl p q) (hshiftq : StrictInterl (p.comp (X + C μ)) q)
     (hdeg : p.natDegree + 1 = q.natDegree) :
     StrictInterl (q.comp (X + C μ)) q := by
-  let ps := p.roots.sort (· ≤ ·)
-  let qs := q.roots.sort (· ≤ ·)
-  have hpq_int : ListInterlaces ps qs :=
-    listInterlaces_roots_sort_of_interlaces (hpq.toInterlaces hdeg)
-  have hshiftdeg : (p.comp (X + C μ)).natDegree + 1 = q.natDegree := by
-    simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C] using hdeg
-  have hshift_int :
-      ListInterlaces ((p.comp (X + C μ)).roots.sort (· ≤ ·)) qs :=
-    listInterlaces_roots_sort_of_interlaces (hshiftq.toInterlaces hshiftdeg)
-  have hshift_roots :
-      (p.comp (X + C μ)).roots.sort (· ≤ ·) = ps.map (fun x => x - μ) := by
-    apply List.Perm.eq_of_pairwise' (r := fun x y : ℝ => x ≤ y)
-    · exact Multiset.pairwise_sort ..
-    · exact pairwise_map_sub_const (Multiset.pairwise_sort ..) μ
-    · apply Multiset.coe_eq_coe.mp
-      calc
-        (↑((p.comp (X + C μ)).roots.sort (· ≤ ·)) : Multiset ℝ) =
-            (p.comp (X + C μ)).roots := Multiset.sort_eq ..
-        _ = p.roots.map (fun x => x - μ) := roots_comp_X_add_C μ
-        _ = (↑ps : Multiset ℝ).map (fun x => x - μ) := by
-          rw [show (↑ps : Multiset ℝ) = p.roots by exact Multiset.sort_eq ..]
-        _ = (↑(ps.map fun x => x - μ) : Multiset ℝ) := rfl
-  rw [hshift_roots] at hshift_int
-  have hqs_sorted : qs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hqs_gap : qs.Pairwise (fun x y => x + μ ≤ y) :=
-    pairwise_add_le_of_two_listInterlaces μ hqs_sorted hpq_int hshift_int
+  have hshift (f : ℝ[X]) : (f.comp (X + C μ)).roots.sort (· ≤ ·) =
+      (f.roots.sort (· ≤ ·)).map fun x => x - μ := by
+    rw [roots_comp_X_add_C]
+    exact (Multiset.map_sort (· - μ) f.roots (· ≤ ·) (· ≤ ·)
+      fun a _ b _ => (sub_le_sub_iff_right μ).symm).symm
+  have hshift_int := listInterlaces_roots_sort_of_interlaces (hshiftq.toInterlaces
+    (by simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C] using hdeg))
+  rw [hshift] at hshift_int
+  have hqs_gap := pairwise_add_le_of_two_listInterlaces μ (Multiset.pairwise_sort ..)
+    (listInterlaces_roots_sort_of_interlaces (hpq.toInterlaces hdeg)) hshift_int
   have hqrr := hpq.2.1
-  refine ⟨isRealRooted_comp_X_add_C hqrr.1 hqrr.2 μ, hqrr,
-    qs.map (fun x => x - μ), qs, ?_, hqs_sorted, ?_, Multiset.sort_eq ..,
-      Or.inr ⟨by simp, listAlternates_map_sub_of_pairwise_add_le μ hμ hqs_gap⟩⟩
-  · grind
-  · calc
-      (↑(qs.map fun x => x - μ) : Multiset ℝ) =
-          (↑qs : Multiset ℝ).map (fun x => x - μ) := rfl
-      _ = q.roots.map (fun x => x - μ) := by rw [show (↑qs : Multiset ℝ) = q.roots by
-        exact Multiset.sort_eq ..]
-      _ = (q.comp (X + C μ)).roots := (roots_comp_X_add_C μ).symm
+  refine ⟨isRealRooted_comp_X_add_C hqrr.1 hqrr.2 μ, hqrr, _, q.roots.sort (· ≤ ·), ?_,
+    Multiset.pairwise_sort .., ?_, Multiset.sort_eq .., Or.inr ⟨by simp,
+      listAlternates_map_sub_of_pairwise_add_le μ hμ hqs_gap⟩⟩
+  · rw [← hshift]; exact Multiset.pairwise_sort ..
+  · rw [← hshift, Multiset.sort_eq]
 
 /-- The Su--Yang--Zhang recurrence preserves both the PF property and the
 translate-interlacing invariant encoding `μ`-separated roots. -/

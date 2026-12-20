@@ -56,31 +56,11 @@ private theorem ternaryRunPolynomial_degree_and_leadingCoeff (n : ℕ) :
         (Finset.range n).prod (fun k : ℕ =>
           (-3 / ((k : ℝ) + 1)) * (k : ℝ) +
             (4 * (k : ℝ) + 3) / ((k : ℝ) + 1)) := by
-  have hrec : ∀ k, ternaryRunPolynomial (k + 1) =
-      (C (3 / ((k : ℝ) + 1)) * X + C (-3 / ((k : ℝ) + 1)) * X ^ 2) *
-          (ternaryRunPolynomial k).derivative +
-        (C (-(k : ℝ) / ((k : ℝ) + 1)) +
-          C ((4 * (k : ℝ) + 3) / ((k : ℝ) + 1)) * X) *
-            ternaryRunPolynomial k + 0 := by
-    intro k
-    rw [ternaryRunPolynomial_succ]
-    ring
-  have hseed : ternaryRunPolynomial 0 ≠ 0 := by simp [ternaryRunPolynomial]
-  have hrem : ∀ k, (0 : ℝ[X]).natDegree ≤
-      (ternaryRunPolynomial 0).natDegree + k := by
-    intro k
-    simp
-  have hfactor : ∀ k : ℕ,
-      (-3 / ((k : ℝ) + 1)) * (k : ℝ) +
-        (4 * (k : ℝ) + 3) / ((k : ℝ) + 1) ≠ 0 := by
-    intro k
-    apply ne_of_gt
-    rw [show (-3 / ((k : ℝ) + 1)) * (k : ℝ) +
-        (4 * (k : ℝ) + 3) / ((k : ℝ) + 1) =
-          ((k : ℝ) + 3) / ((k : ℝ) + 1) by
-            field_simp
-            ring]
-    positivity
+  have hfactor (k : ℕ) : (-3 / ((k : ℝ) + 1)) * (k : ℝ) +
+      (4 * (k : ℝ) + 3) / ((k : ℝ) + 1) ≠ 0 := by
+    have := k.cast_nonneg (α := ℝ)
+    rw [div_mul_eq_mul_div, ← add_div]
+    exact (div_pos (by linarith) (by positivity)).ne'
   have hresult :=
     Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
       ternaryRunPolynomial (fun _ => 0)
@@ -88,9 +68,8 @@ private theorem ternaryRunPolynomial_degree_and_leadingCoeff (n : ℕ) :
         (fun k => -3 / ((k : ℝ) + 1))
         (fun k => -(k : ℝ) / ((k : ℝ) + 1))
         (fun k => (4 * (k : ℝ) + 3) / ((k : ℝ) + 1))
-        hrec hseed hrem (by
-          intro k
-          simpa [ternaryRunPolynomial] using hfactor k) n
+        (fun _ => by rw [ternaryRunPolynomial_succ, add_zero]) (by simp [ternaryRunPolynomial])
+        (fun _ => by simp) (fun k => by simpa [ternaryRunPolynomial] using hfactor k) n
   simpa [ternaryRunPolynomial] using hresult
 
 /-- The ternary-run recurrence polynomial at rank `n` has degree `n`. -/

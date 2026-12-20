@@ -242,17 +242,15 @@ private theorem injOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hla
   rcases Prod.mk.inj hpair with ⟨h1, h2⟩
   exact Prod.ext (by rw [← hq_eq, ← hq'_eq, h1]) h2
 
-private lemma tildeG_frontier_homeomorph {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
+private theorem tildeG_frontier_homeomorph {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (hbij_sub : ∀ (i : Fin (n + 1)),
       Set.BijOn (tildeG (lam ∘ i.succAbove)) (domainG n) (polytopeG (lam ∘ i.succAbove))) :
     ∃ eB : frontier (domainG (n + 1)) ≃ₜ frontier (polytopeG lam),
       ∀ pc : frontier (domainG (n + 1)),
         (eB pc : EuclideanSpace ℝ (Fin (n + 1 + 1))) = tildeG lam pc.1 := by
-  have hmaps : MapsTo (tildeG lam) (frontier (domainG (n + 1))) (frontier (polytopeG lam)) :=
-    mapsTo_frontier_tildeG hlam
-  have hsurj : SurjOn (tildeG lam) (frontier (domainG (n + 1))) (frontier (polytopeG lam)) :=
-    surjOn_frontier_tildeG hlam hbij_sub
-  have hinj : InjOn (tildeG lam) (frontier (domainG (n + 1))) := injOn_frontier_tildeG hlam hbij_sub
+  have hmaps := mapsTo_frontier_tildeG hlam
+  have hsurj := surjOn_frontier_tildeG hlam hbij_sub
+  have hinj := injOn_frontier_tildeG hlam hbij_sub
   let fB : frontier (domainG (n + 1)) → frontier (polytopeG lam) :=
     fun pc ↦ ⟨tildeG lam pc.1, hmaps pc.2⟩
   have hfB_cont : Continuous fB :=
@@ -264,26 +262,14 @@ private lemma tildeG_frontier_homeomorph {n : ℕ} {lam : Fin (n + 1) → ℝ} (
     exact ⟨⟨pc, hpc⟩, rfl⟩
   have hfr_sub : frontier (domainG (n + 1)) ⊆ domainG (n + 1) :=
     (isClosed_domainG (n + 1)).frontier_eq ▸ Set.sdiff_subset
-  have hfB_closed : IsClosedMap fB := by
-    intro s hs
-    have hs_closed : IsClosed (Subtype.val '' s) :=
-      (isClosed_frontier.isClosedEmbedding_subtypeVal).isClosedMap s hs
-    let sD : Set (domainG (n + 1)) := Subtype.val ⁻¹' (Subtype.val '' s)
-    have hsD_closed : IsClosed sD := hs_closed.preimage continuous_subtype_val
-    have himg_closed : IsClosed (((domainG (n + 1)).domRestrict (tildeG lam)) '' sD) :=
-      (isProperMap_tildeG lam).isClosedMap sD hsD_closed
-    rw [IsEmbedding.subtypeVal.isClosed_iff]
-    refine ⟨((domainG (n + 1)).domRestrict (tildeG lam)) '' sD, himg_closed, ?_⟩
-    ext μ
-    simp only [mem_preimage, mem_image, Set.domRestrict_apply, fB, sD]
-    constructor
-    · rintro ⟨⟨pc, hpcD⟩, ⟨⟨pc', hpc'_fr⟩, hpc'_s, hpc'_eq⟩, hμ_eq⟩
-      subst hpc'_eq
-      exact ⟨⟨pc', hpc'_fr⟩, hpc'_s, Subtype.ext hμ_eq⟩
-    · rintro ⟨⟨pc, hpc_fr⟩, hpc_s, rfl⟩
-      exact ⟨⟨pc, hfr_sub hpc_fr⟩, ⟨⟨pc, hpc_fr⟩, hpc_s, rfl⟩, rfl⟩
-  exact ⟨(Equiv.ofBijective fB hfB_bij).toHomeomorphOfContinuousClosed hfB_cont hfB_closed,
-    fun _ ↦ rfl⟩
+  have hemb : IsClosedEmbedding (Subtype.val ∘ fB) :=
+    .of_continuous_injective_isClosedMap (continuous_subtype_val.comp hfB_cont)
+      (Subtype.val_injective.comp hfB_bij.1)
+      ((isProperMap_tildeG lam).isClosedMap.comp
+        (isClosed_frontier.isClosedMap_inclusion hfr_sub) :
+          IsClosedMap ((domainG (n + 1)).domRestrict (tildeG lam) ∘ Set.inclusion hfr_sub))
+  exact ⟨(Equiv.ofBijective fB hfB_bij).toHomeomorphOfIsInducing
+    (hemb.isInducing.of_comp hfB_cont continuous_subtype_val), fun _ ↦ rfl⟩
 
 /-- **Global homeomorphism and `C^⊤` interior diffeomorphism for `tildeG`**:
 for every `n : ℕ` and strictly increasing `lam : Fin n → ℝ`, `tildeG lam` restricts to a global

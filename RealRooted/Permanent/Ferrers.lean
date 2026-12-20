@@ -351,34 +351,18 @@ private theorem sum_ferrersPermutationTerm_fixing_last {n : ℕ}
       ∑ π, ferrersPermutationTerm (Matrix.deleteLast A) π from rfl,
     map_sum, Finset.mul_sum]
   symm
-  refine Finset.sum_bij (fun σ _ => extendLast σ) ?_ ?_ ?_ ?_
-  · intro σ _
-    simp
+  refine Finset.sum_bij (fun σ _ => extendLast σ) (fun σ _ => by simp) ?_ ?_ fun σ _ => ?_
   · intro σ _ τ _ h
-    ext i
-    have heq := congrArg
-      (fun π : Equiv.Perm (Fin (n + 1)) => π i.castSucc) h
-    exact congrArg _ (by simpa using heq)
+    refine Equiv.ext fun i => ?_
+    simpa using congrArg (fun π : Equiv.Perm (Fin (n + 1)) => π i.castSucc) h
   · intro π hπ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hπ
-    have hne : ∀ i : Fin n, π i.castSucc ≠ Fin.last n := by
-      intro i h; rw [← hπ] at h
-      exact (Fin.castSucc_lt_last i).ne (π.injective h)
-    let f : Fin n → Fin n :=
-      fun i => (π i.castSucc).castPred (hne i)
-    have hf : Function.Injective f := by
-      intro i j h
-      have heq := congrArg Fin.castSucc h
-      simp only [f, Fin.castSucc_castPred] at heq
-      exact Fin.castSucc_injective _ (π.injective heq)
-    refine ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf),
-      Finset.mem_univ _, ?_⟩
+    let π' : Equiv.Perm (Option (Fin n)) := (finSuccEquivLast.symm.trans π).trans finSuccEquivLast
+    have h : π' none = none := by simp [π', hπ]
+    refine ⟨π'.removeNone, Finset.mem_univ _, ?_⟩
     ext i
-    induction i using Fin.lastCases with
-    | last => simp [hπ]
-    | cast i => simp [f]
-  · intro σ _
-    rw [ferrersPermutationTerm_extendLast hcorner]
+    simp [extendLast, h, π']
+  · rw [ferrersPermutationTerm_extendLast hcorner]
 
 private theorem ferrersLastZeroContribution_eq_card_mul {n : ℕ}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}

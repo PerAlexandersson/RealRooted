@@ -243,43 +243,19 @@ theorem standardizeZigzagWord_of_forcedGaps {n k : ℕ}
     (hgap : ∀ i ∈ zigzagTieDescentSet π, ∀ j : Fin n,
       i.val + 1 = j.val → v i < v j) :
     standardizeZigzagWord (fun p => v (π p)) = π := by
-  let w : Fin n → Fin k := fun p => v (π p)
-  have hsort : π.symm = Tuple.sort (zigzagSortKey w) := by
-    apply Tuple.eq_sort_iff'.mpr
-    apply strictMono_of_adjacent
-    intro i j hij
-    have hle : v i ≤ v j := hv (Fin.le_def.mpr (by lia))
-    have hne : π.symm i ≠ π.symm j := by
-      intro heq
-      have := π.symm.injective heq
-      exact (Fin.ne_of_lt (Fin.lt_def.mpr (by lia : i.val < j.val))) this
-    have hkey : zigzagSortKey w (π.symm i) < zigzagSortKey w (π.symm j) := by
-      have hfirsti : w (π.symm i) = v i := by simp only [w, Equiv.apply_symm_apply]
-      have hfirstj : w (π.symm j) = v j := by simp only [w, Equiv.apply_symm_apply]
-      change toLex (w (π.symm i), zigzagTieKey (π.symm i)) <
-        toLex (w (π.symm j), zigzagTieKey (π.symm j))
-      rw [hfirsti, hfirstj]
-      by_cases heq : v i = v j
-      · have hnotdesc : ¬zigzagTieKey (π.symm j) < zigzagTieKey (π.symm i) := by
-          intro hdesc
-          have hi : i ∈ zigzagTieDescentSet π :=
-            mem_filter.mpr ⟨mem_univ _, ⟨j, hij, hdesc⟩⟩
-          exact (ne_of_lt (hgap i hi j hij)) heq
-        have hlabelne : zigzagTieKey (π.symm i) ≠ zigzagTieKey (π.symm j) := by
-          exact fun hlabel => hne (tieKey_injective hlabel)
-        have hlabel : zigzagTieKey (π.symm i) < zigzagTieKey (π.symm j) :=
-          lt_of_le_of_ne (le_of_not_gt hnotdesc) hlabelne
-        apply Prod.Lex.toLex_lt_toLex.2
-        exact Or.inr ⟨heq, hlabel⟩
-      · have hlt : v i < v j := lt_of_le_of_ne hle heq
-        apply Prod.Lex.toLex_lt_toLex.2
-        exact Or.inl hlt
-    apply Prod.Lex.toLex_lt_toLex.2
-    exact Or.inl hkey
-  have hsymm : (Tuple.sort (zigzagSortKey w)).symm = π := by
-    rw [← hsort]
-    exact π.symm_symm
-  exact hsymm
+  have hsort : π.symm = Tuple.sort (zigzagSortKey fun p => v (π p)) := by
+    refine Tuple.eq_sort_iff'.mpr (strictMono_of_adjacent _ fun i j hij => ?_)
+    have hlt : i < j := Fin.lt_def.mpr (by lia)
+    refine Prod.Lex.toLex_lt_toLex.2 (Or.inl ?_)
+    change toLex (v (π (π.symm i)), zigzagTieKey (π.symm i)) <
+      toLex (v (π (π.symm j)), zigzagTieKey (π.symm j))
+    simp only [Prod.Lex.toLex_lt_toLex, Equiv.apply_symm_apply]
+    rcases (hv hlt.le).lt_or_eq with h | h
+    · exact Or.inl h
+    · refine Or.inr ⟨h, lt_of_le_of_ne (not_lt.mp fun hd => ?_)
+        fun hl => hlt.ne (π.symm.injective (tieKey_injective hl))⟩
+      exact (hgap i (mem_filter.mpr ⟨mem_univ _, j, hij, hd⟩) j hij).ne h
+  rw [standardizeZigzagWord, ← hsort, π.symm_symm]
 
 /-- Pulling a monotone rank word back through an up-down permutation gives
 a weak up-down word. -/

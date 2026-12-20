@@ -65,44 +65,31 @@ theorem HalfStepWindow.succ {H : ℕ → ℝ[X]} {k : ℕ} {c : ℕ → ℝ} (hk
     (heven : ∀ q, H (2 * (q + k)) = H (2 * (q + k) - 1) + C (c q) * X * H (2 * q))
     (hc : ∀ q, 0 < c q) (hnn : ∀ n, HasNonnegCoeffs (H n)) {n : ℕ}
     (h : HalfStepWindow H k n) : HalfStepWindow H k (n + 1) := by
-  have hpos (i : ℕ) (h1 : n ≤ i) (h2 : i ≤ n + 2 * k) : HasPosLeadingCoeff (H i) :=
-    (hnn i).pos_leadingCoeff (h i i h1 le_rfl h2).1.1
-  -- the last consecutive edge and the endpoint edge of the new window
   have key : StrictInterl (H (n + 2 * k)) (H (n + 2 * k + 1)) ∧
       StrictInterl (H (n + 1)) (H (n + 1 + 2 * k)) := by
     obtain ⟨t, rfl | rfl⟩ := Nat.even_or_odd' n
-    · have hE : 2 * t + 2 * k = 2 * (t + k) := by ring
-      have hE' : 2 * t + 1 + 2 * k = 2 * (t + k) + 1 := by ring
-      have hend := (h (2 * t) (2 * (t + k)) (by lia) (by lia) (by lia)).thetaPlusOne
-      have hself := h (2 * (t + k)) (2 * (t + k)) (by lia) le_rfl (by lia)
-      refine ⟨?_, ?_⟩
-      · rw [hE, hodd]
-        exact strictInterl_self_thetaPlusOne_of_nonneg hself.1.1 hself.1.2 (hnn _)
-      · rwa [hE', hodd, hodd]
-    · have heq := heven (t + 1)
-      rw [show 2 * (t + 1 + k) - 1 = 2 * t + 1 + 2 * k by lia,
-        show 2 * (t + 1 + k) = 2 * t + 1 + 2 * k + 1 by lia,
-        show 2 * (t + 1) = 2 * t + 1 + 1 by lia] at heq
+    · have hself := h (2 * (t + k)) (2 * (t + k)) (by lia) le_rfl (by lia)
+      rw [show 2 * t + 2 * k = 2 * (t + k) by ring,
+        show 2 * t + 1 + 2 * k = 2 * (t + k) + 1 by ring, hodd, hodd]
+      exact ⟨strictInterl_self_thetaPlusOne_of_nonneg hself.1.1 hself.1.2 (hnn _),
+        (h (2 * t) (2 * (t + k)) (by lia) (by lia) (by lia)).thetaPlusOne⟩
+    · have heq : H (2 * t + 1 + 2 * k + 1) =
+          H (2 * t + 1 + 2 * k) + C (c (t + 1)) * X * H (2 * t + 1 + 1) := by
+        convert heven (t + 1) using 3 <;> lia
       have hvu := h (2 * t + 1 + 1) (2 * t + 1 + 2 * k) (by lia) (by lia) le_rfl
-      have hvv := h (2 * t + 1 + 1) (2 * t + 1 + 1) (by lia) le_rfl (by lia)
       have huu := h (2 * t + 1 + 2 * k) (2 * t + 1 + 2 * k) (by lia) le_rfl (by lia)
-      have hvXv := strictInterl_mul_X_of_strictInterl_of_nonneg hvv (hnn _) (hnn _)
-      have huXv := strictInterl_mul_X_of_strictInterl_of_nonneg hvu (hnn _) (hnn _)
-      have hupos := hpos (2 * t + 1 + 2 * k) (by lia) le_rfl
-      have hvpos := (hpos (2 * t + 1 + 1) (by lia) (by lia)).X_mul
-      refine ⟨?_, ?_⟩
-      · rw [heq]
-        exact StrictInterl.add_mul_X_of_common_left (hc _) huu huXv hupos hvpos
-      · rw [show 2 * t + 1 + 1 + 2 * k = 2 * t + 1 + 2 * k + 1 by ring, heq]
-        exact StrictInterl.add_mul_X_of_common_left (hc _) hvu hvXv hupos hvpos
-  intro i j hi hij hj
-  refine strictInterl_chain_of_consecutive_of_endpoint H (n + 1) (n + 1 + 2 * k) ?_ key.2
-    i j hi hij hj
-  intro i h1 h2
+      have hvv := h (2 * t + 1 + 1) (2 * t + 1 + 1) (by lia) le_rfl (by lia)
+      have hv := ((hnn _).pos_leadingCoeff hvv.1.1).X_mul
+      have hu := (hnn _).pos_leadingCoeff huu.1.1
+      rw [show 2 * t + 1 + 1 + 2 * k = 2 * t + 1 + 2 * k + 1 by ring, heq]
+      refine ⟨.add_mul_X_of_common_left (hc _) huu ?_ hu hv,
+        .add_mul_X_of_common_left (hc _) hvu ?_ hu hv⟩ <;>
+        exact strictInterl_mul_X_of_strictInterl_of_nonneg (by assumption) (hnn _) (hnn _)
+  refine strictInterl_chain_of_consecutive_of_endpoint H (n + 1) (n + 1 + 2 * k)
+    (fun i h1 h2 => ?_) key.2
   by_cases hle : i + 1 ≤ n + 2 * k
   · exact h i (i + 1) (by lia) (by lia) hle
-  · obtain rfl : i = n + 2 * k := by lia
-    exact key.1
+  · exact (show n + 2 * k = i by lia) ▸ key.1
 
 /-- **Uniform half-step window theorem.**  If the initial window `H 0, ..., H (2 k)` is pairwise
 strictly interlacing and `H` satisfies the subtraction-free half-step recurrence with positive

@@ -181,41 +181,29 @@ lemma sum_tailR_le (j N : ℕ) :
       36 * aConst * Ssum 3 * ∑ k ∈ Finset.range N, |phi j (k + 2)| * (π / 6) ^ (k + 2) := by
   have ha : 0 ≤ aConst := by rw [aConst]; positivity
   have hS := Ssum_nonneg 3
-  set t : ℕ → ℕ → ℝ := fun i k =>
-    |eulerRatio (k + 2) - aConst| * |alpha (i + 2) (k + 2)| * |phi j (k + 2)| with ht
-  have htn : ∀ i k, 0 ≤ t i k := fun i k => by simp only [ht]; positivity
-  have step1 : ∀ i ∈ Finset.range N, columnWeight i * |tailR j i| ≤
-      2 * ∑ k ∈ Finset.range N, t i k := by
+  have step1 : ∀ i ∈ Finset.range N, columnWeight i * |tailR j i| ≤ 2 * ∑ k ∈ Finset.range N,
+      |eulerRatio (k + 2) - aConst| * |phi j (k + 2)| * |alpha (i + 2) (k + 2)| := by
     intro i hi
-    have hi' := Finset.mem_range.mp hi
-    have e1 : |tailR j i| ≤ ∑ k ∈ Finset.range (i + 1), t i k := by
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-      apply Finset.sum_congr rfl; intro k _; simp only [ht, abs_mul]
-    have e2 : ∑ k ∈ Finset.range (i + 1), t i k ≤ ∑ k ∈ Finset.range N, t i k :=
-      Finset.sum_le_sum_of_subset_of_nonneg (by intro k; simp; lia) (fun k _ _ => htn i k)
-    exact mul_le_mul (columnWeight_le_two i) (e1.trans e2) (abs_nonneg _) (by norm_num)
+    refine mul_le_mul (columnWeight_le_two i) (le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.range_mono (Finset.mem_range.mp hi)) fun k _ _ => by positivity)) (abs_nonneg _)
+      (by norm_num)
+    rw [tailR]
+    exact (Finset.abs_sum_le_sum_abs _ _).trans_eq (by simp only [abs_mul, mul_right_comm])
   refine (Finset.sum_le_sum step1).trans ?_
   rw [← Finset.mul_sum, Finset.sum_comm]
-  have step2 : ∀ k ∈ Finset.range N, ∑ i ∈ Finset.range N, t i k ≤
+  have step2 : ∀ k ∈ Finset.range N, ∑ i ∈ Finset.range N,
+      |eulerRatio (k + 2) - aConst| * |phi j (k + 2)| * |alpha (i + 2) (k + 2)| ≤
       18 * aConst * Ssum 3 * (|phi j (k + 2)| * (π / 6) ^ (k + 2)) := by
     intro k _
     have hal : ∑ i ∈ Finset.range N, |alpha (i + 2) (k + 2)| ≤ 2 * (π / 2) ^ (k + 2) := by
       refine le_trans ?_ (sum_abs_alpha_le (N + 2) (k + 2))
       rw [sum_range_add_two]
-      have : 0 ≤ |alpha 0 (k + 2)| + |alpha 1 (k + 2)| := by positivity
-      linarith
-    have hb := abs_eulerRatio_sub_le' k
-    calc ∑ i ∈ Finset.range N, t i k
-        = |eulerRatio (k + 2) - aConst| * |phi j (k + 2)| *
-            ∑ i ∈ Finset.range N, |alpha (i + 2) (k + 2)| := by
-          rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro i _; simp only [ht]; ring
-      _ ≤ aConst * Ssum 3 * (1 / 3) ^ k * |phi j (k + 2)| * (2 * (π / 2) ^ (k + 2)) := by
-          apply mul_le_mul _ hal (Finset.sum_nonneg (fun i _ => abs_nonneg _)) (by positivity)
-          exact mul_le_mul_of_nonneg_right hb (abs_nonneg _)
-      _ = 18 * aConst * Ssum 3 * (|phi j (k + 2)| * (π / 6) ^ (k + 2)) := by
-          rw [show (π / 6) ^ (k + 2) = (π / 2) ^ (k + 2) * (1 / 3) ^ k * (1 / 9) by
-            rw [show π / 6 = π / 2 * (1 / 3) by ring, mul_pow, pow_add]; ring]
-          ring
+      exact le_add_of_nonneg_left (by positivity)
+    rw [← Finset.mul_sum]
+    calc _ ≤ aConst * Ssum 3 * (1 / 3) ^ k * |phi j (k + 2)| * (2 * (π / 2) ^ (k + 2)) := by
+          gcongr
+          exact abs_eulerRatio_sub_le' k
+      _ = _ := by rw [show π / 6 = π / 2 * (1 / 3) by ring, mul_pow]; ring
   refine (mul_le_mul_of_nonneg_left (Finset.sum_le_sum step2) (by norm_num)).trans (le_of_eq ?_)
   rw [← Finset.mul_sum]; ring
 
