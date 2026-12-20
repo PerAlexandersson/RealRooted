@@ -60,41 +60,23 @@ private theorem exists_pos_isRoot_of_sign_endpoints_ne
   let q := p /ₘ (X - C 0) ^ p.rootMultiplicity 0
   have hfactor : (X - C 0) ^ p.rootMultiplicity 0 * q = p := by
     simpa [q] using p.pow_mul_divByMonic_rootMultiplicity_eq 0
-  have hq : q ≠ 0 := by
-    intro hqzero
-    rw [hqzero, mul_zero] at hfactor
-    exact hp hfactor.symm
   have hqzero : q.eval 0 = p.trailingCoeff := by
     simpa [q] using (eval_divByMonic_eq_trailingCoeff_comp (p := p) (t := 0))
-  have hmonic : ((X - C 0) ^ p.rootMultiplicity 0 : ℝ[X]).Monic :=
-    (monic_X_sub_C 0).pow _
-  have hdegree : ((X - C 0) ^ p.rootMultiplicity 0 : ℝ[X]).degree ≤ p.degree :=
-    degree_le_of_dvd (pow_rootMultiplicity_dvd p 0) hp
-  have hqlead : q.leadingCoeff = p.leadingCoeff :=
-    leadingCoeff_divByMonic_of_monic hmonic hdegree
+  have hqlead : q.leadingCoeff = p.leadingCoeff := by
+    simpa using congrArg leadingCoeff hfactor
   have hpLead : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp
-  have hpTrail : p.trailingCoeff ≠ 0 :=
-    Polynomial.trailingCoeff_ne_zero.mpr hp
-  rcases lt_or_gt_of_ne hpLead with hpLeadNeg | hpLeadPos
-  · have hpTrailPos : 0 < p.trailingCoeff := by
-      rcases lt_or_gt_of_ne hpTrail with hpTrailNeg | hpTrailPos
-      · exact (hsign (by simp [sign_neg hpLeadNeg, sign_neg hpTrailNeg])).elim
-      · exact hpTrailPos
-    obtain ⟨x, hx, hroot⟩ :=
-      exists_pos_isRoot_of_eval_zero_neg_of_leadingCoeff_pos
-        (p := -q) (by simp [hqzero, hpTrailPos]) (by simp [hqlead, hpLeadNeg])
-    have hqroot : q.IsRoot x := by rwa [IsRoot, eval_neg, neg_eq_zero] at hroot
-    refine ⟨x, hx, ?_⟩
-    rw [← hfactor, IsRoot, eval_mul, hqroot, mul_zero]
-  · have hpTrailNeg : p.trailingCoeff < 0 := by
-      rcases lt_or_gt_of_ne hpTrail with hpTrailNeg | hpTrailPos
-      · exact hpTrailNeg
-      · exact (hsign (by simp [sign_pos hpLeadPos, sign_pos hpTrailPos])).elim
-    obtain ⟨x, hx, hroot⟩ :=
-      exists_pos_isRoot_of_eval_zero_neg_of_leadingCoeff_pos
-        (p := q) (by simpa [hqzero]) (by simpa [hqlead])
-    refine ⟨x, hx, ?_⟩
-    rw [← hfactor, IsRoot, eval_mul, hroot, mul_zero]
+  have hct : p.leadingCoeff * p.trailingCoeff < 0 := by
+    have hpTrail : p.trailingCoeff ≠ 0 := Polynomial.trailingCoeff_ne_zero.mpr hp
+    rcases lt_or_gt_of_ne hpLead with h | h <;> rcases lt_or_gt_of_ne hpTrail with h' | h'
+    · exact (hsign (by simp [sign_neg h, sign_neg h'])).elim
+    · exact mul_neg_of_neg_of_pos h h'
+    · exact mul_neg_of_pos_of_neg h h'
+    · exact (hsign (by simp [sign_pos h, sign_pos h'])).elim
+  obtain ⟨x, hx, hroot⟩ := exists_pos_isRoot_of_eval_zero_neg_of_leadingCoeff_pos
+    (p := C p.leadingCoeff * q) (by simpa [hqzero] using hct)
+    (by simpa [hqlead] using mul_self_pos.mpr hpLead)
+  simp only [IsRoot, eval_mul, eval_C, mul_eq_zero, hpLead, false_or] at hroot
+  exact ⟨x, hx, by rw [← hfactor, IsRoot, eval_mul, hroot, mul_zero]⟩
 
 /-- If a nonzero real polynomial has no positive roots, then its coefficient
 sign-variation count is even. -/

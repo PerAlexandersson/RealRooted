@@ -514,39 +514,25 @@ theorem growingZeroFamily_negative_roots_simple_and_noCommon
         ¬((growingZeroFamily A R b c n).IsRoot x ∧
           (growingZeroFamily A R b c (n + 1)).IsRoot x) := by
   have hpackage := GrowingZeroFamily.isPFPolynomial_degree_multiplicity_interlacing A R hR hb hc
-  have hsimple : ∀ n, HasSimpleRootsExcept (growingZeroFamily A R b c n) 0 := by
-    intro n
+  have key : ∀ n, HasSimpleRootsExcept (growingZeroFamily A R b c n) 0 →
+      HasSimpleRootsExcept (growingZeroFamily A R b c (n + 1)) 0 ∧
+      ∀ x : ℝ, x < 0 → ¬((growingZeroFamily A R b c n).IsRoot x ∧
+        (growingZeroFamily A R b c (n + 1)).IsRoot x) := fun n hs => by
+    have hraise : (R : ℝ) * ((growingZeroFamily A R b c n).natDegree : ℝ) < b * n + c := by
+      rw [(hpackage n).2.1]
+      have hn : 0 ≤ (n : ℝ) := by positivity
+      nlinarith
+    have hstep := growingZeroStep_hasSimpleRootsExcept_zero_and_noCommon_neg
+      (hpackage n).1 (hpackage n).2.2.2.1.1.1 (by
+        rw [← growingZeroFamily_succ]
+        exact (hpackage (n + 1)).1) hs (by positivity) (by positivity) hraise
+    rwa [← growingZeroFamily_succ] at hstep
+  have hsimple : ∀ n, HasSimpleRootsExcept (growingZeroFamily A R b c n) 0 := fun n => by
     induction n with
     | zero =>
-        intro x _ hx
-        simp [Polynomial.IsRoot.def] at hx
-    | succ n ih =>
-        have hrow0 : growingZeroFamily A R b c n ≠ 0 :=
-          (hpackage n).2.2.2.1.1.1
-        have hraise : (R : ℝ) *
-            ((growingZeroFamily A R b c n).natDegree : ℝ) < b * n + c := by
-          rw [(hpackage n).2.1]
-          have hn : 0 ≤ (n : ℝ) := by positivity
-          nlinarith
-        have hstep := growingZeroStep_hasSimpleRootsExcept_zero_and_noCommon_neg
-          (hpackage n).1 hrow0 (by
-            rw [← growingZeroFamily_succ]
-            exact (hpackage (n + 1)).1) ih (by positivity) (by positivity) hraise
-        rw [← growingZeroFamily_succ] at hstep
-        exact hstep.1
-  intro n
-  have hrow0 : growingZeroFamily A R b c n ≠ 0 :=
-    (hpackage n).2.2.2.1.1.1
-  have hraise : (R : ℝ) *
-      ((growingZeroFamily A R b c n).natDegree : ℝ) < b * n + c := by
-    rw [(hpackage n).2.1]
-    have hn : 0 ≤ (n : ℝ) := by positivity
-    nlinarith
-  have hstep := growingZeroStep_hasSimpleRootsExcept_zero_and_noCommon_neg
-    (hpackage n).1 hrow0 (by
-      rw [← growingZeroFamily_succ]
-      exact (hpackage (n + 1)).1) (hsimple n) (by positivity) (by positivity) hraise
-  rw [← growingZeroFamily_succ] at hstep
-  exact ⟨hsimple n, hstep.2⟩
+      intro x _ hx
+      simp [Polynomial.IsRoot.def] at hx
+    | succ n ih => exact (key n ih).1
+  exact fun n => ⟨hsimple n, (key n (hsimple n)).2⟩
 
 end RealRooted
