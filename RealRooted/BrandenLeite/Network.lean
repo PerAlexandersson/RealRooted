@@ -301,34 +301,15 @@ private theorem networkPathWeightFrom_succ_map {R : Type*} [CommSemiring R]
       weights n k * networkPathWeightFrom weights n k s := by
   unfold networkPathWeightFrom
   rw [Fin.prod_univ_succ]
-  have hzero : (0 : Fin (length + 1)) ∉ s.map (Fin.succEmb length) := by
-    simp only [Finset.mem_map]
-    rintro ⟨t, ht, h⟩
-    exact Fin.succ_ne_zero t h
-  have hbefore_zero : horizontalBefore (s.map (Fin.succEmb length)) 0 = 0 := by
+  have h0 : horizontalBefore (s.map (Fin.succEmb length)) 0 = 0 := by
     unfold horizontalBefore
     simp
-  rw [ite_eq_right hzero, hbefore_zero]
-  simp only [Fin.val_zero, Nat.zero_sub]
+  simp only [Finset.mem_map, Fin.coe_succEmb, Fin.succ_ne_zero, and_false, exists_false,
+    ↓reduceIte, Fin.val_zero, h0, Nat.sub_zero, Nat.add_sub_cancel, add_zero,
+    Fin.succ_inj, exists_eq_right, Fin.val_succ, horizontalBefore_succ_map]
   congr 1
-  apply Finset.prod_congr rfl
-  intro t _
-  have hmem : t.succ ∈ s.map (Fin.succEmb length) ↔ t ∈ s := by
-    simp only [Finset.mem_map]
-    constructor
-    · rintro ⟨u, hu, h⟩
-      exact (Fin.succEmb length).injective (by simpa using h) ▸ hu
-    · exact fun ht => ⟨t, ht, rfl⟩
-  by_cases ht : t ∈ s
-  · have hsucc : t.succ ∈ s.map (Fin.succEmb length) := hmem.mpr ht
-    simp [ht, hsucc]
-  · have hsucc : t.succ ∉ s.map (Fin.succEmb length) := fun h => ht (hmem.mp h)
-    rw [ite_eq_right hsucc, ite_eq_right ht, horizontalBefore_succ_map]
-    have hbefore : horizontalBefore s t ≤ t.val := horizontalBefore_le s t
-    have hshift : t.succ.val - horizontalBefore s t =
-        (t.val - horizontalBefore s t) + 1 := by
-      rw [Fin.val_succ, Nat.succ_sub hbefore]
-    rw [hshift, Nat.succ_sub_succ]
+  refine Finset.prod_congr rfl fun t _ => ?_
+  rw [Nat.succ_sub (horizontalBefore_le s t), Nat.add_sub_add_right]
 
 private theorem networkPathWeightFrom_zero_insert_succ_map {R : Type*} [CommSemiring R]
     (weights : ℕ → ℕ → R) (n k : ℕ) {length : ℕ} (s : Finset (Fin length)) :

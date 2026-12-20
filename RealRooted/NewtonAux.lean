@@ -199,33 +199,20 @@ lemma newton_poly {g : ℝ[X]} (hg : Multiset.card g.roots = g.natDegree)
       g.coeff j ^ 2 * ((j : ℝ) * ((g.natDegree - j : ℕ) : ℝ)) := by
   by_contra hneg
   have hpos : 0 < g.coeff (j - 1) * g.coeff (j + 1) :=
-    not_le.mp fun h =>
-      hneg <| le_trans (mul_nonpos_of_nonpos_of_nonneg h <| by positivity) <|
-        mul_nonneg (sq_nonneg _) <| by positivity
-  set q₁ := derivative^[j - 1] g
-  set q₂ := q₁.reverse
-  set q := derivative^[g.natDegree - j - 1] q₂
-  have hq₁_coeff0 : q₁.coeff 0 ≠ 0 := by
-    dsimp only [q₁]
-    rw [Polynomial.coeff_iterate_derivative, zero_add, nsmul_eq_mul,
-      Nat.descFactorial_self, mul_ne_zero_iff]
-    exact ⟨Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _),
-      mul_ne_zero_iff.mp (ne_of_gt hpos) |>.1⟩
-  have hq_deg : q.natDegree = 2 :=
-    newton_transform_natDegree_eq_two (q₁ := q₁) (q₂ := q₂) (q := q)
-      hg hj0 hj rfl rfl rfl hq₁_coeff0
-  obtain ⟨hq_coeff0, hq_coeff1, hq_coeff2⟩ :=
-    newton_transform_coeffs (q₁ := q₁) (q₂ := q₂) (q := q)
-      hg hj0 hj rfl rfl rfl
-  have hdisc : 4 * q.coeff 0 * q.coeff 2 ≤ q.coeff 1 ^ 2 := by
-    apply quad_discrim hq_deg
-    apply (iterate_derivative_rr _ _).1
-    apply reverse_rr
-    · exact (iterate_derivative_rr hg _).1
-    · rw [Polynomial.coeff_iterate_derivative]
-      aesop
-  exact false_of_newton_transform_discrim hj0 hj hneg
-    hq_coeff0 hq_coeff1 hq_coeff2 hdisc
+    not_le.mp fun h => hneg <| le_trans (mul_nonpos_of_nonpos_of_nonneg h <| by positivity) <|
+      mul_nonneg (sq_nonneg _) <| by positivity
+  have hc0 : (derivative^[j - 1] g).coeff 0 ≠ 0 := by
+    rw [Polynomial.coeff_iterate_derivative, zero_add, nsmul_eq_mul, Nat.descFactorial_self]
+    exact mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
+      (left_ne_zero_of_mul hpos.ne')
+  have hdeg := newton_transform_natDegree_eq_two (q₁ := derivative^[j - 1] g)
+    hg hj0 hj rfl rfl rfl hc0
+  obtain ⟨h0, h1, h2⟩ :=
+    newton_transform_coeffs (q₁ := derivative^[j - 1] g) hg hj0 hj rfl rfl rfl
+  refine false_of_newton_transform_discrim hj0 hj hneg h0 h1 h2 (quad_discrim hdeg
+    (iterate_derivative_rr (reverse_rr (iterate_derivative_rr hg _).1 ?_) _).1)
+  rw [Polynomial.coeff_iterate_derivative]
+  aesop
 
 theorem newton_esymm_ineq (t : Multiset ℝ) {n m : ℕ} (hn : Multiset.card t = n)
     (hm0 : 0 < m) (hmn : m < n) :
@@ -244,22 +231,12 @@ theorem newton_esymm_ineq (t : Multiset ℝ) {n m : ℕ} (hn : Multiset.card t =
     intro k hk
     rw [← hn, Multiset.prod_X_add_C_coeff]
     aesop
-  convert newton_poly
-      (show Multiset.card g.roots = g.natDegree from ?_) (show 0 < n - m from ?_)
-      (show n - m < g.natDegree from ?_) using 1 <;>
-    norm_num [hg_natDegree, hg_card_roots]
-  · rw [hg_coeff, hg_coeff]
-    · rw [show n - (n - m - 1) = m + 1 by lia,
-        show n - (n - m + 1) = m - 1 by lia]
-      push_cast [Nat.cast_sub hmn.le]
-      ring
-    · lia
-    · lia
-  · rw [hg_coeff _ (Nat.sub_le _ _), Nat.cast_sub hmn.le]
-    ring_nf
-    rw [Nat.sub_sub_self hmn.le]
-    ring
-  · grind
-  · exact ⟨pos_of_gt hmn, hm0⟩
+  have h := newton_poly (g := g) (j := n - m) (hg_card_roots.trans hg_natDegree.symm)
+    (by lia) (by lia)
+  rw [hg_natDegree, hg_coeff (n - m - 1) (by lia), hg_coeff (n - m + 1) (by lia),
+    hg_coeff (n - m) (by lia), show n - (n - m - 1) = m + 1 by lia,
+    show n - (n - m + 1) = m - 1 by lia, Nat.sub_sub_self hmn.le] at h
+  push_cast [Nat.cast_sub hmn.le] at h ⊢
+  linarith
 
 end NewtonAux
