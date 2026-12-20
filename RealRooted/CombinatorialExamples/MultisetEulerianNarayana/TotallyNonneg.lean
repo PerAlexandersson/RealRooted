@@ -510,42 +510,30 @@ private lemma final_identity_top (ell q t : ℕ) :
   field_simp
   ring
 
-private lemma colVal_last (p r ell k : ℕ) (hr : 0 < r) (hl : ell < p) :
+private theorem colVal_last (p r ell k : ℕ) (hr : 0 < r) (hl : ell < p) :
     colVal p r ell (r - 1) k = closedTransitionEntry p r k ell := by
   obtain ⟨t, rfl⟩ : ∃ t, r = t + 1 := ⟨r - 1, by lia⟩
-  obtain ⟨q, rfl⟩ : ∃ q, p = ell + q := ⟨p - ell, by lia⟩
-  rw [Nat.add_sub_cancel]
-  rcases lt_or_ge k ell with h | h
-  · simp [colVal, closedTransitionEntry, show ¬ ell ≤ k by lia]
-  · obtain ⟨m, rfl⟩ : ∃ m, k = ell + m := ⟨k - ell, by lia⟩
-    rw [colVal_add]
-    simp only [closedTransitionEntry, Nat.add_sub_cancel_left]
-    rcases lt_or_ge t m with hm | hm
-    · rcases Nat.lt_or_ge (t + 1) m with hm' | hm'
-      · rw [ite_eq_right (show ¬(ell ≤ ell + m ∧ ell + m ≤ ell + (t + 1)) by lia),
-          ite_eq_right (show m ≠ 0 by lia), gTerm_eq_zero _ _ _ _ (by lia),
-          gTerm_eq_zero _ _ _ _ (by lia)]
-        simp
-      · obtain rfl : m = t + 1 := by lia
-        rw [ite_eq_left (show ell ≤ ell + (t + 1) ∧ ell + (t + 1) ≤ ell + (t + 1) by lia),
-          ite_eq_right (show t + 1 ≠ 0 by lia), gTerm_eq_zero _ _ t (t + 1) (by lia),
-          Nat.add_sub_cancel, Nat.sub_self, mul_zero, zero_add,
-          show ell + (t + 1) + 1 = ell + t + 2 by lia, show q + (t + 1) - 1 = q + t by lia,
-          final_identity_top ell q t, show q + (t + 1) = q + t + 1 by lia,
-          show ell + 1 + (t + 1) = ell + t + 2 by lia]
-        congr 1
-        push_cast
-        ring
-    · obtain ⟨n, rfl⟩ : ∃ n, t = m + n := ⟨t - m, by lia⟩
-      rw [ite_eq_left (show ell ≤ ell + m ∧ ell + m ≤ ell + (m + n + 1) by lia)]
-      rw [show ell + (m + n + 1) = ell + m + n + 1 by lia,
-        show q + (m + n + 1) = q + m + n + 1 by lia,
-        show ell + m + n + 1 + 1 = ell + m + n + 2 by lia,
-        show q + m + n + 1 - 1 = q + m + n by lia, final_identity_main ell q m n,
-        show m + n + 1 - m = n + 1 by lia, show ell + 1 + (m + n + 1) = ell + m + n + 2 by lia]
-      congr 1
+  obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le hl.le
+  rw [Nat.add_sub_cancel, closedTransitionEntry]
+  split_ifs with hk
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk.1
+    simp only [colVal_add, Nat.add_sub_cancel_left]
+    rcases (show m ≤ t + 1 by lia).eq_or_lt with rfl | hm
+    · rw [ite_eq_right (show t + 1 ≠ 0 by lia), gTerm_eq_zero _ _ t (t + 1) (by lia),
+        Nat.sub_self, mul_zero, zero_add]
+      refine (final_identity_top ell q t).trans ?_
       push_cast
-      ring
+      ring_nf
+    · obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt_succ hm)
+      have h := final_identity_main ell q m n
+      rw [show m + n + 1 - m = n + 1 by lia]
+      simp only [Nat.add_assoc] at h ⊢
+      refine h.trans ?_
+      push_cast
+      ring_nf
+  · rcases lt_or_ge k ell with h | h
+    · simp [colVal, show ¬ ell ≤ k by lia]
+    · exact colVal_eq_zero_of_lt _ _ _ _ _ (by lia)
 
 /-- Zhang--Zhao's Lemma 4.3 and Proposition 4.1 identify the transition matrix. -/
 theorem coefficientTransitionMatrix_eq_closedTransitionMatrix {p r : ℕ} (hr : 0 < r) :

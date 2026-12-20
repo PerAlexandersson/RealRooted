@@ -350,33 +350,20 @@ theorem binaryRunHomogenizedSource_pointing_scalar
             (Nat.choose (n + 1 - m) k : ℝ)) =
       (Nat.choose n k : ℝ) *
         (binaryRunPointingRemainder n p t).coeff k := by
-  have hdegree : (scalePolynomial t p).natDegree ≤ n :=
-    (natDegree_scalePolynomial_le t p).trans hp
   have htop : (scalePolynomial t p).coeff (n + 1) = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by lia)
-  rw [Finset.sum_range_succ, htop]; simp only [zero_mul, add_zero]
-  rw [binaryRunPointingRemainder, coeff_sub,
-    coeff_shiftedBinaryRunPointing_eq_sum_range hp,
-    Polynomial.coeff_X_mul_derivative,
-    coeff_shiftedBinaryRunDeformation_eq_sum_range hp,
-    Finset.mul_sum, mul_sub]
-  simp_rw [Finset.mul_sum]
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl; intro m hm
-  have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
-  have hbinomial := congrArg (fun x : ℕ => (x : ℝ))
-    (Nat.choose_succ_right_eq m k)
-  push_cast at hbinomial
-  by_cases hkm : k ≤ m
-  · rw [Nat.cast_sub hkm] at hbinomial
+    coeff_eq_zero_of_natDegree_lt (by have := natDegree_scalePolynomial_le t p; lia)
+  rw [Finset.sum_range_succ, htop, zero_mul, zero_mul, add_zero, binaryRunPointingRemainder,
+    coeff_sub, coeff_shiftedBinaryRunPointing_eq_sum_range hp, Polynomial.coeff_X_mul_derivative,
+    coeff_shiftedBinaryRunDeformation_eq_sum_range hp]
+  simp only [Finset.mul_sum, mul_sub, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
+  rcases lt_or_ge m k with hmk | hkm
+  · simp [Nat.choose_eq_zero_of_lt hmk, Nat.choose_eq_zero_of_lt (hmk.trans k.lt_succ_self)]
+  · have h := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq m k)
+    push_cast [Nat.cast_sub hkm] at h
     field_simp
-    linear_combination
-      ((scalePolynomial t p).coeff m *
-        (Nat.choose (n + 1 - m) k : ℝ)) * hbinomial
-  · have hmk : m < k := Nat.lt_of_not_ge hkm
-    rw [Nat.choose_eq_zero_of_lt hmk,
-      Nat.choose_eq_zero_of_lt (hmk.trans k.lt_succ_self)]
-    simp
+    linear_combination ((scalePolynomial t p).coeff m * (Nat.choose (n + 1 - m) k : ℝ)) * h
 
 theorem sourceCoefficientGeneral_pderiv_binaryRunHomogenizedSource_diagonal
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) (t : ℝ)

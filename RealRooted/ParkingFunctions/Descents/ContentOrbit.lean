@@ -166,37 +166,13 @@ theorem card_contentTypeSmirnovWords_eq_succ_mul_card_parking {n : ℕ}
     (contentTypeSmirnovWords μ).card =
       (n + 1) * (parkingContentTypeSmirnovWords μ).card := by
   classical
-  have hleft :
-      Nat.card
-          {w : Fin n → Fin (n + 1) //
-            HasContentType μ w ∧ BrandenVecchi.IsSmirnovWord n w} =
-        (contentTypeSmirnovWords μ).card := by
-    let := Fintype.subtype (contentTypeSmirnovWords μ)
-      (fun _ => mem_contentTypeSmirnovWords_iff)
-    rw [@Nat.card_eq_fintype_card _ this]
-    exact Fintype.subtype_card (contentTypeSmirnovWords μ)
-      (fun _ => mem_contentTypeSmirnovWords_iff)
-  have hright :
-      Nat.card
-          {w : Fin n → Fin (n + 1) //
-            (HasContentType μ w ∧ BrandenVecchi.IsSmirnovWord n w) ∧
-              IsParkingWord w} =
-        (parkingContentTypeSmirnovWords μ).card := by
-    let := Fintype.subtype (parkingContentTypeSmirnovWords μ)
-      (fun _ => mem_parkingContentTypeSmirnovWords_iff)
-    rw [@Nat.card_eq_fintype_card _ this]
-    exact Fintype.subtype_card (parkingContentTypeSmirnovWords μ)
-      (fun _ => mem_parkingContentTypeSmirnovWords_iff)
-  calc
-    (contentTypeSmirnovWords μ).card = Nat.card
-        {w : Fin n → Fin (n + 1) //
-          HasContentType μ w ∧ BrandenVecchi.IsSmirnovWord n w} := hleft.symm
-    _ = (n + 1) * Nat.card
-        {w : Fin n → Fin (n + 1) //
-          (HasContentType μ w ∧ BrandenVecchi.IsSmirnovWord n w) ∧
-            IsParkingWord w} :=
-      card_contentTypeSmirnov_eq_succ_mul_card_parking μ
-    _ = (n + 1) * (parkingContentTypeSmirnovWords μ).card := by rw [hright]
+  have key : ∀ (P : (Fin n → Fin (n + 1)) → Prop) (S : Finset (Fin n → Fin (n + 1))),
+      (∀ w, w ∈ S ↔ P w) → Nat.card {w // P w} = S.card := fun P S h => by
+    rw [← Nat.card_eq_finsetCard]
+    exact Nat.card_congr (Equiv.subtypeEquivRight fun w => (h w).symm)
+  rw [← key _ _ fun _ => mem_contentTypeSmirnovWords_iff,
+    card_contentTypeSmirnov_eq_succ_mul_card_parking μ,
+    key _ _ fun _ => mem_parkingContentTypeSmirnovWords_iff]
 
 /-- The empty word is the unique Smirnov word of empty content type. -/
 @[simp]

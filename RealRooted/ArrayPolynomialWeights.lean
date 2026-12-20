@@ -128,35 +128,16 @@ theorem cWeight_recurrence (i j : ℕ) :
       = cWeight (j + i + 2) (j + 2)
         + alphaC (j + i + 3) * cWeight (j + i + 1) (j + 1)
         + betaC (j + i + 3) * cWeight (j + i) j := by
-  have e1 : j + i + 3 - (j + 2) = i + 1 := by lia
-  have e2 : j + i + 2 - (j + 2) = i := by lia
-  have e3 : j + i + 1 - (j + 1) = i := by lia
-  have e4 : j + i - j = i := by lia
-  have F1 : Nat.factorial (j + i + 1) = (j + i + 1) * Nat.factorial (j + i) :=
-    Nat.factorial_succ (j + i)
-  have F2 : Nat.factorial (j + i + 2) = (j + i + 2) * Nat.factorial (j + i + 1) := by
-    simpa using Nat.factorial_succ (j + i + 1)
-  have F3 : Nat.factorial (j + i + 3) = (j + i + 3) * Nat.factorial (j + i + 2) := by
-    simpa using Nat.factorial_succ (j + i + 2)
-  have G1 : Nat.factorial (i + 1) = (i + 1) * Nat.factorial i := Nat.factorial_succ i
-  have H1 : Nat.factorial (j + 1) = (j + 1) * Nat.factorial j := Nat.factorial_succ j
-  have H2 : Nat.factorial (j + 2) = (j + 2) * Nat.factorial (j + 1) := by
-    simpa using Nat.factorial_succ (j + 1)
-  have c1 : ((j + i + 3 : ℕ) : ℝ) - 1 = ((j + i + 2 : ℕ) : ℝ) := by push_cast; ring
-  have c2 : ((j + i + 3 : ℕ) : ℝ) - 2 = ((j + i + 1 : ℕ) : ℝ) := by push_cast; ring
-  have s2 : (-1 : ℝ) ^ (j + 2) = (-1) ^ j := by rw [pow_add]; ring
-  have s1 : (-1 : ℝ) ^ (j + 1) = -(-1) ^ j := by rw [pow_add]; ring
+  have nf := factorial_cast_ne_zero (j + i)
+  have ni := factorial_cast_ne_zero i
+  have nj := factorial_cast_ne_zero j
   unfold cWeight alphaC betaC
-  rw [e1, e2, e3, e4, c1, c2, F3, F2, F1, G1, H2, H1, s1, s2]
-  have nf : (Nat.factorial (j + i) : ℝ) ≠ 0 := factorial_cast_ne_zero _
-  have ni : (Nat.factorial i : ℝ) ≠ 0 := factorial_cast_ne_zero _
-  have nj : (Nat.factorial j : ℝ) ≠ 0 := factorial_cast_ne_zero _
-  push_cast
-  have a1 : ((j : ℝ) + i + 1) ≠ 0 := by positivity
-  have a2 : ((j : ℝ) + i + 2) ≠ 0 := by positivity
-  have a3 : ((j : ℝ) + i + 3) ≠ 0 := by positivity
-  have b1 : ((j : ℝ) + 1) ≠ 0 := by positivity
-  have b2 : ((j : ℝ) + 2) ≠ 0 := by positivity
+  rw [show j + i + 3 - (j + 2) = i + 1 by lia, show j + i + 2 - (j + 2) = i by lia,
+    show j + i + 1 - (j + 1) = i by lia, show j + i - j = i by lia,
+    show ((j + i + 3 : ℕ) : ℝ) - 1 = ((j + i + 2 : ℕ) : ℝ) by push_cast; ring,
+    show ((j + i + 3 : ℕ) : ℝ) - 2 = ((j + i + 1 : ℕ) : ℝ) by push_cast; ring]
+  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat,
+    pow_succ, pow_zero]
   field_simp
   ring
 

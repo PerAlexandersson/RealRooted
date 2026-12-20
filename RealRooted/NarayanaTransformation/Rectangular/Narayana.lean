@@ -241,34 +241,20 @@ theorem coeff_rectangularAdditiveConvolution_degreeSignFlip_narayanaPolynomial_o
       (-1 : ℝ) ^ (n - j) *
         ∑ i ∈ Finset.range (n - j + 1),
           p.coeff (n - i) * narayanaTransformCoeff m (n - i) j := by
-  rw [coeff_rectangularAdditiveConvolution_of_le m n (degreeSignFlip n p)
-    (degreeSignFlip n (narayanaPolynomial m n)) hj]
+  rw [coeff_rectangularAdditiveConvolution_of_le m n _ _ hj]
   unfold rectangularConvolutionCoeff
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
+  refine Finset.sum_congr rfl fun i hi => ?_
   have hik : i ≤ n - j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hki_n : n - j - i ≤ n := by lia
-  have hsum : i + (n - j - i) ≤ n := by
-    rw [Nat.add_sub_of_le hik]
-    exact Nat.sub_le n j
-  have hsign :
-      (-1 : ℝ) ^ i * (-1 : ℝ) ^ (n - j - i) = (-1 : ℝ) ^ (n - j) := by
+  have hgamma := rectangularConvolutionGamma_mul_narayanaTransformCoeff m n i (n - j - i)
+    (by lia)
+  have hsym := narayanaTransformCoeff_symm m (n - i) (n - j - i) (by lia)
+  rw [show n - i - (n - j - i) = j by lia] at hsym
+  have hsign : (-1 : ℝ) ^ i * (-1) ^ (n - j - i) = (-1) ^ (n - j) := by
     rw [← pow_add, Nat.add_sub_of_le hik]
-  have hgamma :
-      rectangularConvolutionGamma m n i (n - j - i) *
-          narayanaTransformCoeff m n (n - j - i) =
-        narayanaTransformCoeff m (n - i) j := by
-    rw [rectangularConvolutionGamma_mul_narayanaTransformCoeff m n i
-      (n - j - i) hsum]
-    have hsym := narayanaTransformCoeff_symm m (n - i) (n - j - i) (by lia)
-    rwa [show n - i - (n - j - i) = j by lia] at hsym
-  rw [coeff_degreeSignFlip_of_le p (by lia : n - i ≤ n),
-    coeff_degreeSignFlip_of_le (narayanaPolynomial m n)
-      (by lia : n - (n - j - i) ≤ n)]
-  rw [show n - (n - i) = i by lia,
-    show n - (n - (n - j - i)) = n - j - i by lia]
-  rw [coeff_narayanaPolynomial_sub m n (n - j - i) hki_n, ← hsign, ← hgamma]
+  rw [coeff_degreeSignFlip_of_le p (by lia), coeff_degreeSignFlip_of_le _ (by lia),
+    show n - (n - i) = i by lia, show n - (n - (n - j - i)) = n - j - i by lia,
+    coeff_narayanaPolynomial_sub m n (n - j - i) (by lia), ← hsign, ← hsym, ← hgamma]
   ring
 
 /-- Mao--Wang's coefficient comparison: rectangular convolution of the
