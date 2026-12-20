@@ -88,40 +88,17 @@ theorem splits_of_comp_negXsq_splits {P : ℝ[X]}
     P.Splits := by
   by_cases hzero : P = 0
   · simp [hzero]
-  have hquadratic_degree : (-(X : ℝ[X]) ^ 2).natDegree = 2 := by
-    rw [Polynomial.natDegree_neg, Polynomial.natDegree_X_pow]
-  have hcomposition_nonzero : P.comp (-(X : ℝ[X]) ^ 2) ≠ 0 := by
-    intro hcomposition_zero
-    have hdegree : (P.comp (-(X : ℝ[X]) ^ 2)).natDegree = P.natDegree * 2 := by
-      rw [Polynomial.natDegree_comp, hquadratic_degree]
-    rw [hcomposition_zero, Polynomial.natDegree_zero] at hdegree
-    have hP_degree : P.natDegree = 0 := by lia
-    have hself : P.comp (-(X : ℝ[X]) ^ 2) = P := by
-      rw [Polynomial.eq_C_of_natDegree_eq_zero hP_degree, Polynomial.C_comp]
-    rw [hself] at hcomposition_zero
-    exact hzero hcomposition_zero
+  have hne : P.comp (-(X : ℝ[X]) ^ 2) ≠ 0 := fun h => by
+    rcases Polynomial.comp_eq_zero_iff.1 h with h | ⟨-, h⟩
+    · exact hzero h
+    · simpa using congrArg (fun p : ℝ[X] => p.coeff 2) h
   apply splits_of_forall_aeval_im_eq_zero
   intro w hw
-  obtain ⟨z, hz⟩ : ∃ z : ℂ, z ^ 2 = -w := by
-    obtain ⟨z, hz⟩ := Complex.exists_root (f := X ^ 2 - C (-w))
-      (by rw [Polynomial.degree_X_pow_sub_C (by norm_num)]; norm_num)
-    have hz' : z ^ 2 - (-w) = 0 := by
-      simpa [Polynomial.IsRoot, eval_sub, eval_pow, eval_X, eval_C] using hz
-    exact ⟨z, by linear_combination hz'⟩
-  have hzroot : (P.comp (-(X : ℝ[X]) ^ 2)).aeval z = 0 := by
-    rw [Polynomial.aeval_comp]
-    have hsubstitution : (aeval z) (-(X : ℝ[X]) ^ 2) = -(z ^ 2) := by simp
-    rwa [hsubstitution, hz, neg_neg]
-  have hzim : z.im = 0 := im_eq_zero_of_aeval_eq_zero hcomposition_nonzero hcomp hzroot
-  have hrewrite : w = -(z ^ 2) := by
-    rw [hz]
-    ring
-  rw [hrewrite, Complex.neg_im]
-  have hsquare_im : (z ^ 2).im = 0 := by
-    rw [pow_two, Complex.mul_im, hzim]
-    ring
-  rw [hsquare_im]
-  ring
+  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (-w) (n := 2) (by norm_num)
+  have hzim : z.im = 0 :=
+    im_eq_zero_of_aeval_eq_zero hne hcomp (by rw [Polynomial.aeval_comp]; simpa [hz] using hw)
+  rw [show w = -(z ^ 2) by rw [hz, neg_neg]]
+  simp [pow_two, hzim]
 
 /-- **Scale-two polar operator preserves the PF cone under a degree bound.** -/
 theorem scaledPolarTwo_preserves_pf {N : ℕ} {h : ℝ[X]}

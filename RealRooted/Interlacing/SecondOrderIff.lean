@@ -169,36 +169,17 @@ theorem secondOrder_index_minimizes_delta_mul_add_div
       delta * (j : ℝ) + a ^ 2 / (j : ℝ) := by
   have hmpos : (0 : ℝ) < m := by positivity
   have hjpos : (0 : ℝ) < j := by positivity
-  have hmform : delta * (m : ℝ) + a ^ 2 / (m : ℝ) =
-      (delta * (m : ℝ) ^ 2 + a ^ 2) / (m : ℝ) := by
-    field_simp
-  have hjform : delta * (j : ℝ) + a ^ 2 / (j : ℝ) =
-      (delta * (j : ℝ) ^ 2 + a ^ 2) / (j : ℝ) := by
-    field_simp
-  rw [hmform, hjform]
-  by_cases hjm : j ≤ m
-  · by_cases heq : j = m
-    · subst j
-      rfl
-    · have hjlt : j ≤ m - 1 := by lia
-      have hcast : (j : ℝ) ≤ (m : ℝ) - 1 := by exact_mod_cast hjlt
-      have hprod : delta * (j : ℝ) * (m : ℝ) ≤ a ^ 2 := by
-        calc
-          delta * (j : ℝ) * (m : ℝ) ≤
-              delta * ((m : ℝ) - 1) * (m : ℝ) := by
-            nlinarith
-          _ = delta * (m : ℝ) * ((m : ℝ) - 1) := by ring
-          _ ≤ a ^ 2 := hmlo
-      apply (div_le_div_iff₀ hmpos hjpos).2
-      nlinarith
-  · have hmj : m + 1 ≤ j := by lia
-    have hcast : (m : ℝ) + 1 ≤ (j : ℝ) := by exact_mod_cast hmj
-    have hprod : a ^ 2 ≤ delta * (m : ℝ) * (j : ℝ) := by
-      calc
-        a ^ 2 ≤ delta * (m : ℝ) * ((m : ℝ) + 1) := hmhi
-        _ ≤ delta * (m : ℝ) * (j : ℝ) := by nlinarith
-    apply (div_le_div_iff₀ hmpos hjpos).2
-    nlinarith
+  rw [← sub_nonneg, show delta * (j : ℝ) + a ^ 2 / j - (delta * (m : ℝ) + a ^ 2 / m) =
+    ((j : ℝ) - m) * (delta * j * m - a ^ 2) / (j * m) by field_simp; ring]
+  refine div_nonneg ?_ (by positivity)
+  have hdm := (mul_pos hdelta hmpos).le
+  rcases lt_trichotomy j m with h | rfl | h
+  · have : (j : ℝ) + 1 ≤ m := by exact_mod_cast h
+    exact mul_nonneg_of_nonpos_of_nonpos (by linarith)
+      (by linarith [mul_le_mul_of_nonneg_left (show (j : ℝ) ≤ m - 1 by linarith) hdm])
+  · simp
+  · have : (m : ℝ) + 1 ≤ j := by exact_mod_cast h
+    exact mul_nonneg (by linarith) (by linarith [mul_le_mul_of_nonneg_left this hdm])
 
 /-! ## Comparing the indexed thresholds -/
 

@@ -1481,33 +1481,21 @@ theorem specializeLeft_sourceBlockwisePolarizationGeneral
     _root_.RealRooted.specializeLeft x
         (sourceBlockwisePolarizationGeneral κ P) =
       (blockwisePolarizationDegreeBoxGeneral κ q).1 := by
-  classical
   dsimp only
   rw [coe_blockwisePolarizationDegreeBoxGeneral_eq_normalized_sum]
   unfold sourceBlockwisePolarizationGeneral
-  change
-    MvPolynomial.aeval
-        (Sum.elim (MvPolynomial.C ∘ x) MvPolynomial.X)
-        (∑ r : {r : σ →₀ ℕ // ∀ i, r i ≤ κ i},
-          MvPolynomial.C ((MvPolynomial.boxChoose κ r.1 : ℂ)⁻¹) *
-            MvPolynomial.rename Sum.inl (sourceCoefficientGeneral P r.1) *
-              MvPolynomial.rename Sum.inr
-                (blockElementarySymmetric κ r.1)) = _
+  set f : τ ⊕ PolarizedSource κ → MvPolynomial (PolarizedSource κ) ℂ :=
+    Sum.elim (MvPolynomial.C ∘ x) MvPolynomial.X
+  change MvPolynomial.aeval (R := ℂ) f _ = _
   rw [map_sum]
-  apply Fintype.sum_congr
-  intro r
-  rw [map_mul, map_mul, MvPolynomial.aeval_C,
-    MvPolynomial.algebraMap_eq, MvPolynomial.aeval_rename,
-    show MvPolynomial.aeval
-        (Sum.elim (MvPolynomial.C ∘ x) MvPolynomial.X ∘ Sum.inl)
-        (sourceCoefficientGeneral P r.1) =
-      MvPolynomial.C (MvPolynomial.eval x (sourceCoefficientGeneral P r.1)) by
-        exact MvPolynomial.aeval_C_comp_left x _,
-    MvPolynomial.aeval_rename,
-    show MvPolynomial.aeval
-        (Sum.elim (MvPolynomial.C ∘ x) MvPolynomial.X ∘ Sum.inr)
-        (blockElementarySymmetric κ r.1) = blockElementarySymmetric κ r.1 by
-      exact MvPolynomial.aeval_X_left_apply _,
+  refine Fintype.sum_congr _ _ fun r => ?_
+  have hl (q : MvPolynomial τ ℂ) :
+      MvPolynomial.aeval (f ∘ Sum.inl) q = MvPolynomial.C (MvPolynomial.eval x q) :=
+    MvPolynomial.aeval_C_comp_left x q
+  have hr (q : MvPolynomial (PolarizedSource κ) ℂ) : MvPolynomial.aeval (f ∘ Sum.inr) q = q :=
+    MvPolynomial.aeval_X_left_apply q
+  rw [map_mul, map_mul, MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq,
+    MvPolynomial.aeval_rename, hl, MvPolynomial.aeval_rename, hr,
     coeff_specializeLeft_eq_eval_sourceCoefficientGeneral]
 
 /-- Blockwise polarization of the source variables preserves stability while

@@ -342,30 +342,19 @@ theorem strictInterlSameDegree_quadratics_of_remainder_signs
   let g : ℝ[X] := C A * X ^ 2 + C B * X + C d
   have hfdeg : f.natDegree = 2 := natDegree_quadratic ha.ne'
   have hgdeg : g.natDegree = 2 := natDegree_quadratic hA.ne'
-  obtain ⟨hfs, hfroots⟩ := roots_eq_of_two_distinct_roots hfdeg
-    (hr₁s₁.trans hs₁r₂) hfr₁ hfr₂
-  obtain ⟨hgs, hgroots⟩ := roots_eq_of_two_distinct_roots hgdeg
-    (hs₁r₂.trans hr₂s₂) hgs₁ hgs₂
-  have hf0 : f ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hfdeg]; norm_num)
-  have hg0 : g ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hgdeg]; norm_num)
-  have hinter : StrictInterl f g := by
-    refine ⟨⟨hf0, hfs⟩, ⟨hg0, hgs⟩, [r₁, r₂], [s₁, s₂], ?_, ?_, ?_, ?_, ?_⟩
-    · simp [le_of_lt (hr₁s₁.trans hs₁r₂)]
-    · simp [le_of_lt (hs₁r₂.trans hr₂s₂)]
-    · exact hfroots.symm
-    · exact hgroots.symm
-    · exact Or.inr ⟨by simp, by
-        simp [ListAlternates, ListInterlaces, hr₁s₁.le, hs₁r₂.le, hr₂s₂.le]⟩
-  have hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r := by
-    intro r hfr hgr
-    have hfrmem : r ∈ f.roots := (mem_roots hf0).mpr hfr
-    have hgrmem : r ∈ g.roots := (mem_roots hg0).mpr hgr
-    rw [hfroots] at hfrmem
-    rw [hgroots] at hgrmem
-    simp only [Multiset.mem_coe, List.mem_cons, List.not_mem_nil, or_false] at hfrmem hgrmem
-    rcases hfrmem with rfl | rfl <;> rcases hgrmem with rfl | rfl <;> nlinarith
-  exact StrictInterlSameDegree.of_strictInterl_of_no_common hinter
-    (hfdeg.trans hgdeg.symm) hno
+  obtain ⟨hfs, hfroots⟩ := roots_eq_of_two_distinct_roots hfdeg (hr₁s₁.trans hs₁r₂) hfr₁ hfr₂
+  obtain ⟨hgs, hgroots⟩ := roots_eq_of_two_distinct_roots hgdeg (hs₁r₂.trans hr₂s₂) hgs₁ hgs₂
+  have hf0 : f ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
+  have hg0 : g ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
+  refine StrictInterlSameDegree.of_strictInterl_of_no_common
+    ⟨⟨hf0, hfs⟩, ⟨hg0, hgs⟩, [r₁, r₂], [s₁, s₂], by simp [(hr₁s₁.trans hs₁r₂).le],
+      by simp [(hs₁r₂.trans hr₂s₂).le], hfroots.symm, hgroots.symm,
+      Or.inr ⟨by simp, by simp [ListAlternates, ListInterlaces, hr₁s₁.le, hs₁r₂.le, hr₂s₂.le]⟩⟩
+    (hfdeg.trans hgdeg.symm) fun r hfr hgr => ?_
+  rw [← mem_roots hf0, hfroots] at hfr
+  rw [← mem_roots hg0, hgroots] at hgr
+  simp only [Multiset.mem_coe, List.mem_cons, List.not_mem_nil, or_false] at hfr hgr
+  rcases hfr with rfl | rfl <;> rcases hgr with rfl | rfl <;> nlinarith
 
 /-- Under the quadratic remainder inequalities, adjoining the distinguished root `L` to the
 second quadratic gives differ-by-one interlacing. -/

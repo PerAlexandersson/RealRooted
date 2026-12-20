@@ -175,36 +175,22 @@ theorem shiftedJacobi_eval_derivative_nodal_mul_inner_basis
           (shiftedJacobiMonic (q - 1) α β) =
       shiftedJacobiInner α β (shiftedJacobiMonic (q - 1) α β)
         (shiftedJacobiMonic (q - 1) α β) := by
-  let v := Lagrange.nodal Finset.univ x
   let b := Lagrange.basis Finset.univ x i
   let p := shiftedJacobiMonic (q - 1) α β
-  let d := v.derivative.eval (x i)
-  have hpmono : p.IsMonicOfDegree (q - 1) :=
-    (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).isMonicOfDegree _
-  have hbdeg : b.natDegree = q - 1 := by
-    simpa [b] using Lagrange.natDegree_basis hx.injOn (mem_univ i)
-  have hdne : d ≠ 0 :=
-    Lagrange.eval_derivative_nodal_ne_zero x hx i
-  have hblc : b.leadingCoeff = d⁻¹ :=
-    Lagrange.leadingCoeff_basis_eq_inv_eval_derivative_nodal x hx i
-  have hdbmono : (C d * b).IsMonicOfDegree (q - 1) := by
-    refine ⟨?_, ?_⟩
-    · rw [natDegree_C_mul hdne, hbdeg]
-    · rw [Monic.def, leadingCoeff_mul, leadingCoeff_C, hblc]
-      field_simp
-  have hremdeg : (C d * b - p).natDegree < q - 1 :=
-    hdbmono.natDegree_sub_lt (by lia) hpmono
-  have horthrem := shiftedJacobiMonicInner_eq_zero hα hβ
-    (C d * b - p) hremdeg
-  change shiftedJacobiInner α β p (C d * b - p) = 0 at horthrem
-  have hinner' :
-      d * shiftedJacobiInner α β p b = shiftedJacobiInner α β p p := by
-    simpa [shiftedJacobiInner_sub_right, shiftedJacobiInner_C_mul_right,
-      sub_eq_zero] using horthrem
-  have hinner :
-      d * shiftedJacobiInner α β b p = shiftedJacobiInner α β p p := by
-    rwa [shiftedJacobiInner_comm α β b p]
-  exact hinner
+  let d := (Lagrange.nodal Finset.univ x).derivative.eval (x i)
+  have hdne : d ≠ 0 := Lagrange.eval_derivative_nodal_ne_zero x hx i
+  have hdbmono : (C d * b).IsMonicOfDegree (q - 1) :=
+    ⟨by rw [natDegree_C_mul hdne]; simpa [b] using Lagrange.natDegree_basis hx.injOn (mem_univ i),
+      by rw [Monic.def, leadingCoeff_mul, leadingCoeff_C,
+        show b.leadingCoeff = d⁻¹ from
+          Lagrange.leadingCoeff_basis_eq_inv_eval_derivative_nodal x hx i, mul_inv_cancel₀ hdne]⟩
+  have horth := shiftedJacobiMonicInner_eq_zero hα hβ (C d * b - p)
+    (hdbmono.natDegree_sub_lt (by lia)
+      ((shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).isMonicOfDegree _))
+  change shiftedJacobiInner α β p (C d * b - p) = 0 at horth
+  have hinner : d * shiftedJacobiInner α β p b = shiftedJacobiInner α β p p := by
+    simpa [shiftedJacobiInner_sub_right, shiftedJacobiInner_C_mul_right, sub_eq_zero] using horth
+  rwa [shiftedJacobiInner_comm α β p b] at hinner
 
 /-- Exact quadrature identifies a quasi-Jacobi weight times the preceding
 Jacobi value with its cardinal pairing. -/

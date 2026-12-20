@@ -210,36 +210,20 @@ theorem signedMultiaffineReciprocal_rename_mul_rename
         (MvPolynomial.rename Sum.inl F * MvPolynomial.rename Sum.inr G) =
       MvPolynomial.rename Sum.inl (signedMultiaffineReciprocal F) *
         MvPolynomial.rename Sum.inr (signedMultiaffineReciprocal G) := by
-  let s : Sum sigma tau → Set ℂ := fun _ => {z | z ≠ 0}
-  apply MvPolynomial.funext_set s
-  · exact fun _ => setOf_ne_zero_infinite
-  · intro z hz
-    have hz0 : ∀ i, z i ≠ 0 := fun i => hz i (Set.mem_univ i)
-    have hleft0 : ∀ i, z (Sum.inl i) ≠ 0 := fun i => hz0 (Sum.inl i)
-    have hright0 : ∀ i, z (Sum.inr i) ≠ 0 := fun i => hz0 (Sum.inr i)
-    have hma : MvPolynomial.IsMultiaffine
-        (MvPolynomial.rename Sum.inl F * MvPolynomial.rename Sum.inr G) := by
-      apply (hF.rename Sum.inl_injective).mul_of_disjoint_vars
-        (hG.rename Sum.inr_injective)
-      rw [Finset.disjoint_left]
-      intro v hvleft hvright
-      obtain ⟨i, _, hiv⟩ := MvPolynomial.mem_vars_rename Sum.inl F hvleft
-      obtain ⟨j, _, hjv⟩ := MvPolynomial.mem_vars_rename Sum.inr G hvright
-      exact Sum.inl_ne_inr (hiv.trans hjv.symm)
-    rw [eval_signedMultiaffineReciprocal hma z hz0]
-    simp only [MvPolynomial.eval_mul, MvPolynomial.eval_rename]
-    rw [eval_signedMultiaffineReciprocal hF (z ∘ Sum.inl) hleft0,
-      eval_signedMultiaffineReciprocal hG (z ∘ Sum.inr) hright0,
-      Fintype.prod_sum_type]
-    change
-      ((∏ i : sigma, z (Sum.inl i)) * ∏ i : tau, z (Sum.inr i)) *
-          (MvPolynomial.eval (fun i => -(z (Sum.inl i))⁻¹) F *
-            MvPolynomial.eval (fun i => -(z (Sum.inr i))⁻¹) G) =
-        (∏ i : sigma, z (Sum.inl i)) *
-            MvPolynomial.eval (fun i => -(z (Sum.inl i))⁻¹) F *
-          ((∏ i : tau, z (Sum.inr i)) *
-            MvPolynomial.eval (fun i => -(z (Sum.inr i))⁻¹) G)
-    ring
+  refine MvPolynomial.funext_set (fun _ => {z | z ≠ 0}) (fun _ => setOf_ne_zero_infinite)
+    fun z hz => ?_
+  have hz0 : ∀ i, z i ≠ 0 := fun i => hz i (Set.mem_univ i)
+  have hma := (hF.rename Sum.inl_injective).mul_of_disjoint_vars (hG.rename Sum.inr_injective)
+    (Finset.disjoint_left.2 fun v hv hv' => by
+      obtain ⟨i, _, rfl⟩ := MvPolynomial.mem_vars_rename _ _ hv
+      obtain ⟨j, _, h⟩ := MvPolynomial.mem_vars_rename _ _ hv'
+      exact Sum.inr_ne_inl h)
+  rw [eval_signedMultiaffineReciprocal hma z hz0]
+  simp only [MvPolynomial.eval_mul, MvPolynomial.eval_rename]
+  rw [eval_signedMultiaffineReciprocal hF (z ∘ Sum.inl) fun _ => hz0 _,
+    eval_signedMultiaffineReciprocal hG (z ∘ Sum.inr) fun _ => hz0 _, Fintype.prod_sum_type]
+  simp only [Function.comp_def]
+  ring
 
 /-- Signed reciprocation commutes with constant multiplication on multiaffine
 complex polynomials. -/
