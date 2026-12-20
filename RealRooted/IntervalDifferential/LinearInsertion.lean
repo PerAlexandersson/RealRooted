@@ -158,36 +158,17 @@ private theorem root_count_jump {F : ℝ[X]} (hnd : F.roots.Nodup)
     F.roots.countP (fun z => x < z) =
       F.roots.countP (fun z => y < z) + 1 := by
   classical
-  let s : Finset ℝ := F.roots.toFinset
-  have hval : s.val = F.roots := by
-    change (F.roots.toFinset).val = F.roots
-    rw [← Multiset.toFinset_eq hnd]
-  have hfilter : s.filter (fun z => x < z) =
-      insert y (s.filter (fun z => y < z)) := by
-    ext z
-    constructor
-    · intro hz
-      obtain ⟨hzs, hxz⟩ := Finset.mem_filter.mp hz
-      by_cases heq : z = y
-      · exact Finset.mem_insert.mpr (Or.inl heq)
-      · have hyz : y < z := by
-          by_contra hn
-          exact hgap z (Multiset.mem_toFinset.mp hzs) hxz
-            (lt_of_le_of_ne (le_of_not_gt hn) heq)
-        exact Finset.mem_insert.mpr
-          (Or.inr (Finset.mem_filter.mpr ⟨hzs, hyz⟩))
-    · intro hz
-      rcases Finset.mem_insert.mp hz with heq | hz
-      · subst z
-        exact Finset.mem_filter.mpr ⟨Multiset.mem_toFinset.mpr hy, hxy⟩
-      · obtain ⟨hzs, hyz⟩ := Finset.mem_filter.mp hz
-        exact Finset.mem_filter.mpr ⟨hzs, hxy.trans hyz⟩
-  have hcount (u : ℝ) : F.roots.countP (fun z => u < z) =
-      (s.filter (fun z => u < z)).card := by
-    rw [← hval, Multiset.countP_eq_card_filter, ← Finset.filter_val]
-    rfl
-  have hy_not : y ∉ s.filter (fun z => y < z) := by simp
-  rw [hcount x, hcount y, hfilter, Finset.card_insert_of_notMem hy_not]
+  rw [Multiset.countP_eq_countP_filter_add F.roots (fun z => x < z) (fun z => y < z),
+    Multiset.countP_filter, Multiset.countP_filter]
+  have h1 : F.roots.countP (fun z => x < z ∧ y < z) = F.roots.countP (fun z => y < z) :=
+    Multiset.countP_congr rfl fun z _ =>
+      eq_iff_iff.mpr ⟨fun h => h.2, fun h => ⟨hxy.trans h, h⟩⟩
+  have h2 : F.roots.countP (fun z => x < z ∧ ¬ y < z) = F.roots.count y := by
+    rw [Multiset.count_eq_card_filter_eq, ← Multiset.countP_eq_card_filter]
+    refine Multiset.countP_congr rfl fun z hz => eq_iff_iff.mpr ⟨fun h => ?_, fun h => ?_⟩
+    · exact (not_lt.mp h.2).eq_or_lt.elim Eq.symm fun h' => (hgap z hz h.1 h').elim
+    · exact ⟨h ▸ hxy, by simp [← h]⟩
+  rw [h1, h2, Multiset.count_eq_one_of_mem hnd hy]
 
 private theorem signed_product_opposite (c u v : ℝ) (k : ℕ)
     (hc : c ≠ 0)

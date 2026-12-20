@@ -178,36 +178,18 @@ private theorem strictInterl_X_mul_of_succDegree {T p : ℝ[X]} (h : StrictInter
   obtain ⟨hT, hP, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩ := h
   have hsslen : ss.length = T.natDegree := hT.2.length_eq_natDegree_of_coe_eq_roots hss_eq
   have hrslen : rs.length = p.natDegree := hP.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
-  have hint : ListInterlaces ss rs := by
-    rcases hshape with ⟨_, hint⟩ | ⟨hlen, _⟩
-    · exact hint
-    · exfalso
-      lia
-  have hrsne : rs ≠ [] := by
-    rintro rfl
-    simp at hrslen
-    lia
-  obtain ⟨r₁, rs', rfl⟩ := List.exists_cons_of_ne_nil hrsne
+  have hint : ListInterlaces ss rs := hshape.elim (·.2) fun ⟨hlen, _⟩ => by lia
+  obtain ⟨r₁, rs', rfl⟩ := List.exists_cons_of_ne_nil (l := rs) (by rintro rfl; simp at hrslen; lia)
+  have hr₁ : 0 ≤ r₁ := hp r₁ (by rw [← hrs_eq]; simp)
   have hnonneg : ∀ s ∈ ss, 0 ≤ s := fun s hs =>
-    (hp r₁ (by simp [← hrs_eq])).trans (listInterlaces_all_ge ss rs' r₁ hint s hs)
-  have hTnn : ∀ s ∈ T.roots, 0 ≤ s := by
-    intro s hs
-    rw [← hss_eq] at hs
-    exact hnonneg s (Multiset.mem_coe.mp hs)
-  have hr₁ : 0 ≤ r₁ := by
-    apply hp
-    rw [← hrs_eq]
-    simp
+    hr₁.trans (listInterlaces_all_ge ss rs' r₁ hint s hs)
   have hXTne : X * T ≠ 0 := mul_ne_zero X_ne_zero hT.1
-  have hroots : (↑(0 :: ss) : Multiset ℝ) = (X * T).roots := by
-    rw [roots_mul hXTne, roots_X, ← hss_eq]
-    simp
-  simp only [List.length_cons] at hrslen
   refine ⟨⟨⟨hXTne, Polynomial.Splits.X.mul hT.2⟩, hP, 0 :: ss, r₁ :: rs',
-    List.pairwise_cons.mpr ⟨hnonneg, hss⟩, hrs, hroots, hrs_eq,
-    Or.inr ⟨?_, ⟨hr₁, hint⟩⟩⟩, hTnn⟩
-  simp only [List.length_cons]
-  lia
+    List.pairwise_cons.mpr ⟨hnonneg, hss⟩, hrs, ?_, hrs_eq,
+    Or.inr ⟨by simp only [List.length_cons] at hrslen ⊢; lia, hr₁, hint⟩⟩,
+    fun s hs => hnonneg s (Multiset.mem_coe.mp (hss_eq ▸ hs))⟩
+  rw [roots_mul hXTne, roots_X, ← hss_eq]
+  simp
 
 /-! ### The sum `a p + b X T` -/
 

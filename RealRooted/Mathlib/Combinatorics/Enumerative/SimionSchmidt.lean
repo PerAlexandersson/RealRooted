@@ -591,41 +591,27 @@ private def G : ℕ → ℕ → ℕ
 private noncomputable def cnt (L : List ℕ) (t : ℕ) : ℕ :=
   (L.toFinset.filter (fun y => t ≤ y)).card
 
-private lemma rank_sum (S : Finset ℕ) (t : ℕ) (φ : ℕ → ℕ) :
+private theorem rank_sum (S : Finset ℕ) (t : ℕ) (φ : ℕ → ℕ) :
     ∑ x ∈ S.filter (· < t), φ (S.filter (x < ·)).card =
       ∑ r ∈ Finset.Ico (S.filter (t ≤ ·)).card S.card, φ r := by
-  have hinj : Set.InjOn (fun x => (S.filter (x < ·)).card) (S.filter (· < t) : Set ℕ) := by
-    have key : ∀ x ∈ S, ∀ y ∈ S, x < y →
-        (S.filter (y < ·)).card < (S.filter (x < ·)).card := by
-      intro x hx y hy hxy
-      apply Finset.card_lt_card
-      rw [Finset.ssubset_iff_of_subset]
-      · exact ⟨y, by simp [hy, hxy], by simp⟩
-      · intro z; simp only [Finset.mem_filter]; exact fun ⟨h1, h2⟩ => ⟨h1, by lia⟩
-    intro x hx y hy he
-    simp only [Finset.coe_filter] at hx hy
-    rcases lt_trichotomy x y with h | h | h
-    · exact absurd he (ne_of_gt (key x hx.1 y hy.1 h))
-    · exact h
-    · exact absurd he (ne_of_lt (key y hy.1 x hx.1 h))
+  have key : StrictAntiOn (fun x => (S.filter (x < ·)).card) S := fun x _ y hy hxy =>
+    Finset.card_lt_card ⟨fun z hz => by
+      simp only [Finset.mem_filter] at hz ⊢; exact ⟨hz.1, hxy.trans hz.2⟩,
+      fun h => by simpa using h (Finset.mem_filter.mpr ⟨hy, hxy⟩)⟩
+  have hinj := key.injOn.mono (Finset.coe_subset.mpr (Finset.filter_subset (· < t) S))
   rw [← Finset.sum_image hinj]
   congr 1
   apply Finset.eq_of_subset_of_card_le
   · intro r hr
-    simp only [Finset.mem_image, Finset.mem_filter] at hr
-    obtain ⟨x, ⟨hxS, hxt⟩, rfl⟩ := hr
-    rw [Finset.mem_Ico]
-    constructor
-    · apply Finset.card_le_card
-      intro z; simp only [Finset.mem_filter]; exact fun ⟨h1, h2⟩ => ⟨h1, by lia⟩
-    · apply Finset.card_lt_card
-      rw [Finset.ssubset_iff_of_subset (Finset.filter_subset _ _)]
-      exact ⟨x, hxS, by simp⟩
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hr
+    obtain ⟨hxS, hxt⟩ := Finset.mem_filter.mp hx
+    refine Finset.mem_Ico.mpr ⟨Finset.card_le_card fun z hz => ?_,
+      Finset.card_lt_card (Finset.filter_ssubset.mpr ⟨x, hxS, lt_irrefl x⟩)⟩
+    simp only [Finset.mem_filter] at hz ⊢
+    exact ⟨hz.1, by lia⟩
   · rw [Finset.card_image_of_injOn hinj, Nat.card_Ico]
     have := Finset.card_filter_add_card_filter_not (s := S) (fun x => x < t)
-    have h2 : S.filter (fun x => ¬ x < t) = S.filter (t ≤ ·) := by
-      apply Finset.filter_congr; intro x _; lia
-    rw [h2] at this
+    simp only [not_lt] at this
     lia
 
 private lemma toFinset_erase_of_nodup {L : List ℕ} (hL : L.Nodup) (x : ℕ) :
