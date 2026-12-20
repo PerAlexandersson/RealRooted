@@ -37,37 +37,26 @@ private theorem barrier_le_of_nonneg {m : ℕ} {p : MvPolynomial (Fin m) ℝ}
     (i : Fin m) (hw : ∀ k, 0 ≤ w k) :
     barrier i p (z + w) ≤ barrier i p z := by
   classical
-  have haux : ∀ (s : Finset (Fin m)),
-      barrier i p (z + (∑ k ∈ s, w k • Function.update (0 : Fin m → ℝ) k 1)) ≤
+  have haux : ∀ (s : Finset (Fin m)) (z : Fin m → ℝ), AboveRoots p z →
+      barrier i p (z + ∑ k ∈ s, w k • Function.update (0 : Fin m → ℝ) k 1) ≤
         barrier i p z := by
     intro s
     induction s using Finset.induction_on with
     | empty => simp
     | @insert a s ha ih =>
-        have hs_nonneg : ∀ k, 0 ≤ ∑ j ∈ s, w j • Function.update
-            (0 : Fin m → ℝ) j 1 k := by
-          intro k
-          apply Finset.sum_nonneg
-          intro j hj
-          apply smul_nonneg (hw j)
-          by_cases hkj : k = j
-          · subst k
-            simp
-          · simp [Function.update, hkj]
-        have habove_s := aboveRoots_add_nonneg habove hs_nonneg
-        have hstep := barrierLine_le_of_nonneg hstable habove_s i a (hw a)
-        have hs_sum : (∑ k ∈ s, w k • Function.update (0 : Fin m → ℝ) k 1) =
-            fun i => ∑ k ∈ s, w k • Function.update (0 : Fin m → ℝ) k 1 i := by
-          funext k
-          simp only [Finset.sum_apply, Pi.smul_apply]
-        rw [hs_sum] at ih
-        rw [Finset.sum_insert ha, hs_sum]
-        simpa only [Finset.sum_apply, Pi.smul_apply, Pi.add_apply, add_assoc, add_comm,
-          add_left_comm] using hstep.trans ih
+      intro z hz
+      have hnn : ∀ k, 0 ≤ (w a • Function.update (0 : Fin m → ℝ) a 1) k := fun k => by
+        by_cases hk : k = a
+        · subst hk
+          simpa using hw k
+        · simp [Function.update, hk]
+      rw [Finset.sum_insert ha, ← add_assoc]
+      exact (ih _ (aboveRoots_add_nonneg hz hnn)).trans
+        (barrierLine_le_of_nonneg hstable hz i a (hw a))
   have hsum : (∑ k : Fin m, w k • Function.update (0 : Fin m → ℝ) k 1) = w := by
     funext k
     simp [Finset.sum_apply, Function.update_apply]
-  simpa only [hsum] using haux Finset.univ
+  simpa only [hsum] using haux Finset.univ z habove
 
 private theorem eval_derivative_coordinateRestriction_at {m : ℕ}
     (z : Fin m → ℝ) (i : Fin m) (p : MvPolynomial (Fin m) ℝ) (t : ℝ) :

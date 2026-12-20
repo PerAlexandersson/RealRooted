@@ -508,34 +508,22 @@ theorem derivative_sub_leadingCoeffRatio_interl_of_simple {p g : ℝ[X]}
     Interl
       (g.derivative - C (g.leadingCoeff / p.leadingCoeff) * p) g := by
   let beta : ℝ := g.leadingCoeff / p.leadingCoeff
-  let weight : ℝ → ℝ := fun r ↦
-    1 - beta * (p.eval r / g.derivative.eval r)
-  let l : List (ℝ × ℝ[X]) :=
-    g.roots.toFinset.toList.map fun r ↦ (weight r, g /ₘ (X - C r))
+  let weight : ℝ → ℝ := fun r ↦ 1 - beta * (p.eval r / g.derivative.eval r)
+  let l : List (ℝ × ℝ[X]) := g.roots.toFinset.toList.map fun r ↦ (weight r, g /ₘ (X - C r))
   have hweight : ∀ r ∈ g.roots.toFinset, 0 ≤ weight r := by
     simpa [weight, beta] using
       derivative_sub_ratio_root_weight_nonneg hpg hdeg hp_pos hg_pos hg_simple
   have hl_eq : weightedSum l = g.derivative - C beta * p := by
     simpa [l, weight, beta] using
       derivative_sub_ratio_eq_weighted_rootDeletionSum hpg hdeg hg_simple
-  by_cases hh0 : g.derivative - C beta * p = 0
-  · rw [hh0]
+  rw [← hl_eq]
+  by_cases hex : ∃ ap ∈ l, 0 < ap.1
+  · exact (weighted_rootDeletionSum_strictInterl
+      hpg.2.1.1 hpg.2.1.2 hg_pos weight hweight hex).toInterl
+  · rw [weightedSum_eq_zero_of_forall_coeff_zero l (List.forall_mem_map.2 fun r hr =>
+      le_antisymm (not_lt.mp fun h => hex ⟨_, List.mem_map_of_mem hr, h⟩)
+        (hweight r (Finset.mem_toList.mp hr)))]
     exact interl_zero_left _
-  · have hex : ∃ ap ∈ l, 0 < ap.1 := by
-      by_contra hnot
-      have hzero : ∀ ap ∈ l, ap.1 = 0 := by
-        intro ap hap
-        rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
-        exact le_antisymm (not_lt.mp fun hpos ↦ hnot ⟨_, hap, hpos⟩)
-          (hweight r (Finset.mem_toList.mp hr))
-      have : weightedSum l = 0 :=
-        weightedSum_eq_zero_of_forall_coeff_zero l hzero
-      exact hh0 (hl_eq.symm.trans this)
-    have hstrict : StrictInterl (weightedSum l) g :=
-      weighted_rootDeletionSum_strictInterl
-        hpg.2.1.1 hpg.2.1.2 hg_pos weight hweight hex
-    rw [hl_eq] at hstrict
-    exact hstrict.toInterl
 
 /-- The derivative-minus-interlacer polynomial has the expected degree and
 leading coefficient above the constant-left boundary. -/

@@ -176,34 +176,19 @@ theorem eval_neighbors_mul_neg_of_isSignedRemainderChain
   induction l generalizing i with
   | nil => simp at hi
   | cons p l ih =>
-      cases l with
-      | nil => simp at hi
-      | cons q l =>
-          cases l with
-          | nil => simp at hi
-          | cons r l =>
-              cases i with
-              | zero =>
-                  simp only [zero_add, List.getElem_cons_zero,
-                    List.getElem_cons_succ] at hzero ⊢
-                  rcases hrem.1 with ⟨s, hs⟩
-                  have hqr : NoCommonRoot q r :=
-                    List.IsChain.rel (List.IsChain.of_cons hcop)
-                  have hrne : r.eval x ≠ 0 := by
-                    intro hrzero
-                    exact hqr x ⟨by simpa [IsRoot] using hzero,
-                      by simpa [IsRoot] using hrzero⟩
-                  have hpval : p.eval x = -r.eval x := by
-                    rw [hs, eval_sub, eval_mul, hzero, mul_zero, zero_sub]
-                  rw [hpval]
-                  exact mul_ne_zero (neg_ne_zero.mpr hrne) hrne
-              | succ i =>
-                  have hi' : i + 2 < (q :: r :: l).length := by
-                    simpa [Nat.succ_eq_add_one, Nat.add_assoc] using hi
-                  have hzero' : (q :: r :: l)[i + 1].eval x = 0 := by
-                    simpa [Nat.succ_eq_add_one, Nat.add_assoc] using hzero
-                  simpa [Nat.succ_eq_add_one, Nat.add_assoc] using
-                    ih hrem.2 (List.IsChain.of_cons hcop) i hi' hzero'
+    rcases l with _ | ⟨q, _ | ⟨r, l⟩⟩
+    · simp at hi
+    · simp at hi
+    · cases i with
+      | zero =>
+        obtain ⟨⟨s, hs⟩, -⟩ := hrem
+        have hr : r.eval x ≠ 0 := fun h => hcop.of_cons.rel x ⟨hzero, h⟩
+        have hp : p.eval x = -r.eval x := by
+          rw [hs, eval_sub, eval_mul, show q.eval x = 0 from hzero, mul_zero, zero_sub]
+        change p.eval x * r.eval x ≠ 0
+        rw [hp]
+        exact mul_ne_zero (neg_ne_zero.mpr hr) hr
+      | succ i => exact ih hrem.2 hcop.of_cons i (by simpa using hi) hzero
 
 /-- At an interior zero, the left neighboring value is the negative of the
 right neighboring value. -/

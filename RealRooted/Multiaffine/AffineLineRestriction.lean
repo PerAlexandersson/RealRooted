@@ -118,33 +118,17 @@ theorem derivative_realAffineLineRestriction
   induction P using MvPolynomial.induction_on with
   | C r => simp [realAffineLineRestriction, directionalPDeriv]
   | add P Q hP hQ =>
-      unfold realAffineLineRestriction at hP hQ ⊢
-      unfold directionalPDeriv at hP hQ ⊢
-      rw [map_add, Polynomial.derivative_add, hP, hQ, map_sum]
-      simp only [map_add, map_mul, map_sum, mul_add,
-        Finset.sum_add_distrib]
+      unfold realAffineLineRestriction directionalPDeriv at hP hQ ⊢
+      simp only [map_add, hP, hQ, mul_add, Finset.sum_add_distrib]
   | mul_X P j hP =>
-      unfold realAffineLineRestriction at hP ⊢
-      unfold directionalPDeriv at hP ⊢
-      rw [map_mul, Polynomial.derivative_mul, hP, map_sum]
-      simp only [map_mul, map_add, MvPolynomial.pderiv_mul,
-        MvPolynomial.pderiv_X, Pi.single_apply, mul_add,
-        Finset.sum_add_distrib]
-      simp only [map_sum, map_mul, MvPolynomial.eval₂Hom_C,
-        MvPolynomial.eval₂Hom_X', Polynomial.derivative_add,
-        Polynomial.derivative_C, Polynomial.derivative_mul,
-        Polynomial.derivative_X, zero_mul, zero_add]
-      congr 1
-      · rw [Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro i hi
-        ring
-      · rw [Finset.sum_eq_single j]
-        · simp only [map_one, mul_one, ite_eq_left]
-          rw [mul_comm]
-        · intro i hi hij
-          simp [Ne.symm hij]
-        · simp
+      unfold realAffineLineRestriction directionalPDeriv at hP ⊢
+      simp only [map_mul, derivative_mul, hP, map_sum, MvPolynomial.pderiv_mul,
+        MvPolynomial.pderiv_X, map_add, mul_add, Finset.sum_add_distrib]
+      simp only [MvPolynomial.eval₂Hom_C, MvPolynomial.eval₂Hom_X', derivative_add, derivative_C,
+        derivative_mul, derivative_X, Pi.single_apply, Finset.sum_mul, mul_assoc, apply_ite,
+        map_one, map_zero, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
+        ite_true, zero_mul, zero_add]
+      ring
 
 /-- The Laguerre form of a finite directional derivative is the weighted sum
 of all Rayleigh differences. -/

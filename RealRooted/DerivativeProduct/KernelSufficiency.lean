@@ -105,38 +105,23 @@ theorem assocProduct_isRealRootedIn_univ {a : ℝ} (ha : 0 < a) {w : ℝ[X]} (hw
     (hA : 0 ≤ w.coeff 2) {f g : ℝ[X]} (hf : IsRealRootedIn {r | w.eval r ≤ 0} f)
     (hg : IsRealRootedIn univ g) :
     IsRealRootedIn univ (assocProduct a w f g) := by
+  have main : ∀ (c : ℝ) (γ : ℕ → ℝ), IsPFMultiplierSequence γ → (∀ n, 0 < γ n) → γ 0 = 1 →
+      0 ≤ c → assocCoeff a (w.coeff 2) = (fun k ↦ c ^ k * (γ k / (k.factorial : ℝ))) →
+      IsRealRootedIn univ (assocProduct a w f g) := fun c γ h1 h2 h3 hc hcoeff ↦ by
+    rw [assocProduct, hcoeff, ← derivProduct_C_mul_weight]
+    exact derivProduct_isRealRootedIn_univ h1 h2 h3 ((natDegree_C_mul_le _ _).trans hw)
+      (by simpa using mul_nonneg hc hA)
+      (hf.mono fun r hr ↦ by simpa using mul_nonpos_of_nonneg_of_nonpos hc hr) hg
   rcases hA.eq_or_lt with hA0 | hApos
-  · -- `A = 0`: the product is `derivProduct (C a * w)` with the coefficients `1 / k!`
-    have hcoeff : assocCoeff a (w.coeff 2) = fun k ↦ a ^ k * ((1 : ℝ) / (k.factorial : ℝ)) := by
-      funext k
-      simp [assocCoeff, ← hA0, div_eq_mul_inv]
-    rw [assocProduct, hcoeff, ← derivProduct_C_mul_weight]
-    refine derivProduct_isRealRootedIn_univ (γ := fun _ ↦ 1) isPFMultiplierSequence_one_sequence
-      (fun _ ↦ one_pos) rfl ((natDegree_C_mul_le _ _).trans hw)
-      (by rw [coeff_C_mul, ← hA0, mul_zero]) ?_ hg
-    refine hf.mono fun r hr ↦ ?_
-    simp only [mem_ofPred_eq, eval_mul, eval_C] at hr ⊢
-    exact mul_nonpos_of_nonneg_of_nonpos ha.le hr
-  · -- `A > 0`: the product is `derivProduct (A⁻¹ • w)` with the coefficients `1 / (k! * (β)_k)`
-    have hAne : w.coeff 2 ≠ 0 := hApos.ne'
-    have hβ : 0 < (a * w.coeff 2)⁻¹ := inv_pos.mpr (mul_pos ha hApos)
-    have hcoeff : assocCoeff a (w.coeff 2) = fun k ↦ (w.coeff 2)⁻¹ ^ k *
-        (((ascPochhammer ℝ k).eval (a * w.coeff 2)⁻¹)⁻¹ / (k.factorial : ℝ)) := by
-      funext k
-      have h1 := pow_mul_assocCoeff a (w.coeff 2) k
-      rw [assocCoeff_one_eq_betaCoeff (mul_pos ha hApos), betaCoeff] at h1
-      have hk : w.coeff 2 ^ k ≠ 0 := pow_ne_zero _ hAne
-      have h2 : assocCoeff a (w.coeff 2) k =
-          (w.coeff 2 ^ k)⁻¹ * (w.coeff 2 ^ k * assocCoeff a (w.coeff 2) k) := by field_simp
-      rw [h2, h1, inv_pow, one_div, mul_inv, div_eq_mul_inv, mul_comm ((k.factorial : ℝ)⁻¹)]
-    rw [assocProduct, hcoeff, ← derivProduct_C_mul_weight]
-    refine derivProduct_isRealRootedIn_univ (isPFMultiplierSequence_inv_ascPochhammer hβ)
-      (fun n ↦ inv_pos.mpr (ascPochhammer_pos n _ hβ)) (by simp)
-      ((natDegree_C_mul_le _ _).trans hw)
-      (by rw [coeff_C_mul, inv_mul_cancel₀ hAne]; exact zero_le_one) ?_ hg
-    refine hf.mono fun r hr ↦ ?_
-    simp only [mem_ofPred_eq, eval_mul, eval_C] at hr ⊢
-    exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr hApos.le) hr
+  · exact main a (fun _ ↦ 1) isPFMultiplierSequence_one_sequence (fun _ ↦ one_pos) rfl ha.le
+      (funext fun k ↦ by simp [assocCoeff, ← hA0, div_eq_mul_inv])
+  · have hβ : 0 < (a * w.coeff 2)⁻¹ := inv_pos.mpr (mul_pos ha hApos)
+    exact main _ _ (isPFMultiplierSequence_inv_ascPochhammer hβ)
+      (fun n ↦ inv_pos.mpr (ascPochhammer_pos n _ hβ)) (by simp) (inv_nonneg.mpr hApos.le)
+      (funext fun k ↦ by
+        rw [inv_pow, eq_inv_mul_iff_mul_eq₀ (pow_ne_zero _ hApos.ne'), pow_mul_assocCoeff,
+          assocCoeff_one_eq_betaCoeff (mul_pos ha hApos), betaCoeff]
+        ring)
 
 
 end

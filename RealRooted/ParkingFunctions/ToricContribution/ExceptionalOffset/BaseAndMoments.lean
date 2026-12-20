@@ -648,33 +648,18 @@ theorem exceptionalEulerInverse_eval_one_eq_endpointProduct
         (∏ j ∈ Finset.range m,
           (γ - ((ε : ℝ) + 1 / 2 + j))) /
         realRisingFactorial (γ + 1) m := by
-  let c : ℝ := ε + 1 / 2
-  have hc : 0 < c := by
-    dsimp only [c]
-    positivity
-  have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hγpos : 0 < γ := by
-    dsimp only [c] at hc
+    have h1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    have h2 : (0 : ℝ) ≤ ε := ε.cast_nonneg
     linarith
-  have hden : ∀ k ∈ Finset.range (m + 1), γ + k ≠ 0 := by
-    intro k hk
-    positivity
-  have hmul := exceptionalEulerInverse_eval_one_mul_endpointDenominator
-    m ε hden
-  rw [exceptionalEndpointDenominator_eval,
-    exceptionalEndpointNumerator_eq_closed,
-    exceptionalEndpointClosedNumerator_eval] at hmul
-  have hdenProduct :
-      ∏ k ∈ Finset.range (m + 1), (γ + (k : ℝ)) =
-        γ * realRisingFactorial (γ + 1) m := by
-    rw [prod_range_add_eq_realRisingFactorial,
-      realRisingFactorial_succ_left]
-  have hrf : 0 < realRisingFactorial (γ + 1) m :=
-    realRisingFactorial_pos m (by linarith)
-  rw [hdenProduct] at hmul
-  apply (eq_div_iff hrf.ne').2
-  apply (mul_left_cancel₀ hγpos.ne')
-  linarith [hmul]
+  have hmul := exceptionalEulerInverse_eval_one_mul_endpointDenominator m ε
+    (fun k _ => by positivity : ∀ k ∈ Finset.range (m + 1), γ + k ≠ 0)
+  rw [exceptionalEndpointDenominator_eval, exceptionalEndpointNumerator_eq_closed,
+    exceptionalEndpointClosedNumerator_eval, prod_range_add_eq_realRisingFactorial,
+    realRisingFactorial_succ_left] at hmul
+  have hrf : 0 < realRisingFactorial (γ + 1) m := realRisingFactorial_pos m (by linarith)
+  rw [eq_div_iff hrf.ne']
+  exact mul_left_cancel₀ hγpos.ne' (by linarith [hmul])
 
 /-- The exceptional endpoint has the parity sign prescribed by the signed
 moment route. -/
