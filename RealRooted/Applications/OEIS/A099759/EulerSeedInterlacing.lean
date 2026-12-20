@@ -102,36 +102,22 @@ theorem interiorRow_seed_interlacing :
       (∀ r, (interiorRow 9).IsRoot r → r < 0) := by
   obtain ⟨hAd, hBd, -, -⟩ := seed_degrees
   obtain ⟨hAp, hBp, -, -⟩ := seed_leading_signs
-  have hpair := seed_cubic_interlacing
-  have hAnn : HasNonnegCoeffs seedA := by
-    apply hasNonnegCoeffs_of_forall_coeff_pos
-    intro k hk
-    rw [hAd] at hk
-    interval_cases k <;> norm_num [seedA, coeff_add, coeff_C_mul, coeff_X, coeff_X_pow]
-  have hBnn : HasNonnegCoeffs seedB := by
-    apply hasNonnegCoeffs_of_forall_coeff_pos
-    intro k hk
-    rw [hBd] at hk
-    interval_cases k <;> norm_num [seedB, coeff_add, coeff_C_mul, coeff_X, coeff_X_pow]
-  have hAneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hAnn
-    (by norm_num [seedA, coeff_add, coeff_C_mul, coeff_X, coeff_X_pow])
-  have hBneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hBnn
-    (by norm_num [seedB, coeff_add, coeff_C_mul, coeff_X, coeff_X_pow])
-  have hfa : gammaTransform 6 seedA = interiorRow 8 := by
-    rw [interiorRow_eight]
-    norm_num [gammaTransform, gammaBasisTerm, seedA, Finset.sum_range_succ,
-      coeff_add, coeff_C_mul, coeff_C, coeff_X, coeff_X_pow, coeff_natCast_ite, map_ofNat]
-    ring
-  have hfb : gammaTransform 7 seedB = interiorRow 9 := by
-    rw [interiorRow_nine]
-    norm_num [gammaTransform, gammaBasisTerm, seedB, Finset.sum_range_succ,
-      coeff_add, coeff_C_mul, coeff_C, coeff_X, coeff_X_pow, coeff_natCast_ite, map_ofNat]
-    ring
+  have hneg (p : ℝ[X]) (hp : p.natDegree = 3) (h : ∀ k ≤ 3, 0 < p.coeff k) :
+      ∀ r ∈ p.roots, r < 0 :=
+    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+      (hasNonnegCoeffs_of_forall_coeff_pos fun k hk => h k (hp ▸ hk)) (h 0 (by lia)).ne'
+  have hf : gammaTransform 6 seedA = interiorRow 8 ∧ gammaTransform 7 seedB = interiorRow 9 := by
+    rw [interiorRow_eight, interiorRow_nine]
+    constructor <;> norm_num [gammaTransform, gammaBasisTerm, seedA, seedB, Finset.sum_range_succ,
+      coeff_add, coeff_C_mul, coeff_C, coeff_X, coeff_X_pow, coeff_natCast_ite, map_ofNat] <;> ring
+  have hc : ∀ k ≤ 3, 0 < seedA.coeff k ∧ 0 < seedB.coeff k := fun k hk => by
+    interval_cases k <;> norm_num [seedA, seedB, coeff_add, coeff_C_mul, coeff_X, coeff_X_pow]
   have hlift := GammaTransform.strictInterl_succ_of_no_common
     (n := 7) (A := seedA) (B := seedB) (by decide)
-    (by norm_num only [hAd]) (by norm_num only [hBd]) hAp hBp hAneg hBneg
-    hpair.1 (fun r hr => hpair.2.not_isRoot_right hr.1 hr.2)
-  rw [hfa, hfb] at hlift
+    (by norm_num only [hAd]) (by norm_num only [hBd]) hAp hBp
+    (hneg _ hAd fun k hk => (hc k hk).1) (hneg _ hBd fun k hk => (hc k hk).2)
+    seed_cubic_interlacing.1 (fun r hr => seed_cubic_interlacing.2.not_isRoot_right hr.1 hr.2)
+  rw [hf.1, hf.2] at hlift
   obtain ⟨-, -, -, -, hnegA, hnegB, hi, hno⟩ := hlift
   exact ⟨hi, isCoprime_of_no_common_real_root_of_isRealRooted hi.1.1 hi.1.2 hno,
     fun r hr => hnegA r ((mem_roots hi.1.1).mpr hr),

@@ -68,45 +68,19 @@ theorem HasOnlyNonnegRoots.mvRealStable_xyLift {p : ℝ[X]}
 The nonzero hypothesis excludes the identically zero lift. -/
 theorem hasOnlyNonnegRoots_iff_mvRealStable_xyLift {p : ℝ[X]} (hpne : p ≠ 0) :
     HasOnlyNonnegRoots p ↔ MvRealStable (xyLift p) := by
-  refine ⟨fun hp => hp.mvRealStable_xyLift hpne, ?_⟩
-  intro hstable
-  have hroot_nonneg_real {z : ℂ}
-      (hzroot : (p.map Complex.ofRealHom).IsRoot z) :
-      ∃ r : ℝ, 0 ≤ r ∧ z = r := by
-    by_contra houtside
-    have hzoutside : ∀ r : ℝ, 0 ≤ r → z ≠ r :=
-      fun r hr hzr => houtside ⟨r, hr, hzr⟩
-    obtain ⟨x, y, hx, hy, hxy⟩ := exists_upperHalfPlane_mul_eq hzoutside
-    have hnonzero := hstable ![x, y] (by
-      intro i
-      fin_cases i
-      · simpa using hx
-      · simpa using hy)
-    rw [eval_complexifyMv_xyLift] at hnonzero
-    have harg : ![x, y] 0 * ![x, y] 1 = z := by simpa using hxy
-    rw [harg] at hnonzero
-    exact hnonzero hzroot
-  have hsplitsComplex : (p.map Complex.ofRealHom).Splits := IsAlgClosed.splits _
-  have hsplits : p.Splits :=
-    Polynomial.Splits.of_splits_map Complex.ofRealHom hsplitsComplex (by
-      intro z hzmem
-      have hzroot : (p.map Complex.ofRealHom).IsRoot z :=
-        (Polynomial.mem_roots (Polynomial.map_ne_zero hpne)).mp hzmem
-      obtain ⟨r, -, hzr⟩ := hroot_nonneg_real hzroot
-      exact ⟨r, hzr.symm⟩)
-  refine Or.inr ⟨hsplits, ?_⟩
-  intro r hrmem
-  have hrroot : p.IsRoot r := (Polynomial.mem_roots hpne).mp hrmem
-  have hmappedRoot : (p.map Complex.ofRealHom).IsRoot (r : ℂ) := by
-    rw [Polynomial.IsRoot, Polynomial.eval_map]
-    change p.eval₂ Complex.ofRealHom (Complex.ofRealHom r) = 0
-    rw [Polynomial.eval₂_hom, hrroot]
-    simp
-  obtain ⟨s, hs, hrs⟩ := hroot_nonneg_real hmappedRoot
-  have : r = s := by
-    have := congrArg Complex.re hrs
-    simpa using this
-  simpa [this] using hs
+  refine ⟨fun hp => hp.mvRealStable_xyLift hpne, fun hstable => ?_⟩
+  have hroot {z : ℂ} (hz : (p.map Complex.ofRealHom).IsRoot z) : ∃ r : ℝ, 0 ≤ r ∧ z = r := by
+    by_contra h
+    obtain ⟨x, y, hx, hy, hxy⟩ := exists_upperHalfPlane_mul_eq fun r hr hzr => h ⟨r, hr, hzr⟩
+    have := hstable ![x, y] (Fin.forall_fin_two.2 ⟨hx, hy⟩)
+    rw [eval_complexifyMv_xyLift] at this
+    exact this (hxy ▸ hz)
+  refine Or.inr ⟨Polynomial.Splits.of_splits_map Complex.ofRealHom (IsAlgClosed.splits _)
+    fun z hz => ?_, fun r hr => ?_⟩
+  · obtain ⟨r, -, rfl⟩ := hroot ((mem_roots (map_ne_zero hpne)).mp hz)
+    exact ⟨r, rfl⟩
+  · obtain ⟨s, hs, hrs⟩ := hroot (((mem_roots hpne).mp hr).map (f := Complex.ofRealHom))
+    exact Complex.ofReal_injective hrs ▸ hs
 
 theorem IsPFPolynomial.hasOnlyNonposRoots {p : ℝ[X]}
     (hp : IsPFPolynomial p) :
