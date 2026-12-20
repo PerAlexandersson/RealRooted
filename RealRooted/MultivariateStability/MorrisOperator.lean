@@ -330,41 +330,17 @@ equivalent sum over all ordered pairs. -/
 theorem morrisB_eq_morrisBOrdered_of_isSymmetric
     {q : ℕ} {P : MvPolynomial (Fin q) R} (hP : P.IsSymmetric) :
     morrisB q P = morrisBOrdered q P := by
-  rw [morrisB_apply, morrisBOrdered_apply]
-  have hsplit :
-      (∑ i, ∑ j, if hij : i ≠ j then
-        squaredPDerivDividedDifference i j hij P else 0) =
-        (∑ i, ∑ j, if hij : i < j then
-          squaredPDerivDividedDifference i j hij.ne P else 0) +
-        ∑ i, ∑ j, if hji : j < i then
-          squaredPDerivDividedDifference i j hji.ne.symm P else 0 := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases hne : i ≠ j
-    · rcases lt_or_gt_of_ne hne with hij | hji
-      · rw [dite_eq_left hne, dite_eq_left hij,
-          dite_eq_right (not_lt_of_ge (le_of_lt hij)), add_zero]
-      · rw [dite_eq_left hne,
-          dite_eq_right (not_lt_of_ge (le_of_lt hji)), dite_eq_left hji,
-          zero_add]
-    · have hij : i = j := not_ne_iff.mp hne
-      subst j
-      rw [dite_eq_right (not_ne_iff.mpr rfl), dite_eq_right (lt_irrefl i),
-        zero_add]
-  have hreverse :
-      (∑ i, ∑ j, if hji : j < i then
-        squaredPDerivDividedDifference i j hji.ne.symm P else 0) =
-        ∑ i, ∑ j, if hij : i < j then
-          squaredPDerivDividedDifference i j hij.ne P else 0 := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    refine Finset.sum_congr rfl fun j _ => ?_
-    split_ifs with hij
-    · exact (squaredPDerivDividedDifference_comm_of_isSymmetric hP i j hij.ne).symm
-    · rfl
-  rw [hsplit, hreverse, two_smul]
+  rw [morrisB_apply, morrisBOrdered_apply, two_smul]
+  have hpt (i j : Fin q) : (if hij : i ≠ j then squaredPDerivDividedDifference i j hij P else 0) =
+      (if hij : i < j then squaredPDerivDividedDifference i j hij.ne P else 0) +
+        if hji : j < i then squaredPDerivDividedDifference j i hji.ne P else 0 := by
+    rcases lt_trichotomy i j with h | rfl | h
+    · simp [h, h.ne, h.not_gt]
+    · simp
+    · simp [h, h.ne', h.not_gt, squaredPDerivDividedDifference_comm_of_isSymmetric hP i j h.ne']
+  simp_rw [hpt, Finset.sum_add_distrib]
+  congr 1
+  exact Finset.sum_comm
 
 /-- The ordered-pair form of `B_q` maps symmetric polynomials to symmetric
 polynomials. -/

@@ -161,39 +161,14 @@ private theorem norm_le_shift_majorant
     let B : ℝ := 1 + ‖W‖ / W.im + 1 / W.im
     ‖z‖ ≤ B * ‖z + W‖ ∧ 1 ≤ B * ‖z + W‖ := by
   dsimp only
-  have hshift : W.im ≤ ‖z + W‖ := by
-    have him : W.im ≤ (z + W).im := by
-      simp only [Complex.add_im]
-      linarith
-    exact him.trans (Complex.im_le_norm (z + W))
-  have hinv : 1 ≤ W.im⁻¹ * ‖z + W‖ := by
-    rw [inv_mul_eq_div]
-    exact (le_div_iff₀ hW).2 (by simpa using hshift)
-  have hWnorm : ‖W‖ ≤ (‖W‖ / W.im) * ‖z + W‖ := by
-    calc
-      ‖W‖ = ‖W‖ * 1 := by ring
-      _ ≤ ‖W‖ * (W.im⁻¹ * ‖z + W‖) := by gcongr
-      _ = (‖W‖ / W.im) * ‖z + W‖ := by
-        rw [div_eq_mul_inv]
-        ring
-  have hztri : ‖z‖ ≤ ‖z + W‖ + ‖W‖ := by
-    have hzsub : z = (z + W) - W := by ring
-    calc
-      ‖z‖ = ‖(z + W) - W‖ := congrArg norm hzsub
-      _ ≤ ‖z + W‖ + ‖W‖ := norm_sub_le (z + W) W
-  constructor
-  · calc
-      ‖z‖ ≤ ‖z + W‖ + ‖W‖ := hztri
-      _ ≤ (1 + ‖W‖ / W.im + 1 / W.im) * ‖z + W‖ := by
-        rw [add_mul, add_mul, one_mul]
-        have hlast : 0 ≤ (1 / W.im) * ‖z + W‖ := by positivity
-        linarith
-  · calc
-      1 ≤ W.im⁻¹ * ‖z + W‖ := hinv
-      _ ≤ (1 + ‖W‖ / W.im + 1 / W.im) * ‖z + W‖ := by
-        rw [add_mul, add_mul, one_mul, one_div]
-        have hnormterm : 0 ≤ (‖W‖ / W.im) * ‖z + W‖ := by positivity
-        linarith
+  have h1 : W.im ≤ ‖z + W‖ := (le_add_of_nonneg_left hz).trans (Complex.im_le_norm (z + W))
+  have h2 : 1 ≤ ‖z + W‖ / W.im := (one_le_div hW).2 h1
+  have h3 : ‖z‖ ≤ ‖z + W‖ + ‖W‖ := by simpa using norm_sub_le (z + W) W
+  have h4 := le_mul_of_one_le_right (norm_nonneg W) h2
+  have h5 : (1 + ‖W‖ / W.im + 1 / W.im) * ‖z + W‖ =
+      ‖z + W‖ + ‖W‖ * (‖z + W‖ / W.im) + ‖z + W‖ / W.im := by ring
+  have h6 := norm_nonneg (z + W)
+  constructor <;> linarith [norm_nonneg W]
 
 /-- Coordinatewise majorization, raised to the ambient degree-box exponent. -/
 private theorem norm_pow_le_shift_majorant_pow

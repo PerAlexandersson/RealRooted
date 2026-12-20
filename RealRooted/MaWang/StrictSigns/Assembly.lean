@@ -74,32 +74,20 @@ theorem interlaces_of_consecutive_signs_of_natDegree_lt
     Interlaces F f := by
   let rs := f.roots.sort (· ≤ ·)
   have hrs_eq : (↑rs : Multiset ℝ) = f.roots := Multiset.sort_eq ..
-  have hrs_sorted : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
   obtain ⟨us, hus_len, hus_int, hus_roots, hus_pw⟩ :=
     exists_roots_strictly_interlacing_of_consecutive_signs
-      (F := F) hrs_sorted (by grind)
+      (F := F) (Multiset.pairwise_sort f.roots (· ≤ ·)) (by grind)
   have hrs_len : rs.length = f.natDegree := by
-    rw [show rs = f.roots.sort (· ≤ ·) by lia, Multiset.length_sort,
-      Polynomial.splits_iff_card_roots.mp hf_splits]
+    rw [← splits_iff_card_roots.mp hf_splits, ← hrs_eq, Multiset.coe_card]
   have hus_sub : (↑us : Multiset ℝ) ≤ F.roots := by
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hus_pw.imp ne_of_lt))]
-    intro x hx
-    simp_all
-  have hus_card_le : us.length ≤ F.natDegree := by
-    calc
-      us.length = (↑us : Multiset ℝ).card := (Multiset.coe_card _).symm
-      _ ≤ F.roots.card := Multiset.card_le_card hus_sub
-      _ ≤ F.natDegree := card_roots' F
-  have hdeg : F.natDegree + 1 = f.natDegree := by lia
-  have hus_len_deg : us.length = F.natDegree := by lia
-  have hus_eq : (↑us : Multiset ℝ) = F.roots := by
-    apply Multiset.eq_of_le_of_card_le hus_sub
-    simpa [Multiset.coe_card, hus_len_deg] using card_roots' F
-  have hF : F ≠ 0 ∧ F.Splits :=
-    ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr (by rw [← hus_eq, Multiset.coe_card, hus_len_deg])⟩
-  exact
-    ⟨⟨hf_ne, hf_splits⟩, hF, hdeg, rs, us, hrs_sorted,
-      hus_pw.imp le_of_lt, hrs_eq, hus_eq, hus_int⟩
+    exact fun x hx => by simp_all
+  have hle : us.length ≤ F.roots.card := by simpa using Multiset.card_le_card hus_sub
+  have hF := card_roots' F
+  exact ⟨⟨hf_ne, hf_splits⟩,
+    ⟨hF_ne, splits_iff_card_roots.mpr (le_antisymm hF (by lia))⟩, by lia, rs, us,
+    Multiset.pairwise_sort f.roots (· ≤ ·), hus_pw.imp le_of_lt, hrs_eq,
+    Multiset.eq_of_le_of_card_le hus_sub (by simp only [Multiset.coe_card]; lia), hus_int⟩
 
 /-- A lower-degree polynomial which has the derivative's strict sign at every
 root is a strict interlacer.  The degree inequality and strict signs already
