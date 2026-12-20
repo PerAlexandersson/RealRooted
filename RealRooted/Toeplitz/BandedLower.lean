@@ -224,33 +224,21 @@ theorem isLimitOfZeros_bandedSymbol_of_modulus_tie {r s : ℕ} (Q : ℂ[X])
     (htie : ‖w ⟨r - 1, by lia⟩‖ = ‖w ⟨r, by lia⟩‖) :
     Complex.IsLimitOfZeros
       (fun n t => (laurentSection (bandedSymbol Q r) n).charpoly.eval t) t₀ := by
-  have hwroot (i : Fin (r + s)) : Q.eval (w i) = t₀ * w i ^ r :=
-    eval_banded_root_of_factorization Q t₀ Q.leadingCoeff w hf i
-  have hwn (i : Fin (r + s)) : w i ≠ 0 :=
-    banded_root_ne_zero_of_eval Q hr.ne' hQ (hwroot i)
+  have hwn (i : Fin (r + s)) : w i ≠ 0 := banded_root_ne_zero_of_eval Q hr.ne' hQ
+    (eval_banded_root_of_factorization Q t₀ Q.leadingCoeff w hf i)
   let α (i : Fin (r + s)) := -(w i)⁻¹
   have hαn (i : Fin (r + s)) : α i ≠ 0 := neg_ne_zero.mpr (inv_ne_zero (hwn i))
-  have hαm : Antitone fun i => ‖α i‖ := by
-    intro i j hij
-    simp only [α, norm_neg, norm_inv]
-    exact inv_anti₀ (norm_pos_iff.mpr (hwn i)) (hmono hij)
-  have htie' : ‖α ⟨r - 1, by lia⟩‖ = ‖α ⟨r, by lia⟩‖ := by simp only [α, norm_neg, norm_inv, htie]
-  obtain ⟨J, hJ, hJI, hprod⟩ :=
-    (exists_dominant_subset_tie_iff hr hs α hαm hαn).mpr htie'
-  have hdomJ : ∀ K : Finset (Fin (r + s)), K ⊆ univ → K.card = J.card →
-      ‖∏ i ∈ K, α i‖ ≤ ‖∏ i ∈ J, α i‖ := by
-    intro K _ hK
-    rw [hprod]
-    exact norm_prod_le_largestRootSubset α hαm (hK.trans hJ)
-  have hsepJ := (dominant_subset_prod_iff α (subset_univ J) (fun i _ => hαn i)).mp hdomJ
-  apply isLimitOfZeros_bandedSymbol_of_simple_roots Q hN hr (by lia) hQ hprim t₀ w hinj hf
+  have hαm : Antitone fun i => ‖α i‖ := fun i j hij => by
+    simpa only [α, norm_neg, norm_inv] using inv_anti₀ (norm_pos_iff.mpr (hwn i)) (hmono hij)
+  obtain ⟨J, hJ, hJI, hprod⟩ := (exists_dominant_subset_tie_iff hr hs α hαm hαn).mpr
+    (by simp only [α, norm_neg, norm_inv, htie])
+  have hsepJ := (dominant_subset_prod_iff α (subset_univ J) fun i _ => hαn i).mp
+    fun K _ hK => by rw [hprod]; exact norm_prod_le_largestRootSubset α hαm (hK.trans hJ)
+  refine isLimitOfZeros_bandedSymbol_of_simple_roots Q hN hr (by lia) hQ hprim t₀ w hinj hf
     (largestRootSubset r s) J (card_largestRootSubset r s) hJ hJI.symm
-  · intro i hi j hj
-    rw [mem_largestRootSubset] at hi hj
-    exact hmono (by change i.val ≤ j.val; lia)
-  · intro i hi j hj
-    have he := hsepJ i hi j (mem_univ j) hj
-    simp only [α, norm_neg, norm_inv] at he
-    exact (inv_le_inv₀ (norm_pos_iff.mpr (hwn j)) (norm_pos_iff.mpr (hwn i))).mp he
+    (fun i hi j hj => hmono (Fin.le_iff_val_le_val.2 (by
+      simp only [mem_largestRootSubset] at hi hj; lia))) fun i hi j hj => ?_
+  simpa only [α, norm_neg, norm_inv, inv_le_inv₀ (norm_pos_iff.mpr (hwn j))
+    (norm_pos_iff.mpr (hwn i))] using hsepJ i hi j (mem_univ j) hj
 
 end RealRooted.Toeplitz

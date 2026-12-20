@@ -273,36 +273,19 @@ private theorem integral_Ioi_finsetPolynomial
     (∫ x in Ioi (1 : ℝ),
         (∑ j ∈ Finset.range M, b j * x ^ j) * x ^ (c - γ - 1)) =
       ∑ j ∈ Finset.range M, b j / (γ - c - j) := by
-  have hexponent : ∀ j ∈ Finset.range M,
-      c - γ - 1 + (j : ℝ) < -1 := by
-    intro j hj
-    have hjγ := h j hj
-    linarith
-  have hintegrable : ∀ j ∈ Finset.range M,
-      IntegrableOn
-        (fun x : ℝ => b j * x ^ (c - γ - 1 + (j : ℝ)))
-        (Ioi 1) volume :=
-    fun j hj => (integrableOn_Ioi_rpow_of_lt
-      (hexponent j hj) one_pos).const_mul _
-  have hintegral :
-      (∫ x in Ioi (1 : ℝ),
-          (∑ j ∈ Finset.range M, b j * x ^ j) * x ^ (c - γ - 1)) =
-        ∫ x in Ioi (1 : ℝ), ∑ j ∈ Finset.range M,
-          b j * x ^ (c - γ - 1 + (j : ℝ)) := by
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro x hx
-    have hxpos : 0 < x := lt_trans one_pos hx
+  have hexp : ∀ j ∈ Finset.range M, c - γ - 1 + (j : ℝ) < -1 := fun j hj => by
+    linarith [h j hj]
+  have hint : ∀ x ∈ Ioi (1 : ℝ), (∑ j ∈ Finset.range M, b j * x ^ j) * x ^ (c - γ - 1) =
+      ∑ j ∈ Finset.range M, b j * x ^ (c - γ - 1 + (j : ℝ)) := fun x hx => by
     simp only [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [Real.rpow_add hxpos, Real.rpow_natCast]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Real.rpow_add (one_pos.trans hx), Real.rpow_natCast]
     ring
-  rw [hintegral, integral_finsetSum _ hintegrable]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [integral_const_mul,
-    integral_Ioi_rpow_of_lt (hexponent j hj) one_pos, Real.one_rpow]
-  rw [show c - γ - 1 + (j : ℝ) + 1 = -(γ - c - j) by ring]
+  rw [setIntegral_congr_fun measurableSet_Ioi hint, integral_finsetSum _ fun j hj =>
+    (integrableOn_Ioi_rpow_of_lt (hexp j hj) one_pos).const_mul _]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [integral_const_mul, integral_Ioi_rpow_of_lt (hexp j hj) one_pos, Real.one_rpow,
+    show c - γ - 1 + (j : ℝ) + 1 = -(γ - c - j) by ring]
   field_simp [show γ - c - (j : ℝ) ≠ 0 by linarith [h j hj]]
 
 /-- The exterior coefficient functional is integration on `(1, ∞)` against

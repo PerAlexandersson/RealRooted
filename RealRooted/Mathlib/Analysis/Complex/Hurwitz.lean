@@ -638,32 +638,16 @@ theorem isLimitOfZeros_finset_two_dominant {κ : Type*}
     (hnconst : ¬∀ᶠ z in 𝓝 z₀, β i z / β j z = β i z₀ / β j z₀) :
     IsLimitOfZeros (fun n z => ∑ k ∈ s, α k z * β k z ^ n) z₀ := by
   classical
-  let t := (s.erase i).erase j
   have hj' : j ∈ s.erase i := Finset.mem_erase.mpr ⟨hij.symm, hj⟩
-  have htail : IsLimitOfZeros (fun n z =>
-      α i z * β i z ^ n + α j z * β j z ^ n +
-        ∑ k ∈ t, α k z * β k z ^ n) z₀ := by
-    exact isLimitOfZeros_two_dominant_with_tail t α β i j
-      (hα i hi) (hα j hj) (hβ i hi) (hβ j hj)
-      (fun k hk => hα k (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hk)))
-      (fun k hk => hβ k (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hk)))
-      hαi0 hαj0 hβj0 heq (fun k hk => by
-        have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
-        have hki : k ≠ i := (Finset.mem_erase.mp
-          (Finset.mem_erase.mp hk).2).1
-        exact hsmall k (Finset.mem_of_mem_erase
-          (Finset.mem_of_mem_erase hk)) hki hkj) hnconst
-  have hfun : (fun n z =>
-      α i z * β i z ^ n + α j z * β j z ^ n +
-        ∑ k ∈ t, α k z * β k z ^ n) =
-      (fun n z => ∑ k ∈ s, α k z * β k z ^ n) := by
-    ext n z
-    have hsum1 := Finset.sum_erase_add s (fun k => α k z * β k z ^ n) hi
-    have hsum2 := Finset.sum_erase_add (s.erase i)
-      (fun k => α k z * β k z ^ n) hj'
-    dsimp [t] at hsum2 ⊢
-    linear_combination hsum1 + hsum2
-  rwa [hfun] at htail
+  have hsub : (s.erase i).erase j ⊆ s := (Finset.erase_subset _ _).trans (Finset.erase_subset _ _)
+  convert isLimitOfZeros_two_dominant_with_tail ((s.erase i).erase j) α β i j
+    (hα i hi) (hα j hj) (hβ i hi) (hβ j hj) (fun k hk => hα k (hsub hk))
+    (fun k hk => hβ k (hsub hk)) hαi0 hαj0 hβj0 heq
+    (fun k hk => hsmall k (hsub hk) (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hk))
+      (Finset.ne_of_mem_erase hk)) hnconst using 2
+  ext z
+  rw [← Finset.sum_erase_add s _ hi, ← Finset.sum_erase_add _ _ hj']
+  ring
 
 private theorem exists_nearby_unit_complex_ne {ω : ℂ} (hω : ‖ω‖ = 1)
     {ε : ℝ} (hε : 0 < ε) :
