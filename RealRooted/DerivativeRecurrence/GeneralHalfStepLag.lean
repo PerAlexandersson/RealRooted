@@ -310,45 +310,32 @@ private theorem strictInterl_constants {d e : ℝ} (hd : d ≠ 0) (he : e ≠ 0)
 /-- The first inclusive half-step window interlaces for arbitrary positive seed constants. -/
 theorem halfStepWindow_zero (h : GeneralHalfStepRows P k a b s r c) :
     HalfStepWindow (operatorHalfStepSeq (affineEulerOperator a b) P) k 0 := by
-  let H := operatorHalfStepSeq (affineEulerOperator a b) P
   have hk := h.k_ne_zero
   obtain ⟨u, hu, hequ⟩ := h.exists_pos_constant (i := 2 * k - 1) (by lia)
   obtain ⟨v, hv, heqv⟩ := h.exists_pos_constant (i := 0) (by lia)
-  have heq : H (2 * k) = C (r 0) * C u + C (c 0) * X * C v := by
-    change operatorHalfStepSeq (affineEulerOperator a b) P (2 * k) = _
+  have heq : operatorHalfStepSeq (affineEulerOperator a b) P (2 * k) =
+      C (r 0) * C u + C (c 0) * X * C v := by
     rw [operatorHalfStepSeq_two_mul, ← zero_add k, h.step 0, zero_add]
-    have hequ' : affineEulerOperator a b (P (k - 1)) = C u := by
-      have he := hequ
-      rw [show 2 * k - 1 = 2 * (k - 1) + 1 by lia,
-        operatorHalfStepSeq_two_mul_add_one] at he
-      exact he
-    rw [hequ', ← operatorHalfStepSeq_two_mul (affineEulerOperator a b) P 0, heqv]
-  have hedge (d : ℝ) (hd : 0 < d) : StrictInterl (C d) (H (2 * k)) := by
+    rw [show 2 * k - 1 = 2 * (k - 1) + 1 by lia, operatorHalfStepSeq_two_mul_add_one] at hequ
+    rw [hequ, ← operatorHalfStepSeq_two_mul (affineEulerOperator a b) P 0, heqv]
+  have hCp {x : ℝ} (hx : 0 < x) : HasPosLeadingCoeff (C x) := by
+    simpa only [HasPosLeadingCoeff, leadingCoeff_C] using hx
+  have hedge (d : ℝ) (hd : 0 < d) : StrictInterl (C d)
+      (operatorHalfStepSeq (affineEulerOperator a b) P (2 * k)) := by
     rw [heq]
-    have hdu := strictInterl_constants hd.ne' hu.ne'
-    have hvd := strictInterl_constants hv.ne' hd.ne'
-    have hvnn := (IsPFPolynomial.of_C_nonneg hv.le).hasNonnegCoeffs
-    have hdnn := (IsPFPolynomial.of_C_nonneg hd.le).hasNonnegCoeffs
-    exact hdu.C_mul_add_mul_X_of_common_left (h.current_pos 0) (h.lag_nonneg 0)
-      (strictInterl_mul_X_of_strictInterl_of_nonneg hvd hvnn hdnn)
-      (by simpa only [HasPosLeadingCoeff, leadingCoeff_C] using hu)
-      ((by simpa only [HasPosLeadingCoeff, leadingCoeff_C] using hv) :
-        HasPosLeadingCoeff (C v)).X_mul
+    exact (strictInterl_constants hd.ne' hu.ne').C_mul_add_mul_X_of_common_left
+      (h.current_pos 0) (h.lag_nonneg 0)
+      (strictInterl_mul_X_of_strictInterl_of_nonneg (strictInterl_constants hv.ne' hd.ne')
+        (hasNonnegCoeffs_C hv.le) (hasNonnegCoeffs_C hd.le)) (hCp hu) (hCp hv).X_mul
   intro i j _ hij hj
-  change StrictInterl (H i) (H j)
-  by_cases hjk : j < 2 * k
-  · obtain ⟨d, hd, heqd⟩ := h.exists_pos_constant (i := i) (by lia)
-    obtain ⟨e, he, heqe⟩ := h.exists_pos_constant hjk
-    change StrictInterl (operatorHalfStepSeq (affineEulerOperator a b) P i)
-      (operatorHalfStepSeq (affineEulerOperator a b) P j)
-    rw [heqd, heqe]
-    exact strictInterl_constants hd.ne' he.ne'
+  rcases lt_or_ge j (2 * k) with hjk | hjk
+  · obtain ⟨d, hd, hdi⟩ := h.exists_pos_constant (i := i) (by lia)
+    obtain ⟨e, he, hej⟩ := h.exists_pos_constant hjk
+    simpa only [hdi, hej] using strictInterl_constants hd.ne' he.ne'
   · obtain rfl : j = 2 * k := by lia
-    by_cases hik : i < 2 * k
-    · obtain ⟨d, hd, heqd⟩ := h.exists_pos_constant hik
-      change StrictInterl (operatorHalfStepSeq (affineEulerOperator a b) P i) (H (2 * k))
-      rw [heqd]
-      exact hedge d hd
+    rcases lt_or_ge i (2 * k) with hik | hik
+    · obtain ⟨d, hd, hdi⟩ := h.exists_pos_constant hik
+      simpa only [hdi] using hedge d hd
     · obtain rfl : i = 2 * k := by lia
       exact StrictInterl.refl (hedge u hu).2.1.1 (hedge u hu).2.1.2
 

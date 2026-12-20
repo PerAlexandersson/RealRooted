@@ -97,49 +97,35 @@ private lemma trotter_identity (a b c x y : 𝔸) :
     a * b - c = (a - 1 - x) * b + (1 + x) * (b - 1 - y) + x * y - (c - 1 - (x + y)) := by
   noncomm_ring
 
-private lemma local_estimate (h1 : ‖(1 : 𝔸)‖ ≤ 1) (A B : 𝔸) (T s : ℝ) (hs : |s| ≤ T) :
+private theorem local_estimate (h1 : ‖(1 : 𝔸)‖ ≤ 1) (A B : 𝔸) (T s : ℝ) (hs : |s| ≤ T) :
     ‖NormedSpace.exp (s • A) * NormedSpace.exp (s • B) -
         NormedSpace.exp (s • (A + B))‖ ≤
       (‖A‖ ^ 2 * Real.exp (T * ‖A‖) * Real.exp (T * ‖B‖)
         + (1 + T * ‖A‖) * (‖B‖ ^ 2 * Real.exp (T * ‖B‖)) + ‖A‖ * ‖B‖
         + ‖A + B‖ ^ 2 * Real.exp (T * ‖A + B‖)) * s ^ 2 := by
+  have hT : ∀ X : 𝔸, |s| * ‖X‖ ≤ T * ‖X‖ := fun X => mul_le_mul_of_nonneg_right hs (norm_nonneg _)
   have e : ∀ X : 𝔸,
       ‖NormedSpace.exp (s • X) - 1 - s • X‖ ≤ ‖X‖ ^ 2 * Real.exp (T * ‖X‖) * s ^ 2 := by
     intro X
     refine (norm_exp_sub_one_sub_le _).trans ?_
     rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
-    have : Real.exp (|s| * ‖X‖) ≤ Real.exp (T * ‖X‖) :=
-      Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hs (norm_nonneg _))
-    nlinarith [sq_nonneg s, sq_nonneg ‖X‖, mul_nonneg (sq_nonneg s) (sq_nonneg ‖X‖)]
+    have := Real.exp_le_exp.2 (hT X)
+    nlinarith [mul_nonneg (sq_nonneg s) (sq_nonneg ‖X‖)]
   have eB : ‖NormedSpace.exp (s • B)‖ ≤ Real.exp (T * ‖B‖) := by
     refine (norm_exp_le' h1 _).trans (Real.exp_le_exp.2 ?_)
-    rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul_of_nonneg_right hs (norm_nonneg _)
+    rw [norm_smul, Real.norm_eq_abs]; exact hT B
   have o : ‖1 + s • A‖ ≤ 1 + T * ‖A‖ := (norm_one_add_smul_le h1 s A).trans
-    (by nlinarith [norm_nonneg A])
+    (by linarith [hT A])
   rw [trotter_identity _ _ _ (s • A) (s • B), smul_mul_smul, ← smul_add]
   have hAB : ‖(s * s) • (A * B)‖ ≤ ‖A‖ * ‖B‖ * s ^ 2 := by
     rw [norm_smul, Real.norm_eq_abs, abs_mul_self, ← sq]
     nlinarith [norm_mul_le A B, sq_nonneg s]
-  have hRA := e A
-  have hRB := e B
-  have hRAB := e (A + B)
-  have p1 : ‖(NormedSpace.exp (s • A) - 1 - s • A) * NormedSpace.exp (s • B)‖ ≤
-      ‖A‖ ^ 2 * Real.exp (T * ‖A‖) * s ^ 2 * Real.exp (T * ‖B‖) :=
-    (norm_mul_le _ _).trans (mul_le_mul hRA eB (norm_nonneg _) (by positivity))
-  have p2 : ‖(1 + s • A) * (NormedSpace.exp (s • B) - 1 - s • B)‖ ≤
-      (1 + T * ‖A‖) * (‖B‖ ^ 2 * Real.exp (T * ‖B‖) * s ^ 2) :=
-    (norm_mul_le _ _).trans (mul_le_mul o hRB (norm_nonneg _) (by
-      have := abs_nonneg s; nlinarith [norm_nonneg A]))
-  calc _ ≤ ‖(NormedSpace.exp (s • A) - 1 - s • A) * NormedSpace.exp (s • B)‖
-        + ‖(1 + s • A) * (NormedSpace.exp (s • B) - 1 - s • B)‖
-        + ‖(s * s) • (A * B)‖
-        + ‖NormedSpace.exp (s • (A + B)) - 1 - s • (A + B)‖ := by
-          refine (norm_sub_le _ _).trans ?_
-          gcongr
-          refine (norm_add_le _ _).trans ?_
-          gcongr
-          exact norm_add_le _ _
-    _ ≤ _ := by nlinarith
+  have p1 := (norm_mul_le _ _).trans
+    (mul_le_mul (e A) eB (norm_nonneg _) (by positivity))
+  have p2 := (norm_mul_le _ _).trans (mul_le_mul o (e B) (norm_nonneg _) (by
+    have := abs_nonneg s; nlinarith [norm_nonneg A]))
+  refine (norm_sub_le _ _).trans ((add_le_add norm_add₃_le le_rfl).trans ?_)
+  linarith [e (A + B)]
 
 omit [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] in
 private lemma telescope (P Q : 𝔸) (M K : ℝ) (hP : ‖P‖ ≤ M) (hM : 1 ≤ M) :

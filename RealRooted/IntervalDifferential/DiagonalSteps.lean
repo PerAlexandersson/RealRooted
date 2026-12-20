@@ -178,35 +178,22 @@ theorem intervalLinearFactor_interlaces (c a d b : ℝ) {F E : ℝ[X]}
   have hc : 0 < c := (abs_nonneg a).trans_lt ha
   have hd : 0 < d := (abs_nonneg b).trans_lt hb
   have hsimple := hFE.toStrictInterl.hasSimpleRoots_of_isCoprime hcop
-  have hTgood := intervalLinearFactor_roots c a F hc hFE.2.1.2 hFE.2.1.1
-    hsimple.1.roots_nodup hFi (abs_lt.mp ha)
-  have hRgood := intervalLinearFactor_roots d b E hd hFE.1.2 hFE.1.1
-    hsimple.2.roots_nodup hEi (abs_lt.mp hb)
-  have hTpos := intervalLinearFactor_hasPosLeadingCoeff c a hc hFpos
+  have hT := intervalLinearFactor_roots c a F hc hFE.2.1.2 hFE.2.1.1 hsimple.1.roots_nodup hFi
+    (abs_lt.mp ha)
+  have hR := intervalLinearFactor_roots d b E hd hFE.1.2 hFE.1.1 hsimple.2.roots_nodup hEi
+    (abs_lt.mp hb)
   have hRpos := intervalLinearFactor_hasPosLeadingCoeff d b hd hEpos
-  have hdegree : (intervalLinearFactor c a F).natDegree <
-      (intervalLinearFactor d b E).natDegree := by
-    rw [intervalLinearFactor_natDegree c a F hc hFE.2.1.1,
-      intervalLinearFactor_natDegree d b E hd hFE.1.1]
-    have he := hFE.2.2.1
-    lia
-  have hsign (s : ℝ) (hRs : (intervalLinearFactor d b E).IsRoot s) :
-      0 < (intervalLinearFactor c a F).eval s *
-        (intervalLinearFactor d b E).derivative.eval s := by
-    have hs := hRgood.2.2 s ((mem_roots hRpos.ne_zero).mpr hRs)
-    have hEs := intervalLinearFactor_eval_base_ne_zero d b s E hFE.1.1
-      hsimple.2.roots_nodup hEi hRs
-    have hval := diagonal_eval_mul_pos c a d b s hFE hcop hFpos hEpos hEi hs hEs
-      (hbound s hs.1 hs.2) hRs
-    have hder := intervalLinearFactor_eval_derivative_mul_pos d b s E hd
-      hFE.1.2 hEi hEs hRs
-    have hprod : 0 < ((intervalLinearFactor c a F).eval s *
-        (intervalLinearFactor d b E).derivative.eval s) * E.eval s ^ 2 := by
-      nlinarith [mul_pos hval hder]
-    exact pos_of_mul_pos_left hprod (sq_nonneg (E.eval s))
-  have hout := (interlaces_and_isCoprime_iff_eval_mul_derivative_pos
-    hRgood.1 hTpos hRpos hdegree).mpr hsign
-  exact ⟨hout.1, hout.2, hTgood.2.2, hRgood.2.2⟩
+  have hdeg := hFE.2.2.1
+  obtain ⟨h1, h2⟩ := (interlaces_and_isCoprime_iff_eval_mul_derivative_pos hR.1
+    (intervalLinearFactor_hasPosLeadingCoeff c a hc hFpos) hRpos (by
+      rw [intervalLinearFactor_natDegree c a F hc hFE.2.1.1,
+        intervalLinearFactor_natDegree d b E hd hFE.1.1]; lia)).2 fun s hRs => by
+    have hs := hR.2.2 s ((mem_roots hRpos.ne_zero).2 hRs)
+    have hEs := intervalLinearFactor_eval_base_ne_zero d b s E hFE.1.1 hsimple.2.roots_nodup hEi hRs
+    nlinarith [mul_pos (diagonal_eval_mul_pos c a d b s hFE hcop hFpos hEpos hEi hs hEs
+      (hbound s hs.1 hs.2) hRs) (intervalLinearFactor_eval_derivative_mul_pos d b s E hd
+      hFE.1.2 hEi hEs hRs), sq_pos_of_ne_zero hEs]
+  exact ⟨h1, h2, hT.2.2, hR.2.2⟩
 
 /-- The unshifted long-cycle and Eulerian steps `(L, M)` transport strict
 interval interlacing, where `L = (X² - 1) ∂ + 4 X` and `M = (X² - 1) ∂ + 2 X`. -/

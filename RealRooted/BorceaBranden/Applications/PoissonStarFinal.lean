@@ -145,42 +145,17 @@ theorem mvUpperHalfPlaneStable_poissonSignedSymbol_iff_isAdmissible
     MvUpperHalfPlaneStable (poissonSignedSymbol c f) ↔ IsAdmissible c f := by
   constructor
   · intro hstable
-    refine ⟨hf0, splits_of_poissonSignedSymbol_stable hf0 hstable, ?_⟩
-    intro r hr
-    have hroot : f.eval r = 0 := (Polynomial.IsRoot.def.mp ((mem_roots hf0).mp hr))
+    refine ⟨hf0, splits_of_poissonSignedSymbol_stable hf0 hstable, fun r hr => ?_⟩
+    have hroot : f.eval r = 0 := (mem_roots hf0).mp hr
     by_contra hcr
-    have hcrpos : 0 < c * r := lt_of_not_ge hcr
-    let d : ℂ := 1 - (c : ℂ) * Complex.I
-    have hd0 : d ≠ 0 := by
-      intro hd
-      have hre := congrArg Complex.re hd
-      norm_num [d] at hre
-    let x : ℂ := (r : ℂ) / d
-    have hxim : x.im = r * c / Complex.normSq d := by
-      dsimp only [x, d]
-      rw [Complex.div_im]
-      simp only [Complex.ofReal_im, zero_mul, Complex.ofReal_re,
-        Complex.sub_im, Complex.one_im, Complex.mul_im,
-        Complex.sub_re, Complex.one_re, Complex.mul_re,
-        Complex.I_re, Complex.I_im, mul_zero, add_zero, zero_sub,
-        mul_one]
-      ring
-    have hnorm : 0 < Complex.normSq d := Complex.normSq_pos.mpr hd0
-    have hximpos : 0 < x.im := by
-      rw [hxim]
-      exact div_pos (by simpa [mul_comm] using hcrpos) hnorm
-    let z : Fin 2 → ℂ := ![x, Complex.I]
-    have hz : ∀ i, 0 < (z i).im := by
-      intro i
-      fin_cases i
-      · simpa [z] using hximpos
-      · simp [z]
-    have hne := hstable z hz
-    apply hne
+    have h1 : (0 : ℝ) < 1 + c ^ 2 := by positivity
+    obtain ⟨x, hx, hxd⟩ : ∃ x : ℂ, 0 < x.im ∧ x * (1 - c * Complex.I) = r :=
+      ⟨⟨r / (1 + c ^ 2), r * c / (1 + c ^ 2)⟩,
+        div_pos (by linarith [mul_comm c r, lt_of_not_ge hcr]) h1,
+        Complex.ext (by simp; field_simp) (by simp; field_simp; ring)⟩
+    refine hstable ![x, Complex.I] (fun i => by fin_cases i <;> simp [hx]) ?_
     rw [eval_poissonSignedSymbol]
-    have hxd : x * d = (r : ℂ) := div_mul_cancel₀ (r : ℂ) hd0
-    rw [show z 0 = x by rfl, show z 1 = Complex.I by rfl]
-    change (complexify f).eval (x * d) = 0
+    change (complexify f).eval (x * (1 - c * Complex.I)) = 0
     rw [hxd, eval_complexify_ofReal, hroot, Complex.ofReal_zero]
   · exact IsAdmissible.poissonSignedSymbol_stable
 
