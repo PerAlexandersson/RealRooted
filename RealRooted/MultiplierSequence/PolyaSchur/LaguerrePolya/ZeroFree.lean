@@ -98,37 +98,21 @@ theorem IsLaguerrePolya.exists_eq_exp_quadratic_of_forall_ne_zero {f : ℂ → �
     ∃ c a b : ℝ, c ≠ 0 ∧ 0 ≤ a ∧
       ∀ z : ℂ, f z = (c : ℂ) * exp (-(a : ℂ) * z ^ 2 + (b : ℂ) * z) := by
   obtain ⟨a, b, hab⟩ := exists_eq_mul_exp_quadratic hf hne
-  have hfun : f = fun z => f 0 * exp (a * z ^ 2 + b * z) := funext hab
   obtain ⟨h1, h2⟩ := deriv_mul_exp_quadratic_zero a b (f 0)
-  rw [← hfun] at h1 h2
-  have hb : b = _root_.deriv f 0 / f 0 := by rw [h1]; field_simp [hne 0]
-  have ha : a = (_root_.deriv (_root_.deriv f) 0 / f 0 - b ^ 2) / 2 := by
-    rw [h2]
-    field_simp [hne 0]
-    ring
-  have hcim : (f 0).im = 0 := hf.im_ofReal 0
+  rw [← funext hab] at h1 h2
+  lift f 0 to ℝ using hf.im_ofReal 0 with c hc
+  have hcne : c ≠ 0 := fun h => hne 0 (by rw [← hc, h, Complex.ofReal_zero])
   have hdim : (_root_.deriv f 0).im = 0 := hf.deriv.im_ofReal 0
   have hddim : (_root_.deriv (_root_.deriv f) 0).im = 0 := hf.deriv.deriv.im_ofReal 0
-  have hbim : b.im = 0 := by rw [hb]; simp [Complex.div_im, hcim, hdim]
-  have haim : a.im = 0 := by rw [ha]; simp [Complex.div_im, hcim, hddim, pow_two, hbim]
-  have hc : f 0 = ((f 0).re : ℂ) := Complex.ext (by rfl) hcim
-  have hb' : b = (b.re : ℂ) := Complex.ext (by rfl) hbim
-  have ha' : a = (a.re : ℂ) := Complex.ext (by rfl) haim
-  have hcne : (f 0).re ≠ 0 := by
-    intro h
-    apply hne 0
-    rw [hc, h, Complex.ofReal_zero]
+  lift b to ℝ using by simpa [hdim, hcne] using congrArg Complex.im h1
+  lift a to ℝ using by simpa [pow_two, hddim, hcne] using congrArg Complex.im h2
   have hsign := hf.laguerre_form_nonneg 0
-  simp only [Complex.ofReal_zero] at hsign
-  rw [h1, h2, hc, hb', ha'] at hsign
-  norm_num [mul_re, pow_two] at hsign
-  have hanonpos : a.re ≤ 0 := by
-    have hmul : 0 ≤ (-a.re) * (2 * (f 0).re ^ 2) := by nlinarith only [hsign]
-    exact neg_nonneg.mp (nonneg_of_mul_nonneg_left hmul
-      (mul_pos (by norm_num) (sq_pos_of_ne_zero hcne)))
-  refine ⟨(f 0).re, -a.re, b.re, hcne, neg_nonneg.mpr hanonpos, fun z => ?_⟩
-  rw [Complex.ofReal_neg, neg_neg, ← ha', ← hb', ← hc]
-  exact hab z
+  rw [Complex.ofReal_zero, h1, h2, ← hc] at hsign
+  norm_cast at hsign
+  refine ⟨c, -a, b, hcne, ?_, fun z => ?_⟩
+  · nlinarith only [hsign, sq_pos_of_ne_zero hcne]
+  · rw [Complex.ofReal_neg, neg_neg]
+    exact hab z
 
 /-- The zero-free members of the Laguerre–Pólya class are precisely the
 real nonzero multiples of `exp (-a z² + b z)` with `a ≥ 0`. -/

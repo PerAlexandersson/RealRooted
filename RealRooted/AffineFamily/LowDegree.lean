@@ -281,32 +281,20 @@ protected lemma AffineFamily.strictInterl_of_affine_family_nonneg_degree_one
         ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits))
     (hdegf1 : f.natDegree = 1) :
     StrictInterl f g := by
-  have hdeg_cases : g.natDegree = f.natDegree ∨ g.natDegree = f.natDegree + 1 :=
-    AffineFamily.natDegree_cases_of_affine_family hf0 hg0 hfnn hgnn haff
-  have hF_pos :
-      HasPosLeadingCoeff ((g / f) * f + (g % f) * (1 : ℝ[X])) := by
-    simpa [EuclideanDomain.div_add_mod'] using hgnn.pos_leadingCoeff hg0
-  have hdeg_lo : f.natDegree ≤ ((g / f) * f + (g % f) * (1 : ℝ[X])).natDegree := by
-    rcases hdeg_cases with hgdeg | hgdeg <;>
-      simpa [EuclideanDomain.div_add_mod'] using (show f.natDegree ≤ g.natDegree by lia)
-  have hdeg_hi :
-      ((g / f) * f + (g % f) * (1 : ℝ[X])).natDegree ≤ f.natDegree + 1 := by
-    simpa [EuclideanDomain.div_add_mod'] using
-      AffineFamily.natDegree_right_le_succ_of_affine_family hf0 hg0 hfnn hgnn haff
-  have hb_nonpos : ∀ r, f.IsRoot r → (g % f).eval r ≤ 0 := by
-    intro r hfr
-    have hgr_nonpos :=
-      eval_nonpos_at_root_of_degree_one_of_affine_family
-        hf0 hg0 hfnn hgnn haff hdegf1 r hfr
-    have hdivmod_eval : (((g / f) * f + g % f).eval r) = g.eval r :=
-      congrArg (fun p : ℝ[X] => p.eval r) (EuclideanDomain.div_add_mod' g f)
-    simp_all [Polynomial.IsRoot.def]
-  have hstrictInterl_lin :
-      StrictInterl f (((g / f) * f) + (g % f) * (1 : ℝ[X])) :=
-    strictInterl_of_interlaces_evalCoeff_nonpos
-      (f := f) (g := (1 : ℝ[X])) (a := g / f) (b := g % f)
-      (interlaces_one_linear hdegf1) hasPosLeadingCoeff_one hF_pos hdeg_lo hdeg_hi hb_nonpos
-  simpa [EuclideanDomain.div_add_mod'] using hstrictInterl_lin
+  have e : g / f * f + g % f * 1 = g := by rw [mul_one, EuclideanDomain.div_add_mod']
+  rw [← e]
+  refine strictInterl_of_interlaces_evalCoeff_nonpos (interlaces_one_linear hdegf1)
+    hasPosLeadingCoeff_one ?_ ?_ ?_ ?_
+  · rw [e]
+    exact hgnn.pos_leadingCoeff hg0
+  · rw [e]
+    rcases AffineFamily.natDegree_cases_of_affine_family hf0 hg0 hfnn hgnn haff with h | h <;> lia
+  · rw [e]
+    exact AffineFamily.natDegree_right_le_succ_of_affine_family hf0 hg0 hfnn hgnn haff
+  · intro r hfr
+    have := eval_nonpos_at_root_of_degree_one_of_affine_family hf0 hg0 hfnn hgnn haff hdegf1 r hfr
+    rwa [EuclideanDomain.mod_eq_sub_mul_div, eval_sub, eval_mul, hfr.eq_zero, zero_mul,
+      sub_zero]
 
 /-- A second boundary closure hidden in the affine family: after rescaling the
 slice `((C s * X + 1) * f) + g`, one gets `X * f + μ * (f + g)` for every
