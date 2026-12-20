@@ -76,39 +76,19 @@ theorem identifyLast_peakValueTranslated_succ (n : ℕ) (hn : 2 ≤ n) :
               pderiv (some j) (liftOld (peakValueTranslated n)) := by
   have h := congrArg translateVariablesByOne
     (identifyLast_peakValuePolynomial_succ n hn)
+  have hl := translateVariablesByOne_liftOld (peakValuePolynomial n)
+  have hp (j : Fin n) := (translateVariablesByOne_pderiv (some j)
+    (liftOld (peakValuePolynomial n))).trans
+    (by rw [translateVariablesByOne_liftOld])
+  rw [← peakValueTranslated_eq_translateVariablesByOne] at hl hp
   rw [translateVariablesByOne_identifyLast,
     ← peakValueTranslated_eq_translateVariablesByOne] at h
-  have hlift :
-      MvPolynomial.aeval (fun i => 1 + X i)
-          (liftOld (peakValuePolynomial n)) =
-        liftOld (peakValueTranslated n) := by
-    change translateVariablesByOne (liftOld (peakValuePolynomial n)) = _
-    rw [translateVariablesByOne_liftOld,
-      ← peakValueTranslated_eq_translateVariablesByOne]
-  have hpderiv (j : Fin n) :
-      MvPolynomial.aeval (fun i => 1 + X i)
-          (pderiv (some j) (liftOld (peakValuePolynomial n))) =
-        pderiv (some j) (liftOld (peakValueTranslated n)) := by
-    change translateVariablesByOne
-      (pderiv (some j) (liftOld (peakValuePolynomial n))) = _
-    rw [translateVariablesByOne_pderiv,
-      translateVariablesByOne_liftOld,
-      ← peakValueTranslated_eq_translateVariablesByOne]
-  unfold translateVariablesByOne at h
+  unfold translateVariablesByOne at h hl hp
   simp only [map_add, map_mul, map_sub, map_sum, map_one, map_ofNat,
-    map_natCast, aeval_X] at h
-  simp_rw [hpderiv] at h
-  rw [hlift] at h
+    map_natCast, aeval_X, hl, hp] at h
   rw [h]
-  simp only [map_add, map_sub, map_natCast, map_one, map_ofNat]
-  have hterm (j : Fin n) :
-      (1 - (1 + X (some j))) *
-          pderiv (some j) (liftOld (peakValueTranslated n)) =
-        -(X (some j) *
-          pderiv (some j) (liftOld (peakValueTranslated n))) := by
-    ring
-  simp_rw [hterm]
-  rw [Finset.sum_neg_distrib]
+  simp only [map_add, map_sub, map_natCast, map_one, map_ofNat, sub_add_cancel_left, neg_mul,
+    Finset.sum_neg_distrib]
   ring
 
 end

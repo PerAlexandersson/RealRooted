@@ -109,10 +109,8 @@ private theorem exp_two_pi_I_mul_windingNumber_of_le
     (h_int : IntervalIntegrable (fun t ↦ (γ t - w)⁻¹ * deriv γ t) volume a b) :
     Complex.exp (2 * (Real.pi : ℂ) * Complex.I * windingNumber γ a b w)
       = (γ b - w) / (γ a - w) := by
-  -- The argument lift gives a monotone partition `s` and a polar form of `γ t - w` at each `t`.
   obtain ⟨N, s, -, hs_zero, hs_N, hs_mono, -, hs_avoid, h_slit, -, h_lift⟩ :=
     exists_continuousOn_arg_lift_with_partition hab hγ_cont h_avoid
-  -- Split the index integral into a modulus increment plus `I` times the endpoint-ratio arg-sum.
   have hint := integral_inv_sub_mul_deriv_eq_log_norm_add_I_mul_sum_log_im hP hs_zero hs_N hs_mono
     hγ_cont hγ_diff h_slit h_int
   have hla := h_lift a (left_mem_Icc.mpr hab)
@@ -120,32 +118,20 @@ private theorem exp_two_pi_I_mul_windingNumber_of_le
   rw [sum_im_log_segRatio_left_eq_zero hs_zero hs_mono (fun j hj ↦ hs_avoid j hj.le),
     add_zero] at hla
   rw [sum_im_log_segRatio_right_eq_sum_im_log_endpoint_div hs_N hs_mono] at hlb
-  have hua : γ a - w ≠ 0 := sub_ne_zero.mpr (h_avoid a (left_mem_Icc.mpr hab))
-  have hub : γ b - w ≠ 0 := sub_ne_zero.mpr (h_avoid b (right_mem_Icc.mpr hab))
-  have hra_pos : 0 < ‖γ a - w‖ := norm_pos_iff.mpr hua
-  have hrb_pos : 0 < ‖γ b - w‖ := norm_pos_iff.mpr hub
-  set Se : ℝ := ∑ j ∈ Finset.range N,
-    (Complex.log ((γ (s (j + 1)) - w) / (γ (s j) - w))).im
+  have hra := norm_pos_iff.mpr (sub_ne_zero.mpr (h_avoid a (left_mem_Icc.mpr hab)))
+  have hrb := norm_pos_iff.mpr (sub_ne_zero.mpr (h_avoid b (right_mem_Icc.mpr hab)))
+  have hexp (r : ℝ) (hr : 0 < r) : Complex.exp (Real.log r) = r := by
+    rw [← Complex.ofReal_exp, Real.exp_log hr]
+  rw [windingNumber_eq_integral_of_avoidance (by rwa [uIcc_of_le hab]) (by rwa [uIcc_of_le hab])
+    h_int, ← mul_assoc, mul_inv_cancel₀ Complex.two_pi_I_ne_zero, one_mul, hint, Complex.exp_add]
+  set Se : ℝ := ∑ j ∈ Finset.range N, (Complex.log ((γ (s (j + 1)) - w) / (γ (s j) - w))).im
   set ra : ℝ := ‖γ a - w‖
   set rb : ℝ := ‖γ b - w‖
   set α : ℝ := Complex.arg (γ a - w)
-  have hra_ne : (ra : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hra_pos.ne'
-  -- The two polar forms differ exactly by the lifted argument increment `Se`.
-  have hratio : (γ b - w) / (γ a - w)
-      = ((rb : ℂ) / (ra : ℂ)) * Complex.exp (Complex.I * (Se : ℂ)) := by
-    rw [hlb, hla, Complex.ofReal_add, mul_add, Complex.exp_add]
-    field_simp
-  have hcont_u : ContinuousOn γ (uIcc a b) := by rwa [uIcc_of_le hab]
-  have havoid_u : ∀ t ∈ uIcc a b, γ t ≠ w := by rwa [uIcc_of_le hab]
-  -- Normalizing away the `(2πi)⁻¹` turns the exponent back into the index integral.
-  have hwind : 2 * (Real.pi : ℂ) * Complex.I * windingNumber γ a b w
-      = ∫ t in a..b, (γ t - w)⁻¹ * deriv γ t := by
-    rw [windingNumber_eq_integral_of_avoidance hcont_u havoid_u h_int, ← mul_assoc,
-      mul_inv_cancel₀ Complex.two_pi_I_ne_zero, one_mul]
-  rw [hwind, hint, Complex.exp_add, hratio]
-  congr 1
-  rw [← Complex.ofReal_exp, Real.exp_sub, Real.exp_log hrb_pos, Real.exp_log hra_pos,
-    Complex.ofReal_div]
+  rw [hlb, hla, Complex.ofReal_add, mul_add, Complex.exp_add, Complex.ofReal_sub,
+    Complex.exp_sub, hexp rb hrb, hexp ra hra]
+  have : (ra : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hra.ne'
+  field_simp
 
 /-- **The winding number of a point-avoiding arc exponentiates to its endpoint ratio.** For a curve
 `γ` on the oriented interval with endpoints `a`, `b` that is continuous on `Set.uIcc a b`,

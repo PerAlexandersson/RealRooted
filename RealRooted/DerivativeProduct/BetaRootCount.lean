@@ -172,40 +172,25 @@ theorem exists_rootCountAbove_betaProductList_endpoints {β : ℝ} (hβ : 0 < β
   have hX : IsRealRootedIn (Icc (-1 : ℝ) 0) (X : ℝ[X]) := IsRealRootedIn.X (by norm_num)
   have h1 : IsRealRootedIn (Icc (-1 : ℝ) 0) (X + 1 : ℝ[X]) := by
     simpa using IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1 : ℝ) 0 by norm_num)
-  have hU : IsRealRootedIn (Icc (-1 : ℝ) 0) U := by
-    apply isRealRootedIn_betaProductList hβ
-    intro p hp
+  have key {q : ℝ[X]} (hq : IsRealRootedIn (Icc (-1 : ℝ) 0) q) :
+      ∀ p ∈ ds.map fun d => q ^ d, IsRealRootedIn (Icc (-1 : ℝ) 0) p := fun p hp => by
     obtain ⟨d, _, rfl⟩ := List.mem_map.mp hp
-    exact hX.pow d
-  have hL : IsRealRootedIn (Icc (-1 : ℝ) 0) L := by
-    apply isRealRootedIn_betaProductList hβ
-    intro p hp
-    obtain ⟨d, _, rfl⟩ := List.mem_map.mp hp
-    exact h1.pow d
+    exact hq.pow d
+  have hU : IsRealRootedIn (Icc (-1 : ℝ) 0) U := isRealRootedIn_betaProductList hβ (key hX)
+  have hL : IsRealRootedIn (Icc (-1 : ℝ) 0) L := isRealRootedIn_betaProductList hβ (key h1)
   have hUm : U.rootMultiplicity 0 = ds.foldr max 0 := by
-    change (betaProductList β (ds.map fun d => (X : ℝ[X]) ^ d)).rootMultiplicity 0 = _
-    rw [rootMultiplicity_betaProductList_zero hβ]
-    · simp only [List.map_map, Function.comp_def]
-      have hm (d : ℕ) : ((X : ℝ[X]) ^ d).rootMultiplicity 0 = d := by
-        simpa only [C_0, sub_zero] using rootMultiplicity_X_sub_C_pow (0 : ℝ) d
-      simp only [hm, List.map_id']
-    · intro p hp
-      obtain ⟨d, _, rfl⟩ := List.mem_map.mp hp
-      exact hX.pow d
+    refine (rootMultiplicity_betaProductList_zero hβ (key hX)).trans ?_
+    have hm (d : ℕ) : ((X : ℝ[X]) ^ d).rootMultiplicity 0 = d := by
+      simpa only [C_0, sub_zero] using rootMultiplicity_X_sub_C_pow (0 : ℝ) d
+    simp only [List.map_map, Function.comp_def, hm, List.map_id']
   have hL0 : L.eval 0 = 1 := by simp [L, eval_betaProductList_zero, Function.comp_def]
-  have hLm : L.rootMultiplicity 0 = 0 :=
-    rootMultiplicity_eq_zero (by simp only [IsRoot.def, hL0, one_ne_zero, not_false_eq_true])
   obtain ⟨t, ht, hb⟩ := exists_negative_root_upper_bound (U.roots + L.roots)
-  have hUc : (U.roots.filter (t < ·)).card = ds.foldr max 0 := by
-    rw [card_filter_gt_eq_rootMultiplicity_zero ht
-      (fun r hr => (hU.mem_of_mem_roots hr).2)
-      (fun r hr => hb r (Multiset.mem_add.mpr (Or.inl hr))), hUm]
-  have hLc : (L.roots.filter (t < ·)).card = 0 := by
-    rw [card_filter_gt_eq_rootMultiplicity_zero ht
-      (fun r hr => (hL.mem_of_mem_roots hr).2)
-      (fun r hr => hb r (Multiset.mem_add.mpr (Or.inr hr))), hLm]
-  exact ⟨t, ht, by change ((U.roots.filter (t < ·)).card : ℤ) -
-    (L.roots.filter (t < ·)).card = _; rw [hUc, hLc, Nat.cast_zero, sub_zero]⟩
+  have hUc := card_filter_gt_eq_rootMultiplicity_zero ht (fun r hr => (hU.mem_of_mem_roots hr).2)
+    (fun r hr => hb r (Multiset.mem_add.mpr (Or.inl hr)))
+  have hLc := card_filter_gt_eq_rootMultiplicity_zero ht (fun r hr => (hL.mem_of_mem_roots hr).2)
+    (fun r hr => hb r (Multiset.mem_add.mpr (Or.inr hr)))
+  have hLm : L.rootMultiplicity 0 = 0 := rootMultiplicity_eq_zero (by simp [hL0])
+  exact ⟨t, ht, by lia⟩
 
 /-- The finite bound for empirical distribution functions, using counts of roots in
 `(-∞, t]` and the common positive total degree as denominator. -/

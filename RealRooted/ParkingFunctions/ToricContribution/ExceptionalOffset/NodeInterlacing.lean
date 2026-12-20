@@ -65,38 +65,21 @@ private theorem finite_roots_sort
   let R := rPolynomial m ε d
   have hS_data : IntervalRootData S (m - 1) :=
     signedTriangleFamily_self_intervalRootData m ε d hm hd
-  have hS_ne : S ≠ 0 := hS_data.ne_zero
   obtain ⟨k, hk, hcollapse⟩ :=
     exists_one_sub_X_mul_signedTriangleFamily_diagonal_eq_C_mul_rPolynomial
       m ε d hm hd
-  have hone_sub_ne : (1 - X : ℝ[X]) ≠ 0 := by
-    intro hzero
-    have h := congrArg (Polynomial.eval 0) hzero
-    norm_num at h
   have hroots : R.roots = {1} + S.roots := by
     have h := congrArg Polynomial.roots hcollapse
-    have hproduct_ne : (1 - X) * S ≠ 0 := mul_ne_zero hone_sub_ne hS_ne
-    rw [Polynomial.roots_mul hproduct_ne,
-      Polynomial.roots_C_mul _ hk.ne'] at h
-    have hlinear : (1 - X : ℝ[X]).roots = {1} := by
-      rw [show (1 - X : ℝ[X]) = -(X - C 1) by rw [C_1]; ring,
-        Polynomial.roots_neg, Polynomial.roots_X_sub_C]
-    simpa only [R, S, hlinear] using h.symm
-  have hperm :
-      (R.roots.sort (· ≤ ·)).Perm (S.roots.sort (· ≤ ·) ++ [1]) := by
-    rw [← Multiset.coe_eq_coe, Multiset.sort_eq, hroots]
-    calc
-      {1} + S.roots = S.roots + {1} := add_comm _ _
-      _ = (↑(S.roots.sort (· ≤ ·)) : Multiset ℝ) + {1} := by rw [Multiset.sort_eq]
-      _ = _ := rfl
+    rw [show (1 - X : ℝ[X]) = -(X - C 1) by rw [C_1]; ring, neg_mul, roots_neg,
+      roots_mul (mul_ne_zero (X_sub_C_ne_zero 1) hS_data.ne_zero), roots_X_sub_C,
+      roots_C_mul _ hk.ne'] at h
+    exact h.symm
+  have hperm : (R.roots.sort (· ≤ ·)).Perm (S.roots.sort (· ≤ ·) ++ [1]) := by
+    rw [← Multiset.coe_eq_coe, Multiset.sort_eq, hroots, ← Multiset.coe_add,
+      Multiset.sort_eq, add_comm]
+    rfl
   have hright : (S.roots.sort (· ≤ ·) ++ [1]).Pairwise (· ≤ ·) := by
-    rw [List.pairwise_append]
-    refine ⟨by simp, by simp, ?_⟩
-    intro a ha b hb
-    simp only [List.mem_singleton] at hb
-    subst b
-    exact (hS_data.roots_mem_Ioo a ((Multiset.mem_sort _).mp ha)).2.le
-  change R.roots.sort (· ≤ ·) = S.roots.sort (· ≤ ·) ++ [1]
+    simpa [List.pairwise_append] using fun a ha => (hS_data.roots_mem_Ioo a ha).2.le
   exact hperm.eq_of_pairwise
     (fun a b _ _ hab hba => le_antisymm hab hba) (by simp) hright
 

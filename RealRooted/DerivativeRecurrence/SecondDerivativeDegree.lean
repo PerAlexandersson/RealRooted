@@ -204,44 +204,24 @@ theorem hasNonnegCoeffs_of_second_derivative_family
     (h0 : P 0 = 1) (h1 : P 1 = 1 + X)
     (hrec : IsSecondDerivativeFamilyRecurrence P b) :
     ∀ n : ℕ, HasNonnegCoeffs (P n)
-  | 0 => by
-      rintro (_ | j)
-      · simp [h0]
-      · rw [h0, coeff_one]
-        simp
-  | 1 => by
-      rintro (_ | _ | j)
-      · norm_num [h1, coeff_add, coeff_one, coeff_X]
-      · norm_num [h1, coeff_add, coeff_one, coeff_X]
-      · rw [h1, coeff_add, coeff_one, coeff_X]
-        simp
-  | n + 2 => by
-      intro j
+  | 0 => fun j => by cases j <;> simp [h0, coeff_one]
+  | 1 => fun j => by rcases j with _ | _ | j <;> simp [h1, coeff_one, coeff_X]
+  | n + 2 => fun j => by
       rcases j with _ | _ | k
-      · rw [second_derivative_family_coeff_zero P b h0 h1 hrec]
-        norm_num
+      · simp [second_derivative_family_coeff_zero P b h0 h1 hrec]
       · exact second_derivative_family_coeff_one_nonneg P b hb h0 h1 hrec (n + 2)
       · rw [second_derivative_family_coeff_three_part P b hrec]
+        have ih1 := hasNonnegCoeffs_of_second_derivative_family P b hb h0 h1 hrec (n + 1)
+        have ih0 := hasNonnegCoeffs_of_second_derivative_family P b hb h0 h1 hrec n
+        have htop := second_derivative_family_top_and_above P b h0 h1 hrec
         by_cases hk : k ≤ n
         · have hnk : 0 ≤ (n : ℝ) - (k : ℝ) := by simp_all
-          exact add_nonneg
-            (add_nonneg
-              (mul_nonneg (by positivity)
-                (hasNonnegCoeffs_of_second_derivative_family
-                  P b hb h0 h1 hrec (n + 1) (k + 2)))
-              (mul_nonneg (by positivity)
-                (hasNonnegCoeffs_of_second_derivative_family
-                  P b hb h0 h1 hrec (n + 1) (k + 1))))
-            (mul_nonneg (mul_nonneg (mul_nonneg hb hnk) (by positivity))
-              (hasNonnegCoeffs_of_second_derivative_family
-                P b hb h0 h1 hrec n (k + 1)))
-        · have hk' : n < k := Nat.lt_of_not_ge hk
-          rw [(second_derivative_family_top_and_above P b h0 h1 hrec
-                (n + 1)).2 (k + 2) (by lia),
-              (second_derivative_family_top_and_above P b h0 h1 hrec
-                (n + 1)).2 (k + 1) (by lia),
-              (second_derivative_family_top_and_above P b h0 h1 hrec
-                n).2 (k + 1) (by lia)]
+          have := ih1 (k + 2)
+          have := ih1 (k + 1)
+          have := ih0 (k + 1)
+          positivity
+        · rw [(htop (n + 1)).2 (k + 2) (by lia), (htop (n + 1)).2 (k + 1) (by lia),
+            (htop n).2 (k + 1) (by lia)]
           norm_num
 
 /-- Positive leading coefficient consequence of the monic top coefficient. -/
