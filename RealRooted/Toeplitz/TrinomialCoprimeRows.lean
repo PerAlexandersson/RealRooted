@@ -150,36 +150,24 @@ theorem row_zero_signedInvariant_neg {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hℓk : �
     ∃ w : ℝ, w < 0 ∧ (-1 : ℂ) ^ (k - ℓ) * b ^ k / a ^ ℓ = (w : ℂ) := by
   have hk : k ≠ 0 := by lia
   obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq (-a⁻¹) (by lia : 0 < k)
-  have hc0 : c ≠ 0 := by
-    intro h
-    rw [h, zero_pow hk] at hc
-    exact (neg_ne_zero.mpr (inv_ne_zero ha)) hc.symm
-  let x : ℂ := -b * c ^ ℓ
-  have hx : x ≠ 0 := mul_ne_zero (neg_ne_zero.mpr hb) (pow_ne_zero ℓ hc0)
-  have hA : a * c ^ k = -1 := by rw [hc]; field_simp
-  have hscalar : row ℓ k (-1 : ℂ) (-x) n = 0 := by
-    have h := row_rescale hℓ hk a b c n
-    have hB : b * c ^ ℓ = -x := by simp [x]
-    rwa [hA, hB, hrow, mul_zero] at h
-  have huni : (row ℓ k (-1 : ℝ[X]) (-X) n).eval₂ Complex.ofRealHom x = 0 := by
-    have hm := map_row (eval₂RingHom Complex.ofRealHom x) hℓ hk (-1 : ℝ[X]) (-X) n
-    have hm' : (row ℓ k (-1 : ℝ[X]) (-X) n).eval₂ Complex.ofRealHom x =
-        row ℓ k (-1 : ℂ) (-x) n := by simpa using hm
-    exact hm'.trans hscalar
+  have hc0 : c ≠ 0 := fun h => by simp [h, hk, ha] at hc
+  have huni : (row ℓ k (-1 : ℝ[X]) (-X) n).eval₂ Complex.ofRealHom (-b * c ^ ℓ) = 0 := by
+    have hm := map_row (eval₂RingHom Complex.ofRealHom (-b * c ^ ℓ)) hℓ hk
+      (-1 : ℝ[X]) (-X) n
+    simp only [coe_eval₂RingHom, eval₂_neg, eval₂_one, eval₂_X] at hm
+    rw [hm, neg_mul, neg_neg, ← show a * c ^ k = -1 by rw [hc]; field_simp,
+      row_rescale hℓ hk a b c n, hrow, mul_zero]
   obtain ⟨i, j, hn⟩ := hindex
   have hn' : n = ℓ * (i % k) + k * (j + ℓ * (i / k)) := by
     rw [hn]
     nth_rw 1 [← Nat.mod_add_div i k]
     ring
-  rw [hn', row_eq_X_pow_mul_expand_binomialRay hℓ hℓk hcop (Nat.mod_lt i (by lia)),
-    eval₂_mul, eval₂_pow, eval₂_X, expand_eq_comp_X_pow, eval₂_comp, eval₂_pow,
-    eval₂_X] at huni
-  have hG := (mul_eq_zero.mp huni).resolve_left (pow_ne_zero (i % k) hx)
-  obtain ⟨w, hw, heq⟩ := eval₂_binomialRay_eq_zero
-    (by lia : i % k ≤ i % k + (j + ℓ * (i / k)))
-    (by lia : k - ℓ < k) (Nat.mod_lt i (by lia)) hG
-  refine ⟨w, hw, ?_⟩
-  exact (pow_normalized_coefficient hℓk.le hc).symm.trans heq.symm
+  rw [hn', row_eq_X_pow_mul_expand_binomialRay hℓ hℓk hcop (Nat.mod_lt i (by lia))] at huni
+  simp only [eval₂_mul, eval₂_pow, eval₂_X, expand_eq_comp_X_pow, eval₂_comp] at huni
+  obtain ⟨w, hw, heq⟩ := eval₂_binomialRay_eq_zero (Nat.le_add_right _ _)
+    (by lia : k - ℓ < k) (Nat.mod_lt i (by lia))
+    ((mul_eq_zero.mp huni).resolve_left (pow_ne_zero (i % k) (by simp [hb, hc0])))
+  exact ⟨w, hw, (pow_normalized_coefficient hℓk.le hc).symm.trans heq.symm⟩
 
 /-- **Finite two-lag signed-curve containment.** At every zero of a nonzero polynomial row
 away from `A B = 0`, the signed invariant is a negative real number. -/

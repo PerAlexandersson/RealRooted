@@ -137,31 +137,12 @@ theorem rowPoly_ode (d : ℕ) :
   have hratio :
       ((k : ℝ) + 1) * (d + k + 4) * rowCoeff d (k + 1) =
         ((d : ℝ) - k) * (d + 1 - k) * rowCoeff d k := by
-    by_cases hk : k ≤ d
+    rcases le_or_gt k d with hk | hk
     · exact rowCoeff_ratio d k hk
-    · rw [rowCoeff_eq_zero d k (by lia), rowCoeff_eq_zero d (k + 1) (by lia)]
-      simp
-  have hexpand :
-      X * (1 - X) * (rowPoly d).derivative.derivative +
-          (C ((d : ℝ) + 4) + C (2 * (d : ℝ)) * X) *
-            (rowPoly d).derivative - C ((d : ℝ) * (d + 1)) * rowPoly d =
-        X * (rowPoly d).derivative.derivative -
-          X * (X * (rowPoly d).derivative.derivative) +
-          C ((d : ℝ) + 4) * (rowPoly d).derivative +
-          C (2 * (d : ℝ)) * (X * (rowPoly d).derivative) -
-          C ((d : ℝ) * (d + 1)) * rowPoly d := by
-    ring
-  rw [hexpand]
-  rcases k with _ | _ | k
-  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul_zero,
-      coeff_derivative, coeff_rowPoly, coeff_zero] at *
-    push_cast at *
-    linear_combination hratio
-  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
-      coeff_X_mul_zero, coeff_derivative, coeff_rowPoly, coeff_zero] at *
-    push_cast at *
-    linear_combination hratio
-  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
+    · simp [rowCoeff_eq_zero d k hk, rowCoeff_eq_zero d (k + 1) (by lia)]
+  simp only [mul_sub, sub_mul, add_mul, mul_one, mul_assoc]
+  rcases k with _ | _ | k <;>
+  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_X_mul_zero,
       coeff_derivative, coeff_rowPoly, coeff_zero] at *
     push_cast at *
     linear_combination hratio

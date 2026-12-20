@@ -97,7 +97,7 @@ private lemma natDegree_shifted_pair_eq_succ_of_affine_family
         hg_eq hg_pos hXf_pos |>.trans hg_eq
     lia
 
-private lemma strictInterl_of_strictInterl_shifted_pair_sameDegree
+private theorem strictInterl_of_strictInterl_shifted_pair_sameDegree
     {f g : ℝ[X]}
     (h : StrictInterl f (g + X * f))
     (hf0 : f ≠ 0)
@@ -109,30 +109,14 @@ private lemma strictInterl_of_strictInterl_shifted_pair_sameDegree
   have hshift_deg : (g + X * f).natDegree = f.natDegree + 1 := by
     have hXf : (X * f).natDegree = f.natDegree + 1 := by simp [hf0]
     rw [natDegree_add_eq_right_of_natDegree_lt (by lia), hXf]
-  have hlc : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf0
   have hshift_lc : (g + X * f).leadingCoeff = f.leadingCoeff := by
     rw [leadingCoeff, hshift_deg, coeff_add, coeff_X_mul,
       coeff_eq_zero_of_natDegree_lt (by lia), zero_add, coeff_natDegree]
-  let a := f.leadingCoeff⁻¹
-  have ha : a ≠ 0 := inv_ne_zero hlc
-  have hf_monic : (C a * f).Monic :=
-    monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hlc)
-  have hshift_monic : (C a * (g + X * f)).Monic := by
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [hshift_lc]
-    exact inv_mul_cancel₀ hlc
-  have hscaled := (h.C_mul_left ha).C_mul_right ha
-  have hinterl := strictInterl_sub_X_mul_right hscaled hshift_monic hf_monic
-    (by simp only [natDegree_C_mul ha, hshift_deg])
-    (by simpa only [roots_C_mul _ ha] using
-      roots_nonpos_of_hasNonnegCoeffs (hgnn.add hfnn.X_mul))
-    (by simpa only [roots_C_mul _ ha] using roots_nonpos_of_hasNonnegCoeffs hfnn)
-  have hsub : C a * (g + X * f) - X * (C a * f) = C a * g := by ring
-  rw [hsub] at hinterl
-  have hstrict := hinterl.toStrictInterl_of_ne
-    (mul_ne_zero (C_ne_zero.mpr ha) hf0) (mul_ne_zero (C_ne_zero.mpr ha) hg0)
-  simpa only [← mul_assoc, ← C_mul, inv_mul_cancel₀ ha, C_1, one_mul] using
-    (hstrict.C_mul_left (inv_ne_zero ha)).C_mul_right (inv_ne_zero ha)
+  simpa using (strictInterl_sub_X_mul_pair_of_eq_posLeadingCoeff h
+    ((hgnn.add hfnn.X_mul).pos_leadingCoeff h.2.1.1)
+    hshift_lc hshift_deg.symm (roots_nonpos_of_hasNonnegCoeffs (hgnn.add hfnn.X_mul))
+    (roots_nonpos_of_hasNonnegCoeffs hfnn)
+    (by simpa using hgnn.pos_leadingCoeff hg0)).1
 
 private lemma strictInterl_right_pair_of_strictInterl_shifted_pair_sameDegree
     {f g : ℝ[X]}

@@ -73,35 +73,20 @@ private theorem shiftedChebyshevFamily_hasNonnegCoeffs
   intro k
   rw [shiftedChebyshevFamily_coeff]
   by_cases hk : k ≤ n
-  · let A : ℝ := Nat.choose (n + k) (2 * k)
-    let B : ℝ := Nat.choose (n + k) (2 * k + 1)
-    have hA : 0 ≤ A := by positivity
-    have hB : 0 ≤ B := by positivity
-    have hrelNat := Nat.choose_succ_right_eq (n + k) (2 * k)
-    have hsubeq : n + k - 2 * k = n - k := by lia
-    rw [hsubeq] at hrelNat
-    have hrel : B * (2 * k + 1) = A * (n - k) := by
-      change (Nat.choose (n + k) (2 * k + 1) : ℝ) * (2 * k + 1) =
-        (Nat.choose (n + k) (2 * k) : ℝ) * (n - k)
-      exact_mod_cast hrelNat
-    have hB_le : B ≤ (n : ℝ) * A := by
-      have hfactor : (1 : ℝ) ≤ 2 * k + 1 := by norm_num
-      have hsub : ((n - k : ℕ) : ℝ) ≤ n := by exact_mod_cast Nat.sub_le n k
-      nlinarith
+  · have hrel := Nat.choose_succ_right_eq (n + k) (2 * k)
+    rw [show n + k - 2 * k = n - k by lia] at hrel
+    have hrel' : (Nat.choose (n + k) (2 * k + 1) : ℝ) * (2 * k + 1) =
+        (Nat.choose (n + k) (2 * k) : ℝ) * ((n - k : ℕ) : ℝ) := by exact_mod_cast hrel
+    have hsub : ((n - k : ℕ) : ℝ) ≤ n := by exact_mod_cast Nat.sub_le n k
     have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-    have hdiv : B / (n : ℝ) ≤ A := (div_le_iff₀ hn').2 (by nlinarith)
-    have hc' : -1 / (n : ℝ) ≤ 1 + c := by
-      norm_num [div_eq_mul_inv] at hc ⊢
+    have hc' : -1 ≤ (1 + c) * n := by
+      have h := mul_le_mul_of_nonneg_right hc hn'.le
+      rw [sub_mul, one_div, inv_mul_cancel₀ hn'.ne'] at h
       linarith
-    have hmul := mul_le_mul_of_nonneg_right hc' hB
-    have hneg : -A ≤ (-1 / (n : ℝ)) * B := by
-      calc
-        -A ≤ -(B / (n : ℝ)) := neg_le_neg hdiv
-        _ = (-1 / (n : ℝ)) * B := by ring
-    change 0 ≤ A + (1 + c) * B
-    linarith
-  · have hnk : n < k := Nat.lt_of_not_ge hk
-    rw [Nat.choose_eq_zero_of_lt (by lia), Nat.choose_eq_zero_of_lt (by lia)]
+    have hB : (0 : ℝ) ≤ Nat.choose (n + k) (2 * k + 1) := by positivity
+    have hA : (0 : ℝ) ≤ Nat.choose (n + k) (2 * k) := by positivity
+    nlinarith [mul_le_mul_of_nonneg_right hc' hB, mul_le_mul_of_nonneg_left hsub hA]
+  · rw [Nat.choose_eq_zero_of_lt (by lia), Nat.choose_eq_zero_of_lt (by lia)]
     simp
 
 /-- A positive row has only nonpositive roots exactly in the sharp

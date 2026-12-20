@@ -201,34 +201,21 @@ theorem roots_nonpos_of_strictInterl_sameDegree_of_zero_root_of_left_roots_neg
     (hf_neg : ∀ r, f.IsRoot r → r < 0) :
     ∀ r, g.IsRoot r → r ≤ 0 := by
   obtain ⟨hf, hg, ss, rs, _, _, hss_eq, hrs_eq, hshape⟩ := hfg
-  have hss_len : ss.length = f.natDegree := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hf.2]
-  have hrs_len : rs.length = g.natDegree := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
-  have halt : ListAlternates ss rs := by
-    rcases hshape with ⟨_, hint⟩ | ⟨_, halt⟩
-    · lia
-    · exact halt
+  have hlen : ss.length = rs.length := by
+    rw [← Multiset.coe_card, ← Multiset.coe_card rs, hss_eq, hrs_eq,
+      Polynomial.splits_iff_card_roots.mp hf.2, Polynomial.splits_iff_card_roots.mp hg.2, hdeg]
+  have halt : ListAlternates ss rs := (hshape.resolve_left fun h => by lia).2
   have hzero_mem : 0 ∈ rs := Multiset.mem_coe.mp (by simp_all)
-  have hrs_ne : rs ≠ [] := by grind
-  have hss_neg : ∀ s ∈ ss, s < 0 := by
-    intro s hs
-    apply hf_neg s
-    apply (Polynomial.mem_roots hf.1).mp
-    simpa [hss_eq] using Multiset.mem_coe.mpr hs
-  have hrs_drop_neg : ∀ r ∈ rs.dropLast, r < 0 :=
-    listAlternates_dropLast_right_lt_zero_of_left_lt_zero halt hss_neg
-  have hlast_zero : rs.getLast hrs_ne = 0 := by
-    by_contra hlast_ne
-    have hzero_drop : 0 ∈ rs.dropLast :=
-      List.mem_dropLast_of_mem_of_ne_getLast hzero_mem (by lia)
-    exact (ne_of_lt (hrs_drop_neg 0 hzero_drop)) rfl
+  have hrs_ne : rs ≠ [] := List.ne_nil_of_mem hzero_mem
+  have hrs_drop_neg := listAlternates_dropLast_right_lt_zero_of_left_lt_zero halt
+    fun s hs => hf_neg s ((Polynomial.mem_roots hf.1).mp (by simp [← hss_eq, hs]))
   intro r hr
-  have hr_mem : r ∈ rs := Multiset.mem_coe.mp (by simp_all)
-  by_cases hr_last : r = rs.getLast hrs_ne
-  · simp [hr_last, hlast_zero]
-  · exact (hrs_drop_neg r
-      (List.mem_dropLast_of_mem_of_ne_getLast hr_mem hr_last)).le
+  by_contra hpos
+  by_cases hlast : r = rs.getLast hrs_ne
+  · exact lt_irrefl _ (hrs_drop_neg 0 (List.mem_dropLast_of_mem_of_ne_getLast hzero_mem
+      fun h => hpos (hlast.trans h.symm).le))
+  · exact hpos (hrs_drop_neg r (List.mem_dropLast_of_mem_of_ne_getLast
+      (Multiset.mem_coe.mp (by simp_all)) hlast)).le
 
 /-- In a same-degree strictly interlacing pair, strict negativity of every root of
 the right polynomial implies strict negativity of every root of the left. -/

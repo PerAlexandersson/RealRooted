@@ -168,36 +168,22 @@ theorem rowPolynomial_eq_binom_sum (lam : ℤ) (n : ℕ) :
         C (Nat.choose n j : ℤ) * (C lam * X) ^ (n - j) * reversedPolynomial j := by
   ext k
   rw [coeff_rowPolynomial, finsetSum_coeff]
-  have hrhs : ∀ j ∈ Finset.range (n + 1),
+  have hrhs : ∀ j < n + 1,
       (C (Nat.choose n j : ℤ) * (C lam * X) ^ (n - j) * reversedPolynomial j).coeff k =
-        if n - j ≤ k ∧ k ≤ n then lam ^ (n - j) * (Nat.choose n j : ℤ) * eulerianNumber j (n - k)
-          else 0 := by
+        if k ≤ n then lam ^ (n - j) * (Nat.choose n j : ℤ) * eulerianNumber j (n - k) else 0 := by
     intro j hj
-    rw [Finset.mem_range] at hj
-    rw [mul_pow, ← C_pow, ← mul_assoc (C (Nat.choose n j : ℤ)),
-      ← map_mul, mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_reversedPolynomial]
+    rw [mul_pow, ← C_pow, ← mul_assoc (C (Nat.choose n j : ℤ)), ← map_mul, mul_assoc,
+      coeff_C_mul, coeff_X_pow_mul', coeff_reversedPolynomial]
     split_ifs with h1 h2 h3
-    · have hsub : j - (k - (n - j)) = n - k := by lia
-      rw [hsub]; ring
+    · rw [show j - (k - (n - j)) = n - k by lia]; ring
     · lia
     · lia
     · simp
-    · lia
+    · rw [eulerianNumber_eq_zero_of_gt (by lia), mul_zero, mul_zero]
     · simp
-  rw [Finset.sum_congr rfl hrhs]
+  rw [Finset.sum_congr rfl fun j hj => hrhs j (Finset.mem_range.mp hj)]
   unfold triangle
-  split_ifs with hkn
-  · apply Finset.sum_congr rfl
-    intro j hj
-    rw [Finset.mem_range] at hj
-    split_ifs with hcond
-    · rfl
-    · have hgt : j < n - k := by lia
-      rw [eulerianNumber_eq_zero_of_gt hgt, mul_zero]
-  · symm
-    apply Finset.sum_eq_zero
-    intro j _
-    simp [hkn]
+  split_ifs <;> simp
 
 /-- Apply the reversed Eulerian recurrence and the product rule to one summand. -/
 private theorem binomial_step (lam : ℤ) (m : ℕ) : ∀ j ∈ Finset.range (m + 2),

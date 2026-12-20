@@ -147,35 +147,21 @@ theorem star_zvMonomial {R : Type*} [CommSemiring R]
         zvMonomial (a + c) (b + d - j)
           ((a + b).choose j * d.descFactorial j * (r * s)) := by
   classical
-  rw [star]
-  change actionAlong id
-      (MvPolynomial.monomial
-        (Finsupp.single false a + Finsupp.single true b) r)
-      (zvMonomial c d s) = _
-  rw [actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
-  simp only [zvMonomial, MvPolynomial.rename_id_apply, id_eq,
-    shiftDeriv_monomial,
-    Finsupp.add_apply, Finsupp.single_eq_same,
-    Finsupp.single_eq_of_ne (by decide : true ≠ false),
-    Finsupp.single_eq_of_ne (by decide : false ≠ true), add_zero, zero_add,
-    Finset.mul_sum,
+  simp only [star, zvMonomial, actionAlong]
+  rw [MvPolynomial.sum_monomial_eq (by simp)]
+  simp only [MvPolynomial.rename_id_apply, id_eq, shiftDeriv_monomial, Finsupp.add_apply,
+    Finsupp.single_eq_same, Finsupp.single_eq_of_ne (by decide : true ≠ false),
+    Finsupp.single_eq_of_ne (by decide : false ≠ true), add_zero, zero_add, Finset.mul_sum,
     MvPolynomial.monomial_mul_monomial, bidegree_sub_v]
-  apply Finset.sum_congr rfl; intro j hj
+  refine Finset.sum_congr rfl fun j _ => ?_
   by_cases hjd : j ≤ d
-  · have hexp :
-        (Finsupp.single false a + Finsupp.single true b : Bool →₀ ℕ) +
-            (Finsupp.single false c + Finsupp.single true (d - j)) =
-          Finsupp.single false (a + c) +
-            Finsupp.single true (b + d - j) := by
+  · congr 1
+    · congr 1
       ext i
       cases i <;> simp
       lia
-    rw [hexp]
-    congr 1
-    ring
-  · have hdj : d < j := Nat.lt_of_not_ge hjd
-    rw [Nat.descFactorial_eq_zero_iff_lt.mpr hdj]
-    simp
+    · ring
+  · simp [Nat.descFactorial_eq_zero_iff_lt.mpr (not_le.mp hjd)]
 
 /-- Iterated partial differentiation preserves nonnegative coefficients. -/
 theorem iteratedPDerivAt_nonneg {σ : Type*}
