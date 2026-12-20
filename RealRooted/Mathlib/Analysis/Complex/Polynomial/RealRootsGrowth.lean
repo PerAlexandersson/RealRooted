@@ -146,39 +146,25 @@ theorem Splits.norm_aeval_add_le_exp_of_roots_lt {p : ℝ[X]} (hp : p.Splits) {x
   | mem p hp =>
     rcases hp with ⟨a, rfl⟩ | ⟨a, rfl⟩
     · simp
-    · have ha : 0 < x + a := by
-        have h := hroots (-a) (by simp)
-        linarith
-      simp only [derivative_X, derivative_C, add_zero, eval_add, eval_X, eval_C,
-        eval_one, map_add, aeval_X, aeval_C]
-      have hn : ‖(x : ℂ) + z + (algebraMap ℝ ℂ) a‖ ≤ x + a + ‖z‖ := by
-        have heq : (x : ℂ) + z + (algebraMap ℝ ℂ) a = ((x + a : ℝ) : ℂ) + z := by
-          change (x : ℂ) + z + (a : ℂ) = ((x + a : ℝ) : ℂ) + z
-          push_cast
-          ring
-        rw [heq]
-        simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha] using
-          norm_add_le ((x + a : ℝ) : ℂ) z
-      refine hn.trans ?_
-      rw [abs_of_pos ha]
+    · have ha : 0 < x + a := by linarith [hroots (-a) (by simp)]
+      have hn := norm_add_le ((x + a : ℝ) : ℂ) z
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha] at hn
       have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (‖z‖ / (x + a))) ha.le
+      simp only [derivative_X, derivative_C, add_zero, eval_add, eval_X, eval_C,
+        eval_one, map_add, aeval_X, aeval_C, abs_of_pos ha]
+      refine (le_of_eq_of_le (by simp [add_right_comm]) hn).trans ?_
       convert h using 1 <;> field_simp
       ring
   | one => simp
   | mul p q _ _ ihp ihq =>
-    have hp : p.eval x ≠ 0 := (mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)).1
-    have hq : q.eval x ≠ 0 := (mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)).2
-    have hpq : p * q ≠ 0 := by
-      intro h
-      apply hx
-      rw [h, eval_zero]
+    have hp : p.eval x ≠ 0 := fun h => hx (by rw [eval_mul, h, zero_mul])
+    have hq : q.eval x ≠ 0 := fun h => hx (by rw [eval_mul, h, mul_zero])
+    have hpq : p * q ≠ 0 := fun h => hx (by rw [h, eval_zero])
     rw [roots_mul hpq] at hroots
-    have hpr : ∀ r ∈ p.roots, r < x := fun r hr =>
-      hroots r (Multiset.mem_add.mpr (Or.inl hr))
-    have hqr : ∀ r ∈ q.roots, r < x := fun r hr =>
-      hroots r (Multiset.mem_add.mpr (Or.inr hr))
     rw [map_mul, norm_mul]
-    refine (mul_le_mul (ihp hp hpr) (ihq hq hqr) (norm_nonneg _) (by positivity)).trans_eq ?_
+    refine (mul_le_mul (ihp hp fun r hr => hroots r (Multiset.mem_add.mpr (Or.inl hr)))
+      (ihq hq fun r hr => hroots r (Multiset.mem_add.mpr (Or.inr hr)))
+      (norm_nonneg _) (by positivity)).trans_eq ?_
     rw [eval_derivative_mul_div_eval hp hq, eval_mul, abs_mul, add_mul, Real.exp_add]
     ring
 

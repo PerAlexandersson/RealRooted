@@ -133,43 +133,30 @@ theorem sin_neg_even_zpow_eq_sum_poles (n : ℕ) {z : ℂ}
       ∑ j ∈ range (n + 1), (principalCoeff n j : ℂ) *
         (Real.pi : ℂ) ^ (-(2 * (j + 1) : ℕ) : ℤ) *
           (∑' m : ℤ, 1 / (z + m) ^ (2 * (j + 1))) := by
-  have hmain : ∀ n : ℕ, sin (Real.pi * z) ^ (-(2 * (n + 1) : ℕ) : ℤ) = expansion n z := by
-    intro n
-    induction n generalizing z with
-    | zero =>
-      have h := Complex.tsum_inv_sq_add_int_eq hz hnorm
-      simp only [expansion, range_one, sum_singleton, principalCoeff, ↓reduceIte,
-        Complex.ofReal_one, one_mul, poleWeight, poleSum, zero_add, mul_one]
-      rw [h]
-      have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-      simp only [zpow_neg, zpow_natCast]
-      field_simp
-    | succ n ih =>
-      have hU : IsOpen (integerComplement ∩ ball (0 : ℂ) 1) :=
-        isOpen_compl_range_intCast.inter isOpen_ball
-      have hzU : z ∈ integerComplement ∩ ball (0 : ℂ) 1 := ⟨hz, by simpa using hnorm⟩
-      have heq : (fun w : ℂ => sin (Real.pi * w) ^ (-(2 * (n + 1) : ℕ) : ℤ)) =ᶠ[𝓝 z]
-          expansion n := by
-        filter_upwards [hU.mem_nhds hzU] with w hw
-        exact ih hw.1 (by simpa using hw.2)
-      have hder := (heq.iteratedDeriv 2).eq_of_nhds
-      have hf := Complex.iteratedDeriv_two_sin_mul_neg_even_zpow Real.pi (n + 1)
-        (sin_pi_mul_ne_zero hz)
-      rw [hder, ih hz hnorm] at hf
-      have he := expansion_recurrence n hz hnorm
-      have hcoef : (2 * (n + 1 : ℂ) * (2 * (n + 1) + 1)) * (Real.pi : ℂ) ^ 2 ≠ 0 := by
-        have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-        have hd : (2 * (n + 1 : ℂ) * (2 * (n + 1) + 1)) ≠ 0 := by
-          have hdReal : (2 * (n + 1 : ℝ) * (2 * (n + 1) + 1)) ≠ 0 := by positivity
-          exact_mod_cast hdReal
-        exact mul_ne_zero hd (pow_ne_zero _ hpi)
-      apply mul_left_cancel₀ hcoef
-      calc
-        _ = iteratedDeriv 2 (expansion n) z +
-            4 * (n + 1 : ℂ) ^ 2 * (Real.pi : ℂ) ^ 2 * expansion n z := by
-          simpa only [Nat.cast_add, Nat.cast_one, mul_assoc] using hf.symm
-        _ = _ := he
-  exact hmain n
+  change _ = expansion n z
+  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  induction n generalizing z with
+  | zero =>
+    simp only [expansion, range_one, sum_singleton, principalCoeff, ↓reduceIte,
+      Complex.ofReal_one, one_mul, poleWeight, poleSum, zero_add, mul_one]
+    rw [Complex.tsum_inv_sq_add_int_eq hz hnorm]
+    simp only [zpow_neg, zpow_natCast]
+    field_simp
+  | succ n ih =>
+    have heq : (fun w : ℂ => sin (Real.pi * w) ^ (-(2 * (n + 1) : ℕ) : ℤ)) =ᶠ[𝓝 z]
+        expansion n := by
+      filter_upwards [(isOpen_compl_range_intCast.inter isOpen_ball :
+        IsOpen (integerComplement ∩ ball (0 : ℂ) 1)).mem_nhds ⟨hz, by simpa using hnorm⟩]
+        with w hw
+      exact ih hw.1 (by simpa using hw.2)
+    have hf := Complex.iteratedDeriv_two_sin_mul_neg_even_zpow Real.pi (n + 1)
+      (sin_pi_mul_ne_zero hz)
+    rw [(heq.iteratedDeriv 2).eq_of_nhds, ih hz hnorm] at hf
+    have hd : (2 * (n + 1 : ℂ) * (2 * (n + 1) + 1)) ≠ 0 := by
+      exact_mod_cast (by positivity : (2 * (n + 1 : ℝ) * (2 * (n + 1) + 1)) ≠ 0)
+    refine mul_left_cancel₀ (mul_ne_zero hd (pow_ne_zero 2 hpi)) ?_
+    push_cast at hf ⊢
+    linear_combination expansion_recurrence n hz hnorm - hf
 
 /-- The principal-part identity in the original variable on `0 < ‖z‖ < π`.
 This is the domain needed for Cao--Fu, Lemma 3.2, and the centered-disk estimate. -/

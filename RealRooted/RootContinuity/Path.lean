@@ -39,42 +39,26 @@ private theorem splits_of_isPreconnected_of_monic {T : Type*} [TopologicalSpace 
     (hsqfree : ∀ t ∈ s, Squarefree (P t)) {a b : T} (ha : a ∈ s) (hb : b ∈ s)
     (hsplits : (P a).Splits) :
     (P b).Splits := by
-  classical
   have : PreconnectedSpace s := isPreconnected_iff_preconnectedSpace.mp hs
-  set S : Set s := {u | (P u).Splits}
-  have hcoeffC : ∀ k : ℕ, Continuous fun u : s => (P u).coeff k :=
-    fun k => (hcoeff k).domRestrict
-  have hopen : IsOpen S := by
-    rw [isOpen_iff_mem_nhds]
-    intro u hu
-    exact eventually_splits_of_continuous_coeff (fun v : s => P v)
-      (.of_forall fun v => (hdeg _ v.2).le) (hdeg _ u.2) hu
-      (HasSimpleRoots.of_roots_nodup (hmonic _ u.2).ne_zero
-        (nodup_roots (PerfectField.separable_iff_squarefree.mpr (hsqfree _ u.2))))
-      (fun k => (hcoeffC k).continuousAt)
-  -- Closedness: coefficientwise limits of monic split polynomials of degree `d` split.
-  have hclosed : IsClosed S := by
-    refine isClosed_of_closure_subset fun u₀ hu₀ => ?_
+  have hcoeffC (k : ℕ) : Continuous fun u : s => (P u).coeff k := (hcoeff k).domRestrict
+  refine eq_univ_iff_forall.mp (IsClopen.eq_univ (s := {u : s | (P u).Splits}) ⟨?_, ?_⟩
+    ⟨⟨a, ha⟩, hsplits⟩) ⟨b, hb⟩
+  · refine isClosed_of_closure_subset fun u₀ hu₀ => ?_
     refine splits_of_monic_of_coeff_approx (hmonic _ u₀.2) fun ε hε => ?_
-    set V : Set s := ⋂ k ∈ Finset.range (d + 1),
-      {u | |(P u).coeff k - (P u₀).coeff k| < ε} with hV
-    have hVopen : IsOpen V :=
-      isOpen_biInter_finset fun k _ =>
-        isOpen_lt ((hcoeffC k).sub continuous_const).abs continuous_const
-    have hu₀V : u₀ ∈ V := by
-      simp only [hV, mem_iInter, mem_ofPred_eq, sub_self, abs_zero]
-      exact fun _ _ => hε
-    obtain ⟨u, huV, huS⟩ := mem_closure_iff.mp hu₀ V hVopen hu₀V
+    obtain ⟨u, huV, huS⟩ := mem_closure_iff_nhds.mp hu₀ _
+      ((Filter.eventually_all_finset (Finset.range (d + 1))).2 fun k _ =>
+        (hcoeffC k).continuousAt.eventually (Metric.ball_mem_nhds _ hε))
     refine ⟨P u, hmonic _ u.2, by rw [hdeg _ u.2, hdeg _ u₀.2], huS, fun i => ?_⟩
     by_cases hi : i ≤ d
-    · rw [Real.norm_eq_abs]
-      exact mem_iInter₂.mp huV i (Finset.mem_range.mpr (by lia))
+    · exact huV i (Finset.mem_range.mpr (by lia))
     · rw [coeff_eq_zero_of_natDegree_lt (by rw [hdeg _ u.2]; lia),
         coeff_eq_zero_of_natDegree_lt (by rw [hdeg _ u₀.2]; lia), sub_zero, norm_zero]
       exact hε
-  have hS : S = univ := IsClopen.eq_univ ⟨hclosed, hopen⟩ ⟨⟨a, ha⟩, hsplits⟩
-  have hbS : (⟨b, hb⟩ : s) ∈ S := hS ▸ mem_univ _
-  exact hbS
+  · refine isOpen_iff_mem_nhds.2 fun u hu => eventually_splits_of_continuous_coeff
+      (fun v : s => P v) (.of_forall fun v => (hdeg _ v.2).le) (hdeg _ u.2) hu
+      (HasSimpleRoots.of_roots_nodup (hmonic _ u.2).ne_zero
+        (nodup_roots (PerfectField.separable_iff_squarefree.mpr (hsqfree _ u.2))))
+      fun k => (hcoeffC k).continuousAt
 
 /-- **Real-rootedness transports along a squarefree family of constant degree.**
 

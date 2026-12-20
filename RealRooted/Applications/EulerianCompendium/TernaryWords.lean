@@ -189,43 +189,18 @@ theorem ternaryWordEndingEnumerator_succ (n : ℕ) (b : Fin 3) :
         if c < b then ternaryWordEndingEnumerator n c
         else ternaryWordEndingEnumerator n c * X := by
   unfold ternaryWordEndingEnumerator
-  calc
-    _ = ∑ p : (Fin n → Fin 3) × Fin 3,
-        X ^ ternaryWordRunCount
-          (ternaryWordSnoc (ternaryWordSnoc p.1 p.2) b) := by
-      exact Fintype.sum_equiv (ternaryWordSnocEquiv n).symm
-        (fun w : Fin (n + 1) → Fin 3 =>
-          (X : ℝ[X]) ^ ternaryWordRunCount (ternaryWordSnoc w b))
-        (fun p : (Fin n → Fin 3) × Fin 3 => (X : ℝ[X]) ^ ternaryWordRunCount
-          (ternaryWordSnoc (ternaryWordSnoc p.1 p.2) b))
-        (by intro w; simp [ternaryWordSnocEquiv, ternaryWordSnoc])
-    _ = ∑ c : Fin 3, ∑ w : Fin n → Fin 3,
-        X ^ ternaryWordRunCount
-          (ternaryWordSnoc (ternaryWordSnoc w c) b) := by
-      rw [Fintype.sum_prod_type, Finset.sum_comm]
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro c hc
-      have hrun (w : Fin n → Fin 3) :
-          ternaryWordRunCount (ternaryWordSnoc (ternaryWordSnoc w c) b) =
-            ternaryWordRunCount (ternaryWordSnoc w c) +
-              if c < b then 0 else 1 := by
-        rw [ternaryWordRunCount_snoc]
-        simp
-      calc
-        _ = ∑ w : Fin n → Fin 3,
-            if c < b then
-              X ^ ternaryWordRunCount (ternaryWordSnoc w c)
-            else X ^ ternaryWordRunCount (ternaryWordSnoc w c) * X := by
-          apply Finset.sum_congr rfl
-          intro w hw
-          rw [hrun w]
-          by_cases hc : c < b <;> simp [hc, pow_succ]
-        _ = if c < b then ternaryWordEndingEnumerator n c
-            else ternaryWordEndingEnumerator n c * X := by
-          by_cases hc : c < b
-          · simp [hc, ternaryWordEndingEnumerator]
-          · simp [hc, ternaryWordEndingEnumerator, Finset.sum_mul]
+  rw [← Equiv.sum_comp (ternaryWordSnocEquiv n), Fintype.sum_prod_type, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  have hrun (w : Fin n → Fin 3) :
+      ternaryWordRunCount (ternaryWordSnoc (ternaryWordSnoc w c) b) =
+        ternaryWordRunCount (ternaryWordSnoc w c) + if c < b then 0 else 1 := by
+    rw [ternaryWordRunCount_snoc]
+    simp
+  have e (w : Fin n → Fin 3) : ternaryWordSnocEquiv n (w, c) = ternaryWordSnoc w c := rfl
+  simp only [e, hrun]
+  by_cases hc : c < b
+  · simp [hc]
+  · simp [hc, pow_succ, Finset.sum_mul]
 
 theorem ternaryWordEndingEnumerator_succ_zero (n : ℕ) :
     ternaryWordEndingEnumerator (n + 1) 0 =

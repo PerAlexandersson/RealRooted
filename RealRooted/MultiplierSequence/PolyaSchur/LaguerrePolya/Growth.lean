@@ -144,47 +144,34 @@ theorem IsLaguerrePolya.exists_pos_ne_zero_ofReal {f : ℂ → ℂ} (hf : IsLagu
 theorem IsLaguerrePolya.exists_norm_le_exp_sq {f : ℂ → ℂ} (hf : IsLaguerrePolya f) :
     ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, ‖f z‖ ≤ Real.exp (C * (1 + ‖z‖ ^ 2)) := by
   by_cases hzero : f = 0
-  · refine ⟨1, one_pos, fun z => ?_⟩
-    simpa only [hzero, Pi.zero_apply, norm_zero] using (Real.exp_pos (1 * (1 + ‖z‖ ^ 2))).le
+  · exact ⟨1, one_pos, fun z => by simp [hzero, Real.exp_nonneg]⟩
   obtain ⟨x, _, hx⟩ := hf.exists_pos_ne_zero_ofReal hzero
   let s := (_root_.deriv f (x : ℂ)).re / (f (x : ℂ)).re
   let v := s ^ 2 - (_root_.deriv (_root_.deriv f) (x : ℂ)).re / (f (x : ℂ)).re
-  let B := (|s| + |v|) * (2 + 2 * x ^ 2)
-  have hB : 0 ≤ B := by positivity
-  refine ⟨|(f (x : ℂ)).re| + B + 1, by positivity, fun z => ?_⟩
-  have ht : ‖z - (x : ℂ)‖ ^ 2 ≤ 2 * ‖z‖ ^ 2 + 2 * x ^ 2 := by
+  refine ⟨|(f (x : ℂ)).re| + (|s| + |v|) * (2 + 2 * x ^ 2) + 1, by positivity, fun z => ?_⟩
+  have hnorm : 1 + ‖z - (x : ℂ)‖ ^ 2 ≤ (2 + 2 * x ^ 2) * (1 + ‖z‖ ^ 2) := by
     have h := norm_sub_le z (x : ℂ)
     rw [Complex.norm_real, Real.norm_eq_abs] at h
-    nlinarith [sq_nonneg (‖z‖ - |x|), sq_abs x, norm_nonneg (z - (x : ℂ))]
-  have hnorm : 1 + ‖z - (x : ℂ)‖ ^ 2 ≤ (2 + 2 * x ^ 2) * (1 + ‖z‖ ^ 2) := by
-    nlinarith [sq_nonneg x, sq_nonneg ‖z‖, mul_nonneg (sq_nonneg x) (sq_nonneg ‖z‖)]
-  have hs : s * (z - (x : ℂ)).re ≤ |s| * (1 + ‖z - (x : ℂ)‖ ^ 2) := by
-    have h := mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm (z - (x : ℂ)))
-      (abs_nonneg s)
-    have ht' : ‖z - (x : ℂ)‖ ≤ 1 + ‖z - (x : ℂ)‖ ^ 2 := by nlinarith [sq_nonneg (‖z - (x : ℂ)‖ - 1)]
-    have habs : |s * (z - (x : ℂ)).re| ≤ |s| * ‖z - (x : ℂ)‖ := by rwa [abs_mul]
-    exact (le_abs_self _).trans (habs.trans
-      (mul_le_mul_of_nonneg_left ht' (abs_nonneg s)))
-  have hv : v * ‖z - (x : ℂ)‖ ^ 2 / 2 ≤ |v| * (1 + ‖z - (x : ℂ)‖ ^ 2) := by
-    nlinarith [mul_nonneg (abs_nonneg v) (sq_nonneg ‖z - (x : ℂ)‖),
-      mul_le_mul_of_nonneg_right (le_abs_self v) (sq_nonneg ‖z - (x : ℂ)‖), abs_nonneg v]
+    nlinarith [sq_nonneg (‖z‖ - |x|), sq_abs x, norm_nonneg (z - (x : ℂ)),
+      sq_nonneg x, sq_nonneg ‖z‖, mul_nonneg (sq_nonneg x) (sq_nonneg ‖z‖)]
   have hexp : s * (z - (x : ℂ)).re + v * ‖z - (x : ℂ)‖ ^ 2 / 2 ≤
-      B * (1 + ‖z‖ ^ 2) := by
-    have h := mul_le_mul_of_nonneg_left hnorm (add_nonneg (abs_nonneg s) (abs_nonneg v))
-    dsimp only [B]
-    nlinarith
+      (|s| + |v|) * (2 + 2 * x ^ 2) * (1 + ‖z‖ ^ 2) := by
+    have h1 : s * (z - (x : ℂ)).re ≤ |s| * ‖z - (x : ℂ)‖ :=
+      (le_abs_self _).trans (by
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (abs_nonneg s))
+    nlinarith [mul_le_mul_of_nonneg_left hnorm (add_nonneg (abs_nonneg s) (abs_nonneg v)),
+      mul_le_mul_of_nonneg_left (sq_nonneg (‖z - (x : ℂ)‖ - 1)) (abs_nonneg s),
+      abs_nonneg v, abs_nonneg s,
+      mul_le_mul_of_nonneg_right (le_abs_self v) (sq_nonneg ‖z - (x : ℂ)‖)]
   have h := hf.norm_add_le_exp hx (z - (x : ℂ))
   rw [add_sub_cancel] at h
-  refine h.trans ((mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp)
-    (abs_nonneg _)).trans ?_)
-  calc
-    |(f (x : ℂ)).re| * Real.exp (B * (1 + ‖z‖ ^ 2)) ≤
-        Real.exp |(f (x : ℂ)).re| * Real.exp (B * (1 + ‖z‖ ^ 2)) := by
-      gcongr
-      exact (le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp _)
-    _ ≤ Real.exp ((|(f (x : ℂ)).re| + B + 1) * (1 + ‖z‖ ^ 2)) := by
-      rw [← Real.exp_add, Real.exp_le_exp]
-      nlinarith [mul_nonneg (abs_nonneg (f (x : ℂ)).re) (sq_nonneg ‖z‖), sq_nonneg ‖z‖]
+  have h2 : |(f (x : ℂ)).re| ≤ Real.exp |(f (x : ℂ)).re| := by
+    linarith [Real.add_one_le_exp |(f (x : ℂ)).re|]
+  refine h.trans ((mul_le_mul h2 (Real.exp_le_exp.mpr hexp) (Real.exp_pos _).le
+    (Real.exp_pos _).le).trans ?_)
+  rw [← Real.exp_add, Real.exp_le_exp]
+  nlinarith [mul_nonneg (abs_nonneg (f (x : ℂ)).re) (sq_nonneg ‖z‖), sq_nonneg ‖z‖]
 
 /-- A Laguerre–Pólya function has growth order at most two. -/
 theorem IsLaguerrePolya.orderLE {f : ℂ → ℂ} (hf : IsLaguerrePolya f) :

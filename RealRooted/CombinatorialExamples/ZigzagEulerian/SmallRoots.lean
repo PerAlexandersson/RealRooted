@@ -58,39 +58,23 @@ private theorem zigzagEulerianPolynomial_four_root_properties :
     rw [zigzagEulerianPolynomial_four]
     norm_num only [map_one, map_ofNat]
     ring
+  have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)
+  have hs0 := Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 5)
+  have hs3 : Real.sqrt 5 < 3 := by nlinarith
   have hroots : (zigzagEulerianPolynomial 4).roots =
       {(-3 - Real.sqrt 5) / 2, (-3 + Real.sqrt 5) / 2} := by
     rw [hrow]
-    apply (Polynomial.roots_quadratic_eq_pair_iff_of_ne_zero (by norm_num : (1 : ℝ) ≠ 0)).2
-    constructor
-    · ring
-    · nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
-  have hsqrt : (Real.sqrt 5) ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have hsqrt_nonneg : 0 ≤ Real.sqrt 5 := Real.sqrt_nonneg 5
-  have hsqrt_lt : Real.sqrt 5 < 3 := by nlinarith
-  have hneq : (-3 - Real.sqrt 5) / 2 ≠ (-3 + Real.sqrt 5) / 2 := by
-    intro h
-    have h' := congrArg (fun x : ℝ => 2 * x) h
-    have h'' : -3 - Real.sqrt 5 = -3 + Real.sqrt 5 := by
-      field_simp at h'
-      linarith
-    linarith [Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 5)]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [hrow]
-    exact Polynomial.natDegree_quadratic (by norm_num : (1 : ℝ) ≠ 0)
-  · apply Polynomial.splits_iff_card_roots.mpr
-    rw [hroots, hrow, Polynomial.natDegree_quadratic (by norm_num : (1 : ℝ) ≠ 0)]
-    simp
-  · rw [hroots]
-    simp [hneq]
-  · intro r hr
-    rw [hroots] at hr
-    have hr' : r = (-3 - Real.sqrt 5) / 2 ∨ r = (-3 + Real.sqrt 5) / 2 := by simpa using hr
-    rcases hr' with hleft | hright
-    · rw [hleft]
-      exact div_neg_of_neg_of_pos (by linarith) (by norm_num)
-    · rw [hright]
-      exact div_neg_of_neg_of_pos (by linarith) (by norm_num)
+    exact (Polynomial.roots_quadratic_eq_pair_iff_of_ne_zero one_ne_zero).2
+      ⟨by ring, by nlinarith⟩
+  have hdeg : (zigzagEulerianPolynomial 4).natDegree = 2 := by
+    rw [hrow]
+    exact Polynomial.natDegree_quadratic one_ne_zero
+  have hneq : (-3 - Real.sqrt 5) / 2 ≠ (-3 + Real.sqrt 5) / 2 := fun h => by linarith
+  refine ⟨hdeg, Polynomial.splits_iff_card_roots.mpr (by rw [hroots, hdeg]; simp),
+    by rw [hroots]; simp [hneq], fun r hr => ?_⟩
+  rw [hroots] at hr
+  simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hr
+  rcases hr with rfl | rfl <;> linarith
 
 /-- The first four actual zig-zag Eulerian rows have the expected degree,
 split over `ℝ`, and have distinct strictly negative roots. The root condition

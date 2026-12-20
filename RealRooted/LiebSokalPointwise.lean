@@ -616,40 +616,23 @@ theorem MvUpperHalfPlaneStable.contractVariables_zero_or_of_degreeOf_le_one
   classical
   let F := MvPolynomial.specializeZero i P
   let G := MvPolynomial.pderiv i P
-  have hGj : (MvPolynomial.pderiv i P).degreeOf j ≤ 1 :=
-    (MvPolynomial.degreeOf_pderiv_le P i j).trans hj
-  have hFzero : F = 0 ∨ MvUpperHalfPlaneStable F := by
-    simpa [F] using hP.specializeZero_zero_or_of_degreeOf_le_one i hi
-  have hGzero : G = 0 ∨ MvUpperHalfPlaneStable G := by
-    simpa [G] using hP.pderiv_zero_or_of_degreeOf_le_one i hi
+  have hGj : G.degreeOf j ≤ 1 := (MvPolynomial.degreeOf_pderiv_le P i j).trans hj
+  have hFz : F = 0 ∨ MvUpperHalfPlaneStable F := hP.specializeZero_zero_or_of_degreeOf_le_one i hi
+  have hGz : G = 0 ∨ MvUpperHalfPlaneStable G := hP.pderiv_zero_or_of_degreeOf_le_one i hi
   change F - MvPolynomial.pderiv j G = 0 ∨
     MvUpperHalfPlaneStable (F - MvPolynomial.pderiv j G)
-  rcases hFzero with hF | hF <;> rcases hGzero with hG | hG
+  rcases hFz with hF | hF <;> rcases hGz with hG | hG
   · simp [hF, hG]
   · rcases hG.pderiv_zero_or_of_degreeOf_le_one j hGj with hD | hD
     · simp [hF, hD]
-    · right
-      intro z hz
-      simpa [hF] using neg_ne_zero.mpr (hD z hz)
+    · exact Or.inr fun z hz => by simpa [hF] using neg_ne_zero.mpr (hD z hz)
+  · exact Or.inr (by simpa [hG] using hF)
   · right
-    simpa [hG] using hF
-  · right
-    apply hF.sub_pderiv_of_stable_pencil_of_degreeOf_le_one hG j hGj
-    intro z hz w hw
-    have hzupdate : ∀ k, 0 < (Function.update z i w k).im := by
-      intro k
-      by_cases hki : k = i
-      · subst k
-        simpa using hw
-      · simpa [hki] using hz k
-    have hne := hP (Function.update z i w) hzupdate
-    rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi]
-      at hne
-    change MvPolynomial.eval z F + w * MvPolynomial.eval z G ≠ 0
-    rw [show MvPolynomial.eval z F =
-      MvPolynomial.eval (Function.update z i 0) P by
-        exact MvPolynomial.eval_specializeZero i P z]
-    simpa only [G, add_comm, mul_comm] using hne
+    refine hF.sub_pderiv_of_stable_pencil_of_degreeOf_le_one hG j hGj fun z hz w hw => ?_
+    have hne := hP (Function.update z i w) fun k => by
+      by_cases hki : k = i <;> simp [hki, hw, hz k]
+    rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi] at hne
+    simpa only [F, G, MvPolynomial.eval_specializeZero, add_comm, mul_comm] using hne
 
 /-- Eliminating one variable by replacing it with negative partial
 differentiation in another variable preserves stability, up to zero. -/

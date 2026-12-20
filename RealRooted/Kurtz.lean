@@ -274,40 +274,25 @@ lemma sign_eval_neg_of_ratio_bounds {p : ℝ[X]} {x : ℝ} {k : ℕ}
     (hineq : k < p.natDegree → 4 * p.coeff (k - 1) * p.coeff (k + 1) < (p.coeff k) ^ 2)
     (hx_eq : k < p.natDegree → x = Real.sqrt (p.coeff (k - 1) / p.coeff (k + 1))) :
     0 < (-1 : ℝ) ^ k * p.eval (-x) := by
-  set n := p.natDegree with hn
-  set a : ℕ → ℝ := fun i => p.coeff i with ha
-  set m : ℕ → ℝ := fun i => a i * x ^ i with hm
-  have hapos {i : ℕ} (hi : i ≤ n) : 0 < a i := hpos i hi
-  have : p.eval (-x) = ∑ i ∈ Finset.range (n + 1), (-1 : ℝ) ^ i * m i :=
-    eval_neg_eq_sum_range p x
-  rw [this]
-  have hm_nonneg (i : ℕ) : 0 ≤ m i := mul_nonneg (hnonneg i) (pow_nonneg hx.le i)
-  have hup_ineq (i : ℕ) (hi₁ : 1 ≤ i) (hik : i ≤ k) : a (i - 1) < a i * x := by
-    rw [mul_comm, ← div_lt_iff₀ (hapos (hik.trans hkn))]
-    exact hratio_lt_x i hi₁ hik
-  have hup (i : ℕ) (hi₁ : 1 ≤ i) (hik : i ≤ k) : m (i - 1) < m i := by
-    simp only [hm]
+  rw [eval_neg_eq_sum_range]
+  have hup (i : ℕ) (hi₁ : 1 ≤ i) (hik : i ≤ k) :
+      p.coeff (i - 1) * x ^ (i - 1) < p.coeff i * x ^ i := by
+    have := (div_lt_iff₀ (hpos i (hik.trans hkn))).mp (hratio_lt_x i hi₁ hik)
     rw [show x ^ i = x ^ (i - 1) * x by rw [← pow_succ, Nat.sub_add_cancel hi₁]]
-    nlinarith [hup_ineq i hi₁ hik, pow_pos hx (i - 1)]
-  have hdown_ineq (i : ℕ) (hki : k ≤ i) (hin : i < n) : a (i + 1) * x < a i := by
-    rw [mul_comm, ← lt_div_iff₀ (hapos hin)]
-    exact hx_lt_ratio i hki hin
-  have hdown (i : ℕ) (hki : k ≤ i) (hin : i < n) : m (i + 1) < m i := by
-    simp only [hm, pow_succ]
-    nlinarith [hdown_ineq i hki hin, pow_pos hx i]
-  have hkey : m (k - 1) + (if k < n then m (k + 1) else 0) < m k := by
-    simp only [hm]
-    have hak : 0 < a k := hapos hkn
-    have hak_pred : 0 < a (k - 1) := hapos ((Nat.sub_le k 1).trans hkn)
-    by_cases hlt : k < n
-    · simp only [hlt, ite_true]
-      have hak_succ : 0 < a (k + 1) := hapos hlt
-      have : a (k - 1) + a (k + 1) * x ^ 2 < a k * x := by
+    nlinarith [pow_pos hx (i - 1)]
+  refine sign_alternating_of_unimodal (m := fun i => p.coeff i * x ^ i) hk₁ hkn
+    (fun i => mul_nonneg (hnonneg i) (pow_nonneg hx.le i)) hup (fun i hki hin => ?_) ?_
+  · have := (lt_div_iff₀ (hpos (i + 1) hin)).mp (hx_lt_ratio i hki hin)
+    simp only [pow_succ]
+    nlinarith [pow_pos hx i]
+  · by_cases hlt : k < p.natDegree
+    · simp only [hlt, ↓reduceIte]
+      exact add_mul_self_lt_mul_self_of_add_mul_sq_lt hk₁ hx (by
         rw [hx_eq hlt]
-        exact add_mul_sq_sqrt_div_lt_mul hak_pred hak_succ hak (hineq hlt)
-      exact add_mul_self_lt_mul_self_of_add_mul_sq_lt hk₁ hx this
-    · grind
-  exact sign_alternating_of_unimodal hk₁ hkn hm_nonneg hup hdown hkey
+        exact add_mul_sq_sqrt_div_lt_mul (hpos _ ((Nat.sub_le k 1).trans hkn)) (hpos _ hlt)
+          (hpos _ hkn) (hineq hlt))
+    · simp only [hlt, ↓reduceIte, add_zero]
+      exact hup k hk₁ le_rfl
 
 lemma ratio_lt_of_log_concave {a : ℕ → ℝ} {n : ℕ} (hpos : ∀ i ≤ n, 0 < a i)
     (hlogconc : ∀ i, 1 ≤ i → i < n → a (i - 1) * a (i + 1) < a i ^ 2)

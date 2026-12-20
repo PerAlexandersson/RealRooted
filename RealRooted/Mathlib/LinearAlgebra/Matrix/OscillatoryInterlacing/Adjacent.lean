@@ -150,37 +150,24 @@ private theorem whitneyClearLowerAux_unitLower {N : ℕ}
   | succ t ih =>
       by_cases htActive : t < N
       · let s : Fin N := ⟨N - (t + 1), by lia⟩
-        let B := whitneyClearFirstAux A t
-        let L := whitneyClearLowerAux A t
         rw [whitneyClearLowerAux, dite_eq_left htActive]
-        by_cases hzero : B s.succ 0 = 0
-        · rw [ite_eq_left hzero]
-          exact ih
+        by_cases hzero : whitneyClearFirstAux A t s.succ 0 = 0
+        · rwa [ite_eq_left hzero]
         · rw [ite_eq_right hzero]
-          constructor
-          · intro i j hij
-            by_cases hj : j = s.castSucc
-            · rw [hj] at hij ⊢
-              rw [Matrix.mul_transvection_apply_same
-                (i := s.succ) (j := s.castSucc)]
-              rw [ih.1 i s.castSucc hij]
-              have his : i < s.succ := hij.trans s.castSucc_lt_succ
-              rw [ih.1 i s.succ his]; ring
-            · rw [Matrix.mul_transvection_apply_of_ne
-                (i := s.succ) (j := s.castSucc) i j hj]
-              exact ih.1 i j hij
-          · intro i
-            by_cases hi : i = s.castSucc
-            · subst i
-              rw [Matrix.mul_transvection_apply_same
-                (i := s.succ) (j := s.castSucc)]
-              rw [ih.2 s.castSucc, ih.1 s.castSucc s.succ
-                s.castSucc_lt_succ]; ring
-            · rw [Matrix.mul_transvection_apply_of_ne
-                (i := s.succ) (j := s.castSucc) i i hi]
-              exact ih.2 i
-      · rw [whitneyClearLowerAux, dite_eq_right htActive]
-        exact ih
+          refine ⟨fun i j hij => ?_, fun i => ?_⟩
+          · by_cases hj : j = s.castSucc
+            · subst hj
+              rw [Matrix.mul_transvection_apply_same (i := s.succ) (j := s.castSucc), ih.1 i _ hij,
+                ih.1 i s.succ (hij.trans s.castSucc_lt_succ), mul_zero, add_zero]
+            · rw [Matrix.mul_transvection_apply_of_ne (i := s.succ) (j := s.castSucc) i j hj,
+                ih.1 i j hij]
+          · by_cases hi : i = s.castSucc
+            · subst hi
+              rw [Matrix.mul_transvection_apply_same (i := s.succ) (j := s.castSucc), ih.2,
+                ih.1 _ s.succ s.castSucc_lt_succ, mul_zero, add_zero]
+            · rw [Matrix.mul_transvection_apply_of_ne (i := s.succ) (j := s.castSucc) i i hi,
+                ih.2 i]
+      · rwa [whitneyClearLowerAux, dite_eq_right htActive]
 
 /-- Every diagonal entry of a nonsingular totally nonnegative real matrix is
 positive. -/
