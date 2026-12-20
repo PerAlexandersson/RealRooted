@@ -398,42 +398,23 @@ theorem rootParameter_div_succ_le
     rootParameter x i / rootParameter x (i + 1) ≤
       (1 - defectConstant (localDefect x n (i + 1))) /
         defectConstant (localDefect x n (i + 1)) := by
-  let d := localDefect x n (i + 1)
-  let c := defectConstant d
-  have hc : 0 < c := defectConstant_pos d
-  have hd : 0 ≤ d := by
-    dsimp only [d]
-    rw [localDefect, ite_eq_right]
-    · exact div_nonneg
-        (mul_nonneg (esym_nonneg x (fun j => (hpos j).le) n (i + 1 - 1))
-          (esym_nonneg x (fun j => (hpos j).le) n (i + 1 + 1)))
-        (sq_nonneg _)
-    · exact not_or_intro (by lia) (Nat.not_le_of_lt hi)
-  have hceq : c * (1 - c) = d := defectConstant_mul_one_sub d hquarter
-  have hcle : 0 ≤ 1 - c := by nlinarith
+  have hc := defectConstant_pos (localDefect x n (i + 1))
+  have hceq := defectConstant_mul_one_sub _ hquarter
   have hrho : 0 < coefficientRatio x n (i + 1) :=
     div_pos (esym_pos hpos hi.le) (esym_pos hpos hi)
-  have hdRatio := localDefect_eq_coefficientRatio_div x hpos hi
-  have hscale : coefficientRatio x n i / c =
-      (1 - c) * coefficientRatio x n (i + 1) := by
-    apply (div_eq_iff (ne_of_gt hc)).2
-    calc
-      coefficientRatio x n i =
-          c * (1 - c) * coefficientRatio x n (i + 1) :=
-        ((eq_div_iff hrho.ne').mp
-          (hceq.trans (by simpa only [d] using hdRatio))).symm
-      _ = (1 - c) * coefficientRatio x n (i + 1) * c := by ring
   have hu := rootParameter_le_coefficientRatio_div_defectConstant
     x hpos hanti (Nat.lt_trans (Nat.lt_succ_self i) hi) hquarter
   have hl := defectConstant_mul_coefficientRatio_le_rootParameter
     x hpos hanti hi hquarter
-  have hrootPos : 0 < rootParameter x (i + 1) := inv_pos.mpr (hpos (i + 1))
-  apply (div_le_div_iff₀ hrootPos hc).2
-  have hu' : rootParameter x i ≤
-      (1 - c) * coefficientRatio x n (i + 1) := by
-    simpa only [c, d, hscale] using hu
-  nlinarith [mul_le_mul_of_nonneg_right hu' hc.le,
-    mul_le_mul_of_nonneg_left (by simpa only [c, d] using hl) hcle]
+  have hpi : 0 < rootParameter x i := inv_pos.mpr (hpos i)
+  have hpi1 : 0 < rootParameter x (i + 1) := inv_pos.mpr (hpos (i + 1))
+  generalize defectConstant (localDefect x n (i + 1)) = c at *
+  rw [localDefect_eq_coefficientRatio_div x hpos hi] at hceq
+  have hu' : rootParameter x i ≤ (1 - c) * coefficientRatio x n (i + 1) :=
+    hu.trans_eq (by rw [← (eq_div_iff hrho.ne').mp hceq]; field_simp)
+  have hcle : 0 ≤ 1 - c := by nlinarith
+  rw [div_le_div_iff₀ hpi1 hc]
+  nlinarith [mul_le_mul_of_nonneg_right hu' hc.le, mul_le_mul_of_nonneg_left hl hcle]
 
 open Polynomial
 

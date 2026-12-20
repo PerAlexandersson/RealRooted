@@ -352,7 +352,7 @@ private lemma strictInterl_rootApproximations
     simpa only [length_separateEven, length_separateOdd] using hlen
 
 /-- Separated root approximations satisfy the coprime directed mixed lemma. -/
-private lemma rootApproximations_directed_package
+private theorem rootApproximations_directed_package
     {c d eps : ℝ} (hc : 0 < c) (hd : 0 < d) (heps : 0 < eps)
     {ss rs : List ℝ} (hss : ∀ r ∈ ss, r ≤ 0) (hrs : ∀ r ∈ rs, r ≤ 0)
     (hshape : (ss.length + 1 = rs.length ∧ ListInterlaces ss rs) ∨
@@ -363,38 +363,22 @@ private lemma rootApproximations_directed_package
       Interl (p.derivative + q.derivative) (q + X * p.derivative) := by
   dsimp only
   have hpair := strictInterl_rootApproximations hc.ne' hd.ne' heps hshape
-  have hpRoots :
-      (rootApproxEven c ss eps).roots = (separateEven eps ss : Multiset ℝ) :=
-    roots_C_mul_rootPolynomial hc.ne' _
-  have hqRoots :
-      (rootApproxOdd d rs eps).roots = (separateOdd eps rs : Multiset ℝ) :=
-    roots_C_mul_rootPolynomial hd.ne' _
-  have hpPF : IsPFPolynomial (rootApproxEven c ss eps) :=
-    isPFPolynomial_C_mul_rootPolynomial hc fun r hr =>
-      (separateEven_neg heps hss r (Multiset.mem_coe.mp hr)).le
-  have hqPF : IsPFPolynomial (rootApproxOdd d rs eps) :=
-    isPFPolynomial_C_mul_rootPolynomial hd fun r hr =>
-      (separateOdd_neg heps hrs r (Multiset.mem_coe.mp hr)).le
-  have hpZero : 0 < (rootApproxEven c ss eps).eval 0 :=
-    eval_zero_C_mul_rootPolynomial_pos hc fun r hr =>
-      separateEven_neg heps hss r (Multiset.mem_coe.mp hr)
-  have hqZero : 0 < (rootApproxOdd d rs eps).eval 0 :=
-    eval_zero_C_mul_rootPolynomial_pos hd fun r hr =>
-      separateOdd_neg heps hrs r (Multiset.mem_coe.mp hr)
-  have hcoprime : IsCoprime (rootApproxEven c ss eps)
-      (rootApproxOdd d rs eps) := by
-    apply isCoprime_of_no_common_real_root_of_isRealRooted
-      hpair.1.1.1 hpair.1.1.2
-    intro r hpr hqr
-    have hrp := (mem_roots hpair.1.1.1).mpr hpr
-    have hrq := (mem_roots hpair.1.2.1.1).mpr hqr
-    rw [hpRoots] at hrp
-    rw [hqRoots] at hrq
-    exact hpair.2 (Multiset.mem_coe.mp hrp) (Multiset.mem_coe.mp hrq)
-  have hinterl :=
-    interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime
-      hpPF hqPF hpair.1 hcoprime hpZero hqZero
-  exact ⟨hpPF, hqPF, hpair.1, hinterl⟩
+  have hpPF := isPFPolynomial_C_mul_rootPolynomial hc fun r hr =>
+    (separateEven_neg heps hss r (Multiset.mem_coe.mp hr)).le
+  have hqPF := isPFPolynomial_C_mul_rootPolynomial hd fun r hr =>
+    (separateOdd_neg heps hrs r (Multiset.mem_coe.mp hr)).le
+  have hcoprime := isCoprime_of_no_common_real_root_of_isRealRooted hpair.1.1.1 hpair.1.1.2
+    fun r hpr hqr => hpair.2
+      (Multiset.mem_coe.mp ((congrArg (r ∈ ·) (roots_C_mul_rootPolynomial hc.ne'
+        ((separateEven eps ss : List ℝ) : Multiset ℝ))).mp ((mem_roots hpair.1.1.1).mpr hpr)))
+      (Multiset.mem_coe.mp ((congrArg (r ∈ ·) (roots_C_mul_rootPolynomial hd.ne'
+        ((separateOdd eps rs : List ℝ) : Multiset ℝ))).mp ((mem_roots hpair.1.2.1.1).mpr hqr)))
+  exact ⟨hpPF, hqPF, hpair.1, interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime
+    hpPF hqPF hpair.1 hcoprime
+    (eval_zero_C_mul_rootPolynomial_pos hc fun r hr =>
+      separateEven_neg heps hss r (Multiset.mem_coe.mp hr))
+    (eval_zero_C_mul_rootPolynomial_pos hd fun r hr =>
+      separateOdd_neg heps hrs r (Multiset.mem_coe.mp hr))⟩
 
 /-- Root approximations retain degree and converge coefficientwise to the original pair. -/
 private theorem rootApproximations_degree_coeff_tendsto

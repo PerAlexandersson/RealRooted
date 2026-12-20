@@ -376,7 +376,7 @@ private theorem root_count_le_card_filter_near_of_scaled_taylor_coeff_lt
   rwa [card_filter_roots_near_eq_taylor, hroots] at hcount
 
 /-- Nearby leading and Taylor coefficients preserve each base-root multiplicity locally. -/
-private lemma root_count_le_card_filter_near_of_coeff_and_taylor_near
+private theorem root_count_le_card_filter_near_of_coeff_and_taylor_near
     {p p0 : ℝ[X]} {n : ℕ} {a ρ δ B c0 M M0 : ℝ}
     (hp_degree : p.natDegree ≤ n) (hp_split : p.Splits)
     (hp0_degree : p0.natDegree = n) (hp0_split : p0.Splits)
@@ -392,33 +392,19 @@ private lemma root_count_le_card_filter_near_of_coeff_and_taylor_near
         m ≤ (R.roots.filter (fun r => |r| < ρ)).card) :
     p0.roots.count a ≤ (p.roots.filter (fun q => |q - a| < ρ)).card := by
   have hp0_lcpos : 0 < |p0.leadingCoeff| := by nlinarith
-  have hp0_cn : p0.coeff n = p0.leadingCoeff := by rw [leadingCoeff, hp0_degree]
+  rw [show p0.coeff n = p0.leadingCoeff by rw [leadingCoeff, hp0_degree]] at hlead
   have hclower : c0 ≤ |p.coeff n| := by
-    have htri := abs_add_le (p0.leadingCoeff - p.coeff n) (p.coeff n)
-    have hclose : |p.coeff n - p0.leadingCoeff| < c0 := by simpa [hp0_cn] using hlead
-    rw [sub_add_cancel, abs_sub_comm] at htri
-    rw [hc0_eq]
-    linarith
+    linarith [abs_sub_abs_le_abs_sub p0.leadingCoeff (p.coeff n),
+      abs_sub_comm p0.leadingCoeff (p.coeff n)]
   have hcne : p.coeff n ≠ 0 := fun h => by rw [h, abs_zero] at hclower; linarith
   have hp_degree_eq : p.natDegree = n :=
     le_antisymm hp_degree (le_natDegree_of_ne_zero hcne)
-  have hp_lc : p.leadingCoeff = p.coeff n := by rw [leadingCoeff, hp_degree_eq]
-  have hroot : ∀ q ∈ p.roots, |q - a| ≤ B := by
-    intro q hq
-    have hdist := abs_sub_lt_add_root_bounds hc0 hp0_lcpos
-      (show c0 ≤ |p.leadingCoeff| by rwa [hp_lc])
-      (show |p0.leadingCoeff| ≤ |p0.leadingCoeff| by rfl) hp_coeff hp0_coeff hq ha
-    rw [hB]
-    exact hdist.le
-  set c := p.coeff n with hc
-  have hlow : ∀ j, j < p0.roots.count a →
-      |c⁻¹ * (taylor a p).coeff j| < δ := by
-    intro j hj
-    have hp0z : (taylor a p0).coeff j = 0 := coeff_taylor_eq_zero_of_lt_count hj
-    have hclose : |(taylor a p).coeff j| < δ * c0 := by simpa [hp0z] using htaylor j hj
-    exact abs_inv_mul_lt_of_abs_lt_mul hc0 (by simpa [hc] using hclower) hclose
-  exact root_count_le_card_filter_near_of_scaled_taylor_coeff_lt hp_split hp_degree_eq
-    hp0_split hp0_degree hc hcne hroot hlow hδ
+  refine root_count_le_card_filter_near_of_scaled_taylor_coeff_lt hp_split hp_degree_eq
+    hp0_split hp0_degree rfl hcne (fun q hq => ?_) (fun j hj => ?_) hδ
+  · exact (abs_sub_lt_add_root_bounds hc0 hp0_lcpos
+      (by rwa [leadingCoeff, hp_degree_eq]) le_rfl hp_coeff hp0_coeff hq ha).le.trans_eq hB.symm
+  · exact abs_inv_mul_lt_of_abs_lt_mul hc0 hclower
+      (by simpa [coeff_taylor_eq_zero_of_lt_count hj] using htaylor j hj)
 
 /-! ### Family reduction -/
 

@@ -57,41 +57,22 @@ theorem rankTwoBinomialTransform_isPF
   classical
   obtain ⟨a, b, ha, hb, hmoment⟩ :=
     exists_nonneg_completeGraphRankTwoWeight_eq_coeff_sum hp hconst hdegree
-  let G := _root_.SimpleGraph.completeGraph (Fin M)
-  let wt := completeGraphRankTwoWeight a b
-  have hwt : ∀ e, 0 ≤ wt e :=
-    completeGraphRankTwoWeight_nonneg a b ha hb
-  have hmatching :
-      IsPFPolynomial (weightedMatchingPolynomialByEdges G wt) :=
-    weightedMatchingPolynomialByEdges_isPFPolynomial G wt hwt
   have hp0 : p ≠ 0 := by
-    intro hpzero
-    rw [hpzero] at hconst
+    rintro rfl
     simp at hconst
   have heval : 0 < p.eval 1 :=
     eval_pos_of_hasNonnegCoeffs hp.hasNonnegCoeffs hp0 one_pos
-  have hscaled := hmatching.const_mul heval
-  suffices rankTwoBinomialTransform p M =
-      C (p.eval 1) * weightedMatchingPolynomialByEdges G wt by
-    simpa only [this] using hscaled
+  suffices rankTwoBinomialTransform p M = C (p.eval 1) * weightedMatchingPolynomialByEdges
+      (_root_.SimpleGraph.completeGraph (Fin M)) (completeGraphRankTwoWeight a b) by
+    rw [this]
+    exact (weightedMatchingPolynomialByEdges_isPFPolynomial _ _
+      (completeGraphRankTwoWeight_nonneg a b ha hb)).const_mul heval
   ext k
-  rw [coeff_rankTwoBinomialTransform, coeff_C_mul,
-    coeff_weightedMatchingPolynomialByEdges]
-  by_cases hk : k ≤ M
-  · rw [ite_eq_left hk]
-    exact (hmoment k).symm
-  · rw [ite_eq_right hk]
-    have hsum :
-        ∑ j ∈ Finset.range (p.natDegree + 1),
-            p.coeff j * (Nat.choose j k : ℝ) * (Nat.choose (M - j) k : ℝ) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      have hjle : j ≤ p.natDegree := by simpa using Finset.mem_range.mp hj
-      have hlt : M - j < k := by lia
-      rw [Nat.choose_eq_zero_of_lt hlt]
-      simp
-    have hm := hmoment k
-    rw [hsum, mul_zero] at hm
-    exact hm.symm
+  rw [coeff_rankTwoBinomialTransform, coeff_C_mul, coeff_weightedMatchingPolynomialByEdges,
+    hmoment]
+  split_ifs with hk
+  · rfl
+  · exact (mul_eq_zero_of_right _ (Finset.sum_eq_zero fun j _ => by
+      simp [Nat.choose_eq_zero_of_lt (show M - j < k by lia)])).symm
 
 end RealRooted.Graph

@@ -330,46 +330,22 @@ row, with denominators cleared. -/
 theorem rowPoly_transition (d : ℕ) :
     C (transitionScale d) * rowPoly (d + 1) =
       derivativeCoeff d * (rowPoly d).derivative + rowCoeffPoly d * rowPoly d := by
-  have hderivative : derivativeCoeff d =
-      C ((d : ℝ) + 1) + C (7 * (d : ℝ) + 19) * X -
-        C (8 * (d : ℝ) + 20) * X ^ 2 := by
-    apply Polynomial.funext
-    intro x
-    simp only [derivativeCoeff, eval_mul, eval_sub, eval_one, eval_X, eval_add,
-      eval_C, eval_pow]
-    ring
   have hexpand :
       derivativeCoeff d * (rowPoly d).derivative + rowCoeffPoly d * rowPoly d =
         C ((d : ℝ) + 1) * (rowPoly d).derivative +
-          C (7 * (d : ℝ) + 19) * (X * (rowPoly d).derivative) -
+          C (8 * (d : ℝ) + 20) * (X ^ 1 * (rowPoly d).derivative) -
+          C ((d : ℝ) + 1) * (X ^ 1 * (rowPoly d).derivative) -
           C (8 * (d : ℝ) + 20) * (X ^ 2 * (rowPoly d).derivative) +
           C (3 * (5 * (d : ℝ) ^ 2 + 22 * d + 25)) * rowPoly d +
-          C (6 * ((d : ℝ) + 1) * (2 * d + 5)) * (X * rowPoly d) := by
-    rw [hderivative]
-    unfold rowCoeffPoly
+          C (6 * ((d : ℝ) + 1) * (2 * d + 5)) * (X ^ 1 * rowPoly d) := by
+    unfold derivativeCoeff rowCoeffPoly
     ring
   rw [hexpand]
   ext k
-  rcases k with _ | _ | k
-  · simp only [coeff_C_mul, coeff_add, coeff_sub, coeff_derivative,
-      coeff_X_mul_zero, coeff_X_pow_mul', coeff_rowPoly]
-    have hstep := rowCoeff_transition d 0
-    simp only [ite_eq_right (by lia : ¬1 ≤ 0), Nat.cast_zero, zero_add,
-      mul_zero, add_zero] at hstep
-    simp only [ite_eq_right (by lia : ¬2 ≤ 0)]
-    linear_combination hstep
-  · simp only [coeff_C_mul, coeff_add, coeff_sub, coeff_derivative,
-      coeff_X_mul, coeff_X_pow_mul', coeff_rowPoly]
-    have hstep := rowCoeff_transition d 1
-    norm_num at hstep ⊢
-    linear_combination hstep
-  · simp only [coeff_C_mul, coeff_add, coeff_sub, coeff_derivative,
-      coeff_X_mul, coeff_X_pow_mul', coeff_rowPoly]
-    have hstep := rowCoeff_transition d (k + 2)
-    simp only [ite_eq_left (by lia : 1 ≤ k + 2)] at hstep
-    push_cast at hstep ⊢
-    ring_nf at hstep ⊢
-    exact hstep
+  have hstep := rowCoeff_transition d k
+  simp only [coeff_C_mul, coeff_add, coeff_sub, coeff_derivative, coeff_X_pow_mul',
+    coeff_rowPoly]
+  rcases k with _ | _ | k <;> norm_num at hstep ⊢ <;> linear_combination hstep
 
 /-- The normalized first-order transition used by the Ma--Wang step. -/
 theorem rowPoly_succ (d : ℕ) :

@@ -166,38 +166,19 @@ theorem row_one_hasSimpleRoots {a : ℝ} (ha : a ^ 2 < 3 / 2)
         eval_one] using hx
     have hd' : (2 * x + 1) * (6 * x ^ 2 + (6 + 4 * a) * x + (a + 1) ^ 2) +
         x * (x + 1) * (12 * x + 6 + 4 * a) = 0 := by
-      have heq : (row a 1).derivative.eval x =
-          (2 * x + 1) * (6 * x ^ 2 + (6 + 4 * a) * x + (a + 1) ^ 2) +
-            x * (x + 1) * (12 * x + 6 + 4 * a) := by
-        rw [row_one]
-        norm_num [derivative_mul, derivative_pow]
-        ring
-      rwa [heq] at hd
-    rcases mul_eq_zero.mp hx' with h | hq
-    · rcases mul_eq_zero.mp h with h | h
-      · subst x
-        exact hm (by nlinarith [sq_nonneg (a + 1)])
-      · have : x = -1 := by linarith
-        subst x
+      rw [row_one] at hd
+      norm_num [derivative_mul, derivative_pow] at hd
+      linear_combination hd
+    have hxx : x * (x + 1) ≠ 0 := by
+      intro h
+      rcases mul_eq_zero.mp h with rfl | h
+      · exact hm (by nlinarith [sq_nonneg (a + 1)])
+      · obtain rfl : x = -1 := by linarith
         exact hp (by nlinarith [sq_nonneg (a - 1)])
-    · have hxx : x * (x + 1) ≠ 0 := by
-        intro h
-        rcases mul_eq_zero.mp h with h | h
-        · subst x
-          exact hm (by nlinarith [sq_nonneg (a + 1)])
-        · have : x = -1 := by linarith
-          subst x
-          exact hp (by nlinarith [sq_nonneg (a - 1)])
-      have hlin : 12 * x + 6 + 4 * a = 0 := by
-        rw [hq, mul_zero, zero_add] at hd'
-        exact (mul_eq_zero.mp hd').resolve_left hxx
-      nlinarith [sq_nonneg (6 * x + 3 + 2 * a)]
-  have hpos := (rootMultiplicity_pos hne).mpr hx
-  have hle : (row a 1).rootMultiplicity x ≤ 1 := by
-    by_contra h
-    have hmult : 1 < (row a 1).rootMultiplicity x := by lia
-    exact hder ((one_lt_rootMultiplicity_iff_isRoot hne).mp hmult).2
-  lia
+    rw [(mul_eq_zero.mp hx').resolve_left hxx, mul_zero, zero_add] at hd'
+    nlinarith [sq_nonneg (6 * x + 3 + 2 * a), (mul_eq_zero.mp hd').resolve_left hxx]
+  exact le_antisymm (not_lt.mp fun h =>
+    hder ((one_lt_rootMultiplicity_iff_isRoot hne).mp h).2) ((rootMultiplicity_pos hne).mpr hx)
 
 /-- A nonsingular continuation of the scaled square at `β = 0`. -/
 def scaledSquare (β a : ℝ) : ℝ[X] :=
