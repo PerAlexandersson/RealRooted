@@ -127,30 +127,11 @@ theorem edgeSumMatrix_apply {R : Type*} [Semiring R]
       else 0 := by
   classical
   by_cases hab : b.val = a.val + 1
-  · rw [ite_eq_left hab]
-    have ha : a.val < S := by
-      have hb := b.isLt
-      lia
-    let s : Fin S := ⟨a.val, ha⟩
-    have hasa : s.castSucc = a := Fin.ext rfl
-    have hsb : s.succ = b := Fin.ext (by simpa [s] using hab.symm)
-    calc
-      Quiver.Path.edgeSumMatrix (edgeWeight diagonal subdiagonal)
-          (a, i) (b, j) =
-          Quiver.Path.edgeSumMatrix (edgeWeight diagonal subdiagonal)
-            (s.castSucc, i) (s.succ, j) := by rw [hasa, hsb]
-      _ = chipMatrix diagonal subdiagonal s i j :=
-        edgeSumMatrix_apply_stage diagonal subdiagonal s i j
-      _ = chipMatrixNat diagonal subdiagonal a.val i j := by
-        simp [chipMatrixNat, s, ha]
+  · obtain ⟨s, rfl, rfl⟩ : ∃ s : Fin S, s.castSucc = a ∧ s.succ = b :=
+      ⟨⟨a.val, by have := b.isLt; lia⟩, rfl, Fin.ext hab.symm⟩
+    simp [edgeSumMatrix_apply_stage, chipMatrixNat]
   · rw [ite_eq_right hab, Quiver.Path.edgeSumMatrix]
-    change (∑ e : Arrow S N (a, i) (b, j),
-      edgeWeight diagonal subdiagonal e) = 0
-    let _ : IsEmpty (Arrow S N (a, i) (b, j)) := ⟨by
-      intro e
-      apply hab
-      exact arrow_stage_succ e⟩
-    simp
+    exact Finset.sum_eq_zero fun e _ => (hab (arrow_stage_succ e)).elim
 
 /-- Powers of the full edge-sum matrix are the ordered products of their
 successive chip blocks. -/

@@ -134,39 +134,23 @@ theorem tanhDenominator_shift (a : ℝ) :
 
 private theorem complexParameterDerivative_diskNumerator (d : ℝ) (eta : ℕ → ℂ)
     (ell : ℕ) : complexParameterDerivative (diskNumerator d eta ell) = 0 := by
+  have hU : PowerSeries.mapDerivation complexParameterDerivation U = 0 :=
+    complexParameterDerivative_U
   induction ell with
   | zero =>
-      rw [diskNumerator, complexParameterDerivative,
-        mapDerivation_subst _ _ _ (by simp)]
-      change _ * complexParameterDerivative (-U) = 0
-      have hneg := (coefficientDerivation complexParameterDerivation).map_neg U
-      change complexParameterDerivative (-U) = -complexParameterDerivative U at hneg
-      rw [hneg, complexParameterDerivative_U, neg_zero, mul_zero]
+    rw [diskNumerator, complexParameterDerivative, mapDerivation_subst _ _ _ (by simp)]
+    have h := (coefficientDerivation complexParameterDerivation).map_neg U
+    change PowerSeries.mapDerivation complexParameterDerivation (-U) =
+      -PowerSeries.mapDerivation complexParameterDerivation U at h
+    rw [h, hU, neg_zero, mul_zero]
   | succ ell ih =>
-      have hmul := PowerSeries.mapDerivation_mul complexParameterDerivation
-        (diskNumerator d eta ell) (1 - PowerSeries.C (C (eta ell)) * U)
-      change complexParameterDerivative (diskNumerator d eta (ell + 1)) = 0
-      rw [diskNumerator]
-      change PowerSeries.mapDerivation complexParameterDerivation _ = _
-      rw [hmul]
-      change complexParameterDerivative (diskNumerator d eta ell) * _ +
-        diskNumerator d eta ell * complexParameterDerivative
-          (1 - PowerSeries.C (C (eta ell)) * U) = 0
-      rw [ih]
-      have hsub := (coefficientDerivation complexParameterDerivation).map_sub
-        1 (PowerSeries.C (C (eta ell)) * U)
-      change complexParameterDerivative (1 - PowerSeries.C (C (eta ell)) * U) =
-        complexParameterDerivative 1 -
-          complexParameterDerivative (PowerSeries.C (C (eta ell)) * U) at hsub
-      rw [hsub]
-      simp only [complexParameterDerivative, PowerSeries.mapDerivation_one,
-        PowerSeries.mapDerivation_mul, PowerSeries.mapDerivation_C,
-        complexParameterDerivation, Derivation.restrictScalars_apply,
-        Polynomial.derivative'_apply, derivative_C, map_zero]
-      change 0 * _ + diskNumerator d eta ell * (0 - (0 * U + _ *
-        complexParameterDerivative U)) = 0
-      rw [complexParameterDerivative_U]
-      ring
+    change PowerSeries.mapDerivation complexParameterDerivation _ = 0 at ih
+    rw [diskNumerator]
+    change PowerSeries.mapDerivation complexParameterDerivation (_ * _) = 0
+    rw [PowerSeries.mapDerivation_mul, PowerSeries.mapDerivation_sub,
+      PowerSeries.mapDerivation_mul, PowerSeries.mapDerivation_one,
+      PowerSeries.mapDerivation_C, ih, hU]
+    simp [complexParameterDerivation]
 
 /-- The numerator factors are constant with respect to the polynomial parameter. -/
 theorem complexParameterDerivative_diskKernel (d : ℝ) (eta : ℕ → ℂ) (ell : ℕ) :

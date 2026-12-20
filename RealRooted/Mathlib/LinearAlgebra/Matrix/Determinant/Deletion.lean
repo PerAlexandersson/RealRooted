@@ -121,7 +121,7 @@ private theorem det_three_term_rows {R : Type*} [CommRing R] {s : ℕ}
       show q.1 + 1 + (s + 1) = q.1 + (s + 1) + 1 by lia, pow_succ, h] at hDJ
     linear_combination -hDJ
 
-private lemma det_submatrix_delete_three_term_zero {ι κ R : Type*} [CommRing R] {s : ℕ}
+private theorem det_submatrix_delete_three_term_zero {ι κ R : Type*} [CommRing R] {s : ℕ}
     (M : Matrix ι κ R) (rows : Fin (s + 2) → ι) (cols : Fin (s + 3) → κ) (q : Fin (s + 1)) :
     (M.submatrix rows (cols ∘ q.castSucc.succ.succAbove)).det *
         (M.submatrix (rows ∘ (0 : Fin (s + 2)).succAbove)
@@ -132,28 +132,9 @@ private lemma det_submatrix_delete_three_term_zero {ι κ R : Type*} [CommRing R
         (M.submatrix rows (cols ∘ Fin.castSucc)).det *
           (M.submatrix (rows ∘ (0 : Fin (s + 2)).succAbove)
             (cols ∘ Fin.succ ∘ q.castSucc.succAbove)).det := by
-  let B : Matrix (Fin (s + 3)) (Fin (s + 2)) R := (M.submatrix rows cols)ᵀ
-  have hid := det_three_term_rows B q
-  have h1 : (B.submatrix q.castSucc.succ.succAbove id).det =
-      (M.submatrix rows (cols ∘ q.castSucc.succ.succAbove)).det := by
-    rw [← Matrix.det_transpose]; rfl
-  have h2 : (B.submatrix (fun i : Fin (s + 1) ↦ i.castSucc.succ) Fin.succ).det =
-      (M.submatrix (rows ∘ (0 : Fin (s + 2)).succAbove)
-        (cols ∘ Fin.succ ∘ Fin.castSucc)).det := by
-    rw [← Matrix.det_transpose]; rfl
-  have h3 : (B.submatrix Fin.castSucc id).det = (M.submatrix rows (cols ∘ Fin.castSucc)).det := by
-    rw [← Matrix.det_transpose]; rfl
-  have h4 : ((B.submatrix Fin.succ Fin.succ).submatrix q.castSucc.succAbove id).det =
-      (M.submatrix (rows ∘ (0 : Fin (s + 2)).succAbove)
-        (cols ∘ Fin.succ ∘ q.castSucc.succAbove)).det := by
-    rw [← Matrix.det_transpose]; rfl
-  have h5 : (B.submatrix Fin.succ id).det = (M.submatrix rows (cols ∘ Fin.succ)).det := by
-    rw [← Matrix.det_transpose]; rfl
-  have h6 : ((B.submatrix Fin.castSucc Fin.succ).submatrix q.succ.succAbove id).det =
-      (M.submatrix (rows ∘ (0 : Fin (s + 2)).succAbove)
-        (cols ∘ Fin.castSucc ∘ q.succ.succAbove)).det := by
-    rw [← Matrix.det_transpose]; rfl
-  rw [h1, h2, h3, h4, h5, h6] at hid
+  have hid := det_three_term_rows (M.submatrix rows cols)ᵀ q
+  simp only [← Matrix.transpose_submatrix, Matrix.det_transpose,
+    Matrix.submatrix_submatrix] at hid
   rw [mul_comm]
   exact hid.trans (add_comm _ _)
 
