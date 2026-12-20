@@ -185,29 +185,17 @@ theorem affineDifferentialRow_isPFPolynomial_and_interl
       (C a + C b * X) * applyAsDifferentialOperator h p +
         (C c + C d * X) * applyAsDifferentialOperator k p
     IsPFPolynomial row ∧ Interl lead row := by
-  let f := applyAsDifferentialOperator h p
-  let g := applyAsDifferentialOperator k p
-  let lead := C b * f + C d * g
-  let rest := C a * f + C c * g
-  have hlead : IsPFPolynomial lead :=
-    isPFPolynomial_nonneg_combo_of_interl hh hk horder hb hd
-  have hrest : IsPFPolynomial rest :=
-    isPFPolynomial_nonneg_combo_of_interl hh hk horder ha hc
-  have hleadrest : Interl lead rest :=
-    interl_nonneg_combos_of_cross hh hk horder ha hb hc hd hcross
-  have hpf := isPFPolynomial_X_mul_add_C_mul hlead hrest hleadrest zero_le_one
-  have hinterl := interl_X_mul_add_C_mul hlead hrest hleadrest zero_le_one
-  dsimp only
-  change IsPFPolynomial
-      ((C a + C b * X) * f + (C c + C d * X) * g) ∧
-    Interl lead ((C a + C b * X) * f + (C c + C d * X) * g)
-  have hrow :
-      (C a + C b * X) * f + (C c + C d * X) * g = X * lead + C 1 * rest := by
-    dsimp [lead, rest]
-    simp only [C_1, one_mul]
+  intro lead row
+  have hl := isPFPolynomial_nonneg_combo_of_interl hh hk horder hb hd
+  have hr := isPFPolynomial_nonneg_combo_of_interl hh hk horder ha hc
+  have hlr := interl_nonneg_combos_of_cross hh hk horder ha hb hc hd hcross
+  have hrow : row = X * lead + C 1 * (C a * applyAsDifferentialOperator h p +
+      C c * applyAsDifferentialOperator k p) := by
+    simp only [row, lead, C_1]
     ring
   rw [hrow]
-  exact ⟨hpf, hinterl⟩
+  exact ⟨isPFPolynomial_X_mul_add_C_mul hl hr hlr zero_le_one,
+    interl_X_mul_add_C_mul hl hr hlr zero_le_one⟩
 
 /-- The Jensen polynomial attached to a finite vector of nonnegative shifts. -/
 def multishiftJensenPolynomial {r : ℕ} (s : Fin r → ℝ) : ℝ[X] :=

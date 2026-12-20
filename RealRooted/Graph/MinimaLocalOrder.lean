@@ -73,38 +73,25 @@ theorem card_equiv_val_zero_on {α : Type*} [Fintype α] [DecidableEq α] (d : �
   split_ifs with h1
   swap
   · obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.1 (by lia : 1 < A.card)
-    rw [Finset.card_eq_zero.2]
-    · simp
-    rw [Finset.filter_eq_empty_iff]
-    exact fun σ _ h => hxy (σ.injective (Fin.ext ((h x hx).trans (h y hy).symm)))
+    rw [Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun σ _ h =>
+      hxy (σ.injective (Fin.ext ((h x hx).trans (h y hy).symm)))), Nat.cast_zero]
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 h1 with h0 | h1'
   · rw [Finset.card_eq_zero.1 h0]
-    simp only [Finset.notMem_empty, IsEmpty.forall_iff, implies_true, Finset.filter_true,
-      Finset.card_univ, Finset.card_empty, pow_zero, mul_one]
-    rw [Fintype.card_equiv (Fintype.equivFinOfCardEq hd), hd]
+    simp [Fintype.card_equiv (Fintype.equivFinOfCardEq hd), hd]
   · obtain ⟨x, rfl⟩ := Finset.card_eq_one.1 h1'
     have hdpos : 0 < d := hd ▸ Fintype.card_pos_iff.2 ⟨x⟩
-    set z : Fin d := ⟨0, hdpos⟩
-    have hfib : ∀ i : Fin d,
-        (univ.filter (fun σ : α ≃ Fin d => σ x = i)).card =
-          (univ.filter (fun σ : α ≃ Fin d => ∀ y ∈ ({x} : Finset α), (σ y).val = 0)).card := by
-      intro i
-      apply Finset.card_equiv (Equiv.equivCongr (Equiv.refl α) (Equiv.swap i z))
+    have : NeZero d := ⟨hdpos.ne'⟩
+    have hfib (i : Fin d) : (univ.filter (fun σ : α ≃ Fin d => σ x = i)).card =
+        (univ.filter fun σ : α ≃ Fin d => ∀ y ∈ ({x} : Finset α), (σ y).val = 0).card := by
+      apply Finset.card_equiv (Equiv.equivCongr (Equiv.refl α) (Equiv.swap i 0))
       intro σ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
-        forall_eq]
-      change σ x = i ↔ (Equiv.swap i z (σ x)).val = 0
-      rw [show (0 : ℕ) = z.val from rfl, ← Fin.ext_iff, Equiv.swap_apply_eq_iff]
-      simp
+      simp [Fin.val_eq_zero_iff, Equiv.swap_apply_eq_iff]
     have htot := Finset.card_eq_sum_card_fiberwise (f := fun σ : α ≃ Fin d => σ x)
       (s := univ) (t := univ) (by intro _ _; simp)
-    simp only [hfib, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, smul_eq_mul] at htot
+    simp only [hfib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at htot
     rw [Fintype.card_equiv (Fintype.equivFinOfCardEq hd), hd] at htot
-    have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hdpos.ne'
-    rw [Finset.card_singleton, pow_one]
-    field_simp
-    exact_mod_cast (htot.trans (mul_comm _ _)).symm
+    rw [Finset.card_singleton, pow_one, mul_one_div, eq_div_iff (Nat.cast_ne_zero.2 hdpos.ne')]
+    exact_mod_cast (mul_comm _ _).trans htot.symm
 
 section Counting
 

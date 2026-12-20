@@ -101,45 +101,26 @@ private lemma Wseq_eval_zero_pos {a b c d : ℝ} (hb : 0 < b) (hd : 0 < d) :
     have := ih.1; have := ih.2
     positivity
 
-private lemma Wseq_trig (a b c d x r θ : ℝ) (hB : c * x + d = -r ^ 2)
+private theorem Wseq_trig (a b c d x r θ : ℝ) (hB : c * x + d = -r ^ 2)
     (hA : a * x + b = 2 * r * Real.cos θ) :
     ∀ n : ℕ, r * Real.sin θ * (Wseq a b c d n).eval x =
       r ^ n * (x * Real.sin (n * θ) - r * Real.sin ((n - 1) * θ)) := by
-  have key : ∀ n : ℕ, (r * Real.sin θ * (Wseq a b c d n).eval x =
-      r ^ n * (x * Real.sin (n * θ) - r * Real.sin ((n - 1) * θ))) ∧
-      (r * Real.sin θ * (Wseq a b c d (n+1)).eval x =
-      r ^ (n+1) * (x * Real.sin ((n+1:ℕ) * θ) - r * Real.sin ((((n+1:ℕ):ℝ) - 1) * θ))) := by
-    intro n
-    induction n with
-    | zero =>
-      refine ⟨?_, ?_⟩ <;> simp [Wseq] ; ring
-    | succ n ih =>
-      refine ⟨ih.2, ?_⟩
-      obtain ⟨h1, h2⟩ := ih
-      rw [show n + 1 + 1 = n + 2 by ring, Wseq_succ_succ]
-      simp only [eval_add, eval_mul, eval_C, eval_X]
-      have e : r * Real.sin θ * ((a * x + b) * eval x (Wseq a b c d (n + 1)) +
-          (c * x + d) * eval x (Wseq a b c d n)) =
-          (a * x + b) * (r * Real.sin θ * eval x (Wseq a b c d (n + 1))) +
-          (c * x + d) * (r * Real.sin θ * eval x (Wseq a b c d n)) := by ring
-      rw [e, h1, h2, hA, hB]
-      push_cast
-      have s1 : Real.sin ((n + 2) * θ) =
-          Real.sin (n * θ) * Real.cos (2 * θ) + Real.cos (n * θ) * Real.sin (2 * θ) := by
-        rw [← Real.sin_add]; ring_nf
-      have s2 : Real.sin ((n + 2 - 1) * θ) =
-          Real.sin (n * θ) * Real.cos θ + Real.cos (n * θ) * Real.sin θ := by
-        rw [← Real.sin_add]; ring_nf
-      have s3 : Real.sin ((n + 1) * θ) =
-          Real.sin (n * θ) * Real.cos θ + Real.cos (n * θ) * Real.sin θ := by
-        rw [← Real.sin_add]; ring_nf
-      have s4 : Real.sin ((n + 1 - 1) * θ) = Real.sin (n * θ) := by ring_nf
-      have s5 : Real.sin ((n - 1) * θ) =
-          Real.sin (n * θ) * Real.cos θ - Real.cos (n * θ) * Real.sin θ := by
-        rw [← Real.sin_sub]; ring_nf
-      rw [s1, s2, s3, s4, s5, Real.cos_two_mul, Real.sin_two_mul]
-      ring
-  exact fun n => (key n).1
+  intro n
+  induction n using Nat.twoStepInduction with
+  | zero => simp [Wseq]
+  | one =>
+    simp [Wseq]
+    ring
+  | more n h0 h1 =>
+    rw [Wseq_succ_succ]
+    simp only [eval_add, eval_mul, eval_C, eval_X]
+    push_cast at h0 h1 ⊢
+    have e1 : (n : ℝ) + 2 - 1 = n + 1 := by ring
+    simp only [e1, add_sub_cancel_right, add_mul, sub_mul, one_mul, Real.sin_add, Real.sin_sub,
+      Real.cos_two_mul, Real.sin_two_mul] at h0 h1 ⊢
+    linear_combination (2 * r * Real.cos θ) * h1 - r ^ 2 * h0 +
+      r * Real.sin θ * (Wseq a b c d (n + 1)).eval x * hA +
+      r * Real.sin θ * (Wseq a b c d n).eval x * hB
 
 /-- the positive root `r` of `a r² + 2 c t r = b c - a d`. -/
 private noncomputable def rp (a b c d : ℝ) (n j : ℕ) : ℝ :=

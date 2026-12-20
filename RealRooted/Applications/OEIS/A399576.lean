@@ -65,37 +65,25 @@ private lemma coeff_succ_add_two (n k : ℕ) :
     ring
 
 /-- The coefficients are positive up to degree `(n + 1) / 2` and vanish above it. -/
-private lemma coeff_pos_and_eq_zero (n : ℕ) :
+private theorem coeff_pos_and_eq_zero (n : ℕ) :
     (∀ k ≤ (n + 1) / 2, 0 < (quotientPolynomial n).coeff k) ∧
       ∀ k, (n + 1) / 2 < k → (quotientPolynomial n).coeff k = 0 := by
   induction n using Nat.twoStepInduction with
-  | zero =>
-      refine ⟨fun k hk => ?_, fun k hk => ?_⟩
-      · obtain rfl : k = 0 := by lia
-        simp [quotientPolynomial]
-      · rw [quotientPolynomial, coeff_one, ite_eq_right (by lia)]
+  | zero => simp [quotientPolynomial, coeff_one]; lia
   | one =>
       refine ⟨fun k hk => ?_, fun k hk => ?_⟩
-      · obtain rfl | rfl : k = 0 ∨ k = 1 := by lia
-        · simp [quotientPolynomial]
-        · simp [quotientPolynomial, coeff_one]
-      · obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by lia⟩
-        simp [quotientPolynomial, coeff_one]
+      · interval_cases k <;> simp [quotientPolynomial, coeff_one]
+      · simp [quotientPolynomial, coeff_one, coeff_X, show k ≠ 0 by lia, show 1 ≠ k by lia]
   | more n h0 h1 =>
-      have hnonneg (k : ℕ) : 0 ≤ (quotientPolynomial (n + 1)).coeff k := by
-        rcases le_or_gt k ((n + 1 + 1) / 2) with hk | hk
-        · exact (h1.1 k hk).le
-        · exact (h1.2 k hk).ge
+      have hnonneg (k : ℕ) : 0 ≤ (quotientPolynomial (n + 1)).coeff k :=
+        (le_or_gt k ((n + 1 + 1) / 2)).elim (fun hk => (h1.1 k hk).le) fun hk => (h1.2 k hk).ge
       refine ⟨fun k hk => ?_, fun k hk => ?_⟩
       · rcases k with _ | k
-        · rw [coeff_zero_add_two]
-          exact h1.1 0 (by lia)
+        · exact coeff_zero_add_two n ▸ h1.1 0 (Nat.zero_le _)
         · rw [coeff_succ_add_two]
           have hcast : 2 * (k : ℝ) ≤ n + 2 := by exact_mod_cast (by lia : 2 * k ≤ n + 2)
-          have hmul := mul_nonneg (by linarith : (0 : ℝ) ≤ 2 * n + 4 - 4 * k) (hnonneg k)
-          have hpos := mul_pos (by positivity : (0 : ℝ) < n + 4) (h0.1 k (by lia))
-          have hnext := mul_nonneg (by positivity : (0 : ℝ) ≤ k + 2) (hnonneg (k + 1))
-          linarith
+          exact add_pos_of_nonneg_of_pos (add_nonneg (mul_nonneg (by positivity) (hnonneg _))
+            (mul_nonneg (by linarith) (hnonneg _))) (mul_pos (by positivity) (h0.1 k (by lia)))
       · obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
         rw [coeff_succ_add_two, h0.2 k (by lia), h1.2 (k + 1) (by lia)]
         rcases lt_or_ge ((n + 1 + 1) / 2) k with hk' | hk'

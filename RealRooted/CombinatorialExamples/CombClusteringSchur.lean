@@ -149,37 +149,26 @@ theorem SchurCertificate.lt_norm_of_isRoot {d : ℕ} {q : ℝ[X]} {R : ℝ}
   have hq0 : 0 < q.coeff 0 := by
     cases d with
     | zero => simpa only [SchurCertificate, pow_zero, mul_one] using h
-    | succ d =>
-      have := lt_of_le_of_lt (abs_nonneg _) h.1
-      simpa only [pow_zero, mul_one] using this
+    | succ d => simpa only [pow_zero, mul_one] using lt_of_le_of_lt (abs_nonneg _) h.1
   have hz0 : z ≠ 0 := by
-    intro heq
+    rintro rfl
     have he := hz.eq_zero
-    rw [heq, ← coeff_zero_eq_eval_zero, coeff_map] at he
+    rw [← coeff_zero_eq_eval_zero, coeff_map] at he
     exact hq0.ne' (Complex.ofReal_eq_zero.mp he)
-  let w : ℂ := z / (R : ℂ)
-  have hw : w ≠ 0 := div_ne_zero hz0 (Complex.ofReal_ne_zero.mpr hR.ne')
-  let : Invertible w := invertibleOfNonzero hw
-  have he : (((q.map Complex.ofRealHom).comp (C (R : ℂ) * X)).eval w) = 0 := by
-    rw [eval_comp, eval_mul, eval_C, eval_X]
-    have heq : (R : ℂ) * w = z := by dsimp [w]; field_simp [Complex.ofReal_ne_zero.mpr hR.ne']
-    rw [heq]
+  have hRc : (R : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hR.ne'
+  have hw : z / R ≠ 0 := div_ne_zero hz0 hRc
+  let : Invertible (z / R) := invertibleOfNonzero hw
+  have hd : ((q.map Complex.ofRealHom).comp (C (R : ℂ) * X)).natDegree ≤ d :=
+    natDegree_comp_le.trans <| (Nat.mul_le_mul natDegree_map_le
+      ((natDegree_C_mul_le _ _).trans natDegree_X_le)).trans (by simpa using hq)
+  have he : ((q.map Complex.ofRealHom).comp (C (R : ℂ) * X)).eval (z / R) = 0 := by
+    rw [eval_comp, eval_mul, eval_C, eval_X, mul_div_cancel₀ _ hRc]
     exact hz.eq_zero
-  have hd : ((q.map Complex.ofRealHom).comp (C (R : ℂ) * X)).natDegree ≤ d := by
-    calc
-      _ ≤ (q.map Complex.ofRealHom).natDegree * (C (R : ℂ) * X).natDegree :=
-        natDegree_comp_le
-      _ ≤ q.natDegree * 1 := by
-        rw [natDegree_map]
-        exact Nat.mul_le_mul_left _ ((natDegree_C_mul_le _ _).trans (by simp))
-      _ ≤ d := by simpa only [Nat.mul_one] using hq
-  have hroot : (schurPolynomial d (fun j => q.coeff j * R ^ j)).IsRoot w⁻¹ := by
+  have hn := h.isSchurStable.2 (z / R)⁻¹ (by
     rw [schurPolynomial_eq_reflect d q R hq]
-    exact (eval₂_reflect_eq_zero_iff (RingHom.id ℂ) w d _ hd).2 he
-  have hn := h.isSchurStable.2 w⁻¹ hroot
-  rw [norm_inv, inv_lt_one₀ (norm_pos_iff.mpr hw)] at hn
-  dsimp [w] at hn
-  rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR] at hn
+    exact (eval₂_reflect_eq_zero_iff (RingHom.id ℂ) (z / R) d _ hd).2 he)
+  rw [norm_inv, inv_lt_one₀ (norm_pos_iff.mpr hw), norm_div, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos hR] at hn
   simpa only [one_mul] using (lt_div_iff₀ hR).mp hn
 
 /-- The quartic Schur certificate supplies the lower bound used in the phase argument. -/
