@@ -34,40 +34,29 @@ private theorem exists_entire_quotient {f P : ℂ → ℂ} (hf : Differentiable 
     (hf0 : f 0 ≠ 0) (hord : ∀ w, analyticOrderAt f w = analyticOrderAt P w) :
     ∃ G : ℂ → ℂ, Differentiable ℂ G ∧ (∀ w, G w ≠ 0) ∧
       ∀ w, f w = G w * P w := by
-  have hfa : ∀ w, AnalyticAt ℂ f w := fun w => hf.analyticAt w
-  have hPa : ∀ w, AnalyticAt ℂ P w := fun w => hP.analyticAt w
-  have hfin : ∀ w, analyticOrderAt f w ≠ ⊤ := fun w => analyticOrderAt_ne_top_of_ne_zero hf hf0 w
-  set q : ℂ → ℂ := f * P⁻¹ with hqdef
-  have hq : MeromorphicOn q Set.univ := fun w _ =>
-    (hfa w).meromorphicAt.mul (hPa w).meromorphicAt.inv
-  set G := toMeromorphicNFOn q Set.univ with hGdef
-  have hGnf : MeromorphicNFOn G Set.univ := meromorphicNFOn_toMeromorphicNFOn q Set.univ
-  have hordq : ∀ w, meromorphicOrderAt q w = 0 := by
-    intro w
-    rw [hqdef, meromorphicOrderAt_mul (hfa w).meromorphicAt (hPa w).meromorphicAt.inv,
-      meromorphicOrderAt_inv, (hfa w).meromorphicOrderAt_eq, (hPa w).meromorphicOrderAt_eq,
-      ← hord w]
+  have hfin w := analyticOrderAt_ne_top_of_ne_zero hf hf0 w
+  have hq : MeromorphicOn (f * P⁻¹) Set.univ := fun w _ =>
+    (hf.analyticAt w).meromorphicAt.mul (hP.analyticAt w).meromorphicAt.inv
+  have hGnf := meromorphicNFOn_toMeromorphicNFOn (f * P⁻¹) Set.univ
+  set G := toMeromorphicNFOn (f * P⁻¹) Set.univ with hGdef
+  have hordG w : meromorphicOrderAt G w = 0 := by
+    rw [hGdef, meromorphicOrderAt_toMeromorphicNFOn hq (Set.mem_univ w),
+      meromorphicOrderAt_mul (hf.analyticAt w).meromorphicAt (hP.analyticAt w).meromorphicAt.inv,
+      meromorphicOrderAt_inv, (hf.analyticAt w).meromorphicOrderAt_eq,
+      (hP.analyticAt w).meromorphicOrderAt_eq, ← hord w]
     obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 (hfin w)
-    rw [← hn]
-    simp
-  have hordG : ∀ w, meromorphicOrderAt G w = 0 := fun w => by
-    rw [hGdef, meromorphicOrderAt_toMeromorphicNFOn hq (Set.mem_univ w), hordq]
-  have hGa : ∀ w, AnalyticAt ℂ G w := fun w =>
-    (hGnf (Set.mem_univ w)).meromorphicOrderAt_nonneg_iff_analyticAt.1 (hordG w).ge
+    simp [← hn]
+  have hGa w := (hGnf (Set.mem_univ w)).meromorphicOrderAt_nonneg_iff_analyticAt.1 (hordG w).ge
   refine ⟨G, fun w => (hGa w).differentiableAt,
     fun w => (hGnf (Set.mem_univ w)).meromorphicOrderAt_eq_zero_iff.1 (hordG w), fun w => ?_⟩
-  have h2 : ∀ᶠ x in 𝓝[≠] w, P x ≠ 0 := by
-    exact ((hPa w).eventually_eq_zero_or_eventually_ne_zero).resolve_left fun hz =>
+  have h2 : ∀ᶠ x in 𝓝[≠] w, P x ≠ 0 :=
+    ((hP.analyticAt w).eventually_eq_zero_or_eventually_ne_zero).resolve_left fun hz =>
       hfin w (by rw [hord w]; exact analyticOrderAt_eq_top.2 hz)
-  have hev : G * P =ᶠ[𝓝[≠] w] f := by
-    have h1 := hq.toMeromorphicNFOn_eq_self_on_nhdsNE (Set.mem_univ w)
-    filter_upwards [h1, h2] with x hx hx2
-    simp only [Pi.mul_apply]
-    rw [← hGdef] at hx
-    simp [hx, hqdef, hx2]
-  exact (tendsto_nhds_unique
-    (((hGa w).mul (hPa w)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds |>.congr' hev)
-    ((hfa w).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)).symm
+  refine (tendsto_nhds_unique_of_eventuallyEq (l := 𝓝[≠] w)
+    (((hGa w).mul (hP.analyticAt w)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    ((hf.analyticAt w).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) ?_).symm
+  filter_upwards [hq.toMeromorphicNFOn_eq_self_on_nhdsNE (Set.mem_univ w), h2] with x hx hx2
+  simp [hGdef, hx, hx2]
 
 /-- Common core: if `f = G P` with `G` zero-free and `P` bounded below on suitable circles,
 then `f = exp (a w) P`. -/

@@ -154,41 +154,26 @@ theorem eq_C_mul_prod_of_splits {q : ℝ[X]} (hs : q.Splits) (hq : ∀ n, 0 ≤ 
     (h0 : 0 < q.coeff 0) :
     (∀ c ∈ q.roots.map (fun r => -r⁻¹), 0 ≤ c) ∧
       q = C (q.coeff 0) * ((q.roots.map fun r => -r⁻¹).map fun c => 1 + C c * X).prod := by
-  have hq0 : q ≠ 0 := fun h => by simp [h] at h0
-  have hneg : ∀ r ∈ q.roots, r < 0 := by
-    intro r hr
+  have hneg : ∀ r ∈ q.roots, r < 0 := fun r hr ↦ by
     by_contra! hr0
-    have h1 := coeff_zero_le_eval hq hr0
-    rw [((mem_roots hq0).1 hr).eq_zero] at h1
+    have := coeff_zero_le_eval hq hr0
+    rw [((mem_roots (fun h => by simp [h] at h0)).1 hr).eq_zero] at this
     linarith
-  refine ⟨?_, ?_⟩
-  · simp only [Multiset.mem_map]
-    rintro c ⟨r, hr, rfl⟩
-    have := hneg r hr
-    have : r⁻¹ < 0 := inv_lt_zero.2 this
-    linarith
+  refine ⟨fun c hc ↦ ?_, ?_⟩
+  · obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hc
+    exact neg_nonneg.2 (inv_nonpos.2 (hneg r hr).le)
   have hfac := C_leadingCoeff_mul_prod_multiset_X_sub_C (splits_iff_card_roots.1 hs)
-  have hX : ∀ r ∈ q.roots, X - C r = C (-r) * (1 + C (-r⁻¹) * X) := by
-    intro r hr
-    have hr0 : r ≠ 0 := (hneg r hr).ne
-    rw [mul_add, mul_one, ← mul_assoc, ← C_mul,
-      show -r * -r⁻¹ = 1 by field_simp]
+  have hX : ∀ r ∈ q.roots, X - C r = C (-r) * (1 + C (-r⁻¹) * X) := fun r hr ↦ by
+    have hr0 := (hneg r hr).ne
+    rw [mul_add, mul_one, ← mul_assoc, ← C_mul, show -r * -r⁻¹ = 1 by field_simp]
     simp only [C_1, one_mul, C_neg]
     ring
   rw [Multiset.map_congr rfl hX, Multiset.prod_map_mul,
     show (q.roots.map fun r => C (-r)) = (q.roots.map fun r => -r).map C by
       simp [Multiset.map_map],
     ← map_multiset_prod, ← mul_assoc, ← C_mul] at hfac
-  rw [Multiset.map_map]
-  set Q := (q.roots.map fun r => 1 + C (-r⁻¹) * X).prod with hQ
-  have hQ0 : Q.coeff 0 = 1 := by
-    have := (coeff_prod_one_add_C_mul_X (q.roots.map fun r => -r⁻¹)).1
-    rwa [Multiset.map_map] at this
-  have hb : q.coeff 0 = q.leadingCoeff * (q.roots.map fun r => -r).prod := by
-    conv_lhs => rw [← hfac]
-    rw [coeff_C_mul, hQ0, mul_one]
-  rw [hb]
-  exact hfac.symm
+  rw [Multiset.map_map, coeff_zero_eq_eval_zero, hs.eval_eq_prod_roots]
+  simpa using hfac.symm
 
 /-- **Gurvits' univariate inequality.** Let `q` be a real-rooted (split) real polynomial with
 nonnegative coefficients and `q.natDegree ≤ d`, where `1 ≤ d`. If `c * t ≤ q.eval t` for all

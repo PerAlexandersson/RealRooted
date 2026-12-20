@@ -93,35 +93,24 @@ private theorem far_root_bounds {m : ℕ} {P : ℝ[X]} {r : Fin m → ℝ}
     (l : Fin m) (last : ∀ i, r i ≤ r l) :
     (1 - c) * U < 1 + r l ∧ 1 + r l ≤ U ∧
     ∀ i, i ≠ l → 1 + r i < c * U := by
-  classical
   obtain ⟨hs, hsq⟩ := shifted_top_two hdeg hroots hm
   let y := fun i : Fin m => 1+r i
   have hy (i : Fin m) : 0 ≤ y i := by dsimp [y]; linarith [hpos i]
   have hsum : ∑ i, y i = U := (mul_left_cancel₀ lead.ne' (hs.symm.trans hu))
   change 2 * _ = P.leadingCoeff * ((∑ i, y i)^2 - ∑ i, y i ^ 2) at hsq
   rw [hsum] at hsq
-  have hsq' : U^2 - ∑ i, y i^2 < c * U^2 :=
-    (mul_lt_mul_iff_right₀ lead).mp (hsq.symm.trans_lt hc)
+  have hsq' := (mul_lt_mul_iff_right₀ lead).mp (hsq.symm.trans_lt hc)
   have hmax : ∑ i, y i^2 ≤ y l * U := by
     rw [← hsum, Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro i _
-    rw [sq]
-    exact mul_le_mul_of_nonneg_right (show y i ≤ y l from add_le_add le_rfl (last i)) (hy i)
-  have hL : (1-c)*U < y l := by
-    apply (mul_lt_mul_iff_left₀ hU).mp
-    nlinarith only [hsq', hmax]
-  have hle : y l ≤ U := by
-    rw [← hsum]; exact Finset.single_le_sum (fun i _ => hy i) (Finset.mem_univ l)
-  refine ⟨hL, hle, ?_⟩
-  intro i hi
-  have hlo := Finset.sum_erase_add Finset.univ y (Finset.mem_univ l)
-  have hi' : i ∈ Finset.univ.erase l := Finset.mem_erase.mpr ⟨hi, Finset.mem_univ i⟩
-  have bound : y i ≤ ∑ j ∈ Finset.univ.erase l, y j :=
-    Finset.single_le_sum (fun j _ => hy j) hi'
-  rw [hsum] at hlo
-  change y i < c*U
-  nlinarith only [hL, hlo, bound]
+    exact Finset.sum_le_sum fun i _ => by
+      rw [sq]; exact mul_le_mul_of_nonneg_right (add_le_add le_rfl (last i)) (hy i)
+  have hL : (1-c)*U < y l := (mul_lt_mul_iff_left₀ hU).mp (by nlinarith only [hsq', hmax])
+  refine ⟨hL, hsum ▸ Finset.single_le_sum (fun i _ => hy i) (Finset.mem_univ l), fun i hi => ?_⟩
+  have := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ {i, l})
+    (fun j _ _ => hy j)
+  rw [Finset.sum_pair hi, hsum] at this
+  change y i < c * U
+  linarith only [hL, this]
 
 private theorem eval_at_neg_eq_product {m : ℕ} {P : ℝ[X]} {r : Fin m → ℝ}
     (hdeg : P.natDegree = m)

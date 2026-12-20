@@ -123,7 +123,7 @@ private theorem cubic_middle_le_last_of_no_common
   grind
 
 /-- Deleting a common root reduces a failed first-middle bound to separated quadratics. -/
-private lemma cubic_first_le_middle_of_common
+private theorem cubic_first_le_middle_of_common
     {f g : ℝ[X]} (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     {z a b c p q r : ℝ} (hfz : f.IsRoot z) (hgz : g.IsRoot z)
     (hab : a ≤ b) (hbc : b ≤ c) (hpq : p ≤ q) (hqr : q ≤ r)
@@ -138,30 +138,18 @@ private lemma cubic_first_le_middle_of_common
     (hpcq : PosComboRealRooted (deleteRootFactor f z) (deleteRootFactor g z)) :
     a ≤ q := by
   by_contra haq
-  have hqa : q < a := lt_of_not_ge haq
-  have hz_eq_r : z = r := by grind
   have hgq_roots : (deleteRootFactor g z).roots = {p, q} := by
-    rw [roots_deleteRootFactor_eq_erase hg_pos.ne_zero hgz, hgroots, hz_eq_r]
+    rw [roots_deleteRootFactor_eq_erase hg_pos.ne_zero hgz, hgroots, show z = r by grind]
     simp [show p ≠ r by grind, show q ≠ r by grind]
-  have hfq_ge : ∀ s ∈ (deleteRootFactor f z).roots, a ≤ s := by
-    intro s hs
-    rw [roots_deleteRootFactor_eq_erase hf_pos.ne_zero hfz] at hs
-    have hs_mem := Multiset.mem_of_mem_erase hs
-    rw [hfroots] at hs_mem
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hs_mem
-    rcases hs_mem with rfl | rfl | rfl
-    · exact le_rfl
-    · exact hab
-    · exact hab.trans hbc
-  have hgq_le : ∀ s ∈ (deleteRootFactor g z).roots, s ≤ q := by
-    intro s hs
-    rw [hgq_roots] at hs
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hs
-    rcases hs with rfl | rfl
-    · exact hpq
-    · exact le_rfl
-  exact not_posComboRealRooted_quadratic_separated
-    hfq_pos hgq_pos hfq_deg hgq_deg hfq_split hgq_split q a hqa hgq_le hfq_ge hpcq
+  refine not_posComboRealRooted_quadratic_separated hfq_pos hgq_pos hfq_deg hgq_deg hfq_split
+    hgq_split q a (not_le.1 haq) (fun s hs ↦ ?_) (fun s hs ↦ ?_) hpcq
+  · simp only [hgq_roots, Multiset.insert_eq_cons, Multiset.mem_cons,
+      Multiset.mem_singleton] at hs
+    grind
+  · rw [roots_deleteRootFactor_eq_erase hf_pos.ne_zero hfz, hfroots] at hs
+    have := Multiset.mem_of_mem_erase hs
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at this
+    grind
 
 /-- Deleting a common root reduces a failed middle-last bound to separated quadratics. -/
 private theorem cubic_middle_le_last_of_common

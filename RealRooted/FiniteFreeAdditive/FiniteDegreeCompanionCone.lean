@@ -272,39 +272,19 @@ theorem distinctRootCompanionCoefficients_unique
     (heq : distinctRootCompanionCombination h alpha w =
       distinctRootCompanionCombination h beta v) :
     alpha = beta ∧ ∀ u ∈ h.roots.toFinset, w u = v u := by
-  have hab := parentCoefficient_eq_of_distinctRootCombination_eq hh0 heq
-  subst beta
-  refine ⟨rfl, ?_⟩
-  have htail : distinctRootCompanionTail h w =
-      distinctRootCompanionTail h v := by
-    exact add_left_cancel heq
-  intro u hu
-  let q := h /ₘ (X - C u)
-  have hroot : h.IsRoot u :=
-    (mem_roots hh0).mp (Multiset.mem_toFinset.mp hu)
-  have hfactor : h = (X - C u) * q :=
-    (mul_divByMonic_eq_iff_isRoot.mpr hroot).symm
-  have hisolate :
-      C (w u) * q - C (v u) * q =
-        (∑ x ∈ h.roots.toFinset.erase u,
-          C (v x) * (h /ₘ (X - C x))) -
-        ∑ x ∈ h.roots.toFinset.erase u,
-          C (w x) * (h /ₘ (X - C x)) := by
-    rw [distinctRootCompanionTail, distinctRootCompanionTail,
-      ← Finset.add_sum_erase _ _ hu, ← Finset.add_sum_erase _ _ hu] at htail
-    dsimp only [q]
-    linear_combination htail
-  have hdvd : (X - C u) ^ h.rootMultiplicity u ∣
-      C (w u - v u) * q := by
-    have hdiff := dvd_sub
-      (fullRoot_dvd_distinctRootTail_erase hh0 (u := u) v)
-      (fullRoot_dvd_distinctRootTail_erase hh0 (u := u) w)
-    rw [← hisolate] at hdiff
-    convert hdiff using 1
+  obtain rfl := parentCoefficient_eq_of_distinctRootCombination_eq hh0 heq
+  refine ⟨rfl, fun u hu ↦ ?_⟩
+  have htail : distinctRootCompanionTail h w = distinctRootCompanionTail h v :=
+    add_left_cancel heq
+  have hfactor := (mul_divByMonic_eq_iff_isRoot.mpr
+    ((mem_roots hh0).mp (Multiset.mem_toFinset.mp hu))).symm
+  rw [distinctRootCompanionTail, distinctRootCompanionTail,
+    ← Finset.add_sum_erase _ _ hu, ← Finset.add_sum_erase _ _ hu] at htail
+  have := scalar_eq_zero_of_fullRoot_dvd_deletedFactor hh0 hfactor (c := w u - v u) (by
+    convert dvd_sub (fullRoot_dvd_distinctRootTail_erase hh0 (u := u) v)
+      (fullRoot_dvd_distinctRootTail_erase hh0 (u := u) w) using 1
     rw [map_sub]
-    ring
-  have hzero : w u - v u = 0 :=
-    scalar_eq_zero_of_fullRoot_dvd_deletedFactor hh0 hfactor hdvd
-  linarith
+    linear_combination htail)
+  exact sub_eq_zero.1 this
 
 end RealRooted

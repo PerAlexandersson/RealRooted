@@ -35,34 +35,23 @@ private theorem exists_exterior_roots_of_reciprocal_endpoint_signs
     ∃ u v : ℝ, rmax < u ∧ u < v ∧ v < 0 ∧ P.IsRoot u ∧ P.IsRoot v ∧
       P.IsRoot u⁻¹ ∧ P.IsRoot v⁻¹ ∧ ∀ r, g.IsRoot r → u⁻¹ < r := by
   have hinv {p : ℝ[X]} (hp : p.reverse = p) {r : ℝ} (hr : p.IsRoot r) (hr0 : r ≠ 0) :
-      p.IsRoot r⁻¹ := by
-    have he := (DegreeDropReversal.isRoot_reflect_inv_iff (p := p) hr0 le_rfl).mpr hr
-    change p.reverse.IsRoot r⁻¹ at he
-    rwa [hp] at he
-  have hcountP : g.roots.countP (rmax < ·) = 0 := by
-    rw [Multiset.countP_eq_zero]
-    exact fun r hr => not_lt_of_ge (hmax r (isRoot_of_mem_roots hr))
+      p.IsRoot r⁻¹ :=
+    hp ▸ (DegreeDropReversal.isRoot_reflect_inv_iff (p := p) hr0 le_rfl).mpr hr
   have hdpos : 0 < g.derivative.eval rmax := by
-    have he := deriv_at_root_sign hs hg rmax ((mem_roots hg.ne_zero).mpr hrmax)
-      (Multiset.count_eq_one_of_mem hgs.roots_nodup ((mem_roots hg.ne_zero).mpr hrmax))
-    simpa only [hcountP, pow_zero, mul_one] using he
-  have hPrmax : 0 < P.eval rmax := by nlinarith only [hflux rmax hrmax, hdpos]
+    have hr := (mem_roots hg.ne_zero).mpr hrmax
+    simpa [Multiset.countP_eq_zero.mpr fun r hr =>
+      not_lt_of_ge (hmax r (isRoot_of_mem_roots hr))] using deriv_at_root_sign hs hg rmax hr
+        (Multiset.count_eq_one_of_mem hgs.roots_nodup hr)
   obtain ⟨u, hru, hus, hPu⟩ := MaWang.exists_isRoot_between_of_eval_mul_neg
-    (hrootbound rmax hrmax) (mul_neg_of_pos_of_neg hPrmax hsmall)
+    (hrootbound rmax hrmax) (mul_neg_of_pos_of_neg
+      ((pos_iff_pos_of_mul_pos (hflux rmax hrmax)).mpr hdpos) hsmall)
   obtain ⟨v, hsv, hv0, hPv⟩ := MaWang.exists_isRoot_between_of_eval_mul_neg
     (neg_neg_of_pos hs0) (mul_neg_of_neg_of_pos hsmall hP0)
   have hu0 : u < 0 := hus.trans (neg_neg_of_pos hs0)
-  have huv : u < v := hus.trans hsv
-  have hPui := hinv hPrec hPu hu0.ne
-  have hPvi := hinv hPrec hPv hv0.ne
-  have hleft : ∀ r, g.IsRoot r → u⁻¹ < r := by
-    intro r hr
-    have hr0 : r < 0 := (hrootbound r hr).trans (neg_neg_of_pos hs0)
-    have hri := hinv hgrec hr hr0.ne
-    have hri_u : r⁻¹ < u := (hmax _ hri).trans_lt hru
-    simpa only [inv_inv] using
-      (inv_lt_inv_of_neg hu0 (inv_neg''.mpr hr0)).mpr hri_u
-  exact ⟨u, v, hru, huv, hv0, hPu, hPv, hPui, hPvi, hleft⟩
+  refine ⟨u, v, hru, hus.trans hsv, hv0, hPu, hPv, hinv hPrec hPu hu0.ne,
+    hinv hPrec hPv hv0.ne, fun r hr => ?_⟩
+  have hr0 := (hrootbound r hr).trans (neg_neg_of_pos hs0)
+  exact (inv_lt_of_neg hu0 hr0).mpr ((hmax _ (hinv hgrec hr hr0.ne)).trans_lt hru)
 
 /-- A list of distinct negative roots exhausting the degree determines the full root multiset. -/
 private theorem splits_nodup_neg_of_complete_root_list {P : ℝ[X]} {L : List ℝ}

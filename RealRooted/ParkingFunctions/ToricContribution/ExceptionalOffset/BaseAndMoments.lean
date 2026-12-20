@@ -843,38 +843,18 @@ theorem exceptionalEulerInverse_pencil_natDegree_ge_sub_one
         C b * exceptionalEulerInverse m ε γ₂ ≠ 0) :
     m - 1 ≤ (C a * exceptionalEulerInverse m ε γ₁ +
       C b * exceptionalEulerInverse m ε γ₂).natDegree := by
-  let R₁ := exceptionalEulerInverse m ε γ₁
-  let R₂ := exceptionalEulerInverse m ε γ₂
-  let Q := C a * R₁ + C b * R₂
-  have hdet : R₁.coeff m * R₂.coeff (m - 1) ≠
-      R₂.coeff m * R₁.coeff (m - 1) :=
-    exceptionalEulerInverse_topCoeff_det_ne_zero
-      m ε hm hγ₁ hγ₂ hγ
-  by_cases htop : Q.coeff m = 0
-  · have hprev : Q.coeff (m - 1) ≠ 0 := by
-      intro hprev
-      have htop' : a * R₁.coeff m + b * R₂.coeff m = 0 := by
-        simpa only [Q, coeff_add, coeff_C_mul] using htop
-      have hprev' :
-          a * R₁.coeff (m - 1) + b * R₂.coeff (m - 1) = 0 := by
-        simpa only [Q, coeff_add, coeff_C_mul] using hprev
-      have haDet :
-          a * (R₁.coeff m * R₂.coeff (m - 1) -
-            R₂.coeff m * R₁.coeff (m - 1)) = 0 := by
-        linear_combination R₂.coeff (m - 1) * htop' -
-          R₂.coeff m * hprev'
-      have ha : a = 0 := (mul_eq_zero.mp haDet).resolve_right (sub_ne_zero.mpr hdet)
-      have hb₂ : R₂.coeff (m - 1) ≠ 0 := by
-        exact coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₂
-      have hb : b = 0 := by
-        rw [ha, zero_mul, zero_add] at hprev'
-        exact (mul_eq_zero.mp hprev').resolve_right hb₂
-      exact hne (by simp [ha, hb])
-    simpa only [Q, R₁, R₂] using
-      Polynomial.le_natDegree_of_ne_zero hprev
-  · have hdegree := (Nat.sub_le m 1).trans
-      (Polynomial.le_natDegree_of_ne_zero htop)
-    simpa only [Q, R₁, R₂] using hdegree
+  set R₁ := exceptionalEulerInverse m ε γ₁
+  set R₂ := exceptionalEulerInverse m ε γ₂
+  have hdet := exceptionalEulerInverse_topCoeff_det_ne_zero m ε hm hγ₁ hγ₂ hγ
+  have hz (x : ℝ) (hx : x * (R₁.coeff m * R₂.coeff (m - 1) - R₂.coeff m * R₁.coeff (m - 1)) = 0) :
+      x = 0 := (mul_eq_zero.mp hx).resolve_right (sub_ne_zero.mpr hdet)
+  by_contra hlt
+  have h0 := coeff_eq_zero_of_natDegree_lt (p := C a * R₁ + C b * R₂) (n := m) (by lia)
+  have h1 := coeff_eq_zero_of_natDegree_lt (p := C a * R₁ + C b * R₂) (n := m - 1) (by lia)
+  simp only [coeff_add, coeff_C_mul] at h0 h1
+  exact hne (by
+    simp [hz a (by linear_combination R₂.coeff (m - 1) * h0 - R₂.coeff m * h1),
+      hz b (by linear_combination R₁.coeff m * h1 - R₁.coeff (m - 1) * h0)])
 
 theorem exceptionalBaseCoeff_one
     (m ε : ℕ) :
