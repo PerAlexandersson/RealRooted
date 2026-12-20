@@ -176,30 +176,19 @@ theorem natDegree_of_constant_prefix_fixed_delay_recurrence
       (A := m) (B := m) le_rfl (by lia)).1.1
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      by_cases hn : n < L
-      · rw [hprefix n hn]
-        simp [Nat.div_eq_of_lt hn]
-      · have hLn : L ≤ n := by lia
-        have hn0 : 0 < n := by lia
-        let k := n - L
-        have hn_eq : n = k + L := (Nat.sub_add_cancel hLn).symm
-        have hpred : (P (n - 1)).natDegree ≤ (X * P k).natDegree := by
-          rw [ih (n - 1) (by lia), natDegree_mul X_ne_zero (hne k), natDegree_X, ih k]
-          · calc
-              (n - 1) / L ≤ n / L := by
-                simpa [Nat.pred_eq_sub_one] using
-                  (Nat.div_le_div_right (c := L) (Nat.pred_le n))
-              _ = k / L + 1 := by rw [hn_eq, Nat.add_div_right k (by lia)]
-              _ = 1 + k / L := Nat.add_comm _ _
-          · lia
-        rw [hn_eq, hrec k, show k + L - 1 = n - 1 by lia, mul_assoc (C (b k)) X (P k)]
-        rw [natDegree_pos_combo_eq_right_of_natDegree_le hpred
-          ((hnonneg (n - 1)).pos_leadingCoeff (hne (n - 1)))
-          ((hasNonnegCoeffs_X.mul (hnonneg k)).pos_leadingCoeff
-            (mul_ne_zero X_ne_zero (hne k))) (ha k) (hb k)]
-        rw [natDegree_mul X_ne_zero (hne k), natDegree_X, ih k]
-        · rw [Nat.add_div_right k (by lia)]
-          exact Nat.add_comm _ _
-        · lia
+    by_cases hn : n < L
+    · rw [hprefix n hn]
+      simp [Nat.div_eq_of_lt hn]
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + L := ⟨n - L, by lia⟩
+    have hk : (k + L) / L = 1 + k / L := by rw [Nat.add_div_right k (by lia), Nat.add_comm]
+    have hXk : (X * P k).natDegree = 1 + k / L := by
+      rw [natDegree_mul X_ne_zero (hne k), natDegree_X, ih k (by lia)]
+    have hpred : (P (k + L - 1)).natDegree ≤ (X * P k).natDegree := by
+      rw [ih _ (by lia), hXk]
+      exact (Nat.div_le_div_right (by lia)).trans hk.le
+    rw [hrec k, mul_assoc, natDegree_pos_combo_eq_right_of_natDegree_le hpred
+      ((hnonneg _).pos_leadingCoeff (hne _))
+      ((hasNonnegCoeffs_X.mul (hnonneg k)).pos_leadingCoeff (mul_ne_zero X_ne_zero (hne k)))
+      (ha k) (hb k), hXk, hk]
 
 end RealRooted

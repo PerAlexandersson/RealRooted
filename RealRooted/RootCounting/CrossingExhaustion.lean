@@ -42,41 +42,13 @@ theorem nat_crossing_exhaustion
     (hend : N 0 = N K + D)
     (hbudget : ∑ i ∈ Finset.range K, m i ≤ D) :
     ∀ i < K, N i = N (i + 1) + m i := by
-  let e : ℕ → ℤ := fun i => (m i : ℤ) + N (i + 1) - N i
-  have he_nonneg : ∀ i < K, 0 ≤ e i := by
-    intro i hi
-    have h := hjump i hi
-    dsimp [e]
-    lia
-  have hsum_e :
-      (∑ i ∈ Finset.range K, e i) =
-        (∑ i ∈ Finset.range K, (m i : ℤ)) + N K - N 0 := by
-    have htel :
-        (∑ i ∈ Finset.range K, ((N (i + 1) : ℤ) - N i)) =
-          N K - N 0 := by
-      simpa using Finset.sum_range_sub (fun i => (N i : ℤ)) K
-    calc
-      (∑ i ∈ Finset.range K, e i) =
-          (∑ i ∈ Finset.range K, (m i : ℤ)) +
-            ∑ i ∈ Finset.range K, ((N (i + 1) : ℤ) - N i) := by
-              simp only [e, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-              ring
-      _ = (∑ i ∈ Finset.range K, (m i : ℤ)) + N K - N 0 := by
-        rw [htel]
-        ring
-  have hsum_m_le : (∑ i ∈ Finset.range K, (m i : ℤ)) ≤ D := by exact_mod_cast hbudget
-  have hsum_e_nonneg : 0 ≤ ∑ i ∈ Finset.range K, e i :=
-    Finset.sum_nonneg fun i hi => he_nonneg i (Finset.mem_range.mp hi)
-  have hend_int : (N 0 : ℤ) = N K + D := by exact_mod_cast hend
-  have hsum_e_zero : ∑ i ∈ Finset.range K, e i = 0 := by
-    rw [hsum_e]
-    lia
-  have he_zero : ∀ i ∈ Finset.range K, e i = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg
-      (fun i hi => he_nonneg i (Finset.mem_range.mp hi))).mp hsum_e_zero
   intro i hi
-  have hz := he_zero i (Finset.mem_range.mpr hi)
-  dsimp [e] at hz
+  by_contra hne
+  have hlt := Finset.sum_lt_sum (f := fun j => (N j : ℤ) - N (j + 1)) (g := fun j => (m j : ℤ))
+    (fun j hj => by have := hjump j (Finset.mem_range.1 hj); lia)
+    ⟨i, Finset.mem_range.2 hi, by have := hjump i hi; lia⟩
+  rw [Finset.sum_range_sub' (fun j => (N j : ℤ))] at hlt
+  have hb : (∑ j ∈ Finset.range K, (m j : ℤ)) ≤ D := by exact_mod_cast hbudget
   lia
 
 end RealRooted

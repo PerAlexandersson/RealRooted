@@ -271,44 +271,19 @@ private theorem pderiv_shift {m : ℕ} (i : Fin m)
     (P : MvPolynomial (Fin m) ℝ) :
     MvPolynomial.pderiv (Sum.inr i) (shift P) =
       shift (MvPolynomial.pderiv i P) := by
+  have hX (k : Fin m) : shift (MvPolynomial.X k) =
+      MvPolynomial.X (Sum.inr k) + MvPolynomial.X (Sum.inl 0) := by
+    simp only [shift, MvPolynomial.eval₂Hom_X']
   induction P using MvPolynomial.induction_on with
-  | C a =>
-      simp only [shift, MvPolynomial.eval₂Hom_C, MvPolynomial.pderiv_C, map_zero]
-  | add P Q hP hQ =>
-      simp only [map_add, hP, hQ]
+  | C a => simp only [shift, MvPolynomial.eval₂Hom_C, MvPolynomial.pderiv_C, map_zero]
+  | add P Q hP hQ => simp only [map_add, hP, hQ]
   | mul_X P j hP =>
-      rw [map_mul, MvPolynomial.pderiv_mul, hP]
-      by_cases hji : j = i
-      · subst j
-        have hXi : shift (MvPolynomial.X i) =
-            MvPolynomial.X (Sum.inr i) + MvPolynomial.X (Sum.inl 0) := by
-          simp only [shift, MvPolynomial.eval₂Hom_X']
-        have hpXi : MvPolynomial.pderiv (Sum.inr i)
-            (MvPolynomial.X (Sum.inr i) + MvPolynomial.X (Sum.inl 0)) =
-              (1 : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ) := by
-          rw [Derivation.map_add, MvPolynomial.pderiv_X_self,
-            MvPolynomial.pderiv_X_of_ne (i := Sum.inr i) (j := Sum.inl 0) (by simp)]
-          simp only [add_zero]
-        rw [hXi, hpXi]
-        simp only [MvPolynomial.pderiv_mul, map_add, MvPolynomial.pderiv_X_self]
-        simp only [map_mul, mul_one]
-        rw [hXi]
-      · have hXj : shift (MvPolynomial.X j) =
-            MvPolynomial.X (Sum.inr j) + MvPolynomial.X (Sum.inl 0) := by
-          simp only [shift, MvPolynomial.eval₂Hom_X']
-        have hpXj : MvPolynomial.pderiv (Sum.inr i)
-            (MvPolynomial.X (Sum.inr j) + MvPolynomial.X (Sum.inl 0)) =
-              (0 : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ) := by
-          rw [Derivation.map_add,
-            MvPolynomial.pderiv_X_of_ne (i := Sum.inr i) (j := Sum.inr j)
-              (by simpa using hji),
-            MvPolynomial.pderiv_X_of_ne (i := Sum.inr i) (j := Sum.inl 0) (by simp)]
-          simp only [zero_add]
-        rw [hXj, hpXj]
-        simp only [MvPolynomial.pderiv_mul, map_add,
-          MvPolynomial.pderiv_X_of_ne hji]
-        simp only [map_mul, map_zero]
-        rw [hXj]
+    simp only [map_mul, map_add, MvPolynomial.pderiv_mul, hP, hX, MvPolynomial.pderiv_X,
+      Pi.single_apply, Sum.inr.injEq, reduceCtorEq]
+    by_cases hji : j = i
+    · subst hji
+      simp [mul_comm]
+    · simp [hji, mul_comm]
 
 private theorem oneSubPderiv_shift {m : ℕ} (i : Fin m)
     (P : MvPolynomial (Fin m) ℝ) :

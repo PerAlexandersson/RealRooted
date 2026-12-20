@@ -823,39 +823,24 @@ theorem natDegree_uniqueAlgEquiv_specializeLeft_le_degreeOf
   let e : τ ⊕ Fin 1 ≃ Option τ :=
     (Equiv.sumCongr (Equiv.refl τ) (Equiv.equivPUnit.{1, 1} (Fin 1))).trans
       (Equiv.optionEquivSumPUnit.{0} τ).symm
-  let Q : MvPolynomial (Option τ) ℂ :=
-    MvPolynomial.rename e P
-  have hQdeg :
-      (MvPolynomial.optionEquivLeft ℂ τ Q).natDegree =
-        P.degreeOf (Sum.inr default) := by
-    rw [MvPolynomial.natDegree_optionEquivLeft]
-    simpa [Q, e] using
-      (MvPolynomial.degreeOf_rename_of_injective
-        (p := P) e.injective (Sum.inr default))
-  have hpoly :
-      MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-          (specializeLeft x P) =
-        Polynomial.map (MvPolynomial.eval x)
-          (MvPolynomial.optionEquivLeft ℂ τ Q) := by
+  let Q : MvPolynomial (Option τ) ℂ := MvPolynomial.rename e P
+  have hpoly : MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) (specializeLeft x P) =
+      Polynomial.map (MvPolynomial.eval x) (MvPolynomial.optionEquivLeft ℂ τ Q) := by
     apply Polynomial.funext
     intro y
-    change Polynomial.eval₂ (RingHom.id ℂ) y
-        (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-          (specializeLeft x P)) =
-      Polynomial.eval y
-        (Polynomial.map (MvPolynomial.eval x)
-          (MvPolynomial.optionEquivLeft ℂ τ Q))
+    change Polynomial.eval₂ (RingHom.id ℂ) y _ = Polynomial.eval y _
     rw [MvPolynomial.eval₂_const_uniqueAlgEquiv]
-    change MvPolynomial.eval (fun _ : Fin 1 => y)
-        (specializeLeft x P) = _
+    change MvPolynomial.eval (fun _ : Fin 1 => y) (specializeLeft x P) = _
     rw [eval_specializeLeft, ← MvPolynomial.optionEquivLeft_elim_eval ℂ τ x y Q]
     dsimp [Q]
     rw [MvPolynomial.eval_rename]
-    apply congrArg (fun z => MvPolynomial.eval z P)
-    funext i
+    refine congrArg (fun z => MvPolynomial.eval z P) (funext fun i => ?_)
     cases i <;> rfl
-  rw [hpoly, ← hQdeg]
-  exact Polynomial.natDegree_map_le
+  rw [hpoly]
+  refine Polynomial.natDegree_map_le.trans ?_
+  rw [MvPolynomial.natDegree_optionEquivLeft]
+  simpa [Q, e] using
+    (MvPolynomial.degreeOf_rename_of_injective (p := P) e.injective (Sum.inr default)).le
 
 /-- Specializing the left block inside its regions preserves stability in the
 right coordinate regions. -/

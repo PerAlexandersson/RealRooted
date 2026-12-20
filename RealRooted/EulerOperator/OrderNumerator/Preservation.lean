@@ -75,41 +75,29 @@ theorem orderNumeratorStep_isPF_tight
     (hbound : (D : ℝ) + 1 - c = m) :
     IsPFPolynomial (orderNumeratorStep c D p) := by
   have hp0 : p ≠ 0 := fun h => hpzero (by simp [h])
-  have hreflect : 2 ≤ (reciprocalShift m p).natDegree := by
-    have htop : (reciprocalShift m p).coeff m ≠ 0 := by simp [hpzero]
-    exact hm.trans (le_natDegree_of_ne_zero htop)
+  have hreflect : 2 ≤ (reciprocalShift m p).natDegree :=
+    hm.trans (le_natDegree_of_ne_zero (by simp [hpzero] : (reciprocalShift m p).coeff m ≠ 0))
   have hpolar : StrictInterl (polarTheta m p) p :=
     strictInterl_polarTheta_self hp hpdeg.le (by lia)
   have hderiv : StrictInterl p.derivative p :=
     (derivative_interlaces_of_natDegree_ne_zero (hp.ne_zero_and_splits hp0).2
       (by lia)).toStrictInterl
-  have hpolarPos : HasPosLeadingCoeff (polarTheta m p) :=
-    (polarTheta_preserves_pf hp hpdeg.le).hasNonnegCoeffs.pos_leadingCoeff hpolar.1.1
-  have hderivPos : HasPosLeadingCoeff p.derivative :=
-    (hp.hasNonnegCoeffs.pos_leadingCoeff hp0).derivative (by lia)
-  have hcore : StrictInterl (polarTheta m p + p.derivative) p :=
-    StrictInterl.add_of_right_of_posLeadingCoeff hpolar hderiv hpolarPos hderivPos
   have hcoreEq : polarTheta m p + p.derivative =
       C (m : ℝ) * p + (1 - X) * p.derivative := by
     simp [polarTheta, theta]
     ring
-  rw [hcoreEq] at hcore
-  have hcoreNN : HasNonnegCoeffs (C (m : ℝ) * p + (1 - X) * p.derivative) := by
-    have hsum := (hp.hasNonnegCoeffs.polarTheta hpdeg.le).add hp.hasNonnegCoeffs.derivative
-    rwa [hcoreEq] at hsum
-  have hshift : StrictInterl p (X * (C (m : ℝ) * p + (1 - X) * p.derivative)) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hcore hcoreNN hp.hasNonnegCoeffs
-  have hsplits : (orderNumeratorStep c D p).Splits := by
-    have hcombo := allComboRealRooted_of_strictInterl hshift c 1
-    simpa [orderNumeratorStep, hbound] using hcombo
-  have hnn : HasNonnegCoeffs (orderNumeratorStep c D p) := by
-    rw [orderNumeratorStep, hbound]
-    apply HasNonnegCoeffs.add
-    · intro k
-      rw [coeff_C_mul]
-      exact mul_nonneg hc.le (hp.hasNonnegCoeffs k)
-    · exact hcoreNN.X_mul
-  exact IsPFPolynomial.of_realRooted_nonneg hnn hsplits
+  have hcore : StrictInterl (C (m : ℝ) * p + (1 - X) * p.derivative) p :=
+    hcoreEq ▸ StrictInterl.add_of_right_of_posLeadingCoeff hpolar hderiv
+      ((polarTheta_preserves_pf hp hpdeg.le).hasNonnegCoeffs.pos_leadingCoeff hpolar.1.1)
+      ((hp.hasNonnegCoeffs.pos_leadingCoeff hp0).derivative (by lia))
+  have hcoreNN : HasNonnegCoeffs (C (m : ℝ) * p + (1 - X) * p.derivative) :=
+    hcoreEq ▸ (hp.hasNonnegCoeffs.polarTheta hpdeg.le).add hp.hasNonnegCoeffs.derivative
+  refine IsPFPolynomial.of_realRooted_nonneg ?_ ?_
+  · rw [orderNumeratorStep, hbound]
+    exact (HasNonnegCoeffs.add (fun k => by
+      rw [coeff_C_mul]; exact mul_nonneg hc.le (hp.hasNonnegCoeffs k)) hcoreNN.X_mul)
+  · simpa [orderNumeratorStep, hbound] using allComboRealRooted_of_strictInterl
+      (strictInterl_mul_X_of_strictInterl_of_nonneg hcore hcoreNN hp.hasNonnegCoeffs) c 1
 
 /-- At the tight boundary, cancellation retains the input degree. -/
 theorem orderNumeratorStep_natDegree_tight

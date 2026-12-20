@@ -212,44 +212,30 @@ theorem pf_pair_interl_of_stablePencil {f g : ℝ[X]}
     (hf : HasNonnegCoeffs f) (hg : HasNonnegCoeffs g)
     (hstable : IsUpperHalfPlaneStablePencil g f) :
     IsPFPolynomial f ∧ IsPFPolynomial g ∧ Interl f g := by
-  by_cases hf0 : f = 0
-  · subst f
-    by_cases hg0 : g = 0
-    · subst g
-      exact ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, interl_zero_left 0⟩
-    · have hgstable : IsUpperHalfPlaneStable (complexify g) := by
-        intro z hz
+  rcases eq_or_ne f 0 with rfl | hf0
+  · rcases eq_or_ne g 0 with rfl | hg0
+    · exact ⟨.zero, .zero, interl_zero_left 0⟩
+    · have hgstable : IsUpperHalfPlaneStable (complexify g) := fun z hz ↦ by
         simpa using hstable z Complex.I hz (by norm_num)
-      exact ⟨IsPFPolynomial.zero,
-        IsPFPolynomial.of_realRooted_nonneg hg hgstable.splits_complexify,
-        interl_zero_left g⟩
-  · by_cases hg0 : g = 0
-    · subst g
-      have hfstable : IsUpperHalfPlaneStable (complexify f) := by
-        intro z hz hzero
-        apply hstable z Complex.I hz (by norm_num)
-        simp [hzero]
-      exact ⟨IsPFPolynomial.of_realRooted_nonneg hf hfstable.splits_complexify,
-        IsPFPolynomial.zero, interl_zero_right f⟩
+      exact ⟨.zero, .of_realRooted_nonneg hg hgstable.splits_complexify, interl_zero_left g⟩
+  · rcases eq_or_ne g 0 with rfl | hg0
+    · have hfstable : IsUpperHalfPlaneStable (complexify f) := fun z hz hzero ↦
+          hstable z Complex.I hz (by norm_num) (by simp [hzero])
+      exact ⟨.of_realRooted_nonneg hf hfstable.splits_complexify, .zero, interl_zero_right f⟩
     · have hfpos := hf.pos_leadingCoeff hf0
       have hgpos := hg.pos_leadingCoeff hg0
       have hhb := hstable.hermiteBiehler
-      by_cases hgdeg : 1 ≤ g.natDegree
-      · have hstrict : StrictInterl f g :=
-          strictInterl_of_stable_general hgpos hfpos hhb hgdeg
-        exact ⟨IsPFPolynomial.of_realRooted_nonneg hf hstrict.1.2,
-          IsPFPolynomial.of_realRooted_nonneg hg hstrict.2.1.2,
-          hstrict.toInterl⟩
-      · have hgdeg0 : g.natDegree = 0 := by lia
-        have hfdeg0 : f.natDegree = 0 := by
-          have hshape := natDegree_shape_of_stable hgpos hfpos hhb
-          lia
-        obtain ⟨_, hfs⟩ := isRealRooted_of_deg_zero hf0 hfdeg0
-        obtain ⟨_, hgs⟩ := isRealRooted_of_deg_zero hg0 hgdeg0
-        have hstrict : StrictInterl f g :=
-          StrictInterl.of_degree_zero_degree_zero hf0 hfs hg0 hgs hfdeg0 hgdeg0
-        exact ⟨IsPFPolynomial.of_realRooted_nonneg hf hfs,
-          IsPFPolynomial.of_realRooted_nonneg hg hgs, hstrict.toInterl⟩
+      have hstrict : StrictInterl f g := by
+        by_cases hgdeg : 1 ≤ g.natDegree
+        · exact strictInterl_of_stable_general hgpos hfpos hhb hgdeg
+        · have hgdeg0 : g.natDegree = 0 := by lia
+          have hfdeg0 : f.natDegree = 0 := by
+            have := natDegree_shape_of_stable hgpos hfpos hhb; lia
+          exact StrictInterl.of_degree_zero_degree_zero hf0
+            (isRealRooted_of_deg_zero hf0 hfdeg0).2 hg0
+            (isRealRooted_of_deg_zero hg0 hgdeg0).2 hfdeg0 hgdeg0
+      exact ⟨.of_realRooted_nonneg hf hstrict.1.2, .of_realRooted_nonneg hg hstrict.2.1.2,
+        hstrict.toInterl⟩
 
 private theorem differentialPencilDegreeBoxMap_complexify
     (N : ℕ) (h k p : ℝ[X]) (hpdeg : p.natDegree ≤ N) :

@@ -87,36 +87,13 @@ theorem polynomial_formalFlow_pair {p : ℝ[X]} (hs : p.Splits) (u : ℂ)
         (PowerSeries.binomialSeries ℝ (-(p.natDegree : ℝ))).subst
           (-PowerSeries.C (u ^ 2) * S ^ 2) := by
   rw [rescale_aeval_series, aeval_series_eq_prod_indexedRoots hs,
-    aeval_series_eq_prod_indexedRoots hs]
-  have hprod : (∏ j ∈ Finset.range p.natDegree,
-      ((formalFlow u - PowerSeries.C (indexedRoots p j : ℂ)) *
-        (PowerSeries.rescale (-1) (formalFlow u) -
-          PowerSeries.C (indexedRoots p j : ℂ)))) =
-      (∏ j ∈ Finset.range p.natDegree,
-        (PowerSeries.C ((u - (indexedRoots p j : ℂ)) ^ 2) *
-          (1 - PowerSeries.C (pairedParameter u (indexedRoots p j)) * S ^ 2) *
-          (1 - PowerSeries.C (u ^ 2) * S ^ 2)⁻¹)) := by
-    apply Finset.prod_congr rfl
-    exact fun j hj => formalFlow_root_pair u _ (hur j (Finset.mem_range.mp hj))
-  have hpair : (PowerSeries.C (p.leadingCoeff : ℂ) *
-      ∏ j ∈ Finset.range p.natDegree, (formalFlow u -
-        PowerSeries.C (indexedRoots p j : ℂ))) *
-      (PowerSeries.C (p.leadingCoeff : ℂ) *
-      ∏ j ∈ Finset.range p.natDegree, (PowerSeries.rescale (-1) (formalFlow u) -
-        PowerSeries.C (indexedRoots p j : ℂ))) =
-      PowerSeries.C (p.leadingCoeff : ℂ) ^ 2 *
-        ∏ j ∈ Finset.range p.natDegree, ((formalFlow u -
-          PowerSeries.C (indexedRoots p j : ℂ)) *
-          (PowerSeries.rescale (-1) (formalFlow u) -
-            PowerSeries.C (indexedRoots p j : ℂ))) := by
-    rw [Finset.prod_mul_distrib]
-    ring
-  rw [hpair, hprod]
+    aeval_series_eq_prod_indexedRoots hs, mul_mul_mul_comm, ← Finset.prod_mul_distrib]
+  rw [Finset.prod_congr rfl fun j hj => formalFlow_root_pair u _ (hur j (Finset.mem_range.mp hj))]
   simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
   rw [binomial_subst_neg_nat _ _ (by simp),
     show (1 + -PowerSeries.C (u ^ 2) * S ^ 2) =
-      1 - PowerSeries.C (u ^ 2) * S ^ 2 by ring]
-  rw [← map_prod, Finset.prod_pow, aeval_eq_prod_indexedRoots hs, mul_pow]
+      1 - PowerSeries.C (u ^ 2) * S ^ 2 by ring,
+    ← map_prod, Finset.prod_pow, aeval_eq_prod_indexedRoots hs, mul_pow]
   simp only [map_mul, map_pow]
   ring
 
