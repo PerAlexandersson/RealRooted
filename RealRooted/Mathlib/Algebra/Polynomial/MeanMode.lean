@@ -143,50 +143,36 @@ private lemma coeff_card_mul_bernPoly_sub (w : ι → ℝ) (s : Finset ι) (k : 
 omit [DecidableEq ι] in
 /-- If the mean is at least `k + 1` and the `k`-th coefficient is positive, then the
 coefficients strictly increase from `k` to `k + 1`. -/
-private lemma coeff_lt_coeff_succ_bernPoly (w : ι → ℝ) (s : Finset ι)
+private theorem coeff_lt_coeff_succ_bernPoly (w : ι → ℝ) (s : Finset ι)
     (hw : ∀ i ∈ s, 0 ≤ w i ∧ w i ≤ 1) (k : ℕ) (hμ : (k : ℝ) + 1 ≤ ∑ i ∈ s, w i)
     (hk : 0 < (bernPoly w s).coeff k) :
     (bernPoly w s).coeff k < (bernPoly w s).coeff (k + 1) := by
   classical
   induction s using Finset.strongInduction generalizing k with
   | H s ih =>
-  have hD : ∀ i ∈ s, 0 < w i → 0 < ((1 - X) * bernPoly w (s.erase i)).coeff k := by
-    intro i hi hwi
+  have hD : ∀ i ∈ s, 0 < ((1 - X) * bernPoly w (s.erase i)).coeff k := by
+    intro i hi
     have hw' : ∀ j ∈ s.erase i, 0 ≤ w j ∧ w j ≤ 1 := fun j hj => hw j (mem_of_mem_erase hj)
     have hB := coeff_bernPoly_nonneg w (s.erase i) hw'
-    have hA := hk
-    rw [bernPoly_erase w hi] at hA
     obtain ⟨h0, h1⟩ := hw i hi
+    rw [bernPoly_erase w hi] at hk
     cases k with
     | zero =>
-      rw [coeff_one_sub_X_mul_zero]
-      rw [coeff_bernFactor_mul_zero] at hA
+      simp only [coeff_one_sub_X_mul_zero, coeff_bernFactor_mul_zero] at hk ⊢
       nlinarith [hB 0]
     | succ j =>
-      rw [coeff_one_sub_X_mul_succ]
-      rw [coeff_bernFactor_mul_succ] at hA
+      simp only [coeff_one_sub_X_mul_succ, coeff_bernFactor_mul_succ] at hk ⊢
       rcases (hB j).eq_or_lt with hj | hj
       · nlinarith [hB (j + 1)]
-      · have hμ' : (j : ℝ) + 1 ≤ ∑ l ∈ s.erase i, w l := by
-          rw [sum_erase_eq_sub hi]
-          push_cast at hμ
-          linarith
-        linarith [ih (s.erase i) (erase_ssubset hi) hw' j hμ' hj]
-  have hex : ∃ i ∈ s, 0 < w i := by
-    by_contra hne
-    push Not at hne
-    have := sum_nonpos hne
-    linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  have hS : 0 < ∑ i ∈ s, w i ^ 2 * ((1 - X) * bernPoly w (s.erase i)).coeff k := by
-    refine sum_pos' (fun i hi => ?_) ?_
-    · rcases (hw i hi).1.eq_or_lt with h | h
-      · rw [← h]
-        simp
-      · exact (mul_pos (pow_pos h 2) (hD i hi h)).le
-    · obtain ⟨i, hi, h⟩ := hex
-      exact ⟨i, hi, mul_pos (pow_pos h 2) (hD i hi h)⟩
-  rw [← coeff_derivative_bernPoly_sub] at hS
-  nlinarith [mul_le_mul_of_nonneg_right hμ hk.le]
+      · linarith [ih (s.erase i) (erase_ssubset hi) hw' j
+          (by push_cast at hμ; linarith [sum_erase_eq_sub (f := w) hi]) hj]
+  obtain ⟨i, hi, h⟩ : ∃ i ∈ s, 0 < w i := by
+    by_contra! hne
+    linarith [sum_nonpos hne, (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  have hS : 0 < ∑ i ∈ s, w i ^ 2 * ((1 - X) * bernPoly w (s.erase i)).coeff k :=
+    sum_pos' (fun j hj => mul_nonneg (sq_nonneg _) (hD j hj).le)
+      ⟨i, hi, mul_pos (pow_pos h 2) (hD i hi)⟩
+  nlinarith [coeff_derivative_bernPoly_sub w s k, mul_le_mul_of_nonneg_right hμ hk.le]
 
 omit [DecidableEq ι] in
 /-- If the mean is at most `k` and the `(k + 1)`-st coefficient is positive, then the

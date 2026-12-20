@@ -104,30 +104,14 @@ theorem binaryRunPolynomial_balanced_identity (n j : ℕ) (hj : j < n) :
       rw [coeff_zero_binaryRunPolynomial_of_pos _ _ (by lia)]
       field_simp
       push_cast at hrat ⊢
-      simp only [Nat.choose_zero_right, Nat.cast_one, mul_one]
-      linear_combination hrat
+      grind
   | succ t =>
-      rw [coeff_binaryRunPolynomial_succ, ha]
-      have f1 : ((j + 1).choose (t + 1) : ℝ) =
-          (j.choose t : ℝ) + (j.choose (t + 1) : ℝ) := by
-        exact_mod_cast Nat.choose_succ_succ' j t
-      have f2 : ((b + 1).choose (t + 1) : ℝ) =
-          (b.choose t : ℝ) + (b.choose (t + 1) : ℝ) := by
-        exact_mod_cast Nat.choose_succ_succ' b t
-      have f4 : ((t : ℝ) + 1) * ((b + 1).choose (t + 1) : ℝ) =
-          ((b : ℝ) + 1) * (b.choose t : ℝ) := by
-        have := congrArg (Nat.cast (R := ℝ)) (Nat.add_one_mul_choose_eq b t)
-        push_cast at this
-        linarith
-      have f5 := cast_succ_mul_choose_succ j t
+      rw [coeff_binaryRunPolynomial_succ, ha, Nat.choose_succ_succ' j t, Nat.choose_succ_succ' b t]
+      have g := cast_succ_mul_choose_succ j t
+      have g' := cast_succ_mul_choose_succ b t
       field_simp
       push_cast at hrat ⊢
-      linear_combination
-        ((j + b + 1).choose j : ℝ) *
-            (-((b : ℝ) + 1) * (b.choose (t + 1) : ℝ) * f1 - (j.choose t : ℝ) * f4 +
-              ((b : ℝ) + 1) * (j.choose t : ℝ) * f2 + ((b + 1).choose (t + 1) : ℝ) * f5 -
-              (j.choose (t + 1) : ℝ) * f4 + ((b : ℝ) + 1) * (j.choose (t + 1) : ℝ) * f2) +
-          (j.choose (t + 1) : ℝ) * ((b + 1).choose (t + 1) : ℝ) * hrat
+      grind
 
 /-- Derivative-free cross-length identity
 `N J_{n+1,m} = (N - m) J_{n,m} + m X U_{n,m-1}`, written with `N = n + 1` and

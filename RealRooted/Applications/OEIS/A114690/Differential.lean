@@ -104,28 +104,10 @@ theorem coeff_recurrence_of_ode (F : PowerSeries ℝ[X])
           PowerSeries.coeff (n + 2) F -
         ((n : ℝ[X]) + 1) * (X - 1) ^ 2 *
           PowerSeries.coeff (n + 1) F := by
-  have hode' :
-      (PowerSeries.X ^ 1 - PowerSeries.C (2 : ℝ[X]) * PowerSeries.X ^ 2 -
-        PowerSeries.C (1 + 2 * X) * PowerSeries.X ^ 3 +
-        PowerSeries.C (2 * (1 - X)) * PowerSeries.X ^ 4 +
-        PowerSeries.C ((1 - X) ^ 2) * PowerSeries.X ^ 5) * PowerSeries.derivative F =
-      (PowerSeries.C (-2 : ℝ[X]) + PowerSeries.C (3 : ℝ[X]) * PowerSeries.X ^ 1 +
-        PowerSeries.C (1 + 2 * X) * PowerSeries.X ^ 2 +
-        PowerSeries.C (X - 1) * PowerSeries.X ^ 3) * F +
-        (PowerSeries.C (2 : ℝ[X]) + PowerSeries.C (2 * (1 - X)) * PowerSeries.X ^ 2) := by
-    dsimp [seriesX, seriesZ] at hode
-    simp only [map_mul, map_pow, map_sub, map_one, map_add, map_ofNat, map_neg] at hode ⊢
-    linear_combination hode
-  have h := congrArg (PowerSeries.coeff (n + 5)) hode'
-  simp only [add_mul, sub_mul, mul_assoc, map_add, map_sub] at h
-  simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul'] at h
-  simp only [ite_eq_left (by lia : 1 ≤ n + 5), ite_eq_left (by lia : 2 ≤ n + 5),
-    ite_eq_left (by lia : 3 ≤ n + 5), ite_eq_left (by lia : 4 ≤ n + 5),
-    ite_eq_left (by lia : 5 ≤ n + 5)] at h
-  simp only [PowerSeries.coeff_derivative, PowerSeries.coeff_C,
-    PowerSeries.coeff_X_pow, ite_eq_right (by lia : n + 5 ≠ 0),
-    ite_eq_right (by lia : n + 5 ≠ 2)] at h
-  push_cast at h ⊢
+  have h := congrArg (PowerSeries.coeff (n + 5)) hode
+  simp [seriesX, seriesZ, add_mul, sub_mul, mul_add, mul_sub, mul_assoc, pow_two,
+    PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_derivative, PowerSeries.coeff_X,
+    ← map_ofNat PowerSeries.C 2] at h
   linear_combination h
 
 end RealRooted.A114690

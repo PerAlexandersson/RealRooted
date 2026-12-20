@@ -343,46 +343,21 @@ private theorem absorb_log {x t C : ℝ} (hx : 1 ≤ x) (ht : 1 ≤ t) (hC : 0 �
     (h : x - 1 ≤ 2 * Real.log (2 + 2 * (t + 1) * x ^ 2 * (8 * x + C * (t + 2) ^ 2)) +
       C * (1 + t) ^ 2) :
     x ≤ (200 + 20 * C) * (1 + t) ^ 2 := by
-  set W := 2 + 2 * (t + 1) * (8 + C * (t + 2) ^ 2)
-  have hW1 : 1 ≤ W := by
-    have : 0 ≤ 2 * (t + 1) * (8 + C * (t + 2) ^ 2) := by positivity
-    simp only [W]; linarith
-  have harg : 2 + 2 * (t + 1) * x ^ 2 * (8 * x + C * (t + 2) ^ 2) ≤ x ^ 3 * W := by
-    simp only [W]
-    have hx2 : 1 ≤ x ^ 2 := one_le_pow₀ hx
-    have hx3 : x ^ 2 ≤ x ^ 3 := pow_le_pow_right₀ hx (by norm_num)
-    have hx3' : x ^ 2 * x = x ^ 3 := by ring
-    have hCt : 0 ≤ C * (t + 2) ^ 2 := by positivity
-    have hmul := mul_le_mul_of_nonneg_left hx3
-      (by positivity : (0 : ℝ) ≤ 2 * (t + 1) * (C * (t + 2) ^ 2))
-    nlinarith
-  have hpos : 0 < 2 + 2 * (t + 1) * x ^ 2 * (8 * x + C * (t + 2) ^ 2) := by positivity
-  have hlog1 : Real.log (2 + 2 * (t + 1) * x ^ 2 * (8 * x + C * (t + 2) ^ 2)) ≤
-      3 * Real.log x + Real.log W := by
-    calc _ ≤ Real.log (x ^ 3 * W) := Real.log_le_log hpos harg
-      _ = 3 * Real.log x + Real.log W := by
-        rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]; norm_num
-  have hlogx := log_le_div_twelve_add (show 0 < x by linarith)
-  have hWle : W ≤ (18 + 2 * C) * (t + 2) ^ 3 := by
-    simp only [W]
-    have : 1 ≤ (t + 2) ^ 3 := one_le_pow₀ (by linarith)
-    have h2 : (t + 1) ≤ (t + 2) := by linarith
-    have h3 : (t + 1) * (t + 2) ^ 2 ≤ (t + 2) ^ 3 := by
-      calc _ ≤ (t + 2) * (t + 2) ^ 2 := mul_le_mul_of_nonneg_right h2 (by positivity)
-        _ = _ := by ring
-    have h4 : t + 1 ≤ (t + 2) ^ 3 := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left h3 hC]
-  have hlogW : Real.log W ≤ (18 + 2 * C) + 3 * (t + 2) := by
-    calc Real.log W ≤ Real.log ((18 + 2 * C) * (t + 2) ^ 3) :=
-          Real.log_le_log (by linarith) hWle
-      _ = Real.log (18 + 2 * C) + 3 * Real.log (t + 2) := by
-          rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]; norm_num
-      _ ≤ (18 + 2 * C) + 3 * (t + 2) := by
-          have a1 := Real.log_le_sub_one_of_pos (show 0 < 18 + 2 * C by positivity)
-          have a2 := Real.log_le_sub_one_of_pos (show 0 < t + 2 by positivity)
-          linarith
-  nlinarith [show t + 2 ≤ (1 + t) ^ 2 by nlinarith,
-    show 1 ≤ (1 + t) ^ 2 by nlinarith]
+  have harg : 2 + 2 * (t + 1) * x ^ 2 * (8 * x + C * (t + 2) ^ 2) ≤
+      x ^ 3 * ((18 + 2 * C) * (t + 2) ^ 3) := by
+    obtain ⟨a, ha, rfl⟩ : ∃ a, 0 ≤ a ∧ x = 1 + a := ⟨x - 1, sub_nonneg.2 hx, by ring⟩
+    obtain ⟨b, hb, rfl⟩ : ∃ b, 0 ≤ b ∧ t = 1 + b := ⟨t - 1, sub_nonneg.2 ht, by ring⟩
+    rw [← sub_nonneg]
+    ring_nf
+    positivity
+  have hlog := Real.log_le_log (by positivity) harg
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+    Real.log_pow, Real.log_pow] at hlog
+  push_cast at hlog
+  nlinarith [log_le_div_twelve_add (show 0 < x by linarith),
+    Real.log_le_sub_one_of_pos (show 0 < 18 + 2 * C by positivity),
+    Real.log_le_sub_one_of_pos (show 0 < t + 2 by positivity),
+    show t + 2 ≤ (1 + t) ^ 2 by nlinarith, show 1 ≤ (1 + t) ^ 2 by nlinarith]
 
 /-- A locally bounded growth function has a monotone supremum majorant with the same inequality. -/
 private theorem exists_borel_sup_majorant {T : ℝ → ℝ} (hT0 : ∀ r, 0 ≤ T r)

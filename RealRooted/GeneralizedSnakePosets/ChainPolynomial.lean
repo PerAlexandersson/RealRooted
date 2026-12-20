@@ -89,44 +89,26 @@ theorem chainPolynomial_union_of_forall_rel [DecidableEq α] {r : α → α → 
   classical
   unfold chainPolynomial
   rw [Finset.sum_mul_sum, ← Finset.sum_product']
+  have hU : ∀ S ∈ (A ∪ B).powerset.filter (IsRelChain r), S ∩ A ∪ S ∩ B = S := fun S hS => by
+    rw [← Finset.inter_union_distrib_left, Finset.inter_eq_left.mpr (mem_chains.mp hS).1]
   refine Finset.sum_nbij' (fun S => (S ∩ A, S ∩ B)) (fun PQ => PQ.1 ∪ PQ.2)
-    ?_ ?_ ?_ ?_ ?_
+    ?_ ?_ hU ?_ ?_
   · intro S hS
-    obtain ⟨-, hS⟩ := mem_chains.mp hS
-    exact Finset.mem_product.mpr
-      ⟨mem_chains.mpr ⟨Finset.inter_subset_right, hS.mono Finset.inter_subset_left⟩,
-        mem_chains.mpr ⟨Finset.inter_subset_right, hS.mono Finset.inter_subset_left⟩⟩
+    have h := (mem_chains.mp hS).2
+    refine Finset.mem_product.mpr ⟨?_, ?_⟩ <;>
+      exact mem_chains.mpr ⟨Finset.inter_subset_right, h.mono Finset.inter_subset_left⟩
   · rintro ⟨P, Q⟩ hPQ
-    obtain ⟨hP, hQ⟩ := Finset.mem_product.mp hPQ
-    obtain ⟨hPA, hP⟩ := mem_chains.mp hP
-    obtain ⟨hQB, hQ⟩ := mem_chains.mp hQ
-    refine mem_chains.mpr ⟨Finset.union_subset_union hPA hQB, ?_⟩
-    intro a ha b hb hab
+    obtain ⟨⟨hPA, hP⟩, hQB, hQ⟩ := (Finset.mem_product.mp hPQ).imp mem_chains.mp mem_chains.mp
+    refine mem_chains.mpr ⟨Finset.union_subset_union hPA hQB, fun a ha b hb hab => ?_⟩
     rcases Finset.mem_union.mp ha with ha | ha <;> rcases Finset.mem_union.mp hb with hb | hb
-    · exact hP a ha b hb hab
-    · exact Or.inl (hrel a (hPA ha) b (hQB hb))
-    · exact Or.inr (hrel b (hPA hb) a (hQB ha))
-    · exact hQ a ha b hb hab
-  · intro S hS
-    have hSAB := (mem_chains.mp hS).1
-    change S ∩ A ∪ S ∩ B = S
-    rw [← Finset.inter_union_distrib_left, Finset.inter_eq_left.mpr hSAB]
+    exacts [hP a ha b hb hab, Or.inl (hrel a (hPA ha) b (hQB hb)),
+      Or.inr (hrel b (hPA hb) a (hQB ha)), hQ a ha b hb hab]
   · rintro ⟨P, Q⟩ hPQ
-    obtain ⟨hP, hQ⟩ := Finset.mem_product.mp hPQ
-    have hPA := (mem_chains.mp hP).1
-    have hQB := (mem_chains.mp hQ).1
-    have hPB : P ∩ B = ∅ := Finset.disjoint_iff_inter_eq_empty.mp
-      (Finset.disjoint_of_subset_left hPA hAB)
-    have hQA : Q ∩ A = ∅ := Finset.disjoint_iff_inter_eq_empty.mp
-      (Finset.disjoint_of_subset_left hQB hAB.symm)
-    simp only [Finset.union_inter_distrib_right, Finset.inter_eq_left.mpr hPA,
-      Finset.inter_eq_left.mpr hQB, hPB, hQA, Finset.union_empty, Finset.empty_union]
+    obtain ⟨⟨hPA, -⟩, hQB, -⟩ := (Finset.mem_product.mp hPQ).imp mem_chains.mp mem_chains.mp
+    ext x <;> grind [Finset.disjoint_left]
   · intro S hS
-    have hSAB := (mem_chains.mp hS).1
-    rw [← pow_add, ← Finset.card_union_of_disjoint
-      (Finset.disjoint_of_subset_left Finset.inter_subset_right
-        (Finset.disjoint_of_subset_right Finset.inter_subset_right hAB)),
-      ← Finset.inter_union_distrib_left, Finset.inter_eq_left.mpr hSAB]
+    rw [← pow_add, ← Finset.card_union_of_disjoint (hAB.mono Finset.inter_subset_right
+      Finset.inter_subset_right), hU S hS]
 
 /-- The elements of `D` comparable with `c`. -/
 def comparableWith (r : α → α → Prop) (D : Finset α) (c : α) : Finset α := by

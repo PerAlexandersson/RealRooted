@@ -66,42 +66,23 @@ theorem coeff_pow_mul_zero_and_pos
     (∀ n < r * k, coeff n (B ^ k * F) = 0) ∧
       (∀ n, r * k ≤ n → 0 < coeff n (B ^ k * F)) := by
   induction k with
-  | zero =>
-    constructor
-    · intro n hn
-      simp at hn
-    · intro n _
-      simpa using hF n
+  | zero => exact ⟨by simp, fun n _ => by simpa using hF n⟩
   | succ k ih =>
-    rcases ih with ⟨ihzero, ihpos⟩
-    have ihnonneg (j : ℕ) : 0 ≤ coeff j (B ^ k * F) := by
-      rcases lt_or_ge j (r * k) with hj | hj
-      · simpa only [ihzero j hj] using (le_refl (0 : ℝ))
-      · exact (ihpos j hj).le
-    have hrec : B ^ (k + 1) * F = B * (B ^ k * F) := by
-      rw [pow_succ]
-      ring
-    constructor
-    · intro n hn
-      rw [hrec, coeff_mul]
-      apply Finset.sum_eq_zero
+    obtain ⟨ihzero, ihpos⟩ := ih
+    have hr : r * (k + 1) = r * k + r := mul_add_one r k
+    have ihnonneg (j : ℕ) : 0 ≤ coeff j (B ^ k * F) :=
+      (lt_or_ge j (r * k)).elim (fun hj => (ihzero j hj).ge) fun hj => (ihpos j hj).le
+    have hrec : B ^ (k + 1) * F = B * (B ^ k * F) := by ring
+    refine ⟨fun n hn => ?_, fun n hn => ?_⟩ <;> rw [hr] at hn <;> rw [hrec, coeff_mul]
+    · refine Finset.sum_eq_zero ?_
       rintro ⟨i, j⟩ hij
-      have hij' : i + j = n := Finset.mem_antidiagonal.mp hij
-      by_cases hi : i < r
-      · rw [hzero i hi, zero_mul]
-      · rw [ihzero j (by rw [Nat.mul_succ] at hn; lia), mul_zero]
-    · intro n hn
-      rw [hrec, coeff_mul]
-      apply Finset.sum_pos'
-      · exact fun p _ => mul_nonneg (hB p.1) (ihnonneg p.2)
-      · refine ⟨(r, n - r), ?_, ?_⟩
-        · rw [Finset.mem_antidiagonal]
-          rw [Nat.mul_succ] at hn
-          lia
-        · apply mul_pos hpos
-          apply ihpos
-          rw [Nat.mul_succ] at hn
-          lia
+      have : i + j = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+      rcases lt_or_ge i r with h | h
+      · rw [hzero _ h, zero_mul]
+      · rw [ihzero j (by lia), mul_zero]
+    · exact Finset.sum_pos' (fun p _ => mul_nonneg (hB _) (ihnonneg _))
+        ⟨(r, n - r), Finset.HasAntidiagonal.mem_antidiagonal.mpr (by lia),
+          mul_pos hpos (ihpos (n - r) (by lia))⟩
 
 /-- A positive constant times `B ^ k * F` has the same support shift as `B ^ k * F`. -/
 theorem const_mul_coeff_pow_mul_zero_and_pos

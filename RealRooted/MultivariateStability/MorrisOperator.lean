@@ -790,44 +790,23 @@ private theorem cast_morrisBWeight_conjugate_eq_sum_cells
       ∑ c ∈ (YoungDiagram.ofPartition mu).cells,
         2 * ((q : ℤ) - (c.1 : ℤ) - 1) := by
   let Y := YoungDiagram.ofPartition mu
-  have hheight : Y.colLen 0 ≤ q := by
-    rw [← YoungDiagram.length_rowLens,
-      YoungDiagram.rowLens_ofPartition_eq_sort_parts]
+  have hcols (j : ℕ) : Y.colLen j ≤ q := (Y.colLen_anti 0 j j.zero_le).trans <| by
+    rw [← YoungDiagram.length_rowLens, YoungDiagram.rowLens_ofPartition_eq_sort_parts]
     simpa [Y] using hmu
-  have hcols (j : ℕ) : Y.colLen j ≤ q :=
-    (Y.colLen_anti 0 j (Nat.zero_le j)).trans hheight
-  calc
-    (morrisBWeight q mu.conjugate : ℤ) =
-        ∑ j ∈ range (Y.rowLen 0),
-          ((Y.colLen j * (2 * q - Y.colLen j - 1) : ℕ) : ℤ) := by
-      norm_cast
-      unfold morrisBWeight Nat.Partition.conjugate
-        YoungDiagram.toPartition YoungDiagram.rowLens
-      rw [Finset.sum_eq_multiset_sum, Finset.range_val,
-        Multiset.range, Multiset.map_coe, Multiset.sum_coe]
-      rw [Multiset.map_coe, Multiset.sum_coe, YoungDiagram.colLen_transpose]
-      have hf :
-          (fun k => k * (2 * q - k - 1)) ∘
-              (YoungDiagram.ofPartition mu).transpose.rowLen =
-            fun j => Y.colLen j * (2 * q - Y.colLen j - 1) := by
-        funext j
-        rw [Function.comp_apply, YoungDiagram.rowLen_transpose]
-      rw [List.map_map, hf]
-    _ = ∑ j ∈ range (Y.rowLen 0),
-          ∑ i ∈ range (Y.colLen j),
-            2 * ((q : ℤ) - (i : ℤ) - 1) := by
-      exact sum_congr rfl fun j _ => cast_column_weight_eq_sum q (Y.colLen j) (hcols j)
-    _ = ∑ c ∈ Y.cells, 2 * ((q : ℤ) - (c.1 : ℤ) - 1) := by
-      rw [← Finset.sum_fiberwise_of_maps_to
-        (g := fun c : ℕ × ℕ => c.2) (t := range (Y.rowLen 0))
-        (fun c hc => by
-          rw [mem_range, ← YoungDiagram.mem_iff_lt_rowLen]
-          exact Y.up_left_mem (Nat.zero_le c.1) le_rfl hc)]
-      refine sum_congr rfl fun j _ => ?_
-      change (∑ i ∈ range (Y.colLen j),
-          2 * ((q : ℤ) - (i : ℤ) - 1)) =
-        ∑ c ∈ Y.col j, 2 * ((q : ℤ) - (c.1 : ℤ) - 1)
-      rw [YoungDiagram.col_eq_prod]; simp
+  have h1 : morrisBWeight q mu.conjugate =
+      ∑ j ∈ range (Y.rowLen 0), Y.colLen j * (2 * q - Y.colLen j - 1) := by
+    simp [morrisBWeight, Nat.Partition.conjugate, YoungDiagram.toPartition,
+      YoungDiagram.rowLens, Finset.sum_eq_multiset_sum, Multiset.range, Function.comp_def, Y]
+  rw [h1, Nat.cast_sum, ← Finset.sum_fiberwise_of_maps_to
+    (g := fun c : ℕ × ℕ => c.2) (t := range (Y.rowLen 0))
+    (fun c hc => by
+      rw [mem_range, ← YoungDiagram.mem_iff_lt_rowLen]
+      exact Y.up_left_mem (Nat.zero_le c.1) le_rfl hc)]
+  refine sum_congr rfl fun j _ => ?_
+  rw [cast_column_weight_eq_sum q _ (hcols j)]
+  change _ = ∑ c ∈ Y.col j, _
+  rw [YoungDiagram.col_eq_prod]
+  simp
 
 private theorem cast_morrisAWeight_eq_sum_cells
     {N : ℕ} (mu : N.Partition) :
