@@ -214,37 +214,20 @@ theorem imageProduct_coordinate_identity
         Finset.univ.prod (fun i : Fin m => z - t i) =
       (-1 : ℝ) ^ m * Finset.univ.prod (fun i : Fin m => t i * (1 - t i)) *
         (imageProduct U V t).eval xi := by
-  have hterm : ∀ i : Fin m,
-      xi * (r - t i) * (z - t i) =
-        -(t i * (1 - t i)) * (xi + U / t i + V / (1 - t i)) := by
-    intro i
+  have hterm (i : Fin m) : xi * (r - t i) * (z - t i) =
+      -(t i * (1 - t i)) * (xi + U / t i + V / (1 - t i)) := by
     have ht0 : t i ≠ 0 := (ht i).1.ne'
     have h1t0 : 1 - t i ≠ 0 := (sub_pos.mpr (ht i).2).ne'
-    have hcleared := image_root_product_cleared hprod hcomp (t := t i)
     field_simp [ht0, h1t0]
-    linarith [hcleared]
-  have hterms :
-      Finset.univ.prod (fun i : Fin m => xi * (r - t i) * (z - t i)) =
-        Finset.univ.prod (fun i : Fin m =>
-          -(t i * (1 - t i)) * (xi + U / t i + V / (1 - t i))) := by
-    refine Finset.prod_congr rfl fun i _ => hterm i
-  have himage := eval_imageProduct_eq_prod U V xi t
+    linarith [image_root_product_cleared hprod hcomp (t := t i)]
+  rw [eval_imageProduct_eq_prod]
   calc
-    xi ^ m * Finset.univ.prod (fun i : Fin m => r - t i) *
-        Finset.univ.prod (fun i : Fin m => z - t i) =
-        Finset.univ.prod (fun i : Fin m => xi * (r - t i) * (z - t i)) := by
+    _ = Finset.univ.prod (fun i : Fin m => xi * (r - t i) * (z - t i)) := by
       simp [Finset.prod_mul_distrib, mul_assoc]
     _ = Finset.univ.prod (fun i : Fin m =>
-        -(t i * (1 - t i)) * (xi + U / t i + V / (1 - t i))) := hterms
-    _ = Finset.univ.prod (fun i : Fin m =>
-        ((-1 : ℝ) * (t i * (1 - t i))) *
-          (xi + U / t i + V / (1 - t i))) := by
-      apply Finset.prod_congr rfl
-      intro i _
-      ring
-    _ = _ := by
-      rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, himage]
-      simp
+        -(t i * (1 - t i)) * (xi + U / t i + V / (1 - t i))) :=
+      Finset.prod_congr rfl fun i _ => hterm i
+    _ = _ := by simp [Finset.prod_mul_distrib, Finset.prod_neg, mul_assoc]
 
 /-! ## Fixed-coordinate derivative identity for the image product -/
 

@@ -85,41 +85,20 @@ non-real-rooted quadratic `6 X² + 8 X + 3`. -/
 theorem not_isMultiplierSequence_polarThetaMultiplier_three :
     ¬ IsMultiplierSequence (polarThetaMultiplier 3) := by
   intro hgamma
-  have hout := hgamma.diagonalOperator_eq_zero_or_splits
-    (splits_X_add_one_pow 4)
-  have heq :
-      diagonalOperator (polarThetaMultiplier 3) ((X + 1) ^ 4) =
-        C 6 * X ^ 2 + C 8 * X + C 3 := by
-    have hpow :
-        (X + 1 : ℝ[X]) ^ 4 =
-          X ^ 4 + C 4 * X ^ 3 + C 6 * X ^ 2 + C 4 * X + 1 := by
-      norm_num [C_ofNat]
-      ring
-    rw [hpow]
+  have heq : diagonalOperator (polarThetaMultiplier 3) ((X + 1) ^ 4) =
+      C 6 * X ^ 2 + C 8 * X + C 3 := by
     ext k
-    by_cases hk : k ≤ 4
-    · interval_cases k <;>
-        norm_num [coeff_diagonalOperator, coeff_C_mul,
-          coeff_X_pow, coeff_X, coeff_one, coeff_C,
-          polarThetaMultiplier]
-    · have h0 : k ≠ 0 := by lia
-      have h1 : k ≠ 1 := by lia
-      have h2 : k ≠ 2 := by lia
-      have h3 : k ≠ 3 := by lia
-      have h4 : k ≠ 4 := by lia
-      simp [coeff_diagonalOperator, coeff_C_mul,
-        coeff_X_pow, coeff_X, coeff_one, coeff_C,
-        polarThetaMultiplier, h0, Ne.symm h1, h2, h3, h4]
-  rw [heq] at hout
-  rcases hout with hzero | hsplits
-  · have := congrArg (fun p : ℝ[X] => p.coeff 0) hzero
-    norm_num at this
-  · have hdeg :
-        (C 6 * X ^ 2 + C 8 * X + C 3 : ℝ[X]).natDegree = 2 := by
+    rw [coeff_diagonalOperator, coeff_X_add_one_pow]
+    rcases k with _ | _ | _ | _ | _ | k <;>
+      norm_num [polarThetaMultiplier, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C,
+        Nat.choose_two_right]
+  rcases hgamma.diagonalOperator_eq_zero_or_splits (splits_X_add_one_pow 4) with hz | hs
+  · have := congrArg (fun p : ℝ[X] => p.coeff 0) hz
+    norm_num [heq] at this
+  · rw [heq] at hs
+    have hdeg : (C 6 * X ^ 2 + C 8 * X + C 3 : ℝ[X]).natDegree = 2 := by
       compute_degree <;> norm_num
-    have hdisc :=
-      quadratic_disc_coeff_le_of_splits_natDegree_two
-        hdeg hsplits
+    have hdisc := quadratic_disc_coeff_le_of_splits_natDegree_two hdeg hs
     norm_num [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hdisc
 
 /-- Compose an infinite multiplier sequence with the finite polar-theta

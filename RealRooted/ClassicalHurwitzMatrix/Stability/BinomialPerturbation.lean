@@ -547,32 +547,18 @@ theorem oddEvenPolynomial_binomialPerturbationFamily_eval_I_eq_zero
   rcases hexception with ⟨m, hnm, ham, _⟩
   have hm : m ∈ Finset.Icc 1 (n / 2) := by
     rw [Finset.mem_Icc, hnm]
-    constructor
-    · lia
-    · simp
+    constructor <;> lia
   have hc0 : normalizedPerturbationCoefficient n a 0 = -1 := by
     have hc := normalizedPerturbationCoefficient_apply a hm
     rw [show n - 2 * m = 0 by lia] at hc
     rw [hc, ham, hnm]
-    have hpow : ((2 : ℂ) ^ (2 * m)) = 4 ^ m := by
-      calc
-        _ = ((2 : ℂ) ^ 2) ^ m := pow_mul (2 : ℂ) 2 m
-        _ = _ := by norm_num
     push_cast
-    rw [hpow]
-    field_simp
+    rw [pow_mul]
+    norm_num
   have hqzero : (binomialCoefficientPerturbation n
       (normalizedPerturbationCoefficient n a)).eval 0 = 0 := by
-    rw [eval_binomialCoefficientPerturbation]
-    have hsum : ∑ k ∈ Finset.range n,
-        normalizedPerturbationCoefficient n a k * (0 : ℂ) ^ k =
-          normalizedPerturbationCoefficient n a 0 := by
-      rw [Finset.sum_eq_single 0]
-      · norm_num
-      · intro k _ hk
-        simp [hk]
-      · simp [hn]
-    rw [hsum, hc0]
+    rw [eval_binomialCoefficientPerturbation,
+      Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 hn) fun k _ hk => by simp [hk], hc0]
     norm_num
   have hid := eval_joukowski_binomialPerturbationFamily n a
     (z := Complex.I) (by norm_num)

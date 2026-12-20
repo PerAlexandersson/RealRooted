@@ -107,37 +107,25 @@ private theorem jacobi_three_term_of_den_ne_zero (n : ℕ) {a b : ℝ}
         jacobiCoefficientPolynomial (n + 1) a b -
       C (jacobiCoefficientLagWeight n a b) * (1 - X) ^ 2 *
         jacobiCoefficientPolynomial n a b := by
-  let p := jacobiCoefficientPolynomial n a b
-  let q := jacobiCoefficientPolynomial (n + 1) a b
-  let r := jacobiCoefficientPolynomial (n + 2) a b
-  have hstep : jacobiRowStep n a b p = C (jacobiCoefficientRecurrenceDen n a b) * q :=
-    (jacobiCoefficientPolynomial_derivative_recurrence n ha hb).symm
-  have hnext : jacobiRowStep (n + 1) a b q =
-      C (jacobiCoefficientRecurrenceDen (n + 1) a b) * r := by
-    simpa only [jacobiRowStep, quadraticDerivativeStep, q, r, Nat.add_assoc] using
-      (jacobiCoefficientPolynomial_derivative_recurrence (n + 1) ha hb).symm
-  have hcert := jacobiRowStep_certificate n a b p
-  rw [jacobiCoefficientOperator_jacobiCoefficientPolynomial n ha, mul_zero, hstep] at hcert
-  have hcomm (s : ℝ) : jacobiRowStep (n + 1) a b (C s * q) =
+  have hnext : jacobiRowStep (n + 1) a b (jacobiCoefficientPolynomial (n + 1) a b) = _ :=
+    (jacobiCoefficientPolynomial_derivative_recurrence (n + 1) ha hb).symm
+  have hcomm (s : ℝ) (q : ℝ[X]) : jacobiRowStep (n + 1) a b (C s * q) =
       C s * jacobiRowStep (n + 1) a b q := by
     simp only [jacobiRowStep, quadraticDerivativeStep, derivative_mul, derivative_C,
       zero_mul, zero_add]
     ring
-  rw [hcomm, hnext] at hcert
-  simp only [map_mul] at hcert
-  have hfactor : jacobiCoefficientLagDen n a b =
-      2 * jacobiCoefficientDerivativeWeight n a b *
-        jacobiCoefficientRecurrenceDen (n + 1) a b := by
+  have hstep : jacobiRowStep n a b (jacobiCoefficientPolynomial n a b) = _ :=
+    (jacobiCoefficientPolynomial_derivative_recurrence n ha hb).symm
+  have hcert := jacobiRowStep_certificate n a b (jacobiCoefficientPolynomial n a b)
+  rw [jacobiCoefficientOperator_jacobiCoefficientPolynomial n ha, mul_zero,
+    hstep, hcomm, hnext] at hcert
+  have hfactor : jacobiCoefficientLagDen n a b = 2 * jacobiCoefficientDerivativeWeight n a b *
+      jacobiCoefficientRecurrenceDen (n + 1) a b := by
     simp only [jacobiCoefficientLagDen, jacobiCoefficientDerivativeWeight,
       jacobiCoefficientRecurrenceDen, Nat.cast_add, Nat.cast_one]
     ring
-  apply mul_left_cancel₀ (show (C (jacobiCoefficientRecurrenceDen n a b) : ℝ[X]) ≠ 0
-    from C_ne_zero.mpr hden)
-  rw [hfactor]
-  simp only [map_mul]
-  change C (jacobiCoefficientRecurrenceDen n a b) *
-      (C (2 : ℝ) * C (jacobiCoefficientDerivativeWeight n a b) *
-        C (jacobiCoefficientRecurrenceDen (n + 1) a b) * r) = _
+  refine mul_left_cancel₀ (C_ne_zero.mpr hden) ?_
+  simp only [hfactor, map_mul] at hcert ⊢
   linear_combination hcert
 
 /-- The Jacobi coefficient family satisfies its denominator-cleared three-term recurrence

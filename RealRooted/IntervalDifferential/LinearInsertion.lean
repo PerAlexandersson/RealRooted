@@ -329,37 +329,26 @@ private theorem linear_eval_mul_neg_at_left {F : ℝ[X]} {n : ℕ}
     (zigzagLinearFactor a F).eval (-1) *
       (zigzagLinearFactor a F).eval (s.orderEmbOfFin hcard 0) < 0 := by
   let r := s.orderEmbOfFin hcard
-  have hr0 : r 0 ∈ F.roots := by
-    apply Multiset.mem_toFinset.mp
-    rw [← hs]
-    exact Finset.orderEmbOfFin_mem s hcard 0
-  have hleft : -1 < r 0 := (hinside _ hr0).1
-  have hnomid : ∀ z ∈ F.roots, -1 < z → z < r 0 → False := by
-    intro z hz _ hz0
-    have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
-    have hzrange : z ∈ Set.range r := by rwa [Finset.range_orderEmbOfFin s hcard]
-    obtain ⟨k, rfl⟩ := hzrange
-    exact (not_lt_of_ge (r.monotone (Fin.zero_le k))) hz0
+  have hr0 : r 0 ∈ F.roots :=
+    Multiset.mem_toFinset.mp (hs ▸ Finset.orderEmbOfFin_mem s hcard 0)
   have hcount : F.roots.countP (fun z => -1 < z) =
       F.roots.countP (fun z => r 0 < z) + 1 :=
-    root_count_jump hnd hleft hr0 hnomid
-  have hnegmem : (-1 : ℝ) ∉ F.roots := by exact fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
-  have heval := eval_signed_away_from_roots hF hF0 hnegmem
-  have hder := derivative_signed_at_simple_root hF hnd hF0 hr0
+    root_count_jump hnd (hinside _ hr0).1 hr0 fun z hz _ hz0 => by
+      have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
+      obtain ⟨k, rfl⟩ : z ∈ Set.range r := by rwa [Finset.range_orderEmbOfFin s hcard]
+      exact (not_lt_of_ge (r.monotone (Fin.zero_le k))) hz0
+  have heval := eval_signed_away_from_roots hF hF0
+    (fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1 : (-1 : ℝ) ∉ F.roots)
   rw [hcount] at heval
   have hFprod : F.eval (-1) * F.derivative.eval (r 0) < 0 :=
-    signed_product_opposite F.leadingCoeff _ _ _
-      (leadingCoeff_ne_zero.mpr hF0) heval hder
-  have hfactor := sq_sub_one_neg_of_mem_Ioo (hinside _ hr0)
-  have hcoef : -(3 + a) < 0 := by linarith
-  have hcoefprod : 0 < (-(3 + a)) * ((r 0) ^ 2 - 1) :=
-    mul_pos_of_neg_of_neg hcoef hfactor
-  change (zigzagLinearFactor a F).eval (-1) *
-    (zigzagLinearFactor a F).eval (r 0) < 0
+    signed_product_opposite F.leadingCoeff _ _ _ (leadingCoeff_ne_zero.mpr hF0) heval
+      (derivative_signed_at_simple_root hF hnd hF0 hr0)
+  change (zigzagLinearFactor a F).eval (-1) * (zigzagLinearFactor a F).eval (r 0) < 0
   rw [zigzagLinearFactor_eval_neg_one,
     zigzagLinearFactor_eval_root a _ F ((mem_roots hF0).mp hr0)]
-  have hneg := mul_neg_of_pos_of_neg hcoefprod hFprod
-  nlinarith
+  nlinarith [mul_neg_of_pos_of_neg
+    (mul_pos_of_neg_of_neg (by linarith : -(3 + a) < 0)
+      (sq_sub_one_neg_of_mem_Ioo (hinside _ hr0))) hFprod]
 
 private theorem linear_eval_mul_neg_at_right {F : ℝ[X]} {n : ℕ}
     (hF : F.Splits) (hF0 : F ≠ 0) (hnd : F.roots.Nodup)
