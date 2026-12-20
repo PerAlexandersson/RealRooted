@@ -194,38 +194,26 @@ theorem parkingSmirnovDescentSum_eq_tielessParkingDescentPolynomial
       tielessParkingDescentPolynomial n := by
   cases n with
   | zero =>
-      have hzero : parkingSmirnovWords 0 = {default} := by
-        refine Finset.eq_singleton_iff_unique_mem.mpr ⟨?_, ?_⟩
-        · rw [mem_parkingSmirnovWords_iff]
-          constructor
-          · trivial
-          · intro k hk
-            have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
-            simp [hk0]
-        · exact fun w _ => Subsingleton.elim _ _
-      rw [hzero]
+      have hmem : (default : Fin 0 → Fin 1) ∈ parkingSmirnovWords 0 :=
+        mem_parkingSmirnovWords_iff.2 ⟨trivial, fun k hk => by simp [Nat.eq_zero_of_le_zero hk]⟩
+      rw [Finset.sum_eq_single_of_mem _ hmem fun w _ hne => absurd (Subsingleton.elim _ _) hne]
       simp [List.descentCount]
   | succ n =>
       rw [tielessParkingDescentPolynomial]
       unfold Finset.genPoly
       symm
-      apply Finset.sum_bij (fun w _ => parkingWordEmbed w)
-      · intro w hw
-        rw [mem_parkingSmirnovWords_iff]
-        have hembed := parkingWordEmbed_conditions_of_mem hw
-        exact ⟨BrandenVecchi.mem_smirnovWords_iff.mp hembed.2,
-          hembed.1⟩
-      · exact fun w₁ hw₁ w₂ hw₂ h => parkingWordEmbed_injective h
-      · intro w hw
-        have hw' := mem_parkingSmirnovWords_iff.mp hw
-        have hembedded : w ∈ embeddedParkingFunctions n :=
-          mem_embeddedParkingFunctions_iff_isParkingWord.mpr hw'.2
-        rw [embeddedParkingFunctions, Finset.mem_image] at hembedded
-        obtain ⟨v, hv, hvw⟩ := hembedded
+      refine Finset.sum_bij (fun w _ => parkingWordEmbed w) (fun w hw => ?_)
+        (fun w₁ _ w₂ _ h => parkingWordEmbed_injective h) (fun w hw => ?_)
+        fun w _ => (descentMonomial_parkingWordEmbed (R := ℤ) w).symm
+      · obtain ⟨h1, h2⟩ := parkingWordEmbed_conditions_of_mem hw
+        exact mem_parkingSmirnovWords_iff.2 ⟨BrandenVecchi.mem_smirnovWords_iff.mp h2, h1⟩
+      · obtain ⟨hs, hp⟩ := mem_parkingSmirnovWords_iff.mp hw
+        have hemb := mem_embeddedParkingFunctions_iff_isParkingWord.mpr hp
+        rw [embeddedParkingFunctions, Finset.mem_image] at hemb
+        obtain ⟨v, -, hvw⟩ := hemb
         refine ⟨v, ?_, hvw⟩
         rw [mem_tielessParkingFunctions_iff_embed, hvw]
-        exact ⟨hw'.2, BrandenVecchi.mem_smirnovWords_iff.mpr hw'.1⟩
-      · exact fun w hw => (descentMonomial_parkingWordEmbed (R := ℤ) w).symm
+        exact ⟨hp, BrandenVecchi.mem_smirnovWords_iff.mpr hs⟩
 
 /-- The all-one weighted polynomial is the literal integral Smirnov descent
 sum. -/
