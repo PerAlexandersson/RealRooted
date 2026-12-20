@@ -217,22 +217,34 @@ theorem restrictedExp_pos_logConcave (d : ℕ) (hd : d ≠ 0) (a : ℕ → ℝ)
       ∑ l ∈ range (n + 1),
         (if l < d then 1 / (l.factorial : ℝ) else 0) * a (n - l)) :
     (∀ n, 0 < a n) ∧ ∀ n, a n * a (n + 2) ≤ a (n + 1) ^ 2 := by
-  refine restrictedExp_general _ a ?_ (fun l => by positivity) ?_ ?_ ha0 hrec
+  refine restrictedExp_general (fun l => if l < d then 1 / (l.factorial : ℝ) else 0) a
+    ?_ ?_ ?_ ?_ ha0 hrec
   · simp [Nat.pos_of_ne_zero hd]
   · intro l
+    split_ifs <;> positivity
+  · intro l
     split_ifs with h1 h2
-    · exact one_div_le_one_div_of_le (by positivity) (mod_cast l.factorial_le l.le_succ)
+    · rw [Nat.factorial_succ]
+      push_cast
+      have hf : (0 : ℝ) < (l.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos l
+      rw [div_le_div_iff₀ (by positivity) hf]
+      nlinarith
     · lia
     · positivity
     · exact le_rfl
   · intro i j hij
     by_cases hj : j + 1 < d
-    · rw [ite_eq_left hj, ite_eq_left (by lia), ite_eq_left (by lia), ite_eq_left (by lia),
-        Nat.factorial_succ, Nat.factorial_succ]
+    · rw [ite_eq_left (by lia), ite_eq_left hj, ite_eq_left (by lia),
+        ite_eq_left (by lia)]
+      rw [Nat.factorial_succ, Nat.factorial_succ]
       push_cast
-      field_simp
-      exact_mod_cast Nat.succ_le_succ hij
+      have hfi : (0 : ℝ) < (i.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos i
+      have hfj : (0 : ℝ) < (j.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos j
+      rw [div_mul_div_comm, div_mul_div_comm,
+        div_le_div_iff₀ (by positivity) (by positivity)]
+      have : (i : ℝ) ≤ j := by exact_mod_cast hij
+      nlinarith [mul_pos hfi hfj]
     · rw [ite_eq_right hj, mul_zero]
-      positivity
+      apply mul_nonneg <;> split_ifs <;> positivity
 
 end RealRooted
