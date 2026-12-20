@@ -70,7 +70,7 @@ private lemma norm_lpErr_le {n : ℕ} (hn : 0 < n) {w : ℂ} (hw : ‖w‖ ≤ n
         rw [norm_div, Complex.norm_natCast]; field_simp
 
 /-- The canonical product converges uniformly on compact sets. -/
-private lemma tendstoUniformlyOn_canonicalProduct (y : ℕ → ℝ) (hy : Summable fun k => y k ^ 2)
+private theorem tendstoUniformlyOn_canonicalProduct (y : ℕ → ℝ) (hy : Summable fun k => y k ^ 2)
     {K : Set ℂ} (hK : IsCompact K) :
     TendstoUniformlyOn (fun n z => ∏ k ∈ Finset.range n, (1 - (y k : ℂ) * z) * cexp (y k * z))
       (fun z => ∏' k, (1 - (y k : ℂ) * z) * cexp (y k * z)) atTop K := by
@@ -80,30 +80,20 @@ private lemma tendstoUniformlyOn_canonicalProduct (y : ℕ → ℝ) (hy : Summab
     have ht : Tendsto (fun k => y k ^ 2 * R ^ 2) atTop (𝓝 0) := by
       simpa using hy.tendsto_atTop_zero.mul_const (R ^ 2)
     filter_upwards [ht.eventually_le_const one_pos] with k hk z hz
-    have hzR : ‖z‖ ≤ R := by simpa using hR hz
     have hw2 : ‖(y k : ℂ) * z‖ ^ 2 ≤ y k ^ 2 * R ^ 2 := by
       rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
       gcongr
-    have hw1 : ‖(y k : ℂ) * z‖ ≤ 1 := by
-      by_contra h
-      push Not at h
-      nlinarith
+      simpa using hR hz
+    have hw1 := (pow_le_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 (hw2.trans hk)
     set w : ℂ := (y k : ℂ) * z
-    have key : (1 - w) * cexp w - 1 = (cexp w - 1 - w) - w * (cexp w - 1) := by ring
-    rw [key]
-    calc ‖(cexp w - 1 - w) - w * (cexp w - 1)‖ ≤ ‖cexp w - 1 - w‖ + ‖w‖ * ‖cexp w - 1‖ := by
-          rw [← norm_mul]; exact norm_sub_le _ _
-      _ ≤ ‖w‖ ^ 2 + ‖w‖ * (2 * ‖w‖) := by
-          gcongr
-          · exact Complex.norm_exp_sub_one_sub_id_le hw1
-          · exact Complex.norm_exp_sub_one_le hw1
-      _ = 3 * ‖w‖ ^ 2 := by ring
-      _ ≤ 3 * (y k ^ 2 * R ^ 2) := by linarith
-  have hcts : ∀ k, ContinuousOn (fun z : ℂ => (1 - (y k : ℂ) * z) * cexp (y k * z) - 1) K :=
-    fun k => by apply Continuous.continuousOn; fun_prop
-  have H := (Summable.hasProdUniformlyOn_nat_one_add hK
-    ((hy.mul_right (R ^ 2)).mul_left 3) hev hcts).tendstoUniformlyOn_finsetRange
-  simpa using H
+    have h1 := mul_le_mul_of_nonneg_left (Complex.norm_exp_sub_one_le hw1) (norm_nonneg w)
+    have h2 := norm_sub_le (cexp w - 1 - w) (w * (cexp w - 1))
+    rw [norm_mul] at h2
+    rw [show (1 - w) * cexp w - 1 = (cexp w - 1 - w) - w * (cexp w - 1) by ring]
+    linarith [Complex.norm_exp_sub_one_sub_id_le hw1]
+  simpa using (Summable.hasProdUniformlyOn_nat_one_add hK
+    ((hy.mul_right (R ^ 2)).mul_left 3) hev
+    fun k => by apply Continuous.continuousOn; fun_prop).tendstoUniformlyOn_finsetRange
 
 private theorem tendstoUniformlyOn_correction_err {n : ℕ} (hn : 0 < n) {w : ℂ} {c : ℝ}
     (hc : ‖w‖ ^ 2 ≤ c) (hcn : 4 * c ≤ n) :

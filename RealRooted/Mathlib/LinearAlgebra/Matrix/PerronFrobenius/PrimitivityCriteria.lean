@@ -255,37 +255,19 @@ theorem IsPrimitive.of_irreducible_pos_diagonal [Fintype n] [Nonempty n] [Decida
     (A : Matrix n n ℝ) (hA_nonneg : ∀ i j, 0 ≤ A i j)
     (hA_irred : IsIrreducible A) (hA_diag_pos : ∀ i, 0 < A i i) :
     IsPrimitive A := by
-  let N := Fintype.card n
-  let k := (N - 1) * N + 1
-  have hk_pos : 0 < k := by
-    have h_card_pos : 0 < N := Fintype.card_pos
-    rcases Nat.eq_or_lt_of_le (Nat.one_le_of_lt h_card_pos) with hN | hN_lt
-    · simp_all only [le_refl, tsub_self, Nat.eq_zero_of_le_zero, zero_mul, zero_add, N, k]
-    · lia
-  constructor
-  · exact hA_nonneg
-  · use k, hk_pos
-    intro i j
-    let : Quiver n := toQuiver A
-    rw [Matrix.pow_apply_pos_iff_nonempty_path (A := A) hA_nonneg k i j]
-    obtain ⟨p_any, _hp_any_pos⟩ := hA_irred.connected i j
-    obtain ⟨p_ij, hp_len_le⟩ :=
-      Quiver.Path.exists_path_length_le_card_sub_one (a := i) (b := j) ⟨p_any⟩
-    let p_loop : Path i i := (show i ⟶ i from ⟨hA_diag_pos i⟩).toPath
-    have hp_loop_len : p_loop.length = 1 := by simp [p_loop]
-    have hp_len_le_k : p_ij.length ≤ k := by
-      have h_card_ge_one : 1 ≤ N := Nat.one_le_of_lt Fintype.card_pos
-      have hN_pos : 0 < N := lt_of_lt_of_le Nat.zero_lt_one h_card_ge_one
-      have hk_ge : N - 1 ≤ k := by
-        dsimp [k]
-        calc
-          N - 1 ≤ (N - 1) * N := by
-            simpa [Nat.mul_comm] using Nat.le_mul_of_pos_right (N - 1) hN_pos
-          _ ≤ (N - 1) * N + 1 := Nat.le_succ _
-      exact le_trans hp_len_le hk_ge
-    refine ⟨⟨(Path.replicate (k - p_ij.length) p_loop).comp p_ij, ?_⟩⟩
-    rw [Path.length_comp, Path.length_replicate, hp_loop_len, mul_one,
-      Nat.sub_add_cancel hp_len_le_k]
+  refine ⟨hA_nonneg, (Fintype.card n - 1) * Fintype.card n + 1, Nat.succ_pos _, fun i j => ?_⟩
+  let : Quiver n := toQuiver A
+  rw [Matrix.pow_apply_pos_iff_nonempty_path (A := A) hA_nonneg _ i j]
+  obtain ⟨p_any, _⟩ := hA_irred.connected i j
+  obtain ⟨p_ij, hp_len_le⟩ :=
+    Quiver.Path.exists_path_length_le_card_sub_one (a := i) (b := j) ⟨p_any⟩
+  let p_loop : Path i i := (show i ⟶ i from ⟨hA_diag_pos i⟩).toPath
+  have hle : p_ij.length ≤ (Fintype.card n - 1) * Fintype.card n + 1 :=
+    hp_len_le.trans (Nat.le_succ_of_le (Nat.le_mul_of_pos_right _ Fintype.card_pos))
+  refine ⟨⟨(Path.replicate ((Fintype.card n - 1) * Fintype.card n + 1 - p_ij.length)
+    p_loop).comp p_ij, ?_⟩⟩
+  rw [Path.length_comp, Path.length_replicate, show p_loop.length = 1 by simp [p_loop], mul_one,
+    Nat.sub_add_cancel hle]
 
 /-! ### Right eigenvectors and matrix powers -/
 
