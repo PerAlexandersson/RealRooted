@@ -95,37 +95,23 @@ theorem forall_rightPositive_firstOrderFullSchurRow_iff_pos_on_kernel
         0 < (star x ⬝ᵥ ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).map
           (fun q => q.derivative.eval (R : ℂ))) *ᵥ x).re := by
   let G := schurPolynomialMatrix p.coeff p.natDegree p.natDegree
-  let A := G.map (eval (R : ℂ))
-  let L := firstOrderSchurVariation G (R : ℂ)
   have hA := isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree p.natDegree R
-  have hL := isHermitian_firstOrderSchurVariation p.coeff p.natDegree p.natDegree R
-  have horders : (∀ k, 0 < k → k ≤ p.natDegree →
-      (firstOrderFullSchurRow p k R).RightPositive 0) ↔
-      ∀ k : Fin p.natDegree,
-        (firstOrderFullRow (A.submatrix (Fin.castLE (Nat.succ_le_of_lt k.isLt))
-            (Fin.castLE (Nat.succ_le_of_lt k.isLt)))
-          (L.submatrix (Fin.castLE (Nat.succ_le_of_lt k.isLt))
-            (Fin.castLE (Nat.succ_le_of_lt k.isLt))) R).RightPositive 0 := by
-    constructor
-    · intro h k
-      rw [← firstOrderFullSchurRow_eq_leading_submatrix]
-      exact h (k.val + 1) (by lia) (by lia)
-    · intro h k hk hkn
+  have h1 := forall_rightPositive_firstOrderFullRow_iff_posSemidef hA
+    (isHermitian_firstOrderSchurVariation p.coeff p.natDegree p.natDegree R) hR
+  simp only [← firstOrderFullSchurRow_eq_leading_submatrix p (Nat.succ_le_of_lt (Fin.isLt _))]
+    at h1
+  have h2 : (∀ k, 0 < k → k ≤ p.natDegree → (firstOrderFullSchurRow p k R).RightPositive 0) ↔
+      ∀ k : Fin p.natDegree, (firstOrderFullSchurRow p (k + 1) R).RightPositive 0 :=
+    ⟨fun h k => h _ (by lia) (by lia), fun h k hk hkn => by
       obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hk.ne'
-      rw [firstOrderFullSchurRow_eq_leading_submatrix p hkn]
-      exact h ⟨j, by lia⟩
-  rw [horders, forall_rightPositive_firstOrderFullRow_iff_posSemidef hA hL hR]
-  apply and_congr_right
-  intro _
-  have he (x : Fin p.natDegree → ℂ) (hx : A *ᵥ x = 0) :=
+      exact h ⟨j, by lia⟩⟩
+  rw [h2, h1]
+  have he (x : Fin p.natDegree → ℂ) (hx : (G.map (eval (R : ℂ))) *ᵥ x = 0) :=
     re_dotProduct_firstOrderSchurVariation_eq G R hA x hx
-  constructor <;> intro h x hx hk
-  · have hq := h x hx hk
-    rw [he x hk] at hq
-    exact (mul_pos_iff_of_pos_left (by linarith : 0 < 2 * R)).mp hq
-  · change 0 < (star x ⬝ᵥ firstOrderSchurVariation G (R : ℂ) *ᵥ x).re
-    rw [he x hk]
-    exact mul_pos (by linarith : 0 < 2 * R) (h x hx hk)
+  refine and_congr_right fun _ => forall_congr' fun x => forall_congr' fun _ =>
+    imp_congr_right fun hk => ?_
+  rw [he x hk]
+  exact mul_pos_iff_of_pos_left (by linarith : 0 < 2 * R)
 
 /-- A full first-order chain makes the actual radial Schur curve positive
 definite immediately to the right, including singular endpoint matrices. -/

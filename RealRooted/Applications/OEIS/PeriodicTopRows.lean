@@ -103,48 +103,34 @@ private lemma model_odd (n : ℕ) : model (2 * n + 1) = oddModel n := by
   simp [model, Nat.add_div]
 
 /-- The coupled rows satisfy the original differential update. -/
-private lemma model_step (n : ℕ) :
+private theorem model_step (n : ℕ) :
     model (n + 4) = A177040Next n (model (n + 3)) (model (n + 2))
       (model (n + 1)) (model n) := by
   simp only [A177040Next]
-  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · simp only [show 2 * m + 4 = 2 * (m + 2) by lia,
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n <;>
+    [simp only [show 2 * m + 4 = 2 * (m + 2) by lia,
       show 2 * m + 3 = 2 * (m + 1) + 1 by lia,
-      show 2 * m + 2 = 2 * (m + 1) by lia, model_even, model_odd]
-    rw [oddModel_succ, evenModel_succ, oddModel_succ, evenModel_succ]
-    simp only [derivative_add, derivative_mul, derivative_X, derivative_one,
-      one_mul, add_zero]
-    apply mul_left_cancel₀ (mul_ne_zero X_ne_zero
-      (by simpa only [map_ofNat] using (monic_X_add_C (4 : ℝ)).ne_zero))
-    apply Polynomial.funext
-    intro x
-    have he := congrArg (fun p : ℝ[X] => p.eval x) (model_differential m).1
-    have ho := congrArg (fun p : ℝ[X] => p.eval x) (model_differential m).2
-    simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_C,
-      eval_one, eval_ofNat, eval_natCast, eval_neg] at he ho ⊢
-    push_cast
-    linear_combination
-      ((2 / 5 : ℝ) * (1 - x) * 3 * x) * he +
-        ((2 / 5 : ℝ) * (1 - x) * x * (x - 2)) * ho
-  · simp only [show 2 * m + 1 + 4 = 2 * (m + 2) + 1 by lia,
+      show 2 * m + 2 = 2 * (m + 1) by lia, model_even, model_odd];
+     simp only [show 2 * m + 1 + 4 = 2 * (m + 2) + 1 by lia,
       show 2 * m + 1 + 3 = 2 * (m + 2) by lia,
       show 2 * m + 1 + 2 = 2 * (m + 1) + 1 by lia,
-      show 2 * m + 1 + 1 = 2 * (m + 1) by lia, model_even, model_odd]
-    rw [oddModel_succ, evenModel_succ, oddModel_succ, evenModel_succ]
-    simp only [derivative_add, derivative_mul, derivative_X, derivative_one,
+      show 2 * m + 1 + 1 = 2 * (m + 1) by lia, model_even, model_odd]] <;>
+  (rw [oddModel_succ, evenModel_succ, oddModel_succ, evenModel_succ]
+   simp only [derivative_add, derivative_mul, derivative_X, derivative_one,
       one_mul, add_zero]
-    apply mul_left_cancel₀ (mul_ne_zero X_ne_zero
+   apply mul_left_cancel₀ (mul_ne_zero X_ne_zero
       (by simpa only [map_ofNat] using (monic_X_add_C (4 : ℝ)).ne_zero))
-    apply Polynomial.funext
-    intro x
-    have he := congrArg (fun p : ℝ[X] => p.eval x) (model_differential m).1
-    have ho := congrArg (fun p : ℝ[X] => p.eval x) (model_differential m).2
-    simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_C,
+   apply Polynomial.funext
+   intro x
+   have he := congrArg (fun p : ℝ[X] => p.eval x) (model_differential m).1
+   have ho := congrArg (fun p : ℝ[X] => p.eval x) (model_differential m).2
+   simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_C,
       eval_one, eval_ofNat, eval_natCast, eval_neg] at he ho ⊢
-    push_cast
-    linear_combination
-      ((-2 / 5 : ℝ) * x ^ 2 * (1 - x)) * he +
-        ((-2 / 5 : ℝ) * x * (1 - x) * (x ^ 2 + x - 4)) * ho
+   push_cast) <;>
+  [linear_combination ((2 / 5 : ℝ) * (1 - x) * 3 * x) * he +
+        ((2 / 5 : ℝ) * (1 - x) * x * (x - 2)) * ho;
+   linear_combination ((-2 / 5 : ℝ) * x ^ 2 * (1 - x)) * he +
+        ((-2 / 5 : ℝ) * x * (1 - x) * (x ^ 2 + x - 4)) * ho]
 
 /-- Each coupled row is bounded by its index and has top coefficient one. -/
 private lemma model_top (n : ℕ) :

@@ -282,38 +282,17 @@ theorem interiorCoeff_composition (n : ℕ) (a : List ℝ)
     ((coeffMatrix n).mulVec (sigma n a) + coeffConstant n) i
   rw [coeff_composition_succ n i.1 a hki, kostov_prod_affine,
     Multiset.coe_card, ha, kostov_sum_split]
-  dsimp [coeffMatrix, sigma, coeffConstant, Matrix.mulVec,
-    dotProduct]
-  have hc : (Nat.choose n (i.1 + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hki)
-  have hc' : (Nat.choose n (1 + i.1) : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt (Nat.choose_pos (by lia))
-  have hd : (Nat.choose (n - 1) i.1 : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.ne_of_gt (kostov_choose_prev_pos i))
-  have he0 : (a : Multiset ℝ).esymm 0 = 1 := by simp [Multiset.esymm]
-  have hpow : ∀ j : Fin (n - 1), n - 1 - (j.1 + 1) = n - 2 - j.1 := by
-    intro j
-    lia
-  rw [he0]
-  simp_rw [hpow]
-  have hc2 : (Nat.choose n (1 + i.1) : ℝ) ^ (n - 2) ≠ 0 :=
-    pow_ne_zero _ hc'
-  field_simp [hc, hc', hc2, hd]
-  rw [← Finset.sum_div]
-  field_simp [hc2]
-  have hCpow :
-      (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 1) =
-        (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 2) *
-          Nat.choose n (i.1 + 1) := by
-    calc
-      (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 1) =
-          (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 2 + 1) := by
-            congr 1
-            lia
-      _ = _ := by rw [pow_succ]
-  rw [hCpow]
-  simp only [mul_comm, mul_left_comm, mul_assoc]
-  congr 2
-  rw [add_comm]
+  dsimp [coeffMatrix, sigma, coeffConstant, Matrix.mulVec, dotProduct]
+  have hc : (Nat.choose n (i.1 + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hki).ne'
+  rw [show (a : Multiset ℝ).esymm 0 = 1 by simp [Multiset.esymm], mul_add, add_div, add_comm,
+    Finset.mul_sum, Finset.sum_div, show (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 1) =
+      (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 2) * Nat.choose n (i.1 + 1) by
+        rw [← pow_succ]; congr 1; lia]
+  congr 1
+  · exact Finset.sum_congr rfl fun j _ ↦ by
+      rw [show n - 1 - (j.1 + 1) = n - 2 - j.1 by lia]
+      field_simp
+  · field_simp
 
 /-- The inverse matrix recovers the interior coefficient vector. -/
 theorem coeffMatrix_mulVec_coeffMap (n : ℕ)

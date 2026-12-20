@@ -113,7 +113,7 @@ private lemma complexificationLinearMapDegreeBox_hermiteBiehler_value
 /-- Under a stable finite symbol, the Hermite--Biehler polynomial of the images of a
 directed pair is stable as soon as the image of `p` has positive leading
 coefficient. -/
-private lemma hermiteBiehlerPolynomial_stable_of_finiteSymbol_stable
+private theorem hermiteBiehlerPolynomial_stable_of_finiteSymbol_stable
     {T : ℝ[X] →ₗ[ℝ] ℝ[X]} {d : ℕ} {p q : ℝ[X]}
     (hSymbol : MvUpperHalfPlaneStable
       (complexifyMv (RealRooted.BorceaBranden.finiteAlgebraicSymbol d T)))
@@ -123,38 +123,23 @@ private lemma hermiteBiehlerPolynomial_stable_of_finiteSymbol_stable
     (hpout : HasPosLeadingCoeff (T p)) :
     IsUpperHalfPlaneStable (hermiteBiehlerPolynomial (T p) (T q)) := by
   let f : MvPolynomial.degreeOfLE (Fin 1) ℂ (fun _ => d) :=
-    ⟨(MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm
-        (hermiteBiehlerPolynomial p q), by
-      rw [MvPolynomial.mem_degreeOfLE_iff_degreeOf]
-      intro i
-      rw [Subsingleton.elim i default,
-        MvPolynomial.degreeOf_uniqueAlgEquiv_symm]
+    ⟨(MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm (hermiteBiehlerPolynomial p q), by
+      refine (MvPolynomial.mem_degreeOfLE_iff_degreeOf _).2 fun i => ?_
+      rw [Subsingleton.elim i default, MvPolynomial.degreeOf_uniqueAlgEquiv_symm]
       simpa using hermiteBiehlerPolynomial_natDegree_le hpdeg hqdeg⟩
-  have hfstable : MvUpperHalfPlaneStable f.1 := by
-    apply (isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable _).mp
-    exact hermiteBiehlerForwardPos hp hq hpq
-  have hout := complexificationLinearMapDegreeBox_preserves_stability
-    T d hSymbol f hfstable
+  have hout := complexificationLinearMapDegreeBox_preserves_stability T d hSymbol f
+    ((isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable _).mp (hermiteBiehlerForwardPos hp hq hpq))
   have hvalue := complexificationLinearMapDegreeBox_hermiteBiehler_value
     T d p q hpdeg hqdeg
   rcases hout with hzero | hstable
-  · exfalso
-    have hz := congrArg (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)) hzero
-    rw [hvalue] at hz
-    simp only [map_zero] at hz
-    apply hpout.ne_zero
-    apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-    intro k
-    have hz' := congrArg (fun r : ℂ[X] => r.coeff k) hz
-    have hre := congrArg Complex.re hz'
-    simpa [hermiteBiehlerPolynomial, complexify] using hre
-  · have hu : IsUpperHalfPlaneStable
-        (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-          (complexUnivariateDegreeBoxOperator d (complexificationLinearMap T) f)) := by
-      apply (isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable _).mpr
-      rw [AlgEquiv.symm_apply_apply]
-      simp_all
-    grind
+  · refine absurd ?_ hpout.ne_zero
+    ext k
+    have := congrArg (fun r : ℂ[X] => (r.coeff k).re) (hvalue.symm.trans
+      ((congrArg (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)) hzero).trans (map_zero _)))
+    simpa [hermiteBiehlerPolynomial, complexify] using this
+  · refine hvalue ▸ (isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable _).mpr ?_
+    rw [AlgEquiv.symm_apply_apply]
+    exact hstable
 
 /-- A stable finite symbol preserves an oriented interlacing pair when the
 nonzero outputs retain positive leading coefficients. -/

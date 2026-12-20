@@ -32,43 +32,30 @@ private theorem exists_centered_quotient (n : ℕ) :
       (X ^ 2 - 1) * Q =
         C ((4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ)) *
           centeredTracePolynomial (n + 1) := by
-  let E := centeredTracePolynomial (n + 1)
-  have hroot1 : X - C (1 : ℝ) ∣ E := by
-    rw [dvd_iff_isRoot]
-    exact centeredTracePolynomial_eval_one _
-  obtain ⟨U, hU⟩ := hroot1
-  have hUneg : U.eval (-1) = 0 := by
+  set E := centeredTracePolynomial (n + 1)
+  obtain ⟨U, hU⟩ : X - C (1 : ℝ) ∣ E := dvd_iff_isRoot.mpr (centeredTracePolynomial_eval_one _)
+  obtain ⟨V, hV⟩ : X - C (-1 : ℝ) ∣ U := dvd_iff_isRoot.mpr (by
     have h := congrArg (Polynomial.eval (-1)) hU
-    simp only [E, centeredTracePolynomial_eval_neg_one, eval_mul, eval_sub,
-      eval_X, eval_C] at h
-    nlinarith
-  obtain ⟨V, hV⟩ := (dvd_iff_isRoot.mpr hUneg : X - C (-1 : ℝ) ∣ U)
-  have hE : E = (X ^ 2 - 1) * V := by
-    rw [hU, hV]
-    norm_num
-    ring
+    simp only [E, centeredTracePolynomial_eval_neg_one, eval_mul, eval_sub, eval_X, eval_C] at h
+    exact (by nlinarith : U.eval (-1) = 0))
+  have hE : E = (X ^ 2 - 1) * V := by rw [hU, hV]; norm_num; ring
   have hEdeg : E.natDegree = 2 * (n + 2) := centeredTracePolynomial_natDegree (n + 1)
-  have hE0 : E ≠ 0 := by intro h; rw [h, natDegree_zero] at hEdeg; lia
-  have hV0 : V ≠ 0 := by intro h; rw [h, mul_zero] at hE; exact hE0 hE
-  have hF0 : (X ^ 2 - 1 : Polynomial ℝ) ≠ 0 := by
-    exact (monic_X_pow_sub_C (1 : ℝ) (by decide : (2 : ℕ) ≠ 0)).ne_zero
+  have hE0 : E ≠ 0 := fun h => by rw [h, natDegree_zero] at hEdeg; lia
+  rw [hE] at hE0
+  have hF0 := left_ne_zero_of_mul hE0
   have hVdeg : V.natDegree = 2 * (n + 1) := by
-    have h := congrArg Polynomial.natDegree hE
-    rw [hEdeg, natDegree_mul hF0 hV0,
-      show (1 : Polynomial ℝ) = C 1 by rfl, natDegree_X_pow_sub_C] at h
+    have h := congrArg natDegree hE
+    rw [hEdeg, natDegree_mul hF0 (right_ne_zero_of_mul hE0),
+      show (X ^ 2 - 1 : ℝ[X]).natDegree = 2 by compute_degree!] at h
     lia
   let a : ℝ := (4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ)
-  have ha : a ≠ 0 := by dsimp [a]; positivity
-  let Q := C a * V
-  have hfactor : (X ^ 2 - 1) * Q = C a * E := by rw [hE]; dsimp [Q]; ring
-  refine ⟨Q, ?_, ?_, hfactor⟩
-  · change (C a * V).natDegree = _
-    rw [natDegree_C_mul ha, hVdeg]
-  · apply mul_left_cancel₀ hF0
-    have h := congrArg (fun P : Polynomial ℝ => P.comp (-X)) hfactor
-    simp only [mul_comp, sub_comp, pow_comp, X_comp, one_comp, neg_sq, C_comp,
-      show E.comp (-X) = E from centeredTracePolynomial_comp_neg_X _] at h
-    exact h.trans hfactor.symm
+  have hfactor : (X ^ 2 - 1) * (C a * V) = C a * E := by rw [hE]; ring
+  refine ⟨C a * V, by rw [natDegree_C_mul (by dsimp [a]; positivity), hVdeg], ?_, hfactor⟩
+  apply mul_left_cancel₀ hF0
+  have h := congrArg (fun P : Polynomial ℝ => P.comp (-X)) hfactor
+  simp only [mul_comp, sub_comp, pow_comp, X_comp, one_comp, neg_sq, C_comp,
+    show E.comp (-X) = E from centeredTracePolynomial_comp_neg_X _] at h ⊢
+  exact h.trans hfactor.symm
 
 /-- The rank-`n+2` crown polynomial has its full degree and distinct negative real roots. -/
 theorem crownPolynomial_roots {n : ℕ} (hn : n ≠ 0) :

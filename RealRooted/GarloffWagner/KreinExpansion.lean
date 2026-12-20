@@ -109,39 +109,18 @@ theorem kreinCoefficient_residual_eval_div_nonneg
     (hq : q = (X - C u) ^ (g.rootMultiplicity u - 1) * r)
     (hr0 : r ≠ 0) (hrs : r.Splits) (hr_eval : r.eval u ≠ 0) :
     0 ≤ s.eval u / r.eval u := by
-  let m : ℕ := g.rootMultiplicity u
-  let d : ℝ[X] := (X - C u) ^ (m - 1)
   rcases exists_strictInterlLeft_factor_of_right_isRoot hfg hu with ⟨t, hf_t, _, _, _⟩
-  have hf_t_m : f = d * t := by simpa [d, m] using hf_t
-  have hq_m : q = d * r := by simpa [d, m] using hq
-  have hg_common : g = d * ((X - C u) * r) := by
-    rw [hfactor, hq_m]
-    dsimp [d]
-    ring
-  have hres_m : f - C c * g = d * s := by simpa [d, m] using hres
-  have hd0 : d ≠ 0 := by
-    dsimp [d]
-    exact pow_ne_zero _ (X_sub_C_ne_zero u)
-  have hs_eq : s = t - C c * ((X - C u) * r) := by
-    apply mul_left_cancel₀ hd0
-    rw [← hres_m, hf_t_m, hg_common]
-    ring
-  have hs_eval : s.eval u = t.eval u := by
-    rw [hs_eq, eval_sub, eval_mul, eval_C, eval_mul, eval_sub, eval_X, eval_C]
-    ring
-  have hm : 1 ≤ m := by
-    dsimp [m]
-    exact Nat.succ_le_of_lt ((rootMultiplicity_pos hfg.2.1.1).2 hu)
-  have hg_full_m : g = (X - C u) ^ m * r := by
-    rw [hg_common]
-    dsimp [d]
-    nth_rw 2 [show m = m - 1 + 1 by exact (Nat.sub_add_cancel hm).symm]
-    ring_nf
-  have hg_full : g = (X - C u) ^ g.rootMultiplicity u * r := by simpa [m] using hg_full_m
-  have hnonneg : 0 ≤ t.eval u / r.eval u :=
-    kreinCoefficient_eval_div_nonneg hfg hfpos hgpos hu hf_t hg_full hr0 hrs
-      hr_eval
-  rwa [hs_eval]
+  set k := g.rootMultiplicity u - 1
+  have hm : g.rootMultiplicity u = k + 1 :=
+    (Nat.sub_add_cancel (Nat.succ_le_of_lt ((rootMultiplicity_pos hfg.2.1.1).2 hu))).symm
+  have hs : s = t - C c * ((X - C u) * r) :=
+    mul_left_cancel₀ (pow_ne_zero k (X_sub_C_ne_zero u))
+      (by rw [← hres, hf_t, hfactor, hq]; ring)
+  have hs_eval : s.eval u = t.eval u := by simp [hs]
+  rw [hs_eval]
+  refine kreinCoefficient_eval_div_nonneg hfg hfpos hgpos hu hf_t ?_ hr0 hrs hr_eval
+  rw [hm, pow_succ, hfactor, hq]
+  ring
 
 /-- Single-root coefficient package with the sign conclusion included. -/
 theorem exists_kreinCoefficientData_nonneg_of_right_isRoot {f g : ℝ[X]}

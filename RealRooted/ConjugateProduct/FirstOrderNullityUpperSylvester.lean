@@ -38,42 +38,30 @@ theorem finrank_ker_sylvesterMap_le_natDegree_gcd
     Module.finrank K (LinearMap.ker (sylvesterMap p q hn.le hq)) ≤
       (EuclideanDomain.gcd p q).natDegree := by
   let d := (EuclideanDomain.gcd p q).natDegree
-  have hd : d ≤ n := by
-    rw [← hn]
-    exact natDegree_le_of_dvd (EuclideanDomain.gcd_dvd_left p q) hp
   let S := sylvesterMap p q hn.le hq
   let F : LinearMap.ker S →ₗ[K] Fin d → K :=
     { toFun := fun x i => (x.val.1.val).coeff (n - d + i.val)
       map_add' := by intro x y; ext i; exact coeff_add _ _ _
       map_smul' := by intro a x; ext i; exact AddMonoidAlgebra.coeff_smul_apply _ _ _ }
-  have hF : Function.Injective F := by
-    apply (injective_iff_map_eq_zero F).mpr
+  have hF : ∀ x, F x = 0 → x = 0 := by
     intro x hx
-    have hrel : x.val.1.val * q + x.val.2.val * p = 0 := by
-      have h := congrArg Subtype.val x.property
-      change p * x.val.2.val + q * x.val.1.val = 0 at h
-      simpa only [mul_comm, add_comm] using h
-    have hdeg : x.val.1.val.degree < (n - d : ℕ) := by
-      apply (degree_lt_iff_coeff_zero _ _).mpr
-      intro k hk
+    have h : p * x.val.2.val + q * x.val.1.val = 0 := congrArg Subtype.val x.property
+    have hrel : x.val.1.val * q + x.val.2.val * p = 0 := by simpa only [mul_comm, add_comm] using h
+    have hA : x.val.1.val = 0 := by
+      refine eq_zero_of_mul_add_mul_eq_zero_of_degree_lt hrel
+        ((degree_lt_iff_coeff_zero _ _).mpr fun k hk => ?_)
+      replace hk : n - d ≤ k := hn ▸ hk
       by_cases hkn : k < n
-      · have hi : k - (n - d) < d := by lia
-        have he := congrFun hx ⟨k - (n - d), hi⟩
-        change x.val.1.val.coeff (n - d + (k - (n - d))) = 0 at he
-        rwa [Nat.add_sub_of_le hk] at he
+      · simpa only [F, LinearMap.coe_mk, AddHom.coe_mk, Nat.add_sub_of_le hk,
+          Pi.zero_apply] using congrFun hx ⟨k - (n - d), by lia⟩
       · exact (degree_lt_iff_coeff_zero _ n).mp (mem_degreeLT.mp x.val.1.property) k
           (Nat.le_of_not_gt hkn)
-    have hA : x.val.1.val = 0 :=
-      eq_zero_of_mul_add_mul_eq_zero_of_degree_lt hrel (by simpa only [hn] using hdeg)
-    have hB : x.val.2.val = 0 := by
-      rw [hA, zero_mul, zero_add] at hrel
-      exact (mul_eq_zero.mp hrel).resolve_right hp
-    apply Subtype.ext
-    apply Prod.ext <;> apply Subtype.ext
-    · exact hA
-    · exact hB
-  have h := F.finrank_le_finrank_of_injective hF
-  rwa [Module.finrank_fin_fun] at h
+    rw [hA, zero_mul, zero_add] at hrel
+    exact Subtype.ext (Prod.ext (Subtype.ext hA)
+      (Subtype.ext ((mul_eq_zero.mp hrel).resolve_right hp)))
+  exact F.finrank_le_finrank_of_injective (fun x y hxy => sub_eq_zero.mp
+    (hF (x - y) ((LinearMap.map_sub F x y).trans (sub_eq_zero.mpr hxy))))
+    |>.trans_eq (Module.finrank_fin_fun K)
 
 omit [DecidableEq K] in
 /-- The fixed-degree Sylvester matrix and its polynomial relation map

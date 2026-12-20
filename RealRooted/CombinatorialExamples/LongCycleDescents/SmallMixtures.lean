@@ -415,38 +415,14 @@ theorem mixture_roots_of_le_five {n : ℕ} (hn : 1 ≤ n) (h5 : n ≤ 5) (w : �
           (n = 5 ∧ w 1 = 0 ∧ w 2 = 0))) := by
   refine ⟨mixture_ne_zero hw pos, ?_⟩
   interval_cases n
-  · have h := one_all_weights w
-    exact ⟨h.1, h.2.2, by simpa using h.2.1⟩
-  · have h := two_all_weights w hw pos
-    exact ⟨h.1, h.2.2, by simpa using h.2.1⟩
-  · have h := three_all_weights w hw pos
-    exact ⟨h.1, h.2.2, by simpa using h.2.1⟩
-  · have h := mixture_four_roots w hw pos
-    have a := hw 1 (by decide)
-    have c := hw 3 (by decide)
-    have e := hw 4 (by decide)
-    refine ⟨h.1, h.2.1, ?_⟩
+  · exact (fun h => ⟨h.1, h.2.2, by simpa using h.2.1⟩) (one_all_weights w)
+  · exact (fun h => ⟨h.1, h.2.2, by simpa using h.2.1⟩) (two_all_weights w hw pos)
+  · exact (fun h => ⟨h.1, h.2.2, by simpa using h.2.1⟩) (three_all_weights w hw pos)
+  · refine (fun h => ⟨h.1, h.2.1, ?_⟩) (mixture_four_roots w hw pos)
     rw [h.2.2.1]
-    simp only [show (4 : ℕ) ≠ 5 from by decide, false_and, or_false, true_and]
-    constructor
-    · rintro hp ⟨ha, hc, he⟩
-      simp_all
-    · intro hh
-      by_contra! hp
-      apply hh
-      exact ⟨by linarith, by linarith, by linarith⟩
-  · have h := mixture_five_roots w hw pos
-    have a := hw 1 (by decide)
-    have b := hw 2 (by decide)
-    refine ⟨h.1, h.2.1, ?_⟩
+    grind [hw 1 (by decide), hw 3 (by decide), hw 4 (by decide)]
+  · refine (fun h => ⟨h.1, h.2.1, ?_⟩) (mixture_five_roots w hw pos)
     rw [h.2.2.1]
-    simp only [show (5 : ℕ) ≠ 4 from by decide, false_and, false_or, true_and]
-    constructor
-    · rintro hp ⟨ha, hb⟩
-      simp_all
-    · intro hh
-      by_contra! hp
-      apply hh
-      exact ⟨by linarith, by linarith⟩
+    grind [hw 1 (by decide), hw 2 (by decide)]
 
 end RealRooted.LongCycleDescents

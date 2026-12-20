@@ -125,42 +125,28 @@ private theorem gammaOperatorNumerator_input_quotient_pos {n d : ℕ} {a : ℝ} 
     (hρ : (gammaOperatorNumerator d a (finRootPolynomial r)).IsRoot ρ) :
     0 < (gammaOperatorNumerator d a (finRootPolynomial r / (X - C (r i)))).eval ρ /
       (gammaOperatorNumerator d a (finRootPolynomial r)).derivative.eval ρ := by
-  have hp := simpleNegRooted_finRootPolynomial hr hinj
-  obtain ⟨hρneg, hder, hpos⟩ := gammaOperatorNumerator_root_data (Fin.pos i).ne' ha hp hd hρ
+  obtain ⟨hρneg, -, hpos⟩ := gammaOperatorNumerator_root_data (Fin.pos i).ne' ha
+    (simpleNegRooted_finRootPolynomial hr hinj) hd hρ
   set q : ℝ[X] := finRootPolynomial r / (X - C (r i)) with hqdef
   have hfactor : (X - C (r i)) * q = finRootPolynomial r :=
     IsRoot.mul_div_eq (isRoot_finRootPolynomial r i)
+  have hrel := gammaOperatorNumerator_X_sub_C_mul d a (r i) q
+  rw [hfactor] at hrel
+  have hzero := congrArg (Polynomial.eval ρ) hrel
   have hpeval : (finRootPolynomial r).eval ρ = (ρ - r i) * q.eval ρ := by
     rw [← hfactor]
     simp only [eval_mul, eval_sub, eval_X, eval_C]
-  have hne : ρ - r i ≠ 0 := by
-    intro h0
-    rw [hpeval, h0, zero_mul, zero_mul] at hpos
-    exact lt_irrefl _ hpos
-  have hrel := gammaOperatorNumerator_X_sub_C_mul d a (r i) q
-  rw [hfactor] at hrel
-  have hzero : (ρ - r i) * (gammaOperatorNumerator d a q).eval ρ +
-      ρ * (1 - 4 * ρ) * q.eval ρ = 0 := by
-    have h0 := congrArg (Polynomial.eval ρ) hrel
-    rw [hρ.eq_zero] at h0
-    simp only [eval_add, eval_mul, eval_sub, eval_X, eval_C, eval_one] at h0
-    linarith
-  have hkey : (ρ - r i) ^ 2 * ((gammaOperatorNumerator d a q).eval ρ *
-      (gammaOperatorNumerator d a (finRootPolynomial r)).derivative.eval ρ) =
-      (-(ρ * (1 - 4 * ρ))) * ((finRootPolynomial r).eval ρ *
-        (gammaOperatorNumerator d a (finRootPolynomial r)).derivative.eval ρ) := by
-    rw [hpeval]
-    linear_combination (ρ - r i) *
-      (gammaOperatorNumerator d a (finRootPolynomial r)).derivative.eval ρ * hzero
+  rw [hρ.eq_zero] at hzero
+  rw [hpeval] at hpos
+  simp only [eval_add, eval_mul, eval_sub, eval_X, eval_C, eval_one] at hzero
+  set D := (gammaOperatorNumerator d a (finRootPolynomial r)).derivative.eval ρ
+  set A := (gammaOperatorNumerator d a q).eval ρ
+  refine div_pos_iff.2 (mul_pos_iff.1 ?_)
+  by_contra h
   have hfac : 0 < -(ρ * (1 - 4 * ρ)) := by nlinarith
-  have hprod : 0 < (ρ - r i) ^ 2 * ((gammaOperatorNumerator d a q).eval ρ *
-      (gammaOperatorNumerator d a (finRootPolynomial r)).derivative.eval ρ) := by
-    rw [hkey]
-    exact mul_pos hfac hpos
-  have hprod' := (mul_pos_iff_of_pos_left (sq_pos_of_ne_zero hne)).mp hprod
-  have hsq := mul_self_pos.mpr hder
-  have hdiv := div_pos hprod' hsq
-  rwa [mul_div_mul_right _ _ hder] at hdiv
+  have hkey : (ρ - r i) ^ 2 * (A * D) = -(ρ * (1 - 4 * ρ)) * ((ρ - r i) * q.eval ρ * D) := by
+    linear_combination -((ρ - r i) * D) * hzero
+  nlinarith [mul_nonneg (sq_nonneg (ρ - r i)) (neg_nonneg.2 (not_lt.1 h)), mul_pos hfac hpos]
 
 private theorem eval_gammaOperator_div_derivative {d : ℕ} {a : ℝ} (ha : 0 < a) (f g : ℝ[X])
     (ρ : ℝ) :
