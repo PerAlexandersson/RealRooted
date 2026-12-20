@@ -117,37 +117,22 @@ theorem eq_paritySquare_of_thirdOrderRecurrence
     (h0 : P 0 = 1) (h1 : P 1 = β + 2 * μ) (h2 : P 2 = (β + μ) ^ 2)
     (hs0 : s 0 = 1) (hs1 : s 1 = β + μ) (ht0 : t 0 = 1) (ht1 : t 1 = β) :
     ∀ m, P (2 * m) = s m ^ 2 ∧ P (2 * m + 1) = (β + 2 * μ) * t m ^ 2 := by
-  -- each sequence is the other one, shifted by a multiple of `μ`
-  have link : ∀ m, s (m + 1) = (β + 2 * μ) * t m - μ * s m ∧ t (m + 1) = s (m + 1) - μ * t m := by
-    intro m
+  have key : ∀ m, (s (m + 1) = (β + 2 * μ) * t m - μ * s m ∧ t (m + 1) = s (m + 1) - μ * t m) ∧
+      P (2 * m) = s m ^ 2 ∧ P (2 * m + 1) = (β + 2 * μ) * t m ^ 2 ∧
+      P (2 * m + 2) = s (m + 1) ^ 2 := fun m ↦ by
     induction m with
-    | zero => exact ⟨by rw [hs0, hs1, ht0]; ring, by rw [hs1, ht0, ht1]; ring⟩
+    | zero => exact ⟨⟨by rw [hs0, hs1, ht0]; ring, by rw [hs1, ht0, ht1]; ring⟩,
+        by simp [h0, hs0], by simp [h1, ht0], by simp [h2, hs1]⟩
     | succ m ih =>
-      obtain ⟨es, et⟩ := ih
-      have es' : s (m + 2) = (β + 2 * μ) * t (m + 1) - μ * s (m + 1) := by
-        rw [hs m]
-        linear_combination (-(β + 2 * μ)) * et - μ * es
-      refine ⟨es', ?_⟩
-      change t (m + 2) = s (m + 2) - μ * t (m + 1)
-      rw [es', ht m]
-      linear_combination (-μ) * et
-  have key : ∀ m, P (2 * m) = s m ^ 2 ∧ P (2 * m + 1) = (β + 2 * μ) * t m ^ 2 ∧
-      P (2 * m + 2) = s (m + 1) ^ 2 := by
-    intro m
-    induction m with
-    | zero => exact ⟨by simp [h0, hs0], by simp [h1, ht0], by simp [h2, hs1]⟩
-    | succ m ih =>
-      obtain ⟨e0, e1, e2⟩ := ih
-      have e3 : P (2 * m + 3) = (β + 2 * μ) * t (m + 1) ^ 2 := by
-        rw [hP (2 * m), e2, e1, e0, (link m).2, (link m).1]
-        ring
-      have h4 : P (2 * m + 4) = (β + μ) * P (2 * m + 3) - (μ ^ 2 + μ * β) * P (2 * m + 2) +
-          μ ^ 3 * P (2 * m + 1) := hP (2 * m + 1)
-      refine ⟨e2, e3, ?_⟩
-      change P (2 * m + 4) = s (m + 2) ^ 2
-      rw [h4, e3, e2, e1, (link (m + 1)).1, (link m).2]
-      ring
-  exact fun m => ⟨(key m).1, (key m).2.1⟩
+      obtain ⟨⟨a, b⟩, c, d, e⟩ := ih
+      have a' : s (m + 2) = (β + 2 * μ) * t (m + 1) - μ * s (m + 1) := by
+        rw [hs m]; linear_combination (-(β + 2 * μ)) * b - μ * a
+      have d' : P (2 * m + 3) = (β + 2 * μ) * t (m + 1) ^ 2 := by
+        rw [hP (2 * m), e, d, c, b, a]; ring
+      refine ⟨⟨a', by rw [a', ht m]; linear_combination (-μ) * b⟩, e, d', ?_⟩
+      change P (2 * m + 1 + 3) = s (m + 2) ^ 2
+      rw [hP (2 * m + 1), d', e, d, a', b]; ring
+  exact fun m => ⟨(key m).2.1, (key m).2.2.1⟩
 
 /-- Parity squares split when the rows of `s` and `t` and the common factor `c` do. -/
 theorem splits_of_paritySquare {c : ℝ[X]}

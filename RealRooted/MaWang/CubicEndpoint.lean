@@ -240,40 +240,26 @@ theorem cubicEndpointSequence_roots_mem_Icc_iff {P : ℕ → ℝ[X]} {a b kappa 
     (h0 : P 0 = C c) (hrec : ∀ n, P (n + 1) = cubicEndpointStep a b kappa n (P n)) :
     (∀ n, (P n).Splits ∧ ∀ r ∈ (P n).roots, r ∈ Icc (-1 : ℝ) 0) ↔
       ∃ s : ℕ, b - a = kappa * s := by
-  constructor
-  · intro hall
-    have hcoeff := cubicEndpointSequence_coefficients ha hb hk hc h0 hrec
-    let m : ℕ → ℕ := fun n => (P n).rootMultiplicity (-1)
-    have hm0 : m 0 = 0 := by simp [m, h0]
-    have hstep : ∀ n, m (n + 1) =
-        if (1 / 2 : ℝ) * n - (b - a) / (2 * kappa) = m n then m n + 1 else m n := by
-      intro n
-      have ht := cubicEndpointStep_rootMultiplicity ha hb hk (hcoeff n).1
-        (hcoeff n).2.1 (hcoeff n).2.2 (hall n).1 (hall n).2
-      dsimp [m]
-      rw [hrec n, ht]
-      apply if_congr _ rfl rfl
-      field_simp
-      constructor <;> intro h <;> nlinarith
-    have hbound : ∀ n, (1 / 2 : ℝ) * n - (b - a) / (2 * kappa) ≤ m n := by
-      intro n
-      have ht := cubicEndpointStep_roots_mem_Icc_iff ha hb hk (hcoeff n).1
-        (hcoeff n).2.1 (hcoeff n).2.2 (hall n).1 (hall n).2
-      have hineq := ht.2.2.mp (by rw [← hrec n]; exact (hall (n + 1)).2)
-      dsimp [m]
-      have heq : (1 / 2 : ℝ) * n - (b - a) / (2 * kappa) =
-          (kappa * n + a - b) / (2 * kappa) := by field_simp; ring
-      rw [heq, div_le_iff₀ (by positivity : (0 : ℝ) < 2 * kappa)]
-      nlinarith
-    obtain ⟨s, -, hs⟩ := exists_affine_hit (by norm_num : (0 : ℝ) < 1 / 2)
-      hm0 hstep hbound 0
-    refine ⟨s, ?_⟩
-    norm_num at hs
-    rw [sub_eq_zero, eq_div_iff (by positivity : (2 * kappa) ≠ 0)] at hs
+  refine ⟨fun hall ↦ ?_, fun ⟨s, hs⟩ n ↦ ⟨(cubicEndpointSequence s ha hb hk hc hs h0 hrec n).1,
+    (cubicEndpointSequence s ha hb hk hc hs h0 hrec n).2.1⟩⟩
+  have hcoeff := cubicEndpointSequence_coefficients ha hb hk hc h0 hrec
+  let m : ℕ → ℕ := fun n => (P n).rootMultiplicity (-1)
+  have hstep : ∀ n, m (n + 1) =
+      if (1 / 2 : ℝ) * n - (b - a) / (2 * kappa) = m n then m n + 1 else m n := fun n ↦ by
+    have ht := cubicEndpointStep_rootMultiplicity ha hb hk (hcoeff n).1
+      (hcoeff n).2.1 (hcoeff n).2.2 (hall n).1 (hall n).2
+    dsimp [m]
+    rw [hrec n, ht]
+    exact if_congr (by field_simp; constructor <;> intro h <;> nlinarith) rfl rfl
+  have hbound : ∀ n, (1 / 2 : ℝ) * n - (b - a) / (2 * kappa) ≤ m n := fun n ↦ by
+    have ht := cubicEndpointStep_roots_mem_Icc_iff ha hb hk (hcoeff n).1
+      (hcoeff n).2.1 (hcoeff n).2.2 (hall n).1 (hall n).2
+    have hineq := ht.2.2.mp (by rw [← hrec n]; exact (hall (n + 1)).2)
+    dsimp [m]
+    field_simp
     nlinarith
-  · rintro ⟨s, hs⟩ n
-    exact ⟨(cubicEndpointSequence s ha hb hk hc hs h0 hrec n).1,
-      (cubicEndpointSequence s ha hb hk hc hs h0 hrec n).2.1⟩
+  refine (exists_affine_hit (by norm_num : (0 : ℝ) < 1 / 2) (by simp [m, h0]) hstep hbound 0).imp
+    fun s ⟨_, hs⟩ ↦ by field_simp at hs; push_cast at hs; nlinarith
 
 /-- The cubic recurrence never acquires a zero root from a positive constant seed. -/
 theorem cubicEndpointSequence_eval_zero {P : ℕ → ℝ[X]} {a b kappa c : ℝ}

@@ -58,39 +58,24 @@ theorem eq_zero_of_sum_choose_eq_zero_on_window
     (h : ∀ t < k,
       ∑ j ∈ Finset.range k, ((N₀ + t).choose j : ℝ) * v j = 0) :
     ∀ j < k, v j = 0 := by
-  by_cases hk0 : k = 0
-  · subst k
-    simp
+  rcases k.eq_zero_or_pos with rfl | hk0
+  · simp
   let q : ℝ[X] := ∑ j ∈ Finset.range k,
     (v j / (j.factorial : ℝ)) • descPochhammerBasis ℝ j
-  have hdeg : q.natDegree < k := by
-    refine lt_of_le_of_lt
-      (natDegree_sum_le_of_forall_le _ _ fun j hj ↦ ?_) (Nat.pred_lt hk0)
-    refine (natDegree_smul_le _ _).trans ?_
-    rw [descPochhammerBasis_apply, descPochhammer_natDegree]
-    exact Nat.le_pred_of_lt (Finset.mem_range.mp hj)
   have hq : q = 0 := by
-    refine eq_zero_of_natDegree_lt_of_eval_nat_add_eq_zero
-      (N₀ := N₀) hdeg ?_
-    intro t ht
-    rw [show q.eval (N₀ + t : ℝ) =
-        ∑ j ∈ Finset.range k, ((N₀ + t).choose j : ℝ) * v j by
-      simp only [q, eval_finsetSum, eval_smul, descPochhammerBasis_apply]
-      apply Finset.sum_congr rfl
-      intro j _
-      change (v j / (j.factorial : ℝ)) *
-        (descPochhammer ℝ j).eval (N₀ + t : ℝ) = _
-      rw [← Nat.cast_add, descPochhammer_eval_eq_descFactorial]
-      rw [Nat.descFactorial_eq_factorial_mul_choose]
-      field_simp [Nat.factorial_ne_zero]
-      rw [Nat.cast_mul]
-      ring]
-    exact h t ht
+    refine eq_zero_of_natDegree_lt_of_eval_nat_add_eq_zero (k := k) (N₀ := N₀) ?_ fun t ht ↦ ?_
+    · refine lt_of_le_of_lt
+        (natDegree_sum_le_of_forall_le _ _ fun j hj ↦ (natDegree_smul_le _ _).trans ?_)
+        (Nat.pred_lt hk0.ne')
+      rw [descPochhammerBasis_apply, descPochhammer_natDegree]
+      exact Nat.le_pred_of_lt (Finset.mem_range.mp hj)
+    · rw [← h t ht]
+      simp only [q, eval_finsetSum, eval_smul, descPochhammerBasis_apply, smul_eq_mul,
+        ← Nat.cast_add, descPochhammer_eval_eq_descFactorial,
+        Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
+      exact Finset.sum_congr rfl fun j _ ↦ by field_simp [Nat.factorial_ne_zero]
   intro j hj
-  have hre := congrArg (fun p : ℝ[X] ↦ (descPochhammerBasis ℝ).repr p j) hq
-  simp only [q, map_sum, Finsupp.coe_finsetSum, Finset.sum_apply,
-    map_smul, Module.Basis.repr_self, Finsupp.smul_single,
-    Finsupp.single_apply] at hre
-  simpa [Finset.mem_range.mpr hj, Nat.factorial_ne_zero] using hre
+  simpa [q, Finsupp.single_apply, -descPochhammerBasis_apply, Finset.mem_range.mpr hj,
+    Nat.factorial_ne_zero] using congrArg (fun p : ℝ[X] ↦ (descPochhammerBasis ℝ).repr p j) hq
 
 end Polynomial

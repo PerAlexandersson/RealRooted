@@ -238,38 +238,23 @@ lemma eval_mul_eval_nonneg_of_strictInterl_right {f g h : ℝ[X]}
     0 ≤ f.eval r * g.eval r := by
   obtain ⟨hf, hh, ss_f, rs_f, hss_f_sorted, hrs_f_sorted, hss_f_eq, hrs_f_eq, hcase_f⟩ := hfh
   obtain ⟨hg, _, ss_g, rs_g, hss_g_sorted, hrs_g_sorted, hss_g_eq, hrs_g_eq, hcase_g⟩ := hgh
-  have hrs_eq : rs_f = rs_g := by
-    apply List.Perm.eq_of_pairwise' hrs_f_sorted hrs_g_sorted
-    exact Multiset.coe_eq_coe.mp (hrs_f_eq.trans hrs_g_eq.symm)
-  subst hrs_eq
-  have hr_mem_rs : r ∈ rs_f := by
-    apply Multiset.mem_coe.mp
-    simp_all
-  rw [Polynomial.Splits.eval_eq_prod_roots hf.2 r, Polynomial.Splits.eval_eq_prod_roots hg.2 r]
-  rw [← hss_f_eq, ← hss_g_eq]
-  have hprod_f :
-      ((↑ss_f : Multiset ℝ).map (r - ·)).prod = (ss_f.map (r - ·)).prod := rfl
-  have hprod_g :
-      ((↑ss_g : Multiset ℝ).map (r - ·)).prod = (ss_g.map (r - ·)).prod := rfl
-  have hprod :
-      0 ≤ (ss_f.map (r - ·)).prod * (ss_g.map (r - ·)).prod := by
-    rcases hcase_f with ⟨hlen_f, hint_f⟩ | ⟨hlen_f, halt_f⟩
-    · rcases hcase_g with ⟨hlen_g, hint_g⟩ | ⟨hlen_g, halt_g⟩
-      · exact listInterlaces_prod_mul_prod_nonneg_at_mem (by lia) hint_f hint_g r hr_mem_rs
-      · exact listInterlaces_listAlternates_prod_mul_prod_nonneg_at_mem
-          (by lia) hint_f halt_g r hr_mem_rs
-    · rcases hcase_g with ⟨hlen_g, hint_g⟩ | ⟨hlen_g, halt_g⟩
-      · simpa [mul_comm] using
-          (listInterlaces_listAlternates_prod_mul_prod_nonneg_at_mem
-            (by lia) hint_g halt_f r hr_mem_rs)
-      · exact listAlternates_prod_mul_prod_nonneg_at_mem (by lia) halt_f halt_g r hr_mem_rs
-  rw [hprod_f, hprod_g]
-  calc
-    0 ≤ (f.leadingCoeff * g.leadingCoeff) *
-        ((ss_f.map (r - ·)).prod * (ss_g.map (r - ·)).prod) :=
-      mul_nonneg (mul_nonneg hf_pos.le hg_pos.le) hprod
-    _ = f.leadingCoeff * (ss_f.map (r - ·)).prod *
-        (g.leadingCoeff * (ss_g.map (r - ·)).prod) := by ring
+  obtain rfl : rs_f = rs_g := List.Perm.eq_of_pairwise' hrs_f_sorted hrs_g_sorted
+    (Multiset.coe_eq_coe.mp (hrs_f_eq.trans hrs_g_eq.symm))
+  have hr_mem_rs : r ∈ rs_f := Multiset.mem_coe.mp (by simp_all)
+  rw [Polynomial.Splits.eval_eq_prod_roots hf.2 r, Polynomial.Splits.eval_eq_prod_roots hg.2 r,
+    ← hss_f_eq, ← hss_g_eq]
+  have hprod : 0 ≤ (ss_f.map (r - ·)).prod * (ss_g.map (r - ·)).prod := by
+    rcases hcase_f with ⟨hlen_f, hint_f⟩ | ⟨hlen_f, halt_f⟩ <;>
+      rcases hcase_g with ⟨hlen_g, hint_g⟩ | ⟨hlen_g, halt_g⟩
+    · exact listInterlaces_prod_mul_prod_nonneg_at_mem (by lia) hint_f hint_g r hr_mem_rs
+    · exact listInterlaces_listAlternates_prod_mul_prod_nonneg_at_mem
+        (by lia) hint_f halt_g r hr_mem_rs
+    · simpa [mul_comm] using
+        (listInterlaces_listAlternates_prod_mul_prod_nonneg_at_mem
+          (by lia) hint_g halt_f r hr_mem_rs)
+    · exact listAlternates_prod_mul_prod_nonneg_at_mem (by lia) halt_f halt_g r hr_mem_rs
+  simp only [Multiset.map_coe, Multiset.prod_coe]
+  nlinarith [mul_nonneg (mul_nonneg hf_pos.le hg_pos.le) hprod]
 
 /-- At each root of the common right-hand polynomial, `f + g` has the same sign
 as `f`. -/

@@ -240,26 +240,16 @@ lemma countP_le_of_eq_max_isRoot
       ts.countP (· ≤ r) ≤ pre.length + off + 1 := by
   intro pre r rest hEq
   induction rest generalizing pre r with
-  | nil =>
-      have hcount_le : ts.countP (· ≤ r) ≤ ts.length :=
-        List.countP_le_length (p := fun x => decide (x ≤ r)) (l := ts)
-      grind
+  | nil => grind [List.countP_le_length]
   | cons r₂ rest ih =>
-      have hEq_next : rs = (pre ++ [r]) ++ r₂ :: rest := by simp_all
-      have hnext : ts.countP (· ≤ r₂) ≤ pre.length + off + 2 := by grind
-      have hr_lt_r₂ : r < r₂ := hstrict pre hEq
-      by_cases hsmall : ts.countP (· ≤ r₂) ≤ pre.length + off + 1
-      · have hmono : ts.countP (· ≤ r) ≤ ts.countP (· ≤ r₂) :=
-          List.countP_mono_left <| by
-            grind
-        lia
-      · have heq : ts.countP (· ≤ r₂) = pre.length + off + 2 := by lia
-        have hr₂_root : F.IsRoot r₂ := by grind
-        have hr₂_mem : r₂ ∈ ts := Multiset.mem_coe.mp (by simp_all)
-        have hlt : ts.countP (· ≤ r) < ts.countP (· ≤ r₂) :=
-          countP_lt_countP_of_exists (by grind) hr₂_mem
-            (by simp [not_le_of_gt hr_lt_r₂]) (by simp)
-        lia
+    have hnext := ih (pre ++ [r]) (r := r₂) (by simp_all)
+    have hmono : ts.countP (· ≤ r) ≤ ts.countP (· ≤ r₂) := List.countP_mono_left (by grind)
+    by_contra! hgt
+    have hroot := hroot_on_max (pre ++ [r]) (r := r₂) (rest := rest) (by simp_all) (by grind)
+    have hlt : ts.countP (· ≤ r) < ts.countP (· ≤ r₂) := countP_lt_countP_of_exists (by grind)
+      (Multiset.mem_coe.mp (by simp_all) : r₂ ∈ ts) (by simp [not_le_of_gt (hstrict pre hEq)])
+      (by simp)
+    grind
 
 lemma countP_lt_of_eq_max_isRoot
     {F : ℝ[X]} {rs ts : List ℝ} {off : ℕ}
