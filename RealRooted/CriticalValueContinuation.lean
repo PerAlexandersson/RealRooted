@@ -355,35 +355,15 @@ theorem exists_eventually_forall_root_count_le_card_filter_near_of_simple
         ((p u).roots.filter (fun q => |q - a| < ρ)).card := by
   classical
   obtain ⟨ξ, hξbase, hbranches⟩ :=
-    exists_eventually_polynomial_root_branches p hD hdegree hsplits
-      hsimple hsmooth
-  have hbranches_t := hbranches.self_of_nhds
-  have hnear : ∀ᶠ u in 𝓝 t,
-      ∀ i : {x // x ∈ (p t).roots.toFinset}, |ξ i u - i| < ρ := by
-    rw [Filter.eventually_all]
-    intro i
-    have hcontinuous : ContinuousAt (ξ i) t :=
-      (hbranches_t.2.2.1 i).continuousAt
-    simpa [Real.dist_eq, hξbase i] using
-      (Metric.tendsto_nhds.mp hcontinuous.tendsto ρ hρ)
-  filter_upwards [hbranches, hnear] with u hu hnear_u
-  intro a ha
-  let i : {x // x ∈ (p t).roots.toFinset} := ⟨a, ha⟩
-  have ha_root : (p t).IsRoot a :=
-    Polynomial.isRoot_of_mem_roots (Multiset.mem_toFinset.mp ha)
-  have hcount : (p t).roots.count a = 1 :=
-    hsimple.roots_count_eq_one ha_root
-  have hbranch_root : (p u).IsRoot (ξ i u) :=
-    (hu.2.2.2 (ξ i u)).2 ⟨i, rfl⟩
-  have hbranch_mem : ξ i u ∈ (p u).roots :=
-    (Polynomial.mem_roots hu.2.1.ne_zero).2 hbranch_root
-  rw [hcount]
-  apply Multiset.card_pos.mpr
-  intro hzero
-  have hmem : ξ i u ∈
-      (p u).roots.filter (fun q => |q - a| < ρ) :=
-    Multiset.mem_filter.mpr ⟨hbranch_mem, hnear_u i⟩
-  simp [hzero] at hmem
+    exists_eventually_polynomial_root_branches p hD hdegree hsplits hsimple hsmooth
+  have hnear : ∀ᶠ u in 𝓝 t, ∀ i : {x // x ∈ (p t).roots.toFinset}, |ξ i u - i| < ρ :=
+    Filter.eventually_all.2 fun i => by
+      simpa [Real.dist_eq, hξbase i] using
+        Metric.tendsto_nhds.mp (hbranches.self_of_nhds.2.2.1 i).continuousAt.tendsto ρ hρ
+  filter_upwards [hbranches, hnear] with u hu hnear_u a ha
+  rw [hsimple.roots_count_eq_one (isRoot_of_mem_roots (Multiset.mem_toFinset.mp ha))]
+  exact Multiset.card_pos_iff_exists_mem.2 ⟨ξ ⟨a, ha⟩ u, Multiset.mem_filter.2
+    ⟨(mem_roots hu.2.1.ne_zero).2 ((hu.2.2.2 _).2 ⟨_, rfl⟩), hnear_u ⟨a, ha⟩⟩⟩
 
 /-- Metric-neighborhood form of
 `exists_eventually_forall_root_count_le_card_filter_near_of_simple`. -/

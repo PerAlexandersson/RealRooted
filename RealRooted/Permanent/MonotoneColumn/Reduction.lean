@@ -75,40 +75,22 @@ theorem columnPermanent_updateCol_eq_base_add_X_mul {n : ℕ}
   classical
   let M : Matrix (Fin n) (Fin n) (MvPolynomial (Fin n) ℝ) :=
     fun i k => MvPolynomial.X k + MvPolynomial.C (A i k)
-  have hmatrix :
-      (fun i k =>
-          MvPolynomial.X k + MvPolynomial.C ((A.updateCol j v) i k)) =
-        M.updateCol j
-          ((fun _ => MvPolynomial.X j) + fun i => MvPolynomial.C (v i)) := by
+  have hmatrix : (fun i k => MvPolynomial.X k + MvPolynomial.C ((A.updateCol j v) i k)) =
+      M.updateCol j ((fun _ => MvPolynomial.X j) + fun i => MvPolynomial.C (v i)) := by
     funext i k
     by_cases hkj : k = j
-    · subst k
-      rw [Matrix.updateCol_self, Matrix.updateCol_self]
-      rfl
+    · subst hkj
+      simp only [Matrix.updateCol_self, Pi.add_apply]
     · rw [Matrix.updateCol_ne hkj, Matrix.updateCol_ne hkj]
   have hx : (fun _ : Fin n => MvPolynomial.X j) =
-      (MvPolynomial.X j : MvPolynomial (Fin n) ℝ) •
-        (fun _ : Fin n => (1 : MvPolynomial (Fin n) ℝ)) := by
+      (MvPolynomial.X j : MvPolynomial (Fin n) ℝ) • fun _ => 1 := by
     funext i
     simp
-  calc
-    columnPermanent (A.updateCol j v) =
-        Matrix.permanent
-          (M.updateCol j
-            ((fun _ => MvPolynomial.X j) +
-              fun i => MvPolynomial.C (v i))) := by
-      rw [columnPermanent, hmatrix]
-    _ = Matrix.permanent (M.updateCol j fun _ => MvPolynomial.X j) +
-          Matrix.permanent (M.updateCol j fun i => MvPolynomial.C (v i)) :=
-      Matrix.permanent_updateCol_add M j _ _
-    _ = MvPolynomial.X j *
-          Matrix.permanent (M.updateCol j fun _ => 1) +
-          Matrix.permanent (M.updateCol j fun i => MvPolynomial.C (v i)) := by
-      rw [hx, Matrix.permanent_updateCol_smul]
-    _ = columnBase A j v + MvPolynomial.X j * columnDirection A j := by
-      unfold columnBase columnDirection
-      dsimp only [M]
-      ring
+  rw [columnPermanent, hmatrix, Matrix.permanent_updateCol_add, hx,
+    Matrix.permanent_updateCol_smul]
+  unfold columnBase columnDirection
+  dsimp only [M]
+  ring
 
 /-- The column base is additive in the replacement vector. -/
 theorem columnBase_add {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)

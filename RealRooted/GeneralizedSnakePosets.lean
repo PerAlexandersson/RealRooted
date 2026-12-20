@@ -252,40 +252,27 @@ theorem deleteFirstColumnPlacement_isNonNestingPlacement
     (ferrers (partitionSubOne lam)).IsNonNestingPlacement
       (deleteFirstColumnPlacement P) := by
   classical
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    rw [deleteFirstColumnPlacement] at hx
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases a with ⟨row, col⟩
-    have ha_cell := hP.1 ha
-    rw [mem_ferrers_cells] at ha_cell ⊢
-    have hcol_ne : col ≠ 1 := by exact fun hcol => hfree row (by simpa [hcol] using ha)
-    have hcol_gt : 1 < col := lt_of_le_of_ne (Nat.succ_le_of_lt ha_cell.2.1) hcol_ne.symm
-    refine ⟨by simpa [partitionSubOne] using ha_cell.1,
-      Nat.sub_pos_of_lt hcol_gt, ?_⟩
-    rw [partitionSubOne_getD]
-    exact Nat.sub_le_sub_right ha_cell.2.2 1
-  · intro x hx y hy hxy
-    rw [deleteFirstColumnPlacement] at hx hy
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-    have hab : a ≠ b := by grind
-    exact hP.2.1 a ha b hb hab
-  · intro x hx y hy hxy
-    rw [deleteFirstColumnPlacement] at hx hy
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-    have hrow : a.1 < b.1 := hxy
-    have hcol := hP.2.2 a ha b hb hrow
-    have hb_cell := hP.1 hb
-    rw [mem_ferrers_cells] at hb_cell
-    have hb_col_ne : b.2 ≠ 1 := by
-      intro hcol_one
-      have hb_eq : (b.1, 1) = b := by ext <;> simp [hcol_one]
-      exact hfree b.1 (by simpa [hb_eq] using hb)
-    have hb_col_gt : 1 < b.2 :=
-      lt_of_le_of_ne (Nat.succ_le_of_lt hb_cell.2.1) hb_col_ne.symm
-    exact Nat.sub_lt_sub_right hb_cell.2.1 hcol
+  have hgt : ∀ a ∈ P, 1 < a.2 := fun ⟨row, col⟩ ha => by
+    have := (mem_ferrers_cells.mp (hP.1 ha)).2.1
+    by_contra
+    exact hfree row (by simpa [show col = 1 by lia] using ha)
+  refine ⟨fun x hx => ?_, fun x hx y hy hxy => ?_, fun x hx y hy hxy => ?_⟩ <;>
+    simp only [deleteFirstColumnPlacement, Finset.mem_image] at hx
+  · obtain ⟨⟨row, col⟩, ha, rfl⟩ := hx
+    have h := mem_ferrers_cells.mp (hP.1 ha)
+    have := hgt _ ha
+    rw [mem_ferrers_cells, partitionSubOne_getD]
+    exact ⟨by simpa [partitionSubOne] using h.1, by lia, by lia⟩
+  · simp only [deleteFirstColumnPlacement, Finset.mem_image] at hy
+    obtain ⟨a, ha, rfl⟩ := hx
+    obtain ⟨b, hb, rfl⟩ := hy
+    exact hP.2.1 a ha b hb (by grind)
+  · simp only [deleteFirstColumnPlacement, Finset.mem_image] at hy
+    obtain ⟨a, ha, rfl⟩ := hx
+    obtain ⟨b, hb, rfl⟩ := hy
+    have := hP.2.2 a ha b hb hxy
+    have := hgt b hb
+    exact Nat.sub_lt_sub_right (by lia) (by lia)
 
 /-- Adding a first column sends a placement of `partitionSubOne lam` back to a
 first-column-free placement in `lam`. -/

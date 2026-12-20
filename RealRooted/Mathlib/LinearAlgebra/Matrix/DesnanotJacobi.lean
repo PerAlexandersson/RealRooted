@@ -131,7 +131,7 @@ private lemma det_submatrix_mul_swap {R : Type*} [CommRing R] {ι κ : Type*}
 
 private def interior (n : ℕ) : Fin n → Fin (n + 2) := fun i => i.castSucc.succ
 
-private lemma desnanotJacobi_field {K : Type*} [Field K] {n : ℕ}
+private theorem desnanotJacobi_field {K : Type*} [Field K] {n : ℕ}
     (M : Matrix (Fin (n + 2)) (Fin (n + 2)) K)
     (hA : (M.submatrix (interior n) (interior n)).det ≠ 0) :
     M.det * (M.submatrix (interior n) (interior n)).det =
@@ -143,34 +143,17 @@ private lemma desnanotJacobi_field {K : Type*} [Field K] {n : ℕ}
   set σ := Equiv.ofBijective _ (appendEquiv_bijective n)
   set τ := Equiv.ofBijective _ (prependEquiv_bijective n)
   have h := desnanotJacobi_blocks (M.submatrix e e) hA
-  have he0 : ∀ x, e (extendInterior 0 x) = Fin.castSucc (τ x) := by
-    rintro (i | i) <;> simp [e, τ, extendInterior, interiorEquiv, prependEquiv]
-  have he1 : ∀ x, e (extendInterior 1 x) = Fin.succ (σ x) := by
-    rintro (i | i) <;> simp [e, σ, extendInterior, interiorEquiv, appendEquiv]
-  have h00 : (M.submatrix e e).submatrix (extendInterior 0) (extendInterior 0) =
-      (M.submatrix Fin.castSucc Fin.castSucc).submatrix τ τ := by
-    ext i j
-    simp [he0]
-  have h11 : (M.submatrix e e).submatrix (extendInterior 1) (extendInterior 1) =
-      (M.submatrix Fin.succ Fin.succ).submatrix σ σ := by
-    ext i j
-    simp [he1]
-  have h01 : (M.submatrix e e).submatrix (extendInterior 0) (extendInterior 1) =
-      (M.submatrix Fin.castSucc Fin.succ).submatrix τ σ := by
-    ext i j
-    simp [he0, he1]
-  have h10 : (M.submatrix e e).submatrix (extendInterior 1) (extendInterior 0) =
-      (M.submatrix Fin.succ Fin.castSucc).submatrix σ τ := by
-    ext i j
-    simp [he0, he1]
-  rw [h00, h11, h01, h10, det_submatrix_equiv_self, det_submatrix_equiv_self,
-    det_submatrix_equiv_self, mul_comm ((Matrix.submatrix _ τ σ).det),
-    det_submatrix_mul_swap] at h
-  have hcore : (M.submatrix e e).submatrix Sum.inl Sum.inl =
-      M.submatrix (interior n) (interior n) := by
-    ext i j
+  have hc0 : e ∘ extendInterior 0 = Fin.castSucc ∘ τ := by
+    ext (i | i) <;> simp [e, τ, extendInterior, interiorEquiv, prependEquiv]
+  have hc1 : e ∘ extendInterior 1 = Fin.succ ∘ σ := by
+    ext (i | i) <;> simp [e, σ, extendInterior, interiorEquiv, appendEquiv]
+  have hc : e ∘ Sum.inl = interior n := by
+    ext i
     simp [e, interiorEquiv, interior]
-  rw [hcore] at h
+  simp only [submatrix_submatrix, hc0, hc1, hc] at h
+  simp only [← submatrix_submatrix] at h
+  rw [det_submatrix_equiv_self, det_submatrix_equiv_self, det_submatrix_equiv_self,
+    mul_comm ((Matrix.submatrix _ τ σ).det), det_submatrix_mul_swap] at h
   linear_combination h
 
 private def desnanotJacobiDefect {R : Type*} [CommRing R] {n : ℕ}

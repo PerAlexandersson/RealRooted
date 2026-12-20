@@ -596,37 +596,23 @@ theorem exceptionalEulerInverse_pencil_splits_of_eval_one_ne_zero
         C b * exceptionalEulerInverse m ε γ₂).eval 1 ≠ 0) :
     (C a * exceptionalEulerInverse m ε γ₁ +
       C b * exceptionalEulerInverse m ε γ₂).Splits := by
-  let Q := C a * exceptionalEulerInverse m ε γ₁ +
-    C b * exceptionalEulerInverse m ε γ₂
-  let P := interiorRootProduct Q
-  have hQOne : Q.eval 1 ≠ 0 := by simpa only [Q] using hOne
-  have hQ : Q ≠ 0 := fun hzero => hQOne (by simp [hzero])
-  have hPdeg : m - 1 ≤ P.natDegree := by
-    rw [show P = interiorRootProduct Q by rfl,
-      natDegree_interiorRootProduct]
-    simpa only [Q] using
-      exceptionalEulerInverse_pencil_card_roots_Ioo_ge_sub_one
-        m ε hm hγ₁ hγ₂ hγ hab hOne
-  have hQdeg : Q.natDegree ≤ m := by
-    simpa only [Q] using exceptionalPencil_natDegree_le m ε γ₁ γ₂ a b
+  set Q := C a * exceptionalEulerInverse m ε γ₁ + C b * exceptionalEulerInverse m ε γ₂
+  have hQ : Q ≠ 0 := fun hzero => hOne (by simp [hzero])
+  have hPdeg : m - 1 ≤ (interiorRootProduct Q).natDegree := by
+    rw [natDegree_interiorRootProduct]
+    exact exceptionalEulerInverse_pencil_card_roots_Ioo_ge_sub_one m ε hm hγ₁ hγ₂ hγ hab hOne
+  have hQdeg : Q.natDegree ≤ m := exceptionalPencil_natDegree_le m ε γ₁ γ₂ a b
   obtain ⟨s, hfactor, -⟩ := exists_interiorRootComplement hQ
-  have hP : P ≠ 0 := (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
-  have hs : s ≠ 0 := by
-    apply right_ne_zero_of_mul
-    rwa [hfactor]
-  have hPsplit : P.Splits := by
+  have hP : interiorRootProduct Q ≠ 0 := (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
+  have hs : s ≠ 0 := right_ne_zero_of_mul (a := interiorRootProduct Q) (by rwa [hfactor])
+  have hPsplit : (interiorRootProduct Q).Splits := by
     apply Polynomial.splits_iff_card_roots.mpr
-    rw [show P = interiorRootProduct Q by rfl, interiorRootProduct,
-      Polynomial.roots_multiset_prod_X_sub_C,
+    rw [interiorRootProduct, Polynomial.roots_multiset_prod_X_sub_C,
       Polynomial.natDegree_multiset_prod_X_sub_C_eq_card]
   have hdegMul := Polynomial.natDegree_mul hP hs
   rw [hfactor] at hdegMul
-  have hsdeg : s.natDegree ≤ 1 := by lia
-  have hssplit : s.Splits :=
-    (isRealRooted_of_natDegree_le_one hs hsdeg).2
-  change Q.Splits
   rw [← hfactor]
-  simpa only [P] using hPsplit.mul hssplit
+  exact hPsplit.mul (isRealRooted_of_natDegree_le_one hs (by lia)).2
 
 private theorem exceptionalEulerInverse_pencil_splits_of_eval_one_eq_zero
     (m ε : ℕ) {γ₁ γ₂ a b : ℝ} (hm : 0 < m)

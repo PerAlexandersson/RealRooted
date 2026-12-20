@@ -67,34 +67,22 @@ theorem det_toeplitzFin_linear_mul_pos {q : ℝ[X]} (hq : IsPolyaFreqSeq q.coeff
     0 < ((toeplitzFin ((X - C (-a)) * q).coeff N).submatrix rows cols).det := by
   let mid : Fin n → Fin (N + 1) := fun i =>
     ⟨min (rows i).val ((cols i).val + d), lt_of_le_of_lt (min_le_left _ _) (rows i).isLt⟩
-  have hm : StrictMono mid := by
-    intro i j hij
-    have hr := hrows hij
-    have hc := hcols hij
-    change min (rows i).val ((cols i).val + d) <
-      min (rows j).val ((cols j).val + d)
-    exact lt_min (lt_of_le_of_lt (min_le_left _ _) hr)
-      (lt_of_le_of_lt (min_le_right _ _) (Nat.add_lt_add_right hc d))
+  have hm : StrictMono mid := fun i j hij => by
+    have := hrows hij; have := hcols hij
+    simp only [mid, Fin.mk_lt_mk]; lia
   rw [toeplitzFin_coeff_mul]
   apply (IsPolyaFreqSeq.linear (neg_nonpos.mpr ha.le)).submatrix
     Fin.val_strictMono Fin.val_strictMono |>.toRect.det_submatrix_mul_pos
       (hq.submatrix Fin.val_strictMono Fin.val_strictMono).toRect hrows hcols
       (OrderEmbedding.ofStrictMono mid hm)
-  · change 0 < ((toeplitz (X - C (-a)).coeff).submatrix
-      (fun i => (rows i).val) (fun i => (mid i).val)).det
-    rw [toeplitz_linear_coeff, neg_neg]
-    apply det_bidiagonal_submatrix_pos ha
-      (Fin.val_strictMono.comp hrows) (Fin.val_strictMono.comp hm)
-    · exact fun i => min_le_left _ _
-    · intro i
-      have hi := hhi i
-      change (rows i).val ≤ min (rows i).val ((cols i).val + d) + 1
-      lia
-  · apply hpos mid cols hm hcols
-    · intro i
-      change (cols i).val ≤ min (rows i).val ((cols i).val + d)
-      exact le_min (hlo i) (Nat.le_add_right _ _)
-    · exact fun i => min_le_right _ _
+  · rw [Matrix.submatrix_submatrix, toeplitz_linear_coeff, neg_neg]
+    exact det_bidiagonal_submatrix_pos ha
+      (Fin.val_strictMono.comp hrows) (Fin.val_strictMono.comp hm) (fun i => min_le_left _ _)
+      fun i => by
+        have := hhi i
+        simp only [Function.comp, OrderEmbedding.coe_ofStrictMono, mid]; lia
+  · exact hpos mid cols hm hcols (fun i => by have := hlo i; simp only [mid]; lia)
+      fun i => min_le_right _ _
 
 /-- Products of positive linear factors have PF coefficient sequences. -/
 private theorem isPolyaFreqSeq_prod_linear {ι : Type*} (s : Finset ι) (a : ι → ℝ)
