@@ -257,35 +257,22 @@ private theorem shifted_affineLineRestriction_isRoot_im_neg
       (fun i => Complex.I * (α : ℂ) * (e i : ℂ) + (u i : ℂ) * z)
       (complexifyMv P) = 0) :
     z.im < 0 := by
-  have hne : z.im ≠ 0 := by
-    apply shifted_eval_eq_zero_im_ne_zero
-      (u := u) (y := fun _ => 0) he hhom hα
-    simpa only [Complex.ofReal_zero, add_zero] using hz
-  rcases lt_or_gt_of_ne hne with hzneg | hzpos
-  · exact hzneg
-  · have hplane : MvRealStable
-        (MvPolynomial.linearPlaneRestriction e u P) := by
-      apply MvPolynomial.HyperbolicAt.linearPlaneRestriction_mvRealStable he hhom
-      intro r hr
-      exact (hneg r ((Polynomial.mem_roots
-        (MvPolynomial.HyperbolicAt.affineLineRestriction_splits_ne_zero
-          he hhom u).2).mp hr)).le
-    have hstable : MvPolynomial.eval ![Complex.I * (α : ℂ), z]
-        (complexifyMv (MvPolynomial.linearPlaneRestriction e u P)) ≠ 0 := by
-      apply hplane
-      intro i
-      fin_cases i
-      · simpa using hα
-      · simpa using hzpos
-    exfalso
-    apply hstable
-    rw [eval_complexifyMv_linearPlaneRestriction]
-    convert hz using 1
-    apply congrArg (fun w : σ → ℂ =>
-      MvPolynomial.eval w (complexifyMv P))
-    funext i
-    dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    simp [mul_comm]
+  have hne : z.im ≠ 0 :=
+    shifted_eval_eq_zero_im_ne_zero (u := u) (y := fun _ => 0) he hhom hα
+      (by simpa only [Complex.ofReal_zero, add_zero] using hz)
+  refine (lt_or_gt_of_ne hne).resolve_right fun hzpos => ?_
+  have hplane : MvRealStable (MvPolynomial.linearPlaneRestriction e u P) :=
+    MvPolynomial.HyperbolicAt.linearPlaneRestriction_mvRealStable he hhom fun r hr =>
+      (hneg r ((Polynomial.mem_roots
+        (MvPolynomial.HyperbolicAt.affineLineRestriction_splits_ne_zero he hhom u).2).mp hr)).le
+  refine hplane ![Complex.I * (α : ℂ), z]
+    (Fin.forall_fin_two.2 ⟨by simpa using hα, by simpa using hzpos⟩) ?_
+  rw [eval_complexifyMv_linearPlaneRestriction]
+  convert hz using 1
+  apply congrArg (fun w : σ → ℂ => MvPolynomial.eval w (complexifyMv P))
+  funext i
+  dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [mul_comm]
 
 private theorem MvPolynomial.HyperbolicAt.complex_affineLineRestriction_isRoot_im_neg_family
     {σ : Type*} {P : MvPolynomial σ ℝ} {d : ℕ} {u : σ → ℝ}

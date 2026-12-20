@@ -24,7 +24,7 @@ namespace RealRooted
 
 section
 
-private lemma pairwise_ge_of_commonInterleaverSeq
+private theorem pairwise_ge_of_commonInterleaverSeq
     {fs : List ℝ[X]}
     (hseq : HasCommonInterleaverSeq fs)
     (hrr : ∀ f ∈ fs, f.Splits)
@@ -33,36 +33,18 @@ private lemma pairwise_ge_of_commonInterleaverSeq
     let xs : Fin d → ℝ := fun j => Classical.choose (hseq j.1)
     (List.ofFn xs).Pairwise (· ≥ ·) := by
   classical
-  let d := csDegree fs
-  let xs : Fin d → ℝ := fun j => Classical.choose (hseq j.1)
+  intro d xs
   obtain ⟨fmax, hfmax_mem, hfmax_deg⟩ := exists_mem_csDegree_of_ne_nil (fs := fs) hfs_ne
   have hfmax_rr : fmax.Splits := hrr fmax hfmax_mem
-  refine List.pairwise_ofFn.2 ?_
-  intro i j hij
-  have hd_pos : 0 < d := by lia
-  have hroot_ne : rootSeqDesc fmax ≠ [] :=
-    CommonInterleaver.rootSeqDesc_ne_nil_of_natDegree_pos hfmax_rr (by lia)
-  have hi_slot : i.1 < (rootSeqDesc fmax).length + 1 := by
+  have hslot (k : Fin d) : k.1 < (rootSeqDesc fmax).length + 1 := by
     rw [rootSeqDesc_length hfmax_rr, hfmax_deg]
     lia
-  have hj_slot : j.1 < (rootSeqDesc fmax).length + 1 := by
-    rw [rootSeqDesc_length hfmax_rr, hfmax_deg]
-    lia
-  have hxi :
-      xs i ∈ rootSlotInterval (rootSeqDesc fmax) ⟨i.1, hi_slot⟩ :=
-    (Classical.choose_spec (hseq i.1)) fmax hfmax_mem hi_slot
-  have hxj :
-      xs j ∈ rootSlotInterval (rootSeqDesc fmax) ⟨j.1, hj_slot⟩ :=
-    (Classical.choose_spec (hseq j.1)) fmax hfmax_mem hj_slot
-  exact
-    CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt
-      (rs := rootSeqDesc fmax)
-      hroot_ne
-      rootSeqDesc_pairwise
-      (i := i.1) (j := j.1)
-      (by lia)
-      (by lia)
-      hxi hxj
+  have hx (k : Fin d) : xs k ∈ rootSlotInterval (rootSeqDesc fmax) ⟨k.1, hslot k⟩ :=
+    (Classical.choose_spec (hseq k.1)) fmax hfmax_mem (hslot k)
+  refine List.pairwise_ofFn.2 fun i j hij => ?_
+  exact CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt (rs := rootSeqDesc fmax)
+    (CommonInterleaver.rootSeqDesc_ne_nil_of_natDegree_pos hfmax_rr (by lia))
+    rootSeqDesc_pairwise (i := i.1) (j := j.1) (by lia) (by have := hslot j; lia) (hx i) (hx j)
 
 private theorem pairwise_ge_of_commonLeftInterleaverSeq
     {fs : List ℝ[X]}

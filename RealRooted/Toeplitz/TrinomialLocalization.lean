@@ -104,36 +104,23 @@ theorem pos_and_pow_mul_le_of_delay_recurrence {k : ℕ} (hk : k ≠ 0)
   intro n
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    cases n with
-    | zero =>
-      rw [hinit 0 (by lia)]
-      refine ⟨zero_lt_one, ?_⟩
-      intro m hm
-      have hm0 : m = 0 := by lia
-      subst m
-      simp [hinit 0 (by lia)]
-    | succ n =>
-      have hn := ih n (by lia)
+    rcases n with _ | n
+    · simp [hinit 0 (by lia)]
+    · have hn := ih n (by lia)
       have hstep : lam * p n ≤ p (n + 1) := by
         by_cases hkn : k ≤ n + 1
         · have hlag := ih (n + 1 - k) (by lia)
-          have hdist : n - (n + 1 - k) = k - 1 := by lia
           have hchain := hn.2 (n + 1 - k) (by lia)
-          rw [hdist] at hchain
-          have h₁ := mul_le_mul_of_nonneg_right hq hlag.1.le
-          have h₂ := mul_le_mul_of_nonneg_right hchain (sub_nonneg.mpr hlam1)
+          rw [show n - (n + 1 - k) = k - 1 by lia] at hchain
           rw [hrec n hkn]
-          nlinarith
+          nlinarith [mul_le_mul_of_nonneg_right hq hlag.1.le,
+            mul_le_mul_of_nonneg_right hchain (sub_nonneg.mpr hlam1)]
         · rwa [hinit (n + 1) (by lia), hinit n (by lia), mul_one]
-      refine ⟨lt_of_lt_of_le (mul_pos hlam hn.1) hstep, ?_⟩
-      intro m hm
-      rcases eq_or_lt_of_le hm with rfl | hm
+      refine ⟨lt_of_lt_of_le (mul_pos hlam hn.1) hstep, fun m hm => ?_⟩
+      rcases hm.eq_or_lt with rfl | hm
       · simp
-      · have hmn : m ≤ n := by lia
-        have hchain := mul_le_mul_of_nonneg_left (hn.2 m hmn) hlam.le
-        have hpow : n + 1 - m = (n - m) + 1 := by lia
-        rw [hpow, pow_succ]
-        nlinarith
+      · rw [show n + 1 - m = (n - m) + 1 by lia, pow_succ]
+        nlinarith [mul_le_mul_of_nonneg_left (hn.2 m (by lia)) hlam.le]
 
 /-- The real critical parameter of the fixed-lag recurrence. -/
 def delayThreshold (k : ℕ) : ℝ := ((k - 1 : ℕ) / (k : ℝ)) ^ (k - 1) / k

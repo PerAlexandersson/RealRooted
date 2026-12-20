@@ -132,45 +132,24 @@ private lemma isPFPolynomial_of_interl_right {p q : ℝ[X]}
     (hpq.toStrictInterl_of_ne hp_ne hq_ne).2.1.2
 
 /-- The cumulative auxiliary update remains nonzero PF and has its three left bounds. -/
-private lemma quartic_sum_certificates {u v w : ℝ} {S : QuarticInterlacingState}
+private theorem quartic_sum_certificates {u v w : ℝ} {S : QuarticInterlacingState}
     (hS : S.IsAdmissible u v w) :
     IsPFPolynomial (S.s + X * S.f1) ∧ S.s + X * S.f1 ≠ 0 ∧
       Interl S.f2 (S.s + X * S.f1) ∧ Interl S.d (S.s + X * S.f1) ∧
       Interl S.s (S.s + X * S.f1) := by
-  let sPlus : ℝ[X] := S.s + X * S.f1
-  have hf2_Xf1 : Interl S.f2 (X * S.f1) :=
-    interl_mul_X_of_interl hS.f1_interl_f2
-      hS.f1_pf.hasNonnegCoeffs hS.f2_pf.hasNonnegCoeffs
-  have hd_Xf1 : Interl S.d (X * S.f1) :=
-    interl_mul_X_of_interl hS.f1_interl_d
-      hS.f1_pf.hasNonnegCoeffs hS.d_pf.hasNonnegCoeffs
-  have hs_Xf1 : Interl S.s (X * S.f1) :=
-    interl_mul_X_of_interl hS.f1_interl_s
-      hS.f1_pf.hasNonnegCoeffs hS.s_pf.hasNonnegCoeffs
-  have hf2_sPlus : Interl S.f2 sPlus := by
-    have h := interl_weightedSum_left [(1, S.s), (1, X * S.f1)] S.f2
-      (by simp) (by simp [hS.f2_interl_s, hf2_Xf1])
-      (by simp [hS.s_pf.hasNonnegCoeffs, hS.f1_pf.hasNonnegCoeffs.X_mul])
-    simpa [sPlus, weightedSum] using h
-  have hd_sPlus : Interl S.d sPlus := by
-    have h := interl_weightedSum_left [(1, S.s), (1, X * S.f1)] S.d
-      (by simp) (by simp [hS.d_interl_s, hd_Xf1])
-      (by simp [hS.s_pf.hasNonnegCoeffs, hS.f1_pf.hasNonnegCoeffs.X_mul])
-    simpa [sPlus, weightedSum] using h
-  have hs_sPlus : Interl S.s sPlus := by
-    have h := interl_weightedSum_left [(1, S.s), (1, X * S.f1)] S.s
-      (by simp) (by simp [hS.s_pf.interl_self, hs_Xf1])
-      (by simp [hS.s_pf.hasNonnegCoeffs, hS.f1_pf.hasNonnegCoeffs.X_mul])
-    simpa [sPlus, weightedSum] using h
-  have hsPlus_nn : HasNonnegCoeffs sPlus := by
-    exact hS.s_pf.hasNonnegCoeffs.add hS.f1_pf.hasNonnegCoeffs.X_mul
-  have hsPlus_ne : sPlus ≠ 0 := by
-    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-      hS.s_pf.hasNonnegCoeffs hS.f1_pf.hasNonnegCoeffs.X_mul
+  have hnn := hS.f1_pf.hasNonnegCoeffs
+  have hsn := hS.s_pf.hasNonnegCoeffs
+  have key {g : ℝ[X]} (h1 : Interl g S.s) (h2 : Interl g (X * S.f1)) :
+      Interl g (S.s + X * S.f1) := by
+    simpa [weightedSum] using interl_weightedSum_left [(1, S.s), (1, X * S.f1)] g
+      (by simp) (by simp [h1, h2]) (by simp [hsn, hnn.X_mul])
+  have hne : S.s + X * S.f1 ≠ 0 :=
+    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hsn hnn.X_mul
       (mul_ne_zero X_ne_zero hS.f1_ne)
-  have hsPlus_pf : IsPFPolynomial sPlus :=
-    isPFPolynomial_of_interl_right hS.s_ne hsPlus_ne hsPlus_nn hs_sPlus
-  exact ⟨hsPlus_pf, hsPlus_ne, hf2_sPlus, hd_sPlus, hs_sPlus⟩
+  have hs := key hS.s_pf.interl_self (interl_mul_X_of_interl hS.f1_interl_s hnn hsn)
+  exact ⟨isPFPolynomial_of_interl_right hS.s_ne hne (hsn.add hnn.X_mul) hs, hne,
+    key hS.f2_interl_s (interl_mul_X_of_interl hS.f1_interl_f2 hnn hS.f2_pf.hasNonnegCoeffs),
+    key hS.d_interl_s (interl_mul_X_of_interl hS.f1_interl_d hnn hS.d_pf.hasNonnegCoeffs), hs⟩
 
 /-- Both retained row coordinates precede the new row by the left cone lemma. -/
 private lemma quartic_row_comparisons {u v w : ℝ} {S : QuarticInterlacingState}

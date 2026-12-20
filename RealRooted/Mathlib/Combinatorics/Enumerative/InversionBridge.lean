@@ -104,82 +104,32 @@ namespace List
 private theorem patternCount_cons {α : Type*} [LinearOrder α] (a : α) (l : List α) :
     (a :: l).patternCount [1, 0] =
       l.patternCount [1, 0] + (l.filter (fun x => x < a)).length := by
+  have key (x : α) : ([a, x] : List α).SameOrderType [1, 0] ↔ x < a := by
+    by_cases h : x < a
+    · simp [h, List.SameOrderType, List.sameOrderTypeBool, h.le]
+    · simp [h, List.SameOrderType, List.sameOrderTypeBool]
   unfold patternCount
-  rw [show [1, 0].length = 1 + 1 by decide, List.sublistsLen_succ_cons, List.filter_append]
-  simp only [List.length_append]
-  have hnew :
-      (((List.sublistsLen 1 l).map (List.cons a)).filter
-          (fun s => decide (s.SameOrderType [1, 0]))).length =
-        (l.filter (fun x => x < a)).length := by
-    rw [List.sublistsLen_one, List.filter_map]
-    have hfilter :
-        List.filter (fun x => decide (([a, x] : List α).SameOrderType [1, 0]))
-            l.reverse =
-          (l.filter (fun x => x < a)).reverse := by
-      rw [List.filter_reverse]
-      have heq :
-          List.filter (fun x => decide (([a, x] : List α).SameOrderType [1, 0])) l =
-            l.filter (fun x => decide (x < a)) := by
-        apply List.filter_congr
-        intro x hx
-        by_cases h : x < a
-        · simp [h, List.SameOrderType, List.sameOrderTypeBool, h.le]
-        · simp [h, List.SameOrderType, List.sameOrderTypeBool]
-      exact congrArg List.reverse heq
-    rw [List.filter_map]
-    simp only [List.map_map]
-    have hpred :
-        List.filter
-            (((fun s => decide (s.SameOrderType [1, 0])) ∘ List.cons a) ∘
-              (fun x => [x])) l.reverse =
-          List.filter (fun x => decide (([a, x] : List α).SameOrderType [1, 0]))
-            l.reverse := by
-      apply List.filter_congr
-      intro x hx
-      rfl
-    rw [hpred, hfilter]
-    simp
-  rw [hnew]
+  rw [show [1, 0].length = 1 + 1 by decide, List.sublistsLen_succ_cons, List.filter_append,
+    List.sublistsLen_one]
+  simp only [List.length_append, List.filter_map, List.map_map, List.length_map]
+  congr 1
+  rw [List.filter_reverse, List.length_reverse]
+  exact congrArg _ (List.filter_congr fun x _ => by simpa using key x)
 
 private theorem patternCount_12_cons {α : Type*} [LinearOrder α] (a : α) (l : List α) :
     (a :: l).patternCount [0, 1] =
       l.patternCount [0, 1] + (l.filter (fun x => a < x)).length := by
+  have key (x : α) : ([a, x] : List α).SameOrderType [0, 1] ↔ a < x := by
+    by_cases h : a < x
+    · simp [h, List.SameOrderType, List.sameOrderTypeBool, h.le]
+    · simp [h, List.SameOrderType, List.sameOrderTypeBool]
   unfold patternCount
-  rw [show [0, 1].length = 1 + 1 by decide, List.sublistsLen_succ_cons, List.filter_append]
-  simp only [List.length_append]
-  have hnew :
-      (((List.sublistsLen 1 l).map (List.cons a)).filter
-          (fun s => decide (s.SameOrderType [0, 1]))).length =
-        (l.filter (fun x => a < x)).length := by
-    rw [List.sublistsLen_one, List.filter_map]
-    have hfilter :
-        List.filter (fun x => decide (([a, x] : List α).SameOrderType [0, 1]))
-            l.reverse =
-          (l.filter (fun x => a < x)).reverse := by
-      rw [List.filter_reverse]
-      have heq :
-          List.filter (fun x => decide (([a, x] : List α).SameOrderType [0, 1])) l =
-            l.filter (fun x => decide (a < x)) := by
-        apply List.filter_congr
-        intro x hx
-        by_cases h : a < x
-        · simp [h, List.SameOrderType, List.sameOrderTypeBool, h.le]
-        · simp [h, List.SameOrderType, List.sameOrderTypeBool]
-      exact congrArg List.reverse heq
-    rw [List.filter_map]
-    simp only [List.map_map]
-    have hpred :
-        List.filter
-            (((fun s => decide (s.SameOrderType [0, 1])) ∘ List.cons a) ∘
-              (fun x => [x])) l.reverse =
-          List.filter (fun x => decide (([a, x] : List α).SameOrderType [0, 1]))
-            l.reverse := by
-      apply List.filter_congr
-      intro x hx
-      rfl
-    rw [hpred, hfilter]
-    simp
-  rw [hnew]
+  rw [show [0, 1].length = 1 + 1 by decide, List.sublistsLen_succ_cons, List.filter_append,
+    List.sublistsLen_one]
+  simp only [List.length_append, List.filter_map, List.map_map, List.length_map]
+  congr 1
+  rw [List.filter_reverse, List.length_reverse]
+  exact congrArg _ (List.filter_congr fun x _ => by simpa using key x)
 
 /-- The number of `21` occurrences in a list equals its inversion number. -/
 theorem patternCount_21_eq_inversionCount {α : Type*} [LinearOrder α] (l : List α) :

@@ -118,45 +118,33 @@ private lemma differentialStep_degree {p q d s : ℕ} {f : ℝ[X]}
   exact mul_ne_zero (Nat.cast_ne_zero.mpr hs) (leadingCoeff_ne_zero.mpr hf0)
 
 /-- A positive first remainder prevents cancellation after multiplication by `X`. -/
-private lemma positiveStep_degree {p q d r s : ℕ} {f : ℝ[X]}
+private theorem positiveStep_degree {p q d r s : ℕ} {f : ℝ[X]}
     (hr : r ≠ 0) (hd : f.natDegree = d) (hf : HasNonnegCoeffs f) (hf0 : f ≠ 0) :
     (C (r : ℝ) * f + X * differentialStep p q d s f).natDegree =
       if s = 0 then d else d + 1 := by
-  have hnn := differentialStep_nonneg (p := p) (q := q) (s := s) hd hf
+  have htop := coeff_differentialStep_top (p := p) (q := q) (s := s) hd
+  have hle := differentialStep_degree_le (p := p) (q := q) (s := s) hd
   by_cases hs : s = 0
   · subst s
     rw [ite_eq_left rfl]
     apply natDegree_eq_of_le_of_coeff_ne_zero
     · rw [natDegree_le_iff_coeff_eq_zero]
-      intro k hk
-      cases k with
-      | zero => lia
-      | succ k =>
-          rw [coeff_add, coeff_C_mul, coeff_X_mul,
-            coeff_eq_zero_of_natDegree_lt (by lia : f.natDegree < k + 1), mul_zero, zero_add]
-          by_cases hkd : k = d
-          · subst k
-            simp only [coeff_differentialStep_top hd, Nat.cast_zero, zero_mul]
-          · exact coeff_eq_zero_of_natDegree_lt
-              ((differentialStep_degree_le hd).trans_lt (by lia))
-    · have hpos : 0 < (C (r : ℝ) * f + X * differentialStep p q d 0 f).coeff d := by
-        rw [coeff_add, coeff_C_mul]
-        exact add_pos_of_pos_of_nonneg
-          (mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr))
-            (by rw [← hd, coeff_natDegree]; exact hf.pos_leadingCoeff hf0))
-          (hasNonnegCoeffs_X.mul hnn d)
-      exact hpos.ne'
+      rintro (_ | k) hk
+      · lia
+      · rw [coeff_add, coeff_C_mul, coeff_X_mul,
+          coeff_eq_zero_of_natDegree_lt (by lia : f.natDegree < k + 1), mul_zero, zero_add]
+        rcases (show d ≤ k by lia).eq_or_lt with rfl | hk
+        · simpa using htop
+        · exact coeff_eq_zero_of_natDegree_lt (hle.trans_lt hk)
+    · rw [coeff_add, coeff_C_mul]
+      exact (add_pos_of_pos_of_nonneg (mul_pos (by positivity)
+        (by rw [← hd]; exact hf.pos_leadingCoeff hf0))
+        (hasNonnegCoeffs_X.mul (differentialStep_nonneg hd hf) d)).ne'
   · rw [ite_eq_right hs]
-    have hHdeg := differentialStep_degree (p := p) (q := q) hs hd hf0
-    have hH0 : differentialStep p q d s f ≠ 0 := by
-      have hc := coeff_differentialStep_top (p := p) (q := q) (s := s) hd
-      intro hz
-      rw [hz, coeff_zero] at hc
-      exact mul_ne_zero (Nat.cast_ne_zero.mpr hs) (leadingCoeff_ne_zero.mpr hf0) hc.symm
-    rw [natDegree_add_eq_right_of_natDegree_lt]
-    · rw [natDegree_X_mul hH0, hHdeg]
-    · rw [natDegree_X_mul hH0, hHdeg]
-      exact (natDegree_C_mul_le _ _).trans_lt (by lia)
+    apply natDegree_eq_of_le_of_coeff_ne_zero
+    · exact (natDegree_add_le _ _).trans (max_le ((natDegree_C_mul_le _ _).trans (by lia))
+        (natDegree_mul_le.trans (by rw [natDegree_X]; lia)))
+    · simp [htop, coeff_eq_zero_of_natDegree_lt (by lia : f.natDegree < d + 1), hs, hf0]
 
 /-- The differential part is a positive cone sum of three left interleavers. -/
 private lemma differentialStep_interl {p q d s : ℕ} {f : ℝ[X]}

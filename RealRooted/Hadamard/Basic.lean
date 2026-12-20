@@ -206,41 +206,20 @@ theorem six_mul_choose_mul_descFactorial_sub_three_eq_choose_three_mul_factorial
     {n k : ℕ} (hn : 3 ≤ n) (hk : k ≤ 3) :
     6 * (Nat.choose n k * (n - k).descFactorial (n - 3)) =
       Nat.choose 3 k * Nat.factorial n := by
-  interval_cases k
-  · simp
-    have hsub : n - (n - 3) = 3 := by lia
-    simpa [hsub, Nat.factorial] using
-      Nat.factorial_mul_descFactorial (n := n) (k := n - 3) (by lia)
-  · norm_num [Nat.choose_one_right]
-    have hsub : n - 1 - (n - 3) = 2 := by lia
-    have hdesc : 2 * (n - 1).descFactorial (n - 3) = Nat.factorial (n - 1) := by
-      simpa [hsub, Nat.factorial] using
-        Nat.factorial_mul_descFactorial (n := n - 1) (k := n - 3) (by lia)
-    have hfact : Nat.factorial (n - 1) * n = Nat.factorial n := by
-      simpa [Nat.descFactorial_one, mul_comm] using
-        Nat.factorial_mul_descFactorial (n := n) (k := 1) (by lia)
-    calc
-      6 * (n * (n - 1).descFactorial (n - 3)) =
-          3 * ((2 * (n - 1).descFactorial (n - 3)) * n) := by ring
-      _ = 3 * Nat.factorial n := by rw [hdesc, hfact]
-  · norm_num
-    have hsub : n - 2 - (n - 3) = 1 := by lia
-    have hdesc : (n - 2).descFactorial (n - 3) = Nat.factorial (n - 2) := by
-      simpa [hsub] using
-        Nat.factorial_mul_descFactorial (n := n - 2) (k := n - 3) (by lia)
-    have hchoose :
-        Nat.choose n 2 * 2 * Nat.factorial (n - 2) = Nat.factorial n := by
-      simpa [Nat.factorial] using
-        Nat.choose_mul_factorial_mul_factorial (show 2 ≤ n from by lia)
-    calc
-      6 * (Nat.choose n 2 * (n - 2).descFactorial (n - 3)) =
-          3 * (Nat.choose n 2 * 2 * (n - 2).descFactorial (n - 3)) := by
-        ring
-      _ = 3 * Nat.factorial n := by rw [hdesc, hchoose]
-  · norm_num
-    rw [Nat.descFactorial_self,
-      ← Nat.choose_mul_factorial_mul_factorial (show 3 ≤ n from hn)]
-    ring
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have h1 := Nat.factorial_mul_descFactorial (show m ≤ m + 3 - k by lia)
+  have h2 := Nat.choose_mul_factorial_mul_factorial (show k ≤ m + 3 by lia)
+  have h3 := Nat.choose_mul_factorial_mul_factorial hk
+  rw [show m + 3 - k - m = 3 - k by lia] at h1
+  rw [Nat.add_sub_cancel]
+  calc
+    6 * (Nat.choose (m + 3) k * (m + 3 - k).descFactorial m) =
+        Nat.choose 3 k * k.factorial * (3 - k).factorial *
+          (Nat.choose (m + 3) k * (m + 3 - k).descFactorial m) := by
+      rw [h3]; norm_num [Nat.factorial]
+    _ = Nat.choose 3 k * (Nat.choose (m + 3) k * k.factorial *
+          ((3 - k).factorial * (m + 3 - k).descFactorial m)) := by ring
+    _ = Nat.choose 3 k * Nat.factorial (m + 3) := by rw [h1, h2]
 
 /-- Real-valued ratio form of
 `six_mul_choose_mul_descFactorial_sub_three_eq_choose_three_mul_factorial`. -/
