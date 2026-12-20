@@ -124,37 +124,18 @@ def peakPairSlot {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) :
 lemma peakPairSlot_injective {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) :
     Function.Injective (peakPairSlot π) := by
   rintro ⟨⟨j, hj⟩, bj⟩ ⟨⟨k, hk⟩, bk⟩ h
-  cases bj <;> cases bk
-  · have hval := congrArg (fun x => x.1.val) h
-    simp only [peakPairSlot, Fin.val_castSucc, Fin.val_pred] at hval
-    have hjpos : 0 < j.val :=
-      Fin.pos_iff_ne_zero.mpr
-        (peakPosition_ne_zero (mem_peakPositions_iff.mp hj))
-    have hkpos : 0 < k.val :=
-      Fin.pos_iff_ne_zero.mpr
-        (peakPosition_ne_zero (mem_peakPositions_iff.mp hk))
-    have hjk : j = k := Fin.ext (by lia)
-    subst k
-    rfl
-  · have hval := congrArg (fun x => x.1.val) h
-    simp only [peakPairSlot, Fin.val_castSucc, Fin.val_pred] at hval
-    have hjpos : 0 < j.val :=
-      Fin.pos_iff_ne_zero.mpr
-        (peakPosition_ne_zero (mem_peakPositions_iff.mp hj))
-    have hkj : k.val + 1 = j.val := by lia
-    exact (peakPositions_not_adjacent
-      (mem_peakPositions_iff.mp hk) (mem_peakPositions_iff.mp hj) hkj).elim
-  · have hval := congrArg (fun x => x.1.val) h
-    simp only [peakPairSlot, Fin.val_castSucc, Fin.val_pred] at hval
-    have hkpos : 0 < k.val :=
-      Fin.pos_iff_ne_zero.mpr
-        (peakPosition_ne_zero (mem_peakPositions_iff.mp hk))
-    have hjk : j.val + 1 = k.val := by lia
-    exact (peakPositions_not_adjacent
-      (mem_peakPositions_iff.mp hj) (mem_peakPositions_iff.mp hk) hjk).elim
-  · have hjk : j = k := by apply Subtype.ext_iff.mp h
-    subst k
-    rfl
+  have hj' := mem_peakPositions_iff.mp hj
+  have hk' := mem_peakPositions_iff.mp hk
+  have hj0 : 0 < j.val := Fin.pos_iff_ne_zero.mpr (peakPosition_ne_zero hj')
+  have hk0 : 0 < k.val := Fin.pos_iff_ne_zero.mpr (peakPosition_ne_zero hk')
+  have h1 : (k : ℕ) + 1 ≠ j := peakPositions_not_adjacent hk' hj'
+  have h2 : (j : ℕ) + 1 ≠ k := peakPositions_not_adjacent hj' hk'
+  have hval := congrArg (fun x => x.1.val) h
+  cases bj <;> cases bk <;> simp only [peakPairSlot, Fin.val_castSucc, Fin.val_pred] at hval
+  · exact Prod.ext (Subtype.ext (Fin.ext (by lia))) rfl
+  · exact absurd (by lia) h1
+  · exact absurd (by lia) h2
+  · exact Prod.ext (Subtype.ext (Fin.ext (by lia))) rfl
 
 theorem card_peakPositions_le {n : ℕ} (π : Equiv.Perm (Fin n)) :
     2 * (peakPositions π).card ≤ n - 1 := by

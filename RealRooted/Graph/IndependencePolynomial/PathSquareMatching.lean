@@ -352,27 +352,15 @@ theorem polynomial_initial (u v : ℝ) :
     rw [Graph.weightedIndepPolyOn_sdiff_clique conflictGraph (weight u v) S S hc Subset.rfl,
       Finset.sdiff_self, Graph.weightedIndepPolyOn_empty]
     congr 1
-    apply Finset.sum_congr rfl
-    intro e he
-    have hdel : Graph.deleteClosedNeighborSupport conflictGraph S e = ∅ := by
-      ext f
-      simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
-        notMem_empty, iff_false]
-      rintro ⟨⟨hne, hf⟩, hnonadj⟩
-      exact hnonadj (hc he hf hne.symm)
+    refine Finset.sum_congr rfl fun e he => ?_
+    have hdel : Graph.deleteClosedNeighborSupport conflictGraph S e = ∅ :=
+      Finset.filter_eq_empty_iff.mpr fun f hf =>
+        not_not.mpr (hc he (Finset.mem_of_mem_erase hf) (Finset.ne_of_mem_erase hf).symm)
     rw [hdel, Graph.weightedIndepPolyOn_empty, mul_one]
-  change Graph.weightedIndepPolyOn conflictGraph (support 0 0) (weight u v) = 1 ∧
-    Graph.weightedIndepPolyOn conflictGraph (support 0 1) (weight u v) = 1 ∧
-    Graph.weightedIndepPolyOn conflictGraph (support 0 2) (weight u v) = _ ∧
-    Graph.weightedIndepPolyOn conflictGraph (support 0 3) (weight u v) = _
-  rw [support_zero, support_one, support_two, support_three,
-    Graph.weightedIndepPolyOn_empty, hclique _ (by simp)]
-  have htriangle : conflictGraph.IsClique
-      (({short 0, short 1, long 0} : Finset PathSquareEdge) : Set _) := by
-    intro e he f hf hef
-    simp only [Finset.mem_coe, mem_insert, mem_singleton] at he hf
-    rcases he with rfl | rfl | rfl <;> rcases hf with rfl | rfl | rfl <;> simp_all
-  rw [hclique _ htriangle]
+  simp only [polynomial, polynomialFrom, support_zero, support_one, support_two, support_three,
+    Graph.weightedIndepPolyOn_empty, true_and]
+  rw [hclique _ (by simp),
+    hclique {short 0, short 1, long 0} (by simp [SimpleGraph.isClique_insert])]
   norm_num [weight, map_add, map_mul, map_ofNat]
   ring
 

@@ -193,32 +193,22 @@ theorem perm_map_sortChains_of_disjoint {n : ℕ} : ∀ (L : List (List (Fin n))
       ∀ l ∈ L, List.Perm (l.map (sortChains L f)) (l.map f) := by
   intro L
   induction L with
-  | nil =>
-    intro _ _ _ f l hl
-    simp at hl
+  | nil => simp
   | cons head L ih =>
     intro hLnodup hnodup hdisj f l' hl'
     obtain ⟨hnotmem, hLnodup⟩ := List.nodup_cons.mp hLnodup
+    have hne : ∀ l'' ∈ L, l'' ≠ head := fun l'' h e => hnotmem (e ▸ h)
     change List.Perm (l'.map (sortChains L (sortAlong head f))) (l'.map f)
-    by_cases hEq : l' = head
-    · subst l'
-      rw [map_sortChains_eq_of_forall_not_mem L head (sortAlong head f) (fun l'' hl'' i hi =>
-        hdisj head List.mem_cons_self l'' (List.mem_cons_of_mem _ hl'')
-          (fun hEq => hnotmem (hEq ▸ hl'')) i hi)]
-      rw [map_sortAlong_chain head (hnodup head List.mem_cons_self) f]
+    rcases List.mem_cons.mp hl' with rfl | hl
+    · rw [map_sortChains_eq_of_forall_not_mem L l' _ fun l'' h i hi =>
+        hdisj l' List.mem_cons_self l'' (List.mem_cons_of_mem _ h) (hne l'' h).symm i hi,
+        map_sortAlong_chain l' (hnodup l' List.mem_cons_self) f]
       exact List.mergeSort_perm _ _
-    · have h := ih
-        hLnodup
-        (fun l'' hl'' => hnodup l'' (List.mem_cons_of_mem _ hl''))
-        (fun l₁ hl₁ l₂ hl₂ hne' =>
-          hdisj l₁ (List.mem_cons_of_mem _ hl₁) l₂ (List.mem_cons_of_mem _ hl₂) hne')
-        (sortAlong head f)
-        l' ((List.mem_cons.mp hl').resolve_left hEq)
-      rw [map_sortAlong_eq_of_forall_not_mem head l' f (fun i hi =>
-        hdisj l' (List.mem_cons_of_mem _ ((List.mem_cons.mp hl').resolve_left hEq))
-          head List.mem_cons_self (fun hchain => hnotmem (hchain ▸
-            ((List.mem_cons.mp hl').resolve_left hEq))) i hi)] at h
-      exact h
+    · have h := ih hLnodup (fun l'' h => hnodup l'' (List.mem_cons_of_mem _ h))
+        (fun l₁ h₁ l₂ h₂ => hdisj l₁ (List.mem_cons_of_mem _ h₁) l₂ (List.mem_cons_of_mem _ h₂))
+        (sortAlong head f) l' hl
+      rwa [map_sortAlong_eq_of_forall_not_mem head l' f fun i hi =>
+        hdisj l' (List.mem_cons_of_mem _ hl) head List.mem_cons_self (hne l' hl) i hi] at h
 
 /-- Sorting a nodup pairwise-disjoint family makes every chain weakly
 increasing. -/

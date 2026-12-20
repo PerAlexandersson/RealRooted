@@ -106,22 +106,12 @@ theorem posSemidef_quadratic_pencil_transport {ι : Type*} [Finite ι]
         (a * d + b * c) • Z := by
   have := Fintype.ofFinite ι
   classical
-  have hsym : (fromBlocks H₀ S Sᵀ H₂)ᵀ = fromBlocks H₀ S Sᵀ H₂ := by
-    simpa only [conjTranspose_eq_transpose_of_trivial] using hB.isHermitian.eq
-  have h₀ : H₀ᵀ = H₀ := by
-    ext i j
-    exact congrArg (fun M => M (Sum.inl i) (Sum.inl j)) hsym
-  have h₂ : H₂ᵀ = H₂ := by
-    ext i j
-    exact congrArg (fun M => M (Sum.inr i) (Sum.inr j)) hsym
-  refine ⟨hZ.smul (add_nonneg (mul_nonneg ha hd) (mul_nonneg hb hc)), ?_, ?_⟩
-  · rw [h₁, fromBlocks_quadratic_transform_eq H₀ H₂ S Z h₀ h₂]
-    have hcong := hB.conjTranspose_mul_mul_same
-      (fromBlocks (d • 1) (c • 1) (b • 1) (a • 1) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
-    rw [conjTranspose_eq_transpose_of_trivial] at hcong
-    exact hcong.add (posSemidef_fromBlocks_zero
-      (hZ.smul (mul_nonneg hb hd)) (hZ.smul (mul_nonneg ha hc)))
-  · rw [h₁]
-    exact quadratic_pencil_transform_linear_eq H₀ H₂ S Z h₀ h₂ a b c d
+  obtain ⟨h₀, -, -, h₂⟩ := fromBlocks_inj.1 <|
+    (fromBlocks_conjTranspose ..).symm.trans hB.isHermitian.eq
+  subst h₁
+  refine ⟨hZ.smul (by positivity), ?_, quadratic_pencil_transform_linear_eq H₀ H₂ S Z h₀ h₂ a b c d⟩
+  rw [fromBlocks_quadratic_transform_eq H₀ H₂ S Z h₀ h₂, ← conjTranspose_eq_transpose_of_trivial]
+  exact (hB.conjTranspose_mul_mul_same _).add
+    (posSemidef_fromBlocks_zero (hZ.smul (by positivity)) (hZ.smul (by positivity)))
 
 end Matrix

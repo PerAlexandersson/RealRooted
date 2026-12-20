@@ -199,39 +199,22 @@ theorem valleySet_map_strictMono (l : List α) (f : α → β) (hf : StrictMono 
 
 /-- Interior peaks occupy at most half of the positions before the last entry. -/
 theorem peakCount_le (l : List α) : 2 * l.peakCount ≤ l.length - 1 := by
-  let s := l.peakSet
-  let t := s.image (fun i => i - 1)
-  have hinj : Set.InjOn (fun i => i - 1) s := by
-    intro i hi j hj hij
-    obtain ⟨hi0, _, _⟩ := mem_peakSet.mp hi
-    obtain ⟨hj0, _, _⟩ := mem_peakSet.mp hj
-    lia
-  have hdisj : _root_.Disjoint s t := by
-    rw [Finset.disjoint_left]
-    intro i hi hti
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hti
-    obtain ⟨_, hjlast, _⟩ := mem_peakSet.mp hj
-    have hindex : j - 1 + 1 = j := by lia
-    exact succ_not_mem_peakSet_of_mem_peakSet hi (by
-      simpa [s, hindex] using hj)
-  have hsubset : s ∪ t ⊆ Finset.range (l.length - 1) := by
-    intro i hi
-    rcases Finset.mem_union.mp hi with hi | hi
-    · obtain ⟨_, h, _⟩ := mem_peakSet.mp hi
-      rw [Finset.mem_range]
-      lia
-    · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hi
-      obtain ⟨_, h, _⟩ := mem_peakSet.mp hj
-      rw [Finset.mem_range]
-      lia
-  calc
-    2 * l.peakCount = s.card + t.card := by
-      dsimp [s, t]
-      rw [Finset.card_image_of_injOn hinj]
-      simp [s, peakCount, two_mul]
-    _ = (s ∪ t).card := (Finset.card_union_of_disjoint hdisj).symm
-    _ ≤ (Finset.range (l.length - 1)).card := Finset.card_le_card hsubset
-    _ = l.length - 1 := Finset.card_range _
+  have h := Finset.card_le_card_of_injOn (fun i => (i - 1) / 2) (s := l.peakSet)
+    (t := Finset.range ((l.length - 1) / 2))
+    (fun i hi => by
+      obtain ⟨_, _, _⟩ := mem_peakSet.mp hi
+      rw [Finset.mem_coe, Finset.mem_range]
+      lia)
+    (fun i hi j hj hij => by
+      obtain ⟨_, _, _⟩ := mem_peakSet.mp hi
+      obtain ⟨_, _, _⟩ := mem_peakSet.mp hj
+      rcases (by lia : i = j ∨ i + 1 = j ∨ j + 1 = i) with h | rfl | rfl
+      · exact h
+      · exact (succ_not_mem_peakSet_of_mem_peakSet hi hj).elim
+      · exact (succ_not_mem_peakSet_of_mem_peakSet hj hi).elim)
+  rw [Finset.card_range] at h
+  simp only [peakCount]
+  lia
 
 /-- Reversal sends an interior peak at `i` to one at `length - 1 - i`. -/
 theorem peakSet_reverse (l : List α) :

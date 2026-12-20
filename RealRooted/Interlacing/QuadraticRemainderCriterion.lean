@@ -226,27 +226,16 @@ private theorem ordered_roots_of_quadratic_remainder_signs
       (C a * X ^ 2 + C b * X + C c : ℝ[X]).IsRoot r₂ ∧
       (C A * X ^ 2 + C B * X + C d : ℝ[X]).IsRoot s₁ ∧
       (C A * X ^ 2 + C B * X + C d : ℝ[X]).IsRoot s₂ := by
-  let u := a * B - A * b
-  let v := a * d - A * c
-  have hu' : u < 0 := by simpa [u] using hu
-  have hN' : a * v ^ 2 - b * u * v + c * u ^ 2 < 0 := by simpa [u, v] using hN
-  have hD : 0 < b ^ 2 - 4 * a * c :=
-    quadratic_discrim_pos_of_remainder_value_neg ha hu' hN'
-  have hfLalg : 0 < a * L ^ 2 + b * L + c := by simpa [quadratic_eval] using hfL
-  have hfL'alg : 2 * a * L + b < 0 := by rwa [quadratic_derivative_eval] at hfL'
-  obtain ⟨r₁, r₂, hLr₁, hr₁r₂, hfr₁, hfr₂⟩ :=
-    quadratic_roots_strictly_right_of_point ha hD hfLalg hfL'alg
+  have hD := quadratic_discrim_pos_of_remainder_value_neg ha hu hN
+  obtain ⟨r₁, r₂, hLr₁, hr₁r₂, hfr₁, hfr₂⟩ := quadratic_roots_strictly_right_of_point ha hD
+    (hfL.trans_eq (quadratic_eval ..)) ((quadratic_derivative_eval ..).symm.trans_lt hfL')
   obtain ⟨z, hr₁z, hzr₂, huz⟩ :=
-    remainder_root_strictly_between_quadratic_roots ha hu' hN' hr₁r₂ hfr₁ hfr₂
-  obtain ⟨hgr₁, hgr₂⟩ := second_quadratic_signs_at_first_roots ha hu hr₁z hzr₂
-    hfr₁ hfr₂ (by simpa [u, v] using huz)
+    remainder_root_strictly_between_quadratic_roots ha hu hN hr₁r₂ hfr₁ hfr₂
+  obtain ⟨hgr₁, hgr₂⟩ := second_quadratic_signs_at_first_roots ha hu hr₁z hzr₂ hfr₁ hfr₂ huz
   obtain ⟨s₁, s₂, hr₁s₁, hs₁r₂, hr₂s₂, hs₁, hs₂⟩ :=
     second_quadratic_roots_around_first_roots hA hr₁r₂ hgr₁ hgr₂
-  refine ⟨r₁, r₂, s₁, s₂, hLr₁, hr₁s₁, hs₁r₂, hr₂s₂, ?_, ?_, ?_, ?_⟩
-  · simpa [Polynomial.IsRoot.def, quadratic_eval] using hfr₁
-  · simpa [Polynomial.IsRoot.def, quadratic_eval] using hfr₂
-  · simpa [Polynomial.IsRoot.def, quadratic_eval] using hs₁
-  · simpa [Polynomial.IsRoot.def, quadratic_eval] using hs₂
+  exact ⟨r₁, r₂, s₁, s₂, hLr₁, hr₁s₁, hs₁r₂, hr₂s₂, (quadratic_eval ..).trans hfr₁,
+    (quadratic_eval ..).trans hfr₂, (quadratic_eval ..).trans hs₁, (quadratic_eval ..).trans hs₂⟩
 
 private theorem quadratic_remainder_signs_of_ordered_roots
     {a b c A B d L r₁ r₂ s₁ s₂ : ℝ} (ha : 0 < a) (hA : 0 < A)

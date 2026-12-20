@@ -341,40 +341,28 @@ private lemma mono_left_of_lt (hQ : ∀ i k j, i ≤ k → k ≤ j → min (b i)
 
 /-- The key interpolation estimate: with a positive lower bound `c` at distance `K * M`,
 a value `A = σ b k ≥ c` forces `(σ b j) ^ K ≥ A ^ (K - 1) * c` on the next `M` sites. -/
-private lemma pow_interp (hnn : ∀ j, 0 ≤ b j) (hlc : ∀ j, b (j - 1) * b (j + 1) ≤ b j ^ 2)
+private theorem pow_interp (hnn : ∀ j, 0 ≤ b j) (hlc : ∀ j, b (j - 1) * b (j + 1) ≤ b j ^ 2)
     (hnz : ∀ i j k, i < j → j < k → b i ≠ 0 → b k ≠ 0 → b j ≠ 0)
     {σ c : ℝ} (hσ : 0 < σ) (hc : 0 < c) {K M : ℕ} (hK : 1 ≤ K) (hM : 1 ≤ M) {k : ℤ}
     (hA : c ≤ σ * b k) (hB : c ≤ σ * b (k + (K * M : ℕ))) (i : ℕ) (hi : i ≤ M) :
     (σ * b k) ^ (K - 1) * c ≤ (σ * b (k + i)) ^ K := by
-  have hk : 0 < b k := by by_contra h; push Not at h; nlinarith [hnn k]
-  have hq : 0 < b (k + (K * M : ℕ)) := by
-    by_contra h; push Not at h; nlinarith [hnn (k + (K * M : ℕ))]
-  have hiN : i ≤ K * M := hi.trans (by nlinarith)
+  have hk : 0 < b k := (mul_pos_iff_of_pos_left hσ).1 (hc.trans_le hA)
+  have hq : 0 < b (k + (K * M : ℕ)) := (mul_pos_iff_of_pos_left hσ).1 (hc.trans_le hB)
+  have hiN : i ≤ K * M := hi.trans (Nat.le_mul_of_pos_left M hK)
   have key := log_chord hnn hlc hnz hk hq (by lia) i (by push_cast; lia)
   have hj : 0 < b (k + i) := pos_between hnn hnz hk hq (by lia) (by push_cast; lia)
   have e : ((k + ((K * M : ℕ) : ℤ) - k : ℤ) : ℝ) = (K : ℝ) * M := by push_cast; ring
   rw [e] at key
-  set la := Real.log (σ * b k)
-  set lb := Real.log (σ * b (k + (K * M : ℕ)))
-  set lj := Real.log (σ * b (k + i))
-  have hla : la = Real.log σ + Real.log (b k) := Real.log_mul hσ.ne' hk.ne'
-  have hlb : lb = Real.log σ + Real.log (b (k + (K * M : ℕ))) := Real.log_mul hσ.ne' hq.ne'
-  have hlj : lj = Real.log σ + Real.log (b (k + i)) := Real.log_mul hσ.ne' hj.ne'
-  have hca : Real.log c ≤ la := Real.log_le_log hc hA
-  have hcb : Real.log c ≤ lb := Real.log_le_log hc hB
+  have hca := (Real.log_le_log hc hA).trans_eq (Real.log_mul hσ.ne' hk.ne')
+  have hcb := (Real.log_le_log hc hB).trans_eq (Real.log_mul hσ.ne' hq.ne')
   have hiM : (i : ℝ) ≤ M := by exact_mod_cast hi
-  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
-  have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast hK
-  have h1 : ((K : ℝ) * M - i) * la + i * lb ≤ (K : ℝ) * M * lj := by rw [hla, hlb, hlj]; nlinarith
-  have h2 : (M : ℝ) * (((K : ℝ) - 1) * la + Real.log c) ≤ M * (K * lj) := by
-    have : (0 : ℝ) ≤ (M - i) * (la - Real.log c) := mul_nonneg (by linarith) (by linarith)
-    have : (i : ℝ) * Real.log c ≤ i * lb := mul_le_mul_of_nonneg_left hcb (by positivity)
-    nlinarith
-  have h3 : ((K : ℝ) - 1) * la + Real.log c ≤ K * lj := le_of_mul_le_mul_left h2 (by linarith)
-  have hApos : 0 < σ * b k := mul_pos hσ hk
   rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_mul (by positivity) hc.ne',
-    Real.log_pow, Real.log_pow, Nat.cast_sub hK]
-  push_cast; exact h3
+    Real.log_pow, Real.log_pow, Real.log_mul hσ.ne' hk.ne', Real.log_mul hσ.ne' hj.ne',
+    Nat.cast_sub hK]
+  refine le_of_mul_le_mul_left ?_ (by exact_mod_cast hM : (0 : ℝ) < M)
+  push_cast
+  nlinarith [mul_nonneg (sub_nonneg.2 hiM) (sub_nonneg.2 hca),
+    mul_nonneg i.cast_nonneg (sub_nonneg.2 hcb)]
 
 end LogConcave
 

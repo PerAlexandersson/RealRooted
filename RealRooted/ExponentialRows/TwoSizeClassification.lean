@@ -256,34 +256,21 @@ private theorem ordered_coeff_recurrence (p q : ℝ[X]) :
     PowerSeries.coeff 0 F = 1 ∧ PowerSeries.coeff 1 F = p ∧
       ∀ n : ℕ, PowerSeries.coeff (n + 2) F =
         p * PowerSeries.coeff (n + 1) F + q * PowerSeries.coeff n F := by
-  let F : PowerSeries ℝ[X] := PowerSeries.invOfUnit
-    (1 - PowerSeries.C p * PowerSeries.X - PowerSeries.C q * PowerSeries.X ^ 2) 1
-  have hzero : PowerSeries.constantCoeff
-      (1 - PowerSeries.C p * PowerSeries.X - PowerSeries.C q * PowerSeries.X ^ 2) = 1 := by
-    simp only [map_sub, map_one, map_mul, map_pow, PowerSeries.constantCoeff_X,
-      zero_pow two_ne_zero, mul_zero, sub_zero]
+  intro F
   have hmul : F - PowerSeries.C p * (PowerSeries.X * F) -
       PowerSeries.C q * (PowerSeries.X ^ 2 * F) = 1 := by
     have h := PowerSeries.mul_invOfUnit
-      (1 - PowerSeries.C p * PowerSeries.X - PowerSeries.C q * PowerSeries.X ^ 2) 1 hzero
+      (1 - PowerSeries.C p * PowerSeries.X - PowerSeries.C q * PowerSeries.X ^ 2) 1 (by simp)
     change _ * F = 1 at h
     linear_combination h
   have h0 : PowerSeries.coeff 0 F = 1 := by
     rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.constantCoeff_invOfUnit]
     rfl
-  have h1 : PowerSeries.coeff 1 F = p := by
-    have h := congrArg (PowerSeries.coeff 1) hmul
-    simp only [map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
-      PowerSeries.coeff_X_pow_mul', Nat.not_ofNat_le_one,
-      ↓reduceIte, PowerSeries.coeff_one, Nat.one_ne_zero, h0, mul_one, mul_zero, sub_zero] at h
-    exact sub_eq_zero.mp h
-  refine ⟨h0, h1, ?_⟩
-  intro n
-  have h := congrArg (PowerSeries.coeff (n + 2)) hmul
-  rw [map_sub, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-    PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X_pow_mul] at h
-  rw [PowerSeries.coeff_one, ite_eq_right (by lia : n + 2 ≠ 0)] at h
-  linear_combination h
+  refine ⟨h0, ?_, fun n => ?_⟩
+  · have h := congrArg (PowerSeries.coeff 1) hmul
+    simpa [h0, PowerSeries.coeff_X_pow_mul', sub_eq_zero] using h
+  · have h := congrArg (PowerSeries.coeff (n + 2)) hmul
+    simpa [PowerSeries.coeff_X_pow_mul, sub_sub, sub_eq_zero] using h
 
 /-- The first three reversed path-matching coefficients are explicit. -/
 private theorem path_reverse_low_coeff (m : ℕ) :
@@ -318,36 +305,24 @@ arbitrarily close to zero. -/
 private theorem path_exists_small_inverse_root (m : ℕ) :
     ∃ v : ℝ, 0 < v ∧ v < 2 / (m + 2 : ℝ) ∧
       (pathMatchingPolynomial (2 * (m + 2))).eval (-v⁻¹) = 0 := by
-  let f := pathMatchingPolynomial (2 * (m + 2))
-  let g := f.reverse
   have hf := isPFPolynomial_pathMatchingPolynomial (2 * (m + 2))
-  have hg : IsPFPolynomial g := hf.reverse
   obtain ⟨h0, h1, h2⟩ := path_reverse_low_coeff m
-  have hpos : 0 < g.coeff 1 := by rw [h1]; positivity
-  let e := (m + 1 : ℝ) * (m + 4) / (3 * (m + 2) * (m + 3))
-  have he : 2 * g.coeff 2 = e * g.coeff 1 ^ 2 := by
-    rw [h1, h2]
-    dsimp only [e]
-    field_simp
-    ring
-  have he2 : e < 1 / 2 := by
-    dsimp only [e]
-    rw [div_lt_iff₀ (by positivity)]
-    nlinarith
   obtain ⟨v, hv, hroot, _, _, _, hvlt, _, _, _⟩ :=
-    hg.exists_largest_root_lt_two_div_coeff_one h0 hpos he he2
-  refine ⟨v, hv, ?_, ?_⟩
-  · rw [h1] at hvlt
-    have hh : 2 / ((m + 2 : ℝ) * (m + 3) / 2) ≤ 2 / (m + 2 : ℝ) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith
-    exact hvlt.trans_le hh
+    hf.reverse.exists_largest_root_lt_two_div_coeff_one h0 (by rw [h1]; positivity)
+      (ε := (m + 1 : ℝ) * (m + 4) / (3 * (m + 2) * (m + 3)))
+      (by
+        rw [h1, h2]
+        field_simp
+        ring)
+      (by
+        rw [div_lt_iff₀ (by positivity)]
+        nlinarith)
+  refine ⟨v, hv, hvlt.trans_le ?_, ?_⟩
+  · rw [h1, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
   · obtain ⟨r, hr, heq⟩ := (DegreeDropReversal.mem_roots_reverse_iff hf.splits
       (by rw [coeff_zero_pathMatchingPolynomial]; exact one_ne_zero)).mp hroot
-    have hrval : r = -v⁻¹ := by
-      have h := congrArg Inv.inv heq
-      simpa only [inv_inv, inv_neg] using h
-    rw [← hrval]
+    rw [← inv_neg, ← heq, inv_inv]
     exact isRoot_of_mem_roots hr
 
 /-- The ordered recurrence with activities `s+bX` and `dX` preserves the

@@ -359,33 +359,21 @@ private theorem orderTwoZeroTransform_interlacing
         basisTransform (fun n => orderTwoBasis a 1 0 s (n + 1)) p] := by
   induction hdegree : p.natDegree using Nat.strong_induction_on generalizing p with
   | ind n ih =>
-      by_cases hp0 : p = 0
-      · simpa [hp0] using
-          constantPair_interlacing (u := 0) (v := 0) le_rfl le_rfl
-      by_cases hn0 : n = 0
-      · have hpC : p = C (p.coeff 0) :=
-          Polynomial.eq_C_of_natDegree_eq_zero (by simpa [hdegree] using hn0)
-        rw [hpC]
-        simp only [basisTransform_C, orderTwoBasis]
-        rw [← map_mul]
-        simp only [mul_one]
-        exact constantPair_interlacing (hp.hasNonnegCoeffs 0)
-          (mul_nonneg (hp.hasNonnegCoeffs 0) hs)
-      · have hpos : 0 < p.natDegree := by
-          rw [hdegree]
-          exact Nat.pos_of_ne_zero hn0
-        obtain ⟨u, q, hu, hfactor, hq, hqdegree⟩ :=
-          hp.exists_X_sub_C_factor_of_pos_natDegree hpos
-        have hqstate := ih q.natDegree (by lia) hq rfl
-        have hfactor' : p = (X + C (-u)) * q := by simpa [sub_eq_add_neg] using hfactor
-        have hout := matrix_preserves_interlacing_seq0_of_2x2_weak
-          (orderTwoFactorMatrix (-u) a) (orderTwoFactorMatrix_rect (-u) a)
-          (orderTwoFactorMatrix_nonneg (neg_nonneg.mpr hu) ha)
-          (orderTwoFactorMatrix_affine (neg_nonneg.mpr hu) ha)
-          [basisTransform (orderTwoBasis a 1 0 s) q,
-            basisTransform (fun n => orderTwoBasis a 1 0 s (n + 1)) q]
-          (by simp) hqstate.1 hqstate.2
-        rwa [orderTwoFactorAction, ← hfactor'] at hout
+    rcases n.eq_zero_or_pos with rfl | hpos
+    · rw [Polynomial.eq_C_of_natDegree_eq_zero hdegree]
+      simpa only [basisTransform_C, orderTwoBasis, mul_one, ← map_mul] using
+        constantPair_interlacing (hp.hasNonnegCoeffs 0) (mul_nonneg (hp.hasNonnegCoeffs 0) hs)
+    · obtain ⟨u, q, hu, hfactor, hq, hqdegree⟩ :=
+        hp.exists_X_sub_C_factor_of_pos_natDegree (hdegree ▸ hpos)
+      have hqstate := ih q.natDegree (by lia) hq rfl
+      have hout := matrix_preserves_interlacing_seq0_of_2x2_weak
+        (orderTwoFactorMatrix (-u) a) (orderTwoFactorMatrix_rect (-u) a)
+        (orderTwoFactorMatrix_nonneg (neg_nonneg.mpr hu) ha)
+        (orderTwoFactorMatrix_affine (neg_nonneg.mpr hu) ha)
+        [basisTransform (orderTwoBasis a 1 0 s) q,
+          basisTransform (fun n => orderTwoBasis a 1 0 s (n + 1)) q]
+        (by simp) hqstate.1 hqstate.2
+      rwa [orderTwoFactorAction, map_neg, ← sub_eq_add_neg, ← hfactor] at hout
 
 /-- For nonnegative `a` and `s`, the unshifted order-two basis transform sends
 every PF polynomial to a PF polynomial. -/
