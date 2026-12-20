@@ -109,35 +109,17 @@ theorem RootCountCompatible.of_forall_pos_exists_close_succDegreeCrossing
         (∀ j, 1 ≤ j → j < f.natDegree →
           rf.getD j 0 ≤ rg.getD (j - 1) 0)) :
     RootCountCompatible f g := by
-  have hcross :
-      (∀ j, 1 ≤ j → j ≤ f.natDegree →
-        (rootSeqDesc g).getD j 0 ≤
-          (rootSeqDesc f).getD (j - 1) 0) ∧
-      (∀ j, 1 ≤ j → j < f.natDegree →
-        (rootSeqDesc f).getD j 0 ≤
-          (rootSeqDesc g).getD (j - 1) 0) := by
-    constructor
-    · intro j hj1 hj
-      apply getD_le_of_forall_pos_exists_close
-      · rw [rootSeqDesc_length hg, hdeg]
-        lia
-      · rw [rootSeqDesc_length hf]
-        lia
-      · intro ρ hρ
-        obtain ⟨rf, rg, hff, hgg, hfg⟩ := hclose ρ hρ
-        exact ⟨rg, rf, hgg, hff, hfg.1 j hj1 hj⟩
-    · intro j hj1 hj
-      apply getD_le_of_forall_pos_exists_close
-      · simpa only [rootSeqDesc_length hf] using hj
-      · rw [rootSeqDesc_length hg, hdeg]
-        lia
-      · intro ρ hρ
-        obtain ⟨rf, rg, hff, hgg, hfg⟩ := hclose ρ hρ
-        exact ⟨rf, rg, hff, hgg, hfg.2 j hj1 hj⟩
-  have hlower := succDegreeRootCount_of_rootCrossing hf hg hdeg hcross
-  have hupper := succDegreeRootCountAbove_of_rootCount hf hg hdeg hlower
-  exact RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot
-    hf_ne hg_ne (fun x _ _ => hupper x)
+  have hlf := rootSeqDesc_length hf
+  have hlg := rootSeqDesc_length hg
+  have hlower := succDegreeRootCount_of_rootCrossing hf hg hdeg
+    ⟨fun j hj1 hj ↦ getD_le_of_forall_pos_exists_close (by lia) (by lia) fun ρ hρ ↦ by
+      obtain ⟨rf, rg, hff, hgg, hfg⟩ := hclose ρ hρ
+      exact ⟨rg, rf, hgg, hff, hfg.1 j hj1 hj⟩,
+    fun j hj1 hj ↦ getD_le_of_forall_pos_exists_close (by lia) (by lia) fun ρ hρ ↦ by
+      obtain ⟨rf, rg, hff, hgg, hfg⟩ := hclose ρ hρ
+      exact ⟨rf, rg, hff, hgg, hfg.2 j hj1 hj⟩⟩
+  exact RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot hf_ne hg_ne
+    fun x _ _ ↦ succDegreeRootCountAbove_of_rootCount hf hg hdeg hlower x
 
 /-- Same-degree root-count compatibility is closed under close compatible pairs. -/
 theorem RootCountCompatible.of_forall_pos_exists_close_sameDegreeCompatible

@@ -40,39 +40,28 @@ theorem card_roots_derivProductPowMap_gt_eq_ite (ha : 0 < a) (hw : w.natDegree �
     (hv : ∀ r, w.eval r ≤ 0 → r ≤ v) :
     ((derivProductPowMap w (assocCoeff a (w.coeff 2)) g p).roots.filter (v < ·)).card =
       if p.eval (g.eval v) < 0 then 1 else 0 := by
-  have hd {q : ℝ[X]} (hq : IsRealRootedIn J q) :=
-    natDegree_derivProductPowMap hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA) hg hq
+  set F := derivProductPowMap w (assocCoeff a (w.coeff 2)) g
   have hpos := mapsPosRealRootedIn_derivProductPowMap_of_even hw hA (assocCoeff_zero _ _)
     (assocCoeff_nonneg ha.le hA) (assocProduct_assoc ha.le hw hA) hg he hT
-  have hrr : IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) :=
-    ⟨(hd hp).1, hT p rfl hp, fun _ _ ↦ trivial⟩
-  have hLC := (hpos p rfl (hasPosLeadingCoeff_of_monic hpm) hp).1
-  have heval := eval_derivProductPowMap_of_eval_eq_zero (g := g)
-    (assocCoeff_zero a (w.coeff 2)) hv0 p
+  have key {q} (hq : IsRealRootedIn J q) (hqm : q.Monic) (hqd : q.natDegree = p.natDegree) :=
+    hpos q hqd (hasPosLeadingCoeff_of_monic hqm) hq
+  have hI {q} (hq : IsRealRootedIn J q) (hqm : q.Monic) (hqd : q.natDegree = p.natDegree) :=
+    isRealRootedIn_Iic_iff_card_gt_eq_zero (key hq hqm hqd).1.ne_zero (key hq hqm hqd).2 v
+  have main {q} (hq : IsRealRootedIn J q) (hqm : q.Monic) (hqd : q.natDegree = p.natDegree)
+      (hne : q.eval (g.eval v) ≠ 0) :
+      ((F q).roots.filter (v < ·)).card = if q.eval (g.eval v) < 0 then 1 else 0 := by
+    rw [← eval_derivProductPowMap_of_eval_eq_zero (g := g) (assocCoeff_zero a (w.coeff 2)) hv0 q]
+      at hne ⊢
+    exact card_roots_filter_gt_eq_ite_of_le_one (key hq hqm hqd).2 (key hq hqm hqd).1 hne
+      (card_roots_derivProductPowMap_gt_le_one ha hw hA hg hJ hq hqm (hqd.symm ▸ he)
+        (by rw [hqd]; exact hT) hv)
   by_cases hz : p.eval (g.eval v) = 0
-  · have hloc : IsRealRootedIn (Iic v)
-        (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
-      apply isRealRootedIn_derivProductPowMap_of_eval_eq_zero ha hw hA hg hJ isClosed_Iic
-        (fun r hr ↦ hv r hr) hp hpm he hT hz
-      intro q hqm hq hqd hqpos
-      have hqrr : IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q) :=
-        ⟨(hd hq).1, hT q hqd hq, fun _ _ ↦ trivial⟩
-      have hqLC := (hpos q hqd (hasPosLeadingCoeff_of_monic hqm) hq).1
-      have hqeval := eval_derivProductPowMap_of_eval_eq_zero (g := g)
-        (assocCoeff_zero a (w.coeff 2)) hv0 q
-      have hQpos : 0 < (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q).eval v :=
-        hqeval.symm ▸ hqpos
-      apply (isRealRootedIn_Iic_iff_card_gt_eq_zero (hd hq).1 hqrr.splits v).mpr
-      rw [card_roots_filter_gt_eq_ite_of_le_one hqrr.splits hqLC hQpos.ne'
-        (card_roots_derivProductPowMap_gt_le_one ha hw hA hg hJ hq hqm (hqd.symm ▸ he)
-          (by rw [hqd]; exact hT) hv)]
-      exact ite_eq_right (not_lt.mpr hQpos.le)
-    have hc := (isRealRootedIn_Iic_iff_card_gt_eq_zero (hd hp).1 hrr.splits v).mp hloc
-    simpa only [hz, lt_self_iff_false, ite_false] using hc
-  · rw [← heval]
-    exact card_roots_filter_gt_eq_ite_of_le_one hrr.splits hLC
-      (by rw [heval]; exact hz)
-      (card_roots_derivProductPowMap_gt_le_one ha hw hA hg hJ hp hpm he hT hv)
+  · simpa only [hz, lt_self_iff_false, ite_false] using
+      (hI hp hpm rfl).mp
+        (isRealRootedIn_derivProductPowMap_of_eval_eq_zero ha hw hA hg hJ isClosed_Iic hv hp hpm
+          he hT hz fun q hqm hq hqd hqpos ↦ (hI hq hqm hqd).mpr (by
+            rw [main hq hqm hqd hqpos.ne', ite_eq_right (not_lt.mpr hqpos.le)]))
+  · exact main hp hpm rfl hz
 
 /-- The lower exterior count of an even monic source image is the indicator of a negative
 source evaluation at the endpoint level. Zero evaluations contribute no exterior roots. -/

@@ -150,42 +150,29 @@ theorem barrierLine_convexOn_of_aboveRoots {m : ℕ}
     ConvexOn ℝ (Set.Ici 0) (barrierLine i j p z) := by
   let F := coordinateRestriction z j p
   let G := coordinateRestriction z j (MvPolynomial.pderiv i p)
-  let R : ℝ → ℝ := fun t => G.eval t / F.eval t
-  have hFpos : ∀ t, t ∈ Set.Ici 0 → 0 < F.eval t := by
-    exact fun t ht => coordinateRestriction_eval_pos_of_aboveRoots j habove t ht
-  have hline : barrierLine i j p z = R := by
-    funext t
-    exact barrierLine_eq_ratio i j p z t
-  have hcont : ContinuousOn R (Set.Ici 0) := by
-    apply ContinuousOn.div
-    · exact G.continuous_aeval.continuousOn
-    · exact F.continuous_aeval.continuousOn
-    · exact fun t ht => (hFpos t ht).ne'
-  have hdiff : DifferentiableOn ℝ R (Set.Ioi 0) := by
-    intro t ht
-    have h := PickRatio.polynomialRatio_hasDerivAt F G
-      (hFpos t (Set.mem_Ici.mpr (le_of_lt ht))).ne'
-    simpa [R] using h.differentiableAt.differentiableWithinAt
-  have hdiff2 : DifferentiableOn ℝ (deriv R) (Set.Ioi 0) := by
-    intro t ht
-    have hR' := ratioDerivative_differentiableAt F G
-      (hFpos t (Set.mem_Ici.mpr (le_of_lt ht))).ne'
-    have heq : PickRatio.polynomialRatioDerivative F G =ᶠ[nhds t] deriv R := by
-      filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs
-      exact (PickRatio.polynomialRatio_hasDerivAt F G
-        (hFpos s (Set.mem_Ici.mpr (le_of_lt hs))).ne').deriv.symm
-    exact hR'.congr_of_eventuallyEq heq.symm |>.differentiableWithinAt
-  rw [hline]
-  apply convexOn_of_deriv2_nonneg (convex_Ici 0) hcont
-    (by simpa only [interior_Ici] using hdiff)
-    (by simpa only [interior_Ici] using hdiff2)
+  have hFpos (t : ℝ) (ht : 0 ≤ t) : 0 < F.eval t :=
+    coordinateRestriction_eval_pos_of_aboveRoots j habove t ht
+  have hline : barrierLine i j p z = fun t => G.eval t / F.eval t :=
+    funext (barrierLine_eq_ratio i j p z)
+  have hder (t : ℝ) (ht : 0 < t) :=
+    PickRatio.polynomialRatio_hasDerivAt F G (hFpos t ht.le).ne'
+  have hsign (t : ℝ) (ht : 0 ≤ t) := barrierLine_deriv_signs hstable habove i j ht
+  rw [hline] at hsign ⊢
+  apply convexOn_of_deriv2_nonneg (convex_Ici 0)
+    (G.continuous_aeval.continuousOn.div F.continuous_aeval.continuousOn
+      fun t ht => (hFpos t ht).ne')
+    (by
+      simp only [interior_Ici]
+      exact fun t ht => (hder t ht).differentiableAt.differentiableWithinAt)
+    (by
+      simp only [interior_Ici]
+      intro t ht
+      refine (ratioDerivative_differentiableAt F G (hFpos t ht.le).ne').congr_of_eventuallyEq ?_
+        |>.differentiableWithinAt
+      filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs using (hder s hs).deriv)
   intro t ht
-  have ht' : t ∈ Set.Ioi (0 : ℝ) := by simpa only [interior_Ici] using ht
-  have hsign := barrierLine_deriv_signs hstable habove i j ht'.le
-  have hfun : deriv R = deriv (barrierLine i j p z) := by rw [hline]
-  change 0 ≤ deriv (deriv R) t
-  rw [hfun]
-  simpa only [Function.iterate_succ_apply, Function.comp_apply] using hsign.2
+  rw [interior_Ici] at ht
+  exact (hsign t (le_of_lt ht)).2
 
 /-- Increasing one coordinate above an above-roots point does not increase the barrier. -/
 theorem barrierLine_le_of_nonneg {m : ℕ} {p : MvPolynomial (Fin m) ℝ}

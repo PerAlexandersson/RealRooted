@@ -159,41 +159,29 @@ theorem det_orientedIncMatrix_submatrix_ne_zero_iff (r : V) (f : {v // v ≠ r} 
       (SimpleGraph.fromEdgeSet (Set.range f)).Connected := by
   set H := SimpleGraph.fromEdgeSet (Set.range f)
   rw [Ne, ← exists_vecMul_eq_zero_iff]
-  constructor
-  · intro h
-    by_contra hc
-    obtain ⟨x, hx⟩ : ∃ x, ¬ H.Reachable r x := by
-      by_contra hall
-      push Not at hall
-      exact hc ((H.connected_iff_exists_forall_reachable).mpr ⟨r, hall⟩)
-    have hxr : x ≠ r := fun h => hx (h ▸ SimpleGraph.Reachable.refl _)
+  refine ⟨fun h => ?_, fun hconn ⟨v, hv0, hv⟩ => ?_⟩
+  · refine H.connected_iff_exists_forall_reachable.mpr ⟨r, fun x => ?_⟩
+    by_contra hx
     let y : V → ℤ := fun z => if H.Reachable x z then 1 else 0
     have hyr : y r = 0 := by simp [y, show ¬ H.Reachable x r from fun h => hx h.symm]
-    refine h ⟨fun i => y i, fun h0 => by simpa [y] using congrFun h0 ⟨x, hxr⟩, ?_⟩
-    funext j
+    refine h ⟨fun i => y i, fun h0 => by
+      simpa [y] using congrFun h0 ⟨x, fun h => hx (h ▸ .refl _)⟩, funext fun j => ?_⟩
     rw [vecMul_submatrix_val y hyr, Pi.zero_apply, sub_eq_zero]
     by_cases hab : (Quot.out (f j)).1 = (Quot.out (f j)).2
     · rw [hab]
-    · have hadj : H.Adj (Quot.out (f j)).1 (Quot.out (f j)).2 :=
-        (SimpleGraph.fromEdgeSet_adj _).mpr ⟨⟨j, (Quot.out_eq (f j)).symm⟩, hab⟩
-      have hiff : H.Reachable x (Quot.out (f j)).1 ↔ H.Reachable x (Quot.out (f j)).2 :=
-        ⟨fun h => h.trans hadj.reachable, fun h => h.trans hadj.reachable.symm⟩
-      simp only [y, hiff]
-  · rintro hconn ⟨v, hv0, hv⟩
-    let y : V → ℤ := fun z => if h : z = r then 0 else v ⟨z, h⟩
+    · have hr := ((SimpleGraph.fromEdgeSet_adj _).mpr
+        ⟨⟨j, (Quot.out_eq (f j)).symm⟩, hab⟩ : H.Adj _ _).reachable
+      exact if_congr ⟨fun h => h.trans hr, fun h => h.trans hr.symm⟩ rfl rfl
+  · let y : V → ℤ := fun z => if h : z = r then 0 else v ⟨z, h⟩
     have hyv : (fun i : {v // v ≠ r} => y i) = v := funext fun i => by simp [y, i.2]
-    have hadj : ∀ a b, H.Adj a b → y a = y b := by
-      intro a b hab
+    have hadj : ∀ a b, H.Adj a b → y a = y b := fun a b hab => by
       obtain ⟨⟨j, hj⟩, -⟩ := (SimpleGraph.fromEdgeSet_adj _).mp hab
       have hcol := congrFun hv j
       rw [← hyv, vecMul_submatrix_val y (by simp [y]), Pi.zero_apply, sub_eq_zero] at hcol
       rcases out_eq_or hj with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> grind
-    have hreach : ∀ z, Relation.ReflTransGen H.Adj r z → y z = y r := by
-      intro z hz
-      induction hz with
-      | refl => rfl
-      | tail _ hbc ih => exact (hadj _ _ hbc).symm.trans ih
     refine hv0 (hyv ▸ funext fun i => ?_)
+    have hreach : ∀ z, Relation.ReflTransGen H.Adj r z → y z = y r := fun z hz => by
+      induction hz with | refl => rfl | tail _ hbc ih => exact (hadj _ _ hbc).symm.trans ih
     simpa [y, i.2] using
       hreach i ((SimpleGraph.reachable_iff_reflTransGen _ _).mp (hconn.preconnected r i))
 

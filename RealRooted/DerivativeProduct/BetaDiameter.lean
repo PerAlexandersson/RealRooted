@@ -141,43 +141,28 @@ private theorem endpoint_root_sum_width {β : ℝ} (hβ : 0 < β) (ds : List ℕ
         ((betaProductList β (ds.map fun d => X ^ d)).roots.sum -
           (betaProductList β (ds.map fun d => (X + 1) ^ d)).roots.sum) =
       (ds.sum : ℝ) * (β - 1) + (ds.map fun d : ℕ => (d : ℝ) ^ 2).sum := by
-  obtain ⟨hl, hld⟩ := endpoint_factors (ds := ds) 1 (by norm_num)
-  obtain ⟨hu, hud⟩ := endpoint_factors (ds := ds) 0 (by norm_num)
-  simp only [C_1] at hl hld
-  simp only [C_0, add_zero] at hu hud
-  have hsL := roots_sum_betaProductList hβ hl
-  have hsU := roots_sum_betaProductList hβ hu
-  rw [hld] at hsL
-  rw [hud] at hsU
+  have key : ∀ a : ℝ, -a ∈ Icc (-1 : ℝ) 0 →
+      (β + ds.sum - 1) * (betaProductList β (ds.map fun d => (X + C a : ℝ[X]) ^ d)).roots.sum =
+        -a * (ds.map fun d : ℕ => (β + (d : ℝ) - 1) * (d : ℝ)).sum -
+          degreePairSum (ds.map fun d => (X + C a : ℝ[X]) ^ d) := fun a ha => by
+    obtain ⟨h1, h2⟩ := endpoint_factors (ds := ds) a ha
+    have := roots_sum_betaProductList hβ h1
+    rw [h2] at this
+    rw [this]
+    congr 2
+    simp only [List.map_map, Function.comp_def, natDegree_pow, natDegree_X_add_C, mul_one,
+      roots_pow, roots_X_add_C, Multiset.sum_nsmul, Multiset.sum_singleton, nsmul_eq_mul]
+    rw [← List.sum_map_mul_left]
+    exact congrArg _ (List.map_congr_left fun d _ => by ring)
+  have h1 := key 1 (by norm_num)
+  have h0 := key 0 (by norm_num)
+  simp only [C_1, C_0, add_zero] at h1 h0
   have hpair : degreePairSum (ds.map fun d => (X + 1 : ℝ[X]) ^ d) =
-      degreePairSum (ds.map fun d => (X : ℝ[X]) ^ d) := by
-    apply degreePairSum_eq_of_forall₂
-    rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same]
-    intro d _
-    simp only [natDegree_pow, show (X + 1 : ℝ[X]).natDegree = 1 by
-        simpa only [C_1] using natDegree_X_add_C (1 : ℝ),
-      natDegree_X, mul_one]
-  have hsumL : ((ds.map fun d => (X + 1 : ℝ[X]) ^ d).map
-      fun f => (β + f.natDegree - 1) * f.roots.sum).sum =
-        -(ds.map fun d : ℕ => (β + (d : ℝ) - 1) * (d : ℝ)).sum := by
-    rw [List.map_map, List.sum_neg, List.map_map]
-    congr 1
-    apply List.map_congr_left
-    intro d _
-    dsimp only [Function.comp_def]
-    rw [natDegree_pow, show (X + 1 : ℝ[X]).natDegree = 1 by
-        simpa only [C_1] using natDegree_X_add_C (1 : ℝ), mul_one,
-      roots_pow, show (X + 1 : ℝ[X]) = X + C (1 : ℝ) by simp, roots_X_add_C,
-      Multiset.sum_nsmul, Multiset.sum_singleton, nsmul_eq_mul]
-    ring
-  have hsumU : ((ds.map fun d => (X : ℝ[X]) ^ d).map
-      fun f => (β + f.natDegree - 1) * f.roots.sum).sum = 0 := by
-    simp only [List.map_map, Function.comp_def, roots_X_pow, Multiset.sum_nsmul,
-      Multiset.sum_singleton, nsmul_eq_mul, mul_zero, List.map_const', List.sum_replicate]
-  rw [hsumL, hpair] at hsL
-  rw [hsumU] at hsU
+      degreePairSum (ds.map fun d => (X : ℝ[X]) ^ d) :=
+    degreePairSum_eq_of_forall₂ (by
+      simp [List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same])
   rw [← sum_degree_weights]
-  nlinarith [hsL, hsU]
+  linarith
 
 private theorem beta_add_total_sub_one_pos {β : ℝ} (hβ : 0 < β) {ds : List ℕ}
     (hN : ds.sum ≠ 0) : 0 < β + ds.sum - 1 := by

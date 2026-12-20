@@ -49,43 +49,26 @@ theorem derivative_interlaces_sub_C_of_mem_Icc {f : ℝ[X]} {a b s : ℝ}
     (hab : a ≤ b) (hs : s ∈ Icc a b)
     (ha_splits : (f - C a).Splits) (hb_splits : (f - C b).Splits) :
     Interlaces f.derivative (f - C s) := by
+  have key : ∀ t, (f - C t).Splits → Interlaces f.derivative (f - C t) := fun t ht => by
+    simpa only [Polynomial.derivative_sub, Polynomial.derivative_C, sub_zero] using
+      derivative_interlaces_of_natDegree_ne_zero ht (by simpa)
   rcases eq_or_lt_of_le hab with rfl | hab_lt
-  · have hs_eq : s = a := by grind
-    subst s
-    simpa only [Polynomial.derivative_sub, Polynomial.derivative_C, sub_zero] using
-      derivative_interlaces_of_natDegree_ne_zero ha_splits (by simpa)
-  let β : ℝ := (s - a) / (b - a)
-  have hβ0 : 0 ≤ β := div_nonneg (sub_nonneg.mpr hs.1) (sub_nonneg.mpr hab)
-  have hβ1 : β ≤ 1 := by
-    dsimp [β]
-    exact (div_le_one (sub_pos.mpr hab_lt)).mpr (by linarith [hs.2])
-  have ha_pos : HasPosLeadingCoeff (f - C a) := hasPosLeadingCoeff_sub_C hf_pos hdeg a
-  have hb_pos : HasPosLeadingCoeff (f - C b) := hasPosLeadingCoeff_sub_C hf_pos hdeg b
-  have ha_inter : StrictInterl f.derivative (f - C a) := by
-    simpa only [Polynomial.derivative_sub, Polynomial.derivative_C, sub_zero] using
-      (derivative_interlaces_of_natDegree_ne_zero ha_splits (by simpa)).toStrictInterl
-  have hb_inter : StrictInterl f.derivative (f - C b) := by
-    simpa only [Polynomial.derivative_sub, Polynomial.derivative_C, sub_zero] using
-      (derivative_interlaces_of_natDegree_ne_zero hb_splits (by simpa)).toStrictInterl
-  have hcombo : PosComboRealRooted (f - C a) (f - C b) :=
-    PosComboRealRooted.of_commonLeftInterleaver ha_inter hb_inter ha_pos hb_pos
-  have hsegment := hcombo.isRealRooted_closed_segment ha_pos.ne_zero ha_splits
-    hb_pos.ne_zero hb_splits hβ0 hβ1
-  have hbary : (1 - β) * a + β * b = s := by
-    dsimp [β]
-    field_simp
-    ring
+  · obtain rfl : s = a := by grind
+    exact key s ha_splits
+  obtain ⟨β, hβ0, hβ1, hbary⟩ : ∃ β : ℝ, 0 ≤ β ∧ β ≤ 1 ∧ (1 - β) * a + β * b = s :=
+    ⟨(s - a) / (b - a), div_nonneg (by linarith [hs.1]) (by linarith),
+      (div_le_one (by linarith)).2 (by linarith [hs.2]), by field_simp; ring⟩
+  have ha_pos := hasPosLeadingCoeff_sub_C hf_pos hdeg a
+  have hb_pos := hasPosLeadingCoeff_sub_C hf_pos hdeg b
+  have hsegment := PosComboRealRooted.isRealRooted_closed_segment
+    (PosComboRealRooted.of_commonLeftInterleaver (key a ha_splits).toStrictInterl
+      (key b hb_splits).toStrictInterl ha_pos hb_pos)
+    ha_pos.ne_zero ha_splits hb_pos.ne_zero hb_splits hβ0 hβ1
   have hlevel : C (1 - β) * (f - C a) + C β * (f - C b) = f - C s := by
-    calc
-      C (1 - β) * (f - C a) + C β * (f - C b) =
-          C ((1 - β) + β) * f - C ((1 - β) * a + β * b) := by
-            simp only [map_add, map_sub, map_mul, map_one]
-            ring
-      _ = f - C s := by rw [hbary]; simp
-  have hinter := derivative_interlaces_of_natDegree_ne_zero hsegment.2 (by
-    rw [hlevel, Polynomial.natDegree_sub_C]
-    exact hdeg)
-  simpa only [hlevel, Polynomial.derivative_sub, Polynomial.derivative_C, sub_zero] using hinter
+    rw [← hbary]
+    simp only [map_add, map_sub, map_mul, map_one]
+    ring
+  exact key s (hlevel ▸ hsegment.2)
 
 /-- If two constant levels of a nonconstant real polynomial split, then every intermediate
 constant level splits. -/
