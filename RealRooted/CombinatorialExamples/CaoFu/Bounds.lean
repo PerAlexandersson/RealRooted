@@ -204,30 +204,19 @@ theorem tsum_max_odd_le {r : ℕ} (hr : 3 ≤ r) {w : ℝ} (hw : 0 ≤ w) :
   have hb : Summable b := (summable_odd_power hr).mul_left ((w / 9) ^ r)
   have hterm (n : ℕ) : max (w / (2 * ((n : ℝ) + 1) + 1) ^ 2)
       ((w / (2 * ((n : ℝ) + 1) + 1) ^ 2) ^ r) ≤ a n + b n := by
-    have hfirst : w / (2 * ((n : ℝ) + 1) + 1) ^ 2 = a n := by dsimp [a]; ring
-    have hsecond : (w / (2 * ((n : ℝ) + 1) + 1) ^ 2) ^ r = b n := by
-      dsimp [b]
-      rw [← mul_pow]
-      congr 1
-      ring
-    rw [hsecond, hfirst]
-    exact max_le (le_add_of_nonneg_right (by dsimp [b]; positivity))
-      (le_add_of_nonneg_left (by dsimp [a]; positivity))
-  have hsum := Summable.of_nonneg_of_le
-    (fun n => le_max_of_le_left (by positivity)) hterm (ha.add hb)
-  have hle := hsum.tsum_le_tsum hterm (ha.add hb)
+    have h1 : w / (2 * ((n : ℝ) + 1) + 1) ^ 2 = a n := by dsimp [a]; ring
+    have h2 : (w / (2 * ((n : ℝ) + 1) + 1) ^ 2) ^ r = b n := by
+      dsimp [b]; rw [← mul_pow]; ring_nf
+    have : 0 ≤ a n := by dsimp [a]; positivity
+    have : 0 ≤ b n := by dsimp [b]; positivity
+    rw [h2, h1]
+    exact max_le (by linarith) (by linarith)
+  have hle := (Summable.of_nonneg_of_le (fun n => le_max_of_le_left (by positivity)) hterm
+    (ha.add hb)).tsum_le_tsum hterm (ha.add hb)
   rw [ha.tsum_add hb] at hle
-  have haeq : ∑' n, a n = w * ∑' n : ℕ, 1 / (2 * ((n : ℝ) + 1) + 1) ^ 2 := by
-    dsimp [a]
-    rw [tsum_mul_left]
-  have hbeq : ∑' n, b n =
-      (w / 9) ^ r * ∑' n : ℕ, (9 / (2 * ((n : ℝ) + 1) + 1) ^ 2) ^ r := by
-    dsimp [b]
-    rw [tsum_mul_left]
-  rw [haeq, hbeq] at hle
-  have hi : (∑' n : ℕ, 1 / (2 * ((n : ℝ) + 1) + 1) ^ 2) ≤ 1 / 4 :=
-    (tsum_odd_inv_sq_le (a := 1) (by norm_num)).trans (by norm_num)
-  have h₁ := mul_le_mul_of_nonneg_left hi hw
+  simp only [a, b, tsum_mul_left] at hle
+  have h₁ := mul_le_mul_of_nonneg_left
+    ((tsum_odd_inv_sq_le (a := 1) (by norm_num)).trans (by norm_num : _ ≤ (1 / 4 : ℝ))) hw
   have h₂ := mul_le_mul_of_nonneg_left (tsum_odd_power_le hr)
     (pow_nonneg (by positivity : 0 ≤ w / 9) r)
   linarith
