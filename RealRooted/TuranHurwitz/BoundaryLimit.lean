@@ -109,36 +109,20 @@ theorem family_turan_stable_boundary {c : Parameters} (hc : c.Admissible)
     turan m n (family c) ≠ 0 ∧
       ∀ z : ℂ, -c.lam < z.re → Polynomial.aeval z (turan m n (family c)) ≠ 0 := by
   have hne := family_turan_boundary_ne_zero hc ha hb ht hb₂ m n
-  refine ⟨hne, ?_⟩
+  refine ⟨hne, fun z hz heval => ?_⟩
   let P := fun k => (turan m n (family (perturbB₁ c (boundaryEpsilon c k)))).map
     (algebraMap ℝ ℂ)
-  let P₀ := (turan m n (family c)).map (algebraMap ℝ ℂ)
-  have hdeg : ∀ k, (P k).natDegree ≤ 2 * m + 2 * n := by
-    intro k
-    dsimp [P]
-    rw [natDegree_map]
-    exact natDegree_turan_perturb_le c ht _ m n
-  have hroots : ∀ k, ∀ r ∈ (P k).roots, r.re ≤ -c.lam := by
-    intro k r hr
-    by_contra hre
-    have hk := admissible_perturb_boundaryEpsilon hc ha hb₂ ht k
-    have hzero := (Polynomial.mem_roots'.mp hr).2
-    dsimp [P] at hzero
-    rw [IsRoot.def, Polynomial.eval_map_algebraMap] at hzero
-    exact aeval_family_turan_ne_zero_of_tau_eq_zero hk ha
-      (boundaryEpsilon_pos_and_le hc ha hb₂ k).1 ht m n r (lt_of_not_ge hre) hzero
-  have hlim : ∀ z : ℂ, Tendsto (fun k => (P k).eval z) atTop (𝓝 (P₀.eval z)) := by
-    intro z
-    simpa only [P, P₀, Polynomial.eval_map_algebraMap] using
-      tendsto_aeval_turan_boundary hb ht m n z
-  have hclosed : IsClosed {z : ℂ | z.re ≤ -c.lam} :=
-    isClosed_le Complex.continuous_re continuous_const
-  have hrootlimit := Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
-    hclosed hdeg hroots hlim
-  intro z hz heval
-  have hzroot : z ∈ P₀.roots := by
-    apply (Polynomial.mem_roots (Polynomial.map_ne_zero hne)).mpr
-    rwa [IsRoot.def, Polynomial.eval_map_algebraMap]
-  exact (not_le_of_gt hz) (hrootlimit z hzroot)
+  have hroots : ∀ k, ∀ r ∈ (P k).roots, r.re ≤ -c.lam := fun k r hr =>
+    le_of_not_gt fun hre => aeval_family_turan_ne_zero_of_tau_eq_zero
+      (admissible_perturb_boundaryEpsilon hc ha hb₂ ht k) ha
+      (boundaryEpsilon_pos_and_le hc ha hb₂ k).1 ht m n r hre
+      (by simpa only [P, IsRoot.def, eval_map_algebraMap] using (mem_roots'.mp hr).2)
+  have hlim : ∀ z : ℂ, Tendsto (fun k => (P k).eval z) atTop
+      (𝓝 (((turan m n (family c)).map (algebraMap ℝ ℂ)).eval z)) := fun z => by
+    simpa only [P, eval_map_algebraMap] using tendsto_aeval_turan_boundary hb ht m n z
+  exact not_le_of_gt hz (Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
+    (isClosed_le Complex.continuous_re continuous_const)
+    (fun k => (natDegree_map _).le.trans (natDegree_turan_perturb_le c ht _ m n)) hroots hlim z
+    ((mem_roots (map_ne_zero hne)).mpr (by rwa [IsRoot.def, eval_map_algebraMap])))
 
 end RealRooted.TuranHurwitz

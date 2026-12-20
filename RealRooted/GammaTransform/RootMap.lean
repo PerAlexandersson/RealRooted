@@ -220,35 +220,13 @@ lemma gammaTransform_X_sub_C_pow_mul_two
         (X - C r * (X + 1) ^ 2) ^ m * gammaTransform d γ
   | 0 => by simp
   | m + 1 => by
-      have hdeg :
-          ((X - C r) ^ m * γ).natDegree ≤ (d + 2 * m) / 2 := by
-        calc
-          ((X - C r) ^ m * γ).natDegree
-              ≤ ((X - C r) ^ m).natDegree + γ.natDegree :=
-            natDegree_mul_le
-          _ ≤ m * (X - C r).natDegree + γ.natDegree :=
-            Nat.add_le_add_right natDegree_pow_le _
-          _ ≤ m * 1 + d / 2 :=
-            Nat.add_le_add (Nat.mul_le_mul_left m (natDegree_X_sub_C_le r)) hγ
-          _ ≤ (d + 2 * m) / 2 := by lia
-      calc
-        gammaTransform (d + 2 * (m + 1)) ((X - C r) ^ (m + 1) * γ) =
-            gammaTransform ((d + 2 * m) + 2)
-              ((X - C r) * ((X - C r) ^ m * γ)) := by
-                rw [show d + 2 * (m + 1) = (d + 2 * m) + 2 by lia]
-                congr 1
-                rw [pow_succ]
-                ring
-        _ = (X - C r * (X + 1) ^ 2) *
-              gammaTransform (d + 2 * m) ((X - C r) ^ m * γ) :=
-          gammaTransform_X_sub_C_mul_two hdeg r
-        _ = (X - C r * (X + 1) ^ 2) *
-              ((X - C r * (X + 1) ^ 2) ^ m * gammaTransform d γ) := by
-          rw [gammaTransform_X_sub_C_pow_mul_two hγ r m]
-        _ = (X - C r * (X + 1) ^ 2) ^ (m + 1) *
-              gammaTransform d γ := by
-          rw [pow_succ]
-          ring
+      have hdeg : ((X - C r) ^ m * γ).natDegree ≤ (d + 2 * m) / 2 :=
+        (natDegree_mul_le_of_le (natDegree_pow_le_of_le m (natDegree_X_sub_C_le r)) hγ).trans
+          (by lia)
+      rw [show d + 2 * (m + 1) = d + 2 * m + 2 by lia,
+        show (X - C r) ^ (m + 1) * γ = (X - C r) * ((X - C r) ^ m * γ) by ring,
+        gammaTransform_X_sub_C_mul_two hdeg r, gammaTransform_X_sub_C_pow_mul_two hγ r m]
+      ring
 
 /-- Algebraic reciprocal-pair factorization away from `0` and `-1`. -/
 lemma gammaTransform_X_sub_C_pow_gammaRootMap_of_ne

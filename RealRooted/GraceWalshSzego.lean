@@ -481,31 +481,20 @@ theorem exists_eval_const_eq_of_le_dist {n : ℕ} {P : MvPolynomial (Fin n) ℂ}
   have hroot : ∀ z, q.IsRoot z ↔ MvPolynomial.eval (fun _ => z) P = v := by
     intro z; simp [q, eval_diagonalProjection, sub_eq_zero]
   by_cases hq : q = 0
-  · refine ⟨c + r, ?_, (hroot _).1 (by simp [hq])⟩
-    rw [dist_eq_norm, add_sub_cancel_left, Complex.norm_real, Real.norm_of_nonneg hr.le]
+  · exact ⟨c + r, by simp [dist_eq_norm, le_abs_self], (hroot _).1 (by simp [hq])⟩
   obtain ⟨z, hz, hS⟩ := exists_isRoot_forall_mem hq
     (S := fun k : ℕ => {z | r - r / ((k : ℝ) + 2) < dist z c})
-    (fun k l hkl z hz => by
-      simp only [Set.mem_ofPred_eq] at hz ⊢
-      have : r / ((l : ℝ) + 2) ≤ r / ((k : ℝ) + 2) := by gcongr
-      exact lt_of_le_of_lt (sub_le_sub_left this r) hz)
+    (fun k l hkl z hz => lt_of_le_of_lt
+      (sub_le_sub_left (by gcongr : r / ((l : ℝ) + 2) ≤ r / ((k : ℝ) + 2)) r) hz)
     (fun k => by
       have hk : r / ((k : ℝ) + 2) < r := div_lt_self hr (by linarith [k.cast_nonneg (α := ℝ)])
-      obtain ⟨w, hw, h⟩ := exists_eval_const_eq_of_lt_dist hsym hma hdeg
-        (sub_pos.2 hk) fun i =>
-          lt_of_lt_of_le (sub_lt_self r (by positivity)) (hζ i)
-      exact ⟨w, hw, (hroot w).2 h⟩)
-  refine ⟨z, ?_, (hroot z).1 hz⟩
-  by_contra! hlt
-  obtain ⟨k, hk⟩ := exists_nat_one_div_lt (div_pos (sub_pos.2 hlt) hr)
-  have := hS k
-  simp only [Set.mem_ofPred_eq] at this
-  have h2 : r / ((k : ℝ) + 2) < r - dist z c := by
-    calc r / ((k : ℝ) + 2) ≤ r * (1 / ((k : ℝ) + 1)) := by
-          rw [mul_one_div]; gcongr; linarith
-      _ < r * ((r - dist z c) / r) := by gcongr
-      _ = r - dist z c := by field_simp
-  generalize r / ((k : ℝ) + 2) = δ at this h2
-  linarith
+      exact (exists_eval_const_eq_of_lt_dist hsym hma hdeg (sub_pos.2 hk) fun i =>
+        (sub_lt_self r (by positivity)).trans_le (hζ i)).imp
+        fun w hw => ⟨hw.1, (hroot w).2 hw.2⟩)
+  refine ⟨z, le_of_forall_pos_lt_add fun ε hε => ?_, (hroot z).1 hz⟩
+  obtain ⟨k, hk⟩ := exists_nat_gt (r / ε)
+  have h2 : r / ((k : ℝ) + 2) < ε :=
+    (div_lt_iff₀ (by positivity)).2 (by linarith [(div_lt_iff₀ hε).1 hk])
+  linarith [show r - r / ((k : ℝ) + 2) < dist z c from hS k]
 
 end RealRooted

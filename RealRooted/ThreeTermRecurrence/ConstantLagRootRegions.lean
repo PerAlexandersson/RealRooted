@@ -114,38 +114,27 @@ theorem forall_constantLagFamily_isRoot_nonpos_iff
     {b : ℝ} (hb : 0 < b) (d c : ℝ) :
     (∀ n r, (constantLagFamily b d c n).IsRoot r → r ≤ 0) ↔
       2 * b ≤ d ∧ -(d + Real.sqrt (d ^ 2 - 4 * b ^ 2)) / 2 ≤ c := by
-  constructor
-  · intro hroots
-    let s := fun n => (constantLagFamily b d c n).eval 0
-    have hs0 : s 0 = 1 := by simp [s]
-    have hrec (n : ℕ) : s (n + 2) = d * s (n + 1) - b ^ 2 * s n := by
-      simp only [s, constantLagFamily_add_two, eval_sub, eval_mul, eval_add,
-        eval_X, eval_C, zero_add]
-    have hs : ∀ n, 0 ≤ s n := by
-      intro n
-      have hm := (constantLagFamily_isMonicOfDegree b d c n).monic
-      have hsplit := (constantLagFamily_strictInterl hb.ne' d c n).1.2
-      have hnn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hsplit).2
-        ⟨hasPosLeadingCoeff_of_monic hm,
-          fun r hr => hroots n r ((mem_roots hm.ne_zero).mp hr)⟩).1
-      simpa only [coeff_zero_eq_eval_zero] using hnn 0
-    have hspos : ∀ n, 0 < s n := by
-      intro n
-      induction n with
-      | zero => rw [hs0]; exact zero_lt_one
-      | succ n ih =>
-          by_contra h
-          have heq : s (n + 1) = 0 := le_antisymm (le_of_not_gt h) (hs _)
-          have hnext := hs (n + 2)
-          rw [hrec, heq, mul_zero, zero_sub] at hnext
-          have hmul := mul_pos (sq_pos_of_pos hb) ih
-          linarith
-    obtain ⟨hd, hc⟩ := scalar_necessary hb s hspos hrec
-    have hs1 : s 1 = d + c := by simp [s]
-    rw [hs1, hs0, div_one] at hc
-    exact ⟨hd, by linarith⟩
-  · rintro ⟨hd, hc⟩ n r hr
-    exact (constantLagFamily_isRoot_neg hb hd hc n hr).le
+  refine ⟨fun hroots => ?_, fun ⟨hd, hc⟩ n r hr =>
+    (constantLagFamily_isRoot_neg hb hd hc n hr).le⟩
+  let s := fun n => (constantLagFamily b d c n).eval 0
+  have hs0 : s 0 = 1 := by simp [s]
+  have hrec (n : ℕ) : s (n + 2) = d * s (n + 1) - b ^ 2 * s n := by
+    simp [s, constantLagFamily_add_two]
+  have hs : ∀ n, 0 ≤ s n := fun n => by
+    simpa only [coeff_zero_eq_eval_zero] using
+      ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos
+        (constantLagFamily_strictInterl hb.ne' d c n).1.2).2
+        ⟨hasPosLeadingCoeff_of_monic (constantLagFamily_isMonicOfDegree b d c n).monic,
+          fun r hr => hroots n r (isRoot_of_mem_roots hr)⟩).1 0
+  have hspos : ∀ n, 0 < s n := fun n => by
+    induction n with
+    | zero => rw [hs0]; exact zero_lt_one
+    | succ n ih =>
+      refine (hs _).lt_of_ne fun h => ?_
+      linarith [hs (n + 2), hrec n, mul_pos (sq_pos_of_pos hb) ih, mul_eq_zero_of_right d h.symm]
+  obtain ⟨hd, hc⟩ := scalar_necessary hb s hspos hrec
+  rw [show s 1 = d + c by simp [s], hs0, div_one] at hc
+  exact ⟨hd, by linarith⟩
 
 /-- The same parameter region characterizes strict negativity for all rows. -/
 theorem forall_constantLagFamily_isRoot_neg_iff

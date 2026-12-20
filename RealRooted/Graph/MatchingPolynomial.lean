@@ -181,38 +181,19 @@ theorem lineGraph_clawFree {V : Type u} (G : _root_.SimpleGraph V) :
     ClawFree G.lineGraph := by
   classical
   intro v s hneigh hind
-  have hs_card : Fintype.card {w // w ∈ s} = s.card := by simp
-  have hv_card :
-      Fintype.card {x // x ∈ (v : Sym2 V).toFinset} =
-        (v : Sym2 V).toFinset.card := by simp
-  have hshared : ∀ w : {w // w ∈ s},
-      ∃ x : V, x ∈ (v : Sym2 V) ∧ x ∈ ((w.val : G.edgeSet) : Sym2 V) :=
-    fun w => (_root_.SimpleGraph.lineGraph_adj_iff_exists.mp (hneigh w.val w.property)).2
-  let φ : {w // w ∈ s} → {x // x ∈ (v : Sym2 V).toFinset} := fun w =>
-    ⟨Classical.choose (hshared w), by
-      rw [Sym2.mem_toFinset]
-      exact (Classical.choose_spec (hshared w)).1⟩
-  have hφ_edge : ∀ w : {w // w ∈ s}, (φ w : V) ∈ ((w.val : G.edgeSet) : Sym2 V) :=
-    fun w => (Classical.choose_spec (hshared w)).2
-  have hφ_inj : Function.Injective φ := by
-    intro a b hab
-    apply Subtype.ext
-    by_contra hval_ne
-    have hcommon : (φ a : V) ∈ ((b.val : G.edgeSet) : Sym2 V) := by simp_all
-    have hadj : G.lineGraph.Adj a.val b.val := by
-      rw [_root_.SimpleGraph.lineGraph_adj_iff_exists]
-      exact ⟨hval_ne, ⟨(φ a : V), hφ_edge a, hcommon⟩⟩
-    exact hind.isIndepSet a.property b.property hval_ne hadj
-  have hcard_le_endpoints : s.card ≤ (v : Sym2 V).toFinset.card := by
-    rw [← hs_card, ← hv_card]
-    exact Fintype.card_le_of_injective φ hφ_inj
-  have hv_not_diag : ¬ (v : Sym2 V).IsDiag :=
-    G.not_isDiag_of_mem_edgeSet v.property
-  have hcard_le_two : s.card ≤ 2 := by
-    simpa [Sym2.card_toFinset_of_not_isDiag (v : Sym2 V) hv_not_diag] using
-      hcard_le_endpoints
-  rw [hind.card_eq] at hcard_le_two
-  simp_all
+  have hsh : ∀ w ∈ s, ∃ x : V, x ∈ (v : Sym2 V) ∧ x ∈ ((w : G.edgeSet) : Sym2 V) :=
+    fun w hw => (_root_.SimpleGraph.lineGraph_adj_iff_exists.mp (hneigh w hw)).2
+  have : Nonempty V := ⟨(v : Sym2 V).out.1⟩
+  choose! φ hφv hφw using hsh
+  have hcard : s.card ≤ (v : Sym2 V).toFinset.card := by
+    refine Finset.card_le_card_of_injOn φ (fun w hw => by simpa using hφv w hw) ?_
+    intro a ha b hb hab
+    by_contra hne
+    exact hind.isIndepSet ha hb hne (_root_.SimpleGraph.lineGraph_adj_iff_exists.mpr
+      ⟨hne, φ a, hφw a ha, hab ▸ hφw b hb⟩)
+  rw [Sym2.card_toFinset_of_not_isDiag _ (G.not_isDiag_of_mem_edgeSet v.property)] at hcard
+  have := hind.card_eq
+  lia
 
 end Graph
 end RealRooted
