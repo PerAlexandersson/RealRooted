@@ -82,30 +82,13 @@ theorem zigzag_quadratic_eval_mul_neg (d : ℕ) (a b s : ℝ) (F : ℝ[X])
     F.eval s * (zigzagQuadraticFactor a b F).eval s < 0 := by
   have hcert := congrArg (fun p : ℝ[X] => p.eval s)
     (zigzag_quadratic_certificate d a b F)
-  simp only [eval_add, eval_mul, eval_neg, eval_C, eval_sub, eval_pow, eval_X]
-    at hcert
-  simp only [eval_one] at hcert
+  simp only [eval_add, eval_mul, eval_neg, eval_C, eval_sub, eval_pow, eval_X, eval_one,
+    hroot] at hcert
   norm_num only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcert
-  rw [hroot] at hcert
-  have hfirst : 0 < 2 * (1 - s ^ 2) * (zigzagJ d F).eval s := by positivity
-  have hsecond : 0 ≤ (1 - s ^ 2) ^ 2 * (zigzagK d F).eval s :=
-    mul_nonneg (sq_nonneg _) hK
-  have hthird : 0 ≤ ((d + 3) * (a - s) ^ 2 + 5 * d + 6 -
-      (d + 2) * (a ^ 2 + b ^ 2)) * (F.eval s) ^ 2 :=
-    mul_nonneg hcoef (sq_nonneg _)
-  have hsum : 0 < 2 * (1 - s ^ 2) * (zigzagJ d F).eval s +
-      (1 - s ^ 2) ^ 2 * (zigzagK d F).eval s +
-      ((d + 3) * (a - s) ^ 2 + 5 * d + 6 -
-        (d + 2) * (a ^ 2 + b ^ 2)) * (F.eval s) ^ 2 := by
-    linarith
   have hd : 0 < (d : ℝ) + 2 := by positivity
-  have hprod : ((d : ℝ) + 2) *
-      (F.eval s * (zigzagQuadraticFactor a b F).eval s) < 0 := by
-    nlinarith [hcert, hsum]
   by_contra hnot
-  have hnonneg : 0 ≤ F.eval s * (zigzagQuadraticFactor a b F).eval s :=
-    le_of_not_gt hnot
-  nlinarith [mul_nonneg hd.le hnonneg]
+  nlinarith [mul_pos h hJ, mul_nonneg (sq_nonneg (1 - s ^ 2)) hK,
+    mul_nonneg hcoef (sq_nonneg (F.eval s)), mul_nonneg hd.le (not_lt.mp hnot)]
 
 private theorem zigzagOperator_pow_one_three :
     (zigzagOperator ^ 3) 1 = C 60 * X ^ 3 - C 33 * X := by

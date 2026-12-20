@@ -48,34 +48,13 @@ theorem IsPolyaFreqSeq.of_continuous_curve
     (hpos : ∀ {eps : ℝ}, 0 < eps → IsPolyaFreqSeq (u eps)) :
     IsPolyaFreqSeq a := by
   intro n rows cols hrows hcols
-  let D : ℝ → ℝ := fun eps ↦
-    ((toeplitz (u eps)).submatrix rows cols).det
-  have hD_cont : Continuous D := by
-    simp only [D, Matrix.det_apply]
-    apply continuous_finsetSum
-    intro σ _hσ
-    apply Continuous.const_smul
-    apply continuous_finsetProd
-    intro i _hi
-    by_cases hle : cols i ≤ rows (σ i)
-    · simp only [Matrix.submatrix_apply, toeplitz_apply, hle, ↓reduceIte]
-      exact hu (rows (σ i) - cols i)
-    · simp only [Matrix.submatrix_apply, toeplitz_apply, hle, ↓reduceIte]
-      change Continuous (fun _ : ℝ ↦ (0 : ℝ))
-      exact continuous_const
-  have hD_nonneg : ∀ eps : ℝ, 0 < eps → 0 ≤ D eps :=
-    fun eps heps ↦ hpos heps hrows hcols
-  have hD_lim :
-      Tendsto D (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds (D 0)) :=
-    hD_cont.continuousAt.continuousWithinAt
-  have hzero_lim : Tendsto (fun _ : ℝ ↦ (0 : ℝ))
-      (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds 0) :=
-    tendsto_const_nhds
-  have hD0 : 0 ≤ D 0 :=
-    le_of_tendsto_of_tendsto hzero_lim hD_lim (by
-      filter_upwards [self_mem_nhdsWithin] with eps heps
-      exact hD_nonneg eps heps)
-  simpa [D, toeplitz, hu0] using hD0
+  have hD : Continuous fun eps : ℝ ↦ ((toeplitz (u eps)).submatrix rows cols).det :=
+    (continuous_matrix fun i j ↦ by
+      simp only [Matrix.submatrix_apply, toeplitz_apply]
+      exact (hu _).if_const _ continuous_const).matrix_det
+  have h0 := ge_of_tendsto ((hD.tendsto 0).mono_left nhdsWithin_le_nhds)
+    (eventually_nhdsWithin_of_forall (s := Set.Ioi (0 : ℝ)) fun _ h ↦ hpos h hrows hcols)
+  simpa [toeplitz, hu0] using h0
 
 /-! ## Translated Jensen pencils -/
 

@@ -479,35 +479,25 @@ private theorem IsDiscreteMultiplierSequence.sign_le {a : ℕ → ℝ}
   obtain ⟨T, hT⟩ := exists_linearMap_descPochhammer a
   obtain ⟨hU0, hdeg, hU1, hU2⟩ := ha.shifted hT hn
   have hrepr := descPochhammerBasis_repr_apply_eq_mul_repr hT (shiftedFalling n 1)
-  set U := T (shiftedFalling n 1) with hU
-  have hc := shiftedFalling_sign (n := n)
-  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hU0) with hneg | hposU
-  · right
-    have hV : HasPosLeadingCoeff (C (-1) * U) := by
-      unfold HasPosLeadingCoeff
-      rw [leadingCoeff_mul, leadingCoeff_C]
-      linarith
-    have hVdeg : (C (-1 : ℝ) * U).natDegree = n := by rw [natDegree_C_mul (by norm_num), hdeg]
-    intro k hk
+  set U := T (shiftedFalling n 1)
+  have key (c : ℝ) (hc : c ≠ 0) (hV : HasPosLeadingCoeff (C c * U)) {k : ℕ} (hk : k ≤ n) :
+      0 ≤ c * a k := by
     have h' := neg_one_pow_mul_descPochhammerBasis_repr_nonneg hV
-      ((Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).2 hU1)
-      ((HasOnlyNonnegRoots.C_mul_iff (by norm_num) _).2 hU2) (i := k) (by rw [hVdeg]; exact hk)
-    rw [hVdeg, ← smul_eq_C_mul, map_smul, Finsupp.smul_apply, smul_eq_mul, hrepr] at h'
-    have := hc k hk
+      ((Polynomial.MeshGE.C_mul_iff _ 1 hc).2 hU1) ((HasOnlyNonnegRoots.C_mul_iff hc _).2 hU2)
+      (i := k) (by rw [natDegree_C_mul hc, hdeg]; exact hk)
+    rw [natDegree_C_mul hc, hdeg, ← smul_eq_C_mul, map_smul, Finsupp.smul_apply, smul_eq_mul,
+      hrepr] at h'
     by_contra hak
     push Not at hak
     ring_nf at h'
-    nlinarith [mul_pos hak this]
+    nlinarith [mul_pos (neg_pos.mpr hak) (shiftedFalling_sign k hk)]
+  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hU0) with hneg | hpos
+  · right
+    intro k hk
+    linarith [key (-1) (by norm_num) (by simpa [HasPosLeadingCoeff] using hneg) hk]
   · left
     intro k hk
-    have h' := neg_one_pow_mul_descPochhammerBasis_repr_nonneg hposU hU1 hU2 (i := k)
-      (by rw [hdeg]; exact hk)
-    rw [hdeg, hrepr] at h'
-    have := hc k hk
-    by_contra hak
-    push Not at hak
-    ring_nf at h'
-    nlinarith [mul_pos (neg_pos.mpr hak) this]
+    simpa using key 1 one_ne_zero (by simpa [HasPosLeadingCoeff] using hpos) hk
 
 /-- BKS 2016, Corollary 3: all nonzero entries of a discrete multiplier sequence have the same
 sign. -/
