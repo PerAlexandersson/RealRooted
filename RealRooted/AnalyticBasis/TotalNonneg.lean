@@ -46,36 +46,17 @@ theorem isTotallyNonnegSystemOn_of_infiniteWronskian {n : ℕ} {f : Fin n → �
     (hf_tp : (infiniteWronskian f).IsTotallyNonnegRect) :
     IsTotallyNonnegSystemOn f {y : ℝ | 0 < y ∧ y ∈ Metric.eball 0 r} := by
   intro x hx hmono k rows cols hrows hcols
-  have hsub_ps : ∀ m : Fin k,
-      ∃ (p : FormalMultilinearSeries ℝ ℝ ℝ) (r' : ℝ≥0∞),
-        HasFPowerSeriesOnBall ((f ∘ cols) m) p 0 r' ∧
-        ∀ l : Fin k, (x ∘ rows) l ∈ Metric.eball 0 r' := by
-    intro m
-    obtain ⟨p, hp⟩ := hf_ps (cols m)
-    exact ⟨p, r, hp, fun l ↦ (hx (rows l)).2⟩
-  have hdet_eq : ((collocationMatrix f x).submatrix rows cols).det =
-      (collocationMatrix (f ∘ cols) (x ∘ rows)).det := by
-    rw [collocationMatrix_submatrix_square]
-  rw [hdet_eq]
-  have hsum := (det_collocationMatrix_hasSum hsub_ps).1
-  refine hsum.nonneg fun μ ↦ ?_
-  have hV : 0 ≤ vandermondeDet (x ∘ rows) :=
-    (vandermondeDet_pos_of_strictMono (hmono.comp hrows)).le
-  have hC : 0 ≤ (partitionFactorialProd k μ : ℝ)⁻¹ :=
-    inv_nonneg.mpr (partitionFactorialProd_cast_pos k μ).le
+  rw [collocationMatrix_submatrix_square]
+  have hsum := (det_collocationMatrix_hasSum fun m ↦
+    (hf_ps (cols m)).imp fun p hp ↦ ⟨r, hp, fun l ↦ (hx (rows l)).2⟩).1
   have hW_sub : (infiniteWronskianAt (f ∘ cols) 0).IsTotallyNonnegRect := by
-    have hsub := hf_tp.submatrix strictMono_id hcols
-    convert hsub using 1
+    convert hf_tp.submatrix strictMono_id hcols using 1
     ext k m
     rfl
-  have hW : 0 ≤ infinitePartitionMinor (infiniteWronskianAt (f ∘ cols) 0)ᵀ
-      k k le_rfl le_rfl μ :=
-    infinitePartitionMinor_wronskian_nonneg hW_sub k k le_rfl le_rfl μ
-  have hS : 0 ≤ schurEval μ (fun l ↦ (x ∘ rows) l - 0) :=
-    schurEval_nonneg_of_nonneg μ fun l ↦ by
-      simp only [sub_zero, Function.comp_apply]
-      exact (hx (rows l)).1.le
-  exact mul_nonneg hV (mul_nonneg (mul_nonneg hC hW) hS)
+  refine hsum.nonneg fun μ ↦ mul_nonneg (vandermondeDet_pos_of_strictMono (hmono.comp hrows)).le
+    (mul_nonneg (mul_nonneg (inv_nonneg.mpr (partitionFactorialProd_cast_pos k μ).le)
+      (infinitePartitionMinor_wronskian_nonneg hW_sub k k le_rfl le_rfl μ))
+      (schurEval_nonneg_of_nonneg μ fun l ↦ by simpa using (hx (rows l)).1.le))
 
 /-- Total nonnegativity on `(0, ∞)` when every `f m` is represented by its Maclaurin series on all
 of `ℝ` (`r = ⊤`) and `infiniteWronskian f` is totally nonnegative. -/

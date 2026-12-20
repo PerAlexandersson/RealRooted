@@ -155,42 +155,30 @@ private lemma Lam_wstep (w : ℕ → ℂ) (c : ℝ) (P : ℂ[X]) :
   ring
 
 /-- Goodness is preserved by the real first-order shift. -/
-private lemma good_wstep {w : ℕ → ℂ} (hw : Good w) (c : ℝ) : Good (wstep w c) := by
+private theorem good_wstep {w : ℕ → ℂ} (hw : Good w) (c : ℝ) : Good (wstep w c) := by
   intro m hm P hP hroots
   rw [Lam_wstep]
   by_cases hdeg : P.natDegree = 0
-  · have hd : derivative P = 0 := by
-      obtain ⟨a, ha⟩ := natDegree_eq_zero.mp hdeg
-      rw [← ha, derivative_C]
-    simpa [hd] using hw m hm P hP hroots
+  · simpa [derivative_of_natDegree_zero hdeg] using hw m hm P hP hroots
   have hlt : (C (c : ℂ) * derivative P).natDegree < P.natDegree :=
     lt_of_le_of_lt (natDegree_C_mul_le _ _) (natDegree_derivative_lt hdeg)
   have hnd : (P - C (c : ℂ) * derivative P).natDegree = P.natDegree :=
     natDegree_sub_eq_left_of_natDegree_lt hlt
   have hlc : (P - C (c : ℂ) * derivative P).leadingCoeff = P.leadingCoeff :=
     leadingCoeff_sub_of_degree_lt (degree_lt_degree hlt)
-  have hQ : P - C (c : ℂ) * derivative P ≠ 0 := by
-    intro h; rw [h, natDegree_zero] at hnd; exact hdeg hnd.symm
-  have hrQ : ∀ z, (P - C (c : ℂ) * derivative P).IsRoot z → m ≤ z.im := by
-    intro z hz
-    by_contra hlt'
-    push Not at hlt'
-    obtain ⟨hne, hpos⟩ := im_logDeriv_pos hP hroots hlt' (Nat.pos_of_ne_zero hdeg)
-    have hz' : P.eval z = c * (derivative P).eval z := by
-      have := hz.eq_zero
-      simp only [eval_sub, eval_mul, eval_C] at this
-      linear_combination this
-    have h1 : (c : ℂ) * ((derivative P).eval z / P.eval z) = 1 := by
-      rw [mul_div_assoc', ← hz', div_self hne]
-    have h2 := congrArg Complex.im h1
-    simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
-      Complex.one_im] at h2
-    rcases mul_eq_zero.mp h2 with h | h
-    · rw [h] at hz'
-      exact hne (by simpa using hz')
-    · linarith
-  have := hw m hm _ hQ hrQ
-  rwa [hnd, hlc] at this
+  have hQ : P - C (c : ℂ) * derivative P ≠ 0 := fun h => hdeg (by simpa [h] using hnd.symm)
+  rw [← hnd, ← hlc]
+  refine hw m hm _ hQ fun z hz => ?_
+  by_contra hlt'
+  obtain ⟨hne, hpos⟩ := im_logDeriv_pos hP hroots (not_le.mp hlt') (Nat.pos_of_ne_zero hdeg)
+  have hz' : P.eval z = c * (derivative P).eval z := by
+    simpa [sub_eq_zero] using hz.eq_zero
+  have h2 := congrArg Complex.im (show (c : ℂ) * ((derivative P).eval z / P.eval z) = 1 by
+    rw [mul_div_assoc', ← hz', div_self hne])
+  rw [Complex.im_ofReal_mul, Complex.one_im] at h2
+  rcases mul_eq_zero.mp h2 with h | h
+  · exact hne (by simpa [h] using hz')
+  · linarith
 
 /-- Goodness is closed under pointwise convergence of moment sequences. -/
 private lemma good_of_tendsto {w : ℕ → ℕ → ℂ} {v : ℕ → ℂ} (hw : ∀ N, Good (w N))

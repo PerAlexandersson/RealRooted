@@ -98,32 +98,19 @@ private theorem listPDeriv_esymmOn {R sigma : Type*} [CommSemiring R]
   induction l generalizing u j with
   | nil => simp [listPDeriv]
   | cons x l ih =>
-      have hxu : x ∈ u := hlu (by simp)
-      have hl : l.Nodup := List.nodup_cons.mp hl |>.2
-      have hxl : x ∉ l := List.nodup_cons.mp ‹(x :: l).Nodup› |>.1
-      have hlu' : l.toFinset ⊆ u.erase x := by
-        intro y hy
-        rw [Finset.mem_erase]
-        exact ⟨fun hyx => hxl (by simpa [hyx] using hy), hlu (by simp [hy])⟩
+      obtain ⟨hxl, hl⟩ := List.nodup_cons.mp hl
+      have hlu' : l.toFinset ⊆ u.erase x := fun y hy =>
+        Finset.mem_erase.mpr ⟨fun h => hxl (h ▸ List.mem_toFinset.mp hy), hlu (by simp [hy])⟩
       change listPDeriv l (MvPolynomial.pderiv x (esymmOn (R := R) u j)) = _
       rw [pderiv_esymmOn]
-      by_cases hj : 0 < j
-      · rw [ite_eq_left ⟨hxu, hj⟩, ih hl (u.erase x) hlu' (j - 1)]
-        simp only [List.length_cons]
-        by_cases hlen : l.length + 1 ≤ j
-        · rw [ite_eq_left hlen, ite_eq_left (by lia)]
-          have hset : (u.erase x) \ l.toFinset = u \ (x :: l).toFinset := by
-            ext y
-            simp [and_assoc, and_left_comm]
-          have hnat : j - 1 - l.length = j - (l.length + 1) := by lia
-          rw [hset, hnat]
-        · rw [ite_eq_right hlen, ite_eq_right (by
-            intro h
-            apply hlen
-            lia)]
-      · have hj0 : j = 0 := Nat.eq_zero_of_not_pos hj
-        subst j
-        simp
+      rcases Nat.eq_zero_or_pos j with rfl | hj
+      · simp
+      · have hset : (u.erase x) \ l.toFinset = u \ (x :: l).toFinset := by
+          ext y
+          simp [and_assoc, and_left_comm]
+        rw [ite_eq_left ⟨hlu (by simp), hj⟩, ih hl (u.erase x) hlu' (j - 1), hset,
+          show j - 1 - l.length = j - (l.length + 1) by lia]
+        simp only [List.length_cons, show l.length ≤ j - 1 ↔ l.length + 1 ≤ j by lia]
 
 private theorem applyMonomialDifferentialAlong_indicator
     {R sigma : Type*} [CommSemiring R] [DecidableEq sigma]

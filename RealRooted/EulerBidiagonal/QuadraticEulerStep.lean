@@ -654,36 +654,23 @@ theorem isNegativeSimple_generalStep_zero
     (hq : IsNegativeSimple q) (hqd : q.natDegree = 0) :
     IsNegativeSimple (generalStep κ a b u v q) ∧
       (generalStep κ a b u v q).natDegree = 1 := by
-  have hqC : q = C (q.coeff 0) := eq_C_of_natDegree_eq_zero hqd
-  have hq0 := eval_zero_pos_of_isNegativeSimple hq
-  have hq0c : 0 < q.coeff 0 := by simpa [coeff_zero_eq_eval_zero] using hq0
-  have hform : generalStep κ a b u v q =
-      C (q.coeff 0) * (C (κ * a * b) + C u * X) := by
-    rw [hqC]
+  have hq0c : 0 < q.coeff 0 := by
+    simpa [coeff_zero_eq_eval_zero] using eval_zero_pos_of_isNegativeSimple hq
+  have hC : C u * C (κ * a * b / u) = C κ * C a * C b := by
+    simp only [← C_mul]
+    congr 1
+    field_simp
+  refine ⟨?_, (generalStep_natDegree_and_leadingCoeff κ a b u v q 0 hqd hq.2.2.2.1
+    fun k hk => by obtain rfl := Nat.eq_zero_of_le_zero hk; simpa using hu).1⟩
+  have hform : generalStep κ a b u v q = C (q.coeff 0 * u) * (X + C (κ * a * b / u)) := by
+    rw [eq_C_of_natDegree_eq_zero hqd]
     simp only [generalStep, theta, derivative_C, map_zero, zero_add, C_mul,
       mul_zero, add_zero, mul_add, coeff_C, ite_true]
+    rw [mul_assoc (C _) (C u) (C (κ * a * b / u)), hC]
     ring
-  have hfactor : C (κ * a * b) + C u * X =
-      C u * (X + C (κ * a * b / u)) := by
-    have hscalar : C u * C (κ * a * b / u) = C (κ * a * b) := by
-      rw [← C_mul]
-      congr 1
-      field_simp [ne_of_gt hu]
-    rw [mul_add, hscalar]
-    ring
-  have hsimple : IsNegativeSimple
-      (C (q.coeff 0) * (C (κ * a * b) + C u * X)) := by
-    rw [hfactor, ← mul_assoc, ← C_mul]
-    exact isNegativeSimple_C_mul_X_add_C (mul_pos hq0c hu)
-      (div_pos (mul_pos (mul_pos hκ ha) hb) hu)
-  have hdeg : (generalStep κ a b u v q).natDegree = 1 := by
-    have := generalStep_natDegree_and_leadingCoeff κ a b u v q 0 hqd
-      hq.2.2.2.1 (fun k hk => by
-        have : k = 0 := Nat.eq_zero_of_le_zero hk
-        subst k
-        simpa using hu)
-    exact this.1
-  exact ⟨hform.symm ▸ hsimple, hdeg⟩
+  rw [hform]
+  exact isNegativeSimple_C_mul_X_add_C (mul_pos hq0c hu)
+    (div_pos (mul_pos (mul_pos hκ ha) hb) hu)
 
 /-- The sorted roots of a negative-simple polynomial, together with the roots of its comparison
 polynomial interlacing them and zero, and the alternating signs of `T q` at those roots. -/
