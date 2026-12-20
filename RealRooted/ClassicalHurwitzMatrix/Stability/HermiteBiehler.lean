@@ -262,37 +262,24 @@ theorem IsStrictlyHurwitzStable.strictInterl_rotatedParts_of_evenShape
     StrictInterl (hurwitzRotatedOddPart odd) (hurwitzRotatedEvenPart even) := by
   let s : ℝ := (-1 : ℝ) ^ even.natDegree
   have hs0 : s ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hsquare : s * s = 1 := by
-    dsimp [s]
-    rw [← mul_pow]
-    norm_num
+  have hsquare : s * s = 1 := by simp [s, ← mul_pow]
   have hsign : s = -((-1 : ℝ) ^ odd.natDegree) := by
     simp only [s, hdegree, pow_succ]
     ring
-  have hstable : IsUpperHalfPlaneStable
-      (hermiteBiehlerPolynomial
-        (Polynomial.C s * hurwitzRotatedEvenPart even)
-        (Polynomial.C s * hurwitzRotatedOddPart odd)) := by
-    rw [hermiteBiehlerPolynomial_C_mul]
-    exact h.upperHalfPlaneStable_rotatedParts.C_mul (by exact_mod_cast hs0)
-  have heven' : HasPosLeadingCoeff
-      (Polynomial.C s * hurwitzRotatedEvenPart even) := by
-    simpa only [s] using
-      hasPosLeadingCoeff_sign_mul_hurwitzRotatedEvenPart heven
-  have hodd' : HasPosLeadingCoeff
-      (Polynomial.C s * hurwitzRotatedOddPart odd) := by
-    rw [hsign]
-    exact hasPosLeadingCoeff_neg_sign_mul_hurwitzRotatedOddPart hodd
-  have hdegree' : 1 ≤
-      (Polynomial.C s * hurwitzRotatedEvenPart even).natDegree := by
-    rw [Polynomial.natDegree_C_mul hs0, natDegree_hurwitzRotatedEvenPart]
-    lia
   have hstrictInterl : StrictInterl
       (Polynomial.C s * hurwitzRotatedOddPart odd)
       (Polynomial.C s * hurwitzRotatedEvenPart even) :=
-    strictInterl_of_stable_general heven' hodd' hstable hdegree'
-  have hscaled := (hstrictInterl.C_mul_left hs0).C_mul_right hs0
-  simpa [← mul_assoc, ← Polynomial.C_mul, hsquare] using hscaled
+    strictInterl_of_stable_general
+      (by simpa only [s] using hasPosLeadingCoeff_sign_mul_hurwitzRotatedEvenPart heven)
+      (by rw [hsign]; exact hasPosLeadingCoeff_neg_sign_mul_hurwitzRotatedOddPart hodd)
+      (by
+        rw [hermiteBiehlerPolynomial_C_mul]
+        exact h.upperHalfPlaneStable_rotatedParts.C_mul (by exact_mod_cast hs0))
+      (by
+        rw [Polynomial.natDegree_C_mul hs0, natDegree_hurwitzRotatedEvenPart]
+        lia)
+  simpa [← mul_assoc, ← Polynomial.C_mul, hsquare] using
+    (hstrictInterl.C_mul_left hs0).C_mul_right hs0
 
 /-- In the odd-degree parity shape, strict stability and positive leading
 coefficients force the rotated even part to precede the rotated odd part. -/

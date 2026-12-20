@@ -41,31 +41,18 @@ theorem MvPolynomial.tendsto_eval_of_coeff_tendsto_of_totalDegree_le
   let S : Finset (σ →₀ ℕ) :=
     (Finset.range (N + 1)).biUnion fun d =>
       Finset.finsuppAntidiag Finset.univ d
-  have support_subset (Q : MvPolynomial σ ℂ) (hQ : Q.totalDegree ≤ N) :
-      Q.support ⊆ S := by
-    intro m hm
-    let d := m.sum fun _ e => e
-    have hd : d ≤ N := (MvPolynomial.le_totalDegree hm).trans hQ
-    apply Finset.mem_biUnion.mpr
-    refine ⟨d, Finset.mem_range.mpr (by lia), ?_⟩
-    simp [d, Finsupp.sum_fintype]
   have eval_eq_sum (Q : MvPolynomial σ ℂ) (hQ : Q.totalDegree ≤ N) :
       MvPolynomial.eval z Q =
         ∑ m ∈ S, Q.coeff m * ∏ i, z i ^ m i := by
     rw [MvPolynomial.eval_eq']
-    apply Finset.sum_subset (support_subset Q hQ)
-    intro m hmS hmQ
-    simp [MvPolynomial.notMem_support_iff.mp hmQ]
-  have hsum : Tendsto
-      (fun k => ∑ m ∈ S, (P k).coeff m * ∏ i, z i ^ m i)
-      atTop
-      (𝓝 (∑ m ∈ S, P₀.coeff m * ∏ i, z i ^ m i)) := by
-    refine tendsto_finsetSum _ fun m _ => ?_
-    exact (hcoeff m).mul_const (∏ i, z i ^ m i)
-  convert hsum using 1
-  · funext k
-    exact eval_eq_sum (P k) (hdeg k)
-  · exact congrArg 𝓝 (eval_eq_sum P₀ hdeg₀)
+    refine Finset.sum_subset (fun m hm => ?_) fun m _ hmQ => ?_
+    · have hd := (MvPolynomial.le_totalDegree hm).trans hQ
+      refine Finset.mem_biUnion.mpr ⟨m.sum fun _ e => e, Finset.mem_range.mpr (by lia), ?_⟩
+      simp [Finsupp.sum_fintype]
+    · simp [MvPolynomial.notMem_support_iff.mp hmQ]
+  rw [eval_eq_sum _ hdeg₀]
+  exact (tendsto_finsetSum S fun m _ => (hcoeff m).mul_const (∏ i, z i ^ m i)).congr
+    fun k => (eval_eq_sum _ (hdeg k)).symm
 
 /-- A pointwise evaluation limit of uniformly bounded-degree stable
 multivariate polynomials on finitely many variables is stable or zero. -/

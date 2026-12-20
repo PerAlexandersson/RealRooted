@@ -545,36 +545,19 @@ theorem MvPolynomial.HasNonnegCoeffs.ordinaryHomogenization_boundary_joinedIn_po
       {x | MvPolynomial.eval x
         (MvPolynomial.ordinaryHomogenization P P.totalDegree) ≠ 0}
       (fun o => Option.elim o 0 b) u := by
-  let Q := MvPolynomial.ordinaryHomogenization P P.totalDegree
-  let e : Option σ → ℝ := fun o => Option.elim o 0 b
-  let Htop := MvPolynomial.homogeneousComponent P.totalDegree P
-  have hQnn : MvPolynomial.HasNonnegCoeffs Q :=
-    hnn.ordinaryHomogenization P.totalDegree
-  have hQne : Q ≠ 0 := MvPolynomial.ordinaryHomogenization_ne_zero hP
-  have hHtopNe : Htop ≠ 0 :=
-    MvPolynomial.homogeneousComponent_totalDegree_ne_zero _ hP
-  have hboundaryPos : 0 < MvPolynomial.eval e Q := by
-    rw [show MvPolynomial.eval e Q = MvPolynomial.eval b Htop by
-      simpa [e, Q, Htop] using
-        MvPolynomial.eval_ordinaryHomogenization_zero P P.totalDegree b]
-    exact (hnn.homogeneousComponent P.totalDegree).eval_pos hHtopNe hb
+  have hboundaryPos := (hnn.homogeneousComponent P.totalDegree).eval_pos
+    (MvPolynomial.homogeneousComponent_totalDegree_ne_zero _ hP) hb
   apply JoinedIn.of_segment_subset
   rw [segment_eq_image]
-  rintro x ⟨t, ht, rfl⟩
-  rcases ht with ⟨ht0, ht1⟩
-  by_cases htzero : t = 0
-  · subst t
-    simpa [e] using hboundaryPos.ne'
-  · apply (hQnn.eval_pos hQne ?_).ne'
-    intro o
-    have htpos : 0 < t := lt_of_le_of_ne ht0 (Ne.symm htzero)
-    cases o with
-    | none =>
-        simpa [e] using mul_pos htpos (hu none)
-    | some i =>
-        exact add_pos_of_nonneg_of_pos
-          (mul_nonneg (sub_nonneg.mpr ht1) (hb i).le)
-          (mul_pos htpos (hu (some i)))
+  rintro x ⟨t, ⟨ht0, ht1⟩, rfl⟩
+  rcases ht0.eq_or_lt with rfl | htpos
+  · simpa [MvPolynomial.eval_ordinaryHomogenization_zero] using hboundaryPos.ne'
+  · refine ((hnn.ordinaryHomogenization P.totalDegree).eval_pos
+      (MvPolynomial.ordinaryHomogenization_ne_zero hP) ?_).ne'
+    rintro (_ | i)
+    · simpa using mul_pos htpos (hu none)
+    · exact add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.mpr ht1) (hb i).le)
+        (mul_pos htpos (hu (some i)))
 
 /-- The exact total-degree ordinary homogenization of a nonzero real-stable
 polynomial with nonnegative coefficients is real stable. -/

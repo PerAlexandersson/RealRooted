@@ -424,22 +424,10 @@ theorem MvRealStable.eval_coordinateWronskian_affineEulerCore_plucker
           MvPolynomial.eval x
             (MvPolynomial.coordinateWronskian D P i) := by
   dsimp only
-  let G := directionalPDeriv (fun _ : Option σ => (1 : Real)) H
-  let E := directionalPDeriv (fun _ : Option σ => (1 : Real)) G
-  have hGhom : G.IsHomogeneous (d - 1) :=
-    MvPolynomial.IsHomogeneous.directionalPDeriv_one hhom
-  have hGdehom : MvPolynomial.dehomogenize G =
-      MvPolynomial.affineEulerCore id (d : Real)
-        (MvPolynomial.dehomogenize H) := by
-    simpa [G] using
-      MvPolynomial.IsHomogeneous.dehomogenize_directionalPDeriv_one hhom
-  have hEdehom : MvPolynomial.dehomogenize E =
-      MvPolynomial.affineEulerCore id ((d - 1 : Nat) : Real)
-        (MvPolynomial.dehomogenize G) := by
-    simpa [E] using
-      MvPolynomial.IsHomogeneous.dehomogenize_directionalPDeriv_one hGhom
   intro i x
-  rw [← hGdehom, ← hEdehom,
+  rw [← MvPolynomial.IsHomogeneous.dehomogenize_directionalPDeriv_one hhom,
+    ← MvPolynomial.IsHomogeneous.dehomogenize_directionalPDeriv_one
+      (MvPolynomial.IsHomogeneous.directionalPDeriv_one hhom),
     ← MvPolynomial.dehomogenize_coordinateWronskian_some,
     ← MvPolynomial.dehomogenize_coordinateWronskian_some,
     ← MvPolynomial.dehomogenize_coordinateWronskian_some,

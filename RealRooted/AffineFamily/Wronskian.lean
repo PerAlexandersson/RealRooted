@@ -35,43 +35,28 @@ namespace RealRooted
 /-- In a one-parameter boundary family `g + t f`, a Wronskian-zero point where
 `g` and `f` have opposite signs would force an interior double root. Hence the
 Wronskian cannot vanish on the positive-level set of the ratio `-g / f`. -/
-private lemma wronskian_eval_ne_zero_of_add_left_family_of_no_common
+private theorem wronskian_eval_ne_zero_of_add_left_family_of_no_common
     {f g : ℝ[X]}
     (hfamily : ∀ {t : ℝ}, 0 < t → ((C t * f + g) ≠ 0 ∧ (C t * f + g).Splits))
     (hno : ∀ r, g.IsRoot r → ¬ f.IsRoot r)
     {x : ℝ}
     (hopp : g.eval x * f.eval x < 0) :
     f.derivative.eval x * g.eval x - f.eval x * g.derivative.eval x ≠ 0 := by
-  have hf_eval_ne : f.eval x ≠ 0 :=
-    fun hfx => by simp_all
-  have hg_eval_ne : g.eval x ≠ 0 :=
-    fun hgx => by simp_all
+  have hf_eval_ne : f.eval x ≠ 0 := fun hfx => by simp_all
+  have hg_eval_ne : g.eval x ≠ 0 := fun hgx => by simp_all
   let t : ℝ := -(g.eval x / f.eval x)
-  have ht_pos : 0 < t := by
-    have hnum_pos : 0 < -(g.eval x * f.eval x) := by linarith
-    have hmul_pos : 0 < t * (f.eval x) ^ 2 := by grind
-    have hsq_nonneg : 0 ≤ (f.eval x) ^ 2 := sq_nonneg _
-    nlinarith
-  have hcombo : PosComboRealRooted g f := by
-    rw [PosComboRealRooted.iff_add_right]
-    grind
-  have hsimple : HasSimpleRoots (g + C t * f) :=
-    PosComboRealRooted.hasSimpleRoots_add_right
-      hcombo hno ht_pos
-  have hp_rr : ((g + C t * f) ≠ 0 ∧ (g + C t * f).Splits) := by grind
+  have ht_pos : 0 < t := neg_pos.2 (div_neg_iff.2 (mul_neg_iff.1 hopp))
+  have hcombo : PosComboRealRooted g f := PosComboRealRooted.iff_add_right.2 (by grind)
   have hp_root : (g + C t * f).IsRoot x := by
     rw [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C]
     grind
   intro hW
   have hp_der_root : (g + C t * f).derivative.IsRoot x := by
-    rw [Polynomial.IsRoot.def, derivative_add, derivative_C_mul,
-      eval_add, eval_mul, eval_C]
+    rw [Polynomial.IsRoot.def, derivative_add, derivative_C_mul, eval_add, eval_mul, eval_C]
     grind
-  have hp_ne : g + C t * f ≠ 0 := hp_rr.1
-  have hmult :
-      1 < (g + C t * f).rootMultiplicity x :=
-    (one_lt_rootMultiplicity_iff_isRoot hp_ne).2 ⟨hp_root, hp_der_root⟩
-  rw [hsimple x hp_root] at hmult
+  have hmult : 1 < (g + C t * f).rootMultiplicity x :=
+    (one_lt_rootMultiplicity_iff_isRoot (by grind)).2 ⟨hp_root, hp_der_root⟩
+  rw [PosComboRealRooted.hasSimpleRoots_add_right hcombo hno ht_pos x hp_root] at hmult
   lia
 
 /-- Derivative of the boundary ratio `x ↦ -g(x) / f(x)` at a point where

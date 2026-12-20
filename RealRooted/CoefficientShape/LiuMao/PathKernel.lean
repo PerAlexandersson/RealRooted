@@ -647,42 +647,31 @@ private theorem Hk_mul_eq {d1 d2 i j : ℕ} (hi : i ≤ d2) (hj : j ≤ d1) :
 private theorem Hk_rr2 (d1 d2 : ℕ) {i₁ i₂ j₁ j₂ : ℕ} (hi : i₁ < i₂) (hj : j₁ < j₂) :
     Hk d1 d2 i₁ j₁ * Hk d1 d2 i₂ j₂ ≤ Hk d1 d2 i₁ j₂ * Hk d1 d2 i₂ j₁ := by
   have hnn := mul_nonneg (Hk_nonneg d1 d2 i₁ j₂) (Hk_nonneg d1 d2 i₂ j₁)
-  by_cases hb : i₂ ≤ d2 ∧ j₂ ≤ d1
-  swap
-  · have : Hk d1 d2 i₂ j₂ = 0 := by unfold Hk; rw [ite_eq_right hb]
-    rw [this, mul_zero]; exact hnn
-  obtain ⟨hi2, hj2⟩ := hb
+  refine if hb : i₂ ≤ d2 ∧ j₂ ≤ d1 then ?_ else
+    (mul_eq_zero_of_right _ (ite_eq_right hb)).trans_le hnn
   set N := d1 + d2
   set F : ℕ → ℕ → ℝ := fun i j => ((N.choose (d1 + i - j) : ℕ) : ℝ)
   set D : ℕ → ℕ → ℝ := fun i j =>
     ((i.factorial * (d1 - j).factorial * j.factorial * (d2 - i).factorial : ℕ) : ℝ)
-  have e11 := Hk_mul_eq (d1 := d1) (d2 := d2) (i := i₁) (j := j₁) (by lia) (by lia)
-  have e22 := Hk_mul_eq (d1 := d1) (d2 := d2) (i := i₂) (j := j₂) (by lia) (by lia)
-  have e12 := Hk_mul_eq (d1 := d1) (d2 := d2) (i := i₁) (j := j₂) (by lia) (by lia)
-  have e21 := Hk_mul_eq (d1 := d1) (d2 := d2) (i := i₂) (j := j₁) (by lia) (by lia)
+  have e : ∀ i j, i ≤ d2 → j ≤ d1 → Hk d1 d2 i j * F i j * D i j = N.factorial :=
+    fun i j hi hj => Hk_mul_eq hi hj
   have hD : D i₁ j₁ * D i₂ j₂ = D i₁ j₂ * D i₂ j₁ := by simp only [D]; push_cast; ring
-  have hF : F i₁ j₂ * F i₂ j₁ ≤ F i₁ j₁ * F i₂ j₂ := by
-    simp only [F]; exact (binom_glc N).inner_outer (by lia) (by lia) (by lia)
-  have hFpos : 0 < F i₁ j₁ * F i₂ j₂ := by
-    simp only [F]
+  have hF : F i₁ j₂ * F i₂ j₁ ≤ F i₁ j₁ * F i₂ j₂ :=
+    (binom_glc N).inner_outer (by lia) (by lia) (by lia)
+  have hFD : 0 < F i₁ j₁ * F i₂ j₂ * (D i₁ j₁ * D i₂ j₂) := by
     have := Nat.choose_pos (show d1 + i₁ - j₁ ≤ N by lia)
     have := Nat.choose_pos (show d1 + i₂ - j₂ ≤ N by lia)
-    positivity
-  have hDpos : 0 < D i₁ j₁ * D i₂ j₂ := by simp only [D]; positivity
-  have hDnn : 0 ≤ D i₁ j₂ * D i₂ j₁ := by simp only [D]; positivity
-  have key : Hk d1 d2 i₁ j₁ * Hk d1 d2 i₂ j₂ * (F i₁ j₁ * F i₂ j₂ * (D i₁ j₁ * D i₂ j₂)) ≤
-      Hk d1 d2 i₁ j₂ * Hk d1 d2 i₂ j₁ * (F i₁ j₁ * F i₂ j₂ * (D i₁ j₁ * D i₂ j₂)) := by
-    calc Hk d1 d2 i₁ j₁ * Hk d1 d2 i₂ j₂ * (F i₁ j₁ * F i₂ j₂ * (D i₁ j₁ * D i₂ j₂))
-        = (Hk d1 d2 i₁ j₁ * F i₁ j₁ * D i₁ j₁) * (Hk d1 d2 i₂ j₂ * F i₂ j₂ * D i₂ j₂) := by ring
-      _ = (Hk d1 d2 i₁ j₂ * F i₁ j₂ * D i₁ j₂) * (Hk d1 d2 i₂ j₁ * F i₂ j₁ * D i₂ j₁) := by
-        simp only [F, D]; rw [e11, e22, e12, e21]
-      _ = Hk d1 d2 i₁ j₂ * Hk d1 d2 i₂ j₁ * (F i₁ j₂ * F i₂ j₁) * (D i₁ j₂ * D i₂ j₁) := by ring
-      _ ≤ Hk d1 d2 i₁ j₂ * Hk d1 d2 i₂ j₁ * (F i₁ j₁ * F i₂ j₂) * (D i₁ j₂ * D i₂ j₁) := by
-        apply mul_le_mul_of_nonneg_right _ hDnn
-        exact mul_le_mul_of_nonneg_left hF hnn
-      _ = Hk d1 d2 i₁ j₂ * Hk d1 d2 i₂ j₁ * (F i₁ j₁ * F i₂ j₂ * (D i₁ j₁ * D i₂ j₂)) := by
-        rw [hD]; ring
-  exact le_of_mul_le_mul_right key (mul_pos hFpos hDpos)
+    simp only [F, D]; positivity
+  have h : Hk d1 d2 i₁ j₁ * Hk d1 d2 i₂ j₂ * (F i₁ j₁ * F i₂ j₂ * (D i₁ j₁ * D i₂ j₂)) =
+      Hk d1 d2 i₁ j₂ * Hk d1 d2 i₂ j₁ * (F i₁ j₂ * F i₂ j₁) * (D i₁ j₂ * D i₂ j₁) := by
+    linear_combination (Hk d1 d2 i₂ j₂ * F i₂ j₂ * D i₂ j₂) * e i₁ j₁ (by lia) (by lia) +
+      (N.factorial : ℝ) * e i₂ j₂ (by lia) (by lia) -
+      (Hk d1 d2 i₂ j₁ * F i₂ j₁ * D i₂ j₁) * e i₁ j₂ (by lia) (by lia) -
+      (N.factorial : ℝ) * e i₂ j₁ (by lia) (by lia)
+  refine le_of_mul_le_mul_right (a := F i₁ j₁ * F i₂ j₂ * (D i₁ j₁ * D i₂ j₂)) ?_ hFD
+  rw [h, hD]
+  nlinarith [mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hF hnn)
+    (by simp only [D]; positivity : 0 ≤ D i₁ j₂ * D i₂ j₁)]
 
 /-! ### The matrix `C` -/
 

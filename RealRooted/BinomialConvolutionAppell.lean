@@ -57,40 +57,28 @@ theorem IsAppellUpTo.derivative_binomialConvolution {N : ℕ} {P Q : ℕ → ℝ
     (hn : n < N) :
     (binomialConvolution P Q a b (n + 1)).derivative =
       C (((n : ℝ) + 1) * (a + b)) * binomialConvolution P Q a b n := by
-  have hleft : ∀ k ≤ n,
-      ((n + 1).choose (k + 1) : ℝ) * ((k : ℝ) + 1) =
-        ((n : ℝ) + 1) * n.choose k := by
-    intro k _
-    exact_mod_cast (Nat.add_one_mul_choose_eq n k).symm
-  have hright : ∀ k ≤ n,
-      ((n + 1).choose k : ℝ) * ((n + 1 - k : ℕ) : ℝ) =
-        ((n : ℝ) + 1) * n.choose k := by
-    intro k _
-    exact_mod_cast (Nat.choose_mul_succ_eq n k).symm.trans (Nat.mul_comm _ _)
   rw [binomialConvolution, derivative_sum]
   simp only [derivative_mul, derivative_C, zero_mul, zero_add]
-  simp_rw [mul_add]
-  rw [sum_add_distrib]
+  simp_rw [mul_add, sum_add_distrib]
   conv_lhs => lhs; rw [sum_range_succ']
   conv_lhs => rhs; rw [sum_range_succ]
   simp only [hP.1, hQ.1, mul_zero, zero_mul, add_zero, Nat.sub_self]
   rw [← sum_add_distrib, binomialConvolution, mul_sum]
-  apply sum_congr rfl
-  intro k hk
+  refine sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := mem_range_succ_iff.mp hk
-  rw [show n + 1 - (k + 1) = n - k by lia,
-    show n + 1 - k = (n - k) + 1 by lia,
+  rw [show n + 1 - (k + 1) = n - k by lia, show n + 1 - k = (n - k) + 1 by lia,
     hP.2 k (hkn.trans_lt hn), hQ.2 (n - k) ((Nat.sub_le n k).trans_lt hn)]
-  have hl := hleft k hkn
-  have hr := hright k hkn
-  rw [show n + 1 - k = (n - k) + 1 by lia] at hr
+  have hl : (((n + 1).choose (k + 1) : ℕ) : ℝ[X]) * ((k : ℝ[X]) + 1) =
+      ((n : ℝ[X]) + 1) * n.choose k := by exact_mod_cast (Nat.add_one_mul_choose_eq n k).symm
+  have hr : (((n + 1).choose k : ℕ) : ℝ[X]) * (((n - k : ℕ) : ℝ[X]) + 1) =
+      ((n : ℝ[X]) + 1) * n.choose k := by
+    have := Nat.choose_mul_succ_eq n k
+    rw [show n + 1 - k = n - k + 1 by lia] at this
+    exact_mod_cast this.symm.trans (Nat.mul_comm _ _)
   simp only [pow_succ, map_mul, map_add, map_natCast, map_one, map_pow]
-  have hlC := congrArg (C : ℝ →+* ℝ[X]) hl
-  have hrC := congrArg (C : ℝ →+* ℝ[X]) hr
-  simp only [map_mul, map_add, map_natCast, map_one, Nat.cast_add, Nat.cast_one] at hlC hrC
   linear_combination
-    (C a ^ (k + 1) * C b ^ (n - k) * P k * Q (n - k)) * hlC +
-    (C a ^ k * C b ^ (n - k + 1) * P k * Q (n - k)) * hrC
+    (C a ^ (k + 1) * C b ^ (n - k) * P k * Q (n - k)) * hl +
+    (C a ^ k * C b ^ (n - k + 1) * P k * Q (n - k)) * hr
 
 /-- Weights summing to one preserve the Appell recurrence through the same degree. -/
 theorem IsAppellUpTo.binomialConvolution {N : ℕ} {P Q : ℕ → ℝ[X]}

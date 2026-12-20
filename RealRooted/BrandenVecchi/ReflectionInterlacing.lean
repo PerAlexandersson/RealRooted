@@ -122,38 +122,24 @@ theorem IsInterlacingSeq0NonnegRealRooted.insertAdjacentAdd
       (left ++ f :: (f + g) :: g :: right) := by
   have hpair : (left ++ f :: g :: right).Pairwise Interl :=
     isInterlacingSeq0_iff_pairwise.mp h.interlacingSeq0
-  have hfg : Interl f g :=
-    (List.pairwise_cons.mp (List.pairwise_append.mp hpair).2.1).1 g (by simp)
   have hfnn : HasNonnegCoeffs f := h.nonnegCoeffs f (by simp)
   have hgnn : HasNonnegCoeffs g := h.nonnegCoeffs g (by simp)
+  have hmem : ∀ p ∈ left ++ f :: (f + g) :: g :: right,
+      p = f + g ∨ p ∈ left ++ f :: g :: right := fun p hp => by
+    simp only [List.mem_append, List.mem_cons] at hp ⊢
+    grind
   refine ⟨⟨isInterlacingSeq0_iff_pairwise.mpr
     (pairwise_insertAdjacentAdd_of_nonneg left hpair h.nonnegCoeffs
       fun p hp hp_ne => (h.realRooted p hp hp_ne).2),
-      ?_⟩, ?_⟩
-  · intro p hp
-    simp only [List.mem_append, List.mem_cons] at hp
-    rcases hp with hp_left | hp_f | hp_sum | hp_g | hp_right
-    · exact h.nonnegCoeffs p (by simp [hp_left])
-    · subst p
-      exact hfnn
-    · subst p
-      exact hfnn.add hgnn
-    · subst p
-      exact hgnn
-    · exact h.nonnegCoeffs p (by simp [hp_right])
-  · intro p hp hp_ne
-    simp only [List.mem_append, List.mem_cons] at hp
-    rcases hp with hp_left | hp_f | hp_sum | hp_g | hp_right
-    · exact h.realRooted p (by simp [hp_left]) hp_ne
-    · subst p
-      exact h.realRooted f (by simp) hp_ne
-    · subst p
-      exact ⟨hp_ne, splits_add_of_interl_of_nonneg hfg hfnn hgnn
-        (fun hf_ne => h.splits (by simp) hf_ne)
-        (fun hg_ne => h.splits (by simp) hg_ne) hp_ne⟩
-    · subst p
-      exact h.realRooted g (by simp) hp_ne
-    · exact h.realRooted p (by simp [hp_right]) hp_ne
+      fun p hp => ?_⟩, fun p hp hp_ne => ?_⟩
+  · rcases hmem p hp with rfl | hp
+    · exact hfnn.add hgnn
+    · exact h.nonnegCoeffs p hp
+  · rcases hmem p hp with rfl | hp
+    · exact ⟨hp_ne, splits_add_of_interl_of_nonneg
+        ((List.pairwise_cons.mp (List.pairwise_append.mp hpair).2.1).1 g (by simp))
+        hfnn hgnn (h.splits (by simp)) (h.splits (by simp)) hp_ne⟩
+    · exact h.realRooted p hp hp_ne
 
 namespace BrandenVecchi
 

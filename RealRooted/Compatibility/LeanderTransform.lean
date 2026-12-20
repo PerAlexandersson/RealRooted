@@ -53,34 +53,8 @@ theorem C_mul_leanderTransform_add_C_mul_leanderTransform {n : ℕ}
         else (C a + C b) * f h := by
   rw [leanderTransform, leanderTransform, Finset.mul_sum, Finset.mul_sum,
     ← Finset.sum_add_distrib]
-  apply Fintype.sum_congr
-  intro h
-  by_cases hhi : h < i
-  · have hhj : h < j := lt_of_lt_of_le hhi hij
-    simp [hhi, hhj]
-    ring
-  · by_cases hEqI : h = i
-    · subst h
-      by_cases hijlt : i < j
-      · simp [hijlt]
-        ring
-      · have hEq : i = j := le_antisymm hij (le_of_not_gt hijlt)
-        subst j
-        simp
-    · have ih : i < h :=
-        lt_of_le_of_ne (le_of_not_gt hhi) (Ne.symm hEqI)
-      by_cases hhj : h < j
-      · simp [hhi, hEqI, ih, hhj]
-        ring
-      · by_cases hEqJ : h = j
-        · subst h
-          have hijlt : i < j := ih
-          have hji : ¬j < i := not_lt_of_ge hijlt.le
-          simp [hji, hijlt, hEqI]
-        · have jh : j < h :=
-            lt_of_le_of_ne (le_of_not_gt hhj) (Ne.symm hEqJ)
-          simp [hhi, hEqI, ih, hhj, hEqJ, jh]
-          ring
+  refine Fintype.sum_congr _ _ fun h => ?_
+  split_ifs <;> first | ring1 | (exfalso; lia)
 
 /-- Exact five-region expansion used for compatibility of an `X`-multiple of
 one transform output with another output. -/
@@ -95,33 +69,7 @@ theorem C_mul_X_mul_leanderTransform_add_C_mul_leanderTransform {n : ℕ}
         else (C a * X + C b) * f h := by
   rw [leanderTransform, leanderTransform, ← mul_assoc, Finset.mul_sum,
     Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Fintype.sum_congr
-  intro h
-  by_cases hhi : h < i
-  · have hhj : h < j := lt_of_lt_of_le hhi hij
-    simp [hhi, hhj]
-    ring
-  · by_cases hEqI : h = i
-    · subst h
-      by_cases hijlt : i < j
-      · simp [hijlt]
-        ring
-      · have hEq : i = j := le_antisymm hij (le_of_not_gt hijlt)
-        subst j
-        simp
-    · have ih : i < h :=
-        lt_of_le_of_ne (le_of_not_gt hhi) (Ne.symm hEqI)
-      by_cases hhj : h < j
-      · simp [hhi, hEqI, ih, hhj]
-        ring
-      · by_cases hEqJ : h = j
-        · subst h
-          have hijlt : i < j := ih
-          have hji : ¬j < i := not_lt_of_ge hijlt.le
-          simp [hji, hijlt, hEqI]
-        · have jh : j < h :=
-            lt_of_le_of_ne (le_of_not_gt hhj) (Ne.symm hEqJ)
-          simp [hhi, hEqI, ih, hhj, hEqJ, jh]
-          ring
+  refine Fintype.sum_congr _ _ fun h => ?_
+  split_ifs <;> first | ring1 | (exfalso; lia)
 
 end RealRooted
