@@ -295,7 +295,7 @@ private theorem explicit_derivs (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
       (by have := sub_pos.2 (ht r hr); positivity)
 
 /-- The case where `F` and `G` have no common real root. -/
-private lemma coprime_case (F G : ℝ[X]) (hF : F ≠ 0) (hs : F.Splits)
+private theorem coprime_case (F G : ℝ[X]) (hF : F ≠ 0) (hs : F.Splits)
     (hcop : ∀ r ∈ F.roots, G.eval r ≠ 0)
     (hUHP : ∀ w : ℂ, 0 < w.im →
       (F.map (algebraMap ℝ ℂ)).eval w ≠ 0 ∧
@@ -303,41 +303,30 @@ private lemma coprime_case (F G : ℝ[X]) (hF : F ≠ 0) (hs : F.Splits)
     (t : ℝ) (ht : ∀ r ∈ F.roots, r < t) :
     deriv (fun s => G.eval s / F.eval s) t ≤ 0 ∧
       deriv (deriv (fun s => G.eval s / F.eval s)) t ≥ 0 := by
-  have hloc : ∀ r ∈ F.roots, F.rootMultiplicity r = 1 ∧
-      0 < G.eval r / (F /ₘ (X - C r)).eval r := fun r hr =>
+  have hloc := fun r (hr : r ∈ F.roots) =>
     local_pole F G hF r ((mem_roots hF).1 hr) (hcop r hr) hUHP
-  have hnd : F.roots.Nodup := by
-    rw [Multiset.nodup_iff_count_le_one]; intro a; rw [count_roots]
-    by_cases ha : a ∈ F.roots
-    · rw [(hloc a ha).1]
-    · rw [rootMultiplicity_eq_zero (fun h => ha ((mem_roots hF).2 h))]; lia
-  obtain ⟨Q, hQ⟩ := pf_identity F G hF hs hnd
-  set S := F.roots.toFinset with hSdef
-  set c : ℝ → ℝ := fun r => G.eval r / (F /ₘ (X - C r)).eval r with hcdef
-  have hS : ∀ r ∈ S, F.IsRoot r := fun r hr =>
-    (mem_roots hF).1 (Multiset.mem_toFinset.1 hr)
-  have hpos : ∀ r ∈ S, 0 < c r := fun r hr => (hloc r (Multiset.mem_toFinset.1 hr)).2
-  have hpp := poly_part Q S c (by
-    intro w hw
+  obtain ⟨Q, hQ⟩ := pf_identity F G hF hs <| Multiset.nodup_iff_count_le_one.2 fun a =>
+    (count_roots F).le.trans <| if ha : F.IsRoot a then (hloc a ((mem_roots hF).2 ha)).1.le
+      else (rootMultiplicity_eq_zero ha).le.trans zero_le_one
+  set S := F.roots.toFinset
+  set c : ℝ → ℝ := fun r => G.eval r / (F /ₘ (X - C r)).eval r
+  have hmem : ∀ r ∈ S, r ∈ F.roots := fun r => Multiset.mem_toFinset.1
+  have hS : ∀ r ∈ S, F.IsRoot r := fun r hr => (mem_roots hF).1 (hmem r hr)
+  have hpp := poly_part Q S c fun w hw => by
     have h1 := hUHP w hw
     rw [eval_map_algebraMap, eval_map_algebraMap] at h1
     have h2 := pf_eval F G Q S c hS hQ w h1.1
     simp only [Complex.coe_algebraMap] at h2
-    rw [← h2]; exact h1.2)
-  have hexp := explicit_derivs Q S c hpp.1 hpp.2 hpos t
-    (fun r hr => ht r (Multiset.mem_toFinset.1 hr))
+    exact h2 ▸ h1.2
   have hcongr := deriv_congr_open (fun s => G.eval s / F.eval s)
     (fun s => Q.eval s + ∑ r ∈ S, c r / (s - r)) (⋂ r ∈ S, Set.Ioi r)
     (isOpen_biInter_finset fun r _ => isOpen_Ioi) t
-    (Set.mem_iInter₂.2 fun r hr => ht r (Multiset.mem_toFinset.1 hr))
-    (by
-      intro x hx
-      have hx' : ∀ r ∈ S, r < x := fun r hr => Set.mem_iInter₂.1 hx r hr
-      have hFx : F.eval x ≠ 0 := fun h0 =>
-        lt_irrefl _ (hx' x (Multiset.mem_toFinset.2 ((mem_roots hF).2 h0)))
-      have h2 := pf_eval (K := ℝ) F G Q S c hS hQ x (by simpa using hFx)
-      simpa using h2)
-  simpa only [hcongr.1, hcongr.2] using hexp
+    (Set.mem_iInter₂.2 fun r hr => ht r (hmem r hr)) fun x hx => by
+      have hx' := Set.mem_iInter₂.1 hx
+      simpa using pf_eval (K := ℝ) F G Q S c hS hQ x fun h0 =>
+        lt_irrefl x (hx' x (Multiset.mem_toFinset.2 ((mem_roots hF).2 (by simpa using h0))))
+  simpa only [hcongr.1, hcongr.2] using explicit_derivs Q S c hpp.1 hpp.2
+    (fun r hr => (hloc r (hmem r hr)).2) t fun r hr => ht r (hmem r hr)
 
 /-- A Pick-type lemma for rational functions.  This is the elementary core of the
 Marcus--Spielman--Srivastava Pick/Nevanlinna representation route (their Lemma 5.7).
@@ -351,42 +340,29 @@ theorem deriv_nonpos_and_second_deriv_nonneg (F G : ℝ[X]) (hF : F ≠ 0) (hs :
     (t : ℝ) (ht : ∀ r ∈ F.roots, r < t) :
     deriv (fun s => G.eval s / F.eval s) t ≤ 0 ∧
       deriv (deriv (fun s => G.eval s / F.eval s)) t ≥ 0 := by
-  classical
   let := EuclideanDomain.gcdMonoid ℝ[X]
   obtain ⟨G', F', hGe, hFe, hcop'⟩ := extract_gcd G F
-  let D := gcd G F
-  change G = D * G' at hGe
-  change F = D * F' at hFe
-  have hF' : F' ≠ 0 := right_ne_zero_of_mul (hFe ▸ hF)
-  have hdvd : F' ∣ F := ⟨gcd G F, by rw [mul_comm]; exact hFe⟩
-  have hcop : ∀ r ∈ F'.roots, G'.eval r ≠ 0 := by
-    intro r hr
-    exact (Polynomial.aeval_ne_zero_of_isCoprime
-      ((gcd_isUnit_iff G' F').mp hcop') r).resolve_right
-      (by simpa using (isRoot_of_mem_roots hr).eq_zero)
+  generalize gcd G F = D at hGe hFe
+  have hdvd : F' ∣ F := Dvd.intro_left _ hFe.symm
   have hcancel {K : Type} [Field K] [Algebra ℝ K] (x : K) (hx : aeval x F ≠ 0) :
       aeval x G / aeval x F = aeval x G' / aeval x F' := by
     simp only [hFe, hGe, map_mul] at hx ⊢
     exact mul_div_mul_left _ _ (left_ne_zero_of_mul hx)
-  have hUHP' : ∀ w : ℂ, 0 < w.im →
-      (F'.map (algebraMap ℝ ℂ)).eval w ≠ 0 ∧
-        ((G'.map (algebraMap ℝ ℂ)).eval w /
-          (F'.map (algebraMap ℝ ℂ)).eval w).im ≤ 0 := by
-    intro w hw
-    obtain ⟨h1, h2⟩ := hUHP w hw
-    simp only [eval_map_algebraMap] at h1 h2 ⊢
-    rw [hcancel w h1] at h2
-    rw [hFe, map_mul] at h1
-    exact ⟨right_ne_zero_of_mul h1, h2⟩
-  have hresult := coprime_case F' G' hF'
-    (hs.of_dvd hF hdvd) hcop hUHP' t
-    (fun r hr => ht r (Multiset.mem_of_le (roots.le_of_dvd hF hdvd) hr))
-  have hFt : F.eval t ≠ 0 := fun h => lt_irrefl t (ht t ((mem_roots hF).mpr h))
   have heq : (fun s => G.eval s / F.eval s) =ᶠ[nhds t]
       (fun s => G'.eval s / F'.eval s) := by
-    filter_upwards [F.continuous.continuousAt.eventually_ne hFt] with x hx
+    filter_upwards [F.continuous.continuousAt.eventually_ne
+      fun h => lt_irrefl t (ht t ((mem_roots hF).mpr h))] with x hx
     simpa using hcancel x (by simpa using hx)
-  simpa only [heq.deriv_eq, heq.deriv.deriv_eq] using hresult
+  simpa only [heq.deriv_eq, heq.deriv.deriv_eq] using coprime_case F' G'
+    (right_ne_zero_of_mul (hFe ▸ hF)) (hs.of_dvd hF hdvd)
+    (fun r hr => (aeval_ne_zero_of_isCoprime ((gcd_isUnit_iff G' F').mp hcop') r).resolve_right
+      (by simpa using (isRoot_of_mem_roots hr).eq_zero))
+    (fun w hw => by
+      obtain ⟨h1, h2⟩ := hUHP w hw
+      simp only [eval_map_algebraMap] at h1 h2 ⊢
+      exact ⟨right_ne_zero_of_mul (by rwa [hFe, map_mul] at h1),
+        hcancel w h1 ▸ h2⟩) t
+    (fun r hr => ht r (Multiset.mem_of_le (roots.le_of_dvd hF hdvd) hr))
 
 end PickRatio
 end

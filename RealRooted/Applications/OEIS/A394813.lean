@@ -54,49 +54,17 @@ private lemma polynomial_succ_normalized (n : ℕ) :
   simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow]
   ring
 
-private lemma coeff_succ (n k : ℕ) (hk : 1 ≤ k) :
+private theorem coeff_succ (n k : ℕ) (hk : 1 ≤ k) :
     (polynomial (n + 2)).coeff k =
       2 * (polynomial (n + 1)).coeff k - (polynomial n).coeff k
         + (((k : ℝ) - (n : ℝ) - 3) ^ 2) * (polynomial (n + 1)).coeff (k - 1)
         - (((k : ℝ) - (n : ℝ) - 2) * ((k : ℝ) - (n : ℝ) - 1)) *
             (polynomial n).coeff (k - 1) := by
   rw [polynomial_succ_normalized]
-  rw [show
-      X ^ 3 * ((polynomial (n + 1)).derivative.derivative -
-          (polynomial n).derivative.derivative)
-        - C (2 * (n : ℝ) + 3) * X ^ 2 * (polynomial (n + 1)).derivative
-        + C (2 * (n : ℝ)) * X ^ 2 * (polynomial n).derivative
-        + (C 2 + C (((n : ℝ) + 2) ^ 2) * X) * polynomial (n + 1)
-        + (C (-1) - C ((n : ℝ) * ((n : ℝ) + 1)) * X) * polynomial n =
-      X ^ 3 * (polynomial (n + 1)).derivative.derivative
-        - X ^ 3 * (polynomial n).derivative.derivative
-        - C (2 * (n : ℝ) + 3) * (X ^ 2 * (polynomial (n + 1)).derivative)
-        + C (2 * (n : ℝ)) * (X ^ 2 * (polynomial n).derivative)
-        + C 2 * polynomial (n + 1)
-        + C (((n : ℝ) + 2) ^ 2) * (X * polynomial (n + 1))
-        - polynomial n
-        - C ((n : ℝ) * ((n : ℝ) + 1)) * (X * polynomial n) by grind]
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
-  cases j with
-  | zero =>
-      simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow_mul',
-        coeff_X_mul, coeff_derivative, ite_eq_right (by lia : ¬3 ≤ 1),
-        ite_eq_right (by lia : ¬2 ≤ 1)]
-      grind
-  | succ j =>
-      cases j with
-      | zero =>
-          simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
-            coeff_derivative, coeff_X_pow_mul', ite_eq_right (by lia : ¬3 ≤ 2),
-            ite_eq_left (by lia : 2 ≤ 2)]
-          grind
-      | succ j =>
-          simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_derivative,
-            coeff_X_pow_mul', ite_eq_left (by lia : 3 ≤ (j + 1 + 1) + 1),
-            ite_eq_left (by lia : 2 ≤ (j + 1 + 1) + 1)]
-          rw [show j + 1 + 1 + 1 = (j + 1 + 1) + 1 by lia,
-            coeff_X_mul, coeff_X_mul]
-          grind
+  simp only [mul_assoc, add_mul, sub_mul, coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow_mul',
+    coeff_X_mul, coeff_derivative]
+  rcases j with _ | _ | j <;> simp <;> grind
 
 private lemma coeff_zero_succ (n : ℕ) :
     (polynomial (n + 2)).coeff 0 =

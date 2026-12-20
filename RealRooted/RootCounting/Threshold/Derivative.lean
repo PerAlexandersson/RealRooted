@@ -78,41 +78,20 @@ theorem deriv_sign_at_root {p : ℝ[X]} (hp : p.Splits) (hnd : p.roots.Nodup)
     0 < (-1 : ℝ) ^ k * p.derivative.eval (-(rootSeq p k)) := by
   classical
   have hmem : -(rootSeq p k) ∈ p.roots := rootSeq_mem p hk
-  have hsneg : -(rootSeq p k) < 0 := hneg _ hmem
-  have hcount : p.roots.count (-(rootSeq p k)) = 1 :=
-    Multiset.count_eq_one_of_mem hnd hmem
-  have hval := RootAmplitude.eval_deriv_root_div_eval_zero hp hmem hcount (ne_of_gt h0)
-  have hmneg : ∀ r ∈ p.roots.erase (-(rootSeq p k)), r < 0 := fun r hr =>
-    hneg r (Multiset.mem_of_mem_erase hr)
-  have hmne : ∀ r ∈ p.roots.erase (-(rootSeq p k)), r ≠ -(rootSeq p k) := by
-    intro r hr heq
-    rw [heq] at hr
-    have hc := Multiset.count_erase_self (-(rootSeq p k)) p.roots
-    have hpos : 0 < Multiset.count (-(rootSeq p k))
-        (p.roots.erase (-(rootSeq p k))) := Multiset.count_pos.mpr hr
-    lia
-  have hsgn := prod_amp_sign hmneg hmne
-  have hfil : (p.roots.erase (-(rootSeq p k))).filter (fun r => -(rootSeq p k) < r)
-      = p.roots.filter (fun r => -(rootSeq p k) < r) :=
-    filter_erase_eq (m := p.roots) (a := -(rootSeq p k))
-      (P := fun r : ℝ => -(rootSeq p k) < r) (lt_irrefl _)
-  rw [hfil] at hsgn
-  have hcard : Multiset.card
-      (p.roots.filter (fun r => -(rootSeq p k) < r)) = k := by
-    have h := card_at_rootSeq (p := p) hlt hk
-    rwa [rootsAbove] at h
+  have hsneg := hneg _ hmem
+  have hval := RootAmplitude.eval_deriv_root_div_eval_zero hp hmem
+    (Multiset.count_eq_one_of_mem hnd hmem) h0.ne'
+  have hsgn := prod_amp_sign (m := p.roots.erase (-(rootSeq p k)))
+    (fun r hr => hneg r (Multiset.mem_of_mem_erase hr))
+    (fun r hr heq => hnd.notMem_erase (heq ▸ hr))
+  rw [filter_erase_eq (lt_irrefl _)] at hsgn
+  have hcard := card_at_rootSeq (p := p) hlt hk
+  rw [rootsAbove] at hcard
   rw [hcard] at hsgn
-  have hkey : (-(rootSeq p k)) * p.derivative.eval (-(rootSeq p k))
-      = -(((p.roots.erase (-(rootSeq p k))).map (fun r => 1 - (-(rootSeq p k)) / r)).prod)
-        * p.eval 0 :=
-    (div_eq_iff (ne_of_gt h0)).mp hval
-  have hlt0 : (-1 : ℝ) ^ k * ((-(rootSeq p k)) * p.derivative.eval
-      (-(rootSeq p k))) < 0 := by
+  have hkey := (div_eq_iff h0.ne').mp hval
+  have hlt0 : (-1 : ℝ) ^ k * ((-(rootSeq p k)) * p.derivative.eval (-(rootSeq p k))) < 0 := by
     rw [hkey]
-    nlinarith [hsgn, h0]
-  by_contra hcon
-  push Not at hcon
-  linarith [hlt0, hsneg, hcon,
-    mul_nonneg (neg_nonneg.mpr hsneg.le) (neg_nonneg.mpr hcon)]
+    nlinarith
+  nlinarith
 
 end RealRooted.RootCounting

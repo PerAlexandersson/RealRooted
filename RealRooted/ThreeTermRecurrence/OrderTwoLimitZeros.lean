@@ -148,44 +148,26 @@ private theorem chebyshev_grid_root (t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) :
       (Polynomial.Chebyshev.U ℂ (n : ℤ)).eval
         (Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) : ℂ) = 0 := by
   filter_upwards [eventually_ge_atTop 1] with n hn
-  let k := ⌊(n : ℝ) * t⌋₊ + 1
-  have hkpos : 0 < k := by dsimp [k]; lia
-  have hfloorle : ((⌊(n : ℝ) * t⌋₊ : ℕ) : ℝ) ≤ (n : ℝ) * t :=
-    Nat.floor_le (by positivity)
-  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
-  have hkn : k ≤ n := by
-    have hlt : ((⌊(n : ℝ) * t⌋₊ : ℕ) : ℝ) < n := by nlinarith [mul_lt_mul_of_pos_left ht1 hnpos]
-    have hlt' : ⌊(n : ℝ) * t⌋₊ < n := by exact_mod_cast hlt
-    dsimp [k]
-    lia
-  let θ : ℝ := (k : ℝ) * Real.pi / (n + 1)
-  have hθ0 : 0 < θ := by dsimp [θ]; positivity
-  have hθπ : θ < Real.pi := by
-    dsimp [θ]
-    have hden : (0 : ℝ) < n + 1 := by positivity
-    apply (div_lt_iff₀ hden).mpr
-    have hkn' : (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hkn
-    nlinarith [Real.pi_pos]
-  have hsin : Real.sin θ ≠ 0 :=
-    (Real.sin_pos_of_pos_of_lt_pi hθ0 hθπ).ne'
-  have hθmul : ((n : ℤ) + 1 : ℝ) * θ = (k : ℝ) * Real.pi := by
-    dsimp [θ]
-    simp only [Int.cast_natCast]
-    have hden : (n : ℝ) + 1 ≠ 0 := by positivity
-    field_simp [hden]
-  have hsinmul : Real.sin (((n : ℤ) + 1 : ℝ) * θ) = 0 := by
-    rw [hθmul]
-    exact Real.sin_nat_mul_pi k
-  have hreal := Polynomial.Chebyshev.U_real_cos θ (n : ℤ)
-  rw [hsinmul] at hreal
-  have hUreal : (Polynomial.Chebyshev.U ℝ (n : ℤ)).eval (Real.cos θ) = 0 :=
-    (mul_eq_zero.mp hreal).resolve_right hsin
-  have hcomplex : (Polynomial.Chebyshev.U ℂ (n : ℤ)).eval
-      (Real.cos θ : ℂ) = 0 := by
-    rw [← Polynomial.Chebyshev.map_U Complex.ofRealHom]
-    rw [Polynomial.eval_map, ← Complex.ofRealHom_eq_coe, Polynomial.eval₂_at_apply]
-    simpa using congrArg (fun x : ℝ => (x : ℂ)) hUreal
-  simpa [k, θ] using hcomplex
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hkn : ⌊(n : ℝ) * t⌋₊ + 1 ≤ n := (Nat.floor_lt (by positivity)).2 (by nlinarith)
+  have hk0 : 0 < ⌊(n : ℝ) * t⌋₊ + 1 := Nat.succ_pos _
+  generalize ⌊(n : ℝ) * t⌋₊ + 1 = k at hkn hk0 ⊢
+  have hk0' : (0 : ℝ) < k := by exact_mod_cast hk0
+  have hkn' : (k : ℝ) ≤ n := by exact_mod_cast hkn
+  have hden : (0 : ℝ) < n + 1 := by positivity
+  have hs : Real.sin ((k : ℝ) * Real.pi / (n + 1)) ≠ 0 :=
+    (Real.sin_pos_of_pos_of_lt_pi (by positivity)
+      (by rw [div_lt_iff₀ hden]; nlinarith [Real.pi_pos])).ne'
+  have h := Polynomial.Chebyshev.U_complex_cos (((k : ℝ) * Real.pi / (n + 1) : ℝ) : ℂ) (n : ℤ)
+  rw [Complex.ofReal_cos]
+  have hsin : Complex.sin (((n : ℤ) + 1) * (((k : ℝ) * Real.pi / (n + 1) : ℝ) : ℂ)) = 0 := by
+    have : (((n : ℤ) : ℂ) + 1) * (((k : ℝ) * Real.pi / (n + 1) : ℝ) : ℂ) = k * Real.pi := by
+      push_cast
+      field_simp
+    rw [this]
+    exact Complex.sin_nat_mul_pi k
+  rw [hsin] at h
+  exact (mul_eq_zero.mp h).resolve_right (by exact_mod_cast hs)
 
 private theorem tendsto_chebyshev_grid_cos_sq (t : ℝ) (ht0 : 0 < t) :
     Tendsto (fun n : ℕ =>

@@ -73,49 +73,30 @@ lemma isRoot_of_eval_nonneg_of_odd_countP_gt
 
 /-- In an interlacing layout, every consecutive pair on the right-hand list has
 some left-hand element weakly between them. -/
-private lemma exists_mem_between_of_listInterlaces_consecutive :
+private theorem exists_mem_between_of_listInterlaces_consecutive :
     ∀ {ss rs pre : List ℝ} {r₁ r₂ : ℝ} {rest : List ℝ},
       ListInterlaces ss rs →
       rs = pre ++ r₁ :: r₂ :: rest →
       ∃ s, s ∈ ss ∧ r₁ ≤ s ∧ s ≤ r₂ := by
     intro ss rs pre r₁ r₂ rest hint hEq
-    induction pre generalizing ss rs with
+    subst hEq
+    induction pre generalizing ss with
     | nil =>
-        subst hEq
         cases ss with
-        | nil =>
-            simp [ListInterlaces] at hint
+        | nil => simp [ListInterlaces] at hint
         | cons s ss' =>
-            have hs : r₁ ≤ s ∧ s ≤ r₂ ∧ ListInterlaces ss' (r₂ :: rest) := by
-              simpa [ListInterlaces] using hint
-            simp_all
+            simp only [List.nil_append, ListInterlaces] at hint
+            exact ⟨s, by simp, hint.1, hint.2.1⟩
     | cons a pre ih =>
         cases ss with
-        | nil =>
-            cases rs with
-            | nil => simp at hEq
-            | cons b rs' =>
-                cases rs' with
-                | nil => simp at hEq
-                | cons c rs'' =>
-                    simp [ListInterlaces] at hint
+        | nil => cases pre <;> simp [ListInterlaces] at hint
         | cons s ss' =>
-            cases rs with
-            | nil => simp at hEq
-            | cons b rs' =>
-                have hbEq : b :: rs' = (a :: pre) ++ r₁ :: r₂ :: rest := hEq
-                simp only [List.cons_append, List.cons.injEq] at hbEq
-                rcases hbEq with ⟨rfl, htailEq⟩
-                have htail : ListInterlaces ss' (pre ++ r₁ :: r₂ :: rest) := by
-                  have hint' := hint
-                  cases pre with
-                  | nil =>
-                      simp [htailEq, ListInterlaces] at hint'
-                      simp_all
-                  | cons a' pre' =>
-                      simp [htailEq, ListInterlaces] at hint'
-                      simp_all
-                grind
+            have h : ListInterlaces ss' (pre ++ r₁ :: r₂ :: rest) := by
+              cases pre <;>
+                simp only [List.nil_append, List.cons_append, ListInterlaces] at hint <;>
+                exact hint.2.2
+            obtain ⟨t, ht, h₁, h₂⟩ := ih h
+            exact ⟨t, by simp [ht], h₁, h₂⟩
 
 /-- If `g ⊳ f` and `f` and `g` share no roots, then consecutive roots of `f`
 are strictly increasing. -/

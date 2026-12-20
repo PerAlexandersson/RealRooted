@@ -63,43 +63,29 @@ theorem binomialPowerPolynomial_roots (n : ℕ) {γ : ℝ} (hγ : 2 ≤ γ) :
       IsSimpleRealRooted (binomialPowerPolynomial n γ) ∧
       (binomialPowerPolynomial n γ).roots.card = n ∧
       ∀ r ∈ (binomialPowerPolynomial n γ).roots, r < 0 := by
-  let s := γ - 1
-  have hs : 1 ≤ s := by dsimp [s]; linarith
+  obtain ⟨s, hs, rfl⟩ : ∃ s, 1 ≤ s ∧ γ = s + 1 := ⟨γ - 1, by linarith, by ring⟩
   have hj := isSimpleRealRooted_factorialJensenPolynomial n hs
+  have hdeg := natDegree_factorialJensenPolynomial n s
   have hrevdeg : (factorialJensenPolynomial n s).reverse.natDegree ≤ n :=
-    (reverse_natDegree_le _).trans (natDegree_factorialJensenPolynomial n s).le
+    (reverse_natDegree_le _).trans hdeg.le
   have hcomp : schurSzegoComp n (factorialJensenPolynomial n s).reverse
       (factorialJensenPolynomial n s) =
       twoSidedJensenPolynomial n (reciprocalFactorialPower s) (reciprocalFactorialPower s) := by
     rw [schurSzegoComp_comm]
     exact schurSzegoComp_jensenPolynomial_eq_diagonalOperator_of_natDegree_le hrevdeg
   have hsplit := splits_schurSzegoComp_of_roots_neg hrevdeg hj.2.1.reverse
-    (natDegree_factorialJensenPolynomial n s).le hj.2.1
-    (roots_factorialJensenPolynomial_neg n s)
+    hdeg.le hj.2.1 (roots_factorialJensenPolynomial_neg n s)
   have hsimple := hasSimpleRoots_schurSzegoComp_of_roots_neg hrevdeg hj.2.1.reverse
-    (hasSimpleRoots_reverse_factorialJensenPolynomial n hs)
-    (natDegree_factorialJensenPolynomial n s) hj.2.1
-    (hasPosLeadingCoeff_factorialJensenPolynomial n s)
-    (roots_factorialJensenPolynomial_neg n s)
+    (hasSimpleRoots_reverse_factorialJensenPolynomial n hs) hdeg hj.2.1
+    (hasPosLeadingCoeff_factorialJensenPolynomial n s) (roots_factorialJensenPolynomial_neg n s)
   rw [hcomp] at hsplit hsimple
-  have hid : binomialPowerPolynomial n γ =
-      C ((n.factorial : ℝ) ^ s) *
-        twoSidedJensenPolynomial n (reciprocalFactorialPower s) (reciprocalFactorialPower s) := by
-    have heq : γ = s + 1 := by dsimp [s]; ring
-    rw [heq, binomialPowerPolynomial_add_one_eq]
-  have hsimpleP : HasSimpleRoots (binomialPowerPolynomial n γ) := by
-    rw [hid]
-    exact hsimple.C_mul (Real.rpow_pos_of_pos (by positivity) s).ne'
-  have hsplitP : (binomialPowerPolynomial n γ).Splits := by
-    rw [hid]
-    exact hsplit.C_mul _
-  have hnn : HasNonnegCoeffs (binomialPowerPolynomial n γ) := by
-    intro k
-    rw [coeff_binomialPowerPolynomial]
-    split_ifs <;> positivity
-  exact ⟨natDegree_binomialPowerPolynomial n γ, ⟨hsimpleP.ne_zero, hsplitP, hsimpleP⟩,
-    hsplitP.natDegree_eq_card_roots.symm.trans (natDegree_binomialPowerPolynomial n γ),
-    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hnn
-      (by rw [coeff_zero_binomialPowerPolynomial]; exact one_ne_zero)⟩
+  have hid := binomialPowerPolynomial_add_one_eq n s
+  have hsimpleP : HasSimpleRoots (binomialPowerPolynomial n (s + 1)) :=
+    hid ▸ hsimple.C_mul (Real.rpow_pos_of_pos (by positivity) s).ne'
+  have hsplitP : (binomialPowerPolynomial n (s + 1)).Splits := hid ▸ hsplit.C_mul _
+  exact ⟨natDegree_binomialPowerPolynomial n _, ⟨hsimpleP.ne_zero, hsplitP, hsimpleP⟩,
+    hsplitP.natDegree_eq_card_roots.symm.trans (natDegree_binomialPowerPolynomial n _),
+    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+      (fun k => by rw [coeff_binomialPowerPolynomial]; split_ifs <;> positivity) (by simp)⟩
 
 end RealRooted.BinomialPower

@@ -70,47 +70,26 @@ private theorem card_filter_lt_triple (a b c x : ℝ) :
   split_ifs <;> simp_all [Multiset.card_cons]
 
 /-- The no-common-root count bound puts the first root below the other middle root. -/
-private lemma cubic_first_le_middle_of_no_common
+private theorem cubic_first_le_middle_of_no_common
     {f g : ℝ[X]} (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hf : f.Splits) (hg : g.Splits) (hfdeg : f.natDegree = 3)
     (hgdeg : g.natDegree = 3) (hpc : PosComboRealRooted f g)
     {a b c p q r : ℝ} (hab : a ≤ b) (hbc : b ≤ c) (hpq : p ≤ q) (hqr : q ≤ r)
     (hfroots : f.roots = {a, b, c}) (hgroots : g.roots = {p, q, r})
     (hno : ∀ z, f.IsRoot z → ¬ g.IsRoot z) : a ≤ q := by
+  have hfr : ∀ z ∈ f.roots, z = a ∨ z = b ∨ z = c := fun z hz => by simpa [hfroots] using hz
+  have hgr : ∀ z ∈ g.roots, z = p ∨ z = q ∨ z = r := fun z hz => by simpa [hgroots] using hz
   by_contra haq
-  have hqa : q < a := lt_of_not_ge haq
   have har : a ≤ r := by
     by_contra har
-    have hra : r < a := lt_of_not_ge har
-    exact not_posComboRealRooted_cubic_separated
-      hf_pos hg_pos hf hg hfdeg hgdeg hpc r a hra
-      (fun z hz ↦ by
-        rw [hgroots] at hz
-        simp only [Multiset.insert_eq_cons, Multiset.mem_cons,
-          Multiset.mem_singleton] at hz
-        grind)
-      (fun z hz ↦ by
-        rw [hfroots] at hz
-        simp only [Multiset.insert_eq_cons, Multiset.mem_cons,
-          Multiset.mem_singleton] at hz
-        grind)
-  let x : ℝ := (q + a) / 2
-  have hqx : q < x := by grind
-  have hxa : x < a := by grind
-  have hxf : ¬ f.IsRoot x := by
-    intro hx
-    have hxmem : x ∈ f.roots := (Polynomial.mem_roots hf_pos.ne_zero).mpr hx
-    rw [hfroots] at hxmem
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hxmem
-    grind
-  have hxg : ¬ g.IsRoot x := by
-    intro hx
-    have hxmem : x ∈ g.roots := (Polynomial.mem_roots hg_pos.ne_zero).mpr hx
-    rw [hgroots] at hxmem
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hxmem
-    grind
+    exact not_posComboRealRooted_cubic_separated hf_pos hg_pos hf hg hfdeg hgdeg hpc r a
+      (lt_of_not_ge har) (fun z hz => by grind [hgr z hz]) (fun z hz => by grind [hfr z hz])
+  have hqx : q < (q + a) / 2 := by grind
+  have hxa : (q + a) / 2 < a := by grind
   have hcount := sameDegree_rootCountAbove_bounds_of_posCombo_noCommon
-    hf_pos hg_pos hpc (by simp [hfdeg, hgdeg]) hno x hxf hxg
+    hf_pos hg_pos hpc (by simp [hfdeg, hgdeg]) hno ((q + a) / 2)
+    (fun hx => by grind [hfr _ ((Polynomial.mem_roots hf_pos.ne_zero).mpr hx)])
+    (fun hx => by grind [hgr _ ((Polynomial.mem_roots hg_pos.ne_zero).mpr hx)])
   rw [hfroots, hgroots, card_filter_lt_triple, card_filter_lt_triple] at hcount
   grind
 

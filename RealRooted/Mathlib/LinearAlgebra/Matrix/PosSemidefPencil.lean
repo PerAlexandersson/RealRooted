@@ -325,7 +325,7 @@ private lemma dual_PD {n : ℕ} (H₀ H₁ H₂ Y₀ Y₁ Y₂ : Matrix (Fin n) 
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at key
   linarith [pair_psd_nonneg _ _ hR2 hH2]
 
-private lemma dual {n : ℕ} (H₀ H₁ H₂ Y₀ Y₁ Y₂ : Matrix (Fin n) (Fin n) ℝ)
+private theorem dual {n : ℕ} (H₀ H₁ H₂ Y₀ Y₁ Y₂ : Matrix (Fin n) (Fin n) ℝ)
     (hP : ∀ t : ℝ, 0 ≤ t →
       ∀ x, 0 ≤ x ⬝ᵥ ((H₀ + t • H₁ + t ^ 2 • H₂) *ᵥ x))
     (hH2 : H₂.PosSemidef) (hY0 : Y₀.IsHermitian) (hY1 : Y₁.PosSemidef)
@@ -336,38 +336,23 @@ private lemma dual {n : ℕ} (H₀ H₁ H₂ Y₀ Y₁ Y₂ : Matrix (Fin n) (Fi
   have key : ∀ ε : ℝ, 0 < ε →
       0 ≤ pair Y₀ H₀ + pair Y₁ H₁ + pair Y₂ H₂ + ε * pair 1 H₀ := by
     intro ε hε
-    have hpd : (Y₀ + ε • (1 : Matrix (Fin n) (Fin n) ℝ)).PosDef := by
-      apply PosDef.of_dotProduct_mulVec_pos
-      · have : (Y₀ + ε • (1 : Matrix (Fin n) (Fin n) ℝ))ᵀ = Y₀ + ε • 1 := by
-          simp [transpose_add, herm_T hY0]
-        simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using this
-      · intro x hx
-        have h1 := hq x 0
-        have h2 : 0 < x ⬝ᵥ x := by simpa using dotProduct_star_self_pos_iff.mpr hx
-        simp only [mulVec_zero, dotProduct_zero, mul_zero, add_zero] at h1
-        rw [star_trivial, add_mulVec, dotProduct_add, smul_mulVec, one_mulVec, dotProduct_smul,
-          smul_eq_mul]
-        nlinarith
-    have h := dual_PD H₀ H₁ H₂ (Y₀ + ε • 1) Y₁ Y₂ hP hH2 hpd hY1 hY2 (fun x y => by
-      have h1 := hq x y
-      have h2 : 0 ≤ x ⬝ᵥ x := by
-        simp only [dotProduct]; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+    have h := dual_PD H₀ H₁ H₂ (Y₀ + ε • 1) Y₁ Y₂ hP hH2
+      (PosDef.posSemidef_add
+        (PosSemidef.of_dotProduct_mulVec_nonneg hY0 fun x => by simpa using hq x 0)
+        (PosDef.one.smul hε)) hY1 hY2 (fun x y => by
+      have h2 : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
       rw [add_mulVec, dotProduct_add, smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul]
-      nlinarith)
+      nlinarith [hq x y])
     have e : pair (Y₀ + ε • 1) H₀ = pair Y₀ H₀ + ε * pair 1 H₀ := by
       simp [pair, add_mul, Finset.sum_add_distrib, Finset.mul_sum, mul_assoc]
-    rw [e] at h
     linarith
-  by_contra hneg
-  rw [not_le] at hneg
+  by_contra! hneg
   set L := pair Y₀ H₀ + pair Y₁ H₁ + pair Y₂ H₂
   set c := pair 1 H₀
   rcases le_or_gt c 0 with hc | hc
-  · have := key 1 one_pos
-    nlinarith
-  · have := key (-L / (2 * c)) (div_pos (by linarith) (by linarith))
-    have e : -L / (2 * c) * c = -L / 2 := by field_simp
-    linarith
+  · linarith [key 1 one_pos]
+  · linarith [key (-L / (2 * c)) (div_pos (by linarith) (by linarith)),
+      show -L / (2 * c) * c = -L / 2 by field_simp]
 
 private abbrev E (n : ℕ) :=
   (Fin n → Fin n → ℝ) × (Fin n → Fin n → ℝ) × (Fin n → Fin n → ℝ)

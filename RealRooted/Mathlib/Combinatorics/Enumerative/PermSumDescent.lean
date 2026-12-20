@@ -127,45 +127,19 @@ theorem descentCount_directSum {m n : ℕ} (σ : Perm (Fin m)) (τ : Perm (Fin n
 theorem descentCount_skewSum {m n : ℕ} (σ : Perm (Fin m)) (τ : Perm (Fin n))
     (hm : 0 < m) (hn : 0 < n) :
     (skewSum σ τ).descentCount = σ.descentCount + τ.descentCount + 1 := by
-  have hτ : List.ofFn τ ≠ [] := by
-    intro h
-    have hlen := congrArg List.length h
-    simp only [List.length_ofFn, List.length_nil] at hlen
-    lia
-  obtain ⟨b, t, ht⟩ := List.exists_cons_of_ne_nil hτ
-  rw [descentCount_eq_list]
-  have hvalSum : StrictMono (Fin.val : Fin (m + n) → ℕ) := Fin.val_strictMono
-  rw [← List.descentCount_map_strictMono (List.ofFn (skewSum σ τ)) Fin.val hvalSum]
-  rw [skewSum_toNatList, ht, List.map_cons, List.descentCount_append_cons]
-  have hval : StrictMono (Fin.val : Fin m → ℕ) := Fin.val_strictMono
-  have hvalτ : StrictMono (Fin.val : Fin n → ℕ) := Fin.val_strictMono
-  have hshift : StrictMono (fun x : ℕ => n + x) := by
-    intro x y hxy
-    lia
-  change ((((List.ofFn σ).map Fin.val).map (fun x => n + x)).descentCount) +
-      ((b :: t).map Fin.val).descentCount + _ = _
-  rw [List.descentCount_map_strictMono ((List.ofFn σ).map Fin.val) (fun x => n + x)
-      hshift, List.descentCount_map_strictMono (List.ofFn σ) Fin.val hval]
-  have hσne : ((List.ofFn σ).map Fin.val).map (fun x => n + x) ≠ [] := by
-    intro h
-    have hlen := congrArg List.length h
-    simp only [List.length_map, List.length_ofFn, List.length_nil] at hlen
-    lia
-  have hcross : ∀ x ∈ ((List.ofFn σ).map Fin.val).map (fun x => n + x), b.val < x := by
-    intro x hx
-    obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
-    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hy
-    lia
-  have hjunction := List.exists_last_lt_of_forall_gt hσne hcross
-  have hτcount : (b :: t).descentCount = τ.descentCount := by
-    rw [← ht]
-    exact (descentCount_eq_list τ).symm
-  have hτcount' : ((b :: t).map Fin.val).descentCount = τ.descentCount := by
-    calc
-      ((b :: t).map Fin.val).descentCount = (b :: t).descentCount :=
-        List.descentCount_map_strictMono (b :: t) Fin.val hvalτ
-      _ = τ.descentCount := hτcount
-  simp only [hjunction, ite_true, hτcount']
-  rw [descentCount_eq_list σ]
+  obtain ⟨b, t, ht⟩ := List.exists_cons_of_ne_nil
+    (mt List.ofFn_eq_nil_iff.mp hn.ne' : List.ofFn τ ≠ [])
+  let f₁ : Fin m → Fin (m + n) := fun i => Fin.cast (Nat.add_comm m n).symm (Fin.natAdd n i)
+  let f₂ : Fin n → Fin (m + n) := Fin.cast (Nat.add_comm m n).symm ∘ Fin.castAdd m
+  have h₁ : StrictMono f₁ := fun x y hxy => Nat.add_lt_add_left hxy n
+  have h₂ : StrictMono f₂ := fun x y hxy => hxy
+  have hjunction := List.exists_last_lt_of_forall_gt (l := (List.ofFn σ).map f₁) (b := f₂ b)
+    (by simpa using hm.ne') fun x hx => by
+      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hx
+      exact show (b : ℕ) < n + i from Nat.lt_add_right i b.2
+  rw [descentCount_eq_list, skewSum_toList, ht, List.map_cons, List.descentCount_append_cons,
+    ← List.map_cons, List.descentCount_map_strictMono _ _ h₁,
+    List.descentCount_map_strictMono _ _ h₂, ← ht, ite_eq_left hjunction,
+    descentCount_eq_list σ, descentCount_eq_list τ]
 
 end Equiv.Perm

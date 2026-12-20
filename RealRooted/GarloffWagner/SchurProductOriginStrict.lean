@@ -97,39 +97,25 @@ theorem StrictInterl.factorialHadamardProduct_div_X_pow {f g p : ℝ[X]}
   let m := f.rootMultiplicity 0
   obtain ⟨F, hF, hF0⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd f hfg.1.1 0
   simp only [map_zero, sub_zero] at hF hF0
-  have hgdvd : X ^ m ∣ g := by
+  obtain ⟨G, hG⟩ : X ^ m ∣ g := by
     simpa only [map_zero, sub_zero] using
       (le_rootMultiplicity_iff hfg.2.1.1).mp (hfg.rootMultiplicity_zero_le hf hg)
-  obtain ⟨G, hG⟩ := hgdvd
-  have hFpf : IsPFPolynomial F :=
-    IsPFPolynomial.of_X_pow_mul (by rwa [← hF])
-  have hGpf : IsPFPolynomial G :=
-    IsPFPolynomial.of_X_pow_mul (by rwa [← hG])
-  have hFG : StrictInterl F G :=
-    StrictInterl.of_X_pow_mul (m := m) (by rwa [← hF, ← hG])
-  have hFconst : F.coeff 0 ≠ 0 := by rwa [X_dvd_iff] at hF0
-  have hFGprop : ∀ c : ℝ, G ≠ C c * F := by
-    intro c hc
-    apply hprop c
-    rw [hG, hc, hF]
-    ring
+  have hFpf : IsPFPolynomial F := .of_X_pow_mul (by rwa [← hF])
+  have hGpf : IsPFPolynomial G := .of_X_pow_mul (by rwa [← hG])
   have hkernel := coeff_zero_one_iterate_derivative_pos hp hp0 hdeg
+  have hFG : StrictInterl F G := .of_X_pow_mul (m := m) (by rwa [← hF, ← hG])
   have hstrict := hFG.factorialHadamardProduct_right_of_not_proportional hFpf hGpf
-    (isPFPolynomial_iterate_derivative hp m) hFconst hkernel.1.ne' hkernel.2.ne' hFGprop
-  have hsimple := hstrict.1.hasSimpleRoots_of_isCoprime hstrict.2
-  have hquotf : factorialHadamardProduct f p /ₘ X ^ m =
-      factorialHadamardProduct F (Polynomial.derivative^[m] p) := by
-    rw [hF, factorialHadamardProduct_X_pow_mul_left]
-    exact mul_divByMonic_cancel_left _ (monic_X.pow m)
-  have hquotg : factorialHadamardProduct g p /ₘ X ^ m =
-      factorialHadamardProduct G (Polynomial.derivative^[m] p) := by
-    rw [hG, factorialHadamardProduct_X_pow_mul_left]
+    (isPFPolynomial_iterate_derivative hp m) (by rwa [X_dvd_iff] at hF0) hkernel.1.ne'
+    hkernel.2.ne' fun c hc => hprop c (by rw [hG, hc, hF]; ring)
+  have hquot : ∀ {h H : ℝ[X]}, h = X ^ m * H → factorialHadamardProduct h p /ₘ X ^ m =
+      factorialHadamardProduct H (Polynomial.derivative^[m] p) := fun hH => by
+    rw [hH, factorialHadamardProduct_X_pow_mul_left]
     exact mul_divByMonic_cancel_left _ (monic_X.pow m)
   dsimp only
   change StrictInterl (factorialHadamardProduct f p /ₘ X ^ m)
     (factorialHadamardProduct g p /ₘ X ^ m) ∧ _
-  rw [hquotf, hquotg]
-  exact ⟨hstrict.1, hstrict.2, hsimple⟩
+  rw [hquot hF, hquot hG]
+  exact ⟨hstrict.1, hstrict.2, hstrict.1.hasSimpleRoots_of_isCoprime hstrict.2⟩
 
 /-- Divisibility by an origin power survives the factorial product, and
 monic division recovers its exact cofactor. -/

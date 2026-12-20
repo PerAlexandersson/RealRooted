@@ -432,37 +432,24 @@ theorem _root_.RealRooted.IsPFPolynomial.multishiftDifferentialRecurrence_and_in
   let g : Fin (r + 1) → ℝ[X] := fun i ↦
     C (a i) * applyAsDifferentialOperator
       (multishiftDifferentialSymbol N (Fin.removeNth i s)) p
-  have hpair : ∀ i, IsPFPolynomial f ∧
-      IsPFPolynomial (applyAsDifferentialOperator
-        (multishiftDifferentialSymbol N (Fin.removeNth i s)) p) ∧
-      Interl f (applyAsDifferentialOperator
-        (multishiftDifferentialSymbol N (Fin.removeNth i s)) p) := by
-    intro i
-    exact RealRooted.PreservesOrderedPFUpTo.multishiftDifferentialSymbol_removeNth hrN hs i hp hpdeg
+  have hpair := fun i =>
+    RealRooted.PreservesOrderedPFUpTo.multishiftDifferentialSymbol_removeNth hrN hs i hp hpdeg
   have hf : IsPFPolynomial f := (hpair 0).1
-  have hgpf (i) : IsPFPolynomial (g i) :=
-    (IsPFPolynomial.of_C_nonneg (ha i)).mul (hpair i).2.1
-  have hfg : Interl f (∑ i, g i) := by
-    apply Interl.finsetSum_left_of_nonneg f Finset.univ g
-    · exact fun i _ => Interl.C_mul_right_of_nonneg (hpair i).2.2 (ha i)
-    · exact fun i _ => (hgpf i).hasNonnegCoeffs
+  have hgpf (i) : IsPFPolynomial (g i) := (IsPFPolynomial.of_C_nonneg (ha i)).mul (hpair i).2.1
+  have hfg : Interl f (∑ i, g i) := Interl.finsetSum_left_of_nonneg f Finset.univ g
+    (fun i _ => Interl.C_mul_right_of_nonneg (hpair i).2.2 (ha i))
+    fun i _ => (hgpf i).hasNonnegCoeffs
   have hgsum : IsPFPolynomial (∑ i, g i) := by
-    apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-    · exact hasNonnegCoeffs_finsetSum Finset.univ g
-        fun i _ ↦ (hgpf i).hasNonnegCoeffs
-    · by_cases hp0 : p = 0
-      · subst p
-        simp [g]
-      · have hf0 : f ≠ 0 :=
-          applyAsDifferentialOperator_ne_zero_of_coeff_zero_eq_one
-            (coeff_zero_multishiftDifferentialSymbol N s) hp0
-        rcases hfg with hzero | hzero | hstrict
-        · exact False.elim (hf0 hzero)
-        · exact Or.inl hzero
-        · exact Or.inr hstrict.2.1.2
-  have hout := isPFPolynomial_X_mul_add_C_mul hf hgsum hfg zero_le_one
-  have hinterl := interl_X_mul_add_C_mul hf hgsum hfg zero_le_one
-  simpa [multishiftDifferentialRecurrence, f, g] using And.intro hout hinterl
+    refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+      (hasNonnegCoeffs_finsetSum Finset.univ g fun i _ ↦ (hgpf i).hasNonnegCoeffs) ?_
+    by_cases hp0 : p = 0
+    · subst p
+      simp [g]
+    · exact (hfg.resolve_left (applyAsDifferentialOperator_ne_zero_of_coeff_zero_eq_one
+        (coeff_zero_multishiftDifferentialSymbol N s) hp0)).imp_right fun h => h.2.1.2
+  simpa [multishiftDifferentialRecurrence, f, g] using
+    And.intro (isPFPolynomial_X_mul_add_C_mul hf hgsum hfg zero_le_one)
+      (interl_X_mul_add_C_mul hf hgsum hfg zero_le_one)
 
 /-- For a nonzero input, every multishift recurrence raises the degree by one. -/
 theorem natDegree_multishiftDifferentialRecurrence

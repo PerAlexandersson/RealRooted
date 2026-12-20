@@ -436,34 +436,17 @@ theorem exists_ball_tendstoUniformlyOn_sum_mul_pow_zero {κ : Type*}
   classical
   induction s using Finset.induction_on with
   | empty =>
-      refine ⟨1, by norm_num, ?_⟩
-      simp only [Finset.sum_empty]
-      rw [Metric.tendstoUniformlyOn_iff]
-      exact fun ε hε => Eventually.of_forall fun _ _ _ => by simpa using hε
+      exact ⟨1, one_pos, Metric.tendstoUniformlyOn_iff.mpr fun ε hε =>
+        Eventually.of_forall fun _ _ _ => by simpa using hε⟩
   | @insert k s hks ih =>
-      have ha' : ∀ j ∈ s, ContinuousAt (a j) z₀ :=
-        fun j hj => ha j (Finset.mem_insert_of_mem hj)
-      have hb' : ∀ j ∈ s, ContinuousAt (b j) z₀ :=
-        fun j hj => hb j (Finset.mem_insert_of_mem hj)
-      have hsmall' : ∀ j ∈ s, ‖b j z₀‖ < 1 :=
-        fun j hj => hsmall j (Finset.mem_insert_of_mem hj)
-      obtain ⟨r₁, hr₁, h₁⟩ := ih ha' hb' hsmall'
-      obtain ⟨r₂, hr₂, h₂⟩ := exists_ball_tendstoUniformlyOn_mul_pow_zero
-        (ha k (Finset.mem_insert_self _ _))
-        (hb k (Finset.mem_insert_self _ _))
-        (hsmall k (Finset.mem_insert_self _ _))
-      let r := min r₁ r₂
-      have hr : 0 < r := lt_min hr₁ hr₂
-      have hsum : TendstoUniformlyOn
-          (fun n z => ∑ j ∈ s, a j z * b j z ^ n)
-          (fun _ => (0 : ℂ)) atTop (ball z₀ r) :=
-        h₁.mono (ball_subset_ball (min_le_left _ _))
-      have hterm : TendstoUniformlyOn
-          (fun n z => a k z * b k z ^ n)
-          (fun _ => (0 : ℂ)) atTop (ball z₀ r) :=
-        h₂.mono (ball_subset_ball (min_le_right _ _))
-      refine ⟨r, hr, ?_⟩
-      convert hterm.add hsum using 1
+      obtain ⟨hak, ha⟩ := Finset.forall_mem_insert _ _ _ |>.mp ha
+      obtain ⟨hbk, hb⟩ := Finset.forall_mem_insert _ _ _ |>.mp hb
+      obtain ⟨hsk, hsmall⟩ := Finset.forall_mem_insert _ _ _ |>.mp hsmall
+      obtain ⟨r₁, hr₁, h₁⟩ := ih ha hb hsmall
+      obtain ⟨r₂, hr₂, h₂⟩ := exists_ball_tendstoUniformlyOn_mul_pow_zero hak hbk hsk
+      refine ⟨min r₁ r₂, lt_min hr₁ hr₂, ?_⟩
+      convert (h₂.mono (ball_subset_ball (min_le_right _ _))).add
+        (h₁.mono (ball_subset_ball (min_le_left _ _))) using 1
       · funext n z
         simp [Finset.sum_insert hks]
       · funext z

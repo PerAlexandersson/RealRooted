@@ -226,30 +226,10 @@ theorem cubicDiscr_monicPencil_affine
     intro u v w x y z
     simp only [C_add, C_mul, C_neg, C_1]
     ring
-  let A := 1 + s
-  let B := -((a + b + c) + s * (p + q + r))
-  let C₀ := (a * b + b * c + c * a) + s * (p * q + q * r + r * p)
-  let D := -(a * b * c + s * (p * q * r))
-  have hB : -(((a - t) / k + (b - t) / k + (c - t) / k) +
-      s * ((p - t) / k + (q - t) / k + (r - t) / k)) = (B + 3 * A * t) / k := by
-    dsimp only [A, B]
-    field_simp
-    ring
-  have hC : (a - t) / k * ((b - t) / k) + (b - t) / k * ((c - t) / k) +
-      (c - t) / k * ((a - t) / k) + s * ((p - t) / k * ((q - t) / k) +
-        (q - t) / k * ((r - t) / k) + (r - t) / k * ((p - t) / k)) =
-      (C₀ + 2 * B * t + 3 * A * t ^ 2) / k ^ 2 := by
-    dsimp only [A, B, C₀]
-    field_simp
-    ring
-  have hD : -((a - t) / k * ((b - t) / k) * ((c - t) / k) +
-      s * ((p - t) / k * ((q - t) / k) * ((r - t) / k))) =
-      (D + C₀ * t + B * t ^ 2 + A * t ^ 3) / k ^ 3 := by
-    dsimp only [A, B, C₀, D]
-    field_simp
-    ring
-  rw [hcoeff, hcoeff, hB, hC, hD]
-  exact cubicDiscr_affine_coeffs A B C₀ D k t hk
+  rw [hcoeff, hcoeff]
+  convert cubicDiscr_affine_coeffs (1 + s) (-((a + b + c) + s * (p + q + r)))
+    ((a * b + b * c + c * a) + s * (p * q + q * r + r * p)) (-(a * b * c + s * (p * q * r)))
+    k t hk using 5 <;> field_simp <;> ring
 
 /-- Every real cubic has a real root: a degree-three real polynomial without a
 root would be irreducible, contradicting that irreducible real polynomials have
