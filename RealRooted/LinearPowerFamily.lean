@@ -236,43 +236,19 @@ theorem interlaces_self_mul_C_add_C_mul_X_of_nonnegCoeffs {f : ℝ[X]}
     (hne : f ≠ 0) (hsplits : f.Splits) (_hnn : HasNonnegCoeffs f)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
     Interlaces f ((C a + C b * X) * f) := by
+  have hlin : (C a + C b * X : ℝ[X]).natDegree = 1 := by
+    compute_degree!
+    exact hb.ne'
+  suffices StrictInterl f ((C a + C b * X) * f) from
+    this.toInterlaces (by rw [natDegree_mul (fun h => by simp [h] at hlin) hne, hlin]; ring)
   rcases ha.eq_or_lt with rfl | ha
-  · have hstrictInterlX : StrictInterl f (X * f) :=
-      strictInterl_self_X_mul_of_nonneg hne hsplits _hnn
-    have hstrictInterl : StrictInterl f ((C b * X) * f) := by
-      have hscaled := StrictInterl.C_mul_right hstrictInterlX hb.ne'
-      simpa [mul_assoc] using hscaled
-    have htail_ne : (C b * X : ℝ[X]) ≠ 0 :=
-      mul_ne_zero (C_ne_zero.mpr hb.ne') X_ne_zero
-    have hdeg : f.natDegree + 1 = ((C b * X) * f).natDegree := by
-      rw [natDegree_mul htail_ne hne, natDegree_C_mul_X b hb.ne']
-      ring
-    simpa using hstrictInterl.toInterlaces hdeg
-  · have h1X : StrictInterl (1 : ℝ[X]) X :=
-      (interlaces_one_linear (p := X) (by simp)).toStrictInterl
-    have hXpos : HasPosLeadingCoeff (X : ℝ[X]) := by
-      unfold HasPosLeadingCoeff
-      simp
-    have hstrictInterl : StrictInterl (f * 1) (C a * (f * 1) + C b * (f * X)) :=
-      StrictInterl.convex_left_of_common_factor (d := f) (f' := 1) (g' := X)
-        hne hsplits (by ring) (by ring) h1X hasPosLeadingCoeff_one hXpos ha hb
-    rw [mul_one] at hstrictInterl
-    have heq : C a * f + C b * (f * X) = (C a + C b * X) * f := by ring
-    rw [heq] at hstrictInterl
-    have hlin_ne : (C a + C b * X : ℝ[X]) ≠ 0 := by
-      intro hzero
-      have hdeg : (C a + C b * X : ℝ[X]).natDegree = 1 := by
-        compute_degree!
-        exact hb.ne'
-      rw [hzero] at hdeg
-      simp at hdeg
-    have hlin_deg : (C a + C b * X : ℝ[X]).natDegree = 1 := by
-      compute_degree!
-      exact hb.ne'
-    have hdeg : f.natDegree + 1 = ((C a + C b * X) * f).natDegree := by
-      rw [natDegree_mul hlin_ne hne, hlin_deg]
-      ring
-    exact hstrictInterl.toInterlaces hdeg
+  · simpa [mul_assoc] using
+      (strictInterl_self_X_mul_of_nonneg hne hsplits _hnn).C_mul_right hb.ne'
+  · rw [show (C a + C b * X) * f = C a * f + C b * (f * X) by ring]
+    exact StrictInterl.convex_left_of_common_factor (d := f) (f := f) (g := f * X) (f' := 1)
+      (g' := X) hne hsplits (by ring) (by ring)
+      (interlaces_one_linear (p := X) (by simp)).toStrictInterl hasPosLeadingCoeff_one
+      (by simp [HasPosLeadingCoeff]) ha hb
 
 /-- Consecutive interlacing for a positive constant/linear-base fixed-linear-tail sequence. -/
 theorem linear_tail_sequence_interlaces {A : ℕ → ℝ[X]} {c a b u v : ℝ}

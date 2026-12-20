@@ -55,40 +55,22 @@ theorem lineGraph_incidentEdges_isSimplicialCliqueOn
     IsSimplicialCliqueOn G.lineGraph Finset.univ
       (Finset.univ.filter fun e : G.edgeSet ↦ v ∈ (e : Sym2 V)) := by
   classical
-  let K := Finset.univ.filter fun e : G.edgeSet ↦ v ∈ (e : Sym2 V)
-  change IsSimplicialCliqueOn G.lineGraph Finset.univ K
-  refine ⟨by simp, ?_, ?_⟩
-  · intro e he f hf hef
-    rw [_root_.SimpleGraph.lineGraph_adj_iff_exists]
-    exact ⟨hef, v, (Finset.mem_filter.mp he).2, (Finset.mem_filter.mp hf).2⟩
-  · intro e he f hf g hg hfg
-    have hev : v ∈ (e : Sym2 V) := (Finset.mem_filter.mp he).2
-    have hf' := Finset.mem_sdiff.mp hf
-    have hg' := Finset.mem_sdiff.mp hg
-    have hef : G.lineGraph.Adj e f :=
-      (Finset.mem_filter.mp hf'.1).2
-    have heg : G.lineGraph.Adj e g :=
-      (Finset.mem_filter.mp hg'.1).2
-    have hfv : v ∉ (f : Sym2 V) := by
-      exact fun hvf => hf'.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ f, hvf⟩)
-    have hgv : v ∉ (g : Sym2 V) := by
-      exact fun hvg => hg'.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ g, hvg⟩)
-    obtain ⟨_hef, x, hxe, hxf⟩ :=
-      _root_.SimpleGraph.lineGraph_adj_iff_exists.mp hef
-    obtain ⟨_heg, y, hye, hyg⟩ :=
-      _root_.SimpleGraph.lineGraph_adj_iff_exists.mp heg
-    obtain ⟨z, hz⟩ := Sym2.mem_iff_exists.mp hev
+  refine ⟨by simp, fun e he f hf hef => ?_, fun e he f hf g hg hfg => ?_⟩
+  · exact _root_.SimpleGraph.lineGraph_adj_iff_exists.2
+      ⟨hef, v, (Finset.mem_filter.mp he).2, (Finset.mem_filter.mp hf).2⟩
+  · obtain ⟨hf1, hf2⟩ := Finset.mem_sdiff.mp hf
+    obtain ⟨hg1, hg2⟩ := Finset.mem_sdiff.mp hg
+    obtain ⟨-, x, hxe, hxf⟩ :=
+      _root_.SimpleGraph.lineGraph_adj_iff_exists.mp (Finset.mem_filter.mp hf1).2
+    obtain ⟨-, y, hye, hyg⟩ :=
+      _root_.SimpleGraph.lineGraph_adj_iff_exists.mp (Finset.mem_filter.mp hg1).2
+    obtain ⟨z, hz⟩ := Sym2.mem_iff_exists.mp (Finset.mem_filter.mp he).2
     rw [hz, Sym2.mem_iff] at hxe hye
-    have hxz : x = z := by
-      rcases hxe with rfl | hxz
-      · exact False.elim (hfv hxf)
-      · exact hxz
-    have hyz : y = z := by
-      rcases hye with rfl | hyz
-      · exact False.elim (hgv hyg)
-      · exact hyz
-    rw [_root_.SimpleGraph.lineGraph_adj_iff_exists]
-    exact ⟨hfg, z, hxz ▸ hxf, hyz ▸ hyg⟩
+    have hfv : v ∉ (f : Sym2 V) := fun h => hf2 (Finset.mem_filter.mpr ⟨Finset.mem_univ f, h⟩)
+    have hgv : v ∉ (g : Sym2 V) := fun h => hg2 (Finset.mem_filter.mpr ⟨Finset.mem_univ g, h⟩)
+    exact _root_.SimpleGraph.lineGraph_adj_iff_exists.2
+      ⟨hfg, z, (hxe.resolve_left fun h => hfv (h ▸ hxf)) ▸ hxf,
+        (hye.resolve_left fun h => hgv (h ▸ hyg)) ▸ hyg⟩
 
 /-- The weighted matching-generating polynomial after deleting all edges
 incident to a specified vertex. -/

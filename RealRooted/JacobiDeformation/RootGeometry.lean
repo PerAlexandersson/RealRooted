@@ -106,43 +106,11 @@ theorem imageValue_eq_sqrt_threshold_iff {U V t : ℝ}
     (hU : 0 < U) (hV : 0 < V) (ht : 0 < t) (ht' : t < 1) :
     imageValue U V t = (Real.sqrt U + Real.sqrt V) ^ 2 ↔
       t = Real.sqrt U / (Real.sqrt U + Real.sqrt V) := by
-  have hsqrtU : 0 < Real.sqrt U := Real.sqrt_pos.2 hU
-  have hsqrtV : 0 < Real.sqrt V := Real.sqrt_pos.2 hV
-  have hsum : 0 < Real.sqrt U + Real.sqrt V := add_pos hsqrtU hsqrtV
-  constructor
-  · intro h
-    have hsq : (Real.sqrt U * (1 - t) - Real.sqrt V * t) ^ 2 = 0 := by
-      rw [← imageValue_sub_sqrt_threshold_mul hU hV ht ht', h]
-      ring
-    have hlinear : Real.sqrt U * (1 - t) - Real.sqrt V * t = 0 :=
-      sq_eq_zero_iff.mp hsq
-    apply (eq_div_iff hsum.ne').2
-    linarith [hlinear]
-  · intro h
-    subst t
-    have hfactor :
-        (Real.sqrt U * (1 - Real.sqrt U / (Real.sqrt U + Real.sqrt V)) -
-          Real.sqrt V * (Real.sqrt U / (Real.sqrt U + Real.sqrt V))) ^ 2 = 0 := by
-      field_simp [hsum.ne']
-      ring
-    have hproduct :
-        (imageValue U V (Real.sqrt U / (Real.sqrt U + Real.sqrt V)) -
-          (Real.sqrt U + Real.sqrt V) ^ 2) *
-          (Real.sqrt U / (Real.sqrt U + Real.sqrt V) *
-            (1 - Real.sqrt U / (Real.sqrt U + Real.sqrt V))) = 0 := by
-      rw [imageValue_sub_sqrt_threshold_mul hU hV ht ht', hfactor]
-    have hden :
-        Real.sqrt U / (Real.sqrt U + Real.sqrt V) *
-          (1 - Real.sqrt U / (Real.sqrt U + Real.sqrt V)) ≠ 0 := by
-      apply mul_ne_zero
-      · exact div_ne_zero hsqrtU.ne' hsum.ne'
-      · rw [sub_ne_zero]
-        intro hcontra
-        have : Real.sqrt V = 0 := by
-          field_simp [hsum.ne'] at hcontra
-          linarith [hcontra]
-        exact hsqrtV.ne' this
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hproduct).resolve_right hden)
+  have hsum : 0 < Real.sqrt U + Real.sqrt V := add_pos (Real.sqrt_pos.2 hU) (Real.sqrt_pos.2 hV)
+  have hp : t * (1 - t) ≠ 0 := (mul_pos ht (sub_pos.2 ht')).ne'
+  rw [eq_div_iff hsum.ne', ← sub_eq_zero (a := imageValue U V t), ← mul_eq_zero_iff_right hp,
+    imageValue_sub_sqrt_threshold_mul hU hV ht ht', sq_eq_zero_iff]
+  constructor <;> intro h <;> linarith
 
 /-- Three interior solutions of a level equation cannot be pairwise distinct.
 This is the finite root-count consequence of the cleared quadratic. -/

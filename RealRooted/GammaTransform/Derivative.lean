@@ -71,35 +71,13 @@ theorem gammaTransform_euler_derivative (d : ℕ) (gamma : ℝ[X]) :
     · rw [coeff_X_mul, coeff_derivative]
       push_cast
       ring
-  have hmoment : gammaTransform d (X * gamma.derivative) =
-      ∑ i ∈ Finset.range (d / 2 + 1),
-        C ((i : ℝ) * gamma.coeff i) * gammaBasisTerm d i := by
-    unfold gammaTransform
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [hcoeff]
-  rw [hmoment]
   unfold gammaTransform
-  rw [derivative_sum]
-  simp only [derivative_mul, derivative_C, zero_mul, zero_add]
-  simp only [Finset.mul_sum]
+  simp only [hcoeff, derivative_sum, derivative_mul, derivative_C, zero_mul, zero_add,
+    Finset.mul_sum]
   rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have htwo : 2 * i ≤ d := by
-    have hi_le : i ≤ d / 2 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    lia
-  calc
-    X * (X + 1) * (C (gamma.coeff i) * (gammaBasisTerm d i).derivative) =
-        C (gamma.coeff i) *
-          (X * (X + 1) * (gammaBasisTerm d i).derivative) := by ring
-    _ = C (gamma.coeff i) *
-        (C (i : ℝ) * (1 - X) * gammaBasisTerm d i +
-          C (d : ℝ) * X * gammaBasisTerm d i) := by
-      rw [gammaBasisTerm_euler_derivative d i htwo]
-    _ = (1 - X) * (C ((i : ℝ) * gamma.coeff i) * gammaBasisTerm d i) +
-        C (d : ℝ) * X * (C (gamma.coeff i) * gammaBasisTerm d i) := by
-      rw [map_mul]
-      ring
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [mul_left_comm, gammaBasisTerm_euler_derivative d i (by rw [Finset.mem_range] at hi; lia),
+    map_mul]
+  ring
 
 end RealRooted

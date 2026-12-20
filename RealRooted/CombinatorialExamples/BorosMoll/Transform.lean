@@ -301,36 +301,24 @@ lemma narayanaN_ne_zero (n : ℕ) : narayanaN n ≠ 0 := by
 private lemma narayanaN_eval_zero (n : ℕ) : (narayanaN n).eval 0 = 1 := by
   rw [← coeff_zero_eq_eval_zero, coeff_narayanaN]; simp [narC]
 
-private lemma narC_rec (n k : ℕ) : ((n : ℝ) + 3) * narC (n + 1) (k + 1) =
+private theorem narC_rec (n k : ℕ) : ((n : ℝ) + 3) * narC (n + 1) (k + 1) =
     ((n : ℝ) + 3 + 2 * ((k : ℝ) + 1)) * narC n (k + 1) + (3 * ((n : ℝ) + 1) - 2 * k) * narC n
         k := by
   rcases le_or_gt k n with hk | hk
-  · have h1 := Nat.choose_succ_right_eq n k
-    have h2 := Nat.choose_succ_right_eq (n+1) k
-    have h3 := Nat.add_one_mul_choose_eq n k
-    have h4 := Nat.add_one_mul_choose_eq (n+1) k
-    have c1 : ((n.choose (k+1) : ℕ) : ℝ) = (n.choose k) * ((n:ℝ) - k) / ((k:ℝ)+1) := by
-      rw [eq_div_iff (by positivity)]
-      have := congrArg (fun m : ℕ => (m : ℝ)) h1
-      push_cast [Nat.cast_sub hk] at this
-      linarith
+  · have c1 : ((n.choose (k+1) : ℕ) : ℝ) = (n.choose k) * ((n:ℝ) - k) / ((k:ℝ)+1) := by
+      rw [eq_div_iff (by positivity), ← Nat.cast_sub hk]
+      exact_mod_cast Nat.choose_succ_right_eq n k
     have c2 : (((n+1).choose (k+1) : ℕ) : ℝ) =
         ((n+1).choose k) * ((n:ℝ) + 1 - k) / ((k:ℝ)+1) := by
-      rw [eq_div_iff (by positivity)]
-      have := congrArg (fun m : ℕ => (m : ℝ)) h2
-      push_cast [Nat.cast_sub (show k ≤ n + 1 by lia)] at this
-      linarith
-    have c3 : (((n+1).choose (k+1) : ℕ) : ℝ) = ((n:ℝ) + 1) * (n.choose k) / ((k:ℝ)+1) := by
-      rw [eq_div_iff (by positivity)]
-      have := congrArg (fun m : ℕ => (m : ℝ)) h3
-      push_cast at this
-      linarith
+      rw [eq_div_iff (by positivity), show (n : ℝ) + 1 - k = ((n + 1 - k : ℕ) : ℝ) by
+        push_cast [Nat.cast_sub (show k ≤ n + 1 by lia)]; ring]
+      exact_mod_cast Nat.choose_succ_right_eq (n + 1) k
+    have c3 : (((n+1).choose (k+1) : ℕ) : ℝ) = ((n:ℝ) + 1) * (n.choose k) / ((k:ℝ)+1) :=
+      (eq_div_iff (by positivity)).2 <| by exact_mod_cast (Nat.add_one_mul_choose_eq n k).symm
     have c4 : (((n+1+1).choose (k+1) : ℕ) : ℝ) =
-        ((n:ℝ) + 2) * ((n+1).choose k) / ((k:ℝ)+1) := by
-      rw [eq_div_iff (by positivity)]
-      have := congrArg (fun m : ℕ => (m : ℝ)) h4
-      push_cast at this
-      linarith
+        ((n:ℝ) + 2) * ((n+1).choose k) / ((k:ℝ)+1) :=
+      (eq_div_iff (by positivity)).2 <| by
+        exact_mod_cast (Nat.add_one_mul_choose_eq (n + 1) k).symm
     unfold narC
     push_cast
     rw [c1, c4]
@@ -338,10 +326,8 @@ private lemma narC_rec (n k : ℕ) : ((n : ℝ) + 3) * narC (n + 1) (k + 1) =
     rw [c3]
     field_simp
     ring
-  · unfold narC
-    rw [Nat.choose_eq_zero_of_lt hk, Nat.choose_eq_zero_of_lt (show n < k + 1 by lia),
+  · simp [narC, Nat.choose_eq_zero_of_lt hk, Nat.choose_eq_zero_of_lt (show n < k + 1 by lia),
       Nat.choose_eq_zero_of_lt (show n + 1 < k + 1 by lia)]
-    simp
 
 /-- A differential recurrence for the Narayana polynomials:
 `(n+3) N_{n+1} = (n+3 + 3(n+1)x) N_n + 2x(1-x) N_n'`. -/

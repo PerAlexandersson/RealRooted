@@ -280,31 +280,19 @@ theorem interl_zipWith_sum_pair_of_2x2_weak
     (hfs : IsInterlacingSeq0Nonneg fs)
     (hfs_real : ∀ f ∈ fs, f ≠ 0 → (f ≠ 0 ∧ f.Splits)) :
     Interl ((row₁.zipWith (· * ·) fs).sum) ((row₂.zipWith (· * ·) fs).sum) := by
-  let F := (row₁.zipWith (· * ·) fs).sum
-  let G := (row₂.zipWith (· * ·) fs).sum
-  have hF : HasNonnegCoeffs F := hasNonnegCoeffs_zipWith_mul_sum hrow₁_nonneg hfs.2
-  have hG : HasNonnegCoeffs G := hasNonnegCoeffs_zipWith_mul_sum hrow₂_nonneg hfs.2
-  by_cases hF0 : F = 0
-  · exact Or.inl hF0
-  by_cases hG0 : G = 0
-  · exact Or.inr (Or.inl hG0)
-  refine (strictInterl_of_affine_family_nonneg hF0 hG0 hF hG
-    fun {s t} hs ht => ?_).toInterl
-  let row := rowPairAffineSeq row₁ row₂ s t
-  have hlen : row.length = fs.length :=
-    (length_rowPairAffineSeq hrow₁_len hrow₂_len).trans hfs_len.symm
-  have heq : (C s * X + C t) * F + G = (row.zipWith (· * ·) fs).sum :=
-    rowPairAffine_combo_eq_zipWith_sum (hrow₁_len.trans hrow₂_len.symm)
-  have hne : (row.reverse.zipWith (· * ·) fs.reverse).sum ≠ 0 := by
-    rw [zipWith_mul_sum_reverse_reverse hlen, ← heq]
-    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-      (hasNonnegCoeffs_affine_mul hs.le ht.le hF) hG hG0
-  have hrr := zipWith_mul_sum_reverse_isRealRooted
+  have hF := hasNonnegCoeffs_zipWith_mul_sum hrow₁_nonneg hfs.2
+  have hG := hasNonnegCoeffs_zipWith_mul_sum hrow₂_nonneg hfs.2
+  refine (eq_or_ne _ 0).elim Or.inl fun hF0 => (eq_or_ne _ 0).elim (Or.inr ∘ Or.inl) fun hG0 => ?_
+  refine (strictInterl_of_affine_family_nonneg hF0 hG0 hF hG fun {s t} hs ht => ?_).toInterl
+  have h := (zipWith_mul_sum_reverse_reverse
+    ((length_rowPairAffineSeq hrow₁_len hrow₂_len).trans hfs_len.symm)).trans
+    (rowPairAffine_combo_eq_zipWith_sum (s := s) (t := t) (hrow₁_len.trans hrow₂_len.symm)).symm
+  exact h ▸ zipWith_mul_sum_reverse_isRealRooted
     (isInterlacingSeq0Nonneg_reverse_rowPairAffineSeq hrow₁_len hrow₂_len
       hrow₁_nonneg hrow₂_nonneg (fun j₁ j₂ hj => h2x2 j₁ j₂ hj.le) hs ht)
-    (fun p hp hp0 => isRealRooted_mem_rowPairAffineSeq_of_ne hrow₁_len hrow₂_len
-      (fun j => h2x2 j j le_rfl) hs ht p hp hp0) hfs hfs_real hne
-  rwa [zipWith_mul_sum_reverse_reverse hlen, ← heq] at hrr
+    (isRealRooted_mem_rowPairAffineSeq_of_ne hrow₁_len hrow₂_len (fun j => h2x2 j j le_rfl) hs ht)
+    hfs hfs_real (h ▸ add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
+      (hasNonnegCoeffs_affine_mul hs.le ht.le hF) hG hG0)
 
 /-- Zero-aware fixed-row form of the forward matrix theorem. This weak variant
 uses `Has2x2InterlacingProperty0` and returns `Interl`, so either output row sum

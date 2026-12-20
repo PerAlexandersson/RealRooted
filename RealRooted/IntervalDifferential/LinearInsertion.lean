@@ -368,40 +368,25 @@ private theorem linear_eval_mul_neg_at_right {F : ℝ[X]} {n : ℕ}
     (a : ℝ) (ha : a < 3) :
     (zigzagLinearFactor a F).eval (s.orderEmbOfFin hcard (Fin.last n)) *
       (zigzagLinearFactor a F).eval 1 < 0 := by
-  let r := s.orderEmbOfFin hcard
-  have hrlast : r (Fin.last n) ∈ F.roots := by
-    apply Multiset.mem_toFinset.mp
-    rw [← hs]
-    exact Finset.orderEmbOfFin_mem s hcard (Fin.last n)
-  have hright : r (Fin.last n) < 1 := (hinside _ hrlast).2
-  have hcountlast : F.roots.countP (fun z => r (Fin.last n) < z) = 0 := by
-    apply Multiset.countP_eq_zero.mpr
-    intro z hz hlt
-    have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
-    have hzrange : z ∈ Set.range r := by rwa [Finset.range_orderEmbOfFin s hcard]
-    obtain ⟨k, rfl⟩ := hzrange
-    exact (not_lt_of_ge (r.monotone (Fin.le_last k))) hlt
-  have hcountone : F.roots.countP (fun z => (1 : ℝ) < z) = 0 := by
-    apply Multiset.countP_eq_zero.mpr
-    exact fun z hz hlt => (not_lt_of_ge (hinside z hz).2.le) hlt
-  have honemem : (1 : ℝ) ∉ F.roots := by exact fun hz => (lt_irrefl (1 : ℝ)) (hinside _ hz).2
+  subst hs
+  set r := F.roots.toFinset.orderEmbOfFin hcard
+  have hrlast : r (Fin.last n) ∈ F.roots :=
+    Multiset.mem_toFinset.mp (Finset.orderEmbOfFin_mem _ hcard _)
+  have hcountlast : F.roots.countP (fun z => r (Fin.last n) < z) = 0 :=
+    Multiset.countP_eq_zero.mpr fun z hz hlt => by
+      obtain ⟨k, rfl⟩ := (Finset.range_orderEmbOfFin _ hcard).ge (Multiset.mem_toFinset.mpr hz)
+      exact (r.monotone (Fin.le_last k)).not_gt hlt
+  have hcountone : F.roots.countP (fun z => (1 : ℝ) < z) = 0 :=
+    Multiset.countP_eq_zero.mpr fun z hz hlt => lt_asymm (hinside z hz).2 hlt
   have hder := derivative_signed_at_simple_root hF hnd hF0 hrlast
-  have heval := eval_signed_away_from_roots hF hF0 honemem
+  have heval := eval_signed_away_from_roots hF hF0 (fun hz => (hinside _ hz).2.false)
   rw [hcountlast] at hder
   rw [hcountone] at heval
-  have hFprod : 0 < F.derivative.eval (r (Fin.last n)) * F.eval 1 :=
-    signed_product_same F.leadingCoeff _ _ 0
-      (leadingCoeff_ne_zero.mpr hF0) hder heval
-  have hfactor := sq_sub_one_neg_of_mem_Ioo (hinside _ hrlast)
-  have hcoef : 0 < 3 - a := by linarith
-  have hcoefprod : ((r (Fin.last n)) ^ 2 - 1) * (3 - a) < 0 :=
-    mul_neg_of_neg_of_pos hfactor hcoef
-  change (zigzagLinearFactor a F).eval (r (Fin.last n)) *
-    (zigzagLinearFactor a F).eval 1 < 0
+  have hFprod := signed_product_same F.leadingCoeff _ _ 0 (leadingCoeff_ne_zero.mpr hF0) hder heval
+  have hf := sq_sub_one_neg_of_mem_Ioo (hinside _ hrlast)
   rw [zigzagLinearFactor_eval_root a _ F ((mem_roots hF0).mp hrlast),
     zigzagLinearFactor_eval_one]
-  have hneg := mul_neg_of_neg_of_pos hcoefprod hFprod
-  nlinarith
+  nlinarith [mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hf (sub_pos.2 ha)) hFprod]
 
 /-- The endpoint sign hypotheses settle the constant-input case on a two-point grid. -/
 private theorem splits_nodup_interval_of_root_derivative_signs_natDegree_zero

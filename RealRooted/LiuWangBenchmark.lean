@@ -297,47 +297,25 @@ private theorem natDegree_leadingCoeff_liuWangRec_step (d n : Nat) (hn : 1 ≤ n
       (max_le (by lia) (by lia))) (by rw [hc]; positivity)
   exact ⟨hd, by rw [leadingCoeff, hd, hc]⟩
 
-private lemma natDegree_leadingCoeff_liuWangRec (d n : Nat) (hn : 1 ≤ n) :
+private theorem natDegree_leadingCoeff_liuWangRec (d n : Nat) (hn : 1 ≤ n) :
     (liuWangRec d n).natDegree = n - 1 ∧
       (liuWangRec d n).leadingCoeff = n := by
-    revert hn
-    refine Nat.strong_induction_on n ?_
-    intro n ih hn
-    cases n with
-    | zero =>
-        lia
-    | succ n =>
-        cases n with
-        | zero =>
-            simp
-        | succ n =>
-            cases n with
-            | zero =>
-                rw [liuWangRec_two]
-                constructor
-                · simpa [add_comm] using
-                    (Polynomial.natDegree_linear (a := (2 : ℝ)) (b := (d : ℝ)) (by simp))
-                · simpa [add_comm] using
-                    (Polynomial.leadingCoeff_linear (a := (2 : ℝ)) (b := (d : ℝ)) (by simp))
-            | succ n =>
-                have hprev_succ := ih (n + 2) (by lia) (by lia)
-                have hprev := ih (n + 1) (by lia) (by lia)
-                have hprev_succ_deg :
-                    (liuWangRec d ((n + 1) + 1)).natDegree = n + 1 := by
-                  lia
-                have hprev_succ_lc :
-                    (liuWangRec d ((n + 1) + 1)).leadingCoeff = ((n + 1 : ℕ) : ℝ) + 1 := by
-                  grind
-                have hprev_deg :
-                    (liuWangRec d (n + 1)).natDegree = (n + 1) - 1 := by
-                  lia
-                have hprev_lc :
-                    (liuWangRec d (n + 1)).leadingCoeff = ((n + 1 : ℕ) : ℝ) := by
-                  lia
-                have hstep :=
-                  natDegree_leadingCoeff_liuWangRec_step d (n + 1) (by lia)
-                    hprev_succ_deg hprev_succ_lc hprev_deg hprev_lc
-                grind
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n, ih, hn with
+    | 1, _, _ => simp
+    | 2, _, _ =>
+      rw [liuWangRec_two]
+      exact ⟨by simpa [add_comm] using
+          Polynomial.natDegree_linear (a := (2 : ℝ)) (b := (d : ℝ)) (by simp),
+        by simpa [add_comm] using
+          Polynomial.leadingCoeff_linear (a := (2 : ℝ)) (b := (d : ℝ)) (by simp)⟩
+    | n + 3, ih, _ =>
+      obtain ⟨a, b⟩ := ih (n + 2) (by lia) (by lia)
+      obtain ⟨c, e⟩ := ih (n + 1) (by lia) (by lia)
+      have := natDegree_leadingCoeff_liuWangRec_step d (n + 1) (by lia) (by lia)
+        (by rw [b]; push_cast; ring) (by lia) (by exact_mod_cast e)
+      grind
 
 lemma natDegree_liuWangRec (d n : Nat) (hn : 1 ≤ n) :
     (liuWangRec d n).natDegree = n - 1 :=

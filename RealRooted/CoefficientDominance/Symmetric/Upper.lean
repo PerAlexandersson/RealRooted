@@ -26,39 +26,24 @@ theorem log_ratio_ge {x : ℕ → ℝ} (hpos : ∀ i, 0 < x i) {n j : ℕ} (hj :
   have hA : 0 < esym x n (j + 1) := esym_pos hpos (by lia)
   have hB : 0 < esym x n j := esym_pos hpos (by lia)
   have hC : 0 < esym x n (j + 2) := esym_pos hpos (by lia)
-  have hPj : 0 < topProd x j := topProd_pos hpos j
-  have hPj2 : 0 < topProd x (j + 2) := topProd_pos hpos (j + 2)
-  have hlowB : topProd x j ≤ esym x n j :=
-    topProd_le_esym (fun i => (hpos i).le) (by lia)
+  have hlowB : topProd x j ≤ esym x n j := topProd_le_esym (fun i => (hpos i).le) (by lia)
   have hlowC : topProd x (j + 2) ≤ esym x n (j + 2) :=
     topProd_le_esym (fun i => (hpos i).le) (by lia)
+  have hxr : 0 < x j / x (j + 1) := div_pos (hpos j) (hpos (j + 1))
   have hkey : esym x n (j + 1) ^ 2 / (esym x n j * esym x n (j + 2))
       ≤ (x j / x (j + 1)) * Real.exp (2 * T) := by
-    have hsq : esym x n (j + 1) ^ 2
-        ≤ (topProd x (j + 1)) ^ 2 * Real.exp (2 * T) := by
-      have hsq' : esym x n (j + 1) ^ 2
-          ≤ (topProd x (j + 1) * Real.exp T) ^ 2 := by
-        have hnn : (0 : ℝ) ≤ esym x n (j + 1) := hA.le
-        nlinarith [hup, hnn]
-      calc
-        esym x n (j + 1) ^ 2 ≤ (topProd x (j + 1) * Real.exp T) ^ 2 := hsq'
-        _ = (topProd x (j + 1)) ^ 2 * Real.exp (2 * T) := by
-          rw [mul_pow, ← Real.exp_nat_mul]
-          ring_nf
-    have hden : topProd x j * topProd x (j + 2) ≤ esym x n j * esym x n (j + 2) :=
-      mul_le_mul hlowB hlowC hPj2.le hB.le
-    have hdpos : 0 < topProd x j * topProd x (j + 2) := mul_pos hPj hPj2
-    calc
-      esym x n (j + 1) ^ 2 / (esym x n j * esym x n (j + 2))
-          ≤ ((topProd x (j + 1)) ^ 2 * Real.exp (2 * T))
-              / (topProd x j * topProd x (j + 2)) := by
-            apply div_le_div₀ (by positivity) hsq hdpos hden
-      _ = (x j / x (j + 1)) * Real.exp (2 * T) := by
-        rw [topProd_sq hpos j]
-        field_simp
-  have hxr : 0 < x j / x (j + 1) := div_pos (hpos j) (hpos (j + 1))
-  have hlog := Real.log_le_log (div_pos (sq_pos_of_pos hA) (mul_pos hB hC)) hkey
-  rw [Real.log_mul (ne_of_gt hxr) (Real.exp_ne_zero _), Real.log_exp] at hlog
+    rw [div_le_iff₀ (mul_pos hB hC)]
+    calc esym x n (j + 1) ^ 2 ≤ (topProd x (j + 1) * Real.exp T) ^ 2 := by gcongr
+      _ = (x j / x (j + 1)) * Real.exp (2 * T) * (topProd x j * topProd x (j + 2)) := by
+        rw [mul_pow, topProd_sq hpos j, ← Real.exp_nat_mul]
+        push_cast
+        ring
+      _ ≤ _ := by
+        have := topProd_pos hpos j
+        have := topProd_pos hpos (j + 2)
+        gcongr
+  have hlog := Real.log_le_log (by positivity) hkey
+  rw [Real.log_mul hxr.ne' (Real.exp_ne_zero _), Real.log_exp] at hlog
   linarith
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]

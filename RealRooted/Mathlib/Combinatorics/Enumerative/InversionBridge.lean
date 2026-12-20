@@ -71,41 +71,16 @@ private theorem inversionSet_cons_tail_card {α : Type*} [LinearOrder α] (a : �
   refine Finset.card_bij (s := l.inversionSet)
     (t := (a :: l).inversionSet.filter (fun p => ¬p.1 = 0))
     (fun p hp => (p.1.succ, p.2.succ)) ?_ ?_ ?_
-  · intro p hp
-    apply Finset.mem_filter.2
-    constructor
-    · apply Finset.mem_filter.2
-      constructor
-      · simp
-      · have hp' := (Finset.mem_filter.1 hp).2
-        simpa [List.get_cons_succ] using hp'
-    · simp
-  · intro p hp q hq heq
-    exact Prod.ext ((Fin.succ_injective _) (congrArg Prod.fst heq))
-      ((Fin.succ_injective _) (congrArg Prod.snd heq))
-  · intro q hq
-    have hq' := (Finset.mem_filter.1 hq).1
-    have hne₁ := (Finset.mem_filter.1 hq).2
-    have hlt := (Finset.mem_filter.1 hq').2.1
-    have hne₂ : q.2 ≠ 0 := by
-      intro hzero
-      rw [hzero] at hlt
-      simp at hlt
-    refine ⟨(q.1.pred hne₁, q.2.pred hne₂), ?_, ?_⟩
-    · apply Finset.mem_filter.2
-      constructor
-      · simp
-      · have hpair := (Finset.mem_filter.1 hq').2
-        have hlt' : q.1.pred hne₁ < q.2.pred hne₂ := by
-          apply Fin.succ_lt_succ_iff.mp
-          simpa only [Fin.succ_pred q.1 hne₁, Fin.succ_pred q.2 hne₂] using hpair.1
-        have hv' : l.get (q.2.pred hne₂) < l.get (q.1.pred hne₁) := by
-          have hv := hpair.2
-          rw [← Fin.succ_pred q.1 hne₁, ← Fin.succ_pred q.2 hne₂] at hv
-          change l.get (q.2.pred hne₂) < l.get (q.1.pred hne₁) at hv
-          exact hv
-        exact ⟨hlt', hv'⟩
-    · apply Prod.ext <;> simp only [Fin.succ_pred]
+  · rintro ⟨i, j⟩ hp
+    simpa [List.inversionSet] using hp
+  · rintro ⟨i, j⟩ - ⟨i', j'⟩ - h
+    simpa using h
+  · rintro ⟨i, j⟩ hq
+    obtain ⟨hq, hi⟩ := Finset.mem_filter.1 hq
+    have hj : j ≠ 0 := ((Finset.mem_filter.1 hq).2.1.trans' (Fin.pos_iff_ne_zero.2 hi)).ne'
+    obtain ⟨i, rfl⟩ := Fin.exists_succ_eq.2 hi
+    obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.2 hj
+    exact ⟨(i, j), by simpa [List.inversionSet] using (Finset.mem_filter.1 hq).2, rfl⟩
 
 private theorem inversionCount_cons {α : Type*} [LinearOrder α] (a : α) (l : List α) :
     (a :: l).inversionCount =

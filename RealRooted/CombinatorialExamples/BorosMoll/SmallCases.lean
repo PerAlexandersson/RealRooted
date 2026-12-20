@@ -153,43 +153,23 @@ private lemma bmL_eq_LintF (n i : ℕ) : bmL n i = (LintF n i : ℝ) / 16 ^ n :=
     push_cast
     rw [h16]; field_simp
 
-private lemma narC_eq_NintF (n i : ℕ) : narC n i = (NintF n i : ℝ) := by
+private theorem narC_eq_NintF (n i : ℕ) : narC n i = (NintF n i : ℝ) := by
   unfold narC NintF
   simp only [chooseF_eq]
   rcases le_or_gt i n with hin | hin
   · rcases Nat.eq_zero_or_pos i with rfl | hi
     · simp
     · obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by lia⟩
+      have key (a b : ℕ) (h : b ≤ a) :
+          ((a.choose (b + 1) : ℕ) : ℝ) = a.choose b * ((a : ℝ) - b) / (b + 1) := by
+        rw [eq_div_iff (by positivity), ← Nat.cast_sub h]
+        exact_mod_cast Nat.choose_succ_right_eq a b
+      have k3 : (((n + 1).choose (j + 1) : ℕ) : ℝ) = ((n : ℝ) + 1) * n.choose j / (j + 1) :=
+        (eq_div_iff (by positivity)).2 <| by exact_mod_cast (Nat.add_one_mul_choose_eq n j).symm
       simp only [show j + 1 ≠ 0 by lia, ite_false, Nat.add_sub_cancel]
-      have h1 := Nat.choose_succ_right_eq n j
-      have h2 := Nat.choose_succ_right_eq n (j+1)
-      have h3 := Nat.add_one_mul_choose_eq n j
-      have c1 : ((n.choose (j+1) : ℕ) : ℝ) * ((j:ℝ)+1) = (n.choose j) * ((n:ℝ) - j) := by
-        have := congrArg (fun m : ℕ => (m:ℝ)) h1
-        push_cast [Nat.cast_sub (show j ≤ n by lia)] at this; linarith
-      have c2 : (((n+1).choose (j+1) : ℕ) : ℝ) * ((j:ℝ)+1) = ((n:ℝ)+1) * (n.choose j) := by
-        have := congrArg (fun m : ℕ => (m:ℝ)) h3
-        push_cast at this; linarith
-      have h4 : ((n + 1).choose (j + 1) : ℝ) * ((n:ℝ) - j) = ((n:ℝ) + 1) * (n.choose (j+1)) := by
-        have hj : (0:ℝ) < (j:ℝ) + 1 := by positivity
-        have : (((n+1).choose (j+1) : ℕ) : ℝ) * ((n:ℝ) - j) * ((j:ℝ)+1) =
-            ((n:ℝ) + 1) * (n.choose (j+1)) * ((j:ℝ)+1) := by
-          linear_combination ((n:ℝ)-j) * c2 - ((n:ℝ)+1) * c1
-        exact mul_right_cancel₀ hj.ne' this
-      have c3 : ((n.choose (j+2) : ℕ) : ℝ) * ((j:ℝ)+2) = (n.choose (j+1)) * ((n:ℝ) - j - 1) := by
-        have := congrArg (fun m : ℕ => (m:ℝ)) h2
-        push_cast [Nat.cast_sub (show j + 1 ≤ n by lia)] at this; linarith
-      have hnj : (0:ℝ) < (n:ℝ) - j := by
-        have : (j:ℝ) + 1 ≤ n := by exact_mod_cast hin
-        linarith
       push_cast
-      have e1 : ((n+1).choose (j+1) : ℝ) = ((n:ℝ) + 1) * (n.choose (j+1)) / ((n:ℝ) - j) := by
-        rw [eq_div_iff hnj.ne']; exact h4
-      have e2 : (n.choose j : ℝ) = (n.choose (j+1)) * ((j:ℝ)+1) / ((n:ℝ) - j) := by
-        rw [eq_div_iff hnj.ne']; linarith
-      have e3 : (n.choose (j+2) : ℝ) = (n.choose (j+1)) * ((n:ℝ) - j - 1) / ((j:ℝ)+2) := by
-        rw [eq_div_iff (by positivity)]; linarith
-      rw [e1, e2, e3]
+      rw [k3, key n (j + 1) hin, key n j (by lia)]
+      push_cast
       field_simp
       ring
   · rw [Nat.choose_eq_zero_of_lt hin, Nat.choose_eq_zero_of_lt (show n < i + 1 by lia)]

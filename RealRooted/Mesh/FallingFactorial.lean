@@ -444,36 +444,20 @@ private theorem meshGE_one_of_strictInterl_of_comp {W p : ℝ[X]} (h1 : StrictIn
     rw [← Multiset.coe_card, hss_eq, splits_iff_card_roots.mp hWs]
   have hlenrs : rs.length = p.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, splits_iff_card_roots.mp hps]
-  have hint : ListInterlaces ss rs := by
-    rcases hshape with ⟨-, h⟩ | ⟨hl, -⟩
-    · exact h
-    · exfalso
-      lia
-  have hss_eq' : ss' = ss := by rw [list_eq_sort hss' hss'_eq, list_eq_sort hss hss_eq]
-  have hmapsorted : (rs.map (· + 1)).Pairwise (· ≤ ·) := by
-    rw [List.pairwise_map]
-    exact hrs.imp (by intro a b hab; linarith)
-  have hrs'_map : rs' = rs.map (· + 1) := by
-    have e1 := list_eq_sort hrs' hrs'_eq
-    have e2 := list_eq_sort (s := (p.comp (X - C 1)).roots) hmapsorted
-      (by rw [roots_comp_X_sub_C_one', ← hrs_eq, Multiset.map_coe])
-    rw [e1, e2]
-  have hint' : ListInterlaces ss (rs.map (· + 1)) := by
-    rw [← hrs'_map, ← hss_eq']
-    rcases hshape' with ⟨-, h⟩ | ⟨hl, -⟩
-    · exact h
-    · exfalso
-      rw [hrs'_map, List.length_map] at hl
-      lia
-  refine ⟨?_, fun r hr => ?_⟩
-  · apply meshGE_of_pairwise_sort hWs
-    rw [← list_eq_sort hss hss_eq]
+  have hint : ListInterlaces ss rs := (hshape.resolve_right fun h => by have := h.1; lia).2
+  obtain rfl : ss = ss' := (list_eq_sort hss hss_eq).trans (list_eq_sort hss' hss'_eq).symm
+  obtain rfl : rs' = rs.map (· + 1) :=
+    (list_eq_sort hrs' hrs'_eq).trans (list_eq_sort (by simpa [List.pairwise_map] using hrs)
+      (by rw [roots_comp_X_sub_C_one', ← hrs_eq, Multiset.map_coe])).symm
+  have hint' : ListInterlaces ss (rs.map (· + 1)) :=
+    (hshape'.resolve_right fun h => by have := h.1; rw [List.length_map] at this; lia).2
+  refine ⟨meshGE_of_pairwise_sort hWs ?_, fun r hr => ?_⟩
+  · rw [← list_eq_sort hss hss_eq]
     exact pairwise_of_listInterlaces_map' ss rs hint hint'
   · rw [← hss_eq] at hr
     obtain _ | ⟨q, rs₀⟩ := rs
-    · obtain _ | ⟨s, ss⟩ := ss
-      · simp at hr
-      · simp [ListInterlaces] at hint'
+    · simp at hlenrs
+      lia
     · exact ⟨q, by simp [← hrs_eq],
         listInterlaces_all_ge ss _ _ (by simpa using hint') r (Multiset.mem_coe.mp hr)⟩
 

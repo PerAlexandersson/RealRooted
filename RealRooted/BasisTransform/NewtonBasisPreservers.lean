@@ -131,38 +131,20 @@ private theorem newtonBasisPolynomial_coeff_sub_one_eq_appell_of_le
           (n.choose 2 : ℝ) := by
   rw [coeff_eq_sum_descFactorial_of_isAppellExpansion
     (isAppellExpansion_appellCoefficient (newtonBasisPolynomial c)) hn]
-  by_cases hn1 : n = 1
-  · subst n
-    norm_num
-  have htwo : 2 ≤ n := by lia
-  have hsubset : Icc 1 2 ⊆ Icc 1 n := Icc_subset_Icc_right htwo
-  rw [← Finset.sum_subset hsubset]
-  · rw [show (2 : ℕ) = 1 + 1 by norm_num,
-      Finset.sum_Icc_succ_top (by norm_num), Finset.Icc_self,
-      Finset.sum_singleton, Nat.descFactorial_eq_factorial_mul_choose]
-    norm_num
-    have hchoose : n * (n - 1) = 2 * n.choose 2 := by
-      calc
-        n * (n - 1) = n.descFactorial 2 := by
-          simp [Nat.descFactorial, Nat.mul_comm]
-        _ = 2 * n.choose 2 := by
-          rw [Nat.descFactorial_eq_factorial_mul_choose]
-          norm_num
-    have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by exact_mod_cast hchoose
-    rw [mul_comm (↑(n - 1) : ℝ) (↑n : ℝ), hchooseR]
+  obtain rfl | h2 : n = 1 ∨ 2 ≤ n := by lia
+  · norm_num
+  rw [← Finset.sum_subset (Icc_subset_Icc_right h2)]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h2
+    rw [show Icc 1 2 = {1, 2} by decide, Finset.sum_pair (by norm_num), Nat.cast_choose_two]
+    simp [Nat.descFactorial_succ]
     ring
-  · intro k hkbig hksmall
-    have hk := Finset.mem_Icc.mp hkbig
-    have hthree : 3 ≤ k := by
-      by_contra hnot
-      exact hksmall (Finset.mem_Icc.mpr ⟨hk.1, by lia⟩)
-    have hdeg :
-        (appellCoefficient (newtonBasisPolynomial c) k).natDegree < k - 1 := by
-      calc
-        _ ≤ k / 2 := appellCoefficient_newton_natDegree_le_half
-          htest (by lia) (hk.2.trans hnN)
-        _ < k - 1 := by lia
-    rw [coeff_eq_zero_of_natDegree_lt hdeg, mul_zero]
+  · intro k hk hk2
+    have h3 : 3 ≤ k := by
+      by_contra h
+      exact hk2 (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hk).1, by lia⟩)
+    rw [coeff_eq_zero_of_natDegree_lt, mul_zero]
+    exact (appellCoefficient_newton_natDegree_le_half htest (by lia)
+      ((Finset.mem_Icc.mp hk).2.trans hnN)).trans_lt (by lia)
 
 private theorem newton_parameters_affine_data_of_repeatedRootTestsUpTo
     {N : ℕ} {c : ℕ → ℝ} (hN : 2 ≤ N)

@@ -542,34 +542,19 @@ private theorem isLimitOfZeros_pow_sub_perturbed
     exists_ball_eventually_normalized_perturb_in_closedBall hρ
       (hh z₀ (mem_ball_self hρ)).continuousAt hh0 hTconv
   obtain ⟨N, hN⟩ := eventually_atTop.mp hrawmap
-  let k : ℂ → ℂ := fun z => h z / h z₀
-  let K : ℕ → ℂ → ℂ := fun n z =>
-    if n < N then 1 else (h z - T n z) / h z₀
-  have hKmap : ∀ n, Set.MapsTo (K n) (ball z₀ δ) (closedBall 1 (1 / 2)) := by
-    intro n z hz
-    by_cases hn : n < N
-    · simp [K, hn]
-    · simpa [K, hn] using hN n (Nat.le_of_not_gt hn) hz
-  have hKanalytic : ∀ n, ∀ z ∈ ball z₀ δ, AnalyticAt ℂ (K n) z := by
-    intro n z hz
-    by_cases hn : n < N
-    · simpa [K, hn] using (analyticAt_const : AnalyticAt ℂ (fun _ : ℂ => (1 : ℂ)) z)
-    · simpa [K, hn] using
-        ((hh z (ball_subset_ball hδρ hz)).sub
-          (hTanalytic n z (ball_subset_ball hδρ hz))).div_const
-  have hrawconv : TendstoLocallyUniformlyOn
-      (fun n z => (h z - T n z) / h z₀) k atTop (ball z₀ δ) :=
-    ((tendstoUniformlyOn_normalized_perturb hh0 hTconv).mono
-      (ball_subset_ball hδρ)).tendstoLocallyUniformlyOn
-  have hKconv : TendstoLocallyUniformlyOn K k atTop (ball z₀ δ) := by
-    apply hrawconv.congr_inseparable
+  let K : ℕ → ℂ → ℂ := fun n z => (h z - T (max n N) z) / h z₀
+  have hKconv : TendstoLocallyUniformlyOn K (fun z => h z / h z₀) atTop (ball z₀ δ) := by
+    apply (((tendstoUniformlyOn_normalized_perturb hh0 hTconv).mono
+      (ball_subset_ball hδρ)).tendstoLocallyUniformlyOn).congr_inseparable
     filter_upwards [eventually_ge_atTop N] with n hn z hz
-    exact .of_eq (by simp [K, Nat.not_lt.mpr hn])
-  have hzeros := isLimitOfZeros_pow_sub_varying_of_closedBall_one hδ
-    hr hrunit hh0 hnconst hKanalytic hKmap hkmap hKconv
-  apply isLimitOfZeros_of_eventually_zero_imp hδ hzeros
+    exact .of_eq (by simp [K, max_eq_left hn])
+  refine isLimitOfZeros_of_eventually_zero_imp hδ
+    (isLimitOfZeros_pow_sub_varying_of_closedBall_one hδ hr hrunit hh0 hnconst
+      (fun n z hz => ((hh z (ball_subset_ball hδρ hz)).sub
+        (hTanalytic _ z (ball_subset_ball hδρ hz))).div_const)
+      (fun n => hN _ (le_max_right _ _)) hkmap hKconv) ?_
   filter_upwards [eventually_ge_atTop N] with n hn z hz hzero
-  simp only [K, Nat.not_lt.mpr hn, ↓reduceIte] at hzero
+  simp only [max_eq_left hn] at hzero
   rwa [mul_div_cancel₀ _ hh0] at hzero
 
 /-- The two-term analytic zero-limit theorem, in normalized form. It is the two-dominant

@@ -1576,7 +1576,7 @@ private lemma Gpoly_eval_one_last (n : ℕ) (hn : 1 ≤ n) : (Gpoly n (n-1)).eva
 noncomputable def Jpoly (n : ℕ) : ℝ[X] :=
   ∑ i ∈ Finset.range (n + 1), C (narC n i) * X ^ i * (X - 1) ^ (n - i)
 
-private lemma narC_identity (n s : ℕ) (hs : s < n) :
+private theorem narC_identity (n s : ℕ) (hs : s < n) :
     ((n : ℝ) - s) * narC n (n - s) + ((s : ℝ) + 1) * narC n (n - 1 - s) =
       (((n : ℝ) + 3) / ((n : ℝ) + 1)) * gc n 0 s := by
   unfold narC gc
@@ -1585,37 +1585,22 @@ private lemma narC_identity (n s : ℕ) (hs : s < n) :
     Nat.choose_symm_of_eq_add (show n = (n - 1 - s) + (s + 1) by lia),
     Nat.choose_symm_of_eq_add (show n + 1 = (n - 1 - s) + (s + 2) by lia),
     show n - 0 + 1 = n + 1 by lia]
-  have hs' : (s:ℝ) + 1 ≤ n := by exact_mod_cast hs
-  have r1 := Nat.choose_mul_succ_eq n s
-  have r2 := Nat.choose_succ_right_eq (n+1) s
-  have r3 := Nat.choose_succ_right_eq n s
-  have r4 := Nat.choose_succ_right_eq (n+1) (s+1)
+  have key (a b : ℕ) (h : b ≤ a) :
+      ((a.choose (b + 1) : ℕ) : ℝ) = a.choose b * ((a : ℝ) - b) / (b + 1) := by
+    rw [eq_div_iff (by positivity), ← Nat.cast_sub h]
+    exact_mod_cast Nat.choose_succ_right_eq a b
   have c1 : ((n.choose s : ℕ) : ℝ) = ((n+1).choose s) * ((n:ℝ) + 1 - s) / ((n:ℝ) + 1) := by
-    rw [eq_div_iff (by positivity)]
-    have := congrArg (fun t : ℕ => (t:ℝ)) r1
-    push_cast [Nat.cast_sub (show s ≤ n + 1 by lia)] at this; linarith
-  have c2 : (((n+1).choose (s+1) : ℕ) : ℝ) =
-      ((n+1).choose s) * ((n:ℝ) + 1 - s) / ((s:ℝ) + 1) := by
-    rw [eq_div_iff (by positivity)]
-    have := congrArg (fun t : ℕ => (t:ℝ)) r2
-    push_cast [Nat.cast_sub (show s ≤ n + 1 by lia)] at this; linarith
-  have c3 : ((n.choose (s+1) : ℕ) : ℝ) = (n.choose s) * ((n:ℝ) - s) / ((s:ℝ) + 1) := by
-    rw [eq_div_iff (by positivity)]
-    have := congrArg (fun t : ℕ => (t:ℝ)) r3
-    push_cast [Nat.cast_sub (show s ≤ n by lia)] at this; linarith
-  have c4 : (((n+1).choose (s+2) : ℕ) : ℝ) =
-      ((n+1).choose (s+1)) * ((n:ℝ) - s) / ((s:ℝ) + 2) := by
-    rw [eq_div_iff (by positivity)]
-    have := congrArg (fun t : ℕ => (t:ℝ)) r4
-    rw [show s + 1 + 1 = s + 2 from rfl, show n + 1 - (s + 1) = n - s by lia] at this
-    push_cast [Nat.cast_sub hs.le] at this; linarith
-  have e1 : ((n - 1 - s : ℕ) : ℝ) = (n:ℝ) - 1 - s := by
-    rw [Nat.cast_sub (by lia), Nat.cast_sub (by lia)]; simp
-  have e2 : ((n - s : ℕ) : ℝ) = (n:ℝ) - s := by rw [Nat.cast_sub hs.le]
-  rw [e1, e2, c4, c3, c2, c1]
-  have h1 : (n:ℝ) - s ≠ 0 := by linarith
-  have h2 : (n:ℝ) - s + 1 ≠ 0 := by linarith
-  have h3 : (n:ℝ) - 1 - s + 1 ≠ 0 := by linarith
+    rw [eq_div_iff (by positivity), show (n : ℝ) + 1 - s = ((n + 1 - s : ℕ) : ℝ) by
+      push_cast [Nat.cast_sub (show s ≤ n + 1 by lia)]; ring]
+    exact_mod_cast Nat.choose_mul_succ_eq n s
+  rw [show s + 2 = s + 1 + 1 from rfl, key (n + 1) (s + 1) (by lia), key (n + 1) s (by lia),
+    key n s hs.le, c1]
+  push_cast [Nat.cast_sub hs.le, Nat.cast_sub (show 1 ≤ n by lia),
+    Nat.cast_sub (show s ≤ n - 1 by lia)]
+  have hs' : (s : ℝ) + 1 ≤ n := by exact_mod_cast hs
+  have h1 : (n : ℝ) - s ≠ 0 := by linarith
+  have h2 : (n : ℝ) - s + 1 ≠ 0 := by linarith
+  have h3 : (n : ℝ) - 1 - s + 1 ≠ 0 := by linarith
   field_simp; ring
 
 private lemma X_sub_one_eq : (X - 1 : ℝ[X]) = X - C 1 := by simp
