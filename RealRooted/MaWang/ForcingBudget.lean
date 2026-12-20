@@ -349,25 +349,13 @@ theorem strictInterl_isCoprime_of_adverse_roots
         -(v r * (f.derivative.eval r) ^ 2 +
           ∑ i ∈ s, ell i r * (g i).eval r * f.derivative.eval r)) :
     StrictInterl f q ∧ IsCoprime f q ∧ HasSimpleRoots q := by
-  have hb : ∀ r, f.IsRoot r →
-      H.eval r * f.derivative.eval r <
-        -(v r * (f.derivative.eval r) ^ 2 +
-          ∑ i ∈ s, ell i r * (g i).eval r * f.derivative.eval r) := by
-    intro r hr
-    by_cases ha : 0 < H.eval r * f.derivative.eval r
-    · exact hbudget r hr ha
-    · have hder := (HasSimpleRoots.of_roots_nodup hf.ne_zero hn).eval_derivative_ne_zero hr
-      have hstrict := mul_neg_of_neg_of_pos (hv r hr) (sq_pos_iff.mpr hder)
-      have hlag : (∑ i ∈ s, ell i r * (g i).eval r * f.derivative.eval r) ≤ 0 := by
-        apply Finset.sum_nonpos
-        intro i hi
-        rw [mul_assoc]
-        exact mul_nonpos_of_nonpos_of_nonneg (hl r hr i hi)
-          ((he i hi).eval_mul_eval_derivative_nonneg (hg i hi) hf hr)
-      linarith [le_of_not_gt ha]
-  obtain ⟨he, hc⟩ :=
-    (strictInterl_isCoprime_iff_of_root_identity hf hs hn hq hlo hhi hrec).2 hb
-  exact ⟨he, hc, (he.hasSimpleRoots_of_isCoprime hc).2⟩
+  refine (fun ⟨he, hc⟩ => ⟨he, hc, (he.hasSimpleRoots_of_isCoprime hc).2⟩) <|
+    (strictInterl_isCoprime_iff_of_root_identity hf hs hn hq hlo hhi hrec).2 fun r hr => ?_
+  by_cases ha : 0 < H.eval r * f.derivative.eval r
+  · exact hbudget r hr ha
+  have hD := (HasSimpleRoots.of_roots_nodup hf.ne_zero hn).eval_derivative_ne_zero hr
+  linarith [not_lt.mp ha, mul_neg_of_neg_of_pos (hv r hr) (sq_pos_iff.mpr hD),
+    margin_nonneg hf hg he hr (v := fun _ => 0) le_rfl (hl r hr)]
 
 end ForcingBudget
 end RealRooted

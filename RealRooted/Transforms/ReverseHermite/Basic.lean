@@ -180,33 +180,19 @@ theorem reverseHermiteTransform_X_mul (p : R[X]) :
         reverseHermiteTransform p.derivative) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      rw [mul_add, reverseHermiteTransform_add,
-        reverseHermiteTransform_add, derivative_add,
+      rw [mul_add, reverseHermiteTransform_add, reverseHermiteTransform_add, derivative_add,
         reverseHermiteTransform_add, hp, hq]
       ring
   | monomial n a =>
-      rw [← C_mul_X_pow_eq_monomial]
-      rw [show X * (C a * X ^ n) = C a * X ^ (n + 1) by ring,
-        reverseHermiteTransform_C_mul,
-        reverseHermiteTransform_X_pow,
-        reverseHermiteTransform_C_mul,
-        reverseHermiteTransform_X_pow]
+      rw [← C_mul_X_pow_eq_monomial, derivative_C_mul_X_pow, mul_left_comm, ← pow_succ',
+        reverseHermiteTransform_C_mul, reverseHermiteTransform_C_mul,
+        reverseHermiteTransform_C_mul, reverseHermiteTransform_X_pow,
+        reverseHermiteTransform_X_pow, reverseHermiteTransform_X_pow]
       cases n with
-      | zero =>
-          simp
+      | zero => simp
       | succ n =>
-          have hder :
-              (C a * X ^ (n + 1)).derivative =
-                C (a * ((n : R) + 1)) * X ^ n := by
-            simp only [derivative_mul, derivative_C, zero_mul, zero_add,
-              derivative_pow, derivative_X]
-            push_cast
-            simp only [map_add, map_one, map_mul]
-            ring
-          rw [hder, reverseHermiteTransform_C_mul,
-            reverseHermiteTransform_X_pow]
-          simp only [reverseHermiteBasis_succ_succ]
-          simp only [map_add, map_one, map_mul]
+          simp only [reverseHermiteBasis_succ_succ, Nat.add_sub_cancel, map_mul, map_add,
+            map_one, Nat.cast_add, Nat.cast_one, map_natCast]
           ring
 
 /-- The affine-factor form of `reverseHermiteTransform_X_mul`. -/

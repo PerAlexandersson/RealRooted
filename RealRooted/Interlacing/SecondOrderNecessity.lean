@@ -437,30 +437,16 @@ theorem secondOrderRayPreserving_iff_middle_discrim_at_index
     (hmiddle : |(m : ℝ) ^ 2 * delta - a ^ 2| ≤ 4 * b * f * m) :
     SecondOrderRayPreserving a b c d f ↔
       0 ≤ (a + d * m) ^ 2 - 4 * b * m * (c + f * (m - 1)) := by
-  constructor
-  · intro hpres
-    by_contra hnonneg
-    have hnot := RealRooted.SecondOrderRay.not_splits_X_pow_of_discrim_neg
-      hm hb.ne' (lt_of_not_ge hnonneg)
-    have hout := hpres _ (isPFPolynomial_X_pow m)
-    exact hnot hout.splits
-  · intro hmonomial
-    apply secondOrderRayPreserving_of_three_branch_at_index
+  refine ⟨fun hpres => not_lt.mp fun hneg => ?_, fun hmonomial => ?_⟩
+  · exact RealRooted.SecondOrderRay.not_splits_X_pow_of_discrim_neg hm hb.ne' hneg
+      (hpres _ (isPFPolynomial_X_pow m)).splits
+  · refine secondOrderRayPreserving_of_three_branch_at_index
       ha hb hc hd hf hdelta hdisc hm hmlo hmhi
-    right
-    left
-    refine ⟨?_, hmiddle, ?_⟩
-    · intro hlower
-      have hmreal : (0 : ℝ) < m := by positivity
-      have hpos := mul_pos (mul_pos hb hf) hmreal
-      have habs : 4 * b * f * m < |(m : ℝ) ^ 2 * delta - a ^ 2| := by
-        rw [abs_of_neg (by nlinarith only [hlower, hpos])]
-        nlinarith only [hlower]
-      exact (not_lt_of_ge hmiddle) habs
-    · have hmreal : (0 : ℝ) < m := by positivity
-      rw [hdisc]
-      field_simp [hb.ne', hmreal.ne']
-      nlinarith only [hmonomial]
+      (.inr (.inl ⟨fun hl => by linarith [(abs_le.mp hmiddle).1], hmiddle, ?_⟩))
+    have hmreal : (0 : ℝ) < m := by positivity
+    rw [hdisc]
+    field_simp [hb.ne', hmreal.ne']
+    nlinarith only [hmonomial]
 
 /-! ## The lower shifted-power obstruction -/
 

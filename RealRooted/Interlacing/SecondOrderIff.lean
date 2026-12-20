@@ -624,31 +624,20 @@ private theorem splits_of_ordered_negative_gap_signs
       0 < F.eval (x i) * (-1 : ℝ) ^ (n - i.1)) :
     F.Splits := by
   let r : Fin (n + 1) → ℝ := Fin.lastCases 1 x
-  have hrmono : StrictMono r :=
-    strictMono_lastCases_of_lt hxmono fun i ↦ (hxneg i).trans zero_lt_one
-  have hFone : 0 < F.eval 1 :=
-    eval_pos_of_hasNonnegCoeffs hFnn hFpos.ne_zero one_pos
-  have hs : ∀ i : Fin (n + 1), 0 < F.eval (r i) * (-1 : ℝ) ^ (n - i.1) := by
-    intro i
+  have hs (i : Fin (n + 1)) : 0 < F.eval (r i) * (-1 : ℝ) ^ (n - i.1) := by
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simpa only [r, Fin.lastCases_last, Fin.val_last, Nat.sub_self, pow_zero, mul_one]
-        using hFone
+    · simpa [r] using eval_pos_of_hasNonnegCoeffs hFnn hFpos.ne_zero one_pos
     · simpa only [r, Fin.lastCases_castSucc, Fin.val_castSucc] using hgapSign j
-  apply splits_of_sign_changes_with_left_endpoint
-    (d := n + 1) (by lia) hFpos.ne_zero hFdeg hFpos r hrmono
-  · have hzero := hs ⟨0, by lia⟩
-    simp only [Nat.sub_zero] at hzero
+  refine splits_of_sign_changes_with_left_endpoint (d := n + 1) (by lia) hFpos.ne_zero hFdeg hFpos
+    r (strictMono_lastCases_of_lt hxmono fun i ↦ (hxneg i).trans zero_lt_one) ?_ fun k hk ↦ ?_
+  · have h : 0 < F.eval (r ⟨0, by lia⟩) * (-1 : ℝ) ^ n := hs _
     rw [pow_succ]
-    nlinarith only [hzero]
-  · intro k hk
-    have hs₁ := hs ⟨k, by lia⟩
-    have hs₂ := hs ⟨k + 1, hk⟩
-    have hpow : (-1 : ℝ) ^ (n - k) = -((-1 : ℝ) ^ (n - (k + 1))) := by
-      rw [show n - k = (n - (k + 1)) + 1 by lia, pow_succ]
-      ring
-    rw [hpow] at hs₁
+    nlinarith only [h]
+  · have h₁ := hs ⟨k, by lia⟩
+    have h₂ := hs ⟨k + 1, hk⟩
+    rw [show n - k = (n - (k + 1)) + 1 by lia, pow_succ] at h₁
     rcases neg_one_pow_eq_or ℝ (n - (k + 1)) with he | he <;>
-      rw [he] at hs₁ hs₂ <;> nlinarith only [hs₁, hs₂]
+      rw [he] at h₁ h₂ <;> nlinarith only [h₁, h₂]
 
 /-- A negative-simple input is preserved under strict inequalities at every
 indexed threshold. -/

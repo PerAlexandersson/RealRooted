@@ -159,40 +159,23 @@ private lemma quadratic_leading_term_cancellation
 
 /-- A decreasing cancelled remainder whose root lies between the first quadratic's roots
 gives opposite signs for the second quadratic at those roots. -/
-private lemma second_quadratic_signs_at_first_roots
+private theorem second_quadratic_signs_at_first_roots
     {a b c A B d r₁ r₂ z : ℝ} (ha : 0 < a) (hu : a * B - A * b < 0)
     (hr₁z : r₁ < z) (hzr₂ : z < r₂)
     (hfr₁ : a * r₁ ^ 2 + b * r₁ + c = 0)
     (hfr₂ : a * r₂ ^ 2 + b * r₂ + c = 0)
     (huz : (a * B - A * b) * z + (a * d - A * c) = 0) :
     0 < A * r₁ ^ 2 + B * r₁ + d ∧ A * r₂ ^ 2 + B * r₂ + d < 0 := by
-  have hrem (x : ℝ) :
-      a * (A * x ^ 2 + B * x + d) - A * (a * x ^ 2 + b * x + c) =
-        (a * B - A * b) * x + (a * d - A * c) :=
-    quadratic_leading_term_cancellation a b c A B d x
-  constructor
-  · have hlin : 0 < (a * B - A * b) * r₁ + (a * d - A * c) := by
-      have heq : (a * B - A * b) * r₁ + (a * d - A * c) =
-          (a * B - A * b) * (r₁ - z) := by
-        linear_combination huz
-      rw [heq]
-      exact mul_pos_of_neg_of_neg hu (sub_neg.mpr hr₁z)
-    have heq : a * (A * r₁ ^ 2 + B * r₁ + d) =
-        (a * B - A * b) * r₁ + (a * d - A * c) := by
-      linear_combination hrem r₁ + A * hfr₁
-    have hmul : 0 < a * (A * r₁ ^ 2 + B * r₁ + d) := heq.symm ▸ hlin
-    exact (pos_iff_pos_of_mul_pos hmul).mp ha
-  · have hlin : (a * B - A * b) * r₂ + (a * d - A * c) < 0 := by
-      have heq : (a * B - A * b) * r₂ + (a * d - A * c) =
-          (a * B - A * b) * (r₂ - z) := by
-        linear_combination huz
-      rw [heq]
-      exact mul_neg_of_neg_of_pos hu (sub_pos.mpr hzr₂)
-    have heq : a * (A * r₂ ^ 2 + B * r₂ + d) =
-        (a * B - A * b) * r₂ + (a * d - A * c) := by
-      linear_combination hrem r₂ + A * hfr₂
-    have hmul : a * (A * r₂ ^ 2 + B * r₂ + d) < 0 := heq.symm ▸ hlin
-    exact neg_of_mul_neg_right hmul ha.le
+  have key (r : ℝ) (hf : a * r ^ 2 + b * r + c = 0) :
+      a * (A * r ^ 2 + B * r + d) = (a * B - A * b) * (r - z) := by
+    linear_combination quadratic_leading_term_cancellation a b c A B d r + A * hf + huz
+  have h₁ : 0 < a * (A * r₁ ^ 2 + B * r₁ + d) := by
+    rw [key r₁ hfr₁]
+    exact mul_pos_of_neg_of_neg hu (sub_neg.mpr hr₁z)
+  have h₂ : a * (A * r₂ ^ 2 + B * r₂ + d) < 0 := by
+    rw [key r₂ hfr₂]
+    exact mul_neg_of_neg_of_pos hu (sub_pos.mpr hzr₂)
+  exact ⟨(pos_iff_pos_of_mul_pos h₁).mp ha, neg_of_mul_neg_right h₂ ha.le⟩
 
 /-- Opposite signs at two points and eventual positivity produce one root in the interval
 and a second root to its right. -/

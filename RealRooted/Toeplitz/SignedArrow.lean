@@ -137,7 +137,7 @@ private lemma matrix_lower_column_step {R : Type*} [CommRing R] [Algebra ℝ R]
           chebMatrix D v x n (some i) none := by
   simp [chebMatrix_add_two, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_option, arrow]
 
-private lemma row_monic_lower_degree (D : Matrix ι ι ℝ) (v : ι → ℝ) (n : ℕ) :
+private theorem row_monic_lower_degree (D : Matrix ι ι ℝ) (v : ι → ℝ) (n : ℕ) :
     (row D v n).IsMonicOfDegree n ∧
       ∀ i, (chebMatrix (D.map C) (fun j => C (v j)) X n (some i) none).natDegree ≤ n - 1 := by
   induction n using Nat.twoStepInduction with
@@ -145,32 +145,21 @@ private lemma row_monic_lower_degree (D : Matrix ι ι ℝ) (v : ι → ℝ) (n 
   | one =>
     exact ⟨by simpa using Polynomial.isMonicOfDegree_X ℝ, by simp [arrow]⟩
   | more n ih ih' =>
-    have htail : (∑ i, C (v i) *
-        chebMatrix (D.map C) (fun j => C (v j)) X (n + 1) (some i) none).natDegree ≤ n := by
-      apply Polynomial.natDegree_sum_le_of_forall_le
-      exact fun i _ => (Polynomial.natDegree_C_mul_le _ _).trans (by simpa using ih'.2 i)
-    constructor
+    have hs (f : ι → ℝ) : (∑ j, C (f j) *
+        chebMatrix (D.map C) (fun j => C (v j)) X (n + 1) (some j) none).natDegree ≤ n :=
+      natDegree_sum_le_of_forall_le _ _ fun j _ =>
+        (natDegree_C_mul_le _ _).trans (by simpa using ih'.2 j)
+    refine ⟨?_, fun i => ?_⟩
     · change (chebMatrix (D.map C) (fun j => C (v j)) X (n + 2) none none).IsMonicOfDegree _
       rw [matrix_column_step]
-      have hm := (Polynomial.isMonicOfDegree_X ℝ).mul ih'.1
-      have hm' : (X * row D v (n + 1)).IsMonicOfDegree (n + 2) := by convert hm using 1; lia
-      exact (hm'.add_right (by lia)).sub (by
-        change (row D v n).natDegree < n + 2
-        rw [ih.1.natDegree_eq]
-        lia)
-    · intro i
-      rw [matrix_lower_column_step]
-      apply (Polynomial.natDegree_sub_le _ _).trans
-      apply max_le
-      · apply (Polynomial.natDegree_add_le _ _).trans
-        apply max_le
-        · simpa [row] using (Polynomial.natDegree_C_mul_le (-(v i))
-            (row D v (n + 1))).trans (by rw [ih'.1.natDegree_eq])
-        · apply Polynomial.natDegree_sum_le_of_forall_le
-          intro j _
-          exact (Polynomial.natDegree_C_mul_le _ _).trans
-            ((ih'.2 j).trans (by lia))
-      · exact (ih.2 i).trans (by lia)
+      have hm : (X * row D v (n + 1)).IsMonicOfDegree (n + 2) := by
+        convert (Polynomial.isMonicOfDegree_X ℝ).mul ih'.1 using 1; lia
+      exact (hm.add_right ((hs v).trans_lt (by lia))).sub
+        (ih.1.natDegree_eq.trans_lt (by lia))
+    · rw [matrix_lower_column_step]
+      exact (natDegree_sub_le _ _).trans (max_le ((natDegree_add_le _ _).trans (max_le
+        ((natDegree_mul_le_of_le (m := 0) (by simp) ih'.1.natDegree_eq.le).trans (by lia))
+        ((hs (D i)).trans (by lia)))) ((ih.2 i).trans (by lia)))
 
 /-- Every corner row is monic of degree equal to its index. -/
 theorem row_isMonicOfDegree (D : Matrix ι ι ℝ) (v : ι → ℝ) (n : ℕ) :

@@ -60,37 +60,23 @@ radial step. The branch choice forces the ratio to have positive real part. -/
 private theorem rootRatio_re_pos {q : ℂ} (hq : q.im ≠ 0 ∨ q.re < 0)
     {t : ℝ} (ht : 0 < t) :
     0 < (principalRoot (1 - q * (t : ℂ)) / principalRoot (1 - q)).re := by
-  let g := principalRoot (1 - q * (t : ℂ))
-  let h := principalRoot (1 - q)
-  have hg : 0 < g.re := principalRoot_re_pos (one_sub_radial_slit hq ht)
-  have hh : 0 < h.re := principalRoot_re_pos (by
-    simpa using one_sub_radial_slit hq (t := 1) zero_lt_one)
-  have hs : 2 * g.re * g.im = -(q.im * t) := by
-    have he := congrArg Complex.im (principalRoot_sq (1 - q * (t : ℂ)))
-    calc
-      _ = g.re * g.im + g.im * g.re := by ring
-      _ = _ := by simpa only [g, pow_two, mul_im, sub_im, one_im, ofReal_re,
-        ofReal_im, mul_zero, zero_add, zero_sub] using he
-  have h₀ : 2 * h.re * h.im = -q.im := by
-    have he := congrArg Complex.im (principalRoot_sq (1 - q))
-    calc
-      _ = h.re * h.im + h.im * h.re := by ring
-      _ = _ := by simpa only [h, pow_two, mul_im, sub_im, one_im, zero_sub] using he
-  have him : 0 ≤ g.im * h.im := by
-    have hprod : 0 ≤ (2 * g.re * (2 * h.re)) * (g.im * h.im) := by
-      rw [show (2 * g.re * (2 * h.re)) * (g.im * h.im) =
-        (2 * g.re * g.im) * (2 * h.re * h.im) by ring, hs, h₀]
-      rw [show -(q.im * t) * -q.im = q.im ^ 2 * t by ring]
-      positivity
-    exact nonneg_of_mul_nonneg_right hprod (by positivity : 0 < 2 * g.re * (2 * h.re))
-  have hne : h ≠ 0 := by
-    intro hz
-    simp [hz] at hh
-  have hnorm := Complex.normSq_pos.mpr hne
-  change 0 < (g / h).re
-  rw [div_eq_mul_inv, mul_re, inv_re, inv_im, neg_div, mul_neg, sub_neg_eq_add,
-    ← mul_div_assoc, ← mul_div_assoc]
-  exact add_pos_of_pos_of_nonneg (div_pos (mul_pos hg hh) hnorm) (div_nonneg him hnorm.le)
+  have hg := principalRoot_re_pos (one_sub_radial_slit hq ht)
+  have hh := principalRoot_re_pos (by simpa using one_sub_radial_slit hq (t := 1) zero_lt_one)
+  have hs := congrArg Complex.im (principalRoot_sq (1 - q * (t : ℂ)))
+  have h₀ := congrArg Complex.im (principalRoot_sq (1 - q))
+  simp only [pow_two, mul_im, sub_im, one_im, ofReal_re, ofReal_im, mul_zero, zero_add,
+    zero_sub] at hs h₀
+  set g := principalRoot (1 - q * (t : ℂ))
+  set h := principalRoot (1 - q)
+  have key : 0 < (g.re * h.re + g.im * h.im) * (4 * g.re * h.re) := by
+    have : (g.re * h.re + g.im * h.im) * (4 * g.re * h.re) =
+        4 * (g.re * h.re) ^ 2 + q.im ^ 2 * t := by
+      linear_combination (2 * h.re * h.im) * hs + (-(q.im * t)) * h₀
+    rw [this]
+    positivity
+  rw [div_re, ← add_div]
+  exact div_pos ((mul_pos_iff_of_pos_right (by positivity)).1 key)
+    (normSq_pos.2 fun hz => by simp [hz] at hh)
 
 /-- A principal cut-factor ratio along the outward radial coordinate. -/
 def rootRatio (z w : ℂ) (s : ℝ) : ℂ :=

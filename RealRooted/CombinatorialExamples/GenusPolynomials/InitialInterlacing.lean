@@ -76,35 +76,25 @@ theorem prism_inserted_initial {a : ℝ} (hl : -11 / 100 < a) (hu : a < -1 / 10)
     (StrictInterl ((X - C a) * prism 0) (prism 1) ∧
       ∀ r, ((X - C a) * prism 0).IsRoot r → ¬(prism 1).IsRoot r) ∧
       ∀ r, (prism 1).IsRoot r → r < 0 := by
-  have ha : a < 0 := by linarith
   have hp := (prism_pos_natDegree 0).1
   have hg := (prism_pos_natDegree 1).1
-  have hlin : HasPosLeadingCoeff (X - C a) :=
-    hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
-  have hsplit : (prism 0).Splits := by simp [prism, recurrence]
+  have hroot {r : ℝ} (hr : ((X - C a) * prism 0).IsRoot r) : r = a := by
+    have : (r - a) * (4 / 27 : ℝ) = 0 := by
+      simpa [Polynomial.IsRoot.def, prism, recurrence] using hr
+    simpa [sub_eq_zero] using this
   have hd : ((X - C a) * prism 0).natDegree = 1 := by
     rw [natDegree_mul (X_sub_C_ne_zero a) hp.ne_zero, natDegree_X_sub_C,
       (prism_pos_natDegree 0).2]
   have hstep := strictInterl_and_no_common_of_eval_mul_derivative_neg
-    ((Splits.X_sub_C a).mul hsplit) (hlin.mul hp) hg (by lia :
-      ((X - C a) * prism 0).natDegree ≠ 0)
+    ((Splits.X_sub_C a).mul (by simp [prism, recurrence]))
+    ((hasPosLeadingCoeff_of_monic (monic_X_sub_C a)).mul hp) hg
+    (by lia : ((X - C a) * prism 0).natDegree ≠ 0)
     (by rw [hd, (prism_pos_natDegree 1).2]; norm_num)
-    (by rw [hd, (prism_pos_natDegree 1).2]) (by
-      intro r hr
-      have he : r = a := by
-        have : (r - a) * (4 / 27 : ℝ) = 0 := by
-          simpa [Polynomial.IsRoot.def, prism, recurrence] using hr
-        rcases mul_eq_zero.mp this with h | h
-        · exact sub_eq_zero.mp h
-        · norm_num at h
-      subst r
-      have hs := mul_neg_of_neg_of_pos (prism_one_eval_neg hl hu) (by norm_num : (0 : ℝ) < 4 / 27)
-      simpa [derivative_mul, prism, recurrence] using hs)
-  refine ⟨hstep, hstep.1.roots_neg_of_eval_zero_pos hg (by rw [prism_eval_zero 0]; norm_num) ?_⟩
-  intro r hr
-  have : (r - a) * (4 / 27 : ℝ) = 0 := by simpa [Polynomial.IsRoot.def, prism, recurrence] using hr
-  rcases mul_eq_zero.mp this with h | h
-  · linarith
-  · norm_num at h
+    (by rw [hd, (prism_pos_natDegree 1).2]) fun r hr => by
+      obtain rfl := hroot hr
+      simpa [derivative_mul, prism, recurrence] using
+        mul_neg_of_neg_of_pos (prism_one_eval_neg hl hu) (by norm_num : (0 : ℝ) < 4 / 27)
+  exact ⟨hstep, hstep.1.roots_neg_of_eval_zero_pos hg
+    (by rw [prism_eval_zero 0]; norm_num) fun r hr => by linarith [hroot hr]⟩
 
 end RealRooted.GenusPolynomials

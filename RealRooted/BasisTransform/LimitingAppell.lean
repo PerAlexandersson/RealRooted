@@ -122,36 +122,14 @@ private theorem tendsto_coeff_scaledAppellCoefficient
 private theorem scaledAppellCoefficient_zero (q : ℝ[X]) (k : ℕ) :
     scaledAppellCoefficient q k 0 =
       if Even k then C ((-1 : ℝ) ^ (k / 2) * q.coeff (k / 2)) else 0 := by
-  by_cases hk : Even k
-  · obtain ⟨j, hj⟩ := hk
-    have hkform : k = 2 * j := by lia
-    subst k
-    rw [hkform, ite_eq_left (even_two_mul j), scaledAppellCoefficient]
-    simp only [show (2 * j) / 2 + 1 = j + 1 by lia]
-    rw [Finset.sum_eq_single j]
-    · simp only [Nat.sub_self, pow_zero, mul_one, map_zero, zero_mul, add_zero,
-        show 2 * j / 2 = j by lia]
-      rw [← C_pow, ← C_mul]
-      congr 1
-      ring
-    · intro l hl hlj
-      have hlle : l ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
-      have hlt : l < j := lt_of_le_of_ne hlle hlj
-      have hzero : (0 : ℝ) ^ (2 * j - 2 * l) = 0 := zero_pow (by lia)
-      rw [hzero]
+  rw [scaledAppellCoefficient, Finset.sum_range_succ, Finset.sum_eq_zero fun l hl => ?_, zero_add,
+    show k - 2 * (k / 2) = k % 2 by lia]
+  · rcases Nat.even_or_odd k with hk | hk
+    · rw [ite_eq_left hk, Nat.even_iff.mp hk]
+      simp [mul_comm]
+    · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hk), Nat.odd_iff.mp hk]
       simp
-    · simp
-  · rw [ite_eq_right hk]
-    have hkodd := Nat.not_even_iff_odd.mp hk
-    obtain ⟨j, rfl⟩ := hkodd
-    rw [scaledAppellCoefficient]
-    simp only [show (2 * j + 1) / 2 + 1 = j + 1 by lia]
-    apply Finset.sum_eq_zero
-    intro l hl
-    have hlle : l ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
-    have hne : 2 * j + 1 - 2 * l ≠ 0 := by lia
-    have hzero : (0 : ℝ) ^ (2 * j + 1 - 2 * l) = 0 := zero_pow hne
-    rw [hzero]
+  · rw [zero_pow (by have := Finset.mem_range.mp hl; lia)]
     simp
 
 private theorem rescaledBasisPower_eq_sum_scaled
@@ -304,34 +282,17 @@ private theorem rescaledBasisPower_monic
     (rescaledBasisPower P N m).Monic := by
   let s : ℝ := m + 1
   have hs : s ≠ 0 := by positivity
-  let G := basisTransform P ((X + C (s ^ 2)) ^ N)
-  let a : ℝ[X] := C (-(s ^ 2)) + C s * X
-  have hinputm : ((X + C (s ^ 2)) ^ N : ℝ[X]).Monic :=
-    (monic_X_add_C (s ^ 2)).pow N
-  have hGm : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic hinputm
-  have hGdeg : G.natDegree = N := by
-    change (basisTransform P ((X + C (s ^ 2)) ^ N)).natDegree = N
-    rw [basisTransform_natDegree_eq hPdeg (fun n => (hPmonic n).ne_zero)
-      hinputm.ne_zero, natDegree_pow, natDegree_X_add_C, mul_one]
-  have hadeg : a.natDegree = 1 := by
-    change (C (-(s ^ 2)) + C s * X).natDegree = 1
-    rw [show C (-(s ^ 2)) + C s * X = C s * X + C (-(s ^ 2)) by ring,
-      natDegree_linear hs]
-  have halead : a.leadingCoeff = s := by
-    change (C (-(s ^ 2)) + C s * X).leadingCoeff = s
-    rw [show C (-(s ^ 2)) + C s * X = C s * X + C (-(s ^ 2)) by ring,
-      leadingCoeff_linear hs]
-  apply monic_of_natDegree_le_of_coeff_eq_one N
-  · rw [rescaledBasisPower]
-    change (C ((s ^ N)⁻¹) * G.comp a).natDegree ≤ N
-    exact (natDegree_C_mul_le _ _).trans (by rw [natDegree_comp, hGdeg, hadeg, mul_one])
-  · rw [rescaledBasisPower]
-    change (C ((s ^ N)⁻¹) * G.comp a).coeff N = 1
-    rw [coeff_C_mul]
-    have htop := coeff_comp_degree_mul_degree (p := G) (q := a) (by simp [hadeg])
-    rw [hGdeg, hadeg, mul_one, hGm.leadingCoeff, halead] at htop
-    rw [htop]
-    simpa using inv_mul_cancel₀ (pow_ne_zero N hs)
+  have hin : ((X + C (s ^ 2)) ^ N : ℝ[X]).Monic := (monic_X_add_C _).pow N
+  have hG := basisTransform_monic_of_monic hPdeg hPmonic hin
+  have hd := basisTransform_natDegree_eq hPdeg (fun n => (hPmonic n).ne_zero) hin.ne_zero
+  rw [natDegree_pow, natDegree_X_add_C, mul_one] at hd
+  rw [rescaledBasisPower]
+  change (C ((s ^ N)⁻¹) *
+    (basisTransform P ((X + C (s ^ 2)) ^ N)).comp (C (-(s ^ 2)) + C s * X)).Monic
+  rw [add_comm (C (-(s ^ 2)))]
+  refine monic_C_mul_of_mul_leadingCoeff_eq_one ?_
+  rw [leadingCoeff_comp (by rw [natDegree_linear hs]; exact one_ne_zero), hG.leadingCoeff,
+    leadingCoeff_linear hs, one_mul, hd, inv_mul_cancel₀ (pow_ne_zero N hs)]
 
 private theorem rescaledBasisPower_natDegree
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)

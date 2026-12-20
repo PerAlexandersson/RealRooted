@@ -123,7 +123,7 @@ theorem PreservesInterlacingSeq0.weightedThreeStateMatrix_iff (b alpha d : ℝ) 
   · rintro ⟨hb, halpha, hd, hdb, halpha_b⟩
     exact weightedThreeStateMatrix_preserves hb halpha hd hdb halpha_b
 
-private lemma scaled_parameters_admissible
+private theorem scaled_parameters_admissible
     {a b c eta : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 < c)
     (hbac : a * c / 2 ≤ b) (heta : eta ≤ min a (b / c)) :
     let A := a / c ^ 2
@@ -133,30 +133,19 @@ private lemma scaled_parameters_admissible
     let alpha := A - d
     0 ≤ B ∧ 0 ≤ alpha ∧ 0 ≤ d ∧ E ≤ d ∧ d ≤ B ∧ alpha ≤ B := by
   dsimp only
-  have hc2 : 0 < c ^ 2 := pow_pos hc 2
-  have hc3 : 0 < c ^ 3 := pow_pos hc 3
-  have hA : 0 ≤ a / c ^ 2 := div_nonneg ha hc2.le
-  have hB : 0 ≤ b / c ^ 3 := div_nonneg hb hc3.le
-  have hac : a * c ≤ 2 * b := by nlinarith [hbac]
-  have hA_twoB : a / c ^ 2 ≤ 2 * (b / c ^ 3) := by
-    calc
-      a / c ^ 2 = (a * c) / c ^ 3 := by field_simp [hc.ne']
-      _ ≤ (2 * b) / c ^ 3 := (div_le_div_iff_of_pos_right hc3).2 hac
-      _ = 2 * (b / c ^ 3) := by ring
-  have hE_A : eta / c ^ 2 ≤ a / c ^ 2 :=
-    (div_le_div_iff_of_pos_right hc2).2 (heta.trans (min_le_left _ _))
-  have hetaB : eta ≤ b / c := heta.trans (min_le_right _ _)
-  have heta_mul : eta * c ≤ b := (le_div_iff₀ hc).mp hetaB
-  have hE_B : eta / c ^ 2 ≤ b / c ^ 3 := by
-    calc
-      eta / c ^ 2 = (eta * c) / c ^ 3 := by field_simp [hc.ne']
-      _ ≤ b / c ^ 3 := (div_le_div_iff_of_pos_right hc3).2 heta_mul
+  have hc3 := pow_pos hc 3
+  have hA : 0 ≤ a / c ^ 2 := by positivity
+  have hB : 0 ≤ b / c ^ 3 := by positivity
+  have hE : eta / c ^ 2 ≤ b / c ^ 3 := by
+    rw [show eta / c ^ 2 = eta * c / c ^ 3 by field_simp]
+    exact (div_le_div_iff_of_pos_right hc3).2 ((le_div_iff₀ hc).1 (heta.trans (min_le_right _ _)))
+  have hA2 : a / c ^ 2 ≤ 2 * (b / c ^ 3) := by
+    rw [show a / c ^ 2 = a * c / c ^ 3 by field_simp, ← mul_div_assoc]
+    exact (div_le_div_iff_of_pos_right hc3).2 (by linarith)
   refine ⟨hB, sub_nonneg.mpr (min_le_left _ _), le_min hA hB,
-    le_min hE_A hE_B, min_le_right _ _, ?_⟩
-  rcases le_total (a / c ^ 2) (b / c ^ 3) with hAB | hBA
-  · simp [min_eq_left hAB, hB]
-  · rw [min_eq_right hBA]
-    linarith
+    le_min ((div_le_div_iff_of_pos_right (pow_pos hc 2)).2 (heta.trans (min_le_left _ _))) hE,
+    min_le_right _ _, ?_⟩
+  rcases min_cases (a / c ^ 2) (b / c ^ 3) with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
 
 /-- The row polynomial with geometric parameter `c`, obtained from the
 normalized three-state recurrence by the substitution `w = c z`. -/

@@ -67,33 +67,14 @@ theorem preservesPF_affine_of_nonneg {c a b : ℝ} (hc : 0 ≤ c)
   by_cases hb0 : b = 0
   · subst b
     simpa using preservesPF_constant c a ha f hf
-  have hbpos : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
-  let D : ℝ[X] := C c * f.derivative
-  have hD : IsPFPolynomial D :=
-    (IsPFPolynomial.of_C_nonneg hc).mul hf.derivative
-  have hDf : Interl D f := hf.derivative_interl_self.C_mul_left_of_nonneg hc
-  have hstep : IsPFPolynomial (affinePFStep (a / b) D f) :=
-    affinePFStep_isPF (div_nonneg ha hb) hDf hD hf
-  have hscale : IsPFPolynomial (C b * affinePFStep (a / b) D f) :=
-    (IsPFPolynomial.of_C_nonneg hb).mul hstep
-  have hratio : C b * C (a / b) = (C a : ℝ[X]) := by
-    rw [← map_mul]
-    congr 1
-    field_simp
-  have heq : starC c (C a + C b * X) f =
-      C b * affinePFStep (a / b) D f := by
-    rw [starC_linear_factor_left]
-    dsimp [D, affinePFStep]
-    calc
-      (C a + C b * X) * f + C (c * b) * X * f.derivative =
-          (C b * C (a / b)) * f + C b * X * f +
-            C b * X * (C c * f.derivative) := by
-              rw [hratio]
-              simp only [map_mul]
-              ring
-      _ = C b * ((X + C (a / b)) * f + X * (C c * f.derivative)) := by
-        ring
-  rwa [heq]
+  have hstep := (IsPFPolynomial.of_C_nonneg hb).mul (affinePFStep_isPF (div_nonneg ha hb)
+    (hf.derivative_interl_self.C_mul_left_of_nonneg hc)
+    ((IsPFPolynomial.of_C_nonneg hc).mul hf.derivative) hf)
+  have hratio : (C a : ℝ[X]) = C b * C (a / b) := by rw [← map_mul, mul_div_cancel₀ _ hb0]
+  rw [starC_linear_factor_left, hratio]
+  convert hstep using 1
+  simp only [affinePFStep, map_mul]
+  ring
 
 /-- A PF polynomial precedes its image under a nonnegative affine Poisson
 factor. -/

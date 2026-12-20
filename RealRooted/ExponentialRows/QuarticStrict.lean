@@ -65,34 +65,21 @@ private theorem strictInterl_quartic_interval {a b c : ℝ} (ha : 0 < a) (hb : 0
   let l := b ^ 2 / (4 * a)
   have hl : 0 < l := div_pos (sq_pos_of_pos hb) (by positivity)
   have hlc : l ≤ c := (div_le_iff₀ (by positivity : 0 < 4 * a)).mpr (by linarith)
-  let B := Icc l c
-  let left : B := ⟨l, le_rfl, hlc⟩
-  let right : B := ⟨c, hlc, le_rfl⟩
-  have : PreconnectedSpace B := Subtype.preconnectedSpace isPreconnected_Icc
-  have hpos (x : B) (j : ℕ) : HasPosLeadingCoeff (row a b x j) := by
-    apply (hasNonnegCoeffs_insertionRow_quartic ha.le hb.le (hl.le.trans x.2.1) j).pos_leadingCoeff
-    intro he
-    have hh := insertionRow_quartic_coeff_zero a b x j
-    rw [he, coeff_zero] at hh
-    exact zero_ne_one hh
-  have hc' (j i : ℕ) : Continuous fun x : B => (row a b x j).coeff i :=
+  have : PreconnectedSpace (Icc l c) := Subtype.preconnectedSpace isPreconnected_Icc
+  have hdeg (x : Icc l c) (j : ℕ) := natDegree_insertionRow_quartic ha hb.le (hl.le.trans x.2.1) j
+  have hpos (x : Icc l c) (j : ℕ) : HasPosLeadingCoeff (row a b x j) :=
+    (hasNonnegCoeffs_insertionRow_quartic ha.le hb.le (hl.le.trans x.2.1) j).pos_leadingCoeff
+      fun he => by simpa [he] using insertionRow_quartic_coeff_zero a b x j
+  have hc' (j i : ℕ) : Continuous fun x : Icc l c => (row a b x j).coeff i :=
     (continuous_coeff_row a b j i).comp continuous_subtype_val
-  apply strictInterl_of_no_common_root_family (f := fun x : B => row a b x (n + 1))
-    (g := fun x : B => row a b x n) hd (hc' _) (hc' _) (fun x => hpos x _)
-    (fun x => hpos x _) (fun x => natDegree_insertionRow_quartic ha hb.le (hl.le.trans x.2.1) _)
-    _ _ (x₀ := left) _ right
-  · intro x
-    rw [show (row a b x n).natDegree = n / 2 from
-      natDegree_insertionRow_quartic ha hb.le (hl.le.trans x.2.1) _]
-    lia
-  · intro x
-    apply insertionRow_no_common_root_quartic hb (hl.trans_le x.2.1)
-    have hx := (div_le_iff₀ (by positivity : 0 < 4 * a)).mp x.2.1
-    linarith
-  · apply insertionRow_strictInterl_quartic_succ ha.le hb.le hl
-    apply le_of_eq
-    dsimp [l]
-    field_simp
+  have hno (x : Icc l c) := insertionRow_no_common_root_quartic (a := a) hb (hl.trans_le x.2.1)
+    (by linarith [(div_le_iff₀ (by positivity : 0 < 4 * a)).mp x.2.1]) n
+  refine strictInterl_of_no_common_root_family (f := fun x : Icc l c => row a b x (n + 1))
+    (g := fun x : Icc l c => row a b x n) hd (hc' _) (hc' _) (fun x => hpos x _)
+    (fun x => hpos x _) (hdeg · _) (fun x => (hdeg x n).trans_le (by lia)) hno
+    (x₀ := ⟨l, le_rfl, hlc⟩) ?_ ⟨c, hlc, le_rfl⟩
+  exact insertionRow_strictInterl_quartic_succ ha.le hb.le hl
+    (le_of_eq (by dsimp [l]; field_simp)) n
 
 /-- Positive quartic rows with nonpositive quadratic discriminant alternate in the
 oriented order, and consecutive rows have disjoint real roots. -/

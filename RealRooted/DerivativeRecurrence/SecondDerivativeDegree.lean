@@ -171,32 +171,13 @@ lemma second_derivative_family_coeff_one_nonneg
   | 0 => by norm_num [h0, coeff_one]
   | 1 => by norm_num [h1, coeff_add, coeff_one, coeff_X]
   | n + 2 => by
+      have hprev := second_derivative_family_coeff_one_nonneg P b hb h0 h1 hrec (n + 1)
+      have hn : 0 ≤ (n : ℝ) := n.cast_nonneg
       rw [hrec]
-      rw [show C (-b) * X ^ 3 * derivative (derivative (P n)) =
-          C (-b) * (X ^ 3 * derivative (derivative (P n))) by ring]
-      rw [show (C b * X + C (-b) * X ^ 2) * derivative (P (n + 1)) =
-          C b * (X * derivative (P (n + 1))) +
-            C (-b) * (X ^ 2 * derivative (P (n + 1))) by ring]
-      rw [show C (-b + b * (n : ℝ)) * X ^ 2 * derivative (P n) =
-          C (-b + b * (n : ℝ)) * (X ^ 2 * derivative (P n)) by ring]
-      rw [show (C 1 + C (b + 1 + b * (n : ℝ)) * X) * P (n + 1) =
-          P (n + 1) + C (b + 1 + b * (n : ℝ)) * (X * P (n + 1)) by
-            rw [C_1]
-            ring]
-      rw [show C (b + b * (n : ℝ)) * X * P n =
-          C (b + b * (n : ℝ)) * (X * P n) by ring]
-      simp only [coeff_add, coeff_C_mul, coeff_X_mul, coeff_X_pow_mul',
-        coeff_derivative]
-      rw [ite_eq_right (by lia : ¬3 ≤ 1), ite_eq_right (by lia : ¬2 ≤ 1),
-        ite_eq_right (by lia : ¬2 ≤ 1),
-        second_derivative_family_coeff_zero P b h0 h1 hrec,
-        second_derivative_family_coeff_zero P b h0 h1 hrec]
-      have hprev :=
-        second_derivative_family_coeff_one_nonneg P b hb h0 h1 hrec (n + 1)
-      have hprev' : 0 ≤ (P (1 + n)).coeff 1 := by grind
-      have hn : 0 ≤ (n : ℝ) := by positivity
-      ring_nf
-      nlinarith [mul_nonneg hb hprev', mul_nonneg hb hn]
+      simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul, coeff_X_pow_mul',
+        coeff_derivative, second_derivative_family_coeff_zero P b h0 h1 hrec]
+      norm_num
+      nlinarith [mul_nonneg hb hprev, mul_nonneg hb hn]
 
 /-- A nonnegative parameter makes every coefficient of the family nonnegative. -/
 theorem hasNonnegCoeffs_of_second_derivative_family

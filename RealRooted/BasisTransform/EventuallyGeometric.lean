@@ -104,31 +104,15 @@ theorem pow_mul_binomialShiftImage_eq_add_discrepancies
         ∑ j ∈ Finset.range k,
           C ((N.choose j : ℝ) * r ^ (N - j)) *
             geometricDiscrepancy P y k j := by
-  have hrange : Finset.range k ⊆ Finset.range (N + 1) :=
-    Finset.range_subset_range.mpr (by lia)
-  have hresidual :
-      (∑ j ∈ Finset.range k,
-          C ((N.choose j : ℝ) * r ^ (N - j)) *
-            geometricDiscrepancy P y k j) =
-        ∑ j ∈ Finset.range (N + 1),
-          C ((N.choose j : ℝ) * r ^ (N - j)) *
-            geometricDiscrepancy P y k j := by
-    apply Finset.sum_subset hrange
-    intro j hj hjk
-    have hkj : k ≤ j := by simpa using hjk
-    rw [geometricDiscrepancy, htail j hkj]
-    have hp : y ^ k * y ^ (j - k) = y ^ j := by rw [← pow_add, Nat.add_sub_of_le hkj]
-    have : y ^ k * (P k * y ^ (j - k)) = P k * y ^ j := by
-      calc
-        y ^ k * (P k * y ^ (j - k)) = P k * (y ^ k * y ^ (j - k)) := by ring
-        _ = P k * y ^ j := by rw [hp]
-    rw [this, sub_self, mul_zero]
-  rw [hresidual, binomialShiftImage, add_pow, Finset.mul_sum,
-    Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [geometricDiscrepancy, map_mul, map_pow, show (N.choose j : ℝ[X]) = C (N.choose j : ℝ) by simp]
-  ring
+  rw [Finset.sum_subset (Finset.range_subset_range.mpr (by lia : k ≤ N + 1)) ?_]
+  · rw [binomialShiftImage, add_pow, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [geometricDiscrepancy, map_mul, map_pow,
+      show (N.choose j : ℝ[X]) = C (N.choose j : ℝ) by simp]
+    ring
+  · intro j _ hj
+    rw [geometricDiscrepancy, htail j (by simpa using hj), mul_left_comm, ← pow_add,
+      Nat.add_sub_of_le (by simpa using hj), sub_self, mul_zero]
 
 /-- If `k` consecutive polynomial-valued binomial combinations with a
 nonzero geometric weight vanish, then all `k` coefficients vanish. -/
