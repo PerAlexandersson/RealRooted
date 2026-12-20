@@ -593,32 +593,19 @@ theorem binomialPerturbationFamily_simpleRoots_noCommonRoot
   have hodd_degree : (oddBinomialSection n).natDegree = n - 1 := by
     rw [oddBinomialSection,
       BigDescents.oddBinomPolyReal_natDegree (2 * n) (by positivity)]
-    have heq : 2 * n - 1 = 1 + (n - 1) * 2 := by lia
-    rw [heq, Nat.add_mul_div_right 1 (n - 1) (by norm_num : 0 < 2)]
-    norm_num
-  have heven_degree : (binomialPerturbationFamily n a).natDegree = n := by
-    have htop : n ≤ (binomialPerturbationFamily n a).natDegree :=
-      le_natDegree_of_ne_zero (by
-        rw [binomialPerturbationFamily_coeff_top]
-        norm_num)
-    rcases hinterl.natDegree_eq_or_eq_succ with hsame | hsucc
-    · rw [hsame, hodd_degree] at htop
-      lia
-    · rw [hsucc, hodd_degree]
-      lia
-  have hstable := binomialPerturbationFamily_stable ha
-  have hodd_nonneg := hasNonnegCoeffs_left_of_oddEvenPolynomial hstable.hasNonnegCoeffs
-  have heven_nonneg := hasNonnegCoeffs_right_of_oddEvenPolynomial hstable.hasNonnegCoeffs
-  have hodd_pos := hodd_nonneg.pos_leadingCoeff hinterl.1.1
-  have heven_pos := heven_nonneg.pos_leadingCoeff hinterl.2.1.1
-  have hshape : (binomialPerturbationFamily n a).natDegree =
-      (oddBinomialSection n).natDegree + 1 := by
-    rw [heven_degree, hodd_degree]
     lia
+  have htop : n ≤ (binomialPerturbationFamily n a).natDegree :=
+    le_natDegree_of_ne_zero (by
+      rw [binomialPerturbationFamily_coeff_top]
+      norm_num)
+  have hnn := (binomialPerturbationFamily_stable ha).hasNonnegCoeffs
+  have hodd_nonneg := hasNonnegCoeffs_left_of_oddEvenPolynomial hnn
   have hstrict :=
     oddEvenPolynomial_binomialPerturbationFamily_strictlyStable hn ha hexception
-  obtain ⟨hodd_simple, heven_simple⟩ :=
-    hstrict.hasSimpleRoots_parts_of_evenShape hodd_pos heven_pos hshape
+  obtain ⟨hodd_simple, heven_simple⟩ := hstrict.hasSimpleRoots_parts_of_evenShape
+    (hodd_nonneg.pos_leadingCoeff hinterl.1.1)
+    ((hasNonnegCoeffs_right_of_oddEvenPolynomial hnn).pos_leadingCoeff hinterl.2.1.1)
+    (by rcases hinterl.natDegree_eq_or_eq_succ with h | h <;> lia)
   exact ⟨hodd_simple, heven_simple,
     fun r ↦ hstrict.noCommonRoot_parts_of_hasNonnegCoeffs
       hinterl.1.1 hodd_nonneg r⟩

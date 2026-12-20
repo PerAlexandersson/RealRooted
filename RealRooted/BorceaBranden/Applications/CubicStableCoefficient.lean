@@ -191,42 +191,22 @@ private theorem coeff_joukowskiPolynomial (n : ℕ) (B : ℝ[X]) :
     (MvPolynomial.uniqueAlgEquiv ℝ Unit)
         ((MvPolynomial.optionEquivLeft ℝ Unit (joukowskiPolynomial n B)).coeff n) =
       C ((-1 : ℝ) ^ n) * (binomialSquareTransform n B).comp (-(X ^ 2)) := by
-  let E : MvPolynomial (Option Unit) ℝ →+* Polynomial ℝ[X] :=
-    (Polynomial.mapRingHom (MvPolynomial.uniqueAlgEquiv ℝ Unit).toRingHom).comp
-      (MvPolynomial.optionEquivLeft ℝ Unit).toRingHom
-  have hcoeff : (E (joukowskiPolynomial n B)).coeff n =
-      (MvPolynomial.uniqueAlgEquiv ℝ Unit)
-        ((MvPolynomial.optionEquivLeft ℝ Unit (joukowskiPolynomial n B)).coeff n) := by
-    exact Polynomial.coeff_map _ _
-  rw [← hcoeff]
-  have hE : E (joukowskiPolynomial n B) =
+  have hE : (MvPolynomial.optionEquivLeft ℝ Unit (joukowskiPolynomial n B)).map
+      (MvPolynomial.uniqueAlgEquiv ℝ Unit).toRingHom =
       ∑ j ∈ range (n / 2 + 1),
         C (C ((-1) ^ j * B.coeff j)) * (C X * X) ^ (2 * j) *
           ((C X + X) * (C X * X - 1)) ^ (n - 2 * j) := by
-    simp [E, joukowskiPolynomial]
+    simp [joukowskiPolynomial, Polynomial.map_sum]
+  refine (Polynomial.coeff_map (f := (MvPolynomial.uniqueAlgEquiv ℝ Unit).toRingHom)
+    n).symm.trans ?_
   rw [hE, finsetSum_coeff, binomialSquareTransform, Polynomial.sum_comp, Finset.mul_sum]
-  apply sum_congr rfl
-  intro j hj
-  have hjn : 2 * j ≤ n := by simp only [mem_range] at hj; lia
-  have hterm : C (C ((-1 : ℝ) ^ j * B.coeff j)) * (C X * X) ^ (2 * j) *
-      ((C X + X) * (C X * X - 1)) ^ (n - 2 * j) =
-      C (C ((-1 : ℝ) ^ j * B.coeff j) * X ^ (2 * j)) *
-        (X ^ (2 * j) * ((C X + X) * (C X * X - 1)) ^ (n - 2 * j)) := by
-    simp only [mul_pow, map_mul, map_pow]
-    ring
-  rw [hterm, coeff_C_mul, coeff_X_pow_mul', ite_eq_left hjn, coeff_binomial_product]
-  have hsign : (-1 : ℝ) ^ (n - 2 * j) = (-1) ^ n := by
-    calc
-      _ = (-1 : ℝ) ^ (n - 2 * j) * (-1) ^ (2 * j) := by
-        rw [pow_mul, neg_one_sq, one_pow, mul_one]
-      _ = _ := by rw [← pow_add, Nat.sub_add_cancel hjn]
-  rw [hsign]
-  have hpow : (-(X ^ 2) : ℝ[X]) ^ j = C ((-1 : ℝ) ^ j) * X ^ (2 * j) := by
-    simp only [map_pow, map_neg, map_one]
-    rw [neg_pow, pow_mul]
-  simp only [mul_comp, C_comp, pow_comp, X_comp]
-  rw [hpow]
-  simp only [map_mul]
+  refine sum_congr rfl fun j hj ↦ ?_
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (by simp only [mem_range] at hj; lia : 2 * j ≤ n)
+  rw [Nat.add_sub_cancel_left, mul_pow, mul_assoc, mul_assoc, ← C_pow, coeff_C_mul, coeff_C_mul,
+    coeff_X_pow_mul', ite_eq_left (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
+    coeff_binomial_product]
+  rw [pow_add, pow_mul (-1 : ℝ) 2 j, neg_one_sq, one_pow, one_mul]
+  simp only [mul_comp, C_comp, pow_comp, X_comp, map_mul, map_pow, map_neg, map_one]
   ring
 
 private theorem splits_extracted_coefficient {P : MvPolynomial (Option Unit) ℝ}

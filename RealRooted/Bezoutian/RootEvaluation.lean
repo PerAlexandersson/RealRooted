@@ -40,32 +40,14 @@ lemma bezoutMatrix.mulVec_vandermonde_eq_zero_of_common_root
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
     simp only [bezoutMatrix, Polynomial.bezoutMatrix]
     ring
-  have h_roots_ne (t : ℝ) (htr : t ≠ r) : P.eval t = 0 := by
-    have : (t - r) * ∑ i : Fin n, ∑ j : Fin n,
-        bezoutEntry p q i.val j.val * t ^ i.val * r ^ j.val =
-        p.eval t * q.eval r - p.eval r * q.eval t :=
-      bezoutEntry.bilinear_mul_sub p q t r hp hq
-    rw [← h_P_eval t, h_pr, h_qr, mul_zero, zero_mul, sub_zero] at this
-    exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr htr)
   have h_P_zero : P = 0 := by
-    apply Polynomial.eq_zero_of_infinite_isRoot
-    exact (Set.finite_singleton r).infinite_compl.mono fun t ht ↦
-      h_roots_ne t (by simpa using ht)
-  have h_c_zero (i : Fin n) : c i = 0 := by
-    have : P.coeff (i : ℕ) = c i := by
-      rw [hP, Polynomial.finsetSum_coeff, Finset.sum_eq_single i]
-      · simp
-      · intro j _ hj
-        rw [coeff_C_mul, coeff_X_pow]
-        split_ifs with heq
-        · exfalso
-          exact hj (Fin.ext heq.symm)
-        · exact mul_zero _
-      · exact fun hi_univ => (hi_univ (Finset.mem_univ i)).elim
-    rw [← this, h_P_zero, coeff_zero]
+    refine eq_zero_of_infinite_isRoot _ ((Set.finite_singleton r).infinite_compl.mono fun t ht ↦ ?_)
+    have := bezoutEntry.bilinear_mul_sub p q t r hp hq
+    rw [← h_P_eval t, h_pr, h_qr, mul_zero, zero_mul, sub_zero] at this
+    exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr (by simpa using ht))
   funext i
-  simp only [mulVec, dotProduct]
-  simp_all
+  have := congrArg (fun f ↦ f.coeff i) h_P_zero
+  simpa [hP, finsetSum_coeff, coeff_X_pow, Fin.val_inj, mulVec, dotProduct] using this
 
 lemma bezoutMatrix.det_eq_zero_of_common_root
     {p q : ℝ[X]} {n : ℕ} {r : ℝ} (hn : n ≠ 0)

@@ -76,40 +76,27 @@ lemma abs_nextCoeff_le_of_splits
       p.leadingCoeff * p.roots.card *
         (‖z‖ + ‖(Polynomial.aeval z) p‖ /
           (p.leadingCoeff * |z.im| ^ (p.roots.card - 1))) := by
-  have h_vieta : p.nextCoeff = -p.leadingCoeff * Multiset.sum p.roots :=
-    hp.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  have h_escape_bound :
-      ∀ r ∈ p.roots,
-        ‖(r : ℂ)‖ ≤
-          ‖z‖ + ‖(Polynomial.aeval z) p‖ /
-            (p.leadingCoeff * |z.im| ^ (p.roots.card - 1)) := by
+  have h_esc : ∀ r ∈ p.roots, |r| ≤ ‖z‖ + ‖(Polynomial.aeval z) p‖ /
+      (p.leadingCoeff * |z.im| ^ (p.roots.card - 1)) := by
     intro r hr
-    have h_escape_bound :
-        ‖(z - (r : ℂ))‖ ≤
-          ‖(Polynomial.aeval z) p‖ /
-            (p.leadingCoeff * |z.im| ^ (p.roots.card - 1)) := by
-      have := leadingCoeff_mul_pow_im_mul_norm_sub_le_norm_aeval hp hz hr
-      rw [le_div_iff₀] <;> first
-      | positivity
-      | rw [abs_of_pos hlc] at this
-        linarith
-    have := norm_sub_le (z : ℂ) (z - r)
-    norm_num at *
+    have h := leadingCoeff_mul_pow_im_mul_norm_sub_le_norm_aeval hp hz hr
+    have h' := norm_sub_le z (z - r)
+    rw [abs_of_pos hlc] at h
+    rw [sub_sub_cancel, Complex.norm_real, Real.norm_eq_abs] at h'
+    have : ‖z - (r : ℂ)‖ ≤ ‖(Polynomial.aeval z) p‖ /
+        (p.leadingCoeff * |z.im| ^ (p.roots.card - 1)) := by
+      rw [le_div_iff₀ (by positivity)]
+      linarith
     linarith
-  have h_sum_escape_bound :
-      ‖p.roots.sum‖ ≤
-        p.roots.card *
-          (‖z‖ + ‖(Polynomial.aeval z) p‖ /
-            (p.leadingCoeff * |z.im| ^ (p.roots.card - 1))) := by
-    calc
-      _ ≤ (p.roots.map fun r : ℝ => ‖r‖).sum := norm_multiset_sum_le _
-      _ ≤ _ := by
-        simpa only [Multiset.card_map, nsmul_eq_mul] using
-          Multiset.sum_le_card_nsmul (p.roots.map fun r : ℝ => ‖r‖) _
-            (fun _ hx => by
-              obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
-              simpa using h_escape_bound r hr)
-  simp_all [mul_assoc, abs_mul, abs_neg, abs_of_pos hlc]
+  rw [hp.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff, abs_mul, abs_neg, abs_of_pos hlc, mul_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ hlc.le
+  calc |p.roots.sum| ≤ (p.roots.map (|·|)).sum := Multiset.abs_sum_le_sum_abs
+    _ ≤ _ := by
+      simpa only [Multiset.card_map, nsmul_eq_mul] using
+        Multiset.sum_le_card_nsmul (p.roots.map (|·|)) _
+          (fun _ hx => by
+            obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
+            exact h_esc r hr)
 
 /-- Single-member escaping-root inequality.  Given a *single* real-rooted
 member `f + C μ * g` (`μ > 0`) of the succ-degree family, the next coefficient

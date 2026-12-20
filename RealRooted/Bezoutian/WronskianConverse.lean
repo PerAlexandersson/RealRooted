@@ -424,37 +424,25 @@ lemma StrictInterlSameDegree.of_wronskian_pos {n : ℕ}
   rcases n with (_ | n)
   · rw [eq_C_of_natDegree_eq_zero hp_deg, eq_C_of_natDegree_eq_zero hq_deg] at hW ⊢
     simp_all
-  · have h_real_roots := Polynomial.roots_nodup_of_wronskian_pos hW
-    obtain ⟨s, hs_mono, hs_roots⟩ :
-      ∃ s : Fin (n + 1) → ℝ, StrictMono s ∧ ∀ k, p.IsRoot (s k) :=
+  · have hp0 : p ≠ 0 := leadingCoeff_ne_zero.mp hp_pos.ne'
+    have hq0 : q ≠ 0 := leadingCoeff_ne_zero.mp hq_pos.ne'
+    have h_real_roots := Polynomial.roots_nodup_of_wronskian_pos hW
+    obtain ⟨s, hs_mono, hs_roots⟩ :=
       Polynomial.exists_strictMono_roots hp_splits hp_deg h_real_roots.1
-    obtain ⟨r, hr_mono, hr_roots⟩ :
-      ∃ r : Fin (n + 1) → ℝ, StrictMono r ∧ ∀ k, q.IsRoot (r k) :=
+    obtain ⟨r, hr_mono, hr_roots⟩ :=
       Polynomial.exists_strictMono_roots hq_splits hq_deg h_real_roots.2
-    have hs_surj : ∀ x ∈ p.roots, ∃ k, s k = x :=
-      fun x hx ↦ exists_index_eq_of_mem_roots s hs_mono hs_roots
-        (leadingCoeff_ne_zero.mp hp_pos.ne') hp_deg.le x hx
-    have hr_surj : ∀ x ∈ q.roots, ∃ k, r k = x :=
-      fun x hx ↦ exists_index_eq_of_mem_roots r hr_mono hr_roots
-        (leadingCoeff_ne_zero.mp hq_pos.ne') hq_deg.le x hx
-    have h_inter := Polynomial.exists_root_between_roots_of_wronskian_pos
-      hp_pos hq_pos hp_deg hq_deg hW
-      r hr_mono hr_roots
-    have h_inter' := StrictMono.fin_interlacing_of_root_between s r hs_mono ?_ ?_
-    · exact StrictInterlSameDegree.of_fin_interlacing s r hs_mono hr_mono
-        h_inter'.1 h_inter'.2 p q (leadingCoeff_ne_zero.mp hp_pos.ne')
-        (leadingCoeff_ne_zero.mp hq_pos.ne') hp_splits hq_splits hp_deg hq_deg
-        h_real_roots.1 h_real_roots.2 hs_surj hr_surj
-    · obtain ⟨x, hx₁, hx₂⟩ := h_inter.1
-      have hx_mem : x ∈ p.roots :=
-        mem_roots'.mpr ⟨leadingCoeff_ne_zero.mp hp_pos.ne', hx₁⟩
-      obtain ⟨k, rfl⟩ := hs_surj x hx_mem
-      exact lt_of_le_of_lt (hs_mono.monotone (Nat.zero_le _)) hx₂
-    · intro k
-      obtain ⟨x, hx_root, hx_between⟩ := h_inter.2 k
-      have hx_mem : x ∈ p.roots :=
-        mem_roots'.mpr ⟨leadingCoeff_ne_zero.mp hp_pos.ne', hx_root⟩
-      grind
+    have hs_surj := exists_index_eq_of_mem_roots s hs_mono hs_roots hp0 hp_deg.le
+    obtain ⟨⟨x, hx, hxr⟩, h_btw⟩ := Polynomial.exists_root_between_roots_of_wronskian_pos
+      hp_pos hq_pos hp_deg hq_deg hW r hr_mono hr_roots
+    obtain ⟨k, rfl⟩ := hs_surj x (mem_roots'.mpr ⟨hp0, hx⟩)
+    have h_inter := StrictMono.fin_interlacing_of_root_between s r hs_mono
+      (lt_of_le_of_lt (hs_mono.monotone (Nat.zero_le _)) hxr) fun i ↦ by
+        obtain ⟨y, hy, h1, h2⟩ := h_btw i
+        obtain ⟨j, rfl⟩ := hs_surj y (mem_roots'.mpr ⟨hp0, hy⟩)
+        exact ⟨j, h1, h2⟩
+    exact StrictInterlSameDegree.of_fin_interlacing s r hs_mono hr_mono h_inter.1 h_inter.2
+      p q hp0 hq0 hp_splits hq_splits hp_deg hq_deg h_real_roots.1 h_real_roots.2 hs_surj
+      (exists_index_eq_of_mem_roots r hr_mono hr_roots hq0 hq_deg.le)
 
 lemma strictMono_of_lt_and_lt {n : ℕ} {α : Type*} [LinearOrder α]
     (u : Fin (n + 1) → α) (s : Fin n → α)
