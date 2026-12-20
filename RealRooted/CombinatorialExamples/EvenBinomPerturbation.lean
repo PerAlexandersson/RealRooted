@@ -136,33 +136,18 @@ theorem evenBinomPolyReal_add_natDegree_and_coeff_pos
     (C alpha * BigDescents.evenBinomPolyReal (2 * d) + h).natDegree = d ∧
       ∀ k ≤ d,
         0 < (C alpha * BigDescents.evenBinomPolyReal (2 * d) + h).coeff k := by
-  let p := C alpha * BigDescents.evenBinomPolyReal (2 * d) + h
-  have hpcoeff : ∀ k ≤ d, 0 < p.coeff k := by
+  have hpcoeff : ∀ k ≤ d, 0 < (C alpha * BigDescents.evenBinomPolyReal (2 * d) + h).coeff k := by
     intro k hk
-    have hchoose := choose_le_even_choose hk
-    have hchoosePos := Nat.choose_pos hk
-    have hbound := abs_le.mp (hcoeff k hk)
-    simp only [p, coeff_add, coeff_C_mul, BigDescents.coeff_evenBinomPolyReal]
-    have hchooseR :
-        (d.choose k : ℝ) ≤ ((2 * d).choose (2 * k) : ℝ) := by
-      exact_mod_cast hchoose
-    have hchoosePosR : (0 : ℝ) < d.choose k := by exact_mod_cast hchoosePos
-    have hmain :
-        alpha * (d.choose k : ℝ) ≤ alpha * ((2 * d).choose (2 * k) : ℝ) :=
-      mul_le_mul_of_nonneg_left hchooseR halpha.le
-    have hgap : 0 < (alpha - M) * (d.choose k : ℝ) :=
-      mul_pos (sub_pos.mpr hMalpha) hchoosePosR
-    nlinarith
-  have hpdegree_le : p.natDegree ≤ d := by
-    apply (natDegree_add_le _ _).trans
-    apply max_le
-    · calc
-        (C alpha * BigDescents.evenBinomPolyReal (2 * d)).natDegree ≤
-            (C alpha).natDegree +
-              (BigDescents.evenBinomPolyReal (2 * d)).natDegree := natDegree_mul_le
-        _ ≤ d := by simp [BigDescents.evenBinomPolyReal_natDegree]
-    · exact hdegree
-  refine ⟨natDegree_eq_of_le_of_coeff_ne_zero hpdegree_le (hpcoeff d le_rfl).ne', hpcoeff⟩
+    have h1 : (d.choose k : ℝ) ≤ (2 * d).choose (2 * k) := by
+      exact_mod_cast choose_le_even_choose hk
+    have h2 : (0 : ℝ) < d.choose k := by exact_mod_cast Nat.choose_pos hk
+    simp only [coeff_add, coeff_C_mul, BigDescents.coeff_evenBinomPolyReal]
+    nlinarith [abs_le.mp (hcoeff k hk), mul_pos (sub_pos.mpr hMalpha) h2,
+      mul_le_mul_of_nonneg_left h1 halpha.le]
+  exact ⟨natDegree_eq_of_le_of_coeff_ne_zero (natDegree_add_le_of_degree_le
+    ((natDegree_C_mul_le _ _).trans
+      ((BigDescents.evenBinomPolyReal_natDegree _).trans_le (by lia))) hdegree)
+    (hpcoeff d le_rfl).ne', hpcoeff⟩
 
 /-- The points `-tan²(kπ/(2d))` strictly decrease as `k` runs from `0` to `d - 1`. -/
 theorem neg_tan_sq_grid_strictAnti (d : ℕ) (hd : 0 < d) :

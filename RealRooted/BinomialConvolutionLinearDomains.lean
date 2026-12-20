@@ -64,29 +64,18 @@ theorem forall_splits_linear_iff {θ B D : ℝ} (hθ : 0 < θ) (hB : B ≠ 0) (J
   have hnec := source_subset_of_forall_splits (J := J) (A := 0) (B := B) (D := D) hθ le_rfl
   simp only [map_zero, zero_mul, zero_add, sub_zero, mul_zero] at hnec
   refine ⟨hnec, fun h p hp => ?_⟩
-  let a := B / θ
-  let r := -D / B
-  have ha : a ≠ 0 := div_ne_zero hB hθ.ne'
-  have hθa : θ * a = B := by dsimp [a]; field_simp
-  have hBr : B * r + D = 0 := by dsimp [r]; field_simp; ring
+  obtain ⟨a, ha, hθa⟩ : ∃ a : ℝ, a ≠ 0 ∧ θ * a = B :=
+    ⟨B / θ, div_ne_zero hB hθ.ne', by field_simp⟩
+  obtain ⟨r, hBr⟩ : ∃ r : ℝ, B * r + D = 0 := ⟨-D / B, by field_simp; ring⟩
   have hw : C (θ * a) * (X - C r) = C B * X + C D := by
-    rw [hθa, mul_sub, ← C_mul]
-    have hr : B * r = -D := by linarith
-    rw [hr, map_neg]
+    rw [hθa, mul_sub, ← C_mul, show B * r = -D by linarith, C_neg]
     ring
-  have hq := hp.comp_C_mul_X_add_C r ha
-  have hq' : IsRealRootedIn (Iic (1 / 4)) (p.comp (C a * X + C r)) := by
-    apply hq.mono
-    intro u hu
-    have hbound := h hu
-    change 4 * θ * (B * (a * u + r) + D) ≤ B ^ 2 at hbound
-    have he : 4 * θ * (B * (a * u + r) + D) = 4 * B ^ 2 * u := by
-      calc
-        _ = 4 * θ * (B * a * u + (B * r + D)) := by ring
-        _ = _ := by rw [hBr]; linear_combination 4 * B * u * hθa
-    rw [he] at hbound
-    change u ≤ 1 / 4
-    nlinarith [sq_pos_of_ne_zero hB]
+  have hq' : IsRealRootedIn (Iic (1 / 4)) (p.comp (C a * X + C r)) :=
+    (hp.comp_C_mul_X_add_C r ha).mono fun u hu ↦ by
+      have he : 4 * θ * (B * (a * u + r) + D) = 4 * B ^ 2 * u := by
+        linear_combination 4 * B * u * hθa + 4 * θ * hBr
+      have hbound : 4 * θ * (B * (a * u + r) + D) ≤ B ^ 2 := h hu
+      exact mem_Iic.2 (by nlinarith [sq_pos_of_ne_zero hB])
   have hs := (forall_splits_basisTransform_touchard_iff (Iic (1 / 4))).mpr
     (subset_refl _) _ hq'
   rw [← comp_affine_eq_touchard hθ.ne' a r p, hw] at hs

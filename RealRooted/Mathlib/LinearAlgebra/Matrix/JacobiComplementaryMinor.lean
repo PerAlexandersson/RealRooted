@@ -91,40 +91,25 @@ private def initSeg (N k : ℕ) : Finset (Fin N) := univ.filter (fun z => z.val 
 private lemma card_initSeg {k : ℕ} (hk : k ≤ N) : (initSeg N k).card = k := by
   simp [initSeg, Fin.card_filter_val_lt, hk]
 
-private lemma exists_down_move {s : Finset (Fin N)} {k : ℕ} (h : s.card = k) (hk : k ≤ N)
+private theorem exists_down_move {s : Finset (Fin N)} {k : ℕ} (h : s.card = k) (hk : k ≤ N)
     (hne : s ≠ initSeg N k) :
     ∃ y ∈ s, 0 < y.val ∧ ∀ x : Fin N, x.val + 1 = y.val → x ∉ s := by
-  obtain ⟨x, hx0, hxs⟩ : ∃ x ∈ initSeg N k, x ∉ s := by
-    by_contra hc
-    push Not at hc
-    exact hne (Finset.eq_of_subset_of_card_le hc (by rw [h, card_initSeg hk])).symm
+  have hc := card_initSeg hk
+  obtain ⟨x, hx0, hxs⟩ := Finset.not_subset.1 fun hs =>
+    hne (Finset.eq_of_subset_of_card_le hs (by rw [h, hc])).symm
+  obtain ⟨w, hws, hw⟩ := Finset.not_subset.1 fun hs =>
+    hne (Finset.eq_of_subset_of_card_le hs (by rw [h, hc]))
   have hxk : x.val < k := by simpa [initSeg] using hx0
-  have hT : (s.filter (fun z => x < z)).Nonempty := by
-    by_contra hc
-    rw [Finset.not_nonempty_iff_eq_empty, Finset.filter_eq_empty_iff] at hc
-    have hsub : s ⊆ Finset.Iio x := by
-      intro z hz
-      have := hc hz
-      simp only [Finset.mem_Iio]
-      grind
-    have := Finset.card_le_card hsub
-    rw [Fin.card_Iio, h] at this
+  have hwk : ¬ w.val < k := by simpa [initSeg] using hw
+  obtain ⟨y, hy, hmin⟩ := Finset.exists_min_image (s.filter (fun z => x < z))
+    (fun z : Fin N => z.val) ⟨w, Finset.mem_filter.2 ⟨hws, Fin.lt_def.2 (by lia)⟩⟩
+  rw [Finset.mem_filter, Fin.lt_def] at hy
+  refine ⟨y, hy.1, by lia, fun z hz hzs => ?_⟩
+  by_cases hxz : x = z
+  · exact hxs (hxz ▸ hzs)
+  · have := Fin.val_ne_of_ne hxz
+    have := hmin z (Finset.mem_filter.2 ⟨hzs, Fin.lt_def.2 (by lia)⟩)
     lia
-  set y := (s.filter (fun z => x < z)).min' hT with hy
-  have hymem := (s.filter (fun z => x < z)).min'_mem hT
-  rw [← hy, Finset.mem_filter] at hymem
-  refine ⟨y, hymem.1, ?_, ?_⟩
-  · rw [Fin.lt_def] at hymem; lia
-  · intro z hz hzs
-    have hxz : x ≤ z := by
-      have := hymem.2
-      rw [Fin.lt_def] at this
-      rw [Fin.le_def]
-      lia
-    rcases hxz.lt_or_eq with h1 | h1
-    · have := (s.filter (fun z => x < z)).min'_le z (Finset.mem_filter.2 ⟨hzs, h1⟩)
-      rw [← hy, Fin.le_def] at this; lia
-    · subst h1; exact hxs hzs
 
 private lemma sign_sortEquiv_init {k : ℕ} (hk : k ≤ N) :
     ∀ (s : Finset (Fin N)) (h : s.card = k),

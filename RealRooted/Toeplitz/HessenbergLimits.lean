@@ -130,32 +130,22 @@ theorem exists_analyticAt_hessenberg_root (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
       ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t := by
   have hwn := root_ne_zero Q hQ hw
   let f (z : ℂ) := Q.eval z / z
-  have hf : AnalyticAt ℂ f w := by
-    have he : AnalyticAt ℂ (fun z => Q.eval z) w :=
-      (AnalyticOnNhd.eval_polynomial Q) w (Set.mem_univ _)
-    exact he.div analyticAt_id hwn
+  have hf : AnalyticAt ℂ f w :=
+    ((AnalyticOnNhd.eval_polynomial Q) w (Set.mem_univ _)).div analyticAt_id hwn
   have hft : f w = t₀ := by simp only [f, hw, mul_div_cancel_right₀ _ hwn]
-  have hfder : deriv f w = (Q.derivative.eval w * w - Q.eval w) / w ^ 2 := by
-    simpa only [f, id_eq, mul_one] using
-      ((Q.hasDerivAt w).fun_div (hasDerivAt_id w) hwn).deriv
+  subst hft
   have hfne : deriv f w ≠ 0 := by
-    rw [hfder]
-    apply div_ne_zero _ (pow_ne_zero _ hwn)
-    rw [hw, ← sub_mul]
-    exact mul_ne_zero (by simpa only [derivative_denominator] using hd) hwn
+    rw [show deriv f w = (Q.derivative.eval w * w - Q.eval w) / w ^ 2 by
+      simpa only [f, id_eq, mul_one] using ((Q.hasDerivAt w).fun_div (hasDerivAt_id w) hwn).deriv,
+      hw, ← sub_mul]
+    exact div_ne_zero (mul_ne_zero (by simpa only [derivative_denominator] using hd) hwn)
+      (pow_ne_zero _ hwn)
   let u := hf.hasStrictDerivAt.localInverse f (deriv f w) w hfne
-  have hu : AnalyticAt ℂ u t₀ := by
-    rw [← hft]
-    exact hf.analyticAt_localInverse hfne
-  have hu0 : u t₀ = w := by
-    rw [← hft]
-    exact mem_of_mem_nhds (hf.hasStrictDerivAt.eventually_left_inverse hfne)
+  have hu0 : u (f w) = w := mem_of_mem_nhds (hf.hasStrictDerivAt.eventually_left_inverse hfne)
+  have hu : AnalyticAt ℂ u (f w) := hf.analyticAt_localInverse hfne
   refine ⟨u, hu, hu0, ?_⟩
-  have he : ∀ᶠ t in 𝓝 t₀, f (u t) = t := by
-    rw [← hft]
-    exact hf.hasStrictDerivAt.eventually_right_inverse hfne
-  have hn : ∀ᶠ t in 𝓝 t₀, u t ≠ 0 := hu.continuousAt.eventually_ne (by simpa only [hu0] using hwn)
-  filter_upwards [he, hn] with t ht htn
+  filter_upwards [hf.hasStrictDerivAt.eventually_right_inverse hfne,
+    hu.continuousAt.eventually_ne (by simpa only [hu0] using hwn)] with t ht htn
   exact (div_eq_iff htn).mp ht
 
 /-- A complete list of distinct inverse roots at one parameter extends to a complete analytic
