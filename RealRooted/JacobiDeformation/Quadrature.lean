@@ -285,33 +285,19 @@ theorem quasiJacobiEta_pos_of_roots
     (hroot : ∀ i, (quasiJacobiPolynomial q α β τ).IsRoot (x i))
     (i : Fin q) :
     0 < quasiJacobiEta q α β τ x i := by
-  let d := (quasiJacobiPolynomial q α β τ).derivative.eval (x i)
-  let p := (shiftedJacobiMonic (q - 1) α β).eval (x i)
-  let w := Lagrange.quadratureWeight
-    (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i
-  have hw : 0 < w := shiftedJacobi_quadratureWeight_pos_of_roots
-    hq hα hβ x hx hroot i
-  have hpmono :=
-    (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).isMonicOfDegree (q - 1)
-  have hnorm := shiftedJacobiMomentPairingBilinForm_posDef hα hβ
-    (shiftedJacobiMonic (q - 1) α β) hpmono.monic.ne_zero
-  have hnormpos :
-      0 < shiftedJacobiInner α β (shiftedJacobiMonic (q - 1) α β)
-        (shiftedJacobiMonic (q - 1) α β) := by
-    simpa only [LinearMap.BilinMap.toQuadraticMap_apply,
-      Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using hnorm
+  have hw := shiftedJacobi_quadratureWeight_pos_of_roots hq hα hβ x hx hroot i
+  have hp := shiftedJacobiMonic_eval_prev_ne_zero_of_roots hq hα hβ x hx hroot i
   have hid := shiftedJacobi_derivative_mul_quadratureWeight_mul_eval_prev
     hq hα hβ x hx hroot i
-  have hdpw : 0 < (d * p) * w := by
-    rw [mul_assoc, mul_comm p w, ← mul_assoc]
-    rwa [hid]
-  have hdp : 0 < d * p := by
-    rcases (mul_pos_iff.mp hdpw) with h | h
-    · exact h.1
-    · exact (not_lt_of_ge hw.le h.2).elim
-  change 0 < d / p
-  rcases (mul_pos_iff.mp hdp) with h | h
-  · exact div_pos h.1 h.2
-  · exact div_pos_of_neg_of_neg h.1 h.2
+  have hnorm := shiftedJacobiMomentPairingBilinForm_posDef hα hβ
+    (shiftedJacobiMonic (q - 1) α β)
+    ((shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).isMonicOfDegree
+      (q - 1)).monic.ne_zero
+  have hdp := (mul_pos_iff_of_pos_right hw).mp (show 0 < _ * _ * _ by
+    rw [mul_right_comm, hid]
+    simpa only [LinearMap.BilinMap.toQuadraticMap_apply,
+      Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using hnorm)
+  rw [quasiJacobiEta, ← mul_div_mul_right _ _ hp, ← sq]
+  exact div_pos hdp (by positivity)
 
 end RealRooted.JacobiDeformation

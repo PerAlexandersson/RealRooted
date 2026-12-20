@@ -37,28 +37,17 @@ private theorem reflectionInterlacing_pair_of_relations
     IsReflectionInterlacingSeq n [p, q] := by
   have hpref_pf := RealRooted.IsPFPolynomial.reciprocalShift hp hpdeg
   have hqref_pf := RealRooted.IsPFPolynomial.reciprocalShift hq hqdeg
-  refine ⟨by simp [hpdeg, hqdeg], ?_⟩
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    simpa [reflectionClosure] using
-      And.intro (And.intro hpq <| And.intro hpqref hpref) <|
-        And.intro (And.intro hqref hqpref) hqrefpref
-  · intro r hr
-    simp only [reflectionClosure, List.mem_append, List.mem_cons,
-      List.mem_reverse, List.mem_map, List.not_mem_nil, or_false] at hr
-    rcases hr with (rfl | rfl) | ⟨s, rfl | rfl, rfl⟩
-    · exact hp.hasNonnegCoeffs
-    · exact hq.hasNonnegCoeffs
-    · exact hpref_pf.hasNonnegCoeffs
-    · exact hqref_pf.hasNonnegCoeffs
-  · intro r hr hrzero
-    simp only [reflectionClosure, List.mem_append, List.mem_cons,
-      List.mem_reverse, List.mem_map, List.not_mem_nil, or_false] at hr
-    rcases hr with (rfl | rfl) | ⟨s, rfl | rfl, rfl⟩
-    · exact hp.ne_zero_and_splits hrzero
-    · exact hq.ne_zero_and_splits hrzero
-    · exact hpref_pf.ne_zero_and_splits hrzero
-    · exact hqref_pf.ne_zero_and_splits hrzero
+  have hall : ∀ r ∈ reflectionClosure n [p, q], IsPFPolynomial r := by
+    intro r hr
+    simp only [reflectionClosure, List.mem_append, List.mem_cons, List.mem_reverse,
+      List.mem_map, List.not_mem_nil, or_false] at hr
+    rcases hr with (rfl | rfl) | ⟨s, rfl | rfl, rfl⟩ <;> assumption
+  refine ⟨by simp [hpdeg, hqdeg], ⟨⟨?_, fun r hr => (hall r hr).hasNonnegCoeffs⟩,
+    fun r hr h0 => (hall r hr).ne_zero_and_splits h0⟩⟩
+  rw [isInterlacingSeq0_iff_pairwise]
+  simpa [reflectionClosure] using
+    And.intro (And.intro hpq <| And.intro hpqref hpref) <|
+      And.intro (And.intro hqref hqpref) hqrefpref
 
 /-- The resolved row and its reflection have the endpoint relations used by the weight sum. -/
 private theorem resolvedChowRow_endpoint_reflection_relations

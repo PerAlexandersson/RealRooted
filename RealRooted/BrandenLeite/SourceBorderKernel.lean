@@ -120,32 +120,21 @@ theorem regularizedKernelRow_eq
         C (Matrix.strictLowerPart (G * H) i j) *
           regularizedKernelRow G H j := by
   let L := Matrix.strictLowerPart (G * H)
+  have hc (j : Fin (N + 1)) (q : ℕ) :
+      (regularizedKernelRow G H j).coeff q = (L ^ q * G) j 0 := by
+    rw [coeff_regularizedKernelRow]
+    split_ifs with h
+    · rfl
+    · simp [pow_eq_zero_of_le (show N + 1 ≤ q by lia)
+        (Matrix.pow_card_eq_zero_of_strictLower L fun a b hab =>
+          Matrix.strictLowerPart_apply_eq_zero_of_le _ (Fin.mk_le_mk.mpr hab))]
   ext q
   cases q with
-  | zero => simp [coeff_regularizedKernelRow]
+  | zero => simp [hc]
   | succ q =>
-      rw [coeff_regularizedKernelRow]
-      simp only [Polynomial.coeff_add, Polynomial.coeff_C,
-        ite_eq_right (Nat.succ_ne_zero q), zero_add, Polynomial.coeff_X_mul,
-        Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul]
-      by_cases hq : q < N + 1
-      · simp only [coeff_regularizedKernelRow, ite_eq_left hq]
-        have hsum :
-            (∑ j : Fin (N + 1), L i j * (L ^ q * G) j 0) =
-              (L ^ (q + 1) * G) i 0 := by
-          rw [pow_succ', Matrix.mul_assoc, Matrix.mul_apply]
-        rw [show Matrix.strictLowerPart (G * H) = L from rfl, hsum]
-        by_cases hsucc : q + 1 < N + 1
-        · rw [ite_eq_left hsucc]
-        · rw [ite_eq_right hsucc]
-          have hqeq : q + 1 = N + 1 := by lia
-          rw [hqeq, Matrix.pow_card_eq_zero_of_strictLower L]
-          · simp
-          · intro a b hab
-            exact Matrix.strictLowerPart_apply_eq_zero_of_le _
-              (Fin.mk_le_mk.mpr hab)
-      · have hsucc : ¬q + 1 < N + 1 := by lia
-        simp [hsucc, coeff_regularizedKernelRow, hq]
+    simp only [coeff_add, coeff_C, ite_eq_right (Nat.succ_ne_zero q), zero_add, coeff_X_mul,
+      finsetSum_coeff, coeff_C_mul, hc]
+    rw [pow_succ', Matrix.mul_assoc, Matrix.mul_apply]
 
 /-- A lower `G` gives the sharp degree bound for its regularized row. -/
 theorem natDegree_regularizedKernelRow_le_row
