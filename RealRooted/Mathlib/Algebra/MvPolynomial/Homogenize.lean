@@ -214,29 +214,15 @@ theorem optionEquivLeft_ordinaryHomogenization_coeff
     | C r => simp
     | add q r hq hr => simp [hq, hr]
     | mul_X q j hq => simp [hq]
-  simp only [ordinaryHomogenization, map_sum, map_mul, map_pow,
-    optionEquivLeft_X_none]
-  simp_rw [hrename]
+  simp only [ordinaryHomogenization, map_sum, map_mul, map_pow, optionEquivLeft_X_none, hrename]
   rw [← Polynomial.lcoeff_apply, map_sum]
-  simp only [Polynomial.lcoeff_apply]
-  by_cases hi : i ≤ d
-  · rw [ite_eq_left hi, Finset.sum_eq_single (d - i)]
-    · rw [Nat.sub_sub_self hi]
-      simp
-    · intro k hk hki
-      have hk_le : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-      have hne : i ≠ d - k := by
-        intro h
-        apply hki
-        lia
-      simp [hne]
-    · simp
-  · rw [ite_eq_right hi]
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hk_le : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    have hne : i ≠ d - k := by lia
-    simp [hne]
+  simp only [Polynomial.lcoeff_apply, mul_comm _ (Polynomial.C _), Polynomial.coeff_C_mul_X_pow]
+  split_ifs with hi
+  · rw [Finset.sum_eq_single (d - i)]
+    · exact ite_eq_left (by lia)
+    · exact fun k hk hne => ite_eq_right (by have := Finset.mem_range.1 hk; lia)
+    · exact fun h => absurd (Finset.mem_range.2 (by lia)) h
+  · exact Finset.sum_eq_zero fun k hk => ite_eq_right (by have := Finset.mem_range.1 hk; lia)
 
 /-- The constant term in the distinguished variable is the requested top
 homogeneous component of the source. -/

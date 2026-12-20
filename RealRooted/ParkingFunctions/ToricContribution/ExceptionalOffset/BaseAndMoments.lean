@@ -656,35 +656,20 @@ theorem negOnePow_mul_exceptionalEulerInverse_eval_one_pos
     (hγ : (ε : ℝ) + 1 / 2 + m - 1 < γ) :
     0 < (-1 : ℝ) ^ m *
       (exceptionalEulerInverse m ε γ).eval 1 := by
-  rw [exceptionalEulerInverse_eval_one_eq_endpointProduct m ε hm hγ]
-  rw [exceptional_realRisingFactorial_neg_nat_eq_factorial_div m m le_rfl]
-  simp only [Nat.sub_self, Nat.factorial_zero, Nat.cast_one, div_one]
-  have hc : 0 < (ε : ℝ) + 1 / 2 := by positivity
-  have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hγpos : 0 < γ := by linarith
-  have hbase :
-      0 < realRisingFactorial ((ε : ℝ) + 1 / 2) m :=
-    realRisingFactorial_pos m hc
-  have hden : 0 < realRisingFactorial (γ + 1) m :=
-    realRisingFactorial_pos m (by linarith)
-  have hprod :
-      0 < ∏ j ∈ Finset.range m,
-        (γ - ((ε : ℝ) + 1 / 2 + j)) := by
-    apply Finset.prod_pos
-    intro j hj
-    have hjCast : (j : ℝ) + 1 ≤ m := by exact_mod_cast (show j + 1 ≤ m by simpa using hj)
-    linarith
-  have hsignSq : ((-1 : ℝ) ^ m) ^ 2 = 1 :=
-    Parity.neg_one_pow_sq m
-  calc
-    _ = (m.factorial : ℝ) *
-        (∏ j ∈ Finset.range m, (γ - ((ε : ℝ) + 1 / 2 + j))) /
-          (realRisingFactorial ((ε : ℝ) + 1 / 2) m *
-            realRisingFactorial (γ + 1) m) := by
-      field_simp [hbase.ne', hden.ne']
-      rw [hsignSq]
-      ring
-    _ > 0 := by positivity
+  rw [exceptionalEulerInverse_eval_one_eq_endpointProduct m ε hm hγ,
+    exceptional_realRisingFactorial_neg_nat_eq_factorial_div m m le_rfl, Nat.sub_self,
+    Nat.factorial_zero, Nat.cast_one, div_one]
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hbase := realRisingFactorial_pos m (show (0 : ℝ) < ε + 1 / 2 by positivity)
+  have hden := realRisingFactorial_pos m (show (0 : ℝ) < γ + 1 by linarith)
+  have hprod : 0 < ∏ j ∈ Finset.range m, (γ - ((ε : ℝ) + 1 / 2 + j)) :=
+    Finset.prod_pos fun j hj => by
+      have : (j : ℝ) + 1 ≤ m := by exact_mod_cast Finset.mem_range.1 hj
+      linarith
+  convert div_pos (mul_pos (Nat.cast_pos.2 m.factorial_pos) hprod) (mul_pos hbase hden) using 1
+  field_simp [hbase.ne', hden.ne']
+  rw [Parity.neg_one_pow_sq m]
+  ring
 
 theorem exceptionalBaseCoeff_ne_zero_of_le
     (m ε k : ℕ) (hk : k ≤ m) :

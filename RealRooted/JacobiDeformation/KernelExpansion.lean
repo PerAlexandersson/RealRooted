@@ -519,31 +519,18 @@ theorem normalizedJacobi_kernel_term_eq_moment_zero_mul_raw
           (shiftedJacobiMonic j (c - 1) (d - 1)).eval r *
             (shiftedJacobiMonic j (c - 1) (d - 1)).eval z /
           shiftedJacobiMonicNorm j (c - 1) (d - 1) := by
-  let p := shiftedJacobiMonic j (c - 1) (d - 1)
-  let φ := normalizedShiftedJacobi j c d
-  let p0 := p.eval 0
-  let H0 := shiftedJacobiMoment (c - 1) (d - 1) 0
-  have hp : C p0 * φ = p := by
-    simpa only [p0, φ, p] using
-      C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc j
-  have hp0 : p0 ≠ 0 := shiftedJacobiMonic_eval_zero_ne_zero hc hd j
-  have hH0 : H0 ≠ 0 :=
-    (shiftedJacobiMoment_zero_pos (by linarith) (by linarith)).ne'
-  have hnorm : normalizedJacobiNorm c d j ≠ 0 :=
-    (normalizedJacobiNorm_pos hc hd j).ne'
-  have hraw :=
-    shiftedJacobiMonicNorm_eq_moment_zero_mul_eval_zero_sq_mul_normalized
-      hc hd j
-  change shiftedJacobiMonicNorm j (c - 1) (d - 1) =
-    H0 * p0 ^ 2 * normalizedJacobiNorm c d j at hraw
+  have hp := C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc j
+  have hraw := shiftedJacobiMonicNorm_eq_moment_zero_mul_eval_zero_sq_mul_normalized hc hd j
+  set p := shiftedJacobiMonic j (c - 1) (d - 1)
+  set φ := normalizedShiftedJacobi j c d
+  set p0 := p.eval 0
   have heval (x : ℝ) : p.eval x = p0 * φ.eval x := by
     rw [← hp]
     simp
-  change φ.eval r * φ.eval z / normalizedJacobiNorm c d j =
-    H0 * p.eval r * p.eval z /
-      shiftedJacobiMonicNorm j (c - 1) (d - 1)
+  have hp0 : p0 ≠ 0 := shiftedJacobiMonic_eval_zero_ne_zero hc hd j
   rw [heval r, heval z, hraw]
-  field_simp [hp0, hH0, hnorm]
+  field_simp [hp0, (normalizedJacobiNorm_pos hc hd j).ne',
+    (shiftedJacobiMoment_zero_pos (α := c - 1) (β := d - 1) (by linarith) (by linarith)).ne']
 
 /-- The literal value-one finite Jacobi kernel sum equals the raw monic
 finite kernel sum times the zeroth raw moment.  No sign condition on `δ` is

@@ -290,35 +290,24 @@ lemma nonneg_of_ratio (A e r : ℕ → ℝ) (hA0 : A 0 = 1) (hpos : ∀ n, 0 < A
     (hprod : ∀ n, A (n + 1) = ∑ j ∈ Finset.range (n + 1), e (j + 1) * A (n - j)) :
     ∀ n, 0 ≤ e (n + 1) := by
   intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
+  induction n using Nat.strong_induction_on with | _ n ih =>
   rcases n with _ | n
-  · have hfirst : A 1 = e 1 := by simpa [hA0] using hprod 0
-    rw [← hfirst]
-    exact (hpos 1).le
+  · exact (by simpa [hA0] using hprod 0 : A 1 = e 1) ▸ (hpos 1).le
   · have h1 := hprod (n + 1)
-    rw [Finset.sum_range_succ, show n + 1 - (n + 1) = 0 by lia, hA0, mul_one] at h1
+    rw [Finset.sum_range_succ, Nat.sub_self, hA0, mul_one] at h1
     have h2 : A (n + 1 + 1) =
-        r (n + 1) * ∑ j ∈ Finset.range (n + 1), e (j + 1) * A (n - j) := by
-      rw [hrat, hprod n]
-    rw [Finset.sum_congr rfl (fun j hj => by
-      simp only [Finset.mem_range] at hj
-      rw [show n + 1 - j = (n - j) + 1 by lia, hrat])] at h1
-    have he : e (n + 1 + 1) = ∑ j ∈ Finset.range (n + 1),
-        e (j + 1) * A (n - j) * (r (n + 1) - r (n - j)) := by
-      rw [Finset.mul_sum] at h2
-      have : ∑ j ∈ Finset.range (n + 1), e (j + 1) * A (n - j) * (r (n + 1) - r (n - j)) =
-          ∑ j ∈ Finset.range (n + 1), r (n + 1) * (e (j + 1) * A (n - j)) -
-          ∑ j ∈ Finset.range (n + 1), e (j + 1) * (r (n - j) * A (n - j)) := by
-        rw [← Finset.sum_sub_distrib]
-        apply Finset.sum_congr rfl; intro j _; ring
-      rw [this]
-      linarith
-    rw [he]
-    exact Finset.sum_nonneg fun j hj => by
-      simp only [Finset.mem_range] at hj
-      exact mul_nonneg (mul_nonneg (ih j (by lia)) (hpos (n - j)).le)
-        (sub_nonneg.mpr (hmono (by lia)))
+        ∑ j ∈ Finset.range (n + 1), r (n + 1) * (e (j + 1) * A (n - j)) := by
+      rw [hrat, hprod n, Finset.mul_sum]
+    have h3 : ∑ j ∈ Finset.range (n + 1), e (j + 1) * A (n + 1 - j) =
+        ∑ j ∈ Finset.range (n + 1), r (n - j) * (e (j + 1) * A (n - j)) :=
+      Finset.sum_congr rfl fun j hj => by
+        rw [show n + 1 - j = n - j + 1 by have := Finset.mem_range.1 hj; lia, hrat]; ring
+    have : e (n + 1 + 1) = ∑ j ∈ Finset.range (n + 1),
+        (r (n + 1) - r (n - j)) * (e (j + 1) * A (n - j)) := by
+      simp only [sub_mul, Finset.sum_sub_distrib]; linarith
+    rw [this]
+    exact Finset.sum_nonneg fun j hj => mul_nonneg (sub_nonneg.2 (hmono (by lia)))
+      (mul_nonneg (ih j (Finset.mem_range.1 hj)) (hpos _).le)
 
 /-- `e_n = -h_{2n}`. -/
 noncomputable def eh (n : ℕ) : ℝ := -coeff (2 * n) hS

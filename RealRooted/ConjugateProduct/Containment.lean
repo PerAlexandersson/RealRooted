@@ -91,34 +91,21 @@ theorem normSq_disk_pair (u v : ℂ) :
         Complex.normSq (u + v - u * v * conj (u + v)) ≤
           (1 - Complex.normSq (u * v)) ^ 2 ∧
         (0 < 1 - Complex.normSq (u * v) ∨ Complex.normSq (u + v) ≤ 4)) := by
-  have hc : (u * conj v).re ^ 2 + (u * conj v).im ^ 2 =
-      Complex.normSq u * Complex.normSq v := by
-    calc
-      _ = Complex.normSq (u * conj v) := by simp only [Complex.normSq_apply, pow_two]
-      _ = _ := by rw [map_mul, Complex.normSq_conj]
-  have he := disk_pair (Complex.normSq_nonneg u) (Complex.normSq_nonneg v) hc
-  have hsub : Complex.normSq (1 - u * conj v) =
-      1 + Complex.normSq u * Complex.normSq v - 2 * (u * conj v).re := by
-    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.mul_re,
-      Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.one_re, Complex.one_im]
-    ring
-  have hadd : Complex.normSq (u + v) =
-      Complex.normSq u + Complex.normSq v + 2 * (u * conj v).re := by
-    simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.conj_re, Complex.conj_im]
-    ring
-  rw [he, ← hsub, ← hadd, ← map_mul]
-  have hid : (1 - Complex.normSq (u * v)) ^ 2 -
-      Complex.normSq (u + v - u * v * conj (u + v)) =
-      (1 - Complex.normSq u) * (1 - Complex.normSq v) *
-        Complex.normSq (1 - u * conj v) := by
-    simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.sub_re,
-      Complex.sub_im, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
-      Complex.one_re, Complex.one_im]
-    ring
-  constructor <;> rintro ⟨h, hzero, hg⟩
-  · exact ⟨by linarith, by linarith, hg.imp (by intro h; linarith) id⟩
-  · exact ⟨by linarith, by linarith, hg.imp (by intro h; linarith) id⟩
+  have he := disk_pair (Complex.normSq_nonneg u) (Complex.normSq_nonneg v)
+    (c := (u * conj v).re) (d := (u * conj v).im)
+    (by rw [← Complex.normSq_conj v, ← map_mul, Complex.normSq_apply]; ring)
+  have key : Complex.normSq (1 - u * conj v) =
+        1 + Complex.normSq u * Complex.normSq v - 2 * (u * conj v).re ∧
+      Complex.normSq (u + v) = Complex.normSq u + Complex.normSq v + 2 * (u * conj v).re ∧
+      (1 - Complex.normSq (u * v)) ^ 2 - Complex.normSq (u + v - u * v * conj (u + v)) =
+        (1 - Complex.normSq u) * (1 - Complex.normSq v) * Complex.normSq (1 - u * conj v) := by
+    refine ⟨?_, ?_, ?_⟩ <;>
+      simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.sub_re,
+        Complex.sub_im, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+        Complex.one_re, Complex.one_im] <;> ring
+  rw [he, ← key.1, ← key.2.1, ← map_mul]
+  constructor <;> rintro ⟨h, hzero, hg⟩ <;>
+    exact ⟨by linarith, by linarith [key.2.2], hg.imp (fun h => by linarith) id⟩
 
 /-- A nonzero leading coefficient gives two complex roots with their exact Vieta relations. -/
 theorem exists_quadratic_factorization {α β γ : ℂ} (hα : α ≠ 0) :

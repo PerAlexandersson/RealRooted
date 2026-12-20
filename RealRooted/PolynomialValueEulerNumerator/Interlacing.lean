@@ -433,29 +433,17 @@ theorem polynomialValueEulerNumerator_strictInterl_of_rootwiseLE
     (hfg : RootwiseLE f g) :
     StrictInterl (polynomialValueEulerNumerator f)
       (polynomialValueEulerNumerator g) := by
-  have hE := brandenE_strictInterl_of_rootwiseLE
-    hf_monic hg_monic hf_splits hg_splits hf_degree hg_degree hn
-    hf_roots hg_roots hfg
-  have hfE_roots := brandenE_roots_mem_Icc_of_monic
-    hf_monic hf_splits hf_roots
-  have hgE_roots := brandenE_roots_mem_Icc_of_monic
-    hg_monic hg_splits hg_roots
-  have hfE_degree : (brandenE f).natDegree = n := by
-    have h := (brandenE_rootPolynomial_degree_pos f.roots).1
-    rw [show rootPolynomial f.roots = f by
-      simpa [rootPolynomial] using
-        (hf_splits.eq_prod_roots_of_monic hf_monic).symm] at h
-    rwa [← hf_splits.natDegree_eq_card_roots, hf_degree] at h
-  have hgE_degree : (brandenE g).natDegree = n := by
-    have h := (brandenE_rootPolynomial_degree_pos g.roots).1
-    rw [show rootPolynomial g.roots = g by
-      simpa [rootPolynomial] using
-        (hg_splits.eq_prod_roots_of_monic hg_monic).symm] at h
-    rwa [← hg_splits.natDegree_eq_card_roots, hg_degree] at h
+  have hdeg {p : ℝ[X]} (hp : p.Monic) : (brandenE p).natDegree = p.natDegree :=
+    basisTransform_natDegree_eq orderedBellPolynomial_natDegree orderedBellPolynomial_ne_zero
+      hp.ne_zero
   simpa only [polynomialValueEulerNumerator_eq_cayleyTransform_brandenE,
     hf_degree, hg_degree] using
     strictInterl_cayleyTransform_of_roots_mem_Icc
-      hfE_degree hgE_degree hE hfE_roots hgE_roots
+      ((hdeg hf_monic).trans hf_degree) ((hdeg hg_monic).trans hg_degree)
+      (brandenE_strictInterl_of_rootwiseLE hf_monic hg_monic hf_splits hg_splits
+        hf_degree hg_degree hn hf_roots hg_roots hfg)
+      (brandenE_roots_mem_Icc_of_monic hf_monic hf_splits hf_roots)
+      (brandenE_roots_mem_Icc_of_monic hg_monic hg_splits hg_roots)
 
 /-- Multiplying a nonzero source polynomial by a scalar multiplies its
 canonical Euler numerator by the same scalar. -/

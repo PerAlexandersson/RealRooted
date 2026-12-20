@@ -58,36 +58,25 @@ theorem peakGeneratingPolynomial_eq_narayanaPolynomial (n : ℕ) :
     peakGeneratingPolynomial (n + 1) =
       X * RealRooted.narayanaPolynomial 1 n := by
   ext k
+  rw [peakGeneratingPolynomial, Finset.coeff_genPoly, ← Fintype.card_subtype]
   cases k with
   | zero =>
-      rw [peakGeneratingPolynomial, Finset.coeff_genPoly, ← Fintype.card_subtype]
-      have hrhs : (X * RealRooted.narayanaPolynomial 1 n).coeff 0 = (0 : ℝ) := by
-        exact Polynomial.coeff_X_mul_zero _
-      rw [hrhs]
-      cases n with
-      | zero =>
-          rw [card_semilength_one_peakCount_zero]
-          norm_num
-      | succ n =>
-          rw [card_semilength_peakCount (n + 2) 0 (by lia)]
-          have hnara : Nat.narayana (n + 2) 0 = 0 := by
-            have hn0 : n + 2 ≠ 0 := by lia
-            simp only [Nat.narayana, ite_eq_right hn0]
-            simp only [Nat.choose_zero_right, zero_tsub, mul_one]
-            exact Nat.div_eq_of_lt (by lia)
-          rw [hnara]
-          norm_num
+    rw [Polynomial.coeff_X_mul_zero]
+    cases n with
+    | zero =>
+      rw [card_semilength_one_peakCount_zero]
+      norm_num
+    | succ n =>
+      rw [card_semilength_peakCount (n + 2) 0 (by lia)]
+      simp only [Nat.narayana, ite_eq_right (by lia : n + 2 ≠ 0), Nat.choose_zero_right, zero_tsub,
+        mul_one, Nat.div_eq_of_lt (by lia : 1 < n + 2), Nat.cast_zero]
   | succ k =>
-      rw [peakGeneratingPolynomial, Finset.coeff_genPoly, ← Fintype.card_subtype]
-      rw [card_semilength_peakCount (n + 1) (k + 1) (by lia), Polynomial.coeff_X_mul]
-      by_cases hkn : k ≤ n
-      · rw [RealRooted.coeff_narayanaPolynomial_of_le (m := 1) (n := n) (k := k) hkn]
-        exact_mod_cast cast_narayana_succ_eq_transform n k
-      · rw [RealRooted.coeff_narayanaPolynomial_of_lt (m := 1) (n := n) (k := k)
-          (Nat.lt_of_not_ge hkn)]
-        have hzero : Nat.narayana (n + 1) (k + 1) = 0 := by
-          simp [Nat.narayana, Nat.choose_eq_zero_of_lt (by lia : n + 1 < k + 1)]
-        simp [hzero]
+    rw [card_semilength_peakCount (n + 1) (k + 1) (by lia), Polynomial.coeff_X_mul,
+      cast_narayana_succ_eq_transform]
+    rcases le_or_gt k n with h | h
+    · rw [RealRooted.coeff_narayanaPolynomial_of_le h]
+    · rw [RealRooted.coeff_narayanaPolynomial_of_lt h,
+        RealRooted.narayanaTransformCoeff_eq_zero_of_lt h]
 
 /-- The Dyck peak generating polynomial is real-rooted for every semilength. -/
 theorem isRealRooted_peakGeneratingPolynomial (n : ℕ) :
