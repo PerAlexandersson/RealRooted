@@ -204,7 +204,7 @@ private lemma cayleyRootList_eq_map {rs : List ℝ}
   subst r
   linarith [h (-1) hr]
 
-private lemma listAlternates_cayleyRootList_shape :
+private theorem listAlternates_cayleyRootList_shape :
     ∀ {ss rs : List ℝ}, ss.Pairwise (· ≤ ·) → rs.Pairwise (· ≤ ·) →
       ss.length = rs.length → ListAlternates ss rs →
       (∀ x ∈ ss, -1 ≤ x) → (∀ x ∈ rs, -1 ≤ x) →
@@ -214,38 +214,25 @@ private lemma listAlternates_cayleyRootList_shape :
           ListAlternates (cayleyRootList ss) (cayleyRootList rs))
   | [], [], _, _, _, _, _, _ => Or.inr ⟨rfl, by simp [cayleyRootList, ListAlternates]⟩
   | s :: ss, r :: rs, hss, hrs, hlen, halt, hsb, hrb => by
-      have hsr : s ≤ r := halt.1
-      by_cases hs : s = -1
-      · subst s
-        by_cases hr : r = -1
-        · subst r
-          have htail_alt := listAlternates_of_listInterlaces_cons halt.2
-          have htail_len : ss.length = rs.length := Nat.succ.inj hlen
-          have hrec := listAlternates_cayleyRootList_shape
-            (List.pairwise_cons.mp hss).2 (List.pairwise_cons.mp hrs).2
-            htail_len htail_alt
-            (fun x hx => hsb x (by simp [hx]))
-            (fun x hx => hrb x (by simp [hx]))
-          simpa [cayleyRootList] using hrec
-        · have hrgt : -1 < r := lt_of_le_of_ne (hrb r (by simp)) (Ne.symm hr)
-          have hge := all_ge_right_head_of_listInterlaces halt.2
+      rcases (hsb s (by simp)).eq_or_lt with rfl | hsgt
+      · rcases (hrb r (by simp)).eq_or_lt with rfl | hrgt
+        · simpa [cayleyRootList] using listAlternates_cayleyRootList_shape
+            (List.pairwise_cons.mp hss).2 (List.pairwise_cons.mp hrs).2 (Nat.succ.inj hlen)
+            (listAlternates_of_listInterlaces_cons halt.2)
+            (fun x hx => hsb x (by simp [hx])) (fun x hx => hrb x (by simp [hx]))
+        · have hge := all_ge_right_head_of_listInterlaces halt.2
           have hs_gt : ∀ x ∈ ss, -1 < x := fun x hx => hrgt.trans_le (hge.1 x hx)
           have hr_gt : ∀ x ∈ r :: rs, -1 < x := fun x hx => hrgt.trans_le (hge.2 x hx)
-          have hmap := listInterlaces_map_cayleyRoot halt.2 hs_gt hr_gt
-          rw [show cayleyRootList (-1 :: ss) = cayleyRootList ss by
-            simp [cayleyRootList]]
-          rw [cayleyRootList_eq_map hs_gt, cayleyRootList_eq_map hr_gt]
-          exact Or.inl ⟨by simpa using hlen, hmap⟩
-      · have hsgt : -1 < s := lt_of_le_of_ne (hsb s (by simp)) (Ne.symm hs)
-        have hs_gt : ∀ x ∈ s :: ss, -1 < x := fun x hx =>
+          rw [show cayleyRootList (-1 :: ss) = cayleyRootList ss by simp [cayleyRootList],
+            cayleyRootList_eq_map hs_gt, cayleyRootList_eq_map hr_gt]
+          exact Or.inl ⟨by simpa using hlen, listInterlaces_map_cayleyRoot halt.2 hs_gt hr_gt⟩
+      · have hs_gt : ∀ x ∈ s :: ss, -1 < x := fun x hx =>
           hsgt.trans_le (all_ge_head_of_pairwise hss x hx)
         have hr_gt : ∀ x ∈ r :: rs, -1 < x := fun x hx =>
-          hsgt.trans_le (hsr.trans (all_ge_head_of_pairwise hrs x hx))
-        have hmap := listAlternates_map_cayleyRoot halt hs_gt hr_gt
+          hsgt.trans_le (halt.1.trans (all_ge_head_of_pairwise hrs x hx))
         rw [cayleyRootList_eq_map hs_gt, cayleyRootList_eq_map hr_gt]
-        exact Or.inr ⟨by simpa using hlen, hmap⟩
-  | [], _ :: _, _, _, hlen, _, _, _ => by simp at hlen
-  | _ :: _, [], _, _, hlen, _, _, _ => by simp at hlen
+        exact Or.inr ⟨by simpa using hlen, listAlternates_map_cayleyRoot halt hs_gt hr_gt⟩
+  | [], _ :: _, _, _, hlen, _, _, _ | _ :: _, [], _, _, hlen, _, _, _ => by simp at hlen
 
 private def cayleyRootMultiset (rs : Multiset ℝ) : Multiset ℝ :=
   (rs.filter fun r => r ≠ -1).map cayleyRoot

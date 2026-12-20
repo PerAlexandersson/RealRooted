@@ -174,7 +174,7 @@ private theorem mkInterleaving_sub_multiset (f : ℝ[X])
 
 /-- The recursively selected witness is the penultimate entry of `ss`.
 The product statement permits repeated entries and endpoint equality. -/
-private lemma exists_penultimate_listInterlaces_prod_nonneg :
+private theorem exists_penultimate_listInterlaces_prod_nonneg :
     ∀ {ss rs : List ℝ},
       ss.Pairwise (· ≤ ·) →
       ListInterlaces ss rs →
@@ -184,38 +184,20 @@ private lemma exists_penultimate_listInterlaces_prod_nonneg :
   induction ss with
   | nil => simp
   | cons s ss ih =>
-      cases ss with
-      | nil => simp
-      | cons t ts =>
-          intro rs hss hint _
-          cases rs with
-          | nil =>
-              simp [ListInterlaces] at hint
-          | cons r₁ rs =>
-              cases rs with
-              | nil =>
-                  simp [ListInterlaces] at hint
-              | cons r₂ rest =>
-                  obtain ⟨hr₁s, hsr₂, htail⟩ := hint
-                  by_cases hts : ts = []
-                  · subst ts
-                    have hrest_len : rest.length = 1 := by
-                      simpa using
-                        (listInterlaces_cons_length_eq htail).symm
-                    obtain ⟨r₃, rfl⟩ :=
-                      List.length_eq_one_iff.mp hrest_len
-                    change r₂ ≤ t ∧ t ≤ r₃ ∧ True at htail
-                    obtain ⟨hr₂t, htr₃, _⟩ := htail
-                    refine ⟨s, by simp, ?_⟩
-                    simpa [mul_assoc] using
-                      mul_nonneg (sub_nonneg.mpr hr₁s) (mul_nonneg_of_nonpos_of_nonpos
-                        (sub_nonpos.mpr hsr₂)
-                        (sub_nonpos.mpr (hsr₂.trans (hr₂t.trans htr₃))))
-                  · have hss_cons := List.pairwise_cons.mp hss
-                    obtain ⟨c, hc, hcprod⟩ := ih hss_cons.2 htail (by grind)
-                    refine ⟨c, List.mem_cons_of_mem s hc, ?_⟩
-                    simpa [List.map, List.prod_cons] using
-                      mul_nonneg (sub_nonneg.mpr (hr₁s.trans (hss_cons.1 c hc))) hcprod
+    rintro (_ | ⟨r₁, _ | ⟨r₂, rest⟩⟩) hss hint hlen <;> simp only [ListInterlaces] at hint
+    obtain ⟨hr₁s, hsr₂, htail⟩ := hint
+    rcases ss with _ | ⟨t, _ | ⟨u, ts⟩⟩
+    · simp at hlen
+    · rcases rest with _ | ⟨r₃, _ | ⟨r₄, rest⟩⟩ <;>
+        simp only [ListInterlaces, and_true, and_false] at htail
+      obtain ⟨hr₂t, htr₃⟩ := htail
+      refine ⟨s, by simp, ?_⟩
+      simpa [mul_assoc] using mul_nonneg (sub_nonneg.mpr hr₁s) (mul_nonneg_of_nonpos_of_nonpos
+        (sub_nonpos.mpr hsr₂) (sub_nonpos.mpr (hsr₂.trans (hr₂t.trans htr₃))))
+    · have hss' := List.pairwise_cons.mp hss
+      obtain ⟨c, hc, hcprod⟩ := ih hss'.2 htail (by simp)
+      refine ⟨c, List.mem_cons_of_mem s hc, ?_⟩
+      simpa using mul_nonneg (sub_nonneg.mpr (hr₁s.trans (hss'.1 c hc))) hcprod
 
 /-! ## Main theorem -/
 

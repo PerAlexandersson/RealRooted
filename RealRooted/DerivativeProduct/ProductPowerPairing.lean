@@ -56,37 +56,24 @@ theorem isRealRootedIn_derivProductPowMap_of_finite_partition
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p))
     {p : ℝ[X]} (hp : IsRealRootedIn J p) :
     IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
-  classical
   have hm : ∀ m : Multiset ℝ, (∀ r ∈ m, r ∈ J) → IsRealRootedIn univ
-      (derivProductPowMap w (assocCoeff a (w.coeff 2)) g
-        (m.map fun r ↦ X - C r).prod) := by
-    intro m
-    induction m using Multiset.strongInductionOn with
-    | ih m ih =>
-      intro hm
-      by_cases hsmall : m.card ≤ n
-      · apply htest _ (IsRealRootedIn.multiset_prod_X_sub_C hm)
-        simpa only [natDegree_multiset_prod_X_sub_C_eq_card] using hsmall
-      · have hnot : ¬ (m.map color).Nodup := by
-          intro hnodup
-          have hc := Finset.card_le_univ (s := (m.map color).toFinset)
-          rw [Multiset.toFinset_card_of_nodup hnodup, Multiset.card_map,
-            Fintype.card_fin] at hc
-          exact hsmall hc
-        obtain ⟨r, s, t, rfl, hrs⟩ := exists_pair_of_not_nodup_map color m hnot
-        have hr : r ∈ J := hm r (by simp)
-        have hs : s ∈ J := hm s (by simp)
-        have ht : ∀ x ∈ t, x ∈ J := fun x hx ↦ hm x (by simp [hx])
-        have hi := ih t
-          ((Multiset.lt_cons_self t s).trans (Multiset.lt_cons_self _ r)) ht
-        simp only [Multiset.map_cons, Multiset.prod_cons]
-        rw [← mul_assoc, derivProductPowMap_mul (assocCoeff_zero _ _)
-          (assocProduct_assoc ha.le hw hA),
-          derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _),
-          derivProductPowMap_X_sub_C (assocCoeff_zero _ _)]
-        exact assocProduct_isRealRootedIn_univ ha hw hA (hpair r hr s hs hrs) hi
+      (derivProductPowMap w (assocCoeff a (w.coeff 2)) g (m.map fun r ↦ X - C r).prod) := by
+    refine fun m ↦ m.strongInductionOn fun m ih hm ↦ ?_
+    by_cases hsmall : m.card ≤ n
+    · exact htest _ (IsRealRootedIn.multiset_prod_X_sub_C hm)
+        (by simpa only [natDegree_multiset_prod_X_sub_C_eq_card] using hsmall)
+    · obtain ⟨r, s, t, rfl, hrs⟩ := exists_pair_of_not_nodup_map color m fun h ↦ hsmall (by
+        simpa [Multiset.toFinset_card_of_nodup h] using
+          Finset.card_le_univ (m.map color).toFinset)
+      simp only [Multiset.map_cons, Multiset.prod_cons]
+      rw [← mul_assoc, derivProductPowMap_mul (assocCoeff_zero _ _)
+        (assocProduct_assoc ha.le hw hA), derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _),
+        derivProductPowMap_X_sub_C (assocCoeff_zero _ _)]
+      exact assocProduct_isRealRootedIn_univ ha hw hA
+        (hpair r (hm r (by simp)) s (hm s (by simp)) hrs)
+        (ih t ((Multiset.lt_cons_self t s).trans (Multiset.lt_cons_self _ r))
+          fun x hx ↦ hm x (by simp [hx]))
   rw [hp.splits.eq_prod_roots, linearMap_C_mul]
-  exact (hm p.roots (fun r hr ↦ hp.mem_of_mem_roots hr)).C_mul
-    (leadingCoeff_ne_zero.mpr hp.ne_zero)
+  exact (hm p.roots fun r hr ↦ hp.mem_of_mem_roots hr).C_mul (leadingCoeff_ne_zero.mpr hp.ne_zero)
 
 end RealRooted

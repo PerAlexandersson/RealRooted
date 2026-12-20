@@ -342,45 +342,19 @@ private theorem factor_bound {x n α β c : ℝ} (hc : 1 ≤ c) (hn : 2 * c ≤ 
 private theorem factor_diff {x n α β α' β' c : ℝ} (hc : 1 ≤ c) (hn : 2 * c ≤ n) (hx0 : 0 ≤ x)
     (hxn : x ≤ n) (hα : |α| ≤ c) (hβ : |β| ≤ c) (hα' : |α'| ≤ c) (hβ' : |β'| ≤ c) :
     |(x + α) / (n + β) - (x + α') / (n + β')| ≤ 20 * c / n := by
-  have hβ1 := abs_le.mp hβ
-  have hβ1' := abs_le.mp hβ'
+  rw [abs_le] at hα hβ hα' hβ'
+  obtain ⟨⟨a1, a2⟩, ⟨b1, b2⟩, ⟨a1', a2'⟩, ⟨b1', b2'⟩⟩ :=
+    And.intro hα (And.intro hβ (And.intro hα' hβ'))
   have hp1 : 0 < n + β := by linarith
   have hp2 : 0 < n + β' := by linarith
   have hn0 : 0 < n := by linarith
   rw [div_sub_div _ _ hp1.ne' hp2.ne', abs_div, abs_of_pos (mul_pos hp1 hp2),
     div_le_div_iff₀ (mul_pos hp1 hp2) hn0]
-  have hnum : |(x + α) * (n + β') - (n + β) * (x + α')| ≤ 5 * c * n := by
-    rw [show (x + α) * (n + β') - (n + β) * (x + α') =
-      x * (β' - β) + n * (α - α') + (α * β' - α' * β) by ring]
-    have h1 : |x * (β' - β)| ≤ n * (2 * c) := by
-      rw [abs_mul, abs_of_nonneg hx0]
-      apply mul_le_mul hxn _ (abs_nonneg _) (by linarith)
-      calc |β' - β| ≤ |β'| + |β| := abs_sub _ _
-        _ ≤ 2 * c := by linarith
-    have h2 : |n * (α - α')| ≤ n * (2 * c) := by
-      rw [abs_mul, abs_of_pos hn0]
-      apply mul_le_mul_of_nonneg_left _ hn0.le
-      calc |α - α'| ≤ |α| + |α'| := abs_sub _ _
-        _ ≤ 2 * c := by linarith
-    have h3 : |α * β' - α' * β| ≤ 2 * c * c := by
-      calc |α * β' - α' * β| ≤ |α * β'| + |α' * β| := abs_sub _ _
-        _ = |α| * |β'| + |α'| * |β| := by rw [abs_mul, abs_mul]
-        _ ≤ c * c + c * c := by
-          gcongr
-        _ = 2 * c * c := by ring
-    calc |x * (β' - β) + n * (α - α') + (α * β' - α' * β)|
-        ≤ |x * (β' - β) + n * (α - α')| + |α * β' - α' * β| := abs_add_le _ _
-      _ ≤ |x * (β' - β)| + |n * (α - α')| + |α * β' - α' * β| := by
-          gcongr; exact abs_add_le _ _
-      _ ≤ n * (2 * c) + n * (2 * c) + 2 * c * c := by linarith
-      _ ≤ 5 * c * n := by nlinarith
+  have hnum : |(x + α) * (n + β') - (n + β) * (x + α')| ≤ 5 * c * n := abs_le.2
+    ⟨by nlinarith, by nlinarith⟩
   have hden : n * n ≤ 4 * ((n + β) * (n + β')) := by nlinarith
-  calc |(x + α) * (n + β') - (n + β) * (x + α')| * n ≤ 5 * c * n * n := by
-        exact mul_le_mul_of_nonneg_right hnum hn0.le
-    _ = 5 * c * (n * n) := by ring
-    _ ≤ 5 * c * (4 * ((n + β) * (n + β'))) := by
-        apply mul_le_mul_of_nonneg_left hden; linarith
-    _ = 20 * c * ((n + β) * (n + β')) := by ring
+  nlinarith [mul_le_mul_of_nonneg_right hnum hn0.le,
+    mul_le_mul_of_nonneg_left hden (by linarith : 0 ≤ 5 * c)]
 
 private theorem abs_prod_le_pow {f : ℕ → ℝ} {M : ℝ} (m : ℕ) (hf : ∀ t, t < m → |f t| ≤ M) :
     |∏ t ∈ range m, f t| ≤ M ^ m := by

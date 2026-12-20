@@ -130,20 +130,12 @@ theorem interlaces_restrictedEulerian (m : ℕ) :
   · rw [generalizedEulerian_natDegree]
     by_cases h0 : restrictedEulerian m = 0
     · simp [h0]
-    have h1X : ((1 - X : ℝ[X]) ^ 2).natDegree = 2 := by
-      rw [natDegree_pow, show (1 - X : ℝ[X]) = -(X - C 1) by simp, natDegree_neg,
-        natDegree_X_sub_C]
-    have h1X0 : (1 - X : ℝ[X]) ^ 2 ≠ 0 := by
-      intro h
-      simp [h] at h1X
-    have hdeg := congrArg natDegree hclosed
-    rw [natDegree_mul h1X0 h0, h1X] at hdeg
+    have h1X : ((1 - X : ℝ[X]) ^ 2).natDegree = 2 := by compute_degree!
     have hE1 := generalizedEulerian_natDegree 1 (m + 1)
     have hE0 := generalizedEulerian_natDegree 1 m
-    have hle : ((1 + X) * generalizedEulerian 1 (m + 1)
-        - C (2 * ((m : ℝ) + 2)) * X * generalizedEulerian 1 m).natDegree ≤ m + 2 := by
-      compute_degree
-      lia
+    have hdeg : ((1 - X : ℝ[X]) ^ 2 * restrictedEulerian m).natDegree ≤ m + 2 := by
+      rw [hclosed]; compute_degree; lia
+    rw [natDegree_mul (fun h ↦ by simp [h] at h1X) h0, h1X] at hdeg
     lia
   · have hr0 := generalizedEulerian_isRoot_neg one_pos (m + 1) hr
     have hsign := (interlaces_generalizedEulerian_succ one_pos m).toStrictInterl
@@ -152,16 +144,10 @@ theorem interlaces_restrictedEulerian (m : ℕ) :
     have heval := congrArg (eval r) hclosed
     simp only [eval_mul, eval_pow, eval_sub, eval_add, eval_one, eval_X, eval_C,
       IsRoot.def.mp hr, mul_zero, zero_sub] at heval
-    have hsq : 0 < (1 - r) ^ 2 := by nlinarith
-    have hfac : 0 < -(2 * ((m : ℝ) + 2) * r) := by
-      have : 0 < 2 * ((m : ℝ) + 2) := by positivity
-      nlinarith
-    refine pos_of_mul_pos_right (a := (1 - r) ^ 2) ?_ hsq.le
-    calc 0 < -(2 * ((m : ℝ) + 2) * r) *
-          ((generalizedEulerian 1 m).eval r *
-            (generalizedEulerian 1 (m + 1)).derivative.eval r) := mul_pos hfac hsign
-      _ = _ := by linear_combination
-                    -(generalizedEulerian 1 (m + 1)).derivative.eval r * heval
+    refine pos_of_mul_pos_right (a := (1 - r) ^ 2) ?_ (sq_nonneg _)
+    linear_combination mul_pos (neg_pos.2 (mul_neg_of_pos_of_neg
+      (by positivity : 0 < 2 * ((m : ℝ) + 2)) hr0)) hsign -
+        (generalizedEulerian 1 (m + 1)).derivative.eval r * heval
 
 /-- The row polynomials of A318408 have only real zeros. -/
 theorem restrictedEulerian_splits (m : ℕ) : (restrictedEulerian m).Splits :=

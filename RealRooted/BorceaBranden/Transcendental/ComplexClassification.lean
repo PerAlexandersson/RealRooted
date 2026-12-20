@@ -59,43 +59,22 @@ private theorem hasGlobalStableRankOneRepresentation_of_range_stableOrZero
     (hT : ∀ p, MvUpperHalfPlaneStableOrZero (T p)) :
     HasGlobalStableRankOneRepresentation T := by
   by_cases hzero : T = 0
-  · refine ⟨0, 1, MvUpperHalfPlaneStable.one, ?_⟩
-    intro p
-    simp [hzero]
+  · exact ⟨0, 1, MvUpperHalfPlaneStable.one, fun p => by simp [hzero]⟩
   · obtain ⟨p₀, hp₀⟩ : ∃ p, T p ≠ 0 := by
-      by_contra h
-      push Not at h
-      apply hzero
-      apply LinearMap.ext
-      exact fun p => h p
-    let P := T p₀
-    have hP : MvUpperHalfPlaneStable P := (hT p₀).resolve_left hp₀
+      by_contra! h
+      exact hzero (LinearMap.ext h)
+    have hP : MvUpperHalfPlaneStable (T p₀) := (hT p₀).resolve_left hp₀
     let z : σ → ℂ := fun _ => Complex.I
     have hz : ∀ i, 0 < (z i).im := by simp [z]
-    have hPz : MvPolynomial.eval z P ≠ 0 := hP z hz
-    let α : MvPolynomial σ ℂ →ₗ[ℂ] ℂ :=
-      { toFun := fun p => MvPolynomial.eval z (T p) / MvPolynomial.eval z P
-        map_add' := by
-          intro p q
-          simp [map_add, add_div]
-        map_smul' := by
-          intro c p
-          simp [map_smul, mul_div_assoc] }
-    refine ⟨α, P, hP, ?_⟩
-    intro p
-    let q := T (p - (α p) • p₀)
-    have hq : q = T p - (α p) • P := by simp [q, P]
-    have hqeval : MvPolynomial.eval z q = 0 := by
-      rw [hq]
-      simp [α]
-      field_simp
-      ring
-    have hqzero : q = 0 := by
-      rcases hT (p - (α p) • p₀) with hqzero | hqstable
-      · exact hqzero
-      · exact (hqstable z hz hqeval).elim
-    rw [hq] at hqzero
-    exact sub_eq_zero.mp hqzero
+    let ev : MvPolynomial σ ℂ →ₗ[ℂ] ℂ := (MvPolynomial.aeval z).toLinearMap ∘ₗ T
+    have hE (p : MvPolynomial σ ℂ) : ev p = MvPolynomial.eval z (T p) := by simp [ev]
+    have hPz : ev p₀ ≠ 0 := by rw [hE]; exact hP z hz
+    refine ⟨(ev p₀)⁻¹ • ev, T p₀, hP, fun p => ?_⟩
+    have hev : ev (p - ((ev p₀)⁻¹ * ev p) • p₀) = 0 := by
+      rw [map_sub, map_smul, smul_eq_mul, mul_right_comm, inv_mul_cancel₀ hPz, one_mul, sub_self]
+    rcases hT (p - ((ev p₀)⁻¹ * ev p) • p₀) with hqzero | hqstable
+    · simpa [sub_eq_zero] using hqzero
+    · exact (hqstable z hz (by rw [← hE]; exact hev)).elim
 
 /-- The coordinate degree box naturally containing a polynomial. -/
 def polynomialDegreeBox (p : MvPolynomial σ ℂ) : σ →₀ ℕ :=

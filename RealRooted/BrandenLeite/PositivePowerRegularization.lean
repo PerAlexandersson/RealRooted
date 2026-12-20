@@ -35,39 +35,26 @@ theorem exists_isPFPolynomial_coeff_one_pos_approximation
       ∀ j, Tendsto (fun m => (P m).coeff j) atTop (𝓝 (B.coeff j)) := by
   let ε : ℕ → ℝ := fun m => 1 / ((m : ℝ) + 1)
   have hε (m : ℕ) : 0 < ε m := by dsimp [ε]; positivity
-  have hεlim : Tendsto ε atTop (𝓝 0) := by
-    simpa only [ε, one_div] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   have hX : X * B.divX = B := by
     simpa only [hB0, map_zero, add_zero] using Polynomial.X_mul_divX_add B
-  have hdivne : B.divX ≠ 0 := by
-    intro h
-    apply hBne
-    rw [← hX, h, mul_zero]
-  have hdivs : B.divX.Splits := by
-    apply Polynomial.Splits.of_X_mul
-    rwa [hX]
-  have hdivpf := IsPFPolynomial.of_realRooted_nonneg hBnn.divX hdivs
+  have hdivne : B.divX ≠ 0 := fun h => hBne (by rw [← hX, h, mul_zero])
+  have hdivpf := IsPFPolynomial.of_realRooted_nonneg hBnn.divX
+    (Polynomial.Splits.of_X_mul (by rwa [hX]))
   let P : ℕ → ℝ[X] := fun m => X * B.divX.comp (X + C (ε m))
-  have hPpf (m : ℕ) : IsPFPolynomial (P m) := by
-    apply IsPFPolynomial.X_mul
-    simpa only [map_one, one_mul] using
+  refine ⟨P, fun m => IsPFPolynomial.X_mul ?_, fun m => by simp [P], fun m => ?_, ?_⟩
+  · simpa only [map_one, one_mul] using
       hdivpf.comp_C_mul_X_add_C (a := 1) (d := ε m) zero_lt_one (hε m).le
-  have hPzero (m : ℕ) : (P m).coeff 0 = 0 := by simp [P]
-  have hPone (m : ℕ) : 0 < (P m).coeff 1 := by
-    simpa only [P, Polynomial.coeff_X_mul, Polynomial.coeff_zero_eq_eval_zero,
+  · simpa only [P, Polynomial.coeff_X_mul, Polynomial.coeff_zero_eq_eval_zero,
       Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X,
       Polynomial.eval_C, zero_add] using
       eval_pos_of_hasNonnegCoeffs hBnn.divX hdivne (hε m)
-  refine ⟨P, hPpf, hPzero, hPone, ?_⟩
-  intro j
-  cases j with
-  | zero => simpa only [hPzero, hB0] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
-  | succ j =>
-    have hlim := ((B.divX.continuous_coeff_comp_X_add_C j).continuousAt.tendsto).comp hεlim
-    simpa only [Function.comp_def, P, Polynomial.coeff_X_mul, map_zero, add_zero,
-      Polynomial.comp_X, Polynomial.coeff_divX] using hlim
+  · rintro (_ | j)
+    · simp [P, hB0]
+    · have hlim := ((B.divX.continuous_coeff_comp_X_add_C j).continuousAt.tendsto).comp
+        (show Tendsto ε atTop (𝓝 0) by
+          simpa only [ε, one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+      simpa only [Function.comp_def, P, Polynomial.coeff_X_mul, map_zero, add_zero,
+        Polynomial.comp_X, Polynomial.coeff_divX] using hlim
 
 /-- A numerator with positive first coefficient gives full-degree canonical
 rows, even when its other coefficients vanish. -/

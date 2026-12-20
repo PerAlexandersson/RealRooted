@@ -31,40 +31,26 @@ theorem integral_exp_neg_sin_sq_le {M s : ℝ} (hM : 0 < M) (hs : 0 < s) :
         Real.sqrt (Real.pi / (2 * M * s ^ 2)) := by
   let b := 2 * M * s ^ 2 / Real.pi ^ 2
   have hb : 0 < b := by dsimp [b]; positivity
-  have hgauss := integrable_exp_neg_mul_sq hb
-  have hcont : Continuous (fun t : ℝ => Real.exp (-M * s ^ 2 * Real.sin t ^ 2 / 2)) :=
-    by fun_prop
-  have hgcont : Continuous (fun t : ℝ => Real.exp (-b * t ^ 2)) := by fun_prop
-  have hcmp : (∫ t in (0 : ℝ)..Real.pi / 2,
-      Real.exp (-M * s ^ 2 * Real.sin t ^ 2 / 2)) ≤
-        ∫ t in (0 : ℝ)..Real.pi / 2, Real.exp (-b * t ^ 2) := by
-    apply intervalIntegral.integral_mono_on (by positivity)
-      (hcont.intervalIntegrable _ _) (hgcont.intervalIntegrable _ _)
-    intro t ht
-    apply Real.exp_le_exp.mpr
-    have hsin := Real.mul_le_sin ht.1 ht.2
-    have hlin : 0 ≤ 2 / Real.pi * t := mul_nonneg (by positivity) ht.1
-    have hsq := mul_self_le_mul_self hlin hsin
-    have hm := mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ M * s ^ 2 / 2)
-    dsimp [b]
-    calc
-      _ ≤ -(M * s ^ 2 / 2 * (2 / Real.pi * t * (2 / Real.pi * t))) := by
-        nlinarith only [hm]
-      _ = _ := by field_simp
-  have hext : (∫ t in (0 : ℝ)..Real.pi / 2, Real.exp (-b * t ^ 2)) ≤
-      ∫ t in Ioi (0 : ℝ), Real.exp (-b * t ^ 2) := by
-    rw [intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ Real.pi / 2)]
-    apply setIntegral_mono_set hgauss.integrableOn
-      (Filter.Eventually.of_forall (fun t => (Real.exp_pos _).le))
-    exact Filter.Eventually.of_forall (fun _ ht => ht.1)
+  have hle : (0 : ℝ) ≤ Real.pi / 2 := by positivity
   calc
+    _ ≤ (2 / Real.pi) * ∫ t in (0 : ℝ)..Real.pi / 2, Real.exp (-b * t ^ 2) := by
+      refine mul_le_mul_of_nonneg_left (intervalIntegral.integral_mono_on hle
+        (Continuous.intervalIntegrable (by fun_prop) _ _)
+        (Continuous.intervalIntegrable (by fun_prop) _ _) fun t ht => Real.exp_le_exp.mpr ?_)
+        (by positivity)
+      have hsq := pow_le_pow_left₀ (mul_nonneg (by positivity) ht.1 : 0 ≤ 2 / Real.pi * t)
+        (Real.mul_le_sin ht.1 ht.2) 2
+      rw [show -b * t ^ 2 = -(M * s ^ 2 / 2 * (2 / Real.pi * t) ^ 2) by dsimp [b]; field_simp]
+      linarith [mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ M * s ^ 2 / 2)]
     _ ≤ (2 / Real.pi) * (Real.sqrt (Real.pi / b) / 2) := by
-      rw [← integral_gaussian_Ioi]
-      exact mul_le_mul_of_nonneg_left (hcmp.trans hext) (by positivity)
+      rw [← integral_gaussian_Ioi, intervalIntegral.integral_of_le hle]
+      exact mul_le_mul_of_nonneg_left
+        (setIntegral_mono_set (integrable_exp_neg_mul_sq hb).integrableOn
+          (Filter.Eventually.of_forall fun t => (Real.exp_pos _).le)
+          (Filter.Eventually.of_forall fun _ ht => ht.1)) (by positivity)
     _ = _ := by
       dsimp [b]
-      rw [Real.sqrt_div Real.pi_pos.le,
-        Real.sqrt_div (by positivity : 0 ≤ 2 * M * s ^ 2),
+      rw [Real.sqrt_div Real.pi_pos.le, Real.sqrt_div (by positivity : 0 ≤ 2 * M * s ^ 2),
         Real.sqrt_div Real.pi_pos.le, Real.sqrt_sq_eq_abs, abs_of_pos Real.pi_pos]
       field_simp
 

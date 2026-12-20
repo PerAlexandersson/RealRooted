@@ -333,44 +333,32 @@ private theorem exists_eigPoly_reduced_factor (n j : ℕ) (hj : j + 3 ≤ n) :
     ∃ H : ℝ[X], eigPoly n (j + 2) = X * (X - C 1) * H ∧ H.Monic ∧
       H.natDegree = j ∧ H.eval 1 ≠ 0 ∧
       H.comp (1 - X) = C ((-1 : ℝ) ^ j) * H := by
-  have hn : 2 ≤ n := by lia
   obtain ⟨hmon, hdeg, -⟩ := eigPoly_spec n (j + 2) (by lia) (by lia)
   have hG0 := eigPoly_eval_zero n (j + 2) (by lia) (by lia)
   have hG1 := eigPoly_eval_one n (j + 2) (by lia) (by lia)
   have hGc1 := eigPoly_coeff_one_ne_zero n (j + 2) (by lia) (by lia)
   have hrefl := eigPoly_reflect n (j + 2) (by lia) (by lia)
-  obtain ⟨G₁, hG₁⟩ : X ∣ eigPoly n (j + 2) :=
-    X_dvd_iff.mpr (by rw [coeff_zero_eq_eval_zero, hG0])
-  have hG₁1 : G₁.IsRoot 1 := by simpa [hG₁] using hG1
-  obtain ⟨H, hH⟩ := dvd_iff_isRoot.mpr hG₁1
-  have hGH : eigPoly n (j + 2) = X * (X - C 1) * H := by rw [hG₁, hH, mul_assoc]
+  generalize eigPoly n (j + 2) = G at *
+  obtain ⟨H, rfl⟩ : X * (X - C 1) ∣ G := by
+    obtain ⟨G₁, rfl⟩ : X ∣ G := X_dvd_iff.mpr (by rw [coeff_zero_eq_eval_zero, hG0])
+    exact mul_dvd_mul_left X (dvd_iff_isRoot.mpr (by simpa using hG1))
   have hXX : (X * (X - C 1) : ℝ[X]).Monic := monic_X.mul (monic_X_sub_C 1)
-  have hXXd : (X * (X - C 1) : ℝ[X]).natDegree = 2 := by
-    rw [monic_X.natDegree_mul (monic_X_sub_C 1), natDegree_X, natDegree_X_sub_C]
-  have hHmon : H.Monic := hXX.of_mul_monic_left (hGH ▸ hmon)
+  have hHmon : H.Monic := hXX.of_mul_monic_left hmon
   have hHdeg : H.natDegree = j := by
     have := hXX.natDegree_mul hHmon
-    rw [← hGH, hdeg, hXXd] at this
+    rw [hdeg, show (X * (X - C 1) : ℝ[X]).natDegree = 2 by compute_degree!] at this
     lia
-  have hH0 : H.eval 0 ≠ 0 := by
-    intro h; apply hGc1
-    rw [hGH, mul_assoc, show (1 : ℕ) = 0 + 1 from rfl, coeff_X_mul, coeff_zero_eq_eval_zero]
-    simp [h]
+  have hH0 : H.eval 0 ≠ 0 := fun h => hGc1 (by
+    simp [mul_assoc, coeff_X_mul, coeff_zero_eq_eval_zero, h])
   have hHrefl : H.comp (1 - X) = C ((-1 : ℝ) ^ j) * H := by
     apply mul_left_cancel₀ hXX.ne_zero
-    have := hrefl
-    rw [hGH] at this
-    simp only [mul_comp, X_comp, sub_comp, C_comp] at this
-    calc X * (X - C 1) * H.comp (1 - X) = (1 - X) * (1 - X - C 1) * H.comp (1 - X) := by
-          simp only [map_one]; ring
-      _ = C ((-1 : ℝ) ^ (j + 2)) * (X * (X - C 1) * H) := this
-      _ = X * (X - C 1) * (C ((-1 : ℝ) ^ j) * H) := by
-          rw [pow_add]; simp only [map_mul, map_pow, map_neg, map_one]; ring
-  have hH1 : H.eval 1 ≠ 0 := by
-    have := congrArg (eval 0) hHrefl
-    simp only [eval_comp, eval_sub, eval_one, eval_X, sub_zero, eval_mul, eval_C] at this
-    rw [this]; exact mul_ne_zero (pow_ne_zero _ (by norm_num)) hH0
-  exact ⟨H, hGH, hHmon, hHdeg, hH1, hHrefl⟩
+    simp only [mul_comp, X_comp, sub_comp, one_comp, pow_add, map_mul, map_pow, map_neg,
+      map_one] at hrefl ⊢
+    linear_combination hrefl
+  refine ⟨H, rfl, hHmon, hHdeg, ?_, hHrefl⟩
+  have := congrArg (eval 0) hHrefl
+  simp only [eval_comp, eval_sub, eval_one, eval_X, sub_zero, eval_mul, eval_C] at this
+  simpa [this] using hH0
 
 /-- Normalizing `Phi j H` turns reflection about one half into coefficient reversal. -/
 private theorem exists_normalized_Phi (j : ℕ) (H : ℝ[X]) (hHdeg : H.natDegree = j)
