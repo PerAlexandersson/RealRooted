@@ -94,36 +94,19 @@ theorem mul_residue_lt_sub_of_eval_lt
     m * (g.eval r / f.derivative.eval r) < a - r := by
   have hfa : 0 < f.eval a :=
     eval_pos_of_all_roots_lt hgf.2.1.1 hgf.2.1.2 hflc ha
-  have hsum := eval_div_eq_sum_residue_div
-    hgf.2.1.2 hfnd hfdeg hgdeg hfa.ne'
-  have hterm_nonneg : ∀ s ∈ f.roots.toFinset,
-      0 ≤ (g.eval s / f.derivative.eval s) / (a - s) := by
-    intro s hs
-    have hsroots : s ∈ f.roots := Multiset.mem_toFinset.mp hs
-    have hden : 0 < a - s := by linarith [ha s hsroots]
-    exact div_nonneg
-      (residue_nonneg_of_right_nodup hgf hflc hglc hfnd s hsroots) hden.le
-  have hrfin : r ∈ f.roots.toFinset := Multiset.mem_toFinset.mpr hr
-  have hle :
-      (g.eval r / f.derivative.eval r) / (a - r) ≤
-        ∑ s ∈ f.roots.toFinset,
-          (g.eval s / f.derivative.eval s) / (a - s) :=
-    Finset.single_le_sum (fun s hs => hterm_nonneg s hs) hrfin
+  have hsum := eval_div_eq_sum_residue_div hgf.2.1.2 hfnd hfdeg hgdeg hfa.ne'
+  have hle : (g.eval r / f.derivative.eval r) / (a - r) ≤
+      ∑ s ∈ f.roots.toFinset, (g.eval s / f.derivative.eval s) / (a - s) :=
+    Finset.single_le_sum (fun s hs => div_nonneg
+      (residue_nonneg_of_right_nodup hgf hflc hglc hfnd s (Multiset.mem_toFinset.mp hs))
+      (by linarith [ha s (Multiset.mem_toFinset.mp hs)])) (Multiset.mem_toFinset.mpr hr)
   have hsum_lt : m * (g.eval a / f.eval a) < 1 := by
     rw [mul_div]
     exact (div_lt_one hfa).2 hgap
-  have hterm_lt :
-      m * ((g.eval r / f.derivative.eval r) / (a - r)) < 1 := by
-    rw [hsum] at hsum_lt
-    exact (mul_le_mul_of_nonneg_left hle hm).trans_lt hsum_lt
-  have hden : 0 < a - r := by linarith [ha r hr]
-  have hterm_lt' :
-      (m * (g.eval r / f.derivative.eval r)) / (a - r) < 1 := by
-    calc
-      (m * (g.eval r / f.derivative.eval r)) / (a - r) =
-          m * ((g.eval r / f.derivative.eval r) / (a - r)) := by ring
-      _ < 1 := hterm_lt
-  exact (div_lt_one hden).1 hterm_lt'
+  rw [hsum] at hsum_lt
+  refine (div_lt_one (by linarith [ha r hr])).1 ?_
+  rw [mul_div_assoc]
+  exact (mul_le_mul_of_nonneg_left hle hm).trans_lt hsum_lt
 
 /-- The degree-dropping residue auxiliary attached to `f`, `g`, a point `a`,
 and a nonnegative weight `m`. -/

@@ -131,35 +131,22 @@ theorem monicThreeFTwo_interlaces_and_isCoprime_of_weak {a c b d : ℝ}
       ∀ x ∈ (P (n + 1)).roots, 0 < x := by
   let α := branchedWeight a c b d
   have hn := branchedWeight_nonneg ha hc hb hd h₁ h₂ h₃ h₄
-  have hsub (i : ℕ) : 0 < Matrix.threeBidiagonalSub
-      (fun _ => 1) (fun i => α (3 * i + 3))
-      (fun _ => 1) (fun i => α (3 * i + 4)) (fun i => α (3 * i + 2))
-      (fun _ => 1) i := by
-    rw [Matrix.threeBidiagonalSub_branched α (by simp [α, branchedWeight])]
-    cases i with
-    | zero =>
-        have hp := (branchedWeight_initial_sub_pos_iff ha hc hb hd h₁ h₄).mpr hstrict
-        have hz : α 1 = 0 := by simp [α, branchedWeight]
-        simp only [Nat.mul_zero, Nat.zero_add, hz, zero_mul, add_zero]
-        dsimp only [α]
-        nlinarith only [hp]
-    | succ i =>
-        have hp := branchedWeight_sub_pos_of_one_le ha hc hb hd h₁ h₂ h₃ h₄
-          (i := i + 1) (by lia)
-        dsimp only [α]
-        nlinarith only [hp]
+  have hz : α 1 = 0 := by simp [α, branchedWeight]
   have h := Matrix.threeBidiagonalProduction_charpoly_interlaces_and_isCoprime
-    (fun _ => 1) (fun i => α (3 * i + 3))
-    (fun _ => 1) (fun i => α (3 * i + 4)) (fun i => α (3 * i + 2))
-    (fun _ => 1)
+    (fun _ => 1) (fun i => α (3 * i + 3)) (fun _ => 1) (fun i => α (3 * i + 4))
+    (fun i => α (3 * i + 2)) (fun _ => 1)
     (fun i => ⟨by norm_num, hn _, by norm_num, hn _, hn _, by norm_num⟩)
     (fun i => by simpa only [one_mul] using branchedWeight_diag_pos ha hc hb hd i)
-    (fun _ => by norm_num) hsub n
-  change Interlaces (production a c b d n).charpoly
-      (production a c b d (n + 1)).charpoly ∧
-    IsCoprime (production a c b d n).charpoly (production a c b d (n + 1)).charpoly ∧
-    (∀ x ∈ (production a c b d (n + 1)).charpoly.roots, 0 < x) at h
-  simp_rw [← monicThreeFTwo_eq_charpoly ha hc hb hd] at h
+    (fun _ => by norm_num) (fun i => by
+      rw [Matrix.threeBidiagonalSub_branched α hz]
+      rcases i with _ | i
+      · simp only [Nat.mul_zero, Nat.zero_add, hz, zero_mul, add_zero]
+        linarith [(branchedWeight_initial_sub_pos_iff ha hc hb hd h₁ h₄).mpr hstrict]
+      · have := branchedWeight_sub_pos_of_one_le ha hc hb hd h₁ h₂ h₃ h₄ (i := i + 1) (by lia)
+        linarith) n
+  have e := monicThreeFTwo_eq_charpoly ha hc hb hd
+  intro P
+  simp only [P, e]
   exact ⟨h.1, h.2.1, (h.1.toStrictInterl.hasSimpleRoots_of_isCoprime h.2.1).1,
     (h.1.toStrictInterl.hasSimpleRoots_of_isCoprime h.2.1).2, h.2.2⟩
 

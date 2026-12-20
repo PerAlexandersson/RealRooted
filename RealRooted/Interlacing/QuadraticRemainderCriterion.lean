@@ -751,41 +751,26 @@ theorem normalizedQuadraticRow_degree_coeff_roots
     ((X + C 1) ^ n * normalizedQuadraticFamily y).natDegree = n + 2 ∧
       (∀ k ≤ n + 2, 0 < ((X + C 1) ^ n * normalizedQuadraticFamily y).coeff k) ∧
       ∀ r ∈ ((X + C 1) ^ n * normalizedQuadraticFamily y).roots, -1 ≤ r ∧ r < 0 := by
-  let q : ℝ[X] := (X + C 1) ^ n
-  let h := normalizedQuadraticFamily y
   have hdata := isRealRootedIn_and_hasSimpleRoots_iff.mp
     (NormalizedQuadraticFamily.isRealRootedIn_Ico_and_hasSimpleRoots hy₀ hy₁)
-  have h₀ : h ≠ 0 := ne_zero_of_natDegree_gt (n := 0)
-    (by dsimp [h]; rw [normalizedQuadraticFamily_natDegree]; norm_num)
-  have q₀ : q ≠ 0 := pow_ne_zero n (X_add_C_ne_zero 1)
-  have qs : q.Splits := (Splits.X_add_C 1).pow n
-  have qdeg : q.natDegree = n := by
-    dsimp [q]
-    rw [natDegree_pow]
+  have h₀ : normalizedQuadraticFamily y ≠ 0 := ne_zero_of_natDegree_gt (n := 0)
+    (by rw [normalizedQuadraticFamily_natDegree]; norm_num)
+  have q₀ : (X + C 1 : ℝ[X]) ^ n ≠ 0 := pow_ne_zero n (X_add_C_ne_zero 1)
+  have hrow₀ := mul_ne_zero q₀ h₀
+  have hdeg : ((X + C 1) ^ n * normalizedQuadraticFamily y).natDegree = n + 2 := by
+    rw [natDegree_mul q₀ h₀, natDegree_pow, normalizedQuadraticFamily_natDegree]
     simp
-  have hdeg : h.natDegree = 2 := by
-    dsimp [h]
-    exact normalizedQuadraticFamily_natDegree _
-  have hrow₀ : q * h ≠ 0 := mul_ne_zero q₀ h₀
-  have hrowSplits : (q * h).Splits := qs.mul hdata.1
-  have hrowDeg : (q * h).natDegree = n + 2 := by rw [natDegree_mul q₀ h₀, qdeg, hdeg]
-  have hrowRoots : ∀ r ∈ (q * h).roots, -1 ≤ r ∧ r < 0 := by
+  have hroots : ∀ r ∈ ((X + C 1) ^ n * normalizedQuadraticFamily y).roots, -1 ≤ r ∧ r < 0 := by
     intro r hr
-    rw [roots_mul hrow₀] at hr
+    rw [roots_mul hrow₀, roots_pow, roots_X_add_C] at hr
     rcases Multiset.mem_add.mp hr with hr | hr
-    · have hre : r = -1 := by
-        dsimp [q] at hr
-        rw [roots_pow, roots_X_add_C] at hr
-        exact (by simpa using hr : n ≠ 0 ∧ r = -1).2
-      simp [hre]
+    · obtain rfl : r = -1 := (by simpa using hr : n ≠ 0 ∧ r = -1).2
+      simp
     · exact hdata.2.2 r hr
-  have hrowMonic : (q * h).Monic := by
-    exact (monic_X_add_C 1).pow n |>.mul (normalizedQuadraticFamily_monic y)
-  have hcoeff : ∀ k ≤ n + 2, 0 < (q * h).coeff k := by
-    intro k hk
-    have hsign := leadingCoeff_mul_coeff_pos_of_roots_neg hrowSplits hrow₀
-      (fun r hr ↦ (hrowRoots r hr).2) (by simpa [hrowDeg] using hk)
-    simpa [hrowMonic.leadingCoeff] using hsign
-  simpa only [q, h] using ⟨hrowDeg, hcoeff, hrowRoots⟩
+  refine ⟨hdeg, fun k hk => ?_, hroots⟩
+  have := leadingCoeff_mul_coeff_pos_of_roots_neg ((Splits.X_add_C 1).pow n |>.mul hdata.1) hrow₀
+    (fun r hr => (hroots r hr).2) (k := k) (hdeg ▸ hk)
+  rwa [(((monic_X_add_C 1).pow n).mul (normalizedQuadraticFamily_monic y)).leadingCoeff,
+    one_mul] at this
 
 end RealRooted

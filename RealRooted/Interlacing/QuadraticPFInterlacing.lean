@@ -374,35 +374,22 @@ theorem no_common_root_of_appell_parameter
     {t : ℝ} (ht : 0 < t) (n : ℕ) (r : ℝ) :
     ¬ ((P n t).IsRoot r ∧ (P (n + 1) t).IsRoot r) := by
   induction n with
-  | zero =>
-      simp only [hzero, Polynomial.IsRoot.def, eval_one, one_ne_zero, zero_add,
-        false_and, not_false_eq_true]
+  | zero => simp [hzero]
   | succ n ih =>
-      rintro ⟨hp, hq⟩
-      let W : ℝ → ℝ := fun s =>
-        (P (n + 1) s).eval r * (P (n + 2) s).derivative.eval r -
-          (P (n + 1) s).derivative.eval r * (P (n + 2) s).eval r
-      have hW : W t = 0 := by
-        simp only [W, Polynomial.IsRoot.def.mp hp, Polynomial.IsRoot.def.mp hq,
-          zero_mul, mul_zero, sub_zero]
-      have hmin : IsLocalMin W t := by
-        apply Filter.Eventually.mono (Ioi_mem_nhds ht)
-        intro s hs
-        rw [hW]
-        simpa only [W, wronskian, eval_sub, eval_mul] using
-          wronskian_eval_nonneg_of_strictInterl (hpos s hs (n + 2))
-            (hpos s hs (n + 1)) (hinterl s hs (n + 1)) r
-      have hD := ((hderiv n t r).mul (hderiv' (n + 1) t r)).sub
-        ((hderiv' n t r).mul (hderiv (n + 1) t r))
-      have hz := hmin.hasDerivAt_eq_zero hD
-      have hne := (hsimple t ht (n + 2)).eval_derivative_ne_zero hq
-      have hpval : (P (n + 1) t).eval r = 0 := hp
-      have hqval : (P (n + 2) t).eval r = 0 := hq
-      simp only [hpval, hqval, zero_mul, mul_zero, add_zero, sub_zero] at hz
-      have hn : (n + 1 : ℝ) ≠ 0 := by positivity
-      have hprev : (P n t).eval r = 0 :=
-        (mul_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hne)).resolve_left hn
-      exact ih ⟨hprev, hp⟩
+    rintro ⟨hp, hq⟩
+    have hp' : (P (n + 1) t).eval r = 0 := hp
+    have hq' : (P (n + 2) t).eval r = 0 := hq
+    have hmin : IsLocalMin (fun s => (P (n + 1) s).eval r * (P (n + 2) s).derivative.eval r -
+        (P (n + 1) s).derivative.eval r * (P (n + 2) s).eval r) t := by
+      filter_upwards [Ioi_mem_nhds ht] with s hs
+      simpa only [wronskian, eval_sub, eval_mul, hp', hq', zero_mul, mul_zero, sub_zero] using
+        wronskian_eval_nonneg_of_strictInterl (hpos s hs (n + 2)) (hpos s hs (n + 1))
+          (hinterl s hs (n + 1)) r
+    have hz := hmin.hasDerivAt_eq_zero (((hderiv n t r).mul (hderiv' (n + 1) t r)).sub
+      ((hderiv' n t r).mul (hderiv (n + 1) t r)))
+    have hne := (hsimple t ht (n + 2)).eval_derivative_ne_zero hq
+    refine ih ⟨?_, hp⟩
+    simpa [hp', hq', hne, Nat.cast_add_one_ne_zero] using hz
 
 /-- Positive-parameter constant-start orbit rows have no common root with their successor. -/
 theorem IsQuadraticDifferentialOrbit.no_common_root {P : ℕ → ℝ[X]} {ρ γ : ℝ}

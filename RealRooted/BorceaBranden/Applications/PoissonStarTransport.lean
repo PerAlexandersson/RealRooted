@@ -160,35 +160,18 @@ theorem nextCoeff_starC {c : ℝ} {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
     rw [nextCoeff_mul_of_ne_zero hf hg]
     simp
   obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero hfd
+  have hne : f.natDegree + g.natDegree ≠ 0 := by lia
+  have hm := nextCoeff_mul_of_ne_zero hf hg
+  rw [nextCoeff, natDegree_mul hf hg] at hm
   rw [nextCoeff, natDegree_starC hf hg]
-  simp only [show f.natDegree + g.natDegree ≠ 0 by lia, ite_false]
-  rw [starC_eq_sum_starCTerm, finsetSum_coeff, hd,
-    Finset.sum_range_succ', Finset.sum_range_succ']
-  have htail :
-      ∑ j ∈ Finset.range d,
-          (starCTerm c f g (j + 1 + 1)).coeff
-            (d.succ + g.natDegree - 1) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j hj
-    apply coeff_eq_zero_of_natDegree_lt
-    have hjf : j + 1 + 1 ≤ f.natDegree := by
-      rw [hd]
-      exact Nat.succ_le_succ (Nat.succ_le_iff.mpr (Finset.mem_range.mp hj))
-    exact (natDegree_starCTerm_le_sub hjf).trans_lt (by lia)
-  rw [htail, zero_add]
-  have hone := coeff_starCTerm_one_pred c f g
-  rw [hd] at hone
-  rw [hone]
-  have hprod :
-      (starCTerm c f g 0).coeff (d.succ + g.natDegree - 1) =
-        f.nextCoeff * g.leadingCoeff + f.leadingCoeff * g.nextCoeff := by
-    simp only [starCTerm, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
-      map_one, Function.iterate_zero_apply, one_mul]
-    rw [← nextCoeff_mul_of_ne_zero hf hg, nextCoeff, natDegree_mul hf hg, hd]
-    have hne : d.succ + g.natDegree ≠ 0 := by lia
-    simp only [hne, ite_false]
-  rw [hprod]
-  ring
+  simp only [hne, ite_false] at hm ⊢
+  rw [starC_eq_sum_starCTerm, finsetSum_coeff,
+    show f.natDegree + 1 = d + 1 + 1 by lia, Finset.sum_range_succ', Finset.sum_range_succ',
+    Finset.sum_eq_zero fun j hj => coeff_eq_zero_of_natDegree_lt ?_, zero_add,
+    coeff_starCTerm_one_pred, show starCTerm c f g 0 = f * g by simp [starCTerm], hm]
+  · ring
+  · have := Finset.mem_range.mp hj
+    exact (natDegree_starCTerm_le_sub (by lia)).trans_lt (by lia)
 
 /-- A Poisson product of two nonzero polynomials is nonzero. -/
 theorem starC_ne_zero {c : ℝ} {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0) :

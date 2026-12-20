@@ -423,40 +423,25 @@ theorem narayanaPolynomial_pure_rec (m n : ℕ) :
       C ((2 * n : ℝ) + 2 * m + 3) * ((1 + X) * narayanaPolynomial m (n + 1)) -
         C ((n : ℝ) + 1) * ((1 - X) ^ 2 * narayanaPolynomial m n) := by
   ext k
-  have h₁ : (1 + X : ℝ[X]) * narayanaPolynomial m (n + 1) =
-      narayanaPolynomial m (n + 1) + X * narayanaPolynomial m (n + 1) := by ring
   have h₂ : (1 - X : ℝ[X]) ^ 2 * narayanaPolynomial m n =
       narayanaPolynomial m n - C 2 * (X * narayanaPolynomial m n) +
-        X ^ 2 * narayanaPolynomial m n := by
+        X * (X * narayanaPolynomial m n) := by
     rw [C_ofNat 2]
     ring
-  rw [h₁, h₂, mul_add, mul_add, mul_sub]
+  have c1 (N : ℕ) : (narayanaPolynomial m N).coeff 1 = N * (N + m) / (m + 1) := by
+    cases N <;> simp [narayanaTransformCoeff, coeff_one]
+  rw [h₂, add_mul, one_mul]
   rcases k with _ | _ | k
-  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul_zero, sq, mul_assoc,
-      coeff_narayanaPolynomial_of_le, narayanaTransformCoeff_zero_right, Nat.zero_le]
+  · simp only [coeff_sub, coeff_add, coeff_C_mul, coeff_X_mul_zero, mul_zero, add_zero,
+      coeff_narayanaPolynomial_of_le (Nat.zero_le _), narayanaTransformCoeff_zero_right]
     ring
-  · rcases n with rfl | n
-    · simp only [CharP.cast_eq_zero, zero_add, mul_zero, map_one,
-        narayanaPolynomial_zero_right, mul_one, one_mul, coeff_sub, coeff_add, coeff_mul_X,
-        coeff_C_zero, coeff_X_pow, OfNat.one_ne_ofNat, ↓reduceIte, add_zero,
-        coeff_C_mul, coeff_X_mul, coeff_one]
-      rw [coeff_narayanaPolynomial_of_le (Nat.le_succ 1), coeff_narayanaPolynomial_of_le le_rfl]
-      rw [narayanaTransformCoeff_self]
-      dsimp [narayanaTransformCoeff]
-      simp
-      field_simp
-      ring
-    · have hcoeff₁ (N : ℕ) (hN : N ≠ 0) :
-            narayanaTransformCoeff m N 1 = (N : ℝ) * (N + m) / (m + 1) := by
-        dsimp [narayanaTransformCoeff]
-        simp
-      simp [hcoeff₁, coeff_C_mul, coeff_X_mul, sq, mul_assoc,
-        coeff_narayanaPolynomial_of_le, narayanaTransformCoeff_zero_right, add_mul, mul_add]
-      field_simp
-      ring
-  · have hk_ge : 2 ≤ k + 2 := by lia
-    rw [coeff_C_mul, coeff_narayanaPolynomial_pure_rec m n (k + 2) hk_ge]
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, sq, mul_assoc]
+  · simp only [coeff_sub, coeff_add, coeff_C_mul, coeff_X_mul, coeff_X_mul_zero, c1,
+      coeff_narayanaPolynomial_of_le (Nat.zero_le _), narayanaTransformCoeff_zero_right]
+    push_cast
+    field_simp
+    ring
+  · rw [coeff_sub, coeff_C_mul, coeff_narayanaPolynomial_pure_rec m n (k + 2) (by lia)]
+    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, mul_add, mul_sub]
     push_cast
     ring
 

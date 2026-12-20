@@ -52,7 +52,7 @@ private lemma hasDerivAt_eval_update [DecidableEq σ] (i : σ) (z : σ → ℂ)
       simp
 
 omit [Fintype σ] in
-private lemma norm_eval_le_specializeZero_add [Finite σ]
+private theorem norm_eval_le_specializeZero_add [Finite σ]
     (i : σ) (p : MvPolynomial σ ℂ) {r M : ℝ}
     (hM : ∀ w : σ → ℂ, (∀ j, ‖w j‖ ≤ r) →
       ‖MvPolynomial.eval w (MvPolynomial.pderiv i p)‖ ≤ M)
@@ -61,37 +61,26 @@ private lemma norm_eval_le_specializeZero_add [Finite σ]
       ‖MvPolynomial.eval z (MvPolynomial.specializeZero i p)‖ + r * M := by
   classical
   let := Fintype.ofFinite σ
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM z hz)
   set h : ℝ → ℂ := fun t =>
     MvPolynomial.eval (Function.update z i ((t : ℂ) * z i)) p with hh
-  have hd : ∀ t : ℝ, HasDerivAt h
-      (MvPolynomial.eval (Function.update z i ((t : ℂ) * z i))
-        (MvPolynomial.pderiv i p) * z i) t := by
-    intro t
-    have h1 := hasDerivAt_eval_update i z p ((t : ℂ) * z i)
-    have h2 : HasDerivAt (fun y : ℂ => y * z i) (1 * z i) (t : ℂ) :=
-      (hasDerivAt_id (t : ℂ)).mul_const (z i)
-    have h3 := (h1.comp (t : ℂ) h2).comp_ofReal
-    simpa using h3
   have key := norm_image_sub_le_of_norm_deriv_le_segment' (f := h) (a := 0) (b := 1)
-    (C := M * r) (fun t _ => (hd t).hasDerivWithinAt) ?_ 1 (by simp)
-  · have e1 : h 1 = MvPolynomial.eval z p := by simp [hh]
-    have e0 : h 0 = MvPolynomial.eval z (MvPolynomial.specializeZero i p) := by
+    (f' := fun t => MvPolynomial.eval (Function.update z i ((t : ℂ) * z i))
+      (MvPolynomial.pderiv i p) * z i) (C := M * r)
+    (fun t _ => (by simpa using ((hasDerivAt_eval_update i z p ((t : ℂ) * z i)).comp (t : ℂ)
+      ((hasDerivAt_id (t : ℂ)).mul_const (z i))).comp_ofReal : HasDerivAt _ _ t).hasDerivWithinAt)
+    (fun t ht => ?_) 1 (by simp)
+  · have e0 : h 0 = MvPolynomial.eval z (MvPolynomial.specializeZero i p) := by
       simp [hh, MvPolynomial.eval_specializeZero]
+    have e1 : h 1 = MvPolynomial.eval z p := by simp [hh]
     rw [e1, e0] at key
-    have := norm_sub_norm_le (MvPolynomial.eval z p)
-      (MvPolynomial.eval z (MvPolynomial.specializeZero i p))
-    nlinarith
-  · intro t ht
-    rw [norm_mul]
-    apply mul_le_mul _ (hz i) (norm_nonneg _) hM0
-    apply hM
-    intro j
+    nlinarith [norm_sub_norm_le (MvPolynomial.eval z p)
+      (MvPolynomial.eval z (MvPolynomial.specializeZero i p))]
+  · rw [norm_mul]
+    refine mul_le_mul (hM _ fun j => ?_) (hz i) (norm_nonneg _) ((norm_nonneg _).trans (hM z hz))
     by_cases hji : j = i
     · subst hji
-      simp only [Function.update_self, norm_mul, Complex.norm_real, Real.norm_eq_abs]
-      have : |t| ≤ 1 := by rw [abs_le]; constructor <;> linarith [ht.1, ht.2]
-      nlinarith [hz j, norm_nonneg (z j), abs_nonneg t]
+      have : |t| ≤ 1 := abs_le.2 ⟨by linarith [ht.1], ht.2.le⟩
+      simpa [Real.norm_eq_abs] using (mul_le_of_le_one_left (norm_nonneg _) this).trans (hz j)
     · simp [Function.update_of_ne hji, hz j]
 
 private def UniformBound (a : (σ →₀ ℕ) → ℂ) : Prop :=
