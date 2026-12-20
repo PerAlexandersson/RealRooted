@@ -161,42 +161,28 @@ theorem isPFPolynomial_cycle (n : ℕ) (hn : 2 ≤ n) :
     IsPFPolynomial (basisTransform touchard
       ((X - C 1) ^ n + C ((-1 : ℝ) ^ n) * (X - C 1))) := by
   let p : ℝ[X] := (X - C 1) ^ n + C ((-1 : ℝ) ^ n) * (X - C 1)
-  have hp : p.Monic := by
-    exact (((isMonicOfDegree_X_sub_one (1 : ℝ)).pow n).add_right
-      (lt_of_le_of_lt (natDegree_C_mul_le _ _)
-        (by rw [natDegree_X_sub_C, one_mul]; lia))).monic
+  have hp : p.Monic := (((isMonicOfDegree_X_sub_one (1 : ℝ)).pow n).add_right
+    (lt_of_le_of_lt (natDegree_C_mul_le _ _)
+      (by rw [natDegree_X_sub_C, one_mul]; lia))).monic
   have hdvd : X * (X - C 1) ∣ p := by
     have hc : IsCoprime (X : ℝ[X]) (X - C 1) := by
-      simpa using (isCoprime_X_sub_C_of_isUnit_sub
-        (a := (0 : ℝ)) (b := 1) (by norm_num))
-    apply hc.mul_dvd
-    · have hzero : p.IsRoot 0 := by simp [p, IsRoot.def]
-      simpa using (dvd_iff_isRoot).mpr hzero
-    · apply (dvd_iff_isRoot).mpr
-      simp [p, IsRoot.def, show n ≠ 0 by lia]
+      simpa using isCoprime_X_sub_C_of_isUnit_sub (a := (0 : ℝ)) (b := 1) (by norm_num)
+    refine hc.mul_dvd ?_ ((dvd_iff_isRoot).mpr (by simp [p, IsRoot.def, show n ≠ 0 by lia]))
+    simpa using (dvd_iff_isRoot).mpr (show p.IsRoot 0 by simp [p, IsRoot.def])
   obtain ⟨q, hq⟩ := hdvd
-  have hff : fallingFactorialPolynomial 2 = X * (X - C 1) := by
-    norm_num [fallingFactorialPolynomial, Finset.prod_range_succ]
   change IsPFPolynomial (basisTransform touchard p)
-  rw [hq, ← hff]
+  rw [hq, ← show fallingFactorialPolynomial 2 = X * (X - C 1) by
+    norm_num [fallingFactorialPolynomial, Finset.prod_range_succ]]
   apply isPFPolynomial_fallingFactorial_two_mul
     (((monic_X).mul (monic_X_sub_C 1)).of_mul_monic_left (hq ▸ hp))
   intro z hzq
   have hz : aeval z p = 0 := by rw [hq, map_mul, hzq, mul_zero]
-  have heq : (z - 1) ^ n = -((-1 : ℂ) ^ n * (z - 1)) := by
-    apply eq_neg_iff_add_eq_zero.mpr
-    simpa [p] using hz
-  have hnorm : ‖z - 1‖ ^ n = ‖z - 1‖ := by
-    simpa only [norm_pow, norm_neg, norm_mul, norm_one, one_pow, one_mul]
-      using congrArg norm heq
   have hle : ‖z - 1‖ ≤ 1 := by
-    by_cases hzero : ‖z - 1‖ = 0
-    · rw [hzero]; norm_num
-    have hpow : ‖z - 1‖ ^ (n - 1) = 1 := by
-      apply mul_right_cancel₀ hzero
-      rw [← pow_succ, Nat.sub_add_cancel (by lia : 1 ≤ n), hnorm, one_mul]
-    exact (pow_le_one_iff_of_nonneg (norm_nonneg _) (by lia : n - 1 ≠ 0)).mp hpow.le
-  have hsq : ‖z - 1‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg (z - 1)]
+    by_contra h
+    refine (lt_self_pow₀ (not_le.1 h) (by lia : 1 < n)).ne' ?_
+    simpa using congrArg norm (eq_neg_of_add_eq_zero_left
+      (by simpa [p] using hz : (z - 1) ^ n + (-1) ^ n * (z - 1) = 0))
+  have hsq := pow_le_one₀ (n := 2) (norm_nonneg (z - 1)) hle
   rw [Complex.sq_norm, Complex.normSq_apply] at hsq
   simpa [pow_two] using hsq
 

@@ -100,42 +100,18 @@ lemma narayanaTransformCoeff_deriv_lag_rec (m n k : ℕ) (hkpos : k ≠ 0) (hk :
       ((n : ℝ) + 2 * m + 2 + 2 * k) * narayanaTransformCoeff m (n + 1) k +
         ((3 * n : ℝ) + 2 * m + 6 - 2 * k) *
           narayanaTransformCoeff m (n + 1) (k - 1) := by
-  let F : ℝ := (Nat.factorial (n + 1) : ℝ) * Nat.factorial (n + 1 + m) * Nat.factorial m /
-    ((Nat.factorial (n + 2 - k) : ℝ) * Nat.factorial (n + 2 + m - k) * Nat.factorial k *
-      Nat.factorial (m + k))
-  have hF_eq₁ :
-      (narayanaTransformCoeff m (n + 2) k : ℝ) =
-        ((n : ℝ) + 2) * (n + 2 + m) * F := by
-    rw [narayanaTransformCoeff_eq_factorial m (n + 2) k (by lia)]
-    dsimp only [F]
-    rw [show n + 1 + m = n + m + 1 by ring]
-    field_simp [factorial_cast_ne_zero]
-    rw [factorial_succ_cast (n + 1), show n + 2 + m = n + m + 1 + 1 by ring,
-      factorial_succ_cast (n + m + 1)]
-    push_cast
-    ring
-  have hF_eq₂ : (narayanaTransformCoeff m (n + 1) k : ℝ) =
-    ((n : ℝ) + 2 - k) * (n + 2 + m - k) * F := by
-    rw [narayanaTransformCoeff_eq_factorial m (n + 1) k hk]
-    dsimp only [F]
-    field_simp [factorial_cast_ne_zero]
-    rw [show n + 2 - k = (n + 1 - k) + 1 by lia, factorial_succ_cast (n + 1 - k)]
-    rw [show n + 2 + m - k = (n + 1 + m - k) + 1 by lia, factorial_succ_cast (n + 1 + m - k)]
-    rw [Nat.cast_sub hk, Nat.cast_sub (by lia : k ≤ n + 1 + m)]
-    push_cast
-    ring
-  have hF_eq₃ : (narayanaTransformCoeff m (n + 1) (k - 1) : ℝ) = (k : ℝ) * (m + k) * F := by
-    have h₆ : m + (k - 1) = m + k - 1 := by lia
-    rw [narayanaTransformCoeff_eq_factorial m (n + 1) (k - 1) (by lia)]
-    dsimp only [F]
-    have h₄ : n + 1 - (k - 1) = n + 2 - k := by lia
-    have h₅ : n + 1 + m - (k - 1) = n + 2 + m - k := by lia
-    rw [h₄, h₅, h₆]
-    field_simp [factorial_cast_ne_zero]
-    rw [factorial_cast_pred hkpos, factorial_cast_pred (by lia : m + k ≠ 0)]
-    push_cast
-    ring
-  rw [hF_eq₁, hF_eq₂, hF_eq₃]
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+  obtain ⟨a, rfl⟩ : ∃ a, n = j + a := ⟨n - j, by lia⟩
+  rw [Nat.add_sub_cancel, narayanaTransformCoeff_eq_factorial m _ _ (by lia),
+    narayanaTransformCoeff_eq_factorial m _ _ (by lia),
+    narayanaTransformCoeff_eq_factorial m _ _ (by lia)]
+  simp only [show j + a + 2 + m = j + a + m + 2 by lia, show j + a + 1 + m = j + a + m + 1 by lia,
+    show j + a + 2 - (j + 1) = a + 1 by lia, show j + a + 1 - (j + 1) = a by lia,
+    show j + a + 1 - j = a + 1 by lia, show j + a + m + 2 - (j + 1) = a + m + 1 by lia,
+    show j + a + m + 1 - (j + 1) = a + m by lia, show j + a + m + 1 - j = a + m + 1 by lia,
+    show m + (j + 1) = m + j + 1 by lia, Nat.factorial_succ]
+  push_cast
+  field_simp [factorial_cast_ne_zero]
   ring
 
 theorem coeff_narayanaPolynomial_deriv_lag_rec (m n k : ℕ) (hkpos : k ≠ 0) :

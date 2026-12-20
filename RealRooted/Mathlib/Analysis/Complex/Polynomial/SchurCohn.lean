@@ -247,38 +247,25 @@ theorem isSchurStable_iff {p : ℂ[X]} (hn : p.natDegree ≠ 0) :
       intro w hw h
       rw [eval_schurTransform_mul, sub_eq_zero] at h
       have hpos : 0 < ‖p.eval w‖ := norm_pos_iff.2 fun h' => (not_lt.2 hw) (hp.2 w h')
-      have h1 : ‖p.leadingCoeff‖ * ‖p.eval w‖ = ‖p.coeff 0‖ * ‖p.conjReverse.eval w‖ := by
-        rw [← Complex.norm_conj p.leadingCoeff, ← norm_mul, ← norm_mul, h]
-      have h2 := mul_le_mul_of_nonneg_left (hp.norm_eval_conjReverse_le hw)
-        (norm_nonneg (p.coeff 0))
-      have h3 := mul_lt_mul_of_pos_right hlt hpos
-      linarith
-    refine ⟨hlt, fun h0 => key 1 (by simp) (by rw [h0, eval_zero, zero_mul]), fun w hw => ?_⟩
-    by_contra hw'
-    exact key w (not_lt.1 hw') (by rw [hw.eq_zero, zero_mul])
+      have h1 := congrArg norm h
+      rw [norm_mul, norm_mul, Complex.norm_conj] at h1
+      nlinarith [mul_le_mul_of_nonneg_left (hp.norm_eval_conjReverse_le hw)
+        (norm_nonneg (p.coeff 0)), mul_lt_mul_of_pos_right hlt hpos]
+    exact ⟨hlt, fun h0 => key 1 (by simp) (by rw [h0, eval_zero, zero_mul]),
+      fun w hw => lt_of_not_ge fun hw' => key w hw' (by rw [hw.eq_zero, zero_mul])⟩
   · rintro ⟨hlt, hT⟩
-    refine ⟨fun h0 => hn (by rw [h0, natDegree_zero]), fun z hz => ?_⟩
-    by_contra hz'
-    have hz1 : 1 ≤ ‖z‖ := not_lt.1 hz'
-    have hz0 : z ≠ 0 := by
-      rintro rfl
-      norm_num at hz1
-    have hTz : 0 < ‖p.schurTransform.eval z‖ :=
-      norm_pos_iff.2 fun h => hz' (hT.2 z h)
-    have e1 := eval_schurTransform_mul p z
-    have e2 := eval_conjReverse_schurTransform hlt hn hz0
+    refine ⟨fun h0 => hn (by rw [h0, natDegree_zero]), fun z hz => lt_of_not_ge fun hz1 => ?_⟩
+    have hz0 : z ≠ 0 := norm_pos_iff.1 (zero_lt_one.trans_le hz1)
+    have hTz : 0 < ‖p.schurTransform.eval z‖ := norm_pos_iff.2 fun h => hz1.not_gt (hT.2 z h)
     have hid : p.leadingCoeff * z * p.schurTransform.eval z =
         -(p.coeff 0 * p.schurTransform.conjReverse.eval z) := by
-      rw [e2]
-      linear_combination p.leadingCoeff * e1 + (p.leadingCoeff * conj p.leadingCoeff -
-        p.coeff 0 * conj (p.coeff 0)) * hz.eq_zero
+      rw [eval_conjReverse_schurTransform hlt hn hz0]
+      linear_combination p.leadingCoeff * eval_schurTransform_mul p z +
+        (p.leadingCoeff * conj p.leadingCoeff - p.coeff 0 * conj (p.coeff 0)) * hz.eq_zero
     have h1 := congrArg norm hid
     rw [norm_neg, norm_mul, norm_mul, norm_mul] at h1
-    have h2 := mul_le_mul_of_nonneg_left (hT.norm_eval_conjReverse_le hz1)
-      (norm_nonneg (p.coeff 0))
-    have h3 := mul_lt_mul_of_pos_right hlt hTz
-    have h4 := mul_le_mul_of_nonneg_left hz1
-      (mul_nonneg (norm_nonneg p.leadingCoeff) hTz.le)
-    nlinarith
+    nlinarith [mul_le_mul_of_nonneg_left (hT.norm_eval_conjReverse_le hz1)
+      (norm_nonneg (p.coeff 0)), mul_lt_mul_of_pos_right hlt hTz, mul_le_mul_of_nonneg_left hz1
+      (mul_nonneg (norm_nonneg p.leadingCoeff) hTz.le)]
 
 end Polynomial
