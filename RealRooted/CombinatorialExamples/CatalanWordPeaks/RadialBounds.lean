@@ -141,31 +141,20 @@ theorem small_covariance_numeric {n : ℕ} (hn : 150 ≤ n) :
   let y : ℝ := (n : ℝ)⁻¹
   have hy : 0 ≤ y := by dsimp [y]; positivity
   have hy' : y ≤ 1 / 150 := by simpa only [y, one_div] using (inv_le_inv₀ hx (by norm_num)).mpr hnR
-  let T1 := (n : ℝ) ^ 2 * tiltedMoment n 1
-  let T2 := (n : ℝ) ^ 3 * tiltedMoment n 2
-  let T3 := (n : ℝ) ^ 4 * tiltedMoment n 3
   obtain ⟨b1, b2, b3⟩ := scaled_tilted_bounds hn
-  have hEq : (n : ℝ) * (11 * tiltedMoment n 1 +
-      (1 + 11 * (n : ℝ) / 8) * tiltedMoment n 2 +
-      (n : ℝ) / 8 * tiltedMoment n 3 + 1 / (20 * (n : ℝ))) =
-    11 * y * T1 + ((y + 11 / 8) * y) * T2 + (y ^ 2 / 8) * T3 + 1 / 20 := by
-    dsimp [y, T1, T2, T3]
-    field_simp [hx.ne']
   have hq : 0 < tiltAverage n := lt_of_lt_of_le (by norm_num) (tiltAverage_ge hn)
-  have hA := mul_le_mul_of_nonneg_left b1 (show 0 ≤ 11 * y by positivity)
-  have hB := mul_le_mul_of_nonneg_left b2 (show 0 ≤ (y + 11 / 8) * y by positivity)
-  have hC := mul_le_mul_of_nonneg_left b3 (show 0 ≤ y ^ 2 / 8 by positivity)
-  have hyy : y ^ 2 ≤ (1 / 150 : ℝ) ^ 2 := pow_le_pow_left₀ hy hy' 2
-  norm_num [upperMoment, Finset.prod_range_succ] at hA hB hC
-  have hbound : 11 * y * T1 + ((y + 11 / 8) * y) * T2 + (y ^ 2 / 8) * T3 + 1 / 20
-      < (3 / 4) * tiltAverage n := by
-    change 11 * y * _ ≤ _ at hA
-    change ((y + 11 / 8) * y) * _ ≤ _ at hB
-    change (y ^ 2 / 8) * _ ≤ _ at hC
-    dsimp only [T1, T2, T3]
-    nlinarith only [hA, hB, hC, hy', hyy, tiltAverage_ge hn]
-  apply (div_lt_div_iff₀ hq (by positivity : 0 < 4 * (n : ℝ))).mpr
-  nlinarith only [hEq, hbound]
+  have hEq : (n : ℝ) * (11 * tiltedMoment n 1 + (1 + 11 * (n : ℝ) / 8) * tiltedMoment n 2 +
+      (n : ℝ) / 8 * tiltedMoment n 3 + 1 / (20 * (n : ℝ))) =
+    11 * y * ((n : ℝ) ^ 2 * tiltedMoment n 1) + (y + 11 / 8) * y * ((n : ℝ) ^ 3 * tiltedMoment n 2)
+      + y ^ 2 / 8 * ((n : ℝ) ^ 4 * tiltedMoment n 3) + 1 / 20 := by
+    dsimp [y]
+    field_simp [hx.ne']
+  norm_num [upperMoment, Finset.prod_range_succ] at b1 b2 b3
+  rw [div_lt_div_iff₀ hq (by positivity)]
+  nlinarith [mul_le_mul_of_nonneg_left b1 (show 0 ≤ 11 * y by positivity),
+    mul_le_mul_of_nonneg_left b2 (show 0 ≤ (y + 11 / 8) * y by positivity),
+    mul_le_mul_of_nonneg_left b3 (show 0 ≤ y ^ 2 / 8 by positivity), hy',
+    pow_le_pow_left₀ hy hy' 2, tiltAverage_ge hn, hEq]
 
 /-- The full local quadratic comparison and the tail are below the
 successive-size allowance in (12). -/

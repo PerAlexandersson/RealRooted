@@ -38,38 +38,13 @@ namespace Complex
 
 private theorem sq_sum_eq_sum_sq_add {R : Type*} [CommRing R] {k : ℕ} (f : Fin k → R) :
     (∑ j, f j) ^ 2 = ∑ j, f j ^ 2 + 2 * ∑ i, ∑ j ∈ Finset.Ioi i, f i * f j := by
-  have hsplit : ∀ i : Fin k, ∑ j, f i * f j =
-      ∑ j ∈ Finset.Iio i, f i * f j + f i ^ 2 + ∑ j ∈ Finset.Ioi i, f i * f j := by
-    intro i
-    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun j => j < i),
-      ← Finset.sum_filter_add_sum_filter_not (Finset.univ.filter fun j => ¬ j < i)
-        (fun j => j = i)]
-    have e1 : Finset.univ.filter (fun j => j < i) = Finset.Iio i := by ext; simp
-    have e2 : (Finset.univ.filter (fun j => ¬ j < i)).filter (fun j => j = i) = {i} := by
-      ext j
-      simp only [not_lt, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
-        and_iff_right_iff_imp]
-      intro h
-      simp [h]
-    have e3 : (Finset.univ.filter (fun j => ¬ j < i)).filter (fun j => ¬ j = i) =
-        Finset.Ioi i := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Ioi]
-      constructor
-      · rintro ⟨hnotlt, hne⟩
-        exact lt_of_le_of_ne (le_of_not_gt hnotlt) (Ne.symm hne)
-      · exact fun hlt => ⟨not_lt_of_ge hlt.le, Ne.symm hlt.ne⟩
-    rw [e1, e2, e3, Finset.sum_singleton]
-    ring
-  have hcomm : ∑ i, ∑ j ∈ Finset.Iio i, f i * f j =
-      ∑ i, ∑ j ∈ Finset.Ioi i, f i * f j := by
-    rw [Finset.sum_comm' (t' := Finset.univ) (s' := fun j => Finset.Ioi j)]
-    · simp_rw [mul_comm]
-    · intro x y
-      simp
-  rw [sq, Finset.sum_mul_sum, Finset.sum_congr rfl (fun i _ => hsplit i),
-    Finset.sum_add_distrib, Finset.sum_add_distrib, hcomm]
-  ring
+  have h := Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag fun a b => f a * f b
+  have h2 : ∀ i : Fin k, ∑ j, f i * f j = f i ^ 2 + ∑ j ∈ {i}ᶜ, f j * f i := fun i => by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), sq, Finset.compl_singleton]
+    simp only [mul_comm (f _) (f i)]
+  rw [sq, Finset.sum_mul_sum, Finset.sum_congr rfl fun i _ => h2 i, Finset.sum_add_distrib, ← h,
+    two_mul, ← Finset.sum_add_distrib]
+  simp only [mul_comm (f _) (f _), Finset.sum_add_distrib]
 
 /-- If all `ξ j` lie in the closed lower half-plane, their squared norms are bounded by their
 first and second elementary symmetric sums.  This is the univariate Szász estimate. -/

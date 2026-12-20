@@ -122,36 +122,14 @@ private theorem tendsto_coeff_scaledAppellCoefficient
 private theorem scaledAppellCoefficient_zero (q : ℝ[X]) (k : ℕ) :
     scaledAppellCoefficient q k 0 =
       if Even k then C ((-1 : ℝ) ^ (k / 2) * q.coeff (k / 2)) else 0 := by
-  by_cases hk : Even k
-  · obtain ⟨j, hj⟩ := hk
-    have hkform : k = 2 * j := by lia
-    subst k
-    rw [hkform, ite_eq_left (even_two_mul j), scaledAppellCoefficient]
-    simp only [show (2 * j) / 2 + 1 = j + 1 by lia]
-    rw [Finset.sum_eq_single j]
-    · simp only [Nat.sub_self, pow_zero, mul_one, map_zero, zero_mul, add_zero,
-        show 2 * j / 2 = j by lia]
-      rw [← C_pow, ← C_mul]
-      congr 1
-      ring
-    · intro l hl hlj
-      have hlle : l ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
-      have hlt : l < j := lt_of_le_of_ne hlle hlj
-      have hzero : (0 : ℝ) ^ (2 * j - 2 * l) = 0 := zero_pow (by lia)
-      rw [hzero]
+  rw [scaledAppellCoefficient, Finset.sum_range_succ, Finset.sum_eq_zero fun l hl => ?_, zero_add,
+    show k - 2 * (k / 2) = k % 2 by lia]
+  · rcases Nat.even_or_odd k with hk | hk
+    · rw [ite_eq_left hk, Nat.even_iff.mp hk]
+      simp [mul_comm]
+    · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hk), Nat.odd_iff.mp hk]
       simp
-    · simp
-  · rw [ite_eq_right hk]
-    have hkodd := Nat.not_even_iff_odd.mp hk
-    obtain ⟨j, rfl⟩ := hkodd
-    rw [scaledAppellCoefficient]
-    simp only [show (2 * j + 1) / 2 + 1 = j + 1 by lia]
-    apply Finset.sum_eq_zero
-    intro l hl
-    have hlle : l ≤ j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
-    have hne : 2 * j + 1 - 2 * l ≠ 0 := by lia
-    have hzero : (0 : ℝ) ^ (2 * j + 1 - 2 * l) = 0 := zero_pow hne
-    rw [hzero]
+  · rw [zero_pow (by have := Finset.mem_range.mp hl; lia)]
     simp
 
 private theorem rescaledBasisPower_eq_sum_scaled

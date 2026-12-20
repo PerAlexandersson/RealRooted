@@ -55,30 +55,14 @@ theorem strictInterl_package_of_eval_mul_derivative_neg_succ
     (hsign : ∀ r, h.IsRoot r → g.eval r * h.derivative.eval r < 0) :
     StrictInterl h g ∧ Interlaces h g ∧ g.Splits ∧ HasSimpleRoots h ∧
       HasSimpleRoots g ∧ ∀ r, h.IsRoot r → ¬ g.IsRoot r := by
-  have hno_common : ∀ r : ℝ, ¬ (h.IsRoot r ∧ g.IsRoot r) := by
-    intro r hroot
-    have hstrict := hsign r hroot.1
-    have hzero : g.eval r = 0 := hroot.2
-    rw [hzero, zero_mul] at hstrict
-    exact (lt_irrefl 0) hstrict
-  have hdeg : g.natDegree = h.natDegree + 1 := by
-    calc
-      g.natDegree = n + 1 := hg_degree
-      _ = h.natDegree + 1 := by rw [hh_degree]
-  have hstrict : StrictInterl h g := by
-    cases n with
-    | zero =>
-        apply StrictInterl.of_natDegree_eq_zero_left hh_pos.ne_zero hh_degree hg_pos.ne_zero
-        rw [hg_degree]
-    | succ n =>
-        apply strictInterl_of_eval_mul_derivative_nonpos hh_pos hh_splits
-          (roots_nodup_of_eval_mul_derivative_neg hh_pos.ne_zero hsign) hg_pos
-          (by lia) (by lia)
-        exact fun r hr ↦ (hsign r hr).le
-  have hinter : Interlaces h g := hstrict.toInterlaces hdeg.symm
-  have hsimp := hstrict.hasSimpleRoots_of_no_common_root hno_common
-  exact ⟨hstrict, hinter, hstrict.2.1.2, hsimp.1, hsimp.2,
-    fun r hr hgr ↦ hno_common r ⟨hr, hgr⟩⟩
+  have hno : ∀ r, h.IsRoot r → ¬ g.IsRoot r := fun r hr hgr => by
+    simpa [hgr.eq_zero] using hsign r hr
+  have hstrict : StrictInterl h g :=
+    strictInterl_of_eval_mul_derivative_nonpos hh_pos hh_splits
+      (roots_nodup_of_eval_mul_derivative_neg hh_pos.ne_zero hsign) hg_pos (by lia) (by lia)
+      fun r hr ↦ (hsign r hr).le
+  have hs := hstrict.hasSimpleRoots_of_no_common_root fun r hr ↦ hno r hr.1 hr.2
+  exact ⟨hstrict, hstrict.toInterlaces (by lia), hstrict.2.1.2, hs.1, hs.2, hno⟩
 
 /-- Strict critical signs imply strict interlacing in the same-or-successor
 degree range.  The positive leading coefficients fix the orientation, and
