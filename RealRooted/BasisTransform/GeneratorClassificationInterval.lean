@@ -57,33 +57,20 @@ private theorem finiteEndomorphismPower_eq_self_of_interval_roots
   have heval (s : ℝ) : P.eval s = (finiteEndomorphismPower N s T p).coeff k := by
     simp only [P, eval_finsetSum, eval_monomial, finiteEndomorphismPower_apply,
       finsetSum_coeff, coeff_C_mul]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
+    exact Finset.sum_congr rfl fun j _ => by ring
   have hbound (s : ℝ) (hs : 0 ≤ s) :
       ‖P.eval s‖ ≤ (max |l| |h|) ^ (p.natDegree - k) * p.natDegree.choose k := by
     have hout := hroots s hs
-    have hmono := finiteEndomorphismPower_monic T N hT s hp hpdeg
-    have hdegree := finiteEndomorphismPower_natDegree T N hT s hp hpdeg
-    have hr : ∀ r ∈ (finiteEndomorphismPower N s T p).roots, ‖r‖ ≤ max |l| |h| := by
-      intro r hr
-      obtain ⟨hlr, hrh⟩ := hout.mem_of_mem_roots hr
-      rw [Real.norm_eq_abs, abs_le]
-      constructor
-      · have := neg_abs_le l
-        have := le_max_left |l| |h|
-        linarith
-      · exact hrh.trans ((le_abs_self h).trans (le_max_right |l| |h|))
-    have hb := Polynomial.coeff_le_of_roots_le (f := RingHom.id ℝ) k hmono
+    have hb := Polynomial.coeff_le_of_roots_le (f := RingHom.id ℝ) k
+      (finiteEndomorphismPower_monic T N hT s hp hpdeg)
       (by simpa only [Polynomial.map_id] using hout.splits)
-      (by simpa only [Polynomial.map_id] using hr)
-    rw [Polynomial.map_id, hdegree] at hb
+      (fun r hr => abs_le_max_abs_abs (hout.mem_of_mem_roots (by simpa using hr)).1
+        (hout.mem_of_mem_roots (by simpa using hr)).2)
+    rw [Polynomial.map_id, finiteEndomorphismPower_natDegree T N hT s hp hpdeg] at hb
     simpa only [heval] using hb
-  rw [← heval, eval_eq_eval_zero_of_norm_bounded P _ hbound t, heval]
-  have hpin : p ∈ degreeLT ℝ (N + 1) :=
-    mem_degreeLT.mpr ((degree_le_of_natDegree_le hpdeg).trans_lt
-      (by exact_mod_cast Nat.lt_succ_self N))
-  rw [finiteEndomorphismPower_zero_apply N T hT hpin]
+  rw [← heval, eval_eq_eval_zero_of_norm_bounded P _ hbound t, heval,
+    finiteEndomorphismPower_zero_apply N T hT (mem_degreeLT.mpr
+      ((degree_le_of_natDegree_le hpdeg).trans_lt (by exact_mod_cast Nat.lt_succ_self N)))]
 
 /-- On a bounded nonempty interval, an arbitrary monic triangular finite-log embedding
 preserves standard rooted polynomials only if its time-one map is the identity.
