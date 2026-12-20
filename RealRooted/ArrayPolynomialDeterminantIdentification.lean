@@ -362,33 +362,13 @@ theorem arrayNormalizedCoefficientPolynomial_recurrence (m : ℕ) :
   rw [show (Polynomial.X : ℝ[X]) = Polynomial.X ^ 1 by simp]
   ext k
   rcases k with _ | _ | l
-  · have h3 : 0 ≤ m + 3 := by lia
-    have h2 : 0 ≤ m + 2 := by lia
-    simp [h3, h2]
-  · have h3 : 1 ≤ m + 3 := by lia
-    have h2 : 1 ≤ m + 2 := by lia
-    have h1 : 0 ≤ m + 1 := by lia
-    simp [h3, h2, h1, coeff_C_mul_X_mul, coeff_C_mul_X_pow_mul,
-      dNorm_recurrence_one]
-  · by_cases htop : l + 2 = m + 3
-    · have hm3 : m + 3 ≠ 0 := by lia
-      have hnot1 : ¬m + 2 ≤ m + 1 := by lia
-      have hnot2 : ¬m + 1 ≤ m := by lia
-      simp [coeff_C_mul_X_mul, coeff_C_mul_X_pow_mul, htop, hnot1, hnot2,
-        dNorm_self_eq_zero (m + 3) hm3]
-    · by_cases hle : l + 2 ≤ m + 2
-      · have hlm : l ≤ m := by lia
-        have hl1 : l + 1 ≤ m + 1 := by lia
-        have hl3 : l + 2 ≤ m + 3 := by lia
-        simp [coeff_C_mul_X_mul, coeff_C_mul_X_pow_mul, hle, hlm, hl1, hl3,
-          dNorm_recurrence_of_le m l hlm]
-      · have hlarge : m + 3 < l + 2 := by lia
-        have hnot3 : ¬l + 2 ≤ m + 3 := by lia
-        have hnot2 : ¬l + 2 ≤ m + 2 := by lia
-        have hnot1 : ¬l + 1 ≤ m + 1 := by lia
-        have hnot0 : ¬l ≤ m := by lia
-        simp [coeff_C_mul_X_mul, coeff_C_mul_X_pow_mul, hnot3, hnot2, hnot1,
-          hnot0]
+  · simp
+  · simp [coeff_C_mul_X_mul, coeff_C_mul_X_pow_mul, dNorm_recurrence_one]
+  · rcases lt_trichotomy l (m + 1) with hl | rfl | hl
+    · simp [coeff_C_mul_X_mul, coeff_C_mul_X_pow_mul, dNorm_recurrence_of_le m l (by lia),
+        show l ≤ m by lia, show l ≤ m + 1 by lia]
+    · simp [coeff_C_mul_X_mul, coeff_C_mul_X_pow_mul, dNorm_self_eq_zero (m + 3) (by lia)]
+    · simp [coeff_C_mul_X_mul, coeff_C_mul_X_pow_mul, show ¬l ≤ m + 1 by lia, show ¬l ≤ m by lia]
 
 @[simp] theorem arrayNormalizedCoefficientPolynomial_zero :
     arrayNormalizedCoefficientPolynomial 0 = 1 := by

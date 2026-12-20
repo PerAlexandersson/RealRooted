@@ -182,34 +182,24 @@ theorem biasedSinkPolynomial_frozen_star (c : V) (L : Finset V) (O : Orientation
   let H := insert c L
   let D := frozenOutsideSinks G H O
   let q := biasedSinkWeight G (frozenOrientationLaw G H O)
-  have hz : weightedIndepPoly G q = weightedIndepPolyOn G (H ∪ D) q := by
-    apply weightedIndepPolyOn_eq_of_subset_of_eq_zero G (wt := q) (subset_univ _)
-    intro v _ hv
-    have hvH : v ∉ H := fun h => hv (mem_union_left _ h)
-    have hvD : v ∉ D := fun h => hv (mem_union_right _ h)
-    exact (frozenSinkWeight_outside G H O hvH).trans (ite_eq_right hvD)
-  have hw : ∀ v ∈ D, q v = 1 := by
-    intro v hv
-    change biasedSinkWeight G (frozenOrientationLaw G H O) v = 1
-    rw [frozenSinkWeight_outside G H O (mem_filter.mp hv).2.1, ite_eq_left hv]
-  have hcomp := biasedSinkPolynomial_comp_X_add_one G
-    (frozenOrientationLaw G H O) (fun _ => 1)
+  have hz : weightedIndepPoly G q = weightedIndepPolyOn G (H ∪ D) q :=
+    weightedIndepPolyOn_eq_of_subset_of_eq_zero G (wt := q) (subset_univ _) fun v _ hv =>
+      (frozenSinkWeight_outside G H O fun h => hv (mem_union_left _ h)).trans
+        (ite_eq_right fun h => hv (mem_union_right _ h))
+  have hcomp := biasedSinkPolynomial_comp_X_add_one G (frozenOrientationLaw G H O) fun _ => 1
   simp only [one_mul] at hcomp
   rw [hz, weightedIndepPolyOn_frozen G H D q (frozenOutsideSinks_disjoint G H O)
     (frozenOutsideSinks_indep G H O) (fun u hu v hv => frozenOutsideSinks_not_adj G H O hu hv)
-    hw, frozenIndepPoly_star G c L O hL hI] at hcomp
+    (fun v hv => (frozenSinkWeight_outside G H O (mem_filter.mp hv).2.1).trans (ite_eq_left hv)),
+    frozenIndepPoly_star G c L O hL hI] at hcomp
   have hback (p : ℝ[X]) : (p.comp (X + C 1)).comp (X - C 1) = p := by
     rw [comp_assoc, add_comp, X_comp, C_comp, sub_add_cancel, comp_X]
   rw [← hback (biasedSinkPolynomial G (frozenOrientationLaw G H O) (fun _ => 1)), hcomp]
-  simp only [mul_comp, pow_comp, add_comp, C_comp, X_comp, C_1, one_comp]
-  have hshift : (1 + (X - 1) : ℝ[X]) = X := by ring
-  have hhalf : (1 + C (1 / 2 : ℝ) * (X - 1) : ℝ[X]) =
-      C (1 / 2 : ℝ) + C (1 / 2 : ℝ) * X := by
-    have hh : C (1 / 2 : ℝ) + C (1 / 2 : ℝ) = (1 : ℝ[X]) := by
-      rw [← C_add]
-      norm_num
-    linear_combination -hh
-  rw [hshift, hhalf]
+  simp only [mul_comp, pow_comp, add_comp, C_comp, X_comp, C_1, one_comp, add_sub_cancel]
+  have hhalf : (1 + C (1 / 2 : ℝ) * (X - 1) : ℝ[X]) = C (1 / 2 : ℝ) + C (1 / 2 : ℝ) * X := by
+    linear_combination (-1 : ℝ[X]) *
+      (by rw [← C_add, add_halves, C_1] : C (1 / 2 : ℝ) + C (1 / 2 : ℝ) = (1 : ℝ[X]))
+  rw [hhalf]
 
 omit [DecidableRel G.Adj] in
 omit [Fintype V] [DecidableEq V] in

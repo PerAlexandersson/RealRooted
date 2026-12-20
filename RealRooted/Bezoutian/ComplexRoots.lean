@@ -121,42 +121,29 @@ lemma bezoutMatrix.no_complex_root_q_of_posDef {n : ℕ}
     simp [Polynomial.bezoutMatrix, Polynomial.bezoutEntry, bezoutSeqEntry, neg_add_eq_sub,
       Finset.sum_sub_distrib]
 
+/-- A real polynomial with no root in the open upper half-plane splits. -/
+private theorem splits_of_no_upper_root {p : ℝ[X]}
+    (h : ∀ z : ℂ, 0 < z.im → (p.map Complex.ofRealHom).eval z = 0 → False) : p.Splits := by
+  apply Polynomial.splits_of_all_roots_real
+  intro z hz
+  by_contra h_im_ne_zero
+  rcases lt_or_gt_of_ne h_im_ne_zero with h_neg | h_pos
+  · exact h (starRingEnd ℂ z) (by simp [h_neg])
+      (by simpa [eval_eq_sum_range] using congr_arg Star.star hz)
+  · exact h z h_pos hz
+
 lemma bezoutMatrix.splits_of_posDef {n : ℕ}
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)
     (hp_deg : p.natDegree = n) (hq_deg : q.natDegree = n)
     (hB : (bezoutMatrix n q p).PosDef) :
     p.Splits ∧ q.Splits := by
-  by_cases hn : n = 0
-  · subst hn
-    have hp : p.natDegree = 0 := hp_deg
-    have hq : q.natDegree = 0 := hq_deg
-    obtain ⟨-, hp_splits⟩ := isRealRooted_of_deg_zero (leadingCoeff_ne_zero.mp hp_pos.ne') hp
-    obtain ⟨-, hq_splits⟩ := isRealRooted_of_deg_zero (leadingCoeff_ne_zero.mp hq_pos.ne') hq
-    simp_all
-  · have hn_eq : n = n - 1 + 1 := (Nat.sub_add_cancel (Nat.pos_of_ne_zero hn)).symm
-    have hB' : (bezoutMatrix (n - 1 + 1) q p).PosDef := hn_eq ▸ hB
-    constructor
-    · apply Polynomial.splits_of_all_roots_real
-      intro z hz
-      by_contra h_im_ne_zero
-      rcases lt_or_gt_of_ne h_im_ne_zero with h_neg | h_pos
-      · have h_star_im : 0 < (starRingEnd ℂ z).im := by simp [h_neg]
-        have h_star_root : (p.map Complex.ofRealHom).eval (starRingEnd ℂ z) = 0 := by
-          simpa [eval_eq_sum_range] using congr_arg Star.star hz
-        exact bezoutMatrix.no_complex_root_of_posDef (hn_eq ▸ hp_deg.le) (hn_eq ▸ hq_deg.le)
-          hB' (starRingEnd ℂ z) h_star_im h_star_root
-      · exact bezoutMatrix.no_complex_root_of_posDef (hn_eq ▸ hp_deg.le) (hn_eq ▸ hq_deg.le)
-          hB' z h_pos hz
-    · apply Polynomial.splits_of_all_roots_real
-      intro z hz
-      by_contra h_im_ne_zero
-      rcases lt_or_gt_of_ne h_im_ne_zero with h_neg | h_pos
-      · have h_star_im : 0 < (starRingEnd ℂ z).im := by simp [h_neg]
-        have h_star_root : (q.map Complex.ofRealHom).eval (starRingEnd ℂ z) = 0 := by
-          simpa [eval_eq_sum_range] using congr_arg Star.star hz
-        exact bezoutMatrix.no_complex_root_q_of_posDef (hn_eq ▸ hp_deg.le) (hn_eq ▸ hq_deg.le)
-          hB' (starRingEnd ℂ z) h_star_im h_star_root
-      · exact bezoutMatrix.no_complex_root_q_of_posDef (hn_eq ▸ hp_deg.le) (hn_eq ▸ hq_deg.le)
-          hB' z h_pos hz
+  rcases n with _ | n
+  · obtain ⟨-, hp_splits⟩ := isRealRooted_of_deg_zero (leadingCoeff_ne_zero.mp hp_pos.ne') hp_deg
+    obtain ⟨-, hq_splits⟩ := isRealRooted_of_deg_zero (leadingCoeff_ne_zero.mp hq_pos.ne') hq_deg
+    exact ⟨hp_splits, hq_splits⟩
+  · exact ⟨splits_of_no_upper_root fun z hz =>
+      bezoutMatrix.no_complex_root_of_posDef hp_deg.le hq_deg.le hB z hz,
+      splits_of_no_upper_root fun z hz =>
+        bezoutMatrix.no_complex_root_q_of_posDef hp_deg.le hq_deg.le hB z hz⟩
 
 end RealRooted

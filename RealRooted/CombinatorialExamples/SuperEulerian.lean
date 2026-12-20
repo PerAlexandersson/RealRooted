@@ -215,39 +215,26 @@ theorem SimpleNegRooted.polarTheta {g : ℝ[X]} {d N : ℕ} (hd : 0 < d) (hN : d
     (hg : SimpleNegRooted g d) :
     SimpleNegRooted (RealRooted.polarTheta N g) d ∧
       ∀ i : Fin d, orderedRoot (RealRooted.polarTheta N g) d i < orderedRoot g d i := by
-  have hg0 : g ≠ 0 := hg.pos.ne_zero
   have hpf : IsPFPolynomial g := IsPFPolynomial.of_realRooted_nonneg hg.nonneg hg.splits
   have hdegle : g.natDegree ≤ N := by rw [hg.natDegree_eq]; lia
-  have hpfP : IsPFPolynomial (RealRooted.polarTheta N g) := polarTheta_preserves_pf hpf hdegle
-  have hshift : 2 ≤ (reciprocalShift N g).natDegree := by
-    have hcoeff : (reciprocalShift N g).coeff N ≠ 0 := by simpa using hg.coeff_zero_pos.ne'
-    exact le_trans (by lia) (le_natDegree_of_ne_zero hcoeff)
-  have hint : StrictInterl (RealRooted.polarTheta N g) g :=
-    strictInterl_polarTheta_self hpf hdegle (by lia)
-  have hno : ∀ r, (RealRooted.polarTheta N g).IsRoot r → ¬ g.IsRoot r := by
-    intro r hΘ hr
-    have hrneg : r < 0 := hg.isRoot_neg hr
-    have heval : (RealRooted.polarTheta N g).eval r = -(r * g.derivative.eval r) := by
-      simp [RealRooted.polarTheta, theta, hr.eq_zero]
-    rw [IsRoot, heval, neg_eq_zero] at hΘ
-    exact hg.simple.eval_derivative_ne_zero hr ((mul_eq_zero.mp hΘ).resolve_left hrneg.ne)
-  have htop : ((N : ℝ) - g.natDegree) * g.leadingCoeff ≠ 0 :=
-    mul_ne_zero (ne_of_gt (sub_pos.mpr (by exact_mod_cast (hg.natDegree_eq ▸ hN))))
-      (leadingCoeff_ne_zero.mpr hg0)
+  have hint : StrictInterl (RealRooted.polarTheta N g) g := strictInterl_polarTheta_self hpf hdegle
+    ((by lia : 1 ≤ N).trans (le_natDegree_of_ne_zero (p := reciprocalShift N g) (n := N)
+      (by simpa using hg.coeff_zero_pos.ne')))
+  have hno : ∀ r, (RealRooted.polarTheta N g).IsRoot r → ¬ g.IsRoot r := fun r hΘ hr =>
+    hg.simple.eval_derivative_ne_zero hr (Or.resolve_left
+      (by simpa [RealRooted.polarTheta, theta, hr.eq_zero] using hΘ) (hg.isRoot_neg hr).ne)
   have hdeg : (RealRooted.polarTheta N g).natDegree = d := by
-    have h := (natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
-      g (N : ℝ) 0 (-1) (by
-        simpa only [neg_one_mul, sub_eq_add_neg] using htop)).1
-    simpa [RealRooted.polarTheta, theta, sub_eq_add_neg, hg.natDegree_eq] using h
-  have hP0 : (RealRooted.polarTheta N g).coeff 0 ≠ 0 := by
-    have hNpos : (0 : ℝ) < N := by exact_mod_cast (by lia : 0 < N)
-    simpa [coeff_polarTheta] using (mul_pos hNpos hg.coeff_zero_pos).ne'
-  refine ⟨⟨hdeg, hpfP.hasNonnegCoeffs.pos_leadingCoeff fun h => hP0 (by simp [h]),
-    hpfP.hasNonnegCoeffs, ?_, hint.1.2,
+    have h1 := le_natDegree_of_ne_zero (p := RealRooted.polarTheta N g) (n := d) (by
+      rw [coeff_polarTheta]
+      exact mul_ne_zero (sub_ne_zero.mpr (by exact_mod_cast hN.ne')) (hg.natDegree_eq ▸ hg.pos.ne'))
+    have h2 := hg.natDegree_eq ▸ hint.natDegree_eq_or_eq_succ
+    lia
+  have hP0 : 0 < (RealRooted.polarTheta N g).coeff 0 := by
+    simpa [coeff_polarTheta] using mul_pos (by exact_mod_cast (by lia : 0 < N)) hg.coeff_zero_pos
+  have hnn := (polarTheta_preserves_pf hpf hdegle).hasNonnegCoeffs
+  exact ⟨⟨hdeg, hnn.pos_leadingCoeff fun h => hP0.ne' (by simp [h]), hnn, hP0, hint.1.2,
     (hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2).1⟩,
     orderedRoot_lt_of_strictInterl hint hdeg hg.natDegree_eq hno⟩
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by lia : 0 < N)
-  simpa [coeff_polarTheta] using mul_pos hNpos hg.coeff_zero_pos
 
 /-- The `k`-fold iterate of `θ + 1` keeps simple negative zeros and moves every ordered zero to
 the right. -/

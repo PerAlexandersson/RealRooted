@@ -278,35 +278,20 @@ theorem affineModifiedNarayanaShiftedInterlacing_modified {m : ℕ} {lam mu : �
       ((C lam * X + C mu) * modifiedNarayanaPolynomial m +
         narayanaDifference modifiedNarayanaPolynomial (m + 1)) := by
   have hm1 : 1 ≤ m := by linarith
-  have hleft_interlaces :
-      Interlaces (modifiedNarayanaPolynomial (m - 1))
-        ((C lam * X + C mu) * modifiedNarayanaPolynomial (m - 1) +
-          narayanaDifference modifiedNarayanaPolynomial m) :=
-    affineModifiedNarayanaShifted_prev_interlaces_left (mu := mu) hm hlam
-  have hright_interlaces :
-      Interlaces (modifiedNarayanaPolynomial m)
-        ((C lam * X + C mu) * modifiedNarayanaPolynomial m +
-          narayanaDifference modifiedNarayanaPolynomial (m + 1)) :=
-    affineModifiedNarayanaShifted_prev_interlaces_left
-      (m := m + 1) (mu := mu) (by lia) hlam
-  refine
-    strictInterl_of_interlaces_eval_mul_nonpos_of_no_common
-      hleft_interlaces
-      (modifiedNarayanaPolynomial_posLeadingCoeff (m - 1))
-      hright_interlaces.1.1 hright_interlaces.1.2
-      (affineModifiedNarayanaShifted_right_posLeadingCoeff (mu := mu) hlam)
-      ?_ ?_
-      (affineModifiedNarayanaShifted_left_no_common_prev hm1)
-      ?_
+  have hright_interlaces := affineModifiedNarayanaShifted_prev_interlaces_left
+    (m := m + 1) (mu := mu) (by lia) hlam
+  refine strictInterl_of_interlaces_eval_mul_nonpos_of_no_common
+    (affineModifiedNarayanaShifted_prev_interlaces_left (mu := mu) hm hlam)
+    (modifiedNarayanaPolynomial_posLeadingCoeff (m - 1))
+    hright_interlaces.1.1 hright_interlaces.1.2
+    (affineModifiedNarayanaShifted_right_posLeadingCoeff (mu := mu) hlam) ?_ ?_
+    (affineModifiedNarayanaShifted_left_no_common_prev hm1)
+    fun r hr => affineModifiedNarayanaShifted_right_eval_mul_prev_nonpos hm1 hlam hmu hr
   · rw [affineModifiedNarayanaShifted_left_natDegree (mu := mu) hm1 hlam,
       affineModifiedNarayanaShifted_right_natDegree (mu := mu) hlam]
     lia
   · rw [affineModifiedNarayanaShifted_left_natDegree (mu := mu) hm1 hlam,
       affineModifiedNarayanaShifted_right_natDegree (mu := mu) hlam]
-  · intro r hr
-    exact
-      affineModifiedNarayanaShifted_right_eval_mul_prev_nonpos
-        hm1 hlam hmu hr
 
 /-- The affine Narayana interlacing lemma in the paper's `ν ≥ -1` form for the modified
 Narayana family. -/

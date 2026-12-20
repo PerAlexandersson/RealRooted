@@ -173,39 +173,23 @@ theorem biasedSinkWeight_eq_prod (law : OrientationLaw G) (v : V) :
     biasedSinkWeight G law v =
       ∏ u : G.neighborSet v, law.prob ⟨(u.1, v), u.2.symm⟩ := by
   let edge (u : G.neighborSet v) : G.edgeSet := ⟨s(u.1, v), u.2.symm⟩
-  rw [← Finset.prod_fiberwise (s := univ) edge]
+  have hF (u : G.neighborSet v) : (sinkRequest G v (edge u)).elim 1 (fun d => law.prob d.1) =
+      law.prob ⟨(u.1, v), u.2.symm⟩ := by
+    rw [(sinkRequest_eq_some G (d := ⟨⟨(u.1, v), u.2.symm⟩, rfl⟩)).mpr rfl]
+    rfl
   unfold biasedSinkWeight requestWeight
-  refine prod_congr rfl fun e _ => ?_
+  rw [← prod_congr rfl fun u _ => hF u, ← prod_image (s := univ) (g := edge)
+    (f := fun i => (sinkRequest G v i).elim 1 fun d => law.prob d.1)
+    fun u _ u' _ h => Subtype.ext (Sym2.congr_left.mp (congrArg Subtype.val h))]
+  refine (prod_subset (subset_univ _) fun e _ he => ?_).symm
   cases hr : sinkRequest G v e with
-  | none =>
-    symm
-    apply prod_eq_one
-    intro u hu
-    have he := (mem_filter.mp hu).2
-    let d : EdgeDirection G e := ⟨⟨(u.1, v), u.2.symm⟩, congrArg Subtype.val he⟩
-    have hd := (sinkRequest_eq_some G).mpr (show d.1.snd = v from rfl)
-    rw [hr] at hd
-    contradiction
+  | none => rfl
   | some d =>
-    have hdv := (sinkRequest_eq_some G).mp hr
-    let u : G.neighborSet v := ⟨d.1.fst, by rw [← hdv]; exact d.1.adj.symm⟩
-    have hu : edge u = e := by
-      apply Subtype.ext
-      change s(d.1.fst, v) = e.1
-      rw [← hdv]
+    refine (he (mem_image.mpr ⟨⟨d.1.fst, ?_⟩, mem_univ _, Subtype.ext ?_⟩)).elim
+    · rw [← (sinkRequest_eq_some G).mp hr]; exact d.1.adj.symm
+    · change s(d.1.fst, v) = e.1
+      rw [← (sinkRequest_eq_some G).mp hr]
       exact d.2
-    rw [prod_eq_single_of_mem u (by simp only [mem_filter, mem_univ, true_and, hu])]
-    · change law.prob d.1 = law.prob ⟨(d.1.fst, v), _⟩
-      congr 1
-      apply SimpleGraph.Dart.ext
-      exact Prod.ext rfl hdv
-    · intro a ha hau
-      have hea := (mem_filter.mp ha).2
-      have had : (⟨(a.1, v), a.2.symm⟩ : G.Dart) = d.1 := by
-        exact congrArg (Subtype.val : EdgeDirection G e → G.Dart)
-          (direction_eq_of_snd G (a := ⟨⟨(a.1, v), a.2.symm⟩,
-            congrArg Subtype.val hea⟩) (b := d) hdv.symm)
-      exact (hau (Subtype.ext (congrArg (fun d : G.Dart => d.fst) had))).elim
 
 /-- The incoming product can equivalently run over all vertices, ignoring nonedges. -/
 theorem biasedSinkWeight_eq_prod_ite (law : OrientationLaw G) (v : V) :

@@ -22,51 +22,32 @@ open Polynomial
 
 namespace RealRooted.FactorialCompression
 
-private theorem factorial_real_pred (r : ℕ) (hr : 1 ≤ r) :
-    (r.factorial : ℝ) = (r : ℝ) * ((r - 1).factorial : ℝ) := by
-  have heq : r = (r - 1) + 1 := by lia
-  conv_lhs => rw [heq, Nat.factorial_succ]
-  push_cast
-  congr 1
-  exact_mod_cast (show (r - 1) + 1 = r by lia)
-
 private theorem coeff_commonKernel_succ_succ (r k : ℕ) (hr : 1 ≤ r) :
     (commonKernel (r + 1)).coeff (k + 1) = (commonKernel r).coeff (k + 1) +
       (2 * (r : ℝ)) * (commonKernel (r - 1)).coeff k := by
-  by_cases hguard : 2 * (k + 1) ≤ r + 1
-  · have hprev : 2 * k ≤ r - 1 := by lia
-    by_cases hmid : 2 * (k + 1) ≤ r
-    · have hd : r + 1 - 2 * (k + 1) = (r - 2 * (k + 1)) + 1 := by lia
-      have he : r - 1 - 2 * k = (r - 2 * (k + 1)) + 1 := by lia
-      have hrreal : (r : ℝ) = ((r - 2 * (k + 1) : ℕ) : ℝ) + 2 * (k : ℝ) + 2 := by
-        exact_mod_cast (show r = (r - 2 * (k + 1)) + 2 * k + 2 by lia)
-      rw [coeff_commonKernel, ite_eq_left hguard, coeff_commonKernel, ite_eq_left hmid,
-        coeff_commonKernel, ite_eq_left hprev, hd, he]
-      simp only [Nat.factorial_succ]
+  obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by lia⟩
+  rw [coeff_commonKernel, coeff_commonKernel, coeff_commonKernel, Nat.factorial_succ (s + 1),
+    Nat.factorial_succ s, Nat.add_sub_cancel]
+  by_cases h : 2 * (k + 1) ≤ s + 1
+  · obtain ⟨d, rfl⟩ : ∃ d, s = d + 2 * k + 1 := ⟨s - 2 * k - 1, by lia⟩
+    rw [ite_eq_left (by lia), ite_eq_left h, ite_eq_left (by lia),
+      show d + 2 * k + 1 + 1 + 1 - 2 * (k + 1) = d + 1 by lia,
+      show d + 2 * k + 1 + 1 - 2 * (k + 1) = d by lia,
+      show d + 2 * k + 1 - 2 * k = d + 1 by lia]
+    simp only [Nat.factorial_succ]
+    push_cast
+    field_simp
+    ring
+  · by_cases hs : s = 2 * k
+    · subst hs
+      rw [ite_eq_left (by lia), ite_eq_right h, ite_eq_left (by lia),
+        show 2 * k + 1 + 1 - 2 * (k + 1) = 0 by lia, Nat.sub_self]
+      simp only [Nat.factorial_succ, Nat.factorial_zero]
       push_cast
-      simp only [factorial_real_pred r hr, hrreal]
-      have hkfac : (k.factorial : ℝ) ≠ 0 := by positivity
-      have hdfac : ((r - 2 * (k + 1)).factorial : ℝ) ≠ 0 := by positivity
-      have hkpos : (k : ℝ) + 1 ≠ 0 := by positivity
-      have hdpos : ((r - 2 * (k + 1) : ℕ) : ℝ) + 1 ≠ 0 := by positivity
       field_simp
       ring
-    · have hbound : 2 * (k + 1) = r + 1 := by lia
-      have hd : r + 1 - 2 * (k + 1) = 0 := by lia
-      have he : r - 1 - 2 * k = 0 := by lia
-      have hrreal : (r : ℝ) = 2 * (k : ℝ) + 1 := by exact_mod_cast (show r = 2 * k + 1 by lia)
-      rw [coeff_commonKernel, ite_eq_left hguard, coeff_commonKernel, ite_eq_right hmid,
-        coeff_commonKernel, ite_eq_left hprev, hd, he, Nat.factorial_zero]
-      simp only [Nat.factorial_succ]
-      push_cast
-      simp only [factorial_real_pred r hr, hrreal]
-      have hkfac : (k.factorial : ℝ) ≠ 0 := by positivity
-      have hkpos : (k : ℝ) + 1 ≠ 0 := by positivity
-      field_simp
-      ring
-  · have hmid : ¬ 2 * (k + 1) ≤ r := by lia
-    have hprev : ¬ 2 * k ≤ r - 1 := by lia
-    simp [coeff_commonKernel, hguard, hmid, hprev]
+    · rw [ite_eq_right (by lia), ite_eq_right h, ite_eq_right (by lia)]
+      simp
 
 /-- The three-term recurrence `h_{r+2} = h_{r+1} + 2 (r + 1) x h_r` of the common kernel
 (Zhang, SSRN 7510941). -/

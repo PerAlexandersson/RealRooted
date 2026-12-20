@@ -107,12 +107,9 @@ theorem abs_rootCountAbove_betaProductList_sub_le {β : ℝ} (hβ : 0 < β) (hβ
     (hD : ∀ f ∈ fs, f.natDegree ≤ D) (t : ℝ) :
     |(((betaProductList β fs).roots.filter (t < ·)).card : ℤ) -
       ((betaProductList β hs).roots.filter (t < ·)).card| ≤ D := by
-  have hhD : ∀ h ∈ hs, h.natDegree ≤ D := by
-    intro h hmem
-    have hm : h.natDegree ∈ fs.map natDegree := by
-      rw [hdeg]
-      exact List.mem_map.mpr ⟨h, hmem, rfl⟩
-    obtain ⟨f, hmemf, heq⟩ := List.mem_map.mp hm
+  have hhD : ∀ h ∈ hs, h.natDegree ≤ D := fun h hmem => by
+    obtain ⟨f, hmemf, heq⟩ := List.mem_map.mp
+      (hdeg ▸ List.mem_map_of_mem (f := natDegree) hmem : h.natDegree ∈ fs.map natDegree)
     exact heq ▸ hD f hmemf
   have heq : (fs.map fun f => X ^ f.natDegree : List ℝ[X]) =
       hs.map fun f => X ^ f.natDegree := by
@@ -124,18 +121,7 @@ theorem abs_rootCountAbove_betaProductList_sub_le {β : ℝ} (hβ : 0 < β) (hβ
     ⟨(hf f hmem).1.ne_zero, (hf f hmem).1.splits, hD f hmem⟩), heq] at hfc
   rw [roots_betaProductList_shift_end β (fun h hmem =>
     ⟨(hh h hmem).1.ne_zero, (hh h hmem).1.splits, hhD h hmem⟩)] at hhc
-  apply abs_le.mpr
-  constructor
-  · have hb : (((betaProductList β hs).roots.filter (t < ·)).card : ℤ) ≤
-        ((betaProductList β fs).roots.filter (t < ·)).card + D := by
-      exact_mod_cast (by lia : ((betaProductList β hs).roots.filter (t < ·)).card ≤
-        ((betaProductList β fs).roots.filter (t < ·)).card + D)
-    linarith
-  · have hb : (((betaProductList β fs).roots.filter (t < ·)).card : ℤ) ≤
-        ((betaProductList β hs).roots.filter (t < ·)).card + D := by
-      exact_mod_cast (by lia : ((betaProductList β fs).roots.filter (t < ·)).card ≤
-        ((betaProductList β hs).roots.filter (t < ·)).card + D)
-    linarith
+  exact abs_le.mpr (by lia)
 
 /-- The order at zero of a finite diamond product is the largest input order. -/
 theorem rootMultiplicity_betaProductList_zero {β : ℝ} (hβ : 0 < β) {fs : List ℝ[X]}

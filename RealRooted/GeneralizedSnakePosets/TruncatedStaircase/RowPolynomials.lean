@@ -296,29 +296,8 @@ three, and two has rook polynomial
     truncatedStaircaseRookPolynomial_seven_four,
     truncatedStaircaseRookPolynomial_seven_five,
     truncatedStaircaseRookPolynomial_seven_six]
-  have hC7 : (C (7 : ℝ) : ℝ[X]) = 7 := Polynomial.C_eq_natCast (R := ℝ) 7
-  have hC13 : (C (13 : ℝ) : ℝ[X]) = 13 := Polynomial.C_eq_natCast (R := ℝ) 13
-  have hC18 : (C (18 : ℝ) : ℝ[X]) = 18 := Polynomial.C_eq_natCast (R := ℝ) 18
-  have hC21 : (C (21 : ℝ) : ℝ[X]) = 21 := Polynomial.C_eq_natCast (R := ℝ) 21
-  have hC22 : (C (22 : ℝ) : ℝ[X]) = 22 := Polynomial.C_eq_natCast (R := ℝ) 22
-  have hC25 : (C (25 : ℝ) : ℝ[X]) = 25 := Polynomial.C_eq_natCast (R := ℝ) 25
-  have hC27 : (C (27 : ℝ) : ℝ[X]) = 27 := Polynomial.C_eq_natCast (R := ℝ) 27
-  have hC35 : (C (35 : ℝ) : ℝ[X]) = 35 := Polynomial.C_eq_natCast (R := ℝ) 35
-  have hC56 : (C (56 : ℝ) : ℝ[X]) = 56 := Polynomial.C_eq_natCast (R := ℝ) 56
-  have hC91 : (C (91 : ℝ) : ℝ[X]) = 91 := Polynomial.C_eq_natCast (R := ℝ) 91
-  have hC98 : (C (98 : ℝ) : ℝ[X]) = 98 := Polynomial.C_eq_natCast (R := ℝ) 98
-  have hC112 : (C (112 : ℝ) : ℝ[X]) = 112 := Polynomial.C_eq_natCast (R := ℝ) 112
-  have hC119 : (C (119 : ℝ) : ℝ[X]) = 119 := Polynomial.C_eq_natCast (R := ℝ) 119
-  have hC140 : (C (140 : ℝ) : ℝ[X]) = 140 := Polynomial.C_eq_natCast (R := ℝ) 140
-  have hC175 : (C (175 : ℝ) : ℝ[X]) = 175 := Polynomial.C_eq_natCast (R := ℝ) 175
-  have hC245 : (C (245 : ℝ) : ℝ[X]) = 245 := Polynomial.C_eq_natCast (R := ℝ) 245
-  have hC315 : (C (315 : ℝ) : ℝ[X]) = 315 := Polynomial.C_eq_natCast (R := ℝ) 315
-  have hC385 : (C (385 : ℝ) : ℝ[X]) = 385 := Polynomial.C_eq_natCast (R := ℝ) 385
-  have hC490 : (C (490 : ℝ) : ℝ[X]) = 490 := Polynomial.C_eq_natCast (R := ℝ) 490
-  have hC784 : (C (784 : ℝ) : ℝ[X]) = 784 := Polynomial.C_eq_natCast (R := ℝ) 784
-  rw [hC7, hC13, hC18, hC21, hC22, hC25, hC27, hC35, hC56, hC91, hC98,
-    hC112, hC119, hC140, hC175, hC245, hC315, hC385, hC490, hC784]
-  ring_nf
+  simp only [map_ofNat]
+  ring
 
 /-- The finite-board version of `G_n` has nonnegative coefficients. -/
 theorem auxiliaryG_hasNonnegCoeffs (n : ℕ) :
