@@ -43,35 +43,15 @@ theorem RootCountCompatible.exists_two_isRoot_between_X_mul_sub_C_mul_of_even_ri
     ∃ c₁ c₂ : ℝ,
       a < c₁ ∧ c₁ < y ∧ y < c₂ ∧ c₂ < b ∧
         (X * p - C μ * q).IsRoot c₁ ∧ (X * p - C μ * q).IsRoot c₂ := by
-  have hab : a < b := lt_trans hay hyb
-  have htwo := two_le_card_roots_filter_Ioo_of_even_of_isRoot
-    hq_ne hy hay hyb heven
-  have hodd_a :=
-    hcount.odd_card_roots_gt_add_of_left_no_isRoot_Ioo
-      hp_ne hq_ne hab hp_no hqb htwo
-  have hp_count_eq :
-      (p.roots.filter (a < ·)).card = (p.roots.filter (y < ·)).card := by
-    refine card_filter_lt_eq_of_no_mem_Ioc p.roots (le_of_lt hay) ?_
-    intro r hr
-    by_cases hra : r ≤ a
-    · exact Or.inl hra
-    · right
-      by_contra hyr
-      have har : a < r := lt_of_not_ge hra
-      have hry : r ≤ y := le_of_not_gt hyr
-      exact hp_no r har (lt_of_le_of_lt hry hyb)
-        ((Polynomial.mem_roots hp_ne).mp hr)
-  have hodd_y :
-      Odd ((p.roots.filter (y < ·)).card +
-        (q.roots.filter (a < ·)).card) := by
-    simpa [hp_count_eq] using hodd_a
-  have hp_not_y : ¬ p.IsRoot y := hp_no y hay hyb
-  have hp_y_q_a_neg : p.eval y * q.eval a < 0 :=
-    hp.eval_mul_eval_neg_of_odd_card_roots_gt_add
-      hq hp_pos hq_pos hp_not_y hqa hodd_y
-  have hq_a_p_y_neg : q.eval a * p.eval y < 0 := by simpa [mul_comm] using hp_y_q_a_neg
+  have hodd_a := hcount.odd_card_roots_gt_add_of_left_no_isRoot_Ioo hp_ne hq_ne (hay.trans hyb)
+    hp_no hqb (two_le_card_roots_filter_Ioo_of_even_of_isRoot hq_ne hy hay hyb heven)
+  rw [card_filter_lt_eq_of_no_mem_Ioc p.roots hay.le fun r hr =>
+    (le_or_gt r a).imp_right fun har => not_le.mp fun hry =>
+      hp_no r har (hry.trans_lt hyb) ((mem_roots hp_ne).mp hr)] at hodd_a
+  have hneg := hp.eval_mul_eval_neg_of_odd_card_roots_gt_add
+    hq hp_pos hq_pos (hp_no y hay hyb) hqa hodd_a
   exact exists_two_isRoot_between_X_mul_sub_C_mul_of_even_right_roots_left_sign
-    hq_ne hq hay hyb ha hb hy hμ hy_neg heven hqb hq_a_p_y_neg
+    hq_ne hq hay hyb ha hb hy hμ hy_neg heven hqb (by rwa [mul_comm])
 
 /-- Positive-split, no-common-root corollary for the even right-polynomial root
 case.  The no-common-root hypothesis supplies the endpoint nonroot facts for

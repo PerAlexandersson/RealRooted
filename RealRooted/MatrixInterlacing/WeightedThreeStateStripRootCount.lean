@@ -35,36 +35,24 @@ theorem weightedStripOscillation_exists_roots {rho e : ℝ} (hrho : 0 < rho)
           Set.Ioo ((i.val : ℝ) * Real.pi) ((i.val + 1 : ℝ) * Real.pi) ∧
         ∀ z ∈ Set.Icc 0 rho, z ≤ t →
           weightedStripPhase rho e n z < (i.val + 1 : ℝ) * Real.pi := by
-    have hi : 2 * (i.val + 1) ≤ n := by have := i.isLt; lia
-    have hn : n ≠ 0 := by lia
     obtain ⟨x, y, hxy, hsub, hy, hx, hband, hbefore⟩ :=
-      weightedStripPhase_exists_passages hrho he hehalf n i.val hi
+      weightedStripPhase_exists_passages hrho he hehalf n i.val (by have := i.isLt; lia)
     have hx0 : x ∈ Set.Icc 0 rho := hsub ⟨le_rfl, hxy.le⟩
-    have hy0 : y ∈ Set.Icc 0 rho := hsub ⟨hxy.le, le_rfl⟩
-    have hsx := weightedStripOscillation_sign hrho he hehalf hx0 hn i.val hx.1.2
-    have hsy := weightedStripOscillation_sign hrho he hehalf hy0 hn (i.val + 1)
+    have hsx := weightedStripOscillation_sign hrho he hehalf hx0 (n := n) (by lia) i.val hx.1.2
+    have hsy := weightedStripOscillation_sign hrho he hehalf hy.1.1 (n := n) (by lia) (i.val + 1)
       (by simpa only [Nat.cast_add, Nat.cast_one] using hy.1.2)
-    have hsign : weightedStripOscillation rho e n x * weightedStripOscillation rho e n y < 0 := by
-      rw [pow_succ, mul_neg_one] at hsy
-      rcases neg_one_pow_eq_or ℝ i.val with h | h <;>
-        rw [h] at hsx hsy <;> nlinarith [mul_pos hsx hsy]
-    have hcont := (weightedStripOscillation_continuousOn (e := e) hrho n).mono hsub
-    have hex : ∃ t ∈ Set.Ioo x y, weightedStripOscillation rho e n t = 0 := by
-      rcases mul_neg_iff.mp hsign with ⟨hp, hn⟩ | ⟨hn, hp⟩
-      · exact intermediate_value_Ioo' hxy.le hcont ⟨hn, hp⟩
-      · exact intermediate_value_Ioo hxy.le hcont ⟨hn, hp⟩
-    obtain ⟨t, ht, hzero⟩ := hex
-    refine ⟨t, ⟨hx0.1.trans_lt ht.1, ht.2.trans_le hy0.2⟩, hzero, hband t ht, ?_⟩
-    exact fun z hz hzt => hbefore z hz (hzt.trans_lt ht.2)
+    obtain ⟨t, ht, hzero⟩ : ∃ t ∈ Set.Ioo x y, weightedStripOscillation rho e n t = 0 := by
+      have hcont := (weightedStripOscillation_continuousOn (e := e) hrho n).mono hsub
+      rcases neg_one_pow_eq_or ℝ i.val with h | h <;> rw [pow_succ, h] at hsy <;> rw [h] at hsx
+      · exact intermediate_value_Ioo' hxy.le hcont ⟨by linarith, by linarith⟩
+      · exact intermediate_value_Ioo hxy.le hcont ⟨by linarith, by linarith⟩
+    exact ⟨t, ⟨hx0.1.trans_lt ht.1, ht.2.trans_le hy.1.1.2⟩, hzero, hband t ht,
+      fun z hz hzt => hbefore z hz (hzt.trans_lt ht.2)⟩
   choose r hr using hroot
-  refine ⟨r, ?_, fun i => ⟨(hr i).1, (hr i).2.1, (hr i).2.2.1⟩⟩
-  intro i j hij
-  by_contra hn
-  have hle : r j ≤ r i := le_of_not_gt hn
-  have hupper := (hr i).2.2.2 (r j) (Set.Ioo_subset_Icc_self (hr j).1) hle
-  have hindex : (i.val : ℝ) + 1 ≤ j.val := by exact_mod_cast (show i.val + 1 ≤ j.val by lia)
-  have hlower := (hr j).2.2.1.1
-  nlinarith [mul_le_mul_of_nonneg_right hindex Real.pi_pos.le]
+  refine ⟨r, fun i j hij => ?_, fun i => ⟨(hr i).1, (hr i).2.1, (hr i).2.2.1⟩⟩
+  by_contra! hn
+  nlinarith [mul_le_mul_of_nonneg_right (show (i.val : ℝ) + 1 ≤ j.val by exact_mod_cast hij)
+    Real.pi_pos.le, (hr j).2.2.1.1, (hr i).2.2.2 (r j) (Set.Ioo_subset_Icc_self (hr j).1) hn]
 
 /-- Every positive-`rho` strip row splits with distinct negative roots, and the
 roots admit an increasing characteristic parametrization in successive phase bands. -/

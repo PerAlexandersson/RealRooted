@@ -145,41 +145,13 @@ theorem weightedWordEnding_succ_split {R : Type*} [CommSemiring R]
         ((∑ j ∈ Finset.Iio i, weightedWordEnding weight n j) +
           weightedWordEnding weight n i +
           X * ∑ j ∈ Finset.Ioi i, weightedWordEnding weight n j) := by
-  have hIio (f : Fin m → R[X]) :
-      (∑ j ∈ Finset.Iio i, f j) =
-        ∑ j, if j < i then f j else 0 := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext j
-    simp
-  have hIoi (f : Fin m → R[X]) :
-      (∑ j ∈ Finset.Ioi i, f j) =
-        ∑ j, if i < j then f j else 0 := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext j
-    simp
-  rw [weightedWordEnding_succ]
-  simp_rw [mul_assoc]
-  rw [← Finset.mul_sum]
-  congr 1
-  rw [hIio, hIoi]
-  rw [show weightedWordEnding weight n i =
-      ∑ j : Fin m, if j = i then weightedWordEnding weight n j else 0 by
-    simp]
-  rw [Finset.mul_sum, ← Finset.sum_add_distrib,
-    ← Finset.sum_add_distrib]
-  apply Fintype.sum_congr
-  intro j
-  by_cases hlt : j < i
-  · have hne : j ≠ i := ne_of_lt hlt
-    have hnlt : ¬i < j := not_lt_of_ge (le_of_lt hlt)
-    simp [hlt, hne, hnlt]
-  · by_cases hgt : i < j
-    · have hne : j ≠ i := ne_of_gt hgt
-      simp [hlt, hgt, hne]
-    · have heq : j = i := le_antisymm (not_lt.mp hgt) (not_lt.mp hlt)
-      simp [heq]
+  have hdiag : weightedWordEnding weight n i =
+      ∑ j, if j = i then weightedWordEnding weight n j else 0 := by simp
+  rw [weightedWordEnding_succ, ← Finset.filter_gt_eq_Iio, ← Finset.filter_lt_eq_Ioi,
+    Finset.sum_filter, Finset.sum_filter, hdiag, Finset.mul_sum, ← Finset.sum_add_distrib,
+    ← Finset.sum_add_distrib, Finset.mul_sum]
+  refine Fintype.sum_congr _ _ fun j => ?_
+  split_ifs <;> first | ring1 | lia
 
 /-- Every nonempty ordinary word belongs to exactly one final-letter
 refinement. -/

@@ -33,40 +33,24 @@ theorem Matrix.exists_ordered_minor_ne_zero_of_rank_eq
     ∃ rows : Fin r → Fin n, ∃ cols : Fin r → Fin m,
       StrictMono rows ∧ StrictMono cols ∧
         (A.submatrix rows cols).det ≠ 0 := by
+  classical
   obtain ⟨κ, a, ha, hspan, hli⟩ :=
     exists_linearIndependent' R A.col
-  let : Finite κ := Finite.of_injective a ha
-  let : Fintype κ := Fintype.ofFinite κ
+  let : Fintype κ := Fintype.ofInjective a ha
   have hcard : Fintype.card κ = r := by
-    calc
-      Fintype.card κ =
-          Module.finrank R (Submodule.span R (Set.range (A.col ∘ a))) :=
-        (finrank_span_eq_card hli).symm
-      _ = Module.finrank R (Submodule.span R (Set.range A.col)) := by rw [hspan]
-      _ = A.rank := (Matrix.rank_eq_finrank_span_cols A).symm
-      _ = r := hrank
+    rw [← hrank, Matrix.rank_eq_finrank_span_cols, ← hspan, finrank_span_eq_card hli]
   let e : Fin r ≃ κ := (Fintype.equivFinOfCardEq hcard).symm
-  let f : Fin r → Fin m := a ∘ e
-  have hf : Function.Injective f := ha.comp e.injective
-  let B : Matrix (Fin n) (Fin r) R := A.submatrix id f
-  have hB : Function.Injective B.mulVec := by
-    rw [Matrix.mulVec_injective_iff]
-    change LinearIndependent R (A.col ∘ f)
-    simpa only [f, Function.comp_assoc] using hli.comp e e.injective
   obtain ⟨rows, hrows, hdet⟩ :=
     Matrix.exists_ordered_minor_ne_zero_of_mulVec_injective
-      B hB id strictMono_id
-  have hdetf : (A.submatrix rows f).det ≠ 0 := by
-    simpa only [B, Matrix.submatrix_submatrix, Function.id_comp,
-      Function.comp_id] using hdet
+      (A.submatrix id (a ∘ e))
+      (Matrix.mulVec_injective_iff.mpr (hli.comp e e.injective)) id strictMono_id
   obtain ⟨s, p, hp⟩ :=
-    Set.powersetCard.exists_orderEmb_comp_perm_eq_of_injective f hf
+    Set.powersetCard.exists_orderEmb_comp_perm_eq_of_injective (a ∘ e) (ha.comp e.injective)
   let cols : Fin r ↪o Fin m := Set.powersetCard.ofFinEmbEquiv.symm s
-  refine ⟨rows, cols, hrows, cols.strictMono, ?_⟩
-  intro hzero
-  apply hdetf
-  rw [show A.submatrix rows f =
-      (A.submatrix rows cols).submatrix id p by
+  refine ⟨rows, cols, hrows, cols.strictMono, fun hzero => ?_⟩
+  refine hdet ?_
+  simp only [Matrix.submatrix_submatrix, Function.id_comp, Function.comp_id]
+  rw [show A.submatrix rows (a ∘ e) = (A.submatrix rows cols).submatrix id p by
     ext i j
     simp only [Matrix.submatrix_apply, id_eq]
     rw [hp j], Matrix.det_permute', hzero, mul_zero]

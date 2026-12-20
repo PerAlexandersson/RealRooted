@@ -369,34 +369,19 @@ theorem IsTotallyNonneg.rank_lt_rank_gaussianSandwich_add_single_zero_zero
       (B + Matrix.single 0 0 t).submatrix selected selected =
         B.submatrix selected selected + Matrix.single 0 0 t := by
     ext i j
-    simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.single_apply]
-    have hselected_zero (k : Fin (A.rank + 1)) :
-        0 = selected k ↔ 0 = k := by
-      constructor
-      · exact fun hk => hselected.injective (by simpa [selected] using hk)
-      · rintro rfl
-        rfl
-    simp only [hselected_zero]
+    simp only [Matrix.submatrix_apply, Matrix.add_apply, Matrix.single_apply, Fin.ext_iff,
+      Fin.coe_ofNat_eq_mod, Nat.zero_mod, Fin.val_castLE, selected]
   have hminor_pos :
       0 < ((B + Matrix.single 0 0 t).submatrix selected selected).det := by
     rw [hmatrix, det_add_single_zero_zero, Matrix.submatrix_submatrix]
     exact add_pos_of_nonneg_of_pos
       ((hA.gaussianSandwich_isTotallyNonneg ha) hselected hselected)
       (mul_pos ht <| hA.det_gaussianSandwich_pos_of_le_rank ha le_rfl
-        (hselected.comp Fin.strictMono_succ)
-        (hselected.comp Fin.strictMono_succ))
-  have hunit :
-      IsUnit ((B + Matrix.single 0 0 t).submatrix selected selected) := by
-    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    exact ne_of_gt hminor_pos
-  have hminor_rank :
-      ((B + Matrix.single 0 0 t).submatrix selected selected).rank =
-        A.rank + 1 := by
-    simpa using Matrix.rank_of_isUnit _ hunit
-  have hle := Matrix.rank_submatrix_le
-    (B + Matrix.single 0 0 t) selected selected
-  rw [hminor_rank] at hle
-  exact lt_of_lt_of_le (Nat.lt_succ_self _) hle
+        (hselected.comp Fin.strictMono_succ) (hselected.comp Fin.strictMono_succ))
+  have hunit := (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hminor_pos.ne')
+  have hle := (Matrix.rank_of_isUnit _ hunit).symm.trans_le
+    (Matrix.rank_submatrix_le (B + Matrix.single 0 0 t) selected selected)
+  rwa [Fintype.card_fin] at hle
 
 /-- Every compound through the rank of a Gaussian-smoothed totally
 nonnegative matrix is primitive. -/

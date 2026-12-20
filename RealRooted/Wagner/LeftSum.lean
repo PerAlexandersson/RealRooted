@@ -35,44 +35,31 @@ theorem StrictInterl.add_of_left {f g h : ℝ[X]}
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g) :
     StrictInterl h (f + g) := by
   wlog hh_pos : HasPosLeadingCoeff h generalizing h
-  · have hneg_pos : HasPosLeadingCoeff (C (-1 : ℝ) * h) := by
-      unfold HasPosLeadingCoeff at hh_pos ⊢
-      have hlt : h.leadingCoeff < 0 :=
-        lt_of_le_of_ne (not_lt.mp hh_pos) (leadingCoeff_ne_zero.mpr hhf.1.1)
-      rw [leadingCoeff_mul, leadingCoeff_C]
-      nlinarith
-    simpa only [← mul_assoc, ← C_mul, neg_one_mul, neg_neg, C_1, one_mul] using
-      (this (hhf.C_mul_left (by norm_num)) (hhg.C_mul_left (by norm_num))
-        hneg_pos).C_mul_left (show (-1 : ℝ) ≠ 0 by norm_num)
-  obtain ⟨r₁, hr₁⟩ := exists_root_upper_bound f
-  obtain ⟨r₂, hr₂⟩ := exists_root_upper_bound g
-  let r := max r₁ r₂
-  have hf_le : ∀ s ∈ f.roots, s ≤ r := fun s hs => le_max_of_le_left (hr₁ s hs)
-  have hg_le : ∀ s ∈ g.roots, s ≤ r := fun s hs => le_max_of_le_right (hr₂ s hs)
+  · have hn := hasPosLeadingCoeff_neg
+      (lt_of_le_of_ne (not_lt.mp hh_pos) (mt leadingCoeff_eq_zero.mp hhf.1.1))
+    have h1 : (-1 : ℝ) ≠ 0 := by norm_num
+    simpa using (this (hhf.C_mul_left h1) (hhg.C_mul_left h1) (by simpa using hn)).C_mul_left h1
+  obtain ⟨r, hr⟩ := exists_root_upper_bound (f * g)
+  have hfg := mul_ne_zero hf_pos.ne_zero hg_pos.ne_zero
+  have hf_le : ∀ s ∈ f.roots, s ≤ r := fun s hs => hr s (by simp [roots_mul hfg, hs])
+  have hg_le : ∀ s ∈ g.roots, s ≤ r := fun s hs => hr s (by simp [roots_mul hfg, hs])
   have hh_le : ∀ s ∈ h.roots, s ≤ r := hhf.roots_le_of_right hf_le
   have hright : ∀ p : ℝ[X], StrictInterl h p → HasPosLeadingCoeff p →
-      (∀ s ∈ p.roots, s ≤ r) → StrictInterl p ((X - C r) * h) := by
-    intro p hp hp_pos hp_le
-    rcases hp.natDegree_eq_or_eq_succ with hdeg | hdeg
-    · exact hp.mul_X_sub_C_of_sameDegree_of_roots_le r hdeg.symm hh_pos hp_pos hh_le hp_le
-    · exact (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le r hp.1.2 hp.2.1.2
-        hh_pos hp_pos hh_le hp_le hdeg.symm).mp hp
-  have hsum : StrictInterl (f + g) ((X - C r) * h) :=
-    StrictInterl.add_of_right_of_posLeadingCoeff (hright f hhf hf_pos hf_le)
-      (hright g hhg hg_pos hg_le) hf_pos hg_pos
-  have hsum_pos : HasPosLeadingCoeff (f + g) := by
-    grind [hasPosLeadingCoeff_add_of_natDegree_lt_right,
-      hasPosLeadingCoeff_add_of_same_natDegree, hasPosLeadingCoeff_add_of_natDegree_lt_left]
-  have hsum_le : ∀ s ∈ (f + g).roots, s ≤ r :=
-    hsum.roots_le_of_right (roots_le_X_sub_C_mul hhf.1.2 hh_le)
-  have hXh_deg : ((X - C r) * h).natDegree = h.natDegree + 1 := by
-    rw [natDegree_mul (X_sub_C_ne_zero r) hhf.1.1, natDegree_X_sub_C]
-    lia
+      (∀ s ∈ p.roots, s ≤ r) → StrictInterl p ((X - C r) * h) := fun p hp hp_pos hp_le =>
+    hp.natDegree_eq_or_eq_succ.elim
+      (fun hd => hp.mul_X_sub_C_of_sameDegree_of_roots_le r hd.symm hh_pos hp_pos hh_le hp_le)
+      fun hd => (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le r hp.1.2 hp.2.1.2
+        hh_pos hp_pos hh_le hp_le hd.symm).mp hp
+  have hsum := StrictInterl.add_of_right_of_posLeadingCoeff (hright f hhf hf_pos hf_le)
+    (hright g hhg hg_pos hg_le) hf_pos hg_pos
+  have hsum_pos := (hf_pos.add_and_natDegree hg_pos).1
+  have hsum_le := hsum.roots_le_of_right (roots_le_X_sub_C_mul hhf.1.2 hh_le)
+  have hd := natDegree_mul (X_sub_C_ne_zero r) hhf.1.1
   rcases hsum.natDegree_eq_or_eq_succ with hdeg | hdeg
   · exact (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le r hhf.1.2 hsum.1.2
-      hh_pos hsum_pos hh_le hsum_le (by lia)).mpr hsum
-  · exact hsum.of_mul_X_sub_C_of_sameDegree_of_roots_le (by lia) hh_pos hsum_pos hh_le
-      hsum_le
+      hh_pos hsum_pos hh_le hsum_le (by simp at hd; lia)).mpr hsum
+  · exact hsum.of_mul_X_sub_C_of_sameDegree_of_roots_le (by simp at hd; lia) hh_pos
+      hsum_pos hh_le hsum_le
 
 /-- Recursive compatibility data for iterating Wagner (2) along a nonempty
 list. Each new head term must be interlaced by the same left bound and have
