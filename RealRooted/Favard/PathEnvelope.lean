@@ -358,35 +358,25 @@ private theorem envelope_aux (hη1 : ∀ e, η (e + 1) ≤ 1 / 4)
     (∀ m, N = 2 * m + 1 → ∀ x : K, |x| ≤ 1 → |d x N| ≤ d 1 N * |x|) ∧
     (∀ m, N = 2 * m → envConst η m ≤ d 1 N ∧
       ∀ x : K, |x| ≤ 1 → |d x N| ≤ envConst η m * (1 - x ^ 2) + d 1 N * x ^ 2) := by
-  induction N using Nat.strong_induction_on with
-  | _ N ih =>
-  have dec := fun x ↦ eq_chebHat_add_sum (h0 x) (h1 x) (hrec x) N
+  refine Nat.strong_induction_on N fun N ih => ?_
   have hδ : ∀ e, 0 ≤ 1 / 4 - η (e + 1) := fun e ↦ by linarith [hη1 e]
   have hpos : ∀ i < N, 0 ≤ d 1 i := fun i hi ↦ (ih i hi).1
-  have hodd : ∀ j, 2 * j + 1 < N → ∀ x : K, |x| ≤ 1 →
-      |d x (2 * j + 1)| ≤ d 1 (2 * j + 1) * |x| :=
-    fun j hj ↦ (ih _ hj).2.1 j rfl
-  have heven : ∀ j, 2 * j < N → envConst η j ≤ d 1 (2 * j) ∧ ∀ x : K, |x| ≤ 1 →
-      |d x (2 * j)| ≤ envConst η j * (1 - x ^ 2) + d 1 (2 * j) * x ^ 2 :=
-    fun j hj ↦ (ih _ hj).2.2 j rfl
-  have hunif : ∀ i < N, ∀ x : K, |x| ≤ 1 → |d x i| ≤ d 1 i := by
-    intro i hi x hx
+  have hodd := fun j (hj : 2 * j + 1 < N) ↦ (ih _ hj).2.1 j rfl
+  have heven := fun j (hj : 2 * j < N) ↦ (ih _ hj).2.2 j rfl
+  have hunif : ∀ i < N, ∀ x : K, |x| ≤ 1 → |d x i| ≤ d 1 i := fun i hi x hx => by
     have hx2 : x ^ 2 ≤ 1 := by nlinarith [abs_nonneg x, sq_abs x]
     rcases Nat.even_or_odd' i with ⟨j, rfl | rfl⟩
-    · obtain ⟨hB, hb⟩ := heven j hi
-      nlinarith [hb x hx, sq_nonneg x]
+    · nlinarith [(heven j hi).2 x hx, (heven j hi).1, sq_nonneg x]
     · nlinarith [hodd j hi x hx, hpos _ hi, abs_nonneg x]
   refine ⟨?_, ?_, ?_⟩
-  · rw [dec 1]
+  · rw [eq_chebHat_add_sum (h0 1) (h1 1) (hrec 1) N]
     exact add_nonneg (chebHat_one_pos N).le (sum_nonneg fun i hi ↦
       mul_nonneg (mul_nonneg (hδ i) (chebShift_one_nonneg _)) (hpos i (mem_range.mp hi)))
   · rintro m rfl x hx
     exact odd_envelope_step h0 h1 hrec m hδ hunif hodd hx
   · rintro m rfl
-    constructor
-    · exact envConst_le_even_step h0 h1 hrec hη1 m hδ hpos fun j hj ↦
-        (heven j hj).1
-    · exact fun x hx => even_envelope_step h0 h1 hrec m hδ hodd heven hx
+    exact ⟨envConst_le_even_step h0 h1 hrec hη1 m hδ hpos fun j hj ↦ (heven j hj).1,
+      fun x hx => even_envelope_step h0 h1 hrec m hδ hodd heven hx⟩
 
 variable (hη1 : ∀ e, η (e + 1) ≤ 1 / 4) (h0 : ∀ x, d x 0 = 1) (h1 : ∀ x, d x 1 = x)
   (hrec : ∀ x n, d x (n + 2) = x * d x (n + 1) - η (n + 1) * d x n)

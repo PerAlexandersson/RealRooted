@@ -140,39 +140,24 @@ theorem coeff_coeff_of_quadratic {G : PowerSeries (Polynomial K)}
 /-- The Narayana quadratic has exactly one formal-series solution. -/
 theorem existsUnique_quadratic : ∃! G : PowerSeries (Polynomial K),
     G = (1 + X * G) * (1 + C Polynomial.X * X * G) := by
-  let c : PowerSeries (Polynomial K) := C Polynomial.X
   let T : PowerSeries (Polynomial K) → PowerSeries (Polynomial K) :=
-    fun S => X * (1 + S) * (1 + c * S)
+    fun S => X * (1 + S) * (1 + C Polynomial.X * S)
   obtain ⟨S, hS0, hST⟩ := exists_constantCoeff_eq_zero_apply_eq_self T
-    (by intro a _; simp [T])
-    (by
-      intro a b j _ _ hab
-      have heq : T a - T b = (a - b) * X * (1 + c + c * (a + b)) := by
+    (fun a _ => by simp [T])
+    (fun a b j _ _ hab => by
+      have heq : T a - T b =
+          (a - b) * X * (1 + C Polynomial.X + C Polynomial.X * (a + b)) := by
         simp only [T]
         ring
       rw [heq, pow_succ]
       exact dvd_mul_of_dvd_left (mul_dvd_mul hab (dvd_refl X)) _)
-  let G := mk fun m => coeff (m + 1) S
-  have hSG : X * G = S := by
-    apply PowerSeries.ext
-    intro n
-    cases n with
-    | zero => simpa only [coeff_zero_eq_constantCoeff_apply, map_mul,
-        constantCoeff_X, zero_mul] using hS0.symm
-    | succ n => simp [G]
+  obtain ⟨G, rfl⟩ := X_dvd_iff.mpr hS0
   have hG : G = (1 + X * G) * (1 + C Polynomial.X * X * G) := by
-    apply mul_left_cancel₀ (X_ne_zero (R := Polynomial K))
-    calc X * G = S := hSG
-    _ = X * (1 + S) * (1 + c * S) := hST.symm
-    _ = X * ((1 + X * G) * (1 + C Polynomial.X * X * G)) := by
-      rw [← hSG]
-      dsimp only [c]
-      ring
-  refine ⟨G, hG, ?_⟩
-  intro H hH
-  apply PowerSeries.ext
-  intro m
-  ext k
+    refine mul_left_cancel₀ (X_ne_zero (R := Polynomial K)) (hST.symm.trans ?_)
+    simp only [T]
+    ring
+  refine ⟨G, hG, fun H hH => ?_⟩
+  ext m k
   rw [coeff_coeff_of_quadratic hH, coeff_coeff_of_quadratic hG]
 
 /-- Coefficient extraction `[t^n] G(t, x t^r)` for a bivariate Narayana series. -/

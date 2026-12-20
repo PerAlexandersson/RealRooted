@@ -46,37 +46,24 @@ private theorem contract_two_parts_of_coeff_pos {G : ℝ[X]}
     HasPosLeadingCoeff (contract 2 G.divX) ∧ HasPosLeadingCoeff (contract 2 G) ∧
       ((contract 2 G).natDegree = (contract 2 G.divX).natDegree + 1 ∨
         (contract 2 G).natDegree = (contract 2 G.divX).natDegree) := by
-  have hodd : ∀ m, 2 * m + 1 ≤ G.natDegree → G.natDegree ≤ 2 * m + 2 →
-      (contract 2 G.divX).natDegree = m ∧ HasPosLeadingCoeff (contract 2 G.divX) := by
-    intro m hlo hhi
-    have hcoeff : (contract 2 G.divX).coeff m = G.coeff (2 * m + 1) := by
-      rw [coeff_contract (by decide), coeff_divX, mul_comm]
-    have hm : (contract 2 G.divX).natDegree = m :=
-      natDegree_eq_of_le_of_coeff_ne_zero
-        (natDegree_contract_two_divX_le_of_natDegree_le hhi)
-        (hcoeff ▸ (hG _ hlo).ne')
+  have key : ∀ (F : ℝ[X]) (m : ℕ), 2 * m ≤ F.natDegree → F.natDegree ≤ 2 * m + 1 →
+      (∀ k ≤ F.natDegree, 0 < F.coeff k) →
+      (contract 2 F).natDegree = m ∧ HasPosLeadingCoeff (contract 2 F) := by
+    intro F m hlo hhi hF
+    have hcoeff : (contract 2 F).coeff m = F.coeff (2 * m) :=
+      (coeff_contract (p := 2) (by decide) F m).trans (congrArg F.coeff (mul_comm m 2))
+    have hm : (contract 2 F).natDegree = m :=
+      natDegree_eq_of_le_of_coeff_ne_zero (natDegree_contract_two_le_of_natDegree_le hhi)
+        (hcoeff ▸ (hF _ hlo).ne')
     refine ⟨hm, ?_⟩
     rw [HasPosLeadingCoeff, leadingCoeff, hm, hcoeff]
-    exact hG _ hlo
-  have heven : ∀ m, 2 * m ≤ G.natDegree → G.natDegree ≤ 2 * m + 1 →
-      (contract 2 G).natDegree = m ∧ HasPosLeadingCoeff (contract 2 G) := by
-    intro m hlo hhi
-    have hcoeff : (contract 2 G).coeff m = G.coeff (2 * m) := by
-      rw [coeff_contract (by decide), mul_comm]
-    have hm : (contract 2 G).natDegree = m :=
-      natDegree_eq_of_le_of_coeff_ne_zero
-        (natDegree_contract_two_le_of_natDegree_le hhi)
-        (hcoeff ▸ (hG _ hlo).ne')
-    refine ⟨hm, ?_⟩
-    rw [HasPosLeadingCoeff, leadingCoeff, hm, hcoeff]
-    exact hG _ hlo
-  obtain ⟨m, hm | hm⟩ := Nat.even_or_odd' G.natDegree
-  · obtain ⟨hod, hop⟩ := hodd (m - 1) (by lia) (by lia)
-    obtain ⟨hed, hep⟩ := heven m (by lia) (by lia)
-    exact ⟨hop, hep, Or.inl (by lia)⟩
-  · obtain ⟨hod, hop⟩ := hodd m (by lia) (by lia)
-    obtain ⟨hed, hep⟩ := heven m (by lia) (by lia)
-    exact ⟨hop, hep, Or.inr (by lia)⟩
+    exact hF _ hlo
+  have hdiv : G.divX.natDegree = G.natDegree - 1 := natDegree_divX_eq_natDegree_tsub_one
+  have hpos : ∀ k ≤ G.divX.natDegree, 0 < G.divX.coeff k := fun k hk => by
+    simpa only [coeff_divX] using hG (k + 1) (by lia)
+  obtain ⟨hod, hop⟩ := key _ ((G.natDegree - 1) / 2) (by lia) (by lia) hpos
+  obtain ⟨hed, hep⟩ := key G (G.natDegree / 2) (by lia) (by lia) hG
+  exact ⟨hop, hep, by lia⟩
 
 /-- Converse odd/even Hermite--Biehler theorem: if `q(x²) + x p(x²)` is Hurwitz
 stable and `p`, `q` are nonzero, then `p` interlaces `q`.
