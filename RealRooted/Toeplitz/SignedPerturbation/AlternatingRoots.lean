@@ -69,38 +69,26 @@ theorem splits_and_strictInterl_of_alternating (hf : f.IsMonicOfDegree n) (hFn :
     (hne : ∀ j, 1 ≤ j → j ≤ n → F.eval (r j) ≠ 0) :
     f.Splits ∧ HasSimpleRoots f ∧ StrictInterl F f ∧ ∀ x, f.IsRoot x → F.eval x ≠ 0 := by
   have hroots := roots_eq_of_distinct_roots hf r hanti hroot
-  have hnd : (increasingRoots r n).Nodup := (increasingRoots_pairwise hanti).imp ne_of_lt
+  have hpw := increasingRoots_pairwise hanti
+  have hmem (x : ℝ) : f.IsRoot x ↔ x ∈ increasingRoots r n := by
+    rw [← mem_roots hf.ne_zero, hroots, Multiset.mem_coe]
   have hsplit : f.Splits := by
-    rw [splits_iff_card_roots, hroots, hf.natDegree_eq]
-    simp [increasingRoots]
-  refine ⟨hsplit, ?_, ?_, ?_⟩
-  · intro x hx
-    rw [← count_roots, hroots, Multiset.coe_count]
-    refine List.count_eq_one_of_mem hnd ?_
-    rwa [← Multiset.mem_coe, ← hroots, mem_roots hf.ne_zero]
-  · refine Interlaces.toStrictInterl ?_
-    refine RealRooted.MaWang.interlaces_of_consecutive_signs_of_natDegree_lt hf.ne_zero hsplit hF
-      (by rw [hf.natDegree_eq]; exact hFn) ?_
-    have hperm : (f.roots.sort (· ≤ ·)).Perm (increasingRoots r n) := by
-      rw [← Multiset.coe_eq_coe, Multiset.sort_eq, hroots]
-    have hsort : f.roots.sort (· ≤ ·) = increasingRoots r n :=
-      List.Perm.eq_of_pairwise' (Multiset.pairwise_sort _ _)
-        ((increasingRoots_pairwise hanti).imp le_of_lt) hperm
-    simp only [hsort]
+    rw [splits_iff_card_roots, hroots, hf.natDegree_eq]; simp [increasingRoots]
+  refine ⟨hsplit, fun x hx => ?_, ?_, fun x hx => ?_⟩
+  · rw [← count_roots, hroots, Multiset.coe_count]
+    exact List.count_eq_one_of_mem (hpw.imp ne_of_lt) ((hmem x).1 hx)
+  · refine Interlaces.toStrictInterl <|
+      RealRooted.MaWang.interlaces_of_consecutive_signs_of_natDegree_lt hf.ne_zero hsplit hF
+        (by rwa [hf.natDegree_eq]) ?_
     have hchain : List.IsChain (fun a b => F.eval a * F.eval b < 0) (increasingRoots r n) := by
-      rw [List.isChain_iff_getElem]
-      intro i hi
+      refine List.isChain_iff_getElem.2 fun i hi => ?_
       have hi' : i + 1 < n := by simpa [increasingRoots] using hi
-      simp only [increasingRoots, List.getElem_map, List.getElem_range]
-      have := hsign (n - (i + 1)) (by lia) (by lia)
-      rw [show n - (i + 1) + 1 = n - i by lia] at this
-      linarith
+      simpa [increasingRoots, show n - (i + 1) + 1 = n - i by lia, mul_comm] using
+        hsign (n - (i + 1)) (by lia) (by lia)
+    simp only [hroots, Multiset.coe_sort, List.mergeSort_eq_self _ (hpw.imp le_of_lt)]
     exact fun pre a b rest h => List.isChain_iff_forall_rel_of_append_cons_cons.mp hchain h
-  · intro x hx
-    have hx' : x ∈ f.roots := (mem_roots hf.ne_zero).mpr hx
-    rw [hroots] at hx'
-    simp only [increasingRoots, Multiset.mem_coe, List.mem_map, List.mem_range] at hx'
-    obtain ⟨i, hi, rfl⟩ := hx'
+  · obtain ⟨i, hi, rfl⟩ : ∃ i < n, r (n - i) = x := by
+      simpa [increasingRoots] using (hmem x).1 hx
     exact hne _ (by lia) (by lia)
 
 end Alternating

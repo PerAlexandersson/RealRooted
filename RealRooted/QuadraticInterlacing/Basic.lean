@@ -104,39 +104,22 @@ theorem strictInterl_of_iterateTDeriv_neg
       StrictInterl (iterateTDeriv (-eps) k f)
         (iterateTDeriv (-eps) k g)) :
     StrictInterl f g := by
-  let delta : ℕ → ℝ := fun M ↦ ((M : ℝ) + 1)⁻¹
-  have hdelta_pos (M : ℕ) : 0 < delta M := by
-    dsimp [delta]
-    positivity
-  have hdelta : Filter.Tendsto delta Filter.atTop (nhds 0) := by
-    simpa [delta, one_div] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hneg_delta :
-      Filter.Tendsto (fun M ↦ -(delta M)) Filter.atTop (nhds 0) := by
-    simpa using hdelta.neg
-  let fM : ℕ → ℝ[X] := fun M ↦ iterateTDeriv (-(delta M)) k f
-  let gM : ℕ → ℝ[X] := fun M ↦ iterateTDeriv (-(delta M)) k g
-  have hinterl (M : ℕ) : Interl (fM M) (gM M) :=
-    (hreg (delta M) (hdelta_pos M)).toInterl
-  have hfM_pf (M : ℕ) : IsPFPolynomial (fM M) := by
-    apply IsPFPolynomial.of_realRooted_nonneg
-    · exact hf.iterateTDeriv_neg (hdelta_pos M).le k
-    · exact (hreg (delta M) (hdelta_pos M)).1.2
-  have hgM_pf (M : ℕ) : IsPFPolynomial (gM M) := by
-    apply IsPFPolynomial.of_realRooted_nonneg
-    · exact hg.iterateTDeriv_neg (hdelta_pos M).le k
-    · exact (hreg (delta M) (hdelta_pos M)).2.1.2
-  have hlimit : Interl f g :=
-    interl_of_pf_coeff_tendsto_of_natDegree_le hfM_pf hgM_pf hinterl
-      (N := max f.natDegree g.natDegree)
-      (fun M ↦ by simp [fM]) (fun M ↦ by simp [gM])
-      (fun i ↦ by
-        simpa [fM, Function.comp_def] using
-          (continuousAt_coeff_iterateTDeriv_zero k f i).tendsto.comp hneg_delta)
-      (fun i ↦ by
-        simpa [gM, Function.comp_def] using
-          (continuousAt_coeff_iterateTDeriv_zero k g i).tendsto.comp hneg_delta)
-  exact hlimit.toStrictInterl_of_ne hf_ne hg_ne
+  obtain ⟨δ, -, hδ, hlim⟩ := exists_seq_strictAnti_tendsto' (zero_lt_one' ℝ)
+  have hneg : Filter.Tendsto (fun M ↦ -(δ M)) Filter.atTop (nhds 0) := by
+    simpa using hlim.neg
+  exact (interl_of_pf_coeff_tendsto_of_natDegree_le (N := max f.natDegree g.natDegree)
+    (fun M ↦ IsPFPolynomial.of_realRooted_nonneg (hf.iterateTDeriv_neg (hδ M).1.le k)
+      (hreg _ (hδ M).1).1.2)
+    (fun M ↦ IsPFPolynomial.of_realRooted_nonneg (hg.iterateTDeriv_neg (hδ M).1.le k)
+      (hreg _ (hδ M).1).2.1.2)
+    (fun M ↦ (hreg _ (hδ M).1).toInterl) (fun M ↦ by simp) (fun M ↦ by simp)
+    (fun i ↦ by
+      simpa [Function.comp_def] using
+        (continuousAt_coeff_iterateTDeriv_zero k f i).tendsto.comp hneg)
+    (fun i ↦ by
+      simpa [Function.comp_def] using
+        (continuousAt_coeff_iterateTDeriv_zero k g i).tendsto.comp hneg)).toStrictInterl_of_ne
+    hf_ne hg_ne
 
 /-- The quadratic polynomial path `H + 2 a G + a² F`. -/
 def quadraticInterlacingPencil (F G H : ℝ[X]) (a : ℝ) : ℝ[X] :=

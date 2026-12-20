@@ -345,37 +345,24 @@ theorem shortTailCertificate_sound {k H : ℕ} (hk : k ≤ 66)
       ((H + 1 : ℕ) - shortTailBound k 1) * ((lossRow k H).coeff 0 -
         coefficientNorm (4 / 5 : ℚ) (lossRow k H - C ((lossRow k H).coeff 0))) := by
   dsimp only [shortTailCertificate] at hc
-  have hh := of_decide_eq_true hc
+  obtain ⟨h1, h2⟩ := of_decide_eq_true hc
   have hB : (0 : ℚ) < 5 ^ 64 := by positivity
   have hA : (0 : ℚ) < (H.factorial : ℚ) * 5 ^ H := by positivity
-  have h1 : (shortTailNumerator k 1 : ℚ) < ((H + 1 : ℕ) : ℚ) * 5 ^ 64 := by exact_mod_cast hh.1
-  rw [shortTailNumerator_eq hk] at h1
-  have h2 : ((∑ j ∈ range (H + 1), ((H.factorial / j.factorial : ℕ) : ℤ) *
-      arrayNormNumerator H ((shortCoefficientTable k H).getD j #[]) *
-        shortTailNumerator k (H + 1 - j) : ℤ) : ℚ) <
-      (((H + 1 : ℕ) : ℚ) * 5 ^ 64 - (shortTailNumerator k 1 : ℚ)) *
-        (shortMarginNumerator H (shortCoefficientTable k H) : ℚ) := by
-    exact_mod_cast hh.2
-  have hb : ((∑ j ∈ range (H + 1), ((H.factorial / j.factorial : ℕ) : ℤ) *
-      arrayNormNumerator H ((shortCoefficientTable k H).getD j #[]) *
-        shortTailNumerator k (H + 1 - j) : ℤ) : ℚ) =
-      (H.factorial : ℚ) * 5 ^ H * 5 ^ 64 *
-        ∑ j ∈ range (H + 1), coefficientNorm (4 / 5 : ℚ) (differenceRow k j) *
-          shortTailBound k (H + 1 - j) := by
-    simp only [Int.cast_sum, Int.cast_mul, Int.cast_natCast, mul_sum]
-    apply sum_congr rfl
-    intro j hj
-    have hjH := Nat.le_of_lt_succ (mem_range.mp hj)
+  have h1' := (Int.cast_lt (R := ℚ)).2 h1
+  have h2' := (Int.cast_lt (R := ℚ)).2 h2
+  simp only [Int.cast_sum, Int.cast_mul, Int.cast_natCast, Int.cast_sub, Int.cast_pow,
+    Int.cast_ofNat] at h1' h2'
+  rw [shortTailNumerator_eq hk] at h1'
+  rw [Finset.sum_congr rfl (g := fun j => (H.factorial : ℚ) * 5 ^ H * 5 ^ 64 *
+      (coefficientNorm (4 / 5 : ℚ) (differenceRow k j) * shortTailBound k (H + 1 - j)))
+    fun j hj => ?_, ← mul_sum, shortTailNumerator_eq hk, shortMarginNumerator_eq] at h2'
+  · exact ⟨(mul_lt_mul_iff_right₀ hB).mp (by linarith),
+      (mul_lt_mul_iff_right₀ (mul_pos hA hB)).mp (by linarith)⟩
+  · have hjH := Nat.le_of_lt_succ (mem_range.mp hj)
     rw [arrayNormNumerator_shortCoefficientTable hjH, shortTailNumerator_eq hk]
     have hf : ((H.factorial / j.factorial : ℕ) : ℚ) * j.factorial = H.factorial := by
       exact_mod_cast Nat.div_mul_cancel (Nat.factorial_dvd_factorial hjH)
     linear_combination (5 : ℚ) ^ H * 5 ^ 64 *
       coefficientNorm (4 / 5 : ℚ) (differenceRow k j) * shortTailBound k (H + 1 - j) * hf
-  rw [hb, shortTailNumerator_eq hk, shortMarginNumerator_eq] at h2
-  constructor
-  · apply (mul_lt_mul_iff_right₀ hB).mp
-    simpa only [mul_comm] using h1
-  · apply (mul_lt_mul_iff_right₀ (mul_pos hA hB)).mp
-    convert h2 using 1; ring
 
 end RealRooted.LongCycleDescents.Structural

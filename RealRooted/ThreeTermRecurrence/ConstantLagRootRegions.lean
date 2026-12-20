@@ -39,35 +39,22 @@ private theorem scalar_necessary {b d : ℝ} (hb : 0 < b) (s : ℕ → ℝ)
     rw [hrec]
     field_simp [ne_of_gt (hs n), ne_of_gt (hs (n + 1))]
   let L := sInf (Set.range u)
-  have hne : (Set.range u).Nonempty := Set.range_nonempty u
-  have hbounded : BddBelow (Set.range u) :=
-    ⟨0, by rintro x ⟨n, rfl⟩; exact (hu n).le⟩
-  have hL (n : ℕ) : L ≤ u n := csInf_le hbounded (Set.mem_range_self n)
+  have hL (n : ℕ) : L ≤ u n :=
+    csInf_le ⟨0, by rintro x ⟨n, rfl⟩; exact (hu n).le⟩ (Set.mem_range_self n)
   have hdL : 0 < d - L := by
-    have := hL 1
-    rw [hurec 0] at this
-    have := div_pos (sq_pos_of_pos hb) (hu 0)
-    linarith
+    have h := hL 1
+    rw [hurec 0] at h
+    linarith [div_pos (sq_pos_of_pos hb) (hu 0)]
   have hbound (n : ℕ) : b ^ 2 / (d - L) ≤ u n := by
-    apply (div_le_iff₀ hdL).2
+    rw [div_le_iff₀ hdL, mul_comm]
     have h := hL (n + 1)
     rw [hurec n] at h
-    have h' := (div_le_iff₀ (hu n)).mp (show b ^ 2 / u n ≤ d - L by linarith)
-    nlinarith
-  have hLL : b ^ 2 / (d - L) ≤ L :=
-    le_csInf hne (by rintro x ⟨n, rfl⟩; exact hbound n)
-  have hLpos : 0 < L := lt_of_lt_of_le (div_pos (sq_pos_of_pos hb) hdL) hLL
-  have hquad : b ^ 2 ≤ L * (d - L) := (div_le_iff₀ hdL).mp hLL
-  have hd : 2 * b ≤ d := by nlinarith [sq_nonneg (L - b)]
-  have hdisc : 0 ≤ d ^ 2 - 4 * b ^ 2 := by nlinarith
-  have hsqrt := Real.sq_sqrt hdisc
-  have hsqrt0 := Real.sqrt_nonneg (d ^ 2 - 4 * b ^ 2)
-  have hlow : (d - Real.sqrt (d ^ 2 - 4 * b ^ 2)) / 2 ≤ L := by
-    by_contra h
-    have hdiff : Real.sqrt (d ^ 2 - 4 * b ^ 2) < d - 2 * L := by linarith
-    have hsq := sq_lt_sq₀ hsqrt0 (by linarith : 0 ≤ d - 2 * L) |>.2 hdiff
-    nlinarith
-  exact ⟨hd, hlow.trans (hL 0)⟩
+    exact (div_le_iff₀ (hu n)).1 (by linarith)
+  have hquad : b ^ 2 ≤ L * (d - L) := (div_le_iff₀ hdL).1
+    (le_csInf (Set.range_nonempty u) (by rintro x ⟨n, rfl⟩; exact hbound n))
+  have hLpos : 0 < L := by nlinarith [sq_pos_of_pos hb]
+  have habs := Real.abs_le_sqrt (x := d - 2 * L) (y := d ^ 2 - 4 * b ^ 2) (by nlinarith)
+  exact ⟨by nlinarith [sq_nonneg (L - b)], by linarith [hL 0, le_abs_self (d - 2 * L)]⟩
 
 /-- The two positive characteristic roots, including their coincident boundary. -/
 private theorem characteristic_roots {b d : ℝ} (hb : 0 < b) (hd : 2 * b ≤ d) :

@@ -69,34 +69,19 @@ theorem shiftedJacobiMonic_quadrature_orthogonality
           (shiftedJacobiMonic n α β).eval (x i) *
           (shiftedJacobiMonic k α β).eval (x i) =
       if n = k then shiftedJacobiMonicNorm n α β else 0 := by
-  let pn := shiftedJacobiMonic n α β
-  let pk := shiftedJacobiMonic k α β
-  have hndeg : pn.natDegree = n :=
-    (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).natDegree_eq n
-  have hkdeg : pk.natDegree = k :=
-    (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).natDegree_eq k
-  have hdeg : (pn * pk).natDegree ≤ 2 * q - 2 := by
-    calc
-      (pn * pk).natDegree ≤ pn.natDegree + pk.natDegree := natDegree_mul_le
-      _ ≤ (q - 1) + (q - 1) := by rw [hndeg, hkdeg]; lia
-      _ = 2 * q - 2 := by lia
-  have hquad := shiftedJacobi_quadrature_exact_of_roots
-    hq hα hβ x hx hroot hdeg
-  change shiftedJacobiInner α β pn pk = _ at hquad
-  calc
-    _ = shiftedJacobiInner α β pn pk := by
-      simpa only [eval_mul, pn, pk, mul_assoc] using hquad.symm
-    _ = _ := by
-      by_cases hnk : n = k
-      · subst k
-        simp [shiftedJacobiMonicNorm, pn, pk]
-      · simp only [hnk, ↓reduceIte]
-        rcases lt_or_gt_of_ne hnk with hlt | hgt
-        · rw [← shiftedJacobiInner_comm]
-          exact shiftedJacobiMonicInner_eq_zero hα hβ pn
-            (by simpa [hndeg] using hlt)
-        · exact shiftedJacobiMonicInner_eq_zero hα hβ pk
-            (by simpa [hkdeg] using hgt)
+  have hd := (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).natDegree_eq
+  have hquad := shiftedJacobi_quadrature_exact_of_roots hq hα hβ x hx hroot
+    (f := shiftedJacobiMonic n α β * shiftedJacobiMonic k α β)
+    (natDegree_mul_le.trans (by rw [hd n, hd k]; lia))
+  change shiftedJacobiInner α β (shiftedJacobiMonic n α β) (shiftedJacobiMonic k α β) = _ at hquad
+  simp only [eval_mul, ← mul_assoc] at hquad
+  rw [← hquad]
+  rcases lt_trichotomy n k with hlt | rfl | hgt
+  · rw [ite_eq_right hlt.ne, shiftedJacobiInner_comm]
+    exact shiftedJacobiMonicInner_eq_zero hα hβ _ (by rw [hd n]; exact hlt)
+  · simp [shiftedJacobiMonicNorm]
+  · rw [ite_eq_right hgt.ne']
+    exact shiftedJacobiMonicInner_eq_zero hα hβ _ (by rw [hd k]; exact hgt)
 
 /-- Explicit quadrature inverse of `jacobiEvaluationMatrix`. -/
 def jacobiEvaluationMatrixInv (q : ℕ) (α β : ℝ) (x : Fin q → ℝ) :
