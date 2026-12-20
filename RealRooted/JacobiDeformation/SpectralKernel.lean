@@ -412,9 +412,6 @@ theorem quasiJacobiCollocationMatrix_increasingEigenvalues
   let hA : A.IsHermitian :=
     quasiJacobiCollocationMatrix_isHermitian hq hα hβ x hx hroot
   let μ : Fin q → ℝ := fun k => eigenvalue (α + β + 2) k
-  have hs : 0 < α + β + 2 := by linarith
-  have hchar : A.charpoly = ∏ k : Fin q, (X - C (μ k)) :=
-    quasiJacobiCollocationMatrix_charpoly hq hα hβ x hx hroot
   have hrootsA :
       (↑(List.ofFn fun k : Fin q => increasingEigenvalues A hA k) : Multiset ℝ) =
         A.charpoly.roots := by
@@ -423,25 +420,14 @@ theorem quasiJacobiCollocationMatrix_increasingEigenvalues
       rw [← Finset.map_univ_equiv (Fin.revPerm (n := q)), Finset.map_val,
         Multiset.map_map]
     rfl
-  have hrootsμ :
-      A.charpoly.roots =
-        (↑(List.ofFn μ) : Multiset ℝ) := by
-    rw [hchar, Polynomial.roots_prod]
-    · simp [Fin.univ_val_map]
-    · exact Finset.prod_ne_zero_iff.mpr fun k _ =>
-        Polynomial.X_sub_C_ne_zero (μ k)
-  have hpairA :
-      (List.ofFn fun k : Fin q => increasingEigenvalues A hA k).Pairwise (· ≤ ·) :=
-    List.pairwise_ofFn.2 fun _ _ hkl =>
-      increasingEigenvalues_monotone A hA hkl.le
-  have hpairμ : (List.ofFn μ).Pairwise (· ≤ ·) :=
-    List.pairwise_ofFn.2 fun _ _ hkl =>
-      (eigenvalue_strictMono hs hkl).le
-  have hperm : List.Perm
-      (List.ofFn fun k : Fin q => increasingEigenvalues A hA k) (List.ofFn μ) :=
-    Multiset.coe_eq_coe.mp (hrootsA.trans hrootsμ)
-  have hlists := List.Perm.eq_of_pairwise' hpairA hpairμ hperm
-  exact congrFun (List.ofFn_inj.mp hlists) n
+  have hrootsμ : A.charpoly.roots = (↑(List.ofFn μ) : Multiset ℝ) := by
+    rw [quasiJacobiCollocationMatrix_charpoly hq hα hβ x hx hroot, Polynomial.roots_prod]
+    · simp [Fin.univ_val_map, μ]
+    · exact Finset.prod_ne_zero_iff.mpr fun k _ => Polynomial.X_sub_C_ne_zero (μ k)
+  exact congrFun (List.ofFn_inj.mp (List.Perm.eq_of_pairwise'
+    (List.pairwise_ofFn.2 fun _ _ hkl => increasingEigenvalues_monotone A hA hkl.le)
+    (List.pairwise_ofFn.2 fun _ _ hkl => (eigenvalue_strictMono (by linarith) hkl).le)
+    (Multiset.coe_eq_coe.mp (hrootsA.trans hrootsμ)))) n
 
 /-- The signed quasi-Jacobi collocation matrix has simple spectrum. -/
 theorem quasiJacobiCollocationMatrix_sortedEigenvalues_strictAnti

@@ -93,39 +93,23 @@ private theorem quadratic_monomial_family_splits
       (T (X ^ (m + 2) * q) + C (2 * b) * T (X ^ (m + 1) * q) +
         C (b ^ 2) * T (X ^ m * q)).Splits := by
   intro b hb
-  let r : ℝ[X] := X ^ m * (X + C b) ^ 2 * q
-  have hrpf : IsPFPolynomial r :=
-    ((isPFPolynomial_X_pow m).mul ((isPFPolynomial_X_add_C hb).pow 2)).mul hq
-  have hr0 : r ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (pow_ne_zero _ X_ne_zero)
-      (pow_ne_zero _ (X_add_C_ne_zero b))) hq0
-  have hrdeg : r.natDegree ≤ D := by
-    dsimp [r]
-    rw [natDegree_mul
-      (mul_ne_zero (pow_ne_zero _ X_ne_zero)
-        (pow_ne_zero _ (X_add_C_ne_zero b))) hq0,
-      natDegree_mul (pow_ne_zero _ X_ne_zero)
-        (pow_ne_zero _ (X_add_C_ne_zero b)),
-      natDegree_pow, natDegree_X, natDegree_pow, natDegree_X_add_C]
-    simp only [mul_one]
-    lia
-  have hr_expand :
-      r = X ^ (m + 2) * q + C (2 * b) * (X ^ (m + 1) * q) +
-        C (b ^ 2) * (X ^ m * q) := by
-    dsimp [r]
-    rw [show X ^ (m + 2) = X ^ m * X ^ 2 by exact pow_add X m 2,
-      show X ^ (m + 1) = X ^ m * X by rw [pow_succ]]
-    simp only [map_mul, map_pow, map_ofNat]
-    ring
-  have hmap : T r =
+  have h1 : (X : ℝ[X]) ^ m ≠ 0 := pow_ne_zero _ X_ne_zero
+  have h2 : (X + C b : ℝ[X]) ^ 2 ≠ 0 := pow_ne_zero _ (X_add_C_ne_zero b)
+  have hC (k : ℝ) (p : ℝ[X]) : T (C k * p) = C k * T p := by
+    rw [← Polynomial.smul_eq_C_mul, T.map_smul, Polynomial.smul_eq_C_mul]
+  have hmap : T (X ^ m * (X + C b) ^ 2 * q) =
       T (X ^ (m + 2) * q) + C (2 * b) * T (X ^ (m + 1) * q) +
         C (b ^ 2) * T (X ^ m * q) := by
-    rw [hr_expand, T.map_add, T.map_add]
-    rw [← Polynomial.smul_eq_C_mul, ← Polynomial.smul_eq_C_mul,
-      T.map_smul, T.map_smul, Polynomial.smul_eq_C_mul,
-      Polynomial.smul_eq_C_mul]
+    rw [show X ^ m * (X + C b) ^ 2 * q = X ^ (m + 2) * q +
+        C (2 * b) * (X ^ (m + 1) * q) + C (b ^ 2) * (X ^ m * q) by
+      simp only [map_mul, map_pow, map_ofNat]
+      ring, T.map_add, T.map_add, hC, hC]
   rw [← hmap]
-  exact (hTrr hrpf hr0 hrdeg).2
+  refine (hTrr (((isPFPolynomial_X_pow m).mul ((isPFPolynomial_X_add_C hb).pow 2)).mul hq)
+    (mul_ne_zero (mul_ne_zero h1 h2) hq0) ?_).2
+  rw [natDegree_mul (mul_ne_zero h1 h2) hq0, natDegree_mul h1 h2, natDegree_pow, natDegree_X,
+    natDegree_pow, natDegree_X_add_C]
+  lia
 
 /-- Quadratic tangent closure advances the adjacent nonnegative affine combinations. -/
 private theorem strictInterl_quadratic_affine_step

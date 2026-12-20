@@ -64,39 +64,26 @@ private theorem nonneg_coeffs_affine_lag_second_order_derivative_aux
     ∀ n k, 0 ≤ coeff (P n) k
   | 0, k => by
       rw [h0, coeff_one]
-      split_ifs <;> norm_num
+      positivity
   | 1, k => by
       rw [h1, coeff_add, coeff_one, coeff_X]
-      split_ifs <;> norm_num
+      positivity
   | n + 2, k => by
       have hnn1 := nonneg_coeffs_affine_lag_second_order_derivative_aux
         ha hc h0 h1 hrec habove (n + 1)
       have hnn0 := nonneg_coeffs_affine_lag_second_order_derivative_aux
         ha hc h0 h1 hrec habove n
-      have hcoeff : ∀ j : ℕ, coeff (P (n + 2)) (j + 1) =
-          (a * ((j : ℝ) + 1) + 1) * coeff (P (n + 1)) (j + 1) +
-            (((a + 1) + a * (n : ℝ)) - a * (j : ℝ)) * coeff (P (n + 1)) j +
-              c * coeff (P n) j := fun j =>
-        second_order_derivative_coeff_succ_succ P a c
-          (fun m => (a + 1) + a * (m : ℝ)) hrec n j
-      rcases Nat.eq_zero_or_pos k with rfl | hk
+      rcases k with _ | j
       · rw [coeff_zero_affine_lag_second_order_derivative h0 h1 hrec (n + 2)]
         norm_num
-      · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
-        rw [hcoeff j]
-        have hfirst :
-            0 ≤ (a * ((j : ℝ) + 1) + 1) * coeff (P (n + 1)) (j + 1) :=
-          mul_nonneg (by positivity) (hnn1 (j + 1))
-        have hlast : 0 ≤ c * coeff (P n) j := mul_nonneg hc (hnn0 j)
-        have hmiddle :
-            0 ≤ (((a + 1) + a * (n : ℝ)) - a * (j : ℝ)) *
-              coeff (P (n + 1)) j := by
-          by_cases hj : n + 1 < j
-          · rw [habove (n + 1) j hj]
-            simp
-          · have hjle : (j : ℝ) ≤ (n : ℝ) + 1 := by exact_mod_cast (by lia : j ≤ n + 1)
-            exact mul_nonneg (by nlinarith) (hnn1 j)
-        linarith
+      · rw [second_order_derivative_coeff_succ_succ P a c
+          (fun m => (a + 1) + a * (m : ℝ)) hrec n j]
+        refine add_nonneg (add_nonneg (mul_nonneg (by positivity) (hnn1 _)) ?_)
+          (mul_nonneg hc (hnn0 j))
+        rcases lt_or_ge (n + 1) j with hj | hj
+        · rw [habove (n + 1) j hj, mul_zero]
+        · have hjle : (j : ℝ) ≤ (n : ℝ) + 1 := by exact_mod_cast hj
+          exact mul_nonneg (by nlinarith) (hnn1 j)
 
 private theorem top_affine_lag_second_order_derivative
     (h0 : P 0 = 1) (h1 : P 1 = 1 + X)

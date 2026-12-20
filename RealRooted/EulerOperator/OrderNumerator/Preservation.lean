@@ -117,43 +117,21 @@ theorem orderNumeratorStep_natDegree_tight
     (hp : IsPFPolynomial p) (hpdeg : p.natDegree = m)
     {c : ℝ} (hc : 0 < c) (hbound : (D : ℝ) + 1 - c = m) :
     (orderNumeratorStep c D p).natDegree = m := by
+  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by lia⟩
+  have hz (i : ℕ) (h : j + 1 < i) : p.coeff i = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
   apply natDegree_eq_of_le_of_coeff_ne_zero
   · rw [natDegree_le_iff_coeff_eq_zero]
     intro k hk
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : k ≠ 0)
-    rw [orderNumeratorStep_coeff_succ]
-    have hzero1 : p.coeff (j + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by simpa [hpdeg] using (show m < j + 1 by lia))
-    rw [hzero1]
-    by_cases hj : j = m
-    · subst j
-      rw [hbound]
-      ring
-    · have hmj : m < j := by lia
-      have hzero : p.coeff j = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by simpa [hpdeg] using hmj)
-      rw [hzero]
-      ring
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : m ≠ 0)
-    rw [orderNumeratorStep_coeff_succ]
-    have htop : 0 < p.coeff (j + 1) := by
-      apply lt_of_le_of_ne' (hp.hasNonnegCoeffs (j + 1))
-      have hp0 : p ≠ 0 := by
-        intro hzero
-        simp [hzero] at hpdeg
-      have htopne : p.coeff (j + 1) ≠ 0 := by
-        have htopne' : p.coeff (Nat.succ j) ≠ 0 := by
-          rw [← hpdeg, coeff_natDegree]
-          exact leadingCoeff_ne_zero.mpr hp0
-        simpa only [Nat.succ_eq_add_one] using htopne'
-      exact htopne
-    have hbound' : (D : ℝ) + 1 - c - (j : ℝ) = 1 := by
-      rw [hbound]
-      push_cast
-      ring
-    rw [hbound']
-    have hscalar : 0 < c + (j + 1 : ℕ) := by positivity
-    have hjnn : 0 ≤ p.coeff j := hp.hasNonnegCoeffs j
-    linarith [mul_pos hscalar htop]
+    obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : k ≠ 0)
+    rw [orderNumeratorStep_coeff_succ, hz (i + 1) (by lia)]
+    rcases (show j + 1 ≤ i by lia).eq_or_lt with rfl | h
+    · rw [hbound, sub_self, zero_mul, mul_zero, zero_add]
+    · rw [hz i h, mul_zero, mul_zero, zero_add]
+  · have hlast : 0 < p.coeff (j + 1) := (hp.hasNonnegCoeffs _).lt_of_ne' (by
+      rw [← hpdeg]
+      exact leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt (n := 0) (by lia)))
+    rw [orderNumeratorStep_coeff_succ, show (D : ℝ) + 1 - c - j = 1 by rw [hbound]; push_cast; ring]
+    have := mul_pos (by positivity : 0 < c + ((j + 1 : ℕ) : ℝ)) hlast
+    linarith [hp.hasNonnegCoeffs j]
 
 end RealRooted

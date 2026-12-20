@@ -71,39 +71,22 @@ private theorem pf_and_interl_aux
     let B : Polynomial ℝ := C c * X ^ r * ∏ j ∈ t, (1 + C (β j) * X)
     let ℓ := fun j => affineLogCoeff (Q : PowerSeries ℝ) (B : PowerSeries ℝ) j
     IsPFPolynomial (ℓ n) ∧ Interl (ℓ n) (ℓ (n + 1)) := by
-  let Q : Polynomial ℝ := ∏ i ∈ s, (1 - C (α i) * X)
-  let B : Polynomial ℝ := C c * X ^ r * ∏ j ∈ t, (1 + C (β j) * X)
-  have hQ0 : PowerSeries.constantCoeff (Q : PowerSeries ℝ) = 1 := by
-    simp [Q, Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod]
-  have hB0 : PowerSeries.constantCoeff (B : PowerSeries ℝ) = 0 := by
-    simp [B, Polynomial.coeff_zero_eq_eval_zero, hr]
+  intro Q B _
   have hprops (a : ℝ) (ha : 0 < a) (j : ℕ) :
-      IsPFPolynomial (affineNegativePowerCoeff a
-        (Q : PowerSeries ℝ) (B : PowerSeries ℝ) j) ∧
-      (affineNegativePowerCoeff a
-        (Q : PowerSeries ℝ) (B : PowerSeries ℝ) j).natDegree ≤ j ∧
-      Interl (affineNegativePowerCoeff a
-        (Q : PowerSeries ℝ) (B : PowerSeries ℝ) j)
-        (affineNegativePowerCoeff a
-          (Q : PowerSeries ℝ) (B : PowerSeries ℝ) (j + 1)) := by
+      let P := affineNegativePowerCoeff a (Q : PowerSeries ℝ) (B : PowerSeries ℝ)
+      IsPFPolynomial (P j) ∧ (P j).natDegree ≤ j ∧ Interl (P j) (P (j + 1)) := by
     obtain ⟨_, hsplit, _, hdegree, hcoeff, hinterl⟩ :=
       affineNegativePowerCoeff_factor_properties s hs α hα t β hβ hc ha r hr j
-    refine ⟨IsPFPolynomial.of_realRooted_nonneg ?_ hsplit,
+    refine ⟨IsPFPolynomial.of_realRooted_nonneg (fun k => ?_) hsplit,
       hdegree.trans_le (Nat.div_le_self j r), hinterl⟩
-    intro k
-    by_cases hk : k ≤ j / r
+    rcases le_or_gt k (j / r) with hk | hk
     · exact (hcoeff k hk).le
-    · have hlarge :
-          (affineNegativePowerCoeff a
-            (Q : PowerSeries ℝ) (B : PowerSeries ℝ) j).natDegree < k := by
-        rw [hdegree]
-        exact Nat.lt_of_not_ge hk
-      simpa only [Polynomial.coeff_eq_zero_of_natDegree_lt hlarge] using
-        (le_refl (0 : ℝ))
+    · rw [coeff_eq_zero_of_natDegree_lt (by rw [hdegree]; exact hk)]
   exact affineLogCoeff_isPFPolynomial_and_interl_of_pos
-    (Q : PowerSeries ℝ) (B : PowerSeries ℝ) hQ0 hB0
-    (fun a ha j => (hprops a ha j).1)
-    (fun a ha j => (hprops a ha j).2.1)
+    (Q : PowerSeries ℝ) (B : PowerSeries ℝ)
+    (by simp [Q, Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod])
+    (by simp [B, Polynomial.coeff_zero_eq_eval_zero, hr])
+    (fun a ha j => (hprops a ha j).1) (fun a ha j => (hprops a ha j).2.1)
     (fun a ha j => (hprops a ha j).2.2) n hn
 
 section

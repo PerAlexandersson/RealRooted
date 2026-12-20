@@ -56,43 +56,17 @@ theorem natDegree_neg_insertionOperator
     (a b : ℝ) {f : ℝ[X]} (hf : f ≠ 0) (hdeg : 1 ≤ f.natDegree)
     (hb : 0 < b) :
     (-insertionOperator a b f).natDegree = f.natDegree + 1 := by
-  have hform :
-      -insertionOperator a b f =
-        X * (X * f.derivative) - X * f.derivative +
-          C b * (X * f) - C a * f := by
-    simp only [insertionOperator, darbouxOperator]
-    ring
-  have hXX : (X * (X * f.derivative)).natDegree ≤ f.natDegree + 1 := by
-    calc
-      (X * (X * f.derivative)).natDegree ≤
-          X.natDegree + (X * f.derivative).natDegree := natDegree_mul_le
-      _ ≤ X.natDegree + (X.natDegree + f.derivative.natDegree) :=
-        Nat.add_le_add_left natDegree_mul_le _
-      _ ≤ f.natDegree + 1 := by rw [natDegree_X, f.natDegree_derivative]; lia
-  have hX : (X * f.derivative).natDegree ≤ f.natDegree + 1 := by
-    calc
-      (X * f.derivative).natDegree ≤ X.natDegree + f.derivative.natDegree :=
-        natDegree_mul_le
-      _ ≤ f.natDegree + 1 := by rw [natDegree_X, f.natDegree_derivative]; lia
-  have hbX : (C b * (X * f)).natDegree ≤ f.natDegree + 1 := by
-    calc
-      (C b * (X * f)).natDegree ≤ (X * f).natDegree := by
-        simpa using Polynomial.natDegree_C_mul_le b (X * f)
-      _ ≤ X.natDegree + f.natDegree := natDegree_mul_le
-      _ = f.natDegree + 1 := by simp [natDegree_X, Nat.add_comm]
-  have ha : (C a * f).natDegree ≤ f.natDegree + 1 :=
-    (Polynomial.natDegree_C_mul_le a f).trans (by lia)
-  have hsub :
-      (X * (X * f.derivative) - X * f.derivative).natDegree ≤
-        f.natDegree + 1 :=
-    (natDegree_sub_le _ _).trans (max_le hXX hX)
-  have hadd :
-      (X * (X * f.derivative) - X * f.derivative + C b * (X * f)).natDegree ≤
-        f.natDegree + 1 :=
-    (natDegree_add_le _ _).trans (max_le hsub hbX)
+  have hX (g : ℝ[X]) (h : g.natDegree ≤ f.natDegree) : (X * g).natDegree ≤ f.natDegree + 1 :=
+    (natDegree_mul_le_of_le natDegree_X_le h).trans (by lia)
+  have hXd : (X * f.derivative).natDegree ≤ f.natDegree :=
+    (natDegree_mul_le_of_le natDegree_X_le (natDegree_derivative_le f)).trans (by lia)
   apply natDegree_eq_of_le_of_coeff_ne_zero
-  · rw [hform]
-    exact (natDegree_sub_le _ _).trans (max_le hadd ha)
+  · rw [show -insertionOperator a b f = X * (X * f.derivative) - X * f.derivative +
+        C b * (X * f) - C a * f by simp only [insertionOperator, darbouxOperator]; ring]
+    exact (natDegree_sub_le _ _).trans (max_le ((natDegree_add_le _ _).trans (max_le
+      ((natDegree_sub_le _ _).trans (max_le (hX _ hXd) (hXd.trans (Nat.le_add_right _ 1))))
+      ((natDegree_C_mul_le _ _).trans (hX f le_rfl))))
+      ((natDegree_C_mul_le _ _).trans (Nat.le_add_right _ 1)))
   · rw [coeff_neg_insertionOperator_succ_natDegree a b hdeg]
     exact mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hf)
 

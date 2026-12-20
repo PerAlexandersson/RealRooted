@@ -602,39 +602,11 @@ theorem polynomial_eval_eq_coordinateFactor_mul_rawJacobiKernel
       hprod hcomp,
     appellJacobiKernel_eq_normalizedShiftedJacobi_sum m δ hc hd z,
     eval_finsetSum]
-  simp only [Polynomial.eval_mul, Polynomial.eval_C]
-  have hsum :
-      (∑ l : Fin (m + 1),
-          kernelWeight m δ (c + d) l / normalizedJacobiNorm c d l *
-            (normalizedShiftedJacobi l c d).eval z *
-              (normalizedShiftedJacobi l c d).eval r) =
-        shiftedJacobiMoment (c - 1) (d - 1) 0 *
-          rawJacobiKernel m δ (c - 1) (d - 1) r z := by
-    calc
-      _ = ∑ l : Fin (m + 1),
-          kernelWeight m δ (c + d) l *
-              (normalizedShiftedJacobi l c d).eval z *
-                (normalizedShiftedJacobi l c d).eval r /
-            normalizedJacobiNorm c d l := by
-              apply Finset.sum_congr rfl
-              intro l _
-              ring
-      _ = shiftedJacobiMoment (c - 1) (d - 1) 0 *
-          ∑ l : Fin (m + 1),
-            kernelWeight m δ (c + d) l *
-                (shiftedJacobiMonic l (c - 1) (d - 1)).eval z *
-                  (shiftedJacobiMonic l (c - 1) (d - 1)).eval r /
-              shiftedJacobiMonicNorm l (c - 1) (d - 1) :=
-        kernelWeight_normalizedJacobi_sum_eq_moment_zero_mul_raw
-          (m := m) δ hc hd
-      _ = _ := by
-        unfold rawJacobiKernel
-        congr 1
-        apply Finset.sum_congr rfl
-        intro l _
-        ring_nf
-  rw [hsum]
-  ring
+  simp only [Polynomial.eval_mul, Polynomial.eval_C, rawJacobiKernel,
+    show c - 1 + (d - 1) + 2 = c + d by ring]
+  rw [mul_assoc _ (shiftedJacobiMoment _ _ _),
+    ← kernelWeight_normalizedJacobi_sum_eq_moment_zero_mul_raw (m := m) δ hc hd (r := r) (z := z)]
+  exact congrArg _ (Finset.sum_congr rfl fun l _ => by ring)
 
 /-- The coordinate factor in the raw-kernel identity is positive at every
 negative image coordinate. -/
