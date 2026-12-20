@@ -153,32 +153,20 @@ theorem exceptionalBasePolynomial_eq_C_mul_shiftedJacobi (m ε : ℕ) :
   let scale : ℝ := (Ring.choose ((m : ℝ) + α) m)⁻¹
   have hα : -1 < α := by
     dsimp only [α]
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
-  have hchoose : 0 < Ring.choose ((m : ℝ) + α) m := by
-    apply Polynomial.ring_choose_pos
-    linarith
-  change exceptionalBasePolynomial m ε =
-    C scale * shiftedJacobi m α 0
-  apply eq_of_jacobi_differential_equation m (α := α) (β := 0) hα
+    linarith [(Nat.cast_nonneg ε : (0 : ℝ) ≤ ε)]
+  have hchoose : 0 < Ring.choose ((m : ℝ) + α) m := Polynomial.ring_choose_pos (by linarith)
+  change exceptionalBasePolynomial m ε = C scale * shiftedJacobi m α 0
+  apply eq_of_jacobi_differential_equation m (β := 0) hα
   · exact natDegree_exceptionalBasePolynomial_le m ε
-  · rw [natDegree_C_mul (inv_ne_zero hchoose.ne'),
-      natDegree_shiftedJacobi m hα (by norm_num)]
-  · rw [coeff_exceptionalBasePolynomial, ite_eq_left (Nat.zero_le m),
-      exceptionalBaseCoeff_zero, coeff_C_mul, coeff_shiftedJacobi,
-      ite_eq_left (Nat.zero_le m)]
-    simp [scale, hchoose.ne']
+  · exact (natDegree_C_mul_le _ _).trans (natDegree_shiftedJacobi m hα (by norm_num)).le
+  · simp [coeff_exceptionalBasePolynomial, coeff_shiftedJacobi, exceptionalBaseCoeff_zero, scale,
+      hchoose.ne']
   · have hbase := exceptionalBasePolynomial_differentialEquation m ε
-    dsimp only [insertionOperator, darbouxOperator, intervalWeight] at hbase ⊢
-    dsimp only [α]
+    dsimp only [insertionOperator, darbouxOperator, intervalWeight, α] at hbase ⊢
     ring_nf at hbase ⊢
     exact hbase
-  · have h := shiftedJacobi_differential_equation m α 0
-    have hscaled := congrArg (C scale * ·) h
-    simp only [mul_zero, derivative_C_mul] at hscaled ⊢
-    dsimp only [scale, α] at hscaled ⊢
-    ring_nf at hscaled ⊢
-    exact hscaled
+  · simp only [derivative_C_mul]
+    linear_combination C scale * shiftedJacobi_differential_equation m α 0
 
 private theorem neg_one_lt_exceptionalAlpha (ε : ℕ) : -1 < (ε : ℝ) - 1 / 2 := by
   have : 0 ≤ (ε : ℝ) := by positivity
@@ -773,34 +761,18 @@ theorem exceptionalEulerInverse_topCoeff_det_ne_zero
           (exceptionalEulerInverse m ε γ₂).coeff (m - 1) ≠
       (exceptionalEulerInverse m ε γ₂).coeff m *
           (exceptionalEulerInverse m ε γ₁).coeff (m - 1) := by
-  let R₁ := exceptionalEulerInverse m ε γ₁
-  let R₂ := exceptionalEulerInverse m ε γ₂
-  have hb₁ : R₁.coeff (m - 1) ≠ 0 := coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₁
-  have hb₂ : R₂.coeff (m - 1) ≠ 0 := coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₂
   intro hdet
-  have hratio : R₁.coeff m / R₁.coeff (m - 1) =
-      R₂.coeff m / R₂.coeff (m - 1) :=
-    (div_eq_div_iff hb₁ hb₂).2 hdet
-  rw [show R₁ = exceptionalEulerInverse m ε γ₁ by rfl,
-    exceptionalEulerInverse_topCoeff_ratio m ε hm hγ₁,
-    show R₂ = exceptionalEulerInverse m ε γ₂ by rfl,
-    exceptionalEulerInverse_topCoeff_ratio m ε hm hγ₂] at hratio
-  have hbase :
-      exceptionalBaseCoeff m ε m /
-          exceptionalBaseCoeff m ε (m - 1) ≠ 0 :=
-    div_ne_zero
-      (exceptionalBaseCoeff_ne_zero_of_le m ε m le_rfl)
-      (exceptionalBaseCoeff_ne_zero_of_le m ε (m - 1) (by lia))
-  have hparameter :
-      (γ₁ + (m : ℝ) - 1) / (γ₁ + m) =
-        (γ₂ + (m : ℝ) - 1) / (γ₂ + m) :=
-    mul_left_cancel₀ hbase (by
-      simpa only [mul_div_assoc] using hratio)
-  rcases lt_or_gt_of_ne hγ with hγlt | hγgt
-  · exact (exceptionalParameterTopRatio_strictMono m hm hγ₁ hγ₂ hγlt).ne
-      hparameter
-  · exact (exceptionalParameterTopRatio_strictMono m hm hγ₂ hγ₁ hγgt).ne'
-      hparameter
+  have hb₁ := coeff_exceptionalEulerInverse_ne_zero_of_le m ε (m - 1) (by lia) hγ₁
+  have hb₂ := coeff_exceptionalEulerInverse_ne_zero_of_le m ε (m - 1) (by lia) hγ₂
+  have hratio := (div_eq_div_iff hb₁ hb₂).2 hdet
+  rw [exceptionalEulerInverse_topCoeff_ratio m ε hm hγ₁,
+    exceptionalEulerInverse_topCoeff_ratio m ε hm hγ₂, mul_div_assoc, mul_div_assoc] at hratio
+  have hparameter := mul_left_cancel₀ (div_ne_zero
+    (exceptionalBaseCoeff_ne_zero_of_le m ε m le_rfl)
+    (exceptionalBaseCoeff_ne_zero_of_le m ε (m - 1) (by lia))) hratio
+  exact hγ.lt_or_gt.elim
+    (fun h => (exceptionalParameterTopRatio_strictMono m hm hγ₁ hγ₂ h).ne hparameter)
+    fun h => (exceptionalParameterTopRatio_strictMono m hm hγ₂ hγ₁ h).ne' hparameter
 
 /-- A nonzero pencil member at distinct positive parameters cannot drop below
 degree `m - 1`. -/

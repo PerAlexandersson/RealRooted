@@ -438,34 +438,21 @@ theorem exists_eq_exp_mul_prod_of_norm_le_exp {f : ℂ → ℂ} (hf : Differenti
     (h : ∀ z, ‖f z‖ ≤ Real.exp (C * (1 + ‖z‖))) {n : ℕ} {z : Fin n → ℂ}
     (hz : ∀ w : ℂ, analyticOrderAt f w = Set.encard {k | z k = w}) :
     ∃ a : ℂ, ∀ w : ℂ, f w = Complex.exp (a * w) * ∏ i, (1 - w / z i) := by
-  classical
-  have hf0 : f 0 ≠ 0 := by rw [h0]; exact one_ne_zero
-  have hz0 := zero_enumeration_ne_zero hf hf0 hz
-  have hPd : Differentiable ℂ (fun x => ∏ i, (1 - x / z i)) := by fun_prop
+  have hz0 := zero_enumeration_ne_zero hf (by rw [h0]; exact one_ne_zero) hz
   have hord : ∀ w, analyticOrderAt f w = analyticOrderAt (fun x => ∏ i, (1 - x / z i)) w := by
     intro w
     rw [hz, analyticOrderAt_finset_prod_one_sub z hz0, ← Set.encard_coe_eq_coe_finsetCard]
     simp
-  have hlow : ∃ B D : ℝ, ∀ x : ℝ, 0 ≤ x → ∃ R, x ≤ R ∧ R ≤ x + D ∧
-      ∀ w : ℂ, ‖w‖ = R → Real.exp (-(B * (1 + R) ^ (3 / 2 : ℝ))) ≤
-        ‖∏ i, (1 - w / z i)‖ := by
-    refine ⟨0, 2 * ∑ i, ‖z i‖, fun x hx =>
-      ⟨x + 2 * ∑ i, ‖z i‖, ?_, le_rfl, fun w hw => ?_⟩⟩
-    · have : 0 ≤ ∑ i, ‖z i‖ := Finset.sum_nonneg fun i _ => norm_nonneg _
-      linarith
-    · simp only [zero_mul, neg_zero, Real.exp_zero, norm_prod]
-      calc (1 : ℝ) = ∏ _i : Fin n, (1 : ℝ) := by simp
-        _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => zero_le_one) (fun i _ => ?_)
-      have hzi : 0 < ‖z i‖ := norm_pos_iff.2 (hz0 i)
-      have hle : ‖z i‖ ≤ ∑ j, ‖z j‖ :=
-        Finset.single_le_sum (f := fun j => ‖z j‖) (fun j _ => norm_nonneg _)
-          (Finset.mem_univ i)
-      have h1 : 2 * ‖z i‖ ≤ ‖w‖ := by rw [hw]; linarith
-      have h2 : ‖w / z i‖ - ‖(1 : ℂ)‖ ≤ ‖1 - w / z i‖ := by
-        rw [norm_sub_rev]; exact norm_sub_norm_le _ _
-      rw [norm_div, norm_one] at h2
-      have h3 : 2 ≤ ‖w‖ / ‖z i‖ := by rw [le_div_iff₀ hzi]; linarith
-      linarith
-  obtain ⟨a, ha⟩ := eq_exp_mul_of_lower_bound hf hPd h0 (by simp) h hord hlow
-  exact ⟨a, ha⟩
+  refine eq_exp_mul_of_lower_bound hf (by fun_prop) h0 (by simp) h hord
+    ⟨0, 2 * ∑ i, ‖z i‖, fun x hx => ⟨x + 2 * ∑ i, ‖z i‖, ?_, le_rfl, fun w hw => ?_⟩⟩
+  · linarith [(Finset.sum_nonneg fun i _ => norm_nonneg (z i) : 0 ≤ ∑ i, ‖z i‖)]
+  · simp only [zero_mul, neg_zero, Real.exp_zero, norm_prod]
+    refine Finset.one_le_prod₀ fun i _ => ?_
+    have hzi : 0 < ‖z i‖ := norm_pos_iff.2 (hz0 i)
+    have hle : ‖z i‖ ≤ ∑ j, ‖z j‖ :=
+      Finset.single_le_sum (f := fun j => ‖z j‖) (fun j _ => norm_nonneg _) (Finset.mem_univ i)
+    have h3 : 2 ≤ ‖w‖ / ‖z i‖ := by rw [le_div_iff₀ hzi]; linarith
+    have h2 := (norm_sub_norm_le (w / z i) 1).trans_eq (norm_sub_rev _ _)
+    rw [norm_div, norm_one] at h2
+    linarith
 end Differentiable

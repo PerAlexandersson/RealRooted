@@ -138,33 +138,16 @@ theorem eval_mul_generalStep_of_generalComparison_eval_eq_zero
           (p.eval σ * p.derivative.derivative.eval σ - p.derivative.eval σ ^ 2) +
         comparisonDefect κ a b u v σ * p.eval σ ^ 2 := by
   rw [generalComparison] at hσ
-  simp only [eval_add, eval_mul, eval_C, eval_X, theta, eval_one, map_add,
+  rw [generalStep_eq_second_derivative, comparisonDefect]
+  simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, theta, eval_one, map_add,
     map_one] at hσ ⊢
-  have hident :
-      4 * κ * (p.eval σ * (generalStep κ a b u v p).eval σ -
-        κ * σ ^ 2 *
-          (p.eval σ * p.derivative.derivative.eval σ - p.derivative.eval σ ^ 2) -
-        comparisonDefect κ a b u v σ * p.eval σ ^ 2) =
-        (2 * κ * (σ * p.derivative.eval σ) +
-          (κ * (a + b + 1) + v * σ) * p.eval σ) ^ 2 := by
-    dsimp [comparisonDefect]
-    simp only [generalStep, eval_add, eval_mul, eval_C, eval_X, theta,
-      derivative_mul, derivative_X, eval_one, map_add, C_mul] at ⊢
-    field_simp [hκ]
-    ring
-  have hzero :
-      4 * κ * (p.eval σ * (generalStep κ a b u v p).eval σ -
-        κ * σ ^ 2 *
-          (p.eval σ * p.derivative.derivative.eval σ - p.derivative.eval σ ^ 2) -
-        comparisonDefect κ a b u v σ * p.eval σ ^ 2) = 0 := by
-    have hσ' : 2 * κ * (σ * p.derivative.eval σ) +
-        (κ * (a + b + 1) + v * σ) * p.eval σ = 0 := by
-      nlinarith [hσ]
-    rw [hident, hσ']
-    ring
-  have hfour : 4 * κ ≠ 0 := mul_ne_zero (by norm_num) hκ
-  have hdiff := (mul_eq_zero.mp hzero).resolve_left hfour
-  linarith
+  generalize p.eval σ = P at hσ ⊢
+  generalize p.derivative.eval σ = Q at hσ ⊢
+  generalize p.derivative.derivative.eval σ = R at hσ ⊢
+  have hE : 2 * κ * (σ * Q) + (κ * (a + b + 1) + v * σ) * P = 0 := by linarith
+  have h4 : 4 * κ * (v ^ 2 / (4 * κ)) = v ^ 2 := by field_simp
+  refine mul_left_cancel₀ (mul_ne_zero four_ne_zero hκ) ?_
+  linear_combination (2 * κ * (σ * Q) + (κ * (a + b + 1) + v * σ) * P) * hE + σ ^ 2 * P ^ 2 * h4
 
 /-- The parameter inequality implies the quadratic condition on all nonpositive inputs. -/
 theorem comparisonDefect_neg_of_two_mul_u_ge

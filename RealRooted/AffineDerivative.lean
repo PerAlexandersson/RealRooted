@@ -200,32 +200,21 @@ lemma exists_affineDeriv_root_between {f : ℝ[X]}
     (hsub : (↑[r₁, r₂] : Multiset ℝ) ≤ f.roots)
     (hno_between : ∀ r ∈ f.roots, ¬(r₁ < r ∧ r < r₂)) :
     ∃ s, r₁ ≤ s ∧ s ≤ r₂ ∧ (C c * f + (1 - X) * f.derivative).IsRoot s := by
-  set g := C c * f + (1 - X) * f.derivative
   rcases eq_or_lt_of_le hle with rfl | hlt
-  · have hcount : 2 ≤ Multiset.count r₁ f.roots := by
-      exact (by simpa using Multiset.count_le_of_le r₁ hsub)
-    rw [count_roots] at hcount
-    have hf'_root : f.derivative.IsRoot r₁ :=
-      isRoot_derivative_of_rootMultiplicity_ge_two hcount
-    have hg_root : g.IsRoot r₁ := by
-      change (C c * f + (1 - X) * f.derivative).eval r₁ = 0
-      rw [eval_affineDeriv_at_root hr₁ c, hf'_root, mul_zero]
-    exact ⟨r₁, le_rfl, le_rfl, hg_root⟩
-  · have hsign : g.eval r₁ * g.eval r₂ ≤ 0 := by
+  · have hcount : 2 ≤ f.rootMultiplicity r₁ := by
+      simpa using Multiset.count_le_of_le r₁ hsub
+    exact ⟨r₁, le_rfl, le_rfl, (eval_affineDeriv_eq_zero_iff hr₁ c hr₂_nonpos).2
+      (isRoot_derivative_of_rootMultiplicity_ge_two hcount)⟩
+  · have hsign := derivative_sign_at_consecutive_roots hr₁ hr₂ hlt hno_between hf_ne
+    have h0 : (0 : ℝ) ∈ Set.uIcc ((C c * f + (1 - X) * f.derivative).eval r₁)
+        ((C c * f + (1 - X) * f.derivative).eval r₂) := by
       rw [eval_affineDeriv_at_root hr₁ c, eval_affineDeriv_at_root hr₂ c]
-      have h1 : 0 < 1 - r₁ := by linarith
-      have h2 : 0 < 1 - r₂ := by linarith
-      suffices f.derivative.eval r₁ * f.derivative.eval r₂ ≤ 0 by nlinarith [mul_pos h1 h2]
-      exact derivative_sign_at_consecutive_roots hr₁ hr₂ hlt hno_between hf_ne
-    rcases le_total (g.eval r₁) (g.eval r₂) with h12 | h21
-    · obtain ⟨s, hs, hval⟩ := intermediate_value_Icc hlt.le
-        g.continuous.continuousOn (show (0 : ℝ) ∈ Set.Icc (g.eval r₁) (g.eval r₂) by
-          constructor <;> nlinarith)
-      exact ⟨s, hs.1, hs.2, hval⟩
-    · obtain ⟨s, hs, hval⟩ := intermediate_value_Icc' hlt.le
-        g.continuous.continuousOn (show (0 : ℝ) ∈ Set.Icc (g.eval r₂) (g.eval r₁) by
-          constructor <;> nlinarith)
-      exact ⟨s, hs.1, hs.2, hval⟩
+      refine Set.mem_uIcc.2 ((mul_nonpos_iff.1 ?_).symm.imp_right And.symm)
+      nlinarith [mul_pos (by linarith : (0 : ℝ) < 1 - r₁) (by linarith : (0 : ℝ) < 1 - r₂)]
+    obtain ⟨s, hs, hval⟩ := intermediate_value_uIcc (a := r₁) (b := r₂)
+      (Polynomial.continuous _).continuousOn h0
+    rw [Set.uIcc_of_le hlt.le] at hs
+    exact ⟨s, hs.1, hs.2, hval⟩
 
 /-- In the distinct-root case, the affine derivative has a root strictly between the endpoints. -/
 lemma exists_affineDeriv_root_between_strict {f : ℝ[X]}

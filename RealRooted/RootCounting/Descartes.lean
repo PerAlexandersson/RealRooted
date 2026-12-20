@@ -97,36 +97,20 @@ theorem even_signVariations_sub_positiveRootCount (p : ℝ[X]) :
   generalize hcount : p.positiveRootCount = n
   induction n using Nat.strong_induction_on generalizing p with
   | ind n ih =>
-      by_cases hn : n = 0
-      · rw [hn]
-        by_cases hp : p = 0
-        · simp [hp]
-        · exact even_signVariations_of_positiveRootCount_eq_zero hp (hcount.trans hn)
-      · have hp : p ≠ 0 := by
-          intro hpzero
-          apply hn
-          subst p
-          simpa [positiveRootCount] using hcount.symm
-        obtain ⟨r, hrmem, hrpos⟩ : ∃ r, r ∈ p.roots ∧ 0 < r := by
-          have : 0 < p.positiveRootCount := by lia
-          simpa [positiveRootCount] using
-            (Multiset.countP_pos.mp this)
-        obtain ⟨q, rfl⟩ := dvd_iff_isRoot.mpr (isRoot_of_mem_roots hrmem)
-        have hq : q ≠ 0 := right_ne_zero_of_mul hp
-        have hrootCount :
-            ((X - C r) * q).positiveRootCount = q.positiveRootCount + 1 := by
-          simp [positiveRootCount, roots_mul (ne_zero_of_mem_roots hrmem), hrpos]
-        have hqCount : q.positiveRootCount < n := by lia
-        have hi := ih q.positiveRootCount hqCount q rfl
-        have hodd := odd_signVariations_sub_of_X_sub_C_mul hrpos hq
-        have htransition := succ_signVariations_le_X_sub_C_mul hrpos hq
-        have hbound := roots_countP_pos_le_signVariations q
-        change q.positiveRootCount ≤ q.signVariations at hbound
-        rcases hi with ⟨a, ha⟩
-        rcases hodd with ⟨b, hb⟩
-        refine ⟨a + b, ?_⟩
-        rw [hrootCount] at hcount
-        lia
+    by_cases hp : p = 0
+    · simp [hp]
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simpa using even_signVariations_of_positiveRootCount_eq_zero hp hcount
+    obtain ⟨r, hrmem, hrpos⟩ := Multiset.countP_pos.mp (show 0 < p.positiveRootCount by lia)
+    obtain ⟨q, rfl⟩ := dvd_iff_isRoot.mpr (isRoot_of_mem_roots hrmem)
+    have hq : q ≠ 0 := right_ne_zero_of_mul hp
+    have hc : ((X - C r) * q).positiveRootCount = q.positiveRootCount + 1 := by
+      simp [positiveRootCount, roots_mul (ne_zero_of_mem_roots hrmem), hrpos]
+    obtain ⟨a, ha⟩ := ih q.positiveRootCount (by lia) q rfl
+    obtain ⟨b, hb⟩ := odd_signVariations_sub_of_X_sub_C_mul hrpos hq
+    have h1 := succ_signVariations_le_X_sub_C_mul hrpos hq
+    have h2 : q.positiveRootCount ≤ q.signVariations := roots_countP_pos_le_signVariations q
+    exact ⟨a + b, by lia⟩
 
 /-- Descartes' rule of signs: positive roots are counted with multiplicity,
 and the difference from the coefficient sign-variation count is even. -/
