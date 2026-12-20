@@ -209,36 +209,13 @@ theorem normalizedJacobiFunctional_appellJacobiKernel_zero
         (normalizedShiftedJacobi j c d *
           appellJacobiKernel m ((m : ℝ) + c + d - 1 + δ) c d 0) =
       kernelWeight m δ (c + d) j := by
-  rw [appellJacobiKernel_zero, Finset.mul_sum,
-    normalizedJacobiFunctional_sum]
-  have hdRise (k : ℕ) : risingFactorial d k ≠ 0 :=
-    (risingFactorial_pos k hd).ne'
-  have hterm : ∀ k ∈ Finset.range (m + 1),
-      normalizedJacobiFunctional c d
-          (normalizedShiftedJacobi j c d *
-            (C (appellKernelCoefficient m ((m : ℝ) + c + d - 1 + δ) c d 0 k) *
-              (1 - X) ^ k)) =
-        (-1 : ℝ) ^ (m + k) * (m.choose k : ℝ) *
-          risingFactorial ((m : ℝ) + c + d - 1 + δ) k *
-            fallingFactorial (k : ℝ) j /
-              risingFactorial (c + d) (k + j) := by
-    intro k hk
-    have hkm : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    rw [show normalizedShiftedJacobi j c d *
-        (C (appellKernelCoefficient m ((m : ℝ) + c + d - 1 + δ) c d 0 k) *
-          (1 - X) ^ k) =
-      C (appellKernelCoefficient m ((m : ℝ) + c + d - 1 + δ) c d 0 k) *
-        (normalizedShiftedJacobi j c d * (1 - X) ^ k) by ring]
-    rw [normalizedJacobiFunctional_C_mul,
-      appellKernelCoefficient_zero_left m k _ c d hkm,
-      normalizedJacobiFunctional_normalizedShiftedJacobi_one_sub_X_pow hc hd]
-    field_simp [hdRise k]
-  rw [Finset.sum_congr rfl hterm]
-  have hweight := diagonal_weight_identity m j hjm (c + d) (by linarith) δ
-  rw [← hweight, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [pow_add]
+  rw [appellJacobiKernel_zero, Finset.mul_sum, normalizedJacobiFunctional_sum,
+    ← diagonal_weight_identity m j hjm (c + d) (by linarith) δ, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [mul_left_comm, normalizedJacobiFunctional_C_mul,
+    appellKernelCoefficient_zero_left m k _ c d (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)),
+    normalizedJacobiFunctional_normalizedShiftedJacobi_one_sub_X_pow hc hd, pow_add]
+  field_simp [(risingFactorial_pos k hd).ne']
   ring_nf
 
 end RealRooted.JacobiDeformation

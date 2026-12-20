@@ -133,43 +133,28 @@ private lemma exists_pos_add_smul {ι : Type*} [Finite ι] [Nonempty ι]
   change 0 < x i + (max 0 b + 1) * v i
   linarith
 
-private lemma maxGenEigenspace_eq_span_of_eigenspace_eq_span
+private theorem maxGenEigenspace_eq_span_of_eigenspace_eq_span
     {V : Type*} [AddCommGroup V] [Module ℝ V]
     {f : Module.End ℝ V} {r : ℝ} {v : V} {L : V →ₗ[ℝ] ℝ}
     (heig : f.eigenspace r = ℝ ∙ v) (hLv : L v ≠ 0)
     (hL : ∀ x, L (f x - r • x) = 0) :
     f.maxGenEigenspace r = ℝ ∙ v := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace f r x).mp hx
-    clear hx
-    induction k generalizing x with
-    | zero =>
-        have hx_zero : x = 0 := by simpa using hk
-        simp [hx_zero]
-    | succ k ih =>
-        let T := f - r • (1 : Module.End ℝ V)
-        let y := T x
-        have hy_pow : (T ^ k) y = 0 := by
-          change (T ^ k) (T x) = 0
-          rwa [← mul_apply_eq_comp, ← pow_succ]
-        have hy_span : y ∈ ℝ ∙ v := ih hy_pow
-        obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy_span
-        have hLy : L y = 0 := by simpa [y, T, LinearMap.sub_apply] using hL x
-        have hc_mul : c * L v = 0 := by
-          calc
-            c * L v = L (c • v) := by simp
-            _ = L y := by rw [hc]
-            _ = 0 := hLy
-        have hc_zero : c = 0 := (mul_eq_zero.mp hc_mul).resolve_right hLv
-        have hy_zero : y = 0 := by rw [← hc, hc_zero, zero_smul]
-        have hx_eig : x ∈ f.eigenspace r := by
-          rw [Module.End.mem_eigenspace_iff]
-          apply sub_eq_zero.mp
-          simpa [y, T, LinearMap.sub_apply] using hy_zero
-        exact heig ▸ hx_eig
-  · rw [← heig]
-    exact Module.End.eigenspace_le_maxGenEigenspace
+  refine le_antisymm (fun x hx => ?_) (heig ▸ Module.End.eigenspace_le_maxGenEigenspace)
+  obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace f r x).mp hx
+  clear hx
+  induction k generalizing x with
+  | zero =>
+    rw [show x = 0 by simpa using hk]
+    exact zero_mem _
+  | succ k ih =>
+    rw [pow_succ, mul_apply_eq_comp] at hk
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (ih (f x - r • x) hk)
+    have hc0 : c = 0 := by
+      have h := hL x
+      rw [← hc, map_smul, smul_eq_mul] at h
+      exact (mul_eq_zero.mp h).resolve_right hLv
+    rw [← heig, Module.End.mem_eigenspace_iff]
+    exact sub_eq_zero.mp (by rw [← hc, hc0, zero_smul])
 
 /-- The Perron root of an irreducible nonnegative real matrix is algebraically simple. -/
 theorem perronRoot_rootMultiplicity_eq_one_of_irreducible

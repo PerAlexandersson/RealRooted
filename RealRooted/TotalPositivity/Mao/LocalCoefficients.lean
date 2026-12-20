@@ -687,37 +687,26 @@ theorem localPhi_nonneg {μ₀ μ₁ ν₀ ν₁ ν₂ : ℝ} {n : ℕ} {r : Fin
     (hν₀ : 0 ≤ ν₀) (hν₁ : 0 ≤ ν₁) (hν₂ : 0 ≤ ν₂) (hlog : μ₀ * ν₂ ≤ μ₁ * ν₁) :
     0 ≤ localPhi μ₀ μ₁ ν₀ ν₁ ν₂ r U (fun a ↦ (L a).1) := by
   have hL := orderEmb_fin_three_fin_four_cases L
-  have hcard : U.card = 0 ∨ U.card = 1 ∨ U.card = 2 ∨ U.card = 3 := by lia
-  rcases hcard with h0 | h1 | h2 | h3
+  obtain h0 | h1 | h2 | h3 : U.card = 0 ∨ U.card = 1 ∨ U.card = 2 ∨ U.card = 3 := by lia
   · obtain rfl := Finset.card_eq_zero.mp h0
-    rcases hL with hL | hL | hL | hL <;> rw [hL]
-    · rw [localPhi_empty_012]; positivity
-    · rw [localPhi_empty_013]
-    · rw [localPhi_empty_023]
-    · rw [localPhi_empty_123]
+    rcases hL with hL | hL | hL | hL <;> rw [hL] <;> simp only [localPhi_empty_012,
+      localPhi_empty_013, localPhi_empty_023, localPhi_empty_123] <;> positivity
   · obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp h1
-    have hi := hr i
-    rcases hL with hL | hL | hL | hL <;> rw [hL]
-    · rw [localPhi_singleton_012]; positivity
-    · rw [localPhi_singleton_013]; positivity
-    · rw [localPhi_singleton_023]
-    · rw [localPhi_singleton_123]
+    have := hr i
+    rcases hL with hL | hL | hL | hL <;> rw [hL] <;> simp only [localPhi_singleton_012,
+      localPhi_singleton_013, localPhi_singleton_023, localPhi_singleton_123] <;> positivity
   · obtain ⟨i, j, hij, rfl⟩ := Finset.card_eq_two.mp h2
-    have hi := hr i; have hj := hr j
-    have hdiff1 : 0 ≤ μ₁ * ν₁ - μ₀ * ν₂ := sub_nonneg.mpr hlog
-    have hdiff2 : 0 ≤ 2 * μ₁ * ν₁ - μ₀ * ν₂ := by nlinarith
-    rcases hL with hL | hL | hL | hL <;> rw [hL]
-    · rw [localPhi_pair_012 _ _ _ _ _ r hij]; positivity
-    · rw [localPhi_pair_013 _ _ _ _ _ r hij]; positivity
-    · rw [localPhi_pair_023 _ _ _ _ _ r hij]; positivity
-    · rw [localPhi_pair_123 _ _ _ _ _ r hij]; positivity
+    have := hr i; have := hr j; have := sub_nonneg.mpr hlog
+    have : 0 ≤ 2 * μ₁ * ν₁ - μ₀ * ν₂ := by nlinarith
+    rcases hL with hL | hL | hL | hL <;> rw [hL] <;> simp only [localPhi_pair_012 _ _ _ _ _ r hij,
+      localPhi_pair_013 _ _ _ _ _ r hij, localPhi_pair_023 _ _ _ _ _ r hij,
+      localPhi_pair_123 _ _ _ _ _ r hij] <;> positivity
   · obtain ⟨i, j, k, hij, hik, hjk, rfl⟩ := Finset.card_eq_three.mp h3
-    have hi := hr i; have hj := hr j; have hk := hr k
-    rcases hL with hL | hL | hL | hL <;> rw [hL]
-    · rw [localPhi_triple_012 _ _ _ _ _ r hij hik hjk]; positivity
-    · rw [localPhi_triple_013 _ _ _ _ _ r hij hik hjk]; positivity
-    · rw [localPhi_triple_023 _ _ _ _ _ r hij hik hjk]; positivity
-    · rw [localPhi_triple_123 _ _ _ _ _ r hij hik hjk]; positivity
+    have := hr i; have := hr j; have := hr k
+    rcases hL with hL | hL | hL | hL <;> rw [hL] <;> simp only [
+      localPhi_triple_012 _ _ _ _ _ r hij hik hjk, localPhi_triple_013 _ _ _ _ _ r hij hik hjk,
+      localPhi_triple_023 _ _ _ _ _ r hij hik hjk,
+      localPhi_triple_123 _ _ _ _ _ r hij hik hjk] <;> positivity
 
 end LocalPhi
 

@@ -451,38 +451,20 @@ theorem le_eigenvalue_of_right_eigenvector
     {v : n → ℝ} (hv_pos : ∀ i, 0 < v i) (h_eig : A *ᵥ v = r • v)
     {w : n → ℝ} (hw_nonneg : ∀ i, 0 ≤ w i) (hw_ne_zero : w ≠ 0) :
     collatzWielandtFn A w ≤ r := by
-  let D := Matrix.diagonal v
-  let D_inv := Matrix.diagonal (v⁻¹)
-  let B := D_inv * A * D
-  have hB_nonneg : ∀ i j, 0 ≤ B i j := by
-    simpa [B, D, D_inv] using nonneg_similarity_transform hA_nonneg hv_pos
-  have h_B_row_sum := row_sum_of_similarity_transformed_matrix hv_pos h_eig
-  let x := D_inv *ᵥ w
-  have h_w_eq_Dx : w = D *ᵥ x := by
-    simpa [D, D_inv, x] using
-      (diagonal_mulVec_diagonal_inv_mulVec (d := v) (x := w) fun i => (hv_pos i).ne').symm
-  have hx_nonneg : ∀ i, 0 ≤ x i := by
-    intro i
-    unfold x D_inv
-    rw [mulVec_diagonal]
-    exact mul_nonneg (inv_nonneg.mpr (hv_pos i).le) (hw_nonneg i)
-  have hx_ne_zero : x ≠ 0 := by
-    contrapose hw_ne_zero
-    rw [h_w_eq_Dx, hw_ne_zero, mulVec_zero]
-  have h_smul_le : (collatzWielandtFn A w) • w ≤ A *ᵥ w :=
-    CollatzWielandt.le_mulVec hA_nonneg hw_nonneg hw_ne_zero
-  have h_le_Bx : (collatzWielandtFn A w) • x ≤ B *ᵥ x := by
-    calc
-      (collatzWielandtFn A w) • x = D_inv *ᵥ ((collatzWielandtFn A w) • w) := by
-        rw [← mulVec_smul, h_w_eq_Dx]
-      _ ≤ D_inv *ᵥ (A *ᵥ w) := by
-        simpa [D_inv] using
-          diagonal_mulVec_mono (d := v⁻¹) (x := (collatzWielandtFn A w) • w) (y := A *ᵥ w)
-            (fun i => inv_nonneg.mpr (hv_pos i).le) h_smul_le
-      _ = D_inv *ᵥ (A *ᵥ (D *ᵥ x)) := by rw [h_w_eq_Dx]
-      _ = (D_inv * A * D) *ᵥ x := by rw [← mulVec_mulVec, ← mulVec_mulVec]
-      _ = B *ᵥ x := rfl
-  exact le_of_max_le_row_sum hB_nonneg h_B_row_sum hx_nonneg hx_ne_zero h_le_Bx
+  have hinv : ∀ i, 0 ≤ (v⁻¹) i := fun i => inv_nonneg.mpr (hv_pos i).le
+  have hw : Matrix.diagonal v *ᵥ (Matrix.diagonal v⁻¹ *ᵥ w) = w :=
+    diagonal_mulVec_diagonal_inv_mulVec fun i => (hv_pos i).ne'
+  refine le_of_max_le_row_sum (nonneg_similarity_transform hA_nonneg hv_pos)
+    (row_sum_of_similarity_transformed_matrix hv_pos h_eig) (x := Matrix.diagonal v⁻¹ *ᵥ w)
+    (fun i => by simpa [mulVec_diagonal] using mul_nonneg (hinv i) (hw_nonneg i)) ?_ ?_
+  · intro h
+    exact hw_ne_zero (by rw [← hw, h, mulVec_zero])
+  · calc
+      collatzWielandtFn A w • (Matrix.diagonal v⁻¹ *ᵥ w) =
+          Matrix.diagonal v⁻¹ *ᵥ (collatzWielandtFn A w • w) := (mulVec_smul _ _ _).symm
+      _ ≤ Matrix.diagonal v⁻¹ *ᵥ (A *ᵥ w) := diagonal_mulVec_mono hinv
+        (CollatzWielandt.le_mulVec hA_nonneg hw_nonneg hw_ne_zero)
+      _ = _ := by rw [← mulVec_mulVec, ← mulVec_mulVec, hw]
 
 open scoped Classical in
 /-- Any positive eigenvalue `r` with a strictly positive right eigenvector `v` is an

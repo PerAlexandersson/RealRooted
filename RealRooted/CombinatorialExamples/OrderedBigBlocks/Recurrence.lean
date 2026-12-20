@@ -442,33 +442,18 @@ private theorem lemma_3_1_universal_wronskian (n : ℕ) (hn : 2 ≤ n) :
           (W (markedRefined (n - 1) a) (polynomial (n - 1)) + W (X * polynomial (n - 1))
               (markedRefined (n - 1) a)) := by
   set O1 := polynomial (n - 1)
-  set tO1 := X * O1
   set q : ℕ → Polynomial ℝ := markedRefined (n - 1)
-  set α : ℕ → ℝ := fun a => ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2
-  set β : ℕ → ℝ := fun a => (n : ℝ) - a
-  -- Step A: Expand `W(q_{n+1, n+1}, O_{n+1})` to level `n`
-  have hstepA := wronskian_expand_next n hn
-  -- Step B: Expand the two sums in `Δ_n` to level `n - 1`
-  have hFirst := wronskian_expand_weighted n hn
-  -- Expand the second sum `∑_{1 ≤ i < j ≤ n} (j - i) W(q_{n, i}, q_{n, j})` to level `n - 1`
-  have hSecond := wronskian_expand_pairs n hn
-  rw [hstepA, hFirst, hSecond]
-  have hcombine :
-      (∑ a ∈ Ico 1 n, C ((n : ℝ) * α a) * W (q a) O1)
-        + (∑ a ∈ Ico 1 n, C (((n : ℝ) * ((n : ℝ) + 3) / 2) * β a) * W tO1 (q a))
-        - (∑ a ∈ Ico 1 n, C ((a : ℝ) * (n : ℝ) * ((n : ℝ) - a) / 2) * W tO1 (q a)) =
-      ∑ a ∈ Ico 1 n, C ((n : ℝ) * ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2) *
-        (W (q a) O1 + W tO1 (q a)) := by
-    rw [add_sub_assoc, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl; intro a _
-    rw [← sub_mul, ← map_sub]
-    have hc1 : (n : ℝ) * α a = (n : ℝ) * ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2 := by
-      dsimp only [α]; ring
-    have hc2 : ((n : ℝ) * ((n : ℝ) + 3) / 2) * β a - (a : ℝ) * (n : ℝ) * ((n : ℝ) - a) / 2 =
-        (n : ℝ) * ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2 := by
-      dsimp only [β]; ring
-    rw [hc1, hc2, ← mul_add]
-  linear_combination hcombine
+  rw [wronskian_expand_next n hn, wronskian_expand_weighted n hn, wronskian_expand_pairs n hn]
+  have h : ∑ a ∈ Ico 1 n, (C ((n : ℝ) * (((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2)) * W (q a) O1 +
+      (C ((n : ℝ) * ((n : ℝ) + 3) / 2 * ((n : ℝ) - a)) * W (X * O1) (q a) -
+        C ((a : ℝ) * (n : ℝ) * ((n : ℝ) - a) / 2) * W (X * O1) (q a)) -
+      C ((n : ℝ) * ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2) * (W (q a) O1 + W (X * O1) (q a))) =
+      0 := by
+    refine Finset.sum_eq_zero fun a _ => ?_
+    simp only [div_eq_mul_inv, map_mul, map_add, map_sub, map_natCast, map_ofNat]
+    ring
+  simp only [mul_add, Finset.sum_add_distrib, Finset.sum_sub_distrib] at h ⊢
+  linear_combination h
 
 /-- The universal Wronskian cancellation in the standard polynomial convention.
 This identity is purely algebraic and does not assume any root properties. -/
