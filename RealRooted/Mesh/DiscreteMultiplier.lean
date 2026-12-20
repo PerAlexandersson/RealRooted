@@ -219,36 +219,25 @@ private theorem strictInterl_add_C_mul_X_mul {p q T : ℝ[X]} {a b : ℝ} {n : �
     StrictInterl (C a * p + C b * (X * T)) p ∧ StrictInterl (C a * p + C b * (X * T)) q ∧
       (C a * p + C b * (X * T)).natDegree = n ∧
         HasPosLeadingCoeff (C a * p + C b * (X * T)) := by
-  have hp0 : p ≠ 0 := hpos.ne_zero
-  have hT0 : T ≠ 0 := hTpos.ne_zero
-  have hXTdeg : (X * T).natDegree = n := by
-    rw [natDegree_X_mul hT0]
-    lia
-  have hf1 : ∀ c : ℝ, 0 < c → StrictInterl (C c * p) p ∧ StrictInterl (C c * p) q ∧
-      (C c * p).natDegree = n ∧ HasPosLeadingCoeff (C c * p) := by
-    intro c hc
-    exact ⟨(StrictInterl.refl hp0 hpq.1.2).C_mul_left hc.ne', hpq.C_mul_left hc.ne',
-      by rw [natDegree_C_mul hc.ne', hpdeg], hasPosLeadingCoeff_C_mul hc hpos⟩
-  have hf2 : ∀ c : ℝ, 0 < c → StrictInterl (C c * (X * T)) p ∧
-      StrictInterl (C c * (X * T)) q ∧ (C c * (X * T)).natDegree = n ∧
-        HasPosLeadingCoeff (C c * (X * T)) := by
-    intro c hc
-    exact ⟨hXTp.C_mul_left hc.ne', hXTq.C_mul_left hc.ne',
-      by rw [natDegree_C_mul hc.ne', hXTdeg], hasPosLeadingCoeff_C_mul hc hTpos.X_mul⟩
-  rcases ha.eq_or_lt with ha0 | ha'
-  · subst ha0
-    have hb' : 0 < b := hab.resolve_left (lt_irrefl 0)
-    simpa using hf2 b hb'
-  · rcases hb.eq_or_lt with hb0 | hb'
-    · subst hb0
-      simpa using hf1 a ha'
-    · obtain ⟨h1p, h1q, h1d, h1pos⟩ := hf1 a ha'
-      obtain ⟨h2p, h2q, h2d, h2pos⟩ := hf2 b hb'
-      have hdeg : (C a * p).natDegree = (C b * (X * T)).natDegree := by rw [h1d, h2d]
-      refine ⟨StrictInterl.add_of_right_of_posLeadingCoeff h1p h2p h1pos h2pos,
-        StrictInterl.add_of_right_of_posLeadingCoeff h1q h2q h1pos h2pos, ?_,
-        hasPosLeadingCoeff_add_of_same_natDegree hdeg h1pos h2pos⟩
-      rw [natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff hdeg h1pos h2pos, h1d]
+  have hf (c : ℝ) (hc : 0 < c) {f : ℝ[X]} (hfp : StrictInterl f p) (hfq : StrictInterl f q)
+      (hfd : f.natDegree = n) (hfpos : HasPosLeadingCoeff f) :
+      StrictInterl (C c * f) p ∧ StrictInterl (C c * f) q ∧ (C c * f).natDegree = n ∧
+        HasPosLeadingCoeff (C c * f) :=
+    ⟨hfp.C_mul_left hc.ne', hfq.C_mul_left hc.ne', by rw [natDegree_C_mul hc.ne', hfd],
+      hasPosLeadingCoeff_C_mul hc hfpos⟩
+  have hpp := StrictInterl.refl hpos.ne_zero hpq.1.2
+  have hXd : (X * T).natDegree = n := by rw [natDegree_X_mul hTpos.ne_zero]; lia
+  rcases ha.eq_or_lt with rfl | ha'
+  · simpa using hf b (hab.resolve_left (lt_irrefl 0)) hXTp hXTq hXd hTpos.X_mul
+  rcases hb.eq_or_lt with rfl | hb'
+  · simpa using hf a ha' hpp hpq hpdeg hpos
+  obtain ⟨h1p, h1q, h1d, h1pos⟩ := hf a ha' hpp hpq hpdeg hpos
+  obtain ⟨h2p, h2q, h2d, h2pos⟩ := hf b hb' hXTp hXTq hXd hTpos.X_mul
+  have hdeg : (C a * p).natDegree = (C b * (X * T)).natDegree := by rw [h1d, h2d]
+  refine ⟨StrictInterl.add_of_right_of_posLeadingCoeff h1p h2p h1pos h2pos,
+    StrictInterl.add_of_right_of_posLeadingCoeff h1q h2q h1pos h2pos, ?_,
+    hasPosLeadingCoeff_add_of_same_natDegree hdeg h1pos h2pos⟩
+  rw [natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff hdeg h1pos h2pos, h1d]
 
 /-- If `W ≪ p` and `W ≪ p(x - 1)` have the same degree as `p`, then `W` has mesh at least one:
 `w_i ≤ θ_i` and `θ_i + 1 ≤ w_{i + 1}`. -/

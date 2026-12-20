@@ -39,38 +39,13 @@ theorem sum_coeff_eq_zero_of_negPower_ode
     (n : ℕ) :
     ∑ j ∈ Finset.range (n + 2),
       ((j : R) + κ * (n + 1 - j : ℕ)) * coeff (n + 1 - j) H * coeff j q = 0 := by
-  have heuler :
-      (X * derivative q) * H + C κ * ((X * derivative H) * q) = 0 := by
-    calc
-      _ = X * (H * derivative q + C κ * derivative H * q) := by ring
-      _ = 0 := by rw [hode, mul_zero]
-  have hc := congrArg (coeff (n + 1)) heuler
-  have hqcoeff : coeff (n + 1) ((X * derivative q) * H) =
-      ∑ j ∈ Finset.range (n + 2),
-        (j : R) * coeff j q * coeff (n + 1 - j) H := by
-    rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp only [coeff_X_mul_derivative]
-  have hHcoeff : coeff (n + 1) ((X * derivative H) * q) =
-      ∑ j ∈ Finset.range (n + 2),
-        coeff j q * ((n + 1 - j : ℕ) : R) * coeff (n + 1 - j) H := by
-    rw [mul_comm (X * derivative H) q, coeff_mul,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp only [coeff_X_mul_derivative]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  simp only [map_add, coeff_C_mul, map_zero] at hc
-  rw [hqcoeff, hHcoeff] at hc
-  calc
-    _ = (∑ j ∈ Finset.range (n + 2),
-          (j : R) * coeff j q * coeff (n + 1 - j) H) +
-        κ * ∑ j ∈ Finset.range (n + 2),
-          coeff j q * ((n + 1 - j : ℕ) : R) * coeff (n + 1 - j) H := by
-      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro j _
-      ring
-    _ = 0 := hc
+  have hc := congrArg (coeff (n + 1))
+    (show X * derivative q * H + C κ * (q * (X * derivative H)) = 0 by linear_combination X * hode)
+  rw [map_add, coeff_C_mul, coeff_mul, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hc
+  simp only [coeff_X_mul_derivative, map_zero] at hc
+  rw [← hc, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun j _ => by ring
 
 /-- The normalized formal negative-power equation yields the usual finite
 coefficient recurrence. This works over every commutative coefficient ring. -/

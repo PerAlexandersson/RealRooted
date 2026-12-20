@@ -247,19 +247,9 @@ theorem shiftedDifferenceInterlacing_modified_u_v_roots_sum_of_combinatorial
           modifiedNarayanaPolynomial m).roots.sum ≤
         ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
           FiniteSkewBoard.rookSum m).roots.sum := by
-  intro m lam nu hm hlam hnu
-  have hU_split :
-      ((C lam * X + C nu) * modifiedNarayanaPolynomial (m - 1) +
-        modifiedNarayanaPolynomial m).Splits :=
-    (h34 (m := m) (lam := lam) (nu := nu) hm hlam hnu).1.2
-  have hUdeg' := hUdeg hm hlam hnu
-  have hVdeg' :
-      ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
-        FiniteSkewBoard.rookSum m).natDegree = m - 1 := by
-    have hgap := hdeg_VU hm hlam hnu
-    lia
-  exact shiftedDifferenceInterlacing_modified_roots_sum_le_of_recurrence hrec2
-    hm hlam hnu hU_split (hV_split hm hlam hnu) hUdeg' hVdeg'
+  exact fun a b c => shiftedDifferenceInterlacing_modified_roots_sum_le_of_recurrence hrec2
+    a b c (h34 a b c).1.2 (hV_split a b c) (hUdeg a b c)
+    (Nat.eq_sub_of_add_eq ((hdeg_VU a b c).trans (hUdeg a b c)))
 
 /-- Boundary polynomial showing that the strict negative `U`-root bound in the
 current shifted difference-interlacing side-condition bundle cannot be discharged uniformly at

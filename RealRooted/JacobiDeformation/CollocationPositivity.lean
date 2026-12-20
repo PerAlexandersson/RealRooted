@@ -137,33 +137,20 @@ theorem shiftedJacobi_derivative_mul_inner_basis_quasi
           (quasiJacobiPolynomial q α β τ) =
       -τ * shiftedJacobiInner α β (shiftedJacobiMonic (q - 1) α β)
         (shiftedJacobiMonic (q - 1) α β) := by
-  have hdeg : (Lagrange.basis Finset.univ x i).natDegree < q := by
-    rw [Lagrange.natDegree_basis hx.injOn (mem_univ i)]
+  have hbase := shiftedJacobi_eval_derivative_nodal_mul_inner_basis hq hα hβ x hx i
+  rw [nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot] at hbase
+  set b := Lagrange.basis Finset.univ x i with hb
+  have hqzero : shiftedJacobiInner α β b (shiftedJacobiMonic q α β) = 0 := by
+    rw [shiftedJacobiInner_comm]
+    refine shiftedJacobiMonicInner_eq_zero hα hβ _ ?_
+    rw [hb, Lagrange.natDegree_basis hx.injOn (mem_univ i)]
     simp
     lia
-  have hqzero :
-      shiftedJacobiInner α β (Lagrange.basis Finset.univ x i)
-        (shiftedJacobiMonic q α β) = 0 := by
-    rw [shiftedJacobiInner_comm]
-    exact shiftedJacobiMonicInner_eq_zero hα hβ _ hdeg
-  have hbase := shiftedJacobi_eval_derivative_nodal_mul_inner_basis
-    hq hα hβ x hx i
-  have hnodal := nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot
-  rw [hnodal] at hbase
-  have hinner :
-      shiftedJacobiInner α β (Lagrange.basis Finset.univ x i)
-          (quasiJacobiPolynomial q α β τ) =
-        -τ * shiftedJacobiInner α β (Lagrange.basis Finset.univ x i)
-          (shiftedJacobiMonic (q - 1) α β) := by
-    rw [quasiJacobiPolynomial, shiftedJacobiInner_sub_right,
-      shiftedJacobiInner_C_mul_right, hqzero, zero_sub]
-    ring
-  rw [hinner]
-  calc
-    _ = -τ * ((quasiJacobiPolynomial q α β τ).derivative.eval (x i) *
-        shiftedJacobiInner α β (Lagrange.basis Finset.univ x i)
-          (shiftedJacobiMonic (q - 1) α β)) := by ring
-    _ = _ := by rw [hbase]
+  have hinner : shiftedJacobiInner α β b (quasiJacobiPolynomial q α β τ) =
+      -τ * shiftedJacobiInner α β b (shiftedJacobiMonic (q - 1) α β) := by
+    rw [quasiJacobiPolynomial, shiftedJacobiInner_sub_right, shiftedJacobiInner_C_mul_right,
+      hqzero, zero_sub, neg_mul]
+  rw [hinner, mul_left_comm, hbase]
 
 /-- Matrix entries of the multiplication compression have the diagonal
 minus rank-one form dictated by the quasi-Jacobi nodal polynomial. -/
