@@ -230,28 +230,16 @@ private theorem coeff_auxiliary_monomial (N m r : ℕ) (lambda : ℝ)
     simp only [map_neg]
     ring
   rw [hinner, add_pow, Finset.mul_sum, finsetSum_coeff]
-  apply sum_congr rfl
-  intro k hk
+  refine sum_congr rfl fun k hk => ?_
   have hkm : k ≤ m := by simp at hk; lia
-  have hkN : k ≤ N := hkm.trans hm
-  have hexp : N - m + (m - k) = N - k := by lia
-  have hterm :
-      X ^ (N - m) *
-          (C (C (-lambda : ℂ)) ^ k * (X * (X + C X)) ^ (m - k) *
-            (m.choose k : Polynomial ℂ[X])) =
-        X ^ (N - k) *
-          (C (C (-lambda : ℂ) ^ k) * (X + C X) ^ (m - k) *
-            (m.choose k : Polynomial ℂ[X])) := by
-    rw [mul_pow, ← C_pow]
-    calc
-      _ = C (C (-lambda : ℂ) ^ k) *
-          (X ^ (N - m) * X ^ (m - k)) * (X + C X) ^ (m - k) *
-            (m.choose k : Polynomial ℂ[X]) := by ring
-      _ = _ := by rw [← pow_add, hexp]; ring
-  rw [hterm, coeff_X_pow_mul']
-  simp only [show N - k ≤ N + r by lia, ite_true]
-  rw [show N + r - (N - k) = k + r by lia, coeff_mul_natCast, coeff_C_mul, coeff_X_add_C_pow]
-  rw [← C_pow]
+  have hX : (X : Polynomial ℂ[X]) ^ (N - k) = X ^ (N - m) * X ^ (m - k) := by
+    rw [← pow_add]; congr 1; lia
+  rw [mul_pow, ← C_pow, show X ^ (N - m) * (C (C (-lambda : ℂ) ^ k) * (X ^ (m - k) *
+    (X + C X) ^ (m - k)) * (m.choose k : Polynomial ℂ[X])) = X ^ (N - k) *
+    (C (C (-lambda : ℂ) ^ k) * (X + C X) ^ (m - k) * (m.choose k : Polynomial ℂ[X])) by
+    rw [hX]; ring, coeff_X_pow_mul', ite_eq_left (by lia),
+    show N + r - (N - k) = k + r by lia, coeff_mul_natCast, coeff_C_mul, coeff_X_add_C_pow,
+    ← C_pow]
   have hpow : (-lambda : ℂ) ^ k = ((-lambda) ^ k : ℝ) := by norm_cast
   rw [hpow, map_mul]
   simp only [C_eq_natCast]

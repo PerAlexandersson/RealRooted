@@ -118,40 +118,26 @@ theorem centeredEulerStep_roots
     (hf_pos : HasPosLeadingCoeff f) :
     IsRealRootedIn (Ioo (-1 : ℝ) 1) (centeredEulerStep α f) ∧
       HasSimpleRoots (centeredEulerStep α f) := by
-  have hdegree := (centeredEulerStep_degree_leadingCoeff hf.ne_zero (by positivity)).1
-  have hnd := hsimple.roots_nodup
-  have hinside : ∀ z ∈ f.roots, -1 < z ∧ z < 1 := hf.2.2
+  have hpos := (centeredEulerStep_hasPosLeadingCoeff hα hf_pos).ne_zero
   have hresult := IntervalDifferential.splits_nodup_interval_of_root_derivative_signs
-    hf.splits hf.ne_zero hnd hinside hdegree
+    hf.splits hf.ne_zero hsimple.roots_nodup hf.2.2
+    (centeredEulerStep_degree_leadingCoeff hf.ne_zero (by positivity)).1
     (fun z hz => by
-      rw [centeredEulerStep_eval]
-      have hz0 : f.eval z = 0 := ((mem_roots hf.ne_zero).mp hz).eq_zero
-      rw [hz0]
-      have hzmem := hinside z hz
-      have hsquare : z ^ 2 - 1 < 0 := by
-        nlinarith [mul_pos (sub_pos.mpr hzmem.2) (by linarith : 0 < 1 + z)]
-      have hder : f.derivative.eval z ≠ 0 :=
-        hsimple.eval_derivative_ne_zero ((mem_roots hf.ne_zero).mp hz)
-      have haf : α * (z ^ 2 - 1) < 0 := mul_neg_of_pos_of_neg hα hsquare
-      nlinarith [mul_neg_of_neg_of_pos haf (sq_pos_of_ne_zero hder)])
+      have hz' := (mem_roots hf.ne_zero).mp hz
+      have h1 := hf.2.2 z hz
+      rw [centeredEulerStep_eval, hz'.eq_zero]
+      have := mul_pos (mul_pos hα (by nlinarith [h1.1, h1.2] : 0 < 1 - z ^ 2))
+        (sq_pos_of_ne_zero (hsimple.eval_derivative_ne_zero hz'))
+      linarith)
     (by
       rw [centeredEulerStep_eval_neg_one]
-      have hne : f.eval (-1) ≠ 0 := by
-        intro hzero
-        have hroot : f.IsRoot (-1) := hzero
-        exact (lt_irrefl (-1 : ℝ)) (hf.mem_of_isRoot hroot).1
-      nlinarith [sq_pos_of_ne_zero hne])
+      nlinarith [sq_pos_of_ne_zero fun h : f.eval (-1) = 0 =>
+        lt_irrefl _ (hf.mem_of_isRoot h).1])
     (by
       rw [centeredEulerStep_eval_one]
-      have hne : f.eval 1 ≠ 0 := by
-        intro hzero
-        have hroot : f.IsRoot 1 := hzero
-        exact (lt_irrefl (1 : ℝ)) (hf.mem_of_isRoot hroot).2
-      nlinarith [sq_pos_of_ne_zero hne])
-  refine ⟨⟨(centeredEulerStep_hasPosLeadingCoeff hα hf_pos).ne_zero,
-    hresult.1, hresult.2.2⟩, ?_⟩
-  exact HasSimpleRoots.of_roots_nodup
-    (centeredEulerStep_hasPosLeadingCoeff hα hf_pos).ne_zero hresult.2.1
+      nlinarith [sq_pos_of_ne_zero fun h : f.eval 1 = 0 =>
+        lt_irrefl _ (hf.mem_of_isRoot h).2])
+  exact ⟨⟨hpos, hresult.1, hresult.2.2⟩, HasSimpleRoots.of_roots_nodup hpos hresult.2.1⟩
 
 @[simp] theorem centeredEulerOrbit_eval_one (α : ℝ) (n : ℕ) :
     (centeredEulerOrbit α n).eval 1 = 1 := by

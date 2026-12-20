@@ -158,40 +158,21 @@ theorem coeff_doubleNarayanaPolynomial (n j : ℕ) :
   by_cases hj : j ≤ n
   · rw [doubleNarayanaPolynomial, coeff_narayanaTransform,
       narayanaTransform_coeff_sum_reflect 0 n j (narayanaPolynomial 0 n)
-        (natDegree_narayanaPolynomial_le 0 n) hj]
-    calc
-      ∑ i ∈ Finset.range (n - j + 1),
-          (narayanaPolynomial 0 n).coeff (n - i) *
-            narayanaTransformCoeff 0 (n - i) j =
-          ∑ i ∈ Finset.range (n - j + 1),
-            (((n.choose (n - i)) ^ 2 * ((n - i).choose j) ^ 2 : ℕ) : ℝ) := by
-              apply Finset.sum_congr rfl
-              intro i hi
-              have hi' : i ≤ n - j := Finset.mem_range_succ_iff.mp hi
-              have hni : n - i ≤ n := Nat.sub_le n i
-              have hjni : j ≤ n - i := by lia
-              rw [coeff_narayanaPolynomial_of_le hni]
-              simp only [narayanaTransformCoeff]
-              rw [show Nat.choose (0 + (n - i)) (n - i) = 1 by simp,
-                show Nat.choose (0 + j) j = 1 by simp]
-              grind
-      _ = ((∑ i ∈ Finset.range (n - j + 1),
-            (n.choose (n - i)) ^ 2 * ((n - i).choose j) ^ 2 : ℕ) : ℝ) := by
-              simp
-      _ = (((n.choose j) ^ 2 * (2 * (n - j)).choose (n - j) : ℕ) : ℝ) := by
-              rw [choose_square_convolution n j hj]
-  · have hnj : n < j := Nat.lt_of_not_ge hj
-    rw [doubleNarayanaPolynomial, coeff_narayanaTransform]
-    have hz : (narayanaPolynomial 0 n).sum
-        (fun k a => a * (narayanaPolynomial 0 k).coeff j) = 0 := by
-      rw [Polynomial.sum_def]
-      apply Finset.sum_eq_zero
-      intro k hk
-      have hkn : k ≤ n := Polynomial.le_natDegree_of_mem_supp k hk |>.trans
-        (natDegree_narayanaPolynomial_le 0 n)
-      rw [coeff_narayanaPolynomial_of_lt (lt_of_le_of_lt hkn hnj), mul_zero]
-    rw [hz, Nat.choose_eq_zero_of_lt hnj]
-    simp
+        (natDegree_narayanaPolynomial_le 0 n) hj, ← choose_square_convolution n j hj,
+      Nat.cast_sum]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    have hi' : i ≤ n - j := Finset.mem_range_succ_iff.mp hi
+    rw [coeff_narayanaPolynomial_of_le (Nat.sub_le n i)]
+    simp only [narayanaTransformCoeff]
+    rw [show Nat.choose (0 + (n - i)) (n - i) = 1 by simp, show Nat.choose (0 + j) j = 1 by simp]
+    grind
+  · rw [doubleNarayanaPolynomial, coeff_narayanaTransform, Polynomial.sum_def,
+      Finset.sum_eq_zero, Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hj)]
+    · simp
+    · intro k hk
+      rw [coeff_narayanaPolynomial_of_lt (lt_of_le_of_lt
+        ((Polynomial.le_natDegree_of_mem_supp k hk).trans (natDegree_narayanaPolynomial_le 0 n))
+        (Nat.lt_of_not_ge hj)), mul_zero]
 
 /-- Double Narayana rows have nonnegative coefficients. -/
 theorem doubleNarayanaPolynomial_hasNonnegCoeffs (n : ℕ) :
