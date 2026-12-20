@@ -110,30 +110,19 @@ private theorem ratio_limit {s lam : ℝ} {eps : ℕ → ℝ} (heps : Tendsto ep
   induction k with
   | zero => intro j i hi; lia
   | succ k ih =>
-    intro j
-    have hc1 : Tendsto (fun n => lam * eps n) atTop (𝓝 (lam * 0)) :=
-      tendsto_const_nhds.mul heps
-    have hc2 : Tendsto (fun n => 2 * s * (1 - (j + 1 : ℕ) * eps n)) atTop
-        (𝓝 (2 * s * (1 - (j + 1 : ℕ) * (0 : ℝ)))) :=
-      tendsto_const_nhds.mul (tendsto_const_nhds.sub (tendsto_const_nhds.mul heps))
-    have hc3 : Tendsto
-        (fun n => 3 * (1 - (j + 1 : ℕ) * eps n) * (1 - (j + 2 : ℕ) * eps n)) atTop
-        (𝓝 (3 * (1 - (j + 1 : ℕ) * (0 : ℝ)) * (1 - (j + 2 : ℕ) * (0 : ℝ)))) :=
-      (tendsto_const_nhds.mul (tendsto_const_nhds.sub (tendsto_const_nhds.mul heps))).mul
-        (tendsto_const_nhds.sub (tendsto_const_nhds.mul heps))
+    intro j i hi
     have h12 := through_mul (ih j) (ih (j + 1))
-    have h123 := through_mul h12 (ih (j + 2))
     have h := through_add (through_const (k + 1) 1)
       (through_X_mul_succ (through_sub
-        (through_add (through_C_mul hc1 (ih j)) (through_C_mul hc2 h12))
-        (through_X_mul (through_C_mul hc3 h123))))
+        (through_add (through_C_mul (heps.const_mul lam) (ih j))
+          (through_C_mul (((heps.const_mul ((j + 1 : ℕ) : ℝ)).const_sub 1).const_mul (2 * s)) h12))
+        (through_X_mul (through_C_mul
+          ((((heps.const_mul ((j + 1 : ℕ) : ℝ)).const_sub 1).const_mul 3).mul
+            ((heps.const_mul ((j + 2 : ℕ) : ℝ)).const_sub 1))
+          (through_mul h12 (ih (j + 2)))))))
     have hj : ratioStep s lam 0 j E E E = E := by simpa [ratioStep] using hE.symm
-    intro i hi
-    apply Filter.Tendsto.congr' (f₁ := fun n => coeff i
-      (ratioStep s lam (eps n) j (R n j) (R n (j + 1)) (R n (j + 2))))
-    · filter_upwards [hrec j] with n hn using congrArg (coeff i) hn.symm
-    · rw [← hj]
-      exact h i hi
+    rw [← hj]
+    exact (h i hi).congr' (by filter_upwards [hrec j] with n hn using congrArg (coeff i) hn.symm)
 
 private theorem moment_limit {s : ℝ} {eps : ℕ → ℝ} (heps : Tendsto eps atTop (𝓝 0))
     {R : ℕ → ℕ → ℝ⟦X⟧} {E : ℝ⟦X⟧}

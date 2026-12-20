@@ -74,37 +74,26 @@ theorem isClosed_realRootedLevels {φ : ℝ[X]} (hd : φ.natDegree ≠ 0) :
 private theorem realRootedLevels_bounded_of_pos {φ : ℝ[X]}
     (hd : 3 ≤ φ.natDegree) (hpos : RealRooted.HasPosLeadingCoeff φ) :
     BddAbove (realRootedLevels φ) ∧ BddBelow (realRootedLevels φ) := by
-  by_cases hs : (realRootedLevels φ).Nonempty
-  · obtain ⟨a, ha⟩ := hs
-    have hne (r : ℝ) : φ - C r ≠ 0 := by
-      intro h
-      have he := congrArg natDegree h
-      rw [natDegree_sub_C, natDegree_zero] at he
-      lia
-    have hlevelpos : RealRooted.HasPosLeadingCoeff (φ - C a) := by
-      change 0 < (φ - C a).leadingCoeff
-      rwa [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right (by lia), sub_zero]
-    obtain ⟨t, ht, hbad⟩ :=
-      RealRooted.exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
-        ha hlevelpos (by rw [natDegree_sub_C]; lia)
-    obtain ⟨s, hs, hbad'⟩ :=
-      RealRooted.exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_natDegree_ge_three
-        ha hlevelpos (by rwa [natDegree_sub_C])
-    have hl : C t + (φ - C a) = φ - C (a - t) := by rw [map_sub]; ring
-    have hu : (φ - C a) - C s = φ - C (a + s) := by rw [map_add]; ring
-    have hlow : a - t ∉ realRootedLevels φ := by exact fun h => hbad ⟨hl.symm ▸ hne _, hl.symm ▸ h⟩
-    have hupp : a + s ∉ realRootedLevels φ := by exact fun h => hbad' ⟨hu.symm ▸ hne _, hu.symm ▸ h⟩
-    have hi := ordConnected_realRootedLevels (by lia : φ.natDegree ≠ 0)
-    constructor
-    · refine ⟨a + s, fun r hr => ?_⟩
-      by_contra h
-      exact hupp (hi.out ha hr ⟨by linarith, by linarith⟩)
-    · refine ⟨a - t, fun r hr => ?_⟩
-      by_contra h
-      exact hlow (hi.out hr ha ⟨by linarith, by linarith⟩)
-  · have he : realRootedLevels φ = ∅ := Set.not_nonempty_iff_eq_empty.mp hs
-    rw [he]
-    exact ⟨bddAbove_empty, bddBelow_empty⟩
+  rcases (realRootedLevels φ).eq_empty_or_nonempty with he | ⟨a, ha⟩
+  · simp [he]
+  have hne (r : ℝ) : φ - C r ≠ 0 := sub_ne_zero.2 fun h => by simp [h] at hd
+  have hlevelpos : RealRooted.HasPosLeadingCoeff (φ - C a) := by
+    rwa [RealRooted.HasPosLeadingCoeff,
+      leadingCoeff_sub_of_degree_lt
+        (degree_C_le.trans_lt (natDegree_pos_iff_degree_pos.1 (by lia)))]
+  obtain ⟨t, ht, hbad⟩ :=
+    RealRooted.exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
+      ha hlevelpos (by rw [natDegree_sub_C]; lia)
+  obtain ⟨s, hs, hbad'⟩ :=
+    RealRooted.exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_natDegree_ge_three
+      ha hlevelpos (by rwa [natDegree_sub_C])
+  have hlow : a - t ∉ realRootedLevels φ := fun h => hbad (by
+    rw [show C t + (φ - C a) = φ - C (a - t) by rw [map_sub]; ring]; exact ⟨hne _, h⟩)
+  have hupp : a + s ∉ realRootedLevels φ := fun h => hbad' (by
+    rw [show (φ - C a) - C s = φ - C (a + s) by rw [map_add]; ring]; exact ⟨hne _, h⟩)
+  have hi := ordConnected_realRootedLevels (by lia : φ.natDegree ≠ 0)
+  exact ⟨⟨a + s, fun r hr => le_of_not_gt fun h => hupp (hi.out ha hr ⟨by linarith, h.le⟩)⟩,
+    ⟨a - t, fun r hr => le_of_not_gt fun h => hlow (hi.out hr ha ⟨h.le, by linarith⟩)⟩⟩
 
 /-- The level interval is bounded in both directions in every degree at least three. -/
 theorem realRootedLevels_bounded {φ : ℝ[X]} (hd : 3 ≤ φ.natDegree) :

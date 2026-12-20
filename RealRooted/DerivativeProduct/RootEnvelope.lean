@@ -73,29 +73,19 @@ theorem rootwiseLE_betaProduct_one_endpoints {f g : ℝ[X]}
   have hY (n : ℕ) : IsRealRootedIn (Icc (-1 : ℝ) 0) ((X + 1) ^ n) := by
     simpa only [C_neg, C_1, sub_neg_eq_add] using
       (IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1) 0 by norm_num)).pow n
-  have hfl : RootwiseLE ((X + 1) ^ f.natDegree) f := by
-    simpa only [C_neg, C_1, sub_neg_eq_add] using
-      X_sub_C_pow_rootwiseLE hf.splits (fun r hr => (hf.mem_of_mem_roots hr).1)
-  have hgl : RootwiseLE ((X + 1) ^ g.natDegree) g := by
-    simpa only [C_neg, C_1, sub_neg_eq_add] using
-      X_sub_C_pow_rootwiseLE hg.splits (fun r hr => (hg.mem_of_mem_roots hr).1)
-  have hfu : RootwiseLE f (X ^ f.natDegree) := by
-    simpa only [C_0, sub_zero] using
-      rootwiseLE_X_sub_C_pow hf.splits (fun r hr => (hf.mem_of_mem_roots hr).2)
-  have hgu : RootwiseLE g (X ^ g.natDegree) := by
-    simpa only [C_0, sub_zero] using
-      rootwiseLE_X_sub_C_pow hg.splits (fun r hr => (hg.mem_of_mem_roots hr).2)
-  constructor
-  · have hleft := hfl.betaProduct_one (hY g.natDegree) (hY f.natDegree).ne_zero
-      hf.ne_zero (hY f.natDegree).splits hf.splits
-    rw [betaProduct_comm 1 _ ((X + 1) ^ f.natDegree), betaProduct_comm 1 _ f] at hleft
-    exact hleft.trans (hgl.betaProduct_one hf (hY g.natDegree).ne_zero hg.ne_zero
-      (hY g.natDegree).splits hg.splits)
-  · have hleft := hfu.betaProduct_one hg hf.ne_zero (hX f.natDegree).ne_zero
-      hf.splits (hX f.natDegree).splits
-    rw [betaProduct_comm 1 g f, betaProduct_comm 1 g _] at hleft
-    exact hleft.trans (hgu.betaProduct_one (hX f.natDegree) hg.ne_zero
-      (hX g.natDegree).ne_zero hg.splits (hX g.natDegree).splits)
+  have hb {p : ℝ[X]} (hp : IsRealRootedIn (Icc (-1 : ℝ) 0) p) :
+      RootwiseLE ((X + 1) ^ p.natDegree) p ∧ RootwiseLE p (X ^ p.natDegree) := by
+    simpa only [C_neg, C_1, C_0, sub_neg_eq_add, sub_zero] using
+      And.intro (X_sub_C_pow_rootwiseLE (a := -1) hp.splits fun r hr => (hp.mem_of_mem_roots hr).1)
+        (rootwiseLE_X_sub_C_pow (a := 0) hp.splits fun r hr => (hp.mem_of_mem_roots hr).2)
+  have hm {p f h : ℝ[X]} (hfh : RootwiseLE f h) (hp : IsRealRootedIn (Icc (-1 : ℝ) 0) p)
+      (hf : IsRealRootedIn (Icc (-1 : ℝ) 0) f) (hh : IsRealRootedIn (Icc (-1 : ℝ) 0) h) :
+      RootwiseLE (betaProduct 1 p f) (betaProduct 1 p h) ∧
+        RootwiseLE (betaProduct 1 f p) (betaProduct 1 h p) := by
+    have h := hfh.betaProduct_one hp hf.1 hh.1 hf.2.1 hh.2.1
+    exact ⟨h, by simpa only [betaProduct_comm 1 _ p] using h⟩
+  exact ⟨(hm (hb hf).1 (hY _) (hY _) hf).2.trans (hm (hb hg).1 hf (hY _) hg).1,
+    (hm (hb hf).2 hg hf (hX _)).2.trans (hm (hb hg).2 (hX _) hg (hX _)).1⟩
 
 /-- The sharp Jacobi envelopes, stated for the two factor degrees in increasing order.
 Since the endpoint factors themselves are admissible, both bounds are attained. -/

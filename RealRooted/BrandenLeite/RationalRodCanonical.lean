@@ -20,32 +20,17 @@ theorem rationalRodRow_eq_affineNegativePowerCoeff
       affineNegativePowerCoeff 1 (rationalBackgroundDenominator ys)
         (markedFactorSeries c r xs) n := by
   let H := rationalRodDenominatorSeries ys c r xs
-  have hQ : PowerSeries.constantCoeff (rationalBackgroundDenominator ys) = 1 :=
-    constantCoeff_rationalBackgroundDenominator ys
-  have hB : PowerSeries.constantCoeff (markedFactorSeries c r xs) = 0 :=
-    constantCoeff_markedFactorSeries c hr xs
+  have hQ := constantCoeff_rationalBackgroundDenominator ys
+  have hB := constantCoeff_markedFactorSeries c hr xs
   have hlift (f : PowerSeries ℝ) : polynomialLift f = PowerSeries.map Polynomial.C f := by
     ext k
     simp [polynomialLift]
   have hH : PowerSeries.constantCoeff H = 1 := by
     simp [H, rationalRodDenominatorSeries, polynomialLift, hQ, hB]
   have hcanonical := PowerSeries.mul_subst_binomialSeries_neg_one H hH
-  have hold : H * rationalRodGeneratingSeries ys c r xs = 1 :=
-    rationalRodDenominator_mul_generatingSeries ys c hr xs
-  have heq : rationalRodGeneratingSeries ys c r xs =
-      PowerSeries.subst (H - 1)
-        (PowerSeries.binomialSeries (Polynomial ℝ) (-1 : Polynomial ℝ)) := by
-    calc
-      _ = rationalRodGeneratingSeries ys c r xs *
-          (H * PowerSeries.subst (H - 1)
-            (PowerSeries.binomialSeries (Polynomial ℝ) (-1 : Polynomial ℝ))) := by
-          rw [hcanonical, mul_one]
-      _ = (H * rationalRodGeneratingSeries ys c r xs) *
-          PowerSeries.subst (H - 1)
-            (PowerSeries.binomialSeries (Polynomial ℝ) (-1 : Polynomial ℝ)) := by ring
-      _ = _ := by rw [hold, one_mul]
-  rw [← coeff_rationalRodGeneratingSeries, heq]
-  simp only [affineNegativePowerCoeff, H,
-    rationalRodDenominatorSeries, hlift, map_one]
+  have hold := rationalRodDenominator_mul_generatingSeries ys c hr xs
+  rw [← coeff_rationalRodGeneratingSeries,
+    mul_left_cancel₀ (left_ne_zero_of_mul_eq_one hold) (hold.trans hcanonical.symm)]
+  simp only [affineNegativePowerCoeff, H, rationalRodDenominatorSeries, hlift, map_one]
 
 end RealRooted.BrandenLeite

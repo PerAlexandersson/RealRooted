@@ -282,34 +282,17 @@ private theorem rescaledBasisPower_monic
     (rescaledBasisPower P N m).Monic := by
   let s : ℝ := m + 1
   have hs : s ≠ 0 := by positivity
-  let G := basisTransform P ((X + C (s ^ 2)) ^ N)
-  let a : ℝ[X] := C (-(s ^ 2)) + C s * X
-  have hinputm : ((X + C (s ^ 2)) ^ N : ℝ[X]).Monic :=
-    (monic_X_add_C (s ^ 2)).pow N
-  have hGm : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic hinputm
-  have hGdeg : G.natDegree = N := by
-    change (basisTransform P ((X + C (s ^ 2)) ^ N)).natDegree = N
-    rw [basisTransform_natDegree_eq hPdeg (fun n => (hPmonic n).ne_zero)
-      hinputm.ne_zero, natDegree_pow, natDegree_X_add_C, mul_one]
-  have hadeg : a.natDegree = 1 := by
-    change (C (-(s ^ 2)) + C s * X).natDegree = 1
-    rw [show C (-(s ^ 2)) + C s * X = C s * X + C (-(s ^ 2)) by ring,
-      natDegree_linear hs]
-  have halead : a.leadingCoeff = s := by
-    change (C (-(s ^ 2)) + C s * X).leadingCoeff = s
-    rw [show C (-(s ^ 2)) + C s * X = C s * X + C (-(s ^ 2)) by ring,
-      leadingCoeff_linear hs]
-  apply monic_of_natDegree_le_of_coeff_eq_one N
-  · rw [rescaledBasisPower]
-    change (C ((s ^ N)⁻¹) * G.comp a).natDegree ≤ N
-    exact (natDegree_C_mul_le _ _).trans (by rw [natDegree_comp, hGdeg, hadeg, mul_one])
-  · rw [rescaledBasisPower]
-    change (C ((s ^ N)⁻¹) * G.comp a).coeff N = 1
-    rw [coeff_C_mul]
-    have htop := coeff_comp_degree_mul_degree (p := G) (q := a) (by simp [hadeg])
-    rw [hGdeg, hadeg, mul_one, hGm.leadingCoeff, halead] at htop
-    rw [htop]
-    simpa using inv_mul_cancel₀ (pow_ne_zero N hs)
+  have hin : ((X + C (s ^ 2)) ^ N : ℝ[X]).Monic := (monic_X_add_C _).pow N
+  have hG := basisTransform_monic_of_monic hPdeg hPmonic hin
+  have hd := basisTransform_natDegree_eq hPdeg (fun n => (hPmonic n).ne_zero) hin.ne_zero
+  rw [natDegree_pow, natDegree_X_add_C, mul_one] at hd
+  rw [rescaledBasisPower]
+  change (C ((s ^ N)⁻¹) *
+    (basisTransform P ((X + C (s ^ 2)) ^ N)).comp (C (-(s ^ 2)) + C s * X)).Monic
+  rw [add_comm (C (-(s ^ 2)))]
+  refine monic_C_mul_of_mul_leadingCoeff_eq_one ?_
+  rw [leadingCoeff_comp (by rw [natDegree_linear hs]; exact one_ne_zero), hG.leadingCoeff,
+    leadingCoeff_linear hs, one_mul, hd, inv_mul_cancel₀ (pow_ne_zero N hs)]
 
 private theorem rescaledBasisPower_natDegree
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)
