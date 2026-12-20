@@ -165,37 +165,22 @@ theorem shiftAction_pow_succ_sequenceDerivative_eq_zero (p : Polynomial K[X]) (q
     (f : ℕ → K[X]) (hf : LinearRecurrence.shiftAction (p ^ q) f = 0) :
     LinearRecurrence.shiftAction (p ^ (q + 1)) (sequenceDerivative f) = 0 := by
   let T := polynomialShiftEnd p
-  let N := polynomialDerivativeEnd (K := K)
   let C := -polynomialShiftEnd (coefficientDerivative p)
-  have hcomm : T * N = N * T + C := by
-    apply LinearMap.ext
-    intro f
-    have h := sequenceDerivative_shiftAction p f
-    dsimp only [T, N, C, polynomialShiftEnd, polynomialDerivativeEnd]
-    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.neg_apply]
-    change LinearRecurrence.shiftAction p (sequenceDerivative f) =
-      sequenceDerivative (LinearRecurrence.shiftAction p f) +
-        -LinearRecurrence.shiftAction (coefficientDerivative p) f
-    rw [h]
-    abel
-  have hTC : Commute T C := by
-    change T * C = C * T
-    apply LinearMap.ext
-    intro f
-    dsimp only [T, C, polynomialShiftEnd]
-    simp only [mul_apply_eq_comp, LinearMap.neg_apply]
+  have hcomm : T * polynomialDerivativeEnd = polynomialDerivativeEnd * T + C :=
+    LinearMap.ext fun f => by
+      change LinearRecurrence.shiftAction p (sequenceDerivative f) =
+        sequenceDerivative (LinearRecurrence.shiftAction p f) +
+          -LinearRecurrence.shiftAction (coefficientDerivative p) f
+      rw [sequenceDerivative_shiftAction]
+      abel
+  have hTC : Commute T C := LinearMap.ext fun f => by
     change LinearRecurrence.shiftAction p
         (-LinearRecurrence.shiftAction (coefficientDerivative p) f) =
       -LinearRecurrence.shiftAction (coefficientDerivative p)
         (LinearRecurrence.shiftAction p f)
-    rw [map_neg]
-    congr 1
-    exact shiftAction_commute p (coefficientDerivative p) f
-  have hpow : (T ^ q) f = 0 := by
-    dsimp only [T]
-    rwa [polynomialShiftEnd_pow_apply]
-  have h := pow_succ_apply_eq_zero_of_commutator T N C hcomm hTC hpow
-  dsimp only [T] at h
+    rw [map_neg, shiftAction_commute p (coefficientDerivative p) f]
+  have h := pow_succ_apply_eq_zero_of_commutator T polynomialDerivativeEnd C hcomm hTC
+    (x := f) (by rwa [polynomialShiftEnd_pow_apply])
   rwa [polynomialShiftEnd_pow_apply] at h
 
 end

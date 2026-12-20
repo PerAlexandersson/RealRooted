@@ -224,33 +224,17 @@ theorem strictInterl_divX_left_of_strictInterl_sameDegree_of_roots_nonpos_coeff_
     StrictInterl g.divX f := by
   obtain ⟨hf, hg, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq,
     hshape⟩ := hstrictInterl
-  have hss_len : ss.length = f.natDegree := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hf.2]
-  have hrs_len : rs.length = g.natDegree := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
-  have hAlt : ListAlternates ss rs := by
-    rcases hshape with ⟨hlen, _⟩ | ⟨_, halt⟩
-    · lia
-    · exact halt
+  have hss_len := hf.2.length_eq_natDegree_of_coe_eq_roots hss_eq
+  have hrs_len := hg.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
   obtain ⟨hrs_ne, hlast⟩ :=
     getLast_eq_zero_of_roots_nonpos_coeff_zero hg.1 hroots hg0 hrs_sorted hrs_eq
-  have hdivX_roots : (↑(rs.dropLast) : Multiset ℝ) = g.divX.roots :=
-    divX_roots_eq_dropLast_of_coeff_zero hg.1 hg0 hrs_eq hrs_ne hlast
-  have hdrop_sorted : (rs.dropLast).Pairwise (· ≤ ·) :=
-    List.Pairwise.sublist (List.dropLast_sublist rs) hrs_sorted
-  have hdivX_ne : g.divX ≠ 0 := by
-    intro hz
-    have hgX : g = X * g.divX :=
-      DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg0
-    grind
-  have hdivX_split : g.divX.Splits :=
-    (DegreeDropReversal.splits_iff_divX_splits_of_coeff_zero hg0).1 hg.2
-  have hlen : (rs.dropLast).length + 1 = ss.length := by
-    rw [List.length_dropLast]
-    grind
-  exact ⟨⟨hdivX_ne, hdivX_split⟩, hf, rs.dropLast, ss, hdrop_sorted,
-    hss_sorted, hdivX_roots, hss_eq,
-    Or.inl ⟨hlen, listInterlaces_dropLast_right_of_listAlternates hAlt⟩⟩
+  exact ⟨⟨fun hz => hg.1 (by
+      rw [DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg0, hz, mul_zero]),
+    (DegreeDropReversal.splits_iff_divX_splits_of_coeff_zero hg0).1 hg.2⟩,
+    hf, rs.dropLast, ss, hrs_sorted.sublist (List.dropLast_sublist rs), hss_sorted,
+    divX_roots_eq_dropLast_of_coeff_zero hg.1 hg0 hrs_eq hrs_ne hlast, hss_eq,
+    Or.inl ⟨by rw [List.length_dropLast]; grind, listInterlaces_dropLast_right_of_listAlternates
+      (hshape.resolve_left fun ⟨_, _⟩ => by lia).2⟩⟩
 
 /-- Right-zero degree-drop reduction at the `StrictInterl` level.
 

@@ -252,39 +252,27 @@ theorem strictInterleave_three (k : ℕ) {S : Finset ℕ} (hS : S ⊆ Finset.Icc
 theorem strictInterleave_Icc_left (k : ℕ) {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 (k + 1))
     (hcard : S.card = k) :
     StrictInterleave (descentPoly (k + 1) (Finset.Icc 1 (k + 1))) (descentPoly (k + 1) S) := by
+  have key (j : ℕ) : StrictInterleave (descentPoly (j + 1) (Finset.Icc 1 (j + 1)))
+      (descentPoly (j + 1) (Finset.Icc 1 j)) := by
+    convert (isGood_descentPoly_Icc (j + 1)).strictInterleave_insertion (L := 2 * j + 1)
+      (by lia) using 2
+    rw [descentPoly_succ_of_subset (T := Finset.Icc 1 j) subset_rfl, descentPoly_Icc_succ,
+      Nat.card_Icc, show 3 * j - (j + 1 - 1) = 2 * j by lia]
   induction k generalizing S with
   | zero =>
-    obtain rfl : S = ∅ := Finset.card_eq_zero.mp hcard
-    have h := (isGood_descentPoly_Icc 1).strictInterleave_insertion (L := 1) (by lia)
-    have hE :
-        descentPoly (0 + 1) ∅ = insertion 1 (descentPoly (0 + 1) (Finset.Icc 1 (0 + 1))) := by
-      rw [descentPoly_succ_empty, descentPoly_Icc_succ]
-      rfl
-    rwa [hE]
+    obtain rfl := Finset.card_eq_zero.mp hcard
+    simpa using key 0
   | succ m ih =>
     rcases subset_Icc_succ_cases hS with ⟨hmem, hT⟩ | hS'
     · obtain ⟨hSeq, hTcard⟩ := erase_facts hmem
-      rw [hcard] at hTcard
-      have hTcard' : (S.erase (m + 1 + 1)).card = m := by rw [hTcard]; lia
-      have hg : IsGood (descentPoly (m + 1) (S.erase (m + 1 + 1))) (m + 1) :=
-        (isGood_descentPoly hT).of_eq (by rw [hTcard']; lia)
-      have h := (ih hT hTcard').insertion_succ ((isGood_descentPoly_Icc (m + 1)).of_eq (by lia))
-        hg (L := 2 * m + 2) (by lia)
-      rw [hSeq, descentPoly_succ_insert hT, hTcard', descentPoly_Icc_succ]
+      rw [hcard, Nat.add_sub_cancel] at hTcard
+      have h := (ih hT hTcard).insertion_succ (isGood_descentPoly_Icc (m + 1))
+        ((isGood_descentPoly hT).of_eq (by rw [hTcard]; lia)) (L := 2 * m + 2) (by lia)
+      rw [hSeq, descentPoly_succ_insert hT, hTcard, descentPoly_Icc_succ]
       convert h using 2
       lia
-    · have hSeq : S = Finset.Icc 1 (m + 1) :=
-        Finset.eq_of_subset_of_card_le hS' (by rw [Nat.card_Icc, hcard]; lia)
-      subst hSeq
-      have hE2 : IsGood (descentPoly (m + 2) (Finset.Icc 1 (m + 2))) (m + 1) :=
-        (isGood_descentPoly_Icc (m + 2)).of_eq (by lia)
-      have h := hE2.strictInterleave_insertion (L := 2 * m + 3) (by lia)
-      have hE : descentPoly (m + 2) (Finset.Icc 1 (m + 1)) =
-          insertion (2 * m + 3) (descentPoly (m + 2) (Finset.Icc 1 (m + 2))) := by
-        rw [descentPoly_succ_of_subset subset_rfl, descentPoly_Icc_succ (m + 1), Nat.card_Icc,
-          show 3 * (m + 1) - (m + 1 + 1 - 1) = 2 * (m + 1) by lia,
-          show 2 * (m + 1) + 1 = 2 * m + 3 by lia]
-      rwa [hE]
+    · rw [Finset.eq_of_subset_of_card_le hS' (by rw [Nat.card_Icc, hcard]; lia)]
+      exact key (m + 1)
 
 /-! ### Two retained letters -/
 

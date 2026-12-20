@@ -29,33 +29,18 @@ theorem strictInterl_balancedRunTransform
     StrictInterl (balancedRunTransform n f) (balancedRunTransform n g) := by
   let T := balancedRunTransformLinearMap n
   let D := (n + 1) / 2
-  have hTnn : ∀ ⦃p : ℝ[X]⦄,
-      HasNonnegCoeffs p → HasNonnegCoeffs (T p) := by
-    intro p hp
+  have hD : 2 * D ≤ n + 1 := by dsimp [D]; grind
+  have hTnn : ∀ ⦃p : ℝ[X]⦄, HasNonnegCoeffs p → HasNonnegCoeffs (T p) := fun p hp => by
     simpa [T] using hp.balancedRunTransform (n := n)
   have hTrr : ∀ ⦃p : ℝ[X]⦄, IsPFPolynomial p → p ≠ 0 →
       p.natDegree ≤ D → T p ≠ 0 ∧ (T p).Splits := by
     intro p hp hp0 hpdeg
-    have hpdegN : p.natDegree ≤ n := hpdeg.trans (by
-      dsimp [D]
-      grind)
-    constructor
-    · simpa [T] using balancedRunTransform_ne_zero
-        hp.hasNonnegCoeffs hp0 hpdegN
-    · simpa [T] using
-        (IsPFPolynomial.balancedRunTransform hn hp (by simpa [D] using hpdeg)).splits
-  have hmono : ∀ m : ℕ, m + 1 ≤ D →
-      StrictInterl (T (X ^ m)) (T (X ^ (m + 1))) := by
-    intro m hm
-    have hmid : 2 * m + 1 ≤ n := by
-      dsimp [D] at hm
-      grind
-    simpa [T] using
-      strictInterl_balancedRunPolynomial_succ_of_two_mul_add_one_le n m hmid
-  have hshift : PreservesPFShiftInterlacingOnDegree T D :=
-    preservesPFShiftInterlacingOnDegree_of_monomials
-      hTnn hTrr hmono
-  simpa [T, D] using strictInterl_map_of_pfShift
-    hfg hf hg hgdeg hTnn hTrr hshift
+    have hpn : p.natDegree ≤ n := hpdeg.trans (by lia)
+    exact ⟨by simpa [T] using balancedRunTransform_ne_zero hp.hasNonnegCoeffs hp0 hpn,
+      by simpa [T] using (IsPFPolynomial.balancedRunTransform hn hp hpdeg).splits⟩
+  simpa [T, D] using strictInterl_map_of_pfShift hfg hf hg hgdeg hTnn hTrr
+    (preservesPFShiftInterlacingOnDegree_of_monomials hTnn hTrr fun m hm => by
+      simpa [T] using strictInterl_balancedRunPolynomial_succ_of_two_mul_add_one_le n m
+        (by lia))
 
 end RealRooted

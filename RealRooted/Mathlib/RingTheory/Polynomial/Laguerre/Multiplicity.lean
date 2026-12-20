@@ -110,35 +110,23 @@ theorem separable_generalizedLaguerre_iff (n : ℕ) (α : K) :
   classical
   constructor
   · intro h m hm hmn hα
-    have hmult := rootMultiplicity_le_one_of_separable h (0 : K)
-    rw [(rootMultiplicity_zero_generalizedLaguerre_eq_iff n m α (by lia) hmn).mpr hα]
-      at hmult
+    have := rootMultiplicity_le_one_of_separable h (0 : K)
+    rw [(rootMultiplicity_zero_generalizedLaguerre_eq_iff n m α (by lia) hmn).mpr hα] at this
     lia
   · intro hα
     let f : K →+* AlgebraicClosure K := algebraMap K (AlgebraicClosure K)
     rw [← separable_map f, map_generalizedLaguerre]
     apply (nodup_roots_iff_of_splits (monic_generalizedLaguerre n (f α)).ne_zero
       (IsAlgClosed.splits _)).mp
-    apply Multiset.nodup_iff_count_le_one.mpr
-    intro r
-    rw [count_roots]
-    by_cases hr : r = 0
-    · subst r
-      by_contra hm
+    refine Multiset.nodup_iff_count_le_one.mpr fun r => (count_roots _).le.trans ?_
+    rcases eq_or_ne r 0 with rfl | hr
+    · by_contra hm
       let m := (generalizedLaguerre n (f α)).rootMultiplicity 0
-      have hm2 : 2 ≤ m := by dsimp [m]; lia
       have hmn : m ≤ n := by
-        simpa [m] using (natDegree_le_of_dvd
-          (pow_rootMultiplicity_dvd (generalizedLaguerre n (f α)) 0)
-          (monic_generalizedLaguerre n (f α)).ne_zero)
-      have hroot := (rootMultiplicity_pos (monic_generalizedLaguerre n (f α)).ne_zero).mp
-        (show 0 < m by lia)
-      have heq := rootMultiplicity_zero_add_generalizedLaguerre n (f α) hroot
-      have hf : f α = f (-(m : K)) := by
-        simp only [map_neg, map_natCast]
-        change f α = -(m : AlgebraicClosure K)
-        linear_combination heq
-      exact hα m hm2 hmn (f.injective hf)
+        simpa [m] using (count_roots (a := 0) (generalizedLaguerre n (f α))).ge.trans
+          ((Multiset.count_le_card _ _).trans (card_roots' _))
+      have h := (rootMultiplicity_zero_generalizedLaguerre_eq_iff n m (f α) (by lia) hmn).mp rfl
+      exact hα m (by lia) hmn (f.injective (by simpa using h))
     · exact rootMultiplicity_generalizedLaguerre_le_one n (f α) r hr
 
 /-- Squarefreeness at arbitrary parameters, including nonreal roots. -/
