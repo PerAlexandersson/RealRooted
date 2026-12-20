@@ -83,32 +83,14 @@ theorem coefficientFromNewtonSums_conjugateProduct (f : ℂ[X]) (k : ℕ)
     · subst k
       rw [coefficientFromNewtonSums, ite_eq_left rfl, Nat.sub_zero,
         ← natDegree_conjugateProduct, coeff_natDegree, (monic_conjugateProduct f).leadingCoeff]
-    · rw [coefficientFromNewtonSums, ite_eq_right hk0]
-      have hsum :
-          (∑ a ∈ ((Finset.HasAntidiagonal.antidiagonal k).filter
-            (fun a : ℕ × ℕ => a.1 ∈ Set.Ioo 0 k)).attach,
-              coefficientFromNewtonSums
-                (fun j => (↑(‖f.roots.powerSum j‖ ^ 2) : ℂ)) a.val.1 *
-                  (↑(‖f.roots.powerSum a.val.2‖ ^ 2) : ℂ)) =
-          ∑ a ∈ Finset.HasAntidiagonal.antidiagonal k with a.1 ∈ Set.Ioo 0 k,
-            f.conjugateProduct.coeff (f.natDegree ^ 2 - a.1) *
-              (↑(‖f.roots.powerSum a.2‖ ^ 2) : ℂ) := by
-        calc
-          _ = ∑ a ∈ ((Finset.HasAntidiagonal.antidiagonal k).filter
-              (fun a : ℕ × ℕ => a.1 ∈ Set.Ioo 0 k)).attach,
-                f.conjugateProduct.coeff (f.natDegree ^ 2 - a.val.1) *
-                  (↑(‖f.roots.powerSum a.val.2‖ ^ 2) : ℂ) := by
-            apply Finset.sum_congr rfl
-            intro a ha
-            have halt := (Set.mem_Ioo.mp (Finset.mem_filter.mp a.property).2).2
-            rw [ih a.val.1 halt (by lia)]
-          _ = _ := Finset.sum_attach _ (fun a : ℕ × ℕ =>
-            f.conjugateProduct.coeff (f.natDegree ^ 2 - a.1) *
-              (↑(‖f.roots.powerSum a.2‖ ^ 2) : ℂ))
-      rw [hsum]
-      apply (div_eq_iff (Nat.cast_ne_zero.mpr hk0)).mpr
-      have hrec := conjugateProduct_coeff_newton f k (by lia) hk
-      linear_combination -hrec
+    · rw [coefficientFromNewtonSums, ite_eq_right hk0, Finset.sum_attach _ (fun a : ℕ × ℕ =>
+        coefficientFromNewtonSums (fun j => (↑(‖f.roots.powerSum j‖ ^ 2) : ℂ)) a.1 *
+          (↑(‖f.roots.powerSum a.2‖ ^ 2) : ℂ)),
+        Finset.sum_congr rfl fun a ha => by
+          rw [ih a.1 (Set.mem_Ioo.mp (Finset.mem_filter.mp ha).2).2
+            (by have := (Set.mem_Ioo.mp (Finset.mem_filter.mp ha).2).2; lia)],
+        div_eq_iff (Nat.cast_ne_zero.mpr hk0)]
+      linear_combination -conjugateProduct_coeff_newton f k (by lia) hk
 
 /-- Executable Newton reconstruction equals the root-multiset conjugate product. -/
 theorem polynomialFromNewtonSums_conjugateProduct (f : ℂ[X]) :

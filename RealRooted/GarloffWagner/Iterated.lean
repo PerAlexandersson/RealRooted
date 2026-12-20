@@ -195,39 +195,17 @@ every real `ε`. -/
 theorem derivative_strictInterl_tDeriv_of_splits {eps : ℝ} {p : ℝ[X]}
     (hp0 : p ≠ 0) (hp : p.Splits) (hdeg : 1 ≤ p.natDegree) :
     StrictInterl p.derivative (tDeriv eps p) := by
-  by_cases hdeg1 : p.natDegree = 1
-  · exact derivative_strictInterl_tDeriv_of_natDegree_one hdeg1
-  have hdeg2 : 2 ≤ p.natDegree := by lia
-  have hder : Interlaces p.derivative p := derivative_interlaces_of_natDegree_ne_zero hp (by lia)
-  have hder_rr : p.derivative ≠ 0 ∧ p.derivative.Splits := hder.2.1
-  have hT_rr : tDeriv eps p ≠ 0 ∧ (tDeriv eps p).Splits :=
-    ⟨tDeriv_ne_zero hp0, splits_tDeriv_all hp⟩
-  have hall : AllComboRealRooted p.derivative (tDeriv eps p) := by
-    intro α β
-    by_cases hβ : β = 0
-    · subst β
-      by_cases hα : α = 0
-      · simp [hα]
-      · simpa using (isRealRooted_C_mul hder_rr.1 hder_rr.2 hα).2
-    · have hcombo :
-          C α * p.derivative + C β * tDeriv eps p =
-            C β * tDeriv (eps - β⁻¹ * α) p := by
-        ext n
-        simp only [tDeriv, coeff_add, coeff_sub, coeff_C_mul]
-        field_simp [hβ]
-        ring
-      rw [hcombo]
-      exact (Polynomial.Splits.C (R := ℝ) β).mul (splits_tDeriv_all hp)
-  have hsucc :
-      (tDeriv eps p).natDegree = p.derivative.natDegree + 1 := by
+  have hder := derivative_interlaces_of_natDegree_ne_zero hp (by lia)
+  have hall : AllComboRealRooted p.derivative (tDeriv eps p) := fun α β => by
+    convert allComboRealRooted_of_strictInterl hder.toStrictInterl (α - β * eps) β using 1
+    simp only [tDeriv, map_sub, map_mul]
+    ring
+  have hsucc : (tDeriv eps p).natDegree = p.derivative.natDegree + 1 := by
     rw [natDegree_tDeriv, p.natDegree_derivative]
     lia
-  have hstrictInterl_or :
-      StrictInterl p.derivative (tDeriv eps p) ∨
-        StrictInterl (tDeriv eps p) p.derivative :=
-    strictInterl_of_allComboRealRooted hder_rr.1 hder_rr.2 hT_rr.1 hT_rr.2 hall
-      (Or.inl hsucc.symm)
-  exact StrictInterl.forward_of_orientation_of_succDegree hsucc hstrictInterl_or
+  exact StrictInterl.forward_of_orientation_of_succDegree hsucc
+    (strictInterl_of_allComboRealRooted hder.2.1.1 hder.2.1.2 (tDeriv_ne_zero hp0)
+      (splits_tDeriv_all hp) hall (Or.inl hsucc.symm))
 
 /-- Garloff--Wagner's formula (3): `J^k L f` precedes `J^k L ((X - u)f)` when
 `u ≤ 0`.  No simple-root or coprimeness hypothesis is needed. -/

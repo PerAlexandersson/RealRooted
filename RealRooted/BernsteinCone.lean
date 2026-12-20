@@ -64,36 +64,13 @@ theorem bernsteinExpansion_cayleyTransform_of_roots_mem_Icc
     (hroots : ∀ r ∈ p.roots, r ∈ Set.Icc (-1 : ℝ) 0) :
     p = Polynomial.bernsteinExpansion n (p.cayleyTransform n) ∧
       HasNonnegCoeffs (p.cayleyTransform n) := by
-  have hqnn := hasNonnegCoeffs_cayleyTransform_of_roots_mem_Icc
-    hp hdeg hlead hroots
   have hqdeg : (p.cayleyTransform n).natDegree ≤ n := by
-    rw [Polynomial.cayleyTransform_eq_rootFactorProduct hp hdeg]
-    refine (natDegree_C_mul_le _ _).trans ?_
-    refine (Polynomial.natDegree_multiset_prod_le _).trans ?_
-    have hcard : p.roots.card = n := by rw [← hp.natDegree_eq_card_roots, hdeg]
-    rw [Multiset.map_map]
-    calc
-      (p.roots.map (fun r => ((1 + C r) * X - C r).natDegree)).sum ≤
-          (p.roots.map (fun _ => 1)).sum := by
-            apply Multiset.sum_map_le_sum_map
-            intro r hr
-            compute_degree!
-      _ = p.roots.card := by simp
-      _ ≤ n := hcard.le
-  have htransform : p.cayleyTransform n =
-      (Polynomial.bernsteinExpansion n (p.cayleyTransform n)).cayleyTransform n := by
-    rw [Polynomial.cayleyTransform_bernsteinExpansion hqdeg]
-  have heq : p = Polynomial.bernsteinExpansion n (p.cayleyTransform n) := by
-    apply Polynomial.map_injective Complex.ofRealHom Complex.ofRealHom.injective
-    apply Polynomial.cayleyTransform_injective_on_natDegree_le n
-    · simpa [Polynomial.natDegree_map_eq_of_injective
-        Complex.ofRealHom.injective] using hdeg.le
-    · simpa [Polynomial.natDegree_map_eq_of_injective
-        Complex.ofRealHom.injective] using
-          Polynomial.natDegree_bernsteinExpansion_le n (p.cayleyTransform n)
-    · simpa [Polynomial.map_cayleyTransform] using
-        congrArg (Polynomial.map Complex.ofRealHom) htransform
-  exact ⟨heq, hqnn⟩
+    rw [Polynomial.cayleyTransform_eq_mobiusTransform]
+    exact Polynomial.natDegree_mobiusTransform_le _ _ _ _ _ hdeg.le
+  exact ⟨Polynomial.cayleyTransform_injective_on_natDegree_le n hdeg.le
+    (Polynomial.natDegree_bernsteinExpansion_le n _)
+    (Polynomial.cayleyTransform_bernsteinExpansion hqdeg).symm,
+    hasNonnegCoeffs_cayleyTransform_of_roots_mem_Icc hp hdeg hlead hroots⟩
 
 /-- Positive-leading specialization of the Bernstein-cone certificate. -/
 theorem exists_nonneg_bernsteinExpansion_of_roots_mem_Icc

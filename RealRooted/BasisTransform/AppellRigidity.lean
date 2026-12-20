@@ -199,37 +199,16 @@ private theorem coeff_taylor_sub_two {G : ℝ[X]} {k : ℕ} (hk : 2 ≤ k)
     (taylor (-r) G).coeff (k - 2) =
       G.coeff (k - 2) - (k - 1) * r * G.coeff (k - 1) +
         (k.choose 2 : ℝ) * r ^ 2 * G.coeff k := by
-  rw [coeff_taylor_eq_sum_range_of_natDegree_le G (-r) (k - 2) k hG]
-  have hsubset : Icc (k - 2) k ⊆ range (k + 1) := by
-    exact fun i hi => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
-  rw [← Finset.sum_subset hsubset]
-  · have hks : k - 1 + 1 = k := Nat.sub_add_cancel (by lia)
-    have hks' : k - 2 + 1 = k - 1 := by lia
-    rw [← hks, Finset.sum_Icc_succ_top (by lia)]
-    simp only [hks]
-    rw [← hks', Finset.sum_Icc_succ_top (by lia)]
-    simp only [hks']
-    rw [Finset.Icc_self, Finset.sum_singleton]
-    have hchoose_one : (k - 1).choose (k - 2) = k - 1 := by
-      calc
-        (k - 1).choose (k - 2) = (k - 1).choose 1 := by
-          simpa only [show k - 1 - (k - 2) = 1 by lia] using
-            (Nat.choose_symm (by lia : k - 2 ≤ k - 1)).symm
-        _ = k - 1 := Nat.choose_one_right (k - 1)
-    have hchoose_two : k.choose (k - 2) = k.choose 2 := by
-      simpa only [show k - (k - 2) = 2 by lia] using
-        (Nat.choose_symm (by lia : k - 2 ≤ k)).symm
-    rw [hchoose_one, hchoose_two]
-    simp only [show k - 1 - (k - 2) = 1 by lia, show k - (k - 2) = 2 by lia]
-    norm_num
-    rw [Nat.cast_sub (by lia : 1 ≤ k)]
-    ring
-  · intro i hirange hiIcc
-    have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hirange)
-    have hi : i < k - 2 := lt_of_not_ge fun hki =>
-      hiIcc (Finset.mem_Icc.mpr ⟨hki, hik⟩)
-    rw [Nat.choose_eq_zero_of_lt hi]
-    simp
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  rw [Nat.add_sub_cancel, coeff_taylor_eq_sum_range_of_natDegree_le G (-r) j (j + 2) hG,
+    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+    Finset.sum_eq_zero fun i hi => by
+      rw [Nat.choose_eq_zero_of_lt (Finset.mem_range.mp hi), Nat.cast_zero, zero_mul, zero_mul],
+    Nat.choose_succ_self_right, Nat.choose_symm_add, Nat.choose_self]
+  simp only [Nat.sub_self, Nat.add_sub_cancel_left, Nat.cast_one,
+    show j + 2 - 1 = j + 1 from rfl]
+  push_cast
+  ring
 
 /-- Translation cancels the parameter from the first lower coefficient of a
 repeated-root basis image. -/

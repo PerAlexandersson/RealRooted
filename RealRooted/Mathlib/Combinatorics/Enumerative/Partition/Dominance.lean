@@ -268,39 +268,25 @@ instance {n : ℕ} : PartialOrder (n.Partition) where
 private theorem conjugate_le_conjugate_of_le {n : ℕ}
     {mu lambda : n.Partition} (h : lambda ≤ mu) :
     mu.conjugate ≤ lambda.conjugate := by
-    intro k
-    rw [prefixSum_conjugate_eq_card_filter_snd,
-      prefixSum_conjugate_eq_card_filter_snd]
-    let M := YoungDiagram.ofPartition mu
-    let L := YoungDiagram.ofPartition lambda
-    let r := L.colLen k
-    let rect := range r ×ˢ range k
-    let rightM := M.cells.filter fun c => k ≤ c.2
-    let rightL := L.cells.filter fun c => k ≤ c.2
-    have htop : #(L.cells.filter fun c => c.1 < r) ≤
-        #(M.cells.filter fun c => c.1 < r) := by
-      rw [← prefixSum_eq_card_filter_fst,
-        ← prefixSum_eq_card_filter_fst]
-      exact h r
-    have hLtop : #(L.cells.filter fun c => c.1 < r) = r * k + #rightL := by
-      rw [topRows_eq_rectangle_union_right]
-      rw [Finset.card_union_of_disjoint (disjoint_rectangle_right L k)]
-      simp [rightL, r]
-    have hMtop : #(M.cells.filter fun c => c.1 < r) ≤ r * k + #rightM := by
-      calc
-        _ ≤ #(rect ∪ rightM) := Finset.card_le_card
-          (topRows_subset_rectangle_union_right M r k)
-        _ ≤ #rect + #rightM := Finset.card_union_le rect rightM
-        _ = r * k + #rightM := by simp [rect]
-    have hright : #rightL ≤ #rightM := by lia
-    have hMsplit := Finset.card_filter_add_card_filter_not
-      (s := M.cells) (fun c => c.2 < k)
-    have hLsplit := Finset.card_filter_add_card_filter_not
-      (s := L.cells) (fun c => c.2 < k)
-    simp only [Nat.not_lt] at hMsplit hLsplit
-    have hcardM : #M.cells = n := YoungDiagram.card_ofPartition mu
-    have hcardL : #L.cells = n := YoungDiagram.card_ofPartition lambda
-    lia
+  intro k
+  rw [prefixSum_conjugate_eq_card_filter_snd, prefixSum_conjugate_eq_card_filter_snd]
+  have htop := h ((YoungDiagram.ofPartition lambda).colLen k)
+  rw [prefixSum_eq_card_filter_fst, prefixSum_eq_card_filter_fst] at htop
+  have hL := congrArg Finset.card (topRows_eq_rectangle_union_right
+    (YoungDiagram.ofPartition lambda) k)
+  rw [Finset.card_union_of_disjoint (disjoint_rectangle_right _ k)] at hL
+  have hM := (Finset.card_le_card (topRows_subset_rectangle_union_right
+    (YoungDiagram.ofPartition mu) ((YoungDiagram.ofPartition lambda).colLen k) k)).trans
+    (Finset.card_union_le _ _)
+  simp only [Finset.card_product, Finset.card_range] at hL hM
+  have hMsplit := Finset.card_filter_add_card_filter_not
+    (s := (YoungDiagram.ofPartition mu).cells) (fun c => c.2 < k)
+  have hLsplit := Finset.card_filter_add_card_filter_not
+    (s := (YoungDiagram.ofPartition lambda).cells) (fun c => c.2 < k)
+  simp only [Nat.not_lt] at hMsplit hLsplit
+  have hcardM := YoungDiagram.card_ofPartition mu
+  have hcardL := YoungDiagram.card_ofPartition lambda
+  lia
 
 /-- Conjugating both partitions reverses dominance. -/
 theorem conjugate_le_conjugate_iff {n : ℕ} {mu lambda : n.Partition} :
