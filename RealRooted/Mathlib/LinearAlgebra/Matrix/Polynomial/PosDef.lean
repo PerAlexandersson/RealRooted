@@ -264,36 +264,24 @@ private theorem exists_transpose_mul_mul_eq_one_of_diagDegreeSum_eq_zero {n : Ty
     (hzero : diagDegreeSum G = 0)
     (hpos : ∀ x : ℝ, (G.map (evalRingHom x)).PosDef) :
     ∃ Q : Matrix n n ℝ[X], IsUnit Q.det ∧ Qᵀ * G * Q = 1 := by
-  have hdiag_zero (i : n) : (G i i).natDegree = 0 := by
-    exact (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => Nat.zero_le _)).mp hzero i
-      (Finset.mem_univ i)
-  have hdiag_pos (i : n) (x : ℝ) : 0 < (G i i).eval x := by
-    simpa only [map_apply, coe_evalRingHom] using (hpos x).diag_pos (i := i)
+  have hdiag_zero (i : n) : (G i i).natDegree = 0 :=
+    Finset.sum_eq_zero_iff.mp hzero i (Finset.mem_univ i)
+  have hdiag_pos (i : n) (x : ℝ) : 0 < (G i i).eval x := by simpa using (hpos x).diag_pos (i := i)
   have hentry_zero (i j : n) : (G i j).natDegree = 0 := by
     have hle := Polynomial.two_mul_natDegree_le_of_sq_eval_le_mul_eval
       (hdiag_pos i) (hdiag_pos j) fun x => by
-        simpa only [map_apply, coe_evalRingHom] using
-          (hpos x).apply_sq_le_mul_apply_diag i j
+        simpa using (hpos x).apply_sq_le_mul_apply_diag i j
     rw [hdiag_zero i, hdiag_zero j, add_zero] at hle
     lia
   let H : Matrix n n ℝ := fun i j => (G i j).coeff 0
-  have hGH : G = H.map C := by
-    apply Matrix.ext
-    intro i j
-    change G i j = C ((G i j).coeff 0)
-    exact eq_C_of_natDegree_eq_zero (hentry_zero i j)
-  have hHpos : H.PosDef := by
-    convert hpos 0 using 1
-    ext i j
-    rw [hGH]
-    simp
+  have hGH : G = H.map C := Matrix.ext fun i j => eq_C_of_natDegree_eq_zero (hentry_zero i j)
+  have hHpos : H.PosDef := by simpa [hGH, Matrix.map_map, Function.comp_def] using hpos 0
   obtain ⟨R, hRdet, hR⟩ := exists_real_transpose_mul_mul_eq_one_of_posDef hHpos
   refine ⟨R.map C, ?_, ?_⟩
   · change IsUnit (C.mapMatrix R).det
     simpa only [RingHom.map_det] using hRdet.map C
-  · rw [hGH]
-    simpa only [Matrix.map_mul, transpose_map, Matrix.map_one, map_zero, map_one] using
-      congrArg (fun M => M.map (C : ℝ →+* ℝ[X])) hR
+  · rw [hGH, ← transpose_map, ← Matrix.map_mul, ← Matrix.map_mul, hR]
+    simp
 
 /-- Updating one identity column by the weighted monomial vector has determinant `C (a j)`. -/
 private theorem det_updateCol_one_weightedMonomial {n : Type*} [Fintype n] [DecidableEq n]

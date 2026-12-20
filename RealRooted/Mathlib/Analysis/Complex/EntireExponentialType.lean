@@ -287,35 +287,23 @@ theorem exists_eq_exp_real_affine_of_norm_le_exp {f : ℂ → ℂ} (hf : Differe
     (hreal : ∀ x : ℝ, (f x).im = 0) (hpos : 0 < (f 0).re) :
     ∃ a b : ℝ, ∀ z, f z = Complex.exp (a * z + b) := by
   obtain ⟨a, b, hab⟩ := hf.exists_eq_exp_affine_of_norm_le_exp h0 h
-  have hsin : ∀ x : ℝ, Real.sin (x * a.im + b.im) = 0 := by
-    intro x
-    have him := hreal x
-    rw [hab, Complex.exp_im] at him
-    have hsin' := (mul_eq_zero.mp him).resolve_left (Real.exp_pos _).ne'
-    simpa [mul_comm] using hsin'
+  have hb : Complex.exp b = ((f 0).re : ℂ) := by
+    have h0' := hab 0
+    rw [mul_zero, zero_add] at h0'
+    rw [← h0']
+    exact Complex.ext rfl (by simpa using hreal 0)
   have haim : a.im = 0 := by
     by_contra hne
-    have hsin' := hsin ((Real.pi / 2 - b.im) / a.im)
-    rw [div_mul_cancel₀ _ hne, sub_add_cancel, Real.sin_pi_div_two] at hsin'
-    norm_num at hsin'
-  have hb0 := hsin 0
-  simp only [zero_mul, zero_add] at hb0
-  have hcos : 0 < Real.cos b.im := by
-    have hpos' := hpos
-    rw [hab, Complex.exp_re] at hpos'
-    have hcos' := (pos_iff_pos_of_mul_pos hpos').mp (Real.exp_pos _)
-    simpa only [mul_zero, zero_add] using hcos'
-  have hcos1 : Real.cos b.im = 1 := by
-    have htrig := Real.sin_sq_add_cos_sq b.im
-    rw [hb0] at htrig
-    nlinarith
-  refine ⟨a.re, b.re, fun z => ?_⟩
-  rw [hab z]
+    have him := hreal (Real.pi / 2 / a.im)
+    have hs : (a * ((Real.pi / 2 / a.im : ℝ) : ℂ)).im = Real.pi / 2 := by
+      rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add,
+        mul_div_cancel₀ _ hne]
+    rw [hab, Complex.exp_add, hb, Complex.im_mul_ofReal, Complex.exp_im, hs,
+      Real.sin_pi_div_two, mul_one] at him
+    exact mul_ne_zero (Real.exp_pos _).ne' hpos.ne' him
   have ha : a = (a.re : ℂ) := Complex.ext (by simp) (by simp [haim])
-  have hb : Complex.exp b = Complex.exp (b.re : ℂ) := by
-    conv_lhs => rw [← Complex.re_add_im b]
-    rw [Complex.exp_add, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, hcos1, hb0]
-    simp
-  rw [Complex.exp_add, Complex.exp_add, hb, ← ha]
+  refine ⟨a.re, Real.log (f 0).re, fun z => ?_⟩
+  rw [hab z, Complex.exp_add, Complex.exp_add, hb, ← Complex.ofReal_exp, Real.exp_log hpos,
+    ← ha]
 
 end Differentiable

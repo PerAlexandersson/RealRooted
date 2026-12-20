@@ -309,36 +309,23 @@ theorem finiteSymbol_eval_eq_y_pow_dehomog
     MvPolynomial.eval ![x, y] (finiteSymbol alpha beta d) =
       y ^ (d + 1) * Polynomial.eval (x / y)
         (bidiagonalJensenPencil alpha beta d 1) := by
+  obtain ⟨t, rfl⟩ : ∃ t, x = t * y := ⟨x / y, (div_mul_cancel₀ x hy).symm⟩
+  rw [mul_div_cancel_right₀ _ hy]
   simp only [finiteSymbol, bidiagonalJensenPencil, jensenPolynomial,
     MvPolynomial.eval_sum, MvPolynomial.eval_mul, MvPolynomial.eval_add,
     MvPolynomial.eval_C, MvPolynomial.eval_X, Polynomial.eval_finsetSum,
     Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
     Polynomial.eval_X, MvPolynomial.eval_pow, Polynomial.eval_pow,
-    Fin.isValue, one_mul, ← Polynomial.C_mul_X_pow_eq_monomial]
+    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul,
+    ← Polynomial.C_mul_X_pow_eq_monomial]
   rw [mul_add]
   simp_rw [Finset.mul_sum]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro k hk
-  have hk_le : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  calc
-    (d.choose k : ℝ) * (alpha k * x ^ k * y + beta k * x ^ (k + 1)) *
-        y ^ (d - k)
-        = (d.choose k : ℝ) * alpha k * (x ^ k * y ^ (d + 1 - k)) +
-          (d.choose k : ℝ) * beta k *
-            (x ^ (k + 1) * y ^ (d + 1 - (k + 1))) := by
-            have hsub₀ : d + 1 - k = d - k + 1 := by lia
-            have hsub₁ : d + 1 - (k + 1) = d - k := by lia
-            rw [hsub₀, hsub₁]
-            ring
-    _ = (d.choose k : ℝ) * alpha k * (y ^ (d + 1) * (x / y) ^ k) +
-          (d.choose k : ℝ) * beta k *
-            (y ^ (d + 1) * (x / y) ^ (k + 1)) := by
-            rw [scale_pow_div x y (d + 1) k hy (by lia)]
-            rw [scale_pow_div x y (d + 1) (k + 1) hy (by lia)]
-    _ = y ^ (d + 1) * ((d.choose k : ℝ) * alpha k * (x / y) ^ k) +
-          y ^ (d + 1) *
-            (x / y * ((d.choose k : ℝ) * beta k * (x / y) ^ k)) := by ring_nf
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp hk))
+  rw [Nat.add_sub_cancel_left]
+  ring
 
 /-- Evaluating a homogeneous bivariate lift at `(x,y)` with `y ≠ 0`
 recovers `y^n p(x/y)`. -/

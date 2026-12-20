@@ -219,29 +219,18 @@ theorem factorial_mul_esymm_le_sum_pow
     have hmac := esymm_div_choose_le_first_pow t rfl ht hjpos hjcard
     have he1 : t.esymm 1 = t.sum := by
       simp [Multiset.esymm, Multiset.powersetCard_one, Multiset.map_map]
-    rw [Nat.choose_one_right, he1] at hmac
-    have hcardpos : (0 : ℝ) < t.card := by exact_mod_cast hjpos.trans_le hjcard
-    have hchoosepos : (0 : ℝ) < t.card.choose j := by exact_mod_cast Nat.choose_pos hjcard
+    rw [Nat.choose_one_right, he1, div_pow] at hmac
+    have hc : (0 : ℝ) < t.card := by exact_mod_cast hjpos.trans_le hjcard
     have hsum : 0 ≤ t.sum := Multiset.sum_nonneg ht
-    have hchoose := Nat.choose_le_pow_div (α := ℝ) j t.card
-    rw [div_pow] at hmac
-    have hmac' : t.esymm j * (t.card : ℝ) ^ j ≤
-        t.sum ^ j * (t.card.choose j : ℝ) :=
-      (div_le_div_iff₀ hchoosepos (pow_pos hcardpos j)).mp hmac
-    have hfactorial : (0 : ℝ) < j.factorial := by positivity
-    have hchoose' : (t.card.choose j : ℝ) * j.factorial ≤
-        (t.card : ℝ) ^ j := (le_div_iff₀ hfactorial).mp hchoose
-    apply le_of_mul_le_mul_right _ (pow_pos hcardpos j)
-    calc
-      (j.factorial : ℝ) * t.esymm j * (t.card : ℝ) ^ j ≤
-          j.factorial * (t.sum ^ j * (t.card.choose j : ℝ)) :=
-        by simpa [mul_assoc] using mul_le_mul_of_nonneg_left hmac' hfactorial.le
-      _ = t.sum ^ j * ((t.card.choose j : ℝ) * j.factorial) := by ring
-      _ ≤ t.sum ^ j * (t.card : ℝ) ^ j :=
-        mul_le_mul_of_nonneg_left hchoose' (pow_nonneg hsum j)
-  · have hesymm : t.esymm j = 0 :=
-      Multiset.esymm_of_card_lt (lt_of_not_ge hjcard)
-    rw [hesymm, mul_zero]
+    have h1 := (div_le_iff₀ (by exact_mod_cast Nat.choose_pos hjcard)).mp hmac
+    have h2 := (le_div_iff₀ (by positivity)).mp (Nat.choose_le_pow_div (α := ℝ) j t.card)
+    rw [← div_pow] at h1
+    calc (j.factorial : ℝ) * t.esymm j
+        ≤ j.factorial * ((t.sum / t.card) ^ j * t.card.choose j) := by gcongr
+      _ = (t.card.choose j * j.factorial) * (t.sum / t.card) ^ j := by ring
+      _ ≤ (t.card : ℝ) ^ j * (t.sum / t.card) ^ j := by gcongr
+      _ = t.sum ^ j := by rw [← mul_pow, mul_div_cancel₀ _ hc.ne']
+  · rw [Multiset.esymm_of_card_lt (lt_of_not_ge hjcard), mul_zero]
     exact pow_nonneg (Multiset.sum_nonneg ht) j
 
 end RealRooted.Maclaurin

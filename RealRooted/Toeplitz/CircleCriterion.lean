@@ -407,40 +407,30 @@ private lemma fundamentalVector_coeff_of_root (b : ℕ →₀ ℝ) (R x : ℝ) (
     subst j
     simp [hx.eq_zero]
 
-private lemma fundamentalVector_symbol_coeffs (b : ℕ →₀ ℝ) (R x : ℝ) (n : ℕ)
+private theorem fundamentalVector_symbol_coeffs (b : ℕ →₀ ℝ) (R x : ℝ) (n : ℕ)
     (hR : R ≠ 0) (hn : 1 ≤ n) (hx : (row b n).IsRoot x) :
     let g := fundamentalVector b R x n;
     let S := symbol b R x * g
     S.coeff 0 = 1 ∧ (∀ j : ℤ, 1 ≤ j → j ≤ n → S.coeff j = 0) ∧
       S.coeff (n + 1) = -R ^ (n + 1) * (row b (n + 1)).eval x := by
   dsimp only
-  let g := fundamentalVector b R x n
+  set g := fundamentalVector b R x n
   have hneg (j : ℤ) (hj : j ≤ 0) : g.coeff j = 0 := by
     rw [fundamentalVector_coeff, ite_eq_right (by lia)]
   have hgs (m : ℕ) (hm : m ≤ n) := symbol_mul_coeff_succ b R x g m hneg
     (fun j hj hjm => fundamentalVector_coeff_of_root b R x n hx j hj (by lia))
-  have hg1 : g.coeff 1 = R := by simp [g, fundamentalVector_coeff, hn]
   refine ⟨?_, ?_, ?_⟩
-  · rw [symbol_mul_coeff, zero_add, hg1, hneg 0 le_rfl, mul_zero, sub_zero]
-    have hs : b.sum (fun k a => a * R ^ k * g.coeff (0 - k)) = 0 := by
-      apply Finset.sum_eq_zero
-      intro k hk
-      dsimp only
-      rw [hneg _ (by lia), mul_zero]
-    rw [hs, add_zero, inv_mul_cancel₀ hR]
+  · simp [symbol_mul_coeff, g, fundamentalVector_coeff, hn, hR,
+      show ∀ k : ℕ, ¬ 1 ≤ -(k : ℤ) by lia]
   · intro j hj hjn
-    lift j to ℕ using (by lia : 0 ≤ j)
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : j ≠ 0)
-    rw [show ((m + 1 : ℕ) : ℤ) = (m : ℤ) + 1 by lia, hgs m (by lia)]
+    obtain ⟨m, rfl⟩ : ∃ m : ℕ, j = m + 1 := ⟨(j - 1).toNat, by lia⟩
     have hgv := fundamentalVector_coeff_of_root b R x n hx (m + 2) (by lia) (by lia)
-    have hcast : ((m + 2 : ℕ) : ℤ) = (m : ℤ) + 2 := by lia
-    rw [hcast] at hgv
-    rw [hgv, show m + 2 - 1 = m + 1 by lia, pow_succ R (m + 1)]
+    push_cast at hgv ⊢
+    rw [hgs m (by lia), hgv, pow_succ R (m + 1)]
     field_simp
     ring
-  · rw [hgs n le_rfl]
-    have ht : g.coeff ((n : ℤ) + 2) = 0 := by rw [fundamentalVector_coeff, ite_eq_right (by lia)]
-    rw [ht]
+  · rw [hgs n le_rfl, show g.coeff ((n : ℤ) + 2) = 0 by
+      rw [fundamentalVector_coeff, ite_eq_right (by lia)]]
     ring
 
 /-- The exact circle energy identity at a real zero of a recurrence row. -/
