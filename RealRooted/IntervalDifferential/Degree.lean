@@ -107,33 +107,20 @@ private theorem zigzagTransform_degree_and_ne_zero (Q : ℝ[X]) :
   | MC p a hp0 ha ih =>
     have htrans : zigzagTransform (p + C a) = zigzagTransform p + C a := by
       rw [zigzagTransform_add, zigzagTransform_C]
-    constructor
-    · rw [htrans, natDegree_add_C, ih.1, natDegree_add_C]
-    · intro _
-      by_cases hp : p = 0
-      · subst p
-        simpa only [zero_add, zigzagTransform_C] using (C_ne_zero.mpr ha : C a ≠ 0)
-      · have hdegpos : 0 < p.natDegree := by
-          by_contra h
-          have hdegzero : p.natDegree = 0 := by lia
-          have hpc := eq_C_of_natDegree_eq_zero hdegzero
-          have hpzero : p = 0 := by rw [hpc, hp0, map_zero]
-          exact hp hpzero
-        intro hzero
-        have hdeg : (zigzagTransform (p + C a)).natDegree = p.natDegree := by
-          rw [htrans, natDegree_add_C, ih.1]
-        rw [hzero] at hdeg
-        simp at hdeg
-        lia
+    refine ⟨by rw [htrans, natDegree_add_C, ih.1, natDegree_add_C], fun _ hz => ?_⟩
+    have hdeg : (zigzagTransform p).natDegree = 0 := by
+      rw [eq_neg_of_add_eq_zero_left (htrans ▸ hz : zigzagTransform p + C a = 0), natDegree_neg,
+        natDegree_C]
+    have hp : p = 0 := by
+      rw [eq_C_of_natDegree_eq_zero (p := p) (ih.1 ▸ hdeg), hp0, map_zero]
+    subst hp
+    exact ha (by simpa using hz)
   | MX p hp ih =>
-    have htp : zigzagTransform p ≠ 0 := ih.2 hp
-    constructor
-    · rw [zigzagTransform_mul_X, zigzagOperator_natDegree _ htp, ih.1,
-        natDegree_mul_X hp]
-    · intro _ hzero
-      have hdeg := zigzagOperator_natDegree (zigzagTransform p) htp
-      rw [← zigzagTransform_mul_X, hzero] at hdeg
-      simp at hdeg
+    refine ⟨by rw [zigzagTransform_mul_X, zigzagOperator_natDegree _ (ih.2 hp), ih.1,
+      natDegree_mul_X hp], fun _ hz => ?_⟩
+    have hdeg := zigzagOperator_natDegree _ (ih.2 hp)
+    rw [← zigzagTransform_mul_X, hz] at hdeg
+    simp at hdeg
 
 /-- The centered zigzag transform of a nonzero polynomial is nonzero. -/
 theorem zigzagTransform_ne_zero (Q : ℝ[X]) (hQ : Q ≠ 0) :

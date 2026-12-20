@@ -452,25 +452,13 @@ private theorem exceptionalPencilExteriorIntegral_pos_of_ne_zero
       (∫ x in Ioi (1 : ℝ), P.eval x *
         exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x) := by
   have hKOne := exceptionalPencilExteriorDensity_one m ε γ₁ γ₂ a b
-  have hKsame : ∀ x : ℝ, 1 < x →
-      0 < exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b 1 *
-        exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x := by
-    intro x hx
-    apply mul_pos_of_forall_ne_zero_Icc hx.le
-    · intro z hz
-      exact (continuousAt_exceptionalPencilExteriorDensity
-        m ε γ₁ γ₂ a b (one_pos.trans_le hz.1).ne').continuousWithinAt
-    · intro z hzmem
-      by_cases hz : z = 1
-      · simpa only [hz, hKOne] using hOne
-      · exact hKNo z (lt_of_le_of_ne hzmem.1 (Ne.symm hz))
   rw [← MeasureTheory.integral_const_mul]
-  apply setIntegral_pos_of_pos_Ioi (hInt.const_mul _)
-  intro x hx
-  have hP := hPpos x hx
-  have hsame := hKsame x hx
-  rw [← hKOne]
-  nlinarith
+  refine setIntegral_pos_of_pos_Ioi (hInt.const_mul _) fun x (hx : 1 < x) => ?_
+  rw [← hKOne, mul_left_comm]
+  refine mul_pos (hPpos x hx) (mul_pos_of_forall_ne_zero_Icc hx.le
+    (fun z hz => (continuousAt_exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b
+      (one_pos.trans_le hz.1).ne').continuousWithinAt)
+    fun z hz => hz.1.eq_or_lt.elim (fun h => h ▸ hKOne ▸ hOne) (hKNo z))
 
 /-- A density crossing contradicts the moment identity below the degree bound. -/
 private theorem exceptionalPencil_count_false_of_density_zero

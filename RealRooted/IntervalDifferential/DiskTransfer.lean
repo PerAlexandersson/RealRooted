@@ -181,32 +181,22 @@ private theorem exists_insertion_root (Q F : ℝ[X]) (hQ : 0 < Q.natDegree)
   have hcard : (Q.map (algebraMap ℝ ℂ)).roots.card = Q.natDegree := by
     rw [← (IsAlgClosed.splits _).natDegree_eq_card_roots, natDegree_map]
   have hne : (Q.map (algebraMap ℝ ℂ)).roots ≠ 0 := Multiset.card_pos.mp (hcard ▸ hQ)
-  by_cases hd : 6 ≤ F.natDegree
-  · obtain ⟨z, hz⟩ := Multiset.exists_mem_of_ne_zero hne
-    exact ⟨z, hz, fun h => (by lia : False).elim⟩
-  · let t : ℝ := -(2 + (25 / 16 : ℝ) * F.natDegree) / (15 - F.natDegree)
-    have hf : (F.natDegree : ℝ) < 15 := by exact_mod_cast (by lia : F.natDegree < 15)
-    have hp : 0 < (15 : ℝ) - F.natDegree := by linarith
-    have ht : t ≤ 0 := by
-      apply div_nonpos_of_nonpos_of_nonneg _ hp.le
-      have hh : 0 ≤ (F.natDegree : ℝ) := Nat.cast_nonneg _
-      linarith
-    have he : t * (15 - F.natDegree) = -(2 + (25 / 16 : ℝ) * F.natDegree) :=
-      div_mul_cancel₀ _ hp.ne'
-    have hc : (15 : ℝ) - F.natDegree ≤ Q.natDegree := by
-      have hh : (15 : ℝ) ≤ (Q.natDegree : ℝ) + F.natDegree := by exact_mod_cast hdegree
-      linarith
-    by_contra hn
-    have hall : ∀ z ∈ (Q.map (algebraMap ℝ ℂ)).roots, (z ^ 2).re < t := by
-      intro z hz
-      by_contra h
-      exact hn ⟨z, hz, fun _ => le_of_not_gt h⟩
-    have hs := Multiset.sum_lt_sum_of_nonempty (f := fun z : ℂ => (z ^ 2).re)
-      (g := fun _ => t) hne hall
-    simp only [Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul, hcard] at hs
-    have hm := mul_le_mul_of_nonpos_right hc ht
-    unfold rootSquareSum at hmoment
-    nlinarith
+  obtain ⟨z₀, hz₀⟩ := Multiset.exists_mem_of_ne_zero hne
+  by_contra! hn
+  have hp : 0 < (15 : ℝ) - F.natDegree :=
+    sub_pos.2 (by exact_mod_cast (by have := (hn z₀ hz₀).1; lia : F.natDegree < 15))
+  set t : ℝ := -(2 + (25 / 16 : ℝ) * F.natDegree) / (15 - F.natDegree)
+  have ht : t ≤ 0 := div_nonpos_of_nonpos_of_nonneg
+    (by linarith [(Nat.cast_nonneg F.natDegree : (0 : ℝ) ≤ _)]) hp.le
+  have hs := Multiset.sum_lt_sum_of_nonempty (f := fun z : ℂ => (z ^ 2).re)
+    (g := fun _ => t) hne fun z hz => (hn z hz).2
+  simp only [Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul, hcard] at hs
+  have hc : (15 : ℝ) - F.natDegree ≤ Q.natDegree := by
+    have : (15 : ℝ) ≤ Q.natDegree + F.natDegree := by exact_mod_cast hdegree
+    linarith
+  have hm := mul_le_mul_of_nonpos_right hc ht
+  unfold rootSquareSum at hmoment
+  nlinarith [div_mul_cancel₀ (-(2 + (25 / 16 : ℝ) * F.natDegree)) hp.ne']
 
 /-- Remove one real or conjugate spectral factor while preserving interval roots. -/
 private theorem insertion_factor (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : IntervalSimple F)

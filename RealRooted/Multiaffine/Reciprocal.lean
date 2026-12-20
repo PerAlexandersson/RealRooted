@@ -162,25 +162,13 @@ private theorem eval_signedMultiaffineReciprocal_term
       (by simp),
     Finsupp.prod_fintype d (fun i e => (-(z i)⁻¹) ^ e) (by simp),
     ← Finset.prod_pow_eq_pow_sum Finset.univ d (-1)]
-  have hprod :
-      ∏ i, ((-1 : R) ^ d i * z i ^ (complementExponent d) i) =
-        ∏ i, (z i * (-(z i)⁻¹) ^ d i) := by
-    apply Finset.prod_congr rfl
-    intro i hi
-    rcases (Nat.le_one_iff_eq_zero_or_eq_one.mp (hd i)) with hdi | hdi
-    · simp [hdi]
-    · simp [hdi, hz i]
-  calc
-    (∏ i, (-1 : R) ^ d i) * c *
-          ∏ i, z i ^ (complementExponent d) i =
-        c * ∏ i, ((-1 : R) ^ d i *
-          z i ^ (complementExponent d) i) := by
-      rw [Finset.prod_mul_distrib]
-      ring
-    _ = c * ∏ i, (z i * (-(z i)⁻¹) ^ d i) := by rw [hprod]
-    _ = (∏ i, z i) * (c * ∏ i, (-(z i)⁻¹) ^ d i) := by
-      rw [Finset.prod_mul_distrib]
-      ring
+  have hprod : (∏ i, (-1 : R) ^ d i) * ∏ i, z i ^ (complementExponent d) i =
+      (∏ i, z i) * ∏ i, (-(z i)⁻¹) ^ d i := by
+    rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun i _ => ?_
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (hd i) with h | h <;> simp [h, hz i]
+  rw [mul_right_comm, hprod]
+  ring
 
 /-- Evaluation of the signed reciprocal transform away from the coordinate
 hyperplanes. -/

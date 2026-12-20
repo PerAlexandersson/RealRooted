@@ -81,31 +81,20 @@ private lemma shift_count_gt (w : Fin n → Fin (n + 1)) (r : Fin (n + 1))
 private lemma countBelow_zero (w : Fin n → Fin (n + 1)) : countBelow w 0 = 0 := by
   simp [countBelow]
 
-private lemma countBelow_top (w : Fin n → Fin (n + 1)) :
-    countBelow w (n + 1) = n := by
-  simp [countBelow, Finset.filter_true_of_mem, (Fin.isLt _)]
-
-private lemma validWord_iff (w : Fin n → Fin (n + 1)) (r : Fin (n + 1)) :
+private theorem validWord_iff (w : Fin n → Fin (n + 1)) (r : Fin (n + 1)) :
     validWord (fun i => w i - r) ↔ ∀ j : ℕ, j ≤ n →
       (j < r.val → countBelow w r + j < countBelow w j + r) ∧
       (r.val ≤ j → countBelow w r + j ≤ countBelow w j + r) := by
   have hr := r.isLt
   have h0 := countBelow_zero w
-  have htop := countBelow_top w
   constructor
   · intro hv j hj
-    have hv' : ∀ k, k ≤ n → k ≤ countBelow (fun i => w i - r) k :=
-      fun k hk => hv ⟨k, by lia⟩
     refine ⟨fun hjr => ?_, fun hrj => ?_⟩
-    · rcases Nat.eq_zero_or_pos j with rfl | hjpos
-      · have := shift_count_le w r (n + 1 - r) (n + 1) (by lia) le_rfl
-        have := hv' (n + 1 - r) (by lia)
-        lia
-      · have := shift_count_gt w r (j + (n + 1) - r) j (by lia) (by lia)
-        have := hv' (j + (n + 1) - r) (by lia)
-        lia
+    · have := shift_count_gt w r (j + (n + 1) - r) j (by lia) (by lia)
+      have := hv ⟨j + (n + 1) - r, by lia⟩
+      lia
     · have := shift_count_le w r (j - r) j (by lia) (by lia)
-      have := hv' (j - r) (by lia)
+      have := hv ⟨j - r, by lia⟩
       lia
   · intro h k
     have hk := k.isLt
@@ -113,13 +102,9 @@ private lemma validWord_iff (w : Fin n → Fin (n + 1)) (r : Fin (n + 1)) :
     · have := shift_count_le w r k (r + k) rfl (by lia)
       have := (h (r + k) h1).2 (by lia)
       lia
-    · by_cases h2 : r.val + k.val = n + 1
-      · have := shift_count_le w r k (n + 1) h2 le_rfl
-        have := (h 0 (by lia)).1 (by lia)
-        lia
-      · have := shift_count_gt w r k (r + k - (n + 1)) (by lia) (by lia)
-        have := (h (r + k - (n + 1)) (by lia)).1 (by lia)
-        lia
+    · have := shift_count_gt w r k (r + k - (n + 1)) (by lia) (by lia)
+      have := (h (r + k - (n + 1)) (by lia)).1 (by lia)
+      lia
 
 private lemma existsUnique_validWord (w : Fin n → Fin (n + 1)) :
     ∃! r : Fin (n + 1), validWord (fun i => w i - r) := by

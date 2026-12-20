@@ -110,36 +110,22 @@ theorem IsPFPolynomial.quadraticPFOperator_of_pos {p : ℝ[X]}
     IsPFPolynomial (quadraticPFOperator a b c p) := by
   by_cases hp0 : p = 0
   · simp [hp0, quadraticPFOperator_eq, affineDerivative, IsPFPolynomial.zero]
-  let g := affineDerivative a p
-  let h := affineDerivative b g
-  have hgp : IsPFPolynomial g := hp.affineDerivative_of_nonneg ha.le
-  have hhp : IsPFPolynomial h := hgp.affineDerivative_of_nonneg hb.le
-  have hg0 : g ≠ 0 := by
-    dsimp [g, affineDerivative]
-    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-      hp.derivative.hasNonnegCoeffs
-      (hasNonnegCoeffs_C_mul ha.le hp.hasNonnegCoeffs)
-      (mul_ne_zero (C_ne_zero.mpr ha.ne') hp0)
-  have hg_p : Interl g p := hp.interl_affineDerivative_self ha.le
-  have hh_g : Interl h g := hgp.interl_affineDerivative_self hb.le
-  have hg_Xh : Interl g (X * h) :=
-    (interl_iff_interl_X_mul hhp hgp).mp hh_g
-  have hg_cp : Interl g (C c * p) :=
-    hg_p.C_mul_right_of_nonneg hc
-  have hg_out : Interl g (X * h + C c * p) :=
-    interl_add_right_of_common_left_of_nonneg hg_Xh hg_cp
-      hhp.X_mul.hasNonnegCoeffs
-      (hasNonnegCoeffs_C_mul hc hp.hasNonnegCoeffs)
+  have hgp := hp.affineDerivative_of_nonneg ha.le
+  have hhp := hgp.affineDerivative_of_nonneg hb.le
+  have hg0 : affineDerivative a p ≠ 0 := leadingCoeff_ne_zero.mp (by
+    rw [(affineDerivative_degree_and_leadingCoeff hp0 ha.ne').2]
+    exact mul_ne_zero ha.ne' (leadingCoeff_ne_zero.mpr hp0))
+  have hg_out := interl_add_right_of_common_left_of_nonneg
+    ((interl_iff_interl_X_mul hhp hgp).mp (hgp.interl_affineDerivative_self hb.le))
+    ((hp.interl_affineDerivative_self ha.le).C_mul_right_of_nonneg hc)
+    hhp.X_mul.hasNonnegCoeffs (hasNonnegCoeffs_C_mul hc hp.hasNonnegCoeffs)
+  rw [quadraticPFOperator_eq]
   apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-  · simpa [quadraticPFOperator_eq, g, h] using
-      hhp.X_mul.hasNonnegCoeffs.add
-        (hasNonnegCoeffs_C_mul hc hp.hasNonnegCoeffs)
-  · simpa [quadraticPFOperator_eq, g, h] using
-      (show X * h + C c * p = 0 ∨ (X * h + C c * p).Splits by
-        rcases hg_out with hgzero | houtzero | hgstrict
-        · exact (hg0 hgzero).elim
-        · exact Or.inl houtzero
-        · exact Or.inr hgstrict.2.1.2)
+  · exact hhp.X_mul.hasNonnegCoeffs.add (hasNonnegCoeffs_C_mul hc hp.hasNonnegCoeffs)
+  · rcases hg_out with hgzero | houtzero | hgstrict
+    · exact (hg0 hgzero).elim
+    · exact Or.inl houtzero
+    · exact Or.inr hgstrict.2.1.2
 
 /-- The coefficient-form operator `X (A D² + B D + C) + E I`: the slice of the second-order
 ray operator with zero constant-derivative coefficient, parameters reordered. -/

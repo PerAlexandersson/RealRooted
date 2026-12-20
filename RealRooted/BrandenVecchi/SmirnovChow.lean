@@ -180,34 +180,11 @@ theorem weightedSmirnovEndingSummand_snoc {m n : ℕ}
         C (weight i) * (if i < j then X else 1) *
           weightedSmirnovEndingSummand weight word j := by
   classical
-  by_cases hji : j = i
-  · have hnot :
-        ¬IsSmirnovWord (n + 2) (Fin.snoc (Fin.snoc word j) i) := by
-      intro h
-      have hlast := ((isSmirnovWord_snoc_iff _ _).mp h).2
-      exact hlast (by simpa using hji)
-    rw [ite_eq_left hji]
-    simp [weightedSmirnovEndingSummand, hnot]
-  · rw [ite_eq_right hji]
-    by_cases hword : IsSmirnovWord (n + 1) (Fin.snoc word j)
-    · have hfull :
-          IsSmirnovWord (n + 2) (Fin.snoc (Fin.snoc word j) i) :=
-        (isSmirnovWord_snoc_iff _ _).mpr ⟨hword, by simpa using hji⟩
-      rw [weightedSmirnovEndingSummand, ite_eq_left hfull,
-        weightedSmirnovEndingSummand, ite_eq_left hword,
-        wordWeight_snoc, List.descentCount_ofFn_snoc]
-      simp only [Fin.snoc_last]
-      by_cases hij : i < j
-      · rw [ite_eq_left hij, ite_eq_left hij, pow_succ]
-        simp
-        ring
-      · rw [ite_eq_right hij, ite_eq_right hij]
-        simp
-        ring
-    · rw [weightedSmirnovEndingSummand,
-        ite_eq_right (fun h => hword ((isSmirnovWord_snoc_iff _ _).mp h).1),
-        weightedSmirnovEndingSummand, ite_eq_right hword]
-      simp
+  unfold weightedSmirnovEndingSummand
+  simp only [isSmirnovWord_snoc_iff, wordWeight_snoc, List.descentCount_ofFn_snoc,
+    Fin.snoc_last, ne_eq]
+  by_cases hji : j = i <;> by_cases hword : IsSmirnovWord (n + 1) (Fin.snoc word j) <;>
+    by_cases hij : i < j <;> simp [hji, hword, hij, pow_succ] <;> ring
 
 /-- Last-letter recurrence for the refined weighted enumerators. -/
 theorem weightedSmirnovEnding_succ {m : ℕ}

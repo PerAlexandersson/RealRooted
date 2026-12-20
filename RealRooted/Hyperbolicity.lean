@@ -489,35 +489,21 @@ theorem MvRealStable.ordinaryHomogenization_hyperbolicAt_boundary_of_top
     (heval : MvPolynomial.eval b (MvPolynomial.homogeneousComponent P.totalDegree P) ≠ 0) :
     (MvPolynomial.ordinaryHomogenization P P.totalDegree).HyperbolicAt
       (fun o => Option.elim o 0 b) := by
-  let H := MvPolynomial.ordinaryHomogenization P P.totalDegree
-  let e : Option σ → ℝ := fun o => Option.elim o 0 b
-  let Htop := MvPolynomial.homogeneousComponent P.totalDegree P
-  have hEval : MvPolynomial.eval e H = MvPolynomial.eval b Htop := by
-    simpa [e, H, Htop] using
-      MvPolynomial.eval_ordinaryHomogenization_zero P P.totalDegree b
-  refine ⟨hEval.trans_ne heval, ?_⟩
-  intro x
-  change (realAffineLineRestriction x e H).Splits
-  by_cases hx : x none = 0
+  refine ⟨(MvPolynomial.eval_ordinaryHomogenization_zero P P.totalDegree b).trans_ne heval,
+    fun x => ?_⟩
+  change (realAffineLineRestriction x _ _).Splits
+  rcases eq_or_ne (x none) 0 with hx | hx
   · rw [restriction_ordinaryHomogenization_eq_of_none_eq_zero P x b hx]
-    exact (MvRealStable.realAffineLineRestriction_splits_ne_zero htop
-        (fun i => x (some i)) b hb).1
-  · rw [restriction_ordinaryHomogenization_eq_of_none_ne_zero P x b hx]
-    rcases lt_or_gt_of_ne hx with hxneg | hxpos
-    · let a : σ → ℝ := fun i => x (some i) / x none
-      let c : σ → ℝ := fun i => -(b i / x none)
-      have hc : ∀ i, 0 < c i := fun i =>
-        neg_pos.mpr (div_neg_of_pos_of_neg (hb i) hxneg)
-      have hsplits :=
-        (hst.realAffineLineRestriction_splits_ne_zero a c hc).1
-      rw [show realAffineLineRestriction (fun i => x (some i) / x none)
-          (fun i => b i / x none) P =
-        (realAffineLineRestriction a c P).comp (-Polynomial.X) by
-          simpa [a, c] using realAffineLineRestriction_neg_direction P a c]
-      exact hsplits.comp_neg_X.C_mul _
-    · exact ((hst.realAffineLineRestriction_splits_ne_zero
-        (fun i => x (some i) / x none) (fun i => b i / x none)
-        (fun i => div_pos (hb i) hxpos)).1).C_mul _
+    exact (htop.realAffineLineRestriction_splits_ne_zero _ b hb).1
+  rw [restriction_ordinaryHomogenization_eq_of_none_ne_zero P x b hx]
+  rcases lt_or_gt_of_ne hx with hxneg | hxpos
+  · have hsplits := (hst.realAffineLineRestriction_splits_ne_zero (fun i => x (some i) / x none)
+      (fun i => -(b i / x none)) fun i => neg_pos.mpr (div_neg_of_pos_of_neg (hb i) hxneg)).1
+    rw [show realAffineLineRestriction (fun i => x (some i) / x none) (fun i => b i / x none) P =
+      _ from by simpa using realAffineLineRestriction_neg_direction P _ (fun i => -(b i / x none))]
+    exact hsplits.comp_neg_X.C_mul _
+  · exact ((hst.realAffineLineRestriction_splits_ne_zero _ _
+      fun i => div_pos (hb i) hxpos).1).C_mul _
 
 /-- Ordinary homogenization is hyperbolic in every direction that is positive
 on the original coordinates and zero on the homogenizing coordinate. This is

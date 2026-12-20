@@ -282,31 +282,17 @@ theorem finiteEndomorphismLog_raySemigroupEnd_X_sq (a b : ℝ) :
     rw [raySemigroupTransform_X_sq]
     simp only [one_mul, one_pow, map_mul, map_add, map_ofNat, map_one]
     ring
-  have hUtwo :
-      (U ^ 2 : Module.End ℝ ℝ[X]) (X ^ 2) = C (2 * a * (a + b)) := by
-    rw [pow_two, mul_apply_eq_comp, hU]
-    simp only [U, LinearMap.sub_apply, one_apply_eq_self, raySemigroupEnd_apply]
-    rw [show C (2 * (a + b)) * X = (2 * (a + b)) • X by
-      rw [Polynomial.smul_eq_C_mul]]
-    rw [show C (a * (a + b)) = (a * (a + b)) • (1 : ℝ[X]) by
-      rw [Polynomial.smul_eq_C_mul]
-      simp]
-    rw [raySemigroupTransform_add, raySemigroupTransform_smul,
-      raySemigroupTransform_smul, raySemigroupTransform_X]
-    rw [show (1 : ℝ[X]) = X ^ 0 by simp, raySemigroupTransform_X_pow]
-    simp only [raySemigroupBasis_zero, one_mul, map_mul, map_add, map_ofNat,
-      Polynomial.smul_eq_C_mul]
+  have hUtwo : (U ^ 2 : Module.End ℝ ℝ[X]) (X ^ 2) = C (2 * a * (a + b)) := by
+    have h2 := raySemigroupTransform_add_time a b 1 1 (X ^ 2)
+    rw [pow_two U, mul_apply_eq_comp]
+    simp only [U, LinearMap.sub_apply, one_apply_eq_self, raySemigroupEnd_apply, map_sub]
+    rw [← h2, one_add_one_eq_two, raySemigroupTransform_X_sq, raySemigroupTransform_X_sq]
+    simp only [map_mul, map_pow, map_ofNat, map_one]
     ring
   rw [finiteEndomorphismLog_two_apply]
-  change U (X ^ 2) - C (1 / 2 : ℝ) *
-      ((U ^ 2 : Module.End ℝ ℝ[X]) (X ^ 2)) = C (2 * (a + b)) * X
-  rw [hU, hUtwo]
-  have hconst :
-      C (1 / 2 : ℝ) * C (2 * a * (a + b)) = C (a * (a + b)) := by
-    rw [← map_mul]
-    congr 1
-    ring
-  rw [hconst]
+  change U (X ^ 2) - C (1 / 2 : ℝ) * ((U ^ 2 : Module.End ℝ ℝ[X]) (X ^ 2)) =
+    C (2 * (a + b)) * X
+  rw [hU, hUtwo, ← C_mul, show (1 / 2 : ℝ) * (2 * a * (a + b)) = a * (a + b) by ring]
   ring
 
 /-- The finite power of the time-one ray map fixes constants, as does every

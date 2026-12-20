@@ -146,31 +146,9 @@ private theorem weightedSum_leanderOutputRegion {n : ℕ}
     C_mul_leanderTransform_add_C_mul_leanderTransform f hij a b]
   apply Fintype.sum_congr
   intro h
-  by_cases hhi : h < i
-  · have hle : h ≤ i := hhi.le
-    simp [leanderOutputWeight, leanderOutputRegion, hhi, hle]
-    ring
-  · by_cases hEqI : h = i
-    · subst h
-      by_cases hijlt : i < j
-      · simp [leanderOutputWeight, leanderOutputRegion, hijlt]
-        ring
-      · have hEq : i = j := le_antisymm hij (le_of_not_gt hijlt)
-        subst j
-        simp [leanderOutputWeight, leanderOutputRegion]
-    · have ih : i < h :=
-        lt_of_le_of_ne (le_of_not_gt hhi) (Ne.symm hEqI)
-      have hnle : ¬h ≤ i := not_le_of_gt ih
-      by_cases hhj : h < j
-      · simp [leanderOutputWeight, leanderOutputRegion, hhi, hEqI, hnle,
-          hhj, leanderAffineFactor]
-      · by_cases hEqJ : h = j
-        · subst h
-          have hijlt : i < j := ih
-          simp [leanderOutputWeight, leanderOutputRegion, hhi, hEqI, hnle,
-            hijlt]
-        · simp [leanderOutputWeight, leanderOutputRegion, hhi, hEqI, hnle,
-            hhj, hEqJ]
+  simp only [leanderOutputWeight, leanderOutputRegion, leanderAffineFactor, apply_ite C,
+    map_add, map_one, map_zero]
+  split_ifs <;> first | (exfalso; lia) | ring
 
 /-- A nonnegative weighting of an increasing, pairwise compatible `Fin n`-family of real-rooted
 polynomials with positive leading coefficients is zero or real-rooted
