@@ -96,37 +96,14 @@ theorem rename_algebraicSymbol_complexUnivariateDegreeBoxOperator
           (complexUnivariateDegreeBoxOperator d T)) =
       complexFiniteAlgebraicSymbol d T := by
   classical
-  rw [MvPolynomial.algebraicSymbol, map_sum]
-  let g : ℕ → MvPolynomial (Fin 2) ℂ := fun k =>
-    MvPolynomial.C (Nat.choose d k : ℂ) *
-      complexPolynomialInFirstMv (T (Polynomial.X ^ k)) *
-        MvPolynomial.X 1 ^ (d - k)
-  calc
-    ∑ m : {m : Fin 1 →₀ ℕ // ∀ i, m i ≤ d},
-        MvPolynomial.rename finOneSumToFinTwo
-          (MvPolynomial.C
-              (MvPolynomial.boxChoose (fun _ : Fin 1 => d) m.1 : ℂ) *
-            MvPolynomial.rename (Sum.inl : Fin 1 → Fin 1 ⊕ Fin 1)
-              (complexUnivariateDegreeBoxOperator d T
-                (MvPolynomial.basisDegreeOfLE
-                  (R := ℂ) (fun _ : Fin 1 => d) m)) *
-            MvPolynomial.rightComplementMonomial
-              (R := ℂ) (τ := Fin 1) (fun _ : Fin 1 => d) m.1) =
-      ∑ m : {m : Fin 1 →₀ ℕ // ∀ i, m i ≤ d}, g (m.1 0) := by
-        apply Fintype.sum_congr
-        intro m
-        simp only [map_mul, MvPolynomial.rename_C]
-        rw [complexUnivariateDegreeBoxOperator_basis,
-          rename_uniqueAlgEquiv_symm_eq_complexPolynomialInFirstMv,
-          rename_rightComplementMonomial_finOne_complex]
-        simp [g, MvPolynomial.boxChoose]
-    _ = ∑ k : Fin (d + 1), g k := by
-      apply Fintype.sum_equiv (degreeOfLEFinOneEquiv d)
-      intro m
-      simp [g, degreeOfLEFinOneEquiv_val]
-    _ = complexFiniteAlgebraicSymbol d T := by
-      simpa [g, complexFiniteAlgebraicSymbol] using
-        Fin.sum_univ_eq_sum_range g (d + 1)
+  rw [MvPolynomial.algebraicSymbol, map_sum, complexFiniteAlgebraicSymbol,
+    ← Fin.sum_univ_eq_sum_range]
+  refine Fintype.sum_equiv (degreeOfLEFinOneEquiv d) _ _ fun m => ?_
+  simp only [map_mul, MvPolynomial.rename_C]
+  rw [complexUnivariateDegreeBoxOperator_basis,
+    rename_uniqueAlgEquiv_symm_eq_complexPolynomialInFirstMv,
+    rename_rightComplementMonomial_finOne_complex]
+  simp [MvPolynomial.boxChoose, degreeOfLEFinOneEquiv_val]
 
 /-- Identify the left and right singleton blocks with variables `0` and `1`. -/
 def finOneSumEquivFinTwo : Fin 1 ⊕ Fin 1 ≃ Fin 2 where
