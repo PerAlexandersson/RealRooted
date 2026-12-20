@@ -81,33 +81,19 @@ theorem rightFamily_card_roots_gt_eq_of_no_isRoot_interval_sameDegree
     (hne : ∀ μ ∈ Set.Icc μ₀ μ₁, ¬ (f + C μ * g).IsRoot x) :
     ((f + C μ₀ * g).roots.filter (x < ·)).card =
       ((f + C μ₁ * g).roots.filter (x < ·)).card := by
-  have hf_split : f.Splits :=
-    (hfg.isRealRooted_left_of_sameDegree hf_pos hg_pos hdeg).2
-  have hsplit_nonneg : ∀ μ : ℝ, 0 ≤ μ → (f + C μ * g).Splits := fun μ hμ ↦ by
-    by_cases hμ0 : μ = 0
-    · simp_all
-    · have hμ_pos : 0 < μ := lt_of_le_of_ne hμ (fun h ↦ hμ0 h.symm)
-      simpa using (hfg (lam := 1) (μ := μ) zero_lt_one hμ_pos).2
-  have hdeg_nonneg :
-      ∀ μ : ℝ, 0 ≤ μ → (f + C μ * g).natDegree = f.natDegree :=
-    fun μ hμ => by
-    by_cases hμ0 : μ = 0
-    · simp [hμ0]
-    · have hμ_pos : 0 < μ := lt_of_le_of_ne hμ (fun h => hμ0 h.symm)
-      have hle : f.natDegree ≤ g.natDegree := by simp [hdeg]
-      simpa [hdeg] using
-        (PosComboRealRooted.family_natDegree_right
-          (f := f) (g := g) hle hf_pos hg_pos hμ_pos)
-  refine
-    rightFamily_card_roots_gt_eq_of_local_lower_counts hμ₀μ₁ ?_ ?_ hne ?_
-  · grind
-  · grind
-  · intro μ hμ ρ hρ
-    exact positiveParameter_local_lower_count
-      (fun ν hν ↦ hsplit_nonneg ν (le_trans hμ₀_nonneg hν.1))
-      (fun ν hν ↦ by
-        grind)
-      hμ hρ
+  have key : ∀ μ ∈ Set.Icc μ₀ μ₁,
+      (f + C μ * g).Splits ∧ (f + C μ * g).natDegree = f.natDegree := fun μ hμ => by
+    rcases (hμ₀_nonneg.trans hμ.1).eq_or_lt with rfl | hμ_pos
+    · simpa using (hfg.isRealRooted_left_of_sameDegree hf_pos hg_pos hdeg).2
+    · have hle : f.natDegree ≤ g.natDegree := by simp [hdeg]
+      exact ⟨by simpa using (hfg (lam := 1) (μ := μ) zero_lt_one hμ_pos).2,
+        by simpa [hdeg] using PosComboRealRooted.family_natDegree_right hle hf_pos hg_pos hμ_pos⟩
+  have hdeg' : ∀ μ ∈ Set.Icc μ₀ μ₁,
+      (f + C μ * g).natDegree = (f + C μ₀ * g).natDegree := fun μ hμ => by
+    rw [(key μ hμ).2, (key μ₀ ⟨le_rfl, hμ₀μ₁⟩).2]
+  exact rightFamily_card_roots_gt_eq_of_local_lower_counts hμ₀μ₁ hdeg'
+    (fun μ hμ => (key μ hμ).1) hne fun μ hμ ρ hρ =>
+      positiveParameter_local_lower_count (fun ν hν => (key ν hν).1) hdeg' hμ hρ
 
 /-- Local lower counts from the multiplicity-continuity theorem give
 strict-upper root-count equality on the unit interval. -/

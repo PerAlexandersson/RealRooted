@@ -665,37 +665,19 @@ theorem rPolynomial_eval_mul_jPolynomial_derivative_pos
     (i : Fin (m - 1)) :
     0 < (rPolynomial m ε d).eval (jPolynomialRoot m ε i) *
       (jPolynomial m ε).derivative.eval (jPolynomialRoot m ε i) := by
-  let S := signedTriangleFamily ((ε : ℝ) + 1 / 2)
-    (jPolynomial m ε) d d
-  let x := jPolynomialRoot m ε i
   obtain ⟨k, hk, hcollapse⟩ :=
     exists_one_sub_X_mul_signedTriangleFamily_diagonal_eq_C_mul_rPolynomial
       m ε d hm hd
   have hJ_data := jPolynomial_intervalRootData m ε hm
-  have hxI := hJ_data.roots_mem_Ioo x (by
-    exact (mem_roots (hJ_data.ne_zero)).mpr
-      (hJ_data.orderedRoot_isRoot i))
+  have hxI := hJ_data.roots_mem_Ioo (jPolynomialRoot m ε i)
+    ((mem_roots hJ_data.ne_zero).mpr (hJ_data.orderedRoot_isRoot i))
   have hsign := signedTriangleFamily_eval_mul_jPolynomial_derivative_pos
     m ε d hm hd_pos hd i
-  have heval := congrArg (Polynomial.eval x) hcollapse
-  change ((1 - X) * S).eval x =
-    (C k * rPolynomial m ε d).eval x at heval
+  have heval := congrArg (Polynomial.eval (jPolynomialRoot m ε i)) hcollapse
   simp only [eval_mul, eval_sub, eval_one, eval_X, eval_C] at heval
-  have hpositive : 0 < k *
-      ((rPolynomial m ε d).eval x *
-        (jPolynomial m ε).derivative.eval x) := by
-    calc
-      k * ((rPolynomial m ε d).eval x *
-          (jPolynomial m ε).derivative.eval x) =
-          (k * (rPolynomial m ε d).eval x) *
-            (jPolynomial m ε).derivative.eval x := by ring
-      _ = ((1 - x) * S.eval x) *
-          (jPolynomial m ε).derivative.eval x := by rw [heval]
-      _ =
-          (1 - x) * (S.eval x *
-            (jPolynomial m ε).derivative.eval x) := by ring
-      _ > 0 := mul_pos (sub_pos.mpr hxI.2) hsign
-  nlinarith
+  refine (mul_pos_iff_of_pos_left hk).mp ?_
+  rw [← mul_assoc, ← heval, mul_assoc]
+  exact mul_pos (sub_pos.mpr hxI.2) hsign
 
 /-- The finite toric-contribution polynomial has the desired positive sign at
 every root of `J`, without choosing an ordering index in the statement. -/

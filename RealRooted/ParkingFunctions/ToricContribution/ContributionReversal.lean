@@ -90,35 +90,13 @@ theorem reversedContributionCoeff_succ_mul
       (-(m : ℝ) + k) * ((m : ℝ) + 1 + ε + k) *
         ((ε : ℝ) + 1 / 2 + d + k) *
           reversedContributionCoeff m ε d k := by
-  have hchoose := choose_offset_succ_mul m ε k hk
-  have hcatalan := catalan_succ_mul (d + ε + k)
-  have hchooseR :
-      (Nat.choose (m + ε + (k + 1)) (m - (k + 1)) : ℝ) *
-          ((ε + 2 * k + 1) * (ε + 2 * k + 2) : ℕ) =
-        (Nat.choose (m + ε + k) (m - k) : ℝ) *
-          ((m + ε + k + 1) * (m - k) : ℕ) := by
-    exact_mod_cast hchoose
-  have hcatalanR :
-      ((d + ε + k + 2 : ℕ) : ℝ) * catalan (d + ε + k + 1) =
-        2 * ((2 * (d + ε + k) + 1 : ℕ) : ℝ) *
-          catalan (d + ε + k) := by
-    exact_mod_cast hcatalan
+  have h1 := congrArg ((↑) : ℕ → ℝ) (choose_offset_succ_mul m ε k hk)
+  have h2 := congrArg ((↑) : ℕ → ℝ) (catalan_succ_mul (d + ε + k))
+  have hsub : ((m - k : ℕ) : ℝ) = m - k := Nat.cast_sub hk.le
   dsimp only [reversedContributionCoeff]
-  push_cast at hchooseR hcatalanR ⊢
-  have hproduct := congrArg₂ (· * ·) hchooseR hcatalanR
-  have hsub : ((m - k : ℕ) : ℝ) = (m : ℝ) - k := by rw [Nat.cast_sub (Nat.le_of_lt hk)]
-  rw [hsub] at hproduct
-  rcases Nat.eq_zero_or_pos ε with rfl | hεpos
-  · simp only [Nat.cast_zero, zero_add] at hchooseR hcatalanR ⊢
-    rw [pow_succ]
-    ring_nf at hproduct ⊢
-    linear_combination (-((-1 : ℝ) ^ k) / 4) * hproduct
-  · have hεone : ε = 1 := by lia
-    subst ε
-    norm_num only [Nat.cast_one] at hchooseR hcatalanR ⊢
-    rw [pow_succ]
-    ring_nf at hproduct ⊢
-    linear_combination (-((-1 : ℝ) ^ k) / 4) * hproduct
+  rcases (by lia : ε = 0 ∨ ε = 1) with rfl | rfl <;>
+  · push_cast [hsub] at h1 h2 ⊢
+    linear_combination (-((-1 : ℝ) ^ k) / 4) * (congrArg₂ (· * ·) h1 h2)
 
 /-- Successive `rCoeff` values in the coefficient normalization used by the
 EHR reversal. -/
@@ -159,34 +137,11 @@ theorem reversedContributionCoeff_eq_mul_rCoeff
   induction k with
   | zero => simp
   | succ k ih =>
-      have hklt : k < m := by lia
-      have hkle : k ≤ m := Nat.le_of_lt hklt
-      let a : ℝ :=
-        ((ε : ℝ) + 1 / 2 + k) * ((ε : ℝ) + d + 2 + k) * (k + 1)
-      let b : ℝ :=
-        (-(m : ℝ) + k) * ((m : ℝ) + 1 + ε + k) *
-          ((ε : ℝ) + 1 / 2 + d + k)
-      let scale : ℝ :=
-        ((Nat.choose (m + ε) m * catalan (d + ε) : ℕ) : ℝ)
-      have ha : a ≠ 0 := by
-        dsimp only [a]
-        positivity
-      have hleft :
-          a * reversedContributionCoeff m ε d (k + 1) =
-            b * reversedContributionCoeff m ε d k :=
-        reversedContributionCoeff_succ_mul m ε d k hε hklt
-      have hright :
-          a * rCoeff m ε d (k + 1) = b * rCoeff m ε d k :=
-        rCoeff_succ_mul m ε d k
-      apply mul_left_cancel₀ ha
-      calc
-        a * reversedContributionCoeff m ε d (k + 1) =
-            b * reversedContributionCoeff m ε d k := hleft
-        _ = b * (scale * rCoeff m ε d k) := by
-          rw [ih hkle]
-        _ = scale * (b * rCoeff m ε d k) := by ring
-        _ = scale * (a * rCoeff m ε d (k + 1)) := by rw [← hright]
-        _ = a * (scale * rCoeff m ε d (k + 1)) := by ring
+      have ha : ((ε : ℝ) + 1 / 2 + k) * ((ε : ℝ) + d + 2 + k) * (k + 1) ≠ 0 := by positivity
+      refine mul_left_cancel₀ ha ?_
+      rw [reversedContributionCoeff_succ_mul m ε d k hε (by lia), ih (by lia)]
+      linear_combination
+        (-(((Nat.choose (m + ε) m * catalan (d + ε) : ℕ) : ℝ))) * rCoeff_succ_mul m ε d k
 
 /-- Exact coefficient-reversal normalization of an EHR contribution packet. -/
 theorem reversedContribution_eq_C_mul_rPolynomial

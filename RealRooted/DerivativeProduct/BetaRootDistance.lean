@@ -70,33 +70,23 @@ theorem rootDistance_betaProduct_le {β : ℝ} (hβ : 0 < β) {f h p q : ℝ[X]}
     (β + f.natDegree + p.natDegree - 1) *
         rootDistance (betaProduct β f p) (betaProduct β h q) ≤
       (β + f.natDegree - 1) * rootDistance f h + (β + p.natDegree - 1) * rootDistance p q := by
-  have hfp := betaProduct_isRealRootedIn_Icc hβ hf hp
-  have hhp := betaProduct_isRealRootedIn_Icc hβ hh hp
-  have hhq := betaProduct_isRealRootedIn_Icc hβ hh hq
-  have htri := rootDistance_triangle
-    (f := betaProduct β f p) (g := betaProduct β h p) (h := betaProduct β h q)
-    (by rw [← hfp.splits.natDegree_eq_card_roots, ← hhp.splits.natDegree_eq_card_roots,
-        natDegree_betaProduct hβ hf.ne_zero hp.ne_zero,
-        natDegree_betaProduct hβ hh.ne_zero hp.ne_zero, hfh])
-    (by rw [← hhp.splits.natDegree_eq_card_roots, ← hhq.splits.natDegree_eq_card_roots,
-        natDegree_betaProduct hβ hh.ne_zero hp.ne_zero,
-        natDegree_betaProduct hβ hh.ne_zero hq.ne_zero, hpq])
+  have hc {u v : ℝ[X]} (hu : IsRealRootedIn (Icc (-1 : ℝ) 0) u)
+      (hv : IsRealRootedIn (Icc (-1 : ℝ) 0) v) :
+      (betaProduct β u v).roots.card = u.natDegree + v.natDegree := by
+    rw [← (betaProduct_isRealRootedIn_Icc hβ hu hv).splits.natDegree_eq_card_roots,
+      natDegree_betaProduct hβ hu.ne_zero hv.ne_zero]
+  have htri := rootDistance_triangle (f := betaProduct β f p) (g := betaProduct β h p)
+    (h := betaProduct β h q) (by rw [hc hf hp, hc hh hp, hfh]) (by rw [hc hh hp, hc hh hq, hpq])
   have hleft := rootDistance_betaProduct_mul_le hβ hp hf hh hfh
   have hright := rootDistance_betaProduct_mul_le hβ hh hp hq hpq
   rw [betaProduct_comm β p f, betaProduct_comm β p h] at hleft
   rw [← hfh] at hright
   by_cases hN : f.natDegree + p.natDegree = 0
-  · have hf0 : f.natDegree = 0 := by lia
-    have hp0 : p.natDegree = 0 := by lia
-    have hfp0 : (betaProduct β f p).natDegree = 0 := by
-      rw [natDegree_betaProduct hβ hf.ne_zero hp.ne_zero, hf0, hp0]
-    simp only [rootDistance_eq_zero_of_degree_zero hf0,
-      rootDistance_eq_zero_of_degree_zero hp0, rootDistance_eq_zero_of_degree_zero hfp0,
-      mul_zero, add_zero, le_refl]
-  · have hscale : 0 ≤ β + f.natDegree + p.natDegree - 1 := by
-      have hn : (1 : ℝ) ≤ f.natDegree + p.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hN
-      linarith
-    linarith [mul_le_mul_of_nonneg_left htri hscale]
+  · simp [rootDistance_eq_zero_of_degree_zero, natDegree_betaProduct hβ hf.ne_zero hp.ne_zero,
+      show f.natDegree = 0 by lia, show p.natDegree = 0 by lia]
+  · have hn : (1 : ℝ) ≤ f.natDegree + p.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hN
+    linarith [mul_le_mul_of_nonneg_left htri
+      (by linarith : 0 ≤ β + f.natDegree + p.natDegree - 1)]
 
 /-- The sharp finite diamond estimate, in a form that also covers total degree zero. -/
 theorem rootDistance_betaProductList_mul_le {β : ℝ} (hβ : 0 < β) {fs hs : List ℝ[X]}
