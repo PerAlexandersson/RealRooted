@@ -73,34 +73,15 @@ theorem twoKernelRows_pf_and_interl
         (twoKernelRow (PowerSeries.mk g) (PowerSeries.mk h) (n + 1)) := by
   have hzero : PowerSeries.constantCoeff (PowerSeries.mk h) = 0 := by
     simpa [PowerSeries.coeff_zero_eq_constantCoeff] using hh0
-  constructor
-  · intro n
-    have hfinite := finiteToeplitz_kernelRows_pf_and_interl hg hh hg0 hh0 n
-    have heq :
-        twoKernelRow (PowerSeries.mk g) (PowerSeries.mk h) n =
-          kernelRow (finiteToeplitz g n) (finiteToeplitz h n)
-            (Fin.last n) := by
-      simpa using twoKernelRow_eq_kernelRow_fin
-        (g := PowerSeries.mk g) hzero (Fin.last n)
-    rw [heq]
-    exact hfinite.1 (Fin.last n)
-  · intro n
-    have hfinite :=
-      finiteToeplitz_kernelRows_pf_and_interl hg hh hg0 hh0 (n + 1)
-    have heqLeft :
-        twoKernelRow (PowerSeries.mk g) (PowerSeries.mk h) n =
-          kernelRow (finiteToeplitz g (n + 1)) (finiteToeplitz h (n + 1))
-            (Fin.last n).castSucc := by
-      simpa using twoKernelRow_eq_kernelRow_fin
-        (g := PowerSeries.mk g) hzero (Fin.last n).castSucc
-    have heqRight :
-        twoKernelRow (PowerSeries.mk g) (PowerSeries.mk h) (n + 1) =
-          kernelRow (finiteToeplitz g (n + 1)) (finiteToeplitz h (n + 1))
-            (Fin.last n).succ := by
-      simpa using twoKernelRow_eq_kernelRow_fin
-        (g := PowerSeries.mk g) hzero (Fin.last n).succ
-    rw [heqLeft, heqRight]
-    exact hfinite.2 (Fin.last n)
+  have key : ∀ {N : ℕ} (i : Fin (N + 1)),
+      twoKernelRow (PowerSeries.mk g) (PowerSeries.mk h) i.val =
+        kernelRow (finiteToeplitz g N) (finiteToeplitz h N) i := fun i => by
+    simpa using twoKernelRow_eq_kernelRow_fin (g := PowerSeries.mk g) hzero i
+  refine ⟨fun n => ?_, fun n => ?_⟩
+  · rw [show n = (Fin.last n).val from rfl, key]
+    exact (finiteToeplitz_kernelRows_pf_and_interl hg hh hg0 hh0 n).1 _
+  · have := (finiteToeplitz_kernelRows_pf_and_interl hg hh hg0 hh0 (n + 1)).2 (Fin.last n)
+    rwa [← key, ← key] at this
 
 /-- Each literal two-kernel row is a PF polynomial. -/
 theorem twoKernelRow_isPFPolynomial

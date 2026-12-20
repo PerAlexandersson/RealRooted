@@ -41,31 +41,18 @@ theorem strictInterl_positive_euler_lag_sequence
   induction n with
   | zero => exact hbase
   | succ n ih =>
-      have hnext_ne : P (n + 1) ≠ 0 := (hpos (n + 1)).ne_zero
-      have hXnext : (X * P (n + 1) ≠ 0) ∧ (X * P (n + 1)).Splits :=
-        isRealRooted_X_mul hnext_ne ih.2.1.2
-      have hXnext_pos : HasPosLeadingCoeff (X * P (n + 1)) :=
-        (hpos (n + 1)).X_mul
-      have hXnext_degree :
-          (X * P (n + 1)).natDegree = 1 + (P (n + 1)).natDegree := by
-        rw [natDegree_mul X_ne_zero hnext_ne, natDegree_X]
-      have hderivative : StrictInterl (X * P (n + 1)).derivative (X * P (n + 1)) :=
-        (interlaces_derivative_of_pos_natDegree
-          hXnext.1 hXnext.2 hXnext_pos (by lia)).toStrictInterl
-      have hderivative_pos : HasPosLeadingCoeff (X * P (n + 1)).derivative :=
-        hXnext_pos.derivative (by lia)
-      have hlag : StrictInterl (C (c n) * (X * P n)) (X * P (n + 1)) :=
-        (ih.mul_common_factor isRealRooted_X.1 isRealRooted_X.2).C_mul_left
-          (hc n).ne'
-      have hlag_pos : HasPosLeadingCoeff (C (c n) * (X * P n)) :=
-        hasPosLeadingCoeff_C_mul (hc n) (hpos n).X_mul
-      have hsum : StrictInterl (P (n + 2)) (X * P (n + 1)) := by
-        rw [hrec n]
-        exact
-          StrictInterl.add_of_right_of_posLeadingCoeff
-            hderivative hlag hderivative_pos hlag_pos
-      exact
-        strictInterl_of_strictInterl_X_mul_of_nonneg hsum (hnonneg (n + 1)) (hnonneg (n + 2))
+    have hne : P (n + 1) ≠ 0 := (hpos (n + 1)).ne_zero
+    have hX := isRealRooted_X_mul hne ih.2.1.2
+    have hXp : HasPosLeadingCoeff (X * P (n + 1)) := (hpos (n + 1)).X_mul
+    have hd : (X * P (n + 1)).natDegree = 1 + (P (n + 1)).natDegree := by
+      rw [natDegree_mul X_ne_zero hne, natDegree_X]
+    have hsum : StrictInterl (P (n + 2)) (X * P (n + 1)) := by
+      rw [hrec n]
+      exact StrictInterl.add_of_right_of_posLeadingCoeff
+        (interlaces_derivative_of_pos_natDegree hX.1 hX.2 hXp (by lia)).toStrictInterl
+        ((ih.mul_common_factor isRealRooted_X.1 isRealRooted_X.2).C_mul_left (hc n).ne')
+        (hXp.derivative (by lia)) (hasPosLeadingCoeff_C_mul (hc n) (hpos n).X_mul)
+    exact strictInterl_of_strictInterl_X_mul_of_nonneg hsum (hnonneg (n + 1)) (hnonneg (n + 2))
 
 namespace Tactic
 

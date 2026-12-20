@@ -125,36 +125,16 @@ theorem sum_words_filter_isParkingWord_relabelWord_descentSetWeight
       ∑ w ∈ parkingWords (n + 1), weight (descentSet w) := by
   classical
   unfold parkingWordRelabelPreimage
-  calc
-    (∑ w ∈ (Finset.univ : Finset (Fin (n + 1) → Fin (n + 2))).filter
-        (fun w => IsParkingWord (relabelWord e w)),
-        weight (descentSet w)) =
-      ∑ w ∈ parkingWords (n + 1),
-        weight (descentSet (relabelWord e.symm w)) := by
-      apply Finset.sum_bij (fun w _ => relabelWord e w)
-      · intro w hw
-        rw [Finset.mem_filter] at hw
-        rw [mem_parkingWords_iff]
-        exact hw.2
-      · intro w₁ _ w₂ _ h
-        funext i
-        exact e.injective (congrFun h i)
-      · intro w hw
-        refine ⟨relabelWord e.symm w, ?_, ?_⟩
-        · rw [Finset.mem_filter]
-          refine ⟨Finset.mem_univ _, ?_⟩
-          have hundo : relabelWord e (relabelWord e.symm w) = w := by
-            funext i
-            exact e.apply_symm_apply (w i)
-          rw [hundo]
-          exact mem_parkingWords_iff.mp hw
-        · funext i
-          exact e.apply_symm_apply (w i)
-      · intro w _
-        congr 2
-        exact (relabelWord_symm_relabelWord e w).symm
-    _ = ∑ w ∈ parkingWords (n + 1), weight (descentSet w) :=
-      sum_parkingWords_descentSetWeight_relabelWord n weight e.symm
+  have hundo (w : Fin (n + 1) → Fin (n + 2)) : relabelWord e (relabelWord e.symm w) = w := by
+    simpa using relabelWord_symm_relabelWord e.symm w
+  rw [← sum_parkingWords_descentSetWeight_relabelWord n weight e.symm]
+  refine Finset.sum_nbij' (relabelWord e) (relabelWord e.symm) ?_ ?_ (fun w _ => ?_)
+    (fun w _ => hundo w) (fun w _ => ?_)
+  · simp [mem_parkingWords_iff]
+  · intro w hw
+    simpa [hundo, mem_parkingWords_iff] using hw
+  · exact relabelWord_symm_relabelWord e w
+  · simp
 
 /-- Pollak's unique cyclic shift transfers every descent-set weight from all
 positive-length words to parking words. -/

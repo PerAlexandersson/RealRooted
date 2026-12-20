@@ -63,30 +63,19 @@ theorem strictInterl_of_quadratic_elimination {p f h g U V T : ℝ[X]} {a A B K 
     (hU : ∀ r, f.IsRoot r → U.eval r < 0)
     (hT : ∀ r, f.IsRoot r → 0 < T.eval r) :
     StrictInterl f g ∧ ∀ r, f.IsRoot r → ¬g.IsRoot r := by
-  have hlin : HasPosLeadingCoeff (X - C a) :=
-    hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
   apply strictInterl_and_no_common_of_eval_mul_derivative_neg hprev.2.1.2 hf hg hfdeg hlo hhi
   intro r hr
-  have hroota : ((X - C a) * p).IsRoot a := by simp [Polynomial.IsRoot.def]
-  have hra : r ≠ a := by
-    intro he
-    subst r
-    exact hno a hroota hr
-  have hq := sub_mul_quadratic_neg hA hK ha (hfneg r hr) hra hqa
-  have hv := hprev.eval_mul_derivative_pos_of_right_root_of_no_common
-    (hlin.mul hp) hf hno hr
-  simp only [eval_mul, eval_sub, eval_X, eval_C] at hv
-  have hpv : 0 < p.eval r * ((r - a) * f.derivative.eval r) := by nlinarith only [hv]
-  have hhv : h.eval r * ((r - a) * f.derivative.eval r) < 0 := by
-    simpa only [mul_comm] using mul_neg_of_common_sign hpv (houter r hr)
-  have hu := mul_pos_of_neg_of_neg (hU r hr) hhv
-  have ht := mul_pos (hT r hr) hpv
-  have he := congrArg (Polynomial.eval r) hid
+  have hra : r ≠ a := fun he => hno a (by simp [Polynomial.IsRoot.def]) (he ▸ hr)
+  have hpv : 0 < p.eval r * ((r - a) * f.derivative.eval r) := by
+    simpa [mul_assoc, mul_left_comm, mul_comm] using
+      hprev.eval_mul_derivative_pos_of_right_root_of_no_common
+      ((hasPosLeadingCoeff_of_monic (monic_X_sub_C a)).mul hp) hf hno hr
+  have hh := congrArg (fun x => x * ((r - a) * f.derivative.eval r)) (congrArg (eval r) hid)
   simp only [eval_mul, eval_sub, eval_add, eval_pow, eval_C, eval_X, hr.eq_zero,
-    mul_zero, add_zero] at he
-  have hh := congrArg (fun x => x * ((r - a) * f.derivative.eval r)) he
-  have hprod : 0 < ((r - a) * (A * r ^ 2 + B * r - K)) *
-      (g.eval r * f.derivative.eval r) := by nlinarith only [hh, hu, ht]
-  exact neg_of_mul_pos_right hprod hq.le
+    mul_zero, add_zero] at hh
+  have hprod : 0 < ((r - a) * (A * r ^ 2 + B * r - K)) * (g.eval r * f.derivative.eval r) := by
+    nlinarith only [hh, mul_pos_of_neg_of_neg (hU r hr) (mul_neg_of_common_sign hpv (houter r hr)),
+      mul_pos (hT r hr) hpv]
+  exact neg_of_mul_pos_right hprod (sub_mul_quadratic_neg hA hK ha (hfneg r hr) hra hqa).le
 
 end RealRooted

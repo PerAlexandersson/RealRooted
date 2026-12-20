@@ -118,34 +118,24 @@ theorem tendsto_coeff_coeff_logOf
       l (𝓝 ((PowerSeries.coeff n (PowerSeries.logOf F)).coeff k)) := by
   let e : ℝ[X] →+* PowerSeries ℝ := Polynomial.coeToPowerSeries.ringHom
   have he (f : PowerSeries ℝ[X]) (j d : ℕ) :
-      PowerSeries.coeff d (PowerSeries.coeff j ((MvPowerSeries.map e) f)) =
-        (PowerSeries.coeff j f).coeff d := by
-    change PowerSeries.coeff d (e (PowerSeries.coeff j f)) = _
-    dsimp only [e]
-    rw [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe]
-  have hmap : ∀ j, Tendsto (fun i => PowerSeries.coeff j ((Fs i).map e))
-      l (𝓝 (PowerSeries.coeff j (F.map e))) := by
-    intro j
-    apply (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr
-    intro d
-    simpa only [PowerSeries.map, he] using ht j d
+      PowerSeries.coeff d (PowerSeries.coeff j (f.map e)) = (PowerSeries.coeff j f).coeff d := by
+    rw [PowerSeries.coeff_map]; exact Polynomial.coeff_coe _ _
+  have hmap (j : ℕ) : Tendsto (fun i => PowerSeries.coeff j ((Fs i).map e))
+      l (𝓝 (PowerSeries.coeff j (F.map e))) :=
+    (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr fun d => by
+      simpa only [he] using ht j d
   have hz (f : PowerSeries ℝ[X]) (hf : PowerSeries.constantCoeff f = 1) :
       PowerSeries.constantCoeff (f.map e - 1) = 0 := by
-    rw [map_sub, PowerSeries.constantCoeff_one, PowerSeries.constantCoeff_eq,
-      PowerSeries.map, MvPowerSeries.constantCoeff_map, ← PowerSeries.constantCoeff_eq,
-      hf, map_one, sub_self]
+    rw [map_sub, PowerSeries.constantCoeff_one, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
+      PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hf, map_one, sub_self]
   have hh := PowerSeries.WithPiTopology.tendsto_coeff_subst_of_constantCoeff_zero
     (fun i => hz (Fs i) (hFs i)) (hz F hF)
     (F := fun _ => PowerSeries.log (PowerSeries ℝ)) (fun _ => tendsto_const_nhds)
     (fun j => by simpa only [map_sub] using (hmap j).sub tendsto_const_nhds) n
   have hc := (PowerSeries.WithPiTopology.continuous_coeff _ k).continuousAt.tendsto.comp hh
-  have hm (f : PowerSeries ℝ[X]) (hf : PowerSeries.constantCoeff f = 1) :
-      ((PowerSeries.logOf f).map e) = PowerSeries.logOf (f.map e) := by
-    exact PowerSeries.map_logOf e f hf
   simp only [← PowerSeries.logOf_eq] at hc
-  rw [← hm F hF] at hc
-  simp_rw [← hm _ (hFs _)] at hc
-  simpa only [Function.comp_def, PowerSeries.map, he] using hc
+  simp_rw [← PowerSeries.map_logOf e _ hF, ← PowerSeries.map_logOf e _ (hFs _)] at hc
+  simpa only [Function.comp_def, he] using hc
 
 end
 end RealRooted

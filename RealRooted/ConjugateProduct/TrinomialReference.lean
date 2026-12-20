@@ -40,36 +40,20 @@ theorem trinomial_reference_abs_lt_one {d m : ℕ} (hmd : m < d)
       eval_X, pow_zero, mul_one, one_mul, neg_mul, sub_eq_add_neg, add_comm,
       add_left_comm, add_assoc] using hx
   by_contra! habs
-  by_cases hx0 : 0 ≤ x
-  · have hx1 : 1 ≤ x := by simpa only [abs_of_nonneg hx0] using habs
-    have hpow : x ^ m ≤ x ^ d := pow_le_pow_right₀ hx1 hmd.le
-    have hpos : 0 ≤ x ^ m := pow_nonneg hx0 _
-    rcases neg_one_pow_eq_or ℝ (d * m) with hs | hs
-    · rw [hs, one_mul] at he
-      linarith
-    · rw [hs, neg_one_mul] at he
-      have := pow_nonneg hx0 d
-      linarith
-  · have hx1 : 1 ≤ -x := by simpa only [abs_of_neg (lt_of_not_ge hx0)] using habs
-    have hp : 1 ≤ (-x) ^ d := one_le_pow₀ hx1
-    have hq : 1 ≤ (-x) ^ m := one_le_pow₀ hx1
-    have hd : x ^ d = (-1 : ℝ) ^ d * (-x) ^ d := by rw [← mul_pow]; congr 1; ring
-    have hmul : (-1 : ℝ) ^ (d * m) * x ^ m =
-        ((-1 : ℝ) ^ d * -1) ^ m * (-x) ^ m := by
-      rw [pow_mul, ← mul_pow, ← mul_pow]
-      congr 1
-      ring
-    rw [hd, hmul] at he
-    rcases neg_one_pow_eq_or ℝ d with hs | hs
-    · rw [hs, one_mul, one_mul] at he
-      have hpow : (-x) ^ m ≤ (-x) ^ d := pow_le_pow_right₀ hx1 hmd.le
-      rcases neg_one_pow_eq_or ℝ m with ht | ht
-      · rw [ht, one_mul] at he
-        linarith
-      · rw [ht, neg_one_mul] at he
-        linarith
-    · rw [hs, neg_one_mul, neg_one_mul, neg_neg, one_pow, one_mul] at he
-      linarith
+  rcases le_or_gt 0 x with hx0 | hx0
+  · rw [abs_of_nonneg hx0] at habs
+    have := pow_le_pow_right₀ habs hmd.le
+    have := pow_nonneg hx0 m
+    rcases neg_one_pow_eq_or ℝ (d * m) with hs | hs <;> rw [hs] at he <;> linarith
+  · rw [abs_of_neg hx0] at habs
+    obtain ⟨y, rfl⟩ : ∃ y, x = -y := ⟨-x, (neg_neg x).symm⟩
+    rw [neg_neg] at habs
+    have := pow_le_pow_right₀ habs hmd.le
+    have := one_le_pow₀ (n := d) habs
+    have := one_le_pow₀ (n := m) habs
+    rw [neg_pow y d, neg_pow y m, pow_mul] at he
+    rcases neg_one_pow_eq_or ℝ d with hd | hd <;> rcases neg_one_pow_eq_or ℝ m with hm | hm <;>
+      simp only [hd, hm, one_pow] at he <;> linarith
 
 /-- The product of all root moduli of the reference trinomial is exactly one. -/
 theorem trinomial_reference_prod_norm_roots {d m : ℕ} (hm : 0 < m) (hmd : m < d) :

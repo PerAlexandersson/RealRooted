@@ -66,31 +66,17 @@ theorem wangYehAffine_eq_zero_or_splits
   let H : ℝ[X] := A * f + D * g
   let K : ℝ[X] := A * g - D * f
   by_cases hbd : b = 0 ∧ d = 0
-  · have hall := allComboRealRooted_of_strictInterl hgf
-    right
-    simpa [A, D, H, hbd.1, hbd.2, add_comm] using hall c a
-  have hfactor :
-      hermiteBiehlerPolynomial H K =
-        (C ((b : ℂ) - Complex.I * d) * X +
-            C ((a : ℂ) - Complex.I * c)) *
-          hermiteBiehlerPolynomial f g := by
+  · right
+    simpa [A, D, H, hbd.1, hbd.2, add_comm] using allComboRealRooted_of_strictInterl hgf c a
+  have hfactor : hermiteBiehlerPolynomial H K =
+      (C ((b : ℂ) - Complex.I * d) * X + C ((a : ℂ) - Complex.I * c)) *
+        hermiteBiehlerPolynomial f g := by
     simp [H, K, A, D, hermiteBiehlerPolynomial, complexify]
     ring_nf
     rw [← C_pow, Complex.I_sq]
     simp
-  have hbd' : b ≠ 0 ∨ d ≠ 0 := by
-    by_cases hb : b = 0
-    · right
-      exact fun hd => hbd ⟨hb, hd⟩
-    · exact Or.inl hb
-  have hlinear :
-      IsUpperHalfPlaneStable
-        (C ((b : ℂ) - Complex.I * d) * X +
-          C ((a : ℂ) - Complex.I * c)) :=
-    wangYehAffineFactor_stable a b c d hdet hbd'
-  have hstable : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial H K) := by
-    rw [hfactor]
-    exact hlinear.mul (hermiteBiehlerForwardPos hf_pos hg_pos hgf)
-  simpa [H] using hstable.left_eq_zero_or_splits
+  simpa [H] using (hfactor ▸ (wangYehAffineFactor_stable a b c d hdet (not_and_or.1 hbd)).mul
+    (hermiteBiehlerForwardPos hf_pos hg_pos hgf) :
+      IsUpperHalfPlaneStable (hermiteBiehlerPolynomial H K)).left_eq_zero_or_splits
 
 end RealRooted

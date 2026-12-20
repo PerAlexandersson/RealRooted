@@ -385,33 +385,19 @@ theorem sum_nonOne_comparisonBottomMonomial_step
         MvPolynomial.X 1 *
           MvPolynomial.rename succEmbedding
             (comparisonBottomInsertionCore (R := R) (b :: w)) := by
-  let f : Fin ((a :: b :: w).length + 1) → MvPolynomial Nat R :=
-    fun r => comparisonBottomMonomial (step r.1 (a :: b :: w))
-  have hsplit := Fintype.sum_eq_add_sum_subtype_ne f
-    (1 : Fin ((a :: b :: w).length + 1))
-  have htailPos : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
-  have htailNodup : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
+  have hsplit := Fintype.sum_eq_add_sum_subtype_ne (fun r : Fin ((a :: b :: w).length + 1) =>
+    comparisonBottomMonomial (R := R) (step r.1 (a :: b :: w))) 1
   rw [Fin.sum_univ_succ] at hsplit
-  change f 0 + positiveInsertionPolynomial (R := R) (a :: b :: w) =
-    f 1 + ∑ r : {r // r ≠ (1 : Fin ((a :: b :: w).length + 1))}, f r.1 at hsplit
+  change _ + positiveInsertionPolynomial (a :: b :: w) = _ at hsplit
   rw [positiveInsertionPolynomial_cons hpos hnodup] at hsplit
-  change f 0 + (MvPolynomial.X 1 * MvPolynomial.rename succEmbedding
-      (comparisonBottomMonomial (b :: w)) +
-      (if a < b then 1 else MvPolynomial.X (b + 1)) *
-        positiveInsertionPolynomial (b :: w)) = _ at hsplit
-  rw [ite_eq_left hab, one_mul,
-    positiveInsertionPolynomial_eq_core htailPos htailNodup] at hsplit
-  change comparisonBottomMonomial (step 0 (a :: b :: w)) + _ =
+  change comparisonBottomMonomial (step 0 (a :: b :: w)) + (_ + (if a < b then 1 else _) * _) =
     comparisonBottomMonomial (step 1 (a :: b :: w)) + _ at hsplit
-  rw [comparisonBottomMonomial_step_zero hpos,
-    comparisonBottomMonomial_step_one_cons hpos] at hsplit
-  change (∑ r : {r // r ≠
-      (1 : Fin ((a :: b :: w).length + 1))}, f r.1) = _
-  rw [comparisonBottomMonomial_cons_cons hnodup, ite_eq_left hab] at hsplit ⊢
-  apply add_left_cancel (a := MvPolynomial.X 1 *
-    MvPolynomial.rename succEmbedding
-      (comparisonBottomMonomial (R := R) (b :: w)))
-  simpa [add_assoc, add_comm, add_left_comm] using hsplit.symm
+  rw [ite_eq_left hab, one_mul, positiveInsertionPolynomial_eq_core
+    (fun x hx => hpos x (by simp [hx])) (List.nodup_cons.mp hnodup).2,
+    comparisonBottomMonomial_step_zero hpos, comparisonBottomMonomial_step_one_cons hpos,
+    comparisonBottomMonomial_cons_cons hnodup, ite_eq_left hab, add_left_comm] at hsplit
+  rw [comparisonBottomMonomial_cons_cons hnodup, ite_eq_left hab]
+  exact (add_left_cancel hsplit).symm
 
 /-- Value-level form of the non-one-slot insertion identity. -/
 theorem sum_val_ne_one_comparisonBottomMonomial_step

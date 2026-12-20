@@ -91,35 +91,24 @@ theorem tangentWeight_eq_odd_poles (j : ℕ) :
     intro k
     rw [tSeq, sSeq, div_pow, ← pow_mul, mul_comm (k + 1), pow_mul,
       (even_two_mul (j + 1)).neg_one_pow, one_pow, one_div_pow]
-  have hs : Summable (fun k : ℕ => (1 / (2 * (k : ℝ) + 1)) ^ (2 * (j + 1))) := by
-    apply (summable_nat_add_iff 1).mp
-    refine (summable_sSeq (s := 2 * (j + 1)) (by lia)).congr fun k => ?_
-    dsimp [sSeq]
-    push_cast
+  have hss (k : ℕ) :
+      (1 / (2 * ((k + 1 : ℕ) : ℝ) + 1)) ^ (2 * (j + 1)) = sSeq (2 * (j + 1)) k := by
+    simp only [sSeq, Nat.cast_add, Nat.cast_one]
     congr 2
     ring
+  have hs : Summable (fun k : ℕ => (1 / (2 * (k : ℝ) + 1)) ^ (2 * (j + 1))) :=
+    (summable_nat_add_iff 1).mp ((summable_sSeq (s := 2 * (j + 1)) (by lia)).congr fun k =>
+      (hss k).symm)
   have hsum : (∑' k : ℕ, (1 / (2 * (k : ℝ) + 1)) ^ (2 * (j + 1))) =
       1 + Ssum (2 * (j + 1)) := by
-    rw [hs.tsum_eq_zero_add]
-    congr 1
-    · norm_num
-    · apply tsum_congr
-      intro k
-      simp only [sSeq, Nat.cast_add, Nat.cast_one]
-      congr 2
-      ring
-  rw [tangentWeight, eulerCoeff_formula (by lia), hp, ht]
-  calc
-    _ = 2 * ((2 / Real.pi) ^ (2 * (j + 1)) *
-        ∑' k : ℕ, (1 / (2 * (k : ℝ) + 1)) ^ (2 * (j + 1))) := by rw [hsum]; ring
-    _ = _ := by
-      rw [← tsum_mul_left]
-      congr 1
-      apply tsum_congr
-      intro k
-      rw [← mul_pow]
-      congr 1
-      field_simp
+    rw [hs.tsum_eq_zero_add, Ssum, tsum_congr hss]
+    norm_num
+  rw [tangentWeight, eulerCoeff_formula (by lia), hp, ht, ← hsum, mul_assoc, ← tsum_mul_left]
+  congr 1
+  refine tsum_congr fun k => ?_
+  rw [← mul_pow]
+  congr 1
+  field_simp
 
 /-- The coefficient normalization is the evaluation `S_r(1) = 1`. -/
 @[simp] theorem cosecantPolynomial_eval_one (n : ℕ) :
