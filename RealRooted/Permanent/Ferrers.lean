@@ -376,35 +376,19 @@ private theorem ferrersLastZeroContribution_eq_card_mul {n : ℕ}
             π (Fin.last n) = Fin.last n),
           ferrersPermutationTerm A π := by
   set Z := Finset.univ.filter (fun i => A i (Fin.last n) = 0)
-  set T := Finset.univ.filter
-    (fun π : Equiv.Perm (Fin (n + 1)) =>
-      π (Fin.last n) = Fin.last n)
-  have hproduct :
-      ∑ p ∈ Z ×ˢ T, ferrersPermutationTerm A p.2 =
-        Z.card • ∑ π ∈ T, ferrersPermutationTerm A π := by
+  set T := Finset.univ.filter (fun π : Equiv.Perm (Fin (n + 1)) => π (Fin.last n) = Fin.last n)
+  have hproduct : ∑ p ∈ Z ×ˢ T, ferrersPermutationTerm A p.2 =
+      Z.card • ∑ π ∈ T, ferrersPermutationTerm A π := by
     simp only [Finset.sum_product, Finset.sum_const]
   rw [← hproduct, ferrersLastZeroContribution]
-  refine Finset.sum_nbij'
-    (fun π =>
-      (π (Fin.last n),
-        Equiv.swap (π (Fin.last n)) (Fin.last n) * π))
+  refine Finset.sum_nbij' (fun π => (π (Fin.last n), Equiv.swap (π (Fin.last n)) (Fin.last n) * π))
     (fun p => Equiv.swap p.1 (Fin.last n) * p.2) ?_ ?_ ?_ ?_ ?_
+  · intro π hπ; simpa [Z, T, Finset.mem_product] using hπ
+  · rintro ⟨r, σ⟩ hp; simp_all [Z, T, Finset.mem_product]
+  · intro π _; simp
+  · rintro ⟨r, σ⟩ hp; simp_all [Z, T, Finset.mem_product]
   · intro π hπ
-    simpa [Z, T, Finset.mem_product] using hπ
-  · rintro ⟨r, σ⟩ hp
-    simp only [Finset.mem_product, Finset.mem_filter,
-      Finset.mem_univ, true_and, Z, T] at hp
-    simp [hp.1, hp.2]
-  · intro π _
-    simp
-  · rintro ⟨r, σ⟩ hp
-    simp only [Finset.mem_product, Finset.mem_filter,
-      Finset.mem_univ, true_and, Z, T] at hp
-    simp [hp.2]
-  · intro π hπ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hπ
-    exact (ferrersPermutationTerm_swap_last_zero
-      hA hcorner hπ π).symm
+    exact (ferrersPermutationTerm_swap_last_zero hA hcorner (by simpa using hπ) π).symm
 
 private theorem ferrersZeroWeight_eq_card {n : ℕ}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}

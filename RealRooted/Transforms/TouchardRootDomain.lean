@@ -80,41 +80,28 @@ theorem exists_eq_C_mul_mul_of_isRealRootedIn_Iic_quarter {p : ℝ[X]}
       IsPFPolynomial (basisTransform touchard F) ∧
       (R = 1 ∨ ∃ r ∈ p.roots, 0 < r ∧ R = X - C r) := by
   classical
-  have hT1 := basisTransform_touchard_one
-  have hmul : ∀ f ∈ {q : ℝ[X] | IsPFPolynomial (basisTransform touchard q)},
-      ∀ g ∈ {q : ℝ[X] | IsPFPolynomial (basisTransform touchard q)},
-        f * g ∈ {q : ℝ[X] | IsPFPolynomial (basisTransform touchard q)} :=
-    fun f hf g hg ↦ isPFPolynomial_basisTransform_touchard_mul hf hg
-  -- the nonpositive roots
-  have hneg : IsPFPolynomial (basisTransform touchard
-      (rootPolynomial (p.roots.filter (· ≤ 0)))) :=
-    rootPolynomial_mem_of_forall_X_sub_C_mem (K := {q : ℝ[X] | IsPFPolynomial
-      (basisTransform touchard q)}) (by simpa [hT1] using IsPFPolynomial.one) hmul
-      fun r hr ↦ by
-        change IsPFPolynomial (basisTransform touchard (X - C r))
-        rw [basisTransform_touchard_X_sub_C]
-        exact IsPFPolynomial.of_realRooted_nonneg
-          (hasNonnegCoeffs_X_sub_C (Multiset.mem_filter.mp hr).2) (Splits.X_sub_C r)
-  have hmem : ∀ r ∈ p.roots.filter (fun r ↦ ¬ r ≤ 0), r ∈ Ioc (0 : ℝ) (1 / 4) := by
-    intro r hr
-    rw [Multiset.mem_filter] at hr
-    exact ⟨not_le.mp hr.2, hp.mem_of_mem_roots hr.1⟩
-  obtain ⟨F₂, R, hFR, hF₂, hR⟩ := exists_rootPolynomial_eq_mul_of_pairs
-    (K := {q : ℝ[X] | IsPFPolynomial (basisTransform touchard q)}) (S := Ioc 0 (1 / 4))
-    (by simpa [hT1] using IsPFPolynomial.one) hmul
+  let K : Set ℝ[X] := {q | IsPFPolynomial (basisTransform touchard q)}
+  have h1 : (1 : ℝ[X]) ∈ K := by simpa [K, basisTransform_touchard_one] using IsPFPolynomial.one
+  have hmul : ∀ f ∈ K, ∀ g ∈ K, f * g ∈ K := fun f hf g hg ↦
+    isPFPolynomial_basisTransform_touchard_mul hf hg
+  have hneg : rootPolynomial (p.roots.filter (· ≤ 0)) ∈ K :=
+    rootPolynomial_mem_of_forall_X_sub_C_mem h1 hmul fun r hr ↦ by
+      have := IsPFPolynomial.of_realRooted_nonneg
+        (hasNonnegCoeffs_X_sub_C (Multiset.mem_filter.mp hr).2) (Splits.X_sub_C r)
+      rwa [← basisTransform_touchard_X_sub_C] at this
+  obtain ⟨F₂, R, hFR, hF₂, hR⟩ := exists_rootPolynomial_eq_mul_of_pairs (K := K)
+    (S := Ioc 0 (1 / 4)) h1 hmul
     (fun r hr s hs ↦ isPFPolynomial_basisTransform_touchard_X_sub_C_mul_X_sub_C hr.1.le hs.1.le
-      hr.2 hs.2) _ hmem
-  have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.ne_zero
-  have hF₂0 : F₂ ≠ 0 := left_ne_zero_of_mul (hFR ▸ rootPolynomial_ne_zero _)
-  refine ⟨p.leadingCoeff, rootPolynomial (p.roots.filter (· ≤ 0)) * F₂, R, hlc, ?_,
-    mul_ne_zero (rootPolynomial_ne_zero _) hF₂0,
-    hmul _ hneg _ hF₂, ?_⟩
-  · conv_lhs => rw [hp.eq_C_mul_rootPolynomial, ← Multiset.filter_add_not (· ≤ 0) p.roots,
-      rootPolynomial_add, hFR]
-    ring
-  · rcases hR with h | ⟨r, hr, h⟩
-    · exact Or.inl h
-    · exact Or.inr ⟨r, (Multiset.mem_filter.mp hr).1, not_le.mp (Multiset.mem_filter.mp hr).2, h⟩
+      hr.2 hs.2) _ fun r hr ↦
+    ⟨not_le.mp (Multiset.mem_filter.mp hr).2, hp.mem_of_mem_roots (Multiset.mem_filter.mp hr).1⟩
+  refine ⟨p.leadingCoeff, rootPolynomial (p.roots.filter (· ≤ 0)) * F₂, R,
+    leadingCoeff_ne_zero.mpr hp.ne_zero, ?_, mul_ne_zero (rootPolynomial_ne_zero _)
+      (left_ne_zero_of_mul (hFR ▸ rootPolynomial_ne_zero _)), hmul _ hneg _ hF₂,
+    hR.imp_right fun ⟨r, hr, h⟩ ↦
+      ⟨r, (Multiset.mem_filter.mp hr).1, not_le.mp (Multiset.mem_filter.mp hr).2, h⟩⟩
+  conv_lhs => rw [hp.eq_C_mul_rootPolynomial, ← Multiset.filter_add_not (· ≤ 0) p.roots,
+    rootPolynomial_add, hFR]
+  ring
 
 /-- **Touchard transform on `(-∞, 1/4]`.**  The Touchard transform sends every polynomial rooted
 in `(-∞, 1/4]` to a nonzero real-rooted polynomial. -/

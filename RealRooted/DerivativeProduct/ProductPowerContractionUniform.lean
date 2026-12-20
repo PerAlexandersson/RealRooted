@@ -51,33 +51,21 @@ theorem exists_bounded_residual_derivProductPowMap {β : ℝ} (hβ : 0 < β)
           betaProduct β (betaProductList β fs) r ∧
         (β + r.natDegree - 1) *
           rootDistance r (generalizedGeometricPolynomial β r.natDegree) ≤ C := by
-  have hself : ∀ r ∈ J, (betaProduct β (g - C r) (g - C r)).Splits := by
-    intro r hr
-    have ht := hT _ ((IsRealRootedIn.X_sub_C hr).mul (IsRealRootedIn.X_sub_C hr))
+  have hsource := source_subset_Icc_of_betaProduct_self_tests hβ hg (J := J) fun r hr => by
     simpa only [derivProductPowMap_X_sub_C_mul (betaCoeff_zero β),
-      derivProductPowMap_X_sub_C (betaCoeff_zero β), betaProduct] using ht
-  have hsource := source_subset_Icc_of_betaProduct_self_tests hβ hg hself
+      derivProductPowMap_X_sub_C (betaCoeff_zero β), betaProduct] using
+      hT _ ((IsRealRootedIn.X_sub_C hr).mul (IsRealRootedIn.X_sub_C hr))
   obtain ⟨C, hC0, hC⟩ := exists_bound_residual_cost hβ hg _ _ 3
-  refine ⟨C, hC0, ?_⟩
-  intro p hp
-  obtain ⟨fs, q, hf, hD, hq, hqm, hq3, he⟩ :=
-    exists_betaProductList_residual_of_interval hβ hg hJ hT hp
-  let r := derivProductPowMap (X * (X + 1)) (betaCoeff β) g q
-  have hr := natDegree_derivProductPowMap natDegree_X_mul_X_add_one_le
-    (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-    (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hq
-  have hpd := natDegree_derivProductPowMap natDegree_X_mul_X_add_one_le
-    (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-    (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hp
-  have hrd : r.natDegree = q.natDegree * g.natDegree := hr.2
-  have hsum : (fs.map natDegree).sum + r.natDegree = p.natDegree * g.natDegree := by
-    rw [he, natDegree_betaProduct hβ
-      (betaProductList_ne_zero hβ (fun f hm => (hf f hm).ne_zero)) hr.1,
-      natDegree_betaProductList hβ (fun f hm => (hf f hm).ne_zero)] at hpd
-    exact hpd.2
-  refine ⟨fs, r, hf, hD, IsRealRootedIn.univ_iff.mpr ⟨hr.1, hT q hq⟩,
-    hrd.trans_le (Nat.mul_le_mul_right g.natDegree hq3), hsum, he, ?_⟩
-  exact hC q hqm (hq.mono hsource) hq3 (hT q hq)
+  refine ⟨C, hC0, fun p hp => ?_⟩
+  obtain ⟨fs, q, hf, hD, hq, m, k, he⟩ := exists_betaProductList_residual_of_interval hβ hg hJ hT hp
+  have hd := fun {S : Set ℝ} {x : ℝ[X]} (hx : IsRealRootedIn S x) =>
+    natDegree_derivProductPowMap natDegree_X_mul_X_add_one_le
+      (coeff_two_X_mul_X_add_one ▸ zero_le_one) (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hx
+  have hpd := hd hp
+  rw [he, natDegree_betaProduct hβ (betaProductList_ne_zero hβ fun f hm => (hf f hm).ne_zero)
+    (hd hq).1, natDegree_betaProductList hβ fun f hm => (hf f hm).ne_zero] at hpd
+  exact ⟨fs, _, hf, hD, IsRealRootedIn.univ_iff.mpr ⟨(hd hq).1, hT q hq⟩,
+    (hd hq).2.trans_le (by gcongr), hpd.2, he, hC q m (hq.mono hsource) k (hT q hq)⟩
 
 /-- Uniform approach to the admissible interval: the same nonnegative constant bounds
 the distance to an admissible same-degree reference by `C / (β + N - 1)` for every

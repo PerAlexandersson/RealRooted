@@ -275,38 +275,26 @@ theorem eventually_ne_zero_hessenbergSymbol_of_isolated_root (Q : ℂ[X])
       (laurentSection (hessenbergSymbol Q) n).charpoly.eval t ≠ 0 := by
   obtain ⟨r, hr, u, hu0, hua, hlim⟩ :=
     exists_ball_tendstoUniformlyOn_isolated_residue Q hQ hdeg hw hd hmin
-  have hwn : w ≠ 0 := by
-    intro he
-    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at hw
-    exact one_ne_zero hw
+  obtain ⟨r, hr, u, hu0, hua, hlim⟩ :=
+    exists_ball_tendstoUniformlyOn_isolated_residue Q hQ hdeg hw hd hmin
+  have hwn : w ≠ 0 := fun he => by simp [he, ← coeff_zero_eq_eval_zero, hQ] at hw
+  have hnz : u t₀ * (Q - C t₀ * X).derivative.eval (u t₀) ≠ 0 := hu0 ▸ mul_ne_zero hwn hd
   let A (t : ℂ) := (u t * (Q - C t * X).derivative.eval (u t))⁻¹
-  have hAn : A t₀ ≠ 0 := by
-    dsimp only [A]
-    rw [hu0]
-    exact inv_ne_zero (mul_ne_zero hwn hd)
   have hA : ContinuousAt A t₀ := by
     have hu := hua t₀ (mem_closedBall_self hr.le)
     have he : AnalyticAt ℂ (fun t => (Q - C t * X).derivative.eval (u t)) t₀ := by
       simp only [derivative_sub, derivative_C_mul_X, eval_sub, eval_C]
-      have hp : AnalyticAt ℂ (fun t => Q.derivative.eval (u t)) t₀ :=
-        ((AnalyticOnNhd.eval_polynomial Q.derivative) _ (mem_univ _)).comp hu
-      exact hp.sub analyticAt_id
-    have hn : (u t₀ * (Q - C t₀ * X).derivative.eval (u t₀)) ≠ 0 := by
-      rw [hu0]
-      exact mul_ne_zero hwn hd
-    exact ((hu.mul he).inv hn).continuousAt
-  have hpos : 0 < ‖A t₀‖ := norm_pos_iff.mpr hAn
+      exact (show AnalyticAt ℂ (fun t => Q.derivative.eval (u t)) t₀ from
+        ((AnalyticOnNhd.eval_polynomial Q.derivative) _ (mem_univ _)).comp hu).sub analyticAt_id
+    exact ((hu.mul he).inv hnz).continuousAt
+  have hpos : 0 < ‖A t₀‖ := norm_pos_iff.mpr (inv_ne_zero hnz)
   obtain ⟨ρ, hρ, hρA⟩ := Metric.mem_nhds_iff.mp
     (hA.norm.eventually (lt_mem_nhds (half_lt_self hpos)))
   refine ⟨min r ρ, lt_min hr hρ, ?_⟩
   filter_upwards [Metric.tendstoUniformlyOn_iff.mp hlim (‖A t₀‖ / 2) (half_pos hpos)]
     with n hn t ht hzero
-  have htr := ball_subset_ball (min_le_left r ρ) ht
-  have htρ := ball_subset_ball (min_le_right r ρ) ht
-  have hsmall := hn t (ball_subset_closedBall htr)
-  have hlarge : ‖A t₀‖ / 2 < ‖A t‖ := hρA htρ
-  have he : ‖A t‖ < ‖A t₀‖ / 2 := by
-    simpa only [hzero, zero_mul, zero_add, dist_zero_left] using hsmall
-  exact (not_lt_of_ge he.le) hlarge
+  have hlarge : ‖A t₀‖ / 2 < ‖A t‖ := hρA (ball_subset_ball (min_le_right r ρ) ht)
+  have hs := hn t (ball_subset_closedBall (ball_subset_ball (min_le_left r ρ) ht))
+  exact lt_asymm hlarge (by simpa only [hzero, zero_mul, zero_add, dist_zero_left] using hs)
 
 end RealRooted.Toeplitz

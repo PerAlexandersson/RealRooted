@@ -237,37 +237,23 @@ theorem eventually_compactifiedQuadraticInterlacingPencil_card_roots_gt_eq
         ((compactifiedQuadraticInterlacingPencil F G H D b).roots.filter
             (s < ·)).card =
           ((reflect D F).roots.filter (s < ·)).card := by
-  let p : ℝ → ℝ[X] := fun b =>
-    compactifiedQuadraticInterlacingPencil F G H D b
-  have hdegree_le : ∀ b, (p b).natDegree ≤ D := fun b =>
-    natDegree_compactifiedQuadraticInterlacingPencil_le hF hG hH b
+  let p : ℝ → ℝ[X] := fun b => compactifiedQuadraticInterlacingPencil F G H D b
+  have hdegree_le := natDegree_compactifiedQuadraticInterlacingPencil_le hF hG hH
   have hp0 : p 0 = reflect D F := by simp [p]
-  have hp0degree : (p 0).natDegree = D := by
-    rw [hp0]
-    exact DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hF hF0
-  have hp0ne : p 0 ≠ 0 := by
-    rw [hp0]
-    apply leadingCoeff_ne_zero.mp
-    rwa [DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le hF hF0]
-  have hp0split : (p 0).Splits := by
-    rw [hp0]
-    exact Polynomial.Splits.reflect hFsplit hF
+  have hp0degree : (p 0).natDegree = D :=
+    hp0 ▸ DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hF hF0
+  have hp0ne : p 0 ≠ 0 := hp0 ▸ fun h => hF0 (by simp [reflect_eq_zero_iff.mp h])
+  have hp0split : (p 0).Splits := hp0 ▸ Polynomial.Splits.reflect hFsplit hF
   have hcoeff : ∀ i, Continuous fun b => (p b).coeff i := fun i => by
-    simpa [p] using
-      continuous_coeff_compactifiedQuadraticInterlacingPencil F G H D i
+    simpa [p] using continuous_coeff_compactifiedQuadraticInterlacingPencil F G H D i
   obtain ⟨ρ, hρ, hbridge⟩ :=
     exists_radius_card_roots_filter_gt_eq_of_sameDegree_local_lower_counts
       (p := p 0) (x := s) (by simpa [hp0] using hs)
-  have hlower :=
-    eventually_forall_root_count_le_card_filter_near_of_continuous_coeff
-      p hdegree_le hp0degree hcoeff hp0split ρ hρ
-  have hdegree :=
+  filter_upwards [eventually_forall_root_count_le_card_filter_near_of_continuous_coeff
+    p hdegree_le hp0degree hcoeff hp0split ρ hρ,
     Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff
-      p hp0degree hp0ne hdegree_le hcoeff
-  filter_upwards [hlower, hdegree] with b hb hdeg
-  intro hsplit
-  simpa [p] using
-    hbridge (p b) hp0split hsplit (by rw [hdeg, hp0degree]) (hb hsplit)
+      p hp0degree hp0ne hdegree_le hcoeff] with b hb hdeg hsplit
+  simpa [p] using hbridge (p b) hp0split hsplit (by rw [hdeg, hp0degree]) (hb hsplit)
 
 /-- Reciprocal rescaling of the quadratic pencil. -/
 theorem C_sq_mul_quadraticInterlacingPencil_inv

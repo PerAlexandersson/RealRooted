@@ -265,40 +265,27 @@ theorem forall_isSimpleRealRooted_betaProduct_one_iff (g : ℝ[X]) :
       IsRealRootedIn (Ioo (-1) 0) g ∧ HasSimpleRoots g := by
   constructor
   · intro h
-    have h1 : IsSimpleRealRooted (1 : ℝ[X]) :=
-      ⟨one_ne_zero, Splits.one, hasSimpleRoots_of_natDegree_le_one one_ne_zero (by simp)⟩
-    have hgsimple : IsSimpleRealRooted g := by simpa only [betaProduct_one_right] using h 1 h1
-    have htest : MapsRealRootedIn
-        (derivProductLinearMap (X * (X + 1)) (betaCoeff 1) g) 1 univ univ := by
-      intro f hd hf
-      have hs := h f ⟨hf.ne_zero, hf.splits, hasSimpleRoots_of_natDegree_le_one hf.ne_zero hd⟩
-      exact Or.inr ⟨hs.1, hs.2.1, fun _ _ => trivial⟩
+    have hgsimple : IsSimpleRealRooted g := by
+      simpa only [betaProduct_one_right] using h 1
+        ⟨one_ne_zero, Splits.one, hasSimpleRoots_of_natDegree_le_one one_ne_zero (by simp)⟩
     have hclosed : IsRealRootedIn (Icc (-1) 0) g :=
-      ((betaProduct_kernel_tfae one_pos hgsimple.1).out 2 3).mp htest
-    have hboundary (r : ℝ) (hr : r = 0 ∨ r = -1) : ¬ g.IsRoot r := by
-      intro hgr
+      ((betaProduct_kernel_tfae one_pos hgsimple.1).out 2 3).mp fun f hd hf => by
+        have hs := h f ⟨hf.ne_zero, hf.splits, hasSimpleRoots_of_natDegree_le_one hf.ne_zero hd⟩
+        exact Or.inr ⟨hs.1, hs.2.1, fun _ _ => trivial⟩
+    have hboundary (r : ℝ) (hr : r = 0 ∨ r = -1) (hgr : g.IsRoot r) : False := by
       let s : ℝ := if r = 0 then 1 else -2
-      have hlinear : IsSimpleRealRooted (X - C s) :=
-        ⟨X_sub_C_ne_zero s, Splits.X_sub_C s,
-          hasSimpleRoots_of_natDegree_le_one (X_sub_C_ne_zero s) (by simp)⟩
-      have houtput := h (X - C s) hlinear
       have he : (X * (X + 1) : ℝ[X]).eval r = 0 := by rcases hr with rfl | rfl <;> norm_num
-      have hroot : (betaProduct 1 g (X - C s)).IsRoot r := by
-        change (betaProduct 1 g (X - C s)).eval r = 0
-        rw [betaProduct, eval_derivProduct_of_eval_eq_zero he, hgr.eq_zero, mul_zero,
-          zero_mul]
-      have hdne := houtput.2.2.eval_derivative_ne_zero hroot
-      apply hdne
-      have heq := eval_derivative_derivProduct_of_eval_eq_zero
-        (c := betaCoeff 1) he g (X - C s)
-      change (betaProduct 1 g (X - C s)).derivative.eval r = _ at heq
-      rw [heq]
+      have hl : IsSimpleRealRooted (X - C s) := ⟨X_sub_C_ne_zero s, Splits.X_sub_C s,
+        hasSimpleRoots_of_natDegree_le_one (X_sub_C_ne_zero s) (by simp)⟩
+      refine (h _ hl).2.2.eval_derivative_ne_zero (r := r)
+        (by simp [betaProduct, eval_derivProduct_of_eval_eq_zero he, hgr.eq_zero]) ?_
+      rw [betaProduct, eval_derivative_derivProduct_of_eval_eq_zero (c := betaCoeff 1) he]
       rcases hr with rfl | rfl <;> norm_num [s, derivative_mul, hgr.eq_zero]
     refine ⟨⟨hclosed.ne_zero, hclosed.splits, fun r hr => ?_⟩, hgsimple.2.2⟩
     have hrc := hclosed.mem_of_mem_roots hr
-    have hrr := (mem_roots hclosed.ne_zero).mp hr
-    exact ⟨lt_of_le_of_ne hrc.1 (Ne.symm (fun he => hboundary r (Or.inr he) hrr)),
-      lt_of_le_of_ne hrc.2 (fun he => hboundary r (Or.inl he) hrr)⟩
+    have hrr := isRoot_of_mem_roots hr
+    exact ⟨lt_of_le_of_ne hrc.1 fun he => hboundary r (Or.inr he.symm) hrr,
+      lt_of_le_of_ne hrc.2 fun he => hboundary r (Or.inl he) hrr⟩
   · rintro ⟨hg, hs⟩ f hf
     exact hf.betaProduct_one hg hs
 

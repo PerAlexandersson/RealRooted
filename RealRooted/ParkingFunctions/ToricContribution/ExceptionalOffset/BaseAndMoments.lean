@@ -631,32 +631,16 @@ Saalschütz evaluation. The proof uses finite polynomial interpolation. -/
 theorem exceptionalEndpointNumerator_eq_closed (m ε : ℕ) :
     exceptionalEndpointNumerator m ε =
       exceptionalEndpointClosedNumerator m ε := by
-  let c : ℝ := ε + 1 / 2
-  let f : Fin (m + 2) → ℝ := fun i =>
-    if i.val ≤ m then -(i.val : ℝ) else c
-  have hc : 0 < c := by
-    dsimp only [c]
-    positivity
+  let f : Fin (m + 2) → ℝ := fun i => if i.val ≤ m then -(i.val : ℝ) else ε + 1 / 2
+  have hc : (0 : ℝ) < ε + 1 / 2 := by positivity
   have hf : Function.Injective f := by
     intro i j hij
-    by_cases hi : i.val ≤ m
-    · by_cases hj : j.val ≤ m
-      · simp only [f, hi, hj, ↓reduceIte] at hij
-        apply Fin.ext
-        exact_mod_cast neg_inj.mp hij
-      · have hnonpos : -(i.val : ℝ) ≤ 0 :=
-          neg_nonpos.mpr (Nat.cast_nonneg _)
-        simp only [f, hi, hj, ↓reduceIte] at hij
-        linarith
-    · by_cases hj : j.val ≤ m
-      · have hnonpos : -(j.val : ℝ) ≤ 0 :=
-          neg_nonpos.mpr (Nat.cast_nonneg _)
-        simp only [f, hi, hj, ↓reduceIte] at hij
-        linarith
-      · apply Fin.ext
-        have hiBound := i.isLt
-        have hjBound := j.isLt
-        lia
+    simp only [f] at hij
+    split_ifs at hij with hi hj hj
+    · exact Fin.ext (by exact_mod_cast neg_inj.mp hij)
+    · linarith [Nat.cast_nonneg (α := ℝ) i.val]
+    · linarith [Nat.cast_nonneg (α := ℝ) j.val]
+    · exact Fin.ext (by lia)
   apply Polynomial.eq_of_natDegree_lt_card_of_eval_eq
     (exceptionalEndpointNumerator m ε)
     (exceptionalEndpointClosedNumerator m ε) hf
@@ -664,11 +648,11 @@ theorem exceptionalEndpointNumerator_eq_closed (m ε : ℕ) :
     by_cases hi : i.val ≤ m
     · simpa only [f, hi, ↓reduceIte] using
         exceptionalEndpointNumerator_eval_neg_nat m ε i.val hi
-    · simpa only [f, hi, ↓reduceIte, c] using
+    · simpa only [f, hi, ↓reduceIte] using
         exceptionalEndpointNumerator_eval_baseParameter m ε
-  · simp only [Fintype.card_fin]
-    exact (max_le (natDegree_exceptionalEndpointNumerator_le m ε)
-      (natDegree_exceptionalEndpointClosedNumerator_le m ε)).trans_lt (by lia)
+  · exact (max_le (natDegree_exceptionalEndpointNumerator_le m ε)
+      (natDegree_exceptionalEndpointClosedNumerator_le m ε)).trans_lt
+        (by simp only [Fintype.card_fin]; lia)
 
 /-- Product evaluation of the exceptional Euler inverse at the right
 endpoint. -/

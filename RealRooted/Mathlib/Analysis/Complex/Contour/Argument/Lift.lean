@@ -439,29 +439,16 @@ theorem exists_continuousOn_arg_lift_with_partition {γ : ℝ → ℂ} {w : ℂ}
             (Complex.log (segRatio γ w (s j) (s (j + 1)) t)).im : ℝ) : ℂ))) := by
   obtain ⟨δ', hδ'_pos, ρ, hρ_pos, h_dist_lb, h_unif⟩ :=
     exists_uniform_modulus_avoiding hab hγ h_avoid
-  obtain ⟨N, s, hN_pos, hs_zero, hs_N, hs_mono, hs_in, hs_mesh⟩ :=
-    exists_monotone_partition_mesh_lt hab hδ'_pos
-  have hs_avoid : ∀ j ≤ N, γ (s j) - w ≠ 0 := fun j hj ↦
-    sub_ne_zero.mpr (h_avoid (s j) (hs_in j hj))
-  have hs_le : ∀ j, s j ≤ s (j + 1) := fun j ↦ hs_mono (Nat.le_succ _)
-  have h_slit : ∀ j, j < N → ∀ t ∈ Icc (s j) (s (j + 1)),
-      (γ t - w) / (γ (s j) - w) ∈ Complex.slitPlane := by
-    intro j hj t ht
-    rw [← segRatio_eq_div_of_mem_Icc ht]
-    exact segRatio_mem_slitPlane hρ_pos h_dist_lb h_unif
-      (hs_in j hj.le) (hs_in (j + 1) hj) (hs_le j) (hs_mesh j) t
-  refine ⟨N, s, hN_pos, hs_zero, hs_N, hs_mono, hs_in, hs_avoid, h_slit, ?_, ?_⟩
-  -- Continuity of θ
-  · refine ContinuousOn.add continuousOn_const ?_
-    refine continuousOn_finsetSum _ ?_
-    intro j hj
-    refine continuousOn_im_log_segRatio hγ hρ_pos h_dist_lb h_unif
-      (hs_in j (Finset.mem_range.mp hj).le) (hs_in (j + 1) (Finset.mem_range.mp hj))
-      (hs_le j) (hs_mesh j)
-  -- Lift property
-  · exact fun t ht => by
-      simpa [hs_zero] using polar_form_of_partition hs_mono (fun j hj ↦ hs_avoid j hj.le)
-        (by rw [hs_zero]; exact ht.1) (by rw [hs_N]; exact ht.2)
+  obtain ⟨δ, hδ, ρ, hρ, hd, hu⟩ := exists_uniform_modulus_avoiding hab hγ h_avoid
+  obtain ⟨N, s, hN, h0, hNb, hm, hi, hmesh⟩ := exists_monotone_partition_mesh_lt hab hδ
+  have ha : ∀ j ≤ N, γ (s j) - w ≠ 0 := fun j hj ↦ sub_ne_zero.2 (h_avoid _ (hi j hj))
+  refine ⟨N, s, hN, h0, hNb, hm, hi, ha, fun j hj t ht ↦ ?_, ?_, fun t ht ↦ ?_⟩
+  · exact (segRatio_eq_div_of_mem_Icc ht) ▸ segRatio_mem_slitPlane hρ hd hu (hi j hj.le)
+      (hi _ hj) (hm j.le_succ) (hmesh j) t
+  · exact continuousOn_const.add (continuousOn_finsetSum _ fun j hj ↦
+      let hj := Finset.mem_range.mp hj
+      continuousOn_im_log_segRatio hγ hρ hd hu (hi j hj.le) (hi _ hj) (hm j.le_succ) (hmesh j))
+  · simpa [h0] using polar_form_of_partition hm (fun j hj ↦ ha j hj.le) (h0 ▸ ht.1) (hNb ▸ ht.2)
 
 end Complex.Contour
 
