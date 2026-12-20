@@ -299,35 +299,22 @@ theorem le_abs_mul_of_mem_roots_schurSzegoComp {D : ℕ} {f g : ℝ[X]} {u a : �
     rintro rfl
     rw [IsRoot.def, ← coeff_zero_eq_eval_zero, coeff_zero_schurSzegoComp] at hxroot
     exact mul_ne_zero hf0 hg0 hxroot
-  have hfn : f.coeff D ≠ 0 := hfdeg ▸ leadingCoeff_ne_zero.mpr hfne
-  have hgn : g.coeff D ≠ 0 := hgdeg ▸ leadingCoeff_ne_zero.mpr hgne
-  have hrf : (reflect D f).natDegree = D :=
-    DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hfdeg.le hf0
-  have hrg : (reflect D g).natDegree = D :=
-    DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hgdeg.le hg0
-  have hrf0 : reflect D f ≠ 0 := fun h => by simp [h] at hrf; simp_all
-  have hrg0 : (reflect D g).coeff 0 ≠ 0 := by
-    rw [coeff_reflect, revAt_zero]
-    exact hgdeg ▸ hgn
-  have hroot : (reflect D (schurSzegoComp D f g)).IsRoot x⁻¹ :=
-    (DegreeDropReversal.isRoot_reflect_inv_iff hxne (natDegree_schurSzegoComp_le D f g)).2 hxroot
-  rw [reflect_schurSzegoComp] at hroot
-  have hS' : schurSzegoComp D (reflect D f) (reflect D g) ≠ 0 := fun h => by
-    have hc := congrArg (fun q => q.coeff D) h
-    simp only [coeff_schurSzegoComp_of_le le_rfl, Nat.choose_self, Nat.cast_one, div_one,
-      coeff_reflect, revAt_le le_rfl, Nat.sub_self, coeff_zero] at hc
-    exact mul_ne_zero hf0 hg0 hc
+  have hroot : x⁻¹ ∈ (schurSzegoComp D (reflect D f) (reflect D g)).roots := by
+    rw [← reflect_schurSzegoComp, mem_roots (reflect_eq_zero_iff.not.2 hS)]
+    exact (DegreeDropReversal.isRoot_reflect_inv_iff hxne
+      (natDegree_schurSzegoComp_le D f g)).2 hxroot
   have key := abs_le_mul_of_mem_roots_schurSzegoComp (inv_nonneg.2 hu.le) (inv_nonneg.2 ha.le)
-    hrf0 (hfs.reflect hfdeg.le) (hgs.reflect hgdeg.le) hrf hrg hrg0
+    (reflect_eq_zero_iff.not.2 hfne) (hfs.reflect hfdeg.le) (hgs.reflect hgdeg.le)
+    (DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hfdeg.le hf0)
+    (DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hgdeg.le hg0)
+    (by rw [coeff_reflect, revAt_zero, ← hgdeg]; exact leadingCoeff_ne_zero.2 hgne)
     (fun r hr => by
-      obtain ⟨s, hs, hs0, rfl⟩ := mem_roots_reflect_iff hfne hfs hfdeg hr
-      rw [abs_inv]
-      exact inv_anti₀ hu (hf s hs))
+      obtain ⟨s, hs, -, rfl⟩ := mem_roots_reflect_iff hfne hfs hfdeg hr
+      exact (abs_inv s).trans_le (inv_anti₀ hu (hf s hs)))
     (fun r hr => by
-      obtain ⟨s, hs, hs0, rfl⟩ := mem_roots_reflect_iff hgne hgs hgdeg hr
-      rw [abs_inv]
-      exact inv_anti₀ ha (hg s hs))
-    ((mem_roots hS').2 hroot)
+      obtain ⟨s, hs, -, rfl⟩ := mem_roots_reflect_iff hgne hgs hgdeg hr
+      exact (abs_inv s).trans_le (inv_anti₀ ha (hg s hs)))
+    hroot
   rwa [abs_inv, ← mul_inv, inv_le_inv₀ (abs_pos.2 hxne) (by positivity)] at key
 
 /-- The composition of two nonzero polynomials of exact degree `D` is nonzero: its coefficient

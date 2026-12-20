@@ -65,41 +65,26 @@ theorem isDiscreteMultiplierSequence_of_isLaguerrePolyaTypeI {f : ℂ → ℂ}
   intro T hT p hp hpnn
   set N := p.natDegree with hN
   choose Tk hTk using fun k => exists_linearMap_descPochhammer (fun i : ℕ => (φ k).eval (i : ℝ))
-  have hclass : ∀ k, (Tk k p).MeshGE 1 ∧ HasOnlyNonnegRoots (Tk k p) := by
-    intro k
+  have hclass : ∀ k, (Tk k p).MeshGE 1 ∧ HasOnlyNonnegRoots (Tk k p) := fun k => by
     by_cases h0 : φ k = 0
     · have : Tk k p = 0 := by
-        rw [apply_eq_sum_of_natDegree_le (hTk k) (le_refl N)]
-        simp [h0]
+        rw [apply_eq_sum_of_natDegree_le (hTk k) (le_refl N)]; simp [h0]
       rw [this]
       exact ⟨Polynomial.MeshGE.of_natDegree_le_one (by simp) (by simp) zero_le_one, Or.inl rfl⟩
-    · have hpf := hφ k
-      exact isDiscreteMultiplierSequence_eval h0 hpf.splits hpf.2.2 _ (hTk k) p
-        hp hpnn
-  have hdeg : ∀ k, (Tk k p).natDegree ≤ N := by
-    intro k
+    · exact isDiscreteMultiplierSequence_eval h0 (hφ k).splits (hφ k).2.2 _ (hTk k) p hp hpnn
+  have hdeg : ∀ k, (Tk k p).natDegree ≤ N := fun k => by
     rw [apply_eq_sum_of_natDegree_le (hTk k) (le_refl N)]
-    refine natDegree_sum_le_of_forall_le _ _ fun j hj => ?_
-    refine (natDegree_smul_le _ _).trans ?_
+    refine natDegree_sum_le_of_forall_le _ _ fun j hj => (natDegree_smul_le _ _).trans ?_
     rw [descPochhammer_natDegree]
-    exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-  have hval : ∀ j : ℕ, Tendsto (fun k => (φ k).eval (j : ℝ)) atTop (𝓝 (f j).re) := by
-    intro j
-    have h1 := (hlim.tendstoLocallyUniformlyOn (s := Set.univ)).tendsto_at (Set.mem_univ (j : ℂ))
-    have h2 : ∀ k, (((φ k).map Complex.ofRealHom).eval (j : ℂ)) = (((φ k).eval (j : ℝ) : ℝ) : ℂ)
-      := fun k => by
-      simp
-    simp only [h2] at h1
-    have h3 := (Complex.continuous_re.tendsto _).comp h1
-    simpa [Function.comp_def] using h3
-  have hcoeff : ∀ i, Tendsto (fun k => (Tk k p).coeff i) atTop (𝓝 ((T p).coeff i)) := by
-    intro i
+    exact Finset.mem_range_succ_iff.1 hj
+  have hval : ∀ j : ℕ, Tendsto (fun k => (φ k).eval (j : ℝ)) atTop (𝓝 (f j).re) := fun j => by
+    simpa [Function.comp_def] using (Complex.continuous_re.tendsto _).comp
+      ((hlim.tendstoLocallyUniformlyOn (s := Set.univ)).tendsto_at (Set.mem_univ (j : ℂ)))
+  have hcoeff : ∀ i, Tendsto (fun k => (Tk k p).coeff i) atTop (𝓝 ((T p).coeff i)) := fun i => by
     rw [apply_eq_sum_of_natDegree_le hT (le_refl N)]
     simp only [apply_eq_sum_of_natDegree_le (hTk _) (le_refl N), finsetSum_coeff,
-      AddMonoidAlgebra.coeff_smul_apply,
-      smul_eq_mul]
-    refine tendsto_finsetSum _ fun j _ => ?_
-    exact ((hval j).mul_const _).mul_const _
+      AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
+    exact tendsto_finsetSum _ fun j _ => ((hval j).mul_const _).mul_const _
   exact ⟨Polynomial.MeshGE.of_tendsto_coeff one_pos (fun k => (hclass k).1) hdeg hcoeff,
     HasOnlyNonnegRoots.of_tendsto_coeff (fun k => (hclass k).2) hdeg hcoeff⟩
 

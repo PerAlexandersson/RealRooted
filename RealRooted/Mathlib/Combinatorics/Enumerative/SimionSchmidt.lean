@@ -455,7 +455,7 @@ private lemma split_sorted (s A B : List ℕ) (hs : s.Pairwise (· < ·)) (hp : 
   rw [← hlen, List.take_left, List.drop_left]
   exact ⟨pB, pA⟩
 
-private lemma key132 (m : ℕ) (s : List ℕ) (hs : s.Pairwise (· < ·)) (hm : ∀ x ∈ s, x < m)
+private theorem key132 (m : ℕ) (s : List ℕ) (hs : s.Pairwise (· < ·)) (hm : ∀ x ∈ s, x < m)
     (l : List ℕ) :
     (l ~ m :: s ∧ LAvoids R132 l) ↔ ∃ j ∈ Finset.range (s.length + 1), ∃ A B : List ℕ,
       (A ~ s.drop j ∧ LAvoids R132 A) ∧ (B ~ s.take j ∧ LAvoids R132 B) ∧
@@ -466,38 +466,25 @@ private lemma key132 (m : ℕ) (s : List ℕ) (hs : s.Pairwise (· < ·)) (hm : 
     have hnd : (A ++ m :: B).Nodup :=
       hp.nodup_iff.mpr (List.nodup_cons.mpr ⟨fun h => lt_irrefl _ (hm m h), hs.imp ne_of_lt⟩)
     have hAB : A ++ B ~ s := (List.perm_cons m).mp (List.perm_middle.symm.trans hp)
-    have hBA : ∀ b ∈ B, ∀ a ∈ A, b < a := by
-      intro b hb a ha
+    have hBA : ∀ b ∈ B, ∀ a ∈ A, b < a := fun b hb a ha => by
       by_contra hlt
-      push Not at hlt
-      have hne : a ≠ b := by
-        rintro rfl
-        rw [List.nodup_append] at hnd
-        exact hnd.2.2 a ha a (List.mem_cons_of_mem _ hb) rfl
-      have hbm : b < m := hm b (hAB.subset (List.mem_append_right _ hb))
-      have hsub : [a, m, b] <+ A ++ m :: B := by
-        have := (List.singleton_sublist.mpr ha).append
-          ((List.singleton_sublist.mpr hb).cons_cons m)
-        simpa using this
-      exact hav a m b hsub ⟨lt_of_le_of_ne hlt hne, hbm⟩
+      refine hav a m b ?_ ⟨lt_of_le_of_ne (not_lt.1 hlt)
+        ((List.nodup_append.1 hnd).2.2 a ha b (List.mem_cons_of_mem _ hb)),
+        hm b (hAB.subset (List.mem_append_right _ hb))⟩
+      simpa using (List.singleton_sublist.2 ha).append ((List.singleton_sublist.2 hb).cons_cons m)
     obtain ⟨h1, h2⟩ := split_sorted s A B hs (List.perm_append_comm.trans hAB) hBA
-    refine ⟨B.length, ?_, A, B, ⟨h2.symm, hav.mono (List.sublist_append_left _ _)⟩,
-      ⟨h1.symm, hav.mono ((List.sublist_cons_self m B).trans (List.sublist_append_right A _))⟩,
-      rfl⟩
-    have := hAB.length_eq
-    simp only [List.length_append] at this
-    simp only [Finset.mem_range]; lia
+    exact ⟨B.length,
+      Finset.mem_range_succ_iff.2 (hAB.length_eq ▸ (List.sublist_append_right A B).length_le),
+      A, B, ⟨h2.symm, hav.mono (List.sublist_append_left _ _)⟩,
+      ⟨h1.symm, hav.mono ((List.sublist_cons_self m B).trans (List.sublist_append_right A _))⟩, rfl⟩
   · rintro ⟨j, -, A, B, ⟨hA, avA⟩, ⟨hB, avB⟩, rfl⟩
-    have hs' : s = s.take j ++ s.drop j := (List.take_append_drop j s).symm
-    have hBA : ∀ x ∈ s.take j, ∀ y ∈ s.drop j, x < y := by
-      have := hs; rw [hs', List.pairwise_append] at this; exact this.2.2
-    refine ⟨?_, av132_append A B m avA avB
-      (fun a ha => hm a (List.mem_of_mem_drop (hA.subset ha)))
-      (fun b hb => hm b (List.mem_of_mem_take (hB.subset hb)))
-      (fun a ha b hb => hBA b (hB.subset hb) a (hA.subset ha))⟩
-    refine List.perm_middle.trans ((List.perm_cons m).mpr ?_)
-    rw [hs']
-    exact List.perm_append_comm.trans (hB.append hA)
+    have hBA := (List.pairwise_append.1
+      (by rwa [List.take_append_drop] : (s.take j ++ s.drop j).Pairwise (· < ·))).2.2
+    exact ⟨List.perm_middle.trans ((List.perm_cons m).2 (List.perm_append_comm.trans
+        ((hB.append hA).trans (.of_eq (List.take_append_drop j s))))),
+      av132_append A B m avA avB (fun a ha => hm a (List.mem_of_mem_drop (hA.subset ha)))
+        (fun b hb => hm b (List.mem_of_mem_take (hB.subset hb)))
+        (fun a ha b hb => hBA b (hB.subset hb) a (hA.subset ha))⟩
 
 private theorem count132 : ∀ n (L : List ℕ), L.Nodup → L.length = n →
     (perms (LAvoids R132) L).card = catalan n := by

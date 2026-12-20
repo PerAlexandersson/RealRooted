@@ -407,16 +407,11 @@ private theorem narayanaInterpolation_root_package {theta : ℝ}
         ¬ (narayanaInterpolation theta (n + 1)).IsRoot r := by
   cases n with
   | zero =>
-      have hstrict := strictInterl_narayanaInterpolation_succ htheta 0
-      have hno : ∀ r,
-          ¬ ((narayanaInterpolation theta 0).IsRoot r ∧
-            (narayanaInterpolation theta 1).IsRoot r) := by
-        simp [Polynomial.IsRoot.def]
-      have hsimple := hstrict.hasSimpleRoots_of_no_common_root hno
-      exact ⟨hsimple.1, hsimple.2, hstrict,
-        fun r hr hnext ↦ hno r ⟨hr, hnext⟩⟩
+      have hs := strictInterl_narayanaInterpolation_succ htheta 0
+      have h := hs.hasSimpleRoots_of_no_common_root (by simp [Polynomial.IsRoot.def])
+      exact ⟨h.1, h.2, hs, by simp [Polynomial.IsRoot.def]⟩
   | succ n =>
-      have hlift := GammaTransform.strictInterl_succ_of_no_common
+      obtain ⟨-, -, hl, hr, -, -, hs, hno⟩ := GammaTransform.strictInterl_succ_of_no_common
         (n := n + 2) (A := continuousNarayanaGamma theta (n + 1))
         (B := continuousNarayanaGamma theta (n + 2)) (by lia)
         (by rw [natDegree_continuousNarayanaGamma htheta]; lia)
@@ -428,18 +423,9 @@ private theorem narayanaInterpolation_root_package {theta : ℝ}
         (strictInterl_continuousNarayanaGamma_succ htheta (n + 1))
         (fun r hr ↦
           continuousNarayanaGamma_noCommonRoot_succ htheta (n + 1) r hr.1 hr.2)
-      have hsimple_left := hlift.2.2.1
-      have hsimple_right := hlift.2.2.2.1
-      have hstrict := hlift.2.2.2.2.2.2.1
-      have hno := hlift.2.2.2.2.2.2.2
       have hidx : n + 2 - 1 = n + 1 := by lia
-      rw [hidx, gammaTransform_continuousNarayanaGamma htheta] at hsimple_left
-      rw [gammaTransform_continuousNarayanaGamma htheta] at hsimple_right
-      rw [hidx, gammaTransform_continuousNarayanaGamma htheta,
-        gammaTransform_continuousNarayanaGamma htheta] at hstrict
-      rw [hidx, gammaTransform_continuousNarayanaGamma htheta,
-        gammaTransform_continuousNarayanaGamma htheta] at hno
-      simpa [Nat.add_assoc] using ⟨hsimple_left, hsimple_right, hstrict, hno⟩
+      simp only [hidx, gammaTransform_continuousNarayanaGamma htheta] at hl hr hs hno
+      exact ⟨hl, hr, hs, hno⟩
 
 /-- Every continuous Narayana interpolation polynomial has only simple roots. -/
 theorem narayanaInterpolation_hasSimpleRoots {theta : ℝ}

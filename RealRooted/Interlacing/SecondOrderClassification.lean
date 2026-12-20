@@ -653,36 +653,20 @@ private theorem iterateTDeriv_derivative_sub_ratio_interlaces {p g : ℝ[X]}
   let P := iterateTDeriv (-epsilon) g.natDegree p
   let G := iterateTDeriv (-epsilon) g.natDegree g
   have hPdeg : P.natDegree = p.natDegree := by simp [P]
-  have hGdeg : G.natDegree = g.natDegree := by simp [G]
   have hPlc : P.leadingCoeff = p.leadingCoeff := by simp [P]
   have hGlc : G.leadingCoeff = g.leadingCoeff := by simp [G]
   have hPpos : HasPosLeadingCoeff P := by simpa [HasPosLeadingCoeff, hPlc] using hp_pos
   have hGpos : HasPosLeadingCoeff G := by simpa [HasPosLeadingCoeff, hGlc] using hg_pos
-  have hPGdeg : G.natDegree = P.natDegree + 1 := by rw [hPdeg, hGdeg, hdeg]
-  have hpair : StrictInterl P G :=
-    hpg.iterateTDeriv_common (-epsilon) g.natDegree
-  have hsimple : HasSimpleRoots G :=
-    hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le
-      hepsilon hpg.2.1.1 hpg.2.1.2 (by rfl)
-  have hinter : Interl
-      (G.derivative - C (g.leadingCoeff / p.leadingCoeff) * P) G := by
-    simpa [hGlc, hPlc] using
-      derivative_sub_leadingCoeffRatio_interl_of_simple
-        hpair hPGdeg hPpos hGpos hsimple
-  have hdata :
-      (G.derivative - C (g.leadingCoeff / p.leadingCoeff) * P).natDegree =
-          P.natDegree ∧
-        (G.derivative - C (g.leadingCoeff / p.leadingCoeff) * P).leadingCoeff =
-          (P.natDegree : ℝ) * G.leadingCoeff := by
-    simpa [hGlc, hPlc] using
-      derivative_sub_leadingCoeffRatio_degree_leadingCoeff
-        hPGdeg hPpos hGpos (by simpa [hPdeg] using hpdeg)
-  have hleft0 : G.derivative - C (g.leadingCoeff / p.leadingCoeff) * P ≠ 0 := by
-    apply leadingCoeff_ne_zero.mp
-    rw [hdata.2]
-    exact mul_ne_zero (Nat.cast_ne_zero.mpr (by lia)) hGpos.ne'
-  exact (hinter.toStrictInterl_of_ne hleft0 hGpos.ne_zero).toInterlaces
-    (by rw [hdata.1, hGdeg, hdeg, hPdeg])
+  have hPG : G.natDegree = P.natDegree + 1 := by simp [P, G, hdeg]
+  have hdata := derivative_sub_leadingCoeffRatio_degree_leadingCoeff hPG hPpos hGpos
+    (hPdeg ▸ hpdeg)
+  rw [← hGlc, ← hPlc]
+  exact ((derivative_sub_leadingCoeffRatio_interl_of_simple
+    (hpg.iterateTDeriv_common (-epsilon) g.natDegree) hPG hPpos hGpos
+    (hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le hepsilon hpg.2.1.1 hpg.2.1.2
+      (by rfl))).toStrictInterl_of_ne
+    (ne_zero_of_natDegree_gt (hdata.1 ▸ (hPdeg ▸ hpdeg : 0 < P.natDegree)))
+    hGpos.ne_zero).toInterlaces (by rw [hdata.1]; exact hPG.symm)
 
 /-- In the constant-left case the derivative-minus-interlacer polynomial
 vanishes identically. -/

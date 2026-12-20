@@ -282,44 +282,12 @@ theorem narayanaTransform_coeff_sum_reflect
     p.sum (fun k a => a * (narayanaPolynomial m k).coeff j) =
       ∑ i ∈ Finset.range (n - j + 1),
         p.coeff (n - i) * narayanaTransformCoeff m (n - i) j := by
-  let f : ℕ → ℝ := fun k => p.coeff k * (narayanaPolynomial m k).coeff j
-  have hsum_range :
-      p.sum (fun k a => a * (narayanaPolynomial m k).coeff j) =
-        ∑ k ∈ Finset.range (n + 1), f k := by
-    rw [Polynomial.sum_over_range]
-    · exact Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hpdeg)) (by
-        intro k hk_big hk_small
-        have hkgt : p.natDegree < k := by
-          have hnot : ¬ k < p.natDegree + 1 := by simpa [Finset.mem_range] using hk_small
-          exact Nat.lt_of_not_ge (by
-            exact fun hk_le => hnot (Nat.lt_succ_iff.mpr hk_le))
-        simp [Polynomial.coeff_eq_zero_of_natDegree_lt hkgt])
-    · intro k
-      simp
-  have hlow : ∑ k ∈ Finset.range j, f k = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hkj : k < j := Finset.mem_range.mp hk
-    simp [f, coeff_narayanaPolynomial_of_lt hkj]
-  have htail :
-      ∑ k ∈ Finset.range (n + 1), f k =
-        ∑ k ∈ Finset.Ico j (n + 1), f k := by
-    have hsplit := Finset.sum_range_add_sum_Ico f (Nat.le_succ_of_le hj)
-    rw [hlow, zero_add] at hsplit
-    exact hsplit.symm
-  rw [hsum_range, htail, Finset.sum_Ico_eq_sum_range]
-  have hlen : n + 1 - j = n - j + 1 := by lia
-  rw [hlen]
-  rw [← Finset.sum_range_reflect
-    (fun i => p.coeff (j + i) * (narayanaPolynomial m (j + i)).coeff j)
-    (n - j + 1)]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi_le : i ≤ n - j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hindex : j + (n - j + 1 - 1 - i) = n - i := by lia
-  rw [hindex]
-  have hj_le : j ≤ n - i := by lia
-  rw [coeff_narayanaPolynomial_of_le hj_le]
+  rw [Polynomial.sum_over_range' _ (by simp) (n + 1) (by lia), ← Finset.sum_range_reflect]
+  simp only [Nat.add_sub_cancel]
+  refine (Finset.sum_subset (Finset.range_mono (by lia : n - j + 1 ≤ n + 1))
+    fun i hk hi => ?_).symm.trans (Finset.sum_congr rfl fun i hi => ?_)
+  · rw [coeff_narayanaPolynomial_of_lt (by simp at hk hi; lia), mul_zero]
+  · rw [coeff_narayanaPolynomial_of_le (by simp at hi; lia)]
 
 @[simp] theorem rectangularConvolutionCoeff_zero (m : ℕ) (f g : ℝ[X]) :
     rectangularConvolutionCoeff m 0 f g 0 = f.coeff 0 * g.coeff 0 := by

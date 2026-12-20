@@ -167,7 +167,7 @@ private theorem isLocalHomeomorph_interior {D : Set E} {P : Set F}
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F] in
 /-- Properness on the closed domain restricts to its interior when frontiers correspond. -/
-private lemma isProperMap_interior {D : Set E} {P : Set F}
+private theorem isProperMap_interior {D : Set E} {P : Set F}
     (hD_closed : IsClosed D) {H : E → F}
     (h1_cont : ContinuousOn H D) (h1_prop : IsProperMap (D.domRestrict H))
     (eB : frontier D ≃ₜ frontier P) (heB : ∀ x : frontier D, (eB x : F) = H x.1)
@@ -176,40 +176,22 @@ private lemma isProperMap_interior {D : Set E} {P : Set F}
   let hInt : interior D → interior P := fun x ↦ ⟨H x.1, hmaps_int x.2⟩
   have hInt_cont : Continuous hInt :=
     (h1_cont.mono interior_subset).domRestrict.subtype_mk _
-  have hD_split : D = interior D ∪ frontier D := by
-    rw [← closure_eq_interior_union_frontier, hD_closed.closure_eq]
-  have hint_disj_fr : Disjoint (interior P) (frontier P) := disjoint_interior_frontier
   refine isProperMap_iff_isCompact_preimage.mpr ⟨hInt_cont, fun K hK ↦ ?_⟩
-  have hKF : IsCompact (Subtype.val '' K) := hK.image continuous_subtype_val
-  have hD_comp : IsCompact ((D.domRestrict H) ⁻¹' (Subtype.val '' K)) :=
-    h1_prop.isCompact_preimage hKF
-  have hE_comp : IsCompact (Subtype.val '' ((D.domRestrict H) ⁻¹' (Subtype.val '' K))) :=
-    hD_comp.image continuous_subtype_val
+  have hE_comp := (h1_prop.isCompact_preimage (hK.image continuous_subtype_val)).image
+    continuous_subtype_val
   rw [IsEmbedding.subtypeVal.isCompact_iff]
-  have himg : (Subtype.val '' (hInt ⁻¹' K) : Set E) =
-      Subtype.val '' ((D.domRestrict H) ⁻¹' (Subtype.val '' K)) := by
-    ext u
-    simp only [mem_image, mem_preimage, Subtype.exists, Set.domRestrict_apply, hInt]
-    constructor
-    · rintro ⟨u', hu_int, hHuK, hu'⟩
-      subst hu'
-      exact ⟨u', interior_subset hu_int, ⟨H u', hmaps_int hu_int, hHuK, rfl⟩, rfl⟩
-    · rintro ⟨u', hu_D, ⟨y, hy_int, hyK, hyu⟩, hu'⟩
-      subst hu'
-      have hu_int : u' ∈ interior D := by
-        have hu_split : u' ∈ interior D ∪ frontier D := hD_split ▸ hu_D
-        rcases hu_split with hu_int | hu_fr
-        · exact hu_int
-        · exfalso
-          have hfr : H u' ∈ frontier P := by rw [← heB ⟨u', hu_fr⟩]; exact (eB ⟨u', hu_fr⟩).2
-          rw [← hyu] at hfr
-          exact hint_disj_fr.notMem_of_mem_left hy_int hfr
-      have hmemK : (⟨H u', hmaps_int hu_int⟩ : interior P) ∈ K := by
-        have hy_sub : (⟨H u', hmaps_int hu_int⟩ : interior P) = ⟨y, hy_int⟩ :=
-          Subtype.ext hyu.symm
-        rwa [hy_sub]
-      exact ⟨u', hu_int, hmemK, rfl⟩
-  rwa [himg]
+  convert hE_comp using 1
+  ext u
+  simp only [mem_image, mem_preimage, Subtype.exists, Set.domRestrict_apply]
+  constructor
+  · rintro ⟨u', hu_int, hHuK, rfl⟩
+    exact ⟨u', interior_subset hu_int, ⟨H u', hmaps_int hu_int, hHuK, rfl⟩, rfl⟩
+  · rintro ⟨u', hu_D, ⟨y, hy_int, hyK, rfl⟩, rfl⟩
+    by_cases hu_int : u' ∈ interior D
+    · exact ⟨u', hu_int, hyK, rfl⟩
+    · have hu_fr : u' ∈ frontier D := hD_closed.frontier_eq ▸ ⟨hu_D, hu_int⟩
+      exact (disjoint_interior_frontier.notMem_of_mem_left hy_int
+        (heB ⟨u', hu_fr⟩ ▸ (eB ⟨u', hu_fr⟩).2)).elim
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F] in

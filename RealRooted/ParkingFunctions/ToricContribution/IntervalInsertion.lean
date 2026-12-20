@@ -118,7 +118,7 @@ theorem insertionOperator_no_common_root
     (hsimple r hr)) hMr
 
 /-- Endpoint root-count parities trap the longer interlacing list in the open interval. -/
-private lemma list_mem_Ioo_of_interlaces_of_endpoint_parity
+private theorem list_mem_Ioo_of_interlaces_of_endpoint_parity
     {ss rs : List ℝ} (hint : ListInterlaces ss rs)
     (hlen : ss.length + 1 = rs.length)
     (hss_Ioo : ∀ s ∈ ss, s ∈ Set.Ioo (0 : ℝ) 1)
@@ -128,39 +128,22 @@ private lemma list_mem_Ioo_of_interlaces_of_endpoint_parity
       (rs.filter ((1 : ℝ) < ·)).length))
     (hone_not_mem : (1 : ℝ) ∉ rs) :
     ∀ r ∈ rs, r ∈ Set.Ioo (0 : ℝ) 1 := by
-  have hss_above_zero : (ss.filter ((0 : ℝ) < ·)).length = ss.length := by
-    rw [List.filter_eq_self.mpr fun s hs ↦ by simpa using (hss_Ioo s hs).1]
-  have hss_above_one : (ss.filter ((1 : ℝ) < ·)).length = 0 := by
+  have hss0 : (ss.filter ((0 : ℝ) < ·)).length = ss.length :=
+    List.length_filter_eq_length_iff.2 fun s hs ↦ by simpa using (hss_Ioo s hs).1
+  have hss1 : (ss.filter ((1 : ℝ) < ·)).length = 0 := by
     rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
     exact fun s hs ↦ by simpa using not_lt_of_ge (hss_Ioo s hs).2.le
-  have hrs_above_zero : (rs.filter ((0 : ℝ) < ·)).length = ss.length + 1 := by
-    have hlo := listInterlaces_filter_lt_le (x := (0 : ℝ)) hint hlen
-    have hhi := listInterlaces_filter_lt_le_succ (x := (0 : ℝ)) hint hlen
-    rw [hss_above_zero] at hlo hhi hodd_zero
-    grind
-  have hrs_above_one : (rs.filter ((1 : ℝ) < ·)).length = 0 := by
-    have hhi := listInterlaces_filter_lt_le_succ (x := (1 : ℝ)) hint hlen
-    rw [hss_above_one] at hhi heven_one
-    grind
-  have hrs_at_most_zero : (rs.filter (· ≤ (0 : ℝ))).length = 0 := by
-    have hpartition := filter_le_add_filter_lt_length (x := (0 : ℝ)) rs
-    rw [hrs_above_zero, hlen] at hpartition
-    lia
-  intro r hr
-  constructor
-  · by_contra hr0
-    have hrle : r ≤ 0 := not_lt.mp hr0
-    have hrfilter : r ∈ rs.filter (· ≤ (0 : ℝ)) :=
-      List.mem_filter.mpr ⟨hr, by simpa using hrle⟩
-    rw [List.length_eq_zero_iff.mp hrs_at_most_zero] at hrfilter
-    simp at hrfilter
-  · have hrle : r ≤ 1 := by
-      by_contra hr1
-      have hrfilter : r ∈ rs.filter ((1 : ℝ) < ·) :=
-        List.mem_filter.mpr ⟨hr, by simpa using lt_of_not_ge hr1⟩
-      rw [List.length_eq_zero_iff.mp hrs_above_one] at hrfilter
-      simp at hrfilter
-    exact lt_of_le_of_ne hrle fun hre ↦ hone_not_mem (hre ▸ hr)
+  have hlo := listInterlaces_filter_lt_le (x := (0 : ℝ)) hint hlen
+  have hhi := listInterlaces_filter_lt_le_succ (x := (0 : ℝ)) hint hlen
+  have hhi1 := listInterlaces_filter_lt_le_succ (x := (1 : ℝ)) hint hlen
+  rw [hss0] at hlo hhi hodd_zero
+  rw [hss1] at hhi1 heven_one
+  have h0 := List.length_filter_eq_length_iff.1
+    (show (rs.filter ((0 : ℝ) < ·)).length = rs.length by grind)
+  have h1 := List.filter_eq_nil_iff.1
+    (List.length_eq_zero_iff.1 (show (rs.filter ((1 : ℝ) < ·)).length = 0 by grind))
+  exact fun r hr ↦ ⟨by simpa using h0 r hr,
+    lt_of_le_of_ne (by simpa using h1 r hr) fun hre ↦ hone_not_mem (hre ▸ hr)⟩
 
 /-- Under the endpoint inequalities, the inserted outer roots also remain
 strictly inside the unit interval. -/
