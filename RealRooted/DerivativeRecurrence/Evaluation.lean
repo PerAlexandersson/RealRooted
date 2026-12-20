@@ -1,7 +1,6 @@
 module
 
 public import RealRooted.DerivativeRecurrence.RowDegree
-import RealRooted.Recurrence.Uniqueness
 
 /-!
 # Evaluation of differential recurrences
@@ -51,30 +50,16 @@ theorem eval_eq_of_differential_recurrence
         if t.2.1 = 0 then (t.2.2 n).eval xi * s (n + t.1) else 0).sum)
     (hbase : ∀ i < k, (P i).eval xi = s i) (n : ℕ) :
     (P n).eval xi = s n := by
-  let op : ℕ → (Fin k → ℝ) → ℝ := fun m x =>
-    (R m)⁻¹ * (terms.map fun t =>
-      if ht : t.1 < k then
-        if t.2.1 = 0 then (t.2.2 m).eval xi * x ⟨t.1, ht⟩ else 0
-      else 0).sum
-  refine sequence_eq_of_same_finite_recurrence (op := op) hbase ?_ ?_ n
-  · intro m
-    dsimp only [op]
-    apply mul_left_cancel₀ (hR m)
-    have heval := congrArg (Polynomial.eval xi) (hrec m)
-    rw [eval_mul, eval_C, LinRec.eval_rhs_eq_sum_zero_order (hzero m)] at heval
-    rw [heval, ← mul_assoc, mul_inv_cancel₀ (hR m), one_mul]
-    apply congrArg List.sum
-    apply List.map_congr_left
-    intro t ht
-    rw [dite_eq_left (hlag t ht)]
-  · intro m
-    dsimp only [op]
-    apply mul_left_cancel₀ (hR m)
-    rw [hscalar m, ← mul_assoc, mul_inv_cancel₀ (hR m), one_mul]
-    apply congrArg List.sum
-    apply List.map_congr_left
-    intro t ht
-    rw [dite_eq_left (hlag t ht)]
+  refine Nat.strong_induction_on n fun n ih => ?_
+  rcases lt_or_ge n k with h | h
+  · exact hbase n h
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + k := ⟨n - k, by lia⟩
+  apply mul_left_cancel₀ (hR m)
+  have heval := congrArg (Polynomial.eval xi) (hrec m)
+  rw [eval_mul, eval_C, LinRec.eval_rhs_eq_sum_zero_order (hzero m)] at heval
+  rw [heval, hscalar m]
+  refine congrArg List.sum (List.map_congr_left fun t ht => ?_)
+  rw [ih (m + t.1) (Nat.add_lt_add_left (hlag t ht) m)]
 
 /-- Under the evaluation theorem's hypotheses, a nonzero scalar value certifies that the
 corresponding polynomial row is nonzero. -/

@@ -258,35 +258,18 @@ theorem exists_one_sub_X_mul_signedTriangleFamily_diagonal_eq_C_mul_rPolynomial
       (1 - X) * signedTriangleFamily ((ε : ℝ) + 1 / 2)
           (jPolynomial m ε) d d =
         C k * rPolynomial m ε d := by
-  let sign : ℝ := (-1 : ℝ) ^ d
-  let rising : ℝ := realRisingFactorial ((ε : ℝ) + 1 / 2) d
-  let coefficient : ℝ := (d.factorial : ℝ) * jCoeff m ε d
-  let k : ℝ := sign * (rising * coefficient)
-  have hrising : 0 < rising := by
-    apply realRisingFactorial_pos
-    positivity
-  have hcoefficient : 0 < sign * coefficient := by
+  have hrising := realRisingFactorial_pos d (a := (ε : ℝ) + 1 / 2) (by positivity)
+  have hcoefficient : 0 < (-1 : ℝ) ^ d * ((d.factorial : ℝ) * jCoeff m ε d) := by
     have hderivative :=
       negOnePow_mul_iterate_derivative_jPolynomial_eval_zero_pos m ε d hm hd
     rwa [iterate_derivative_jPolynomial_eval_zero m ε d (by lia)] at hderivative
-  have hk : 0 < k := by
-    dsimp only [k]
-    linarith [mul_pos hrising hcoefficient]
-  have hcollapse :=
-    one_sub_X_mul_triangleFamily_diagonal_eq_C_mul_rPolynomial m ε d hm hd
-  refine ⟨k, hk, ?_⟩
-  rw [signedTriangleFamily]
-  calc
-    (1 - X) * (C sign *
-        triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) d d) =
-        C sign * ((1 - X) *
-          triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) d d) := by ring
-    _ = C sign *
-        (C (rising * coefficient) * rPolynomial m ε d) := by
-      simpa only [sign, rising, coefficient] using
-        congrArg (C sign * ·) hcollapse
-    _ = C k * rPolynomial m ε d := by
-      simp only [← mul_assoc, ← C_mul, k]
+  refine ⟨(-1) ^ d * (realRisingFactorial ((ε : ℝ) + 1 / 2) d *
+    ((d.factorial : ℝ) * jCoeff m ε d)), ?_, ?_⟩
+  · rw [mul_left_comm]
+    exact mul_pos hrising hcoefficient
+  · rw [signedTriangleFamily, mul_left_comm,
+      one_sub_X_mul_triangleFamily_diagonal_eq_C_mul_rPolynomial m ε d hm hd,
+      ← mul_assoc, ← C_mul]
 
 /-- The `i`th increasing root of the signed diagonal at offset `d`. -/
 noncomputable def signedDiagonalRoot

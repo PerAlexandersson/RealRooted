@@ -210,31 +210,19 @@ private theorem eventually_eq_hessenberg_branch {ι : Type*}
     (hu0 : u t₀ = z i t₀) (hroot : ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t) :
     ∀ᶠ t in 𝓝 t₀, u t = z i t := by
   classical
-  have hother : ∀ᶠ t in 𝓝 t₀, ∀ k ∈ s.erase i, u t ≠ z k t := by
-    rw [Filter.eventually_all_finset]
-    intro k hk
-    have hne : u t₀ ≠ z k t₀ := by
-      rw [hu0]
-      exact fun he => Finset.ne_of_mem_erase hk
-        (hinj t₀ (mem_ball_self hr) (Finset.mem_of_mem_erase hk) hi he.symm)
-    exact (hu.ne_iff_eventually_ne
-      (hza k (Finset.mem_of_mem_erase hk) t₀ (mem_ball_self hr)).continuousAt).mp hne
+  have hb0 : t₀ ∈ ball t₀ r := mem_ball_self hr
+  have hother : ∀ᶠ t in 𝓝 t₀, ∀ k ∈ s.erase i, u t ≠ z k t :=
+    (Filter.eventually_all_finset _).2 fun k hk =>
+      (hu.ne_iff_eventually_ne (hza k (Finset.mem_of_mem_erase hk) t₀ hb0).continuousAt).mp
+        (hu0.trans_ne fun he => Finset.ne_of_mem_erase hk
+          (hinj t₀ hb0 (Finset.mem_of_mem_erase hk) hi he.symm))
+  have ha : a ≠ 0 := fun h => by simpa [h, hQ] using congrArg (·.coeff 0) (hf t₀ hb0)
   filter_upwards [hroot, hother, ball_mem_nhds t₀ hr] with t ht ho hb
-  have he : (C a * Lagrange.nodal s (fun k => z k t)).eval (u t) = 0 := by
-    rw [← hf t hb]
-    simpa only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_X, sub_eq_zero] using ht
-  have ha : a ≠ 0 := by
-    intro ha
-    have hc := congrArg (fun p : ℂ[X] => p.coeff 0) (hf t₀ (mem_ball_self hr))
-    simp [ha, hQ] at hc
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, mul_eq_zero, ha, false_or,
-    Lagrange.nodal, Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X,
-    Finset.prod_eq_zero_iff, sub_eq_zero] at he
+  have he := congrArg (Polynomial.eval (u t)) (hf t hb)
+  simp only [eval_sub, eval_mul, eval_C, eval_X, ht, sub_self, zero_eq_mul, ha, false_or,
+    Lagrange.eval_nodal, Finset.prod_eq_zero_iff, sub_eq_zero] at he
   obtain ⟨k, hk, hek⟩ := he
-  by_cases hki : k = i
-  · simpa only [hki] using hek
-  · exact (ho k (Finset.mem_erase.mpr ⟨hki, hk⟩) hek).elim
+  exact (eq_or_ne k i).elim (· ▸ hek) fun h => absurd hek (ho k (Finset.mem_erase.2 ⟨h, hk⟩))
 
 /-- Near a simple-root parameter with a unique smallest inverse root, the characteristic
 polynomials normalized by any continuous branch through that root converge uniformly to the

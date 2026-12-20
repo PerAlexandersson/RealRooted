@@ -568,31 +568,17 @@ theorem extendOrientation_cutOfAcyclicOrientation {m : ℕ}
   apply Bool.eq_iff_iff.mpr
   refine Fin.lastCases ?_ (fun x ↦ ?_) u
   · refine Fin.lastCases ?_ (fun y ↦ ?_) v
-    · exact iff_of_false
-        ((P.extendOrientation (P.restrictInit Q.1)
-          (P.cutOfAcyclicOrientation Q)).not_directed_self _)
-        (Q.1.not_directed_self _)
-    · exact P.extendOrientation_directed_from_last
-        (P.restrictInit Q.1) (P.cutOfAcyclicOrientation Q) y |>.trans <| by
-          constructor
-          · rintro ⟨hyK, hynot⟩
-            have hadj := (P.mem_lastEarlierNeighbors_iff y).mp hyK
-            have hynot' : ¬Q.1.Directed y.castSucc (Fin.last m) := fun hylast ↦
-              hynot ((P.mem_cutOfAcyclicOrientation_lower Q y).2 hylast)
-            exact (Q.1.directed_of_adj_iff_not_directed_reverse
-              hadj.symm).2 hynot'
-          · intro hlasty
-            have hadj : P.graph.Adj y.castSucc (Fin.last m) :=
-              (Q.1.directed_adj hlasty).symm
-            refine ⟨(P.mem_lastEarlierNeighbors_iff y).mpr hadj, ?_⟩
-            exact fun hyLower ↦ (Q.1.directed_of_adj_iff_not_directed_reverse
-              hadj.symm).1 hlasty ((P.mem_cutOfAcyclicOrientation_lower Q y).1 hyLower)
+    · exact iff_of_false (Orientation.not_directed_self _ _) (Q.1.not_directed_self _)
+    · refine (P.extendOrientation_directed_from_last _ _ y).trans ?_
+      rw [P.mem_lastEarlierNeighbors_iff, P.mem_cutOfAcyclicOrientation_lower]
+      refine ⟨fun ⟨hK, hn⟩ => (Q.1.directed_of_adj_iff_not_directed_reverse hK.symm).2 hn,
+        fun h => ?_⟩
+      have hK := (Q.1.directed_adj h).symm
+      exact ⟨hK, (Q.1.directed_of_adj_iff_not_directed_reverse hK.symm).1 h⟩
   · refine Fin.lastCases ?_ (fun y ↦ ?_) v
-    · exact P.extendOrientation_directed_to_last
-        (P.restrictInit Q.1) (P.cutOfAcyclicOrientation Q) x |>.trans <|
-          P.mem_cutOfAcyclicOrientation_lower Q x
-    · exact P.extendOrientation_directed_prefix
-        (P.restrictInit Q.1) (P.cutOfAcyclicOrientation Q) x y
+    · exact (P.extendOrientation_directed_to_last _ _ x).trans
+        (P.mem_cutOfAcyclicOrientation_lower Q x)
+    · exact P.extendOrientation_directed_prefix _ _ x y
 
 /-- A prefix acyclic orientation together with one insertion cut. -/
 structure ExtensionData {m : ℕ}
