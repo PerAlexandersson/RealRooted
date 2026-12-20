@@ -294,32 +294,18 @@ lemma not_forall_compatible_succDegree_negativeRightFamily_splits :
       f.Splits →
       ∀ μ : ℝ, μ < 0 → (f + C μ * g).Splits := by
   intro hneg
-  have hcomp : Compatible (X + 1 : ℝ[X]) (((X + 2) * (X + 3)) : ℝ[X]) :=
-    Compatible.of_posComboRealRooted
-      xAddOne_xSq_add_fiveX_add_six_posComboRealRooted
-      xAddOne_isRealRooted
-      xSq_add_fiveX_add_six_isRealRooted
-  have hsplits :
-      ((X + 1 : ℝ[X]) + C (-1 : ℝ) * (((X + 2) * (X + 3)) : ℝ[X])).Splits :=
-    hneg hcomp
-      xAddOne_hasPosLeadingCoeff
-      xSq_add_fiveX_add_six_hasPosLeadingCoeff
-      hasNonnegCoeffs_X_add_one
-      xSq_add_fiveX_add_six_hasNonnegCoeffs
-      (by simp [xSq_add_fiveX_add_six_natDegree])
-      xAddOne_isRealRooted.2
-      (-1 : ℝ) (by norm_num)
-  have hp_eq :
-      ((X + 1 : ℝ[X]) + C (-1 : ℝ) * (((X + 2) * (X + 3)) : ℝ[X])) =
-        C (-1 : ℝ) * X ^ 2 + C (-4 : ℝ) * X + C (-5 : ℝ) := by
+  have hsplits := hneg (Compatible.of_posComboRealRooted
+      xAddOne_xSq_add_fiveX_add_six_posComboRealRooted xAddOne_isRealRooted
+      xSq_add_fiveX_add_six_isRealRooted) xAddOne_hasPosLeadingCoeff
+    xSq_add_fiveX_add_six_hasPosLeadingCoeff hasNonnegCoeffs_X_add_one
+    xSq_add_fiveX_add_six_hasNonnegCoeffs (by simp [xSq_add_fiveX_add_six_natDegree])
+    xAddOne_isRealRooted.2 (-1 : ℝ) (by norm_num)
+  rw [show ((X + 1 : ℝ[X]) + C (-1 : ℝ) * (((X + 2) * (X + 3)) : ℝ[X])) =
+      C (-1 : ℝ) * X ^ 2 + C (-4 : ℝ) * X + C (-5 : ℝ) by
     norm_num only [map_add, map_one, map_ofNat, map_neg]
-    ring
-  have hdeg :
-      ((X + 1 : ℝ[X]) + C (-1 : ℝ) * (((X + 2) * (X + 3)) : ℝ[X])).natDegree = 2 := by
-    rw [hp_eq]
-    exact Polynomial.natDegree_quadratic (by norm_num : (-1 : ℝ) ≠ 0)
-  have hdisc := quadratic_disc_coeff_le_of_splits_natDegree_two hdeg hsplits
-  rw [hp_eq] at hdisc
+    ring] at hsplits
+  have hdisc := quadratic_disc_coeff_le_of_splits_natDegree_two
+    (Polynomial.natDegree_quadratic (by norm_num : (-1 : ℝ) ≠ 0)) hsplits
   norm_num [coeff_X, pow_two] at hdisc
 
 /-- Compatible successor-degree pairs need not have all real combinations

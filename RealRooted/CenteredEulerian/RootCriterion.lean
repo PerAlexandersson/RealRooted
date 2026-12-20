@@ -151,40 +151,28 @@ private lemma exists_ne_zero_parity_normalized_pC {N : ℕ} {c : ℂ}
 theorem root_bound_of_columnBound (hcol : ColumnBound) {n : ℕ} (hn : 2 ≤ n) {c : ℂ}
     (hc : pC n c = 0) : Complex.normSq c < 13 / 3 := by
   by_cases hc1 : c ^ 2 - 1 = 0
-  · have : c ^ 2 = 1 := by linear_combination hc1
-    have h2 : Complex.normSq c ^ 2 = 1 := by rw [← map_pow, this, map_one]
-    have h3 : Complex.normSq c = 1 := by
-      have h0 := Complex.normSq_nonneg c
-      nlinarith
-    rw [h3]; norm_num
+  · have h2 : Complex.normSq c ^ 2 = 1 := by
+      rw [← map_pow, show c ^ 2 = 1 by linear_combination hc1, map_one]
+    nlinarith [Complex.normSq_nonneg c]
   by_cases hc0 : c = 0
   · rw [hc0, map_zero]; norm_num
   obtain ⟨N, rfl⟩ : ∃ N, n = N + 2 := ⟨n - 2, by lia⟩
   set v : ℕ → ℂ := fun j => pC (j + 2) c / (c ^ 2 - 1) with hv
   set v' : ℕ → ℂ := fun j => if (Even j ↔ Even N) then v j else 0 with hv'
-  have hvN : v N = 0 := by rw [hv]; simp only; rw [hc, zero_div]
-  have hrel : ∀ i, c ^ 2 * v i = ∑ j ∈ Finset.range (i + 3), (rMat i j : ℂ) * v j := by
-    intro i
-    simp only [hv]
-    rw [mul_div_assoc', pC_rel, Finset.sum_div]
-    apply Finset.sum_congr rfl; intro j _; ring
-  have hrel' : ∀ i, i < N →
-      c ^ 2 * v' i = ∑ j ∈ Finset.range N, (rMat i j : ℂ) * v' j := by
-    exact parity_restriction_relation v v' (fun j => by rw [hv']) hvN hrel
-  have hex : ∃ j ∈ Finset.range N, v' j ≠ 0 := by
-    simpa only [hv', hv] using exists_ne_zero_parity_normalized_pC hc1 hc0 hc
+  have hrel : ∀ i, c ^ 2 * v i = ∑ j ∈ Finset.range (i + 3), (rMat i j : ℂ) * v j := fun i => by
+    simp only [hv, mul_div_assoc', pC_rel, Finset.sum_div]
   have hbound := Matrix.norm_lt_of_weighted_column_sum_lt
     (fun i j : Fin N => (rMat i j : ℂ)) (fun i : Fin N => columnWeight i)
     (fun i => columnWeight_pos i) (13 / 3)
     (fun j => by
-      rw [Fin.sum_univ_eq_sum_range
-        (fun i => columnWeight i * ‖(rMat i j : ℂ)‖) N]
+      rw [Fin.sum_univ_eq_sum_range (fun i => columnWeight i * ‖(rMat i j : ℂ)‖) N]
       simpa only [Complex.norm_real, Real.norm_eq_abs] using hcol N j)
     (c ^ 2) (fun j : Fin N => v' j)
-    (by obtain ⟨j, hj, hj0⟩ := hex; exact ⟨⟨j, Finset.mem_range.mp hj⟩, hj0⟩)
+    (by obtain ⟨j, hj, hj0⟩ := exists_ne_zero_parity_normalized_pC hc1 hc0 hc
+        exact ⟨⟨j, Finset.mem_range.mp hj⟩, hj0⟩)
     (fun i => by
       rw [Fin.sum_univ_eq_sum_range (fun j => (rMat i j : ℂ) * v' j) N]
-      exact hrel' i i.isLt)
+      exact parity_restriction_relation v v' (fun j => rfl) (by simp [hv, hc]) hrel i i.isLt)
   simpa only [norm_pow, Complex.normSq_eq_norm_sq] using hbound
 
 end RealRooted.CenteredEulerian

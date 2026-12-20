@@ -35,36 +35,19 @@ theorem orderNumeratorStep_isPF_strict
     IsPFPolynomial (orderNumeratorStep c D p) := by
   let a := (D : ℝ) + 1 - c
   have hp0 : p ≠ 0 := fun h => hpzero (by simp [h])
-  have hcore : StrictInterl (C a * p + (1 - X) * p.derivative) p := by
-    apply strictInterl_affine_derivative_of_nonnegCoeffs
-    · exact (hp.ne_zero_and_splits hp0).2
-    · simpa [hpdeg] using hm
-    · exact hp.hasNonnegCoeffs
-    · simpa [a, hpdeg] using hbound
+  have hcore : StrictInterl (C a * p + (1 - X) * p.derivative) p :=
+    strictInterl_affine_derivative_of_nonnegCoeffs (hp.ne_zero_and_splits hp0).2
+      (by simpa [hpdeg] using hm) hp.hasNonnegCoeffs (by simpa [a, hpdeg] using hbound)
   have hcoreNN : HasNonnegCoeffs (C a * p + (1 - X) * p.derivative) := by
-    have hscalar : HasNonnegCoeffs (C (a - m) * p) := by
-      intro k
-      rw [coeff_C_mul]
-      exact mul_nonneg (by linarith) (hp.hasNonnegCoeffs k)
-    have hsum := hscalar.add
-      (hp.hasNonnegCoeffs.polarTheta hpdeg.le |>.add hp.hasNonnegCoeffs.derivative)
-    have heq : C (a - m) * p + (polarTheta m p + p.derivative) =
-        C a * p + (1 - X) * p.derivative := by
-      simp [polarTheta, theta]
-      ring
-    rwa [heq] at hsum
-  have hshift : StrictInterl p (X * (C a * p + (1 - X) * p.derivative)) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hcore hcoreNN hp.hasNonnegCoeffs
-  have hsplits : (orderNumeratorStep c D p).Splits := by
-    have hcombo := allComboRealRooted_of_strictInterl hshift c 1
-    simpa [orderNumeratorStep, a] using hcombo
-  have hnn : HasNonnegCoeffs (orderNumeratorStep c D p) := by
-    apply HasNonnegCoeffs.add
-    · intro k
-      rw [coeff_C_mul]
-      exact mul_nonneg hc.le (hp.hasNonnegCoeffs k)
-    · exact hcoreNN.X_mul
-  exact IsPFPolynomial.of_realRooted_nonneg hnn hsplits
+    have hsum := (hasNonnegCoeffs_C_mul (a := a - m) (by linarith) hp.hasNonnegCoeffs).add
+      ((hp.hasNonnegCoeffs.polarTheta hpdeg.le).add hp.hasNonnegCoeffs.derivative)
+    convert hsum using 1
+    simp [polarTheta, theta]
+    ring
+  exact IsPFPolynomial.of_realRooted_nonneg
+    ((hasNonnegCoeffs_C_mul hc.le hp.hasNonnegCoeffs).add hcoreNN.X_mul)
+    (by simpa [orderNumeratorStep, a] using allComboRealRooted_of_strictInterl
+          (strictInterl_mul_X_of_strictInterl_of_nonneg hcore hcoreNN hp.hasNonnegCoeffs) c 1)
 
 /-- At the tight degree boundary, the order-numerator step still preserves
 Pólya-frequency polynomials, but needs the polar-pencil argument. -/

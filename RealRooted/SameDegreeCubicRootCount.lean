@@ -129,33 +129,19 @@ theorem sameDegree_cubic_rootCount_le_two
       ((f.roots.filter (· ≤ x)).card : ℤ) - (g.roots.filter (· ≤ x)).card ≤ 2 ∧
       ((g.roots.filter (· ≤ x)).card : ℤ) - (f.roots.filter (· ≤ x)).card ≤ 2 := by
   intro x
-  obtain ⟨a, b, c, hab, hbc, hfroots, _⟩ :=
-    exists_roots_triple_of_splits_natDegree_three hf hfdeg
-  obtain ⟨p, q, r, hpq, hqr, hgroots, _⟩ :=
-    exists_roots_triple_of_splits_natDegree_three hg hgdeg
-  have hfmem : ∀ s ∈ f.roots, s = a ∨ s = b ∨ s = c := by
-    intro s hs
-    rw [hfroots] at hs
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hs
-    grind
-  have hgmem : ∀ s ∈ g.roots, s = p ∨ s = q ∨ s = r := by
-    intro s hs
-    rw [hgroots] at hs
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hs
-    grind
-  have hno1 : ¬ (c ≤ x ∧ x < p) := by
-    rintro ⟨hcx, hxp⟩
-    exact not_posComboRealRooted_cubic_separated (f := g) (g := f)
-      hg_pos hf_pos hg hf hgdeg hfdeg hpc.comm x p hxp
-      (fun s hs ↦ by grind)
-      (fun s hs ↦ by grind)
-  have hno2 : ¬ (r ≤ x ∧ x < a) := by
-    rintro ⟨hrx, hxa⟩
-    exact not_posComboRealRooted_cubic_separated (f := f) (g := g)
-      hf_pos hg_pos hf hg hfdeg hgdeg hpc x a hxa
-      (fun s hs ↦ by grind)
-      (fun s hs ↦ by grind)
-  rw [hfroots, hgroots, card_filter_le_triple, card_filter_le_triple]
+  obtain ⟨a, b, c, hab, hbc, hfr, -⟩ := exists_roots_triple_of_splits_natDegree_three hf hfdeg
+  obtain ⟨p, q, r, hpq, hqr, hgr, -⟩ := exists_roots_triple_of_splits_natDegree_three hg hgdeg
+  have hfmem : ∀ s ∈ f.roots, s = a ∨ s = b ∨ s = c := fun s hs => by simpa [hfr] using hs
+  have hgmem : ∀ s ∈ g.roots, s = p ∨ s = q ∨ s = r := fun s hs => by simpa [hgr] using hs
+  have hno1 : ¬ (c ≤ x ∧ x < p) := fun ⟨hcx, hxp⟩ =>
+    not_posComboRealRooted_cubic_separated (f := g) (g := f) hg_pos hf_pos hg hf hgdeg hfdeg
+      hpc.comm x p hxp (fun s hs ↦ by grind)
+      fun s hs ↦ by grind
+  have hno2 : ¬ (r ≤ x ∧ x < a) := fun ⟨hrx, hxa⟩ =>
+    not_posComboRealRooted_cubic_separated (f := f) (g := g) hf_pos hg_pos hf hg hfdeg hgdeg
+      hpc x a hxa (fun s hs ↦ by grind)
+      fun s hs ↦ by grind
+  rw [hfr, hgr, card_filter_le_triple, card_filter_le_triple]
   grind
 
 end RealRooted

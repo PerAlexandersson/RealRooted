@@ -394,33 +394,17 @@ theorem rootwiseLE_map_rootPolynomial_of_forall₂
   | nil => exact RootwiseLE.refl _
   | cons hxy htail ih =>
       rename_i x y xs ys
-      let s : Multiset ℝ := (xs : Multiset ℝ) + fixed
-      have hdegx : (rootPolynomial (x ::ₘ s)).natDegree = d := by
+      have hdeg (z : ℝ) :
+          (rootPolynomial (z ::ₘ ((xs : Multiset ℝ) + fixed))).natDegree = d := by
         rw [natDegree_rootPolynomial]
-        simpa [s, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
-      have hdegy : (rootPolynomial (y ::ₘ s)).natDegree = d := by
-        rw [natDegree_rootPolynomial]
-        simpa [s, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
-      have hTstrictInterl := hT.2 hdegx hdegy (strictInterl_rootPolynomial_cons_move s hxy)
-      have hstep :
-          RootwiseLE (T (rootPolynomial (x ::ₘ s)))
-            (T (rootPolynomial (y ::ₘ s))) :=
-        RootwiseLE.of_strictInterl_sameDegree hTstrictInterl
-          ((hT.1 hdegx).trans (hT.1 hdegy).symm)
-      have htotal' : xs.length + (y ::ₘ fixed).card = d := by
         simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
-      have hrec := ih (fixed := y ::ₘ fixed) htotal'
-      have hx : (↑(x :: xs) : Multiset ℝ) + fixed = x ::ₘ s := by
-        change (x ::ₘ (↑xs : Multiset ℝ)) + fixed =
-          x ::ₘ ((↑xs : Multiset ℝ) + fixed)
-        exact Multiset.cons_add x (↑xs : Multiset ℝ) fixed
-      have hy : (↑(y :: ys) : Multiset ℝ) + fixed =
-          (↑ys : Multiset ℝ) + (y ::ₘ fixed) := by
-        change (y ::ₘ (↑ys : Multiset ℝ)) + fixed =
-          (↑ys : Multiset ℝ) + (y ::ₘ fixed)
-        rw [Multiset.cons_add, Multiset.add_cons]
-      rw [hx, hy]
-      exact hstep.trans (by simpa [s, add_comm, add_left_comm, add_assoc] using hrec)
+      have hrec := ih (fixed := y ::ₘ fixed)
+        (by simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal)
+      rw [Multiset.add_cons, Multiset.add_cons] at hrec
+      rw [← Multiset.cons_coe, ← Multiset.cons_coe, Multiset.cons_add, Multiset.cons_add]
+      exact (RootwiseLE.of_strictInterl_sameDegree
+        (hT.2 (hdeg x) (hdeg y) (strictInterl_rootPolynomial_cons_move _ hxy))
+        ((hT.1 (hdeg x)).trans (hT.1 (hdeg y)).symm)).trans hrec
 
 /-- Replace the first `ell` roots by a common upper guard. -/
 private def raiseSmallest : List ℝ → ℕ → ℝ → Multiset ℝ

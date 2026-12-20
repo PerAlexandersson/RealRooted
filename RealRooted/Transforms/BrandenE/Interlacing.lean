@@ -307,38 +307,15 @@ private theorem rootMove_chain_middle_indices
     (hmiddle_head : middle.head? = some xs) (hmiddle_last : middle.getLast? = some ys) :
     let ms := (left ++ middle) ++ right
     ∃ i j, i ≤ j ∧ j ≤ ms.length - 1 ∧ ms.getD i 0 = xs ∧ ms.getD j 0 = ys := by
-  let ms := (left ++ middle) ++ right
-  let i := left.length
-  let j := left.length + middle.length - 1
   have hm : 1 ≤ middle.length := List.length_pos_of_ne_nil hmiddle0
   have hr : 1 ≤ right.length := List.length_pos_of_ne_nil hright0
-  refine ⟨i, j, ?_, ?_, ?_, ?_⟩
-  · dsimp [i, j]
-    lia
-  · dsimp [j, ms]
-    simp only [List.length_append]
-    lia
-  · have hi_outer : i < (left ++ middle).length := by
-      dsimp [i]
-      simp only [List.length_append]
-      lia
-    have hmid_first := List.getD_zero_eq_of_head?_eq_some
-      (d := (0 : Multiset ℝ)) hmiddle_head
-    change ((left ++ middle) ++ right).getD i 0 = xs
-    rw [List.getD_append _ _ _ _ hi_outer,
-      List.getD_append_right left middle 0 i (by simp [i])]
-    simpa [i] using hmid_first
-  · have hj_outer : j < (left ++ middle).length := by
-      dsimp [j]
-      simp only [List.length_append]
-      lia
-    have hmid_last := List.getD_last_eq_of_getLast?_eq_some
-      (d := (0 : Multiset ℝ)) hmiddle_last
-    have hindex : j - left.length = middle.length - 1 := by dsimp [j]; lia
-    change ((left ++ middle) ++ right).getD j 0 = ys
-    rw [List.getD_append _ _ _ _ hj_outer,
-      List.getD_append_right left middle 0 j (by dsimp [j]; lia), hindex]
-    exact hmid_last
+  have key (k : ℕ) (hk : k < middle.length) :
+      ((left ++ middle) ++ right).getD (left.length + k) 0 = (middle[k]?).getD 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by simp; lia),
+      List.getElem?_append_right (by lia), Nat.add_sub_cancel_left]
+  refine ⟨left.length + 0, left.length + (middle.length - 1), by lia, by simp; lia, ?_, ?_⟩
+  · rw [key 0 hm, ← List.head?_eq_getElem?, hmiddle_head]; rfl
+  · rw [key _ (by lia), ← List.getLast?_eq_getElem?, hmiddle_last]; rfl
 
 /-- Extend coordinatewise ordered root lists to a chain between the two extreme lists. -/
 private theorem exists_bounded_rootMove_chain {xs ys : List ℝ} {n : ℕ}

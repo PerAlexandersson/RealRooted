@@ -101,36 +101,23 @@ theorem reciprocalShift_reverses_strictInterl
     StrictInterl (reciprocalShift D q) (reciprocalShift D p) := by
   obtain ⟨⟨hp_ne, hp_splits⟩, ⟨hq_ne, hq_splits⟩, ss, rs, hss_sorted, hrs_sorted,
     hss_roots, hrs_roots, hshape⟩ := hpq
-  have hss_nonpos : ∀ x ∈ ss, x ≤ 0 :=
-    fun x hx => hp.2.2 x (by rw [← hss_roots]; exact_mod_cast hx)
-  have hrs_nonpos : ∀ x ∈ rs, x ≤ 0 :=
-    fun x hx => hq.2.2 x (by rw [← hrs_roots]; exact_mod_cast hx)
-  set SSout := (rs.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r)
-    ++ List.replicate (D - q.natDegree) 0 with hSSout
-  set RSout := (ss.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r)
-    ++ List.replicate (D - p.natDegree) 0 with hRSout
-  have hSSsorted : SSout.Pairwise (· ≤ ·) :=
-    reciprocalShift_model_sorted rs _ hrs_sorted hrs_nonpos
-  have hRSsorted : RSout.Pairwise (· ≤ ·) :=
-    reciprocalShift_model_sorted ss _ hss_sorted hss_nonpos
-  have hSSroots : (SSout : Multiset ℝ) = (reciprocalShift D q).roots :=
-    reciprocalShift_model_roots hq_ne hq_splits hqd rs hrs_roots
-  have hRSroots : (RSout : Multiset ℝ) = (reciprocalShift D p).roots :=
-    reciprocalShift_model_roots hp_ne hp_splits hpd ss hss_roots
-  have hrecipQ := reciprocalShift_ne_zero_and_splits hq hq_ne hqd
-  have hrecipP := reciprocalShift_ne_zero_and_splits hp hp_ne hpd
-  refine ⟨hrecipQ, hrecipP, SSout, RSout, hSSsorted, hRSsorted, hSSroots, hRSroots, ?_⟩
+  have hss_nonpos : ∀ x ∈ ss, x ≤ 0 := fun x hx => hp.2.2 x (hss_roots ▸ mod_cast hx)
+  have hrs_nonpos : ∀ x ∈ rs, x ≤ 0 := fun x hx => hq.2.2 x (hrs_roots ▸ mod_cast hx)
+  refine ⟨reciprocalShift_ne_zero_and_splits hq hq_ne hqd,
+    reciprocalShift_ne_zero_and_splits hp hp_ne hpd, _, _,
+    reciprocalShift_model_sorted rs _ hrs_sorted hrs_nonpos,
+    reciprocalShift_model_sorted ss _ hss_sorted hss_nonpos,
+    reciprocalShift_model_roots hq_ne hq_splits hqd rs hrs_roots,
+    reciprocalShift_model_roots hp_ne hp_splits hpd ss hss_roots, ?_⟩
   have hss_length : ss.length = p.natDegree := by
     rw [← Multiset.coe_card, hss_roots, Polynomial.splits_iff_card_roots.mp hp_splits]
   have hrs_length : rs.length = q.natDegree := by
     rw [← Multiset.coe_card, hrs_roots, Polynomial.splits_iff_card_roots.mp hq_splits]
   rcases hshape with ⟨hlensucc, hinterlace⟩ | ⟨hlensame, halternates⟩
-  · have he : D - p.natDegree = D - q.natDegree + 1 := by lia
-    rw [hSSout, hRSout, he]
+  · rw [show D - p.natDegree = D - q.natDegree + 1 by lia]
     exact (padded_inverse_shapes _ hss_sorted hrs_sorted hss_nonpos hrs_nonpos
       ((listInterlaces_iff_interleaves_of_length hlensucc).mp hinterlace)).2
-  · have he : D - p.natDegree = D - q.natDegree := by lia
-    rw [hSSout, hRSout, he]
+  · rw [show D - p.natDegree = D - q.natDegree by lia]
     exact (padded_inverse_shapes _ hrs_sorted hss_sorted hrs_nonpos hss_nonpos
       ((listAlternates_iff_interleaves_of_length hlensame).mp halternates)).1
 
