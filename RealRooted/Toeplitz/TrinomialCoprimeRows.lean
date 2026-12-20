@@ -33,41 +33,26 @@ theorem row_eq_twoKernelRow {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk : k ≠ 0) (n :
       (PowerSeries.expand k hk (PowerSeries.mk (1 : ℕ → ℝ)))
       (PowerSeries.X ^ ℓ) n := by
   let g : PowerSeries ℝ := PowerSeries.expand k hk (PowerSeries.mk (1 : ℕ → ℝ))
-  let h : PowerSeries ℝ := PowerSeries.X ^ ℓ
-  let F := BrandenLeite.twoKernelGeneratingSeries g h
-  have hg : (1 - PowerSeries.X ^ k) * g = 1 := by
-    have he := congrArg (PowerSeries.expand k hk)
-      (PowerSeries.mk_one_mul_one_sub_eq_one ℝ)
-    simpa [g, map_sub, PowerSeries.expand_X, mul_comm] using he
-  have hg' : BrandenLeite.polynomialLift (1 - PowerSeries.X ^ k) *
+  let F := BrandenLeite.twoKernelGeneratingSeries g (PowerSeries.X ^ ℓ)
+  have hXL (m : ℕ) : BrandenLeite.polynomialLift ((PowerSeries.X : PowerSeries ℝ) ^ m) =
+      (PowerSeries.X : PowerSeries ℝ[X]) ^ m := by
+    ext d
+    simp [BrandenLeite.coeff_polynomialLift, PowerSeries.coeff_X_pow]
+  have hg' : (1 - (PowerSeries.X : PowerSeries ℝ[X]) ^ k) *
       BrandenLeite.polynomialLift g = 1 := by
-    rw [← BrandenLeite.polynomialLift_mul, hg, BrandenLeite.polynomialLift_one]
-  have heq : BrandenLeite.polynomialLift (1 - PowerSeries.X ^ k) *
-      (1 - PowerSeries.C X * BrandenLeite.polynomialLift (g * h)) =
-      denominator ℓ k (-1 : ℝ[X]) (-X) := by
-    rw [BrandenLeite.polynomialLift_mul]
-    calc
-      _ = BrandenLeite.polynomialLift (1 - PowerSeries.X ^ k) - PowerSeries.C X *
-          (BrandenLeite.polynomialLift (1 - PowerSeries.X ^ k) *
-            BrandenLeite.polynomialLift g) * BrandenLeite.polynomialLift h := by ring
-      _ = BrandenLeite.polynomialLift (1 - PowerSeries.X ^ k) -
-          PowerSeries.C X * BrandenLeite.polynomialLift h := by rw [hg']; ring
-      _ = _ := by
-        have hXL (m : ℕ) : BrandenLeite.polynomialLift ((PowerSeries.X : PowerSeries ℝ) ^ m) =
-            (PowerSeries.X : PowerSeries ℝ[X]) ^ m := by
-          ext d
-          simp [BrandenLeite.coeff_polynomialLift, PowerSeries.coeff_X_pow]
-        dsimp [h]
-        rw [BrandenLeite.polynomialLift_sub, BrandenLeite.polynomialLift_one, hXL, hXL]
-        simp only [denominator, map_neg, map_one]
-        ring
+    have he := congrArg (PowerSeries.expand k hk) (PowerSeries.mk_one_mul_one_sub_eq_one ℝ)
+    have := congrArg BrandenLeite.polynomialLift he
+    simpa [g, BrandenLeite.polynomialLift_mul, hXL, PowerSeries.expand_X, mul_comm] using this
+  have h2 := BrandenLeite.one_sub_mul_twoKernelGeneratingSeries (g := g)
+    (h := (PowerSeries.X : PowerSeries ℝ) ^ ℓ) (by simp [hℓ])
+  rw [BrandenLeite.polynomialLift_mul, hXL] at h2
   have hF : denominator ℓ k (-1 : ℝ[X]) (-X) * F = 1 := by
-    rw [← heq, mul_assoc, BrandenLeite.one_sub_mul_twoKernelGeneratingSeries
-      (by simp [h, hℓ])]
-    exact hg'
-  have hs := rowSeries_eq_of_mul_eq_one hℓ hk (-1 : ℝ[X]) (-X) hF
-  have hc := congrArg (PowerSeries.coeff n) hs
-  simpa [row, F, g, h, BrandenLeite.coeff_twoKernelGeneratingSeries] using hc.symm
+    simp only [denominator, map_neg, map_one]
+    linear_combination (1 - (PowerSeries.X : PowerSeries ℝ[X]) ^ k) * h2 +
+      (PowerSeries.C X * PowerSeries.X ^ ℓ * F + 1) * hg'
+  have hc := congrArg (PowerSeries.coeff n)
+    (rowSeries_eq_of_mul_eq_one hℓ hk (-1 : ℝ[X]) (-X) hF)
+  simpa [row, F, g, BrandenLeite.coeff_twoKernelGeneratingSeries] using hc.symm
 
 /-- A universal row coefficient counts the solutions with the given number of short steps. -/
 theorem coeff_row {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk : k ≠ 0) (n i : ℕ) :

@@ -31,7 +31,7 @@ namespace RealRooted
 
 /-- A symmetrization inequality for two sequences satisfying the inner-versus-outer
 log-concavity inequalities. -/
-private lemma restrictedExp_core (e t : ℕ → ℝ) (N : ℕ)
+private theorem restrictedExp_core (e t : ℕ → ℝ) (N : ℕ)
     (he : ∀ i j, i ≤ j → e i * e (j + 1) ≤ e (i + 1) * e j)
     (ht : ∀ i j, i ≤ j → t i * t (j + 1) ≤ t (i + 1) * t j) :
     0 ≤ (∑ i ∈ range N, e (i + 1) * t (i + 1)) *
@@ -43,34 +43,19 @@ private lemma restrictedExp_core (e t : ℕ → ℝ) (N : ℕ)
         (t i * t (j + 1) - t j * t (i + 1)) := by
     intro i j
     rcases le_total i j with h | h
-    · have h1 := he i j h
-      have h2 := ht i j h
-      exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
-    · have h1 := he j i h
-      have h2 := ht j i h
-      exact mul_nonneg (by linarith) (by linarith)
-  have hsum := sum_nonneg (s := range N) fun i _ =>
-    sum_nonneg (s := range N) fun j _ => key i j
-  have hid : (∑ i ∈ range N, ∑ j ∈ range N,
-      (e i * e (j + 1) - e (i + 1) * e j) *
-        (t i * t (j + 1) - t j * t (i + 1))) =
-      2 * ((∑ i ∈ range N, e (i + 1) * t (i + 1)) *
-          (∑ i ∈ range N, e i * t i) -
-        (∑ i ∈ range N, e (i + 1) * t i) *
-          (∑ i ∈ range N, e i * t (i + 1))) := by
-    calc
-      _ = ∑ i ∈ range N, ∑ j ∈ range N,
-          (e i * t i * (e (j + 1) * t (j + 1)) +
-            e (i + 1) * t (i + 1) * (e j * t j) -
-            (e i * t (i + 1) * (e (j + 1) * t j) +
-              e (i + 1) * t i * (e j * t (j + 1)))) := by
-        refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
-        ring
-      _ = _ := by
-        simp only [sum_sub_distrib, sum_add_distrib, ← mul_sum, ← sum_mul]
-        ring
-  rw [hid] at hsum
-  linarith
+    · exact mul_nonneg_of_nonpos_of_nonpos (by linarith [he i j h]) (by linarith [ht i j h])
+    · exact mul_nonneg (by linarith [he j i h]) (by linarith [ht j i h])
+  refine (mul_nonneg_iff_of_pos_left two_pos).1
+    ((sum_nonneg (s := range N) fun i _ => sum_nonneg (s := range N) fun j _ =>
+      key i j).trans_eq ?_ : (0 : ℝ) ≤ 2 * _)
+  calc
+    _ = ∑ i ∈ range N, ∑ j ∈ range N,
+        (e i * t i * (e (j + 1) * t (j + 1)) + e (i + 1) * t (i + 1) * (e j * t j) -
+          (e i * t (i + 1) * (e (j + 1) * t j) + e (i + 1) * t i * (e j * t (j + 1)))) :=
+      sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
+    _ = _ := by
+      simp only [sum_sub_distrib, sum_add_distrib, ← mul_sum, ← sum_mul]
+      ring
 
 /-- Earlier log-concavity inequalities for a positive sequence imply all inner-versus-outer
 inequalities in the same range. -/

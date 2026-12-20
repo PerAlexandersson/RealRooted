@@ -312,39 +312,25 @@ theorem one_div_two_mul_le_coeff_lossRow_zero {n k : ℕ} (hk : 3 ≤ k) (hkn : 
     have he := coeff_lossRow_zero_equation (by lia : 0 < k) hkn
     have hkq : (0 : ℚ) < k := by exact_mod_cast (show 0 < k by lia)
     have hnq : (0 : ℚ) < n := by exact_mod_cast (show 0 < n by lia)
-    by_cases hn2 : n < 2 * k
-    · have hh : 1 ≤ ∑ i ∈ range (n - k + 1), (lossRow k i).coeff 0 := by
-        have ht := single_le_sum (f := fun i => (lossRow k i).coeff 0)
-          (fun i _ => (lossRow_leading_signs hk i).1)
-          (mem_range.mpr (by lia) : 0 ∈ range (n - k + 1))
-        simpa using ht
-      rw [← he] at hh
-      have hn2q : (n : ℚ) ≤ 2 * k := by exact_mod_cast hn2.le
-      apply (div_le_iff₀ (by positivity : (0 : ℚ) < 2 * k)).mpr
-      nlinarith [mul_nonneg (sub_nonneg.mpr hn2q) (lossRow_leading_signs hk n).1]
-    · have hkr : k ≤ n - k + 1 := by lia
-      have hz : (∑ i ∈ range k, (lossRow k i).coeff 0) = 1 := by
-        rw [sum_eq_single 0]
-        · simp
-        · intro i hi hi0
-          exact coeff_lossRow_zero_eq_zero (Nat.pos_of_ne_zero hi0) (mem_range.mp hi)
-        · exact fun ht => (ht (mem_range.mpr (by lia))).elim
-      have hb : (∑ i ∈ Ico k (n - k + 1), 1 / (2 * (k : ℚ))) ≤
-          ∑ i ∈ Ico k (n - k + 1), (lossRow k i).coeff 0 := by
-        apply sum_le_sum
-        intro i hi
-        exact ih i (by have := mem_Ico.mp hi; lia) (mem_Ico.mp hi).1
-      rw [← sum_range_add_sum_Ico _ hkr, hz] at he
-      simp only [sum_const, Nat.card_Ico, nsmul_eq_mul] at hb
-      have hcard : (n - k + 1 - k : ℕ) = n - 2 * k + 1 := by lia
-      rw [hcard, Nat.cast_add, Nat.cast_sub (by lia : 2 * k ≤ n), Nat.cast_mul,
-        Nat.cast_ofNat, Nat.cast_one] at hb
-      apply (div_le_iff₀ (by positivity : (0 : ℚ) < 2 * k)).mpr
-      have he' := congrArg (fun x : ℚ => 2 * k * x) he
-      have hi2 : (2 * (k : ℚ)) * (2 * (k : ℚ))⁻¹ = 1 := mul_inv_cancel₀ (by positivity)
-      have ht := mul_le_mul_of_nonneg_left hb (by positivity : (0 : ℚ) ≤ 2 * k)
-      rw [one_div] at ht
-      nlinarith
+    have hu : 0 < 1 / (2 * (k : ℚ)) := by positivity
+    have hsum : 1 + ∑ _i ∈ Ico k (n - k + 1), 1 / (2 * (k : ℚ)) ≤
+        ∑ i ∈ range (n - k + 1), (lossRow k i).coeff 0 := by
+      calc
+        _ ≤ (lossRow k 0).coeff 0 + ∑ i ∈ Ico k (n - k + 1), (lossRow k i).coeff 0 := by
+          rw [show (lossRow k 0).coeff 0 = 1 by simp]
+          exact add_le_add le_rfl (sum_le_sum fun i hi =>
+            ih i (by have := mem_Ico.mp hi; lia) (mem_Ico.mp hi).1)
+        _ = ∑ i ∈ insert 0 (Ico k (n - k + 1)), (lossRow k i).coeff 0 := by
+          rw [sum_insert (by simp only [mem_Ico]; lia)]
+        _ ≤ _ := sum_le_sum_of_subset_of_nonneg
+          (fun i hi => by simp only [mem_insert, mem_Ico, mem_range] at hi ⊢; lia)
+          fun i _ _ => (lossRow_leading_signs hk i).1
+    have hm : (n : ℚ) + 1 ≤ ((n - k + 1 - k : ℕ) : ℚ) + 2 * k := by
+      exact_mod_cast (by lia : n + 1 ≤ (n - k + 1 - k) + 2 * k)
+    simp only [sum_const, Nat.card_Ico, nsmul_eq_mul] at hsum
+    have hk2 : 2 * (k : ℚ) * (1 / (2 * k)) = 1 := by field_simp
+    refine le_of_mul_le_mul_left ?_ hnq
+    nlinarith [mul_le_mul_of_nonneg_right hm hu.le]
 
 end RealRooted.LongCycleDescents.Structural
 

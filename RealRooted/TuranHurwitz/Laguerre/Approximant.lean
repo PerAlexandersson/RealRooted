@@ -68,42 +68,30 @@ theorem natDegree_laguerreApproxBase {a b alpha : ℝ} (ha : 0 < a) (hb : 0 < b)
 theorem roots_laguerreApproxBase {a b alpha : ℝ} (ha : 0 < a) (hb : 0 < b)
     (halpha : 0 < alpha) {k : ℕ} (hk : 0 < k) {x : ℂ} (hx : 0 < x.re) :
     ∀ z ∈ (laguerreApproxBase a b alpha k x).roots, z ∈ twoRaySector x := by
-  have hkR : 0 < (k : ℝ) := by exact_mod_cast hk
-  have hx0 : x ≠ 0 := by intro h; simp [h] at hx
+  have hx0 : x ≠ 0 := by rintro rfl; simp at hx
   intro z hz
-  have hev : (laguerreApproxBase a b alpha k x).eval z = 0 :=
-    (Polynomial.mem_roots'.mp hz).2
-  simp only [laguerreApproxBase, eval_mul, eval_pow, eval_add, eval_one, eval_C,
+  have hev := (Polynomial.mem_roots'.mp hz).2
+  simp only [IsRoot.def, laguerreApproxBase, eval_mul, eval_pow, eval_add, eval_one, eval_C,
     eval_X, eval_comp] at hev
   rcases mul_eq_zero.mp hev with hfirst | hsecond
-  · have heq : 1 + ((a / k : ℝ) : ℂ) * z = 0 := eq_zero_of_pow_eq_zero hfirst
-    refine ⟨(k : ℝ) / a, 0, (div_pos hkR ha).le, le_rfl, ?_⟩
+  · have heq := eq_zero_of_pow_eq_zero hfirst
+    refine ⟨(k : ℝ) / a, 0, by positivity, le_rfl, ?_⟩
     simp only [Complex.ofReal_div, Complex.ofReal_zero, zero_div, add_zero]
-    have haC : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-    have hkC : (k : ℂ) ≠ 0 := by exact_mod_cast hk.ne'
     push_cast at heq
-    field_simp at heq ⊢
+    field_simp [ha.ne', hk.ne'] at heq ⊢
     linear_combination heq
-  · have hL :
-        ((generalizedLaguerre k (alpha - 1)).map Complex.ofRealHom).eval
-          ((((b / k : ℝ) : ℂ) * x) * z) = 0 := by
-      exact (mul_eq_zero.mp hsecond).resolve_left
-        (Complex.ofReal_ne_zero.mpr (inv_ne_zero (rising_pos halpha k).ne'))
-    have hroot : (((b / k : ℝ) : ℂ) * x) * z ∈
-        ((generalizedLaguerre k (alpha - 1)).map Complex.ofRealHom).roots :=
-      (mem_roots ((monic_generalizedLaguerre k (alpha - 1)).map _).ne_zero).mpr hL
-    have hsplit := RealRooted.generalizedLaguerre_splits k (by linarith : -1 ≤ alpha - 1)
-    rw [hsplit.roots_map_of_injective Complex.ofReal_injective] at hroot
-    obtain ⟨r, hr, heq⟩ := Multiset.mem_map.mp hroot
-    change (r : ℂ) = _ at heq
+  · have hroot := (mem_roots ((monic_generalizedLaguerre k (alpha - 1)).map
+      Complex.ofRealHom).ne_zero).mpr ((mul_eq_zero.mp hsecond).resolve_left
+        (by simp [(rising_pos halpha k).ne']))
+    obtain ⟨r, hr, heq⟩ := Multiset.mem_map.mp
+      ((RealRooted.generalizedLaguerre_splits k (by linarith : -1 ≤ alpha - 1)
+        ).roots_map_of_injective Complex.ofRealHom.injective ▸ hroot)
     have hrneg := RealRooted.generalizedLaguerre_roots_neg k (by linarith) r hr
-    refine ⟨0, -r * (k : ℝ) / b, le_refl _,
-      (div_nonneg (mul_nonneg (neg_nonneg.mpr hrneg.le) hkR.le) hb.le), ?_⟩
-    have hbC : (b : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hb.ne'
-    have hkC : (k : ℂ) ≠ 0 := by exact_mod_cast hk.ne'
-    simp only [Complex.ofReal_zero, zero_add]
+    refine ⟨0, -r * (k : ℝ) / b, le_rfl,
+      div_nonneg (mul_nonneg (neg_nonneg.mpr hrneg.le) k.cast_nonneg) hb.le, ?_⟩
+    rw [Complex.ofRealHom_eq_coe] at heq
     push_cast at heq ⊢
-    field_simp at heq ⊢
+    field_simp [hb.ne', hk.ne'] at heq ⊢
     linear_combination -heq
 
 /-- Euler-normalized Laguerre approximants have all the paired derivative coefficients needed. -/

@@ -102,7 +102,7 @@ private theorem eval_shiftedJacobiMonic_eq_node_product
   simp
 
 /-- The ordinary and exceptional critical-ratio cases give the same normalized kernel sign. -/
-private lemma rawJacobiKernel_div_eval_top_pos_of_ratio
+private theorem rawJacobiKernel_div_eval_top_pos_of_ratio
     {m : ℕ} (hm : 2 ≤ m) {α β δ r z : ℝ}
     (hα : -1 < α) (hβ : -1 < β) (hδ : 0 < δ) (hδ1 : δ < 1)
     (hrz : r ≠ z)
@@ -122,26 +122,12 @@ private lemma rawJacobiKernel_div_eval_top_pos_of_ratio
   · simpa only [rawJacobiKernel] using
       ordinaryJacobi_kernelWeight_sum_div_eval_top_pos hm hα hβ hδ hδ1
         hpr hpz hratio hratio_ne
-  · have hprevr : (shiftedJacobiMonic (m - 1) α β).eval r = 0 := by
-      calc
-        _ = ((shiftedJacobiMonic (m - 1) α β).eval r /
-            (shiftedJacobiMonic m α β).eval r) *
-              (shiftedJacobiMonic m α β).eval r := (div_mul_cancel₀ _ hpr).symm
-        _ = 0 := by rw [not_ne_iff.mp hratio_ne, zero_mul]
-    have hprevz : (shiftedJacobiMonic (m - 1) α β).eval z = 0 := by
-      have hratio_z :
-          (shiftedJacobiMonic (m - 1) α β).eval z /
-            (shiftedJacobiMonic m α β).eval z = 0 := by
-        rw [← hratio]
-        exact not_ne_iff.mp hratio_ne
-      exact (div_eq_zero_iff.mp hratio_z).resolve_right hpz
-    have hm3 : 3 ≤ m := shiftedJacobiMonic_prev_two_roots_force_three hm hα hβ
-      (by simpa only [Polynomial.IsRoot.def] using hprevr)
-      (by simpa only [Polynomial.IsRoot.def] using hprevz) hrz
+  · have h0 := not_ne_iff.mp hratio_ne
+    have hr := (div_eq_zero_iff.mp h0).resolve_right hpr
+    have hz := (div_eq_zero_iff.mp (hratio.symm.trans h0)).resolve_right hpz
+    have hm3 := shiftedJacobiMonic_prev_two_roots_force_three hm hα hβ hr hz hrz
     simpa only [rawJacobiKernel] using
-      (exceptional_prev_root_kernel_sign hm3 hα hβ hδ hδ1
-        (by simpa only [Polynomial.IsRoot.def] using hprevr)
-        (by simpa only [Polynomial.IsRoot.def] using hprevz)).2.2
+      (exceptional_prev_root_kernel_sign hm3 hα hβ hδ hδ1 hr hz).2.2
 
 /-- A negative-power coordinate identity transfers a positive top-product sign to its image. -/
 private lemma mul_image_pos_of_coordinate_identity
