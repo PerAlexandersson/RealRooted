@@ -38,7 +38,7 @@ private lemma exists_root_of_one_lt_rootMultiplicity {f : ℝ[X]} (hf0 : f ≠ 0
   exact ⟨r, (rootMultiplicity_pos hf0).mp (by lia), hmult⟩
 
 /-- Removing a common linear factor transports the sum factorization and degree bounds. -/
-private lemma cofactor_sum_factor_and_degrees
+private theorem cofactor_sum_factor_and_degrees
     {iota : Type*} {f a d qf qF : ℝ[X]} {s : Finset iota}
     {b g qg : iota → ℝ[X]} {r : ℝ}
     (hd : d = X - C r) (hd_ne : d ≠ 0) (hqf_ne : qf ≠ 0)
@@ -51,35 +51,23 @@ private lemma cofactor_sum_factor_and_degrees
       d * qF = a * f + ∑ i ∈ s, b i * g i ∧
       HasPosLeadingCoeff qF ∧ qf.natDegree ≤ qF.natDegree ∧
       qF.natDegree ≤ qf.natDegree + 1 := by
-  have hsum_factor : d * (∑ i ∈ s, b i * qg i) = ∑ i ∈ s, b i * g i := by
+  have hsum : d * (∑ i ∈ s, b i * qg i) = ∑ i ∈ s, b i * g i := by
     rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [← hqg_factor i hi]
+    exact Finset.sum_congr rfl fun i hi ↦ by rw [← hqg_factor i hi]; ring
+  have hF : d * qF = a * f + ∑ i ∈ s, b i * g i := by
+    rw [hqF, ← hdf, ← hsum]
     ring
-  have hF_factor : d * qF = a * f + ∑ i ∈ s, b i * g i := by
-    calc
-      d * qF = a * (d * qf) + d * (∑ i ∈ s, b i * qg i) := by
-        rw [hqF]
-        ring
-      _ = a * f + ∑ i ∈ s, b i * g i := by rw [hdf, hsum_factor]
   have hqF_pos : HasPosLeadingCoeff qF := by
-    rw [← hF_factor] at hF_pos
+    rw [← hF] at hF_pos
     simpa [HasPosLeadingCoeff, hd, leadingCoeff_mul] using hF_pos
-  have hqF_ne : qF ≠ 0 := hqF_pos.ne_zero
-  have hqF_deg : (d * qF).natDegree = qF.natDegree + 1 := by
-    rw [natDegree_mul hd_ne hqF_ne]
+  have hdeg (q : ℝ[X]) (hq : q ≠ 0) : (d * q).natDegree = q.natDegree + 1 := by
+    rw [natDegree_mul hd_ne hq]
     simp [hd, Nat.add_comm]
-  have hqf_deg : (d * qf).natDegree = qf.natDegree + 1 := by
-    rw [natDegree_mul hd_ne hqf_ne]
-    simp [hd, Nat.add_comm]
-  refine ⟨hsum_factor, hF_factor, hqF_pos, ?_, ?_⟩
-  · have h : (d * qf).natDegree ≤ (d * qF).natDegree := by rwa [hdf, hF_factor]
-    rw [hqf_deg, hqF_deg] at h
-    lia
-  · have h : (d * qF).natDegree ≤ (d * qf).natDegree + 1 := by rwa [hdf, hF_factor]
-    rw [hqF_deg, hqf_deg] at h
-    lia
+  have h1 := hdeg qF hqF_pos.ne_zero
+  have h2 := hdeg qf hqf_ne
+  rw [hF] at h1
+  rw [hdf] at h2
+  exact ⟨hsum, hF, hqF_pos, by lia, by lia⟩
 
 /-- Combined root flux descends after removing a common repeated-root factor. -/
 private lemma cofactor_combined_flux

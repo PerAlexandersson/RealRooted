@@ -67,39 +67,27 @@ theorem IsStrictlyHurwitzStable.canonicalParityData {p : ℝ[X]}
           (Polynomial.contract 2 p.divX).natDegree + 1 ∨
         (Polynomial.contract 2 p).natDegree =
           (Polynomial.contract 2 p.divX).natDegree) := by
-  have hdegreePos : 0 < p.natDegree := Nat.pos_of_ne_zero hdegree
   have hnext := h.nextCoeff_pos hlead hdegree
-  rw [Polynomial.nextCoeff_of_natDegree_pos hdegreePos] at hnext
+  rw [Polynomial.nextCoeff_of_natDegree_pos (Nat.pos_of_ne_zero hdegree)] at hnext
+  have E : ∀ m, p.natDegree ≤ 2 * m + 1 → 0 < p.coeff (2 * m) →
+      HasPosLeadingCoeff (Polynomial.contract 2 p) ∧ (Polynomial.contract 2 p).natDegree = m :=
+    fun m hd hc => have := natDegree_contract_two_of_coeff_ne_zero hd hc.ne'
+      ⟨hasPosLeadingCoeff_contract_two this hc, this⟩
+  have O : ∀ m, p.natDegree ≤ 2 * m + 2 → 0 < p.coeff (2 * m + 1) →
+      HasPosLeadingCoeff (Polynomial.contract 2 p.divX) ∧
+        (Polynomial.contract 2 p.divX).natDegree = m :=
+    fun m hd hc => have := natDegree_contract_two_divX_of_coeff_ne_zero hd hc.ne'
+      ⟨hasPosLeadingCoeff_contract_two_divX this hc, this⟩
   obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' p.natDegree
   · cases k with
     | zero => exact (hdegree hk).elim
     | succ k =>
-        have htop : 0 < p.coeff (2 * (k + 1)) := by
-          simpa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hk] using hlead
-        have hnextIndex : p.natDegree - 1 = 2 * k + 1 := by
-          rw [hk]
-          lia
-        have hnextTop : 0 < p.coeff (2 * k + 1) := by rwa [hnextIndex] at hnext
-        have hevenDegree : (Polynomial.contract 2 p).natDegree = k + 1 :=
-          natDegree_contract_two_of_coeff_ne_zero (by lia) htop.ne'
-        have hoddDegree :
-            (Polynomial.contract 2 p.divX).natDegree = k :=
-          natDegree_contract_two_divX_of_coeff_ne_zero (by lia) hnextTop.ne'
-        exact
-          ⟨hasPosLeadingCoeff_contract_two_divX hoddDegree hnextTop,
-            hasPosLeadingCoeff_contract_two hevenDegree htop,
-            Or.inl (by rw [hevenDegree, hoddDegree])⟩
-  · have htop : 0 < p.coeff (2 * k + 1) := by
-      simpa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hk] using hlead
-    have hnextTop : 0 < p.coeff (2 * k) := by simpa [hk] using hnext
-    have hevenDegree : (Polynomial.contract 2 p).natDegree = k :=
-      natDegree_contract_two_of_coeff_ne_zero (by lia) hnextTop.ne'
-    have hoddDegree : (Polynomial.contract 2 p.divX).natDegree = k :=
-      natDegree_contract_two_divX_of_coeff_ne_zero (by lia) htop.ne'
-    exact
-      ⟨hasPosLeadingCoeff_contract_two_divX hoddDegree htop,
-        hasPosLeadingCoeff_contract_two hevenDegree hnextTop,
-        Or.inr (by rw [hevenDegree, hoddDegree])⟩
+      obtain ⟨h1, h2⟩ := E (k + 1) (by lia) (hk ▸ hlead)
+      obtain ⟨h3, h4⟩ := O k (by lia) ((by lia : p.natDegree - 1 = 2 * k + 1) ▸ hnext)
+      exact ⟨h3, h1, .inl (by lia)⟩
+  · obtain ⟨h1, h2⟩ := E k (by lia) ((by lia : p.natDegree - 1 = 2 * k) ▸ hnext)
+    obtain ⟨h3, h4⟩ := O k (by lia) (hk ▸ hlead)
+    exact ⟨h3, h1, .inr (by lia)⟩
 
 end RealRooted
 

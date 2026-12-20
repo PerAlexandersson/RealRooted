@@ -237,39 +237,24 @@ theorem coeffMinor_first_summand_eq {n : ℕ} (r : Fin n → ℝ) (K : Fin 3 →
           ![0, 1, 2] K).det := by
   rw [rootDeletionSum_one_eq_sum, Finset.mul_sum, coeffMinor_three_sum_snd]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hfac : rootDeletionPoly r ∅ =
-      (1 + Polynomial.C (r i) * Polynomial.X) * rootDeletionPoly r {i} :=
-    rootDeletionPoly_eq_mul_insert r (Finset.notMem_empty i)
   let F : Fin 3 → ℝ[X] :=
     ![1 + Polynomial.C (r i) * Polynomial.X, Polynomial.C (1 + r i) * Polynomial.X,
       Polynomial.X * (1 + Polynomial.C (r i) * Polynomial.X)]
-  have hvec :
-      ![rootDeletionPoly r ∅,
-        Polynomial.X * (Polynomial.C (1 + r i) * rootDeletionPoly r {i}),
-        Polynomial.X * rootDeletionPoly r ∅] =
-      fun a ↦ F a * rootDeletionPoly r {i} := by
-    funext a; fin_cases a
-    · exact hfac
-    · change Polynomial.X * (Polynomial.C (1 + r i) * rootDeletionPoly r {i}) =
-        Polynomial.C (1 + r i) * Polynomial.X * rootDeletionPoly r {i}; ring
-    · change Polynomial.X * rootDeletionPoly r ∅ =
-        Polynomial.X * (1 + Polynomial.C (r i) * Polynomial.X) * rootDeletionPoly r {i}
-      rw [hfac]; ring
   have hdeg : ∀ a : Fin 3, ∀ j : ℕ, 3 ≤ j → (F a).coeff j = 0 := by
-    intro a j hj; fin_cases a
+    intro a j hj
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ j by lia)
+    fin_cases a
     · exact coeff_one_add_C_mul_X_of_ge_two (r i) (by lia)
-    · change (Polynomial.C (1 + r i) * Polynomial.X).coeff j = 0
-      rw [Polynomial.coeff_C_mul, Polynomial.coeff_X]; simp [show 1 ≠ j by lia]
-    · change (Polynomial.X * (1 + Polynomial.C (r i) * Polynomial.X)).coeff j = 0
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ j by lia)
-      rw [Polynomial.coeff_X_mul]; exact coeff_one_add_C_mul_X_of_ge_two (r i) (by lia)
-  rw [hvec, coeffMinor_mul_eq_sum_fin hdeg (rootDeletionPoly r {i}) K,
-    Finset.sum_eq_single (Fin.castLEOrderEmb (le_refl 3))]
-  · have hidx : (fun a : Fin 3 ↦ (Fin.castLEOrderEmb (le_refl 3) a).1) = ![0, 1, 2] := by
-      funext a; fin_cases a <;> rfl
-    rw [hidx, coeffMinor_first_local]
-  · intro L _ hL; exact (hL (orderEmb_fin_three_eq_castLE L)).elim
-  · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+    · exact (Polynomial.coeff_C_mul_X _ _).trans (by simp [show m ≠ 0 by lia])
+    · exact (Polynomial.coeff_X_mul _ _).trans (coeff_one_add_C_mul_X_of_ge_two (r i) (by lia))
+  refine (congrArg (coeffMinor · K) (?_ : _ = fun a ↦ F a * rootDeletionPoly r {i})).trans ?_
+  · funext a
+    fin_cases a <;> simp [F, rootDeletionPoly_eq_mul_insert r (Finset.notMem_empty i)] <;> ring
+  rw [coeffMinor_mul_eq_sum_fin hdeg (rootDeletionPoly r {i}) K,
+    Fintype.sum_eq_single (Fin.castLEOrderEmb (le_refl 3))
+      fun L hL ↦ (hL (orderEmb_fin_three_eq_castLE L)).elim,
+    show (fun a : Fin 3 ↦ (Fin.castLEOrderEmb (le_refl 3) a).1) = ![0, 1, 2] by
+      funext a; fin_cases a <;> rfl, coeffMinor_first_local]
 
 /-- Nonnegativity of the first summand `D_K(f, x G_1, x f)` whenever all root parameters `r i`
 are positive and the column tuple `K` is strictly increasing. -/

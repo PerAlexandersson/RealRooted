@@ -195,39 +195,28 @@ theorem thresholdBell_interl_thetaPlusOne {j : ℕ} (hj : 3 ≤ j)
   let old := thresholdBell j (k - j + 1)
   have hp : IsPFPolynomial p := (hadj k).1
   have hlag : Interl p.derivative old := thresholdBell_derivative_interl_lag hj hadj hk
-  have hrolle : Interl p.derivative p := hp.derivative_interl_self
-  have hpout : Interl p (thetaPlusOne p) := by
-    exact interl_add_right_of_common_left_of_nonneg hp.interl_theta hp.interl_self
+  have hpout : Interl p (thetaPlusOne p) :=
+    interl_add_right_of_common_left_of_nonneg hp.interl_theta hp.interl_self
       (theta_preserves_pf hp).hasNonnegCoeffs hp.hasNonnegCoeffs
-  have hderX : Interl p.derivative (theta p) := by
-    exact (interl_iff_interl_X_mul hp.derivative hp.derivative).mp hp.derivative.interl_self
   have hderout : Interl p.derivative (thetaPlusOne p) :=
-    interl_add_right_of_common_left_of_nonneg hderX hrolle
-      (theta_preserves_pf hp).hasNonnegCoeffs hp.hasNonnegCoeffs
+    interl_add_right_of_common_left_of_nonneg
+      ((interl_iff_interl_X_mul hp.derivative hp.derivative).mp hp.derivative.interl_self)
+      hp.derivative_interl_self (theta_preserves_pf hp).hasNonnegCoeffs hp.hasNonnegCoeffs
   have hp0 : p ≠ 0 := thresholdBell_ne_zero (by lia) k
   have hold0 : old ≠ 0 := thresholdBell_ne_zero (by lia) _
-  have hout0 : thetaPlusOne p ≠ 0 := by
-    intro hz
-    have he := congrArg (fun q : ℝ[X] => q.coeff 0) hz
-    rw [coeff_thetaPlusOne] at he
-    have hpos := bellSmall_pos (by lia : 2 ≤ j) k
-    simp only [Nat.cast_zero, zero_add, one_mul, coeff_zero] at he
-    exact hpos.ne' he
+  have hout0 : thetaPlusOne p ≠ 0 := fun hz => (bellSmall_pos (by lia : 2 ≤ j) k).ne'
+    (show p.coeff 0 = 0 by
+      simpa [coeff_thetaPlusOne] using congrArg (fun q : ℝ[X] => q.coeff 0) hz)
   have hder0 : p.derivative ≠ 0 := thresholdBell_derivative_ne_zero (by lia) hk
   let F : ℕ → ℝ[X] := fun i => if i = 0 then old else if i = 1 then p else thetaPlusOne p
-  have hcons : ∀ i, 0 ≤ i → i < 2 → StrictInterl (F i) (F (i + 1)) := by
-    intro i _ hi
-    interval_cases i
-    · have h := thresholdBell_interl_of_le_of_lt_add hj hadj
-        (a := k - j + 1) (b := k) (by lia) (by lia)
-      simpa [F] using h.toStrictInterl_of_ne hold0 hp0
-    · simpa [F] using hpout.toStrictInterl_of_ne hp0 hout0
-  have hwin := strictInterl_chain_of_common_left_endpoints F (a := 0) (b := 2)
-    (by norm_num) hcons
-    (by simpa [F] using hlag.toStrictInterl_of_ne hder0 hold0)
-    (by simpa [F] using hderout.toStrictInterl_of_ne hder0 hout0)
-  simpa [F] using
-    (hwin.1 0 2 le_rfl (by norm_num) le_rfl).toInterl
+  have hwin := strictInterl_chain_of_common_left_endpoints F (a := 0) (b := 2) (by norm_num)
+    (fun i _ hi => by
+      interval_cases i
+      · exact (thresholdBell_interl_of_le_of_lt_add hj hadj (a := k - j + 1) (b := k)
+          (by lia) (by lia)).toStrictInterl_of_ne hold0 hp0
+      · exact hpout.toStrictInterl_of_ne hp0 hout0)
+    (hlag.toStrictInterl_of_ne hder0 hold0) (hderout.toStrictInterl_of_ne hder0 hout0)
+  exact (hwin.1 0 2 le_rfl (by norm_num) le_rfl).toInterl
 
 /-- The moving Euler-envelope comparison for rows normalized at the origin. -/
 theorem bellNormalized_interl_thetaPlusOne {j : ℕ} (hj : 3 ≤ j)

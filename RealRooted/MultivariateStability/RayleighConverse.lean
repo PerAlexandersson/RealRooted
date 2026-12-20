@@ -67,43 +67,21 @@ theorem MvPolynomial.IsRayleigh.mvRealStableOrZero_of_isMultiaffine_finite
     (hP : P.IsRayleigh) (hma : P.IsMultiaffine) :
     MvRealStableOrZero P := by
   classical
-  have hmain : ∀ n, ∀ Q : MvPolynomial σ ℝ,
-      Q.vars.card = n → Q.IsRayleigh → Q.IsMultiaffine →
-        MvRealStableOrZero Q := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-        intro Q hcard hQ hQma
-        by_cases hvars : Q.vars = ∅
-        · rw [MvPolynomial.vars_eq_empty_iff_eq_C.mp hvars]
-          by_cases hc : Q.coeff 0 = 0
-          · left
-            simp [hc]
-          · right
-            simpa using (MvRealStable.one (sigma := σ)).C_mul hc
-        · obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hvars
-          apply
-            MvPolynomial.IsRayleigh.mvRealStableOrZero_of_allCombo_specializeZero_pderiv
-              hQ hQma i
-          intro α β
-          let R :=
-            MvPolynomial.C α * MvPolynomial.specializeZero i Q +
-              MvPolynomial.C β * MvPolynomial.pderiv i Q
-          have hRvars : R.vars ⊆ Q.vars.erase i := by
-            exact
-              MvPolynomial.IsMultiaffine.vars_combo_specializeZero_pderiv_subset_erase
-                hQma i α β
-          have hRcard : R.vars.card < n := by
-            rw [← hcard]
-            exact (Finset.card_le_card hRvars).trans_lt
-              (Finset.card_erase_lt_of_mem hi)
-          apply ih R.vars.card hRcard R rfl
-          · exact
-              MvPolynomial.IsRayleigh.allComboRayleigh_specializeZero_pderiv
-                hQ hQma i α β
-          · exact ((hQma.specializeZero_preserves i).C_mul α).add
-              ((hQma.pderiv i).C_mul β)
-  exact hmain P.vars.card P rfl hP hma
+  induction h : P.vars.card using Nat.strong_induction_on generalizing P with
+  | _ n ih =>
+    by_cases hvars : P.vars = ∅
+    · rw [MvPolynomial.vars_eq_empty_iff_eq_C.mp hvars]
+      by_cases hc : P.coeff 0 = 0
+      · exact .inl (by simp [hc])
+      · exact .inr (by simpa using (MvRealStable.one (sigma := σ)).C_mul hc)
+    · obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hvars
+      refine MvPolynomial.IsRayleigh.mvRealStableOrZero_of_allCombo_specializeZero_pderiv
+        hP hma i fun α β => ih _ ?_
+        (MvPolynomial.IsRayleigh.allComboRayleigh_specializeZero_pderiv hP hma i α β)
+        (((hma.specializeZero_preserves i).C_mul α).add ((hma.pderiv i).C_mul β)) rfl
+      exact h ▸ (Finset.card_le_card
+        (MvPolynomial.IsMultiaffine.vars_combo_specializeZero_pderiv_subset_erase
+          hma i α β)).trans_lt (Finset.card_erase_lt_of_mem hi)
 
 /-- Every multiaffine Rayleigh polynomial, over an arbitrary coordinate type,
 is zero or multivariate real stable. -/

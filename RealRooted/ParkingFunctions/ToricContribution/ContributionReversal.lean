@@ -55,42 +55,14 @@ private theorem choose_offset_succ_mul
         ((ε + 2 * k + 1) * (ε + 2 * k + 2)) =
       Nat.choose (m + ε + k) (m - k) *
         ((m + ε + k + 1) * (m - k)) := by
-  let n := m + ε + k
-  let r := m - k
-  have hr : 0 < r := by
-    dsimp only [r]
-    lia
-  have hrn : r ≤ n := by
-    dsimp only [r, n]
-    lia
-  have hfirst := Nat.choose_succ_right_eq (n + 1) (r - 1)
-  have hsecond := Nat.choose_mul_succ_eq n r
-  have hrsub : r - 1 + 1 = r := by lia
-  have hnsub : n + 1 - (r - 1) = ε + 2 * k + 2 := by
-    dsimp only [n, r]
-    lia
-  have hnsub' : n + 1 - r = ε + 2 * k + 1 := by
-    dsimp only [n, r]
-    lia
-  rw [hrsub] at hfirst
-  have hcombine :
-      Nat.choose (n + 1) (r - 1) *
-          ((n + 1 - r) * (n + 1 - (r - 1))) =
-        Nat.choose n r * ((n + 1) * r) := by
-    calc
-      Nat.choose (n + 1) (r - 1) *
-          ((n + 1 - r) * (n + 1 - (r - 1))) =
-          (Nat.choose (n + 1) (r - 1) *
-            (n + 1 - (r - 1))) * (n + 1 - r) := by ring
-      _ = (Nat.choose (n + 1) r * r) * (n + 1 - r) := by
-        rw [← hfirst]
-      _ = (Nat.choose (n + 1) r * (n + 1 - r)) * r := by ring
-      _ = (Nat.choose n r * (n + 1)) * r := by rw [← hsecond]
-      _ = Nat.choose n r * ((n + 1) * r) := by ring
-  rw [hnsub, hnsub'] at hcombine
-  dsimp only [n, r] at hcombine ⊢
-  have htop : m + ε + (k + 1) = m + ε + k + 1 := by lia
-  rwa [htop, show m - (k + 1) = m - k - 1 by lia]
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_lt hk
+  have h1 := Nat.choose_succ_right_eq (k + t + 1 + ε + k + 1) t
+  have h2 := Nat.choose_mul_succ_eq (k + t + 1 + ε + k) (t + 1)
+  rw [show k + t + 1 + ε + k + 1 - t = ε + 2 * k + 2 by lia] at h1
+  rw [show k + t + 1 + ε + k + 1 - (t + 1) = ε + 2 * k + 1 by lia] at h2
+  rw [show k + t + 1 + ε + (k + 1) = k + t + 1 + ε + k + 1 by lia,
+    show k + t + 1 - (k + 1) = t by lia, show k + t + 1 - k = t + 1 by lia]
+  linear_combination (ε + 2 * k + 1) * h1.symm + (t + 1) * h2.symm
 
 /-- The Catalan quotient in successive reversed packet coefficients. -/
 private theorem catalan_succ_mul (q : ℕ) :

@@ -391,31 +391,17 @@ theorem Matrix.IsSignConsistentOrder.signVariations_mulVec_le_rank_sub_one_of_in
     (c : Fin (k + 1) → ℝ) :
     Fin.signVariations (A.mulVec c) ≤ r - 1 := by
   by_contra hle
-  have hbad : r ≤ Fin.signVariations (A.mulVec c) := by lia
   obtain ⟨rows, hrows, halt⟩ :=
-    Fin.exists_strictMono_strictlyAlternates_of_le_signVariations hr hbad
+    Fin.exists_strictMono_strictlyAlternates_of_le_signVariations hr
+      (by lia : r ≤ Fin.signVariations (A.mulVec c))
   obtain ⟨j0, z, hkernel, hzj0, hdelete⟩ :=
-    A.exists_kernelVector_apply_ne_zero_rank_deleteColumn_eq_of_rank_lt
-      hrank hrank_lt
-  have hzrows : (A.submatrix rows id).mulVec z = 0 := by
-    funext i
-    simpa only [Matrix.mulVec, Matrix.submatrix_apply, id_eq,
-      Pi.zero_apply] using congrFun hkernel (rows i)
-  let t : ℝ := -c j0 / z j0
-  let d : Fin (k + 1) → ℝ := c + t • z
-  let B : Matrix (Fin n) (Fin k) ℝ :=
-    A.submatrix id j0.succAbove
-  let d' : Fin k → ℝ := Fin.removeNth j0 d
-  have hcancel : A.mulVec d = B.mulVec d' := by
-    simpa only [d, t, B, d'] using
-      A.mulVec_add_neg_div_smul_eq_deleteColumn_mulVec c z j0 hzj0
-  have halt_delete :
-      Fin.StrictlyAlternates (fun i => B.mulVec d' (rows i)) := by
-    rw [← hcancel]
-    simpa only [d] using halt.matrix_mulVec_add_smul hzrows t
-  have hupper := hind
-    (hA.submatrix strictMono_id (Fin.strictMono_succAbove j0)) hdelete d'
-  have hlower := halt_delete.le_signVariations_of_strictMono hrows
+    A.exists_kernelVector_apply_ne_zero_rank_deleteColumn_eq_of_rank_lt hrank hrank_lt
+  have halt' := halt.matrix_mulVec_add_smul (A := A) (z := z)
+    (funext fun i => by simpa [Matrix.mulVec] using congrFun hkernel (rows i)) (-c j0 / z j0)
+  rw [A.mulVec_add_neg_div_smul_eq_deleteColumn_mulVec c z j0 hzj0] at halt'
+  have := hind (hA.submatrix strictMono_id (Fin.strictMono_succAbove j0)) hdelete
+    (Fin.removeNth j0 (c + (-c j0 / z j0) • z))
+  have := halt'.le_signVariations_of_strictMono hrows
   lia
 
 open Filter Topology

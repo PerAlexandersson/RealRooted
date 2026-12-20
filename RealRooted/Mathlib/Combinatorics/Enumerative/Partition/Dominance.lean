@@ -171,36 +171,22 @@ theorem conjugate_prefixSum_eq_sum_min_parts {n : ℕ}
     rw [mem_range, ← YoungDiagram.mem_iff_lt_colLen]
     exact Y.up_left_mem le_rfl (Nat.zero_le j) hij.1
   have hr : ∀ i ∈ range (Y.colLen 0),
-      #{c ∈ Y.cells.filter (fun c => c.2 < k) | c.1 = i} =
-        min k (Y.rowLen i) := by
+      #{c ∈ Y.cells.filter (fun c => c.2 < k) | c.1 = i} = min k (Y.rowLen i) := by
     intro i _
-    rw [min_comm]
     have heq : {c ∈ Y.cells.filter (fun c => c.2 < k) | c.1 = i} =
-        {i} ×ˢ range (min (Y.rowLen i) k) := by
+        {i} ×ˢ range (min k (Y.rowLen i)) := by
       ext ⟨a, b⟩
-      simp only [mem_filter, YoungDiagram.mem_cells,
-        YoungDiagram.mem_iff_lt_rowLen, mem_product,
-        mem_singleton, mem_range]
-      constructor
-      · rintro ⟨⟨hab, hbk⟩, hai⟩
-        subst a
-        exact ⟨rfl, lt_min hab hbk⟩
-      · rintro ⟨rfl, hb⟩
-        exact ⟨⟨(lt_min_iff.mp hb).1, (lt_min_iff.mp hb).2⟩, rfl⟩
-    rw [heq]
+      simp only [mem_filter, YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen,
+        mem_product, mem_singleton, mem_range, lt_min_iff]
+      grind
+    rw [heq, card_product]
     simp
-  rw [Finset.card_eq_sum_card_fiberwise hf, Finset.sum_congr rfl hr]
-  calc
-    ∑ i ∈ range (Y.colLen 0), min k (Y.rowLen i) =
-        (Y.rowLens.map (min k)).sum := by
-      rw [YoungDiagram.rowLens, Finset.sum_eq_multiset_sum,
-        Finset.range_val, Multiset.range, Multiset.map_coe,
-        Multiset.sum_coe]
-      simp only [List.map_map, Function.comp_def]
-    _ = (mu.parts.map (min k)).sum := by
-      rw [YoungDiagram.rowLens_ofPartition_eq_sort_parts]
-      rw [← Multiset.sum_coe, ← Multiset.map_coe,
-        Multiset.sort_eq]
+  rw [Finset.card_eq_sum_card_fiberwise hf, Finset.sum_congr rfl hr,
+    ← Multiset.sort_eq mu.parts (· ≥ ·), ← YoungDiagram.rowLens_ofPartition_eq_sort_parts]
+  rw [YoungDiagram.rowLens, Multiset.map_coe, Multiset.sum_coe, List.map_map,
+    Finset.sum_eq_multiset_sum, Finset.range_val, Multiset.range, Multiset.map_coe,
+    Multiset.sum_coe]
+  rfl
 
 /-- A part of the conjugate counts original parts strictly larger than
 its zero-based index. -/

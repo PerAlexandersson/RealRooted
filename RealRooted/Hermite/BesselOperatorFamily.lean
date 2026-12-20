@@ -288,40 +288,16 @@ private theorem coeff_auxiliary_monomial_eq_bound (N m r : ℕ) (lambda : ℝ)
       complexBesselOperatorBound N lambda r (X ^ m) := by
   rw [coeff_auxiliary_monomial N m r lambda hm]
   unfold complexBesselOperatorBound
-  have hsum :
-      ∑ k ∈ range (m + 1),
-          C (((-lambda : ℂ) ^ k) * (m.choose k : ℂ)) *
-            X ^ (m - k - (k + r)) * C ((m - k).choose (k + r) : ℂ) =
-        ∑ k ∈ range (N + 1),
-          C (((-lambda : ℂ) ^ k) * (m.choose k : ℂ)) *
-            X ^ (m - k - (k + r)) * C ((m - k).choose (k + r) : ℂ) := by
-    apply Finset.sum_subset (range_subset_range.2 (by lia))
-    intro k hkN hkm
-    have hmk : m < k := by simp at hkm; lia
-    rw [Nat.choose_eq_zero_of_lt hmk]
-    simp
-  rw [hsum]
-  apply sum_congr rfl
-  intro k hk
-  rw [iterate_derivative_X_pow_eq_C_mul, show m - k - (k + r) = m - (2 * k + r) by lia]
-  calc
-    _ = C ((-lambda : ℂ) ^ k *
-          ((m.choose k : ℂ) * ((m - k).choose (k + r) : ℂ))) *
-        X ^ (m - (2 * k + r)) := by
-          simp only [map_mul]
-          ring
-    _ = _ := by
-      rw [cast_choose_mul_choose]
-      have hscalar :
-          (-lambda : ℂ) ^ k *
-              ((m.descFactorial (2 * k + r) : ℂ) /
-                ((k.factorial : ℂ) * ((k + r).factorial : ℂ))) =
-            ((-lambda : ℂ) ^ k /
-                ((k.factorial : ℂ) * ((k + r).factorial : ℂ))) *
-              (m.descFactorial (2 * k + r) : ℂ) := by
-        ring
-      rw [hscalar, map_mul]
-      ring
+  refine Eq.trans ?_ (Finset.sum_subset (range_subset_range.2 (by lia : m + 1 ≤ N + 1))
+    fun k _ hk ↦ ?_)
+  · refine sum_congr rfl fun k hk ↦ ?_
+    have h := cast_choose_mul_choose m k r
+    rw [iterate_derivative_X_pow_eq_C_mul, show m - k - (k + r) = m - (2 * k + r) by lia,
+      mul_right_comm, ← C_mul, ← mul_assoc, ← C_mul]
+    congr 2
+    rw [mul_assoc, h]
+    ring
+  · rw [iterate_derivative_eq_zero (by rw [natDegree_X_pow]; simp at hk; lia), mul_zero]
 
 private theorem coeff_besselAuxiliaryPolynomial_eq_bound (N r : ℕ)
     (lambda : ℝ) (f : ℝ[X]) (hN : f.natDegree ≤ N) :

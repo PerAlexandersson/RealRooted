@@ -40,33 +40,21 @@ theorem Compatible.hasCommonInterleaver_derivProductPowMap {w g : ℝ[X]} {c : �
     (derivProductPow_ne_zero (g := g) hw hA hc0 hc (fun h ↦ hg (h ▸ natDegree_zero)) n)
   let T := L⁻¹ • derivProductPowMap w c g
   have hTapply (f : ℝ[X]) : T f = C L⁻¹ * derivProductPowMap w c g f := by
-    simp only [T, LinearMap.smul_apply, smul_eq_C_mul]
-  have hTpos : MapsPosRealRootedIn T n J := by
-    intro f hfd hfpos hf
+    simp [T, smul_eq_C_mul]
+  have hTpos : MapsPosRealRootedIn T n J := fun f hfd hfpos hf => by
     have hLC : (T f).leadingCoeff = f.leadingCoeff := by
-      rw [hTapply]
-      rw [leadingCoeff_mul, leadingCoeff_C,
+      rw [hTapply, leadingCoeff_mul, leadingCoeff_C,
         leadingCoeff_derivProductPowMap_eq_mul hw hA hc0 hc hg hf, hfd]
       change L⁻¹ * (f.leadingCoeff * L) = f.leadingCoeff
       field_simp
-    refine ⟨?_, ?_⟩
-    · change 0 < (T f).leadingCoeff
-      rwa [hLC]
-    · rw [hTapply]
-      exact (hT f hfd hf).C_mul _
+    exact ⟨by change 0 < (T f).leadingCoeff; rwa [hLC],
+      by rw [hTapply]; exact (hT f hfd hf).C_mul _⟩
   obtain ⟨H, hH⟩ := hpq.hasCommonInterleaver_map hJ hTpos hp hpd hpp hq hqd hqp
   have hscale {f : ℝ[X]} (hf : StrictInterl (T f) H) :
       StrictInterl (derivProductPowMap w c g f) H := by
-    have h := hf.C_mul_left hL
-    have hid : C L * T f = derivProductPowMap w c g f := by
-      rw [hTapply, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hL, map_one, one_mul]
-    rwa [hid] at h
-  refine ⟨H, ?_⟩
-  intro f hf
-  rcases List.mem_cons.mp hf with rfl | hf
-  · exact hscale (hH _ (by simp))
-  · have hfq : f = derivProductPowMap w c g q := List.mem_singleton.mp hf
-    subst f
+    have := hf.C_mul_left hL
+    rwa [hTapply, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hL, map_one, one_mul] at this
+  refine ⟨H, List.forall_mem_cons.2 ⟨?_, List.forall_mem_singleton.2 ?_⟩⟩ <;>
     exact hscale (hH _ (by simp))
 
 end RealRooted

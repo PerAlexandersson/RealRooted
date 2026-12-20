@@ -217,7 +217,7 @@ private lemma inv_lt_neg_one_of_mem_Ioo_neg_one_zero {x : ℝ}
   exact (div_lt_iff_of_neg hx.2).2 (by linarith [hx.1])
 
 /-- Below `-1`, root multiplicity is carried entirely by the reciprocal branch. -/
-private lemma count_roots_eq_reciprocal_part_of_lt_neg_one
+private theorem count_roots_eq_reciprocal_part_of_lt_neg_one
     {d : ℕ} {γ : ℝ[X]} {s : Multiset ℝ} {x : ℝ}
     (hγdeg : γ.natDegree ≤ d / 2) (hγ : γ ≠ 0)
     (hs : s = (gammaTransform d γ).roots.filter
@@ -225,40 +225,20 @@ private lemma count_roots_eq_reciprocal_part_of_lt_neg_one
     (gammaTransform d γ).roots.count x =
       (s.map (fun z => z⁻¹) +
         Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ) + s).count x := by
-  have hx0 : x ≠ 0 := by linarith
   have hxi := inv_mem_Ioo_neg_one_zero_of_lt_neg_one hx
-  have hcount_inv :
-      (gammaTransform d γ).roots.count x = (s.map (fun z => z⁻¹)).count x := by
-    calc
-      (gammaTransform d γ).roots.count x =
-          (gammaTransform d γ).rootMultiplicity x :=
-        Polynomial.count_roots (gammaTransform d γ)
-      _ = γ.rootMultiplicity (gammaRootMap x) :=
-        rootMultiplicity_gammaTransform_of_neg hγdeg hγ (by linarith) (by linarith)
-      _ = γ.rootMultiplicity (gammaRootMap x⁻¹) := by rw [gammaRootMap_inv hx0]
-      _ = (gammaTransform d γ).rootMultiplicity x⁻¹ :=
-        (rootMultiplicity_gammaTransform_of_neg hγdeg hγ hxi.2
-          (ne_of_gt hxi.1)).symm
-      _ = (gammaTransform d γ).roots.count x⁻¹ :=
-        (Polynomial.count_roots (gammaTransform d γ)).symm
-      _ = s.count x⁻¹ := by
-        simpa [hs] using (Multiset.count_filter_of_pos
-          (s := (gammaTransform d γ).roots) (a := x⁻¹)
-          (p := fun z : ℝ => z ∈ Set.Ioo (-1) 0) hxi).symm
-      _ = (s.map (fun z => z⁻¹)).count x := by
-        simpa using (Multiset.count_map_eq_count' (fun z : ℝ => z⁻¹) s
-          inv_injective x⁻¹).symm
-  have hs_zero : s.count x = 0 := by
+  have hc : (gammaTransform d γ).roots.count x = (gammaTransform d γ).roots.count x⁻¹ := by
+    rw [Polynomial.count_roots, Polynomial.count_roots,
+      rootMultiplicity_gammaTransform_of_neg hγdeg hγ (by linarith) (by linarith),
+      rootMultiplicity_gammaTransform_of_neg hγdeg hγ hxi.2 (ne_of_gt hxi.1),
+      gammaRootMap_inv (by linarith)]
+  have hs0 : s.count x = 0 := by
     rw [hs]
-    apply Multiset.count_filter_of_neg
-    intro hxmem
-    linarith [hxmem.1]
-  have hrep_zero :
-      (Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ)).count x = 0 := by
-    rw [Multiset.count_replicate]
-    simp [Ne.symm (ne_of_lt hx)]
-  rw [hcount_inv]
-  simp [Multiset.count_add, hs_zero, hrep_zero]
+    exact Multiset.count_filter_of_neg fun h => by linarith [h.1]
+  have hm : (s.map (fun z => z⁻¹)).count x = s.count x⁻¹ := by
+    simpa using Multiset.count_map_eq_count' (fun z : ℝ => z⁻¹) s inv_injective x⁻¹
+  rw [hc, Multiset.count_add, Multiset.count_add, hs0, Multiset.count_replicate, hm, hs,
+    Multiset.count_filter_of_pos hxi]
+  simp [Ne.symm (ne_of_lt hx)]
 
 /-- At `-1`, root multiplicity is carried entirely by the central block. -/
 private lemma count_roots_eq_center_part

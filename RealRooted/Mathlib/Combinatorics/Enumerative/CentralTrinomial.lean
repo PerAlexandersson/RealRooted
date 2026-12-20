@@ -308,42 +308,11 @@ theorem cast_centralTrinomial_two_mul_add_eq_sum_antidiagonal (q e : ℕ) (he : 
       ∑ ij ∈ antidiagonal q,
         ((2 * q + e).factorial : ℝ) /
           ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2 + e).factorial : ℝ)) := by
-  rw [cast_centralTrinomial_eq_sum_factorial]
-  have hsub : range (q + 1) ⊆ range (2 * q + e + 1) :=
-    range_subset_range.mpr (by lia)
-  calc
-    ∑ i ∈ range (2 * q + e + 1),
-        (if 2 * i ≤ 2 * q + e then
-          ((2 * q + e).factorial : ℝ) /
-            ((i.factorial : ℝ) ^ 2 * ((2 * q + e - 2 * i).factorial : ℝ))
-        else 0) =
-        ∑ i ∈ range (q + 1),
-          (if 2 * i ≤ 2 * q + e then
-            ((2 * q + e).factorial : ℝ) /
-              ((i.factorial : ℝ) ^ 2 * ((2 * q + e - 2 * i).factorial : ℝ))
-          else 0) := by
-      symm
-      refine sum_subset hsub ?_
-      intro i _ hi
-      rw [ite_eq_right ?_]
-      simp only [mem_range, not_lt] at hi
-      lia
-    _ = ∑ i ∈ range (q + 1),
-          ((2 * q + e).factorial : ℝ) /
-            ((i.factorial : ℝ) ^ 2 * ((2 * (q - i) + e).factorial : ℝ)) := by
-      refine sum_congr rfl ?_
-      intro i hi
-      have hiq : i ≤ q := by simpa only [mem_range, Nat.lt_succ_iff] using hi
-      have hsupport : 2 * i ≤ 2 * q + e := by lia
-      have hindex : 2 * q + e - 2 * i = 2 * (q - i) + e := by lia
-      rw [ite_eq_left hsupport, hindex]
-    _ = ∑ ij ∈ antidiagonal q,
-          ((2 * q + e).factorial : ℝ) /
-            ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2 + e).factorial : ℝ)) := by
-      symm
-      simpa only [Nat.succ_eq_add_one] using
-        (Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-          (fun i j => ((2 * q + e).factorial : ℝ) /
-            ((i.factorial : ℝ) ^ 2 * ((2 * j + e).factorial : ℝ))) q)
+  rw [cast_centralTrinomial_eq_sum_factorial, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  refine Eq.trans (sum_subset (s₁ := range (q + 1)) (range_subset_range.2 (by lia))
+    fun i _ hi ↦ ?_).symm (sum_congr rfl fun i hi ↦ ?_)
+  · rw [ite_eq_right (by simp only [mem_range] at hi; lia)]
+  · rw [mem_range] at hi
+    rw [ite_eq_left (by lia), show 2 * q + e - 2 * i = 2 * (q - i) + e by lia]
 
 end Nat

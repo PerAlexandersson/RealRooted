@@ -39,43 +39,29 @@ theorem wheel_inserted_initial {a : ℝ} (hl : -11 / 100 < a) (hu : a ≤ -1 / 1
     (StrictInterl ((X - C a) * wheel 1) (wheel 2) ∧
       ∀ r, ((X - C a) * wheel 1).IsRoot r → ¬(wheel 2).IsRoot r) ∧
       ∀ r, (wheel 2).IsRoot r → r < 0 := by
-  have ha : a < 0 := by linarith
   have hp := (wheel_pos_natDegree 1).1
   have hg := (wheel_pos_natDegree 2).1
-  have hlin : HasPosLeadingCoeff (X - C a) :=
-    hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
-  have hsplit : (wheel 1).Splits :=
-    Splits.of_natDegree_le_one (by rw [(wheel_pos_natDegree 1).2])
+  have hroot : ∀ r, ((X - C a) * wheel 1).IsRoot r → r = a ∨ r = -1 / 7 := fun r hr => by
+    have : (r - a) * (1 + 7 * r) = 0 := by simpa [Polynomial.IsRoot.def, wheel, recurrence] using hr
+    rcases mul_eq_zero.mp this with h | h
+    exacts [.inl (sub_eq_zero.mp h), .inr (by linarith)]
   have hd : ((X - C a) * wheel 1).natDegree = 2 := by
     rw [natDegree_mul (X_sub_C_ne_zero a) hp.ne_zero, natDegree_X_sub_C,
       (wheel_pos_natDegree 1).2]
   have hstep := strictInterl_and_no_common_of_eval_mul_derivative_neg
-    ((Splits.X_sub_C a).mul hsplit) (hlin.mul hp) hg (by lia :
+    ((Splits.X_sub_C a).mul (Splits.of_natDegree_le_one (by rw [(wheel_pos_natDegree 1).2])))
+    ((hasPosLeadingCoeff_of_monic (monic_X_sub_C a)).mul hp) hg (by lia :
       ((X - C a) * wheel 1).natDegree ≠ 0)
     (by rw [hd, (wheel_pos_natDegree 2).2]; norm_num)
     (by rw [hd, (wheel_pos_natDegree 2).2]) (by
       intro r hr
-      have hr' : (r - a) * (1 + 7 * r) = 0 := by
-        simpa [Polynomial.IsRoot.def, wheel, recurrence] using hr
-      rcases mul_eq_zero.mp hr' with hr' | hr'
-      · have : r = a := sub_eq_zero.mp hr'
-        subst r
-        have hw : 0 < (wheel 1).eval a := by
-          norm_num [wheel, recurrence]
-          linarith
-        have hs := mul_neg_of_neg_of_pos (wheel_two_eval_neg hl hu) hw
-        simpa [derivative_mul] using hs
-      · have he : r = -1 / 7 := by linarith
-        subst r
-        have hb : (wheel 2).eval (-1 / 7) = (904 / 343 : ℝ) := by norm_num [wheel, recurrence]
-        rw [hb]
-        norm_num [wheel, recurrence, derivative_mul]
+      rcases hroot r hr with rfl | rfl
+      · simpa [derivative_mul] using mul_neg_of_neg_of_pos (wheel_two_eval_neg hl hu)
+          (by norm_num [wheel, recurrence]; linarith : 0 < (wheel 1).eval r)
+      · norm_num [wheel, recurrence, derivative_mul]
         linarith)
-  refine ⟨hstep, hstep.1.roots_neg_of_eval_zero_pos hg (by rw [wheel_eval_zero 1]; norm_num) ?_⟩
-  intro r hr
-  have hr' : (r - a) * (1 + 7 * r) = 0 := by
-    simpa [Polynomial.IsRoot.def, wheel, recurrence] using hr
-  rcases mul_eq_zero.mp hr' with hr' | hr' <;> linarith
+  exact ⟨hstep, hstep.1.roots_neg_of_eval_zero_pos hg (by rw [wheel_eval_zero 1]; norm_num)
+    fun r hr => by rcases hroot r hr with rfl | rfl <;> linarith⟩
 
 /-- The initial prism is negative at every possible quadratic insertion point. -/
 theorem prism_one_eval_neg {a : ℝ} (hl : -11 / 100 < a) (hu : a < -1 / 10) :
