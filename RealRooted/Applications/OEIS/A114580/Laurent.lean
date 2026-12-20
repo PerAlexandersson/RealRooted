@@ -177,38 +177,25 @@ theorem coeff_coeff_logarithmSeries_succ {k : ℕ} (hk : k ≠ 0) (n : ℕ) :
 theorem coeff_zero_coeff_logarithmSeries (n : ℕ) :
     (coeff (n + 1) logarithmSeries).coeff 0 = 1 := by
   let φ := Polynomial.evalRingHom (0 : LaurentPolynomial ℝ)
-  have hD0 : constantCoeff logarithmDenominator = 1 := by
-    rw [← coeff_zero_eq_constantCoeff_apply]
-    simp [logarithmDenominator, productSeries, upSeries, downSeries]
-  have hX : φ Polynomial.X = 0 := by simp [φ]
-  have hQ (p : PowerSeries (LaurentPolynomial ℝ)) : map φ (map Polynomial.C p) = p := by
-    apply PowerSeries.ext
-    intro j
-    simp [coeff_map, φ]
   have hmap : map φ logarithmDenominator = productSeries := by
-    rw [logarithmDenominator, map_sub, map_mul, map_C, hX, map_zero,
-      zero_mul, sub_zero, hQ]
-  have he : map φ (-logOf logarithmDenominator) = -logOf productSeries := by
-    rw [map_neg, map_logOf φ logarithmDenominator hD0, hmap]
+    ext j; simp [logarithmDenominator, φ, coeff_map]
   rw [logarithmSeries, coeff_laurentCoeff, coeff_map]
   change ((AddMonoidAlgebra.commRingEquiv
     (coeff (n + 1) (-logOf logarithmDenominator))).coeff (-1)).coeff 0 = _
   rw [LaurentPolynomial.coeff_coeff_commRingEquiv, Polynomial.coeff_zero_eq_eval_zero]
   change (φ (coeff (n + 1) (-logOf logarithmDenominator))).coeff (-1) = _
-  rw [← coeff_map, he]
+  rw [← coeff_map, map_neg (map φ), map_logOf φ logarithmDenominator
+    (by simp [logarithmDenominator, productSeries, upSeries, downSeries]), hmap]
   let : HasUniqueDiv (LaurentPolynomial ℝ) := HasUniqueDiv.of_module_rat _
-  rw [productSeries, logOf_mul _ _ (by simp [upSeries]) (by simp [downSeries]),
-    neg_add, map_add]
-  rw [upSeries, downSeries, coeff_neg_logOf_one_sub_mul_X _ (by lia),
-    coeff_neg_logOf_one_sub_mul_X _ (by lia)]
-  rw [LaurentPolynomial.algebraMap_apply, map_div₀, map_one, map_natCast,
-    ← LaurentPolynomial.single_eq_C]
-  rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-    AddMonoidAlgebra.coeff_single_zero_mul, AddMonoidAlgebra.coeff_single_zero_mul]
+  rw [productSeries, logOf_mul _ _ (by simp [upSeries]) (by simp [downSeries]), neg_add, map_add,
+    upSeries, downSeries, coeff_neg_logOf_one_sub_mul_X _ (by lia),
+    coeff_neg_logOf_one_sub_mul_X _ (by lia), LaurentPolynomial.algebraMap_apply, map_div₀,
+    map_one, map_natCast, ← LaurentPolynomial.single_eq_C, AddMonoidAlgebra.coeff_add,
+    Finsupp.add_apply, AddMonoidAlgebra.coeff_single_zero_mul,
+    AddMonoidAlgebra.coeff_single_zero_mul]
   have hu : ((1 + LaurentPolynomial.T (-1)) ^ (n + 1) : LaurentPolynomial ℝ).coeff (-1) =
       (n + 1 : ℝ) := by
-    simpa using (LaurentPolynomial.coeff_one_add_T_neg_pow_mul_T
-      (R := ℝ) (n + 1) 0)
+    simpa using LaurentPolynomial.coeff_one_add_T_neg_pow_mul_T (R := ℝ) (n + 1) 0
   rw [hu, LaurentPolynomial.T_pow]
   simp only [mul_one, LaurentPolynomial.T_apply, ite_eq_right (by lia :
     ((n + 1 : ℕ) : ℤ) ≠ -1), mul_zero, add_zero]

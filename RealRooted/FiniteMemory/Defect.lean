@@ -444,38 +444,26 @@ theorem exists_bounded_residue_minimizer {r p q : ℕ} {active : Set ℕ}
     (hle : ∀ l ∈ active, l ≤ r) (a : Fin p) :
     ∃ w, IsLagWord r active w ∧ Nat.ModEq p (wordLag w) a.1 ∧
       wordCost δ w = residueDefect r q active δ a.1 ∧ w.length < p ∧ p ∉ w := by
-  let aq : Fin q := ⟨a.1 % q, Nat.mod_lt _ hq_pos⟩
-  obtain ⟨v, hv, hvmod⟩ := exists_lagWord_modEq r q active hq_pos hsetGcd hpos hle aq
-  have hvres : wordLag v % q = a.1 % q := hvmod.trans (Nat.mod_modEq a.1 q)
-  obtain ⟨v, hv, hvres, hvcost⟩ :=
-    exists_wordCost_eq_residueDefect (active := active) (δ := δ) ⟨v, hv, hvres⟩
-  have hvmod : Nat.ModEq q (wordLag v) a.1 := hvres
+  obtain ⟨v, hv, hvmod⟩ := exists_lagWord_modEq r q active hq_pos hsetGcd hpos hle
+    ⟨a.1 % q, Nat.mod_lt _ hq_pos⟩
+  obtain ⟨v, hv, hvres, hvcost⟩ := exists_wordCost_eq_residueDefect (active := active)
+    (δ := δ) ⟨v, hv, hvmod.trans (Nat.mod_modEq a.1 q)⟩
   obtain ⟨z, hz, hzcost, hzmod⟩ := exists_zeroCost_adjustment hp hp_active hp_cost hq
-    hpos hle hvmod
-  have hvz_valid : IsLagWord r active (v ++ z) := by
-    exact fun l hl => (List.mem_append.mp hl).elim (hv l) (hz l)
-  obtain ⟨u, hu, humod, hucost, hulength⟩ :=
-    exists_short_lagWord hp (v ++ z) hvz_valid
-  let w := eraseLag p u
-  have hw : IsLagWord r active w := eraseLag_isLagWord hu
-  have hwpmod : Nat.ModEq p (wordLag w) a.1 :=
+    hpos hle hvres
+  obtain ⟨u, hu, humod, hucost, hulength⟩ := exists_short_lagWord hp (v ++ z)
+    fun l hl => (List.mem_append.mp hl).elim (hv l) (hz l)
+  have hwpmod : Nat.ModEq p (wordLag (eraseLag p u)) a.1 :=
     (wordLag_eraseLag_modEq p u).trans (humod.trans (by
       simpa only [wordLag, List.sum_append] using hzmod))
-  have hqp : q ∣ p := by
-    rw [← hq]
-    exact Nat.setGcd_dvd_of_mem ⟨hp_active, hp_cost⟩
-  have hwqmod : wordLag w % q = a.1 % q := hwpmod.of_dvd hqp
-  have hwcost_le : wordCost δ w ≤ residueDefect r q active δ a.1 := by
+  have hqp : q ∣ p := hq ▸ Nat.setGcd_dvd_of_mem ⟨hp_active, hp_cost⟩
+  have hcost : wordCost δ (eraseLag p u) ≤ residueDefect r q active δ a.1 := by
     rw [wordCost_eraseLag_eq hp_cost]
-    calc
-      wordCost δ u ≤ wordCost δ (v ++ z) := hucost
-      _ = wordCost δ v + wordCost δ z := by
-        simp only [wordCost, List.map_append, List.sum_append]
+    calc wordCost δ u ≤ wordCost δ (v ++ z) := hucost
+      _ = wordCost δ v + wordCost δ z := by simp only [wordCost, List.map_append, List.sum_append]
       _ = residueDefect r q active δ a.1 := by rw [hvcost, hzcost, add_zero]
-  have hwcost : wordCost δ w = residueDefect r q active δ a.1 :=
-    le_antisymm hwcost_le (residueDefect_le_wordCost (δ := δ) hw hwqmod)
-  exact ⟨w, hw, hwpmod, hwcost, (length_eraseLag_le p u).trans_lt hulength,
-    not_mem_eraseLag p u⟩
+  exact ⟨eraseLag p u, eraseLag_isLagWord hu, hwpmod,
+    le_antisymm hcost (residueDefect_le_wordCost (eraseLag_isLagWord hu) (hwpmod.of_dvd hqp)),
+    (length_eraseLag_le p u).trans_lt hulength, not_mem_eraseLag p u⟩
 
 
 /-- Coprime active lags and a chosen zero-cost lag produce sharp residue bridges. -/

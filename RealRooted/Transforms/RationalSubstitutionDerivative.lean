@@ -253,31 +253,11 @@ private theorem derivativeTransport_term {R : Type*} [CommRing R]
           homogenizedSubstitution N A B (derivative^[j] p) +
         substitutionWronskian A B * derivativeTransportCoeff N A B r j *
           homogenizedSubstitution N A B (derivative^[j + 1] p) := by
-  have hjdeg : (derivative^[j] p).natDegree ≤ N :=
-    (natDegree_iterate_derivative p j).trans ((Nat.sub_le _ _).trans hdeg)
-  have hfirst := homogenizedSubstitution_firstDerivative (A := A) (B := B) hjdeg
-  rw [Function.iterate_succ_apply']
-  calc
-    B ^ 2 *
-          (derivativeTransportCoeff N A B r j *
-            homogenizedSubstitution N A B (derivative^[j] p)).derivative -
-        C (2 * r : R) * B * B.derivative *
-          (derivativeTransportCoeff N A B r j *
-            homogenizedSubstitution N A B (derivative^[j] p)) =
-      (derivativeTransportCoeff N A B r j).derivative *
-          (B ^ 2 * homogenizedSubstitution N A B (derivative^[j] p)) +
-        derivativeTransportCoeff N A B r j *
-          (B ^ 2 *
-            (homogenizedSubstitution N A B (derivative^[j] p)).derivative) -
-        C (2 * r : R) * B * B.derivative *
-          derivativeTransportCoeff N A B r j *
-          homogenizedSubstitution N A B (derivative^[j] p) := by
-            rw [derivative_mul]
-            ring
-    _ = _ := by
-      rw [hfirst]
-      simp only [map_sub, Nat.cast_mul, Nat.cast_ofNat]
-      ring
+  have hfirst := homogenizedSubstitution_firstDerivative (A := A) (B := B)
+    ((natDegree_iterate_derivative p j).trans ((Nat.sub_le _ _).trans hdeg))
+  rw [Function.iterate_succ_apply', derivative_mul]
+  simp only [map_sub, Nat.cast_mul, Nat.cast_ofNat]
+  linear_combination derivativeTransportCoeff N A B r j * hfirst
 
 private theorem derivativeTransport_sum_succ {R : Type*} [CommRing R]
     (N r : ℕ) (A B : R[X]) (H : ℕ → R[X]) :

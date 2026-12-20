@@ -18,21 +18,6 @@ open Polynomial
 
 namespace RealRooted
 
-private lemma neg_one_pow_mul_self (n : Nat) :
-    ((-1 : ℝ) ^ n) * ((-1 : ℝ) ^ n) = 1 := by
-  rw [← pow_add, ← two_mul, pow_mul]
-  simp
-
-private lemma neg_one_pow_add_two (n : Nat) :
-    ((-1 : ℝ) ^ (n + 2)) = (-1 : ℝ) ^ n := by
-  rw [show n + 2 = n + 1 + 1 by rfl, pow_succ, pow_succ]
-  ring_nf
-
-private lemma neg_one_pow_succ (n : Nat) :
-    ((-1 : ℝ) ^ (n + 1)) = -((-1 : ℝ) ^ n) := by
-  rw [pow_succ]
-  ring
-
 /-- Positive-slope parameterized affine Favard wrapper after row-sign
 normalization.  This packages
 `P_{n+2}=-(s_{n+1}X-α_{n+1})P_{n+1}-β_{n+1}P_n`, with positive slopes and
@@ -49,33 +34,19 @@ theorem favardInterlacing_affine_param_coeff_rowSign
           C (β (n + 1)) * P n) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) := by
   let Q : Nat → ℝ[X] := fun n => C ((-1 : ℝ) ^ n) * P n
-  have hQ0 : Q 0 = 1 := by simp [Q, hP0]
-  have hQ1 : Q 1 = C (s 0) * X - C (α 0) := by simp [Q, hP1]
-  have hQstep : ∀ n : Nat,
-      Q (n + 2) =
-        (C (s (n + 1)) * X - C (α (n + 1))) * Q (n + 1) -
-          C (β (n + 1)) * Q n := by
-    intro n
-    dsimp [Q]
-    rw [neg_one_pow_add_two n, neg_one_pow_succ n, hstep n, C_neg]
-    ring_nf
-  have hQstrictInterl : ∀ n : Nat, StrictInterl (Q n) (Q (n + 1)) :=
-    favardInterlacing_affine_param_coeff hs hβ hQ0 hQ1 hQstep
+  have hQP (m : Nat) : C ((-1 : ℝ) ^ m) * Q m = P m := by
+    simp only [Q, ← mul_assoc, ← C_mul, ← mul_pow]
+    simp
+  have hQstep (n : Nat) :
+      Q (n + 2) = (C (s (n + 1)) * X - C (α (n + 1))) * Q (n + 1) -
+        C (β (n + 1)) * Q n := by
+    simp only [Q, hstep n, pow_succ, C_mul, C_neg, C_1]
+    ring
   intro n
-  have hleft_ne : ((-1 : ℝ) ^ n) ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hright_ne : ((-1 : ℝ) ^ (n + 1)) ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hscaled : StrictInterl (C ((-1 : ℝ) ^ n) * Q n)
-      (C ((-1 : ℝ) ^ (n + 1)) * Q (n + 1)) :=
-    StrictInterl.C_mul_right (StrictInterl.C_mul_left (hQstrictInterl n) hleft_ne) hright_ne
-  have hleft_eq : C ((-1 : ℝ) ^ n) * Q n = P n := by
-    dsimp [Q]
-    rw [← mul_assoc, ← C_mul, neg_one_pow_mul_self n]
-    simp
-  have hright_eq : C ((-1 : ℝ) ^ (n + 1)) * Q (n + 1) = P (n + 1) := by
-    dsimp [Q]
-    rw [← mul_assoc, ← C_mul, neg_one_pow_mul_self (n + 1)]
-    simp
-  rwa [hleft_eq, hright_eq] at hscaled
+  have h := ((favardInterlacing_affine_param_coeff hs hβ (by simp [Q, hP0])
+    (by simp [Q, hP1]) hQstep n).C_mul_left (a := (-1 : ℝ) ^ n) (by simp)).C_mul_right
+    (a := (-1 : ℝ) ^ (n + 1)) (by simp)
+  rwa [hQP, hQP] at h
 
 /-- Positive-slope affine Favard wrapper after row-sign normalization.  This
 packages the Chebyshev-like shape

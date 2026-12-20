@@ -144,39 +144,20 @@ private theorem generalizedLaguerreOperator_inner_monomial_symm
         (laguerreDifferentialOperator α (monomial i a)) (monomial j b) =
       generalizedLaguerreInner α (monomial i a)
         (laguerreDifferentialOperator α (monomial j b)) := by
-  rw [laguerreDifferentialOperator_monomial,
-    laguerreDifferentialOperator_monomial]
-  cases i with
-  | zero =>
-      cases j with
-      | zero => simp
-      | succ j =>
-          simp only [generalizedLaguerreInner_add_left,
-            generalizedLaguerreInner_add_right,
-            generalizedLaguerreInner_monomial, Nat.zero_sub,
-            Nat.cast_zero, Nat.succ_sub_one, zero_add]
-          have hrec := generalizedLaguerreMoment_succ hα j
-          push_cast at hrec ⊢
-          linear_combination -a * b * ((j : ℝ) + 1) * hrec
-  | succ i =>
-      cases j with
-      | zero =>
-          simp only [generalizedLaguerreInner_add_left,
-            generalizedLaguerreInner_add_right,
-            generalizedLaguerreInner_monomial, Nat.zero_sub,
-            Nat.cast_zero, Nat.succ_sub_one, zero_add, add_zero]
-          have hrec := generalizedLaguerreMoment_succ hα i
-          push_cast at hrec ⊢
-          linear_combination a * b * ((i : ℝ) + 1) * hrec
-      | succ j =>
-          simp only [generalizedLaguerreInner_add_left,
-            generalizedLaguerreInner_add_right,
-            generalizedLaguerreInner_monomial, Nat.succ_sub_one,
-            Nat.cast_add, Nat.cast_one, Nat.add_comm, Nat.add_left_comm]
-          have hrec := generalizedLaguerreMoment_succ hα (i + j + 1)
-          simp only [Nat.cast_add, Nat.cast_one] at hrec
-          push_cast at hrec ⊢
-          linear_combination a * b * ((i : ℝ) - (j : ℝ)) * hrec
+  rw [laguerreDifferentialOperator_monomial, laguerreDifferentialOperator_monomial]
+  simp only [generalizedLaguerreInner_add_left, generalizedLaguerreInner_add_right,
+    generalizedLaguerreInner_monomial]
+  rcases i with _ | i <;> rcases j with _ | j <;>
+    simp only [Nat.zero_sub, Nat.add_sub_cancel, zero_add, add_zero, Nat.cast_zero,
+      Nat.cast_add, Nat.cast_one]
+  · simp
+  · linear_combination -a * b * ((j : ℝ) + 1) * generalizedLaguerreMoment_succ hα j
+  · linear_combination a * b * ((i : ℝ) + 1) * generalizedLaguerreMoment_succ hα i
+  · have hrec := generalizedLaguerreMoment_succ hα (i + j + 1)
+    push_cast at hrec
+    rw [show i + 1 + j = i + (j + 1) by lia, show i + 1 + (j + 1) = i + j + 1 + 1 by lia,
+      show i + (j + 1) = i + j + 1 by lia]
+    linear_combination a * b * ((i : ℝ) - j) * hrec
 
 /-- The generalized Laguerre differential operator is self-adjoint for its
 signed Gamma moment pairing. -/

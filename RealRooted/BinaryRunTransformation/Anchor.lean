@@ -348,33 +348,16 @@ theorem exists_pos_pathMatchingPolynomial_add_C_splits {N : ℕ}
       (Filter.Eventually.of_forall fun u : ℝ ↦ by simp [q])
       (by simpa [q] using pathMatchingPolynomial_splits N)
       (by simpa [q] using pathMatchingPolynomial_hasSimpleRoots N)
-      (by
-        intro x hx
-        have heval : (fun z : ℝ × ℝ ↦ (q z.1).eval z.2) =
-            fun z ↦ (pathMatchingPolynomial N).eval z.2 + z.1 := by
-          funext z
-          simp [q]
-        rw [heval]
+      (fun x _ ↦ by
+        simp only [q, eval_add, eval_C]
         exact (((Polynomial.contDiff_aeval (pathMatchingPolynomial N) 1).comp
           contDiff_snd).add contDiff_fst).contDiffAt)
-  have hsplits : ∀ᶠ u in nhds (0 : ℝ), (q u).Splits :=
-    hlocal.mono fun u hu ↦ hu.1
-  rcases Metric.mem_nhds_iff.mp hsplits with ⟨δ, hδ, hball⟩
-  let ε : ℝ := min (δ / 2) (1 / 2)
-  have hε : 0 < ε := by
-    dsimp [ε]
-    positivity
-  have hεδ : ε < δ := by
-    dsimp [ε]
-    exact (min_le_left _ _).trans_lt (half_lt_self hδ)
-  have hε1 : ε < 1 := by
-    dsimp [ε]
-    linarith [min_le_right (δ / 2) (1 / 2 : ℝ)]
-  refine ⟨ε, hε, hε1, ?_, ?_⟩
-  · apply hball
-    simpa [Real.dist_eq, abs_of_pos hε] using hεδ
-  · apply hball
-    simpa [Real.dist_eq, abs_of_pos hε] using hεδ
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (hlocal.mono fun u hu ↦ hu.1)
+  have hb (e : ℝ) (he : |e| < δ) : (q e).Splits := hball (by simpa [Real.dist_eq] using he)
+  obtain ⟨ε, hε, hεδ, hε1⟩ : ∃ ε : ℝ, 0 < ε ∧ ε < δ ∧ ε < 1 :=
+    ⟨min (δ / 2) (1 / 2), by positivity, (min_le_left _ _).trans_lt (half_lt_self hδ),
+      (min_le_right _ _).trans_lt (by norm_num)⟩
+  exact ⟨ε, hε, hε1, hb ε (by rwa [abs_of_pos hε]), hb (-ε) (by rwa [abs_neg, abs_of_pos hε])⟩
 
 /-- The limiting polynomial in the small-scale binary-run deformation. -/
 def binaryRunAnchor (n : ℕ) (p : ℝ[X]) : ℝ[X] :=

@@ -149,36 +149,12 @@ theorem diagonal_coeff_rawFactor_prod_eq_coeff_sum
       ∑ j ∈ Finset.range (Fintype.card I + 1),
         p.coeff j * (Nat.choose j k : ℝ) * (Nat.choose (M - j) k : ℝ) := by
   classical
-  rw [diagonal_coeff_rawFactor_prod_eq_subset_sum g hcard k]
-  have hpowerset_univ :
-      (Finset.univ : Finset I).powerset =
-        (Finset.univ : Finset (Finset I)) := by
-    ext S
-    simp
-  change
-    (∑ S ∈ (Finset.univ : Finset (Finset I)),
-        (∏ i ∈ S, g i) * (Nat.choose S.card k : ℝ) *
-          (Nat.choose (M - S.card) k : ℝ)) = _
-  rw [← hpowerset_univ, Finset.sum_powerset]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hp_coeff :
-      p.coeff j =
-        ∑ S ∈ (Finset.univ : Finset I).powersetCard j, ∏ i ∈ S, g i := by
-    rw [hp]
-    simpa using coeff_prod_one_add_C_mul_X (Finset.univ : Finset I) g j
-  calc
-    (∑ S ∈ (Finset.univ : Finset I).powersetCard j,
-        (∏ i ∈ S, g i) * (Nat.choose S.card k : ℝ) *
-          (Nat.choose (M - S.card) k : ℝ)) =
-        ∑ S ∈ (Finset.univ : Finset I).powersetCard j,
-          (∏ i ∈ S, g i) * (Nat.choose j k : ℝ) *
-            (Nat.choose (M - j) k : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro S hS
-      rw [(Finset.mem_powersetCard.mp hS).2]
-    _ = p.coeff j * (Nat.choose j k : ℝ) * (Nat.choose (M - j) k : ℝ) := by
-      rw [← Finset.sum_mul, ← Finset.sum_mul, ← hp_coeff]
+  subst hp
+  rw [diagonal_coeff_rawFactor_prod_eq_subset_sum g hcard k, ← Finset.powerset_univ,
+    Finset.sum_powerset]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [coeff_prod_one_add_C_mul_X, Finset.sum_mul, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun S hS ↦ by rw [(Finset.mem_powersetCard.mp hS).2]
 
 theorem scalar_mul_normalizedFactor (g : ℝ) (hg : 0 < g) :
     embedReal (1 + g) * normalizedFactor (g / (1 + g)) (1 / (1 + g)) =

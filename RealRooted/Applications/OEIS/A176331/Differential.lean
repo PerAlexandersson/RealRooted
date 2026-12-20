@@ -58,37 +58,26 @@ theorem generatingFunction_differential :
   let a := -denominator * discriminant
   let c := -discriminant
   have hq : a * generatingFunction ^ 2 - c * generatingFunction + 1 = 0 := by
-    dsimp only [a, c]
-    linear_combination -generatingFunction_quadratic
+    dsimp only [a, c]; linear_combination -generatingFunction_quadratic
   let dx := TuranHurwitz.coefficientDerivation (Polynomial.derivative' (R := ℝ))
-  have hneg (f : PowerSeries (Polynomial ℝ)) :
-      mapDerivation (Polynomial.derivative' (R := ℝ)) (-f) =
-        -mapDerivation Polynomial.derivative' f := dx.map_neg f
-  have htwo : mapDerivation (Polynomial.derivative' (R := ℝ))
-      (2 : PowerSeries (Polynomial ℝ)) = 0 := dx.map_natCast 2
-  have hdtwo : derivative (2 : PowerSeries (Polynomial ℝ)) = 0 := by
-    change derivative (C (2 : Polynomial ℝ)) = 0
-    exact derivative_C
+  have hneg : ∀ f, mapDerivation (Polynomial.derivative' (R := ℝ)) (-f) =
+      -mapDerivation _ f := dx.map_neg
+  have htwo : mapDerivation (Polynomial.derivative' (R := ℝ)) 2 = 0 := dx.map_natCast 2
+  have hdtwo : derivative (2 : PowerSeries (Polynomial ℝ)) = 0 := derivative_C (r := 2)
   have hf : IsUnit (constantCoeff (2 * a * generatingFunction - c)) := by
     have hF : constantCoeff generatingFunction = 1 := by
-      rw [← coeff_zero_eq_constantCoeff_apply, coeff_generatingFunction]
-      norm_num [polynomial, coefficient]
-    have he : constantCoeff (2 * a * generatingFunction - c) = -3 := by
-      norm_num [a, c, denominator, discriminant, hF, map_ofNat]
-    rw [he]
-    simpa only [map_neg, map_ofNat] using
-      (isUnit_iff_ne_zero.mpr (by norm_num : (-3 : ℝ) ≠ 0)).map Polynomial.C
+      simp [← coeff_zero_eq_constantCoeff_apply, coeff_generatingFunction, polynomial, coefficient]
+    rw [show constantCoeff (2 * a * generatingFunction - c) = Polynomial.C (-3) by
+      norm_num [a, c, denominator, discriminant, hF, map_ofNat]]
+    exact (isUnit_iff_ne_zero.mpr (by norm_num)).map _
   refine powerSeries_quadratic_differential_eq_of_certificate Polynomial.derivative'
     a c generatingFunction (X * differentialU) differentialV differentialW differentialR
     hq ?_ ?_ hf <;>
-    simp only [a, c, denominator, discriminant, pow_two,
-      hneg, htwo, hdtwo, Derivation.leibniz, map_neg,
-      map_sub, map_add, Derivation.map_one_eq_zero,
-      derivative_X, derivative_C, mapDerivation_mul,
-      mapDerivation_sub, mapDerivation_add, mapDerivation_one, mapDerivation_X,
-      mapDerivation_C, Polynomial.derivative'_apply,
-      Polynomial.derivative_X, smul_eq_mul] <;>
-    simp only [differentialU, differentialV, differentialW, differentialR,
-      map_add, map_sub, map_mul, map_ofNat, map_pow, map_one, map_neg] <;> ring
+    simp only [a, c, denominator, discriminant, differentialU, differentialV, differentialW,
+      differentialR, pow_two, hneg, htwo, hdtwo, Derivation.leibniz, map_neg, map_sub, map_add,
+      Derivation.map_one_eq_zero, derivative_X, derivative_C, mapDerivation_mul, map_mul,
+      mapDerivation_sub, mapDerivation_add, mapDerivation_one, mapDerivation_X, map_ofNat,
+      mapDerivation_C, Polynomial.derivative'_apply, Polynomial.derivative_X, smul_eq_mul,
+      map_pow, map_one] <;> ring
 
 end RealRooted.Applications.OEIS.A176331

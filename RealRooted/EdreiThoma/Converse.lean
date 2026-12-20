@@ -317,31 +317,18 @@ private theorem exists_nonneg_eq_affine_of_series_zero {h : ℂ → ℂ}
     ∃ γ : ℝ, 0 ≤ γ ∧ ∀ z : ℂ, h z = h 0 + γ * z := by
   obtain ⟨p, hp, hp_sum⟩ := h1
   obtain ⟨q, hq, hq_sum⟩ := h2
-  apply exists_nonneg_eq_affine_of_series hh hodd hα hβ sα sβ
-  · intro ε hε
-    refine ⟨natCauchyConvolution p (expSeq ε), ?_, fun z => ?_⟩
-    · intro n
-      exact Finset.sum_nonneg fun k _ =>
-        mul_nonneg (hp k) (div_nonneg (pow_nonneg hε.le _) (Nat.cast_nonneg _))
-    · have hs := Lib.hasSum_conv_mul
-        (Lib.summable_norm_of_nonneg_hasSum hp hp_sum z)
-        (Lib.summable_norm_expSeq ε z)
-      rw [(hp_sum z).tsum_eq, (Lib.hasSum_expSeq ε z).tsum_eq] at hs
-      convert hs using 1
-      rw [Complex.exp_add]
-      ring
-  · intro ε hε
-    refine ⟨natCauchyConvolution q (expSeq ε), ?_, fun z => ?_⟩
-    · intro n
-      exact Finset.sum_nonneg fun k _ =>
-        mul_nonneg (hq k) (div_nonneg (pow_nonneg hε.le _) (Nat.cast_nonneg _))
-    · have hs := Lib.hasSum_conv_mul
-        (Lib.summable_norm_of_nonneg_hasSum hq hq_sum z)
-        (Lib.summable_norm_expSeq ε z)
-      rw [(hq_sum z).tsum_eq, (Lib.hasSum_expSeq ε z).tsum_eq] at hs
-      convert hs using 1
-      rw [sub_eq_add_neg, Complex.exp_add]
-      ring
+  have key {p : ℕ → ℝ} {F T : ℂ → ℂ} (hp : ∀ n, 0 ≤ p n) {ε : ℝ} (hε : 0 < ε)
+      (hF : ∀ z, HasSum (fun n => (p n : ℂ) * z ^ n) (F z))
+      (hT : ∀ z, T z = F z * Complex.exp (ε * z)) :
+      ∃ r : ℕ → ℝ, (∀ n, 0 ≤ r n) ∧ ∀ z, HasSum (fun n => (r n : ℂ) * z ^ n) (T z) := by
+    refine ⟨natCauchyConvolution p (expSeq ε), fun n => Finset.sum_nonneg fun k _ =>
+      mul_nonneg (hp k) (div_nonneg (pow_nonneg hε.le _) (Nat.cast_nonneg _)), fun z => ?_⟩
+    have hs := Lib.hasSum_conv_mul (Lib.summable_norm_of_nonneg_hasSum hp hF z)
+      (Lib.summable_norm_expSeq ε z)
+    rwa [(hF z).tsum_eq, (Lib.hasSum_expSeq ε z).tsum_eq, ← hT] at hs
+  refine exists_nonneg_eq_affine_of_series hh hodd hα hβ sα sβ (fun ε hε => ?_) fun ε hε => ?_
+  · exact key hp hε hp_sum fun z => by rw [Complex.exp_add]; ring
+  · exact key hq hε hq_sum fun z => by rw [sub_eq_add_neg, Complex.exp_add]; ring
 
 /-- The even part `a₀, a₂, a₄, …` of a PF sequence is PF: its Toeplitz matrix is a submatrix
 of the Toeplitz matrix of `a`. -/

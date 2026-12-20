@@ -38,37 +38,23 @@ private theorem hasLongCycles_three_six (σ : Equiv.Perm (Fin 6)) :
       simp [Equiv.Perm.sum_cycleType, LongCycleDescents.support_univ_of_allowed h (by decide)]
     have hl : ∀ j ∈ σ.cycleType.toList, 3 ≤ j :=
       fun j hj => LongCycleDescents.le_of_mem_cycleType h (by simpa using hj)
-    have he : σ.cycleType.toList = [6] ∨ σ.cycleType.toList = [3, 3] := by
-      generalize σ.cycleType.toList = l at hs hl ⊢
-      cases l with
-      | nil => simp at hs
-      | cons a l =>
-        cases l with
-        | nil => left; simpa using hs
-        | cons b l =>
-          cases l with
-          | nil =>
-            have ha := hl a (by simp)
-            have hb := hl b (by simp)
-            simp only [List.sum_cons, List.sum_nil] at hs
-            have hea : a = 3 := by lia
-            have heb : b = 3 := by lia
-            simp [hea, heb]
-          | cons c l =>
-            have ha := hl a (by simp)
-            have hb := hl b (by simp)
-            have hc := hl c (by simp)
-            simp only [List.sum_cons] at hs
-            lia
-    rcases he with he | he
-    · left; simpa using congrArg (fun l : List ℕ => (l : Multiset ℕ)) he
-    · right
-      have hc := congrArg (fun l : List ℕ => (l : Multiset ℕ)) he
-      have ht : (([3, 3] : List ℕ) : Multiset ℕ) = {3, 3} := by decide +kernel
-      rwa [Multiset.coe_toList, ht] at hc
-  · rintro (h | h)
-    · exact hasLongCycles_of_cycleType h (by decide) (by simp)
-    · exact hasLongCycles_of_cycleType h (by decide) (by simp)
+    rw [← Multiset.coe_toList σ.cycleType]
+    generalize σ.cycleType.toList = l at hs hl
+    rcases l with _ | ⟨a, _ | ⟨b, _ | ⟨c, l⟩⟩⟩
+    · simp at hs
+    · simp_all
+    · have ha := hl a (by simp)
+      have hb := hl b (by simp)
+      simp only [List.sum_cons, List.sum_nil] at hs
+      obtain rfl : a = 3 := by lia
+      obtain rfl : b = 3 := by lia
+      exact Or.inr rfl
+    · have := hl a (by simp)
+      have := hl b (by simp)
+      have := hl c (by simp)
+      simp only [List.sum_cons] at hs
+      lia
+  · rintro (h | h) <;> exact hasLongCycles_of_cycleType h (by decide) (by simp)
 
 /-- The repeated-three class is exactly the part excluded by the last cutoff at size six. -/
 theorem descentPolynomial_three_three_add_singleton :
