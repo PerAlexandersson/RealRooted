@@ -146,36 +146,20 @@ No finite order assumption on the input linear operator is needed. -/
 theorem iterate_commutator_eq_zero_iff [CharZero K] (L : Module.End K K[X]) (d : ℕ) :
     (commutator (LinearMap.mulLeft K X))^[d + 1] L = 0 ↔
       ∃ a : ℕ → K[X], L = differentialSum d a := by
-  constructor
+  refine ⟨fun h => ?_, ?_⟩
   · induction d generalizing L with
     | zero =>
-        intro h
-        refine ⟨fun _ => L 1, ?_⟩
-        simpa only [differentialSum, Nat.zero_add, Finset.sum_range_one, differentialTerm, pow_zero,
-          mul_one] using eq_mulLeft_of_commutator_eq_zero (K := K) L h
+        exact ⟨fun _ => L 1, by simpa [differentialSum, differentialTerm] using
+          eq_mulLeft_of_commutator_eq_zero (K := K) L h⟩
     | succ d ih =>
-        intro h
-        have hδ : (commutator (LinearMap.mulLeft K X))^[d + 1]
-            (commutator (LinearMap.mulLeft K X) L) = 0 := by
-          rwa [← Function.iterate_succ_apply]
-        obtain ⟨a, ha⟩ := ih _ hδ
-        let Q := ∑ i ∈ Finset.range (d + 1),
-          differentialTerm ((i + 1 : K)⁻¹ • a i) (i + 1)
-        have hQ : commutator (LinearMap.mulLeft K X) Q = differentialSum d a :=
-          commutator_sum_primitive d a
-        have hzero : commutator (LinearMap.mulLeft K X) (L - Q) = 0 := by
-          rw [map_sub, ha, hQ, sub_self]
-        have hmul := eq_mulLeft_of_commutator_eq_zero (K := K) (L - Q) hzero
+        obtain ⟨a, ha⟩ := ih (commutator (LinearMap.mulLeft K X) L)
+          (by rwa [← Function.iterate_succ_apply])
+        set Q := ∑ i ∈ Finset.range (d + 1), differentialTerm ((i + 1 : K)⁻¹ • a i) (i + 1)
+        have hmul := eq_mulLeft_of_commutator_eq_zero (K := K) (L - Q)
+          (by rw [map_sub, ha, commutator_sum_primitive, sub_self])
         refine ⟨fun i => if i = 0 then (L - Q) 1 else (i : K)⁻¹ • a (i - 1), ?_⟩
-        have hsum : differentialSum (d + 1)
-            (fun i => if i = 0 then (L - Q) 1 else (i : K)⁻¹ • a (i - 1)) =
-            LinearMap.mulLeft K ((L - Q) 1) + Q := by
-          rw [differentialSum, Finset.sum_range_succ']
-          simp only [Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte,
-            Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, differentialTerm,
-            pow_zero, mul_one]
-          exact add_comm _ _
-        rw [hsum, ← hmul, sub_add_cancel]
+        rw [differentialSum, Finset.sum_range_succ']
+        simpa [differentialTerm, Q] using eq_add_of_sub_eq' hmul
   · rintro ⟨a, rfl⟩
     exact iterate_commutator_differentialSum d a
 

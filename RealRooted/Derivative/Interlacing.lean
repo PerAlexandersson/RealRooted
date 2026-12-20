@@ -49,7 +49,7 @@ so that the induction goes through when we drop the first element. -/
 
 /-- Each constructed element is a root of f' in [r₁, r₂].
     Uses sub-multiset condition `≤` to handle repeated roots. -/
-private lemma mkInterleaving_spec (f : ℝ[X]) :
+private theorem mkInterleaving_spec (f : ℝ[X]) :
     ∀ (rs : List ℝ) (hrs : ∀ r ∈ rs, f.IsRoot r)
       (_ : rs.Pairwise (· ≤ ·))
       (_ : (↑rs : Multiset ℝ) ≤ f.roots),
@@ -59,31 +59,18 @@ private lemma mkInterleaving_spec (f : ℝ[X]) :
     refine ⟨?_, ?_⟩ <;> simp [mkInterleaving, ListInterlaces]
   | r₁ :: r₂ :: rest, hrs, hsorted, hsub => by
     have hr₁r₂ : r₁ ≤ r₂ := List.rel_of_pairwise_cons hsorted (.head _)
-    have hrest : ∀ r ∈ r₂ :: rest, f.IsRoot r :=
-      List.forall_mem_of_forall_mem_cons hrs
-    have hsorted_tail := (List.pairwise_cons.mp hsorted).2
-    have hsub_tail : (↑(r₂ :: rest) : Multiset ℝ) ≤ f.roots := by
-      exact (Multiset.le_cons_self _ r₁).trans hsub
-    have ih := mkInterleaving_spec f (r₂ :: rest) hrest hsorted_tail hsub_tail
+    have ih := mkInterleaving_spec f (r₂ :: rest) (List.forall_mem_of_forall_mem_cons hrs)
+      (List.pairwise_cons.mp hsorted).2 ((Multiset.le_cons_self _ r₁).trans hsub)
     simp only [mkInterleaving]
-    constructor
-    · intro s hs
-      simp only [List.mem_cons] at hs
-      rcases hs with rfl | hs
-      · split_ifs with hlt
-        · grind
-        · have heq : r₁ = r₂ := le_antisymm hr₁r₂ (not_lt.mp hlt)
-          have hcount_list
-              : 2 ≤ Multiset.count r₁ (↑(r₁ :: r₂ :: rest) : Multiset ℝ) := by
-            simp [heq]
-          have hcount : 2 ≤ Multiset.count r₁ f.roots :=
-            le_trans hcount_list ((Multiset.le_iff_count.mp hsub) r₁)
-          rw [count_roots] at hcount
-          exact isRoot_derivative_of_rootMultiplicity_ge_two hcount
-      · simp_all
-    · refine ⟨?_, ?_, ih.2⟩
+    refine ⟨fun s hs => ?_, by grind, by grind, ih.2⟩
+    rcases List.mem_cons.mp hs with rfl | hs
+    · split_ifs with hlt
       · grind
-      · grind
+      · refine isRoot_derivative_of_rootMultiplicity_ge_two ?_
+        rw [← count_roots]
+        refine le_trans ?_ ((Multiset.le_iff_count.mp hsub) _)
+        simp [le_antisymm hr₁r₂ (not_lt.mp hlt)]
+    · exact ih.1 s hs
 
 /-! ## Sub-multiset relation -/
 

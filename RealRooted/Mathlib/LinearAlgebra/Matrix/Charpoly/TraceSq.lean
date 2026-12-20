@@ -99,35 +99,24 @@ theorem natDegree_entry_le_of_isSymm_charpoly {d k : ℕ}
     (h : ∀ j < d, (M.charpoly.coeff j).natDegree ≤ k * (d - j)) :
     ∀ i l, (M i l).natDegree ≤ k := by
   intro i l
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact i.elim0
-  have : Nonempty (Fin d) := ⟨i⟩
+  obtain ⟨hd, hne⟩ : 0 < d ∧ Nonempty (Fin d) := ⟨i.pos, ⟨i⟩⟩
   have htr : (trace M).natDegree ≤ k := by
     rw [trace_eq_neg_charpoly_coeff, natDegree_neg, Fintype.card_fin]
-    have := h (d - 1) (by lia)
-    rwa [show d - (d - 1) = 1 by lia, mul_one] at this
+    simpa [show d - (d - 1) = 1 by lia] using h (d - 1) (by lia)
   have hc2 : (M.charpolyRev.coeff 2).natDegree ≤ 2 * k := by
     rw [← reverse_charpoly, coeff_reverse, charpoly_natDegree_eq_dim, Fintype.card_fin]
     by_cases hd2 : 2 ≤ d
     · rw [revAt_le hd2]
-      have := h (d - 2) (by lia)
-      rwa [show d - (d - 2) = 2 by lia, mul_comm] at this
+      simpa [show d - (d - 2) = 2 by lia, mul_comm] using h (d - 2) (by lia)
     · rw [revAt_eq_self_of_lt (by lia), coeff_eq_zero_of_natDegree_lt]
       · simp
       · rw [charpoly_natDegree_eq_dim, Fintype.card_fin]; lia
   have hdeg : (trace (M * M)).natDegree ≤ 2 * k := by
     rw [trace_mul_self_eq]
-    refine (natDegree_sub_le_of_le (m := 2 * k) (n := 2 * k) ?_ ?_).trans (max_self _).le
-    · exact natDegree_pow_le_of_le 2 htr
-    · refine (natDegree_mul_le).trans ?_
-      have : (2 : ℝ[X]).natDegree = 0 := natDegree_ofNat 2
-      lia
-  have hsq : (∑ p : Fin d × Fin d, M p.1 p.2 ^ 2) = trace (M * M) := by
-    rw [Fintype.sum_prod_type]
-    simp only [trace, diag_apply, Matrix.mul_apply, pow_two]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [hM.apply a b]
-  exact natDegree_le_of_natDegree_sum_sq_le Finset.univ (fun p : Fin d × Fin d => M p.1 p.2) k
-    (hsq ▸ hdeg) (i, l) (Finset.mem_univ _)
+    exact (natDegree_sub_le_of_le (natDegree_pow_le_of_le 2 htr)
+      (natDegree_mul_le.trans (by simpa using hc2))).trans (max_self _).le
+  refine natDegree_le_of_natDegree_sum_sq_le Finset.univ (fun p : Fin d × Fin d => M p.1 p.2) k
+    ?_ (i, l) (Finset.mem_univ _)
+  simpa [trace, Matrix.mul_apply, pow_two, Fintype.sum_prod_type, hM.apply] using hdeg
 
 end Matrix
