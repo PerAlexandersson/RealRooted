@@ -321,37 +321,16 @@ protected lemma AffineFamily.isRealRooted_X_mul_of_affine_family
       ∀ {s t : ℝ}, 0 < s → 0 < t →
         ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits)) :
     ((X * f) ≠ 0 ∧ (X * f).Splits) := by
-  have hdeg_right : g.natDegree ≤ f.natDegree + 1 :=
-    AffineFamily.natDegree_right_le_succ_of_affine_family hf0 hg0 hfnn hgnn haff
-  have hfg_nonneg : HasNonnegCoeffs (f + g) := hfnn.add hgnn
-  have hfg_ne : f + g ≠ 0 :=
-    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hfnn hgnn hg0
-  have hfg_pos : HasPosLeadingCoeff (f + g) := hfg_nonneg.pos_leadingCoeff hfg_ne
-  have hXf_pos : HasPosLeadingCoeff (X * f) := (hfnn.pos_leadingCoeff hf0).X_mul
-  have hdeg_fg : (f + g).natDegree ≤ (X * f).natDegree := by
-    have hmax : max f.natDegree g.natDegree ≤ f.natDegree + 1 := by simp_all
-    have hadd : (f + g).natDegree ≤ max f.natDegree g.natDegree := natDegree_add_le f g
-    rw [natDegree_mul X_ne_zero hf0, natDegree_X]
-    lia
-  apply AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_le
-  · intro μ hμ
-    have hbase :
-        ((((C μ⁻¹ * X + C (1 : ℝ)) * f) + g) ≠ 0 ∧
-          (((C μ⁻¹ * X + C (1 : ℝ)) * f) + g).Splits) :=
-      haff (by positivity) zero_lt_one
-    have hscaled :
-        (C μ * ((((C μ⁻¹ * X + C (1 : ℝ)) * f) + g)) ≠ 0 ∧
-          (C μ * ((((C μ⁻¹ * X + C (1 : ℝ)) * f) + g))).Splits) :=
-      isRealRooted_C_mul hbase.1 hbase.2 hμ.ne'
-    have hmain : C μ * ((C μ⁻¹ * X) * f) = X * f := by grind
-    have hEq :
-        C μ * ((((C μ⁻¹ * X + C (1 : ℝ)) * f) + g))
-          = X * f + C μ * (f + g) := by
-      grind
-    rw [hEq] at hscaled
-    simpa using hscaled
-  · lia
-  · assumption
-  · lia
+  have h1 := AffineFamily.natDegree_right_le_succ_of_affine_family hf0 hg0 hfnn hgnn haff
+  have h2 := natDegree_add_le f g
+  refine AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_le
+    (fun {μ} hμ => ?_) ((hfnn.add hgnn).pos_leadingCoeff
+      (add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hfnn hgnn hg0))
+    (hfnn.pos_leadingCoeff hf0).X_mul (by rw [natDegree_mul X_ne_zero hf0, natDegree_X]; lia)
+  have hinv : C μ * C μ⁻¹ = 1 := by rw [← C_mul, mul_inv_cancel₀ hμ.ne', C_1]
+  obtain ⟨h3, h4⟩ := haff (inv_pos.2 hμ) zero_lt_one
+  have := isRealRooted_C_mul h3 h4 hμ.ne'
+  rwa [show C μ * ((C μ⁻¹ * X + C 1) * f + g) = X * f + C μ * (f + g) by
+    linear_combination (X * f) * hinv + (C μ * f) * (C_1 (R := ℝ))] at this
 
 end RealRooted

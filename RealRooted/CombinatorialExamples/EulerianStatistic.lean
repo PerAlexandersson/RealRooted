@@ -14,47 +14,33 @@ noncomputable section
 
 namespace RealRooted
 
-private lemma coeff_eulerianNumber (n k : ℕ) :
+private theorem coeff_eulerianNumber (n k : ℕ) :
     (Equiv.Perm.eulerianNumber (n + 1) k : ℝ) =
       (generalizedEulerian 1 n).coeff k := by
+  have hz (n m : ℕ) (h : n < m) : (generalizedEulerian 1 n).coeff m = 0 :=
+    coeff_eq_zero_of_natDegree_lt (by rwa [generalizedEulerian_natDegree])
+  have h0 (n : ℕ) : (Equiv.Perm.eulerianNumber (n + 1) 0 : ℝ) =
+      (generalizedEulerian 1 n).coeff 0 := by
+    simp [Equiv.Perm.eulerianNumber_succ_zero]
   induction n generalizing k with
   | zero =>
-      cases k with
-      | zero =>
-          rw [Equiv.Perm.eulerianNumber_succ_zero]
-          simp [generalizedEulerian]
-      | succ k =>
-          change (Equiv.Perm.eulerianNumber 1 (k + 1) : ℝ) =
-            (generalizedEulerian 1 0).coeff (k + 1)
-          rw [Equiv.Perm.eulerianNumber_succ_succ]
-          have hzero : Equiv.Perm.eulerianNumber 0 (k + 1) = 0 := by
-            simp [Equiv.Perm.eulerianNumber, Equiv.Perm.descentCount,
-              Equiv.Perm.descentSet, List.descentSet]
-          rw [hzero]
-          simp [generalizedEulerian, Polynomial.coeff_one]
+    rcases k with _ | k
+    · exact h0 0
+    · have hzero : Equiv.Perm.eulerianNumber 0 (k + 1) = 0 := by
+        simp [Equiv.Perm.eulerianNumber, Equiv.Perm.descentCount,
+          Equiv.Perm.descentSet, List.descentSet]
+      simp [generalizedEulerian, Equiv.Perm.eulerianNumber_succ_succ, hzero, coeff_one]
   | succ n ih =>
-      cases k with
-      | zero =>
-          rw [Equiv.Perm.eulerianNumber_succ_zero]
-          simp [coeff_zero_generalizedEulerian]
-      | succ k =>
-          rw [Equiv.Perm.eulerianNumber_succ_succ, coeff_generalizedEulerian_succ]
-          simp only [Nat.cast_add, Nat.cast_mul]
-          rw [ih (k + 1), ih k]
-          by_cases hk : k ≤ n
-          · rw [Nat.cast_sub (by lia : k ≤ n + 1)]
-            push_cast
-            ring
-          · have hkn : n < k := Nat.lt_of_not_ge hk
-            have hzero : (generalizedEulerian 1 n).coeff k = 0 :=
-              Polynomial.coeff_eq_zero_of_natDegree_lt (by
-                rw [generalizedEulerian_natDegree]
-                exact hkn)
-            have hzero' : (generalizedEulerian 1 n).coeff (k + 1) = 0 :=
-              Polynomial.coeff_eq_zero_of_natDegree_lt (by
-                rw [generalizedEulerian_natDegree]
-                lia)
-            simp [hzero, hzero']
+    rcases k with _ | k
+    · exact h0 _
+    · rw [Equiv.Perm.eulerianNumber_succ_succ, coeff_generalizedEulerian_succ]
+      simp only [Nat.cast_add, Nat.cast_mul]
+      rw [ih (k + 1), ih k]
+      rcases le_or_gt k n with hk | hk
+      · rw [Nat.cast_sub (by lia : k ≤ n + 1)]
+        push_cast
+        ring
+      · simp [hz n k hk, hz n (k + 1) (by lia)]
 
 /-- The descent generating polynomial of permutations is the ordinary Eulerian polynomial.
 

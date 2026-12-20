@@ -478,46 +478,33 @@ private lemma descFactorial_div_tendsto (c j : ℕ) :
   rw [(by push_cast; ring : (N : ℝ) + c = ((N + c : ℕ) : ℝ)),
     descPochhammer_eval_eq_descFactorial]
 
-private lemma HN_coeff (N j : ℕ) (h : j ≤ N) :
+private theorem HN_coeff (N j : ℕ) (h : j ≤ N) :
     (HN N).coeff j = ((N + (j + 1)).descFactorial j : ℝ) / ((N : ℝ) + 1) ^ j *
       (((N + 0).descFactorial j : ℝ) / ((N : ℝ) + 1) ^ j) /
         (j.factorial * (j + 1).factorial) := by
   rw [HN, coeff_C_mul, gN_coeff, gN_coeff]
-  have e1 : ((j + 1 + N).descFactorial N : ℝ) * (j + 1).factorial = (N + j + 1).factorial := by
-    have := Nat.factorial_mul_descFactorial (by lia : N ≤ j + 1 + N)
-    rw [(by lia : j + 1 + N - N = j + 1),
-      (by ring : j + 1 + N = N + j + 1)] at this
-    rw [(by ring : j + 1 + N = N + j + 1)]
-    exact_mod_cast (by rw [mul_comm]; exact this)
-  have e2 : ((N + (j + 1)).descFactorial j : ℝ) * (N + 1).factorial = (N + j + 1).factorial := by
-    have := Nat.factorial_mul_descFactorial (by lia : j ≤ N + (j + 1))
-    rw [(by lia : N + (j + 1) - j = N + 1),
-      (by ring : N + (j + 1) = N + j + 1)] at this
-    rw [(by ring : N + (j + 1) = N + j + 1)]
-    exact_mod_cast (by rw [mul_comm]; exact this)
-  have e3 : ((0 + 1 + N).descFactorial N : ℝ) = (N + 1).factorial := by
-    have := Nat.factorial_mul_descFactorial (by lia : N ≤ 0 + 1 + N)
-    rw [(by lia : 0 + 1 + N - N = 1), (by ring : 0 + 1 + N = N + 1)] at this
-    rw [(by ring : 0 + 1 + N = N + 1)]
-    simpa using congrArg (fun x : ℕ => (x : ℝ)) this
+  have key : ∀ m n k : ℕ, m = n + k → (m.descFactorial k : ℝ) * n.factorial = m.factorial :=
+    fun m n k h => by
+      subst h
+      have := Nat.factorial_mul_descFactorial (Nat.le_add_left k n)
+      rw [Nat.add_sub_cancel] at this
+      exact_mod_cast (mul_comm _ _).trans this
+  have e1 := key (j + 1 + N) (j + 1) N (by ring)
+  have e2 := key (N + (j + 1)) (N + 1) j (by ring)
+  have e3 := key (0 + 1 + N) 1 N (by ring)
   have e4 : ((N + 0).descFactorial j : ℝ) = j.factorial * N.choose j := by
     rw [Nat.add_zero, Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
   have e5 : aN N ^ N = aN N ^ (N - j) * ((N : ℝ) + 1) ^ j * ((N : ℝ) + 1) ^ j := by
     rw [mul_assoc, ← mul_pow, ← sq, (by rfl : ((N : ℝ) + 1) ^ 2 = aN N), ← pow_add,
       Nat.sub_add_cancel h]
-  rw [e3, e4, Nat.sub_zero, e5, Nat.choose_zero_right]
+  have hF : ((N + (j + 1)).factorial : ℝ) = (j + 1 + N).factorial := by rw [Nat.add_comm N]
+  have hF' : ((0 + 1 + N).factorial : ℝ) = (N + 1).factorial := by rw [Nat.zero_add, Nat.add_comm]
+  rw [Nat.sub_zero, e5, Nat.choose_zero_right, e4]
   have hA := aN_pos N
-  have hf1 : ((j + 1).factorial : ℝ) ≠ 0 := by positivity
-  have hf2 : ((N + 1).factorial : ℝ) ≠ 0 := by positivity
-  have hf3 : (j.factorial : ℝ) ≠ 0 := by positivity
-  have hN : ((N : ℝ) + 1) ≠ 0 := by positivity
-  have hD : ((N + (j + 1)).descFactorial j : ℝ) = (N + j + 1).factorial / (N + 1).factorial := by
-    rw [eq_div_iff hf2, e2]
-  have hD' : ((j + 1 + N).descFactorial N : ℝ) = (N + j + 1).factorial / (j + 1).factorial := by
-    rw [eq_div_iff hf1, e1]
-  rw [hD, hD']
+  rw [Nat.factorial_one, Nat.cast_one, mul_one, hF'] at e3
+  rw [e3, eq_div_of_mul_eq (by positivity) e1,
+    eq_div_of_mul_eq (by positivity) (e2.trans hF)]
   field_simp
-  push_cast
   ring
 
 /-- The Catalan moment sequence used in the limiting functional. -/

@@ -102,46 +102,27 @@ private lemma eval_reflect {p : ℝ[X]} {n : ℕ}
     _ = x ^ n * p.eval x⁻¹ := by rw [h]
     _ = x ^ n * p.eval (1 / x) := by rw [one_div]
 
-private lemma cayleyTransform_comp_neg_one_sub_X {p : ℝ[X]} {n : ℕ}
+private theorem cayleyTransform_comp_neg_one_sub_X {p : ℝ[X]} {n : ℕ}
     (hdeg : p.natDegree ≤ n) :
     Polynomial.cayleyTransform n
         (C ((-1 : ℝ) ^ n) * p.comp (C (-1) - X)) =
       (Polynomial.cayleyTransform n p).reflect n := by
-  have haffine : (C (-1) - X : ℝ[X]).natDegree ≤ 1 := by compute_degree
-  have hcomp : (p.comp (C (-1) - X)).natDegree ≤ n := by
-    exact Polynomial.natDegree_comp_le.trans
-      ((Nat.mul_le_mul hdeg haffine).trans (by simp))
-  have hleft :
-      (C ((-1 : ℝ) ^ n) * p.comp (C (-1) - X)).natDegree ≤ n :=
-    (Polynomial.natDegree_C_mul_le _ _).trans hcomp
-  apply Polynomial.eq_of_infinite_eval_eq _ _
-  refine (Set.Ioi_infinite (1 : ℝ)).mono ?_
-  intro x hx
-  change 1 < x at hx
-  change (Polynomial.cayleyTransform n
-      (C ((-1 : ℝ) ^ n) * p.comp (C (-1) - X))).eval x = _
+  have hleft : (C ((-1 : ℝ) ^ n) * p.comp (C (-1) - X)).natDegree ≤ n :=
+    (natDegree_C_mul_le _ _).trans (natDegree_comp_le.trans
+      ((Nat.mul_le_mul hdeg (by compute_degree)).trans (by simp)))
+  refine eq_of_infinite_eval_eq _ _ ((Set.Ioi_infinite (1 : ℝ)).mono ?_)
+  intro x (hx : 1 < x)
+  change eval x _ = eval x _
   have hx0 : x ≠ 0 := by linarith
   have hx1 : 1 - x ≠ 0 := by linarith
-  have hinv1 : 1 - x⁻¹ ≠ 0 := by
-    intro h
-    have : x⁻¹ = 1 := by linarith
-    exact hx.ne (inv_eq_one.mp this).symm
-  rw [eval_cayleyTransform hleft hx1,
-    eval_reflect (natDegree_cayleyTransform_le hdeg) hx0]
-  simp only [one_div]
-  rw [eval_cayleyTransform hdeg hinv1]
+  have hinv1 : 1 - x⁻¹ ≠ 0 := sub_ne_zero.2 (inv_lt_one_of_one_lt₀ hx).ne'
+  rw [eval_cayleyTransform hleft hx1, eval_reflect (natDegree_cayleyTransform_le hdeg) hx0,
+    one_div, eval_cayleyTransform hdeg hinv1]
   simp only [eval_mul, eval_C, eval_comp, eval_sub, eval_X]
   field_simp
-  have harg : (-(1 - x) - x) / (1 - x) = 1 / (x - 1) := by
-    field_simp
-    ring
-  rw [harg]
-  have hpow : x ^ n * ((x - 1) / x) ^ n =
-      (-1 : ℝ) ^ n * (1 - x) ^ n := by
-    rw [← mul_pow]
-    have hxprod : x * ((x - 1) / x) = x - 1 := by field_simp
-    rw [hxprod, show x - 1 = -(1 - x) by ring, neg_pow]
-  rw [hpow]
+  rw [show (-(1 - x) - x) / (1 - x) = 1 / (x - 1) by field_simp; ring,
+    show x ^ n * ((x - 1) / x) ^ n = (x - 1) ^ n by
+      rw [← mul_pow]; congr 1; field_simp, ← mul_pow]
   ring
 
 private def affineFactorProduct : List ℝ → ℝ[X]

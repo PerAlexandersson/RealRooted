@@ -497,38 +497,18 @@ private theorem whitneyClearLowerAux_first_block {N : ℕ}
   intro t ht
   induction t with
   | zero =>
-      constructor <;> intro i <;>
-        simp [whitneyClearLowerAux, ne_of_lt (Fin.succ_pos i)]
+    constructor <;> intro i <;> simp [whitneyClearLowerAux, ne_of_lt (Fin.succ_pos i)]
   | succ t ih =>
-      have htN : t < N := by lia
-      obtain ⟨hcol, hrow⟩ := ih htN
-      let s : Fin N := ⟨N - (t + 1), by lia⟩
-      have hs : s.castSucc ≠ (0 : Fin (N + 1)) := by
-        apply Fin.ne_of_gt
-        dsimp [s]
-        lia
-      by_cases hzero : whitneyClearFirstAux A t s.succ 0 = 0
-      · rw [whitneyClearLowerAux, dite_eq_left htN, ite_eq_left hzero]
-        exact ⟨hcol, hrow⟩
-      · rw [whitneyClearLowerAux, dite_eq_left htN, ite_eq_right hzero]
-        let E := Matrix.transvection s.succ s.castSucc
-          (whitneyClearFirstAux A t s.succ 0 /
-            whitneyClearFirstAux A t s.castSucc 0)
-        have hEcol : ∀ i : Fin N, E i.succ 0 = 0 := fun i ↦ by
-          simp [E, Matrix.transvection, Matrix.single, hs]
-        have hErow : ∀ j : Fin N, E 0 j.succ = 0 := fun j ↦ by
-          simp [E, Matrix.transvection, Matrix.single, ne_of_lt (Fin.succ_pos j)]
-        constructor
-        · intro i
-          change (whitneyClearLowerAux A t * E) i.succ 0 = 0
-          simp only [Matrix.mul_apply]
-          rw [Fin.sum_univ_succ, hcol i, zero_mul]
-          simp [hEcol]
-        · intro j
-          change (whitneyClearLowerAux A t * E) 0 j.succ = 0
-          simp only [Matrix.mul_apply]
-          rw [Fin.sum_univ_succ, hErow j, mul_zero]
-          simp [hrow]
+    obtain ⟨hcol, hrow⟩ := ih (by lia)
+    let s : Fin N := ⟨N - (t + 1), by lia⟩
+    have hs : N - (t + 1) ≠ 0 := by lia
+    by_cases hzero : whitneyClearFirstAux A t s.succ 0 = 0
+    · rw [whitneyClearLowerAux, dite_eq_left (by lia : t < N), ite_eq_left hzero]
+      exact ⟨hcol, hrow⟩
+    · rw [whitneyClearLowerAux, dite_eq_left (by lia : t < N), ite_eq_right hzero]
+      refine ⟨fun i => ?_, fun j => ?_⟩ <;>
+        simp [Matrix.mul_apply, Fin.sum_univ_succ, Matrix.transvection, Matrix.single, hs, hcol,
+          hrow, ne_of_lt (Fin.succ_pos _)]
 
 /-- Cycling one bottom-up Whitney sweep produces a TN matrix with the same
 ambient and trailing-principal characteristic polynomials, and clears the

@@ -195,41 +195,13 @@ theorem BidiagonalJensenPencilCertificate.compatible
     Compatible (jensenPolynomial d alpha)
       (X * jensenPolynomial d beta) := by
   intro a b ha hb
-  by_cases ha0 : a = 0
-  · subst a
-    have hpf : IsPFPolynomial
-        (C b * (X * jensenPolynomial d beta)) := by
-      by_cases hb0 : b = 0
-      · subst b
-        simpa using IsPFPolynomial.zero
-      · exact hcert.2.1.const_mul (lt_of_le_of_ne hb (Ne.symm hb0))
-    by_cases hzero : C b * (X * jensenPolynomial d beta) = 0
-    · exact Or.inl (by simpa using hzero)
-    · right
-      simpa using
-        (And.intro hzero hpf.splits)
-  · have ha_pos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
-    let lam : ℝ := b / a
-    have hlam : 0 ≤ lam := div_nonneg hb ha
-    have hpf : IsPFPolynomial
-        (C a * (bidiagonalJensenPencil alpha beta d lam)) :=
-      (hcert.2.2 lam hlam).const_mul ha_pos
-    have hpoly :
-        C a * bidiagonalJensenPencil alpha beta d lam =
-          C a * jensenPolynomial d alpha +
-            C b * (X * jensenPolynomial d beta) := by
-      simp only [bidiagonalJensenPencil, mul_add, lam]
-      congr 1
-      have hab : a * (b / a) = b := by field_simp [ha0]
-      calc
-        C a * (C (b / a) * X * jensenPolynomial d beta) =
-            (C a * C (b / a)) * (X * jensenPolynomial d beta) := by ring
-        _ = C (a * (b / a)) * (X * jensenPolynomial d beta) := by rw [Polynomial.C_mul]
-        _ = C b * (X * jensenPolynomial d beta) := by rw [hab]
-    rw [← hpoly]
-    by_cases hzero : C a * bidiagonalJensenPencil alpha beta d lam = 0
-    · exact Or.inl hzero
-    · exact Or.inr ⟨hzero, hpf.splits⟩
+  refine (em _).imp_right fun hz => ⟨hz, IsPFPolynomial.splits ?_⟩
+  rcases ha.eq_or_lt with rfl | ha
+  · simpa using (IsPFPolynomial.of_C_nonneg hb).mul hcert.2.1
+  · have hab : C a * C (b / a) = C b := by rw [← C_mul]; congr 1; field_simp
+    convert (IsPFPolynomial.of_C_nonneg ha.le).mul (hcert.2.2 (b / a) (div_nonneg hb ha.le)) using 1
+    simp only [bidiagonalJensenPencil, mul_add]
+    linear_combination (-(X * jensenPolynomial d beta)) * hab
 
 /-- A Jensen-pencil certificate makes the diagonal coefficients nonnegative
 through the certified degree bound. -/

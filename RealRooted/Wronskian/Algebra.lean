@@ -336,42 +336,19 @@ theorem coeff_wronskian_two_mul_of_natDegree_eq_succ
     (hp : p.natDegree = n + 1) (hq : q.natDegree = n) :
     (wronskian p q).coeff (2 * n) =
       -(p.leadingCoeff * q.leadingCoeff) := by
-  rw [coeff_wronskian, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  let F : ℕ → ℝ := fun i =>
-    (((2 * n + 1 - i : ℕ) : ℝ) - (i : ℝ)) *
-      p.coeff i * q.coeff (2 * n + 1 - i)
-  change ∑ i ∈ Finset.range (2 * n + 1 + 1), F i = _
-  have hsubset : ({n + 1} : Finset ℕ) ⊆ Finset.range (2 * n + 1 + 1) := by
-    simp only [Finset.singleton_subset_iff, Finset.mem_range]
-    lia
-  have hzero : ∀ i ∈ Finset.range (2 * n + 1 + 1),
-      i ∉ ({n + 1} : Finset ℕ) → F i = 0 := by
-    intro i hi hnot
-    simp only [Finset.mem_range] at hi
-    simp only [Finset.mem_singleton] at hnot
-    by_cases hin : i < n + 1
-    · have hqn : n < 2 * n + 1 - i := by lia
-      dsimp [F]
-      rw [show q.coeff (2 * n + 1 - i) = 0 by
-        apply coeff_eq_zero_of_natDegree_lt
-        rw [hq]
-        exact hqn]
+  rw [coeff_wronskian, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.sum_eq_single (n + 1)]
+  · rw [show 2 * n + 1 - (n + 1) = n by lia]
+    simp only [leadingCoeff, hp, hq]
+    push_cast
+    ring
+  · intro i _ hne
+    rcases lt_or_gt_of_ne hne with h | h
+    · rw [coeff_eq_zero_of_natDegree_lt (p := q) (n := 2 * n + 1 - i) (by lia), mul_zero]
+    · rw [coeff_eq_zero_of_natDegree_lt (p := p) (n := i) (by lia)]
       simp
-    · have hpn : n + 1 < i := by lia
-      dsimp [F]
-      rw [show p.coeff i = 0 by
-        apply coeff_eq_zero_of_natDegree_lt
-        rw [hp]
-        exact hpn]
-      simp
-  have hsum := Finset.sum_subset hsubset hzero
-  rw [← hsum, Finset.sum_singleton]
-  have hidx : 2 * n + 1 - (n + 1) = n := by lia
-  have hp_lead : p.coeff (n + 1) = p.leadingCoeff := by simp [leadingCoeff, hp]
-  have hq_lead : q.coeff n = q.leadingCoeff := by simp [leadingCoeff, hq]
-  simp only [F, hidx, hp_lead, hq_lead]
-  push_cast
-  ring
+  · intro h
+    exact absurd (Finset.mem_range.mpr (by lia)) h
 
 theorem wronskian_thetaPlusOne_sq_X_mul_eval (p : ℝ[X]) (t : ℝ) :
     (wronskian (thetaPlusOne (thetaPlusOne p)) (X * p)).eval t =

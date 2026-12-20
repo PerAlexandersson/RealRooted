@@ -157,42 +157,26 @@ theorem MvRealStableOrZero.coordinateRestriction_zero_or_splits
     (z : Fin m → ℝ) (i : Fin m) :
     coordinateRestriction z i p = 0 ∨ (coordinateRestriction z i p).Splits := by
   rcases hp with rfl | hp
-  · left
-    unfold coordinateRestriction realAffineLineRestriction
-    simp
+  · simp [coordinateRestriction, realAffineLineRestriction]
   rcases hp.specializeAtList_zero_or_general z (coordinateSpectators p i) with hzero | hstable
-  · left
-    apply Polynomial.funext
-    intro t
+  · refine Or.inl (Polynomial.funext fun t => ?_)
     have h := eval_specializeAtList_coordinate_real z i p t
     rw [hzero] at h
     rw [coordinateRestriction, eval_realAffineLineRestriction]
-    have hzt :
-        (fun k => z k + Function.update (0 : Fin m → ℝ) i 1 k * t) =
-          Function.update z i (z i + t) := by
-      funext k
+    convert h.symm using 3
+    · funext k
       by_cases hki : k = i <;> simp [hki]
-    rw [hzt]
-    simpa using h.symm
-  · right
-    apply IsUpperHalfPlaneStable.splits_complexify
-    intro t ht
-    have hsource := eval_specializeAtList_coordinate_complex z i p t
-    let u : Fin m → ℂ := fun k =>
-      if k = i then (z i : ℂ) + t else Complex.I
-    have hu : ∀ k, 0 < (u k).im := by
-      intro k
-      by_cases hki : k = i <;> simp [u, hki, ht]
+    · simp
+  · refine Or.inr (IsUpperHalfPlaneStable.splits_complexify fun t ht => ?_)
+    have hu := hstable (fun k => if k = i then (z i : ℂ) + t else Complex.I) fun k => by
+      by_cases hki : k = i <;> simp [hki, ht]
+    rw [eval_specializeAtList_coordinate_complex] at hu
     change ((realAffineLineRestriction z
       (Function.update (0 : Fin m → ℝ) i 1) p).map (algebraMap ℝ ℂ)).eval t ≠ 0
     rw [eval_complexify_realAffineLineRestriction]
-    have hassign :
-        (fun k => (z k : ℂ) + (Function.update (0 : Fin m → ℝ) i 1 k : ℂ) * t) =
-          (fun k => (z k : ℂ) + Function.update (0 : Fin m → ℂ) i 1 k * t) := by
-      funext k
-      by_cases hki : k = i <;> simp [hki]
-    rw [hassign, ← hsource]
-    exact hstable u hu
+    convert hu using 3
+    funext k
+    by_cases hki : k = i <;> simp [hki]
 
 
 private theorem realAffineLineRestriction_derivative_coordinate
