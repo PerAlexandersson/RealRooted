@@ -110,39 +110,18 @@ theorem coeff_zero_ne_of_strictInterl_rotatedParts
         StrictInterl (hurwitzRotatedEvenPart even) (hurwitzRotatedOddPart odd))
     (heven0 : even.coeff 0 ≠ 0) : odd.coeff 0 ≠ 0 := by
   intro hodd0
-  have hrotOddNe : hurwitzRotatedOddPart odd ≠ 0 := by
-    rcases hstrictInterl with hstrictInterl | hstrictInterl
-    · exact hstrictInterl.1.1
-    · exact hstrictInterl.2.1.1
-  have hrotEvenMult :
-      (hurwitzRotatedEvenPart even).rootMultiplicity 0 = 0 := by
+  have hne : hurwitzRotatedOddPart odd ≠ 0 :=
+    hstrictInterl.elim (fun h => h.1.1) fun h => h.2.1.1
+  have hb := hstrictInterl.elim (fun h => (h.rootMultiplicity_bounds 0).1)
+    fun h => (h.rootMultiplicity_bounds 0).2
+  have h0 : (hurwitzRotatedEvenPart even).rootMultiplicity 0 = 0 := by
     apply Polynomial.rootMultiplicity_eq_zero
-    rw [Polynomial.IsRoot.def, hurwitzRotatedEvenPart,
-      Polynomial.eval_comp]
+    rw [Polynomial.IsRoot.def, hurwitzRotatedEvenPart, Polynomial.eval_comp]
     simpa [Polynomial.coeff_zero_eq_eval_zero] using heven0
-  have hXroot : (-X : ℝ[X]).IsRoot 0 := by simp [Polynomial.IsRoot.def]
-  have hcompRoot : (odd.comp (-(X ^ 2))).IsRoot 0 := by
-    rw [Polynomial.IsRoot.def, Polynomial.eval_comp]
-    simpa [Polynomial.coeff_zero_eq_eval_zero] using hodd0
-  have hmulNe : (-X : ℝ[X]) * odd.comp (-(X ^ 2)) ≠ 0 := by
-    simpa [hurwitzRotatedOddPart] using hrotOddNe
-  have hrotOddMult :
-      2 ≤ (hurwitzRotatedOddPart odd).rootMultiplicity 0 := by
-    rw [hurwitzRotatedOddPart, Polynomial.rootMultiplicity_mul hmulNe]
-    have hXpos :=
-      (Polynomial.rootMultiplicity_pos (p := (-X : ℝ[X])) (by simp)).mpr
-        hXroot
-    have hcompNe : odd.comp (-(X ^ 2)) ≠ 0 := by exact fun hzero => hmulNe (by simp [hzero])
-    have hcompPos :=
-      (Polynomial.rootMultiplicity_pos hcompNe).mpr hcompRoot
-    lia
-  have hmultBound :
-      (hurwitzRotatedOddPart odd).rootMultiplicity 0 - 1 ≤
-        (hurwitzRotatedEvenPart even).rootMultiplicity 0 := by
-    rcases hstrictInterl with hstrictInterl | hstrictInterl
-    · exact (hstrictInterl.rootMultiplicity_bounds 0).1
-    · exact (hstrictInterl.rootMultiplicity_bounds 0).2
-  rw [hrotEvenMult] at hmultBound
+  have h2 : 2 ≤ (hurwitzRotatedOddPart odd).rootMultiplicity 0 := by
+    rw [Polynomial.le_rootMultiplicity_iff hne, map_zero, sub_zero, pow_two, hurwitzRotatedOddPart]
+    exact mul_dvd_mul (dvd_neg.mpr dvd_rfl) (Polynomial.X_dvd_iff.mpr
+      (by simpa [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_comp] using hodd0))
   lia
 
 /-- In the even-degree parity shape, strict stability forces positive constant

@@ -210,43 +210,17 @@ theorem disjointEquivToOrientedMatching_orientedMatchingToDisjointEquiv
     {k : ℕ} (x : OrientedKMatching (V := V) k) :
     disjointEquivToOrientedMatching
         (orientedMatchingToDisjointEquiv x) = x := by
-  have hfirst :
-      (disjointEquivToOrientedMatching
-        (orientedMatchingToDisjointEquiv x)).1 = x.1 := by
-    apply Subtype.ext
-    exact matchingOf_orientationVertexEquiv
-      (orientedKMatching_isMatching x) (orientedKMatchingOrientation x)
-        (orientedKMatching_mem x)
-  apply Sigma.ext hfirst
-  have hEdges :
-      (disjointEquivToOrientedMatching
-        (orientedMatchingToDisjointEquiv x)).1.1 = x.1.1 :=
-    congrArg Subtype.val hfirst
-  have hmemPred :
-      (fun e ↦ e ∈ (disjointEquivToOrientedMatching
-        (orientedMatchingToDisjointEquiv x)).1.1) ≍
-      (fun e ↦ e ∈ x.1.1) := by
-    apply heq_of_eq
-    funext e
-    rw [hEdges]
-  apply Function.hfunext
-  · exact congrArg (fun M ↦ {e // e ∈ M.1}) hfirst
-  · intro e e' hee
-    have heval : e.1 = e'.1 := eq_of_heq
-      ((Subtype.heq_iff_coe_heq rfl hmemPred).mp hee)
-    have houtPred :
-        (fun i : V ↦ i ∈ e.1.1) ≍ (fun i : V ↦ i ∈ e'.1.1) := by
-      apply heq_of_eq
-      rw [heval]
-    apply (Subtype.heq_iff_coe_heq rfl houtPred).mpr
-    apply heq_of_eq
-    have heSource : e.1 ∈ x.1.1 := by
-      rw [heval]
-      exact e'.2
-    have heSourceSubtype : (⟨e.1, heSource⟩ : x.1.1) = e' :=
-      Subtype.ext heval
-    rw [← heSourceSubtype]
-    apply orientationOf_orientationVertexEquiv_eq
+  set y := disjointEquivToOrientedMatching (orientedMatchingToDisjointEquiv x)
+  have hfirst : y.1 = x.1 := Subtype.ext (matchingOf_orientationVertexEquiv
+    (orientedKMatching_isMatching x) (orientedKMatchingOrientation x) (orientedKMatching_mem x))
+  have key (e) (he : e ∈ x.1.1) (he' : e ∈ y.1.1) : (y.2 ⟨e, he'⟩).1 = (x.2 ⟨e, he⟩).1 :=
+    orientationOf_orientationVertexEquiv_eq (orientedKMatching_isMatching x) _
+      (orientedKMatching_mem x) e he he'
+  clear_value y
+  obtain ⟨M, f⟩ := y
+  obtain ⟨M', f'⟩ := x
+  cases hfirst
+  exact congrArg _ (funext fun e => Subtype.ext (key e.1 e.2 e.2))
 
 theorem disjointEquivIndex_ext
     {k : ℕ} {x y : DisjointEquivIndex (V := V) k}

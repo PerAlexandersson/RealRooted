@@ -116,38 +116,21 @@ private theorem elementarySymmetricStep_mul_apply
         w r * A ⟨i.val - 1, by lia⟩ j
       else 0 := by
   rw [Matrix.mul_apply]
-  simp only [elementarySymmetricStep, lowerBidiagonalFin_apply, ite_mul,
-    one_mul, zero_mul]
-  calc
-    (∑ x, if i = x then A x j else if i.val = x.val + 1 then
-      if r ≤ x.val then w r * A x j else 0 else 0) =
-        ∑ x, ((if i = x then A x j else 0) + if i.val = x.val + 1 then
-          if r ≤ x.val then w r * A x j else 0 else 0) := by
-      apply Finset.sum_congr rfl
-      intro x _
-      by_cases hix : i = x <;> simp [hix]
-    _ = A i j + (∑ x, if i.val = x.val + 1 then
-        if r ≤ x.val then w r * A x j else 0 else 0) := by
-      simp [Finset.sum_add_distrib]
-    _ = A i j + if r < i.val then w r * A ⟨i.val - 1, by lia⟩ j else 0 := by
-      congr 1
-      by_cases hri : r < i.val
-      · rw [ite_eq_left hri]
-        let p : Fin (N + 1) := ⟨i.val - 1, by lia⟩
-        rw [Finset.sum_eq_single p]
-        · simp [p]
-          lia
-        · intro b _ hbp
-          by_cases hib : i.val = b.val + 1
-          · exact (hbp (Fin.ext (by simp [p] at hib ⊢; lia))).elim
-          · simp [hib]
-        · simp
-      · rw [ite_eq_right hri]
-        apply Finset.sum_eq_zero
-        intro x _
-        by_cases hix : i.val = x.val + 1
-        · simp [hix, show ¬r ≤ x.val by lia]
-        · simp [hix]
+  by_cases hri : r < i.val
+  · obtain ⟨p, hp⟩ : ∃ p : Fin (N + 1), i.val = p.val + 1 := ⟨⟨i.val - 1, by lia⟩, by simp; lia⟩
+    have h (x : Fin (N + 1)) : elementarySymmetricStep w N r i x =
+        (if i = x then 1 else 0) + if x = p then w r else 0 := by
+      by_cases hx : x.val = p.val
+      · simp [elementarySymmetricStep, Fin.ext_iff, hp, hx, show r ≤ p.val by lia]
+      · simp [elementarySymmetricStep, Fin.ext_iff, hp, hx, Ne.symm hx]
+    have hq : (⟨i.val - 1, by lia⟩ : Fin (N + 1)) = p := Fin.ext (by simp; lia)
+    simp [h, add_mul, Finset.sum_add_distrib, hri, hq]
+  · have h (x : Fin (N + 1)) : elementarySymmetricStep w N r i x = if i = x then 1 else 0 := by
+      by_cases hix : i = x
+      · simp [elementarySymmetricStep, hix]
+      · simp [elementarySymmetricStep, hix]
+        lia
+    simp [h, hri]
 
 /-- After `r` factors, row `i` contains elementary symmetric functions in the
 first `min r i` weights. -/

@@ -266,40 +266,15 @@ theorem continuousNarayanaGamma_deriv_rec_normalized {theta : ℝ}
           continuousNarayanaGamma theta n +
         (C (2 / ((n : ℝ) + 2 * theta + 1)) * X * (1 - C 4 * X)) *
           (continuousNarayanaGamma theta n).derivative := by
-  let d : ℝ := (n : ℝ) + 2 * theta + 1
-  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hd_pos : 0 < d := by dsimp [d]; linarith
-  have hd : d ≠ 0 := hd_pos.ne'
-  have hrec := continuousNarayanaGamma_deriv_rec htheta n
-  change C d * continuousNarayanaGamma theta (n + 1) = _ at hrec
-  calc
-    continuousNarayanaGamma theta (n + 1) =
-        C d⁻¹ * (C d * continuousNarayanaGamma theta (n + 1)) := by
-          rw [← mul_assoc, ← map_mul]
-          simp [hd]
-    _ = C d⁻¹ *
-        ((C d + C (4 * (n : ℝ)) * X) * continuousNarayanaGamma theta n +
-          C (2 : ℝ) * X * (1 - C 4 * X) *
-            (continuousNarayanaGamma theta n).derivative) := by rw [hrec]
-    _ = (1 + C (4 * (n : ℝ) / d) * X) * continuousNarayanaGamma theta n +
-        (C (2 / d) * X * (1 - C 4 * X)) *
-          (continuousNarayanaGamma theta n).derivative := by
-          have hdinv : d⁻¹ * d = 1 := inv_mul_cancel₀ hd
-          have hfour : d⁻¹ * (4 * (n : ℝ)) = 4 * n / d := by field_simp
-          have htwo : d⁻¹ * (2 : ℝ) = 2 / d := by field_simp
-          calc
-            C d⁻¹ *
-                ((C d + C (4 * (n : ℝ)) * X) *
-                    continuousNarayanaGamma theta n +
-                  C (2 : ℝ) * X * (1 - C 4 * X) *
-                    (continuousNarayanaGamma theta n).derivative) =
-                (C (d⁻¹ * d) + C (d⁻¹ * (4 * (n : ℝ))) * X) *
-                    continuousNarayanaGamma theta n +
-                  (C (d⁻¹ * 2) * X * (1 - C 4 * X)) *
-                    (continuousNarayanaGamma theta n).derivative := by
-                      simp only [map_mul]
-                      ring
-            _ = _ := by rw [hdinv, hfour, htwo, map_one]
+  have hd : 0 < (n : ℝ) + 2 * theta + 1 := by
+    have : (1 : ℝ) ≤ n := mod_cast hn
+    linarith
+  have h (c : ℝ) : C ((n : ℝ) + 2 * theta + 1) * C (c / ((n : ℝ) + 2 * theta + 1)) = C c := by
+    rw [← C_mul, mul_div_cancel₀ _ hd.ne']
+  refine mul_left_cancel₀ (C_ne_zero.mpr hd.ne') ?_
+  linear_combination continuousNarayanaGamma_deriv_rec htheta n -
+    (X * continuousNarayanaGamma theta n) * h (4 * n) -
+    (X * (1 - C 4 * X) * (continuousNarayanaGamma theta n).derivative) * h 2
 
 /-- The induction package behind strict interlacing and simplicity. -/
 private theorem continuousNarayanaGamma_root_package {theta : ℝ}
