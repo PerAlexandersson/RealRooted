@@ -101,23 +101,16 @@ private theorem row_cross_of_cap_two {a b A B : ℝ}
   have hh : 0 < a * B - A * b := sub_pos.mpr (lt_of_not_ge hn)
   have hB : 0 < B := by
     by_contra hB
-    nlinarith [mul_nonneg h.2.2.1 h.2.1,
-      mul_nonpos_of_nonneg_of_nonpos h.1 (le_of_not_gt hB)]
-  let l : ℝ := (b ^ 2 + 1) / (a * B - A * b)
-  let r : ℝ := A * l / B
-  have hl : 0 < l := div_pos (by positivity) hh
-  have hr : 0 ≤ r := div_nonneg (mul_nonneg h.2.2.1 hl.le) hB.le
-  have hleq : (a * B - A * b) * l = b ^ 2 + 1 := by
-    dsimp [l]
-    field_simp
-  have hreq : B * r = A * l := by
-    dsimp [r]
-    field_simp
+    nlinarith [mul_nonneg h.2.2.1 h.2.1, mul_nonpos_of_nonneg_of_nonpos h.1 (le_of_not_gt hB)]
+  obtain ⟨l, hl, hleq⟩ : ∃ l : ℝ, 0 < l ∧ (a * B - A * b) * l = b ^ 2 + 1 :=
+    ⟨_, div_pos (by positivity) hh, mul_div_cancel₀ _ hh.ne'⟩
+  obtain ⟨r, hr, hreq⟩ : ∃ r : ℝ, 0 ≤ r ∧ B * r = A * l :=
+    ⟨A * l / B, div_nonneg (mul_nonneg h.2.2.1 hl.le) hB.le, mul_div_cancel₀ _ hB.ne'⟩
   have hf := isPFPolynomial_X_add_C hr
-  have hfx : Interl (X + C r) (X * (X + C r)) :=
-    interl_mul_X_of_interl hf.interl_self hf.hasNonnegCoeffs hf.hasNonnegCoeffs
   have hout := hall (C l * (X + C r)) (X * (X + C r))
-    (hf.const_mul hl) hf.X_mul (hfx.C_mul_left_of_nonneg hl.le)
+    (hf.const_mul hl) hf.X_mul
+    (interl_mul_X_of_interl hf.interl_self hf.hasNonnegCoeffs hf.hasNonnegCoeffs
+      |>.C_mul_left_of_nonneg hl.le)
     (by rw [natDegree_C_mul hl.ne', natDegree_X_add_C]; norm_num)
     (by rw [natDegree_X_mul (monic_X_add_C r).ne_zero, natDegree_X_add_C])
   have heq : affineDRow a b A B (C l * (X + C r)) (X * (X + C r)) =
@@ -126,13 +119,9 @@ private theorem row_cross_of_cap_two {a b A B : ℝ}
       derivative_C, mul_one, zero_mul, zero_add, add_zero, map_add, map_mul, map_ofNat]
     ring
   have hd : discrim B (A * l + 2 * b + B * r) (a * l + b * r + A * l * r) = -4 := by
-    calc
-      _ = (A * l - B * r) ^ 2 - 4 * (a * B - A * b) * l + 4 * b ^ 2 := by
-        unfold discrim
-        ring
-      _ = -4 := by rw [hreq, sub_self, zero_pow (by decide), mul_assoc, hleq]; ring
-  exact quadraticPoly_not_splits_of_discrim_neg hB.ne' (by rw [hd]; norm_num)
-    (heq ▸ hout.splits)
+    unfold discrim
+    linear_combination (-4) * hleq + (B * r - A * l) * hreq
+  exact quadraticPoly_not_splits_of_discrim_neg hB.ne' (by rw [hd]; norm_num) (heq ▸ hout.splits)
 
 /-- At every common cap at least two, row safety is the cross inequality. -/
 theorem affineDRow_isPFPolynomial_upTo_iff {a b A B : ℝ} {N : ℕ} (hN : 2 ≤ N)

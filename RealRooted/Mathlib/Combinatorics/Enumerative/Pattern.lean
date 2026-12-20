@@ -143,38 +143,8 @@ theorem sameOrderType_reverse [LT α] [LT β]
   simp only [List.length_reverse, dite_eq_left hlen] at h ⊢
   apply decide_eq_true
   intro i j
-  have hrevlen : l.reverse.length = m.reverse.length := by
-    simpa only [List.length_reverse] using hlen
-  have hi : (i : ℕ) < l.length := by simpa only [List.length_reverse] using i.isLt
-  have hj : (j : ℕ) < l.length := by simpa only [List.length_reverse] using j.isLt
-  have hri : l.length - 1 - (i : ℕ) < l.length := by lia
-  have hrj : l.length - 1 - (j : ℕ) < l.length := by lia
-  let ri : Fin l.length := ⟨l.length - 1 - (i : ℕ), hri⟩
-  let rj : Fin l.length := ⟨l.length - 1 - (j : ℕ), hrj⟩
-  let mi : Fin m.reverse.length := Fin.cast hrevlen i
-  let mj : Fin m.reverse.length := Fin.cast hrevlen j
-  let rmi : Fin m.length := Fin.cast hlen ri
-  let rmj : Fin m.length := Fin.cast hlen rj
-  have hli : l.reverse.get i = l.get ri := by rw [List.get_reverse']
-  have hlj : l.reverse.get j = l.get rj := by rw [List.get_reverse']
-  have hmi_bound : m.length - 1 - (mi : ℕ) < m.length := by
-    have hmi_lt : (mi : ℕ) < m.length := by simpa only [List.length_reverse] using mi.isLt
-    lia
-  have hmj_bound : m.length - 1 - (mj : ℕ) < m.length := by
-    have hmj_lt : (mj : ℕ) < m.length := by simpa only [List.length_reverse] using mj.isLt
-    lia
-  have hmi : m.reverse.get mi = m.get rmi := by
-    rw [List.get_reverse' m mi hmi_bound]
-    apply congrArg m.get
-    apply Fin.ext
-    simp [mi, rmi, ri, hlen]
-  have hmj : m.reverse.get mj = m.get rmj := by
-    rw [List.get_reverse' m mj hmj_bound]
-    apply congrArg m.get
-    apply Fin.ext
-    simp [mj, rmj, rj, hlen]
-  rw [hli, hlj, hmi, hmj]
-  simpa [rmi, rmj] using (of_decide_eq_true h ri rj)
+  have := of_decide_eq_true h (Fin.rev (Fin.cast (by simp) i)) (Fin.rev (Fin.cast (by simp) j))
+  simpa [List.getElem_reverse, Fin.val_rev, hlen, Nat.sub_sub, Nat.add_comm] using this
 
 /-- Reversal preserves and reflects same order type. -/
 theorem sameOrderType_reverse_iff [LT α] [LT β]

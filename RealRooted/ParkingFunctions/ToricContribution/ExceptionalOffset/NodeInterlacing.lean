@@ -489,32 +489,19 @@ theorem rPolynomial_strictInterl_rPolynomial_of_lt
     subst e
     have hd : d ≤ m - 1 := by lia
     have hqData := rPolynomial_rightClosedIntervalRootData m ε d hm hd
-    have hprevData :=
-      rPolynomial_rightClosedIntervalRootData m ε (m - 1) hm le_rfl
+    have hprevData := rPolynomial_rightClosedIntervalRootData m ε (m - 1) hm le_rfl
     have hpStrictInterlPrev := rPolynomial_exceptional_strictInterl m ε hm
     have hpDegree := rPolynomial_exceptional_natDegree m ε
-    have hpPrevBounds := StrictInterl.orderedRoot_le
-      hpStrictInterlPrev hpDegree hprevData.natDegree_eq
-    apply (strictInterl_iff_orderedRoot_bounds
+    have hpPrevBounds := hpStrictInterlPrev.orderedRoot_le hpDegree hprevData.natDegree_eq
+    refine (strictInterl_iff_orderedRoot_bounds
       hpStrictInterlPrev.1.1 hpStrictInterlPrev.1.2
       (rightClosedIntervalRootData_ne hqData) hqData.splits
-      hpDegree hqData.natDegree_eq).mpr
-    constructor
-    · intro i
-      have hpLePrev := hpPrevBounds i
-      by_cases hiLast : i.val < m - 1
-      · let k : Fin (m - 1) := ⟨i.val, hiLast⟩
-        rw [orderedRoot_finite_eq_signedDiagonalRoot_of_val_lt
-          m ε (m - 1) hm le_rfl i hiLast] at hpLePrev
-        rw [orderedRoot_finite_eq_signedDiagonalRoot_of_val_lt m ε d hm hd i hiLast]
-        exact hpLePrev.trans (signedDiagonalRoot_le_of_le
-          m ε d (m - 1) (by lia) hd le_rfl k)
-      · have hiEq : i.val = m - 1 := by lia
-        rw [orderedRoot_finite_eq_one_of_val_eq
-          m ε (m - 1) hm le_rfl i hiEq] at hpLePrev
-        rwa [orderedRoot_finite_eq_one_of_val_eq m ε d hm hd i hiEq]
-    · intro i hi
-      let k : Fin (m - 1) := ⟨i.val, by lia⟩
+      hpDegree hqData.natDegree_eq).mpr ⟨fun i => (hpPrevBounds i).trans ?_, fun i hi => ?_⟩
+    · rcases hd.eq_or_lt with rfl | hlt
+      · exact le_rfl
+      · exact (rPolynomial_finite_strictInterl_of_lt m ε d (m - 1) hm hlt le_rfl).orderedRoot_le
+          hprevData.natDegree_eq hqData.natDegree_eq i
+    · let k : Fin (m - 1) := ⟨i.val, by lia⟩
       have hqJ := (finiteRoot_interlacing_jPolynomialRoot m ε d hm hd).1 k
       have hJp := (exceptionalRoot_interlacing_jPolynomialRoot m ε hm).2 k
       exact le_trans (by

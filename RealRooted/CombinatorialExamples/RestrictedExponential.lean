@@ -198,7 +198,7 @@ private lemma restrictedExp_positive (r a : ℕ → ℝ) (hr0 : r 0 = 1) (hrnn :
 
 /-- Positivity and log-concavity for a convolution recurrence with a nonnegative,
 nonincreasing, log-concave kernel whose initial term is one. -/
-private lemma restrictedExp_general (r a : ℕ → ℝ) (hr0 : r 0 = 1)
+private theorem restrictedExp_general (r a : ℕ → ℝ) (hr0 : r 0 = 1)
     (hrnn : ∀ l, 0 ≤ r l) (hranti : ∀ l, r (l + 1) ≤ r l)
     (hrlc : ∀ i j, i ≤ j → r i * r (j + 1) ≤ r (i + 1) * r j)
     (ha0 : a 0 = 1)
@@ -206,39 +206,23 @@ private lemma restrictedExp_general (r a : ℕ → ℝ) (hr0 : r 0 = 1)
       ∑ l ∈ range (n + 1), r l * a (n - l)) :
     (∀ n, 0 < a n) ∧ ∀ n, a n * a (n + 2) ≤ a (n + 1) ^ 2 := by
   have hpos := restrictedExp_positive r a hr0 hrnn ha0 hrec
-  refine ⟨hpos, ?_⟩
-  intro n
+  refine ⟨hpos, fun n => ?_⟩
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-    have hlc : ∀ k, k + 2 ≤ n → a k * a (k + 2) ≤ a (k + 1) ^ 2 :=
-      fun k hk => ih k (by lia)
-    have htlc := restrictedExp_reverse_lc a n hpos hlc
+    have htlc := restrictedExp_reverse_lc a n hpos fun k hk => ih k (by lia)
     have hcore := restrictedExp_core r (restrictedExpReverse a n) (n + 1) hrlc htlc
     rcases restrictedExp_reverse_sums r a n hr0 hrec with ⟨hB, hC, hD, hA⟩
+    have h0 : 0 ≤ ∑ i ∈ range (n + 1), (r i - r (i + 1)) * restrictedExpReverse a n i :=
+      sum_nonneg fun i _ => mul_nonneg (by linarith [hranti i])
+        (restrictedExpReverse_nonneg a n hpos i)
+    simp only [sub_mul, sum_sub_distrib, hB, hC] at h0
     have hmono : a (n + 2) ≤ a (n + 1) := by
-      have h0 : 0 ≤ ∑ i ∈ range (n + 1),
-          (r i - r (i + 1)) * restrictedExpReverse a n i :=
-        sum_nonneg fun i _ => mul_nonneg (by linarith [hranti i])
-          (restrictedExpReverse_nonneg a n hpos i)
-      have hsplit : ∑ i ∈ range (n + 1),
-          (r i - r (i + 1)) * restrictedExpReverse a n i =
-          ∑ i ∈ range (n + 1), r i * restrictedExpReverse a n i -
-            ∑ i ∈ range (n + 1), r (i + 1) * restrictedExpReverse a n i := by
-        rw [← sum_sub_distrib]
-        refine sum_congr rfl fun i _ => by ring
-      rw [hsplit, hB, hC] at h0
-      have h2 : 0 ≤ ((n : ℝ) + 2) * (a (n + 1) - a (n + 2)) := by linarith
-      have hnonneg :=
-        (mul_nonneg_iff_of_pos_left (by positivity : (0 : ℝ) < (n : ℝ) + 2)).mp h2
-      linarith
+      by_contra hc
+      nlinarith [mul_pos (by positivity : (0 : ℝ) < n + 2) (sub_pos.2 (not_le.1 hc))]
     rw [hA, hB, hC, hD] at hcore
-    have h2 := mul_nonneg (hpos n).le (sub_nonneg.mpr hmono)
-    have key : 0 ≤ ((n : ℝ) + 1) ^ 2 *
-        (a (n + 1) ^ 2 - a n * a (n + 2)) := by
-      nlinarith [hcore, h2]
-    have hnonneg :=
-      (mul_nonneg_iff_of_pos_left (by positivity : (0 : ℝ) < ((n : ℝ) + 1) ^ 2)).mp key
-    linarith
+    by_contra hc
+    nlinarith [mul_pos (by positivity : (0 : ℝ) < ((n : ℝ) + 1) ^ 2) (sub_pos.2 (not_le.1 hc)),
+      mul_nonneg (hpos n).le (sub_nonneg.mpr hmono)]
 
 /-- A sequence satisfying the restricted-exponential recurrence with cutoff `d > 0` is positive
 and log-concave. -/

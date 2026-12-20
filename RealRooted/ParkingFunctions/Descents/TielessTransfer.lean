@@ -155,40 +155,12 @@ theorem sum_smirnovWords_filter_isParkingWord_relabelWord {n : ℕ}
       ∑ w ∈ parkingSmirnovWords n,
         X ^ (List.ofFn w).descentCount := by
   classical
-  unfold parkingSmirnovRelabelPreimage
-  calc
-    (∑ w ∈ (BrandenVecchi.smirnovWords (n + 1) n).filter
-          (fun w => IsParkingWord (relabelWord e w)),
-        (X : ℤ[X]) ^ (List.ofFn w).descentCount) =
-      ∑ w ∈ parkingSmirnovWords n,
-        X ^ (List.ofFn (relabelWord e.symm w)).descentCount := by
-      apply Finset.sum_bij (fun w _ => relabelWord e w)
-      · intro w hw
-        rw [Finset.mem_filter] at hw
-        rw [mem_parkingSmirnovWords_iff]
-        exact ⟨(isSmirnovWord_relabelWord_iff e w).2
-          (BrandenVecchi.mem_smirnovWords_iff.mp hw.1), hw.2⟩
-      · intro w₁ hw₁ w₂ hw₂ h
-        funext i
-        exact e.injective (congrFun h i)
-      · intro w hw
-        refine ⟨relabelWord e.symm w, ?_, ?_⟩
-        · rw [Finset.mem_filter]
-          refine ⟨BrandenVecchi.mem_smirnovWords_iff.mpr
-            ((isSmirnovWord_relabelWord_iff e.symm w).2
-              (mem_parkingSmirnovWords_iff.mp hw).1), ?_⟩
-          have hundo : relabelWord e (relabelWord e.symm w) = w := by
-            funext i
-            exact e.apply_symm_apply (w i)
-          rw [hundo]
-          exact (mem_parkingSmirnovWords_iff.mp hw).2
-        · funext i
-          exact e.apply_symm_apply (w i)
-      · intro w hw
-        rw [relabelWord_symm_relabelWord]
-    _ = ∑ w ∈ parkingSmirnovWords n,
-        X ^ (List.ofFn w).descentCount :=
-      sum_parkingSmirnovWords_relabelWord e.symm
+  have hund (w : Fin n → Fin (n + 1)) : relabelWord e (relabelWord e.symm w) = w :=
+    relabelWord_symm_relabelWord e.symm w
+  rw [← sum_parkingSmirnovWords_relabelWord e.symm]
+  refine Finset.sum_nbij' (relabelWord e) (relabelWord e.symm) ?_ ?_ ?_ ?_ ?_ <;>
+    simp [parkingSmirnovRelabelPreimage, hund, isSmirnovWord_relabelWord_iff,
+      BrandenVecchi.mem_smirnovWords_iff]
 
 /-- Pollak's unique successful cyclic shift, combined with fixed-content
 symmetry, upgrades the cardinality factor to the complete integral descent

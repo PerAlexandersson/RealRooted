@@ -146,47 +146,27 @@ private lemma quadratic_roots_strictly_right_of_point
 
 /-- If the scaled value at the linear remainder's root is negative, that root lies
 strictly between the two roots of the quadratic. -/
-private lemma remainder_root_strictly_between_quadratic_roots
+private theorem remainder_root_strictly_between_quadratic_roots
     {a b c u v r₁ r₂ : ℝ} (ha : 0 < a) (hu : u < 0)
     (hN : a * v ^ 2 - b * u * v + c * u ^ 2 < 0) (hr₁r₂ : r₁ < r₂)
     (hfr₁ : a * r₁ ^ 2 + b * r₁ + c = 0)
     (hfr₂ : a * r₂ ^ 2 + b * r₂ + c = 0) :
     ∃ z : ℝ, r₁ < z ∧ z < r₂ ∧ u * z + v = 0 := by
-  let z := -v / u
-  have hu0 : u ≠ 0 := hu.ne
-  have huz : u * z + v = 0 := by
-    dsimp [z]
-    field_simp
-    ring
+  have hu0 := hu.ne
+  obtain ⟨z, huz⟩ : ∃ z, u * z + v = 0 := ⟨-v / u, by field_simp; ring⟩
+  obtain rfl : v = -(u * z) := by linarith
   have hfz : a * z ^ 2 + b * z + c < 0 := by
-    have hscale : u ^ 2 * (a * z ^ 2 + b * z + c) =
-        a * v ^ 2 - b * u * v + c * u ^ 2 := by
-      dsimp [z]
-      field_simp
-      ring
-    have hmul : u ^ 2 * (a * z ^ 2 + b * z + c) < 0 := by rwa [hscale]
-    exact neg_of_mul_neg_right hmul (sq_pos_of_neg hu).le
-  have hfactor : a * z ^ 2 + b * z + c = a * (z - r₁) * (z - r₂) := by
-    exact quadratic_factor_of_roots hr₁r₂.ne hfr₁ hfr₂ z
-  have hr₁z : r₁ < z := by
-    rw [hfactor] at hfz
     by_contra h
     push Not at h
-    have hz₂ : z ≤ r₂ := h.trans hr₁r₂.le
-    have hnonneg : 0 ≤ a * (z - r₁) * (z - r₂) :=
-      mul_nonneg_of_nonpos_of_nonpos
-        (mul_nonpos_of_nonneg_of_nonpos ha.le (sub_nonpos.mpr h))
-        (sub_nonpos.mpr hz₂)
-    exact (not_lt_of_ge hnonneg) hfz
-  have hzr₂ : z < r₂ := by
-    rw [hfactor] at hfz
+    nlinarith [mul_nonneg (sq_nonneg u) h]
+  rw [quadratic_factor_of_roots hr₁r₂.ne hfr₁ hfr₂] at hfz
+  have h : (z - r₁) * (z - r₂) < 0 := by
     by_contra h
     push Not at h
-    have hz₁ : r₁ ≤ z := hr₁r₂.le.trans h
-    have hnonneg : 0 ≤ a * (z - r₁) * (z - r₂) :=
-      mul_nonneg (mul_nonneg ha.le (sub_nonneg.mpr hz₁)) (sub_nonneg.mpr h)
-    exact (not_lt_of_ge hnonneg) hfz
-  exact ⟨z, hr₁z, hzr₂, huz⟩
+    nlinarith [mul_nonneg ha.le h]
+  rcases mul_neg_iff.mp h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact ⟨z, by linarith, by linarith, huz⟩
+  · linarith
 
 /-- Cancelling the leading terms of two quadratics leaves the indicated linear remainder. -/
 private lemma quadratic_leading_term_cancellation

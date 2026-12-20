@@ -409,35 +409,18 @@ theorem smirnovAbstract_telescope_aux {m : ℕ}
       smirnovAbstractProduct weight k *
         smirnovAbstractCut t ending 0 := by
   induction k with
-  | zero =>
-      simp [smirnovAbstractRescaledProduct, smirnovAbstractProduct]
+  | zero => simp [smirnovAbstractRescaledProduct, smirnovAbstractProduct]
   | succ k ih =>
-      have hklt : k < m := Nat.lt_of_succ_le hk
-      rw [smirnovAbstractRescaledProduct,
-        prod_fin_val_lt_succ hklt,
-        smirnovAbstractProduct, prod_fin_val_lt_succ hklt]
-      calc
-        (smirnovAbstractRescaledProduct t weight k *
-              (1 + t * weight ⟨k, hklt⟩)) *
-            smirnovAbstractCut t ending (k + 1) =
-          smirnovAbstractRescaledProduct t weight k *
-            ((1 + t * weight ⟨k, hklt⟩) *
-              smirnovAbstractCut t ending (k + 1)) := by ring
-        _ = smirnovAbstractRescaledProduct t weight k *
-            ((1 + weight ⟨k, hklt⟩) *
-              smirnovAbstractCut t ending k) := by
-          rw [smirnovAbstractCut_factor_step
-            t weight ending hklt hending]
-        _ = (1 + weight ⟨k, hklt⟩) *
-            (smirnovAbstractRescaledProduct t weight k *
-              smirnovAbstractCut t ending k) := by ring
-        _ = (1 + weight ⟨k, hklt⟩) *
-            (smirnovAbstractProduct weight k *
-              smirnovAbstractCut t ending 0) := by
-          rw [ih (Nat.le_of_succ_le hk)]
-        _ = (smirnovAbstractProduct weight k *
-              (1 + weight ⟨k, hklt⟩)) *
-            smirnovAbstractCut t ending 0 := by ring
+    have hklt : k < m := Nat.lt_of_succ_le hk
+    have hstep := smirnovAbstractCut_factor_step t weight ending hklt hending
+    rw [smirnovAbstractRescaledProduct, prod_fin_val_lt_succ hklt,
+      smirnovAbstractProduct, prod_fin_val_lt_succ hklt]
+    change smirnovAbstractRescaledProduct t weight k * (1 + t * weight ⟨k, hklt⟩) *
+        smirnovAbstractCut t ending (k + 1) =
+      smirnovAbstractProduct weight k * (1 + weight ⟨k, hklt⟩) *
+        smirnovAbstractCut t ending 0
+    linear_combination smirnovAbstractRescaledProduct t weight k * hstep +
+      (1 + weight ⟨k, hklt⟩) * ih (Nat.le_of_succ_le hk)
 
 @[simp]
 theorem smirnovAbstractCut_zero {m : ℕ} (t : B)

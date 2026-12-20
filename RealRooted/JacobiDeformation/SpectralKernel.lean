@@ -213,33 +213,15 @@ theorem quasiJacobiCollocationMatrix_mul_eigenvectorMatrix
   rw [Matrix.mul_apply, Matrix.mul_diagonal]
   have haction := congrFun
     (collocationMatrix_mulVec_shiftedJacobiMonic n.isLt hα hβ x hx) i
-  simp only [Matrix.mulVec, Pi.smul_apply, smul_eq_mul] at haction
-  change (∑ j : Fin q,
-      Lagrange.collocationMatrix (positiveJacobiOperator α β) x i j *
-        (shiftedJacobiMonic n α β).eval (x j)) =
-    eigenvalue (α + β + 2) n *
-      (shiftedJacobiMonic n α β).eval (x i) at haction
+  simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at haction
+  simp only [quasiJacobiCollocationMatrix, quasiJacobiEigenvectorMatrix]
   calc
-    _ = (∑ j : Fin q,
-        Lagrange.collocationMatrix (positiveJacobiOperator α β) x i j *
-          (shiftedJacobiMonic n α β).eval (x j)) /
-        quasiJacobiCollocationScale q α β τ x i := by
+    _ = (∑ j : Fin q, Lagrange.collocationMatrix (positiveJacobiOperator α β) x i j *
+        (shiftedJacobiMonic n α β).eval (x j)) / quasiJacobiCollocationScale q α β τ x i := by
       rw [Finset.sum_div]
-      apply Finset.sum_congr rfl
-      intro j _
-      simp only [quasiJacobiCollocationMatrix,
-        quasiJacobiEigenvectorMatrix]
-      field_simp [quasiJacobiCollocationScale_ne_zero
-        hq hα hβ x hx hroot j]
-    _ = eigenvalue (α + β + 2) n *
-        (shiftedJacobiMonic n α β).eval (x i) /
-          quasiJacobiCollocationScale q α β τ x i :=
-      congrArg (fun y => y / quasiJacobiCollocationScale q α β τ x i)
-        haction
-    _ = quasiJacobiEigenvectorMatrix q α β τ x i n *
-        eigenvalue (α + β + 2) n := by
-      simp only [quasiJacobiEigenvectorMatrix]
-      ring
+      exact Finset.sum_congr rfl fun j _ => by
+        field_simp [quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot j]
+    _ = _ := by rw [haction]; ring
 
 private theorem matrix_pow_mul_of_mul_eq_mul
     {n : Type*} [Fintype n] [DecidableEq n]

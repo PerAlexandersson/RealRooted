@@ -439,34 +439,15 @@ private theorem secondOrder_gap_squareSum_bound_multiset
   dsimp only
   have h := secondOrder_gap_squareSum_bound hp hp_neg hx hxroot hv hratio hcount
   dsimp only at h
-  let roots := p.roots.sort (· ≤ ·)
-  have hroots : (↑roots : Multiset ℝ) = p.roots := Multiset.sort_eq ..
-  have hsum :
-      (((roots.filter fun r ↦ x < r).map fun r ↦ x / (x - r)).sum +
-        ((roots.filter fun r ↦ ¬x < r).map fun r ↦ x / (x - r)).sum) =
-        (p.roots.map fun r ↦ x / (x - r)).sum := by
-    rw [List.sum_map_filter_add_sum_map_filter_not]
-    have := congrArg
-      (fun s : Multiset ℝ ↦ (s.map fun r ↦ x / (x - r)).sum) hroots
-    simpa using this
-  have hsquare :
-      ((((roots.filter fun r ↦ x < r).map fun r ↦ x / (x - r)).map
-          fun y ↦ y ^ 2).sum +
-        (((roots.filter fun r ↦ ¬x < r).map fun r ↦ x / (x - r)).map
-          fun y ↦ y ^ 2).sum) =
-        ((p.roots.map fun r ↦ x / (x - r)).map fun y ↦ y ^ 2).sum := by
-    simp only [List.map_map]
-    change (((roots.filter fun r ↦ x < r).map
-        fun r ↦ (x / (x - r)) ^ 2).sum +
-      ((roots.filter fun r ↦ ¬x < r).map
-        fun r ↦ (x / (x - r)) ^ 2).sum) = _
-    rw [List.sum_map_filter_add_sum_map_filter_not, Multiset.map_map]
-    have := congrArg
-      (fun s : Multiset ℝ ↦
-        (s.map fun r ↦ (x / (x - r)) ^ 2).sum) hroots
-    simpa using this
-  rw [← hsum, ← hsquare]
-  exact ⟨h.2.1, h.2.2.1, h.2.2.2⟩
+  obtain ⟨-, h1, h2, h3⟩ := h
+  have key (f : ℝ → ℝ) : (((p.roots.sort (· ≤ ·)).filter fun r ↦ x < r).map f).sum +
+      (((p.roots.sort (· ≤ ·)).filter fun r ↦ ¬x < r).map f).sum = (p.roots.map f).sum := by
+    rw [List.sum_map_filter_add_sum_map_filter_not, ← Multiset.sum_coe, ← Multiset.map_coe,
+      Multiset.sort_eq]
+  simp only [List.map_map] at h2 h3
+  rw [key] at h1 h2
+  rw [key, key] at h3
+  simpa only [Multiset.map_map] using ⟨h1, h2, h3⟩
 
 /-- The three ways in which a gap parameter can certify positivity. -/
 private def SecondOrderGapCertificate
@@ -577,41 +558,17 @@ private theorem secondOrderRayOperator_degree_and_leadingCoeff
     (secondOrderRayOperator a b c d f p).natDegree = p.natDegree + 1 ∧
       (secondOrderRayOperator a b c d f p).leadingCoeff =
         b * p.leadingCoeff := by
-  let r := C c * p.derivative + C f * X * p.derivative.derivative
-  have hcdeg : (C c : ℝ[X]).natDegree ≤ 1 := by
-    rw [natDegree_C]
-    lia
-  have hfdeg : (C f * X : ℝ[X]).natDegree ≤ 2 := by
-    calc
-      (C f * X : ℝ[X]).natDegree ≤ (C f).natDegree + X.natDegree :=
-        natDegree_mul_le
-      _ ≤ 2 := by rw [natDegree_C, natDegree_X]; lia
-  have hr₁ : (C c * p.derivative).natDegree ≤ p.natDegree := by
-    simpa only [Function.iterate_one, Nat.add_zero] using
-      (natDegree_mul_iterate_derivative_le
-        (A := C c) (p := p) (d := 0) (j := 1) (D := p.natDegree)
-        hcdeg le_rfl)
-  have hr₂ : (C f * X * p.derivative.derivative).natDegree ≤ p.natDegree := by
-    simpa only [Function.iterate_succ_apply, Function.iterate_zero_apply,
-      Nat.add_zero] using
-      (natDegree_mul_iterate_derivative_le
-        (A := C f * X) (p := p) (d := 0) (j := 2) (D := p.natDegree)
-        hfdeg le_rfl)
-  have hr : r.natDegree ≤ p.natDegree := (natDegree_add_le _ _).trans (max_le hr₁ hr₂)
-  have htop : ((0 : ℝ) * p.natDegree + b) * p.leadingCoeff ≠ 0 := by
-    simpa using mul_ne_zero hb.ne' hp_pos.ne'
-  have hdata :=
-    Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-      p r d 0 a b hr htop
-  have hform : secondOrderRayOperator a b c d f p =
-      (C d * X + C 0 * X ^ 2) * p.derivative +
-        (C a + C b * X) * p + r := by
-    rw [secondOrderRayOperator_eq_formula]
-    dsimp only [r]
-    simp only [map_zero, zero_mul, add_zero]
-    ring
-  rw [hform]
-  simpa using hdata
+  have h1 := natDegree_mul_iterate_derivative_le (A := C c) (p := p) (d := 0) (j := 1)
+    (D := p.natDegree) (by compute_degree!) le_rfl
+  have h2 := natDegree_mul_iterate_derivative_le (A := C f * X) (p := p) (d := 0) (j := 2)
+    (D := p.natDegree) (by compute_degree!) le_rfl
+  simp only [Function.iterate_succ_apply, Function.iterate_zero_apply, Nat.add_zero] at h1 h2
+  have hd := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
+    p _ d 0 a b (natDegree_add_le_of_degree_le h1 h2)
+    (by simpa using mul_ne_zero hb.ne' hp_pos.ne')
+  simp only [zero_mul, zero_add, map_zero, add_zero] at hd
+  rw [secondOrderRayOperator_eq_formula]
+  convert hd using 3 <;> ring
 
 /-- Nonnegative parameters make every coefficient of the operator image
 nonnegative on a polynomial with nonnegative coefficients. -/

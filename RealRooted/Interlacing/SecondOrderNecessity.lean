@@ -962,28 +962,16 @@ theorem secondOrderRayPreserving_iff_three_branch_at_index
         ¬|(m : ℝ) ^ 2 * delta - a ^ 2| ≤ 4 * b * f * m ∧
         c ≤ (a * d + Real.sqrt
           (delta * (a ^ 2 + 4 * b * f * m))) / (2 * b))) := by
-  constructor
-  · intro hpres
-    by_cases hlower : a ^ 2 > (m : ℝ) ^ 2 * delta + 4 * b * f * m
-    · left
-      exact ⟨hlower, (secondOrderRayPreserving_iff_lower_bound_at_index
-        ha hb hc hd hf hdelta hdisc hm hmlo hmhi hlower).mp hpres⟩
-    by_cases hmiddle :
-        |(m : ℝ) ^ 2 * delta - a ^ 2| ≤ 4 * b * f * m
-    · right
-      left
-      have hmonomial := (secondOrderRayPreserving_iff_middle_discrim_at_index
-        ha hb hc hd hf hdelta hdisc hm hmlo hmhi hmiddle).mp hpres
-      exact ⟨hlower, hmiddle,
-        (secondOrder_middle_discrim_nonneg_iff_bound hb hm hdisc).mp hmonomial⟩
-    · right
-      right
-      have hupper := secondOrder_upper_branch_of_not_lower_not_middle
-        hb hf hm hlower hmiddle
-      exact ⟨hlower, hmiddle, (secondOrderRayPreserving_iff_upper_bound_at_index
-        ha hb hc hd hf hdelta hdisc hm hmlo hmhi hupper).mp hpres⟩
-  · intro hbranch
-    exact secondOrderRayPreserving_of_three_branch_at_index
-      ha hb hc hd hf hdelta hdisc hm hmlo hmhi hbranch
+  by_cases hlower : a ^ 2 > (m : ℝ) ^ 2 * delta + 4 * b * f * m
+  · exact (secondOrderRayPreserving_iff_lower_bound_at_index
+      ha hb hc hd hf hdelta hdisc hm hmlo hmhi hlower).trans (by simp [hlower])
+  by_cases hmiddle : |(m : ℝ) ^ 2 * delta - a ^ 2| ≤ 4 * b * f * m
+  · exact ((secondOrderRayPreserving_iff_middle_discrim_at_index
+      ha hb hc hd hf hdelta hdisc hm hmlo hmhi hmiddle).trans
+      (secondOrder_middle_discrim_nonneg_iff_bound hb hm hdisc)).trans (by simp [hlower, hmiddle])
+  · exact (secondOrderRayPreserving_iff_upper_bound_at_index
+      ha hb hc hd hf hdelta hdisc hm hmlo hmhi
+      (secondOrder_upper_branch_of_not_lower_not_middle hb hf hm hlower hmiddle)).trans
+      (by simp [hlower, hmiddle])
 
 end RealRooted
