@@ -308,37 +308,21 @@ theorem endpoint_factor_jacobi_hasSimpleRootsExcept
     (n m : ℕ) {alpha : ℝ} (halpha : -1 < alpha) :
     HasSimpleRootsExcept
       ((1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)) (-1) := by
-  have hm : (-1 : ℝ) < (m : ℝ) := by
-    have hm0 : 0 ≤ (m : ℝ) := by positivity
-    linarith
-  let q := (shiftedJacobi (n - m) alpha m).comp (-X)
-  have hqne : q ≠ 0 := by
-    dsimp [q]
-    intro hzero
-    exact shiftedJacobi_ne_zero (n - m) halpha hm
-      (Polynomial.comp_neg_X_eq_zero_iff.mp hzero)
-  have hqnodup : q.roots.Nodup := by
-    dsimp [q]
+  have hm : (-1 : ℝ) < m := neg_one_lt_zero.trans_le m.cast_nonneg
+  have hqne : (shiftedJacobi (n - m) alpha m).comp (-X) ≠ 0 := fun h =>
+    shiftedJacobi_ne_zero (n - m) halpha hm (Polynomial.comp_neg_X_eq_zero_iff.mp h)
+  have hqsimple := HasSimpleRoots.of_roots_nodup hqne (by
     rw [Polynomial.roots_comp_neg_X]
-    exact (shiftedJacobi_roots_nodup (n - m) halpha hm).map
-      (fun _ _ h ↦ neg_inj.mp h)
-  have hqsimple : HasSimpleRoots q := HasSimpleRoots.of_roots_nodup hqne hqnodup
-  intro r hrne hroot
-  have hfactor_notroot : ¬((1 + X) ^ m : ℝ[X]).IsRoot r := by
-    intro hfactor
-    have hpow : (1 + r) ^ m = 0 := by simpa [Polynomial.IsRoot.def] using hfactor
-    have hzero : 1 + r = 0 := eq_zero_of_pow_eq_zero hpow
-    exact hrne (by linarith)
-  have hqroot : q.IsRoot r := by
-    change ((1 + X) ^ m * q).IsRoot r at hroot
-    rw [Polynomial.IsRoot.def, eval_mul] at hroot
-    have hleft : ((1 + X) ^ m : ℝ[X]).eval r ≠ 0 := by
-      simpa [Polynomial.IsRoot.def] using hfactor_notroot
-    exact (mul_eq_zero.mp hroot).resolve_left hleft
+    exact (shiftedJacobi_roots_nodup (n - m) halpha hm).map fun _ _ h => neg_inj.mp h)
   have hbase : (1 + X : ℝ[X]) ≠ 0 := by simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
+  intro r hrne hroot
+  have h1 : ¬((1 + X) ^ m : ℝ[X]).IsRoot r := fun h =>
+    hrne (by linarith [eq_zero_of_pow_eq_zero (by simpa using h : (1 + r) ^ m = 0)])
   rw [Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero m hbase) hqne),
-    rootMultiplicity_eq_zero hfactor_notroot, zero_add]
-  exact hqsimple r hqroot
+    rootMultiplicity_eq_zero h1, zero_add]
+  refine hqsimple r ?_
+  rw [Polynomial.IsRoot.def, eval_mul] at hroot
+  exact (mul_eq_zero.mp hroot).resolve_left fun h => h1 h
 
 /-- Every root is either the endpoint `-1` or lies strictly between `-1` and `0`. -/
 theorem endpoint_factor_jacobi_isRoot

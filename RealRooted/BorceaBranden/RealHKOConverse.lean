@@ -27,31 +27,16 @@ private theorem complexifyMv_eval_ratio_im_ne_zero
     {z : σ → ℂ} (hz : ∀ i, 0 < (z i).im) :
     ((MvPolynomial.eval z (complexifyMv F)) /
       (MvPolynomial.eval z (complexifyMv G))).im ≠ 0 := by
-  have hFzero : F ≠ 0 := by exact fun hzero => hindep 0 (by simp [hzero])
-  have hFstable : MvRealStable F := hall.left.resolve_left hFzero
-  have hGstable : MvRealStable G := hall.right.resolve_left hGzero
-  let a := MvPolynomial.eval z (complexifyMv F)
-  let b := MvPolynomial.eval z (complexifyMv G)
-  have hb : b ≠ 0 := hGstable z hz
+  set a := MvPolynomial.eval z (complexifyMv F)
+  set b := MvPolynomial.eval z (complexifyMv G)
+  have hb : b ≠ 0 := (hall.right.resolve_left hGzero) z hz
   intro him
-  let c : ℝ := (a / b).re
-  have hratio : a / b = (c : ℂ) := by
-    apply Complex.ext
-    · rfl
-    · simpa [c] using him
-  have heval : a - (c : ℂ) * b = 0 := by
-    apply (div_eq_iff hb).mp at hratio
-    linear_combination hratio
-  have hpoly : F + MvPolynomial.C (-c) * G ≠ 0 := by
-    intro hzero
-    apply hindep c
-    have hneg : MvPolynomial.C (-c) * G = -(MvPolynomial.C c * G) := by simp
-    rw [hneg] at hzero
-    exact sub_eq_zero.mp (by simpa only [sub_eq_add_neg] using hzero)
-  have hstable : MvRealStable (F + MvPolynomial.C (-c) * G) := by
-    have hcombo := (hall 1 (-c)).resolve_left (by simpa using hpoly)
-    simpa using hcombo
-  have hne := hstable z hz
+  set c : ℝ := (a / b).re
+  have heval : a - c * b = 0 := by
+    rw [sub_eq_zero, ← div_eq_iff hb]
+    exact Complex.ext rfl (by simpa [c] using him)
+  have hne := ((hall 1 (-c)).resolve_left fun h => hindep c <| sub_eq_zero.mp <| by
+    simpa only [map_one, map_neg, one_mul, neg_mul, sub_eq_add_neg] using h) z hz
   apply hne
   simpa [sub_eq_add_neg, complexifyMv, a, b] using heval
 

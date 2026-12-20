@@ -149,14 +149,9 @@ private theorem chowDerangement_succ_eq_of_reflection_data
     (hrow : ∀ n, H n = ∑ k ∈ Finset.range (n + 1), C (A n k) * d k)
     (hdegree : ∀ n, (d n).natDegree ≤ n) :
     d (n + 1) = X * chowS n (∑ k : Fin (n + 1), C (A (n + 1) k) * d k) := by
-  let P : R[X] := ∑ k : Fin (n + 1), C (A (n + 1) k) * d k
-  let S : R[X] := chowS n P
-  have hPdegree : P.natDegree ≤ n := by
-    refine Polynomial.natDegree_sum_le_of_forall_le Finset.univ
-      (fun k : Fin (n + 1) => C (A (n + 1) k) * d k) ?_
-    intro k _
-    refine (natDegree_C_mul_le _ _).trans ?_
-    exact (hdegree k).trans (Nat.lt_succ_iff.mp k.isLt)
+  set P : R[X] := ∑ k : Fin (n + 1), C (A (n + 1) k) * d k
+  have hPdegree : P.natDegree ≤ n := Polynomial.natDegree_sum_le_of_forall_le _ _ fun k _ =>
+    (natDegree_C_mul_le _ _).trans ((hdegree k).trans (Nat.lt_succ_iff.mp k.isLt))
   have hH : H (n + 1) = P + d (n + 1) := by
     rw [hrow]
     simpa [P] using
@@ -166,16 +161,9 @@ private theorem chowDerangement_succ_eq_of_reflection_data
       (reflect_mul P (1 : R[X]) (F := n) (G := 1) hPdegree (by simp))
   have hreflection := hHreflect n
   rw [hH, reflect_add, hPshift, hdreflect] at hreflection
-  have hS : (X - 1) * S = P.reflect n - P := X_sub_one_mul_chowS n P hPdegree
-  have hmul : (X - 1) * d (n + 1) = X * ((X - 1) * S) := by
-    calc
-      (X - 1) * d (n + 1) = X * (P.reflect n - P) := by
-        linear_combination -hreflection
-      _ = X * ((X - 1) * S) := by rw [hS]
   apply (monic_X_sub_C (1 : R)).isRegular.left
-  calc
-    (X - 1) * d (n + 1) = X * ((X - 1) * S) := hmul
-    _ = (X - 1) * (X * S) := by ring
+  rw [map_one]
+  linear_combination -hreflection - X * X_sub_one_mul_chowS n P hPdegree
 
 /-- The defining row expansion for the Chow polynomial. -/
 theorem chowPolynomial_eq (A : LowerTriangularMatrix R) (n : ℕ) :

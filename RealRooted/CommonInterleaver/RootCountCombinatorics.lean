@@ -499,25 +499,14 @@ theorem compatibleSuccDegreeRootCountAbove_le_two_of_derivative_bound
           (g.roots.filter (x < ·)).card ≤ 2 ∧
       ((g.roots.filter (x < ·)).card : ℤ) -
           (f.roots.filter (x < ·)).card ≤ 2 := by
-  have hg_split : g.Splits := (hcomp.isRealRooted_right hg_pos).2
-  have hgdeg : 2 ≤ g.natDegree := by rw [hdeg]; lia
-  have hf'_ne : f.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by lia)
-  have hg'_ne : g.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr (by rw [hdeg]; lia)
-  have hder_full :=
-    rootCountAbove_diff_le_one_of_nonRoot_isRoot hf'_ne hg'_ne hder_bound
+  have hg := (hcomp.isRealRooted_right hg_pos).2
   intro x
-  constructor
-  · by_contra hle
-    have hder_gap := rootCountAbove_derivative_sub_ge_two_of_sub_ge_three (x := x)
-      hf_split hg_split hfdeg hgdeg (by lia)
-    have hder_le := (hder_full x).1
-    lia
-  · by_contra hle
-    have hder_gap := rootCountAbove_derivative_rev_sub_ge_two_of_sub_ge_three (x := x)
-      hf_split hg_split hfdeg hgdeg (by lia)
-    have hder_le := (hder_full x).2
-    lia
+  have := rootCountAbove_diff_le_one_of_nonRoot_isRoot (derivative_ne_zero.mpr (by lia))
+    (derivative_ne_zero.mpr (by lia)) hder_bound x
+  have := rootCountAbove_derivative_sub_ge_two_of_sub_ge_three (x := x) hf_split hg hfdeg (by lia)
+  have := rootCountAbove_derivative_rev_sub_ge_two_of_sub_ge_three (x := x) hf_split hg hfdeg
+    (by lia)
+  lia
 
 /-- Oriented same-degree `StrictInterl`-to-root-count bridge in lower-threshold form.
 

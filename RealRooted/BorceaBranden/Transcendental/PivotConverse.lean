@@ -55,34 +55,17 @@ theorem coeff_glue (P : (σ →₀ ℕ) → MvPolynomial τ ℂ)
       (if (Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β then
         (κ (Finsupp.sumFinsuppEquivProdFinsupp e).2 : ℂ) else 0) * seriesCoeff P e := by
   classical
-  set E :=
-    (Finsupp.sumFinsuppEquivProdFinsupp :
-      (τ ⊕ σ →₀ ℕ) ≃ (τ →₀ ℕ) × (σ →₀ ℕ)) with hE
-  have inner : ∀ α, (∑ γ ∈ (P α).support,
-      MvPolynomial.monomial (E.symm (γ, α)) ((κ α : ℂ) * (P α).coeff γ)).coeff e =
-      if (E e).2 = α then (κ α : ℂ) * (P α).coeff (E e).1 else 0 := by
-    intro α
-    rw [MvPolynomial.coeff_sum]
-    simp only [MvPolynomial.coeff_monomial]
-    have key : ∀ γ, (E.symm (γ, α) = e) ↔ (γ = (E e).1 ∧ α = (E e).2) := by
-      intro γ
-      rw [Equiv.symm_apply_eq, Prod.ext_iff]
-    simp only [key]
-    by_cases hα : (E e).2 = α
-    · subst hα
-      simp only [and_true, ite_true]
-      rw [Finset.sum_ite_eq']
-      split_ifs with hm
-      · rfl
-      · rw [MvPolynomial.notMem_support_iff.mp hm, mul_zero]
-    · have : ∀ γ, ¬ (γ = (E e).1 ∧ α = (E e).2) := fun γ h => hα h.2.symm
-      simp [this, hα]
-  unfold glue
-  rw [MvPolynomial.coeff_sum, ← hE]
-  simp only [inner]
-  rw [Finset.sum_ite_eq]
-  simp only [Finset.mem_Iic, seriesCoeff]
-  split_ifs <;> simp_all [E]
+  obtain ⟨⟨a, b⟩, rfl⟩ := Finsupp.sumFinsuppEquivProdFinsupp.symm.surjective e
+  unfold glue seriesCoeff
+  simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, Equiv.apply_symm_apply,
+    Equiv.apply_eq_iff_eq, Prod.mk.injEq, ite_and, Finset.sum_ite_eq']
+  by_cases hb : b ≤ β
+  · rw [Finset.sum_eq_single_of_mem b (Finset.mem_Iic.2 hb) fun x _ hx => by simp [hx]]
+    simp [hb, MvPolynomial.mem_support_iff]
+    tauto
+  · rw [Finset.sum_eq_zero fun x hx => by
+      simp [show x ≠ b from fun h => hb (h ▸ Finset.mem_Iic.1 hx)]]
+    simp [hb]
 
 omit [DecidableEq σ] in
 /-- The entries of `constExp σ m` are all `m`. -/

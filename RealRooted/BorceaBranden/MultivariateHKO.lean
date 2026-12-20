@@ -57,36 +57,13 @@ private theorem IsUpperHalfPlaneStable.isUpperHalfPlaneStablePencil_hermiteBiehl
     (h : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial f g)) :
     IsUpperHalfPlaneStablePencil f g := by
   intro z w hz hw hzero
-  let F := (complexify f).eval z
-  let G := (complexify g).eval z
-  have hG : G ≠ 0 := by
-    intro hGzero
-    have hFzero : F = 0 := by
-      dsimp only [F, G] at hzero hGzero ⊢
-      rwa [hGzero, mul_zero, add_zero] at hzero
-    apply h z hz
-    simp [eval_hermiteBiehlerPolynomial, F, G, hFzero, hGzero]
-  have hF : F = -w * G := by
-    dsimp only [F, G] at hzero ⊢
-    linear_combination hzero
-  have hnorm := h.norm_eval_conj_le hz
-  have hnorm' : ‖(-starRingEnd ℂ w + Complex.I) * starRingEnd ℂ G‖ ≤
-      ‖(-w + Complex.I) * G‖ := by
-    rw [eval_hermiteBiehlerPolynomial,
-      eval_hermiteBiehlerPolynomial, eval_complexify_conj,
-      eval_complexify_conj] at hnorm
-    have hFconj : starRingEnd ℂ F =
-        -(starRingEnd ℂ w) * starRingEnd ℂ G := by
-      rw [hF, map_mul, map_neg]
-    change ‖starRingEnd ℂ F + Complex.I * starRingEnd ℂ G‖ ≤
-      ‖F + Complex.I * G‖ at hnorm
-    rw [hFconj, hF] at hnorm
-    simpa only [neg_mul, add_mul] using hnorm
-  rw [norm_mul, norm_mul, Complex.norm_conj] at hnorm'
-  have hGnorm : 0 < ‖G‖ := norm_pos_iff.mpr hG
-  have hfactor : ‖-starRingEnd ℂ w + Complex.I‖ ≤ ‖-w + Complex.I‖ :=
-    le_of_mul_le_mul_right hnorm' hGnorm
-  exact (not_lt_of_ge hfactor) (norm_neg_conj_add_I_gt hw)
+  have hF : (complexify f).eval z = -w * (complexify g).eval z := by linear_combination hzero
+  have hG : (complexify g).eval z ≠ 0 := fun hG => h z hz (by simp [hF, hG])
+  have hn := h.norm_eval_conj_le hz
+  rw [eval_hermiteBiehlerPolynomial, eval_hermiteBiehlerPolynomial, eval_complexify_conj,
+    eval_complexify_conj, hF] at hn
+  simp only [map_mul, map_neg, ← add_mul, norm_mul, Complex.norm_conj] at hn
+  exact (norm_neg_conj_add_I_gt hw).not_ge (le_of_mul_le_mul_right hn (norm_pos_iff.2 hG))
 
 /-- Evaluation of a complexified real affine-line restriction, using the
 project's `complexify` normalization. -/

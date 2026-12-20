@@ -225,36 +225,25 @@ theorem X_sq_mul_polynomial (n : ℕ) :
       ∑ j ∈ Finset.range (n + 3), Polynomial.C (mMat n j) * polynomial j := by
   ext m
   rw [Polynomial.coeff_X_pow_mul', Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_C_mul, coeff_polynomial, mMat]
-  have hswap : ∑ j ∈ Finset.range (n + 3),
-      (∑ k ∈ Finset.range (n + 1), eulerRatio k * alpha n k * beta j (k + 2)) *
-        (eulerCoeff m * alpha j m) =
-      ∑ k ∈ Finset.range (n + 1), eulerRatio k * alpha n k * eulerCoeff m *
-        (∑ j ∈ Finset.range (n + 3), alpha j m * beta j (k + 2)) := by
-    simp_rw [Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl; intro k _; apply Finset.sum_congr rfl; intro j _; ring
-  rw [hswap]
-  have hk : ∀ k ∈ Finset.range (n + 1),
-      eulerRatio k * alpha n k * eulerCoeff m *
-        (∑ j ∈ Finset.range (n + 3), alpha j m * beta j (k + 2)) =
+  simp only [Polynomial.coeff_C_mul, coeff_polynomial, mMat, Finset.sum_mul]
+  have hk : ∀ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 3),
+      eulerRatio k * alpha n k * beta j (k + 2) * (eulerCoeff m * alpha j m) =
       if m = k + 2 then eulerCoeff k * alpha n k else 0 := by
     intro k hk
-    rw [alpha_beta_dual' m (k + 2) (n + 3) (by simp at hk; lia)]
+    have h := alpha_beta_dual' m (k + 2) (n + 3) (by simp at hk; lia)
+    simp_rw [mul_mul_mul_comm _ (beta _ _), mul_comm (beta _ _), ← Finset.mul_sum, h]
     split_ifs with h
-    · subst h; rw [mul_one, ← eulerRatio_mul k]; ring
+    · subst h
+      rw [mul_one, ← eulerRatio_mul k]
+      ring
     · ring
-  rw [Finset.sum_congr rfl hk]
-  split_ifs with h
-  · have : ∀ k ∈ Finset.range (n + 1), (if m = k + 2 then eulerCoeff k * alpha n k else 0) =
-        if m - 2 = k then eulerCoeff k * alpha n k else 0 := by
-      intro k _
-      grind
-    rw [Finset.sum_congr rfl this, Finset.sum_ite_eq]
-    split_ifs with h'
-    · rfl
-    · simp at h'; rw [alpha_eq_zero_of_lt (by lia), mul_zero]
-  · rw [Finset.sum_eq_zero]; intro k _; rw [ite_eq_right (by lia)]
+  rw [Finset.sum_comm, Finset.sum_congr rfl hk]
+  rcases lt_or_ge m 2 with h | h
+  · rw [ite_eq_right (by lia), Finset.sum_eq_zero fun k _ => ite_eq_right (by lia)]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h
+    simp only [add_left_inj, Finset.sum_ite_eq, Finset.mem_range, Nat.add_sub_cancel, ite_eq_left h]
+    refine (ite_eq_left_iff.2 fun h' => ?_).symm
+    rw [alpha_eq_zero_of_lt (by lia), mul_zero]
 
 lemma mMat_zero_one {n : ℕ} (hn : 2 ≤ n) : mMat n 0 = 0 ∧ mMat n 1 = 0 := by
   have h := X_sq_mul_polynomial n
