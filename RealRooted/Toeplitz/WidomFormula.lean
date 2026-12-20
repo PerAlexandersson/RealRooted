@@ -114,32 +114,17 @@ private theorem det_rectangular_alternant_eq_sum {K : Type*} [Field K]
       (∏ j, α (σ j) ^ (N - 1 - j.val)) *
         (∏ i ∈ widomSubset r σ, α i) ^ n := by
     simp only [pow_add, prod_mul_distrib]
-    rw [mul_comm]
-    congr 1
-    rw [widomSubset, prod_image (fun _ _ _ _ h => σ.injective h), ← prod_pow, prod_filter]
-    apply prod_congr rfl
-    intro j _
-    split_ifs <;> simp only [pow_zero]
-  simp_rw [restricted_vandermonde_eq_sum, sum_mul]
-  have he : ∑ I ∈ (univ : Finset (Fin N)).powersetCard r,
-      ∑ σ : Equiv.Perm (Fin N) with widomSubset r σ = I,
-        ((Equiv.Perm.sign σ : K) * ∏ j, α (σ j) ^ (N - 1 - j.val)) *
-          (∏ i ∈ I, α i) ^ n =
-      ∑ I ∈ (univ : Finset (Fin N)).powersetCard r,
-      ∑ σ : Equiv.Perm (Fin N) with widomSubset r σ = I,
-        ((Equiv.Perm.sign σ : K) * ∏ j, α (σ j) ^ (N - 1 - j.val)) *
-          (∏ i ∈ widomSubset r σ, α i) ^ n := by
-    refine sum_congr rfl fun I _ => sum_congr rfl fun σ hσ => ?_
-    rw [(mem_filter.mp hσ).2]
-  rw [he, sum_fiberwise_of_maps_to (g := widomSubset r)
-    (fun σ (_ : σ ∈ univ) => mem_powersetCard.mpr
-      ⟨subset_univ _, card_widomSubset hr σ⟩)]
-  rw [Matrix.det_apply]
-  apply sum_congr rfl
-  intro σ _
-  simp only [Matrix.of_apply]
-  rw [hprod]
-  simp only [Units.smul_def, zsmul_eq_mul, mul_assoc]
+    rw [mul_comm, widomSubset, prod_image (fun _ _ _ _ h => σ.injective h), ← prod_pow,
+      prod_filter]
+    exact congrArg _ (prod_congr rfl fun j _ => by split_ifs <;> simp only [pow_zero])
+  rw [Matrix.det_apply, ← sum_fiberwise_of_maps_to (s := univ) (g := widomSubset r)
+    (t := powersetCard r univ) fun σ _ => mem_powersetCard.mpr
+      ⟨subset_univ _, card_widomSubset hr σ⟩]
+  refine sum_congr rfl fun I _ => ?_
+  rw [restricted_vandermonde_eq_sum, sum_mul]
+  refine sum_congr rfl fun σ hσ => ?_
+  obtain rfl := (mem_filter.mp hσ).2
+  simp only [Matrix.of_apply, hprod, Units.smul_def, zsmul_eq_mul, mul_assoc]
 
 /-- A descending-power Vandermonde matrix is nonsingular for distinct variables. -/
 theorem det_vandermonde_desc_ne_zero {K : Type*} [Field K] {N : ℕ}

@@ -62,32 +62,20 @@ private theorem eventually_splits_of_smooth_eval {E : Type*} [NormedAddCommGroup
   choose ξ hcont hvalue hroots using fun i : I =>
     exists_contDiffAt_root p (hsmooth i (hroot i)) (hroot i)
       (hsimple.eval_derivative_ne_zero (hroot i))
-  have hdistinct : ∀ᶠ u in 𝓝 t, Function.Injective (fun i : I => ξ i u) := by
-    have hne : ∀ i j : I, ∀ᶠ u in 𝓝 t, i ≠ j → ξ i u ≠ ξ j u := by
-      intro i j
-      by_cases hij : i = j
-      · exact .of_forall fun _ h => (h hij).elim
-      · have hb : ξ i t ≠ ξ j t := by
-          rw [hvalue, hvalue]
-          exact fun h => hij (Subtype.ext h)
-        have hsub : ξ i t - ξ j t ≠ 0 := sub_ne_zero.mpr hb
-        exact (((hcont i).sub (hcont j)).eventually_ne hsub).mono
-          fun _ hu _ => sub_ne_zero.mp hu
-    filter_upwards [Filter.eventually_all.mpr fun i => Filter.eventually_all.mpr (hne i)]
-      with u hu
-    intro i j hij
-    by_contra hne
-    exact hu i j hne hij
-  have hcard : Fintype.card I = d := by
-    rw [Fintype.card_coe, Multiset.toFinset_card_of_nodup hsimple.roots_nodup,
-      ← hs.natDegree_eq_card_roots, hbase]
-  filter_upwards [hdegree, hdistinct, Filter.eventually_all.mpr hroots] with u hdeg hinj hroots
+  have hne (i j : I) : ∀ᶠ u in 𝓝 t, i ≠ j → ξ i u ≠ ξ j u := by
+    by_cases hij : i = j
+    · exact .of_forall fun _ h => (h hij).elim
+    · refine (((hcont i).ne_iff_eventually_ne (hcont j)).mp ?_).mono fun _ h _ => h
+      rw [hvalue, hvalue]
+      exact fun h => hij (Subtype.ext h)
+  filter_upwards [hdegree, Filter.eventually_all.mpr fun i => Filter.eventually_all.mpr (hne i),
+    Filter.eventually_all.mpr hroots] with u hdeg hinj hroots
   apply Polynomial.splits_of_finset_roots_of_natDegree_le_card
     (s := Finset.univ.image fun i : I => ξ i u)
-  · intro x hx
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
-    exact hroots i
-  · rwa [Finset.card_image_of_injective _ hinj, Finset.card_univ, hcard]
+  · exact Finset.forall_mem_image.2 fun i _ => hroots i
+  · rwa [Finset.card_image_of_injective _ fun i j h => by_contra fun hij => hinj i j hij h,
+      Finset.card_univ, Fintype.card_coe, Multiset.toFinset_card_of_nodup hsimple.roots_nodup,
+      ← hs.natDegree_eq_card_roots, hbase]
 
 /-- Bounded-degree coefficientwise continuous perturbations of a simple split polynomial
 remain split, provided the base polynomial has the full allowed degree. -/

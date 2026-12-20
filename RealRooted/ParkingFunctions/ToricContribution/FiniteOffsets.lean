@@ -494,34 +494,17 @@ theorem consecutive_signedDiagonalRoot_interlacing
     (jPolynomial m ε) d d
   let B := signedTriangleFamily ((ε : ℝ) + 1 / 2)
     (jPolynomial m ε) (d + 1) (d + 1)
-  have hm_pos : 0 < m := by lia
-  have hd_row : d ≤ m - 1 := by lia
-  have hd_next : d + 1 ≤ m - 1 := by lia
-  have hA_data : IntervalRootData A (m - 1) := by
-    simpa only [A] using signedTriangleFamily_self_intervalRootData m ε d hm_pos hd_row
-  have hB_data : IntervalRootData B (m - 1) := by
-    simpa only [B] using signedTriangleFamily_self_intervalRootData m ε (d + 1) hm_pos hd_next
-  have heigenvalue : 0 < eigenvalue := by
-    simpa only [eigenvalue] using diagonalEigenvalue_pos m ε d hm hd
-  have hstrict := consecutive_signedTriangleFamily_strictInterlSameDegree m ε d hm hd
-  have hq_degree : (C eigenvalue * A).natDegree = m - 1 := by
-    rw [natDegree_C_mul heigenvalue.ne', hA_data.natDegree_eq]
-  have hB_roots : ∀ i : Fin (m - 1),
-      B.IsRoot (signedDiagonalRoot m ε (d + 1) i) :=
-    fun i => hB_data.orderedRoot_isRoot i
-  have hA_roots : ∀ i : Fin (m - 1),
-      (C eigenvalue * A).IsRoot (signedDiagonalRoot m ε d i) := by
-    intro i
-    rw [Polynomial.IsRoot.def]
-    simp only [eval_mul, eval_C]
-    rw [show A.eval (signedDiagonalRoot m ε d i) = 0 by
-      exact hA_data.orderedRoot_isRoot i]
-    exact mul_zero _
-  have hinter := hstrict.interlacing_fin hq_degree
-    (signedDiagonalRoot m ε (d + 1)) hB_roots
-    hB_data.strictMono_orderedRoot
-    (signedDiagonalRoot m ε d) hA_roots hA_data.strictMono_orderedRoot
-  exact hinter
+  have hA_data : IntervalRootData A (m - 1) :=
+    signedTriangleFamily_self_intervalRootData m ε d (by lia) (by lia)
+  have hB_data : IntervalRootData B (m - 1) :=
+    signedTriangleFamily_self_intervalRootData m ε (d + 1) (by lia) (by lia)
+  have heigenvalue : 0 < eigenvalue := diagonalEigenvalue_pos m ε d hm hd
+  exact (consecutive_signedTriangleFamily_strictInterlSameDegree m ε d hm hd).interlacing_fin
+    (by rw [natDegree_C_mul heigenvalue.ne', hA_data.natDegree_eq])
+    (signedDiagonalRoot m ε (d + 1)) (fun i => hB_data.orderedRoot_isRoot i)
+    hB_data.strictMono_orderedRoot (signedDiagonalRoot m ε d)
+    (fun i => root_mul_left_of_isRoot _ (hA_data.orderedRoot_isRoot i))
+    hA_data.strictMono_orderedRoot
 
 /-- The terminal signed diagonal strictly interleaves the Jacobi interlacer.
 This transports the all-degree fractional Jacobi comparison through the
