@@ -222,33 +222,16 @@ theorem coeff_kernel (N ℓ : ℕ) (a : ℝ) (k : ℕ) (hN : N ≠ 0) :
             ((N : ℝ) + 1 - (k : ℝ)) * (a + (k : ℝ))
       else 0 := by
   have hn := coeff_kernel_normalized N ℓ a k hN
-  have hm : ((N + ℓ : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (show N + ℓ ≠ 0 by lia)
-  have hm1 : ((N + ℓ : ℕ) : ℝ) + 1 ≠ 0 := by positivity
-  have hKnorm : (kernel N ℓ a).coeff k =
-      (((N : ℝ) + 1 - (k : ℝ)) * (a + (k : ℝ)) * (commonKernel (N + ℓ + 1)).coeff k) /
-        (((N + ℓ : ℕ) : ℝ) * (((N + ℓ : ℕ) : ℝ) + 1)) := by
-    apply (eq_div_iff (mul_ne_zero hm hm1)).mpr
-    simpa only [mul_comm] using hn
-  by_cases hguard : 2 * k ≤ N + ℓ + 1
-  · rw [ite_eq_left hguard, hKnorm, coeff_commonKernel, ite_eq_left hguard]
-    have hpred : (N + ℓ) * (N + ℓ - 1).factorial = (N + ℓ).factorial :=
-      Nat.mul_factorial_pred (by lia)
-    have hpredcast := congrArg (fun n : ℕ => (n : ℝ)) hpred
-    push_cast at hpredcast
-    have hsuc : ((N + ℓ + 1).factorial : ℝ) =
-        (((N + ℓ : ℕ) : ℝ) + 1) * ((N + ℓ).factorial : ℝ) := by
-      rw [Nat.factorial_succ]
-      push_cast
-      rfl
-    rw [hsuc, ← hpredcast]
-    have hkfac : (k.factorial : ℝ) ≠ 0 := by positivity
-    have hden : ((N + ℓ + 1 - 2 * k).factorial : ℝ) ≠ 0 := by positivity
+  obtain ⟨m, hm⟩ : ∃ m, N + ℓ = m + 1 := ⟨N + ℓ - 1, by lia⟩
+  rw [hm, coeff_commonKernel] at hn
+  rw [hm]
+  have hz : ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) + 1) ≠ 0 := by positivity
+  split_ifs at hn ⊢ with h
+  · refine mul_left_cancel₀ hz ?_
+    rw [hn, Nat.add_sub_cancel]
+    push_cast [Nat.factorial_succ]
     field_simp
-    push_cast
-    ring
-  · rw [ite_eq_right hguard]
-    rw [coeff_commonKernel, ite_eq_right hguard] at hn
-    exact (mul_eq_zero.mp (by simpa using hn)).resolve_left (mul_ne_zero hm hm1)
+  · exact (mul_eq_zero.mp (by simpa using hn)).resolve_left hz
 
 /-- The coefficients of the degree-changing kernel on its support `2k ≤ N + ℓ + 1`. -/
 theorem coeff_kernel_of_le (N ℓ : ℕ) (a : ℝ) (k : ℕ) (hN : N ≠ 0) (hguard : 2 * k ≤ N + ℓ + 1) :

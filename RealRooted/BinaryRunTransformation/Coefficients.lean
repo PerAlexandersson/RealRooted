@@ -339,34 +339,14 @@ theorem coeff_comp_binaryRunTransform {n : ℕ} {p : ℝ[X]}
         a * (((Nat.choose m k : ℝ) *
           (Nat.choose (n + 1 - m) k : ℝ)) /
             (Nat.choose n k : ℝ)) := by
-  rw [binaryRunTransform, Polynomial.basisTransform,
-    Polynomial.sum_def]
-  change ((Polynomial.compRingHom (X + 1))
-      (∑ m ∈ p.support, C (p.coeff m) * binaryRunPolynomial n m)).coeff k =
-    ∑ m ∈ p.support,
-      p.coeff m * (((Nat.choose m k : ℝ) *
-        (Nat.choose (n + 1 - m) k : ℝ)) /
-          (Nat.choose n k : ℝ))
-  rw [map_sum, Polynomial.finsetSum_coeff]
-  apply Finset.sum_congr rfl
-  intro m hm
-  change ((C (p.coeff m) * binaryRunPolynomial n m).comp
-      (X + 1)).coeff k = _
+  rw [binaryRunTransform, Polynomial.basisTransform, Polynomial.sum_def, Polynomial.sum_def,
+    Polynomial.sum_comp, Polynomial.finsetSum_coeff]
+  refine Finset.sum_congr rfl fun m hm => ?_
   rw [mul_comp, C_comp, coeff_C_mul]
-  have hmle : m ≤ n :=
-    (Polynomial.le_natDegree_of_ne_zero
-      (Polynomial.mem_support_iff.mp hm)).trans hp
-  by_cases hm0 : m = 0
-  · subst m
-    by_cases hk0 : k = 0
-    · subst k
-      simp
-    · have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
-      rw [binaryRunPolynomial_zero]
-      simp [Polynomial.coeff_one, hk0,
-        Nat.choose_eq_zero_of_lt hkpos]
-  · rw [coeff_comp_binaryRunPolynomial_all n m k
-      (Nat.pos_of_ne_zero hm0) hmle]
+  rcases Nat.eq_zero_or_pos m with rfl | hm0
+  · cases k <;> simp [Polynomial.coeff_one]
+  · rw [coeff_comp_binaryRunPolynomial_all n m k hm0
+      ((Polynomial.le_natDegree_of_mem_supp m hm).trans hp)]
 
 /-- Range-sum form of `coeff_comp_binaryRunTransform`, convenient for
 comparing an input with its Euler pointing. -/

@@ -230,37 +230,23 @@ theorem chowUniform_eq {r n : ℕ} (hr : 1 ≤ r) :
     chowUniform r n =
       ∑ k ∈ range r, C ((n.choose k : ℕ) : ℝ) *
         (DerangementTransform.polynomial k * ∑ j ∈ range (r - k), X ^ j) := by
-  set P := DerangementTransform.transform (uniformPolynomial r n) with hPdef
-  have hP : P = ∑ k ∈ range r,
-      C ((n.choose k : ℕ) : ℝ) * DerangementTransform.polynomial k :=
-    transform_uniformPolynomial r n
-  have hdeg : P.natDegree ≤ r - 1 := by
-    rw [hP]
-    refine natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
-    have := mem_range.mp hk
-    exact (natDegree_C_mul_le _ _).trans
-      ((DerangementTransform.natDegree_polynomial_le k).trans (by lia))
-  have hrefl : P.reflect (r - 1) = ∑ k ∈ range r, C ((n.choose k : ℕ) : ℝ) *
-      (DerangementTransform.polynomial k * X ^ (r - 1 - k)) := by
-    rw [hP, reflect_finset_sum_C_mul]
-    exact sum_congr rfl fun k hk => by
-      rw [DerangementTransform.reflect_polynomial_of_le (by
-        have := mem_range.mp hk
-        lia)]
-  have hS : chowS (r - 1) P = ∑ k ∈ range r, C ((n.choose k : ℕ) : ℝ) *
-      (DerangementTransform.polynomial k * ∑ j ∈ range (r - 1 - k), X ^ j) := by
-    apply (monic_X_sub_C (1 : ℝ)).isRegular.left
-    change (X - 1) * _ = (X - 1) * _
-    rw [X_sub_one_mul_chowS _ _ hdeg, hrefl, hP, mul_sum, ← sum_sub_distrib]
-    refine sum_congr rfl fun k _ => ?_
-    have := geom_sum_mul (X : ℝ[X]) (r - 1 - k)
-    linear_combination (C ((n.choose k : ℕ) : ℝ) * DerangementTransform.polynomial k) * (-this)
   unfold chowUniform
-  rw [← hPdef, hS, hP, mul_sum, ← sum_add_distrib]
-  refine sum_congr rfl fun k hk => ?_
-  have hk' := mem_range.mp hk
-  rw [show r - k = (r - 1 - k) + 1 by lia, geom_sum_succ]
-  ring
+  rw [transform_uniformPolynomial]
+  apply (monic_X_sub_C (1 : ℝ)).isRegular.left
+  change (X - 1) * _ = (X - 1) * _
+  rw [mul_add, mul_left_comm, X_sub_one_mul_chowS, reflect_finset_sum_C_mul, ← sum_sub_distrib,
+    mul_sum, mul_sum, mul_sum, ← sum_add_distrib]
+  · refine sum_congr rfl fun k hk => ?_
+    have hk := mem_range.mp hk
+    have hpow : (X : ℝ[X]) ^ (r - k) = X * X ^ (r - 1 - k) := by
+      rw [← pow_succ']
+      congr 1
+      lia
+    rw [DerangementTransform.reflect_polynomial_of_le (by lia)]
+    linear_combination (-(C (n.choose k : ℝ) * DerangementTransform.polynomial k)) *
+      (hpow + geom_sum_mul (X : ℝ[X]) (r - k))
+  · exact natDegree_sum_le_of_forall_le _ _ fun k hk => (natDegree_C_mul_le _ _).trans
+      ((DerangementTransform.natDegree_polynomial_le k).trans (by have := mem_range.mp hk; lia))
 
 /-! ## The reflection identity for the augmented Chow polynomial -/
 
