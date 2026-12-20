@@ -143,28 +143,15 @@ theorem splits_of_schurParametrization_antitone {p : ℝ[X]} {n : ℕ}
     p.natDegree = n ∧ p.Splits ∧ p.roots.Nodup ∧
       ∀ z ∈ p.roots, x (((n : ℝ) + 1) * Real.pi / (n + 2)) < z ∧
         z < x (Real.pi / (n + 2)) := by
-  have hp' : p.comp (-X) ≠ 0 := comp_neg_X_eq_zero_iff.not.mpr hp
-  have hd' : (p.comp (-X)).natDegree ≤ n := by simpa [natDegree_comp] using hdegree
-  have hx' : StrictMonoOn (fun t => -x t) (Set.Ioo 0 Real.pi) := by
-    exact fun u hu v hv huv => neg_lt_neg (hx hu hv huv)
-  have he' (θ : ℝ) (hθ : θ ∈ Set.Ioo 0 Real.pi) :
-      (((p.comp (-X)).eval (-x θ) : ℝ) : ℂ) =
-      ((κ * r θ ^ (2 * n) : ℝ) : ℂ) *
-        rectangularSchurQuotient n (a θ) (c θ)
-          (Complex.exp ((θ : ℂ) * Complex.I))
-          (Complex.exp ((-θ : ℝ) * Complex.I)) := by
-    simpa using heval θ hθ
-  obtain ⟨hd, hs, hn, hb⟩ := splits_of_schurParametrization hp' hd'
-    (fun t => -x t) a c r κ hκ hx' hccont ha hc hr he'
-  refine ⟨by simpa [natDegree_comp] using hd, ?_, ?_, ?_⟩
-  · simpa [comp_neg_X_comp_neg_X] using hs.comp_neg_X
+  obtain ⟨hd, hs, hn, hb⟩ := splits_of_schurParametrization (comp_neg_X_eq_zero_iff.not.mpr hp)
+    (by simpa [natDegree_comp] using hdegree) (fun t => -x t) a c r κ hκ
+    (fun u hu v hv huv => neg_lt_neg (hx hu hv huv)) hccont ha hc hr
+    fun θ hθ => by simpa using heval θ hθ
+  refine ⟨by simpa [natDegree_comp] using hd, by simpa [comp_neg_X_comp_neg_X] using hs.comp_neg_X,
+    ?_, fun z hz => ?_⟩
   · rw [roots_comp_neg_X] at hn
     exact hn.of_map
-  · intro z hz
-    have hz' : -z ∈ (p.comp (-X)).roots := by
-      rw [roots_comp_neg_X]
-      exact Multiset.mem_map.mpr ⟨z, hz, rfl⟩
-    obtain ⟨hl, hu⟩ := hb (-z) hz'
+  · obtain ⟨hl, hu⟩ := hb (-z) (by rw [roots_comp_neg_X]; exact Multiset.mem_map.mpr ⟨z, hz, rfl⟩)
     constructor <;> linarith
 
 end RealRooted.Toeplitz

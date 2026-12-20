@@ -361,37 +361,21 @@ theorem strictInterl_add_mul_pair_of_2x2 {p₁ q₁ p₂ q₂ u v : ℝ[X]}
     (hp₂nn : HasNonnegCoeffs p₂) (hq₂nn : HasNonnegCoeffs q₂)
     (hunn : HasNonnegCoeffs u) (hvnn : HasNonnegCoeffs v) :
     StrictInterl (p₁ * u + q₁ * v) (p₂ * u + q₂ * v) := by
-  have hrows :
-      StrictInterl (([p₁, q₁].zipWith (· * ·) [u, v]).sum)
-        (([p₂, q₂].zipWith (· * ·) [u, v]).sum) := by
-    refine strictInterl_zipWith_sum_pair_of_2x2 (n := 2) (hn := by norm_num)
-      (row₁ := [p₁, q₁]) (row₂ := [p₂, q₂]) (fs := [u, v])
-      (hrow₁_len := by simp) (hrow₂_len := by simp)
-      (hrow₁_head_ne := by simpa using hp.1.1)
-      (hrow₂_head_ne := by simpa using hp.2.1.1)
-      (hrow₁_nonneg := by
-        simpa only [List.forall_mem_cons, List.not_mem_nil, false_implies,
-          implies_true, and_true] using And.intro hp₁nn hq₁nn)
-      (hrow₂_nonneg := by
-        simpa only [List.forall_mem_cons, List.not_mem_nil, false_implies,
-          implies_true, and_true] using And.intro hp₂nn hq₂nn)
-      (h2x2 := by
-        intro j₁ j₂ hj
-        fin_cases j₁ <;> fin_cases j₂
-        · simpa using
-            has2x2InterlacingProperty_sameColumn_of_strictInterl_nonneg hp hp₁nn hp₂nn
-        · simpa using hoff
-        · norm_num at hj
-        · simpa using
-            has2x2InterlacingProperty_sameColumn_of_strictInterl_nonneg hq hq₁nn hq₂nn)
-      (hfs_len := by simp)
-      (hfs := by
-        refine ⟨?_, ?_⟩
-        · simpa only [List.forall_mem_cons, List.not_mem_nil, false_implies,
-            implies_true, and_true] using And.intro ⟨huv.1, hunn⟩ ⟨huv.2.1, hvnn⟩
-        · rw [isInterlacingSeq_iff_pairwise]
-          simp [huv])
-  simpa [mul_comm, mul_left_comm] using hrows
+  simpa using strictInterl_zipWith_sum_pair_of_2x2 (n := 2) (by norm_num)
+    (row₁ := [p₁, q₁]) (row₂ := [p₂, q₂]) (fs := [u, v]) (by simp) (by simp)
+    (by simpa using hp.1.1) (by simpa using hp.2.1.1)
+    (by simp [hp₁nn, hq₁nn]) (by simp [hp₂nn, hq₂nn])
+    (by
+      intro j₁ j₂ hj
+      fin_cases j₁ <;> fin_cases j₂
+      · simpa using has2x2InterlacingProperty_sameColumn_of_strictInterl_nonneg hp hp₁nn hp₂nn
+      · simpa using hoff
+      · norm_num at hj
+      · simpa using has2x2InterlacingProperty_sameColumn_of_strictInterl_nonneg hq hq₁nn hq₂nn)
+    (by simp)
+    ⟨by simp [huv.1, hunn, huv.2.1, hvnn], by
+      rw [isInterlacingSeq_iff_pairwise]
+      simp [huv]⟩
 
 
 end RealRooted

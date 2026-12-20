@@ -277,41 +277,24 @@ private theorem piecewise_gluing_induction {p : Finset ℝ} {Q : ℝ → ℝ →
     (hbase : ∀ c d : ℝ, c ≤ d → Icc c d ⊆ uIcc a b → Disjoint (↑p : Set ℝ) (Ioo c d) → Q c d)
     (hglue : ∀ c m d : ℝ, c ≤ m → m ≤ d → Q c m → Q m d → Q c d) :
     ∀ c d : ℝ, c ≤ d → Icc c d ⊆ uIcc a b → Q c d := by
-  have hdisj : ∀ {c d : ℝ}, p.filter (· ∈ Ioo c d) = ∅ → Disjoint (↑p : Set ℝ) (Ioo c d) :=
-    fun he => Set.disjoint_left.mpr fun x hxp hx =>
-      Finset.notMem_empty x (he ▸ Finset.mem_filter.mpr ⟨Finset.mem_coe.mp hxp, hx⟩)
-  -- Strong induction on the number of breakpoints strictly inside `[c, d]`, via an explicit
-  -- upper bound `n` discharged with `le_rfl` at the end -- internal scaffolding, not part of the
-  -- public signature above.
-  suffices h : ∀ n, ∀ c d : ℝ, (p.filter (· ∈ Ioo c d)).card ≤ n → c ≤ d → Icc c d ⊆ uIcc a b →
-      Q c d from fun c d => h _ c d le_rfl
-  intro n
-  induction n with
-  | zero =>
-    intro c d hcard hcd hsub
-    exact hbase c d hcd hsub (hdisj (Finset.card_eq_zero.mp (Nat.le_zero.mp hcard)))
-  | succ n ih =>
-    intro c d hcard hcd hsub
-    rcases (p.filter (· ∈ Ioo c d)).eq_empty_or_nonempty with he | hne
-    · exact hbase c d hcd hsub (hdisj he)
+  intro c d
+  induction hn : (p.filter (· ∈ Ioo c d)).card using Nat.strong_induction_on generalizing c d with
+  | _ n ih =>
+    intro hcd hsub
+    by_cases hdis : Disjoint (↑p : Set ℝ) (Ioo c d)
+    · exact hbase c d hcd hsub hdis
+    obtain ⟨x, hxp, hx⟩ := Set.not_disjoint_iff.mp hdis
+    have hne : (p.filter (· ∈ Ioo c d)).Nonempty := ⟨x, Finset.mem_filter.mpr ⟨hxp, hx⟩⟩
     set m := (p.filter (· ∈ Ioo c d)).max' hne
     obtain ⟨hmp, hm⟩ := Finset.mem_filter.mp ((p.filter (· ∈ Ioo c d)).max'_mem hne)
-    have hssub : p.filter (· ∈ Ioo c m) ⊂ p.filter (· ∈ Ioo c d) :=
-      (Finset.ssubset_iff_of_subset (Finset.monotone_filter_right _ fun x _ hx =>
-          ⟨hx.1, hx.2.trans hm.2⟩)).mpr
-        ⟨m, Finset.mem_filter.mpr ⟨hmp, hm⟩, fun hmem =>
-          (Finset.mem_filter.mp hmem).2.2.false⟩
-    have h₁ : Q c m :=
-      ih c m (Nat.le_of_lt_succ ((Finset.card_lt_card hssub).trans_le hcard)) hm.1.le
-        ((Icc_subset_Icc le_rfl hm.2.le).trans hsub)
-    have h₂ : Q m d := by
-      refine hbase m d hm.2.le ((Icc_subset_Icc hm.1.le le_rfl).trans hsub)
-        (Set.disjoint_left.mpr ?_)
-      intro x hxp hx
-      exact absurd ((p.filter (· ∈ Ioo c d)).le_max' x
-          (Finset.mem_filter.mpr ⟨Finset.mem_coe.mp hxp, hm.1.trans hx.1, hx.2⟩))
-        (not_le.mpr hx.1)
-    exact hglue c m d hm.1.le hm.2.le h₁ h₂
+    refine hglue c m d hm.1.le hm.2.le (ih (p.filter (· ∈ Ioo c m)).card
+      (hn ▸ Finset.card_lt_card ?_) c m rfl hm.1.le ((Icc_subset_Icc le_rfl hm.2.le).trans hsub))
+      (hbase m d hm.2.le ((Icc_subset_Icc hm.1.le le_rfl).trans hsub)
+        (Set.disjoint_left.mpr fun y hyp hy => absurd ((p.filter (· ∈ Ioo c d)).le_max' y
+          (Finset.mem_filter.mpr ⟨hyp, hm.1.trans hy.1, hy.2⟩)) (not_le.mpr hy.1)))
+    exact (Finset.ssubset_iff_of_subset (Finset.monotone_filter_right _ fun y _ hy =>
+      ⟨hy.1, hy.2.trans hm.2⟩)).mpr
+        ⟨m, Finset.mem_filter.mpr ⟨hmp, hm⟩, fun h => (Finset.mem_filter.mp h).2.2.false⟩
 
 /-- Gluing step for `IsPiecewiseC1On.intervalIntegrable_deriv`: interval-integrability of the
 derivative on any subinterval `[c, d] ⊆ [[a, b]]`. An instance of `piecewise_gluing_induction`. -/

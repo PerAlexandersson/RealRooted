@@ -49,39 +49,19 @@ private theorem reflected_shiftedLegendre_succ_succ (n : ℕ) :
           (1 + 2 * X) * (shiftedLegendreReal (n + 1)).comp (-X) -
         C (((n : ℝ) + 1) / ((n : ℝ) + 2)) *
           (shiftedLegendreReal n).comp (-X) := by
-  by_cases hn : n = 0
-  · subst n
-    apply Polynomial.funext
-    intro x
-    simp
+  apply Polynomial.funext
+  intro x
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
     ring
-  · apply Polynomial.funext
-    intro x
-    simp only [shiftedLegendreReal_eq_shiftedJacobi,
-      eval_sub, eval_mul, eval_C, eval_add, eval_one, eval_ofNat,
-      eval_X, eval_comp, eval_neg]
-    have hraw := Polynomial.shiftedJacobi_recurrence_raw
-      (n + 1) 0 0 (by lia) (by norm_num) (by norm_num)
-    have heval := congrArg (fun p : ℝ[X] => p.eval (-x)) hraw
-    simp only [eval_mul, eval_C, eval_add, eval_sub, eval_X] at heval
-    norm_num only [Nat.add_assoc, Nat.add_sub_cancel] at heval
+  · have heval := congrArg (fun p : ℝ[X] => p.eval (-x))
+      (Polynomial.shiftedJacobi_recurrence_raw (n + 1) 0 0 (by lia) (by norm_num) (by norm_num))
+    simp only [shiftedLegendreReal_eq_shiftedJacobi, eval_sub, eval_mul, eval_C, eval_add,
+      eval_one, eval_ofNat, eval_X, eval_comp, eval_neg] at heval ⊢
     push_cast at heval
-    norm_num at heval
-    simp only [← Polynomial.shiftedJacobi_zero_zero_eq_map_shiftedLegendre]
-      at heval
-    have hscale : 4 * ((n : ℝ) + 1) * ((n : ℝ) + 2) ≠ 0 := by positivity
-    have hnormalized :
-        ((n : ℝ) + 2) *
-            (Polynomial.shiftedJacobi (n + 2) 0 0).eval (-x) =
-          (2 * (n : ℝ) + 3) * (1 + 2 * x) *
-              (Polynomial.shiftedJacobi (n + 1) 0 0).eval (-x) -
-            ((n : ℝ) + 1) *
-              (Polynomial.shiftedJacobi n 0 0).eval (-x) := by
-      apply mul_left_cancel₀ hscale
-      linear_combination heval
-    have hden : (n : ℝ) + 2 ≠ 0 := by positivity
-    field_simp [hden]
-    linear_combination hnormalized
+    field_simp
+    refine mul_left_cancel₀ (show 4 * ((n : ℝ) + 1) * ((n : ℝ) + 2) ≠ 0 by positivity) ?_
+    linear_combination heval
 
 /-- The recursive Legendre model is Mathlib's reflected shifted Legendre
 polynomial. -/

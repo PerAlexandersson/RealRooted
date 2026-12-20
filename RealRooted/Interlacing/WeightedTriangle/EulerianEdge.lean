@@ -524,40 +524,29 @@ private theorem sign_middle_last (H : EulerianEdge a b u c w) (L : Level a b u c
     {i : ℕ} (hi : i ≤ n) :
     0 < (-1 : ℝ) ^ (n + 2 - i) *
       (weightedTriangle a b u c w (n + 3 + 1) (n + 2)).eval (R (n + 2) i) := by
-  have hxneg : R (n + 2) i < 0 :=
-    (L.last_le i hi).trans_lt ((L.mono_le (by lia) hi le_rfl).trans_lt L.last_neg)
   have h0 : 0 ≤ (-1 : ℝ) ^ (n + 1 - i) *
       (weightedTriangle a b u c w (n + 3) 0).eval (R (n + 2) i) := by
     rcases eq_or_lt_of_le (L.last_le i hi) with h | h
     · rw [h, (L.root 0 (by lia) i (by lia)).eq_zero, mul_zero]
-    · refine (L.sign H (k := 0) (κ := i) (by lia) (by lia) (fun l hl => ?_)
-        fun l hl1 hl2 => ?_).le
-      · exact (L.zero_lt_last_succ (by lia)).trans_le (L.mono_le_last (by lia) (by lia))
-      · exact h.trans_le (L.mono_le (by lia) hl1 hl2)
-  have hmid : ∀ l, l ≠ 0 → l ≤ n + 1 →
-      0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w (n + 3) l).eval (R (n + 2) i) := by
-    intro l hl0 hl
-    refine L.sign H (k := l) (κ := i) hl (by lia) (fun t ht => ?_) fun t ht1 ht2 => ?_
-    · exact (L.lt_last_succ hl (by lia : t < n)).trans_le (L.mono_le_last (by lia) (by lia))
-    · exact (L.last_le i hi).trans_lt ((L.zero_lt hl0 hl hi).trans_le (L.mono_le hl ht1 ht2))
+    · exact (L.sign H (k := 0) (κ := i) (by lia) (by lia)
+        (fun l hl => (L.zero_lt_last_succ (by lia)).trans_le (L.mono_le_last (by lia) (by lia)))
+        fun l hl1 hl2 => h.trans_le (L.mono_le (by lia) hl1 hl2)).le
   have h2 : 0 < c (n + 3) * ((-1 : ℝ) ^ (n + 1 - i) * ∑ l ∈ Ico 1 (n + 2),
       w (n + 3) l * (weightedTriangle a b u c w (n + 3) l).eval (R (n + 2) i)) := by
-    refine mul_pos (H.c_pos _) ?_
     rw [mul_sum]
-    refine sum_pos (fun l hl => ?_) ⟨1, mem_Ico.mpr ⟨le_rfl, by lia⟩⟩
-    rw [mul_left_comm]
-    exact mul_pos (H.w_pos _ _) (hmid l (by have := mem_Ico.mp hl; lia)
-      (by have := mem_Ico.mp hl; lia))
-  have h3 : ∑ l ∈ Ico (n + 2) (n + 3),
-      w (n + 3) l * (weightedTriangle a b u c w (n + 3) l).eval (R (n + 2) i) = 0 := by
-    refine sum_eq_zero fun l hl => ?_
-    obtain rfl : l = n + 2 := by have := mem_Ico.mp hl; lia
-    rw [(L.root_last i (by lia)).eq_zero, mul_zero]
-  have h4 := mul_pos (neg_pos.mpr hxneg)
+    refine mul_pos (H.c_pos _) (sum_pos (fun l hl => ?_) ⟨1, mem_Ico.mpr ⟨le_rfl, by lia⟩⟩)
+    obtain ⟨hl1, hl2⟩ := mem_Ico.mp hl; rw [mul_left_comm]
+    exact mul_pos (H.w_pos _ _) (L.sign H (k := l) (κ := i) (by lia) (by lia)
+      (fun t ht => (L.lt_last_succ (by lia) (by lia : t < n)).trans_le
+        (L.mono_le_last (by lia) (by lia)))
+      fun t ht1 ht2 => (L.last_le i hi).trans_lt ((L.zero_lt (by lia) (by lia) hi).trans_le
+        (L.mono_le (by lia) ht1 ht2)))
+  have h4 := mul_pos (neg_pos.mpr ((L.last_le i hi).trans_lt
+    ((L.mono_le (by lia) hi le_rfl).trans_lt L.last_neg)))
     (add_pos_of_nonneg_of_pos (mul_nonneg (H.u_pos (n + 3)).le h0) h2)
-  rw [weightedTriangle_succ_of_le (m := n + 3) (j := n + 2) (by lia) (by lia)]
-  simp only [eval_add, eval_mul, eval_X, eval_C, eval_finsetSum]
-  rw [h3, show n + 2 - i = n + 1 - i + 1 by lia, pow_succ]
+  simp only [weightedTriangle_succ_of_le (m := n + 3) (j := n + 2) (by lia) (by lia), eval_add,
+    eval_mul, eval_X, eval_C, eval_finsetSum, Nat.Ico_succ_singleton, sum_singleton, mul_zero,
+    (L.root_last i (by lia)).eq_zero, show n + 2 - i = n + 1 - i + 1 by lia, pow_succ]
   linarith
 
 /-- Step 3, last column of row `n + 3`: the negative roots of `p (n+4) (n+2)` strictly

@@ -177,36 +177,15 @@ theorem reflectedNarayanaGamma_pure_recurrence
           reflectedNarayanaGamma theta (n + 1) +
         C ((n : ℝ) + 1) * X * (C 4 - X) *
           reflectedNarayanaGamma theta n := by
-  have hrec := congrArg (reflect (n + 2))
-    (continuousNarayanaGamma_pure_rec htheta n)
-  rw [reflect_C_mul, reflect_sub] at hrec
-  have hfirst : reflect (n + 2)
-      (C ((2 * n : ℝ) + 2 * theta + 3) *
-        continuousNarayanaGamma theta (n + 1)) =
-      C ((2 * n : ℝ) + 2 * theta + 3) *
-        reflectedNarayanaGamma theta (n + 1) * X := by
-    rw [reflect_C_mul, show n + 2 = (n + 1) + 1 by lia,
-      Polynomial.reflect_succ _
-        ((natDegree_continuousNarayanaGamma_le theta (n + 1)).trans
-          (Nat.div_le_self (n + 1) 2))]
-    simp only [reflectedNarayanaGamma]
-    ring
-  have hdegree :
-      (C ((n : ℝ) + 1) * (1 - C 4 * X) : ℝ[X]).natDegree ≤ 2 := by
-    compute_degree!
-  have hsecond : reflect (n + 2)
-      (C ((n : ℝ) + 1) * (1 - C 4 * X) *
-        continuousNarayanaGamma theta n) =
-      reflect 2 (C ((n : ℝ) + 1) * (1 - C 4 * X)) *
-        reflectedNarayanaGamma theta n := by
-    simpa only [show 2 + n = n + 2 by lia, reflectedNarayanaGamma] using
-      (reflect_mul _ _ hdegree
-        ((natDegree_continuousNarayanaGamma_le theta n).trans
-          (Nat.div_le_self n 2)))
-  rw [hfirst, hsecond, reflect_pure_recurrence_multiplier] at hrec
-  change C ((n : ℝ) + 2 * theta + 2) *
-      reflectedNarayanaGamma theta (n + 2) = _ at hrec
-  change C ((n : ℝ) + 2 * theta + 2) * reflectedNarayanaGamma theta (n + 2) = _
+  have hG (k : ℕ) : (continuousNarayanaGamma theta k).natDegree ≤ k :=
+    (natDegree_continuousNarayanaGamma_le theta k).trans (Nat.div_le_self k 2)
+  have hsecond := reflect_mul (C ((n : ℝ) + 1) * (1 - C 4 * X)) (continuousNarayanaGamma theta n)
+    (F := 2) (by compute_degree!) (hG n)
+  have hrec := congrArg (reflect (n + 2)) (continuousNarayanaGamma_pure_rec htheta n)
+  rw [show 2 + n = n + 2 by lia, reflect_pure_recurrence_multiplier] at hsecond
+  rw [reflect_C_mul, reflect_sub, reflect_C_mul, Polynomial.reflect_succ _ (hG (n + 1)),
+    hsecond] at hrec
+  simp only [reflectedNarayanaGamma] at hrec ⊢
   rw [hrec]
   ring
 
