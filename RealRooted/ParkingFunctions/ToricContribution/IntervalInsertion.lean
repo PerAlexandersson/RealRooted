@@ -505,32 +505,19 @@ theorem insertionOperator_data_of_simple_roots_Ioo
         r ∈ Set.Ioo (0 : ℝ) 1) ∧
       (∀ r, (insertionOperator a b f).IsRoot r →
         (insertionOperator a b f).derivative.eval r ≠ 0) := by
-  rcases eq_or_lt_of_le (Nat.zero_le f.natDegree) with hdeg | hdeg
-  · have hdegree := natDegree_insertionOperator_of_natDegree_zero
-      a b hdeg.symm hf0 (by linarith : b ≠ 0)
-    refine ⟨by rw [← hdeg]; exact hdegree,
-      insertionOperator_splits_of_natDegree_zero a b hdeg.symm hf0 (by linarith),
-      roots_insertionOperator_mem_Ioo_of_natDegree_zero a b hdeg.symm hf0 ha hba,
-      fun r _ => insertionOperator_eval_derivative_ne_zero_of_natDegree_zero
-        a b hdeg.symm hf0 (by linarith) r⟩
-  · have hone : 1 ≤ f.natDegree := by lia
-    rcases eq_or_lt_of_le hone with hdegree | hdegree
-    · have hdata := insertionOperator_natDegree_one_data
-        a b hf hdegree.symm hroots ha hba
-      rw [← hdegree]
-      simpa using hdata
-    · have htwo : 2 ≤ f.natDegree := by lia
-      have hb : 0 < b := by linarith
-      refine ⟨?_, insertionOperator_splits_of_simple_roots_Ioo
-          a b hf htwo hroots hsimple hb,
-        roots_insertionOperator_mem_Ioo_of_simple_roots_Ioo
-          a b hf htwo hroots hsimple ha hba,
-        fun r hr => insertionOperator_eval_derivative_ne_zero_of_simple_roots_Ioo
-          a b hf htwo hroots hsimple hb hr⟩
-      rw [← natDegree_neg]
-      exact natDegree_neg_insertionOperator a b (by
-        intro hzero
-        simp [hzero] at htwo) (by lia) hb
+  have hb : 0 < b := by linarith
+  obtain h0 | h1 | h2 : f.natDegree = 0 ∨ f.natDegree = 1 ∨ 2 ≤ f.natDegree := by lia
+  · refine ⟨?_, insertionOperator_splits_of_natDegree_zero a b h0 hf0 hb.ne',
+      roots_insertionOperator_mem_Ioo_of_natDegree_zero a b h0 hf0 ha hba,
+      fun r _ => insertionOperator_eval_derivative_ne_zero_of_natDegree_zero a b h0 hf0 hb.ne' r⟩
+    simpa [h0] using natDegree_insertionOperator_of_natDegree_zero a b h0 hf0 hb.ne'
+  · simpa [h1] using insertionOperator_natDegree_one_data a b hf h1 hroots ha hba
+  · refine ⟨?_, insertionOperator_splits_of_simple_roots_Ioo a b hf h2 hroots hsimple hb,
+      roots_insertionOperator_mem_Ioo_of_simple_roots_Ioo a b hf h2 hroots hsimple ha hba,
+      fun r hr => insertionOperator_eval_derivative_ne_zero_of_simple_roots_Ioo
+        a b hf h2 hroots hsimple hb hr⟩
+    rw [← natDegree_neg]
+    exact natDegree_neg_insertionOperator a b (by rintro rfl; simp at h2) (by lia) hb
 
 end ToricContribution
 end ParkingFunctions

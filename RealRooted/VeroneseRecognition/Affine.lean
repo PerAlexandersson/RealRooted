@@ -131,35 +131,13 @@ private theorem existsUnique_affineProductRow_iff_normalized
       ∃! H : ℝ[X], ∀ n,
         veroneseProductRow r (r - 1) a b H n =
           affineNormalizeSequence α β P n := by
-  constructor
-  · rintro ⟨H, hH, huniq⟩
-    refine ⟨H, ?_, ?_⟩
-    · intro n
-      have hn := congrArg
-        (fun p : ℝ[X] ↦ p.comp (C β⁻¹ * (X - C α))) (hH n)
-      simpa [affineVeroneseProductRow, affineNormalizeSequence,
-        comp_affine_comp_affineNormalize hβ] using hn
-    · intro K hK
-      apply huniq K
-      intro n
-      have hn := congrArg
-        (fun p : ℝ[X] ↦ p.comp (C α + C β * X)) (hK n)
-      simpa [affineVeroneseProductRow, affineNormalizeSequence,
-        comp_affineNormalize_comp_affine hβ] using hn
-  · rintro ⟨H, hH, huniq⟩
-    refine ⟨H, ?_, ?_⟩
-    · intro n
-      have hn := congrArg
-        (fun p : ℝ[X] ↦ p.comp (C α + C β * X)) (hH n)
-      simpa [affineVeroneseProductRow, affineNormalizeSequence,
-        comp_affineNormalize_comp_affine hβ] using hn
-    · intro K hK
-      apply huniq K
-      intro n
-      have hn := congrArg
-        (fun p : ℝ[X] ↦ p.comp (C β⁻¹ * (X - C α))) (hK n)
-      simpa [affineVeroneseProductRow, affineNormalizeSequence,
-        comp_affine_comp_affineNormalize hβ] using hn
+  refine existsUnique_congr fun H => forall_congr' fun n => ⟨fun hn => ?_, fun hn => ?_⟩
+  · have := congrArg (fun p : ℝ[X] ↦ p.comp (C β⁻¹ * (X - C α))) hn
+    simpa [affineVeroneseProductRow, affineNormalizeSequence,
+      comp_affine_comp_affineNormalize hβ] using this
+  · have := congrArg (fun p : ℝ[X] ↦ p.comp (C α + C β * X)) hn
+    simpa [affineVeroneseProductRow, affineNormalizeSequence,
+      comp_affineNormalize_comp_affine hβ] using this
 
 /-- **Affine product-parent recognition criterion.**  The equation
 `Δ^r P = (α + βX) P`, with nonzero `β`, is equivalent to existence of a

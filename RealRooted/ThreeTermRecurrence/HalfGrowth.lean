@@ -44,8 +44,7 @@ private theorem half_sub_interlaces (hrec : ∀ n, P (n + 2) = a n * P (n + 1) +
     (hdeg : ∀ n, (P n).natDegree = D₀ + (n + e) / 2) (hpos : ∀ n, 0 < (P n).leadingCoeff)
     (s : ℕ) (hbase : Interlaces (P s) (P (s + 2))) (m : ℕ) :
     Interlaces (P (2 * m + s)) (P (2 * m + s + 2)) := by
-  have key := threeTerm_interlaces_of_eval_nonpos
-    (P := fun m => P (2 * m + s))
+  have key := threeTerm_interlaces_of_eval_nonpos (P := fun m => P (2 * m + s))
     (a := fun m => C ((a (2 * m + s)).coeff 0)⁻¹ *
       (C ((a (2 * m + s + 2)).coeff 0) * C ((a (2 * m + s + 1)).coeff 0) *
         C ((a (2 * m + s)).coeff 0) + C ((a (2 * m + s)).coeff 0) * b (2 * m + s + 2) +
@@ -53,28 +52,19 @@ private theorem half_sub_interlaces (hrec : ∀ n, P (n + 2) = a n * P (n + 1) +
     (b := fun m => -(C ((a (2 * m + s + 2)).coeff 0) * C ((a (2 * m + s)).coeff 0)⁻¹ *
       (b (2 * m + s + 1) * b (2 * m + s))))
     (D₀ := D₀ + (s + e) / 2) ?_ ?_ ?_ ?_ ?_ m
-  · have hidx : 2 * (m + 1) + s = 2 * m + s + 2 := by lia
-    simpa only [hidx] using key
+  · simpa only [show 2 * (m + 1) + s = 2 * m + s + 2 by lia] using key
   · intro m
-    have hi1 : 2 * (m + 1 + 1) + s = 2 * m + s + 4 := by lia
-    have hi2 : 2 * (m + 1) + s = 2 * m + s + 2 := by lia
-    simp only [hi1, hi2]
-    have hinv : C ((a (2 * m + s)).coeff 0)⁻¹ * C ((a (2 * m + s)).coeff 0) = 1 := by
-      rw [← C_mul, inv_mul_cancel₀ (hα _).ne', C_1]
+    have hinv := (C_mul.symm.trans (congrArg C (inv_mul_cancel₀ (hα (2 * m + s)).ne'))).trans C_1
+    rw [show 2 * (m + 1 + 1) + s = 2 * m + s + 4 by lia,
+      show 2 * (m + 1) + s = 2 * m + s + 2 by lia]
     linear_combination C ((a (2 * m + s)).coeff 0)⁻¹ * half_four_step hrec ha (2 * m + s) -
       P (2 * m + s + 4) * hinv
-  · intro m
-    simp only [hdeg]
-    lia
+  · exact fun m => by simp only [hdeg]; lia
   · exact fun m => hpos _
-  · intro m r
-    have hr := hb (2 * m + s) r
-    have h2 := hα (2 * m + s + 2)
-    have h0 := inv_pos.mpr (hα (2 * m + s))
-    simp only [eval_neg, eval_mul, eval_C]
-    nlinarith [mul_nonneg (mul_pos h2 h0).le hr]
-  · have h1 : 2 * (0 + 1) + s = s + 2 := by lia
-    simpa only [h1, Nat.mul_zero, Nat.zero_add] using hbase
+  · intro m r; simp only [eval_neg, eval_mul, eval_C]
+    nlinarith [mul_nonneg (mul_pos (hα (2 * m + s + 2)) (inv_pos.mpr (hα (2 * m + s)))).le
+      (hb (2 * m + s) r)]
+  · simpa only [show 2 * (0 + 1) + s = s + 2 by lia, Nat.mul_zero, Nat.zero_add] using hbase
 
 /-- Two polynomials of degree at most one with proportional coefficients, `q = (q₁ / p₁) p`,
 and `q₁ p₁ ≥ 0` never take values of opposite signs. -/

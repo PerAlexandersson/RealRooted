@@ -373,43 +373,33 @@ private theorem fiber_pair {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;>
       simp [Finset.card_pair hij, Finset.ext_iff, or_comm]
 
+/-- If `{a} ∪ J = S ∋ b, c` with `a ≠ b, c`, `b ≠ c` and `#J ≤ 2` then `J = {b, c}`. -/
+private theorem fiber_triple_aux {n : ℕ} {a b c : Fin n} {J S : Finset (Fin n)} (hab : a ≠ b)
+    (hac : a ≠ c) (hbc : b ≠ c) (hJ : J.card ≤ 2) (hU : {a} ∪ J = S) (hb : b ∈ S) (hc : c ∈ S) :
+    J = {b, c} := by
+  refine (Finset.eq_of_subset_of_card_le (fun x hx => ?_) (hJ.trans (Finset.card_pair hbc).ge)).symm
+  have : x ∈ ({a} ∪ J : Finset (Fin n)) := by rw [hU]; grind
+  grind
+
 private theorem fiber_triple {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     Finset.univ.filter (fun p : Finset (Fin n) × Finset (Fin n) ↦
         p.1.card ≤ 1 ∧ p.2.card ≤ 2 ∧ p.1 ∪ p.2 = {i, j, k}) =
       {({i}, {j, k}), ({j}, {i, k}), ({k}, {i, j})} := by
-  have hcard3 : ({i, j, k} : Finset (Fin n)).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [hij, hik]), Finset.card_pair hjk]
   ext ⟨I, J⟩
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
     Finset.mem_singleton, Prod.mk.injEq]
   constructor
   · rintro ⟨hIc, hJc, hU⟩
-    have hle : (I ∪ J).card ≤ I.card + J.card := Finset.card_union_le I J
-    rw [hU, hcard3] at hle
-    obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp (show I.card = 1 by lia)
-    have hJ2 : J.card = 2 := by lia
-    have ha : a ∈ ({i, j, k} : Finset (Fin n)) := by rw [← hU]; simp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rcases ha with ha | ha | ha <;> rw [ha] at hU ⊢
-    · left
-      have hsub : ({j, k} : Finset (Fin n)) ⊆ J := fun x hx ↦ by
-        have h : x ∈ ({i} ∪ J : Finset (Fin n)) := by rw [hU]; grind
-        grind
-      exact ⟨rfl, (Finset.eq_of_subset_of_card_le hsub (by rw [hJ2, Finset.card_pair hjk])).symm⟩
-    · right; left
-      have hsub : ({i, k} : Finset (Fin n)) ⊆ J := fun x hx ↦ by
-        have h : x ∈ ({j} ∪ J : Finset (Fin n)) := by rw [hU]; grind
-        grind
-      exact ⟨rfl, (Finset.eq_of_subset_of_card_le hsub (by rw [hJ2, Finset.card_pair hik])).symm⟩
-    · right; right
-      have hsub : ({i, j} : Finset (Fin n)) ⊆ J := fun x hx ↦ by
-        have h : x ∈ ({k} ∪ J : Finset (Fin n)) := by rw [hU]; grind
-        grind
-      exact ⟨rfl, (Finset.eq_of_subset_of_card_le hsub (by rw [hJ2, Finset.card_pair hij])).symm⟩
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · refine ⟨by simp, by simp [Finset.card_pair hjk], by ext x; grind⟩
-    · refine ⟨by simp, by simp [Finset.card_pair hik], by ext x; grind⟩
-    · refine ⟨by simp, by simp [Finset.card_pair hij], by ext x; grind⟩
+    have hle := Finset.card_union_le I J
+    rw [hU, Finset.card_eq_three.2 ⟨i, j, k, hij, hik, hjk, rfl⟩] at hle
+    obtain ⟨x, rfl⟩ := Finset.card_eq_one.mp (show I.card = 1 by lia)
+    have hx : x ∈ ({i, j, k} : Finset (Fin n)) := by rw [← hU]; simp
+    rcases (by simpa using hx : x = i ∨ x = j ∨ x = k) with rfl | rfl | rfl
+    · exact Or.inl ⟨rfl, fiber_triple_aux hij hik hjk hJc hU (by simp) (by simp)⟩
+    · exact Or.inr (Or.inl ⟨rfl, fiber_triple_aux hij.symm hjk hik hJc hU (by simp) (by simp)⟩)
+    · exact Or.inr (Or.inr ⟨rfl, fiber_triple_aux hik.symm hjk.symm hij hJc hU (by simp) (by simp)⟩)
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;>
+      exact ⟨by simp, Finset.card_le_two, by ext x; grind⟩
 
 private theorem localPhi_empty_eq (μ₀ μ₁ ν₀ ν₁ ν₂ : ℝ) {n : ℕ} (r : Fin n → ℝ)
     (L : Fin 3 → ℕ) :

@@ -202,35 +202,21 @@ theorem exists_kreinSummandExpansion_nonneg_right_of_natDegree_eq_zero {f g : �
         (∀ ap ∈ l, 0 ≤ ap.1) ∧
         (∀ ap ∈ l, IsKreinSummand g ap.2) ∧
         ∃ ap ∈ l, 0 < ap.1 := by
-  have hfdeg : f.natDegree = 0 := by
-    have hfg_le := hfg.natDegree_le
-    lia
+  have hfdeg : f.natDegree = 0 := by have := hfg.natDegree_le; lia
+  have hlc : ∀ p : ℝ[X], p.natDegree = 0 → p = C p.leadingCoeff := fun p hp =>
+    (eq_C_of_natDegree_eq_zero hp).trans (by rw [leadingCoeff, hp])
   let c : ℝ := f.leadingCoeff / g.leadingCoeff
-  have hc_pos : 0 < c := by
-    dsimp [c]
-    exact div_pos hfpos hgpos
-  have hfC : f = C f.leadingCoeff := by
-    have hfC0 : f = C (f.coeff 0) := eq_C_of_natDegree_eq_zero hfdeg
-    have hlc : f.leadingCoeff = f.coeff 0 := by rw [leadingCoeff, hfdeg]
-    simpa [hlc] using hfC0
-  have hgC : g = C g.leadingCoeff := by
-    have hgC0 : g = C (g.coeff 0) := eq_C_of_natDegree_eq_zero hgdeg
-    have hlc : g.leadingCoeff = g.coeff 0 := by rw [leadingCoeff, hgdeg]
-    simpa [hlc] using hgC0
-  have hscalar : C c * g = f := by
-    rw [hgC, hfC, ← C_mul]
-    congr 1
-    dsimp [c]
-    field_simp [ne_of_gt hgpos]
-  refine ⟨[(c, g)], ?_, ?_, ?_, ?_⟩
-  · simpa [weightedSum_cons] using hscalar.symm
-  · intro ap hap
-    rcases List.mem_singleton.mp hap with rfl
+  have hc_pos : 0 < c := div_pos hfpos hgpos
+  refine ⟨[(c, g)], ?_, fun ap hap => ?_, fun ap hap => ?_, (c, g), List.mem_singleton_self _,
+    hc_pos⟩
+  · have hscalar : C c * g = f := by
+      rw [hlc g hgdeg, hlc f hfdeg, ← C_mul]
+      congr 1; dsimp [c]; field_simp [ne_of_gt hgpos]
+    simpa [weightedSum_cons] using hscalar.symm
+  · rw [List.mem_singleton.mp hap]
     exact hc_pos.le
-  · intro ap hap
-    rcases List.mem_singleton.mp hap with rfl
+  · rw [List.mem_singleton.mp hap]
     exact Or.inl rfl
-  · exact ⟨(c, g), List.mem_singleton_self _, hc_pos⟩
 
 /-- Normalizing a nonzero polynomial by its leading coefficient makes it
 standard, without changing its roots. -/

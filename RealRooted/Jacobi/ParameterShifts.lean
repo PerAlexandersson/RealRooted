@@ -210,33 +210,20 @@ theorem iterate_derivative_jacobiCoefficientPolynomial
   induction r generalizing n with
   | zero => simp
   | succ r ih =>
-      rw [show n + (r + 1) = (n + 1) + r by lia, Function.iterate_succ_apply', ih (n + 1)]
-      rw [Polynomial.derivative_C_mul,
-        derivative_jacobiCoefficientPolynomial n (a := a + r) (b := b) (by
-          have hr : 0 ≤ (r : ℝ) := by positivity
-          linarith)]
-      rw [← mul_assoc, ← C_mul]
-      congr 1
-      · congr 1
-        have hn := risingFactorial_add_one_succ (n : ℝ) r
-        have hnb := risingFactorial_add_one_succ ((n : ℝ) + b) r
-        have ha0 : risingFactorial (a + 1) r ≠ 0 :=
-          (risingFactorial_pos r (by linarith)).ne'
-        have har0 : a + (r : ℝ) + 1 ≠ 0 := by
-          have hr : 0 ≤ (r : ℝ) := by positivity
-          linarith
-        have har0' : 1 + a + (r : ℝ) ≠ 0 := by
-          have hr : 0 ≤ (r : ℝ) := by positivity
-          linarith
-        rw [hn, hnb, risingFactorial_succ (a + 1) r]
-        field_simp [ha0, har0, har0']
+      have hr : (0 : ℝ) ≤ r := r.cast_nonneg
+      have ha0 : risingFactorial (a + 1) r ≠ 0 := (risingFactorial_pos r (by linarith)).ne'
+      have har' : a + (r : ℝ) + 1 ≠ 0 := by linarith
+      rw [show n + (r + 1) = (n + 1) + r by lia, Function.iterate_succ_apply', ih (n + 1),
+        Polynomial.derivative_C_mul,
+        derivative_jacobiCoefficientPolynomial n (a := a + r) (b := b) (by linarith),
+        ← mul_assoc, ← C_mul]
+      congr 2
+      · rw [risingFactorial_add_one_succ (n : ℝ) r, risingFactorial_add_one_succ ((n : ℝ) + b) r,
+          risingFactorial_succ (a + 1) r, add_right_comm a 1 (r : ℝ)]
         push_cast
-        ring_nf
-        field_simp [har0']
-        ring_nf
-      · apply congrArg (fun x : ℝ ↦ jacobiCoefficientPolynomial n x b)
-        push_cast
-        ring_nf
+        rw [show (n : ℝ) + 1 + 1 = n + 2 by ring, show (n : ℝ) + 1 + b + 1 = n + b + 2 by ring]
+        field_simp
+      · push_cast; ring
 
 /-- The lower-parameter derivative factorization from a diagonal row. -/
 theorem jacobiCoefficientPolynomial_eq_C_mul_iterate_derivative

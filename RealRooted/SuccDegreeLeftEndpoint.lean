@@ -112,33 +112,16 @@ lemma key_family_ineq_of_splits {f g : ℝ[X]} {μ : ℝ}
       ≤ μ * (g.leadingCoeff * (f.natDegree + 1) *
         (‖z‖ + ‖(Polynomial.aeval z) g‖ /
           (g.leadingCoeff * |z.im| ^ f.natDegree))) := by
-  have := @abs_nextCoeff_le_of_splits (f + Polynomial.C μ * g) ?_ z ?_ ?_
-  · convert this using 1
-    · rw [Polynomial.nextCoeff, Polynomial.natDegree_add_eq_right_of_natDegree_lt]
-      · rw [Polynomial.natDegree_C_mul hμ.ne']; aesop
-      · rw [Polynomial.natDegree_C_mul hμ.ne']; aesop
-    · have hcard : (f + Polynomial.C μ * g).roots.card = f.natDegree + 1 := by
-        have := Polynomial.Splits.natDegree_eq_card_roots hsplit.2
-        rw [← this, Polynomial.natDegree_add_eq_right_of_natDegree_lt]
-        · rw [Polynomial.natDegree_C_mul hμ.ne']; aesop
-        · rw [Polynomial.natDegree_C_mul hμ.ne']; aesop
-      rw [hcard, Polynomial.leadingCoeff_add_of_degree_lt]
-      · simp only [map_add, map_mul, aeval_C, hzf, zero_add, leadingCoeff_mul,
-          Polynomial.leadingCoeff_C, norm_mul]
-        norm_num [abs_of_pos hg_pos, mul_assoc, mul_div_mul_left, hμ.ne', abs_of_pos hμ]
-      · rw [Polynomial.degree_C_mul hμ.ne',
-          Polynomial.degree_eq_natDegree (leadingCoeff_ne_zero.mp hg_pos.ne'), hsucc]
-        exact lt_of_le_of_lt (α := WithBot ℕ) (Polynomial.degree_le_natDegree (p := f))
-          (WithBot.coe_lt_coe.mpr (Nat.lt_succ_self f.natDegree))
-  · exact hsplit.2
-  · assumption
-  · rw [Polynomial.leadingCoeff_add_of_degree_lt]
-    · rw [leadingCoeff_mul, Polynomial.leadingCoeff_C]
-      positivity
-    · rw [Polynomial.degree_C_mul hμ.ne',
-        Polynomial.degree_eq_natDegree (leadingCoeff_ne_zero.mp hg_pos.ne'), hsucc]
-      exact lt_of_le_of_lt (α := WithBot ℕ) (Polynomial.degree_le_natDegree (p := f))
-        (WithBot.coe_lt_coe.mpr (Nat.lt_succ_self f.natDegree))
+  obtain ⟨-, hs⟩ := hsplit
+  have hlt : f.degree < (C μ * g).degree :=
+    degree_lt_degree (by rw [natDegree_C_mul hμ.ne', hsucc]; lia)
+  have hdeg : (f + C μ * g).natDegree = f.natDegree + 1 := by
+    rw [natDegree_add_eq_right_of_degree_lt hlt, natDegree_C_mul hμ.ne', hsucc]
+  have hlc : (f + C μ * g).leadingCoeff = μ * g.leadingCoeff := by
+    rw [leadingCoeff_add_of_degree_lt hlt, leadingCoeff_mul, leadingCoeff_C]
+  have key := abs_nextCoeff_le_of_splits hs hz (by rw [hlc]; positivity)
+  rw [← hs.natDegree_eq_card_roots, hdeg, hlc, nextCoeff_of_natDegree_pos (by lia), hdeg] at key
+  simpa [hzf, abs_of_pos hμ, mul_assoc, mul_div_mul_left _ _ hμ.ne'] using key
 
 /-- A positive quantity cannot be bounded by `μ * M` for every `μ > 0`. -/
 lemma false_of_forall_pos_mul_le {a M : ℝ} (ha : 0 < a)

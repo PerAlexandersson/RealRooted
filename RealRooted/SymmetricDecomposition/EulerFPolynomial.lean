@@ -189,33 +189,21 @@ theorem intervalEulerOperator_roots_mem_Icc {p : ℝ[X]} {n : ℕ}
   obtain ⟨q, hqdeg, hqpf, rfl⟩ :=
     exists_isPFPolynomial_fPolynomial_eq hp hdeg hpos hroots
   let s := theta q + C a * q
-  have hsdeg : s.natDegree ≤ n := natDegree_theta_add_C_mul_le hqdeg a
-  have hss : s.Splits := splits_theta_add_C_mul hqpf a
-  have hout :
-      (C a - C (n : ℝ) * X) * fPolynomial n q +
-          X * (1 + X) * (fPolynomial n q).derivative = fPolynomial n s := by
+  have hout : (C a - C (n : ℝ) * X) * fPolynomial n q +
+      X * (1 + X) * (fPolynomial n q).derivative = fPolynomial n s := by
     simpa [s] using (fPolynomial_theta_add_C_mul hqdeg a).symm
+  have hsdeg := natDegree_theta_add_C_mul_le hqdeg a
+  have hss := splits_theta_add_C_mul hqpf a
   rw [hout]
+  by_cases hs0 : s = 0
+  · simp [hs0]
   rcases ha with ha | ha
-  · by_cases hs0 : s = 0
-    · rw [hs0]
-      simp
-    · exact BrandenLeite.roots_fPolynomial_mem_Icc hsdeg hs0 hss
-        (hasNonnegCoeffs_theta_add_C_mul_of_nonneg hqpf.hasNonnegCoeffs ha)
-  · have hnegsnn : HasNonnegCoeffs (-s) :=
-      hasNonnegCoeffs_neg_theta_add_C_mul_of_le_neg_nat
-        hqpf.hasNonnegCoeffs hqdeg ha
-    by_cases hs0 : s = 0
-    · rw [hs0]
-      simp
-    · have hneg0 : -s ≠ 0 := neg_ne_zero.mpr hs0
-      have hnegs : (-s).Splits := hss.neg
-      have hnegdeg : (-s).natDegree ≤ n := by simpa using hsdeg
-      have hr := BrandenLeite.roots_fPolynomial_mem_Icc
-        hnegdeg hneg0 hnegs hnegsnn
-      have heq : fPolynomial n (-s) = -(fPolynomial n s) := by
-        simpa using fPolynomial_C_mul n (-1) s
-      rwa [heq, Polynomial.roots_neg] at hr
+  · exact BrandenLeite.roots_fPolynomial_mem_Icc hsdeg hs0 hss
+      (hasNonnegCoeffs_theta_add_C_mul_of_nonneg hqpf.hasNonnegCoeffs ha)
+  · have hr := BrandenLeite.roots_fPolynomial_mem_Icc (by simpa using hsdeg) (neg_ne_zero.2 hs0)
+      hss.neg (hasNonnegCoeffs_neg_theta_add_C_mul_of_le_neg_nat hqpf.hasNonnegCoeffs hqdeg ha)
+    rwa [show fPolynomial n (-s) = -fPolynomial n s by
+      simpa using fPolynomial_C_mul n (-1) _, Polynomial.roots_neg] at hr
 
 /-- For a positive parameter, the interval Euler output has the expected
 degree and leading sign, and the input is in directed weak interlacing

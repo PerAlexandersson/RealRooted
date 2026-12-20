@@ -606,27 +606,14 @@ private theorem isNegativeSimple_generalStep_of_certificate
     IsNegativeSimple (generalStep κ a b u v q) ∧
       (generalStep κ a b u v q).natDegree = m + 1 := by
   obtain ⟨r, hr, hfirst, hsign⟩ := hcert
-  have hdeg_lc := generalStep_natDegree_and_leadingCoeff κ a b u v q m
-    hqdeg hqpos hell
-  have hTcoeff := hasNonnegCoeffs_generalStep κ a b u v q m hqdeg
-    hκ.le ha.le hb.le (fun k hk => (hell k hk).le) hqcoeff
-  have hq0c : 0 < q.coeff 0 := by simpa [coeff_zero_eq_eval_zero] using hq0
+  obtain ⟨hd, hlc⟩ := generalStep_natDegree_and_leadingCoeff κ a b u v q m hqdeg hqpos hell
   have hT0 : 0 < (generalStep κ a b u v q).eval 0 := by
-    calc
-      0 < κ * a * b * q.coeff 0 :=
-        mul_pos (mul_pos (mul_pos hκ ha) hb) hq0c
-      _ = (generalStep κ a b u v q).coeff 0 := by
-        rw [coeff_zero_generalStep]
-      _ = (generalStep κ a b u v q).eval 0 := by
-        simp [coeff_zero_eq_eval_zero]
-  have hTne : generalStep κ a b u v q ≠ 0 := by
-    intro hzero
-    rw [hzero] at hdeg_lc
-    simp at hdeg_lc
-  have hsimple := isNegativeSimple_of_sign_changes_nonneg
-    (p := generalStep κ a b u v q) (d := m + 1) (by lia)
-    hTne hdeg_lc.1 hdeg_lc.2 hTcoeff hT0 r hr hfirst hsign
-  exact ⟨hsimple, hdeg_lc.1⟩
+    rw [← coeff_zero_eq_eval_zero, coeff_zero_generalStep, coeff_zero_eq_eval_zero]
+    positivity
+  exact ⟨isNegativeSimple_of_sign_changes_nonneg (d := m + 1) (by lia)
+    (fun h => by simp [h] at hT0) hd hlc
+    (hasNonnegCoeffs_generalStep κ a b u v q m hqdeg hκ.le ha.le hb.le
+      (fun k hk => (hell k hk).le) hqcoeff) hT0 r hr hfirst hsign, hd⟩
 
 end RealRooted.EulerBidiagonal
 
