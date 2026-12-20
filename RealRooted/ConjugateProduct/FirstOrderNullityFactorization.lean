@@ -49,36 +49,22 @@ theorem exists_det_eq_pow_mul_of_vanishing_rows
       Q.eval r = ((G.map (eval r)).submatrix Sum.inl Sum.inl).det *
         ((G.map (fun p => p.derivative.eval r)).submatrix Sum.inr Sum.inr).det := by
   classical
-  let N : Matrix (ι ⊕ κ) (ι ⊕ κ) K[X] :=
-    fun i j => Sum.elim (fun a => G (.inl a) j)
-      (fun b => G (.inr b) j /ₘ (X - C r)) i
+  let N : Matrix (ι ⊕ κ) (ι ⊕ κ) K[X] := fun i j => Sum.elim (fun a => G (.inl a) j)
+    (fun b => G (.inr b) j /ₘ (X - C r)) i
   have hG : G = fun i j =>
       Sum.elim (fun _ : ι => 1) (fun _ : κ => X - C r) i * N i j := by
-    apply Matrix.ext
+    refine Matrix.ext ?_
     rintro (i | i) j
     · simp only [Sum.elim_inl, N, one_mul]
-    · simp only [Sum.elim_inr, N]
-      exact (mul_divByMonic_linear_of_eval_eq_zero _ r (hrow i j)).symm
-  have hdet : G.det = (X - C r) ^ Fintype.card κ * N.det := by
-    have hs := det_mul_column
-      (Sum.elim (fun _ : ι => 1) (fun _ : κ => X - C r)) N
-    simp only [Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr,
-      Finset.prod_const_one, one_mul, Finset.prod_const, Finset.card_univ] at hs
-    exact (congrArg Matrix.det hG).trans hs
-  refine ⟨N.det, hdet, ?_⟩
-  have he : N.map (eval r) =
-      Matrix.fromBlocks ((G.map (eval r)).submatrix Sum.inl Sum.inl) 0
-        ((G.map (fun p => p.derivative.eval r)).submatrix Sum.inr Sum.inl)
-        ((G.map (fun p => p.derivative.eval r)).submatrix Sum.inr Sum.inr) := by
-    apply Matrix.ext
+    · exact (mul_divByMonic_linear_of_eval_eq_zero _ r (hrow i j)).symm
+  refine ⟨N.det, (congrArg Matrix.det hG).trans ?_, ?_⟩
+  · exact (det_mul_column _ N).trans (by simp [Fintype.prod_sum_type])
+  · rw [show N.det.eval r = (N.map (eval r)).det from RingHom.map_det (evalRingHom r) N]
+    refine Eq.trans (congrArg Matrix.det ?_) (det_fromBlocks_zero₁₂ _
+      ((G.map (fun p => p.derivative.eval r)).submatrix Sum.inr Sum.inl) _)
+    refine Matrix.ext ?_
     rintro (i | i) (j | j)
-    · rfl
-    · exact hcol i j
-    · exact eval_divByMonic_X_sub_C_self _ r
-    · exact eval_divByMonic_X_sub_C_self _ r
-  have hm := RingHom.map_det (evalRingHom r) N
-  change N.det.eval r = (N.map (eval r)).det at hm
-  rw [hm, he, det_fromBlocks_zero₁₂]
+    exacts [rfl, hcol i j, eval_divByMonic_X_sub_C_self _ r, eval_divByMonic_X_sub_C_self _ r]
 
 /-- The determinant order is bounded below by the number of vanishing
 rows; equality holds exactly when the compressed derivative is nonsingular. -/

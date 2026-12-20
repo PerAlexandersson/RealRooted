@@ -360,36 +360,18 @@ private theorem fiber_pair {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
     Finset.mem_singleton, Prod.mk.injEq]
   constructor
-  · rintro ⟨hIc, _, hU⟩
-    have hIsub : I ⊆ {i, j} := hU ▸ Finset.subset_union_left
-    have hJsub : J ⊆ {i, j} := hU ▸ Finset.subset_union_right
-    have hIcases : I = ∅ ∨ I = {i} ∨ I = {j} := by
-      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hIc with h0 | h1
-      · exact Or.inl (Finset.card_eq_zero.mp h0)
-      · obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp h1
-        have ha : a ∈ ({i, j} : Finset (Fin n)) := hIsub (Finset.mem_singleton_self a)
-        simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-        rcases ha with rfl | rfl <;> simp
-    rcases hIcases with rfl | rfl | rfl
-    · left; exact ⟨rfl, by simpa using hU⟩
-    · have hjJ : j ∈ J := by
-        have h := hU ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self j)
-        simp only [Finset.mem_union, Finset.mem_singleton] at h; exact h.resolve_left hij.symm
-      by_cases hiJ : i ∈ J
-      · right; right; left; exact ⟨rfl, by ext x; have := @hJsub x; grind⟩
-      · right; left; exact ⟨rfl, by ext x; have := @hJsub x; grind⟩
-    · have hiJ : i ∈ J := by
-        have h := hU ▸ Finset.mem_insert_self i {j}
-        simp only [Finset.mem_union, Finset.mem_singleton] at h; exact h.resolve_left hij
-      by_cases hjJ : j ∈ J
-      · right; right; right; right; exact ⟨rfl, by ext x; have := @hJsub x; grind⟩
-      · right; right; right; left; exact ⟨rfl, by ext x; have := @hJsub x; grind⟩
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · simp [Finset.card_pair hij]
-    · simp
-    · refine ⟨by simp, by simp [Finset.card_pair hij], by ext x; simp⟩
-    · refine ⟨by simp, by simp, by ext x; simp [or_comm]⟩
-    · refine ⟨by simp, by simp [Finset.card_pair hij], by ext x; simp⟩
+  · rintro ⟨hIc, -, hU⟩
+    have hx (x : Fin n) : x ∈ I ∨ x ∈ J ↔ x = i ∨ x = j := by
+      simpa using Finset.ext_iff.mp hU x
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hIc with h | h
+    · obtain rfl := Finset.card_eq_zero.mp h
+      simp only [Finset.ext_iff, Finset.notMem_empty, Finset.mem_insert, Finset.mem_singleton]
+      grind
+    · obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp h
+      simp only [Finset.ext_iff, Finset.mem_insert, Finset.mem_singleton] at hx ⊢
+      grind
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;>
+      simp [Finset.card_pair hij, Finset.ext_iff, or_comm]
 
 private theorem fiber_triple {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     Finset.univ.filter (fun p : Finset (Fin n) × Finset (Fin n) ↦

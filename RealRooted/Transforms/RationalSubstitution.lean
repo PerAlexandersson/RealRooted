@@ -313,35 +313,22 @@ theorem exists_mem_eq_eval_div_of_isRoot
     (hI : ∀ x ∈ (rationalSubstitution A B p).roots, x ∈ I)
     (hr : p.IsRoot r) (hfiber : (A - C r * B).natDegree ≠ 0) :
     ∃ x ∈ I, B.eval x ≠ 0 ∧ r = A.eval x / B.eval x := by
-  have hH0 := rationalSubstitution_ne_zero hp hratio
   have hmain := (rationalSubstitution_splits_iff hp hB hcop hratio).mp hH
   have hrmem : r ∈ p.roots := (Polynomial.mem_roots hp).mpr hr
-  have hfsplit := hmain.2 r hrmem
-  have hcard : (A - C r * B).roots.card = (A - C r * B).natDegree :=
-    Polynomial.splits_iff_card_roots.mp hfsplit
   obtain ⟨x, hxmem⟩ : ∃ x, x ∈ (A - C r * B).roots := by
-    rw [← Multiset.card_pos_iff_exists_mem, hcard]
+    rw [← Multiset.card_pos_iff_exists_mem,
+      Polynomial.splits_iff_card_roots.mp (hmain.2 r hrmem)]
     exact Nat.pos_of_ne_zero hfiber
-  have hfactor : A - C r * B ∣ rationalSubstitution A B p := by
+  have hxroot := Polynomial.isRoot_of_mem_roots hxmem
+  have hxH : (rationalSubstitution A B p).IsRoot x := hxroot.dvd (by
     rw [rationalSubstitution_eq_prod_of_splits hmain.1]
     exact dvd_mul_of_dvd_right
-      (Multiset.dvd_prod (Multiset.mem_map.mpr ⟨r, hrmem, rfl⟩)) _
-  have hxroot : (A - C r * B).IsRoot x :=
-    Polynomial.isRoot_of_mem_roots hxmem
-  have hxHroot : (rationalSubstitution A B p).IsRoot x := hxroot.dvd hfactor
-  have hxHmem : x ∈ (rationalSubstitution A B p).roots :=
-    (Polynomial.mem_roots hH0).mpr hxHroot
-  have hBeval : B.eval x ≠ 0 := by
-    intro hzero
-    have hBroot : B.IsRoot x := hzero
-    have hAroot : A.IsRoot x := by
-      rw [Polynomial.IsRoot.def] at hxroot ⊢
-      simpa [hzero] using hxroot
-    exact hcop.not_isRoot_right hAroot hBroot
-  refine ⟨x, hI x hxHmem, hBeval, ?_⟩
-  apply (eq_div_iff hBeval).mpr
-  rw [Polynomial.IsRoot.def] at hxroot
-  simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C] at hxroot
+      (Multiset.dvd_prod (Multiset.mem_map.mpr ⟨r, hrmem, rfl⟩)) _)
+  have hBeval : B.eval x ≠ 0 := fun hzero => hcop.not_isRoot_right
+    (by simpa [Polynomial.IsRoot.def, hzero] using hxroot) hzero
+  refine ⟨x, hI x ((Polynomial.mem_roots (rationalSubstitution_ne_zero hp hratio)).mpr hxH),
+    hBeval, (eq_div_iff hBeval).mpr ?_⟩
+  simp only [Polynomial.IsRoot.def, eval_sub, eval_mul, eval_C] at hxroot
   exact (sub_eq_zero.mp hxroot).symm
 
 /-- Distinct numerator and denominator degrees, with positive numerator

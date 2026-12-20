@@ -78,33 +78,13 @@ theorem forall_rightPositive_firstOrderFullRow_iff {n : ℕ}
           (Fin.castLE (Nat.succ_le_of_lt k.isLt))) R).RightPositive 0) ↔
       ∃ δ : ℝ, 0 < δ ∧ ∀ ε ∈ Set.Ioo 0 δ, (G + ε • L).PosDef := by
   rw [forall_rightPositive_iff_eventually_pos]
-  have he :
-      (∀ᶠ ε : ℝ in 𝓝[>] 0, ∀ k : Fin n,
-        0 < (firstOrderFullRow
-          (G.submatrix (Fin.castLE (Nat.succ_le_of_lt k.isLt))
-            (Fin.castLE (Nat.succ_le_of_lt k.isLt)))
-          (L.submatrix (Fin.castLE (Nat.succ_le_of_lt k.isLt))
-            (Fin.castLE (Nat.succ_le_of_lt k.isLt))) R).eval ε) ↔
-        ∀ᶠ ε : ℝ in 𝓝[>] 0, (G + ε • L).PosDef := by
-    apply eventually_congr
-    exact Eventually.of_forall fun ε => by
-      simp only [eval_firstOrderFullRow_pos_iff (hG.submatrix _) (hL.submatrix _) hR]
-      constructor
-      · intro h
-        apply (hG.add (hL.smul (star_trivial ε))).posDef_of_leading_det_pos
-        intro k hk hk0
-        obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hk0
-        have hi : j < n := by lia
-        have heq : (G + ε • L).submatrix (Fin.castLE hk) (Fin.castLE hk) =
-            G.submatrix (Fin.castLE hk) (Fin.castLE hk) +
-              ε • L.submatrix (Fin.castLE hk) (Fin.castLE hk) := by
-          ext i j
-          rfl
-        rw [heq]
-        exact h ⟨j, hi⟩
-      · exact fun h k => (h.submatrix (Fin.castLE_injective _)).det_pos
-  rw [he]
-  exact mem_nhdsGT_iff_exists_Ioo_subset
+  refine Iff.trans (eventually_congr (Eventually.of_forall fun ε => ?_) :
+    _ ↔ ∀ᶠ ε : ℝ in 𝓝[>] 0, (G + ε • L).PosDef) mem_nhdsGT_iff_exists_Ioo_subset
+  simp only [eval_firstOrderFullRow_pos_iff (hG.submatrix _) (hL.submatrix _) hR]
+  refine ⟨fun h => (hG.add (hL.smul (star_trivial ε))).posDef_of_leading_det_pos
+    fun k hk hk0 => ?_, fun h k => (h.submatrix (Fin.castLE_injective _)).det_pos⟩
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hk0
+  exact h ⟨j, by lia⟩
 
 /-- The full coefficient chain is equivalent to a positive semidefinite
 constant matrix and strict positivity of the variation on its nonzero kernel.
