@@ -581,35 +581,21 @@ theorem natDegree_le_half_of_sq_eval_neg_le_affine_pow
     q.natDegree ≤ k / 2 := by
   let g := q.comp (-(X ^ 2))
   let h := (C A + C B * X ^ 2) ^ k + 1
-  have hg_eval (x : ℝ) : g.eval x = q.eval (-(x ^ 2)) := by simp [g]
-  have hh_eval (x : ℝ) : h.eval x = (A + B * x ^ 2) ^ k + 1 := by simp [h]
+  have hsq (x : ℝ) : (g.eval x) ^ 2 ≤ (A + B * x ^ 2) ^ k := by
+    simpa [g] using hbound (x ^ 2) (sq_nonneg x)
   have hh_pos (x : ℝ) : 0 < h.eval x := by
-    rw [hh_eval]
-    nlinarith [hbound (x ^ 2) (sq_nonneg x)]
-  have hsq (x : ℝ) : (g.eval x) ^ 2 ≤ (1 : ℝ[X]).eval x * h.eval x := by
-    rw [hg_eval, hh_eval]
-    simp only [eval_one, one_mul]
-    exact (hbound (x ^ 2) (sq_nonneg x)).trans (by linarith)
+    simpa [h] using add_pos_of_nonneg_of_pos ((sq_nonneg _).trans (hsq x)) one_pos
   have hdegree := Polynomial.two_mul_natDegree_le_of_sq_eval_le_mul_eval
-    (f := (1 : ℝ[X])) (g := g) (h := h) (by simp) hh_pos hsq
+    (f := (1 : ℝ[X])) (g := g) (h := h) (by simp) hh_pos fun x => by
+      simpa [h] using (hsq x).trans (le_add_of_nonneg_right zero_le_one)
   have hg_degree : g.natDegree = 2 * q.natDegree := by
     simp [g, natDegree_comp, natDegree_neg, natDegree_pow, mul_comm]
-  have hh_degree : h.natDegree ≤ 2 * k := by
-    apply (natDegree_add_le _ _).trans
-    apply max_le
-    · calc
-        ((C A + C B * X ^ 2) ^ k).natDegree =
-            k * (C A + C B * X ^ 2).natDegree := natDegree_pow _ _
-        _ ≤ k * 2 := Nat.mul_le_mul_left k <| by
-          apply (natDegree_add_le _ _).trans
-          apply max_le
-          · simp
-          · exact natDegree_mul_le.trans (by simp)
-        _ = 2 * k := by ring
-    · simp
-  rw [hg_degree] at hdegree
-  simp only [natDegree_one, zero_add] at hdegree
-  have : 4 * q.natDegree ≤ 2 * k := by lia
+  have h2 : (C A + C B * X ^ 2 : ℝ[X]).natDegree ≤ 2 :=
+    natDegree_add_le_of_degree_le (by simp) (natDegree_C_mul_le _ _ |>.trans (by simp))
+  have hh_degree : h.natDegree ≤ 2 * k :=
+    natDegree_add_le_of_degree_le (natDegree_pow_le.trans ((Nat.mul_le_mul_left k h2).trans
+      (by lia))) (by simp)
+  rw [hg_degree, natDegree_one, zero_add] at hdegree
   lia
 
 private theorem multiset_prod_le_sum_pow_card

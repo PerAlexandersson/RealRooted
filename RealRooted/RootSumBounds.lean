@@ -76,38 +76,10 @@ private theorem neg_add_mul_div_mul_eventually_lt {a b c B : ℝ} (ha : 0 < a)
     (hb : 0 < b) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ μ : ℝ, 0 < μ → μ < δ →
       - (a + μ * c) / (μ * b) < B := by
-  let δ₁ : ℝ := a / (2 * (|c| + 1))
-  let δ₂ : ℝ := a / (4 * (|B| * b + 1))
-  have hδ₁ : 0 < δ₁ := by
-    dsimp [δ₁]
-    positivity
-  have hδ₂ : 0 < δ₂ := by
-    dsimp [δ₂]
-    positivity
-  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, ?_⟩
-  intro μ hμ hμδ
-  have hμδ₁ : μ < δ₁ := lt_of_lt_of_le hμδ (min_le_left _ _)
-  have hμδ₂ : μ < δ₂ := lt_of_lt_of_le hμδ (min_le_right _ _)
-  have hden₁ : 0 < 2 * (|c| + 1) := by positivity
-  have hden₂ : 0 < 4 * (|B| * b + 1) := by positivity
-  have hmul₁ : μ * (2 * (|c| + 1)) < a := by
-    dsimp [δ₁] at hμδ₁
-    rwa [lt_div_iff₀ hden₁] at hμδ₁
-  have hmul₂ : μ * (4 * (|B| * b + 1)) < a := by
-    dsimp [δ₂] at hμδ₂
-    rwa [lt_div_iff₀ hden₂] at hμδ₂
-  have : |μ * c| < a / 2 := by grind
-  have : - (a + μ * c) < -a / 2 := by grind
-  have : |B| * (μ * b) < a / 4 := by grind
-  have hB_lower : -a / 4 < B * (μ * b) := by
-    have hBneg : -|B| ≤ B := neg_abs_le B
-    have hprod_nonneg : 0 ≤ μ * b := by positivity
-    have hle : -(|B| * (μ * b)) ≤ B * (μ * b) := by
-      linarith [mul_le_mul_of_nonneg_right hBneg hprod_nonneg]
-    linarith
-  have htarget : - (a + μ * c) < B * (μ * b) := by linarith
-  have hden : 0 < μ * b := by positivity
-  rwa [div_lt_iff₀ hden]
+  refine ⟨a / (|c + B * b| + 1), by positivity, fun μ hμ hμδ => ?_⟩
+  rw [lt_div_iff₀ (by positivity)] at hμδ
+  rw [div_lt_iff₀ (by positivity)]
+  nlinarith [mul_le_mul_of_nonneg_left (neg_abs_le (c + B * b)) hμ.le]
 
 /-- For a positive-leading succ-degree pair, the root sum of `f + C μ * g`
 eventually lies below `(natDegree : ℝ) * A` as `μ → 0+`. -/

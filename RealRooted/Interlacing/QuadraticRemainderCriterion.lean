@@ -665,35 +665,23 @@ theorem normalizedQuadraticRows_interlaces_iff
       y (n + 1) ≤ y n := by
   let f := normalizedQuadraticFamily (y n)
   let g := normalizedQuadraticFamily (y (n + 1))
-  have hfdeg : f.natDegree = 2 := normalizedQuadraticFamily_natDegree _
-  have hgdeg : g.natDegree = 2 := normalizedQuadraticFamily_natDegree _
-  have hg₀ : g ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hgdeg]; norm_num)
+  have hg₀ : g ≠ 0 := ne_zero_of_natDegree_gt (n := 0)
+    (by simp [g, normalizedQuadraticFamily_natDegree])
+  rw [← normalizedQuadraticFamily_interlaces_mul_X_add_one_iff (hy₀ n) (hy₁ n) (hy₀ (n + 1))
+    (hy₁ (n + 1))]
   constructor
   · intro h
     have hstrict : StrictInterl ((X - C (-1 : ℝ)) ^ n * f)
         ((X - C (-1 : ℝ)) ^ n * ((X - C (-1 : ℝ)) * g)) := by
       simpa only [f, g, map_neg, map_one, neg_neg, sub_neg_eq_add, pow_succ,
         mul_assoc] using h.toStrictInterl
-    have hbase : StrictInterl f ((X - C (-1 : ℝ)) * g) :=
-      strictInterl_of_strictInterl_mul_pow_X_sub_C_both (-1) n hstrict
-    have hrightdeg : ((X - C (-1 : ℝ)) * g).natDegree = 3 := by
-      rw [natDegree_mul (X_sub_C_ne_zero (-1)) hg₀, hgdeg]
-      simp
-    have hbaseInter : Interlaces f ((X - C (-1 : ℝ)) * g) :=
-      hbase.toInterlaces (by rw [hfdeg, hrightdeg])
-    have hplus : Interlaces (normalizedQuadraticFamily (y n))
-        ((X + C 1) * normalizedQuadraticFamily (y (n + 1))) := by
-      simpa only [f, g, map_neg, map_one, neg_neg, sub_neg_eq_add] using hbaseInter
-    exact (normalizedQuadraticFamily_interlaces_mul_X_add_one_iff
-      (hy₀ n) (hy₁ n) (hy₀ (n + 1)) (hy₁ (n + 1))).mp hplus
-  · intro hle
-    have hbase := (normalizedQuadraticFamily_interlaces_mul_X_add_one_iff
-      (hy₀ n) (hy₁ n) (hy₀ (n + 1)) (hy₁ (n + 1))).mpr hle
-    have hfactorSplits : ((X + C 1) ^ n : ℝ[X]).Splits := (Splits.X_add_C 1).pow n
-    have hfactor₀ : ((X + C 1) ^ n : ℝ[X]) ≠ 0 :=
-      pow_ne_zero n (X_add_C_ne_zero 1)
-    simpa only [pow_succ, mul_assoc] using
-      hbase.mul_both_of_splits hfactorSplits hfactor₀
+    simpa only [f, g, map_neg, map_one, neg_neg, sub_neg_eq_add] using
+      (strictInterl_of_strictInterl_mul_pow_X_sub_C_both (-1) n hstrict).toInterlaces
+        (by rw [natDegree_mul (X_sub_C_ne_zero (-1)) hg₀]; simp [f, g,
+          normalizedQuadraticFamily_natDegree])
+  · intro hbase
+    simpa only [pow_succ, mul_assoc] using hbase.mul_both_of_splits
+      ((Splits.X_add_C 1).pow n) (pow_ne_zero n (X_add_C_ne_zero 1))
 
 /-- Every row `(X + 1)^n H_y` has degree `n + 2`, positive coefficients through its
 degree, and all roots in `[-1, 0)`. -/

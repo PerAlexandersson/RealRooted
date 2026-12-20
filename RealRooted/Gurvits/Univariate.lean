@@ -92,39 +92,26 @@ theorem le_of_forall_mul_le_add {A B c : ℝ} (hA : 0 ≤ A)
 theorem mul_pow_le_of_forall_mul_le {a s c : ℝ} {d : ℕ} (hd : 1 ≤ d) (ha : 0 ≤ a)
     (hs : 0 ≤ s) (h : ∀ t > 0, c * t ≤ a * (1 + s * t / d) ^ d) :
     c * (((d : ℝ) - 1) / d) ^ (d - 1) ≤ a * s := by
-  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hg0 : 0 ≤ ((d : ℝ) - 1) / d := div_nonneg (by linarith) (by linarith)
+  obtain ⟨u, rfl⟩ : ∃ u, d = u + 1 := ⟨d - 1, by lia⟩
+  rw [Nat.add_sub_cancel]
+  push_cast at h ⊢
+  rw [add_sub_cancel_right]
   rcases hs.eq_or_lt with rfl | hs
-  · have hc : c ≤ 0 := le_of_forall_mul_le_add ha (B := 0) fun t ht => by simpa using h t ht
-    rw [mul_zero]
-    exact mul_nonpos_of_nonpos_of_nonneg hc (pow_nonneg hg0 _)
-  obtain rfl | ⟨e, rfl⟩ : d = 1 ∨ ∃ e, d = e + 2 :=
-    (Nat.lt_or_ge d 2).imp (by lia) fun h => ⟨d - 2, by lia⟩
-  · norm_num
-    refine le_of_forall_mul_le_add ha fun t ht => ?_
-    have := h t ht
-    norm_num at this
-    linarith
-  · rw [show e + 2 - 1 = e + 1 by lia]
-    push_cast at h ⊢
-    rw [show (e : ℝ) + 2 - 1 = e + 1 by ring]
-    have he1 : (0 : ℝ) < e + 1 := by positivity
-    have hx : 1 + s * ((e + 2) / (e + 1) / s) / (e + 2) = ((e : ℝ) + 2) / (e + 1) := by
-      field_simp
-      ring
-    have hxy : ((e : ℝ) + 2) / (e + 1) * ((e + 1) / (e + 2)) = 1 := by field_simp
-    have key := h ((e + 2) / (e + 1) / s) (by positivity)
-    rw [hx] at key
-    have hy0 : 0 ≤ ((e : ℝ) + 1) / (e + 2) := by positivity
-    generalize ((e : ℝ) + 2) / (e + 1) = x at key hxy
-    generalize ((e : ℝ) + 1) / (e + 2) = y at key hxy hy0 ⊢
-    calc c * y ^ (e + 1) = c * (x / s) * (s * y ^ (e + 2)) := by
-          field_simp
-          linear_combination (-c * y ^ (e + 1)) * hxy
-      _ ≤ a * x ^ (e + 2) * (s * y ^ (e + 2)) :=
-          mul_le_mul_of_nonneg_right key (by positivity)
-      _ = a * s * (x * y) ^ (e + 2) := by ring
-      _ = a * s := by rw [hxy, one_pow, mul_one]
+  · rw [mul_zero]
+    exact mul_nonpos_of_nonpos_of_nonneg (le_of_forall_mul_le_add ha (B := 0)
+      fun t ht => by simpa using h t ht) (by positivity)
+  rcases u.eq_zero_or_pos with rfl | hu
+  · simpa using le_of_forall_mul_le_add (B := a * s) ha fun t ht => by
+      have := h t ht
+      norm_num at this
+      linarith
+  have key := h (((u : ℝ) + 1) / u / s) (by positivity)
+  have hx : 1 + s * (((u : ℝ) + 1) / u / s) / (u + 1) = ((u : ℝ) + 1) / u := by
+    field_simp
+  rw [hx] at key
+  rw [← inv_div, inv_pow, mul_inv_le_iff₀ (by positivity)]
+  refine le_of_mul_le_mul_right (a := ((u : ℝ) + 1) / u / s) ?_ (by positivity)
+  exact key.trans_eq (by rw [pow_succ]; field_simp)
 
 /-- The constant and linear coefficients of `∏ (1 + c X)`. -/
 theorem coeff_prod_one_add_C_mul_X (cs : Multiset ℝ) :

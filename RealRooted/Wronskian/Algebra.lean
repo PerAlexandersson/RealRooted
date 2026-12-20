@@ -298,36 +298,23 @@ theorem natDegree_wronskian_le_two_mul_sub_two_of_sameDegree
     (wronskian p q).natDegree ≤ 2 * n - 2 := by
   by_cases hW : wronskian p q = 0
   · simp [hW]
-  have hp0 : p ≠ 0 :=
-    ne_zero_of_natDegree_gt (by rw [hp]; exact hn)
-  have hq0 : q ≠ 0 :=
-    ne_zero_of_natDegree_gt (by rw [hq]; exact hn)
-  have hpder0 : p.derivative ≠ 0 :=
-    (derivative_ne_zero).2 (by rw [hp]; lia)
-  have hqder0 : q.derivative ≠ 0 :=
-    (derivative_ne_zero).2 (by rw [hq]; lia)
-  have hleft0 : p * q.derivative ≠ 0 := mul_ne_zero hp0 hqder0
-  have hright0 : p.derivative * q ≠ 0 := mul_ne_zero hpder0 hq0
-  have hleftdeg : (p * q.derivative).natDegree = 2 * n - 1 := by
-    rw [natDegree_mul hp0 hqder0, q.natDegree_derivative, hp, hq]
-    lia
-  have hrightdeg : (p.derivative * q).natDegree = 2 * n - 1 := by
-    rw [natDegree_mul hpder0 hq0, p.natDegree_derivative, hp, hq]
-    lia
-  have hdegree : (p * q.derivative).degree = (p.derivative * q).degree := by
-    rw [degree_eq_natDegree hleft0, degree_eq_natDegree hright0,
-      hleftdeg, hrightdeg]
-  have hlc : (p * q.derivative).leadingCoeff =
-      (p.derivative * q).leadingCoeff := by
-    rw [leadingCoeff_mul, leadingCoeff_mul, leadingCoeff_derivative,
-      leadingCoeff_derivative, hp, hq]
-    ring
-  have hltdeg := degree_sub_lt_left hdegree hleft0 hlc
-  have hlt : (wronskian p q).natDegree < 2 * n - 1 := by
-    apply (natDegree_lt_iff_degree_lt hW).2
-    rw [wronskian]
-    rwa [degree_eq_natDegree hleft0, hleftdeg] at hltdeg
-  lia
+  have hlt := natDegree_wronskian_lt_add hW
+  have hc : (wronskian p q).coeff (2 * n - 1) = 0 := by
+    rw [coeff_wronskian, show 2 * n - 1 + 1 = 2 * n by lia]
+    refine Finset.sum_eq_zero fun ij hij => ?_
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
+    rcases lt_trichotomy ij.1 n with h | h | h
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia : q.natDegree < ij.2)]
+      simp
+    · rw [h, show ij.2 = n by lia]
+      simp
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < ij.1)]
+      simp
+  rw [natDegree_le_iff_coeff_eq_zero]
+  intro N hN
+  obtain rfl | hN' : N = 2 * n - 1 ∨ 2 * n ≤ N := by lia
+  · exact hc
+  · exact coeff_eq_zero_of_natDegree_lt (by lia)
 
 /-- If the left polynomial has degree one larger, the top Wronskian
 coefficient is the negative product of the leading coefficients. -/
