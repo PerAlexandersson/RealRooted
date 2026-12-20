@@ -223,14 +223,12 @@ polynomial `f` interlaces `f`. -/
 theorem derivative_interlaces_of_natDegree_ne_zero {f : ℝ[X]} (hf : f.Splits)
     (hdeg : f.natDegree ≠ 0) :
     Interlaces f.derivative f := by
-  obtain hdeg1 | hdeg : f.natDegree = 1 ∨ 2 ≤ f.natDegree := by lia
-  · have hf0 : f ≠ 0 := by
-      rintro rfl
-      simp at hdeg
-    have hf'_deg : f.derivative.natDegree = 0 := by simp [f.natDegree_derivative, hdeg1]
-    exact
-      (StrictInterl.of_degree_zero_right_of_degree_one (derivative_ne_zero.mpr hdeg)
-        (Splits.of_natDegree_eq_zero hf'_deg) hf0 hf hf'_deg hdeg1).toInterlaces (by lia)
+  have hf0 : f ≠ 0 := fun h => hdeg (by simp [h])
+  have hf'_ne : f.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr hdeg
+  obtain hdeg1 | hdeg2 : f.natDegree = 1 ∨ 2 ≤ f.natDegree := by lia
+  · have hf'_deg : f.derivative.natDegree = 0 := by simp [f.natDegree_derivative, hdeg1]
+    exact (StrictInterl.of_degree_zero_right_of_degree_one hf'_ne
+      (Splits.of_natDegree_eq_zero hf'_deg) hf0 hf hf'_deg hdeg1).toInterlaces (by lia)
   · set rs := f.roots.sort (· ≤ ·) with hrs_def
     have hrs_sorted : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
     have hrs_multiset : (↑rs : Multiset ℝ) = f.roots := Multiset.sort_eq ..
@@ -239,27 +237,16 @@ theorem derivative_interlaces_of_natDegree_ne_zero {f : ℝ[X]} (hf : f.Splits)
     have hrs_root : ∀ r ∈ rs, f.IsRoot r := by simp_all
     set ss := mkInterleaving f rs hrs_root
     have hss_length : ss.length = f.natDegree - 1 := by rw [mkInterleaving_length]; lia
-    have hsub_rs : (↑rs : Multiset ℝ) ≤ f.roots := le_of_eq hrs_multiset
-    have hss_interlaces := (mkInterleaving_spec f rs hrs_root hrs_sorted hsub_rs).2
+    have hss_interlaces := (mkInterleaving_spec f rs hrs_root hrs_sorted hrs_multiset.le).2
     have hsub : (↑ss : Multiset ℝ) ≤ f.derivative.roots :=
-      (mkInterleaving_sub_multiset f hdeg rs hrs_root hrs_sorted hsub_rs).1
-    have hf'_ne : f.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by lia)
-    have hf'_card : f.derivative.roots.card = f.derivative.natDegree := by
-      apply le_antisymm (card_roots' _)
-      calc f.derivative.natDegree
-        _ = f.natDegree - 1 := f.natDegree_derivative
-        _ = ss.length := hss_length.symm
-        _ = (↑ss : Multiset ℝ).card := (Multiset.coe_card ss).symm
-        _ ≤ f.derivative.roots.card := Multiset.card_le_card hsub
+      (mkInterleaving_sub_multiset f hdeg2 rs hrs_root hrs_sorted hrs_multiset.le).1
     have hss_eq : (↑ss : Multiset ℝ) = f.derivative.roots :=
-      Multiset.eq_of_le_of_card_le hsub
-        (le_of_eq (by rw [hf'_card, f.natDegree_derivative, ← hss_length,
-          ← Multiset.coe_card]))
-    have hss_sorted : ss.Pairwise (· ≤ ·) :=
-      pairwise_le_of_listInterlaces ss rs hss_interlaces
-    exact ⟨⟨by rintro rfl; simp at hf'_ne, hf⟩,
-      ⟨hf'_ne, Polynomial.splits_iff_card_roots.mpr hf'_card⟩, by rw [f.natDegree_derivative]; lia,
-      rs, ss, hrs_sorted, hss_sorted, hrs_multiset, hss_eq, hss_interlaces⟩
+      Multiset.eq_of_le_of_card_le hsub (by
+        rw [Multiset.coe_card, hss_length, ← f.natDegree_derivative]; exact card_roots' _)
+    refine ⟨⟨hf0, hf⟩, ⟨hf'_ne, Polynomial.splits_iff_card_roots.mpr ?_⟩,
+      by rw [f.natDegree_derivative]; lia, rs, ss, hrs_sorted,
+      pairwise_le_of_listInterlaces ss rs hss_interlaces, hrs_multiset, hss_eq, hss_interlaces⟩
+    rw [← hss_eq, Multiset.coe_card, hss_length, f.natDegree_derivative]
 
 /-- A positive-leading splitting polynomial of degree at least four is
 nonnegative at the penultimate derivative-root occurrence.

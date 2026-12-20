@@ -40,37 +40,21 @@ theorem comp_affine_eq_touchard {θ : ℝ} (hθ : θ ≠ 0) (a r : ℝ) (p : ℝ
         (C a * X + C r) = basisTransform touchard ((C a * X + C r) ^ n) := by
     intro n
     induction n with
-    | zero =>
-        simp only [derivProductPow_zero, one_comp, pow_zero]
-        rw [show (1 : ℝ[X]) = X ^ 0 by simp, basisTransform_X_pow]
-        rfl
+    | zero => simpa using (basisTransform_X_pow touchard 0).symm
     | succ n ih =>
-        rw [derivProductPow_succ, derivProduct_X_left (assocCoeff_zero _ _),
-          assocCoeff_one, add_comp, mul_comp, X_comp, mul_comp, mul_comp,
-          C_comp, mul_comp, C_comp, sub_comp, X_comp, C_comp, ih]
-        conv_rhs => rw [pow_succ', add_mul, basisTransform_add]
-        rw [show C a * X * (C a * X + C r) ^ n =
-          C a * (X * (C a * X + C r) ^ n) by ring,
-          basisTransform_touchard_C_mul, basisTransform_touchard_X_mul,
-          basisTransform_touchard_C_mul]
         have hder := congrArg derivative ih
-        rw [derivative_comp, derivative_add, derivative_C_mul_X, derivative_C,
-          add_zero] at hder
-        rw [show C a * X + C r - C r = C a * X by ring]
-        calc
-          _ = (C a * X + C r) * basisTransform touchard ((C a * X + C r) ^ n) +
-              C a * X * (C a *
-                (derivProductPow (C (θ * a) * (X - C r)) (assocCoeff θ⁻¹ 0) X n).derivative.comp
-                  (C a * X + C r)) := by
-            rw [← mul_assoc (C θ⁻¹) (C (θ * a)), hscalar]
-            ring
-          _ = _ := by rw [hder]; ring
+        rw [derivative_comp, derivative_add, derivative_C_mul_X, derivative_C, add_zero] at hder
+        simp only [derivProductPow_succ, derivProduct_X_left (assocCoeff_zero _ _), assocCoeff_one,
+          add_comp, mul_comp, X_comp, C_comp, sub_comp, ih, pow_succ', add_mul,
+          basisTransform_add, mul_assoc, basisTransform_touchard_C_mul,
+          basisTransform_touchard_X_mul]
+        linear_combination (C a * X * (derivProductPow (C (θ * a) * (X - C r))
+          (assocCoeff θ⁻¹ 0) X n).derivative.comp (C a * X + C r)) * hscalar + (C a * X) * hder
   induction p using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, add_comp, add_comp, basisTransform_add, hp, hq]
   | monomial n c =>
-      rw [← C_mul_X_pow_eq_monomial, linearMap_C_mul, mul_comp, C_comp,
-        derivProductPowMap_X_pow, hrow, mul_comp, C_comp, pow_comp, X_comp,
-        basisTransform_touchard_C_mul]
+      simp only [← C_mul_X_pow_eq_monomial, linearMap_C_mul, mul_comp, C_comp,
+        derivProductPowMap_X_pow, hrow, pow_comp, X_comp, basisTransform_touchard_C_mul]
 
 /-- Exact source-domain classification for every nonconstant linear weight. -/
 theorem forall_splits_linear_iff {θ B D : ℝ} (hθ : 0 < θ) (hB : B ≠ 0) (J : Set ℝ) :

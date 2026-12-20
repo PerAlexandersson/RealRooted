@@ -132,36 +132,16 @@ theorem aswKarlinRepeatedSineVariationLowerBound
         (aswKarlinSineVector z.arg p.natDegree order blocks) + 2 := by
   have hwidth : 0 < blocks * (p.natDegree + order - 1) :=
     Nat.mul_pos hblocks (by lia)
-  have hcols :
-      blocks * (p.natDegree + order - 1) + 1 =
-        (blocks * (p.natDegree + order - 1) - 1) + 2 := by
-    lia
-  have hnodal :
-      ∀ i : Fin (blocks * (p.natDegree + order - 1) - 1),
-        aswKarlinRootVector z p.natDegree order blocks
-            (Fin.cast hcols.symm i.succ.castSucc) = 0 →
-          aswKarlinRootVector z p.natDegree order blocks
-              (Fin.cast hcols.symm i.castSucc.castSucc) *
-            aswKarlinRootVector z p.natDegree order blocks
-              (Fin.cast hcols.symm i.succ.succ) < 0 := by
-    intro i hi
-    change (z ^ ((i : ℕ) + 1)).im = 0 at hi
-    change (z ^ (i : ℕ)).im * (z ^ ((i : ℕ) + 2)).im < 0
-    exact
-      im_pow_mul_im_pow_add_two_neg_of_im_pow_add_one_eq_zero him i hi
   have hbound :=
     Matrix.IsTotallyNonnegRect.card_sub_one_le_signVariations_add_two_of_surjective_of_card_eq
-      (hpf.aswKarlinMatrix_isTotallyNonnegRect
-        p.natDegree order blocks)
-      hcols
-      (aswKarlinMatrix_mulVec_surjective p.natDegree order blocks
-        hdegree horder hconst)
+      (hpf.aswKarlinMatrix_isTotallyNonnegRect p.natDegree order blocks)
+      (by lia : blocks * (p.natDegree + order - 1) + 1 =
+        (blocks * (p.natDegree + order - 1) - 1) + 2)
+      (aswKarlinMatrix_mulVec_surjective p.natDegree order blocks hdegree horder hconst)
       (aswKarlinMatrix_mulVec_rootVector hz order blocks hdegree horder)
-      hnodal
-  rw [signVariations_aswKarlinRootVector_eq_sine
-    (complex_root_ne_zero_of_coeff_zero_pos hz hconst)
-    p.natDegree order blocks] at hbound
-  exact hbound
+      fun i hi => im_pow_mul_im_pow_add_two_neg_of_im_pow_add_one_eq_zero him i hi
+  rwa [signVariations_aswKarlinRootVector_eq_sine
+    (complex_root_ne_zero_of_coeff_zero_pos hz hconst) p.natDegree order blocks] at hbound
 
 /-- A real complex root of a positive-constant PF polynomial lies on the
 negative real ray. -/

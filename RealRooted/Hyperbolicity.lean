@@ -65,37 +65,20 @@ theorem continuous_coeff_affineLineRestriction_comp
   induction P using MvPolynomial.induction_on generalizing k with
   | C r =>
       simpa [MvPolynomial.affineLineRestriction] using
-        (continuous_const : Continuous fun _ : T =>
-          (Polynomial.C r).coeff k)
+        (continuous_const : Continuous fun _ : T => (Polynomial.C r).coeff k)
   | add P Q hP hQ =>
-      have hP' := hP k
-      have hQ' := hQ k
-      simp only [MvPolynomial.affineLineRestriction] at hP' hQ' ⊢
-      simp_rw [map_add, coeff_add]
-      fun_prop
+      simp only [MvPolynomial.affineLineRestriction, map_add, coeff_add] at hP hQ ⊢
+      exact (hP k).add (hQ k)
   | mul_X P i hP =>
-      have hP' (j : ℕ) : Continuous fun t =>
-          ((MvPolynomial.eval₂Hom Polynomial.C
-            (fun i => Polynomial.C (a t i) +
-              Polynomial.C (b i) * Polynomial.X) P)).coeff j := by
-        simpa [MvPolynomial.affineLineRestriction] using hP j
-      change Continuous fun t =>
-        ((MvPolynomial.eval₂Hom Polynomial.C
-          (fun j => Polynomial.C (a t j) +
-            Polynomial.C (b j) * Polynomial.X)
-          (P * MvPolynomial.X i))).coeff k
-      simp_rw [map_mul, MvPolynomial.eval₂Hom_X',
-        Polynomial.coeff_mul, coeff_add, coeff_C, coeff_C_mul_X]
-      apply continuous_finsetSum
-      intro x hx
-      by_cases hx0 : x.2 = 0
-      · simp only [hx0, ite_eq_left, Nat.zero_ne_one, ite_false, add_zero]
-        exact (hP' x.1).mul (ha i)
-      · by_cases hx1 : x.2 = 1
-        · simp only [hx1, Nat.one_ne_zero, ite_false, ite_eq_left, zero_add]
-          exact (hP' x.1).mul continuous_const
-        · simp only [hx0, hx1, ite_false, zero_add, mul_zero]
-          exact continuous_const
+      simp only [MvPolynomial.affineLineRestriction] at hP ⊢
+      simp only [map_mul, MvPolynomial.eval₂Hom_X', mul_add, ← mul_assoc, coeff_add, coeff_mul_C]
+      cases k with
+      | zero =>
+        simp only [coeff_mul_X_zero, add_zero]
+        exact (hP 0).mul (ha i)
+      | succ k =>
+        simp only [coeff_mul_X, coeff_mul_C]
+        exact ((hP _).mul (ha i)).add ((hP k).mul continuous_const)
 
 /-- Restricting a homogeneous polynomial to a line through zero produces a
 monomial whose coefficient is its value at the direction vector. -/

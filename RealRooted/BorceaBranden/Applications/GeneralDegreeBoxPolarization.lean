@@ -1673,33 +1673,14 @@ theorem algebraicSymbol_sourcePolarizedOperatorGeneral_normalForm
             (blockElementarySymmetric κ (boxComplementIndex κ m).1) := by
   rw [algebraicSymbol_sourcePolarizedOperatorGeneral_eq_sum]
   simp_rw [rightComplementMonomial_one_eq_rename_complementSupportMonomial]
-  calc
-    (∑ b : ZeroOneExponent κ,
-        MvPolynomial.rename Sum.inl
-            (T (MvPolynomial.basisDegreeOfLE κ
-              (diagonalDegreeBoxIndexGeneral κ b))) *
-          MvPolynomial.rename Sum.inr (complementSupportMonomial κ b)) =
-        ∑ bm : Σ m, DiagonalAggregateFiber κ m,
-          MvPolynomial.rename Sum.inl
-              (T (MvPolynomial.basisDegreeOfLE κ bm.1)) *
-            MvPolynomial.rename Sum.inr
-              (complementSupportMonomial κ bm.2.1) := by
-      apply Fintype.sum_equiv
-        (Equiv.sigmaFiberEquiv (diagonalDegreeBoxIndexGeneral κ)).symm
-      intro b
-      rfl
-    _ = ∑ m : {m : σ →₀ ℕ // ∀ i, m i ≤ κ i},
-          ∑ b : DiagonalAggregateFiber κ m,
-            MvPolynomial.rename Sum.inl
-                (T (MvPolynomial.basisDegreeOfLE κ m)) *
-              MvPolynomial.rename Sum.inr
-                (complementSupportMonomial κ b.1) := by
-      rw [Fintype.sum_sigma]
-    _ = _ := by
-      apply Fintype.sum_congr
-      intro m
-      rw [← Finset.mul_sum, ← map_sum,
-        sum_complementSupportMonomial_diagonalAggregateFiber]
+  refine (Fintype.sum_equiv (Equiv.sigmaFiberEquiv (diagonalDegreeBoxIndexGeneral κ)).symm _
+    (fun bm : Σ m, DiagonalAggregateFiber κ m => MvPolynomial.rename Sum.inl
+      (T (MvPolynomial.basisDegreeOfLE κ bm.1)) *
+        MvPolynomial.rename Sum.inr (complementSupportMonomial κ bm.2.1)) fun _ => rfl).trans ?_
+  rw [Fintype.sum_sigma]
+  refine Fintype.sum_congr _ _ fun m => ?_
+  dsimp only
+  rw [← Finset.mul_sum, ← map_sum, sum_complementSupportMonomial_diagonalAggregateFiber]
 
 /-- Borcea--Brändén Lemma 2.5 for an arbitrary finite degree box: the
 multiaffine symbol of the source-polarized operator is the source-block

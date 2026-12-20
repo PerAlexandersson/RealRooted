@@ -59,33 +59,20 @@ private theorem binomialSection_rodrigues (m j : ℕ) :
   rw [coeff_binomialSection _ _ _ hkn, Nat.add_sub_cancel,
     iterate_derivative_X_pow_eq_C_mul, iterate_derivative_one_sub_X_pow]
   simp only [nsmul_eq_mul, map_neg, map_one, map_zero, add_zero, neg_one_mul]
-  have hscale :
-      ((m + j).choose k : ℝ) * m.descFactorial (m + j - k) * m.descFactorial k =
-        ((m + j).factorial : ℝ) * m.choose k * m.choose (m + j - k) := by
-    exact_mod_cast choose_mul_descFactorial (m + j) m k hkn
-  by_cases hkm : k ≤ m
-  · by_cases hmk : m + j - k ≤ m
-    · have hxp : j + (m - (m + j - k)) = k := by lia
-      have hyp : j + (m - k) = m + j - k := by lia
-      rw [show 1 - X = -X + (1 : ℝ[X]) by ring, neg_pow]
-      calc
-        _ = C (((m + j).choose k : ℝ) * m.descFactorial (m + j - k) *
-              m.descFactorial k) * (-1) ^ k *
-            (X ^ (j + (m - (m + j - k))) * (-X + 1) ^ (j + (m - k))) := by
-          simp only [pow_add, map_mul, C_pow, C_neg, C_1, C_eq_natCast]
-          ring
-        _ = _ := by
-          rw [hscale, hxp, hyp]
-          simp only [map_mul, C_eq_natCast]
-          ring
-    · have hz : m.choose (m + j - k) = 0 := Nat.choose_eq_zero_of_lt (by lia)
-      have hd : m.descFactorial (m + j - k) = 0 := by
-        rw [Nat.descFactorial_eq_factorial_mul_choose, hz, mul_zero]
-      simp only [hd, hz, Nat.cast_zero, map_zero, mul_zero, zero_mul]
-  · have hz : m.choose k = 0 := Nat.choose_eq_zero_of_lt (by lia)
-    have hd : m.descFactorial k = 0 := by
-      rw [Nat.descFactorial_eq_factorial_mul_choose, hz, mul_zero]
-    simp only [hd, hz, Nat.cast_zero, mul_zero, map_zero, zero_mul]
+  by_cases h : k ≤ m ∧ m + j - k ≤ m
+  · have hX : (X : ℝ[X]) ^ k = X ^ j * X ^ (m - (m + j - k)) := by
+      rw [← pow_add]; congr 1; lia
+    have hY : (1 - X : ℝ[X]) ^ (m + j - k) = (1 - X) ^ j * (1 - X) ^ (m - k) := by
+      rw [← pow_add]; congr 1; lia
+    have hs : ((m + j).choose k : ℝ[X]) * m.descFactorial (m + j - k) * m.descFactorial k =
+        (m + j).factorial * m.choose k * m.choose (m + j - k) := by
+      exact_mod_cast choose_mul_descFactorial (m + j) m k hkn
+    rw [show -X + 1 = (1 - X : ℝ[X]) by ring, neg_pow (X : ℝ[X]), hX, hY]
+    simp only [map_mul, map_pow, map_neg, map_one, C_eq_natCast]
+    linear_combination (-1) ^ k *
+      (X ^ j * X ^ (m - (m + j - k)) * ((1 - X) ^ j * (1 - X) ^ (m - k))) * hs
+  · rcases (by lia : m < k ∨ m < m + j - k) with h | h <;>
+      simp [Nat.descFactorial_eq_zero_iff_lt.2 h, Nat.choose_eq_zero_of_lt h]
 
 /-- Rodrigues' formula for the real shifted Legendre polynomial. -/
 theorem factorial_mul_shiftedLegendreReal (m : ℕ) :

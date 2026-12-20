@@ -58,17 +58,11 @@ theorem constantTermCubic_repeated_root {α β γ : ℝ} {x r : ℂ} (hx : x.im 
       ‖r‖ < ‖-(α : ℂ) - 2 * r‖ := by
   have he : r ^ 3 + (α : ℂ) * r ^ 2 + (β : ℂ) * r + ((γ : ℂ) - x) = 0 := by
     simpa only [constantTermCubic, eval_add, eval_pow, eval_X, eval_mul, eval_C] using hr
-  have hv : r.im ≠ 0 := by
-    intro hv
-    have hrreal : r = (r.re : ℂ) := by
-      apply Complex.ext
-      · rfl
-      · exact hv
-    rw [hrreal] at he
-    apply hx
+  have hv : r.im ≠ 0 := fun hv => hx (by
     have hi := congrArg Complex.im he
+    rw [show r = (r.re : ℂ) from Complex.ext rfl hv] at hi
     norm_num [← Complex.ofReal_pow] at hi
-    exact hi
+    exact hi)
   have hd : 3 * r ^ 2 + 2 * (α : ℂ) * r + (β : ℂ) = 0 := by
     have hd := hdr
     norm_num [constantTermCubic, derivative_mul, derivative_pow] at hd
@@ -77,19 +71,12 @@ theorem constantTermCubic_repeated_root {α β γ : ℝ} {x r : ℂ} (hx : x.im 
     have hi := congrArg Complex.im hd
     norm_num [Complex.mul_im, Complex.mul_re, pow_two] at hi
     have hf : r.im * (6 * r.re + 2 * α) = 0 := by nlinarith [hi]
-    have := (mul_eq_zero.mp hf).resolve_left hv
-    linarith
+    linarith [(mul_eq_zero.mp hf).resolve_left hv]
   refine ⟨hv, hu, ?_, ?_⟩
-  · rw [IsRoot, constantTermCubic_eq_mul hr hdr]
-    simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C, sub_self, mul_zero]
-  · have hs : Complex.normSq (-(α : ℂ) - 2 * r) - Complex.normSq r = 3 * r.im ^ 2 := by
-      norm_num [Complex.normSq_apply, Complex.mul_re, Complex.mul_im]
-      rw [hu]
-      ring
-    have hn : ‖r‖ ^ 2 < ‖-(α : ℂ) - 2 * r‖ ^ 2 := by
-      rw [Complex.sq_norm, Complex.sq_norm]
-      nlinarith [sq_pos_of_ne_zero hv]
-    nlinarith [norm_nonneg r, norm_nonneg (-(α : ℂ) - 2 * r)]
+  · simp [IsRoot, constantTermCubic_eq_mul hr hdr]
+  · rw [← sq_lt_sq₀ (norm_nonneg _) (norm_nonneg _), Complex.sq_norm, Complex.sq_norm]
+    norm_num [Complex.normSq_apply, Complex.mul_re, Complex.mul_im, hu]
+    nlinarith [sq_pos_of_ne_zero hv]
 
 /-- Every dominant root of a constant-term cubic at a nonreal parameter is
 simple, even when a strictly subdominant root is repeated. -/
