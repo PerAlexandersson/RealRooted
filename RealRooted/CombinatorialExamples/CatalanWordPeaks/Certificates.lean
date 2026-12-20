@@ -157,37 +157,23 @@ theorem roots_of_checkRow {n : ℕ} {centers : Array GridPoint}
         (lower centers i).value < r i ∧ r i < (upper centers i).value) ∧
       (↑(List.ofFn r) : Multiset ℝ) = (polynomial n).roots ∧
       (polynomial n).Splits ∧ (polynomial n).natDegree = rowDegree n := by
-  have ⟨h₁, ho⟩ := Bool.and_eq_true_iff.mp h
-  have ⟨h₂, hv⟩ := Bool.and_eq_true_iff.mp h₁
-  have ⟨h₃, _⟩ := Bool.and_eq_true_iff.mp h₂
-  have ⟨hc, _⟩ := Bool.and_eq_true_iff.mp h₃
-  have hstep (i : Fin (rowDegree n - 1)) :
-      (upper centers i).value ≤ (lower centers (i.val + 1)).value := by
-    exact ((LongCycleDescents.Necklace.Dyadic.less_iff _ _).mp
-      (List.all_eq_true.mp ho i (List.mem_range.mpr i.isLt))).le
-  have hw (i : Fin (rowDegree n)) :
-      (lower centers i).value < (upper centers i).value := by
+  have hne := polynomial_ne_zero_of_checkRow h
+  simp only [checkRow, Bool.and_eq_true, List.all_eq_true, List.mem_range,
+    decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨hc, _⟩, _⟩, hv⟩, ho⟩ := h
+  have hw (i : Fin (rowDegree n)) : (lower centers i).value < (upper centers i).value := by
     simp only [lower, upper, LongCycleDescents.Necklace.Dyadic.value]
-    apply div_lt_div_of_pos_right _ (by positivity)
-    push_cast
-    linarith only
-  have hsep := intervals_separated (fun i ↦ (lower centers i).value)
-    (fun i ↦ (upper centers i).value) (fun i hi ↦ hw ⟨i, hi⟩)
-    (fun i hi ↦ hstep ⟨i, Nat.lt_sub_of_add_lt hi⟩)
-  refine roots_of_intervals (polynomial_ne_zero_of_checkRow h) (natDegree_polynomial_le n)
-    (fun i ↦ (lower centers i).value) (fun i ↦ (upper centers i).value) hw ?_ ?_
-  · exact fun i j hij => hsep i j hij j.isLt
-  · intro i
-    have hb := of_decide_eq_true (Bool.and_eq_true_iff.mp
-      (List.all_eq_true.mp hv i (List.mem_range.mpr i.isLt))).2
-    have hb' : (integerValue n (lower centers i) : ℝ) *
-        (integerValue n (upper centers i) : ℝ) < 0 := by exact_mod_cast hb
-    rw [integerValue_eq hc, integerValue_eq hc] at hb'
-    have hp : 0 < (2 : ℝ) ^ ((centers.getD i LongCycleDescents.Necklace.Dyadic.zero).shift *
-        (rowDegree n + 1)) := by positivity
-    change (_ * (polynomial n).eval _) * (_ * (polynomial n).eval _) < 0 at hb'
-    rw [mul_mul_mul_comm] at hb'
-    exact neg_of_mul_neg_right hb' (mul_pos hp hp).le
+    gcongr; linarith only
+  refine roots_of_intervals hne (natDegree_polynomial_le n)
+    (fun i ↦ (lower centers i).value) (fun i ↦ (upper centers i).value) hw
+    (fun i j hij => intervals_separated (fun i ↦ (lower centers i).value)
+      (fun i ↦ (upper centers i).value) (fun i hi ↦ hw ⟨i, hi⟩)
+      (fun i hi ↦ ((LongCycleDescents.Necklace.Dyadic.less_iff _ _).mp (ho i (by lia))).le)
+      i j hij j.isLt) fun i => ?_
+  have hb : (integerValue n (lower centers i) : ℝ) * (integerValue n (upper centers i) : ℝ) < 0 :=
+    mod_cast (hv i i.isLt).2
+  rw [integerValue_eq hc, integerValue_eq hc, mul_mul_mul_comm] at hb
+  exact neg_of_mul_neg_right hb (by positivity)
 
 /-- Checked rows split with simple negative roots and have their exact expected degree. -/
 theorem polynomial_roots_of_checkRow {n : ℕ} {centers : Array GridPoint}

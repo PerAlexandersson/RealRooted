@@ -534,37 +534,23 @@ theorem orderedBlockRow_splits_two_size_iff {a b c d : ℝ}
       (PowerSeries.C a * PowerSeries.X + PowerSeries.C c * PowerSeries.X ^ 2)
       (PowerSeries.C b * PowerSeries.X + PowerSeries.C d * PowerSeries.X ^ 2)) n).Splits) ↔
       b * c ≤ a * d := by
-  let w := affineBlockWeights
-    (PowerSeries.C a * PowerSeries.X + PowerSeries.C c * PowerSeries.X ^ 2)
-    (PowerSeries.C b * PowerSeries.X + PowerSeries.C d * PowerSeries.X ^ 2)
   let F : PowerSeries ℝ[X] := PowerSeries.invOfUnit
     (1 - PowerSeries.C (C a + C b * X) * PowerSeries.X -
       PowerSeries.C (C c + C d * X) * PowerSeries.X ^ 2) 1
-  have hzero (v w : ℝ) : PowerSeries.constantCoeff
-      (PowerSeries.C v * PowerSeries.X + PowerSeries.C w * PowerSeries.X ^ 2) = 0 := by
-    simp only [map_add, map_mul, map_pow, PowerSeries.constantCoeff_X,
-      zero_pow two_ne_zero, mul_zero, add_zero]
-  have hseries : orderedBlockSeries w = F := by
-    dsimp only [orderedBlockSeries, w, F]
-    rw [blockWeightSeries_affineBlockWeights (hzero a c) (hzero b d)]
+  obtain ⟨h0, h1, hrec⟩ := ordered_coeff_recurrence (C a + C b * X) (C c + C d * X)
+  rw [← ordered_recurrence_splits_iff ha hb hc hd (fun n => PowerSeries.coeff n F) h0 h1 hrec]
+  have hseries : orderedBlockSeries (affineBlockWeights
+      (PowerSeries.C a * PowerSeries.X + PowerSeries.C c * PowerSeries.X ^ 2)
+      (PowerSeries.C b * PowerSeries.X + PowerSeries.C d * PowerSeries.X ^ 2)) = F := by
+    rw [orderedBlockSeries, blockWeightSeries_affineBlockWeights (by simp) (by simp)]
+    dsimp only [F]
     congr 1
     simp only [map_add, map_mul, map_pow, PowerSeries.map_C, PowerSeries.map_X]
     ring
-  obtain ⟨h0, h1, hrec⟩ := ordered_coeff_recurrence (C a + C b * X) (C c + C d * X)
-  have H := ordered_recurrence_splits_iff ha hb hc hd (fun n => PowerSeries.coeff n F)
-    h0 h1 hrec
-  constructor
-  · intro h
-    apply H.mp
-    intro n
-    have hh := (h n).C_mul ((n.factorial : ℝ)⁻¹)
-    change (C ((n.factorial : ℝ)⁻¹) * factorialCoeff (orderedBlockSeries w) n).Splits at hh
-    rw [hseries, factorialCoeff, ← mul_assoc, ← map_mul,
-      inv_mul_cancel₀ (by positivity), map_one, one_mul] at hh
-    exact hh
-  · intro hdet n
-    change (factorialCoeff (orderedBlockSeries w) n).Splits
-    rw [hseries, factorialCoeff]
-    exact (H.mpr hdet n).C_mul (n.factorial : ℝ)
+  refine forall_congr' fun n => ?_
+  rw [orderedBlockRow, hseries, factorialCoeff]
+  refine ⟨fun h => ?_, fun h => h.C_mul _⟩
+  have hh := h.C_mul ((n.factorial : ℝ)⁻¹)
+  rwa [← mul_assoc, ← map_mul, inv_mul_cancel₀ (by positivity), map_one, one_mul] at hh
 
 end RealRooted.ExponentialRows

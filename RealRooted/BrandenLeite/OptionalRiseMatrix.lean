@@ -208,29 +208,12 @@ theorem orderedOptionalRiseCoefficient_eq_sum_sublistsLen
           simp [orderedOptionalRiseCoefficient, strictRiseSelectionWeight]
       | succ j =>
           rw [orderedOptionalRiseCoefficient,
-            List.sublistsLen_succ_cons, List.map_append, List.sum_append,
-            ih]
-          simp only [List.map_map]
+            List.sublistsLen_succ_cons, List.map_append, List.sum_append, ih]
+          congr 1
           by_cases hn : 0 < n
-          · rw [ite_eq_left hn, ih]
-            congr 1
-            change a n *
-                (List.map (fun bs => strictRiseSelectionWeight bs (n - 1))
-                  (List.sublistsLen j as)).sum =
-              (List.map (fun bs => strictRiseSelectionWeight (a :: bs) n)
-                (List.sublistsLen j as)).sum
-            simp_rw [strictRiseSelectionWeight, ite_eq_left hn]
-            rw [List.sum_map_mul_left]
-          · rw [ite_eq_right hn]
-            have hsum : (List.map
-                ((fun bs => strictRiseSelectionWeight bs n) ∘ List.cons a)
-                  (List.sublistsLen j as)).sum = 0 := by
-              change (List.map
-                (fun bs => strictRiseSelectionWeight (a :: bs) n)
-                  (List.sublistsLen j as)).sum = 0
-              simp_rw [strictRiseSelectionWeight, ite_eq_right hn]
-              simp
-            rw [hsum, add_zero]
+          · simp only [hn, ite_true, ih, List.map_map, Function.comp_def,
+              strictRiseSelectionWeight, List.sum_map_mul_left]
+          · simp [hn, strictRiseSelectionWeight, Function.comp_def]
 
 @[simp]
 theorem orderedOptionalRiseCoefficient_pair_one

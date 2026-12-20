@@ -222,36 +222,21 @@ theorem quasiJacobiCompressionCoordinate_sq
     (i : Fin q) :
     quasiJacobiCompressionCoordinate q α β τ x i ^ 2 =
       (quasiJacobiEta q α β τ x i)⁻¹ := by
-  let d := (quasiJacobiPolynomial q α β τ).derivative.eval (x i)
-  let p := (shiftedJacobiMonic (q - 1) α β).eval (x i)
-  let w := Lagrange.quadratureWeight
-    (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i
-  let N := shiftedJacobiInner α β (shiftedJacobiMonic (q - 1) α β)
-    (shiftedJacobiMonic (q - 1) α β)
-  have hw : 0 < w := shiftedJacobi_quadratureWeight_pos_of_roots
-    hq hα hβ x hx hroot i
-  have hp : p ≠ 0 := shiftedJacobiMonic_eval_prev_ne_zero_of_roots
-    hq hα hβ x hx hroot i
+  have key : ∀ d p w N : ℝ, d ≠ 0 → p ≠ 0 → 0 < w → 0 ≤ N → d * w * p = N →
+      (Real.sqrt N / (d * Real.sqrt w)) ^ 2 = (d / p)⁻¹ := by
+    intro d p w N hd hp hw hN hid
+    rw [div_pow, mul_pow, Real.sq_sqrt hN, Real.sq_sqrt hw.le, inv_div, ← hid]
+    field_simp
   have hnodal := nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot
-  have hd : d ≠ 0 := by
-    change (quasiJacobiPolynomial q α β τ).derivative.eval (x i) ≠ 0
-    rw [← hnodal]
-    exact Lagrange.eval_derivative_nodal_ne_zero x hx i
-  have hN : 0 < N := by
-    have hpmono :=
-      (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).isMonicOfDegree
-        (q - 1)
-    have hpos := shiftedJacobiMomentPairingBilinForm_posDef hα hβ
-      (shiftedJacobiMonic (q - 1) α β) hpmono.monic.ne_zero
-    simpa only [N, LinearMap.BilinMap.toQuadraticMap_apply,
-      Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using hpos
-  have hid := shiftedJacobi_derivative_mul_quadratureWeight_mul_eval_prev
-    hq hα hβ x hx hroot i
-  change d * w * p = N at hid
-  change (Real.sqrt N / (d * Real.sqrt w)) ^ 2 = (d / p)⁻¹
-  have hsw : Real.sqrt w ≠ 0 := (Real.sqrt_pos.2 hw).ne'
-  field_simp [hd, hp, hsw]
-  nlinarith [Real.sq_sqrt hN.le, Real.sq_sqrt hw.le]
+  exact key _ _ _ _
+    (by simpa only [hnodal] using Lagrange.eval_derivative_nodal_ne_zero x hx i)
+    (shiftedJacobiMonic_eval_prev_ne_zero_of_roots hq hα hβ x hx hroot i)
+    (shiftedJacobi_quadratureWeight_pos_of_roots hq hα hβ x hx hroot i)
+    (by simpa only [LinearMap.BilinMap.toQuadraticMap_apply,
+        Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using
+        (shiftedJacobiMomentPairingBilinForm_posDef hα hβ).nonneg
+          (shiftedJacobiMonic (q - 1) α β))
+    (shiftedJacobi_derivative_mul_quadratureWeight_mul_eval_prev hq hα hβ x hx hroot i)
 
 theorem shiftedJacobiInner_mul_X_comm (α β : ℝ) (p r : ℝ[X]) :
     shiftedJacobiInner α β p (X * r) =

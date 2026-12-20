@@ -247,37 +247,21 @@ theorem polarTheta_eq_reciprocalShift_derivative_reciprocalShift
   ext k
   rw [coeff_polarTheta, coeff_reciprocalShift, coeff_derivative,
     coeff_reciprocalShift]
-  by_cases hk : k < N
-  · have hk_le : k ≤ N := le_of_lt hk
-    have hk_pred : k ≤ N - 1 := Nat.le_pred_of_lt hk
-    rw [Polynomial.revAt_le hk_pred]
-    have hsum : N - 1 - k + 1 = N - k := by grind
-    have hcast : ((N - 1 - k : ℕ) : ℝ) + 1 = ((N - k : ℕ) : ℝ) := by
-      simpa [Nat.cast_add, Nat.cast_one] using congrArg (fun m : ℕ => (m : ℝ)) hsum
-    rw [hcast, hsum, Polynomial.revAt_le (Nat.sub_le N k), Nat.sub_sub_self hk_le]
-    rw [Nat.cast_sub hk_le]
+  rcases lt_or_ge k N with hk | hk
+  · rw [Polynomial.revAt_le (by lia : k ≤ N - 1), ← Nat.cast_add_one,
+      show N - 1 - k + 1 = N - k by lia, Polynomial.revAt_le (Nat.sub_le N k),
+      Nat.sub_sub_self hk.le, Nat.cast_sub hk.le]
     ring
-  · have hNk : N ≤ k := le_of_not_gt hk
-    have hidx : N < Polynomial.revAt (N - 1) k + 1 := by
-      cases N with
-      | zero =>
-          simp
-      | succ N =>
-          have hNk' : N < k := by grind
-          rw [show N + 1 - 1 = N by simp, Polynomial.revAt_eq_self_of_lt hNk']
-          simp_all
-    have hrhs_coeff :
-        p.coeff (Polynomial.revAt N (Polynomial.revAt (N - 1) k + 1)) = 0 := by
-      rw [Polynomial.revAt_eq_self_of_lt hidx]
-      exact coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hdeg hidx)
-    rw [hrhs_coeff]
-    simp
-    by_cases hkN : k = N
-    · simp_all
-    · have hNklt : N < k := lt_of_le_of_ne hNk (Ne.symm hkN)
-      have hpcoeff : p.coeff k = 0 :=
-        coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hdeg hNklt)
-      simp [hpcoeff]
+  · have h : Polynomial.revAt (N - 1) k = k := by
+      by_cases h : N - 1 < k
+      · exact Polynomial.revAt_eq_self_of_lt h
+      · rw [Polynomial.revAt_le (by lia)]
+        lia
+    rw [h, Polynomial.revAt_eq_self_of_lt (by lia),
+      coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k + 1), zero_mul]
+    rcases hk.eq_or_lt with rfl | hlt
+    · simp
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k), mul_zero]
 
 /-- Reversing an affine multiple at the next ambient degree swaps its coefficients. -/
 theorem reciprocalShift_affine_mul {m : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ m)

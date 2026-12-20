@@ -102,35 +102,24 @@ theorem realDescentPolynomial_prime_pow_splits {p : ℕ} (hp : p.Prime) (e : ℕ
     simp
   have hlong : LongCycleDescents.Structural.descentAlphabetPolynomial (m + 3) (m + 3) =
       necklacePolynomial (m + 3) := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    have hi : Function.Injective (fun q : ℕ => ((q + 1 : ℕ) : ℝ)) := by
-      exact fun a b h => Nat.succ.inj (Nat.cast_injective h)
-    apply (Set.infinite_range_of_injective hi).mono
+    have hi : Function.Injective fun q : ℕ => ((q + 1 : ℕ) : ℝ) := fun a b h => by simpa using h
+    refine Polynomial.eq_of_infinite_eval_eq _ _ ((Set.infinite_range_of_injective hi).mono ?_)
     rintro _ ⟨q, rfl⟩
-    change (LongCycleDescents.Structural.descentAlphabetPolynomial (m + 3) (m + 3)).eval
-      ((q + 1 : ℕ) : ℝ) = (necklacePolynomial (m + 3)).eval ((q + 1 : ℕ) : ℝ)
-    rw [← ha, LongCycleDescents.Structural.descentAlphabetPolynomial_eval_nat _ _ _ (by lia),
-      alphabetPolynomial_eval_nat]
-    rw [← card_allowedCompatible_eq_letters (by lia) (q + 1) (m + 3)]
-    have he := Equiv.subtypeEquivRight (fun u : Compatible (m + 3) (q + 1) =>
-      hasLongCycles_iff_singleton (by lia) u.val.1)
-    exact_mod_cast Nat.card_congr he
-  obtain ⟨Q, hfac, _⟩ := LongCycleDescents.Structural.exists_alphabet_quotient m
-    (show 3 ≤ m + 3 by lia)
+    rw [Set.mem_ofPred_eq, ← ha,
+      LongCycleDescents.Structural.descentAlphabetPolynomial_eval_nat _ _ _ (by lia),
+      alphabetPolynomial_eval_nat, ← card_allowedCompatible_eq_letters (by lia) (q + 1) (m + 3)]
+    exact_mod_cast Nat.card_congr (Equiv.subtypeEquivRight
+      fun u : LongCycleDescents.Necklace.Compatible (m + 3) (q + 1) =>
+        hasLongCycles_iff_singleton (by lia) u.val.1)
+  obtain ⟨Q, hfac, _⟩ :=
+    LongCycleDescents.Structural.exists_alphabet_quotient m (Nat.le_add_left 3 m)
   rw [hlong] at hfac
-  have hQ : Q ≠ 0 := by
-    intro hz
-    have hnz := necklacePolynomial_prime_pow_ne_zero hp e
-    rw [hm, hfac, hz, mul_zero] at hnz
-    exact hnz rfl
-  have hroots : ∀ z : ℂ, aeval z Q = 0 → Complex.normSq z ≤ 1 := by
-    intro z hz
-    apply necklacePolynomial_prime_pow_root_normSq_le hp e z
-    rw [hm, hfac, map_mul, hz, mul_zero]
-  rw [hm]
-  apply realDescentPolynomial_splits_of_brandenE (n := m + 2)
+  have hQ : Q ≠ 0 := fun h0 =>
+    necklacePolynomial_prime_pow_ne_zero hp e (by rw [hm, hfac, h0, mul_zero])
+  refine hm ▸ realDescentPolynomial_splits_of_brandenE (n := m + 2) ?_
   rw [ha, hfac]
-  exact splits_brandenE_alphabetFactor_of_closed_unitDisk hQ hroots
+  exact splits_brandenE_alphabetFactor_of_closed_unitDisk hQ fun z hz =>
+    necklacePolynomial_prime_pow_root_normSq_le hp e z (by rw [hm, hfac, map_mul, hz, mul_zero])
 
 /-- A prime-power cycle length at least three gives a nonzero real-rooted class enumerator. -/
 theorem realDescentPolynomial_isRealRooted_prime_pow {p : ℕ} (hp : p.Prime) (e : ℕ)

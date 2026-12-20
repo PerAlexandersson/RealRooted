@@ -52,28 +52,13 @@ theorem secondDerivativeGammaFamily
     rw [hgamma n, coeff_ambient_gammaTransform] at htop
     grind
   have hstrict (n : ℕ) : StrictInterl (P n) (P (n + 1)) := by
-    rcases Nat.even_or_odd n with ⟨m, rfl⟩ | ⟨m, rfl⟩
-    · rw [hgamma (m + m), hgamma (m + m + 1)]
-      exact
-        (strictInterl_gammaTransform_succ_iff
-          (hdeg (m + m)) (hdeg (m + m + 1))
-          (hG (m + m)) (hG (m + m + 1))
-          (hcoeff (m + m)) (hcoeff (m + m + 1))).2
-            (hpair (m + m))
-    · rw [hgamma (2 * m + 1), hgamma (2 * m + 1 + 1)]
-      have hleft : (G (2 * m + 1)).natDegree ≤ m := by
-        have h := hdeg (2 * m + 1)
-        grind
-      have hright : (G (2 * m + 1 + 1)).natDegree ≤ m + 1 := by
-        have h := hdeg (2 * m + 1 + 1)
-        grind
-      have htwo := strictInterl_gammaTransform_two_step
-        hleft hright (hG (2 * m + 1)) (hG (2 * m + 1 + 1))
-        (hcoeff (2 * m + 1)) (hcoeff (2 * m + 1 + 1))
-        (hpair (2 * m + 1))
-      have hleftPad : (G (2 * m + 1)).natDegree ≤ (2 * m) / 2 := by grind
-      rw [← gammaTransform_pad_one hleftPad] at htwo
-      exact htwo.2
+    rw [hgamma n, hgamma (n + 1)]
+    obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+    · exact (strictInterl_gammaTransform_succ_iff (hdeg _) (hdeg _) (hG _) (hG _)
+        (hcoeff _) (hcoeff _)).2 (hpair _)
+    · rw [gammaTransform_pad_one (d := 2 * m) (by grind [hdeg (2 * m + 1)])]
+      exact (strictInterl_gammaTransform_two_step (n := m) (by grind [hdeg (2 * m + 1)])
+        (by grind [hdeg (2 * m + 1 + 1)]) (hG _) (hG _) (hcoeff _) (hcoeff _) (hpair _)).2
   refine ⟨fun n ↦ (hstrict n).1.2, fun n ↦ (hstrict n).toInterlaces ?_⟩
   rw [hrec.natDegree n, hrec.natDegree (n + 1)]
 

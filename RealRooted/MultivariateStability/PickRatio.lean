@@ -134,43 +134,31 @@ private theorem local_pole (F G : ℝ[X]) (hF : F ≠ 0) (r : ℝ) (hr : F.IsRoo
   exact ⟨h1, by simpa [hA, hF1, h1] using h2⟩
 
 /-- Partial fraction identity for a split polynomial with simple roots. -/
-private lemma pf_identity (F G : ℝ[X]) (hF : F ≠ 0) (hs : F.Splits) (hnd : F.roots.Nodup) :
+private theorem pf_identity (F G : ℝ[X]) (hF : F ≠ 0) (hs : F.Splits) (hnd : F.roots.Nodup) :
     ∃ Q : ℝ[X], G = Q * F + ∑ r ∈ F.roots.toFinset,
       C (G.eval r / (F /ₘ (X - C r)).eval r) * (F /ₘ (X - C r)) := by
   set S := ∑ r ∈ F.roots.toFinset, C (G.eval r / (F /ₘ (X - C r)).eval r) *
     (F /ₘ (X - C r))
-  have hmult : ∀ r ∈ F.roots, F.rootMultiplicity r = 1 := by
-    intro r hr
-    rw [← count_roots]
-    exact Nat.le_antisymm ((Multiset.nodup_iff_count_le_one.mp hnd) r)
-      (Multiset.count_pos.mpr hr)
-  have hDr : ∀ r ∈ F.roots, (F /ₘ (X - C r)).eval r ≠ 0 := by
-    intro r hr
-    simpa [hmult r hr] using eval_divByMonic_pow_rootMultiplicity_ne_zero r hF
-  have hDr' : ∀ r ∈ F.roots, ∀ r' ∈ F.roots, r' ≠ r →
-      (F /ₘ (X - C r)).eval r' = 0 := by
-    intro r hr r' hr' hne
-    have hFe : (X - C r) * (F /ₘ (X - C r)) = F :=
-      mul_divByMonic_eq_iff_isRoot.2 ((mem_roots hF).1 hr)
-    have h0 : F.eval r' = 0 := (mem_roots hF).1 hr'
-    rw [← hFe, eval_mul] at h0
-    simp only [eval_sub, eval_X, eval_C] at h0
-    exact (mul_eq_zero.1 h0).resolve_left (sub_ne_zero.2 hne)
-  have hroot : ∀ r ∈ F.roots, (G - S).IsRoot r := by
-    intro r hr
+  have hFe : ∀ r ∈ F.roots, (X - C r) * (F /ₘ (X - C r)) = F := fun r hr =>
+    mul_divByMonic_eq_iff_isRoot.2 ((mem_roots hF).1 hr)
+  have hDr : ∀ r ∈ F.roots, (F /ₘ (X - C r)).eval r ≠ 0 := fun r hr => by
+    have := eval_divByMonic_pow_rootMultiplicity_ne_zero r hF
+    rwa [← count_roots, Multiset.count_eq_one_of_mem hnd hr, pow_one] at this
+  have hroot : ∀ r ∈ F.roots, (G - S).IsRoot r := fun r hr => by
     simp only [IsRoot, eval_sub, S, eval_finsetSum, eval_mul, eval_C]
     rw [Finset.sum_eq_single r]
     · rw [div_mul_cancel₀ _ (hDr r hr), sub_self]
     · intro r' hr' hne
-      rw [hDr' r' (Multiset.mem_toFinset.1 hr') r hr (Ne.symm hne), mul_zero]
+      have h0 := (mem_roots hF).1 hr
+      rw [← hFe r' (Multiset.mem_toFinset.1 hr'), IsRoot, eval_mul] at h0
+      simp only [eval_sub, eval_X, eval_C] at h0
+      rw [(mul_eq_zero.1 h0).resolve_left (sub_ne_zero.2 hne.symm), mul_zero]
     · exact fun h => absurd (Multiset.mem_toFinset.2 hr) h
-  have hdvd : F ∣ G - S := by
+  obtain ⟨Q, hQ⟩ : F ∣ G - S := by
     by_cases h0 : G - S = 0
     · simp [h0]
-    have hle : F.roots ≤ (G - S).roots :=
-      (Multiset.le_iff_subset hnd).2 fun r hr => (mem_roots h0).2 (hroot r hr)
-    exact hs.dvd_of_roots_le_roots hF hle
-  obtain ⟨Q, hQ⟩ := hdvd
+    exact hs.dvd_of_roots_le_roots hF
+      ((Multiset.le_iff_subset hnd).2 fun r hr => (mem_roots h0).2 (hroot r hr))
   exact ⟨Q, by rw [mul_comm, ← hQ]; ring⟩
 
 private lemma pf_eval {K : Type*} [Field K] [Algebra ℝ K] (F G Q : ℝ[X]) (S : Finset ℝ)
