@@ -237,32 +237,21 @@ private theorem strictInterlSameDegree_upper_pad {p q : ℝ[X]} {n : ℕ}
       s ⟨j, by lia⟩ < r ⟨j, hj⟩ ∧ r ⟨j, hj⟩ < s ⟨j + 1, by lia⟩)
     (hsM : ∀ k, s k < M) (hrM : ∀ k, r k < M) :
     StrictInterlSameDegree p (q * (X - C M)) := by
-  obtain ⟨rp, hrp_mono, hrp_lt, hrp_last, hrp_roots, hrp_surj, hqp_nodup⟩ :=
-    exists_upper_padded_root_enumeration hstrictInterl.1.1 hq_nodup hr_mono hr_roots
-      hr_surj hrM
-  have hqp_ne : q * (X - C M) ≠ 0 := mul_ne_zero hstrictInterl.1.1 (X_sub_C_ne_zero M)
-  have hqp_splits : (q * (X - C M)).Splits :=
-    hstrictInterl.1.2.mul (Splits.X_sub_C M)
-  have hqp_deg : (q * (X - C M)).natDegree = n + 1 := by
-    rw [natDegree_mul hstrictInterl.1.1 (X_sub_C_ne_zero M), natDegree_X_sub_C, hq_deg]
+  obtain ⟨⟨hq0, hqs⟩, ⟨hp0, hps⟩, -⟩ := hstrictInterl
+  obtain ⟨rp, hrp_mono, hrp_lt, hrp_last, -, hrp_surj, hqp_nodup⟩ :=
+    exists_upper_padded_root_enumeration hq0 hq_nodup hr_mono hr_roots hr_surj hrM
+  have hne := X_sub_C_ne_zero M
   refine StrictInterlSameDegree.of_fin_interlacing s rp hs_mono hrp_mono ?_ ?_
-    p (q * (X - C M)) hstrictInterl.2.1.1 hqp_ne hstrictInterl.2.1.2 hqp_splits
-    hp_deg hqp_deg hp_nodup hqp_nodup hs_surj hrp_surj
+    p (q * (X - C M)) hp0 (mul_ne_zero hq0 hne) hps (hqs.mul (Splits.X_sub_C M)) hp_deg
+    (by simp [natDegree_mul hq0 hne, hq_deg]) hp_nodup hqp_nodup hs_surj hrp_surj
   · intro k
     by_cases hkn : (k : ℕ) < n
-    · rw [hrp_lt k hkn]
-      exact (hchain k.val hkn).1
-    · rw [hrp_last k hkn]
-      exact hsM k
+    · rw [hrp_lt k hkn]; exact (hchain k.val hkn).1
+    · rw [hrp_last k hkn]; exact hsM k
   · intro i j hij
-    have hin : (i : ℕ) < n := by
-      have := j.isLt
-      have := Fin.lt_def.mp hij
-      lia
+    have hin : (i : ℕ) < n := by have := j.isLt; have := Fin.lt_def.mp hij; lia
     rw [hrp_lt i hin]
-    calc
-      r ⟨i, hin⟩ < s ⟨(i : ℕ) + 1, by lia⟩ := (hchain i.val hin).2
-      _ ≤ s j := hs_mono.monotone (by simpa [Fin.le_def] using Fin.lt_def.mp hij)
+    exact (hchain i.val hin).2.trans_le (hs_mono.monotone (by simpa [Fin.le_def] using hij))
 
 /-- Padding below all roots turns a degree-one interlacing into a same-degree one. -/
 private theorem strictInterlSameDegree_lower_pad {p q : ℝ[X]} {n : ℕ}

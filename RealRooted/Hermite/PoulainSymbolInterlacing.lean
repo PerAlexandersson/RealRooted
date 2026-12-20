@@ -161,31 +161,19 @@ theorem strictInterl_applyAsDifferentialOperator_of_coeff_zero_pos
   have hplc := leadingCoeff_applyAsDifferentialOperator hp0.ne' ht.1
   have hqlc := leadingCoeff_applyAsDifferentialOperator hq0.ne' ht.1
   have hlc : t.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr ht.1
-  have hpne : applyAsDifferentialOperator p t ≠ 0 := by
-    apply leadingCoeff_ne_zero.mp
-    rw [hplc]
-    exact mul_ne_zero hp0.ne' hlc
-  have hstable : IsUpperHalfPlaneStablePencil (applyAsDifferentialOperator p t)
-      (applyAsDifferentialOperator q t) := by
-    rcases eq_zero_pair_or_stablePencil_applyAsDifferentialOperator
-      (isUpperHalfPlaneStablePencil_of_strictInterl hq hp hpq) ht.2 with hz | hs
-    · exact (hpne hz.1).elim
-    · exact hs
+  have hstable := (eq_zero_pair_or_stablePencil_applyAsDifferentialOperator
+    (isUpperHalfPlaneStablePencil_of_strictInterl hq hp hpq) ht.2).resolve_left
+    fun hz => leadingCoeff_ne_zero.mp (hplc ▸ mul_ne_zero hp0.ne' hlc) hz.1
   refine ⟨?_, hpdeg, hqdeg⟩
   rcases lt_or_gt_of_ne hlc with hneg | hpos
-  · have hpneg : HasPosLeadingCoeff (-applyAsDifferentialOperator p t) := by
-      simp only [HasPosLeadingCoeff, leadingCoeff_neg, hplc]
-      exact neg_pos.mpr (mul_neg_of_pos_of_neg hp0 hneg)
-    have hqneg : HasPosLeadingCoeff (-applyAsDifferentialOperator q t) := by
-      simp only [HasPosLeadingCoeff, leadingCoeff_neg, hqlc]
-      exact neg_pos.mpr (mul_neg_of_pos_of_neg hq0 hneg)
-    have hstrict := strictInterl_of_stablePencil_of_sameDegree hpneg hqneg
+  · have hstrict := strictInterl_of_stablePencil_of_sameDegree
+      (by simpa [HasPosLeadingCoeff, hplc] using mul_neg_of_pos_of_neg hp0 hneg)
+      (by simpa [HasPosLeadingCoeff, hqlc] using mul_neg_of_pos_of_neg hq0 hneg)
       hstable.neg_neg (by simp only [natDegree_neg]; exact hpdeg.trans hqdeg.symm)
-    simpa using (hstrict.C_mul_left (a := -1) (by norm_num)).C_mul_right
-      (a := -1) (by norm_num)
+    simpa using (hstrict.C_mul_left (a := -1) (by norm_num)).C_mul_right (a := -1) (by norm_num)
   · exact strictInterl_of_stablePencil_of_sameDegree
-      (by change 0 < _; rw [hplc]; exact mul_pos hp0 hpos)
-      (by change 0 < _; rw [hqlc]; exact mul_pos hq0 hpos)
+      (by simpa [HasPosLeadingCoeff, hplc] using mul_pos hp0 hpos)
+      (by simpa [HasPosLeadingCoeff, hqlc] using mul_pos hq0 hpos)
       hstable (hpdeg.trans hqdeg.symm)
 
 /-- The images of positive-coefficient interlacing symbols have the degree

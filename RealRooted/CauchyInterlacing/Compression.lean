@@ -49,30 +49,18 @@ theorem sortedEigenvalues_compression_interlace
       change inner 𝕜 x ((Qᴴ.toEuclideanLin ∘ₗ Q.toEuclideanLin) y) = inner 𝕜 x y
       rw [← toLpLin_mul_same, hQ, toLpLin_one, LinearMap.id_apply]
   have hform : ∀ x, inner 𝕜 ((Qᴴ * A * Q).toEuclideanLin x) x =
-      inner 𝕜 (A.toEuclideanLin (E x)) (E x) := by
-    intro x
+      inner 𝕜 (A.toEuclideanLin (E x)) (E x) := fun x => by
     rw [toLpLin_mul_same, toLpLin_mul_same, LinearMap.comp_apply, LinearMap.comp_apply,
-      toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_left]
-    rfl
+      toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_left]; rfl
   have hT := isSymmetric_toEuclideanLin_iff.mpr hA
   have hS := isSymmetric_toEuclideanLin_iff.mpr (isHermitian_conjTranspose_mul_mul Q hA)
-  let j := finCongr (Fintype.card_fin d).symm k
-  have hcard : Fintype.card (Fin d) ≤ Fintype.card (Fin N) := by simpa using hdN
-  have hu : Fin.castLE hcard j =
-      finCongr (Fintype.card_fin N).symm (Fin.castLE hdN k) := by
-    ext
-    rfl
-  have hl : Fin.cast (Nat.add_sub_of_le hcard)
-      (j.addNat (Fintype.card (Fin N) - Fintype.card (Fin d))) =
-      finCongr (Fintype.card_fin N).symm ⟨k.1 + (N - d), by lia⟩ := by
-    ext
-    simp [j]
+  simp only [sortedEigenvalues, IsHermitian.eigenvalues₀]
   constructor
-  · simpa only [sortedEigenvalues, IsHermitian.eigenvalues₀, hl] using
-      hT.eigenvalues_le_eigenvalues_of_isometry' hS finrank_euclideanSpace
-        finrank_euclideanSpace E hform hcard j
-  · simpa only [sortedEigenvalues, IsHermitian.eigenvalues₀, hu] using
-      hT.eigenvalues_le_eigenvalues_of_isometry hS finrank_euclideanSpace
-        finrank_euclideanSpace E hform hcard j
+  · convert hT.eigenvalues_le_eigenvalues_of_isometry' hS finrank_euclideanSpace
+      finrank_euclideanSpace E hform (by simpa using hdN) _ using 3
+    ext; simp
+  · convert hT.eigenvalues_le_eigenvalues_of_isometry hS finrank_euclideanSpace
+      finrank_euclideanSpace E hform (by simpa using hdN) _ using 3
+    ext; simp
 
 end RealRooted

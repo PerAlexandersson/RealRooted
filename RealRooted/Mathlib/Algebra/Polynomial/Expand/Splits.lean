@@ -62,38 +62,26 @@ theorem splits_and_forall_roots_nonneg_of_splits_expand_two (p : ℝ[X])
     p.Splits ∧ ∀ r ∈ p.roots, 0 ≤ r := by
   by_cases hp0 : p = 0
   · simp [hp0]
-  constructor
-  · apply splits_of_all_roots_real
+  have key : ∀ z : ℂ, (p.map Complex.ofRealHom).IsRoot z → ∃ t : ℝ, z = (t : ℂ) ^ 2 := by
     intro z hz
     obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq z (by norm_num : 0 < 2)
     have hwroot : ((expand ℝ 2 p).map Complex.ofRealHom).IsRoot w := by
-      rw [IsRoot, map_expand, expand_eq_comp_X_pow, eval_comp, eval_pow,
-        eval_X, hw]
+      rw [IsRoot.def, map_expand, expand_eq_comp_X_pow, eval_comp, eval_pow, eval_X, hw]
       exact hz
     obtain ⟨t, ht⟩ := h.mem_range_of_isRoot
       ((expand_ne_zero (by norm_num : 0 < 2)).mpr hp0) hwroot
-    rw [← hw, ← ht]
-    change ((t : ℂ) ^ 2).im = 0
+    exact ⟨t, by rw [← hw, ← ht]; rfl⟩
+  refine ⟨splits_of_all_roots_real fun z hz => ?_, fun r hr => ?_⟩
+  · obtain ⟨t, rfl⟩ := key z hz
     rw [← Complex.ofReal_pow]
     exact Complex.ofReal_im _
-  · intro r hr
-    have hr0 : p.eval r = 0 := (mem_roots hp0).mp hr
-    obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq (r : ℂ) (by norm_num : 0 < 2)
-    have hrc : (p.map Complex.ofRealHom).eval (r : ℂ) = 0 := by
-      change (p.map Complex.ofRealHom).eval (Complex.ofRealHom r) = 0
-      rw [eval_map, eval₂_hom]
-      exact congrArg Complex.ofRealHom hr0
-    have hwroot : ((expand ℝ 2 p).map Complex.ofRealHom).IsRoot w := by
-      rw [IsRoot, map_expand, expand_eq_comp_X_pow, eval_comp, eval_pow,
-        eval_X, hw]
-      exact hrc
-    obtain ⟨t, ht⟩ := h.mem_range_of_isRoot
-      ((expand_ne_zero (by norm_num : 0 < 2)).mpr hp0) hwroot
-    have hrt : r = t ^ 2 := by
-      apply Complex.ofReal_injective
-      rw [← hw, ← ht]
-      norm_num
-    rw [hrt]
+  · obtain ⟨t, ht⟩ := key r (by
+      rw [IsRoot.def, eval_map]
+      change eval₂ _ (Complex.ofRealHom r) p = 0
+      rw [eval₂_hom]
+      exact congrArg _ ((mem_roots hp0).mp hr))
+    rw [← Complex.ofReal_pow] at ht
+    rw [Complex.ofReal_injective ht]
     positivity
 
 /-- If `X` times the squaring expansion of a real polynomial splits, then the

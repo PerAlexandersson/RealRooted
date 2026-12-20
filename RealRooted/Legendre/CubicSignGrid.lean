@@ -173,28 +173,15 @@ theorem splits_nodup_of_sign_at_legendre_extrema (k : ℕ) {q : ℝ[X]}
     · rw [hr0, hq0, shiftedLegendreReal_eval_zero, one_mul]
       norm_num
     · refine Fin.lastCases ?_ (fun j => ?_) j
-      · change 0 < q.eval (r (Fin.last (k + 2))) *
-          (shiftedLegendreReal (k + 2)).eval (r (Fin.last (k + 2)))
-        rw [hr1, hq1, shiftedLegendreReal_eval_one, ← sq]
+      · rw [Fin.succ_last, hr1, hq1, shiftedLegendreReal_eval_one, ← sq]
         exact sq_pos_of_ne_zero (by positivity)
-      · change 0 < q.eval (r j.succ.castSucc) *
-          (shiftedLegendreReal (k + 2)).eval (r j.succ.castSucc)
-        exact hcritical _ (hrcritical j)
+      · exact hcritical _ (hrcritical j)
   have hsignq (i : Fin (k + 2)) : q.eval (r i.castSucc) * q.eval (r i.succ) < 0 := by
-    have hmul := mul_pos (hpos i.castSucc) (hpos i.succ)
-    have heq : (q.eval (r i.castSucc) * (shiftedLegendreReal (k + 2)).eval (r i.castSucc)) *
-        (q.eval (r i.succ) * (shiftedLegendreReal (k + 2)).eval (r i.succ)) =
-      (q.eval (r i.castSucc) * q.eval (r i.succ)) *
-        ((shiftedLegendreReal (k + 2)).eval (r i.castSucc) *
-          (shiftedLegendreReal (k + 2)).eval (r i.succ)) := by ring
-    rw [heq] at hmul
-    rcases mul_pos_iff.mp hmul with h | h
-    · exact (not_lt_of_ge (hsign i).le h.2).elim
-    · exact h.1
-  have hqne : q ≠ 0 := by
-    intro hq
-    simp [hq] at hq0
-  have h := Polynomial.splits_nodup_roots_of_strict_sign_changes hqne hqdeg r hrmono hsignq
-  simpa only [hr0, hr1] using h
+    by_contra hge
+    nlinarith [mul_pos (hpos i.castSucc) (hpos i.succ),
+      mul_nonneg (not_lt.mp hge) (neg_nonneg.mpr (hsign i).le)]
+  have hqne : q ≠ 0 := by rintro rfl; simp at hq0
+  simpa only [hr0, hr1] using
+    Polynomial.splits_nodup_roots_of_strict_sign_changes hqne hqdeg r hrmono hsignq
 
 end RealRooted.LegendrePerturbation

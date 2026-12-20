@@ -291,36 +291,24 @@ private theorem signed_linear_moment {n : ℕ} (hn : 150 ≤ n) (s₀ : ℝ) :
       IntegrableOn (fun s => (s - s₀) * rayWeight m s) (Ioi 0) ∧
         (∫ s in Ioi (0 : ℝ), (s - s₀) * rayWeight m s) = mass m * (moment m 1 - s₀) := by
     have hmR : (150 : ℝ) ≤ m := by exact_mod_cast hm
-    have hm0 : 0 < m := by lia
     have h0 : IntegrableOn (rayWeight m) (Ioi 0) := by
       simpa using integrableOn_moment (n := m) (j := 0) (by norm_num; linarith)
     have h1 : IntegrableOn (fun s => s * rayWeight m s) (Ioi 0) := by
       simpa using integrableOn_moment (n := m) (j := 1) (by norm_num; linarith)
-    have heq (s : ℝ) : (s - s₀) * rayWeight m s = s * rayWeight m s - s₀ * rayWeight m s := by ring
-    constructor
-    · exact IntegrableOn.congr_fun (h1.sub (h0.const_mul s₀))
-        (fun s _ => (heq s).symm) measurableSet_Ioi
-    · have hraw1 : (∫ s in Ioi (0 : ℝ), s * rayWeight m s) = rawMoment m 1 := by
-        simp only [rawMoment, pow_one]
-      rw [setIntegral_congr_fun measurableSet_Ioi (fun s _ => heq s),
-        integral_sub h1 (h0.const_mul s₀), integral_const_mul, hraw1, ← mass]
-      unfold moment
-      field_simp [(mass_pos hm0).ne']
+    simp only [sub_mul]
+    refine ⟨h1.sub (h0.const_mul s₀), ?_⟩
+    rw [integral_sub h1 (h0.const_mul s₀), integral_const_mul, ← mass]
+    simp only [moment, rawMoment, pow_one]
+    field_simp [(mass_pos (by lia : 0 < m)).ne']
   obtain ⟨h0, h0i⟩ := hraw n hn
   obtain ⟨h1, h1i⟩ := hraw (n + 1) (by lia)
-  have heq (s : ℝ) : (s - s₀) * signedWeight n s =
-      tiltAverage n * ((s - s₀) * rayWeight n s) - (s - s₀) * rayWeight (n + 1) s := by
-    unfold signedWeight
-    ring
-  constructor
-  · exact IntegrableOn.congr_fun ((h0.const_mul (tiltAverage n)).sub h1)
-      (fun s _ => (heq s).symm) measurableSet_Ioi
-  · rw [setIntegral_congr_fun measurableSet_Ioi (fun s _ => heq s),
-      integral_sub (h0.const_mul (tiltAverage n)) h1, integral_const_mul, h0i, h1i,
-      mass_succ (by lia : 0 < n)]
-    change tiltAverage n * (mass n * (moment n 1 - s₀)) -
-      tiltAverage n * mass n * (moment (n + 1) 1 - s₀) = _
-    ring
+  have heq : (fun s => (s - s₀) * signedWeight n s) =
+      fun s => tiltAverage n * ((s - s₀) * rayWeight n s) - (s - s₀) * rayWeight (n + 1) s := by
+    ext s; unfold signedWeight; ring
+  have hms : mass (n + 1) = tiltAverage n * mass n := mass_succ (by lia)
+  rw [heq]; refine ⟨(h0.const_mul _).sub h1, ?_⟩
+  rw [integral_sub (h0.const_mul _) h1, integral_const_mul, h0i, h1i, hms]
+  ring
 
 private theorem sign_center {n : ℕ} (hn : 150 ≤ n) {s : ℝ} (hs : 0 ≤ s) :
     0 ≤ (s - ((tiltAverage n)⁻¹ - 1)) * signedWeight n s := by

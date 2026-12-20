@@ -124,37 +124,25 @@ private theorem simple_nonpositive_from_windows {d : ℕ} {p : ℝ[X]} (hp : p �
     (degree : p.natDegree ≤ d ∨
       (p.natDegree ≤ d + 1 ∧ ∃ x, x ≤ 0 ∧ (∀ i, x ≤ a i) ∧ p.eval x = 0)) :
     p.Splits ∧ p.roots.Nodup ∧ ∀ x ∈ p.roots, x ≤ 0 := by
-  classical
   have bracket (i : Fin d) : ∃ x, a i < x ∧ x ≤ b i ∧ p.eval x = 0 := by
-    by_cases z : p.eval (b i) = 0
-    · exact ⟨b i,lt i,le_rfl,z⟩
-    · obtain ⟨x, ⟨h, l⟩, e⟩ := exists_isRoot_Ioo_of_eval_mul_neg (lt i)
-        (lt_of_le_of_ne (flip i) (mul_ne_zero (leftNZ i) z))
-      exact ⟨x,h,l.le,e⟩
+    rcases eq_or_ne (p.eval (b i)) 0 with z | z
+    · exact ⟨b i, lt i, le_rfl, z⟩
+    · exact (exists_isRoot_Ioo_of_eval_mul_neg (lt i)
+        (lt_of_le_of_ne (flip i) (mul_ne_zero (leftNZ i) z))).imp fun x ⟨⟨h, l⟩, e⟩ => ⟨h, l.le, e⟩
   choose r located using bracket
   have sorted : StrictMono r := fun i j lt ↦
     ((located i).2.1.trans (sep i j lt)).trans_lt (located j).1
   let s := (univ : Finset (Fin d)).map ⟨r, sorted.injective⟩
   have size : s.card = d := by simp [s]
-  have members {x} (h : x ∈ s) : ∃ i, r i = x := by
-    obtain ⟨i,_,hi⟩ := mem_map.mp h
-    exact ⟨i,hi⟩
-  have roots (x) (hx : x ∈ s) : p.eval x = 0 := by
-    obtain ⟨i,rfl⟩ := members hx
-    exact (located i).2.2
-  have nonpos (x) (hx : x ∈ s) : x ≤ 0 := by
-    obtain ⟨i,rfl⟩ := members hx
-    exact (located i).2.1.trans (right i)
+  have roots : ∀ x ∈ s, p.eval x = 0 := by simpa [s] using fun i : Fin d => (located i).2.2
+  have nonpos : ∀ x ∈ s, x ≤ 0 := by
+    simpa [s] using fun i : Fin d => (located i).2.1.trans (right i)
   rcases degree with cap | ⟨cap, x, xn, outer, ex⟩
   · exact simple_nonpositive_of_witnesses hp s (cap.trans_eq size.symm) roots nonpos
   · have newPoint : x ∉ s := by
-      intro h
-      obtain ⟨i,eq⟩ := members h
-      exact (not_lt_of_ge (outer i)) (eq ▸ (located i).1)
-    apply simple_nonpositive_of_witnesses hp (insert x s)
-    · simpa [newPoint, size] using cap
-    · exact (forall_mem_insert _ _ _).mpr ⟨ex, roots⟩
-    · exact (forall_mem_insert _ _ _).mpr ⟨xn, nonpos⟩
+      simpa [s] using fun (i : Fin d) (h : r i = x) => not_lt_of_ge (outer i) (h ▸ (located i).1)
+    exact simple_nonpositive_of_witnesses hp (insert x s) (by simpa [newPoint, size] using cap)
+      ((forall_mem_insert _ _ _).mpr ⟨ex, roots⟩) ((forall_mem_insert _ _ _).mpr ⟨xn, nonpos⟩)
 
 /-- A zero highest coefficient lowers the degree; a positive one supplies the far-left root. -/
 private theorem simple_nonpositive_from_leading_window {d : ℕ} {p : ℝ[X]} (a b : Fin d → ℝ)

@@ -296,44 +296,32 @@ theorem narayanaDifference_modified_hasNonnegCoeffs {n : ℕ} (hn : 1 ≤ n) :
 
 /-- One top-coefficient calculation gives the degree and leading sign for the shifted pencil,
 including the zero-slope boundary. -/
-private lemma shifted_affine_degree_pos {m : ℕ} {lam mu : ℝ}
+private theorem shifted_affine_degree_pos {m : ℕ} {lam mu : ℝ}
     (hm : 1 ≤ m) (hlam : 0 ≤ lam) :
     let F := (C lam * X + C mu) * modifiedNarayanaPolynomial (m - 1) +
       narayanaDifference modifiedNarayanaPolynomial m
     F.natDegree = m ∧ HasPosLeadingCoeff F := by
-  let F := (C lam * X + C mu) * modifiedNarayanaPolynomial (m - 1) +
-    narayanaDifference modifiedNarayanaPolynomial m
-  have hF : F = (C lam * X + C (mu - 1)) * modifiedNarayanaPolynomial (m - 1) +
-      modifiedNarayanaPolynomial m := by
-    simp only [F, narayanaDifference, map_sub, map_one]
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by lia⟩
+  intro F
+  have hF : F = (C lam * X + C (mu - 1)) * modifiedNarayanaPolynomial n +
+      modifiedNarayanaPolynomial (n + 1) := by
+    simp only [F, narayanaDifference, Nat.add_sub_cancel, map_sub, map_one]
     ring
-  have hprod : ((C lam * X + C (mu - 1)) *
-      modifiedNarayanaPolynomial (m - 1)).natDegree ≤ m := by
-    calc
-      _ ≤ 1 + (m - 1) := (natDegree_mul_le).trans
-        (Nat.add_le_add natDegree_linear_le
-          (by rw [modifiedNarayanaPolynomial_natDegree]))
-      _ = m := by lia
-  have hle : F.natDegree ≤ m := by
-    rw [hF]
-    exact (natDegree_add_le ..).trans
-      (max_le hprod (by rw [modifiedNarayanaPolynomial_natDegree]))
-  have htop (n : ℕ) : (modifiedNarayanaPolynomial n).coeff n = 1 := by
+  have htop (k : ℕ) : (modifiedNarayanaPolynomial k).coeff k = 1 := by
     simpa only [modifiedNarayanaPolynomial_natDegree, modifiedNarayanaPolynomial_leadingCoeff]
-      using (coeff_natDegree (p := modifiedNarayanaPolynomial n))
-  have habove : (modifiedNarayanaPolynomial (m - 1)).coeff m = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by rw [modifiedNarayanaPolynomial_natDegree]; lia)
-  have hXtop : (X * modifiedNarayanaPolynomial (m - 1)).coeff m = 1 := by
-    rw [show m = (m - 1) + 1 by lia, coeff_X_mul, Nat.add_sub_cancel, htop]
-  have hcoeff : F.coeff m = lam + 1 := by
-    rw [hF, add_mul, mul_assoc, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul,
-      hXtop, habove, htop]
+      using (coeff_natDegree (p := modifiedNarayanaPolynomial k))
+  have hle : F.natDegree ≤ n + 1 := by
+    rw [hF]
+    exact natDegree_add_le_of_degree_le ((natDegree_mul_le_of_le natDegree_linear_le
+      (modifiedNarayanaPolynomial_natDegree n).le).trans (by lia))
+      (modifiedNarayanaPolynomial_natDegree _).le
+  have hcoeff : F.coeff (n + 1) = lam + 1 := by
+    rw [hF, add_mul, mul_assoc, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul, coeff_X_mul,
+      htop, htop, coeff_eq_zero_of_natDegree_lt
+        (by rw [modifiedNarayanaPolynomial_natDegree]; lia)]
     ring
-  have hpos : 0 < F.coeff m := by rw [hcoeff]; positivity
-  have hdegree := natDegree_eq_of_le_of_coeff_ne_zero hle hpos.ne'
-  refine ⟨hdegree, ?_⟩
-  change 0 < F.leadingCoeff
-  rwa [leadingCoeff, hdegree]
+  have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [hcoeff]; positivity)
+  exact ⟨hdeg, by change 0 < F.leadingCoeff; rw [leadingCoeff, hdeg, hcoeff]; positivity⟩
 
 /-- The named difference `Q_n = P_n - P_{n-1}` has degree `n` for the
 concrete modified Narayana family. -/

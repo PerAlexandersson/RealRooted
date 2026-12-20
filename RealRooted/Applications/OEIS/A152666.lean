@@ -143,40 +143,28 @@ private lemma evenPolynomial_succ (a : ℕ) :
 theorem splits_of_recurrence {P : ℕ → ℝ[X]} (hzero : P 0 = 1) (hone : P 1 = X)
     (hrec : ∀ n : ℕ, P (n + 2) = nextRow n (P (n + 1)) (P n)) (n : ℕ) : (P n).Splits := by
   have h1 : P 1 = oddPolynomial 0 := by
-    ext k
-    rcases k with _ | k
+    ext (_ | k)
     · rw [hone, coeff_zero_oddPolynomial, coeff_X_zero]
     · rw [hone, coeff_succ_oddPolynomial]
-      rcases k with _ | k
-      · simp
-      · simp [coeff_X]
+      rcases k with _ | k <;> simp [coeff_X]
   have h2 : P 2 = evenPolynomial 0 := by
-    ext k
-    rcases k with _ | k
+    ext (_ | k)
     · rw [hrec 0, hone, hzero, coeff_zero_evenPolynomial]
       simp [nextRow, mul_coeff_zero]
     · rw [hrec 0, hone, hzero, coeff_succ_nextRow, coeff_succ_evenPolynomial]
-      rcases k with _ | k
-      · norm_num [coeff_one, coeff_X]
-      · simp [coeff_one, coeff_X]
+      rcases k with _ | k <;> norm_num [coeff_one, coeff_X]
   have hmodel (a : ℕ) :
       P (2 * a + 1) = oddPolynomial a ∧ P (2 * a + 2) = evenPolynomial a := by
     induction a with
     | zero => exact ⟨h1, h2⟩
     | succ a ih =>
-        have hodd : P (2 * (a + 1) + 1) = oddPolynomial (a + 1) := by
-          rw [oddPolynomial_succ, ← ih.1, ← ih.2]
-          exact hrec (2 * a + 1)
-        refine ⟨hodd, ?_⟩
-        rw [evenPolynomial_succ, ← ih.2, ← hodd]
-        exact hrec (2 * a + 2)
+      have hodd : P (2 * (a + 1) + 1) = oddPolynomial (a + 1) := by
+        rw [oddPolynomial_succ, ← ih.1, ← ih.2]; exact hrec (2 * a + 1)
+      exact ⟨hodd, by rw [evenPolynomial_succ, ← ih.2, ← hodd]; exact hrec (2 * a + 2)⟩
   rcases n.even_or_odd' with ⟨a, rfl | rfl⟩
   · rcases a with _ | a
-    · rw [Nat.mul_zero, hzero]
-      exact Splits.one
-    · rw [show 2 * (a + 1) = 2 * a + 2 by lia, (hmodel a).2]
-      exact evenPolynomial_splits a
-  · rw [(hmodel a).1]
-    exact oddPolynomial_splits a
+    · simp [hzero]
+    · exact (hmodel a).2 ▸ evenPolynomial_splits a
+  · exact (hmodel a).1 ▸ oddPolynomial_splits a
 
 end RealRooted.Applications.OEIS.A152666
