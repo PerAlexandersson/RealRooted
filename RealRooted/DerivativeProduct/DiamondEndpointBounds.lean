@@ -61,39 +61,27 @@ private theorem betaProduct_self_eval_derivative_strict {β e ε : ℝ} (hβ : 0
     (betaProduct β u u).natDegree * (betaProduct β u u).eval e <
       ε * (betaProduct β u u).derivative.eval e := by
   let q := betaProduct β u u
-  have hu : u ≠ 0 := ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hd)
-  have hloc := isRealRootedIn_betaProduct_self_of_splits hβ hu hs
+  have hloc := isRealRootedIn_betaProduct_self_of_splits hβ
+    (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hd)) hs
   have hε : ε ^ 2 = 1 := by rcases he with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> norm_num
   have hdist (r : ℝ) (hr : r ∈ q.roots) : 0 < ε * (e - r) ∧ ε * (e - r) ≤ 1 := by
     have hrr := hloc.mem_of_mem_roots hr
-    have hne : r ≠ e := by
-      intro h
-      subst r
-      exact hv.ne' ((mem_roots hloc.ne_zero).mp hr)
+    have hne : r ≠ e := fun h ↦ hv.ne' ((mem_roots hloc.ne_zero).mp (h ▸ hr))
     rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · have hlt : r < 0 := lt_of_le_of_ne hrr.2 hne
-      simp only [one_mul, zero_sub]
-      constructor <;> linarith [hrr.1, hlt]
-    · have hlt : (-1 : ℝ) < r := lt_of_le_of_ne hrr.1 (Ne.symm hne)
-      simp only [neg_mul, one_mul]
-      constructor <;> linarith [hlt, hrr.2]
+    · constructor <;> linarith [lt_of_le_of_ne hrr.2 hne, hrr.1]
+    · constructor <;> linarith [lt_of_le_of_ne hrr.1 (Ne.symm hne), hrr.2]
   have hterm (r : ℝ) (hr : r ∈ q.roots) : 1 ≤ 1 / (ε * (e - r)) :=
     (one_le_div (hdist r hr).1).mpr (hdist r hr).2
   obtain ⟨r, hr, hro⟩ := betaProduct_self_exists_root_ne_opposite hβ he hd hs
-  have hstrict : 1 < 1 / (ε * (e - r)) := by
-    apply (one_lt_div (hdist r hr).1).mpr
-    apply lt_of_le_of_ne (hdist r hr).2
-    intro h
-    apply hro
-    rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> linarith
+  have hstrict : 1 < 1 / (ε * (e - r)) :=
+    (one_lt_div (hdist r hr).1).mpr (lt_of_le_of_ne (hdist r hr).2 fun h ↦ hro (by
+      rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> linarith))
   have hsum : (q.natDegree : ℝ) < (q.roots.map fun r ↦ 1 / (ε * (e - r))).sum := by
     have h := Multiset.sum_lt_sum (s := q.roots) hterm ⟨r, hr, hstrict⟩
     rw [show q.natDegree = q.roots.card from hs.natDegree_eq_card_roots]
     simpa only [Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul, mul_one] using h
-  have heq (r : ℝ) : 1 / (ε * (e - r)) = ε * (1 / (e - r)) := by
-    have hinv : ε⁻¹ = ε := inv_eq_of_mul_eq_one_right (by nlinarith only [hε])
-    simp only [one_div, mul_inv, hinv]
-  simp_rw [heq] at hsum
+  have hinv : ε⁻¹ = ε := inv_eq_of_mul_eq_one_right (by nlinarith only [hε])
+  simp_rw [one_div, mul_inv, hinv, ← one_div] at hsum
   rw [Multiset.sum_map_mul_left] at hsum
   rw [hs.eval_derivative_eq_eval_mul_sum hv.ne']
   nlinarith [mul_lt_mul_of_pos_right hsum hv]

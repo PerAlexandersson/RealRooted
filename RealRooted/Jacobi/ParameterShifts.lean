@@ -404,38 +404,25 @@ theorem _root_.RealRooted.JacobiCoefficientPolynomial.exists_rowScalar_diagonalO
       ∃ r : ℕ, b = a + r := by
   constructor
   · rintro ⟨p, c, hp0, _, h⟩
-    have hc : ∀ n, c n = (p.eval 0)⁻¹ := by
-      intro n
+    have hc (n : ℕ) : c n = (p.eval 0)⁻¹ := by
       have hcoeff := congrArg (fun q : ℝ[X] ↦ q.coeff 0) (h n)
       simp only [jacobiCoefficientPolynomial_coeff_zero, coeff_C_mul,
         coeff_diagonalOperator, Nat.cast_zero, mul_one] at hcoeff
-      apply (mul_right_cancel₀ hp0)
-      rw [inv_mul_cancel₀ hp0]
-      simpa only [mul_comm] using hcoeff.symm
-    have hnormalized : ∀ n, jacobiCoefficientPolynomial n a b =
-        diagonalOperator
-          (fun k ↦ (C (p.eval 0)⁻¹ * p).eval (k : ℝ))
-          (jacobiCoefficientPolynomial n b b) := by
-      intro n
-      rw [h n, hc n]
-      ext k
-      simp only [coeff_C_mul, coeff_diagonalOperator, eval_mul, eval_C]
-      ring
-    exact (exists_diagonalOperator_jacobiCoefficientPolynomial_iff ha hb).mp
-      ⟨C (p.eval 0)⁻¹ * p, hnormalized⟩
+      exact eq_inv_of_mul_eq_one_left hcoeff.symm
+    refine (exists_diagonalOperator_jacobiCoefficientPolynomial_iff ha hb).mp
+      ⟨C (p.eval 0)⁻¹ * p, fun n ↦ ?_⟩
+    rw [h n, hc n]
+    ext k
+    simp only [coeff_C_mul, coeff_diagonalOperator, eval_mul, eval_C]
+    ring
   · intro hr
-    obtain ⟨p, hp⟩ :=
-      (exists_diagonalOperator_jacobiCoefficientPolynomial_iff ha hb).mpr hr
-    refine ⟨p, fun _ ↦ 1, ?_, fun _ ↦ one_ne_zero, ?_⟩
-    · have hpEval :=
-        RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div
-          hb hp 0
-      simp only [risingFactorial_zero, div_one] at hpEval
-      norm_num at hpEval
-      rw [hpEval]
-      exact one_ne_zero
-    · intro n
-      simpa using hp n
+    obtain ⟨p, hp⟩ := (exists_diagonalOperator_jacobiCoefficientPolynomial_iff ha hb).mpr hr
+    refine ⟨p, fun _ ↦ 1, ?_, fun _ ↦ one_ne_zero, fun n ↦ by simpa using hp n⟩
+    have hpEval := RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div hb hp 0
+    simp only [risingFactorial_zero, div_one] at hpEval
+    norm_num at hpEval
+    rw [hpEval]
+    exact one_ne_zero
 
 /-- On an integral upper-parameter shift, the normalized product of linear
 Euler multipliers is the unique polynomial in the Euler operator mapping

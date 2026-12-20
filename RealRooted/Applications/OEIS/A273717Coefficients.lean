@@ -297,31 +297,11 @@ private lemma A273717Pg_zero_of_lt (m k j : ℤ) (h : k < j) : A273717Pg m k j =
   rw [A273717Pg, a273717ReciprocalFactorial_neg (by lia : k - j < 0)]
   ring
 
-private lemma a273717Coeff_rec (m : ℕ) (k : ℤ) (hkm : k ≤ (m : ℤ)) :
+private theorem a273717Coeff_rec (m : ℕ) (k : ℤ) (hkm : k ≤ (m : ℤ)) :
     ((m : ℝ) + 5) * a273717Coeff (m + 2) k
       = (16 + 8 * (m : ℝ) - 14 * (k : ℝ)) * a273717Coeff (m + 1) k
         + (12 * (k : ℝ) - 12 - 12 * (m : ℝ)) * a273717Coeff m k
         + (13 + 5 * (m : ℝ) - 8 * (k : ℝ)) * a273717Coeff m (k - 1) := by
-  have hs2 : a273717Coeff (m + 2) k
-      = ∑ j ∈ Finset.range (m + 4), a273717Term ((m : ℤ) + 2) k (j : ℤ) := by
-    rw [a273717Coeff]
-    refine Finset.sum_congr rfl ?_
-    intro x _
-    push_cast
-    rfl
-  have hs1 : a273717Coeff (m + 1) k
-      = ∑ j ∈ Finset.range (m + 4), a273717Term ((m : ℤ) + 1) k (j : ℤ) := by
-    rw [a273717Coeff_eq_sum_range (m + 1) k (by lia : m + 1 + 2 ≤ m + 4)]
-    refine Finset.sum_congr rfl ?_
-    intro x _
-    push_cast
-    rfl
-  have hs0 : a273717Coeff m k
-      = ∑ j ∈ Finset.range (m + 4), a273717Term (m : ℤ) k (j : ℤ) :=
-    a273717Coeff_eq_sum_range m k (by lia)
-  have hs0' : a273717Coeff m (k - 1)
-      = ∑ j ∈ Finset.range (m + 4), a273717Term (m : ℤ) (k - 1) (j : ℤ) :=
-    a273717Coeff_eq_sum_range m (k - 1) (by lia)
   have key : ∑ j ∈ Finset.range (m + 4),
       (((m : ℝ) + 5) * a273717Term ((m : ℤ) + 2) k (j : ℤ)
         - (16 + 8 * (m : ℝ) - 14 * (k : ℝ)) * a273717Term ((m : ℤ) + 1) k (j : ℤ)
@@ -337,7 +317,11 @@ private lemma a273717Coeff_rec (m : ℕ) (k : ℤ) (hkm : k ≤ (m : ℤ)) :
       push_cast
       lia
   simp only [Finset.sum_sub_distrib, ← Finset.mul_sum] at key
-  rw [hs2, hs1, hs0, hs0']
+  rw [a273717Coeff_eq_sum_range (m + 2) k (B := m + 4) le_rfl,
+    a273717Coeff_eq_sum_range (m + 1) k (B := m + 4) (by lia),
+    a273717Coeff_eq_sum_range m k (B := m + 4) (by lia),
+    a273717Coeff_eq_sum_range m (k - 1) (B := m + 4) (by lia)]
+  push_cast
   linarith [key]
 
 /-! ### Agreement of the closed formula with the recurrence -/

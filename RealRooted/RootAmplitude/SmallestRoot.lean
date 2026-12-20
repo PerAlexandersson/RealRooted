@@ -161,40 +161,24 @@ theorem amplitude_at_smallest_root {p : ℝ[X]}
     (hmin : ∀ r ∈ p.roots, -s ≤ -r) :
     p.eval 0 / 5 ≤ |s * p.derivative.eval s| := by
   classical
-  have hzero' : p.eval 0 ≠ 0 := hzero.ne'
-  have hpne : p ≠ 0 := by
-    intro hpzero
-    subst p
-    simp at hzero
-  have hlc : p.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hpne
-  have hroots : p.roots.card = p.natDegree := hp.natDegree_eq_card_roots.symm
-  have hrootNe : ∀ r ∈ p.roots, r ≠ 0 := fun r hr =>
-    (hneg r hr).ne
+  have hpne : p ≠ 0 := by rintro rfl; simp at hzero
+  have hlc := Polynomial.leadingCoeff_ne_zero.mpr hpne
+  have hroots := hp.natDegree_eq_card_roots.symm
+  have hne : ∀ r ∈ p.roots, r ≠ 0 := fun r hr => (hneg r hr).ne
+  have hsum := RootVieta.poly_sum p hroots hlc hne
+  have hsq := RootVieta.poly_sum_sq p hroots hlc hne
+  rw [Polynomial.coeff_zero_eq_eval_zero, div_eq_iff hzero.ne'] at hsum
+  rw [Polynomial.coeff_zero_eq_eval_zero] at hsq hNewton
+  simp only [one_div] at hsum
+  rw [hsum] at hNewton
   set V : Multiset ℝ := p.roots.map (fun r => -r⁻¹) with hV
-  have hsum := RootVieta.poly_sum p hroots hlc hrootNe
-  have hsum' : p.coeff 1 / p.coeff 0 = V.sum := by simpa [hV, one_div] using hsum
-  have hsquare := RootVieta.poly_sum_sq p hroots hlc hrootNe
-  have hsquare' : V.sum ^ 2 - (V.map (fun x => x ^ 2)).sum
-      = 2 * (p.coeff 2 / p.coeff 0) := by
-    simpa [hV, one_div, Multiset.map_map, Function.comp_def] using hsquare
-  have hcoeffZero : p.coeff 0 = p.eval 0 := Polynomial.coeff_zero_eq_eval_zero p
-  have hcoeffOne : p.coeff 1 = p.eval 0 * V.sum := by
-    rw [hcoeffZero] at hsum'
-    apply (div_eq_iff hzero').mp hsum' |>.trans
-    ring
-  have hcoeffTwo : 2 * p.coeff 2
-      = p.eval 0 * (V.sum ^ 2 - (V.map (fun x => x ^ 2)).sum) := by
-    rw [hcoeffZero] at hsquare'
-    field_simp [hzero'] at hsquare'
-    linarith
-  have hratio : (5 / 9) * V.sum ^ 2
-      ≤ (V.map (fun x => x ^ 2)).sum := by
-    rw [hcoeffZero, hcoeffOne] at hNewton
-    nlinarith [hNewton, hcoeffTwo, mul_pos hzero hzero]
-  have hmain := amplitude_at_smallest_root_of_sq_ratio hp hzero hneg
-    (c := 5 / 9) (by norm_num) (by simpa [hV] using hratio) hs hcount hmin
-  norm_num at hmain
-  simpa [div_eq_mul_inv] using hmain
+  have hsq' : 2 * p.coeff 2 = p.eval 0 * (V.sum ^ 2 - (V.map (fun x => x ^ 2)).sum) := by
+    have h : V.sum ^ 2 - (V.map (fun x => x ^ 2)).sum = 2 * (p.coeff 2 / p.eval 0) := by
+      simpa [hV, one_div, Multiset.map_map, Function.comp_def] using hsq
+    rw [h]; field_simp
+  have hmain := amplitude_at_smallest_root_of_sq_ratio hp hzero hneg (c := 5 / 9) (by norm_num)
+    (by nlinarith [hNewton, hsq', mul_pos hzero hzero]) hs hcount hmin
+  linarith
 
 end
 
