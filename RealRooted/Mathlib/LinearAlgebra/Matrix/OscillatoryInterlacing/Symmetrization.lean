@@ -307,38 +307,20 @@ private theorem charpoly_tridiagonal_no_common_root {N : ℕ}
   induction N with
   | zero =>
       intro x hroots
-      have hzero := hroots.2.eq_zero
-      simp [Matrix.charpoly, Matrix.charmatrix] at hzero
+      simpa [Matrix.charpoly, Matrix.charmatrix] using hroots.2.eq_zero
   | succ N ih =>
       intro x hroots
-      let B := T.submatrix Fin.succ Fin.succ
-      have hBlower : ∀ r k, k.val + 1 < r.val → B r k = 0 :=
-        fun r k hrk => hlower r.succ k.succ (by simpa [B] using hrk)
-      have hBupper : ∀ i j, i.val + 1 < j.val → B i j = 0 :=
-        fun i j hij => hupper i.succ j.succ (by simpa [B] using hij)
-      have hBsuper : ∀ i : Fin N, 0 < B i.castSucc i.succ := by
-        intro i
-        simpa [B, Matrix.submatrix] using hsuper i.succ
-      have hBsub : ∀ i : Fin N, 0 < B i.succ i.castSucc := by
-        intro i
-        simpa [B, Matrix.submatrix] using hsub i.succ
-      have hrec := congrArg (Polynomial.eval x)
-        (charpoly_tridiagonal_rec T hlower hupper)
-      have hprod : (T 0 1 * T 1 0) *
-          Polynomial.eval x
-            ((T.submatrix Fin.succ Fin.succ).submatrix
-              Fin.succ Fin.succ).charpoly = 0 := by
-        simp only [Polynomial.eval_sub, Polynomial.eval_mul,
-          Polynomial.eval_X, Polynomial.eval_C, hroots.1.eq_zero,
-          hroots.2.eq_zero] at hrec
-        linarith
-      have hcoeff : T 0 1 * T 1 0 ≠ 0 :=
-        mul_ne_zero (hsuper 0).ne' (hsub 0).ne'
-      have htailRoot :
-          ((T.submatrix Fin.succ Fin.succ).submatrix
-            Fin.succ Fin.succ).charpoly.IsRoot x :=
-        Polynomial.IsRoot.def.2 ((mul_eq_zero.mp hprod).resolve_left hcoeff)
-      exact ih B hBlower hBupper hBsuper hBsub x ⟨hroots.2, htailRoot⟩
+      have hrec := congrArg (Polynomial.eval x) (charpoly_tridiagonal_rec T hlower hupper)
+      simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_X,
+        Polynomial.eval_C, hroots.1.eq_zero, hroots.2.eq_zero] at hrec
+      exact ih _ (fun r k hrk => hlower r.succ k.succ (by simpa using hrk))
+        (fun i j hij => hupper i.succ j.succ (by simpa using hij))
+        (fun i => by simpa [Matrix.submatrix] using hsuper i.succ)
+        (fun i => by simpa [Matrix.submatrix] using hsub i.succ) x
+        ⟨hroots.2, Polynomial.IsRoot.def.2 ((mul_eq_zero.mp (by linarith :
+          (T 0 1 * T 1 0) * Polynomial.eval x ((T.submatrix Fin.succ Fin.succ).submatrix
+            Fin.succ Fin.succ).charpoly = 0)).resolve_left
+          (mul_ne_zero (hsuper 0).ne' (hsub 0).ne'))⟩
 
 /-- A real tridiagonal matrix with positive adjacent off-diagonal entries has
 a Hermitian diagonal-similarity model with the same full and trailing

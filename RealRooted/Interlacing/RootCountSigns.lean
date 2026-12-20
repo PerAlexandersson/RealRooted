@@ -150,40 +150,27 @@ theorem countP_lt_getElem_of_listInterlaces_strict {ss rs : List ℝ}
   induction ss generalizing rs i with
   | nil => simp at hi
   | cons s ss ih =>
-      rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs₂⟩⟩
-      · simp at hlen
-      · simp at hlen
-      · obtain ⟨h1, h2, htail⟩ := hint
-        have hr₂ : s ≠ r₂ := fun h => hdisj s (by simp) (by simp [h])
-        have hr₁ : s ≠ r₁ := fun h => hdisj s (by simp) (by simp [h])
-        have hlt₂ : s < r₂ := lt_of_le_of_ne h2 hr₂
-        have hlen₂ : rs₂.length = ss.length := by
-          simp only [List.length_cons] at hlen
-          lia
-        cases i with
-        | zero =>
-            have hall : rs₂.countP (fun r => decide (s < r)) = rs₂.length := by
-              apply List.countP_eq_length.mpr
-              intro x hx
-              have := List.rel_of_pairwise_cons (List.Pairwise.of_cons hrs) hx
-              simpa using hlt₂.trans this
-            simp only [List.getElem_cons_zero, List.countP_cons, hall, hlen₂]
-            have : ¬ s < r₁ := not_lt.mpr h1
-            simp [this, hlt₂]
-        | succ i' =>
-            have hi' : i' < ss.length := by simpa using hi
-            have hih := ih htail (List.Pairwise.of_cons hrs)
-              (fun x hx => by
-                intro hmem
-                exact hdisj x (by simp [hx]) (by simp [hmem])) (by
-                simp only [List.length_cons] at hlen ⊢
-                lia) i' hi'
-            have hx₂ := listInterlaces_ge_head htail
-              (List.Pairwise.imp (fun h => h.le) (List.Pairwise.of_cons hrs))
-              ss[i'] (List.getElem_mem hi')
-            have hr₁lt : r₁ < r₂ := List.rel_of_pairwise_cons hrs (by simp)
-            have hn : ¬ ss[i'] < r₁ := not_lt.mpr (hr₁lt.le.trans hx₂)
-            simp only [List.getElem_cons_succ, List.countP_cons, hih, List.length_cons]
-            simp [hn]
+    rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs₂⟩⟩
+    · simp at hlen
+    · simp at hlen
+    obtain ⟨h1, h2, htail⟩ := hint
+    have hlt₂ : s < r₂ := lt_of_le_of_ne h2 fun h => hdisj s (by simp) (by simp [h])
+    have hlen₂ : rs₂.length = ss.length := by simpa using hlen.symm
+    cases i with
+    | zero =>
+      have hall : rs₂.countP (fun r => decide (s < r)) = rs₂.length :=
+        List.countP_eq_length.mpr fun x hx => by
+          simpa using hlt₂.trans (List.rel_of_pairwise_cons hrs.of_cons hx)
+      simp [hall, hlen₂, not_lt.mpr h1, hlt₂]
+    | succ i' =>
+      have hi' : i' < ss.length := by simpa using hi
+      have hih := ih htail hrs.of_cons (fun x hx hmem => hdisj x (by simp [hx]) (by simp [hmem]))
+        (by simpa using hlen) i' hi'
+      have hx₂ := listInterlaces_ge_head htail (hrs.of_cons.imp fun h => h.le)
+        ss[i'] (List.getElem_mem hi')
+      have hn : ¬ ss[i'] < r₁ :=
+        not_lt.mpr ((List.rel_of_pairwise_cons hrs (by simp)).le.trans hx₂)
+      simp only [List.getElem_cons_succ, List.countP_cons, hih, List.length_cons]
+      simp [hn]
 
 end RealRooted

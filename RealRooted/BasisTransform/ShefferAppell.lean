@@ -93,44 +93,25 @@ private theorem coeff_coeff_exp_subst (F : PowerSeries ℝ)
     (PowerSeries.coeff n ((PowerSeries.exp ℝ[X]).subst
       (PowerSeries.C X * F.map C))).coeff j =
         (j.factorial : ℝ)⁻¹ * PowerSeries.coeff n (F ^ j) := by
-  have hz : PowerSeries.constantCoeff (PowerSeries.C X * F.map C) = 0 := by
-    rw [map_mul, PowerSeries.constantCoeff_C, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hF, map_zero,
-      mul_zero]
-  have hsub := PowerSeries.HasSubst.of_constantCoeff_zero' hz
+  have hsub := PowerSeries.HasSubst.of_constantCoeff_zero' (a := PowerSeries.C X * F.map C)
+    (by simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply, hF])
   rw [PowerSeries.coeff_subst' hsub]
-  have hmap := (Polynomial.lcoeff ℝ j).toAddMonoidHom.map_finsum
-    (PowerSeries.coeff_subst_finite' hsub (PowerSeries.exp ℝ[X]) n)
-  simp only [LinearMap.toAddMonoidHom_coe] at hmap
-  change (Polynomial.lcoeff ℝ j) _ = _
-  rw [hmap]
+  refine ((Polynomial.lcoeff ℝ j).toAddMonoidHom.map_finsum
+    (PowerSeries.coeff_subst_finite' hsub (PowerSeries.exp ℝ[X]) n)).trans ?_
+  have hrat (k : ℕ) : (algebraMap ℚ ℝ[X]) (1 / (k.factorial : ℚ)) = C ((k.factorial : ℝ)⁻¹) := by
+    rw [IsScalarTower.algebraMap_apply ℚ ℝ ℝ[X], algebraMap_eq]
+    simp
   have hterm (k : ℕ) : (Polynomial.lcoeff ℝ j)
       (PowerSeries.coeff k (PowerSeries.exp ℝ[X]) •
         PowerSeries.coeff n ((PowerSeries.C X * F.map C) ^ k)) =
-      if k = j then (j.factorial : ℝ)⁻¹ * PowerSeries.coeff n (F ^ j) else 0 := by
+      if k = j then (k.factorial : ℝ)⁻¹ * PowerSeries.coeff n (F ^ k) else 0 := by
     rw [mul_pow, ← map_pow, PowerSeries.coeff_C_mul, ← map_pow, PowerSeries.coeff_map]
     simp only [PowerSeries.coeff_exp, smul_eq_mul, Polynomial.lcoeff_apply]
-    have hrat : (algebraMap ℚ ℝ[X]) (1 / (k.factorial : ℚ)) =
-        C ((k.factorial : ℝ)⁻¹) := by
-      change (algebraMap ℚ ℝ[X]) _ = (algebraMap ℝ ℝ[X]) _
-      rw [IsScalarTower.algebraMap_apply ℚ ℝ ℝ[X]]
-      congr 1
-      norm_num
-    rw [hrat]
-    rw [show C ((k.factorial : ℝ)⁻¹) *
-        (X ^ k * C (PowerSeries.coeff n (F ^ k))) =
-        C ((k.factorial : ℝ)⁻¹ * PowerSeries.coeff n (F ^ k)) * X ^ k by
-      rw [map_mul]
-      ring, coeff_C_mul_X_pow]
-    by_cases hkj : k = j
-    · subst k
-      simp
-    · simp [hkj, Ne.symm hkj]
-  simp_rw [hterm]
-  rw [finsum_eq_single _ j]
-  · simp
-  · intro k hk
-    simp [hk]
+    rw [hrat k, mul_comm (X ^ k), ← mul_assoc, ← C_mul, coeff_C_mul_X_pow]
+    simp [eq_comm]
+  simp only [LinearMap.toAddMonoidHom_coe, hterm]
+  rw [finsum_eq_single _ j fun k hk => by simp [hk]]
+  simp
 
 private theorem coeff_coeff_prefactor_exp (A F : PowerSeries ℝ)
     (hF : PowerSeries.constantCoeff F = 0) (n j : ℕ) :

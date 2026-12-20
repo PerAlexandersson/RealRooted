@@ -64,43 +64,31 @@ theorem chainCount_succ (rk : Q → ℕ) {k : ℕ} (s : Fin (k + 1) → ℕ) (hs
   classical
   unfold chainCount
   rw [Finset.card_eq_sum_card_fiberwise (f := fun c : Fin (k + 1) → Q => c (Fin.last k))
-    (t := univ.filter fun x : Q => rk x = s (Fin.last k) + 1)]
-  · refine Finset.sum_congr rfl fun x hx => ?_
-    unfold chainCountBelow
-    have hx' : rk x = s (Fin.last k) + 1 := (Finset.mem_filter.1 hx).2
-    refine Finset.card_nbij' (fun c => Fin.init c) (fun c => Fin.snoc (α := fun _ => Q) c x)
-      ?_ ?_ ?_ ?_
-    · intro c hc
-      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      obtain ⟨⟨hm, hr⟩, hl⟩ := hc
-      refine ⟨fun a b hab => hm (Fin.castSucc_lt_castSucc_iff.2 hab),
-        fun j => hr j.castSucc, fun j => ?_⟩
-      have := hm (Fin.castSucc_lt_last j)
-      rw [hl] at this
-      exact this.le
-    · intro c hc
-      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      obtain ⟨hm, hr, hle⟩ := hc
-      have hlt : ∀ j, c j < x := by
-        intro j
-        refine lt_of_le_of_ne (hle j) fun hjx => ?_
-        have h1 := hr j
-        have h2 := hs (Fin.castSucc_lt_last j)
-        rw [hjx] at h1
-        lia
-      refine ⟨⟨strictMono_snoc hm hlt, fun j => ?_⟩, by simp⟩
-      induction j using Fin.lastCases with
-      | last => simpa only [Fin.snoc_last] using hx'
-      | cast j => simpa only [Fin.snoc_castSucc] using hr j
-    · intro c hc
-      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hc
-      rw [← hc.2]
-      exact Fin.snoc_init_self c
-    · intro c _
-      simp
+    (t := univ.filter fun x : Q => rk x = s (Fin.last k) + 1)
+    fun c hc => mem_filter.2 ⟨mem_univ _, (mem_filter.1 hc).2.2 _⟩]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  unfold chainCountBelow
+  have hx' : rk x = s (Fin.last k) + 1 := (mem_filter.1 hx).2
+  refine Finset.card_nbij' (fun c => Fin.init c) (fun c => Fin.snoc (α := fun _ => Q) c x)
+    ?_ ?_ ?_ fun c _ => by simp
   · intro c hc
-    have hc' := Finset.mem_filter.1 hc
-    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hc'.2.2 (Fin.last k)⟩
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
+    obtain ⟨⟨hm, hr⟩, hl⟩ := hc
+    exact ⟨fun a b hab => hm (Fin.castSucc_lt_castSucc_iff.2 hab), fun j => hr j.castSucc,
+      fun j => (hm (Fin.castSucc_lt_last j)).le.trans_eq hl⟩
+  · intro c hc
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
+    obtain ⟨hm, hr, hle⟩ := hc
+    have hlt : ∀ j, c j < x := fun j => (hle j).lt_of_ne fun hjx => by
+      have := hs (Fin.castSucc_lt_last j)
+      have := hr j
+      subst hjx
+      lia
+    exact ⟨⟨strictMono_snoc hm hlt, Fin.forall_fin_succ'.2 ⟨fun j => by simpa using hr j,
+      by simpa using hx'⟩⟩, by simp⟩
+  · intro c hc
+    rw [← (mem_filter.1 hc).2]
+    exact Fin.snoc_init_self c
 
 /-- Chains below `x` correspond to chains in a Boolean lattice when the lower interval of `x`
 is order isomorphic to a Boolean lattice compatibly with ranks. -/

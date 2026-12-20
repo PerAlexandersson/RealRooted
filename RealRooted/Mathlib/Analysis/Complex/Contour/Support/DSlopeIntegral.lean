@@ -124,40 +124,27 @@ private theorem continuousOn_dslope_prod_of_convex {U : Set ℂ} (hU : Convex �
   have h_deriv_contU : ContinuousOn (deriv f) U :=
     (hf.analyticOnNhd hU_open).deriv.continuousOn
   obtain ⟨M, hM⟩ := hK_compact.bddAbove_image (h_deriv_contU.norm.mono hK_sub)
+  have hball := prod_mem_nhds (Metric.ball_mem_nhds c₀ hε_pos) (Metric.ball_mem_nhds w₀ hε_pos)
   have h_eq_nbhd : (fun p : ℂ × ℂ ↦ dslope f p.1 p.2) =ᶠ[nhds (c₀, w₀)]
       fun p ↦ ∫ t in (0 : ℝ)..1, deriv f (p.1 + t • (p.2 - p.1)) := by
-    filter_upwards [(hU_open.prod hU_open).mem_nhds
-      (⟨hc₀, hw₀⟩ : (c₀, w₀) ∈ U ×ˢ U)] with p hp
+    filter_upwards [(hU_open.prod hU_open).mem_nhds (⟨hc₀, hw₀⟩ : (c₀, w₀) ∈ U ×ˢ U)] with p hp
     exact dslope_eq_integral_deriv hU hU_open hf hp.1 hp.2
-  have hp_proj : ∀ p : ℂ × ℂ, p ∈ Metric.ball (c₀, w₀) ε →
-      p.1 ∈ Metric.ball c₀ ε ∧ p.2 ∈ Metric.ball w₀ ε := fun p hp ↦ by
-    rw [Metric.mem_ball, Prod.dist_eq] at hp
-    exact ⟨Metric.mem_ball.mpr (lt_of_le_of_lt (le_max_left _ _) hp),
-      Metric.mem_ball.mpr (lt_of_le_of_lt (le_max_right _ _) hp)⟩
   refine (ContinuousAt.congr ?_ h_eq_nbhd.symm).continuousWithinAt
+  have hI : uIoc (0 : ℝ) 1 ⊆ Icc 0 1 := (uIoc_of_le zero_le_one).subset.trans Ioc_subset_Icc_self
   refine continuousAt_of_dominated_interval
     (bound := fun _ ↦ max M 0) ?_ ?_ intervalIntegrable_const ?_
-  · filter_upwards [Metric.ball_mem_nhds (c₀, w₀) hε_pos] with p hp
-    rw [uIoc_of_le (zero_le_one' ℝ)]
-    obtain ⟨hp_c, hp_w⟩ := hp_proj p hp
-    have h_cont : ContinuousOn (fun t : ℝ ↦ deriv f (p.1 + t • (p.2 - p.1)))
-        (Icc (0 : ℝ) 1) :=
-      h_deriv_contU.comp (by continuity : Continuous _).continuousOn
-        fun t ht ↦ hK_sub (hK_tube p.1 hp_c p.2 hp_w t ht)
-    exact (h_cont.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
-  · filter_upwards [Metric.ball_mem_nhds (c₀, w₀) hε_pos] with p hp
+  · filter_upwards [hball] with p hp
+    exact ((h_deriv_contU.comp (by continuity : Continuous _).continuousOn
+      fun t ht ↦ hK_sub (hK_tube p.1 hp.1 p.2 hp.2 t ht)).mono hI).aestronglyMeasurable
+        measurableSet_uIoc
+  · filter_upwards [hball] with p hp
     filter_upwards with t ht
-    rw [uIoc_of_le zero_le_one] at ht
-    obtain ⟨hp_c, hp_w⟩ := hp_proj p hp
     exact le_max_of_le_left (hM ⟨p.1 + t • (p.2 - p.1),
-      hK_tube p.1 hp_c p.2 hp_w t (Ioc_subset_Icc_self ht), rfl⟩)
+      hK_tube p.1 hp.1 p.2 hp.2 t (hI ht), rfl⟩)
   · filter_upwards with t ht
-    rw [uIoc_of_le zero_le_one] at ht
-    have hmem : c₀ + t • (w₀ - c₀) ∈ U :=
-      hK_sub (hK_tube c₀ (Metric.mem_ball_self hε_pos) w₀
-        (Metric.mem_ball_self hε_pos) t (Ioc_subset_Icc_self ht))
-    exact (h_deriv_contU.continuousAt (hU_open.mem_nhds hmem)).comp_of_eq
-      (by continuity : Continuous _).continuousAt rfl
+    exact (h_deriv_contU.continuousAt (hU_open.mem_nhds (hK_sub (hK_tube c₀
+      (Metric.mem_ball_self hε_pos) w₀ (Metric.mem_ball_self hε_pos) t
+        (hI ht))))).comp_of_eq (by continuity : Continuous _).continuousAt rfl
 
 /-- **Joint continuity of `(c, w) ↦ dslope f c w` on `U ×ˢ U`** for `f` differentiable on an
 arbitrary open set `U` (no convexity assumption). -/
