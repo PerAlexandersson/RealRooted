@@ -135,37 +135,21 @@ private theorem rootCount_band_monicSignedReciprocal
         ((monicSignedReciprocal d A).roots.filter (s ≤ ·)).card ∧
       ((monicSignedReciprocal d A).roots.filter (s ≤ ·)).card ≤
         ((monicSignedReciprocal d B).roots.filter (s ≤ ·)).card + min 2 d := by
-  have hBne : B ≠ 0 := ne_zero_of_coeff_zero_pos hB0
   intro s
   by_cases hs : 0 < s
-  · rw [roots_monicSignedReciprocal hB0.ne',
-      roots_monicSignedReciprocal hA0.ne',
-      card_roots_signedReciprocal_filter_ge hB hBdeg hB0.ne' hs,
-      card_roots_signedReciprocal_filter_ge hA hAdeg hA0.ne' hs]
-    have hc := hcount (-s⁻¹)
-    rw [LiuOppositeSigns.rootCountAtOrAbove_X_mul hBne (-s⁻¹),
+  · have hc := hcount (-s⁻¹)
+    rw [LiuOppositeSigns.rootCountAtOrAbove_X_mul (ne_zero_of_coeff_zero_pos hB0) (-s⁻¹),
       ite_eq_left (neg_nonpos.mpr (inv_nonneg.mpr hs.le))] at hc
     unfold LiuOppositeSigns.rootCountAtOrAbove at hc
     rw [abs_le] at hc
-    constructor
-    · lia
-    · by_cases hd2 : 2 ≤ d
-      · rw [min_eq_left hd2]
-        lia
-      · have hPAcard :
-            (A.roots.filter (-s⁻¹ ≤ ·)).card ≤ d :=
-          (Multiset.card_le_card (Multiset.filter_le _ _)).trans (by
-            rw [Polynomial.splits_iff_card_roots.mp hA.splits]
-            exact hAdeg)
-        have hdmin : d = min 2 d := by rw [min_eq_right (Nat.le_of_not_ge hd2)]
-        rw [← hdmin]
-        lia
-  · have hs0 : s ≤ 0 := le_of_not_gt hs
-    rw [card_roots_monicSignedReciprocal_filter_ge_of_nonpos
-        hA hAdeg hA0.ne' hs0,
-      card_roots_monicSignedReciprocal_filter_ge_of_nonpos
-        hB hBdeg hB0.ne' hs0]
-    simp
+    have hPA : (A.roots.filter (-s⁻¹ ≤ ·)).card ≤ d :=
+      (Multiset.card_le_card (Multiset.filter_le _ _)).trans ((card_roots' A).trans hAdeg)
+    rw [roots_monicSignedReciprocal hB0.ne', roots_monicSignedReciprocal hA0.ne',
+      card_roots_signedReciprocal_filter_ge hB hBdeg hB0.ne' hs,
+      card_roots_signedReciprocal_filter_ge hA hAdeg hA0.ne' hs]
+    exact ⟨by lia, by lia⟩
+  · simp [card_roots_monicSignedReciprocal_filter_ge_of_nonpos hA hAdeg hA0.ne' (le_of_not_gt hs),
+      card_roots_monicSignedReciprocal_filter_ge_of_nonpos hB hBdeg hB0.ne' (le_of_not_gt hs)]
 
 private theorem schurSzegoComp_monicSignedReciprocal_reflect_eq
     (d : ℕ) (F p : ℝ[X]) :

@@ -223,44 +223,31 @@ theorem ray_tail_le {n : ℕ} (hn : 150 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     (∫ s in Ioi r, ((2 * (n : ℝ) + 1) * (1 + (n : ℝ) * s / 8)) * rayWeight n s) /
       mass n ≤ 60 * (n : ℝ) * ((1 + r)⁻¹) ^ CutBounds.cutExponent n := by
   let N := (n + 3) / 4
-  have hNn : N ≤ n := by dsimp [N]; lia
-  have hN : 2 ≤ N := by dsimp [N]; lia
-  have h4N : n ≤ 4 * N := by dsimp [N]; lia
-  have hN' : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
-  have h4N' : (n : ℝ) ≤ 4 * (N : ℝ) := by exact_mod_cast h4N
-  have hn' : (150 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hNr : 0 < (N : ℝ) := by linarith
+  obtain ⟨hNn, hN, h4N⟩ : N ≤ n ∧ 2 ≤ N ∧ n ≤ 4 * N := by dsimp only [N]; lia
+  obtain ⟨hN', h4N', hn'⟩ : (2 : ℝ) ≤ N ∧ (n : ℝ) ≤ 4 * N ∧ (150 : ℝ) ≤ n := by
+    exact_mod_cast And.intro hN (And.intro h4N hn)
   have hfirst : (3 / 2 : ℝ) < (N : ℝ) := by linarith
-  let A : ℝ := 2 * (n : ℝ) + 1
-  let B : ℝ := A * (n : ℝ) / 8
-  have hA : 0 ≤ A := by dsimp [A]; positivity
-  have hB : 0 ≤ B := by dsimp [B]; positivity
   have hM₁ : 0 ≤ moment N 1 := by
     rw [moment_one hfirst]
     exact div_nonneg (by norm_num) (by linarith)
   have hratio : mass N / mass n ≤ 16 := by
-    have hdiv : (n : ℝ) / (N : ℝ) ≤ 4 := (div_le_iff₀ hNr).2 h4N'
-    have hpow := pow_le_pow_left₀ (by positivity : 0 ≤ (n : ℝ) / (N : ℝ)) hdiv 2
+    have hpow := pow_le_pow_left₀ (by positivity : 0 ≤ (n : ℝ) / N)
+      ((div_le_iff₀ (by linarith)).2 h4N' : (n : ℝ) / N ≤ 4) 2
     norm_num at hpow
     exact (mass_ratio_le (by lia) hNn).trans hpow
   have hmoment : (n : ℝ) / 8 * moment N 1 ≤ 4 / 5 := by
     rw [moment_one hfirst, ← mul_div_assoc]
     exact (div_le_iff₀ (by linarith : (0 : ℝ) < (N : ℝ) - 3 / 2)).2 (by linarith)
-  have hlin s : (2 * (n : ℝ) + 1) * (1 + (n : ℝ) * s / 8) = A + B * s := by
-    dsimp [A, B]
-    ring
+  have hlin s : (2 * (n : ℝ) + 1) * (1 + (n : ℝ) * s / 8) =
+      (2 * n + 1) + ((2 * n + 1) * n / 8) * s := by ring
   simp_rw [hlin]
-  have hcoeff : A + B * moment N 1 ≤ A * (1 + 4 / 5) := by
-    calc
-      _ = A * (1 + (n : ℝ) / 8 * moment N 1) := by dsimp [B]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) hA
-  have hprod : (mass N / mass n) * (A + B * moment N 1) ≤ 60 * (n : ℝ) := by
-    calc
-      _ ≤ 16 * (A + B * moment N 1) := mul_le_mul_of_nonneg_right hratio (by positivity)
-      _ ≤ 16 * (A * (1 + 4 / 5)) := mul_le_mul_of_nonneg_left hcoeff (by norm_num)
-      _ ≤ _ := by dsimp [A]; linarith
-  exact (affine_tail_le hfirst hNn hr hA hB).trans
-    (mul_le_mul_of_nonneg_right hprod (by positivity))
+  refine (affine_tail_le hfirst hNn hr (by positivity) (by positivity)).trans
+    (mul_le_mul_of_nonneg_right ?_ (by positivity))
+  have h1 : (2 * (n : ℝ) + 1) + ((2 * n + 1) * n / 8) * moment N 1 ≤ (2 * n + 1) * (9 / 5) := by
+    nlinarith [mul_le_mul_of_nonneg_left hmoment (by positivity : (0 : ℝ) ≤ 2 * n + 1)]
+  have h0 : 0 ≤ (2 * (n : ℝ) + 1) + ((2 * n + 1) * n / 8) * moment N 1 :=
+    add_nonneg (by positivity) (mul_nonneg (by positivity) hM₁)
+  nlinarith [mul_nonneg (sub_nonneg.2 hratio) h0]
 
 /-- The integral tail after displacement one eighth is less than `1/50`. -/
 theorem near_tail_integral_bound {n : ℕ} (hn : 150 ≤ n) :

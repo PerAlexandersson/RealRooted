@@ -111,38 +111,25 @@ theorem roots_ge_derivativeStep_iff {f u v : ℝ[X]} {L : ℝ}
       u.eval L + f.rootMultiplicity L * v.derivative.eval L ≤ 0 := by
   obtain ⟨q, H, hfactor, hqeval, hqpos, hHpos, hqH, hHdeg, hFfactor, hHeval⟩ :=
     derivativeStep_endpoint_cofactor hf hF hdeg hinter hv
-  have hqroots : ∀ r ∈ q.roots, L < r := by
-    intro r hr
-    have hmem : r ∈ f.roots := by
-      rw [← hfactor, roots_mul
-        (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero L)) hqpos.ne_zero)]
-      exact Multiset.mem_add.mpr (Or.inr hr)
-    exact lt_of_le_of_ne (hroots r hmem) (fun h => hqeval (h ▸ (mem_roots hqpos.ne_zero).mp hr))
+  have hqroots : ∀ r ∈ q.roots, L < r := fun r hr =>
+    lt_of_le_of_ne (hroots r ((mem_roots hf.ne_zero).2 (by
+      rw [IsRoot.def, ← hfactor, eval_mul, ((mem_roots hqpos.ne_zero).1 hr).eq_zero, mul_zero])))
+      (fun h => hqeval (h ▸ (mem_roots hqpos.ne_zero).mp hr))
   have hrootiff : (∀ r ∈ (u * f + v * f.derivative).roots, L ≤ r) ↔
       ∀ r ∈ H.roots, L ≤ r := by
     rw [hFfactor, roots_mul
       (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero L)) hHpos.ne_zero)]
-    simp only [Multiset.mem_add, roots_pow, roots_X_sub_C, Multiset.mem_nsmul,
-      Multiset.mem_singleton]
-    constructor
-    · exact fun h r hr => h r (Or.inr hr)
-    · rintro h r (⟨-, rfl⟩ | hr)
-      · exact le_rfl
-      · exact h r hr
+    simp [roots_pow, or_imp, forall_and, hf.ne_zero, forall_eq_apply_imp_iff]
   rw [hrootiff, roots_ge_iff_neg_one_pow_mul_eval_nonneg_of_interlaces
     (hqH.toInterlaces hHdeg.symm) hHpos hqroots]
   have heq : (-1 : ℝ) ^ H.natDegree * H.eval L =
       -(u.eval L + f.rootMultiplicity L * v.derivative.eval L) *
         ((-1 : ℝ) ^ q.natDegree * q.eval L) := by
-    rw [hHdeg, pow_succ, hHeval]
-    ring
+    rw [hHdeg, pow_succ, hHeval]; ring
   have hsign := hqH.1.2.eval_mul_leadingCoeff_neg_one_pow_pos hqpos.ne_zero hqeval
-  have hfilter : q.roots.filter (L < ·) = q.roots :=
-    Multiset.filter_eq_self.mpr hqroots
-  rw [hfilter, Polynomial.splits_iff_card_roots.mp hqH.1.2] at hsign
-  have hsign' : 0 < (-1 : ℝ) ^ q.natDegree * q.eval L := by
-    apply pos_of_mul_pos_left _ hqpos.le
-    simpa [mul_comm, mul_left_comm, mul_assoc] using hsign
+  rw [Multiset.filter_eq_self.mpr hqroots, Polynomial.splits_iff_card_roots.mp hqH.1.2] at hsign
+  have hsign' : 0 < (-1 : ℝ) ^ q.natDegree * q.eval L :=
+    pos_of_mul_pos_left (by simpa [mul_comm, mul_left_comm, mul_assoc] using hsign) hqpos.le
   rw [heq, mul_nonneg_iff_of_pos_right hsign', neg_nonneg]
 
 /-- The upper endpoint condition for an interlacing derivative step of arbitrary degree. -/

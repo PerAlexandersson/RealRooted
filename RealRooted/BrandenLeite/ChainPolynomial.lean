@@ -137,42 +137,22 @@ private theorem scale_range_interlacing
     (ha : ∀ j, j < q → 0 ≤ a j) :
     IsInterlacingSeq0NonnegRealRooted
       ((List.range q).map fun j => C (a j) * f j) := by
-  have scaleLeft : ∀ {p r : ℝ[X]} {c : ℝ},
-      Interl p r → 0 ≤ c → Interl (C c * p) r := by
-    intro p r c hpr hc
-    rcases eq_or_lt_of_le hc with rfl | hc_pos
-    · simp [interl_zero_left]
-    rcases hpr with hp | hr | hpr
-    · simp [hp, interl_zero_left]
-    · simpa [hr] using interl_zero_right (C c * p)
-    · exact (StrictInterl.C_mul_left hpr hc_pos.ne').toInterl
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    refine List.pairwise_iff_get.2 ?_
-    intro i j hij
-    let i' : Fin ((List.range q).map f).length := ⟨i.1, by simpa using i.2⟩
-    let j' : Fin ((List.range q).map f).length := ⟨j.1, by simpa using j.2⟩
-    have hij' : i' < j' := by simpa [i', j'] using hij
-    have hinterl := hf.interlacingSeq0.interl hij'
-    have hiq : i.1 < q := by simpa using i.2
-    have hjq : j.1 < q := by simpa using j.2
-    simpa [i', j'] using scaleLeft
-      (Interl.C_mul_right_of_nonneg hinterl (ha j.1 hjq)) (ha i.1 hiq)
+  · have hp := isInterlacingSeq0_iff_pairwise.1 hf.interlacingSeq0
+    rw [List.pairwise_map] at hp
+    rw [isInterlacingSeq0_iff_pairwise, List.pairwise_map]
+    exact hp.imp_of_mem fun {i j} hi hj h =>
+      ((h.C_mul_right_of_nonneg (ha j (List.mem_range.1 hj))).C_mul_left_of_nonneg
+        (ha i (List.mem_range.1 hi)))
   · intro p hp
     rcases List.mem_map.mp hp with ⟨j, hj, rfl⟩
-    have hjq : j < q := by simpa using hj
-    exact hasNonnegCoeffs_C_mul (ha j hjq)
+    exact hasNonnegCoeffs_C_mul (ha j (List.mem_range.1 hj))
       (hf.nonnegCoeffs _ (List.mem_map.mpr ⟨j, hj, rfl⟩))
   · intro p hp hp_ne
     rcases List.mem_map.mp hp with ⟨j, hj, rfl⟩
-    have ha_ne : a j ≠ 0 := by
-      intro h
-      simp [h] at hp_ne
-    have hf_ne : f j ≠ 0 := by
-      intro h
-      simp [h] at hp_ne
-    exact isRealRooted_C_mul hf_ne
-      (hf.splits (List.mem_map.mpr ⟨j, hj, rfl⟩) hf_ne) ha_ne
+    have h := mul_ne_zero_iff.1 hp_ne
+    exact isRealRooted_C_mul h.2
+      (hf.splits (List.mem_map.mpr ⟨j, hj, rfl⟩) h.2) (by simpa using h.1)
 
 /-! ### The hidden generated family -/
 

@@ -94,40 +94,28 @@ theorem rootMultiplicity_lt_or_indicial_eq_zero
       ∑ j ∈ (Finset.range (d + 1)).filter (s ≤ ·),
         (taylor r (A j)).coeff (j - s) *
           (p.rootMultiplicity r).descFactorial j = 0 := by
-  classical
-  by_cases hms : p.rootMultiplicity r < s
-  · exact Or.inl hms
-  right
-  let m := p.rootMultiplicity r
-  let q := taylor r p
-  have hsm : s ≤ m := by dsimp [m]; lia
-  have hmq : m = q.natTrailingDegree := rootMultiplicity_eq_natTrailingDegree
-  have hq : q ≠ 0 := (taylor_eq_zero r p).not.mpr hp
-  have hcoeff : q.coeff m ≠ 0 := by
-    rw [hmq]
-    exact coeff_natTrailingDegree_ne_zero.mpr hq
-  have hlow : ∀ i < m, q.coeff i = 0 := by
-    exact fun i hi => coeff_eq_zero_of_lt_natTrailingDegree (hmq ▸ hi)
-  have hdiv (j : ℕ) (hj : j ∈ Finset.range (d + 1)) (hsj : s ≤ j) :
-      X ^ (j - s) ∣ taylor r (A j) := by
-    obtain ⟨B, hB⟩ := hA j hj hsj
-    refine ⟨taylor r B, ?_⟩
-    simp [hB, map_sub, taylor_pow, taylor_mul]
-  have heq := congrArg (fun f : K[X] => (taylor r f).coeff (m - s)) hode
+  refine (lt_or_ge _ s).imp_right fun hms => ?_
+  have heq := congrArg (fun f : K[X] => (taylor r f).coeff (p.rootMultiplicity r - s)) hode
   simp only [map_sum, taylor_mul, taylor_iterate_derivative, finsetSum_coeff,
     map_zero, coeff_zero] at heq
+  have hmq : p.rootMultiplicity r = (taylor r p).natTrailingDegree :=
+    rootMultiplicity_eq_natTrailingDegree
+  set m := p.rootMultiplicity r
+  set q := taylor r p
+  have hlow : ∀ i < m, q.coeff i = 0 := fun i hi => coeff_eq_zero_of_lt_natTrailingDegree (hmq ▸ hi)
   have hterm (j : ℕ) (hj : j ∈ Finset.range (d + 1)) :
       (taylor r (A j) * derivative^[j] q).coeff (m - s) =
         if s ≤ j then
           (taylor r (A j)).coeff (j - s) * (m.descFactorial j : K) * q.coeff m
         else 0 := by
     split_ifs with hsj
-    · exact coeff_mul_iterate_derivative_of_X_pow_dvd _ _ hsm hsj hlow (hdiv j hj hsj)
-    · exact coeff_mul_iterate_derivative_eq_zero _ _ hsm (by lia) hlow
-  change (∑ j ∈ Finset.range (d + 1),
-    (taylor r (A j) * derivative^[j] q).coeff (m - s)) = 0 at heq
+    · refine coeff_mul_iterate_derivative_of_X_pow_dvd _ _ (by lia) hsj hlow ?_
+      obtain ⟨B, hB⟩ := hA j hj hsj
+      exact ⟨taylor r B, by simp [hB, map_sub, taylor_pow, taylor_mul]⟩
+    · exact coeff_mul_iterate_derivative_eq_zero _ _ (by lia) (by lia) hlow
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_filter, ← Finset.sum_mul] at heq
-  exact (mul_eq_zero.mp heq).resolve_right hcoeff
+  exact (mul_eq_zero.mp heq).resolve_right
+    (hmq ▸ coeff_natTrailingDegree_ne_zero.mpr ((taylor_eq_zero r p).not.mpr hp))
 
 /-- A nonzero polynomial solution has either multiplicity below the indicial
 shift or a multiplicity that is a root of the indicial polynomial. -/

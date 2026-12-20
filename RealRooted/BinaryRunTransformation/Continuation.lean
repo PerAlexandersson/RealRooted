@@ -152,34 +152,19 @@ private theorem shiftedBinaryRunDeformation_base_root_data
       (shiftedBinaryRunDeformation n p t).Splits ∧
       HasSimpleRoots (shiftedBinaryRunDeformation n p t) ∧
       ∀ x, (shiftedBinaryRunDeformation n p t).derivative.IsRoot x → x < 0 := by
-  let Q := shiftedBinaryRunDeformation n p t
-  have hQ0 : Q ≠ 0 := by
-    intro hzero
-    have hzeroDegree : Q.natDegree = 0 := by simp only [hzero, Polynomial.natDegree_zero]
-    rw [hQdegree] at hzeroDegree
+  have hQ0 : shiftedBinaryRunDeformation n p t ≠ 0 := fun h => by
+    rw [h, natDegree_zero] at hQdegree
     lia
-  have hQsplit : Q.Splits := (hQpf.ne_zero_and_splits hQ0).2
-  have hQcoeff0 : Q.coeff 0 ≠ 0 := by
-    dsimp only [Q]
-    rw [coeff_zero_shiftedBinaryRunDeformation hdegree]
-    exact (eval_pos_of_hasNonnegCoeffs hp.hasNonnegCoeffs hp0 ht).ne'
-  have hQrootsNeg : ∀ x, Q.IsRoot x → x < 0 := by
-    intro x hx
-    apply lt_of_le_of_ne
-      (hQpf.roots_nonpos x ((Polynomial.mem_roots hQ0).mpr hx))
-    intro hxzero
-    subst x
-    exact hQcoeff0 <| by
-      simpa [Polynomial.IsRoot.def,
-        Polynomial.coeff_zero_eq_eval_zero] using hx
-  have hcriticalNeg : ∀ x, Q.derivative.IsRoot x → x < 0 :=
+  have hQsplit := (hQpf.ne_zero_and_splits hQ0).2
+  refine ⟨hQ0, hQsplit, hasSimpleRoots_of_criticalValueMargin hQ0 hδ hmargin,
     roots_neg_of_interlaces_of_right_roots_neg
-      (derivative_interlaces_of_natDegree_ne_zero hQsplit <| by
-        rw [hQdegree]
-        lia)
-      hQrootsNeg
-  exact ⟨hQ0, hQsplit, hasSimpleRoots_of_criticalValueMargin hQ0 hδ hmargin,
-    hcriticalNeg⟩
+      (derivative_interlaces_of_natDegree_ne_zero hQsplit <| by rw [hQdegree]; lia) ?_⟩
+  intro x hx
+  refine lt_of_le_of_ne (hQpf.roots_nonpos x ((Polynomial.mem_roots hQ0).mpr hx)) ?_
+  rintro rfl
+  refine (eval_pos_of_hasNonnegCoeffs hp.hasNonnegCoeffs hp0 ht).ne' ?_
+  rw [← coeff_zero_shiftedBinaryRunDeformation hdegree, coeff_zero_eq_eval_zero]
+  exact hx
 
 /-- Nearby critical branches exhaust all critical points and have nondecreasing squared values. -/
 private theorem eventually_shiftedBinaryRunDeformation_critical_branches_nondecreasing

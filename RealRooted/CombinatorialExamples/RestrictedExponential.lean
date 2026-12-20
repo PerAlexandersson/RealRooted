@@ -146,7 +146,7 @@ private lemma restrictedExp_shifted_sum (r a : ℕ → ℝ)
       rw [hrec m]
 
 /-- The recurrence evaluates the four sums in the symmetrization inequality. -/
-private lemma restrictedExp_reverse_sums (r a : ℕ → ℝ) (n : ℕ) (hr0 : r 0 = 1)
+private theorem restrictedExp_reverse_sums (r a : ℕ → ℝ) (n : ℕ) (hr0 : r 0 = 1)
     (hrec : ∀ m : ℕ, ((m : ℝ) + 1) * a (m + 1) =
       ∑ l ∈ range (m + 1), r l * a (m - l)) :
     (∑ i ∈ range (n + 1), r i * restrictedExpReverse a n i) =
@@ -157,37 +157,22 @@ private lemma restrictedExp_reverse_sums (r a : ℕ → ℝ) (n : ℕ) (hr0 : r 
         (n : ℝ) * a n ∧
       (∑ i ∈ range (n + 1), r (i + 1) * restrictedExpReverse a n (i + 1)) =
         ((n : ℝ) + 1) * a (n + 1) - a n := by
-  constructor
-  · rw [hrec n]
-    exact sum_congr rfl fun i hi => by
-      rw [restrictedExpReverse_of_le a n i (by simp only [mem_range] at hi; lia)]
-  constructor
-  · have h := hrec (n + 1)
-    rw [sum_range_succ', hr0, Nat.sub_zero] at h
-    simp only [Nat.add_sub_add_right] at h
-    have h' : ∑ i ∈ range (n + 1), r (i + 1) * restrictedExpReverse a n i =
-        ∑ i ∈ range (n + 1), r (i + 1) * a (n - i) := by
-      exact sum_congr rfl fun i hi => by
-        rw [restrictedExpReverse_of_le a n i (by simp only [mem_range] at hi; lia)]
-    rw [h']
-    have e : a (n + 1 + 1) = a (n + 2) := rfl
-    rw [e] at h
-    push_cast at h
-    linarith
-  constructor
-  · rw [sum_range_succ, restrictedExpReverse_succ, mul_zero, add_zero,
-      ← restrictedExp_shifted_sum r a hrec n]
-    exact sum_congr rfl fun i hi => by
-      rw [restrictedExpReverse_of_le a n (i + 1) (by simp only [mem_range] at hi; lia)]
-  · have h := hrec n
-    rw [sum_range_succ', hr0, Nat.sub_zero] at h
+  have hA (k : ℕ → ℝ) : ∑ i ∈ range (n + 1), k i * restrictedExpReverse a n i =
+      ∑ i ∈ range (n + 1), k i * a (n - i) :=
+    sum_congr rfl fun i hi => by
+      rw [restrictedExpReverse_of_le a n i (Nat.le_of_lt_succ (mem_range.1 hi))]
+  have hB (k : ℕ → ℝ) : ∑ i ∈ range (n + 1), k i * restrictedExpReverse a n (i + 1) =
+      ∑ i ∈ range n, k i * a (n - (i + 1)) := by
     rw [sum_range_succ, restrictedExpReverse_succ, mul_zero, add_zero]
-    have h' : ∑ i ∈ range n, r (i + 1) * restrictedExpReverse a n (i + 1) =
-        ∑ i ∈ range n, r (i + 1) * a (n - (i + 1)) := by
-      exact sum_congr rfl fun i hi => by
-        rw [restrictedExpReverse_of_le a n (i + 1) (by simp only [mem_range] at hi; lia)]
-    rw [h']
-    linarith
+    exact sum_congr rfl fun i hi => by
+      rw [restrictedExpReverse_of_le a n (i + 1) (mem_range.1 hi)]
+  have h2 := hrec (n + 1)
+  have h4 := hrec n
+  rw [sum_range_succ', hr0, Nat.sub_zero] at h2 h4
+  simp only [Nat.add_sub_add_right] at h2
+  refine ⟨(hA r).trans (hrec n).symm, ?_, (hB r).trans (restrictedExp_shifted_sum r a hrec n), ?_⟩
+  · rw [hA fun i => r (i + 1)]; push_cast at h2; linarith
+  · rw [hB fun i => r (i + 1)]; linarith
 
 /-- A recurrence with a nonnegative kernel and initial term one stays positive. -/
 private lemma restrictedExp_positive (r a : ℕ → ℝ) (hr0 : r 0 = 1) (hrnn : ∀ l, 0 ≤ r l)
