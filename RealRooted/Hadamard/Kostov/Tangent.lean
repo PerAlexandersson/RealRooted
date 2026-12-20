@@ -116,38 +116,27 @@ lemma coeffMatrix_mulVec (n : ℕ) (hn : 2 ≤ n) (v : Fin (n - 1) → ℝ) (i :
       (n.choose (i.1 + 1) : ℝ) * (Gv n v).eval (((i.1 : ℝ) + 1) / n) := by
   have hi := i.2
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by lia)
-  have hc : (n.choose (i.1 + 1) : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.choose_pos (show i.1 + 1 ≤ n by lia)).ne'
+  have hc : (n.choose (i.1 + 1) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos (by lia)).ne'
   have ha : ((n - 1).choose (i.1 + 1) : ℝ) =
       n.choose (i.1 + 1) * (((n : ℝ) - (i.1 + 1)) / n) := by
-    have h := Nat.choose_mul_succ_eq (n - 1) (i.1 + 1)
-    rw [show n - 1 + 1 = n by lia] at h
-    have h' := congrArg (fun x : ℕ => (x : ℝ)) h
-    push_cast [Nat.cast_sub (show i.1 + 1 ≤ n by lia)] at h'
+    have h' := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_mul_succ_eq (n - 1) (i.1 + 1))
+    push_cast [Nat.cast_sub (show i.1 + 1 ≤ n by lia),
+      Nat.sub_add_cancel (show 1 ≤ n by lia)] at h'
     field_simp
     linarith
   have hb : ((n - 1).choose i.1 : ℝ) = n.choose (i.1 + 1) * (((i.1 : ℝ) + 1) / n) := by
-    have h := Nat.add_one_mul_choose_eq (n - 1) i.1
-    rw [show n - 1 + 1 = n by lia] at h
-    have h' : (n : ℝ) * ((n - 1).choose i.1 : ℝ) =
-        n.choose (i.1 + 1) * ((i.1 : ℝ) + 1) := by exact_mod_cast h
+    have h' := congrArg (Nat.cast : ℕ → ℝ) (Nat.add_one_mul_choose_eq (n - 1) i.1)
+    push_cast [Nat.sub_add_cancel (show 1 ≤ n by lia)] at h'
     field_simp
     linarith
-  have e1 : 1 - ((i.1 : ℝ) + 1) / n = ((n : ℝ) - (i.1 + 1)) / n := by field_simp
   simp only [Matrix.mulVec, dotProduct, coeffMatrix, Gv, eval_finsetSum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   have hj := j.2
   simp only [eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one]
-  rw [ha, hb, e1, mul_pow, mul_pow]
-  have hexp : (n.choose (i.1 + 1) : ℝ) ^ (j.1 + 1) * (n.choose (i.1 + 1) : ℝ) ^ (n - 2 - j.1) =
-      (n.choose (i.1 + 1) : ℝ) ^ (n - 2) * n.choose (i.1 + 1) := by
-    rw [← pow_add, ← pow_succ]; congr 1; lia
-  calc _ = ((n.choose (i.1 + 1) : ℝ) ^ (j.1 + 1) * (n.choose (i.1 + 1) : ℝ) ^ (n - 2 - j.1)) *
-        (((n : ℝ) - (i.1 + 1)) / n) ^ (j.1 + 1) * (((i.1 : ℝ) + 1) / n) ^ (n - 2 - j.1) /
-        (n.choose (i.1 + 1) : ℝ) ^ (n - 2) * v j := by ring
-    _ = _ := by
-      rw [hexp]
-      field_simp
+  obtain ⟨m, hm⟩ : ∃ m, n - 2 - j.1 = m := ⟨_, rfl⟩
+  rw [ha, hb, mul_pow, mul_pow, hm, show n - 2 = j.1 + m by lia, pow_add]
+  field_simp
+  ring
 
 lemma coeffMatrix_det_ne_zero (n : ℕ) (hn : 2 ≤ n) : (coeffMatrix n).det ≠ 0 := by
   intro h

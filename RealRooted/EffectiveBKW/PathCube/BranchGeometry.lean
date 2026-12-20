@@ -89,39 +89,29 @@ theorem branch_ratio_endpoints (h : branch.check = true) :
     pairReal branch.lo.val (branch.y branch.lo.val) / Real.sqrt (branch.y branch.lo.val) < -1 ∧
       1 < pairReal branch.hi.val (branch.y branch.hi.val) /
         Real.sqrt (branch.y branch.hi.val) := by
-  have hle : branch.lo.val ≤ branch.hi.val := by norm_num [branch, QNum.val]
-  have hlo : branch.lo.val ∈ Icc branch.lo.val branch.hi.val := ⟨le_rfl, hle⟩
-  have hhi : branch.hi.val ∈ Icc branch.lo.val branch.hi.val := ⟨hle, le_rfl⟩
+  have hlo := Set.left_mem_Icc.2 (show branch.lo.val ≤ branch.hi.val by norm_num [branch, QNum.val])
+  have hhi := Set.right_mem_Icc.2 hlo.2
+  have dl : branch.lo.val ∈ sideCellLeft0.domain := by
+    norm_num [branch, sideCellLeft0, BranchCell.domain, QNum.val]
+  have dr : branch.hi.val ∈ sideCellRight1.domain := by
+    norm_num [branch, sideCellRight1, BranchCell.domain, QNum.val]
   have hleft := branch_mem_side h sideCellLeft0_check
-    (show cell000 ∈ cells by decide +kernel) sideCellLeft0_parent hlo
-    (by norm_num [branch, sideCellLeft0, BranchCell.domain, QNum.val])
+    (show cell000 ∈ cells by decide +kernel) sideCellLeft0_parent hlo dl
     (by norm_num [branch, cell000, BranchCell.domain, QNum.val])
   have hright := branch_mem_side h sideCellRight1_check
-    (show cell072 ∈ cells by decide +kernel) sideCellRight1_parent hhi
-    (by norm_num [branch, sideCellRight1, BranchCell.domain, QNum.val])
+    (show cell072 ∈ cells by decide +kernel) sideCellRight1_parent hhi dr
     (by norm_num [branch, cell072, BranchCell.domain, QNum.val])
-  have hal := IntPoly2.posOnBox_sound sideCellLeft0_aNumerator
-    (show branch.lo.val ∈ sideCellLeft0.domain by
-      norm_num [branch, sideCellLeft0, BranchCell.domain, QNum.val]) hleft
-  have har := IntPoly2.posOnBox_sound sideCellRight1_aNumerator
-    (show branch.hi.val ∈ sideCellRight1.domain by
-      norm_num [branch, sideCellRight1, BranchCell.domain, QNum.val]) hright
-  have hpl := IntPoly2.posOnBox_sound sideCellLeft0_sign
-    (show branch.lo.val ∈ sideCellLeft0.domain by
-      norm_num [branch, sideCellLeft0, BranchCell.domain, QNum.val]) hleft
-  have hpr := IntPoly2.posOnBox_sound sideCellRight1_sign
-    (show branch.hi.val ∈ sideCellRight1.domain by
-      norm_num [branch, sideCellRight1, BranchCell.domain, QNum.val]) hright
+  have hal := IntPoly2.posOnBox_sound sideCellLeft0_aNumerator dl hleft
+  have har := IntPoly2.posOnBox_sound sideCellRight1_aNumerator dr hright
+  have hpl := IntPoly2.posOnBox_sound sideCellLeft0_sign dl hleft
+  have hpr := IntPoly2.posOnBox_sound sideCellRight1_sign dr hright
   simp only [IntPoly2.eval_signed, Bool.false_eq_true, ite_true, ite_false,
     neg_mul, one_mul] at hal har hpl hpr
-  change 0 < -(polyA.eval branch.lo.val (branch.y branch.lo.val)) at hal
-  change 0 < polyA.eval branch.hi.val (branch.y branch.hi.val) at har
-  rw [eval_polyA] at hal har
-  have hel := eval_exprCPOS ((Branch.check_sound h).2.1 _ hlo)
-  have her := eval_exprCPOS ((Branch.check_sound h).2.1 _ hhi)
-  norm_num only [pow_zero, mul_one, one_mul] at hel her
-  exact ⟨ratio_lt_neg_one (branch_pos_of_check h hlo) (by linarith) (by linarith),
-    one_lt_ratio (branch_pos_of_check h hhi) har (by linarith)⟩
+  rw [show aNumerator = polyA from rfl, eval_polyA] at hal har
+  have hc := (Branch.check_sound h).2.1
+  refine ⟨ratio_lt_neg_one (branch_pos_of_check h hlo) ?_ ?_,
+    one_lt_ratio (branch_pos_of_check h hhi) har ?_⟩ <;>
+    linarith [eval_exprCPOS (hc _ hlo), eval_exprCPOS (hc _ hhi)]
 
 /-- The normalized real part is continuous throughout the rational hull. -/
 theorem continuousOn_branch_ratio (h : branch.check = true) :

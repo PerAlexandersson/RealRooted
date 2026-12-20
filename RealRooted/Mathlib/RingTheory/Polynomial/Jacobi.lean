@@ -522,43 +522,20 @@ private lemma succ_mul_choose_succ_add (x : ℝ) (k : ℕ) :
       (x + k + 1) * Ring.choose (x + k) k := by
   simpa only [add_sub_cancel_right] using succ_mul_ringChoose (x + k + 1) k
 
-private lemma coeff_succ_relation (n k : ℕ) (α β : ℝ) (hk : k < n) :
+private theorem coeff_succ_relation (n k : ℕ) (α β : ℝ) (hk : k < n) :
     (k + 1 : ℝ) * (k + α + 1) * (shiftedJacobi n α β).coeff (k + 1) =
       -((n - k : ℕ) : ℝ) * (n + α + β + k + 1) *
         (shiftedJacobi n α β).coeff k := by
-  rw [coeff_shiftedJacobi n (k + 1), coeff_shiftedJacobi n k]
-  rw [ite_eq_left hk.le, ite_eq_left (Nat.succ_le_iff.mpr hk)]
-  have hfirst := succ_mul_choose_add (α + k + 1) (n - k - 1)
-  have hsecond := succ_mul_choose_succ_add (n + α + β) k
-  have hsub : n - k - 1 + 1 = n - k := by lia
-  have htop : α + k + 1 + (n - k - 1 : ℕ) = (n : ℝ) + α := by
-    rw [Nat.cast_sub (by lia : 1 ≤ n - k), Nat.cast_sub hk.le]
-    push_cast
-    ring
-  norm_num only [Nat.cast_add, Nat.cast_one] at hfirst hsecond ⊢
-  rw [hsub, htop] at hfirst
-  have hcast : ((n - k - 1 : ℕ) : ℝ) + 1 = ((n - k : ℕ) : ℝ) := by exact_mod_cast hsub
-  have hfirst' :
-      (k + α + 1) * Ring.choose (n + α) (n - k - 1) =
-        ((n - k : ℕ) : ℝ) * Ring.choose (n + α) (n - k) := by
-    calc
-      _ = (α + k + 1) * Ring.choose (n + α) (n - k - 1) := by ring
-      _ = (((n - k - 1 : ℕ) : ℝ) + 1) * Ring.choose (n + α) (n - k) :=
-        hfirst.symm
-      _ = _ := by rw [hcast]
-  rw [show n - (k + 1) = n - k - 1 by lia]
-  have harg : (n : ℝ) + α + β + ((k : ℝ) + 1) =
-      n + α + β + k + 1 := by ring
-  rw [harg, pow_succ]
-  calc
-    _ = (-1 : ℝ) ^ k * -1 *
-        ((k + α + 1) * Ring.choose (n + α) (n - k - 1)) *
-        ((k + 1) * Ring.choose (n + α + β + k + 1) (k + 1)) := by ring
-    _ = (-1 : ℝ) ^ k * -1 *
-        (((n - k : ℕ) : ℝ) * Ring.choose (n + α) (n - k)) *
-        ((n + α + β + k + 1) * Ring.choose (n + α + β + k) k) := by
-      rw [hfirst', hsecond]
-    _ = _ := by ring
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hk
+  have h1 := succ_mul_choose_add (α + k + 1) j
+  have h2 := succ_mul_choose_succ_add (↑(k + j + 1) + α + β) k
+  rw [coeff_shiftedJacobi _ (k + 1), coeff_shiftedJacobi _ k,
+    ite_eq_left (by lia), ite_eq_left (by lia),
+    show k + j + 1 - (k + 1) = j by lia, show k + j + 1 - k = j + 1 by lia]
+  push_cast at h2 ⊢
+  linear_combination (norm := ring_nf) (-(-1 : ℝ) ^ k * (α + k + 1) *
+    Ring.choose (k + j + 1 + α) j) * h2 + ((-1 : ℝ) ^ k * (k + j + 1 + α + β + k + 1) *
+    Ring.choose (k + j + 1 + α + β + k) k) * h1
 
 private lemma coeff_jacobiOperator (p : ℝ[X]) (α β l : ℝ) (k : ℕ) :
     (X * (1 - X) * p.derivative.derivative +

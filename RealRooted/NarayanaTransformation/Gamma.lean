@@ -121,34 +121,22 @@ theorem coeff_narayanaZeroGammaPolynomial_deriv_rec
           (narayanaZeroGammaPolynomial n).coeff (k - 1) := by
   by_cases hk : 2 * k ≤ n
   · exact narayanaZeroGammaCoeff_deriv_rec_core hkpos hk
-  · by_cases htop : 2 * k ≤ n + 1
-    · have heq : 2 * k = n + 1 := by lia
-      rw [coeff_narayanaZeroGammaPolynomial_eq_factorial htop,
-        coeff_narayanaZeroGammaPolynomial_of_lt (by lia),
-        coeff_narayanaZeroGammaPolynomial_eq_factorial (by lia)]
-      have hgap₀ : n + 1 - 2 * k = 0 := by lia
-      have hgap₁ : n - 2 * (k - 1) = 1 := by lia
-      rw [hgap₀, hgap₁]
-      norm_num only [Nat.factorial_zero, Nat.factorial_one, Nat.cast_one, mul_zero,
-        add_zero]
-      field_simp [factorial_cast_ne_zero]
-      rw [factorial_succ_cast n, factorial_cast_pred hkpos]
-      have heqR := congrArg (fun m : ℕ ↦ (m : ℝ)) heq
-      push_cast at heqR ⊢
-      have hnR : (n : ℝ) = 2 * (k : ℝ) - 1 := by linarith
-      rw [hnR]
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkpos
+  rcases (by lia : n = 2 * j + 1 ∨ n ≤ 2 * j) with rfl | hn
+  · have h1 := Nat.choose_succ_succ' (2 * j + 1) j
+    rw [Nat.choose_symm_half] at h1
+    rw [coeff_narayanaZeroGammaPolynomial_of_le (by lia), coeff_narayanaZeroGammaPolynomial_of_lt
+      (by lia), coeff_narayanaZeroGammaPolynomial_of_le (by lia)]
+    simp [Nat.choose_succ_self_right, h1, show 2 * j + 1 + 1 - (j + 1) = j + 1 by lia,
+      show 2 * j + 1 - j = j + 1 by lia]
+    ring
+  · rw [coeff_narayanaZeroGammaPolynomial_of_lt (by lia), coeff_narayanaZeroGammaPolynomial_of_lt
+      (by lia)]
+    rcases hn.eq_or_lt with rfl | hlt
+    · push_cast
       ring
-    · rw [coeff_narayanaZeroGammaPolynomial_of_lt (by lia),
-        coeff_narayanaZeroGammaPolynomial_of_lt (by lia)]
-      by_cases hprev : 2 * (k - 1) ≤ n
-      · have heq : 2 * k = n + 2 := by lia
-        have heqR := congrArg (fun m : ℕ ↦ (m : ℝ)) heq
-        push_cast at heqR
-        have hfactor : 4 * (n : ℝ) + 8 - 8 * (k : ℝ) = 0 := by linarith
-        rw [hfactor]
-        ring
-      · rw [coeff_narayanaZeroGammaPolynomial_of_lt (by lia)]
-        ring
+    · rw [coeff_narayanaZeroGammaPolynomial_of_lt (by lia)]
+      ring
 
 /-- The binomial-square Narayana gamma rows satisfy a first-order differential
 recurrence. -/

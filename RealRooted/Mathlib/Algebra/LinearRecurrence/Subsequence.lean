@@ -70,36 +70,9 @@ the characteristic polynomial of that matrix. -/
   let _ := hR
   change Polynomial.monomial k 1 -
     ∑ i : Fin k, Polynomial.monomial i (-A.charpoly.coeff i) = A.charpoly
-  ext n
-  simp only [coeff_sub, coeff_monomial, Finsupp.single_apply, finsetSum_coeff]
-  rcases lt_trichotomy n k with hn | hn | hn
-  · have hsum : (∑ i : Fin k, if (i : ℕ) = n then -A.charpoly.coeff i else 0) =
-        -A.charpoly.coeff n := by
-      rw [Finset.sum_eq_single ⟨n, hn⟩]
-      · simp
-      · intro b _ hb
-        split_ifs with hbn
-        · exact (hb (Fin.ext hbn)).elim
-        · rfl
-      · simp
-    rw [hsum, ite_eq_right (ne_of_gt hn), zero_sub, neg_neg]
-  · subst n
-    have hsum : (∑ i : Fin k, if (i : ℕ) = k then -A.charpoly.coeff i else 0) = 0 := by
-      apply Finset.sum_eq_zero
-      intro i _
-      simp [i.isLt.ne]
-    rw [hsum, sub_zero, ite_eq_left rfl]
-    have hlead := A.charpoly_monic.coeff_natDegree
-    rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin] at hlead
-    exact hlead.symm
-  · have hcoeff : A.charpoly.coeff n = 0 := by
-      apply coeff_eq_zero_of_natDegree_lt
-      simpa only [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin] using hn
-    have hsum : (∑ i : Fin k, if (i : ℕ) = n then -A.charpoly.coeff i else 0) = 0 := by
-      apply Finset.sum_eq_zero
-      intro i _
-      simp [ne_of_lt (i.isLt.trans hn)]
-    rw [hsum, hcoeff, ite_eq_right (ne_of_lt hn), sub_zero]
+  conv_rhs => rw [A.charpoly_monic.as_sum, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
+  rw [← Fin.sum_univ_eq_sum_range (fun i => C (A.charpoly.coeff i) * X ^ i) k]
+  simp [← C_mul_X_pow_eq_monomial]
 
 /-- Every coordinate of a matrix orbit satisfies the recurrence encoded by the
 matrix characteristic polynomial. -/

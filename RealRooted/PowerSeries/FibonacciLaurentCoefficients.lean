@@ -231,36 +231,15 @@ theorem coeff_coeff_generatingFunction (h : ℝ) {N : ℕ} (hN : N ≠ 0) (k : �
         ((N - j).choose j : ℝ) * h ^ (N - 2 * j) *
           (j.choose k : ℝ) * ((N - 1 - j).choose k : ℝ)) / (k + 1 : ℝ) := by
   rw [generatingFunction, coeff_laurentCoeff, kernel, coeff_neg_logOf_one_sub_X_mul]
-  simp only [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
-  have he : ∑ m ∈ Finset.range (N + 1),
-      (((algebraMap ℚ (LaurentPolynomial (Polynomial ℝ)) (1 / (m : ℚ)) *
-        (m.choose (N - m) : LaurentPolynomial (Polynomial ℝ)) *
-        (LaurentPolynomial.C (Polynomial.C h) * upFactor) ^ (m - (N - m)) *
-        (upFactor * pairFactor) ^ (N - m)).coeff (-1))).coeff k =
-      ∑ m ∈ Finset.range (N + 1),
-        (1 / (m : ℝ)) * (m.choose (N - m) : ℝ) * h ^ (m - (N - m)) *
-          ((N - m).choose k : ℝ) * (m.choose (k + 1) : ℝ) := by
-    apply Finset.sum_congr rfl
-    exact fun m _ => coeff_logarithmTerm h N m k
-  rw [he, ← Finset.sum_range_reflect]
-  simp only [Nat.add_sub_cancel]
-  have ht (j : ℕ) (hj : j ∈ Finset.range (N + 1)) :
-      (1 / ((N - j : ℕ) : ℝ)) * ((N - j).choose (N - (N - j)) : ℝ) *
-        h ^ (N - j - (N - (N - j))) * ((N - (N - j)).choose k : ℝ) *
-        ((N - j).choose (k + 1) : ℝ) =
-      ((N - j).choose j : ℝ) * h ^ (N - 2 * j) *
-        (j.choose k : ℝ) * ((N - 1 - j).choose k : ℝ) / (k + 1 : ℝ) := by
-    have hjN : j ≤ N := by have := Finset.mem_range.mp hj; lia
-    rw [Nat.sub_sub_self hjN]
+  simp only [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, coeff_logarithmTerm]
+  rw [← Finset.sum_range_reflect, Finset.sum_div,
+    Finset.sum_subset (Finset.range_mono (by lia : N / 2 + 1 ≤ N + 1))]
+  · refine Finset.sum_congr rfl fun j hj => ?_
+    rw [Nat.add_sub_cancel, Nat.sub_sub_self (by have := Finset.mem_range.mp hj; lia)]
     exact logarithmTerm_eq_rowTerm h N j k hN
-  rw [Finset.sum_congr rfl ht, ← Finset.sum_div]
-  congr 1
-  symm
-  apply Finset.sum_subset (Finset.range_mono (by lia : N / 2 + 1 ≤ N + 1))
-  intro j _ hj
-  have hsmall : N - j < j := by
+  · intro j _ hj
     have : N / 2 + 1 ≤ j := by simpa only [Finset.mem_range, not_lt] using hj
-    lia
-  rw [Nat.choose_eq_zero_of_lt hsmall, Nat.cast_zero, zero_mul, zero_mul, zero_mul]
+    rw [Nat.choose_eq_zero_of_lt (by lia : N - j < j)]
+    simp
 
 end RealRooted.FibonacciLaurent

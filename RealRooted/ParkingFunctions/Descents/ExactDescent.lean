@@ -153,34 +153,13 @@ theorem coeff_exactDescentContentEnumerator {n m : ℕ}
   unfold exactDescentContentEnumerator
   rw [MvPolynomial.coeff_sum]
   simp only [MvPolynomial.coeff_monomial]
-  calc
-    (∑ x : {w : Fin (n + 1) → Fin m // descentSet w = S},
-        if wordExponent x.1 = μ.toFinsupp then 1 else 0) =
-        ∑ w ∈ Finset.univ.filter (fun w : Fin (n + 1) → Fin m =>
-          descentSet w = S),
-          if wordExponent w = μ.toFinsupp then 1 else 0 := by
-      symm
-      apply Finset.sum_subtype
-      intro w
-      simp
-    _ = (((Finset.univ.filter (fun w : Fin (n + 1) → Fin m =>
-        descentSet w = S)).filter fun w =>
-          wordExponent w = μ.toFinsupp).card : ℤ) := by
-      rw [Finset.sum_boole]
-    _ = (((contentFiber (n := n + 1) μ).filter fun w =>
-        descentSet w = S).card : ℤ) := by
-      have hfin :
-          (Finset.univ.filter (fun w : Fin (n + 1) → Fin m =>
-            descentSet w = S)).filter (fun w =>
-              wordExponent w = μ.toFinsupp) =
-            (contentFiber (n := n + 1) μ).filter (fun w =>
-              descentSet w = S) := by
-        ext w
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-          mem_contentFiber_iff, wordExponent_eq_toFinsupp_wordContent]
-        rw [Multiset.toFinsupp.injective.eq_iff]
-        tauto
-      rw [hfin]
+  rw [← Finset.sum_subtype (Finset.univ.filter fun w => descentSet w = S) (by simp)
+    fun w => if wordExponent w = μ.toFinsupp then (1 : ℤ) else 0, Finset.sum_boole,
+    Finset.filter_filter]
+  congr 2
+  ext w
+  simp [mem_contentFiber_iff, wordExponent_eq_toFinsupp_wordContent,
+    Multiset.toFinsupp.injective.eq_iff, and_comm]
 
 /-- The number of words with fixed content and exact descent set depends only
 on the multiplicity type of the content. -/
