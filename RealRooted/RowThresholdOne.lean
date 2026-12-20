@@ -131,39 +131,16 @@ theorem thresholdRow_one_action_eq_staircaseSum (fs : List ℝ[X]) (k : ℕ) :
   induction fs generalizing k with
   | nil => simp [staircaseSum]
   | cons f fs ih =>
-      cases k with
-      | zero =>
-          rw [thresholdRow]
-          simp only [List.length_cons]
-          rw [List.range_succ_eq_map]
-          simp only [List.map_cons, List.map_map, List.zipWith_cons_cons,
-            List.sum_cons]
-          rw [show thresholdEntry 0 1 0 = 1 by simp [thresholdEntry]]
-          have htail :
-              List.map (thresholdEntry 0 (1 : ℝ[X]) ∘ Nat.succ)
-                  (List.range fs.length) = thresholdRow fs.length 0 1 := by
-            apply List.map_congr_left
-            intro j hj
-            simp [thresholdEntry]
-          rw [htail, ih]
-          simp [staircaseSum]
-      | succ k =>
-          rw [thresholdRow]
-          simp only [List.length_cons]
-          rw [List.range_succ_eq_map]
-          simp only [List.map_cons, List.map_map, List.zipWith_cons_cons,
-            List.sum_cons]
-          rw [show thresholdEntry (k + 1) 1 0 = X by simp [thresholdEntry]]
-          have htail :
-              List.map (thresholdEntry (k + 1) (1 : ℝ[X]) ∘ Nat.succ)
-                  (List.range fs.length) = thresholdRow fs.length k 1 := by
-            apply List.map_congr_left
-            intro j hj
-            simp only [Function.comp_apply]
-            simp [thresholdEntry]
-          rw [htail, ih]
-          simp [staircaseSum]
-          ring
+    have hrow : thresholdRow (fs.length + 1) k (1 : ℝ[X]) =
+        thresholdEntry k 1 0 :: thresholdRow fs.length (k - 1) 1 := by
+      rw [thresholdRow, List.range_succ_eq_map, List.map_cons, List.map_map]
+      congr 1
+      refine List.map_congr_left fun j _ => ?_
+      simp only [Function.comp_apply, thresholdEntry_one]
+      lia
+    rw [List.length_cons, hrow, List.zipWith_cons_cons, List.sum_cons, ih]
+    cases k <;> simp [staircaseSum, thresholdEntry_one]
+    ring
 
 /-- The marker-one threshold matrix action is the list of staircase sums at
 the listed thresholds. -/

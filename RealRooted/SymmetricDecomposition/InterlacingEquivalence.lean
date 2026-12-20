@@ -353,33 +353,19 @@ private theorem strictInterl_b_component_of_strictInterl_right_top
     (hbp : StrictInterl b p) :
     StrictInterl b a := by
   have hp_eq : p = a + X * b := hid.1
-  have hp_nonneg : HasNonnegCoeffs p := by simpa [hp_eq] using ha_nonneg.add hb_nonneg.X_mul
-  have hpxb : StrictInterl p (X * b) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hbp hb_nonneg hp_nonneg
+  have hpxb : StrictInterl p (X * b) := strictInterl_mul_X_of_strictInterl_of_nonneg hbp hb_nonneg
+    (by simpa [hp_eq] using ha_nonneg.add hb_nonneg.X_mul)
   have hall_aXb : AllComboRealRooted a (X * b) :=
     allComboRealRooted_left_X_mul_component_of_strictInterl_right hp_eq hpxb
-  have ha_rr : (a ≠ 0 ∧ a.Splits) := ⟨ha0, hall_aXb.left_splits⟩
   have hp_deg : p.natDegree = d := by
-    apply le_antisymm hd
-    apply Polynomial.le_natDegree_of_ne_zero
-    have hcoeff_pos : 0 < p.coeff d := by
-      rw [hp_eq, Polynomial.coeff_add]
-      have ha_top_pos : 0 < a.coeff d := by
-        rw [← ha_top, Polynomial.coeff_natDegree]
-        exact ha_nonneg.pos_leadingCoeff ha0
-      have hXb_coeff_nonneg : 0 ≤ (X * b).coeff d :=
-        hb_nonneg.X_mul d
-      linarith
-    grind
-  have hbp_deg : b.natDegree + 1 = p.natDegree :=
-    natDegree_right_of_strictInterl_to_sum hp_eq ha_nonneg hb_nonneg hb0 hbp
-  have hsame : a.natDegree = (X * b).natDegree := by simp_all
-  have hstrictInterl_or : StrictInterl a (X * b) ∨ StrictInterl (X * b) a :=
-    strictInterl_of_allComboRealRooted ha_rr.1 ha_rr.2 hpxb.2.1.1 hpxb.2.1.2 hall_aXb
-      (Or.inr hsame)
+    refine le_antisymm hd (le_natDegree_of_ne_zero ?_)
+    rw [hp_eq, coeff_add, ← ha_top]
+    exact (add_pos_of_pos_of_nonneg (ha_nonneg.pos_leadingCoeff ha0) (hb_nonneg.X_mul _)).ne'
+  have hbp_deg := natDegree_right_of_strictInterl_to_sum hp_eq ha_nonneg hb_nonneg hb0 hbp
   exact strictInterl_of_strictInterl_X_mul_of_nonneg
     (strictInterl_X_mul_component_of_strictInterl_or hid ha_nonneg ha0 ha_top
-      hstrictInterl_or.symm) hb_nonneg ha_nonneg
+      (strictInterl_of_allComboRealRooted ha0 hall_aXb.left_splits hpxb.2.1.1 hpxb.2.1.2
+        hall_aXb (Or.inr (by simp_all))).symm) hb_nonneg ha_nonneg
 
 theorem BrandenSolus.first_equiv_of_top_degree
     {d : ℕ} {p a b : ℝ[X]}

@@ -597,38 +597,25 @@ theorem MvUpperHalfPlaneStable.liebSokal
       MvUpperHalfPlaneStable (applyNegDifferential F G) := by
   let kappa : sigma → ℕ := fun i => max (F.degreeOf i) (G.degreeOf i)
   let f : MvPolynomial.degreeOfLE sigma ℂ kappa :=
-    ⟨F, (MvPolynomial.mem_degreeOfLE_iff_degreeOf F).2 fun i =>
-      le_max_left (F.degreeOf i) (G.degreeOf i)⟩
+    ⟨F, (MvPolynomial.mem_degreeOfLE_iff_degreeOf F).2 fun _ => le_max_left _ _⟩
   let g : MvPolynomial.degreeOfLE sigma ℂ kappa :=
-    ⟨G, (MvPolynomial.mem_degreeOfLE_iff_degreeOf G).2 fun i =>
-      le_max_right (F.degreeOf i) (G.degreeOf i)⟩
+    ⟨G, (MvPolynomial.mem_degreeOfLE_iff_degreeOf G).2 fun _ => le_max_right _ _⟩
   have hid := diagonal_polarized_apply kappa f g
   rcases descFactorialScale_zero_or_stable kappa hF with hzero | hscaled
   · left
-    have hfzero : descFactorialScaleDegreeBox kappa f = 0 := Subtype.ext hzero
-    rw [← hid, hfzero, map_zero]
+    rw [← hid, show descFactorialScaleDegreeBox kappa f = 0 from Subtype.ext hzero, map_zero]
     change MvPolynomial.rename Sigma.fst (applyNegDifferential 0 _) = 0
     rw [applyNegDifferential_zero_left, map_zero]
   · let pf := BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa
       (descFactorialScaleDegreeBox kappa f)
     let pg := BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa g
-    have hpf : MvUpperHalfPlaneStable pf.1 :=
-      BorceaBranden.mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral
-        kappa _ hscaled
-    have hpg : MvUpperHalfPlaneStable pg.1 :=
-      BorceaBranden.mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral
-        kappa _ hG
-    have hpfma : MvPolynomial.IsMultiaffine pf.1 :=
-      (MvPolynomial.mem_degreeOfLE_iff_degreeOf pf.1).mp pf.2
-    have hpgma : MvPolynomial.IsMultiaffine pg.1 :=
-      (MvPolynomial.mem_degreeOfLE_iff_degreeOf pg.1).mp pg.2
-    rcases hpf.liebSokal_multiaffine hpg hpfma hpgma with hzero | hstable
-    · left
-      rw [← hid, show pf.1 = _ from rfl, show pg.1 = _ from rfl,
-        hzero, map_zero]
-    · right
-      rw [← hid, show pf.1 = _ from rfl, show pg.1 = _ from rfl]
-      exact hstable.rename
+    rw [← hid]
+    exact ((BorceaBranden.mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral
+        kappa (descFactorialScaleDegreeBox kappa f) hscaled).liebSokal_multiaffine
+      (BorceaBranden.mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral kappa g hG)
+      ((MvPolynomial.mem_degreeOfLE_iff_degreeOf pf.1).mp pf.2)
+      ((MvPolynomial.mem_degreeOfLE_iff_degreeOf pg.1).mp pg.2)).imp
+      (fun h => (congrArg (MvPolynomial.rename Sigma.fst) h).trans (map_zero _)) (·.rename)
 
 end
 

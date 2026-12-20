@@ -47,37 +47,21 @@ theorem ternaryRunPolynomial_strictInterl (n : ℕ) :
         natDegree_ternaryRunPolynomial 1
       simpa [ternaryRunPolynomial] using (interlaces_one_linear hdeg).toStrictInterl
   | succ n ih =>
-      let m := n + 1
-      change StrictInterl (ternaryRunPolynomial m) (ternaryRunPolynomial (m + 1))
-      have ih' : StrictInterl (ternaryRunPolynomial n) (ternaryRunPolynomial m) := by
-        simpa [m] using ih
-      have hstep : StrictInterl (ternaryRunPolynomial m)
-          ((C (-(m : ℝ) / ((m : ℝ) + 1)) +
-              C ((4 * (m : ℝ) + 3) / ((m : ℝ) + 1)) * X) *
-              ternaryRunPolynomial m +
-            (C (3 / ((m : ℝ) + 1)) * X * (1 - X)) *
-              (ternaryRunPolynomial m).derivative) := by
-        apply MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree ih'.2.1.2
-        · rw [natDegree_ternaryRunPolynomial]
-          simp [m]
-        · rw [← ternaryRunPolynomial_succ_eq_linear_add_derivative,
-            natDegree_ternaryRunPolynomial, natDegree_ternaryRunPolynomial]
-          lia
-        · rw [← ternaryRunPolynomial_succ_eq_linear_add_derivative,
-            natDegree_ternaryRunPolynomial, natDegree_ternaryRunPolynomial]
-        · simpa [← ternaryRunPolynomial_succ_eq_linear_add_derivative] using
-            ternaryRunPolynomial_pos_leadingCoeff (m + 1)
-        · exact ternaryRunPolynomial_pos_leadingCoeff m
-        · intro r hr
-          have hrNonpos : r ≤ 0 := isRoot_nonpos_of_hasNonnegCoeffs
-            (ternaryRunPolynomial_hasNonnegCoeffs m)
-            (ternaryRunPolynomial_pos_leadingCoeff m).ne_zero hr
-          have hden : 0 ≤ 3 / ((m : ℝ) + 1) := by positivity
-          have hOne : 0 ≤ 1 - r := by linarith
-          simp only [eval_mul, eval_C, eval_X, eval_sub, eval_one]
-          simpa [mul_assoc] using mul_nonpos_of_nonneg_of_nonpos hden
-            (mul_nonpos_of_nonpos_of_nonneg hrNonpos hOne)
-      rwa [← ternaryRunPolynomial_succ_eq_linear_add_derivative m] at hstep
+      have hF := ternaryRunPolynomial_succ_eq_linear_add_derivative (n + 1)
+      have hpos := ternaryRunPolynomial_pos_leadingCoeff
+      rw [hF]
+      refine MaWang.strictInterl_derivative_of_nonpos_of_splits ih.2.1.2 ?_ ?_ ?_ (hpos _) ?_
+      · rw [← hF, natDegree_ternaryRunPolynomial, natDegree_ternaryRunPolynomial]
+        lia
+      · rw [← hF, natDegree_ternaryRunPolynomial, natDegree_ternaryRunPolynomial]
+      · rw [← hF]
+        exact hpos _
+      · intro r hr
+        have := isRoot_nonpos_of_hasNonnegCoeffs (ternaryRunPolynomial_hasNonnegCoeffs (n + 1))
+          (hpos _).ne_zero hr
+        simp only [eval_mul, eval_C, eval_X, eval_sub, eval_one]
+        exact mul_nonpos_of_nonpos_of_nonneg
+          (mul_nonpos_of_nonneg_of_nonpos (by positivity) this) (by linarith)
 
 /-- The ternary increasing-run recurrence polynomial is a Pólya-frequency
 polynomial at every rank. -/

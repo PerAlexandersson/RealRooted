@@ -126,37 +126,10 @@ private theorem weightedSum_leanderXOutputRegion {n : ℕ}
       C a * (X * leanderTransform f i) + C b * leanderTransform f j := by
   rw [weightedSum_ofFn,
     C_mul_X_mul_leanderTransform_add_C_mul_leanderTransform f hij a b]
-  apply Fintype.sum_congr
-  intro h
-  by_cases hhi : h < i
-  · simp [leanderXOutputWeight, leanderXOutputRegion, hhi,
-      leanderAffineFactor]
-    ring
-  · by_cases hEqI : h = i
-    · subst h
-      by_cases hijlt : i < j
-      · simp [leanderXOutputWeight, leanderXOutputRegion, hijlt, hij]
-        ring
-      · have hEq : i = j := le_antisymm hij (le_of_not_gt hijlt)
-        subst j
-        simp [leanderXOutputWeight, leanderXOutputRegion]
-    · have ih : i < h :=
-        lt_of_le_of_ne (le_of_not_gt hhi) (Ne.symm hEqI)
-      by_cases hhj : h < j
-      · have hle : h ≤ j := hhj.le
-        simp [leanderXOutputWeight, leanderXOutputRegion, hhi, hEqI, hhj,
-          hle]
-        ring
-      · by_cases hEqJ : h = j
-        · subst h
-          have hijlt : i < j := ih
-          simp [leanderXOutputWeight, leanderXOutputRegion, hhi, hEqI,
-            hijlt]
-          ring
-        · have hnle : ¬h ≤ j := by exact fun hle => hEqJ (le_antisymm hle (le_of_not_gt hhj))
-          simp only [leanderXOutputWeight, hhi, hEqI, hhj, hEqJ, ite_false,
-            leanderXOutputRegion, hnle, map_one, one_mul, leanderAffineFactor]
-          ring
+  refine Fintype.sum_congr _ _ fun h => ?_
+  dsimp only
+  unfold leanderXOutputWeight leanderXOutputRegion leanderAffineFactor
+  split_ifs <;> first | (simp only [map_add, map_one, map_zero]; ring1) | grind
 
 /-- Leander Theorem 2.3, condition (b'): an `X`-multiple of an earlier output
 is compatible with a later output of the diagonal-omitting transform. -/

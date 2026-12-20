@@ -495,40 +495,30 @@ theorem IsFirstCollision.unique {A B : Fin r → V} {σ : Equiv.Perm (Fin r)}
     i₁ = i₂ ∧ j₁ = j₂ ∧ v₁ = v₂ := by
   obtain ⟨hvi₁, hvj₁, hij₁, hmin_i₁, hmin_v₁, hmin_j₁⟩ := h₁
   obtain ⟨hvi₂, hvj₂, hij₂, hmin_i₂, hmin_v₂, hmin_j₂⟩ := h₂
-  have hi_eq : i₁ = i₂ := by
-    rcases lt_trichotomy i₁ i₂ with hlt | rfl | hgt
-    · exact False.elim (areVertexDisjoint_iff.mp (hmin_i₂ i₁ hlt j₁ hij₁) v₁ hvi₁ hvj₁)
-    · rfl
-    · exact False.elim (areVertexDisjoint_iff.mp (hmin_i₁ i₂ hgt j₂ hij₂) v₂ hvi₂ hvj₂)
-  subst hi_eq
+  obtain rfl : i₁ = i₂ := le_antisymm
+    (not_lt.1 fun h => areVertexDisjoint_iff.mp (hmin_i₁ i₂ h j₂ hij₂) v₂ hvi₂ hvj₂)
+    (not_lt.1 fun h => areVertexDisjoint_iff.mp (hmin_i₂ i₁ h j₁ hij₁) v₁ hvi₁ hvj₁)
   have hv_mem_of_lt : ∀ {u₁ u₂ : V} (hu₁ : u₁ ∈ (P i₁).vertices) (hu₂ : u₂ ∈ (P i₁).vertices),
       (splitPrefix (P i₁) hu₁).length < (splitPrefix (P i₁) hu₂).length →
       u₁ ∈ (splitPrefix (P i₁) hu₂).vertices := by
-    let _ : _root_.Quiver V := ⟨Q⟩
     intro u₁ u₂ hu₁ hu₂ hlt
-    have hg₁ := getElem_vertices_length_splitPrefix (P i₁) hu₁
-    have hg_pre := getElem_vertices_comp_left (splitPrefix (P i₁) hu₂) (splitSuffix (P i₁) hu₂) hlt
     have hmem := List.getElem_mem (l := (splitPrefix (P i₁) hu₂).vertices)
       (n := (splitPrefix (P i₁) hu₁).length) (by
         rw [@_root_.Quiver.Path.vertices_length V ⟨Q⟩ _ _ (splitPrefix (P i₁) hu₂)]
         exact Nat.lt_succ_of_lt hlt)
-    rw [← hg_pre] at hmem
-    simpa only [splitPrefix_comp_splitSuffix (P i₁) hu₂, hg₁] using hmem
-  have hv_eq : v₁ = v₂ := by
+    rw [← getElem_vertices_comp_left (splitPrefix (P i₁) hu₂) (splitSuffix (P i₁) hu₂) hlt] at hmem
+    simpa only [splitPrefix_comp_splitSuffix (P i₁) hu₂,
+      getElem_vertices_length_splitPrefix (P i₁) hu₁] using hmem
+  obtain rfl : v₁ = v₂ := by
     by_contra hne
     have hg₁ := getElem_vertices_length_splitPrefix (P i₁) hvi₁
     have hg₂ := getElem_vertices_length_splitPrefix (P i₁) hvi₂
-    have hlen_ne : (splitPrefix (P i₁) hvi₁).length ≠ (splitPrefix (P i₁) hvi₂).length :=
-      fun heq ↦ hne (by rw [← hg₁, ← hg₂]; congr 1)
-    rcases lt_or_gt_of_ne hlen_ne with hlt | hgt
+    rcases lt_or_gt_of_ne (fun heq ↦ hne (by rw [← hg₁, ← hg₂]; congr 1) :
+      (splitPrefix (P i₁) hvi₁).length ≠ (splitPrefix (P i₁) hvi₂).length) with hlt | hgt
     · exact hmin_v₂ v₁ (hv_mem_of_lt hvi₁ hvi₂ hlt) hne j₁ hij₁ hvj₁
     · exact hmin_v₁ v₂ (hv_mem_of_lt hvi₂ hvi₁ hgt) (Ne.symm hne) j₂ hij₂ hvj₂
-  subst hv_eq
-  refine ⟨rfl, ?_, rfl⟩
-  rcases lt_trichotomy j₁ j₂ with hlt | rfl | hgt
-  · exact False.elim (hmin_j₂ j₁ hij₁ hlt hvj₁)
-  · rfl
-  · exact False.elim (hmin_j₁ j₂ hij₂ hgt hvj₂)
+  exact ⟨rfl, le_antisymm (not_lt.1 fun h => hmin_j₁ j₂ hij₂ h hvj₂)
+    (not_lt.1 fun h => hmin_j₂ j₁ hij₁ h hvj₁), rfl⟩
 
 theorem exists_isFirstCollision_of_not_isNonIntersecting (hacyc : @Quiver.IsAcyclic V ⟨Q⟩)
     {A B : Fin r → V} {σ : Equiv.Perm (Fin r)} {P : PathTuple Q A B σ}

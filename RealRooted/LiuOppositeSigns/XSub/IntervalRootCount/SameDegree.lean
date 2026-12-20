@@ -135,40 +135,19 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_same_degree_nonneg_of_noCommon
     (hno : NoCommonRoots p q)
     (hdeg : p.natDegree = q.natDegree) {μ : ℝ} (hμ : 0 < μ) :
     (X * p - C μ * q).Splits := by
-  cases hrs : p.roots.toFinset.sort (· ≤ ·) with
-  | nil =>
-      have hpdeg_zero : p.natDegree = 0 :=
-        natDegree_eq_zero_of_roots_toFinset_sort_eq_nil hpair.left_splits hrs
-      have hqdeg_zero : q.natDegree = 0 := by lia
-      simpa using
-        positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_zero
-          (f := p) (g := q) (r := 0)
-          hdeg hqdeg_zero μ hμ
-  | cons a xs =>
-      cases hxs : xs with
-      | nil =>
-          have hrs_single : p.roots.toFinset.sort (· ≤ ·) = [a] := by simpa [hxs] using hrs
-          have hhead :=
-            isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
-              hpair.left_pos.ne_zero hrs_single
-          have ha_largest : IsLargestRoot p a :=
-            isLargestRoot_of_roots_toFinset_sort_eq_singleton hpair.left_pos.ne_zero hrs_single
-          let L := (q.roots.filter (fun x => x < a)).card
-          let U := (q.roots.filter (a < ·)).card
-          have hq_bound : q.natDegree ≤ L + U := by
-            have hbound :=
-              hpair.right_natDegree_le_lower_sum_min_two_upper_of_roots_sort
-                hno (a := a) (xs := []) hrs_single
-            exact hbound
-          exact splits_of_extremal_left_root_same_degree
-            hpair hq_nonneg hno hhead ha_largest hdeg hμ
-            hq_bound
-      | cons b ys =>
-          have hrs_two :
-              p.roots.toFinset.sort (· ≤ ·) = a :: b :: ys := by
-            simpa [hxs] using hrs
-          exact hpair.xSub_splits_of_roots_sort_of_same_degree_nonneg
-            hp_nonneg hq_nonneg hno hrs_two hdeg hμ
+  rcases hrs : p.roots.toFinset.sort (· ≤ ·) with _ | ⟨a, _ | ⟨b, ys⟩⟩
+  · have hq0 : q.natDegree = 0 := by
+      have := natDegree_eq_zero_of_roots_toFinset_sort_eq_nil hpair.left_splits hrs
+      lia
+    simpa using
+      positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_zero
+        (f := p) (g := q) (r := 0) hdeg hq0 μ hμ
+  · exact splits_of_extremal_left_root_same_degree hpair hq_nonneg hno
+      (isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons hpair.left_pos.ne_zero hrs)
+      (isLargestRoot_of_roots_toFinset_sort_eq_singleton hpair.left_pos.ne_zero hrs) hdeg hμ
+      (hpair.right_natDegree_le_lower_sum_min_two_upper_of_roots_sort hno (a := a) (xs := []) hrs)
+  · exact hpair.xSub_splits_of_roots_sort_of_same_degree_nonneg
+      hp_nonneg hq_nonneg hno hrs hdeg hμ
 
 /-- Same-degree x-subtraction family in unshifted positive-split form, allowing
 common roots.  The proof peels common roots by strong induction on the right

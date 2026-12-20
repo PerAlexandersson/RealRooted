@@ -335,35 +335,24 @@ theorem LaguerreCombination.isRealRootedIn_Iio_and_hasSimpleRoots_signed
     IsRealRootedIn (Set.Iio 0) F ∧ HasSimpleRoots F := by
   dsimp only
   apply isRealRootedIn_and_hasSimpleRoots_iff.mpr
-  let Q := laguerrePochhammerSum K gamma
   let s := alpha + (n - K : ℕ) + 1
-  let p := generalizedLaguerre (n - K) alpha
-  let parameters := Q.roots.toList.map fun r ↦ s - r
-  have hQmonic : Q.Monic := monic_laguerrePochhammerSum hgamma
-  have hparameters : ∀ a ∈ parameters, 0 < a := by
-    intro a ha
-    rcases List.mem_map.mp ha with ⟨r, hr, rfl⟩
-    have hr' : r ∈ Q.roots := Multiset.mem_toList.mp hr
-    have hbound : r < alpha + 1 := hQroots r hr'
-    have hcast : 0 ≤ ((n - K : ℕ) : ℝ) := Nat.cast_nonneg _
-    dsimp [s]
-    linarith
-  have hp0 : p.coeff 0 ≠ 0 := by
-    dsimp [p]
-    rw [coeff_zero_eq_eval_zero, generalizedLaguerre_eval_zero]
-    exact (ascPochhammer_pos (n - K) (alpha + 1) (by linarith)).ne'
-  have hsteps := laguerreRaisingSteps_splits_simple_roots_neg hparameters
+  have hsteps := laguerreRaisingSteps_splits_simple_roots_neg
+    (as := (laguerrePochhammerSum K gamma).roots.toList.map fun r ↦ s - r)
+    (fun a ha => by
+      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ha
+      have := hQroots r (Multiset.mem_toList.mp hr)
+      have : (0 : ℝ) ≤ ((n - K : ℕ) : ℝ) := Nat.cast_nonneg _
+      dsimp [s]
+      linarith)
     (monic_generalizedLaguerre (n - K) alpha)
     (generalizedLaguerre_splits (n - K) halpha.le)
     (generalizedLaguerre_hasSimpleRoots (n - K) halpha.le)
-    (generalizedLaguerre_hasNonnegCoeffs (n - K) halpha.le) hp0
-  have heq :
-      ∑ j ∈ Finset.range (K + 1),
-          C ((-1 : ℝ) ^ j * gamma j) * generalizedLaguerre (n - j) alpha =
-        laguerreRaisingSteps parameters p := by
-    rw [← aeval_laguerreAuxiliary_eq_sum hKn gamma alpha]
-    exact aeval_eq_laguerreRaisingSteps_of_monic_splits hQmonic hQsplits s p
-  rw [heq]
+    (generalizedLaguerre_hasNonnegCoeffs (n - K) halpha.le)
+    (by
+      rw [coeff_zero_eq_eval_zero, generalizedLaguerre_eval_zero]
+      exact (ascPochhammer_pos (n - K) (alpha + 1) (by linarith)).ne')
+  rw [← aeval_laguerreAuxiliary_eq_sum hKn gamma alpha,
+    aeval_eq_laguerreRaisingSteps_of_monic_splits (monic_laguerrePochhammerSum hgamma) hQsplits s]
   exact ⟨hsteps.2.2.1, hsteps.2.2.2.1, hsteps.2.2.2.2.2.2⟩
 
 /-- Durán's general fixed-bandwidth criterion: a normalized auxiliary polynomial whose roots

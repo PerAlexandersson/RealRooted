@@ -460,46 +460,31 @@ private lemma A119308_coeff_recurrence_raw (n m : ℕ) :
   simp only [add_mul, coeff_add, mul_assoc, coeff_C_mul]
   ring
 
-private lemma A119308_coeff_closed (n k : ℕ) :
+private theorem A119308_coeff_closed (n k : ℕ) :
     (recurrencePolynomial n).coeff k = A119308Coeff n k := by
   induction n using Nat.strong_induction_on generalizing k with
   | ind n ih =>
-      rcases n with _ | _ | _ | n
-      · rcases k with _ | k
-        · norm_num [recurrencePolynomial, nextRow, A119308Coeff]
-        · simp [recurrencePolynomial, A119308Coeff, Nat.choose, coeff_one]
-      · rcases k with _ | _ | k
-        · norm_num [recurrencePolynomial, nextRow, A119308Coeff]
-        · norm_num [recurrencePolynomial, nextRow, A119308Coeff]
-        · simp [recurrencePolynomial, A119308Coeff, Nat.choose, coeff_X]
-      · rcases k with _ | _ | _ | k
-        · norm_num [recurrencePolynomial, nextRow, A119308Coeff]
-        · norm_num [recurrencePolynomial, nextRow, A119308Coeff]
-        · norm_num [recurrencePolynomial, nextRow, A119308Coeff, coeff_X]
-        · simp [recurrencePolynomial, A119308Coeff, Nat.choose, coeff_X]
-      · rcases k with _ | _ | _ | k
-        · rw [A119308_coeff_recurrence_raw n 0]
-          simp only [one_div, mul_coeff_zero, coeff_X_zero, zero_mul, mul_zero,
-            add_zero, coeff_X_pow, OfNat.zero_ne_ofNat, ↓reduceIte]
-          simp_rw [ih (n + 2) (by lia), ih (n + 1) (by lia),
-            ih n (by lia)]
-          simpa [Nat.add_assoc] using (A119308Coeff_rec_zero n).symm
-        · rw [A119308_coeff_recurrence_raw n 1]
-          simp only [one_div, coeff_X_mul, coeff_X_pow_mul', zero_add]
-          simp_rw [ih (n + 2) (by lia), ih (n + 1) (by lia),
-            ih n (by lia)]
-          simpa [Nat.add_assoc] using (A119308Coeff_rec_one n).symm
-        · rw [A119308_coeff_recurrence_raw n 2]
-          simp only [one_div, coeff_X_mul, coeff_X_pow_mul', zero_add,
-            Nat.reduceAdd]
-          simp_rw [ih (n + 2) (by lia), ih (n + 1) (by lia),
-            ih n (by lia)]
-          simpa [Nat.add_assoc] using (A119308Coeff_rec_two n).symm
-        · rw [A119308_coeff_succ_succ_succ n k]
-          simp_rw [ih (n + 2) (by lia), ih (n + 1) (by lia),
-            ih n (by lia)]
-          simpa [A119308CoeffRecRhs, Nat.add_assoc] using
-            (A119308Coeff_rec n k).symm
+    by_cases hn : n < 3
+    · interval_cases n <;> rcases k with _ | _ | _ | k <;>
+        norm_num [recurrencePolynomial, A119308Coeff, Nat.choose, coeff_one, coeff_X]
+    obtain ⟨n, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by lia⟩
+    have h2 := ih (n + 2) (by lia)
+    have h1 := ih (n + 1) (by lia)
+    have h0 := ih n (by lia)
+    rcases k with _ | _ | _ | k
+    · rw [A119308_coeff_recurrence_raw n 0]
+      simp only [one_div, mul_coeff_zero, coeff_X_zero, zero_mul, mul_zero,
+        add_zero, coeff_X_pow, OfNat.zero_ne_ofNat, ↓reduceIte, h0, h1, h2]
+      simpa [Nat.add_assoc] using (A119308Coeff_rec_zero n).symm
+    · rw [A119308_coeff_recurrence_raw n 1]
+      simp only [one_div, coeff_X_mul, coeff_X_pow_mul', zero_add, h0, h1, h2]
+      simpa [Nat.add_assoc] using (A119308Coeff_rec_one n).symm
+    · rw [A119308_coeff_recurrence_raw n 2]
+      simp only [one_div, coeff_X_mul, coeff_X_pow_mul', zero_add, Nat.reduceAdd, h0, h1, h2]
+      simpa [Nat.add_assoc] using (A119308Coeff_rec_two n).symm
+    · rw [A119308_coeff_succ_succ_succ n k]
+      simp only [h0, h1, h2]
+      simpa [A119308CoeffRecRhs, Nat.add_assoc] using (A119308Coeff_rec n k).symm
 
 private lemma A119308Coeff_above (n k : ℕ) (hk : n < k) :
     A119308Coeff n k = 0 := by

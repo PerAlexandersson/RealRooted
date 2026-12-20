@@ -112,36 +112,20 @@ theorem tnnMixing_lowerJacobi_two :
         (tnnMatrixAction
           (Matrix.lowerBidiagonalFin 2 (fun _ => (1 : ℝ)) (fun _ => 1))
           [1, X - C 1]) := by
-  have hreal :
-      ∀ p ∈ ([1, X - C 1] : List ℝ[X]),
-        HasPosLeadingCoeff p ∧ p.Splits := by
-    intro p hp
-    rcases List.mem_cons.mp hp with rfl | hp
-    · simp [HasPosLeadingCoeff]
-    · have hp' : p = X - C (1 : ℝ) := List.mem_singleton.mp hp
-      subst p
-      exact ⟨hasPosLeadingCoeff_X_sub_C 1, by
-        simpa [sub_eq_add_neg] using
-          (isRealRooted_affine_factor
-            (s := 1) (t := -1) zero_lt_one).2⟩
-  have hseq : IsInterlacingSeq ([1, X - C 1] : List ℝ[X]) := by
-    rw [isInterlacingSeq_iff_pairwise]
-    simpa using
-      (interlaces_one_linear (p := X - C (1 : ℝ))
-        (Polynomial.natDegree_X_sub_C 1)).toStrictInterl
-  have hpres := Matrix.lowerBidiagonalFin_map_interlacingSeq_of_posLeadingCoeff
-    (n := 2) (fun _ => (1 : ℝ)) (fun _ => 1)
-    (fun _ => zero_le_one) (fun _ => zero_le_one)
-    [1, X - C 1] (by simp) hreal hseq
-  have haction :
-      tnnMatrixAction
-          (Matrix.lowerBidiagonalFin 2 (fun _ => (1 : ℝ)) (fun _ => 1))
-          [1, X - C 1] = [1, X] := by
+  have haction : tnnMatrixAction (Matrix.lowerBidiagonalFin 2 (fun _ => (1 : ℝ)) (fun _ => 1))
+      [1, X - C 1] = [1, X] := by
     simp [tnnMatrixAction, matPolyAction, constantPolynomialMatrix,
       Matrix.lowerBidiagonalFin_apply]
-  refine ⟨haction, ?_⟩
-  rw [haction] at hpres
-  rw [haction]
-  simpa using hpres.1
+  have hpres := (Matrix.lowerBidiagonalFin_map_interlacingSeq_of_posLeadingCoeff
+    (n := 2) (fun _ => (1 : ℝ)) (fun _ => 1) (fun _ => zero_le_one) (fun _ => zero_le_one)
+    [1, X - C 1] (by simp)
+    (List.forall_mem_cons.2 ⟨by simp [HasPosLeadingCoeff], List.forall_mem_cons.2
+      ⟨⟨hasPosLeadingCoeff_X_sub_C 1, Splits.X_sub_C _⟩, by simp⟩⟩)
+    (by
+      simpa [isInterlacingSeq_iff_pairwise] using
+        (interlaces_one_linear (p := X - C (1 : ℝ))
+          (Polynomial.natDegree_X_sub_C 1)).toStrictInterl)).1
+  rw [haction] at hpres ⊢
+  exact ⟨rfl, by simpa using hpres⟩
 
 end RealRooted

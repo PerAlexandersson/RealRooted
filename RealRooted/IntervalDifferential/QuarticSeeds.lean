@@ -41,32 +41,19 @@ theorem zigzagTransform_quartic_roots_of_signs (k p : ℝ)
       360 * z ^ 4 + (12 * k - 312) * z ^ 2 + 33 - 3 * k + p := by
     simp only [F, zigzagTransform_quartic, eval_add, eval_mul, eval_C, eval_pow, eval_X]
     ring
-  have hF : F ≠ 0 := by
-    intro h
+  have hF : F ≠ 0 := fun h => by
     have hz := heval 0
-    rw [h] at hz
-    simp only [eval_zero] at hz
+    simp only [h, eval_zero] at hz
     linarith
-  have hdeg : F.natDegree ≤ 4 := by
-    rw [show F = zigzagTransform (X ^ 4 + C k * X ^ 2 + C p) by rfl,
-      zigzagTransform_natDegree, natDegree_add_C]
-    apply (natDegree_add_le _ _).trans
-    apply max_le
-    · simp
-    · exact (natDegree_C_mul_le _ _).trans (by simp)
   let x : Fin 5 → ℝ := fun i => (i.val : ℝ) / 2 - 1
-  have hx : StrictMono x := by
-    intro i j hij
-    have hv : (i.val : ℝ) < j.val := by exact_mod_cast hij
-    dsimp [x]
-    linarith
+  have hx : StrictMono x := fun i j (hij : i.val < j.val) => by
+    simp only [x]
+    linarith [(Nat.cast_lt (α := ℝ)).2 hij]
   have hsign : ∀ i : Fin 4, F.eval (x i.castSucc) * F.eval (x i.succ) < 0 := by
     intro i
     fin_cases i <;> simp only [x, heval] <;> norm_num <;> nlinarith
-  obtain ⟨_, hs, hn, hr⟩ :=
-    Polynomial.splits_nodup_roots_of_strict_sign_changes hF hdeg x hx hsign
-  refine ⟨hs, hn, ?_⟩
-  intro r hroot
-  convert hr r hroot using 1 <;> norm_num [x]
+  obtain ⟨_, hs, hn, hr⟩ := Polynomial.splits_nodup_roots_of_strict_sign_changes hF
+    ((zigzagTransform_natDegree _).le.trans (by compute_degree)) x hx hsign
+  exact ⟨hs, hn, fun r hroot => by convert hr r hroot using 1 <;> norm_num [x]⟩
 
 end RealRooted.IntervalDifferential

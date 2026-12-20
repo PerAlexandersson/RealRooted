@@ -154,34 +154,14 @@ private theorem take_sum_le_sum_min_of_mem_support_esymmList
         esymmList (R := R) (σ := σ) (cs.drop k) := by
     conv_lhs => rw [← List.take_append_drop k cs]
     simp [esymmList]
-  rw [hprod] at hd
-  have hsum := MvPolynomial.support_mul
-    (esymmList (R := R) (σ := σ) (cs.take k))
-    (esymmList (R := R) (σ := σ) (cs.drop k)) hd
-  obtain ⟨a, ha, b, _, hab⟩ := Finset.mem_add.mp hsum
-  have hab' : d = a + b := hab.symm
-  have haBound (i : σ) : a i ≤ k := by
-    calc
-      a i ≤ degreeOf i
-          (esymmList (R := R) (σ := σ) (cs.take k)) :=
-        monomial_le_degreeOf i ha
-      _ ≤ (cs.take k).length := degreeOf_esymmList_le_length i _
-      _ ≤ k := List.length_take_le k cs
-  have had (i : σ) : a i ≤ d i := by
-    rw [hab']
-    simp
-  have haDegree : a.sum (fun _ e => e) = (cs.take k).sum := by
-    have hhom := isHomogeneous_esymmList
-      (R := R) (σ := σ) (cs.take k)
-    have hdegree := hhom (mem_support_iff.mp ha)
-    rw [Finsupp.weight_apply] at hdegree
-    simpa using hdegree
-  calc
-    (cs.take k).sum = a.sum (fun _ e => e) := haDegree.symm
-    _ = ∑ i : σ, a i := Finsupp.sum_fintype _ _ (by simp)
-    _ ≤ ∑ i : σ, min k (d i) := by
-      apply Finset.sum_le_sum
-      exact fun i _ => le_min (haBound i) (had i)
+  obtain ⟨a, ha, b, -, rfl⟩ := Finset.mem_add.mp (MvPolynomial.support_mul _ _ (hprod ▸ hd))
+  have hdeg : ∑ i, a i = (cs.take k).sum := by
+    simpa [Finsupp.weight_apply, Finsupp.sum_fintype] using
+      isHomogeneous_esymmList (R := R) (σ := σ) (cs.take k) (mem_support_iff.mp ha)
+  rw [← hdeg]
+  exact Finset.sum_le_sum fun i _ => le_min
+    ((monomial_le_degreeOf i ha).trans ((degreeOf_esymmList_le_length i _).trans
+      (List.length_take_le k cs))) (by simp)
 
 private theorem esymmPart_eq_esymmList_sort_parts {N : ℕ}
     (mu : N.Partition) :

@@ -90,36 +90,19 @@ theorem transformedSection_two_eval (n : ℕ) {x : ℝ} (hx0 : 0 < x) (hx1 : x <
           (shiftedLegendreReal (n + 4)).eval x := by
   have hprev := shiftedLegendreReal_eval_pred_of_derivative_eq_zero (n + 3) hx
   have hder := shiftedLegendreReal_derivative_eval_pred (n + 3) hx0 hx1 hx
-  have hr := congrArg (fun q : ℝ[X] => q.eval x) (shiftedLegendreReal_recurrence (n + 2))
-  have hd := congrArg (fun q : ℝ[X] => q.eval x) (derivative_shiftedLegendreReal_succ (n + 2))
-  have ho := congrArg (fun q : ℝ[X] => q.eval x)
-    (shiftedLegendreReal_differential_equation (n + 2))
-  have ht := congrArg (fun q : ℝ[X] => q.eval x)
-    (factorial_mul_transformedSection (n + 2) 2)
-  simp only [eval_sub, eval_add, eval_mul, eval_pow, eval_C, eval_one, eval_ofNat,
-    eval_X, eval_zero, Function.iterate_succ_apply', Function.iterate_zero, id_eq,
-    neg_one_sq] at hr hd ho ht
-  rw [hprev] at hr
-  rw [hder] at hd
-  have hf : ((n + 2 + 2).factorial : ℝ) =
-      ((n : ℝ) + 4) * (n + 3) * (n + 2).factorial := by
-    rw [show n + 2 + 2 = (n + 2) + 1 + 1 by lia, Nat.factorial_succ,
-      Nat.factorial_succ]
-    push_cast
+  have hr := congrArg (eval x) (shiftedLegendreReal_recurrence (n + 2))
+  have hd := congrArg (eval x) (derivative_shiftedLegendreReal_succ (n + 2))
+  have ho := congrArg (eval x) (shiftedLegendreReal_differential_equation (n + 2))
+  have ht := congrArg (eval x) (factorial_mul_transformedSection (n + 2) 2)
+  have hf : ((n + 2 + 2).factorial : ℝ) = ((n : ℝ) + 4) * (n + 3) * (n + 2).factorial := by
+    push_cast [Nat.factorial_succ]
     ring
-  rw [hf] at ht
+  simp only [eval_sub, eval_add, eval_mul, eval_pow, eval_C, eval_one, eval_ofNat, eval_X,
+    eval_zero, Function.iterate_succ_apply', Function.iterate_zero, id_eq, neg_one_sq, hprev, hder,
+    hf] at hr hd ho ht
   push_cast at hr hd ho ht
-  have hratio : ((n : ℝ) + 3) * (transformedSection (n + 4) 2).eval x =
-      (4 * (2 * (n : ℝ) + 7) * (x * (1 - x)) ^ 2 -
-        ((n : ℝ) + 5) * (x * (1 - x))) *
-          (shiftedLegendreReal (n + 4)).eval x := by
-    apply mul_left_cancel₀ (by positivity :
-      ((n : ℝ) + 4) * (n + 2).factorial ≠ 0)
-    linear_combination ht +
-      (n + 2).factorial * x * (1 - x) *
-        (ho + hd - ((n : ℝ) + 4) * hr)
-  apply mul_left_cancel₀ (by positivity : (n : ℝ) + 3 ≠ 0)
   field_simp
-  linear_combination hratio
+  apply mul_left_cancel₀ (by positivity : ((n : ℝ) + 4) * (n + 2).factorial ≠ 0)
+  linear_combination ht + (n + 2).factorial * x * (1 - x) * (ho + hd - ((n : ℝ) + 4) * hr)
 
 end RealRooted.LegendrePerturbation

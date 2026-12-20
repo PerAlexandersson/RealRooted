@@ -196,38 +196,12 @@ private theorem tendsto_coeff_shiftedPreimage (gamma : ℕ → ℝ)
           (shiftedPreimage gamma (realDiagonalOperator gamma f)
             (1 / (n + 1 : ℝ))).coeff j)
         Filter.atTop (nhds (f.coeff j)) := by
-  have heps : Filter.Tendsto (fun n : ℕ => (1 / (n + 1 : ℝ)))
-      Filter.atTop (nhds 0) :=
-    tendsto_one_div_add_atTop_nhds_zero_nat
-  have harg : Filter.Tendsto
-      (fun n : ℕ => ((1 / (n + 1 : ℝ) : ℝ) : ℂ) * Complex.I)
-      Filter.atTop (nhds 0) := by
-    simpa using ((Complex.continuous_ofReal.tendsto 0).comp heps).mul_const
-      Complex.I
-  have hshift :=
-    (continuous_coeff_comp_X_add_C_complex
-      (realDiagonalOperator gamma f) j).tendsto 0 |>.comp harg
-  have hshift' : Filter.Tendsto
-      (fun n : ℕ =>
-        ((realDiagonalOperator gamma f).comp
-          (X + C (((1 / (n + 1 : ℝ) : ℝ) : ℂ) * Complex.I))).coeff j)
-      Filter.atTop (nhds ((realDiagonalOperator gamma f).coeff j)) := by
-    change Filter.Tendsto
-      (fun n : ℕ =>
-        ((realDiagonalOperator gamma f).comp
-          (X + C (((1 / (n + 1 : ℝ) : ℝ) : ℂ) * Complex.I))).coeff j)
-      Filter.atTop
-      (nhds (((realDiagonalOperator gamma f).comp (X + C 0)).coeff j))
-      at hshift
-    simpa using hshift
-  have hscaled := (tendsto_const_nhds.mul hshift' : Filter.Tendsto
-    (fun n : ℕ => ((gamma j : ℂ)⁻¹) *
-      ((realDiagonalOperator gamma f).comp
-        (X + C (((1 / (n + 1 : ℝ) : ℝ) : ℂ) * Complex.I))).coeff j)
-    Filter.atTop (nhds (((gamma j : ℂ)⁻¹) *
-      (realDiagonalOperator gamma f).coeff j)))
+  have harg := ((Complex.continuous_ofReal.tendsto 0).comp
+    tendsto_one_div_add_atTop_nhds_zero_nat).mul_const Complex.I
+  have hshift := (continuous_coeff_comp_X_add_C_complex
+    (realDiagonalOperator gamma f) j).tendsto _ |>.comp harg
   simpa [shiftedPreimage, coeff_realDiagonalOperator, hgamma j]
-    using hscaled
+    using (tendsto_const_nhds (x := (gamma j : ℂ)⁻¹)).mul hshift
 
 private theorem natDegree_shiftedPreimage_le (gamma : ℕ → ℝ)
     (p : ℂ[X]) (r : ℝ) :
