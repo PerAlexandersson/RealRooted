@@ -521,34 +521,23 @@ private theorem strictInterl_sum_refined_Icc_sum_refined_range {n : ℕ} (hn : 2
       (∑ k ∈ Finset.range (n + 1), C (h k) * refined n k ∅ (Finset.range n)) := by
   have hD := (isInterlacingDiagram_range n hn).1
   obtain ⟨hne3, hsp3⟩ := isRealRooted_sum_refined_Icc (n := n) hh h0
-  obtain ⟨hne2, hsp2⟩ := isRealRooted_sum_refined_range (n := n) hh h0
+  obtain ⟨hne2, -⟩ := isRealRooted_sum_refined_range (n := n) hh h0
   rw [← erase_zero_range] at hne3 hsp3 ⊢
-  have hbot : Interl (∑ k ∈ Finset.range (n + 1),
-        C (h k) * refined n k ∅ ((Finset.range n).erase 0))
+  have hbot : Interl (∑ k ∈ Finset.range (n + 1), C (h k) * top n (Finset.range n) k)
       (∑ k ∈ Finset.range (n + 1), C (h k) * bot n (Finset.range n) k) := by
     refine Interl.finsetSum_pairwise_of_nonneg _ _ _ _ (fun i hi j hj => ?_)
       (fun k _ => hasNonnegCoeffs_C_mul (hh k) (hasNonnegCoeffs_refined n k ∅ _))
       (fun k _ => hasNonnegCoeffs_C_mul (hh k) (hasNonnegCoeffs_refined n k {0} _))
-    have hi' := Finset.mem_range.1 hi
-    have hj' := Finset.mem_range.1 hj
+    simp only [Finset.mem_range] at hi hj
     exact ((hD.top_bot i j (by lia) (by lia)).C_mul_left_of_nonneg (hh i)).C_mul_right_of_nonneg
       (hh j)
-  have hsum : ∑ k ∈ Finset.range (n + 1), C (h k) * refined n k ∅ (Finset.range n) =
-      ∑ k ∈ Finset.range (n + 1), C (h k) * refined n k ∅ ((Finset.range n).erase 0) +
-        ∑ k ∈ Finset.range (n + 1), C (h k) * bot n (Finset.range n) k := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [← mul_add]
-    exact congrArg (C (h k) * ·) (mid_eq_top_add_bot n (Finset.range n) k)
-  have hint : Interl (∑ k ∈ Finset.range (n + 1),
-        C (h k) * refined n k ∅ ((Finset.range n).erase 0))
-      (∑ k ∈ Finset.range (n + 1), C (h k) * refined n k ∅ (Finset.range n)) := by
-    rw [hsum]
-    exact interl_add_right_of_common_left_of_nonneg (Interl.refl fun _ => hsp3) hbot
-      (hasNonnegCoeffs_sum_C_mul_refined n hh _ _)
-      (hasNonnegCoeffs_finsetSum _ _ fun k _ =>
-        hasNonnegCoeffs_C_mul (hh k) (hasNonnegCoeffs_refined n k {0} _))
-  exact hint.toStrictInterl_of_ne hne3 hne2
+  have hmid (k : ℕ) : refined n k ∅ (Finset.range n) =
+      refined n k ∅ ((Finset.range n).erase 0) + bot n (Finset.range n) k :=
+    mid_eq_top_add_bot n _ k
+  simp only [hmid, mul_add, Finset.sum_add_distrib] at hne2 ⊢
+  exact (interl_add_right_of_common_left_of_nonneg (Interl.refl fun _ => hsp3) hbot
+    (hasNonnegCoeffs_sum_C_mul_refined n hh ∅ _)
+    (hasNonnegCoeffs_sum_C_mul_refined n hh {0} _)).toStrictInterl_of_ne hne3 hne2
 
 
 private theorem strictInterl_sum_refined_Icc_sum_refined_range_one {h : ℕ → ℝ}

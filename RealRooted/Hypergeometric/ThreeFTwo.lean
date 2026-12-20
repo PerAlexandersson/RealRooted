@@ -575,27 +575,10 @@ private theorem term_mul {a c u v : ℝ} (ha : 0 < a) (hc : 0 < c)
     apply mul_right_cancel₀ hn
     field_simp
     nlinarith [h]
-  have hp₁ := (ascPochhammer_pos n a ha).ne'
-  have hp₂ := (ascPochhammer_pos n c hc).ne'
-  have hp₃ := (ascPochhammer_pos n u hu).ne'
-  have hp₄ := (ascPochhammer_pos n v hv).ne'
-  have hp₅ := (ascPochhammer_pos k a ha).ne'
-  have hp₆ := (ascPochhammer_pos k c hc).ne'
-  have hv₀ := hv.ne'
-  have hvn : v + (n : ℝ) ≠ 0 := by positivity
-  have hun : u + (n : ℝ) ≠ 0 := by positivity
-  have hvnn : v + (n : ℝ) + 1 ≠ 0 := by positivity
-  have han : a + (n : ℝ) ≠ 0 := by positivity
-  have hcn : c + (n : ℝ) ≠ 0 := by positivity
-  have hvk : v + (k : ℝ) ≠ 0 := by positivity
-  have huk : u + (k : ℝ) ≠ 0 := by positivity
-  have hak : a + (k : ℝ) ≠ 0 := by positivity
-  have hck : c + (k : ℝ) ≠ 0 := by positivity
-  have hvkk : v + (k : ℝ) + 1 ≠ 0 := by positivity
+  have hP (m : ℕ) {x : ℝ} (hx : 0 < x) := (ascPochhammer_pos m x hx).ne'
   simp only [term, mulRatio, ascPochhammer_succ_eval, pow_succ, Nat.cast_add,
-    Nat.cast_one, poch_shift hv₀, hchoose]
-  simp only [add_sub_assoc]
-  field_simp
+    Nat.cast_one, poch_shift hv.ne', hchoose, add_sub_assoc]
+  field_simp [hP n ha, hP n hc, hP n hu, hP n hv, hP k ha, hP k hc]
   ring
 
 private def part (a c u v r : ℝ) : ℕ → ℝ
@@ -671,29 +654,20 @@ private theorem term_recurrence {a c u v : ℝ} (ha : 0 < a) (hc : 0 < c)
         (W 0 + W 1 + W 2) * term a c u v (n + 2) k -
         (W 3 * (W 0 + W 1) + W 4 * W 0) * term a c v (u - 1) (n + 1) k -
         (W 5 * W 4 * W 0) * term a c (u - 1) (v - 1) n k := by
-  have hu₀ : 0 < u := by linarith
-  have hv₀ : 0 < v := by linarith
-  have hu₁ : 0 < u - 1 := sub_pos.mpr hu
-  have hv₁ : 0 < v - 1 := sub_pos.mpr hv
-  have h₀ := term_step ha hc hu₀ hv₀ (n + 2) k
-  have h₁ := term_step ha hc hv₀ hu₁ (n + 1) k
-  simp only [sub_add_cancel, Nat.add_assoc] at h₀ h₁
-  rw [term_symm a c v u (n + 2) k] at h₁
-  have h₂ := term_step ha hc hu₁ hv₁ n k
-  simp only [sub_add_cancel] at h₂
-  rw [term_symm a c (u - 1) v (n + 1) k] at h₂
+  have h₀ := term_step ha hc (by linarith : 0 < u) (by linarith : 0 < v) (n + 2) k
+  have h₁ := term_step ha hc (by linarith : 0 < v) (sub_pos.mpr hu) (n + 1) k
+  have h₂ := term_step ha hc (sub_pos.mpr hu) (sub_pos.mpr hv) n k
+  simp only [sub_add_cancel, Nat.add_assoc, term_symm a c v u (n + 2) k,
+    term_symm a c (u - 1) v (n + 1) k] at h₀ h₁ h₂
   have hs : (if k = 0 then 0 else term a c u v (n + 2) (k - 1)) =
       mulRatio a c u v (n + 2) k * term a c u (v + 1) (n + 3) k := by
     cases k with
     | zero => simp [mulRatio]
-    | succ k => simpa using term_mul ha hc hu₀ hv₀ (n + 2) k
-  have hi := ratio_identity ha hc hu hv
-    (r := (n + 2 : ℕ)) (k := k) (by exact_mod_cast (show 3 ≤ n + 2 by lia))
-    (Nat.cast_nonneg k)
-  have hn₁ : ((n + 2 : ℕ) : ℝ) - 1 = (n + 1 : ℕ) := by push_cast; ring
-  have hn₂ : ((n + 2 : ℕ) : ℝ) - 2 = (n : ℝ) := by push_cast; ring
+    | succ k => simpa using term_mul ha hc (by linarith : 0 < u) (by linarith : 0 < v) (n + 2) k
+  have hi := ratio_identity ha hc hu hv (r := (n + 2 : ℕ)) (by norm_cast; lia) (Nat.cast_nonneg k)
+  rw [show ((n + 2 : ℕ) : ℝ) - 1 = (n + 1 : ℕ) by push_cast; ring,
+    show ((n + 2 : ℕ) : ℝ) - 2 = n by push_cast; ring] at hi
   dsimp only at hi ⊢
-  rw [hn₁, hn₂] at hi
   push_cast at hi h₀ h₁ h₂
   rw [hs, h₂, h₁, h₀]
   linear_combination -(term a c u (v + 1) (n + 3) k) * hi

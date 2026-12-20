@@ -61,32 +61,17 @@ theorem succ_mul_mul_coeff_generalizedLaguerre
   rw [coeff_generalizedLaguerre,
     ite_eq_left (Nat.succ_le_iff.mpr hk), coeff_generalizedLaguerre,
     ite_eq_left hk.le]
-  have hpoch :
-      (ascPochhammer R (n - k)).eval (α + k + 1) =
-        (α + k + 1) *
-          (ascPochhammer R (n - (k + 1))).eval (α + (k + 1) + 1) := by
-    rw [show n - k = (n - (k + 1)) + 1 by lia,
-      ascPochhammer_succ_left]
-    simp [eval_mul, eval_comp]
-    ring_nf
-  have hchoose := congrArg (Nat.castRingHom R)
-    (Nat.choose_succ_right_eq n k)
-  change (((n.choose (k + 1)) * (k + 1) : ℕ) : R) =
-    ((n.choose k * (n - k) : ℕ) : R) at hchoose
-  push_cast at hchoose
-  norm_num only [Nat.cast_add, Nat.cast_one] at hchoose hpoch ⊢
-  rw [hpoch]
-  calc
-    ((k : R) + 1) * (α + k + 1) *
-        ((n.choose (k + 1) : R) *
-          (ascPochhammer R (n - (k + 1))).eval (α + ((k : R) + 1) + 1)) =
-      ((n.choose (k + 1) : R) * ((k : R) + 1)) *
-        ((α + k + 1) *
-          (ascPochhammer R (n - (k + 1))).eval
-            (α + ((k : R) + 1) + 1)) := by ring
-    _ = (n - k : ℕ) * ((n.choose k : R) *
-        ((α + k + 1) * (ascPochhammer R (n - (k + 1))).eval
-          (α + ((k : R) + 1) + 1))) := by rw [hchoose]; ring
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hk
+  have hchoose := congrArg (Nat.castRingHom R) (Nat.choose_succ_right_eq (k + m + 1) k)
+  have e1 : k + m + 1 - k = m + 1 := by lia
+  have e2 : k + m + 1 - (k + 1) = m := by lia
+  rw [e1, e2, ascPochhammer_succ_left]
+  simp only [map_mul, eval_mul, eval_comp, eval_X, eval_add, eval_one, e1] at hchoose ⊢
+  push_cast at hchoose ⊢
+  rw [add_assoc α (k : R) 1]
+  generalize eval (α + ((k : R) + 1) + 1) (ascPochhammer R m) = Q
+  calc _ = (((k + m + 1).choose (k + 1) : R) * (k + 1)) * ((α + (k + 1)) * Q) := by ring
+    _ = _ := by rw [hchoose]; ring
 
 /-- Coefficient form of the generalized Laguerre differential equation. -/
 theorem generalizedLaguerre_differential_coeff

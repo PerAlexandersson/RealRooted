@@ -58,32 +58,19 @@ private theorem sum_conjugate_pairs (s : Finset ℂ) (hc : ∀ z ∈ s, conj z �
   classical
   have hsum : ∑ z ∈ s.filter (fun z => z.im < 0), f z =
       ∑ z ∈ s.filter (fun z => 0 < z.im), f z := by
-    apply Finset.sum_bij (fun z _ => conj z)
-    · intro z hz
-      obtain ⟨hz, hzneg⟩ := Finset.mem_filter.mp hz
-      exact Finset.mem_filter.mpr ⟨hc z hz, by simpa only [Complex.conj_im] using neg_pos.mpr hzneg⟩
-    · exact fun z hz w hw he => (starRingEnd ℂ).injective he
-    · intro z hz
-      obtain ⟨hz, hzpos⟩ := Finset.mem_filter.mp hz
-      refine ⟨conj z, Finset.mem_filter.mpr ⟨hc z hz, ?_⟩, ?_⟩
-      · simpa only [Complex.conj_im] using neg_neg_of_pos hzpos
-      · exact star_star z
-    · exact fun z hz => (hf z (Finset.mem_filter.mp hz).1).symm
+    refine Finset.sum_nbij' conj conj (fun z hz => ?_) (fun z hz => ?_) (fun z _ => star_star z)
+      (fun z _ => star_star z) fun z hz => (hf z (Finset.mem_filter.1 hz).1).symm <;>
+    · obtain ⟨hz, hzi⟩ := Finset.mem_filter.1 hz
+      simpa using ⟨hc z hz, hzi⟩
   have hpoint (z : ℂ) : f z = (if z.im = 0 then f z else 0) +
       (if 0 < z.im then f z else 0) + (if z.im < 0 then f z else 0) := by
     rcases lt_trichotomy z.im 0 with hz | hz | hz
     · simp [hz, hz.ne, hz.not_gt]
     · simp [hz]
     · simp [hz, hz.ne', hz.not_gt]
-  calc
-    _ = ∑ z ∈ s, ((if z.im = 0 then f z else 0) +
-        (if 0 < z.im then f z else 0) + (if z.im < 0 then f z else 0)) :=
-      Finset.sum_congr rfl fun z _ => hpoint z
-    _ = (∑ z ∈ s.filter (fun z => z.im = 0), f z) +
-        (∑ z ∈ s.filter (fun z => 0 < z.im), f z) +
-        ∑ z ∈ s.filter (fun z => z.im < 0), f z := by
-      simp only [Finset.sum_add_distrib, Finset.sum_filter]
-    _ = _ := by rw [hsum]; ring
+  rw [Finset.sum_congr rfl fun z _ => hpoint z]
+  simp only [Finset.sum_add_distrib, ← Finset.sum_filter, hsum]
+  ring
 
 private theorem conjugatePairForm_sigNeg_eq_sigPos {ι : Type*} [Fintype ι]
     (w : ι → ℂ) : _root_.sigNeg (conjugatePairForm w) = _root_.sigPos (conjugatePairForm w) := by
