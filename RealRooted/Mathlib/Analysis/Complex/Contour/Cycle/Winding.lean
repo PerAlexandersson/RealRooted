@@ -160,41 +160,22 @@ constancy for the closed generator curves. -/
 theorem isLocallyConstant_windingNumber (C : Cycle) :
     IsLocallyConstant (fun z : {z : ℂ // z ∉ trace C} ↦ windingNumber z C) := by
   classical
-  have hterm : ∀ γ ∈ FreeAbelianGroup.support C,
-      IsLocallyConstant (fun z : {z : ℂ // z ∉ trace C} ↦
-        (FreeAbelianGroup.coeff γ C : ℂ) *
-          Complex.Contour.windingNumber γ γ.a γ.b z) := by
+  have hterm : ∀ γ ∈ FreeAbelianGroup.support C, IsLocallyConstant
+      (fun z : {z : ℂ // z ∉ trace C} ↦ Complex.Contour.windingNumber γ γ.a γ.b z) := by
     intro γ hγ
     obtain ⟨P, hP, hdiff⟩ := γ.isPiecewiseC1On.exists_countable_differentiableAt
-    let inclusion : {z : ℂ // z ∉ trace C} →
-        {z : ℂ // ∀ t ∈ uIcc γ.a γ.b, γ t ≠ z} :=
-      fun z ↦ ⟨z, avoids_of_mem_support z.property hγ⟩
-    have hinclusion : Continuous inclusion := by fun_prop
-    have hlocal := Complex.Contour.isLocallyConstant_windingNumber_of_closed γ.source_eq_target
-      hP γ.continuousOn hdiff γ.intervalIntegrable_deriv
-    exact (IsLocallyConstant.const (FreeAbelianGroup.coeff γ C : ℂ)).mul
-      (hlocal.comp_continuous hinclusion)
-  have hsum_aux : ∀ (s : Finset PiecewiseC1ClosedCurve),
-      s ⊆ FreeAbelianGroup.support C →
-        IsLocallyConstant (fun z : {z : ℂ // z ∉ trace C} ↦
-          ∑ γ ∈ s, (FreeAbelianGroup.coeff γ C : ℂ) *
-            Complex.Contour.windingNumber γ γ.a γ.b z) := by
-    intro s hs
-    induction s using Finset.induction_on with
-    | empty => exact IsLocallyConstant.of_constant _ fun _ _ ↦ rfl
-    | @insert γ s hγs ih =>
-        have hγC : γ ∈ FreeAbelianGroup.support C := hs (Finset.mem_insert_self γ s)
-        have hsC : s ⊆ FreeAbelianGroup.support C := fun _ h ↦ hs (Finset.mem_insert_of_mem h)
-        simpa only [Finset.sum_insert hγs] using
-          (hterm γ hγC).comp₂ (ih hsC) (fun x y : ℂ ↦ x + y)
-  have hsum := hsum_aux (FreeAbelianGroup.support C) Subset.rfl
-  have heq : (fun z : {z : ℂ // z ∉ trace C} ↦ windingNumber z C) =
-      fun z : {z : ℂ // z ∉ trace C} ↦ ∑ γ ∈ FreeAbelianGroup.support C,
-        (FreeAbelianGroup.coeff γ C : ℂ) *
-          Complex.Contour.windingNumber γ γ.a γ.b z := by
-    funext z
-    exact windingNumber_eq_sum_support C z
-  rwa [heq]
+    have hcont : Continuous fun z : {z : ℂ // z ∉ trace C} ↦
+        (⟨z, avoids_of_mem_support z.property hγ⟩ : {z : ℂ // ∀ t ∈ uIcc γ.a γ.b, γ t ≠ z}) := by
+      fun_prop
+    have h2 := (Complex.Contour.isLocallyConstant_windingNumber_of_closed γ.source_eq_target
+      hP γ.continuousOn hdiff γ.intervalIntegrable_deriv).comp_continuous hcont
+    exact h2
+  rw [IsLocallyConstant.iff_eventually_eq]
+  intro z
+  filter_upwards [(Filter.eventually_all_finset _).mpr
+    fun γ hγ ↦ (hterm γ hγ).eventually_eq z] with y hy
+  rw [windingNumber_eq_sum_support, windingNumber_eq_sum_support]
+  exact Finset.sum_congr rfl fun γ hγ ↦ by rw [hy γ hγ]
 
 /-- The winding number of a contour cycle is constant on each connected component of the
 complement of its trace. -/
