@@ -31,42 +31,25 @@ namespace Polynomial
 def bernsteinCoeff (p : ℝ[X]) (n i : ℕ) : ℝ :=
   ∑ k ∈ range (i + 1), p.coeff k * ((i.choose k : ℝ) / (n.choose k : ℝ))
 
-private lemma X_pow_eq_sum_bernsteinPolynomial (n k : ℕ) (hk : k ≤ n) :
+private theorem X_pow_eq_sum_bernsteinPolynomial (n k : ℕ) (hk : k ≤ n) :
     (X : ℝ[X]) ^ k = ∑ i ∈ range (n + 1),
       C ((i.choose k : ℝ) / (n.choose k : ℝ)) * bernsteinPolynomial ℝ n i := by
   have hnk : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
-  have h1 : (X : ℝ[X]) ^ k = X ^ k * (X + (1 - X)) ^ (n - k) := by simp
-  rw [h1, add_pow, mul_sum]
-  have hr : n + 1 = k + (n - k + 1) := by lia
-  conv_rhs => rw [hr, sum_range_add]
-  have hz : ∑ x ∈ range k,
-      C ((x.choose k : ℝ) / (n.choose k : ℝ)) * bernsteinPolynomial ℝ n x = 0 := by
-    apply sum_eq_zero
-    intro x hx
-    rw [mem_range] at hx
-    simp [Nat.choose_eq_zero_of_lt hx]
-  rw [hz, zero_add]
-  apply sum_congr rfl
-  intro j hj
-  rw [mem_range] at hj
-  have hc := Nat.choose_mul (n := n) (k := k + j) (s := k) (by lia)
-  rw [show k + j - k = j by lia] at hc
-  have hc' : ((n.choose (k + j) : ℝ)) * ((k + j).choose k : ℝ) =
-      (n.choose k : ℝ) * ((n - k).choose j : ℝ) := by
-    exact_mod_cast hc
-  rw [bernsteinPolynomial, show n - (k + j) = n - k - j by lia]
+  rw [show (X : ℝ[X]) ^ k = X ^ k * (X + (1 - X)) ^ (n - k) by simp, add_pow, mul_sum]
+  conv_rhs => rw [show n + 1 = k + (n - k + 1) by lia, sum_range_add]
+  rw [sum_eq_zero (s := range k) (fun x hx => by
+    simp [Nat.choose_eq_zero_of_lt (mem_range.1 hx)]), zero_add]
+  refine sum_congr rfl fun j hj => ?_
+  have hc := Nat.choose_mul (n := n) (k := k + j) (s := k) (by have := mem_range.1 hj; lia)
+  rw [Nat.add_sub_cancel_left] at hc
   have hC : C ((((k + j).choose k : ℕ) : ℝ) / (n.choose k : ℝ)) *
       (n.choose (k + j) : ℝ[X]) = ((n - k).choose j : ℝ[X]) := by
     rw [← C_eq_natCast, ← C_eq_natCast, ← C_mul]
     congr 1
     field_simp
-    linarith [hc']
-  calc
-    X ^ k * (X ^ j * (1 - X) ^ (n - k - j) * ((n - k).choose j : ℝ[X])) =
-        (C ((((k + j).choose k : ℕ) : ℝ) / (n.choose k : ℝ)) *
-          (n.choose (k + j) : ℝ[X])) *
-          (X ^ (k + j) * (1 - X) ^ (n - k - j)) := by rw [hC]; ring
-    _ = _ := by ring
+    exact_mod_cast (mul_comm _ _).trans hc
+  rw [bernsteinPolynomial, show n - (k + j) = n - k - j by lia, ← hC]
+  ring
 
 /-- A polynomial of degree at most `n` expanded in the degree-`n` Bernstein basis. -/
 theorem eq_sum_bernsteinPolynomial_of_natDegree_le (p : ℝ[X]) (n : ℕ)

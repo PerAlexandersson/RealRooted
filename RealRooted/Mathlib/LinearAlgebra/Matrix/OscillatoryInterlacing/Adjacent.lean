@@ -177,36 +177,23 @@ theorem IsTotallyNonneg.diagonal_pos_of_det_ne_zero {N : ℕ}
     ∀ i, 0 < A i i := by
   induction N with
   | zero =>
-      intro i
-      rw [Fin.eq_zero i]
-      have hne : A 0 0 ≠ 0 := by simpa [Matrix.det_fin_one] using hdet
-      exact lt_of_le_of_ne (hA.nonneg 0 0) hne.symm
+      exact Fin.forall_fin_one.2 (lt_of_le_of_ne (hA.nonneg 0 0)
+        fun h => hdet (by simpa [Matrix.det_fin_one] using h.symm))
   | succ N ih =>
-      let L := whitneyClearLowerAux A (N + 1)
       let B := whitneyClearFirstAux A (N + 1)
-      obtain ⟨hL, hB, hBdet, hfactor, hBzero⟩ :=
-        whitneyClearFirst_factorization A hA hdet
-      obtain ⟨hBtrailing, hBtrailingDet⟩ :=
-        whitneyClearFirst_trailing A hA hdet
-      have hBdetne : B.det ≠ 0 := by rwa [hBdet]
-      have hB00ne : B 0 0 ≠ 0 := by
-        intro hzero
-        apply hBdetne
-        rw [det_eq_entry_zero_zero_mul_trailing_of_firstColumn_zero B
-          (fun i ↦ hBzero i.succ (Fin.succ_pos i)), hzero, zero_mul]
-      have hBdiag : ∀ i, 0 < B i i := by
-        intro i
-        refine Fin.cases ?_ (fun k ↦ ?_) i
-        · exact lt_of_le_of_ne (hB.nonneg 0 0) hB00ne.symm
-        · simpa [B] using ih hBtrailing hBtrailingDet k
-      have hLdiag : ∀ i, L i i = 1 :=
-        (whitneyClearLowerAux_unitLower A (N + 1)).2
+      obtain ⟨hL, hB, hBdet, hfactor, hBzero⟩ := whitneyClearFirst_factorization A hA hdet
+      obtain ⟨hBtrailing, hBtrailingDet⟩ := whitneyClearFirst_trailing A hA hdet
+      have hB00ne : B 0 0 ≠ 0 := fun hzero => hdet (by
+        rw [← hBdet, det_eq_entry_zero_zero_mul_trailing_of_firstColumn_zero B
+          (fun i ↦ hBzero i.succ (Fin.succ_pos i)), hzero, zero_mul])
       intro i
+      have hBi : 0 < B i i := by
+        refine Fin.cases (lt_of_le_of_ne (hB.nonneg 0 0) hB00ne.symm) (fun k ↦ ?_) i
+        simpa [B] using ih hBtrailing hBtrailingDet k
       rw [hfactor, Matrix.mul_apply]
-      have hterm : 0 < L i i * B i i := by simpa [hLdiag] using hBdiag i
-      exact lt_of_lt_of_le hterm (Finset.single_le_sum
-        (fun j _ ↦ mul_nonneg (hL.nonneg i j) (hB.nonneg j i))
-        (Finset.mem_univ i))
+      exact lt_of_lt_of_le (by rwa [(whitneyClearLowerAux_unitLower A (N + 1)).2 i, one_mul])
+        (Finset.single_le_sum (fun j _ ↦ mul_nonneg (hL.nonneg i j) (hB.nonneg j i))
+          (Finset.mem_univ i))
 
 private theorem IsTotallyNonneg.northeast_zero_of_southeast_zero {N : ℕ}
     {A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ}

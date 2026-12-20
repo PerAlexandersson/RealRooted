@@ -296,33 +296,13 @@ theorem affineEulerRayleighRow_rename_succ
       rename (fun j : Nat => j + 1)
         (affineEulerRayleighRow
           (Fin.valEmbedding : Fin m → Nat) P i) := by
-  calc
-    _ = coordinateWronskian
-        (affineEulerCore (Fin.valEmbedding : Fin (m + 1) → Nat) 0
-          (rename (fun j : Nat => j + 1) P))
-        (rename (fun j : Nat => j + 1) P) (i.succ : Nat) :=
-      (coordinateWronskian_affineEulerCore
-        (Fin.valEmbedding : Fin (m + 1) ↪ Nat)
-        Fin.valEmbedding.injective 0
-        (rename (fun j : Nat => j + 1) P) i.succ).symm
-    _ = coordinateWronskian
-        (rename (fun j : Nat => j + 1)
-          (affineEulerCore (Fin.valEmbedding : Fin m → Nat) 0 P))
-        (rename (fun j : Nat => j + 1) P) ((i : Nat) + 1) := by
-      rw [affineEulerCore_rename_succ]
-      rfl
-    _ = rename (fun j : Nat => j + 1)
-        (coordinateWronskian
-          (affineEulerCore (Fin.valEmbedding : Fin m → Nat) 0 P)
-          P (i : Nat)) := by
-      rw [coordinateWronskian_rename (fun j : Nat => j + 1)
-        (by intro j k h; lia)]
-    _ = _ := by
-      congr 1
-      simpa only [Fin.valEmbedding_apply] using
-        coordinateWronskian_affineEulerCore
-          (Fin.valEmbedding : Fin m ↪ Nat) Fin.valEmbedding.injective
-          0 P i
+  have h := coordinateWronskian_affineEulerCore
+    (Fin.valEmbedding : Fin m ↪ Nat) Fin.valEmbedding.injective 0 P i
+  rw [← coordinateWronskian_affineEulerCore
+    (Fin.valEmbedding : Fin (m + 1) ↪ Nat) Fin.valEmbedding.injective 0 _ i.succ,
+    affineEulerCore_rename_succ]
+  simp only [Fin.valEmbedding_apply, Fin.val_succ] at h ⊢
+  rw [← h, ← coordinateWronskian_rename (fun j : Nat => j + 1) (by intro j k h; lia)]
 
 /-- The affine-Euler Rayleigh row separates into its endpoint derivative
 product and the Rayleigh terms away from the selected index. -/

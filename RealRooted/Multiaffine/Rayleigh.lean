@@ -146,34 +146,17 @@ theorem IsMultiaffine.exists_eval_update_rayleighDifference_quadratic
       eval (Function.update x k t) (rayleighDifference P i j) =
         eval x (rayleighDifference (MvPolynomial.pderiv k P) i j) * t ^ 2 +
           b * t + c := by
-  classical
-  let Q := MvPolynomial.pderiv k P
-  let b :=
-    eval x (MvPolynomial.pderiv i Q) *
-          eval (Function.update x k 0) (MvPolynomial.pderiv j P) +
-      eval (Function.update x k 0) (MvPolynomial.pderiv i P) *
-          eval x (MvPolynomial.pderiv j Q) -
-      (eval x Q *
-          eval (Function.update x k 0)
-            (MvPolynomial.pderiv i (MvPolynomial.pderiv j P)) +
-        eval (Function.update x k 0) P *
-          eval x (MvPolynomial.pderiv i (MvPolynomial.pderiv j Q)))
-  let c :=
-    eval (Function.update x k 0) (MvPolynomial.pderiv i P) *
-          eval (Function.update x k 0) (MvPolynomial.pderiv j P) -
-      eval (Function.update x k 0) P *
-        eval (Function.update x k 0)
-          (MvPolynomial.pderiv i (MvPolynomial.pderiv j P))
-  refine ⟨b, c, fun t => ?_⟩
-  rw [eval_rayleighDifference,
-    hP.eval_update_eq_eval_pderiv_mul_add,
-    (hP.pderiv i).eval_update_eq_eval_pderiv_mul_add,
-    (hP.pderiv j).eval_update_eq_eval_pderiv_mul_add,
-    ((hP.pderiv j).pderiv i).eval_update_eq_eval_pderiv_mul_add]
-  dsimp only [b, c, Q]
-  rw [eval_rayleighDifference]
-  simp only [pderiv_comm]
-  ring
+  have key : ∀ a1 a2 a3 a4 b1 b2 b3 b4 t : R, (a1 * t + b1) * (a2 * t + b2) -
+      (a3 * t + b3) * (a4 * t + b4) = (a1 * a2 - a3 * a4) * t ^ 2 +
+        (a1 * b2 + b1 * a2 - (a3 * b4 + b3 * a4)) * t + (b1 * b2 - b3 * b4) := by
+    intros; ring
+  exact ⟨_, _, fun t => by
+    rw [eval_rayleighDifference, eval_rayleighDifference,
+      hP.eval_update_eq_eval_pderiv_mul_add, (hP.pderiv i).eval_update_eq_eval_pderiv_mul_add,
+      (hP.pderiv j).eval_update_eq_eval_pderiv_mul_add,
+      ((hP.pderiv j).pderiv i).eval_update_eq_eval_pderiv_mul_add]
+    simp only [pderiv_comm]
+    exact key _ _ _ _ _ _ _ _ t⟩
 
 /-- A real polynomial is Rayleigh when every Rayleigh difference is
 nonnegative at every real point. -/

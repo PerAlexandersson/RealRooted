@@ -231,38 +231,23 @@ theorem IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect
     {n : ℕ} {f : ℝ[X]} (h : IsReflectionInterlacingSeq n [f]) :
     HasNonnegCoeffs (chowS n f) ∧
       Interl (chowS n f) f ∧ Interl (chowS n f) (f.reflect n) := by
-  let S : ℝ[X] := chowS n f
-  let fr : ℝ[X] := f.reflect n
   have hdegree : f.natDegree ≤ n := h.natDegree_le (by simp)
   have hfnn : HasNonnegCoeffs f :=
     h.closedSequence.nonnegCoeffs f (by simp [reflectionClosure])
-  have hfrnn : HasNonnegCoeffs fr := by simpa [fr] using hfnn.reflect n
-  have hfref0 : Interl f fr := by
-    simpa [fr, reflectionClosure] using
-      h.closedSequence.interlacingSeq0.interl
-        (i := (⟨0, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n [f]).length))
-        (j := (⟨1, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n [f]).length)) (by simp)
-  by_cases hS_ne : S ≠ 0
-  · have hf_ne : f ≠ 0 := by
-      intro hf_zero
-      subst f
-      exact hS_ne (by simp [S, chowS])
-    have hfr_ne : fr ≠ 0 := by
-      intro hfr_zero
-      exact hf_ne ((reflect_eq_zero_iff (f := f) (N := n)).mp
-        (by simpa [fr] using hfr_zero))
-    have hfref : StrictInterl f fr := hfref0.toStrictInterl_of_ne hf_ne hfr_ne
-    have hSf := chowS_nonnegCoeffs_and_strictInterl_of_triple hdegree hfnn hfnn
-      (StrictInterl.refl hf_ne hfref.1.2) hfref hfref (by simpa [S] using hS_ne)
-    have hSfr := chowS_nonnegCoeffs_and_strictInterl_of_triple hdegree hfnn hfrnn
-      hfref (StrictInterl.refl hfr_ne hfref.2.1.2) hfref (by simpa [S] using hS_ne)
-    exact ⟨by simpa [S] using hSf.1, hSf.2.toInterl, hSfr.2.toInterl⟩
-  · have hS_zero : S = 0 := not_ne_iff.mp hS_ne
-    exact ⟨by simpa [S, hS_zero] using hasNonnegCoeffs_zero,
-      by simpa [S, hS_zero] using interl_zero_left f,
-      by simpa [S, fr, hS_zero] using interl_zero_left fr⟩
+  have hfref0 : Interl f (f.reflect n) := by
+    simpa [reflectionClosure] using h.closedSequence.interlacingSeq0.interl
+      (i := ⟨0, by simp [reflectionClosure]⟩) (j := ⟨1, by simp [reflectionClosure]⟩) (by simp)
+  by_cases hS : chowS n f = 0
+  · rw [hS]
+    exact ⟨hasNonnegCoeffs_zero, interl_zero_left _, interl_zero_left _⟩
+  have hf_ne : f ≠ 0 := fun hf => hS (by simp [chowS, hf])
+  have hfr_ne : f.reflect n ≠ 0 := fun h0 => hf_ne ((reflect_eq_zero_iff (N := n)).mp h0)
+  have hfref := hfref0.toStrictInterl_of_ne hf_ne hfr_ne
+  have hSf := chowS_nonnegCoeffs_and_strictInterl_of_triple hdegree hfnn hfnn
+    (StrictInterl.refl hf_ne hfref.1.2) hfref hfref hS
+  have hSfr := chowS_nonnegCoeffs_and_strictInterl_of_triple hdegree hfnn (hfnn.reflect n)
+    hfref (StrictInterl.refl hfr_ne hfref.2.1.2) hfref hS
+  exact ⟨hSf.1, hSf.2.toInterl, hSfr.2.toInterl⟩
 
 /-- The right endpoint in Lemma 4.12 is fixed by reflection at the original
 bound. -/

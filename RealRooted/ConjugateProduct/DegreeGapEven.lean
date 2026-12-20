@@ -93,29 +93,11 @@ theorem abs_lt_of_isRoot_sub_C_mul_of_even_gap {A B : ℝ[X]} (hB : B.Monic)
   have hb := eval_mul_leading_pos_of_quarter_tail (p := B) hr houter (by
     simpa only [hB.leadingCoeff, abs_one, one_mul] using hBtail)
   rw [hB.leadingCoeff, one_mul] at hb
-  have htne : t ≠ 0 := by
-    intro he
-    rw [he, abs_zero] at houter
-    linarith
-  have hsum : Even (A.natDegree + B.natDegree) := by
-    obtain ⟨k, hk⟩ := hgap
-    exact ⟨k + B.natDegree, by lia⟩
-  have hpow : 0 < t ^ (A.natDegree + B.natDegree) := hsum.pow_pos htne
-  have hprod := mul_pos ha hb
-  have he : (A.eval t * (A.leadingCoeff * t ^ A.natDegree)) *
-      (B.eval t * t ^ B.natDegree) =
-        (A.eval t * B.eval t * A.leadingCoeff) * t ^ (A.natDegree + B.natDegree) := by
-    rw [pow_add]
-    ring
-  rw [he] at hprod
-  have hsign : 0 < A.eval t * B.eval t * A.leadingCoeff :=
-    (mul_pos_iff_of_pos_right hpow).mp hprod
+  have hpow : 0 < t ^ (A.natDegree - B.natDegree) :=
+    hgap.pow_pos (by rintro rfl; rw [abs_zero] at houter; linarith)
   have hroot : A.eval t = y * B.eval t := by
     simpa only [IsRoot, eval_sub, eval_mul, eval_C, sub_eq_zero] using ht
-  rw [hroot] at hsign
-  have hn : y * B.eval t * B.eval t * A.leadingCoeff ≤ 0 := by
-    have := mul_nonpos_of_nonpos_of_nonneg hy.le (sq_nonneg (B.eval t))
-    nlinarith
-  exact not_lt_of_ge hn hsign
+  rw [hroot, show A.natDegree = B.natDegree + (A.natDegree - B.natDegree) by lia, pow_add] at ha
+  nlinarith [mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hy hb) hpow]
 
 end Polynomial
