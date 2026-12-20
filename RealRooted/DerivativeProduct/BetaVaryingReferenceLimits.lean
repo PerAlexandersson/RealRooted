@@ -142,35 +142,21 @@ theorem tendsto_wasserstein_geometric_dirac_iff {β : ℕ → ℝ} {N : ℕ → 
   have h1 : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1) := tendsto_const_nhds
   constructor
   · intro hw
-    have hp : ∀ᶠ n in atTop, 0 < (TauCeti.wassersteinEDist 1
-        (empiricalRootMeasure (generalizedGeometricPolynomial (β n) (N n)))
-        (Measure.dirac (0 : ℝ))).toReal := by
-      filter_upwards [hN.eventually (eventually_ge_atTop 2)] with n hn
-      rw [wasserstein_generalizedGeometricPolynomial_dirac (hβ n) (by lia)]
-      have hnr : (2 : ℝ) ≤ N n := by exact_mod_cast hn
-      exact div_pos (by linarith) (by nlinarith [hβ n])
-    have hw' := (tendsto_nhdsWithin_iff.mpr ⟨hw, hp⟩).inv_tendsto_nhdsGT_zero
-    have hf : Tendsto (fun n => (1 - 1 / (N n : ℝ)) / 2) atTop (𝓝 (1 / 2 : ℝ)) := by
-      convert (tendsto_const_nhds.sub hi).div_const 2 using 1
-      norm_num
-    have hc := (hf.pos_mul_atTop (by norm_num) hw').atTop_add
+    have hc := (((h1.sub hi).div_const 2).pos_mul_atTop (by norm_num)
+      (tendsto_nhdsWithin_iff.mpr ⟨hw, (hN.eventually (eventually_ge_atTop 2)).mono fun n hn =>
+        Set.mem_Ioi.mpr (by
+          rw [wasserstein_generalizedGeometricPolynomial_dirac (hβ n) (by lia)]
+          have hnr : (2 : ℝ) ≤ N n := by exact_mod_cast hn
+          exact div_pos (by linarith) (by nlinarith [hβ n]))⟩).inv_tendsto_nhdsGT_zero).atTop_add
       ((tendsto_const_nhds (x := (-1 : ℝ))).add hi)
-    apply Tendsto.congr' ((hN.eventually (eventually_ge_atTop 2)).mono
-      (fun n hn => (parameter_eq_geometric_dirac (hβ n) hn).symm))
-    convert hc using 1
-    funext n
-    simp only [Pi.inv_apply]
-    ring
+    exact hc.congr' ((hN.eventually (eventually_ge_atTop 2)).mono fun n hn => by
+      simp only [Pi.inv_apply, parameter_eq_geometric_dirac (hβ n) hn]
+      ring)
   · intro hb
-    have hd := hb.atTop_add (h1.sub hi)
-    have hd' := (tendsto_const_nhds : Tendsto (fun _ : ℕ => (2 : ℝ)) atTop (𝓝 2)).pos_mul_atTop
-      (by norm_num) hd
-    have hc := (h1.sub hi).div_atTop hd'
-    apply Tendsto.congr' ((hN.eventually (eventually_ge_atTop 1)).mono
-      (fun n hn => (geometric_dirac_normalized (hβ n) (by lia)).symm))
-    convert hc using 1
-    funext n
-    congr 2
-    ring
+    exact ((h1.sub hi).div_atTop ((tendsto_const_nhds (x := (2 : ℝ))).pos_mul_atTop (by norm_num)
+      (hb.atTop_add (h1.sub hi)))).congr' ((hN.eventually (eventually_ge_atTop 1)).mono
+      fun n hn => by
+        simp only [geometric_dirac_normalized (hβ n) (show N n ≠ 0 by lia)]
+        ring)
 
 end RealRooted

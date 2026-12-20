@@ -266,38 +266,15 @@ theorem specializeLeft_sourceBlockPolarization
       _root_.RealRooted.polarization n
         (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
           (_root_.RealRooted.specializeLeft x P)) := by
-  let p : Polynomial ℂ :=
-    (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1))
-      (_root_.RealRooted.specializeLeft x P)
-  have hpcoeff (k : ℕ) :
-      p.coeff k = MvPolynomial.eval x (sourceCoefficient P k) :=
-    coeff_uniqueAlgEquiv_specializeLeft_eq_eval_sourceCoefficient P x k
-  change
-    _root_.RealRooted.specializeLeft x
-        (sourceBlockPolarization n P) =
-      _root_.RealRooted.polarization n p
+  rw [_root_.RealRooted.polarization_eq_sum]
+  simp only [coeff_uniqueAlgEquiv_specializeLeft_eq_eval_sourceCoefficient]
   unfold sourceBlockPolarization _root_.RealRooted.specializeLeft
   rw [map_sum]
-  unfold _root_.RealRooted.polarization
-    _root_.RealRooted.reducedPolarization
-  apply Finset.sum_congr rfl
-  intro k hk
+  refine Finset.sum_congr rfl fun k _ => ?_
   simp only [map_mul, MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq,
-    MvPolynomial.aeval_rename]
-  rw [show MvPolynomial.aeval
-        (Sum.elim (MvPolynomial.C ∘ x) MvPolynomial.X ∘ Sum.inl)
-        (sourceCoefficient P k) = C (MvPolynomial.eval x (sourceCoefficient P k)) by
-      simpa only [Function.comp_def, Sum.elim_inl, MvPolynomial.aeval_eq_eval] using
-        MvPolynomial.aeval_C_comp_left x (sourceCoefficient P k),
-    show MvPolynomial.aeval
-        (Sum.elim (MvPolynomial.C ∘ x) MvPolynomial.X ∘ Sum.inr)
-        (esymm (Fin n) ℂ k) = esymm (Fin n) ℂ k by
-      simpa only [Function.comp_def, Sum.elim_inr] using
-        MvPolynomial.aeval_X_left_apply (esymm (Fin n) ℂ k)]
-  have hbinom := _root_.RealRooted.coeff_binomialUnlift_of_le n p
-    (Nat.le_of_lt_succ (Finset.mem_range.mp hk))
-  rw [hbinom, hpcoeff]
-  simp only [div_eq_mul_inv, map_mul]
+    MvPolynomial.aeval_rename, Sum.elim_comp_inl, Sum.elim_comp_inr,
+    MvPolynomial.aeval_C_comp_left, MvPolynomial.aeval_X_left_apply,
+    MvPolynomial.aeval_eq_eval, div_eq_mul_inv]
   ring
 
 /- Borcea--Branden, arXiv:0809.0401, Proposition 2.4. Apply upper-half-plane

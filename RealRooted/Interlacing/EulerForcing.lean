@@ -78,24 +78,12 @@ theorem strictInterl_of_euler_forcing
       (∀ r, (F n).IsRoot r → r < 0) ∧
       (∀ r, (F (n + 1)).IsRoot r → r < 0) ∧
       EulerForcingBound (F n) (F (n + 1)) (D n) := by
-  have hstate : ∀ n, N ≤ n → StrictInterl (F n) (F (n + 1)) ∧
-      IsCoprime (F n) (F (n + 1)) ∧
-      (∀ r, (F n).IsRoot r → r < 0) ∧
-      (∀ r, (F (n + 1)).IsRoot r → r < 0) ∧
-      EulerForcingBound (F n) (F (n + 1)) (D n) := by
-    apply Nat.le_induction
-    · exact ⟨hseed, hcop, hneg, hneg', hbound⟩
-    · intro n hn ih
-      obtain ⟨hi, hc, hfn, hgn, hb⟩ := ih
-      obtain ⟨hi', hc', -, hhn, hb'⟩ := hb.step hi hc
-        (hpos n hn) (hpos (n + 1) (by lia)) (hpos (n + 2) (by lia))
-        (hdegree n hn) (hdegree (n + 1) (by lia)) hfn hgn
-        (hzero n hn) (hgrowth n hn) (hzero (n + 2) (by lia))
-        (hD n hn) (hD (n + 1) (by lia)) (hratio n hn) (he n hn) (hrec n hn)
-      exact ⟨hi', hc', hgn, hhn, hb'⟩
-  intro n hn
-  obtain ⟨hi, hc, hfn, hgn, hb⟩ := hstate n hn
-  obtain ⟨hsf, hsg⟩ := hi.hasSimpleRoots_of_isCoprime hc
-  exact ⟨hi, hc, hsf, hsg, hfn, hgn, hb⟩
+  refine Nat.le_induction ((hseed.hasSimpleRoots_of_isCoprime hcop).elim fun hf hg =>
+    ⟨hseed, hcop, hf, hg, hneg, hneg', hbound⟩) fun n hn ⟨hi, hc, _, hg, hfn, hgn, hb⟩ => ?_
+  obtain ⟨hi', hc', hh, hhn, hb'⟩ := hb.step hi hc (hpos n hn) (hpos _ hn.step)
+    (hpos _ hn.step.step) (hdegree n hn) (hdegree _ hn.step) hfn hgn (hzero n hn)
+    (hgrowth n hn) (hzero _ hn.step.step) (hD n hn) (hD _ hn.step) (hratio n hn) (he n hn)
+    (hrec n hn)
+  exact ⟨hi', hc', hg, hh, hgn, hhn, hb'⟩
 
 end RealRooted

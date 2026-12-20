@@ -41,38 +41,27 @@ private theorem strictInterl_endpoint_mul {R S : ℝ[X]} (hRS : StrictInterl R S
   have hlen : rs.length = ss.length := by
     rw [← Multiset.coe_card, ← Multiset.coe_card, hreq, hseq,
       ← hR.splits.natDegree_eq_card_roots, ← hS.splits.natDegree_eq_card_roots, hdeg]
-  have halt : ListAlternates rs ss := by
-    rcases hshape with ⟨hlen', _⟩ | ⟨_, halt⟩
-    · lia
-    · exact halt
-  have hrange : ∀ r ∈ rs, r ∈ Icc (-1 : ℝ) 0 := by
-    intro r hr
-    exact hR.mem_of_mem_roots (by rw [← hreq]; exact Multiset.mem_coe.mpr hr)
-  have srange : ∀ s ∈ ss, s ∈ Icc (-1 : ℝ) 0 := by
-    intro s hs
-    exact hS.mem_of_mem_roots (by rw [← hseq]; exact Multiset.mem_coe.mpr hs)
+  have halt : ListAlternates rs ss := (hshape.resolve_left fun h => by lia).2
+  have hrange : ∀ r ∈ rs, r ∈ Icc (-1 : ℝ) 0 := fun r hr => hR.mem_of_mem_roots (hreq ▸ hr)
+  have srange : ∀ s ∈ ss, s ∈ Icc (-1 : ℝ) 0 := fun s hs => hS.mem_of_mem_roots (hseq ▸ hs)
   have hint := listInterlaces_right_of_listAlternates_append_zero rs ss hlen halt
-    (fun s hs => (srange s hs).2)
+    fun s hs => (srange s hs).2
   have h1 : IsRealRootedIn (Icc (-1 : ℝ) 0) (X + 1 : ℝ[X]) := by
     simpa using IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1 : ℝ) 0 by norm_num)
   have h0 := IsRealRootedIn.X (show (0 : ℝ) ∈ Icc (-1 : ℝ) 0 by norm_num)
-  refine ⟨⟨(h1.mul hS).ne_zero, (h1.mul hS).splits⟩,
-    ⟨(h0.mul hR).ne_zero, (h0.mul hR).splits⟩,
-    -1 :: ss, rs ++ [0], ?_, ?_, ?_, ?_, Or.inr ⟨by simp [hlen], ?_⟩⟩
-  · exact List.pairwise_cons.mpr ⟨fun s hs => (srange s hs).1, hss⟩
+  refine ⟨⟨(h1.mul hS).ne_zero, (h1.mul hS).splits⟩, ⟨(h0.mul hR).ne_zero, (h0.mul hR).splits⟩,
+    -1 :: ss, rs ++ [0], List.pairwise_cons.mpr ⟨fun s hs => (srange s hs).1, hss⟩, ?_, ?_, ?_,
+    Or.inr ⟨by simp [hlen], ?_⟩⟩
   · grind
-  · rw [roots_mul (h1.mul hS).ne_zero,
-      show (X + 1 : ℝ[X]) = X + C 1 by rw [C_1], roots_X_add_C, ← hseq]
+  · rw [roots_mul (h1.mul hS).ne_zero, show (X + 1 : ℝ[X]) = X + C 1 by rw [C_1], roots_X_add_C,
+      ← hseq]
     simp
   · rw [roots_mul (h0.mul hR).ne_zero, roots_X, ← hreq]
     exact (Multiset.coe_add rs [0]).symm.trans (add_comm _ _)
-  · cases rs with
-    | nil =>
-      have hs : ss = [] := List.length_eq_zero_iff.mp (by simpa using hlen.symm)
-      subst ss
+  · rcases rs with _ | ⟨r, rs⟩
+    · obtain rfl := List.eq_nil_of_length_eq_zero hlen.symm
       norm_num [ListAlternates, ListInterlaces]
-    | cons r rs =>
-      exact ⟨(hrange r (by simp)).1, hint⟩
+    · exact ⟨(hrange r (by simp)).1, hint⟩
 
 /-- The two extreme endpoint products interlace for `0 < β ≤ 1`, including repeated roots. -/
 theorem strictInterl_betaProduct_endpoints {β : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1)

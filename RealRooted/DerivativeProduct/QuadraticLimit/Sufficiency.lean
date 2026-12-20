@@ -184,39 +184,25 @@ private theorem splits_tests_through_three {β c M : ℝ} (hβ : 0 < β)
       IsRealRootedIn univ (derivProductPowMap (X * (X + 1)) (betaCoeff β) (kernel c) p) := by
   apply (derivProductPowMap_degree_tests_iff 3).mpr
   intro m hm hcard
-  have hn := natDegree_derivProductPowMap natDegree_X_mul_X_add_one_le
+  refine IsRealRootedIn.univ_iff.mpr ⟨(natDegree_derivProductPowMap natDegree_X_mul_X_add_one_le
     (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) (betaCoeff_zero β)
-    (betaCoeff_nonneg hβ) (g := kernel c)
-    (by rw [(kernel_monic_natDegree c).2]; norm_num)
-    (IsRealRootedIn.multiset_prod_X_sub_C hm)
-  apply IsRealRootedIn.univ_iff.mpr
-  refine ⟨hn.1, ?_⟩
-  rcases (show m.card = 0 ∨ m.card = 1 ∨ m.card = 2 ∨ m.card = 3 by lia) with
-    h | h | h | h
-  · have hm0 := Multiset.card_eq_zero.mp h
-    subst m
-    simp only [Multiset.map_zero, Multiset.prod_zero, derivProductPowMap_one]
-    exact Splits.one
+    (betaCoeff_nonneg hβ) (g := kernel c) (by rw [(kernel_monic_natDegree c).2]; norm_num)
+    (IsRealRootedIn.multiset_prod_X_sub_C hm)).1, ?_⟩
+  rcases (show m.card = 0 ∨ m.card = 1 ∨ m.card = 2 ∨ m.card = 3 by lia) with h | h | h | h
+  · simp [Multiset.card_eq_zero.mp h, derivProductPowMap_one]
   · obtain ⟨r, rfl⟩ := Multiset.card_eq_one.mp h
-    simp only [Multiset.map_singleton, Multiset.prod_singleton,
-      derivProductPowMap_X_sub_C (betaCoeff_zero β)]
-    exact (kernel_sub_C_splits_iff c r).mpr (hm r (by simp)).1
+    simpa [derivProductPowMap_X_sub_C (betaCoeff_zero β)] using
+      (kernel_sub_C_splits_iff c r).mpr (hm r (by simp)).1
   · obtain ⟨r, s, rfl⟩ := Multiset.card_eq_two.mp h
-    have hs := hpair r (hm r (by simp)) s (hm s (by simp))
-    rw [scaledPair_eq hβ.ne'] at hs
-    simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
-      Multiset.prod_cons, Multiset.prod_singleton,
-      derivProductPowMap_X_sub_C_mul (betaCoeff_zero β),
-      derivProductPowMap_X_sub_C (betaCoeff_zero β)]
-    exact (splits_mul_iff_right (C_ne_zero.mpr hβ.ne') (Splits.C β)).mp hs
+    simpa [scaledPair_eq hβ.ne', betaProduct, derivProductPowMap_X_sub_C (betaCoeff_zero β),
+      splits_mul_iff_right (C_ne_zero.mpr hβ.ne') (Splits.C β),
+      derivProductPowMap_X_sub_C_mul (betaCoeff_zero β)] using
+      hpair r (hm r (by simp)) s (hm s (by simp))
   · obtain ⟨r, s, t, rfl⟩ := Multiset.card_eq_three.mp h
-    have hs := htriple s (hm s (by simp)) t (hm t (by simp)) r (hm r (by simp))
-    rw [scaledTriple_eq hβ.ne'] at hs
-    simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
-      Multiset.prod_cons, Multiset.prod_singleton,
-      derivProductPowMap_X_sub_C_mul (betaCoeff_zero β),
-      derivProductPowMap_X_sub_C (betaCoeff_zero β)]
-    exact (splits_mul_iff_right (C_ne_zero.mpr (pow_ne_zero 2 hβ.ne')) (Splits.C _)).mp hs
+    simpa [scaledTriple_eq hβ.ne', betaProduct, derivProductPowMap_X_sub_C (betaCoeff_zero β),
+      splits_mul_iff_right (pow_ne_zero 2 (C_ne_zero.mpr hβ.ne')) ((Splits.C β).pow 2),
+      derivProductPowMap_X_sub_C_mul (betaCoeff_zero β)] using
+      htriple s (hm s (by simp)) t (hm t (by simp)) r (hm r (by simp))
 
 /-- One positive parameter bound works in every source degree for any bounded nonnegative
 source set, throughout the strict kernel range apart from `c = 0,1`. -/
