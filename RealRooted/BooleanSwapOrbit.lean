@@ -326,29 +326,15 @@ theorem weightedBooleanSwapOrbitNormalForm_eq_zero_or_mvRealStable
           hleft hright hpos)
   · push Not at hpos
     obtain ⟨i, hi, hli, hri⟩ := hpos
-    have hleft_zero : leftWeight i = 0 :=
-      le_antisymm hli (hleft i hi)
-    have hright_zero : rightWeight i = 0 :=
-      le_antisymm hri (hright i hi)
-    apply Or.inl
+    have hl := le_antisymm hli (hleft i hi)
+    have hr := le_antisymm hri (hright i hi)
+    refine .inl ?_
     rw [weightedBooleanSwapOrbitNormalForm_eq]
-    rcases Finset.mem_union.mp hi with hinactive | hactive
-    · have hscalar : ∏ j ∈ inactive,
-          (leftWeight j + rightWeight j) = 0 := by
-        apply Finset.prod_eq_zero hinactive
-        simp [hleft_zero, hright_zero]
-      simp [hscalar]
-    · have hlinear :
-          MvPolynomial.C (leftWeight i) * MvPolynomial.X (left i) +
-            MvPolynomial.C (rightWeight i) * MvPolynomial.X (right i) =
-              (0 : MvPolynomial σ ℝ) := by
-        simp [hleft_zero, hright_zero]
-      have hproduct : ∏ j ∈ active,
-          (MvPolynomial.C (leftWeight j) * MvPolynomial.X (left j) +
-            MvPolynomial.C (rightWeight j) * MvPolynomial.X (right j)) =
-              (0 : MvPolynomial σ ℝ) :=
-        Finset.prod_eq_zero hactive hlinear
-      simp [hproduct]
+    rcases Finset.mem_union.mp hi with h | h
+    · rw [Finset.prod_eq_zero (f := fun j => leftWeight j + rightWeight j) h
+        (by simp [hl, hr])]
+      simp
+    · exact mul_eq_zero_of_right _ (Finset.prod_eq_zero h (by simp [hl, hr]))
 
 end
 

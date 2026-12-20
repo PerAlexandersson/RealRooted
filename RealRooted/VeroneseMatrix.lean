@@ -464,33 +464,21 @@ theorem veroneseLinearFactorMatrixDesc_has2x2_last_last
       ((veroneseLinearFactorRowDesc r a i₂).get
         ⟨j₂.1, by simp [length_veroneseLinearFactorRowDesc]⟩) := by
   intro s t hs _
-  rw [get_veroneseLinearFactorRowDesc_of_last hr2 (hi := hrow₁),
-    get_veroneseLinearFactorRowDesc_of_last hr2 (hi := hrow₁),
-    get_veroneseLinearFactorRowDesc_of_last hr2 (hi := hrow₂),
+  simp only [get_veroneseLinearFactorRowDesc_of_last hr2 (hi := hrow₁),
     get_veroneseLinearFactorRowDesc_of_last hr2 (hi := hrow₂)]
-  by_cases hj₁0 : j₁.1 = 0
-  · by_cases hj₂0 : j₂.1 = 0
-    · rw [ite_eq_left hj₁0, ite_eq_left hj₂0]
-      exact Interl.refl fun _ => (isRealRooted_affine_mul_X_add_X hs).2
-    · by_cases hj₂last : j₂.1 = r - 1
-      · rw [ite_eq_left hj₁0, ite_eq_right hj₂0]
-        simp only [veroneseLinearFactorLastConstEntry, hj₂last, ite_true]
-        rw [affine_mul_C_add_same_eq, affine_mul_X_add_X_eq]
-        exact
-          interl_C_mul_affine_linear_X_mul_affine_linear
-            (a := a) (u := s) (v := t + 1) hs (by grind)
-      · simp [hj₁0, hj₂0, hj₂last,
-          veroneseLinearFactorLastConstEntry, interl_zero_left]
-  · have hj₂0 : ¬ j₂.1 = 0 := by lia
-    rw [ite_eq_right hj₁0, ite_eq_right hj₂0]
-    exact
-      interl_const_entries_affine_of_det_nonneg
-        (veroneseLinearFactorLastConstEntry_nonneg ha j₁)
-        (veroneseLinearFactorLastConstEntry_nonneg ha j₂)
-        (veroneseLinearFactorLastConstEntry_nonneg ha j₁)
-        (veroneseLinearFactorLastConstEntry_nonneg ha j₂)
-        hs
-        veroneseLinearFactorLastConstEntry_det_nonneg
+  split_ifs with h₂ h₁ h₁
+  · exact Interl.refl fun _ => (isRealRooted_affine_mul_X_add_X hs).2
+  · lia
+  · by_cases hj₂last : j₂.1 = r - 1
+    · simp only [veroneseLinearFactorLastConstEntry, hj₂last, ite_true]
+      rw [affine_mul_C_add_same_eq, affine_mul_X_add_X_eq]
+      exact interl_C_mul_affine_linear_X_mul_affine_linear (a := a) (u := s) (v := t + 1) hs
+        (by grind)
+    · simp [hj₂last, veroneseLinearFactorLastConstEntry, interl_zero_left]
+  · have n₁ := veroneseLinearFactorLastConstEntry_nonneg ha j₁
+    have n₂ := veroneseLinearFactorLastConstEntry_nonneg ha j₂
+    exact interl_const_entries_affine_of_det_nonneg n₁ n₂ n₁ n₂ hs
+      veroneseLinearFactorLastConstEntry_det_nonneg
 
 theorem veroneseLinearFactorMatrixDesc_has2x2
     {r : ℕ} {a : ℝ} (ha : 0 ≤ a) :

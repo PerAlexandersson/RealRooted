@@ -137,38 +137,16 @@ theorem IsTotallyNonneg.hurwitz_minor_nonneg_of_routhExpand_of_odd_predecessors
   cases n with
   | zero => simpa using h hrows hcols
   | succ n =>
-      have hfirst : Even (rows 0) := by
-        rcases Nat.even_or_odd (rows 0) with heven | hodd
-        · exact heven
-        · rcases hclosed 0 hodd with ⟨k, hk⟩
-          have hle : rows 0 ≤ rows k := hrows.monotone (Fin.zero_le k)
-          have hlt : rows k < rows k + 1 := Nat.lt_succ_self _
-          rw [hk] at hlt
-          lia
-      have hpred (i : Fin n) (hodd : Odd (rows i.succ)) :
-          rows i.succ = rows i.castSucc + 1 := by
-        rcases hclosed i.succ hodd with ⟨k, hk⟩
-        have hrow_lt : rows k < rows i.succ := by
-          calc
-            rows k < rows k + 1 := Nat.lt_succ_self _
-            _ = rows i.succ := hk
-        have hk_lt : k < i.succ := (hrows.lt_iff_lt).mp hrow_lt
-        have hk_le : k ≤ i.castSucc := by
-          apply Fin.le_iff_val_le_val.mpr
-          change k.val ≤ i.val
-          change k.val < i.val + 1 at hk_lt
-          exact Nat.le_of_lt_succ hk_lt
-        have hcast_le : i.castSucc ≤ k := by
-          by_contra hki
-          have hki_lt : k < i.castSucc := lt_of_not_ge hki
-          have h₁ : rows k < rows i.castSucc := hrows hki_lt
-          have h₂ : rows i.castSucc < rows i.succ :=
-            hrows i.castSucc_lt_succ
-          lia
-        have hidx : k = i.castSucc := le_antisymm hk_le hcast_le
-        simpa [hidx] using hk.symm
-      exact h.hurwitz_minor_nonneg_of_routhExpand_of_predecessor_closed
-        rows cols hrows hcols hfirst hpred
+      refine h.hurwitz_minor_nonneg_of_routhExpand_of_predecessor_closed rows cols hrows hcols
+        ((Nat.even_or_odd _).resolve_right fun hodd => ?_) fun i hodd => ?_
+      · obtain ⟨k, hk⟩ := hclosed 0 hodd
+        have := hrows.monotone (Fin.zero_le k)
+        lia
+      · obtain ⟨k, hk⟩ := hclosed _ hodd
+        have h1 := hrows.monotone
+          (Fin.le_castSucc_iff.2 (hrows.lt_iff_lt.1 (by lia : rows k < rows i.succ)))
+        have h2 := hrows i.castSucc_lt_succ
+        lia
 
 open RealRooted
 open Polynomial
