@@ -146,37 +146,20 @@ private theorem ring_choose_mul_nat_choose_div
     have heq := factorial_mul_ring_choose_eq_ascPochhammer θ j
     rw [h, mul_zero] at heq
     exact (ascPochhammer_pos j (θ + 1) (by linarith)).ne' heq.symm
-  apply (div_eq_iff hjChoose).2
-  have hmult : (j.factorial : ℝ) * (k - j).factorial ≠ 0 := by positivity
-  apply mul_left_cancel₀ hmult
-  have hkChoose := factorial_mul_ring_choose_eq_ascPochhammer θ k
-  have hjChooseEq := factorial_mul_ring_choose_eq_ascPochhammer θ j
-  have htailChoose :=
-    factorial_mul_ring_choose_eq_ascPochhammer (θ + j) (k - j)
-  have htopEq : θ + (j : ℝ) + (k - j : ℕ) = θ + k := by
-    rw [Nat.cast_sub hj]
-    ring
-  rw [htopEq] at htailChoose
+  rw [div_eq_iff hjChoose]
+  refine mul_left_cancel₀ (by positivity : (j.factorial : ℝ) * (k - j).factorial ≠ 0) ?_
+  have htail := factorial_mul_ring_choose_eq_ascPochhammer (θ + j) (k - j)
+  rw [show θ + (j : ℝ) + (k - j : ℕ) = θ + k by rw [Nat.cast_sub hj]; ring] at htail
   have hsplit := congrArg (eval (θ + 1)) (ascPochhammer_mul ℝ j (k - j))
-  rw [Nat.add_sub_cancel' hj, eval_mul, eval_comp, eval_add, eval_X,
-    eval_natCast] at hsplit
-  have hnat : (Nat.choose k j : ℝ) * j.factorial * (k - j).factorial =
-      k.factorial := by
+  rw [Nat.add_sub_cancel' hj, eval_mul, eval_comp, eval_add, eval_X, eval_natCast,
+    show θ + 1 + (j : ℝ) = θ + j + 1 by ring] at hsplit
+  have hnat : (Nat.choose k j : ℝ) * j.factorial * (k - j).factorial = k.factorial := by
     exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
-  calc
-    (j.factorial : ℝ) * (k - j).factorial *
-          (Ring.choose (θ + k) k * (Nat.choose k j : ℝ)) =
-        (k.factorial : ℝ) * Ring.choose (θ + k) k := by
-          rw [← hnat]
-          ring
-    _ = (ascPochhammer ℝ k).eval (θ + 1) := hkChoose
-    _ = (ascPochhammer ℝ j).eval (θ + 1) *
-        (ascPochhammer ℝ (k - j)).eval (θ + 1 + j) := hsplit.symm
-    _ = (j.factorial : ℝ) * Ring.choose (θ + j) j *
-        ((k - j).factorial * Ring.choose (θ + k) (k - j)) := by
-          rw [← hjChooseEq, show θ + 1 + (j : ℝ) = θ + j + 1 by ring, ← htailChoose]
-    _ = (j.factorial : ℝ) * (k - j).factorial *
-        (Ring.choose (θ + k) (k - j) * Ring.choose (θ + j) j) := by ring
+  linear_combination Ring.choose (θ + k) k * hnat +
+    factorial_mul_ring_choose_eq_ascPochhammer θ k - hsplit -
+    (ascPochhammer ℝ j).eval (θ + 1) * htail -
+    ((k - j).factorial : ℝ) * Ring.choose (θ + k) (k - j) *
+      factorial_mul_ring_choose_eq_ascPochhammer θ j
 
 private theorem continuous_vandermonde
     {θ : ℝ} {n k : ℕ} (hθ : -1 < θ) (hk : k ≤ n) :
@@ -271,40 +254,18 @@ private theorem narayanaInterpolationGammaCoeff_eq_factorial
       (n.factorial : ℝ) /
         ((j.factorial : ℝ) * (n - 2 * j).factorial *
           (ascPochhammer ℝ j).eval (θ + 1)) := by
-  have hα : 0 < θ + 1 := by linarith
-  have hjn : j ≤ n := by lia
-  have hjrest : j ≤ n - j := by lia
-  have hpoch : (ascPochhammer ℝ j).eval (θ + 1) ≠ 0 :=
-    (ascPochhammer_pos j (θ + 1) hα).ne'
-  have hchoose : Ring.choose (θ + j) j ≠ 0 := by
-    intro h
-    have heq := factorial_mul_ring_choose_eq_ascPochhammer θ j
-    rw [h, mul_zero] at heq
-    exact hpoch heq.symm
-  have hden := factorial_mul_ring_choose_eq_ascPochhammer θ j
-  have hfirst := Nat.choose_mul_factorial_mul_factorial hjn
-  have hsecond := Nat.choose_mul_factorial_mul_factorial hjrest
-  rw [show n - j - j = n - 2 * j by lia] at hsecond
-  have hnat :
-      (Nat.choose n j * Nat.choose (n - j) j) *
-          (j.factorial * j.factorial * (n - 2 * j).factorial) = n.factorial := by
-    calc
-      (Nat.choose n j * Nat.choose (n - j) j) *
-            (j.factorial * j.factorial * (n - 2 * j).factorial) =
-          Nat.choose n j * j.factorial *
-            (Nat.choose (n - j) j * j.factorial *
-              (n - 2 * j).factorial) := by ring
-      _ = Nat.choose n j * j.factorial * (n - j).factorial := by rw [hsecond]
-      _ = n.factorial := hfirst
-  have hnatR :
-      ((Nat.choose n j * Nat.choose (n - j) j : ℕ) : ℝ) *
-          ((j.factorial : ℝ) * j.factorial * (n - 2 * j).factorial) =
-        n.factorial := by
-    exact_mod_cast hnat
+  have hP := factorial_mul_ring_choose_eq_ascPochhammer θ j
+  have hpoch := (ascPochhammer_pos j (θ + 1) (by linarith)).ne'
+  have hc : Ring.choose (θ + j) j ≠ 0 := fun h => hpoch (by rw [← hP, h, mul_zero])
+  have h1 : (n.choose j : ℝ) * j.factorial * (n - j).factorial = n.factorial := by
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by lia : j ≤ n)
+  have h2 : ((n - j).choose j : ℝ) * j.factorial * (n - 2 * j).factorial = (n - j).factorial := by
+    rw [← show n - j - j = n - 2 * j by lia]
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by lia : j ≤ n - j)
   unfold narayanaInterpolationGammaCoeff
-  rw [← hden]
-  field_simp [hchoose, hpoch]
-  simpa [pow_two, mul_assoc] using hnatR
+  rw [div_eq_div_iff hc (mul_ne_zero (by positivity) hpoch), ← hP]
+  push_cast
+  linear_combination (Ring.choose (θ + j) j) * ((n.choose j : ℝ) * j.factorial * h2 + h1)
 
 /-- Zeng's gamma expansion for the continuous Narayana interpolation. -/
 theorem narayanaInterpolation_eq_sum_gamma {θ : ℝ} (hθ : -1 < θ) (n : ℕ) :

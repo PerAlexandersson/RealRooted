@@ -64,7 +64,7 @@ private lemma pairwise_ge_of_commonInterleaverSeq
       (by lia)
       hxi hxj
 
-private lemma pairwise_ge_of_commonLeftInterleaverSeq
+private theorem pairwise_ge_of_commonLeftInterleaverSeq
     {fs : List ℝ[X]}
     (hseq : HasCommonLeftInterleaverSeq fs)
     (hrr : ∀ f ∈ fs, f.Splits)
@@ -73,37 +73,17 @@ private lemma pairwise_ge_of_commonLeftInterleaverSeq
     let xs : Fin d → ℝ := fun j => Classical.choose (hseq j.1)
     (List.ofFn xs).Pairwise (· ≥ ·) := by
   classical
-  let d := leftCsDegree fs
-  let xs : Fin d → ℝ := fun j => Classical.choose (hseq j.1)
-  obtain ⟨fmin, hfmin_mem, hfmin_deg⟩ := exists_mem_leftCsDegree_of_ne_nil
-    (fs := fs) hfs_ne
-  have hfmin_rr : fmin.Splits := hrr fmin hfmin_mem
-  refine List.pairwise_ofFn.2 ?_
-  intro i j hij
-  have hd_pos : 0 < d := by lia
-  have hroot_ne : rootSeqDesc fmin ≠ [] :=
-    CommonInterleaver.rootSeqDesc_ne_nil_of_natDegree_pos hfmin_rr (by lia)
-  have hi_slot : i.1 + 1 < (rootSeqDesc fmin).length + 1 := by
-    rw [rootSeqDesc_length hfmin_rr, hfmin_deg]
-    exact Nat.succ_lt_succ i.2
-  have hj_slot : j.1 + 1 < (rootSeqDesc fmin).length + 1 := by
-    rw [rootSeqDesc_length hfmin_rr, hfmin_deg]
-    exact Nat.succ_lt_succ j.2
-  have hxi :
-      xs i ∈ rootSlotInterval (rootSeqDesc fmin) ⟨i.1 + 1, hi_slot⟩ :=
-    (Classical.choose_spec (hseq i.1)) fmin hfmin_mem hi_slot
-  have hxj :
-      xs j ∈ rootSlotInterval (rootSeqDesc fmin) ⟨j.1 + 1, hj_slot⟩ :=
-    (Classical.choose_spec (hseq j.1)) fmin hfmin_mem hj_slot
-  exact
-    CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt
-      (rs := rootSeqDesc fmin)
-      hroot_ne
-      rootSeqDesc_pairwise
-      (i := i.1 + 1) (j := j.1 + 1)
-      (by lia)
-      (by lia)
-      hxi hxj
+  intro d xs
+  obtain ⟨fmin, hmem, hdeg⟩ := exists_mem_leftCsDegree_of_ne_nil (fs := fs) hfs_ne
+  have hrr' : fmin.Splits := hrr fmin hmem
+  have hlen : (rootSeqDesc fmin).length = d := (rootSeqDesc_length hrr').trans hdeg
+  have hslot (k : Fin d) : k.1 + 1 < (rootSeqDesc fmin).length + 1 := by lia
+  refine List.pairwise_ofFn.2 fun i j hij => ?_
+  exact CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt (rs := rootSeqDesc fmin)
+    (CommonInterleaver.rootSeqDesc_ne_nil_of_natDegree_pos hrr' (by lia))
+    rootSeqDesc_pairwise (i := i.1 + 1) (j := j.1 + 1) (by lia) (by lia)
+    ((Classical.choose_spec (hseq i.1)) fmin hmem (hslot i))
+    ((Classical.choose_spec (hseq j.1)) fmin hmem (hslot j))
 private theorem hasCommonInterleaver_of_pairwiseHasCommonInterleaver_ge_two
     {f g : ℝ[X]} {fs : List ℝ[X]}
     (hrr : ∀ p ∈ f :: g :: fs, p.Splits)

@@ -475,41 +475,30 @@ theorem nearMean_re_gt_seventeen_twentieths {d : ℝ} {n : ℕ}
     (hd : 0 < d) (hD : d < 1) (hn : 150 ≤ n) (hdHalf : 1 / 2 ≤ d)
     (hS : 2 ≤ (n : ℝ) * Real.sqrt (1 - d ^ 2)) :
     17 / 20 < (nearMean d n).re := by
-  let f := fun s => nearAmplitude d s - nearConjugateRatio d s
-  let g := fun s => ‖weighted n f s‖
   have hn0 : 0 < n := by lia
-  have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
   have hM := mass_pos hn0
-  have hH : IntegrableOn (weighted n (nearAmplitude d)) (Ioi 0) :=
-    nearAmplitude_weighted_integrable hd hD hn0
-  have hc := conjugate_weighted_integrable hd hD hn hS
-  have hf : IntegrableOn g (Ioi 0) := (weighted_sub hH hc).norm
-  have hgInt := nearConjugate_loss_integral_lt hd hD hn hdHalf hS
-  have hr : IntegrableOn (fun s => (weighted n (nearAmplitude d) s).re) (Ioi 0) :=
-    hH.re
+  have hH := nearAmplitude_weighted_integrable hd hD hn0
+  have hr := hH.re
+  have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
   have hw : IntegrableOn (rayWeight n) (Ioi 0) := by
     simpa using integrableOn_moment (n := n) (j := 0) (by norm_num; linarith)
-  have hloss : (∫ s in Ioi (0 : ℝ), rayWeight n s - (weighted n (nearAmplitude d) s).re) ≤
-      ∫ s in Ioi (0 : ℝ), g s := by
-    apply setIntegral_mono_on (hw.sub hr) hf measurableSet_Ioi
-    intro s hs
-    have hgs := nearConjugateRatio_one_le_re hd hD hs.le
-    rw [Pi.sub_apply]
-    simp only [g, weighted, mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, norm_mul,
-      norm_real, Real.norm_eq_abs, abs_of_nonneg (rayWeight_nonneg n hs.le)]
-    rw [show rayWeight n s - rayWeight n s * (nearAmplitude d s).re =
-      rayWeight n s * (1 - (nearAmplitude d s).re) by ring]
-    refine mul_le_mul_of_nonneg_left (le_trans ?_ (abs_re_le_norm (f s))) (rayWeight_nonneg n hs.le)
-    apply le_trans ?_ (neg_le_abs ((f s).re))
-    simp only [f, sub_re]
-    linarith
-  have hri : (∫ s in Ioi (0 : ℝ), (weighted n (nearAmplitude d) s).re) =
-      (∫ s in Ioi (0 : ℝ), weighted n (nearAmplitude d) s).re := integral_re hH
-  rw [integral_sub hw hr, hri, ← mass] at hloss
-  have hnormalized := (div_le_div_of_nonneg_right hloss hM.le).trans_lt hgInt
-  change 17 / 20 < ((∫ s in Ioi (0 : ℝ), weighted n (nearAmplitude d) s) / (mass n : ℂ)).re
+  have hloss := setIntegral_mono_on (hw.sub hr)
+    (weighted_sub hH (conjugate_weighted_integrable hd hD hn hS)).norm measurableSet_Ioi
+    fun s hs => by
+    have h := (neg_le_abs (nearAmplitude d s - nearConjugateRatio d s).re).trans
+      (abs_re_le_norm _)
+    have := nearConjugateRatio_one_le_re hd hD hs.le
+    simp only [weighted, sub_re, Pi.sub_apply, RCLike.re_to_complex, mul_re, ofReal_re,
+      ofReal_im, zero_mul, sub_zero, norm_mul, norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (rayWeight_nonneg n hs.le)] at h ⊢
+    have hw := rayWeight_nonneg n hs.le
+    nlinarith [mul_le_mul_of_nonneg_left h hw, mul_le_mul_of_nonneg_left this hw]
+  rw [integral_sub' hw hr, integral_re hH, ← mass] at hloss
+  have h := (div_le_div_of_nonneg_right hloss hM.le).trans_lt
+    (nearConjugate_loss_integral_lt hd hD hn hdHalf hS)
+  change 17 / 20 < ((∫ s in Ioi 0, (rayWeight n s : ℂ) * nearAmplitude d s) / (mass n : ℂ)).re
   rw [div_ofReal_re]
-  rw [sub_div, div_self hM.ne'] at hnormalized
-  linarith only [hnormalized]
+  simp only [sub_div, div_self hM.ne', RCLike.re_to_complex] at h
+  linarith only [h]
 
 end RealRooted.CatalanWordPeaks.CutGeometry

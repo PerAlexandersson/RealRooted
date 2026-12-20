@@ -44,40 +44,18 @@ private theorem routhApproxSource_degree_leadingCoeff (c : ℝ) {u : ℝ[X]}
       (C c * Polynomial.contract 2 u +
         X * Polynomial.contract 2 u.divX)
     source.natDegree = u.natDegree + 1 ∧ source.leadingCoeff = u.leadingCoeff := by
-  let evenTerm := C c * (Polynomial.contract 2 u).comp (X ^ 2)
-  let mainTerm := X * u
-  have hcontract : (Polynomial.contract 2 u).natDegree ≤ u.natDegree / 2 := by
-    apply natDegree_contract_two_le_of_natDegree_le
-    have hmod := Nat.mod_lt u.natDegree (by decide : 0 < 2)
-    have hdecomp := Nat.mod_add_div u.natDegree 2
+  have hc : (Polynomial.contract 2 u).natDegree ≤ u.natDegree / 2 :=
+    natDegree_contract_two_le_of_natDegree_le (by lia)
+  have hmain : (X * u).natDegree = u.natDegree + 1 := natDegree_X_mul hu
+  have hsmall : (C c * (Polynomial.contract 2 u).comp (X ^ 2)).natDegree <
+      (X * u).natDegree := by
+    have := Polynomial.natDegree_C_mul_le c ((Polynomial.contract 2 u).comp (X ^ 2))
+    rw [natDegree_comp_X_sq] at this
     lia
-  have hevenTerm : evenTerm.natDegree ≤ u.natDegree :=
-    (Polynomial.natDegree_C_mul_le c _).trans (by
-      rw [natDegree_comp_X_sq]
-      calc
-        2 * (Polynomial.contract 2 u).natDegree ≤
-            2 * (u.natDegree / 2) := Nat.mul_le_mul_left 2 hcontract
-        _ = (u.natDegree / 2) * 2 := by ring
-        _ ≤ u.natDegree := Nat.div_mul_le_self _ _)
-  have hmainTerm : mainTerm.natDegree = u.natDegree + 1 := by
-    dsimp only [mainTerm]
-    rw [Polynomial.natDegree_mul (by simp) hu, Polynomial.natDegree_X]
-    ring
-  have hsmall : evenTerm.natDegree < mainTerm.natDegree := by
-    rw [hmainTerm]
-    lia
-  have hsource :
-      oddEvenPolynomial (Polynomial.contract 2 u)
-          (C c * Polynomial.contract 2 u +
-            X * Polynomial.contract 2 u.divX) = mainTerm + evenTerm :=
-    routhApproxSource_eq c u
   dsimp only
-  rw [hsource]
-  constructor
-  · rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt hsmall, hmainTerm]
-  · rw [Polynomial.leadingCoeff_add_of_degree_lt'
-      (Polynomial.degree_lt_degree hsmall)]
-    simp [mainTerm]
+  rw [routhApproxSource_eq c u]
+  exact ⟨by rw [natDegree_add_eq_left_of_natDegree_lt hsmall, hmain],
+    by rw [leadingCoeff_add_of_degree_lt' (degree_lt_degree hsmall)]; simp⟩
 
 private theorem eval_complexify_contract_two (u : ℝ[X]) (z : ℂ) :
     (complexify (Polynomial.contract 2 u)).eval (z ^ 2) =

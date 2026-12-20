@@ -409,24 +409,12 @@ private theorem quasiJacobiTwoPointCompression_certificate
             (Matrix.twoPointRankOneCompression (x i) (x j) τ
               (quasiJacobiCompressionCoordinate q α β τ x i)
               (quasiJacobiCompressionCoordinate q α β τ x j)).det := by
-  have hcompression := quasiJacobiTwoPointCompression_eq_rankOne
-    hq hα hβ x hx hroot hij
-  have hC : (Matrix.twoPointRankOneCompression (x i) (x j) τ
-      (quasiJacobiCompressionCoordinate q α β τ x i)
-      (quasiJacobiCompressionCoordinate q α β τ x j)).PosDef := by
-    rw [← hcompression]
-    exact quasiJacobiTwoPointCompression_posDef hq hα hβ x hx hroot hij
-  have hcomplement := quasiJacobiTwoPointComplement_posDef
-    hq hα hβ x hx hroot hij
-  rw [quasiJacobiTwoPointComplement_eq_one_sub hq hα hβ x hx hroot hij,
-    hcompression] at hcomplement
-  have hidentity := Matrix.twoPointRankOneCompression_det_identity
-    (x i) (x j) τ
-    (quasiJacobiCompressionCoordinate q α β τ x i)
-    (quasiJacobiCompressionCoordinate q α β τ x j)
-  rw [quasiJacobiCompressionCoordinate_sq hq hα hβ x hx hroot i,
-    quasiJacobiCompressionCoordinate_sq hq hα hβ x hx hroot j] at hidentity
-  exact ⟨hC, hcomplement, hidentity⟩
+  have hc := quasiJacobiTwoPointCompression_eq_rankOne hq hα hβ x hx hroot hij
+  simp only [← quasiJacobiCompressionCoordinate_sq hq hα hβ x hx hroot]
+  exact ⟨hc ▸ quasiJacobiTwoPointCompression_posDef hq hα hβ x hx hroot hij,
+    hc ▸ (quasiJacobiTwoPointComplement_eq_one_sub hq hα hβ x hx hroot hij ▸
+      quasiJacobiTwoPointComplement_posDef hq hα hβ x hx hroot hij),
+    Matrix.twoPointRankOneCompression_det_identity _ _ _ _ _⟩
 
 /-- Given positive compression determinants, the two-point determinant identity
 proves the off-diagonal entry positive when the second quasi-node is on or

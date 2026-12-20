@@ -76,42 +76,29 @@ theorem rookPolynomial_rotate {N : ℕ} {B : FiniteSkewBoard}
     (hbox : ∀ p ∈ B.cells, p.1 ≤ N ∧ p.2 ≤ N) :
     (rotate N B).rookPolynomial = B.rookPolynomial := by
   classical
-  have hbox' : ∀ p ∈ (rotate N B).cells, p.1 ≤ N ∧ p.2 ≤ N := by
-    intro p hp
+  have hbox' : ∀ p ∈ (rotate N B).cells, p.1 ≤ N ∧ p.2 ≤ N := fun p hp => by
     obtain ⟨q, _, rfl⟩ := Finset.mem_image.mp hp
     exact ⟨Nat.sub_le _ _, Nat.sub_le _ _⟩
   have hsub : ∀ p ∈ B.cells, rot N p ∈ (rotate N B).cells := fun p hp =>
     Finset.mem_image.mpr ⟨p, hp, rfl⟩
-  have hsub' : ∀ p ∈ (rotate N B).cells, rot N p ∈ B.cells := by
-    intro p hp
+  have hsub' : ∀ p ∈ (rotate N B).cells, rot N p ∈ B.cells := fun p hp => by
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
     change rot N (rot N q) ∈ B.cells
     rwa [rot_rot (hbox q hq)]
+  have key : ∀ {D E : FiniteSkewBoard}, (∀ p ∈ D.cells, p.1 ≤ N ∧ p.2 ≤ N) →
+      (∀ p ∈ D.cells, rot N p ∈ E.cells) → ∀ Q ∈ D.nonNestingPlacements,
+        Q.image (rot N) ∈ E.nonNestingPlacements := fun hD hs Q hQ =>
+    mem_nonNestingPlacements.mpr (isNonNestingPlacement_image_rot
+      (mem_nonNestingPlacements.mp hQ) hD hs)
   have hinv : ∀ {D : FiniteSkewBoard}, (∀ p ∈ D.cells, p.1 ≤ N ∧ p.2 ≤ N) →
-      ∀ {P : Finset (ℕ × ℕ)}, D.IsNonNestingPlacement P →
-        (P.image (rot N)).image (rot N) = P := by
-    intro D hD P hP
-    rw [Finset.image_image]
-    conv_rhs => rw [← Finset.image_id (s := P)]
-    exact Finset.image_congr fun p hp => rot_rot (hD p (hP.1 hp))
+      ∀ Q ∈ D.nonNestingPlacements, (Q.image (rot N)).image (rot N) = Q := fun hD Q hQ => by
+    rw [Finset.image_image, Finset.image_congr (f := rot N ∘ rot N) (g := id) fun p hp =>
+      rot_rot (hD p ((mem_nonNestingPlacements.mp hQ).1 hp)), Finset.image_id]
   rw [rookPolynomial_eq_nonNestingPlacements_sum, rookPolynomial_eq_nonNestingPlacements_sum]
-  refine Finset.sum_nbij' (fun Q => Q.image (rot N)) (fun P => P.image (rot N)) ?_ ?_ ?_ ?_ ?_
-  · intro Q hQ
-    exact mem_nonNestingPlacements.mpr (isNonNestingPlacement_image_rot
-      (mem_nonNestingPlacements.mp hQ) hbox' hsub')
-  · intro P hP
-    exact mem_nonNestingPlacements.mpr (isNonNestingPlacement_image_rot
-      (mem_nonNestingPlacements.mp hP) hbox hsub)
-  · intro Q hQ
-    exact hinv hbox' (mem_nonNestingPlacements.mp hQ)
-  · intro P hP
-    exact hinv hbox (mem_nonNestingPlacements.mp hP)
-  · intro Q hQ
-    have hQ' := mem_nonNestingPlacements.mp hQ
-    rw [Finset.card_image_of_injOn]
-    intro p hp p' hp' h
-    rw [← rot_rot (hbox' p (hQ'.1 hp)), ← rot_rot (hbox' p' (hQ'.1 hp'))]
-    exact congrArg (rot N) h
+  exact Finset.sum_nbij' (fun Q => Q.image (rot N)) (fun P => P.image (rot N))
+    (key hbox' hsub') (key hbox hsub) (hinv hbox') (hinv hbox) fun Q hQ => by
+    rw [Finset.card_image_of_injOn (Set.LeftInvOn.injOn (f₁' := rot N) fun p hp =>
+      rot_rot (hbox' p ((mem_nonNestingPlacements.mp hQ).1 hp)))]
 
 end FiniteSkewBoard
 
