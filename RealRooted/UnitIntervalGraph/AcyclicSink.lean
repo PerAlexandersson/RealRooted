@@ -338,45 +338,13 @@ theorem extendOrientation_ascentCount {m : ℕ} (a : Data (m + 1))
     (O : Graph.Orientation a.init.graph) (cut : InsertionCut a O) :
     Rel.ascentCount (a.extendOrientation O cut).Directed =
       Rel.ascentCount O.Directed + cut.lower.card := by
-  simp only [Rel.ascentCount, Fin.sum_univ_castSucc]
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro v hv
-    symm
-    apply Finset.card_bij (fun u _ ↦ u.castSucc)
-    · intro u hu
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
-      exact ⟨hu.1, (a.extendOrientation_directed_prefix O cut u v).2 hu.2⟩
-    · exact fun u₁ hu₁ u₂ hu₂ heq => Fin.castSucc_inj.mp heq
-    · intro w hw
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
-      let u : Fin m := ⟨w.val, lt_trans hw.1 v.isLt⟩
-      refine ⟨u, ?_, ?_⟩
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨hw.1,
-          (a.extendOrientation_directed_prefix O cut u v).1 (by
-            convert hw.2 using 1 <;> apply Fin.ext <;> rfl)⟩
-      · apply Fin.ext
-        rfl
-  · symm
-    apply Finset.card_bij (fun u _ ↦ u.castSucc)
-    · intro u hu
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨?_, ?_⟩
-      · change u.val < m
-        exact u.isLt
-      · rw [← a.prefixEmbedding_succ_apply u]
-        exact (a.extendOrientation_directed_to_last O cut u).2 hu
-    · exact fun u₁ hu₁ u₂ hu₂ heq => Fin.castSucc_inj.mp heq
-    · intro w hw
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
-      have hwne : w ≠ Fin.last m := ne_of_lt hw.1
-      let u : Fin m := w.castPred hwne
-      refine ⟨u, ?_, ?_⟩
-      · exact (a.extendOrientation_directed_to_last O cut u).1 (by
-          convert hw.2 using 1
-          exact (Fin.castSucc_castPred w hwne).symm)
-      · exact Fin.castSucc_castPred w hwne
+  have hp : ∀ x y : Fin m, (a.extendOrientation O cut).Directed x.castSucc y.castSucc ↔
+      O.Directed x y := a.extendOrientation_directed_prefix O cut
+  have hl : ∀ x : Fin m, (a.extendOrientation O cut).Directed x.castSucc (Fin.last m) ↔
+      x ∈ cut.lower := a.extendOrientation_directed_to_last O cut
+  have hn (x : Fin m) : ¬ Fin.last m < x.castSucc := not_lt.2 (Fin.le_last _)
+  simp only [Rel.ascentCount, Finset.card_filter, Fin.sum_univ_castSucc]
+  simp [hp, hl, hn]
 
 /-- A prefix vertex remains a sink exactly when it was a sink and is not
 directed toward the inserted final vertex. -/

@@ -61,49 +61,28 @@ theorem isProperMap_domRestrict_of_isBounded_preimage {D : Set E} (hD : IsClosed
   simp [Set.domRestrict, and_comm]
 
 omit [FiniteDimensional ℝ E] [NormedSpace ℝ F] [FiniteDimensional ℝ F] in
-private lemma image_segment_frontier_of_mem_compl {D : Set E} {P : Set F}
+private theorem image_segment_frontier_of_mem_compl {D : Set E} {P : Set F}
     (hD : Convex ℝ D) (hP : IsClosed P) {H : E → F}
     (hcont : ContinuousOn H (interior D))
     {v₀ w : E} (hv₀ : v₀ ∈ interior D) (hw : w ∈ interior D)
     (hHv₀ : H v₀ ∈ P) (hHw : H w ∉ P) :
     ∃ z ∈ interior D, H z ∈ frontier P := by
-  let γ : ℝ → E := fun t ↦ (1 - t) • v₀ + t • w
-  have hγ_int : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ interior D := fun t ht ↦
-    hD.interior hv₀ hw (by linarith [ht.1, ht.2]) ht.1 (by ring)
-  have hγ_cont : Continuous γ :=
-    ((continuous_const.sub continuous_id).smul continuous_const).add
-      (continuous_id.smul continuous_const)
-  have hcomp_cont : ContinuousOn (H ∘ γ) (Icc 0 1) :=
-    hcont.comp hγ_cont.continuousOn fun t ht ↦ hγ_int t ht
-  let S : Set ℝ := {t ∈ Icc (0 : ℝ) 1 | H (γ t) ∈ P}
-  have hS0 : (0 : ℝ) ∈ S := ⟨⟨le_rfl, zero_le_one⟩, by simpa [γ] using hHv₀⟩
-  have hS_closed : IsClosed S := by
-    have hpre : S = (Icc (0 : ℝ) 1) ∩ (H ∘ γ) ⁻¹' P := by ext t; simp [S]
-    rw [hpre]
-    exact hcomp_cont.preimage_isClosed_of_isClosed isClosed_Icc hP
-  have hS_bdd : BddAbove S := ⟨1, fun _ ht ↦ ht.1.2⟩
-  let t₀ : ℝ := sSup S
-  have ht₀_mem : t₀ ∈ S := hS_closed.csSup_mem ⟨0, hS0⟩ hS_bdd
-  have ht₀_lt_one : t₀ < 1 := by
-    refine lt_of_le_of_ne ht₀_mem.1.2 fun h1 ↦ hHw ?_
-    simpa [γ, h1] using ht₀_mem.2
-  have ht₀_fr : H (γ t₀) ∈ frontier P := by
-    rw [hP.frontier_eq]
-    refine ⟨ht₀_mem.2, fun hint ↦ ?_⟩
-    have hnhds : (H ∘ γ) ⁻¹' interior P ∈ 𝓝[Icc 0 1] t₀ :=
-      (hcomp_cont t₀ ht₀_mem.1) (isOpen_interior.mem_nhds hint)
-    rw [mem_nhdsWithin_iff_exists_mem_nhds_inter] at hnhds
-    obtain ⟨U, hU, hUsub⟩ := hnhds
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hU
-    let t₁ : ℝ := min 1 (t₀ + ε / 2)
-    have ht₁_gt : t₀ < t₁ := lt_min ht₀_lt_one (by linarith)
-    have ht₁_Icc : t₁ ∈ Icc (0 : ℝ) 1 := ⟨by linarith [ht₀_mem.1.1, ht₁_gt], min_le_left _ _⟩
-    have ht₁_U : t₁ ∈ U := hball (Metric.mem_ball.mpr (by
-      rw [Real.dist_eq, abs_of_pos (sub_pos.mpr ht₁_gt)]
-      linarith [min_le_right (1 : ℝ) (t₀ + ε / 2)]))
-    have ht₁_S : t₁ ∈ S := ⟨ht₁_Icc, interior_subset (hUsub ⟨ht₁_U, ht₁_Icc⟩)⟩
-    exact (le_csSup hS_bdd ht₁_S).not_gt ht₁_gt
-  exact ⟨γ t₀, hγ_int t₀ ht₀_mem.1, ht₀_fr⟩
+  have hseg : segment ℝ v₀ w ⊆ interior D := hD.interior.segment_subset hv₀ hw
+  by_contra hno
+  simp only [not_exists, not_and] at hno
+  have hint : ∀ z ∈ segment ℝ v₀ w, H z ∈ P → H z ∈ interior P := fun z hz h => by
+    by_contra h'
+    exact hno z (hseg hz) (by rw [hP.frontier_eq]; exact ⟨h, h'⟩)
+  obtain ⟨_, _, h1, h2⟩ := ((convex_segment v₀ w).isPreconnected.image H (hcont.mono hseg))
+    (interior P) Pᶜ isOpen_interior hP.isOpen_compl
+    (by
+      rintro _ ⟨z, hz, rfl⟩
+      by_cases h : H z ∈ P
+      · exact Or.inl (hint z hz h)
+      · exact Or.inr h)
+    ⟨H v₀, ⟨v₀, left_mem_segment ℝ v₀ w, rfl⟩, hint v₀ (left_mem_segment ℝ v₀ w) hHv₀⟩
+    ⟨H w, ⟨w, right_mem_segment ℝ v₀ w, rfl⟩, hHw⟩
+  exact h2 (interior_subset h1)
 
 omit [FiniteDimensional ℝ E] [NormedSpace ℝ F] [FiniteDimensional ℝ F] in
 /-- A convex path cannot leave the target without crossing its excluded frontier. -/

@@ -313,44 +313,28 @@ theorem interl_chainPolynomial_succ
     Interl (chainPolynomial R n) (chainPolynomial R (n + 1)) := by
   let F : ℕ → ℝ[X] := fun j =>
     subdivisionOperator R (resolution.polynomial n j)
-  let S : ℝ[X] := ∑ j ∈ Finset.range (n + 1), C (resolution.lambda n j) * F j
   have hrow := subdivisionRow_interlacing resolution n
   have hmem : ∀ j, j ≤ n → F j ∈ subdivisionRow resolution n :=
     fun j hj => List.mem_map.mpr ⟨j, by simpa using hj, rfl⟩
   have hbase : ∀ j, j ≤ n → Interl (F j) (F n) := by
     intro j hj
-    rcases eq_or_lt_of_le hj with hEq | hjn
-    · subst j
-      exact Interl.refl (hrow.splits (hmem n le_rfl))
-    · let i : Fin (subdivisionRow resolution n).length := ⟨j, by simp; lia⟩
-      let last : Fin (subdivisionRow resolution n).length := ⟨n, by simp⟩
-      have hinterl := hrow.interlacingSeq0.interl (i := i) (j := last) (by
-        change j < n
-        exact hjn)
-      simpa [F, subdivisionRow, i, last] using hinterl
-  have hSInterl : Interl S (F n) := by
-    apply Interl.finsetSum_right_of_nonneg
-    · intro j hj
-      have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-      exact Interl.C_mul_left_of_nonneg (hbase j hjn)
-        (resolution.lambda_nonneg n j hjn)
-    · intro j hj
-      have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-      exact hasNonnegCoeffs_C_mul (resolution.lambda_nonneg n j hjn)
-        (hrow.nonnegCoeffs _ (hmem j hjn))
-  have hSnn : HasNonnegCoeffs S := by
-    apply hasNonnegCoeffs_finsetSum
-    intro j hj
-    have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-    exact hasNonnegCoeffs_C_mul (resolution.lambda_nonneg n j hjn)
-      (hrow.nonnegCoeffs _ (hmem j hjn))
-  have hFn : F n = chainPolynomial R n :=
-    subdivisionOperator_resolutionPolynomial_diagonal resolution n
-  have hstep := interl_mul_X_of_interl hSInterl hSnn
-    (hrow.nonnegCoeffs _ (hmem n le_rfl))
-  rw [hFn] at hstep
+    rcases eq_or_lt_of_le hj with rfl | hjn
+    · exact Interl.refl (hrow.splits (hmem j le_rfl))
+    · simpa [F, subdivisionRow] using hrow.interlacingSeq0.interl
+        (i := ⟨j, by simp; lia⟩) (j := ⟨n, by simp⟩) hjn
+  have hnn : ∀ j ∈ Finset.range (n + 1),
+      HasNonnegCoeffs (C (resolution.lambda n j) * F j) := fun j hj =>
+    have hjn : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+    hasNonnegCoeffs_C_mul (resolution.lambda_nonneg n j hjn) (hrow.nonnegCoeffs _ (hmem j hjn))
+  have hstep := interl_mul_X_of_interl
+    (Interl.finsetSum_right_of_nonneg _ _ (F n) (fun j hj =>
+      have hjn : j ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+      Interl.C_mul_left_of_nonneg (hbase j hjn) (resolution.lambda_nonneg n j hjn)) hnn)
+    (hasNonnegCoeffs_finsetSum _ _ hnn) (hrow.nonnegCoeffs _ (hmem n le_rfl))
+  rw [show F n = chainPolynomial R n from
+    subdivisionOperator_resolutionPolynomial_diagonal resolution n] at hstep
   rw [chainPolynomial_succ_eq_resolution_sum resolution]
-  simpa [S, F] using hstep
+  simpa [F] using hstep
 
 /-- Strict form of Theorem 3.7 when both adjacent chain polynomials are
 nonzero. -/

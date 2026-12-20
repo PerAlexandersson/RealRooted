@@ -321,39 +321,26 @@ theorem exists_whitneyUpperHessenberg {N : ℕ}
         ((∀ i j, i.val + 1 < j.val → A i j = 0) →
           ∀ i j, i.val + 1 < j.val → H i j = 0) ∧
         ∀ r k, k.val + 1 < r.val → H r k = 0 := by
-  have hsweep : ∀ t, t ≤ N →
-      ∃ H : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ,
-        H.IsTotallyNonneg ∧ H.det ≠ 0 ∧ H.charpoly = A.charpoly ∧
-          (H.submatrix Fin.succ Fin.succ).charpoly =
-            (A.submatrix Fin.succ Fin.succ).charpoly ∧
-          ((∀ i j, i.val + 1 < j.val → A i j = 0) →
-            ∀ i j, i.val + 1 < j.val → H i j = 0) ∧
-          ∀ r k, k.val < t → k.val + 1 < r.val → H r k = 0 := by
-    intro t ht
+  have hsweep : ∀ t ≤ N, ∃ H : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ,
+      H.IsTotallyNonneg ∧ H.det ≠ 0 ∧ H.charpoly = A.charpoly ∧
+        (H.submatrix Fin.succ Fin.succ).charpoly =
+          (A.submatrix Fin.succ Fin.succ).charpoly ∧
+        ((∀ i j, i.val + 1 < j.val → A i j = 0) →
+          ∀ i j, i.val + 1 < j.val → H i j = 0) ∧
+        ∀ r k, k.val < t → k.val + 1 < r.val → H r k = 0 := by
+    intro t
     induction t with
-    | zero =>
-        exact ⟨A, hA, hdet, rfl, rfl, id, fun _ _ hk _ ↦ (by simp_all)⟩
+    | zero => exact fun _ => ⟨A, hA, hdet, rfl, rfl, id, fun _ _ hk _ ↦ (by simp_all)⟩
     | succ t ih =>
-        have htN : t < N := by lia
-        obtain ⟨B, hB, hBdet, hBchar, hBtrailing, hBupper, hBprefix⟩ :=
-          ih (Nat.le_of_lt htN)
-        let c : Fin (N + 1) := ⟨t, by lia⟩
-        obtain ⟨C, hC, hCdet, hCchar, hCtrailing, hCupper, hCprefix⟩ :=
-          exists_whitneyClearColumn B hB hBdet c (by
-            exact fun r k hkt hkr => hBprefix r k hkt hkr)
-        refine ⟨C, hC, hCdet, hCchar.trans hBchar,
-          hCtrailing.trans hBtrailing, ?_, ?_⟩
-        · exact fun hupper ↦ hCupper (hBupper hupper)
-        · intro r k hkt hkr
-          apply hCprefix r k
-          · dsimp [c]
-            lia
-          · assumption
-  obtain ⟨H, hH, hHdet, hHchar, hHtrailing, hHupper, hHprefix⟩ :=
-    hsweep N le_rfl
-  refine ⟨H, hH, hHdet, hHchar, hHtrailing, hHupper, ?_⟩
-  intro r k hkr
-  exact hHprefix r k (by have := r.isLt; lia) hkr
+      intro ht
+      obtain ⟨B, hB, hBdet, hBchar, hBtrailing, hBupper, hBprefix⟩ := ih (by lia)
+      obtain ⟨C, hC, hCdet, hCchar, hCtrailing, hCupper, hCprefix⟩ :=
+        exists_whitneyClearColumn B hB hBdet ⟨t, by lia⟩ hBprefix
+      exact ⟨C, hC, hCdet, hCchar.trans hBchar, hCtrailing.trans hBtrailing,
+        fun hu => hCupper (hBupper hu), fun r k hk => hCprefix r k (Nat.lt_succ_iff.mp hk)⟩
+  obtain ⟨H, hH, hHdet, hHchar, hHtrailing, hHupper, hHprefix⟩ := hsweep N le_rfl
+  exact ⟨H, hH, hHdet, hHchar, hHtrailing, hHupper, fun r k hkr =>
+    hHprefix r k (by have := r.isLt; lia) hkr⟩
 
 private theorem charpoly_transpose_submatrix_succ {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :

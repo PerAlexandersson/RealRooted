@@ -217,40 +217,23 @@ lemma exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_natDegree_ge_thr
   · exact
       exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_odd_natDegree
         hp_splits hp_pos (by lia) (by norm_num [hthree])
-  have hfour : 4 ≤ p.natDegree := by lia
-  let t : ℝ :=
-    p.derivative.roots.toFinset.sum (fun c => |p.eval c|) + 1
-  have ht_pos : 0 < t := by
-    dsimp [t]
-    positivity
-  refine ⟨t, ht_pos, ?_⟩
-  intro hshift
-  have hC_deg : (C t : ℝ[X]).natDegree < p.natDegree := by
-    simp only [natDegree_C]
-    lia
+  obtain ⟨t, ht0, ht⟩ : ∃ t : ℝ, 0 < t ∧ ∀ c ∈ p.derivative.roots, p.eval c < t :=
+    ⟨p.derivative.roots.toFinset.sum (fun c => |p.eval c|) + 1, by positivity, fun c hc =>
+      lt_add_of_le_of_pos ((le_abs_self _).trans (Finset.single_le_sum
+        (f := fun x => |p.eval x|) (fun x _ => abs_nonneg _) (Multiset.mem_toFinset.mpr hc)))
+        one_pos⟩
+  refine ⟨t, ht0, fun hshift => ?_⟩
+  have hC_deg : (C t : ℝ[X]).natDegree < p.natDegree := by rw [natDegree_C]; lia
   have hshift_deg : (p - C t).natDegree = p.natDegree :=
     natDegree_sub_eq_left_of_natDegree_lt hC_deg
   have hshift_pos : HasPosLeadingCoeff (p - C t) := by
     unfold HasPosLeadingCoeff at hp_pos ⊢
     rwa [leadingCoeff_sub_of_degree_lt (degree_lt_degree hC_deg)]
-  have hshift_four : 4 ≤ (p - C t).natDegree := by simpa [hshift_deg] using hfour
-  obtain ⟨c, hc_derivative, hc_nonneg⟩ :=
-    exists_derivative_root_eval_nonneg_of_four_le_natDegree
-      hshift.2 hshift_pos hshift_four
-  have hc_derivative_p : c ∈ p.derivative.roots := by
-    simpa only [derivative_sub, derivative_C, sub_zero] using hc_derivative
-  have hc_finset : c ∈ p.derivative.roots.toFinset :=
-    Multiset.mem_toFinset.mpr hc_derivative_p
-  have hc_bound :
-      |p.eval c| ≤
-        p.derivative.roots.toFinset.sum (fun x => |p.eval x|) :=
-    Finset.single_le_sum
-      (f := fun x => |p.eval x|) (fun x _ => abs_nonneg _) hc_finset
-  have hc_neg : (p - C t).eval c < 0 := by
-    rw [eval_sub, eval_C]
-    dsimp [t]
-    linarith [le_abs_self (p.eval c)]
-  exact (not_lt_of_ge hc_nonneg) hc_neg
+  obtain ⟨c, hc, hc_nonneg⟩ := exists_derivative_root_eval_nonneg_of_four_le_natDegree
+    hshift.2 hshift_pos (by lia)
+  have := ht c (by simpa only [derivative_sub, derivative_C, sub_zero] using hc)
+  rw [eval_sub, eval_C] at hc_nonneg
+  linarith
 
 
 lemma exists_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two

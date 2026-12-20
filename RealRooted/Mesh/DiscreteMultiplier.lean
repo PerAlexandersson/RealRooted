@@ -297,42 +297,30 @@ private theorem hasOnlyNonnegRoots_add_C_mul_X_mul {p T : ℝ[X]} {a b : ℝ} {n
     (hTnn : ∀ s ∈ T.roots, 0 ≤ s)
     (hWne : C a * p + C b * (X * T) ≠ 0) (hWs : (C a * p + C b * (X * T)).Splits) :
     HasOnlyNonnegRoots (C a * p + C b * (X * T)) := by
-  have hp0 : p ≠ 0 := hpos.ne_zero
-  have hT0 : T ≠ 0 := hTpos.ne_zero
-  have hXTne : X * T ≠ 0 := mul_ne_zero X_ne_zero hT0
-  have hXTdeg : (X * T).natDegree = n := by
-    rw [natDegree_X_mul hT0]
-    lia
-  have hXTpos : HasPosLeadingCoeff (X * T) := hTpos.X_mul
+  have hXTne : X * T ≠ 0 := mul_ne_zero X_ne_zero hTpos.ne_zero
+  have hXTdeg : (X * T).natDegree = n := by rw [natDegree_X_mul hTpos.ne_zero]; lia
   refine Or.inr ⟨hWs, fun r hr => ?_⟩
   by_contra hneg
   have hneg' : r < 0 := lt_of_not_ge hneg
-  have hroot : (C a * p + C b * (X * T)).eval r = 0 :=
-    Polynomial.IsRoot.def.mp ((mem_roots hWne).mp hr)
-  have hr' : ∀ t ∈ p.roots, r < t := fun t ht => lt_of_lt_of_le hneg' (hnn t ht)
-  have hXTroots : ∀ t ∈ (X * T).roots, r < t := by
-    intro t ht
-    rw [roots_mul hXTne, roots_X] at ht
-    rcases Multiset.mem_add.mp ht with h | h
-    · rw [Multiset.mem_singleton] at h
-      rwa [h]
-    · exact lt_of_lt_of_le hneg' (hTnn t h)
-  simp only [eval_add, eval_C, eval_mul, eval_X] at hroot
-  rcases Nat.even_or_odd n with he | ho
-  · have h1 : 0 < p.eval r := eval_pos_of_all_roots_gt_of_even hp0 hpos (by rwa [hpdeg]) hr'
-    have h2 : 0 < (X * T).eval r :=
-      eval_pos_of_all_roots_gt_of_even hXTne hXTpos (by rwa [hXTdeg]) hXTroots
-    have h2' : 0 < r * T.eval r := by simpa using h2
-    rcases hab with h | h
-    · linarith [mul_pos h h1, mul_nonneg hb h2'.le]
-    · linarith [mul_pos h h2', mul_nonneg ha h1.le]
-  · have h1 : p.eval r < 0 := eval_neg_of_all_roots_gt_of_odd hp0 hpos (by rwa [hpdeg]) hr'
-    have h2 : (X * T).eval r < 0 :=
-      eval_neg_of_all_roots_gt_of_odd hXTne hXTpos (by rwa [hXTdeg]) hXTroots
-    have h2' : r * T.eval r < 0 := by simpa using h2
-    rcases hab with h | h
-    · linarith [mul_pos h (neg_pos.mpr h1), mul_nonneg hb (neg_nonneg.mpr h2'.le)]
-    · linarith [mul_pos h (neg_pos.mpr h2'), mul_nonneg ha (neg_nonneg.mpr h1.le)]
+  have hroot := Polynomial.IsRoot.def.mp ((mem_roots hWne).mp hr)
+  have key (q : ℝ[X]) (h0 : q ≠ 0) (hq : HasPosLeadingCoeff q) (hd : q.natDegree = n)
+      (hgt : ∀ t ∈ q.roots, r < t) : 0 < (-1 : ℝ) ^ n * q.eval r := by
+    rcases Nat.even_or_odd n with he | ho
+    · rw [he.neg_one_pow, one_mul]
+      exact eval_pos_of_all_roots_gt_of_even h0 hq (by rwa [hd]) hgt
+    · rw [ho.neg_one_pow, neg_one_mul, neg_pos]
+      exact eval_neg_of_all_roots_gt_of_odd h0 hq (by rwa [hd]) hgt
+  have k1 := key p hpos.ne_zero hpos hpdeg fun t ht => hneg'.trans_le (hnn t ht)
+  have k2 := key (X * T) hXTne hTpos.X_mul hXTdeg fun t ht => by
+    rw [roots_mul hXTne, roots_X, Multiset.mem_add, Multiset.mem_singleton] at ht
+    rcases ht with rfl | h
+    · exact hneg'
+    · exact hneg'.trans_le (hTnn t h)
+  simp only [eval_add, eval_C_mul] at hroot
+  have hz : a * ((-1 : ℝ) ^ n * p.eval r) + b * ((-1 : ℝ) ^ n * (X * T).eval r) = 0 := by
+    linear_combination (-1 : ℝ) ^ n * hroot
+  rcases hab with h | h <;>
+    linarith [mul_pos h k1, mul_pos h k2, mul_nonneg ha k1.le, mul_nonneg hb k2.le]
 
 /-! ### The main theorems -/
 

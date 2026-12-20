@@ -232,39 +232,19 @@ theorem exists_nonneg_factors_fin
               (∏ j, normalizedFactor (a j) (b j)) =
             (∏ i, rawFactor (g i)) * (1 + rightVariable) ^
               (M - Fintype.card I) := by
+  have hnn (q : I ⊕ Fin (M - Fintype.card I)) : 0 ≤ alphaSum g q ∧ 0 ≤ betaSum g q := by
+    rcases q with i | i
+    · exact ⟨div_nonneg (hg i).le (by linarith [hg i]),
+        div_nonneg zero_le_one (by linarith [hg i])⟩
+    · exact ⟨le_rfl, zero_le_one⟩
   let e : (I ⊕ Fin (M - Fintype.card I)) ≃ Fin M :=
     Fintype.equivFinOfCardEq (by simp [Nat.add_sub_of_le hcard])
-  let a : Fin M → ℝ := fun j => alphaSum g (e.symm j)
-  let b : Fin M → ℝ := fun j => betaSum g (e.symm j)
-  refine ⟨a, b, ?_, ?_, ?_⟩
-  · intro j
-    rcases h : e.symm j with i | i
-    · simp only [a, h, alphaSum]
-      exact div_nonneg (hg i).le (by linarith [hg i])
-    · simp only [a, h, alphaSum, le_refl]
-  · intro j
-    rcases h : e.symm j with i | i
-    · simp only [b, h, betaSum]
-      exact div_nonneg zero_le_one (by linarith [hg i])
-    · simp only [b, h, betaSum, zero_le_one]
-  · have hprod :
-        (∏ q : I ⊕ Fin (M - Fintype.card I),
-            normalizedFactor (alphaSum g q) (betaSum g q)) =
-          ∏ j : Fin M, normalizedFactor (a j) (b j) := by
-      apply Fintype.prod_equiv e
-      intro q
-      simp only [a, b, Equiv.symm_apply_apply]
-    rw [← hprod, Fintype.prod_sum_type]
-    simp only [alphaSum, betaSum]
-    have hpad :
-        (∏ _i : Fin (M - Fintype.card I), normalizedFactor 0 1) =
-          (1 + rightVariable) ^ (M - Fintype.card I) := by
-      simp [normalizedFactor, embedReal, leftVariable, rightVariable]
-    rw [hpad, ← mul_assoc]
-    congr 1
-    rw [← Finset.prod_mul_distrib]
-    apply Finset.prod_congr rfl
-    exact fun i _ => scalar_mul_normalizedFactor (g i) (hg i)
+  refine ⟨fun j => alphaSum g (e.symm j), fun j => betaSum g (e.symm j),
+    fun _ => (hnn _).1, fun _ => (hnn _).2, ?_⟩
+  rw [Equiv.prod_comp e.symm (fun q => normalizedFactor (alphaSum g q) (betaSum g q)),
+    Fintype.prod_sum_type, ← mul_assoc, ← Finset.prod_mul_distrib]
+  exact congrArg₂ _ (Finset.prod_congr rfl fun i _ => scalar_mul_normalizedFactor (g i) (hg i))
+    (by simp [alphaSum, betaSum, normalizedFactor, embedReal, leftVariable, rightVariable])
 
 /-- Version whose normalization scalar is read from the original univariate
 polynomial. -/

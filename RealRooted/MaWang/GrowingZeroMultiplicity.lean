@@ -146,37 +146,24 @@ theorem growingZeroStep_hasNonnegCoeffs_iff
     rw [growingZeroStep_coeff_rootMultiplicity] at hcoeff
     exact nonneg_of_mul_nonneg_left hcoeff (coeff_rootMultiplicity_pos hf hfnonneg)
   · intro heffective k
+    have hT (j : ℕ) : 0 ≤ (a + u * j) * f.coeff j := by
+      by_cases hz : f.coeff j = 0
+      · simp [hz]
+      · have hm : f.rootMultiplicity 0 ≤ j := by
+          rw [Polynomial.rootMultiplicity_eq_natTrailingDegree']
+          exact natTrailingDegree_le_of_ne_zero hz
+        have hm' : (f.rootMultiplicity 0 : ℝ) ≤ j := by exact_mod_cast hm
+        exact mul_nonneg (by nlinarith) (hfnonneg j)
+    have hS (j : ℕ) : 0 ≤ (b - v * j) * f.coeff j := by
+      by_cases hz : f.coeff j = 0
+      · simp [hz]
+      · have hd : (j : ℝ) ≤ f.natDegree := by exact_mod_cast le_natDegree_of_ne_zero hz
+        exact mul_nonneg (by nlinarith) (hfnonneg j)
     cases k with
-    | zero =>
-        rw [growingZeroStep_coeff_zero]
-        by_cases hm : f.rootMultiplicity 0 = 0
-        · rw [hm] at heffective
-          norm_num at heffective
-          exact mul_nonneg heffective (hfnonneg 0)
-        · have hcoeff : f.coeff 0 = 0 := by
-            apply coeff_eq_zero_of_lt_natTrailingDegree
-            rw [← Polynomial.rootMultiplicity_eq_natTrailingDegree']
-            exact Nat.pos_of_ne_zero hm
-          rw [hcoeff, mul_zero]
+    | zero => simpa using hT 0
     | succ k =>
         rw [growingZeroStep_coeff_succ]
-        apply add_nonneg
-        · by_cases hk : f.rootMultiplicity 0 ≤ k + 1
-          · apply mul_nonneg
-            · have hk_cast : (f.rootMultiplicity 0 : ℝ) ≤ (k + 1 : ℕ) := by exact_mod_cast hk
-              norm_num at hk_cast
-              nlinarith
-            · exact hfnonneg (k + 1)
-          · rw [coeff_eq_zero_of_lt_natTrailingDegree]
-            · simp
-            · rw [← Polynomial.rootMultiplicity_eq_natTrailingDegree']
-              exact Nat.lt_of_not_ge hk
-        · by_cases hk : k ≤ f.natDegree
-          · apply mul_nonneg
-            · have hk_cast : (k : ℝ) ≤ (f.natDegree : ℝ) := by exact_mod_cast hk
-              nlinarith
-            · exact hfnonneg k
-          · rw [coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_ge hk), mul_zero]
+        exact add_nonneg (mod_cast hT (k + 1)) (hS k)
 
 /-- A noncancelling growing-zero step is in proper position above its PF input. -/
 theorem growingZeroStep_strictInterl
@@ -498,36 +485,23 @@ theorem growingZeroStep_hasSimpleRootsExcept_zero_and_noCommon_neg
     (a := a) (b := b) (u := u) (v := v) hf hf0 hu.le hv hraise
   have hno : ∀ x : ℝ, x < 0 →
       ¬(f.IsRoot x ∧ (growingZeroStep a b u v f).IsRoot x) := by
-    intro x hx hcommon
-    have hder_ne : f.derivative.eval x ≠ 0 := by
-      intro hder
-      have hderroot : f.derivative.IsRoot x := by simpa [Polynomial.IsRoot.def] using hder
-      have hmult : 1 < f.rootMultiplicity x :=
-        (one_lt_rootMultiplicity_iff_isRoot hf0).2 ⟨hcommon.1, hderroot⟩
-      have hsimple_x := hsimple x (ne_of_lt hx) hcommon.1
+    rintro x hx ⟨hfx, hFx⟩
+    have hder : f.derivative.eval x ≠ 0 := fun hd => by
+      have := (one_lt_rootMultiplicity_iff_isRoot hf0).2 ⟨hfx, by simpa using hd⟩
+      have := hsimple x hx.ne hfx
       lia
-    have hFzero := hcommon.2
-    have hfzero := hcommon.1
-    rw [Polynomial.IsRoot.def, growingZeroStep] at hFzero
-    rw [Polynomial.IsRoot.def] at hfzero
-    simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow] at hFzero
-    rw [hfzero, mul_zero, add_zero] at hFzero
-    have hfactor : u * x + -v * x ^ 2 < 0 := by
-      have hx2 : 0 < x ^ 2 := sq_pos_of_neg hx
-      nlinarith
-    rcases mul_eq_zero.mp hFzero with hfactor0 | hder0
-    · exact hfactor.ne hfactor0
-    · exact hder_ne hder0
-  refine ⟨?_, hno⟩
-  intro x hx0 hxroot
-  have hpos : 0 < (growingZeroStep a b u v f).rootMultiplicity x :=
-    (rootMultiplicity_pos hinter.2.1.1).2 hxroot
+    simp only [Polynomial.IsRoot.def, growingZeroStep, eval_add, eval_mul, eval_C, eval_X,
+      eval_pow] at hFx hfx
+    rw [hfx, mul_zero, add_zero] at hFx
+    have hfac : u * x + -v * x ^ 2 < 0 := by
+      nlinarith [mul_neg_of_pos_of_neg hu hx, mul_nonneg hv (sq_nonneg x)]
+    exact mul_ne_zero hfac.ne hder hFx
+  refine ⟨fun x hx0 hxroot => ?_, hno⟩
   have hle : (growingZeroStep a b u v f).rootMultiplicity x ≤ 1 := by
     by_contra h
-    have hlarge : 1 < (growingZeroStep a b u v f).rootMultiplicity x := by lia
-    have hfold : f.IsRoot x := hinter.isRoot_of_one_lt_rootMultiplicity hlarge
-    have hx_nonpos := hF.roots_nonpos x ((mem_roots hinter.2.1.1).2 hxroot)
-    exact hno x (lt_of_le_of_ne hx_nonpos hx0) ⟨hfold, hxroot⟩
+    exact hno x (lt_of_le_of_ne (hF.roots_nonpos x ((mem_roots hinter.2.1.1).2 hxroot)) hx0)
+      ⟨hinter.isRoot_of_one_lt_rootMultiplicity (by lia), hxroot⟩
+  have := (rootMultiplicity_pos hinter.2.1.1).2 hxroot
   lia
 
 /-- In the integer-parameter family every negative root is simple, and
