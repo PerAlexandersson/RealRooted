@@ -238,38 +238,22 @@ theorem exists_charpoly_eq_prod_nonneg_of_rank_eq_of_compounds_primitive
       (∀ i : Fin n, r ≤ (i : ℕ) → μ i = 0) ∧
       A.charpoly = ∏ i, (X - C (μ i)) := by
   classical
-  have hrn : r ≤ n := by
-    rw [← hrank]
-    exact A.rank_le_width
+  classical
+  have hrn : r ≤ n := hrank ▸ A.rank_le_width
   obtain ⟨μC, hanti, hchar, hcomp⟩ := exists_norm_antitone_charpoly_compound_eq_prod A
-  have hkey : ∀ q, 1 ≤ q → ∀ hqr : q ≤ r,
-      ∏ i ∈ rankPrefix n q, μC i =
-        ((CollatzWielandt.perronRoot (compound q A) : ℝ) : ℂ) :=
-    fun q _ hqr => rankPrefix_product_eq_perronRoot
-      (hqr.trans hrn) (hprim q (by assumption) hqr) hanti (hcomp q)
   obtain ⟨R, μ, hRpos, hprodR, hμpos, hμzero, hμChead⟩ :=
-    exists_rank_spectral_parameters hrn hprim μC hkey
-  have hμCtail : ∀ i : Fin n, r ≤ (i : ℕ) → μC i = 0 := by
-    exact ordered_eigenvalue_eq_zero_of_rank_le
-      hrank hrn μC hcomp R hRpos hprodR
-  have hμC : ∀ i, μC i = (μ i : ℂ) := by
-    intro i
-    by_cases hi : (i : ℕ) < r
-    · exact hμChead i hi
-    · rw [hμCtail i (Nat.le_of_not_gt hi), hμzero i (Nat.le_of_not_gt hi)]
-      exact map_zero (algebraMap ℝ ℂ)
-  have hmapped : A.charpoly.map (algebraMap ℝ ℂ) =
-      (∏ i, ((X : ℝ[X]) - C (μ i))).map (algebraMap ℝ ℂ) := by
-    rw [← charpoly_map, hchar, Polynomial.map_prod]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    rw [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, hμC i]
-    rfl
-  refine ⟨μ, fun i => ?_, hμpos, hμzero,
-    Polynomial.map_injective (algebraMap ℝ ℂ)
-      (algebraMap ℝ ℂ).injective hmapped⟩
-  by_cases hi : (i : ℕ) < r
-  · exact (hμpos i hi).le
-  · rw [hμzero i (Nat.le_of_not_gt hi)]
+    exists_rank_spectral_parameters hrn hprim μC fun q hq hqr =>
+      rankPrefix_product_eq_perronRoot (hqr.trans hrn) (hprim q hq hqr) hanti (hcomp q)
+  have hμCtail := ordered_eigenvalue_eq_zero_of_rank_le hrank hrn μC hcomp R hRpos hprodR
+  have hμC : ∀ i, μC i = (μ i : ℂ) := fun i =>
+    (lt_or_ge (i : ℕ) r).elim (hμChead i) fun h => by
+      rw [hμCtail i h, hμzero i h, Complex.ofReal_zero]
+  refine ⟨μ, fun i => (lt_or_ge (i : ℕ) r).elim (fun h => (hμpos i h).le)
+    fun h => (hμzero i h).ge, hμpos, hμzero,
+    Polynomial.map_injective (algebraMap ℝ ℂ) (algebraMap ℝ ℂ).injective ?_⟩
+  rw [← charpoly_map, hchar, Polynomial.map_prod]
+  exact Finset.prod_congr rfl fun i _ => by
+    rw [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, hμC i]; rfl
 
 /-! ### Rank-preserving Gaussian smoothing -/
 

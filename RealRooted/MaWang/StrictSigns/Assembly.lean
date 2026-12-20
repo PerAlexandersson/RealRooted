@@ -181,33 +181,21 @@ lemma eval_sign_of_interlaces_root
   intro pre r rest hEq
   induction rest generalizing pre r with
   | nil =>
-      have hrs_ne : rs ≠ [] := by simp_all
-      have hr_root : f.IsRoot r := isRoot_of_mem_sorted_roots_eq hrs_eq hEq
-      have hroots_g_lt_r : ∀ t ∈ g.roots, t < r := by
-        intro t ht
-        have ht_ss : t ∈ ss := Multiset.mem_coe.mp (by simpa [hss_eq] using ht)
-        have ht_le_last : t ≤ rs.getLast hrs_ne :=
-          listInterlaces_all_le_getLast hrs_ne hrs_sorted hint t ht_ss
-        have ht_le_r : t ≤ r := by simp_all
-        have ht_root : g.IsRoot t := (mem_roots hg_ne).mp ht
-        grind
-      exact ⟨fun _ => eval_pos_of_all_roots_lt hg_ne hg_splits hg_pos hroots_g_lt_r, by simp⟩
+      have hr := hno r (isRoot_of_mem_sorted_roots_eq hrs_eq hEq)
+      refine ⟨fun _ => eval_pos_of_all_roots_lt hg_ne hg_splits hg_pos fun t ht => ?_, by simp⟩
+      have ht_ss : t ∈ ss := Multiset.mem_coe.mp (by simpa [hss_eq] using ht)
+      have := listInterlaces_all_le_getLast (by simp_all) hrs_sorted hint t ht_ss
+      have := (mem_roots hg_ne).mp ht
+      grind
   | cons r₂ rest ih =>
-      have hEq_next : rs = (pre ++ [r]) ++ r₂ :: rest := by simp_all
-      have hnext := ih (pre := pre ++ [r]) (r := r₂) hEq_next
-      have hr_root : f.IsRoot r := isRoot_of_mem_sorted_roots_eq hrs_eq hEq
-      have hr₂_root : f.IsRoot r₂ := isRoot_of_mem_sorted_roots_eq hrs_eq hEq_next
-      have hgg_nonpos : g.eval r * g.eval r₂ ≤ 0 :=
-        eval_mul_eval_nonpos_of_interlacing_consecutive hg_splits hrs_sorted hss_eq hint hEq
-      have hg_r_ne : g.eval r ≠ 0 := by simp_all
-      have hg_r₂_ne : g.eval r₂ ≠ 0 := by simp_all
-      have hgg_neg : g.eval r * g.eval r₂ < 0 :=
-        lt_of_le_of_ne hgg_nonpos (mul_ne_zero hg_r_ne hg_r₂_ne)
-      constructor
-      · intro heven
-        nlinarith [hnext.2 (by grind : Odd rest.length)]
-      · intro hodd
-        nlinarith [hnext.1 (by grind : Even rest.length)]
+      have hEq' : rs = (pre ++ [r]) ++ r₂ :: rest := by simp_all
+      have h2 := ih (pre ++ [r]) (r := r₂) hEq'
+      have h0 := eval_mul_eval_nonpos_of_interlacing_consecutive hg_splits hrs_sorted hss_eq hint
+        hEq
+      have h1 := hno r (isRoot_of_mem_sorted_roots_eq hrs_eq hEq)
+      have h3 := hno r₂ (isRoot_of_mem_sorted_roots_eq hrs_eq hEq')
+      have hlt := lt_of_le_of_ne h0 (mul_ne_zero h1 h3)
+      exact ⟨fun _ => by nlinarith [h2.2 (by grind)], fun _ => by nlinarith [h2.1 (by grind)]⟩
 
 lemma isRoot_of_eq_max_countP_le_of_sign
     {g F : ℝ[X]} {rs ts : List ℝ} {off : ℕ}

@@ -163,38 +163,20 @@ theorem common_isolating_intervals {n : ℕ} (hn : 3 ≤ n) (h5 : n ≠ 5) :
   let s := Icc 3 n
   have hs : s.Nonempty := ⟨3, mem_Icc.mpr ⟨le_rfl, hn⟩⟩
   let : Nonempty ↥s := hs.to_subtype
-  have hall (w : ↥s → ℝ) (hw : ∀ i, 0 ≤ w i) (hp : ∃ i, 0 < w i) := by
-    let v k := if h : k ∈ s then w ⟨k, h⟩ else 0
-    have hvEq (i : ↥s) : v i.val = w i := by
-      dsimp only [v]
-      rw [dite_eq_left i.property]
-    have hv : ∀ k ∈ Icc 3 n, 0 ≤ v k := by exact fun k hk => (hvEq ⟨k, hk⟩).symm ▸ hw ⟨k, hk⟩
-    have hvp : ∃ k ∈ Icc 3 n, 0 < v k := by
-      obtain ⟨i, hi⟩ := hp
-      exact ⟨i.val, i.property, by rwa [hvEq]⟩
-    have hh := (long_mixture_roots hn h5 hv hvp).2
-    have he : (∑ k ∈ Icc 3 n, C (v k) * realDescentPolynomial n k) =
-        ∑ i : ↥s, C (w i) * realDescentPolynomial n i.val := by
-      rw [← s.sum_coe_sort]
-      apply sum_congr rfl
-      intro i _
-      rw [hvEq]
-    rwa [he] at hh
-  have hfamily : ∀ i : ↥s, HasNonnegCoeffs (realDescentPolynomial n i.val) :=
-    fun i => realDescentPolynomial_hasNonnegCoeffs n i.val
   obtain ⟨lower, upper, hu, hdisj, hisolate⟩ :=
     exists_common_isolating_intervals_of_simple_mixtures
-      (fun i : ↥s => realDescentPolynomial n i.val) (m := n - 3) hfamily (by
-        intro w hw hp
-        have hh := hall w hw hp
-        simpa only [show n - 3 + 1 = n - 2 by lia] using hh)
-  refine ⟨lower, upper, hu, hdisj, ?_⟩
-  intro w hw hp
+      (fun i : ↥s => realDescentPolynomial n i.val) (m := n - 3)
+      (fun i => realDescentPolynomial_hasNonnegCoeffs n i.val) fun w hw hp => by
+        let v k := if h : k ∈ s then w ⟨k, h⟩ else 0
+        have hvEq (i : ↥s) : v i.val = w i := by simp [v]
+        have hh := (long_mixture_roots hn h5 (fun k hk => (hvEq ⟨k, hk⟩).symm ▸ hw ⟨k, hk⟩)
+          (by obtain ⟨i, hi⟩ := hp; exact ⟨i.val, i.property, by rwa [hvEq]⟩)).2
+        simpa only [show n - 3 + 1 = n - 2 by lia, ← Finset.sum_coe_sort (Icc 3 n), hvEq] using hh
+  refine ⟨lower, upper, hu, hdisj, fun w hw hp => ?_⟩
   have hh := (long_mixture_roots hn h5 hw hp).2
   have hfinite := hisolate (fun i => w i.val) (fun i => hw i.val i.property)
     (by obtain ⟨k, hk, hp⟩ := hp; exact ⟨⟨k, hk⟩, hp⟩)
-  have he := s.sum_coe_sort (fun k => C (w k) * realDescentPolynomial n k)
-  rw [he] at hfinite
+  rw [s.sum_coe_sort (fun k => C (w k) * realDescentPolynomial n k)] at hfinite
   refine ⟨hfinite, hh.1, hh.2.1, hh.2.2.1, hh.2.2.2.1, ?_⟩
   rw [card_negative_roots_eq_sub_one hh.1 hh.2.1 hh.2.2.1 hh.2.2.2.2, hh.2.2.2.1]
   lia

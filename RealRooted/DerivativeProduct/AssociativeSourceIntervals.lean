@@ -47,6 +47,15 @@ private theorem exists_sqrt_mem {β c : ℝ} (hβ : 0 < β) {S : Set ℝ}
     right
     ring
 
+/-- Real-number core of the left endpoint bound. -/
+private theorem normalizedBeta_endpoint_aux {b A t : ℝ} (hb : 0 < b) (ht0 : 0 ≤ t)
+    (ht2 : t ^ 2 = b ^ 2 - 4 * b * A - 4 * b * A ^ 2) (ht : t ≤ -b * (1 + 2 * A)) :
+    A ≤ -1 := by
+  by_contra hA
+  have h1 : 1 + 2 * A ≤ 0 := by nlinarith
+  nlinarith [pow_le_pow_left₀ ht0 ht 2, mul_pos hb (add_pos one_pos hb),
+    mul_nonneg (neg_nonneg.2 h1) (by linarith : 0 ≤ A + 1)]
+
 /-- A nonempty compact interval is invariant under `S_β` exactly when it contains `[-1,0]`
 and is contained in the sharp normalized source domain. -/
 theorem forall_isRealRootedIn_Icc_normalizedBetaTransform_iff {β A B : ℝ}
@@ -59,36 +68,14 @@ theorem forall_isRealRootedIn_Icc_normalizedBetaTransform_iff {β A B : ℝ}
     hp.normalizedBetaTransform_Icc hβ h.1 h.2.1 h.2.2.1 h.2.2.2⟩
   have hsub := (forall_splits_normalizedBetaTransform_iff hβ (Icc A B)).mp
     fun p hp ↦ (h p hp).splits
-  have hAmem : A ∈ Icc A B := ⟨le_rfl, hAB⟩
-  have hBmem : B ∈ Icc A B := ⟨hAB, le_rfl⟩
   obtain ⟨t, ht0, ht2, h1, _⟩ := exists_sqrt_mem hβ
-    (h _ ((IsRealRootedIn.X_sub_C hAmem).pow 2))
+    (h _ ((IsRealRootedIn.X_sub_C (⟨le_rfl, hAB⟩ : A ∈ Icc A B)).pow 2))
   obtain ⟨u, hu0, hu2, _, h2⟩ := exists_sqrt_mem hβ
-    (h _ ((IsRealRootedIn.X_sub_C hBmem).pow 2))
-  have hi := inv_pos.mpr hβ
-  have hd : 0 < 2 * (1 + β⁻¹) := by positivity
-  have hleft := (le_div_iff₀ hd).mp h1.1
-  have hright := (div_le_iff₀ hd).mp h2.2
-  refine ⟨(hsub hAmem).1, ?_, ?_, (hsub hBmem).2⟩
-  · have ht : t ≤ -β⁻¹ * (1 + 2 * A) := by linarith
-    have hsign : A ≤ -1 / 2 := by nlinarith
-    have hsq := pow_le_pow_left₀ ht0 ht 2
-    by_contra hA
-    have hAp : 0 < A + 1 := by linarith
-    have hAn : A < 0 := by linarith
-    have hm : 0 < -(β⁻¹ * (1 + β⁻¹)) * (A * (A + 1)) :=
-      mul_pos_of_neg_of_neg (neg_lt_zero.mpr (mul_pos hi (by positivity)))
-        (mul_neg_of_neg_of_pos hAn hAp)
-    nlinarith
-  · have hu : u ≤ β⁻¹ * (1 + 2 * B) := by linarith
-    have hsign : -1 / 2 ≤ B := by nlinarith
-    have hsq := pow_le_pow_left₀ hu0 hu 2
-    by_contra hB
-    have hBp : 0 < B + 1 := by linarith
-    have hBn : B < 0 := by linarith
-    have hm : 0 < -(β⁻¹ * (1 + β⁻¹)) * (B * (B + 1)) :=
-      mul_pos_of_neg_of_neg (neg_lt_zero.mpr (mul_pos hi (by positivity)))
-        (mul_neg_of_neg_of_pos hBn hBp)
-    nlinarith
+    (h _ ((IsRealRootedIn.X_sub_C (⟨hAB, le_rfl⟩ : B ∈ Icc A B)).pow 2))
+  refine ⟨(hsub ⟨le_rfl, hAB⟩).1, normalizedBeta_endpoint_aux (inv_pos.mpr hβ) ht0 ht2
+    (by linarith [(le_div_iff₀ (by positivity)).mp h1.1]), ?_, (hsub ⟨hAB, le_rfl⟩).2⟩
+  have := normalizedBeta_endpoint_aux (A := -1 - B) (inv_pos.mpr hβ) hu0 (by rw [hu2]; ring)
+    (by linarith [(div_le_iff₀ (by positivity)).mp h2.2])
+  linarith
 
 end RealRooted

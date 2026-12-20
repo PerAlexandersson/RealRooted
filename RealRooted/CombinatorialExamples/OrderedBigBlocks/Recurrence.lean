@@ -72,47 +72,30 @@ private lemma W_sum_right {ι : Type*} (s : Finset ι) (f : ℝ[X]) (g : ι → 
 private lemma W_X_mul_self (f : ℝ[X]) : W (X * f) f = f ^ 2 :=
   Polynomial.wronskian_X_mul_right f
 /-- Antisymmetrization of a bilinear Wronskian double sum over `s × s`. -/
-private lemma double_sum_W_antisym (s : Finset ℕ) (c : ℕ → ℕ → ℝ) (f : ℕ → Polynomial ℝ) :
+private theorem double_sum_W_antisym (s : Finset ℕ) (c : ℕ → ℕ → ℝ) (f : ℕ → Polynomial ℝ) :
     ∑ a ∈ s, ∑ b ∈ s, C (c a b) * W (f a) (f b) =
       ∑ p ∈ (s ×ˢ s).filter (fun p => p.1 < p.2),
         C (c p.1 p.2 - c p.2 p.1) * W (f p.1) (f p.2) := by
-  rw [← Finset.sum_product']
-  set S : Finset (ℕ × ℕ) := s ×ˢ s
-  set g : ℕ × ℕ → Polynomial ℝ := fun p => C (c p.1 p.2) * W (f p.1) (f p.2)
-  have hsplit1 : ∑ p ∈ S, g p =
-      ∑ p ∈ S.filter (fun p => p.1 < p.2), g p +
-        ∑ p ∈ S.filter (fun p => ¬ p.1 < p.2), g p :=
-    (Finset.sum_filter_add_sum_filter_not S (fun p => p.1 < p.2) g).symm
-  rw [hsplit1]
-  have hsplit2 : ∑ p ∈ S.filter (fun p => ¬ p.1 < p.2), g p =
-      ∑ p ∈ S.filter (fun p => p.2 < p.1), g p +
-        ∑ p ∈ S.filter (fun p => p.1 = p.2), g p := by
-    rw [← Finset.sum_union]
-    · congr 1; ext p; simp only [mem_filter, mem_union]; constructor
-      · intro ⟨hp, hnot⟩
-        rcases lt_trichotomy p.1 p.2 with hlt | heq | hgt
-        · exact absurd hlt hnot
-        · exact Or.inr ⟨hp, heq⟩
-        · exact Or.inl ⟨hp, hgt⟩
-      · rintro (⟨hp, hgt⟩ | ⟨hp, heq⟩) <;> exact ⟨hp, by lia⟩
-    · rw [Finset.disjoint_left]; intro p h1 h2
-      simp only [mem_filter] at h1 h2; lia
-  have hdiag : ∑ p ∈ S.filter (fun p => p.1 = p.2), g p = 0 := by
-    apply Finset.sum_eq_zero; intro p hp
-    simp only [mem_filter] at hp; simp [g, hp.2]
-  have hswap : ∑ p ∈ S.filter (fun p => p.2 < p.1), g p =
-      ∑ p ∈ S.filter (fun p => p.1 < p.2), -(C (c p.2 p.1) * W (f p.1) (f p.2)) := by
-    apply Finset.sum_bij (fun p _ => (p.2, p.1))
-    · intro p hp; simp only [S, mem_filter, mem_product] at hp ⊢
-      exact ⟨⟨hp.1.2, hp.1.1⟩, hp.2⟩
-    · intro a _ b _ h; exact Prod.ext (congrArg Prod.snd h) (congrArg Prod.fst h)
-    · intro q hq; refine ⟨(q.2, q.1), ?_, rfl⟩
-      simp only [S, mem_filter, mem_product] at hq ⊢
-      exact ⟨⟨hq.1.2, hq.1.1⟩, hq.2⟩
-    · intro p _; dsimp only [g]; rw [W_skew (f p.1) (f p.2), mul_neg]
-  rw [hsplit2, hdiag, add_zero, hswap, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl; intro p _
-  dsimp only [g]; rw [map_sub, sub_mul]; ring
+  rw [Finset.sum_filter, Finset.sum_product]
+  have key : ∀ a b, C (c a b) * W (f a) (f b) =
+      (if a < b then C (c a b) * W (f a) (f b) else 0) +
+        (if b < a then C (c a b) * W (f a) (f b) else 0) := by
+    intro a b
+    rcases lt_trichotomy a b with h | rfl | h
+    · simp [h, h.not_gt]
+    · simp
+    · simp [h, h.not_gt]
+  conv_lhs => enter [2, a, 2, b]; rw [key]
+  simp only [Finset.sum_add_distrib]
+  rw [Finset.sum_comm (f := fun a b => if b < a then C (c a b) * W (f a) (f b) else 0),
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  split_ifs
+  · rw [W_skew (f b) (f a), map_sub, sub_mul]
+    ring
+  · simp
 
 /-- Mutually defined `(O_n, fun k => qTilde_{n, k})` for `j = 2` (Proposition 2.1). -/
 noncomputable def refinementState : ℕ → Polynomial ℝ × (ℕ → Polynomial ℝ)

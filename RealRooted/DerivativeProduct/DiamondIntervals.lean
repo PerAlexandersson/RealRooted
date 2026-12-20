@@ -86,44 +86,32 @@ does not vanish to the left of `A`, where `A ≤ -1`. -/
 private theorem eval_betaProduct_one_ne_zero_of_gt {G R : ℝ[X]} {A x : ℝ}
     (hG : IsRealRootedIn (Icc (-1) 0) G) (hR : IsRealRootedIn (Ici A) R) (hA : A ≤ -1)
     (hx : x < A) : (betaProduct 1 G R).eval x ≠ 0 := by
-  have hxneg : x < -1 := hx.trans_le hA
-  have hG' : IsRealRootedIn (Ici x) G := hG.mono fun r hr ↦ by
-    simp only [mem_Icc] at hr; simp only [mem_Ici]; linarith [hr.1]
-  have hR' : IsRealRootedIn (Ici x) R := hR.mono fun r hr ↦ by
-    simp only [mem_Ici] at hr ⊢; linarith
-  have hlcG : G.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hG.ne_zero
-  have hlcR : R.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hR.ne_zero
-  have hGx : G.eval x ≠ 0 :=
-    eval_ne_zero_of_isRealRootedIn_Icc hG (by
-      simp only [mem_Icc, not_and, not_le]
-      intro h
-      linarith)
-  have hRx : R.eval x ≠ 0 :=
-    eval_ne_zero_of_isRealRootedIn_Icc hR (by simp only [mem_Ici, not_le]; exact hx)
-  have key : ∀ k : ℕ, ∀ a b : ℝ,
-      (-1 : ℝ) ^ (G.natDegree + R.natDegree) * (G.leadingCoeff * R.leadingCoeff) * (a * b) =
-        ((-1) ^ (G.natDegree + k) * G.leadingCoeff * a) *
-          ((-1) ^ (R.natDegree + k) * R.leadingCoeff * b) := fun k a b ↦ by
-    have h : ((-1 : ℝ) ^ k) * ((-1) ^ k) = 1 := by rw [← mul_pow]; norm_num
-    rw [pow_add, pow_add, pow_add]
-    linear_combination (-((-1 : ℝ) ^ G.natDegree * (-1) ^ R.natDegree * G.leadingCoeff *
-      R.leadingCoeff * a * b)) * h
+  have hG' : IsRealRootedIn (Ici x) G := hG.mono fun _ hr => (hx.le.trans hA).trans hr.1
+  have hR' : IsRealRootedIn (Ici x) R := hR.mono fun _ hr => hx.le.trans hr
+  have hGx := eval_ne_zero_of_isRealRootedIn_Icc hG (fun h => not_le.2 (hx.trans_le hA) h.1)
+  have hRx := eval_ne_zero_of_isRealRootedIn_Icc hR (fun h => not_le.2 hx h)
+  have pos (q : ℝ[X]) (hq : IsRealRootedIn (Ici x) q) (h0 : q.eval x ≠ 0) :
+      0 < (-1) ^ q.natDegree * q.leadingCoeff * q.eval x := by
+    have := hq.negOnePow_mul_eval_iterate_derivative_nonneg 0
+    simp only [Function.iterate_zero, id, add_zero] at this
+    exact lt_of_le_of_ne this (mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num))
+      (leadingCoeff_ne_zero.mpr hq.ne_zero)) h0).symm
   refine eval_derivProduct_ne_zero
     (s := (-1 : ℝ) ^ (G.natDegree + R.natDegree) * (G.leadingCoeff * R.leadingCoeff))
     (betaCoeff_zero 1) (betaCoeff_nonneg one_pos)
     (by simp only [eval_mul, eval_X, eval_add, eval_one]; nlinarith) (fun k ↦ ?_) ?_
-  · rw [key]
-    exact mul_nonneg (hG'.negOnePow_mul_eval_iterate_derivative_nonneg k)
+  · have := mul_nonneg (hG'.negOnePow_mul_eval_iterate_derivative_nonneg k)
       (hR'.negOnePow_mul_eval_iterate_derivative_nonneg k)
-  · rw [key 0]
-    have h1 := hG'.negOnePow_mul_eval_iterate_derivative_nonneg 0
-    have h2 := hR'.negOnePow_mul_eval_iterate_derivative_nonneg 0
-    simp only [Function.iterate_zero, id, add_zero] at h1 h2 ⊢
-    have hne1 : (-1 : ℝ) ^ G.natDegree * G.leadingCoeff * G.eval x ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num)) hlcG) hGx
-    have hne2 : (-1 : ℝ) ^ R.natDegree * R.leadingCoeff * R.eval x ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num)) hlcR) hRx
-    exact mul_pos (lt_of_le_of_ne h1 (Ne.symm hne1)) (lt_of_le_of_ne h2 (Ne.symm hne2))
+    have e : (-1 : ℝ) ^ (G.natDegree + k) * (-1) ^ (R.natDegree + k) =
+        (-1) ^ (G.natDegree + R.natDegree) := by
+      rw [← pow_add, show G.natDegree + k + (R.natDegree + k) =
+        (G.natDegree + R.natDegree) + 2 * k by ring, pow_add, pow_mul]
+      simp
+    rw [← e]
+    linarith
+  · have := mul_pos (pos G hG' hGx) (pos R hR' hRx)
+    rw [pow_add]
+    linarith
 
 /-- **Root intervals are stable under the diamond product.**  If `G` is rooted in `[-1, 0]` and
 `R` is rooted in `[A, B]` with `A ≤ -1` and `0 ≤ B`, then the diamond product `G ⋄ R` is rooted
