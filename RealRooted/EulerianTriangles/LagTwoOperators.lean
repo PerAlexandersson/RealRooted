@@ -389,41 +389,30 @@ private theorem lagTwoEulerBridge_package {d : ℕ} {p : ℝ[X]}
     (hd : 0 < d) (hp : SimpleNegRooted p d) :
     SimpleNegRooted (lagTwoEulerBridge d p) (d - 1) ∧
       StrictInterl (lagTwoEulerBridge d p) (lagTwoEulerCore d p) := by
-  rcases eq_or_lt_of_le (show 1 ≤ d by lia) with hdone | hdgt
-  · subst d
-    have hzero : 0 < (lagTwoEulerBridge 1 p).coeff 0 := by
+  rcases eq_or_lt_of_le (show 1 ≤ d by lia) with rfl | hdgt
+  · have hzero : 0 < (lagTwoEulerBridge 1 p).coeff 0 := by
       rw [coeff_lagTwoEulerBridge]
-      have htop : 0 < p.coeff 1 := by
-        simpa [HasPosLeadingCoeff, leadingCoeff, hp.natDegree_eq] using hp.pos
       norm_num
-      exact add_pos hp.coeff_zero_pos htop
+      exact add_pos hp.coeff_zero_pos
+        (by simpa [HasPosLeadingCoeff, leadingCoeff, hp.natDegree_eq] using hp.pos)
     have hdegree : (lagTwoEulerBridge 1 p).natDegree = 0 := by
-      apply natDegree_eq_of_le_of_coeff_ne_zero
-      · rw [natDegree_le_iff_coeff_eq_zero]
-        intro k hk
-        have hz1 : p.coeff (k + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by rw [hp.natDegree_eq]; lia)
-        rw [coeff_lagTwoEulerBridge, hz1]
-        by_cases hk1 : k = 1
-        · subst k
-          norm_num
-        · have h1k : 1 < k := by lia
-          rw [coeff_eq_zero_of_natDegree_lt (by rw [hp.natDegree_eq]; exact h1k)]
-          ring
-      · exact hzero.ne'
-    have heq : lagTwoEulerBridge 1 p = C ((lagTwoEulerBridge 1 p).coeff 0) :=
-      eq_C_of_natDegree_eq_zero hdegree
+      refine natDegree_eq_of_le_of_coeff_ne_zero ?_ hzero.ne'
+      rw [natDegree_le_iff_coeff_eq_zero]
+      intro k hk
+      rw [coeff_lagTwoEulerBridge, coeff_eq_zero_of_natDegree_lt
+        (show p.natDegree < k + 1 by rw [hp.natDegree_eq]; lia)]
+      rcases eq_or_lt_of_le (show 1 ≤ k from hk) with rfl | h1k
+      · norm_num
+      · rw [coeff_eq_zero_of_natDegree_lt (by rw [hp.natDegree_eq]; exact h1k)]
+        ring
     have hh : SimpleNegRooted (lagTwoEulerBridge 1 p) 0 := by
-      rw [heq]
+      rw [eq_C_of_natDegree_eq_zero hdegree]
       simpa using SimpleNegRooted.one.C_mul hzero
     have hq := hp.lagTwoEulerCore
-    have hinter : StrictInterl (lagTwoEulerBridge 1 p) (lagTwoEulerCore 1 p) :=
-      StrictInterl.of_degree_zero_right_of_degree_one
-        hh.pos.ne_zero hh.splits hq.pos.ne_zero hq.splits
-        hh.natDegree_eq hq.natDegree_eq
-    exact ⟨hh, hinter⟩
-  · have hdata := lagTwoEulerBridge_data (by lia) hp
-    exact ⟨hdata.1, lagTwoEulerBridge_strictInterl_core (by lia) hp⟩
+    exact ⟨hh, StrictInterl.of_degree_zero_right_of_degree_one
+      hh.pos.ne_zero hh.splits hq.pos.ne_zero hq.splits hh.natDegree_eq hq.natDegree_eq⟩
+  · exact ⟨(lagTwoEulerBridge_data (by lia) hp).1,
+      lagTwoEulerBridge_strictInterl_core (by lia) hp⟩
 
 /-- The auxiliary polynomial strictly precedes the positive Euler successor.
 This is the main one-row operator lemma for the lag-two induction. -/

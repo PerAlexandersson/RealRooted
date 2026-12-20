@@ -99,37 +99,22 @@ theorem intervalIntegrable_rpow_mul_log {r : ℝ} (hr : -1 < r) :
   let raw := fun x : ℝ =>
     x ^ (r + 1) / (r + 1) ^ 2 -
       x ^ (r + 1) * Real.log x / (r + 1)
-  let F := extendFrom (Ioo (0 : ℝ) 1) raw
   have hraw_cont : ContinuousOn raw (Ioo (0 : ℝ) 1) := by
-    intro x hx
-    unfold raw
-    exact (((continuousAt_id.rpow_const (Or.inl hx.1.ne')).mul_const
-      (((r + 1) ^ 2)⁻¹)).sub
-        (((continuousAt_id.rpow_const (Or.inl hx.1.ne')).mul
-          (Real.continuousAt_log hx.1.ne')).mul_const
-            ((r + 1)⁻¹))).continuousWithinAt
-  have hzero : Tendsto raw (𝓝[>] 0) (𝓝 0) :=
-    tendsto_rpowLogPrimitive_zero hr
-  have hone : Tendsto raw (𝓝[<] 1) (𝓝 ((r + 1)⁻¹ ^ 2)) :=
-    tendsto_rpowLogPrimitive_one hr
-  have hF_cont : ContinuousOn F (Icc (0 : ℝ) 1) :=
-    continuousOn_Icc_extendFrom_Ioo hraw_cont hzero hone
-  have hF_deriv : ∀ x ∈ Ioo (0 : ℝ) 1,
-      HasDerivAt F (-(x ^ r * Real.log x)) x := by
-    intro x hx
-    apply (hasDerivAt_rpowLogPrimitive hr hx.1).congr_of_eventuallyEq
-    filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
-    exact extendFrom_extends hraw_cont y hy
+    have h0 : ∀ x ∈ Ioo (0 : ℝ) 1, x ≠ 0 := fun x hx => hx.1.ne'
+    refine ((ContinuousOn.rpow_const continuousOn_id fun x hx => Or.inl (h0 x hx)).div_const _).sub
+      (((ContinuousOn.rpow_const continuousOn_id fun x hx => Or.inl (h0 x hx)).mul
+        (Real.continuousOn_log.mono fun x hx => h0 x hx)).div_const _)
   have hneg_int : IntervalIntegrable
       (fun x : ℝ => -(x ^ r * Real.log x)) volume 0 1 := by
-    apply intervalIntegrable_deriv_of_nonneg
-      (by simpa [uIcc_of_le] using hF_cont)
-    · simpa using hF_deriv
-    · intro x hx
-      simp only [min_eq_left zero_le_one, max_eq_right zero_le_one] at hx
-      have hlog : Real.log x ≤ 0 := Real.log_nonpos hx.1.le hx.2.le
-      rw [show -(x ^ r * Real.log x) = x ^ r * (-Real.log x) by ring]
-      exact mul_nonneg (Real.rpow_nonneg hx.1.le r) (neg_nonneg.mpr hlog)
+    refine intervalIntegrable_deriv_of_nonneg (g := extendFrom (Ioo (0 : ℝ) 1) raw)
+      (by simpa [uIcc_of_le] using continuousOn_Icc_extendFrom_Ioo hraw_cont
+            (tendsto_rpowLogPrimitive_zero hr) (tendsto_rpowLogPrimitive_one hr)) ?_ ?_ <;>
+    intro x hx <;> rw [min_eq_left zero_le_one, max_eq_right zero_le_one] at hx
+    · refine (hasDerivAt_rpowLogPrimitive hr hx.1).congr_of_eventuallyEq ?_
+      filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+      exact extendFrom_extends hraw_cont y hy
+    · exact neg_nonneg.2 (mul_nonpos_of_nonneg_of_nonpos (Real.rpow_nonneg hx.1.le r)
+        (Real.log_nonpos hx.1.le hx.2.le))
   convert hneg_int.neg using 1
   ext x
   simp

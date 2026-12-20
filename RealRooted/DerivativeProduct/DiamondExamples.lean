@@ -75,42 +75,29 @@ minimum `-c/4` and its endpoint value zero. -/
 theorem isRealRootedIn_scaling_level_iff {c r : ℝ} (hc : 0 < c) :
     IsRealRootedIn (Icc (-1) 0) (C c * (X * (X + 1)) - C r) ↔ r ∈ Icc (-c / 4) 0 := by
   have hd : (C c * (X * (X + 1)) - C r : ℝ[X]).natDegree = 2 := by
-    rw [natDegree_sub_C, natDegree_C_mul hc.ne']
-    compute_degree!
+    rw [natDegree_sub_C, natDegree_C_mul hc.ne']; compute_degree!
   constructor
   · intro hp
-    obtain ⟨x, hx⟩ := hp.splits.exists_eval_eq_zero (by
-      rw [degree_eq_natDegree hp.ne_zero, hd]
-      norm_num)
+    obtain ⟨x, hx⟩ := hp.splits.exists_eval_eq_zero
+      (degree_ne_of_natDegree_ne (by rw [hd]; norm_num))
     have hl := hp.mem_of_isRoot hx
-    have he : c * (x * (x + 1)) = r := by
-      simpa only [eval_sub, eval_mul, eval_C, eval_X, eval_add, eval_one, sub_eq_zero] using hx
-    constructor
-    · nlinarith [mul_nonneg hc.le (sq_nonneg (x + 1 / 2))]
-    · have hprod : x * (x + 1) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hl.2 (by linarith [hl.1])
-      nlinarith
+    simp only [eval_sub, eval_mul, eval_C, eval_X, eval_add, eval_one] at hx
+    constructor <;> nlinarith [mul_nonneg hc.le (sq_nonneg (x + 1 / 2)),
+      mul_nonneg hc.le (mul_nonneg (neg_nonneg.2 hl.2) (by linarith [hl.1] : 0 ≤ x + 1))]
   · intro hr
-    let s := Real.sqrt (1 / 4 + r / c)
-    have hs0 : 0 ≤ s := Real.sqrt_nonneg _
-    have hrad : 0 ≤ 1 / 4 + r / c := by
-      have hrc : -1 / 4 ≤ r / c := (le_div_iff₀ hc).mpr (by nlinarith [hr.1])
-      linarith
-    have hs2 : s ^ 2 = 1 / 4 + r / c := Real.sq_sqrt hrad
-    have hshi : s ≤ 1 / 2 := by
-      have hrc : r / c ≤ 0 := div_nonpos_of_nonpos_of_nonneg hr.2 hc.le
-      nlinarith
-    have heq : C c * (X * (X + 1)) - C r =
-        C c * ((X - C (-1 / 2 - s)) * (X - C (-1 / 2 + s))) := by
-      have hrel : c * s ^ 2 = c / 4 + r := by rw [hs2]; field_simp
-      apply Polynomial.funext
-      intro x
+    have hrc : -1 / 4 ≤ r / c := (le_div_iff₀ hc).mpr (by linarith [hr.1])
+    have hrc' := div_nonpos_of_nonpos_of_nonneg hr.2 hc.le
+    have hs2 := Real.sq_sqrt (show 0 ≤ 1 / 4 + r / c by linarith)
+    have hs0 := Real.sqrt_nonneg (1 / 4 + r / c)
+    set s := Real.sqrt (1 / 4 + r / c)
+    have hshi : s ≤ 1 / 2 := by nlinarith
+    rw [show C c * (X * (X + 1)) - C r =
+        C c * ((X - C (-1 / 2 - s)) * (X - C (-1 / 2 + s))) from Polynomial.funext fun x => by
       simp only [eval_sub, eval_mul, eval_C, eval_X, eval_add, eval_one]
-      linear_combination hrel
-    rw [heq]
-    exact ((IsRealRootedIn.X_sub_C (by constructor <;> linarith :
-      -1 / 2 - s ∈ Icc (-1 : ℝ) 0)).mul
-      (IsRealRootedIn.X_sub_C (by constructor <;> linarith :
-        -1 / 2 + s ∈ Icc (-1 : ℝ) 0))).C_mul hc.ne'
+      linear_combination c * hs2 + (by field_simp : c * (r / c) = r)]
+    refine ((IsRealRootedIn.X_sub_C (Set.mem_Icc.2 ⟨?_, ?_⟩)).mul
+      (IsRealRootedIn.X_sub_C (Set.mem_Icc.2 ⟨?_, ?_⟩))).C_mul hc.ne'
+    <;> linarith
 
 /-- The exact maximal source interval for the scaling kernel is `[-c/4, 0]`. -/
 theorem forall_isRealRootedIn_scaling_diamondPowMap_iff {c a b : ℝ} (hc : 0 < c)

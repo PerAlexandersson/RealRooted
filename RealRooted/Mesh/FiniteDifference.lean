@@ -933,40 +933,25 @@ theorem meshDifference_strictInterl_of_one_lt {p : ℝ[X]} {α lam : ℝ}
     (hdeg : 0 < p.natDegree) :
     StrictInterl p (meshDifference α lam p) := by
   have hp0 : p ≠ 0 := by intro hz; simp [hz] at hdeg
-  have hproper : IsUpperHalfPlaneStablePencil (p.comp (X - C α)) p :=
-    ((Polynomial.MeshGE.iff_eq_zero_or_stablePencil hα).1 hp).resolve_left hp0
   have htr : IsUpperHalfPlaneStablePencil p (meshDifference α lam p) := by
-    simpa [meshDifference] using hproper.base_direction_shear (lt_trans zero_lt_one hlam)
-  have hswap := htr.swap_neg
-  have hlam1 : lam ≠ 1 := ne_of_gt hlam
-  have hTdeg : (meshDifference α lam p).natDegree = p.natDegree :=
-    meshDifference_natDegree_of_ne_one p α lam hlam1
-  have hTlc : (meshDifference α lam p).leadingCoeff =
-      (1 - lam) * p.leadingCoeff :=
-    meshDifference_leadingCoeff_of_ne_one p α lam hlam1
-  have hlc0 : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-  rcases lt_or_gt_of_ne hlc0 with hneg | hpos
-  · have hfpos : HasPosLeadingCoeff (-p) := by simpa [HasPosLeadingCoeff] using neg_pos.mpr hneg
-    have hgpos : HasPosLeadingCoeff (meshDifference α lam p) := by
-      rw [HasPosLeadingCoeff, hTlc]
-      exact mul_pos_of_neg_of_neg (sub_neg.mpr hlam) hneg
-    have hgdeg : (meshDifference α lam p).natDegree ≠ 0 := by lia
-    have hstrict : StrictInterl (-p) (meshDifference α lam p) :=
-      (isUpperHalfPlaneStablePencil_iff_strictInterl hgpos hfpos hgdeg).1 hswap
-    have hscaled := hstrict.C_mul_left (a := -1) (by norm_num)
-    simpa using hscaled
-  · have hfpos : HasPosLeadingCoeff p := hpos
-    have hgpos : HasPosLeadingCoeff (-(meshDifference α lam p)) := by
-      rw [HasPosLeadingCoeff, leadingCoeff_neg, hTlc]
-      exact neg_pos.mpr (mul_neg_of_neg_of_pos (sub_neg.mpr hlam) hpos)
-    have hgdeg : (-(meshDifference α lam p)).natDegree ≠ 0 := by simpa [hTdeg] using hdeg.ne'
-    have hstable : IsUpperHalfPlaneStablePencil
-        (-(meshDifference α lam p)) p := by simpa using hswap.neg_neg
-    have hstrict : StrictInterl p (-(meshDifference α lam p)) :=
-      (isUpperHalfPlaneStablePencil_iff_strictInterl hgpos hfpos hgdeg).1
-        hstable
-    have hscaled := hstrict.C_mul_right (a := -1) (by norm_num)
-    simpa using hscaled
+    simpa [meshDifference] using
+      (((Polynomial.MeshGE.iff_eq_zero_or_stablePencil hα).1 hp).resolve_left hp0
+        ).base_direction_shear (lt_trans zero_lt_one hlam)
+  have hTdeg := meshDifference_natDegree_of_ne_one p α lam hlam.ne'
+  have hTlc := meshDifference_leadingCoeff_of_ne_one p α lam hlam.ne'
+  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp0) with hneg | hpos
+  · have hstrict : StrictInterl (-p) (meshDifference α lam p) :=
+      (isUpperHalfPlaneStablePencil_iff_strictInterl
+        (by rw [HasPosLeadingCoeff, hTlc]; exact mul_pos_of_neg_of_neg (sub_neg.mpr hlam) hneg)
+        (by simpa [HasPosLeadingCoeff] using hneg) (by lia)).1 htr.swap_neg
+    simpa using hstrict.C_mul_left (a := -1) (by norm_num)
+  · have hstrict : StrictInterl p (-(meshDifference α lam p)) :=
+      (isUpperHalfPlaneStablePencil_iff_strictInterl
+        (by
+          rw [HasPosLeadingCoeff, leadingCoeff_neg, hTlc]
+          exact neg_pos.mpr (mul_neg_of_neg_of_pos (sub_neg.mpr hlam) hpos))
+        hpos (by simpa [hTdeg] using hdeg.ne')).1 (by simpa using htr.swap_neg.neg_neg)
+    simpa using hstrict.C_mul_right (a := -1) (by norm_num)
 
 private theorem hasOnlyNonnegRoots_of_strictInterl_sameDegree
     {p q : ℝ[X]} (h : StrictInterl p q)
