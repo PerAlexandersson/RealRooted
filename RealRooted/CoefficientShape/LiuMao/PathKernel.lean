@@ -199,39 +199,28 @@ theorem bseq_eq {d : ℕ} {u : ℕ → ℝ} : ∀ r j, j ≤ d + r → bseq d u 
   induction r with
   | zero =>
     intro j hj
-    simp only [bseq, Nat.add_zero]; unfold bvec
-    rw [sum_eq_single j]
-    · rw [mul_assoc, betaK_self (by lia), mul_one]
-    · intro k hk hkj
-      rw [mem_range] at hk; rw [betaK_self_ne (by lia) hkj, mul_zero]
-    · intro h; exact absurd (mem_range.mpr (by lia)) h
+    simp only [bseq, Nat.add_zero, bvec]
+    rw [sum_eq_single_of_mem j (mem_range.2 (by lia)) fun k _ hkj ↦ by
+      rw [betaK_self_ne (by lia) hkj, mul_zero], mul_assoc, betaK_self (by lia), mul_one]
   | succ r ih =>
     intro j hj
-    simp only [bseq]
-    unfold Eop
-    have e1 : (j : ℝ) * bseq d u r (j - 1) =
-        (j : ℝ) * ∑ k ∈ range (d + 1),
-          u k * (d.choose k : ℝ) * betaK d (d + r) ((j : ℝ) - 1) k := by
+    simp only [bseq, Eop]
+    have e1 : (j : ℝ) * bseq d u r (j - 1) = (j : ℝ) * ∑ k ∈ range (d + 1),
+        u k * (d.choose k : ℝ) * betaK d (d + r) ((j : ℝ) - 1) k := by
       rcases Nat.eq_zero_or_pos j with h | h
       · subst h; simp
-      · rw [ih (j - 1) (by lia)]
-        unfold bvec
-        rw [show ((j - 1 : ℕ) : ℝ) = (j : ℝ) - 1 by rw [Nat.cast_sub h]; simp]
+      · rw [ih (j - 1) (by lia), bvec, Nat.cast_sub h, Nat.cast_one]
     have e2 : ((((d + r : ℕ) : ℝ)) + 1 - j) * bseq d u r j =
         ((((d + r : ℕ) : ℝ)) + 1 - j) * bvec d u (d + r) j := by
       by_cases h : j ≤ d + r
       · rw [ih j h]
       · rw [show j = d + r + 1 by lia]; push_cast; ring
-    rw [e1, e2]; unfold bvec; rw [mul_sum, mul_sum, ← sum_add_distrib, sum_div]
-    apply sum_congr rfl; intro k hk
-    rw [mem_range] at hk
-    have := betaK_elev (d := d) (n := d + r) (k := k) (by lia) (by lia) (j : ℝ)
+    rw [e1, e2, bvec, bvec, mul_sum, mul_sum, ← sum_add_distrib, sum_div]
+    refine sum_congr rfl fun k hk ↦ ?_
+    have := betaK_elev (d := d) (n := d + r) (k := k)
+      (Nat.lt_succ_iff.1 (mem_range.1 hk)) (by lia) (j : ℝ)
     rw [show d + (r + 1) = d + r + 1 by lia, div_eq_iff (by positivity)]
-    calc (j : ℝ) * (u k * (d.choose k : ℝ) * betaK d (d + r) ((j : ℝ) - 1) k) +
-          ((((d + r : ℕ) : ℝ)) + 1 - j) * (u k * (d.choose k : ℝ) * betaK d (d + r) (j : ℝ) k)
-        = u k * (d.choose k : ℝ) * ((j : ℝ) * betaK d (d + r) ((j : ℝ) - 1) k +
-          ((((d + r : ℕ) : ℝ)) + 1 - j) * betaK d (d + r) (j : ℝ) k) := by ring
-      _ = _ := by rw [this]; ring
+    linear_combination (u k * (d.choose k : ℝ)) * this
 
 /-- The iterated elevations are globally LC-NIZ. -/
 theorem bseq_glcn {d : ℕ} {u : ℕ → ℝ} (hu : GLCN d u) : ∀ r, GLCN (d + r) (bseq d u r) := by

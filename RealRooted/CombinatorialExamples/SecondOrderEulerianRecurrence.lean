@@ -212,32 +212,17 @@ private theorem binomial_step (lam : ℤ) (m : ℕ) : ∀ j ∈ Finset.range (m 
         (C lam * X) ^ (m + 1 - j) * reversedPolynomial j := by
   intro j hj
   rw [Finset.mem_range] at hj
-  have hpow_succ : (C lam * X) ^ (m + 2 - j) =
-      C lam * X * (C lam * X) ^ (m + 1 - j) := by
-    rw [show m + 2 - j = (m + 1 - j) + 1 by lia, pow_succ]
-    ring
-  have hderiv_pow : (X - X ^ 2) *
-      derivative ((C lam * X) ^ (m + 1 - j)) =
-      C ((m + 1 - j : ℕ) : ℤ) * (1 - X) *
-        (C lam * X) ^ (m + 1 - j) := by
-    generalize m + 1 - j = e
+  have hd (e : ℕ) : X * derivative ((C lam * X) ^ e) = C (e : ℤ) * (C lam * X) ^ e := by
     cases e with
     | zero => simp
-    | succ d =>
-      rw [mul_pow, ← C_pow, derivative_C_mul, derivative_X_pow]
-      have : (X : Polynomial ℤ) * X ^ d = X ^ (d + 1) := by rw [pow_succ]; ring
-      calc (X - X ^ 2) * (C (lam ^ (d + 1)) * (C ((d + 1 : ℕ) : ℤ) * X ^ d))
-          = C ((d + 1 : ℕ) : ℤ) * (1 - X) * C (lam ^ (d + 1)) * (X * X ^ d) := by
-            ring
-        _ = C ((d + 1 : ℕ) : ℤ) * (1 - X) * (C (lam ^ (d + 1)) * X ^ (d + 1)) := by
-            rw [this]; ring
-  rw [derivative_mul, derivative_mul, derivative_C, zero_mul, zero_add,
-    reversedPolynomial_succ, hpow_succ]
+    | succ d => rw [derivative_pow_succ, derivative_C_mul_X, pow_succ]; push_cast; ring
   have he : ((m + 1 - j : ℕ) : ℤ) = (m : ℤ) + 1 - j := by lia
-  rw [he] at hderiv_pow ⊢
-  simp only [map_add, map_sub, map_mul, map_ofNat, map_one, Nat.cast_add,
-    Nat.cast_one] at hderiv_pow ⊢
-  linear_combination C (Nat.choose (m + 1) j : ℤ) * reversedPolynomial j * hderiv_pow
+  rw [derivative_mul, derivative_mul, derivative_C, zero_mul, zero_add, reversedPolynomial_succ,
+    show m + 2 - j = (m + 1 - j) + 1 by lia, pow_succ]
+  have := hd (m + 1 - j)
+  rw [he] at this ⊢
+  simp only [map_add, map_sub, map_mul, map_ofNat, map_one, Nat.cast_add, Nat.cast_one] at this ⊢
+  linear_combination C (Nat.choose (m + 1) j : ℤ) * reversedPolynomial j * (1 - X) * this
 
 /-- Combine the two shifted binomial sums using Pascal’s identity. -/
 private theorem binomial_pascal (lam : ℤ) (m : ℕ) :

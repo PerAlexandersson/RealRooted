@@ -290,32 +290,16 @@ theorem charpoly_tridiagonal_rec {R : Type*} [CommRing R] {N : ℕ}
         Polynomial.C (T 0 1 * T 1 0) *
           ((T.submatrix Fin.succ Fin.succ).submatrix
             Fin.succ Fin.succ).charpoly := by
-  let M := T.charmatrix
-  have hcol : ∀ i : Fin N, M i.succ.succ 0 = 0 := by
-    intro i
-    have hgap : (0 : Fin (N + 2)).val + 1 < i.succ.succ.val := by
-      simp only [Fin.val_zero, Fin.val_succ]; lia
-    have hzero := hlower i.succ.succ 0 hgap
-    change T.charmatrix i.succ.succ 0 = 0
-    rw [Matrix.charmatrix_apply_ne _ _ _
-      (ne_of_gt (Fin.succ_pos i.succ)), hzero, map_zero,
-      neg_zero]
-  have hrow : ∀ j : Fin N, M 0 j.succ.succ = 0 := by
-    intro j
-    have hgap : (0 : Fin (N + 2)).val + 1 < j.succ.succ.val := by
-      simp only [Fin.val_zero, Fin.val_succ]; lia
-    have hzero := hupper 0 j.succ.succ hgap
-    change T.charmatrix 0 j.succ.succ = 0
-    rw [Matrix.charmatrix_apply_ne _ _ _
-      (ne_of_lt (Fin.succ_pos j.succ)), hzero, map_zero,
-      neg_zero]
-  rw [Matrix.charpoly, det_tridiagonal_first_rec M hcol hrow]
-  dsimp only [M]
-  rw [charmatrix_submatrix_self T Fin.succ (Fin.succ_injective (N + 1)),
-    charmatrix_submatrix_self (T.submatrix Fin.succ Fin.succ) Fin.succ
-      (Fin.succ_injective N)]
-  rw [Matrix.charmatrix_apply_eq,
-    Matrix.charmatrix_apply_ne T 1 0 one_ne_zero,
+  have hcol : ∀ i : Fin N, T.charmatrix i.succ.succ 0 = 0 := fun i ↦ by
+    rw [Matrix.charmatrix_apply_ne _ _ _ (Fin.succ_ne_zero _),
+      hlower _ _ (by simp only [Fin.val_zero, Fin.val_succ]; lia), map_zero, neg_zero]
+  have hrow : ∀ j : Fin N, T.charmatrix 0 j.succ.succ = 0 := fun j ↦ by
+    rw [Matrix.charmatrix_apply_ne _ _ _ (Fin.succ_ne_zero _).symm,
+      hupper _ _ (by simp only [Fin.val_zero, Fin.val_succ]; lia), map_zero, neg_zero]
+  rw [Matrix.charpoly, det_tridiagonal_first_rec _ hcol hrow,
+    charmatrix_submatrix_self T Fin.succ (Fin.succ_injective (N + 1)),
+    charmatrix_submatrix_self (T.submatrix Fin.succ Fin.succ) Fin.succ (Fin.succ_injective N),
+    Matrix.charmatrix_apply_eq, Matrix.charmatrix_apply_ne T 1 0 one_ne_zero,
     Matrix.charmatrix_apply_ne T 0 1 zero_ne_one]
   simp only [Matrix.charpoly, map_mul]; ring
 

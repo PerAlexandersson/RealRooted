@@ -340,37 +340,25 @@ theorem coeff_lengthFactors_eq_profile {ι : Type*} [Fintype ι] [DecidableEq ι
   classical
   simp only [lengthFactor, Fintype.prod_sum, prod_monomial_eq, Polynomial.finsetSum_coeff,
     Polynomial.coeff_monomial_apply]
-  let valid (f : ι → Fin (n + 1)) : Prop :=
-    (∑ i, w i * (f i).val) = n ∧ ∀ i, w i < k → f i = 0
-  have convertSum :
-      (∑ p : WeightedProfile w n k, ∏ i, multiplicityWeight (M i) (p.val i).val) =
-        ∑ f ∈ univ.filter valid, ∏ i, multiplicityWeight (M i) (f i).val := by
-    change (∑ p : {f // valid f}, ∏ i, multiplicityWeight (M i) (p.val i).val) = _
-    exact (Finset.sum_subtype (p := valid) (univ.filter valid)
-      (fun _ ↦ by simp only [mem_filter, mem_univ, true_and])
-      (fun f ↦ ∏ i, multiplicityWeight (M i) (f i).val)).symm
-  rw [convertSum, Finset.sum_filter]
-  apply sum_congr rfl
-  intro f _
-  by_cases total : (∑ i, w i * (f i).val) = n
-  · by_cases allowed : ∀ i, w i < k → f i = 0
-    · have hv : valid f := ⟨total, allowed⟩
-      rw [ite_eq_left total, ite_eq_left hv]
-      apply prod_congr rfl
-      intro i _
-      by_cases cut : w i < k
-      · rw [ite_eq_left cut, allowed i cut]
-        simp [multiplicityWeight]
-      · rw [ite_eq_right cut]
-    · have hm : ¬ valid f := fun h ↦ allowed h.2
-      push Not at allowed
-      obtain ⟨i, cut, nonzero⟩ := allowed
-      rw [ite_eq_left total, ite_eq_right hm]
-      apply Finset.prod_eq_zero (mem_univ i)
-      rw [ite_eq_left cut]
-      exact forbidden_factor_zero _ (Nat.pos_of_ne_zero (fun e ↦ nonzero (Fin.ext e)))
-  · have hm : ¬ valid f := fun h ↦ total h.1
-    rw [ite_eq_right total, ite_eq_right hm]
+  refine Eq.trans ?_ (Finset.sum_subtype (p := fun f : ι → Fin (n + 1) =>
+    (∑ i, w i * (f i).val) = n ∧ ∀ i, w i < k → f i = 0)
+    (univ.filter fun f : ι → Fin (n + 1) => (∑ i, w i * (f i).val) = n ∧ ∀ i, w i < k → f i = 0)
+    (fun _ ↦ by simp only [mem_filter, mem_univ, true_and])
+    (fun f ↦ ∏ i, multiplicityWeight (M i) (f i).val))
+  rw [Finset.sum_filter]
+  refine sum_congr rfl fun f _ ↦ ?_
+  by_cases hs : (∑ i, w i * (f i).val) = n
+  · by_cases hz : ∀ i, w i < k → f i = 0
+    · rw [ite_eq_left hs, ite_eq_left ⟨hs, hz⟩]
+      refine prod_congr rfl fun i _ ↦ ?_
+      by_cases h : w i < k <;> simp [h, hz i, multiplicityWeight]
+    · push Not at hz
+      obtain ⟨i, h, hne⟩ := hz
+      rw [ite_eq_left hs, ite_eq_right fun hv ↦ hne (hv.2 i h)]
+      refine prod_eq_zero (mem_univ i) ?_
+      rw [ite_eq_left h]
+      exact forbidden_factor_zero _ (Nat.pos_of_ne_zero fun e ↦ hne (Fin.ext e))
+  · rw [ite_eq_right hs, ite_eq_right fun hv ↦ hs hv.1]
 
 private theorem coeff_mul_monomial_piece (p : ℕ[X]) (w c d : ℕ) :
     (p * monomial w c).coeff d = if w ≤ d then p.coeff (d - w) * c else 0 := by
