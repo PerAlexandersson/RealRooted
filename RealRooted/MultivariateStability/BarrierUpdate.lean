@@ -73,36 +73,24 @@ private theorem eval_derivative_coordinateRestriction_at {m : ℕ}
     (z : Fin m → ℝ) (i : Fin m) (p : MvPolynomial (Fin m) ℝ) (t : ℝ) :
     (coordinateRestriction z i p).derivative.eval t =
       MvPolynomial.eval (Function.update z i (z i + t)) (MvPolynomial.pderiv i p) := by
-  have hder := congrArg (fun q : Polynomial ℝ => q.eval t)
-    (show (coordinateRestriction z i p).derivative =
-      realAffineLineRestriction z (Function.update (0 : Fin m → ℝ) i 1)
-        (MvPolynomial.pderiv i p) by
-      unfold coordinateRestriction
-      let phi : MvPolynomial (Fin m) ℝ →+* Polynomial ℝ :=
-        MvPolynomial.eval₂Hom Polynomial.C
-          (fun j => Polynomial.C (z j) +
-            Polynomial.C (Function.update (0 : Fin m → ℝ) i 1 j) * Polynomial.X)
-      change (phi p).derivative = phi (MvPolynomial.pderiv i p)
-      induction p using MvPolynomial.induction_on with
-      | C c => simp [phi]
-      | add p q hp hq =>
-          simpa only [map_add, MvPolynomial.eval₂_add, Polynomial.derivative_add] using
-            congrArg₂ (· + ·) hp hq
-      | mul_X p j hp =>
-          by_cases hji : j = i
-          · subst j
-            have hphiX : phi (MvPolynomial.X i) = Polynomial.C (z i) + Polynomial.X := by simp [phi]
-            rw [MvPolynomial.pderiv_mul]
-            simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
-            rw [hphiX, MvPolynomial.pderiv_X_self, map_one, Polynomial.derivative_add,
-              Polynomial.derivative_C, Polynomial.derivative_X]
-            ring
-          · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by simp [phi, hji]
-            rw [MvPolynomial.pderiv_mul]
-            simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
-            rw [hphiX, MvPolynomial.pderiv_X_of_ne hji, map_zero,
-              Polynomial.derivative_C])
-  rw [hder, eval_realAffineLineRestriction]
+  let phi : MvPolynomial (Fin m) ℝ →+* Polynomial ℝ :=
+    MvPolynomial.eval₂Hom Polynomial.C
+      (fun j => Polynomial.C (z j) +
+        Polynomial.C (Function.update (0 : Fin m → ℝ) i 1 j) * Polynomial.X)
+  have hder : ∀ q, (phi q).derivative = phi (MvPolynomial.pderiv i q) := by
+    intro q
+    induction q using MvPolynomial.induction_on with
+    | C c => simp [phi]
+    | add p q hp hq => simp only [map_add, hp, hq]
+    | mul_X p j hp =>
+        rw [MvPolynomial.pderiv_mul]
+        simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
+        by_cases hji : j = i <;> simp [phi, hji, MvPolynomial.pderiv_X]
+  change (phi p).derivative.eval t = _
+  rw [hder]
+  change (realAffineLineRestriction z (Function.update (0 : Fin m → ℝ) i 1)
+    (MvPolynomial.pderiv i p)).eval t = _
+  rw [eval_realAffineLineRestriction]
   apply congrArg (fun f : Fin m → ℝ => MvPolynomial.eval f (MvPolynomial.pderiv i p))
   funext j
   by_cases hji : j = i <;> simp_all

@@ -85,35 +85,15 @@ private theorem denominator_mul_powerSum
       -(k : K) * c k -
         ∑ a ∈ Finset.HasAntidiagonal.antidiagonal k with a.1 ∈ Set.Ioo 0 k,
           c a.1 * s.powerSum a.2 := by
-  have hn := Multiset.powerSum_eq_mul_esymm_sub_sum s k hk
-  rw [hesymm k le_rfl] at hn
-  have hsign (n : ℕ) : (-1 : K) ^ n * (-1 : K) ^ n = 1 := by
-    simpa [pow_two] using (Parity.neg_one_pow_sq n)
-  have hfirst :
-      (-1 : K) ^ (k + 1) * (k : K) * ((-1 : K) ^ k * c k / d) =
-        (-(k : K) * c k) / d := by
-    rw [pow_succ, div_eq_mul_inv]
-    calc
-      _ = -(((-1 : K) ^ k * (-1 : K) ^ k) * ((k : K) * c k * d⁻¹)) := by ring
-      _ = _ := by rw [hsign]; ring
-  have hsummand (i j : ℕ) (hi : i ≤ k) :
-      (-1 : K) ^ i * s.esymm i * s.powerSum j =
-        (c i * s.powerSum j) / d := by
-    rw [hesymm i hi, div_eq_mul_inv]
-    calc
-      _ = ((-1 : K) ^ i * (-1 : K) ^ i) *
-          (c i * s.powerSum j * d⁻¹) := by ring
-      _ = _ := by rw [hsign]; ring
-  rw [hfirst] at hn
-  have hsum :
-      (∑ a ∈ Finset.HasAntidiagonal.antidiagonal k with a.1 ∈ Set.Ioo 0 k,
-          (-1 : K) ^ a.1 * s.esymm a.1 * s.powerSum a.2) =
-        ∑ a ∈ Finset.HasAntidiagonal.antidiagonal k with a.1 ∈ Set.Ioo 0 k,
-          (c a.1 * s.powerSum a.2) / d := by
-    apply Finset.sum_congr rfl
-    exact fun a ha => hsummand a.1 a.2 (Set.mem_Ioo.mp (Finset.mem_filter.mp ha).2).2.le
-  rw [hsum, ← Finset.sum_div, ← sub_div] at hn
-  simpa [mul_comm] using (eq_div_iff hd).mp hn
+  have hE (i : ℕ) (hi : i ≤ k) : d * ((-1 : K) ^ i * s.esymm i) = c i := by
+    rw [hesymm i hi, ← mul_div_assoc, ← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow]
+    field_simp
+  rw [Multiset.powerSum_eq_mul_esymm_sub_sum s k hk, mul_sub, Finset.mul_sum, pow_succ]
+  congr 1
+  · linear_combination (-(k : K)) * hE k le_rfl
+  · exact Finset.sum_congr rfl fun a ha ↦ by
+      linear_combination (s.powerSum a.2) *
+        hE a.1 (Set.mem_Ioo.mp (Finset.mem_filter.mp ha).2).2.le
 
 /-- Newton recurrence for root power sums, expressed through the high
 coefficients of a split polynomial. -/

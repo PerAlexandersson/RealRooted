@@ -196,35 +196,19 @@ theorem determinant_diagonal_roots_le {n m : ℕ}
     (htrace : ∀ i, (As i).trace ≤ ε) :
     ∀ r ∈ (MvPolynomial.diagonal
       (stage (realDetPencil 0 As) m (le_refl m))).roots, r ≤ t + δ := by
-  have hPne : realDetPencil 0 As ≠ 0 := by
-    intro hzero
-    have hpos := realDetPencil_aboveRoots As hAs hsum ht
-    have hpos0 := hpos (fun _ => 0) (fun _ => le_rfl)
-    have hadd : (fun _ : Fin m => t) + (fun _ => 0) = fun _ => t := by
-      funext i
-      simp only [Pi.add_apply, add_zero]
-    rw [hadd, hzero] at hpos0
-    simp [MvPolynomial.eval] at hpos0
-  have hcomplex : complexifyMv (realDetPencil 0 As) ≠ 0 := by
-    intro hzero
-    apply hPne
-    exact MvPolynomial.map_injective Complex.ofRealHom
-      Complex.ofRealHom.injective (by rw [map_zero]; exact hzero)
-  have hstable : MvRealStable (realDetPencil 0 As) := by
-    apply mvRealStable_realDetPencil 0 As
-    · simp [Matrix.IsHermitian]
-    · exact hAs
-    · exact hcomplex
-  have habove : AboveRoots (realDetPencil 0 As)
-      (point t δ 0 (Nat.zero_le m)) := by
-    simpa only [point_zero t δ (Nat.zero_le m)] using
-      realDetPencil_aboveRoots As hAs hsum ht
-  have hbarrier : ∀ i, barrier i (realDetPencil 0 As)
-      (point t δ 0 (Nat.zero_le m)) ≤ ε / t := by
-    intro i
-    simpa only [point_zero t δ (Nat.zero_le m)] using
-      realDetPencil_barrier_le_of_trace_le As hsum i ht (htrace i)
-  exact diagonal_roots_le_of_mss_induction hδ hthreshold hstable habove hbarrier
+  have hPne : realDetPencil 0 As ≠ 0 := fun hzero ↦ by
+    have hpos0 := realDetPencil_aboveRoots As hAs hsum ht (fun _ => 0) (fun _ => le_rfl)
+    simp [hzero] at hpos0
+  have hcomplex : complexifyMv (realDetPencil 0 As) ≠ 0 := fun hzero ↦
+    hPne (MvPolynomial.map_injective Complex.ofRealHom
+      Complex.ofRealHom.injective (by rw [map_zero]; exact hzero))
+  exact diagonal_roots_le_of_mss_induction hδ hthreshold
+    (mvRealStable_realDetPencil 0 As (by simp [Matrix.IsHermitian]) hAs hcomplex)
+    (by simpa only [point_zero t δ (Nat.zero_le m)] using
+      realDetPencil_aboveRoots As hAs hsum ht)
+    fun i ↦ by
+      simpa only [point_zero t δ (Nat.zero_le m)] using
+        realDetPencil_barrier_le_of_trace_le As hsum i ht (htrace i)
 
 /-! The remaining optimization is independent of the polynomial argument. -/
 

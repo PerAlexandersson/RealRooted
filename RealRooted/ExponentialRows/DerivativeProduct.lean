@@ -281,43 +281,28 @@ private lemma derivativeProductAux_last (r : ℕ → ℝ) (m n : ℕ)
 
 /-- New auxiliary coordinates are brackets of their prescribed polynomial
 factors whenever the old vector is. -/
-private lemma derivativeProductAux_eq_bracket (r : ℕ → ℝ) (m n : ℕ)
+private theorem derivativeProductAux_eq_bracket (r : ℕ → ℝ) (m n : ℕ)
     (f : PowerSeries ℝ[X]) (v : Fin (m + 2) → ℝ[X])
     (hv : ∀ i, v i = polynomialBracket (derivativeProductPrefix r m i) f n) :
     ∀ i : Fin (m + 1), derivativeProductAux r m n v i =
       polynomialBracket (derivativeProductPrefix r m i.castSucc) f (n + 1) := by
-  have haux : ∀ j, j < m + 1 →
-      derivativeProductAux r m n v ⟨m - j, by lia⟩ =
-        polynomialBracket (derivativeProductPrefix r m ⟨m - j, by lia⟩) f (n + 1) := by
-    intro j
-    induction j with
-    | zero =>
-      intro _
-      rw [show (⟨m - 0, by lia⟩ : Fin (m + 1)) = Fin.last m by rfl,
-        derivativeProductAux_last, hv]
-      simp only [derivativeProductPrefix, Fin.val_last, ↓reduceIte,
-        polynomialBracket_one, Nat.sub_zero, show m ≠ m + 1 by lia,
-        Ico_self, prod_empty, mul_one]
-      simpa using (polynomialBracket_linear_mul 0 1 f n).symm
-    | succ j ih =>
-      intro hj
-      have hi : m - (j + 1) + 1 < m + 1 := by lia
-      have hidx : m - (j + 1) + 1 = m - j := by lia
-      have hstep := partialProductMatrix_action_succ r hi (n + 1) v
-      change derivativeProductAux r m n v ⟨m - (j + 1), by lia⟩ =
-        C (r (m - (j + 1) + 1)) *
-          derivativeProductAux r m n v ⟨m - (j + 1) + 1, hi⟩ +
-        C (n + 1 : ℝ) * v ⟨m - (j + 1) + 1, by lia⟩ at hstep
-      simp only [hidx] at hstep
-      rw [hstep, ih (by lia), hv, derivativeProductPrefix_step r hi,
-        polynomialBracket_linear_mul]
-      simp only [hidx]
   intro i
-  have hidx : m - (m - (i : ℕ)) = (i : ℕ) := by have := i.isLt; lia
-  have h := haux (m - i) (by lia)
-  have hleft : (⟨m - (m - (i : ℕ)), by lia⟩ : Fin (m + 1)) = i := Fin.ext hidx
-  have hright : (⟨m - (m - (i : ℕ)), by lia⟩ : Fin (m + 2)) = i.castSucc := Fin.ext hidx
-  simpa only [hleft, hright] using h
+  induction i using Fin.reverseInduction with
+  | last =>
+    rw [derivativeProductAux_last, hv]
+    simp only [derivativeProductPrefix, Fin.val_last, Fin.val_castSucc, ↓reduceIte,
+      polynomialBracket_one, show m ≠ m + 1 by lia, Ico_self, prod_empty, mul_one]
+    simpa using (polynomialBracket_linear_mul 0 1 f n).symm
+  | cast i ih =>
+    have hi : (i : ℕ) + 1 < m + 1 := by have := i.isLt; lia
+    have hstep : derivativeProductAux r m n v i.castSucc =
+        C (r (i + 1)) * derivativeProductAux r m n v i.succ +
+          C (n + 1 : ℝ) * v i.succ.castSucc :=
+      partialProductMatrix_action_succ r hi (n + 1) v
+    have hpre : derivativeProductPrefix r m i.castSucc.castSucc =
+        (X + C (r (i + 1))) * derivativeProductPrefix r m i.succ.castSucc :=
+      derivativeProductPrefix_step r hi
+    rw [hstep, ih, hv, hpre, polynomialBracket_linear_mul]
 
 /-- The derivative-product vector agrees with factorial coefficient extraction
 from any series satisfying the exponential differential equation. -/

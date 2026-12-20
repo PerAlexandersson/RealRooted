@@ -905,34 +905,23 @@ private theorem exceptionalEulerInverse_partialFraction_sum
       (∑ k ∈ Finset.range (m + 1),
         exceptionalBaseCoeff m ε k * (γ / (γ + k))) /
           ((ε : ℝ) + 1 / 2 + j - γ) := by
-  let c : ℝ := ε + 1 / 2
-  have hm : 0 < m := by lia
-  have hc : 0 < c := by
-    dsimp only [c]
-    positivity
-  have hγpos : 0 < γ := by
-    have hmcast : (1 : ℝ) ≤ m := by exact_mod_cast hm
-    dsimp only [c] at hc
-    linarith
-  have hden : c + (j : ℝ) - γ ≠ 0 := by
-    have hjcast : (j : ℝ) + 1 ≤ m := by exact_mod_cast (show j + 1 ≤ m by lia)
-    dsimp only [c] at hγ ⊢
-    linarith
   have horth := exceptionalBase_partialFraction_eq_zero m ε j hj
+  have hc : (0 : ℝ) < ε + 1 / 2 := by positivity
+  have hjcast : (j : ℝ) + 1 ≤ m := by exact_mod_cast (show j + 1 ≤ m by lia)
+  generalize (ε : ℝ) + 1 / 2 = c at hc hγ horth ⊢
+  have hden : c + j - γ ≠ 0 := by linarith
+  have hγpos : 0 < γ := by linarith [(j.cast_nonneg : (0 : ℝ) ≤ j)]
   have hkey : ∀ k ∈ Finset.range (m + 1),
-      (exceptionalBaseCoeff m ε k * (γ / (γ + k))) /
-          (c + k + j) =
-        (exceptionalBaseCoeff m ε k * (γ / (γ + k))) /
-            (c + j - γ) -
-          (γ / (c + j - γ)) *
-            (exceptionalBaseCoeff m ε k / (c + k + j)) := by
-    intro k hk
+      (exceptionalBaseCoeff m ε k * (γ / (γ + k))) / (c + k + j) =
+        (exceptionalBaseCoeff m ε k * (γ / (γ + k))) / (c + j - γ) -
+          (γ / (c + j - γ)) * (exceptionalBaseCoeff m ε k / (c + k + j)) := by
+    intro k _
     have hγk : γ + (k : ℝ) ≠ 0 := by positivity
     have hckj : c + (k : ℝ) + j ≠ 0 := by positivity
     field_simp [hγk, hckj, hden]
     ring
-  rw [Finset.sum_congr rfl hkey, Finset.sum_sub_distrib,
-    ← Finset.mul_sum, horth, mul_zero, sub_zero, Finset.sum_div]
+  rw [Finset.sum_congr rfl hkey, Finset.sum_sub_distrib, ← Finset.mul_sum, horth, mul_zero,
+    sub_zero, Finset.sum_div]
 
 /-- The signed moment identity for a monomial of degree below `m`. -/
 theorem shiftedJacobiFunctional_exceptionalEulerInverse_mul_X_pow_eq
