@@ -83,42 +83,18 @@ theorem kreinCoefficient_eval_div_nonneg
     (hg_factor : g = (X - C u) ^ (g.rootMultiplicity u) * r)
     (hr0 : r ≠ 0) (hrs : r.Splits) (hr_eval : r.eval u ≠ 0) :
     0 ≤ s.eval u / r.eval u := by
-  let m : ℕ := g.rootMultiplicity u
-  by_cases hs_eval : s.eval u = 0
-  · simp [hs_eval]
-  have hm : 1 ≤ m := by
-    dsimp [m]
-    exact Nat.succ_le_of_lt ((rootMultiplicity_pos hfg.2.1.1).2 hu)
-  have hf_factor_m : f = (X - C u) ^ (m - 1) * s := by simpa [m] using hf_factor
-  have hg_factor_m : g = (X - C u) ^ m * r := by simpa [m] using hg_factor
-  have hg_common : g = (X - C u) ^ (m - 1) * ((X - C u) * r) := by
-    rw [hg_factor_m]
-    nth_rw 1 [show m = m - 1 + 1 by exact (Nat.sub_add_cancel hm).symm]
-    ring_nf
-  have hstrictInterl_common :
-      StrictInterl ((X - C u) ^ (m - 1) * s)
-        ((X - C u) ^ (m - 1) * ((X - C u) * r)) := by
-    rwa [← hf_factor_m, ← hg_common]
-  have hsr_strictInterl : StrictInterl s ((X - C u) * r) :=
-    strictInterl_of_strictInterl_mul_pow_X_sub_C_both u (m - 1) hstrictInterl_common
-  have hs_pos : HasPosLeadingCoeff s := by
-    have hfpos' : HasPosLeadingCoeff ((X - C u) ^ (m - 1) * s) := by rwa [← hf_factor_m]
-    exact hasPosLeadingCoeff_of_pow_X_sub_C_mul hfpos'
-  have hr_pos : HasPosLeadingCoeff r := by
-    have hgpos' : HasPosLeadingCoeff ((X - C u) ^ m * r) := by rwa [← hg_factor_m]
-    exact hasPosLeadingCoeff_of_pow_X_sub_C_mul hgpos'
-  have hrr_strictInterl : StrictInterl r ((X - C u) * r) := strictInterl_self_X_sub_C_mul hr0 hrs u
-  have hroot_right : ((X - C u) * r).IsRoot u := by
-    rw [Polynomial.IsRoot.def, eval_mul, eval_sub, eval_X, eval_C]
-    ring
-  have hprod : 0 ≤ s.eval u * r.eval u :=
-    eval_mul_eval_nonneg_of_strictInterl_right
-      hsr_strictInterl hrr_strictInterl hs_pos hr_pos hroot_right
-  have hsq_pos : 0 < r.eval u * r.eval u := mul_self_pos.mpr hr_eval
-  have hquot : 0 ≤ (s.eval u * r.eval u) / (r.eval u * r.eval u) :=
-    div_nonneg hprod hsq_pos.le
-  convert hquot using 1
-  field_simp [hr_eval]
+  obtain ⟨k, hk⟩ : ∃ k, g.rootMultiplicity u = k + 1 :=
+    ⟨_, (Nat.succ_pred_eq_of_pos ((rootMultiplicity_pos hfg.2.1.1).2 hu)).symm⟩
+  rw [hk, Nat.add_sub_cancel] at hf_factor
+  rw [hk] at hg_factor
+  have hg_common : g = (X - C u) ^ k * ((X - C u) * r) := by rw [hg_factor, pow_succ, mul_assoc]
+  have hprod := eval_mul_eval_nonneg_of_strictInterl_right (r := u)
+    (strictInterl_of_strictInterl_mul_pow_X_sub_C_both u k (by rwa [← hf_factor, ← hg_common]))
+    (strictInterl_self_X_sub_C_mul hr0 hrs u)
+    (hasPosLeadingCoeff_of_pow_X_sub_C_mul (hf_factor ▸ hfpos))
+    (hasPosLeadingCoeff_of_pow_X_sub_C_mul (hg_factor ▸ hgpos)) (by simp)
+  rw [← mul_div_mul_right _ _ hr_eval]
+  exact div_nonneg hprod (mul_self_nonneg _)
 
 /-- Residual form of `kreinCoefficient_eval_div_nonneg`, matching the quotient
 `s` produced from `f - c g` in the coefficient construction.  The scalar

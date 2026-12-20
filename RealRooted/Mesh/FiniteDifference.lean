@@ -595,42 +595,23 @@ private theorem meshDifference_rootChain_endpoint (rs : List ℝ) {α β lam : �
       IsUpperHalfPlaneStablePencil
         (meshDifference α lam (rightRootChain rs β (rs.length - 1)))
         (meshDifference α lam (leftRootChain rs β 0)) := by
-  have hfirst : rs = rs[0] :: rs.drop 1 :=
-    (List.cons_getElem_drop_succ (h := hn)).symm
   have hlast : rs.drop (rs.length - 1) = [rs[rs.length - 1]] := by
     simpa only [List.getLast_eq_getElem] using
       List.drop_length_sub_one (List.ne_nil_of_length_pos hn)
-  have htake : (rs.drop 1).take (rs.length - 1) = rs.drop 1 := by
-    apply List.take_of_length_le
-    simp
-  have hleft : leftRootChain rs β 0 =
-      (X - C rs[0]) * rootPolynomial (rs.drop 1 : Multiset ℝ) := by
-    simp only [leftRootChain, List.take_zero, List.map_nil, List.nil_append,
-      List.drop_zero]
-    calc
-      rootPolynomial (rs : Multiset ℝ) =
-          rootPolynomial ((rs[0] :: rs.drop 1 : List ℝ) : Multiset ℝ) :=
-        congrArg (fun s : List ℝ => rootPolynomial (s : Multiset ℝ)) hfirst
-      _ = (X - C rs[0]) * rootPolynomial (rs.drop 1 : Multiset ℝ) := by
-        simpa using rootPolynomial_insert ([] : List ℝ) (rs.drop 1) rs[0]
-  have hright : rightRootChain rs β (rs.length - 1) =
-      (X - C (rs[rs.length - 1] + β)) *
-        rootPolynomial (rs.drop 1 : Multiset ℝ) := by
-    simp only [rightRootChain, htake, hlast, List.map_singleton]
-    simpa [List.append_assoc] using
-      rootPolynomial_insert (rs.drop 1) ([] : List ℝ) (rs[rs.length - 1] + β)
   have hordered : rs.Pairwise (· ≤ ·) :=
     List.isChain_iff_pairwise.mp (hgap.imp (by intro a b hab; linarith))
-  have hmono : rs[0] ≤ rs[rs.length - 1] := by
-    by_cases hone : rs.length = 1
-    · simp [hone]
-    · exact hordered.rel_get_of_le (a := ⟨0, hn⟩)
-        (b := ⟨rs.length - 1, by lia⟩) (by simp)
-  rw [hleft, hright]
-  exact meshDifference_properPosition_root_move hα hlam
-    (meshGE_rootPolynomial_of_chain _ hα.le
-      ((hgap.drop 1).imp (by intro a b hab; linarith)))
-    (by linarith)
+  have hmono : rs[0] ≤ rs[rs.length - 1] :=
+    hordered.rel_get_of_le (a := ⟨0, hn⟩) (b := ⟨rs.length - 1, by lia⟩) (by simp)
+  rw [leftRootChain_factor rs β hn]
+  convert meshDifference_properPosition_root_move hα hlam
+    (meshGE_left_cofactor rs hα.le hαβ hgap 0)
+    (a := rs[0]) (b := rs[rs.length - 1] + β)
+    (by linarith) using 3
+  have htake : (rs.drop 1).take (rs.length - 1) = rs.drop 1 :=
+    List.take_of_length_le (by simp)
+  simp only [rightRootChain, htake, hlast, List.map_singleton]
+  simpa [List.append_assoc] using
+    rootPolynomial_insert (rs.drop 1) ([] : List ℝ) (rs[rs.length - 1] + β)
 
 private theorem meshDifference_rootReplacementChain_step (rs : List ℝ) {α β lam : ℝ}
     (hα : 0 < α) (hαβ : α ≤ β) (hlam : 0 < lam)

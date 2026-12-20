@@ -226,37 +226,19 @@ theorem natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
       (P n).leadingCoeff =
         (Finset.range n).prod (fun k =>
           b k * (((P 0).natDegree + k : ℕ) : R) + d k) * (P 0).leadingCoeff := by
-  have hseed : (P 0).leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hP0
-  have hstrong : ∀ n,
-      (P n).natDegree = (P 0).natDegree + n ∧
-        (P n).leadingCoeff =
-          (Finset.range n).prod (fun k =>
-            b k * (((P 0).natDegree + k : ℕ) : R) + d k) * (P 0).leadingCoeff ∧
-        (P n).leadingCoeff ≠ 0 := by
-    intro m
-    induction m with
-    | zero => exact ⟨rfl, by simp, hseed⟩
-    | succ m ih =>
-        have hrm : (r m).natDegree ≤ (P m).natDegree := by
-          rw [ih.1]
-          exact hr m
-        have hfactor_m : b m * ((P m).natDegree : R) + d m ≠ 0 := by
-          rw [ih.1]
-          exact hfactor m
-        have htop :
-            (b m * ((P m).natDegree : R) + d m) * (P m).leadingCoeff ≠ 0 :=
-          mul_ne_zero hfactor_m ih.2.2
-        have hstep :=
-          natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-            (P m) (r m) (a m) (b m) (c m) (d m) hrm htop
-        constructor
-        · rw [hrec m, hstep.1, ih.1]
-          simp [Nat.add_assoc]
-        constructor
-        · rw [hrec m, hstep.2, ih.1, Finset.prod_range_succ, ih.2.1]
-          ring
-        · rwa [hrec m, hstep.2]
-  exact ⟨(hstrong n).1, (hstrong n).2.1⟩
+  induction n with
+  | zero => simp
+  | succ m ih =>
+    have hseed : (P 0).leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hP0
+    have hne : (P m).leadingCoeff ≠ 0 := by
+      have := nontrivial_of_ne _ _ hseed
+      rw [ih.2]
+      exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun k _ => hfactor k) hseed
+    have hstep := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
+      (P m) (r m) (a m) (b m) (c m) (d m) ((hr m).trans ih.1.ge)
+      (mul_ne_zero (by rw [ih.1]; exact hfactor m) hne)
+    rw [hrec m, hstep.1, hstep.2, ih.1, ih.2, Finset.prod_range_succ]
+    exact ⟨by lia, by ring⟩
 
 section AddTorsionFree
 

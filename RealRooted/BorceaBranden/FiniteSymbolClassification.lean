@@ -359,44 +359,28 @@ theorem hasStableRankOneRepresentation_of_range_stableOrZero
     (hT : ∀ f, MvUpperHalfPlaneStableOrZero (T f)) :
     HasStableRankOneRepresentation κ T := by
   by_cases hzero : T = 0
-  · refine ⟨0, 1, MvUpperHalfPlaneStable.one, ?_⟩
-    intro f
-    simp [hzero]
-  · have hex : ∃ f, T f ≠ 0 := by
-      by_contra h
-      push Not at h
-      apply hzero
-      apply LinearMap.ext
-      exact fun f => h f
-    obtain ⟨f₀, hf₀⟩ := hex
-    let P := T f₀
-    have hP : MvUpperHalfPlaneStable P := (hT f₀).resolve_left hf₀
-    let z : σ → ℂ := fun _ => Complex.I
-    have hz : ∀ i, 0 < (z i).im := by simp [z]
-    have hPz : MvPolynomial.eval z P ≠ 0 := hP z hz
-    let α : MvPolynomial.degreeOfLE σ ℂ κ →ₗ[ℂ] ℂ :=
-      { toFun := fun f => MvPolynomial.eval z (T f) / MvPolynomial.eval z P
-        map_add' := by
-          intro f g
-          simp [map_add, add_div]
-        map_smul' := by
-          intro c f
-          simp [map_smul, mul_div_assoc] }
-    refine ⟨α, P, hP, ?_⟩
-    intro f
-    let q := T (f - (α f) • f₀)
-    have hq : q = T f - (α f) • P := by simp [q, P]
-    have hqeval : MvPolynomial.eval z q = 0 := by
-      rw [hq]
-      simp [α]
-      field_simp
-      ring
-    have hqzero : q = 0 := by
-      rcases hT (f - (α f) • f₀) with hzeroq | hstableq
-      · exact hzeroq
-      · exact (hstableq z hz hqeval).elim
-    rw [hq] at hqzero
-    exact sub_eq_zero.mp hqzero
+  · exact ⟨0, 1, .one, fun f => by simp [hzero]⟩
+  obtain ⟨f₀, hf₀⟩ : ∃ f, T f ≠ 0 := by
+    by_contra h
+    exact hzero (LinearMap.ext fun f => not_not.1 (not_exists.1 h f))
+  have hP := (hT f₀).resolve_left hf₀
+  let z : σ → ℂ := fun _ => Complex.I
+  have hz : ∀ i, 0 < (z i).im := by simp [z]
+  have hPz := hP z hz
+  let α : MvPolynomial.degreeOfLE σ ℂ κ →ₗ[ℂ] ℂ :=
+    { toFun := fun f => MvPolynomial.eval z (T f) / MvPolynomial.eval z (T f₀)
+      map_add' := fun f g => by simp [add_div]
+      map_smul' := fun c f => by simp [mul_div_assoc] }
+  refine ⟨α, T f₀, hP, fun f => ?_⟩
+  have hq : T (f - α f • f₀) = T f - α f • T f₀ := by simp
+  have hqeval : MvPolynomial.eval z (T f - α f • T f₀) = 0 := by
+    simp [α]
+    field_simp
+    ring
+  rcases hT (f - α f • f₀) with h | h
+  · rw [hq] at h
+    exact sub_eq_zero.mp h
+  · exact (h z hz (hq ▸ hqeval)).elim
 
 /-- Cancellation of a nonzero scalar in the weak stability predicate. -/
 private theorem mvUpperHalfPlaneStableOrZero_of_smul

@@ -54,36 +54,26 @@ theorem exists_uniform_wasserstein_derivProductPowMap {β : ℝ} (hβ : 0 < β)
       C / ((p.natDegree * g.natDegree : ℕ) * (β + p.natDegree * g.natDegree - 1)) +
         (β + 2 * g.natDegree - 1) / (β + p.natDegree * g.natDegree - 1) := by
   obtain ⟨C, hC0, hC⟩ := exists_bounded_residual_derivProductPowMap hβ hg hJ hT
-  refine ⟨C, hC0, ?_⟩
-  intro p hp hpn
+  refine ⟨C, hC0, fun p hp hpn => ?_⟩
   obtain ⟨fs, r, hf, hD, hr, _, hsum, he, hcost⟩ := hC p hp
-  have hN : (fs.map natDegree).sum + r.natDegree ≠ 0 := by
-    rw [hsum]
-    exact Nat.mul_ne_zero hpn hg
+  have hNg := Nat.mul_ne_zero hpn hg
   have hcomp := rootDistance_betaProduct_residual_reference_div_le hβ hf hD
-    (Nat.mul_ne_zero (by norm_num) hg) hr.ne_zero hr.splits hN
-  have hsumr : ((fs.map natDegree).sum : ℝ) + r.natDegree =
-      p.natDegree * g.natDegree := by exact_mod_cast hsum
-  have hdeneq : β + (fs.map natDegree).sum + r.natDegree - 1 =
-      β + p.natDegree * g.natDegree - 1 := by linarith
-  rw [← he, hdeneq, hsum, Nat.cast_mul] at hcomp
+    (Nat.mul_ne_zero (by norm_num) hg) hr.ne_zero hr.splits (by rwa [hsum])
+  rw [← he, show β + (fs.map natDegree).sum + r.natDegree - 1 =
+    β + p.natDegree * g.natDegree - 1 by rw [← Nat.cast_mul, ← hsum, Nat.cast_add]; ring,
+    hsum, Nat.cast_mul] at hcomp
   have hpd := natDegree_derivProductPowMap natDegree_X_mul_X_add_one_le
     (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
     (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hp
-  have hG := isRealRootedIn_generalizedGeometricPolynomial hβ (p.natDegree * g.natDegree)
-  have hGd : (generalizedGeometricPolynomial β (p.natDegree * g.natDegree)).natDegree =
-      p.natDegree * g.natDegree := by
-    rw [← betaTransform_X_pow, natDegree_betaTransform hβ (pow_ne_zero _ X_ne_zero),
-      natDegree_X_pow]
-  rw [wassersteinEDist_empiricalRootMeasure_toReal (hT p hp) hG.splits
-    (hpd.2.trans hGd.symm) (hpd.2.trans_ne (Nat.mul_ne_zero hpn hg)), hpd.2]
-  have hNle : (1 : ℝ) ≤ p.natDegree * g.natDegree := by
-    exact_mod_cast Nat.pos_of_ne_zero (Nat.mul_ne_zero hpn hg)
-  have hden : 0 ≤ (p.natDegree * g.natDegree : ℕ) *
-      (β + p.natDegree * g.natDegree - 1) := by
-    apply mul_nonneg (Nat.cast_nonneg _)
-    linarith
-  have hb := div_le_div_of_nonneg_right hcost hden
+  rw [wassersteinEDist_empiricalRootMeasure_toReal (hT p hp)
+    (isRealRootedIn_generalizedGeometricPolynomial hβ (p.natDegree * g.natDegree)).splits
+    (hpd.2.trans (show _ = (generalizedGeometricPolynomial β (p.natDegree * g.natDegree)).natDegree
+      by rw [← betaTransform_X_pow, natDegree_betaTransform hβ (pow_ne_zero _ X_ne_zero),
+        natDegree_X_pow])) (hpd.2.trans_ne hNg), hpd.2]
+  have hNle : (1 : ℝ) ≤ p.natDegree * g.natDegree := mod_cast Nat.pos_of_ne_zero hNg
+  have hb := div_le_div_of_nonneg_right hcost
+    (mul_nonneg (Nat.cast_nonneg (p.natDegree * g.natDegree))
+      (by linarith : (0 : ℝ) ≤ β + p.natDegree * g.natDegree - 1))
   simp only [Nat.cast_mul, Nat.cast_ofNat] at hb hcomp
   simpa only [Nat.cast_mul] using hcomp.trans (add_le_add hb le_rfl)
 

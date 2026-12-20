@@ -110,16 +110,12 @@ theorem interlaces_of_eval_mul_derivative_pos
     (hqdeg : q.natDegree < f.natDegree)
     (hsign : ∀ r, f.IsRoot r → 0 < q.eval r * f.derivative.eval r) :
     Interlaces q f := by
-  have hfdeg : 1 ≤ f.natDegree := by lia
   obtain ⟨r, hrmem⟩ := Multiset.exists_mem_of_ne_zero (hf.roots_ne_zero (by lia))
-  have hrroot : f.IsRoot r := isRoot_of_mem_roots hrmem
   have hq_ne : q ≠ 0 := by
-    intro hzero
-    have hpositive := hsign r hrroot
-    simp [hzero] at hpositive
-  have hder : Interlaces f.derivative f :=
-    interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf hf_pos hfdeg
-  obtain ⟨_, hder_rr, _, rs, ss, hrs_sorted, _, hrs_eq, hss_eq, hint⟩ := hder
+    rintro rfl
+    simpa using hsign r (isRoot_of_mem_roots hrmem)
+  obtain ⟨_, hder_rr, _, rs, ss, hrs_sorted, _, hrs_eq, hss_eq, hint⟩ :=
+    interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf hf_pos (by lia)
   have hrs_sort : rs = f.roots.sort (· ≤ ·) := by
     apply List.Perm.eq_of_pairwise' hrs_sorted (Multiset.pairwise_sort ..)
     exact Multiset.coe_eq_coe.mp (hrs_eq.trans (Multiset.sort_eq ..).symm)
@@ -127,28 +123,15 @@ theorem interlaces_of_eval_mul_derivative_pos
     hf_pos.ne_zero hf hq_ne hqdeg
   dsimp only
   intro pre r₁ r₂ rest hEq
-  have hEq' : rs = pre ++ r₁ :: r₂ :: rest := by simpa [hrs_sort] using hEq
-  have hr₁ : f.IsRoot r₁ := isRoot_of_mem_sorted_roots_eq hrs_eq hEq'
-  have hEq_next : rs = (pre ++ [r₁]) ++ r₂ :: rest := by simp_all
-  have hr₂ : f.IsRoot r₂ := isRoot_of_mem_sorted_roots_eq hrs_eq hEq_next
-  have hder_nonpos :
-      f.derivative.eval r₁ * f.derivative.eval r₂ ≤ 0 :=
-    eval_mul_eval_nonpos_of_interlacing_consecutive
-      hder_rr.2 hrs_sorted hss_eq hint hEq'
-  have hq₁ := hsign r₁ hr₁
-  have hq₂ := hsign r₂ hr₂
-  have hder₁_ne : f.derivative.eval r₁ ≠ 0 := by
-    intro hzero
-    simp [hzero] at hq₁
-  have hder₂_ne : f.derivative.eval r₂ ≠ 0 := by
-    intro hzero
-    simp [hzero] at hq₂
-  have hder_neg :
-      f.derivative.eval r₁ * f.derivative.eval r₂ < 0 :=
-    lt_of_le_of_ne hder_nonpos (mul_ne_zero hder₁_ne hder₂_ne)
-  rcases lt_or_gt_of_ne hder₁_ne with hd₁ | hd₁
-  · exact mul_neg_of_neg_of_pos (by nlinarith) (by nlinarith)
-  · exact mul_neg_of_pos_of_neg (by nlinarith) (by nlinarith)
+  have hEq' : rs = pre ++ r₁ :: r₂ :: rest := hrs_sort.trans hEq
+  have hq₁ := hsign r₁ (isRoot_of_mem_sorted_roots_eq hrs_eq hEq')
+  have hq₂ := hsign r₂ (isRoot_of_mem_sorted_roots_eq hrs_eq (by simpa using hEq' :
+    rs = (pre ++ [r₁]) ++ r₂ :: rest))
+  have hder_nonpos :=
+    eval_mul_eval_nonpos_of_interlacing_consecutive hder_rr.2 hrs_sorted hss_eq hint hEq'
+  by_contra h
+  have := mul_nonpos_of_nonneg_of_nonpos (not_lt.1 h) hder_nonpos
+  nlinarith [mul_pos hq₁ hq₂]
 
 /-- If every element of the right-hand list is strictly above `a`, then so is
 every element of the interlacing left-hand list. -/

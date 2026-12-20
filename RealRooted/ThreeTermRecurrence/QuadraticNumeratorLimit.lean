@@ -143,40 +143,25 @@ theorem exists_exterior_numerator_root {s u v : ℝ}
         (-u / 2 * (1 + s / v) : ℝ) +
           ((Real.sqrt (4 * v - u ^ 2) / 2 * (1 - s / v) : ℝ) : ℂ) * Complex.I := by
   let r := Real.sqrt (4 * v - u ^ 2)
-  let w : ℂ := (-u / 2 : ℝ) + (r / 2 : ℝ) * Complex.I
+  let w : ℂ := ⟨-u / 2, r / 2⟩
   have hr : 0 < r := Real.sqrt_pos.2 (by linarith)
   have hrsq : r ^ 2 = 4 * v - u ^ 2 := Real.sq_sqrt (by linarith)
   have hvpos : 0 < v := hs.trans hv
-  have hre : w.re = -u / 2 := by simp [w]
-  have him : w.im = r / 2 := by simp [w]
-  have hw : w ≠ 0 := by intro h; have := congrArg Complex.im h; simp [him] at this; linarith
   have hnorm : Complex.normSq w = v := by
-    rw [Complex.normSq_apply, hre, him]
+    simp only [Complex.normSq_apply, w]
     nlinarith
+  have hw : w ≠ 0 := Complex.normSq_pos.1 (hnorm ▸ hvpos)
   have hsmall : ‖(s : ℂ) / w‖ < ‖w‖ := by
-    rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs]
-    apply (div_lt_iff₀ (norm_pos_iff.mpr hw)).2
-    rwa [← sq, ← Complex.normSq_eq_norm_sq, hnorm]
-  have hroot : w ^ 2 + u * w + v = 0 := by
-    apply Complex.ext
-    · simp [pow_two, Complex.mul_re, hre, him]
-      nlinarith
-    · simp [pow_two, Complex.mul_im, hre, him]
-      ring
-  have hJ : w + s / w =
-      (-u / 2 * (1 + s / v) : ℝ) +
-        ((r / 2 * (1 - s / v) : ℝ) : ℂ) * Complex.I := by
-    apply Complex.ext
-    · simp [Complex.div_re, hnorm, hre]
-      field_simp [hvpos.ne']
-      ring
-    · simp [Complex.div_im, hnorm, him]
-      field_simp [hvpos.ne']
-      ring
-  refine ⟨w, hw, hsmall, hroot, ?_, hJ⟩
+    rwa [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs,
+      div_lt_iff₀ (norm_pos_iff.2 hw), ← sq, ← Complex.normSq_eq_norm_sq, hnorm]
+  have hroot : w ^ 2 + u * w + v = 0 :=
+    Complex.ext (by simp [pow_two, Complex.mul_re, w]; nlinarith)
+      (by simp [pow_two, Complex.mul_im, w]; ring)
+  have hJ : w + s / w = ⟨-u / 2 * (1 + s / v), r / 2 * (1 - s / v)⟩ := by
+    apply Complex.ext <;> simp [Complex.div_re, Complex.div_im, hnorm, w] <;>
+      field_simp [hvpos.ne'] <;> ring
+  refine ⟨w, hw, hsmall, hroot, ?_, hJ.trans (Complex.ext (by simp) (by simp [r]))⟩
   rw [hJ]
-  simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im,
-    Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero, zero_add, Complex.ofReal_re]
   exact mul_pos (by positivity) (sub_pos.2 ((div_lt_one hvpos).2 hv))
 
 /-- The upper nonreal limit in the excluded region, with the exact formula

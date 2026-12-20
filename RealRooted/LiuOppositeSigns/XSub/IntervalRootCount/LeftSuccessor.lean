@@ -21,50 +21,31 @@ namespace RealRooted
 namespace LiuOppositeSigns
 /-- The lower exterior root credit in the left-successor degree case.
 Its sign follows from the parity of the right degree. -/
-private lemma one_le_lower_tail_of_left_successor {p q : ℝ[X]}
+private theorem one_le_lower_tail_of_left_successor {p q : ℝ[X]}
     (hpair : PositiveSplitRootCountPair p q) (hno : NoCommonRoots p q)
     {a μ : ℝ} (ha : p.IsRoot a) (hroots_ge : ∀ r ∈ p.roots, a ≤ r)
     (hdeg : p.natDegree = q.natDegree + 1) (hμ : 0 < μ) :
     1 ≤ ((X * p - C μ * q).roots.filter (fun x => x ≤ a)).card := by
-  let P := X * p - C μ * q
   have htail_card := hpair.card_right_roots_filter_gt_eq_natDegree_of_left_roots_ge
     hno ha hroots_ge hdeg
-  have hqa : ¬ q.IsRoot a := hno a ha
-  have hP_data := hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
-    (by rw [hdeg]; exact Nat.le_succ _) μ
-  have hP_pos : HasPosLeadingCoeff P := hP_data.1
-  have hP_natDegree_q : P.natDegree = q.natDegree + 2 := by rw [hP_data.2, hdeg]
-  have hP_degree_pos : 0 < P.degree :=
-    Polynomial.natDegree_pos_iff_degree_pos.mp (by rw [hP_natDegree_q]; lia)
-  rcases Nat.even_or_odd q.natDegree with hq_even | hq_odd
-  · have hq_a_pos : 0 < q.eval a :=
-      (hpair.right_splits.eval_pos_iff_even_card_roots_gt
-        (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr
-          (by simpa [htail_card] using hq_even)
-    have hP_even : Even P.natDegree := by
-      rw [hP_natDegree_q]
-      exact hq_even.add (by norm_num)
-    have hbot : Tendsto (fun x => P.eval x) atBot atTop :=
-      tendsto_eval_atBot_atTop_of_posLeadingCoeff_even
-        hP_pos hP_degree_pos hP_even
-    have hP_ne : P ≠ 0 := hP_pos.ne_zero
-    simpa [P] using
-      one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonneg
-        ha hq_a_pos.le hμ hP_ne hbot
-  · have hq_a_neg : q.eval a < 0 :=
-      (hpair.right_splits.eval_neg_iff_odd_card_roots_gt
-        (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr
-          (by simpa [htail_card] using hq_odd)
-    have hP_odd : Odd P.natDegree := by
-      rw [hP_natDegree_q]
-      exact hq_odd.add_even (by norm_num)
-    have hbot : Tendsto (fun x => P.eval x) atBot atBot :=
-      tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd
-        hP_pos hP_degree_pos hP_odd
-    have hP_ne : P ≠ 0 := hP_pos.ne_zero
-    simpa [P] using
-      one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonpos
-        ha (le_of_lt hq_a_neg) hμ hP_ne hbot
+  have hq_pos : 0 < q.leadingCoeff := by simpa [HasPosLeadingCoeff] using hpair.right_pos
+  obtain ⟨hP_pos, hP_deg⟩ :=
+    hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
+      (by rw [hdeg]; exact Nat.le_succ _) μ
+  have hP_natDegree : (X * p - C μ * q).natDegree = q.natDegree + 2 := by rw [hP_deg, hdeg]
+  have hP_degree_pos : 0 < (X * p - C μ * q).degree :=
+    natDegree_pos_iff_degree_pos.mp (by lia)
+  rcases Nat.even_or_odd q.natDegree with hq | hq
+  · exact one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonneg ha
+      ((hpair.right_splits.eval_pos_iff_even_card_roots_gt hq_pos (hno a ha)).mpr
+        (by simpa [htail_card] using hq)).le hμ hP_pos.ne_zero
+      (tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hP_pos hP_degree_pos
+        (by rw [hP_natDegree]; exact hq.add (by norm_num)))
+  · exact one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonpos ha
+      ((hpair.right_splits.eval_neg_iff_odd_card_roots_gt hq_pos (hno a ha)).mpr
+        (by simpa [htail_card] using hq)).le hμ hP_pos.ne_zero
+      (tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hP_pos hP_degree_pos
+        (by rw [hP_natDegree]; exact hq.add_even (by norm_num)))
 
 /-- In the left-successor degree case, the sorted-root count endpoint proves
 splitting whenever the left endpoint has at least two distinct root locations

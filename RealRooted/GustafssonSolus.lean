@@ -231,41 +231,16 @@ theorem gustafssonSolusHas2x2_of_noSwitch :
   let i₁' : Fin m := ⟨i₁.1, by simpa [gustafssonSolusMatrix] using i₁.2⟩
   let i₂' : Fin m := ⟨i₂.1, by simpa [gustafssonSolusMatrix] using i₂.2⟩
   have hi' : i₁' ≤ i₂' := by simpa [i₁', i₂'] using hi
-  let α₁ := GustafssonSolus.choiceMarker (dropPivot i₁')
-  let α₂ := GustafssonSolus.choiceMarker (dropPivot i₂')
-  have hα₁ : α₁ = 0 ∨ α₁ = 1 := by
-    cases h : dropPivot i₁' <;> simp [α₁, GustafssonSolus.choiceMarker, h]
-  have hα₂ : α₂ = 0 ∨ α₂ = 1 := by
-    cases h : dropPivot i₂' <;> simp [α₂, GustafssonSolus.choiceMarker, h]
-  have ht : (phi i₁').1 ≤ (phi i₂').1 := hphi hi'
-  have hcompat : (phi i₁').1 = (phi i₂').1 → α₁ = 0 → α₂ = 0 := by
-    intro hphiVal hα₁zero
-    have hphiEq : phi i₁' = phi i₂' := Fin.ext hphiVal
-    have hdrop₁ : dropPivot i₁' = true := by
-      cases h : dropPivot i₁' <;>
-        simp [α₁, GustafssonSolus.choiceMarker, h] at hα₁zero ⊢
-    have hdrop₂ : dropPivot i₂' = true := hdrop hi' hphiEq hdrop₁
-    simp [α₂, GustafssonSolus.choiceMarker, hdrop₂]
-  have hentry :=
-    GustafssonSolus.has2x2InterlacingProperty0_thresholdEntry hα₁ hα₂ ht hj hcompat
-  change Has2x2InterlacingProperty0
-    (((List.ofFn fun i : Fin m => List.ofFn fun j : Fin n =>
-      gustafssonSolusEntry (phi i) (dropPivot i) j).get
-        ⟨i₁.1, by simpa [gustafssonSolusMatrix] using i₁.2⟩).get
-        ⟨j₁.1, by simp⟩)
-    (((List.ofFn fun i : Fin m => List.ofFn fun j : Fin n =>
-      gustafssonSolusEntry (phi i) (dropPivot i) j).get
-        ⟨i₁.1, by simpa [gustafssonSolusMatrix] using i₁.2⟩).get
-        ⟨j₂.1, by simp⟩)
-    (((List.ofFn fun i : Fin m => List.ofFn fun j : Fin n =>
-      gustafssonSolusEntry (phi i) (dropPivot i) j).get
-        ⟨i₂.1, by simpa [gustafssonSolusMatrix] using i₂.2⟩).get
-        ⟨j₁.1, by simp⟩)
-    (((List.ofFn fun i : Fin m => List.ofFn fun j : Fin n =>
-      gustafssonSolusEntry (phi i) (dropPivot i) j).get
-        ⟨i₂.1, by simpa [gustafssonSolusMatrix] using i₂.2⟩).get
-        ⟨j₂.1, by simp⟩)
-  simpa [i₁', i₂', α₁, α₂, gustafssonSolusEntry_eq_thresholdEntry] using hentry
+  have hα (b : Bool) :
+      GustafssonSolus.choiceMarker b = 0 ∨ GustafssonSolus.choiceMarker b = 1 := by
+    cases b <;> simp
+  have hentry := GustafssonSolus.has2x2InterlacingProperty0_thresholdEntry
+    (hα (dropPivot i₁')) (hα (dropPivot i₂')) (hphi hi') hj fun hphiVal hα₁ => by
+    have := hdrop hi' (Fin.ext hphiVal) (by cases h : dropPivot i₁' <;> simp_all)
+    simp [this]
+  simp only [List.get_eq_getElem]
+  simpa [gustafssonSolusMatrix, gustafssonSolusRow, i₁', i₂',
+    gustafssonSolusEntry_eq_thresholdEntry] using hentry
 
 /-- Gustafsson--Solus Lemma 3.4 for the concrete row-threshold matrix. -/
 theorem isInterlacingSeq0Nonneg_gustafssonSolusAction :

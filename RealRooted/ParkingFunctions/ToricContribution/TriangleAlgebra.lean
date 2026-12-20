@@ -389,43 +389,24 @@ theorem exists_signedTriangleFamily_terminal_eq_C_mul_shiftedJacobi
           (m - 1) (m - 1) =
         C k * shiftedJacobi (m - 1) ((ε : ℝ) - 1 / 2) 1 := by
   obtain ⟨u, hu, hderivative⟩ :=
-    exists_iterate_derivative_jPolynomial_eq_C_mul_shiftedJacobi
-      m ε (m - 1) hm le_rfl
-  have hbase :
-      (derivative^[m - 1]) (jPolynomial m ε) = C u := by
-    simpa using hderivative
+    exists_iterate_derivative_jPolynomial_eq_C_mul_shiftedJacobi m ε (m - 1) hm le_rfl
   have htriangle :=
     triangleFamily_eq_C_mul_shiftedJacobi_of_iterate_derivative_eq_C
-      ((ε : ℝ) + 1 / 2) u (jPolynomial m ε) (m - 1) (m - 1)
-      le_rfl hbase
-  have htriangle' :
-      triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε)
-          (m - 1) (m - 1) =
-        C (((m - 1).factorial : ℝ) * u) *
-          shiftedJacobi (m - 1) ((ε : ℝ) - 1 / 2) 1 := by
-    have hα : (ε : ℝ) + 1 / 2 - 1 = (ε : ℝ) - 1 / 2 := by ring
-    have hβ : m - 1 + 1 - (m - 1) = 1 := by lia
-    simpa only [hα, hβ, Nat.cast_one] using htriangle
-  let k : ℝ := (-1 : ℝ) ^ (m - 1) * (((m - 1).factorial : ℝ) * u)
-  have heq :
-      signedTriangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε)
-          (m - 1) (m - 1) =
-        C k * shiftedJacobi (m - 1) ((ε : ℝ) - 1 / 2) 1 := by
-    rw [signedTriangleFamily, htriangle', ← mul_assoc, ← C_mul]
-  have hsigned :
-      0 < (signedTriangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε)
-        (m - 1) (m - 1)).eval 0 :=
-    signedTriangleFamily_diagonal_eval_zero_pos m ε (m - 1) hm le_rfl
-  have hJacobi :
-      0 < (shiftedJacobi (m - 1) ((ε : ℝ) - 1 / 2) 1).eval 0 := by
+      ((ε : ℝ) + 1 / 2) u (jPolynomial m ε) (m - 1) (m - 1) le_rfl (by simpa using hderivative)
+  have hα : (ε : ℝ) + 1 / 2 - 1 = (ε : ℝ) - 1 / 2 := by ring
+  have hβ : m - 1 + 1 - (m - 1) = 1 := by lia
+  simp only [hα, hβ, Nat.cast_one] at htriangle
+  have heq : signedTriangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (m - 1) (m - 1) =
+      C ((-1 : ℝ) ^ (m - 1) * (((m - 1).factorial : ℝ) * u)) *
+        shiftedJacobi (m - 1) ((ε : ℝ) - 1 / 2) 1 := by
+    rw [signedTriangleFamily, htriangle, ← mul_assoc, ← C_mul]
+  have hJacobi : 0 < (shiftedJacobi (m - 1) ((ε : ℝ) - 1 / 2) 1).eval 0 := by
     rw [shiftedJacobi_eval_zero]
-    apply Polynomial.ring_choose_pos
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
+    exact Polynomial.ring_choose_pos (by linarith [(Nat.cast_nonneg ε : (0 : ℝ) ≤ ε)])
   have heval := congrArg (Polynomial.eval 0) heq
   simp only [eval_mul, eval_C] at heval
-  refine ⟨k, ?_, heq⟩
-  nlinarith
+  refine ⟨_, ?_, heq⟩
+  nlinarith [signedTriangleFamily_diagonal_eval_zero_pos m ε (m - 1) hm le_rfl]
 
 /-- The differentiated hypergeometric equation for every row of derivatives
 of `J`. The identity remains valid after the derivative tower reaches zero. -/

@@ -129,35 +129,20 @@ theorem kernelRows_pf_and_interl_of_tendsto
     (∀ i, IsPFPolynomial (kernelRow G K i)) ∧
       ∀ i : Fin N, Interl (kernelRow G K i.castSucc)
         (kernelRow G K i.succ) := by
-  have hKlower : ∀ i j, i < j → K i j = 0 :=
-    fun i j hij => hKstrict i j (Fin.mk_le_mk.mpr hij.le)
-  have hGKdiag : ∀ i, (G * K) i i = 0 :=
-    fun i => Matrix.mul_apply_eq_zero_of_le_of_lower_strictLower G K hGlower
-      hKstrict (le_refl i.val)
-  have hregularized_eq : ∀ i, regularizedKernelRow G K i = kernelRow G K i :=
-    fun i => regularizedKernelRow_eq_kernelRow_of_diagonal_zero G K hGlower
-      hKlower hGKdiag i
-  constructor
-  · intro i
-    rw [← hregularized_eq i]
-    apply IsPFPolynomial.of_coeff_tendsto
-      (fun m => regularizedKernelRow_isPFPolynomial hg (hη m) hG (hH m)
-        hGlower (hHlower m) hGdiag (hHdiag m) i)
-    exact tendsto_coeff_regularizedKernelRow G hlim i
-  · intro i
-    rw [← hregularized_eq i.castSucc, ← hregularized_eq i.succ]
-    apply interl_of_pf_coeff_tendsto_of_natDegree_le
-      (fun m => regularizedKernelRow_isPFPolynomial hg (hη m) hG (hH m)
-        hGlower (hHlower m) hGdiag (hHdiag m) i.castSucc)
-      (fun m => regularizedKernelRow_isPFPolynomial hg (hη m) hG (hH m)
-        hGlower (hHlower m) hGdiag (hHdiag m) i.succ)
+  have hreg : ∀ i, regularizedKernelRow G K i = kernelRow G K i := fun i =>
+    regularizedKernelRow_eq_kernelRow_of_diagonal_zero G K hGlower
+      (fun i j hij => hKstrict i j (Fin.mk_le_mk.mpr hij.le))
+      (fun i => Matrix.mul_apply_eq_zero_of_le_of_lower_strictLower G K hGlower hKstrict le_rfl) i
+  have hpf := fun m i => regularizedKernelRow_isPFPolynomial hg (hη m) hG (hH m)
+    hGlower (hHlower m) hGdiag (hHdiag m) i
+  simp only [← hreg]
+  refine ⟨fun i => .of_coeff_tendsto (hpf · i) (tendsto_coeff_regularizedKernelRow G hlim i),
+    fun i => interl_of_pf_coeff_tendsto_of_natDegree_le (hpf · _) (hpf · _)
       (fun m => interl_regularizedKernelRow_succ hg (hη m) hG (hH m)
         hGlower (hHlower m) hGdiag (hHdiag m) i)
-      (fun m => (natDegree_regularizedKernelRow_le_row G (H m) hGlower
-        i.castSucc).trans (Nat.le_succ i.val))
-      (fun m => natDegree_regularizedKernelRow_le_row G (H m) hGlower i.succ)
-      (tendsto_coeff_regularizedKernelRow G hlim i.castSucc)
-      (tendsto_coeff_regularizedKernelRow G hlim i.succ)
+      (fun m => (natDegree_regularizedKernelRow_le_row G (H m) hGlower _).trans (Nat.le_succ _))
+      (fun m => natDegree_regularizedKernelRow_le_row G (H m) hGlower _)
+      (tendsto_coeff_regularizedKernelRow G hlim _) (tendsto_coeff_regularizedKernelRow G hlim _)⟩
 
 end
 

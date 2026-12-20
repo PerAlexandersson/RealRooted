@@ -130,46 +130,20 @@ theorem peakPolynomial_succ (n : ℕ) (hn : 1 ≤ n) :
     peakPolynomial (n + 1) =
       (C 2 * X + C (-2) * X ^ 2) * (peakPolynomial n).derivative +
         (C 2 + C ((n - 1 : ℕ) : ℝ) * X) * peakPolynomial n := by
-  classical
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro k
+  ext k
   cases k with
   | zero =>
-      have hcount : Equiv.Perm.peakNumber (n + 1) 0 =
-          2 * Equiv.Perm.peakNumber n 0 := by
-        obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
-        rw [Equiv.Perm.peakNumber_succ_zero,
-          Equiv.Perm.peakNumber_succ_zero, pow_succ]
-        ring
-      rw [peakPolynomial_coeff, hcount]
-      simp [peakPolynomial_coeff]
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+    simp [peakPolynomial_coeff, Equiv.Perm.peakNumber_succ_zero, pow_succ']
   | succ k =>
-      rw [peakPolynomial_coeff]
-      have hcoeff := Polynomial.coeff_quadratic_derivative_add_linear_mul_succ
-        (peakPolynomial n) (2 : ℝ) (-2) 2 (((n - 1 : ℕ) : ℝ)) k
-      simp only [coeff_add] at hcoeff ⊢
-      rw [hcoeff]
-      simp only [peakPolynomial_coeff]
-      rw [Equiv.Perm.peakNumber_succ_succ]
-      by_cases hk : 2 * k ≤ n - 1
-      · have hcast : ((n - 1 - 2 * k : ℕ) : ℝ) =
-            ((n - 1 : ℕ) : ℝ) - 2 * (k : ℝ) := by
-          rw [Nat.cast_sub hk]
-          push_cast
-          ring
-        push_cast
-        rw [hcast]
-        ring
-      · have hzero : Equiv.Perm.peakNumber n k = 0 :=
-          peakNumber_eq_zero_of_gt n k (by
-            apply (Nat.div_lt_iff_lt_mul (by decide : 0 < 2)).mpr
-            lia)
-        rw [hzero]
-        simp only [mul_zero, add_zero, Nat.cast_mul, Nat.cast_add,
-          Nat.cast_ofNat, neg_mul, CharP.cast_eq_zero, mul_eq_mul_right_iff,
-          Nat.cast_eq_zero]
-        left
-        ring
+    rw [coeff_quadratic_derivative_add_linear_mul_succ]
+    simp only [peakPolynomial_coeff, Equiv.Perm.peakNumber_succ_succ]
+    by_cases hk : 2 * k ≤ n - 1
+    · push_cast [Nat.cast_sub hk]
+      ring
+    · rw [peakNumber_eq_zero_of_gt n k (by lia)]
+      push_cast
+      ring
 
 /-- Consecutive actual peak enumerators have the weak interlacing relation
 provided by stability of the peak-value refinement. -/
