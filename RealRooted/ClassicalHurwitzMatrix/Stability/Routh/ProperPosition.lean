@@ -42,33 +42,16 @@ theorem isStrictlyHurwitzStable_oddEvenPolynomial_of_rightHalfPlaneStable
     (hno : ∀ r : ℝ, ¬ (p.IsRoot r ∧ q.IsRoot r)) :
     IsStrictlyHurwitzStable (oddEvenPolynomial p q) := by
   intro z hz
-  have hzNonpos : z.re ≤ 0 := by
-    by_contra hzle
-    exact hstable z (lt_of_not_ge hzle) hz
-  rcases lt_or_eq_of_le hzNonpos with hzNeg | hzZero
-  · exact hzNeg
-  · exfalso
-    have hzEq : z = Complex.I * (z.im : ℂ) := by
-      apply Complex.ext
-      · simp [hzZero]
-      · simp
-    have hsquare :
-        (Complex.I * (z.im : ℂ)) ^ 2 = ((-(z.im ^ 2) : ℝ) : ℂ) := by
-      rw [mul_pow, Complex.I_sq]
-      norm_num
-    rw [eval_complexify_oddEvenPolynomial, hzEq, hsquare,
-      eval_complexify_ofReal, eval_complexify_ofReal] at hz
-    have hzRe := congrArg Complex.re hz
-    have hzIm := congrArg Complex.im hz
-    norm_num [Complex.mul_re, Complex.mul_im] at hzRe hzIm
-    by_cases hy : z.im = 0
-    · apply hq0
-      simpa [hy, ← Polynomial.coeff_zero_eq_eval_zero] using hzRe
-    · apply hno (-(z.im ^ 2))
-      constructor
-      · rw [Polynomial.IsRoot.def]
-        exact hzIm.resolve_left hy
-      · rwa [Polynomial.IsRoot.def]
+  refine (not_lt.mp fun h => hstable z h hz).lt_of_ne fun hre => ?_
+  have hsq : z ^ 2 = ((-(z.im ^ 2) : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp [sq, hre]
+  rw [eval_complexify_oddEvenPolynomial, hsq, eval_complexify_ofReal,
+    eval_complexify_ofReal] at hz
+  have h1 : q.eval (-z.im ^ 2) = 0 := by simpa [hre] using congrArg Complex.re hz
+  have h2 : z.im = 0 ∨ p.eval (-z.im ^ 2) = 0 := by simpa [hre] using congrArg Complex.im hz
+  rcases h2 with h2 | h2
+  · exact hq0 (by simpa [h2, ← Polynomial.coeff_zero_eq_eval_zero] using h1)
+  · exact hno _ ⟨Polynomial.IsRoot.def.mpr h2, Polynomial.IsRoot.def.mpr h1⟩
 
 /-- In the positive-degree odd shape, the source parity Wronskian is strictly
 positive on the real line. -/

@@ -94,28 +94,13 @@ theorem isRoot_lt_of_second_order_ode {p a b : ℝ[X]} {lam L U r : ℝ}
       0 < 2 * a.eval U * p.derivative.eval U + b.eval U * p.eval U) :
     r < L := by
   by_contra hrL
-  have hLr : L ≤ r := le_of_not_gt hrL
-  let H : ℝ[X] := C 2 * a * p.derivative + b * p
-  have hHr : H.eval r < 0 := by
-    simp only [H, eval_add, eval_mul, eval_C]
-    rwa [Polynomial.IsRoot.def.mp hr, mul_zero, add_zero]
-  have hHU : 0 < H.eval U := by simpa only [H, eval_add, eval_mul, eval_C] using hU_sign
-  obtain ⟨s, hs, hHs⟩ := intermediate_value_Icc hrU H.continuous.continuousOn
-    ⟨hHr.le, hHU.le⟩
-  have hrs : r < s := by
-    refine lt_of_le_of_ne hs.1 ?_
-    intro hsr
-    subst s
-    linarith
-  have hps : p.eval s ≠ 0 := by
-    intro hps
-    have hsroot : p.IsRoot s := Polynomial.IsRoot.def.mpr hps
-    linarith [hrightmost s hsroot]
-  have hHne : H.eval s ≠ 0 := by
-    simpa only [H, eval_add, eval_mul, eval_C] using
-      second_order_ode_auxiliary_ne_zero hp hode
-        (hdisc s ⟨hLr.trans hs.1, hs.2⟩) hps
-  exact hHne hHs
+  have hc : Continuous fun x => 2 * a.eval x * p.derivative.eval x + b.eval x * p.eval x := by
+    fun_prop
+  obtain ⟨s, hs, hHs⟩ := intermediate_value_Ioc hrU hc.continuousOn
+    ⟨by rw [hr.eq_zero]; linarith, hU_sign.le⟩
+  exact second_order_ode_auxiliary_ne_zero hp hode
+    (hdisc s ⟨(not_lt.mp hrL).trans hs.1.le, hs.2⟩)
+    (fun h => (hrightmost s (Polynomial.IsRoot.def.mpr h)).not_gt hs.1) hHs
 
 /-- A positive-leading-coefficient version of
 `isRoot_lt_of_second_order_ode`.  Negativity of `a` at the rightmost root

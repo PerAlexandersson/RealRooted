@@ -351,29 +351,18 @@ theorem interlaces_quadratic_mul_X_sub_C_of_remainder_signs
       ((X - C L) * (C A * X ^ 2 + C B * X + C d)) := by
   obtain ⟨r₁, r₂, s₁, s₂, hLr₁, hr₁s₁, hs₁r₂, hr₂s₂, hfr₁, hfr₂,
       hgs₁, hgs₂⟩ := ordered_roots_of_quadratic_remainder_signs ha hA hu hN hfL hfL'
-  let f : ℝ[X] := C a * X ^ 2 + C b * X + C c
-  let g : ℝ[X] := C A * X ^ 2 + C B * X + C d
-  have hfdeg : f.natDegree = 2 := natDegree_quadratic ha.ne'
-  have hgdeg : g.natDegree = 2 := natDegree_quadratic hA.ne'
-  obtain ⟨hfs, hfroots⟩ := roots_eq_of_two_distinct_roots hfdeg
-    (hr₁s₁.trans hs₁r₂) hfr₁ hfr₂
-  obtain ⟨hgs, hgroots⟩ := roots_eq_of_two_distinct_roots hgdeg
-    (hs₁r₂.trans hr₂s₂) hgs₁ hgs₂
-  have hf0 : f ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hfdeg]; norm_num)
-  have hg0 : g ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hgdeg]; norm_num)
-  have hprod0 : (X - C L) * g ≠ 0 := mul_ne_zero (X_sub_C_ne_zero L) hg0
-  have hprods : ((X - C L) * g).Splits := (Splits.X_sub_C L).mul hgs
-  have hproddeg : ((X - C L) * g).natDegree = 3 := by
-    rw [natDegree_mul (X_sub_C_ne_zero L) hg0, hgdeg]
-    simp
-  have hprodroots : ((X - C L) * g).roots = (↑[L, s₁, s₂] : Multiset ℝ) := by
-    rw [roots_mul hprod0, roots_X_sub_C, hgroots]
-    simp
-  simpa [f, g] using Interlaces.of_quadratic_cubic_root_lists
-    (g := f) (f := (X - C L) * g) hprod0 hprods hf0 hfs hproddeg hfdeg hprodroots hfroots
-    (hLr₁.trans hr₁s₁).le (hs₁r₂.trans hr₂s₂).le
-    (hr₁s₁.trans hs₁r₂).le hLr₁.le
-    hr₁s₁.le hs₁r₂.le hr₂s₂.le
+  have hfdeg := natDegree_quadratic (b := b) (c := c) ha.ne'
+  have hgdeg := natDegree_quadratic (b := B) (c := d) hA.ne'
+  obtain ⟨hfs, hfroots⟩ := roots_eq_of_two_distinct_roots hfdeg (hr₁s₁.trans hs₁r₂) hfr₁ hfr₂
+  obtain ⟨hgs, hgroots⟩ := roots_eq_of_two_distinct_roots hgdeg (hs₁r₂.trans hr₂s₂) hgs₁ hgs₂
+  have hg0 := ne_zero_of_natDegree_gt (n := 0) (lt_of_lt_of_eq two_pos hgdeg.symm)
+  have hp0 := mul_ne_zero (X_sub_C_ne_zero L) hg0
+  refine Interlaces.of_quadratic_cubic_root_lists hp0 ((Splits.X_sub_C L).mul hgs)
+    (ne_zero_of_natDegree_gt (n := 0) (lt_of_lt_of_eq two_pos hfdeg.symm)) hfs
+    ?_ hfdeg ?_ hfroots (hLr₁.trans hr₁s₁).le (hs₁r₂.trans hr₂s₂).le (hr₁s₁.trans hs₁r₂).le
+    hLr₁.le hr₁s₁.le hs₁r₂.le hr₂s₂.le
+  · rw [natDegree_mul (X_sub_C_ne_zero L) hg0, hgdeg, natDegree_X_sub_C]
+  · simp [roots_mul hp0, hgroots]
 
 /-! ## The normalized one-parameter family -/
 

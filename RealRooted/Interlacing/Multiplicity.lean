@@ -72,33 +72,16 @@ theorem interlaces_dup_mem_left {ss rs : List ℝ} (hss : ss.Pairwise (· ≤ ·
   | nil => simp at hnd
   | cons s ss' ih =>
     match rs with
-    | [] => simp [ListInterlaces] at hint
-    | [r] => simp [ListInterlaces] at hint
+    | [] | [_] => simp [ListInterlaces] at hint
     | r₁ :: r₂ :: rest =>
-      obtain ⟨h₁, h₂, htail⟩ := hint
-      rw [List.pairwise_cons] at hss
-      obtain ⟨h_s_le, h_ss'⟩ := hss
+      obtain ⟨-, h₂, htail⟩ := hint
       by_cases h_s_mem : s ∈ ss'
-      · obtain ⟨s₀, ss₀, hss₀eq⟩ : ∃ s₀ ss₀, ss' = s₀ :: ss₀ := by
-          cases ss' with
-          | nil => simp at h_s_mem
-          | cons a t => simp
-        subst hss₀eq
-        have h_r₂_s₀ : r₂ ≤ s₀ := by
-          match rest with
-          | [] => simp [ListInterlaces] at htail
-          | r₃ :: rest' => exact htail.1
-        rw [List.pairwise_cons] at h_ss'
-        have h_s_s₀ : s = s₀ := by
-          rcases List.mem_cons.mp h_s_mem with rfl | h_mem
-          · rfl
-          · exact le_antisymm (h_s_le s₀ List.mem_cons_self) (h_ss'.1 s h_mem)
-        have h_s_r₂ : s = r₂ := le_antisymm h₂ (h_s_s₀ ▸ h_r₂_s₀)
-        simp_all
-      · have h_dup' : ¬ ss'.Nodup := fun hn ↦
-          hnd (List.nodup_cons.mpr ⟨h_s_mem, hn⟩)
-        obtain ⟨x, h_x_ss', h_x_rs⟩ := ih h_ss' htail h_dup'
-        exact ⟨x, List.mem_cons_of_mem s h_x_ss', List.mem_cons_of_mem r₁ h_x_rs⟩
+      · have h_eq : s = r₂ := le_antisymm h₂ (listInterlaces_all_ge ss' rest r₂ htail s h_s_mem)
+        subst h_eq
+        exact ⟨s, by simp, by simp⟩
+      · obtain ⟨x, hx, hxr⟩ := ih (List.pairwise_cons.mp hss).2 htail
+          fun hn => hnd (List.nodup_cons.mpr ⟨h_s_mem, hn⟩)
+        exact ⟨x, List.mem_cons_of_mem _ hx, List.mem_cons_of_mem _ hxr⟩
 
 theorem alternates_dup_mem_left {ss rs : List ℝ} (hss : ss.Pairwise (· ≤ ·))
     (halt : ListAlternates ss rs) (hnd : ¬ ss.Nodup) :
