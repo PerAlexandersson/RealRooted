@@ -49,35 +49,22 @@ private theorem unique_mul_of_radius_lt {f g : ℂ[X]} (hf : f ≠ 0) (hg : g �
   have hfg := mul_ne_zero hf hg
   have hr := rootRadius_mul hfg
   rw [max_eq_left h.le] at hr
+  have hgz : ∀ z, ‖z‖ = f.rootRadius → ¬g.IsRoot z := fun z hz hzg => by
+    have := norm_le_rootRadius ((mem_roots hg).2 hzg)
+    linarith
+  have hmem (z : ℂ) : z ∈ (f * g).roots ↔ z ∈ f.roots ∨ z ∈ g.roots := by
+    rw [roots_mul hfg, Multiset.mem_add]
   constructor
   · rintro ⟨z, hz, hm, hu⟩
-    have hzR := unique_norm_eq_radius hz hu
-    rw [hr] at hzR
-    have hzg : z ∉ g.roots := by
-      intro hz
-      have := norm_le_rootRadius hz
-      linarith
-    rw [roots_mul hfg, Multiset.mem_add] at hz
-    have hzf : z ∈ f.roots := hz.resolve_right hzg
-    refine ⟨z, hzf, ?_, fun w hw he => hu w ?_ he⟩
-    · rw [rootMultiplicity_mul hfg, rootMultiplicity_eq_zero
-        (fun hz => hzg ((mem_roots hg).mpr hz)), add_zero] at hm
-      exact hm
-    · rw [roots_mul hfg, Multiset.mem_add]
-      exact Or.inl hw
+    have hzR := (unique_norm_eq_radius hz hu).trans hr
+    refine ⟨z, ((hmem z).1 hz).resolve_right fun hzg => hgz z hzR ((mem_roots hg).1 hzg), ?_,
+      fun w hw he => hu w ((hmem w).2 (Or.inl hw)) he⟩
+    rwa [rootMultiplicity_mul hfg, rootMultiplicity_eq_zero (hgz z hzR), add_zero] at hm
   · rintro ⟨z, hz, hm, hu⟩
     have hzR := unique_norm_eq_radius hz hu
-    have hzg : ¬g.IsRoot z := by
-      intro hz
-      have := norm_le_rootRadius ((mem_roots hg).mpr hz)
-      linarith
-    refine ⟨z, ?_, ?_, ?_⟩
-    · rw [roots_mul hfg, Multiset.mem_add]
-      exact Or.inl hz
-    · rw [rootMultiplicity_mul hfg, hm, rootMultiplicity_eq_zero hzg, add_zero]
-    · intro w hw he
-      rw [roots_mul hfg, Multiset.mem_add] at hw
-      rcases hw with hw | hw
+    refine ⟨z, (hmem z).2 (Or.inl hz), ?_, fun w hw he => ?_⟩
+    · rw [rootMultiplicity_mul hfg, hm, rootMultiplicity_eq_zero (hgz z hzR), add_zero]
+    · rcases (hmem w).1 hw with hw | hw
       · exact hu w hw he
       · exact (norm_le_rootRadius hw).trans_lt (hzR ▸ h)
 

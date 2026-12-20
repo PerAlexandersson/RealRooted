@@ -133,43 +133,30 @@ private lemma exists_norm_exp_lt_one (M : Matrix m m ℝ) (c : ℝ) (hc : 0 < c)
     _ ≤ (1 - c * h) + c / 2 * h := add_le_add h1 h2
     _ < 1 := by nlinarith
 
-private lemma tendsto_exp_of_norm_exp_lt_one (M : Matrix m m ℝ) (h : ℝ)
+private theorem tendsto_exp_of_norm_exp_lt_one (M : Matrix m m ℝ) (h : ℝ)
     (hh : 0 < h)
     (hq : ‖NormedSpace.exp (h • M)‖ < 1) :
     Tendsto (fun t : ℝ => NormedSpace.exp (t • M)) atTop (𝓝 0) := by
   set q := ‖NormedSpace.exp (h • M)‖
-  have hcont : Continuous fun s : ℝ => NormedSpace.exp (s • M) :=
-    continuous_iff_continuousAt.2 fun s =>
-      (hasDerivAt_exp_smul_const (𝕂 := ℝ) M s).continuousAt
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0:ℝ)) (b := h)).exists_bound_of_continuousOn
-    hcont.continuousOn
-  have hk : Tendsto (fun t : ℝ => ⌊t / h⌋₊) atTop atTop :=
-    tendsto_nat_floor_atTop.comp (tendsto_id.atTop_div_const hh)
+    (NormedSpace.exp_continuous.comp (f := fun s : ℝ => s • M) (by fun_prop)).continuousOn
   have hlim : Tendsto (fun t : ℝ => C * q ^ ⌊t / h⌋₊) atTop (𝓝 0) := by
-    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) hq).comp hk).const_mul C
+    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) hq).comp
+      (tendsto_nat_floor_atTop.comp (tendsto_id.atTop_div_const hh))).const_mul C
   refine squeeze_zero_norm' ?_ hlim
   filter_upwards [eventually_ge_atTop h] with t ht
-  set k := ⌊t / h⌋₊ with hkdef
-  have hk1 : 1 ≤ k := by rw [hkdef, Nat.one_le_floor_iff, one_le_div hh]; exact ht
-  set s := t - k * h with hs
-  have hk_le : (k : ℝ) * h ≤ t := by
-    have := Nat.floor_le (div_nonneg (hh.le.trans ht) hh.le)
-    rw [← hkdef, le_div_iff₀ hh] at this; exact this
-  have hlt : t < (k + 1) * h := by
-    have := Nat.lt_floor_add_one (t / h)
-    rw [← hkdef, div_lt_iff₀ hh] at this; exact this
-  have hs0 : s ∈ Set.Icc 0 h := ⟨by linarith, by nlinarith⟩
-  have hdecomp : t • M = k • (h • M) + s • M := by
-    rw [hs, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, ← add_smul]; ring_nf
-  have hcomm : Commute (k • (h • M)) (s • M) :=
-    (((Commute.refl M).smul_left h).smul_right s).smul_left k
+  have hk1 := (Nat.one_le_floor_iff _).2 ((one_le_div hh).2 ht)
+  have hk_le := (le_div_iff₀ hh).1 (Nat.floor_le (div_nonneg (hh.le.trans ht) hh.le))
+  have hlt := (div_lt_iff₀ hh).1 (Nat.lt_floor_add_one (t / h))
+  set k := ⌊t / h⌋₊
+  have hdecomp : t • M = k • (h • M) + (t - k * h) • M := by
+    rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul, ← add_smul]; ring_nf
+  have hcomm : Commute (k • (h • M)) ((t - k * h) • M) :=
+    (((Commute.refl M).smul_left h).smul_right _).smul_left k
   rw [hdecomp, Matrix.exp_add_of_commute _ _ hcomm, Matrix.exp_nsmul]
-  calc ‖NormedSpace.exp (h • M) ^ k * NormedSpace.exp (s • M)‖
-      ≤ ‖NormedSpace.exp (h • M) ^ k‖ * ‖NormedSpace.exp (s • M)‖ := norm_mul_le _ _
-    _ ≤ q ^ k * C := by
-        apply mul_le_mul (norm_pow_le' _ (by lia)) (hC s hs0) (norm_nonneg _)
-          (pow_nonneg (norm_nonneg _) _)
-    _ = C * q ^ k := mul_comm _ _
+  exact (norm_mul_le _ _).trans ((mul_le_mul (norm_pow_le' _ (by lia))
+    (hC _ ⟨by linarith, by nlinarith⟩) (norm_nonneg _) (pow_nonneg (norm_nonneg _) _)).trans_eq
+    (mul_comm _ _))
 
 end General
 

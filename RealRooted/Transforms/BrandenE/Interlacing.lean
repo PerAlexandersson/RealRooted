@@ -366,35 +366,16 @@ private theorem strictInterl_brandenE_of_bounded_rootMove_chain
     (hij : i ≤ j) (hj : j ≤ ms.length - 1) :
     StrictInterl (brandenE (rootPolynomial (ms.getD i 0)))
       (brandenE (rootPolynomial (ms.getD j 0))) := by
-  let P : Multiset ℝ → ℝ[X] := fun s ↦ brandenE (rootPolynomial s)
-  let F : ℕ → ℝ[X] := fun k ↦ P (ms.getD k 0)
-  have hcons : ∀ k, 0 ≤ k → k < ms.length - 1 →
-      StrictInterl (F k) (F (k + 1)) := by
-    intro k hk0 hk
-    have hk' : k + 1 < ms.length := by lia
-    have hmove := List.isChain_iff_getElem.mp hms_chain k hk'
-    rw [← List.getD_eq_getElem ms 0 (by lia),
-      ← List.getD_eq_getElem ms 0 hk'] at hmove
+  refine strictInterl_chain_of_consecutive_of_endpoint
+    (fun k ↦ brandenE (rootPolynomial (ms.getD k 0))) 0 (ms.length - 1)
+    (fun k _ hk => ?_) ?_ i j (Nat.zero_le i) hij hj
+  · have hmove := List.isChain_iff_getElem.mp hms_chain k (by lia)
+    rw [← List.getD_eq_getElem ms 0 (by lia), ← List.getD_eq_getElem ms 0 (by lia)] at hmove
     exact hmove.strictInterl_brandenE
-  have hlo_poly : rootPolynomial (List.replicate n (-1 : ℝ) : Multiset ℝ) =
-      (X + 1) ^ n := by
-    simp [rootPolynomial_coe, sub_eq_add_neg]
-  have hhi_poly : rootPolynomial (List.replicate n (0 : ℝ) : Multiset ℝ) = X ^ n := by
-    simp [rootPolynomial_coe]
-  have hext : StrictInterl (F 0) (F (ms.length - 1)) := by
-    have hfirst := List.getD_zero_eq_of_head?_eq_some
-      (d := (0 : Multiset ℝ)) hms_head
-    have hlast := List.getD_last_eq_of_getLast?_eq_some
-      (d := (0 : Multiset ℝ)) hms_last
-    change StrictInterl (P (ms.getD 0 0)) (P (ms.getD (ms.length - 1) 0))
-    rw [hfirst, hlast]
-    change StrictInterl (brandenE (rootPolynomial (List.replicate n (-1 : ℝ) : Multiset ℝ)))
-      (brandenE (rootPolynomial (List.replicate n (0 : ℝ) : Multiset ℝ)))
-    rw [hlo_poly, hhi_poly]
-    simpa [brandenBasisImage, brandenBinomialBasis] using
+  · rw [List.getD_zero_eq_of_head?_eq_some (d := (0 : Multiset ℝ)) hms_head,
+      List.getD_last_eq_of_getLast?_eq_some (d := (0 : Multiset ℝ)) hms_last]
+    simpa [rootPolynomial_coe, sub_eq_add_neg, brandenBasisImage, brandenBinomialBasis] using
       brandenBasisImage_endpoint_strictInterl n hn
-  exact strictInterl_chain_of_consecutive_of_endpoint
-    F 0 (ms.length - 1) hcons hext i j (Nat.zero_le i) hij hj
 
 /-- Brändén's Theorem 4.6 in `brandenE` coordinates: coordinatewise
 increasing roots in `[-1, 0]` give oriented weak interlacing of the images. -/

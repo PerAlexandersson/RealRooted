@@ -67,39 +67,13 @@ theorem smirnovDescentRefined_succ (m r : ℕ) (i : Fin m) :
     smirnovDescentRefined m (r + 1) i =
       ∑ j : Fin m,
         gustafssonSolusEntry i true j * smirnovDescentRefined m r j := by
-  rw [smirnovDescentRefined, weightedSmirnovEnding_succ]
-  rw [show (∑ j : Fin m,
-      if j = i.rev then 0 else
-        C (1 : ℝ) * (if i.rev < j then X else 1) *
-          weightedSmirnovEnding (fun _ : Fin m => (1 : ℝ)) r j) =
-      ∑ j : Fin m,
-        if j.rev = i.rev then 0 else
-          C (1 : ℝ) * (if i.rev < j.rev then X else 1) *
-            weightedSmirnovEnding
-              (fun _ : Fin m => (1 : ℝ)) r j.rev by
-    exact (Fintype.sum_equiv Fin.revPerm
-      (fun j : Fin m =>
-        if j.rev = i.rev then 0 else
-          C (1 : ℝ) * (if i.rev < j.rev then X else 1) *
-            weightedSmirnovEnding
-              (fun _ : Fin m => (1 : ℝ)) r j.rev)
-      (fun j : Fin m =>
-        if j = i.rev then 0 else
-          C (1 : ℝ) * (if i.rev < j then X else 1) *
-            weightedSmirnovEnding
-              (fun _ : Fin m => (1 : ℝ)) r j)
-      (fun _ => rfl)).symm]
-  apply Fintype.sum_congr
-  intro j
-  simp only [Fin.rev_inj, Fin.rev_lt_rev,
-    smirnovDescentRefined]
-  by_cases hji : j = i
-  · subst j
-    simp [gustafssonSolusEntry]
-  · by_cases hjiLt : j < i
-    · simp [gustafssonSolusEntry, hji, hjiLt]
-    · have hij : i < j := lt_of_le_of_ne (not_lt.mp hjiLt) (Ne.symm hji)
-      simp [gustafssonSolusEntry, hji, hjiLt]
+  rw [smirnovDescentRefined, weightedSmirnovEnding_succ, ← Equiv.sum_comp Fin.revPerm]
+  refine Fintype.sum_congr _ _ fun j => ?_
+  simp only [Fin.revPerm_apply, Fin.rev_inj, Fin.rev_lt_rev, smirnovDescentRefined]
+  rcases lt_trichotomy j i with hji | rfl | hij
+  · simp [gustafssonSolusEntry, hji, hji.ne]
+  · simp [gustafssonSolusEntry]
+  · simp [gustafssonSolusEntry, hij.ne', hij.not_gt]
 
 /-- The reversed literal refinement as a finite list. -/
 def smirnovDescentRefinedList (m r : ℕ) : List ℝ[X] :=

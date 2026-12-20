@@ -130,41 +130,29 @@ private theorem cos_mem {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) Real.pi) :
 roots, and have every root in `(-1,1)`. No Chebyshev root theorem is used. -/
 theorem splits_nodup (n : ℕ) :
     (row n).Splits ∧ (row n).roots.Nodup ∧ ∀ z ∈ (row n).roots, z ∈ Ioo (-1 : ℝ) 1 := by
-  let ε : ℝ := Real.pi / (4 * ((n : ℝ) + 1))
-  have hε : 0 < ε := by dsimp [ε]; positivity
-  have heq : ((n : ℝ) + 1) * ε = Real.pi / 4 := by
-    dsimp [ε]
-    field_simp
+  obtain ⟨ε, hε, heq⟩ : ∃ ε : ℝ, 0 < ε ∧ ((n : ℝ) + 1) * ε = Real.pi / 4 :=
+    ⟨Real.pi / (4 * ((n : ℝ) + 1)), by positivity, by field_simp⟩
   have hεlt : ε < Real.pi / 2 := by
-    have := mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hε.le
-    nlinarith [Real.pi_pos]
-  have hθa : Real.pi - ε ∈ Ioo (0 : ℝ) Real.pi := by constructor <;> linarith
-  have hθb : ε ∈ Ioo (0 : ℝ) Real.pi := by constructor <;> linarith
+    nlinarith [Real.pi_pos, mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hε.le]
+  have hθb : ε ∈ Ioo (0 : ℝ) Real.pi := ⟨hε, by linarith [Real.pi_pos]⟩
+  have hθa : Real.pi - ε ∈ Ioo (0 : ℝ) Real.pi := ⟨by linarith [hθb.2], by linarith⟩
   let φ : ℝ → ℝ := fun t ↦ ((n : ℝ) + 1) * Real.arccos t - Real.pi / 2
-  have hφ : ContinuousOn φ (Ioo (-1 : ℝ) 1) := by dsimp [φ]; fun_prop
   have hp : ∀ t ∈ Ioo (-1 : ℝ) 1,
       (expansion.amplitude t * expansion.lam t ^ n).re =
         (‖expansion.amplitude t‖ * ‖expansion.lam t‖ ^ n) * Real.cos (φ t) := by
     intro t ht
-    change (amplitude t * lam t ^ n).re =
-      (‖amplitude t‖ * ‖lam t‖ ^ n) * Real.cos (φ t)
-    rw [norm_amplitude ht, norm_lam, one_pow, mul_one]
-    exact term_re n t
-  have hab : Real.cos (Real.pi - ε) < Real.cos ε :=
-    Real.cos_lt_cos_of_nonneg_of_le_pi hε.le hθa.2.le (by linarith)
-  have hlo : φ (Real.cos ε) < (0 : ℝ) * Real.pi := by
-    dsimp [φ]
-    rw [Real.arccos_cos hθb.1.le hθb.2.le]
-    nlinarith [Real.pi_pos]
-  have hhi : ((0 : ℝ) + n) * Real.pi < φ (Real.cos (Real.pi - ε)) := by
-    dsimp [φ]
-    rw [Real.arccos_cos hθa.1.le hθa.2.le]
-    nlinarith [Real.pi_pos]
-  have hdegree : (row n).natDegree ≤ n := (Polynomial.Chebyshev.natDegree_U_natCast (R := ℝ) n).le
+    change (amplitude t * lam t ^ n).re = (‖amplitude t‖ * ‖lam t‖ ^ n) * Real.cos (φ t)
+    simpa only [norm_amplitude ht, norm_lam, one_pow, mul_one] using term_re n t
   exact (expansion.splits_nodup (L := 0) (K := n) (N := 0) inferInstance
-    (Nat.zero_le n) dom (Nat.zero_le n) hφ hp (cos_mem hθa) (cos_mem hθb)
-    hab (by simpa only [Int.cast_zero] using hlo)
-    (by simpa only [Int.cast_zero] using hhi) hdegree).2
+    (Nat.zero_le n) dom (Nat.zero_le n) (by dsimp [φ]; fun_prop) hp (cos_mem hθa) (cos_mem hθb)
+    (Real.cos_lt_cos_of_nonneg_of_le_pi hε.le hθa.2.le (by linarith))
+    (by
+      simp only [Int.cast_zero, φ, Real.arccos_cos hθb.1.le hθb.2.le]
+      nlinarith [Real.pi_pos])
+    (by
+      simp only [Int.cast_zero, φ, Real.arccos_cos hθa.1.le hθa.2.le]
+      nlinarith [Real.pi_pos])
+    (Polynomial.Chebyshev.natDegree_U_natCast (R := ℝ) n).le).2
 
 /-- The rows agree with the coefficients of the inverse dominant quadratic. -/
 theorem eval_eq_coeff_quadraticInverse (n : ℕ) (t : ℝ) :

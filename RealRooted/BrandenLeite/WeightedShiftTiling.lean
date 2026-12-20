@@ -147,32 +147,20 @@ theorem weightedShiftTilingRow_eq_global
   let G := weightedGreenKernel b N
   let K := markedShiftKernel as N r
   have hG : ∀ i j, i < j → G i j = 0 :=
-    fun _ _ hac => weightedGreenKernel_apply_eq_zero_of_lt b N
-      (Fin.mk_lt_mk.mp hac)
-  have hK : ∀ i j, i < j → K i j = 0 :=
-    fun _ _ hac => markedShiftKernel_apply_eq_zero_of_le as N hr
-      (Fin.mk_le_mk.mpr hac.le)
-  have hKstrict : ∀ i j, i.val ≤ j.val → K i j = 0 :=
-    fun a c => markedShiftKernel_apply_eq_zero_of_le as N hr
-  have hGKlower : ∀ i j, i < j → (G * K) i j = 0 :=
-    fun _ _ hac => Matrix.mul_apply_eq_zero_of_lt_of_upper_zero G K hG hK hac
-  have hGKdiag : ∀ i, (G * K) i i = 0 :=
-    fun a => Matrix.mul_apply_eq_zero_of_le_of_lower_strictLower G K hG
-      hKstrict (le_refl a.val)
-  have hreg (j : Fin (N + 1)) :
-      regularizedKernelRow G K j = kernelRow G K j :=
-    regularizedKernelRow_eq_kernelRow_of_diagonal_zero G K hG hK hGKdiag j
+    fun _ _ h => weightedGreenKernel_apply_eq_zero_of_lt b N h
+  have hKs : ∀ i j : Fin (N + 1), i.val ≤ j.val → K i j = 0 :=
+    fun _ _ => markedShiftKernel_apply_eq_zero_of_le as N hr
+  have hK : ∀ i j, i < j → K i j = 0 := fun _ _ h => hKs _ _ h.le
+  have hd : ∀ i, (G * K) i i = 0 :=
+    fun _ => Matrix.mul_apply_eq_zero_of_le_of_lower_strictLower G K hG hKs le_rfl
+  have hreg (j : Fin (N + 1)) : regularizedKernelRow G K j = kernelRow G K j :=
+    regularizedKernelRow_eq_kernelRow_of_diagonal_zero G K hG hK hd j
   change kernelRow G K i = _
-  calc
-    kernelRow G K i = regularizedKernelRow G K i := (hreg i).symm
-    _ = C (G i 0) + X * ∑ j : Fin (N + 1),
-        C (Matrix.strictLowerPart (G * K) i j) *
-          regularizedKernelRow G K j := regularizedKernelRow_eq G K i
-    _ = C (G i 0) + X * ∑ j : Fin (N + 1),
-        C ((G * K) i j) * kernelRow G K j := by
-      rw [Matrix.strictLowerPart_eq_self_of_lower_diagonal_zero
-        (G * K) hGKlower hGKdiag]
-      simp_rw [hreg]
+  rw [← hreg i, regularizedKernelRow_eq G K i,
+    Matrix.strictLowerPart_eq_self_of_lower_diagonal_zero (G * K)
+      (fun _ _ h => Matrix.mul_apply_eq_zero_of_lt_of_upper_zero G K hG hK h) hd]
+  simp_rw [hreg]
+  rfl
 
 /-- Resolving the Green-kernel row equation gives the finite nonstationary
 vector recurrence. -/

@@ -100,34 +100,22 @@ theorem sum_choose_X_pow_eq {N L d : ℕ} (hL : 1 ≤ L) (hdN : d ≤ N) :
   ext s
   simp only [finsetSum_coeff, coeff_C_mul, coeff_X_pow, coeff_X_pow_mul', mul_ite, mul_one,
     mul_zero]
-  have hc : ∀ m k : ℕ, ((1 + X : ℝ[X]) ^ m).coeff k = (m.choose k : ℝ) := by
-    intro m k
+  have hc : ∀ m k : ℕ, ((1 + X : ℝ[X]) ^ m).coeff k = (m.choose k : ℝ) := fun m k => by
     rw [add_comm, coeff_X_add_one_pow]
   simp only [hc]
   rw [sum_ite_eq (range (d + 1)) s]
   by_cases hsd : s ≤ d
-  · have hs : s ∈ range (d + 1) := by simpa [Nat.lt_succ_iff] using hsd
+  · have hs : s ∈ range (d + 1) := mem_range.2 (by lia)
+    rw [← sum_filter, show (range (d + 1)).filter (· ≤ s) = range (s + 1) by
+      ext; simp only [mem_filter, mem_range]; lia]
     simp only [hs, ↓reduceIte]
-    have h := sum_choose_mul_choose_mul_choose hL hsd hdN
-    have hsub : range (s + 1) ⊆ range (d + 1) := range_subset_range.mpr (by lia)
-    rw [← sum_subset hsub (fun p _ hp => by
-      have : ¬ p ≤ s := by simpa [Nat.lt_succ_iff] using hp
-      simp [this])]
-    have := congrArg (fun n : ℕ => (n : ℝ)) h
-    push_cast at this ⊢
-    rw [← this]
-    refine sum_congr rfl fun p hp => ?_
-    have hp' : p ≤ s := by simpa [Nat.lt_succ_iff] using hp
-    simp only [hp', ↓reduceIte]
-  · have hs : s ∉ range (d + 1) := by simpa [Nat.lt_succ_iff] using hsd
+    exact_mod_cast (sum_choose_mul_choose_mul_choose hL hsd hdN).symm
+  · have hs : s ∉ range (d + 1) := fun h => hsd (by simpa [Nat.lt_succ_iff] using h)
     simp only [hs, ↓reduceIte]
-    symm
-    refine sum_eq_zero fun p hp => ?_
-    have hp' : p ≤ d := by simpa [Nat.lt_succ_iff] using hp
-    have hps : p ≤ s := by lia
-    simp only [hps, ↓reduceIte]
-    rw [Nat.choose_eq_zero_of_lt (n := d - p) (k := s - p) (by lia)]
-    simp
+    refine (sum_eq_zero fun p hp => ?_).symm
+    have hp' := mem_range.1 hp
+    simp only [show p ≤ s by lia, ↓reduceIte,
+      Nat.choose_eq_zero_of_lt (show d - p < s - p by lia), Nat.cast_zero, mul_zero]
 
 
 /-! ## The weights and the two families -/
