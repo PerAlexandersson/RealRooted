@@ -98,39 +98,24 @@ theorem secondOrder_middle_scalar_lower_bound
     (hHlow : -(f * v ^ 2 / j) ≤ H)
     (hHhigh : H ≤ f * v ^ 2 / j) :
     j * H / v + f * v ≤ H * s / v + f * v / s * q := by
-  have hv0 : v ≠ 0 := hv.ne'
-  have hj0 : j ≠ 0 := hj.ne'
-  have hs0 : s ≠ 0 := hs.ne'
-  by_cases hsj : s ≤ j
-  · have hmul : H * (s - j) / v ≥
-        (f * v ^ 2 / j) * (s - j) / v := by
-      exact div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonpos_right hHhigh (sub_nonpos.mpr hsj)) hv.le
-    have hqdiv : j / s ≤ q / s := div_le_div_of_nonneg_right hqj hs.le
-    have hamgm : 2 ≤ s / j + j / s := by
-      have hsq : 0 ≤ (s - j) ^ 2 := sq_nonneg (s - j)
-      field_simp
-      nlinarith
-    field_simp at hmul hqdiv ⊢
-    have hmul' := mul_le_mul_of_nonneg_left hmul hs.le
-    have hq' := mul_le_mul_of_nonneg_left hqdiv hj.le
-    have hfvsq : 0 ≤ f * v ^ 2 := mul_nonneg hf (sq_nonneg v)
-    have hq'' := mul_le_mul_of_nonneg_left hq' hfvsq
-    have hsq : 0 ≤ (s - j) ^ 2 := sq_nonneg (s - j)
-    nlinarith
-  · have hjs : j ≤ s := le_of_not_ge hsj
-    have hmul : -(f * v ^ 2 / j) * (s - j) / v ≤
-        H * (s - j) / v := by
-      exact div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_right hHlow (sub_nonneg.mpr hjs)) hv.le
-    have hqdiv : s / j ≤ q / s := by
-      apply (div_le_div_iff₀ hj hs).2
-      nlinarith
-    field_simp at hmul hqdiv ⊢
-    have hmul' := mul_le_mul_of_nonneg_left hmul hs.le
-    have hfvsq : 0 ≤ f * v ^ 2 := mul_nonneg hf (sq_nonneg v)
-    have hq' := mul_le_mul_of_nonneg_left hqdiv hfvsq
-    nlinarith
+  have hX : 0 ≤ f * v ^ 2 := by positivity
+  have h1 : H * j ≤ f * v ^ 2 := (le_div_iff₀ hj).1 hHhigh
+  have h2 : -(f * v ^ 2) ≤ H * j := by
+    rw [← neg_div, div_le_iff₀ hj] at hHlow
+    exact hHlow
+  have key : H * j * s * (j - s) ≤ f * v ^ 2 * (j * q - j * s) := by
+    rcases le_total s j with h | h
+    · nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 h1) hs.le) (sub_nonneg.2 h),
+        mul_nonneg hX (add_nonneg (sq_nonneg (j - s)) (mul_nonneg hj.le (sub_nonneg.2 hqj)))]
+    · nlinarith [mul_nonneg (mul_nonneg (neg_le_iff_add_nonneg.1 h2) hs.le) (sub_nonneg.2 h),
+        mul_nonneg hX (sub_nonneg.2 hqs)]
+  rw [← sub_nonneg]
+  have : H * s / v + f * v / s * q - (j * H / v + f * v) =
+      (f * v ^ 2 * (j * q - j * s) - H * j * s * (j - s)) / (v * s * j) := by
+    field_simp
+    ring
+  rw [this]
+  exact div_nonneg (by linarith) (by positivity)
 
 /-- In the lower scalar regime, the square-sum bound cancels the adverse
 linear term exactly. -/

@@ -112,40 +112,20 @@ theorem signedMultiaffineReciprocal_esymm
       MvPolynomial.C ((-1 : R) ^ k) *
         MvPolynomial.esymm (Fin N) R (N - k) := by
   classical
-  calc
-    signedMultiaffineReciprocal (MvPolynomial.esymm (Fin N) R k) =
-        ∑ t ∈ Finset.powersetCard k Finset.univ,
-          MvPolynomial.monomial
-            (∑ i ∈ tᶜ, Finsupp.single i 1) ((-1 : R) ^ k) := by
-      rw [MvPolynomial.esymm_eq_sum_monomial,
-        signedMultiaffineReciprocal_sum]
-      apply Finset.sum_congr rfl
-      intro t ht
-      rw [signedMultiaffineReciprocal_monomial,
-        complementExponent_sum_single_one, sum_sum_single_one]
-      rw [(Finset.mem_powersetCard.mp ht).2]
-      simp
-    _ = ∑ u ∈ Finset.powersetCard (N - k) Finset.univ,
-          MvPolynomial.monomial
-            (∑ i ∈ u, Finsupp.single i 1) ((-1 : R) ^ k) := by
-      refine Finset.sum_bij (fun t _ => tᶜ) ?_ ?_ ?_ ?_
-      · intro t ht
-        rcases Finset.mem_powersetCard.mp ht with ⟨htsub, htcard⟩
-        exact Finset.mem_powersetCard.mpr
-          ⟨by simp, by simp [Finset.card_compl, htcard]⟩
-      · exact fun t₁ ht₁ t₂ ht₂ hcompl => compl_injective hcompl
-      · intro u hu
-        refine ⟨uᶜ, ?_, by simp⟩
-        rcases Finset.mem_powersetCard.mp hu with ⟨husub, hucard⟩
-        exact Finset.mem_powersetCard.mpr
-          ⟨by simp, by simp [Finset.card_compl, hucard,
-            Nat.sub_sub_self hk]⟩
-      · intro t ht
-        simp
-    _ = MvPolynomial.C ((-1 : R) ^ k) *
-          MvPolynomial.esymm (Fin N) R (N - k) := by
-      rw [MvPolynomial.esymm_eq_sum_monomial, Finset.mul_sum]
-      simp only [MvPolynomial.C_mul_monomial, mul_one]
+  rw [MvPolynomial.esymm_eq_sum_monomial, signedMultiaffineReciprocal_sum,
+    MvPolynomial.esymm_eq_sum_monomial, Finset.mul_sum]
+  simp only [MvPolynomial.C_mul_monomial, mul_one]
+  refine Finset.sum_nbij' (·ᶜ) (·ᶜ) ?_ ?_ ?_ ?_ ?_
+  · intro t ht
+    simp_all [Finset.mem_powersetCard, Finset.card_compl]
+  · intro u hu
+    simp_all [Finset.mem_powersetCard, Finset.card_compl, Nat.sub_sub_self hk]
+  · simp
+  · simp
+  · intro t ht
+    rw [signedMultiaffineReciprocal_monomial, complementExponent_sum_single_one,
+      sum_sum_single_one, (Finset.mem_powersetCard.mp ht).2]
+    simp
 
 /-- The signed reciprocal transform is multiaffine. -/
 theorem isMultiaffine_signedMultiaffineReciprocal

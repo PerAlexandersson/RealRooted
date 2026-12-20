@@ -73,30 +73,16 @@ theorem splits_deformedRow (q : ℝ) (b : ℕ → ℝ) (d : ℕ) (hq : 2 ≤ q)
     exact mul_pos (hpos k hk) (pow_pos hqpos _)
   · intro k hk0 hkd
     rw [hd] at hkd
-    rw [coeff_deformedRow, ite_eq_left (by lia),
-      coeff_deformedRow, ite_eq_left (by lia),
-      coeff_deformedRow, ite_eq_left (by lia)]
-    have hprevious := hpos (k - 1) (by lia)
-    have hnext := hpos (k + 1) (by lia)
-    have hfour : (4 : ℝ) ≤ q ^ 2 := by nlinarith
-    have hpower := power_identity q d k hk0 hkd
-    calc
-      4 * (b (k - 1) * q ^ ((k - 1) * (d - (k - 1)))) *
-          (b (k + 1) * q ^ ((k + 1) * (d - (k + 1)))) ≤
-        q ^ 2 * (b (k - 1) * q ^ ((k - 1) * (d - (k - 1)))) *
-          (b (k + 1) * q ^ ((k + 1) * (d - (k + 1)))) :=
-        mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right hfour (mul_nonneg hprevious.le (pow_nonneg hqpos.le _)))
-          (mul_nonneg hnext.le (pow_nonneg hqpos.le _))
-      _ = (b (k - 1) * b (k + 1)) * (q ^ (k * (d - k))) ^ 2 := by
-        rw [show q ^ 2 * (b (k - 1) * q ^ ((k - 1) * (d - (k - 1)))) *
-            (b (k + 1) * q ^ ((k + 1) * (d - (k + 1)))) =
-          (b (k - 1) * b (k + 1)) *
-            (q ^ 2 * q ^ ((k - 1) * (d - (k - 1))) *
-              q ^ ((k + 1) * (d - (k + 1)))) by ring, hpower]
-      _ < (b k) ^ 2 * (q ^ (k * (d - k))) ^ 2 :=
-        mul_lt_mul_of_pos_right (hstrict k hk0 hkd) (sq_pos_of_pos (pow_pos hqpos _))
-      _ = (b k * q ^ (k * (d - k))) ^ 2 := by ring
+    rw [coeff_deformedRow, coeff_deformedRow, coeff_deformedRow, ite_eq_left (by lia),
+      ite_eq_left (by lia), ite_eq_left (by lia)]
+    have hpr := mul_pos (hpos (k - 1) (by lia)) (hpos (k + 1) (by lia))
+    have hXY : 0 < q ^ ((k - 1) * (d - (k - 1))) * q ^ ((k + 1) * (d - (k + 1))) := by
+      positivity
+    have h1 := mul_pos (mul_pos (sub_pos.2 (hstrict k hk0 hkd)) hXY) (pow_pos hqpos 2)
+    have h2 := mul_nonneg (mul_nonneg (sub_nonneg.2 (by nlinarith : (4 : ℝ) ≤ q ^ 2)) hpr.le)
+      hXY.le
+    rw [mul_pow, ← power_identity q d k hk0 hkd]
+    linarith
 
 /-- Binomial coefficients are strictly log-concave inside each row. -/
 theorem choose_pred_mul_choose_succ_lt_sq (m k : ℕ)

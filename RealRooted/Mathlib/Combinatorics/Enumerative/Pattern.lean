@@ -229,40 +229,25 @@ private theorem sameOrderType_sublist_transport [LT α] [LT β]
     ∃ t : List α, t <+ l ∧ t.SameOrderType s := by
   have hlen := sameOrderType_length h
   obtain ⟨e, he⟩ := List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp hs
+  simp only [List.get_eq_getElem] at he
   let e' : Fin s.length ↪o Fin l.length :=
     e.trans (Fin.castOrderIso hlen.symm).toOrderEmbedding
-  let t : List α := List.ofFn (fun i => l.get (e' i))
-  have htlen : t.length = s.length := by simp [t]
-  let e'' : Fin t.length ↪o Fin l.length :=
-    (Fin.castOrderIso htlen).toOrderEmbedding.trans e'
   have hrel : ∀ i j : Fin l.length,
       l.get i < l.get j ↔ m.get (Fin.cast hlen i) < m.get (Fin.cast hlen j) := by
     unfold SameOrderType sameOrderTypeBool at h
     simp only [dite_eq_left hlen] at h
     exact of_decide_eq_true h
-  refine ⟨t, ?_, ?_⟩
-  · apply List.sublist_iff_exists_fin_orderEmbedding_get_eq.mpr
-    refine ⟨e'', ?_⟩
-    intro i
-    simp only [t, List.get_ofFn]
+  refine ⟨List.ofFn (fun i => l.get (e' i)), ?_, ?_⟩
+  · refine List.sublist_iff_exists_fin_orderEmbedding_get_eq.mpr
+      ⟨(Fin.castOrderIso (by simp)).toOrderEmbedding.trans e', fun i => ?_⟩
+    simp only [List.get_ofFn]
     rfl
   · unfold SameOrderType sameOrderTypeBool
-    simp only [dite_eq_left htlen]
+    simp only [List.length_ofFn, dite_true]
     apply decide_eq_true
     intro i j
-    let hi : Fin s.length := Fin.cast htlen i
-    let hj : Fin s.length := Fin.cast htlen j
-    have hh := hrel (e' hi) (e' hj)
-    have hti : t.get i = l.get (e' hi) := by
-      change (List.ofFn (fun k => l.get (e' k))).get i = l.get (e' hi)
-      rw [List.get_ofFn]
-    have htj : t.get j = l.get (e' hj) := by
-      change (List.ofFn (fun k => l.get (e' k))).get j = l.get (e' hj)
-      rw [List.get_ofFn]
-    rw [hti, htj, hh]
-    have hei : Fin.cast hlen (e' hi) = e hi := by simp [e', Fin.cast_cast]
-    have hej : Fin.cast hlen (e' hj) = e hj := by simp [e', Fin.cast_cast]
-    rw [hei, hej, ← he hi, ← he hj]
+    simp only [List.get_ofFn, hrel]
+    simp [e', ← he]
 
 /-- Containment is transitive. -/
 theorem containsPattern_trans [LT α] [LT β] [LT γ]
