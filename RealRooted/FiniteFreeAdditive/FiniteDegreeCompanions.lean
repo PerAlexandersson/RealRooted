@@ -138,32 +138,19 @@ theorem interl_nonneg_combos_of_cross
     (hcross : a * d ≤ b * c) :
     Interl (C b * f + C d * g) (C a * f + C c * g) := by
   by_cases hb0 : b = 0
-  · subst b
-    have had : a * d = 0 := by nlinarith
-    rcases mul_eq_zero.mp had with ha0 | hd0
-    · subst a
-      have hself := hg.interl_self
-      simpa using
-        (hself.C_mul_left_of_nonneg hd).C_mul_right_of_nonneg hc
-    · subst d
-      simpa using interl_zero_left (C a * f + C c * g)
-  · have hbpos : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
-    let q := C b * f + C d * g
-    have hq : IsPFPolynomial q :=
-      isPFPolynomial_nonneg_combo_of_interl hf hg hfg hb hd
-    have hqg : Interl q g := by
-      apply interl_add_left_of_common_right_of_nonneg
-      · exact hfg.C_mul_left_of_nonneg hb
-      · exact hg.interl_self.C_mul_left_of_nonneg hd
-      · exact hasNonnegCoeffs_C_mul hb hf.hasNonnegCoeffs
-      · exact hasNonnegCoeffs_C_mul hd hg.hasNonnegCoeffs
-    have hresidue : 0 ≤ (b * c - a * d) / b :=
-      div_nonneg (sub_nonneg.mpr hcross) hb
-    have hcombo := interl_nonneg_combo_right_of_common_left_of_pf
-      hq.interl_self hqg hq hg (div_nonneg ha hb) hresidue
-    convert hcombo using 1
+  · subst hb0
+    rcases mul_eq_zero.mp (le_antisymm (by simpa using hcross) (mul_nonneg ha hd)) with rfl | rfl
+    · simpa using (hg.interl_self.C_mul_left_of_nonneg hd).C_mul_right_of_nonneg hc
+    · simpa using interl_zero_left _
+  · have hq := isPFPolynomial_nonneg_combo_of_interl hf hg hfg hb hd
+    have hqg : Interl (C b * f + C d * g) g :=
+      interl_add_left_of_common_right_of_nonneg (hfg.C_mul_left_of_nonneg hb)
+        (hg.interl_self.C_mul_left_of_nonneg hd) (hasNonnegCoeffs_C_mul hb hf.hasNonnegCoeffs)
+        (hasNonnegCoeffs_C_mul hd hg.hasNonnegCoeffs)
+    convert interl_nonneg_combo_right_of_common_left_of_pf hq.interl_self hqg hq hg
+      (div_nonneg ha hb) (div_nonneg (sub_nonneg.mpr hcross) hb) using 1
     ext n
-    simp only [q, coeff_add, coeff_C_mul]
+    simp only [coeff_add, coeff_C_mul]
     field_simp
     ring
 

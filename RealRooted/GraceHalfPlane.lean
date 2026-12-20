@@ -291,36 +291,22 @@ theorem grace_apolarity_upperHalf {n : Nat} {b : ℝ} {f g : ℂ[X]}
     (hap : AreApolar n f g)
     (hroots : (binomialLift n f).RootsIn (upperHalf b)) :
     (binomialLift n g).HasRootIn (upperHalf b) := by
-  have hfhat : (binomialLift n (negComp f)).natDegree = n := by
+  have hdeg (p : ℂ[X]) :
+      (binomialLift n (negComp p)).natDegree = (binomialLift n p).natDegree := by
     rw [negComp_binomialLift, negComp, Polynomial.natDegree_comp]
-    simp [*]
-  have hghat : (binomialLift n (negComp g)).natDegree = n := by
-    rw [negComp_binomialLift, negComp, Polynomial.natDegree_comp]
-    simp [*]
-  have haphat : AreApolar n (negComp f) (negComp g) :=
-    (areApolar_negComp_iff n f g).mpr hap
-  have hroothat : (binomialLift n (negComp f)).RootsIn (lowerHalf (-b)) := by
+    simp
+  have hroot (p : ℂ[X]) (w : ℂ) :
+      (binomialLift n (negComp p)).IsRoot w ↔ (binomialLift n p).IsRoot (-w) := by
     rw [negComp_binomialLift]
-    intro w hw
-    have hAw : (binomialLift n f).IsRoot (-w) := by
-      have := hw
-      simp only [Polynomial.IsRoot, negComp, Polynomial.eval_comp, Polynomial.eval_neg,
-        Polynomial.eval_X] at this
-      simp [*]
-    have hru := hroots (-w) hAw
-    simp only [mem_upperHalf, Complex.neg_im] at hru
-    simp only [mem_lowerHalf]
-    linarith
-  obtain ⟨w, hwroot, hwmem⟩ :=
-    grace_apolarity_lowerHalf hfhat.le hghat haphat hroothat
-  refine ⟨-w, ?_, ?_⟩
-  · rw [negComp_binomialLift] at hwroot
-    simp only [Polynomial.IsRoot, negComp, Polynomial.eval_comp, Polynomial.eval_neg,
-      Polynomial.eval_X] at hwroot
-    simp [*]
-  · simp only [mem_lowerHalf] at hwmem
-    simp only [mem_upperHalf, Complex.neg_im]
-    linarith
+    simp [negComp, Polynomial.IsRoot]
+  obtain ⟨w, hw, hwm⟩ := grace_apolarity_lowerHalf (b := -b) (le_of_eq (by rw [hdeg, hf]))
+    (by rw [hdeg, hg]) ((areApolar_negComp_iff n f g).2 hap) fun w hw ↦ by
+      have := hroots (-w) ((hroot f w).1 hw)
+      simp only [mem_upperHalf, mem_lowerHalf, Complex.neg_im] at this ⊢
+      linarith
+  refine ⟨-w, (hroot g w).1 hw, ?_⟩
+  simp only [mem_upperHalf, mem_lowerHalf, Complex.neg_im] at hwm ⊢
+  linarith
 
 /-- If two degree-`n` binomial lifts are apolar and every root of the first
 lies in a closed upper half-plane, then the second has a root there. -/

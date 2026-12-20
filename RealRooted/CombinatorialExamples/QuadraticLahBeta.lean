@@ -147,19 +147,11 @@ theorem integral_cos_mul_log_beta {n : ℝ} (hn : 0 < n) (k : ℝ) :
     ∫ u : ℝ, Real.cos (k * Real.log (u / (1 - u))) ∂betaMeasure n n =
       ‖Complex.Gamma ((n : ℂ) + Complex.I * k)‖ ^ 2 / Real.Gamma n ^ 2 := by
   have := isProbabilityMeasureBeta hn hn
-  let f : ℝ → ℂ := fun u =>
-    Complex.exp ((Complex.I * k) * (Real.log (u / (1 - u)) : ℂ))
-  have hm : Measurable (fun u : ℝ => Real.log (u / (1 - u))) :=
-    Real.measurable_log.comp (measurable_id.div (measurable_const.sub measurable_id))
-  have hmf : Measurable f := by
-    exact Complex.continuous_exp.measurable.comp
-      (measurable_const.mul (Complex.continuous_ofReal.measurable.comp hm))
-  have hi : Integrable f (betaMeasure n n) := by
-    refine (integrable_const (1 : ℝ)).mono' hmf.aestronglyMeasurable ?_
-    filter_upwards [] with u
-    simp only [f, Complex.norm_exp, Complex.mul_re, Complex.I_re, Complex.I_im,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, mul_zero,
-      Real.exp_zero, le_refl]
+  have hi : Integrable
+      (fun u : ℝ => Complex.exp ((Complex.I * k) * (Real.log (u / (1 - u)) : ℂ)))
+      (betaMeasure n n) :=
+    (integrable_const (1 : ℝ)).mono' (Measurable.aestronglyMeasurable (by fun_prop))
+      (ae_of_all _ fun u => by simp [Complex.norm_exp])
   have h := integral_complex_exp_mul_log_beta hn (Complex.I * k) (by simpa using hn)
   have hc : Complex.Gamma ((n : ℂ) - Complex.I * k) =
       (starRingEnd ℂ) (Complex.Gamma ((n : ℂ) + Complex.I * k)) := by
@@ -170,14 +162,11 @@ theorem integral_cos_mul_log_beta {n : ℝ} (hn : 0 < n) (k : ℝ) :
   rw [hc, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.Gamma_ofReal,
     ← Complex.ofReal_pow, ← Complex.ofReal_div] at h
   have hre := integral_re hi
-  change (∫ u : ℝ, (f u).re ∂betaMeasure n n) = (∫ u : ℝ, f u ∂betaMeasure n n).re
-    at hre
-  have heval (u : ℝ) : (f u).re = Real.cos (k * Real.log (u / (1 - u))) := by
-    simp only [f, Complex.exp_re, Complex.mul_re, Complex.mul_im, Complex.I_re,
-      Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, one_mul, sub_zero,
-      mul_zero, zero_add, Real.exp_zero]
-  simp only [heval] at hre
-  rwa [show (∫ u : ℝ, f u ∂betaMeasure n n) = _ from h, Complex.ofReal_re] at hre
+  rw [h] at hre
+  simp only [RCLike.re_to_complex, Complex.ofReal_re] at hre
+  rw [← hre]
+  refine integral_congr_ae (ae_of_all _ fun u => ?_)
+  simp [Complex.exp_re]
 
 /-- The normalization `ρ_n = E cos(k Y_n)` is strictly positive on every positive beta row. -/
 theorem integral_cos_mul_log_beta_pos {n : ℝ} (hn : 0 < n) (k : ℝ) :

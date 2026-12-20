@@ -206,37 +206,16 @@ theorem isRealRooted_left_of_sameDegree
     {f g : ℝ[X]} (hfg : PosComboRealRooted f g)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hdeg : g.natDegree = f.natDegree) : (f ≠ 0 ∧ f.Splits) := by
-  let f₀ : ℝ[X] := C f.leadingCoeff⁻¹ * f
-  let g₀ : ℝ[X] := C g.leadingCoeff⁻¹ * g
-  have hf_lc_ne : f.leadingCoeff ≠ 0 := ne_of_gt hf_pos
-  have hg_lc_ne : g.leadingCoeff ≠ 0 := ne_of_gt hg_pos
-  have hf₀_monic : f₀.Monic := by
-    unfold f₀
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp_all
-  have hg₀_monic : g₀.Monic := by
-    unfold g₀
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp_all
-  have hdeg₀ : g₀.natDegree = f₀.natDegree := by
-    unfold f₀ g₀
-    rw [natDegree_C_mul (inv_ne_zero hf_lc_ne),
-      natDegree_C_mul (inv_ne_zero hg_lc_ne), hdeg]
-  have hfg₀ : PosComboRealRooted f₀ g₀ := by
-    unfold f₀ g₀
-    exact (C_mul_C_mul_iff (inv_pos.mpr hf_pos) (inv_pos.mpr hg_pos)).mpr hfg
-  have hf₀_rr : (f₀ ≠ 0 ∧ f₀.Splits) :=
-    isRealRooted_left_of_monic_sameDegree
-      (hfg := hfg₀) hf₀_monic hg₀_monic hdeg₀
-  have hf_scale : C f.leadingCoeff * f₀ = f := by
-    unfold f₀
-    ext n
-    simp [hf_lc_ne]
-  have hf_rr_scaled : C f.leadingCoeff * f₀ ≠ 0 ∧ (C f.leadingCoeff * f₀).Splits := by
-    simp_all only [ne_eq, leadingCoeff_eq_zero, not_false_eq_true, true_and]
-    rw [← hf_scale]
-    exact .mul (.C _) hf₀_rr.2
-  lia
+  have hf : 0 < f.leadingCoeff := hf_pos
+  have hg : 0 < g.leadingCoeff := hg_pos
+  have h := isRealRooted_left_of_monic_sameDegree
+    ((C_mul_C_mul_iff (inv_pos.2 hf) (inv_pos.2 hg)).2 hfg)
+    (monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hf.ne'))
+    (monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hg.ne'))
+    (by rw [natDegree_C_mul (inv_ne_zero hf.ne'), natDegree_C_mul (inv_ne_zero hg.ne'), hdeg])
+  refine ⟨right_ne_zero_of_mul h.1, ?_⟩
+  have := h.2.C_mul f.leadingCoeff
+  rwa [← mul_assoc, ← C_mul, mul_inv_cancel₀ hf.ne', C_1, one_mul] at this
 
 /-- Symmetric right-side version of
 `isRealRooted_left_of_sameDegree`. -/

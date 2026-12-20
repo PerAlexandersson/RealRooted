@@ -216,31 +216,17 @@ theorem infDist_character_level_closure_ge {β e ε : ℝ} (hβ : 0 < β)
     0 < |b - g.eval e| / 2 ∧
       |b - g.eval e| / 2 ≤ Metric.infDist b (closure J) := by
   obtain ⟨hm, _, hz, hmne⟩ := rootMultiplicity_sub_C_eval_data hg e
-  let m := (g - C (g.eval e)).rootMultiplicity e
-  let b := g.eval e + ε ^ m * ((derivative^[m]) g).eval e /
-    (ascPochhammer ℝ m).eval β
+  intro m b
   have hε : ε ≠ 0 := by rcases he with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> norm_num
   have hba : b - g.eval e ≠ 0 := by
-    dsimp [b]
-    rw [add_sub_cancel_left]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero m hε) hmne)
-      (ascPochhammer_pos m β hβ).ne'
-  have hbound : ∀ r ∈ J, |b - g.eval e| / 2 ≤ |b - r| := by
-    intro r hr
-    have hsq := sq_sub_eval_le_sq_sub_character_of_self_tests hβ he hg hm hz (ht r hr)
-    have habs : |g.eval e - r| ≤ |b - r| := (sq_le_sq).mp hsq
-    have htriangle : |b - g.eval e| ≤ |b - r| + |g.eval e - r| := by
-      simpa only [abs_sub_comm] using abs_sub_le b r (g.eval e)
-    linarith
-  have hclosed : IsClosed {r : ℝ | |b - g.eval e| / 2 ≤ |b - r|} :=
-    isClosed_le continuous_const ((continuous_const.sub continuous_id).abs)
-  have hclosure : closure J ⊆ {r : ℝ | |b - g.eval e| / 2 ≤ |b - r|} :=
-    closure_minimal hbound hclosed
+    rw [show b - g.eval e = _ from add_sub_cancel_left _ _]
+    exact div_ne_zero (mul_ne_zero (pow_ne_zero m hε) hmne) (ascPochhammer_pos m β hβ).ne'
   refine ⟨div_pos (abs_pos.mpr hba) (by norm_num), ?_⟩
-  apply (Metric.le_infDist hJ.closure).mpr
-  intro r hr
-  change |b - g.eval e| / 2 ≤ |b - r|
-  exact hclosure hr
+  rw [Metric.infDist_closure]
+  refine (Metric.le_infDist hJ).2 fun r hr ↦ ?_
+  rw [Real.dist_eq]
+  linarith [abs_sub_le b r (g.eval e), abs_sub_comm r (g.eval e), (sq_le_sq).mp
+    (sq_sub_eval_le_sq_sub_character_of_self_tests hβ he hg hm hz (ht r hr))]
 
 /-- The first nonzero endpoint derivative has the exact unnormalized value in the
 square-test order theorem. -/
