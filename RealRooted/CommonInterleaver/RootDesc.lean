@@ -150,39 +150,22 @@ lemma interlacing_shape_of_desc_bounds (ss rs : List ℝ)
       rs.reverse.getD (j + 1) 0 ≤ ss.reverse.getD j 0) :
     (ss.length + 1 = rs.length ∧ ListInterlaces ss rs) ∨
       (ss.length = rs.length ∧ ListAlternates ss rs) := by
+  have e (l : List ℝ) {i j : ℕ} (hi : i < l.length) (hij : i + j + 1 = l.length) :
+      l.getD i 0 = l.reverse.getD j 0 := by
+    rw [getD_reverse_eq l j (by lia)]; congr 1; lia
   rcases hlen with hd | hd
-  · refine Or.inr ⟨by lia, ?_⟩
-    refine listAlternates_of_getD_bounds _ _ (by lia) ?_ ?_
-    · intro i hi
-      have key := h1 (ss.length - 1 - i) (by lia)
-      rw [getD_reverse_eq ss _ (show ss.length - 1 - i < ss.length by lia),
-        getD_reverse_eq rs _ (show ss.length - 1 - i < rs.length by lia),
-        show ss.length - 1 - (ss.length - 1 - i) = i by lia,
-        show rs.length - 1 - (ss.length - 1 - i) = i by lia] at key
-      exact key
-    · intro i hi
-      have key := h2 (ss.length - 1 - (i + 1)) (by lia) (by lia)
-      rw [getD_reverse_eq rs _ (show ss.length - 1 - (i + 1) + 1 < rs.length by lia),
-        getD_reverse_eq ss _ (show ss.length - 1 - (i + 1) < ss.length by lia),
-        show rs.length - 1 - (ss.length - 1 - (i + 1) + 1) = i by lia,
-        show ss.length - 1 - (ss.length - 1 - (i + 1)) = i + 1 by lia] at key
-      exact key
-  · refine Or.inl ⟨by lia, ?_⟩
-    refine listInterlaces_of_getD_bounds _ _ (by lia) ?_ ?_
-    · intro i hi
-      have key := h2 (ss.length - 1 - i) (by lia) (by lia)
-      rw [getD_reverse_eq rs _ (show ss.length - 1 - i + 1 < rs.length by lia),
-        getD_reverse_eq ss _ (show ss.length - 1 - i < ss.length by lia),
-        show rs.length - 1 - (ss.length - 1 - i + 1) = i by lia,
-        show ss.length - 1 - (ss.length - 1 - i) = i by lia] at key
-      exact key
-    · intro i hi
-      have key := h1 (ss.length - 1 - i) (by lia)
-      rw [getD_reverse_eq ss _ (show ss.length - 1 - i < ss.length by lia),
-        getD_reverse_eq rs _ (show ss.length - 1 - i < rs.length by lia),
-        show ss.length - 1 - (ss.length - 1 - i) = i by lia,
-        show rs.length - 1 - (ss.length - 1 - i) = i + 1 by lia] at key
-      exact key
+  · refine Or.inr ⟨by lia, listAlternates_of_getD_bounds _ _ (by lia) (fun i hi => ?_)
+      fun i hi => ?_⟩
+    · exact (e ss hi (by lia)).trans_le
+        ((h1 (ss.length - 1 - i) (by lia)).trans_eq (e rs (by lia) (by lia)).symm)
+    · exact (e rs (by lia) (by lia)).trans_le
+        ((h2 (ss.length - 2 - i) (by lia) (by lia)).trans_eq (e ss hi (by lia)).symm)
+  · refine Or.inl ⟨by lia, listInterlaces_of_getD_bounds _ _ (by lia) (fun i hi => ?_)
+      fun i hi => ?_⟩
+    · exact (e rs (by lia) (by lia)).trans_le
+        ((h2 (ss.length - 1 - i) (by lia) (by lia)).trans_eq (e ss hi (by lia)).symm)
+    · exact (e ss hi (by lia)).trans_le
+        ((h1 (ss.length - 1 - i) (by lia)).trans_eq (e rs (by lia) (by lia)).symm)
 
 /-- Descending-root characterisation of `StrictInterl`: writing `f⟨l⟩` for the `l`-th
 largest root of `f`, `f ≪ g` holds exactly when both are real-rooted, the

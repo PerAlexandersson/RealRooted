@@ -35,38 +35,17 @@ private theorem jacobiDifferentialOperator_momentPairing_monomial_symm
         (monomial j d) =
       momentPairing μ (monomial i a)
         (jacobiDifferentialOperator b c (monomial j d)) := by
-  rw [jacobiDifferentialOperator_monomial,
-    jacobiDifferentialOperator_monomial]
-  cases i with
-  | zero =>
-      cases j with
-      | zero => simp
-      | succ j =>
-          simp only [momentPairing_sub_right,
-            momentPairing_monomial, Nat.zero_sub, Nat.cast_zero,
-            Nat.succ_sub_one, zero_mul, mul_zero, zero_add, sub_self,
-            momentPairing_zero_left]
-          have hrec := hμ j
-          push_cast at hrec ⊢
-          linear_combination -a * d * ((j : R) + 1) * hrec
-  | succ i =>
-      cases j with
-      | zero =>
-          simp only [momentPairing_sub_left,
-            momentPairing_monomial, Nat.zero_sub, Nat.cast_zero,
-            Nat.succ_sub_one, zero_mul, mul_zero, zero_add, add_zero,
-            sub_self, momentPairing_zero_right]
-          have hrec := hμ i
-          push_cast at hrec ⊢
-          linear_combination a * d * ((i : R) + 1) * hrec
-      | succ j =>
-          simp only [momentPairing_sub_left, momentPairing_sub_right,
-            momentPairing_monomial, Nat.succ_sub_one, Nat.add_comm,
-            Nat.add_left_comm]
-          have hrec := hμ (i + j + 1)
-          simp only [Nat.cast_add, Nat.cast_one] at hrec
-          push_cast at hrec ⊢
-          linear_combination a * d * ((i : R) - (j : R)) * hrec
+  rw [jacobiDifferentialOperator_monomial, jacobiDifferentialOperator_monomial]
+  rcases i with _ | i <;> rcases j with _ | j <;>
+    simp only [momentPairing_sub_left, momentPairing_sub_right, momentPairing_monomial,
+      Nat.cast_zero, Nat.cast_succ, Nat.zero_sub, Nat.add_sub_cancel, Nat.zero_add,
+      Nat.add_zero, Nat.add_comm, Nat.add_left_comm]
+  · ring
+  · linear_combination -a * d * ((j : R) + 1) * hμ j
+  · linear_combination a * d * ((i : R) + 1) * hμ i
+  · have h := hμ (i + j + 1)
+    push_cast at h
+    linear_combination a * d * ((i : R) - j) * h
 
 /-- A Jacobi-type moment recurrence makes the shifted Jacobi differential
 operator self-adjoint for the induced moment pairing. -/

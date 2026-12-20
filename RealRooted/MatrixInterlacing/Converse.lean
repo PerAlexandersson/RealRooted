@@ -189,38 +189,26 @@ theorem has2x2InterlacingProperty0 (hG : PreservesInterlacingSeq0 n G)
       ((G.get i₁).get ⟨j₂, by simp_all⟩)
       ((G.get i₂).get ⟨j₁, by simp_all⟩)
       ((G.get i₂).get ⟨j₂, by simp_all⟩) := by
-  have hnn (i : Fin G.length) (j : Fin n) :
-      HasNonnegCoeffs ((G.get i).get ⟨j, by simp_all⟩) :=
+  have hlen (i : Fin G.length) := hG_rect (G.get i) (List.get_mem _ _)
+  have hnn (i : Fin G.length) (j : Fin n) : HasNonnegCoeffs ((G.get i).get ⟨j, by simp_all⟩) :=
     hG.hasNonnegCoeffs hG_rect _ (List.get_mem _ _) _ (List.get_mem _ _)
   have hℓ {s t : ℝ} (hs : 0 < s) (ht : 0 < t) := hasNonnegCoeffs_affine_linear hs.le ht.le
   intro s t hs ht
   rcases hj.lt_or_eq with hj | rfl
-  · have e (i : Fin G.length) (s' t' : ℝ) :
-        ((G.get i).zipWith (· * ·) (sparseLinearPairSeq n j₁ j₂ s' t')).sum =
-          (G.get i).get ⟨j₁, by simp_all⟩
-            + (C s' * X + C t') * (G.get i).get ⟨j₂, by simp_all⟩ :=
-      zipWith_mul_sparseLinearPairSeq_sum_eq_of_length _ (hG_rect _ (List.get_mem _ _))
-        j₁ j₂ hj.ne s' t'
-    refine interl_of_forall_splits_affine_combo (((hℓ hs ht).mul (hnn i₁ j₂)).add (hnn i₂ j₂))
-      (((hℓ hs ht).mul (hnn i₁ j₁)).add (hnn i₂ j₁)) fun s' t' hs' ht' => ?_
-    obtain ⟨hint, hsplit₁, hsplit₂⟩ := hG.interl_rowSum (by simp)
+  · have e (i) := zipWith_mul_sparseLinearPairSeq_sum_eq_of_length (G.get i) (hlen i) j₁ j₂ hj.ne
+    have hq (j : Fin n) := ((hℓ hs ht).mul (hnn i₁ j)).add (hnn i₂ j)
+    refine interl_of_forall_splits_affine_combo (hq j₂) (hq j₁) fun s' t' hs' ht' => ?_
+    obtain ⟨hint, h₁, h₂⟩ := hG.interl_rowSum (by simp)
       (isInterlacingSeq0NonnegRealRooted_sparseLinearPairSeq hj hs' ht') hi
-    rw [e, e] at hint
-    rw [e] at hsplit₁ hsplit₂
-    convert hint.splits_affine_combo_of_nonneg
-      ((hnn i₁ j₁).add ((hℓ hs' ht').mul (hnn i₁ j₂)))
-      ((hnn i₂ j₁).add ((hℓ hs' ht').mul (hnn i₂ j₂))) hsplit₁ hsplit₂ hs ht using 1
+    simp only [e] at hint h₁ h₂
+    have hr (i) := (hnn i j₁).add ((hℓ hs' ht').mul (hnn i j₂))
+    convert hint.splits_affine_combo_of_nonneg (hr i₁) (hr i₂) h₁ h₂ hs ht using 1
     ring
-  · have e (i : Fin G.length) :
-        ((G.get i).zipWith (· * ·) (oneSupportSeq n j₁)).sum =
-          (G.get i).get ⟨j₁, by simp_all⟩ :=
-      zipWith_mul_oneSupportSeq_sum_eq_get_of_length _ (hG_rect _ (List.get_mem _ _)) j₁
-    obtain ⟨hint, hsplit₁, hsplit₂⟩ := hG.interl_rowSum (by simp)
+  · have e (i) := zipWith_mul_oneSupportSeq_sum_eq_get_of_length (G.get i) (hlen i) j₁
+    obtain ⟨hint, h₁, h₂⟩ := hG.interl_rowSum (by simp)
       (isInterlacingSeq0NonnegRealRooted_oneSupportSeq j₁) hi
-    rw [e, e] at hint
-    rw [e] at hsplit₁ hsplit₂
-    exact Interl.refl fun _ =>
-      hint.splits_affine_combo_of_nonneg (hnn i₁ j₁) (hnn i₂ j₁) hsplit₁ hsplit₂ hs ht
+    simp only [e] at hint h₁ h₂
+    exact Interl.refl fun _ => hint.splits_affine_combo_of_nonneg (hnn _ _) (hnn _ _) h₁ h₂ hs ht
 
 end PreservesInterlacingSeq0
 

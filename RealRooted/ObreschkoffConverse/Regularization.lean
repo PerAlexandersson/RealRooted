@@ -124,46 +124,26 @@ private lemma wronskian_eval_ne_zero_of_eq_zero_or_simple_combo
     have := hp_simple x hp_root
     lia
 
-private lemma hasSimpleRoots_combo_of_wronskian_eval_ne_zero
+private theorem hasSimpleRoots_combo_of_wronskian_eval_ne_zero
     {f g : ℝ[X]} {α β : ℝ}
     (hp_ne : (C α * f + C β * g) ≠ 0)
     (hW_ne : ∀ x : ℝ, (wronskianPoly f g).eval x ≠ 0) :
     HasSimpleRoots (C α * f + C β * g) := by
-  let p : ℝ[X] := C α * f + C β * g
   intro r hr
-  by_contra hmult_ne
-  have hmult_pos : 0 < p.rootMultiplicity r :=
-    (rootMultiplicity_pos hp_ne).mpr hr
-  have hmult_ge2 : 2 ≤ p.rootMultiplicity r := by lia
-  have hder_root : p.derivative.IsRoot r :=
-    isRoot_derivative_of_rootMultiplicity_ge_two hmult_ge2
-  have hp_eval : p.eval r = 0 := by simp_all
-  have hp_der_eval : p.derivative.eval r = 0 := by simp_all
-  have hp_eval' : α * f.eval r + β * g.eval r = 0 := by simp_all
-  have hp_der_eval' : α * f.derivative.eval r + β * g.derivative.eval r = 0 := by
-    simpa [p, derivative_add, derivative_C_mul, eval_add, eval_mul, eval_C] using hp_der_eval
-  have hαβ_ne : α ≠ 0 ∨ β ≠ 0 := by grind
-  have hW_zero : (wronskianPoly f g).eval r = 0 := by
-    rcases hαβ_ne with hα | hβ
-    · have hmul : α * (wronskianPoly f g).eval r = 0 := by
-        calc
-          α * (wronskianPoly f g).eval r
-              = g.eval r * (α * f.derivative.eval r + β * g.derivative.eval r) -
-                  g.derivative.eval r * (α * f.eval r + β * g.eval r) := by
-                    rw [wronskian_eval]
-                    ring
-          _ = 0 := by simp_all
-      simp_all
-    · have hmul : β * (wronskianPoly f g).eval r = 0 := by
-        calc
-          β * (wronskianPoly f g).eval r
-              = f.derivative.eval r * (α * f.eval r + β * g.eval r) -
-                  f.eval r * (α * f.derivative.eval r + β * g.derivative.eval r) := by
-                    rw [wronskian_eval]
-                    ring
-          _ = 0 := by simp_all
-      simp_all
-  simp_all
+  by_contra hne
+  have hd := isRoot_derivative_of_rootMultiplicity_ge_two
+    (show 2 ≤ (C α * f + C β * g).rootMultiplicity r by
+      have := (rootMultiplicity_pos hp_ne).mpr hr
+      lia)
+  have hW := hW_ne r
+  rw [wronskian_eval] at hW
+  simp only [IsRoot.def, eval_add, eval_mul, eval_C, derivative_add, derivative_C_mul] at hr hd
+  refine hp_ne ?_
+  have hα := (mul_eq_zero.1 (show α * _ = 0 by
+    linear_combination g.eval r * hd - g.derivative.eval r * hr)).resolve_right hW
+  have hβ := (mul_eq_zero.1 (show β * _ = 0 by
+    linear_combination f.derivative.eval r * hr - f.eval r * hd)).resolve_right hW
+  simp [hα, hβ]
 
 lemma ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
     {f g : ℝ[X]}

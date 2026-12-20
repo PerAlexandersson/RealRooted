@@ -193,25 +193,11 @@ theorem isRealRooted_of_derivative_then_const_add_derivative_plus_current_sequen
             (U n * P (n + 1) + V n * (P (n + 1)).derivative).derivative)) :
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits := by
   intro n
-  cases n with
-  | zero =>
-      exact hbase_zero
-  | succ n =>
-      cases n with
-      | zero =>
-          exact hbase_one
-      | succ n =>
-          let H : ℝ[X] :=
-            C (a n) * (U n * P (n + 1) + V n * (P (n + 1)).derivative) +
-              (U n * P (n + 1) + V n * (P (n + 1)).derivative).derivative
-          have hcombo :
-              (C (b n) * P (n + 1) + C (1 : ℝ) * H) ≠ 0 ∧
-                (C (b n) * P (n + 1) + C (1 : ℝ) * H).Splits :=
-            StrictInterl.isRealRooted_nonneg_combo
-              (by simpa [H] using houter_strictInterl n)
-              (hcurrent_pos n) (by simpa [H] using houter_pos n)
-              (hb n) rr_side_nonneg_term (Or.inr rr_side_pos_term)
-          simpa [H, hrec n] using hcombo
+  rcases n with _ | _ | n
+  · exact hbase_zero
+  · exact hbase_one
+  · simpa [hrec n] using StrictInterl.isRealRooted_nonneg_combo (b := 1) (houter_strictInterl n)
+      (hcurrent_pos n) (houter_pos n) (hb n) rr_side_nonneg_term (Or.inr rr_side_pos_term)
 
 end MaWang
 

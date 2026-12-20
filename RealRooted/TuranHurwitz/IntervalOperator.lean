@@ -148,40 +148,27 @@ theorem intervalOperator_splits {ell : ℝ} (hell : 0 < ell) {p : ℝ[X]}
   by_cases hsmall : p.natDegree ≤ 1
   · exact Splits.of_natDegree_le_one ((intervalOperator_natDegree_le ell p).trans hsmall)
   have hdp : HasPosLeadingCoeff p.derivative := HasPosLeadingCoeff.derivative hp (by lia)
-  have hdr : ∀ r ∈ p.derivative.roots, r ∈ Set.Icc (-1 : ℝ) 0 :=
-    roots_derivative_mem_Icc_of_roots_mem_Icc hs (by lia) hr
+  have hdd : 1 ≤ p.derivative.natDegree := by rw [natDegree_derivative]; lia
+  have e : (4 * X * (1 + X) : ℝ[X]) * p.derivative.derivative =
+      C 4 * (((X - C (-1)) * (X - C 0)) * p.derivative.derivative) := by
+    norm_num only [C_ofNat, C_neg, C_1, C_0, sub_zero, sub_neg_eq_add]; ring
   have h₁ : StrictInterl p.derivative (C (2 * ell) * p) :=
     (derivative_interlaces_of_pos hs hp (by lia)).toStrictInterl.C_mul_right (by positivity)
-  have h₂base := strictInterl_endpointDerivative (a := -1) (b := 0) hs.derivative
-    (by rw [natDegree_derivative]; lia) hdp
-    (fun r hroot => hdr r ((mem_roots hdp.ne_zero).mpr hroot))
   have h₂ : StrictInterl p.derivative ((4 * X * (1 + X)) * p.derivative.derivative) := by
-    convert h₂base.C_mul_right (a := 4) (by norm_num) using 1
-    norm_num only [C_ofNat, C_neg, C_1, C_0, sub_zero, sub_neg_eq_add]
-    ring
+    rw [e]; exact (strictInterl_endpointDerivative (a := -1) (b := 0) hs.derivative hdd hdp
+      fun r hr' => roots_derivative_mem_Icc_of_roots_mem_Icc hs (by lia) hr r
+        ((mem_roots hdp.ne_zero).mpr hr')).C_mul_right (by norm_num)
   have h₃ : StrictInterl p.derivative ((4 + C (4 * ell + 6) * X) * p.derivative) := by
-    have hi := (interlaces_one_linear (interval_affine_degree hell)).toStrictInterl
     simpa only [mul_one, one_mul, mul_comm] using
-      hi.mul_common_factor hdp.ne_zero hs.derivative
-  have hp₁ : HasPosLeadingCoeff (C (2 * ell) * p) := by
-    change 0 < (C (2 * ell) * p).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C]
-    exact mul_pos (by positivity) hp
+      (interlaces_one_linear (interval_affine_degree hell)).toStrictInterl.mul_common_factor
+        hdp.ne_zero hs.derivative
   have hp₂ : HasPosLeadingCoeff ((4 * X * (1 + X)) * p.derivative.derivative) := by
-    have hh := hasPosLeadingCoeff_endpointDerivative (a := -1) (b := 0) hdp
-      (by rw [natDegree_derivative]; lia)
-    have hmul : HasPosLeadingCoeff
-        (C 4 * (((X - C (-1)) * (X - C 0)) * p.derivative.derivative)) := by
-      change 0 < _
-      rw [leadingCoeff_mul, leadingCoeff_C]
-      exact mul_pos (by norm_num) hh
-    convert hmul using 1
-    norm_num only [C_ofNat, C_neg, C_1, C_0, sub_zero, sub_neg_eq_add]
-    ring
+    rw [e]; exact hasPosLeadingCoeff_C_mul (by norm_num)
+      (hasPosLeadingCoeff_endpointDerivative (a := -1) (b := 0) hdp hdd)
   have hp₃ := (interval_affine_pos hell).mul hdp
-  have hsum := (h₂.add_of_left h₃ hp₂ hp₃).add_of_left h₁
-    (HasPosLeadingCoeff.add_and_natDegree hp₂ hp₃).1 hp₁
-  exact hsum.2.1.2
+  exact ((h₂.add_of_left h₃ hp₂ hp₃).add_of_left h₁
+    (HasPosLeadingCoeff.add_and_natDegree hp₂ hp₃).1
+    (hasPosLeadingCoeff_C_mul (by positivity) hp)).2.1.2
 
 /-- The interval operator has no real roots outside the input root interval. -/
 theorem intervalOperator_roots_mem_Icc {ell : ℝ} (hell : 0 < ell) {p : ℝ[X]}

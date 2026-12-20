@@ -451,6 +451,7 @@ private lemma not_interl_bad_quadratic_pair :
 theorem isAffineAdmissible_of_hasAffineProperty
     {M : Atomic2x2Matrix} (hM : M.HasAffineProperty) :
     M.isAffineAdmissible = true := by
+  have hne {p : ℝ[X]} (hp : p.eval 1 ≠ 0) : p ≠ 0 := fun h0 => hp (by simp [h0])
   rcases M with ⟨a, b, c, d⟩
   cases a <;> cases b <;> cases c <;> cases d <;>
     simp only [isAffineAdmissible] <;>
@@ -458,36 +459,22 @@ theorem isAffineAdmissible_of_hasAffineProperty
     (have h := hM 1 1 zero_lt_one zero_lt_one) <;>
     norm_num at h <;>
     first
-      | ((with_reducible_and_instances refine absurd h (not_interl_atomicBadQuadratic_left ?_))
-         first
-          | exact one_ne_zero
-          | exact X_ne_zero
-          | exact ne_zero_of_natDegree_eq_succ (by compute_degree!))
-      | ((with_reducible_and_instances refine absurd h (not_interl_atomicBadQuadratic_right ?_))
-         first
-          | exact one_ne_zero
-          | exact X_ne_zero
-          | exact ne_zero_of_natDegree_eq_succ (by compute_degree!))
-      | with_reducible_and_instances exact absurd h not_interl_X_X_add_one
-      | with_reducible_and_instances exact absurd h not_interl_X_X_add_one_add_X
-      | with_reducible_and_instances exact absurd h not_interl_X_X_add_one_add_one
-      | with_reducible_and_instances exact absurd h not_interl_X_add_one_add_X_X_add_one
-      | with_reducible_and_instances exact absurd h not_interl_X_add_one_add_X_X_add_one_add_one
-      | with_reducible_and_instances exact absurd h not_interl_X_add_one_X_add_one_add_one
-      | with_reducible_and_instances exact absurd h not_interl_bad_linear_quadratic_raw
-      | with_reducible_and_instances exact absurd h not_interl_bad_quadratic_pair
-      | (have hs := h.toStrictInterl_of_ne
-            (by first
-              | exact one_ne_zero
-              | exact X_ne_zero
-              | exact ne_zero_of_natDegree_eq_succ (by compute_degree!))
-            (by first
-              | exact one_ne_zero
-              | exact X_ne_zero
-              | exact ne_zero_of_natDegree_eq_succ (by compute_degree!));
-         have hbounds := hs.natDegree_bounds;
-         norm_num [natDegree_X_add_one_add_one, natDegree_X_add_one_add_X,
-           natDegree_X_add_one_mul_X, natDegree_X_add_one_mul_X_add_X] at hbounds)
+      | (with_reducible_and_instances
+          refine absurd h (not_interl_atomicBadQuadratic_left (hne ?_))
+         norm_num)
+      | (with_reducible_and_instances
+          refine absurd h (not_interl_atomicBadQuadratic_right (hne ?_))
+         norm_num)
+      | (refine absurd h ?_
+         with_reducible_and_instances first
+          | exact not_interl_X_X_add_one | exact not_interl_X_X_add_one_add_X
+          | exact not_interl_X_X_add_one_add_one | exact not_interl_X_add_one_add_X_X_add_one
+          | exact not_interl_X_add_one_add_X_X_add_one_add_one
+          | exact not_interl_X_add_one_X_add_one_add_one
+          | exact not_interl_bad_linear_quadratic_raw | exact not_interl_bad_quadratic_pair)
+      | (refine absurd (h.toStrictInterl_of_ne (hne ?_) (hne ?_)).natDegree_bounds ?_ <;>
+          norm_num [natDegree_X_add_one_add_one, natDegree_X_add_one_add_X,
+            natDegree_X_add_one_mul_X, natDegree_X_add_one_mul_X_add_X])
 
 /-- Exact classification of all 81 off-diagonal atomic affine pencils. -/
 theorem hasAffineProperty_iff_isAffineAdmissible (M : Atomic2x2Matrix) :

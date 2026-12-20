@@ -182,36 +182,25 @@ private theorem gap_lemma {p : ℝ[X]} (hp : p.Splits) :
     interval_cases j <;> assumption
   | succ k ih =>
     intro hk h0 h1 j hj
+    have hz (i : ℕ) : (derivative^[k + i] p).eval 0 =
+        ((k + i).descFactorial (k + i) : ℝ) * p.coeff (k + i) := by
+      rw [← coeff_zero_eq_eval_zero, coeff_iterate_derivative_real, zero_add]
     have hck : p.coeff k = 0 := by
-      set h := derivative^[k] p with hh
-      have hs : h.Splits := hp.iterate_derivative k
-      have hdeg : 0 < h.natDegree := by
-        have hc : h.coeff (p.natDegree - k) ≠ 0 := by
-          rw [hh, coeff_iterate_derivative_real, Nat.sub_add_cancel (by lia)]
-          refine mul_ne_zero ?_ ?_
-          · exact_mod_cast (Nat.descFactorial_pos.mpr (by lia)).ne'
-          · rw [← leadingCoeff]; intro h0
-            rw [leadingCoeff_eq_zero] at h0; subst h0; simp at hk
-        have := le_natDegree_of_ne_zero hc; lia
-      have e0 : h.eval 0 = (k.descFactorial k : ℝ) * p.coeff k := by
-        rw [← coeff_zero_eq_eval_zero, hh, coeff_iterate_derivative_real]; simp
-      have e1 : h.derivative.eval 0 = 0 := by
-        rw [← coeff_zero_eq_eval_zero, coeff_derivative, hh, coeff_iterate_derivative_real]
-        simp only [zero_add, Nat.cast_zero]
-        rw [show 1 + k = k + 1 by ring, h0]; ring
-      have e2 : h.derivative.derivative.eval 0 = 0 := by
-        rw [← coeff_zero_eq_eval_zero, coeff_derivative, coeff_derivative, hh,
-          coeff_iterate_derivative_real]
-        rw [show 0 + 1 + 1 + k = k + 1 + 1 by ring, h1]; ring
-      have := eval_eq_zero_of_derivs hs hdeg e1 e2
-      rw [e0] at this
-      have hne : (k.descFactorial k : ℝ) ≠ 0 := by
-        rw [Nat.descFactorial_self]; exact_mod_cast (Nat.factorial_pos k).ne'
-      exact (mul_eq_zero.mp this).resolve_left hne
+      have hc : (derivative^[k] p).coeff (p.natDegree - k) ≠ 0 := by
+        rw [coeff_iterate_derivative_real, Nat.sub_add_cancel (by lia)]
+        exact mul_ne_zero (by exact_mod_cast (Nat.descFactorial_pos.2 (by lia)).ne')
+          (leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt hk))
+      have := eval_eq_zero_of_derivs (hp.iterate_derivative k)
+        (lt_of_lt_of_le (by lia) (le_natDegree_of_ne_zero hc))
+        (by rw [← Function.iterate_succ_apply' derivative k p, hz 1, h0, mul_zero])
+        (by rw [← Function.iterate_succ_apply' derivative k p,
+          ← Function.iterate_succ_apply' derivative (k + 1) p, hz 2, h1, mul_zero])
+      rw [← Nat.add_zero k, hz 0] at this
+      exact (mul_eq_zero.1 this).resolve_left
+        (by simp [Nat.descFactorial_self, Nat.factorial_ne_zero])
     rcases Nat.lt_or_ge j (k + 2) with hj' | hj'
     · exact ih (by lia) hck h0 j (by lia)
-    · have : j = k + 2 := by lia
-      subst this; exact h1
+    · exact (by lia : j = k + 2) ▸ h1
 
 end SchurSzegoAristotle
 

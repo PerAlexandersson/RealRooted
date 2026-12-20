@@ -211,42 +211,18 @@ theorem insertAdjacentAdd {n : ℕ} {left right : List ℝ[X]} {f g : ℝ[X]}
     (h : IsReflectionInterlacingSeq n (left ++ f :: g :: right)) :
     IsReflectionInterlacingSeq n
       (left ++ f :: (f + g) :: g :: right) := by
-  let old : List ℝ[X] := left ++ f :: g :: right
-  let new : List ℝ[X] := left ++ f :: (f + g) :: g :: right
-  refine ⟨?_, ?_⟩
-  · intro p hp
-    simp only [List.mem_append, List.mem_cons] at hp
-    rcases hp with hp_left | hp_f | hp_sum | hp_g | hp_right
-    · exact h.1 p (by simp [hp_left])
-    · subst p
-      exact h.1 f (by simp)
-    · subst p
-      exact (natDegree_add_le f g).trans
-        (max_le (h.1 f (by simp)) (h.1 g (by simp)))
-    · subst p
-      exact h.1 g (by simp)
-    · exact h.1 p (by simp [hp_right])
-  · have hfirst :
-        IsInterlacingSeq0NonnegRealRooted
-          (new ++ (right.map fun p => p.reflect n).reverse ++
-            g.reflect n :: f.reflect n ::
-              (left.map fun p => p.reflect n).reverse) := by
-      have hold :
-          IsInterlacingSeq0NonnegRealRooted
-            (left ++ f :: g ::
-              (right ++ (old.map fun p => p.reflect n).reverse)) := by
-        simpa [old, reflectionClosure, List.append_assoc] using h.2
-      have hadd := hold.insertAdjacentAdd
-        (left := left) (f := f) (g := g)
-        (right := right ++ (old.map fun p => p.reflect n).reverse)
-      simpa [old, new, reflectionClosure, List.reverse_append,
-        List.append_assoc] using hadd
-    have hsecond := hfirst.insertAdjacentAdd
-      (left := new ++ (right.map fun p => p.reflect n).reverse)
-      (f := g.reflect n) (g := f.reflect n)
-      (right := (left.map fun p => p.reflect n).reverse)
-    simpa [new, reflectionClosure, List.reverse_append, reflect_add,
-      List.append_assoc, add_comm] using hsecond
+  refine ⟨fun p hp => ?_, ?_⟩
+  · by_cases hs : p = f + g
+    · exact hs ▸ (natDegree_add_le f g).trans (max_le (h.1 f (by simp)) (h.1 g (by simp)))
+    · exact h.1 p (by simp only [List.mem_append, List.mem_cons] at hp ⊢; grind)
+  · have hold := h.2
+    simp only [reflectionClosure, List.append_assoc, List.cons_append] at hold
+    have hfirst : IsInterlacingSeq0NonnegRealRooted
+        ((left ++ f :: (f + g) :: g :: right ++ (right.map fun p => p.reflect n).reverse) ++
+          g.reflect n :: f.reflect n :: (left.map fun p => p.reflect n).reverse) := by
+      simpa [List.reverse_append, List.append_assoc] using hold.insertAdjacentAdd
+    simpa [reflectionClosure, reflect_add, List.append_assoc, add_comm] using
+      hfirst.insertAdjacentAdd
 
 end IsReflectionInterlacingSeq
 
