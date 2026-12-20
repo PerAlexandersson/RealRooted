@@ -196,38 +196,21 @@ theorem deriv_dslope_bounded_on_compact {U : Set ℂ} (hU_open : IsOpen U)
     (hK_sub : K_c ⊆ U) {w₀ : ℂ} (hw₀ : w₀ ∈ U) :
     ∃ C > 0, ∃ δ > 0, ∀ c ∈ K_c, ∀ w ∈ Metric.ball w₀ δ,
       ‖deriv (dslope f c) w‖ ≤ C := by
-  obtain ⟨ρ_w, hρ_w_pos, hρ_w_sub⟩ := Metric.isOpen_iff.mp hU_open w₀ hw₀
-  set ρ := ρ_w / 4
-  have hρ_pos : 0 < ρ := by positivity
-  have h_cB_w_sub : Metric.closedBall w₀ (3 * ρ / 2) ⊆ U := fun z hz ↦
-    hρ_w_sub <| Metric.mem_ball.mpr <| by
-      rw [Metric.mem_closedBall] at hz; simp only [ρ] at hz ⊢; linarith
-  have hK_sub_prod : K_c ×ˢ Metric.closedBall w₀ (3 * ρ / 2) ⊆ U ×ˢ U :=
-    fun ⟨c, z⟩ ⟨hc, hz⟩ ↦ ⟨hK_sub hc, h_cB_w_sub hz⟩
-  have hKprod_compact : IsCompact (K_c ×ˢ Metric.closedBall w₀ (3 * ρ / 2)) :=
-    hK_compact.prod (isCompact_closedBall _ _)
-  obtain ⟨M, hM⟩ :=
-    hKprod_compact.bddAbove_image ((continuousOn_dslope_prod hU_open hf).mono hK_sub_prod).norm
-  refine ⟨max M 0 / (ρ / 2) + 1, by positivity, ρ / 2, by positivity, ?_⟩
-  intro c hc w hw
-  rw [Metric.mem_ball] at hw
-  have h_ds_diff_U : DifferentiableOn ℂ (dslope f c) U :=
-    (Complex.differentiableOn_dslope (hU_open.mem_nhds (hK_sub hc))).mpr hf
-  have h_cB_w_w0 :
-      Metric.closedBall w (ρ / 2) ⊆ Metric.closedBall w₀ (3 * ρ / 2) := fun z hz ↦ by
+  obtain ⟨R, hR, hRU⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (hU_open.mem_nhds hw₀)
+  obtain ⟨M, hM⟩ := (hK_compact.prod (isCompact_closedBall w₀ R)).bddAbove_image
+    ((continuousOn_dslope_prod hU_open hf).mono (Set.prod_mono hK_sub hRU)).norm
+  refine ⟨max M 0 / (R / 2) + 1, by positivity, R / 2, by positivity, fun c hc w hw ↦ ?_⟩
+  have hsub : Metric.closedBall w (R / 2) ⊆ Metric.closedBall w₀ R := fun z hz ↦ by
     rw [Metric.mem_closedBall] at hz ⊢
+    rw [Metric.mem_ball] at hw
     linarith [dist_triangle z w w₀]
-  have h_DC : DiffContOnCl ℂ (dslope f c) (Metric.ball w (ρ / 2)) :=
-    ⟨h_ds_diff_U.mono fun z hz ↦
-      h_cB_w_sub (h_cB_w_w0 (Metric.ball_subset_closedBall hz)),
-     (h_ds_diff_U.mono fun z hz ↦
-       h_cB_w_sub (h_cB_w_w0 (Metric.closure_ball_subset_closedBall hz))).continuousOn⟩
-  have h_sphere_bound : ∀ z ∈ Metric.sphere w (ρ / 2),
-      ‖dslope f c z‖ ≤ max M 0 := fun z hz ↦
-    le_max_of_le_left
-      (hM ⟨(c, z), ⟨hc, h_cB_w_w0 (Metric.sphere_subset_closedBall hz)⟩, rfl⟩)
-  linarith [Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by positivity : (0:ℝ) < ρ / 2)
-    h_DC h_sphere_bound]
+  have hd : DifferentiableOn ℂ (dslope f c) U :=
+    (Complex.differentiableOn_dslope (hU_open.mem_nhds (hK_sub hc))).mpr hf
+  have h_DC : DiffContOnCl ℂ (dslope f c) (Metric.ball w (R / 2)) :=
+    (hd.mono (Metric.closure_ball_subset_closedBall.trans (hsub.trans hRU))).diffContOnCl
+  linarith [Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by positivity : (0 : ℝ) < R / 2)
+    (C := max M 0) h_DC fun z hz ↦ le_max_of_le_left
+      (hM ⟨(c, z), ⟨hc, hsub (Metric.sphere_subset_closedBall hz)⟩, rfl⟩)]
 
 end Complex.Contour
 

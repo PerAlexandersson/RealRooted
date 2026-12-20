@@ -217,37 +217,21 @@ theorem columnPermanent_updateCol_add_const_stable_of_mvStablePencil {n : ℕ}
     (h : MvStablePencil (columnDirection A j) (columnBase A j u)) :
     MvRealStable
       (columnPermanent (A.updateCol j fun i => u i + c)) := by
-  have hvector : (fun i => u i + c) = u + c • (fun _ : Fin n => 1) := by
-    funext i
-    simp
-  have hbaseOne : columnBase A j (fun _ : Fin n => 1) =
-      columnDirection A j := rfl
-  have hpoly :
-      columnPermanent (A.updateCol j fun i => u i + c) =
-        columnBase A j u + MvPolynomial.C c * columnDirection A j +
-          MvPolynomial.X j * columnDirection A j := by
-    rw [hvector, columnPermanent_updateCol_eq_base_add_X_mul,
-      columnBase_add, columnBase_smul, hbaseOne]
+  have hpoly : columnPermanent (A.updateCol j fun i => u i + c) =
+      columnBase A j u + MvPolynomial.C c * columnDirection A j +
+        MvPolynomial.X j * columnDirection A j := by
+    rw [show (fun i => u i + c) = u + c • (fun _ : Fin n => 1) by funext i; simp,
+      columnPermanent_updateCol_eq_base_add_X_mul, columnBase_add, columnBase_smul]
+    rfl
   rw [hpoly]
   intro z hz
   let w : Option (Fin n) → ℂ := fun o => o.elim (z j + c) z
-  have hw : ∀ o, 0 < (w o).im := by
-    intro o
-    cases o with
-    | none => simpa [w] using hz j
-    | some k => simpa [w] using hz k
-  have hwSome : w ∘ some = z := by
-    funext k
-    rfl
-  have hwNone : w none = z j + c := rfl
-  have hne := h w hw
+  have hne := h w (Option.forall.2 ⟨by simpa [w] using hz j, fun k => by simpa [w] using hz k⟩)
   simp only [complexifyMv, map_add, map_mul,
     MvPolynomial.map_C, MvPolynomial.map_X, MvPolynomial.map_rename,
     MvPolynomial.eval_rename, MvPolynomial.eval_C, MvPolynomial.eval_X,
-    hwSome, hwNone] at hne ⊢
-  intro hzero
-  apply hne
-  linear_combination hzero
+    show w ∘ some = z from rfl, show w none = z j + c from rfl] at hne ⊢
+  exact fun hzero => hne (by linear_combination hzero)
 
 /-- If every decreasing zero-one replacement of one column is stable, then
 every decreasing real replacement of that column is stable. -/

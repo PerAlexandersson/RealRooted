@@ -321,36 +321,21 @@ theorem eval_derivative_basis_of_ne {q : ℕ}
       (Lagrange.nodal Finset.univ x).derivative.eval (x i) /
         ((x i - x j) *
           (Lagrange.nodal Finset.univ x).derivative.eval (x j)) := by
-  let v := Lagrange.nodal Finset.univ x
-  let r := Lagrange.nodal (Finset.univ.erase j) x
-  let b := Lagrange.basis Finset.univ x j
-  let di := v.derivative.eval (x i)
-  let dj := v.derivative.eval (x j)
-  have hsub : x i - x j ≠ 0 := sub_ne_zero.mpr (fun h ↦ hij (hx h))
-  have hdj : dj ≠ 0 := eval_derivative_nodal_ne_zero x hx j
-  have hri : r.eval (x i) = 0 :=
+  have hsub : x i - x j ≠ 0 := sub_ne_zero.mpr (hx.ne hij)
+  have hdj := eval_derivative_nodal_ne_zero x hx j
+  have hri : (Lagrange.nodal (Finset.univ.erase j) x).eval (x i) = 0 :=
     Lagrange.eval_nodal_at_node (Finset.mem_erase.mpr ⟨hij, mem_univ i⟩)
-  have hv : v = (X - C (x j)) * r :=
-    Lagrange.nodal_eq_mul_nodal_erase (mem_univ j)
-  have hdi : di = (x i - x j) * r.derivative.eval (x i) := by
-    dsimp only [di]
-    rw [hv, derivative_mul]
-    simp only [eval_add, eval_mul, derivative_sub, derivative_X,
-      derivative_C, sub_zero, eval_sub, eval_X, eval_C, hri,
-      one_mul, zero_add]
-  have hb : b = C dj⁻¹ * r := by
-    rw [show b = C (Lagrange.nodalWeight Finset.univ x j) * r by
-      dsimp only [b, r]
-      rw [Lagrange.basis_eq_prod_sub_inv_mul_nodal_div (mem_univ j),
-        ← Lagrange.nodal_erase_eq_nodal_div (mem_univ j)]]
-    rw [Lagrange.nodalWeight_eq_eval_derivative_nodal (mem_univ j)]
-  rw [show (Lagrange.basis Finset.univ x j).derivative.eval (x i) =
-      dj⁻¹ * r.derivative.eval (x i) by
-    change b.derivative.eval (x i) = _
-    rw [hb, derivative_C_mul, eval_mul, eval_C]]
-  change dj⁻¹ * r.derivative.eval (x i) = di / ((x i - x j) * dj)
-  field_simp [hsub, hdj]
-  linarith [hdi]
+  have hdi : (Lagrange.nodal Finset.univ x).derivative.eval (x i) =
+      (x i - x j) * (Lagrange.nodal (Finset.univ.erase j) x).derivative.eval (x i) := by
+    rw [Lagrange.nodal_eq_mul_nodal_erase (mem_univ j), derivative_mul]
+    simp [hri]
+  have hb : Lagrange.basis Finset.univ x j = C ((Lagrange.nodal Finset.univ x).derivative.eval
+      (x j))⁻¹ * Lagrange.nodal (Finset.univ.erase j) x := by
+    rw [Lagrange.basis_eq_prod_sub_inv_mul_nodal_div (mem_univ j),
+      ← Lagrange.nodal_erase_eq_nodal_div (mem_univ j),
+      Lagrange.nodalWeight_eq_eval_derivative_nodal (mem_univ j)]
+  rw [hb, derivative_C_mul, eval_mul, eval_C, hdi]
+  field_simp
 
 /-- At a different node, the second cardinal derivative is determined by the
 first and second derivatives of the nodal polynomial. -/

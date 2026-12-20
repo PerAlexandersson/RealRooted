@@ -251,32 +251,11 @@ private theorem det_tridiagonal_first_rec {R : Type*} [CommRing R] {N : ℕ}
   have hoff : (A.submatrix (1 : Fin (N + 2)).succAbove Fin.succ).det =
       A 0 1 * ((A.submatrix Fin.succ Fin.succ).submatrix
         Fin.succ Fin.succ).det := by
-    let B := A.submatrix (1 : Fin (N + 2)).succAbove Fin.succ
-    have hBrow : ∀ j : Fin N, B 0 j.succ = 0 := by
-      intro j
-      simpa [B, Matrix.submatrix] using hrow j
-    have hB00 : B 0 0 = A 0 1 := by simp [B, Matrix.submatrix]
-    have hBtail : B.submatrix Fin.succ Fin.succ =
-        (A.submatrix Fin.succ Fin.succ).submatrix
-          Fin.succ Fin.succ := by
-      ext i j
-      simp [B, Matrix.submatrix]
-    change B.det = _
     rw [Matrix.det_succ_row_zero, Fin.sum_univ_succ]
-    simp_rw [hBrow]
-    rw [hB00]
-    simp only [Fin.val_zero, pow_zero, one_mul]
-    rw [Fin.succAbove_zero, hBtail]; simp
-  rw [Matrix.det_succ_column_zero, Fin.sum_univ_succ,
-    Fin.sum_univ_succ]
-  simp_rw [hcol]
-  simp only [Nat.succ_eq_add_one, Fin.coe_ofNat_eq_mod, Nat.zero_mod,
-    Std.le_refl, Nat.eq_zero_of_le_zero, pow_zero, one_mul,
-    Fin.succAbove_zero, Fin.succ_zero_eq_one, Nat.one_mod, pow_one,
-    neg_mul, Fin.val_succ, mul_zero, zero_mul, Finset.sum_const_zero,
-    add_zero, Matrix.submatrix_submatrix]
-  rw [hoff]
-  rw [Matrix.submatrix_submatrix]; ring
+    simp [Matrix.submatrix, hrow]
+  rw [Matrix.det_succ_column_zero, Fin.sum_univ_succ, Fin.sum_univ_succ]
+  simp [hcol, hoff, Matrix.submatrix_submatrix]
+  ring
 
 /-- The characteristic polynomial of a tridiagonal matrix satisfies the
 continuant recurrence obtained by deleting its first row and column. -/

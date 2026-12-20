@@ -119,11 +119,6 @@ theorem completeMatchingCount_pos {n m : ℕ} (h : 2 * m ≤ n) :
   rw [completeMatchingCount_of_le h]
   positivity
 
-private theorem cast_factorial_succ_succ (n : ℕ) :
-    ((n + 2).factorial : ℝ) = ((n : ℝ) + 2) * ((n : ℝ) + 1) * (n.factorial : ℝ) := by
-  norm_num [Nat.factorial_succ]
-  ring
-
 private theorem cast_factorial_succ' (n : ℕ) :
     ((n + 1).factorial : ℝ) = ((n : ℝ) + 1) * (n.factorial : ℝ) := by
   norm_num [Nat.factorial_succ]
@@ -133,35 +128,21 @@ unmatched or matched to one of the other `n + 1` vertices. -/
 theorem completeMatchingCount_succ_succ (n k : ℕ) :
     completeMatchingCount (n + 2) (k + 1) =
       completeMatchingCount (n + 1) (k + 1) + ((n : ℝ) + 1) * completeMatchingCount n k := by
-  have hf (a : ℕ) : (a.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero a)
   rcases lt_trichotomy (2 * (k + 1)) (n + 2) with h | h | h
   · obtain ⟨e, rfl⟩ : ∃ e, n = 2 * k + e + 1 := ⟨n - 2 * k - 1, by lia⟩
     rw [completeMatchingCount_of_le (by lia), completeMatchingCount_of_le (by lia),
       completeMatchingCount_of_le (by lia),
       show 2 * k + e + 1 + 2 - 2 * (k + 1) = e + 1 by lia,
       show 2 * k + e + 1 + 1 - 2 * (k + 1) = e by lia,
-      show 2 * k + e + 1 - 2 * k = e + 1 by lia,
-      cast_factorial_succ_succ, cast_factorial_succ' (2 * k + e + 1), cast_factorial_succ' e,
-      cast_factorial_succ' k]
-    have hF := hf (2 * k + e + 1)
-    have hE := hf e
-    have hK := hf k
-    generalize ((2 * k + e + 1).factorial : ℝ) = F at hF ⊢
-    generalize (e.factorial : ℝ) = E at hE ⊢
-    generalize (k.factorial : ℝ) = K at hK ⊢
-    push_cast
+      show 2 * k + e + 1 - 2 * k = e + 1 by lia]
+    push_cast [Nat.factorial_succ]
     field_simp
     ring
   · obtain rfl : n = 2 * k := by lia
     rw [completeMatchingCount_of_le (by lia), completeMatchingCount_eq_zero (by lia),
       completeMatchingCount_of_le (by lia),
-      show 2 * k + 2 - 2 * (k + 1) = 0 by lia, show 2 * k - 2 * k = 0 by lia,
-      cast_factorial_succ_succ, cast_factorial_succ' k]
-    have hF := hf (2 * k)
-    have hK := hf k
-    generalize ((2 * k).factorial : ℝ) = F at hF ⊢
-    generalize (k.factorial : ℝ) = K at hK ⊢
-    push_cast
+      show 2 * k + 2 - 2 * (k + 1) = 0 by lia, show 2 * k - 2 * k = 0 by lia]
+    push_cast [Nat.factorial_succ]
     field_simp
     ring
   · rw [completeMatchingCount_eq_zero h, completeMatchingCount_eq_zero (by lia),

@@ -43,30 +43,19 @@ private theorem convolution_getD_le_of_add
   induction t using Multiset.induction_on with
   | empty => simp only [Multiset.card_zero, add_zero] at hst ⊢; rfl
   | @cons a t ih =>
-    have ht : s.card + t.card < n := by simp only [Multiset.card_cons] at hst; lia
+    have h1 := natDegree_rootPolynomial (s + t)
+    have h2 := natDegree_rootPolynomial u
+    simp only [Multiset.card_add, Multiset.card_cons] at h1 hst
     have hsmall := finiteFreeAdditiveConvolution_ne_zero_and_natDegree (n := n)
-      (rootPolynomial_ne_zero (s + t)) (rootPolynomial_ne_zero u)
-      (by simp only [natDegree_rootPolynomial, Multiset.card_add]; lia)
-      (by simpa only [natDegree_rootPolynomial] using hu)
-      (by simp only [natDegree_rootPolynomial, Multiset.card_add]; lia)
-    have hstep := interlaces_finiteFreeAdditiveConvolution_mul_X_sub_C
+      (rootPolynomial_ne_zero (s + t)) (rootPolynomial_ne_zero u) (by lia) (by lia) (by lia)
+    have hstep := interlaces_finiteFreeAdditiveConvolution_mul_X_sub_C (n := n)
       (rootPolynomial_ne_zero (s + t)) (rootPolynomial_splits (s + t))
-      (rootPolynomial_ne_zero u) (rootPolynomial_splits u)
-      (by simpa only [natDegree_rootPolynomial, Multiset.card_add] using ht)
-      (by simpa only [natDegree_rootPolynomial] using hu)
-      (by simp only [natDegree_rootPolynomial, Multiset.card_add]; lia) a
-    have hi' : i < (finiteFreeAdditiveConvolution n (rootPolynomial (s + t))
-        (rootPolynomial u)).natDegree := by
-      rw [hsmall.2]
-      simp only [natDegree_rootPolynomial, Multiset.card_add]
-      lia
-    have hbound := (hstep.orderedRoot_bounds_of_natDegree rfl
-      hstep.2.2.1.symm ⟨i, hi'⟩).1
-    have heq : rootPolynomial (s + a ::ₘ t) =
-        (X - C a) * rootPolynomial (s + t) := by
-      simp only [rootPolynomial, Multiset.map_add, Multiset.map_cons,
-        Multiset.prod_add, Multiset.prod_cons]
-      ring
+      (rootPolynomial_ne_zero u) (rootPolynomial_splits u) (by lia) (by lia) (by lia) a
+    have hbound := (hstep.orderedRoot_bounds_of_natDegree rfl hstep.2.2.1.symm
+      ⟨i, by rw [hsmall.2, h1, h2]; lia⟩).1
+    have heq : rootPolynomial (s + a ::ₘ t) = (X - C a) * rootPolynomial (s + t) := by
+      rw [Multiset.add_cons, rootPolynomial, Multiset.map_cons, Multiset.prod_cons,
+        rootPolynomial]
     rw [heq]
     exact hbound.trans (ih (by lia))
 

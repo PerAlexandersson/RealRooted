@@ -96,31 +96,17 @@ theorem derivativeValueMatrix_mul_derivativeContraction (F : ℝ[X]) (n : ℕ) (
     weightedDerivativeKernel κ F.coeff i.val j.val
   rw [upperLacePair_two_mul]
   rcases Nat.eq_zero_or_pos j.val with hj | hj
-  · simp only [hj, dite_true, add_zero, Nat.zero_le, ite_true, Nat.sub_zero,
-      Polynomial.coeff_derivative, weightedDerivativeKernel, Nat.cast_zero, zero_add]
-    push_cast
-    ring
+  · simp [hj, weightedDerivativeKernel, Polynomial.coeff_derivative]; ring
   · obtain ⟨k, hk⟩ : ∃ k, j.val = k + 1 := ⟨j.val - 1, by lia⟩
     rw [dite_eq_right hj.ne', show 2 * j.val - 1 = 2 * k + 1 by lia,
       upperLacePair_two_mul_add_one]
     simp only [weightedDerivativeKernel, hk, Nat.add_le_add_iff_right]
-    rcases lt_trichotomy k i.val with hki | hki | hki
-    · obtain ⟨m, hm⟩ : ∃ m, i.val = k + 1 + m := ⟨i.val - (k + 1), by lia⟩
-      have e1 : i.val - (k + 1) = m := by lia
-      have e2 : i.val - k = m + 1 := by lia
-      have e3 : i.val + 1 - (k + 1) = m + 1 := by lia
-      rw [ite_eq_left (by lia : k + 1 ≤ i.val), ite_eq_left hki.le, ite_eq_left hki.le,
-        e1, e2, e3, Polynomial.coeff_derivative]
-      push_cast
-      ring
-    · have e : i.val - k = 0 := by lia
-      have e' : i.val + 1 - (k + 1) = 0 := by lia
-      rw [ite_eq_right (by lia : ¬ k + 1 ≤ i.val), ite_eq_left hki.le, ite_eq_left hki.le, e, e']
-      push_cast
-      ring
-    · rw [ite_eq_right (by lia : ¬ k + 1 ≤ i.val), ite_eq_right (by lia : ¬ k ≤ i.val),
-        ite_eq_right (by lia : ¬ k ≤ i.val)]
-      simp
+    generalize (i : ℕ) = a
+    rcases lt_or_ge a k with h | h
+    · simp [show ¬ k + 1 ≤ a by lia, show ¬ k ≤ a by lia]
+    · obtain ⟨_ | m, rfl⟩ := Nat.exists_eq_add_of_le h
+      · simp; ring
+      · simp [Polynomial.coeff_derivative, show k + (m + 1) - (k + 1) = m by lia]; ring
 
 /-- A nonconstant real-rooted polynomial with nonnegative coefficients has a
 TN derivative/value coefficient matrix. -/

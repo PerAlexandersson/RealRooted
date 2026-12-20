@@ -187,33 +187,20 @@ private theorem dotProduct_mulVec_le (D : Matrix ι ι ℝ) (hD : D.IsHermitian)
         e (4 - diagonal (RCLike.ofReal ∘ hD.eigenvalues) ^ 2) := by
       simp only [map_sub, map_ofNat, map_pow]
       rw [← hD.spectral_theorem]
-    rw [he]
-    change (hD.eigenvectorUnitary.val *
-      (4 - diagonal (RCLike.ofReal ∘ hD.eigenvalues) ^ 2) *
-        star hD.eigenvectorUnitary.val).PosSemidef
+    rw [he, Unitary.conjStarAlgAut_apply]
     apply Matrix.PosSemidef.mul_mul_conjTranspose_same
-    have heq : (4 - diagonal (RCLike.ofReal ∘ hD.eigenvalues) ^ 2 : Matrix ι ι ℝ) =
-        diagonal (fun i => 4 - hD.eigenvalues i ^ 2) := by
-      ext i j
-      by_cases hij : i = j
-      · subst j; simp [pow_two, Matrix.ofNat_apply]
-      · simp [pow_two, Matrix.ofNat_apply, hij]
-    rw [heq, posSemidef_diagonal_iff]
+    rw [diagonal_pow, ← diagonal_ofNat, diagonal_sub, posSemidef_diagonal_iff]
     intro i
     have hi := hsp (hD.eigenvalues_mem_spectrum_real i)
+    change 0 ≤ 4 - hD.eigenvalues i ^ 2
     nlinarith [hi.1, hi.2]
   have hc := hpos.dotProduct_mulVec_nonneg c
-  have hs : 0 ≤ (2 • b - D *ᵥ c) ⬝ᵥ (2 • b - D *ᵥ c) := by
-    exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+  have hs : 0 ≤ ((2 : ℝ) • b - D *ᵥ c) ⬝ᵥ ((2 : ℝ) • b - D *ᵥ c) :=
+    Finset.sum_nonneg fun i _ => mul_self_nonneg _
   have ht : (D *ᵥ c) ⬝ᵥ (D *ᵥ c) = c ⬝ᵥ (D ^ 2) *ᵥ c := by
-    calc
-      _ = c ⬝ᵥ Dᵀ *ᵥ (D *ᵥ c) := by rw [Matrix.dotProduct_transpose_mulVec]
-      _ = _ := by rw [show Dᵀ = D from hD.eq, mulVec_mulVec, pow_two]
-  simp only [sub_mulVec, Matrix.ofNat_mulVec, dotProduct_sub, dotProduct_smul,
-    smul_eq_mul, star_trivial] at hc
-  simp only [sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul,
-    dotProduct_comm (D *ᵥ c) b, ht] at hs
-  norm_num only [nsmul_eq_mul, Nat.cast_ofNat] at hs
+    rw [pow_two, ← mulVec_mulVec, ← dotProduct_transpose_mulVec, show Dᵀ = D from hD.eq]
+  simp only [sub_mulVec, Matrix.ofNat_mulVec, dotProduct_sub, dotProduct_smul, smul_eq_mul,
+    star_trivial, sub_dotProduct, smul_dotProduct, dotProduct_comm (D *ᵥ c) b, ht] at hc hs
   nlinarith
 
 private lemma map_chebMatrix (D : Matrix ι ι ℝ) (v : ι → ℝ) (x : ℝ) (n : ℕ) :

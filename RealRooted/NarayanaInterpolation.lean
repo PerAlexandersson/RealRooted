@@ -166,38 +166,15 @@ private theorem continuous_vandermonde
     ∑ j ∈ range (k + 1),
         (Nat.choose k j : ℝ) * Nat.choose (n - k) j / Ring.choose (θ + j) j =
       Ring.choose (n + θ) k / Ring.choose (θ + k) k := by
-  have hkChoose : Ring.choose (θ + k) k ≠ 0 := by
-    intro h
-    have heq := factorial_mul_ring_choose_eq_ascPochhammer θ k
-    rw [h, mul_zero] at heq
-    exact (ascPochhammer_pos k (θ + 1) (by linarith)).ne' heq.symm
-  apply (eq_div_iff hkChoose).2
-  rw [Finset.sum_mul]
-  have hv := Ring.add_choose_eq (R := ℝ) k
-    (Commute.all ((n - k : ℕ) : ℝ) (θ + k))
-  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hv
-  calc
-    ∑ j ∈ range (k + 1),
-        ((Nat.choose k j : ℝ) * Nat.choose (n - k) j /
-          Ring.choose (θ + j) j) * Ring.choose (θ + k) k =
-        ∑ j ∈ range (k + 1),
-          Ring.choose ((n - k : ℕ) : ℝ) j *
-            Ring.choose (θ + k) (k - j) := by
-          apply Finset.sum_congr rfl
-          intro j hj
-          have hjk : j ≤ k := by simpa using hj
-          rw [Ring.choose_natCast]
-          rw [show ((Nat.choose k j : ℝ) * Nat.choose (n - k) j /
-              Ring.choose (θ + j) j) * Ring.choose (θ + k) k =
-              (Ring.choose (θ + k) k * (Nat.choose k j : ℝ) /
-                Ring.choose (θ + j) j) * Nat.choose (n - k) j by ring,
-            ring_choose_mul_nat_choose_div hθ hjk]
-          ring
-    _ = Ring.choose (((n - k : ℕ) : ℝ) + (θ + k)) k := hv.symm
-    _ = Ring.choose (n + θ) k := by
-      apply congrArg (fun x : ℝ ↦ Ring.choose x k)
-      rw [Nat.cast_sub hk]
-      ring
+  have hkc : Ring.choose (θ + k) k ≠ 0 := fun h => by
+    simpa [h] using ring_choose_mul_nat_choose_div hθ (le_refl k)
+  rw [eq_div_iff hkc, Finset.sum_mul,
+    ← show ((n - k : ℕ) : ℝ) + (θ + k) = n + θ by rw [Nat.cast_sub hk]; ring,
+    Ring.add_choose_eq k (Commute.all ((n - k : ℕ) : ℝ) (θ + k)),
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [Ring.choose_natCast, ← ring_choose_mul_nat_choose_div hθ (by simpa using hj)]
+  ring
 
 private def narayanaInterpolationGammaCoeff (θ : ℝ) (n j : ℕ) : ℝ :=
   ((Nat.choose n j * Nat.choose (n - j) j : ℕ) : ℝ) /

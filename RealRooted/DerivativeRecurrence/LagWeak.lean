@@ -39,27 +39,14 @@ theorem derivativeLag_strictInterl_of_nonnegCoeffs_of_step
   induction n with
   | zero => exact hbase
   | succ n ih =>
-      have hroot : ∀ r, (P (n + 1)).IsRoot r → r ≤ 0 := by
-        intro r hr
-        exact isRoot_nonpos_of_hasNonnegCoeffs
-          (hnn (n + 1)) (hpos (n + 1)).ne_zero hr
-      have hF_pos : HasPosLeadingCoeff
-          (U n * P (n + 1) + V n * (P (n + 1)).derivative + W n * P n) := by
-        rw [← hrec n]
-        exact hpos (n + 2)
-      have hdeg_lo : (P (n + 1)).natDegree ≤
-          (U n * P (n + 1) + V n * (P (n + 1)).derivative + W n * P n).natDegree := by
-        rw [← hrec n]
-        rcases hstep (n + 1) with hsame | hsucc <;> lia
-      have hdeg_hi :
-          (U n * P (n + 1) + V n * (P (n + 1)).derivative + W n * P n).natDegree ≤
-            (P (n + 1)).natDegree + 1 := by
-        rw [← hrec n]
-        rcases hstep (n + 1) with hsame | hsucc <;> lia
+      have hroot : ∀ r, (P (n + 1)).IsRoot r → r ≤ 0 := fun r hr ↦
+        isRoot_nonpos_of_hasNonnegCoeffs (hnn (n + 1)) (hpos (n + 1)).ne_zero hr
       have hnext := LiuWang.strictInterl_derivative_lag_of_eval_nonpos
-        (hpos (n + 1)).ne_zero ih.2.1.2 (hpos (n + 1)) ih (hpos n) hF_pos
-        hdeg_lo hdeg_hi (fun r hr ↦ hV n r (hroot r hr))
-        (fun r hr ↦ hW n r (hroot r hr))
+        (u := U n) (v := V n) (w := W n) (hpos (n + 1)).ne_zero ih.2.1.2 (hpos (n + 1)) ih
+        (hpos n) (hrec n ▸ hpos (n + 2))
+        (by rw [← hrec n]; rcases hstep (n + 1) with h | h <;> lia)
+        (by rw [← hrec n]; rcases hstep (n + 1) with h | h <;> lia)
+        (fun r hr ↦ hV n r (hroot r hr)) (fun r hr ↦ hW n r (hroot r hr))
       rwa [← hrec n] at hnext
 
 /-- A derivative-free affine lag can be translated to a nonnegative `X`-lag.  It is enough

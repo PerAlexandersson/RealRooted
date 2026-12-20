@@ -59,32 +59,13 @@ theorem comparisonBottomSupport_map (f : Nat ↪ Nat) (w : List Nat)
       | nil => simp [comparisonBottomSupport]
       | cons b w =>
           simp only [List.map_cons, comparisonWord] at hcomp
-          have hdecide : decide (f a < f b) = decide (a < b) :=
-            List.cons.inj hcomp |>.1
-          have htail :
-              comparisonWord ((b :: w).map f) =
-                comparisonWord (b :: w) :=
-            List.cons.inj hcomp |>.2
-          by_cases hab : a < b
-          · have hfab : f a < f b := by
-              by_contra hn
-              simp [hab, hn] at hdecide
-            simp only [List.map_cons]
-            rw [comparisonBottomSupport, ite_eq_left hfab,
-              comparisonBottomSupport, ite_eq_left hab]
-            change comparisonBottomSupport ((b :: w).map f) =
-              (comparisonBottomSupport (b :: w)).map f
-            exact ih htail
-          · have hfab : ¬ f a < f b := by
-              intro hf
-              simp [hab, hf] at hdecide
-            simp only [List.map_cons]
-            rw [comparisonBottomSupport, ite_eq_right hfab,
-              comparisonBottomSupport, ite_eq_right hab, Finset.map_insert]
-            congr 1
-            change comparisonBottomSupport ((b :: w).map f) =
-              (comparisonBottomSupport (b :: w)).map f
-            exact ih htail
+          obtain ⟨hdecide, htail⟩ := List.cons.inj hcomp
+          rw [decide_eq_decide] at hdecide
+          simp only [List.map_cons, comparisonBottomSupport, hdecide]
+          split_ifs
+          · exact ih htail
+          · rw [Finset.map_insert]
+            exact congrArg _ (ih htail)
 
 /-- The embedding `Nat.succ` of the natural numbers into themselves. -/
 def succEmbedding : Nat ↪ Nat where
