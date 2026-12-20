@@ -352,37 +352,22 @@ private theorem forall₂_drop_append_replicate_of_upper_count_offset
       (qs.filter (x ≤ ·)).length ≤ (ps.filter (x ≤ ·)).length + ell) :
     List.Forall₂ (· ≤ ·) qs
       (ps.drop ell ++ List.replicate ell M) := by
-  apply List.forall₂_of_length_eq_of_get
-  · rw [List.length_append, List.length_drop, List.length_replicate,
-      Nat.sub_add_cancel hell, hlen]
-  intro i hiq hit
+  refine List.forall₂_of_length_eq_of_get ?_ fun i hiq hit => ?_
+  · rw [List.length_append, List.length_drop, List.length_replicate]
+    lia
   by_cases hi : i < (ps.drop ell).length
-  · have hi_shift : i + ell < ps.length := by
+  · have hi' : i + ell < ps.length := by
       rw [List.length_drop] at hi
-      exact Nat.lt_sub_iff_add_lt.mp hi
-    have hcoord : qs[i] ≤ ps[i + ell] := by
-      by_contra hnot
-      have hlt : ps[i + ell] < qs[i] := lt_of_not_ge hnot
-      have hq_lower := sorted_card_filter_ge_at_index hqs hiq
-      have hp_upper := sorted_card_filter_ge_le_of_index_lt hps hi_shift hlt
-      have hcnt := hcount qs[i]
-      rw [← hlen] at hq_lower
       lia
-    have htarget :
-        (ps.drop ell ++ List.replicate ell M).get ⟨i, hit⟩ =
-          ps[i + ell] := by
-      change (ps.drop ell ++ List.replicate ell M)[i] = ps[i + ell]
-      rw [List.getElem_append_left hi]
-      simp [Nat.add_comm]
-    rwa [htarget]
-  · have hqmem : qs.get ⟨i, hiq⟩ ∈ qs := List.get_mem _ _
-    have hqiM := hM _ hqmem
-    have htarget :
-        (ps.drop ell ++ List.replicate ell M).get ⟨i, hit⟩ = M := by
-      change (ps.drop ell ++ List.replicate ell M)[i] = M
-      rw [List.getElem_append_right (Nat.le_of_not_gt hi)]
-      simp
-    rwa [htarget]
+    have h : qs[i] ≤ ps[i + ell] := by
+      by_contra hnot
+      have h1 := sorted_card_filter_ge_at_index hqs hiq
+      have h2 := sorted_card_filter_ge_le_of_index_lt hps hi' (lt_of_not_ge hnot)
+      have h3 := hcount qs[i]
+      lia
+    simpa [List.getElem_append_left hi, Nat.add_comm] using h
+  · have h := hM _ (List.get_mem qs ⟨i, hiq⟩)
+    simpa [List.getElem_append_right (Nat.le_of_not_gt hi)] using h
 
 /-- Coordinatewise root order implies monotonicity of strict upper root
 counts. -/

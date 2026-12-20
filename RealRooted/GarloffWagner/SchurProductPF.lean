@@ -378,7 +378,7 @@ private theorem factorialHadamardProduct_interl_of_kreinSummandExpansion_of_deri
           (hF q u hfactor).hasNonnegCoeffs)
 
 /-- The PF-preservation step follows from the lower-total-degree induction hypotheses. -/
-private lemma factorialHadamardProduct_isPF_of_lower_degree
+private theorem factorialHadamardProduct_isPF_of_lower_degree
     {n : ℕ} {f p : ℝ[X]} (hf : IsPFPolynomial f) (hp : IsPFPolynomial p)
     (hmeasure : f.natDegree + p.natDegree = n)
     (hA_lt : ∀ {f p : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial p →
@@ -389,35 +389,16 @@ private lemma factorialHadamardProduct_isPF_of_lower_degree
         g.natDegree + p.natDegree < n →
           Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p)) :
     IsPFPolynomial (factorialHadamardProduct f p) := by
-  by_cases hf0 : f = 0
-  · rw [hf0, factorialHadamardProduct_zero_left]
-    exact IsPFPolynomial.zero
-  by_cases hp0 : p = 0
-  · rw [hp0, factorialHadamardProduct_zero_right]
-    exact IsPFPolynomial.zero
   by_cases hpdeg0 : p.natDegree = 0
   · exact factorialHadamardProduct_pf_of_right_natDegree_eq_zero hf hp hpdeg0
   rcases hp.exists_X_sub_C_factor_of_pos_natDegree (Nat.pos_of_ne_zero hpdeg0) with
     ⟨u, q, hu, hfactor, hq, hqdeg⟩
-  have hF : IsPFPolynomial (factorialHadamardProduct f q) := by
-    apply hA_lt hf hq
-    rw [← hmeasure]
-    lia
-  have hfD : IsPFPolynomial (derivative f) := hf.derivative
-  have hD : IsPFPolynomial (factorialHadamardProduct (derivative f) q) := by
-    apply hA_lt hfD hq
-    have hDdeg : (derivative f).natDegree ≤ f.natDegree := by simp
-    rw [← hmeasure]
-    lia
-  have hder :
-      Interl (factorialHadamardProduct (derivative f) q)
-        (factorialHadamardProduct f q) := by
-    apply hB_lt hfD hf hq hf.derivative_interl_self
-    rw [← hmeasure]
-    lia
+  subst hmeasure
+  have hdeg := Polynomial.natDegree_derivative_le f
   rw [hfactor]
-  exact factorialHadamardProduct_pf_right_linearFactor_of_derivative_interl
-    hu hder hF hD
+  exact factorialHadamardProduct_pf_right_linearFactor_of_derivative_interl hu
+    (hB_lt hf.derivative hf hq hf.derivative_interl_self (by lia))
+    (hA_lt hf hq (by lia)) (hA_lt hf.derivative hq (by lia))
 
 /-- The interlacing step follows from PF preservation and lower-degree deleted factors. -/
 private theorem factorialHadamardProduct_interl_of_lower_degree

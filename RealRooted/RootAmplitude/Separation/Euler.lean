@@ -148,43 +148,18 @@ finite length. -/
 theorem exp_neg_pi_sq_div_six_le_staircaseProd {d : ℝ} (hd : 0 < d) (N : ℕ) :
     Real.exp (-(Real.pi ^ 2 / 6 / d))
       ≤ staircaseProd (Real.exp d) N := by
-  have hfactor : ∀ j ∈ range N,
-      (0 : ℝ) < 1 - Real.exp (-((j + 1 : ℕ) * d)) := by
-    intro j _
-    have hlt : Real.exp (-((j + 1 : ℕ) * d)) < 1 := by
-      refine Real.exp_lt_one_iff.mpr ?_
-      have hpositive : (0 : ℝ) < ((j : ℝ) + 1) * d := by positivity
-      push_cast
-      linarith
-    linarith
-  have hproduct : (0 : ℝ) <
-      ∏ j ∈ range N, (1 - Real.exp (-((j + 1 : ℕ) * d))) :=
-    Finset.prod_pos hfactor
-  have hlog :
-      Real.log (∏ j ∈ range N, (1 - Real.exp (-((j + 1 : ℕ) * d))))
-        = ∑ j ∈ range N, Real.log (1 - Real.exp (-((j + 1 : ℕ) * d))) :=
-    Real.log_prod (fun j hj => ne_of_gt (hfactor j hj))
+  have hfactor : ∀ j ∈ range N, (0 : ℝ) < 1 - Real.exp (-((j + 1 : ℕ) * d)) := fun j _ =>
+    sub_pos.2 (Real.exp_lt_one_iff.2 (neg_lt_zero.2 (by positivity)))
   have hsum := sum_neg_log_le hd N
   rw [Finset.sum_neg_distrib] at hsum
-  have hlower :
-      -(Real.pi ^ 2 / 6 / d)
-        ≤ Real.log (∏ j ∈ range N, (1 - Real.exp (-((j + 1 : ℕ) * d)))) := by
-    rw [hlog]
-    linarith
   have hrewrite : staircaseProd (Real.exp d) N
       = ∏ j ∈ range N, (1 - Real.exp (-((j + 1 : ℕ) * d))) := by
     unfold staircaseProd
-    refine Finset.prod_congr rfl ?_
-    intro j _
-    rw [← Real.exp_nat_mul, ← Real.exp_neg]
+    exact Finset.prod_congr rfl fun j _ => by rw [← Real.exp_nat_mul, ← Real.exp_neg]
   rw [hrewrite]
-  calc
-    Real.exp (-(Real.pi ^ 2 / 6 / d))
-        ≤ Real.exp
-            (Real.log (∏ j ∈ range N, (1 - Real.exp (-((j + 1 : ℕ) * d))))) :=
-      Real.exp_le_exp.mpr hlower
-    _ = ∏ j ∈ range N, (1 - Real.exp (-((j + 1 : ℕ) * d))) :=
-      Real.exp_log hproduct
+  refine (Real.le_log_iff_exp_le (Finset.prod_pos hfactor)).1 ?_
+  rw [Real.log_prod fun j hj => (hfactor j hj).ne']
+  linarith
 
 /-- A finite exponentially separated positive sequence has the full
 index-dependent Euler lower bound on every amplitude. -/
@@ -194,40 +169,28 @@ theorem exp_gain_le_amplitude_of_separation {g : ℕ → ℝ} {n : ℕ} {d : ℝ
     {k : ℕ} (hk : k < n) :
     Real.exp (d * (k * (k + 1) / 2) - Real.pi ^ 2 / (3 * d))
       ≤ amplitude g n k := by
-  have hq : (1 : ℝ) ≤ Real.exp d := (Real.one_lt_exp_iff.mpr hd).le
-  have hstrict := hsep.strictMonoOnRange (Real.one_lt_exp_iff.mpr hd) hpos
-  rw [amplitude_eq_lower_mul_upper g n k hk hpos hstrict]
+  have hq : (1 : ℝ) < Real.exp d := Real.one_lt_exp_iff.mpr hd
+  rw [amplitude_eq_lower_mul_upper g n k hk hpos (hsep.strictMonoOnRange hq hpos)]
   set L : ℝ := Real.exp (-(Real.pi ^ 2 / 6 / d)) with hL
   have hLpos : 0 < L := Real.exp_pos _
-  have hLk : L ≤ staircaseProd (Real.exp d) k :=
-    exp_neg_pi_sq_div_six_le_staircaseProd hd k
-  have hLN : L ≤ staircaseProd (Real.exp d) (n - k - 1) :=
-    exp_neg_pi_sq_div_six_le_staircaseProd hd (n - k - 1)
-  have hbelowCompare := staircaseProd_below hq hpos hsep hk
-  rw [prod_sub_one_eq_staircaseProd (Real.exp_ne_zero d) k] at hbelowCompare
   have hgainPos : (0 : ℝ) < Real.exp d ^ (k * (k + 1) / 2) := by positivity
-  have hbelow : Real.exp d ^ (k * (k + 1) / 2) * L
-      ≤ ∏ i ∈ range k, (g k / g i - 1) :=
-    le_trans (mul_le_mul_of_nonneg_left hLk hgainPos.le) hbelowCompare
-  have habove : L
-      ≤ ∏ j ∈ range (n - k - 1), (1 - g k / g (k + 1 + j)) :=
-    le_trans hLN (staircaseProd_above hq hpos hsep (by lia))
-  have hproduct := mul_le_mul hbelow habove hLpos.le
-    (le_trans (mul_pos hgainPos hLpos).le hbelow)
+  have hbelow := staircaseProd_below hq.le hpos hsep hk
+  rw [prod_sub_one_eq_staircaseProd (Real.exp_ne_zero d) k] at hbelow
+  replace hbelow := (mul_le_mul_of_nonneg_left (exp_neg_pi_sq_div_six_le_staircaseProd hd k)
+    hgainPos.le).trans hbelow
   have hcollect :
       (Real.exp d ^ (k * (k + 1) / 2) * L) * L
         = Real.exp (d * (k * (k + 1) / 2) - Real.pi ^ 2 / (3 * d)) := by
-    have htri : (((k * (k + 1) / 2 : ℕ) : ℝ))
-        = (k : ℝ) * ((k : ℝ) + 1) / 2 := by
-      rw [Nat.cast_div
-        (Nat.even_mul_succ_self k).two_dvd (by norm_num)]
-      push_cast
-      rfl
-    rw [hL, ← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add, htri]
+    rw [hL, ← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add,
+      Nat.cast_div (Nat.even_mul_succ_self k).two_dvd (by norm_num)]
     congr 1
+    push_cast
     field_simp
     ring
-  rwa [hcollect] at hproduct
+  exact hcollect.symm.trans_le (mul_le_mul hbelow
+    ((exp_neg_pi_sq_div_six_le_staircaseProd hd (n - k - 1)).trans
+      (staircaseProd_above hq.le hpos hsep (by lia))) hLpos.le
+    ((mul_pos hgainPos hLpos).le.trans hbelow))
 
 /-- The index-free amplitude bound obtained by discarding the nonnegative
 triangular gain. -/

@@ -64,40 +64,25 @@ private theorem forall2_le_of_countP_le
     (hcount : ∀ t : ℕ, ys.countP (· ≤ t) ≤ xs.countP (· ≤ t)) :
     List.Forall₂ (· ≤ ·) xs ys := by
   induction xs generalizing ys with
-  | nil =>
-      cases ys with
-      | nil => exact List.Forall₂.nil
-      | cons y ys => simp at hlen
+  | nil => cases ys <;> simp_all
   | cons x xs ih =>
-      cases ys with
-      | nil => simp at hlen
-      | cons y ys =>
-          have htail_len : xs.length = ys.length := by simpa using Nat.succ.inj hlen
-          have hxle_y : x ≤ y := by
-            by_contra hnot
-            have hyltx : y < x := Nat.lt_of_not_ge hnot
-            have hzero : (x :: xs).countP (· ≤ y) = 0 :=
-              countP_eq_zero_of_sortedLT_head_gt hxs hyltx
-            have hle := hcount y
-            rw [hzero] at hle
-            have hpos : 0 < (y :: ys).countP (· ≤ y) := by simp
-            exact (not_lt_of_ge hle) hpos
-          have htail_count : ∀ t : ℕ, ys.countP (· ≤ t) ≤ xs.countP (· ≤ t) := by
-            intro t
-            cases hyt : decide (y ≤ t)
-            · have hygt : t < y := Nat.lt_of_not_ge (of_decide_eq_false hyt)
-              have hzero : (y :: ys).countP (· ≤ t) = 0 :=
-                countP_eq_zero_of_sortedLT_head_gt hys hygt
-              have hy_tail_zero : ys.countP (· ≤ t) = 0 := by simpa [countP_cons, hyt] using hzero
-              rw [hy_tail_zero]
-              exact Nat.zero_le _
-            · have hyle : y ≤ t := of_decide_eq_true hyt
-              have hxle : x ≤ t := hxle_y.trans hyle
-              have hle := hcount t
-              simp only [countP_cons, hyle, hxle, decide_true, ↓reduceIte] at hle
-              exact Nat.succ_le_succ_iff.mp hle
-          exact List.Forall₂.cons hxle_y
-            (ih (sortedLT_tail hxs) (sortedLT_tail hys) htail_len htail_count)
+    cases ys with
+    | nil => simp at hlen
+    | cons y ys =>
+      have hxy : x ≤ y := by
+        by_contra hnot
+        have hle := hcount y
+        rw [countP_eq_zero_of_sortedLT_head_gt hxs (Nat.lt_of_not_ge hnot)] at hle
+        have hpos : 0 < (y :: ys).countP (· ≤ y) := by simp
+        lia
+      refine List.Forall₂.cons hxy
+        (ih (sortedLT_tail hxs) (sortedLT_tail hys) (by simpa using hlen) fun t => ?_)
+      by_cases hyt : y ≤ t
+      · simpa [countP_cons, hyt, hxy.trans hyt] using hcount t
+      · have hz := countP_eq_zero_of_sortedLT_head_gt hys (Nat.lt_of_not_ge hyt)
+        have hz' : ys.countP (· ≤ t) = 0 := by simpa [countP_cons, hyt] using hz
+        rw [hz']
+        exact Nat.zero_le _
 
 /-- For strictly sorted lists of natural numbers with the same length,
 componentwise order is equivalent to dominance of all prefix counts. -/

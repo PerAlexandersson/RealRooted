@@ -326,36 +326,22 @@ theorem fderiv_tildeF_apply {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono l
         tildeF lam p i • (w i).ofLp)
     (dp : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     (fderiv ℝ (tildeF lam) p dp) i = 2 * ⟪w i, p⟫_ℝ * ⟪w i, dp⟫_ℝ := by
-  let A : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ :=
-    fun x ↦ rankOnePerturb (Matrix.diagonal lam) x
-  have hA : ∀ x, (A x).IsHermitian := fun x ↦
+  have hA : ∀ x, (rankOnePerturb (Matrix.diagonal lam) x).IsHermitian := fun x ↦
     isHermitian_rankOnePerturb (Matrix.isHermitian_diagonal lam) x
-  have hsimple : StrictMono (hA p).eigenvaluesInc :=
-    strictMono_eigenvaluesInc_of_mem_interior hlam hp
-  have hfderiv_pi : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin n) ↦ (tildeF lam x).ofLp)
-      (ContinuousLinearMap.pi fun r ↦ hellmannFeynmanCLM (w r) (rankOnePerturbFDerivCLM p)) p :=
-    hasFDerivAt_pi.mpr fun r ↦
-      hasFDerivAt_eigenvaluesInc_of_hasFDerivAt hA
-        (contDiff_rankOnePerturb_diagonal lam).contDiffAt
-        (hasFDerivAt_rankOnePerturb_diagonal lam p) hsimple r (hw_norm r) (hw_eig r)
-  let toLpCLE := (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).symm.toContinuousLinearEquiv
-  have hfderiv_all : HasFDerivAt (tildeF lam)
-      (toLpCLE.toContinuousLinearMap.comp
-        (ContinuousLinearMap.pi fun r ↦
-          hellmannFeynmanCLM (w r) (rankOnePerturbFDerivCLM p))) p :=
-    toLpCLE.hasFDerivAt.comp p hfderiv_pi
-  rw [hfderiv_all.fderiv]
+  have hall : HasFDerivAt (tildeF lam) _ p :=
+    (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).symm.toContinuousLinearEquiv.hasFDerivAt.comp p
+      (hasFDerivAt_pi.mpr fun r ↦
+        hasFDerivAt_eigenvaluesInc_of_hasFDerivAt hA
+          (contDiff_rankOnePerturb_diagonal lam).contDiffAt
+          (hasFDerivAt_rankOnePerturb_diagonal lam p)
+          (strictMono_eigenvaluesInc_of_mem_interior hlam hp) r (hw_norm r) (hw_eig r))
+  rw [hall.fderiv]
   change hellmannFeynmanCLM (w i) (rankOnePerturbFDerivCLM p) dp = _
   rw [hellmannFeynmanCLM_apply_eq_dotProduct, rankOnePerturbFDerivCLM_apply,
     Matrix.add_mulVec, mulVec_vecMulVec_real, mulVec_vecMulVec_real,
-    dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-  have hwp : ⟪w i, p⟫_ℝ = (w i).ofLp ⬝ᵥ p.ofLp := by
-    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, dotProduct]
-    refine Finset.sum_congr rfl fun r _ ↦ mul_comm _ _
-  have hwdp : ⟪w i, dp⟫_ℝ = (w i).ofLp ⬝ᵥ dp.ofLp := by
-    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, dotProduct]
-    refine Finset.sum_congr rfl fun r _ ↦ mul_comm _ _
-  rw [hwp, hwdp, dotProduct_comm dp.ofLp (w i).ofLp, dotProduct_comm p.ofLp (w i).ofLp]
+    dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul,
+    EuclideanSpace.inner_eq_star_dotProduct, EuclideanSpace.inner_eq_star_dotProduct,
+    star_trivial, dotProduct_comm (w i).ofLp p.ofLp, dotProduct_comm (w i).ofLp dp.ofLp]
   ring
 
 /-- **Jacobian invertibility on the interior (the paper (ii), `𝒞 = ∅`)**: for

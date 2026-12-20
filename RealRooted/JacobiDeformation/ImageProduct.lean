@@ -342,32 +342,19 @@ theorem exists_imageProduct_double_nodes {m : ℕ} {U V : ℝ}
   change 1 < (Finset.univ.filter fun i => xi = -(imageValue U V (t i))).card at hmult
   rw [Finset.one_lt_card] at hmult
   obtain ⟨a, ha, b, hb, hab⟩ := hmult
-  have hia : xi = -(imageValue U V (t a)) := (Finset.mem_filter.mp ha).2
-  have hib : xi = -(imageValue U V (t b)) := (Finset.mem_filter.mp hb).2
-  have hvalue_a : imageValue U V (t a) = -xi := by linarith
-  have hvalue_b : imageValue U V (t b) = -xi := by linarith
+  have hq : ∀ c, xi = -(imageValue U V (t c)) → imageQuadratic (-xi) U V (t c) = 0 :=
+    fun c h => (imageQuadratic_eq_zero_iff (ht c).1 (ht c).2).2 (by linarith)
+  have hqa := hq a (Finset.mem_filter.mp ha).2
+  have hqb := hq b (Finset.mem_filter.mp hb).2
+  unfold imageQuadratic at hqa hqb
   have hxi : xi < 0 := by
-    have himage : 0 < imageValue U V (t a) := by
-      unfold imageValue
-      exact add_pos (div_pos hU (ht a).1) (div_pos hV (sub_pos.mpr (ht a).2))
-    linarith
-  have hquadratic_a : imageQuadratic (-xi) U V (t a) = 0 :=
-    (imageQuadratic_eq_zero_iff (ht a).1 (ht a).2).mpr hvalue_a
-  have hquadratic_b : imageQuadratic (-xi) U V (t b) = 0 :=
-    (imageQuadratic_eq_zero_iff (ht b).1 (ht b).2).mpr hvalue_b
-  have hnodes : t a ≠ t b := fun hab' => hab (htinj hab')
-  have hfactor_zero : (-xi) * (1 - t a - t b) + U - V = 0 := by
-    apply (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr hnodes)
-    rw [← imageQuadratic_sub, hquadratic_a, hquadratic_b]
-    ring
-  have hfactor : xi * (1 - t a - t b) + V - U = 0 := by linarith
-  have hcleared : xi * t a * (1 - t a) + U * (1 - t a) + V * t a = 0 := by
-    unfold imageQuadratic at hquadratic_a
-    linarith
-  have hproduct : xi * t a * t b + U = 0 := by linear_combination hcleared - t a * hfactor
-  have hcomplement : xi * (1 - t a) * (1 - t b) + V = 0 := by
-    linear_combination hcleared + (1 - t a) * hfactor
-  refine ⟨a, b, hab, hxi, ?_, ?_⟩ <;> linarith
+    by_contra hnn
+    have := mul_nonneg (mul_nonneg (not_lt.1 hnn) (ht a).1.le) (sub_pos.2 (ht a).2).le
+    nlinarith [mul_pos hU (sub_pos.2 (ht a).2), mul_pos hV (ht a).1]
+  have hne : t a - t b ≠ 0 := sub_ne_zero.2 fun h => hab (htinj h)
+  refine ⟨a, b, hab, hxi, mul_left_cancel₀ hne ?_, mul_left_cancel₀ hne ?_⟩
+  · linear_combination t b * hqa - t a * hqb
+  · linear_combination (1 - t a) * hqb - (1 - t b) * hqa
 
 /-! ## The second derivative at a double image root -/
 

@@ -349,41 +349,24 @@ private theorem farRay_smallAngle_factor_lt {d : ℝ} {n : ℕ} (hd : 0 < d) (hD
     (hnsin : 2 ≤ (n : ℝ) * Real.sqrt (1 - d ^ 2)) :
     (6 / 5 : ℝ) * (radius d ^ 2) ^ n / Real.sqrt (Real.sqrt (1 - d ^ 2)) <
       1 / (100 * (n : ℝ)) := by
-  let σ := Real.sqrt (1 - d ^ 2)
   have hnR : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by lia)
-  have hσ : 0 < σ := Real.sqrt_pos.2 (by nlinarith)
-  have hσ1 : σ ≤ 1 := by
-    apply (sq_le_sq₀ hσ.le zero_le_one).mp
-    dsimp [σ]
-    rw [Real.sq_sqrt (by nlinarith)]
-    nlinarith
-  have hσ' : σ ≤ Real.sqrt σ := by
-    apply (sq_le_sq₀ hσ.le (Real.sqrt_nonneg _)).mp
-    rw [Real.sq_sqrt hσ.le, pow_two]
-    exact mul_le_of_le_one_right hσ.le hσ1
+  have hσ : 0 < Real.sqrt (1 - d ^ 2) := Real.sqrt_pos.2 (by nlinarith)
+  have hσ' : Real.sqrt (1 - d ^ 2) ≤ Real.sqrt (Real.sqrt (1 - d ^ 2)) :=
+    Real.le_sqrt_self_iff.2 ((Real.sqrt_le_left zero_le_one).2 (by nlinarith))
+  generalize Real.sqrt (1 - d ^ 2) = σ at *
   have hsqrt : 1 ≤ (n : ℝ) * Real.sqrt σ := by
-    have hp := mul_le_mul_of_nonneg_left hσ' hnR.le
-    change 2 ≤ (n : ℝ) * σ at hnsin
-    linarith
-  have hradial : (radius d ^ 2) ^ n ≤ ((2 : ℝ) ^ n)⁻¹ := by
+    nlinarith [mul_le_mul_of_nonneg_left hσ' hnR.le]
+  have hu : 0 < (2 : ℝ) ^ n := by positivity
+  have hR : (radius d ^ 2) ^ n ≤ ((2 : ℝ) ^ n)⁻¹ := by
     rw [radius_sq_pow_eq hd.le]
-    have hp : (2 : ℝ) ^ n ≤ (1 + 2 * d) ^ n :=
-      pow_le_pow_left₀ (by norm_num) (by linarith) n
-    simpa only [one_div] using (one_div_le_one_div_of_le (by positivity) hp)
-  change (6 / 5 : ℝ) * (radius d ^ 2) ^ n / Real.sqrt σ < _
-  calc
-    _ ≤ (6 / 5 : ℝ) * (((2 : ℝ) ^ n)⁻¹) / Real.sqrt σ := by gcongr
-    _ ≤ (6 / 5 : ℝ) * (((2 : ℝ) ^ n)⁻¹) * (n : ℝ) := by
-      apply (div_le_iff₀ (Real.sqrt_pos.2 hσ)).2
-      nlinarith [mul_le_mul_of_nonneg_left hsqrt
-        (show 0 ≤ (6 / 5 : ℝ) * (((2 : ℝ) ^ n)⁻¹) by positivity)]
-    _ < _ := by
-      have hp : 0 < (2 : ℝ) ^ n := by positivity
-      have h := fast_exp_bound hn
-      rw [show (6 / 5 : ℝ) * ((2 : ℝ) ^ n)⁻¹ * (n : ℝ) =
-        ((6 / 5 : ℝ) * (n : ℝ)) / ((2 : ℝ) ^ n) by rw [div_eq_mul_inv]; ring]
-      apply (div_lt_div_iff₀ hp (by positivity : 0 < 100 * (n : ℝ))).2
-      nlinarith
+    exact inv_anti₀ hu (pow_le_pow_left₀ (by norm_num) (by linarith) n)
+  have h := fast_exp_bound hn
+  have h1 : 120 * (n : ℝ) ^ 2 * (radius d ^ 2) ^ n < 1 := by
+    by_contra hc
+    nlinarith [mul_le_mul_of_nonneg_right (not_lt.1 hc) hu.le, mul_inv_cancel₀ hu.ne',
+      mul_le_mul_of_nonneg_left hR (by positivity : 0 ≤ 120 * (n : ℝ) ^ 2)]
+  rw [div_lt_div_iff₀ (Real.sqrt_pos.2 hσ) (by positivity)]
+  nlinarith
 
 /-- Exponential suppression for the complementary range. The sixth power of
 a rational Bernoulli bound gives the needed estimate without logarithms. -/
