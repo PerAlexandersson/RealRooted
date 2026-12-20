@@ -162,7 +162,7 @@ theorem secondOrder_upper_scalar_lower_bound
 `j * delta + a ^ 2 / j` over the positive integers `j`. -/
 theorem secondOrder_index_minimizes_delta_mul_add_div
     {a delta : ℝ} {m j : ℕ}
-    (hdelta : 0 < delta) (hm : 1 ≤ m) (hj : 1 ≤ j)
+    (hm : 1 ≤ m) (hj : 1 ≤ j)
     (hmlo : delta * (m : ℝ) * ((m : ℝ) - 1) ≤ a ^ 2)
     (hmhi : a ^ 2 ≤ delta * (m : ℝ) * ((m : ℝ) + 1)) :
     delta * (m : ℝ) + a ^ 2 / (m : ℝ) ≤
@@ -172,14 +172,12 @@ theorem secondOrder_index_minimizes_delta_mul_add_div
   rw [← sub_nonneg, show delta * (j : ℝ) + a ^ 2 / j - (delta * (m : ℝ) + a ^ 2 / m) =
     ((j : ℝ) - m) * (delta * j * m - a ^ 2) / (j * m) by field_simp; ring]
   refine div_nonneg ?_ (by positivity)
-  have hdm := (mul_pos hdelta hmpos).le
   rcases lt_trichotomy j m with h | rfl | h
   · have : (j : ℝ) + 1 ≤ m := by exact_mod_cast h
-    exact mul_nonneg_of_nonpos_of_nonpos (by linarith)
-      (by linarith [mul_le_mul_of_nonneg_left (show (j : ℝ) ≤ m - 1 by linarith) hdm])
+    exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by nlinarith)
   · simp
   · have : (m : ℝ) + 1 ≤ j := by exact_mod_cast h
-    exact mul_nonneg (by linarith) (by linarith [mul_le_mul_of_nonneg_left this hdm])
+    exact mul_nonneg (by linarith) (by nlinarith)
 
 /-! ## Comparing the indexed thresholds -/
 
@@ -280,8 +278,7 @@ theorem secondOrderGapThreshold_minimized_at_index
     (hmhi : a ^ 2 ≤ delta * (m : ℝ) * ((m : ℝ) + 1)) :
     secondOrderGapThreshold a b d f delta m ≤
       secondOrderGapThreshold a b d f delta j := by
-  have hsum := secondOrder_index_minimizes_delta_mul_add_div
-    hdelta hm hj hmlo hmhi
+  have hsum := secondOrder_index_minimizes_delta_mul_add_div hm hj hmlo hmhi
   have hmdata := secondOrderGapThreshold_datum (d := d) ha hb hf hdelta hm
   have hjdata := secondOrderGapThreshold_datum (d := d) ha hb hf hdelta hj
   have hcore := secondOrderThresholdDatum_mono
