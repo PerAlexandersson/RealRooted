@@ -115,7 +115,7 @@ private lemma cubePoly_coeff_rec_small (n k : ℕ) (hk : k < 2) :
   grind
 
 /-- Interior coefficients satisfy the model recurrence by factorial ratios. -/
-private lemma cubePoly_coeff_rec_interior (n k : ℕ) (hk2 : 2 ≤ k) (hkn : k ≤ n) :
+private theorem cubePoly_coeff_rec_interior (n k : ℕ) (hk2 : 2 ≤ k) (hkn : k ≤ n) :
     (cubePoly (n + 2)).coeff k = (cubeNext n).coeff k := by
   unfold cubeNext
   ring_nf
@@ -124,36 +124,13 @@ private lemma cubePoly_coeff_rec_interior (n k : ℕ) (hk2 : 2 ≤ k) (hkn : k �
     coeff_X_mul_all, coeff_derivative]
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk2
   obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le' hkn
-  simp only [show 1 ≤ j + 2 by lia, show 2 ≤ j + 2 by assumption, ite_true]
-  rw [coeff_cubePoly_of_le (by lia), coeff_cubePoly_of_le (by lia),
-    coeff_cubePoly_of_le (by lia), coeff_cubePoly_of_le (by lia),
-    coeff_cubePoly_of_le (by lia), coeff_cubePoly_of_le (by lia)]
-  simp only [Nat.add_sub_cancel_right]
-  rw [coeff_cubePoly_of_le (by lia), coeff_cubePoly_of_le (by assumption)]
-  have hs1 : j + 2 - 1 = j + 1 := by lia
-  have hs2 : a + (j + 2) - (j + 2) = a := by lia
-  have hs3 : 1 + (a + (j + 2)) - (j + 2) = a + 1 := by lia
-  have hs4 : 1 + (a + (j + 2)) - (j + 1) = a + 2 := by lia
-  have hs5 : a + (j + 2) - (j + 1) = a + 1 := by lia
-  have hs6 : 2 + (a + (j + 2)) - (j + 2) = a + 2 := by lia
-  have hs7 : a + (j + 2) - j = a + 2 := by lia
-  simp only [hs1]
-  rw [choose_ratio (2 + (a + (j + 2))) (j + 2) (by lia),
-    choose_ratio (1 + (a + (j + 2))) (j + 2) (by lia),
-    choose_ratio (1 + (a + (j + 2))) (j + 1) (by lia),
-    choose_ratio (a + (j + 2)) (j + 2) (by assumption),
-    choose_ratio (a + (j + 2)) (j + 1) (by lia),
-    choose_ratio (a + (j + 2)) j (by lia)]
-  simp only [hs2, hs3, hs4, hs5, hs6, hs7]
-  simp only [Nat.factorial_succ]
-  rw [show (2 + (a + (j + 2))).factorial =
-      (2 + (a + (j + 2))) * (1 + (a + (j + 2))).factorial by
-        rw [show 2 + (a + (j + 2)) = (1 + (a + (j + 2))) + 1 by lia,
-          Nat.factorial_succ],
-    show (1 + (a + (j + 2))).factorial =
-      (1 + (a + (j + 2))) * (a + (j + 2)).factorial by
-        rw [show 1 + (a + (j + 2)) = (a + (j + 2)) + 1 by lia,
-          Nat.factorial_succ]]
+  simp (disch := lia) only [Nat.reduceLeDiff, ↓reduceIte, coeff_cubePoly_of_le, choose_ratio]
+  simp only [Nat.reduceSubDiff, Nat.add_sub_cancel, show 2 + (a + (j + 2)) - (j + 2) = a + 2 by lia,
+    show 1 + (a + (j + 2)) - (j + 1 + 1) = a + 1 by lia,
+    show 1 + (a + (j + 2)) - (j + 1) = a + 2 by lia,
+    show a + (j + 2) - (j + 1) = a + 1 by lia, show a + (j + 2) - j = a + 2 by lia]
+  simp only [show 2 + (a + (j + 2)) = a + (j + 2) + 1 + 1 by lia, Nat.add_comm 1 (a + (j + 2)),
+    Nat.factorial_succ]
   push_cast
   field_simp
   ring

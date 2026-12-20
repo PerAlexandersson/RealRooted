@@ -191,35 +191,12 @@ theorem det_submatrix_delete_three_term {ι κ R : Type*} [CommRing R] {s : ℕ}
   have hcomp : (rows ∘ σ) ∘ (0 : Fin (s + 2)).succAbove = rows ∘ k.succAbove := by
     rw [Function.comp_assoc, moveToZeroPerm_comp_zero_succAbove]
   have hperm (c : Fin (s + 2) → κ) :
-      (M.submatrix (rows ∘ σ) c).det =
-        (Equiv.Perm.sign σ : R) * (M.submatrix rows c).det := by
-    have hsub : M.submatrix (rows ∘ σ) c = (M.submatrix rows c).submatrix σ id := rfl
-    rw [hsub, Matrix.det_permute]
+      (M.submatrix (rows ∘ σ) c).det = (Equiv.Perm.sign σ : R) * (M.submatrix rows c).det :=
+    Matrix.det_permute σ (M.submatrix rows c)
   have hid := det_submatrix_delete_three_term_zero M (rows ∘ σ) cols q
   rw [hcomp, hperm, hperm, hperm] at hid
-  set ε : R := (Equiv.Perm.sign σ : R)
-  have hε_sq : ε * ε = 1 := by
-    dsimp [ε]
-    rw [← Int.cast_mul, ← Units.val_mul]
-    rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
-  have hmul := congrArg (ε * ·) hid
-  calc
-    (M.submatrix rows (cols ∘ q.castSucc.succ.succAbove)).det *
-        (M.submatrix (rows ∘ k.succAbove) (cols ∘ Fin.succ ∘ Fin.castSucc)).det
-      = (ε * ε) * _ := by rw [hε_sq, one_mul]
-    _ = ε * ((ε * (M.submatrix rows (cols ∘ q.castSucc.succ.succAbove)).det) *
-          (M.submatrix (rows ∘ k.succAbove) (cols ∘ Fin.succ ∘ Fin.castSucc)).det) := by ring
-    _ = ε * ((ε * (M.submatrix rows (cols ∘ Fin.succ)).det) *
-            (M.submatrix (rows ∘ k.succAbove) (cols ∘ Fin.castSucc ∘ q.succ.succAbove)).det +
-          (ε * (M.submatrix rows (cols ∘ Fin.castSucc)).det) *
-            (M.submatrix (rows ∘ k.succAbove) (cols ∘ Fin.succ ∘ q.castSucc.succAbove)).det) :=
-          hmul
-    _ = (ε * ε) * ((M.submatrix rows (cols ∘ Fin.succ)).det *
-            (M.submatrix (rows ∘ k.succAbove) (cols ∘ Fin.castSucc ∘ q.succ.succAbove)).det +
-          (M.submatrix rows (cols ∘ Fin.castSucc)).det *
-            (M.submatrix (rows ∘ k.succAbove) (cols ∘ Fin.succ ∘ q.castSucc.succAbove)).det) := by
-          ring
-    _ = _ := by rw [hε_sq, one_mul]
+  have hu : IsUnit (Equiv.Perm.sign σ : R) := (Units.isUnit _).map (Int.castRingHom R)
+  exact hu.mul_left_cancel (by linear_combination hid)
 
 end PluckerDeletion
 

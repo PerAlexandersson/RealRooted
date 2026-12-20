@@ -69,34 +69,21 @@ theorem dividedDifference_adjugate_charmatrix_apply_nonneg_of_principal :
   intro N
   induction N with
   | zero =>
-      intro r v A _ hprincipal i j
-      have hi : i = 0 := Fin.eq_zero i
-      have hj : j = 0 := Fin.eq_zero j
-      subst i
-      subst j
-      rw [adjugate_charmatrix_apply_self]
-      simpa [Function.comp_def] using
-        hprincipal (fun x => x) Function.injective_id (0 : Fin 1)
+    intro r v A _ hprincipal i j
+    obtain rfl : i = j := (Fin.eq_zero i).trans (Fin.eq_zero j).symm
+    simpa [adjugate_charmatrix_apply_self] using hprincipal id Function.injective_id i
   | succ N ih =>
-      intro r v A hA hprincipal i j
-      by_cases hij : i = j
-      · subst j
-        rw [adjugate_charmatrix_apply_self]
-        simpa [Function.comp_def] using
-          hprincipal (fun x => x) Function.injective_id i
-      · obtain ⟨j', hj'⟩ := Fin.exists_succAbove_eq (Ne.symm hij)
-        rw [← hj', adjugate_charmatrix_apply_succAbove,
-          Polynomial.dividedDifference_finset_sum]
-        apply Finset.sum_nonneg
-        intro k _
-        rw [← Polynomial.smul_eq_C_mul,
-          Polynomial.dividedDifference_smul]
-        apply mul_nonneg (hA i (i.succAbove k))
-        apply ih v (A.submatrix i.succAbove i.succAbove)
-        · exact fun _ _ => hA _ _
-        · intro d f hf a
-          simpa only [Matrix.submatrix_submatrix, Function.comp_assoc] using
-            hprincipal (i.succAbove ∘ f) (i.succAbove_right_injective.comp hf) a
+    intro r v A hA hprincipal i j
+    rcases eq_or_ne i j with rfl | hij
+    · simpa [adjugate_charmatrix_apply_self] using hprincipal id Function.injective_id i
+    · obtain ⟨j', rfl⟩ := Fin.exists_succAbove_eq (Ne.symm hij)
+      rw [adjugate_charmatrix_apply_succAbove, Polynomial.dividedDifference_finset_sum]
+      refine Finset.sum_nonneg fun k _ => ?_
+      rw [← Polynomial.smul_eq_C_mul, Polynomial.dividedDifference_smul]
+      refine mul_nonneg (hA i (i.succAbove k))
+        (ih v (A.submatrix i.succAbove i.succAbove) (fun _ _ => hA _ _) (fun f hf a => ?_) _ _)
+      simpa only [Matrix.submatrix_submatrix, Function.comp_assoc] using
+        hprincipal (i.succAbove ∘ f) (i.succAbove_right_injective.comp hf) a
 
 /-- Take a scalar divided difference entrywise in a matrix of polynomials. -/
 noncomputable def polynomialDividedDifference {m n : Type*}

@@ -195,36 +195,22 @@ private theorem eval_mul_step_neg_of_comparison_isRoot
     exact mul_nonneg (by positivity) (hq.nonneg k)
   have hU_zero : 0 < (comparison c q).coeff 0 := by
     rw [coeff_comparison]
-    simpa only [Nat.cast_zero, zero_add] using
-      mul_pos (half_pos hcpos) hq.coeff_zero_pos
-  have hU_ne : comparison c q ≠ 0 := by
-    intro hzero
-    rw [hzero, coeff_zero] at hU_zero
-    exact lt_irrefl 0 hU_zero
-  have hs_mem : s ∈ (comparison c q).roots := (mem_roots hU_ne).mpr hs
-  have hs_neg : s < 0 := by
-    refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hU_nonneg s hs_mem) fun hs0 => ?_
-    subst s
-    exact (ne_of_gt hU_zero) (by
-      simpa [Polynomial.IsRoot.def, coeff_zero_eq_eval_zero] using
-        Polynomial.isRoot_of_mem_roots hs_mem)
-  have hq_ne : q.eval s ≠ 0 := by
-    intro hzero
-    exact no_common_comparison q hq s
-      ⟨by simpa [Polynomial.IsRoot.def] using hzero, hs⟩
+    simpa only [Nat.cast_zero, zero_add] using mul_pos (half_pos hcpos) hq.coeff_zero_pos
+  have hU_ne : comparison c q ≠ 0 := fun hz => by simp [hz] at hU_zero
+  have hs_neg := roots_nonpos_of_hasNonnegCoeffs hU_nonneg s ((mem_roots hU_ne).mpr hs)
+  have hq_ne : q.eval s ≠ 0 := fun hzero =>
+    no_common_comparison q hq s ⟨by simpa [Polynomial.IsRoot.def] using hzero, hs⟩
   have hrel : 2 * s * q.derivative.eval s + c * q.eval s = 0 := by
     have hzero := hs.eq_zero
     simp only [comparison, eval_add, eval_mul, eval_X, eval_C] at hzero
     nlinarith
   rw [eval_mul_step_of_two_mul_eval_X_mul_derivative_add_eq_zero a b c s q hc hrel]
   have hlag := laguerre_form_nonneg hq.splits s
-  have hfirst : s ^ 2 *
-      (q.eval s * q.derivative.derivative.eval s - q.derivative.eval s ^ 2) ≤ 0 :=
-    mul_nonpos_of_nonneg_of_nonpos (sq_nonneg s) (by linarith)
   have hgap : a * b - c ^ 2 / 4 + s < 0 := by
     rw [hc]
     nlinarith [param_gap_neg ha hb]
-  nlinarith [mul_neg_of_neg_of_pos hgap (sq_pos_of_ne_zero hq_ne)]
+  nlinarith [mul_neg_of_neg_of_pos hgap (sq_pos_of_ne_zero hq_ne),
+    mul_nonneg (sq_nonneg s) hlag]
 
 /-- The bidiagonal step has simple negative roots and is right of
 the half-Euler comparison polynomial. -/
