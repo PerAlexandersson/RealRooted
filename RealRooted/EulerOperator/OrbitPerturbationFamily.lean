@@ -146,37 +146,25 @@ theorem strictInterl_of_orbitPerturbation_recurrence {s κ : ℝ} (hs : 1 ≤ s)
           ((C 2 * X + 1) * Q (n + 1) + C s * (X + 1) * (X * (Q (n + 1)).derivative))) (n : ℕ) :
     IsRealRootedIn (Ioo (-1 : ℝ) 0) (Q n) ∧ HasSimpleRoots (Q n) ∧
       StrictInterl (Q n) (Q (n + 1)) := by
-  set α := s / 2 with hα
-  set r := (κ - 4) / (2 * s) with hr
-  have hspos : 0 < s := by linarith
-  have hs2 : 2 * α = s := by rw [hα]; ring
-  have hαhalf : 1 / 2 ≤ α := by rw [hα]; linarith
-  have hrhalf : 1 / 2 ≤ r := by
-    rw [hr, le_div_iff₀ (by positivity)]
-    linarith
-  have hrpos : 0 < r := by linarith
-  have hκr : κ = 4 * (r * α) + 4 := by
-    rw [hr, hα]
-    field_simp
+  obtain ⟨α, rfl⟩ : ∃ α, s = 2 * α := ⟨s / 2, by ring⟩
+  have hα : 0 < α := by linarith
+  obtain ⟨r, hr, rfl⟩ : ∃ r, 1 / 2 ≤ r ∧ κ = 4 * (r * α) + 4 :=
+    ⟨(κ - 4) / (4 * α), by rw [le_div_iff₀ (by positivity)]; linarith, by field_simp; ring⟩
+  have hR2 : orbitPerturbationRow α r 2 =
+      C (4 * (r * α) + 4) * X ^ 2 + C (4 * (r * α) + 4) * X + 1 := by
+    simp [orbitPerturbationRow, centeredEulerStep, map_ofNat]
     ring
-  -- The sequence is the perturbed orbit.
-  have hR0 := orbitPerturbationRow_zero α r
-  have hR1 := orbitPerturbationRow_one α r
-  have hR2 : orbitPerturbationRow α r 2 = C κ * X ^ 2 + C κ * X + 1 := by
-    simp [orbitPerturbationRow, centeredEulerStep, hκr, map_ofNat]
-    ring
-  have hQ : ∀ m, Q m = orbitPerturbationRow α r m ∧ Q (m + 1) = orbitPerturbationRow α r (m + 1) ∧
+  have hQ (m : ℕ) : Q m = orbitPerturbationRow α r m ∧
+      Q (m + 1) = orbitPerturbationRow α r (m + 1) ∧
       Q (m + 2) = orbitPerturbationRow α r (m + 2) := by
-    intro m
     induction m with
-    | zero => exact ⟨h0.trans hR0.symm, h1.trans hR1.symm, h2.trans hR2.symm⟩
+    | zero => exact ⟨h0.trans (orbitPerturbationRow_zero α r).symm,
+        h1.trans (orbitPerturbationRow_one α r).symm, h2.trans hR2.symm⟩
     | succ m ih =>
-        refine ⟨ih.2.1, ih.2.2, ?_⟩
-        have hne : ((m : ℝ[X]) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero m
-        apply mul_left_cancel₀ hne
-        change ((m : ℝ[X]) + 1) * Q (m + 3) = ((m : ℝ[X]) + 1) * orbitPerturbationRow α r (m + 3)
-        rw [hrec m, orbitPerturbationRow_recurrence, ih.2.1, ih.2.2, hs2]
+      refine ⟨ih.2.1, ih.2.2, mul_left_cancel₀ (Nat.cast_add_one_ne_zero (R := ℝ[X]) m) ?_⟩
+      change ((m : ℝ[X]) + 1) * Q (m + 3) = ((m : ℝ[X]) + 1) * orbitPerturbationRow α r (m + 3)
+      rw [hrec m, orbitPerturbationRow_recurrence, ih.2.1, ih.2.2]
   rw [(hQ n).1, (hQ (n + 1)).1]
-  exact (orbitPerturbationRow_package hαhalf hrhalf n).2
+  exact (orbitPerturbationRow_package (by linarith) hr n).2
 
 end RealRooted

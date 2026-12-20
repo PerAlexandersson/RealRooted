@@ -410,42 +410,19 @@ private theorem splits_nodup_interval_of_root_derivative_signs_natDegree_zero
     (hleft : H.eval (-1) * F.eval (-1) < 0)
     (hright : 0 < H.eval 1 * F.eval 1) :
     H.Splits ∧ H.roots.Nodup ∧ ∀ z ∈ H.roots, -1 < z ∧ z < 1 := by
-  have hconstant : F = C (F.coeff 0) := eq_C_of_natDegree_eq_zero hFdegree
-  have hFvalue : F.eval 1 ≠ 0 := by
-    rw [hconstant] at hF0 ⊢
-    simpa only [eval_C] using (C_ne_zero.mp hF0)
-  have hfeq : F.eval (-1) = F.eval 1 := by rw [hconstant]; simp
-  have hFprod : 0 < F.eval (-1) * F.eval 1 := by
-    rw [hfeq]
-    exact mul_self_pos.mpr hFvalue
-  have hHsign : H.eval (-1) * H.eval 1 < 0 :=
-    sign_change_of_left_opposite_right_same hleft hright hFprod
-  let grid : Fin 2 → ℝ := Fin.cons (-1) (fun _ : Fin 1 => 1)
-  have hgrid : StrictMono grid := by
-    apply Fin.strictMono_cons.mpr
-    constructor
-    · intro j
-      norm_num
-    · intro i j hij
-      have heq : i = j := Subsingleton.elim i j
-      subst j
-      exact (lt_irrefl i hij).elim
-  have hsign : ∀ i : Fin 1,
-      H.eval (grid i.castSucc) * H.eval (grid i.succ) < 0 := by
-    intro i
-    have hi : i = 0 := Subsingleton.elim i 0
-    subst i
-    simpa [grid] using hHsign
-  have hHdegree : H.natDegree ≤ 1 := by rw [hdegree, hFdegree]
+  obtain ⟨c, rfl⟩ : ∃ c, F = C c := ⟨_, eq_C_of_natDegree_eq_zero hFdegree⟩
+  have hc : 0 < c * c := mul_self_pos.mpr (C_ne_zero.mp hF0)
+  simp only [eval_C] at hleft hright
   have hH0 : H ≠ 0 := by
-    intro hz
-    rw [hz, natDegree_zero, hFdegree] at hdegree
-    lia
-  obtain ⟨_, hsplit, hnodup, hbounds⟩ :=
-    splits_nodup_roots_of_strict_sign_changes hH0 hHdegree grid hgrid hsign
-  refine ⟨hsplit, hnodup, ?_⟩
-  intro z hz
-  simpa [grid] using hbounds z hz
+    rintro rfl
+    simp at hdegree
+  obtain ⟨_, hsplit, hnodup, hbounds⟩ := splits_nodup_roots_of_strict_sign_changes hH0
+    (by rw [hdegree, hFdegree]) ![(-1 : ℝ), 1]
+    (Fin.strictMono_iff_lt_succ.2 fun i => by fin_cases i; norm_num)
+    fun i => by
+      fin_cases i
+      simpa using sign_change_of_left_opposite_right_same hleft hright hc
+  exact ⟨hsplit, hnodup, fun z hz => by simpa using hbounds z hz⟩
 
 /-- Adjoining the interval endpoints to the ordered old roots gives a strictly increasing grid. -/
 private theorem strictMono_root_endpoint_grid {F : ℝ[X]}

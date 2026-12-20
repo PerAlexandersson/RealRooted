@@ -142,39 +142,16 @@ theorem tendsto_coeff_realAffineLineRestriction_homogeneousTopApproximation
         (homogeneousTopApproximation P (δ n))).coeff i) l
       (nhds ((realAffineLineRestriction a b
         (MvPolynomial.homogeneousComponent P.totalDegree P)).coeff i)) := by
-  have hsum : Filter.Tendsto
-      (fun n => ∑ k ∈ Finset.range (P.totalDegree + 1),
-        (δ n) ^ (P.totalDegree - k) *
-          (realAffineLineRestriction a b
-            (MvPolynomial.homogeneousComponent k P)).coeff i) l
-      (nhds (∑ k ∈ Finset.range (P.totalDegree + 1),
-        0 ^ (P.totalDegree - k) *
-          (realAffineLineRestriction a b
-            (MvPolynomial.homogeneousComponent k P)).coeff i)) :=
-    tendsto_finsetSum (Finset.range (P.totalDegree + 1)) fun k _ =>
-      (hδ.pow (P.totalDegree - k)).mul tendsto_const_nhds
-  have hlimit :
-      (∑ k ∈ Finset.range (P.totalDegree + 1),
-        0 ^ (P.totalDegree - k) *
-          (realAffineLineRestriction a b
-            (MvPolynomial.homogeneousComponent k P)).coeff i) =
-        (realAffineLineRestriction a b
-          (MvPolynomial.homogeneousComponent P.totalDegree P)).coeff i := by
-    rw [Finset.sum_eq_single P.totalDegree]
-    · simp
-    · intro k hk hkd
-      have hk_le : k ≤ P.totalDegree :=
-        Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-      have hsub : P.totalDegree - k ≠ 0 :=
-        Nat.sub_ne_zero_iff_lt.mpr (lt_of_le_of_ne hk_le hkd)
-      simp [hsub]
-    · simp
-  convert hsum using 1
-  · funext n
-    rw [realAffineLineRestriction_homogeneousTopApproximation,
-      Polynomial.finsetSum_coeff]
-    simp only [Polynomial.coeff_C_mul]
-  · rw [hlimit]
+  simp_rw [realAffineLineRestriction_homogeneousTopApproximation, Polynomial.finsetSum_coeff,
+    Polynomial.coeff_C_mul]
+  convert tendsto_finsetSum (Finset.range (P.totalDegree + 1)) fun k _ =>
+    (hδ.pow (P.totalDegree - k)).mul tendsto_const_nhds using 2
+  rw [Finset.sum_eq_single P.totalDegree]
+  · simp
+  · intro k hk hkd
+    simp [Nat.sub_ne_zero_iff_lt.mpr (lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
+      hkd)]
+  · simp
 
 /-- Splitting passes to limits of degree-`≤ d` polynomials with a fixed nonzero `d`-th coeff. -/
 private theorem splits_of_coeff_tendsto_of_coeff_eq {f : ℝ[X]} {q : ℕ → ℝ[X]} {d : ℕ}

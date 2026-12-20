@@ -1009,40 +1009,27 @@ private theorem tendsto_cdf_of_tendsto_standardized {P : ℕ → ℝ[X]}
         (fun k : ℕ => ((k : ℝ) - coeffMean (P n)) / coeffStdDev (P n) ≤ x),
           (P n).coeff k / (P n).eval 1) atTop
       (𝓝 (∫ t in Set.Iic x, gaussianPDFReal 0 1 t)) := by
-  set γ : ProbabilityMeasure ℝ := ⟨gaussianReal 0 1, inferInstance⟩ with hγ
-  have hfr : γ (frontier (Set.Iic x)) = 0 := by
-    rw [frontier_Iic, ProbabilityMeasure.coeFn_def]
-    change ((gaussianReal 0 1) {x}).toNNReal = 0
-    rw [gaussianReal_absolutelyContinuous 0 one_ne_zero (Real.volume_singleton (a := x))]
-    rfl
+  set γ : ProbabilityMeasure ℝ := ⟨gaussianReal 0 1, inferInstance⟩
+  have := nullSingletonClass_gaussianReal (μ := 0) (v := 1) one_ne_zero
   have key := (NNReal.continuous_coe.tendsto _).comp
-    (ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto hclt hfr)
+    (ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto hclt
+      (E := Set.Iic x) (by simp [γ]))
   have hlim : ((γ (Set.Iic x) : NNReal) : ℝ) = ∫ t in Set.Iic x, gaussianPDFReal 0 1 t := by
-    rw [ProbabilityMeasure.coeFn_def]
-    change ((gaussianReal 0 1) (Set.Iic x)).toReal = _
-    rw [gaussianReal_apply_eq_integral _ one_ne_zero, ENNReal.toReal_ofReal]
-    exact setIntegral_nonneg measurableSet_Iic fun t _ => (gaussianPDFReal_pos _ _ _
-      one_ne_zero).le
+    simp [γ, gaussianReal_apply_eq_integral _ one_ne_zero, ENNReal.coe_toNNReal_eq_toReal,
+      ENNReal.toReal_ofReal (integral_nonneg fun t => gaussianPDFReal_nonneg 0 1 t)]
   rw [hlim] at key
   refine key.congr fun n => ?_
-  simp only [Function.comp_apply]
-  rw [ProbabilityMeasure.coeFn_def]
-  change ((standardizedCoeffDistribution (P n) : Measure ℝ) (Set.Iic x)).toReal = _
+  classical
   have hmeas : Measurable fun t : ℝ => (t - coeffMean (P n)) / coeffStdDev (P n) := by fun_prop
-  rw [standardizedCoeffDistribution, ProbabilityMeasure.toMeasure_map,
-    Measure.map_apply hmeas measurableSet_Iic]
-  rw [coeffDistribution_toMeasure (hnn n) (hne n), coeffMeasure]
-  simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul]
-  rw [ENNReal.toReal_sum (fun k _ => by
-    rw [Measure.dirac_apply' _ (hmeas measurableSet_Iic)]
-    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (by unfold Set.indicator; split_ifs <;> simp)), Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [Measure.dirac_apply' _ (hmeas measurableSet_Iic), ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal
-      (div_nonneg (hnn n k) (eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos).le)]
-  by_cases hk : ((k : ℝ) - coeffMean (P n)) / coeffStdDev (P n) ≤ x <;> simp [hk]
+  have hev := eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos
+  simp only [Function.comp_apply, ProbabilityMeasure.coeFn_def, standardizedCoeffDistribution,
+    ProbabilityMeasure.toMeasure_map, Measure.map_apply hmeas measurableSet_Iic,
+    coeffDistribution_toMeasure (hnn n) (hne n), coeffMeasure, FunLike.coe_sum, Finset.sum_apply,
+    smul_apply, smul_eq_mul, Measure.dirac_apply' _ (hmeas measurableSet_Iic),
+    Set.indicator_apply, Set.mem_preimage, Set.mem_Iic, Pi.one_apply, mul_ite, mul_one, mul_zero,
+    ← Finset.sum_filter, ENNReal.coe_toNNReal_eq_toReal]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun k _ => div_nonneg (hnn n k) hev.le,
+    ENNReal.toReal_ofReal (Finset.sum_nonneg fun k _ => div_nonneg (hnn n k) hev.le)]
 
 /-- **Bender's local limit theorem** (Bender 1973, Theorem 2; log-concavity plus the CLT).
 If `P n` have nonnegative, log-concave coefficients without internal zeros, `Var → ∞`, and the

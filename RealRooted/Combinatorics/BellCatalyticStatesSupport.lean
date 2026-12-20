@@ -106,44 +106,33 @@ private theorem thresholdBell_eq_insertionRow (j n : ℕ) :
 theorem thresholdBell_derivative {j : ℕ} (hj : 2 ≤ j) (n : ℕ) :
     (thresholdBell j n).derivative = ∑ h ∈ range (n + 1),
       C (if j ≤ h then (n.choose h : ℝ) else 0) * thresholdBell j (n - h) := by
+  open ExponentialRows in
   let w : ℕ → ℝ[X] := fun r => X ^ (if j ≤ r then 1 else 0)
-  let F := ExponentialRows.insertionSeries w
-  let G := ExponentialRows.blockWeightSeries w
   let D := Polynomial.derivative' (R := ℝ)
-  have hG : PowerSeries.constantCoeff G = 0 :=
-    ExponentialRows.blockWeightSeries_constantCoeff w
-  have hF : F = (PowerSeries.exp ℝ).subst G := by
-    change ExponentialRows.insertionSeries w = _
-    rw [ExponentialRows.insertionSeries, ← PowerSeries.map_exp (C : ℝ →+* ℝ[X])]
-    exact TuranHurwitz.subst_map_algebraMap (PowerSeries.exp ℝ) G
-      (PowerSeries.HasSubst.of_constantCoeff_zero' hG)
-  have hD : PowerSeries.mapDerivation D F = PowerSeries.mapDerivation D G * F := by
-    rw [hF, TuranHurwitz.mapDerivation_subst _ _ _ hG, PowerSeries.derivative_exp]
+  have hG := blockWeightSeries_constantCoeff w
+  have hpar (S : PowerSeries ℝ[X]) (m : ℕ) :
+      factorialCoeff (PowerSeries.mapDerivation D S) m = (factorialCoeff S m).derivative := by
+    simp [factorialCoeff, PowerSeries.coeff_mapDerivation, D]
+  have hD : PowerSeries.mapDerivation D (insertionSeries w) =
+      PowerSeries.mapDerivation D (blockWeightSeries w) * insertionSeries w := by
+    rw [insertionSeries, ← PowerSeries.map_exp (algebraMap ℝ ℝ[X]),
+      TuranHurwitz.subst_map_algebraMap (PowerSeries.exp ℝ) _
+        (PowerSeries.HasSubst.of_constantCoeff_zero' hG),
+      TuranHurwitz.mapDerivation_subst _ _ _ hG, PowerSeries.derivative_exp]
     exact mul_comm _ _
-  have hcoeff (h : ℕ) :
-      ExponentialRows.factorialCoeff (PowerSeries.mapDerivation D G) h =
-        C (if j ≤ h then (1 : ℝ) else 0) := by
+  have hcoeff (h : ℕ) : factorialCoeff (PowerSeries.mapDerivation D (blockWeightSeries w)) h =
+      C (if j ≤ h then (1 : ℝ) else 0) := by
+    rw [hpar]
     cases h with
-    | zero => simp [ExponentialRows.factorialCoeff, G, ExponentialRows.blockWeightSeries,
-        PowerSeries.coeff_mapDerivation, D, show ¬ j ≤ 0 by lia]
+    | zero => simp [factorialCoeff, blockWeightSeries, show ¬ j ≤ 0 by lia]
     | succ h =>
-      have hpar (S : PowerSeries ℝ[X]) :
-          ExponentialRows.factorialCoeff (PowerSeries.mapDerivation D S) (h + 1) =
-            (ExponentialRows.factorialCoeff S (h + 1)).derivative := by
-        simp [ExponentialRows.factorialCoeff, PowerSeries.coeff_mapDerivation, D]
-      rw [hpar, ExponentialRows.factorialCoeff_blockWeightSeries]
+      rw [factorialCoeff_blockWeightSeries]
       dsimp [w]
       split_ifs <;> simp
-  rw [thresholdBell_eq_insertionRow, ExponentialRows.insertionRow_eq_factorialCoeff]
-  change (ExponentialRows.factorialCoeff F n).derivative = _
-  have hpar : (ExponentialRows.factorialCoeff F n).derivative =
-      ExponentialRows.factorialCoeff (PowerSeries.mapDerivation D F) n := by
-    simp [ExponentialRows.factorialCoeff, PowerSeries.coeff_mapDerivation, D]
-  rw [hpar, hD, ExponentialRows.factorialCoeff_mul]
-  apply sum_congr rfl
-  intro h _
-  rw [hcoeff, ← ExponentialRows.insertionRow_eq_factorialCoeff,
-    ← thresholdBell_eq_insertionRow]
+  rw [thresholdBell_eq_insertionRow, insertionRow_eq_factorialCoeff, ← hpar, hD,
+    factorialCoeff_mul]
+  refine sum_congr rfl fun h _ => ?_
+  rw [hcoeff, ← insertionRow_eq_factorialCoeff, ← thresholdBell_eq_insertionRow]
   split_ifs <;> simp
 
 /-- The linear coefficient counts a unique large block and a small-block complement. -/
