@@ -373,37 +373,28 @@ private lemma coeff_diagonal_series {V : PowerSeries (Polynomial ℝ)}
         rw [hc, ite_eq_right hkm]
     · rw [ite_eq_right hkn]
 
-private lemma diagonal_series_eq {V : PowerSeries (Polynomial ℝ)}
+private theorem diagonal_series_eq {V : PowerSeries (Polynomial ℝ)}
     (h0 : constantCoeff V = 0)
     (hc : ∀ m k : ℕ, (coeff (m + 1) V).coeff k =
       if k ≤ m then
         ((m + 1).choose k : ℝ) * ((2 * (m + 1) - k).choose (m - k) : ℝ) /
           (m + 1 : ℕ) else 0) :
     map (Polynomial.compRingHom (Polynomial.X - 1)) (1 + diagonal V) = series := by
-  apply PowerSeries.ext
-  intro n
+  refine PowerSeries.ext fun n ↦ ?_
   rw [coeff_map, series, coeff_mk, map_add, coeff_one]
   by_cases hn : n = 0
   · subst n
     have hz : coeff 0 (diagonal V) = 0 := by
       ext k
       rw [coeff_diagonal]
-      rcases k with _ | k
-      · simp only [le_refl, ite_true, Nat.sub_zero, coeff_zero_eq_constantCoeff_apply,
-          h0, Polynomial.coeff_zero]
-      · simp
+      rcases k with _ | k <;> simp [h0]
     simp only [hz, ite_true, add_zero, map_one, polynomial]
-  · rw [ite_eq_right hn, zero_add]
-    have he : coeff n (diagonal V) = ∑ i ∈ range (rowDegree n + 1),
+  · have he : coeff n (diagonal V) = ∑ i ∈ range (rowDegree n + 1),
         Polynomial.C (shiftedCoefficient n i : ℝ) * Polynomial.X ^ i := by
       ext k
-      rw [coeff_diagonal_series h0 hc hn, Polynomial.finsetSum_coeff]
-      simp only [Polynomial.coeff_C_mul_X_pow]
-      rw [sum_ite_eq]
-      simp only [mem_range, Nat.lt_succ_iff]
-    rw [he, polynomial, ite_eq_right hn, map_sum]
-    apply sum_congr rfl
-    intro i _
+      simp [coeff_diagonal_series h0 hc hn]
+    rw [ite_eq_right hn, zero_add, he, polynomial, ite_eq_right hn, map_sum]
+    refine sum_congr rfl fun i _ ↦ ?_
     simp only [map_mul, map_pow, Polynomial.coe_compRingHom_apply, Polynomial.C_comp,
       Polynomial.X_comp]
 

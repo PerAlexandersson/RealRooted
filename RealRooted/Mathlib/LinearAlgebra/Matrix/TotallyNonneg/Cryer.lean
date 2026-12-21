@@ -36,32 +36,10 @@ theorem det_zero_succRows_initialColumns_eq
     (A.submatrix (Fin.cases 0 fun i => (rows i).succ)
       (Fin.castLE (Nat.succ_le_succ hm))).det =
       A 0 0 * ((A.submatrix Fin.succ Fin.succ).submatrix rows (Fin.castLE hm)).det := by
-  let M := A.submatrix (Fin.cases 0 fun i => (rows i).succ)
-    (Fin.castLE (Nat.succ_le_succ hm))
-  have hzeroM : ∀ j : Fin m, M 0 j.succ = 0 := by
-    intro j
-    dsimp [M]
-    convert hzero (Fin.castLE hm j) using 1
-    apply congrArg (fun j : Fin (N + 1) => A 0 j)
-    exact Fin.ext rfl
-  rw [show A.submatrix (Fin.cases 0 fun i => (rows i).succ)
-      (Fin.castLE (Nat.succ_le_succ hm)) = M from rfl]
-  rw [Matrix.det_succ_row_zero M, Fin.sum_univ_succ]
-  have htail : ∑ j : Fin m,
-      (-1 : R) ^ ((j.succ : Fin (m + 1)) : ℕ) * M 0 j.succ *
-        (M.submatrix Fin.succ j.succ.succAbove).det = 0 := by
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [hzeroM j]
-    simp
-  rw [htail]
-  simp only [Fin.val_zero, pow_zero, one_mul]
-  have htrailing : M.submatrix Fin.succ (0 : Fin (m + 1)).succAbove =
-      (A.submatrix Fin.succ Fin.succ).submatrix rows (Fin.castLE hm) := by
-    ext i j
-    simp [M]
-  rw [htrailing]
-  simp [M]
+  rw [Matrix.det_succ_row_zero, Fin.sum_univ_succ]
+  simp only [Fin.val_zero, pow_zero, one_mul, Matrix.submatrix_apply, Fin.cases_zero,
+    Fin.castLE_zero, Fin.castLE_succ, hzero, mul_zero, zero_mul, Finset.sum_const_zero, add_zero]
+  congr 2
 
 /-- A positive leading pivot transfers a bordered initial-column flag minor
 to the corresponding trailing-block initial-column minor. -/

@@ -132,27 +132,15 @@ private theorem det_submatrix_whitneyEliminateAt_eq_zero_of_initial_col
     (hleft : ∀ i, s.castSucc ≤ i → ∀ j, j < c → A i j = 0) :
     ((whitneyEliminateAt A s c).submatrix rows cols).det = 0 := by
   apply Matrix.det_eq_zero_of_column_eq_zero 0
+  have hgt : ∀ k : Fin q, s.succ < rows k.succ := fun k ↦ hrow0 ▸ hrows (Fin.succ_pos k)
   intro i
-  refine Fin.cases ?_ (fun k ↦ ?_) i
-  · rcases hcol.eq_or_lt with hcolEq | hcolLt
-    · have hc : cols 0 = c := hcolEq
-      simp [whitneyEliminateAt, hrow0, hc, hpivot.ne']
-    · have htarget : A s.succ (cols 0) = 0 :=
-        hleft s.succ (Fin.le_def.mpr (by simp)) _ hcolLt
-      have hpivotLeft : A s.castSucc (cols 0) = 0 :=
-        hleft s.castSucc le_rfl _ hcolLt
-      simp [whitneyEliminateAt, hrow0, htarget, hpivotLeft]
-  · have hgt : s.succ < rows k.succ := by
-      rw [← hrow0]
-      exact hrows (by simp)
-    have hne : rows k.succ ≠ s.succ := ne_of_gt hgt
-    rcases hcol.eq_or_lt with hcolEq | hcolLt
-    · have hc : cols 0 = c := hcolEq
-      simp [whitneyEliminateAt, hc, Matrix.updateRow_apply, hne, htail _ hgt]
-    · have hzero : A (rows k.succ) (cols 0) = 0 :=
-        hleft (rows k.succ) (le_trans (Fin.le_def.mpr (by simp)) hgt.le)
-          _ hcolLt
-      simp [whitneyEliminateAt, Matrix.updateRow_apply, hne, hzero]
+  refine Fin.cases ?_ (fun k ↦ ?_) i <;> rcases hcol.eq_or_lt with hc | hc
+  · simp [whitneyEliminateAt, hrow0, hc, hpivot.ne']
+  · simp [whitneyEliminateAt, hrow0, hleft s.succ s.castSucc_lt_succ.le _ hc,
+      hleft s.castSucc le_rfl _ hc]
+  · simp [whitneyEliminateAt, hc, Matrix.updateRow_apply, (hgt k).ne', htail _ (hgt k)]
+  · simp [whitneyEliminateAt, Matrix.updateRow_apply, (hgt k).ne',
+      hleft _ (s.castSucc_lt_succ.trans (hgt k)).le _ hc]
 
 private theorem det_submatrix_whitneyEliminateAt_nonneg_of_first_row
     {m n q : ℕ} (A : Matrix (Fin (m + 1)) (Fin (n + 1)) ℝ)

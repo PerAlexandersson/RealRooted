@@ -288,19 +288,14 @@ private theorem discreteMultiplier_of_posLeadingCoeff {p : ℝ[X]} {m : ℕ} {a 
     (C a * p + C b * (X * (p - p.comp (X - C 1)))).MeshGE 1 ∧
       HasOnlyNonnegRoots (C a * p + C b * (X * (p - p.comp (X - C 1)))) := by
   obtain ⟨hTpos, hTdeg, hTp, hTq⟩ := strictInterl_sub_comp_X_sub_C_one hpos hn hmesh
-  have hp0 : p ≠ 0 := hpos.ne_zero
-  have hq0 : p.comp (X - C 1) ≠ 0 := by
-    rw [show X - C (1 : ℝ) = X + C (-1) by simp [sub_eq_add_neg],
-      comp_X_add_C_ne_zero_iff]
-    exact hp0
+  have hqdeg : (p.comp (X - C 1)).natDegree = m + 1 := by rw [natDegree_comp_X_sub_C_one, hn]
   have hpq : StrictInterl p (p.comp (X - C 1)) :=
-    ((Polynomial.MeshGE.iff_interl_comp_sub one_pos).1 hmesh).toStrictInterl_of_ne hp0 hq0
-  have hqnn : ∀ r ∈ (p.comp (X - C 1)).roots, 0 ≤ r := by
-    intro r hr
+    ((Polynomial.MeshGE.iff_interl_comp_sub one_pos).1 hmesh).toStrictInterl_of_ne hpos.ne_zero
+      (ne_zero_of_natDegree_gt (n := 0) (by lia))
+  have hqnn : ∀ r ∈ (p.comp (X - C 1)).roots, 0 ≤ r := fun r hr => by
     rw [roots_comp_X_sub_C_one] at hr
     obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.mp hr
     linarith [hnn s hs]
-  have hqdeg : (p.comp (X - C 1)).natDegree = m + 1 := by rw [natDegree_comp_X_sub_C_one, hn]
   obtain ⟨hXTp, hTnn⟩ := strictInterl_X_mul_of_succDegree hTp (by lia) hnn
   obtain ⟨hXTq, -⟩ := strictInterl_X_mul_of_succDegree hTq (by lia) hqnn
   obtain ⟨hWp, hWq, hWdeg, hWpos⟩ := strictInterl_add_C_mul_X_mul ha hb hab hpos hn hpq
@@ -331,28 +326,21 @@ private theorem discreteMultiplier_of_natDegree_ne_zero {p : ℝ[X]} {a b : ℝ}
     (hp : p.MeshGE 1) (hpnn : HasOnlyNonnegRoots p) (hdeg : p.natDegree ≠ 0) :
     (C a * p + C b * (X * (p - p.comp (X - C 1)))).MeshGE 1 ∧
       HasOnlyNonnegRoots (C a * p + C b * (X * (p - p.comp (X - C 1)))) := by
-  have hp0 : p ≠ 0 := by
-    rintro rfl
-    simp at hdeg
-  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hdeg
-  have hn : p.natDegree = m + 1 := hm
+  have hp0 : p ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (Nat.pos_of_ne_zero hdeg)
+  obtain ⟨m, hn⟩ := Nat.exists_eq_succ_of_ne_zero hdeg
   have hnn : ∀ r ∈ p.roots, 0 ≤ r := (hpnn.resolve_left hp0).2
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp0) with hneg | hposlc
-  · have hp' : (C (-1 : ℝ) * p).MeshGE 1 :=
-      (Polynomial.MeshGE.C_mul_iff p 1 (by norm_num)).2 hp
-    have hnn' : ∀ r ∈ (C (-1 : ℝ) * p).roots, 0 ≤ r := by rwa [roots_C_mul p (by norm_num)]
-    have hdeg' : (C (-1 : ℝ) * p).natDegree = m + 1 := by rw [natDegree_C_mul (by norm_num), hn]
-    have hpos' : HasPosLeadingCoeff (C (-1 : ℝ) * p) := by
-      unfold HasPosLeadingCoeff
-      rw [leadingCoeff_mul, leadingCoeff_C]
-      linarith
-    obtain ⟨h1, h2⟩ := discreteMultiplier_of_posLeadingCoeff ha hb hab hpos' hdeg' hp' hnn'
-    have e : C a * (C (-1 : ℝ) * p) +
+  · obtain ⟨h1, h2⟩ := discreteMultiplier_of_posLeadingCoeff ha hb hab
+      (p := C (-1 : ℝ) * p) (by
+        unfold HasPosLeadingCoeff; rw [leadingCoeff_mul, leadingCoeff_C]; linarith)
+      (by rw [natDegree_C_mul (by norm_num), hn])
+      ((Polynomial.MeshGE.C_mul_iff p 1 (by norm_num)).2 hp)
+      (by rwa [roots_C_mul p (by norm_num)])
+    rw [show C a * (C (-1 : ℝ) * p) +
         C b * (X * (C (-1 : ℝ) * p - (C (-1 : ℝ) * p).comp (X - C 1))) =
-        C (-1 : ℝ) * (C a * p + C b * (X * (p - p.comp (X - C 1)))) := by
+        C (-1 : ℝ) * (C a * p + C b * (X * (p - p.comp (X - C 1)))) by
       simp only [mul_comp, C_comp]
-      ring
-    rw [e] at h1 h2
+      ring] at h1 h2
     exact ⟨(Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).1 h1,
       (HasOnlyNonnegRoots.C_mul_iff (by norm_num) _).1 h2⟩
   · exact discreteMultiplier_of_posLeadingCoeff ha hb hab hposlc hn hp hnn

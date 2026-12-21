@@ -106,23 +106,16 @@ theorem det_toeplitzFin_prod_linear_pos {ι : Type*} (s : Finset ι) (a : ι →
   classical
   induction s using Finset.induction_on generalizing rows cols with
   | empty =>
-    have heq : rows = cols := by
-      funext i
-      apply Fin.ext
-      have hl := hlo i
-      have hh := hhi i
-      simp only [Finset.card_empty, Nat.add_zero] at hh
-      lia
-    subst rows
+    obtain rfl : rows = cols := funext fun i => Fin.ext (by
+      have := hlo i; have := hhi i; simp only [Finset.card_empty] at *; lia)
     simp [toeplitzFin, toeplitz_one_coeff, Matrix.submatrix_submatrix,
       Matrix.submatrix_one _ (Fin.val_injective.comp hcols.injective)]
   | @insert i s hi ih =>
     rw [Finset.prod_insert hi]
     have has : ∀ j ∈ s, 0 < a j := fun j hj => ha j (Finset.mem_insert_of_mem hj)
-    apply det_toeplitzFin_linear_mul_pos (isPolyaFreqSeq_prod_linear s a has)
-      (fun r c hr hc hl hh => ih has r c hr hc hl hh)
+    exact det_toeplitzFin_linear_mul_pos (isPolyaFreqSeq_prod_linear s a has) (ih has)
       (ha i (Finset.mem_insert_self _ _)) hrows hcols hlo
-    simpa only [Finset.card_insert_of_notMem hi] using hhi
+      (by simpa only [Finset.card_insert_of_notMem hi] using hhi)
 
 /-- Supported ordered minors of an infinite Toeplitz matrix of positive linear factors
 are positive; no ambient truncation size occurs in the statement. -/

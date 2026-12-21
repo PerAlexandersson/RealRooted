@@ -138,26 +138,19 @@ private theorem diagonal_eval_mul_pos (c a d b s : ℝ) {F E : ℝ[X]}
     0 < (intervalLinearFactor c a F).eval s * E.eval s := by
   classical
   have hsimple := hFE.toStrictInterl.hasSimpleRoots_of_isCoprime hcop
-  have hdegree : F.degree < E.natDegree :=
-    (degree_le_natDegree).trans_lt (by
-      have hd : F.natDegree < E.natDegree := by have he := hFE.2.2.1; lia
-      exact_mod_cast hd)
-  have hEdegree : 1 ≤ E.natDegree := by have hd := hFE.2.2.1; lia
-  have hexp := lagInterp_eq_g hFE.1.2 hsimple.2.roots_nodup hEdegree hdegree
+  have hd : F.natDegree < E.natDegree := by have := hFE.2.2.1; lia
+  have hexp := lagInterp_eq_g hFE.1.2 hsimple.2.roots_nodup (by lia)
+    (degree_le_natDegree.trans_lt (by exact_mod_cast hd))
   rw [← hexp, intervalLinearFactor_lagInterp, eval_finsetSum, Finset.sum_mul]
-  apply Finset.sum_pos
-  · intro r hr
-    have hEr : E.IsRoot r := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)
-    have hresprod := hFE.toStrictInterl.eval_mul_derivative_pos_of_right_root_of_isCoprime
-      hFpos hEpos hcop hEr
-    have hres : 0 < F.eval r / E.derivative.eval r :=
-      (div_pos_iff).mpr (mul_pos_iff.mp hresprod)
-    have hk := cofactor_diagonal_mul_pos c a d b s r hs
-      (hEi r (Multiset.mem_toFinset.mp hr)) hw hEr hEs hR
+  refine Finset.sum_pos (fun r hr => ?_) ?_
+  · rw [Multiset.mem_toFinset] at hr
+    have hEr := isRoot_of_mem_roots hr
     rw [eval_mul, eval_C, mul_assoc]
-    exact mul_pos hres hk
-  · obtain ⟨r, hr⟩ := Multiset.exists_mem_of_ne_zero
-      (hFE.1.2.roots_ne_zero (by lia))
+    exact mul_pos (div_pos_iff.mpr (mul_pos_iff.mp
+      (hFE.toStrictInterl.eval_mul_derivative_pos_of_right_root_of_isCoprime
+        hFpos hEpos hcop hEr)))
+      (cofactor_diagonal_mul_pos c a d b s r hs (hEi r hr) hw hEr hEs hR)
+  · obtain ⟨r, hr⟩ := Multiset.exists_mem_of_ne_zero (hFE.1.2.roots_ne_zero (by lia))
     exact ⟨r, Multiset.mem_toFinset.mpr hr⟩
 
 /-- The sufficient diagonal criterion: affine interval steps preserve coprime

@@ -263,26 +263,14 @@ theorem diagonalPolynomial_eq_polynomial (n : ℕ) : diagonalPolynomial n = poly
       Polynomial.coeff_reverse, compressedRow_natDegree, Polynomial.revAt_le hk,
       compressedRow, coeff_diagonalOperator, row_coeff n (n - k) (by lia),
       Nat.sub_sub_self hk]
-    have hr : ((n - k).factorial : ℝ) ≠ 0 := by positivity
     have hkf : (k.factorial : ℝ) ≠ 0 := by positivity
-    have hs := factorial_coeff_exp_mul_linear_symm (1 / 2 : ℝ) k (2 * (n - k))
-    have hc : ((2 * (n - k)).choose (n - k) : ℝ) *
-        ((n - k).factorial : ℝ) * ((n - k).factorial : ℝ) =
-          ((2 * (n - k)).factorial : ℝ) := by
-      have hh := Nat.choose_mul_factorial_mul_factorial (n := 2 * (n - k))
-        (k := n - k) (by lia)
-      have hhsub : 2 * (n - k) - (n - k) = n - k := by lia
-      rw [hhsub] at hh
-      exact_mod_cast hh
-    have he : PowerSeries.coeff k (PowerSeries.exp ℝ *
-        ((1 + C (1 / 2 : ℝ) * X : ℝ[X]) : PowerSeries ℝ) ^ (2 * (n - k))) =
-          ((2 * (n - k)).factorial : ℝ) / (k.factorial : ℝ) *
-            PowerSeries.coeff (2 * (n - k)) (PowerSeries.exp ℝ *
-              ((1 + C (1 / 2 : ℝ) * X : ℝ[X]) : PowerSeries ℝ) ^ k) := by
-      apply (mul_left_cancel₀ hkf)
-      field_simp
-      exact hs
-    rw [he, ← hc]
+    have hc : ((2 * (n - k)).choose (n - k) : ℝ) * (n - k).factorial * (n - k).factorial =
+        (2 * (n - k)).factorial := by
+      rw [two_mul]
+      exact_mod_cast Nat.add_choose_mul_factorial_mul_factorial (n - k) (n - k)
+    have hY := eq_div_of_mul_eq hkf
+      ((mul_comm _ _).trans (factorial_coeff_exp_mul_linear_symm (1 / 2 : ℝ) k (2 * (n - k))))
+    rw [hY, ← hc]
     field_simp
   · have hdeg := natDegree_diagonalPolynomial_le n
     rw [coeff_eq_zero_of_natDegree_lt (by lia),

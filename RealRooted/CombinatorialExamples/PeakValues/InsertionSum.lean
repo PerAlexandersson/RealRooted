@@ -404,22 +404,13 @@ theorem differential_peakValueMonomial_eq_insertion_normal
             ∏ v ∈ (peakValues π).erase j, X (some v) := by
   rw [sum_one_sub_X_mul_pderiv_liftOld_peakValueMonomial,
     Finset.sum_sub_distrib, Finset.sum_const]
-  have hn1 : 1 ≤ n := by lia
-  have hcastn : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    rw [Nat.cast_sub hn1]
-    norm_num
-  have hcard := card_peakValues_le π
-  have hcast :
-      ((n - 1 - 2 * (peakValues π).card : ℕ) : ℝ) =
-        (n : ℝ) - 1 - 2 * ((peakValues π).card : ℝ) := by
-    rw [Nat.cast_sub hcard, Nat.cast_mul, Nat.cast_ofNat, hcastn]
+  have hcast : ((n - 1 - 2 * (peakValues π).card : ℕ) : ℝ) =
+      (n : ℝ) - 1 - 2 * ((peakValues π).card : ℝ) := by
+    rw [Nat.cast_sub (card_peakValues_le π), Nat.cast_sub (by lia : 1 ≤ n)]
+    push_cast
+    ring
   rw [hcast, ← Nat.cast_smul_eq_nsmul ℝ, MvPolynomial.smul_eq_C_mul]
-  have hC :
-      (C ((n : ℝ) - 1 - 2 * ((peakValues π).card : ℝ)) :
-        MvPolynomial (Option (Fin n)) ℝ) =
-        C ((n : ℝ) - 1) - C 2 * C ((peakValues π).card : ℝ) := by
-    rw [map_sub, map_mul, map_ofNat]
-  rw [hC]
+  simp only [map_sub, map_mul, map_ofNat, map_one]
   ring
 
 /-- Fixed-permutation insertion identity underlying the peak-value

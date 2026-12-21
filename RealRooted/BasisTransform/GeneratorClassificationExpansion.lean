@@ -107,28 +107,16 @@ theorem differentialCoefficient_eq_of_differentialOperator
       have hsum :
           (∑ k ∈ range (n + 1), q k * derivative^[k] (X ^ n)) = L (X ^ n) := by
         rw [← hq (X ^ n) (by simp; lia)]
-        change _ = ∑ k ∈ range (N + 1), q k * derivative^[k] (X ^ n)
-        apply Finset.sum_subset (Finset.range_mono (by lia))
-        intro k hk hkn
-        rw [iterate_derivative_eq_zero (by
-          simp only [natDegree_X_pow]
-          simp only [mem_range] at hk hkn
-          lia), mul_zero]
-      rw [sum_range_succ, iterate_derivative_X_pow_self] at hsum
-      have heq : ∀ k ∈ range n, q k = differentialCoefficient L k := by
-        intro k hk
-        exact ih k (mem_range.mp hk) (by have := mem_range.mp hk; lia)
-      rw [Finset.sum_congr rfl (fun k hk => by rw [heq k hk])] at hsum
-      rw [differentialCoefficient, smul_eq_C_mul]
+        refine Finset.sum_subset (Finset.range_mono (by lia)) fun k hk hkn => ?_
+        simp only [mem_range] at hk hkn
+        rw [iterate_derivative_eq_zero (by simpa using hkn), mul_zero]
+      rw [sum_range_succ, iterate_derivative_X_pow_self, Finset.sum_congr rfl fun k hk => by
+        rw [ih k (mem_range.mp hk) (by have := mem_range.mp hk; lia)]] at hsum
+      rw [differentialCoefficient, smul_eq_C_mul, ← hsum]
       simp only [Fin.sum_univ_eq_sum_range (fun k =>
         differentialCoefficient L k * derivative^[k] (X ^ n))]
-      have hn : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
-      have hsub : L (X ^ n) - ∑ k ∈ range n,
-          differentialCoefficient L k * derivative^[k] (X ^ n) = q n * C (n.factorial : ℝ) := by
-        rw [← hsum]
-        abel
-      rw [hsub, mul_comm (q n), ← mul_assoc, ← map_mul, inv_mul_cancel₀ hn,
-        map_one, one_mul]
+      rw [add_sub_cancel_left, mul_comm (q n), ← mul_assoc, ← map_mul,
+        inv_mul_cancel₀ (Nat.cast_ne_zero.mpr n.factorial_ne_zero), map_one, one_mul]
 
 /-- Every filtration-preserving map has a unique degree-bounded differential expansion. -/
 theorem existsUnique_differential_expansion

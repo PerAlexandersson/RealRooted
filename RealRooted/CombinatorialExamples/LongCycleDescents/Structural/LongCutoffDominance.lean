@@ -70,28 +70,20 @@ private theorem positive_loss_double {i j d : ℕ} (hi : j ≤ i)
 /-- A simple exponential envelope for every divisor majorant coefficient. -/
 theorem divisorMajorant_le (i : ℕ) :
     divisorMajorant i ≤ (i : ℚ) ^ 2 * (9 / 10) ^ i := by
-  have term {j d : ℕ} (hj : j ∈ range i) (hd : d ∈ range (j + 1))
-      (hji : j + 1 ∣ i) (hdj : d + 1 ∣ j + 1)
-      (hl : (j + 1) / (d + 1) < i) :
-      (4 / 5 : ℚ) ^ (i - (j + 1) / (d + 1)) ≤ (9 / 10 : ℚ) ^ i := by
-    have he := positive_loss_double (by simpa using mem_range.mp hj)
-      hji (Nat.succ_pos _) hdj hl
-    calc
-      _ ≤ ((9 / 10 : ℚ) ^ 2) ^ (i - (j + 1) / (d + 1)) := by
-        gcongr; norm_num
-      _ = (9 / 10 : ℚ) ^ (2 * (i - (j + 1) / (d + 1))) := by rw [pow_mul]
-      _ ≤ (9 / 10 : ℚ) ^ i := pow_le_pow_of_le_one (by norm_num) (by norm_num) he
   calc
     divisorMajorant i ≤ ∑ j ∈ range i, ∑ _d ∈ range i, (9 / 10 : ℚ) ^ i := by
-      apply sum_le_sum
-      intro j hj
+      refine sum_le_sum fun j hj => ?_
+      have hj' : j + 1 ≤ i := mem_range.mp hj
       split_ifs with hc
-      · apply (sum_le_sum ?_).trans
-          (sum_le_sum_of_subset_of_nonneg (range_mono (by simpa using mem_range.mp hj))
-            (by intros; positivity))
-        intro d hd
+      · refine (sum_le_sum fun d hd => ?_).trans
+          (sum_le_sum_of_subset_of_nonneg (range_mono hj') fun _ _ _ => by positivity)
         split_ifs with he
-        · exact term hj hd hc.2 he.1 he.2
+        · have h2 := positive_loss_double hj' hc.2 (Nat.succ_pos _) he.1 he.2
+          calc (4 / 5 : ℚ) ^ (i - (j + 1) / (d + 1))
+              ≤ ((9 / 10 : ℚ) ^ 2) ^ (i - (j + 1) / (d + 1)) := by gcongr; norm_num
+            _ ≤ _ := by
+              rw [← pow_mul]
+              exact pow_le_pow_of_le_one (by norm_num) (by norm_num) h2
         · positivity
       · positivity
     _ = (i : ℚ) ^ 2 * (9 / 10) ^ i := by simp; ring

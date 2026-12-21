@@ -334,25 +334,18 @@ theorem differentialTests_ordered_iff_jensenDifferentialTests
         IsPFPolynomial (jensenDifferentialTest N k) ∧
           Interl (jensenDifferentialTest N k)
             (jensenDifferentialTest N h)) := by
+  have hdeg := natDegree_finiteDifferentialTest_le N
+  have key (g : ℝ[X]) : (jensenDifferentialTest N g).natDegree ≤ N :=
+    Polynomial.natDegree_reflect_le.trans (max_le le_rfl (hdeg g))
   constructor
   · rintro ⟨hh, hk, horder⟩
-    have hhdeg := natDegree_finiteDifferentialTest_le N h
-    have hkdeg := natDegree_finiteDifferentialTest_le N k
-    exact ⟨isPFPolynomial_reflect hh hhdeg,
-      isPFPolynomial_reflect hk hkdeg,
-      reciprocalShift_reverses_interl hh hk hhdeg hkdeg horder⟩
+    exact ⟨isPFPolynomial_reflect hh (hdeg h), isPFPolynomial_reflect hk (hdeg k),
+      reciprocalShift_reverses_interl hh hk (hdeg h) (hdeg k) horder⟩
   · rintro ⟨hh, hk, horder⟩
-    have hhdeg : (jensenDifferentialTest N h).natDegree ≤ N :=
-      Polynomial.natDegree_reflect_le.trans
-        (max_le le_rfl (natDegree_finiteDifferentialTest_le N h))
-    have hkdeg : (jensenDifferentialTest N k).natDegree ≤ N :=
-      Polynomial.natDegree_reflect_le.trans
-        (max_le le_rfl (natDegree_finiteDifferentialTest_le N k))
-    have hhback := isPFPolynomial_reflect hh hhdeg
-    have hkback := isPFPolynomial_reflect hk hkdeg
-    have hback := reciprocalShift_reverses_interl hk hh hkdeg hhdeg horder
     simpa only [jensenDifferentialTest, Polynomial.reflect_reflect] using
-      And.intro hhback (And.intro hkback hback)
+      And.intro (isPFPolynomial_reflect hh (key h)) (And.intro
+        (isPFPolynomial_reflect hk (key k))
+        (reciprocalShift_reverses_interl hk hh (key k) (key h) horder))
 
 /-- Ordered PF preservation through degree `N` is equivalent to the two Jensen
 tests being PF in the reversed interlacing order. -/
