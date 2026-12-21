@@ -59,27 +59,17 @@ theorem eq_sum_bernsteinPolynomial_of_natDegree_le (p : ℝ[X]) (n : ℕ)
   conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (n := n + 1) (by lia)]
   have step : ∀ k ∈ range (n + 1), C (p.coeff k) * X ^ k =
       ∑ i ∈ range (n + 1),
-        C (p.coeff k * ((i.choose k : ℝ) / (n.choose k : ℝ))) *
-          bernsteinPolynomial ℝ n i := by
-    intro k hk
-    rw [mem_range] at hk
-    rw [X_pow_eq_sum_bernsteinPolynomial n k (by lia), mul_sum]
-    refine sum_congr rfl fun i _ => ?_
-    rw [C_mul]
-    ring
+        C (p.coeff k * ((i.choose k : ℝ) / (n.choose k : ℝ))) * bernsteinPolynomial ℝ n i :=
+    fun k hk => by
+      rw [X_pow_eq_sum_bernsteinPolynomial n k (by simpa using hk), mul_sum]
+      exact sum_congr rfl fun i _ => by rw [C_mul]; ring
   rw [sum_congr rfl step, sum_comm]
   refine sum_congr rfl fun i hi => ?_
-  rw [mem_range] at hi
-  rw [← sum_mul, ← map_sum]
+  rw [← sum_mul, ← map_sum, bernsteinCoeff]
   congr 2
-  symm
-  apply sum_subset
-  · intro x hx
-    simp only [mem_range] at *
-    lia
-  · intro x _ hx
-    simp only [mem_range, not_lt] at hx
-    simp [Nat.choose_eq_zero_of_lt (show i < x by lia)]
+  refine (sum_subset (range_mono (by have := mem_range.1 hi; lia)) fun x _ hx => ?_).symm
+  simp only [mem_range] at hx
+  simp [Nat.choose_eq_zero_of_lt (show i < x by lia)]
 
 private theorem choose_ratio_bound (n i k : ℕ) (hn : 0 < n) (hi : i ≤ n) (hk : k ≤ n) :
     |(i.choose k : ℝ) / (n.choose k) - ((i : ℝ) / n) ^ k| ≤ (k : ℝ) ^ 2 / n ∧

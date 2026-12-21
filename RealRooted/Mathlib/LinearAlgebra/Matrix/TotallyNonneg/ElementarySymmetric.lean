@@ -219,25 +219,12 @@ theorem elementarySymmetricTriangle_isTotallyNonneg
   | zero => simp
   | succ n =>
       intro rows cols hrows hcols
-      let N := max (rows (Fin.last n)) (cols (Fin.last n))
-      let rows' : Fin (n + 1) → Fin (N + 1) := fun i =>
-        ⟨rows i, by
-          exact Nat.lt_succ_of_le
-            (le_max_of_le_left (hrows.monotone (Fin.le_last i)))⟩
-      let cols' : Fin (n + 1) → Fin (N + 1) := fun i =>
-        ⟨cols i, by
-          exact Nat.lt_succ_of_le
-            (le_max_of_le_right (hcols.monotone (Fin.le_last i)))⟩
-      have hfin := elementarySymmetricTriangleFin_isTotallyNonneg hw N
-        (rows := rows') (cols := cols')
-        (by intro i j hij; exact hrows hij)
-        (by intro i j hij; exact hcols hij)
-      have hminor :
-          (elementarySymmetricTriangleFin w N).submatrix rows' cols' =
-            (elementarySymmetricTriangle w).submatrix rows cols := by
-        ext i j
-        rfl
-      rwa [hminor] at hfin
+      have hr (i : Fin (n + 1)) : rows i < max (rows (Fin.last n)) (cols (Fin.last n)) + 1 :=
+        Nat.lt_succ_of_le (le_max_of_le_left (hrows.monotone (Fin.le_last i)))
+      have hc (i : Fin (n + 1)) : cols i < max (rows (Fin.last n)) (cols (Fin.last n)) + 1 :=
+        Nat.lt_succ_of_le (le_max_of_le_right (hcols.monotone (Fin.le_last i)))
+      exact elementarySymmetricTriangleFin_isTotallyNonneg hw _
+        (rows := fun i => ⟨rows i, hr i⟩) (cols := fun i => ⟨cols i, hc i⟩) hrows hcols
 
 end Ordered
 

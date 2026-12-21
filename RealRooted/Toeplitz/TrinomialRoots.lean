@@ -117,31 +117,24 @@ theorem eq_or_conj_of_isRoot_of_norm_eq {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk : k
     (hv : (trinomial 0 ℓ k 1 (b : ℂ) 1).IsRoot v) (hnorm : ‖u‖ = ‖v‖) :
     u = v ∨ u = star v := by
   have heq (z : ℂ) (hz : (trinomial 0 ℓ k 1 (b : ℂ) 1).IsRoot z) :
-      (b : ℂ) * z ^ ℓ = -(1 + z ^ k) := by
+      ‖1 + z ^ k‖ = ‖(b : ℂ)‖ * ‖z‖ ^ ℓ := by
     have h : 1 + (b : ℂ) * z ^ ℓ + z ^ k = 0 := by simpa [IsRoot.def, trinomial_def] using hz
-    linear_combination h
-  have hnorm' : ‖1 + u ^ k‖ = ‖1 + v ^ k‖ := by
-    have h : ‖(b : ℂ) * u ^ ℓ‖ = ‖(b : ℂ) * v ^ ℓ‖ := by
-      simp only [Complex.norm_mul, Complex.norm_pow, hnorm]
-    simpa only [heq u hu, heq v hv, norm_neg] using h
+    rw [show 1 + z ^ k = -((b : ℂ) * z ^ ℓ) by linear_combination h, norm_neg,
+      Complex.norm_mul, Complex.norm_pow]
   have hnormk : ‖u ^ k‖ = ‖v ^ k‖ := by simp only [Complex.norm_pow, hnorm]
   have hre : (u ^ k).re = (v ^ k).re := by
-    have h := congrArg (fun r : ℝ ↦ r ^ 2) hnorm'
+    have h : ‖1 + u ^ k‖ ^ 2 = ‖1 + v ^ k‖ ^ 2 := by rw [heq u hu, heq v hv, hnorm]
     simp only [Complex.sq_norm, Complex.normSq_add, map_one, one_mul, Complex.conj_re] at h
     simp only [← Complex.sq_norm, hnormk] at h
     linarith
-  have hb' : (b : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hb
-  have hu0 := root_ne_zero hℓ hk hu
-  have hv0 := root_ne_zero hℓ hk hv
+  have key (w : ℂ) (hw : (trinomial 0 ℓ k 1 (b : ℂ) 1).IsRoot w) (h : u ^ k = w ^ k) :
+      u = w :=
+    eq_of_pow_eq_of_coprime hcop (root_ne_zero hℓ hk hu) (root_ne_zero hℓ hk hw)
+      (pow_eq_of_isRoot_of_pow_eq (Complex.ofReal_ne_zero.mpr hb) hu hw h) h
   rcases eq_or_conj_of_norm_eq_of_re_eq hnormk hre with he | he
-  · exact Or.inl (eq_of_pow_eq_of_coprime hcop hu0 hv0
-      (pow_eq_of_isRoot_of_pow_eq hb' hu hv he) he)
-  · have hvstar : (trinomial 0 ℓ k 1 (b : ℂ) 1).IsRoot (star v) := by
-      have h := congrArg (starRingEnd ℂ) hv
-      simpa [IsRoot.def, trinomial_def] using h
-    have hpow : u ^ k = (star v) ^ k := by simpa only [star_pow] using he
-    exact Or.inr (eq_of_pow_eq_of_coprime hcop hu0 (star_ne_zero.mpr hv0)
-      (pow_eq_of_isRoot_of_pow_eq hb' hu hvstar hpow) hpow)
+  · exact .inl (key v hv he)
+  · exact .inr (key _ (by simpa [IsRoot.def, trinomial_def] using congrArg (starRingEnd ℂ) hv)
+      (by rwa [star_pow] at he))
 
 private theorem sq_mul_eval_second_derivative_monomial (m : ℕ) (c r : K) :
     r ^ 2 * (C c * X ^ m).derivative.derivative.eval r =

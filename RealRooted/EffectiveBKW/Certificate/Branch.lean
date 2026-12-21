@@ -65,11 +65,8 @@ private theorem all_eqCheck_nil_of_polynomial_eq_zero {f : IntPoly2}
 /-- Bivariate polynomial equality is complete for the integer-list checker. -/
 theorem eqCheck_of_forall_eval_eq {f g : IntPoly2}
     (he : ∀ t y, f.eval t y = g.eval t y) : f.eqCheck g = true := by
-  have h : ∀ t, polynomial f t = polynomial g t := by
-    intro t
-    apply Polynomial.funext
-    intro y
-    simpa only [eval_polynomial] using he t y
+  have h : ∀ t, polynomial f t = polynomial g t := fun t ↦
+    Polynomial.funext fun y ↦ by simpa only [eval_polynomial] using he t y
   induction f generalizing g with
   | nil => exact all_eqCheck_nil_of_polynomial_eq_zero (fun t => (h t).symm)
   | cons p f ih =>
@@ -77,21 +74,17 @@ theorem eqCheck_of_forall_eval_eq {f g : IntPoly2}
     | nil => exact all_eqCheck_nil_of_polynomial_eq_zero h
     | cons q g =>
       have hpq : IntPoly.polynomial p = IntPoly.polynomial q := by
-        apply Polynomial.funext
-        intro t
+        refine Polynomial.funext fun t ↦ ?_
         change p.eval t = q.eval t
-        have hc := congrArg (fun q : ℝ[X] => q.coeff 0) (h t)
-        simpa only [polynomial, coeff_add, coeff_C_zero, coeff_X_mul_zero, add_zero] using hc
-      have hf : ∀ t, polynomial f t = polynomial g t := by
-        intro t
-        apply mul_left_cancel₀ (X_ne_zero : (X : ℝ[X]) ≠ 0)
-        apply add_left_cancel (a := C (q.eval t))
+        simpa only [polynomial, coeff_add, coeff_C_zero, coeff_X_mul_zero, add_zero]
+          using congrArg (fun q : ℝ[X] => q.coeff 0) (h t)
+      have hf : ∀ t, polynomial f t = polynomial g t := fun t ↦ by
         have hp' : p.eval t = q.eval t := congrArg (Polynomial.eval t) hpq
-        simpa only [polynomial, hp'] using h t
-      apply Bool.and_eq_true_iff.mpr
-      refine ⟨IntPoly.eqCheck_of_polynomial_eq hpq, ih ?_ hf⟩
-      intro t y
-      simpa only [eval_polynomial] using congrArg (Polynomial.eval y) (hf t)
+        simpa only [polynomial, hp', add_right_inj,
+          mul_right_inj' (X_ne_zero : (X : ℝ[X]) ≠ 0)] using h t
+      exact Bool.and_eq_true_iff.mpr ⟨IntPoly.eqCheck_of_polynomial_eq hpq,
+        ih (fun t y ↦ by simpa only [eval_polynomial] using congrArg (Polynomial.eval y) (hf t))
+          hf⟩
 
 /-- Appending a zero coefficient row does not change bivariate evaluation. -/
 private theorem eval_append_zero {p : IntPoly} (hp : p.all (· == 0) = true)

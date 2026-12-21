@@ -89,26 +89,17 @@ theorem eval_at_sample (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
   let q := fun j => (P j).eval (coordinate u) - a * (1 / u) ^ j
   have hu := parameter_mem hθ
   have hr := radius_mem hθ
-  have hq : ∀ j, q (j + 2) = 2 * radius θ * cos θ * q (j + 1) - radius θ ^ 2 * q j := by
-    intro j
-    rw [radius_cos]
-    exact residual_recurrence P hzero hrec hu.1 j
-  have h := quadratic_trig q (radius θ) θ (by linarith [hr.1]) hq n
-  rw [hsample, sin_nat_mul_pi, cos_nat_mul_pi] at h
-  simp only [mul_zero, add_zero] at h
-  have hs : sin θ ≠ 0 := ne_of_gt (sin_pos_of_pos_of_lt_pi hθ.1 hθ.2)
-  have heq : q n = radius θ ^ n * (q 0 * (-1 : ℝ) ^ k) := by
-    apply mul_right_cancel₀ hs
-    nlinarith only [h]
+  have h := quadratic_trig q (radius θ) θ (by linarith [hr.1]) (fun j => by
+    rw [radius_cos]; exact residual_recurrence P hzero hrec hu.1 j) n
   have hq0 : q 0 = 1 - a := by simp [q, hzero]
-  rw [hq0] at heq
+  rw [hsample, sin_nat_mul_pi, cos_nat_mul_pi, hq0] at h
+  have hs : sin θ ≠ 0 := (sin_pos_of_pos_of_lt_pi hθ.1 hθ.2).ne'
+  have heq := mul_right_cancel₀ hs
+    (h.trans (by ring) : q n * sin θ = radius θ ^ n * ((1 - a) * (-1) ^ k) * sin θ)
   have hpow : (1 / u) ^ n = 1 / (radius θ ^ n) ^ 2 := by
     dsimp [u, parameter]
     rw [div_pow, one_pow, ← pow_mul, ← pow_mul, Nat.mul_comm 2 n]
-  dsimp only [q, a, u] at heq
-  rw [hpow] at heq
-  simp only [one_div] at heq
-  rw [div_eq_mul_inv]
-  linear_combination (heq)
+  simp only [q, hpow] at heq
+  linear_combination heq
 
 end RealRooted.CubicRecurrence

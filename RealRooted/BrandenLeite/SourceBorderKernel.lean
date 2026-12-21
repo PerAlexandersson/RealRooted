@@ -247,25 +247,15 @@ theorem eq_regularizedKernelRow_of_recurrence
       X * ∑ j : Fin (N + 1),
         C (Matrix.strictLowerPart (G * H) i j) * P j) :
     P = regularizedKernelRow G H := by
-  have aux : ∀ n, ∀ i : Fin (N + 1), i.val = n →
-      P i = regularizedKernelRow G H i := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-        intro i hin
-        rw [hP, regularizedKernelRow_eq]
-        apply congrArg (C (G i 0) + X * ·)
-        apply Finset.sum_congr rfl
-        intro j _
-        by_cases hji : j < i
-        · have hji' : j.val < n := by
-            rw [← hin]
-            exact Fin.mk_lt_mk.mp hji
-          rw [ih j.val hji' j rfl]
-        · rw [Matrix.strictLowerPart_apply_of_not_lt _ hji]
-          simp
   funext i
-  exact aux i.val i rfl
+  induction i using WellFoundedLT.induction with
+  | _ i ih =>
+    rw [hP, regularizedKernelRow_eq]
+    refine congrArg (C (G i 0) + X * ·) (Finset.sum_congr rfl fun j _ => ?_)
+    by_cases hji : j < i
+    · rw [ih j hji]
+    · rw [Matrix.strictLowerPart_apply_of_not_lt _ hji]
+      simp
 
 /-- The reduced literal chain rows are exactly the regularized kernel rows. -/
 theorem sourceBorderReducedChain_eq_regularizedKernelRow

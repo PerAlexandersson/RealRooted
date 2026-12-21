@@ -228,31 +228,14 @@ theorem elementaryDifferential_esymm
       else 0 := by
   classical
   unfold elementaryDifferential
+  rw [Finset.sum_congr rfl fun s hs => by
+    rw [applyMonomialDifferential_indicator_esymm, (Finset.mem_powersetCard.mp hs).2]]
   by_cases hij : i ≤ j
-  · rw [ite_eq_left hij]
-    calc
-      ∑ s ∈ Finset.univ.powersetCard i,
-          RealRooted.applyMonomialDifferential
-            (Finsupp.indicator s (fun _ _ => 1))
-            (MvPolynomial.esymm sigma R j) =
-          ∑ s ∈ Finset.univ.powersetCard i,
-            esymmOn (R := R) (Finset.univ \ s) (j - i) := by
-              apply Finset.sum_congr rfl
-              intro s hs
-              have hcard : s.card = i := (Finset.mem_powersetCard.mp hs).2
-              rw [applyMonomialDifferential_indicator_esymm, ite_eq_left (by lia), hcard]
-      _ = (Fintype.card sigma - (j - i)).choose i •
-          MvPolynomial.esymm sigma R (j - i) :=
-            sum_esymmOn_sdiff i (j - i)
-      _ = (Fintype.card sigma + i - j).choose i •
-          MvPolynomial.esymm sigma R (j - i) := by
-            congr 2
-            lia
-  · rw [ite_eq_right hij]
-    apply Finset.sum_eq_zero
-    intro s hs
-    have hcard : s.card = i := (Finset.mem_powersetCard.mp hs).2
-    rw [applyMonomialDifferential_indicator_esymm, ite_eq_right (by lia)]
+  · simp only [ite_eq_left hij]
+    rw [sum_esymmOn_sdiff]
+    congr 2
+    lia
+  · simp only [ite_eq_right hij, Finset.sum_const_zero]
 
 private theorem indicator_totalDegree {sigma : Type*}
     (s : Finset sigma) :

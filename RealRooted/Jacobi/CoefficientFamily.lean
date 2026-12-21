@@ -399,24 +399,18 @@ theorem eq_jacobiCoefficientPolynomial_of_derivative_recurrence
             (P n).derivative) :
     ∀ n, P n = jacobiCoefficientPolynomial n a b := by
   intro n
-  cases n with
-  | zero => exact hzero
-  | succ n =>
-      induction n with
-      | zero => exact hone
-      | succ n ih =>
-          let r := jacobiCoefficientRecurrenceDen (n + 1) a b
-          have hnReal : (1 : ℝ) ≤ n + 1 := by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
-          have hrpos : 0 < r := by
-            dsimp only [r, jacobiCoefficientRecurrenceDen]
-            norm_num only [Nat.cast_add, Nat.cast_one]
-            apply mul_pos <;> nlinarith
-          have hP := hrec (n + 1) (by lia)
-          have hH := jacobiCoefficientPolynomial_derivative_recurrence
-            (n + 1) ha hb
-          rw [ih] at hP
-          apply mul_left_cancel₀ (C_ne_zero.mpr hrpos.ne')
-          exact hP.trans hH.symm
+  rcases n with _ | n
+  · exact hzero
+  induction n with
+  | zero => exact hone
+  | succ n ih =>
+    have hrpos : 0 < jacobiCoefficientRecurrenceDen (n + 1) a b := by
+      dsimp only [jacobiCoefficientRecurrenceDen]
+      push_cast
+      apply mul_pos <;> linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+    refine mul_left_cancel₀ (C_ne_zero.mpr hrpos.ne') ?_
+    rw [hrec (n + 1) (by lia), ih]
+    exact (jacobiCoefficientPolynomial_derivative_recurrence (n + 1) ha hb).symm
 
 private theorem jacobiCoefficientPolynomial_step
     (m : ℕ) {a b : ℝ} (ha : -1 < a) (hb : -1 < b) (hm : 1 ≤ m)

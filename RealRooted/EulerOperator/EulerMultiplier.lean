@@ -273,23 +273,14 @@ theorem eulerMultiplier_lagTwo_simpleNegRooted_and_strictInterl
           eulerMultiplierLagStep sigma (gamma (n + 1)) (beta (n + 1)) (G n)) :
     (∀ n, SimpleNegRooted (G n) n) ∧
       ∀ n, StrictInterl (G n) (G (n + 1)) := by
-  let F := eulerMultiplierSource sigma gamma beta
-  have hFzero : F 0 = 1 := eulerMultiplierSource_zero ..
-  have hFsucc : ∀ n, F (n + 1) =
-      scaledEulerInsertionStep sigma (gamma (n + 1)) (beta (n + 1)) (F n) :=
-    eulerMultiplierSource_succ sigma gamma beta
-  have hFdata :=
-    eulerMultiplier_simpleNegRooted_and_strictInterl
-      hsigma hgamma hbeta hFzero hFsucc
-  have hGform :=
-    eq_C_mul_eulerShift_of_eulerMultiplier_lagTwo
-      hFzero hFsucc hGzero hGone hGrec
-  constructor
-  · intro n
-    rw [hGform n]
+  have hFzero : eulerMultiplierSource sigma gamma beta 0 = 1 := eulerMultiplierSource_zero ..
+  have hFsucc := eulerMultiplierSource_succ sigma gamma beta
+  have hFdata := eulerMultiplier_simpleNegRooted_and_strictInterl hsigma hgamma hbeta hFzero hFsucc
+  have hGform := eq_C_mul_eulerShift_of_eulerMultiplier_lagTwo hFzero hFsucc hGzero hGone hGrec
+  refine ⟨fun n => ?_, fun n => ?_⟩
+  · rw [hGform n]
     exact (hFdata.2.1 n).C_mul hc
-  · intro n
-    rw [hGform n, hGform (n + 1)]
+  · rw [hGform n, hGform (n + 1)]
     exact ((hFdata.2.2 n).C_mul_left hc.ne').C_mul_right hc.ne'
 
 end RealRooted

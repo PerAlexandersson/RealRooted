@@ -83,35 +83,24 @@ theorem endpointRow_low_roots {n : ℕ} (hn : n ≤ 9) {c : ℝ} (hc : 0 < c) (h
     (endpointRow n c).Splits ∧ (endpointRow n c).roots.card = n ∧
       (endpointRow n c).roots.Nodup ∧ ∀ r ∈ (endpointRow n c).roots, r < 0 := by
   obtain ⟨hd, hs, hnd, hneg⟩ := endpointGamma_roots hn hc hc1
+  have h0 : 0 < (endpointGamma n c).coeff 0 := by rwa [endpointGamma_coeff_zero hn]
   have hpos : HasPosLeadingCoeff (endpointGamma n c) := by
-    have heval : 0 < (endpointGamma n c).eval 0 := by
-      rwa [← coeff_zero_eq_eval_zero, endpointGamma_coeff_zero hn]
-    have hprod : 0 < ((endpointGamma n c).roots.map (fun r => (0 : ℝ) - r)).prod := by
-      apply Multiset.prod_pos
-      intro a ha
-      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp ha
-      exact sub_pos.mpr (hneg r hr)
-    rw [hs.eval_eq_prod_roots] at heval
-    exact (mul_pos_iff_of_pos_right hprod).mp heval
+    have heval := h0
+    rw [coeff_zero_eq_eval_zero, hs.eval_eq_prod_roots] at heval
+    refine (mul_pos_iff_of_pos_right (Multiset.prod_pos fun a ha => ?_)).mp heval
+    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp ha
+    exact sub_pos.mpr (hneg r hr)
   have hnn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hs).mpr
     ⟨hpos, fun r hr => (hneg r hr).le⟩).1
-  have h0 : 0 < (endpointGamma n c).coeff 0 := by rw [endpointGamma_coeff_zero hn]; exact hc
-  have hpf := IsPFPolynomial.of_realRooted_nonneg hnn hs
   have hT := isRealRooted_gammaTransform_of_isRealRooted_of_hasNonnegCoeffs hd.le
     hpos.ne_zero hs hnn
-  have hTd : (gammaTransform n (endpointGamma n c)).natDegree = n :=
-    natDegree_eq_of_le_of_coeff_ne_zero (natDegree_gammaTransform_le _ _)
-      (by rw [coeff_ambient_gammaTransform]; exact h0.ne')
-  have hTnd := (nodup_roots_gammaTransform_iff hpf h0 hd.le).mpr
-    ⟨hnd, by
-      have hm := Nat.mod_lt n (by decide : 0 < 2)
-      have he := Nat.mod_add_div n 2
-      lia⟩
-  have hTneg : ∀ r ∈ (gammaTransform n (endpointGamma n c)).roots, r < 0 :=
-    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
-    (hasNonnegCoeffs_gammaTransform hnn)
-    (by rw [coeff_zero_gammaTransform]; exact h0.ne')
   rw [endpointRow_eq_gammaTransform hn]
-  exact ⟨hT.2, (splits_iff_card_roots.mp hT.2).trans hTd, hTnd, hTneg⟩
+  refine ⟨hT.2, (splits_iff_card_roots.mp hT.2).trans
+    (natDegree_eq_of_le_of_coeff_ne_zero (natDegree_gammaTransform_le _ _)
+      (by rw [coeff_ambient_gammaTransform]; exact h0.ne')),
+    (nodup_roots_gammaTransform_iff (IsPFPolynomial.of_realRooted_nonneg hnn hs) h0
+      hd.le).mpr ⟨hnd, by lia⟩,
+    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hasNonnegCoeffs_gammaTransform hnn)
+      (by rw [coeff_zero_gammaTransform]; exact h0.ne')⟩
 
 end RealRooted.Applications.OEIS.A099759

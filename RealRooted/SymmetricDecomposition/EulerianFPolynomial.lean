@@ -52,22 +52,13 @@ theorem eq_fPolynomial_generalizedEulerian_one_of_recurrence {P : ℕ → ℝ[X]
       (1 + C ((k : ℝ) + 2) * X : ℝ[X]) := by
     norm_num [fPolynomial_one, Polynomial.coeff_one, map_add, map_ofNat]
     ring
-  apply eq_fPolynomial_of_derivRec
-    (a := fun _ => X * (1 - X)) (b := fun k => 1 + C ((k : ℝ) + 1) * X)
-  · intro k
-    compute_degree!
-  · intro k
-    compute_degree!
-  · intro k
-    rw [generalizedEulerian_succ]
-    simp only [one_mul, map_one]
-    ring
-  · exact fun k => (generalizedEulerian_natDegree 1 k).le
-  · intro k
-    rw [hrec, ha, hb]
-    simp only [map_add, map_ofNat]
-    ring
-  · simpa [generalizedEulerian, fPolynomial, Polynomial.coeff_one] using hzero
+  refine eq_fPolynomial_of_derivRec (a := fun _ => X * (1 - X))
+    (b := fun k => 1 + C ((k : ℝ) + 1) * X) (fun _ => by compute_degree!)
+    (fun _ => by compute_degree!)
+    (fun k => by rw [generalizedEulerian_succ, map_one]; ring)
+    (fun k => (generalizedEulerian_natDegree 1 k).le)
+    (fun k => by rw [hrec, ha, hb]; simp only [map_add, map_ofNat]; ring) ?_ n
+  simpa [generalizedEulerian, fPolynomial, Polynomial.coeff_one] using hzero
 
 /-- A nonzero nonnegative-coefficient f-transform has a positive top coefficient
 and no coefficients above its ambient degree. -/

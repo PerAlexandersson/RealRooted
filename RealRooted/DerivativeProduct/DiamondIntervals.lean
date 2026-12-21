@@ -59,27 +59,20 @@ private theorem eval_betaProduct_one_ne_zero_of_lt {G R : ℝ[X]} {B x : ℝ}
     (hx : B < x) : (betaProduct 1 G R).eval x ≠ 0 := by
   have hxpos : 0 < x := hB.trans_lt hx
   have hG' : IsRealRootedIn (Iic x) G := hG.mono fun r hr ↦ by
-    simp only [mem_Icc] at hr
-    simp only [mem_Iic]
+    simp only [mem_Icc, mem_Iic] at hr ⊢
     linarith [hr.2]
   have hR' : IsRealRootedIn (Iic x) R := hR.mono fun r hr ↦ by simp only [mem_Iic] at hr ⊢; linarith
-  have hlcG : G.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hG.ne_zero
-  have hlcR : R.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hR.ne_zero
-  have hGx : G.eval x ≠ 0 := eval_ne_zero_of_isRealRootedIn_Icc hG (by simp [hxpos])
-  have hRx : R.eval x ≠ 0 :=
-    eval_ne_zero_of_isRealRootedIn_Icc hR (by simp only [mem_Iic, not_le]; exact hx)
+  have hpos {q : ℝ[X]} (hq : IsRealRootedIn (Iic x) q) (hqx : q.eval x ≠ 0) :
+      0 < q.leadingCoeff * q.eval x :=
+    (hq.leadingCoeff_mul_eval_iterate_derivative_nonneg 0).lt_of_ne'
+      (mul_ne_zero (leadingCoeff_ne_zero.mpr hq.ne_zero) hqx)
   refine eval_derivProduct_ne_zero (s := G.leadingCoeff * R.leadingCoeff) (betaCoeff_zero 1)
     (betaCoeff_nonneg one_pos) (by simp only [eval_mul, eval_X, eval_add, eval_one]; positivity)
     (fun k ↦ ?_) ?_
-  · have h1 := hG'.leadingCoeff_mul_eval_iterate_derivative_nonneg k
-    have h2 := hR'.leadingCoeff_mul_eval_iterate_derivative_nonneg k
-    nlinarith [mul_nonneg h1 h2]
-  · have h1 := hG'.leadingCoeff_mul_eval_iterate_derivative_nonneg 0
-    have h2 := hR'.leadingCoeff_mul_eval_iterate_derivative_nonneg 0
-    simp only [Function.iterate_zero, id] at h1 h2
-    have h1' : 0 < G.leadingCoeff * G.eval x := lt_of_le_of_ne h1 (Ne.symm (mul_ne_zero hlcG hGx))
-    have h2' : 0 < R.leadingCoeff * R.eval x := lt_of_le_of_ne h2 (Ne.symm (mul_ne_zero hlcR hRx))
-    nlinarith [mul_pos h1' h2']
+  · nlinarith [mul_nonneg (hG'.leadingCoeff_mul_eval_iterate_derivative_nonneg k)
+      (hR'.leadingCoeff_mul_eval_iterate_derivative_nonneg k)]
+  · nlinarith [mul_pos (hpos hG' (eval_ne_zero_of_isRealRootedIn_Icc hG (by simp [hxpos])))
+      (hpos hR' (eval_ne_zero_of_isRealRootedIn_Icc hR (by simpa using hx)))]
 
 /-- The diamond product of a polynomial rooted in `[-1, 0]` and one with all roots at least `A`
 does not vanish to the left of `A`, where `A ≤ -1`. -/

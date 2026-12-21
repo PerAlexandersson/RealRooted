@@ -187,32 +187,26 @@ private lemma circleEval_symbol_im (b : ℕ →₀ ℝ) (R x θ : ℝ) :
     push_cast
     ring
 
-private lemma energy_nonneg (b : ℕ →₀ ℝ) (R x : ℝ) (hQ : CircleNonneg b R)
+private theorem energy_nonneg (b : ℕ →₀ ℝ) (R x : ℝ) (hQ : CircleNonneg b R)
     (g : ℝ[T;T⁻¹]) :
     0 ≤ (-(symbol b R x * g *
       (LaurentPolynomial.T 1 - LaurentPolynomial.T (-1)) *
         LaurentPolynomial.invert g)).coeff 0 := by
   apply coeff_zero_nonneg
   intro θ hθ
-  have him := circleEval_symbol_im b R x θ
   have hq := hQ (Real.cos θ) ⟨Real.neg_one_le_cos θ, Real.cos_le_one θ⟩
   have ht (k : ℤ) : circleEval θ (LaurentPolynomial.T k) =
       Complex.exp ((k : ℂ) * θ * Complex.I) := by
     simpa using circleEval_monomial θ 1 k
-  simp only [map_neg, map_mul, map_sub, circleEval_invert, ht]
-  have he : Complex.exp (θ * Complex.I) =
-      (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I := by
-    simpa only [Complex.ofReal_cos, Complex.ofReal_sin] using Complex.exp_mul_I θ
-  have hen : Complex.exp (-θ * Complex.I) =
-      (Real.cos θ : ℂ) - (Real.sin θ : ℂ) * Complex.I := by
-    rw [Complex.exp_mul_I]
-    simp only [Complex.cos_neg, Complex.sin_neg, neg_mul,
-      sub_eq_add_neg, Complex.ofReal_cos, Complex.ofReal_sin]
-  simp only [Int.cast_one, Int.cast_neg, one_mul, neg_one_mul, he, hen,
-    Complex.neg_re, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
-    Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+  have hsin : circleEval θ (LaurentPolynomial.T 1 - LaurentPolynomial.T (-1)) =
+      2 * (Real.sin θ : ℂ) * Complex.I := by
+    simp only [map_sub, ht, Int.cast_one, Int.cast_neg, one_mul, neg_one_mul,
+      Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg, Complex.ofReal_sin]
+    ring
+  simp only [map_neg, map_mul, circleEval_invert, hsin, Complex.neg_re, Complex.mul_re,
+    Complex.mul_im, Complex.re_ofNat, Complex.im_ofNat, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im, Complex.star_def, Complex.conj_re, Complex.conj_im]
-  rw [him]
+  rw [circleEval_symbol_im]
   convert mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hq)
     (mul_nonneg (add_nonneg (sq_nonneg (circleEval θ g).re)
       (sq_nonneg (circleEval θ g).im)) (sq_nonneg (Real.sin θ))) using 1

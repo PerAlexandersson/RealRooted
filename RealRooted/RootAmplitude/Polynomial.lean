@@ -47,31 +47,19 @@ theorem eval_deriv_root_div_eval_zero {p : ℝ[X]} (hsplits : p.Splits) {s : ℝ
     s * p.derivative.eval s / p.eval 0
       = -(((p.roots.erase s).map (fun r : ℝ => 1 - s / r)).prod) := by
   classical
-  have hleading : p.leadingCoeff ≠ 0 := by
-    exact fun hleading_zero => hzero (by simp [Polynomial.leadingCoeff_eq_zero.mp hleading_zero])
-  have hs_nonzero : s ≠ 0 := root_ne_zero hzero hroot
-  have hroots_nonzero : ∀ r ∈ p.roots.erase s, r ≠ 0 := fun r hr =>
+  have hl : p.leadingCoeff ≠ 0 := fun h => hzero (by simp [Polynomial.leadingCoeff_eq_zero.mp h])
+  have hs := root_ne_zero hzero hroot
+  have hr : ∀ r ∈ p.roots.erase s, r ≠ 0 := fun r hr =>
     root_ne_zero hzero (Multiset.mem_of_mem_erase hr)
-  have hproduct_nonzero : (((p.roots.erase s).map (fun r : ℝ => -r)).prod) ≠ 0 := by
-    refine Multiset.prod_ne_zero ?_
-    intro hmem
-    rw [Multiset.mem_map] at hmem
-    obtain ⟨r, hr, heq⟩ := hmem
-    exact hroots_nonzero r hr (by linarith)
-  have hderivative :=
-    hsplits.eval_derivative_at_root_of_roots_count_one s hroot hmultiplicity
-  have hconstant := eval_zero_eq_of_mem_roots hsplits hroot
-  have hfactorization : ((p.roots.erase s).map (fun r : ℝ => s - r)).prod
+  have hne : (((p.roots.erase s).map (fun r : ℝ => -r)).prod) ≠ 0 :=
+    Multiset.prod_ne_zero (by simpa using fun h => hr 0 h rfl)
+  have hfac : ((p.roots.erase s).map (fun r : ℝ => s - r)).prod
       = (((p.roots.erase s).map (fun r : ℝ => 1 - s / r)).prod)
         * (((p.roots.erase s).map (fun r : ℝ => -r)).prod) := by
     rw [← Multiset.prod_map_mul]
-    congr 1
-    refine Multiset.map_congr rfl ?_
-    intro r hr
-    have hr_nonzero : r ≠ 0 := hroots_nonzero r hr
-    field_simp
-    ring
-  rw [hderivative, hconstant, hfactorization]
+    exact congrArg _ (Multiset.map_congr rfl fun r h => by field_simp [hr r h]; ring)
+  rw [hsplits.eval_derivative_at_root_of_roots_count_one s hroot hmultiplicity,
+    eval_zero_eq_of_mem_roots hsplits hroot, hfac]
   field_simp
 
 end

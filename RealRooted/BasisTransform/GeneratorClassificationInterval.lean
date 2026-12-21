@@ -94,17 +94,10 @@ theorem eq_self_of_finiteEndomorphismPower_preserves_interval
       mem_degreeLT.mpr ((degree_le_of_natDegree_le hd).trans_lt
         (by exact_mod_cast Nat.lt_succ_self N))
     rwa [finiteEndomorphismPower_one_apply N T hT hpin] at heq
-  let q := taylor l p
-  have hqdeg : q.natDegree ≤ N := by simpa only [q, natDegree_taylor] using hpdeg
-  have hcomp : q.comp (X - C l) = p := by simp [q, Polynomial.taylor_apply, Polynomial.comp_assoc]
-  rw [← hcomp]
-  conv_lhs => rw [q.as_sum_range_C_mul_X_pow]
-  conv_rhs => rw [q.as_sum_range_C_mul_X_pow]
-  simp only [Polynomial.sum_comp, mul_comp, C_comp, pow_comp, X_comp, map_sum,
-    Polynomial.linearMap_C_mul]
-  apply Finset.sum_congr rfl
-  intro n hn
-  rw [hshift n (by have := mem_range.mp hn; lia)]
+  rw [← sum_taylor_eq p l]
+  simp only [Polynomial.sum, map_sum, Polynomial.linearMap_C_mul]
+  refine Finset.sum_congr rfl fun n hn => ?_
+  rw [hshift n ((le_natDegree_of_mem_supp n hn).trans (by simpa using hpdeg))]
 
 /-- The general monic triangular finite-log embedding on a nonempty bounded interval
 preserves standard rooted polynomials exactly when its time-one map is the identity. -/

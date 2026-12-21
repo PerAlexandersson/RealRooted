@@ -395,10 +395,6 @@ theorem eval_coordinateWronskian_affine_extensions_discriminant_nonpos_of_nonneg
       ((coordinateWronskian P B i - coordinateWronskian Q A i) ^ 2 -
         4 * coordinateWronskian P Q i * coordinateWronskian A B i) ≤ 0 := by
   classical
-  have hkPA := notMem_vars_coordinateWronskian_of_notMem_vars hkP hkA i
-  have hkPB := notMem_vars_coordinateWronskian_of_notMem_vars hkP hkB i
-  have hkQA := notMem_vars_coordinateWronskian_of_notMem_vars hkQ hkA i
-  have hkQB := notMem_vars_coordinateWronskian_of_notMem_vars hkQ hkB i
   intro x
   have hquad (t : Real) :
       0 ≤ eval x (coordinateWronskian Q B i) * (t * t) +
@@ -406,16 +402,13 @@ theorem eval_coordinateWronskian_affine_extensions_discriminant_nonpos_of_nonneg
         eval x (coordinateWronskian P A i) := by
     have ht := h (Function.update x k t)
     rw [coordinateWronskian_add_X_mul_add_X_mul_of_ne P Q A B i k hik] at ht
-    simp only [map_add, map_mul, map_pow, eval_X, Function.update_self] at ht
-    rw [eval_update_eq_of_notMem_vars hkPA,
-      eval_update_eq_of_notMem_vars hkPB,
-      eval_update_eq_of_notMem_vars hkQA,
-      eval_update_eq_of_notMem_vars hkQB] at ht
-    simpa only [eval_add, pow_two, mul_comm, add_comm, add_left_comm,
-      add_assoc] using ht
-  have hdisc := discrim_le_zero hquad
+    simp only [map_add, map_mul, map_pow, eval_X, Function.update_self, hkP, hkQ, hkA, hkB,
+      eval_update_eq_of_notMem_vars, notMem_vars_coordinateWronskian_of_notMem_vars,
+      not_false_eq_true] at ht
+    simp only [map_add]
+    linarith
   rw [← coordinateWronskian_quadratic_discriminant P Q A B i]
-  simpa [discrim] using hdisc
+  simpa [discrim] using discrim_le_zero hquad
 
 /-- Pointwise nonpositivity of the coordinate-Wronskian quadratic
 discriminant is exactly its Plücker square-versus-product inequality. -/

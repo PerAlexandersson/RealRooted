@@ -143,28 +143,16 @@ theorem eq_mul_pow_add_mul_pow_of_two_step (w : ℕ → ℂ) (A B u v : ℂ)
     ∀ n, w n = (w 1 - v * w 0) / (u - v) * u ^ n +
       (u * w 0 - w 1) / (u - v) * v ^ n := by
   have hden : u - v ≠ 0 := sub_ne_zero.mpr huv
-  have hrootu : u ^ 2 = A * u + B := by
-    rw [← hsum, ← neg_eq_iff_eq_neg.mpr hprod]
-    ring
-  have hrootv : v ^ 2 = A * v + B := by
-    rw [← hsum, ← neg_eq_iff_eq_neg.mpr hprod]
-    ring
+  have hu : u ^ 2 = A * u + B := by linear_combination u * hsum - hprod
+  have hv : v ^ 2 = A * v + B := by linear_combination v * hsum - hprod
   intro n
   induction n using Nat.twoStepInduction with
-  | zero =>
-      simp only [pow_zero, mul_one]
-      field_simp [hden]
-      ring
-  | one =>
-      simp only [pow_one]
-      field_simp [hden]
-      ring
+  | zero => field_simp; ring
+  | one => field_simp; ring
   | more n ih0 ih1 =>
-      rw [hrec, ih0, ih1]
-      simp only [pow_succ]
-      linear_combination
-        -((w 1 - v * w 0) / (u - v) * u ^ n) * hrootu -
-        ((u * w 0 - w 1) / (u - v) * v ^ n) * hrootv
+    rw [hrec, ih0, ih1]
+    linear_combination -((w 1 - v * w 0) / (u - v) * u ^ n) * hu -
+      ((u * w 0 - w 1) / (u - v) * v ^ n) * hv
 
 /-- An analytic order-two recurrence is not a liminf limit of zeros at a point where its
 distinct characteristic roots have unequal norms and the dominant interpolation coefficient is

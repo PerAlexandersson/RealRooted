@@ -606,21 +606,14 @@ theorem eq_of_jacobi_differential_equation
   | zero => exact hcoeff
   | succ k ih =>
       by_cases hk : k < n
-      · have hpcoeff := congrArg (fun r : ℝ[X] => r.coeff k) hpode
-        have hqcoeff := congrArg (fun r : ℝ[X] => r.coeff k) hqode
-        rw [coeff_jacobiOperator, coeff_zero, ih] at hpcoeff
-        rw [coeff_jacobiOperator, coeff_zero] at hqcoeff
-        have hkα : 0 < (k : ℝ) + α + 1 := by
-          have hk0 : 0 ≤ (k : ℝ) := by positivity
-          linarith
-        have hfactor : 0 < ((k : ℝ) + 1) * (k + α + 1) :=
-          mul_pos (by positivity) hkα
-        nlinarith
-      · have hpzero : p.coeff (k + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by lia)
-        have hqzero : q.coeff (k + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by lia)
-        rw [hpzero, hqzero]
+      · have hpc := congrArg (fun r : ℝ[X] => r.coeff k) hpode
+        have hqc := congrArg (fun r : ℝ[X] => r.coeff k) hqode
+        rw [coeff_jacobiOperator, coeff_zero, ih] at hpc
+        rw [coeff_jacobiOperator, coeff_zero] at hqc
+        have hk0 := Nat.cast_nonneg (α := ℝ) k
+        nlinarith [mul_pos (Nat.cast_add_one_pos k) (by linarith : 0 < (k : ℝ) + α + 1)]
+      · rw [coeff_eq_zero_of_natDegree_lt (p := p) (by lia),
+          coeff_eq_zero_of_natDegree_lt (p := q) (by lia)]
 
 /-- The monic normalization of the shifted Jacobi polynomial. -/
 noncomputable def shiftedJacobiMonic (n : ℕ) (α β : ℝ) : ℝ[X] :=

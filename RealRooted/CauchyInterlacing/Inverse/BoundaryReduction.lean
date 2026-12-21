@@ -628,35 +628,16 @@ theorem eq_of_insertNth_castSucc_eq_succ {m : ℕ} (k₀ : Fin m) (c : ℝ)
     (h : k₀.castSucc.insertNth (α := fun _ ↦ ℝ) c x =
       k₀.succ.insertNth (α := fun _ ↦ ℝ) c y) : x = y := by
   ext j
-  by_cases hjk : j = k₀
-  · subst hjk
-    have h1 := congrFun h j.castSucc
-    have h2 := congrFun h j.succ
-    have hs1 : j.castSucc.succAbove j = j.succ := Fin.succAbove_of_le_castSucc _ _ le_rfl
-    have hs2 : j.succ.succAbove j = j.castSucc :=
-      Fin.succAbove_of_castSucc_lt _ _ Fin.castSucc_lt_succ
-    rw [Fin.insertNth_apply_same, ← hs2, Fin.insertNth_apply_succAbove] at h1
-    rw [← hs1, Fin.insertNth_apply_succAbove, Fin.insertNth_apply_same] at h2
-    exact h2.trans h1
-  · rcases lt_or_gt_of_ne hjk with hlt | hgt
-    · have h1 := congrFun h j.castSucc
-      have hlt_nat : j.1 < k₀.1 := Fin.lt_def.mp hlt
-      have hs1 : k₀.castSucc.succAbove j = j.castSucc :=
-        Fin.succAbove_of_castSucc_lt k₀.castSucc j (Fin.lt_def.mpr (by simp; lia))
-      have hs2 : k₀.succ.succAbove j = j.castSucc :=
-        Fin.succAbove_of_castSucc_lt k₀.succ j (Fin.lt_def.mpr (by simp; lia))
-      conv_lhs at h1 => rw [← hs1, Fin.insertNth_apply_succAbove]
-      conv_rhs at h1 => rw [← hs2, Fin.insertNth_apply_succAbove]
-      exact h1
-    · have h1 := congrFun h j.succ
-      have hgt_nat : k₀.1 < j.1 := Fin.lt_def.mp hgt
-      have hs1 : k₀.castSucc.succAbove j = j.succ :=
-        Fin.succAbove_of_le_castSucc k₀.castSucc j (Fin.le_def.mpr (by simp; lia))
-      have hs2 : k₀.succ.succAbove j = j.succ :=
-        Fin.succAbove_of_le_castSucc k₀.succ j (Fin.le_def.mpr (by simp; lia))
-      conv_lhs at h1 => rw [← hs1, Fin.insertNth_apply_succAbove]
-      conv_rhs at h1 => rw [← hs2, Fin.insertNth_apply_succAbove]
-      exact h1
+  have hx := Fin.insertNth_apply_succAbove (α := fun _ ↦ ℝ) k₀.castSucc c x j
+  have hy := Fin.insertNth_apply_succAbove (α := fun _ ↦ ℝ) k₀.succ c y j
+  rcases lt_trichotomy j k₀ with hlt | rfl | hgt
+  · rw [← hx, ← hy, Fin.succAbove_castSucc_of_lt _ _ hlt, Fin.succAbove_succ_of_le _ _ hlt.le]
+    exact congrFun h _
+  · rw [← hx, ← hy, Fin.succAbove_castSucc_self, Fin.succAbove_succ_self, congrFun h j.succ,
+      ← congrFun h j.castSucc]
+    simp
+  · rw [← hx, ← hy, Fin.succAbove_castSucc_of_le _ _ hgt.le, Fin.succAbove_succ_of_lt _ _ hgt]
+    exact congrFun h _
 
 /-- Insertions in either of two adjacent slots determine the same remaining vector. -/
 theorem eq_of_insertNth_pair_eq {m : ℕ} (k₀ : Fin m) (c : ℝ)

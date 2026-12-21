@@ -262,26 +262,13 @@ theorem esymmPart_conjugate_eq_sum_msymm_downset
       ∑ mu ∈ Nat.Partition.dominanceDownset lambda,
         msymmCoeff (esymmPart σ R lambda.conjugate) mu •
           msymm σ R mu := by
-  have hhom : IsHomogeneous
-      (esymmPart σ R lambda.conjugate) N := by
-    simpa using isHomogeneous_esymmPart
-      (R := R) (σ := σ) lambda.conjugate
-  calc
-    esymmPart σ R lambda.conjugate =
-        ∑ mu : N.Partition,
-          msymmCoeff (esymmPart σ R lambda.conjugate) mu •
-            msymm σ R mu :=
-      eq_sum_msymm (isSymmetric_esymmPart lambda.conjugate) hhom
-    _ = ∑ mu ∈ Nat.Partition.dominanceDownset lambda,
-          msymmCoeff (esymmPart σ R lambda.conjugate) mu •
-            msymm σ R mu := by
-      symm
-      apply Finset.sum_subset
-        (Nat.Partition.dominanceDownset lambda).subset_univ
-      intro mu _ hmu
-      rw [Nat.Partition.mem_dominanceDownset] at hmu
-      rw [msymmCoeff_esymmPart_conjugate_eq_zero_of_not_le hmu,
-        zero_smul]
+  have hhom : IsHomogeneous (esymmPart σ R lambda.conjugate) N := by
+    simpa using isHomogeneous_esymmPart (R := R) (σ := σ) lambda.conjugate
+  refine (eq_sum_msymm (isSymmetric_esymmPart lambda.conjugate) hhom).trans
+    (Finset.sum_subset (Nat.Partition.dominanceDownset lambda).subset_univ ?_).symm
+  intro mu _ hmu
+  rw [Nat.Partition.mem_dominanceDownset] at hmu
+  rw [msymmCoeff_esymmPart_conjugate_eq_zero_of_not_le hmu, zero_smul]
 
 /-- The elementary product has a unitriangular expansion in monomial
 symmetric polynomials under dominance order.  This is equation (4.3) and
@@ -295,25 +282,9 @@ theorem esymmPart_conjugate_eq_msymm_add_lower
         ∑ mu ∈ (Nat.Partition.dominanceDownset lambda).erase lambda,
           msymmCoeff (esymmPart (Fin q) R lambda.conjugate) mu •
             msymm (Fin q) R mu := by
-  let f := fun mu : N.Partition =>
-    msymmCoeff (esymmPart (Fin q) R lambda.conjugate) mu •
-      msymm (Fin q) R mu
-  have hlmem : lambda ∈ Nat.Partition.dominanceDownset lambda := by simp
-  calc
-    esymmPart (Fin q) R lambda.conjugate =
-        ∑ mu ∈ Nat.Partition.dominanceDownset lambda, f mu :=
-      esymmPart_conjugate_eq_sum_msymm_downset lambda
-    _ = f lambda +
-        ∑ mu ∈ (Nat.Partition.dominanceDownset lambda).erase lambda,
-          f mu := (Finset.add_sum_erase _ f hlmem).symm
-    _ = msymm (Fin q) R lambda +
-        ∑ mu ∈ (Nat.Partition.dominanceDownset lambda).erase lambda,
-          f mu := by
-      change
-        msymmCoeff (esymmPart (Fin q) R lambda.conjugate) lambda •
-            msymm (Fin q) R lambda + _ = _
-      rw [msymmCoeff_esymmPart_conjugate_self lambda hlambda,
-        one_smul]
+  refine (esymmPart_conjugate_eq_sum_msymm_downset lambda).trans ?_
+  rw [← Finset.add_sum_erase _ _ (show lambda ∈ Nat.Partition.dominanceDownset lambda by simp),
+    msymmCoeff_esymmPart_conjugate_self lambda hlambda, one_smul]
 
 /-- Partitions strictly below `lambda` that still fit in `q` variables. -/
 def strictDominanceDownset (q : ℕ) {N : ℕ}

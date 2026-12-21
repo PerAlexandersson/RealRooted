@@ -290,21 +290,11 @@ theorem endpointSequence_step {P : ℕ → ℝ[X]} {c : ℝ} {a b ρ : ℕ → �
   have hstepPos :=
     (endpointStep_natDegree_eq_and_leadingCoeff_pos (c := c) (b := b n) ha hpos).2
   have hstepInterl := endpointStep_strictInterl (b := b n) ha hpos hs hroots
-  have hnextPos : HasPosLeadingCoeff (P (n + 1)) := by
-    rw [hrec]
-    exact hasPosLeadingCoeff_C_mul hρ hstepPos
-  have hnextSplits : (P (n + 1)).Splits := by
-    rw [hrec]
-    exact hstepInterl.2.1.2.C_mul (ρ n)
-  have hnextInterl : StrictInterl (P n) (P (n + 1)) := by
-    rw [hrec]
-    exact hstepInterl.C_mul_right hρne
-  refine ⟨hnextPos, hnextSplits, hnextInterl, ?_, ?_⟩
-  · rw [hrec, roots_C_mul _ hρne]
-    exact endpointStep_roots_mem_Ico_iff ha hb hpos hs hroots
-  · rw [hrec, rootMultiplicity_mul
-      (mul_ne_zero (C_ne_zero.mpr hρne) hstepPos.ne_zero), rootMultiplicity_C, zero_add]
-    exact endpointStep_rootMultiplicity ha hpos hs hroots
+  rw [hrec, roots_C_mul _ hρne, rootMultiplicity_mul
+    (mul_ne_zero (C_ne_zero.mpr hρne) hstepPos.ne_zero), rootMultiplicity_C, zero_add]
+  exact ⟨hasPosLeadingCoeff_C_mul hρ hstepPos, hstepInterl.2.1.2.C_mul (ρ n),
+    hstepInterl.C_mul_right hρne, endpointStep_roots_mem_Ico_iff ha hb hpos hs hroots,
+    endpointStep_rootMultiplicity ha hpos hs hroots⟩
 
 private theorem endpointSequence_of_thresholds {P : ℕ → ℝ[X]} {c : ℝ}
     {a b ρ : ℕ → ℝ}
