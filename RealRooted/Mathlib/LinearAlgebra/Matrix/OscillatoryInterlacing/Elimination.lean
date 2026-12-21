@@ -64,26 +64,18 @@ private theorem det_submatrix_whitneyEliminateAt {m n q : ℕ}
   let M := A.submatrix rows cols
   let v : Fin q → ℝ := fun j ↦ A s.castSucc (cols j)
   have hmatrix : (whitneyEliminateAt A s c).submatrix rows cols =
-      M.updateRow p (M p - (A s.succ c / A s.castSucc c) • v) := by
+      M.updateRow p (M p + (-(A s.succ c / A s.castSucc c)) • v) := by
     ext i j
-    by_cases hi : i = p
-    · subst i
-      simp [whitneyEliminateAt, M, v, hp, Pi.smul_apply]
-    · have hrow : rows i ≠ s.succ := by exact fun h => hi (hrows.injective (h.trans hp.symm))
-      simp [whitneyEliminateAt, M, v, Matrix.updateRow_apply, hi, hrow]
+    by_cases hi : i = p <;>
+      simp [whitneyEliminateAt, M, v, Matrix.updateRow_apply, hi, ← hp, sub_eq_add_neg,
+        hrows.injective.eq_iff]
   have hreplace : M.updateRow p v =
       A.submatrix (Function.update rows p s.castSucc) cols := by
     ext i j
-    by_cases hi : i = p
-    · subst i
-      simp [M, v, Function.update]
-    · simp [M, v, Matrix.updateRow, Function.update, hi]
-  have hneg : -((A s.succ c / A s.castSucc c) • v) =
-      (-(A s.succ c / A s.castSucc c)) • v := by
-    simp
-  rw [hmatrix, sub_eq_add_neg, Matrix.det_updateRow_add, hneg,
-    Matrix.det_updateRow_smul, Matrix.updateRow_eq_self M p, hreplace]
-  change (A.submatrix rows cols).det + _ = _; ring
+    by_cases hi : i = p <;> simp [M, v, Matrix.updateRow, Function.update, hi]
+  rw [hmatrix, Matrix.det_updateRow_add, Matrix.det_updateRow_smul,
+    Matrix.updateRow_eq_self M p, hreplace]
+  ring
 
 private theorem submatrix_whitneyEliminateAt_eq_of_not_mem {m n q : ℕ}
     (A : Matrix (Fin (m + 1)) (Fin (n + 1)) ℝ) (s : Fin m)
@@ -103,23 +95,11 @@ private theorem det_submatrix_whitneyEliminateAt_eq_of_pivot_mem
     ((whitneyEliminateAt A s c).submatrix rows cols).det =
       (A.submatrix rows cols).det := by
   have hpr : p ≠ r := by
-    intro h
-    subst r
+    rintro rfl
     exact Fin.ne_of_gt s.castSucc_lt_succ (hp.symm.trans hr)
-  let M := A.submatrix rows cols
-  have hreplace : A.submatrix (Function.update rows p s.castSucc) cols =
-      M.updateRow p (M r) := by
-    ext i j
-    by_cases hi : i = p
-    · subst i
-      simp [M, Function.update, hr]
-    · simp [M, Function.update, Matrix.updateRow, hi]
-  have hzero :
-      (A.submatrix (Function.update rows p s.castSucc) cols).det = 0 := by
-    rw [hreplace]
-    exact Matrix.det_updateRow_eq_zero hpr.symm
   rw [det_submatrix_whitneyEliminateAt A s c rows cols hrows p hp,
-    hzero, mul_zero, sub_zero]
+    Matrix.det_zero_of_row_eq hpr (M := A.submatrix (Function.update rows p s.castSucc) cols)
+      (by ext j; simp [hr, hpr.symm]), mul_zero, sub_zero]
 
 private theorem det_submatrix_whitneyEliminateAt_eq_zero_of_initial_col
     {m n q : ℕ} (A : Matrix (Fin (m + 1)) (Fin (n + 1)) ℝ)

@@ -193,31 +193,20 @@ private theorem det_borderAt_zero_zero_of_tail {q : ℕ}
       a * A.det - b 0 * (A.updateRow 0 x).det := by
   let M := borderAt A 0 0 b x a
   have hminor0 : M.submatrix (0 : Fin (q + 2)).succAbove Fin.succ = A := by
-    ext i j
-    change A i j = A i j; rfl
-  have hminor1 : M.submatrix (1 : Fin (q + 2)).succAbove Fin.succ =
+    ext i j; rfl
+  have hminor1 : M.submatrix (Fin.succ (0 : Fin (q + 1))).succAbove Fin.succ =
       A.updateRow 0 x := by
     ext i j
     refine Fin.cases ?_ (fun i ↦ ?_) i
-    · change x j = (A.updateRow 0 x) 0 j
-      simp
-    · change A i.succ j = (A.updateRow 0 x) i.succ j
-      simp
-  have hminor1' :
-      M.submatrix (Fin.succ (0 : Fin (q + 1))).succAbove Fin.succ =
-        A.updateRow 0 x := by
-    simpa using hminor1
-  rw [Matrix.det_succ_column_zero M, Fin.sum_univ_succ,
-    Fin.sum_univ_succ, hminor0, hminor1']
+    · change x j = _; simp
+    · change A i.succ j = _; simp
   have htail : ∑ i : Fin q,
       (-1 : R) ^ ((i.succ.succ : Fin (q + 2)) : ℕ) *
         M i.succ.succ 0 *
-          (M.submatrix i.succ.succ.succAbove Fin.succ).det = 0 := by
-    apply Finset.sum_eq_zero
-    intro i _
-    have hbi : b i.succ = 0 := hb i.succ (by simp)
-    simp [M, borderAt, hbi]
-  rw [htail]
+          (M.submatrix i.succ.succ.succAbove Fin.succ).det = 0 :=
+    Finset.sum_eq_zero fun i _ => by simp [M, borderAt, hb i.succ (by simp)]
+  rw [Matrix.det_succ_column_zero M, Fin.sum_univ_succ, Fin.sum_univ_succ, hminor0, hminor1,
+    htail]
   simp [M, borderAt]; ring
 
 /-- Moving an inserted row one place to the right changes the bordered

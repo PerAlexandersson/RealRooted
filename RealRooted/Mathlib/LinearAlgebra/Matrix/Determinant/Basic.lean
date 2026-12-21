@@ -179,22 +179,16 @@ private theorem det_border_of_vecMul_eq {q : ℕ}
   let d : Fin (q + 1) → R := Fin.snoc c (a - dotProduct c b)
   have hrow : ∑ k, d k • E k = Fin.snoc x a := by
     funext j
-    refine Fin.lastCases ?_ (fun j ↦ ?_) j
-    · rw [Fin.sum_univ_castSucc]
-      simp [d, E, dotProduct]
-    · rw [Fin.sum_univ_castSucc]
-      simpa [d, E, Matrix.vecMul, dotProduct] using congrFun hx j
+    refine Fin.lastCases ?_ (fun j ↦ ?_) j <;> rw [Fin.sum_univ_castSucc]
+    · simp [d, E, dotProduct]
+    · simpa [d, E, Matrix.vecMul, dotProduct] using congrFun hx j
   have hupdate : E.updateRow (Fin.last q) (∑ k, d k • E k) = border A b x a := by
     ext i j
-    by_cases hi : i = Fin.last q
-    · subst i
-      simp [hrow, E, border]
-    · obtain ⟨i, rfl⟩ := Fin.eq_castSucc_of_ne_last hi
-      simp [E, border]
+    refine Fin.lastCases ?_ (fun i ↦ ?_) i
+    · simp [hrow, E, border]
+    · simp [E, border]
   have hdetE : E.det = A.det := by
-    have hminor : E.submatrix Fin.castSucc Fin.castSucc = A := by
-      ext i j
-      simp [E]
+    have hminor : E.submatrix Fin.castSucc Fin.castSucc = A := by ext i j; simp [E]
     rw [Matrix.det_succ_row E (Fin.last q), Fin.sum_univ_castSucc]
     simp [E, Fin.succAbove_last, hminor]
   rw [← hupdate, Matrix.det_updateRow_sum, hdetE, smul_eq_mul]

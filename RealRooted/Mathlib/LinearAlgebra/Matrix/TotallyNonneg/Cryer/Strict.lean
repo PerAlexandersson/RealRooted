@@ -39,21 +39,9 @@ private theorem det_delete_interior_pos_of_ordered_plucker
   have h := det_ordered_delete_column_plucker M b
   dsimp at h
   simp only [Fin.succAbove_last] at h
-  have hsum : 0 <
-      (M.submatrix id Fin.castSucc).det *
-          (M.submatrix Fin.castSucc
-            (fun j : Fin (q + 1) => (b.castSucc.succAbove j).succ)).det +
-        (M.submatrix id Fin.succ).det *
-          (M.submatrix Fin.castSucc
-            (fun j : Fin (q + 1) => (b.succ.succAbove j).castSucc)).det :=
-    add_pos (mul_pos hdeleteLast hAB) (mul_pos hdeleteZero hBC)
-  have hprod : 0 < (M.submatrix id b.castSucc.succ.succAbove).det *
-      (M.submatrix Fin.castSucc
-        (fun j : Fin (q + 1) => j.castSucc.succ)).det := by
-    rwa [h]
-  rcases (mul_pos_iff.mp hprod) with hpos | hneg
-  · exact hpos.1
-  · exact (not_lt_of_ge hpivot.le hneg.2).elim
+  refine (mul_pos_iff_of_pos_right hpivot).1 ?_
+  rw [h]
+  exact add_pos (mul_pos hdeleteLast hAB) (mul_pos hdeleteZero hBC)
 
 private theorem strict_gap_of_smaller_minors
     {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]

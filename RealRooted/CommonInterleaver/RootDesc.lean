@@ -123,25 +123,17 @@ lemma desc_bounds_of_interlacing_shape (ss rs : List ℝ)
         rs.reverse.getD (j + 1) 0 ≤ ss.reverse.getD j 0) := by
   rcases h with ⟨hlen, hI⟩ | ⟨hlen, hA⟩
   · obtain ⟨b1, b2⟩ := listInterlaces_getD_bounds ss rs hI hlen
-    refine ⟨?_, ?_⟩
-    · intro j hj
-      rw [getD_reverse_eq ss j hj, getD_reverse_eq rs j (by lia),
-        show rs.length - 1 - j = ss.length - 1 - j + 1 by lia]
-      exact b2 _ (by lia)
-    · intro j hj hj2
-      rw [getD_reverse_eq rs (j + 1) hj2, getD_reverse_eq ss j hj,
-        show rs.length - 1 - (j + 1) = ss.length - 1 - j by lia]
-      exact b1 _ (by lia)
+    refine ⟨fun j hj => ?_, fun j hj hj2 => ?_⟩
+    · rw [getD_reverse_eq ss j hj, getD_reverse_eq rs j (by lia)]
+      convert b2 (ss.length - 1 - j) (by lia) using 2; lia
+    · rw [getD_reverse_eq rs (j + 1) hj2, getD_reverse_eq ss j hj]
+      convert b1 (ss.length - 1 - j) (by lia) using 2; lia
   · obtain ⟨a1, a2⟩ := listAlternates_getD_bounds ss rs hA hlen
-    refine ⟨?_, ?_⟩
-    · intro j hj
-      rw [getD_reverse_eq ss j hj, getD_reverse_eq rs j (by lia),
-        show rs.length - 1 - j = ss.length - 1 - j by lia]
-      exact a1 _ (by lia)
-    · intro j hj hj2
-      rw [getD_reverse_eq rs (j + 1) hj2, getD_reverse_eq ss j hj,
-        show ss.length - 1 - j = rs.length - 1 - (j + 1) + 1 by lia]
-      exact a2 _ (by lia)
+    refine ⟨fun j hj => ?_, fun j hj hj2 => ?_⟩
+    · rw [getD_reverse_eq ss j hj, getD_reverse_eq rs j (by lia)]
+      convert a1 (ss.length - 1 - j) (by lia) using 2; lia
+    · rw [getD_reverse_eq rs (j + 1) hj2, getD_reverse_eq ss j hj]
+      convert a2 (rs.length - 1 - (j + 1)) (by lia) using 2; lia
 
 lemma interlacing_shape_of_desc_bounds (ss rs : List ℝ)
     (hlen : rs.length = ss.length ∨ rs.length = ss.length + 1)

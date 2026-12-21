@@ -109,34 +109,26 @@ theorem det_hsymmInt_skew_eq_zero_of_not_le {inner outer : YoungDiagram} {r : �
     (Matrix.of fun i j : Fin r ↦
       hsymmInt σ R ((outer.rowLen i : ℤ) - (i : ℕ) - ((inner.rowLen j : ℤ) - (j : ℕ)))).det =
         0 := by
-  have hex : ∃ i₀ : Fin r, outer.rowLen i₀ < inner.rowLen i₀ := by
+  obtain ⟨i₀, hi₀⟩ : ∃ i₀ : Fin r, outer.rowLen i₀ < inner.rowLen i₀ := by
     by_contra hall
     push Not at hall
-    apply hnot
+    refine hnot ?_
     rintro ⟨i, j⟩ hij
     rw [YoungDiagram.mem_iff_lt_rowLen] at hij ⊢
     by_cases hir : i < r
     · exact hij.trans_le (hall ⟨i, hir⟩)
-    · have hzero : inner.rowLen i = 0 :=
-        YoungDiagram.rowLen_eq_zero_of_colLen_le (hinner.trans (Nat.not_lt.mp hir))
+    · have := YoungDiagram.rowLen_eq_zero_of_colLen_le (hinner.trans (Nat.not_lt.mp hir))
       lia
-  obtain ⟨i₀, hi₀⟩ := hex
   rw [Matrix.det_apply]
   refine sum_eq_zero fun π _ ↦ ?_
   obtain ⟨i, hi_ge, hπinv_le⟩ := exists_ge_perm_le π⁻¹ i₀
-  have hprod : ∏ k : Fin r,
-      (Matrix.of fun a b : Fin r ↦
-        hsymmInt σ R ((outer.rowLen a : ℤ) - (a : ℕ) - ((inner.rowLen b : ℤ) - (b : ℕ))))
-          (π k) k = 0 := by
-    refine prod_eq_zero (mem_univ (π⁻¹ i)) ?_
-    rw [Matrix.of_apply, show π (π⁻¹ i) = i from π.apply_symm_apply i]
-    have hrow_outer : outer.rowLen i ≤ outer.rowLen i₀ := outer.rowLen_anti i₀ i hi_ge
-    have hrow_inner : inner.rowLen i₀ ≤ inner.rowLen (π⁻¹ i) :=
-      inner.rowLen_anti (π⁻¹ i) i₀ hπinv_le
-    have hi_le : (i₀ : ℕ) ≤ (i : ℕ) := hi_ge
-    have hj_le : (π⁻¹ i : ℕ) ≤ (i₀ : ℕ) := hπinv_le
-    exact hsymmInt_of_neg (by lia)
-  rw [hprod, smul_zero]
+  have h1 := outer.rowLen_anti i₀ i hi_ge
+  have h2 := inner.rowLen_anti (π⁻¹ i) i₀ hπinv_le
+  have h3 : (i₀ : ℕ) ≤ i := hi_ge
+  have h4 : (π⁻¹ i : ℕ) ≤ i₀ := hπinv_le
+  rw [prod_eq_zero (mem_univ (π⁻¹ i)) ?_, smul_zero]
+  rw [Matrix.of_apply, show π (π⁻¹ i) = i from π.apply_symm_apply i]
+  exact hsymmInt_of_neg (by lia)
 
 end NonContainment
 

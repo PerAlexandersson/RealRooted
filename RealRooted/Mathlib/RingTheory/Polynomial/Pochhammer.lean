@@ -63,32 +63,12 @@ theorem descPochhammerRatio_two_mul {R : Type*} [Field R] [CharZero R]
     descPochhammerRatio (2 * x) (2 * i) (2 * j) =
       descPochhammerRatio x i j * descPochhammerRatio (x - 1 / 2) i j := by
   unfold descPochhammerRatio
-  rw [show 2 * i + 2 * j = 2 * (i + j) by lia]
-  have hdup (r : ℕ) :
-      (descPochhammer R (2 * r)).eval (2 * x) =
-        (4 : R) ^ r * (descPochhammer R r).eval x *
-          (descPochhammer R r).eval (x - 1 / 2) :=
-    descPochhammer_eval_two_mul r x
-  let a := (descPochhammer R (i + j)).eval x
-  let b := (descPochhammer R (i + j)).eval (x - 1 / 2)
-  let ai := (descPochhammer R i).eval x
-  let bi := (descPochhammer R i).eval (x - 1 / 2)
-  let aj := (descPochhammer R j).eval x
-  let bj := (descPochhammer R j).eval (x - 1 / 2)
-  rw [hdup (i + j), hdup i, hdup j, pow_add]
-  change ((4 : R) ^ i * 4 ^ j * a * b) /
-      (((4 : R) ^ i * ai * bi) * (4 ^ j * aj * bj)) =
-    a / (ai * aj) * (b / (bi * bj))
-  have hfour : (4 : R) ^ i * 4 ^ j ≠ 0 := by apply mul_ne_zero <;> apply pow_ne_zero <;> norm_num
-  calc
-    _ = ((4 : R) ^ i * 4 ^ j * (a * b)) /
-        ((4 : R) ^ i * 4 ^ j * ((ai * bi) * (aj * bj))) := by ring
-    _ = (a * b) / ((ai * bi) * (aj * bj)) :=
-      mul_div_mul_left _ _ hfour
-    _ = _ := by
-      rw [← mul_div_mul_comm]
-      congr 1
-      ring
+  rw [show 2 * i + 2 * j = 2 * (i + j) by lia, descPochhammer_eval_two_mul,
+    descPochhammer_eval_two_mul, descPochhammer_eval_two_mul, pow_add, div_mul_div_comm]
+  have hfour : (4 : R) ^ i * 4 ^ j ≠ 0 := by simp
+  symm
+  rw [← mul_div_mul_left _ _ hfour]
+  congr 1 <;> ring
 
 /-- The descending Pochhammer polynomials as a polynomial sequence: `descPochhammer R i` has
 degree `i`. -/

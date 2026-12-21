@@ -277,26 +277,18 @@ theorem det_risingExp_eq_vandermondeDet_mul_schurEval {n : ℕ} {R : Type*} [Com
     (Matrix.of fun r s : Fin n ↦ x r ^ (μ.rowLen (n - 1 - s.1) + s.1)).det =
       vandermondeDet x * schurEval μ x := by
   have hsub : (Matrix.of fun r s : Fin n ↦ x r ^ (μ.rowLen (n - 1 - s.1) + s.1)) =
-      (Matrix.of fun r s : Fin n ↦ x r ^ (μ.rowLen s.1 + (n - 1 - s.1))).submatrix id
+      (Matrix.of fun i j : Fin n ↦ x j ^ (μ.rowLen i.1 + (n - 1 - i.1)))ᵀ.submatrix id
         Fin.revPerm := by
     ext r s
-    simp only [Matrix.of_apply, Matrix.submatrix_apply, id_eq, Fin.revPerm_apply, Fin.val_rev]
+    simp only [Matrix.of_apply, Matrix.transpose_apply, Matrix.submatrix_apply, id_eq,
+      Fin.revPerm_apply, Fin.val_rev]
     rw [show n - (s.1 + 1) = n - 1 - s.1 by lia, show n - 1 - (n - 1 - s.1) = s.1 by lia]
-  have hdet_tr : (Matrix.of fun r s : Fin n ↦ x r ^ (μ.rowLen s.1 + (n - 1 - s.1))).det =
-      (Matrix.of fun i j : Fin n ↦ x j ^ (μ.rowLen i.1 + (n - 1 - i.1))).det := by
-    rw [← Matrix.det_transpose]
-    congr 1
-  rw [hsub, Matrix.det_permute', sign_fin_revPerm, hdet_tr,
+  rw [hsub, Matrix.det_permute', sign_fin_revPerm, Matrix.det_transpose,
     det_fallingExp_eq_schurEval_mul_fallingVandermondeDet hμ, fallingVandermondeDet_eq]
   simp only [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Int.cast_pow, Int.cast_neg,
     Int.cast_one]
-  set σ : R := (-1 : R) ^ (n * (n - 1) / 2)
-  have hσ : σ * σ = 1 := by
-    dsimp [σ]
-    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-  calc
-    σ * (schurEval μ x * (σ * vandermondeDet x))
-      = (σ * σ) * (vandermondeDet x * schurEval μ x) := by ring
-    _ = vandermondeDet x * schurEval μ x := by rw [hσ, one_mul]
+  have hσ : ((-1 : R) ^ (n * (n - 1) / 2)) * (-1) ^ (n * (n - 1) / 2) = 1 := by
+    rw [← mul_pow]; simp
+  linear_combination (vandermondeDet x * schurEval μ x) * hσ
 
 end RealRooted.AnalyticBasis
