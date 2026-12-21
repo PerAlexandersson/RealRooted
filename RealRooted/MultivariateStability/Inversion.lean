@@ -62,15 +62,9 @@ theorem eval_invertVariable {τ : Type*} {P : MvPolynomial (Option τ) ℂ} {d :
       z none ^ d * MvPolynomial.eval (fun o => o.elim (-(z none)⁻¹) (z ∘ some)) P := by
   set Q := MvPolynomial.optionEquivLeft ℂ τ P
   set g : ℂ[X] := (Q.map (MvPolynomial.eval (z ∘ some))).comp (-X) with hg_def
-  have hz' : z = fun o => o.elim (z none) (z ∘ some) := by
-    funext o
-    cases o <;> rfl
-  have hg : g.natDegree ≤ d := by
-    calc g.natDegree ≤ (Q.map (MvPolynomial.eval (z ∘ some))).natDegree *
-          (-X : ℂ[X]).natDegree := natDegree_comp_le
-      _ ≤ Q.natDegree * 1 := Nat.mul_le_mul natDegree_map_le (by simp)
-      _ ≤ d := by
-        rwa [mul_one, MvPolynomial.natDegree_optionEquivLeft]
+  have hz' : z = fun o => o.elim (z none) (z ∘ some) := funext (by rintro (_ | _) <;> rfl)
+  have hQd : Q.natDegree ≤ d := by rwa [MvPolynomial.natDegree_optionEquivLeft]
+  have hg : g.natDegree ≤ d := natDegree_comp_le.trans (by simpa using natDegree_map_le.trans hQd)
   let _ : Invertible (z none)⁻¹ := invertibleOfNonzero (inv_ne_zero hz)
   have key := eval₂_reflect_mul_pow (RingHom.id ℂ) (z none)⁻¹ d g hg
   simp only [invOf_eq_inv, inv_inv, eval₂_id] at key

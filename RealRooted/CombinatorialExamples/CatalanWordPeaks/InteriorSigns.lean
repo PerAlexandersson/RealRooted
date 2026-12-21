@@ -225,25 +225,13 @@ theorem eval_sign_at_oldRoot_in_phaseBand {θ : ℝ} {n i : ℕ} (hn : 150 ≤ n
     (hhi : checkpointPhase n θ < ((i : ℝ) + 1) * Real.pi)
     (hzero : (polynomial n).eval (-modulus θ) = 0) :
     0 < (-1 : ℝ) ^ (i + 1) * (polynomial (n + 1)).eval (-modulus θ) := by
-  have hfirst : Real.pi ≤ checkpointPhase n θ := by
-    exact ((show Real.pi ≤ (i : ℝ) * Real.pi by
-      have h : (1 : ℝ) ≤ i := by exact_mod_cast (show 1 ≤ i by lia)
-      simpa using mul_le_mul_of_nonneg_right h Real.pi_pos.le)).trans hlo.le
-  have hlast : checkpointPhase n θ ≤ ((((n - 1) / 2 : ℕ) : ℝ) - 1) * Real.pi := by
-    have hi' : i + 2 ≤ (n - 1) / 2 := by
-      unfold rowDegree at hi
-      lia
-    have hiR : (i : ℝ) + 2 ≤ (((n - 1) / 2 : ℕ) : ℝ) := by exact_mod_cast hi'
-    exact hhi.le.trans (mul_le_mul_of_nonneg_right (by linarith) Real.pi_pos.le)
-  have hθ' : θ ∈ Icc (0 : ℝ) (Real.pi / 2) := ⟨hθ.1.le, hθ.2.le⟩
-  obtain ⟨hL, hS⟩ := checkpointPhase_interior hn hθ' hfirst hlast
+  have hiR : (i : ℝ) + 2 ≤ (((n - 1) / 2 : ℕ) : ℝ) := by
+    exact_mod_cast (show i + 2 ≤ (n - 1) / 2 by unfold rowDegree at hi; lia)
+  obtain ⟨hL, hS⟩ := checkpointPhase_interior hn (Ioo_subset_Icc_self hθ)
+    ((le_mul_of_one_le_left Real.pi_pos.le (Nat.one_le_cast.2 hi0)).trans hlo.le)
+    (hhi.le.trans (mul_le_mul_of_nonneg_right (by linarith) Real.pi_pos.le))
   obtain ⟨hd, hD⟩ := cosine_in_unit hθ
-  have hsin : Real.sqrt (1 - Real.cos θ ^ 2) = Real.sin θ := by
-    have hp : 0 ≤ Real.sin θ :=
-      Real.sin_nonneg_of_mem_Icc ⟨hθ.1.le, hθ.2.le.trans (by linarith [Real.pi_pos])⟩
-    rw [show 1 - Real.cos θ ^ 2 = Real.sin θ ^ 2 by linarith [Real.sin_sq_add_cos_sq θ],
-      Real.sqrt_sq hp]
-  rw [← hsin] at hS
+  rw [Real.sin_eq_sqrt_one_sub_cos_sq hθ.1.le (by linarith [hθ.2, Real.pi_pos])] at hS
   simpa only [modulus, neg_sub] using eval_sign_at_oldRoot_of_phaseSign hd hD hn hL hS
     (by simpa only [modulus, neg_sub] using hzero) (nearPhaseUnit_im_sign_between hθ hlo hhi)
 

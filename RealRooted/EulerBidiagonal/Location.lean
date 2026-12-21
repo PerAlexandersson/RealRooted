@@ -32,25 +32,13 @@ theorem eval_mul_neg_of_alternating {F : ℝ[X]} {Pts : List ℝ}
       Pts = pre ++ r₁ :: r₂ :: rest → F.eval r₁ * F.eval r₂ < 0 := by
   intro pre r₁ r₂ rest heq
   subst heq
-  have h1 := h pre.length (by simp)
-  have h2 := h (pre.length + 1) (by simp)
-  have e1 : (pre ++ r₁ :: r₂ :: rest)[pre.length]'(by simp) = r₁ := by simp
-  have e2 : (pre ++ r₁ :: r₂ :: rest)[pre.length + 1]'(by simp) = r₂ := by simp
-  rw [e1] at h1
-  rw [e2] at h2
-  have hl1 : (pre ++ r₁ :: r₂ :: rest).length - 1 - pre.length = rest.length + 1 := by simp
-  have hl2 : (pre ++ r₁ :: r₂ :: rest).length - 1 - (pre.length + 1) = rest.length := by
-    simp only [List.length_append, List.length_cons]
-    lia
-  rw [hl1, pow_succ] at h1
-  rw [hl2] at h2
-  have hsq : (-1 : ℝ) ^ rest.length * (-1 : ℝ) ^ rest.length = 1 := by simp [← pow_add]
-  have hprod := mul_pos h1 h2
-  have : (-1 : ℝ) ^ rest.length * -1 * F.eval r₁ * ((-1 : ℝ) ^ rest.length * F.eval r₂) =
-      -(F.eval r₁ * F.eval r₂) *
-        ((-1 : ℝ) ^ rest.length * (-1 : ℝ) ^ rest.length) := by ring
-  rw [this, hsq] at hprod
-  linarith
+  have e : pre.length + (rest.length + 1) - (pre.length + 1) = rest.length := by lia
+  have h1 : 0 < (-1 : ℝ) ^ (rest.length + 1) * F.eval r₁ := by
+    simpa using h pre.length (by simp)
+  have h2 : 0 < (-1 : ℝ) ^ rest.length * F.eval r₂ := by
+    simpa [e] using h (pre.length + 1) (by simp)
+  rcases neg_one_pow_eq_or ℝ rest.length with hs | hs <;> rw [pow_succ, hs] at h1 <;>
+    rw [hs] at h2 <;> nlinarith
 
 /-- `(T q)(0) > 0` for a negative-simple `q`. -/
 theorem generalStep_eval_zero_pos (κ a b u v : ℝ) (q : ℝ[X]) (hκ : 0 < κ) (ha : 0 < a)

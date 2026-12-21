@@ -70,24 +70,16 @@ theorem eval_iterate_derivative_starCPowMap_of_vanishing {κ : ℝ} (hκ : 0 < �
     κ ^ m * ((derivative^[m])
       (starCPowMap κ g p)).eval 0 =
       p.eval (g.eval 0 + κ ^ m * ((derivative^[m]) g).eval 0) := by
-  constructor
-  · intro k hk
-    have h := eval_iterate_derivative_starCPowMap κ k g p
-    have hsum : ∑ j ∈ range (k + 1), (-1 : ℝ) ^ (k - j) * (k.choose j : ℝ) *
-        p.eval (endpointCharacter κ j g) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [endpointCharacter_eq_eval_of_vanishing κ
-        (by have := mem_range.mp hj; lia) hz, hp, mul_zero]
-    rw [hsum] at h
-    exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero k hκ.ne')
+  have hj0 : ∀ j < m, p.eval (endpointCharacter κ j g) = 0 := fun j hj ↦ by
+    rw [endpointCharacter_eq_eval_of_vanishing κ hj hz, hp]
+  refine ⟨fun k hk ↦ ?_, ?_⟩
+  · refine (mul_eq_zero.mp ((eval_iterate_derivative_starCPowMap κ k g p).trans
+      (Finset.sum_eq_zero fun j hj ↦ ?_))).resolve_left (pow_ne_zero k hκ.ne')
+    rw [hj0 j (by have := mem_range.mp hj; lia), mul_zero]
   · rw [eval_iterate_derivative_starCPowMap κ, Finset.sum_eq_single m]
-    · rw [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, one_mul, one_mul,
-        endpointCharacter_eq_add_of_vanishing κ hm hz]
-    · intro j hj hjm
-      rw [endpointCharacter_eq_eval_of_vanishing κ
-        (by have := mem_range.mp hj; lia) hz, hp, mul_zero]
-    · exact fun hnot => False.elim (hnot (mem_range.mpr (by lia)))
+    · simp [endpointCharacter_eq_add_of_vanishing κ hm hz]
+    · exact fun j hj _ ↦ by rw [hj0 j (by have := mem_range.mp hj; lia), mul_zero]
+    · simp
 
 
 private theorem starC_self_derivative_nonneg {κ : ℝ} (hκ : 0 < κ)

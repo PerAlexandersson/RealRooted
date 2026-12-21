@@ -190,25 +190,13 @@ theorem eval_rectangularLeftSlice_eq_eval_polarization_rightSlice
       MvPolynomial.eval y
         (polarization (m + n) (rectangularRightSlice m n p x)) := by
   unfold rectangularLeftSlice
-  rw [Polynomial.eval_finsetSum, eval_polarization]
+  rw [Polynomial.eval_finsetSum, eval_polarization, show m + n + 1 = m + (n + 1) by lia,
+    Finset.sum_range_add _ m (n + 1), Finset.sum_eq_zero (s := Finset.range m) (fun j hj => by
+      simp [coeff_rectangularRightSlice_eq_zero_of_lt m n p x (Finset.mem_range.mp hj)]),
+    zero_add]
+  refine Finset.sum_congr rfl fun k hk => ?_
   simp only [Polynomial.eval_monomial]
-  conv_rhs =>
-    rw [show m + n + 1 = m + (n + 1) by lia, Finset.sum_range_add]
-  have hfirst :
-      ∑ j ∈ Finset.range m,
-          (rectangularRightSlice m n p x).coeff j /
-              ((m + n).choose j : ℂ) *
-            (Finset.univ.val.map y).esymm j = 0 := by
-    apply Finset.sum_eq_zero
-    intro j hj
-    rw [coeff_rectangularRightSlice_eq_zero_of_lt
-      m n p x (Finset.mem_range.mp hj)]
-    simp
-  rw [hfirst, zero_add]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [coeff_rectangularRightSlice_add_of_le m n p x
-    (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
+  rw [coeff_rectangularRightSlice_add_of_le m n p x (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
   ring
 
 theorem natDegree_rectangularLeftSlice_eq

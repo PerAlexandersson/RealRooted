@@ -75,25 +75,18 @@ theorem eval_iterate_derivative_betaProductPowMap_of_vanishing {β e ε : ℝ} (
       p.eval (g.eval e + ε ^ m * ((derivative^[m]) g).eval e /
         (ascPochhammer ℝ m).eval β) := by
   have hε : ε ≠ 0 := by rcases he with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> norm_num
-  constructor
-  · intro k hk
-    have h := eval_iterate_derivative_betaProductPowMap hβ he k g p
-    have hsum : ∑ j ∈ range (k + 1), (-1 : ℝ) ^ (k - j) * (k.choose j : ℝ) *
-        p.eval (betaEndpointCharacter β e ε j g) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [betaEndpointCharacter_eq_eval_of_vanishing β e ε
-        (by have := mem_range.mp hj; lia) hz, hp, mul_zero]
-    rw [hsum] at h
-    have hmul := (div_eq_zero_iff.mp h).resolve_right (ascPochhammer_pos k β hβ).ne'
-    exact (mul_eq_zero.mp hmul).resolve_left (pow_ne_zero k hε)
+  have hj0 : ∀ j < m, p.eval (betaEndpointCharacter β e ε j g) = 0 := fun j hj ↦ by
+    rw [betaEndpointCharacter_eq_eval_of_vanishing β e ε hj hz, hp]
+  refine ⟨fun k hk ↦ ?_, ?_⟩
+  · have h := (eval_iterate_derivative_betaProductPowMap hβ he k g p).trans
+      (Finset.sum_eq_zero fun j hj ↦ ?_)
+    · exact (mul_eq_zero.mp ((div_eq_zero_iff.mp h).resolve_right
+        (ascPochhammer_pos k β hβ).ne')).resolve_left (pow_ne_zero k hε)
+    · rw [hj0 j (by have := mem_range.mp hj; lia), mul_zero]
   · rw [eval_iterate_derivative_betaProductPowMap hβ he, Finset.sum_eq_single m]
-    · rw [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, one_mul, one_mul,
-        betaEndpointCharacter_eq_add_of_vanishing β e ε hm hz]
-    · intro j hj hjm
-      rw [betaEndpointCharacter_eq_eval_of_vanishing β e ε
-        (by have := mem_range.mp hj; lia) hz, hp, mul_zero]
-    · exact fun hnot => False.elim (hnot (mem_range.mpr (by lia)))
+    · simp [betaEndpointCharacter_eq_add_of_vanishing β e ε hm hz]
+    · exact fun j hj _ ↦ by rw [hj0 j (by have := mem_range.mp hj; lia), mul_zero]
+    · simp
 
 private theorem betaProduct_self_oriented_derivative_nonneg {β e ε : ℝ} (hβ : 0 < β)
     (he : e = 0 ∧ ε = 1 ∨ e = -1 ∧ ε = -1) {u : ℝ[X]} (hu : u ≠ 0)

@@ -199,25 +199,15 @@ theorem eval_left_eq_neg_right_of_isSignedRemainderChain
   induction l generalizing i with
   | nil => simp at hi
   | cons p l ih =>
-      cases l with
-      | nil => simp at hi
-      | cons q l =>
-          cases l with
-          | nil => simp at hi
-          | cons r l =>
-              cases i with
-              | zero =>
-                  simp only [zero_add, List.getElem_cons_zero,
-                    List.getElem_cons_succ] at hzero ⊢
-                  rcases hrem.1 with ⟨s, hs⟩
-                  rw [hs, eval_sub, eval_mul, hzero, mul_zero, zero_sub]
-              | succ i =>
-                  have hi' : i + 2 < (q :: r :: l).length := by
-                    simpa [Nat.succ_eq_add_one, Nat.add_assoc] using hi
-                  have hzero' : (q :: r :: l)[i + 1].eval x = 0 := by
-                    simpa [Nat.succ_eq_add_one, Nat.add_assoc] using hzero
-                  simpa [Nat.succ_eq_add_one, Nat.add_assoc] using
-                    ih hrem.2 i hi' hzero'
+    rcases l with _ | ⟨q, _ | ⟨r, l⟩⟩
+    · simp at hi
+    · simp at hi
+    · cases i with
+      | zero =>
+        obtain ⟨s, hs⟩ := hrem.1
+        simp only [zero_add, List.getElem_cons_zero, List.getElem_cons_succ] at hzero ⊢
+        rw [hs, eval_sub, eval_mul, hzero, mul_zero, zero_sub]
+      | succ i => exact ih hrem.2 i (by simpa using hi) hzero
 
 /-- Over an ordered field, the nodal neighbors in a signed remainder chain
 have strictly negative product. -/

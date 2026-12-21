@@ -27,23 +27,11 @@ private theorem eval_div_im_nonneg_of_mvStablePencil
   let g := MvPolynomial.eval z (complexifyMv G)
   have hf : f ≠ 0 := hF z hz
   by_contra hnonneg
-  have hneg : (g / f).im < 0 := lt_of_not_ge hnonneg
-  let w : Complex := -(g / f)
-  have hw : 0 < w.im := by
-    simp only [w, Complex.neg_im]
-    linarith
-  let u : Option sigma → Complex := fun o => o.elim w z
-  have hu : ∀ o, 0 < (u o).im := by
-    intro o
-    cases o with
-    | none => exact hw
-    | some i => exact hz i
-  have hne : g + w * f ≠ 0 := by
-    simpa [MvStablePencil, complexifyMv, MvPolynomial.eval₂_rename,
-      u, f, g, Function.comp_def] using hG u hu
-  apply hne
-  dsimp only [w]
-  rw [neg_mul, div_mul_cancel₀ g hf, add_neg_cancel]
+  have hw : 0 < (-(g / f)).im := by simpa using not_le.mp hnonneg
+  have hne : g + -(g / f) * f ≠ 0 := by
+    simpa [MvStablePencil, complexifyMv, MvPolynomial.eval₂_rename, f, g, Function.comp_def]
+      using hG (fun o => o.elim (-(g / f)) z) fun o => by cases o <;> simp_all
+  exact hne (by rw [neg_mul, div_mul_cancel₀ g hf, add_neg_cancel])
 
 /-- Proposition 2.4, additive part: bases of stable pencils with the same
 nonzero stable direction form a cone. -/

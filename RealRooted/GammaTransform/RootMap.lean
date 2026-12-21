@@ -129,34 +129,20 @@ lemma gammaQuadraticFactor_eq_mul_reciprocal {x : ℝ}
   field_simp [hx0, h1x]
   ring
 
-lemma eval_gammaTransform_eq_mul_eval_gammaUntransform {d : ℕ} {γ : ℝ[X]}
+theorem eval_gammaTransform_eq_mul_eval_gammaUntransform {d : ℕ} {γ : ℝ[X]}
     (hγdeg : γ.natDegree ≤ d / 2) {x : ℝ} (hx : x ≠ -1) :
     (gammaTransform d γ).eval x = (1 + x) ^ d * γ.eval (x / (1 + x) ^ 2) := by
   have h1x_ne : 1 + x ≠ 0 := by grind
   unfold gammaTransform
-  rw [Polynomial.eval_finsetSum, Polynomial.eval_eq_sum_range' (Nat.lt_succ_iff.mpr hγdeg)]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hk_le : k ≤ d / 2 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  have h2k_le : 2 * k ≤ d := by lia
-  calc
-    (C (γ.coeff k) * gammaBasisTerm d k).eval x
-        = γ.coeff k * x ^ k * (x + 1) ^ (d - 2 * k) := by simp [gammaBasisTerm, mul_assoc]
-    _ = γ.coeff k * x ^ k * (1 + x) ^ (d - 2 * k) := by grind
-    _ = γ.coeff k * (x ^ k * (1 + x) ^ (d - 2 * k)) := by grind
-    _ = γ.coeff k * ((1 + x) ^ d * (x / (1 + x) ^ 2) ^ k) := by
-          have hterm :
-              (1 + x) ^ d * (x / (1 + x) ^ 2) ^ k = x ^ k * (1 + x) ^ (d - 2 * k) := by
-            calc
-              (1 + x) ^ d * (x / (1 + x) ^ 2) ^ k
-                  = (1 + x) ^ d * (x ^ k * (((1 + x) ^ 2) ^ k)⁻¹) := by
-                      rw [div_eq_mul_inv, mul_pow, inv_pow]
-              _ = x ^ k * ((1 + x) ^ d * (((1 + x) ^ 2) ^ k)⁻¹) := by grind
-              _ = x ^ k * ((1 + x) ^ d * ((1 + x) ^ (2 * k))⁻¹) := by rw [pow_mul]
-              _ = x ^ k * (1 + x) ^ (d - 2 * k) := by rw [← pow_sub₀ (1 + x) h1x_ne h2k_le]
-          lia
-    _ = (1 + x) ^ d * (γ.coeff k * (x / (1 + x) ^ 2) ^ k) := by ring
+  rw [Polynomial.eval_finsetSum, Polynomial.eval_eq_sum_range' (Nat.lt_succ_iff.mpr hγdeg),
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have h2k_le : 2 * k ≤ d := by have := Finset.mem_range.mp hk; lia
+  have hd : (1 + x) ^ d = (1 + x) ^ (d - 2 * k) * ((1 + x) ^ 2) ^ k := by
+    rw [← pow_mul, ← pow_add, Nat.sub_add_cancel h2k_le]
+  simp only [gammaBasisTerm, eval_mul, eval_C, eval_pow, eval_X, eval_add, eval_one, div_pow]
+  rw [hd, add_comm x 1]
+  field_simp
 
 lemma gammaUntransform_nonpos {x : ℝ} (hx0 : x ≤ 0) (hx : x ≠ -1) :
     x / (1 + x) ^ 2 ≤ 0 := by

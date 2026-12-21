@@ -138,7 +138,6 @@ theorem eval_mul_derivative_neg {k : ℕ} (hk : 23 ≤ k) {r : ℝ}
   have hr0 := neg_of_isRoot_motzkinRef hr
   set a := nodeOf r with ha_def
   have ha := nodeOf_pos hr0
-  have ha1 := nodeOf_lt_one hr0
   have hρ := one_sub_inv_sq_nodeOf hr0
   have hG := aeval_gegen_nodeOf hr
   have hQ := aeval_transformed ha.ne' (k + 2)
@@ -147,31 +146,24 @@ theorem eval_mul_derivative_neg {k : ℕ} (hk : 23 ≤ k) {r : ℝ}
   rw [refHom_eq_C_mul, derivative_mul, derivative_C, zero_mul, zero_add, map_mul, aeval_C,
     eq_ratCast, hρ] at hD
   rw [hρ] at hQ
-  have hF := zetaF_pos hk (x := a) (by rw [abs_of_pos ha]; exact ha1.le)
+  have hF := zetaF_pos hk (x := a) (by rw [abs_of_pos ha]; exact (nodeOf_lt_one hr0).le)
   have hs := gegen_mul_derivative_pos (k := k) (by lia) hG
-  have hc : (0 : ℝ) < (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) := by
-    have : (0 : ℚ) < 2 / ((k + 1) * (k + 2)) := by positivity
-    exact_mod_cast this
+  have hc : (0 : ℝ) < (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) := by positivity
   set A := (bigDescentPoly (k + 2) : ℝ[X]).eval r
   set M' := (motzkinRef k : ℝ[X]).derivative.eval r
   have hP : 0 < (a / 2) ^ (k + 2) * ((a / 2) ^ k * (2 * a / (a ^ 2) ^ 2)) := by positivity
+  have e1 : (a / 2) ^ (k + 2) * A = -a * aeval a (gegen (k - 1)) * zetaF k a := by
+    rw [← hQ, hQ2]
+  have e2 : (a / 2) ^ k * M' * (2 * a / (a ^ 2) ^ 2) =
+      (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) * aeval a (derivative (gegen k)) := hD.symm
   have key : A * M' * ((a / 2) ^ (k + 2) * ((a / 2) ^ k * (2 * a / (a ^ 2) ^ 2))) =
       -a * (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) * zetaF k a *
         (aeval a (gegen (k - 1)) * aeval a (derivative (gegen k))) := by
-    have e1 : (a / 2) ^ (k + 2) * A = -a * aeval a (gegen (k - 1)) * zetaF k a := by rw [← hQ, hQ2]
-    have e2 : (a / 2) ^ k * M' * (2 * a / (a ^ 2) ^ 2) =
-        (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) * aeval a (derivative (gegen k)) := hD.symm
-    calc A * M' * ((a / 2) ^ (k + 2) * ((a / 2) ^ k * (2 * a / (a ^ 2) ^ 2)))
-        = ((a / 2) ^ (k + 2) * A) * ((a / 2) ^ k * M' * (2 * a / (a ^ 2) ^ 2)) := by ring
-      _ = _ := by rw [e1, e2]; ring
-  have hneg : -a * (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) * zetaF k a *
-      (aeval a (gegen (k - 1)) * aeval a (derivative (gegen k))) < 0 := by
-    have := mul_pos (mul_pos (mul_pos ha hc) hF) hs
-    linarith
-  by_contra hcon
-  push Not at hcon
-  have := mul_nonneg hcon hP.le
-  linarith
+    linear_combination ((a / 2) ^ k * M' * (2 * a / (a ^ 2) ^ 2)) * e1 +
+      (-a * aeval a (gegen (k - 1)) * zetaF k a) * e2
+  refine neg_of_mul_neg_left ?_ hP.le
+  rw [key]
+  linarith [mul_pos (mul_pos (mul_pos ha hc) hF) hs]
 
 /-! ### `M_k` splits with simple roots -/
 

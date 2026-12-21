@@ -217,24 +217,12 @@ private theorem eval_mul_derivative_pos_of_root_count_eq
     (hcount : (p.roots.filter (r < ·)).card = (q.roots.filter (r < ·)).card) :
     0 < p.eval r * q.derivative.eval r := by
   have hEval := eval_sign hpsplit hppos r hnotmem
-  have hRootMem : r ∈ q.roots :=
-    (Polynomial.mem_roots hqpos.ne_zero).2 hroot
-  have hDer := deriv_at_root_sign hqsplit
-    hqpos r hRootMem (hsimple.roots_count_eq_one hroot)
+  have hDer := deriv_at_root_sign hqsplit hqpos r
+    ((Polynomial.mem_roots hqpos.ne_zero).2 hroot) (hsimple.roots_count_eq_one hroot)
   rw [Multiset.countP_eq_card_filter, hcount] at hEval
   rw [Multiset.countP_eq_card_filter] at hDer
-  let e : ℝ := (-1 : ℝ) ^ (q.roots.filter (r < ·)).card
-  have heSq : e * e = 1 := by
-    dsimp only [e]
-    rw [← pow_add]
-    simp
-  have hprod0 := mul_pos hEval hDer
-  have hprod : 0 < p.eval r * q.derivative.eval r := by
-    have heq :
-        (p.eval r * e) * (q.derivative.eval r * e) =
-          p.eval r * q.derivative.eval r * (e * e) := by ring
-    rwa [heq, heSq, mul_one] at hprod0
-  exact hprod
+  rcases neg_one_pow_eq_or ℝ (q.roots.filter (r < ·)).card with hs | hs <;>
+    rw [hs] at hEval hDer <;> nlinarith
 
 /-- An exact downward chamber jump forces a nonnegative tangent residue at the
 crossing.  The proof uses right-chamber evaluation signs and then lets the

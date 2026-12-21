@@ -349,33 +349,21 @@ private lemma joukowski_term_identity
       ring
     _ = _ := by rw [hcancel]
 
-private lemma eval_joukowski_binomialPerturbationFamily
+private theorem eval_joukowski_binomialPerturbationFamily
     (n : ℕ) (a : ℕ → ℝ) {z : ℂ} (hz : z ≠ 0) :
     (complexify (oddEvenPolynomial
         (oddBinomialSection n) (binomialPerturbationFamily n a))).eval z =
       (2 : ℂ) ^ n * z ^ n *
         (binomialCoefficientPerturbation n
           (normalizedPerturbationCoefficient n a)).eval ((z + z⁻¹) / 2) := by
-  have hpoly := congrArg (Polynomial.map Complex.ofRealHom)
-    (oddEvenPolynomial_binomialPerturbationFamily n a)
-  have heval := congrArg (fun p : ℂ[X] ↦ p.eval z) hpoly
-  simp only [Polynomial.eval_map, Polynomial.eval_add, Polynomial.eval_pow,
-    Polynomial.eval_one, Polynomial.eval_X, Polynomial.map_add, Polynomial.map_pow,
-    Polynomial.map_one, Polynomial.map_X, Polynomial.map_sum,
-    Polynomial.map_mul, Polynomial.map_C] at heval
-  rw [show complexify (oddEvenPolynomial
-      (oddBinomialSection n) (binomialPerturbationFamily n a)) =
-    Polynomial.map Complex.ofRealHom (oddEvenPolynomial
-      (oddBinomialSection n) (binomialPerturbationFamily n a)) from rfl,
-    Polynomial.eval_map]
-  rw [heval, binomialCoefficientPerturbation_normalized_eq]
-  simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X, eval_add, eval_one]
-  simp only [eval_monomial]
+  change (Polynomial.map Complex.ofRealHom _).eval z = _
+  rw [oddEvenPolynomial_binomialPerturbationFamily, binomialCoefficientPerturbation_normalized_eq]
+  simp only [Polynomial.map_add, Polynomial.map_pow, Polynomial.map_one, Polynomial.map_X,
+    Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_C, Complex.ofRealHom_eq_coe,
+    eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X, eval_add, eval_one, eval_monomial]
   rw [mul_add, Finset.mul_sum]
-  congr 1
-  · exact (joukowski_base_identity n hz).symm
-  · apply Finset.sum_congr rfl
-    exact fun j hj => (joukowski_term_identity hj (a j) hz).symm
+  exact congrArg₂ (· + ·) (joukowski_base_identity n hz).symm
+    (Finset.sum_congr rfl fun j hj => (joukowski_term_identity hj (a j) hz).symm)
 
 private lemma oddEvenPolynomial_binomialPerturbationFamily_rhp
     {n : ℕ} {a : ℕ → ℝ} (ha : BinomialPerturbationBound n a) :

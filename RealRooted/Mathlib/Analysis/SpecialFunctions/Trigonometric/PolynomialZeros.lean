@@ -50,26 +50,18 @@ private theorem eval_trigPolynomialLift_term {n k : ℕ} (hk : k ≤ n) (a b t :
     (((a : ℂ) - b * I) / 2) * Complex.exp (t * I) ^ (n + k) +
         (((a : ℂ) + b * I) / 2) * Complex.exp (t * I) ^ (n - k) =
       Complex.exp (t * I) ^ n * ((a * Real.cos (k * t) + b * Real.sin (k * t) : ℝ) : ℂ) := by
-  have hw : Complex.exp (t * I) ≠ 0 := Complex.exp_ne_zero _
-  have hsplit :
-      Complex.exp (t * I) ^ (n - k) * Complex.exp (t * I) ^ k = Complex.exp (t * I) ^ n := by
-    rw [← pow_add, Nat.sub_add_cancel hk]
   have hpos : Complex.exp (t * I) ^ k = (Real.cos (k * t) : ℂ) + Real.sin (k * t) * I := by
     rw [← Complex.exp_nat_mul, ← mul_assoc, ← ofReal_natCast, ← ofReal_mul, Complex.exp_mul_I,
       ← ofReal_cos, ← ofReal_sin]
   have hneg : Complex.exp (t * I) ^ (n - k) =
       Complex.exp (t * I) ^ n * ((Real.cos (k * t) : ℂ) - Real.sin (k * t) * I) := by
-    have hnorm : ((Real.cos (k * t) : ℂ) + Real.sin (k * t) * I) *
-        ((Real.cos (k * t) : ℂ) - Real.sin (k * t) * I) = 1 := by
-      have h : (Real.cos (k * t) : ℂ) ^ 2 + (Real.sin (k * t) : ℂ) ^ 2 = 1 := by
-        exact_mod_cast Real.cos_sq_add_sin_sq (k * t)
-      linear_combination h - (Real.sin (k * t) : ℂ) ^ 2 * I_sq
-    calc Complex.exp (t * I) ^ (n - k)
-        = Complex.exp (t * I) ^ (n - k) * (Complex.exp (t * I) ^ k *
-            ((Real.cos (k * t) : ℂ) - Real.sin (k * t) * I)) := by
-          rw [hpos, hnorm, mul_one]
-      _ = Complex.exp (t * I) ^ n * ((Real.cos (k * t) : ℂ) - Real.sin (k * t) * I) := by
-          rw [← mul_assoc, hsplit]
+    have h : (Real.cos (k * t) : ℂ) ^ 2 + (Real.sin (k * t) : ℂ) ^ 2 = 1 := by
+      exact_mod_cast Real.cos_sq_add_sin_sq (k * t)
+    have hsplit := congrArg (· * ((Real.cos (k * t) : ℂ) - Real.sin (k * t) * I))
+      (pow_sub_mul_pow (Complex.exp (t * I)) hk)
+    simp only [hpos] at hsplit
+    linear_combination hsplit - Complex.exp (t * I) ^ (n - k) * h +
+      Complex.exp (t * I) ^ (n - k) * (Real.sin (k * t) : ℂ) ^ 2 * I_sq
   rw [pow_add, hpos, hneg, ofReal_add, ofReal_mul, ofReal_mul]
   linear_combination (-(Complex.exp (t * I) ^ n * b * (Real.sin (k * t) : ℂ))) * I_sq
 
