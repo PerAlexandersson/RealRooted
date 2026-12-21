@@ -223,25 +223,13 @@ theorem differentiated_coordinate_product_neg
     (hsecond : (1 - r) * (1 - z) - X * (a * (1 - z) + (1 - r) * b) = 0) :
     a * b < 0 := by
   obtain ⟨ha, hb⟩ := differentiated_coordinate_equations hrz.ne hfirst hsecond
-  have hden_neg : r - z < 0 := sub_neg.mpr hrz
-  have hr_one : 0 < r * (1 - r) :=
-    mul_pos hr (sub_pos.mpr (lt_trans hrz hz))
-  have hz_one : 0 < z * (1 - z) :=
-    mul_pos (lt_trans hr hrz) (sub_pos.mpr hz)
-  have hXa_neg : X * a < 0 := by
+  have hXa : X * a < 0 := by
     rw [ha]
-    exact div_neg_of_pos_of_neg hr_one hden_neg
-  have hXb_pos : 0 < X * b := by
+    exact div_neg_of_pos_of_neg (mul_pos hr (by linarith)) (by linarith)
+  have hXb : 0 < X * b := by
     rw [hb]
-    exact div_pos_of_neg_of_neg (by linarith [hz_one]) hden_neg
-  have hscaled_neg : (X * a) * (X * b) < 0 :=
-    mul_neg_of_neg_of_pos hXa_neg hXb_pos
-  have hXsq : 0 < X ^ 2 := sq_pos_of_ne_zero hX
-  have hscale : (X * a) * (X * b) = X ^ 2 * (a * b) := by ring
+    exact div_pos_of_neg_of_neg (by nlinarith) (by linarith)
   by_contra h
-  have hab : 0 ≤ a * b := le_of_not_gt h
-  have hscaled_nonneg : 0 ≤ X ^ 2 * (a * b) := mul_nonneg hXsq.le hab
-  rw [← hscale] at hscaled_nonneg
-  exact (not_le_of_gt hscaled_neg) hscaled_nonneg
+  nlinarith [mul_nonneg (sq_pos_of_ne_zero hX).le (not_lt.mp h), mul_neg_of_neg_of_pos hXa hXb]
 
 end RealRooted.JacobiDeformation

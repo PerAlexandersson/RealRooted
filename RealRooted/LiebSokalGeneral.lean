@@ -435,22 +435,13 @@ private theorem diagonal_applyNegDifferential_factor
     applyNegDifferential_C_mul_right,
     applyNegDifferential_esymm]
   by_cases hk : k ≤ j
-  · simp only [ite_eq_left hk, map_mul, map_nsmul,
-      MvPolynomial.rename_C, MvPolynomial.rename_esymm_const,
-      Fintype.card_fin]
-    rw [← Nat.cast_smul_eq_nsmul ℂ, ← Nat.cast_smul_eq_nsmul ℂ]
-    rw [MvPolynomial.smul_eq_C_mul, MvPolynomial.smul_eq_C_mul]
-    simp only [MvPolynomial.C_mul', smul_smul]
-    have hc : (k.factorial : ℂ) * ((d.choose j : ℂ)⁻¹ *
-        ((-1 : ℂ) ^ k * (((d + k - j).choose k : ℂ) *
-          (d.choose (j - k) : ℂ)))) =
-          (-1 : ℂ) ^ k * (j.descFactorial k : ℂ) := by
-      rw [← normalized_differential_coefficient hj hk]
-      ring
-    rw [hc, MvPolynomial.smul_eq_C_mul,
-      MvPolynomial.smul_eq_C_mul, ← MvPolynomial.C_mul]
-  · rw [ite_eq_right hk, mul_zero, mul_zero, map_zero,
-      ite_eq_right hk]
+  · simp only [ite_eq_left hk, map_mul, map_nsmul, MvPolynomial.rename_C,
+      MvPolynomial.rename_esymm_const, Fintype.card_fin]
+    simp only [nsmul_eq_mul, ← map_natCast (MvPolynomial.C (σ := tau) (R := ℂ)), ← mul_assoc,
+      ← map_mul]
+    congr 2
+    linear_combination (-1 : ℂ) ^ k * normalized_differential_coefficient hj hk
+  · simp [hk]
 
 private theorem applyNegDifferential_X_pow
     {sigma : Type*} [Fintype sigma] (i : sigma) (j k : ℕ) :

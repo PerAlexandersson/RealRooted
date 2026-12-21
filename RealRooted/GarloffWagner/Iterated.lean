@@ -283,7 +283,6 @@ lemma hasSimpleRootsExcept_zero_C_mul_X_pow {a : ℝ} (ha : a ≠ 0) (k : ℕ) :
 
 theorem divFactorialShift_splits_of_splits {f : ℝ[X]} (hf0 : f ≠ 0) (hfs : f.Splits) :
     ∀ k, (divFactorialShift k f).Splits := by
-  classical
   refine
     Nat.strong_induction_on
       (motive := fun n =>
@@ -291,29 +290,19 @@ theorem divFactorialShift_splits_of_splits {f : ℝ[X]} (hf0 : f ≠ 0) (hfs : f
           ∀ k, (divFactorialShift k f).Splits)
       f.natDegree ?_ rfl hf0 hfs
   intro n ih f hfdeg hf0 hfs k
-  by_cases hn0 : n = 0
-  · have hfC : f = C (f.coeff 0) := by
-      apply eq_C_of_natDegree_eq_zero
-      rw [hfdeg, hn0]
-    rw [hfC]
-    exact divFactorialShift_C_splits (f.coeff 0) k
-  · have hroots_pos : 0 < f.roots.card := by
-      rw [Polynomial.splits_iff_card_roots.mp hfs, hfdeg]
-      exact Nat.pos_of_ne_zero hn0
-    obtain ⟨u, hu_mem⟩ := Multiset.card_pos_iff_exists_mem.mp hroots_pos
-    have hu_root : f.IsRoot u := (mem_roots hf0).mp hu_mem
-    obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr hu_root
-    have hq_dvd : q ∣ f := ⟨X - C u, by rw [hq]; ring⟩
+  rcases n.eq_zero_or_pos with hn0 | hnpos
+  · rw [eq_C_of_natDegree_eq_zero (hfdeg.trans hn0)]
+    exact divFactorialShift_C_splits _ k
+  · obtain ⟨u, hu⟩ := Multiset.card_pos_iff_exists_mem.mp
+      (by rw [Polynomial.splits_iff_card_roots.mp hfs, hfdeg]; exact hnpos)
+    obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr ((mem_roots hf0).mp hu)
     have hq0 : q ≠ 0 := right_ne_zero_of_mul (by simpa [hq] using hf0)
-    have hq_splits : q.Splits :=
-      (isRealRooted_of_dvd hf0 hfs hq0 hq_dvd).2
-    have hqdeg_lt : q.natDegree < n := by
+    have hlt : q.natDegree < n := by
       rw [← hfdeg, hq, natDegree_mul (X_sub_C_ne_zero u) hq0, natDegree_X_sub_C]
       lia
-    have ihq : (divFactorialShift (k + 1) q).Splits :=
-      ih q.natDegree hqdeg_lt (f := q) rfl hq0 hq_splits (k + 1)
     rw [hq]
-    exact divFactorialShift_X_sub_C_mul_splits (k := k) (u := u) (f := q) ihq
+    exact divFactorialShift_X_sub_C_mul_splits (k := k) (u := u) (f := q)
+      (ih _ hlt rfl hq0 (isRealRooted_of_dvd hf0 hfs hq0 ⟨X - C u, by rw [hq]; ring⟩).2 (k + 1))
 
 /-- All-real Garloff--Wagner formula (3), in the local `J^k L` notation. -/
 theorem divFactorialShift_factor_strictInterl_of_splits {k : ℕ} {u : ℝ} {f : ℝ[X]}
@@ -367,24 +356,12 @@ theorem divFactorialShift_weightedExpansion_strictInterl_right
     (hex : ∃ ap ∈ l, 0 < ap.1) :
     StrictInterl (divFactorialShift k g) (divFactorialShift k f) := by
   rw [hg, divFactorialShift_weightedSum]
-  exact
-    StrictInterl.weightedSum_right_of_nonneg
-      (l.map fun ap => (ap.1, divFactorialShift k ap.2)) (divFactorialShift k f)
-      (by
-        intro ap hap
-        rcases List.mem_map.mp hap with ⟨ap₀, hap₀, rfl⟩
-        exact hnonneg ap₀ hap₀)
-      (by
-        intro ap hap
-        rcases List.mem_map.mp hap with ⟨ap₀, hap₀, rfl⟩
-        exact hstrictInterl ap₀ hap₀)
-      (by
-        intro ap hap
-        rcases List.mem_map.mp hap with ⟨ap₀, hap₀, rfl⟩
-        exact hpos ap₀ hap₀)
-      (by
-        rcases hex with ⟨ap, hap, hapos⟩
-        exact ⟨(ap.1, divFactorialShift k ap.2), List.mem_map.mpr ⟨ap, hap, rfl⟩, hapos⟩)
+  refine StrictInterl.weightedSum_right_of_nonneg _ _ ?_ ?_ ?_ ?_
+  · simpa only [List.forall_mem_map] using hnonneg
+  · simpa only [List.forall_mem_map] using hstrictInterl
+  · simpa only [List.forall_mem_map] using hpos
+  · obtain ⟨ap, hap, h⟩ := hex
+    exact ⟨_, List.mem_map_of_mem hap, h⟩
 
 /-- Common-right weighted reduction in the forward Theorem 11(c) orientation.
 If the left input `f` is a nonnegative weighted sum whose `J^k L` images all

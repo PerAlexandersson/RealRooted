@@ -153,29 +153,13 @@ form. -/
 private theorem diagonalForm_mul
     (hrec : SatisfiesFavardRecurrence P α β) (r p q : R[X]) :
     diagonalForm hrec (r * p) q = diagonalForm hrec p (r * q) := by
-  have hpow : ∀ (n : Nat) (p q : R[X]),
-      diagonalForm hrec (X ^ n * p) q =
-        diagonalForm hrec p (X ^ n * q) := by
-    intro n
-    induction n with
-    | zero => intro p q; simp
-    | succ n ih =>
-        intro p q
-        calc
-          diagonalForm hrec (X ^ (n + 1) * p) q =
-              diagonalForm hrec (X * (X ^ n * p)) q := by rw [pow_succ', mul_assoc]
-          _ = diagonalForm hrec (X ^ n * p) (X * q) := diagonalForm_X_mul hrec _ _
-          _ = diagonalForm hrec p (X ^ n * (X * q)) := ih _ _
-          _ = diagonalForm hrec p (X ^ (n + 1) * q) := by rw [pow_succ, mul_assoc]
-  induction r using Polynomial.induction_on' with
-  | add r s hr hs =>
-      simp only [add_mul, map_add, LinearMap.add_apply]
-      rw [hr, hs]
-  | monomial n a =>
-      rw [← Polynomial.C_mul_X_pow_eq_monomial,
-        ← Polynomial.smul_eq_C_mul]
-      rw [smul_mul_assoc, smul_mul_assoc, LinearMap.map_smul₂, map_smul,
-        hpow]
+  induction r using Polynomial.induction_on generalizing p q with
+  | C a => simp [← Polynomial.smul_eq_C_mul]
+  | add r s hr hs => simp only [add_mul, map_add, LinearMap.add_apply, hr, hs]
+  | monomial n a ih =>
+    rw [show C a * X ^ (n + 1) * p = X * (C a * X ^ n * p) by ring, diagonalForm_X_mul, ih]
+    congr 1
+    ring
 
 /-- The normalized functional is the degree-zero row of the diagonal form. -/
 private theorem functional_eq_diagonalForm_zero

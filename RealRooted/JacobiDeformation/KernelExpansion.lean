@@ -434,23 +434,13 @@ private theorem diagonal_monic_term_eq_normalized
       C (kernelWeight m δ (c + d) a / normalizedJacobiNorm c d a *
         (normalizedShiftedJacobi a c d).eval z) *
         normalizedShiftedJacobi a c d := by
-  let p0 := (shiftedJacobiMonic a (c - 1) (d - 1)).eval 0
-  let H := normalizedJacobiNorm c d a
-  have hH : H ≠ 0 := (normalizedJacobiNorm_pos hc hd a).ne'
-  have hp := C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc a
+  have hH := (normalizedJacobiNorm_pos hc hd a).ne'
   have hweight := appellKernelCoefficientMatrix_diagonal_weight δ hc hd a
-  change appellKernelCoefficientMatrix m ((m : ℝ) + c + d - 1 + δ)
-      c d hc hd a a * p0 ^ 2 * H = kernelWeight m δ (c + d) a at hweight
-  rw [← hp]
+  rw [← C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc a]
   simp only [eval_mul, eval_C]
   rw [← mul_assoc, ← C_mul]
-  congr 1
-  rw [Polynomial.C_inj]
-  change appellKernelCoefficientMatrix m ((m : ℝ) + c + d - 1 + δ)
-      c d hc hd a a * (p0 * (normalizedShiftedJacobi a c d).eval z) * p0 =
-    kernelWeight m δ (c + d) a / H * (normalizedShiftedJacobi a c d).eval z
-  rw [div_mul_eq_mul_div]
-  apply (eq_div_iff hH).2
+  congr 2
+  field_simp
   linear_combination (normalizedShiftedJacobi a c d).eval z * hweight
 
 /-- The diagonal spectral expansion of the finite Appell

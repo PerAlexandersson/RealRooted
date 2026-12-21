@@ -336,25 +336,12 @@ theorem differentiableAt_shiftedJacobiMonic_coeff_alpha (n k : ℕ)
     {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) :
     DifferentiableAt ℝ
       (fun a => (shiftedJacobiMonic n a β).coeff k) α := by
-  have hchoose : Ring.choose (n + α + β + n) n ≠ 0 := by
+  have hscale : (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n ≠ 0 := by
+    refine mul_ne_zero (pow_ne_zero n (by norm_num)) ?_
     cases n with
     | zero => simp
-    | succ n =>
-        exact (Polynomial.ring_choose_pos (by
-          push_cast
-          linarith)).ne'
-  have hscale :
-      (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n ≠ 0 :=
-    mul_ne_zero (pow_ne_zero n (by norm_num)) hchoose
-  rw [show (fun a => (shiftedJacobiMonic n a β).coeff k) =
-      fun a =>
-        (((-1 : ℝ) ^ n * Ring.choose (n + a + β + n) n)⁻¹) *
-          (if k ≤ n then
-            (-1 : ℝ) ^ k * Ring.choose (n + a) (n - k) *
-              Ring.choose (n + a + β + k) k
-          else 0) by
-    funext a
-    exact coeff_shiftedJacobiMonic n k a β]
+    | succ n => exact (Polynomial.ring_choose_pos (by push_cast; linarith)).ne'
+  simp_rw [coeff_shiftedJacobiMonic]
   split_ifs
   · fun_prop (disch := assumption)
   · fun_prop

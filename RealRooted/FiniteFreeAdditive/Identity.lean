@@ -69,21 +69,15 @@ private theorem diagonal_applyNegDifferential_term
         Polynomial.X ^ (d - i - j) := by
   rw [applyNegDifferential_C_mul_left, applyNegDifferential_C_mul_right,
     applyNegDifferential_esymm i (d - j), ite_eq_left (by lia : i ≤ d - j)]
-  simp only [Fintype.card_fin]
-  simp only [← MvPolynomial.smul_eq_C_mul, map_smul]
-  rw [map_nsmul, diagonalProjection_esymm]
-  simp only [Polynomial.smul_eq_C_mul, nsmul_eq_mul]
-  rw [show d + i - (d - j) = i + j by lia,
-    show d - j - i = d - i - j by lia,
-    ← Nat.choose_symm (Nat.le_add_right i j)]
-  simp only [Nat.add_sub_cancel_left]
-  rw [show ((i + j).choose j : ℂ[X]) = Polynomial.C ((i + j).choose j : ℂ) by simp]
-  simp only [← mul_assoc, ← Polynomial.C_mul]
+  simp only [Fintype.card_fin, ← MvPolynomial.smul_eq_C_mul, map_smul, map_nsmul,
+    diagonalProjection_esymm]
+  rw [show d + i - (d - j) = i + j by lia, show d - j - i = d - i - j by lia,
+    Nat.choose_symm_add]
+  simp only [Polynomial.smul_eq_C_mul, nsmul_eq_mul, ← Polynomial.C_eq_natCast, ← mul_assoc,
+    ← Polynomial.C_mul]
   congr 2
-  have hsign : (-1 : ℂ) ^ (d - i) * (-1) ^ i = (-1) ^ d := by
-    rw [← pow_add, Nat.sub_add_cancel (by lia : i ≤ d)]
-  linear_combination (a * b * (i + j).choose j * (d.choose (d - i - j) : ℂ) /
-    ((d.choose i : ℂ) * (d.choose j : ℂ))) * hsign
+  rw [show (-1 : ℂ) ^ d = (-1) ^ (d - i) * (-1) ^ i by rw [← pow_add, Nat.sub_add_cancel (by lia)]]
+  ring
 
 private theorem sum_square_eq_triangle
     {A : Type*} [AddCommMonoid A] (d : ℕ) (F : ℕ → ℕ → A) :

@@ -168,31 +168,13 @@ theorem diagonalPermanent_coeff_card {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) :
     (diagonalPermanent A).coeff n = n.factorial := by
   classical
-  unfold diagonalPermanent Matrix.permanent
-  rw [Polynomial.finsetSum_coeff]
-  calc
-    ∑ σ : Equiv.Perm (Fin n),
-        (∏ i, (Polynomial.X + Polynomial.C (A (σ i) i))).coeff n =
-        ∑ _σ : Equiv.Perm (Fin n), (1 : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro σ hσ
-      let P : Polynomial ℝ :=
-        ∏ i, (Polynomial.X + Polynomial.C (A (σ i) i))
-      have hmonic : P.Monic :=
-        Polynomial.monic_prod_of_monic Finset.univ _ fun i hi =>
-          Polynomial.monic_X_add_C _
-      have hdegree : P.natDegree = n := by
-        rw [Polynomial.natDegree_prod_of_monic]
-        · simp
-        · exact fun i hi => Polynomial.monic_X_add_C _
-      change P.coeff n = 1
-      calc
-        P.coeff n = P.coeff P.natDegree := by rw [hdegree]
-        _ = 1 := hmonic.coeff_natDegree
-    _ = n.factorial := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-        Fintype.card_fin]
-      simp
+  have h (σ : Equiv.Perm (Fin n)) :
+      (∏ i, (Polynomial.X + Polynomial.C (A (σ i) i))).coeff n = 1 := by
+    have hm : ∀ i ∈ Finset.univ, (Polynomial.X + Polynomial.C (A (σ i) i)).Monic :=
+      fun i _ => Polynomial.monic_X_add_C _
+    simpa [Polynomial.natDegree_prod_of_monic _ _ hm] using
+      (Polynomial.monic_prod_of_monic _ _ hm).coeff_natDegree
+  simp [diagonalPermanent, Matrix.permanent, h, Fintype.card_perm]
 
 /-- The univariate permanent polynomial `per(X J + A)` is nonzero. -/
 theorem diagonalPermanent_ne_zero {n : ℕ}

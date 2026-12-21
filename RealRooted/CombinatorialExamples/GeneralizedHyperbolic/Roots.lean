@@ -147,33 +147,27 @@ private theorem positiveStep_degree {p q d r s : ℕ} {f : ℝ[X]}
     · simp [htop, coeff_eq_zero_of_natDegree_lt (by lia : f.natDegree < d + 1), hs, hf0]
 
 /-- The differential part is a positive cone sum of three left interleavers. -/
-private lemma differentialStep_interl {p q d s : ℕ} {f : ℝ[X]}
+private theorem differentialStep_interl {p q d s : ℕ} {f : ℝ[X]}
     (hd : f.natDegree = d) (hf : IsPFPolynomial f) (hf0 : 0 < f.coeff 0) :
     Interl (differentialStep p q d s f) f := by
   have hpolar : Interl (polarTheta d f) f := by
-    by_cases hz : d = 0
-    · have hder : f.derivative = 0 := derivative_eq_zero.mpr (hd.trans hz)
-      rw [hz]
-      simp only [polarTheta, Nat.cast_zero, C_0, zero_mul, theta, hder, mul_zero, sub_zero]
-      exact interl_zero_left f
-    · apply (strictInterl_polarTheta_self hf hd.le ?_).toInterl
-      have hc : (reciprocalShift d f).coeff d ≠ 0 := by simpa using hf0.ne'
-      exact (Nat.one_le_iff_ne_zero.mpr hz).trans (le_natDegree_of_ne_zero hc)
+    obtain rfl | hz := Nat.eq_zero_or_pos d
+    · simpa [polarTheta, theta, derivative_eq_zero.mpr hd] using interl_zero_left f
+    · exact (strictInterl_polarTheta_self hf hd.le
+        (hz.trans_le (le_natDegree_of_ne_zero (n := d) (by simpa using hf0.ne')))).toInterl
   have heq : differentialStep p q d s f =
       (C (s : ℝ) * f + C (q : ℝ) * polarTheta d f) + C (p : ℝ) * f.derivative := by
     simp only [differentialStep, polarTheta, theta, map_add, map_mul, map_natCast]
     ring
   rw [heq]
-  have hpolarnn := (polarTheta_preserves_pf hf hd.le).hasNonnegCoeffs
+  have h1 := hasNonnegCoeffs_C_mul (Nat.cast_nonneg s) hf.hasNonnegCoeffs
+  have h2 := hasNonnegCoeffs_C_mul (Nat.cast_nonneg q)
+    (polarTheta_preserves_pf hf hd.le).hasNonnegCoeffs
   exact interl_add_left_of_common_right_of_nonneg
     (interl_add_left_of_common_right_of_nonneg
       (hf.interl_self.C_mul_left_of_nonneg (Nat.cast_nonneg s))
-      (hpolar.C_mul_left_of_nonneg (Nat.cast_nonneg q))
-      (hasNonnegCoeffs_C_mul (Nat.cast_nonneg s) hf.hasNonnegCoeffs)
-      (hasNonnegCoeffs_C_mul (Nat.cast_nonneg q) hpolarnn))
-    (hf.derivative_interl_self.C_mul_left_of_nonneg (Nat.cast_nonneg p))
-    ((hasNonnegCoeffs_C_mul (Nat.cast_nonneg s) hf.hasNonnegCoeffs).add
-      (hasNonnegCoeffs_C_mul (Nat.cast_nonneg q) hpolarnn))
+      (hpolar.C_mul_left_of_nonneg (Nat.cast_nonneg q)) h1 h2)
+    (hf.derivative_interl_self.C_mul_left_of_nonneg (Nat.cast_nonneg p)) (h1.add h2)
     (hasNonnegCoeffs_C_mul (Nat.cast_nonneg p) hf.hasNonnegCoeffs.derivative)
 
 /-- The positive derivative coefficient excludes common roots with the input. -/

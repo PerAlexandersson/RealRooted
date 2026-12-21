@@ -247,31 +247,12 @@ theorem dividedDifference_prod_fin_X_sub_C_nonneg
     (hdom : ∀ i : Fin (n + 1),
       ν ⟨b + (i : ℕ), by lia⟩ ≤ v i) :
     0 ≤ dividedDifference n v (∏ i, (X - C (ν i))) := by
-  let ν' : ℕ → ℝ := fun i => ν (Fin.clamp i (b + n))
-  have hν' : Monotone ν' := hν.comp Fin.clamp_monotone
-  have hdom' : ∀ i : Fin (n + 1), ν' (b + (i : ℕ)) ≤ v i := by
-    intro i
-    have hclamp : Fin.clamp (b + (i : ℕ)) (b + n) =
-        (⟨b + (i : ℕ), by lia⟩ : Fin (b + n + 1)) := by
-      ext
-      simp only [Fin.clamp]
-      rw [Nat.min_eq_left]
-      lia
-    simpa only [ν', hclamp] using hdom i
-  have h := dividedDifference_prod_X_sub_C_nonneg n b ν' v hν' hv hdom'
+  have hc (m : ℕ) (h : m < b + n + 1) : Fin.clamp m (b + n) = ⟨m, h⟩ :=
+    Fin.ext (by simp only [Fin.clamp]; lia)
+  have h := dividedDifference_prod_X_sub_C_nonneg n b (fun i => ν (Fin.clamp i (b + n))) v
+    (hν.comp Fin.clamp_monotone) hv (fun i => by simpa only [hc (b + i) (by lia)] using hdom i)
   rw [Finset.prod_range] at h
-  have hprod :
-      (∏ i : Fin (b + n + 1), (X - C (ν' i))) =
-        ∏ i : Fin (b + n + 1), (X - C (ν i)) := by
-    apply Finset.prod_congr rfl
-    intro i _
-    have hclamp : Fin.clamp (i : ℕ) (b + n) = i := by
-      ext
-      simp only [Fin.clamp]
-      rw [Nat.min_eq_left]
-      exact Nat.le_of_lt_succ i.isLt
-    simp only [ν', hclamp]
-  rwa [hprod] at h
+  simpa only [hc _ (Fin.isLt _), Fin.eta] using h
 
 /-- Equality-indexed wrapper for
 `dividedDifference_prod_fin_X_sub_C_nonneg`, convenient when the root count is
