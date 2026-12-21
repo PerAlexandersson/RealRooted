@@ -117,7 +117,8 @@ private theorem monotoneOn_Icc_of_local_sides {a b : ℝ} {N : ℝ → ℕ}
     have hudist : |u - c| < ε := by
       rw [abs_of_nonneg (sub_nonneg.mpr hcu.le)]
       linarith [hu.trans_le (min_le_right r (c + ε))]
-    have huE : u ∈ E := ⟨⟨hlc.trans hcu.le, hur⟩, hlN.trans ((hnear u huI hudist).2 hcu.le)⟩
+    have huE : u ∈ E :=
+      ⟨⟨hlc.trans hcu.le, hur⟩, hlN.trans ((hnear u huI hudist).2 hcu.le)⟩
     exact hcu.not_ge (le_csSup hEbd huE)
   simpa only [le_antisymm hcr hrc] using hlN
 
@@ -236,8 +237,8 @@ theorem antitoneOn_card_roots_filter_gt_of_signVariations
     have hqt : q.IsRoot t := by
       rw [IsRoot, heval t ht]
       exact (isRoot_of_mem_roots hroot).eq_zero
-    exact hnot (Finset.mem_filter.mpr
-      ⟨Multiset.mem_toFinset.mpr ((mem_roots hq).mpr hqt), ⟨lt_of_le_of_ne ht.1 htne, ht.2⟩⟩)
+    have hmem := Multiset.mem_toFinset.mpr ((mem_roots hq).mpr hqt)
+    exact hnot (Finset.mem_filter.mpr ⟨hmem, ⟨lt_of_le_of_ne ht.1 htne, ht.2⟩⟩)
   have hsum : ∑ t ∈ S, (p t).roots.count x ≤ q.signVariations := by
     calc
       _ ≤ ∑ t ∈ S, q.roots.count t :=
