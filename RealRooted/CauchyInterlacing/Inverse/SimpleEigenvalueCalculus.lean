@@ -249,7 +249,7 @@ private def eigPairDerivLin {m : ℕ} (M₀ : Matrix (Fin m) (Fin m) ℝ)
     · simp only [Prod.smul_fst, Prod.smul_snd, inner_smul_right, RingHom.id_apply, smul_eq_mul]
       ring
 
-private lemma eigPairDerivLin_injective {m : ℕ}
+private theorem eigPairDerivLin_injective {m : ℕ}
     {M₀ : Matrix (Fin m) (Fin m) ℝ} (hM₀ : M₀.IsHermitian)
     (hsimple : StrictMono hM₀.eigenvaluesInc) (i : Fin m)
     {w₀ : EuclideanSpace ℝ (Fin m)} (hw₀_norm : ‖w₀‖ = 1)
@@ -260,28 +260,21 @@ private lemma eigPairDerivLin_injective {m : ℕ}
   let μ₀ := hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i)
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   rintro ⟨dw, dlam⟩ hmem
-  rw [LinearMap.mem_ker, Prod.mk_eq_zero] at hmem
-  obtain ⟨h1, h2⟩ := hmem
+  obtain ⟨h1, h2⟩ := Prod.mk_eq_zero.mp (LinearMap.mem_ker.mp hmem)
   have h1' : M₀.toEuclideanLin dw - μ₀ • dw - dlam • w₀ = 0 := h1
-  have h2' : 2 * ⟪w₀, dw⟫_ℝ = 0 := h2
-  have hinner0 : ⟪w₀, dw⟫_ℝ = 0 := (mul_eq_zero.mp h2').resolve_left two_ne_zero
-  have hw₀_lin : M₀.toEuclideanLin w₀ = μ₀ • w₀ :=
-    (toEuclideanLin_eq_smul_iff M₀ w₀ μ₀).mpr hw₀_eig
-  have hsym : M₀.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM₀
-  have hnorm1 : ⟪w₀, w₀⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hw₀_norm, one_pow]
+  have hinner0 : ⟪w₀, dw⟫_ℝ = 0 :=
+    (mul_eq_zero.mp (show 2 * ⟪w₀, dw⟫_ℝ = 0 from h2)).resolve_left two_ne_zero
   have hdlam0 : dlam = 0 := by
-    have hsub : M₀.toEuclideanLin dw - μ₀ • dw = dlam • w₀ := sub_eq_zero.mp h1'
-    have hcalc := congrArg (fun v ↦ ⟪w₀, v⟫_ℝ) hsub
-    rw [inner_sub_right, ← hsym w₀ dw, hw₀_lin, inner_smul_left, conj_trivial,
-      inner_smul_right, hinner0, inner_smul_right, hnorm1] at hcalc
+    have hcalc := congrArg (fun v ↦ ⟪w₀, v⟫_ℝ) (sub_eq_zero.mp h1')
+    rw [inner_sub_right, ← isSymmetric_toEuclideanLin_iff.mpr hM₀ w₀ dw,
+      (toEuclideanLin_eq_smul_iff M₀ w₀ μ₀).mpr hw₀_eig, inner_smul_left, conj_trivial,
+      inner_smul_right, hinner0, inner_smul_right, real_inner_self_eq_norm_sq, hw₀_norm] at hcalc
     linarith
-  have hdw_eig : M₀ *ᵥ dw.ofLp = μ₀ • dw.ofLp := by
-    apply (toEuclideanLin_eq_smul_iff M₀ dw μ₀).mp
-    rw [hdlam0, zero_smul, sub_zero] at h1'
-    exact sub_eq_zero.mp h1'
-  have hdw0 : dw = 0 := by
-    rw [eq_smul_of_simple_eigenvalue hM₀ hsimple i hw₀_norm hw₀_eig hdw_eig, hinner0, zero_smul]
-  exact Prod.ext hdw0 hdlam0
+  rw [hdlam0, zero_smul, sub_zero] at h1'
+  refine Prod.ext ?_ hdlam0
+  change dw = 0
+  rw [eq_smul_of_simple_eigenvalue hM₀ hsimple i hw₀_norm hw₀_eig
+    ((toEuclideanLin_eq_smul_iff M₀ dw μ₀).mp (sub_eq_zero.mp h1')), hinner0, zero_smul]
 
 private def eigPairDerivEquiv {m : ℕ}
     {M₀ : Matrix (Fin m) (Fin m) ℝ} (hM₀ : M₀.IsHermitian)

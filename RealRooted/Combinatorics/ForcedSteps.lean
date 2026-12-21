@@ -82,31 +82,16 @@ def ecount {n : ℕ} (S : Finset (Fin n)) (i : Fin n) : ℕ := (S.filter (fun j 
 
 theorem ecount_succ {n : ℕ} (S : Finset (Fin n)) (i : Fin n) (h : i.val + 1 < n) :
     ecount S ⟨i.val + 1, h⟩ = ecount S i + if i ∈ S then 1 else 0 := by
+  have key : S.filter (fun j => j < ⟨i.val + 1, h⟩) =
+      S.filter (fun j => j < i) ∪ S.filter (fun j => j = i) := by
+    ext j
+    simp only [mem_filter, mem_union, Fin.lt_def, Fin.ext_iff]
+    lia
+  have hd : Disjoint (S.filter (fun j => j < i)) (S.filter (fun j => j = i)) :=
+    disjoint_filter.mpr fun j _ hj hji => absurd hji hj.ne
   unfold ecount
-  split_ifs with hi
-  · rw [← card_insert_of_notMem (s := S.filter (fun j => j < i)) (a := i) (by simp)]
-    congr 1
-    ext j
-    simp only [mem_filter, mem_insert, Fin.lt_def]
-    constructor
-    · rintro ⟨hj, hj'⟩
-      by_cases hji : j = i
-      · exact Or.inl hji
-      · exact Or.inr ⟨hj, by have := Fin.val_ne_of_ne hji; lia⟩
-    · rintro (rfl | ⟨hj, hj'⟩)
-      · exact ⟨hi, by lia⟩
-      · exact ⟨hj, by lia⟩
-  · rw [add_zero]
-    congr 1
-    ext j
-    simp only [mem_filter, Fin.lt_def]
-    constructor
-    · rintro ⟨hj, hj'⟩
-      refine ⟨hj, ?_⟩
-      by_contra hc
-      have : j = i := Fin.ext (by lia)
-      exact hi (this ▸ hj)
-    · rintro ⟨hj, hj'⟩; exact ⟨hj, by lia⟩
+  rw [key, card_union_of_disjoint hd, filter_eq' S i]
+  split_ifs <;> simp
 
 theorem ecount_le {n : ℕ} (S : Finset (Fin n)) (i : Fin n) : ecount S i ≤ i.val := by
   unfold ecount

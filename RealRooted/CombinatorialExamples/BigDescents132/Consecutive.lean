@@ -120,26 +120,9 @@ theorem dmain_eq_op_Mmain (n : ℕ) (σ : ℝ) :
   have hR : fR σ ≠ 0 := (fR_pos σ).ne'
   have hsin : Real.sin (fth σ) ≠ 0 := (sin_fth_pos σ).ne'
   have ha : alphaCoeff n ≠ 0 := (alphaCoeff_pos n).ne'
-  have hpow : fR σ * (fR σ)⁻¹ ^ (n + 1) = (fR σ)⁻¹ ^ n := by
-    rw [pow_succ', ← mul_assoc, mul_inv_cancel₀ hR, one_mul]
-  have hcos : Real.cos (((n + 1 : ℕ) : ℝ) * fth σ + fpsi σ) =
-      Real.cos ((n : ℝ) * fth σ + fpsi σ) * Real.cos (fth σ) -
-      Real.sin ((n : ℝ) * fth σ + fpsi σ) * Real.sin (fth σ) := by
-    have hadd : ((n + 1 : ℕ) : ℝ) * fth σ + fpsi σ =
-        ((n : ℝ) * fth σ + fpsi σ) + fth σ := by push_cast; ring
-    rw [hadd, Real.cos_add]
-  rw [hcos]
-  have h1 : fR σ * (2 * alphaCoeff (n + 1) * (fR σ)⁻¹ ^ (n + 1) * ‖fg σ (fzc σ)‖ *
-        (Real.cos ((n : ℝ) * fth σ + fpsi σ) * Real.cos (fth σ) -
-         Real.sin ((n : ℝ) * fth σ + fpsi σ) * Real.sin (fth σ))) =
-      2 * alphaCoeff (n + 1) * (fR σ)⁻¹ ^ n * ‖fg σ (fzc σ)‖ *
-        (Real.cos ((n : ℝ) * fth σ + fpsi σ) * Real.cos (fth σ) -
-         Real.sin ((n : ℝ) * fth σ + fpsi σ) * Real.sin (fth σ)) := by
-    linear_combination (2 * alphaCoeff (n + 1) * ‖fg σ (fzc σ)‖ *
-      (Real.cos ((n : ℝ) * fth σ + fpsi σ) * Real.cos (fth σ) -
-       Real.sin ((n : ℝ) * fth σ + fpsi σ) * Real.sin (fth σ))) * hpow
-  rw [h1]
-  field_simp [ha, hsin]
+  rw [show ((n + 1 : ℕ) : ℝ) * fth σ + fpsi σ = ((n : ℝ) * fth σ + fpsi σ) + fth σ by
+    push_cast; ring, Real.cos_add, pow_succ]
+  field_simp
   ring
 
 /-- Complex kernel `K_D(n, σ, x) = (e^{-iθ}/(1+x) - ((2n-1)/(2n+2)) cos θ) / sin θ`. -/
@@ -454,57 +437,21 @@ private theorem dreal_eq_tan_integral (n : ℕ) (σ : ℝ) :
       ∫ φ in (0 : ℝ)..(Real.arctan (Real.sqrt (fym σ))),
         ((fR σ / fr1 σ) * Real.cos φ ^ 2 - (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ)) *
           freal n σ φ := by
+  have hF (φ : ℝ) : ((fR σ / fr1 σ) * Real.cos φ ^ 2 -
+      (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ)) * freal n σ φ =
+      (fR σ / fr1 σ) * freal (n + 1) σ φ -
+        (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * freal n σ φ := by
+    unfold freal
+    rw [show 2 * (n + 1) = 2 * n + 2 by lia, pow_add]
+    ring
   unfold dreal
   rw [ireal_eq_tan_sub (n + 1) σ, ireal_eq_tan_sub n σ]
-  set φm : ℝ := Real.arctan (Real.sqrt (fym σ))
-  have hi1 : IntervalIntegrable (fun φ => (fR σ / fr1 σ) * Real.cos φ ^ 2 * freal n σ φ) volume 0 φm
-    :=
-    ((continuousOn_const.mul (Real.continuous_cos.pow 2).continuousOn).mul (Freal_continuousOn n
-      σ)).intervalIntegrable
-  have hi2 : IntervalIntegrable (fun φ => (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) *
-    freal n σ φ)
-      volume 0 φm :=
-    (continuousOn_const.mul (Freal_continuousOn n σ)).intervalIntegrable
-  have hFsucc : ∀ φ : ℝ, freal (n + 1) σ φ = Real.cos φ ^ 2 * freal n σ φ := fun φ => by
-    unfold freal
-    rw [show 2 * (n + 1) = 2 * n + 2 by lia, pow_add]; ring
-  have hsplit : (∫ φ in (0 : ℝ)..φm,
-        ((fR σ / fr1 σ) * Real.cos φ ^ 2 - (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ)) *
-          freal n σ φ) =
-      (fR σ / fr1 σ) * (∫ φ in (0 : ℝ)..φm, freal (n + 1) σ φ) -
-        (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * (∫ φ in (0 : ℝ)..φm, freal n σ φ)
-          := by
-    have hcongr : ∫ φ in (0 : ℝ)..φm,
-        ((fR σ / fr1 σ) * Real.cos φ ^ 2 - (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ)) *
-          freal n σ φ =
-        ∫ φ in (0 : ℝ)..φm,
-          ((fR σ / fr1 σ) * Real.cos φ ^ 2 * freal n σ φ -
-           (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * freal n σ φ) :=
-      intervalIntegral.integral_congr fun φ _ => by ring
-    rw [hcongr, intervalIntegral.integral_sub hi1 hi2]
-    have h1 : ∫ φ in (0 : ℝ)..φm, (fR σ / fr1 σ) * Real.cos φ ^ 2 * freal n σ φ =
-        (fR σ / fr1 σ) * ∫ φ in (0 : ℝ)..φm, freal (n + 1) σ φ := by
-      rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun φ _ => ?_
-      rw [hFsucc]; ring
-    have h2 : ∫ φ in (0 : ℝ)..φm, (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * freal n σ
-      φ =
-        (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * ∫ φ in (0 : ℝ)..φm, freal n σ φ :=
-          by
-      rw [intervalIntegral.integral_const_mul]
-    rw [h1, h2]
-  have hL : (fR σ * (fs σ / (2 * Real.pi * fu σ) * (fr1 σ)⁻¹ ^ (n + 1) * ∫ φ in (0 : ℝ)..φm, freal
-    (n + 1) σ φ) -
-      alphaCoeff (n + 1) / alphaCoeff n * Real.cos (fth σ) *
-        (fs σ / (2 * Real.pi * fu σ) * (fr1 σ)⁻¹ ^ n * ∫ φ in (0 : ℝ)..φm, freal n σ φ)) / Real.sin
-          (fth σ) =
-      (fs σ / (2 * Real.pi * fu σ * Real.sin (fth σ))) * (fr1 σ)⁻¹ ^ n *
-        ((fR σ / fr1 σ) * (∫ φ in (0 : ℝ)..φm, freal (n + 1) σ φ) -
-          (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * (∫ φ in (0 : ℝ)..φm, freal n σ
-            φ)) := by
-    rw [pow_succ]
-    field_simp [(fr1_pos σ).ne', Real.pi_pos.ne', (fu_pos σ).ne', (sin_fth_pos σ).ne']
-  rw [hsplit]; exact hL
+  rw [intervalIntegral.integral_congr fun φ _ ↦ hF φ, intervalIntegral.integral_sub
+      ((Freal_continuousOn (n + 1) σ).intervalIntegrable.const_mul _)
+      ((Freal_continuousOn n σ).intervalIntegrable.const_mul _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, pow_succ]
+  unfold freal
+  field_simp [(fr1_pos σ).ne', Real.pi_pos.ne', (fu_pos σ).ne', (sin_fth_pos σ).ne']
 
 /-- Cancellation-preserving real-cut bound for `dop` (`σ < 0` primary; valid for all `σ : ℝ`, `n ≥
 2`). -/
@@ -866,35 +813,14 @@ theorem eB_nonneg {n : ℕ} (hn : 2 ≤ n) (σ : ℝ) : 0 ≤ eB n σ := by
   linarith
 
 theorem eD_nonneg {n : ℕ} (hn : 2 ≤ n) (σ : ℝ) : 0 ≤ eD n σ := by
+  have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have h1 : 0 ≤ 2 * (n : ℝ) - 1 := by linarith
+  have := fA_nonneg σ; have := fQ_nonneg σ; have := fKA_nonneg σ; have := fKB_nonneg σ
+  have := Jd_nonneg hn σ 1 2; have := Jd_nonneg hn σ 2 2; have := Jd_nonneg hn σ 2 4
+  have := Jd_nonneg hn σ 3 4; have := Jd_nonneg hn σ 4 4
+  have := fR_pos σ; have := fr1_pos σ; have := sin_fth_pos σ; have := fM0_nonneg σ
   unfold eD
-  have hA := fA_nonneg σ; have hQ := fQ_nonneg σ
-  have h1 : 0 ≤ (1 / 2 : ℝ) * (fA σ * jd n σ 1 2 + fQ σ * jd n σ 2 2 +
-      (fA σ) ^ 2 * jd n σ 2 4 + 2 * fA σ * fQ σ * jd n σ 3 4 + (fQ σ) ^ 2 * jd n σ 4 4) := by
-    have := Jd_nonneg hn σ 1 2; have := Jd_nonneg hn σ 2 2; have := Jd_nonneg hn σ 2 4
-    have := Jd_nonneg hn σ 3 4; have := Jd_nonneg hn σ 4 4; positivity
-  have h2 : 0 ≤ if σ < 0 then
-      (|((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos (fth σ)) / Real.sin (fth
-        σ)|) *
-        ((fR σ / fr1 σ) ^ n * ((2 * (n : ℝ) - 1) * fKA σ + fKB σ)) +
-      ((fR σ / fr1 σ) ^ (n + 1) / Real.sin (fth σ)) * (fKA σ + (3 / (2 * ((n : ℝ) + 2))) * fKB σ)
-    else
-      (max ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - min 0 (Real.cos (fth σ)))
-          |Real.cos (fth σ)| / Real.sin (fth σ)) * ((fR σ / fr1 σ) ^ n * (fM0 σ / 2)) := by
-    split_ifs
-    · have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-      have ha : 0 ≤ (fR σ / fr1 σ) ^ n * ((2 * (n : ℝ) - 1) * fKA σ + fKB σ) :=
-        mul_nonneg (pow_nonneg (div_nonneg (fR_pos σ).le (fr1_pos σ).le) n)
-          (add_nonneg (mul_nonneg (by linarith) (fKA_nonneg σ)) (fKB_nonneg σ))
-      have hb : 0 ≤ ((fR σ / fr1 σ) ^ (n + 1) / Real.sin (fth σ)) *
-          (fKA σ + (3 / (2 * ((n : ℝ) + 2))) * fKB σ) :=
-        mul_nonneg (div_nonneg (pow_nonneg (div_nonneg (fR_pos σ).le (fr1_pos σ).le) _) (sin_fth_pos
-          σ).le)
-          (add_nonneg (fKA_nonneg σ) (mul_nonneg (by positivity) (fKB_nonneg σ)))
-      exact add_nonneg (mul_nonneg (abs_nonneg _) ha) hb
-    · exact mul_nonneg (div_nonneg (le_trans (abs_nonneg _) (le_max_right _ _)) (sin_fth_pos σ).le)
-        (mul_nonneg (pow_nonneg (div_nonneg (fR_pos σ).le (fr1_pos σ).le) n) (div_nonneg (fM0_nonneg
-          σ) (by norm_num)))
-  linarith
+  split_ifs <;> positivity
 
 /-- The `(2 - 1/N1)` denominator bound shared by the cancellation estimates. -/
 private theorem c_cancel_L_bound_den {n N1 : ℕ} {S x : ℝ} (hN1 : 1 ≤ N1) (hn : N1 ≤ n)
@@ -1083,6 +1009,55 @@ theorem eD_le_antitone_L {n N1 : ℕ}
     · gcongr; linarith
   linarith
 
+/-- Shared estimate of the five `jd` terms in the constant-box `eD` envelopes. -/
+private theorem jd_sum_le_cbox {n N1 : ℕ} {σ A_c Q_c cot_ub c0 J12 J23 J24 J33 J34 J44 J55 : ℝ}
+    (hN1 : 2 ≤ N1) (hn : N1 ≤ n) (hA : fA σ ≤ A_c) (hQ : fQ σ ≤ Q_c)
+    (hcot : |Real.cos (fth σ) / Real.sin (fth σ)| ≤ cot_ub)
+    (hAc : 0 ≤ A_c) (hQc : 0 ≤ Q_c) (hcot_nn : 0 ≤ cot_ub)
+    (hJ12 : jbeta n 1 2 ≤ J12) (hJ23 : jbeta n 2 3 ≤ J23)
+    (hJ24 : jbeta n 2 4 ≤ J24) (hJ33 : jbeta n 3 3 ≤ J33) (hJ34 : jbeta n 3 4 ≤ J34)
+    (hJ44 : jbeta n 4 4 ≤ J44) (hJ55 : jbeta n 5 5 ≤ J55)
+    (hc0 : (2 * ((N1 : ℝ) + 1)) / (2 * (N1 : ℝ) - 1) + 3 * cot_ub / (2 * (N1 : ℝ) - 1) = c0) :
+    (1 / 2 : ℝ) * (fA σ * jd n σ 1 2 + fQ σ * jd n σ 2 2 + (fA σ) ^ 2 * jd n σ 2 4 +
+        2 * fA σ * fQ σ * jd n σ 3 4 + (fQ σ) ^ 2 * jd n σ 4 4) ≤
+      (1 / 2 : ℝ) * (A_c * (c0 * J12 + cot_ub * J23) + Q_c * (c0 * J23 + cot_ub * J33) +
+        A_c ^ 2 * (c0 * J24 + cot_ub * J34) + 2 * A_c * Q_c * (c0 * J34 + cot_ub * J44) +
+        Q_c ^ 2 * (c0 * J44 + cot_ub * J55)) := by
+  have hnR : (N1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hN1_ge2 : (2 : ℝ) ≤ (N1 : ℝ) := by exact_mod_cast hN1
+  have hc0_le : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) +
+      3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) - 1) ≤ c0 := by
+    rw [← hc0]
+    have h1 : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) ≤
+        (2 * ((N1 : ℝ) + 1)) / (2 * (N1 : ℝ) - 1) := by
+      rw [div_le_div_iff₀ (by linarith) (by linarith)]
+      nlinarith only [hnR]
+    have h2 : 3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) - 1) ≤
+        3 * cot_ub / (2 * (N1 : ℝ) - 1) :=
+      div_le_div₀ (by linarith) (by linarith) (by linarith) (by linarith)
+    linarith
+  have hc0_nn : 0 ≤ c0 := by
+    rw [← hc0]
+    have : 0 < 2 * (N1 : ℝ) - 1 := by linarith
+    positivity
+  have hJd_bd : ∀ {k p : ℕ} {J1 J2 : ℝ}, jbeta n k (p + 1) ≤ J1 → jbeta n (k + 1) (p + 1) ≤ J2 →
+      jd n σ k p ≤ c0 * J1 + cot_ub * J2 := fun h1 h2 => by
+    unfold jd
+    exact add_le_add (mul_le_mul hc0_le h1 (jbeta_pos _ _ _).le hc0_nn)
+      (mul_le_mul hcot h2 (jbeta_pos _ _ _).le hcot_nn)
+  have := fA_nonneg σ; have := fQ_nonneg σ
+  have := Jd_nonneg (by lia : 2 ≤ n) σ 1 2; have := Jd_nonneg (by lia : 2 ≤ n) σ 2 2
+  have := Jd_nonneg (by lia : 2 ≤ n) σ 2 4; have := Jd_nonneg (by lia : 2 ≤ n) σ 3 4
+  have := Jd_nonneg (by lia : 2 ≤ n) σ 4 4
+  have := hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 2 ≤ 3)) hJ12) hJ23
+  have := hJd_bd hJ23 hJ33
+  have := hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ24)
+    (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ34)
+  have := hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ34)
+    (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ44)
+  have := hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ44) hJ55
+  gcongr
+
 /-- Reusable constant-box `eD` envelope (`σ < 0`, `M1..M2`, `n ≥ N1`). -/
 theorem eD_le_cbox_neg {n N1 : ℕ}
     {σ A_c Q_c KA_c KB_c R_lo R_ub S_lb cot_ub c_lo c_hi J12 J23 J24 J33 J34 J44 J55 eRb eRpow : ℝ}
@@ -1109,6 +1084,8 @@ theorem eD_le_cbox_neg {n N1 : ℕ}
       c_can * eRb + (eRpow * R_ub / S_lb) * (KA_c + (3 / (2 * ((N1 : ℝ) + 2))) * KB_c) := by
   intro anr c0 c_can
   unfold eD; simp only [hσ, ↓reduceIte]
+  have hs := jd_sum_le_cbox hN1 hn hA hQ hcot hAc hQc hcot_nn hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55
+    rfl
   have hnR : (N1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hN1_ge2 : (2 : ℝ) ≤ (N1 : ℝ) := by exact_mod_cast hN1
   have hsin : 0 < Real.sin (fth σ) := sin_fth_pos σ
@@ -1116,76 +1093,27 @@ theorem eD_le_cbox_neg {n N1 : ℕ}
     dsimp only [anr]; rw [div_le_div_iff₀ (by linarith) (by linarith)]; nlinarith only [hnR]
   have hanr_ge1 : 1 ≤ (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) := by
     rw [one_le_div (by linarith)]; linarith
-  have hc0_le : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) +
-      3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) - 1) ≤ c0 := by
-    dsimp only [c0]
-    have hb : 3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) - 1) ≤
-        3 * cot_ub / (2 * (N1 : ℝ) - 1) :=
-      div_le_div₀ (by linarith) (by linarith) (by linarith) (by linarith)
-    linarith
-  have hc0_nn : 0 ≤ c0 := le_trans (add_nonneg (by linarith) (div_nonneg (mul_nonneg (by norm_num)
-    (abs_nonneg _)) (by linarith))) hc0_le
-  have hJd_bd : ∀ {k p : ℕ} {J1 J2 : ℝ}, jbeta n k (p + 1) ≤ J1 → jbeta n (k + 1) (p + 1) ≤ J2 →
-      jd n σ k p ≤ c0 * J1 + cot_ub * J2 := fun h1 h2 => by
-    unfold jd
-    exact add_le_add (mul_le_mul hc0_le h1 (jbeta_pos _ _ _).le hc0_nn)
-      (mul_le_mul hcot h2 (jbeta_pos _ _ _).le hcot_nn)
-  have h1 := mul_le_mul hA (hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 2 ≤ 3)) hJ12) hJ23)
-    (Jd_nonneg (by lia) σ 1 2) hAc
-  have h2 := mul_le_mul hQ (hJd_bd hJ23 hJ33) (Jd_nonneg (by lia) σ 2 2) hQc
-  have h3 := mul_le_mul (show (fA σ) ^ 2 ≤ A_c ^ 2 by nlinarith only [hA, fA_nonneg σ, hAc])
-    (hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ24)
-      (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ34))
-    (Jd_nonneg (by lia) σ 2 4) (sq_nonneg _)
-  have h4 := mul_le_mul (mul_le_mul (by linarith : 2 * fA σ ≤ 2 * A_c) hQ (fQ_nonneg σ) (by
-    linarith))
-    (hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ34)
-      (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ44))
-    (Jd_nonneg (by lia) σ 3 4) (by positivity)
-  have h5 := mul_le_mul (show (fQ σ) ^ 2 ≤ Q_c ^ 2 by nlinarith only [hQ, fQ_nonneg σ, hQc])
-    (hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ44) hJ55)
-    (Jd_nonneg (by lia) σ 4 4) (sq_nonneg _)
   have hrr_nn : 0 ≤ fR σ / fr1 σ := div_nonneg (fR_pos σ).le (fr1_pos σ).le
   have hccan_le : |((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos (fth σ)) /
       Real.sin (fth σ)| ≤ c_can := by
     rw [abs_div, abs_of_pos hsin]
-    have hnum : |(2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos (fth σ)| ≤
-        max |anr * R_ub - c_lo| |R_lo - c_hi| := by
-      have hub : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos (fth σ) ≤ anr *
-        R_ub - c_lo := by
-        have hm := mul_le_mul hanr_le hRub hrr_nn (by linarith)
-        linarith
-      have hlb : R_lo - c_hi ≤ (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos
-        (fth σ) := by
-        have hm : fR σ / fr1 σ ≤ (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) :=
-          le_mul_of_one_le_left hrr_nn hanr_ge1
-        linarith
-      rw [abs_le]
-      exact ⟨le_trans (neg_le_neg (le_max_right _ _)) (le_trans (neg_abs_le _) hlb),
-             le_trans hub (le_trans (le_abs_self _) (le_max_left _ _))⟩
-    exact div_le_div₀ (le_trans (abs_nonneg _) (le_max_left _ _)) hnum hSlb_pos hSlb
+    have hub := mul_le_mul hanr_le hRub hrr_nn (by linarith)
+    have hlb := mul_le_mul_of_nonneg_right hanr_ge1 hrr_nn
+    exact div_le_div₀ (le_trans (abs_nonneg _) (le_max_left _ _))
+      ((abs_le_max_abs_abs (by linarith) (by linarith)).trans_eq (max_comm _ _)) hSlb_pos hSlb
   have hrb_nn : 0 ≤ (fR σ / fr1 σ) ^ n * ((2 * (n : ℝ) - 1) * fKA σ + fKB σ) :=
     mul_nonneg (pow_nonneg hrr_nn n) (add_nonneg (mul_nonneg (by linarith) (fKA_nonneg σ))
       (fKB_nonneg σ))
-  have hr1 := mul_le_mul hccan_le heRb hrb_nn (div_nonneg (le_trans (abs_nonneg _) (le_max_left _
-    _)) hSlb_pos.le)
+  have hr1 := mul_le_mul hccan_le heRb hrb_nn ((abs_nonneg _).trans hccan_le)
+  have hRub0 : 0 ≤ R_ub := hrr_nn.trans hRub
+  have heRpow0 : 0 ≤ eRpow := (pow_nonneg hrr_nn n).trans heRpow
+  have hp1 : (fR σ / fr1 σ) ^ (n + 1) ≤ eRpow * R_ub := by
+    rw [pow_succ]; exact mul_le_mul heRpow hRub hrr_nn heRpow0
+  have := fKA_nonneg σ; have := fKB_nonneg σ
   have hr2 : ((fR σ / fr1 σ) ^ (n + 1) / Real.sin (fth σ)) * (fKA σ + (3 / (2 * ((n : ℝ) + 2))) *
     fKB σ) ≤
       (eRpow * R_ub / S_lb) * (KA_c + (3 / (2 * ((N1 : ℝ) + 2))) * KB_c) := by
-    have hp1 : (fR σ / fr1 σ) ^ (n + 1) ≤ eRpow * R_ub := by
-      rw [pow_succ]; exact mul_le_mul heRpow hRub hrr_nn (le_trans (pow_nonneg hrr_nn n) heRpow)
-    have hdiv := div_le_div₀ (mul_nonneg (le_trans (pow_nonneg hrr_nn n) heRpow) (le_trans hrr_nn
-      hRub)) hp1 hSlb_pos hSlb
-    have hfac : fKA σ + (3 / (2 * ((n : ℝ) + 2))) * fKB σ ≤ KA_c + (3 / (2 * ((N1 : ℝ) + 2))) * KB_c
-      := by
-      have hf1 : 3 / (2 * ((n : ℝ) + 2)) ≤ 3 / (2 * ((N1 : ℝ) + 2)) :=
-        div_le_div_of_nonneg_left (by norm_num) (by linarith) (by linarith)
-      have := mul_le_mul hf1 hKB (fKB_nonneg σ) (by positivity)
-      linarith
-    exact mul_le_mul hdiv hfac (add_nonneg (fKA_nonneg σ) (mul_nonneg (by positivity) (fKB_nonneg
-      σ)))
-      (div_nonneg (mul_nonneg (le_trans (pow_nonneg hrr_nn n) heRpow) (le_trans hrr_nn hRub))
-        hSlb_pos.le)
+    gcongr
   linarith
 
 /-- Reusable constant-box `eD` envelope (`σ ≥ 0`, `M3..M4` & `Regime R`, `n ≥ N1`). -/
@@ -1212,49 +1140,12 @@ theorem eD_le_cbox_pos {n N1 : ℕ}
       (c_can / S_lb) * eRb := by
   intro anr c0
   unfold eD; simp only [show ¬(σ < 0) by linarith, ↓reduceIte]
-  have hnR : (N1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hN1_ge2 : (2 : ℝ) ≤ (N1 : ℝ) := by exact_mod_cast hN1
-  have hsin : 0 < Real.sin (fth σ) := sin_fth_pos σ
-  have hanr_le : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) ≤ anr := by
-    dsimp only [anr]; rw [div_le_div_iff₀ (by linarith) (by linarith)]; nlinarith only [hnR]
-  have hc0_le : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) +
-      3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) - 1) ≤ c0 := by
-    dsimp only [c0]
-    have hb : 3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) - 1) ≤
-        3 * cot_ub / (2 * (N1 : ℝ) - 1) :=
-      div_le_div₀ (by linarith) (by linarith) (by linarith) (by linarith)
-    linarith
-  have hc0_nn : 0 ≤ c0 := le_trans (add_nonneg (div_nonneg (by linarith) (by linarith))
-    (div_nonneg (mul_nonneg (by norm_num) (abs_nonneg _)) (by linarith))) hc0_le
-  have hJd_bd : ∀ {k p : ℕ} {J1 J2 : ℝ}, jbeta n k (p + 1) ≤ J1 → jbeta n (k + 1) (p + 1) ≤ J2 →
-      jd n σ k p ≤ c0 * J1 + cot_ub * J2 := fun h1 h2 => by
-    unfold jd
-    exact add_le_add (mul_le_mul hc0_le h1 (jbeta_pos _ _ _).le hc0_nn)
-      (mul_le_mul hcot h2 (jbeta_pos _ _ _).le hcot_nn)
-  have h1 := mul_le_mul hA (hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 2 ≤ 3)) hJ12) hJ23)
-    (Jd_nonneg (by lia) σ 1 2) hAc
-  have h2 := mul_le_mul hQ (hJd_bd hJ23 hJ33) (Jd_nonneg (by lia) σ 2 2) hQc
-  have h3 := mul_le_mul (show (fA σ) ^ 2 ≤ A_c ^ 2 by nlinarith only [hA, fA_nonneg σ, hAc])
-    (hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ24)
-      (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ34))
-    (Jd_nonneg (by lia) σ 2 4) (sq_nonneg _)
-  have h4 := mul_le_mul (mul_le_mul (by linarith : 2 * fA σ ≤ 2 * A_c) hQ (fQ_nonneg σ) (by
-    linarith))
-    (hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ34)
-      (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ44))
-    (Jd_nonneg (by lia) σ 3 4) (by positivity)
-  have h5 := mul_le_mul (show (fQ σ) ^ 2 ≤ Q_c ^ 2 by nlinarith only [hQ, fQ_nonneg σ, hQc])
-    (hJd_bd (le_trans (jbeta_anti_p (by lia) (by lia : 4 ≤ 5)) hJ44) hJ55)
-    (Jd_nonneg (by lia) σ 4 4) (sq_nonneg _)
-  have hccan_nn : 0 ≤ c_can := le_trans (le_trans (abs_nonneg _) (le_max_right _ _)) hccan
-  have hdiv : max ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - min 0 (Real.cos (fth
-    σ)))
-      |Real.cos (fth σ)| / Real.sin (fth σ) ≤ c_can / S_lb :=
-    div_le_div₀ hccan_nn hccan hSlb_pos hSlb
-  have hrb_nn : 0 ≤ (fR σ / fr1 σ) ^ n * (fM0 σ / 2) :=
-    mul_nonneg (pow_nonneg (div_nonneg (fR_pos σ).le (fr1_pos σ).le) n) (div_nonneg (fM0_nonneg σ)
-      (by norm_num))
-  have hr := mul_le_mul hdiv heRb hrb_nn (div_nonneg hccan_nn hSlb_pos.le)
+  have hs := jd_sum_le_cbox hN1 hn hA hQ hcot hAc hQc hcot_nn hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55
+    rfl
+  have hccan_nn : 0 ≤ c_can := ((abs_nonneg _).trans (le_max_right _ _)).trans hccan
+  have hr := mul_le_mul (div_le_div₀ hccan_nn hccan hSlb_pos hSlb) heRb
+    (mul_nonneg (pow_nonneg (div_nonneg (fR_pos σ).le (fr1_pos σ).le) n)
+      (div_nonneg (fM0_nonneg σ) (by norm_num))) (div_nonneg hccan_nn hSlb_pos.le)
   linarith
 
 /-! ### 4. Two-Range One-Shot Closure (`eB² + eD² < 1`) & Main Theorem 1B (`n ≥ 60`) -/
@@ -1449,10 +1340,8 @@ private theorem eB_sq_add_eD_sq_lt_one_regimeR {n : ℕ} (hn : 60 ≤ n) {σ : �
   have hexpR := exp_interlacing_caps.2.2.2.2.1
   rcases regimeR_bounds hσ2 with ⟨hA, hQ, hM0, hgap, hsl, hcot, hcos⟩
   have hd : 3 * (deg132 n : ℝ) ≤ 2 * (n : ℝ) - 2 := by
-    have hnat : 3 * deg132 n ≤ 2 * n - 2 := by unfold deg132; lia
-    have hcast : ((3 * deg132 n : ℕ) : ℝ) ≤ ((2 * n - 2 : ℕ) : ℝ) := by exact_mod_cast hnat
-    have hsub : ((2 * n - 2 : ℕ) : ℝ) = 2 * (n : ℝ) - 2 := by
-      rw [Nat.cast_sub (by lia)]; push_cast; rfl
+    have hnat : 3 * deg132 n + 2 ≤ 2 * n := by unfold deg132; lia
+    have hcast : ((3 * deg132 n + 2 : ℕ) : ℝ) ≤ ((2 * n : ℕ) : ℝ) := by exact_mod_cast hnat
     push_cast at hcast; linarith
   have hdel_lo : (3 / 10 : ℝ) * Real.pi < (n : ℝ) * (2 * Real.pi / 3 - fth σ) := by
     have hpsi := fpsi_gt_neg_two_pi_div_three hσ2
@@ -1497,42 +1386,23 @@ private theorem eB_sq_add_eD_sq_lt_one_regimeR {n : ℕ} (hn : 60 ≤ n) {σ : �
     exact le_trans (le_trans h1 h2) (le_trans (Real.exp_le_exp.mpr h3) hexpR)
   have hrb : (fR σ / fr1 σ) ^ n * (fM0 σ / 2) ≤ (31 / 100 : ℝ) * (58 / 100) :=
     mul_le_mul hrr_pow hM0 (div_nonneg (fM0_nonneg σ) (by norm_num)) (by norm_num)
-  have heb : eB n σ ≤ 25 / 100 := by
-    unfold eB; simp only [show ¬(σ < 0) by linarith, ↓reduceIte]
-    have h1 := mul_le_mul hA hJ12 (jbeta_pos _ _ _).le (by norm_num : (0 : ℝ) ≤ 315 / 100)
-    have h2 := mul_le_mul hQ hJ22 (jbeta_pos _ _ _).le (by norm_num : (0 : ℝ) ≤ 920 / 100)
-    have h3 := mul_le_mul (show (fA σ) ^ 2 ≤ (315 / 100 : ℝ) ^ 2 by
-        nlinarith only [hA, fA_nonneg σ])
-      hJ24 (jbeta_pos _ _ _).le (by norm_num)
-    have h4 := mul_le_mul (mul_le_mul (by linarith : 2 * fA σ ≤ 2 * (315 / 100 : ℝ)) hQ (fQ_nonneg
-      σ) (by norm_num))
-      hJ34 (jbeta_pos _ _ _).le (by norm_num)
-    have h5 := mul_le_mul (show (fQ σ) ^ 2 ≤ (920 / 100 : ℝ) ^ 2 by
-        nlinarith only [hQ, fQ_nonneg σ])
-      hJ44 (jbeta_pos _ _ _).le (by norm_num)
-    norm_num at h1 h2 h3 h4 h5 hrb ⊢; linarith
-  have hccan : max ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - min 0 (Real.cos (fth
-    σ)))
-      |Real.cos (fth σ)| ≤ 122 / 119 + 1 / 2 := by
-    have hnR : (60 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have hanr : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) ≤ 122 / 119 := by
-      rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
-    have hrr1 : fR σ / fr1 σ ≤ 1 := (div_le_one (fr1_pos σ)).mpr (fR_lt_fr1 σ).le
-    apply max_le
-    · have hm := mul_le_mul hanr hrr1 hrr_pos.le (by norm_num)
-      have hmin : -(1 / 2 : ℝ) ≤ min 0 (Real.cos (fth σ)) := le_min (by norm_num) (abs_le.mp hcos).1
-      linarith
-    · norm_num at hcos ⊢; linarith
-  have hed : eD n σ ≤ 40 / 100 := by
-    have h := eD_le_cbox_pos (N1 := 60) (by lia) hn (by linarith) hA hQ hsl (by norm_num) hcot hccan
-      (by norm_num) (by norm_num) (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55 hrb
-    norm_num at h ⊢; linarith
-  exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb hed (by norm_num)
+  have hrr1 : fR σ / fr1 σ ≤ 1 := (div_le_one (fr1_pos σ)).mpr (fR_lt_fr1 σ).le
+  have heb := eB_le_cbox (by lia : 1 ≤ n) hA hQ le_rfl (by norm_num) (by norm_num) hJ12 hJ22
+    hJ24 hJ34 hJ44 le_rfl
+  have hed := eD_le_cbox_pos (N1 := 60) (by lia) hn (by linarith) hA hQ hsl (by norm_num) hcot
+    (eB_sq_add_eD_sq_lt_one_cboxes_ccan hn hrr1 (abs_le.mp hcos).1 (abs_le.mp hcos).2)
+    (by norm_num) (by norm_num) (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55 hrb
+  simp only [show ¬(σ < 0) by linarith, ↓reduceIte] at heb
+  norm_num at heb hed hrb
+  exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ)
+    (by linarith : eB n σ ≤ 25 / 100) (by linarith : eD n σ ≤ 40 / 100) (by norm_num)
 
 /-- Regime ML & Regime Lb closure `(eB n σ)² + (eD n σ)² < 1` for ALL `n ≥ 60` via `C_KP`. -/
 private theorem eB_sq_add_eD_sq_lt_one_ML_Lb {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
     (hcase : (-3 ≤ σ ∧ σ ≤ -(3 / 2 : ℝ)) ∨ (σ ≤ -3 ∧ (48 / 10 : ℝ) ≤ (n : ℝ) * Real.sin (fth σ))) :
     (eB n σ) ^ 2 + (eD n σ) ^ 2 < 1 := by
+  suffices h : eB n σ ≤ 48 / 100 ∧ eD n σ ≤ 58 / 100 from
+    sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) h.1 h.2 (by norm_num)
   rcases jbeta_ge60_all_caps hn with ⟨hJ12, _, _, hJ24, _, _, _, _⟩
   rcases exp_interlacing_caps with ⟨_, _, hexpLb, hexpML, _, _⟩
   have hC22 := pow_mul_Jbeta_le_C2 (n := n) (p := 2) (by lia) le_rfl
@@ -1559,18 +1429,7 @@ private theorem eB_sq_add_eD_sq_lt_one_ML_Lb {n : ℕ} (hn : 60 ≤ n) {σ : ℝ
       hA hQ hKA hKB hgl hc_can (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
         (by norm_num)
       hJ12 hJ24 hC23 hC33 hC34 hC44 hC55 (by norm_num)
-    have heb' : eB n σ ≤ 48 / 100 := by
-      have hm := mul_le_mul_of_nonneg_right hexpML (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) *
-        (519 / 100) + 31 / 100)
-      norm_num at heb hm ⊢; linarith
-    have hed' : eD n σ ≤ 58 / 100 := by
-      have hm1 := mul_le_mul_of_nonneg_right hexpML (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) *
-        (519 / 100) + 31 / 100)
-      have hm2 := mul_le_mul_of_nonneg_right hexpML (by norm_num : (0 : ℝ) ≤ (35 / 100 : ℝ) + 3 / (2
-        * (519 / 100)) * (31 / 100))
-      dsimp only at hed; norm_num at hed hm1 hm2 ⊢; linarith
-    exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb' hed' (by
-      norm_num)
+    exact ⟨by norm_num at heb hexpML ⊢; linarith, by norm_num at hed hexpML ⊢; linarith⟩
   · rcases regimeL_bounds hL with ⟨hA, hQ, hKA, hKB, hgl, hgh, _, hshi⟩
     have hc_can := c_cancel_L_bound (N1 := 60) (by lia) hn (by linarith) (by norm_num : (0 : ℝ) < 48
       / 10) hS
@@ -1586,18 +1445,7 @@ private theorem eB_sq_add_eD_sq_lt_one_ML_Lb {n : ℕ} (hn : 60 ≤ n) {σ : ℝ
       hA hQ hKA hKB hgl hc_can (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
         (by norm_num)
       hJ12 hJ24 hC23 hC33 hC34 hC44 hC55 (by norm_num)
-    have heb' : eB n σ ≤ 47 / 100 := by
-      have hm := mul_le_mul_of_nonneg_right hexpLb (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) * (48
-        / 10) + 31 / 100)
-      norm_num at heb hm ⊢; linarith
-    have hed' : eD n σ ≤ 58 / 100 := by
-      have hm1 := mul_le_mul_of_nonneg_right hexpLb (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) *
-        (48 / 10) + 31 / 100)
-      have hm2 := mul_le_mul_of_nonneg_right hexpLb (by norm_num : (0 : ℝ) ≤ (35 / 100 : ℝ) + 3 / (2
-        * (48 / 10)) * (31 / 100))
-      dsimp only at hed; norm_num at hed hm1 hm2 ⊢; linarith
-    exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb' hed' (by
-      norm_num)
+    exact ⟨by norm_num at heb hexpLb ⊢; linarith, by norm_num at hed hexpLb ⊢; linarith⟩
 
 /-- Regime La two-range closure (`[60, 74]` & `[75, ∞)`) for `σ ≤ -3`, `S ≤ 48/10`. -/
 private theorem eB_sq_add_eD_sq_lt_one_La {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
@@ -1605,6 +1453,8 @@ private theorem eB_sq_add_eD_sq_lt_one_La {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
     (hSlo1 : n ≤ 74 → (3846 / 1000 : ℝ) ≤ (n : ℝ) * Real.sin (fth σ))
     (hSlo2 : 75 ≤ n → (3854 / 1000 : ℝ) ≤ (n : ℝ) * Real.sin (fth σ)) :
     (eB n σ) ^ 2 + (eD n σ) ^ 2 < 1 := by
+  suffices h : eB n σ ≤ 627 / 1000 ∧ eD n σ ≤ 770 / 1000 from
+    sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) h.1 h.2 (by norm_num)
   rcases regimeL_bounds hL with ⟨hA, hQ, hKA, hKB, hgl, hgh, _, hshi⟩
   rcases exp_interlacing_caps with ⟨hexp1, hexp2, _, _, _, _⟩
   have hlo_lb_common : 3 * (1 - (605 / 1000 : ℝ) * (92 / 1000)) / (2 * (48 / 10)) ≤
@@ -1633,18 +1483,7 @@ private theorem eB_sq_add_eD_sq_lt_one_La {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
       hA hQ hKA hKB hgl hc_can (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
         (by norm_num)
       hJ12 hJ24 hC23 hC33 hC34 hC44 hC55 (by norm_num)
-    have heb' : eB n σ ≤ 627 / 1000 := by
-      have hm := mul_le_mul_of_nonneg_right hexp1 (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) *
-        (3846 / 1000) + 31 / 100)
-      norm_num at heb hm ⊢; linarith
-    have hed' : eD n σ ≤ 770 / 1000 := by
-      have hm1 := mul_le_mul_of_nonneg_right hexp1 (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) *
-        (3846 / 1000) + 31 / 100)
-      have hm2 := mul_le_mul_of_nonneg_right hexp1 (by norm_num : (0 : ℝ) ≤ (35 / 100 : ℝ) + 3 / (2
-        * (3846 / 1000)) * (31 / 100))
-      dsimp only at hed; norm_num at hed hm1 hm2 ⊢; linarith
-    exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb' hed' (by
-      norm_num)
+    exact ⟨by norm_num at heb hexp1 ⊢; linarith, by norm_num at hed hexp1 ⊢; linarith⟩
   · have hn75 : 75 ≤ n := by lia
     have hS := hSlo2 hn75
     rcases jbeta_ge75_caps hn75 with ⟨hJ12, hJ24⟩
@@ -1666,18 +1505,7 @@ private theorem eB_sq_add_eD_sq_lt_one_La {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
       hA hQ hKA hKB hgl hc_can (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
         (by norm_num)
       hJ12 hJ24 hC23 hC33 hC34 hC44 hC55 (by norm_num)
-    have heb' : eB n σ ≤ 616 / 1000 := by
-      have hm := mul_le_mul_of_nonneg_right hexp2 (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) *
-        (3854 / 1000) + 31 / 100)
-      norm_num at heb hm ⊢; linarith
-    have hed' : eD n σ ≤ 762 / 1000 := by
-      have hm1 := mul_le_mul_of_nonneg_right hexp2 (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) *
-        (3854 / 1000) + 31 / 100)
-      have hm2 := mul_le_mul_of_nonneg_right hexp2 (by norm_num : (0 : ℝ) ≤ (35 / 100 : ℝ) + 3 / (2
-        * (3854 / 1000)) * (31 / 100))
-      dsimp only at hed; norm_num at hed hm1 hm2 ⊢; linarith
-    exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb' hed' (by
-      norm_num)
+    exact ⟨by norm_num at heb hexp2 ⊢; linarith, by norm_num at hed hexp2 ⊢; linarith⟩
 
 /-- **Main Theorem 1B for `n ≥ 60` (`Π = {132}`):**
     Strict consecutive interlacing `B_n(t; 132) ≺_strict B_{n+1}(t; 132)` for ALL `n ≥ 60`. -/

@@ -334,31 +334,20 @@ theorem dtFTau_eq {R Ri : S} (hR0 : PowerSeries.constantCoeff R = 1)
     dtFTau = (c (1/2)*x)*geo a + 4*B Ri*geo b -
       3*B Ri*geo a - x*H R*(geo a)^2 := by
   let E := poleB*R
-  let h := c (1/2)
   have hE : E = K - 2*x*poleA*fTau := (branch_factor hR0 hR).symm
-  have hEvt : E*dtFTau = x^2*(fTau^2-fTau) := by
-    rw [hE]
-    exact derivative_quadratic
-  have hKJ : K + J = 2 := by unfold K J; ring
-  have hhalf : 2*h = 1 := half_mul_two
-  have hRB : R*B Ri = h*x*J := R_mul_B hRi
-  have hmain : E*poleA*dtFTau = x*E*(h-fTau) + R*B Ri := by
-    rw [hRB]
-    linear_combination poleA*hEvt - x*(h-fTau)*hE + x*specialize_quadratic -
-      h*x*hKJ + (x^2*poleA*fTau - x)*hhalf
+  have hEvt : E*dtFTau = x^2*(fTau^2-fTau) := by rw [hE]; exact derivative_quadratic
+  have hKJ : K + (1 + c a * x^2) = 2 := by unfold K; ring
+  have hmain : E*poleA*dtFTau = x*E*(c (1/2)-fTau) + R*B Ri := by
+    rw [R_mul_B hRi]
+    linear_combination poleA*hEvt - x*(c (1/2)-fTau)*hE + x*specialize_quadratic -
+      c (1/2)*x*hKJ + (x^2*poleA*fTau - x)*half_mul_two
   have hA : poleA*geo a = 1 := pole_mul_geo a
   have hB : poleB*geo b = 1 := pole_mul_geo b
-  have hF : fTau = H R*geo a := fTau_eq hR0 hR
-  have hn : PowerSeries.constantCoeff (E*poleA) ≠ 0 := by simp [E, hR0]
-  apply cancel_unitConstant hn
-  have hlin : 4*poleA*R*B Ri - 3*poleB*R*B Ri = R*B Ri := by
-    linear_combination (R*B Ri)*pole_relation
-  change E*poleA*dtFTau =
-    E*poleA*(h*x*geo a + 4*B Ri*geo b - 3*B Ri*geo a - x*H R*(geo a)^2)
-  rw [hmain, hF]
+  refine cancel_unitConstant (f := E*poleA) (by simp [E, hR0]) ?_
+  rw [hmain, fTau_eq hR0 hR]
   dsimp [E]
   linear_combination
-    (-(poleB*R)*(h*x - 3*B Ri - x*H R*geo a))*hA -
-    (4*B Ri*poleA*R)*hB - hlin
+    (-(poleB*R)*(c (1/2)*x - 3*B Ri - x*H R*geo a))*hA -
+    (4*B Ri*poleA*R)*hB - (R*B Ri)*pole_relation
 
 end RealRooted.CatalanWordPeaks.NearPoleSeries

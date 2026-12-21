@@ -69,20 +69,14 @@ theorem doublePochhammer_interlaces_and_isCoprime {a b : ℝ}
   have h := threeFTwo_interlaces_and_isCoprime_of_weak ha₀ hb₀
     (by positivity : 0 < (a + b) / 2) (by positivity : 0 < (a + b + 1) / 2)
     (by linarith) (by linarith) (by linarith) (by linarith)
-    (by rcases lt_or_eq_of_le hab with hlt | heq
-        · exact Or.inl (by linarith)
-        · exact Or.inr (by linarith)) n
-  have hi := (interlaces_comp_neg_X h.1).comp_C_mul_X (by norm_num : (0 : ℝ) < 4)
-  have heq (j : ℕ) :
-      ((threeFTwo a b ((a + b) / 2) ((a + b + 1) / 2) j).comp (-X)).comp
-          (C 4 * X) = doublePochhammer a b j := by
-    rw [doublePochhammer_eq_threeFTwo ha₀ hb₀, comp_assoc]
-    congr 1
-    simp
-  rw [heq, heq] at hi
+    (hab.lt_or_eq.imp (fun h ↦ by linarith) (fun h ↦ by linarith)) n
   have hc : IsCoprime (doublePochhammer a b n) (doublePochhammer a b (n + 1)) := by
     rw [doublePochhammer_eq_threeFTwo ha₀ hb₀, doublePochhammer_eq_threeFTwo ha₀ hb₀]
     exact h.2.1.map (eval₂RingHom C (C (-4) * X))
+  have hi : Interlaces (doublePochhammer a b n) (doublePochhammer a b (n + 1)) := by
+    rw [doublePochhammer_eq_threeFTwo ha₀ hb₀, doublePochhammer_eq_threeFTwo ha₀ hb₀]
+    simpa [comp_assoc] using
+      (interlaces_comp_neg_X h.1).comp_C_mul_X (by norm_num : (0 : ℝ) < 4)
   exact ⟨hi, hc, hi.toStrictInterl.hasSimpleRoots_of_isCoprime hc⟩
 
 /-- Theorem 1: every solution of the stated recurrence has exactly `n` simple

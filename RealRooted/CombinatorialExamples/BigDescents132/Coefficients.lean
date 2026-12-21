@@ -177,73 +177,27 @@ theorem dp132Table_spec (n : ℕ) :
       simp [dp132Table, dp132Step, polyOfNatList, bbar132_one, bnot132_one, b132_one]
     | m + 2 =>
       have hlen : (dp132Table (m + 1)).length = m + 2 := dp132Table_length (m + 1)
-      have hget_last : ∀ (l : List (List ℕ × List ℕ × List ℕ)) (x : List ℕ × List ℕ × List ℕ),
-          (l ++ [x]).getD l.length ([], [], []) = x := by
-        intro l x; simp [List.getD_eq_getElem?_getD]
-      have hstep : (dp132Table (m + 2)).getD (m + 2) ([], [], []) =
-          (let prev := (dp132Table (m + 1)).getD (m + 1) ([], [], [])
-           let aNext := natPolyAdd prev.1 (0 :: prev.2.1)
-           let conv := (List.range m).foldl (fun acc i =>
-             let k := i + 1
-             let bk := ((dp132Table (m + 1)).getD k ([], [], [])).2.2
-             let bmk := ((dp132Table (m + 1)).getD (m + 1 - k) ([], [], [])).2.2
-             natPolyAdd acc (natPolyMul bk bmk)) []
-           let cNext := natPolyAdd prev.2.2 (0 :: conv)
-           (aNext, cNext, natPolyAdd aNext cNext)) := by
-        conv_lhs => rw [dp132Table, dp132Step]
-        have hm0 : ¬ (dp132Table (m + 1)).length = 0 := by lia
-        have hm1 : ¬ (dp132Table (m + 1)).length = 1 := by lia
-        simp only [hm0, hm1, ↓reduceIte]
-        have hidx : m + 2 = (dp132Table (m + 1)).length := hlen.symm
-        conv_lhs => arg 2; rw [hidx]
-        rw [hget_last]
-        simp only [hlen, Nat.add_sub_cancel]
-        rfl
-      rw [hstep]
-      have hprev := ih (m + 1) (by lia)
-      have ha : polyOfNatList (natPolyAdd ((dp132Table (m + 1)).getD (m + 1) ([], [], [])).1
-          (0 :: ((dp132Table (m + 1)).getD (m + 1) ([], [], [])).2.1)) = bbar132 (m + 2) := by
-        rw [polyOfNatList_add, polyOfNatList, Nat.cast_zero, map_zero, zero_add,
-            hprev.1, hprev.2.1, bbar132_succ_succ]
+      obtain ⟨h1, h2, h3⟩ := ih (m + 1) (by lia)
+      have hget x : (dp132Table (m + 1) ++ [x]).getD (m + 2) ([], [], []) = x := by
+        rw [← hlen]; simp [List.getD_eq_getElem?_getD]
+      rw [dp132Table]
+      simp only [dp132Step, hlen, hget, (by lia : m + 2 ≠ 0), (by lia : m + 2 ≠ 1), ↓reduceIte,
+        show m + 2 - 1 = m + 1 by lia, show m + 2 - 2 = m by lia, polyOfNatList_add,
+        polyOfNatList, Nat.cast_zero, map_zero, zero_add]
       have hconv : polyOfNatList ((List.range m).foldl (fun acc i =>
           natPolyAdd acc (natPolyMul ((dp132Table (m + 1)).getD (i + 1) ([], [], [])).2.2
             ((dp132Table (m + 1)).getD (m + 1 - (i + 1)) ([], [], [])).2.2)) []) =
           ∑ k ∈ Finset.Ico 1 (m + 1), b132 k * b132 (m + 1 - k) := by
-        rw [polyOfNatList_foldl_add, polyOfNatList, zero_add]
-        have hmap : (List.range m).map (fun i => polyOfNatList
-            (natPolyMul ((dp132Table (m + 1)).getD (i + 1) ([], [], [])).2.2
-              ((dp132Table (m + 1)).getD (m + 1 - (i + 1)) ([], [], [])).2.2)) =
-            (List.range m).map (fun i => b132 (i + 1) * b132 (m + 1 - (i + 1))) := by
-          refine List.map_congr_left fun i hi => ?_
-          rw [List.mem_range] at hi
-          rw [polyOfNatList_mul, dp132Table_prefix (m + 1) (i + 1) (by lia),
-              dp132Table_prefix (m + 1) (m + 1 - (i + 1)) (by lia),
-              (ih (i + 1) (by lia)).2.2, (ih (m + 1 - (i + 1)) (by lia)).2.2]
-        rw [hmap]
-        have hlist_sum : ∀ (r : ℕ) (g : ℕ → Polynomial ℝ),
-            ((List.range r).map g).sum = ∑ i ∈ Finset.range r, g i := by
-          intro r g
-          induction r with
-          | zero => simp
-          | succ r ih_r =>
-            rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton,
-                List.sum_singleton, ih_r, Finset.sum_range_succ]
-        rw [hlist_sum]
-        refine Finset.sum_bij (fun i _ => i + 1) ?_ ?_ ?_ ?_
-        · intro i hi; simp only [Finset.mem_range] at hi; simp only [Finset.mem_Ico]; lia
-        · intro a _ b _ hab; lia
-        · intro k hk; simp only [Finset.mem_Ico] at hk
-          exact ⟨k - 1, Finset.mem_range.mpr (by lia), by lia⟩
-        · intro i _; rfl
-      have hc : polyOfNatList (natPolyAdd ((dp132Table (m + 1)).getD (m + 1) ([], [], [])).2.2
-          (0 :: (List.range m).foldl (fun acc i =>
-            natPolyAdd acc (natPolyMul ((dp132Table (m + 1)).getD (i + 1) ([], [], [])).2.2
-              ((dp132Table (m + 1)).getD (m + 1 - (i + 1)) ([], [], [])).2.2)) [])) =
-          bnot132 (m + 2) := by
-        rw [polyOfNatList_add, polyOfNatList, Nat.cast_zero, map_zero, zero_add,
-            hprev.2.2, hconv, bnot132_succ_succ]
-      refine ⟨ha, hc, ?_⟩
-      rw [polyOfNatList_add, ha, hc, b132_eq_Bbar_add_Bnot]
+        rw [polyOfNatList_foldl_add, polyOfNatList, zero_add, Finset.sum_Ico_eq_sum_range,
+          Finset.sum_eq_multiset_sum, Finset.range_val, ← Multiset.coe_range, Multiset.map_coe,
+          Multiset.sum_coe]
+        refine congrArg _ (List.map_congr_left fun i hi => ?_)
+        rw [List.mem_range] at hi
+        rw [polyOfNatList_mul, dp132Table_prefix (m + 1) (i + 1) (by lia),
+          dp132Table_prefix (m + 1) (m + 1 - (i + 1)) (by lia), (ih (i + 1) (by lia)).2.2,
+          (ih (m + 1 - (i + 1)) (by lia)).2.2, add_comm 1 i]
+      rw [hconv, h1, h2, h3, b132_eq_Bbar_add_Bnot (m + 2), bbar132_succ_succ, bnot132_succ_succ]
+      exact ⟨rfl, rfl, rfl⟩
 
 theorem polyOfNatList_b132Coeffs (n : ℕ) : polyOfNatList (b132Coeffs n) = b132 n :=
   (dp132Table_spec n).2.2

@@ -83,30 +83,20 @@ theorem doublePochhammer_reverse_interlaces_and_isCoprime {a b : ℝ}
       IsCoprime (doublePochhammer a b n).reverse (doublePochhammer a b (n + 1)).reverse ∧
       HasSimpleRoots (doublePochhammer a b n).reverse ∧
       HasSimpleRoots (doublePochhammer a b (n + 1)).reverse := by
-  have ha₀ : 0 < a := by linarith
-  have hb₀ : 0 < b := by linarith
   have h := doublePochhammer_interlaces_and_isCoprime ha hab hba n
   have hn (j : ℕ) (x : ℝ) (hx : x ∈ (doublePochhammer a b j).roots) : x < 0 :=
-    isRoot_doublePochhammer_neg ha₀ hb₀ j (isRoot_of_mem_roots hx)
+    isRoot_doublePochhammer_neg (by linarith) (by linarith) j (isRoot_of_mem_roots hx)
   have hi := interlaces_reverse_of_roots_neg h.1 (hn (n + 1)) (hn n)
-  have hs (j : ℕ) : (doublePochhammer a b j).Splits :=
-    (doublePochhammer_interlaces_and_isCoprime ha hab hba j).1.2.1.2
-  have hr (j : ℕ) : (doublePochhammer a b j).reverse.roots =
-      (doublePochhammer a b j).roots.map Inv.inv := by
-    apply roots_reverse_eq_map_inv (hs j)
-    simp
-  have hc : IsCoprime (doublePochhammer a b n).reverse
-      (doublePochhammer a b (n + 1)).reverse := by
-    apply isCoprime_of_no_common_real_root_of_isRealRooted hi.2.1.1 hi.2.1.2
-    intro x hx hy
-    have hx' := (mem_roots hi.2.1.1).2 hx
-    have hy' := (mem_roots hi.1.1).2 hy
-    rw [hr] at hx' hy'
-    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx'
-    obtain ⟨s, hs', heq⟩ := Multiset.mem_map.mp hy'
-    have heq' : s = r := inv_injective heq
-    subst s
-    exact h.2.1.not_isRoot_right (isRoot_of_mem_roots hr) (isRoot_of_mem_roots hs')
-  exact ⟨hi, hc, h.2.2.1.reverse (hs n), h.2.2.2.reverse (hs (n + 1))⟩
+  have hs j := (doublePochhammer_interlaces_and_isCoprime ha hab hba j).1.2.1.2
+  have hr j := roots_reverse_eq_map_inv (hs j) (by simp)
+  refine ⟨hi, ?_, h.2.2.1.reverse (hs n), h.2.2.2.reverse (hs (n + 1))⟩
+  rw [hi.toStrictInterl.isCoprime_iff_no_common_root]
+  rintro x ⟨hx, hy⟩
+  rw [← mem_roots hi.2.1.1, hr, Multiset.mem_map] at hx
+  rw [← mem_roots hi.1.1, hr, Multiset.mem_map] at hy
+  obtain ⟨r, hr, rfl⟩ := hx
+  obtain ⟨s, hs, hsr⟩ := hy
+  obtain rfl := inv_injective hsr
+  exact h.2.1.not_isRoot_right (isRoot_of_mem_roots hr) (isRoot_of_mem_roots hs)
 
 end RealRooted.Hypergeometric

@@ -378,27 +378,19 @@ private theorem dvd_of_apo_eq_zero {n k : ℕ} {W : ℝ[X]} {a : ℝ} (hk : k �
     (h : ∀ U : ℝ[X], U.natDegree ≤ n - k → apo n ((X - C a) ^ k * U) W = 0) :
     (X - C a) ^ (n - k + 1) ∣ W := by
   set V := taylor a W with hV
-  have hcoeff : ∀ j, j ≤ n - k → V.coeff j = 0 := by
-    intro j hj
+  have hcoeff : ∀ j, j ≤ n - k → V.coeff j = 0 := fun j hj ↦ by
     have hU : (taylor (-a) (X ^ (n - k - j))).natDegree ≤ n - k := by
       rw [natDegree_taylor, natDegree_X_pow]; lia
+    have hdeg := (natDegree_mul_le_of_le (natDegree_pow_le_of_le k (natDegree_X_sub_C_le a)) hU)
     have h1 := h _ hU
-    have hdeg : ((X - C a) ^ k * taylor (-a) (X ^ (n - k - j))).natDegree ≤ n := by
-      refine (natDegree_mul_le).trans ?_
-      rw [natDegree_taylor, natDegree_X_pow]
-      have := natDegree_pow_le (p := X - C a) (n := k)
-      rw [natDegree_X_sub_C, mul_one] at this
-      lia
-    rw [← apo_taylor hdeg hW a, taylor_X_sub_C_pow_mul, taylor_taylor, add_neg_cancel,
-      taylor_zero, ← pow_add, apo_X_pow_left (by lia)] at h1
-    have e : n - (k + (n - k - j)) = j := by lia
-    rw [e] at h1
+    rw [← apo_taylor (hdeg.trans (by lia)) hW a, taylor_X_sub_C_pow_mul, taylor_taylor,
+      add_neg_cancel, taylor_zero, ← pow_add, apo_X_pow_left (by lia),
+      show n - (k + (n - k - j)) = j by lia] at h1
     exact (mul_eq_zero.mp h1).resolve_left (by simp [Nat.factorial_ne_zero])
-  have hdvd : X ^ (n - k + 1) ∣ V := by rw [X_pow_dvd_iff]; intro d hd; exact hcoeff d (by lia)
-  obtain ⟨V1, hV1⟩ := hdvd
+  obtain ⟨V1, hV1⟩ : X ^ (n - k + 1) ∣ V := X_pow_dvd_iff.2 fun d hd ↦ hcoeff d (by lia)
   refine ⟨taylor (-a) V1, ?_⟩
-  have : W = taylor (-a) V := by rw [hV, taylor_taylor, neg_add_cancel, taylor_zero]
-  rw [this, hV1, taylor_mul, taylor_pow, taylor_X, map_neg, sub_eq_add_neg]
+  rw [show W = taylor (-a) V by rw [hV, taylor_taylor, neg_add_cancel, taylor_zero], hV1,
+    taylor_mul, taylor_pow, taylor_X, map_neg, sub_eq_add_neg]
 
 end SchurSzegoAristotle
 

@@ -549,29 +549,13 @@ lemma eigenvalue_eq_of_phase_aligned
     {r : ℝ} (h_x_abs_eig : A *ᵥ (fun i ↦ ‖x i‖) = r • (fun i ↦ ‖x i‖))
     {i : n} (hx_abs_pos_i : 0 < ‖x i‖) :
     μ = r := by
-  let xAbs : n → ℝ := fun j => ‖x j‖
-  let xAbsC : n → ℂ := fun j => (xAbs j : ℂ)
-  have hx_repr : x = c • xAbsC := by
-    funext j
-    change x j = c * xAbsC j
-    rw [h_phase j]
-  have h_cancelled :
-      (A.map (algebraMap ℝ ℂ)) *ᵥ xAbsC = μ • xAbsC := by
-    have hc : c ≠ 0 := by
-      rw [← norm_ne_zero_iff, hc_norm]
-      exact one_ne_zero
-    exact mulVec_eq_smul_of_smul_eigenvector
-      hc hx_repr hx_eig
-  have h_real_C :
-      ((A.map (algebraMap ℝ ℂ)) *ᵥ xAbsC) i = (r : ℂ) * xAbsC i := by
-    simpa [xAbs, xAbsC] using
-      mulVec_map_complex_apply_of_real_eigenvector h_x_abs_eig i
-  have h_norm_ne_zero : xAbsC i ≠ 0 := by
-    change ((‖x i‖ : ℝ) : ℂ) ≠ 0
-    exact Complex.ofReal_ne_zero.mpr hx_abs_pos_i.ne'
-  exact (mul_right_cancel₀ h_norm_ne_zero (by
-    rw [← h_real_C]
-    simpa [Pi.smul_apply, smul_eq_mul] using congr_fun h_cancelled i)).symm
+  have hc : c ≠ 0 := by
+    rintro rfl
+    simp at hc_norm
+  have h := congr_fun (mulVec_eq_smul_of_smul_eigenvector hc
+    (funext h_phase : x = c • fun j => ((‖x j‖ : ℝ) : ℂ)) hx_eig) i
+  rw [mulVec_map_complex_apply_of_real_eigenvector h_x_abs_eig i] at h
+  exact (mul_right_cancel₀ (Complex.ofReal_ne_zero.mpr hx_abs_pos_i.ne') h).symm
 
 lemma norm_eigenvector_is_perron_eigenvector_of_primitive_boundary
     {A : Matrix n n ℝ} (hA_prim : IsPrimitive A) (hA_nonneg : ∀ i j, 0 ≤ A i j)
