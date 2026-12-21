@@ -73,19 +73,10 @@ theorem det_add_vecMulVec (A : Matrix n n R) (u v : n → R) :
     simp
   have heval : (evalRingHom 0).mapMatrix M = A := by
     ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp [M]
-    · simp [M, hij]
+    by_cases hij : i = j <;> simp [M, hij]
   have h0 := congrArg (evalRingHom (0 : R)) hM
   rw [map_det_add_vecMulVec_sub, heval, map_zero] at h0
-  have hu : (evalRingHom (0 : R)) ∘ (C ∘ u) = u := by
-    ext i
-    simp
-  have hv : (evalRingHom (0 : R)) ∘ (C ∘ v) = v := by
-    ext i
-    simp
-  rw [hu, hv] at h0
+  simp only [Function.comp_def, coe_evalRingHom, eval_C] at h0
   rwa [← sub_eq_zero, ← sub_sub]
 
 /-- The characteristic polynomial of a rank-one update `A + u vᵀ`. -/

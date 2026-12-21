@@ -95,31 +95,21 @@ namespace Equiv.Perm
 theorem descentCount_directSum {m n : ℕ} (σ : Perm (Fin m)) (τ : Perm (Fin n))
     (hn : 0 < n) :
     (directSum σ τ).descentCount = σ.descentCount + τ.descentCount := by
-  have hτ : List.ofFn τ ≠ [] := by
-    intro h
-    have hlen := congrArg List.length h
-    simp only [List.length_ofFn, List.length_nil] at hlen
-    lia
-  obtain ⟨b, t, ht⟩ := List.exists_cons_of_ne_nil hτ
+  obtain ⟨b, t, ht⟩ := List.exists_cons_of_ne_nil
+    (mt List.ofFn_eq_nil_iff.mp hn.ne' : List.ofFn τ ≠ [])
+  have hcast : StrictMono (Fin.castAdd n : Fin m → Fin (m + n)) := fun x y hxy => hxy
+  have hshift : StrictMono (Fin.natAdd m : Fin n → Fin (m + n)) :=
+    fun x y hxy => Nat.add_lt_add_left hxy m
   rw [descentCount_eq_list, directSum_toList, ht, List.map_cons, List.descentCount_append_cons]
-  have hcast : StrictMono (Fin.castAdd n : Fin m → Fin (m + n)) := by exact fun x y hxy => hxy
-  have hshift : StrictMono (Fin.natAdd m : Fin n → Fin (m + n)) := by
-    intro x y hxy
-    change m + x.val < m + y.val
-    exact Nat.add_lt_add_left hxy m
   change (List.map (Fin.castAdd n) (List.ofFn σ)).descentCount +
       ((b :: t).map (Fin.natAdd m)).descentCount + _ = _
   rw [List.descentCount_map_strictMono (List.ofFn σ) (Fin.castAdd n) hcast,
     List.descentCount_map_strictMono (b :: t) (Fin.natAdd m) hshift]
-  have hcross : ∀ x ∈ (List.ofFn σ).map (Fin.castAdd n), Fin.natAdd m b > x := by
-    intro x hx
-    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hx
-    apply Fin.mk_lt_mk.mpr
-    lia
-  have hnojunction := List.not_last_lt_of_forall_lt hcross
-  have hτcount : (b :: t).descentCount = τ.descentCount := by
-    rw [← ht]
-    exact (descentCount_eq_list τ).symm
+  have hnojunction := List.not_last_lt_of_forall_lt (l := (List.ofFn σ).map (Fin.castAdd n))
+    (b := Fin.natAdd m b) fun x hx => by
+      obtain ⟨i, -, rfl⟩ := List.mem_map.mp hx
+      exact Fin.mk_lt_mk.mpr (by lia)
+  have hτcount : (b :: t).descentCount = τ.descentCount := ht ▸ (descentCount_eq_list τ).symm
   simp only [hnojunction, ite_false, Nat.add_zero, hτcount]
   rw [descentCount_eq_list σ, descentCount_eq_list τ]
 

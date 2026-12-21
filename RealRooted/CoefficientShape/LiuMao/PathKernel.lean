@@ -285,26 +285,14 @@ theorem descend_contract (m : ℕ) : ∀ r (v v' : ℕ → ℝ) (B : ℝ),
     simp only [descend]; apply ih _ _ B _ i hi; intro j hj
     unfold Dop
     have hj1 : (j : ℝ) ≤ (m + r : ℕ) := by exact_mod_cast hj
-    have h1 := h j (by lia)
-    have h2 := h (j + 1) (by lia)
+    obtain ⟨h1, h1'⟩ := abs_le.mp (h j (by lia))
+    obtain ⟨h2, h2'⟩ := abs_le.mp (h (j + 1) (by lia))
     have hpos : (0 : ℝ) < ((m + r + 1 : ℕ) : ℝ) + 1 := by positivity
-    rw [← sub_div, abs_div, abs_of_pos hpos, div_le_iff₀ hpos]
     have hc1 : (0 : ℝ) ≤ ((m + r + 1 : ℕ) : ℝ) - j := by push_cast at hj1 ⊢; linarith
     have hc2 : (0 : ℝ) ≤ (j : ℝ) + 1 := by positivity
-    calc |(((m + r + 1 : ℕ) : ℝ) - j) * v j + ((j : ℝ) + 1) * v (j + 1) -
-          ((((m + r + 1 : ℕ) : ℝ) - j) * v' j + ((j : ℝ) + 1) * v' (j + 1))|
-        = |(((m + r + 1 : ℕ) : ℝ) - j) * (v j - v' j) +
-            ((j : ℝ) + 1) * (v (j + 1) - v' (j + 1))| := by
-          ring_nf
-      _ ≤ |(((m + r + 1 : ℕ) : ℝ) - j) * (v j - v' j)| +
-            |((j : ℝ) + 1) * (v (j + 1) - v' (j + 1))| :=
-          abs_add_le _ _
-      _ = (((m + r + 1 : ℕ) : ℝ) - j) * |v j - v' j| +
-            ((j : ℝ) + 1) * |v (j + 1) - v' (j + 1)| := by
-          rw [abs_mul, abs_mul, abs_of_nonneg hc1, abs_of_nonneg hc2]
-      _ ≤ (((m + r + 1 : ℕ) : ℝ) - j) * B + ((j : ℝ) + 1) * B := by
-          gcongr
-      _ = B * (((m + r + 1 : ℕ) : ℝ) + 1) := by ring
+    rw [← sub_div, abs_div, abs_of_pos hpos, div_le_iff₀ hpos, abs_le]
+    constructor <;> nlinarith [mul_nonneg hc1 (sub_nonneg.2 h1), mul_nonneg hc1 (sub_nonneg.2 h1'),
+      mul_nonneg hc2 (sub_nonneg.2 h2), mul_nonneg hc2 (sub_nonneg.2 h2')]
 
 end RealRooted.LiuMao
 

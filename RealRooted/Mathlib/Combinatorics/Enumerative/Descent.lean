@@ -225,34 +225,17 @@ theorem descentCount_add_ascentCount (l : List α) (hchain : l.IsChain (· ≠ �
   have hdisj : _root_.Disjoint l.descentSet l.ascentSet := by
     rw [Finset.disjoint_left]
     intro i hdes hasc
-    obtain ⟨_, hdes⟩ := mem_descentSet.mp hdes
-    obtain ⟨_, hasc⟩ := mem_ascentSet.mp hasc
-    exact (lt_asymm hdes hasc)
+    exact lt_asymm (mem_descentSet.mp hdes).2 (mem_ascentSet.mp hasc).2
   have hunion : l.descentSet ∪ l.ascentSet = Finset.range (l.length - 1) := by
     ext i
-    constructor
-    · intro hi
-      rcases Finset.mem_union.mp hi with hi | hi
-      · rw [Finset.mem_range]
-        have hle := Nat.le_sub_one_of_lt (mem_descentSet.mp hi).1
-        lia
-      · rw [Finset.mem_range]
-        have hle := Nat.le_sub_one_of_lt (mem_ascentSet.mp hi).1
-        lia
-    · intro hi
-      simp only [Finset.mem_range] at hi
-      rw [Finset.mem_union]
-      have hlt : i + 1 < l.length := by lia
-      have hne := (List.isChain_iff_getElem.mp hchain) i hlt
-      rcases lt_or_gt_of_ne hne with hlt' | hgt'
-      · exact Or.inr (mem_ascentSet.mpr ⟨hlt, hlt'⟩)
-      · exact Or.inl (mem_descentSet.mpr ⟨hlt, hgt'⟩)
-  calc
-    l.descentCount + l.ascentCount =
-        (l.descentSet ∪ l.ascentSet).card := by
-      simp only [descentCount, ascentCount, Finset.card_union_of_disjoint hdisj]
-    _ = (Finset.range (l.length - 1)).card := by rw [hunion]
-    _ = l.length - 1 := Finset.card_range _
+    simp only [Finset.mem_union, Finset.mem_range, mem_descentSet, mem_ascentSet]
+    refine ⟨by rintro (⟨h, _⟩ | ⟨h, _⟩) <;> lia, fun hi => ?_⟩
+    have hlt : i + 1 < l.length := by lia
+    rcases lt_or_gt_of_ne ((List.isChain_iff_getElem.mp hchain) i hlt) with h | h
+    · exact Or.inr ⟨hlt, h⟩
+    · exact Or.inl ⟨hlt, h⟩
+  rw [descentCount, ascentCount, ← Finset.card_union_of_disjoint hdisj, hunion,
+    Finset.card_range]
 
 /-- A `Nodup` word has unequal adjacent letters, so its ascent and descent counts add up. -/
 theorem descentCount_add_ascentCount_of_nodup (l : List α) (hnodup : l.Nodup) :

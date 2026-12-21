@@ -68,26 +68,19 @@ private theorem det_separatedCharacteristicCofactorMatrix
   induction q with
   | zero => exact det_separatedCharacteristicCofactorMatrix_zero m d c
   | succ q ih =>
-      let A := separatedCharacteristicCofactorMatrix (q + 1) m d c
       let one : Fin (m + (q + 1) + 1) := ⟨1, by lia⟩
-      let d' : Fin (m + q + 1) → R := fun i ↦ d i.succ
-      have hminor : A.submatrix Fin.succ one.succAbove =
-          separatedCharacteristicCofactorMatrix q m d' c := by
+      have hminor : (separatedCharacteristicCofactorMatrix (q + 1) m d c).submatrix Fin.succ
+          one.succAbove = separatedCharacteristicCofactorMatrix q m (fun i ↦ d i.succ) c := by
         ext i j
-        refine Fin.cases ?_ (fun j ↦ ?_) j
-        · simp [A, one, separatedCharacteristicCofactorMatrix]
-        · simp [A, one, d', separatedCharacteristicCofactorMatrix,
-            separatedCharacteristicCofactorTail]
-      rw [Matrix.det_succ_row_zero, Finset.sum_eq_single one]
-      · rw [hminor, ih d']
+        cases j using Fin.cases <;> simp [one, separatedCharacteristicCofactorMatrix,
+          separatedCharacteristicCofactorTail]
+      rw [Matrix.det_succ_row_zero, Finset.sum_eq_single_of_mem one (Finset.mem_univ _)]
+      · rw [hminor, ih]
         simp [one, separatedCharacteristicCofactorMatrix]
       · intro j _ hj
-        have hjval : (j : ℕ) ≠ 1 := by exact fun heq => hj (Fin.ext heq)
-        by_cases hj0 : j = 0
-        · simp [hj0, separatedCharacteristicCofactorMatrix]
-        · have h0j : (0 : Fin (m + (q + 1) + 1)) ≠ j := Ne.symm hj0
-          simp [hj0, h0j, hjval, separatedCharacteristicCofactorMatrix]
-      · simp
+        have hjval : (j : ℕ) ≠ 1 := fun h => hj (Fin.ext h)
+        by_cases hj0 : j = 0 <;>
+          simp [hj0, hjval, separatedCharacteristicCofactorMatrix, eq_comm]
 
 private def separatedCharacteristicUpperFinMatrix {h m : ℕ}
     (a : Fin (h + m) → ℝ) (b : Fin m → ℝ) :

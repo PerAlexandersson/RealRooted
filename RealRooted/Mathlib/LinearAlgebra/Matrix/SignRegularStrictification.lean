@@ -86,23 +86,17 @@ theorem det_gaussianMatrix_mul_pos_of_fixed_column_minors
       0 ≤ (A.submatrix sourceRows cols).det) :
     0 < ((gaussianMatrix n a * A).submatrix rows cols).det := by
   classical
+  obtain ⟨rows₀, hrows₀, hne⟩ :=
+    exists_ordered_minor_ne_zero_of_mulVec_injective A hAinj cols hcols
   rw [det_submatrix_mul_eq_sum_powersetCard]
-  apply Finset.sum_pos'
-  · intro s _
-    exact mul_nonneg
-      (det_gaussianMatrix_submatrix_pos a rows
-        (Set.powersetCard.ofFinEmbEquiv.symm s) ha hrows
-        (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono).le
-      (hA _ (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono)
-  · obtain ⟨rows₀, hrows₀, href_ne⟩ :=
-      exists_ordered_minor_ne_zero_of_mulVec_injective A hAinj cols hcols
-    have href_pos : 0 < (A.submatrix rows₀ cols).det :=
-      lt_of_le_of_ne (hA rows₀ hrows₀) href_ne.symm
-    let e := OrderEmbedding.ofStrictMono rows₀ hrows₀
-    refine ⟨Set.powersetCard.ofFinEmbEquiv e, Finset.mem_univ _, ?_⟩
-    simpa [e] using mul_pos
-      (det_gaussianMatrix_submatrix_pos a rows rows₀ ha hrows hrows₀)
-      href_pos
+  refine Finset.sum_pos' (fun s _ => mul_nonneg
+    (det_gaussianMatrix_submatrix_pos a rows _ ha hrows
+      (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono).le
+    (hA _ (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono))
+    ⟨Set.powersetCard.ofFinEmbEquiv (OrderEmbedding.ofStrictMono rows₀ hrows₀),
+      Finset.mem_univ _, ?_⟩
+  simpa using mul_pos (det_gaussianMatrix_submatrix_pos a rows rows₀ ha hrows hrows₀)
+    (lt_of_le_of_ne (hA rows₀ hrows₀) hne.symm)
 
 /-- A Gaussian left factor makes every ordered minor of a full-column-rank
 totally nonnegative matrix strictly positive. -/

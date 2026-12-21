@@ -109,25 +109,19 @@ theorem det_order_le_sum_of_boundary_simple
   classical
   rw [rootMultiplicity_det_schurPolynomialMatrix hp (Complex.ofReal_ne_zero.mpr hR.ne')]
   by_cases hroot : p.conjugateProduct.IsRoot (R : ℂ)
-  · have hdegree := natDegree_le_of_dvd (dvd_iff_isRoot.mpr hroot)
-      (monic_conjugateProduct p).ne_zero
-    rw [natDegree_X_sub_C, natDegree_conjugateProduct] at hdegree
-    have hd : p.natDegree ≠ 0 := by intro h; rw [h] at hdegree; norm_num at hdegree
+  · have hd : p.natDegree ≠ 0 := fun h => by
+      simpa [h, natDegree_conjugateProduct] using
+        natDegree_le_of_dvd (dvd_iff_isRoot.mpr hroot) (monic_conjugateProduct p).ne_zero
     obtain ⟨w, hw, hwr⟩ := exists_norm_eq_rootRadius hd
-    have hrad : R = p.rootRadius ^ 2 :=
+    obtain rfl : R = p.rootRadius ^ 2 :=
       le_antisymm ((isGreatest_real_roots_conjugateProduct hd).2 hroot)
         (by simpa only [hwr] using hdisk w (isRoot_of_mem_roots hw))
-    have hfilter : p.roots.toFinset.filter (fun z => ‖z‖ ^ 2 = R) = p.dominantRoots := by
-      ext z
-      simp only [Finset.mem_filter, dominantRoots, hrad]
-      exact and_congr_right fun _ => sq_eq_sq₀ (norm_nonneg _) (rootRadius_nonneg _)
-    rw [hrad, rootMultiplicity_conjugateProduct, ← hrad, ← hfilter]
-    apply Finset.sum_le_sum
-    intro z hz
-    have hmem := Multiset.mem_toFinset.mp (Finset.mem_filter.mp hz).1
-    have he := hsimple z (isRoot_of_mem_roots hmem) (Finset.mem_filter.mp hz).2
-    rw [he, one_pow]
-  · rw [rootMultiplicity_eq_zero hroot]
-    exact Nat.zero_le _
+    rw [rootMultiplicity_conjugateProduct, ← show p.roots.toFinset.filter
+      (fun z => ‖z‖ ^ 2 = p.rootRadius ^ 2) = p.dominantRoots from
+      Finset.filter_congr fun _ _ => sq_eq_sq₀ (norm_nonneg _) (rootRadius_nonneg _)]
+    refine Finset.sum_le_sum fun z hz => ?_
+    simp only [Finset.mem_filter, Multiset.mem_toFinset] at hz
+    rw [hsimple z (isRoot_of_mem_roots hz.1) hz.2, one_pow]
+  · exact (rootMultiplicity_eq_zero hroot).le.trans (Nat.zero_le _)
 
 end Polynomial

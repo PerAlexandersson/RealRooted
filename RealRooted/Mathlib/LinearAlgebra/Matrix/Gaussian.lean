@@ -110,25 +110,13 @@ theorem det_adjacentRowDiff_exponentialKernelMatrix_eq_integral {n : ℕ}
     volume.restrict (Set.Ioc (x i.castSucc) (x i.succ))
   let f : Fin n → ℝ → Fin n → ℝ := fun _ t j =>
     y j * Real.exp (t * y j)
-  have hf : ∀ i j, Integrable (fun t => f i t j) (μ i) := by
-    intro i j
-    change IntegrableOn (fun t => f i t j)
-      (Set.Ioc (x i.castSucc) (x i.succ)) volume
-    rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le
-      (hx i.castSucc_lt_succ).le]
-    exact
-      (continuous_const.mul
-        (Real.continuous_exp.comp (continuous_id.mul continuous_const))).intervalIntegrable _ _
-  have hmatrix :
-      Matrix.of (fun i j =>
-        exponentialKernelMatrix x y i.succ j -
-          exponentialKernelMatrix x y i.castSucc j) =
-        Matrix.of fun i j => ∫ t, f i t j ∂μ i := by
-    ext i j
-    simp only [Matrix.of_apply]
-    rw [exponentialKernelMatrix_succ_sub_castSucc_eq_intervalIntegral]
-    rw [intervalIntegral.integral_of_le (hx i.castSucc_lt_succ).le]
-  rw [hmatrix, det_integral_rows_eq_integral_det μ f hf]
+  have hf : ∀ i j, Integrable (fun t => f i t j) (μ i) := fun i j =>
+    Continuous.integrableOn_Ioc (by fun_prop)
+  refine Eq.trans ?_ (det_integral_rows_eq_integral_det μ f hf)
+  congr 1
+  ext i j
+  rw [of_apply, of_apply, exponentialKernelMatrix_succ_sub_castSucc_eq_intervalIntegral,
+    intervalIntegral.integral_of_le (hx i.castSucc_lt_succ).le]
 
 /-- Translating all first coordinates multiplies the exponential-kernel
 determinant by an explicit positive column factor. -/
@@ -308,27 +296,14 @@ theorem det_exponentialKernelMatrix_pos {q : ℕ}
   | zero => simp
   | succ n ih =>
       let y0 : Fin (n + 1) → ℝ := fun j => y j - y 0
-      have hy0 : StrictMono y0 := fun _ _ hij =>
-        sub_lt_sub_right (hy hij) _
+      have hy0 : StrictMono y0 := fun _ _ hij => sub_lt_sub_right (hy hij) _
       have hy00 : y0 0 = 0 := by simp [y0]
-      have hy_eq : y = fun j => y0 j + y 0 := by
-        funext j
-        simp [y0]
-      rw [hy_eq]
-      apply (det_exponentialKernelMatrix_add_const_right_pos_iff
-        x y0 (y 0)).2
-      have hfirst : ∀ i, exponentialKernelMatrix x y0 i 0 = 1 := by
-        intro i
-        change Real.exp (x i * y0 0) = 1
-        rw [hy00]
-        simp
-      rw [det_eq_det_adjacentRowDiff_of_firstColumn_eq_one _ hfirst]
-      let yTail : Fin n → ℝ := fun j => y0 j.succ
-      have hyTail : StrictMono yTail := hy0.comp Fin.strictMono_succ
-      have hyTail_pos : ∀ j, 0 < yTail j :=
-        fun _ => hy00 ▸ hy0 (by simp)
-      exact det_adjacentRowDiff_exponentialKernelMatrix_pos
-        x yTail hx hyTail_pos (fun t ht => ih ht hyTail)
+      rw [show y = (fun j => y0 j + y 0) from (by simp [y0])]
+      apply (det_exponentialKernelMatrix_add_const_right_pos_iff x y0 (y 0)).2
+      rw [det_eq_det_adjacentRowDiff_of_firstColumn_eq_one _
+        (fun i => by simp [exponentialKernelMatrix, hy00])]
+      exact det_adjacentRowDiff_exponentialKernelMatrix_pos x (fun j => y0 j.succ) hx
+        (fun _ => hy00 ▸ hy0 (by simp)) (fun t ht => ih ht (hy0.comp Fin.strictMono_succ))
 
 /-- Strictly ordered minors of Karlin's Gaussian matrix are positive. -/
 theorem det_gaussianMatrix_submatrix_pos {n q : ℕ}

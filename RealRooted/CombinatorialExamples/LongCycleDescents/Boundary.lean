@@ -404,31 +404,24 @@ theorem descentMesh_splits {n k : ℕ} (hn : 0 < n) {nodes : Array Dyadic}
     p.Splits ∧ p.roots.Nodup ∧ 0 ∈ p.roots ∧
       p.natDegree = nodes.size ∧ (∀ z ∈ p.roots, z ≤ 0) := by
   have mesh := (Bool.and_eq_true_iff.mp h).2
-  have eq := row_eq_of_checkedCoeffs hn (descentMesh_coefficients h)
-  rw [eq]
+  rw [row_eq_of_checkedCoeffs hn (descentMesh_coefficients h)]
   have result := negativeMesh_splits mesh
   have pos := negativeMesh_eval_zero_pos mesh
-  have ne : coefficientPolynomial (quotientCoefficients n k) ≠ 0 := by
-    intro hz
-    rw [hz, eval_zero] at pos
-    exact lt_irrefl _ pos
-  have notRoot : (0 : ℝ) ∉ (coefficientPolynomial (quotientCoefficients n k)).roots := by
-    intro hz
-    have zero := (mem_roots ne).mp hz
-    exact pos.ne' zero
+  have ne : coefficientPolynomial (quotientCoefficients n k) ≠ 0 := fun hz => by
+    simp [hz] at pos
+  have notRoot : (0 : ℝ) ∉ (coefficientPolynomial (quotientCoefficients n k)).roots :=
+    fun hz => pos.ne' ((mem_roots ne).mp hz)
   have roots : (X * coefficientPolynomial (quotientCoefficients n k)).roots =
-      {0} + (coefficientPolynomial (quotientCoefficients n k)).roots := by
-    rw [roots_mul (mul_ne_zero X_ne_zero ne), roots_X]
+      0 ::ₘ (coefficientPolynomial (quotientCoefficients n k)).roots := by
+    rw [roots_mul (mul_ne_zero X_ne_zero ne), roots_X]; rfl
   refine ⟨Splits.X.mul result.2.1, ?_, ?_, ?_, ?_⟩
-  · rw [roots, Multiset.singleton_add, Multiset.nodup_cons]
-    exact ⟨notRoot, result.2.2.1⟩
-  · rw [roots]
-    exact Multiset.mem_add.mpr (Or.inl (Multiset.mem_singleton_self 0))
-  · rw [natDegree_mul (X_ne_zero) ne, natDegree_X, result.1]
-    have sizes := (negativeMesh_size mesh).1
+  · rw [roots]; exact Multiset.nodup_cons.2 ⟨notRoot, result.2.2.1⟩
+  · rw [roots]; exact Multiset.mem_cons_self _ _
+  · rw [natDegree_mul X_ne_zero ne, natDegree_X, result.1]
+    have := (negativeMesh_size mesh).1
     lia
   · intro z hz
-    rw [roots, Multiset.mem_add, Multiset.mem_singleton] at hz
+    rw [roots, Multiset.mem_cons] at hz
     exact hz.elim (fun e ↦ e ▸ le_rfl) (fun e ↦ (result.2.2.2 z e).le)
 
 end RealRooted.LongCycleDescents.Necklace

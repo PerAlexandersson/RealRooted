@@ -44,27 +44,14 @@ theorem det_elementaryMatrix_pos {ι : Type*} {n : ℕ} (s : Finset ι)
     {h k : Fin n → ℕ} (hh : Antitone h) (hk : Antitone k)
     (hkh : ∀ i, k i ≤ h i) (hsize : ∀ i, h i ≤ k i + s.card) :
     0 < (elementaryMatrix s a h k).det := by
-  have hr := columnIndex_strictAnti hh
-  have hc := columnIndex_strictAnti hk
   have hp := det_toeplitz_elementary_pos s a ha
     (fun i => columnIndex h (Fin.rev i)) (fun i => columnIndex k (Fin.rev i))
-    (fun _ _ hij => hr (Fin.rev_lt_rev.mpr hij))
-    (fun _ _ hij => hc (Fin.rev_lt_rev.mpr hij))
-  have hlo : ∀ i, columnIndex k (Fin.rev i) ≤ columnIndex h (Fin.rev i) := by
-    intro i
-    have hi := (Fin.rev i).isLt
-    have hb := hkh (Fin.rev i)
-    dsimp [columnIndex]
-    lia
-  have hhi : ∀ i, columnIndex h (Fin.rev i) ≤ columnIndex k (Fin.rev i) + s.card := by
-    intro i
-    have hi := (Fin.rev i).isLt
-    have hb := hsize (Fin.rev i)
-    dsimp [columnIndex]
-    lia
-  have hp' := hp hlo hhi
-  change 0 < ((elementaryMatrix s a h k).submatrix Fin.revPerm Fin.revPerm).det at hp'
-  simpa only [Matrix.det_submatrix_equiv_self] using hp'
+    ((columnIndex_strictAnti hh).comp Fin.rev_strictAnti)
+    ((columnIndex_strictAnti hk).comp Fin.rev_strictAnti)
+    (fun i => by have := (Fin.rev i).isLt; have := hkh (Fin.rev i); dsimp [columnIndex]; lia)
+    (fun i => by have := (Fin.rev i).isLt; have := hsize (Fin.rev i); dsimp [columnIndex]; lia)
+  change 0 < ((elementaryMatrix s a h k).submatrix Fin.revPerm Fin.revPerm).det at hp
+  simpa only [Matrix.det_submatrix_equiv_self] using hp
 
 /-- Zero letters do not change the elementary generating polynomial. -/
 theorem elementaryPolynomial_filter_pos {ι : Type*} (s : Finset ι)

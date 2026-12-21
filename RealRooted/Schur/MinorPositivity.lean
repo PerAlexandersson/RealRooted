@@ -24,26 +24,19 @@ theorem det_bidiagonal_submatrix_pos {a : ℝ} (ha : 0 < a) {n : ℕ}
     have ht : 0 < (S.submatrix Fin.succ Fin.succ).det :=
       ih (hrows.comp Fin.strictMono_succ) (hcols.comp Fin.strictMono_succ)
         (fun i => hlo i.succ) (fun i => hhi i.succ)
+    change 0 < S.det
     by_cases heq : rows 0 = cols 0
-    · have h00 : S 0 0 = a := by simp [S, heq]
-      have h0j (j : Fin n) : S 0 j.succ = 0 := by
-        have hc := hcols (Fin.succ_pos j)
-        have hne : rows 0 ≠ cols j.succ := by lia
-        have hne' : rows 0 ≠ cols j.succ + 1 := by lia
-        simp [S, hne, hne']
-      change 0 < S.det
+    · have h0j (j : Fin n) : S 0 j.succ = 0 := by
+        have := hcols (Fin.succ_pos j)
+        simp [S, show rows 0 ≠ cols j.succ by lia, show rows 0 ≠ cols j.succ + 1 by lia]
       rw [det_succ_row_zero, Fin.sum_univ_succ]
-      simpa [h00, h0j] using mul_pos ha ht
+      simpa [show S 0 0 = a by simp [S, heq], h0j] using mul_pos ha ht
     · have heq' : rows 0 = cols 0 + 1 := by have := hlo 0; have := hhi 0; lia
-      have h00 : S 0 0 = 1 := by simp [S, heq']
       have hi0 (i : Fin n) : S i.succ 0 = 0 := by
-        have hr := hrows (Fin.succ_pos i)
-        have hne : rows i.succ ≠ cols 0 := by lia
-        have hne' : rows i.succ ≠ cols 0 + 1 := by lia
-        simp [S, hne, hne']
-      change 0 < S.det
+        have := hrows (Fin.succ_pos i)
+        simp [S, show rows i.succ ≠ cols 0 by lia, show rows i.succ ≠ cols 0 + 1 by lia]
       rw [det_succ_column_zero, Fin.sum_univ_succ]
-      simpa [h00, hi0] using ht
+      simpa [show S 0 0 = 1 by simp [S, heq'], hi0] using ht
 
 /-- Polynomial multiplication agrees with finite Toeplitz multiplication. -/
 theorem toeplitzFin_coeff_mul (p q : ℝ[X]) (N : ℕ) :

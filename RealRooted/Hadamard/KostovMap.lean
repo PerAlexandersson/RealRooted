@@ -159,34 +159,24 @@ private theorem coeffMatrix_eq_scaledVandermonde {n : ℕ}
 theorem det_coeffMatrix_ne_zero (n : ℕ) :
     (coeffMatrix n).det ≠ 0 := by
   classical
-  cases n with
-  | zero => simp
-  | succ n =>
-    cases n with
-    | zero => simp
-    | succ n =>
-      have hn : 2 ≤ n.succ.succ := by lia
-      rw [coeffMatrix_eq_scaledVandermonde hn]
-      change (Matrix.of (fun i j =>
-        rowScale n.succ.succ i *
-          Matrix.vandermonde (ratio n.succ.succ) i j)).det ≠ 0
-      rw [Matrix.det_mul_column]
-      apply mul_ne_zero
-      · apply (Finset.prod_ne_zero_iff).2
-        intro i hi
-        dsimp [rowScale]
-        apply mul_ne_zero
-        · apply div_ne_zero
-          · exact pow_ne_zero _ (by
-              exact_mod_cast (Nat.ne_of_gt (kostov_choose_prev_pos i)))
-          · exact pow_ne_zero _ (by
-              exact_mod_cast (Nat.ne_of_gt (kostov_choose_pos hn i)))
-        · have hnum : 0 < n.succ.succ - (i.1 + 1) := by lia
-          dsimp [ratio]
-          apply div_ne_zero
-          · exact_mod_cast (Nat.ne_of_gt hnum)
-          · exact_mod_cast (Nat.succ_ne_zero i.1)
-      · exact (Matrix.det_vandermonde_ne_zero_iff).2 ratio_injective
+  rcases n with _ | _ | n
+  · simp
+  · simp
+  · have hn : 2 ≤ n.succ.succ := by lia
+    rw [coeffMatrix_eq_scaledVandermonde hn]
+    change (Matrix.of (fun i j =>
+      rowScale n.succ.succ i * Matrix.vandermonde (ratio n.succ.succ) i j)).det ≠ 0
+    rw [Matrix.det_mul_column]
+    refine mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => ?_)
+      ((Matrix.det_vandermonde_ne_zero_iff).2 ratio_injective)
+    have h1 : (0 : ℝ) < Nat.choose (n.succ.succ - 1) i.1 := by
+      exact_mod_cast kostov_choose_prev_pos i
+    have h2 : (0 : ℝ) < Nat.choose n.succ.succ (i.1 + 1) := by
+      exact_mod_cast kostov_choose_pos hn i
+    have h3 : (0 : ℝ) < ((n.succ.succ - (i.1 + 1) : ℕ) : ℝ) := by
+      exact_mod_cast (by lia : 0 < n.succ.succ - (i.1 + 1))
+    unfold rowScale ratio
+    positivity
 
 /-- The interior coefficient of one composition factor. -/
 theorem coeff_factor_succ (n k : ℕ) (a : ℝ) :

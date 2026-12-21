@@ -93,23 +93,17 @@ theorem det_leading_eq_factorial_mul_of_sum_eq_zero
     (n : ℕ) :
     (A.submatrix Fin.val Fin.val : Matrix (Fin n) (Fin n) R).det =
       (-1 : R) ^ n * (n.factorial : R) * v n := by
-  cases n with
-  | zero => simp [hzero]
-  | succ n =>
-    rw [det_eq_superdiagonal_prod_mul_of_mulVec_eq_single
-      (A.submatrix (Fin.val : Fin (n + 1) → ℕ) Fin.val)
-      (fun i j hij => hA i.val j.val hij) (fun j => v j.val)
-      hzero _ (leading_mulVec_eq_single_of_sum_eq_zero A v hA hv n)]
-    have hprod :
-        (∏ i : Fin n, A i.val (i.val + 1)) = (n.factorial : R) := by
-      simp only [hsuper]
-      rw [Fin.prod_univ_eq_prod_range (fun i => ((i + 1 : ℕ) : R)) n]
-      norm_cast
-      exact congrArg (fun k : ℕ => (k : R)) (Finset.prod_range_add_one_eq_factorial n)
-    simp only [Matrix.submatrix_apply, Fin.val_castSucc, Fin.val_succ]
-    rw [hprod, hsuper, pow_succ, Nat.factorial_succ]
-    push_cast
-    ring
+  rcases n with _ | n
+  · simp [hzero]
+  rw [det_eq_superdiagonal_prod_mul_of_mulVec_eq_single
+    (A.submatrix (Fin.val : Fin (n + 1) → ℕ) Fin.val)
+    (fun i j hij => hA i.val j.val hij) (fun j => v j.val)
+    hzero _ (leading_mulVec_eq_single_of_sum_eq_zero A v hA hv n)]
+  simp only [Matrix.submatrix_apply, Fin.val_castSucc, Fin.val_succ, hsuper]
+  rw [Fin.prod_univ_eq_prod_range (fun i => ((i + 1 : ℕ) : R)) n, ← Nat.cast_prod,
+    Finset.prod_range_add_one_eq_factorial, pow_succ, Nat.factorial_succ]
+  push_cast
+  ring
 
 
 end Matrix

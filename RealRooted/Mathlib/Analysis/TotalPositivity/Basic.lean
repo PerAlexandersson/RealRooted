@@ -150,27 +150,16 @@ theorem det_submatrix_mul_eq_sum_finset {ι κ R : Type*} [CommRing R] {p k : �
       ∑ s : {s : Finset (Fin p) // s.card = k},
         (A.submatrix rows (s.1.orderEmbOfFin s.2)).det *
           (B.submatrix (s.1.orderEmbOfFin s.2) cols).det := by
-  let L : Matrix (Fin k) (Fin p) R := A.submatrix rows id
-  let M : Matrix (Fin p) (Fin k) R := B.submatrix id cols
-  have hmul : (A * B).submatrix rows cols = L * M := by
+  have hmul : (A * B).submatrix rows cols = A.submatrix rows id * B.submatrix id cols := by
     ext i j
-    simp [L, M, Matrix.mul_apply]
+    simp [Matrix.mul_apply]
   rw [hmul]
-  have hcb := det_submatrix_mul_eq_sum_powersetCard L M id id
-  simp only [submatrix_id_id] at hcb
-  rw [hcb]
-  let e : Set.powersetCard (Fin p) k ≃ {s : Finset (Fin p) // s.card = k} :=
-    ⟨fun s ↦ ⟨s.1, Set.powersetCard.card_eq s⟩, fun s ↦ ⟨s.1, by simp [Set.powersetCard]⟩,
-      fun _ ↦ rfl, fun _ ↦ rfl⟩
-  refine Fintype.sum_equiv e _ _ fun s ↦ ?_
-  have hemb : (Set.powersetCard.ofFinEmbEquiv.symm s : Fin k → Fin p) =
-      (e s).1.orderEmbOfFin (e s).2 := by
-    refine (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono.eq_of_range_eq
-      ((e s).1.orderEmbOfFin (e s).2).strictMono ?_
-    ext r
-    rw [Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem]
-    simp [e, Finset.range_orderEmbOfFin]
-  simp only [L, M, submatrix_submatrix, Function.comp_id, Function.id_comp, hemb]
+  refine (det_submatrix_mul_eq_sum_powersetCard (A.submatrix rows id) (B.submatrix id cols)
+    id id).trans ?_
+  refine Fintype.sum_equiv (Equiv.subtypeEquivRight fun _ => Iff.rfl :
+    Set.powersetCard (Fin p) k ≃ {s : Finset (Fin p) // s.card = k}) _ _ fun s ↦ ?_
+  simp only [submatrix_submatrix, Function.comp_id, Function.id_comp]
+  rfl
 
 variable {ι κ R : Type*} [PartialOrder ι] [PartialOrder κ] [CommRing R]
   [LinearOrder R] [IsStrictOrderedRing R]
