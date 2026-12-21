@@ -47,30 +47,25 @@ private theorem eigenpoly_strict_interlacing {n j : ℕ} (_hj1 : 1 ≤ j) (hj : 
   obtain ⟨u, hu, hu01, hGu⟩ := eigPoly_eq_prod_sorted n (j + 1 + 2) (by lia) (by lia)
   have hQe := isEigenpoly_eq_prod_of (by lia) hQ z hz01 hGz
   have hRe := isEigenpoly_eq_prod_of (by lia) hR u hu01 hGu
-  have hbet : ∀ i : Fin j, ∃ l, u i.castSucc < z l ∧ z l < u i.succ := by
-    intro i
-    have hgroot : ∀ l, (eigPoly n (j + 2 + 1)).eval (u l) = 0 := by
-      intro l
-      rw [show j + 2 + 1 = j + 1 + 2 from rfl, hGu, eval_mul,
-        eval_prod, Finset.prod_eq_zero (Finset.mem_univ l) (by simp), mul_zero]
+  have hroot : ∀ {k : ℕ} (w : Fin k → ℝ) l, (∏ a, (X - C (w a))).IsRoot (w l) :=
+    fun w l => dvd_iff_isRoot.mp (Finset.dvd_prod_of_mem (fun a => X - C (w a)) (Finset.mem_univ l))
+  have hbet : ∀ i : Fin j, ∃ l, u i.castSucc < z l ∧ z l < u i.succ := fun i => by
+    have hgroot : ∀ l, (eigPoly n (j + 1 + 2)).eval (u l) = 0 := fun l => by
+      rw [hGu, eval_mul, (hroot u l).eq_zero, mul_zero]
     obtain ⟨t, ht1, ht2, hft⟩ := zero_between n (j + 2) (by lia) (by lia) (u i.castSucc)
       (u i.succ) (hu01 _).1 (hu (Fin.castSucc_lt_succ (i := i))) (hu01 _).2 (hgroot _) (hgroot _)
     rw [hGz] at hft
     simp only [eval_mul, eval_X, eval_sub, eval_C, eval_prod] at hft
-    have ht0 : 0 < t := lt_trans (hu01 _).1 ht1
-    have htl : t < 1 := lt_trans ht2 (hu01 _).2
-    have htt : t * (t - 1) ≠ 0 := mul_ne_zero ht0.ne' (sub_ne_zero.mpr htl.ne)
+    have htt : t * (t - 1) ≠ 0 :=
+      mul_ne_zero ((hu01 _).1.trans ht1).ne' (sub_ne_zero.mpr (ht2.trans (hu01 _).2).ne)
     obtain ⟨l, -, hl⟩ := Finset.prod_eq_zero_iff.mp ((mul_eq_zero.mp hft).resolve_left htt)
-    rw [sub_eq_zero] at hl
-    exact ⟨l, hl ▸ ht1, hl ▸ ht2⟩
+    exact ⟨l, sub_eq_zero.mp hl ▸ ht1, sub_eq_zero.mp hl ▸ ht2⟩
   have hint := interlace_of_between z u hz hu hbet
-  refine ⟨fun i => z i / (1 - z i), fun i => u i / (1 - u i), fun a b h => moebius_lt (hz h)
-    (hz01 b).2, fun a b h => moebius_lt (hu h) (hu01 b).2, fun i => ?_, fun i => ?_,
+  exact ⟨fun i => z i / (1 - z i), fun i => u i / (1 - u i), fun a b h => moebius_lt (hz h)
+    (hz01 b).2, fun a b h => moebius_lt (hu h) (hu01 b).2,
+    fun i => hQe ▸ hroot (fun k => z k / (1 - z k)) i,
+    fun i => hRe ▸ hroot (fun k => u k / (1 - u k)) i,
     fun i => ⟨moebius_lt (hint i).1 (hz01 i).2, moebius_lt (hint i).2 (hu01 _).2⟩⟩
-  · rw [hQe, IsRoot, eval_prod]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
-  · rw [hRe, IsRoot, eval_prod]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
 
 /-- The canonical reduced polynomial is an eigenpolynomial in the sense used internally here. -/
 theorem eigenpolynomial_isEigenpoly (n j : ℕ) (hj : j + 3 ≤ n) :
@@ -94,31 +89,24 @@ theorem eigenpolynomial_strictInterl (n j : ℕ) (hj1 : 1 ≤ j) (hj : j + 4 ≤
     StrictInterl (eigenpolynomial n j) (eigenpolynomial n (j + 1)) := by
   let Q := eigenpolynomial n j
   let R := eigenpolynomial n (j + 1)
-  have hQ := eigenpolynomial_isEigenpoly n j (by lia)
-  have hR := eigenpolynomial_isEigenpoly n (j + 1) (by lia)
-  change IsEigenpoly n j Q at hQ
-  change IsEigenpoly n (j + 1) R at hR
-  obtain ⟨x, y, hx, hy, hxroot, hyroot, hgap⟩ :=
-    eigenpoly_strict_interlacing hj1 hj hQ hR
-  have hQne : Q ≠ 0 := (eigenpolynomial_monic n j (by lia)).ne_zero
-  have hRne : R ≠ 0 := (eigenpolynomial_monic n (j + 1) (by lia)).ne_zero
+  have hQ : IsEigenpoly n j Q := eigenpolynomial_isEigenpoly n j (by lia)
+  have hR : IsEigenpoly n (j + 1) R := eigenpolynomial_isEigenpoly n (j + 1) (by lia)
+  obtain ⟨x, y, hx, hy, hxroot, hyroot, hgap⟩ := eigenpoly_strict_interlacing hj1 hj hQ hR
   have hQs : Q.Splits := eigenpolynomial_splits n j (by lia)
   have hRs : R.Splits := eigenpolynomial_splits n (j + 1) (by lia)
-  have hQd : Q.natDegree = j := natDegree_eigenpolynomial n j (by lia)
-  have hRd : R.natDegree = j + 1 := natDegree_eigenpolynomial n (j + 1) (by lia)
-  have hQn : Q.roots.Nodup := (eigenpolynomial_roots_simple_pos n j (by lia)).1
-  have hRn : R.roots.Nodup := (eigenpolynomial_roots_simple_pos n (j + 1) (by lia)).1
-  have hQsurj : ∀ r ∈ Q.roots, ∃ i, x i = r := fun r hr =>
-    exists_index_eq_of_mem_roots x hx hxroot hQne hQd.le r hr
-  have hRsurj : ∀ r ∈ R.roots, ∃ i, y i = r := fun r hr =>
-    exists_index_eq_of_mem_roots y hy hyroot hRne hRd.le r hr
-  refine ⟨⟨hQne, hQs⟩, ⟨hRne, hRs⟩, Q.roots.sort (· ≤ ·), R.roots.sort (· ≤ ·),
+  have hQd : Q.natDegree = j := hQ.2.1
+  have hRd : R.natDegree = j + 1 := hR.2.1
+  refine ⟨⟨hQ.1.ne_zero, hQs⟩, ⟨hR.1.ne_zero, hRs⟩, Q.roots.sort (· ≤ ·), R.roots.sort (· ≤ ·),
     Multiset.pairwise_sort _ _, Multiset.pairwise_sort _ _, by simp [Q], by simp [R],
     Or.inl ⟨?_, ?_⟩⟩
   · rw [Multiset.length_sort, Multiset.length_sort,
       ← Splits.natDegree_eq_card_roots hQs, ← Splits.natDegree_eq_card_roots hRs, hQd, hRd]
-  · rw [Polynomial.roots_sort_eq_ofFn hQne hQs hQd hQn x hx hQsurj,
-      Polynomial.roots_sort_eq_ofFn hRne hRs hRd hRn y hy hRsurj]
+  · rw [Polynomial.roots_sort_eq_ofFn hQ.1.ne_zero hQs hQd
+      (eigenpolynomial_roots_simple_pos n j (by lia)).1 x hx
+      fun r hr => exists_index_eq_of_mem_roots x hx hxroot hQ.1.ne_zero hQd.le r hr,
+      Polynomial.roots_sort_eq_ofFn hR.1.ne_zero hRs hRd
+      (eigenpolynomial_roots_simple_pos n (j + 1) (by lia)).1 y hy
+      fun r hr => exists_index_eq_of_mem_roots y hy hyroot hR.1.ne_zero hRd.le r hr]
     exact listInterlaces_ofFn_succ x y hy hgap
 
 end Kostov

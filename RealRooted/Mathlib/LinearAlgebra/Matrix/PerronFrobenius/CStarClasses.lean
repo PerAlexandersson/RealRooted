@@ -113,28 +113,18 @@ lemma each_term_is_nonneg_real_multiple_of_sum_of_triangle_eq {u : ℂ}
   (h_sum : ‖u‖ = ∑ i ∈ s, ‖v i‖)
   (h_ne : u ≠ 0) :
   ∀ i ∈ s, ∃ k : ℝ, k ≥ 0 ∧ v i = (k : ℂ) * u := by
-  have aligned := re_mul_star_eq_norm_mul_norm_of_triangle_eq h_eq h_sum
-  have u_pos : 0 < ‖u‖ := norm_pos_iff.mpr h_ne
   intro i hi
-  by_cases hv : v i = 0
-  · use 0; simp [hv]
-  let k := ‖v i‖ / ‖u‖
-  have k_nonneg : 0 ≤ k := div_nonneg (norm_nonneg _) (norm_nonneg _)
-  use k, k_nonneg
+  have aligned := re_mul_star_eq_norm_mul_norm_of_triangle_eq h_eq h_sum i hi
+  have hu : (‖u‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr h_ne)
   have h : v i * star u = (‖v i‖ * ‖u‖ : ℂ) := by
-    rw [← ofReal_mul, ← aligned i hi]
-    exact eq_coe_re_of_mul_eq_norm_mul (aligned i hi)
-  calc
-    v i = (v i * star u) * u / (u * star u) := by
-      rw [mul_assoc, mul_comm (star u),
-        mul_div_cancel_right₀ _ (mul_star_self_ne_zero.mpr h_ne)]
-    _ = (‖v i‖ * ‖u‖ : ℂ) * u / (↑‖u‖ : ℂ) ^ 2 := by
-      rw [h, RCLike.star_def, RCLike.mul_conj]
-      rfl
-    _ = (k : ℂ) * u := by
-      rw [ofReal_div, ← ofReal_mul]
-      simp only [ofReal_mul]
-      field_simp [norm_ne_zero_iff.mpr h_ne]
+    rw [← ofReal_mul, ← aligned]
+    exact eq_coe_re_of_mul_eq_norm_mul aligned
+  have hs : u * star u = (‖u‖ : ℂ) ^ 2 := by
+    rw [RCLike.star_def, RCLike.mul_conj]
+    rfl
+  refine ⟨‖v i‖ / ‖u‖, by positivity, ?_⟩
+  rw [ofReal_div, div_mul_eq_mul_div, eq_div_iff hu]
+  exact mul_left_cancel₀ hu (by linear_combination u * h - v i * hs)
 
 /--
 If `vi` is a non-negative real multiple `k` of a non-zero vector `u`, then `k` is the

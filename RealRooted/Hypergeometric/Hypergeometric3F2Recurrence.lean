@@ -103,31 +103,24 @@ theorem doublePochhammer_recurrence {a b : ℝ} (ha : 1 ≤ a) (hb : a ≤ b) (n
         (doublePochhammer a b n) := by
   have ha₀ : 0 < a := by linarith
   have hb₀ : 0 < b := by linarith
-  ext k
-  cases k with
-  | zero => simp [doublePochhammerStep]
-  | succ k =>
-    simp only [doublePochhammerStep, coeff_add, coeff_C_mul, coeff_X_mul,
-      coeff_X_mul_derivative, coeff_derivative, coeff_doublePochhammer]
-    have h₁ := doublePochhammerCoeff_row_succ a b (n + 1) (k + 1)
-    have h₂ := row_two a b n (k + 1)
-    have h₃ := row_shift ha₀ hb₀ n k
-    have h₄ := coefficient_identity ha hb n ((k : ℝ) + 1)
-    push_cast at h₁ h₂ h₃
-    have hscale : ((n : ℝ) + 2) * (n + 1) * (n + a + b + 2 * (k + 1)) *
-        (n + a + b + 2 * (k + 1) - 1) ≠ 0 := by
-      have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
-      have hk : 0 ≤ (k : ℝ) := Nat.cast_nonneg k
-      apply ne_of_gt
-      refine mul_pos (mul_pos (mul_pos (by positivity) (by positivity)) (by positivity)) ?_
-      linarith
-    apply mul_left_cancel₀ hscale
-    linear_combination
-      (doublePochhammerCoeff a b (n + 2) (k + 1)) * h₄ -
-      ((n + 1) * (n + a + b + 2 * (k + 1) - 1) *
-        (doublePochhammerD a b n - doublePochhammerE a b n +
-          doublePochhammerB a b n * (k + 1))) * h₁ -
-      doublePochhammerE a b n * h₂ -
-      (2 * doublePochhammerB a b n * (n + 1)) * h₃
+  ext (_ | k)
+  · simp [doublePochhammerStep]
+  simp only [doublePochhammerStep, coeff_add, coeff_C_mul, coeff_X_mul,
+    coeff_X_mul_derivative, coeff_derivative, coeff_doublePochhammer]
+  have h₁ := doublePochhammerCoeff_row_succ a b (n + 1) (k + 1)
+  have h₂ := row_two a b n (k + 1)
+  have h₃ := row_shift ha₀ hb₀ n k
+  have h₄ := coefficient_identity ha hb n ((k : ℝ) + 1)
+  push_cast at h₁ h₂ h₃
+  have hk : (0 : ℝ) < n + a + b + 2 * (k + 1) - 1 := by
+    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n), (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  refine mul_left_cancel₀ (a := ((n : ℝ) + 2) * (n + 1) * (n + a + b + 2 * (k + 1)) *
+    (n + a + b + 2 * (k + 1) - 1)) (mul_pos (by positivity) hk).ne' ?_
+  linear_combination
+    (doublePochhammerCoeff a b (n + 2) (k + 1)) * h₄ -
+    ((n + 1) * (n + a + b + 2 * (k + 1) - 1) *
+      (doublePochhammerD a b n - doublePochhammerE a b n +
+        doublePochhammerB a b n * (k + 1))) * h₁ -
+    doublePochhammerE a b n * h₂ - (2 * doublePochhammerB a b n * (n + 1)) * h₃
 
 end RealRooted.Hypergeometric

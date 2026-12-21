@@ -1013,65 +1013,47 @@ theorem eB_sq_add_eD_sq_lt_one {n : ℕ} (hn : 2 ≤ n) {θ : ℝ}
   have h2r : 0 < 2 * realScale θ + 1 := by linarith
   have hc_props := complexResidue_props hθ
   have h1r : 0 < 1 + realScale θ - (realScale θ) ^ 2 := by nlinarith only [hr0, hr1]
-  have hnc_pos : 0 < ‖complexResidue θ‖ ^ 2 := by
-    rw [hc_props.2.2.2.2.2]; exact div_pos h1r (mul_pos (by linarith) (by linarith))
   have hcos2 : 4 * Real.cos θ ^ 2 = 2 * realScale θ + 1 := by unfold realScale; ring
-  have hsin2 : 4 * Real.sin θ ^ 2 = 3 - 2 * realScale θ := by
-    have := Real.sin_sq_add_cos_sq θ; linarith
+  have hsin2 : 4 * Real.sin θ ^ 2 = 3 - 2 * realScale θ := by linarith [Real.sin_sq_add_cos_sq θ]
+  have h32 : 0 < 3 - 2 * realScale θ := by linarith
   have hRr2 : (complexModulus θ / realScale θ) ^ 2 = (2 * realScale θ + 1)⁻¹ := by
     rw [div_pow, complexModulus_sq hθ]; field_simp [hr0.ne', h2r.ne']
   have hRr_pow : ((complexModulus θ / realScale θ) ^ n) ^ 2 = ((2 * realScale θ + 1) ^ n)⁻¹ := by
     rw [← pow_mul, mul_comm, pow_mul, hRr2, inv_pow]
   have hw_sq : 1 + ((complexModulus θ / realScale θ + Real.cos θ) / Real.sin θ) ^ 2 =
       4 * (3 + 4 * realScale θ) / ((2 * realScale θ + 1) * (3 - 2 * realScale θ)) := by
+    have hc : Real.cos θ ≠ 0 := by linarith [(cos_mem_Ioo_231 hθ).1]
     have hRdiv : complexModulus θ / realScale θ = (2 * Real.cos θ)⁻¹ := by
-      unfold complexModulus; field_simp [hr0.ne', (by linarith [(cos_mem_Ioo_231 hθ).1] : Real.cos θ
-        ≠ 0)]
-    rw [hRdiv, div_pow, one_add_div (sq_pos_of_pos (sin_pos_231 hθ)).ne']
-    have hnum : Real.sin θ ^ 2 + ((2 * Real.cos θ)⁻¹ + Real.cos θ) ^ 2 =
-        (3 + 4 * realScale θ) / (2 * realScale θ + 1) := by
-      have hc_ne : Real.cos θ ≠ 0 := by linarith [(cos_mem_Ioo_231 hθ).1]
-      have h2r_ne : 2 * realScale θ + 1 ≠ 0 := h2r.ne'
-      have hsc := Real.sin_sq_add_cos_sq θ
-      field_simp
-      linear_combination (4 * Real.cos θ ^ 2 * (2 * realScale θ + 1)) * hsc - hcos2
-    rw [hnum]
-    have h32_pos : 0 < 3 - 2 * realScale θ := by linarith
-    have hsin_pos : 0 < Real.sin θ := sin_pos_231 hθ
-    rw [div_div, div_eq_div_iff (by positivity) (by positivity)]
-    linear_combination -((3 + 4 * realScale θ) * (2 * realScale θ + 1)) * hsin2
+      unfold complexModulus; field_simp [hr0.ne']
+    have hs := (sin_pos_231 hθ).ne'
+    rw [hRdiv]
+    field_simp
+    linear_combination
+      (-(16 * Real.cos θ ^ 2 * realScale θ ^ 2 - 16 * Real.cos θ ^ 2 * realScale θ -
+        12 * Real.cos θ ^ 2 + 16 * Real.sin θ ^ 2 * realScale θ ^ 2 +
+        48 * Real.sin θ ^ 2 * realScale θ + 36 * Real.sin θ ^ 2 + 8 * realScale θ ^ 3 +
+        12 * realScale θ ^ 2 - 26 * realScale θ - 15) / 4) * hcos2 -
+      ((2 * realScale θ + 1) * (2 * realScale θ + 3) ^ 2 / 4) * hsin2
   have hid : eB231 ^ 2 + eD231 ^ 2 =
       (1 + realScale θ) ^ 2 / ((2 * realScale θ + 1) ^ (n + 1) * (1 + realScale θ - (realScale θ) ^
         2)) := by
-    have hfac : eB231 ^ 2 + eD231 ^ 2 = eB231 ^ 2 * (1 + ((complexModulus θ / realScale θ + Real.cos
-      θ) / Real.sin
-      θ) ^ 2) := by
-      dsimp only [eD231]; ring
-    rw [hfac, hw_sq]
+    rw [show eB231 ^ 2 + eD231 ^ 2 = eB231 ^ 2 * (1 + ((complexModulus θ / realScale θ +
+      Real.cos θ) / Real.sin θ) ^ 2) by dsimp only [eD231]; ring, hw_sq]
     dsimp only [eB231]
     rw [mul_pow, div_pow, mul_pow, hRr_pow, hc_props.2.2.2.2.2]
     unfold realResidue
     rw [div_pow, pow_succ]
     set t32 : ℝ := 3 - 2 * realScale θ
-    have ht32 : 0 < t32 := by dsimp only [t32]; linarith
     have h34_pos : 0 < 3 + 4 * realScale θ := by linarith
-    have hpow_pos : 0 < (2 * realScale θ + 1) ^ n := pow_pos h2r n
     field_simp; ring
   rw [hid, div_lt_one (mul_pos (pow_pos h2r (n + 1)) h1r)]
   have hpow3 : (2 * realScale θ + 1) ^ 3 ≤ (2 * realScale θ + 1) ^ (n + 1) :=
     pow_le_pow_right₀ (by linarith) (by lia)
   have hmul := mul_le_mul_of_nonneg_right hpow3 h1r.le
-  set x : ℝ := 2 * realScale θ
-  set y : ℝ := 3 - 2 * realScale θ
-  have hx : 0 < x := by dsimp only [x]; linarith
-  have hy : 0 < y := by dsimp only [y]; linarith
-  have hbern : (2 * realScale θ + 1) ^ 3 * (1 + realScale θ - (realScale θ) ^ 2) - (1 + realScale θ)
-    ^ 2 =
-      (realScale θ / 162) * (13 * x ^ 4 + 283 * x ^ 3 * y + 267 * x ^ 2 * y ^ 2 +
-        88 * x * y ^ 3 + 10 * y ^ 4) := by dsimp only [x, y]; ring
-  have hpos : 0 < (realScale θ / 162) * (13 * x ^ 4 + 283 * x ^ 3 * y + 267 * x ^ 2 * y ^ 2 +
-      88 * x * y ^ 3 + 10 * y ^ 4) := by positivity
-  linarith
+  have hx : 0 < 2 * realScale θ := by linarith
+  linarith [hmul, mul_pos hr0 (pow_pos hx 4), mul_pos hr0 (mul_pos (pow_pos hx 3) h32),
+    mul_pos hr0 (mul_pos (pow_pos hx 2) (pow_pos h32 2)),
+    mul_pos hr0 (mul_pos hx (pow_pos h32 3)), mul_pos hr0 (pow_pos h32 4)]
 
 /-! ### 3. Phase Trapping & Complete Proof of `MainTheorem2Statement` -/
 

@@ -57,34 +57,23 @@ theorem dom_of_amplitude {ι : Type*} (s : Finset ι) {S : Set ℝ}
     (hgap : ∀ t ∈ S, ∀ j ∈ s, ‖μ j t‖ < ‖h.lam t‖)
     (hamp : ∀ t ∈ S, ∑ j ∈ s, ‖C j t‖ ≤ 2 * ‖h.amplitude t‖)
     (hS : S ⊆ J) : h.Dom S 1 := by
-  classical
   intro n hn t ht
   unfold Dominates
   rw [hr n t ht]
+  have hpos := h.norm_amplitude_mul_pow_pos (hS ht) n
+  have hg : ∀ j ∈ s, ‖C j t‖ * ‖μ j t‖ ^ n ≤ ‖C j t‖ * ‖h.lam t‖ ^ n := fun j hj ↦ by
+    gcongr; exact (hgap t ht j hj).le
+  have hsum : ∑ j ∈ s, ‖C j t‖ * ‖h.lam t‖ ^ n ≤ 2 * ‖h.amplitude t‖ * ‖h.lam t‖ ^ n := by
+    rw [← Finset.sum_mul]; gcongr; exact hamp t ht
   by_cases hz : ∀ j ∈ s, C j t = 0
-  · have hzero : (∑ j ∈ s, (C j t * μ j t ^ n).re) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [hz j hj]
-      simp
-    rw [hzero, abs_zero]
-    have := h.norm_amplitude_mul_pow_pos (hS ht) n
+  · rw [Finset.sum_eq_zero fun j hj ↦ by simp [hz j hj], abs_zero]
     linarith
   · push Not at hz
     obtain ⟨j, hj, hC⟩ := hz
-    calc
-      _ ≤ ∑ j ∈ s, ‖C j t‖ * ‖μ j t‖ ^ n :=
-        abs_sum_re_mul_pow_le s (fun j ↦ C j t) (fun j ↦ μ j t) n
-      _ < ∑ j ∈ s, ‖C j t‖ * ‖h.lam t‖ ^ n := by
-        apply Finset.sum_lt_sum
-        · intro k hk
-          exact mul_le_mul_of_nonneg_left
-            (pow_le_pow_left₀ (norm_nonneg _) (hgap t ht k hk).le n) (norm_nonneg _)
-        · exact ⟨j, hj, mul_lt_mul_of_pos_left
-            (pow_lt_pow_left₀ (hgap t ht j hj) (norm_nonneg _) (by lia))
-            (norm_pos_iff.mpr hC)⟩
-      _ = (∑ j ∈ s, ‖C j t‖) * ‖h.lam t‖ ^ n := by rw [Finset.sum_mul]
-      _ ≤ _ := mul_le_mul_of_nonneg_right (hamp t ht) (pow_nonneg (norm_nonneg _) n)
+    have := mul_lt_mul_of_pos_left (pow_lt_pow_left₀ (hgap t ht j hj) (norm_nonneg _)
+      (by lia : n ≠ 0)) (norm_pos_iff.mpr hC)
+    linarith [Finset.sum_lt_sum hg ⟨j, hj, this⟩,
+      abs_sum_re_mul_pow_le s (fun j ↦ C j t) (fun j ↦ μ j t) n]
 
 /-- A geometric rate and a strict inequality at `N` supply every later index.
 The rate may depend on the point, so the spectral gap need not be uniform at an edge. -/
