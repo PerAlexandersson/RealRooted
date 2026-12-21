@@ -52,31 +52,18 @@ theorem eval_mul_derivative_neg_of_reciprocal
   have heh := eval_inv_mul_pow_of_reverse_eq_self hh hx.ne
   have hef := eval_inv_mul_pow_of_reverse_eq_self hf hx.ne
   have hed := eval_derivative_inv_mul_pow_of_reverse_eq_self hg hx.ne hr
-  rw [hgh, hfg, Nat.add_assoc] at heh
+  rw [hgh, hfg] at heh
   rw [hfg] at hed
-  have hxpow : x ^ (f.natDegree + 2) = x ^ 2 * x ^ f.natDegree := by
-    rw [pow_add]
-    ring
-  have heq :
-      (h + C a * f).eval x⁻¹ * g.derivative.eval x⁻¹ *
-          x ^ ((f.natDegree + 2) + (f.natDegree + 1)) =
-        -x ^ 2 * ((h + C (a * x ^ 2) * f).eval x * g.derivative.eval x) := by
+  have heq : (h + C a * f).eval x⁻¹ * g.derivative.eval x⁻¹ * x ^ (2 * f.natDegree + 3) =
+      -x ^ 2 * ((h + C (a * x ^ 2) * f).eval x * g.derivative.eval x) := by
     simp only [eval_add, eval_mul, eval_C]
-    calc
-      _ = ((h.eval x⁻¹ + a * f.eval x⁻¹) * x ^ (f.natDegree + 2)) *
-          (g.derivative.eval x⁻¹ * x ^ (f.natDegree + 1)) := by rw [pow_add]; ring
-      _ = (h.eval x⁻¹ * x ^ (f.natDegree + 2) +
-          a * x ^ 2 * (f.eval x⁻¹ * x ^ f.natDegree)) *
-          (g.derivative.eval x⁻¹ * x ^ (f.natDegree + 1)) := by rw [hxpow]; ring
-      _ = _ := by rw [heh, hef, hed]; ring
-  have hpos : 0 < -x ^ 2 *
-      ((h + C (a * x ^ 2) * f).eval x * g.derivative.eval x) :=
-    mul_pos_of_neg_of_neg (neg_neg_of_pos (sq_pos_of_ne_zero hx.ne)) hsign
-  have hpow : x ^ ((f.natDegree + 2) + (f.natDegree + 1)) < 0 := by
-    exact (show Odd ((f.natDegree + 2) + (f.natDegree + 1)) from
-      ⟨f.natDegree + 1, by lia⟩).pow_neg hx
-  rw [← heq] at hpos
-  exact (mul_pos_iff.mp hpos).resolve_left (by intro hp; linarith [hp.2]) |>.1
+    linear_combination (g.derivative.eval x⁻¹ * x ^ (f.natDegree + 1)) *
+      (heh + a * x ^ 2 * hef) + (h.eval x + a * x ^ 2 * f.eval x) * hed
+  have hpos : 0 < (h + C a * f).eval x⁻¹ * g.derivative.eval x⁻¹ * x ^ (2 * f.natDegree + 3) := by
+    rw [heq]
+    exact mul_pos_of_neg_of_neg (by nlinarith [sq_pos_of_ne_zero hx.ne]) hsign
+  exact neg_of_mul_pos_left hpos
+    (Odd.pow_neg ⟨f.natDegree + 1, by lia⟩ hx).le
 
 /-- The positive root flux across a reciprocal degree gap of three is preserved
 by inversion of a negative root. -/

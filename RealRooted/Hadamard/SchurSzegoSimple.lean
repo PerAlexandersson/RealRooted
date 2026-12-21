@@ -979,32 +979,23 @@ private theorem eval_ssc_eq_zero_of_stable {n : ℕ} {P Q T : ℝ[X]} (hQ0 : Q �
       (P.map Complex.ofRealHom + C Complex.I * T.map Complex.ofRealHom).eval z ≠ 0)
     {r : ℝ} (h0 : (ssc n P Q).eval r = 0) (h1 : (ssc n P Q).derivative.eval r = 0)
     (h2 : (ssc n P Q).derivative.derivative.eval r ≠ 0) : (ssc n T Q).eval r = 0 := by
-  set S := ssc n P Q with hS
-  set D := ssc n T Q with hD
-  have hdeg :
-      (P.map Complex.ofRealHom + C Complex.I * T.map Complex.ofRealHom).natDegree ≤ n := by
-    refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-    · rw [natDegree_map]; exact hP
-    · exact (natDegree_C_mul_le _ _).trans (by rw [natDegree_map]; exact hT)
-  have hst := compC_ne_zero n Q hQ0 hQ hQs hneg _ hdeg hstab
+  set S := ssc n P Q
+  set D := ssc n T Q
+  have hst := compC_ne_zero n Q hQ0 hQ hQs hneg _
+    (natDegree_add_le_of_degree_le (natDegree_map_le.trans hP)
+      ((natDegree_C_mul_le _ _).trans (natDegree_map_le.trans hT))) hstab
   rw [compC_split] at hst
   set g : ℝ[X] := D.derivative * S - S.derivative * D with hg
-  have hle : ∀ x : ℝ, g.eval x ≤ 0 := by
-    intro x
+  have hle : ∀ x : ℝ, g.eval x ≤ 0 := fun x => by
     have := hb_ineq hst x
-    simp only [derivative_add, derivative_map, derivative_C_mul, eval_add, eval_mul, eval_C,
-      eval_map_ofReal] at this
-    simp only [hg, eval_sub, eval_mul]
-    simp [Complex.mul_im, Complex.mul_re] at this
+    simp [hg, eval_map_ofReal, Complex.mul_im, Complex.mul_re] at this ⊢
     linarith
-  have hgr : g.eval r = 0 := by simp [hg, h0, h1]
   have hmax : IsLocalMax (fun x => g.eval x) r :=
-    Filter.Eventually.of_forall fun y => by simp only [hgr]; exact hle y
-  have hd := hmax.deriv_eq_zero
-  rw [Polynomial.deriv] at hd
+    Filter.Eventually.of_forall fun y => by simpa [hg, h0, h1] using hle y
+  have hd : g.derivative.eval r = 0 := by simpa using hmax.deriv_eq_zero
   simp only [hg, derivative_sub, derivative_mul, eval_sub, eval_add, eval_mul, h0, h1] at hd
-  have : S.derivative.derivative.eval r * D.eval r = 0 := by linarith
-  exact (mul_eq_zero.mp this).resolve_left h2
+  exact (mul_eq_zero.mp (by linarith : S.derivative.derivative.eval r * D.eval r = 0)).resolve_left
+    h2
 
 /-- A real split nonzero polynomial does not vanish in the upper half-plane. -/
 private theorem eval_map_ne_zero_of_splits {R : ℝ[X]} (hR0 : R ≠ 0) (hRs : R.Splits) (z : ℂ)

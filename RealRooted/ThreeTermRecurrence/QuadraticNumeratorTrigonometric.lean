@@ -93,28 +93,18 @@ theorem one_div_sq_lt_cos_gap (m : ℕ) (hm : 0 < m) :
 theorem eval_neg_cos_grid (ε : ℝ) {m j : ℕ} (hm : 0 < m) (hj : 0 < j) (hjm : j < m) :
     (-1 : ℝ) ^ m * (polynomial 1 2 (1 + ε) m).eval
       (-2 * Real.cos ((j : ℝ) * Real.pi / m)) = ε * (-1) ^ (j + 1) := by
-  have hmreal : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
-  have hm1 : 1 ≤ m := hm
-  let θ := (j : ℝ) * Real.pi / m
-  have hθ0 : 0 < θ := by dsimp [θ]; positivity
-  have hθπ : θ < Real.pi := by
-    dsimp [θ]
-    apply (div_lt_iff₀ (by positivity : (0 : ℝ) < m)).2
-    have hjmreal : (j : ℝ) < m := by exact_mod_cast hjm
-    simpa only [mul_comm (m : ℝ)] using mul_lt_mul_of_pos_right hjmreal Real.pi_pos
-  have hsin := (Real.sin_pos_of_pos_of_lt_pi hθ0 hθπ).ne'
-  have hform := eval_neg_cos_mul_sin ε θ (m - 1)
-  rw [Nat.sub_add_cancel hm1, Nat.cast_sub hm1, Nat.cast_one, sub_add_cancel] at hform
-  have harg : (m : ℝ) * θ = j * Real.pi := by
-    dsimp [θ]
-    field_simp [hmreal]
-  have harg' : ((m : ℝ) - 1) * θ = j * Real.pi - θ := by rw [sub_mul, one_mul, harg]
-  rw [harg, harg', Real.sin_sub, Real.sin_nat_mul_pi, Real.cos_nat_mul_pi] at hform
-  simp only [zero_mul, zero_sub, mul_zero, zero_add] at hform
-  apply mul_right_cancel₀ hsin
-  change (-1 : ℝ) ^ m * (polynomial 1 2 (1 + ε) m).eval (-2 * Real.cos θ) *
-    Real.sin θ = _
-  rw [pow_succ]
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by lia⟩
+  have hjR : (j : ℝ) < n + 1 := by exact_mod_cast hjm
+  have hmpos : (0 : ℝ) < n + 1 := by positivity
+  push_cast
+  generalize hθ : (j : ℝ) * Real.pi / (n + 1) = θ
+  have harg : (n + 1) * θ = j * Real.pi := by rw [← hθ]; field_simp
+  have hsin : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi (by rw [← hθ]; positivity)
+    (by rw [← hθ, div_lt_iff₀ hmpos]; nlinarith [Real.pi_pos])
+  have hform := eval_neg_cos_mul_sin ε θ n
+  rw [harg, show (n : ℝ) * θ = j * Real.pi - θ by linarith, Real.sin_sub, Real.sin_nat_mul_pi,
+    Real.cos_nat_mul_pi] at hform
+  apply mul_right_cancel₀ hsin.ne'
   linear_combination hform
 
 /-- The extra half-grid point has the required opposite sign throughout the prefix range. -/
@@ -122,32 +112,19 @@ theorem eval_neg_cos_half_grid_neg {ε : ℝ} (hε : 0 < ε) {m : ℕ} (hm : 2 �
     (hbound : ε ≤ 1 / (m : ℝ) ^ 2) :
     (-1 : ℝ) ^ m * (polynomial 1 2 (1 + ε) m).eval
       (-2 * Real.cos (Real.pi / (2 * m))) < 0 := by
-  have hmpos : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by lia)
-  let θ := Real.pi / (2 * m)
-  have hθ0 : 0 < θ := by dsimp [θ]; positivity
-  have hθπ : θ < Real.pi := by
-    dsimp [θ]
-    apply (div_lt_iff₀ (by positivity : 0 < 2 * (m : ℝ))).2
-    have hmreal : (2 : ℝ) ≤ m := by exact_mod_cast hm
-    nlinarith [Real.pi_pos]
-  have hsin := Real.sin_pos_of_pos_of_lt_pi hθ0 hθπ
-  have hform := eval_neg_cos_mul_sin ε θ (m - 1)
-  rw [Nat.sub_add_cancel (by lia : 1 ≤ m), Nat.cast_sub (by lia : 1 ≤ m),
-    Nat.cast_one, sub_add_cancel] at hform
-  have harg : (m : ℝ) * θ = Real.pi / 2 := by
-    dsimp [θ]
-    field_simp [hmpos.ne']
-  have harg' : ((m : ℝ) - 1) * θ = Real.pi / 2 - θ := by rw [sub_mul, one_mul, harg]
-  rw [harg, harg', Real.sin_pi_div_two, Real.sin_pi_div_two_sub, mul_one] at hform
   have hgap := one_div_sq_lt_cos_gap m (by lia)
-  have hneg : (-1 : ℝ) ^ m * (polynomial 1 2 (1 + ε) m).eval (-2 * Real.cos θ) *
-      Real.sin θ < 0 := by
-    rw [hform]
-    have he := mul_le_mul_of_nonneg_left (Real.cos_le_one θ) hε.le
-    change 1 / (m : ℝ) ^ 2 < 2 * (1 - Real.cos θ) at hgap
-    nlinarith
-  by_contra hn
-  have he := mul_nonneg (le_of_not_gt hn) hsin.le
-  linarith
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by lia⟩
+  have hmreal : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by lia)
+  push_cast at *
+  generalize hθ : Real.pi / (2 * (n + 1)) = θ at *
+  have harg : (n + 1) * θ = Real.pi / 2 := by rw [← hθ]; field_simp
+  have hsin : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi (by rw [← hθ]; positivity)
+    (by rw [← hθ, div_lt_iff₀ (by positivity)]; nlinarith [Real.pi_pos])
+  have hform := eval_neg_cos_mul_sin ε θ n
+  rw [harg, show (n : ℝ) * θ = Real.pi / 2 - θ by linarith, Real.sin_pi_div_two,
+    Real.sin_pi_div_two_sub] at hform
+  refine neg_of_mul_neg_left (b := Real.sin θ) ?_ hsin.le
+  rw [hform]
+  nlinarith [mul_le_mul_of_nonneg_left (Real.cos_le_one θ) hε.le]
 
 end RealRooted.QuadraticNumerator

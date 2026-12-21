@@ -481,35 +481,21 @@ private lemma eval_zero_normalizedLagPoly_pos {f g : ℝ[X]} {a b c d : ℝ}
   norm_num
   exact mul_pos (inv_pos.mpr (sub_pos.mpr ha)) (sub_pos.mpr ha)
 
-private lemma eval_mul_derivative_normalizedLagPoly_neg {f g : ℝ[X]} {a b c d : ℝ}
+private theorem eval_mul_derivative_normalizedLagPoly_neg {f g : ℝ[X]} {a b c d : ℝ}
     (hsimple : HasSimpleRoots f) (hf_pos : HasPosLeadingCoeff f)
     (hf_neg : ∀ r ∈ f.roots, r < 0) (hgf : StrictInterl g f) (hg_pos : HasPosLeadingCoeff g)
     (hc : 0 < c) (hd : 0 ≤ d) (ha : d < a) {r : ℝ} (hr : f.IsRoot r) :
     (normalizedLagPoly f g a b c d).eval r * f.derivative.eval r < 0 := by
-  have hinv_pos : 0 < (a - d)⁻¹ := inv_pos.mpr (sub_pos.mpr ha)
   have hr_neg := hf_neg r ((mem_roots hf_pos.ne_zero).mpr hr)
-  have hder_ne := hsimple.eval_derivative_ne_zero hr
-  have hgf_sign := hgf.eval_mul_eval_derivative_nonneg hg_pos hf_pos hr
+  have hone : 0 < 1 - r := by linarith
+  have hA := mul_pos (mul_pos (mul_pos hc (neg_pos.2 hr_neg)) hone)
+    (sq_pos_iff.mpr (hsimple.eval_derivative_ne_zero hr))
+  have hB := mul_nonneg (mul_nonneg hd hone.le)
+    (hgf.eval_mul_eval_derivative_nonneg hg_pos hf_pos hr)
   simp only [normalizedLagPoly, eval_mul, eval_C, eval_add, eval_sub, eval_X, eval_pow,
     hr.eq_zero, mul_zero, add_zero]
   rw [mul_assoc]
-  apply mul_neg_of_pos_of_neg hinv_pos
-  calc
-    ((c * r + -c * r ^ 2) * f.derivative.eval r +
-        (d * r * g.eval r - d * g.eval r)) * f.derivative.eval r =
-        c * r * (1 - r) * (f.derivative.eval r) ^ 2 +
-          (-d * (1 - r)) * (g.eval r * f.derivative.eval r) := by ring
-    _ < 0 := by
-      have hder_term : c * r * (1 - r) * (f.derivative.eval r) ^ 2 < 0 := by
-        have hcr : c * r < 0 := mul_neg_of_pos_of_neg hc hr_neg
-        have hone : 0 < 1 - r := by linarith
-        exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hcr hone)
-          (sq_pos_iff.mpr hder_ne)
-      have hlag_term : (-d * (1 - r)) * (g.eval r * f.derivative.eval r) ≤ 0 := by
-        have hone : 0 ≤ 1 - r := by linarith
-        exact mul_nonpos_of_nonpos_of_nonneg
-          (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hd) hone) hgf_sign
-      linarith
+  exact mul_neg_of_pos_of_neg (inv_pos.mpr (sub_pos.mpr ha)) (by nlinarith)
 
 /-- The normalized one-lag family from the endpoint criterion has the
 displayed nonnegative prospective coefficient and is simple negative-rooted.

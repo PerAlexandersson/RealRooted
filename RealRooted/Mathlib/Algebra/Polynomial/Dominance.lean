@@ -30,28 +30,14 @@ theorem eval_neg_ne_zero_of_abs_coeff_term_dominates {p : ℝ[X]} {s : ℝ} (hs 
     (hdominates :
       ∑ k ∈ (range N).erase j, |p.coeff k| * s ^ k < |p.coeff j| * s ^ j) :
     p.eval (-s) ≠ 0 := by
-  have hsum : p.eval (-s) = ∑ k ∈ range N, p.coeff k * (-s) ^ k := by
-    rw [Polynomial.eval_eq_sum_range' hdegree]
   intro hzero
-  rw [hzero] at hsum
-  have hindex_mem : j ∈ range N := mem_range.mpr hindex
-  have hsplit : p.coeff j * (-s) ^ j
-      + ∑ k ∈ (range N).erase j, p.coeff k * (-s) ^ k = 0 := by
-    rw [Finset.add_sum_erase (range N) (fun k => p.coeff k * (-s) ^ k) hindex_mem]
-    exact hsum.symm
-  have habs : |p.coeff j * (-s) ^ j|
-      ≤ ∑ k ∈ (range N).erase j, |p.coeff k * (-s) ^ k| := by
-    have hterm : p.coeff j * (-s) ^ j
-        = -(∑ k ∈ (range N).erase j, p.coeff k * (-s) ^ k) := by
-      linarith [hsplit]
-    rw [hterm, abs_neg]
-    exact Finset.abs_sum_le_sum_abs _ _
-  have hleft : |p.coeff j * (-s) ^ j| = |p.coeff j| * s ^ j := by
+  rw [Polynomial.eval_eq_sum_range' hdegree,
+    ← Finset.add_sum_erase _ _ (mem_range.mpr hindex)] at hzero
+  have key (k : ℕ) : |p.coeff k * (-s) ^ k| = |p.coeff k| * s ^ k := by
     rw [abs_mul, abs_pow, abs_neg, abs_of_pos hs]
-  have hright : ∀ k, |p.coeff k * (-s) ^ k| = |p.coeff k| * s ^ k := by
-    intro k
-    rw [abs_mul, abs_pow, abs_neg, abs_of_pos hs]
-  rw [hleft, Finset.sum_congr rfl (fun k _ => hright k)] at habs
+  have habs := Finset.abs_sum_le_sum_abs (fun k => p.coeff k * (-s) ^ k) ((range N).erase j)
+  have h := congrArg abs (eq_neg_of_add_eq_zero_left hzero)
+  simp only [abs_neg, key] at h habs
   linarith
 
 /-- If a polynomial is nonzero at every negative point in an interval, no root

@@ -197,21 +197,17 @@ theorem eval_mul_derivative_neg {U V L p q r : ℝ[X]}
       (L.eval x < 0 ∧ 0 < p.eval x * q.derivative.eval x)) :
     ∀ x, q.IsRoot x → r.eval x * q.derivative.eval x < 0 := by
   intro x hx
-  have hqpos := hq.hasNonnegCoeffs.pos_leadingCoeff hsimple.ne_zero
   have hlag : 0 ≤ p.eval x * q.derivative.eval x := by
-    rcases hpq with hpzero | hqzero | hpq
-    · simp [hpzero]
-    · exact (hsimple.ne_zero hqzero).elim
-    · exact hpq.eval_mul_eval_derivative_nonneg
-        (hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1) hqpos hx
-  have hder : 0 < (q.derivative.eval x) ^ 2 :=
-    sq_pos_iff.mpr (hsimple.eval_derivative_ne_zero hx)
+    rcases hpq with rfl | rfl | hpq
+    · simp
+    · exact (hsimple.ne_zero rfl).elim
+    · exact hpq.eval_mul_eval_derivative_nonneg (hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1)
+        (hq.hasNonnegCoeffs.pos_leadingCoeff hsimple.ne_zero) hx
+  have hder := sq_pos_iff.mpr (hsimple.eval_derivative_ne_zero hx)
   rw [eval_mul_derivative_eq hrec hx]
-  rcases hstrict x hx with hVstrict | ⟨hLstrict, hlagstrict⟩
-  · exact add_neg_of_neg_of_nonpos (mul_neg_of_neg_of_pos hVstrict hder)
-      (mul_nonpos_of_nonpos_of_nonneg (hL x hx) hlag)
-  · exact add_neg_of_nonpos_of_neg (mul_nonpos_of_nonpos_of_nonneg (hV x hx) hder.le)
-      (mul_neg_of_neg_of_pos hLstrict hlagstrict)
+  rcases hstrict x hx with h | ⟨h1, h2⟩ <;>
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg (hL x hx) hlag,
+      mul_nonpos_of_nonpos_of_nonneg (hV x hx) hder.le]
 
 /-- The strictly negative derivative multiplier mode permits weak input order,
 shared input roots, and a zero predecessor. -/

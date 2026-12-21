@@ -40,27 +40,16 @@ theorem eval_div_eq_sum_residue_div
     g.eval a / f.eval a =
       ∑ r ∈ f.roots.toFinset,
         (g.eval r / f.derivative.eval r) / (a - r) := by
-  have hlag := lagInterp_eq_g hf hfnd hfdeg hgdeg
-  calc
-    g.eval a / f.eval a = (lagInterp f g).eval a / f.eval a := by rw [hlag]
-    _ = _ := by
-      rw [lagInterp, eval_finsetSum, Finset.sum_div]
-      apply Finset.sum_congr rfl
-      intro r hr
-      have hrroot : f.IsRoot r :=
-        isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)
-      have hfactor := mul_divByMonic_eq_iff_isRoot.mpr hrroot
-      have heval := congrArg (Polynomial.eval a) hfactor
-      simp only [eval_mul, eval_sub, eval_X, eval_C] at heval
-      have har : a - r ≠ 0 := by
-        intro har0
-        have har : a = r := sub_eq_zero.mp har0
-        rw [har] at hfa
-        exact hfa hrroot
-      simp only [eval_mul, eval_C]
-      apply (div_eq_div_iff hfa har).2
-      rw [← heval]
-      ring
+  conv_lhs => rw [← lagInterp_eq_g hf hfnd hfdeg hgdeg]
+  rw [lagInterp, eval_finsetSum, Finset.sum_div]
+  refine Finset.sum_congr rfl fun r hr => ?_
+  have hrroot : f.IsRoot r := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)
+  have har : a - r ≠ 0 := sub_ne_zero.mpr fun h => hfa (by rw [h]; exact hrroot)
+  have heval := congrArg (Polynomial.eval a) (mul_divByMonic_eq_iff_isRoot.mpr hrroot)
+  simp only [eval_mul, eval_sub, eval_X, eval_C] at heval
+  simp only [eval_mul, eval_C]
+  rw [div_eq_div_iff hfa har, ← heval]
+  ring
 
 /-- At each simple root of the right polynomial, the residue of a
 positive-leading left interlacer is nonnegative.  The left polynomial need not

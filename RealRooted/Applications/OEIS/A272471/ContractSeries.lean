@@ -82,27 +82,20 @@ theorem eval_eq_coeff_generatingSeries (n : ℕ) (x : ℝ) :
   have h4 := coeff_generatingSeries_add_four x 0
   have h5 := coeff_generatingSeries_add_four x 1
   have h6 := coeff_generatingSeries_add_four x 2
-  norm_num only [Nat.reduceAdd] at h4 h5 h6
-  simp only [coeff_generatingSeries_zero, coeff_generatingSeries_one,
-    coeff_generatingSeries_two, coeff_generatingSeries_three] at h4 h5 h6
+  simp only [Nat.reduceAdd, coeff_generatingSeries_zero, coeff_generatingSeries_one,
+    coeff_generatingSeries_two, coeff_generatingSeries_three, zero_add] at h4 h5 h6
   refine sequence_eq_of_same_lag_four_recurrence
     (P := fun k ↦ (a272471Polynomial k).eval x)
     (Q := fun k ↦ coeff (k + 3) (generatingSeries x))
     (fun (_ : ℕ) (a b c d : ℝ) ↦ 2 * a + (x - 1) * b + (1 + x) * c - d)
     ?_ ?_ ?_ ?_ ?_ ?_ n
   · simpa [a272471Polynomial] using h3.symm
-  · simp only [a272471Polynomial, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_ofNat, Polynomial.eval_X]
-    linarith
-  · simp only [a272471Polynomial, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_ofNat, Polynomial.eval_X, Polynomial.eval_pow]
-    nlinarith [h4, h5]
-  · simp only [a272471Polynomial, Polynomial.eval_add, Polynomial.eval_mul,
+  iterate 3
+    simp only [a272471Polynomial, Polynomial.eval_add, Polynomial.eval_mul,
       Polynomial.eval_ofNat, Polynomial.eval_X, Polynomial.eval_pow]
     nlinarith [h4, h5, h6]
   · intro k
-    rw [a272471Polynomial]
-    simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul,
+    simp only [a272471Polynomial, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul,
       Polynomial.eval_neg, Polynomial.eval_one, Polynomial.eval_ofNat, Polynomial.eval_X]
     ring
   · intro k

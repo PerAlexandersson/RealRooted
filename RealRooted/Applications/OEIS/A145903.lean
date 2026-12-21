@@ -130,7 +130,7 @@ private lemma eval_typeDNarayanaPolynomial_add_two (n : ℕ) (x : ℝ) :
   have : (n : ℝ) + 2 ≠ 0 := by positivity
   field_simp
 
-private lemma eval_rows (x : ℝ) :
+private theorem eval_rows (x : ℝ) :
     (typeDNarayanaPolynomial 2).eval x = 1 + 2 * x + x ^ 2 ∧
       (typeDNarayanaPolynomial 3).eval x = 1 + 6 * x + 6 * x ^ 2 + x ^ 3 ∧
       (typeDNarayanaPolynomial 4).eval x = 1 + 12 * x + 24 * x ^ 2 + 12 * x ^ 3 + x ^ 4 ∧
@@ -149,15 +149,7 @@ private lemma eval_rows (x : ℝ) :
   rw [b2] at b3 d3 b4 d4
   rw [b3] at b4 d4 d5
   rw [b4] at d5
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [d2]
-    ring
-  · rw [d3]
-    ring
-  · rw [d4]
-    ring
-  · rw [d5]
-    ring
+  exact ⟨d2.trans (by ring), d3.trans (by ring), d4.trans (by ring), d5.trans (by ring)⟩
 
 private lemma typeDNarayanaPolynomial_step (n : ℕ) :
     typeDNarayanaPolynomial (n + 4) =

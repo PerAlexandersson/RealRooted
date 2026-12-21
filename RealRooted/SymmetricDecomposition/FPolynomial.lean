@@ -247,28 +247,15 @@ lemma eval_fPolynomial_eq_mul_eval_untransform {d : ℕ} {p : ℝ[X]}
     (fPolynomial d p).eval x = (1 + x) ^ d * p.eval (untransformRoot x) := by
   have h1x_ne : 1 + x ≠ 0 := by grind
   unfold fPolynomial
-  rw [Polynomial.eval_finsetSum, Polynomial.eval_eq_sum_range' (Nat.lt_succ_iff.mpr hd)]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
+  rw [Polynomial.eval_finsetSum, Polynomial.eval_eq_sum_range' (Nat.lt_succ_iff.mpr hd),
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
   have hk_le : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  calc
-    (C (p.coeff k) * X ^ k * (X + 1) ^ (d - k)).eval x
-        = p.coeff k * x ^ k * (x + 1) ^ (d - k) := by simp
-    _ = p.coeff k * x ^ k * (1 + x) ^ (d - k) := by grind
-    _ = p.coeff k * (x ^ k * (1 + x) ^ (d - k)) := by grind
-    _ = p.coeff k * ((1 + x) ^ d * (untransformRoot x) ^ k) := by
-          have hterm :
-              (1 + x) ^ d * (untransformRoot x) ^ k = x ^ k * (1 + x) ^ (d - k) := by
-            calc
-              (1 + x) ^ d * (untransformRoot x) ^ k
-                  = (1 + x) ^ d * (x / (1 + x)) ^ k := by simp [untransformRoot]
-              _ = (1 + x) ^ d * (x ^ k * ((1 + x) ^ k)⁻¹) := by
-                    rw [div_eq_mul_inv, mul_pow, inv_pow]
-              _ = x ^ k * ((1 + x) ^ d * ((1 + x) ^ k)⁻¹) := by grind
-              _ = x ^ k * (1 + x) ^ (d - k) := by rw [← pow_sub₀ (1 + x) h1x_ne hk_le]
-          lia
-    _ = (1 + x) ^ d * (p.coeff k * (untransformRoot x) ^ k) := by ring
+  have hpow : (1 + x) ^ d = (1 + x) ^ (d - k) * (1 + x) ^ k := by
+    rw [← pow_add, Nat.sub_add_cancel hk_le]
+  simp only [untransformRoot, eval_mul, eval_C, eval_pow, eval_X, eval_add, eval_one, div_pow]
+  rw [hpow, add_comm x 1]
+  field_simp
 
 
 lemma transformedLinearFactor_eq {r : ℝ} (h1r_ne : 1 - r ≠ 0) :

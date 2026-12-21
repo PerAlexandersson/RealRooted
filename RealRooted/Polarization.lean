@@ -402,35 +402,20 @@ theorem eval_reducedPolarization_eq_apolarPairing_of_binomialLift_eq_rootPolynom
     (hg : binomialLift n g = polarizationRootPolynomial z) :
     MvPolynomial.eval z (reducedPolarization n f) = apolarPairing n f g := by
   rw [eval_reducedPolarization]
-  unfold apolarPairing
-  apply Finset.sum_congr rfl
-  intro k hk
+  refine Finset.sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  have hsub : n - k ≤ n := Nat.sub_le n k
-  have hback : n - (n - k) = k := Nat.sub_sub_self hkn
   have hcoeff := congrArg (fun p : ℂ[X] => p.coeff (n - k)) hg
-  rw [coeff_binomialLift, ite_eq_left hsub] at hcoeff
+  rw [coeff_binomialLift, ite_eq_left (Nat.sub_le n k)] at hcoeff
   have hrootCoeff :
       (polarizationRootPolynomial z).coeff (n - k) =
         (-1 : ℂ) ^ k * (Finset.univ.val.map z).esymm k := by
     unfold polarizationRootPolynomial
-    rw [Multiset.prod_X_sub_C_coeff]
-    · simp [hback]
-    · simp
+    rw [Multiset.prod_X_sub_C_coeff _ (by simp)]
+    simp [Nat.sub_sub_self hkn]
   rw [hrootCoeff, Nat.choose_symm hkn] at hcoeff
-  have hsign : (-1 : ℂ) ^ k * (-1 : ℂ) ^ k = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul]
-    simp
-  calc
-    f.coeff k * (Finset.univ.val.map z).esymm k =
-        ((-1 : ℂ) ^ k * (-1 : ℂ) ^ k) * f.coeff k *
-          (Finset.univ.val.map z).esymm k := by rw [hsign, one_mul]
-    _ = (-1 : ℂ) ^ k * f.coeff k *
-          ((-1 : ℂ) ^ k * (Finset.univ.val.map z).esymm k) := by ring
-    _ = (-1 : ℂ) ^ k * f.coeff k *
-          ((n.choose k : ℂ) * g.coeff (n - k)) := by rw [hcoeff]
-    _ = (-1 : ℂ) ^ k * (n.choose k : ℂ) * f.coeff k *
-          g.coeff (n - k) := by ring
+  have hsign : (-1 : ℂ) ^ k * (-1 : ℂ) ^ k = 1 := by rw [← mul_pow]; simp
+  linear_combination (-(-1 : ℂ) ^ k * f.coeff k) * hcoeff -
+    f.coeff k * (Finset.univ.val.map z).esymm k * hsign
 
 /-- Grace--Walsh--Szego for reduced coefficients: exact-degree
 upper-half-plane stability is preserved by polarization. -/
