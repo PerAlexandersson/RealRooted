@@ -8,6 +8,7 @@ module
 public import RealRooted.RootVieta.Newton
 public import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Tactic.Ring
 
 /-!
@@ -166,5 +167,92 @@ theorem weightedNewtonSum_eq_sum_roots {p : ℝ[X]} (hp : p.Splits) (g : ℝ[X])
     simp_rw [he]
     rw [Multiset.sum_map_mul_left]
     exact mul_comm _ _
+
+section
+
+open Finset Matrix
+
+private theorem weightedHermiteMatrix_form {p : ℝ[X]} (hp : p.Splits) (g : ℝ[X])
+    (b : Fin p.natDegree → ℝ) :
+    star b ⬝ᵥ (weightedHermiteMatrix p g *ᵥ b) =
+      (p.roots.map fun r => g.eval r * (∑ i : Fin p.natDegree, b i * r ^ i.val) ^ 2).sum := by
+  have he (r : ℝ) : g.eval r * (∑ i : Fin p.natDegree, b i * r ^ i.val) ^ 2 =
+      ∑ i : Fin p.natDegree, ∑ j : Fin p.natDegree,
+        b i * (g.eval r * r ^ (i.val + j.val)) * b j := by
+    rw [pow_two]
+    simp_rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
+    apply sum_congr rfl
+    intro i _
+    apply sum_congr rfl
+    intro j _
+    rw [pow_add]
+    ring
+  simp only [star_trivial, dotProduct, mulVec, weightedHermiteMatrix,
+    weightedNewtonSum_eq_sum_roots hp, he, Multiset.sum_map_sum,
+    Multiset.sum_map_mul_left, Multiset.sum_map_mul_right]
+  apply sum_congr rfl
+  intro i _
+  rw [Finset.mul_sum]
+  apply sum_congr rfl
+  intro j _
+  ring
+
+/-- A split polynomial's weighted Hermite matrix is positive semidefinite
+exactly when the weight is nonnegative at each of its roots.
+
+Adapted from `IntervalPreservers.HermiteInterval` in AlexanderssonFormalizations
+(commit eb6c8807a106f92feae1df571278cdf9e3c462c3, Apache 2.0). -/
+theorem weightedHermiteMatrix_posSemidef_iff {p : ℝ[X]} (hp : p.Splits) (g : ℝ[X]) :
+    (weightedHermiteMatrix p g).PosSemidef ↔ ∀ r ∈ p.roots, 0 ≤ g.eval r := by
+  classical
+  constructor
+  · intro hM r hr
+    let nodes := p.roots.toFinset
+    let value : ℝ → ℝ := fun x => if x = r then 1 else 0
+    let q := Lagrange.interpolate nodes id value
+    have hdeg : q.natDegree < p.natDegree := by
+      by_cases hq : q = 0
+      · have hcard : 0 < p.roots.card := Multiset.card_pos_iff_exists_mem.mpr ⟨r, hr⟩
+        simpa [hq] using hcard.trans_le (card_roots' p)
+      · exact (natDegree_lt_iff_degree_lt hq).mpr
+          ((Lagrange.degree_interpolate_lt _ (Set.injOn_id _)).trans_le
+            (by exact_mod_cast (Multiset.toFinset_card_le p.roots).trans (card_roots' p)))
+    have heval (x : ℝ) : q.eval x = ∑ i : Fin p.natDegree, q.coeff i * x ^ i.val := by
+      rw [q.eval_eq_sum_range' hdeg]
+      exact (Fin.sum_univ_eq_sum_range (fun i : ℕ => q.coeff i * x ^ i) p.natDegree).symm
+    have hnode (x : ℝ) (hx : x ∈ p.roots) : q.eval x = value x :=
+      Lagrange.eval_interpolate_at_node value (Set.injOn_id _) (by simpa [nodes] using hx)
+    have hpos := hM.dotProduct_mulVec_nonneg (fun i : Fin p.natDegree => q.coeff i)
+    rw [weightedHermiteMatrix_form hp] at hpos
+    have hsum : (p.roots.map fun x => g.eval x *
+        (∑ i : Fin p.natDegree, q.coeff i * x ^ i.val) ^ 2).sum =
+        (p.roots.count r : ℝ) * g.eval r := by
+      calc
+        _ = (p.roots.map fun x => if x = r then g.eval r else 0).sum := by
+          congr 1
+          apply Multiset.map_congr rfl
+          intro x hx
+          rw [← heval x, hnode x hx]
+          dsimp only [value]
+          split_ifs with hxr <;> simp [hxr]
+        _ = _ := by
+          induction p.roots using Multiset.induction with
+          | empty => simp
+          | cons a s ih =>
+            by_cases ha : a = r
+            · simp [ha, ih, add_mul, add_comm]
+            · simp [ha, Ne.symm ha, ih]
+    rw [hsum] at hpos
+    exact nonneg_of_mul_nonneg_right hpos (by exact_mod_cast Multiset.count_pos.mpr hr)
+  · intro hg
+    apply PosSemidef.of_dotProduct_mulVec_nonneg (weightedHermiteMatrix_isHermitian p g)
+    intro b
+    rw [weightedHermiteMatrix_form hp]
+    apply Multiset.sum_nonneg
+    intro x hx
+    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
+    exact mul_nonneg (hg r hr) (sq_nonneg _)
+
+end
 
 end Polynomial
