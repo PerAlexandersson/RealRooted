@@ -23,27 +23,14 @@ theorem eq_of_mul_derivative_eq {A : Type*} [CommRing A] [HasUniqueDiv A]
     (hgdiff : U * PowerSeries.derivative g = V * g)
     (hconst : PowerSeries.constantCoeff f = PowerSeries.constantCoeff g) : f = g := by
   obtain ⟨u, rfl⟩ := hg
-  have hW : PowerSeries.derivative f * (u : PowerSeries A) -
-      f * PowerSeries.derivative (u : PowerSeries A) = 0 := by
-    apply hU.mul_left_cancel
-    linear_combination (u : PowerSeries A) * hf - f * hgdiff
-  have hQ : PowerSeries.derivative (f * (↑(u⁻¹) : PowerSeries A)) = 0 := by
-    rw [PowerSeries.derivative.leibniz, PowerSeries.derivative_inv]
+  set w : PowerSeries A := ↑u⁻¹ with hw
+  have hQ : PowerSeries.derivative (f * w) = 0 := by
+    rw [PowerSeries.derivative.leibniz, hw, PowerSeries.derivative_inv]
     simp only [smul_eq_mul]
-    calc
-      _ = ((↑(u⁻¹) : PowerSeries A)) ^ 2 *
-          (PowerSeries.derivative f * (u : PowerSeries A) -
-            f * PowerSeries.derivative (u : PowerSeries A)) := by
-              linear_combination -(PowerSeries.derivative f *
-                (↑(u⁻¹) : PowerSeries A)) * u.mul_inv
-      _ = 0 := by rw [hW]; ring
-  have hc : PowerSeries.constantCoeff (f * (↑(u⁻¹) : PowerSeries A)) = 1 := by
-    rw [map_mul, hconst, ← map_mul, u.mul_inv, map_one]
-  have heq : f * (↑(u⁻¹) : PowerSeries A) = 1 :=
-    PowerSeries.derivative.ext (by rw [hQ, PowerSeries.derivative_one]) (by simpa using hc)
-  calc
-    f = (f * (↑(u⁻¹) : PowerSeries A)) * (u : PowerSeries A) := by
-      rw [mul_assoc, u.inv_mul, mul_one]
-    _ = u := by rw [heq, one_mul]
+    apply hU.mul_left_cancel
+    linear_combination w * hf - f * w ^ 2 * hgdiff - V * f * w * u.mul_inv
+  have heq : f * w = 1 := PowerSeries.derivative.ext (by rw [hQ, PowerSeries.derivative_one])
+    (by rw [map_mul, hconst, ← map_mul, hw, u.mul_inv, map_one])
+  linear_combination (u : PowerSeries A) * heq - f * u.mul_inv
 
 end RealRooted.TuranHurwitz

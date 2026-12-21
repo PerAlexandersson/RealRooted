@@ -180,32 +180,19 @@ theorem esymm_div_choose_le_first_pow
       (t.esymm 1 / (n.choose 1 : ℝ)) ^ j := by
   have hnonneg (k : ℕ) : 0 ≤ t.esymm k / (n.choose k : ℝ) :=
     div_nonneg (Multiset.esymm_nonneg_of_forall_nonneg ht k) (Nat.cast_nonneg _)
-  have hroot :
-      (t.esymm j / (n.choose j : ℝ)) ^ ((j : ℝ)⁻¹) ≤
-        t.esymm 1 / (n.choose 1 : ℝ) := by
-    have haux : ∀ k, 0 < k → k ≤ n →
-        (t.esymm k / (n.choose k : ℝ)) ^ ((k : ℝ)⁻¹) ≤
-          t.esymm 1 / (n.choose 1 : ℝ) := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-          intro hk hkn
-          by_cases hkzero : k = 0
-          · subst k
-            simp
-          · have hkpos : 0 < k := Nat.pos_of_ne_zero hkzero
-            have hstep := esymm_div_choose_rpow_le t hn ht hkpos (by lia)
-            have hind := ih hkpos (by lia)
-            have hstep' :
-                (t.esymm (k + 1) / (n.choose (k + 1) : ℝ)) ^ (((k + 1 : ℕ) : ℝ)⁻¹) ≤
-                  (t.esymm k / (n.choose k : ℝ)) ^ ((k : ℝ)⁻¹) := by
-              simpa [one_div, Nat.cast_add, Nat.cast_one] using hstep
-            exact hstep'.trans hind
-    exact haux j hj hjn
-  have hpow := pow_le_pow_left₀ (Real.rpow_nonneg (hnonneg j) _) hroot j
-  rw [Real.rpow_inv_natCast_pow (hnonneg j) (Nat.ne_of_gt hj)] at hpow
-  simpa using hpow
+  have haux : ∀ k, 0 < k → k ≤ n →
+      (t.esymm k / (n.choose k : ℝ)) ^ (1 / (k : ℝ)) ≤ t.esymm 1 / (n.choose 1 : ℝ) := by
+    intro k hk
+    induction k, hk using Nat.le_induction with
+    | base => simp
+    | succ k hk ih =>
+      intro hkn
+      have h := esymm_div_choose_rpow_le t hn ht hk (by lia)
+      push_cast
+      exact h.trans (ih (by lia))
+  have hpow := pow_le_pow_left₀ (Real.rpow_nonneg (hnonneg j) _) (haux j hj hjn) j
+  rw [one_div] at hpow
+  rwa [Real.rpow_inv_natCast_pow (hnonneg j) hj.ne'] at hpow
 
 /-- For a multiset `t` of nonnegative reals, `j! * e_j(t) ≤ (∑ t) ^ j`. -/
 theorem factorial_mul_esymm_le_sum_pow

@@ -100,26 +100,14 @@ theorem eigenvaluesInc_of_eigenbasis {S Q : Matrix (Fin n) (Fin n) 𝕜} {lam : 
   have hS := hSQ.isHermitian
   have hQQ : Qᴴ * Q = 1 := by
     simpa [star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff'.mp hSQ.unitary)
-  have hconj := hS.eigenvaluesInc_conjTranspose_mul_mul_of_unitary hQQ
-    (Fin.cast (Fintype.card_fin n).symm i)
-  rw [← hconj]
+  have hD := Matrix.isHermitian_diagonal lam
   have hdiag_eq : Matrix.diagonal (fun j ↦ (lam j : 𝕜)) =
-      (Matrix.diagonal lam).map (algebraMap ℝ 𝕜) := by
-    ext a b
-    simp only [Matrix.diagonal_apply, Matrix.map_apply, RCLike.algebraMap_eq_ofReal]
-    split_ifs <;> simp
-  have hcongr := congrFun (IsHermitian.eigenvaluesInc_congr
-    (hSQ.conjTranspose_mul_mul.trans hdiag_eq)
-    (Matrix.isHermitian_conjTranspose_mul_mul Q hS)
-    ((Matrix.isHermitian_diagonal lam).map_algebraMap_real (𝕜 := 𝕜)))
-    (Fin.cast (Fintype.card_fin n).symm i)
-  have hcast :
-      ((Matrix.isHermitian_diagonal lam).map_algebraMap_real (𝕜 := 𝕜)).eigenvaluesInc =
-        (Matrix.isHermitian_diagonal lam).eigenvaluesInc := by
-    ext j
-    rw [IsHermitian.eigenvaluesInc_def, IsHermitian.eigenvaluesInc_def,
-      (Matrix.isHermitian_diagonal lam).eigenvalues₀_map_algebraMap_real]
-  rw [hcongr, hcast, (Matrix.isHermitian_diagonal lam).eigenvaluesInc_diagonal hlam]
+      (Matrix.diagonal lam).map (algebraMap ℝ 𝕜) := (Matrix.diagonal_map (map_zero _)).symm
+  rw [← hS.eigenvaluesInc_conjTranspose_mul_mul_of_unitary hQQ,
+    congrFun (IsHermitian.eigenvaluesInc_congr (hSQ.conjTranspose_mul_mul.trans hdiag_eq)
+      (Matrix.isHermitian_conjTranspose_mul_mul Q hS) (hD.map_algebraMap_real (𝕜 := 𝕜))),
+    IsHermitian.eigenvaluesInc_def, hD.eigenvalues₀_map_algebraMap_real,
+    ← IsHermitian.eigenvaluesInc_def, hD.eigenvaluesInc_diagonal hlam]
   rfl
 
 end ForwardInterlacing

@@ -238,7 +238,7 @@ theorem eq_sum_msymm [Fintype σ] [DecidableEq σ]
     (hP : P.IsSymmetric) (hhom : P.IsHomogeneous n) :
     P = ∑ mu : n.Partition, msymmCoeff P mu • msymm σ R mu := by
   ext d
-  by_cases hd : d.sum (fun _ k => k) = n
+  by_cases hd : d.degree = n
   · rw [coeff_sum]
     simp_rw [coeff_smul, coeff_msymm (R := R) _ d hd]
     let s : Sym σ n :=
@@ -251,16 +251,8 @@ theorem eq_sum_msymm [Fintype σ] [DecidableEq σ]
       classical
       simp]
     rw [msymmCoeff_eq_coeff hP s, Finsupp.toMultiset_toFinsupp]
-  · have coeff_eq_zero (Q : MvPolynomial σ R) (hQ : Q.IsHomogeneous n) : Q.coeff d = 0 := by
-      by_contra hcoeff
-      apply hd
-      change d.degree = n
-      rw [Finsupp.degree_eq_weight_one]
-      exact hQ hcoeff
-    rw [coeff_eq_zero P hhom, coeff_sum]
-    symm
-    apply Finset.sum_eq_zero
-    intro mu _
-    rw [coeff_smul, coeff_eq_zero _ (isHomogeneous_msymm mu), smul_eq_mul, mul_zero]
+  · rw [hhom.coeff_eq_zero hd, coeff_sum]
+    exact (Finset.sum_eq_zero fun mu _ => by
+      rw [coeff_smul, (isHomogeneous_msymm mu).coeff_eq_zero hd, smul_zero]).symm
 
 end MvPolynomial

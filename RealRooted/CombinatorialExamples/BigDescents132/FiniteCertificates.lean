@@ -349,38 +349,26 @@ private theorem eq_bracket_root_intervals
     (∀ (j : ℕ) (hjlt : j + 1 < df),
       ∃ r ∈ Set.Ioo (ptX (2 * j) (by lia)) (ptX (2 * j + 1) (by lia)), g.eval r = 0) ∧
     (∃ r ∈ Set.Ioo (ptX (2 * df - 2) (by lia)) 0, g.eval r = 0) := by
-  have hrf0_ex : ∃ r : ℝ, r < ptX 0 (by lia) ∧ f.eval r = 0 := by
-    rcases exists_neg_eval_sign_of_leadingCoeff hflc (ptX 0 (by lia)) with ⟨M, hM_lt, hM_sign⟩
+  refine ⟨?_, fun k hk1 hklt => ?_, fun j hjlt => ?_, ?_⟩
+  · rcases exists_neg_eval_sign_of_leadingCoeff hflc (ptX 0 (by lia)) with ⟨M, hM_lt, hM_sign⟩
     have hb := hf_sign 0 (by lia)
     simp only [Nat.zero_div, Nat.sub_zero] at hb
     rw [show f.natDegree = (df - 1) + 1 by lia] at hM_sign
     rcases exists_root_of_alt_signs hM_lt hM_sign hb with ⟨r, hr, hfr⟩
     exact ⟨r, hr.2, hfr⟩
-  have hrf_mid_ex : ∀ (k : ℕ) (hk1 : 1 ≤ k) (hklt : k < df),
-      ∃ r ∈ Set.Ioo (ptX (2 * k - 1) (by lia)) (ptX (2 * k) (by lia)), f.eval r = 0 := by
-    intro k hk1 hklt
-    have ha := hf_sign (2 * k - 1) (by lia)
+  · have ha := hf_sign (2 * k - 1) (by lia)
     have hb := hf_sign (2 * k) (by lia)
-    have h1 : df - (2 * k - 1) / 2 - 1 = (df - k - 1) + 1 := by lia
-    have h2 : df - (2 * k) / 2 - 1 = df - k - 1 := by lia
-    rw [h1] at ha; rw [h2] at hb
+    rw [show df - (2 * k - 1) / 2 - 1 = (df - k - 1) + 1 by lia] at ha
+    rw [show df - (2 * k) / 2 - 1 = df - k - 1 by lia] at hb
     exact exists_root_of_alt_signs (hptX_lt (2 * k - 1) (2 * k) (by lia) (by lia) (by lia)) ha hb
-  have hrg_mid_ex : ∀ (j : ℕ) (hjlt : j + 1 < df),
-      ∃ r ∈ Set.Ioo (ptX (2 * j) (by lia)) (ptX (2 * j + 1) (by lia)), g.eval r = 0 := by
-    intro j hjlt
-    have ha := hg_sign (2 * j) (by lia)
+  · have ha := hg_sign (2 * j) (by lia)
     have hb := hg_sign (2 * j + 1) (by lia)
-    have h1 : df - (2 * j) / 2 - (2 * j) % 2 = (df - j - 1) + 1 := by lia
-    have h2 : df - (2 * j + 1) / 2 - (2 * j + 1) % 2 = df - j - 1 := by lia
-    rw [h1] at ha; rw [h2] at hb
+    rw [show df - (2 * j) / 2 - (2 * j) % 2 = (df - j - 1) + 1 by lia] at ha
+    rw [show df - (2 * j + 1) / 2 - (2 * j + 1) % 2 = df - j - 1 by lia] at hb
     exact exists_root_of_alt_signs (hptX_step (2 * j) (by lia)) ha hb
-  have hrg_last_ex : ∃ r ∈ Set.Ioo (ptX (2 * df - 2) (by lia)) 0, g.eval r = 0 := by
-    have ha := hg_sign (2 * df - 2) (by lia)
-    have h1 : df - (2 * df - 2) / 2 - (2 * df - 2) % 2 = 0 + 1 := by lia
-    rw [h1] at ha
-    have hb : 0 < (-1 : ℝ) ^ 0 * g.eval 0 := by simpa using hg0
-    exact exists_root_of_alt_signs (hptX_neg (2 * df - 2) (by lia)) ha hb
-  exact ⟨hrf0_ex, hrf_mid_ex, hrg_mid_ex, hrg_last_ex⟩
+  · have ha := hg_sign (2 * df - 2) (by lia)
+    rw [show df - (2 * df - 2) / 2 - (2 * df - 2) % 2 = 0 + 1 by lia] at ha
+    exact exists_root_of_alt_signs (hptX_neg (2 * df - 2) (by lia)) ha (by simpa using hg0)
 
 /-- Alternating rational brackets yield all roots in the equal-degree case. -/
 private theorem roots_and_interlacing_of_eq_brackets

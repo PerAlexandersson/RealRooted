@@ -201,21 +201,13 @@ theorem eq_of_two_insPos (u' : Fin n → Fin N) (a : Fin N) (q p : ℕ) (hqp : q
     simp only [mem_filter, mem_univ, true_and, mem_union] at hj ⊢
     rcases lt_trichotomy j.val q with h | h | h
     · exact Or.inl ⟨h, hj.2⟩
-    · exfalso; apply hne
-      have : j = ⟨q, by lia⟩ := Fin.ext h
-      rw [← this]; exact hj.2
+    · obtain rfl : j = ⟨q, by lia⟩ := Fin.ext h
+      exact absurd hj.2 hne
     · exact Or.inr ⟨h, hj.1⟩
-  have hc := card_le_card hsub
-  have hc2 := card_union_le (univ.filter (fun j : Fin n => j.val < q ∧ u' j = a))
-    (univ.filter (fun j : Fin n => q < j.val ∧ j.val < p))
-  have hc3 : (univ.filter (fun j : Fin n => q < j.val ∧ j.val < p)).card ≤ p - q - 1 := by
-    calc _ ≤ (Finset.Ioo q p).card := by
-          apply card_le_card_of_injOn (fun j => j.val)
-          · intro j hj
-            simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hj
-            simpa using hj
-          · intro a _ b _ hab; exact Fin.ext hab
-      _ = p - q - 1 := Nat.card_Ioo _ _
+  have hc := (card_le_card hsub).trans (card_union_le _ _)
+  have hc3 : (univ.filter (fun j : Fin n => q < j.val ∧ j.val < p)).card ≤ p - q - 1 :=
+    (card_le_card_of_injOn (t := Ioo q p) Fin.val (fun j hj => by simpa using hj)
+      Fin.val_injective.injOn).trans (by simp)
   unfold cntEq at hq' hp'
   lia
 

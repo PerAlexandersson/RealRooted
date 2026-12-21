@@ -137,25 +137,19 @@ theorem eq_unitriangularInverse_of_sum_mul {A B : LowerTriangularMatrix R}
   funext i j
   induction i using Nat.strong_induction_on with
   | ind i ih =>
+    have hs : ∑ k : Fin i, A i k * B k j =
+        ∑ k : Fin i, if j ≤ (k : ℕ) then A i k * unitriangularInverse A k j else 0 :=
+      Finset.sum_congr rfl fun k _ => by
+        split_ifs with hjk
+        exacts [by rw [ih k k.isLt], by rw [hB (by lia), mul_zero]]
     have hrow := h i j
-    rw [Finset.sum_range_succ, hA, one_mul] at hrow
+    rw [Finset.sum_range_succ, hA, one_mul, ← Fin.sum_univ_eq_sum_range (fun k => A i k * B k j),
+      hs] at hrow
     rw [unitriangularInverse_apply]
     split_ifs at hrow ⊢ with hij
     · subst hij
-      have hs : ∑ k ∈ Finset.range i, A i k * B k i = 0 :=
-        Finset.sum_eq_zero fun k hk => by rw [hB (Finset.mem_range.mp hk), mul_zero]
-      linear_combination hrow - hs
-    · have hs : (∑ k : Fin i,
-            if j ≤ (k : ℕ) then A i k * unitriangularInverse A k j else 0) =
-          ∑ k ∈ Finset.range i, A i k * B k j := by
-        rw [Fin.sum_univ_eq_sum_range (fun k => if j ≤ k then A i k * unitriangularInverse A k j
-          else 0) i]
-        refine Finset.sum_congr rfl fun k hk => ?_
-        have hki := Finset.mem_range.mp hk
-        split_ifs with hjk
-        · rw [ih k hki]
-        · rw [hB (by lia), mul_zero]
-      linear_combination hrow + hs
+      simpa [Fin.is_lt, not_le_of_gt] using hrow
+    · linear_combination hrow
 
 /-- The signed inverse `D R⁻¹ D` of a lower unitriangular matrix, `D = diag((-1)^i)`:
 the matrix `Q` of Xiao, Theorem 3.3 and Lemma 3.4 (arXiv:2612.26829). -/

@@ -495,11 +495,7 @@ theorem elementary_sym_eq (σ : ℝ) :
   have hD1_raw := D1_eq_Y_w σ
   dsimp only at hD1_raw
   have hD1_ne : D1 ≠ 0 := by
-    dsimp only [D1]
-    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num)
-      Complex.I_ne_zero)
-      (pow_ne_zero 3 (Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne')))
-      (Complex.ofReal_ne_zero.mpr (fdc_pos σ).ne')) (fzcInv_ne_zero σ)) (fw_ne_zero σ)
+    simp [D1, (fsu_pos σ).ne', (fdc_pos σ).ne', fzcInv_ne_zero, fw_ne_zero]
   have hpoly : ∀ x : ℂ,
       (fl0 σ + fl1 σ + fl2 σ) * x + (fl0 σ * fl1 σ + fl0 σ * fl2 σ + fl1 σ * fl2 σ) * x ^ 2 +
         (fl0 σ * fl1 σ * fl2 σ) * x ^ 3 =
@@ -507,16 +503,9 @@ theorem elementary_sym_eq (σ : ℝ) :
       ((4 * s ^ 2 * (1 - Z)) / D1) * x ^ 2 + (s ^ 2 / D1) * x ^ 3 := by
     intro x
     have ht := Delta_taylor_eval σ x
-    rw [hD1_raw] at ht
-    have hL : (1 + fl0 σ * x) * (1 + fl1 σ * x) * (1 + fl2 σ * x) =
-        1 + (fl0 σ + fl1 σ + fl2 σ) * x + (fl0 σ * fl1 σ + fl0 σ * fl2 σ + fl1 σ * fl2 σ) * x ^ 2 +
-          (fl0 σ * fl1 σ * fl2 σ) * x ^ 3 := by ring
-    have hR : (D1 + 6 * s * (s - 2 * s * Z + Z ^ 2) * x + 4 * s ^ 2 * (1 - Z) * x ^ 2 + s ^ 2 * x ^
-      3) / D1 =
-        1 + ((6 * s * (s - 2 * s * Z + Z ^ 2)) / D1) * x +
-        ((4 * s ^ 2 * (1 - Z)) / D1) * x ^ 2 + (s ^ 2 / D1) * x ^ 3 := by
-      field_simp [hD1_ne]
-    rw [hL, hR] at ht; linear_combination ht
+    rw [hD1_raw, eq_div_iff hD1_ne] at ht
+    field_simp
+    linear_combination ht
   have h1 := hpoly 1; have hm1 := hpoly (-1); have h2 := hpoly 2
   refine ⟨?_, ?_, ?_⟩
   · linear_combination (1 / 6 : ℂ) * (6 * h1 - 2 * hm1 - h2)

@@ -78,25 +78,15 @@ theorem eval_charpoly_hessenbergSymbol (Q : R[X]) (hQ : Q.coeff 0 = 1) (t : R) (
       Matrix.of (fun i j : Fin n =>
         if j.val ≤ i.val + 1 then -(Q - C t * X).coeff (i.val + 1 - j.val) else 0) := by
     ext i j
-    simp only [Matrix.sub_apply, Matrix.scalar_apply, Matrix.diagonal_apply,
-      laurentSection, hessenbergSymbol, Matrix.of_apply, Polynomial.coeff_sub,
-      Polynomial.coeff_C_mul, Polynomial.coeff_X]
-    by_cases hij : i = j
-    · subst j
-      simp
-    · have hval : i.val ≠ j.val := fun h => hij (Fin.ext h)
-      rw [ite_eq_right hij]
-      by_cases hj : j.val ≤ i.val + 1
-      · have ht : ((i : ℤ) - (j : ℤ) + 1).toNat = i.val + 1 - j.val := by
-          rw [show (i : ℤ) - (j : ℤ) + 1 = ((i.val + 1 : ℕ) : ℤ) - j.val by
-            push_cast; ring, ← Int.ofNat_sub hj]
-          rfl
-        have hn : ¬(i : ℤ) - (j : ℤ) < -1 := by lia
-        have hd : i.val + 1 - j.val ≠ 1 := by lia
-        simp only [ite_eq_right hn, ite_eq_left hj, ht, ite_eq_right hd.symm,
-          mul_zero, sub_zero, zero_sub]
-      · have hn : (i : ℤ) - (j : ℤ) < -1 := by lia
-        simp only [ite_eq_left hn, ite_eq_right hj, sub_zero]
+    simp only [Matrix.sub_apply, Matrix.scalar_apply, Matrix.diagonal_apply, laurentSection,
+      hessenbergSymbol, Matrix.of_apply, Polynomial.coeff_sub, Polynomial.coeff_C_mul,
+      Polynomial.coeff_X]
+    by_cases hj : j.val ≤ i.val + 1
+    · have h1 : ¬((i : ℤ) - j < -1) := by lia
+      have h2 : ((i : ℤ) - j + 1).toNat = i.val + 1 - j.val := by lia
+      have h3 : 1 = i.val + 1 - j.val ↔ i = j := by rw [Fin.ext_iff]; lia
+      by_cases hij : i = j <;> simp [h1, h2, h3, hj, hij]
+    · simp [hj, show (i : ℤ) - j < -1 by lia, show i ≠ j from fun h => hj (by simp [h])]
   rw [hm]
   apply det_coeff_invOfUnit
   simp [hQ]

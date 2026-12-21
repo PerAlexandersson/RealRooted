@@ -54,23 +54,12 @@ theorem eval_asPolynomial_rename_swap (i j : σ) (hij : i ≠ j)
   let f := (Polynomial.evalRingHom (X ⟨j, hij.symm⟩)).comp
     (asPolynomial (R := R) i).toRingHom
   have hf : f = f.comp (rename (R := R) (Equiv.swap i j)).toRingHom := by
-    apply MvPolynomial.ringHom_ext
-    · intro r
-      simp [f]
-    · intro k
-      change Polynomial.eval (X ⟨j, hij.symm⟩)
-          (asPolynomial (R := R) i (X k)) =
-        Polynomial.eval (X ⟨j, hij.symm⟩)
-          (asPolynomial (R := R) i (rename (Equiv.swap i j) (X k)))
-      rw [rename_X]
-      rcases eq_or_ne k i with rfl | hki
-      · rw [asPolynomial_X_self, Equiv.swap_apply_left,
-          asPolynomial_X_of_ne k j hij.symm, Polynomial.eval_X,
-          Polynomial.eval_C]
-      · rcases eq_or_ne k j with rfl | hkj
-        · rw [asPolynomial_X_of_ne i k hki, Equiv.swap_apply_right,
-            asPolynomial_X_self, Polynomial.eval_C, Polynomial.eval_X]
-        · rw [Equiv.swap_apply_of_ne_of_ne hki hkj]
+    refine MvPolynomial.ringHom_ext (fun r => by simp [f]) fun k => ?_
+    rcases eq_or_ne k i with rfl | hki
+    · simp [f, hij.symm]
+    · rcases eq_or_ne k j with rfl | hkj
+      · simp [f, hki]
+      · simp [f, Equiv.swap_apply_of_ne_of_ne hki hkj]
   exact RingHom.congr_fun hf P
 
 /-- The divided difference `(P - swap i j P) / (X i - X j)`, defined by

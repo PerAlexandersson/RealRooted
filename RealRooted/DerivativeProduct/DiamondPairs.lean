@@ -80,25 +80,17 @@ private theorem endpointReplacement_of_krein {f q : ℝ[X]}
   rcases hq with hself | ⟨s, hs⟩
   · exact (hne hself).elim
   · by_cases hs0 : s = 0
-    · left
-      subst s
+    · subst hs0
       simp only [C_0, sub_zero] at hs
-      exact (mul_left_cancel₀ (X_ne_zero : (X : ℝ[X]) ≠ 0) hs).symm
+      exact Or.inl (mul_left_cancel₀ X_ne_zero hs).symm
     · have hq0 : q.IsRoot 0 := by
-        have he := congrArg (eval (0 : ℝ)) hs
-        simp only [eval_mul, eval_X, zero_mul, eval_sub, eval_C, zero_sub] at he
-        exact (mul_eq_zero.mp he.symm).resolve_left (neg_ne_zero.mpr hs0)
+        simpa [hs0, IsRoot.def] using (congrArg (eval 0) hs).symm
       obtain ⟨u, hu⟩ := dvd_iff_isRoot.mpr hq0
       simp only [C_0, sub_zero] at hu
-      have hfactor : f = (X - C s) * u := by
-        apply mul_left_cancel₀ (X_ne_zero : (X : ℝ[X]) ≠ 0)
-        rw [hs, hu]
-        ring
-      have hsr : f.IsRoot s := by simp only [hfactor, IsRoot.def, eval_mul,
-        eval_sub, eval_X, eval_C, sub_self, zero_mul]
-      have hloc := hf.mem_of_isRoot hsr
-      refine Or.inr ⟨-s, u, ⟨by linarith [hloc.2], by linarith [hloc.1]⟩, ?_, hu⟩
-      simpa only [map_neg, sub_eq_add_neg] using hfactor
+      have hfactor : f = (X + C (-s)) * u :=
+        mul_left_cancel₀ X_ne_zero (by rw [hs, hu, map_neg]; ring)
+      have hloc := hf.mem_of_isRoot (show f.IsRoot s by simp [hfactor])
+      exact Or.inr ⟨-s, u, ⟨by linarith [hloc.2], by linarith [hloc.1]⟩, hfactor, hu⟩
 
 /-- An equal-degree upper interval interlacer is a nonnegative weighted sum of single
 root replacements. This is formula (4) without simplicity or interior-root hypotheses. -/

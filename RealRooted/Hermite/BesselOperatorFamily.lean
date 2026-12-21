@@ -149,26 +149,16 @@ theorem eval_besselHomogenization_eq_pow_mul (N : ℕ) (lambda : ℝ) (f : ℝ[X
       z none ^ N *
         (complexify f).eval
           (z (some ()) + z none - (lambda : ℂ) / z none) := by
-  rw [eval_besselHomogenization, Polynomial.eval_eq_sum_range' (n := N + 1)]
-  · rw [Finset.mul_sum]
-    apply sum_congr rfl
-    intro m hm
-    rw [complexify, Polynomial.coeff_map]
-    have hmN : m ≤ N := by simp at hm; lia
-    have hfactor :
-        z (some ()) * z none + z none ^ 2 - (lambda : ℂ) =
-          z none * (z (some ()) + z none - (lambda : ℂ) / z none) := by
+  rw [eval_besselHomogenization, Polynomial.eval_eq_sum_range' (n := N + 1), Finset.mul_sum]
+  · refine sum_congr rfl fun m hm => ?_
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt_succ (mem_range.1 hm))
+    have hfactor : z (some ()) * z none + z none ^ 2 - (lambda : ℂ) =
+        z none * (z (some ()) + z none - (lambda : ℂ) / z none) := by
       field_simp
-    rw [hfactor, mul_pow]
-    calc
-      _ = (f.coeff m : ℂ) * (z none ^ (N - m) * z none ^ m) *
-          (z (some ()) + z none - (lambda : ℂ) / z none) ^ m := by ring
-      _ = _ := by
-        rw [← pow_add, Nat.sub_add_cancel hmN]
-        simp only [Complex.ofRealHom_eq_coe]
-        ring
-  · rw [complexify,
-      Polynomial.natDegree_map_eq_of_injective Complex.ofRealHom.injective]
+    rw [complexify, Polynomial.coeff_map, hfactor, mul_pow, Nat.add_sub_cancel_left, pow_add]
+    simp only [Complex.ofRealHom_eq_coe]
+    ring
+  · rw [complexify, Polynomial.natDegree_map_eq_of_injective Complex.ofRealHom.injective]
     lia
 
 /-- For nonnegative parameter, the denominator-cleared auxiliary of a nonzero

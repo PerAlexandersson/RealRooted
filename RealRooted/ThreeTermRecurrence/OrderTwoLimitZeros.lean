@@ -210,34 +210,16 @@ theorem equimodular_quadratic_roots {A B d : ℂ} {t : ℝ}
     (hA : A ^ 2 = -4 * (t : ℂ) * B)
     (hd : d ^ 2 = A ^ 2 + 4 * B) :
     ‖(A + d) / 2‖ = ‖(A - d) / 2‖ := by
-  let w : ℂ := A / d
-  let s : ℝ := t / (1 - t)
-  have hs : 0 < s := div_pos ht0 (by linarith)
-  have hdsq : d ^ 2 = 4 * (1 - (t : ℂ)) * B := by
-    rw [hd, hA]
-    ring
-  have hwsq : w ^ 2 = -(s : ℂ) := by
-    dsimp [w, s]
-    rw [div_pow]
-    apply (div_eq_iff (pow_ne_zero _ hd0)).mpr
+  obtain ⟨w, rfl⟩ : ∃ w, A = w * d := ⟨A / d, (div_mul_cancel₀ A hd0).symm⟩
+  have h1t : (1 - (t : ℂ)) ≠ 0 := by exact_mod_cast (sub_pos.2 ht1).ne'
+  have hw : w ^ 2 = -((t / (1 - t) : ℝ) : ℂ) := by
+    have h : (w ^ 2 * (1 - t) + t) * d ^ 2 = 0 := by linear_combination hA + (t : ℂ) * hd
     push_cast
-    have htne : (1 - (t : ℂ)) ≠ 0 := by
-      intro heq
-      have : t = 1 := by exact_mod_cast (sub_eq_zero.mp heq).symm
-      linarith
-    field_simp [htne]
-    linear_combination
-      (1 - (t : ℂ)) * hA + (t : ℂ) * hdsq
-  have hnorm := norm_one_add_eq_norm_one_sub_of_sq_neg hs hwsq
-  have hplus : A + d = d * (1 + w) := by
-    dsimp [w]
-    field_simp [hd0]
-    ring
-  have hminus : A - d = d * (w - 1) := by
-    dsimp [w]
-    field_simp [hd0]
-  rw [hplus, hminus, norm_div, norm_div, norm_mul, norm_mul]
-  rw [show ‖w - 1‖ = ‖1 - w‖ by rw [norm_sub_rev], hnorm]
+    field_simp
+    linear_combination (mul_eq_zero.1 h).resolve_right (pow_ne_zero 2 hd0)
+  have hnorm := norm_one_add_eq_norm_one_sub_of_sq_neg (div_pos ht0 (sub_pos.2 ht1)) hw
+  rw [show (w * d + d) / 2 = d / 2 * (1 + w) by ring,
+    show (w * d - d) / 2 = -(d / 2) * (1 - w) by ring, norm_mul, norm_mul, norm_neg, hnorm]
 
 private theorem quadratic_q_eq_ratio_expr {A B d : ℂ}
     (hd : d ^ 2 = A ^ 2 + 4 * B)

@@ -279,29 +279,18 @@ theorem endpoint_factor_jacobi_rootMultiplicity_neg_one
     (n m : ℕ) {alpha : ℝ} (halpha : -1 < alpha) :
     ((1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)).rootMultiplicity (-1) =
       m := by
-  have hm : (-1 : ℝ) < (m : ℝ) := by
-    have hm0 : 0 ≤ (m : ℝ) := by positivity
-    linarith
-  let q := (shiftedJacobi (n - m) alpha m).comp (-X)
-  have hqne : q ≠ 0 := by
-    dsimp [q]
-    intro hzero
-    exact shiftedJacobi_ne_zero (n - m) halpha hm
-      (Polynomial.comp_neg_X_eq_zero_iff.mp hzero)
-  have hqnotroot : ¬q.IsRoot (-1) := by
-    intro hroot
-    have hroot' : (shiftedJacobi (n - m) alpha m).IsRoot 1 := by
-      simpa [q, Polynomial.IsRoot.def] using hroot
-    have hi := shiftedJacobi_isRoot_mem_Ioo (n - m) halpha hm hroot'
-    exact (lt_irrefl (1 : ℝ)) hi.2
+  have hm : (-1 : ℝ) < m := neg_one_lt_zero.trans_le m.cast_nonneg
+  have hqne : (shiftedJacobi (n - m) alpha m).comp (-X) ≠ 0 := fun h =>
+    shiftedJacobi_ne_zero (n - m) halpha hm (Polynomial.comp_neg_X_eq_zero_iff.mp h)
+  have hqnotroot : ¬((shiftedJacobi (n - m) alpha m).comp (-X)).IsRoot (-1) := fun hroot =>
+    lt_irrefl (1 : ℝ) (shiftedJacobi_isRoot_mem_Ioo (n - m) halpha hm
+      (by simpa [Polynomial.IsRoot.def] using hroot)).2
+  have hbase : (1 + X : ℝ[X]) ≠ 0 := by simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
   have hfactor : (1 + X : ℝ[X]) = X - C (-1) := by
     simp only [map_neg, map_one]
     ring
-  have hbase : (1 + X : ℝ[X]) ≠ 0 := by simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
-  rw [show (shiftedJacobi (n - m) alpha m).comp (-X) = q by rfl,
-    Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero m hbase) hqne),
-    hfactor, rootMultiplicity_X_sub_C_pow,
-    rootMultiplicity_eq_zero hqnotroot, add_zero]
+  rw [Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero m hbase) hqne),
+    hfactor, rootMultiplicity_X_sub_C_pow, rootMultiplicity_eq_zero hqnotroot, add_zero]
 
 /-- Every root away from the endpoint is simple. -/
 theorem endpoint_factor_jacobi_hasSimpleRootsExcept

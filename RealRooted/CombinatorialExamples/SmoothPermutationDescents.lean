@@ -178,25 +178,19 @@ theorem eq_row_of_recurrence (p : ℕ → ℝ[X])
         C ((2 * k + 7 : ℝ) * (k + 4)) * ((1 + X) * combination p (k + 1)) -
           C ((k + 1 : ℝ) * (k + 5)) * ((1 - X) ^ 2 * combination p k)) :
     p = row := by
-  funext n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      by_cases hn : n < 6
-      · exact hinit n hn
-      · obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by lia⟩
-        have hprev (j : ℕ) (hj : j ≤ k + 1) : combination p j = combination row j := by
-          simp only [combination]
-          rw [ih (j + 4) (by lia), ih (j + 3) (by lia), ih (j + 2) (by lia),
-            ih (j + 1) (by lia), ih j (by lia)]
-        have h := hrec k
-        rw [hprev (k + 1) le_rfl, hprev k (by lia)] at h
-        have hq : combination p (k + 2) = combination row (k + 2) :=
-          mul_left_cancel₀ (C_ne_zero.mpr (by positivity))
-            (h.trans (combination_recurrence k).symm)
-        simp only [combination] at hq
-        rw [ih (k + 2 + 3) (by lia), ih (k + 2 + 2) (by lia),
-          ih (k + 2 + 1) (by lia), ih (k + 2) (by lia)] at hq
-        linear_combination hq
+  refine funext fun n => Nat.strong_induction_on n fun n ih => ?_
+  refine (lt_or_ge n 6).elim (hinit n) fun hn => ?_
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by lia⟩
+  have hprev (j : ℕ) (hj : j ≤ k + 1) : combination p j = combination row j := by
+    simp only [combination, ih (j + 4) (by lia), ih (j + 3) (by lia), ih (j + 2) (by lia),
+      ih (j + 1) (by lia), ih j (by lia)]
+  have h := hrec k
+  rw [hprev (k + 1) le_rfl, hprev k (by lia)] at h
+  have hq := mul_left_cancel₀ (C_ne_zero.mpr (by positivity))
+    (h.trans (combination_recurrence k).symm)
+  simp only [combination, ih (k + 2 + 3) (by lia), ih (k + 2 + 2) (by lia),
+    ih (k + 2 + 1) (by lia), ih (k + 2) (by lia)] at hq
+  linear_combination hq
 
 /-- The reciprocal-variable form of palindromicity for the auxiliary polynomial. -/
 theorem auxiliary_palindromic (k : ℕ) (t : ℝ) (ht : t ≠ 0) :

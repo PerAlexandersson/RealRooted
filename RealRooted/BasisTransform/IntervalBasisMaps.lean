@@ -807,15 +807,12 @@ theorem endpointPositiveRational_initialIndexException
           -∑ j ∈ Finset.range m, Q.coeff (j + 1) *
             endpointPositiveRationalSequence r (k * r) k
               (n + m - (j + 1))) → k * r < m := by
-  have hq : 0 < k * r := Nat.mul_pos hk hr
-  have hdeg := endpointPositiveRational_natDegrees r (k * r) k hr
-  exact pureLag_initial_index_exception
-    (endpointPositiveRationalSequence r (k * r) k)
-    (endpointPositiveDenominator r k) (endpointPositiveNumerator r (k * r))
-    (k * r) hq (endpointPositiveRational_isCoprime r (k * r) k hr)
-    (endpointPositiveDenominator_coeff_zero r k) hdeg.2 hdeg.1
-    (endpointPositiveNumerator_leadingCoeff_ne_zero r (k * r) hr)
-    (endpointPositiveRationalSequence_generatingFunction r (k * r) k)
+  exact pureLag_initial_index_exception _ _ _ _ (Nat.mul_pos hk hr)
+    (endpointPositiveRational_isCoprime r _ k hr) (endpointPositiveDenominator_coeff_zero r k)
+    (endpointPositiveRational_natDegrees r (k * r) k hr).2
+    (endpointPositiveRational_natDegrees r (k * r) k hr).1
+    (endpointPositiveNumerator_leadingCoeff_ne_zero r _ hr)
+    (endpointPositiveRationalSequence_generatingFunction r _ k)
 
 /-- At the boundary `s=k*r`, the negative-slope order-`k*r` recurrence starts
 at row one and fails at row zero; the shortest all-index order is `k*r+1`. -/
@@ -841,14 +838,11 @@ theorem endpointNegativeRational_initialIndexException
           -∑ j ∈ Finset.range m, Q.coeff (j + 1) *
             endpointNegativeRationalSequence r (k * r) k
               (n + m - (j + 1))) → k * r < m := by
-  have hq : 0 < k * r := Nat.mul_pos hk hr
-  have hdeg := endpointNegativeRational_natDegrees r (k * r) k hr
-  exact pureLag_initial_index_exception
-    (endpointNegativeRationalSequence r (k * r) k)
-    (endpointNegativeDenominator r k) (endpointNegativeNumerator r (k * r))
-    (k * r) hq (endpointNegativeRational_isCoprime r (k * r) k hr)
-    (endpointNegativeDenominator_coeff_zero r k) hdeg.2 hdeg.1
-    (endpointNegativeNumerator_leadingCoeff_ne_zero r (k * r) hr)
-    (endpointNegativeRationalSequence_generatingFunction r (k * r) k)
+  exact pureLag_initial_index_exception _ _ _ _ (Nat.mul_pos hk hr)
+    (endpointNegativeRational_isCoprime r _ k hr) (endpointNegativeDenominator_coeff_zero r k)
+    (endpointNegativeRational_natDegrees r (k * r) k hr).2
+    (endpointNegativeRational_natDegrees r (k * r) k hr).1
+    (endpointNegativeNumerator_leadingCoeff_ne_zero r _ hr)
+    (endpointNegativeRationalSequence_generatingFunction r _ k)
 
 end RealRooted

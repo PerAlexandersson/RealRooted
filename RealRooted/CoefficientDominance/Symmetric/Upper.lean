@@ -52,33 +52,15 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 theorem esym_mul_pow_le (x : ℕ → K) (hnn : ∀ i, 0 ≤ x i) {n j : ℕ} {t : K}
     (ht : 0 ≤ t) :
     esym x n j * t ^ j ≤ ∏ i ∈ range n, (1 + x i * t) := by
-  have hexp : ∏ i ∈ range n, (x i * t + 1)
-      = ∑ U ∈ (range n).powerset, ∏ i ∈ U, (x i * t) := by
-    rw [Finset.prod_add]
-    exact Finset.sum_congr rfl (fun U _ => by simp)
-  have hterm : ∀ U ∈ (range n).powersetCard j,
-      (∏ i ∈ U, x i) * t ^ j = ∏ i ∈ U, (x i * t) := by
-    intro U hU
-    rw [mem_powersetCard] at hU
-    rw [Finset.prod_mul_distrib, Finset.prod_const, hU.2]
-  have hsub : (range n).powersetCard j ⊆ (range n).powerset := by
-    intro U hU
-    rw [mem_powersetCard] at hU
-    exact Finset.mem_powerset.mpr hU.1
-  have hle : ∑ U ∈ (range n).powersetCard j, ∏ i ∈ U, (x i * t)
-      ≤ ∑ U ∈ (range n).powerset, ∏ i ∈ U, (x i * t) := by
-    refine Finset.sum_le_sum_of_subset_of_nonneg hsub (fun U _ _ => ?_)
-    exact Finset.prod_nonneg (fun i _ => mul_nonneg (hnn i) ht)
-  calc
-    esym x n j * t ^ j
-        = ∑ U ∈ (range n).powersetCard j, (∏ i ∈ U, x i) * t ^ j := by
-          rw [esym_eq_sum, Finset.sum_mul]
-    _ = ∑ U ∈ (range n).powersetCard j, ∏ i ∈ U, (x i * t) :=
-      Finset.sum_congr rfl hterm
-    _ ≤ ∑ U ∈ (range n).powerset, ∏ i ∈ U, (x i * t) := hle
-    _ = ∏ i ∈ range n, (x i * t + 1) := hexp.symm
-    _ = ∏ i ∈ range n, (1 + x i * t) :=
-      Finset.prod_congr rfl (fun i _ => by ring)
+  have hterm (k : ℕ) : 0 ≤ esym x n k * t ^ k :=
+    mul_nonneg (by rw [esym_eq_sum]; exact sum_nonneg fun S _ => prod_nonneg fun i _ => hnn i)
+      (pow_nonneg ht k)
+  rw [prod_one_add_eq_sum]
+  by_cases hjn : j ≤ n
+  · exact single_le_sum (f := fun k => esym x n k * t ^ k) (fun k _ => hterm k)
+      (mem_range.2 (by lia))
+  · rw [show esym x n j = 0 from Multiset.esymm_of_card_lt (by simp; lia), zero_mul]
+    exact sum_nonneg fun k _ => hterm k
 
 /-- The upper half of the elementary-symmetric sandwich, split into head and
 tail factors. -/
@@ -129,25 +111,13 @@ theorem esym_le_exp (x : ℕ → ℝ) (hpos : ∀ i, 0 < x i) {n j : ℕ} (hjn :
     prod_one_add_le_exp _ (fun i _ => le_of_lt (div_pos (hpos _) (hpos i)))
   have h2 : ∏ l ∈ Ico j n, (1 + x l / x (j - 1)) ≤ Real.exp (tailSum x n j) :=
     prod_one_add_le_exp _ (fun l _ => le_of_lt (div_pos (hpos l) (hpos _)))
-  have hp1 : (0 : ℝ) ≤ ∏ i ∈ range j, (1 + x (j - 1) / x i) :=
-    Finset.prod_nonneg (fun i _ => by
-      have h := le_of_lt (div_pos (hpos (j - 1)) (hpos i))
-      linarith)
   calc
-    esym x n j
-        ≤ topProd x j * (∏ i ∈ range j, (1 + x (j - 1) / x i))
-            * ∏ l ∈ Ico j n, (1 + x l / x (j - 1)) := esym_le_topProd_mul x hpos hjn
-    _ ≤ topProd x j * Real.exp (headSum x j) * Real.exp (tailSum x n j) := by
-        have hstep : topProd x j * (∏ i ∈ range j, (1 + x (j - 1) / x i))
-            ≤ topProd x j * Real.exp (headSum x j) :=
-          mul_le_mul_of_nonneg_left h1 hP.le
-        refine mul_le_mul hstep h2 (Finset.prod_nonneg (fun l _ => by
-          have h := le_of_lt (div_pos (hpos l) (hpos (j - 1)))
-          linarith)) ?_
-        exact mul_nonneg hP.le (Real.exp_pos _).le
-    _ = topProd x j * Real.exp (headSum x j + tailSum x n j) := by
-      rw [Real.exp_add]
-      ring
+    esym x n j ≤ _ := esym_le_topProd_mul x hpos hjn
+    _ ≤ topProd x j * Real.exp (headSum x j) * Real.exp (tailSum x n j) :=
+      mul_le_mul (mul_le_mul_of_nonneg_left h1 hP.le) h2
+        (prod_nonneg fun l _ => by linarith [div_pos (hpos l) (hpos (j - 1))])
+        (mul_pos hP (Real.exp_pos _)).le
+    _ = _ := by rw [Real.exp_add, mul_assoc]
 
 /-- The unconditional logarithmic-ratio form of the sandwich. -/
 theorem log_ratio_ge_of_pos {x : ℕ → ℝ} (hpos : ∀ i, 0 < x i) {n j : ℕ}

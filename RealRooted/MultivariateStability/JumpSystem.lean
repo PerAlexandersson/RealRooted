@@ -575,37 +575,28 @@ private lemma exists_minimal_support_slope {q : MvPolynomial (Fin n) ℝ} (i : F
   exact_mod_cast heq.symm
 
 /-- A weight-zero truncated exponent is zero or has the minimizer's two degree statistics. -/
-private lemma eq_zero_or_eq_stats_of_weight_eq_zero
+private theorem eq_zero_or_eq_stats_of_weight_eq_zero
     (i : Fin n) (b : (Fin n →₀ ℕ) → ℕ) {γ γs : Fin n →₀ ℕ}
     (hγi : γ i ≤ γs i) (hγsi : 1 ≤ γs i)
     (hle_b : ∀ j, j ≠ i → γ j ≤ b γ)
     (hslope : 1 ≤ γ i → b γs * γ i = b γ * γs i → γs i ≤ γ i)
     (hweight : (γs i : ℤ) * b γ - b γs * γ i = 0) :
     γ = 0 ∨ (γ i = γs i ∧ b γ = b γs) := by
-  classical
-  rcases Nat.eq_zero_or_pos (γ i) with hzero | hpos
+  have heq : b γs * γ i = b γ * γs i := by zify; linarith
+  rcases Nat.eq_zero_or_pos (γ i) with hz | hp
   · left
-    rw [hzero] at hweight
-    have hbzero : b γ = 0 := by
-      have hmul : (γs i : ℤ) * b γ = 0 := by simpa using hweight
-      rcases mul_eq_zero.mp hmul with h | h
-      · lia
-      · exact_mod_cast h
+    have hb : b γ = 0 := by
+      rw [hz, mul_zero] at heq
+      exact ((Nat.mul_eq_zero.1 heq.symm).resolve_right (by lia))
     ext j
-    by_cases hj : j = i
-    · subst j
-      simpa using hzero
+    rcases eq_or_ne j i with rfl | hj
+    · simpa using hz
     · have := hle_b j hj
       simp only [Finsupp.coe_zero, Pi.zero_apply]
       lia
-  · right
-    have heq : b γs * γ i = b γ * γs i := by
-      have : (b γs : ℤ) * γ i = b γ * γs i := by linarith
-      exact_mod_cast this
-    have hγeq : γ i = γs i := le_antisymm hγi (hslope hpos heq)
-    refine ⟨hγeq, ?_⟩
+  · have hγeq : γ i = γs i := le_antisymm hγi (hslope hp heq)
     rw [hγeq] at heq
-    exact (Nat.eq_of_mul_eq_mul_right hγsi heq).symm
+    exact Or.inr ⟨hγeq, (Nat.eq_of_mul_eq_mul_right hγsi heq).symm⟩
 
 /-- An exponent of total degree below three and positive in one coordinate has a basic shape. -/
 private theorem eq_single_or_double_or_pair_of_degree_lt_three

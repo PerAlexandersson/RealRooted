@@ -80,35 +80,8 @@ end Ordered
 recurrence. -/
 theorem esym_succ (x : ℕ → K) (n j : ℕ) :
     esym x (n + 1) (j + 1) = esym x n (j + 1) + x n * esym x n j := by
-  classical
-  have hins : range (n + 1) = insert n (range n) := by
-    ext y
-    simp only [mem_range, Finset.mem_insert]
-    lia
-  have hnot : n ∉ range n := by simp
-  have hdisj : Disjoint (powersetCard (j + 1) (range n))
-      ((powersetCard j (range n)).image (insert n)) := by
-    refine Finset.disjoint_left.mpr (fun S hS hT => ?_)
-    rw [mem_powersetCard] at hS
-    rw [Finset.mem_image] at hT
-    obtain ⟨U, _, rfl⟩ := hT
-    exact hnot (hS.1 (Finset.mem_insert_self n U))
-  have hinj : ∀ S ∈ powersetCard j (range n), ∀ T ∈ powersetCard j (range n),
-      insert n S = insert n T → S = T := by
-    intro S hS T hT hEq
-    rw [mem_powersetCard] at hS hT
-    have hnS : n ∉ S := fun h => hnot (hS.1 h)
-    have hnT : n ∉ T := fun h => hnot (hT.1 h)
-    have h := congrArg (fun U => Finset.erase U n) hEq
-    simpa [Finset.erase_insert hnS, Finset.erase_insert hnT] using h
-  rw [esym_eq_sum, hins, Finset.powersetCard_succ_insert hnot,
-    Finset.sum_union hdisj, Finset.sum_image hinj, esym_eq_sum, esym_eq_sum,
-    Finset.mul_sum]
-  congr 1
-  refine Finset.sum_congr rfl (fun S hS => ?_)
-  rw [mem_powersetCard] at hS
-  have hnS : n ∉ S := fun h => hnot (hS.1 h)
-  rw [Finset.prod_insert hnS]
+  simp [esym, Multiset.esymm, Multiset.range_succ, Multiset.powersetCard_cons,
+    Multiset.map_map, Multiset.sum_map_mul_left]
 
 @[simp] theorem esym_zero (x : ℕ → K) (n : ℕ) : esym x n 0 = 1 := by
   rw [esym_eq_sum, Finset.powersetCard_zero]

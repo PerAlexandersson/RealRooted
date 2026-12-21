@@ -183,45 +183,16 @@ private lemma fixed_point_of_quadratic {G : PowerSeries R[X]}
 theorem eq_nonemptySeries_of_quadratic {G : PowerSeries R[X]}
     (hG : quadraticLinearSeries * G = PowerSeries.X + quadraticFactor * G ^ 2) :
     G = nonemptySeries := by
-  let F := nonemptySeries (R := R)
-  have hGF := fixed_point_of_quadratic hG
-  have hFF := fixed_point_of_quadratic (nonemptySeries_quadratic (R := R))
-  change G = F
-  apply PowerSeries.ext
-  intro N
-  induction N using Nat.strong_induction_on with
-  | _ N ih =>
-    match N with
-    | 0 =>
-      have h := congrArg (PowerSeries.coeff 0) hGF
-      simpa [F] using h
-    | n + 1 =>
-      have hsq : PowerSeries.coeff n (G ^ 2) = PowerSeries.coeff n (F ^ 2) := by
-        simp only [sq, PowerSeries.coeff_mul]
-        refine Finset.sum_congr rfl fun ij hij ↦ ?_
-        have hij' := Finset.mem_antidiagonal.mp hij
-        rw [ih ij.1 (by lia), ih ij.2 (by lia)]
-      have hsq' : PowerSeries.coeff (n - 1) (G ^ 2) =
-          PowerSeries.coeff (n - 1) (F ^ 2) := by
-        simp only [sq, PowerSeries.coeff_mul]
-        refine Finset.sum_congr rfl fun ij hij ↦ ?_
-        have hij' := Finset.mem_antidiagonal.mp hij
-        rw [ih ij.1 (by lia), ih ij.2 (by lia)]
-      have h1 := congrArg (PowerSeries.coeff (n + 1)) hGF
-      have h2 := congrArg (PowerSeries.coeff (n + 1)) hFF
-      simp only [map_add, map_sub, mul_assoc, PowerSeries.coeff_X,
-        PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
-        PowerSeries.coeff_X_pow_mul'] at h1 h2
-      rw [← map_sub] at h1 h2
-      simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul'] at h1 h2
-      by_cases hn : 1 ≤ n
-      · simp only [show (2 ≤ n + 1) ↔ (1 ≤ n) by lia, hn, ↓reduceIte] at h1 h2
-        rw [show n + 1 - 2 = n - 1 by lia] at h1 h2
-        rw [hsq, hsq', ih n (by lia), ih (n - 1) (by lia)] at h1
-        exact h1.trans h2.symm
-      · simp only [show (2 ≤ n + 1) ↔ (1 ≤ n) by lia, hn, ↓reduceIte] at h1 h2
-        rw [hsq, ih n (by lia)] at h1
-        exact h1.trans h2.symm
+  have hF := nonemptySeries_quadratic (R := R)
+  have hu : IsUnit (quadraticLinearSeries -
+      quadraticFactor * (G + nonemptySeries) : PowerSeries R[X]) := by
+    refine MvPowerSeries.isUnit_iff_constantCoeff.mpr ?_
+    change IsUnit (PowerSeries.constantCoeff _)
+    simp [quadraticLinearSeries, quadraticFactor]
+  have h : (G - nonemptySeries) * (quadraticLinearSeries -
+      quadraticFactor * (G + nonemptySeries)) = 0 := by
+    linear_combination hG - hF
+  exact sub_eq_zero.mp (hu.mul_left_eq_zero.mp h)
 
 end Ring
 

@@ -47,32 +47,21 @@ private theorem esym_sq_sub_sq_esym_succ_le
       2 * esym x n k * esym x n (k + 2) := by
   induction n generalizing k with
   | zero =>
-      rw [esym_no_vars_succ x k, esym_no_vars_succ (fun i => x i ^ 2) k]
-      have hleft := esym_nonneg x hx 0 k
-      have hright := esym_nonneg x hx 0 (k + 2)
-      nlinarith [mul_nonneg hleft hright]
+    rw [esym_no_vars_succ x k, esym_no_vars_succ (fun i => x i ^ 2) k]
+    nlinarith [mul_nonneg (esym_nonneg x hx 0 k) (esym_nonneg x hx 0 (k + 2))]
   | succ n ih =>
-      cases k with
-      | zero =>
-          have hmain := ih 0
-          have hxn := hx n
-          have he2 := esym_nonneg x hx n 2
-          rw [esym_succ x n 0, esym_succ (fun i => x i ^ 2) n 0,
-            esym_zero, esym_succ x n 1]
-          simp only [esym_zero, mul_one]
-          norm_num at hmain ⊢
-          nlinarith
-      | succ k =>
-          have hhigh := ih (k + 1)
-          have hlow := ih k
-          have hxn := hx n
-          have hcross : 0 ≤ x n * esym x n k * esym x n (k + 3) :=
-            mul_nonneg (mul_nonneg hxn (esym_nonneg x hx n k))
-              (esym_nonneg x hx n (k + 3))
-          simp only [Nat.add_assoc] at hhigh hlow ⊢
-          rw [esym_succ x n (k + 1), esym_succ (fun i => x i ^ 2) n (k + 1),
-            esym_succ x n k, esym_succ x n (k + 2)]
-          nlinarith
+    cases k with
+    | zero =>
+      rw [esym_succ x n 0, esym_succ (fun i => x i ^ 2) n 0, esym_zero, esym_succ x n 1]
+      simp only [esym_zero, mul_one]
+      have h0 := ih 0
+      norm_num at h0 ⊢
+      nlinarith [hx n, esym_nonneg x hx n 2]
+    | succ k =>
+      rw [esym_succ x n (k + 1), esym_succ (fun i => x i ^ 2) n (k + 1),
+        esym_succ x n k, esym_succ x n (k + 2)]
+      nlinarith [ih (k + 1), ih k, hx n, mul_nonneg (mul_nonneg (hx n) (esym_nonneg x hx n k))
+        (esym_nonneg x hx n (k + 3))]
 
 /-- The off-diagonal mass of the `k`-subset products is bounded by twice the
 product of the adjacent elementary symmetric sums. -/

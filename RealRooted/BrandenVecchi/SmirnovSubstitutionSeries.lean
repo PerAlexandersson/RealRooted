@@ -484,26 +484,12 @@ theorem eq_smirnovSubstitutionSeries_of_product_identity {m : ℕ}
         (∏ i : Fin m, (1 + weight i)) *
           (1 - PowerSeries.C t + PowerSeries.C t * series)) :
     series = smirnovSubstitutionSeries t weight := by
-  let rescaledProduct :=
-    ∏ i : Fin m, (1 + PowerSeries.C t * weight i)
-  let product := ∏ i : Fin m, (1 + weight i)
-  let denominator := rescaledProduct - product * PowerSeries.C t
-  have hseriesDenominator :
-      denominator * series = product * (1 - PowerSeries.C t) := by
-    dsimp only [denominator, rescaledProduct, product]
-    linear_combination hseries
-  have htarget :=
-    smirnovSubstitutionSeries_product_identity t weight hweight
-  have htargetDenominator :
-      denominator * smirnovSubstitutionSeries t weight =
-        product * (1 - PowerSeries.C t) := by
-    dsimp only [denominator, rescaledProduct, product]
-    linear_combination htarget
-  have hconstant : PowerSeries.constantCoeff denominator = 1 - t := by
-    simp [denominator, rescaledProduct, product, hweight]
-  apply (PowerSeries.isRegular_of_isRegular_constantCoeff
-    (hconstant ▸ ht)).left
-  exact hseriesDenominator.trans htargetDenominator.symm
+  have hconstant : PowerSeries.constantCoeff
+      (∏ i : Fin m, (1 + PowerSeries.C t * weight i) -
+        (∏ i : Fin m, (1 + weight i)) * PowerSeries.C t) = 1 - t := by
+    simp [hweight]
+  apply (PowerSeries.isRegular_of_isRegular_constantCoeff (hconstant ▸ ht)).left
+  linear_combination hseries - smirnovSubstitutionSeries_product_identity t weight hweight
 
 /-- Permuting the alphabet weights leaves the substituted Smirnov series
 unchanged when the scalar denominator is regular. -/

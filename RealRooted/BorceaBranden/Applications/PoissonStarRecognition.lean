@@ -35,30 +35,21 @@ theorem eq_starC_of_commutes_raising {c : ℝ} (T : ℝ[X] →ₗ[ℝ] ℝ[X])
     (hT : ∀ p, T (X * (p + C c * p.derivative)) =
       X * (T p + C c * (T p).derivative)) (p : ℝ[X]) :
     T p = starC c (T 1) p := by
-  have hC (a : ℝ) (q : ℝ[X]) : T (C a * q) = C a * T q := by
-    simpa only [smul_eq_C_mul, RingHom.id_apply] using T.map_smul a q
   induction p using Polynomial.induction_on with
-  | C a =>
-      calc
-        T (C a) = C a * T 1 := by simpa only [mul_one] using hC a 1
-        _ = starC c (T 1) (C a * 1) := by rw [starC_C_mul_right, starC_one_right]
-        _ = starC c (T 1) (C a) := by rw [mul_one]
+  | C a => rw [← mul_one (C a), linearMap_C_mul, starC_C_mul_right, starC_one_right]
   | add p q hp hq => rw [map_add, hp, hq, starC_add_right]
   | monomial n a ih =>
-      have hder : X * (C a * X ^ n).derivative = C (n : ℝ) * (C a * X ^ n) := by
-        rw [derivative_C_mul, derivative_X_pow]
-        cases n with
-        | zero => simp
-        | succ n => rw [Nat.add_sub_cancel]; ring
       have hraise : X * (C a * X ^ n + C c * (C a * X ^ n).derivative) =
           C a * X ^ (n + 1) + C (c * n) * (C a * X ^ n) := by
-        rw [Polynomial.C_mul]
-        linear_combination C c * hder
+        cases n with
+        | zero => simp
+        | succ n =>
+          simp only [derivative_C_mul, derivative_X_pow, Nat.add_sub_cancel, map_mul, map_natCast]
+          ring
       have ht := hT (C a * X ^ n)
-      rw [hraise, map_add, hC (c * n) (C a * X ^ n), ih] at ht
+      rw [hraise, map_add, linearMap_C_mul T (c * n), ih] at ht
       have hs := starC_raising c (T 1) (C a * X ^ n)
-      rw [hraise, starC_add_right,
-        starC_C_mul_right c (c * n) (T 1) (C a * X ^ n)] at hs
+      rw [hraise, starC_add_right, starC_C_mul_right c (c * n) (T 1) (C a * X ^ n)] at hs
       linear_combination ht - hs
 
 /-- Commuting with `N_c` is equivalent to Poisson multiplication by the image of `1`. -/
@@ -133,30 +124,21 @@ theorem eq_starC_iff_factorial_mul_eq (c : ℝ) (T : ℝ[X] →ₗ[ℝ] ℝ[X])
   have heq (j : ℕ) :
       A j = C (c ^ j / (j.factorial : ℝ)) * X ^ j * (derivative^[j]) (T 1) ↔
         C (j.factorial : ℝ) * A j = C (c ^ j) * X ^ j * (derivative^[j]) (T 1) := by
-    have hid : C (j.factorial : ℝ) * C (c ^ j / (j.factorial : ℝ)) = C (c ^ j) := by
-      rw [← C_mul]
-      congr 1
-      field_simp
-    constructor
-    · intro h
-      rw [h]
-      simp only [← mul_assoc, hid]
-    · intro h
-      apply mul_left_cancel₀ (show (C (j.factorial : ℝ) : ℝ[X]) ≠ 0 by simp [Nat.factorial_ne_zero])
-      rw [h]
-      simp only [← mul_assoc, hid]
+    have hid : C (j.factorial : ℝ) * (C (c ^ j / (j.factorial : ℝ)) * X ^ j) =
+        C (c ^ j) * X ^ j := by
+      rw [← mul_assoc, ← C_mul, mul_div_cancel₀ _ (by simp [Nat.factorial_ne_zero])]
+    refine (mul_right_inj' (show (C (j.factorial : ℝ) : ℝ[X]) ≠ 0 by
+      simp [Nat.factorial_ne_zero])).symm.trans ?_
+    rw [← mul_assoc, hid]
+  rw [forall_congr' fun j => (heq j).symm]
   constructor
   · intro h j
-    have hab : A = fun j ↦
-        C (c ^ j / (j.factorial : ℝ)) * X ^ j * (derivative^[j]) (T 1) :=
-      differential_coefficients_unique (fun p ↦ by
-        rw [← hA p, h p, starC_eq_sum_input_degree])
-    exact (heq j).mp (congrFun hab j)
+    exact congrFun (differential_coefficients_unique
+      (B := fun j ↦ C (c ^ j / (j.factorial : ℝ)) * X ^ j * (derivative^[j]) (T 1))
+      fun p ↦ by rw [← hA p, h p, starC_eq_sum_input_degree]) j
   · intro h p
     rw [hA, starC_eq_sum_input_degree]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [(heq j).mpr (h j)]
+    exact Finset.sum_congr rfl fun j _ => by rw [h j]
 
 /-- The three recognition conditions: commutation with `N_c`, the factorial differential
 coefficient identities, and Poisson multiplication by the value at `1`. -/

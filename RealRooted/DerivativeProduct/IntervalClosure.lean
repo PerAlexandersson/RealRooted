@@ -51,10 +51,8 @@ private theorem eval_derivProduct_ne_zero_of_roots_gt {w : ℝ[X]} {c : ℕ → 
     (hc0 : c 0 = 1) (hc : ∀ k, 0 ≤ c k) {f g : ℝ[X]} {x : ℝ}
     (hf : IsRealRootedIn (Ioi x) f) (hg : IsRealRootedIn (Ioi x) g)
     (hw : 0 ≤ w.eval x) : (derivProduct w c f g).eval x ≠ 0 := by
-  have hf' := hf.mono (Ioi_subset_Ici_self)
-  have hg' := hg.mono (Ioi_subset_Ici_self)
-  have hfx : f.eval x ≠ 0 := fun h ↦ (lt_irrefl x) (hf.mem_of_isRoot h)
-  have hgx : g.eval x ≠ 0 := fun h ↦ (lt_irrefl x) (hg.mem_of_isRoot h)
+  have hnn {q : ℝ[X]} (hq : IsRealRootedIn (Ioi x) q) (k : ℕ) :=
+    (hq.mono Ioi_subset_Ici_self).negOnePow_mul_eval_iterate_derivative_nonneg k
   have hsign (k : ℕ) (u v : ℝ) :
       (-1 : ℝ) ^ (f.natDegree + g.natDegree) * (f.leadingCoeff * g.leadingCoeff) * (u * v) =
         ((-1) ^ (f.natDegree + k) * f.leadingCoeff * u) *
@@ -63,21 +61,15 @@ private theorem eval_derivProduct_ne_zero_of_roots_gt {w : ℝ[X]} {c : ℕ → 
     rw [pow_add, pow_add, pow_add]
     linear_combination (-((-1 : ℝ) ^ f.natDegree * (-1) ^ g.natDegree * f.leadingCoeff *
       g.leadingCoeff * u * v)) * h
+  have hpos {q : ℝ[X]} (hq : IsRealRootedIn (Ioi x) q) :
+      0 < (-1) ^ (q.natDegree + 0) * q.leadingCoeff * q.eval x :=
+    (hnn hq 0).lt_of_ne' (mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num))
+      (leadingCoeff_ne_zero.mpr hq.ne_zero)) fun h => lt_irrefl x (hq.mem_of_isRoot h))
   refine eval_derivProduct_ne_zero hc0 hc hw
     (s := (-1 : ℝ) ^ (f.natDegree + g.natDegree) * (f.leadingCoeff * g.leadingCoeff))
     (fun k ↦ ?_) ?_
-  · rw [hsign]
-    exact mul_nonneg (hf'.negOnePow_mul_eval_iterate_derivative_nonneg k)
-      (hg'.negOnePow_mul_eval_iterate_derivative_nonneg k)
-  · rw [hsign 0]
-    have h1 := hf'.negOnePow_mul_eval_iterate_derivative_nonneg 0
-    have h2 := hg'.negOnePow_mul_eval_iterate_derivative_nonneg 0
-    simp only [Function.iterate_zero, id, add_zero] at h1 h2 ⊢
-    have hne1 := mul_ne_zero (mul_ne_zero (pow_ne_zero f.natDegree (by norm_num : (-1 : ℝ) ≠ 0))
-      (leadingCoeff_ne_zero.mpr hf.ne_zero)) hfx
-    have hne2 := mul_ne_zero (mul_ne_zero (pow_ne_zero g.natDegree (by norm_num : (-1 : ℝ) ≠ 0))
-      (leadingCoeff_ne_zero.mpr hg.ne_zero)) hgx
-    exact mul_pos (lt_of_le_of_ne h1 hne1.symm) (lt_of_le_of_ne h2 hne2.symm)
+  · rw [hsign]; exact mul_nonneg (hnn hf k) (hnn hg k)
+  · rw [hsign 0]; exact mul_pos (hpos hf) (hpos hg)
 
 /-- A nonzero real-rooted derivative product stays in the common input interval when the
 weight is nonnegative outside it. -/

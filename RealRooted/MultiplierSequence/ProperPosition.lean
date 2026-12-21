@@ -174,31 +174,24 @@ theorem eulerShift_strictInterl_of_pos
     (fun k => by positivity) hfg
   simpa only [diagonalOperator_natCast_add_eq_eulerShift] using h
 
+/-- The unshifted Euler operator is the diagonal operator of the natural numbers, and a nonzero
+output forces positive degree. -/
+private theorem eulerShift_zero_aux {f : ℝ[X]} (hf : eulerShift 0 f ≠ 0) :
+    diagonalOperator (fun k => (k : ℝ)) f = eulerShift 0 f ∧ 0 < f.natDegree := by
+  have hmap : diagonalOperator (fun k => (k : ℝ)) f = eulerShift 0 f := by
+    simpa only [add_zero] using diagonalOperator_natCast_add_eq_eulerShift 0 f
+  refine ⟨hmap, Nat.pos_of_ne_zero fun hdeg => hf ?_⟩
+  rw [← hmap, ← eulerOperator_eq_diagonalOperator_natCast,
+    Polynomial.derivative_eq_zero.mpr hdeg]
+  simp
+
 /-- The unshifted Euler operator preserves directed proper position when both
 outputs are nonzero. -/
 theorem eulerShift_zero_strictInterl_of_nonzero
     {f g : ℝ[X]} (hf : eulerShift 0 f ≠ 0) (hg : eulerShift 0 g ≠ 0)
     (hfg : StrictInterl f g) : StrictInterl (eulerShift 0 f) (eulerShift 0 g) := by
-  have hmap_f : diagonalOperator (fun k => (k : ℝ)) f = eulerShift 0 f := by
-    simpa only [add_zero] using diagonalOperator_natCast_add_eq_eulerShift 0 f
-  have hmap_g : diagonalOperator (fun k => (k : ℝ)) g = eulerShift 0 g := by
-    simpa only [add_zero] using diagonalOperator_natCast_add_eq_eulerShift 0 g
-  have hfdeg : 0 < f.natDegree := by
-    apply Nat.pos_of_ne_zero
-    intro hdeg
-    apply hf
-    rw [← hmap_f]
-    rw [← eulerOperator_eq_diagonalOperator_natCast,
-      Polynomial.derivative_eq_zero.mpr hdeg]
-    simp
-  have hgdeg : 0 < g.natDegree := by
-    apply Nat.pos_of_ne_zero
-    intro hdeg
-    apply hg
-    rw [← hmap_g]
-    rw [← eulerOperator_eq_diagonalOperator_natCast,
-      Polynomial.derivative_eq_zero.mpr hdeg]
-    simp
+  obtain ⟨hmap_f, hfdeg⟩ := eulerShift_zero_aux hf
+  obtain ⟨hmap_g, hgdeg⟩ := eulerShift_zero_aux hg
   let N := max f.natDegree g.natDegree
   have h := IsFiniteMultiplierSequence.strictInterl_diagonalOperator
     (isMultiplierSequence_natCast.finite N) hfg (le_max_left _ _) (le_max_right _ _)

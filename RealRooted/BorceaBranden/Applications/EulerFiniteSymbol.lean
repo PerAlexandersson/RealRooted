@@ -187,31 +187,18 @@ theorem eulerBidiagonalStepWithConstant_degree_pos
   have hcoeff :
       (eulerBidiagonalStepWithConstant c d p).coeff (m + 1) =
         ((d : ℝ) + 1 - (m : ℝ)) * p.leadingCoeff := by
-    rw [eulerBidiagonalStepWithConstant_eq_bidiagonalOperator,
-      coeff_bidiagonalOperator_succ]
-    have hzero : p.coeff (m + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by simp [m])
-    rw [hzero, mul_zero, zero_add]
-    have htop : p.coeff m = p.leadingCoeff :=
-      p.coeff_natDegree
-    rw [htop]
+    rw [eulerBidiagonalStepWithConstant_eq_bidiagonalOperator, coeff_bidiagonalOperator_succ,
+      coeff_eq_zero_of_natDegree_lt (by simp [m] : p.natDegree < m + 1), mul_zero, zero_add,
+      p.coeff_natDegree]
     simp [eulerBeta]
-  have hbeta : 0 < (d : ℝ) + 1 - (m : ℝ) := by
-    have hcast : (m : ℝ) ≤ (d : ℝ) := by exact_mod_cast hpdeg
-    linarith
-  have hcoeff_pos :
-      0 < (eulerBidiagonalStepWithConstant c d p).coeff (m + 1) := by
+  have hcoeff_pos : 0 < (eulerBidiagonalStepWithConstant c d p).coeff (m + 1) := by
     rw [hcoeff]
-    exact mul_pos hbeta hp
-  have hupper :
-      (eulerBidiagonalStepWithConstant c d p).natDegree ≤ m + 1 := by
-    rw [eulerBidiagonalStepWithConstant_eq_bidiagonalOperator]
-    exact natDegree_bidiagonalOperator_le _ _ _
-  have hdegree :
-      (eulerBidiagonalStepWithConstant c d p).natDegree = m + 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero hupper hcoeff_pos.ne'
-  refine ⟨hdegree, ?_⟩
-  rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]
+    exact mul_pos (by have := (Nat.cast_le (α := ℝ)).2 hpdeg; linarith) hp
+  have hdegree : (eulerBidiagonalStepWithConstant c d p).natDegree = m + 1 :=
+    natDegree_eq_of_le_of_coeff_ne_zero
+      (by rw [eulerBidiagonalStepWithConstant_eq_bidiagonalOperator]
+          exact natDegree_bidiagonalOperator_le _ _ _) hcoeff_pos.ne'
+  exact ⟨hdegree, by rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]⟩
 
 theorem eulerBidiagonalStep_eq_stepWithConstant_one (d : ℕ) (p : ℝ[X]) :
     eulerBidiagonalStep d p = eulerBidiagonalStepWithConstant 1 d p := by

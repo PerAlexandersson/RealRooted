@@ -54,29 +54,22 @@ theorem energy_center_le {l : ℝ} (hl : 0 < l) {p : ℝ[X]}
     (hp : X * (1 - X) * p.derivative.derivative +
       (1 - 2 * X) * p.derivative + C l * p = 0) (x : ℝ) :
     (energy l p).eval (1 / 2) ≤ (energy l p).eval x := by
-  have hder := derivative_energy hl.ne' hp
-  have hcont := (energy l p).continuous
-  have hdiff := (energy l p).differentiable
+  have hd (y : ℝ) : deriv (fun y => (energy l p).eval y) y =
+      l⁻¹ * (p.derivative.eval y) ^ 2 * (2 * y - 1) := by
+    rw [Polynomial.deriv, derivative_energy hl.ne' hp]
+    simp only [eval_mul, eval_C, eval_sub, eval_ofNat, eval_X, eval_one, eval_pow]
+    ring
   rcases le_total x (1 / 2) with hx | hx
-  · have hanti : AntitoneOn (fun y => (energy l p).eval y) (Iic (1 / 2)) := by
-      apply antitoneOn_of_deriv_nonpos (convex_Iic _) hcont.continuousOn
-        hdiff.differentiableOn
-      intro y hy
-      rw [Polynomial.deriv, hder]
-      simp only [eval_mul, eval_C, eval_sub, eval_ofNat, eval_X, eval_one, eval_pow]
-      have hy' : y ≤ 1 / 2 := interior_subset hy
-      exact mul_nonpos_of_nonpos_of_nonneg
-        (mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr hl.le) (by linarith)) (sq_nonneg _)
-    exact hanti hx le_rfl hx
-  · have hmono : MonotoneOn (fun y => (energy l p).eval y) (Ici (1 / 2)) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Ici _) hcont.continuousOn
-        hdiff.differentiableOn
-      intro y hy
-      rw [Polynomial.deriv, hder]
-      simp only [eval_mul, eval_C, eval_sub, eval_ofNat, eval_X, eval_one, eval_pow]
-      have hy' : 1 / 2 ≤ y := interior_subset hy
-      exact mul_nonneg (mul_nonneg (inv_nonneg.mpr hl.le) (by linarith)) (sq_nonneg _)
-    exact hmono le_rfl hx hx
+  · exact antitoneOn_of_deriv_nonpos (convex_Iic _) (energy l p).continuous.continuousOn
+      (energy l p).differentiable.differentiableOn (fun y hy => by
+        rw [hd]
+        exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
+          (by linarith [Set.mem_Iic.1 (interior_subset hy)])) hx (le_refl (1 / 2 : ℝ)) hx
+  · exact monotoneOn_of_deriv_nonneg (convex_Ici _) (energy l p).continuous.continuousOn
+      (energy l p).differentiable.differentiableOn (fun y hy => by
+        rw [hd]
+        exact mul_nonneg (by positivity)
+          (by linarith [Set.mem_Ici.1 (interior_subset hy)])) (le_refl (1 / 2 : ℝ)) hx hx
 
 /-- Shifted Legendre polynomials satisfy the equation used by the Sonin energy. -/
 theorem shiftedLegendreReal_differential_equation (n : ℕ) :

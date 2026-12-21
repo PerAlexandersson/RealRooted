@@ -62,25 +62,19 @@ theorem eq_parityProduct_of_thirdOrderRecurrence
     (h0 : P 0 = s 0 * t 0) (h1 : P 1 = s 1 * t 0) (h2 : P 2 = s 1 * t 1)
     (hc : s 1 * t 1 - s 2 * t 0 = μ * (s 1 * t 0 - s 0 * t 1)) :
     ∀ m, P (2 * m) = s m * t m ∧ P (2 * m + 1) = s (m + 1) * t m := by
-  have hE := parityProduct_casoratian hs ht hc
   have key : ∀ m, P (2 * m) = s m * t m ∧ P (2 * m + 1) = s (m + 1) * t m ∧
       P (2 * m + 2) = s (m + 1) * t (m + 1) := by
     intro m
     induction m with
-    | zero => exact ⟨by simpa using h0, by simpa using h1, by simpa using h2⟩
+    | zero => simpa using ⟨h0, h1, h2⟩
     | succ m ih =>
       obtain ⟨e0, e1, e2⟩ := ih
-      have hm := hE m
-      rw [hs m] at hm
+      have hm := hs m ▸ parityProduct_casoratian hs ht hc m
       have e3 : P (2 * m + 3) = s (m + 2) * t (m + 1) := by
         rw [hP (2 * m), e2, e1, e0, hs m]
         linear_combination μ * hm
-      change P (2 * m + 2) = s (m + 1) * t (m + 1) ∧ P (2 * m + 3) = s (m + 2) * t (m + 1) ∧
-        P (2 * m + 4) = s (m + 2) * t (m + 2)
-      refine ⟨e2, e3, ?_⟩
-      have h4 : P (2 * m + 4) = (β + μ) * P (2 * m + 3) - (μ ^ 2 + μ * β) * P (2 * m + 2) +
-          μ ^ 3 * P (2 * m + 1) := hP (2 * m + 1)
-      rw [h4, e3, e2, e1, ht m, hs m]
+      refine ⟨e2, e3, (hP (2 * m + 1)).trans ?_⟩
+      rw [e3, e2, e1, ht m, hs m]
       linear_combination (-μ ^ 2) * hm
   exact fun m => ⟨(key m).1, (key m).2.1⟩
 

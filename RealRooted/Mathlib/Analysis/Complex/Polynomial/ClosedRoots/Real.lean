@@ -45,26 +45,16 @@ theorem eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
       (fun n => ((p n).map Complex.ofRealHom).eval z) atTop
         (𝓝 ((p₀.map Complex.ofRealHom).eval z))) :
     p₀ = 0 ∨ p₀.Splits := by
-  by_cases hp₀ : p₀ = 0
-  · exact Or.inl hp₀
-  right
-  apply splits_of_all_roots_real
-  intro z hz
-  have hzroots : z ∈ (p₀.map Complex.ofRealHom).roots :=
-    (mem_roots (Polynomial.map_ne_zero hp₀)).mpr hz
-  have hreal : z ∈ {z : ℂ | z.im = 0} :=
-    roots_mem_of_tendsto_eval_of_natDegree_le
-      (isClosed_eq Complex.continuous_im continuous_const)
-      (fun n => by
-        simpa only [natDegree_map_eq_of_injective Complex.ofRealHom.injective] using hdeg n)
-      (fun n r hr => by
-        rcases hsplit n with hpzero | hpsplits
-        · rw [hpzero] at hr
-          simp at hr
-        · rw [hpsplits.roots_map Complex.ofRealHom, Multiset.mem_map] at hr
-          obtain ⟨s, -, rfl⟩ := hr
-          simp)
-      heval z hzroots
-  exact hreal
+  refine (eq_or_ne p₀ 0).imp_right fun hp₀ => splits_of_all_roots_real fun z hz => ?_
+  refine roots_mem_of_tendsto_eval_of_natDegree_le
+    (isClosed_eq Complex.continuous_im continuous_const)
+    (fun n => by
+      simpa only [natDegree_map_eq_of_injective Complex.ofRealHom.injective] using hdeg n)
+    (fun n r hr => ?_) heval z ((mem_roots (Polynomial.map_ne_zero hp₀)).mpr hz)
+  rcases hsplit n with h | h
+  · simp [h] at hr
+  · rw [h.roots_map Complex.ofRealHom, Multiset.mem_map] at hr
+    obtain ⟨s, -, rfl⟩ := hr
+    simp
 
 end Polynomial
