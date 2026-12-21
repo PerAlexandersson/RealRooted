@@ -200,13 +200,15 @@ theorem card_filter_gt_le_of_rel_abs_sub_lt_of_gt_sep
 /-- Under a proximity matching, target roots above a threshold can only come
 from source roots above that threshold or from source roots exactly at the
 threshold, provided all other source roots are separated from the threshold. -/
-private theorem card_filter_gt_le_add_card_filter_eq_of_rel_abs_sub_lt
+theorem card_filter_gt_le_add_count_of_rel_abs_sub_lt
     {s t : Multiset ℝ} {x δ : ℝ}
     (hsep : ∀ r ∈ s, r ≠ x → δ ≤ |r - x|)
     (hmatch : Multiset.Rel (fun r q => |q - r| < δ) s t) :
     (t.filter (fun q => x < q)).card ≤
       (s.filter (fun r => x < r)).card +
-        (s.filter (fun r => r = x)).card := by
+        s.count x := by
+  classical
+  rw [Multiset.count_eq_card_filter_eq]
   have hmatch_flip :
       Multiset.Rel (fun q r => |q - r| < δ) t s :=
     (Multiset.rel_flip).2 hmatch
@@ -215,7 +217,8 @@ private theorem card_filter_gt_le_add_card_filter_eq_of_rel_abs_sub_lt
         (s.filter (fun r => x < r ∨ r = x)).card := by
     refine card_filter_le_of_rel hmatch_flip ?_
     grind
-  exact le_trans hle_or (card_filter_or_le_add s)
+  exact le_trans hle_or (by simpa only [eq_comm] using
+    (card_filter_or_le_add (p := (x < ·)) (q := (· = x)) s))
 
 /-- If a proximity-matched source multiset has a single element at the
 threshold, then the target strict-upper count is at most one larger than the
@@ -227,8 +230,7 @@ theorem card_filter_gt_le_add_one_of_rel_abs_sub_lt_of_count_eq_one
     (hmatch : Multiset.Rel (fun r q => |q - r| < δ) s t) :
     (t.filter (fun q => x < q)).card ≤
       (s.filter (fun r => x < r)).card + 1 := by
-  simpa [← Multiset.count_eq_card_filter_eq, hx, eq_comm] using
-    card_filter_gt_le_add_card_filter_eq_of_rel_abs_sub_lt hsep hmatch
+  simpa [hx] using card_filter_gt_le_add_count_of_rel_abs_sub_lt hsep hmatch
 
 /-- The weak-lower and strict-upper filters partition a finite multiset over a
 linear order. -/
