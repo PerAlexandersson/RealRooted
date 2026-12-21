@@ -326,7 +326,7 @@ private lemma cT_diag (n k : ℕ) : (cT n n k : ℤ) = fT n n k := by
   push_cast
   rw [h1, h2]
 
-private lemma fT_diag {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) :
+private theorem fT_diag {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) :
     (n : ℤ) * fT n n k = (n.choose k * n.choose (k - 1) : ℕ) := by
   rw [← id1 le_rfl k, ite_eq_right (by lia)]
   have : fD n n k = 0 := by simp [fD, hn, id3 hn]
@@ -341,25 +341,11 @@ private lemma fT_diag {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) :
   have e1 := Nat.add_one_mul_choose_eq m j
   have e2 := Nat.choose_succ_right_eq (m + 1) j
   have e3 := Nat.choose_mul_succ_eq m (j + 1)
-  have e1' : ((m : ℤ) + 1) * (m.choose j : ℕ) = ((m + 1).choose (j + 1) : ℕ) * ((j : ℤ) + 1) := by
-    exact_mod_cast e1
-  have e2' : (((m + 1).choose (j + 1) : ℕ) : ℤ) * ((j : ℤ) + 1) =
-      ((m + 1).choose j : ℕ) * ((m : ℤ) + 1 - j) := by
-    rw [show (m : ℤ) + 1 - j = ((m + 1 - j : ℕ) : ℤ) by lia]
-    exact_mod_cast e2
-  have e3' : ((m.choose (j + 1) : ℕ) : ℤ) * ((m : ℤ) + 1) =
-      ((m + 1).choose (j + 1) : ℕ) * ((m : ℤ) - j) := by
-    rw [show (m : ℤ) - j = ((m + 1 - (j + 1) : ℕ) : ℤ) by lia]
-    exact_mod_cast e3
+  zify [show j ≤ m + 1 by lia, show j + 1 ≤ m + 1 by lia] at e1 e2 e3
   push_cast
   set A : ℤ := (((m + 1).choose (j + 1) : ℕ) : ℤ)
   set E : ℤ := (((m + 1).choose j : ℕ) : ℤ)
-  calc ((m : ℤ) + 1) * (A * (m.choose j : ℕ) - (m.choose (j + 1) : ℕ) * E)
-      = A * (((m : ℤ) + 1) * (m.choose j : ℕ)) - E * ((m.choose (j + 1) : ℕ) * ((m : ℤ) + 1)) := by
-        ring
-    _ = A * (A * ((j : ℤ) + 1)) - E * (A * ((m : ℤ) - j)) := by rw [e1', e3']
-    _ = A * (E * ((m : ℤ) + 1 - j)) - E * (A * ((m : ℤ) - j)) := by rw [e2']
-    _ = A * E := by ring
+  linarith [congrArg (A * ·) e1, congrArg (E * ·) e3, congrArg (A * ·) e2]
 
 private lemma narayana_eq_cT {n k : ℕ} (h : ¬(n = 1 ∧ k = 0)) : Nat.narayana n k = cT n n k := by
   have hc := cT_diag n k

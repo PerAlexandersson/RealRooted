@@ -282,36 +282,13 @@ theorem exceptionalExteriorFunctional_eq_integral
     (c γ : ℝ) (p : ℝ[X]) (hγ : c + p.natDegree < γ) :
     exceptionalExteriorFunctional c γ p =
       ∫ x in Ioi (1 : ℝ), p.eval x * x ^ (c - γ - 1) := by
-  have hjγ : ∀ j ∈ Finset.range (p.natDegree + 1), c + j < γ := by
-    intro j hj
-    have hjleCast : (j : ℝ) ≤ p.natDegree := by
-      exact_mod_cast (show j ≤ p.natDegree by simpa using hj)
+  have hjγ : ∀ j ∈ Finset.range (p.natDegree + 1), c + j < γ := fun j hj => by
+    have : (j : ℝ) ≤ p.natDegree := by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
     linarith
-  calc
-    exceptionalExteriorFunctional c γ p =
-        ∑ j ∈ Finset.range (p.natDegree + 1),
-          p.coeff j / (γ - c - j) := by
-      conv_lhs => rw [p.as_sum_range_C_mul_X_pow]
-      simp [div_eq_mul_inv]
-    _ = ∫ x in Ioi (1 : ℝ),
-          (∑ j ∈ Finset.range (p.natDegree + 1),
-            p.coeff j * x ^ j) * x ^ (c - γ - 1) :=
-      (integral_Ioi_finsetPolynomial c γ p.coeff
-        (p.natDegree + 1) hjγ).symm
-    _ = ∫ x in Ioi (1 : ℝ), p.eval x * x ^ (c - γ - 1) := by
-      apply setIntegral_congr_fun measurableSet_Ioi
-      intro x hx
-      change
-        (∑ j ∈ Finset.range (p.natDegree + 1), p.coeff j * x ^ j) *
-            x ^ (c - γ - 1) =
-          p.eval x * x ^ (c - γ - 1)
-      have heval :
-        (∑ j ∈ Finset.range (p.natDegree + 1), p.coeff j * x ^ j) =
-            (∑ j ∈ Finset.range (p.natDegree + 1),
-              C (p.coeff j) * X ^ j).eval x := by
-          rw [eval_finsetSum]
-          simp
-      rw [heval, ← p.as_sum_range_C_mul_X_pow]
+  unfold exceptionalExteriorFunctional
+  rw [sum_over_range' (f := fun k a => a / (γ - c - k)) p (fun _ => zero_div _)
+      (p.natDegree + 1) (Nat.lt_succ_self _), ← integral_Ioi_finsetPolynomial c γ p.coeff _ hjγ]
+  exact setIntegral_congr_fun measurableSet_Ioi fun x _ => by rw [eval_eq_sum_range]
 
 private theorem exceptionalEulerInverse_eval_one_eq_sum
     (m ε : ℕ) (γ : ℝ) :

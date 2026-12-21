@@ -231,30 +231,15 @@ theorem exists_contDiffAt_polynomial_root
       ContDiffAt ℝ 1 ρ t ∧
         ρ t = r ∧
           ∀ᶠ s in 𝓝 t, (p s).IsRoot (ρ s) := by
-  let F : ℝ × ℝ → ℝ := fun z => (p z.1).eval z.2
-  let A : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ F (t, r) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ
-  have hfull : HasFDerivAt F (fderiv ℝ F (t, r)) (t, r) :=
-    (hF.differentiableAt (by simp)).hasFDerivAt
-  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ
-      ((p t).derivative.eval r) := by
-    apply HasFDerivAt.unique
-    · exact hfull.comp r (hasFDerivAt_prodMk_right t r)
-    · exact (p t).hasFDerivAt r
-  have hAinv : A.IsInvertible := by
-    rw [hA]
+  have hfull := (hF.differentiableAt (by simp)).hasFDerivAt
+  have hAinv : (fderiv ℝ (fun z : ℝ × ℝ => (p z.1).eval z.2) (t, r) ∘L
+      ContinuousLinearMap.inr ℝ ℝ ℝ).IsInvertible := by
+    rw [HasFDerivAt.unique (hfull.comp r (hasFDerivAt_prodMk_right t r)) ((p t).hasFDerivAt r)]
     exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular
-  let ρ : ℝ → ℝ := hF.implicitFunction (by simp) hAinv
-  have hρbase : ρ t = r :=
-    hF.implicitFunction_apply_self (by simp) hAinv
-  have hρroot : ∀ᶠ s in 𝓝 t, (p s).IsRoot (ρ s) := by
-    have heq := hF.eventually_apply_implicitFunction (by simp) hAinv
-    filter_upwards [heq] with s hs
-    rw [Polynomial.IsRoot.def]
-    change F (s, ρ s) = 0
-    simpa only [F, Polynomial.IsRoot.def] using hs.trans (by simpa using hr)
-  exact ⟨ρ, hF.contDiffAt_implicitFunction (by simp) hAinv,
-    hρbase, hρroot⟩
+  refine ⟨hF.implicitFunction (by simp) hAinv, hF.contDiffAt_implicitFunction (by simp) hAinv,
+    hF.implicitFunction_apply_self (by simp) hAinv, ?_⟩
+  filter_upwards [hF.eventually_apply_implicitFunction (by simp) hAinv] with s hs
+  exact hs.trans hr.eq_zero
 
 /-- The simple roots of a smooth fixed-degree split polynomial admit local
 smooth branches that exhaust all nearby roots. -/

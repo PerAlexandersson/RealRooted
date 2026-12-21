@@ -69,36 +69,20 @@ same-modulus pair with prescribed nonzero sum. -/
 theorem exists_equal_norm_pair {k : ℝ} (hk : (1 / 4 : ℝ) < k) {s : ℂ} (hs : s ≠ 0) :
     ∃ a b : ℂ, a ≠ b ∧ a + b = s ∧ a * b = (k : ℂ) * s ^ 2 ∧
       ‖a‖ = ‖b‖ ∧ Complex.normSq a = k * Complex.normSq s := by
-  let t := Real.sqrt (4 * k - 1)
-  have ht : t ^ 2 = 4 * k - 1 := Real.sq_sqrt (by linarith)
-  have ht0 : t ≠ 0 := (Real.sqrt_pos.mpr (by linarith)).ne'
-  let a := s * (1 + (t : ℂ) * Complex.I) / 2
-  let b := s * (1 - (t : ℂ) * Complex.I) / 2
-  have hadd : a + b = s := by dsimp [a, b]; ring
-  have hmul : a * b = (k : ℂ) * s ^ 2 := by
-    have ht' : (t : ℂ) ^ 2 = 4 * (k : ℂ) - 1 := by exact_mod_cast ht
-    dsimp [a, b]
-    linear_combination s ^ 2 / 4 * ht' - s ^ 2 * (t : ℂ) ^ 2 / 4 * Complex.I_sq
-  have ha : Complex.normSq a = k * Complex.normSq s := by
-    dsimp [a]
-    simp only [map_div₀, map_mul, Complex.normSq_ofNat, Complex.normSq_apply,
-      Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-      Complex.one_re, Complex.one_im]
-    nlinarith [ht]
-  have hb : Complex.normSq b = k * Complex.normSq s := by
-    dsimp [b]
-    simp only [map_div₀, map_mul, Complex.normSq_ofNat, Complex.normSq_apply,
-      Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-      Complex.one_re, Complex.one_im]
-    nlinarith [ht]
-  refine ⟨a, b, ?_, hadd, hmul, ?_, ha⟩
-  · intro hab
-    have hd : a - b = s * (t : ℂ) * Complex.I := by dsimp [a, b]; ring
-    have hz : s * (t : ℂ) * Complex.I = 0 := by rw [← hd, hab, sub_self]
-    exact (mul_ne_zero (mul_ne_zero hs (by exact_mod_cast ht0)) Complex.I_ne_zero) hz
-  · rw [Complex.normSq_eq_norm_sq] at ha hb
-    nlinarith [norm_nonneg a, norm_nonneg b]
+  obtain ⟨w, h1, h2, h3⟩ : ∃ w : ℂ, w + conj w = 1 ∧ Complex.normSq w = k ∧
+      w ≠ conj w := by
+    have ht : Real.sqrt (k - 1 / 4) ^ 2 = k - 1 / 4 := Real.sq_sqrt (by linarith)
+    have ht0 : 0 < Real.sqrt (k - 1 / 4) := Real.sqrt_pos.mpr (by linarith)
+    refine ⟨⟨1 / 2, Real.sqrt (k - 1 / 4)⟩, ?_, ?_, fun h ↦ ?_⟩
+    · exact Complex.ext (by norm_num) (by norm_num)
+    · rw [Complex.normSq_mk]; nlinarith
+    · have := congrArg Complex.im h
+      norm_num at this
+      linarith
+  have hw : w * conj w = k := by rw [Complex.mul_conj, h2]
+  refine ⟨s * w, s * conj w, fun h ↦ h3 (mul_left_cancel₀ hs h), ?_, ?_,
+    by rw [norm_mul, norm_mul, Complex.norm_conj], by rw [map_mul, h2, mul_comm]⟩
+  · rw [← mul_add, h1, mul_one]
+  · linear_combination s ^ 2 * hw
 
 end Complex

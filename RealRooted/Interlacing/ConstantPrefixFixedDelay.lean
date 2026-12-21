@@ -35,29 +35,17 @@ private theorem exists_successor_recurrence_of_constant_prefix_fixed_delay
         ∀ n,
           P (n + 1) =
             C (α (n + 1)) * P n + C (β (n + 1)) * X * P (n + 1 - L) := by
-  let α : ℕ → ℝ := fun m ↦ if m < L then c m / c (m - 1) else a (m - L)
-  let β : ℕ → ℝ := fun m ↦ if m < L then 0 else b (m - L)
-  refine ⟨α, β, ?_, ?_, ?_⟩
-  · intro m
-    by_cases hm : m < L
-    · simp only [α, ite_eq_left hm]
-      exact div_pos (hc m hm) (hc (m - 1) (by lia))
-    · simp only [α, ite_eq_right hm]
-      exact ha (m - L)
-  · intro m
-    by_cases hm : m < L
-    · simp [β, hm]
-    · simpa [β, hm] using hb (m - L)
-  · intro n
-    by_cases hn : n + 1 < L
-    · rw [hprefix (n + 1) hn, hprefix n (by lia)]
-      simp only [α, β, ite_eq_left hn, C_0, zero_mul, add_zero,
-        Nat.add_sub_cancel, ← C_mul]
-      congr 1
-      field_simp [ne_of_gt (hc n (by lia))]
-    · have hLn : L ≤ n + 1 := by lia
-      simpa only [α, β, ite_eq_right hn, Nat.sub_add_cancel hLn,
-        Nat.add_sub_cancel] using hrec (n + 1 - L)
+  refine ⟨fun m ↦ if m < L then c m / c (m - 1) else a (m - L),
+    fun m ↦ if m < L then 0 else b (m - L), fun m ↦ ?_, fun m ↦ ?_, fun n ↦ ?_⟩ <;> dsimp only
+  · split_ifs with hm
+    exacts [div_pos (hc m hm) (hc _ (by lia)), ha _]
+  · split_ifs
+    exacts [le_rfl, hb _]
+  · split_ifs with hn
+    · rw [hprefix _ hn, hprefix n (by lia), Nat.add_sub_cancel, C_0, zero_mul, zero_mul, add_zero,
+        ← C_mul, div_mul_cancel₀ _ (hc n (by lia)).ne']
+    · simpa only [Nat.sub_add_cancel (by lia : L ≤ n + 1), Nat.add_sub_cancel]
+        using hrec (n + 1 - L)
 
 /-- Every row of a positive constant-prefix fixed-delay recurrence has
 nonnegative coefficients. -/

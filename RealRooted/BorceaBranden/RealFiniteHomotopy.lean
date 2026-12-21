@@ -231,33 +231,20 @@ theorem exists_nontrivial_combo_eq_zero_of_orientationValue_eq_zero
     (horient : mvPencilOrientationValue z F G = 0) :
     ∃ r s : ℝ, (r ≠ 0 ∨ s ≠ 0) ∧
       MvPolynomial.C r * F + MvPolynomial.C s * G = 0 := by
-  by_cases hGzero : G = 0
-  · exact ⟨0, 1, Or.inr one_ne_zero, by simp [hGzero]⟩
-  · have hGstable : MvRealStable G := hall.right.resolve_left hGzero
-    let a := MvPolynomial.eval z (complexifyMv F)
-    let b := MvPolynomial.eval z (complexifyMv G)
-    have hb : b ≠ 0 := hGstable z hz
-    have hnum : a.im * b.re - a.re * b.im = 0 := by
-      have h' : a.re * -b.im + a.im * b.re = 0 := by
-        simpa only [mvPencilOrientationValue, a, b, Complex.mul_im,
-          Complex.conj_re, Complex.conj_im] using horient
-      linarith
-    have hratioIm : (a / b).im = 0 := by rw [Complex.div_im, ← sub_div, hnum, zero_div]
-    let c : ℝ := (a / b).re
-    have hratio : a / b = (c : ℂ) :=
-      Complex.ext rfl (by simpa [c] using hratioIm)
-    have heval : a - (c : ℂ) * b = 0 := by
-      apply (div_eq_iff hb).mp at hratio
-      linear_combination hratio
-    have hcombo := hall 1 (-c)
-    have hpoly : MvPolynomial.C (1 : ℝ) * F + MvPolynomial.C (-c) * G =
-        F + MvPolynomial.C (-c) * G := by simp
-    rw [hpoly] at hcombo
-    rcases hcombo with hzero | hstable
-    · exact ⟨1, -c, Or.inl one_ne_zero, by simpa [hpoly] using hzero⟩
-    · have hne := hstable z hz
-      apply (hne ?_).elim
-      simpa [a, b, complexifyMv, sub_eq_add_neg] using heval
+  by_cases hG : G = 0
+  · exact ⟨0, 1, Or.inr one_ne_zero, by simp [hG]⟩
+  let a := MvPolynomial.eval z (complexifyMv F)
+  let b := MvPolynomial.eval z (complexifyMv G)
+  have hb : b ≠ 0 := (hall.right.resolve_left hG) z hz
+  simp only [mvPencilOrientationValue, Complex.mul_im, Complex.conj_re, Complex.conj_im] at horient
+  have hratio : a / b = (((a / b).re : ℝ) : ℂ) := Complex.ext rfl (by
+    rw [Complex.div_im, ← sub_div, Complex.ofReal_im, div_eq_zero_iff]
+    exact Or.inl (by linarith))
+  have heval : a - (((a / b).re : ℝ) : ℂ) * b = 0 := sub_eq_zero.2 ((div_eq_iff hb).mp hratio)
+  rcases hall 1 (-(a / b).re) with hzero | hstable
+  · exact ⟨1, -(a / b).re, Or.inl one_ne_zero, hzero⟩
+  · refine (hstable z hz ?_).elim
+    simpa [a, b, complexifyMv, sub_eq_add_neg] using heval
 
 /-- A nonzero complex multiple of a shifted box remains stable after adding a
 sufficiently small positive real multiple of any complexified real input.

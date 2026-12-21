@@ -215,37 +215,26 @@ theorem onePointTransformed_one_succ_isRealRootedIn (m : ℕ) :
 private theorem eval_two_mul_derivative_one_succ_pos (m : ℕ) {r : ℝ}
     (hr : (J 1 (m + 1)).IsRoot r) :
     0 < (J 2 m).eval r * (J 1 (m + 1)).derivative.eval r := by
-  have hD := iterate_derivative_legendreReal_isRealRootedIn (k := 2) (n := m + 3) (by lia)
-  have hS := iterate_derivative_legendreReal_hasSimpleRoots (k := 2) (n := m + 3) (by lia)
   have hFr : (derivative^[2] (P (m + 3))).IsRoot r := by
-    rw [onePointTransformed_one_succ_eq] at hr
-    simpa using hr
-  have hr1 := hD.mem_of_isRoot hFr
+    simpa [onePointTransformed_one_succ_eq] using hr
+  have hr1 := (iterate_derivative_legendreReal_isRealRootedIn (by lia)).mem_of_isRoot hFr
   have hd3 : (derivative^[3] (P (m + 3))).eval r ≠ 0 := by
-    have h := hS.eval_derivative_ne_zero hFr
-    rwa [← Function.iterate_succ_apply' derivative] at h
-  have hder : (J 1 (m + 1)).derivative.eval r = (derivative^[3] (P (m + 3))).eval r / 3 := by
-    rw [onePointTransformed_one_succ_eq, derivative_C_mul,
-      ← Function.iterate_succ_apply' derivative, eval_mul, eval_C]
-    ring
-  have hbound := onePointTransformed_one_root_bound hr
+    simpa only [← Function.iterate_succ_apply' derivative] using
+      (iterate_derivative_legendreReal_hasSimpleRoots (by lia)).eval_derivative_ne_zero hFr
   have hred := congrArg (eval r) (onePointTransformed_two_eq_reduced m)
   have hode := congrArg (eval r) (iterate_derivative_legendreReal_differential_equation 2 (m + 3))
   simp only [eval_mul, eval_sub, eval_add, eval_C, eval_X, eval_pow, eval_one, eval_zero,
-    Nat.cast_add, Nat.cast_ofNat, Nat.reduceAdd] at hred hode
-  rw [IsRoot.def.1 hFr, mul_zero, add_zero] at hode
-  rw [hder]
+    Nat.cast_add, Nat.cast_ofNat, Nat.reduceAdd, IsRoot.def.1 hFr, mul_zero, add_zero] at hred hode
+  rw [onePointTransformed_one_succ_eq, derivative_C_mul, ← Function.iterate_succ_apply' derivative,
+    eval_mul, eval_C]
   have h1r : 0 < 1 - r ^ 2 := by nlinarith [hr1.1, hr1.2]
-  have hkey : 540 * (1 - r ^ 2) * ((J 2 m).eval r * ((derivative^[3] (P (m + 3))).eval r / 3)) =
-      ((5 * (m : ℝ) ^ 2 + 23 * m + 12) * (1 - r ^ 2) - 24 * r ^ 2) *
-        (derivative^[3] (P (m + 3))).eval r ^ 2 := by
-    linear_combination ((1 - r ^ 2) * (derivative^[3] (P (m + 3))).eval r) * hred -
-      (4 * r * (derivative^[3] (P (m + 3))).eval r) * hode
-  have hpos : 0 < 540 * (1 - r ^ 2) *
-      ((J 2 m).eval r * ((derivative^[3] (P (m + 3))).eval r / 3)) := by
-    rw [hkey]
-    exact mul_pos (by linarith) (by positivity)
-  exact pos_of_mul_pos_right hpos (by positivity)
+  set D := (derivative^[3] (P (m + 3))).eval r
+  refine pos_of_mul_pos_right (a := 540 * (1 - r ^ 2)) ?_ (by positivity)
+  have hkey : 540 * (1 - r ^ 2) * ((J 2 m).eval r * (1 / 3 * D)) =
+      ((5 * (m : ℝ) ^ 2 + 23 * m + 12) * (1 - r ^ 2) - 24 * r ^ 2) * D ^ 2 := by
+    linear_combination ((1 - r ^ 2) * D) * hred - (4 * r * D) * hode
+  rw [hkey]
+  exact mul_pos (by linarith [onePointTransformed_one_root_bound hr]) (by positivity)
 
 /-- **Cross-genus interlacing** (Abdelli): `J_{2,m}` interlaces `J_{1,m+1}`. -/
 theorem onePointTransformed_two_interlaces_one_succ (m : ℕ) :
