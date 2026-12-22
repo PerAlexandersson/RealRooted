@@ -188,22 +188,13 @@ This is the coefficient form of Cao--Fu equation (3.2), for arbitrary real `m`. 
 theorem cosecantPolynomial_eval_eq_coeff_tangent_subst_arcsin (n : ℕ) (m : ℝ) :
     (cosecantPolynomial n).eval m = coeff (2 * (n + 1))
       ((C m * (sinS * secS) * rescale m (sinS * secS)).subst fS) := by
-  let B : ℝ⟦X⟧ := C m * X * rescale m (sinS * secS)
+  let B : ℝ⟦X⟧ := rescale m (X * sinS * secS)
+  have hB : B = C m * X * rescale m (sinS * secS) := by simp [B, mul_assoc]
   have hzero : coeff 0 B = 0 := by simp [B, mul_assoc]
   have hodd (j : ℕ) : coeff (2 * j + 1) B = 0 := by
-    dsimp [B]
-    rw [mul_assoc, coeff_C_mul, coeff_succ_X_mul, coeff_rescale]
-    have h := (isEvenPS_secS.mul_odd isOddPS_sinS).coeff_even (even_two_mul j)
-    rw [mul_comm secS] at h
-    rw [h]
-    ring
+    rw [coeff_rescale, coeff_odd_X_mul_sinS_mul_secS, mul_zero]
   have heven (j : ℕ) : coeff (2 * (j + 1)) B = tangentWeight j * m ^ (2 * (j + 1)) := by
-    have ht := coeff_X_mul_sinS_mul_secS j
-    rw [mul_assoc, show 2 * (j + 1) = (2 * j + 1) + 1 by lia, coeff_succ_X_mul] at ht
-    dsimp [B]
-    rw [mul_assoc, coeff_C_mul, show 2 * (j + 1) = (2 * j + 1) + 1 by lia,
-      coeff_succ_X_mul, coeff_rescale, ht]
-    ring
+    rw [coeff_rescale, coeff_X_mul_sinS_mul_secS, mul_comm]
   rw [coeff_subst_arcsin_eq_coeff_mul_cosS]
   have hprod : C m * (sinS * secS) * rescale m (sinS * secS) * cosS *
       inverseSineQuotient ^ (2 * (n + 1) + 1) =
@@ -211,12 +202,10 @@ theorem cosecantPolynomial_eval_eq_coeff_tangent_subst_arcsin (n : ℕ) (m : ℝ
     calc
       _ = C m * rescale m (sinS * secS) * (sinS * inverseSineQuotient) *
           (cosS * secS) * inverseSineQuotient ^ (2 * (n + 1)) := by rw [pow_succ]; ring
-      _ = _ := by rw [sinS_mul_inverseSineQuotient, cosS_mul_secS]; dsimp [B]; ring
+      _ = _ := by rw [sinS_mul_inverseSineQuotient, cosS_mul_secS, hB]; ring
   rw [hprod, coeff_even_mul_inverseSineQuotient_pow n B hzero hodd]
   simp only [heven, cosecantPolynomial, Polynomial.eval_finsetSum, Polynomial.eval_mul,
     Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-  apply sum_congr rfl
-  intro j _
-  ring
+  exact sum_congr rfl fun j _ ↦ by ring
 
 end RealRooted.CaoFu

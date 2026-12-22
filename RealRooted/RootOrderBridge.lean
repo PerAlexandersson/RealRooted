@@ -122,6 +122,20 @@ theorem rootCrossing_of_count_diff_le_one
     have h₂ : d - 1 - (j - 1) = d - j := by lia
     simpa only [hM, hN, h₁, h₂] using hright (d - j) (by lia) (by lia)
 
+/-- Crossing inequalities for sorted lists give a count bound with slack `k`. -/
+private theorem count_le_of_crossing {M N : Multiset ℝ} {k : ℕ}
+    (hcard : M.card + 1 = N.card + k)
+    (hcross : ∀ j, 1 ≤ j → j < N.card →
+      ((N.sort (· ≤ ·)).reverse).getD j 0 ≤ ((M.sort (· ≤ ·)).reverse).getD (j - 1) 0)
+    (x : ℝ) : (M.filter (· ≤ x)).card ≤ (N.filter (· ≤ x)).card + k := by
+  refine (count_le_iff_sorted_get (by lia)).mpr ?_ x
+  intro i hki hi
+  have h := hcross (M.card - i) (by lia) (by lia)
+  rw [reverse_sort_getD _ _ (by lia), reverse_sort_getD _ _ (by lia)] at h
+  have h₁ : N.card - 1 - (M.card - i) = i - k := by lia
+  have h₂ : M.card - 1 - (M.card - i - 1) = i := by lia
+  simpa only [h₁, h₂] using h
+
 /-- Converse of `rootCrossing_of_count_diff_le_one`.
 
 If two finite multisets of reals have the same cardinality and their descending
@@ -140,25 +154,9 @@ theorem count_diff_le_one_of_rootCrossing
     ∀ x : ℝ,
       ((M.filter (· ≤ x)).card : ℤ) - (N.filter (· ≤ x)).card ≤ 1 ∧
       ((N.filter (· ≤ x)).card : ℤ) - (M.filter (· ≤ x)).card ≤ 1 := by
-  have hleft : ∀ x : ℝ, (M.filter (· ≤ x)).card ≤ (N.filter (· ≤ x)).card + 1 := by
-    apply (count_le_iff_sorted_get (by lia)).mpr
-    intro i hki hi
-    have h := hcross.1 (d - i) (by lia) (by lia)
-    rw [reverse_sort_getD _ _ (by lia), reverse_sort_getD _ _ (by lia)] at h
-    have h₁ : d - 1 - (d - i) = i - 1 := by lia
-    have h₂ : d - 1 - (d - i - 1) = i := by lia
-    simpa only [hM, hN, h₁, h₂] using h
-  have hright : ∀ x : ℝ, (N.filter (· ≤ x)).card ≤ (M.filter (· ≤ x)).card + 1 := by
-    apply (count_le_iff_sorted_get (by lia)).mpr
-    intro i hki hi
-    have h := hcross.2 (d - i) (by lia) (by lia)
-    rw [reverse_sort_getD _ _ (by lia), reverse_sort_getD _ _ (by lia)] at h
-    have h₁ : d - 1 - (d - i) = i - 1 := by lia
-    have h₂ : d - 1 - (d - i - 1) = i := by lia
-    simpa only [hM, hN, h₁, h₂] using h
   intro x
-  have := hleft x
-  have := hright x
+  have h₁ := count_le_of_crossing (k := 1) (by lia) (fun j h h' ↦ hcross.1 j h (by lia)) x
+  have h₂ := count_le_of_crossing (k := 1) (by lia) (fun j h h' ↦ hcross.2 j h (by lia)) x
   constructor <;> lia
 
 /-- Converse of `succRootCrossing_of_count_le_two`.
@@ -179,26 +177,9 @@ theorem count_le_two_of_succRootCrossing
     ∀ x : ℝ,
       ((M.filter (· ≤ x)).card : ℤ) - (N.filter (· ≤ x)).card ≤ 0 ∧
       ((N.filter (· ≤ x)).card : ℤ) - (M.filter (· ≤ x)).card ≤ 2 := by
-  have hleft : ∀ x : ℝ, (M.filter (· ≤ x)).card ≤ (N.filter (· ≤ x)).card := by
-    have h := (count_le_iff_sorted_get (M := M) (N := N) (k := 0) (by lia)).mpr
-      (fun i _ hi ↦ ?_)
-    · simpa only [Nat.add_zero] using h
-    · have h := hcross.1 (d - i) (by lia) (by lia)
-      rw [reverse_sort_getD _ _ (by lia), reverse_sort_getD _ _ (by lia)] at h
-      have h₁ : d + 1 - 1 - (d - i) = i := by lia
-      have h₂ : d - 1 - (d - i - 1) = i := by lia
-      simpa only [hM, hN, h₁, h₂, Nat.sub_zero] using h
-  have hright : ∀ x : ℝ, (N.filter (· ≤ x)).card ≤ (M.filter (· ≤ x)).card + 2 := by
-    apply (count_le_iff_sorted_get (by lia)).mpr
-    intro i hki hi
-    have h := hcross.2 (d + 1 - i) (by lia) (by lia)
-    rw [reverse_sort_getD _ _ (by lia), reverse_sort_getD _ _ (by lia)] at h
-    have h₁ : d - 1 - (d + 1 - i) = i - 2 := by lia
-    have h₂ : d + 1 - 1 - (d + 1 - i - 1) = i := by lia
-    simpa only [hM, hN, h₁, h₂] using h
   intro x
-  have := hleft x
-  have := hright x
+  have h₁ := count_le_of_crossing (k := 0) (by lia) (fun j h h' ↦ hcross.1 j h (by lia)) x
+  have h₂ := count_le_of_crossing (k := 2) (by lia) (fun j h h' ↦ hcross.2 j h (by lia)) x
   constructor <;> lia
 
 /-- Succ-degree version of `rootCrossing_of_count_diff_le_one`.

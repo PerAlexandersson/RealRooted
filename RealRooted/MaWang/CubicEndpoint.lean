@@ -142,17 +142,9 @@ theorem cubicEndpointStep_roots_mem_Icc_iff {a b kappa : ℝ} {n : ℕ} {f : ℝ
     hs hroots hv (by simp) (by simp)
   change _ ∧ _ ∧ _ at ht
   refine ⟨ht.1, ht.2.1, ht.2.2.trans ?_⟩
-  simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, derivative_mul,
-    derivative_sub, derivative_one, derivative_X, derivative_pow, derivative_C,
-    eval_sub, eval_one, eval_zero]
-  norm_num
-  constructor
-  · intro h
-    linarith [h.1]
-  · intro h
-    constructor
-    · linarith
-    · positivity
+  norm_num [derivative_mul]
+  rw [and_iff_left_of_imp fun _ => by positivity]
+  constructor <;> intro h <;> linarith
 
 /-- At `-1` the cubic step increases multiplicity exactly at its affine threshold. -/
 private lemma cubicEndpointStep_rootMultiplicity {a b kappa : ℝ} {n : ℕ} {f : ℝ[X]}

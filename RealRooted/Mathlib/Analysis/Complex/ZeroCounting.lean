@@ -202,28 +202,17 @@ lemma count_le_divisor {ι : Type*} {f : ℂ → ℂ} (hf : Differentiable ℂ f
   classical
   have ha : AnalyticOnNhd ℂ f Set.univ := fun z _ => hf.analyticAt z
   set D := divisor f (Metric.closedBall (0 : ℂ) r)
-  have hDnn : ∀ u, 0 ≤ D u := fun u => (ha.mono (Set.subset_univ _)).divisor_nonneg u
   have hfin := D.finiteSupport (isCompact_closedBall 0 r)
-  set s' := s.filter (fun k => ‖z k‖ ≤ r)
-  set T := s'.image z
-  rw [Finset.card_eq_sum_card_image z s']
+  rw [Finset.card_eq_sum_card_image z, finsum_eq_sum_of_support_subset D (s :=
+    ((s.filter (fun k => ‖z k‖ ≤ r)).image z) ∪ hfin.toFinset)
+    fun u hu ↦ Finset.mem_union_right _ (hfin.mem_toFinset.2 hu)]
   push_cast
-  calc ∑ b ∈ T, (({a ∈ s' | z a = b}.card : ℕ) : ℤ)
-      ≤ ∑ b ∈ T, D b := by
-        apply Finset.sum_le_sum
-        intro b hb
-        obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hb
-        have hkr : ‖z k‖ ≤ r := (Finset.mem_filter.1 hk).2
-        refine le_trans ?_ (card_filter_eq_le_divisor hf h0 hz s hkr)
-        exact_mod_cast Finset.card_le_card
-          (Finset.filter_subset_filter _ (Finset.filter_subset _ _))
-    _ ≤ ∑ b ∈ T ∪ hfin.toFinset, D b :=
-        Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left (fun i _ _ => hDnn i)
-    _ = ∑ᶠ u, D u := by
-        rw [finsum_eq_sum_of_support_subset (s := T ∪ hfin.toFinset)]
-        intro u hu
-        simp only [Finset.coe_union, Set.Finite.coe_toFinset]
-        exact Or.inr hu
+  refine le_trans (Finset.sum_le_sum fun b hb => ?_)
+    (Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left fun i _ _ =>
+      (ha.mono (Set.subset_univ _)).divisor_nonneg i)
+  obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hb
+  refine le_trans ?_ (card_filter_eq_le_divisor hf h0 hz s (Finset.mem_filter.1 hk).2)
+  exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _ (Finset.filter_subset _ _))
 
 private lemma norm_lower_bound {ι : Type*} {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (h0 : f 0 ≠ 0)

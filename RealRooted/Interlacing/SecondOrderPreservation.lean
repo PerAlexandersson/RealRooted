@@ -38,27 +38,18 @@ private theorem countP_lt_getElem_of_listAlternates_strict :
       ∀ (i : ℕ) (hi : i < ss.length),
         rs.countP (fun r ↦ decide (ss[i] < r)) = ss.length - i
   | [], [], _, _, _, _, _, i, hi => by simp at hi
-  | s :: ss, r :: rs, halt, hss, hrs, hdisj, hlen, 0, _ => by
-      obtain ⟨hsr, hint⟩ := halt
-      have hsr : s < r := lt_of_le_of_ne hsr fun h ↦
-        hdisj s (by simp) (by simp [h])
-      have hall : rs.countP (fun x ↦ decide (s < x)) = rs.length := by
-        apply List.countP_eq_length.mpr
-        intro x hx
-        simpa using hsr.trans (List.rel_of_pairwise_cons hrs hx)
-      have hrs_len : rs.length = ss.length := by simpa using hlen.symm
-      simp [hall, hsr, hrs_len]
-  | s :: ss, r :: rs, halt, hss, hrs, hdisj, hlen, i + 1, hi => by
-      obtain ⟨hsr, hint⟩ := halt
-      have htail_len : ss.length + 1 = (r :: rs).length := by simpa using hlen
-      have htail_disj : ∀ x ∈ ss, x ∉ r :: rs := by
-        intro x hx hmem
-        exact hdisj x (by simp [hx]) (by simp [hmem])
-      have htail_count := countP_lt_getElem_of_listInterlaces_strict
-        hint hrs htail_disj htail_len i (by simpa using hi)
-      simp only [List.getElem_cons_succ]
-      rw [htail_count]
-      simp only [List.length_cons]
+  | s :: ss, r :: rs, ⟨hsr, _⟩, _, hrs, hdisj, hlen, 0, _ => by
+      have hsr : s < r := lt_of_le_of_ne hsr fun h ↦ hdisj s (by simp) (by simp [h])
+      have hall : rs.countP (fun x ↦ decide (s < x)) = rs.length :=
+        List.countP_eq_length.mpr fun x hx ↦ by
+          simpa using hsr.trans (List.rel_of_pairwise_cons hrs hx)
+      simp only [List.length_cons] at hlen
+      simp [hall, hsr, hlen]
+  | s :: ss, r :: rs, ⟨_, hint⟩, _, hrs, hdisj, hlen, i + 1, hi => by
+      simp only [List.getElem_cons_succ, List.length_cons]
+      rw [countP_lt_getElem_of_listInterlaces_strict hint hrs
+        (fun x hx hmem ↦ hdisj x (by simp [hx]) (by simp [hmem])) (by simpa using hlen) i
+        (by simpa using hi)]
       lia
 
 /-- For a split polynomial `p` with positive leading coefficient, `C v * p + p'` strictly

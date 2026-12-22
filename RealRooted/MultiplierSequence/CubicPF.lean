@@ -69,8 +69,7 @@ theorem cubicShift_isOrderedPFTriple (N : ℕ) {w : ℝ} (hw : 0 < w)
       exact ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, IsPFPolynomial.one,
         interl_zero_left 0, interl_zero_left 1, interl_zero_left 1⟩
   | succ s ih =>
-      have hsN : s ≤ N := by lia
-      have hsn : (s : ℝ) ≤ N := by exact_mod_cast hsN
+      have hsn : (s : ℝ) ≤ N := by exact_mod_cast (by lia : s ≤ N)
       let a : ℝ := ((N : ℝ) - s) / (s + 1)
       let b : ℝ := w * (3 * N - s + 2) / (s + 1)
       have ha : 0 ≤ a := div_nonneg (sub_nonneg.mpr hsn) (by positivity)
@@ -81,14 +80,8 @@ theorem cubicShift_isOrderedPFTriple (N : ℕ) {w : ℝ} (hw : 0 < w)
           C b * (X * (cubicShift N w s + C w * (X * cubicShift N w (s - 1)))) +
           (C a + C a * X) * cubicShift N w (s + 1) = cubicShift N w (s + 2) := by
         rw [cubicShift_recurrence]
-        have h₁ : a * w + b = 2 * w * (2 * N - s + 1) / (s + 1) := by
-          dsimp [a, b]
-          ring
-        have h₂ : b * w = w ^ 2 * (3 * N - s + 2) / (s + 1) := by
-          dsimp [b]
-          ring
-        rw [← h₁, ← h₂]
-        simp only [map_add, map_mul]
+        simp only [a, b, div_eq_mul_inv, map_add, map_mul, map_sub, map_natCast, map_ofNat, map_pow,
+          map_one]
         ring
       rw [heq] at hstep
       simpa only [Nat.succ_eq_add_one, Nat.add_sub_cancel] using hstep

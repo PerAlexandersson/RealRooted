@@ -399,30 +399,23 @@ theorem courant_fischer (𝕜 : Type*) [RCLike 𝕜] :
       (∀ W : Submodule 𝕜 (Fin N → 𝕜), Module.finrank 𝕜 W = (k : ℕ) + 1 →
           ∃ x ∈ W, x ≠ 0 ∧ rayleigh A x ≤ sortedEigenvalues A hA k) := by
   intro N A hA k
-  set e : Fin (Fintype.card (Fin N)) ≃ Fin N :=
-    Fintype.equivOfCardEq (by simp) with he
-  set σ : Fin N ≃ Fin N := (finCongr (Fintype.card_fin N).symm).trans e with hσ
+  set σ : Fin N ≃ Fin N := (finCongr (Fintype.card_fin N).symm).trans
+    (Fintype.equivOfCardEq (by simp)) with hσ
   set b : OrthonormalBasis (Fin N) 𝕜 (EuclideanSpace 𝕜 (Fin N)) :=
     hA.eigenvectorBasis.reindex σ.symm with hb_def
-  have hev : ∀ j, hA.eigenvalues (σ j) = sortedEigenvalues A hA j :=
-    fun j => by simp [hσ, he, sortedEigenvalues, Matrix.IsHermitian.eigenvalues]
-  have hbrel : ∀ j, A *ᵥ WithLp.ofLp (b j)
-      = sortedEigenvalues A hA j • WithLp.ofLp (b j) :=
-    fun j => by
-      simpa [hb_def, OrthonormalBasis.reindex_apply, hev j] using
-        hA.mulVec_eigenvectorBasis (σ j)
+  have hbrel (j) : A *ᵥ WithLp.ofLp (b j) = sortedEigenvalues A hA j • WithLp.ofLp (b j) := by
+    simpa [hb_def, OrthonormalBasis.reindex_apply, hσ, sortedEigenvalues,
+      Matrix.IsHermitian.eigenvalues] using hA.mulVec_eigenvectorBasis (σ j)
   obtain ⟨⟨W₀, hW₀card, hW₀⟩, huniv⟩ :=
     courantFischer_of_eigenbasis A b (sortedEigenvalues A hA)
       (sortedEigenvalues_antitone A hA) hbrel k
   set L := WithLp.linearEquiv 2 𝕜 (Fin N → 𝕜) with hL
-  refine ⟨⟨W₀.map L.toLinearMap, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨W₀.map L.toLinearMap, ?_, ?_⟩, fun W hW => ?_⟩
   · simpa [LinearEquiv.finrank_map_eq] using hW₀card
   · simp_all
-  · intro W hW
-    have hcard : Module.finrank 𝕜 (W.comap L.toLinearMap) = (k : ℕ) + 1 := by
+  · obtain ⟨y, hy, hy0, hyr⟩ := huniv (W.comap L.toLinearMap) (by
       rw [Submodule.comap_equiv_eq_map_symm, LinearEquiv.finrank_map_eq]
-      simp_all
-    obtain ⟨y, hy, hy0, hyr⟩ := huniv _ hcard
+      simp_all)
     exact ⟨L y, Submodule.mem_comap.mp hy, fun h ↦ hy0 (by simpa using h), hyr⟩
 
 /-- **Cauchy interlacing theorem.** The eigenvalues of a principal submatrix of

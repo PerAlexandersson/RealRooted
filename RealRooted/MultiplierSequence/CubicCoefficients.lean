@@ -174,20 +174,11 @@ theorem cubicKernel_pow_coeff_coeff (N p n k : ℕ) (w : ℝ) :
       simp only [show n - (n - k) = k by lia]
       simp
     · intro i _ hi
-      by_cases hin : i ≤ n
-      · rw [ite_eq_left hin]
-        rw [← C_eq_natCast (N.choose i), coeff_C_mul, coeff_C_mul_X_pow,
-          ite_eq_right (by lia : k ≠ n - i), mul_zero]
-      · simp [hin]
+      by_cases hin : i ≤ n <;> simp [hin, (by lia : i ≤ n → k ≠ n - i)]
     · exact fun hmem => (hmem (Finset.mem_range.mpr (by lia))).elim
   · rw [ite_eq_right hk]
-    refine Finset.sum_eq_zero ?_
-    intro i hi
-    by_cases hin : i ≤ n
-    · rw [ite_eq_left hin]
-      have hiN : i ≤ N := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-      rw [← C_eq_natCast (N.choose i), coeff_C_mul, coeff_C_mul_X_pow,
-        ite_eq_right (by lia : k ≠ n - i), mul_zero]
-    · simp [hin]
+    refine Finset.sum_eq_zero fun i hi => ?_
+    have hiN : i ≤ N := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+    by_cases hin : i ≤ n <;> simp [hin, (by lia : i ≤ n → k ≠ n - i)]
 
 end RealRooted

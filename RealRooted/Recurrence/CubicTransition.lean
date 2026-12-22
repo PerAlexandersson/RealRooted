@@ -247,32 +247,26 @@ private lemma cubicTransitionIterate_ne_zero {α γ w : ℝ}
         (hasNonnegCoeffs_C_mul hγ.le h.2.2.1.hasNonnegCoeffs)
         (mul_ne_zero (C_ne_zero.mpr hγ.ne') ih.2.2)
 
-private lemma cubicTransitionStep_natDegree {α γ w : ℝ}
+private theorem cubicTransitionStep_natDegree {α γ w : ℝ}
     (hα : 0 ≤ α) (hγ : 0 < γ) (hw : 0 < w) {S : CubicTransitionState}
     (hS : IsOrderedPFTriple S.q S.p S.r) (hne : S.q ≠ 0 ∧ S.p ≠ 0 ∧ S.r ≠ 0) :
     (cubicTransitionStep α γ w S).q.natDegree = S.p.natDegree ∧
       (cubicTransitionStep α γ w S).p.natDegree = S.r.natDegree ∧
       (cubicTransitionStep α γ w S).r.natDegree = S.q.natDegree + 1 := by
-  have hqp : S.q.natDegree ≤ S.p.natDegree :=
-    (hS.2.2.2.1.toStrictInterl_of_ne hne.1 hne.2.1).natDegree_le
-  have hqr : S.r.natDegree ≤ S.q.natDegree + 1 :=
-    (hS.2.2.2.2.1.toStrictInterl_of_ne hne.1 hne.2.2).natDegree_le_succ
-  have hqstep : (C α * S.q + S.p).natDegree = S.p.natDegree := by
+  refine ⟨?_, rfl, ?_⟩
+  · change (C α * S.q + S.p).natDegree = _
     rcases hα.eq_or_lt with rfl | hαpos
     · simp
     · rw [(hasNonnegCoeffs_C_mul hαpos.le hS.1.hasNonnegCoeffs).natDegree_add_eq_max
           hS.2.1.hasNonnegCoeffs (mul_ne_zero (C_ne_zero.mpr hαpos.ne') hne.1) hne.2.1,
-        natDegree_C_mul hαpos.ne', max_eq_right hqp]
-  have hrstep : (C γ * S.r + C w * (X * S.q)).natDegree = S.q.natDegree + 1 := by
+        natDegree_C_mul hαpos.ne',
+        max_eq_right (hS.2.2.2.1.toStrictInterl_of_ne hne.1 hne.2.1).natDegree_le]
+  · change (C γ * S.r + C w * (X * S.q)).natDegree = _
     rw [(hasNonnegCoeffs_C_mul hγ.le hS.2.2.1.hasNonnegCoeffs).natDegree_add_eq_max
         (hasNonnegCoeffs_C_mul hw.le hS.1.X_mul.hasNonnegCoeffs)
-        (mul_ne_zero (C_ne_zero.mpr hγ.ne') hne.2.2)
-        (mul_ne_zero (C_ne_zero.mpr hw.ne') (mul_ne_zero X_ne_zero hne.1)),
-      natDegree_C_mul hγ.ne', natDegree_C_mul hw.ne',
-      natDegree_mul X_ne_zero hne.1, natDegree_X, max_eq_right (by lia)]
-    lia
-  exact ⟨by simpa [cubicTransitionStep] using hqstep, rfl,
-    by simpa [cubicTransitionStep] using hrstep⟩
+        (by simp [hγ.ne', hne.2.2]) (by simp [hw.ne', hne.1]),
+      natDegree_C_mul hγ.ne', natDegree_C_mul hw.ne', natDegree_X_mul hne.1,
+      max_eq_right (hS.2.2.2.2.1.toStrictInterl_of_ne hne.1 hne.2.2).natDegree_le_succ]
 
 /-- For positive `γ` and `w`, the three state degrees are
 `n / 3`, `(n + 1) / 3`, and `(n + 2) / 3`. -/

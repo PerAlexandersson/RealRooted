@@ -411,33 +411,22 @@ theorem cubeColoredEulerian_reflect_strictInterl_succ {d l : ℕ}
   simpa only [reciprocalShift, map_zero, sub_zero] using
     hreflect.mul_X_sub_C_both 0
 
-private lemma cubeRelativeHPolynomial_strictInterl_succ
+private theorem cubeRelativeHPolynomial_strictInterl_succ
     {d l : ℕ} (hl : l < 2 * d) :
     StrictInterl (cubeRelativeHPolynomial d l)
       (cubeRelativeHPolynomial d (l + 1)) := by
   by_cases hleft : l < d
-  · rw [cubeRelativeHPolynomial_of_le (by lia),
-      cubeRelativeHPolynomial_of_le (by lia)]
+  · rw [cubeRelativeHPolynomial_of_le (by lia), cubeRelativeHPolynomial_of_le (by lia)]
     exact cubeColoredEulerian_strictInterl_succ (by lia)
   by_cases hmiddle : l = d
   · subst l
-    rw [cubeRelativeHPolynomial_of_le (by lia),
-      cubeRelativeHPolynomial_of_lt (by lia)]
-    rw [show 2 * d - (d + 1) = d - 1 by lia]
+    rw [cubeRelativeHPolynomial_of_le (by lia), cubeRelativeHPolynomial_of_lt (by lia),
+      show 2 * d - (d + 1) = d - 1 by lia]
     exact cubeColoredEulerian_last_strictInterl_X_reflect_pred (by lia)
-  · have hright : d < l := by lia
-    rw [cubeRelativeHPolynomial_of_lt hright,
-      cubeRelativeHPolynomial_of_lt (by lia)]
-    let k := 2 * d - (l + 1)
-    have hk_succ : k + 1 = 2 * d - l := by
-      dsimp [k]
-      lia
-    have hk_le : k + 1 ≤ d := by
-      dsimp [k]
-      lia
+  · rw [cubeRelativeHPolynomial_of_lt (by lia), cubeRelativeHPolynomial_of_lt (by lia)]
     have hreflect := cubeColoredEulerian_reflect_strictInterl_succ
-      (d := d) (l := k) hk_le
-    rwa [hk_succ] at hreflect
+      (d := d) (l := 2 * d - (l + 1)) (by lia)
+    rwa [show 2 * d - (l + 1) + 1 = 2 * d - l by lia] at hreflect
 
 private lemma cubeRelativeHPolynomial_endpoint {d : ℕ} (hd : 0 < d) :
     StrictInterl (cubeRelativeHPolynomial d 0)
