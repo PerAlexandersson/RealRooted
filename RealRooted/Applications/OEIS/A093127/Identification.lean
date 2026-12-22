@@ -45,26 +45,18 @@ theorem coeff_coeff_auxiliarySeries {N : ℕ} (hN : N ≠ 0) (k : ℕ) :
       else 0 := by
   rw [auxiliarySeries_eq_one_add_diagonal, map_add, coeff_one, ite_eq_right hN,
     zero_add, coeff_diagonal]
-  by_cases hk : 2 * k + 1 ≤ N
-  · have hkn : k ≤ N := by lia
-    have hm : N - k = (N - k - 1) + 1 := by lia
-    have hkm : k ≤ N - k - 1 := by lia
-    rw [ite_eq_left hkn, ite_eq_left hk, hm]
-    have h := NarayanaSeries.succ_mul_coeff_coeff_series (A := ℝ) (N - k - 1) k
-    rw [ite_eq_left hkm] at h
-    apply (eq_div_iff (by positivity : ((N - k - 1 + 1 : ℕ) : ℝ) ≠ 0)).mpr
-    simpa only [Nat.cast_add, Nat.cast_one, mul_comm] using h
-  · rw [ite_eq_right hk]
-    by_cases hkn : k ≤ N
-    · rw [ite_eq_left hkn]
-      rcases hm : N - k with _ | m
-      · rw [coeff_zero_eq_constantCoeff_apply, NarayanaSeries.constantCoeff_series,
-          Polynomial.coeff_zero]
-      · have hkm : ¬ k ≤ m := by lia
-        have h := NarayanaSeries.succ_mul_coeff_coeff_series (A := ℝ) m k
-        rw [ite_eq_right hkm] at h
-        exact (mul_eq_zero.mp h).resolve_left (by positivity)
-    · rw [ite_eq_right hkn]
+  by_cases hkn : k ≤ N
+  · rw [ite_eq_left hkn]
+    rcases hm : N - k with _ | m
+    · rw [ite_eq_right (by lia : ¬ 2 * k + 1 ≤ N), coeff_zero_eq_constantCoeff_apply,
+        NarayanaSeries.constantCoeff_series, Polynomial.coeff_zero]
+    · have h := NarayanaSeries.succ_mul_coeff_coeff_series (A := ℝ) m k
+      simp only [show 2 * k + 1 ≤ N ↔ k ≤ m by lia]
+      split_ifs at h ⊢
+      · exact (eq_div_iff (by positivity)).mpr
+          (by simpa only [Nat.cast_add, Nat.cast_one, mul_comm] using h)
+      · exact (mul_eq_zero.mp h).resolve_left (by positivity)
+  · rw [ite_eq_right hkn, ite_eq_right (by lia : ¬ 2 * k + 1 ≤ N)]
 
 /-- The positive rows have the difference of the two Lagrange coefficients. -/
 theorem coeff_row_eq_lagrange {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) :

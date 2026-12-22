@@ -312,23 +312,16 @@ theorem coeff_alphabetProductKernel {H i : ℕ} (hi : i ≤ H) (k : ℕ) :
         (inventoryKernel H (if j + 1 < k then 0 else necklacePolynomial (j + 1)))).coeff i =
       if i = 0 then 0 else if k ≤ j + 1 ∧ j + 1 ∣ i then
         ((j + 1 : ℕ) : ℚ[X]) * necklacePolynomial (j + 1) else 0 := by
-    rw [← C_eq_natCast, coeff_C_mul,
-      coeff_expanded_inventoryKernel (Nat.succ_pos _) hi]
-    by_cases hz : i = 0
-    · simp [hz]
-    · by_cases hd : j + 1 ∣ i <;> by_cases hk : j + 1 < k <;> simp [hz, hd, hk, not_lt.mp]
+    rw [← C_eq_natCast, coeff_C_mul, coeff_expanded_inventoryKernel (Nat.succ_pos _) hi]
+    by_cases hd : j + 1 ∣ i <;> by_cases hk : j + 1 < k <;> by_cases hz : i = 0 <;>
+      simp [hz, hd, hk, not_lt.mp]
   simp_rw [he]
-  by_cases hz : i = 0
-  · simp [hz, alphabetKernel]
-  · simp only [ite_eq_right hz]
-    unfold alphabetKernel
-    symm
-    apply sum_subset (range_mono hi)
-    intro j _ hj
-    apply ite_eq_right
-    rintro ⟨_, hd⟩
-    have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hz) hd
-    have hn : i ≤ j := by simpa only [mem_range, not_lt] using hj
+  rcases Nat.eq_zero_or_pos i with rfl | hz
+  · simp [alphabetKernel]
+  · simp only [ite_eq_right hz.ne']
+    refine Eq.symm (sum_subset (range_mono hi) fun j _ hj ↦ ite_eq_right fun ⟨_, hd⟩ ↦ ?_)
+    rw [mem_range] at hj
+    have := Nat.le_of_dvd hz hd
     lia
 
 /-- Rational alphabet coefficients defined by their Euler recurrence. -/

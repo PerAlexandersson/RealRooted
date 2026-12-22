@@ -217,9 +217,6 @@ theorem sum_range_neg_one_pow_mul_choose_mul_risingFactorial (a b : ℝ) (j : �
   rw [h1, ← neg_one_pow_mul_risingFactorial]
   ring
 
-private theorem div_mul_cancel_aux (X d e : ℝ) (hd : d ≠ 0) : X / d * (d * e) = X * e := by
-  field_simp
-
 /-- **Terminating Chu–Vandermonde identity.**  For all natural numbers `j, k`
 and every real `s > 0`,
 `∑_{i=0}^{j} (-1)^i C(j,i) * risingFactorial (j+s-1) i /
@@ -230,28 +227,22 @@ theorem chu_vandermonde_terminating (j k : ℕ) (s : ℝ) (hs : 0 < s) :
         * risingFactorial ((j : ℝ) + s - 1) i / risingFactorial (s + (k : ℝ)) i
       = fallingFactorial (k : ℝ) j / risingFactorial (s + (k : ℝ)) j := by
   have hb : (0 : ℝ) < s + (k : ℝ) := by positivity
-  rw [eq_div_iff (ne_of_gt (risingFactorial_pos j hb)), Finset.sum_mul]
-  have hterm : ∀ i ∈ Finset.range (j + 1),
-      ((-1 : ℝ) ^ i * (j.choose i : ℝ) * risingFactorial ((j : ℝ) + s - 1) i /
-          risingFactorial (s + (k : ℝ)) i)
-          * risingFactorial (s + (k : ℝ)) j
-        = (-1 : ℝ) ^ i * (j.choose i : ℝ) * risingFactorial ((j : ℝ) + s - 1) i
-          * risingFactorial ((s + (k : ℝ)) + (i : ℝ)) (j - i) := by
-    intro i hi
-    rw [Finset.mem_range] at hi
-    have hij : i ≤ j := Nat.lt_succ_iff.mp hi
-    have hsplit : risingFactorial (s + (k : ℝ)) j
-        = risingFactorial (s + (k : ℝ)) i *
-          risingFactorial ((s + (k : ℝ)) + (i : ℝ)) (j - i) := by
-      rw [← risingFactorial_add]
-      congr 1
-      lia
-    rw [hsplit, div_mul_cancel_aux _ _ _ (ne_of_gt (risingFactorial_pos i hb))]
-  rw [Finset.sum_congr rfl hterm, sum_range_neg_one_pow_mul_choose_mul_risingFactorial]
-  have hba : s + (k : ℝ) - ((j : ℝ) + s - 1) = (k : ℝ) - (j : ℝ) + 1 := by ring
-  rw [hba, risingFactorial_eq_fallingFactorial]
-  congr 1
-  ring
+  rw [eq_div_iff (risingFactorial_pos j hb).ne', Finset.sum_mul]
+  have key := sum_range_neg_one_pow_mul_choose_mul_risingFactorial ((j : ℝ) + s - 1)
+    (s + (k : ℝ)) j
+  rw [show s + (k : ℝ) - ((j : ℝ) + s - 1) = (k : ℝ) - (j : ℝ) + 1 by ring,
+    risingFactorial_eq_fallingFactorial, show (k : ℝ) - j + 1 + j - 1 = k by ring] at key
+  rw [← key]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hij := Finset.mem_range_succ_iff.mp hi
+  have hsplit : risingFactorial (s + (k : ℝ)) j = risingFactorial (s + (k : ℝ)) i *
+      risingFactorial ((s + (k : ℝ)) + (i : ℝ)) (j - i) := by
+    rw [← risingFactorial_add]
+    congr 1
+    lia
+  have := (risingFactorial_pos i hb).ne'
+  rw [hsplit]
+  field_simp
 
 /-- The `j > k` case of the identity: the alternating sum cancels to zero. -/
 theorem chu_vandermonde_terminating_eq_zero (j k : ℕ) (s : ℝ) (hs : 0 < s) (hjk : k < j) :

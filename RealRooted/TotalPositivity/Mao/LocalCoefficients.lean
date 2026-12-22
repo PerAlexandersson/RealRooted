@@ -851,24 +851,17 @@ theorem coeffMinor_second_summand_pos {n : ℕ} {r : Fin n → ℝ} (hr : ∀ i,
         Polynomial.C ν₁ * rootDeletionSum r 1 +
         Polynomial.C ν₂ * rootDeletionSum r 2)] ![k, k + 1, k + 2] := by
   rw [coeffMinor_second_summand_eq]
-  have hterm_nonneg :
-      ∀ U ∈ (Finset.univ : Finset (Finset (Fin n))).filter (fun U ↦ U.card ≤ 3),
-        ∀ L : Fin 3 ↪o Fin 4,
-          0 ≤ localPhi μ₀ μ₁ ν₀ ν₁ ν₂ r U (fun a ↦ (L a).1) *
-            ((upperToeplitz (rootDeletionPoly r U).coeff).submatrix
-              (fun a ↦ (L a).1) ![k, k + 1, k + 2]).det := by
-    intro U hU L
-    refine mul_nonneg
-      (localPhi_nonneg (Finset.mem_filter.mp hU).2 L hr hμ₀.le hμ₁ hν₀.le hν₁ hν₂ hlog) ?_
-    exact rootDeletionPoly_upperToeplitz_minor_nonneg hr U _ _
-      (fun _ _ hab ↦ L.strictMono hab) (strictMono_consec_three k)
-  refine Finset.sum_pos' (fun U hU ↦ Finset.sum_nonneg fun L _ ↦ hterm_nonneg U hU L) ?_
-  have hempty : (∅ : Finset (Fin n)) ∈
-      (Finset.univ : Finset (Finset (Fin n))).filter (fun U ↦ U.card ≤ 3) := by simp
-  refine ⟨∅, hempty, Finset.sum_pos' (fun L _ ↦ hterm_nonneg ∅ hempty L) ?_⟩
-  let L₀ : Fin 3 ↪o Fin 4 := Fin.castLEOrderEmb (by lia : 3 ≤ 4)
-  refine ⟨L₀, Finset.mem_univ L₀, ?_⟩
-  have hL₀ : (fun a : Fin 3 ↦ (L₀ a).1) = ![0, 1, 2] := by funext a; fin_cases a <;> rfl
+  have hnn (U : Finset (Fin n)) (hU : U.card ≤ 3) (L : Fin 3 ↪o Fin 4) :=
+    mul_nonneg (localPhi_nonneg hU L hr hμ₀.le hμ₁ hν₀.le hν₁ hν₂ hlog)
+      (rootDeletionPoly_upperToeplitz_minor_nonneg hr U _ _
+        (fun _ _ hab ↦ L.strictMono hab) (strictMono_consec_three k))
+  have hL₀ : (fun a : Fin 3 ↦ ((Fin.castLEOrderEmb (by lia : 3 ≤ 4) : Fin 3 ↪o Fin 4) a).1) =
+      ![0, 1, 2] := by
+    funext a
+    fin_cases a <;> rfl
+  refine Finset.sum_pos' (fun U hU ↦ Finset.sum_nonneg fun L _ ↦ hnn U (by simpa using hU) L)
+    ⟨∅, by simp, Finset.sum_pos' (fun L _ ↦ hnn ∅ (by simp) L)
+      ⟨Fin.castLEOrderEmb (by lia : 3 ≤ 4), Finset.mem_univ _, ?_⟩⟩
   rw [hL₀, localPhi_empty_012, rootDeletionPoly_empty]
   exact mul_pos (mul_pos hμ₀ hν₀) (det_upperToeplitz_rect_three_pos hr hk)
 

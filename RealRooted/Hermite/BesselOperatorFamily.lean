@@ -284,33 +284,21 @@ private theorem coeff_besselAuxiliaryPolynomial_eq_bound (N r : ℕ)
   have hfcomplex :
       complexify f =
         ∑ m ∈ range (N + 1), C (f.coeff m : ℂ) * X ^ m := by
-    have hf : f = ∑ m ∈ range (N + 1), C (f.coeff m) * X ^ m :=
-      f.as_sum_range_C_mul_X_pow' (n := N + 1) (by lia)
-    calc
-      complexify f = f.map Complex.ofRealHom := rfl
-      _ = (∑ m ∈ range (N + 1), C (f.coeff m) * X ^ m).map
-          Complex.ofRealHom := congrArg (Polynomial.map Complex.ofRealHom) hf
-      _ = _ := by rw [Polynomial.map_sum]; simp
-  rw [besselAuxiliaryPolynomial_eq, finsetSum_coeff]
+    refine (congrArg complexify (f.as_sum_range_C_mul_X_pow' (n := N + 1) (by lia))).trans ?_
+    simp [complexify, Polynomial.map_sum]
+  rw [besselAuxiliaryPolynomial_eq, finsetSum_coeff, hfcomplex]
   calc
     _ = ∑ m ∈ range (N + 1),
-        C (f.coeff m : ℂ) * complexBesselOperatorBound N lambda r (X ^ m) := by
-      apply sum_congr rfl
-      intro m hm
-      rw [mul_assoc, coeff_C_mul]
-      rw [coeff_auxiliary_monomial_eq_bound N m r lambda (by simp at hm; lia)]
-    _ = complexBesselOperatorBound N lambda r
-        (∑ m ∈ range (N + 1), C (f.coeff m : ℂ) * X ^ m) := by
+        C (f.coeff m : ℂ) * complexBesselOperatorBound N lambda r (X ^ m) :=
+      sum_congr rfl fun m hm ↦ by
+        rw [mul_assoc, coeff_C_mul,
+          coeff_auxiliary_monomial_eq_bound N m r lambda (Nat.lt_succ_iff.mp (mem_range.mp hm))]
+    _ = _ := by
       unfold complexBesselOperatorBound
-      simp_rw [Finset.mul_sum, iterate_derivative_sum, iterate_derivative_C_mul]
+      simp_rw [Finset.mul_sum, iterate_derivative_sum, iterate_derivative_C_mul,
+        Finset.mul_sum]
       rw [Finset.sum_comm]
-      apply sum_congr rfl
-      intro k hk
-      rw [Finset.mul_sum]
-      apply sum_congr rfl
-      intro m hm
-      ring
-    _ = _ := by rw [← hfcomplex]
+      exact sum_congr rfl fun k _ ↦ sum_congr rfl fun m _ ↦ by ring
 
 private theorem complexBesselOperatorBound_eq_complexify (N r : ℕ)
     (lambda : ℝ) (f : ℝ[X]) (hN : f.natDegree ≤ N) :

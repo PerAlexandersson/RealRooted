@@ -348,22 +348,13 @@ theorem coeffLCNIZ_polynomialValueEulerNumerator_mul (p q : ℝ[X])
       CoeffLogConcaveUpTo (p * q).natDegree (polynomialValueEulerNumerator (p * q)).coeff ∧
       CoeffNoInternalZerosUpTo (p * q).natDegree
         (polynomialValueEulerNumerator (p * q)).coeff := by
-  by_cases hp0 : p = 0
-  · subst hp0
-    rw [zero_mul, polynomialValueEulerNumerator_zero]
+  by_cases h0 : p * q = 0
+  · rw [h0, polynomialValueEulerNumerator_zero]
     exact lcniz_coeff_zero _
-  by_cases hq0 : q = 0
-  · subst hq0
-    rw [mul_zero, polynomialValueEulerNumerator_zero]
-    exact lcniz_coeff_zero _
-  have ha : GLC (polynomialValueEulerNumerator p).coeff :=
-    LCNIZ.glc hp fun k hk => coeff_polynomialValueEulerNumerator_eq_zero_of_natDegree_lt p hk
-  have hb : GLC (polynomialValueEulerNumerator q).coeff :=
-    LCNIZ.glc hq fun k hk => coeff_polynomialValueEulerNumerator_eq_zero_of_natDegree_lt q hk
-  rw [show (polynomialValueEulerNumerator (p * q)).coeff =
-    fun k => Cmat (polynomialValueEulerNumerator p).coeff
-      (polynomialValueEulerNumerator q).coeff p.natDegree q.natDegree k k from
-    funext (coeff_polynomialValueEulerNumerator_mul_eq_Cmat hp0 hq0)]
+  obtain ⟨hp0, hq0⟩ := mul_ne_zero_iff.mp h0
+  have ha := LCNIZ.glc hp fun _ => coeff_polynomialValueEulerNumerator_eq_zero_of_natDegree_lt p
+  have hb := LCNIZ.glc hq fun _ => coeff_polynomialValueEulerNumerator_eq_zero_of_natDegree_lt q
+  rw [funext (coeff_polynomialValueEulerNumerator_mul_eq_Cmat hp0 hq0)]
   exact diag_lcniz
     (fun r s _ _ => Cmat_nonneg ha hb _ _ r s)
     (fun r₁ r₂ s₁ s₂ hr hs _ _ => Cmat_rr2 ha hb _ _ hr hs)

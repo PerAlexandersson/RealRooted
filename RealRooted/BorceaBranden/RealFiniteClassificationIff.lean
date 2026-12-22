@@ -205,31 +205,19 @@ theorem coe_sourceReflectionDegreeBox
     (p : MvPolynomial.degreeOfLE σ ℝ κ) :
     (sourceReflectionDegreeBox κ p).1 =
       globalBoxSign κ • negVariablesHom p.1 := by
-  let lhs : MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ :=
-    (MvPolynomial.degreeOfLE σ ℝ κ).subtype.comp (sourceReflectionDegreeBox κ)
-  let rhs : MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ :=
-    { toFun := fun q => globalBoxSign κ • negVariablesHom q.1
-      map_add' := by
-        intro q r
-        simp only [Submodule.coe_add, map_add, smul_add]
-      map_smul' := by
-        intro c q
-        simp only [Submodule.coe_smul, RingHom.id_apply, Algebra.smul_def,
-          MvPolynomial.algebraMap_eq]
-        rw [map_mul, negVariablesHom_C]
-        ring }
-  have hmaps : lhs = rhs := by
-    apply (MvPolynomial.basisDegreeOfLE (R := ℝ) κ).ext
-    intro m
-    simp only [lhs, rhs, LinearMap.comp_apply, Submodule.coe_subtype,
-      sourceReflectionDegreeBox_basis]
-    change (globalBoxSign κ * monomialSign m.1) •
-        (MvPolynomial.basisDegreeOfLE (R := ℝ) κ m).1 =
-      globalBoxSign κ •
-        negVariablesHom (MvPolynomial.basisDegreeOfLE (R := ℝ) κ m).1
-    rw [negVariablesHom_basisDegreeOfLE]
-    simp only [smul_smul]
-  exact LinearMap.congr_fun hmaps p
+  obtain ⟨l, rfl⟩ : ∃ l, p =
+      Finsupp.linearCombination ℝ (MvPolynomial.basisDegreeOfLE (R := ℝ) κ) l :=
+    ⟨_, ((MvPolynomial.basisDegreeOfLE (R := ℝ) κ).linearCombination_repr p).symm⟩
+  induction l using Finsupp.induction_linear with
+  | zero => simp
+  | add f g hf hg =>
+    simp only [map_add, Submodule.coe_add, smul_add] at hf hg ⊢
+    rw [hf, hg]
+  | single m c =>
+    simp only [Finsupp.linearCombination_single, map_smul, Submodule.coe_smul,
+      sourceReflectionDegreeBox_basis, Algebra.smul_def, MvPolynomial.algebraMap_eq, map_mul,
+      negVariablesHom_C, negVariablesHom_basisDegreeOfLE]
+    ring
 
 /-- The normalized simultaneous reflection preserves real stability. -/
 theorem sourceReflectionDegreeBox_preserves_realStability

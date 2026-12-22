@@ -240,36 +240,22 @@ theorem coeff_bigDescentPoly_top_pos (N : ℕ) :
 /-- The coefficients of `B_N` are positive exactly on its predicted support. -/
 theorem coeff_bigDescentPoly_pos_iff (N k : ℕ) :
     0 < (bigDescentPoly N : ℕ[X]).coeff k ↔ k ≤ 2 * (N - 1) / 3 := by
-  constructor
-  · intro hk
-    by_contra hle
+  refine ⟨fun hk ↦ ?_, fun hk ↦ ?_⟩
+  · by_contra hle
     push Not at hle
-    rw [coeff_eq_zero_of_natDegree_lt
-      ((natDegree_bigDescentPoly_le N).trans_lt hle)] at hk
-    exact (Nat.not_lt_zero 0) hk
-  · intro hk
-    induction N using Nat.strong_induction_on generalizing k with
+    exact hk.ne' (coeff_eq_zero_of_natDegree_lt ((natDegree_bigDescentPoly_le N).trans_lt hle))
+  · induction N using Nat.strong_induction_on generalizing k with
     | _ N ih =>
       match N with
-      | 0 =>
-        have : k = 0 := by lia
-        subst k
-        simp
-      | 1 =>
-        have : k = 0 := by lia
-        subst k
+      | 0 | 1 =>
+        obtain rfl : k = 0 := by lia
         simp
       | n + 2 =>
         by_cases hprev : k ≤ 2 * (n + 1 - 1) / 3
-        · rw [bigDescentPoly_add_two]
-          simp only [coeff_add]
+        · simp only [bigDescentPoly_add_two, coeff_add]
           have hpos := ih (n + 1) (by lia) k hprev
           lia
-        · have htop : k = 2 * (n + 2 - 1) / 3 := by
-            push Not at hprev
-            have hstep : 2 * (n + 2 - 1) / 3 ≤ 2 * (n + 1 - 1) / 3 + 1 := by lia
-            lia
-          rw [htop]
+        · rw [show k = 2 * (n + 2 - 1) / 3 by lia]
           exact coeff_bigDescentPoly_top_pos (n + 2)
 
 section CharZero

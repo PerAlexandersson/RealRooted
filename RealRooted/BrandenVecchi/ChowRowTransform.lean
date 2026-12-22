@@ -208,32 +208,22 @@ private theorem IsReflectionInterlacingSeq.member_nonnegCoeffs
 private theorem chowEndpointSum_isPF {n : ℕ} {a b : ℝ[X]}
     (h : IsReflectionInterlacingSeq n [a, b]) :
     IsPFPolynomial ((X * chowS n b + b) + X * chowS n a) := by
-  have hadeg := h.natDegree_le (f := a) (by simp)
   have hrefa : (chowS n a).reflect n = X * chowS n a :=
-    reflect_chowS n a hadeg
+    reflect_chowS n a (h.natDegree_le (f := a) (by simp))
   have hpair : IsInterlacingSeq0NonnegRealRooted
       [X * chowS n b + b, X * chowS n a] := by
     apply h.chowSExtension.closedSequence.sublist
     simp only [reflectionClosure, List.map_cons, List.map_nil,
       List.reverse_cons, List.reverse_nil, List.nil_append, hrefa]
-    apply List.Sublist.cons
-    apply List.Sublist.cons
-    apply List.Sublist.cons
-    apply List.Sublist.cons_cons
-    apply List.Sublist.cons
-    apply List.Sublist.cons
-    apply List.Sublist.cons
-    exact List.Sublist.refl _
+    exact .cons _ (.cons _ (.cons _ (.cons_cons _ (.cons _ (.cons _ (.cons _ (.refl _)))))))
   have hsingle : IsInterlacingSeq0NonnegRealRooted
       [(X * chowS n b + b) + X * chowS n a] :=
     (hpair.insertAdjacentAdd
       (left := []) (f := X * chowS n b + b) (g := X * chowS n a)
       (right := [])).sublist (by simp)
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-  · exact hsingle.nonnegCoeffs _ (by simp)
-  · rcases eq_or_ne ((X * chowS n b + b) + X * chowS n a) 0 with hz | hz
-    · exact Or.inl hz
-    · exact Or.inr (hsingle.splits (by simp) hz)
+  refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+    (hsingle.nonnegCoeffs _ (by simp)) ?_
+  exact (eq_or_ne _ 0).imp_right fun hz => hsingle.splits (by simp) hz
 
 /-- The finite row transform in Branden--Vecchi, Theorem 4.13. -/
 def chowRowTransform (n : ℕ) (fs : List ℝ[X]) : List ℝ[X] :=

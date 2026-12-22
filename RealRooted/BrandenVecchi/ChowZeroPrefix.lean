@@ -118,27 +118,14 @@ theorem chowPolynomial_scaledZeroPrefix_self
     chowPolynomial (toeplitz (scaledZeroPrefix C N a)) N =
       Polynomial.C (C * a 0) := by
   let A : LowerTriangularMatrix ℝ := toeplitz (scaledZeroPrefix C N a)
+  have hA : ∀ i j, A i j = if j + N ≤ i then C * a (i - j - N) else 0 :=
+    toeplitz_scaledZeroPrefix_apply C N a
   change chowPolynomial A N = _
   rw [chowPolynomial_eq, Finset.sum_eq_single 0]
-  · have hentry : A N 0 = C * a 0 := by
-      dsimp [A]
-      exact scaledZeroPrefix_self C N a
-    rw [hentry]
-    simp
-  · intro k hk hk0
-    have hentry : A N k = 0 := by
-      dsimp [A]
-      rw [ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
-      have hN : N ≠ 0 := by
-        intro hN
-        subst N
-        apply hk0
-        exact Nat.eq_zero_of_le_zero
-          (Nat.le_of_lt_succ (Finset.mem_range.mp hk))
-      exact scaledZeroPrefix_eq_zero_of_lt C N a
-        (Nat.sub_lt (Nat.pos_of_ne_zero hN) (Nat.pos_of_ne_zero hk0))
-    rw [hentry]
-    simp
+  · simp [hA, chowDerangement_zero]
+  · intro k _ hk
+    have : ¬k + N ≤ N := by lia
+    simp only [hA, this, ↓reduceIte, map_zero, zero_mul]
   · simp
 
 /-- The paper's epsilon regularization, including the outer scalar. -/
@@ -195,28 +182,21 @@ theorem chowPolynomial_three_zero_prefix_six :
     toeplitz (scaledZeroPrefix 1 3 (fun _ : ℕ => (1 : ℝ)))
   have hd0 : chowDerangement A 0 = 1 := chowDerangement_zero A
   have hd1 : chowDerangement A 1 = 0 := by
-    rw [chowDerangement_succ]
-    simp only [Fin.sum_univ_succ]
-    norm_num [A, hd0, scaledZeroPrefix, toeplitz_apply]
-    rw [chowS_zero_real]
+    simp only [chowDerangement_succ, Fin.sum_univ_succ]
+    norm_num [A, hd0, scaledZeroPrefix, toeplitz_apply, chowS_zero_real]
   have hd2 : chowDerangement A 2 = 0 := by
-    rw [chowDerangement_succ]
-    simp only [Fin.sum_univ_succ]
-    norm_num [A, hd0, hd1, scaledZeroPrefix, toeplitz_apply]
-    rw [chowS_zero_real]
+    simp only [chowDerangement_succ, Fin.sum_univ_succ]
+    norm_num [A, hd0, hd1, scaledZeroPrefix, toeplitz_apply, chowS_zero_real]
   have hs2 : Polynomial.chowS 2 (1 : ℝ[X]) = X + 1 := by
     apply chowS_eq_of_mul_eq (by simp)
     rw [Polynomial.reflect_one]
     ring
   have hd3 : chowDerangement A 3 = X ^ 2 + X := by
-    rw [chowDerangement_succ]
-    simp only [Fin.sum_univ_succ]
-    norm_num [A, hd0, hd1, hd2, scaledZeroPrefix, toeplitz_apply]
-    rw [hs2]
+    simp only [chowDerangement_succ, Fin.sum_univ_succ]
+    norm_num [A, hd0, hd1, hd2, scaledZeroPrefix, toeplitz_apply, hs2]
     ring
   change chowPolynomial A 6 = _
-  simp only [chowPolynomial, Finset.sum_range_succ]
-  rw [hd0, hd1, hd2, hd3]
+  simp only [chowPolynomial, Finset.sum_range_succ, hd0, hd1, hd2, hd3]
   norm_num [A, scaledZeroPrefix, toeplitz_apply]
   ring
 
