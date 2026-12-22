@@ -281,24 +281,17 @@ theorem coeff_weightedTriangle_pred_pos (hb : ∀ m, 0 < b m) (hu : ∀ m, 0 < u
     obtain _ | m := m
     · obtain rfl : j = 0 := by lia
       simp
-    have hz : ∀ k, (weightedTriangle a b u c w (m + 1) k).coeff (m + 1) = 0 := fun k =>
-      coeff_eq_zero_of_natDegree_lt ((natDegree_weightedTriangle_le (m + 1) k).trans_lt
-        (by lia))
-    have ih' : ∀ k < m + 1, 0 < (weightedTriangle a b u c w (m + 1) k).coeff m := fun k hk => by
-      simpa using ih hk
+    have hz (k) : (weightedTriangle a b u c w (m + 1) k).coeff (m + 1) = 0 :=
+      coeff_eq_zero_of_natDegree_lt ((natDegree_weightedTriangle_le _ _).trans_lt (by lia))
     simp only [Nat.add_sub_cancel]
     rcases Nat.eq_zero_or_pos j with rfl | hj
-    · rw [coeff_weightedTriangle_succ_zero (by lia), hz 0,
-        sum_eq_zero fun k _ => by rw [hz k, mul_zero]]
-      simpa using mul_pos (hb (m + 1)) (ih' 0 (by lia))
-    · rw [coeff_weightedTriangle_succ_of_le hj.ne' (by lia),
-        sum_eq_zero (s := Ico j (m + 1)) fun k _ => by rw [hz k, mul_zero], add_zero]
-      have h0 := mul_pos (hu (m + 1)) (ih' 0 (by lia))
-      have h1 : 0 ≤ c (m + 1) * ∑ k ∈ Ico 1 j,
-          w (m + 1) k * (weightedTriangle a b u c w (m + 1) k).coeff m :=
-        mul_nonneg (hc _) (sum_nonneg fun k hk => mul_nonneg (hw _ _)
-          (ih' k (by have := (mem_Ico.mp hk).2; lia)).le)
-      linarith
+    · rw [coeff_weightedTriangle_succ_zero (by lia)]
+      simpa [hz] using mul_pos (hb (m + 1)) (ih (j := 0) (by lia))
+    · rw [coeff_weightedTriangle_succ_of_le hj.ne' (by lia)]
+      simp only [hz, mul_zero, sum_const_zero, add_zero]
+      exact add_pos_of_pos_of_nonneg (mul_pos (hu _) (ih (j := 0) (by lia)))
+        (mul_nonneg (hc _) (sum_nonneg fun k hk => mul_nonneg (hw _ _)
+          (ih (j := k) ((mem_Ico.mp hk).2.trans_le (by lia))).le))
 
 /-- With nonnegative parameters every coefficient of the triangle is nonnegative. -/
 theorem coeff_weightedTriangle_nonneg (ha : ∀ m, 0 ≤ a m) (hb : ∀ m, 0 ≤ b m)

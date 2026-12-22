@@ -141,36 +141,29 @@ private lemma cofactor_strictInterl {q : ℝ[X]} (hq : IsPFPolynomial q) (hq0 : 
 
 /-- The successor and proportional tests make a cofactor image compatible with the full
 right image. The three-member theorem permits all three images to vanish. -/
-private lemma cofactor_image_compatible {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
+private theorem cofactor_image_compatible {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
     (hA : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → IsPFPolynomial (A p))
     (hB : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → IsPFPolynomial (B p))
     (hP : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → Compatible (A p) (B p))
     (hX : ∀ h, IsPFPolynomial h → h.natDegree < N → Compatible (A h) (B (X * h)))
     {q : ℝ[X]} (hq : IsPFPolynomial q) (hq0 : q ≠ 0) (hqN : q.natDegree ≤ N)
     {r : ℝ} (hr : r ∈ q.roots) : Compatible (A (q /ₘ (X - C r))) (B q) := by
-  let H := q /ₘ (X - C r)
-  have hfactor : (X - C r) * H = q :=
-    mul_divByMonic_eq_iff_isRoot.mpr (isRoot_of_mem_roots hr)
+  have hfactor := mul_divByMonic_eq_iff_isRoot.mpr (isRoot_of_mem_roots hr)
   have hH := hq.of_X_sub_C_mul_factor hfactor.symm
-  have hHN : H.natDegree < N := by
-    dsimp [H]
+  have hHN : (q /ₘ (X - C r)).natDegree < N := by
     rw [natDegree_divByMonic_X_sub_C]
-    have hqdeg := natDegree_pos_iff_degree_pos.mpr
-      (degree_pos_of_root hq0 (isRoot_of_mem_roots hr))
+    lia [natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hq0 (isRoot_of_mem_roots hr))]
+  generalize q /ₘ (X - C r) = H at hfactor hH hHN
+  have hXH : (X * H).natDegree ≤ N := by
+    refine natDegree_mul_le.trans ?_
+    rw [natDegree_X]
     lia
-  have hXH : (X * H).natDegree ≤ N :=
-    natDegree_mul_le.trans (by simp only [natDegree_X]; lia)
   have hcompat := compatible_add_right (hA _ hH hHN.le) (hB _ hH.X_mul hXH)
     (hB _ hH hHN.le) (hX _ hH hHN) (hP _ hH hHN.le)
     (compatible_map B hB hH hH.X_mul hHN.le hXH
       (Compatible.self_X_mul_of_splits hH.splits)).comm
     (neg_nonneg.mpr (hq.roots_nonpos r hr))
-  have heq : B (X * H) + C (-r) * B H = B q := by
-    rw [← map_C_mul, ← map_add, ← hfactor]
-    congr 1
-    rw [map_neg]
-    ring
-  rwa [heq] at hcompat
+  rwa [← hfactor, sub_mul, map_sub, map_C_mul, sub_eq_add_neg, ← neg_mul, ← C_neg]
 
 /-- A PF-preserving map transports a common-right family; one further member can be added
 when it is compatible with every image. -/

@@ -128,30 +128,23 @@ private lemma cofPoly_realRooted (Q : ℝ[X]) (hT : PreservesMeshOne Q)
   rw [finiteDifferenceOp_fallPoly Q i hi] at hmesh
   exact hmesh.of_dvd (mul_ne_zero hP hR) (dvd_mul_left _ _)
 
-private lemma cofPoly_roots_loc (Q : ℝ[X]) (hT : PreservesMeshOne Q)
+private theorem cofPoly_roots_loc (Q : ℝ[X]) (hT : PreservesMeshOne Q)
     (i : ℕ) (hi : Q.natDegree ≤ i) (r : ℝ) (hr : r ∈ (cofPoly Q i).roots) :
     r < Q.natDegree ∨ (i : ℝ) - 1 < r := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hkr, hri⟩ := hcon
+  by_contra! ⟨hkr, hri⟩
+  obtain ⟨j, hj1, hj2, hkj⟩ :
+      ∃ j : ℕ, (j : ℝ) ≤ r ∧ r < j + 1 ∧ Q.natDegree ≤ j :=
+    ⟨⌊r⌋₊, Nat.floor_le ((Nat.cast_nonneg _).trans hkr), Nat.lt_floor_add_one r,
+      Nat.le_floor hkr⟩
   have hR : cofPoly Q i ≠ 0 := ne_zero_of_mem_roots hr
-  have hP : (∏ m ∈ Finset.Ico Q.natDegree i, (X - C (m : ℝ))) ≠ 0 :=
-    Finset.prod_ne_zero_iff.2 fun m _ => X_sub_C_ne_zero _
-  have hr0 : 0 ≤ r := le_trans (Nat.cast_nonneg _) hkr
-  set j := ⌊r⌋₊ with hj
-  have hj1 : (j : ℝ) ≤ r := Nat.floor_le hr0
-  have hj2 : r < j + 1 := Nat.lt_floor_add_one r
-  have hkj : Q.natDegree ≤ j := Nat.le_floor hkr
-  have hji : j < i := by exact_mod_cast (show (j : ℝ) < i by linarith)
-  have hdvd : (X - C r) * (X - C (j : ℝ)) ∣ finiteDifferenceOp 1 Q (fallPoly i) := by
-    rw [finiteDifferenceOp_fallPoly Q i hi, mul_comm (∏ m ∈ Finset.Ico Q.natDegree i, _)]
-    apply mul_dvd_mul
-    · exact dvd_iff_isRoot.2 ((mem_roots hR).1 hr)
-    · exact Finset.dvd_prod_of_mem (fun m : ℕ => X - C (m : ℝ))
-        (Finset.mem_Ico.2 ⟨hkj, hji⟩)
   have hne : finiteDifferenceOp 1 Q (fallPoly i) ≠ 0 := by
     rw [finiteDifferenceOp_fallPoly Q i hi]
-    exact mul_ne_zero hP hR
+    exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun m _ => X_sub_C_ne_zero _) hR
+  have hdvd : (X - C r) * (X - C (j : ℝ)) ∣ finiteDifferenceOp 1 Q (fallPoly i) := by
+    rw [finiteDifferenceOp_fallPoly Q i hi, mul_comm (∏ m ∈ Finset.Ico Q.natDegree i, _)]
+    exact mul_dvd_mul (dvd_iff_isRoot.2 ((mem_roots hR).1 hr))
+      (Finset.dvd_prod_of_mem (fun m : ℕ => X - C (m : ℝ))
+        (Finset.mem_Ico.2 ⟨hkj, by exact_mod_cast (show (j : ℝ) < i by linarith)⟩))
   have hle := roots.le_of_dvd hne hdvd
   rw [roots_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)), roots_X_sub_C,
     roots_X_sub_C] at hle

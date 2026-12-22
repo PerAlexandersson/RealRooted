@@ -208,35 +208,22 @@ theorem coefficientNorm_lossKernel_sub_constant_le {k : ℕ} (hk : 13 ≤ k) (i 
     coefficientNorm (4 / 5 : ℚ) (lossKernel k i - C ((lossKernel k i).coeff 0)) ≤
       divisorMajorant i := by
   rw [lossKernel_sub_constant]
-  apply (coefficientNorm_sum_le (by norm_num) _ _).trans
+  refine (coefficientNorm_sum_le (by norm_num) _ _).trans ?_
   unfold divisorMajorant
-  apply sum_le_sum
-  intro j hj
+  refine sum_le_sum fun j _ => ?_
   by_cases hc : k ≤ j + 1 ∧ j + 1 ∣ i
-  · rw [ite_eq_left hc, ite_eq_left (show 13 ≤ j + 1 ∧ j + 1 ∣ i by lia)]
-    apply (coefficientNorm_sum_le (by norm_num) _ _).trans
+  · rw [ite_eq_left hc, ite_eq_left (by lia)]
+    refine (coefficientNorm_sum_le (by norm_num) _ _).trans ?_
     rw [sum_divisors_succ]
-    apply sum_le_sum
-    intro d hd
-    by_cases hdj : d + 1 ∣ j + 1
-    · simp only [hdj, true_and, ite_true]
-      by_cases hz : i - (j + 1) / (d + 1) = 0
-      · rw [ite_eq_left hz, coefficientNorm_zero]
-        split_ifs <;> positivity
-      · rw [ite_eq_right hz, ite_eq_left (show
-          (j + 1) / (d + 1) < i by lia), C_mul_X_pow_eq_monomial,
-          coefficientNorm_monomial]
-        exact (mul_le_mul_of_nonneg_right
-          (show |(μ (d + 1) : ℚ)| ≤ 1 from by
-            exact_mod_cast ArithmeticFunction.abs_moebius_le_one)
-          (by positivity)).trans_eq (one_mul _)
-    · simp [hdj]
+    refine sum_le_sum fun d _ => ?_
+    have hμ (e : ℕ) :
+        coefficientNorm (4 / 5 : ℚ) (C (μ (d + 1) : ℚ) * X ^ e) ≤ (4 / 5) ^ e := by
+      rw [C_mul_X_pow_eq_monomial, coefficientNorm_monomial]
+      exact mul_le_of_le_one_left (by positivity)
+        (by exact_mod_cast ArithmeticFunction.abs_moebius_le_one)
+    split_ifs <;> simp_all
   · rw [ite_eq_right hc, coefficientNorm_zero]
-    split_ifs
-    · apply sum_nonneg
-      intro d _
-      split_ifs <;> positivity
-    · exact le_rfl
+    positivity
 
 /-- The error kernel has a uniform rational peak, at every degree. -/
 theorem coefficientNorm_lossKernel_sub_constant_lt {k : ℕ} (hk : 13 ≤ k) (i : ℕ) :

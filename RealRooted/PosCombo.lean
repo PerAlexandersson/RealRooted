@@ -633,21 +633,13 @@ lemma common_root_reduction_data
       qg.natDegree ≤ qf.natDegree + 1 := by
   obtain ⟨qf, hqf⟩ := dvd_iff_isRoot.mpr hrf
   obtain ⟨qg, hqg⟩ := dvd_iff_isRoot.mpr hrg
-  have hf_ne : f ≠ 0 := hf_pos.ne_zero
-  have hg_ne : g ≠ 0 := hg_pos.ne_zero
-  have hqf_ne : qf ≠ 0 := by simp_all
-  have hqg_ne : qg ≠ 0 := by simp_all
-  refine ⟨qf, qg, hqf, hqg, ?_, ?_, ?_, ?_, ?_⟩
-  · exact (of_mul_X_sub_C (f := qf) (g := qg) (r := r) (by
-        lia))
-  · exact hasPosLeadingCoeff_of_X_sub_C_mul (by simpa [hqf] using hf_pos)
-  · exact hasPosLeadingCoeff_of_X_sub_C_mul (by simpa [hqg] using hg_pos)
-  · rw [hqf, hqg, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C,
-      natDegree_mul (X_sub_C_ne_zero r) hqg_ne, natDegree_X_sub_C] at hdeg_lo
-    lia
-  · rw [hqf, hqg, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C,
-      natDegree_mul (X_sub_C_ne_zero r) hqg_ne, natDegree_X_sub_C] at hdeg_hi
-    lia
+  have hqf_ne : qf ≠ 0 := right_ne_zero_of_mul (hqf ▸ hf_pos.ne_zero)
+  have hqg_ne : qg ≠ 0 := right_ne_zero_of_mul (hqg ▸ hg_pos.ne_zero)
+  rw [hqf, hqg, natDegree_mul (X_sub_C_ne_zero r) hqf_ne,
+    natDegree_mul (X_sub_C_ne_zero r) hqg_ne, natDegree_X_sub_C] at hdeg_lo hdeg_hi
+  exact ⟨qf, qg, hqf, hqg, of_mul_X_sub_C (r := r) (by lia),
+    hasPosLeadingCoeff_of_X_sub_C_mul (by simpa [hqf] using hf_pos),
+    hasPosLeadingCoeff_of_X_sub_C_mul (by simpa [hqg] using hg_pos), by lia, by lia⟩
 
 /-- To prove the restricted Obreschkoff converse, it is enough to handle the
 no-common-roots case. Shared roots can be factored out recursively.

@@ -118,32 +118,25 @@ private theorem coeff_top_pos (H : EulerianEdge a b u c w) (n : ℕ) :
   induction n with
   | zero =>
     refine ⟨fun j hj => ?_, ?_⟩
-    · obtain rfl : j = 0 := by lia
-      rw [weightedTriangle_two_zero, H.b_eq_zero]
-      simpa using H.a_pos 1
-    · rw [weightedTriangle_two_one]
-      simpa using H.u_pos 1
+    · simpa [Nat.lt_one_iff.1 hj, weightedTriangle_two_zero, H.b_eq_zero] using H.a_pos 1
+    · simpa [weightedTriangle_two_one] using H.u_pos 1
   | succ n ih =>
     obtain ⟨-, ih2⟩ := ih
-    have hsum : ∀ (s : Finset ℕ) (M : ℕ),
-        0 ≤ ∑ k ∈ s, w (n + 2) k * (weightedTriangle a b u c w (n + 2) k).coeff M :=
-      fun s M => sum_nonneg fun k _ => mul_nonneg (H.w_pos _ _).le (H.coeff_nonneg _ _ _)
-    have hpos : ∀ s : Finset ℕ, n + 1 ∈ s →
+    have hs (k M : ℕ) : 0 ≤ w (n + 2) k * (weightedTriangle a b u c w (n + 2) k).coeff M :=
+      mul_nonneg (H.w_pos _ _).le (H.coeff_nonneg _ _ _)
+    have hpos (s : Finset ℕ) (hn : n + 1 ∈ s) :
         0 < ∑ k ∈ s, w (n + 2) k * (weightedTriangle a b u c w (n + 2) k).coeff (n + 1) :=
-      fun s hs => sum_pos' (fun k _ => mul_nonneg (H.w_pos _ _).le (H.coeff_nonneg _ _ _))
-        ⟨n + 1, hs, mul_pos (H.w_pos _ _) ih2⟩
+      sum_pos' (fun k _ => hs k _) ⟨n + 1, hn, mul_pos (H.w_pos _ _) ih2⟩
     refine ⟨fun j hj => ?_, ?_⟩
-    · change 0 < (weightedTriangle a b u c w (n + 2 + 1) j).coeff (n + 1)
-      rcases Nat.eq_zero_or_pos j with rfl | hj0
+    · rcases Nat.eq_zero_or_pos j with rfl | hj0
       · rw [coeff_weightedTriangle_succ_zero (by lia), H.b_eq_zero, zero_mul, add_zero]
         exact add_pos_of_nonneg_of_pos (mul_nonneg (H.a_pos _).le (H.coeff_nonneg _ _ _))
           (hpos _ (mem_Ico.mpr ⟨by lia, by lia⟩))
       · rw [coeff_weightedTriangle_succ_of_le hj0.ne' (by lia)]
         exact add_pos_of_nonneg_of_pos (add_nonneg (mul_nonneg (H.u_pos _).le
-          (H.coeff_nonneg _ _ _)) (mul_nonneg (H.c_pos _).le (hsum _ _)))
+          (H.coeff_nonneg _ _ _)) (mul_nonneg (H.c_pos _).le (sum_nonneg fun k _ => hs k _)))
           (hpos _ (mem_Ico.mpr ⟨by lia, by lia⟩))
-    · change 0 < (weightedTriangle a b u c w (n + 2 + 1) (n + 2)).coeff (n + 1 + 1)
-      rw [coeff_weightedTriangle_succ_of_le (by lia) le_rfl, Ico_self, sum_empty, add_zero]
+    · rw [coeff_weightedTriangle_succ_of_le (by lia) le_rfl, Ico_self, sum_empty, add_zero]
       exact add_pos_of_nonneg_of_pos (mul_nonneg (H.u_pos _).le (H.coeff_nonneg _ _ _))
         (mul_pos (H.c_pos _) (hpos _ (mem_Ico.mpr ⟨by lia, by lia⟩)))
 

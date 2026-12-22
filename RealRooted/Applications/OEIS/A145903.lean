@@ -69,8 +69,6 @@ theorem coeff_typeDNarayanaPolynomial (n k : ℕ) :
     (typeDNarayanaPolynomial (n + 2)).coeff (k + 1) =
       ((n + 2).choose (k + 1) : ℝ) ^ 2 -
         ((n : ℝ) + 2) / ((n : ℝ) + 1) * ((n + 1).choose k * (n + 1).choose (k + 1)) := by
-  have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
-  have hn2 : (n : ℝ) + 2 ≠ 0 := by positivity
   have hexp : typeDNarayanaPolynomial (n + 2) =
       C ((3 * (n : ℝ) + 4) / (2 * ((n : ℝ) + 2))) *
         (narayanaPolynomial 0 (n + 1) + X * narayanaPolynomial 0 (n + 1)) -
@@ -79,19 +77,12 @@ theorem coeff_typeDNarayanaPolynomial (n k : ℕ) :
     rw [typeDNarayanaPolynomial, C_ofNat]
     ring
   rw [hexp]
-  rcases k with _ | k
-  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_X_mul_zero, coeff_zero_param,
-      Nat.zero_add, Nat.choose_one_right, Nat.choose_zero_right]
-    push_cast
-    field_simp
-    ring
-  · have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-    have hk2 : (k : ℝ) + 1 + 1 ≠ 0 := by positivity
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_zero_param,
-      Nat.choose_succ_succ' (n + 1), Nat.choose_succ_succ' n, Nat.cast_add,
-      Nat.cast_choose_succ_eq_div_mul n (k + 1), Nat.cast_choose_succ_eq_div_mul n k]
-    push_cast
-    field_simp
+  rcases k with _ | k <;>
+    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_X_mul_zero, coeff_zero_param,
+      Nat.zero_add, Nat.choose_one_right, Nat.choose_zero_right, Nat.choose_succ_succ' (n + 1),
+      Nat.choose_succ_succ' n, Nat.cast_add, Nat.cast_choose_succ_eq_div_mul n] <;>
+    push_cast <;>
+    field_simp <;>
     ring
 
 /-! ## A145903 -/

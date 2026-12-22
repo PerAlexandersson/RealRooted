@@ -70,7 +70,7 @@ private theorem cofactor_sum_factor_and_degrees
   exact ⟨hsum, hF, hqF_pos, by lia, by lia⟩
 
 /-- Combined root flux descends after removing a common repeated-root factor. -/
-private lemma cofactor_combined_flux
+private theorem cofactor_combined_flux
     {iota : Type*} {f d qf : ℝ[X]} {s : Finset iota}
     {b g qg : iota → ℝ[X]} {r : ℝ}
     (hd : d = X - C r) (hdf : d * qf = f)
@@ -88,22 +88,15 @@ private lemma cofactor_combined_flux
   intro t ht
   by_cases htr : t = r
   · subst t
-    rw [eval_finsetSum, Finset.sum_mul]
-    refine Finset.sum_nonpos fun i hi ↦ ?_
-    rw [eval_mul, mul_assoc]
-    exact mul_nonpos_of_nonpos_of_nonneg (hrepeated i hi r hrf hmult)
-      ((hqg_inter i hi).eval_mul_eval_derivative_nonneg (hqg_pos i hi) hqf_pos ht)
-  · have htf : f.IsRoot t := by rw [← hdf, Polynomial.IsRoot.def, eval_mul, ht.eq_zero, mul_zero]
-    have hder_eval : f.derivative.eval t = d.eval t * qf.derivative.eval t := by
-      rw [← hdf, derivative_mul, eval_add, eval_mul, eval_mul, ht.eq_zero]
-      ring
-    have hdt_pos : 0 < (d.eval t) ^ 2 := by
-      simp only [hd, eval_sub, eval_X, eval_C]
-      exact sq_pos_of_ne_zero (sub_ne_zero.mpr htr)
-    have horig := hflux t htf
-    rw [← hsum_factor, eval_mul, hder_eval] at horig
-    ring_nf at horig
-    nlinarith
+    simp only [eval_finsetSum, eval_mul, Finset.sum_mul, mul_assoc]
+    exact Finset.sum_nonpos fun i hi ↦
+      mul_nonpos_of_nonpos_of_nonneg (hrepeated i hi r hrf hmult)
+        ((hqg_inter i hi).eval_mul_eval_derivative_nonneg (hqg_pos i hi) hqf_pos ht)
+  · have hdt : d.eval t ≠ 0 := by simpa [hd, sub_eq_zero] using htr
+    have h := hflux t (by rw [← hdf, Polynomial.IsRoot.def, eval_mul, ht.eq_zero, mul_zero])
+    rw [← hsum_factor, ← hdf, derivative_mul] at h
+    simp only [eval_mul, eval_add, ht.eq_zero, mul_zero] at h
+    nlinarith [sq_pos_of_ne_zero hdt]
 
 /-- Repeated-root coefficient signs descend after removing one linear factor. -/
 private lemma cofactor_repeated_signs
