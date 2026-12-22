@@ -165,37 +165,23 @@ positive multiples of the same polynomial. -/
 private theorem deletionFirst_one_compatible_first_zeroStep (a : ℕ) :
     Compatible (deletionFirst a 1)
       (eulerInsertionStep 0 (a + 2) (deletionFirst a 0)) := by
-  let H : ℝ[X] := X * (C 2 + C ((a : ℝ) + 1) * X)
   have hb : ((a : ℝ) + 1) ≠ 0 := by positivity
-  have hlinear_deg : (C 2 + C ((a : ℝ) + 1) * X : ℝ[X]).natDegree = 1 := by
-    have hlt : (C (2 : ℝ)).natDegree <
-        (C ((a : ℝ) + 1) * X : ℝ[X]).natDegree := by
-      rw [natDegree_C_mul hb, natDegree_X, natDegree_C]
-      norm_num
-    rw [natDegree_add_eq_right_of_natDegree_lt hlt,
-      natDegree_C_mul hb, natDegree_X]
-  have hlinear_rr := isRealRooted_of_degree_one hlinear_deg
-  have hH : H.Splits := Polynomial.Splits.X.mul hlinear_rr.2
-  have hH0 : H ≠ 0 := mul_ne_zero X_ne_zero hlinear_rr.1
+  have hlin := isRealRooted_of_degree_one
+    (p := C 2 + C ((a : ℝ) + 1) * X) (by simpa only [add_comm] using natDegree_linear hb)
+  have hH := Polynomial.Splits.X.mul hlin.2
+  have hH0 := mul_ne_zero X_ne_zero hlin.1
   intro α β _ _
   rw [deletionFirst_one_eq, deletionFirst_zero_second_step_eq]
+  generalize X * (C 2 + C ((a : ℝ) + 1) * X) = H at hH hH0 ⊢
   have heq : C α * (C ((a : ℝ) + 1) * H) +
       C β * (C ((a : ℝ) + 2) * H) =
       C (α * ((a : ℝ) + 1) + β * ((a : ℝ) + 2)) * H := by
     simp only [map_ofNat, map_add, map_mul]
     ring
-  change C α * (C ((a : ℝ) + 1) * H) +
-    C β * (C ((a : ℝ) + 2) * H) = 0 ∨
-      (C α * (C ((a : ℝ) + 1) * H) +
-        C β * (C ((a : ℝ) + 2) * H) ≠ 0 ∧
-        (C α * (C ((a : ℝ) + 1) * H) +
-          C β * (C ((a : ℝ) + 2) * H)).Splits)
   rw [heq]
   by_cases hc : α * ((a : ℝ) + 1) + β * ((a : ℝ) + 2) = 0
-  · left
-    simp [hc]
-  · right
-    exact ⟨mul_ne_zero (C_ne_zero.mpr hc) hH0, hH.C_mul _⟩
+  · simp [hc]
+  · exact Or.inr ⟨mul_ne_zero (C_ne_zero.mpr hc) hH0, hH.C_mul _⟩
 
 /-- The next first component is compatible with the zero-step image of the previous one. -/
 private theorem deletionFirst_succ_compatible_first_zeroStep (a j : ℕ)

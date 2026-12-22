@@ -81,7 +81,7 @@ private lemma not_isRoot_deleteRootFactor_of_hasSimpleRoots
 
 /-- Deleting one root from a positive-leading simple split polynomial preserves
 negative-simplicity when every remaining root is negative. -/
-private lemma deleteRootFactor_isNegativeSimple_of_roots_neg
+private theorem deleteRootFactor_isNegativeSimple_of_roots_neg
     {p : ℝ[X]} {r : ℝ} (hp_ne : p ≠ 0) (hp_splits : p.Splits)
     (hp_simple : HasSimpleRoots p) (hp_pos : HasPosLeadingCoeff p)
     (hr : p.IsRoot r)
@@ -92,24 +92,17 @@ private lemma deleteRootFactor_isNegativeSimple_of_roots_neg
     hp_ne hp_splits hr
   have hfactor : (X - C r) * q = p :=
     LiuOppositeSigns.factor_deleteRootFactor_of_isRoot hr
-  have hq_pos : HasPosLeadingCoeff q := by
-    dsimp [q]
-    rw [HasPosLeadingCoeff,
-      LiuOppositeSigns.leadingCoeff_deleteRootFactor_of_isRoot hp_ne hr]
-    simpa only [HasPosLeadingCoeff] using hp_pos
   have hq_not_root : ¬ q.IsRoot r :=
     not_isRoot_deleteRootFactor_of_hasSimpleRoots hp_simple hr
-  have hq_simple : HasSimpleRoots q := by
-    intro s hs
-    have hs_p : p.IsRoot s := by
-      rw [Polynomial.IsRoot.def] at hs ⊢
-      rw [← hfactor, eval_mul, hs, mul_zero]
-    have hs_ne : s ≠ r := fun hEq => hq_not_root (by simpa [hEq] using hs)
+  refine ⟨hq.1, hq.2, fun s hs => ?_, ?_, hneg⟩
+  · have hs_p : p.IsRoot s := hfactor ▸ hs.dvd (dvd_mul_left q _)
+    have hs_ne : s ≠ r := fun hEq => hq_not_root (hEq ▸ hs)
     have hmult := hp_simple s hs_p
     rw [← hfactor, Polynomial.rootMultiplicity_mul
       (by simpa [hfactor] using hp_ne), Polynomial.rootMultiplicity_X_sub_C] at hmult
     simpa [hs_ne] using hmult
-  exact ⟨hq.1, hq.2, hq_simple, hq_pos, hneg⟩
+  · simpa only [q, HasPosLeadingCoeff,
+      LiuOppositeSigns.leadingCoeff_deleteRootFactor_of_isRoot hp_ne hr] using hp_pos
 
 private theorem negativeSimple_shape_of_strictInterl
     {f p : ℝ[X]} (hf : IsNegativeSimple f)

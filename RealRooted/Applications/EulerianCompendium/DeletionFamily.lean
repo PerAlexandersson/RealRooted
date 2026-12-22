@@ -55,28 +55,18 @@ theorem deletionPolynomial_degree_nonneg (a r : ℕ) :
   | zero => simp [deletionPolynomial, HasPosLeadingCoeff, hasNonnegCoeffs_one]
   | one =>
       have ha : 0 < (a : ℝ) + 1 := by positivity
-      refine ⟨?_, ?_, ?_⟩
-      · change (C ((a : ℝ) + 1) * X).natDegree = 1
-        rw [natDegree_C_mul ha.ne', natDegree_X]
-      · change 0 < (C ((a : ℝ) + 1) * X).leadingCoeff
-        rwa [leadingCoeff_mul, leadingCoeff_C, leadingCoeff_X, mul_one]
-      · exact hasNonnegCoeffs_C_mul ha.le hasNonnegCoeffs_X
+      exact ⟨natDegree_C_mul_X _ ha.ne',
+        lt_of_lt_of_eq ha (leadingCoeff_C_mul_X ((a : ℝ) + 1)).symm,
+        hasNonnegCoeffs_C_mul ha.le hasNonnegCoeffs_X⟩
   | more r hprev hcur =>
-      have hleft := eulerInsertionStep_degree_pos (c := (1 : ℝ))
-        (d := a + r) (by rw [hprev.1]; lia) hprev.2.1
-      have hright := eulerInsertionStep_degree_pos (c := (0 : ℝ))
-        (d := a + r + 1) (by rw [hcur.1]; lia) hcur.2.1
-      have hlt : (eulerInsertionStep 1 (a + r) (deletionPolynomial a r)).natDegree <
-          (eulerInsertionStep 0 (a + r + 1) (deletionPolynomial a (r + 1))).natDegree := by
-        rw [hleft.1, hright.1, hprev.1, hcur.1]
-        lia
-      refine ⟨?_, ?_, ?_⟩
-      · rw [deletionPolynomial, natDegree_add_eq_right_of_natDegree_lt hlt,
-          hright.1, hcur.1]
-      · change 0 < (_ + _ : ℝ[X]).leadingCoeff
-        rw [leadingCoeff_add_of_degree_lt (degree_lt_degree hlt)]
-        exact hright.2
-      · exact (hprev.2.2.eulerInsertionStep (by norm_num) (by rw [hprev.1]; lia)).add
-          (hcur.2.2.eulerInsertionStep (by norm_num) (by rw [hcur.1]; lia))
+      obtain ⟨hp1, hp2, hp3⟩ := hprev
+      obtain ⟨hc1, hc2, hc3⟩ := hcur
+      have hleft := eulerInsertionStep_degree_pos (c := (1 : ℝ)) (d := a + r) (by lia) hp2
+      have hright := eulerInsertionStep_degree_pos (c := (0 : ℝ)) (d := a + r + 1) (by lia) hc2
+      have hlt := (hleft.1.trans_lt (by lia)).trans_eq hright.1.symm
+      rw [deletionPolynomial, HasPosLeadingCoeff, natDegree_add_eq_right_of_natDegree_lt hlt,
+        leadingCoeff_add_of_degree_lt (degree_lt_degree hlt), hright.1, hc1]
+      exact ⟨rfl, hright.2, (hp3.eulerInsertionStep (by norm_num) (by lia)).add
+        (hc3.eulerInsertionStep (by norm_num) (by lia))⟩
 
 end RealRooted.EulerianCompendium

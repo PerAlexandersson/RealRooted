@@ -217,29 +217,22 @@ theorem defectConstant_le_leadingRatio
   · subst k
     norm_num [localDefect, leadingRatio, topProd, esym_zero, defectConstant]
   · by_cases hnk : n ≤ k
-    · have hkn' : k = n := Nat.le_antisymm hkn hnk
-      subst k
+    · obtain rfl : k = n := Nat.le_antisymm hkn hnk
       rw [localDefect, ite_eq_left (Or.inr le_rfl), leadingRatio, esym_self,
-        div_self (ne_of_gt (topProd_pos hpos n)), defectConstant]
+        div_self (topProd_pos hpos k).ne', defectConstant]
       norm_num
     · have hbox := leadingRatio_mem_linear_box x hpos hanti hkn
       have hepos : 0 < esym x n k := esym_pos hpos hkn
-      have hquad_cross := topProd_mul_esym_sub_topProd_le_adjacent_esym
-        x (fun i => (hpos i).le) hkn
+      have hc := topProd_mul_esym_sub_topProd_le_adjacent_esym x (fun i => (hpos i).le) hkn
       have hquad : leadingRatio x n k * (1 - leadingRatio x n k) ≤
           localDefect x n k := by
-        rw [localDefect, ite_eq_right (not_or_intro hk0 hnk), leadingRatio]
-        calc
-          (topProd x k / esym x n k) * (1 - topProd x k / esym x n k) =
-              (topProd x k * (esym x n k - topProd x k)) /
-                esym x n k ^ 2 := by field_simp
-          _ ≤ (esym x n (k - 1) * esym x n (k + 1)) / esym x n k ^ 2 :=
-            (div_le_div_iff_of_pos_right (sq_pos_of_pos hepos)).2 hquad_cross
-      have hhalf : 1 / 2 ≤ leadingRatio x n k := by nlinarith [hbox.1]
-      have hsqrt : Real.sqrt (1 - 4 * localDefect x n k) ≤
-          2 * leadingRatio x n k - 1 := by
-        apply (Real.sqrt_le_left (by linarith)).2
-        nlinarith
+        rw [localDefect, ite_eq_right (not_or_intro hk0 hnk), leadingRatio,
+          show topProd x k / esym x n k * (1 - topProd x k / esym x n k) =
+            topProd x k * (esym x n k - topProd x k) / esym x n k ^ 2 by field_simp]
+        gcongr
+      have hsqrt := (Real.sqrt_le_left (by linarith [hbox.1] :
+        0 ≤ 2 * leadingRatio x n k - 1)).2 (by nlinarith [hbox.1] :
+        1 - 4 * localDefect x n k ≤ (2 * leadingRatio x n k - 1) ^ 2)
       rw [defectConstant]
       linarith
 

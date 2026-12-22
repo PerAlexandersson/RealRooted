@@ -167,27 +167,16 @@ lemma delete_eq_true_of_local {choices : List (ℕ × Bool)}
     ∀ i j : Fin choices.length, i ≤ j → (choices.get i).1 = (choices.get j).1 →
       (choices.get i).2 = true → (choices.get j).2 = true := by
   intro i j hij heq hdel
-  have hconst : ∀ k (hik : i.1 ≤ k) (hkj : k ≤ j.1),
-      (choices.get ⟨k, Nat.lt_of_le_of_lt hkj j.2⟩).1 =
-        (choices.get i).1 := by
-    intro k hik hkj
-    let k' : Fin choices.length := ⟨k, Nat.lt_of_le_of_lt hkj j.2⟩
-    apply le_antisymm
-    · simpa only [heq] using hmono k' j hkj
-    · exact hmono i k' hik
   have hmain := Nat.le_induction (m := i.1)
     (motive := fun n _ => ∀ hnj : n ≤ j.1,
       (choices.get ⟨n, Nat.lt_of_le_of_lt hnj j.2⟩).2 = true)
-    (by intro _; simpa using hdel)
-    (by
-      intro n hin ih hsuccj
-      have hnle : n ≤ j.1 := Nat.le_of_succ_le hsuccj
-      have hsucc_len : n + 1 < choices.length := Nat.lt_of_le_of_lt hsuccj j.2
-      have hdeln : (choices.get ⟨n, Nat.lt_of_le_of_lt hnle j.2⟩).2 = true :=
-        ih hnle
-      have heq_step :=
-        (hconst n hin hnle).trans (hconst (n + 1) (by lia) hsuccj).symm
-      exact hlocal n hsucc_len (by simpa using heq_step) (by simpa using hdeln))
+    (fun _ => by simpa using hdel)
+    (fun n hin ih hsuccj => by
+      have hn : n + 1 < choices.length := Nat.lt_of_le_of_lt hsuccj j.2
+      have h1 := hmono i ⟨n, by lia⟩ hin
+      have h2 := hmono ⟨n + 1, hn⟩ j hsuccj
+      have h3 := hmono ⟨n, by lia⟩ ⟨n + 1, hn⟩ (Nat.le_succ n)
+      exact hlocal n hn (by lia) (ih (by lia)))
     j.1 hij
   simpa using hmain le_rfl
 

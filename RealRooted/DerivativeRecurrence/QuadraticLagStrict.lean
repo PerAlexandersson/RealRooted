@@ -167,19 +167,14 @@ theorem derivLag_eval_zero_pos {P U V W : ℕ → ℝ[X]}
     | succ n ih =>
       obtain ⟨ha, hb⟩ := ih
       refine ⟨hb, ?_⟩
-      have hd : 0 ≤ (P (n + 1)).derivative.eval 0 := by
-        exact (HasNonnegCoeffs.derivative (hnn (n + 1))).eval_nonneg (by positivity)
-      have hev : (P (n + 2)).eval 0 = (U n).eval 0 * (P (n + 1)).eval 0 +
-          (V n).eval 0 * (P (n + 1)).derivative.eval 0 + (W n).eval 0 * (P n).eval 0 := by
-        rw [hrec n]
-        simp only [eval_add, eval_mul]
-      rw [hev]
-      have hUW' := hUW n
+      have hd := (HasNonnegCoeffs.derivative (hnn (n + 1))).eval_nonneg (le_refl (0 : ℝ))
+      rw [hrec n, eval_add, eval_add, eval_mul, eval_mul, eval_mul]
       have h2 := mul_nonneg (hV n) hd
       rcases (hU n).lt_or_eq with hu | hu
       · nlinarith [mul_pos hu hb, mul_nonneg (hW n) ha.le]
-      · rw [← hu] at hUW'
-        nlinarith [mul_pos hUW' ha, mul_nonneg (hU n) hb.le]
+      · have := hUW n
+        rw [← hu] at this
+        nlinarith [mul_pos this ha, mul_nonneg (hU n) hb.le]
   exact fun n => (key n).1
 
 

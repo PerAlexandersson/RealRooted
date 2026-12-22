@@ -175,30 +175,21 @@ def delayedTailSeed : Fin 3 → ℝ[X] := ![C 3, C 2 * X, C 2 * X]
 theorem delayedTailSeed_interlacing :
     IsInterlacingSeq0NonnegRealRooted (List.ofFn delayedTailSeed) := by
   change IsInterlacingSeq0NonnegRealRooted [C 3, C 2 * X, C 2 * X]
+  have h2 : HasNonnegCoeffs (C 2 * X : ℝ[X]) :=
+    hasNonnegCoeffs_C_mul (by norm_num) hasNonnegCoeffs_X
+  have hs := isRealRooted_X.2.C_mul (2 : ℝ)
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [isInterlacingSeq0_iff_pairwise]
     simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false]
-    refine ⟨?_, ?_⟩
-    · intro p hp
-      rcases hp with rfl | rfl <;> simpa using
+    refine ⟨?_, ?_, nofun, List.Pairwise.nil⟩
+    · rintro p (rfl | rfl) <;> simpa using
         interl_C_affine_linear (c := 3) (u := 2) (v := 0) (by norm_num)
-    · refine ⟨?_, ?_, List.Pairwise.nil⟩
-      · intro p hp
-        rcases hp with rfl
-        exact Interl.refl fun _ ↦ isRealRooted_X.2.C_mul 2
-      · exact fun p hp => hp.elim
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl
-    · exact hasNonnegCoeffs_C (by norm_num)
-    · exact hasNonnegCoeffs_C_mul (by norm_num) hasNonnegCoeffs_X
-    · exact hasNonnegCoeffs_C_mul (by norm_num) hasNonnegCoeffs_X
-  · intro p hp hp0
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl
-    · exact ⟨hp0, Splits.C 3⟩
-    · exact ⟨hp0, isRealRooted_X.2.C_mul 2⟩
-    · exact ⟨hp0, isRealRooted_X.2.C_mul 2⟩
+    · rintro p rfl
+      exact Interl.refl fun _ ↦ hs
+  · simp only [List.forall_mem_cons]
+    exact ⟨hasNonnegCoeffs_C (by norm_num), h2, h2, nofun⟩
+  · simp only [List.forall_mem_cons]
+    exact ⟨fun h => ⟨h, Splits.C 3⟩, fun h => ⟨h, hs⟩, fun h => ⟨h, hs⟩, nofun⟩
 
 /-- The first three rows of coordinate two from seed `(3,2X,2X)` are
 `2X`, `3X`, and `2X²`. -/

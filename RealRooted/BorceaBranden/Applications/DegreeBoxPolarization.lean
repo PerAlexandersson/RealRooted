@@ -206,31 +206,13 @@ theorem degreeOf_sourceBlockPolarization_inl_le
     (sourceBlockPolarization n P).degreeOf (Sum.inl j) ≤
       P.degreeOf (Sum.inl j) := by
   unfold sourceBlockPolarization
-  refine (degreeOf_sum_le (Sum.inl j) (Finset.range (n + 1))
-    (fun k =>
-      C ((n.choose k : ℂ)⁻¹) *
-        rename Sum.inl (sourceCoefficient P k) *
-          rename Sum.inr (esymm (Fin n) ℂ k))).trans ?_
-  apply Finset.sup_le
-  intro k _hk
-  have hsourceZero :
-      (rename (Sum.inr : Fin n → τ ⊕ Fin n)
-        (esymm (Fin n) ℂ k)).degreeOf (Sum.inl j) = 0 := by
-    apply MvPolynomial.degreeOf_rename_eq_zero_of_notMem_range
-    rintro ⟨i, hi⟩
-    exact Sum.inr_ne_inl hi
-  calc
-    _ ≤ (C ((n.choose k : ℂ)⁻¹) *
-          rename Sum.inl (sourceCoefficient P k)).degreeOf (Sum.inl j) +
-        (rename Sum.inr (esymm (Fin n) ℂ k)).degreeOf (Sum.inl j) :=
-      degreeOf_mul_le _ _ _
-    _ ≤ (rename Sum.inl
-          (sourceCoefficient P k)).degreeOf (Sum.inl j) + 0 :=
-      Nat.add_le_add (degreeOf_C_mul_le _ _ _) (le_of_eq hsourceZero)
-    _ = (sourceCoefficient P k).degreeOf j := by
-      rw [degreeOf_rename_of_injective Sum.inl_injective]
-      simp
-    _ ≤ P.degreeOf (Sum.inl j) := degreeOf_sourceCoefficient_le P k j
+  refine (degreeOf_sum_le _ _ _).trans (Finset.sup_le fun k _ => ?_)
+  rw [← add_zero (P.degreeOf (Sum.inl j))]
+  refine (degreeOf_mul_le _ _ _).trans (add_le_add ?_
+    (degreeOf_rename_eq_zero_of_notMem_range _ _ (by simp)).le)
+  refine (degreeOf_C_mul_le _ _ _).trans ?_
+  rw [degreeOf_rename_of_injective Sum.inl_injective]
+  exact degreeOf_sourceCoefficient_le P k j
 
 private theorem
     coeff_uniqueAlgEquiv_specializeLeft_eq_eval_sourceCoefficient

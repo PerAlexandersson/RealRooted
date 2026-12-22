@@ -147,30 +147,18 @@ theorem decay_down_range {t : ℕ → ℝ} {N : ℕ} (hpositive : ∀ k, k < N �
     (hlog_concave : ∀ k, k + 2 < N → t k * t (k + 2) ≤ (t (k + 1)) ^ 2) (j : ℕ)
     (hjN : j < N) (e : ℕ) (he : e ≤ j) :
     t (j - e) ≤ t j * (t (j - 1) / t j) ^ e := by
-  revert he
   induction e with
-  | zero => intro _; simp
+  | zero => simp
   | succ e ih =>
-      intro he
-      have hinduction := ih (by lia)
-      have hj : 0 < t j := hpositive j hjN
-      have hrewrite_one : (j - e - 1) + e + 1 = j := by lia
-      have hrewrite_two : (j - e - 1) + 1 = j - e := by lia
-      have hrewrite_three : (j - e - 1) + e = j - 1 := by lia
-      have hratio := ratio_le_range hpositive hlog_concave (j - e - 1) e (by lia)
-      rw [hrewrite_one, hrewrite_two, hrewrite_three] at hratio
-      have hsub : j - (e + 1) = j - e - 1 := by lia
-      rw [hsub]
-      have hstep : t (j - e - 1) ≤ t (j - e) * t (j - 1) / t j := by
-        rw [le_div_iff₀ hj]
-        linarith [hratio]
-      have hratio_nonneg : (0 : ℝ) ≤ t (j - 1) / t j :=
-        le_of_lt (div_pos (hpositive _ (by lia)) hj)
-      calc
-        t (j - e - 1) ≤ t (j - e) * t (j - 1) / t j := hstep
-        _ = t (j - e) * (t (j - 1) / t j) := by ring
-        _ ≤ (t j * (t (j - 1) / t j) ^ e) * (t (j - 1) / t j) :=
-            mul_le_mul_of_nonneg_right hinduction hratio_nonneg
-        _ = t j * (t (j - 1) / t j) ^ (e + 1) := by ring
+    have hj : 0 < t j := hpositive j hjN
+    have hratio := ratio_le_range hpositive hlog_concave (j - e - 1) e (by lia)
+    rw [show j - e - 1 + e + 1 = j by lia, show j - e - 1 + 1 = j - e by lia,
+      show j - e - 1 + e = j - 1 by lia] at hratio
+    have hstep : t (j - e - 1) ≤ t (j - e) * (t (j - 1) / t j) := by
+      rw [← mul_div_assoc, le_div_iff₀ hj]
+      linarith
+    rw [show j - (e + 1) = j - e - 1 by lia, pow_succ, ← mul_assoc]
+    exact hstep.trans (mul_le_mul_of_nonneg_right (ih (by lia))
+      (div_pos (hpositive _ (by lia)) hj).le)
 
 end RealRooted.CoefficientDominance

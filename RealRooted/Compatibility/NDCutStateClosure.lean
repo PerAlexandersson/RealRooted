@@ -101,30 +101,14 @@ private theorem cutStrictSuffix_nonneg {m : ℕ} {Q : Fin m → ℝ[X]}
 private theorem cutPrefix_realRooted {m : ℕ} {P Q : Fin m → ℝ[X]}
     (h : OrderedCutCompatible P Q) (j : Fin m) :
     cutPrefix P j ≠ 0 ∧ (cutPrefix P j).Splits := by
-  have hmem : ∀ ap ∈ cutPrefixWeights P j,
-      ap.2 ∈ List.ofFn P ++ List.ofFn Q := by
-    intro ap hap
-    rcases List.mem_ofFn.mp hap with ⟨i, rfl⟩
-    simp
-  have hnonneg : ∀ ap ∈ cutPrefixWeights P j, 0 ≤ ap.1 := by
-    intro ap hap
-    rcases List.mem_ofFn.mp hap with ⟨i, rfl⟩
-    by_cases hij : i ≤ j <;> simp [hij]
-  have hpos : ∀ ap ∈ cutPrefixWeights P j,
-      HasPosLeadingCoeff ap.2 := by
-    intro ap hap
-    rcases List.mem_ofFn.mp hap with ⟨i, rfl⟩
-    exact h.p_pos i
-  have hex : ∃ ap ∈ cutPrefixWeights P j, 0 < ap.1 := by
-    refine ⟨(1, P j), ?_, by simp⟩
-    rw [cutPrefixWeights, List.mem_ofFn]
-    exact ⟨j, by simp⟩
-  have hsum_pos : HasPosLeadingCoeff
-      (weightedSum (cutPrefixWeights P j)) :=
-    hasPosLeadingCoeff_weightedSum _ hnonneg hpos hex
-  rcases h.familyCompatible_pq (cutPrefixWeights P j) hmem hnonneg with
-    hzero | hrr
-  · exact False.elim (hsum_pos.ne_zero hzero)
+  have hnonneg : ∀ ap ∈ cutPrefixWeights P j, 0 ≤ ap.1 :=
+    List.forall_mem_ofFn_iff.2 fun i => by
+      by_cases hij : i ≤ j <;> simp [hij]
+  have hsum_pos := hasPosLeadingCoeff_weightedSum (cutPrefixWeights P j) hnonneg
+    (List.forall_mem_ofFn_iff.2 h.p_pos) ⟨(1, P j), List.mem_ofFn.2 ⟨j, by simp⟩, by simp⟩
+  rcases h.familyCompatible_pq (cutPrefixWeights P j)
+    (List.forall_mem_ofFn_iff.2 fun i => by simp) hnonneg with hzero | hrr
+  · exact (hsum_pos.ne_zero hzero).elim
   · simpa [weightedSum_cutPrefixWeights] using hrr
 
 private theorem cutStrictSuffix_splits_of_ne {m : ℕ}
@@ -181,32 +165,17 @@ private theorem cutPrefix_interl_reverse {m : ℕ}
     Interl (cutPrefix P j) (cutPrefix P i) := by
   have hmid : Interl (cutMiddle P i j) (cutPrefix P i) := by
     unfold cutMiddle cutPrefix
-    apply Interl.finsetSum_pairwise_of_nonneg Finset.univ Finset.univ
-    · intro k _ l _
-      by_cases hk : i < k ∧ k ≤ j
-      · by_cases hl : l ≤ i
-        · simp only [hk, hl, ite_true]
-          apply StrictInterl.toInterl
-          exact strictInterl_of_compatible_and_X_mul_left
-            (h.p_pos k).ne_zero (h.p_pos l).ne_zero
-            (h.p_nonneg k) (h.p_nonneg l)
-            (h.pp_reverse (hl.trans hk.1.le))
-            (h.xpp_reverse (hl.trans hk.1.le))
-        · simp [hk, hl, interl_zero_right]
-      · simp [hk, interl_zero_left]
-    · intro k _
-      split
-      · exact h.p_nonneg k
-      · exact hasNonnegCoeffs_zero
-    · intro k _
-      split
-      · exact h.p_nonneg k
-      · exact hasNonnegCoeffs_zero
-  have hpre_rr := cutPrefix_realRooted h i
-  have hself : Interl (cutPrefix P i) (cutPrefix P i) :=
-    Interl.refl fun _ => hpre_rr.2
+    refine Interl.finsetSum_pairwise_of_nonneg _ _ _ _ (fun k _ l _ => ?_)
+      (fun k _ => by split <;> simp [h.p_nonneg k, hasNonnegCoeffs_zero])
+      fun k _ => by split <;> simp [h.p_nonneg k, hasNonnegCoeffs_zero]
+    by_cases hk : i < k ∧ k ≤ j <;> by_cases hl : l ≤ i <;>
+      simp only [hk, hl, ite_true, ite_false, interl_zero_left, interl_zero_right]
+    exact (strictInterl_of_compatible_and_X_mul_left
+      (h.p_pos k).ne_zero (h.p_pos l).ne_zero (h.p_nonneg k) (h.p_nonneg l)
+      (h.pp_reverse (hl.trans hk.1.le)) (h.xpp_reverse (hl.trans hk.1.le))).toInterl
   rw [cutPrefix_eq_add_cutMiddle P hij]
-  exact interl_add_left_of_common_right_of_nonneg hself hmid
+  exact interl_add_left_of_common_right_of_nonneg
+    (Interl.refl fun _ => (cutPrefix_realRooted h i).2) hmid
     (cutPrefix_nonneg h.p_nonneg i) (cutMiddle_nonneg h.p_nonneg i j)
 
 private theorem cutPrefix_interl_cutStrictSuffix {m : ℕ}
@@ -238,30 +207,17 @@ private theorem cutStrictSuffix_interl_forward {m : ℕ}
     Interl (cutStrictSuffix Q i) (cutStrictSuffix Q j) := by
   have hmid : Interl (cutMiddle Q i j) (cutStrictSuffix Q j) := by
     unfold cutMiddle cutStrictSuffix
-    apply Interl.finsetSum_pairwise_of_nonneg Finset.univ Finset.univ
-    · intro k _ l _
-      by_cases hk : i < k ∧ k ≤ j
-      · by_cases hl : j < l
-        · simp only [hk, hl, ite_true]
-          exact (strictInterl_of_compatible_and_X_mul_left
-            (h.q_pos k).ne_zero (h.q_pos l).ne_zero
-            (h.q_nonneg k) (h.q_nonneg l)
-            (h.qq_forward (hk.2.trans hl.le))
-            (h.xqq_forward (hk.2.trans hl.le))).toInterl
-        · simp [hk, hl, interl_zero_right]
-      · simp [hk, interl_zero_left]
-    · intro k _
-      split
-      · exact h.q_nonneg k
-      · exact hasNonnegCoeffs_zero
-    · intro k _
-      split
-      · exact h.q_nonneg k
-      · exact hasNonnegCoeffs_zero
-  have hself : Interl (cutStrictSuffix Q j) (cutStrictSuffix Q j) :=
-    Interl.refl (cutStrictSuffix_splits_of_ne h j)
+    refine Interl.finsetSum_pairwise_of_nonneg _ _ _ _ (fun k _ l _ => ?_)
+      (fun k _ => by split <;> simp [h.q_nonneg k, hasNonnegCoeffs_zero])
+      fun k _ => by split <;> simp [h.q_nonneg k, hasNonnegCoeffs_zero]
+    by_cases hk : i < k ∧ k ≤ j <;> by_cases hl : j < l <;>
+      simp only [hk, hl, ite_true, ite_false, interl_zero_left, interl_zero_right]
+    exact (strictInterl_of_compatible_and_X_mul_left
+      (h.q_pos k).ne_zero (h.q_pos l).ne_zero (h.q_nonneg k) (h.q_nonneg l)
+      (h.qq_forward (hk.2.trans hl.le)) (h.xqq_forward (hk.2.trans hl.le))).toInterl
   rw [cutStrictSuffix_eq_cutMiddle_add Q hij]
-  exact interl_add_left_of_common_right_of_nonneg hmid hself
+  exact interl_add_left_of_common_right_of_nonneg hmid
+    (Interl.refl (cutStrictSuffix_splits_of_ne h j))
     (cutMiddle_nonneg h.q_nonneg i j) (cutStrictSuffix_nonneg h.q_nonneg j)
 
 /-- Ordered P/Q compatibility controls the exact zero-aware successor state

@@ -107,34 +107,25 @@ theorem degreeBoxRestriction_eq_zero_of_jensenTruncation_eq_zero
     (β : σ →₀ ℕ) (T : MvPolynomial σ ℂ →ₗ[ℂ] MvPolynomial σ ℂ)
     (hzero : jensenTruncation β T = 0) :
     degreeBoxRestriction (fun i => β i) T = 0 := by
-  apply (MvPolynomial.basisDegreeOfLE (R := ℂ) (fun i => β i)).ext
-  intro α
-  apply MvPolynomial.ext
-  intro γ
+  refine (MvPolynomial.basisDegreeOfLE (R := ℂ) (fun i => β i)).ext fun α =>
+    MvPolynomial.ext _ _ fun γ => ?_
   have hz := congrArg (fun p : MvPolynomial (σ ⊕ σ) ℂ =>
     p.coeff (γ.sumElim α.1)) hzero
   rw [coeff_jensenTruncation] at hz
-  have hpair :
-      Finsupp.sumFinsuppEquivProdFinsupp (γ.sumElim α.1) = (γ, α.1) := by
-    change Finsupp.sumFinsuppEquivProdFinsupp
-      (Finsupp.sumFinsuppEquivProdFinsupp.symm (γ, α.1)) = _
-    exact Finsupp.sumFinsuppEquivProdFinsupp.apply_symm_apply _
-  rw [hpair] at hz
+  have hpair : Finsupp.sumFinsuppEquivProdFinsupp (γ.sumElim α.1) = (γ, α.1) :=
+    Finsupp.sumFinsuppEquivProdFinsupp.apply_symm_apply (γ, α.1)
   have hle : (α.1 : σ →₀ ℕ) ≤ β := fun i => α.2 i
-  rw [ite_eq_left hle] at hz
+  rw [hpair, ite_eq_left hle] at hz
   unfold transcendentalSymbolCoeff seriesCoeff at hz
   rw [hpair, coeff_transcendentalSymbolPolynomial] at hz
   simp only [AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at hz
-  have hscalar : (fall α.1 β : ℂ) * signedInvFactorial α.1 ≠ 0 :=
-    mul_ne_zero (fall_ne_zero_of_le α.2) (signedInvFactorial_ne_zero α.1)
   simp only [degreeBoxRestriction, LinearMap.comp_apply, Submodule.coe_subtype,
     MvPolynomial.coe_basisDegreeOfLE, LinearMap.zero_apply]
   rw [AddMonoidAlgebra.coeff_zero]
-  have hproduct :
-      ((fall α.1 β : ℂ) * signedInvFactorial α.1) *
-        (T (MvPolynomial.monomial α.1 1)).coeff γ = 0 := by
-    simpa [mul_assoc] using hz
-  exact (mul_eq_zero.mp hproduct).resolve_left hscalar
+  refine (mul_eq_zero.mp (?_ : ((fall α.1 β : ℂ) * signedInvFactorial α.1) *
+    (T (MvPolynomial.monomial α.1 1)).coeff γ = 0)).resolve_left
+    (mul_ne_zero (fall_ne_zero_of_le α.2) (signedInvFactorial_ne_zero α.1))
+  simpa [mul_assoc] using hz
 
 /-- The transcendental-symbol branch of Borcea--Brändén, arXiv:0809.0401,
 Theorem 1.3 preserves complex upper-half-plane stability. -/

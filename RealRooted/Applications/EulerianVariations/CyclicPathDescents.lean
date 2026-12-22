@@ -62,33 +62,19 @@ theorem cyclicPathDescentPolynomial_eq_derivative (n : ℕ) (hn : 0 < n) :
   cases k with
   | zero => simp
   | succ k =>
-      by_cases hk : k + 1 ≤ n
-      · have hchoose := Nat.choose_mul (n := n) (k := k + 1) (s := 1) (by lia)
-        have hchooseReal := congrArg (fun x : ℕ ↦ (x : ℝ)) hchoose
-        simp only [Nat.cast_mul] at hchooseReal
-        rw [coeff_cyclicPathDescentPolynomial, ite_eq_left (by simp [hk]),
-          show C (2 / (n : ℝ)) * X * (narayanaPolynomial 0 n).derivative =
-            C (2 / (n : ℝ)) * (X * (narayanaPolynomial 0 n).derivative) by ring,
-          Polynomial.coeff_C_mul, Polynomial.coeff_X_mul,
-          Polynomial.coeff_derivative,
-          coeff_narayanaPolynomial_of_le hk]
-        simp only [narayanaTransformCoeff, Nat.zero_add, Nat.choose_self,
-          Nat.cast_one, div_one]
-        field_simp
-        norm_num at hchooseReal ⊢
-        nlinarith
-      · have hkn : n < k + 1 := Nat.lt_of_not_ge hk
-        rw [coeff_cyclicPathDescentPolynomial,
-          ite_eq_right (by
-            intro hmem
-            rw [Finset.mem_Icc] at hmem
-            exact hk hmem.2),
-          show C (2 / (n : ℝ)) * X * (narayanaPolynomial 0 n).derivative =
-            C (2 / (n : ℝ)) * (X * (narayanaPolynomial 0 n).derivative) by ring,
-          Polynomial.coeff_C_mul, Polynomial.coeff_X_mul,
-          Polynomial.coeff_derivative,
-          coeff_narayanaPolynomial_of_lt hkn]
-        simp
+    rw [coeff_cyclicPathDescentPolynomial, mul_assoc (C _), Polynomial.coeff_C_mul,
+      Polynomial.coeff_X_mul, Polynomial.coeff_derivative]
+    by_cases hk : k + 1 ≤ n
+    · have hchoose := Nat.choose_mul (n := n) (k := k + 1) (s := 1) (by lia)
+      have hchooseReal := congrArg (fun x : ℕ ↦ (x : ℝ)) hchoose
+      simp only [Nat.cast_mul] at hchooseReal
+      rw [ite_eq_left (by simp [hk]), coeff_narayanaPolynomial_of_le hk]
+      simp only [narayanaTransformCoeff, Nat.zero_add, Nat.choose_self, Nat.cast_one, div_one]
+      field_simp
+      norm_num at hchooseReal ⊢
+      nlinarith
+    · rw [ite_eq_right (by simp [hk]), coeff_narayanaPolynomial_of_lt (by lia)]
+      simp
 
 /-- The cyclic-path polynomial is a Pólya-frequency polynomial. -/
 theorem cyclicPathDescentPolynomial_isPF (n : ℕ) (hn : 0 < n) :
@@ -153,21 +139,13 @@ theorem cyclicPathDescentPolynomial_roots
   have hzero : (cyclicPathDescentPolynomial n).IsRoot 0 := by
     rw [cyclicPathDescentPolynomial_eq_derivative n hn, Polynomial.IsRoot.def]
     simp
-  have hzeroMem : 0 ∈ (cyclicPathDescentPolynomial n).roots :=
-    (Polynomial.mem_roots hsimple.ne_zero).mpr hzero
   have hpf := cyclicPathDescentPolynomial_isPF n hn
-  have hsplits := (hpf.ne_zero_and_splits hsimple.ne_zero).2
-  refine ⟨hsimple, hzero, ?_, ?_⟩
-  · intro r hr
-    have hrRoot : r ∈ (cyclicPathDescentPolynomial n).roots :=
-      Multiset.mem_of_mem_erase hr
-    have hrne : r ≠ 0 := by
-      intro hre
-      subst r
-      exact hsimple.roots_nodup.notMem_erase hr
-    exact lt_of_le_of_ne (hpf.roots_nonpos r hrRoot) hrne
-  · rw [Multiset.card_erase_of_mem hzeroMem,
-      Polynomial.splits_iff_card_roots.mp hsplits,
+  refine ⟨hsimple, hzero, fun r hr => ?_, ?_⟩
+  · refine lt_of_le_of_ne (hpf.roots_nonpos r (Multiset.mem_of_mem_erase hr)) fun hre => ?_
+    subst r
+    exact hsimple.roots_nodup.notMem_erase hr
+  · rw [Multiset.card_erase_of_mem ((Polynomial.mem_roots hsimple.ne_zero).mpr hzero),
+      Polynomial.splits_iff_card_roots.mp (hpf.ne_zero_and_splits hsimple.ne_zero).2,
       natDegree_cyclicPathDescentPolynomial n hn]
     rfl
 
