@@ -402,33 +402,26 @@ the reciprocal-factorial Jensen polynomial. -/
 theorem compressedRow_strictInterlaces (n : ℕ) :
     StrictInterl (compressedRow n) (compressedRow (n + 1)) ∧
       ∀ x : ℝ, ¬ ((compressedRow n).IsRoot x ∧ (compressedRow (n + 1)).IsRoot x) := by
-  let γ : ℕ → ℝ := fun k => (k.factorial : ℝ)⁻¹
-  let Q := jensenPolynomial (n + 1) γ
+  let Q := jensenPolynomial (n + 1) fun k => (k.factorial : ℝ)⁻¹
   have hQpf : IsPFPolynomial Q :=
     isPFPolynomial_jensenPolynomial_of_PFMultiplierSequence
       isPFMultiplierSequence_inv_factorial (n + 1)
-  have hQzero : Q.coeff 0 ≠ 0 := by simp [Q, coeff_jensenPolynomial, γ]
-  have hQne : Q ≠ 0 := fun h => hQzero (by simp [h])
-  have hQdeg : Q.natDegree = n + 1 := by
-    apply le_antisymm (natDegree_jensenPolynomial_le _ _)
-    apply Polynomial.le_natDegree_of_ne_zero
-    simpa [Q, coeff_jensenPolynomial, γ] using (invFactorial_pos (n + 1)).ne'
-  have hQpos : HasPosLeadingCoeff Q := hQpf.hasNonnegCoeffs.pos_leadingCoeff hQne
-  have hQneg : ∀ x ∈ Q.roots, x < 0 :=
-    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hQpf.hasNonnegCoeffs hQzero
+  have hQzero : Q.coeff 0 ≠ 0 := by simp [Q, coeff_jensenPolynomial]
+  have hQdeg : Q.natDegree = n + 1 :=
+    natDegree_eq_of_le_of_coeff_ne_zero (natDegree_jensenPolynomial_le _ _)
+      (by simpa [Q, coeff_jensenPolynomial] using (invFactorial_pos (n + 1)).ne')
   have hrow := row_strictInterlaces n
   have h := strictInterl_schurSzegoComp_of_roots_neg (by lia : n + 1 ≠ 0)
-    (by rw [row_natDegree]; lia : (row n).natDegree ≤ n + 1)
-    (by rw [row_natDegree] : (row (n + 1)).natDegree ≤ n + 1)
+    ((row_natDegree n).trans_le n.le_succ) (row_natDegree (n + 1)).le
     ((row_isPFPolynomial n).hasNonnegCoeffs.pos_leadingCoeff hrow.1.1.1)
     ((row_isPFPolynomial (n + 1)).hasNonnegCoeffs.pos_leadingCoeff hrow.1.2.1.1)
     hrow.1 (fun r hr hgr => hrow.2.2.2.1 r ⟨hr, hgr⟩)
-    hQdeg hQpf.splits hQpos hQneg
-  have hid (k : ℕ) (hk : k ≤ n + 1) :
-      schurSzegoComp (n + 1) (row k) Q = compressedRow k := by
-    rw [schurSzegoComp_comm]
-    exact schurSzegoComp_jensenPolynomial_eq_diagonalOperator_of_natDegree_le
-      (by rwa [row_natDegree])
+    hQdeg hQpf.splits (hQpf.hasNonnegCoeffs.pos_leadingCoeff fun h => hQzero (by simp [h]))
+    (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hQpf.hasNonnegCoeffs hQzero)
+  have hid (k : ℕ) (hk : k ≤ n + 1) : schurSzegoComp (n + 1) (row k) Q = compressedRow k :=
+    (schurSzegoComp_comm _ _ _).trans
+      (schurSzegoComp_jensenPolynomial_eq_diagonalOperator_of_natDegree_le
+        ((row_natDegree k).trans_le hk))
   rw [hid n (by lia), hid (n + 1) le_rfl] at h
   exact ⟨h.1, fun x hx => h.2 x hx.1 hx.2⟩
 

@@ -310,7 +310,7 @@ private lemma eval_limitPoly_inv (Q : ℝ[X]) (t : ℂ) (ht : t ≠ 1) :
     rw [← pow_add, Nat.sub_add_cancel hjk]
   rw [this]; ring
 
-private lemma complex_root_good (Q : ℝ[X]) (hQ : Q ≠ 0)
+private theorem complex_root_good (Q : ℝ[X]) (hQ : Q ≠ 0)
     (hT : PreservesMeshOne Q) (t : ℂ) (ht : aeval t Q = 0) :
     t.im = 0 ∧ 0 ≤ t.re := by
   by_contra hbad
@@ -327,22 +327,11 @@ private lemma complex_root_good (Q : ℝ[X]) (hQ : Q ≠ 0)
   refine key ?_ hSx
   by_cases him : x.im = 0
   · right
-    refine ⟨him, ?_⟩
-    have hxr : x = (x.re : ℂ) := by apply Complex.ext <;> simp [him]
-    have hre0 : x.re ≠ 0 := by intro h; apply hx0; rw [hxr, h]; simp
+    have hxr : x = (x.re : ℂ) := Complex.ext (by simp) (by simp [him])
     have ht' : t = ((1 - 1 / x.re : ℝ) : ℂ) := by rw [htx]; nth_rw 1 [hxr]; push_cast; ring
-    have htim : t.im = 0 := by rw [ht']; simp
-    have htre : t.re = 1 - 1 / x.re := by rw [ht']; simp
-    have hneg : t.re < 0 := by grind
-    rw [htre] at hneg
-    have hpos : 1 < 1 / x.re := by linarith
-    have hxpos : 0 < x.re := by
-      by_contra hh
-      have : 1 / x.re ≤ 0 := by apply div_nonpos_of_nonneg_of_nonpos <;> linarith
-      linarith
-    refine ⟨hxpos, ?_⟩
-    rw [lt_div_iff₀ hxpos] at hpos
-    linarith
+    have h1 : 1 < x.re⁻¹ := by simpa [ht'] using hbad
+    have hxpos : 0 < x.re := inv_pos.1 (by linarith)
+    exact ⟨him, hxpos, (one_lt_inv₀ hxpos).1 h1⟩
   · left; exact him
 
 private lemma card_roots_of_complex_real (Q : ℝ[X])

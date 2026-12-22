@@ -273,23 +273,15 @@ private theorem compatible_X_mul_delete_X_mul_delete_of_simplicial
     Compatible
       (X * weightedIndepPolyOn G (deleteClosedNeighborSupport G A₁ u) wt)
       (X * weightedIndepPolyOn G (deleteClosedNeighborSupport G A₂ v) wt) := by
-  have hneighbor₁ : IsSimplicialCliqueOn G B
-      (neighborOutsideCliqueOn G A₁ C₁ u) := by
-    simpa only [hA₁C₁] using hG.simplicialClique_neighborOutside hC₁ hu
-  have hneighbor₂ : IsSimplicialCliqueOn G B
-      (neighborOutsideCliqueOn G A₂ C₂ v) := by
-    simpa only [hA₂C₂] using hG.simplicialClique_neighborOutside hC₂ hv
-  have hdelete₁ : deleteClosedNeighborSupport G A₁ u =
-      B \ neighborOutsideCliqueOn G A₁ C₁ u := by
-    simpa only [hA₁C₁] using
-      deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique
-        G (S := A₁) hC₁.2.1 hu
-  have hdelete₂ : deleteClosedNeighborSupport G A₂ v =
-      B \ neighborOutsideCliqueOn G A₂ C₂ v := by
-    simpa only [hA₂C₂] using
-      deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique
-        G (S := A₂) hC₂.2.1 hv
-  simpa only [hdelete₁, hdelete₂] using Compatible.X_mul (hPair hneighbor₁ hneighbor₂)
+  have key : ∀ {A C : Finset V} {u : V}, IsSimplicialCliqueOn G A C → A \ C = B → u ∈ C →
+      IsSimplicialCliqueOn G B (neighborOutsideCliqueOn G A C u) ∧
+        deleteClosedNeighborSupport G A u = B \ neighborOutsideCliqueOn G A C u := by
+    rintro A C u hC rfl hu
+    exact ⟨hG.simplicialClique_neighborOutside hC hu,
+      deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique G hC.2.1 hu⟩
+  obtain ⟨h₁, d₁⟩ := key hC₁ hA₁C₁ hu
+  obtain ⟨h₂, d₂⟩ := key hC₂ hA₂C₂ hv
+  simpa only [d₁, d₂] using Compatible.X_mul (hPair h₁ h₂)
 
 /- The three parts of a pair-deletion family are pairwise compatible. -/
 private theorem weightedCliquePairDeletionFamily_pairwiseCompatible

@@ -158,29 +158,15 @@ theorem constantTermCubic_hasUniqueSimpleDominantRoot_iff (α β γ : ℝ) :
       intro he
       obtain ⟨x, hx, hf⟩ := exists_cubic_tie_of_parameters (γ := γ) he
       exact hf (h x hx)
-    have h₂ : ¬(α = 0 ∧ β = 0) := by
-      rintro ⟨rfl, rfl⟩
+    simp only [not_or, not_lt, not_and] at h₁
+    rcases eq_or_ne α 0 with rfl | hα
+    · refine Or.inr ⟨rfl, lt_of_le_of_ne (by simpa using h₁.1) ?_⟩
+      rintro rfl
       obtain ⟨x, hx, hf⟩ := exists_cubic_tie_zero γ
       exact hf (h x hx)
-    by_cases hα : α = 0
-    · right
-      refine ⟨hα, ?_⟩
-      simp only [hα, ne_eq, not_true_eq_false, zero_pow, OfNat.ofNat_ne_zero,
-        not_false_eq_true, neg_zero, false_and, or_false] at h₁
-      have hβ : β ≠ 0 := fun hb => h₂ ⟨hα, hb⟩
-      exact lt_of_le_of_ne (le_of_not_gt h₁) (Ne.symm hβ)
-    · left
-      exact ⟨hα, le_of_not_gt (fun hβ => h₁ (Or.inl hβ)),
-        le_of_not_gt (fun hβ => h₁ (Or.inr ⟨hα, hβ⟩))⟩
-  · intro h x hx
-    by_contra hf
-    rcases cubic_tie_coefficients hx hf with hβ | ⟨hα, hβ⟩ | ⟨hα, hβ⟩
-    · rcases h with ⟨_, hl, _⟩ | ⟨rfl, hl⟩ <;> nlinarith
-    · rcases h with ⟨_, _, hr⟩ | ⟨he, _⟩
-      · linarith
-      · exact hα he
-    · rcases h with ⟨hn, _, _⟩ | ⟨_, hp⟩
-      · exact hn hα
-      · linarith
+    · exact Or.inl ⟨hα, h₁.1, h₁.2 hα⟩
+  · rintro (⟨hα, hl, hr⟩ | ⟨rfl, hp⟩) x hx <;> by_contra hf <;>
+      rcases cubic_tie_coefficients hx hf with hβ | ⟨hα', hβ⟩ | ⟨hα', hβ⟩ <;>
+      first | nlinarith | exact hα hα' | exact hα' rfl
 
 end Polynomial

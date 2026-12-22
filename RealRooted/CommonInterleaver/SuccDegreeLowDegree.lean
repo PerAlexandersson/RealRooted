@@ -502,25 +502,10 @@ theorem compatibleSuccDegreeEndpointSignLowerCountEq_of_natDegree_le_one
   have hgt :=
     compatibleSuccDegreeClosedSegmentCountEq_of_natDegree_le_one
       hcomp hf_pos hg_pos hdeg hf_split hfdeg hxf hxg hseg
-  have hg_split : g.Splits := (hcomp.isRealRooted_right hg_pos).2
   have hfpart := card_roots_filter_gt_add_le_of_splits hf_split x
-  have hgpart := card_roots_filter_gt_add_le_of_splits hg_split x
-  have hgtZ :
-      ((f.roots.filter (x < ·)).card : ℤ) =
-        (g.roots.filter (x < ·)).card := by
-    exact_mod_cast hgt
-  have hfpartZ :
-      ((f.roots.filter (x < ·)).card : ℤ) +
-          (f.roots.filter (· ≤ x)).card =
-        f.natDegree := by
-    exact_mod_cast hfpart
-  have hgpartZ :
-      ((g.roots.filter (x < ·)).card : ℤ) +
-          (g.roots.filter (· ≤ x)).card =
-        g.natDegree := by
-    exact_mod_cast hgpart
-  have hdegZ : (g.natDegree : ℤ) = (f.natDegree : ℤ) + 1 := by exact_mod_cast hdeg
-  linarith
+  have hgpart :=
+    card_roots_filter_gt_add_le_of_splits (hcomp.isRealRooted_right hg_pos).2 x
+  lia
 
 /-- Low-degree base case for the succ-degree root-crossing target in the
 positive-combination setting. -/

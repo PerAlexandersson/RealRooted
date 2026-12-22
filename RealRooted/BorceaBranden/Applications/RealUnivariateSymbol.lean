@@ -71,31 +71,11 @@ with multivariate complexification. -/
 theorem complexPolynomialInFirstMv_complexify (p : ℝ[X]) :
     complexPolynomialInFirstMv (complexify p) =
       complexifyMv (RealRooted.BorceaBranden.polynomialInFirstMv p) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-      calc
-        complexPolynomialInFirstMv (complexify (p + q)) =
-            complexPolynomialInFirstMv (complexify p) +
-              complexPolynomialInFirstMv (complexify q) := by
-          simp [complexPolynomialInFirstMv, complexify]
-        _ = complexifyMv (RealRooted.BorceaBranden.polynomialInFirstMv p) +
-              complexifyMv (RealRooted.BorceaBranden.polynomialInFirstMv q) := by
-          rw [hp, hq]
-        _ = complexifyMv
-              (RealRooted.BorceaBranden.polynomialInFirstMv (p + q)) := by
-          simp [RealRooted.BorceaBranden.polynomialInFirstMv, complexifyMv]
-  | monomial n a =>
-      calc
-        complexPolynomialInFirstMv (complexify (Polynomial.monomial n a)) =
-            MvPolynomial.C (a : ℂ) * MvPolynomial.X 0 ^ n := by
-          simp [complexPolynomialInFirstMv, complexify]
-        _ = complexifyMv
-              (MvPolynomial.C a * MvPolynomial.X 0 ^ n) := by
-          simp [complexifyMv]
-        _ = complexifyMv
-              (RealRooted.BorceaBranden.polynomialInFirstMv
-                (Polynomial.monomial n a)) := by
-          simp [RealRooted.BorceaBranden.polynomialInFirstMv]
+  simp only [complexPolynomialInFirstMv, complexify, RealRooted.BorceaBranden.polynomialInFirstMv,
+    complexifyMv, Polynomial.eval₂_map]
+  have := Polynomial.hom_eval₂ p (MvPolynomial.C : ℝ →+* MvPolynomial (Fin 2) ℝ)
+    (MvPolynomial.map Complex.ofRealHom) (MvPolynomial.X 0)
+  simpa [MvPolynomial.map_comp_C] using this.symm
 
 /-- The usual finite symbol of a complexified real operator is the
 coefficientwise complexification of its real finite symbol. -/

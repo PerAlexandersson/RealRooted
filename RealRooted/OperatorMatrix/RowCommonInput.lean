@@ -114,31 +114,15 @@ private lemma exists_cofactor_expansion {p q : ℝ[X]} (hp : IsPFPolynomial p)
     simpa [lagInterp] using (lagInterp_eq_g hpq.2.1.2 hqnd hqdeg hdeg).symm
 
 /-- Zero-aware three-member compatibility assembles a nonnegative right sum. -/
-private lemma compatible_add_right {f g h : ℝ[X]}
+private theorem compatible_add_right {f g h : ℝ[X]}
     (hf : IsPFPolynomial f) (hg : IsPFPolynomial g) (hh : IsPFPolynomial h)
     (hfg : Compatible f g) (hfh : Compatible f h) (hgh : Compatible g h)
     {r : ℝ} (hr : 0 ≤ r) : Compatible f (g + C r * h) := by
+  have hpf : ∀ p ∈ [f, g, h], IsPFPolynomial p := by simp [hf, hg, hh]
   have hpair : PairwiseCompatible [f, g, h] := by
-    apply pairwiseCompatible_of_forall_mem
-    intro p hp q hq
+    refine pairwiseCompatible_of_forall_mem fun p hp q hq => ?_
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hp hq
-    rcases hp with rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl
-    · exact Compatible.self_of_splits hf.splits
-    · exact hfg
-    · exact hfh
-    · exact hfg.comm
-    · exact Compatible.self_of_splits hg.splits
-    · exact hgh
-    · exact hfh.comm
-    · exact hgh.comm
-    · exact Compatible.self_of_splits hh.splits
-  have hpf : ∀ p ∈ [f, g, h], IsPFPolynomial p := by
-    intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl
-    · exact hf
-    · exact hg
-    · exact hh
+    grind [Compatible.comm, Compatible.self_of_splits, IsPFPolynomial.splits]
   simpa using (hpair.familyCompatible hpf).compatible_weightedSum
     (s := [(1, f)]) (t := [(1, g), (r, h)]) (by simp) (by simp) (by simp) (by simp [hr])
 
