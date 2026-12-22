@@ -97,29 +97,23 @@ private theorem continuousAt_hessenberg_cofactor_eval (Q : ℂ[X])
       ((Q - C v.1 * X) /ₘ (X - C (u v.1))).eval v.2) (t₀, z) := by
   have hcoeff (k : ℕ) : AnalyticAt ℂ
       (fun t => ((Q - C t * X) /ₘ (X - C (u t))).coeff k) t₀ := by
-    apply TauCeti.analyticAt_coeff_divByMonic (𝕜 := ℂ) (A := ℂ)
+    refine TauCeti.analyticAt_coeff_divByMonic (𝕜 := ℂ) (A := ℂ)
       (F := fun t : ℂ => Q - C t * X) (G := fun t => X - C (u t))
-      (m := Q.natDegree) (d := 1)
-    · intro i _
-      simp only [coeff_sub, coeff_C_mul]
+      (m := Q.natDegree) (d := 1) (fun i _ => ?_) (fun i hi => ?_)
+      (.of_forall fun t => (natDegree_hessenberg_denominator Q hdeg t).le)
+      (.of_forall fun t => ⟨monic_X_sub_C _, natDegree_X_sub_C _⟩) k
+    · simp only [coeff_sub, coeff_C_mul]
       exact analyticAt_const.sub (analyticAt_id.mul analyticAt_const)
-    · intro i hi
-      have hi0 : i = 0 := by lia
-      subst i
+    · obtain rfl : i = 0 := by lia
       simp only [coeff_sub, coeff_X_zero, coeff_C_zero, zero_sub]
       exact hu.neg
-    · exact Eventually.of_forall fun t => (natDegree_hessenberg_denominator Q hdeg t).le
-    · exact Eventually.of_forall fun t => ⟨monic_X_sub_C _, natDegree_X_sub_C _⟩
-  have he (v : ℂ × ℂ) : ((Q - C v.1 * X) /ₘ (X - C (u v.1))).eval v.2 =
-      ∑ k ∈ Finset.range (Q.natDegree - 1 + 1),
-        ((Q - C v.1 * X) /ₘ (X - C (u v.1))).coeff k * v.2 ^ k := by
-    rw [Polynomial.eval_eq_sum_range, natDegree_divByMonic _ (monic_X_sub_C _),
-      natDegree_X_sub_C, natDegree_hessenberg_denominator Q hdeg]
-  simp_rw [he]
-  apply tendsto_finsetSum
-  intro k _
-  exact ((hcoeff k).continuousAt.comp (x := (t₀, z)) continuousAt_fst).mul
-    (continuousAt_snd.pow k)
+  have hlt (t : ℂ) : ((Q - C t * X) /ₘ (X - C (u t))).natDegree < Q.natDegree := by
+    rw [natDegree_divByMonic _ (monic_X_sub_C _), natDegree_X_sub_C,
+      natDegree_hessenberg_denominator Q hdeg]
+    lia
+  refine ContinuousAt.congr (tendsto_finsetSum _ fun k _ => ?_)
+    (Eventually.of_forall fun v => (eval_eq_sum_range' (hlt v.1) v.2).symm)
+  exact ((hcoeff k).continuousAt.comp_of_eq continuousAt_fst rfl).mul (continuousAt_snd.pow k)
 
 /-- A nonzero cofactor on a compact root disc stays nonzero for nearby parameters. -/
 private theorem eventually_hessenberg_cofactor_ne_zero (Q : ℂ[X])

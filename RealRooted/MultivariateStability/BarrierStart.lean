@@ -90,31 +90,12 @@ private theorem coordinateDeterminant_factor {n : ℕ}
       Matrix.det (1 + (Polynomial.C t⁻¹ * Polynomial.X) • A.map Polynomial.C) := by
   have hct : (Polynomial.C t : Polynomial ℝ) * Polynomial.C t⁻¹ = 1 := by
     rw [← map_mul, mul_inv_cancel₀ ht, map_one]
-  have hprod (a : ℝ) :
-      (Polynomial.C t : Polynomial ℝ) *
-          (Polynomial.C t⁻¹ * Polynomial.X * Polynomial.C a) =
-        Polynomial.C a * Polynomial.X := by
-    calc
-      (Polynomial.C t : Polynomial ℝ) *
-          (Polynomial.C t⁻¹ * Polynomial.X * Polynomial.C a) =
-          (Polynomial.C t * Polynomial.C t⁻¹) *
-            (Polynomial.X * Polynomial.C a) := by ring
-      _ = Polynomial.C a * Polynomial.X := by rw [hct, one_mul]; ring
   have hmatrix :
       (Polynomial.C t) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) +
           (Polynomial.X : Polynomial ℝ) • A.map Polynomial.C =
         (Polynomial.C t) •
           (1 + (Polynomial.C t⁻¹ * Polynomial.X) • A.map Polynomial.C) := by
-    apply Matrix.ext
-    intro r c
-    by_cases hrc : r = c
-    · subst c
-      simp only [Matrix.add_apply, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one, map_apply,
-        Polynomial.X_mul_C]
-      rw [mul_add, mul_one, hprod]
-    · simp only [Matrix.add_apply, Matrix.smul_apply, ne_eq, hrc, not_false_eq_true, one_apply_ne,
-        smul_eq_mul, mul_zero, map_apply, Polynomial.X_mul_C, zero_add]
-      exact (hprod (A r c)).symm
+    rw [smul_add, smul_smul, ← mul_assoc, hct, one_mul]
   unfold coordinateDeterminant
   rw [hmatrix, Matrix.det_smul]
   simp only [Fintype.card_fin, map_pow]

@@ -210,26 +210,15 @@ theorem coordinateJensenSymbol_eq_rename_complexifyMv_homogenize
       (Fin.cases (Sum.inl q) (fun _ => Sum.inr q))
         (complexifyMv ((jensenPolynomial d gamma).homogenize d)) := by
   rw [Polynomial.homogenize_eq_sum_range_C_mul_X_pow
-    (natDegree_jensenPolynomial_le d gamma)]
+    (natDegree_jensenPolynomial_le d gamma), Finset.sum_range]
   simp only [coordinateJensenSymbol, map_natCast, Nat.reduceAdd, complexifyMv,
     coeff_jensenPolynomial, Fin.isValue, map_sum, map_mul, MvPolynomial.map_C,
     Complex.ofRealHom_eq_coe, map_pow, MvPolynomial.map_X, MvPolynomial.algHom_C,
     MvPolynomial.algebraMap_eq, MvPolynomial.rename_X, Fin.cases_zero]
-  rw [Fin.sum_univ_eq_sum_range
-    (fun k : ℕ =>
-      (d.choose k : _root_.MvPolynomial (σ ⊕ σ) ℂ) *
-        _root_.MvPolynomial.C (gamma k : ℂ) *
-          _root_.MvPolynomial.X (Sum.inl q) ^ k *
-            _root_.MvPolynomial.X (Sum.inr q) ^ (d - k)) (d + 1)]
-  apply Finset.sum_congr rfl
-  intro x hx
-  have hxle : x ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hx)
-  have hcases :
-      Fin.induction (Sum.inl q) (fun _ _ => Sum.inr q) (1 : Fin 2) = Sum.inr q := rfl
-  simp only [hxle, ↓reduceIte, Complex.ofReal_mul, Complex.ofReal_natCast, MvPolynomial.C_mul,
-    map_natCast, Fin.cases, Nat.reduceAdd, Fin.isValue]
-  rw [hcases]
-  ring
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp only [k.is_le, ↓reduceIte, Complex.ofReal_mul, Complex.ofReal_natCast,
+    MvPolynomial.C_mul, map_natCast]
+  exact mul_assoc _ _ _
 
 /-- A PF Jensen polynomial gives the fixed-degree coordinate stability
 preserver on every finite spectator degree box. -/

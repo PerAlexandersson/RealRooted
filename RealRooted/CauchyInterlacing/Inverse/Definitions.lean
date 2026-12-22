@@ -730,24 +730,14 @@ theorem continuous_mapG {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHermitian) :
       {A : Matrix (Fin (n + 1)) (Fin (n + 1)) 𝕜 // A.IsHermitian} :=
     fun vc ↦ ⟨borderedMatrix S vc.1 vc.2, isHermitian_borderedMatrix hS vc.1 vc.2⟩
   have hg : Continuous g := by
-    refine Continuous.subtype_mk (continuous_pi fun i ↦ continuous_pi fun j ↦ ?_) _
-    simp only [borderedMatrix_def, Matrix.reindex_apply, Matrix.submatrix_apply]
-    cases finSumFinEquiv.symm i with
-    | inl r =>
-      cases finSumFinEquiv.symm j with
-      | inl c => exact continuous_const
-      | inr c => exact (EuclideanSpace.proj r).continuous.comp continuous_fst
-    | inr r =>
-      cases finSumFinEquiv.symm j with
-      | inl c => exact continuous_star.comp ((EuclideanSpace.proj c).continuous.comp continuous_fst)
-      | inr c => exact RCLike.continuous_ofReal.comp continuous_snd
+    refine Continuous.subtype_mk ?_ _
+    simp only [borderedMatrix_def]
+    fun_prop
   have hcont : Continuous (fun vc ↦
       (g vc).2.eigenvalues₀ :
         EuclideanSpace 𝕜 (Fin n) × ℝ → Fin (Fintype.card (Fin (n + 1))) → ℝ) :=
     Matrix.continuous_eigenvalues₀.comp hg
-  refine (WithLp.linearEquiv 2 ℝ (Fin (n + 1) → ℝ)).toContinuousLinearEquiv.symm.continuous.comp ?_
-  rw [continuous_pi_iff]
-  intro i
+  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i ↦ ?_)
   simp only [IsHermitian.eigenvaluesInc_def]
   exact (continuous_apply _).comp hcont
 

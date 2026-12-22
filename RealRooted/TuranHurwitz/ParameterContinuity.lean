@@ -56,8 +56,7 @@ theorem continuous_coeff_C (f : ℝ → ℝ) (hf : Continuous f) (k : ℕ) :
 theorem continuous_coeff_family_perturb (c : Parameters) (ht : c.tau = 0) (j k : ℕ) :
     Continuous fun e => (family (perturbB₁ c e) j).coeff k := by
   induction j generalizing k with
-  | zero => simpa only [family_zero] using
-      (continuous_const : Continuous fun _ : ℝ => (1 : ℝ[X]).coeff k)
+  | zero => simpa only [family_zero] using continuous_const
   | succ j ih =>
       let q := shiftedVariable c
       have hrec (e : ℝ) : family (perturbB₁ c e) (j + 1) =
@@ -65,20 +64,15 @@ theorem continuous_coeff_family_perturb (c : Parameters) (ht : c.tau = 0) (j k :
             (q * (C c.a₁ + C e * q)) * (family (perturbB₁ c e) j).derivative := by
         simp only [family, perturbB₁, ht, zero_mul, map_zero, add_zero, sub_zero, mul_one,
           q, shiftedVariable]
+      have hlin (a : ℝ) {b : ℝ → ℝ} (hb : Continuous b) (k : ℕ) :
+          Continuous fun e => (C a + C (b e) * q).coeff k :=
+        continuous_coeff_add _ _ (fun _ => continuous_const)
+          (continuous_coeff_mul _ _ (continuous_coeff_C _ hb) fun _ => continuous_const) k
       simp only [hrec]
-      apply continuous_coeff_add
-      · apply continuous_coeff_mul _ _ _ ih
-        apply continuous_coeff_add _ _ (fun _ => continuous_const)
-        apply continuous_coeff_mul
-        · exact continuous_coeff_C _ (continuous_id.add continuous_const)
-        · exact fun _ => continuous_const
-      · apply continuous_coeff_mul
-        · apply continuous_coeff_mul _ _ (fun _ => continuous_const)
-          apply continuous_coeff_add _ _ (fun _ => continuous_const)
-          apply continuous_coeff_mul
-          · exact continuous_coeff_C _ continuous_id
-          · exact fun _ => continuous_const
-        · exact continuous_coeff_derivative _ ih
+      exact continuous_coeff_add _ _
+        (continuous_coeff_mul _ _ (hlin _ (continuous_id.add continuous_const)) ih)
+        (continuous_coeff_mul _ _ (continuous_coeff_mul _ _ (fun _ => continuous_const)
+          (hlin _ continuous_id)) (continuous_coeff_derivative _ ih)) k
 
 /-- With `tau = 0`, every row has degree at most its index uniformly in the perturbation. -/
 theorem natDegree_family_perturb_le (c : Parameters) (ht : c.tau = 0) (e : ℝ) (j : ℕ) :

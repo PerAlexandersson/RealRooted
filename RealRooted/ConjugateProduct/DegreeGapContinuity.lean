@@ -64,27 +64,18 @@ theorem continuousAt_of_isRoot_of_unique_dominant
   classical
   obtain ⟨δ, hδ, hgap⟩ := exists_pos_norm_gap (F x₀).roots.toFinset (g x₀)
     (fun z hz => huniq z (Multiset.mem_toFinset.mp hz))
-  apply Metric.continuousAt_iff'.mpr
-  intro ε hε
-  let η := min ε δ
-  have hη : 0 < η := lt_min hε hδ
-  have hrel := eventually_rel_roots_norm_sub_lt hF (Filter.Eventually.of_forall hdeg) hη
-  filter_upwards [hrel] with x hx
+  refine Metric.continuousAt_iff'.mpr fun ε hε => ?_
+  filter_upwards [eventually_rel_roots_norm_sub_lt hF (Filter.Eventually.of_forall hdeg)
+    (lt_min hε hδ)] with x hx
   obtain ⟨v, hv, hnear⟩ := Multiset.exists_mem_of_rel_of_mem hx (hroot x₀)
   obtain ⟨w, hw, hnear'⟩ :=
     Multiset.exists_mem_of_rel_of_mem (Multiset.rel_flip.mpr hx) (hroot x)
-  change ‖w - g x‖ < η at hnear'
+  have hlt : ‖g x - w‖ < min ε δ := by rwa [norm_sub_rev]
   have heq : w = g x₀ := by
     by_contra hne
-    have hsep := hgap w (Multiset.mem_toFinset.mpr hw) hne
-    have h₁ := norm_sub_norm_le (g x₀) v
-    have h₂ := norm_sub_norm_le (g x) w
-    have hmaxv := hmax x v hv
-    rw [norm_sub_rev] at hnear'
-    have hηδ : η ≤ δ := min_le_right _ _
-    linarith
-  rw [heq] at hnear'
-  exact (show dist (g x) (g x₀) < η by
-    simpa only [dist_eq_norm, norm_sub_rev] using hnear').trans_le (min_le_left _ _)
+    linarith [hgap w (Multiset.mem_toFinset.mpr hw) hne, norm_sub_norm_le (g x₀) v,
+      norm_sub_norm_le (g x) w, hmax x v hv, min_le_right ε δ]
+  subst heq
+  simpa only [dist_eq_norm] using hlt.trans_le (min_le_left _ _)
 
 end Polynomial

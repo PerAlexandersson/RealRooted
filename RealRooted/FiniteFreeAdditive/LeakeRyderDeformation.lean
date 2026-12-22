@@ -76,28 +76,22 @@ theorem continuous_largestRoot_convolution_pinching
     (hhn : h.natDegree + 2 ≤ n) :
     Continuous (fun μ : ℝ =>
       largestRoot (finiteFreeAdditiveConvolution n ((X - C μ) ^ 2 * h) r)) := by
-  have hcoeff := continuous_coeff_pinching h
   have hdeg (μ : ℝ) : ((X - C μ) ^ 2 * h).natDegree = h.natDegree + 2 := by
-    rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero _)) hh,
-      natDegree_pow, natDegree_X_sub_C]
+    rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero _)) hh, natDegree_pow, natDegree_X_sub_C]
     lia
-  have hne (μ : ℝ) : (X - C μ) ^ 2 * h ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) hh
+  have hle (μ : ℝ) : ((X - C μ) ^ 2 * h).natDegree ≤ n := (hdeg μ).le.trans hhn
+  have hne (μ : ℝ) : (X - C μ) ^ 2 * h ≠ 0 := mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) hh
   have houtdeg (μ : ℝ) :
       (finiteFreeAdditiveConvolution n ((X - C μ) ^ 2 * h) r).degree =
         (h.natDegree + 2 : ℕ) := by
     rw [degree_eq_natDegree (finiteFreeAdditiveConvolution_ne_zero_right
-      (by rw [hdeg]; exact hhn) (hne μ) hr.ne_zero hrn),
-      natDegree_finiteFreeAdditiveConvolution_right_eq
-        (by rw [hdeg]; exact hhn) (hne μ) hr hrn, hdeg]
-  have houts (μ : ℝ) := splits_finiteFreeAdditiveConvolution n
-    (((Splits.X_sub_C μ).pow 2).mul hhs) hrs (by rw [hdeg]; exact hhn) hrn.le
-  have houtcoeff := continuous_coeff_finiteFreeAdditiveConvolution n
-    (P := fun μ : ℝ => (X - C μ) ^ 2 * h) (Q := fun _ => r)
-    (fun i _ => hcoeff i) (fun _ _ => continuous_const)
+      (hle μ) (hne μ) hr.ne_zero hrn),
+      natDegree_finiteFreeAdditiveConvolution_right_eq (hle μ) (hne μ) hr hrn, hdeg]
   exact continuous_iff_continuousAt.mpr fun μ => continuousAt_largestRoot (by lia)
-    (fun i _ => (houtcoeff i).continuousAt) (Eventually.of_forall houtdeg)
-    (Eventually.of_forall houts)
+    (fun i _ => (continuous_coeff_convolution_pinching n h r i).continuousAt)
+    (Eventually.of_forall houtdeg)
+    (Eventually.of_forall fun μ => splits_finiteFreeAdditiveConvolution n
+      (((Splits.X_sub_C μ).pow 2).mul hhs) hrs (hle μ) hrn.le)
 
 /-- A pinching parameter preserves the largest convolution root
 (Leake--Ryder, Corollary 4.3). -/

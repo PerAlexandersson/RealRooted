@@ -58,32 +58,19 @@ theorem continuousNarayanaGamma_add_two_eq_gammaOperator
       MultisetEulerianNarayana.gammaOperator (n + 1)
         (((n : ℝ) + 2 * theta + 2) / 2)
           (continuousNarayanaGamma theta (n + 1)) := by
-  let a : ℝ := ((n : ℝ) + 2 * theta + 2) / 2
-  have ha : a ≠ 0 := by
-    dsimp [a]
-    have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
-    linarith
   have hrec := continuousNarayanaGamma_deriv_rec htheta (n + 1)
-  norm_num only [Nat.cast_add, Nat.cast_one] at hrec
-  have hscaled :
-      C a * continuousNarayanaGamma theta (n + 2) =
-        MultisetEulerianNarayana.gammaOperatorNumerator (n + 1) a
-          (continuousNarayanaGamma theta (n + 1)) := by
-    unfold MultisetEulerianNarayana.gammaOperatorNumerator
-    apply Polynomial.funext
-    intro x
-    have heval := congrArg (eval x) hrec
-    simp only [eval_add, eval_mul, eval_C, eval_X, eval_sub, eval_one,
-      Nat.cast_add, Nat.cast_one] at heval ⊢
-    dsimp only [a]
-    linear_combination (1 / 2 : ℝ) * heval
-  unfold MultisetEulerianNarayana.gammaOperator
-  calc
-    continuousNarayanaGamma theta (n + 2) =
-        C a⁻¹ * (C a * continuousNarayanaGamma theta (n + 2)) := by
-          rw [← mul_assoc, ← C_mul]
-          simp [ha]
-    _ = _ := by rw [hscaled]
+  have ha : ((n : ℝ) + 2 * theta + 2) / 2 ≠ 0 := by
+    have := Nat.cast_nonneg (α := ℝ) n
+    exact (by linarith : 0 < ((n : ℝ) + 2 * theta + 2) / 2).ne'
+  unfold MultisetEulerianNarayana.gammaOperator MultisetEulerianNarayana.gammaOperatorNumerator
+  apply Polynomial.funext
+  intro x
+  have heval := congrArg (eval x) hrec
+  simp only [eval_add, eval_mul, eval_C, eval_X, eval_sub, eval_one, Nat.cast_add,
+    Nat.cast_one] at heval ⊢
+  refine mul_left_cancel₀ ha ?_
+  rw [mul_inv_cancel_left₀ ha]
+  linear_combination (1 / 2 : ℝ) * heval
 
 private theorem reflect_linear (a b : ℝ) :
     reflect 1 (C a + C b * X) = C b + C a * X := by

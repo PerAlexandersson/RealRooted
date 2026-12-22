@@ -158,25 +158,19 @@ theorem continuousOn_dslope_prod {U : Set ℂ} (hU_open : IsOpen U) (hf : Differ
       (hf.mono hρ_sub)).continuousAt ((Metric.isOpen_ball.prod
         Metric.isOpen_ball).mem_nhds ⟨Metric.mem_ball_self hρ_pos,
           Metric.mem_ball_self hρ_pos⟩)).continuousWithinAt
-  · have hf_diff_at : ∀ z ∈ U, DifferentiableAt ℂ f z := fun z hz ↦
-      (hf z hz).differentiableAt (hU_open.mem_nhds hz)
-    have h_sub_ne : (fun p : ℂ × ℂ ↦ p.2 - p.1) (c₀, w₀) ≠ 0 :=
-      sub_ne_zero.mpr (Ne.symm h_eq)
-    have h_eventually_ne : ∀ᶠ p : ℂ × ℂ in nhds (c₀, w₀), p.2 ≠ p.1 := by
-      filter_upwards [(by continuity : Continuous fun p : ℂ × ℂ ↦
-        p.2 - p.1).continuousAt.tendsto.eventually_ne h_sub_ne] with p hp using
-        sub_ne_zero.mp hp
-    have h_eq_nbhd : (fun p : ℂ × ℂ ↦ dslope f p.1 p.2) =ᶠ[nhds (c₀, w₀)]
-        fun p ↦ (f p.2 - f p.1) / (p.2 - p.1) := by
-      filter_upwards [h_eventually_ne] with p hp
-      rw [dslope_of_ne f hp, slope_def_field]
-    have h_quot_cont : ContinuousAt
-        (fun p : ℂ × ℂ ↦ (f p.2 - f p.1) / (p.2 - p.1)) (c₀, w₀) :=
-      ContinuousAt.div
-        (((hf_diff_at w₀ hw₀).continuousAt.comp continuousAt_snd).sub
-          ((hf_diff_at c₀ hc₀).continuousAt.comp continuousAt_fst))
-        (continuousAt_snd.sub continuousAt_fst) h_sub_ne
-    exact (h_quot_cont.congr h_eq_nbhd.symm).continuousWithinAt
+  · have hf₁ := (hf c₀ hc₀).differentiableAt (hU_open.mem_nhds hc₀)
+    have hf₂ := (hf w₀ hw₀).differentiableAt (hU_open.mem_nhds hw₀)
+    have h_quot : ContinuousAt
+        (fun p : ℂ × ℂ ↦ (f p.2 - f p.1) / (p.2 - p.1)) (c₀, w₀) := by
+      have h₁ : ContinuousAt (fun p : ℂ × ℂ ↦ f p.1) (c₀, w₀) :=
+        hf₁.continuousAt.comp_of_eq continuousAt_fst rfl
+      have h₂ : ContinuousAt (fun p : ℂ × ℂ ↦ f p.2) (c₀, w₀) :=
+        hf₂.continuousAt.comp_of_eq continuousAt_snd rfl
+      exact (h₂.sub h₁).div (continuousAt_snd.sub continuousAt_fst)
+        (sub_ne_zero.mpr (Ne.symm h_eq))
+    refine (h_quot.congr ?_).continuousWithinAt
+    filter_upwards [(isOpen_ne_fun continuous_fst continuous_snd).mem_nhds h_eq] with p hp
+    rw [dslope_of_ne f hp.symm, slope_def_field]
 
 /-- **Continuity of `c ↦ dslope f c w₀` on any open set `U`** (no convexity).
 Follows from `continuousOn_dslope_prod` by partial application. -/

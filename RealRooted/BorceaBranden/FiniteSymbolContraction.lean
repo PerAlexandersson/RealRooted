@@ -164,23 +164,10 @@ theorem contractVariablePairs_signedBasisMonomial
       MvPolynomial.rename Sum.inr
         (applyMonomialDifferential m.1 G) := by
   classical
-  change contractVariablePairs (differentialVariableOrder sigma)
-      (pairedProduct
-        (MvPolynomial.monomial m.1
-          ((-1 : ℂ) ^ (m.1.sum fun _ n => n))) G) = _
-  rw [contractVariablePairs_pairedProduct_monomial
-    (differentialVariableOrder sigma)
-    (nodup_differentialVariableOrder sigma) m.1
-    (by intro i hi; simp) m.2
-    ((-1 : ℂ) ^ (m.1.sum fun _ n => n)) G,
-    listExponentSum_differentialVariableOrder,
-    applyMonomialDifferentialAlong_differentialVariableOrder]
-  have hsign :
-      (-1 : ℂ) ^ (m.1.sum fun _ n => n) *
-          (-1 : ℂ) ^ (m.1.sum fun _ n => n) = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul]
-    norm_num
-  rw [hsign]
+  rw [signedBasisMonomial, contractVariablePairs_pairedProduct_monomial
+    (differentialVariableOrder sigma) (nodup_differentialVariableOrder sigma) m.1
+    (fun i _ => by simp) m.2 _ G, listExponentSum_differentialVariableOrder,
+    applyMonomialDifferentialAlong_differentialVariableOrder, ← mul_pow]
   simp
 
 /-- One summand of the paper's reciprocal-symbol product contracts to the
