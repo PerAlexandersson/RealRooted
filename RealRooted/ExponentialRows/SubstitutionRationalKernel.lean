@@ -71,26 +71,19 @@ theorem derivative_exponentialKernel_of_rational_ode
         PowerSeries.C (C b * X) * (PowerSeries.X * exponentialKernel B) +
         PowerSeries.C (C d) * (PowerSeries.X *
           PowerSeries.derivative (exponentialKernel B)) := by
-  have heq : PowerSeries.derivative B =
-      PowerSeries.C a + PowerSeries.C b * PowerSeries.X + PowerSeries.C l * B +
-        PowerSeries.C d * (PowerSeries.X * PowerSeries.derivative B) := by
-    linear_combination hode
   have harg : PowerSeries.derivative (PowerSeries.C X * B.map C) =
       PowerSeries.C X * (PowerSeries.derivative B).map C := by
     ext n
-    simp only [PowerSeries.coeff_derivative, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_map, map_mul, map_add, map_one, map_natCast]
-    ring
+    simp [PowerSeries.coeff_derivative]
   have hk : PowerSeries.derivative (exponentialKernel B) =
       PowerSeries.C X * (PowerSeries.derivative B).map C * exponentialKernel B := by
     rw [exponentialKernel, PowerSeries.derivative_subst
       (PowerSeries.HasSubst.of_constantCoeff_zero' (constantCoeff_kernelArgument hB)),
-      PowerSeries.derivative_exp, harg]
-    exact mul_comm _ _
+      PowerSeries.derivative_exp, harg, mul_comm]
+  have hm := congrArg (PowerSeries.map C) hode
   rw [parameterDerivative_exponentialKernel hB, hk]
-  conv_lhs => rw [heq]
-  simp only [map_add, map_mul, PowerSeries.map_C, PowerSeries.map_X]
-  ring
+  simp only [map_add, map_mul, map_sub, map_one, PowerSeries.map_C, PowerSeries.map_X] at hm ⊢
+  linear_combination (PowerSeries.C X * exponentialKernel B) * hm
 
 /-- The kernel rows satisfy the rational-ODE recurrence, with the diagonal
 coefficient `d n` recording the Euler operator on the input. -/

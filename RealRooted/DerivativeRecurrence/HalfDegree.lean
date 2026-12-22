@@ -55,23 +55,17 @@ theorem derivativeRecurrence_strictInterl_of_floor_half_degree
     (hnn : ∀ n, HasNonnegCoeffs (Q n))
     (hA : ∀ n r, r ≤ 0 → (A n).eval r ≤ 0) :
     ∀ n, StrictInterl (Q n) (Q (n + 1)) := by
-  have hstep (n : ℕ) (hs : (Q n).Splits) :
-      StrictInterl (Q n) (Q (n + 1)) := by
-    have hstrict := MaWang.strictInterl_derivative_of_nonpos_of_splits
-      (u := B n) (v := A n) hs
-      (by rw [add_comm, ← hrec n, hdeg, hdeg]; grind)
-      (by rw [add_comm, ← hrec n, hdeg, hdeg]; grind)
-      (by rw [add_comm, ← hrec n]; exact hpos (n + 1)) (hpos n) (by
-        intro r hr
-        apply hA n r
-        exact roots_nonpos_of_hasNonnegCoeffs (hnn n) r
-          ((Polynomial.mem_roots
-            (Polynomial.leadingCoeff_ne_zero.mp (hpos n).ne')).mpr hr))
-    rwa [add_comm, ← hrec n] at hstrict
-  intro n
-  induction n with
-  | zero =>
-      exact hstep 0 (Polynomial.Splits.of_natDegree_eq_zero (by rw [hdeg]))
-  | succ n ih => exact hstep (n + 1) ih.2.1.2
+  have hrec' (n : ℕ) : B n * Q n + A n * (Q n).derivative = Q (n + 1) := by
+    rw [hrec, add_comm]
+  have hstep (n : ℕ) (hs : (Q n).Splits) : StrictInterl (Q n) (Q (n + 1)) := by
+    rw [← hrec']
+    exact MaWang.strictInterl_derivative_of_nonpos_of_splits (u := B n) (v := A n) hs
+      (by rw [hrec', hdeg, hdeg]; grind) (by rw [hrec', hdeg, hdeg]; grind)
+      (by rw [hrec']; exact hpos _) (hpos n) fun r hr => hA n r <|
+        roots_nonpos_of_hasNonnegCoeffs (hnn n) r ((Polynomial.mem_roots
+          (Polynomial.leadingCoeff_ne_zero.mp (hpos n).ne')).mpr hr)
+  exact fun n => Nat.rec (motive := fun n => StrictInterl (Q n) (Q (n + 1)))
+    (hstep 0 (Polynomial.Splits.of_natDegree_eq_zero (by rw [hdeg])))
+    (fun n ih => hstep _ ih.2.1.2) n
 
 end RealRooted

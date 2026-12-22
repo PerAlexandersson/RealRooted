@@ -137,29 +137,19 @@ theorem derivative_flowWeight (d h : ℝ) (u : ℂ) :
         flowWeight d h u := by
   have hsum : PowerSeries.C (((d + h) / 2 : ℝ) : ℂ) +
       PowerSeries.C (((d - h) / 2 : ℝ) : ℂ) = PowerSeries.C (d : ℂ) := by
-    rw [← map_add, ← Complex.ofReal_add]
-    congr 2
-    ring
+    rw [← map_add, ← Complex.ofReal_add]; congr 2; ring
   have hdiff : PowerSeries.C (((d + h) / 2 : ℝ) : ℂ) -
       PowerSeries.C (((d - h) / 2 : ℝ) : ℂ) = PowerSeries.C (h : ℂ) := by
-    rw [← map_sub, ← Complex.ofReal_sub]
-    congr 2
-    ring
+    rw [← map_sub, ← Complex.ofReal_sub]; congr 2; ring
   have hcancel := PowerSeries.mul_inv_cancel (flowDenominator u) (by simp)
   rw [flowWeight, PowerSeries.derivative.leibniz, PowerSeries.derivative.leibniz,
     derivative_binomial_tanh, derivative_binomial_neg_tanh,
     derivative_binomial_flowDenominator]
   dsimp [formalFlow, flowDenominator] at hcancel ⊢
-  linear_combination
-    ((PowerSeries.binomialSeries ℝ ((d + h) / 2)).subst S *
-      (PowerSeries.binomialSeries ℝ ((d - h) / 2)).subst (-S) *
-      (PowerSeries.binomialSeries ℝ (-d)).subst (-PowerSeries.C u * S)) * hdiff -
-    (S * (PowerSeries.binomialSeries ℝ ((d + h) / 2)).subst S *
-      (PowerSeries.binomialSeries ℝ ((d - h) / 2)).subst (-S) *
-      (PowerSeries.binomialSeries ℝ (-d)).subst (-PowerSeries.C u * S)) * hsum +
-    (PowerSeries.C (d : ℂ) * S *
-      (PowerSeries.binomialSeries ℝ ((d + h) / 2)).subst S *
-      (PowerSeries.binomialSeries ℝ ((d - h) / 2)).subst (-S) *
-      (PowerSeries.binomialSeries ℝ (-d)).subst (-PowerSeries.C u * S)) * hcancel
+  generalize (PowerSeries.binomialSeries ℝ ((d + h) / 2)).subst S = A
+  generalize (PowerSeries.binomialSeries ℝ ((d - h) / 2)).subst (-S) = B
+  generalize (PowerSeries.binomialSeries ℝ (-d)).subst (-PowerSeries.C u * S) = D
+  linear_combination A * B * D * hdiff - S * A * B * D * hsum +
+    PowerSeries.C (d : ℂ) * S * A * B * D * hcancel
 
 end RealRooted.TuranHurwitz

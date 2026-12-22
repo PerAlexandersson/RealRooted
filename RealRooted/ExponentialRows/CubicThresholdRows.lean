@@ -157,9 +157,13 @@ theorem derivative_cubicExponentialRow_add_three (lam s : ℝ) (n : ℕ) :
       C (((n : ℝ) + 3) * ((n : ℝ) + 2) * ((n : ℝ) + 1)) * cubicExponentialRow lam s n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    rcases n with _|_|_|n
-    rotate_left 3
-    · have h₂ := ih (n + 2) (by lia)
+    by_cases hn : n < 3
+    · interval_cases n <;>
+      norm_num [cubicExponentialRow, insertionRow, cubicBlockWeights, Finset.sum_range_succ,
+        derivative_mul, derivative_pow, map_mul, map_add, Nat.choose] <;>
+      simp only [Polynomial.C_ofNat] <;> ring
+    · obtain ⟨n, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by lia⟩
+      have h₂ := ih (n + 2) (by lia)
       have h₁ := ih (n + 1) (by lia)
       have h₀ := ih n (by lia)
       rw [cubicExponentialRow_add_three lam s (n + 3)]
@@ -169,18 +173,6 @@ theorem derivative_cubicExponentialRow_add_three (lam s : ℝ) (n : ℕ) :
         cubicExponentialRow_add_three lam s n]
       simp only [map_add, map_mul, map_ofNat, map_natCast, Nat.cast_add, Nat.cast_ofNat,
         Nat.add_assoc, Nat.reduceAdd, map_one]
-      ring
-    · norm_num [cubicExponentialRow, insertionRow, cubicBlockWeights, Finset.sum_range_succ,
-        derivative_mul, derivative_pow, map_mul, map_add, Nat.choose]
-      simp only [Polynomial.C_ofNat]
-      ring
-    · norm_num [cubicExponentialRow, insertionRow, cubicBlockWeights, Finset.sum_range_succ,
-        derivative_mul, derivative_pow, map_mul, map_add, Nat.choose]
-      simp only [Polynomial.C_ofNat]
-      ring
-    · norm_num [cubicExponentialRow, insertionRow, cubicBlockWeights, Finset.sum_range_succ,
-        derivative_mul, derivative_pow, map_mul, map_add, Nat.choose]
-      simp only [Polynomial.C_ofNat]
       ring
 
 /-- The row `cubicExponentialRow lam s n` is the factorial-scaled `n`-th coefficient of the formal

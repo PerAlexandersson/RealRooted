@@ -459,24 +459,17 @@ private theorem descFactorialTransform_zero_or_invert_bind_stable
             (coordinateDiagonalOperator (fun k => (n.descFactorial k : ℝ)) none
               (signedWeylSymbol m Q)))) := by
   have := Fintype.ofFinite σ
-  rcases RealRooted.MvUpperHalfPlaneStable.coordinateDiagonalOperator m
-      (fun k => (n.descFactorial k : ℝ)) none
-      (isPFPolynomial_jensenPolynomial_of_PFMultiplierSequence
-        (isPFMultiplierSequence_descFactorial n) m)
-      (signedWeylSymbol_degreeOf_none_le m Q) hW with hzero | hstable
-  · exact Or.inl hzero
-  · right
-    apply (hstable.invertVariable
-      (descFactorialTransform_degreeOf_none_le m n Q)).bind₁_of_im_eval_pos
-    intro o z hz
-    cases o with
-    | none =>
-        simpa only [weylSymbolSubstitution, Option.elim, MvPolynomial.eval_add,
-          MvPolynomial.eval_X, Complex.add_im] using
-          add_pos (hz (Sum.inl q)) (hz (Sum.inr q))
-    | some i =>
-        simpa only [weylSymbolSubstitution, Option.elim, MvPolynomial.eval_X] using
-          hz (Sum.inl i)
+  refine (RealRooted.MvUpperHalfPlaneStable.coordinateDiagonalOperator m
+    (fun k => (n.descFactorial k : ℝ)) none
+    (isPFPolynomial_jensenPolynomial_of_PFMultiplierSequence
+      (isPFMultiplierSequence_descFactorial n) m)
+    (signedWeylSymbol_degreeOf_none_le m Q) hW).imp_right fun hstable => ?_
+  apply (hstable.invertVariable
+    (descFactorialTransform_degreeOf_none_le m n Q)).bind₁_of_im_eval_pos
+  rintro (_ | i) z hz <;>
+    simp only [weylSymbolSubstitution, Option.elim, MvPolynomial.eval_add, MvPolynomial.eval_X,
+      Complex.add_im]
+  exacts [add_pos (hz (Sum.inl q)) (hz (Sum.inr q)), hz (Sum.inl i)]
 
 /-- The descending-factorial transform of a stable Weyl symbol is stable or
 zero after inversion and the positive substitution `w = x_q + y_q`. -/

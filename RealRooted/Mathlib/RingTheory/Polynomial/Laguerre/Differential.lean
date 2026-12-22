@@ -249,29 +249,16 @@ theorem derivative_generalizedLaguerre (n : ℕ) (α : R) :
     (generalizedLaguerre (n + 1) α).derivative =
       C (n + 1 : R) * generalizedLaguerre n (α + 1) := by
   ext k
-  rw [coeff_derivative, coeff_C_mul]
+  rw [coeff_derivative, coeff_C_mul, coeff_generalizedLaguerre, coeff_generalizedLaguerre]
   by_cases hk : k ≤ n
-  · rw [coeff_generalizedLaguerre, ite_eq_left (Nat.succ_le_succ hk),
-      coeff_generalizedLaguerre, ite_eq_left hk]
-    rw [Nat.add_sub_add_right]
-    have hchoose := congrArg (Nat.castRingHom R)
-      (Nat.add_one_mul_choose_eq n k)
-    change (((n + 1) * n.choose k : ℕ) : R) =
-      (((n + 1).choose (k + 1) * (k + 1) : ℕ) : R) at hchoose
-    push_cast at hchoose
-    norm_num only [Nat.cast_add, Nat.cast_one] at hchoose ⊢
-    have harg : α + ((k : R) + 1) + 1 = α + 1 + k + 1 := by ring
-    rw [harg]
-    let e := (ascPochhammer R (n - k)).eval (α + 1 + k + 1)
-    calc
-      ((n + 1).choose (k + 1) : R) * e * (k + 1) =
-          ((n + 1).choose (k + 1) * (k + 1) : R) * e := by ring
-      _ = ((n + 1 : R) * n.choose k) * e := by rw [← hchoose]
-      _ = (n + 1 : R) * ((n.choose k : R) * e) := by ring
-  · have hkn : n < k := Nat.lt_of_not_ge hk
-    rw [coeff_generalizedLaguerre,
-      ite_eq_right (Nat.not_le.mpr (Nat.succ_lt_succ hkn)),
-      coeff_generalizedLaguerre, ite_eq_right hk]
+  · rw [ite_eq_left (Nat.succ_le_succ hk), ite_eq_left hk, Nat.add_sub_add_right,
+      show α + ((k + 1 : ℕ) : R) + 1 = α + 1 + k + 1 by push_cast; ring]
+    have hc := congrArg (Nat.cast (R := R)) (Nat.add_one_mul_choose_eq n k)
+    push_cast at hc ⊢
+    generalize (ascPochhammer R (n - k)).eval (α + 1 + k + 1) = e
+    rw [mul_right_comm, ← hc]
+    ring
+  · rw [ite_eq_right (by lia), ite_eq_right hk]
     simp
 
 end Polynomial

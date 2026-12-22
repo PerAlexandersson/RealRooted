@@ -47,23 +47,17 @@ theorem derivProductPowMap_realRooted_iff_Iic
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p)) ↔
     ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ 2 →
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
-  classical
   refine ⟨fun h p hp _ ↦ h p hp, fun h p hp ↦ ?_⟩
   have hpair : ∀ {r s : ℝ}, r ∈ J → s ∈ J →
       (assocProduct a w (g - C r) (g - C s)).Splits := fun hr hs ↦
     splits_assocProduct_levels_of_degree_two (fun q hq hqd ↦ (h q hq hqd).splits) hr hs
-  refine isRealRootedIn_derivProductPowMap_of_source_cuts {g.eval v} ha hw hA ?_
-    (by simpa only [Finset.card_singleton, Nat.reduceAdd, max_self] using h) hp
-  intro r hr s hs hcuts
-  rw [hW]
-  apply (isRealRootedIn_Iic_iff_card_gt_eq_zero
-    (derivProduct_ne_zero hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA)
-      (level_ne_zero hg r) (level_ne_zero hg s)) (hpair hr hs) v).mpr
-  change ((assocProduct a w (g - C r) (g - C s)).roots.filter (v < ·)).card = 0
-  rw [card_roots_assocProduct_levels_gt ha hw hA hg hJ
-    (fun r hr s hs ↦ hpair hr hs) hr hs (eval_eq_zero_of_nonpos_set_Iic hW)
-    (fun x hx ↦ by change x ∈ Iic v; rw [← hW]; exact hx),
-    ite_eq_right (hcuts _ (Finset.mem_singleton_self _))]
+  refine isRealRootedIn_derivProductPowMap_of_source_cuts {g.eval v} ha hw hA
+    (fun r hr s hs hcuts ↦ hW ▸ (isRealRootedIn_Iic_iff_card_gt_eq_zero
+      (derivProduct_ne_zero hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA)
+        (level_ne_zero hg r) (level_ne_zero hg s)) (hpair hr hs) v).mpr
+      ((card_roots_assocProduct_levels_gt ha hw hA hg hJ (fun r hr s hs ↦ hpair hr hs) hr hs
+        (eval_eq_zero_of_nonpos_set_Iic hW) fun x hx ↦ hW.le hx).trans
+        (ite_eq_right (hcuts _ (Finset.mem_singleton_self _))))) (by simpa using h) hp
 
 /-- The universal degree-two criterion for a left-bounded admissible ray. -/
 theorem derivProductPowMap_realRooted_iff_Ici
@@ -75,23 +69,17 @@ theorem derivProductPowMap_realRooted_iff_Ici
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p)) ↔
     ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ 2 →
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
-  classical
   refine ⟨fun h p hp _ ↦ h p hp, fun h p hp ↦ ?_⟩
   have hpair : ∀ {r s : ℝ}, r ∈ J → s ∈ J →
       (assocProduct a w (g - C r) (g - C s)).Splits := fun hr hs ↦
     splits_assocProduct_levels_of_degree_two (fun q hq hqd ↦ (h q hq hqd).splits) hr hs
-  refine isRealRootedIn_derivProductPowMap_of_source_cuts {g.eval u} ha hw hA ?_
-    (by simpa only [Finset.card_singleton, Nat.reduceAdd, max_self] using h) hp
-  intro r hr s hs hcuts
-  rw [hW]
-  apply (isRealRootedIn_Ici_iff_card_lt_eq_zero
-    (derivProduct_ne_zero hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA)
-      (level_ne_zero hg r) (level_ne_zero hg s)) (hpair hr hs) u).mpr
-  change ((assocProduct a w (g - C r) (g - C s)).roots.filter (· < u)).card = 0
-  rw [card_roots_assocProduct_levels_lt ha hw hA hg hJ
-    (fun r hr s hs ↦ hpair hr hs) hr hs (eval_eq_zero_of_nonpos_set_Ici hW)
-    (fun x hx ↦ by change x ∈ Ici u; rw [← hW]; exact hx),
-    ite_eq_right (hcuts _ (Finset.mem_singleton_self _))]
+  refine isRealRootedIn_derivProductPowMap_of_source_cuts {g.eval u} ha hw hA
+    (fun r hr s hs hcuts ↦ hW ▸ (isRealRootedIn_Ici_iff_card_lt_eq_zero
+      (derivProduct_ne_zero hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA)
+        (level_ne_zero hg r) (level_ne_zero hg s)) (hpair hr hs) u).mpr
+      ((card_roots_assocProduct_levels_lt ha hw hA hg hJ (fun r hr s hs ↦ hpair hr hs) hr hs
+        (eval_eq_zero_of_nonpos_set_Ici hW) fun x hx ↦ hW.le hx).trans
+        (ite_eq_right (hcuts _ (Finset.mem_singleton_self _))))) (by simpa using h) hp
 
 /-- If the admissible set is empty, the self-product test fails at every source value of a
 nonconstant kernel. Repeated roots are allowed. -/

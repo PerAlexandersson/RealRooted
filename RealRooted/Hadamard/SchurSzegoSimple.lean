@@ -905,26 +905,18 @@ private theorem derivative_roots_neg {Q : ℝ[X]} {N : ℕ} (hQ : Q.natDegree = 
   by_contra hx0
   push Not at hx0
   have hQ0 : Q ≠ 0 := by rintro rfl; simp at hQ
-  have hQx : Q.eval x ≠ 0 := by
-    intro h
-    have := hneg x ((mem_roots hQ0).mpr h)
-    linarith
+  have hQx : Q.eval x ≠ 0 := fun h => by linarith [hneg x ((mem_roots hQ0).mpr h)]
   have hd := hQs.eval_derivative_eq_eval_mul_sum hQx
   rw [(mem_roots (derivative_ne_zero' hQ)).mp hx] at hd
+  have hne : Q.roots ≠ ∅ := by
+    intro h
+    have := hQs.natDegree_eq_card_roots
+    rw [h] at this; simp at this; lia
   have hsum : 0 < (Q.roots.map fun z => 1 / (x - z)).sum := by
-    have hne : Q.roots ≠ 0 := by
-      intro h
-      have := hQs.natDegree_eq_card_roots
-      rw [h] at this; simp at this; lia
-    obtain ⟨z0, hz0⟩ := Multiset.exists_mem_of_ne_zero hne
-    rw [← Multiset.cons_erase hz0, Multiset.map_cons, Multiset.sum_cons]
-    have h1 : 0 < 1 / (x - z0) := by have := hneg z0 hz0; apply div_pos one_pos; linarith
-    have h2 : 0 ≤ ((Q.roots.erase z0).map fun z => 1 / (x - z)).sum := by
-      refine Multiset.sum_nonneg fun y hy => ?_
-      obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hy
-      have := hneg z (Multiset.mem_of_mem_erase hz)
-      apply div_nonneg zero_le_one; linarith
-    linarith
+    simpa using Multiset.sum_lt_sum_of_nonempty (f := fun _ => (0 : ℝ))
+      (g := fun z => 1 / (x - z)) hne fun z hz => by
+        have := hneg z hz
+        exact one_div_pos.2 (by linarith)
   exact (mul_ne_zero hQx hsum.ne') hd.symm
 
 end SchurSzegoAristotle

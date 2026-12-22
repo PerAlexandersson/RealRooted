@@ -140,29 +140,17 @@ private theorem derivProduct_X_left_aux (hw : w.natDegree ≤ 2) (a A : ℝ)
     derivProduct w c (X * f + C a * w * derivative f) g =
       X * derivProduct w c f g + C a * w * derivative (derivProduct w c f g) := by
   obtain ⟨M, hM⟩ : ∃ M, M = f.natDegree + 2 := ⟨_, rfl⟩
-  have hlt : (X * f + C a * w * derivative f).natDegree < M + 1 := by
-    have h1 : (X * f).natDegree ≤ 1 + f.natDegree := natDegree_mul_le_of_le natDegree_X_le le_rfl
-    have h2 : (C a * w * derivative f).natDegree ≤ 2 + f.natDegree :=
-      natDegree_mul_le_of_le ((natDegree_C_mul_le _ _).trans hw)
-        ((natDegree_derivative_le f).trans (Nat.sub_le _ _))
-    have h3 := natDegree_add_le_of_degree_le (h1.trans (by lia : 1 + f.natDegree ≤ M))
-      (h2.trans (by lia : 2 + f.natDegree ≤ M))
-    lia
-  have hf : f.natDegree < M + 1 := by lia
-  rw [derivProduct_eq_sum_range hlt, derivProduct_eq_sum_range hf, derivative_sum]
-  simp only [Finset.mul_sum]
-  rw [← Finset.sum_add_distrib]
-  have key : ∀ k ∈ range (M + 1),
-      C (c k) * w ^ k * (derivative^[k]) (X * f + C a * w * derivative f) * (derivative^[k]) g =
-        (X * (C (c k) * w ^ k * (derivative^[k]) f * (derivative^[k]) g) +
-          C a * w * derivative (C (c k) * w ^ k * (derivative^[k]) f * (derivative^[k]) g)) +
-        (C (c k * (k : ℝ) * (1 + a * ((k : ℝ) - 1) * A)) * w ^ k * (derivative^[k - 1]) f *
-            (derivative^[k]) g -
-          C (a * c k) * w ^ (k + 1) * (derivative^[k]) f * (derivative^[k + 1]) g) :=
-    fun k _ ↦ by
-      rw [iterate_derivative_X_mul_add a A hw2 f k]
-      exact derivProduct_associator_term a A f g k
-  rw [Finset.sum_congr rfl key, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+  have hlt : (X * f + C a * w * derivative f).natDegree < M + 1 :=
+    (natDegree_add_le_of_degree_le
+      ((natDegree_mul_le_of_le natDegree_X_le le_rfl).trans (by lia : 1 + f.natDegree ≤ M))
+      ((natDegree_mul_le_of_le ((natDegree_C_mul_le _ _).trans hw)
+        ((natDegree_derivative_le f).trans (Nat.sub_le _ _))).trans
+          (by lia : 2 + f.natDegree ≤ M))).trans_lt (by lia)
+  rw [derivProduct_eq_sum_range hlt, derivProduct_eq_sum_range (by lia : f.natDegree < M + 1),
+    derivative_sum]
+  simp only [Finset.mul_sum, iterate_derivative_X_mul_add a A hw2 f,
+    derivProduct_associator_term a A f g]
+  rw [← Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib,
     sum_associator_defect (M := M) a A hrec f g (by lia), sub_self, add_zero]
 
 /-- The associator identity `(X ⋆ f) ⋆ g = X ⋆ (f ⋆ g)` for a quadratic weight, provided the
@@ -223,27 +211,14 @@ theorem derivProduct_assoc (hw : w.natDegree ≤ 2) (hA : 0 ≤ w.coeff 2) (hc0 
     (f g h : ℝ[X]) :
     derivProduct w c (derivProduct w c f g) h = derivProduct w c f (derivProduct w c g h) := by
   have hX := derivProduct_assoc_X_left hw hc0 hrec
-  have hall : ∀ f : ℝ[X], ∀ g h : ℝ[X],
-      derivProduct w c (derivProduct w c f g) h = derivProduct w c f (derivProduct w c g h) := by
-    intro f
-    refine induction_xPow hw hA hc0 hc (P := fun f ↦ ∀ g h : ℝ[X],
-      derivProduct w c (derivProduct w c f g) h = derivProduct w c f (derivProduct w c g h))
-      ?_ ?_ ?_ f
-    · intro f₁ f₂ h₁ h₂ g h
-      simp only [derivProduct_add_left, h₁ g h, h₂ g h]
-    · intro a f₁ h₁ g h
-      simp only [derivProduct_C_mul_left, h₁ g h]
-    · intro n
-      induction n with
-      | zero =>
-        intro g h
-        have h1 : xPow w c 0 = 1 := rfl
-        rw [h1, derivProduct_one_left_of_zero_eq_one hc0, derivProduct_one_left_of_zero_eq_one hc0]
-      | succ n ih =>
-        intro g h
-        rw [xPow_succ, hX (xPow w c n) g, hX (derivProduct w c (xPow w c n) g) h, ih g h,
-          ← hX (xPow w c n) (derivProduct w c g h)]
-  exact hall f g h
+  revert g h
+  refine induction_xPow hw hA hc0 hc (P := fun f ↦ ∀ g h : ℝ[X],
+    derivProduct w c (derivProduct w c f g) h = derivProduct w c f (derivProduct w c g h))
+    (fun f₁ f₂ h₁ h₂ g h ↦ by simp only [derivProduct_add_left, h₁ g h, h₂ g h])
+    (fun a f₁ h₁ g h ↦ by simp only [derivProduct_C_mul_left, h₁ g h]) (fun n ↦ ?_) f
+  induction n with
+  | zero => intro g h; simp [xPow, derivProduct_one_left_of_zero_eq_one hc0]
+  | succ n ih => intro g h; simp only [xPow_succ, hX, ih]
 
 /-! ## The coefficient family `assocCoeff` and the products `assocProduct` -/
 

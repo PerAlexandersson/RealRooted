@@ -69,22 +69,10 @@ theorem derivProductPowMap_realRooted_iff_Icc
       (fun q hq hqd ↦ (h q hq (hqd.trans (le_max_left _ _))).splits) hr hs
   obtain ⟨hu0, hv0⟩ := eval_endpoints_eq_zero_of_nonpos_set_Icc huv hW
   refine isRealRootedIn_derivProductPowMap_of_source_cuts
-    (interiorEndpointValues g J u v) ha hw hA ?_ h hp
-  intro r hr s hs hcuts
-  rw [hW]
-  apply (isRealRootedIn_assocProduct_levels_Icc_iff ha hw hA hg hJ
-    (fun r hr s hs ↦ hpair hr hs) hr hs hu0 hv0 hW).mpr
-  constructor
-  · intro hsep
-    exact hcuts (g.eval u) (by
-      simp only [interiorEndpointValues, Finset.mem_filter, Finset.mem_insert,
-        Finset.mem_singleton]
-      exact ⟨Or.inl trivial, mem_interior_of_between_source hJ hr hs hsep⟩) hsep
-  · intro hsep
-    exact hcuts (g.eval v) (by
-      simp only [interiorEndpointValues, Finset.mem_filter, Finset.mem_insert,
-        Finset.mem_singleton]
-      exact ⟨Or.inr trivial, mem_interior_of_between_source hJ hr hs hsep⟩) hsep
+    (interiorEndpointValues g J u v) ha hw hA (fun r hr s hs hcuts ↦ hW ▸
+      (isRealRootedIn_assocProduct_levels_Icc_iff ha hw hA hg hJ (fun r hr s hs ↦ hpair hr hs)
+        hr hs hu0 hv0 hW).mpr ⟨fun hsep ↦ hcuts _ ?_ hsep, fun hsep ↦ hcuts _ ?_ hsep⟩) h hp <;>
+    simp [interiorEndpointValues, mem_interior_of_between_source hJ hr hs ‹_›]
 
 /-- The universal degree-three test for compact admissible intervals, independent of the
 kernel degree. It includes singleton admissible intervals and singleton source intervals. -/
