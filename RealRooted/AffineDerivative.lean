@@ -443,7 +443,7 @@ private lemma rootMultiplicity_sub_one_le_affineDeriv
 
 /-- Adding a root inside the first gap preserves the one-unit count deficit
 at each original root; a repeated endpoint spends the existing deficit. -/
-private lemma count_cons_interlacing_gap {a₀ b₀ s : ℝ} {rest us : List ℝ}
+private theorem count_cons_interlacing_gap {a₀ b₀ s : ℝ} {rest us : List ℝ}
     (hab : a₀ ≤ b₀) (hs : (a₀ < s ∧ s < b₀) ∨ (s = a₀ ∧ a₀ = b₀))
     (hsorted_tail : (b₀ :: rest).Pairwise (· ≤ ·))
     (hge_tail : ∀ x ∈ us, b₀ ≤ x)
@@ -453,29 +453,12 @@ private lemma count_cons_interlacing_gap {a₀ b₀ s : ℝ} {rest us : List ℝ
       (↑(s :: us) : Multiset ℝ).count a + 1 ≤
         (↑(a₀ :: b₀ :: rest) : Multiset ℝ).count a := by
   intro a ha
-  change a ∈ (a₀ ::ₘ ↑(b₀ :: rest) : Multiset ℝ) at ha
-  change (s ::ₘ (↑us : Multiset ℝ)).count a + 1 ≤
-    (a₀ ::ₘ ↑(b₀ :: rest) : Multiset ℝ).count a
-  rw [Multiset.mem_cons] at ha
-  rw [Multiset.count_cons, Multiset.count_cons]
-  by_cases ha2 : a ∈ (↑(b₀ :: rest) : Multiset ℝ)
-  · have hcount := hcount_tail a ha2
-    have hge : b₀ ≤ a := by
-      rcases List.mem_cons.mp (Multiset.mem_coe.mp ha2) with rfl | ha
-      · exact le_rfl
-      · exact List.rel_of_pairwise_cons hsorted_tail ha
-    split_ifs <;> grind
-  · have har : a = a₀ := ha.resolve_right ha2
-    have hlt : a₀ < b₀ := by
-      have : a ≠ b₀ := by
-        rintro rfl
-        exact ha2 (Multiset.mem_coe.mpr (.head _))
-      grind
-    have hzero : (↑us : Multiset ℝ).count a = 0 :=
-      Multiset.count_eq_zero.mpr (by
-        rw [Multiset.mem_coe]
-        grind)
-    split_ifs <;> grind
+  have hge : ∀ x ∈ b₀ :: rest, b₀ ≤ x := fun x hx ↦
+    (List.mem_cons.mp hx).elim (· ▸ le_rfl) (List.rel_of_pairwise_cons hsorted_tail ·)
+  simp only [Multiset.mem_coe, Multiset.coe_count, List.count_cons,
+    List.mem_cons] at ha hcount_tail ⊢
+  have := hab
+  grind [List.count_eq_zero]
 
 /-- Inner roots of the affine interleaving form a submultiset of `g.roots`, with the
 expected multiplicity bound on repeated roots. -/

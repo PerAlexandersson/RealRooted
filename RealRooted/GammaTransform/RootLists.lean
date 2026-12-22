@@ -206,8 +206,16 @@ private theorem count_roots_eq_reciprocal_part_of_lt_neg_one
     Multiset.count_filter_of_pos hxi]
   simp [Ne.symm (ne_of_lt hx)]
 
+/-- Reciprocals of roots in `(-1, 0)` never hit a point `x ≥ -1`. -/
+private theorem count_map_inv_eq_zero {s : Multiset ℝ} {x : ℝ}
+    (hs : ∀ z ∈ s, z ∈ Set.Ioo (-1 : ℝ) 0) (hx : -1 ≤ x) :
+    (s.map (fun z => z⁻¹)).count x = 0 := by
+  refine Multiset.count_eq_zero_of_notMem fun hmem ↦ ?_
+  obtain ⟨z, hzs, rfl⟩ := Multiset.mem_map.mp hmem
+  linarith [inv_lt_neg_one_of_mem_Ioo_neg_one_zero (hs z hzs)]
+
 /-- At `-1`, root multiplicity is carried entirely by the central block. -/
-private lemma count_roots_eq_center_part
+private theorem count_roots_eq_center_part
     {d : ℕ} {γ : ℝ[X]} {s : Multiset ℝ}
     (hγdeg : γ.natDegree ≤ d / 2) (hγ : γ ≠ 0)
     (hs : s = (gammaTransform d γ).roots.filter
@@ -215,31 +223,16 @@ private lemma count_roots_eq_center_part
     (gammaTransform d γ).roots.count (-1) =
       (s.map (fun z => z⁻¹) +
         Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ) + s).count (-1) := by
-  have hs_Ioo {x : ℝ} (hx : x ∈ s) : x ∈ Set.Ioo (-1 : ℝ) 0 := by
-    rw [hs] at hx
-    exact (Multiset.mem_filter.mp hx).2
   have hs_zero : s.count (-1) = 0 := by
     rw [hs]
-    apply Multiset.count_filter_of_neg
-    simp
-  have hinv_zero : (s.map (fun z => z⁻¹)).count (-1) = 0 := by
-    apply Multiset.count_eq_zero_of_notMem
-    rw [Multiset.mem_map]
-    rintro ⟨z, hzs, hz⟩
-    have hzlt := inv_lt_neg_one_of_mem_Ioo_neg_one_zero (hs_Ioo hzs)
-    rw [hz] at hzlt
-    linarith
-  calc
-    (gammaTransform d γ).roots.count (-1) =
-        (gammaTransform d γ).rootMultiplicity (-1) :=
-      Polynomial.count_roots (gammaTransform d γ)
-    _ = d - 2 * γ.natDegree := rootMultiplicity_neg_one_gammaTransform hγdeg hγ
-    _ = (s.map (fun z => z⁻¹) +
-        Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ) + s).count (-1) := by
-      simp [Multiset.count_add, hs_zero, hinv_zero]
+    exact Multiset.count_filter_of_neg (by simp)
+  rw [Multiset.count_add, Multiset.count_add, hs_zero, Multiset.count_replicate_self,
+    count_map_inv_eq_zero (fun z hz ↦ (Multiset.mem_filter.mp (hs ▸ hz)).2) le_rfl,
+    Polynomial.count_roots, rootMultiplicity_neg_one_gammaTransform hγdeg hγ]
+  simp
 
 /-- On `(-1, 0)`, root multiplicity is carried entirely by the preferred branch. -/
-private lemma count_roots_eq_preferred_part
+private theorem count_roots_eq_preferred_part
     {d : ℕ} {γ : ℝ[X]} {s : Multiset ℝ} {x : ℝ}
     (hs : s = (gammaTransform d γ).roots.filter
       (fun z => z ∈ Set.Ioo (-1 : ℝ) 0))
@@ -247,29 +240,13 @@ private lemma count_roots_eq_preferred_part
     (gammaTransform d γ).roots.count x =
       (s.map (fun z => z⁻¹) +
         Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ) + s).count x := by
-  have hs_Ioo {z : ℝ} (hz : z ∈ s) : z ∈ Set.Ioo (-1 : ℝ) 0 := by
-    rw [hs] at hz
-    exact (Multiset.mem_filter.mp hz).2
-  have hinv_zero : (s.map (fun z => z⁻¹)).count x = 0 := by
-    apply Multiset.count_eq_zero_of_notMem
-    rw [Multiset.mem_map]
-    rintro ⟨z, hzs, hz⟩
-    have hzlt := inv_lt_neg_one_of_mem_Ioo_neg_one_zero (hs_Ioo hzs)
-    rw [hz] at hzlt
-    linarith [hx.1]
-  have hs_count : (gammaTransform d γ).roots.count x = s.count x := by
-    simpa [hs] using (Multiset.count_filter_of_pos
-      (s := (gammaTransform d γ).roots) (a := x)
-      (p := fun z : ℝ => z ∈ Set.Ioo (-1) 0) hx).symm
-  have hrep_zero :
-      (Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ)).count x = 0 := by
-    rw [Multiset.count_replicate]
-    simp [Ne.symm (ne_of_gt hx.1)]
-  rw [hs_count]
-  simp [Multiset.count_add, hinv_zero, hrep_zero]
+  rw [Multiset.count_add, Multiset.count_add, Multiset.count_replicate,
+    count_map_inv_eq_zero (fun z hz ↦ (Multiset.mem_filter.mp (hs ▸ hz)).2) hx.1.le, hs,
+    Multiset.count_filter_of_pos hx]
+  simp [hx.1.ne]
 
 /-- At a nonnegative point, all three proposed root-multiset parts vanish. -/
-private lemma count_roots_eq_zero_part_of_nonneg
+private theorem count_roots_eq_zero_part_of_nonneg
     {d : ℕ} {γ : ℝ[X]} {s : Multiset ℝ} {x : ℝ}
     (hneg : ∀ y ∈ (gammaTransform d γ).roots, y < 0)
     (hs : s = (gammaTransform d γ).roots.filter
@@ -278,27 +255,11 @@ private lemma count_roots_eq_zero_part_of_nonneg
     (gammaTransform d γ).roots.count x =
       (s.map (fun z => z⁻¹) +
         Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ) + s).count x := by
-  have hs_Ioo {z : ℝ} (hz : z ∈ s) : z ∈ Set.Ioo (-1 : ℝ) 0 := by
-    rw [hs] at hz
-    exact (Multiset.mem_filter.mp hz).2
-  have hx_not_mem : x ∉ (gammaTransform d γ).roots := fun hxroot ↦ hx (hneg x hxroot)
-  have hs_zero : s.count x = 0 := by
-    rw [hs]
-    apply Multiset.count_filter_of_neg
-    exact fun hxmem ↦ hx hxmem.2
-  have hinv_zero : (s.map (fun z => z⁻¹)).count x = 0 := by
-    apply Multiset.count_eq_zero_of_notMem
-    rw [Multiset.mem_map]
-    rintro ⟨z, hzs, hz⟩
-    have hzlt := inv_lt_neg_one_of_mem_Ioo_neg_one_zero (hs_Ioo hzs)
-    rw [hz] at hzlt
-    linarith
-  have hrep_zero :
-      (Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ)).count x = 0 := by
-    rw [Multiset.count_replicate]
-    simp [Ne.symm hxne]
-  rw [Multiset.count_eq_zero_of_notMem hx_not_mem]
-  simp [Multiset.count_add, hs_zero, hinv_zero, hrep_zero]
+  rw [Multiset.count_add, Multiset.count_add, Multiset.count_replicate,
+    count_map_inv_eq_zero (fun z hz ↦ (Multiset.mem_filter.mp (hs ▸ hz)).2) (by linarith),
+    Multiset.count_eq_zero_of_notMem fun h ↦ hx (hneg x h), hs,
+    Multiset.count_filter_of_neg fun h ↦ hx h.2]
+  simp [Ne.symm hxne]
 
 /-- Exact root-multiset form of Hoster--Stump, Proposition 2.5, equations
 (2.1) and (2.2): the roots of the gamma transform consist of reciprocal

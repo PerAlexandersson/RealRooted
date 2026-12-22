@@ -313,22 +313,15 @@ theorem couplingRayCriterion_iff_quadratic_nonneg {N : ℕ} {p₁ p₂ : Couplin
       (∀ r : ℝ, 0 < r → 0 ≤ u * t * p₂.derivativeWeight t + B * r +
         v * p₁.derivativeWeight t * r ^ 2) ↔
         0 ≤ B ∨ B ^ 2 ≤ 4 * (u * v) * t * couplingJ p₁ p₂ t := by
-    rw [quadratic_nonneg_pos_iff
-      (mul_nonneg (mul_nonneg hu ht.le) (p₂.derivativeWeight_nonneg hp₂ ht.le))
-      (mul_nonneg hv (p₁.derivativeWeight_nonneg hp₁ ht.le))]
     have heq : 4 * (u * t * p₂.derivativeWeight t) * (v * p₁.derivativeWeight t) =
         4 * (u * v) * t * couplingJ p₁ p₂ t := by
       simp only [couplingJ]
       ring
-    rw [heq]
-  constructor
-  · intro h t ht r hr
-    have hs := h t ht
-    exact ⟨(hside t ht _).mpr hs.1 r hr,
-      (hside t ht _).mpr (by simpa only [sub_nonneg] using hs.2) r hr⟩
-  · intro h t ht
-    exact ⟨(hside t ht _).mp (fun r hr => (h t ht r hr).1),
-      by simpa only [sub_nonneg] using
-        (hside t ht _).mp (fun r hr => (h t ht r hr).2)⟩
+    rw [quadratic_nonneg_pos_iff
+      (mul_nonneg (mul_nonneg hu ht.le) (p₂.derivativeWeight_nonneg hp₂ ht.le))
+      (mul_nonneg hv (p₁.derivativeWeight_nonneg hp₁ ht.le)), heq]
+  refine forall_congr' fun t => imp_congr_right fun ht => ?_
+  simp only [imp_and, forall_and]
+  rw [hside t ht, hside t ht, sub_nonneg]
 
 end RealRooted.OperatorMatrix

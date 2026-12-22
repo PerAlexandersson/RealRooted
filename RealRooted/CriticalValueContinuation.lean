@@ -400,23 +400,15 @@ theorem criticalValueMargin_eventually_right_of_branches
     ∀ᶠ s in 𝓝[>] t,
       ∀ x, (p s).derivative.IsRoot x → δ ≤ (p s).eval x ^ 2 := by
   obtain ⟨l, r, ht, hgood⟩ := hlocal.exists_Ioo_subset
-  have hmono (i : ι) :
-      MonotoneOn (fun u => (p u).eval (ξ i u) ^ 2) (Set.Ioo l r) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Ioo l r)
-    · exact fun s hs => ((hgood hs).2 i).choose_spec.1.continuousAt.continuousWithinAt
-    · intro s hs
-      rw [interior_Ioo] at hs
-      exact ((hgood hs).2 i).choose_spec.1.differentiableAt.differentiableWithinAt
-    · intro s hs
-      rw [interior_Ioo] at hs
-      obtain ⟨v, hv, hvnonneg⟩ := (hgood hs).2 i
-      rwa [hv.deriv]
-  apply mem_nhdsGT_iff_exists_Ioo_subset.mpr
-  refine ⟨r, ht.2, ?_⟩
-  intro s hs x hx
+  have hmono (i : ι) : MonotoneOn (fun u => (p u).eval (ξ i u) ^ 2) (Set.Ioo l r) := by
+    have hd s (hs : s ∈ Set.Ioo l r) := ((hgood hs).2 i).choose_spec
+    refine monotoneOn_of_deriv_nonneg (convex_Ioo l r)
+      (fun s hs => (hd s hs).1.continuousAt.continuousWithinAt) ?_ ?_ <;> rw [interior_Ioo]
+    · exact fun s hs => (hd s hs).1.differentiableAt.differentiableWithinAt
+    · exact fun s hs => (hd s hs).1.deriv ▸ (hd s hs).2
+  refine mem_nhdsGT_iff_exists_Ioo_subset.mpr ⟨r, ht.2, fun s hs x hx => ?_⟩
   have hs' : s ∈ Set.Ioo l r := ⟨ht.1.trans hs.1, hs.2⟩
-  obtain ⟨i, hi⟩ := (hgood hs').1 x hx
-  rw [← hi]
+  obtain ⟨i, rfl⟩ := (hgood hs').1 x hx
   exact (hbase i).trans (hmono i ht hs' hs.1.le)
 
 end RealRooted

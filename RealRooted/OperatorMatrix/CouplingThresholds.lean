@@ -91,30 +91,13 @@ theorem couplingRayCriterion_iff_sqrt_bounds (J S : ℝ → ℝ) (w : ℝ)
       ∀ t, 0 < t →
         -2 * Real.sqrt (w * t * J t) ≤ S t ∧
           S t ≤ J t + 2 * Real.sqrt (w * t * J t) := by
-  constructor
-  · intro h t ht
-    have hsqrt := lower_sqrt_iff_square (s := S t) (hrad t ht)
-    have hsqrt' := lower_sqrt_iff_square (hrad t ht) (s := J t - S t)
-    have hray := h t ht
-    constructor
-    · rw [hsqrt]
-      simpa [mul_assoc] using hray.1
-    · have hu : -2 * Real.sqrt (w * t * J t) ≤ J t - S t := by
-        apply hsqrt'.mpr
-        rcases hray.2 with hle | hsq
-        · exact Or.inl (sub_nonneg.mpr hle)
-        · exact Or.inr (by simpa [mul_assoc] using hsq)
-      linarith
-  · intro h t ht
-    have hsqrt := lower_sqrt_iff_square (s := S t) (hrad t ht)
-    have hsqrt' := lower_sqrt_iff_square (hrad t ht) (s := J t - S t)
-    have hb := h t ht
-    constructor
-    · simpa [mul_assoc] using hsqrt.mp hb.1
-    · have hu : -2 * Real.sqrt (w * t * J t) ≤ J t - S t := by linarith [hb.2]
-      rcases hsqrt'.mp hu with hnonneg | hsq
-      · exact Or.inl (sub_nonneg.mp hnonneg)
-      · exact Or.inr (by simpa [mul_assoc] using hsq)
+  have hs (t : ℝ) (ht : 0 < t) (s : ℝ) :
+      -2 * Real.sqrt (w * t * J t) ≤ s ↔ 0 ≤ s ∨ s ^ 2 ≤ 4 * w * t * J t := by
+    rw [lower_sqrt_iff_square (hrad t ht)]
+    simp only [mul_assoc]
+  refine forall_congr' fun t => imp_congr_right fun ht => ?_
+  rw [← hs t ht, ← sub_nonneg (a := J t) (b := S t), ← hs t ht (J t - S t)]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨h₁, by linarith⟩
 
 private theorem quadraticRaySide_of_middle
     {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}

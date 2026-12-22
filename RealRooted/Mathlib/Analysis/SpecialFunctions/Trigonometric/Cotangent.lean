@@ -78,24 +78,15 @@ private theorem cotTerm_derivative_norm_le {R : ℝ} (hR₀ : 0 ≤ R) (hR₁ : 
   simp only [hexp, zpow_neg, zpow_natCast, ← one_div]
   have hlower := nat_pole_norm_lower hR₀ hz n
   have hp : 0 < (1 - R) * ((n : ℝ) + 1) := by positivity
-  have hsub : ‖1 / (z - ((n : ℂ) + 1)) ^ (k + 1)‖ ≤
-      1 / ((1 - R) * ((n : ℝ) + 1)) ^ (k + 1) := by
+  have hb {w : ℂ} (hw : (1 - R) * ((n : ℝ) + 1) ≤ ‖w‖) :
+      ‖1 / w ^ (k + 1)‖ ≤ 1 / ((1 - R) * ((n : ℝ) + 1)) ^ (k + 1) := by
     rw [norm_div, norm_one, norm_pow]
     gcongr
-    exact hlower.1
-  have hadd : ‖1 / (z + ((n : ℂ) + 1)) ^ (k + 1)‖ ≤
-      1 / ((1 - R) * ((n : ℝ) + 1)) ^ (k + 1) := by
-    rw [norm_div, norm_one, norm_pow]
-    gcongr
-    exact hlower.2
-  calc
-    _ ≤ (k.factorial : ℝ) *
-        (1 / ((1 - R) * ((n : ℝ) + 1)) ^ (k + 1) +
-          1 / ((1 - R) * ((n : ℝ) + 1)) ^ (k + 1)) := by
-      simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, norm_natCast]
-      exact mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans (add_le_add hadd hsub))
-        (Nat.cast_nonneg _)
-    _ = _ := by simp only [mul_pow, one_div, mul_inv_rev]; ring
+  simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, norm_natCast]
+  refine (mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans
+    (add_le_add (hb hlower.2) (hb hlower.1))) (Nat.cast_nonneg _)).trans_eq ?_
+  simp only [mul_pow, one_div, mul_inv_rev]
+  ring
 
 /-- The disk majorant is summable for every positive derivative order. -/
 private theorem summable_cotTerm_derivative_bound (R : ℝ) {k : ℕ} (hk : 1 ≤ k) :

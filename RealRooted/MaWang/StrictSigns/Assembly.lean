@@ -257,17 +257,11 @@ lemma countP_lt_of_eq_max_isRoot
       ts.countP (· < r) ≤ pre.length + off := by
   intro pre r rest hEq
   have hle := hcount_le pre hEq
-  by_cases hsmall : ts.countP (· ≤ r) ≤ pre.length + off
-  · have hmono : ts.countP (· < r) ≤ ts.countP (· ≤ r) :=
-      List.countP_mono_left <| by
-        grind
-    lia
-  · have heq : ts.countP (· ≤ r) = pre.length + off + 1 := by lia
-    have hr_root : F.IsRoot r := hroot_on_max pre hEq heq
-    have hr_mem : r ∈ ts := Multiset.mem_coe.mp (by simp_all)
-    have hlt : ts.countP (· < r) < ts.countP (· ≤ r) :=
-      countP_lt_countP_of_exists (by grind) hr_mem (by simp) (by simp)
-    lia
+  have hmono : ts.countP (· < r) ≤ ts.countP (· ≤ r) := List.countP_mono_left <| by grind
+  by_contra! hgt
+  have hr_root := hroot_on_max pre hEq (by lia)
+  lia [countP_lt_countP_of_exists (p := (· < r)) (q := (· ≤ r)) (by grind)
+    (Multiset.mem_coe.mp (by simp_all) : r ∈ ts) (by simp) (by simp)]
 
 lemma mul_neg_of_mul_neg_of_mul_neg {a b c d : ℝ}
     (hab : a * b < 0) (hcd : c * d < 0) (hbd : b * d < 0) :

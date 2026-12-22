@@ -198,25 +198,17 @@ theorem crownPolynomial_centered_coeff_sum_eq (n : ℕ) (Q : Polynomial ℝ)
     (∑ i ∈ range (2 * (n + 1) + 1),
       C ((crownPolynomial n).coeff i) * zigzagBasis i (2 * (n + 1) - i)) = Q := by
   obtain ⟨g, hg⟩ := exists_centered_coordinates (2 * (n + 1)) Q hdeg
-  let H := coordinatePolynomial (2 * (n + 1)) g
-  have hHdeg : H.natDegree ≤ 2 * (n + 1) := coordinatePolynomial_degree_le _ _
-  have hvalues := trace_values_of_centered_coordinates n Q g hg hfactor
-  have hseries : (H : PowerSeries ℝ) * PowerSeries.mk
+  have hseries : (coordinatePolynomial (2 * (n + 1)) g : PowerSeries ℝ) * PowerSeries.mk
       (fun q => (Nat.choose (2 * (n + 2) + q) (2 * (n + 2)) : ℝ)) =
       PowerSeries.mk (fun q => transferTrace (n + 2) q) := by
-    apply PowerSeries.ext
-    intro q
-    rw [PowerSeries.coeff_mk, hvalues q]
+    refine PowerSeries.ext fun q => ?_
+    rw [PowerSeries.coeff_mk, trace_values_of_centered_coordinates n Q g hg hfactor q]
     convert coordinatePolynomial_mul_binomial_coeff (2 * (n + 1)) g q using 1
-  have hHcoeff := numeratorCoeff_eq_coeff_of_series (n + 2) H hseries
-  have hrev := coordinates_rev_eq (2 * (n + 1)) (even_two_mul _) Q g hg hpar
-  have hH : H = crownPolynomial n := crownPolynomial_eq_of_coeff_palindrome n H hHdeg
-    (coordinatePolynomial_coeff_palindrome _ g hrev) (fun i _ => hHcoeff i)
-  rw [← hH, ← Fin.sum_univ_eq_sum_range
-    (fun i => C (H.coeff i) * zigzagBasis i (2 * (n + 1) - i)) (2 * (n + 1) + 1)]
-  rw [hg]
-  apply sum_congr rfl
-  intro i _
-  rw [show H.coeff i.val = g i from coordinatePolynomial_coeff _ g i]
+  have hH := crownPolynomial_eq_of_coeff_palindrome n _ (coordinatePolynomial_degree_le _ _)
+    (coordinatePolynomial_coeff_palindrome _ g
+      (coordinates_rev_eq (2 * (n + 1)) (even_two_mul _) Q g hg hpar))
+    (fun i _ => numeratorCoeff_eq_coeff_of_series (n + 2) _ hseries i)
+  rw [← hH, hg, ← Fin.sum_univ_eq_sum_range _ (2 * (n + 1) + 1)]
+  exact sum_congr rfl fun i _ => by rw [coordinatePolynomial_coeff]
 
 end RealRooted.CaoFu

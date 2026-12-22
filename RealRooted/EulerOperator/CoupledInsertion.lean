@@ -183,7 +183,7 @@ theorem coupledEuler_strictInterl
 
 /-- The first coupled recurrence propagates all row invariants needed by the
 strict insertion step. -/
-private lemma coupledEuler_p_row_data
+private theorem coupledEuler_p_row_data
     {P : ℕ → ℝ[X]} {c : ℝ} {lam b : ℕ → ℝ}
     (hc : 0 < c) (hlam : ∀ n, 0 ≤ lam n)
     (hb : ∀ n : ℕ, (n : ℝ) < b n) (hP0 : P 0 = 1)
@@ -197,25 +197,18 @@ private lemma coupledEuler_p_row_data
   induction n with
   | zero =>
       rw [hP0]
-      refine ⟨by simp, hasPosLeadingCoeff_one, hasNonnegCoeffs_one,
-        Polynomial.Splits.one, ?_, by simp, ?_⟩
-      · intro r hr
-        simp [Polynomial.IsRoot.def] at hr
-      · intro r hr
-        simp [Polynomial.IsRoot.def] at hr
+      exact ⟨by simp, hasPosLeadingCoeff_one, hasNonnegCoeffs_one, Polynomial.Splits.one,
+        fun r hr => by simp [Polynomial.IsRoot.def] at hr, by simp,
+        fun r hr => by simp [Polynomial.IsRoot.def] at hr⟩
   | succ n ih =>
-      obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, hzero, _⟩ := ih
-      have ha : ((P n).natDegree : ℝ) < b n := by rw [hdeg]; exact hb n
-      have hpack := realEulerInsertionStep_simple_roots_strictInterl
-        (c := c + lam n) (a := b n) (by linarith [hlam n]) ha
-        hpos hnn hsplits hsimple hzero
-      obtain ⟨hnextdeg, hnextpos, hnextnn, hnextsplits, hnextsimple,
-        hnextneg, _, _, hnextzero⟩ := hpack
-      have heq : P (n + 1) = realEulerInsertionStep (c + lam n) (b n) (P n) := by
-        simpa [realEulerInsertionStep] using hP n
-      rw [heq]
-      exact ⟨by rw [hnextdeg, hdeg], hnextpos, hnextnn, hnextsplits,
-        hnextsimple, hnextzero, hnextneg⟩
+      obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, hzero, -⟩ := ih
+      obtain ⟨hnextdeg, hnextpos, hnextnn, hnextsplits, hnextsimple, hnextneg, -, -,
+        hnextzero⟩ := realEulerInsertionStep_simple_roots_strictInterl
+          (c := c + lam n) (a := b n) (by linarith [hlam n]) (by simpa only [hdeg] using hb n)
+          hpos hnn hsplits hsimple hzero
+      rw [show P (n + 1) = realEulerInsertionStep (c + lam n) (b n) (P n) from hP n]
+      exact ⟨by rw [hnextdeg, hdeg], hnextpos, hnextnn, hnextsplits, hnextsimple,
+        hnextzero, hnextneg⟩
 
 /-- Each row of the second family inherits its invariants from the preceding
 row of the first family. -/
