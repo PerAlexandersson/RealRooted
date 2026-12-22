@@ -790,33 +790,22 @@ private theorem cast_morrisAWeight_eq_sum_cells
       ∑ c ∈ (YoungDiagram.ofPartition mu).cells, (2 : ℤ) * c.2 := by
   let Y := YoungDiagram.ofPartition mu
   have hparts : mu.parts = (Y.rowLens : Multiset ℕ) := by
-    dsimp [Y]
-    rw [YoungDiagram.rowLens_ofPartition_eq_sort_parts]
-    exact (Multiset.sort_eq _ _).symm
-  calc
-    (morrisAWeight mu : ℤ) =
-        ∑ i ∈ range (Y.colLen 0),
-          ((Y.rowLen i * (Y.rowLen i - 1) : ℕ) : ℤ) := by
-      norm_cast
-      rw [morrisAWeight, hparts]
-      unfold YoungDiagram.rowLens
-      rw [Finset.sum_eq_multiset_sum, Finset.range_val,
-        Multiset.range, Multiset.map_coe, Multiset.sum_coe]
-      rw [Multiset.map_coe, Multiset.sum_coe, List.map_map]
-      rfl
-    _ = ∑ i ∈ range (Y.colLen 0),
-          ∑ j ∈ range (Y.rowLen i), (2 : ℤ) * j := by
-      exact sum_congr rfl fun i _ => cast_row_weight_eq_sum (Y.rowLen i)
-    _ = ∑ c ∈ Y.cells, (2 : ℤ) * c.2 := by
-      rw [← Finset.sum_fiberwise_of_maps_to
-        (g := fun c : ℕ × ℕ => c.1) (t := range (Y.colLen 0))
-        (fun c hc => by
-          rw [mem_range, ← YoungDiagram.mem_iff_lt_colLen]
-          exact Y.up_left_mem le_rfl (Nat.zero_le c.2) hc)]
-      refine sum_congr rfl fun i _ => ?_
-      change (∑ j ∈ range (Y.rowLen i), (2 : ℤ) * j) =
-        ∑ c ∈ Y.row i, (2 : ℤ) * c.2
-      rw [YoungDiagram.row_eq_prod]; simp
+    simp [Y, YoungDiagram.rowLens_ofPartition_eq_sort_parts]
+  have h1 : (morrisAWeight mu : ℤ) =
+      ∑ i ∈ range (Y.colLen 0), ((Y.rowLen i * (Y.rowLen i - 1) : ℕ) : ℤ) := by
+    norm_cast
+    simp [morrisAWeight, hparts, YoungDiagram.rowLens, Finset.sum_eq_multiset_sum,
+      Multiset.range, Function.comp_def]
+  rw [h1, ← Finset.sum_fiberwise_of_maps_to
+    (g := fun c : ℕ × ℕ => c.1) (t := range (Y.colLen 0))
+    (fun c hc => by
+      rw [mem_range, ← YoungDiagram.mem_iff_lt_colLen]
+      exact Y.up_left_mem le_rfl (Nat.zero_le c.2) hc)]
+  refine sum_congr rfl fun i _ => ?_
+  rw [cast_row_weight_eq_sum]
+  change _ = ∑ c ∈ Y.row i, _
+  rw [YoungDiagram.row_eq_prod]
+  simp
 
 private theorem morrisEigenvalue_eq_sum_cells
     {N q : ℕ} (mu : N.Partition) (hmu : mu.parts.card ≤ q) :

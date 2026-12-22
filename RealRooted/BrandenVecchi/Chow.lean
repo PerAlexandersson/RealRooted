@@ -191,8 +191,7 @@ theorem chowDerangement_chowPolynomial_unique (A : LowerTriangularMatrix R)
     (hrow : ∀ n, H n = ∑ k ∈ Finset.range (n + 1), C (A n k) * d k)
     (hdegree : ∀ n, (d n).natDegree ≤ n) :
     d = chowDerangement A ∧ H = chowPolynomial A := by
-  have hd : ∀ n, d n = chowDerangement A n := by
-    intro n
+  have hd : ∀ n, d n = chowDerangement A n := fun n => by
     induction n using Nat.strong_induction_on with
     | ind n ih =>
       cases n with
@@ -200,17 +199,11 @@ theorem chowDerangement_chowPolynomial_unique (A : LowerTriangularMatrix R)
       | succ n =>
         rw [chowDerangement_succ_eq_of_reflection_data A hdiag d H n hdreflect hHreflect hrow
           hdegree, chowDerangement_succ]
-        apply congrArg (fun P : R[X] => X * chowS n P)
-        apply Finset.sum_congr rfl
-        intro k _
-        rw [ih k k.isLt]
-  constructor
-  · exact funext hd
-  · funext n
-    rw [hrow, chowPolynomial_eq]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [hd]
+        exact congrArg (fun P : R[X] => X * chowS n P)
+          (Finset.sum_congr rfl fun k _ => by rw [ih k k.isLt])
+  refine ⟨funext hd, funext fun n => ?_⟩
+  rw [hrow, chowPolynomial_eq]
+  exact Finset.sum_congr rfl fun k _ => by rw [hd]
 
 /-- A unit entry at the initial diagonal position gives the expected initial
 Chow polynomial. -/

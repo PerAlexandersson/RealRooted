@@ -327,36 +327,15 @@ private theorem complex_root_good (Q : ℝ[X]) (hQ : Q ≠ 0)
     exact ⟨him, hxpos, (one_lt_inv₀ hxpos).1 h1⟩
   · left; exact him
 
-private lemma card_roots_of_complex_real (Q : ℝ[X])
+private theorem card_roots_of_complex_real (Q : ℝ[X])
     (h : ∀ t : ℂ, aeval t Q = 0 → t.im = 0) :
     Q.roots.card = Q.natDegree := by
-  induction hn : Q.natDegree generalizing Q with
-  | zero =>
-    rw [eq_C_of_natDegree_eq_zero hn, roots_C]; rfl
-  | succ n ih =>
-    have hQ0 : Q ≠ 0 := by rintro rfl; simp at hn
-    have hdeg : 0 < (Q.map (algebraMap ℝ ℂ)).degree := by
-      rw [degree_map]; apply natDegree_pos_iff_degree_pos.1; lia
-    obtain ⟨z, hz⟩ := Complex.exists_root hdeg
-    have hz' : aeval z Q = 0 := by rw [aeval_def, ← eval_map]; exact hz
-    have hzim := h z hz'
-    have hzr : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hzim]
-    have hroot : Q.IsRoot z.re := by
-      have h2 := aeval_algebraMap_apply ℂ z.re Q
-      rw [coe_aeval_eq_eval] at h2
-      rw [IsRoot.def]
-      have : (algebraMap ℝ ℂ) (eval z.re Q) = 0 := by rw [← h2]; simpa [← hzr] using hz'
-      simpa using this
-    set Q' := Q /ₘ (X - C z.re) with hQ'
-    have hfac : (X - C z.re) * Q' = Q := mul_divByMonic_eq_iff_isRoot.2 hroot
-    have hQ'0 : Q' ≠ 0 := by rintro h0; rw [h0, mul_zero] at hfac; exact hQ0 hfac.symm
-    have hdegQ' : Q'.natDegree = n := by
-      have := congrArg natDegree hfac
-      rw [natDegree_mul (X_sub_C_ne_zero _) hQ'0, natDegree_X_sub_C] at this
-      lia
-    have ih' := ih Q' (fun t ht => h t (by rw [← hfac, map_mul, ht, mul_zero])) hdegQ'
-    rw [← hfac, roots_mul (by rw [hfac]; exact hQ0), roots_X_sub_C, Multiset.card_add, ih']
-    simp; lia
+  refine splits_iff_card_roots.1 (Splits.of_splits_map (algebraMap ℝ ℂ) (IsAlgClosed.splits _)
+    fun a ha => ?_)
+  have him := h a (by
+    rw [aeval_def, eval₂_eq_eval_map]
+    exact (mem_roots'.1 ha).2)
+  exact ⟨a.re, Complex.ext (by simp) (by simp [him])⟩
 
 
 /-- **Discrete Hermite--Poulain theorem, necessity** (BKS 2016, Theorem 3; formalized by

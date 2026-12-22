@@ -26,27 +26,11 @@ theorem chainPolynomial_succ_eq_resolution_sum
       X * ∑ j ∈ Finset.range (n + 1),
         C (resolution.lambda n j) *
           subdivisionOperator R (resolution.polynomial n j) := by
-  have hrow :
-      LowerTriangularMatrix.rowPolynomial R (n + 1) - X ^ (n + 1) =
-        ∑ j ∈ Finset.range (n + 1),
-          C (resolution.lambda n j) * resolution.polynomial n j := by
-    rw [resolution.rowPolynomial_eq_pow_add_sum]
-    ring
-  calc
-    chainPolynomial R (n + 1) = subdivisionOperator R (X ^ (n + 1)) := by simp
-    _ = X * subdivisionOperator R
-          (LowerTriangularMatrix.rowPolynomial R (n + 1) - X ^ (n + 1)) :=
-      subdivisionOperator_X_pow_succ_eq resolution.lowerUnitriangular n
-    _ = X * subdivisionOperator R
-          (∑ j ∈ Finset.range (n + 1),
-            C (resolution.lambda n j) * resolution.polynomial n j) := by rw [hrow]
-    _ = X * ∑ j ∈ Finset.range (n + 1),
-          C (resolution.lambda n j) *
-            subdivisionOperator R (resolution.polynomial n j) := by
-      rw [map_sum]
-      apply congrArg (X * ·)
-      apply Finset.sum_congr rfl
-      exact fun j hj => subdivisionOperator_C_mul R _ _
+  have h := subdivisionOperator_X_pow_succ_eq resolution.lowerUnitriangular n
+  rw [resolution.rowPolynomial_eq_pow_add_sum, add_sub_cancel_left, map_sum] at h
+  simp only [subdivisionOperator_C_mul] at h
+  rw [← h]
+  simp
 
 /-- The exact generated-family bridge used in the chain-polynomial induction. -/
 theorem subdivisionOperator_resolution_recurrence

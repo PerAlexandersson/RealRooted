@@ -143,39 +143,26 @@ private lemma existsUnique_validWord (w : Fin n → Fin (n + 1)) :
 private def validWords (n : ℕ) : Finset (Fin n → Fin (n + 1)) :=
   Finset.univ.filter validWord
 
-private lemma card_validWords_mul (n : ℕ) :
+private theorem card_validWords_mul (n : ℕ) :
     (n + 1) * (validWords n).card = (n + 1) ^ n := by
-  have h1 : ∀ w : Fin n → Fin (n + 1),
+  have h1 (w : Fin n → Fin (n + 1)) :
       (∑ c : Fin (n + 1), if validWord (fun i => w i - c) then 1 else 0) = 1 := by
-    intro w
     obtain ⟨r, hr, huniq⟩ := existsUnique_validWord w
-    rw [Finset.sum_eq_single r]
-    · simp [hr]
-    · intro b _ hb
-      have hnot : ¬ validWord (fun i => w i - b) := fun h => hb (huniq b h)
-      simp [hnot]
-    · simp
-  have h2 : ∀ c : Fin (n + 1),
+    rw [Finset.sum_eq_single r (fun b _ hb => by simp [mt (huniq b) hb]) (by simp)]
+    simp [hr]
+  have h2 (c : Fin (n + 1)) :
       (∑ w : Fin n → Fin (n + 1), if validWord (fun i => w i - c) then 1 else 0) =
         (validWords n).card := by
-    intro c
     rw [← Finset.card_filter]
-    apply Finset.card_nbij' (fun w i => w i - c) (fun u i => u i + c)
-    · intro w hw
-      simpa [validWords] using hw
-    · intro u hu
-      simpa [validWords] using hu
-    · intro w _
-      simp
-    · intro u _
-      simp
+    apply Finset.card_nbij' (fun w i => w i - c) (fun u i => u i + c) <;> intro x hx <;>
+      simp_all [validWords]
   calc
     (n + 1) * (validWords n).card =
         ∑ c : Fin (n + 1), ∑ w : Fin n → Fin (n + 1),
           (if validWord (fun i => w i - c) then 1 else 0) := by simp [h2]
-    _ = ∑ w : Fin n → Fin (n + 1), ∑ c : Fin (n + 1),
-          (if validWord (fun i => w i - c) then 1 else 0) := Finset.sum_comm
-    _ = (n + 1) ^ n := by simp [h1]
+    _ = (n + 1) ^ n := by
+      rw [Finset.sum_comm]
+      simp [h1]
 
 private lemma validWord_lt (u : Fin n → Fin (n + 1)) (hu : validWord u) (i : Fin n) :
     (u i).val < n := by

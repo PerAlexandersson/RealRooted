@@ -432,30 +432,21 @@ theorem chebyshev_two_step_natDegree_of_degree_lt {A B : ℝ[X]} {W : ℕ → �
     (hrec : ∀ n, W (n + 2) = A * W (n + 1) + B * W n) (n : ℕ) :
     (W n).natDegree = A.natDegree * n := by
   have hAne : A ≠ 0 := by
-    intro hzero
-    apply hA
-    simp [hzero]
+    rintro rfl
+    simp at hA
   induction n using Nat.twoStepInduction with
   | zero => simp [h0]
   | one => simp [h1]
   | more n hn hn1 =>
-      have hApos : 0 < A.natDegree := Nat.pos_of_ne_zero hA
-      have hW1 : W (n + 1) ≠ 0 := by
-        intro hzero
-        rw [hzero, natDegree_zero] at hn1
-        have hpos : 0 < A.natDegree * (n + 1) := Nat.mul_pos hApos (by lia)
-        lia
-      have hleft : (A * W (n + 1)).natDegree = A.natDegree * (n + 2) := by
-        rw [natDegree_mul hAne hW1, hn1]
-        ring
-      have hright : (B * W n).natDegree < A.natDegree * (n + 2) := by
-        calc
-          (B * W n).natDegree ≤ B.natDegree + (W n).natDegree := natDegree_mul_le
-          _ = B.natDegree + A.natDegree * n := by rw [hn]
-          _ < 2 * A.natDegree + A.natDegree * n := Nat.add_lt_add_right hB _
-          _ = A.natDegree * (n + 2) := by ring
-      have hright' : (B * W n).natDegree < (A * W (n + 1)).natDegree := by rwa [hleft]
-      rw [hrec, natDegree_add_eq_left_of_natDegree_lt hright', hleft]
+    have hW1 : W (n + 1) ≠ 0 := fun h => by simp [h, hA] at hn1
+    have hleft : (A * W (n + 1)).natDegree = A.natDegree * (n + 2) := by
+      rw [natDegree_mul hAne hW1, hn1]
+      ring
+    have hright : (B * W n).natDegree < (A * W (n + 1)).natDegree := by
+      refine natDegree_mul_le.trans_lt ?_
+      rw [hn, hleft]
+      nlinarith
+    rw [hrec, natDegree_add_eq_left_of_natDegree_lt hright, hleft]
 
 /-- Under strict degree dominance, every Chebyshev-data row is nonzero (hence in
 particular the rows are eventually nonzero). This is the nonvanishing input for Sokal,

@@ -195,20 +195,10 @@ theorem card_subset_mutualMinima_eq (S : Finset G.edgeSet)
       if IsMatchingEdgeFinset G S then
         minimaNormalization G * ∏ e ∈ S, minimaEdgeWeight G e else 0 := by
   classical
+  have hd (v : V) : Fintype.card (G.neighborSet v) = minimaDegree G v :=
+    Nat.card_eq_fintype_card.symm
   rw [card_subset_mutualMinima, Nat.cast_prod]
-  have hv : ∀ v : V,
-      ((univ.filter (fun σ : G.neighborSet v ≃ Fin (minimaDegree G v) =>
-        ∀ x ∈ univ.filter (fun x : G.neighborSet v =>
-          (⟨s(v, x.1), G.mem_edgeSet.2 x.2⟩ : G.edgeSet) ∈ S), (σ x).val = 0)).card : ℝ) =
-      if (S.filter (fun e => v ∈ e.1)).card ≤ 1 then
-        ((minimaDegree G v).factorial : ℝ) * (1 / (minimaDegree G v : ℝ)) ^
-          (S.filter (fun e => v ∈ e.1)).card else 0 := by
-    intro v
-    rw [card_equiv_val_zero_on _ (by
-      change Fintype.card (G.neighborSet v) = Nat.card (G.neighborSet v)
-      rw [Nat.card_eq_fintype_card]),
-      card_neighbor_filter_eq]
-  rw [Finset.prod_congr rfl (fun v _ => hv v)]
+  simp_rw [card_equiv_val_zero_on _ (hd _), card_neighbor_filter_eq]
   split_ifs with hM
   · rw [isMatchingEdgeFinset_iff_card_le_one] at hM
     rw [Finset.prod_congr rfl (fun v _ => ite_eq_left_iff.2 fun h => absurd (hM v) h),

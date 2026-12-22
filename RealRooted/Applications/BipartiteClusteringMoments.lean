@@ -98,32 +98,23 @@ theorem centeredFactorialFunctional_X_mul {m s : ℝ} (hs : s ≠ 0)
       -centeredFactorialFunctional m s p.derivative -
         s⁻¹ * centeredFactorialFunctional m s (X * p.derivative) := by
   let A : ℝ[X] := C s⁻¹ * (X - C m)
-  let q := p.comp A
   have hscale : s • A = X - C m := by
     simp only [A, smul_eq_C_mul, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hs, C_1, one_mul]
-  have hmul : X * q = s • ((X * p).comp A) + m • q := by
-    simp only [mul_comp, X_comp, ← smul_mul_assoc, hscale, smul_eq_C_mul, q]
+  have hmul : X * p.comp A = s • ((X * p).comp A) + m • p.comp A := by
+    simp only [mul_comp, X_comp, ← smul_mul_assoc, hscale, smul_eq_C_mul]
     ring
-  have hder : q.derivative = s⁻¹ • p.derivative.comp A := by
-    simp only [q, derivative_comp, A, derivative_mul, derivative_C, zero_mul,
-      derivative_sub, derivative_X, sub_zero, mul_one, zero_add, smul_eq_C_mul]
-  have hdermul : X * q.derivative =
+  have hdermul : X * (p.comp A).derivative =
       (X * p.derivative).comp A + s • p.derivative.comp A := by
-    have hms : m * s⁻¹ = s := by rw [← hm, pow_two, mul_assoc, mul_inv_cancel₀ hs, mul_one]
-    rw [hder]
-    simp only [mul_comp, X_comp, smul_eq_C_mul, A]
-    have he : C m * C s⁻¹ = C s := by rw [← C_mul, hms]
+    have he : C m * C s⁻¹ = C s := by
+      rw [← C_mul, ← hm, pow_two, mul_assoc, mul_inv_cancel₀ hs, mul_one]
+    simp only [derivative_comp, A, derivative_mul, derivative_C, zero_mul, derivative_sub,
+      derivative_X, derivative_C, sub_zero, mul_one, zero_add, mul_comp, X_comp, smul_eq_C_mul]
     linear_combination p.derivative.comp A * he
-  have h := factorialFunctional_X_mul m q
+  have h := factorialFunctional_X_mul m (p.comp A)
   rw [hmul, hdermul, map_add, map_add, map_smul, map_smul, map_smul] at h
-  simp only [smul_eq_mul] at h
-  change s * centeredFactorialFunctional m s (X * p) +
-      m * centeredFactorialFunctional m s p =
-    m * centeredFactorialFunctional m s p -
-      (centeredFactorialFunctional m s (X * p.derivative) +
-        s * centeredFactorialFunctional m s p.derivative) at h
-  apply (mul_left_cancel₀ hs)
+  apply mul_left_cancel₀ hs
   rw [mul_sub, mul_neg, ← mul_assoc, mul_inv_cancel₀ hs, one_mul]
+  simp only [A, centeredFactorialFunctional_apply, smul_eq_mul] at h ⊢
   linarith
 
 /-- The centered moments satisfy a closed two-step recurrence. -/

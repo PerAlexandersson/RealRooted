@@ -27,25 +27,16 @@ theorem card_roots_eq_natDegree_of_exhibited {p : ℝ[X]} {n : ℕ}
     (hroot : ∀ i, i < n → p.IsRoot (-(x i))) :
     Multiset.card p.roots = p.natDegree := by
   classical
-  set S : Finset ℝ := (Finset.range n).image fun i => -(x i) with hS
-  have hinj : Set.InjOn (fun i => -(x i)) (Finset.range n) := by
-    intro i hi j hj hij
-    simp only [Finset.coe_range, Set.mem_Iio] at hi hj
-    simp only [neg_inj] at hij
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact absurd hij (ne_of_lt (hmono i j h hj))
-    · exact absurd hij.symm (ne_of_lt (hmono j i h hi))
-  have hcard : S.card = n := by rw [hS, Finset.card_image_of_injOn hinj, Finset.card_range]
-  have hsub : S ⊆ p.roots.toFinset := by
-    intro y hy
-    rw [hS, Finset.mem_image] at hy
-    obtain ⟨i, hi, rfl⟩ := hy
-    rw [Finset.mem_range] at hi
-    exact Multiset.mem_toFinset.mpr ((mem_roots hp).mpr (hroot i hi))
-  have h1 : n ≤ p.roots.toFinset.card := hcard ▸ Finset.card_le_card hsub
-  have h2 : p.roots.toFinset.card ≤ Multiset.card p.roots := Multiset.toFinset_card_le _
-  have h3 : Multiset.card p.roots ≤ p.natDegree := Polynomial.card_roots' p
+  have hinj : Set.InjOn (fun i => -(x i)) (Finset.range n) := fun i hi j hj hij =>
+    (StrictMonoOn.injOn (s := Set.Iio n) (fun i _ j hj hij => hmono i j hij hj)
+      (by simpa using hi) (by simpa using hj)) (neg_inj.1 hij)
+  have h1 : n ≤ p.roots.toFinset.card := by
+    rw [← Finset.card_range n, ← Finset.card_image_of_injOn hinj]
+    refine Finset.card_le_card fun y hy => ?_
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
+    exact Multiset.mem_toFinset.mpr ((mem_roots hp).mpr (hroot i (Finset.mem_range.1 hi)))
+  have h2 := Multiset.toFinset_card_le p.roots
+  have h3 := Polynomial.card_roots' p
   lia
 
 /-- The sorted negative-root magnitudes agree with an explicitly exhibited

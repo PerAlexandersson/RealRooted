@@ -119,25 +119,7 @@ theorem castSucc_mem_peakValues_insertMaximum_iff {n : ℕ}
         slot ≠ (π.symm v).castSucc ∧ slot ≠ (π.symm v).succ := by
   rw [mem_peakValues_iff, insertMaximum_symm_apply_castSucc,
     succAbove_mem_peakSet_insertMaximum_iff, ← mem_peakValues_iff]
-  constructor
-  · rintro ⟨hv, hbefore, hafter⟩
-    refine ⟨hv, ?_, ?_⟩
-    · intro heq
-      apply hbefore
-      simpa using congrArg Fin.val heq
-    · intro heq
-      apply hafter
-      simpa using congrArg Fin.val heq
-  · rintro ⟨hv, hbefore, hafter⟩
-    refine ⟨hv, ?_, ?_⟩
-    · intro heq
-      apply hbefore
-      apply Fin.ext
-      simpa using heq
-    · intro heq
-      apply hafter
-      apply Fin.ext
-      simpa using heq
+  simp only [Ne, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
 
 theorem insertMaximum_apply_eq_last_iff {n : ℕ}
     (slot j : Fin (n + 1)) (π : Equiv.Perm (Fin n)) :

@@ -78,30 +78,21 @@ theorem centeredEulerStep_degree_leadingCoeff
   let A : ℝ[X] := C 1 * f + (C 0 + C α * X) * f.derivative
   have htop : (1 + α * (f.natDegree : ℝ)) * f.leadingCoeff ≠ 0 :=
     mul_ne_zero hfactor.ne' (leadingCoeff_ne_zero.mpr hf)
-  have hA := natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
-    f 1 0 α (by simpa using htop)
-  have hA0 : A ≠ 0 := by
-    intro hzero
-    have h := congrArg leadingCoeff hzero
-    rw [show A.leadingCoeff = (1 + α * (f.natDegree : ℝ)) * f.leadingCoeff by
-      simpa [A] using hA.2] at h
-    simpa using htop h
-  have hAdeg : A.natDegree = f.natDegree := by simpa [A] using hA.1
+  obtain ⟨hAdeg, hAlc⟩ : A.natDegree = f.natDegree ∧
+      A.leadingCoeff = (1 + α * (f.natDegree : ℝ)) * f.leadingCoeff :=
+    natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative f 1 0 α (by simpa using htop)
+  have hA0 : A ≠ 0 := leadingCoeff_ne_zero.mp (hAlc ▸ htop)
+  have hsmall : (C α * f.derivative).natDegree < (X * A).natDegree := by
+    rw [natDegree_X_mul hA0, hAdeg]
+    have := natDegree_derivative_le f
+    exact (natDegree_C_mul_le _ _).trans_lt (by lia)
   have hrewrite : centeredEulerStep α f = X * A - C α * f.derivative := by
     simp [centeredEulerStep, A]
     ring
-  have hsmall : (C α * f.derivative).natDegree < (X * A).natDegree := by
-    have hder : (C α * f.derivative).natDegree ≤ f.natDegree - 1 := by
-      exact (natDegree_C_mul_le _ _).trans_eq f.natDegree_derivative
-    have hlt : (C α * f.derivative).natDegree < f.natDegree + 1 := by lia
-    have hXA : (X * A).natDegree = f.natDegree + 1 := by simpa [hAdeg] using natDegree_X_mul hA0
-    rwa [hXA]
-  rw [hrewrite, natDegree_sub_eq_left_of_natDegree_lt hsmall,
-    natDegree_X_mul hA0, hAdeg]
-  constructor
-  · rfl
-  · rw [leadingCoeff_sub_of_degree_lt (degree_lt_degree hsmall)]
-    simpa [A] using hA.2
+  rw [hrewrite, natDegree_sub_eq_left_of_natDegree_lt hsmall, natDegree_X_mul hA0, hAdeg,
+    leadingCoeff_sub_of_degree_lt (degree_lt_degree hsmall), leadingCoeff_mul, leadingCoeff_X,
+    one_mul, hAlc]
+  exact ⟨rfl, rfl⟩
 
 /-- A positive centered Euler step raises the degree and preserves the leading sign. -/
 theorem centeredEulerStep_hasPosLeadingCoeff

@@ -52,30 +52,18 @@ theorem card_strictMono (n M : ℕ) :
   have hM : M.choose n = (powersetCard n (univ : Finset (Fin M))).card := by
     rw [card_powersetCard, card_univ, Fintype.card_fin]
   rw [hM]
-  refine Finset.card_bij (fun g _ => univ.image g) ?_ ?_ ?_
-  · intro g hg
-    simp only [mem_filter, mem_univ, true_and] at hg
+  refine Finset.card_bij (fun g _ => univ.image g) (fun g hg => ?_)
+    (fun g1 h1 g2 h2 heq => ?_) fun s hs => ?_
+  · simp only [mem_filter, mem_univ, true_and] at hg
     simp [mem_powersetCard, card_image_of_injective _ hg.injective]
-  · intro g1 h1 g2 h2 heq
-    simp only [mem_filter, mem_univ, true_and] at h1 h2
+  · simp only [mem_filter, mem_univ, true_and] at h1 h2
     have hc : (univ.image g1).card = n := by simp [card_image_of_injective _ h1.injective]
-    have e1 := Finset.orderEmbOfFin_unique hc (f := g1) (by simp) h1
-    have e2 := Finset.orderEmbOfFin_unique hc (f := g2) (by intro x; rw [heq]; simp) h2
-    rw [e1, e2]
-  · intro s hs
-    rw [mem_powersetCard] at hs
-    refine ⟨fun i => s.orderEmbOfFin hs.2 i, ?_, ?_⟩
-    · simp only [mem_filter, mem_univ, true_and]
-      exact (s.orderEmbOfFin hs.2).strictMono
-    · ext x
-      simp only [mem_image, mem_univ, true_and]
-      constructor
-      · rintro ⟨i, rfl⟩; exact s.orderEmbOfFin_mem hs.2 i
-      · intro hx
-        have := Finset.range_orderEmbOfFin s hs.2
-        have hx' : x ∈ Set.range (s.orderEmbOfFin hs.2) := by rw [this]; exact hx
-        obtain ⟨i, hi⟩ := hx'
-        exact ⟨i, hi⟩
+    exact (Finset.orderEmbOfFin_unique hc (f := g1) (by simp) h1).trans
+      (Finset.orderEmbOfFin_unique hc (f := g2)
+        (fun x => heq ▸ mem_image_of_mem g2 (mem_univ x)) h2).symm
+  · rw [mem_powersetCard] at hs
+    exact ⟨_, by simpa using (s.orderEmbOfFin hs.2).strictMono,
+      s.image_orderEmbOfFin_univ hs.2⟩
 
 /-- Number of elements of `S` strictly before `i`. -/
 def ecount {n : ℕ} (S : Finset (Fin n)) (i : Fin n) : ℕ := (S.filter (fun j => j < i)).card
