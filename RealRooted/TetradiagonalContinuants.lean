@@ -133,26 +133,19 @@ private theorem canonicalSecondFactor_continuant {ell m : ℕ → ℝ}
     ∃ r k, r + k = n ∧ 0 < lowerContinuant ell m r k ∧
       canonicalSecondFactor ell m n * lowerContinuant ell m r k =
         lowerContinuant ell m r (k + 1) := by
+  have _ := hm
   induction n with
   | zero => exact ⟨0, 0, rfl, zero_lt_one, by simp⟩
   | succ n ih =>
       obtain ⟨r, k, hrk, hpos, heq⟩ := ih (by lia)
-      have hb : 0 ≤ canonicalSecondFactor ell m n := by nlinarith [hK r (k + 1) (by lia)]
       by_cases hz : canonicalSecondFactor ell m n = 0
-      · have hcur : lowerContinuant ell m r (k + 1) = 0 := by
-          rw [hz, zero_mul] at heq
-          exact heq.symm
-        have hmzero : m (n + 1) = 0 := by
-          have hnext := hK r (k + 2) (by lia)
-          rw [lowerContinuant_add_two, hcur, mul_zero, zero_sub, hrk] at hnext
-          nlinarith [hm (n + 1) (by lia)]
-        refine ⟨n + 1, 0, by lia, zero_lt_one, ?_⟩
+      · refine ⟨n + 1, 0, by lia, zero_lt_one, ?_⟩
         simp only [canonicalSecondFactor_succ, hz, ↓reduceIte, lowerContinuant_zero,
           mul_one, Nat.zero_add, lowerContinuant_one]
-      · have hbpos : 0 < canonicalSecondFactor ell m n := lt_of_le_of_ne hb (Ne.symm hz)
-        have hcurpos : 0 < lowerContinuant ell m r (k + 1) := by
+      · have hcurpos : 0 < lowerContinuant ell m r (k + 1) := by
+          refine lt_of_le_of_ne (hK r (k + 1) (by lia)) ?_
           rw [← heq]
-          exact mul_pos hbpos hpos
+          exact (mul_ne_zero hz hpos.ne').symm
         refine ⟨r, k + 1, by lia, hcurpos, ?_⟩
         rw [canonicalSecondFactor_succ, ite_eq_right hz, lowerContinuant_add_two, hrk, ← heq]
         field_simp [hz]

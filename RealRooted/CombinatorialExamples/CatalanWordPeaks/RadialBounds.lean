@@ -165,27 +165,21 @@ theorem broad_covariance_numeric {n : ℕ} (hn : 150 ≤ n) :
   have hnR : (150 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hx : 0 < (n : ℝ) := by linarith
   let y : ℝ := (n : ℝ)⁻¹
-  have hy : 0 ≤ y := by dsimp [y]; positivity
+  have hy : 0 ≤ y := inv_nonneg.2 hx.le
   have hy' : y ≤ 1 / 150 := by simpa only [y, one_div] using (inv_le_inv₀ hx (by norm_num)).mpr hnR
-  let T1 := (n : ℝ) ^ 2 * tiltedMoment n 1
-  let T2 := (n : ℝ) ^ 3 * tiltedMoment n 2
   obtain ⟨b1, b2, _⟩ := scaled_tilted_bounds hn
+  have hq : 0 < tiltAverage n := lt_of_lt_of_le (by norm_num) (tiltAverage_ge hn)
   have hEq : (n : ℝ) * (((n : ℝ) / 2 + 11) * tiltedMoment n 1 +
       ((n : ℝ) / 2 + 1) * tiltedMoment n 2 + 1 / (20 * (n : ℝ))) =
-    (1 / 2 + 11 * y) * T1 + ((1 / 2 + y) * y) * T2 + 1 / 20 := by
-    dsimp [y, T1, T2]
+    (1 / 2 + 11 * y) * ((n : ℝ) ^ 2 * tiltedMoment n 1) +
+      ((1 / 2 + y) * y) * ((n : ℝ) ^ 3 * tiltedMoment n 2) + 1 / 20 := by
+    dsimp [y]
     field_simp [hx.ne']
-  have hq : 0 < tiltAverage n := lt_of_lt_of_le (by norm_num) (tiltAverage_ge hn)
   have hA := mul_le_mul_of_nonneg_left b1 (show 0 ≤ 1 / 2 + 11 * y by positivity)
   have hB := mul_le_mul_of_nonneg_left b2 (show 0 ≤ (1 / 2 + y) * y by positivity)
-  have hyy : y ^ 2 ≤ (1 / 150 : ℝ) ^ 2 := pow_le_pow_left₀ hy hy' 2
   norm_num [upperMoment, Finset.prod_range_succ] at hA hB
-  have hbound : (1 / 2 + 11 * y) * T1 + ((1 / 2 + y) * y) * T2 + 1 / 20 <
-      4 * tiltAverage n := by
-    dsimp only [T1, T2]
-    nlinarith only [hA, hB, hy', hyy, tiltAverage_ge hn]
-  apply (div_lt_div_iff₀ hq hx).mpr
-  nlinarith only [hEq, hbound]
+  rw [div_lt_div_iff₀ hq hx]
+  nlinarith [hEq, hA, hB, hy', pow_le_pow_left₀ hy hy' 2, tiltAverage_ge hn]
 
 /-- The cubic loss in the real-part estimate (10) is below three twentieths. -/
 theorem small_real_part_numeric {n : ℕ} (hn : 150 ≤ n) :

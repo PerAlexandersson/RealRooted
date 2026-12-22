@@ -337,27 +337,16 @@ theorem card_positive_eigenvalues_le_one {H : Matrix (Fin n) (Fin n) ℝ} (hH : 
   push Not at hcard
   obtain ⟨k, hk, l, hl, hkl⟩ := Finset.one_lt_card.mp hcard
   rw [Finset.mem_filter] at hk hl
-  have hon := orthonormal_iff_ite.mp hH.eigenvectorBasis.orthonormal
-  have hxx : (hH.eigenvectorBasis k).ofLp ⬝ᵥ (hH.eigenvectorBasis k).ofLp = 1 := by
-    have h1 := hon k k
-    simp only [PiLp.inner_apply, ↓reduceIte] at h1
-    simpa [dotProduct, ← sq, mul_comm] using h1
-  have hxy : (hH.eigenvectorBasis k).ofLp ⬝ᵥ (hH.eigenvectorBasis l).ofLp = 0 := by
-    have h1 := hon k l
-    simp only [PiLp.inner_apply, hkl, ↓reduceIte] at h1
+  have hdot : ∀ a b, (hH.eigenvectorBasis a).ofLp ⬝ᵥ (hH.eigenvectorBasis b).ofLp =
+      if a = b then 1 else 0 := fun a b => by
+    have h1 := orthonormal_iff_ite.mp hH.eigenvectorBasis.orthonormal a b
+    simp only [PiLp.inner_apply] at h1
     simpa [dotProduct, mul_comm] using h1
-  have hyy : (hH.eigenvectorBasis l).ofLp ⬝ᵥ (hH.eigenvectorBasis l).ofLp = 1 := by
-    have h1 := hon l l
-    simp only [PiLp.inner_apply, ↓reduceIte] at h1
-    simpa [dotProduct, ← sq, mul_comm] using h1
-  have hmk := hH.mulVec_eigenvectorBasis k
-  have hml := hH.mulVec_eigenvectorBasis l
   have hq := h (hH.eigenvectorBasis k).ofLp (hH.eigenvectorBasis l).ofLp
-  rw [hmk, hml] at hq
-  simp only [dotProduct_smul, smul_eq_mul, hxx, hxy, hyy] at hq
-  have hkl' := mul_pos hk.2 hl.2
-  rw [mul_one, mul_one, mul_zero] at hq
-  nlinarith [hq hk.2]
+  rw [hH.mulVec_eigenvectorBasis k, hH.mulVec_eigenvectorBasis l] at hq
+  simp only [dotProduct_smul, smul_eq_mul, hdot, hkl, ↓reduceIte, mul_one,
+    mul_zero] at hq
+  nlinarith [hq hk.2, mul_pos hk.2 hl.2]
 
 /-! ### Examples -/
 

@@ -26,7 +26,7 @@ noncomputable section
 
 namespace RealRooted
 
-private lemma brandenEPreimage_twoPascal_recurrence (n : ℕ) :
+private theorem brandenEPreimage_twoPascal_recurrence (n : ℕ) :
     C ((n + 2 : ℕ) : ℝ) *
         brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ (n + 2)) =
       (C 2 * X + 1) *
@@ -34,21 +34,7 @@ private lemma brandenEPreimage_twoPascal_recurrence (n : ℕ) :
         C ((n + 1 : ℕ) : ℝ) *
           brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ n) := by
   apply brandenE_injective (R := ℝ)
-  rw [show C ((n + 2 : ℕ) : ℝ) *
-        brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ (n + 2)) =
-      ((n + 2 : ℕ) : ℝ) •
-        brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ (n + 2)) by
-      rw [Polynomial.smul_eq_C_mul],
-    brandenE_smul, brandenE_preimage]
-  rw [show (C 2 * X + 1) * brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ (n + 1)) =
-      (2 : ℝ) • (X * brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ (n + 1))) +
-        brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ (n + 1)) by
-    rw [Polynomial.smul_eq_C_mul]
-    ring,
-    show C ((n + 1 : ℕ) : ℝ) * brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ n) =
-      ((n + 1 : ℕ) : ℝ) • brandenEPreimage (R := ℝ) ((1 + C 2 * X) ^ n) by
-    rw [Polynomial.smul_eq_C_mul]]
-  simp only [brandenE_add, brandenE_smul, brandenE_X_mul,
+  simp only [add_mul, mul_assoc, one_mul, brandenE_add, brandenE_C_mul, brandenE_X_mul,
     brandenE_preimage]
   simp only [Polynomial.derivative_pow, derivative_add, derivative_one,
     derivative_mul, derivative_C, derivative_X, zero_add, zero_mul,

@@ -577,32 +577,17 @@ theorem card_filter_roots_signedReciprocal
     ((signedReciprocal d F).roots.filter P).card =
       (F.roots.filter (fun x ↦ P (-x)⁻¹)).card := by
   let g := F.comp (-X)
-  have hgsplit : g.Splits := hFsplit.comp_neg_X
   have hg0 : g.coeff 0 ≠ 0 := by simpa [g, Polynomial.coeff_zero_eq_eval_zero] using hF0
-  have hgdeg : g.natDegree ≤ d := by
-    dsimp [g]
-    rw [Polynomial.natDegree_comp]
-    simpa using hFdeg
-  have hrev0 : g.reverse ≠ 0 :=
-    DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hg0
-  have hpad :
-      Multiset.filter P
-        ((d - g.natDegree) • ({0} : Multiset ℝ)) = 0 := by
-    rw [Multiset.filter_eq_nil]
-    intro x hx
-    rw [Multiset.mem_nsmul, Multiset.mem_singleton] at hx
-    rcases hx with ⟨_, rfl⟩
-    exact hP0
-  rw [signedReciprocal,
-    Polynomial.reflect_eq_X_pow_mul_reverse g hgdeg,
-    Polynomial.roots_mul
-      (mul_ne_zero (pow_ne_zero _ Polynomial.X_ne_zero) hrev0),
-    Polynomial.roots_pow, Polynomial.roots_X, Multiset.filter_add,
-    Multiset.card_add, hpad, Multiset.card_zero, zero_add,
-    DegreeDropReversal.card_filter_reverse_roots hgsplit hg0]
-  dsimp [g]
-  rw [Polynomial.roots_comp_neg_X, Multiset.filter_map, Multiset.card_map]
-  rfl
+  have hgdeg : g.natDegree ≤ d := by simpa [g, Polynomial.natDegree_comp] using hFdeg
+  have hpad : Multiset.filter P ((d - g.natDegree) • ({0} : Multiset ℝ)) = 0 := by
+    simp [Multiset.filter_nsmul, Multiset.filter_singleton, hP0]
+  rw [signedReciprocal, Polynomial.reflect_eq_X_pow_mul_reverse g hgdeg,
+    Polynomial.roots_mul (mul_ne_zero (pow_ne_zero _ Polynomial.X_ne_zero)
+      (DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hg0)),
+    Polynomial.roots_pow, Polynomial.roots_X, Multiset.filter_add, Multiset.card_add, hpad,
+    Multiset.card_zero, zero_add,
+    DegreeDropReversal.card_filter_reverse_roots hFsplit.comp_neg_X hg0]
+  simp [Polynomial.roots_comp_neg_X, Multiset.filter_map]
 
 /-- A PF polynomial with nonzero constant coefficient has only strictly
 negative roots. -/

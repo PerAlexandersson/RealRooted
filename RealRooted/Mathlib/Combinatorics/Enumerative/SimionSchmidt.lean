@@ -359,36 +359,24 @@ private lemma perms_congr {P : List ℕ → Prop} {L L' : List ℕ} (h : L ~ L')
   simp only [mem_perms]
   exact ⟨fun ⟨a, b⟩ => ⟨a.trans h, b⟩, fun ⟨a, b⟩ => ⟨a.trans h.symm, b⟩⟩
 
-private lemma card_perm_filter {n : ℕ} (P : List ℕ → Prop)
+private theorem card_perm_filter {n : ℕ} (P : List ℕ → Prop)
     (Q : Equiv.Perm (Fin n) → Prop) [DecidablePred Q] (hPQ : ∀ σ, Q σ ↔ P (toL σ)) :
     (univ.filter Q).card = (perms P (List.range n)).card := by
   apply Finset.card_bij (fun σ _ => toL σ)
-  · intro σ hσ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hσ
-    exact mem_perms.mpr ⟨toL_perm σ, (hPQ σ).1 hσ⟩
-  · intro σ _ τ _ h
-    have h' := List.ofFn_injective h
-    ext i
-    exact congrArg (fun g => g i) h'
+  · exact fun σ hσ => mem_perms.mpr ⟨toL_perm σ, (hPQ σ).1 (by simpa using hσ)⟩
+  · exact fun σ _ τ _ h => Equiv.ext fun i => Fin.ext (congrFun (List.ofFn_injective h) i)
   · intro l hl
     obtain ⟨hp, hP⟩ := mem_perms.mp hl
     have hlen : l.length = n := by simpa using hp.length_eq
-    have hlt : ∀ x ∈ l, x < n := fun x hx => List.mem_range.mp (hp.subset hx)
     have hnd : l.Nodup := hp.nodup_iff.mpr List.nodup_range
-    let g : Fin n → Fin n := fun i => ⟨l[i.1]'(by lia), hlt _ (List.getElem_mem _)⟩
-    have hg : Function.Injective g := by
-      intro i j h
-      simp only [g, Fin.mk.injEq] at h
-      exact Fin.ext ((hnd.getElem_inj_iff).mp h)
+    let g : Fin n → Fin n := fun i =>
+      ⟨l[i.1]'(by lia), by simpa using hp.subset (List.getElem_mem _)⟩
+    have hg : Function.Injective g := fun i j h =>
+      Fin.ext (hnd.getElem_inj_iff.mp (congrArg Fin.val h))
     let σ := Equiv.ofBijective g (Finite.injective_iff_bijective.mp hg)
-    have hσ : toL σ = l := by
-      apply List.ext_getElem
-      · simp [toL, hlen]
-      · intro i h1 h2
-        simp [toL, σ, g]
-    refine ⟨σ, ?_, hσ⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [hPQ, hσ]; exact hP
+    have hσ : toL σ = l :=
+      List.ext_getElem (by simp [toL, hlen]) fun i h1 h2 => by simp [toL, σ, g]
+    exact ⟨σ, by simpa [hPQ, hσ] using hP, hσ⟩
 
 /-! #### 132-avoiders: decomposition at the largest value -/
 

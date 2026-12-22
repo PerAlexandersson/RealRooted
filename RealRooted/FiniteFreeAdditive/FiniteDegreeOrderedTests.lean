@@ -165,22 +165,16 @@ private theorem capPencil_eq_zero_pair_or_stable
     (finiteDifferentialTest N h = 0 ∧ finiteDifferentialTest N k = 0) ∨
       MvUpperHalfPlaneStable
         (bivariatePencil (finiteDifferentialTest N k) (finiteDifferentialTest N h)) := by
+  by_cases hz : finiteDifferentialTest N h = 0 ∧ finiteDifferentialTest N k = 0
+  · exact Or.inl hz
+  right
+  rw [mvUpperHalfPlaneStable_bivariatePencil_iff]
   rcases horder with hh0 | hk0 | hstrict
-  · by_cases hkzero : finiteDifferentialTest N k = 0
-    · exact Or.inl ⟨hh0, hkzero⟩
-    · right
-      apply mvUpperHalfPlaneStable_bivariatePencil_iff.mpr
-      simpa [hh0] using
-        isUpperHalfPlaneStablePencil_zero_right hkzero hk.splits
-  · by_cases hhzero : finiteDifferentialTest N h = 0
-    · exact Or.inl ⟨hhzero, hk0⟩
-    · right
-      apply mvUpperHalfPlaneStable_bivariatePencil_iff.mpr
-      simpa [hk0] using
-        isUpperHalfPlaneStablePencil_zero_left hhzero hh.splits
-  · right
-    apply mvUpperHalfPlaneStable_bivariatePencil_iff.mpr
-    exact isUpperHalfPlaneStablePencil_of_strictInterl
+  · simpa [hh0] using
+      isUpperHalfPlaneStablePencil_zero_right (fun h0 => hz ⟨hh0, h0⟩) hk.splits
+  · simpa [hk0] using
+      isUpperHalfPlaneStablePencil_zero_left (fun h0 => hz ⟨h0, hk0⟩) hh.splits
+  · exact isUpperHalfPlaneStablePencil_of_strictInterl
       (hk.hasNonnegCoeffs.pos_leadingCoeff hstrict.2.1.1)
       (hh.hasNonnegCoeffs.pos_leadingCoeff hstrict.1.1) hstrict
 

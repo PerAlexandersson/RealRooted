@@ -23,27 +23,14 @@ theorem card_add_le {K : Type*} [Field K] [LinearOrder K] {p : K[X]} (hp : p ≠
     (hdisj : ∀ x ∈ S, ¬ (-s < x)) :
     Multiset.card (rootsAbove p s) + S.card ≤ p.natDegree := by
   classical
+  have hd : Disjoint (rootsAbove p s) S.val := by
+    simp only [Multiset.disjoint_left, rootsAbove, Multiset.mem_filter, Finset.mem_val]
+    exact fun hx hxS => hdisj _ hxS hx.2
   have hle : rootsAbove p s + S.val ≤ p.roots := by
-    refine Multiset.le_iff_count.mpr (fun x => ?_)
-    rw [Multiset.count_add, rootsAbove, Multiset.count_filter]
-    by_cases hx : -s < x
-    · rw [ite_eq_left hx]
-      have hxS : x ∉ S.val := by exact fun hmem => hdisj x (by simpa using hmem) hx
-      rw [Multiset.count_eq_zero_of_notMem hxS]
-      lia
-    · rw [ite_eq_right hx]
-      by_cases hxS : x ∈ S
-      · have h₁ : Multiset.count x S.val = 1 :=
-          Multiset.count_eq_one_of_mem S.nodup (by simpa using hxS)
-        have h₂ : 1 ≤ Multiset.count x p.roots :=
-          Multiset.count_pos.mpr ((mem_roots hp).mpr (hS x hxS))
-        lia
-      · have h₁ : Multiset.count x S.val = 0 :=
-          Multiset.count_eq_zero_of_notMem (by simpa using hxS)
-        lia
-  have hcard_le := Multiset.card_le_card hle
-  rw [Multiset.card_add, hcard] at hcard_le
-  simpa using hcard_le
+    rw [Multiset.add_eq_union_iff_disjoint.2 hd]
+    exact Multiset.union_le (Multiset.filter_le _ _)
+      ((Multiset.le_iff_subset S.nodup).2 fun x hx => (mem_roots hp).2 (hS x hx))
+  simpa [hcard] using Multiset.card_le_card hle
 
 /-- A parity chain and a final cardinality bound determine every preceding count. -/
 theorem count_eq_index {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]

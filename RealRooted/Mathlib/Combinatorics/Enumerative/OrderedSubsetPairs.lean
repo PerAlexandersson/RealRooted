@@ -140,31 +140,11 @@ private theorem card_filter_lt_le_of_forall_not_prefix {i : ℕ} {A B : Finset �
 
 private theorem card_filter_le_le_card_filter_lt_add_one (i : ℕ) (A : Finset ℕ) :
     (A.filter fun x => x ≤ i).card ≤ (A.filter fun x => x < i).card + 1 := by
-  have hdecomp : A.filter (fun x => x ≤ i) =
-      (A.filter fun x => x < i) ∪ (A.filter fun x => x = i) := by
-    ext x
-    constructor
-    · intro hx
-      rw [mem_filter] at hx
-      rw [mem_union, mem_filter, mem_filter]
-      rcases lt_or_eq_of_le hx.2 with hlt | heq
-      · exact Or.inl ⟨hx.1, hlt⟩
-      · exact Or.inr ⟨hx.1, heq⟩
-    · intro hx
-      rw [mem_union, mem_filter, mem_filter] at hx
-      rw [mem_filter]
-      rcases hx with ⟨hxA, hlt⟩ | ⟨hxA, rfl⟩
-      · exact ⟨hxA, le_of_lt hlt⟩
-      · exact ⟨hxA, le_rfl⟩
-  calc
-    (A.filter fun x => x ≤ i).card
-        = ((A.filter fun x => x < i) ∪ (A.filter fun x => x = i)).card := by rw [hdecomp]
-    _ ≤ (A.filter fun x => x < i).card + (A.filter fun x => x = i).card :=
-        card_union_le _ _
-    _ ≤ (A.filter fun x => x < i).card + 1 := by
-      gcongr
-      rw [filter_eq']
-      split <;> simp
+  refine (card_le_card (t := insert i (A.filter fun x => x < i)) fun x hx => ?_).trans
+    (card_insert_le _ _)
+  rw [mem_filter] at hx
+  rw [mem_insert, mem_filter]
+  exact hx.2.eq_or_lt.imp id fun h => ⟨hx.1, h⟩
 
 /-- At the first prefix-violation threshold, the excess is exactly one. -/
 theorem firstPrefixViolation_prefix_succ {A B : Finset ℕ} (h : ¬ prefixDominates A B) :
@@ -524,29 +504,19 @@ theorem card_badPrefixSubsetPairs (n k : ℕ) (hk : 0 < k) :
     (fun AB hAB => badToReflected AB hAB)
     (fun AB hAB => reflectedToBad hk AB hAB)
     ?_ ?_ ?_ ?_
-  · intro AB hAB
-    rcases AB with ⟨A, B⟩
-    rcases mem_badPrefixSubsetPairs.mp hAB with ⟨hA, hAcard, hB, hBcard, hbad⟩
+  · rintro ⟨A, B⟩ hAB
+    obtain ⟨hA, hAcard, hB, hBcard, hbad⟩ := mem_badPrefixSubsetPairs.mp hAB
     exact tailExchangeAt_firstPrefixViolation_mem_reflectedPrefixSubsetPairs hA hAcard hB
       hBcard hbad
-  · intro AB hAB
-    rcases AB with ⟨A, B⟩
-    rcases mem_reflectedPrefixSubsetPairs.mp hAB with ⟨hA, hAcard, hB, hBcard⟩
-    have hbad : ¬ prefixDominates A B := by
-      apply not_prefixDominates_of_card_lt_of_subset_range hA hB
-      rw [hAcard, hBcard]
-      lia
-    exact tailExchangeAt_firstPrefixViolation_mem_badPrefixSubsetPairs hk hA hAcard hB
-      hBcard hbad
-  · intro AB hAB
-    rcases AB with ⟨A, B⟩
-    simp [badToReflected, reflectedToBad,
-      firstPrefixViolation_tailExchangeAt_firstPrefixViolation,
+  · rintro ⟨A, B⟩ hAB
+    obtain ⟨hA, hAcard, hB, hBcard⟩ := mem_reflectedPrefixSubsetPairs.mp hAB
+    exact tailExchangeAt_firstPrefixViolation_mem_badPrefixSubsetPairs hk hA hAcard hB hBcard
+      (not_prefixDominates_of_card_lt_of_subset_range hA hB (by lia))
+  · rintro ⟨A, B⟩ -
+    simp [badToReflected, reflectedToBad, firstPrefixViolation_tailExchangeAt_firstPrefixViolation,
       tailExchangeAt_tailExchangeAt]
-  · intro AB hAB
-    rcases AB with ⟨A, B⟩
-    simp [badToReflected, reflectedToBad,
-      firstPrefixViolation_tailExchangeAt_firstPrefixViolation,
+  · rintro ⟨A, B⟩ -
+    simp [badToReflected, reflectedToBad, firstPrefixViolation_tailExchangeAt_firstPrefixViolation,
       tailExchangeAt_tailExchangeAt]
 
 /-- Ordered and bad prefix-dominance pairs partition the full product of two

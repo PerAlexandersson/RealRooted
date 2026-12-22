@@ -244,21 +244,12 @@ theorem card_filter_lt_add_sum_card_filter_Ioo_zip_tail_add_card_filter_gt_getLa
     s.card := by
   induction xs generalizing a with
   | nil =>
-      have ha_not : a ∉ s := hnode a (by simp)
-      simpa using! card_filter_lt_add_card_filter_gt_eq_card_of_not_mem s ha_not
+      simpa using! card_filter_lt_add_card_filter_gt_eq_card_of_not_mem s (hnode a (by simp))
   | cons b t ih =>
-      have hab_lt : a < b := List.IsChain.rel hchain
-      have htail : (b :: t).IsChain (· < ·) := List.IsChain.of_cons hchain
-      have ha_not : a ∉ s := hnode a (by simp)
-      have hnode_tail : ∀ x ∈ b :: t, x ∉ s :=
-        fun x hx => hnode x (by simp [hx])
-      have hlower :
-          (s.filter (· < a)).card +
-              (s.filter (fun r => a < r ∧ r < b)).card =
-            (s.filter (· < b)).card :=
-        card_filter_lt_add_card_filter_Ioo_eq_card_filter_lt_of_not_mem
-          s (le_of_lt hab_lt) ha_not
-      have hih := ih (a := b) htail hnode_tail
+      obtain ⟨hab, htail⟩ := List.isChain_cons_cons.mp hchain
+      have hlower := card_filter_lt_add_card_filter_Ioo_eq_card_filter_lt_of_not_mem s hab.le
+        (hnode a (by simp))
+      have hih := ih htail fun x hx => hnode x (by simp [hx])
       simp only [List.zip_cons_cons, List.map_cons, List.sum_cons]
       rw [← Nat.add_assoc, hlower]
       simpa [List.getLast_cons, Nat.add_assoc] using hih

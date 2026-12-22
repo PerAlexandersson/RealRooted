@@ -104,20 +104,13 @@ private theorem card_filter_gt_add_C_mul_eventually_eq
     exists_root_lt_of_succDegree_add_right_small hf_pos hg_pos hdeg B
   obtain ⟨δmatch, hδmatch_pos, hδmatch⟩ :=
     matching_hypothesis_of_eventual_local_lower_counts hlocal ε hε_pos
-  refine ⟨min δesc δmatch, lt_min hδesc_pos hδmatch_pos, ?_⟩
-  intro μ hμ hμδ
-  obtain ⟨hp_split, u, hu, hRel⟩ :=
-    hδmatch μ hμ (lt_of_lt_of_le hμδ (min_le_right _ _))
-  obtain ⟨a, ha_mem, ha_lt⟩ :=
-    hδesc μ hμ (lt_of_lt_of_le hμδ (min_le_left _ _)) hp_split
-  have hlt : f.natDegree < g.natDegree := by simp [hdeg]
-  have hnat : (f + C μ * g).natDegree = g.natDegree :=
-    Polynomial.natDegree_add_C_mul_of_natDegree_lt (ne_of_gt hμ) hlt
-  have hcard : (f + C μ * g).roots.card = f.roots.card + 1 := by
-    rw [hp_split.natDegree_eq_card_roots.symm, hnat, hdeg,
-      hf_split.natDegree_eq_card_roots.symm]
-  exact Multiset.card_filter_gt_eq_of_rel_with_escaped_extra hsep_x hB hsep_B
-    hRel hu ha_mem ha_lt hBx hcard
+  refine ⟨min δesc δmatch, lt_min hδesc_pos hδmatch_pos, fun μ hμ hμδ => ?_⟩
+  obtain ⟨hp_split, u, hu, hRel⟩ := hδmatch μ hμ (hμδ.trans_le (min_le_right _ _))
+  obtain ⟨a, ha_mem, ha_lt⟩ := hδesc μ hμ (hμδ.trans_le (min_le_left _ _)) hp_split
+  exact Multiset.card_filter_gt_eq_of_rel_with_escaped_extra hsep_x hB hsep_B hRel hu ha_mem
+    ha_lt hBx (by rw [← hp_split.natDegree_eq_card_roots,
+      Polynomial.natDegree_add_C_mul_of_natDegree_lt hμ.ne' (by simp [hdeg]), hdeg,
+      hf_split.natDegree_eq_card_roots])
 
 /--
 Endpoint upper root-count equality from local lower counts on the small-positive

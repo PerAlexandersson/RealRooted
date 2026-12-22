@@ -146,7 +146,7 @@ private lemma affineFactorProduct_natDegree :
         natDegree_X_add_C, affineFactorProduct_natDegree]
       simp [Nat.add_comm]
 
-private lemma brandenE_affineFactorProduct_reflect :
+private theorem brandenE_affineFactorProduct_reflect :
     ∀ rs : List ℝ,
       brandenE (affineFactorProduct (rs.map (1 - ·))) =
         C ((-1 : ℝ) ^ rs.length) *
@@ -160,18 +160,9 @@ private lemma brandenE_affineFactorProduct_reflect :
       simp only [List.map_cons, affineFactorProduct, List.length_cons]
       rw [brandenE_mul_X_add_C, brandenE_mul_X_add_C,
         brandenE_affineFactorProduct_reflect rs]
-      change brandenEulerStep (1 - r)
-          (C ((-1 : ℝ) ^ rs.length) *
-            (brandenE (affineFactorProduct rs)).comp (C (-1) - X)) =
-        C ((-1 : ℝ) ^ (rs.length + 1)) *
-          (brandenEulerStep r (brandenE (affineFactorProduct rs))).comp
-            (C (-1) - X)
-      rw [brandenEulerStep_C_mul, brandenEulerStep_comp_reflect]
-      rw [show (-1 : ℝ) ^ (rs.length + 1) =
-        -((-1 : ℝ) ^ rs.length) by rw [pow_succ]; ring]
-      have hC : C (-((-1 : ℝ) ^ rs.length)) =
-          -C ((-1 : ℝ) ^ rs.length) := C_neg
-      rw [hC]
+      simp only [add_comp, mul_comp, X_comp, C_comp, one_comp, derivative_mul, derivative_comp,
+        derivative_C, derivative_sub, derivative_X, C_sub, C_1, pow_succ, C_mul, C_neg,
+        derivative_neg, derivative_one, neg_zero]
       ring
 
 private lemma polynomialValueEulerNumerator_affineFactorProduct_reflect

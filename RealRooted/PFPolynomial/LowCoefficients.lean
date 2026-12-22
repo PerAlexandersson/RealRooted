@@ -190,33 +190,23 @@ theorem card_filter_roots_lt_pow_mul_sum {p : ℝ[X]} (hp : IsPFPolynomial p)
     (hν : 0 < (p.roots.filter fun r => -R < r).card) :
     ((p.roots.filter fun r => -R < r).card : ℝ) <
       R ^ ℓ * (p.roots.map fun r => (-r⁻¹) ^ ℓ).sum := by
-  set F := p.roots.filter fun r => -R < r with hF
-  set g : ℝ → ℝ := fun r => (R * -r⁻¹) ^ ℓ with hg
-  have hg0 : ∀ r ∈ p.roots, 0 ≤ g r := fun r hr =>
-    pow_nonneg (mul_nonneg hR.le (neg_inv_pos_of_mem_roots hp h0 hr).le) _
-  have hgt : ∀ r ∈ F, 1 < g r := by
+  have hgt : ∀ r ∈ p.roots.filter (fun r => -R < r), 1 < (R * -r⁻¹) ^ ℓ := by
     intro r hr
-    rw [hF, Multiset.mem_filter] at hr
+    rw [Multiset.mem_filter] at hr
     have hrneg :=
       roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs h0.ne' _ hr.1
     exact one_lt_pow₀ (one_lt_mul_neg_inv hrneg hr.2) hℓ
-  have hlt : (F.map fun _ => (1 : ℝ)).sum < (F.map g).sum :=
-    Multiset.sum_lt_sum_of_nonempty (Multiset.card_pos.1 hν) hgt
-  have hcard : (F.map fun _ => (1 : ℝ)).sum = F.card := by simp
-  have hsplit : (p.roots.map g).sum =
-      (F.map g).sum + ((p.roots.filter fun r => ¬ -R < r).map g).sum := by
-    conv_lhs => rw [← Multiset.filter_add_not (fun r => -R < r) p.roots]
-    rw [Multiset.map_add, Multiset.sum_add]
-  have hrest : 0 ≤ ((p.roots.filter fun r => ¬ -R < r).map g).sum :=
+  have hrest : 0 ≤ ((p.roots.filter fun r => ¬ -R < r).map fun r => (R * -r⁻¹) ^ ℓ).sum :=
     Multiset.sum_nonneg fun x hx => by
       obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
-      exact hg0 r (Multiset.mem_of_mem_filter hr)
-  have hmul : R ^ ℓ * (p.roots.map fun r => (-r⁻¹) ^ ℓ).sum = (p.roots.map g).sum := by
-    rw [← Multiset.sum_map_mul_left]
-    refine congrArg Multiset.sum (Multiset.map_congr rfl fun r _ => ?_)
-    simp only [hg]
-    rw [mul_pow]
-  rw [hmul]
+      exact pow_nonneg (mul_nonneg hR.le
+        (neg_inv_pos_of_mem_roots hp h0 (Multiset.mem_of_mem_filter hr)).le) _
+  have hlt := Multiset.sum_lt_sum_of_nonempty (Multiset.card_pos.1 hν) hgt
+  rw [← Multiset.sum_map_mul_left]
+  simp only [← mul_pow] at hrest ⊢
+  conv_rhs => rw [← Multiset.filter_add_not (fun r => -R < r) p.roots]
+  rw [Multiset.map_add, Multiset.sum_add]
+  simp only [Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul, mul_one] at hlt
   linarith
 
 /-- **Number of roots near zero from `c₁`.**  If `R c₁ ≤ j c₀` for a positive integer `j`, then
@@ -245,30 +235,22 @@ theorem card_filter_roots_lt_of_sq_mul_le {p : ℝ[X]} (hp : IsPFPolynomial p)
     (h : R ^ 2 * (p.coeff 1 ^ 2 - 2 * p.coeff 0 * p.coeff 2) ≤ j * p.coeff 0 ^ 2) :
     (p.roots.filter fun r => -R < r).card < j := by
   by_contra! hcard
-  have hν : 0 < (p.roots.filter fun r => -R < r).card :=
-    lt_of_lt_of_le (Nat.pos_of_ne_zero hj) hcard
-  have hlt := card_filter_roots_lt_pow_mul_sum hp h0 hR (ℓ := 2) two_ne_zero hν
-  have hs := hp.splits
+  have hlt := card_filter_roots_lt_pow_mul_sum hp h0 hR (ℓ := 2) two_ne_zero
+    (lt_of_lt_of_le (Nat.pos_of_ne_zero hj) hcard)
   have hp0 : p ≠ 0 := fun h' => by simp [h'] at h0
-  have hvieta := RootVieta.poly_sum_sq p hs.natDegree_eq_card_roots.symm
+  have hvieta := RootVieta.poly_sum_sq p hp.splits.natDegree_eq_card_roots.symm
     (leadingCoeff_ne_zero.2 hp0) fun r hr =>
       (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs h0.ne' r hr).ne
-  have hS : (p.roots.map fun ξ => -(1 / ξ)).sum = (p.roots.map fun r => -r⁻¹).sum := by simp
-  have hQ : (p.roots.map fun ξ => (1 / ξ) ^ 2).sum = (p.roots.map fun r => (-r⁻¹) ^ 2).sum := by
-    simp
-  rw [hS, hQ] at hvieta
+  simp only [one_div, neg_sq] at hvieta hlt
   have hc1 := coeff_one_eq_coeff_zero_mul_sum hp h0
-  set Q := (p.roots.map fun r => (-r⁻¹) ^ 2).sum
+  set Q := (p.roots.map fun r => r⁻¹ ^ 2).sum
   set S := (p.roots.map fun r => -r⁻¹).sum
   have hc0 : p.coeff 0 ^ 2 * Q = p.coeff 1 ^ 2 - 2 * p.coeff 0 * p.coeff 2 := by
     have : Q = S ^ 2 - 2 * (p.coeff 2 / p.coeff 0) := by linarith
     rw [this, hc1]
     field_simp
-  have hle : R ^ 2 * Q ≤ j := by
-    refine le_of_mul_le_mul_left ?_ (pow_pos h0 2)
-    nlinarith
-  have : (j : ℝ) ≤ (p.roots.filter fun r => -R < r).card := by exact_mod_cast hcard
-  linarith
+  have hj' : (j : ℝ) ≤ (p.roots.filter fun r => -R < r).card := by exact_mod_cast hcard
+  nlinarith [mul_lt_mul_of_pos_right (hj'.trans_lt hlt) (pow_pos h0 2), sq_nonneg R]
 
 /-- At most one root of a PF polynomial lies in `(-R, 0)` when `R c₁ ≤ 2 c₀`: two roots in this
 interval coincide. -/

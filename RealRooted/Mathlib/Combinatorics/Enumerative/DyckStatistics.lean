@@ -196,7 +196,7 @@ private lemma cD_gt {a b : ℕ} (h : b < a) (k : ℕ) : cD a b k = 0 := by
   have := S_le hl
   lia
 
-private lemma cU_succ_aux {a b : ℕ} (hab : a + 1 ≤ b) (k : ℕ) :
+private theorem cU_succ_aux {a b : ℕ} (hab : a + 1 ≤ b) (k : ℕ) :
     cU (a+1) b k = cU a b k +
       ((S a b).filter (fun l => l.head? = some D ∧ peakCountList l + 1 = k)).card := by
   unfold cU
@@ -214,18 +214,10 @@ private lemma cU_succ_aux {a b : ℕ} (hab : a + 1 ≤ b) (k : ℕ) :
     congr 2 <;> apply Finset.filter_congr <;> intro l _ <;> simp_all
   ext l
   rcases l with _ | ⟨_ | _, l⟩
-  · simp only [Finset.mem_filter, mem_S, count_nil, Nat.right_eq_add,
-      Nat.add_eq_zero_iff, one_ne_zero, and_false, false_and, head?_nil, reduceCtorEq,
-      and_self, Finset.mem_image, exists_const]
-  · simp only [Finset.mem_filter, mem_S, count_cons_self, Nat.add_right_cancel_iff,
-      ne_eq, reduceCtorEq, not_false_eq_true, count_cons_of_ne, good_cons, head?_cons,
-      pc_U, true_and, Finset.mem_image, cons.injEq, exists_eq_right,
-      and_congr_left_iff, and_congr_right_iff, and_iff_left_iff_imp]
-    intro _ hu hd hg
-    lia
-  · simp only [Finset.mem_filter, mem_S, ne_eq, reduceCtorEq, not_false_eq_true,
-      count_cons_of_ne, count_cons_self, good_cons, head?_cons, Option.some.injEq,
-      false_and, and_false, Finset.mem_image, cons.injEq, exists_const]
+  · simp [mem_S]
+  · simp [mem_S, good_cons, pc_U]
+    grind
+  · simp [mem_S, good_cons]
 
 private lemma cU_succ (a b k : ℕ) :
     cU (a+1) b k = if a + 1 ≤ b then cU a b k + (if k = 0 then 0 else cD a b (k-1)) else 0 := by
