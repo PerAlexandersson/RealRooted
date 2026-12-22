@@ -29,31 +29,18 @@ theorem coeff_C_mul_X_pow_prod_linear
     (∀ n, 0 ≤ coeff n B) ∧ (∀ n < r, coeff n B = 0) ∧ 0 < coeff r B := by
   classical
   let P : PowerSeries ℝ := ∏ i ∈ s, (1 + C (β i) * X : PowerSeries ℝ)
-  have hP : ∀ n, 0 ≤ coeff n P := by
-    intro n
-    rw [show P = ((∏ i ∈ s, (1 + Polynomial.C (β i) * Polynomial.X : Polynomial ℝ) :
-      Polynomial ℝ) : PowerSeries ℝ) from (Polynomial.coe_prod_one_add_C_mul_X s β).symm,
-      Polynomial.coeff_coe]
+  have hP : ∀ n, 0 ≤ coeff n P := fun n ↦ by
+    rw [show P = _ from (Polynomial.coe_prod_one_add_C_mul_X s β).symm, Polynomial.coeff_coe]
     exact Polynomial.coeff_prod_one_add_C_mul_X_nonneg s β hβ n
-  have hP0 : coeff 0 P = 1 := by
-    rw [coeff_zero_eq_constantCoeff_apply]
-    simp [P]
-  change (∀ n, 0 ≤ coeff n (C c * X ^ r * P)) ∧
-    (∀ n < r, coeff n (C c * X ^ r * P) = 0) ∧
-      0 < coeff r (C c * X ^ r * P)
   have hcoeff (n : ℕ) : coeff n (C c * X ^ r * P) =
       c * if r ≤ n then coeff (n - r) P else 0 := by
     rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul']
-  constructor
-  · intro n
-    rw [hcoeff]
-    split_ifs
-    · exact mul_nonneg hc.le (hP _)
-    · simp
-  constructor
-  · intro n hn
-    rw [hcoeff, ite_eq_right (Nat.not_le.mpr hn), mul_zero]
-  · rwa [hcoeff, ite_eq_left le_rfl, Nat.sub_self, hP0, mul_one]
+  refine ⟨fun n ↦ ?_, fun n hn ↦ ?_, ?_⟩
+  · rw [hcoeff]
+    exact mul_nonneg hc.le (by split_ifs <;> simp [hP])
+  · rw [hcoeff, ite_eq_right (Nat.not_le.mpr hn), mul_zero]
+  · rw [hcoeff, ite_eq_left le_rfl, Nat.sub_self]
+    simpa [P] using hc
 
 /-- A nonnegative series beginning in degree `r`, with positive coefficient
 there, shifts the exact positivity support of every power times a series

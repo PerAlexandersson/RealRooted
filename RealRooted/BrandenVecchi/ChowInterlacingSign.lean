@@ -209,14 +209,6 @@ theorem chowS_eq_X_mul_chowS_divX_of_coeff_zero_of_natDegree_lt
     Polynomial.chowS n f = X * Polynomial.chowS (n - 2) f.divX := by
   have hfactor : f = X * f.divX :=
     DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hcoeff0
-  have hdivne : f.divX ≠ 0 := by
-    intro hzero
-    rw [hfactor, hzero, mul_zero] at hfne
-    exact hfne rfl
-  have hfdeg_pos : 0 < f.natDegree := by
-    rw [hfactor, Polynomial.natDegree_X_mul hdivne]
-    exact Nat.succ_pos _
-  have hn : 2 ≤ n := by lia
   have hdiv_le : f.divX.natDegree ≤ n - 2 := by
     rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one]
     lia
@@ -225,14 +217,8 @@ theorem chowS_eq_X_mul_chowS_divX_of_coeff_zero_of_natDegree_lt
   have hreflect :=
     reflect_eq_X_mul_reflect_divX_of_coeff_zero_of_natDegree_lt hfne hcoeff0 hdegree
   apply (Polynomial.monic_X_sub_C (1 : ℝ)).isRegular.left
-  calc
-    (X - 1) * Polynomial.chowS n f = f.reflect n - f := hhigh
-    _ = X * f.divX.reflect (n - 2) - X * f.divX := by
-      rw [hreflect]
-      exact congrArg (fun p : ℝ[X] => X * f.divX.reflect (n - 2) - p) hfactor
-    _ = X * (f.divX.reflect (n - 2) - f.divX) := by ring
-    _ = X * ((X - 1) * Polynomial.chowS (n - 2) f.divX) := by rw [hlow]
-    _ = (X - 1) * (X * Polynomial.chowS (n - 2) f.divX) := by ring
+  simp only [map_one]
+  linear_combination hhigh - X * hlow + hreflect - hfactor
 
 /-- Brändén--Vecchi's leading-sign certificate for the Chow operator.  For a
 nonnegative polynomial in an interlacing relation with its degree-bounded reflection,

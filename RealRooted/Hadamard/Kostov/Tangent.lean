@@ -146,26 +146,19 @@ lemma coeffMatrix_det_ne_zero (n : ℕ) (hn : 2 ≤ n) : (coeffMatrix n).det ≠
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by lia)
   refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero (Gv n v)
     (f := fun i : Fin n => ((i : ℝ) + 1) / n) ?_ ?_ ?_
-  · intro a b hab
-    simp only at hab
-    field_simp at hab
-    ext
-    exact_mod_cast (show (a : ℝ) = b by linarith)
+  · exact fun a b hab ↦ by simpa [hn0, Fin.ext_iff] using hab
   · intro i
+    have := i.2
     by_cases hi : i.1 < n - 1
-    · have := congrFun hMv ⟨i.1, hi⟩
-      rw [coeffMatrix_mulVec n hn, Pi.zero_apply] at this
-      have hc : (n.choose (i.1 + 1) : ℝ) ≠ 0 := by
-        exact_mod_cast (Nat.choose_pos (show i.1 + 1 ≤ n by lia)).ne'
-      exact (mul_eq_zero.mp this).resolve_left hc
-    · have : ((i : ℝ) + 1) / n = 1 := by
+    · have h0 := congrFun hMv ⟨i.1, hi⟩
+      rw [coeffMatrix_mulVec n hn, Pi.zero_apply] at h0
+      exact (mul_eq_zero.mp h0).resolve_left
+        (Nat.cast_ne_zero.mpr (Nat.choose_pos (by lia)).ne')
+    · rw [show ((i : ℝ) + 1) / n = 1 by
         rw [div_eq_one_iff_eq hn0]
-        have : i.1 + 1 = n := by have := i.2; lia
-        exact_mod_cast this
-      rw [this, Gv_eval_one]
-  · simp only [Fintype.card_fin]
-    have := Gv_natDegree n hn v
-    lia
+        exact_mod_cast (by lia : i.1 + 1 = n), Gv_eval_one]
+  · simpa only [Fintype.card_fin] using
+      (Gv_natDegree n hn v).trans_lt (Nat.sub_one_lt (by lia))
 
 lemma linearPart_eq (n : ℕ) (v : Fin (n - 1) → ℝ) :
     linearPart n v = (coeffMatrix n)⁻¹.mulVec (fun i => (Tv n v).coeff (i.1 + 1)) := by

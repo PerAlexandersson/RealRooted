@@ -122,6 +122,28 @@ theorem circleIntegral_logDeriv_eq_zero_of_nonvanishing
   have hzV : z ∈ V := hVsub (ball_subset_closedBall hz.1)
   exact (hlog z hzV).differentiableAt
 
+/-- Shared core of the single-zero argument principle, for a zero at `w` off the circle. -/
+private theorem circleIntegral_logDeriv_pow_mul_aux
+    (hR : 0 < R) (hU : IsOpen U) (hsub : closedBall c R ⊆ U) {w : ℂ}
+    (hne : ∀ z ∈ sphere c R, z - w ≠ 0) (hint : (∮ z in C(c, R), (z - w)⁻¹) = 2 * π * I)
+    (n : ℕ) (hg : AnalyticOnNhd ℂ g U) (hg0 : ∀ z ∈ U, g z ≠ 0)
+    (hf_eq : f = fun z ↦ (z - w) ^ n * g z) :
+    (∮ z in C(c, R), logDeriv f z) = (2 * π * I) * n := by
+  have hEq : EqOn (logDeriv f)
+      (fun z ↦ (n : ℂ) * (z - w)⁻¹ + logDeriv g z) (sphere c R) := fun z hz =>
+    logDeriv_sub_pow_mul hf_eq (hne z hz)
+      (hg z (hsub (Metric.sphere_subset_closedBall hz))).differentiableAt
+      (hg0 z (hsub (Metric.sphere_subset_closedBall hz)))
+  have hint1 : CircleIntegrable (fun z ↦ (n : ℂ) * (z - w)⁻¹) c R :=
+    (continuousOn_const.mul
+      ((continuousOn_id.sub continuousOn_const).inv₀ hne)).circleIntegrable hR.le
+  rw [circleIntegral.integral_congr hR.le hEq,
+    circleIntegral.integral_add hint1 (circleIntegrable_logDeriv hR.le hsub hg hg0),
+    circleIntegral_logDeriv_eq_zero_of_nonvanishing hR.le hU hsub hg
+      (fun z hz => hg0 z (hsub hz)),
+    add_zero, circleIntegral.integral_const_mul, hint]
+  ring
+
 /-- **Single-zero argument principle** (residue `=` order at one interior zero).
 
 Suppose on an open neighborhood `U` of the closed disk `closedBall c R` (with `R > 0`)
@@ -138,34 +160,10 @@ theorem circleIntegral_logDeriv_eq_of_single_zero_center
     (hR : 0 < R) (hU : IsOpen U) (hsub : closedBall c R ⊆ U)
     (n : ℕ) (hg : AnalyticOnNhd ℂ g U) (hg0 : ∀ z ∈ U, g z ≠ 0)
     (hf_eq : f = fun z ↦ (z - c) ^ n * g z) :
-    (∮ z in C(c, R), logDeriv f z) = (2 * π * I) * n := by
-  -- On the boundary circle `z ≠ c`, so both factors are nonzero and we may split `logDeriv`.
-  have hsphere_ne : ∀ z ∈ sphere c R, z - c ≠ 0 := fun z hz =>
-    sub_ne_zero_of_mem_sphere_of_mem_ball hz (by simpa using hR)
-  -- Pointwise identity on the sphere: `logDeriv f z = n·(z-c)⁻¹ + logDeriv g z`.
-  have hEq : EqOn (logDeriv f)
-      (fun z ↦ (n : ℂ) * (z - c)⁻¹ + logDeriv g z) (sphere c R) := by
-    intro z hz
-    have hzc : z - c ≠ 0 := hsphere_ne z hz
-    have hzU : z ∈ U := hsub (Metric.sphere_subset_closedBall hz)
-    exact logDeriv_sub_pow_mul hf_eq hzc (hg z hzU).differentiableAt (hg0 z hzU)
-  -- Replace the integrand on the sphere.
-  rw [circleIntegral.integral_congr hR.le hEq]
-  -- Both summands are continuous on the sphere ⇒ circle-integrable ⇒ split the integral.
-  have hint1 : CircleIntegrable (fun z ↦ (n : ℂ) * (z - c)⁻¹) c R := by
-    apply ContinuousOn.circleIntegrable hR.le
-    apply ContinuousOn.mul continuousOn_const
-    exact (continuousOn_id.sub continuousOn_const).inv₀ (fun z hz => hsphere_ne z hz)
-  have hint2 := circleIntegrable_logDeriv hR.le hsub hg hg0
-  rw [circleIntegral.integral_add hint1 hint2]
-  -- Second summand vanishes (Tier-1 nonvanishing corollary applied to `g`).
-  have hg_zero : (∮ z in C(c, R), logDeriv g z) = 0 :=
-    circleIntegral_logDeriv_eq_zero_of_nonvanishing hR.le hU hsub hg
-      (fun z hz => hg0 z (hsub hz))
-  rw [hg_zero, add_zero]
-  -- First summand: `n · ∮ (z-c)⁻¹ = n · 2πi`.
-  rw [circleIntegral.integral_const_mul, circleIntegral.integral_sub_center_inv c hR.ne']
-  ring
+    (∮ z in C(c, R), logDeriv f z) = (2 * π * I) * n :=
+  circleIntegral_logDeriv_pow_mul_aux hR hU hsub
+    (fun z hz => sub_ne_zero_of_mem_sphere_of_mem_ball hz (by simpa using hR))
+    (circleIntegral.integral_sub_center_inv c hR.ne') n hg hg0 hf_eq
 
 /-- **Single interior-zero argument principle** (residue `=` order at one arbitrary interior zero).
 
@@ -182,31 +180,10 @@ theorem circleIntegral_logDeriv_eq_of_single_zero
     (hU : IsOpen U) (hsub : closedBall c R ⊆ U) {w : ℂ} (hw : w ∈ ball c R)
     (n : ℕ) (hg : AnalyticOnNhd ℂ g U) (hg0 : ∀ z ∈ U, g z ≠ 0)
     (hf_eq : f = fun z ↦ (z - w) ^ n * g z) :
-    (∮ z in C(c, R), logDeriv f z) = (2 * π * I) * n := by
-  have hR : 0 < R := dist_nonneg.trans_lt hw
-  -- On the boundary circle `z ≠ w`, since `w` is strictly interior.
-  have hsphere_ne : ∀ z ∈ sphere c R, z - w ≠ 0 := fun z hz =>
-    sub_ne_zero_of_mem_sphere_of_mem_ball hz hw
-  -- Pointwise identity on the sphere: `logDeriv f z = n·(z-w)⁻¹ + logDeriv g z`.
-  have hEq : EqOn (logDeriv f)
-      (fun z ↦ (n : ℂ) * (z - w)⁻¹ + logDeriv g z) (sphere c R) := by
-    intro z hz
-    have hzw : z - w ≠ 0 := hsphere_ne z hz
-    have hzU : z ∈ U := hsub (Metric.sphere_subset_closedBall hz)
-    exact logDeriv_sub_pow_mul hf_eq hzw (hg z hzU).differentiableAt (hg0 z hzU)
-  rw [circleIntegral.integral_congr hR.le hEq]
-  have hint1 : CircleIntegrable (fun z ↦ (n : ℂ) * (z - w)⁻¹) c R := by
-    apply ContinuousOn.circleIntegrable hR.le
-    apply ContinuousOn.mul continuousOn_const
-    exact (continuousOn_id.sub continuousOn_const).inv₀ (fun z hz => hsphere_ne z hz)
-  have hint2 := circleIntegrable_logDeriv hR.le hsub hg hg0
-  rw [circleIntegral.integral_add hint1 hint2]
-  have hg_zero : (∮ z in C(c, R), logDeriv g z) = 0 :=
-    circleIntegral_logDeriv_eq_zero_of_nonvanishing hR.le hU hsub hg
-      (fun z hz => hg0 z (hsub hz))
-  rw [hg_zero, add_zero]
-  rw [circleIntegral.integral_const_mul, circleIntegral.integral_sub_inv_of_mem_ball hw]
-  ring
+    (∮ z in C(c, R), logDeriv f z) = (2 * π * I) * n :=
+  circleIntegral_logDeriv_pow_mul_aux (dist_nonneg.trans_lt (mem_ball.mp hw)) hU hsub
+    (fun _ hz => sub_ne_zero_of_mem_sphere_of_mem_ball hz hw)
+    (circleIntegral.integral_sub_inv_of_mem_ball hw) n hg hg0 hf_eq
 
 /-- **Finite-sum argument principle** (★ the zero-COUNT form of rung R1b).
 

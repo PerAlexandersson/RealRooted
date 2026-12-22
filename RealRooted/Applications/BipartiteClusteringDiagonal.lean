@@ -209,22 +209,15 @@ private theorem coeff_bivariate_kernel (n k : ℕ) :
   have hs : PowerSeries.HasSubst sumVariables :=
     (PowerSeries.HasSubst.X 0).add (PowerSeries.HasSubst.X 1)
   have h1 : (1 : PowerSeries ℝ).subst sumVariables = 1 := by
-    rw [show (1 : PowerSeries ℝ) = PowerSeries.C 1 by simp,
-      PowerSeries.subst_C, map_one]
+    rw [← PowerSeries.coe_substAlgHom hs, map_one]
   have hq : (((1 + C (1 / 2 : ℝ) * X : ℝ[X]) : PowerSeries ℝ)).subst sumVariables =
       1 + MvPowerSeries.C (1 / 2 : ℝ) * sumVariables := by
     simp [Polynomial.coe_add, Polynomial.coe_mul, PowerSeries.subst_add hs,
       PowerSeries.subst_mul hs, PowerSeries.subst_X hs, h1]
-  have he : ((PowerSeries.exp ℝ).subst sumVariables) *
-      (MvPowerSeries.X 0 * MvPowerSeries.X 1 *
-        (1 + MvPowerSeries.C (1 / 2 : ℝ) * sumVariables)) ^ k =
-        MvPowerSeries.X 0 ^ k * MvPowerSeries.X 1 ^ k *
-          (PowerSeries.exp ℝ *
-            ((1 + C (1 / 2 : ℝ) * X : ℝ[X]) : PowerSeries ℝ) ^ k).subst
-              sumVariables := by
-    rw [PowerSeries.subst_mul hs, PowerSeries.subst_pow hs, hq, mul_pow, mul_pow]
-    ring
-  rw [he, coeff_shifted_subst]
+  rw [← coeff_shifted_subst]
+  congr 1
+  rw [PowerSeries.subst_mul hs, PowerSeries.subst_pow hs, hq, mul_pow, mul_pow]
+  ring
 
 /-- Balanced diagonal coefficients of `exp(x+y+txy(1+(x+y)/2))`.
 For `k` pieces, the factor left after removing `(xy)^k` depends on `x+y`,

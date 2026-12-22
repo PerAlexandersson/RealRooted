@@ -283,28 +283,15 @@ theorem chowPolynomial_interl_succ_of_isTotallyNonneg
     Interl (chowPolynomial A n) (chowPolynomial A (n + 1)) := by
   let resolution := BrandenLeite.resolutionOfTotallyNonneg A hunit hA
   have hpairs := resolvedChowWeightSum_endpoint_pairs resolution n
-  have hext := hpairs.1.chowSExtension
   have hsucc : chowPolynomial A (n + 1) =
       X * chowS n (resolvedChowWeightSum resolution n) +
         resolvedChowWeightSum resolution n := by
     rw [← resolvedChowDerangement_zero resolution (n + 1),
       resolvedChowDerangement_succ resolution (k := 0) (by lia)]
     simp [resolvedChowWeightSum]
-  have hinterl := hext.closedSequence.interlacingSeq0.interl
-    (i := (⟨1, by simp [reflectionClosure]⟩ :
-      Fin (reflectionClosure n
-        [chowS n (resolvedChowDerangement resolution n 0),
-          resolvedChowDerangement resolution n 0,
-          resolvedChowWeightSum resolution n,
-          X * chowS n (resolvedChowWeightSum resolution n) +
-            resolvedChowWeightSum resolution n]).length))
-    (j := (⟨3, by simp [reflectionClosure]⟩ :
-      Fin (reflectionClosure n
-        [chowS n (resolvedChowDerangement resolution n 0),
-          resolvedChowDerangement resolution n 0,
-          resolvedChowWeightSum resolution n,
-          X * chowS n (resolvedChowWeightSum resolution n) +
-            resolvedChowWeightSum resolution n]).length)) (by simp)
+  have hinterl := hpairs.1.chowSExtension.closedSequence.interlacingSeq0.interl
+    (i := ⟨1, by simp [reflectionClosure]⟩)
+    (j := ⟨3, by simp [reflectionClosure]⟩) (by simp)
   simpa [reflectionClosure, hsucc] using hinterl
 
 /-- Strict consecutive Chow relation under explicit nonvanishing
@@ -326,28 +313,11 @@ theorem chowDerangement_interl_succ_of_isTotallyNonneg
     Interl (chowDerangement A n) (chowDerangement A (n + 1)) := by
   let resolution := BrandenLeite.resolutionOfTotallyNonneg A hunit hA
   have hpairs := resolvedChowWeightSum_endpoint_pairs resolution n
-  have hext := hpairs.2.chowSExtension
-  have hFdeg : (resolvedChowWeightSum resolution n).natDegree ≤ n :=
-    hpairs.2.natDegree_le (by simp)
-  have hrefS :
-      (chowS n (resolvedChowWeightSum resolution n)).reflect n =
-        X * chowS n (resolvedChowWeightSum resolution n) :=
-    reflect_chowS n (resolvedChowWeightSum resolution n) hFdeg
-  have hinterl := hext.closedSequence.interlacingSeq0.interl
-    (i := (⟨2, by simp [reflectionClosure]⟩ :
-      Fin (reflectionClosure n
-        [chowS n (resolvedChowWeightSum resolution n),
-          resolvedChowWeightSum resolution n,
-          resolvedChowDerangement resolution n n,
-          X * chowS n (resolvedChowDerangement resolution n n) +
-            resolvedChowDerangement resolution n n]).length))
-    (j := (⟨7, by simp [reflectionClosure]⟩ :
-      Fin (reflectionClosure n
-        [chowS n (resolvedChowWeightSum resolution n),
-          resolvedChowWeightSum resolution n,
-          resolvedChowDerangement resolution n n,
-          X * chowS n (resolvedChowDerangement resolution n n) +
-            resolvedChowDerangement resolution n n]).length)) (by simp)
+  have hrefS := reflect_chowS n (resolvedChowWeightSum resolution n)
+    (hpairs.2.natDegree_le (by simp))
+  have hinterl := hpairs.2.chowSExtension.closedSequence.interlacingSeq0.interl
+    (i := ⟨2, by simp [reflectionClosure]⟩)
+    (j := ⟨7, by simp [reflectionClosure]⟩) (by simp)
   rw [chowDerangement_succ_eq_resolvedChowWeightSum resolution n]
   simpa [reflectionClosure, hrefS] using hinterl
 

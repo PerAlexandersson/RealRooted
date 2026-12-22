@@ -563,24 +563,18 @@ private theorem coeff_algebraicSymbol_at_complement
         (γ.sumElim (β - α)) =
       (MvPolynomial.boxChoose (fun i => β i) α : ℂ) *
         (T (MvPolynomial.monomial α 1)).coeff γ := by
-  classical
-  let r : {r : σ →₀ ℕ // ∀ i, r i ≤ β i} :=
-    ⟨β - α, fun i => Nat.sub_le _ _⟩
-  have hcomp :
-      boxComplementIndex (fun i => β i) r =
-        (⟨α, hαβ⟩ : {m : σ →₀ ℕ // ∀ i, m i ≤ β i}) := by
-    apply Subtype.ext
-    ext i
-    simp [r, Nat.sub_sub_self (hαβ i)]
-  have hsource := congrArg (fun p : MvPolynomial τ ℂ => p.coeff γ)
-    (sourceCoefficientGeneral_algebraicSymbol (fun i => β i)
-      (degreeBoxRestriction (fun i => β i) T) r)
-  rw [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_C_mul, hcomp] at hsource
-  simp only [degreeBoxRestriction, LinearMap.comp_apply, Submodule.coe_subtype,
-    MvPolynomial.coe_basisDegreeOfLE] at hsource
+  obtain ⟨r, hr⟩ : ∃ r : {r : σ →₀ ℕ // ∀ i, r i ≤ β i}, r.1 = β - α :=
+    ⟨⟨β - α, fun i => Nat.sub_le _ _⟩, rfl⟩
+  have hcomp : boxComplementIndex (fun i => β i) r =
+      (⟨α, hαβ⟩ : {m : σ →₀ ℕ // ∀ i, m i ≤ β i}) :=
+    Subtype.ext (Finsupp.ext fun i ↦ by simp [hr, Nat.sub_sub_self (hαβ i)])
+  have hsource := congrArg (·.coeff γ) (sourceCoefficientGeneral_algebraicSymbol
+    (fun i => β i) (degreeBoxRestriction (fun i => β i) T) r)
   have hchoose := boxChoose_boxComplementIndex (fun i => β i) r
-  rw [hcomp] at hchoose
-  simpa only [r, degreeBoxRestriction, hchoose] using hsource
+  simp only [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_C_mul, hcomp,
+    degreeBoxRestriction, LinearMap.comp_apply, Submodule.coe_subtype,
+    MvPolynomial.coe_basisDegreeOfLE] at hsource hchoose
+  rwa [← hchoose, hr] at hsource
 
 omit [Finite τ] in
 /-- The normalized right-box reciprocal of the algebraic symbol is exactly the Jensen

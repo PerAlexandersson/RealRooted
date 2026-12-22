@@ -220,28 +220,13 @@ theorem coeffMatrix_mul_fin {s N : ℕ} (F : Fin s → ℝ[X]) (g : ℝ[X]) :
   change coeffMatrix (fun a ↦ F a * g) i j.1 =
     ∑ l : Fin N, coeffMatrix F i l.1 * (if l ≤ j then g.coeff (j.1 - l.1) else 0)
   rw [coeffMatrix_mul_apply]
-  symm
-  rw [← Finset.sum_filter_add_sum_filter_not (s := Finset.univ) (p := fun l : Fin N ↦ l ≤ j)]
-  have hzero :
-      ∑ l ∈ Finset.univ.filter (fun l : Fin N ↦ ¬ l ≤ j),
-        coeffMatrix F i l.1 * (if l ≤ j then g.coeff (j.1 - l.1) else 0) = 0 :=
-    Finset.sum_eq_zero fun l hl ↦ by
-      have hnot : ¬ l ≤ j := (Finset.mem_filter.mp hl).2
-      simp [hnot]
-  rw [hzero, add_zero]
-  refine Finset.sum_bij (fun l _ ↦ l.1) ?_ ?_ ?_ ?_
-  · intro l hl
-    have hle : l.1 ≤ j.1 := (Finset.mem_filter.mp hl).2
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le hle)
-  · exact fun l₁ _ l₂ _ heq => Fin.ext heq
-  · intro l hl
-    have hle : l ≤ j.1 := Nat.le_of_lt_succ (Finset.mem_range.mp hl)
-    refine ⟨⟨l, lt_of_le_of_lt hle j.2⟩, ?_, rfl⟩
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hle⟩
-  · intro l hl
-    have hle : l ≤ j := (Finset.mem_filter.mp hl).2
-    have hle' : l.1 ≤ j.1 := hle
-    rw [ite_eq_left_iff.mpr (fun h ↦ (h hle).elim), upperToeplitz_apply_of_le g.coeff hle']
+  refine Eq.trans ?_ (Fin.sum_univ_eq_sum_range
+    (fun l ↦ coeffMatrix F i l * if l ≤ j.1 then g.coeff (j.1 - l) else 0) N).symm
+  refine (Finset.sum_congr rfl fun l hl ↦ ?_).trans
+    (Finset.sum_subset (Finset.range_subset_range.2 (by lia : j.1 + 1 ≤ N)) fun l _ hl ↦ ?_)
+  · have hle : l ≤ j.1 := Nat.le_of_lt_succ (Finset.mem_range.mp hl)
+    rw [upperToeplitz_apply_of_le g.coeff hle, ite_eq_left hle]
+  · rw [ite_eq_right (by simpa using hl), mul_zero]
 
 /-- **Lemma 3.3** (Cauchy–Binet minor expansion): for any truncation threshold `M` exceeding all
 column indices `K j`, multiplying every polynomial row by `g` expands `coeffMinor` over order

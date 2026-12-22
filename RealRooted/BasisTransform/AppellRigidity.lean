@@ -150,23 +150,13 @@ private theorem coeff_basisTransform_add_pow_sub_two
       (P k).coeff (k - 2) +
         k * r * (P (k - 1)).coeff (k - 2) +
           (k.choose 2 : ℝ) * r ^ 2 := by
-  rw [coeff_basisTransform_add_pow hPdeg k 2 hk r]
-  have hks : k - 1 + 1 = k := Nat.sub_add_cancel (by lia)
-  have hks' : k - 2 + 1 = k - 1 := by lia
-  rw [← hks, Finset.sum_Icc_succ_top (by lia)]
-  simp only [hks]
-  rw [← hks', Finset.sum_Icc_succ_top (by lia)]
-  simp only [hks']
-  rw [Finset.Icc_self, Finset.sum_singleton]
-  have hlead : (P (k - 2)).coeff (k - 2) = 1 := by
-    simpa only [hPdeg] using (hPmonic (k - 2)).coeff_natDegree
-  rw [hlead]
-  have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
-  have hchoose_two : k.choose (k - 2) = k.choose 2 := by
-    simpa only [show k - (k - 2) = 2 by lia] using
-      (Nat.choose_symm (by lia : k - 2 ≤ k)).symm
-  rw [hchoose, hchoose_two]
-  simp only [show k - (k - 2) = 2 by lia, show k - (k - 1) = 1 by lia]
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by lia⟩
+  have hlead : (P j).coeff j = 1 := by
+    simpa only [hPdeg] using (hPmonic j).coeff_natDegree
+  rw [coeff_basisTransform_add_pow hPdeg _ 2 hk r, Nat.add_sub_cancel,
+    Finset.sum_Icc_succ_top (by lia), Finset.sum_Icc_succ_top (by lia), Finset.Icc_self,
+    Finset.sum_singleton, hlead, Nat.choose_symm_add, Nat.choose_succ_self_right]
+  push_cast
   norm_num [Nat.choose_self]
   ring
 
