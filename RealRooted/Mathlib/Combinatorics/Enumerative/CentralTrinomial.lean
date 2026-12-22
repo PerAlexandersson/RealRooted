@@ -83,31 +83,16 @@ private theorem choose_mul_choose_eq_F (n i : ℕ) :
     (n.choose (2 * i) : ℝ) * ((2 * i).choose i : ℝ) = F n i := by
   unfold F
   by_cases h : 2 * i ≤ n
-  · rw [ite_eq_left h, eq_div_iff (by positivity)]
-    have h2 : ((2 * i).choose i : ℝ) * (i.factorial : ℝ) ^ 2 =
-        ((2 * i).factorial : ℝ) := by
-      have h2' := Nat.choose_mul_factorial_mul_factorial (show i ≤ 2 * i by lia)
-      rw [show 2 * i - i = i from by lia] at h2'
-      have h2'' : (((2 * i).choose i * i.factorial * i.factorial : ℕ) : ℝ) =
-          (((2 * i).factorial : ℕ) : ℝ) := by
-        exact_mod_cast congrArg (fun m : ℕ => (m : ℝ)) h2'
-      push_cast at h2''
-      rw [← h2'']
-      ring
-    have h1 : (n.choose (2 * i) : ℝ) * ((2 * i).factorial : ℝ) *
-        ((n - 2 * i).factorial : ℝ) = (n.factorial : ℝ) := by
-      have h1' := Nat.choose_mul_factorial_mul_factorial h
-      have h1'' :
-          ((n.choose (2 * i) * (2 * i).factorial * (n - 2 * i).factorial : ℕ) : ℝ) =
-            ((n.factorial : ℕ) : ℝ) := by
-        exact_mod_cast congrArg (fun m : ℕ => (m : ℝ)) h1'
-      push_cast at h1''
-      rw [← h1'']
-    rw [← h1, ← h2]
+  · have h1 : (n.choose (2 * i) : ℝ) * (2 * i).factorial * (n - 2 * i).factorial =
+        n.factorial := by
+      exact_mod_cast Nat.choose_mul_factorial_mul_factorial h
+    have h2 := Nat.choose_mul_factorial_mul_factorial (show i ≤ 2 * i by lia)
+    rw [show 2 * i - i = i by lia] at h2
+    rw [ite_eq_left h, eq_div_iff (by positivity), ← h1, ← (by exact_mod_cast h2 :
+      ((2 * i).choose i : ℝ) * i.factorial * i.factorial = (2 * i).factorial)]
     ring
   · rw [ite_eq_right h, Nat.choose_eq_zero_of_lt (by lia)]
-    push_cast
-    ring
+    simp
 
 private theorem F_eq_zero_of_lt {n k : ℕ} (h : n < 2 * k) : F n k = 0 :=
   ite_eq_right (by lia)

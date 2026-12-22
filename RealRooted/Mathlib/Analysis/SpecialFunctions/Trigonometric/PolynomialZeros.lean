@@ -103,26 +103,19 @@ theorem card_zeros_trigPolynomial_le {n : ℕ} {a b : ℕ → ℝ} {s : Finset �
     (hne : ∃ t : ℝ,
       ∑ k ∈ Finset.range (n + 1), (a k * Real.cos (k * t) + b k * Real.sin (k * t)) ≠ 0) :
     s.card ≤ 2 * n := by
-  set q := trigPolynomialLift n a b
-  have hq : q ≠ 0 := by
+  have hq : trigPolynomialLift n a b ≠ 0 := by
     obtain ⟨t, ht⟩ := hne
     intro h0
     have h := eval_trigPolynomialLift n a b t
-    rw [show trigPolynomialLift n a b = 0 from h0, eval_zero] at h
-    have hw : Complex.exp (t * I) ^ n ≠ 0 := pow_ne_zero _ (Complex.exp_ne_zero _)
-    have h' := (mul_eq_zero.mp h.symm).resolve_left hw
-    exact ht (by exact_mod_cast h')
-  have hmaps : ∀ t ∈ s, Complex.exp (t * I) ∈ q.roots.toFinset := by
-    intro t ht
-    rw [Multiset.mem_toFinset, mem_roots hq, IsRoot.def, eval_trigPolynomialLift, hzero t ht]
-    simp
+    rw [h0, eval_zero, eq_comm, mul_eq_zero] at h
+    exact h.elim (pow_ne_zero _ (Complex.exp_ne_zero _)) fun h' => ht (by exact_mod_cast h')
   calc s.card = (s.image fun t : ℝ ↦ Complex.exp (t * I)).card :=
         (Finset.card_image_of_injOn (injOn_exp_mul_I_Ico.mono fun t ht ↦ hs t ht)).symm
-    _ ≤ q.roots.toFinset.card := Finset.card_le_card fun w hw ↦ by
+    _ ≤ (trigPolynomialLift n a b).roots.toFinset.card := Finset.card_le_card fun w hw ↦ by
         obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hw
-        exact hmaps t ht
-    _ ≤ Multiset.card q.roots := Multiset.toFinset_card_le _
-    _ ≤ q.natDegree := card_roots' q
-    _ ≤ 2 * n := natDegree_trigPolynomialLift_le n a b
+        rw [Multiset.mem_toFinset, mem_roots hq, IsRoot.def, eval_trigPolynomialLift, hzero t ht]
+        simp
+    _ ≤ 2 * n := (Multiset.toFinset_card_le _).trans
+        ((card_roots' _).trans (natDegree_trigPolynomialLift_le n a b))
 
 end Real

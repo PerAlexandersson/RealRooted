@@ -469,30 +469,21 @@ theorem checkPairCert_sound {bf bg : List ℕ} {df dg : ℕ} {pts : List (ℕ ×
   rcases hok with ⟨⟨⟨hdf1, hdeg_disj, hlen⟩, hdec⟩, hsigns⟩
   have hadj := ptsDecreasing_adj pts hdec
   let ptX : (k : ℕ) → k < pts.length → ℝ := fun k hk => -((pts[k]).1 : ℝ) / ((pts[k]).2 : ℝ)
-  have hptX_neg : ∀ (k : ℕ) (hk : k < pts.length), ptX k hk < 0 := fun k hk => by
+  have hptX_neg : ∀ (k : ℕ) (hk : k < pts.length), ptX k hk < 0 := fun k hk =>
+    div_neg_of_neg_of_pos (neg_neg_of_pos (Nat.cast_pos.mpr (hadj.1 k hk).1))
+      (Nat.cast_pos.mpr (hadj.1 k hk).2)
+  have hptX_step : ∀ (k : ℕ) (hk : k + 1 < pts.length), ptX k (by lia) < ptX (k + 1) hk :=
+    fun k hk => by
     dsimp only [ptX]
-    have hp := hadj.1 k hk
-    exact div_neg_of_neg_of_pos (neg_lt_zero.mpr (Nat.cast_pos.mpr hp.1)) (Nat.cast_pos.mpr hp.2)
-  have hptX_step : ∀ (k : ℕ) (hk : k + 1 < pts.length), ptX k (by lia) < ptX (k + 1) hk := fun k hk
-    => by
-    dsimp only [ptX]
-    have hp1 := hadj.1 k (by lia)
-    have hp2 := hadj.1 (k + 1) hk
-    have hq1 : (0 : ℝ) < ((pts[k]).2 : ℝ) := Nat.cast_pos.mpr hp1.2
-    have hq2 : (0 : ℝ) < ((pts[k + 1]).2 : ℝ) := Nat.cast_pos.mpr hp2.2
-    have hlt : ((pts[k + 1]).1 : ℝ) * ((pts[k]).2 : ℝ) < ((pts[k]).1 : ℝ) * ((pts[k + 1]).2 : ℝ) :=
-      by
-      exact_mod_cast hadj.2 k hk
-    rw [div_lt_div_iff₀ hq1 hq2]; linarith
-  have hptX_lt : ∀ (a b : ℕ) (ha : a < pts.length) (hb : b < pts.length), a < b → ptX a ha < ptX b
-    hb := by
+    rw [neg_div, neg_div, neg_lt_neg_iff, div_lt_div_iff₀ (Nat.cast_pos.mpr (hadj.1 (k + 1) hk).2)
+      (Nat.cast_pos.mpr (hadj.1 k (by lia)).2)]
+    exact_mod_cast hadj.2 k hk
+  have hptX_lt : ∀ (a b : ℕ) (ha : a < pts.length) (hb : b < pts.length), a < b →
+      ptX a ha < ptX b hb := by
     intro a b ha hb hab
-    induction b with
-    | zero => lia
-    | succ m ih =>
-      rcases eq_or_lt_of_le (Nat.le_of_lt_succ hab) with rfl | hlt'
-      · exact hptX_step a hb
-      · exact lt_trans (ih (by lia) hlt') (hptX_step m hb)
+    induction b, hab using Nat.le_induction with
+    | base => exact hptX_step a hb
+    | succ m hm ih => exact (ih (by lia)).trans (hptX_step m hb)
   have hsign_pt : ∀ (j : ℕ) (hj : j < pts.length),
       let isSucc := decide (dg = df + 1)
       let k := j / 2
@@ -506,31 +497,14 @@ theorem checkPairCert_sound {bf bg : List ℕ} {df dg : ℕ} {pts : List (ℕ ×
     rw [← hf_eq, ← hg_eq]
     exact ⟨natSignOk_pow_sound hq hs.1, natSignOk_pow_sound hq hs.2⟩
   rcases hdeg_disj with hd_succ | hd_eq
-  · -- Case `dg = df + 1`, `pts.length = 2 * df`
-    have hlen2 : pts.length = 2 * df := by lia
-    have hisSucc : decide (dg = df + 1) = true := decide_eq_true hd_succ
-    have hf_sign : ∀ (j : ℕ) (hj : j < pts.length),
-        0 < (-1 : ℝ) ^ (df - j / 2 - j % 2) * f.eval (ptX j hj) := fun j hj => by
-      have h := (hsign_pt j hj).1; simp only [hisSucc, ↓reduceIte] at h; exact h
-    have hg_sign : ∀ (j : ℕ) (hj : j < pts.length),
-        0 < (-1 : ℝ) ^ (df - j / 2) * g.eval (ptX j hj) := fun j hj => by
-      have h := (hsign_pt j hj).2; simp only [hisSucc, ↓reduceIte] at h; exact h
-    -- Construct `rf k ∈ (ptX (2k), ptX (2k + 1))` for `k < df`
-    exact roots_and_interlacing_of_succ_brackets hdf1 hdf hdg hflc hglc hg0
-      ptX hptX_neg hptX_step hptX_lt
-      hd_succ hlen2 hf_sign hg_sign
-  · -- Case `dg = df` (`1 ≤ df`), `pts.length = 2 * df - 1`
-    have hlen2 : pts.length = 2 * df - 1 := by lia
-    have hisSucc : decide (dg = df + 1) = false := decide_eq_false (by lia)
-    have hf_sign : ∀ (j : ℕ) (hj : j < pts.length),
-        0 < (-1 : ℝ) ^ (df - j / 2 - 1) * f.eval (ptX j hj) := fun j hj => by
-      have h := (hsign_pt j hj).1; simp only [hisSucc, Bool.false_eq_true, ↓reduceIte] at h; exact h
-    have hg_sign : ∀ (j : ℕ) (hj : j < pts.length),
-        0 < (-1 : ℝ) ^ (df - j / 2 - j % 2) * g.eval (ptX j hj) := fun j hj => by
-      have h := (hsign_pt j hj).2; simp only [hisSucc, Bool.false_eq_true, ↓reduceIte] at h; exact h
-    exact roots_and_interlacing_of_eq_brackets hdf1 hdf hdg hflc hglc hg0
-      ptX hptX_neg hptX_step hptX_lt
-      hd_eq hlen2 hf_sign hg_sign
+  · exact roots_and_interlacing_of_succ_brackets hdf1 hdf hdg hflc hglc hg0
+      ptX hptX_neg hptX_step hptX_lt hd_succ (by lia)
+      (fun j hj => by simpa [hd_succ] using (hsign_pt j hj).1)
+      (fun j hj => by simpa [hd_succ] using (hsign_pt j hj).2)
+  · exact roots_and_interlacing_of_eq_brackets hdf1 hdf hdg hflc hglc hg0
+      ptX hptX_neg hptX_step hptX_lt hd_eq (by lia)
+      (fun j hj => by simpa [hd_eq] using (hsign_pt j hj).1)
+      (fun j hj => by simpa [hd_eq] using (hsign_pt j hj).2)
 
 /-! ### 3. Batch Runner Connected to `dp132Table` & Small Base Cases (`n = 0, 1, 2`) -/
 

@@ -766,27 +766,14 @@ theorem cauchyPVAt_const_mul_curve {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → �
       = cauchyPVAt γ a b f z₀ := by
   have hmap : Filter.map (fun ε : ℝ => ε / ‖c‖) (𝓝[>] (0 : ℝ)) = 𝓝[>] (0 : ℝ) := by
     have hx : (0 : ℝ) < ‖c‖⁻¹ := inv_pos.mpr (norm_pos_iff.mpr hc)
-    have hcne : ‖c‖ ≠ 0 := norm_ne_zero_iff.mpr hc
-    have hsurj : Function.Surjective (fun x : ℝ => ‖c‖⁻¹ * x) := fun y =>
-      ⟨‖c‖ * y, by simpa using inv_mul_cancel_left₀ hcne y⟩
-    have hfun : (fun ε : ℝ => ε / ‖c‖) = fun ε => ‖c‖⁻¹ * ε := funext fun ε => div_eq_inv_mul ε ‖c‖
-    rw [hfun]
+    simp only [div_eq_inv_mul]
     conv_lhs => rw [← comap_mulLeft_nhdsGT_zero hx]
-    exact Filter.map_comap_of_surjective hsurj _
-  have hbodyeq : (fun ε : ℝ => ∫ t in a..b, if ‖c * γ t - c * z₀‖ > ε then
-        (fun z => c⁻¹ * f (c⁻¹ * z)) (c * γ t) * deriv (fun t => c * γ t) t else 0)
-      = (fun ε' : ℝ => ∫ t in a..b, if ‖γ t - z₀‖ > ε' then f (γ t) * deriv γ t else 0)
-          ∘ (fun ε => ε / ‖c‖) :=
-    funext fun ε =>
-      intervalIntegral.integral_congr fun t _ => truncated_const_mul_curve_eq hc ε t
-  calc cauchyPVAt (fun t => c * γ t) a b (fun z => c⁻¹ * f (c⁻¹ * z)) (c * z₀)
-      = Filter.limUnder (𝓝[>] (0 : ℝ))
-          ((fun ε' : ℝ => ∫ t in a..b, if ‖γ t - z₀‖ > ε' then f (γ t) * deriv γ t else 0)
-            ∘ (fun ε => ε / ‖c‖)) := congrArg (Filter.limUnder (𝓝[>] (0 : ℝ))) hbodyeq
-    _ = Filter.limUnder (𝓝[>] (0 : ℝ))
-          (fun ε' : ℝ => ∫ t in a..b, if ‖γ t - z₀‖ > ε' then f (γ t) * deriv γ t else 0) :=
-        limUnder_comp_of_map_eq hmap _
-    _ = cauchyPVAt γ a b f z₀ := rfl
+    exact Filter.map_comap_of_surjective (mul_left_surjective₀ hx.ne') _
+  unfold cauchyPVAt
+  refine Eq.trans ?_ (limUnder_comp_of_map_eq hmap _)
+  congr 1
+  funext ε
+  exact intervalIntegral.integral_congr fun t _ => truncated_const_mul_curve_eq hc ε t
 
 /-- Reversing the interval orientation negates a single-point Cauchy principal value. -/
 theorem HasCauchyPVAt.symm {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → ℂ} {z₀ L : ℂ}

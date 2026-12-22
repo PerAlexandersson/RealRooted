@@ -97,32 +97,18 @@ theorem chainCountBelow_eq_of_orderIso (rk : Q → ℕ) {k m : ℕ} (s : Fin k �
     chainCountBelow rk s x = chainCount (Finset.card : Finset (Fin m) → ℕ) s := by
   classical
   unfold chainCountBelow chainCount
-  refine Finset.card_bij (fun c hc => fun j => e ⟨c j, ?_⟩) ?_ ?_ ?_
-  · exact (Finset.mem_filter.1 hc).2.2.2 j
+  refine Finset.card_bij (fun c hc => fun j => e ⟨c j, (Finset.mem_filter.1 hc).2.2.2 j⟩)
+    ?_ (fun c₁ _ c₂ _ h => funext fun j => congrArg Subtype.val (e.injective (congrFun h j)))
+    ?_
   · intro c hc
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-    obtain ⟨hm, hr, hle⟩ := hc
-    refine ⟨fun a b hab => ?_, fun j => ?_⟩
-    · have hab' : (⟨c a, hle a⟩ : Set.Iic x) < ⟨c b, hle b⟩ := hm hab
-      exact e.strictMono hab'
-    · rw [he]
-      exact hr j
-  · intro c₁ hc₁ c₂ hc₂ h
-    funext j
-    have := congrFun h j
-    exact congrArg Subtype.val (e.injective this)
+    exact ⟨fun a b hab => e.strictMono (hc.1 hab), fun j => (he _).trans (hc.2.1 j)⟩
   · intro d hd
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd
-    obtain ⟨hm, hr⟩ := hd
-    refine ⟨fun j => (e.symm (d j)).1, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨fun a b hab => ?_, fun j => ?_, fun j => (e.symm (d j)).2⟩
-      · exact e.symm.strictMono (hm hab)
-      · have := he (e.symm (d j))
-        rw [OrderIso.apply_symm_apply] at this
-        rw [← this, hr j]
-    · funext j
-      exact e.apply_symm_apply (d j)
+    refine ⟨fun j => (e.symm (d j)).1, ?_, funext fun j => e.apply_symm_apply (d j)⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨fun a b hab => e.symm.strictMono (hd.1 hab), fun j => ?_, fun j => (e.symm (d j)).2⟩
+    rw [← he, OrderIso.apply_symm_apply, hd.2 j]
 
 end Chains
 
@@ -208,33 +194,22 @@ theorem chainCount_finset_eq_gapMultinomial :
       chainCount (Finset.card : Finset (Fin r) → ℕ) s = gapMultinomial r (univ.image s) := by
   intro k
   induction k with
-  | zero =>
-    intro r s _
-    rw [chainCount_zero, Finset.univ_eq_empty, Finset.image_empty]
-    simp [gapMultinomial]
+  | zero => exact fun r s _ => by simp [chainCount_zero, gapMultinomial]
   | succ k ih =>
     intro r s hs
     have hne : (univ.image s).Nonempty := ⟨s 0, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
-    have hmax := image_max'_eq_last hs hne
-    have herase := image_erase_last hs
     rw [chainCount_succ _ s hs, gapMultinomial]
     simp only [hne, ↓reduceDIte]
-    rw [hmax, herase]
+    rw [image_max'_eq_last hs hne, image_erase_last hs]
     have hstep : ∀ x ∈ (univ.filter fun x : Finset (Fin r) => x.card = s (Fin.last k) + 1),
         chainCountBelow (Finset.card : Finset (Fin r) → ℕ) (fun j : Fin k => s j.castSucc) x =
-          gapMultinomial (s (Fin.last k) + 1) (univ.image (fun j : Fin k => s j.castSucc)) := by
-      intro x hx
-      have hx' : x.card = s (Fin.last k) + 1 := (Finset.mem_filter.1 hx).2
-      rw [chainCountBelow_eq_of_orderIso _ _ x (boolIic x) (card_boolIic x),
-        ih x.card (fun j : Fin k => s j.castSucc) (hs.comp Fin.strictMono_castSucc), hx']
-    rw [Finset.sum_congr rfl hstep, Finset.sum_const, smul_eq_mul]
-    congr 1
-    have : (univ.filter fun x : Finset (Fin r) => x.card = s (Fin.last k) + 1) =
-        Finset.powersetCard (s (Fin.last k) + 1) univ := by
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_powersetCard,
-        Finset.subset_univ]
-    rw [this, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+          gapMultinomial (s (Fin.last k) + 1) (univ.image (fun j : Fin k => s j.castSucc)) :=
+      fun x hx => by
+        rw [chainCountBelow_eq_of_orderIso _ _ x (boolIic x) (card_boolIic x),
+          ih x.card (fun j : Fin k => s j.castSucc) (hs.comp Fin.strictMono_castSucc),
+          (Finset.mem_filter.1 hx).2]
+    rw [Finset.sum_congr rfl hstep, Finset.sum_const, smul_eq_mul, Finset.univ_filter_card_eq,
+      Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
 
 end Bool
 

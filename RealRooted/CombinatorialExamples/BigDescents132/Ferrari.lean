@@ -1815,34 +1815,24 @@ theorem checkZRange_sound {S count : ℕ} {lo step : ℤ} {P : FerrariZBox → B
     ∃ B : FerrariZBox, B.Mem S σ ∧ P B = true := by
   have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
   have hstR : (0 : ℝ) < (step : ℝ) := by exact_mod_cast hstep
-  have hlo_le : (lo : ℝ) ≤ σ * (S : ℝ) := (div_le_iff₀ hSR).mp hσ.1
-  have hhi_ge : σ * (S : ℝ) ≤ (lo : ℝ) + (step : ℝ) * (count : ℝ) := by
-    have h1 := (le_div_iff₀ hSR).mp hσ.2; push_cast at h1; linarith
-  let idx : ℕ := min (count - 1) (Nat.floor ((σ * (S : ℝ) - (lo : ℝ)) / (step : ℝ)))
-  have hidx_lt : idx < count := lt_of_le_of_lt (min_le_left _ _) (Nat.sub_lt hcnt zero_lt_one)
-  have hall := (List.all_eq_true.mp hcheck) idx (List.mem_range.mpr hidx_lt)
+  rw [div_le_iff₀ hSR, le_div_iff₀ hSR] at hσ
+  push_cast at hσ
+  obtain ⟨t, ht0, htc, ht⟩ : ∃ t : ℝ, 0 ≤ t ∧ t ≤ count ∧ step * t = σ * S - lo :=
+    ⟨(σ * S - lo) / step, div_nonneg (by linarith [hσ.1]) hstR.le,
+      (div_le_iff₀ hstR).mpr (by linarith [hσ.2]), by field_simp⟩
+  obtain ⟨idx, hlo, hhi, hidx⟩ : ∃ idx : ℕ, (idx : ℝ) ≤ t ∧ t ≤ idx + 1 ∧ idx < count := by
+    have := Nat.ceil_le.mpr htc
+    have := Nat.ceil_le_floor_add_one t
+    exact ⟨⌈t⌉₊ - 1, (Nat.cast_le.2 (by lia : ⌈t⌉₊ - 1 ≤ ⌊t⌋₊)).trans (Nat.floor_le ht0),
+      (Nat.le_ceil t).trans (by exact_mod_cast (by lia : ⌈t⌉₊ ≤ ⌈t⌉₊ - 1 + 1)), by lia⟩
+  have hall := (List.all_eq_true.mp hcheck) idx (List.mem_range.mpr hidx)
   simp only [Bool.and_eq_true] at hall
-  set a : ℤ := lo + step * (idx : ℤ)
-  set b : ℤ := lo + step * ((idx + 1 : ℕ) : ℤ)
-  have hnonneg : 0 ≤ (σ * (S : ℝ) - (lo : ℝ)) / (step : ℝ) :=
-    div_nonneg (by linarith) hstR.le
-  have ha_le : (a : ℝ) / (S : ℝ) ≤ σ := by
-    have h1 : (idx : ℝ) ≤ (σ * (S : ℝ) - (lo : ℝ)) / (step : ℝ) :=
-      le_trans (Nat.cast_le.mpr (min_le_right _ _)) (Nat.floor_le hnonneg)
-    rw [le_div_iff₀ hstR] at h1
-    rw [div_le_iff₀ hSR]; push_cast [a]; linarith
-  have hb_ge : σ ≤ (b : ℝ) / (S : ℝ) := by
-    rw [le_div_iff₀ hSR]; push_cast [b]
-    by_cases hmin : Nat.floor ((σ * (S : ℝ) - (lo : ℝ)) / (step : ℝ)) ≤ count - 1
-    · have hidx_eq : idx = Nat.floor ((σ * (S : ℝ) - (lo : ℝ)) / (step : ℝ)) := min_eq_right hmin
-      have h1 : (σ * (S : ℝ) - (lo : ℝ)) / (step : ℝ) < ((idx + 1 : ℕ) : ℝ) := by
-        rw [hidx_eq]; push_cast; exact Nat.lt_floor_add_one _
-      rw [div_lt_iff₀ hstR] at h1; push_cast at h1; linarith
-    · have hidx_eq : idx = count - 1 := min_eq_left (le_of_not_ge hmin)
-      have hsucc : (idx : ℝ) + 1 = (count : ℝ) := by
-        have : idx + 1 = count := by lia
-        exact_mod_cast this
-      nlinarith
-  exact ⟨mkFerrariZBox S a b, ferrariZBox_sound hall.1 ⟨ha_le, hb_ge⟩, hall.2⟩
+  refine ⟨_, ferrariZBox_sound hall.1 ⟨(div_le_iff₀ hSR).2 ?_, (le_div_iff₀ hSR).2 ?_⟩, hall.2⟩
+  · change ((lo + step * idx : ℤ) : ℝ) ≤ σ * S
+    push_cast
+    nlinarith
+  · change σ * S ≤ ((lo + step * ((idx + 1 : ℕ) : ℤ) : ℤ) : ℝ)
+    push_cast
+    nlinarith
 
 end RealRooted.BigDescents132.Lee

@@ -21,37 +21,19 @@ def peakGeneratingPolynomial (n : ℕ) : ℝ[X] :=
   Finset.genPoly (Finset.univ : Finset {p : DyckWord // p.semilength = n})
     (fun p => p.1.peakCount)
 
-private lemma cast_narayana_succ_eq_transform (n j : ℕ) :
+private theorem cast_narayana_succ_eq_transform (n j : ℕ) :
     (Nat.narayana (n + 1) (j + 1) : ℝ) =
       RealRooted.narayanaTransformCoeff 1 n j := by
-  have hN := Nat.narayana_mul (n + 1) (j + 1) (by positivity) (by positivity)
-  have hchoose := Nat.add_one_mul_choose_eq n j
-  have hchoose' : ((n + 1 : ℕ) : ℝ) * (Nat.choose n j : ℝ) =
-      (Nat.choose (n + 1) (j + 1) : ℝ) * ((j + 1 : ℕ) : ℝ) := by
-    exact_mod_cast hchoose
-  have hN' : ((n + 1 : ℕ) : ℝ) * (Nat.narayana (n + 1) (j + 1) : ℝ) =
+  have hN : ((n + 1 : ℕ) : ℝ) * (Nat.narayana (n + 1) (j + 1) : ℝ) =
       (Nat.choose (n + 1) (j + 1) : ℝ) * (Nat.choose (n + 1) j : ℝ) := by
-    exact_mod_cast hN
-  dsimp [RealRooted.narayanaTransformCoeff]
-  have hden : Nat.choose (1 + j) j = j + 1 := by
-    rw [add_comm]
-    exact Nat.choose_succ_self_right j
-  rw [hden]
-  apply (eq_div_iff (by positivity : ((j + 1 : ℕ) : ℝ) ≠ 0)).2
-  have h₁ := congrArg (fun x : ℝ => x * ((j + 1 : ℕ) : ℝ)) hN'
-  have h₂ : ((n + 1 : ℕ) : ℝ) * (Nat.narayana (n + 1) (j + 1) : ℝ) *
-      ((j + 1 : ℕ) : ℝ) = ((n + 1 : ℕ) : ℝ) * (Nat.choose n j : ℝ) *
-      (Nat.choose (n + 1) j : ℝ) := by
-    calc
-      _ = (Nat.choose (n + 1) (j + 1) : ℝ) *
-          (Nat.choose (n + 1) j : ℝ) * ((j + 1 : ℕ) : ℝ) := h₁
-      _ = ((Nat.choose (n + 1) (j + 1) : ℝ) * ((j + 1 : ℕ) : ℝ)) *
-          (Nat.choose (n + 1) j : ℝ) := by ring
-      _ = (((n + 1 : ℕ) : ℝ) * (Nat.choose n j : ℝ)) *
-          (Nat.choose (n + 1) j : ℝ) := by rw [← hchoose']
-      _ = _ := by ring
-  have hnpos : 0 < ((n + 1 : ℕ) : ℝ) := by positivity
-  nlinarith [h₂]
+    exact_mod_cast Nat.narayana_mul (n + 1) (j + 1) (by positivity) (by positivity)
+  have hc : ((n + 1 : ℕ) : ℝ) * (Nat.choose n j : ℝ) =
+      (Nat.choose (n + 1) (j + 1) : ℝ) * ((j + 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.add_one_mul_choose_eq n j
+  rw [RealRooted.narayanaTransformCoeff, add_comm 1 j, Nat.choose_succ_self_right,
+    eq_div_iff (by positivity)]
+  refine mul_left_cancel₀ (by positivity : ((n + 1 : ℕ) : ℝ) ≠ 0) ?_
+  linear_combination ((j + 1 : ℕ) : ℝ) * hN - (Nat.choose (n + 1) j : ℝ) * hc
 
 /-- Dyck peak enumeration is the shifted ordinary Narayana polynomial. -/
 theorem peakGeneratingPolynomial_eq_narayanaPolynomial (n : ℕ) :

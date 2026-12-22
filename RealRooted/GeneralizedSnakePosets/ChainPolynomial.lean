@@ -161,24 +161,15 @@ theorem chainPolynomial_eq_sdiff_add_sum [DecidableEq α] {r : α → α → Pro
   induction Q using Finset.induction_on with
   | empty => simp
   | insert q Q hqQ ih =>
-      have hQ' : Q ⊆ D := (Finset.subset_insert _ _).trans hQ
-      have hq : q ∈ D \ Q := Finset.mem_sdiff.mpr ⟨hQ (Finset.mem_insert_self _ _), hqQ⟩
-      have hcomp : comparableWith r (D \ Q) q = comparableWith r D q := by
-        ext d
-        simp only [mem_comparableWith, Finset.mem_sdiff]
-        constructor
-        · rintro ⟨⟨hd, -⟩, h⟩
-          exact ⟨hd, h⟩
-        · rintro ⟨hd, h⟩
-          refine ⟨⟨hd, fun hdQ => ?_⟩, h⟩
-          rcases h with h | h
-          · exact hanti d (Finset.mem_insert_of_mem hdQ) q (Finset.mem_insert_self _ _) h
-          · exact hanti q (Finset.mem_insert_self _ _) d (Finset.mem_insert_of_mem hdQ) h
-      rw [ih hQ' fun a ha b hb => hanti a (Finset.mem_insert_of_mem ha) b
-          (Finset.mem_insert_of_mem hb),
-        chainPolynomial_eq_erase_add hirr hq, hcomp, Finset.sdiff_insert,
-        Finset.sum_insert hqQ]
-      ring
+    have hq : q ∈ D \ Q := Finset.mem_sdiff.mpr ⟨hQ (Finset.mem_insert_self _ _), hqQ⟩
+    have hcomp : comparableWith r (D \ Q) q = comparableWith r D q := by
+      ext d
+      simp only [mem_comparableWith, Finset.mem_sdiff]
+      grind
+    rw [ih ((Finset.subset_insert _ _).trans hQ) fun a ha b hb =>
+        hanti a (Finset.mem_insert_of_mem ha) b (Finset.mem_insert_of_mem hb),
+      chainPolynomial_eq_erase_add hirr hq, hcomp, Finset.sdiff_insert, Finset.sum_insert hqQ]
+    ring
 
 /-! ## Rook polynomials as chain polynomials -/
 
