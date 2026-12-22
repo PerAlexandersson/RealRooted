@@ -95,30 +95,24 @@ noncomputable def generatingFunction (h : ℝ) : PowerSeries (Polynomial ℝ) :=
 private theorem coeff_upFactor_mul_pairFactor (m j k : ℕ) :
     (((upFactor ^ m * pairFactor ^ j).coeff (-1))).coeff k =
       (j.choose k : ℝ) * (m.choose (k + 1) : ℝ) := by
-  have he : (upFactor ^ m * pairFactor ^ j).coeff (-1) =
-      ∑ l ∈ Finset.range (j + 1),
-        Polynomial.C ((j.choose l : ℝ) * (m.choose (l + 1) : ℝ)) * Polynomial.X ^ l := by
+  have he : (upFactor ^ m * pairFactor ^ j).coeff (-1) = ∑ l ∈ Finset.range (j + 1),
+      Polynomial.C ((j.choose l : ℝ) * (m.choose (l + 1) : ℝ)) * Polynomial.X ^ l := by
     rw [pairFactor, add_comm, add_pow, Finset.mul_sum,
       AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
-    apply Finset.sum_congr rfl
-    intro l _
-    have ht : upFactor ^ m *
-        ((LaurentPolynomial.C Polynomial.X * LaurentPolynomial.T 1) ^ l *
-          1 ^ (j - l) * (j.choose l : LaurentPolynomial (Polynomial ℝ))) =
-        LaurentPolynomial.C ((j.choose l : Polynomial ℝ) * Polynomial.X ^ l) *
-          (upFactor ^ m * LaurentPolynomial.T l) := by
-      simp only [mul_pow, one_pow, mul_one, ← map_pow, LaurentPolynomial.T_pow]
-      simp only [map_mul, map_natCast]
-      ring
-    rw [ht, ← LaurentPolynomial.single_eq_C, AddMonoidAlgebra.coeff_single_zero_mul]
-    rw [upFactor, LaurentPolynomial.coeff_one_add_T_neg_pow_mul_T]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    simp only [mul_pow, one_pow, mul_one, ← map_pow, LaurentPolynomial.T_pow]
+    rw [show ∀ a b c d : LaurentPolynomial (Polynomial ℝ),
+        a * (b * c * d) = b * d * (a * c) from fun a b c d => by ring,
+      ← map_natCast LaurentPolynomial.C, ← map_mul, ← LaurentPolynomial.single_eq_C,
+      AddMonoidAlgebra.coeff_single_zero_mul, upFactor,
+      LaurentPolynomial.coeff_one_add_T_neg_pow_mul_T]
     simp only [map_mul, Polynomial.C_eq_natCast]
     ring
   rw [he, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
   split_ifs with hk
   · rfl
-  · rw [Nat.choose_eq_zero_of_lt (by lia : j < k), Nat.cast_zero, zero_mul]
+  · simp [Nat.choose_eq_zero_of_lt (by lia : j < k)]
 
 /-- The Laurent kernel is the specialization of the normalized quadratic logarithm. -/
 theorem kernel_eq (h : ℝ) :

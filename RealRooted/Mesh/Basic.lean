@@ -234,17 +234,12 @@ theorem comp_C_mul_X {p : ℝ[X]} {α a : ℝ} (h : p.MeshGE α) (ha : 0 < a) :
       · exact h.1.comp_of_natDegree_le_one (by simp [ha.ne']))
   · have hα : 0 < α := lt_of_le_of_ne h.2.1 (Ne.symm hα0)
     rw [iff_interl_comp_sub (div_pos hα ha)]
-    have hinterl := (iff_interl_comp_sub hα).1 h
-    have hscaled := hinterl.comp_C_mul_X ha
     have hcomp :
         (p.comp (X - C α)).comp (C a * X) =
           (p.comp (C a * X)).comp (X - C (α / a)) := by
-      simp only [comp_assoc, sub_comp, mul_comp, X_comp, C_comp]
-      congr 1
-      rw [mul_sub, ← C_mul]
-      congr 1
-      field_simp
-    rwa [hcomp] at hscaled
+      simp only [comp_assoc, sub_comp, mul_comp, X_comp, C_comp, mul_sub, ← C_mul,
+        mul_div_cancel₀ _ ha.ne']
+    exact hcomp ▸ ((iff_interl_comp_sub hα).1 h).comp_C_mul_X ha
 
 /-- Sign-normalized equivalence between strict interlacing and stable pencils. -/
 private theorem stablePencil_strictInterl_aux {p : ℝ[X]} (α : ℝ) (hp0 : p ≠ 0) :

@@ -232,21 +232,14 @@ theorem commutator_commutator_eq_zero_iff (L : Module.End K K[X]) :
         differentialTerm ((commutator (LinearMap.mulLeft K X) L) 1) 1 := by
   constructor
   · intro h
-    let B := (commutator (LinearMap.mulLeft K X) L) 1
-    have hB : commutator (LinearMap.mulLeft K X) L = LinearMap.mulLeft K B := by
-      dsimp only [B]
-      generalize he : commutator (LinearMap.mulLeft K X) L = M at h ⊢
-      exact eq_mulLeft_of_commutator_eq_zero (K := K) M h
-    have hz : commutator (LinearMap.mulLeft K X) (L - differentialTerm B 1) = 0 := by
-      rw [map_sub, commutator_differentialTerm_succ B 0]
-      simpa only [Nat.cast_zero, zero_add, one_smul, differentialTerm, pow_zero,
-        mul_one, sub_eq_zero] using hB
-    have hA := eq_mulLeft_of_commutator_eq_zero (K := K) (L - differentialTerm B 1) hz
-    have hone : (L - differentialTerm B 1) 1 = L 1 := by
-      simp only [LinearMap.sub_apply, differentialTerm_apply, Function.iterate_one,
-        derivative_one, mul_zero, sub_zero]
-    rw [hone] at hA
-    exact (sub_eq_iff_eq_add).mp hA
+    have hB := eq_mulLeft_of_commutator_eq_zero (K := K) _ h
+    have hA := eq_mulLeft_of_commutator_eq_zero (K := K)
+      (L - differentialTerm ((commutator (LinearMap.mulLeft K X) L) 1) 1) (by
+        rw [map_sub, commutator_differentialTerm_succ _ 0]
+        simpa only [Nat.cast_zero, zero_add, one_smul, differentialTerm, pow_zero,
+          mul_one, sub_eq_zero] using hB)
+    simpa only [LinearMap.sub_apply, differentialTerm_apply, Function.iterate_one,
+      derivative_one, mul_zero, sub_zero, sub_eq_iff_eq_add] using hA
   · intro h
     have hδ : commutator (LinearMap.mulLeft K X) L =
         differentialTerm ((commutator (LinearMap.mulLeft K X) L) 1) 0 := by
@@ -281,27 +274,19 @@ theorem commutator_residueShift_eq_zero_iff {r : ℕ} (hr : 0 < r)
       ∃! p : K[X], L = matrixOperator (veroneseMulMatrix r p) := by
   constructor
   · intro h
-    let T := (residueConj hr).symm L
-    have hT : commutator (LinearMap.mulLeft K X) T = 0 := by
-      apply (residueConj hr).injective
-      rw [residueConj_commutator, RingEquiv.apply_symm_apply, h, map_zero]
-    have heq := eq_mulLeft_of_commutator_eq_zero (K := K) T hT
-    refine ⟨T 1, ?_, ?_⟩
-    · change L = matrixOperator (veroneseMulMatrix r (T 1))
-      rw [← residueConj_mulLeft hr, ← heq, RingEquiv.apply_symm_apply]
-    · intro p hp
-      have heq' : T = LinearMap.mulLeft K p := by
-        apply (residueConj hr).injective
-        rw [RingEquiv.apply_symm_apply, residueConj_mulLeft, hp]
-      simp only [heq', LinearMap.mulLeft_apply, mul_one]
+    obtain ⟨T, rfl⟩ := (residueConj hr).surjective L
+    have hT : commutator (LinearMap.mulLeft K X) T = 0 :=
+      (residueConj hr).injective (by rw [residueConj_commutator, h, map_zero])
+    refine ⟨T 1, ?_, fun p hp => ?_⟩
+    · beta_reduce
+      rw [← residueConj_mulLeft hr, ← eq_mulLeft_of_commutator_eq_zero (K := K) T hT]
+    · have : T = LinearMap.mulLeft K p :=
+        (residueConj hr).injective (by rw [residueConj_mulLeft, hp])
+      simp only [this, LinearMap.mulLeft_apply, mul_one]
   · rintro ⟨p, rfl, _⟩
-    rw [← residueConj_mulLeft hr, ← residueConj_commutator]
-    have hz : commutator (LinearMap.mulLeft K X) (LinearMap.mulLeft K p) = 0 := by
-      apply LinearMap.ext
-      intro q
-      simp only [commutator_apply, LinearMap.mulLeft_apply, LinearMap.zero_apply]
-      ring
-    rw [hz, map_zero]
+    rw [← residueConj_mulLeft hr, ← residueConj_commutator, commutator_def,
+      Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← LinearMap.mulLeft_mul,
+      ← LinearMap.mulLeft_mul, mul_comm, sub_self, map_zero]
 
 /-- The multiplication centralizer criterion for polynomial matrices. -/
 theorem matrix_commute_iff_existsUnique {r : ℕ} (hr : 0 < r)
@@ -393,30 +378,19 @@ theorem commutator_residueShift_first_order_iff {r : ℕ} (hr : 0 < r)
         commutator (residueShift hr) L = matrixOperator (veroneseMulMatrix r B) := by
   constructor
   · intro hz
-    let T := (residueConj hr).symm L
-    have hs : commutator (LinearMap.mulLeft K X)
-        (commutator (LinearMap.mulLeft K X) T) = 0 := by
-      apply (residueConj hr).injective
-      rw [residueConj_commutator, residueConj_commutator,
-        RingEquiv.apply_symm_apply, hz, map_zero]
-    have hconj : residueConj hr T = L := (residueConj hr).apply_symm_apply L
-    have hT := (commutator_commutator_eq_zero_iff T).mp hs
+    obtain ⟨T, rfl⟩ := (residueConj hr).surjective L
+    have hs : commutator (LinearMap.mulLeft K X) (commutator (LinearMap.mulLeft K X) T) = 0 :=
+      (residueConj hr).injective (by
+        rw [residueConj_commutator, residueConj_commutator, hz, map_zero])
     refine ⟨T 1, (commutator (LinearMap.mulLeft K X) T) 1, ?_, ?_⟩
-    · have h := congrArg (residueConj hr) hT
-      simpa only [hconj, map_add, differentialTerm, map_mul,
-        map_pow, pow_one, residueConj_mulLeft, residueDerivative] using h
-    · have h : commutator (LinearMap.mulLeft K X) T =
-          LinearMap.mulLeft K ((commutator (LinearMap.mulLeft K X) T) 1) := by
-        generalize he : commutator (LinearMap.mulLeft K X) T = M at hs ⊢
-        exact eq_mulLeft_of_commutator_eq_zero (K := K) M hs
-      have hc := congrArg (residueConj hr) h
-      simpa only [residueConj_commutator, hconj, residueConj_mulLeft] using hc
+    · simpa only [map_add, differentialTerm, map_mul, map_pow, pow_one, residueConj_mulLeft,
+        residueDerivative] using
+        congrArg (residueConj hr) ((commutator_commutator_eq_zero_iff T).mp hs)
+    · simpa only [residueConj_commutator, residueConj_mulLeft] using
+        congrArg (residueConj hr) (eq_mulLeft_of_commutator_eq_zero (K := K) _ hs)
   · rintro ⟨A, B, _, hB⟩
-    rw [hB]
-    exact (commutator_residueShift_eq_zero_iff hr _).mpr ⟨B, rfl, fun p hp => by
-      have hm := matrixOperator_injective hp
-      have hp0 := eq_recompose_first_column hr (veroneseMulMatrix r B) hm
-      have hB0 := eq_recompose_first_column hr (veroneseMulMatrix r B) rfl
-      exact hp0.trans hB0.symm⟩
+    rw [hB, ← residueConj_mulLeft hr, ← residueConj_commutator, commutator_def,
+      Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← LinearMap.mulLeft_mul,
+      ← LinearMap.mulLeft_mul, mul_comm, sub_self, map_zero]
 
 end RealRooted.Veronese

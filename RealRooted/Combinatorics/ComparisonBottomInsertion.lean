@@ -437,28 +437,17 @@ theorem comparisonBottomSupport_exceptional_pair {w : List Nat}
       insert 2
         ((comparisonBottomSupport w).map
           (succEmbedding.trans succEmbedding)) := by
-  cases w with
-  | nil => simp [StartsWithAscent] at hw
-  | cons a w =>
-    cases w with
-    | nil => simp [StartsWithAscent] at hw
-    | cons b w =>
-      change a < b at hw
-      rw [step_exceptional_pair]
-      simp only [comparisonBottomSupport]
-      rw [ite_eq_left (by lia), ite_eq_right (by lia), ite_eq_left (by lia)]
-      simp only [List.map_cons]
-      change insert 2
-          (if 2 < b + 2 then
-            comparisonBottomSupport ((b + 2) :: w.map (fun x => x + 2))
-          else insert (b + 2)
-            (comparisonBottomSupport ((b + 2) :: w.map (fun x => x + 2)))) = _
-      rw [ite_eq_left (by lia)]
-      change insert 2
-        (comparisonBottomSupport ((b :: w).map (fun x => x + 2))) = _
-      rw [show (b :: w).map (fun x => x + 2) = raise (raise (b :: w)) by
+  rcases w with _ | ⟨a, _ | ⟨b, w⟩⟩
+  · simp [StartsWithAscent] at hw
+  · simp [StartsWithAscent] at hw
+  · have hab : a < b := hw
+    have h : comparisonBottomSupport ((b + 2) :: w.map (fun x => x + 2)) =
+        (comparisonBottomSupport (b :: w)).map (succEmbedding.trans succEmbedding) := by
+      rw [show ((b + 2) :: w.map (fun x => x + 2)) = raise (raise (b :: w)) by
           simp [raise, Nat.add_assoc], comparisonBottomSupport_raise,
         comparisonBottomSupport_raise, Finset.map_map]
+    rw [step_exceptional_pair]
+    simp [comparisonBottomSupport, hab, h, show 0 < b by lia]
 
 /-- The exceptional pair shifts a bounded support by two and adds bottom two. -/
 theorem mem_comparisonBottomSupport_exceptional_pair_bounds
@@ -488,22 +477,11 @@ theorem comparisonBottomMonomial_exceptional_pair
   have htwo : 2 ∉
       (comparisonBottomSupport w).map
         (succEmbedding.trans succEmbedding) := by
-    intro hmem
-    rw [Finset.mem_map] at hmem
-    obtain ⟨x, hx, hxeq⟩ := hmem
-    have hxzero : x = 0 := by
-      change x + 2 = 2 at hxeq
-      lia
-    subst x
-    exact zero_not_mem_comparisonBottomSupport hpos hx
+    simpa [succEmbedding] using zero_not_mem_comparisonBottomSupport hpos
   rw [comparisonBottomMonomial,
     comparisonBottomSupport_exceptional_pair hw,
-    MvPolynomial.finsetMonomial_insert htwo]
-  congr 1
-  rw [comparisonBottomMonomial]
-  exact (MvPolynomial.rename_finsetMonomial
-    (succEmbedding.trans succEmbedding)
-      (succEmbedding.trans succEmbedding).injective
-        (comparisonBottomSupport w)).symm
+    MvPolynomial.finsetMonomial_insert htwo, comparisonBottomMonomial,
+    MvPolynomial.rename_finsetMonomial _ (succEmbedding.trans succEmbedding).injective]
+  rfl
 
 end RealRooted.MinimumInsertionWord

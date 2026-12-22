@@ -102,24 +102,14 @@ private theorem coefficient_markedEvaluation {D : PowerSeries ℝ}
       change (monomial k a).eval₂ _ _ = _
       simp only [eval₂_monomial, RingHom.comp_apply, mul_pow, ← map_pow]
       rw [← mul_assoc, ← map_mul]
-    rw [heval, mul_left_comm, PowerSeries.coeff_C_mul, ← map_mul,
-      PowerSeries.coeff_map]
-    have heq : C (n.factorial : ℝ) * (C a * X ^ k *
-        C (PowerSeries.coeff n (PowerSeries.exp ℝ * D ^ k))) =
-        C ((n.factorial : ℝ) * a * PowerSeries.coeff n (PowerSeries.exp ℝ * D ^ k)) *
-          X ^ k := by
-      simp only [map_mul]
-      ring
-    rw [heq]
+    rw [heval, mul_left_comm, PowerSeries.coeff_C_mul, ← map_mul, PowerSeries.coeff_map]
     ext j
-    rw [coeff_C_mul_X_pow, coeff_factorialHadamardProduct, coeff_monomial]
-    by_cases hj : k = j
-    · subst j
-      rw [ite_eq_left rfl, Finsupp.single_eq_same, coeff_singletonExponentialRow hD]
-      have hk : (k.factorial : ℝ) ≠ 0 := by positivity
-      field_simp [hk]
-    · simp only [ite_eq_right (Ne.symm hj), Finsupp.single_eq_of_ne (Ne.symm hj),
-        mul_zero, zero_mul]
+    simp only [coeff_C_mul, coeff_mul_C, coeff_X_pow, coeff_factorialHadamardProduct,
+      coeff_monomial, coeff_singletonExponentialRow hD]
+    obtain rfl | hj := eq_or_ne k j
+    · rw [ite_eq_left rfl, Finsupp.single_eq_same]
+      field_simp
+    · simp [hj.symm, Finsupp.single_eq_of_ne hj.symm]
 
 /-- The literal bipartite EGF coefficient equals the factorial Hadamard
 product of the two literal singleton EGF rows. -/

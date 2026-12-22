@@ -188,23 +188,17 @@ private theorem coeff_term (hw : w.natDegree ≤ 2) {f g : ℝ[X]} {k : ℕ}
   by_cases hkg : k ≤ g.natDegree
   · have h1 : (C (c k) * w ^ k).natDegree ≤ k * 2 :=
       (natDegree_C_mul_le _ _).trans (natDegree_pow_le_of_le k hw)
-    have h2 := natDegree_iterate_derivative f k
-    have h3 := natDegree_iterate_derivative g k
-    have hF : ((derivative^[k]) f).coeff (f.natDegree - k) =
-        (f.natDegree.descFactorial k : ℝ) * f.leadingCoeff := by
-      rw [coeff_iterate_derivative, Nat.sub_add_cancel hk, nsmul_eq_mul, coeff_natDegree]
-    have hG : ((derivative^[k]) g).coeff (g.natDegree - k) =
-        (g.natDegree.descFactorial k : ℝ) * g.leadingCoeff := by
-      rw [coeff_iterate_derivative, Nat.sub_add_cancel hkg, nsmul_eq_mul, coeff_natDegree]
-    have e : f.natDegree + g.natDegree =
-        (k * 2 + (f.natDegree - k)) + (g.natDegree - k) := by lia
-    rw [e, coeff_mul_add_eq_of_natDegree_le (natDegree_mul_le_of_le h1 h2) h3,
-      coeff_mul_add_eq_of_natDegree_le h1 h2, coeff_C_mul, coeff_pow_of_natDegree_le hw, hF, hG]
+    have key (p : ℝ[X]) (hp : k ≤ p.natDegree) : ((derivative^[k]) p).coeff (p.natDegree - k) =
+        (p.natDegree.descFactorial k : ℝ) * p.leadingCoeff := by
+      rw [coeff_iterate_derivative, Nat.sub_add_cancel hp, nsmul_eq_mul, coeff_natDegree]
+    rw [show f.natDegree + g.natDegree = (k * 2 + (f.natDegree - k)) + (g.natDegree - k) by lia,
+      coeff_mul_add_eq_of_natDegree_le (natDegree_mul_le_of_le h1
+        (natDegree_iterate_derivative f k)) (natDegree_iterate_derivative g k),
+      coeff_mul_add_eq_of_natDegree_le h1 (natDegree_iterate_derivative f k), coeff_C_mul,
+      coeff_pow_of_natDegree_le hw, key f hk, key g hkg]
     ring
   · have hdeg : g.natDegree < k := by lia
-    rw [iterate_derivative_eq_zero hdeg, mul_zero, coeff_zero,
-      Nat.descFactorial_eq_zero_iff_lt.mpr hdeg]
-    simp
+    simp [iterate_derivative_eq_zero hdeg, Nat.descFactorial_eq_zero_iff_lt.mpr hdeg]
 
 /-- The degree of a derivative product with a quadratic weight is at most the sum of the input
 degrees. -/

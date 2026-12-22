@@ -230,25 +230,16 @@ lemma column_le (N j : ℕ) :
       + (if j = 0 then |2 - aConst| * (3 / 2) else 0)
       + (if j = 1 then |3 - aConst| * (5 / 3) else 0)
       + 36 * aConst * Ssum 3 * ∑ k ∈ Finset.range N, |phi j (k + 2)| * (π / 6) ^ (k + 2) := by
-  have h1 : ∑ i ∈ Finset.range N, columnWeight i * |rMat i j| ≤
-      ∑ i ∈ Finset.range N, (aConst * (columnWeight i * |coeff (i + 2) (hS * X ^ j)|)
-        + (if j = 0 then |2 - aConst| * (columnWeight i * |coeff (i + 2) qS|) else 0)
-        + (if j = 1 then |3 - aConst| * (columnWeight i * |coeff (i + 2) (qS * fS)|) else 0)
-        + columnWeight i * |tailR j i|) := by
-    apply Finset.sum_le_sum; intro i _
-    have := mul_le_mul_of_nonneg_left (abs_rMat_le i j) (columnWeight_pos i).le
-    refine this.trans (le_of_eq ?_)
-    split_ifs <;> ring
-  refine h1.trans ?_
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+  refine (Finset.sum_le_sum fun i _ =>
+    mul_le_mul_of_nonneg_left (abs_rMat_le i j) (columnWeight_pos i).le).trans ?_
+  simp only [mul_add, mul_ite, mul_zero, Finset.sum_add_distrib, mul_left_comm (columnWeight _),
+    ← Finset.mul_sum, Finset.sum_ite_irrel]
   refine add_le_add (add_le_add (add_le_add le_rfl ?_) ?_) (sum_tailR_le j N)
   · split_ifs
-    · rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (weighted_qS_le N) (abs_nonneg _)
+    · exact mul_le_mul_of_nonneg_left (weighted_qS_le N) (abs_nonneg _)
     · simp
   · split_ifs
-    · rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (weighted_qf_le N) (abs_nonneg _)
+    · exact mul_le_mul_of_nonneg_left (weighted_qf_le N) (abs_nonneg _)
     · simp
 
 /-! ### Numerical constants -/

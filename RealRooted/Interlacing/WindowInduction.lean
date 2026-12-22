@@ -137,19 +137,13 @@ theorem comp_C_mul_X {P : ℕ → ℝ[X]} {degreeLaw : ℕ → ℕ}
     {E : Finset WindowEdge} {n w : ℕ}
     (h : WindowInvariant P degreeLaw E n w) {a : ℝ} (ha : 0 < a) :
     WindowInvariant (fun k ↦ (P k).comp (C a * X)) degreeLaw E n w := by
-  refine ⟨?_, ?_, ?_, ?_, h.source_lt, h.target_lt, ?_⟩
-  · exact fun i hi => (isRealRooted_comp_C_mul_X (h.ne_zero i hi) (h.splits i hi) ha.ne').1
-  · exact fun i hi => (isRealRooted_comp_C_mul_X (h.ne_zero i hi) (h.splits i hi) ha.ne').2
-  · intro i hi
-    rw [Polynomial.natDegree_comp, h.natDegree_eq i hi]
-    simp [ha.ne']
-  · intro i hi
-    unfold HasPosLeadingCoeff
-    rw [Polynomial.leadingCoeff_comp (by simp [ha.ne'])]
-    simp only [leadingCoeff_mul, leadingCoeff_C, leadingCoeff_X, mul_one]
-    exact mul_pos (h.posLeadingCoeff i hi) (pow_pos ha _)
-  · intro e he
-    have hedge := h.edge e he
+  refine ⟨fun i hi => (isRealRooted_comp_C_mul_X (h.ne_zero i hi) (h.splits i hi) ha.ne').1,
+    fun i hi => (isRealRooted_comp_C_mul_X (h.ne_zero i hi) (h.splits i hi) ha.ne').2,
+    fun i hi => ?_, fun i hi => ?_, h.source_lt, h.target_lt, fun e he => ?_⟩
+  · simp [Polynomial.natDegree_comp, h.natDegree_eq i hi, ha.ne']
+  · rw [HasPosLeadingCoeff, Polynomial.leadingCoeff_comp (by simp [ha.ne'])]
+    simpa using mul_pos (h.posLeadingCoeff i hi) (pow_pos ha _)
+  · have hedge := h.edge e he
     cases hk : e.kind with
     | interlaces =>
         rw [WindowEdge.Holds, hk] at hedge ⊢

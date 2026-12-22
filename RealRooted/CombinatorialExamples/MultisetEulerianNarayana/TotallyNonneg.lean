@@ -232,26 +232,12 @@ theorem coefficientFactor_mulVec_coefficientVector {N d : ℕ} {a : ℝ} (ha : 0
   cases N with
   | zero => lia
   | succ N =>
-      rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩
-      · simp only [coefficientVector]
-        simp [factorDiagonal, step_coeff_zero ha, ha.ne']
-      · by_cases hi : i.val ≤ d
-        · simp only [coefficientVector]
-          by_cases hid : d ≤ i.val
-          · have hfi1 : f.coeff (i.val + 1) = 0 :=
-              coeff_eq_zero_of_natDegree_lt (by lia)
-            simp [factorDiagonal, factorSubdiagonal, hi, hfi1,
-              step_coeff_succ ha]
-          · have hle : i.val + 1 ≤ d := by lia
-            simp [factorDiagonal, factorSubdiagonal, hi, hle,
-              step_coeff_succ ha]
-        · have hfi : f.coeff i.val = 0 :=
-            coeff_eq_zero_of_natDegree_lt (by lia)
-          have hfi1 : f.coeff (i.val + 1) = 0 :=
-            coeff_eq_zero_of_natDegree_lt (by lia)
-          simp only [coefficientVector]
-          simp [factorDiagonal, factorSubdiagonal, hi, hfi, hfi1,
-            step_coeff_succ ha]
+    rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩
+    · simp [coefficientVector, factorDiagonal, step_coeff_zero ha, ha.ne']
+    · have hf (n) (hn : d < n) : f.coeff n = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
+      simp only [coefficientVector, Fin.val_succ, step_coeff_succ ha, factorDiagonal,
+        factorSubdiagonal]
+      split_ifs <;> simp_all
 
 /-- The full padded factor product acts as the corresponding composite step word.
 

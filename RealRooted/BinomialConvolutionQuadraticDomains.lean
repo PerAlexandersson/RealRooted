@@ -81,26 +81,19 @@ private theorem compact_source_suffices {θ A B D u v : ℝ} (hθ : 0 < θ) (hA 
       (derivProductPowMap (C A * X ^ 2 + C B * X + C D) (assocCoeff θ⁻¹ A) X p) := by
   have hw : (C A * X ^ 2 + C B * X + C D : ℝ[X]).natDegree ≤ 2 := by compute_degree
   have hc : (C A * X ^ 2 + C B * X + C D : ℝ[X]).coeff 2 = A := by simp
-  have hpair := fun r hr s hs => mixed_splits (B := B) (D := D) hθ hA (r := r) (s := s) hr hs
-  have htest : ∀ q : ℝ[X], IsRealRootedIn
-      {r | 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D} q →
-      q.natDegree ≤ 2 → IsRealRootedIn univ
-        (derivProductPowMap (C A * X ^ 2 + C B * X + C D)
-          (assocCoeff θ⁻¹ ((C A * X ^ 2 + C B * X + C D).coeff 2)) X q) := by
-    intro q hq hqd
-    have hd := natDegree_derivProductPowMap (g := X) hw (hc.symm ▸ hA) (assocCoeff_zero _ _)
-      (assocCoeff_nonneg (inv_nonneg.mpr hθ.le) (hc.symm ▸ hA)) (by simp) hq
-    refine IsRealRootedIn.univ_iff.mpr ⟨hd.1, ?_⟩
-    rcases lt_or_eq_of_le hqd with hlt | heq
-    · exact Splits.of_natDegree_le_one (by rw [hd.2]; simp only [natDegree_X, mul_one]; lia)
-    · exact splits_derivProductPowMap_of_quadratic_tests hpair hq heq
-  have h := (derivProductPowMap_realRooted_iff_middle_levels (inv_pos.mpr hθ) hw
-    (hc.symm ▸ hA) (g := X) (by simp) (source_ordConnected hθ hA) huv hW
+  have key := derivProductPowMap_realRooted_iff_middle_levels (inv_pos.mpr hθ) hw
+    (hc.symm ▸ hA) (g := X) (by simp) (source_ordConnected (B := B) (D := D) hθ hA) huv hW
     (by simpa only [eval_X] using huv)
-    (fun r _ hr => by
-      have hr' : u < r ∧ r < v := by simpa only [eval_X, mem_Ioo] using hr
-      exact IsRealRootedIn.X_sub_C (show r ∈ Icc u v from ⟨hr'.1.le, hr'.2.le⟩))).mpr htest p hp
-  simpa only [hc] using h
+    (fun r _ hr => IsRealRootedIn.X_sub_C (by simpa using Ioo_subset_Icc_self hr))
+  nth_rw 2 [← hc]
+  refine key.mpr (fun q hq hqd => ?_) p hp
+  have hd := natDegree_derivProductPowMap (g := X) hw (hc.symm ▸ hA) (assocCoeff_zero _ _)
+    (assocCoeff_nonneg (inv_nonneg.mpr hθ.le) (hc.symm ▸ hA)) (by simp) hq
+  refine IsRealRootedIn.univ_iff.mpr ⟨hd.1, ?_⟩
+  rcases lt_or_eq_of_le hqd with hlt | heq
+  · exact Splits.of_natDegree_le_one (by rw [hd.2]; simp only [natDegree_X, mul_one]; lia)
+  · exact splits_derivProductPowMap_of_quadratic_tests
+      (fun r hr s hs => mixed_splits (B := B) (D := D) hθ hA (r := r) (s := s) hr hs) hq heq
 
 /-- The source-set classification for every genuine upward quadratic weight.
 Empty and singleton source sets, double roots and irreducible weights are included. -/

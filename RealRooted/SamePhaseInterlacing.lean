@@ -176,23 +176,14 @@ theorem commonPhaseRestriction_eq_constant_add_X_mul_pderiv
   intro x
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
     Polynomial.eval_C, commonPhaseRestriction_eval]
-  have haff := hma.eval_update_eq_eval_pderiv_mul_add i
-    (fun j => wt j * x) (wt i * x)
-  have hfull :
-      Function.update (fun j => wt j * x) i (wt i * x) =
-        fun j => wt j * x := by
-    funext j
-    by_cases hji : j = i <;> simp [hji]
   have hzero :
       Function.update (fun j => wt j * x) i 0 =
         fun j => Function.update wt i 0 j * x := by
     funext j
-    by_cases hji : j = i <;> simp [hji]
-  rw [hfull, hzero] at haff
-  have hderiv := hma.eval_update_pderiv_eq i
+    simp [Function.update_apply, ite_mul]
+  have haff := hma.eval_update_eq_eval_pderiv_mul_add i
     (fun j => wt j * x) (wt i * x)
-  rw [hfull] at hderiv
-  rw [hderiv]
+  simp only [Function.update_eq_self, hzero] at haff
   linarith
 
 end

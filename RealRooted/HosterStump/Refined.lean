@@ -288,31 +288,21 @@ theorem refined_erase {n k : ℕ} {S : Finset ℕ} (T : Finset ℕ) {s : ℕ} (h
 theorem coeff_zero_refined (n k : ℕ) (S T : Finset ℕ) :
     (refined n k S T).coeff 0 = if k = 0 ∧ S = ∅ then 1 else 0 := by
   induction n generalizing k S T with
-  | zero => rw [refined_zero]; split_ifs <;> simp
+  | zero =>
+    rw [refined_zero]
+    split_ifs <;> simp
   | succ n ih =>
-    rw [refined_succ, coeff_add]
-    have hx : (if 0 ∈ T then
-        X * ∑ j ∈ Finset.range k, refined n j (shiftDown S) ((shiftDown T).erase 0)
-        else 0).coeff 0 = 0 := by
+    have hz : ∀ p : ℝ[X], (if 0 ∈ T then X * p else 0).coeff 0 = 0 := fun p => by
       split_ifs <;> simp
-    rw [hx, zero_add]
+    rw [refined_succ, coeff_add, hz]
     by_cases h0 : 0 ∈ S
-    · have hS : S ≠ ∅ := Finset.ne_empty_of_mem h0
-      simp [h0, hS]
+    · simp [h0, Finset.ne_empty_of_mem h0]
     · have hS : shiftDown S = ∅ ↔ S = ∅ := by
-        constructor
-        · intro h
-          ext i
-          cases i with
-          | zero => simpa using h0
-          | succ i =>
-            have : i ∉ shiftDown S := by simp [h]
-            simpa using this
-        · rintro rfl
-          simp
-      simp only [h0, ↓reduceIte, finsetSum_coeff]
-      simp only [ih, hS]
-      by_cases hSe : S = ∅ <;> simp [hSe]
+        simp only [Finset.eq_empty_iff_forall_notMem, mem_shiftDown]
+        refine ⟨fun h x hx ↦ ?_, fun h x ↦ h _⟩
+        cases x
+        exacts [h0 hx, h _ hx]
+      simp [h0, ih, hS, ite_and]
 
 /-- The degree bound behind `natDegree_refined_le`, with the sharper bound when `0 ∉ T`. -/
 private theorem natDegree_refined_le_aux (n : ℕ) :

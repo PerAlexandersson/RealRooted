@@ -447,18 +447,11 @@ theorem compatibleSuccDegreeClosedSegmentCountEq_of_rootCountAbove_bounds
       ((g.roots.filter (x < ·)).card : ℤ) -
         (f.roots.filter (x < ·)).card ≤ 1) :
     (f.roots.filter (x < ·)).card = (g.roots.filter (x < ·)).card := by
-  have hno : ∀ {μ : ℝ}, 0 ≤ μ → ¬ (f + C μ * g).IsRoot x :=
+  have heven := compatibleSuccDegree_even_roots_gt_count_sub_of_no_rightFamily_isRoot
+    hcomp hf_pos hg_pos hdeg hf_split hxf hxg
     fun {_} hμ => closedSegment_not_isRoot_add_right_of_nonneg hμ hseg
-  have heven :
-      Even (((f.roots.filter (x < ·)).card : ℤ) -
-        (g.roots.filter (x < ·)).card) :=
-    compatibleSuccDegree_even_roots_gt_count_sub_of_no_rightFamily_isRoot
-      hcomp hf_pos hg_pos hdeg hf_split hxf hxg hno
-  have hdiff_zero :
-      ((f.roots.filter (x < ·)).card : ℤ) -
-        (g.roots.filter (x < ·)).card = 0 :=
-    int_eq_zero_of_even_of_le_one_of_neg_le_one heven hfg_le (by linarith)
-  exact_mod_cast sub_eq_zero.mp hdiff_zero
+  exact_mod_cast sub_eq_zero.mp
+    (int_eq_zero_of_even_of_le_one_of_neg_le_one heven hfg_le (by linarith))
 
 /-- Low-degree base case for closed-segment endpoint count equality.  When
 `f.natDegree ≤ 1`, the explicit compatible-pair root-count bound gives
