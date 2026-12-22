@@ -740,59 +740,34 @@ theorem complexPole_inv_cubic {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.p
     (-(realScale θ))⁻¹ ^ 3 = 2 * (-(realScale θ))⁻¹ ^ 2 - complement θ := by
   have hr0 := (r0_231_mem_Ioo hθ).1
   have hc := (cos_mem_Ioo_231 hθ).1
-  have hreal : (-(realScale θ))⁻¹ ^ 3 = 2 * (-(realScale θ))⁻¹ ^ 2 - complement θ := by
-    unfold complement; field_simp [hr0.ne']; ring
-  refine ⟨?_, hreal⟩
-  have hquad : (complexPole θ) ^ 2 - (realScale θ : ℂ) * complexPole θ + ((complexModulus θ) ^ 2 :
-    ℝ) = 0 := by
-    have hre := (complexPole_re_im θ).1; have him := (complexPole_re_im θ).2
-    have hRcos : 2 * complexModulus θ * Real.cos θ = realScale θ := complexModulus_mul_cos θ (hθ :=
-      hθ)
-    apply Complex.ext
-    · simp only [Complex.add_re, Complex.sub_re, sq, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im,
-        Complex.zero_re, zero_mul, sub_zero, hre, him]
-      have hsc := Real.sin_sq_add_cos_sq θ
-      linear_combination -(complexModulus θ) ^ 2 * hsc + (complexModulus θ * Real.cos θ) * hRcos
-    · simp only [Complex.add_im, Complex.sub_im, sq, Complex.mul_im, Complex.ofReal_re,
-      Complex.ofReal_im,
-        Complex.zero_im, zero_mul, add_zero, hre, him]
-      linear_combination (complexModulus θ * Real.sin θ) * hRcos
-  have hs_eq : complement θ * (complexModulus θ) ^ 2 * realScale θ = 1 := by
-    unfold complement; rw [complexModulus_sq hθ]
-    have h2r : 2 * realScale θ + 1 ≠ 0 := by linarith
-    field_simp [hr0.ne', h2r]
-  have hcubic : 1 - 2 * complexPole θ + (complement θ : ℂ) * (complexPole θ) ^ 3 = 0 := by
-    have hs_C : (complement θ : ℂ) * ((complexModulus θ) ^ 2 : ℝ) * (realScale θ : ℂ) = 1 := by
-      exact_mod_cast hs_eq
-    have h1 : (complement θ : ℂ) * (complexPole θ + (realScale θ : ℂ)) *
-        ((complexPole θ) ^ 2 - (realScale θ : ℂ) * complexPole θ + ((complexModulus θ) ^ 2 : ℝ)) = 0
-          := by
-          rw [hquad, mul_zero]
-    have h2 : (complement θ : ℂ) * (complexPole θ) ^ 3 + (complement θ : ℂ) * ((complexModulus θ) ^
-      2 - (realScale θ) ^ 2 : ℝ) *
-      complexPole θ +
-        (complement θ : ℂ) * ((complexModulus θ) ^ 2 : ℝ) * (realScale θ : ℂ) = 0 := by
-      have hcast : (((complexModulus θ) ^ 2 - (realScale θ) ^ 2 : ℝ) : ℂ) = ((complexModulus θ) ^ 2
-        : ℝ) - (realScale θ : ℂ) ^ 2
-        := by
-        push_cast; rfl
-      rw [hcast]; linear_combination h1
-    have hcoef : complement θ * ((complexModulus θ) ^ 2 - (realScale θ) ^ 2) = -2 := by
-      unfold complement; rw [complexModulus_sq hθ]
-      have h2r : 2 * realScale θ + 1 ≠ 0 := by linarith
-      field_simp [hr0.ne', h2r]; ring
-    have hcoefC : (complement θ : ℂ) * ((complexModulus θ) ^ 2 - (realScale θ) ^ 2 : ℝ) = -2 := by
-      exact_mod_cast hcoef
-    rw [hcoefC, hs_C] at h2; linear_combination h2
   have hz := complexPole_ne_zero hθ
-  have hmul := congrArg (· * (complexPole θ)⁻¹ ^ 3) hcubic
-  simp only [zero_mul] at hmul
-  have h1 : (1 - 2 * complexPole θ + (complement θ : ℂ) * (complexPole θ) ^ 3) * (complexPole θ)⁻¹ ^
-    3 =
-      (complexPole θ)⁻¹ ^ 3 - 2 * (complexPole θ)⁻¹ ^ 2 + (complement θ : ℂ) := by
-    rw [inv_pow]; field_simp [hz]
-  rw [h1] at hmul; linear_combination hmul
+  have h2r : 2 * realScale θ + 1 ≠ 0 := by linarith
+  have hre := (complexPole_re_im θ).1
+  have him := (complexPole_re_im θ).2
+  have hRcos : 2 * complexModulus θ * Real.cos θ = realScale θ :=
+    complexModulus_mul_cos θ (hθ := hθ)
+  have hquad : (complexPole θ) ^ 2 - (realScale θ : ℂ) * complexPole θ +
+      (complexModulus θ : ℂ) ^ 2 = 0 := by
+    have hsc := Real.sin_sq_add_cos_sq θ
+    apply Complex.ext
+    · simp [sq, hre, him]
+      linear_combination -(complexModulus θ) ^ 2 * hsc + (complexModulus θ * Real.cos θ) * hRcos
+    · simp [sq, hre, him]
+      linear_combination (complexModulus θ * Real.sin θ) * hRcos
+  have hs_eq : (complement θ : ℂ) * (complexModulus θ : ℂ) ^ 2 * (realScale θ : ℂ) = 1 := by
+    have : complement θ * (complexModulus θ) ^ 2 * realScale θ = 1 := by
+      unfold complement; rw [complexModulus_sq hθ]; field_simp [hr0.ne', h2r]
+    exact_mod_cast this
+  have hcoef : (complement θ : ℂ) * ((complexModulus θ : ℂ) ^ 2 - (realScale θ : ℂ) ^ 2) = -2 := by
+    have : complement θ * ((complexModulus θ) ^ 2 - (realScale θ) ^ 2) = -2 := by
+      unfold complement; rw [complexModulus_sq hθ]; field_simp [hr0.ne', h2r]; ring
+    exact_mod_cast this
+  have hcubic : 1 - 2 * complexPole θ + (complement θ : ℂ) * (complexPole θ) ^ 3 = 0 := by
+    linear_combination ((complement θ : ℂ) * (complexPole θ + realScale θ)) * hquad -
+      complexPole θ * hcoef - hs_eq
+  refine ⟨?_, ?_⟩
+  · rw [inv_pow, inv_pow]; field_simp; linear_combination hcubic
+  · unfold complement; field_simp [hr0.ne']; ring
 
 /-- Exact norm squared and 1st-quadrant sign of `complexResidue θ`. -/
 theorem complexResidue_props {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3)) :
@@ -802,86 +777,54 @@ theorem complexResidue_props {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi
     ‖complexResidue θ‖ ^ 2 = (1 + realScale θ - (realScale θ) ^ 2) / ((3 - 2 * realScale θ) * (3 + 4
       * realScale θ)) := by
   rcases r0_231_mem_Ioo hθ with ⟨hr0, hr1⟩
-  have hre := (complexPole_re_im θ).1; have him := (complexPole_re_im θ).2
-  have hRcos : 2 * complexModulus θ * Real.cos θ = realScale θ := complexModulus_mul_cos θ (hθ :=
-    hθ)
-  have hR2 : (complexModulus θ) ^ 2 = (realScale θ) ^ 2 / (2 * realScale θ + 1) := complexModulus_sq
-    hθ
+  have hre := (complexPole_re_im θ).1
+  have him := (complexPole_re_im θ).2
+  have hRcos : 2 * complexModulus θ * Real.cos θ = realScale θ :=
+    complexModulus_mul_cos θ (hθ := hθ)
   have h2r : 0 < 2 * realScale θ + 1 := by linarith
-  have hnsq_z : (complexPole θ).re ^ 2 + (complexPole θ).im ^ 2 = (complexModulus θ) ^ 2 := by
-    rw [hre, him]; have := Real.sin_sq_add_cos_sq θ; nlinarith only [this]
-  have hnsq_num : Complex.normSq (1 - complexPole θ) = (1 + realScale θ - (realScale θ) ^ 2) / (2 *
-    realScale θ + 1)
-    := by
-    rw [Complex.normSq_apply]; simp only [Complex.sub_re, Complex.one_re, Complex.sub_im,
-      Complex.one_im, zero_sub]
-    have h1 : (1 - (complexPole θ).re) ^ 2 + (-(complexPole θ).im) ^ 2 = 1 - 2 * (complexPole θ).re
-      + ((complexPole θ).re ^
-      2 + (complexPole θ).im ^ 2) := by ring
-    rw [← sq, ← sq, h1, hnsq_z, hre, hR2]
-    have : 2 * (complexModulus θ * Real.cos θ) = realScale θ := by linarith
-    rw [this]; field_simp [h2r.ne']; ring
-  have hnsq_den : Complex.normSq (3 - 4 * complexPole θ) =
+  have ha : (complexPole θ).re = realScale θ / 2 := by rw [hre]; linarith
+  have hS : ((complexPole θ).re ^ 2 + (complexPole θ).im ^ 2) * (2 * realScale θ + 1) =
+      realScale θ ^ 2 := by
+    have : (complexPole θ).re ^ 2 + (complexPole θ).im ^ 2 = complexModulus θ ^ 2 := by
+      rw [hre, him]
+      linear_combination complexModulus θ ^ 2 * Real.sin_sq_add_cos_sq θ
+    rw [this, complexModulus_sq hθ]
+    field_simp
+  have hnum : Complex.normSq (1 - complexPole θ) =
+      (1 + realScale θ - realScale θ ^ 2) / (2 * realScale θ + 1) := by
+    rw [Complex.normSq_apply, eq_div_iff h2r.ne']
+    simp
+    linear_combination hS - 2 * (2 * realScale θ + 1) * ha
+  have hden : Complex.normSq (3 - 4 * complexPole θ) =
       (3 - 2 * realScale θ) * (3 + 4 * realScale θ) / (2 * realScale θ + 1) := by
-    rw [Complex.normSq_apply]
-    simp only [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,
-      Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero, zero_sub, add_zero]
-    have h1 : (3 - 4 * (complexPole θ).re) ^ 2 + (-(4 * (complexPole θ).im)) ^ 2 =
-        9 - 24 * (complexPole θ).re + 16 * ((complexPole θ).re ^ 2 + (complexPole θ).im ^ 2) := by
-          ring
-    rw [← sq, ← sq, h1, hnsq_z, hre, hR2]
-    have : 24 * (complexModulus θ * Real.cos θ) = 12 * realScale θ := by linarith
-    rw [this]; field_simp [h2r.ne']; ring
+    rw [Complex.normSq_apply, eq_div_iff h2r.ne']
+    simp
+    linear_combination 16 * hS - 24 * (2 * realScale θ + 1) * ha
   have hden_pos : 0 < Complex.normSq (3 - 4 * complexPole θ) := by
-    rw [hnsq_den]; exact div_pos (mul_pos (by linarith) (by linarith)) h2r
-  have hden_ne : 3 - 4 * complexPole θ ≠ 0 := Complex.normSq_pos.mp hden_pos
-  have hre_c : (complexResidue θ).re =
-      ((3 - 2 * realScale θ) * (3 * realScale θ + 2) / (2 * (2 * realScale θ + 1))) / Complex.normSq
-        (3 - 4 *
-        complexPole θ) := by
-    unfold complexResidue; rw [Complex.div_re, ← add_div]
-    congr 1
-    simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, Complex.mul_re,
-      Complex.mul_im,
-      Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero, zero_sub, add_zero]
-    have h1 : (1 - (complexPole θ).re) * (3 - 4 * (complexPole θ).re) + -(complexPole θ).im * -(4 *
-      (complexPole θ).im) =
-        3 - 7 * (complexPole θ).re + 4 * ((complexPole θ).re ^ 2 + (complexPole θ).im ^ 2) := by
-          ring
-    rw [h1, hnsq_z, hre, hR2]
-    have : 7 * (complexModulus θ * Real.cos θ) = (7 / 2 : ℝ) * realScale θ := by linarith
-    rw [this]; field_simp [h2r.ne']; ring
-  have him_c : (complexResidue θ).im = (complexModulus θ * Real.sin θ) / Complex.normSq (3 - 4 *
-    complexPole θ) := by
-    unfold complexResidue; rw [Complex.div_im, ← sub_div]
-    congr 1
-    simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, Complex.mul_re,
-      Complex.mul_im,
-      Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero, zero_sub, add_zero]
-    rw [him]; ring
+    rw [hden]; exact div_pos (mul_pos (by linarith) (by linarith)) h2r
   have hre_pos : 0 < (complexResidue θ).re := by
-    rw [hre_c]; exact div_pos (div_pos (mul_pos (by linarith) (by linarith)) (by linarith)) hden_pos
+    rw [complexResidue, Complex.div_re, ← add_div]
+    refine div_pos ((mul_pos_iff_of_pos_right h2r).1 ?_) hden_pos
+    have : ((1 - complexPole θ).re * (3 - 4 * complexPole θ).re +
+        (1 - complexPole θ).im * (3 - 4 * complexPole θ).im) * (2 * realScale θ + 1) =
+        (3 - 2 * realScale θ) * (3 * realScale θ + 2) / 2 := by
+      simp
+      linear_combination 4 * hS - 7 * (2 * realScale θ + 1) * ha
+    rw [this]
+    exact div_pos (mul_pos (by linarith) (by linarith)) two_pos
   have him_pos : 0 < (complexResidue θ).im := by
-    rw [him_c]; exact div_pos (mul_pos (complexModulus_pos hθ) (sin_pos_231 hθ)) hden_pos
-  have harg1 : 0 < Complex.arg (complexResidue θ) := by
-    have hnn : 0 ≤ Complex.arg (complexResidue θ) := Complex.arg_nonneg_iff.mpr him_pos.le
-    refine lt_of_le_of_ne hnn fun heq => ?_
-    have hs := Complex.sin_arg (complexResidue θ)
-    rw [← heq, Real.sin_zero] at hs
-    have hnorm_pos : 0 < ‖complexResidue θ‖ := norm_pos_iff.mpr (by
-      intro h0; rw [h0, Complex.zero_im] at him_pos; exact lt_irrefl 0 him_pos)
-    have hdiv_pos : 0 < (complexResidue θ).im / ‖complexResidue θ‖ := div_pos him_pos hnorm_pos
-    linarith
-  have harg2 : Complex.arg (complexResidue θ) < Real.pi / 2 :=
-    (abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hre_pos))).2
-  have hnorm_sq : ‖complexResidue θ‖ ^ 2 = (1 + realScale θ - (realScale θ) ^ 2) / ((3 - 2 *
-    realScale θ) * (3 + 4 *
-    realScale θ)) := by
-    unfold complexResidue
-    rw [norm_div, div_pow, Complex.sq_norm, Complex.sq_norm, hnsq_num, hnsq_den]
-    field_simp [h2r.ne', (by linarith : 3 - 2 * realScale θ ≠ 0), (by linarith : 3 + 4 * realScale θ
-      ≠ 0)]
-  exact ⟨hden_ne, hre_pos, him_pos, harg1, harg2, hnorm_sq⟩
+    rw [complexResidue, Complex.div_im, ← sub_div]
+    refine div_pos ?_ hden_pos
+    have := mul_pos (complexModulus_pos hθ) (sin_pos_231 hθ)
+    simp
+    nlinarith
+  refine ⟨Complex.normSq_pos.mp hden_pos, hre_pos, him_pos, ?_, ?_, ?_⟩
+  · exact lt_of_le_of_ne (Complex.arg_nonneg_iff.mpr him_pos.le)
+      fun h => him_pos.ne' (Complex.arg_eq_zero_iff.mp h.symm).2
+  · exact Complex.arg_lt_pi_div_two_iff.mpr (Or.inl hre_pos)
+  · rw [complexResidue, norm_div, div_pow, Complex.sq_norm, Complex.sq_norm, hnum, hden]
+    field_simp [h2r.ne', (by linarith : 3 - 2 * realScale θ ≠ 0),
+      (by linarith : 3 + 4 * realScale θ ≠ 0)]
 
 private theorem enumerator_eval_t231_base {u v r : ℂ} (hu : u ≠ 0) (hv : v ≠ 0)
     (hu3 : 3 - 4 * u ≠ 0) (hv3 : 3 - 4 * v ≠ 0) (hr : r ≠ 0) (hr3 : 3 + 4 * r ≠ 0)

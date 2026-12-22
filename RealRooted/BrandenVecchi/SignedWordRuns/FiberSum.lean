@@ -745,27 +745,18 @@ theorem compressedRunIndex_surjOn_signedSmirnovExpansionFiber
   obtain ⟨_, hskeleton, hlengths⟩ := hindex
   rw [mem_signedSmirnovWords_iff] at hskeleton
   rw [mem_signedTupleRunLengthFiber_iff] at hlengths
-  let data := runLengthDataOfTupleAssignment skeleton hskeleton lengths
-    hlengths.2
-  have hexpandLength : data.expand.length = n := by
-    rw [show data.expand.length = ∑ i : Fin k, lengths i by simpa [data] using
-      (length_expand_runLengthDataOfTupleAssignment skeleton hskeleton lengths hlengths.2),
-      hlengths.1]
-  let word := listAsTuple data.expand hexpandLength
-  have hwordList : List.ofFn word = data.expand :=
+  let data := runLengthDataOfTupleAssignment skeleton hskeleton lengths hlengths.2
+  have hexpandLength : data.expand.length = n :=
+    (length_expand_runLengthDataOfTupleAssignment skeleton hskeleton lengths hlengths.2).trans
+      hlengths.1
+  have hwordList : List.ofFn (listAsTuple data.expand hexpandLength) = data.expand :=
     ofFn_listAsTuple data.expand hexpandLength
-  have hsigned : data.IsSigned :=
-    runLengthDataOfTupleAssignment_isSigned skeleton hskeleton
-      lengths hlengths.2
-  have hword : IsSignedWord n word := by
-    rw [← isSignedList_ofFn_iff, hwordList,
-      data.isSignedList_expand_iff]
-    exact hsigned
-  refine ⟨word, mem_signedWords_iff.mpr hword, ?_⟩
-  apply runIndexRuns_injective
-  rw [runIndexRuns_compressedRunIndex, hwordList,
-    data.compress_expand]
-  rfl
+  refine ⟨listAsTuple data.expand hexpandLength, mem_signedWords_iff.mpr ?_, ?_⟩
+  · rw [← isSignedList_ofFn_iff, hwordList, data.isSignedList_expand_iff]
+    exact runLengthDataOfTupleAssignment_isSigned skeleton hskeleton lengths hlengths.2
+  · apply runIndexRuns_injective
+    rw [runIndexRuns_compressedRunIndex, hwordList, data.compress_expand]
+    rfl
 
 /-! ## Coefficientwise substitution identity -/
 

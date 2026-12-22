@@ -230,32 +230,22 @@ private lemma concave_seq_diff_anti (u : ℕ → ℝ) (L : ℕ)
     u (t + 1 + 1) - u (t + 1) ≤ u (t + 1) - u t)
 
 /-- Summing the antitone first differences gives the chord bound. -/
-private lemma concave_seq_chord (u : ℕ → ℝ) (L : ℕ)
+private theorem concave_seq_chord (u : ℕ → ℝ) (L : ℕ)
     (h : ∀ t, t + 2 ≤ L → u t + u (t + 2) ≤ 2 * u (t + 1)) (i : ℕ) (hi : i ≤ L) :
     ((L : ℝ) - i) * u 0 + i * u L ≤ L * u i := by
   rcases eq_or_lt_of_le hi with rfl | hlt
   · simp
   have hanti := concave_seq_diff_anti u L h
   have hlow : (i : ℝ) * (u (i + 1) - u i) ≤ u i - u 0 := by
-    calc
-      _ = ∑ k ∈ Finset.range i, (u (i + 1) - u i) := by
-        simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      _ ≤ ∑ k ∈ Finset.range i, (u (k + 1) - u k) := by
-        exact Finset.sum_le_sum fun k hk =>
-          hanti (lt_trans (Finset.mem_range.mp hk) hlt) hlt (Finset.mem_range.mp hk).le
-      _ = _ := Finset.sum_range_sub u i
+    simpa only [Finset.card_range, nsmul_eq_mul, Finset.sum_range_sub] using
+      Finset.card_nsmul_le_sum (Finset.range i) (fun k => u (k + 1) - u k) (u (i + 1) - u i)
+        fun k hk => hanti ((Finset.mem_range.mp hk).trans hlt) hlt (Finset.mem_range.mp hk).le
   have hhigh : u L - u i ≤ ((L - i : ℕ) : ℝ) * (u (i + 1) - u i) := by
-    calc
-      _ = ∑ k ∈ Finset.range (L - i), (u (i + k + 1) - u (i + k)) := by
-        simpa only [Nat.add_assoc, Nat.add_sub_of_le hi, Nat.add_zero] using
-          (Finset.sum_range_sub (fun k => u (i + k)) (L - i)).symm
-      _ ≤ ∑ k ∈ Finset.range (L - i), (u (i + 1) - u i) := by
-        exact Finset.sum_le_sum fun k hk => hanti hlt (by
-          have := Finset.mem_range.mp hk
-          change i + k < L
-          lia) (Nat.le_add_right i k)
-      _ = _ := by
-        simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    have := Finset.sum_le_card_nsmul (Finset.range (L - i))
+      (fun k => u (i + (k + 1)) - u (i + k)) (u (i + 1) - u i) fun k hk =>
+        hanti hlt (Nat.add_lt_of_lt_sub' (Finset.mem_range.mp hk)) (Nat.le_add_right i k)
+    simpa only [Finset.card_range, nsmul_eq_mul, Finset.sum_range_sub (fun k => u (i + k)),
+      Nat.add_sub_of_le hi, Nat.add_zero] using this
   rw [Nat.cast_sub hi] at hhigh
   nlinarith [mul_le_mul_of_nonneg_left hlow (sub_nonneg.mpr (Nat.cast_le.mpr hi)),
     mul_le_mul_of_nonneg_left hhigh (Nat.cast_nonneg i)]

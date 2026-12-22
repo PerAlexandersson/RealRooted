@@ -109,9 +109,9 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 6 | `RealRooted.Compatible.self_X_mul_of_splits` | `RealRooted.Compatibility.Pair` | A split polynomial is compatible with its `X`-multiple. |
 | 6 | `RealRooted.Compatible.self_of_splits` | `RealRooted.Compatibility.Pair` | A split polynomial is compatible with itself. |
 | 5 | `RealRooted.Compatible.of_commonLeftInterleaver` | `RealRooted.Compatibility.Basic` | A common left interleaver gives full nonnegative compatibility for a pair, not just the strictly positive `PosComboRealRooted` condition. |
+| 4 | `RealRooted.Compatible.comm` | `RealRooted.Compatibility.Pair` |  |
 | 4 | `RealRooted.Compatible.of_commonInterleaver` | `RealRooted.Compatibility.Basic` | A common right interleaver gives full nonnegative compatibility for a pair. |
 | 4 | `RealRooted.hasCommonInterleaver_of_pairwiseHasCommonInterleaver` | `RealRooted.CommonInterleaver.FamilyUpgrade` | If every member of `fs` splits and has positive leading coefficient, then pairwise common right interleavers upgrade to a single common right interleaver. |
-| 3 | `RealRooted.Compatible.comm` | `RealRooted.Compatibility.Pair` |  |
 | 3 | `RealRooted.Graph.compatible_weightedIndepPolyOn_X_mul_self_of_splits` | `RealRooted.Graph.IndependencePolynomial.Basic` | If a weighted support-restricted independence polynomial is real-rooted, then it is compatible with its `X`-multiple. |
 | 3 | `RealRooted.hasCommonLeftInterleaver_of_pairwiseHasCommonLeftInterleaver` | `RealRooted.CommonInterleaver.FamilyUpgrade` | If every member of `fs` splits and has positive leading coefficient, then pairwise common left interleavers upgrade to a single common left interleaver. |
 | 2 | `RealRooted.Compatible.C_mul_add_C_mul_left_of_pairwise_three` | `RealRooted.Compatibility.Three` | If `a`, `b`, and `c` are pairwise compatible positive-leading split polynomials, then every nonnegative conic recombination of `a` and `b` remains compatible with `c`. |

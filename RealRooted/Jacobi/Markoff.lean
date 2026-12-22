@@ -378,31 +378,24 @@ theorem contDiffAt_shiftedJacobiMonic_eval_alpha_prod (n : ℕ)
     {α β x : ℝ} (hα : -1 < α) (hβ : -1 < β) :
     ContDiffAt ℝ ∞
       (fun z : ℝ × ℝ => (shiftedJacobiMonic n z.1 β).eval z.2) (α, x) := by
-  have hchoose : Ring.choose (n + α + β + n) n ≠ 0 := by
+  have hscale : (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n ≠ 0 := by
+    refine mul_ne_zero (by simp) ?_
     cases n with
     | zero => simp
     | succ n =>
-        exact (Polynomial.ring_choose_pos (by
-          push_cast
-          linarith)).ne'
-  have hscale :
-      (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n ≠ 0 :=
-    mul_ne_zero (pow_ne_zero n (by norm_num)) hchoose
-  rw [show (fun z : ℝ × ℝ =>
-      (shiftedJacobiMonic n z.1 β).eval z.2) =
+      refine (Polynomial.ring_choose_pos ?_).ne'
+      push_cast
+      linarith
+  rw [show (fun z : ℝ × ℝ => (shiftedJacobiMonic n z.1 β).eval z.2) =
         fun z => ∑ k ∈ Finset.range (n + 1),
           (((-1 : ℝ) ^ n *
               Ring.choose ((n : ℝ) + z.1 + β + n) n)⁻¹ *
               ((-1 : ℝ) ^ k * Ring.choose ((n : ℝ) + z.1) (n - k) *
                 Ring.choose ((n : ℝ) + z.1 + β + k) k)) * z.2 ^ k by
     funext z
-    rw [Polynomial.eval_eq_sum_range'
-      (Nat.lt_succ_of_le (natDegree_shiftedJacobiMonic_le n z.1 β))]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [coeff_shiftedJacobiMonic]
-    simp only [Finset.mem_range] at hk
-    simp [Nat.le_of_lt_succ hk]]
+    rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (natDegree_shiftedJacobiMonic_le n z.1 β))]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    simp [coeff_shiftedJacobiMonic, Nat.le_of_lt_succ (Finset.mem_range.mp hk)]]
   fun_prop (disch := assumption)
 
 theorem hasDerivAt_shiftedJacobiMonic_eval_alpha (n : ℕ) {α β x : ℝ}

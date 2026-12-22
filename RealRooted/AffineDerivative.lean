@@ -275,8 +275,7 @@ lemma consecNoRoots_of_sorted_eq {f : ℝ[X]} {rs : List ℝ}
     (hsorted : rs.Pairwise (· ≤ ·)) :
     ConsecNoRoots f rs := by
   have hmem : ∀ r ∈ f.roots, r ∈ rs := fun r hr => by
-    rw [← Multiset.mem_coe, heq]; lia
-  -- Prove for all suffixes: if rs = pre ++ suf, then ConsecNoRoots f suf
+    simpa [← heq] using hr
   suffices ∀ (pre suf : List ℝ), rs = pre ++ suf → ConsecNoRoots f suf by
     simp_all
   intro pre suf happ
@@ -286,17 +285,8 @@ lemma consecNoRoots_of_sorted_eq {f : ℝ[X]} {rs : List ℝ}
     match tl with
     | [] => trivial
     | b :: rest =>
-      have hsorted_full : (pre ++ (a :: b :: rest)).Pairwise (· ≤ ·) := happ ▸ hsorted
-      have hpw_app := List.pairwise_append.mp hsorted_full
-      have hsorted_suf : (a :: b :: rest).Pairwise (· ≤ ·) := hpw_app.2.1
-      have hcross : ∀ x ∈ pre, ∀ y ∈ a :: b :: rest, x ≤ y := hpw_app.2.2
-      have hab : a ≤ b := List.rel_of_pairwise_cons hsorted_suf (.head _)
-      have hb_le_rest : ∀ x ∈ rest, b ≤ x :=
-        fun x hx => List.rel_of_pairwise_cons (List.pairwise_cons.mp hsorted_suf).2 hx
-      constructor
-      · -- ∀ r ∈ f.roots, ¬(a < r ∧ r < b)
-        grind
-      · exact ih (pre ++ [a]) (by simp [List.append_assoc, happ])
+      refine ⟨?_, ih (pre ++ [a]) (by simp [happ])⟩
+      grind [List.pairwise_cons]
 
 /-- Recursively produce a root of `g` between each consecutive pair in `rs`.
 When `r₁ < r₂`, uses the IVT root from `exists_affineDeriv_root_between`.

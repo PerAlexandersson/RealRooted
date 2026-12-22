@@ -221,27 +221,20 @@ theorem complexify_ratio_eq_partialfraction {f g : ℝ[X]} (hfs : f.Splits) (hnd
     (complexify g).eval z / (complexify f).eval z
       = (f.roots.map
           (fun s ↦ ((g.eval s / f.derivative.eval s : ℝ) : ℂ) / (z - (s : ℂ)))).sum := by
-  have hf₀ : f ≠ 0 := by
-    rintro rfl
-    simp at h_deg₁
-  have hfz : (complexify f).eval z ≠ 0 := eval_complexify_ne_zero_of_splits_of_im_pos hfs hf₀ hz
-  have h_gi : complexify g = complexify (lagInterp f g) := by
-    rw [lagInterp_eq_g hfs hnd h_deg₁ hgdeg]
+  have hfz : (complexify f).eval z ≠ 0 :=
+    eval_complexify_ne_zero_of_splits_of_im_pos hfs (ne_zero_of_natDegree_gt h_deg₁) hz
   have h_ev : (complexify (lagInterp f g)).eval z
       = ∑ s ∈ f.roots.toFinset, ((g.eval s / f.derivative.eval s : ℝ) : ℂ) *
           (complexify (f /ₘ (X - C s))).eval z := by
     unfold lagInterp complexify
     rw [Polynomial.map_sum, eval_finsetSum]
     simp
-  rw [h_gi, h_ev, Finset.sum_div, ← finset_sum_eq_multiset_map_sum f.roots hnd]
-  apply Finset.sum_congr rfl
-  intro s hs
-  have h_s_root : f.IsRoot s := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)
-  have h_zs : z - (s : ℂ) ≠ 0 := by
-    intro heq
-    rw [sub_eq_zero] at heq
-    simp_all
-  rw [eval_complexify_divByMonic h_s_root h_zs]
+  rw [show complexify g = complexify (lagInterp f g) by
+    rw [lagInterp_eq_g hfs hnd h_deg₁ hgdeg], h_ev, Finset.sum_div,
+    ← finset_sum_eq_multiset_map_sum f.roots hnd]
+  refine Finset.sum_congr rfl fun s hs => ?_
+  have h_zs : z - (s : ℂ) ≠ 0 := sub_ne_zero.2 fun h => by simp [h] at hz
+  rw [eval_complexify_divByMonic (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)) h_zs]
   field_simp [hfz, h_zs]
 
 theorem im_ratio_nonpos_of_distinct {f g : ℝ[X]} (hpq : StrictInterl g f)

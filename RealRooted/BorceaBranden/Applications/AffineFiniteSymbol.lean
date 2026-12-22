@@ -81,17 +81,9 @@ lemma complexBidiagonalDegreeBox_hermiteBiehler_value
         (bidiagonalOperator alpha beta q) := by
   simp only [complexUnivariateDegreeBoxOperator, LinearMap.coe_mk,
     AddHom.coe_mk, AlgEquiv.apply_symm_apply]
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro k
-  cases k with
-  | zero =>
-      simp [complexBidiagonalLinearMap, bidiagonalOperator,
-        hermiteBiehlerPolynomial, complexify]
-      ring
-  | succ k =>
-      simp [complexBidiagonalLinearMap, bidiagonalOperator,
-        hermiteBiehlerPolynomial, complexify, coeff_X_mul]
-      ring
+  refine (AddMonoidAlgebra.ext ∘ Finsupp.ext) fun k => ?_
+  cases k <;> simp [complexBidiagonalLinearMap, bidiagonalOperator, hermiteBiehlerPolynomial,
+    complexify, coeff_X_mul] <;> ring
 
 end BorceaBranden
 

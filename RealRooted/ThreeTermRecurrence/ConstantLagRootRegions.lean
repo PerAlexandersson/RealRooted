@@ -77,28 +77,22 @@ theorem constantLagFamily_eval_pos_of_nonneg
     0 < (constantLagFamily b d c n).eval x := by
   let l := (d - Real.sqrt (d ^ 2 - 4 * b ^ 2)) / 2
   let u := (d + Real.sqrt (d ^ 2 - 4 * b ^ 2)) / 2
-  have hchar := characteristic_roots hb hd
-  change 0 < l ∧ 0 < u ∧ l + u = d ∧ l * u = b ^ 2 at hchar
-  obtain ⟨hl, hu, hsum, hprod⟩ := hchar
-  have hcu : 0 ≤ u + c := by dsimp [u]; linarith
-  have hpair : ∀ n, 0 < (constantLagFamily b d c n).eval x ∧
-      l * (constantLagFamily b d c n).eval x ≤
-        (constantLagFamily b d c (n + 1)).eval x := by
-    intro n
+  obtain ⟨hl, hu, hsum, hprod⟩ : 0 < l ∧ 0 < u ∧ l + u = d ∧ l * u = b ^ 2 :=
+    characteristic_roots hb hd
+  have hcu : 0 ≤ u + c := by
+    dsimp [u]
+    linarith
+  have hpair (n : ℕ) : 0 < (constantLagFamily b d c n).eval x ∧
+      l * (constantLagFamily b d c n).eval x ≤ (constantLagFamily b d c (n + 1)).eval x := by
     induction n with
     | zero =>
-        simp only [Nat.zero_add, constantLagFamily_zero, constantLagFamily_one,
-          eval_one, eval_add, eval_X, eval_C, mul_one]
-        exact ⟨zero_lt_one, by linarith⟩
+      simpa [constantLagFamily_one] using (show l ≤ x + (d + c) by linarith)
     | succ n ih =>
-        have hp : 0 < (constantLagFamily b d c (n + 1)).eval x :=
-          lt_of_lt_of_le (mul_pos hl ih.1) ih.2
-        refine ⟨hp, ?_⟩
-        rw [show n + 1 + 1 = n + 2 by lia, constantLagFamily_add_two]
-        simp only [eval_sub, eval_mul, eval_add, eval_X, eval_C]
-        have hm := mul_le_mul_of_nonneg_left ih.2 hu.le
-        have hxq := mul_nonneg hx hp.le
-        nlinarith [hprod]
+      have hp := lt_of_lt_of_le (mul_pos hl ih.1) ih.2
+      refine ⟨hp, ?_⟩
+      rw [constantLagFamily_add_two]
+      simp only [eval_sub, eval_mul, eval_add, eval_X, eval_C]
+      nlinarith [mul_le_mul_of_nonneg_left ih.2 hu.le, mul_nonneg hx hp.le, hprod]
   exact (hpair n).1
 
 /-- In the admissible all-row region, every root is strictly negative. -/

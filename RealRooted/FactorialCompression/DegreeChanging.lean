@@ -199,22 +199,15 @@ theorem compression_nextPolynomial_strictInterl {N ℓ : ℕ} {a : ℝ} {p : ℝ
       StrictInterl (compression N ℓ p) (compression (N + 1) ℓ (nextPolynomial a p)) ∧
       ∀ r, (compression N ℓ p).IsRoot r →
         ¬ (compression (N + 1) ℓ (nextPolynomial a p)).IsRoot r := by
-  have hcore : (compression N ℓ p).natDegree = (N + ℓ) / 2 ∧
-      (compression (N + 1) ℓ (nextPolynomial a p)).natDegree = (N + ℓ + 1) / 2 ∧
-      HasPosLeadingCoeff (compression N ℓ p) ∧
-      HasPosLeadingCoeff (compression (N + 1) ℓ (nextPolynomial a p)) ∧
-      (∀ r ∈ (compression N ℓ p).roots, r < 0) ∧
-      (∀ r ∈ (compression (N + 1) ℓ (nextPolynomial a p)).roots, r < 0) ∧
-      StrictInterl (compression N ℓ p) (compression (N + 1) ℓ (nextPolynomial a p)) ∧
-      ∀ r, (compression N ℓ p).IsRoot r →
-        ¬ (compression (N + 1) ℓ (nextPolynomial a p)).IsRoot r := by
-    by_cases hmone : N + ℓ = 1
-    · obtain ⟨rfl, rfl⟩ : N = 1 ∧ ℓ = 0 := by lia
-      exact compression_nextPolynomial_core_boundary ha hp hps hppos hneg
-    · exact compression_nextPolynomial_core_general hN hℓ ha (by lia) hp hps hppos hneg
-  obtain ⟨hd1, hd2, hpos1, hpos2, hneg1, hneg2, hint, hno⟩ := hcore
-  have hsimple := hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2
-  exact ⟨hd1, hd2, hpos1, hpos2, hsimple.1, hsimple.2, hneg1, hneg2, hint, hno⟩
+  obtain ⟨rfl, rfl⟩ | hm : (N = 1 ∧ ℓ = 0) ∨ 2 ≤ N + ℓ := by lia
+  · obtain ⟨h1, h2, h3, h4, h5, h6, hint, hno⟩ :=
+      compression_nextPolynomial_core_boundary ha hp hps hppos hneg
+    have hs := hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2
+    exact ⟨h1, h2, h3, h4, hs.1, hs.2, h5, h6, hint, hno⟩
+  · obtain ⟨h1, h2, h3, h4, h5, h6, hint, hno⟩ :=
+      compression_nextPolynomial_core_general hN hℓ ha hm hp hps hppos hneg
+    have hs := hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2
+    exact ⟨h1, h2, h3, h4, hs.1, hs.2, h5, h6, hint, hno⟩
 
 /-- **The `ℓ = 1` compression theorem** in the normalization of the separable-permutation
 application: for `N ≠ 0` and `p` of degree `N` with positive leading coefficient and only negative

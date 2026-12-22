@@ -255,33 +255,26 @@ private theorem conjugate_weighted_integrable {d : ℝ} {n : ℕ} (hd : 0 < d) (
     (hn : 150 ≤ n) (hS : 2 ≤ (n : ℝ) * Real.sqrt (1 - d ^ 2)) :
     IntegrableOn (weighted n (nearConjugateRatio d)) (Ioi 0) := by
   have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
-  let K : ℝ≥0 := ⟨(n : ℝ) / 8, by positivity⟩
-  have hLip : LipschitzOnWith K (nearConjugateRatio d) (Ioi 0) := by
-    apply LipschitzOnWith.of_dist_le_mul
-    intro s hs t ht
-    change dist (nearConjugateRatio d s) (nearConjugateRatio d t) ≤
-      ((n : ℝ) / 8) * dist s t
-    simpa only [dist_eq_norm, Real.norm_eq_abs] using
+  have hLip : LipschitzOnWith ((n : ℝ≥0) / 8) (nearConjugateRatio d) (Ioi 0) := by
+    refine LipschitzOnWith.of_dist_le_mul fun s hs t ht => ?_
+    simpa only [dist_eq_norm, Real.norm_eq_abs, NNReal.coe_div,
+      NNReal.coe_natCast, NNReal.coe_ofNat] using
       nearConjugateRatio_lipschitz hd hD hS (mem_Ioi.mp hs).le (mem_Ioi.mp ht).le
   have hw : ContinuousOn (rayWeight n) (Ioi 0) := by
     unfold rayWeight
     exact Real.continuous_sqrt.continuousOn.div
       ((continuous_const.add continuous_id).pow _).continuousOn
       (fun s (hs : 0 < s) => by positivity)
-  have hw' : ContinuousOn (fun s => (rayWeight n s : ℂ)) (Ioi 0) :=
-    continuous_ofReal.comp_continuousOn hw
   have hmeas : AEStronglyMeasurable (weighted n (nearConjugateRatio d))
       (volume.restrict (Ioi 0)) :=
-    (hw'.mul hLip.continuousOn).aestronglyMeasurable measurableSet_Ioi
-  have hEnv := (affine_moment (n := n) (by linarith) 1 ((n : ℝ) / 8)).1
-  apply hEnv.mono' hmeas
+    ((continuous_ofReal.comp_continuousOn hw).mul hLip.continuousOn).aestronglyMeasurable
+      measurableSet_Ioi
+  apply ((affine_moment (n := n) (by linarith) 1 ((n : ℝ) / 8)).1).mono' hmeas
   filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with s hs
   have hs₀ : 0 ≤ s := (mem_Ioi.mp hs).le
   rw [weighted, norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg (rayWeight_nonneg n hs₀)]
-  calc
-    _ ≤ rayWeight n s * (1 + (n : ℝ) * s / 8) :=
-      mul_le_mul_of_nonneg_left (nearConjugateRatio_norm_le hd hD hS hs₀) (rayWeight_nonneg n hs₀)
-    _ = _ := by ring
+  nlinarith [mul_le_mul_of_nonneg_left (nearConjugateRatio_norm_le hd hD hS hs₀)
+    (rayWeight_nonneg n hs₀)]
 
 private theorem signed_linear_moment {n : ℕ} (hn : 150 ≤ n) (s₀ : ℝ) :
     IntegrableOn (fun s => (s - s₀) * signedWeight n s) (Ioi 0) ∧
@@ -331,31 +324,21 @@ private theorem conjugate_signed_integral {d : ℝ} {n : ℕ} (hd : 0 < d) (hD :
     ‖∫ s in Ioi (0 : ℝ), signedIntegrand n
       (fun s => nearConjugateRatio d s - nearConjugateRatio d ((tiltAverage n)⁻¹ - 1)) s‖ /
       (mass n * tiltAverage n) ≤ 1 / (4 * (n : ℝ)) := by
-  let s₀ := (tiltAverage n)⁻¹ - 1
-  let f := fun s => signedIntegrand n (fun t => nearConjugateRatio d t - nearConjugateRatio d s₀) s
-  have hs₀ : 0 ≤ s₀ := sub_nonneg.mpr
+  have hs₀ : 0 ≤ (tiltAverage n)⁻¹ - 1 := sub_nonneg.mpr
     ((one_le_inv₀ (tiltAverage_pos hn)).mpr (tiltAverage_le_one n))
   have hmass := mul_pos (mass_pos (by lia : 0 < n)) (tiltAverage_pos hn)
-  obtain ⟨hlin, hlinInt⟩ := signed_linear_moment hn s₀
-  have hle : ‖∫ s in Ioi (0 : ℝ), f s‖ ≤
-      (n : ℝ) / 8 * (mass n * tiltAverage n * (moment n 1 - moment (n + 1) 1)) := by
-    rw [← hlinInt, ← integral_const_mul]
-    apply (norm_integral_le_integral_norm _).trans
-    apply setIntegral_mono_on hc.norm (hlin.const_mul ((n : ℝ) / 8)) measurableSet_Ioi
-    intro s hs
-    have hs' : 0 ≤ s := (mem_Ioi.mp hs).le
-    change ‖(signedWeight n s : ℂ) * (nearConjugateRatio d s - nearConjugateRatio d s₀)‖ ≤ _
-    rw [norm_mul, norm_real, Real.norm_eq_abs]
-    calc
-      _ ≤ |signedWeight n s| * ((n : ℝ) / 8 * |s - s₀|) :=
-        mul_le_mul_of_nonneg_left (nearConjugateRatio_lipschitz hd hD hS hs' hs₀) (abs_nonneg _)
-      _ = (n : ℝ) / 8 * (|(s - s₀) * signedWeight n s|) := by rw [abs_mul]; ring
-      _ = _ := by rw [abs_of_nonneg (sign_center hn hs')]
-  apply (div_le_iff₀ hmass).mpr
-  apply hle.trans
-  rw [show (n : ℝ) / 8 * (mass n * tiltAverage n * (moment n 1 - moment (n + 1) 1)) =
-    ((n : ℝ) / 8 * (moment n 1 - moment (n + 1) 1)) * (mass n * tiltAverage n) by ring]
-  exact mul_le_mul_of_nonneg_right (conjugate_moment_gap_bound hn) hmass.le
+  obtain ⟨hlin, hlinInt⟩ := signed_linear_moment hn ((tiltAverage n)⁻¹ - 1)
+  rw [div_le_iff₀ hmass]
+  refine (norm_integral_le_integral_norm _).trans
+    ((setIntegral_mono_on hc.norm (hlin.const_mul ((n : ℝ) / 8)) measurableSet_Ioi
+      fun s hs => ?_).trans ?_)
+  · have hs' : 0 ≤ s := (mem_Ioi.mp hs).le
+    rw [signedIntegrand, norm_mul, norm_real, Real.norm_eq_abs,
+      ← abs_of_nonneg (sign_center hn hs'), abs_mul]
+    nlinarith [mul_le_mul_of_nonneg_left (nearConjugateRatio_lipschitz hd hD hS hs' hs₀)
+      (abs_nonneg (signedWeight n s))]
+  · rw [integral_const_mul, hlinInt]
+    nlinarith [mul_le_mul_of_nonneg_right (conjugate_moment_gap_bound hn) hmass.le]
 
 private theorem nearConjugate_error_global {d s : ℝ} {n : ℕ}
     (hd : 0 < d) (hD : d < 1)

@@ -264,25 +264,16 @@ theorem compatible_schurSzego_jensen_of_pos_coeff_zero
     Compatible (schurSzegoComp d A p)
       (X * schurSzegoComp d B p) := by
   by_cases hpdeg0 : p.natDegree = 0
-  · let U := schurSzegoComp d A p
-    let V := schurSzegoComp d B p
-    have hU : IsPFPolynomial U := hA.schurSzegoComp hp hAdeg hpdeg
-    have hV : IsPFPolynomial V := hB.schurSzegoComp hp hBdeg hpdeg
-    have hXV : IsPFPolynomial (X * V) := hV.X_mul
-    have hU0 : 0 < U.coeff 0 := coeff_zero_schurSzegoComp_pos d hA0 hp0
-    have hV0 : 0 < V.coeff 0 := coeff_zero_schurSzegoComp_pos d hB0 hp0
-    have hUne : U ≠ 0 := ne_zero_of_coeff_zero_pos hU0
-    have hVne : V ≠ 0 := ne_zero_of_coeff_zero_pos hV0
-    have hXVne : X * V ≠ 0 := mul_ne_zero X_ne_zero hVne
-    have hUdeg : U.natDegree = 0 :=
-      Nat.eq_zero_of_le_zero ((natDegree_schurSzegoComp_le_right d A p).trans hpdeg0.le)
-    have hVdeg : V.natDegree = 0 :=
-      Nat.eq_zero_of_le_zero ((natDegree_schurSzegoComp_le_right d B p).trans hpdeg0.le)
-    have hXVdeg : (X * V).natDegree ≤ 1 := by rw [Polynomial.natDegree_X_mul hVne, hVdeg]
-    have hcount :=
-      LiuOppositeSigns.RootCountCompatible.of_left_natDegree_zero_right_natDegree_le_one
-        hU.splits hXV.splits hUdeg hXVdeg
-    exact hcount.compatible_of_pf hU hXV hUne hXVne
+  · have hU := hA.schurSzegoComp hp hAdeg hpdeg
+    have hXV := (hB.schurSzegoComp hp hBdeg hpdeg).X_mul
+    have hVne := ne_zero_of_coeff_zero_pos (coeff_zero_schurSzegoComp_pos d hB0 hp0)
+    have hdeg (Z : ℝ[X]) : (schurSzegoComp d Z p).natDegree = 0 :=
+      Nat.eq_zero_of_le_zero ((natDegree_schurSzegoComp_le_right d Z p).trans hpdeg0.le)
+    exact (LiuOppositeSigns.RootCountCompatible.of_left_natDegree_zero_right_natDegree_le_one
+      hU.splits hXV.splits (hdeg A)
+      (by rw [Polynomial.natDegree_X_mul hVne, hdeg B])).compatible_of_pf hU hXV
+      (ne_zero_of_coeff_zero_pos (coeff_zero_schurSzegoComp_pos d hA0 hp0))
+      (mul_ne_zero X_ne_zero hVne)
   · exact compatible_schurSzego_jensen_of_pos_coeff_zero_of_nonconstant
       hA hB hp hAdeg hBdeg hpdeg hA0 hB0 hp0 hpdeg0 hcompat
 

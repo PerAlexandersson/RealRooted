@@ -171,33 +171,15 @@ private theorem weightedIndepPolyOn_map_embedding
 private lemma card_endpoints (e : PathSquareEdge) : e.endpoints.card = 2 := by
   cases e <;> simp [endpoints]
 
-private lemma conflictGraph_clawFree : Graph.ClawFree conflictGraph := by
+private theorem conflictGraph_clawFree : Graph.ClawFree conflictGraph := by
   intro e s hneighbor hind
-  have hsCard : Fintype.card {w // w ∈ s} = s.card := by simp
-  have heCard : Fintype.card {x // x ∈ e.endpoints} = e.endpoints.card := by simp
-  have hshared : ∀ w : {w // w ∈ s},
-      ∃ x : ℕ, x ∈ e.endpoints ∧ x ∈ w.val.endpoints := by
-    intro w
-    rcases (conflictGraph_adj_iff.mp (hneighbor w w.property)).2 with ⟨x, hx⟩
-    exact ⟨x, (mem_inter.mp hx).1, (mem_inter.mp hx).2⟩
-  let φ : {w // w ∈ s} → {x // x ∈ e.endpoints} := fun w =>
-    ⟨Classical.choose (hshared w), (Classical.choose_spec (hshared w)).1⟩
-  have hφmem : ∀ w : {w // w ∈ s}, (φ w : ℕ) ∈ w.val.endpoints :=
-    fun w => (Classical.choose_spec (hshared w)).2
-  have hφinj : Function.Injective φ := by
-    intro p q hpq
-    apply Subtype.ext
-    by_contra hpqVal
-    have hadj : conflictGraph.Adj p.val q.val := by
-      rw [conflictGraph_adj_iff]
-      refine ⟨hpqVal, ⟨(φ p : ℕ), mem_inter.mpr ⟨hφmem p, ?_⟩⟩⟩
-      simpa [hpq] using hφmem q
-    exact hind.isIndepSet p.property q.property hpqVal hadj
-  have hcard : s.card ≤ e.endpoints.card := by
-    rw [← hsCard, ← heCard]
-    exact Fintype.card_le_of_injective φ hφinj
-  rw [hind.card_eq, card_endpoints] at hcard
-  lia
+  choose! φ hφ using fun w (hw : w ∈ s) => (conflictGraph_adj_iff.mp (hneighbor w hw)).2
+  obtain ⟨p, hp, q, hq, hpq, h⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to
+    (s := s) (t := e.endpoints) (f := φ) (by simp [hind.card_eq, card_endpoints])
+    fun w hw => (mem_inter.mp (hφ w hw)).1
+  refine hind.isIndepSet hp hq hpq (conflictGraph_adj_iff.mpr ⟨hpq, φ p, mem_inter.mpr ⟨?_, ?_⟩⟩)
+  · exact (mem_inter.mp (hφ p hp)).2
+  · simpa [h] using (mem_inter.mp (hφ q hq)).2
 
 private lemma support_add_four_sdiff (a n : ℕ) :
     support a (n + 4) \ {short a, long a} = support (a + 1) (n + 3) := by

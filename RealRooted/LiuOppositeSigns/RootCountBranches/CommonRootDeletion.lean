@@ -25,33 +25,16 @@ theorem compatible_deleteRootFactor_of_common_root {f g : ℝ[X]} {r : ℝ}
     (h : Compatible f g) (hrf : f.IsRoot r) (hrg : g.IsRoot r) :
     Compatible (deleteRootFactor f r) (deleteRootFactor g r) := by
   intro α β hα hβ
-  let df : ℝ[X] := deleteRootFactor f r
-  let dg : ℝ[X] := deleteRootFactor g r
-  let combo : ℝ[X] :=
-    C α * df + C β * dg
-  change combo = 0 ∨ (combo ≠ 0 ∧ combo.Splits)
-  have hf_def : f = (X - C r) * df := by
-    simpa [df] using (factor_deleteRootFactor_of_isRoot hrf).symm
-  have hg_def : g = (X - C r) * dg := by
-    simpa [dg] using (factor_deleteRootFactor_of_isRoot hrg).symm
-  have hfactor :
-      C α * f + C β * g = (X - C r) * combo := by
-    dsimp [combo]
-    rw [hf_def, hg_def]
-    ring_nf
-  have hcase :
-      (X - C r) * combo = 0 ∨
-        ((X - C r) * combo ≠ 0 ∧ ((X - C r) * combo).Splits) := by
-    simpa [hfactor] using h α β hα hβ
-  rcases hcase with hzero | hrr
-  · rcases mul_eq_zero.mp hzero with hlinear_zero | hcombo_zero
-    · exact False.elim (X_sub_C_ne_zero r hlinear_zero)
-    · exact Or.inl hcombo_zero
-  · refine Or.inr ⟨?_, ?_⟩
-    · exact fun hcombo_zero => hrr.1 (by rw [hcombo_zero, mul_zero])
-    · exact
-        (splits_mul_iff_right (X_sub_C_ne_zero r)
-          (Polynomial.Splits.X_sub_C r)).mp hrr.2
+  have hfactor : C α * f + C β * g = (X - C r) *
+      (C α * deleteRootFactor f r + C β * deleteRootFactor g r) := by
+    linear_combination (-C α) * factor_deleteRootFactor_of_isRoot hrf -
+      C β * factor_deleteRootFactor_of_isRoot hrg
+  have hne := X_sub_C_ne_zero r
+  rcases h α β hα hβ with h0 | ⟨h1, h2⟩
+  · exact Or.inl ((mul_eq_zero.mp (hfactor ▸ h0)).resolve_left hne)
+  · rw [hfactor] at h1 h2
+    exact Or.inr ⟨right_ne_zero_of_mul h1,
+      (splits_mul_iff_right hne (Polynomial.Splits.X_sub_C r)).mp h2⟩
 
 /-- Common-root branch for the unreduced Liu statement: peel one common
 linear factor and require compatibility of the cofactors. -/

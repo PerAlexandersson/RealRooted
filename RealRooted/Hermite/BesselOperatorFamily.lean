@@ -322,21 +322,14 @@ private theorem complexBesselOperatorBound_eq_complexify (N r : ℕ)
           C ((-lambda : ℂ) ^ k /
             ((k.factorial : ℂ) * ((k + r).factorial : ℂ))) *
               derivative^[2 * k + r] (complexify f) := by
-    rw [complexify, besselOperator, Polynomial.map_sum]
-    apply sum_congr rfl
-    intro k hk
-    simp only [Polynomial.map_mul, Polynomial.map_C]
-    rw [show complexify f = f.map Complex.ofRealHom by rfl, iterate_derivative_map]
-    congr 2
-    norm_cast
+    simp only [complexify, besselOperator, Polynomial.map_sum, Polynomial.map_mul,
+      Polynomial.map_C, iterate_derivative_map]
+    simp
   rw [hmap]
   unfold complexBesselOperatorBound
-  symm
-  apply Finset.sum_subset (range_subset_range.2 (by lia))
-  intro k hkN hk
+  refine (Finset.sum_subset (range_subset_range.2 (by lia)) fun k _ hk => ?_).symm
   have hdegree : (complexify f).natDegree < 2 * k + r := by
-    rw [complexify,
-      Polynomial.natDegree_map_eq_of_injective Complex.ofRealHom.injective]
+    rw [complexify, Polynomial.natDegree_map_eq_of_injective Complex.ofRealHom.injective]
     simp at hk
     lia
   rw [iterate_derivative_eq_zero hdegree, mul_zero]

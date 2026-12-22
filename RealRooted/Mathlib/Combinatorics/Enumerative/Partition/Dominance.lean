@@ -199,19 +199,7 @@ theorem conjugate_part_eq_card_filter_gt {n : ℕ}
     induction mu.parts using Multiset.induction_on with
     | empty => simp
     | @cons a s ih =>
-        simp only [Multiset.map_cons, Multiset.sum_cons,
-          Multiset.filter_cons]
-        by_cases h : k < a
-        · rw [ite_eq_left h, Multiset.card_add,
-            Multiset.card_singleton, ih,
-            min_eq_left (Nat.succ_le_iff.mpr h),
-            min_eq_left (Nat.le_of_lt h)]
-          lia
-        · have hak : a ≤ k := Nat.le_of_not_gt h
-          rw [ite_eq_right h, Multiset.card_add,
-            Multiset.card_zero, zero_add, ih, min_eq_right hak,
-            min_eq_right (hak.trans (Nat.le_succ k))]
-          lia
+      by_cases h : k < a <;> simp [h, ih] <;> lia
   have hsucc := conjugate_prefixSum_eq_sum_min_parts mu (k + 1)
   have hk := conjugate_prefixSum_eq_sum_min_parts mu k
   rw [prefixSum_succ, hk] at hsucc
