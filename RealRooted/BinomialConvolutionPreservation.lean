@@ -120,25 +120,18 @@ theorem basisTransform_degree_leadingCoeff {N : ℕ} {P : ℕ → ℝ[X]}
       (basisTransform P p).leadingCoeff = p.leadingCoeff * (P p.natDegree).leadingCoeff := by
   have hbound : (basisTransform P p).natDegree ≤ p.natDegree :=
     basisTransform_natDegree_le_of_support fun k hk =>
-      (hP k ((le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hk)).trans hdeg)).1.le.trans
-        (le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hk))
+      (hP k ((le_natDegree_of_mem_supp k hk).trans hdeg)).1.trans_le (le_natDegree_of_mem_supp k hk)
   have htop : (basisTransform P p).coeff p.natDegree =
       p.leadingCoeff * (P p.natDegree).leadingCoeff := by
-    rw [coeff_basisTransform, Polynomial.sum_def]
-    rw [sum_eq_single_of_mem p.natDegree (natDegree_mem_support_of_ne_zero hp)]
-    · have hrow : (P p.natDegree).coeff p.natDegree = (P p.natDegree).leadingCoeff := by
-        rw [← coeff_natDegree, (hP p.natDegree hdeg).1]
-      rw [coeff_natDegree, hrow]
+    rw [coeff_basisTransform, Polynomial.sum_def,
+      sum_eq_single_of_mem p.natDegree (natDegree_mem_support_of_ne_zero hp)]
+    · simp only [leadingCoeff, (hP p.natDegree hdeg).1]
     · intro k hk hkn
-      have hklt : k < p.natDegree :=
-        lt_of_le_of_ne (le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hk)) hkn
-      have hkzero : (P k).coeff p.natDegree = 0 := coeff_eq_zero_of_natDegree_lt (by
-        rw [(hP k (hklt.le.trans hdeg)).1]
-        exact hklt)
-      rw [hkzero, mul_zero]
-  have hn : (basisTransform P p).coeff p.natDegree ≠ 0 := by
-    rw [htop]
-    exact mul_ne_zero (leadingCoeff_ne_zero.mpr hp) (hP p.natDegree hdeg).2.ne'
+      have hklt := lt_of_le_of_ne (le_natDegree_of_mem_supp k hk) hkn
+      rw [coeff_eq_zero_of_natDegree_lt (p := P k)
+        (by rwa [(hP k (hklt.le.trans hdeg)).1]), mul_zero]
+  have hn : (basisTransform P p).coeff p.natDegree ≠ 0 :=
+    htop ▸ mul_ne_zero (leadingCoeff_ne_zero.mpr hp) (hP p.natDegree hdeg).2.ne'
   have hd := natDegree_eq_of_le_of_coeff_ne_zero hbound hn
   exact ⟨fun hz => hn (by rw [hz, coeff_zero]), hd, by rwa [leadingCoeff, hd]⟩
 

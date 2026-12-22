@@ -83,32 +83,20 @@ theorem thresholdBell_derivative_eq_sum_pascalState {j : ℕ} (hj : 2 ≤ j) (m 
 theorem bellActive_eq_sum {j : ℕ} (hj : 2 ≤ j) (k : ℕ) :
     bellActive j k = ∑ r ∈ range (k + 1),
       if j - 1 ≤ r then C (k.choose r : ℝ) * thresholdBell j (k - r) else 0 := by
-  rw [bellActive, thresholdBell_derivative hj]
-  simp only [apply_ite C, map_zero, ite_mul, zero_mul]
-  by_cases hk : j - 1 ≤ k
-  · have hb : C (k.choose (j - 1) : ℝ) * thresholdBell j (k - j + 1) =
-        ∑ r ∈ range (k + 1),
-          if r = j - 1 then C (k.choose r : ℝ) * thresholdBell j (k - r) else 0 := by
-      rw [sum_ite_eq' (range (k + 1)) (j - 1), ite_eq_left (mem_range.mpr (by lia))]
-      by_cases hjk : j ≤ k
-      · rw [show k - (j - 1) = k - j + 1 by lia]
-      · rw [show k - j + 1 = 1 by lia, show k - (j - 1) = 0 by lia,
-          thresholdBell_one hj, thresholdBell_zero]
-    rw [hb, ← sum_add_distrib]
-    apply sum_congr rfl
-    intro r _
-    by_cases hlt : j ≤ r
-    · simp [hlt, show j - 1 ≤ r by lia, show r ≠ j - 1 by lia]
-    · by_cases heq : r = j - 1
-      · subst r
-        simp [show ¬ j ≤ j - 1 by lia]
-      · simp [hlt, heq, show ¬ j - 1 ≤ r by lia]
-  · rw [Nat.choose_eq_zero_of_lt (by lia)]
-    simp only [Nat.cast_zero, map_zero, zero_mul, add_zero]
-    apply sum_congr rfl
-    intro r hr
-    have hrk := mem_range.mp hr
-    simp [show ¬ j ≤ r by lia, show ¬ j - 1 ≤ r by lia]
+  have h (r : ℕ) : (if j - 1 ≤ r then C (k.choose r : ℝ) * thresholdBell j (k - r) else 0) =
+      C (if j ≤ r then (k.choose r : ℝ) else 0) * thresholdBell j (k - r) +
+        if r = j - 1 then C (k.choose r : ℝ) * thresholdBell j (k - r) else 0 := by
+    split_ifs <;> first | lia | simp
+  rw [bellActive, thresholdBell_derivative hj, sum_congr rfl fun r _ => h r, sum_add_distrib,
+    sum_ite_eq']
+  congr 1
+  split_ifs with hk
+  · rcases Nat.lt_or_ge (j - 1) k with hjk | hjk
+    · rw [show k - (j - 1) = k - j + 1 by lia]
+    · rw [show k - j + 1 = 1 by lia, show k - (j - 1) = 0 by lia, thresholdBell_one hj,
+        thresholdBell_zero]
+  · rw [Nat.choose_eq_zero_of_lt (not_lt.mp (mt mem_range.mpr hk))]
+    simp
 
 /-- The remainder collects exactly the parent-block sizes below `j - 1`. -/
 theorem bellRemainder_eq_sum {j : ℕ} (hj : 2 ≤ j) (k : ℕ) :

@@ -308,30 +308,24 @@ lemma balancedWordSum_eq_lists (n : ℕ) :
     balancedWordSum (n + 1) =
       ∑ l ∈ words (n + 1) (n + 1), (X : ℝ[X]) ^ (ldes l + if wrap l then 1 else 0) := by
   rw [balancedWordSum]
+  have hlen : ∀ l ∈ words (n + 1) (n + 1), l.length = 2 * (n + 1) := fun l hl => by
+    have := List.count_true_add_count_false l
+    simp only [mem_words] at hl
+    lia
   refine Finset.sum_nbij' (fun w => List.ofFn w) (fun l i => l.getD i false) ?_ ?_ ?_ ?_ ?_
   · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
-    unfold IsBalanced at hw
-    simp only [mem_words]
+    have hw' : (univ.filter fun i => w i = true).card = n + 1 := (Finset.mem_filter.mp hw).2
     have hc := List.count_true_add_count_false (List.ofFn w)
-    rw [List.length_ofFn, count_true_ofFn, hw] at hc
-    refine ⟨by rw [count_true_ofFn, hw], by lia⟩
+    rw [List.length_ofFn, count_true_ofFn, hw'] at hc
+    exact (mem_words _ _ _).mpr ⟨by rw [count_true_ofFn, hw'], by lia⟩
   · intro l hl
-    simp only [mem_words] at hl
-    have hlen : l.length = 2 * (n + 1) := by have := List.count_true_add_count_false l; lia
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_univ _, ?_⟩
-    change (Finset.univ.filter (fun i : Fin (2 * (n + 1)) => l.getD i false = true)).card =
-      n + 1
-    rw [← count_true_ofFn, ofFn_getD l hlen, hl.1]
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    unfold IsBalanced
+    rw [← count_true_ofFn, ofFn_getD l (hlen l hl), ((mem_words _ _ _).mp hl).1]
   · intro w _
     funext i
-    show (List.ofFn w).getD i false = w i
-    rw [List.getD_eq_getElem?_getD, List.getElem?_ofFn]; simp
-  · intro l hl
-    simp only [mem_words] at hl
-    have hlen : l.length = 2 * (n + 1) := by have := List.count_true_add_count_false l; lia
-    exact ofFn_getD l hlen
+    simp [List.getD_eq_getElem?_getD, -List.ofFn_succ]
+  · exact fun l hl => ofFn_getD l (hlen l hl)
   · intro w _
     rw [cdes_eq (by lia)]
 

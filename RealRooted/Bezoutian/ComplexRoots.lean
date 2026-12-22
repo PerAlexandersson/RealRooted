@@ -27,33 +27,15 @@ lemma bezoutEntry.bilinear_mul_sub_complex (p q : ℝ[X]) {n : ℕ} (z w : ℂ)
     (bezoutEntry p q i.val j.val : ℂ) * z ^ i.val * w ^ j.val =
     (p.map Complex.ofRealHom).eval z * (q.map Complex.ofRealHom).eval w -
     (p.map Complex.ofRealHom).eval w * (q.map Complex.ofRealHom).eval z := by
-  have hp_zero (k : ℕ) (hk : n < k) : (p.map Complex.ofRealHom).coeff k = 0 := by
-    rw [coeff_map]
-    simp [coeff_eq_zero_of_natDegree_lt (hp.trans_lt hk)]
-  have hq_zero (k : ℕ) (hk : n < k) : (q.map Complex.ofRealHom).coeff k = 0 := by
-    rw [coeff_map]
-    simp [coeff_eq_zero_of_natDegree_lt (hq.trans_lt hk)]
-  have h_eq :
-      (z - w) * ∑ i : Fin n, ∑ j : Fin n,
-        bezoutSeqEntry (p.map Complex.ofRealHom).coeff (q.map Complex.ofRealHom).coeff
-          i.val j.val * z ^ i.val * w ^ j.val =
-      (∑ i ∈ Finset.range (n + 1), (p.map Complex.ofRealHom).coeff i * z ^ i) *
-        (∑ j ∈ Finset.range (n + 1), (q.map Complex.ofRealHom).coeff j * w ^ j) -
-      (∑ i ∈ Finset.range (n + 1), (p.map Complex.ofRealHom).coeff i * w ^ i) *
-        (∑ j ∈ Finset.range (n + 1), (q.map Complex.ofRealHom).coeff j * z ^ j) :=
-    bezoutSeqEntry.bilinear_mul_sub
-      (p.map Complex.ofRealHom).coeff (q.map Complex.ofRealHom).coeff
-      n z w hp_zero hq_zero
-  simp_rw [← bezoutEntry.cast_complex] at h_eq
   have hp_lim : (p.map Complex.ofRealHom).natDegree < n + 1 := by
-    rw [natDegree_map]
-    exact Nat.lt_succ_of_le hp
+    rwa [natDegree_map, Nat.lt_succ_iff]
   have hq_lim : (q.map Complex.ofRealHom).natDegree < n + 1 := by
-    rw [natDegree_map]
-    exact Nat.lt_succ_of_le hq
-  simp_rw [Polynomial.eval_eq_sum_range' hp_lim,
-    Polynomial.eval_eq_sum_range' hq_lim]
-  exact h_eq
+    rwa [natDegree_map, Nat.lt_succ_iff]
+  simpa only [← bezoutEntry.cast_complex, eval_eq_sum_range' hp_lim, eval_eq_sum_range' hq_lim]
+    using bezoutSeqEntry.bilinear_mul_sub
+      (p.map Complex.ofRealHom).coeff (q.map Complex.ofRealHom).coeff n z w
+      (fun _ hk ↦ coeff_eq_zero_of_natDegree_lt (hp_lim.trans_le hk))
+      (fun _ hk ↦ coeff_eq_zero_of_natDegree_lt (hq_lim.trans_le hk))
 
 lemma PosDef.eq_zero_of_sum_mul_star_eq_zero {m : ℕ} {B : Matrix (Fin m) (Fin m) ℝ}
     (hB : B.PosDef) (y : Fin m → ℂ)
@@ -91,20 +73,14 @@ lemma bezoutMatrix.no_complex_root_of_posDef {n : ℕ}
     convert bezoutEntry.bilinear_mul_sub_complex q p z
       (starRingEnd ℂ z) hq_deg hp_deg using 1
     simp_all only [eval_map, mul_zero, sub_zero]
-  have h_z_ne : z - starRingEnd ℂ z ≠ 0 := by
-    intro hdiff
-    have him := congr_arg Complex.im hdiff
-    simp only [Complex.sub_im, Complex.conj_im, Complex.zero_im] at him
-    linarith
+  have h_z_ne : z - starRingEnd ℂ z ≠ 0 :=
+    sub_ne_zero.mpr fun h ↦ hz.ne' (Complex.conj_eq_iff_im.mp h.symm)
   have hsum : ∑ i : Fin (n + 1), ∑ j : Fin (n + 1),
       (bezoutMatrix (n + 1) q p i j : ℂ) * z ^ i.val * starRingEnd ℂ (z ^ j.val) = 0 := by
-    have hsum_aux := (mul_eq_zero.mp h_bezoutian).resolve_left h_z_ne
-    simpa only [bezoutMatrix, Polynomial.bezoutMatrix, bezoutEntry, map_pow] using hsum_aux
-  have h_y_ne : (fun (i : Fin (n + 1)) ↦ z ^ i.val) ≠ 0 := fun h ↦
-    one_ne_zero (congr_fun h ⟨0, Nat.zero_lt_succ n⟩)
-  have h_y_zero :=
-    PosDef.eq_zero_of_sum_mul_star_eq_zero hB (fun (i : Fin (n + 1)) ↦ z ^ i.val) hsum
-  exact h_y_ne h_y_zero
+    simpa only [bezoutMatrix, Polynomial.bezoutMatrix, bezoutEntry, map_pow] using
+      (mul_eq_zero.mp h_bezoutian).resolve_left h_z_ne
+  simpa using congr_fun
+    (PosDef.eq_zero_of_sum_mul_star_eq_zero hB (fun (i : Fin (n + 1)) ↦ z ^ i.val) hsum) 0
 
 lemma bezoutMatrix.no_complex_root_q_of_posDef {n : ℕ}
     {p q : ℝ[X]} (hp_deg : p.natDegree ≤ n + 1) (hq_deg : q.natDegree ≤ n + 1)

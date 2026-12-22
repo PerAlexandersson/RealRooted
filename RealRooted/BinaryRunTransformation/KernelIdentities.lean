@@ -61,26 +61,20 @@ theorem binaryRunPolynomial_derivative_identity (n j : ℕ) (hj : j < n) :
   have hc1 : (n.choose (j + 1) : ℝ) ≠ 0 := Nat.cast_choose_ne_zero hj
   have hrat := cast_choose_succ_mul n j
   ext k
-  rw [sub_mul, one_mul, coeff_add, coeff_sub, coeff_C_mul, coeff_C_mul,
-    coeff_balancedRunPolynomial n j k hj.le]
-  cases k with
-  | zero =>
-      rw [coeff_derivative, coeff_zero_binaryRunPolynomial_of_pos n _ (by lia),
-        Polynomial.coeff_X_mul_zero, coeff_binaryRunPolynomial_succ]
-      field_simp
-      simp
-      linear_combination -hrat
-  | succ k =>
-      rw [coeff_derivative, Polynomial.coeff_X_mul, coeff_derivative,
-        coeff_binaryRunPolynomial_succ, coeff_binaryRunPolynomial_succ]
-      have h2 := cast_succ_mul_choose_succ j k
-      have h3 := cast_succ_mul_choose_succ (n - j) (k + 1)
-      field_simp
-      push_cast at h2 h3 ⊢
-      linear_combination
-        -((n.choose j : ℝ) * ((n - j).choose (k + 1) : ℝ)) * h2 +
-          (n.choose j : ℝ) * (j.choose (k + 1) : ℝ) * h3 -
-          ((n - j).choose (k + 1) : ℝ) * (j.choose (k + 1) : ℝ) * hrat
+  rw [sub_mul, one_mul, coeff_add, coeff_sub, coeff_C_mul, coeff_C_mul, coeff_derivative,
+    coeff_binaryRunPolynomial_succ, coeff_balancedRunPolynomial n j k hj.le]
+  rcases k with _ | k
+  · rw [coeff_zero_binaryRunPolynomial_of_pos n _ (by lia), coeff_X_mul_zero]
+    field_simp
+    simpa [mul_comm] using hrat.symm
+  · rw [coeff_X_mul, coeff_derivative, coeff_binaryRunPolynomial_succ]
+    have h3 := cast_succ_mul_choose_succ (n - j) (k + 1)
+    have h2 := cast_succ_mul_choose_succ j k
+    field_simp
+    push_cast at h2 h3 ⊢
+    linear_combination -(n.choose j * (n - j).choose (k + 1) : ℝ) * h2 +
+      (n.choose j * j.choose (k + 1) : ℝ) * h3 -
+      ((n - j).choose (k + 1) * j.choose (k + 1) : ℝ) * hrat
 
 /-- Derivative-free identity `(N - 2m) J_{n,m} = (N - m) U_{n,m} - m U_{n,m-1}`,
 written with `N = n + 1` and `m = j + 1`. -/
