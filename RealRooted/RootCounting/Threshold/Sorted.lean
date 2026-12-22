@@ -42,29 +42,17 @@ theorem card_le_of_rootSeq_ge {p : ℝ[X]} {s : ℝ} {i : ℕ}
   classical
   have hsorted : (rootMags p).Pairwise (· ≤ ·) :=
     Multiset.pairwise_sort (p.roots.map (fun r : ℝ => -r)) (· ≤ ·)
+  have h := hsorted.sublist (List.drop_sublist i (rootMags p))
+  rw [List.drop_eq_getElem_cons hi, List.pairwise_cons] at h
   have hdrop : ((rootMags p).drop i).filter (fun x => x < s) = [] := by
-    refine List.filter_eq_nil_iff.mpr ?_
-    intro x hx
-    simp only [decide_eq_true_eq, not_lt]
-    rw [List.mem_drop_iff_getElem] at hx
-    obtain ⟨k, hk, rfl⟩ := hx
-    have hik : i + k < (rootMags p).length := by lia
-    have hbase : rootSeq p i = (rootMags p)[i] := rootSeq_eq_getElem p hi
-    rcases Nat.eq_zero_or_pos k with rfl | hkpos
-    · simpa [hbase] using hge
-    · have hmono := List.pairwise_iff_getElem.mp hsorted i (i + k) hi hik (by lia)
-      rw [← hbase] at hmono
-      linarith
-  have hsplit : (rootMags p).filter (fun x => x < s)
-      = ((rootMags p).take i).filter (fun x => x < s) := by
-    conv_lhs => rw [← List.take_append_drop i (rootMags p)]
-    rw [List.filter_append, hdrop, List.append_nil]
-  rw [card_rootsAbove_eq_filter, hsplit]
-  calc
-    (((rootMags p).take i).filter (fun x => x < s)).length
-        ≤ ((rootMags p).take i).length := List.length_filter_le _ _
-    _ ≤ i := by
-      rw [List.length_take, Nat.min_eq_left (Nat.le_of_lt hi)]
+    rw [List.drop_eq_getElem_cons hi]
+    simp only [List.filter_eq_nil_iff, List.mem_cons, forall_eq_or_imp, decide_eq_true_eq,
+      not_lt]
+    have hbase := rootSeq_eq_getElem p hi
+    exact ⟨hbase ▸ hge, fun x hx => (hbase ▸ hge).trans (h.1 x hx)⟩
+  rw [card_rootsAbove_eq_filter, ← List.take_append_drop i (rootMags p), List.filter_append,
+    hdrop, List.append_nil]
+  exact (List.length_filter_le _ _).trans (by simp)
 
 /-- If a threshold contains more roots than an index, that root magnitude is below it. -/
 theorem rootSeq_lt_of_lt_card {p : ℝ[X]} {s : ℝ} {i : ℕ}
@@ -86,31 +74,18 @@ theorem card_ge_of_rootSeq_lt {p : ℝ[X]} {s : ℝ} {i : ℕ}
   classical
   have hsorted : (rootMags p).Pairwise (· ≤ ·) :=
     Multiset.pairwise_sort (p.roots.map (fun r : ℝ => -r)) (· ≤ ·)
-  have hbase : rootSeq p i = (rootMags p)[i] := rootSeq_eq_getElem p hi
+  have hbase : (rootMags p)[i] < s := rootSeq_eq_getElem p hi ▸ h
+  have hpw := hsorted.sublist (List.take_sublist (i + 1) (rootMags p))
+  rw [List.take_succ_eq_append_getElem hi, List.pairwise_append] at hpw
   have htake : ((rootMags p).take (i + 1)).filter (fun x => x < s)
       = (rootMags p).take (i + 1) := by
-    refine List.filter_eq_self.mpr ?_
-    intro x hx
-    simp only [decide_eq_true_eq]
-    rw [List.mem_take_iff_getElem] at hx
-    obtain ⟨k, hk, rfl⟩ := hx
-    have hlen : i + 1 ≤ (rootMags p).length := by lia
-    have hki : k ≤ i := by
-      have hlt : k < i + 1 := by simpa [Nat.min_eq_left hlen] using hk
-      lia
-    rcases eq_or_lt_of_le hki with rfl | hlt
-    · rwa [← hbase]
-    · have hkl : k < (rootMags p).length := by lia
-      have hmono := List.pairwise_iff_getElem.mp hsorted k i hkl hi hlt
-      rw [← hbase] at hmono
-      linarith
-  have hsplit : (rootMags p).filter (fun x => x < s)
-      = ((rootMags p).take (i + 1)).filter (fun x => x < s)
-        ++ ((rootMags p).drop (i + 1)).filter (fun x => x < s) := by
-    conv_lhs => rw [← List.take_append_drop (i + 1) (rootMags p)]
-    rw [List.filter_append]
-  rw [card_rootsAbove_eq_filter, hsplit, htake, List.length_append,
-    List.length_take, Nat.min_eq_left (by lia)]
+    rw [List.filter_eq_self, List.take_succ_eq_append_getElem hi]
+    simp only [List.mem_append, List.mem_singleton, decide_eq_true_eq]
+    rintro x (hx | rfl)
+    · exact (hpw.2.2 x hx _ (by simp)).trans_lt hbase
+    · exact hbase
+  rw [card_rootsAbove_eq_filter, ← List.take_append_drop (i + 1) (rootMags p),
+    List.filter_append, htake, List.length_append, List.length_take]
   lia
 
 /-- Equal thresholded counts at two endpoints give the intervening magnitude gap. -/

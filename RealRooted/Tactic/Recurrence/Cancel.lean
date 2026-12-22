@@ -50,21 +50,11 @@ theorem cancel_coeff_succ {A B f : ℝ[X]}
       (A.coeff 1 * ((k : ℝ) + 1) + B.coeff 0) * f.coeff (k + 1) +
         (A.coeff 2 * (k : ℝ) + B.coeff 1) * f.coeff k := by
   have hAe : A = C (A.coeff 1) * X + C (A.coeff 2) * X ^ 2 := by
-    ext j
-    rcases lt_or_ge j 3 with hj | hj
-    · interval_cases j <;> simp [hA0]
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hA.trans_lt hj)]
-      simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul,
-        Polynomial.coeff_X, Polynomial.coeff_X_pow]
-      grind
+    conv_lhs => rw [A.as_sum_range' 3 (by lia)]
+    simp [Finset.sum_range_succ, hA0, ← C_mul_X_pow_eq_monomial]
   have hBe : B = C (B.coeff 0) + C (B.coeff 1) * X := by
-    ext j
-    rcases lt_or_ge j 2 with hj | hj
-    · interval_cases j <;> simp
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hB.trans_lt hj)]
-      simp only [Polynomial.coeff_add, Polynomial.coeff_C,
-        Polynomial.coeff_C_mul, Polynomial.coeff_X]
-      grind
+    conv_lhs => rw [B.as_sum_range' 2 (by lia)]
+    simp [Finset.sum_range_succ, ← C_mul_X_pow_eq_monomial]
   rw [hAe, hBe, Polynomial.coeff_quadratic_derivative_add_linear_mul_succ]
   simp only [Polynomial.coeff_add, Polynomial.coeff_C,
     Polynomial.coeff_C_mul, Polynomial.coeff_X, Polynomial.coeff_X_pow]

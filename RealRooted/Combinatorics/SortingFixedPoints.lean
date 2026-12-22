@@ -315,28 +315,20 @@ theorem card_bad_succ (J : Finset (Fin N)) (a : Fin N) (ha : a ∈ J) :
     (univ.filter (fun u : Fin (n + 1) → Fin N => J ⊆ bad u)).card
       = (univ.filter (fun u' : Fin n → Fin N => J.erase a ⊆ bad u')).card := by
   refine Finset.card_bij'
-    (fun u hu => Fin.removeNth (firstFix u a (by
-      simp only [mem_filter, mem_univ, true_and] at hu; exact hu ha)) u)
+    (fun u hu => Fin.removeNth (firstFix u a ((mem_filter.1 hu).2 ha)) u)
     (fun u' _ => Fin.insertNth (α := fun _ => Fin N) (insPos u' a) a u') ?_ ?_ ?_ ?_
   · intro u hu
     simp only [mem_filter, mem_univ, true_and] at hu ⊢
     obtain ⟨hpf, hpa, -⟩ := firstFix_spec u a (hu ha)
-    refine subset_trans ?_ (bad_removeNth u _ hpf)
-    rw [hpa]
-    exact erase_subset_erase a hu
+    exact (erase_subset_erase a hu).trans (by simpa only [hpa] using bad_removeNth u _ hpf)
   · intro u' hu'
     simp only [mem_filter, mem_univ, true_and] at hu' ⊢
-    refine subset_trans ?_ (bad_insertNth u' a _ (insPos_spec u' a).1)
-    intro b hb
-    by_cases hba : b = a
-    · rw [hba]; exact mem_insert_self _ _
-    · exact mem_insert_of_mem (hu' (mem_erase.2 ⟨hba, hb⟩))
+    exact (subset_insert_iff.2 hu').trans (bad_insertNth u' a _ (insPos_spec u' a).1)
   · intro u hu
     simp only [mem_filter, mem_univ, true_and] at hu
     rw [insPos_removeNth u a (hu ha)]
-    obtain ⟨-, hpa, -⟩ := firstFix_spec u a (hu ha)
-    conv_rhs => rw [← Fin.insertNth_self_removeNth (firstFix u a (hu ha)) u]
-    rw [hpa]
+    have := Fin.insertNth_self_removeNth (firstFix u a (hu ha)) u
+    rwa [(firstFix_spec u a (hu ha)).2.1] at this
   · intro u' hu'
     rw [firstFix_insertNth u' a]
     exact Fin.removeNth_insertNth _ _ _

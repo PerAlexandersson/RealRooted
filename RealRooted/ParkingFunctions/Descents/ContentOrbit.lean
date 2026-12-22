@@ -73,26 +73,13 @@ theorem card_cyclicInvariant_words_eq_succ_mul_card_parking {n : ℕ}
       (n + 1) * Fintype.card
         {w : Fin n → Fin (n + 1) // Q w ∧ IsParkingWord w} := by
   classical
-  let W := {w : Fin n → Fin (n + 1) // Q w}
-  let act : Fin (n + 1) → W ≃ W := fun c =>
-    (cyclicValueShiftEquiv n c).subtypeEquiv fun w => (hQ c w).symm
-  have hunique : ∀ w : W, ∃! c : Fin (n + 1),
-      IsParkingWord (act c w).val := by
-    intro w
-    change ∃! c : Fin (n + 1), IsParkingWord (cyclicValueShift c w.val)
-    exact existsUnique_isParkingWord_cyclicValueShift w.val
-  have hcard :=
-    Fintype.card_eq_card_mul_card_subtype_of_existsUnique_equiv
-      W (Fin (n + 1)) act (fun w => IsParkingWord w.val) hunique
-  calc
-    Fintype.card W = (n + 1) * Fintype.card
-        {w : W // IsParkingWord w.val} := by
-      simpa only [Fintype.card_fin] using hcard
-    _ = (n + 1) * Fintype.card
-        {w : Fin n → Fin (n + 1) // Q w ∧ IsParkingWord w} := by
-      congr 1
-      exact Fintype.card_congr
-        (Equiv.subtypeSubtypeEquivSubtypeInter Q IsParkingWord)
+  have hcard := Fintype.card_eq_card_mul_card_subtype_of_existsUnique_equiv
+    {w : Fin n → Fin (n + 1) // Q w} (Fin (n + 1))
+    (fun c => (cyclicValueShiftEquiv n c).subtypeEquiv fun w => (hQ c w).symm)
+    (fun w => IsParkingWord w.val) fun w => existsUnique_isParkingWord_cyclicValueShift w.val
+  rw [Fintype.card_fin] at hcard
+  rw [hcard]
+  exact congrArg _ (Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter Q IsParkingWord))
 
 /-- Words of prescribed multiplicity type that are also Smirnov words. -/
 def contentTypeSmirnovWords {n : ℕ} (μ : Multiset (Fin (n + 1))) :
