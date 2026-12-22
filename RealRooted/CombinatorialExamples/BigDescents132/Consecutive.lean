@@ -228,35 +228,17 @@ private theorem dcpx_sub_Dmain_eq {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :
             Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I)) * kD n σ x).re := by
   rw [← dmain_eq_op_Mmain n σ]
   unfold dcpx
-  have hsub : (fR σ * icpx (n + 1) σ - (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * icpx
-    n σ) /
-        Real.sin (fth σ) -
-      (fR σ * mmain (n + 1) σ - (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * mmain n σ)
-        /
-        Real.sin (fth σ) =
-      (fR σ * (icpx (n + 1) σ - mmain (n + 1) σ) -
-        (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ) * (icpx n σ - mmain n σ)) /
-        Real.sin (fth σ) := by ring
-  rw [hsub, icpx_sub_Mmain (by lia : 1 ≤ n + 1) σ, icpx_sub_Mmain hn σ, alphaCoeff_ratio hn]
-  let f1 : ℝ → ℝ := fun x => (Real.sqrt x / (1 + x) ^ (n + 1 + 1)) *
+  rw [← sub_div, sub_sub_sub_comm, ← mul_sub, ← mul_sub, icpx_sub_Mmain (by lia : 1 ≤ n + 1) σ,
+    icpx_sub_Mmain hn σ, alphaCoeff_ratio hn]
+  set f1 : ℝ → ℝ := fun x => (Real.sqrt x / (1 + x) ^ (n + 1 + 1)) *
     ((fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
       Complex.exp (-(((n + 1 : ℕ) : ℂ) * (fth σ : ℂ) * Complex.I))).re
-  let f0 : ℝ → ℝ := fun x => (Real.sqrt x / (1 + x) ^ (n + 1)) *
+  set f0 : ℝ → ℝ := fun x => (Real.sqrt x / (1 + x) ^ (n + 1)) *
     ((fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
       Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re
   have hf1 : IntegrableOn f1 (Ioi (0 : ℝ)) := integrableOn_Icpx_sub_Mmain (by lia) σ
   have hf0 : IntegrableOn f0 (Ioi (0 : ℝ)) := integrableOn_Icpx_sub_Mmain hn σ
   set c : ℝ := (2 * (n : ℝ) - 1) / (2 * (n : ℝ) + 2) * Real.cos (fth σ)
-  have hpow : fR σ * (fR σ)⁻¹ ^ (n + 1) = (fR σ)⁻¹ ^ n := by
-    rw [pow_succ', ← mul_assoc, mul_inv_cancel₀ (fR_pos σ).ne', one_mul]
-  have hpre : (fR σ * (-(2 / Real.pi) * (fR σ)⁻¹ ^ (n + 1) * ∫ x in Ioi (0 : ℝ), f1 x) -
-        c * (-(2 / Real.pi) * (fR σ)⁻¹ ^ n * ∫ x in Ioi (0 : ℝ), f0 x)) / Real.sin (fth σ) =
-      -(2 / Real.pi) * (fR σ)⁻¹ ^ n *
-        ((Real.sin (fth σ))⁻¹ * ((∫ x in Ioi (0 : ℝ), f1 x) - c * (∫ x in Ioi (0 : ℝ), f0 x))) := by
-    have h1 : fR σ * (-(2 / Real.pi) * (fR σ)⁻¹ ^ (n + 1) * ∫ x in Ioi (0 : ℝ), f1 x) =
-        -(2 / Real.pi) * (fR σ)⁻¹ ^ n * ∫ x in Ioi (0 : ℝ), f1 x := by
-      linear_combination (-(2 / Real.pi) * ∫ x in Ioi (0 : ℝ), f1 x) * hpow
-    rw [h1]; field_simp [(sin_fth_pos σ).ne']; ring
   have hcomb : (Real.sin (fth σ))⁻¹ * ((∫ x in Ioi (0 : ℝ), f1 x) - c * (∫ x in Ioi (0 : ℝ), f0 x))
     =
       ∫ x in Ioi (0 : ℝ), (Real.sqrt x / (1 + x) ^ (n + 1)) *
@@ -266,35 +248,19 @@ private theorem dcpx_sub_Dmain_eq {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :
       ← MeasureTheory.integral_const_mul (Real.sin (fth σ))⁻¹]
     refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
     have h1x : 0 < 1 + x := by linarith [Set.mem_Ioi.mp hx]
-    set W : ℂ := (fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-      Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))
-    have hexp_succ : Complex.exp (-(((n + 1 : ℕ) : ℂ) * (fth σ : ℂ) * Complex.I)) =
-        Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I)) * Complex.exp (-((fth σ : ℂ) *
-          Complex.I)) := by
-      rw [← Complex.exp_add]; congr 1; push_cast; ring
-    have hW1 : (fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-        Complex.exp (-(((n + 1 : ℕ) : ℂ) * (fth σ : ℂ) * Complex.I)) =
-        W * Complex.exp (-((fth σ : ℂ) * Complex.I)) := by rw [hexp_succ]; dsimp only [W]; ring
-    dsimp only [f1, f0]
-    have hW0 : ((fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-        Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re = W.re := rfl
-    rw [hW1, hW0, mul_KD_re, pow_succ]
-    set aW : ℝ := (W * Complex.exp (-((fth σ : ℂ) * Complex.I))).re
-    set bW : ℝ := W.re
-    dsimp only [c]
-    change (Real.sin (fth σ))⁻¹ * (Real.sqrt x / ((1 + x) ^ (n + 1) * (1 + x)) * aW -
-      (2 * (n : ℝ) - 1) / (2 * (n : ℝ) + 2) * Real.cos (fth σ) * (Real.sqrt x / (1 + x) ^ (n + 1) *
-        bW)) =
-      Real.sqrt x / (1 + x) ^ (n + 1) *
-        ((aW / (1 + x) - (2 * (n : ℝ) - 1) / (2 * (n : ℝ) + 2) * Real.cos (fth σ) * bW) / Real.sin
-          (fth σ))
+    have hW1 (A : ℂ) : A * Complex.exp (-(((n + 1 : ℕ) : ℂ) * (fth σ : ℂ) * Complex.I)) =
+        A * Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I)) *
+          Complex.exp (-((fth σ : ℂ) * Complex.I)) := by
+      rw [mul_assoc A, ← Complex.exp_add]
+      congr 2
+      push_cast
+      ring
+    dsimp only [f1, f0, c]
+    rw [hW1, mul_KD_re, pow_succ]
     field_simp [h1x.ne', (sin_fth_pos σ).ne']
-  calc (fR σ * (-(2 / Real.pi) * (fR σ)⁻¹ ^ (n + 1) * ∫ x in Ioi (0 : ℝ), f1 x) -
-          c * (-(2 / Real.pi) * (fR σ)⁻¹ ^ n * ∫ x in Ioi (0 : ℝ), f0 x)) / Real.sin (fth σ)
-      = -(2 / Real.pi) * (fR σ)⁻¹ ^ n *
-          ((Real.sin (fth σ))⁻¹ * ((∫ x in Ioi (0 : ℝ), f1 x) - c * (∫ x in Ioi (0 : ℝ), f0 x))) :=
-            hpre
-    _ = _ := by rw [hcomb]
+  rw [← hcomb, pow_succ' _ n]
+  field_simp [(fR_pos σ).ne', (sin_fth_pos σ).ne']
+  ring
 
 /-- Normalized complex-cut remainder bound for `dop`: `|dcpx n σ - dmain n σ| ≤ Amp_{D,n} *
 e_{cpx,D}`. -/

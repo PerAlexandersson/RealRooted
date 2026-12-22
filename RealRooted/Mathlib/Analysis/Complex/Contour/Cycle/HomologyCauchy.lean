@@ -106,34 +106,16 @@ private theorem cycleDixonH1_eq_cycleDixonH2_sub {f : ℂ → ℂ} {C : Cycle} {
     (hf : ContinuousOn f U) (hCU : IsIn C U) {w : ℂ} (hw : w ∉ trace C) :
     cycleDixonH1 f C w = cycleDixonH2 f C w -
       2 * (Real.pi : ℂ) * Complex.I * windingNumber w C * f w := by
-  rw [cycleDixonH1, cycleDixonH2, windingNumber_eq_sum_support]
-  have hterm : ∀ γ ∈ FreeAbelianGroup.support C,
-      Complex.Contour.dixonH1 f γ γ.a γ.b w =
-        Complex.Contour.dixonH2 f γ γ.a γ.b w -
-          2 * (Real.pi : ℂ) * Complex.I *
-            Complex.Contour.windingNumber γ γ.a γ.b w * f w := by
-    intro γ hγ
-    have hoff := avoids_of_mem_support hw hγ
-    have hγU := mapsTo_of_mem_support hCU hγ
-    exact Complex.Contour.dixonH1_eq_dixonH2_sub_windingNumber_mul_f γ.continuousOn hoff
-      (Complex.Contour.cauchy_integrand_intervalIntegrable hf γ.continuousOn hγU
-        γ.intervalIntegrable_deriv hoff)
-      (Complex.Contour.intervalIntegrable_inv_sub_mul_deriv γ.continuousOn hoff
-        γ.intervalIntegrable_deriv)
-  calc
-    ∑ γ ∈ FreeAbelianGroup.support C,
-        (FreeAbelianGroup.coeff γ C : ℂ) * Complex.Contour.dixonH1 f γ γ.a γ.b w =
-      ∑ γ ∈ FreeAbelianGroup.support C, (FreeAbelianGroup.coeff γ C : ℂ) *
-        (Complex.Contour.dixonH2 f γ γ.a γ.b w - 2 * (Real.pi : ℂ) * Complex.I *
-          Complex.Contour.windingNumber γ γ.a γ.b w * f w) :=
-      Finset.sum_congr rfl fun γ hγ ↦ by rw [hterm γ hγ]
-    _ = (∑ γ ∈ FreeAbelianGroup.support C,
-          (FreeAbelianGroup.coeff γ C : ℂ) * Complex.Contour.dixonH2 f γ γ.a γ.b w) -
-        2 * (Real.pi : ℂ) * Complex.I *
-          (∑ γ ∈ FreeAbelianGroup.support C, (FreeAbelianGroup.coeff γ C : ℂ) *
-            Complex.Contour.windingNumber γ γ.a γ.b w) * f w := by
-      simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  rw [cycleDixonH1, cycleDixonH2, windingNumber_eq_sum_support, Finset.mul_sum, Finset.sum_mul,
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun γ hγ => ?_
+  have hoff := avoids_of_mem_support hw hγ
+  rw [Complex.Contour.dixonH1_eq_dixonH2_sub_windingNumber_mul_f γ.continuousOn hoff
+    (Complex.Contour.cauchy_integrand_intervalIntegrable hf γ.continuousOn
+      (mapsTo_of_mem_support hCU hγ) γ.intervalIntegrable_deriv hoff)
+    (Complex.Contour.intervalIntegrable_inv_sub_mul_deriv γ.continuousOn hoff
+      γ.intervalIntegrable_deriv)]
+  ring
 
 /-- The cycle Dixon function agrees with `h₂` at an off-trace point where the cycle winding
 number vanishes. -/

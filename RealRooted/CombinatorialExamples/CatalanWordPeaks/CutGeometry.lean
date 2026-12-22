@@ -336,26 +336,19 @@ theorem denominator_near_bound {d : ℝ} (h₀ : 0 < d) (h₁ : d < 1) :
   let z := nearPoint d
   let c := scale d
   let a := radius d
-  have hz : quartic c z = 0 := (quartic_zero_iff h₀ h₁ _).mpr (Or.inl rfl)
-  have hpol : (1 - z ^ 2) ^ 2 = 4 * z * ((c : ℂ) - z) := by
-    calc
-      _ = quartic c z + 4 * z * ((c : ℂ) - z) := by unfold quartic; ring
-      _ = _ := by rw [hz, zero_add]
+  have hz : (1 + z ^ 2) ^ 2 - 4 * (c : ℂ) * z = 0 :=
+    (quartic_zero_iff h₀ h₁ _).mpr (Or.inl rfl)
   have hnorm : ‖1 - z ^ 2‖ ^ 2 = 4 * a * ‖z - (c : ℂ)‖ := by
-    have h := congrArg norm hpol
+    have h := congrArg norm
+      (show (1 - z ^ 2) ^ 2 = 4 * z * ((c : ℂ) - z) by linear_combination hz)
     simp only [norm_pow, norm_mul, Complex.norm_ofNat] at h
     rw [norm_sub_rev z (c : ℂ)]
-    have hNear : ‖z‖ = a := nearPoint_norm h₀ h₁
-    simpa only [hNear] using h
+    simpa only [show ‖z‖ = a from nearPoint_norm h₀ h₁] using h
   have hlt : (4 / 3) * a ^ 2 < ‖1 - z ^ 2‖ ^ 2 := norm_one_sub_near_sq_lower h₀ h₁
-  rw [hnorm] at hlt
   have ha : 0 < a := radius_pos h₀.le
-  have hd : a < 3 * ‖z - (c : ℂ)‖ := by
-    have hh : 0 < a * (3 * ‖z - (c : ℂ)‖ - a) := by linarith
-    exact sub_pos.mp (pos_of_mul_pos_right hh ha.le)
-  have hden : 0 < ‖z - (c : ℂ)‖ := by linarith
+  have hd : a < 3 * ‖z - (c : ℂ)‖ := by nlinarith
   change ‖z / (z - (c : ℂ))‖ < 3
-  rw [norm_div, div_lt_iff₀ hden]
+  rw [norm_div, div_lt_iff₀ (by linarith)]
   exact (nearPoint_norm h₀ h₁).trans_lt hd
 
 end RealRooted.CatalanWordPeaks.CutGeometry

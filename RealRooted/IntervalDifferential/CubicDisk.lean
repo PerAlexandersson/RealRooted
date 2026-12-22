@@ -37,28 +37,14 @@ theorem cubic_abs_le_of_root_normSq_le (k : ℝ)
     |k| ≤ 13 / 3 := by
   obtain ⟨c, hc⟩ :=
     IsAlgClosed.exists_pow_nat_eq (-(k : ℂ)) (n := 2) (by norm_num)
-  have hroot :
-      ((X ^ 3 + C k * X : ℝ[X]).map (algebraMap ℝ ℂ)).eval c = 0 := by
-    simp only [Polynomial.map_add, Polynomial.map_pow, map_X,
-      Polynomial.map_mul, map_C, eval_add, eval_pow, eval_X,
-      eval_mul, eval_C]
-    calc
-      c ^ 3 + (k : ℂ) * c = c * (c ^ 2 + (k : ℂ)) := by ring
-      _ = 0 := by rw [hc]; ring
-  have hbound := hroots c hroot
+  have hbound := hroots c (by
+    simp only [Polynomial.map_add, Polynomial.map_pow, map_X, Polynomial.map_mul, map_C,
+      eval_add, eval_pow, eval_X, eval_mul, eval_C]
+    linear_combination c * hc)
   have hnormSq : Complex.normSq c ^ 2 = k ^ 2 := by
-    calc
-      Complex.normSq c ^ 2 = Complex.normSq (c ^ 2) := by
-        rw [pow_two, pow_two, Complex.normSq_mul]
-      _ = Complex.normSq (-(k : ℂ)) := by rw [hc]
-      _ = k ^ 2 := by
-        rw [Complex.normSq_neg, Complex.normSq_ofReal]
-        ring
-  have habs : |k| = Complex.normSq c :=
-    (sq_eq_sq₀ (abs_nonneg k) (Complex.normSq_nonneg c)).mp (by
-      rw [sq_abs]
-      exact hnormSq.symm)
-  rwa [habs]
+    rw [← map_pow, hc, Complex.normSq_neg, Complex.normSq_ofReal, sq]
+  rwa [(sq_eq_sq₀ (abs_nonneg k) (Complex.normSq_nonneg c)).mp
+    ((sq_abs k).trans hnormSq.symm)]
 
 /-- The cubic disk assumption yields three simple transformed roots in `(-1, 1)`. -/
 theorem zigzagTransform_cubic_roots_of_disk (k : ℝ)

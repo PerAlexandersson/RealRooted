@@ -86,27 +86,17 @@ theorem darbouxOperator_shift_strictInterl
       (darbouxOperator (a + s) (b + s) p).natDegree)
     (hroots : ∀ r ∈ (darbouxOperator (a + s) (b + s) p).roots, r ≤ 1) :
     StrictInterl (darbouxOperator (a + s) (b + s) p) (darbouxOperator a b p) := by
-  let shifted := darbouxOperator (a + s) (b + s) p
-  let base := darbouxOperator a b p
-  have hrecur : base = C 1 * shifted + (C s * (X - C 1)) * p := by
+  have hrecur : darbouxOperator a b p =
+      C 1 * darbouxOperator (a + s) (b + s) p + (C s * (X - C 1)) * p := by
     apply Polynomial.funext
     intro x
-    simp [shifted, base, darbouxOperator]
+    simp [darbouxOperator]
     ring
-  change StrictInterl shifted base
-  rw [hrecur]
-  apply strictInterl_of_interlaces_evalCoeff_nonpos
-  · exact hinter
-  · exact hp_pos
-  · simpa [hrecur, base] using hbase_pos
-  · rw [← hrecur, hdeg]
-  · rw [← hrecur, hdeg]
-    exact Nat.le_succ _
-  · intro r hr
-    have hshifted_ne := hinter.1.1
-    have hr_mem : r ∈ shifted.roots := (mem_roots hshifted_ne).mpr hr
-    have hr_upper : r ≤ 1 := by simpa [shifted] using hroots r hr_mem
-    simp only [eval_mul, eval_C, eval_sub, eval_X]
-    nlinarith
+  rw [hrecur] at hdeg hbase_pos ⊢
+  refine strictInterl_of_interlaces_evalCoeff_nonpos hinter hp_pos hbase_pos hdeg.ge
+    (by lia) fun r hr => ?_
+  have := hroots r ((mem_roots hinter.1.1).mpr hr)
+  simp only [eval_mul, eval_C, eval_sub, eval_X]
+  nlinarith
 
 end RealRooted

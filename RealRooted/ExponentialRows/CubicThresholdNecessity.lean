@@ -78,21 +78,14 @@ private theorem cubic_subst_admissible_iff_singletonExponentialRow {a b c : ℝ}
         (∀ r, 0 ≤ PowerSeries.coeff r B) → (∀ n, (singletonExponentialRow B n).Splits) →
         ∀ n, (singletonExponentialRow
           (PowerSeries.C a * B + PowerSeries.C b * B ^ 2 + PowerSeries.C c * B ^ 3) n).Splits := by
+  simp only [admissibleMarkedSeries_iff_singletonExponentialRow_splits]
   constructor
-  · intro h B h0 hnn hrows
-    exact (admissibleMarkedSeries_iff_singletonExponentialRow_splits.mp
-      (h B (admissibleMarkedSeries_iff_singletonExponentialRow_splits.mpr ⟨h0, hnn, hrows⟩))).2.2
-  · intro h B hB
-    obtain ⟨h0, hnn, hrows⟩ := admissibleMarkedSeries_iff_singletonExponentialRow_splits.mp hB
+  · exact fun h B h0 hnn hrows => (h B ⟨h0, hnn, hrows⟩).2.2
+  · rintro h B ⟨h0, hnn, hrows⟩
     have hp (k n : ℕ) : 0 ≤ PowerSeries.coeff n (B ^ k) := by
-      induction k generalizing n with
-      | zero => simp only [pow_zero, PowerSeries.coeff_one]; split_ifs <;> positivity
-      | succ k ih =>
-        rw [pow_succ, PowerSeries.coeff_mul]
-        exact Finset.sum_nonneg fun i _ => mul_nonneg (ih _) (hnn _)
-    apply admissibleMarkedSeries_iff_singletonExponentialRow_splits.mpr
-    refine ⟨by simp [h0], ?_, h B h0 hnn hrows⟩
-    intro n
+      rw [PowerSeries.coeff_pow]
+      exact Finset.sum_nonneg fun _ _ => Finset.prod_nonneg fun _ _ => hnn _
+    refine ⟨by simp [h0], fun n => ?_, h B h0 hnn hrows⟩
     simp only [map_add, PowerSeries.coeff_C_mul]
     exact add_nonneg (add_nonneg (mul_nonneg ha (hnn n)) (mul_nonneg hb (hp 2 n)))
       (mul_nonneg hc (hp 3 n))

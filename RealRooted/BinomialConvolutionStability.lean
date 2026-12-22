@@ -100,29 +100,21 @@ private theorem degreeOf_splitCoordinate_le {σ : Type*} [DecidableEq σ]
     (hr : r = some q ∨ r = none) :
     (splitCoordinate q a b p).degreeOf r ≤ p.degreeOf q := by
   conv_lhs => rw [p.as_sum, map_sum]
-  apply (MvPolynomial.degreeOf_sum_le _ _ _).trans
-  apply Finset.sup_le
-  intro d hd
+  refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun d hd => ?_)
   have hc : p.coeff d ≠ 0 := MvPolynomial.mem_support_iff.mp hd
-  rw [splitCoordinate_monomial]
   have hs : (MvPolynomial.rename some (MvPolynomial.monomial (d.erase q)
       (p.coeff d))).degreeOf r = 0 := by
     rcases hr with rfl | rfl
-    · exact (degreeOf_spectator q d hc).1
-    · exact (degreeOf_spectator q d hc).2
-  have hlin : (MvPolynomial.C a * MvPolynomial.X (some q) +
-      MvPolynomial.C b * MvPolynomial.X (none : Option σ)).degreeOf r ≤ 1 := by
-    apply (MvPolynomial.degreeOf_add_le _ _ _).trans
-    apply max_le
-    · exact (MvPolynomial.degreeOf_C_mul_le _ _ _).trans
-        ((MvPolynomial.degreeOf_le_totalDegree _ _).trans (by simp))
-    · exact (MvPolynomial.degreeOf_C_mul_le _ _ _).trans
-        ((MvPolynomial.degreeOf_le_totalDegree _ _).trans (by simp))
-  apply (MvPolynomial.degreeOf_mul_le _ _ _).trans
+    exacts [(degreeOf_spectator q d hc).1, (degreeOf_spectator q d hc).2]
+  have h1 (c : ℝ) (t : Option σ) : (MvPolynomial.C c * MvPolynomial.X t).degreeOf r ≤ 1 :=
+    (MvPolynomial.degreeOf_C_mul_le _ _ _).trans
+      ((MvPolynomial.degreeOf_le_totalDegree _ _).trans (by simp))
+  rw [splitCoordinate_monomial]
+  refine (MvPolynomial.degreeOf_mul_le _ _ _).trans ?_
   rw [hs, add_zero]
-  exact (MvPolynomial.degreeOf_pow_le _ _ _).trans
-    ((Nat.mul_le_mul_left _ hlin).trans (by
-      simpa only [mul_one] using MvPolynomial.monomial_le_degreeOf q hd))
+  refine (MvPolynomial.degreeOf_pow_le _ _ _).trans ((Nat.mul_le_mul_left _
+    ((MvPolynomial.degreeOf_add_le _ _ _).trans (max_le (h1 _ _) (h1 _ _)))).trans ?_)
+  simpa only [mul_one] using MvPolynomial.monomial_le_degreeOf q hd
 
 private theorem sequenceMapAt_pos_sum_pow {σ : Type*}
     (P Q : ℕ → ℝ[X]) (u v : σ) (huv : u ≠ v) (a b : ℝ) (n : ℕ) :
