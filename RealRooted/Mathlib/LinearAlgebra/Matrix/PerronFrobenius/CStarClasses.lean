@@ -133,29 +133,8 @@ ratio of their norms.
 lemma coeff_of_aligned_vector {u vi : ℂ} {k : ℝ}
     (h_aligned : vi = (k : ℂ) * u) (k_nonneg : k ≥ 0) (u_ne_zero : u ≠ 0) :
     k = ‖vi‖ / ‖u‖ := by
-  have u_norm_ne_zero : ‖u‖ ≠ 0 := norm_ne_zero_iff.mpr u_ne_zero
-  have h_norm_eq : ‖vi‖ = k * ‖u‖ := by
-    calc
-      ‖vi‖ = ‖(k : ℂ) * u‖ := by rw [h_aligned]
-      _ = ‖(k : ℂ)‖ * ‖u‖ := by rw [norm_mul]
-      _ = |k| * ‖u‖ := by
-        simpa only [RCLike.ofReal_eq_complex_ofReal] using
-          congrArg (fun r : ℝ => r * ‖u‖) (RCLike.norm_ofReal (K := ℂ) k)
-      _ = k * ‖u‖ := by rw [abs_of_nonneg k_nonneg]
-  by_cases hvi_zero : vi = 0
-  · have k_zero : k = 0 := by
-      rw [h_aligned, mul_eq_zero] at hvi_zero
-      cases hvi_zero with
-      | inl h_zero =>
-          subst h_aligned
-          simp_all only [ge_iff_le, ne_eq, norm_eq_zero, not_false_eq_true, ofReal_eq_zero,
-            ofReal_zero,
-            zero_mul, norm_zero]
-      | inr h_zero =>
-          subst h_zero h_aligned
-          simp_all only [ge_iff_le, ne_eq, not_true_eq_false]
-    simp [k_zero, hvi_zero, norm_zero, zero_div]
-  · exact eq_div_of_mul_eq u_norm_ne_zero (id (Eq.symm h_norm_eq))
+  rw [h_aligned, norm_mul, Complex.norm_real, Real.norm_of_nonneg k_nonneg,
+    mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr u_ne_zero)]
 
 /-- 2) If `‖u‖ = ∑ i ∈ s, ‖v i‖` then each `v i` aligns with `u`. -/
 lemma align_each_with_sum {u : ℂ} {v : ι → ℂ} {s : Finset ι}

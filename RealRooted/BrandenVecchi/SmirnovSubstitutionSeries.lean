@@ -172,26 +172,13 @@ theorem coeff_smirnovSubstitutionEndingFixed_eq_zero_of_lt {m : ℕ}
     PowerSeries.coeff n
         (smirnovSubstitutionEndingFixed t weight k i) = 0 := by
   classical
-  rw [smirnovSubstitutionEndingFixed, weightedSmirnovEnding]
-  change PowerSeries.coeff n
-      ((Polynomial.evalRingHom (PowerSeries.C t))
-        (∑ word : Fin k → Fin m,
-          weightedSmirnovEndingSummand weight word i)) = 0
-  rw [map_sum, map_sum]
-  apply Finset.sum_eq_zero
-  intro word _
+  rw [smirnovSubstitutionEndingFixed, weightedSmirnovEnding, eval_finsetSum, map_sum]
+  refine Finset.sum_eq_zero fun word _ => ?_
   rw [weightedSmirnovEndingSummand]
-  by_cases hword : IsSmirnovWord (k + 1) (Fin.snoc word i)
-  · rw [ite_eq_left hword]
-    change PowerSeries.coeff n
-      (Polynomial.eval (PowerSeries.C t)
-        (C (wordWeight weight (Fin.snoc word i)) *
-          X ^ (List.ofFn (Fin.snoc word i)).descentCount)) = 0
-    rw [eval_C_mul, eval_X_pow, ← map_pow, PowerSeries.coeff_mul_C]
-    rw [coeff_smirnovWordWeight_eq_zero_of_lt weight hweight
-      (Fin.snoc word i) hnk]
-    simp
-  · simp [hword]
+  split_ifs
+  · rw [eval_C_mul, eval_X_pow, ← map_pow, PowerSeries.coeff_mul_C,
+      coeff_smirnovWordWeight_eq_zero_of_lt weight hweight _ hnk, zero_mul]
+  · simp
 
 /-- The coefficientwise locally finite series of nonempty skeletons ending in
 the prescribed letter. -/

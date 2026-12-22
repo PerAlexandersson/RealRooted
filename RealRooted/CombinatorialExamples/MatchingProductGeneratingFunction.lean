@@ -36,34 +36,22 @@ def kernel : PowerSeries (Polynomial K) :=
 theorem coeff_mul_succ_of_quadratic {G : PowerSeries (Polynomial K)}
     (hG : G = (1 + X * G) * (1 + C Polynomial.X * X * G)) (m : ℕ) :
     (m + 1 : Polynomial K) * coeff m G = coeff m (kernel ^ (m + 1)) := by
-  let S := X * G
-  have hS0 : constantCoeff S = 0 := by simp [S]
-  have hS : HasSubst S := HasSubst.of_constantCoeff_zero' hS0
-  let σ := substAlgHom (R := Polynomial K) hS
-  have hσX : σ X = S := substAlgHom_X hS
-  have hσc : σ (C Polynomial.X) = C Polynomial.X := by
-    rw [coe_substAlgHom]
-    exact subst_C _
-  have hSX : S = X * σ kernel := by
-    change X * G = X * σ ((1 + X) * (1 + C Polynomial.X * X))
-    simp only [map_mul, map_add, map_one, hσX, hσc]
-    dsimp only [S]
-    conv_lhs => rw [hG]
-    ring
-  obtain ⟨ρ, hρ⟩ : ∃ ρ : PowerSeries (Polynomial K), ρ * kernel = 1 := by
-    have hu : IsUnit (kernel (K := K)) := by
-      rw [isUnit_iff_constantCoeff]
-      simp [kernel]
-    obtain ⟨u, hu⟩ := hu
-    exact ⟨↑u⁻¹, by rw [← hu]; simp⟩
-  have hsubst : subst S (X * ρ) = X := by
-    rw [← coe_substAlgHom hS, map_mul, hσX]
-    change S * σ ρ = X
-    calc S * σ ρ = X * (σ ρ * σ kernel) := by rw [hSX]; ring
-    _ = X := by rw [← map_mul, hρ, map_one, mul_one]
-  have h := succ_mul_coeff_succ_subst ρ kernel S X hρ hS0 hsubst m
-  simpa only [subst_X hS, derivative_X, one_mul, S, coeff_succ_X_mul,
-    Nat.cast_add, Nat.cast_one] using h
+  have hS0 : constantCoeff (X * G) = 0 := by simp
+  have hS : HasSubst (X * G) := HasSubst.of_constantCoeff_zero' hS0
+  have hσc : substAlgHom (R := Polynomial K) hS (C Polynomial.X) = C Polynomial.X :=
+    (congrFun (coe_substAlgHom hS) _).trans (subst_C _)
+  have hk : substAlgHom (R := Polynomial K) hS kernel = G := by
+    simp only [kernel, map_mul, map_add, map_one, substAlgHom_X hS, hσc]
+    linear_combination -hG
+  obtain ⟨ρ, hρ⟩ : ∃ ρ : PowerSeries (Polynomial K), ρ * kernel = 1 :=
+    (isUnit_iff_constantCoeff.mpr (by simp [kernel])).exists_left_inv
+  have hsubst : subst (X * G) (X * ρ) = X := by
+    have h1 := congrArg (substAlgHom (R := Polynomial K) hS) hρ
+    rw [map_mul, hk, map_one] at h1
+    rw [← coe_substAlgHom hS, map_mul, substAlgHom_X hS]
+    linear_combination X * h1
+  simpa only [subst_X hS, derivative_X, one_mul, coeff_succ_X_mul, Nat.cast_add, Nat.cast_one]
+    using succ_mul_coeff_succ_subst ρ kernel (X * G) X hρ hS0 hsubst m
 
 omit [CharZero K] in
 private theorem kernel_pow (p : ℕ) :

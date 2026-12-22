@@ -354,22 +354,16 @@ theorem coeff_polynomial_eq_sum (n j : ℕ) :
     have hs : (∑ i ∈ range (j + 1), (j.choose i : ℝ) *
         ((2 * (n - j)).descFactorial i : ℝ) * (1 / 2 : ℝ) ^ i) =
         ∑ i ∈ range (j + 1), ((2 * (n - j)).choose i : ℝ) *
-          (j.descFactorial i : ℝ) * (1 / 2 : ℝ) ^ i := by
-      apply sum_congr rfl
-      intro i _
-      simp only [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
-      ring
-    rw [hs, ← factorial_coeff_exp_mul_linear]
-    have hf : (n.factorial : ℝ) =
-        (n.choose j : ℝ) * (j.factorial : ℝ) * ((n - j).factorial : ℝ) := by
-      exact_mod_cast (Nat.choose_mul_factorial_mul_factorial hj).symm
-    have hjf : (j.factorial : ℝ) ≠ 0 := by positivity
-    have hnf : ((n - j).factorial : ℝ) ≠ 0 := by positivity
-    rw [hf]
-    field_simp [hjf, hnf]
-  · rw [coeff_eq_zero_of_natDegree_lt (by rw [polynomial_natDegree]; lia),
-      Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero, zero_pow (by decide),
-      zero_mul, zero_mul]
+          (j.descFactorial i : ℝ) * (1 / 2 : ℝ) ^ i :=
+      sum_congr rfl fun i _ => by
+        simp only [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
+        ring
+    rw [hs, ← factorial_coeff_exp_mul_linear, ← Nat.choose_mul_factorial_mul_factorial hj]
+    push_cast
+    field_simp
+  · rw [coeff_eq_zero_of_natDegree_lt ((polynomial_natDegree n).trans_lt (by lia)),
+      Nat.choose_eq_zero_of_lt (by lia)]
+    simp
 
 /-- The ordinary clustering rows are precisely the polynomials defined by the
 finite coefficient formula in issue #2647. -/

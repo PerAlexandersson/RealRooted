@@ -142,7 +142,7 @@ theorem IsQuadraticDifferentialOrbit.neg_newtonSum_one_eq
     rw [newtonSum_one_eq_neg_nextCoeff hshape.1 (hshape.2.symm ▸ hnpos),
       neg_neg, hshape.2, coeff_pred_eq_firstMoment hP hnpos]
 
-private lemma coeff_pred_pred_eq_moments {P : ℕ → ℝ[X]} {ρ γ : ℝ}
+private theorem coeff_pred_pred_eq_moments {P : ℕ → ℝ[X]} {ρ γ : ℝ}
     (hP : IsQuadraticDifferentialOrbit P ρ γ) {n : ℕ} (hn : 2 ≤ n) :
     (P n).coeff (n - 2) =
       (quadraticOrbitFirstMoment ρ γ n ^ 2 - quadraticOrbitSecondMoment ρ γ n) / 2 := by
@@ -155,19 +155,11 @@ private lemma coeff_pred_pred_eq_moments {P : ℕ → ℝ[X]} {ρ γ : ℝ}
   | succ n hn ih =>
       have hshape := hP.monic_and_natDegree_eq n
       have htop : (P n).coeff n = 1 := by
-        calc
-          (P n).coeff n = (P n).coeff (P n).natDegree := by rw [hshape.2]
-          _ = (P n).leadingCoeff := coeff_natDegree
-          _ = 1 := hshape.1.leadingCoeff
-      have hpred := coeff_pred_eq_firstMoment hP (by lia : 1 ≤ n)
-      rw [show n + 1 - 2 = (n - 2) + 1 by lia, hP.2 n,
-        coeff_rhoGammaOperator_succ,
-        show n - 2 + 1 = n - 1 by lia,
-        show n - 2 + 2 = n by lia, hpred, ih, htop]
-      rw [quadraticOrbitFirstMoment, quadraticOrbitFirstMoment,
-        quadraticOrbitSecondMoment, quadraticOrbitSecondMoment,
-        Nat.cast_sub hn]
-      push_cast
+        simpa [hshape.2] using hshape.1.coeff_natDegree
+      rw [show n + 1 - 2 = (n - 2) + 1 by lia, hP.2 n, coeff_rhoGammaOperator_succ,
+        show n - 2 + 1 = n - 1 by lia, show n - 2 + 2 = n by lia,
+        coeff_pred_eq_firstMoment hP (by lia : 1 ≤ n), ih, htop]
+      push_cast [quadraticOrbitFirstMoment, quadraticOrbitSecondMoment, Nat.cast_sub hn]
       ring
 
 /-- The second Newton sum is the explicit second signed moment. -/

@@ -26,31 +26,14 @@ coefficient, by the existing substitution support theorem. -/
 theorem coeff_mul_subst_eq_finsum (P U F : PowerSeries R) (hU : HasSubst U) (n : ℕ) :
     coeff n (P * subst U F) =
       ∑ᶠ m : ℕ, coeff m F * coeff n (P * U ^ m) := by
-  have hfin (j : ℕ) :
-      (fun m => coeff m F * coeff j (U ^ m)).HasFiniteSupport := by
-    simpa only [smul_eq_mul] using coeff_subst_finite' hU F j
-  have hfin' (p : ℕ × ℕ) :
-      (fun m => coeff p.1 P * (coeff m F * coeff p.2 (U ^ m))).HasFiniteSupport :=
-    Function.HasFiniteSupport.mul_right (fun _ => coeff p.1 P) (hfin p.2)
-  rw [coeff_mul]
-  calc
-    _ = ∑ p ∈ Finset.antidiagonal n,
-        ∑ᶠ m : ℕ, coeff p.1 P * (coeff m F * coeff p.2 (U ^ m)) := by
-      apply Finset.sum_congr rfl
-      intro p _
-      rw [coeff_subst' hU]
-      simp only [smul_eq_mul]
-      exact mul_finsum' _ _ (hfin p.2)
-    _ = ∑ᶠ m : ℕ, ∑ p ∈ Finset.antidiagonal n,
-        coeff p.1 P * (coeff m F * coeff p.2 (U ^ m)) :=
-      sum_finsum_comm _ _ (fun p _ => hfin' p)
-    _ = _ := by
-      apply finsum_congr
-      intro m
-      rw [coeff_mul, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro p _
-      ring
+  have hfin (j : ℕ) : (fun m => coeff m F * coeff j (U ^ m)).HasFiniteSupport :=
+    coeff_subst_finite' hU F j
+  rw [coeff_mul, Finset.sum_congr rfl fun (p : ℕ × ℕ) _ => (congrArg (coeff p.1 P * ·)
+    (coeff_subst' hU F p.2)).trans (mul_finsum' _ _ (hfin p.2)),
+    sum_finsum_comm _ _ fun p _ => Function.HasFiniteSupport.mul_right _ (hfin p.2)]
+  refine finsum_congr fun m => ?_
+  rw [coeff_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun p _ => by ring
 
 variable [BinomialRing R]
 

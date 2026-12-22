@@ -263,29 +263,22 @@ lemma coeff_one_bound (P : ℝ[X]) (m : ℕ) (hm : 2 ≤ m) (hP : P.Monic) (hd :
   obtain ⟨t, hts, htc⟩ := Finset.exists_subset_card_eq hs
   have h1t : (1 : ℝ) ∉ t := fun h => by linarith [(hroots 1 (hts h)).2.2]
   have h0t : (0 : ℝ) ∉ insert 1 t := by
-    intro h
-    rcases Finset.mem_insert.mp h with h | h
-    · norm_num at h
-    · linarith [(hroots 0 (hts h)).2.1]
+    simp only [Finset.mem_insert, not_or]
+    exact ⟨by norm_num, fun h => by linarith [(hroots 0 (hts h)).2.1]⟩
   have hcard : (insert (0 : ℝ) (insert 1 t)).card = P.natDegree := by
     rw [Finset.card_insert_of_notMem h0t, Finset.card_insert_of_notMem h1t, htc, hd]
     lia
   have hprod := monic_eq_prod_of_roots P hP _ (by
-    intro z hz
-    rcases Finset.mem_insert.mp hz with rfl | hz
-    · exact h0
-    rcases Finset.mem_insert.mp hz with rfl | hz
-    · exact h1
-    · exact (hroots z (hts hz)).1) hcard
+    simp only [Finset.mem_insert]
+    rintro z (rfl | rfl | hz)
+    exacts [h0, h1, (hroots z (hts hz)).1]) hcard
   rw [Finset.prod_insert h0t, Finset.prod_insert h1t, map_zero, sub_zero] at hprod
   rw [hprod, show (1 : ℕ) = 0 + 1 from rfl, coeff_X_mul, coeff_zero_eq_eval_zero]
   simp only [eval_mul, eval_sub, eval_X, eval_C, eval_prod, zero_sub, neg_mul, one_mul, abs_neg,
-    Finset.abs_prod, abs_neg]
+    Finset.abs_prod]
   rw [← htc, ← Finset.prod_const]
-  refine Finset.prod_le_prod₀ (fun _ _ => hc.le) fun z hz => ?_
-  have := (hroots z (hts hz)).2.1
-  rw [abs_of_pos (by linarith)]
-  exact this.le
+  exact Finset.prod_le_prod₀ (fun _ _ => hc.le) fun z hz =>
+    (hroots z (hts hz)).2.1.le.trans (le_abs_self z)
 
 lemma bernOp_pow_eigPoly (n d : ℕ) (hd : 2 ≤ d) (hdn : d ≤ n) (r : ℕ) :
     ((bernOp n) ^ r) (eigPoly n d) = (mu n d) ^ r • eigPoly n d := by

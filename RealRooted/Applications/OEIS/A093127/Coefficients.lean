@@ -111,28 +111,19 @@ theorem coeff_row_eq_fallingFactorial (n k : ℕ) :
       ((n : ℝ) + 2) / ((k.factorial : ℝ) * (k + 1).factorial) *
         JacobiDeformation.fallingFactorial ((n : ℝ) - k) k *
         JacobiDeformation.fallingFactorial ((n : ℝ) - k + 1) (k - 1) := by
+  have key (m j : ℕ) (h : j ≤ m) : JacobiDeformation.fallingFactorial (m : ℝ) j =
+      (m.factorial : ℝ) / ((m - j).factorial : ℝ) := by
+    rw [JacobiDeformation.fallingFactorial_natCast, eq_div_iff (by positivity)]
+    exact_mod_cast (mul_comm _ _).trans (Nat.factorial_mul_descFactorial h)
   by_cases hnk : n < 2 * k
   · rw [coeff_row, ite_eq_right (by lia), ite_eq_left hnk]
   · rw [ite_eq_right hnk]
     by_cases hk : k = 0
     · subst k
       rw [ite_eq_left rfl, coeff_zero_row]
-    · rw [ite_eq_right hk, coeff_row, ite_eq_left (by lia)]
-      have hkn : k ≤ n := by lia
-      have hfirst := congrArg (fun a : ℕ ↦ (a : ℝ))
-        (Nat.factorial_mul_descFactorial (n := n - k) (k := k) (by lia))
-      have hsecond := congrArg (fun a : ℕ ↦ (a : ℝ))
-        (Nat.factorial_mul_descFactorial (n := n - k + 1) (k := k - 1) (by lia))
-      rw [Nat.cast_mul, show n - k - k = n - 2 * k by lia] at hfirst
-      rw [Nat.cast_mul, show n - k + 1 - (k - 1) = n - 2 * k + 2 by lia] at hsecond
-      have hfall : JacobiDeformation.fallingFactorial ((n : ℝ) - k) k =
-          ((n - k).descFactorial k : ℝ) := by
-        rw [← Nat.cast_sub hkn, JacobiDeformation.fallingFactorial_natCast]
-      have hfall' : JacobiDeformation.fallingFactorial ((n : ℝ) - k + 1) (k - 1) =
-          ((n - k + 1).descFactorial (k - 1) : ℝ) := by
-        rw [← Nat.cast_sub hkn, ← Nat.cast_add_one,
-          JacobiDeformation.fallingFactorial_natCast]
-      rw [hfall, hfall', ← hfirst, ← hsecond]
+    · rw [ite_eq_right hk, coeff_row, ite_eq_left (by lia), ← Nat.cast_sub (by lia : k ≤ n),
+        ← Nat.cast_add_one (n - k), key (n - k) k (by lia), key (n - k + 1) (k - 1) (by lia),
+        show n - k - k = n - 2 * k by lia, show n - k + 1 - (k - 1) = n - 2 * k + 2 by lia]
       field_simp
 
 end RealRooted.A093127

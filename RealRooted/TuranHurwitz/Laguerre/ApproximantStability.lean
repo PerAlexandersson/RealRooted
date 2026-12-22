@@ -41,25 +41,19 @@ theorem coeff_paired_iterate_derivative {P : ℕ → ℝ[X]} {f : ℂ[X]} {z : �
     (q * q.comp (-X)).coeff (2 * n) =
       (-1 : ℂ) ^ n * Polynomial.aeval z (turan m n P) := by
   dsimp only
-  rw [mul_comm (derivative^[m] f), coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  rw [mul_comm (derivative^[m] f), coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   have hreflect : (-X : ℂ[X]) = C (-1) * X := by simp
   simp only [hreflect, comp_C_mul_X_coeff, coeff_iterate_derivative_of_factorial_coeff hP]
   rw [turan, map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hjle : j ≤ 2 * n := by simpa using Finset.mem_range.mp hj
-  have hindex : m + (2 * n - j) = m + 2 * n - j := by lia
-  have hsign : (-1 : ℂ) ^ n * (-1 : ℂ) ^ (n + j) = (-1 : ℂ) ^ j := by
-    have hs : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by rw [← mul_pow]; simp
-    rw [pow_add, ← mul_assoc, hs, one_mul]
-  simp only [map_mul, Polynomial.aeval_C, map_div₀, map_pow, map_neg, map_one,
-    map_mul, map_natCast]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hindex : m + (2 * n - j) = m + 2 * n - j := by
+    have := Finset.mem_range.mp hj
+    lia
+  have hs : (-1 : ℂ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow, neg_mul_neg, one_mul, one_pow]
+  simp only [map_mul, Polynomial.aeval_C, map_div₀, map_pow, map_neg, map_one, map_natCast]
   rw [hindex]
-  simp only [div_eq_mul_inv, mul_inv_rev]
-  linear_combination -hsign *
-    ((j.factorial : ℂ)⁻¹ * ((2 * n - j).factorial : ℂ)⁻¹ *
-      Polynomial.aeval z (P (m + j)) * Polynomial.aeval z (P (m + 2 * n - j)))
+  linear_combination -hs * ((-1 : ℂ) ^ j * (Polynomial.aeval z (P (m + j)) / j.factorial) *
+    (Polynomial.aeval z (P (m + 2 * n - j)) / (2 * n - j).factorial))
 
 /-- The finite Turán approximants exclude the required open half-plane. -/
 theorem aeval_turan_laguerreApproxFamily_ne_zero {c : LaguerreParameters} (hc : c.Admissible)

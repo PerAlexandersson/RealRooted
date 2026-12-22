@@ -78,25 +78,19 @@ private theorem coeff_mul_iterate_derivative_top
     (A * derivative^[j] p).coeff N =
       if A ≠ 0 ∧ (A.natDegree : ℤ) - j = h then
         A.leadingCoeff * (p.natDegree.descFactorial j : K) * p.leadingCoeff else 0 := by
-  by_cases hAj : A = 0
-  · simp [hAj]
-  by_cases hj : j ≤ p.natDegree
+  rcases eq_or_ne A 0 with rfl | hAj
+  · simp
+  rcases le_or_gt j p.natDegree with hj | hj
   · have hd := natDegree_iterate_derivative p j
-    by_cases heq : (A.natDegree : ℤ) - j = h
-    · rw [ite_eq_left ⟨hAj, heq⟩]
-      have hN' : N = A.natDegree + (p.natDegree - j) := by lia
-      rw [hN', coeff_mul_add_eq_of_natDegree_le le_rfl hd, coeff_natDegree,
-        coeff_iterate_derivative, Nat.sub_add_cancel hj, nsmul_eq_mul, coeff_natDegree]
+    split_ifs with hc
+    · rw [show N = A.natDegree + (p.natDegree - j) by lia,
+        coeff_mul_add_eq_of_natDegree_le le_rfl hd, coeff_natDegree, coeff_iterate_derivative,
+        Nat.sub_add_cancel hj, nsmul_eq_mul, coeff_natDegree]
       ring
-    · rw [ite_eq_right (by simp [heq])]
-      apply coeff_eq_zero_of_natDegree_lt
-      have := natDegree_mul_le (p := A) (q := derivative^[j] p)
-      have := hA hAj
-      lia
-  · have hj' : p.natDegree < j := by lia
-    rw [iterate_derivative_eq_zero hj', mul_zero, coeff_zero,
-      Nat.descFactorial_of_lt hj']
-    simp
+    · have := hA hAj
+      have := not_and.mp hc hAj
+      exact coeff_eq_zero_of_natDegree_lt ((natDegree_mul_le_of_le le_rfl hd).trans_lt (by lia))
+  · simp [iterate_derivative_eq_zero hj, Nat.descFactorial_of_lt hj]
 
 /-- The leading-diagonal coefficient identity when the output exponent is nonnegative. -/
 theorem coeff_differentialOperator_top (A : ℕ → K[X]) (d : ℕ) (h : ℤ)

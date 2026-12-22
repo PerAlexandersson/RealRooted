@@ -55,28 +55,21 @@ private theorem coeff_prod_affine_pow_total
         (∑ i ∈ s, e i) =
       ∏ i ∈ s, b i ^ e i := by
   classical
+  have hlin (j : σ) :
+      (Polynomial.C (a j) + Polynomial.C (b j) * Polynomial.X).natDegree ≤ 1 := by
+    rw [add_comm]
+    exact Polynomial.natDegree_linear_le
+  have hpow (j : σ) :
+      ((Polynomial.C (a j) + Polynomial.C (b j) * Polynomial.X) ^ e j).natDegree ≤ e j := by
+    simpa using Polynomial.natDegree_pow_le_of_le (e j) (hlin j)
   induction s using Finset.induction_on with
   | empty => simp
   | @insert i s hi ih =>
-      let g : σ → R[X] := fun j =>
-        Polynomial.C (a j) + Polynomial.C (b j) * Polynomial.X
-      have hlin (j : σ) : (g j).natDegree ≤ 1 := by
-        apply (Polynomial.natDegree_add_le _ _).trans
-        exact max_le (by simp)
-          ((Polynomial.natDegree_C_mul_le (b j) Polynomial.X).trans
-            Polynomial.natDegree_X_le)
-      have hpow (j : σ) : ((g j) ^ e j).natDegree ≤ e j := by
-        simpa using Polynomial.natDegree_pow_le_of_le (e j) (hlin j)
-      have hrest :
-          (∏ j ∈ s, (g j) ^ e j).natDegree ≤ ∑ j ∈ s, e j :=
-        (Polynomial.natDegree_prod_le s fun j => (g j) ^ e j).trans
-          (Finset.sum_le_sum fun j hj => hpow j)
-      have hcoeff : ((g i) ^ e i).coeff (e i) = b i ^ e i := by
-        simpa [g] using
-          Polynomial.coeff_pow_of_natDegree_le (m := e i) (hlin i)
-      simp only [Finset.prod_insert hi, Finset.sum_insert hi]
-      rw [Polynomial.coeff_mul_add_eq_of_natDegree_le (hpow i) hrest,
-        hcoeff, ih]
+      rw [Finset.prod_insert hi, Finset.prod_insert hi, Finset.sum_insert hi,
+        Polynomial.coeff_mul_add_eq_of_natDegree_le (hpow i)
+          ((Polynomial.natDegree_prod_le _ _).trans (Finset.sum_le_sum fun j _ => hpow j)), ih]
+      congr 1
+      simpa using Polynomial.coeff_pow_of_natDegree_le (m := e i) (hlin i)
 
 private theorem natDegree_prod_affine_pow_le_total
     {σ R : Type*} [CommSemiring R] (s : Finset σ)
