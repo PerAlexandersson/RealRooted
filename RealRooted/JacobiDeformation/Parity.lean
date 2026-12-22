@@ -217,28 +217,13 @@ theorem coeff_polynomial_even_centralTrinomial (m k : ℕ) :
     (polynomial m (1 / 2) 1 (1 / 2) 1 (1 / 4)).coeff k =
       ((2 * m - k).choose k : ℝ) * (Nat.centralTrinomial (2 * m - 2 * k) : ℝ) := by
   by_cases hk : k ≤ m
-  · rw [coeff_polynomial, ite_eq_left hk]
-    have hT := Nat.cast_centralTrinomial_two_mul_add_eq_sum_antidiagonal (m - k) 0 (by lia)
-    have hT' : (Nat.centralTrinomial (2 * (m - k)) : ℝ) =
-        ∑ ij ∈ antidiagonal (m - k), ((2 * (m - k)).factorial : ℝ) /
-          ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2).factorial : ℝ)) := by
-      simpa using hT
-    have hindex : 2 * (m - k) = 2 * m - 2 * k := by lia
-    calc
-      ∑ ij ∈ antidiagonal (m - k), summand m (1 / 2) 1 (1 / 2) 1 (1 / 4) ij.1 ij.2 =
-          ∑ ij ∈ antidiagonal (m - k), ((2 * m - k).choose k : ℝ) *
-            (((2 * (m - k)).factorial : ℝ) /
-              ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2).factorial : ℝ))) := by
-        refine sum_congr rfl ?_
-        exact fun ij hij => even_summand_factorization hk (mem_antidiagonal.mp hij)
-      _ = (2 * m - k).choose k *
-          ∑ ij ∈ antidiagonal (m - k), ((2 * (m - k)).factorial : ℝ) /
-            ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2).factorial : ℝ)) := by
-        rw [mul_sum]
-      _ = ((2 * m - k).choose k : ℝ) * (Nat.centralTrinomial (2 * m - 2 * k) : ℝ) := by
-        rw [← hT', hindex]
-  · have hlt : 2 * m - k < k := by lia
-    rw [coeff_polynomial, ite_eq_right hk, Nat.choose_eq_zero_of_lt hlt]
+  · have hT := Nat.cast_centralTrinomial_two_mul_add_eq_sum_antidiagonal (m - k) 0 (by lia)
+    rw [coeff_polynomial, ite_eq_left hk, sum_congr rfl fun ij hij =>
+      even_summand_factorization hk (mem_antidiagonal.mp hij), ← mul_sum,
+      show 2 * m - 2 * k = 2 * (m - k) by lia]
+    congr 1
+    simpa using hT.symm
+  · rw [coeff_polynomial, ite_eq_right hk, Nat.choose_eq_zero_of_lt (by lia)]
     norm_num
 
 /-- The odd Jacobi specialization has central-trinomial coefficients. -/

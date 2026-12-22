@@ -401,28 +401,22 @@ private lemma choose_product_alpha_add_one (n k : ℕ) (α β : ℝ) (hk : k < n
       ((n - k) * Ring.choose (n + α + 1) (n - k)) * hB
 
 /-- Interior coefficients satisfy the two-unit first-parameter contiguous identity. -/
-private lemma coeff_shiftedJacobi_alpha_add_two_of_lt
+private theorem coeff_shiftedJacobi_alpha_add_two_of_lt
     (n k : ℕ) (α β : ℝ) (hα : -1 < α) (hk : k < n) :
     (C (-(n + α + 1)) * shiftedJacobi n α β).coeff (k + 1) =
       (C (n + α + β + 2) * (X * shiftedJacobi n (α + 2) β) -
         (C (α + 1) * shiftedJacobi n (α + 1) β +
           C (α + β + 2 * n + 2) * (X * shiftedJacobi n (α + 1) β))).coeff (k + 1) := by
-  simp only [coeff_C_mul, coeff_sub, coeff_add, coeff_X_mul]
-  rw [coeff_shiftedJacobi n (k + 1), coeff_shiftedJacobi n k,
-    coeff_shiftedJacobi n (k + 1), coeff_shiftedJacobi n k]
-  rw [ite_eq_left (Nat.succ_le_iff.mpr hk), ite_eq_left hk.le,
-    ite_eq_left (Nat.succ_le_iff.mpr hk), ite_eq_left hk.le]
+  simp only [coeff_C_mul, coeff_sub, coeff_add, coeff_X_mul, coeff_shiftedJacobi,
+    Nat.succ_le_of_lt hk, hk.le, ↓reduceIte]
   norm_num only [Nat.cast_add, Nat.cast_one]
   rw [show n - (k + 1) = n - k - 1 by lia]
   have hterm0 := choose_product_alpha_base n k α β hk
   have hterm2 := choose_product_alpha_add_two n k α β hk
   have hterm1 := choose_product_alpha_add_one n k α β hk
-  have hfactor : (k + 1 : ℝ) * (α + k + 2) ≠ 0 := by
-    apply mul_ne_zero
-    · positivity
-    · have hkNonneg : 0 ≤ (k : ℝ) := by positivity
-      linarith
-  apply mul_left_cancel₀ hfactor
+  have hk0 : (0 : ℝ) ≤ k := k.cast_nonneg
+  apply mul_left_cancel₀
+    (mul_pos (by positivity) (by linarith) : (0 : ℝ) < (k + 1) * (α + k + 2)).ne'
   ring_nf at hterm0 hterm2 hterm1 ⊢
   linear_combination
     ((-1 : ℝ) ^ k * (α + k + 2)) * hterm0 -
@@ -811,71 +805,34 @@ theorem shiftedJacobi_degree_add_one_beta_sub_one (n : ℕ) (α β : ℝ) :
       linear_combination ((-1 : ℝ) ^ k) * succ_mul_choose_succ_add (k + α + β) k
     · simp [ite_eq_right hk.not_ge, show ¬k + 1 ≤ n by lia]
 
-private lemma coeff_shiftedJacobi_succ_degree
+private theorem coeff_shiftedJacobi_succ_degree
     (n k : ℕ) (α β : ℝ) (hk : k ≤ n) :
     ((n + 1 - k : ℕ) : ℝ) * (n + α + β + 1) *
         (shiftedJacobi (n + 1) α β).coeff k =
       (n + α + 1) * (n + α + β + k + 1) *
         (shiftedJacobi n α β).coeff k := by
-  rw [coeff_shiftedJacobi, ite_eq_left (by lia), coeff_shiftedJacobi, ite_eq_left hk]
-  have hsub : n + 1 - k = n - k + 1 := by lia
-  rw [hsub]
+  rw [coeff_shiftedJacobi, ite_eq_left (by lia), coeff_shiftedJacobi, ite_eq_left hk,
+    show n + 1 - k = n - k + 1 by lia]
   have hfirst := succ_mul_choose_succ (n + α) (n - k)
   have hsecond := sub_mul_choose_add_one (n + α + β + k) k
-  norm_num only [Nat.cast_add, Nat.cast_one] at hfirst hsecond ⊢
-  have htop : (n : ℝ) + 1 + α = n + α + 1 := by ring
-  have hchoose : (n : ℝ) + α + 1 + β + k = n + α + β + k + 1 := by ring
-  rw [htop, hchoose]
-  have hsecond' :
-      (n + α + β + 1) * Ring.choose (n + α + β + k + 1) k =
-        (n + α + β + k + 1) * Ring.choose (n + α + β + k) k := by
-    convert hsecond using 1; ring
-  calc
-    _ = (-1 : ℝ) ^ k *
-        ((((n - k : ℕ) : ℝ) + 1) *
-          Ring.choose ((n : ℝ) + α + 1) (n - k + 1)) *
-        ((n + α + β + 1) *
-          Ring.choose (n + α + β + k + 1) k) := by ring
-    _ = (-1 : ℝ) ^ k *
-        ((n + α + 1) * Ring.choose (n + α) (n - k)) *
-        ((n + α + β + k + 1) *
-          Ring.choose (n + α + β + k) k) := by
-      rw [hfirst, hsecond']
-    _ = _ := by ring
+  push_cast
+  rw [show (n : ℝ) + 1 + α = n + α + 1 by ring,
+    show (n : ℝ) + α + 1 + β + k = n + α + β + k + 1 by ring]
+  linear_combination
+    ((-1 : ℝ) ^ k * (n + α + β + 1) * Ring.choose (n + α + β + k + 1) k) * hfirst +
+    ((-1 : ℝ) ^ k * (n + α + 1) * Ring.choose (n + α) (n - k)) * hsecond
 
-private lemma coeff_shiftedJacobi_pred_degree
+private theorem coeff_shiftedJacobi_pred_degree
     (n k : ℕ) (α β : ℝ) (hn : 1 ≤ n) (hk : k < n) :
     (n + α) * (n + α + β + k) *
         (shiftedJacobi (n - 1) α β).coeff k =
       ((n - k : ℕ) : ℝ) * (n + α + β) *
         (shiftedJacobi n α β).coeff k := by
-  rw [coeff_shiftedJacobi, ite_eq_left (by lia), coeff_shiftedJacobi, ite_eq_left hk.le]
-  have hfirst := succ_mul_choose_succ ((n - 1 : ℕ) + α) (n - 1 - k)
-  have hsecond := sub_mul_choose_add_one ((n - 1 : ℕ) + α + β + k) k
-  have hnksub : n - 1 - k + 1 = n - k := by lia
-  rw [hnksub] at hfirst
-  rw [Nat.cast_sub hn] at hfirst hsecond ⊢
-  norm_num only [Nat.cast_one] at hfirst hsecond ⊢
-  have hcastsub : ((n - k : ℕ) : ℝ) = ((n - 1 - k : ℕ) : ℝ) + 1 := by exact_mod_cast hnksub.symm
-  have hfirst' :
-      ((n - k : ℕ) : ℝ) * Ring.choose (n + α) (n - k) =
-        (n + α) * Ring.choose (n - 1 + α) (n - 1 - k) := by
-    rw [hcastsub]
-    convert hfirst using 1 <;> ring_nf
-  have hsecond' :
-      (n + α + β) * Ring.choose (n + α + β + k) k =
-        (n + α + β + k) * Ring.choose (n - 1 + α + β + k) k := by
-    convert hsecond using 1 <;> ring_nf
-  calc
-    _ = (-1 : ℝ) ^ k *
-        ((n + α) * Ring.choose (n - 1 + α) (n - 1 - k)) *
-        ((n + α + β + k) *
-          Ring.choose (n - 1 + α + β + k) k) := by ring
-    _ = (-1 : ℝ) ^ k *
-        (((n - k : ℕ) : ℝ) * Ring.choose (n + α) (n - k)) *
-        ((n + α + β) * Ring.choose (n + α + β + k) k) := by
-      rw [hfirst', hsecond']
-    _ = _ := by ring
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  have h := coeff_shiftedJacobi_succ_degree m k α β (by lia)
+  rw [Nat.add_sub_cancel]
+  push_cast at h ⊢
+  linear_combination -h
 
 private lemma leading_choose_succ_degree (n : ℕ) (α β : ℝ) :
     (n + 1) * (n + α + β + 1) *

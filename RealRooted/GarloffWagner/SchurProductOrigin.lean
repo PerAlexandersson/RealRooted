@@ -296,26 +296,19 @@ theorem coeff_ne_zero_iff_of_roots_one_sign {p : ℝ[X]} (hp : p.Splits)
     intro p hp hroots hpne
     rcases le_total 0 p.leadingCoeff with hlc | hlc
     · exact (isPFPolynomial_of_splits_of_roots_nonpos hp hroots hlc).coeff_ne_zero_iff hpne k
-    · have hpf : IsPFPolynomial (-p) :=
-        isPFPolynomial_of_splits_of_roots_nonpos hp.neg
-          (by simpa only [roots_neg] using hroots)
-          (by simpa only [leadingCoeff_neg, neg_nonneg] using hlc)
-      simpa only [coeff_neg, neg_ne_zero, natTrailingDegree_neg, natDegree_neg] using
-        hpf.coeff_ne_zero_iff (neg_ne_zero.mpr hpne) k
+    · have hpf := isPFPolynomial_of_splits_of_roots_nonpos hp.neg (by simpa using hroots)
+        (by simpa using hlc)
+      simpa using hpf.coeff_ne_zero_iff (neg_ne_zero.mpr hpne) k
   rcases hsign with hroots | hroots
   · exact hnonpos hp hroots hpne
   · have htrail : (p.comp (-X)).natTrailingDegree = p.natTrailingDegree := by
-      rw [← rootMultiplicity_eq_natTrailingDegree', ← rootMultiplicity_eq_natTrailingDegree']
-      have heq : (-X : ℝ[X]) = C (-1) * X + C 0 := by simp
-      rw [heq, rootMultiplicity_comp_C_mul_X_add_C _ _ _ _
-        (isUnit_iff_ne_zero.mpr (by norm_num)), mul_zero, add_zero]
-    have h := hnonpos hp.comp_neg_X (by
-        simpa only [roots_comp_neg_X, Multiset.forall_mem_map_iff, neg_nonpos] using hroots)
+      rw [← rootMultiplicity_eq_natTrailingDegree', ← rootMultiplicity_eq_natTrailingDegree',
+        show (-X : ℝ[X]) = C (-1) * X + C 0 by simp, rootMultiplicity_comp_C_mul_X_add_C _ _ _ _
+          (isUnit_iff_ne_zero.mpr (by norm_num)), mul_zero, add_zero]
+    have h := hnonpos hp.comp_neg_X
+      (by simpa only [roots_comp_neg_X, Multiset.forall_mem_map_iff, neg_nonpos] using hroots)
       (comp_neg_X_eq_zero_iff.not.mpr hpne)
-    have hk : (-1 : ℝ) ^ k ≠ 0 := pow_ne_zero k (by norm_num)
-    rw [coeff_comp_neg_X, natDegree_comp_neg_X, htrail] at h
-    exact ⟨fun hpk => h.mp (mul_ne_zero hpk hk),
-      fun hbounds => left_ne_zero_of_mul (h.mpr hbounds)⟩
+    simpa [coeff_comp_neg_X, htrail] using h
 
 /-- The complete zero, origin-multiplicity and degree classification for a
 nonzero same-sign split kernel. Internal holes of the left input are retained.

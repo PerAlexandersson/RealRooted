@@ -206,31 +206,16 @@ theorem coeff_multishiftJensenPolynomial {r : ℕ} (s : Fin r → ℝ) (j : ℕ)
     (multishiftJensenPolynomial s).coeff j = (shiftMultiset s).esymm j := by
   induction r generalizing j with
   | zero =>
-      rcases j with _ | j
-      · simp [multishiftJensenPolynomial, shiftMultiset, Multiset.esymm]
-      · rw [Multiset.esymm_of_card_lt (by simp [shiftMultiset])]
-        apply Polynomial.coeff_eq_zero_of_natDegree_lt
-        rw [multishiftJensenPolynomial]
-        change (1 : ℝ[X]).natDegree < j + 1
-        simp
+    rcases j with _ | j <;> simp [multishiftJensenPolynomial, shiftMultiset, Multiset.esymm,
+      Polynomial.coeff_one, Multiset.powersetCard_zero_right]
   | succ r ih =>
-      rw [multishiftJensenPolynomial, Fin.prod_univ_succ]
-      change ((1 + C (s 0) * X) *
-        multishiftJensenPolynomial (fun i ↦ s i.succ)).coeff j = _
-      have hmultiset : shiftMultiset s =
-          s 0 ::ₘ shiftMultiset (fun i ↦ s i.succ) := by
-        rw [show s = Fin.cons (s 0) (fun i ↦ s i.succ) from
-          (Fin.cons_self_tail s).symm]
-        exact shiftMultiset_cons (s 0) (fun i ↦ s i.succ)
-      rw [hmultiset]
-      rcases j with _ | j
-      · rw [Polynomial.coeff_zero_eq_eval_zero]
-        simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_one,
-          Polynomial.eval_C, Polynomial.eval_X, mul_zero, add_zero, one_mul,
-          Multiset.esymm_zero]
-        simpa [Polynomial.coeff_zero_eq_eval_zero] using
-          ih (fun i : Fin r ↦ s i.succ) 0
-      · rw [coeff_one_add_C_mul_X_mul_succ, ih, ih, Multiset.esymm_cons]
+    rw [multishiftJensenPolynomial, Fin.prod_univ_succ]
+    change ((1 + C (s 0) * X) * multishiftJensenPolynomial (fun i ↦ s i.succ)).coeff j = _
+    rw [show shiftMultiset s = s 0 ::ₘ shiftMultiset (fun i ↦ s i.succ) by
+      simp [shiftMultiset, List.ofFn_succ]]
+    rcases j with _ | j
+    · simpa [mul_coeff_zero] using ih (fun i ↦ s i.succ) 0
+    · rw [coeff_one_add_C_mul_X_mul_succ, ih, ih, Multiset.esymm_cons]
 
 /-- The multishift symbol has the advertised elementary-symmetric coefficients. -/
 theorem coeff_multishiftDifferentialSymbol

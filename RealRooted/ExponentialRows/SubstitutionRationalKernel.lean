@@ -33,29 +33,20 @@ theorem coeff_nonneg_of_rational_substitution_ode {B : PowerSeries ℝ} {a b l d
   induction n with
   | zero => simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply, hB, le_refl]
   | succ n ih =>
-    have heq : PowerSeries.derivative B =
-        PowerSeries.C a + PowerSeries.C b * PowerSeries.X + PowerSeries.C l * B +
-          PowerSeries.C d * (PowerSeries.X * PowerSeries.derivative B) := by
-      linear_combination hode
-    have h := congrArg (PowerSeries.coeff n) heq
-    simp only [map_add, PowerSeries.coeff_derivative, PowerSeries.coeff_C_mul] at h
-    have hc : 0 ≤ PowerSeries.coeff n (PowerSeries.C a) := by
-      simp only [PowerSeries.coeff_C]
-      split_ifs <;> positivity
-    have hx : 0 ≤ PowerSeries.coeff n (PowerSeries.X : PowerSeries ℝ) := by
-      simp only [PowerSeries.coeff_X]
-      split_ifs <;> positivity
+    have h := congrArg (PowerSeries.coeff n) (show PowerSeries.derivative B =
+      PowerSeries.C a + PowerSeries.C b * PowerSeries.X + PowerSeries.C l * B +
+        PowerSeries.C d * (PowerSeries.X * PowerSeries.derivative B) by linear_combination hode)
     have hxd : 0 ≤ PowerSeries.coeff n (PowerSeries.X * PowerSeries.derivative B) := by
       cases n with
       | zero => simp only [PowerSeries.coeff_zero_X_mul, le_refl]
       | succ n =>
         rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative]
-        exact mul_nonneg ih (by positivity)
-    have hnn : 0 ≤ PowerSeries.coeff (n + 1) B * (n + 1 : ℝ) := by
-      rw [h]
-      exact add_nonneg (add_nonneg (add_nonneg hc (mul_nonneg hb hx))
-        (mul_nonneg hl ih)) (mul_nonneg hd hxd)
-    exact nonneg_of_mul_nonneg_left hnn (by positivity)
+        positivity
+    simp only [map_add, PowerSeries.coeff_derivative, PowerSeries.coeff_C_mul,
+      PowerSeries.coeff_C, PowerSeries.coeff_X] at h
+    refine nonneg_of_mul_nonneg_left ?_ (by positivity : (0 : ℝ) < n + 1)
+    rw [h]
+    positivity
 
 /-- Multiplication of the kernel derivative by `1 - d u` gives its exact
 rational-ODE differential identity. -/

@@ -95,19 +95,12 @@ theorem coeff_scaled_generalizedLaguerre_half (n k ε : ℕ) (hε : ε ≤ 1) :
     simp only [eval_mul, eval_comp, eval_add, eval_X, eval_natCast] at hmul
     have hwk := ascPochhammer_half_mul_factorial k ε hε
     have hwn := ascPochhammer_half_mul_factorial (k + r) ε hε
-    have hc := congrArg (fun m : ℕ => (m : ℝ))
-      (Nat.choose_mul_factorial_mul_factorial hk)
-    simp only [Nat.add_sub_cancel_left, Nat.cast_mul] at hc
-    rw [show (ε : ℝ) - 1 / 2 + k + 1 = ε + 1 / 2 + k by ring,
-      show k + r - k = r by lia]
-    have ha := ascPochhammer_pos k ((ε : ℝ) + 1 / 2) (by positivity)
+    have ha := (ascPochhammer_pos k ((ε : ℝ) + 1 / 2) (by positivity)).ne'
     rw [← hmul] at hwn
+    rw [Nat.cast_choose ℝ hk, show k + r - k = r by lia, ← hwk, ← hwn,
+      show (ε : ℝ) - 1 / 2 + k + 1 = ε + 1 / 2 + k by ring, one_div_pow]
     generalize (ascPochhammer ℝ k).eval ((ε : ℝ) + 1 / 2) = a at *
-    generalize (ascPochhammer ℝ r).eval ((ε : ℝ) + 1 / 2 + k) = e at *
-    rw [one_div_pow]
-    field_simp at hwk hwn ⊢
-    rw [← hwk, ← hwn, ← hc]
-    ring
+    field_simp
   · simp [hk]
 
 /-- Factorial form of the even-factorial Jensen weight. -/

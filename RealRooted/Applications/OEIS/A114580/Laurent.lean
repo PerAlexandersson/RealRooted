@@ -95,25 +95,14 @@ theorem coeff_quotientSeries_pow {k : ℕ} (hk : k ≠ 0) (n : ℕ) :
   rw [quotientSeries, mul_pow, coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   simp only [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, Nat.succ_eq_add_one]
-  apply Finset.sum_congr rfl
-  intro m hm
+  refine Finset.sum_congr rfl fun m _ => ?_
   rw [coeff_positiveGeometric_pow _ hk, coeff_positiveGeometric_pow _ hk]
-  by_cases hmk : k ≤ m
-  · by_cases hrk : k ≤ n - m
-    · rw [ite_eq_left hmk, ite_eq_left hrk, ite_eq_left ⟨hmk, hrk⟩]
-      have he :
-          ((m - 1).choose (k - 1) : LaurentPolynomial ℝ) * LaurentPolynomial.T 1 ^ m *
-            (((n - m - 1).choose (k - 1) : LaurentPolynomial ℝ) *
-              (1 + LaurentPolynomial.T (-1)) ^ (n - m)) =
-          (((m - 1).choose (k - 1) * (n - m - 1).choose (k - 1) : ℕ) :
-              LaurentPolynomial ℝ) *
-            ((1 + LaurentPolynomial.T (-1)) ^ (n - m) * LaurentPolynomial.T m) := by
-        rw [LaurentPolynomial.T_pow, mul_one, Nat.cast_mul]
-        ring
-      rw [he, AddMonoidAlgebra.coeff_natCast_mul,
-        LaurentPolynomial.coeff_one_add_T_neg_pow_mul_T, Nat.cast_mul, mul_assoc]
-    · simp [hmk, hrk]
-  · simp [hmk]
+  by_cases h : k ≤ m ∧ k ≤ n - m
+  · rw [ite_eq_left h.1, ite_eq_left h.2, ite_eq_left h, mul_mul_mul_comm, ← Nat.cast_mul,
+      AddMonoidAlgebra.coeff_natCast_mul, LaurentPolynomial.T_pow, mul_one,
+      mul_comm (LaurentPolynomial.T _), LaurentPolynomial.coeff_one_add_T_neg_pow_mul_T,
+      Nat.cast_mul]
+  · rcases not_and_or.mp h with h' | h' <;> simp [h']
 
 /-- Positive parameter coefficients of the Laurent logarithm as a finite binomial sum. -/
 theorem coeff_coeff_logarithmSeries {k : ℕ} (hk : k ≠ 0) (n : ℕ) :

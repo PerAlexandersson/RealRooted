@@ -89,22 +89,13 @@ theorem coeff_re_sub_pair_eq {a c x y u v w : ℝ}
     (PowerSeries.coeff n p).re -
         2 * (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 0 *
           ((a : ℂ) + c * Complex.I) ^ n).re = modeRemainder a c u v w x y n := by
-  rw [coeff_eq_sum_residue_mul_pow hz hinj _ (natDegree_cubicPolynomial_le u v w) p hp n]
-  simp only [Fin.sum_univ_succ]
-  change (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 0 *
-      ((a : ℂ) + c * Complex.I) ^ n +
-    (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 1 *
-      ((a : ℂ) - c * Complex.I) ^ n +
-    (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 2 * (x : ℂ) ^ n +
-    (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 3 * (y : ℂ) ^ n + 0)))).re -
-      2 * (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 0 *
-        ((a : ℂ) + c * Complex.I) ^ n).re = _
-  rw [residue_conjugate, residue_real_two hx, residue_real_three hy]
+  rw [coeff_eq_sum_residue_mul_pow hz hinj _ (natDegree_cubicPolynomial_le u v w) p hp n,
+    Fin.sum_univ_four, residue_conjugate, residue_real_two hx, residue_real_three hy]
   have hconj : ((a : ℂ) - c * Complex.I) ^ n =
       starRingEnd ℂ (((a : ℂ) + c * Complex.I) ^ n) := by simp [sub_eq_add_neg]
-  simp only [Complex.add_re, hconj, ← map_mul, Complex.conj_re,
-    ← Complex.ofReal_pow, ← Complex.ofReal_mul,
-    Complex.ofReal_re, Complex.zero_re, modeRemainder]
+  simp only [normalizedRoots, Matrix.cons_val, Complex.add_re, hconj, ← map_mul,
+    Complex.conj_re, ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re,
+    modeRemainder]
   ring
 
 

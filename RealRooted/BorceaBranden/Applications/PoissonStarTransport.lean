@@ -121,26 +121,19 @@ private theorem nextCoeff_mul_of_ne_zero {f g : ℝ[X]} (hf : f ≠ 0) (hg : g �
 private theorem coeff_starCTerm_one_pred (c : ℝ) (f g : ℝ[X]) :
     (starCTerm c f g 1).coeff (f.natDegree + g.natDegree - 1) =
       c * f.natDegree * g.natDegree * f.leadingCoeff * g.leadingCoeff := by
-  by_cases hfd : f.natDegree = 0
-  · have hder : f.derivative = 0 := derivative_eq_zero.mpr hfd
-    simp [starCTerm, hfd, hder]
-  by_cases hgd : g.natDegree = 0
-  · have hder : g.derivative = 0 := derivative_eq_zero.mpr hgd
-    simp [starCTerm, hgd, hder]
-  obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero hfd
-  obtain ⟨e, he⟩ := Nat.exists_eq_succ_of_ne_zero hgd
-  unfold starCTerm
-  norm_num only [pow_one, Nat.factorial_one, Nat.cast_one, div_one,
-    Function.iterate_one]
+  by_cases h : f.natDegree = 0 ∨ g.natDegree = 0
+  · rcases h with h | h <;> simp [starCTerm, h, derivative_eq_zero.mpr h]
+  obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero (not_or.mp h).1
+  obtain ⟨e, he⟩ := Nat.exists_eq_succ_of_ne_zero (not_or.mp h).2
   have hCX : (C c * X : ℝ[X]).natDegree ≤ 1 := natDegree_mul_le.trans (by simp)
   have hfder : f.derivative.natDegree ≤ d := by
     simpa only [hd, Nat.succ_sub_one] using natDegree_derivative_le f
   have hgder : g.derivative.natDegree ≤ e := by
     simpa only [he, Nat.succ_sub_one] using natDegree_derivative_le g
-  have hleft : (C c * X * f.derivative).natDegree ≤ 1 + d :=
-    natDegree_mul_le.trans (add_le_add hCX hfder)
+  norm_num only [starCTerm, pow_one, Nat.factorial_one, Nat.cast_one, div_one,
+    Function.iterate_one]
   rw [hd, he, show (d + 1 + (e + 1) - 1) = (1 + d) + e by lia,
-    coeff_mul_add_eq_of_natDegree_le hleft hgder,
+    coeff_mul_add_eq_of_natDegree_le (natDegree_mul_le.trans (add_le_add hCX hfder)) hgder,
     coeff_mul_add_eq_of_natDegree_le hCX hfder, coeff_C_mul, coeff_X,
     coeff_derivative, coeff_derivative, leadingCoeff, leadingCoeff, hd, he]
   push_cast

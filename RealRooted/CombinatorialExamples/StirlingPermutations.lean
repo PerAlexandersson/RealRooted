@@ -66,29 +66,16 @@ lemma coeff_stirlingPermutationsCoeffA_mul (n k : Nat) (p : ℝ[X]) :
 lemma coeff_stirlingPermutationsCoeffB_mul_derivative (k : Nat) (p : ℝ[X]) :
     coeff (stirlingPermutationsCoeffB * p.derivative) (k + 1) =
       (k + 1 : ℝ) * coeff p (k + 1) - (k : ℝ) * coeff p k := by
-  have hB :
-      stirlingPermutationsCoeffB * p.derivative =
-        X * p.derivative - X * X * p.derivative := by
+  have hB : stirlingPermutationsCoeffB * p.derivative =
+      X * p.derivative - X * (X * p.derivative) := by
     rw [stirlingPermutationsCoeffB]
     ring
   cases k with
-  | zero =>
-      rw [hB, coeff_sub]
-      have h₁ : coeff (X * p.derivative) 1 = coeff p 1 := by simp [coeff_derivative]
-      have h₂ : coeff (X * X * p.derivative) 1 = 0 := by simp [mul_assoc]
-      simp [h₁, h₂]
+  | zero => simp [hB, coeff_derivative]
   | succ k =>
-      rw [hB, coeff_sub]
-      have h₁ : coeff (X * p.derivative) (k + 2) =
-          (k + 2 : ℝ) * coeff p (k + 2) := by
-        simp [coeff_derivative]
-        ring
-      have h₂ : coeff (X * X * p.derivative) (k + 2) =
-          (k + 1 : ℝ) * coeff p (k + 1) := by
-        rw [show X * X * p.derivative = X * (X * p.derivative) by ring]
-        simp [coeff_derivative]
-        ring
-      grind
+    simp only [hB, coeff_sub, coeff_X_mul, coeff_derivative]
+    push_cast
+    ring
 
 lemma coeff_stirlingPermutations_succ (n k : Nat) :
     coeff (stirlingPermutations (n + 1)) (k + 1) =

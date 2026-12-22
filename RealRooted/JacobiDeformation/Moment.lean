@@ -232,35 +232,20 @@ theorem coeff_normalizedShiftedJacobi_of_le
     (normalizedShiftedJacobi j c d).coeff i =
       (-1 : ℝ) ^ i * (j.choose i : ℝ) *
         risingFactorial ((j : ℝ) + c + d - 1) i / risingFactorial c i := by
-  have hnorm : 0 < Ring.choose ((j : ℝ) + c - 1) j := by
-    apply ring_choose_pos
-    linarith
+  have hnorm : 0 < Ring.choose ((j : ℝ) + c - 1) j := ring_choose_pos (by linarith)
   have hrise : 0 < risingFactorial c i := risingFactorial_pos i hc
   have hfirst := choose_mul_risingFactorial_eq_choose_mul_fallingFactorial (c := c) hij
   have hsecond := choose_mul_factorial_eq_risingFactorial j (c := c) (d := d) i
-  have hnat : (j.choose i : ℝ) * (i.factorial : ℝ) =
-      fallingFactorial (j : ℝ) i := by
-    rw [Nat.cast_choose_eq_descPochhammer_div]
-    field_simp [Nat.factorial_ne_zero]
+  have hnat : (j.choose i : ℝ) * (i.factorial : ℝ) = fallingFactorial (j : ℝ) i := by
+    rw [Nat.cast_choose_eq_descPochhammer_div, div_mul_cancel₀ _ (by positivity)]
     rfl
-  rw [normalizedShiftedJacobi, coeff_C_mul, coeff_shiftedJacobi]
-  simp only [hij, ↓reduceIte]
+  rw [normalizedShiftedJacobi, coeff_C_mul, coeff_shiftedJacobi, ite_eq_left hij]
   field_simp [hnorm.ne', hrise.ne', Nat.factorial_ne_zero]
-  calc
-    Ring.choose ((j : ℝ) + (c - 1)) (j - i) *
-          Ring.choose ((j : ℝ) + (c - 1) + (d - 1) + i) i *
-          risingFactorial c i =
-        Ring.choose ((j : ℝ) + (c - 1) + (d - 1) + i) i *
-          (Ring.choose ((j : ℝ) + c - 1) (j - i) *
-            risingFactorial c i) := by ring_nf
-    _ = Ring.choose ((j : ℝ) + (c - 1) + (d - 1) + i) i *
-          (Ring.choose ((j : ℝ) + c - 1) j *
-            fallingFactorial (j : ℝ) i) := by rw [hfirst]
-    _ = Ring.choose ((j : ℝ) + c - 1) j * (j.choose i : ℝ) *
-          (Ring.choose ((j : ℝ) + c + d - 2 + i) i *
-            (i.factorial : ℝ)) := by rw [← hnat]; ring_nf
-    _ = Ring.choose ((j : ℝ) + c - 1) j * (j.choose i : ℝ) *
-          risingFactorial ((j : ℝ) + c + d - 1) i := by rw [hsecond]
+  rw [show (j : ℝ) + (c - 1) + (d - 1) + i = j + c + d - 2 + i by ring,
+    show (j : ℝ) + (c - 1) = j + c - 1 by ring]
+  linear_combination Ring.choose ((j : ℝ) + c + d - 2 + i) i * hfirst -
+    Ring.choose ((j : ℝ) + c + d - 2 + i) i * Ring.choose ((j : ℝ) + c - 1) j * hnat +
+    Ring.choose ((j : ℝ) + c - 1) j * (j.choose i : ℝ) * hsecond
 
 /-- Coefficients above the Jacobi degree vanish after normalization. -/
 theorem coeff_normalizedShiftedJacobi_of_lt
