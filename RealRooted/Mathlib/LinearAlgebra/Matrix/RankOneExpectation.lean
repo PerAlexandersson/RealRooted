@@ -60,26 +60,19 @@ private theorem derivative_det_rankOne_sum {ι : Type*} (s : Finset ι) (u w : �
       ∑ k ∈ s, (M.adjugate * vecMulVec (u k) (w k)).trace := by
   classical
   induction s using Finset.induction_on with
-  | empty =>
-    have h0 : (M.map C).det = C M.det := (RingHom.map_det C M).symm
-    simp [h0]
+  | empty => simp [show (M.map C).det = C M.det from (RingHom.map_det C M).symm]
   | insert c s hc ih =>
     set N := M.map C + (X : R[X]) • (∑ k ∈ s, vecMulVec (u k) (w k)).map C with hNdef
-    have hrewrite : M.map C + (X : R[X]) •
-        (∑ k ∈ insert c s, vecMulVec (u k) (w k)).map C =
-        N + vecMulVec ((X : R[X]) • (fun a => C (u c a))) (fun b => C (w c b)) := by
-      refine Matrix.ext fun a b => ?_
-      simp [hNdef, Finset.sum_insert hc, vecMulVec_apply, Matrix.sum_apply]
-      ring
-    rw [hrewrite, det_add_vecMulVec_trace, smul_vecMulVec, Matrix.mul_smul, trace_smul,
+    have hN : N.map (eval 0) = M := Matrix.ext fun a b => by simp [hNdef]
+    rw [show M.map C + (X : R[X]) • (∑ k ∈ insert c s, vecMulVec (u k) (w k)).map C =
+        N + vecMulVec ((X : R[X]) • (fun a => C (u c a))) (fun b => C (w c b)) from
+      Matrix.ext fun a b => by
+        simp [hNdef, Finset.sum_insert hc, vecMulVec_apply, Matrix.sum_apply]; ring,
+      det_add_vecMulVec_trace, smul_vecMulVec, Matrix.mul_smul, trace_smul,
       smul_eq_mul, derivative_add, eval_add, ih, derivative_mul, derivative_X, one_mul,
       eval_add, eval_mul, eval_X, zero_mul, add_zero, Finset.sum_insert hc, add_comm]
     congr 1
-    have hN : N.map (eval 0) = M := by
-      ext a b
-      simp [hNdef]
-    simp only [trace, diag_apply, Matrix.mul_apply, vecMulVec_apply, eval_finsetSum,
-      eval_mul, eval_C,
+    simp [trace, Matrix.mul_apply, vecMulVec_apply, eval_finsetSum,
       eval_zero_adjugate N M hN]
 
 /-- Evaluating the derivative of a determinant pencil at zero gives its adjugate trace. -/

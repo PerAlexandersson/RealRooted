@@ -130,27 +130,19 @@ theorem derivProductPowMap_realRooted_iff_middle_levels
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
   classical
   refine ⟨fun h p hp _ ↦ h p hp, fun h p hp ↦ ?_⟩
-  let K := J \ Ioo (g.eval u) (g.eval v)
   let color : ℝ → Fin 2 := fun r ↦ if r < g.eval v then 0 else 1
-  have hpair : ∀ {r s : ℝ}, r ∈ J → s ∈ J →
-      (assocProduct a w (g - C r) (g - C s)).Splits := fun hr hs ↦
-    splits_assocProduct_levels_of_degree_two (fun q hq hqd ↦ (h q hq hqd).splits) hr hs
   obtain ⟨hu0, hv0⟩ := eval_endpoints_eq_zero_of_nonpos_set_Icc huv hW
   refine isRealRootedIn_derivProductPowMap_of_two_classes ha hw hA
-    (K := K) (fun _ hx ↦ hx.1) color ?_ ?_ h hp
-  · intro r hr hrK
-    rw [hW]
-    exact hgood r hr (by by_contra hn; exact hrK ⟨hr, hn⟩)
-  · intro r hr s hs hcolor
-    change r ∈ J ∧ ¬ (g.eval u < r ∧ r < g.eval v) at hr
-    change s ∈ J ∧ ¬ (g.eval u < s ∧ s < g.eval v) at hs
-    have hside : r < g.eval v ↔ s < g.eval v := by
-      by_cases hr' : r < g.eval v <;> by_cases hs' : s < g.eval v <;>
-        simp_all only [color, ↓reduceIte, zero_ne_one, one_ne_zero, iff_self]
-    rw [hW]
-    apply (isRealRootedIn_assocProduct_levels_Icc_iff ha hw hA hg hJ
-      (fun r hr s hs ↦ hpair hr hs) hr.1 hs.1 hu0 hv0 hW).mpr
-    exact ⟨by grind, not_between_of_same_side hside⟩
+    (K := J \ Ioo (g.eval u) (g.eval v)) (fun _ hx ↦ hx.1) color
+    (fun r hr hrK ↦ hW ▸ hgood r hr (by_contra fun hn ↦ hrK ⟨hr, hn⟩)) ?_ h hp
+  rintro r ⟨hrJ, hrn⟩ s ⟨hsJ, hsn⟩ hcolor
+  have hside : r < g.eval v ↔ s < g.eval v := by
+    simp only [color] at hcolor
+    split_ifs at hcolor <;> grind
+  exact hW ▸ (isRealRootedIn_assocProduct_levels_Icc_iff ha hw hA hg hJ
+    (fun r hr s hs ↦ splits_assocProduct_levels_of_degree_two
+      (fun q hq hqd ↦ (h q hq hqd).splits) hr hs) hrJ hsJ hu0 hv0 hW).mpr
+    ⟨by grind, not_between_of_same_side hside⟩
 
 /-- The critical-point refinement: degree two suffices for positive-leading kernels of even
 degree, and for odd-degree kernels with ordered endpoint values. No simplicity is required. -/

@@ -297,27 +297,16 @@ theorem derivative_starC (c : ℝ) (f g : ℝ[X]) :
     derivative (starC c f g) =
       starC c f.derivative g + starC c f g.derivative +
         C c * starC c f.derivative g.derivative := by
-  obtain ⟨M, hM⟩ : ∃ M, M = f.natDegree + 1 := ⟨_, rfl⟩
-  have hf' : f.derivative.natDegree < M :=
-    (natDegree_derivative_le f).trans_lt (by lia)
-  rw [starC_eq_sum_range (N := M + 1) (by lia),
-    starC_eq_sum_range (N := M + 1) (hf'.trans (by lia)),
-    starC_eq_sum_range (N := M + 1) (by lia),
-    starC_eq_sum_range (N := M) hf', derivative_sum, Finset.mul_sum,
-    ← Finset.sum_add_distrib, Finset.sum_range_succ', Finset.sum_range_succ',
-    add_right_comm, ← Finset.sum_add_distrib]
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro k _
-    simp only [derivative_mul, derivative_C, derivative_X_pow, zero_mul, zero_add,
-      Nat.add_sub_cancel, ← Function.iterate_succ_apply' derivative,
-      Function.iterate_succ_apply]
-    have h := shift_coeff c k
-    linear_combination (X ^ k * (derivative^[k]) (derivative f) *
-      (derivative^[k]) (derivative g)) * h
-  · simp only [derivative_mul, pow_zero, derivative_one,
-      Nat.factorial_zero, Nat.cast_one, div_one, map_one,
-      Function.iterate_zero_apply]
+  induction f using Polynomial.induction_on generalizing g with
+  | C a =>
+    have h (g : ℝ[X]) : starC c (C a) g = C a * g := by simpa using starC_C_mul_left c a 1 g
+    simp [h]
+  | add p q hp hq => simp only [starC_add_left, derivative_add, hp, hq]; ring
+  | monomial n a ih =>
+    rw [show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring]
+    generalize C a * X ^ n = p at ih
+    simp only [starC_add_left, starC_X_mul_left, derivative_add, derivative_mul, derivative_X,
+      derivative_C, ih, one_mul, zero_mul, zero_add]
     ring
 
 /-- Inductive step: multiplicativity passes from `f` to `X * f` whenever

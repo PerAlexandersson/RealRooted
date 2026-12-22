@@ -79,29 +79,15 @@ theorem derivative_roots_sum_le_of_strictInterl_sameDegree_monic {f g : ℝ[X]}
     (hfg : StrictInterl f g) (hdeg : f.natDegree = g.natDegree) (htwo : 2 ≤ f.natDegree)
     (hfder_splits : f.derivative.Splits) (hgder_splits : g.derivative.Splits) :
     f.derivative.roots.sum ≤ g.derivative.roots.sum := by
-  have hg_two : 2 ≤ g.natDegree := by lia
-  have hnext : g.nextCoeff ≤ f.nextCoeff :=
-    hfg.nextCoeff_le_of_sameDegree_monic hf_monic hg_monic hdeg
-  have hf_next_der :
-      f.derivative.nextCoeff = (f.natDegree - 1 : ℝ) * f.nextCoeff :=
-    Polynomial.nextCoeff_derivative_of_two_le_natDegree f htwo
-  have hg_next_der :
-      g.derivative.nextCoeff = (f.natDegree - 1 : ℝ) * g.nextCoeff := by
-    simpa [hdeg] using Polynomial.nextCoeff_derivative_of_two_le_natDegree g hg_two
-  have hnext_der : g.derivative.nextCoeff ≤ f.derivative.nextCoeff := by
-    rw [hf_next_der, hg_next_der]
-    exact mul_le_mul_of_nonneg_left hnext (sub_nonneg.mpr (by exact_mod_cast (by lia)))
-  have hf_lc_der : f.derivative.leadingCoeff = (f.natDegree : ℝ) := by simp [hf_monic.leadingCoeff]
-  have hg_lc_der : g.derivative.leadingCoeff = (f.natDegree : ℝ) := by
-    simp [hg_monic.leadingCoeff, hdeg]
-  have hf_next_roots :
-      f.derivative.nextCoeff = -(f.natDegree : ℝ) * f.derivative.roots.sum := by
-    simpa [hf_lc_der] using hfder_splits.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  have hg_next_roots :
-      g.derivative.nextCoeff = -(f.natDegree : ℝ) * g.derivative.roots.sum := by
-    simpa [hg_lc_der] using hgder_splits.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  have hdeg_pos : 0 < (f.natDegree : ℝ) := by positivity
-  nlinarith
+  have hnext := hfg.nextCoeff_le_of_sameDegree_monic hf_monic hg_monic hdeg
+  have hf1 := Polynomial.nextCoeff_derivative_of_two_le_natDegree f htwo
+  have hg1 := Polynomial.nextCoeff_derivative_of_two_le_natDegree g (by lia)
+  have hf2 := hfder_splits.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
+  have hg2 := hgder_splits.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
+  simp only [leadingCoeff_derivative, hf_monic.leadingCoeff, hg_monic.leadingCoeff] at hf2 hg2
+  rw [← hdeg] at hg1 hg2
+  have hn : (2 : ℝ) ≤ f.natDegree := by exact_mod_cast htwo
+  nlinarith [mul_nonneg (sub_nonneg.2 (one_le_two.trans hn)) (sub_nonneg.2 hnext)]
 
 /-- Scaling both sides by nonzero constants preserves zero-aware proper
 position. -/

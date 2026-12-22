@@ -130,29 +130,21 @@ theorem derivative_reflect (r : A[X]) {N : ℕ} (hr : r.natDegree ≤ N) :
     derivative (reflect N r) = reflect N (X * (C (N : A) * r - X * derivative r)) := by
   ext j
   rw [coeff_derivative, coeff_reflect, coeff_reflect]
-  rcases Nat.lt_or_ge N j with hj | hj
+  rcases lt_trichotomy j N with hj | rfl | hj
+  · obtain ⟨t, rfl⟩ : ∃ t, N = j + 1 + t := ⟨N - (j + 1), by lia⟩
+    rw [revAt_le (by lia), revAt_le (by lia), show j + 1 + t - j = t + 1 by lia,
+      show j + 1 + t - (j + 1) = t by lia, coeff_X_mul, coeff_sub, coeff_C_mul]
+    rcases t with _ | t
+    · simp
+      ring
+    · rw [coeff_X_mul, coeff_derivative]
+      push_cast
+      ring
+  · rw [revAt_le le_rfl, revAt_eq_self_of_lt (by lia), Nat.sub_self, coeff_X_mul_zero,
+      coeff_eq_zero_of_natDegree_lt (by lia), zero_mul]
   · rw [revAt_eq_self_of_lt hj, revAt_eq_self_of_lt (by lia),
-      coeff_eq_zero_of_natDegree_lt (by lia),
-      coeff_eq_zero_of_natDegree_lt
+      coeff_eq_zero_of_natDegree_lt (by lia), coeff_eq_zero_of_natDegree_lt
         ((natDegree_X_mul_C_mul_sub_X_mul_derivative_le hr).trans_lt hj), zero_mul]
-  · rw [revAt_le hj]
-    rcases Nat.lt_or_ge j N with hj' | hj'
-    · obtain ⟨s, hs⟩ : ∃ s, N - j = s + 1 := ⟨N - j - 1, by lia⟩
-      have hN : (N : A) = s + 1 + j := by
-        rw [show N = s + 1 + j by lia]
-        push_cast
-        ring
-      rw [revAt_le (by lia : j + 1 ≤ N), show N - (j + 1) = s by lia, hs, coeff_X_mul,
-        coeff_sub, coeff_C_mul, hN]
-      rcases s with _ | s
-      · simp
-        ring
-      · rw [coeff_X_mul, coeff_derivative]
-        push_cast
-        ring
-    · obtain rfl : j = N := by lia
-      rw [revAt_eq_self_of_lt (by lia), Nat.sub_self, coeff_X_mul_zero,
-        coeff_eq_zero_of_natDegree_lt (by lia), zero_mul]
 
 end CommRing
 

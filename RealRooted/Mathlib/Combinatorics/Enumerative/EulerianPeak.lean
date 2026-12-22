@@ -178,24 +178,20 @@ private lemma getD_lt_of_forall {l : List ℕ} {N : ℕ} (hN : ∀ x ∈ l, x < 
   simpa only [List.getD_eq_getElem _ _ hi] using hN _ (List.getElem_mem hi)
 
 /-- Inserting a largest letter changes the descent count by the displayed terms. -/
-private lemma des_insert (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (j : ℕ)
+private theorem des_insert (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (j : ℕ)
     (hj : j ≤ l.length) :
     (l.insertIdx j N).descentSet.card +
         (if 0 < j ∧ IsDes l (j - 1) then 1 else 0) =
       l.descentSet.card + (if j < l.length then 1 else 0) := by
   induction l generalizing j with
   | nil =>
-    simp only [List.length_nil, nonpos_iff_eq_zero] at hj
-    subst hj
-    simp only [List.insertIdx_zero, List.descentSet_singleton, List.descentSet_nil]
-    unfold IsDes
-    simp
+    obtain rfl : j = 0 := by simpa using hj
+    simp [IsDes]
   | cons a l ih =>
     have hNa : a < N := hN a (by simp)
     have hNl : ∀ x ∈ l, x < N := fun x hx => hN x (by simp [hx])
     rcases j with _ | j
-    · simp only [List.insertIdx_zero, des_cons N (a :: l)]
-      simp [IsDes, hNa]
+    · simp [IsDes, hNa, des_cons N (a :: l)]
       lia
     · simp only [List.insertIdx_succ_cons, des_cons a]
       have hj' : j ≤ l.length := by simpa using hj
@@ -203,14 +199,10 @@ private lemma des_insert (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (j :
       have hlen := List.length_insertIdx_of_le_length hj' N
       have hg := getD_insertIdx l N j 0 hj'
       have hg0 := fun h => getD_lt_of_forall hNl 0 h
-      clear ih hN
       rcases j with _ | j <;>
         simp only [IsDes, List.getD_cons_zero, List.getD_cons_succ, List.length_cons,
-          hlen, hg] at ih' ⊢
-      · simp at ih' hg0 ⊢
-        split_ifs at ih' ⊢ <;> lia
-      · simp at ih' hg0 ⊢
-        split_ifs at ih' ⊢ <;> lia
+          hlen, hg] at ih' ⊢ <;>
+        simp at ih' hg0 ⊢ <;> split_ifs at ih' ⊢ <;> lia
 
 /-- Inserting a largest letter changes the peak count by the displayed terms. -/
 private theorem pk_insert (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (j : ℕ)

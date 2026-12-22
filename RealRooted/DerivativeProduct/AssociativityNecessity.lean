@@ -88,26 +88,20 @@ This identity needs no degree restriction on the weight. -/
 theorem derivProduct_X_mul_sub {w : ℝ[X]} {c : ℕ → ℝ} (f g : ℝ[X]) :
     derivProduct w c (X * f) g - X * derivProduct w c f g =
       w * derivProduct w (fun k => ((k : ℝ) + 1) * c (k + 1)) f g.derivative := by
-  let M := f.natDegree + 1
-  have hf : f.natDegree < M + 1 := by dsimp [M]; lia
-  have hXf : (X * f).natDegree < M + 1 := by
-    have := natDegree_mul_le (p := (X : ℝ[X])) (q := f)
-    rw [natDegree_X] at this
-    dsimp [M]
-    lia
+  obtain ⟨M, hM⟩ : ∃ M, M = f.natDegree + 1 := ⟨_, rfl⟩
+  have hf : f.natDegree < M + 1 := by lia
   have ht (k : ℕ) :
       C (c k) * w ^ k * (derivative^[k]) (X * f) * (derivative^[k]) g -
         X * (C (c k) * w ^ k * (derivative^[k]) f * (derivative^[k]) g) =
       C (c k * (k : ℝ)) * w ^ k * (derivative^[k - 1]) f * (derivative^[k]) g := by
     rw [mul_comm X f, iterate_derivative_mul_X, nsmul_eq_mul, C_mul, C_eq_natCast]
     ring
-  rw [derivProduct_eq_sum_range hXf, derivProduct_eq_sum_range hf,
-    derivProduct_eq_sum_range hf, Finset.mul_sum, Finset.mul_sum,
-    ← Finset.sum_sub_distrib]
+  rw [derivProduct_eq_sum_range ((natDegree_mul_le_of_le natDegree_X_le le_rfl).trans_lt
+    (by lia : 1 + f.natDegree < M + 1)), derivProduct_eq_sum_range hf,
+    derivProduct_eq_sum_range hf, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
   simp_rw [ht]
   refine Finset.sum_range_shift M (by simp) ?_ fun j => ?_
-  · rw [iterate_derivative_eq_zero (by dsimp [M]; lia : f.natDegree < M),
-      mul_zero, zero_mul, mul_zero]
+  · rw [iterate_derivative_eq_zero (by lia : f.natDegree < M), mul_zero, zero_mul, mul_zero]
   · rw [Nat.add_sub_cancel, ← Function.iterate_succ_apply, C_mul, C_mul]
     push_cast
     ring

@@ -153,23 +153,14 @@ theorem derivProductAt_ne_zero {σ : Type*} (q : σ) {w : ℝ[X]} {c : ℕ → �
   classical
   intro he
   let z : σ → ℂ := fun _ => Complex.I
-  have hpn : coordinateEval q z p ≠ 0 := by
-    intro hz
+  have hpn : coordinateEval q z p ≠ 0 := fun hz ↦ by
     have hv := eval_coordinateEval q z p Complex.I
     rw [hz, eval_zero] at hv
-    apply hp z (fun _ => by simp [z])
-    simpa only [z, Function.update_eq_self] using hv.symm
-  have hT : Function.Injective
-      (derivProductLinearMap w c g) :=
-    by
-      intro f h he
-      have hz : derivProductLinearMap w c g (f - h) = 0 := by rw [map_sub, he, sub_self]
-      apply sub_eq_zero.mp
-      by_contra hn
-      exact derivProduct_ne_zero hw hA hc0 hc hg hn hz
-  have hne := complexificationLinearMap_ne_zero hT hpn
-  have hv := coordinateEval_derivProductAt q z w c g p
-  rw [he, map_zero] at hv
-  exact hne hv.symm
+    exact hp z (fun _ => by simp [z]) (by simpa only [z, Function.update_eq_self] using hv.symm)
+  have hT : Function.Injective (derivProductLinearMap w c g) :=
+    (injective_iff_map_eq_zero _).2 fun f hf ↦ by_contra fun hn ↦
+      derivProduct_ne_zero hw hA hc0 hc hg hn hf
+  refine complexificationLinearMap_ne_zero hT hpn ?_
+  rw [← coordinateEval_derivProductAt q z w c g p, he, map_zero]
 
 end RealRooted
