@@ -277,34 +277,26 @@ theorem borel_growth {V : ℝ → ℝ} (hmono : Monotone V) (h1 : ∀ r, 1 ≤ V
   push Not at H
   let s : ℕ → ℝ := fun n => Nat.rec r (fun _ x => x + 1 / V x) n
   have hsS : ∀ n, s (n + 1) = s n + 1 / V (s n) := fun n => rfl
-  have key : ∀ n, (r ≤ s n ∧ s n ≤ r + 2 - 2 / 2 ^ n) ∧ (2:ℝ) ^ n ≤ V (s n) := by
+  have key : ∀ n, (r ≤ s n ∧ s n + 2 * (1 / 2 ^ n) ≤ r + 2) ∧ (2:ℝ) ^ n ≤ V (s n) := by
     intro n
     induction n with
     | zero => simp [s, h1 r]
     | succ n ih =>
       obtain ⟨⟨ha, hb⟩, hc⟩ := ih
-      have hVpos : 0 < V (s n) := lt_of_lt_of_le one_pos (h1 _)
       have hinv : 1 / V (s n) ≤ 1 / 2 ^ n := one_div_le_one_div_of_le (by positivity) hc
-      have hmem : s n ∈ Set.Icc r (r + 2) := ⟨ha, by
-        nlinarith [show 0 ≤ 2 / (2:ℝ) ^ n by positivity]⟩
-      have hlt := H (s n) hmem
-      refine ⟨⟨?_, ?_⟩, ?_⟩
-      · rw [hsS]
-        have : 0 ≤ 1 / V (s n) := by positivity
-        linarith
-      · rw [hsS, pow_succ]
-        have : 2 / ((2:ℝ) ^ n * 2) = 1 / 2 ^ n := by field_simp
-        rw [this]
-        have : 2 / (2:ℝ) ^ n = 2 * (1 / 2 ^ n) := by ring
-        rw [this] at hb
-        linarith
-      · rw [hsS, pow_succ]; linarith
+      have hlt := H (s n) ⟨ha, by linarith [show 0 ≤ 1 / (2:ℝ) ^ n by positivity]⟩
+      have h2 : 1 / (2:ℝ) ^ (n + 1) = 1 / 2 ^ n / 2 := by
+        rw [pow_succ]
+        field_simp
+      have h0 : 0 ≤ 1 / V (s n) := by
+        have := h1 (s n)
+        positivity
+      rw [hsS]
+      exact ⟨⟨by linarith, by linarith⟩, by linarith [pow_succ (2:ℝ) n]⟩
   obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (V (r + 2)) (by norm_num : (1:ℝ) < 2)
-  have := (key n).2
-  have hle : V (s n) ≤ V (r + 2) := hmono (by
-    have := (key n).1.2
-    nlinarith [show 0 ≤ 2 / (2:ℝ) ^ n by positivity])
-  linarith
+  have hk := key n
+  have := hmono (show s n ≤ r + 2 by linarith [show 0 ≤ 1 / (2:ℝ) ^ n by positivity, hk.1.2])
+  linarith [hk.2]
 
 private theorem log_le_div_twelve_add {x : ℝ} (hx : 0 < x) : Real.log x ≤ x / 12 + 2 := by
   have h1 := Real.log_le_sub_one_of_pos (show 0 < x / 12 by positivity)

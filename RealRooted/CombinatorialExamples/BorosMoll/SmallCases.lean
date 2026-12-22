@@ -232,34 +232,22 @@ private def checkN (n : ℕ) (cm cn l : List ℤ) : Bool :=
     decide (hornerAt cm (l.getD (2 * j) 0) * hornerAt cm (l.getD (2 * j + 1) 0) < 0) &&
     decide (hornerAt cn (l.getD (2 * j + 1) 0) * hornerAt cn (l.getD (2 * j + 2) 0) < 0))
 
-private lemma bmInterlace_of_check (n : ℕ) (hn : 1 ≤ n) (cm cn l : List ℤ)
+private theorem bmInterlace_of_check (n : ℕ) (hn : 1 ≤ n) (cm cn l : List ℤ)
     (hcm : (List.range (n + 1)).map (LintF n) = cm) (hcn : (List.range (n + 1)).map (NintF n) = cn)
     (h : checkN n cm cn l = true) : BMInterlace n := by
   simp only [checkN, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq,
     beq_iff_eq] at h
   obtain ⟨⟨⟨-, h1⟩, h2⟩, h3⟩ := h
-  have hden (a : ℤ) : (0 : ℝ) < (dyadic a).den := by exact_mod_cast (dyadic a).pos
   refine bmInterlace_of_points n hn (fun i => ((l.getD i 0 : ℤ) : ℝ) / 1024) ?_ ?_ ?_ ?_
   · intro i hi
-    have := h1 i hi
-    have : ((l.getD i 0 : ℤ) : ℝ) < ((l.getD (i+1) 0 : ℤ) : ℝ) := by exact_mod_cast this
-    linarith
-  · have : ((l.getD (2*n) 0 : ℤ) : ℝ) ≤ 0 := by exact_mod_cast h2
-    linarith
+    exact div_lt_div_of_pos_right (by exact_mod_cast h1 i hi) (by norm_num)
+  · exact div_nonpos_of_nonpos_of_nonneg (by exact_mod_cast h2) (by norm_num)
   · intro j hj
     rw [eval_bmM_dyadic n cm hcm, eval_bmM_dyadic n cm hcm, div_mul_div_comm]
-    apply div_neg_of_neg_of_pos
-    · exact_mod_cast (h3 j hj).1
-    · have hd₁ := hden (l.getD (2 * j) 0)
-      have hd₂ := hden (l.getD (2 * j + 1) 0)
-      positivity
+    exact div_neg_of_neg_of_pos (by exact_mod_cast (h3 j hj).1) (by positivity)
   · intro j hj
     rw [eval_narayanaN_dyadic n cn hcn, eval_narayanaN_dyadic n cn hcn, div_mul_div_comm]
-    apply div_neg_of_neg_of_pos
-    · exact_mod_cast (h3 j hj).2
-    · have hd₁ := hden (l.getD (2 * j + 1) 0)
-      have hd₂ := hden (l.getD (2 * j + 2) 0)
-      positivity
+    exact div_neg_of_neg_of_pos (by exact_mod_cast (h3 j hj).2) (by positivity)
 
 /-- Reuse one checked common-weight row in all coefficient computations. -/
 private lemma bmInterlace_of_factored_check (n : ℕ) (hn : 1 ≤ n)

@@ -56,35 +56,21 @@ theorem branchedWeight_initial_sub_pos_iff {a c b d : ℝ}
     (h₁ : a ≤ b) (h₄ : c ≤ d) :
     0 < branchedWeight a c b d 2 *
       (branchedWeight a c b d 3 + branchedWeight a c b d 4) ↔ a < b ∨ c < d := by
-  have h₂ := branchedWeight_diag_pos ha hc hb hd 0
-  have hba : 0 ≤ b - a := sub_nonneg.mpr h₁
-  have hdc : 0 ≤ d - c := sub_nonneg.mpr h₄
-  have h₃ : 0 ≤ branchedWeight a c b d 3 := by
-    norm_num [branchedWeight]
-    positivity
-  have h₅ : 0 ≤ branchedWeight a c b d 4 := by
-    norm_num [branchedWeight]
-    positivity
+  obtain ⟨p, hp, e3⟩ : ∃ p, 0 < p ∧ branchedWeight a c b d 3 = (b - a) * p :=
+    ⟨c / ((b + 1) * d * b), by positivity, by norm_num [branchedWeight, mul_div_assoc]⟩
+  obtain ⟨q, hq, e4⟩ : ∃ q, 0 < q ∧ branchedWeight a c b d 4 = (d - c) * q :=
+    ⟨(a + 1) / ((d + 1) * (b + 1) * d), by positivity,
+      by norm_num [branchedWeight, mul_div_assoc]⟩
+  rw [e3, e4, mul_pos_iff_of_pos_left (branchedWeight_diag_pos ha hc hb hd 0)]
   constructor
   · intro h
     by_contra hn
     push Not at hn
-    have hab : b = a := le_antisymm hn.1 h₁
-    have hdc : d = c := le_antisymm hn.2 h₄
-    simp [hab, hdc, branchedWeight] at h
-  · intro h
-    apply mul_pos h₂
-    rcases h with h | h
-    · have hp : 0 < branchedWeight a c b d 3 := by
-        have hba : 0 < b - a := sub_pos.mpr h
-        norm_num [branchedWeight]
-        positivity
-      exact add_pos_of_pos_of_nonneg hp h₅
-    · have hp : 0 < branchedWeight a c b d 4 := by
-        have hdc : 0 < d - c := sub_pos.mpr h
-        norm_num [branchedWeight]
-        positivity
-      exact add_pos_of_nonneg_of_pos h₃ hp
+    rw [show b - a = 0 by linarith, show d - c = 0 by linarith] at h
+    simp at h
+  · rintro (h | h)
+    · nlinarith [mul_pos (sub_pos.2 h) hp, mul_nonneg (sub_nonneg.2 h₄) hq.le]
+    · nlinarith [mul_pos (sub_pos.2 h) hq, mul_nonneg (sub_nonneg.2 h₁) hp.le]
 
 /-- Every subsequent first-subdiagonal entry is positive on the entire weak range. -/
 theorem branchedWeight_sub_pos_of_one_le {a c b d : ℝ}
@@ -97,23 +83,15 @@ theorem branchedWeight_sub_pos_of_one_le {a c b d : ℝ}
   have hn := branchedWeight_nonneg ha hc hb hd h₁ h₂ h₃ h₄
   have hsum : 0 < branchedWeight a c b d (3 * i + 3) +
       branchedWeight a c b d (3 * i + 4) := by
-    by_cases hi₁ : i = 1
-    · subst i
-      have hor : a < d ∨ c - 1 < b := by
-        by_contra h
-        push Not at h
-        linarith
-      rcases hor with h | h
-      · have hp : 0 < branchedWeight a c b d 6 := by
-          have hda : 0 < d - a := sub_pos.mpr h
-          norm_num [branchedWeight]
-          positivity
-        exact add_pos_of_pos_of_nonneg hp (hn 7)
-      · have hp : 0 < branchedWeight a c b d 7 := by
-          have hbc : 0 < b - c + 1 := by linarith
-          norm_num [branchedWeight]
-          positivity
-        exact add_pos_of_nonneg_of_pos (hn 6) hp
+    rcases hi.eq_or_lt with rfl | hi₂
+    · have h5 : 0 ≤ b - c + 1 := by linarith
+      have h6 : 0 ≤ d - a := sub_nonneg.2 h₃
+      norm_num [branchedWeight]
+      rcases h₃.eq_or_lt with h | h
+      · have : 0 < b - c + 1 := by linarith
+        positivity
+      · have : 0 < d - a := sub_pos.2 h
+        positivity
     · exact add_pos_of_pos_of_nonneg
         (branchedWeight_pos_of_nine_le ha hc hb hd h₁ h₂ h₃ h₄ (by lia)) (hn _)
   exact add_pos_of_pos_of_nonneg (mul_pos (branchedWeight_diag_pos ha hc hb hd i) hsum)

@@ -258,28 +258,17 @@ theorem binomialCore_strictInterl_rank_midpoint {n k : ℕ}
     (hk : 0 < k) (hmid : 2 * k + 1 = n) :
     StrictInterl (binomialCore n k) (binomialCore n (k + 1)) ∧
       StrictInterl (binomialCore n (k + 1)) (binomialCore n k) := by
-  have heq := binaryRunPolynomial_eq_succ_of_two_mul_eq (n - 1) k hk (by lia)
-  have hb : (binaryRunPolynomial (n - 1) k).Splits := by
-    have hcore := (binomialCore_isPFPolynomial n (k + 1)).splits
-    rw [binomialCore_eq_binaryRunPolynomial (by lia : 0 < k + 1) (by lia),
-      show n - (k + 1) = k by lia] at hcore
-    have hc : (Nat.choose (n - 1) k : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.choose_pos (by lia)).ne'
-    exact (splits_mul_iff_right (C_ne_zero.mpr hc) (Splits.C _)).mp hcore
-  have hbne : binaryRunPolynomial (n - 1) k ≠ 0 := by
-    have hc := binomialCore_ne_zero (n := n) (by lia : 0 < k + 1)
-    rw [binomialCore_eq_binaryRunPolynomial (by lia : 0 < k + 1) (by lia),
-      show n - (k + 1) = k by lia] at hc
-    exact (mul_ne_zero_iff.mp hc).2
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by lia⟩
+  have h := (strictInterl_binaryRunPolynomial_succ_of_two_mul_lt (n - 1) m (by lia)).2.1
+  have hc (i : ℕ) (hi : i ≤ n - 1) : (Nat.choose (n - 1) i : ℝ) ≠ 0 :=
+    (Nat.cast_pos.2 (Nat.choose_pos hi)).ne'
+  have hr := StrictInterl.refl h.1 h.2
   rw [binomialCore_eq_binaryRunPolynomial hk (by lia),
-    binomialCore_eq_binaryRunPolynomial (by lia : 0 < k + 1) (by lia),
-    show n - k = k + 1 by lia, show n - (k + 1) = k by lia, ← heq]
-  have h1 : (Nat.choose (n - 1) (k + 1) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.choose_pos (by lia)).ne'
-  have h2 : (Nat.choose (n - 1) k : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.choose_pos (by lia)).ne'
-  exact ⟨((StrictInterl.refl hbne hb).C_mul_left h1).C_mul_right h2,
-    ((StrictInterl.refl hbne hb).C_mul_left h2).C_mul_right h1⟩
+    binomialCore_eq_binaryRunPolynomial (by lia : 0 < m + 1 + 1) (by lia),
+    show n - (m + 1) = m + 1 + 1 by lia, show n - (m + 1 + 1) = m + 1 by lia,
+    ← binaryRunPolynomial_eq_succ_of_two_mul_eq (n - 1) (m + 1) hk (by lia)]
+  exact ⟨(hr.C_mul_left (hc _ (by lia))).C_mul_right (hc _ (by lia)),
+    (hr.C_mul_left (hc _ (by lia))).C_mul_right (hc _ (by lia))⟩
 
 private theorem binomialCore_strictInterl_rank_succ_of_le {n k : ℕ}
     (hk : 0 < k) (hmid : 2 * k + 1 ≤ n) :

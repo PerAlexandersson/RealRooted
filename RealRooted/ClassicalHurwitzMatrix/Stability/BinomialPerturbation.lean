@@ -74,35 +74,22 @@ private lemma eval_binomialCoefficientPerturbation (n : ℕ) (c : ℕ → ℂ) (
     eval_finsetSum]
   simp
 
-private lemma binomialCoefficientPerturbation_eval_ne_zero_of_re_nonneg
+private theorem binomialCoefficientPerturbation_eval_ne_zero_of_re_nonneg
     (n : ℕ) (c : ℕ → ℂ)
     (hc : ∑ k ∈ Finset.range n, ‖c k‖ ^ 2 / (n.choose k : ℝ) ≤ 1)
     {z : ℂ} (hz : 0 ≤ z.re) (hz0 : z ≠ 0) :
     (binomialCoefficientPerturbation n c).eval z ≠ 0 := by
   intro hzero
   have hbound := norm_sq_sum_mul_pow_le n c z hc
-  have hstrict :
-      ‖∑ k ∈ Finset.range n, c k * z ^ k‖ ^ 2 < (1 + ‖z‖ ^ 2) ^ n := by
-    have hnormpos : 0 < ‖z‖ ^ (2 * n) := by
-      by_cases hn : n = 0
-      · simp [hn]
-      · positivity
-    linarith
+  have hpos : 0 < ‖z‖ ^ (2 * n) := by positivity
   have hbase : (1 + ‖z‖ ^ 2) ^ n ≤ ‖(1 + z) ^ n‖ ^ 2 := by
-    rw [norm_pow]
-    calc
-      _ ≤ (‖1 + z‖ ^ 2) ^ n := by
-        gcongr
-        rw [norm_one_add_sq]
-        linarith
-      _ = ‖1 + z‖ ^ (2 * n) := (pow_mul ‖1 + z‖ 2 n).symm
-      _ = ‖1 + z‖ ^ (n * 2) := by rw [mul_comm]
-      _ = (‖1 + z‖ ^ n) ^ 2 := pow_mul ‖1 + z‖ n 2
+    rw [norm_pow, ← pow_mul, mul_comm, pow_mul]
+    gcongr
+    rw [norm_one_add_sq]
+    linarith
   rw [eval_binomialCoefficientPerturbation] at hzero
-  have heq : (1 + z) ^ n = -∑ k ∈ Finset.range n, c k * z ^ k := by linear_combination hzero
-  have hnormeq :
-      ‖(1 + z) ^ n‖ ^ 2 = ‖∑ k ∈ Finset.range n, c k * z ^ k‖ ^ 2 := by
-    rw [heq, norm_neg]
+  have h := congrArg (‖·‖ ^ 2) (eq_neg_of_add_eq_zero_left hzero)
+  simp only [norm_neg] at h
   linarith
 
 /-- A lower-coefficient perturbation in the weighted unit ball has no zero in
@@ -256,7 +243,7 @@ private lemma normalized_exponent_lt
   simp only [Finset.mem_Icc] at hj
   lia
 
-private lemma binomialCoefficientPerturbation_normalized_eq
+private theorem binomialCoefficientPerturbation_normalized_eq
     (n : ℕ) (a : ℕ → ℝ) :
     binomialCoefficientPerturbation n (normalizedPerturbationCoefficient n a) =
       (1 + X) ^ n +
@@ -264,26 +251,11 @@ private lemma binomialCoefficientPerturbation_normalized_eq
           monomial (n - 2 * j) ((a j : ℂ) / 4 ^ j) := by
   rw [binomialCoefficientPerturbation]
   congr 1
-  let s := Finset.Icc 1 (n / 2)
-  let e : ℕ → ℕ := fun j ↦ n - 2 * j
-  have himage : s.image e ⊆ Finset.range n := by
-    intro k hk
-    rcases Finset.mem_image.mp hk with ⟨j, hj, rfl⟩
-    exact Finset.mem_range.mpr (normalized_exponent_lt hj)
-  calc
-    ∑ k ∈ Finset.range n, monomial k (normalizedPerturbationCoefficient n a k) =
-        ∑ k ∈ s.image e, monomial k (normalizedPerturbationCoefficient n a k) := by
-      symm
-      apply Finset.sum_subset himage
-      intro k hkRange hkImage
-      rw [normalizedPerturbationCoefficient_eq_zero a hkImage]
-      simp
-    _ = ∑ j ∈ s, monomial (e j) (normalizedPerturbationCoefficient n a (e j)) := by
-      rw [Finset.sum_image (normalized_exponent_injective n)]
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [normalizedPerturbationCoefficient_apply a hj]
+  refine (Finset.sum_of_injOn (fun j ↦ n - 2 * j) (normalized_exponent_injective n)
+    (fun j hj ↦ Finset.mem_range.2 (normalized_exponent_lt hj)) (fun k _ hk ↦ ?_)
+    (fun j hj ↦ ?_)).symm
+  · simp [normalizedPerturbationCoefficient_eq_zero a (by simpa using hk)]
+  · rw [normalizedPerturbationCoefficient_apply a hj]
 
 private theorem normalizedPerturbationCoefficient_bound
     {n : ℕ} {a : ℕ → ℝ} (ha : BinomialPerturbationBound n a) :

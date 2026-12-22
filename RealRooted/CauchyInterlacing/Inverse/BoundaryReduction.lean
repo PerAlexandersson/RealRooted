@@ -426,22 +426,6 @@ private lemma borderedMatrix_apply_last_last {m : ℕ} (S : Matrix (Fin m) (Fin 
     borderedMatrix S v c (Fin.last m) (Fin.last m) = c := by
   simp [borderedMatrix_def, Matrix.reindex_apply, Matrix.fromBlocks]
 
-private lemma castSucc_succAbove_castSucc {n : ℕ} (i : Fin (n + 1)) (r : Fin n) :
-    (Fin.castSucc i).succAbove (Fin.castSucc r) = Fin.castSucc (i.succAbove r) := by
-  by_cases h : Fin.castSucc (Fin.castSucc r) < Fin.castSucc i
-  · have hr : Fin.castSucc r < i := Fin.lt_def.mpr (Fin.lt_def.mp h)
-    rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.succAbove_of_castSucc_lt _ _ hr]
-  · have hle : Fin.castSucc i ≤ Fin.castSucc (Fin.castSucc r) := Fin.not_lt.mp h
-    have hr : i ≤ Fin.castSucc r := Fin.le_def.mpr (Fin.le_def.mp hle)
-    rw [Fin.succAbove_of_le_castSucc _ _ hle, Fin.succAbove_of_le_castSucc _ _ hr]
-    rfl
-
-private lemma castSucc_succAbove_last {n : ℕ} (i : Fin (n + 1)) :
-    (Fin.castSucc i).succAbove (Fin.last n) = Fin.last (n + 1) := by
-  have hle : Fin.castSucc i ≤ Fin.castSucc (Fin.last n) := Fin.le_def.mpr (by simp; lia)
-  rw [Fin.succAbove_of_le_castSucc _ _ hle]
-  rfl
-
 private lemma borderedMatrix_diagonal_insertZero_row {n : ℕ} (lam : Fin (n + 1) → ℝ)
     (i : Fin (n + 1)) (j : Fin (n + 2)) (q : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
     borderedMatrix (Matrix.diagonal lam) (insertZero i q) c (Fin.castSucc i) j =
@@ -470,34 +454,16 @@ private lemma borderedMatrix_diagonal_insertZero_col {n : ℕ} (lam : Fin (n + 1
     · have hne : Fin.castSucc r ≠ Fin.castSucc i := Fin.castSucc_inj.ne.mpr hri
       simp [borderedMatrix_apply_castSucc_castSucc, hri, hne]
 
-private lemma borderedMatrix_diagonal_insertZero_submatrix {n : ℕ} (lam : Fin (n + 1) → ℝ)
+private theorem borderedMatrix_diagonal_insertZero_submatrix {n : ℕ} (lam : Fin (n + 1) → ℝ)
     (i : Fin (n + 1)) (q : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
     (borderedMatrix (Matrix.diagonal lam) (insertZero i q) c).submatrix
         (Fin.castSucc i).succAbove (Fin.castSucc i).succAbove =
       borderedMatrix (Matrix.diagonal (lam ∘ i.succAbove)) q c := by
   ext a b
-  refine Fin.lastCases ?_ ?_ a <;> refine Fin.lastCases ?_ ?_ b
-  · simp only [Matrix.submatrix_apply]
-    rw [castSucc_succAbove_last]
-    simp [borderedMatrix_apply_last_last]
-  · intro s
-    simp only [Matrix.submatrix_apply]
-    rw [castSucc_succAbove_last, castSucc_succAbove_castSucc]
-    simp [borderedMatrix_apply_last_castSucc, insertZero_apply_succAbove]
-  · intro r
-    simp only [Matrix.submatrix_apply]
-    rw [castSucc_succAbove_last, castSucc_succAbove_castSucc]
-    simp [borderedMatrix_apply_castSucc_last, insertZero_apply_succAbove]
-  · intro r s
-    simp only [Matrix.submatrix_apply]
-    rw [castSucc_succAbove_castSucc, castSucc_succAbove_castSucc,
-      borderedMatrix_apply_castSucc_castSucc, borderedMatrix_apply_castSucc_castSucc]
-    by_cases hrs : r = s
-    · subst hrs
-      rw [Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq]
-      rfl
-    · have hrs' : i.succAbove r ≠ i.succAbove s := (Fin.strictMono_succAbove i).injective.ne hrs
-      rw [Matrix.diagonal_apply_ne _ hrs'.symm, Matrix.diagonal_apply_ne _ (Ne.symm hrs)]
+  refine Fin.lastCases ?_ (fun r => ?_) a <;> refine Fin.lastCases ?_ (fun s => ?_) b <;>
+    simp [borderedMatrix_apply_last_last, borderedMatrix_apply_last_castSucc,
+      borderedMatrix_apply_castSucc_last, borderedMatrix_apply_castSucc_castSucc,
+      insertZero_apply_succAbove, Matrix.diagonal_apply]
 
 private lemma tildeG_insertZero_split {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (i : Fin (n + 1)) (q : EuclideanSpace ℝ (Fin n)) (c : ℝ) :

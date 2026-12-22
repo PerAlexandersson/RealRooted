@@ -141,28 +141,21 @@ theorem brandenBasisImage_reflect :
   induction n with
   | zero =>
       intro k hk
-      have hk0 : k = 0 := by lia
-      subst k
+      obtain rfl : k = 0 := by lia
       simp
   | succ n ih =>
       intro k hk
       cases k with
       | zero =>
-          rw [brandenBasisImage_succ_zero, brandenEulerStep_comp_reflect,
-            ih 0 (by lia), brandenEulerStep_C_mul]
-          rw [show 1 - (1 : R) = 0 by ring]
-          simp only [Nat.sub_zero]
-          rw [← brandenBasisImage_succ_succ n n]
-          rw [show (-1 : R) ^ (n + 1) = -((-1 : R) ^ n) by ring, map_neg]
-          ring
+          rw [brandenBasisImage_succ_zero, brandenEulerStep_comp_reflect, ih 0 (by lia),
+            brandenEulerStep_C_mul, sub_self, Nat.sub_zero, Nat.sub_zero,
+            ← brandenBasisImage_succ_succ n n, pow_succ]
+          simp
       | succ k =>
-          have hkn : k ≤ n := by lia
-          rw [brandenBasisImage_succ_succ, brandenEulerStep_comp_reflect,
-            ih k hkn, brandenEulerStep_C_mul]
-          rw [show 1 - (0 : R) = 1 by ring, ← brandenBasisImage_succ_same n (n - k) (by lia)]
-          rw [show n + 1 - (k + 1) = n - k by lia]
-          rw [show (-1 : R) ^ (n + 1) = -((-1 : R) ^ n) by ring, map_neg]
-          ring
+          rw [brandenBasisImage_succ_succ, brandenEulerStep_comp_reflect, ih k (by lia),
+            brandenEulerStep_C_mul, sub_zero, Nat.add_sub_add_right,
+            ← brandenBasisImage_succ_same n (n - k) (by lia), pow_succ]
+          simp
 
 end CommRing
 

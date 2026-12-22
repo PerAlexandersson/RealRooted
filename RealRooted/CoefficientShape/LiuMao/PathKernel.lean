@@ -555,32 +555,26 @@ namespace RealRooted.LiuMao
 private theorem binom_glc (N : ℕ) : GLC (fun k => (N.choose k : ℝ)) := by
   refine ⟨fun k => Nat.cast_nonneg _, ?_, ?_⟩
   · intro k hk
-    rcases le_or_gt N k with hNk | hNk
-    · rw [Nat.choose_eq_zero_of_lt (show N < k + 1 by lia)]; simp
-    have e1 := Nat.choose_succ_right_eq N k
-    have e2 := Nat.choose_succ_right_eq N (k - 1)
-    rw [show k - 1 + 1 = k by lia] at e2
-    have e1' : (N.choose (k + 1) : ℝ) * (k + 1) = N.choose k * ((N : ℝ) - k) := by
-      have := congr_arg (fun n : ℕ => (n : ℝ)) e1
-      push_cast [Nat.cast_sub hNk.le] at this; linarith
-    have e2' : (N.choose k : ℝ) * k = N.choose (k - 1) * ((N : ℝ) - k + 1) := by
-      have := congr_arg (fun n : ℕ => (n : ℝ)) e2
-      push_cast [Nat.cast_sub (show k - 1 ≤ N by lia), Nat.cast_sub (show 1 ≤ k by lia)]
-        at this
+    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+    rcases le_or_gt N (j + 1) with hN | hN
+    · simp [Nat.choose_eq_zero_of_lt (show N < j + 1 + 1 by lia)]
+    have e1 := congr_arg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq N j)
+    have e2 := congr_arg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq N (j + 1))
+    push_cast [Nat.cast_sub (show j ≤ N by lia), Nat.cast_sub hN.le] at e1 e2
+    have hj : (0 : ℝ) < N - j := by
+      have : (j : ℝ) < N := by exact_mod_cast (show j < N by lia)
       linarith
-    have hNk' : (k : ℝ) < N := by exact_mod_cast hNk
-    have hk' : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    have hpos : (0 : ℝ) < ((N : ℝ) - k + 1) * (k + 1) := by apply mul_pos <;> linarith
-    have key : (N.choose (k - 1) : ℝ) * N.choose (k + 1) * (((N : ℝ) - k + 1) * (k + 1)) ≤
-        (N.choose k : ℝ) ^ 2 * (((N : ℝ) - k + 1) * (k + 1)) := by
-      calc (N.choose (k - 1) : ℝ) * N.choose (k + 1) * (((N : ℝ) - k + 1) * (k + 1))
-          = (N.choose (k - 1) * ((N : ℝ) - k + 1)) * (N.choose (k + 1) * (k + 1)) := by ring
-        _ = (N.choose k : ℝ) ^ 2 * (k * ((N : ℝ) - k)) := by rw [← e2', e1']; ring
-        _ ≤ (N.choose k : ℝ) ^ 2 * (((N : ℝ) - k + 1) * (k + 1)) := by
-          apply mul_le_mul_of_nonneg_left _ (sq_nonneg _); nlinarith
-    exact le_of_mul_le_mul_right key hpos
+    have hp : (0 : ℝ) < (N - j) * (j + 2) := by positivity
+    rw [Nat.add_sub_cancel]
+    refine le_of_mul_le_mul_right ?_ hp
+    have key : (N.choose j : ℝ) * N.choose (j + 1 + 1) * ((N - j) * (j + 2)) =
+        (N.choose (j + 1) : ℝ) ^ 2 * ((j + 1) * (N - (j + 1))) := by
+      linear_combination (-((N.choose (j + 1 + 1) : ℝ) * (j + 2))) * e1 +
+        ((N.choose (j + 1) : ℝ) * (j + 1)) * e2
+    rw [key]
+    nlinarith [mul_nonneg (sq_nonneg (N.choose (j + 1) : ℝ)) (Nat.cast_nonneg j)]
   · intro i j k hij hjk _ hk
-    have : k ≤ N := by by_contra h; exact hk (by rw [Nat.choose_eq_zero_of_lt (by lia)]; simp)
+    have : k ≤ N := by simpa [Nat.choose_eq_zero_iff] using hk
     exact_mod_cast (Nat.choose_pos (by lia)).ne'
 
 /-! ### The kernel `H` -/
