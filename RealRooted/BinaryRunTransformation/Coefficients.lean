@@ -255,26 +255,13 @@ private theorem coeff_comp_binaryRunPolynomial_pos
       ((Nat.choose (n + 1 - m) k : ℝ) *
         (Nat.choose (n - k) (m - k) : ℝ)) /
         (Nat.choose n m : ℝ) := by
+  have h := congrArg (Nat.cast : ℕ → ℝ) (binaryRun_weighted_sum_pos n m k hm0 hm hk hkA hk0)
+  push_cast at h
   rw [coeff_comp_binaryRunPolynomial n m k hm0]
-  calc
-    (∑ r ∈ Finset.Icc 1 n,
-        (((Nat.choose (m - 1) (r - 1) : ℝ) *
-            (Nat.choose (n + 1 - m) r : ℝ)) /
-          (Nat.choose n m : ℝ)) * (Nat.choose r k : ℝ)) =
-        (∑ r ∈ Finset.Icc 1 n,
-          ((Nat.choose r k * Nat.choose (m - 1) (r - 1) *
-            Nat.choose (n + 1 - m) r : ℕ) : ℝ)) /
-          (Nat.choose n m : ℝ) := by
-      rw [Finset.sum_div]
-      apply Finset.sum_congr rfl
-      intro r hr
-      push_cast
-      ring
-    _ = ((Nat.choose (n + 1 - m) k : ℝ) *
-          (Nat.choose (n - k) (m - k) : ℝ)) /
-          (Nat.choose n m : ℝ) := by
-      congr 1
-      exact_mod_cast binaryRun_weighted_sum_pos n m k hm0 hm hk hkA hk0
+  simp_rw [div_mul_eq_mul_div, ← Finset.sum_div]
+  congr 1
+  rw [← h]
+  exact Finset.sum_congr rfl fun r _ => by ring
 
 private theorem coeff_zero_comp_binaryRunPolynomial
     (n m : ℕ) (hm0 : 0 < m) (hm : m ≤ n) :

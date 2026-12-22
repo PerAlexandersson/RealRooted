@@ -120,17 +120,11 @@ theorem coeff_coeff_subst_affine
   have ha : MvPowerSeries.HasSubst a := hasSubst_affine U V hU hV
   change (Polynomial.lcoeff R k)
     (MvPowerSeries.coeff (Finsupp.single () n) (MvPowerSeries.subst a F)) = _
-  rw [MvPowerSeries.coeff_subst ha]
-  have hmap := (Polynomial.lcoeff R k).toAddMonoidHom.map_finsum
-    (MvPowerSeries.coeff_subst_finite ha F (Finsupp.single () n))
-  simp only [LinearMap.toAddMonoidHom_coe] at hmap
-  rw [hmap]
-  change (∑ᶠ e, (Polynomial.lcoeff R k)
-    (MvPowerSeries.coeff e F • coeff n (e.prod fun s d => (a s) ^ d))) = _
-  simp_rw [lcoeff_smul_coeff_prod_pow U V a (by simp [a]) (by simp [a])]
-  rw [finsum_fin_two_ite]
-  apply finsum_congr
-  intro m
-  simp
+  rw [MvPowerSeries.coeff_subst ha,
+    map_finsum _ (MvPowerSeries.coeff_subst_finite ha F (Finsupp.single () n))]
+  change ∑ᶠ e, (Polynomial.lcoeff R k)
+    (MvPowerSeries.coeff e F • coeff n (e.prod fun s d => (a s) ^ d)) = _
+  simp_rw [lcoeff_smul_coeff_prod_pow U V a (by simp [a]) (by simp [a]), finsum_fin_two_ite]
+  exact finsum_congr fun m => by simp
 
 end PowerSeries

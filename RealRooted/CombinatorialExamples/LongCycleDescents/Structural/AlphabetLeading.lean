@@ -69,30 +69,22 @@ theorem coeff_lossKernel_zero (k i : ℕ) :
   rw [coeff_lossKernel]
   by_cases hi : i = 0
   · simp [hi]
-  · have hip : 0 < i := Nat.pos_of_ne_zero hi
-    rw [sum_eq_single (i - 1)]
-    · rw [Nat.sub_add_cancel (by lia : 1 ≤ i)]
-      simp only [dvd_refl, and_true]
-      by_cases hk : k ≤ i
-      · rw [ite_eq_left hk, ite_eq_left ⟨hk, hi⟩, sum_eq_single 1]
-        · simp
-        · intro d hd hd1
-          apply ite_eq_right
-          exact fun he => hd1 (zero_loss hip le_rfl (Nat.dvd_of_mem_divisors hd) he).2
-        · simp [hi]
-      · simp [hk]
-    · intro j hj hji
-      by_cases hk : k ≤ j + 1 ∧ j + 1 ∣ i
-      · rw [ite_eq_left hk]
-        apply sum_eq_zero
-        intro d hd
-        apply ite_eq_right
-        intro he
-        have hz := (zero_loss (Nat.succ_pos j) (by simpa using mem_range.mp hj)
-          (Nat.dvd_of_mem_divisors hd) he).1
-        lia
-      · simp [hk]
-    · exact fun hn => (hn (mem_range.mpr (by lia))).elim
+  rw [sum_eq_single (i - 1)]
+  · rw [Nat.sub_add_cancel (by lia : 1 ≤ i)]
+    simp only [dvd_refl, and_true]
+    by_cases hk : k ≤ i
+    · rw [ite_eq_left hk, ite_eq_left ⟨hk, hi⟩, sum_eq_single 1]
+      · simp
+      · exact fun d hd hd1 => ite_eq_right_iff.2 fun he => (hd1 (zero_loss
+          (Nat.pos_of_ne_zero hi) le_rfl (Nat.dvd_of_mem_divisors hd) he).2).elim
+      · simp [hi]
+    · simp [hk]
+  · intro j hj hji
+    refine ite_eq_right_iff.2 fun hk => sum_eq_zero fun d hd => ite_eq_right_iff.2 fun he => ?_
+    have hz := (zero_loss (Nat.succ_pos j) (by simpa using mem_range.mp hj)
+      (Nat.dvd_of_mem_divisors hd) he).1
+    lia
+  · exact fun hn => (hn (mem_range.mpr (by lia))).elim
 
 private theorem coeff_lossKernel_small_eq_zero {i k h : ℕ} (hi : 5 ≤ i)
     (hk : 3 ≤ k) (hh : h = 1 ∨ h = 2) : (lossKernel k i).coeff h = 0 := by
@@ -284,17 +276,10 @@ theorem coeff_lossRow_zero_le {k : ℕ} (hk : 3 ≤ k) {n : ℕ} (hn : 0 < n) :
     · have he := coeff_lossRow_zero_equation (by lia : 0 < k) hkn
       have hb : (∑ i ∈ range (n - k + 1), (lossRow k i).coeff 0) ≤
           1 + (n - k : ℕ) * (1 / (k : ℚ)) := by
-        rw [sum_range_succ']
-        have hz : (lossRow k 0).coeff 0 = 1 := by
-          rw [lossRow_zero]
-          simp only [coeff_one]
-          norm_num
-        rw [hz]
-        have ht : (∑ i ∈ range (n - k), (lossRow k (i + 1)).coeff 0) ≤
-            ∑ _i ∈ range (n - k), 1 / (k : ℚ) := by
-          exact sum_le_sum fun i hi => ih (i + 1) (by have := mem_range.mp hi; lia)
-            (Nat.succ_pos _)
-        simpa only [sum_const, card_range, nsmul_eq_mul, add_comm] using add_le_add_left ht 1
+        rw [sum_range_succ', show (lossRow k 0).coeff 0 = 1 by simp]
+        simpa only [sum_const, card_range, nsmul_eq_mul, add_comm] using
+          add_le_add_left (sum_le_sum (s := range (n - k)) (g := fun _ => 1 / (k : ℚ))
+            fun i hi => ih (i + 1) (by have := mem_range.mp hi; lia) (Nat.succ_pos _)) 1
       have hkq : (0 : ℚ) < k := by exact_mod_cast (show 0 < k by lia)
       have hnq : (0 : ℚ) < n := by exact_mod_cast hn
       rw [← he, Nat.cast_sub hkn] at hb

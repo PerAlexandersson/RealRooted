@@ -39,9 +39,8 @@ theorem coeff_coeff_subst_binomialSeries_neg
       (binomialSeries (Polynomial ℝ) (-Polynomial.C κ)))).coeff k =
       Ring.multichoose κ k * coeff n
         (B ^ k * subst (Q - 1) (binomialSeries ℝ (-κ - (k : ℝ)))) := by
-  have hU : constantCoeff (Q - 1) = 0 := by simp [hQ]
-  have hV : constantCoeff (-B) = 0 := by simp [hB]
-  have h := coeff_coeff_subst_affine_binomialSeries (Q - 1) (-B) hU hV (-κ) n k
+  have h := coeff_coeff_subst_affine_binomialSeries (Q - 1) (-B) (by simp [hQ]) (by simp [hB])
+    (-κ) n k
   have harg : map Polynomial.C (Q - 1) + C Polynomial.X * map Polynomial.C (-B) =
       map Polynomial.C Q - C Polynomial.X * map Polynomial.C B - 1 := by
     simp only [map_sub, map_one, map_neg]
@@ -50,17 +49,8 @@ theorem coeff_coeff_subst_binomialSeries_neg
       binomialSeries (Polynomial ℝ) (-κ) := by
     simpa only [Polynomial.algebraMap_eq, map_neg] using
       binomialSeries_algebraMap (A := Polynomial ℝ) (-κ)
-  rw [hbin, ← harg, h]
   have hpow : (-B) ^ k = C ((-1 : ℝ) ^ k) * B ^ k := by rw [neg_pow, map_pow, map_neg, map_one]
-  calc
-    _ = ((-1 : ℝ) ^ k * Ring.choose (-κ) k) *
-        coeff n (B ^ k * subst (Q - 1) (binomialSeries ℝ (-κ - (k : ℝ)))) := by
-      rw [hpow, show C ((-1 : ℝ) ^ k) * B ^ k *
-          subst (Q - 1) (binomialSeries ℝ (-κ - (k : ℝ))) =
-          C ((-1 : ℝ) ^ k) *
-            (B ^ k * subst (Q - 1) (binomialSeries ℝ (-κ - (k : ℝ)))) by ring,
-        coeff_C_mul]
-      ring
-    _ = _ := by rw [Ring.neg_one_pow_mul_choose_neg]
+  rw [hbin, ← harg, h, hpow, mul_assoc, coeff_C_mul, ← Ring.neg_one_pow_mul_choose_neg]
+  ring
 
 end PowerSeries

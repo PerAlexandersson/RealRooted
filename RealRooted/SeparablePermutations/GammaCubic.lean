@@ -306,7 +306,7 @@ namespace RealRooted.SeparablePermutations
 open Polynomial Finset
 
 /-- The coefficients of `Γ_{N+2}` in the Lagrange-inversion form. -/
-private lemma coeff_gammaPolynomial_add_two_eq (N k : ℕ) :
+private theorem coeff_gammaPolynomial_add_two_eq (N k : ℕ) :
     (gammaPolynomial (N + 2)).coeff k =
       if 2 * k ≤ N + 1 then
         ((N + 1 - k).choose k : ℝ) / (N + 1 - k : ℕ) *
@@ -316,21 +316,12 @@ private lemma coeff_gammaPolynomial_add_two_eq (N k : ℕ) :
   · rw [ite_eq_left h, ite_eq_left h]
     have hz := GammaCubic.factorial_mul_coeff_compressionSourcePolynomial N k
     rw [GammaCubic.coeff_Rk N k (by lia)] at hz
-    have hN : (N.factorial : ℝ) ≠ 0 := by positivity
     have hcF : PowerSeries.coeff (N - k) (GammaCubic.Fk k) =
         k.factorial * 2 ^ N * (compressionSourcePolynomial N).coeff k / N.factorial := by
-      rw [eq_div_iff hN, hz]
+      rw [eq_div_iff (by positivity), hz]
       ring
-    rw [hcF]
-    obtain ⟨a, ha⟩ : ∃ a, N - k = a := ⟨_, rfl⟩
-    obtain ⟨r, hr⟩ : ∃ r, N + 1 - 2 * k = r := ⟨_, rfl⟩
-    have e1 : N + 1 - k = a + 1 := by lia
-    have e2 : a + 1 - k = r := by lia
-    rw [ha, hr, e1, Nat.cast_choose ℝ (by lia : k ≤ a + 1), e2, Nat.factorial_succ]
-    have : (N.factorial : ℝ) ≠ 0 := by positivity
-    have : (k.factorial : ℝ) ≠ 0 := by positivity
-    have : (a.factorial : ℝ) ≠ 0 := by positivity
-    have : (r.factorial : ℝ) ≠ 0 := by positivity
+    rw [hcF, show N + 1 - k = N - k + 1 by lia, Nat.cast_choose ℝ (by lia : k ≤ N - k + 1),
+      show N - k + 1 - k = N + 1 - 2 * k by lia, Nat.factorial_succ]
     push_cast
     field_simp
   · rw [ite_eq_right h, ite_eq_right h]

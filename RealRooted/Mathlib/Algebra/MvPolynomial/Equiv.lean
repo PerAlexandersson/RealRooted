@@ -146,24 +146,12 @@ theorem coeff_coeff_sumAlgEquiv
   | add p q hp hq =>
       simp [hp, hq]
   | monomial d r =>
-      let d₁ : S₁ →₀ ℕ :=
-        Finsupp.comapDomain Sum.inl d Sum.inl_injective.injOn
-      let d₂ : S₂ →₀ ℕ :=
-        Finsupp.comapDomain Sum.inr d Sum.inr_injective.injOn
-      have hd : d₁.sumElim d₂ = d :=
-        Finsupp.comapDomain_sumElim_comapDomain d
-      rw [← hd, sumAlgEquiv_monomial]
-      have hsum : d₁.sumElim d₂ = a.sumElim b ↔ d₁ = a ∧ d₂ = b := by
-        constructor
-        · exact fun h => ⟨Finsupp.ext fun i => DFunLike.congr_fun h (Sum.inl i),
-            Finsupp.ext fun i => DFunLike.congr_fun h (Sum.inr i)⟩
-        · rintro ⟨rfl, rfl⟩
-          rfl
-      by_cases hda : d₁ = a
-      · have hright : a.sumElim d₂ = a.sumElim b ↔ d₂ = b :=
-          ⟨fun h => Finsupp.ext fun i => DFunLike.congr_fun h (Sum.inr i),
-            congrArg (Finsupp.sumElim a)⟩
-        simp [MvPolynomial.coeff_monomial, hda, hright]
-      · simp [MvPolynomial.coeff_monomial, hsum, hda]
+      obtain ⟨d₁, d₂, rfl⟩ : ∃ (d₁ : S₁ →₀ ℕ) (d₂ : S₂ →₀ ℕ), d = d₁.sumElim d₂ :=
+        ⟨_, _, (Finsupp.comapDomain_sumElim_comapDomain d).symm⟩
+      have hi : d₁.sumElim d₂ = a.sumElim b ↔ d₁ = a ∧ d₂ = b := by
+        simp [Finsupp.ext_iff, Sum.forall]
+      rw [sumAlgEquiv_monomial]
+      simp only [MvPolynomial.coeff_monomial, hi, ite_and]
+      split_ifs <;> simp [MvPolynomial.coeff_monomial, *]
 
 end MvPolynomial

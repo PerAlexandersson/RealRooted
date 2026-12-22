@@ -439,27 +439,12 @@ theorem coeff_eq_eval_appellDiagonalPolynomial
     (P n).coeff (n - j) = (appellDiagonalPolynomial Q j).eval (n : ℝ) := by
   rw [coeff_eq_sum_descFactorial_of_isAppellExpansion hPQ hj,
     eval_appellDiagonalPolynomial]
-  by_cases hn : n ≤ 2 * j
-  · have hsubset : Icc j n ⊆ Icc j (2 * j) := Icc_subset_Icc_right hn
-    rw [← Finset.sum_subset hsubset]
-    intro k hkbig hksmall
-    have hnk : n < k := by
-      have hk := Finset.mem_Icc.mp hkbig
-      exact lt_of_not_ge fun hkn => hksmall (Finset.mem_Icc.mpr ⟨hk.1, hkn⟩)
-    rw [Nat.descFactorial_eq_zero_iff_lt.mpr hnk, Nat.cast_zero, zero_mul]
-  · have htwo : 2 * j ≤ n := by lia
-    have hsubset : Icc j (2 * j) ⊆ Icc j n := Icc_subset_Icc_right htwo
-    rw [Finset.sum_subset hsubset]
-    intro k hkbig hksmall
-    have hkj : 2 * j < k := by
-      have hk := Finset.mem_Icc.mp hkbig
-      exact lt_of_not_ge fun hkle =>
-        hksmall (Finset.mem_Icc.mpr ⟨hk.1, hkle⟩)
-    have hdeg : (Q k).natDegree < k - j := by
-      calc
-        (Q k).natDegree ≤ k / 2 := hQ k
-        _ < k - j := by lia
-    rw [coeff_eq_zero_of_natDegree_lt hdeg, mul_zero]
+  refine (Finset.sum_subset (Icc_subset_Icc_right (le_max_left n (2 * j))) fun k hk hk' => ?_).trans
+    (Finset.sum_subset (Icc_subset_Icc_right (le_max_right n (2 * j))) fun k hk hk' => ?_).symm
+  · simp only [Finset.mem_Icc] at hk hk'
+    rw [Nat.descFactorial_eq_zero_iff_lt.2 (by lia), Nat.cast_zero, zero_mul]
+  · simp only [Finset.mem_Icc] at hk hk'
+    rw [coeff_eq_zero_of_natDegree_lt ((hQ k).trans_lt (by lia)), mul_zero]
 
 /-- The coefficient diagonals of an Appell expansion are polynomials of degree
 at most `2j`, divisible by the `j`-th falling factorial. -/

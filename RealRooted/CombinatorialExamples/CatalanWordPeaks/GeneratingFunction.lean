@@ -345,7 +345,7 @@ open PowerSeries Finset
 /-- The length generating series of the explicitly defined strict-peak rows. -/
 def series : PowerSeries (Polynomial ℝ) := mk polynomial
 
-private lemma coeff_diagonal_series {V : PowerSeries (Polynomial ℝ)}
+private theorem coeff_diagonal_series {V : PowerSeries (Polynomial ℝ)}
     (h0 : constantCoeff V = 0)
     (hc : ∀ m k : ℕ, (coeff (m + 1) V).coeff k =
       if k ≤ m then
@@ -354,24 +354,18 @@ private lemma coeff_diagonal_series {V : PowerSeries (Polynomial ℝ)}
     {n : ℕ} (hn : n ≠ 0) (k : ℕ) :
     (coeff n (diagonal V)).coeff k =
       if k ≤ rowDegree n then (shiftedCoefficient n k : ℝ) else 0 := by
+  have hr0 : rowDegree n = (n - 1) / 2 := rfl
   rw [coeff_diagonal]
-  by_cases hk : k ≤ rowDegree n
-  · have hkn : k ≤ n := by unfold rowDegree at hk; lia
-    have hnk : n - k = (n - k - 1) + 1 := by unfold rowDegree at hk; lia
-    have hkm : k ≤ n - k - 1 := by unfold rowDegree at hk; lia
-    rw [ite_eq_left hkn, ite_eq_left hk, hnk, hc, ite_eq_left hkm,
-      shiftedCoefficient_eq]
-    simp only [Rat.cast_div, Rat.cast_mul, Rat.cast_natCast]
-    rw [hnk.symm, show 2 * (n - k) - k = 2 * n - 3 * k by lia,
-      show n - k - 1 - k = n - 2 * k - 1 by lia]
-  · rw [ite_eq_right hk]
-    by_cases hkn : k ≤ n
-    · rw [ite_eq_left hkn]
-      rcases he : n - k with _ | m
-      · rw [coeff_zero_eq_constantCoeff_apply, h0, Polynomial.coeff_zero]
-      · have hkm : ¬ k ≤ m := by unfold rowDegree at hk; lia
-        rw [hc, ite_eq_right hkm]
-    · rw [ite_eq_right hkn]
+  by_cases hkn : k ≤ n
+  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hkn
+    rw [ite_eq_left hkn, Nat.add_sub_cancel_left]
+    rcases d with _ | m
+    · rw [coeff_zero_eq_constantCoeff_apply, h0, Polynomial.coeff_zero, ite_eq_right (by lia)]
+    · simp only [hc, shiftedCoefficient_eq, Rat.cast_div, Rat.cast_mul, Rat.cast_natCast,
+        Nat.add_sub_cancel_left, show 2 * (k + (m + 1)) - 3 * k = 2 * (m + 1) - k by lia,
+        show k + (m + 1) - 2 * k - 1 = m - k by lia,
+        show k ≤ rowDegree (k + (m + 1)) ↔ k ≤ m by lia]
+  · rw [ite_eq_right hkn, ite_eq_right (by lia)]
 
 private theorem diagonal_series_eq {V : PowerSeries (Polynomial ℝ)}
     (h0 : constantCoeff V = 0)

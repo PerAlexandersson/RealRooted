@@ -69,31 +69,24 @@ private theorem coeff_pred_X_mul_pow_mul_derivative [IsDomain A] [CharZero A] (�
       ((j : A) + 1) * coeff (j + 1) (φ ^ (j + 1)) by rw [mul_comm (d⁄dX φ), e3, mul_comm])]
     ring
 
-private lemma coeff_derivative_subst_X_mul_mul_pow [IsDomain A] [CharZero A]
+private theorem coeff_derivative_subst_X_mul_mul_pow [IsDomain A] [CharZero A]
     (ρ φ F : A⟦X⟧) (h : ρ * φ = 1) (m : ℕ) :
     coeff m (d⁄dX (subst (X * ρ) F) * φ ^ (m + 1)) = (m + 1 : A) * coeff (m + 1) F := by
   have hψ := hasSubst_X_mul ρ
   rw [derivative_subst hψ]
   set D := d⁄dX F with hD
   rw [eq_X_pow_mul_shift_add_trunc (m + 1) D, subst_add hψ, subst_mul hψ, subst_pow hψ,
-    subst_X hψ, subst_coe hψ, Polynomial.aeval_eq_sum_range' (natDegree_trunc_lt D m)]
-  rw [add_mul, add_mul, map_add]
-  have h2 : coeff m ((X * ρ) ^ (m + 1) * subst (X * ρ) (mk fun i ↦ coeff (i + (m + 1)) D) *
-      d⁄dX (X * ρ) * φ ^ (m + 1)) = 0 := by
-    rw [show (X * ρ) ^ (m + 1) * subst (X * ρ) (mk fun i ↦ coeff (i + (m + 1)) D) *
-      d⁄dX (X * ρ) * φ ^ (m + 1) = X ^ (m + 1) * (ρ ^ (m + 1) *
-        subst (X * ρ) (mk fun i ↦ coeff (i + (m + 1)) D) * d⁄dX (X * ρ) * φ ^ (m + 1)) by ring,
-      coeff_X_pow_mul', ite_eq_right (by lia)]
+    subst_X hψ, subst_coe hψ, Polynomial.aeval_eq_sum_range' (natDegree_trunc_lt D m),
+    add_mul, add_mul, map_add]
+  generalize subst (X * ρ) (mk fun i ↦ coeff (i + (m + 1)) D) = T
+  have h2 : coeff m ((X * ρ) ^ (m + 1) * T * d⁄dX (X * ρ) * φ ^ (m + 1)) = 0 :=
+    (X_pow_dvd_iff (n := m + 1)).1 ⟨ρ ^ (m + 1) * T * d⁄dX (X * ρ) * φ ^ (m + 1), by ring⟩ m
+      (by lia)
   rw [h2, zero_add, Finset.sum_mul, Finset.sum_mul, map_sum]
-  have h3 : ∀ i ∈ Finset.range (m + 1), coeff m ((trunc (m + 1) D).coeff i • (X * ρ) ^ i *
-      d⁄dX (X * ρ) * φ ^ (m + 1)) =
-      (trunc (m + 1) D).coeff i * (if i = m then 1 else 0) := by
-    intro i hi
-    rw [Finset.mem_range] at hi
-    have := coeff_pred_X_mul_pow_mul_derivative ρ φ h i (m + 1) hi
+  rw [Finset.sum_congr rfl fun i hi => by
+    have := coeff_pred_X_mul_pow_mul_derivative ρ φ h i (m + 1) (Finset.mem_range.1 hi)
     simp only [add_tsub_cancel_right] at this
-    rw [smul_mul_assoc, smul_mul_assoc, coeff_smul, this, smul_eq_mul]
-  rw [Finset.sum_congr rfl h3]
+    rw [smul_mul_assoc, smul_mul_assoc, coeff_smul, this, smul_eq_mul]]
   simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_range,
     lt_add_iff_pos_right, Nat.lt_add_one, ite_true]
   rw [coeff_trunc, ite_eq_left (by lia), hD, coeff_derivative]

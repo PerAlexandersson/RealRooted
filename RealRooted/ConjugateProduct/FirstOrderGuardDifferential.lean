@@ -100,24 +100,16 @@ theorem coeff_firstOrderMinor_one_eq_two_mul_derivative
       2 * r * D.derivative.eval r := by
   let m := k * (k - 1) / 2
   have hs : (∑ i : Fin k, (i.val : K)) = (m : K) := by
-    rw [← Nat.cast_sum]
-    exact congrArg (fun n : ℕ => (n : K))
-      ((Fin.sum_univ_eq_sum_range (fun i : ℕ => i) k).trans (Finset.sum_range_id k))
+    rw [← Nat.cast_sum, Fin.sum_univ_eq_sum_range (fun i : ℕ => i) k, Finset.sum_range_id k]
+  have hp : r * (X ^ m : K[X]).derivative.eval r = (m : K) * r ^ m := by
+    rcases m with _ | n
+    · simp
+    · simp only [derivative_X_pow, eval_mul, eval_C, eval_pow, eval_X, Nat.cast_add,
+        Nat.cast_one, add_tsub_cancel_right]
+      ring
   rw [firstOrderMinor, coeff_C_mul, coeff_det_X_add_C_one,
     trace_adjugate_firstOrderSchurVariation, hs, hD, derivative_mul]
   simp only [eval_add, eval_mul, eval_pow, eval_X]
-  change (r ^ m)⁻¹ *
-    (2 * r * ((X ^ m).derivative.eval r * D.eval r + r ^ m * D.derivative.eval r) -
-      2 * (m : K) * (r ^ m * D.eval r)) = _
-  have hp : r * (X ^ m : K[X]).derivative.eval r = (m : K) * r ^ m := by
-    cases m with
-    | zero => simp only [pow_zero, derivative_one, eval_zero, mul_zero, Nat.cast_zero,
-        zero_mul]
-    | succ n =>
-      rw [derivative_X_pow_succ]
-      simp only [eval_mul, eval_C, eval_pow, eval_X, Nat.cast_add, Nat.cast_one]
-      rw [pow_succ]
-      ring
   field_simp
   linear_combination 2 * D.eval r * hp
 
