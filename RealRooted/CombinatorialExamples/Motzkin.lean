@@ -152,17 +152,10 @@ theorem coeff_motzkin (n k : ℕ) :
     (motzkin n).coeff k = ((n + 1).choose (2 * k) : ℝ) * (catalan k : ℝ) := by
   change (motzkin n).coeff k = motzkinCoefficient (n + 1) k
   induction n using Nat.twoStepInduction generalizing k with
-  | zero =>
-      cases k with
-      | zero => simp [motzkinCoefficient]
-      | succ k => simp [motzkinCoefficient, coeff_one,
-          Nat.choose_eq_zero_of_lt (by lia : 1 < 2 * (k + 1))]
-  | one =>
-      rcases k with _ | _ | k
-      · simp [motzkinCoefficient]
-      · norm_num [motzkinCoefficient, coeff_one]
-      · simp [motzkinCoefficient, coeff_one, coeff_X,
-          Nat.choose_eq_zero_of_lt (by lia : 2 < 2 * (k + 2))]
+  | zero => rcases k with _ | k <;>
+      simp (disch := lia) [motzkinCoefficient, coeff_one, Nat.choose_eq_zero_of_lt]
+  | one => rcases k with _ | _ | k <;>
+      simp (disch := lia) [motzkinCoefficient, coeff_one, coeff_X, Nat.choose_eq_zero_of_lt]
   | more n ih0 ih1 =>
       cases k with
       | zero =>

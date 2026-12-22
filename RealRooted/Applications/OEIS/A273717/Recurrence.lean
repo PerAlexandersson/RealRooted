@@ -62,24 +62,18 @@ theorem coeff_generatingFunction_recurrence (n : ℕ) :
     rw [← powerSeriesEulerDerivation_apply]
     change differentialU * (PowerSeries.X * PowerSeries.derivative _) + _ + _ = _
     linear_combination generatingFunction_differential
-  have h := congrArg (PowerSeries.coeff (n + 2)) hode
   have hR : PowerSeries.coeff (n + 2) (3 : PowerSeries ℝ[X]) = 0 := by
-    rw [← map_ofNat (PowerSeries.C (R := ℝ[X])) 3, PowerSeries.coeff_C,
-      ite_eq_right (by lia : n + 2 ≠ 0)]
-  rw [hR] at h
+    rw [← map_ofNat (PowerSeries.C (R := ℝ[X])) 3, PowerSeries.coeff_C, ite_eq_right (by lia)]
+  have h := (congrArg (PowerSeries.coeff (n + 2)) hode).trans hR
   simp only [differentialU, differentialV, differentialW,
     add_mul, sub_mul, one_mul, mul_assoc, map_add, map_sub,
     PowerSeries.coeff_ofNat_mul, PowerSeries.coeff_C_mul,
     PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X_pow_mul',
     ite_eq_left (by lia : 2 ≤ n + 2), Nat.add_sub_cancel,
     coeff_powerSeriesEuler, PowerSeries.coeff_mapDerivation, derivative'_apply] at h
-  apply Polynomial.funext
-  intro z
-  have hz := congrArg (eval z) h
-  simp only [eval_add, eval_sub, eval_mul, eval_X, eval_pow, eval_ofNat,
-    eval_natCast, eval_zero, eval_C] at hz ⊢
-  push_cast at hz
-  linear_combination hz
+  simp only [map_add, map_mul, map_neg, map_sub, map_ofNat, map_natCast] at h ⊢
+  push_cast at h ⊢
+  linear_combination h
 
 /-- Two seeds and the native recurrence identify the Catalan generating-function rows. -/
 theorem eq_coeff_generatingFunction_of_recurrence (Q : ℕ → ℝ[X])

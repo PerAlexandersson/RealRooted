@@ -53,31 +53,15 @@ private theorem coeff_invertVariable_of_degree
           p.coeff (e.some.optionElim (d - e none))
       else 0 := by
   unfold invertVariable
-  let q := Polynomial.reflect d
-    (((MvPolynomial.optionEquivLeft ℂ υ) p).comp (-Polynomial.X))
-  rw [← MvPolynomial.optionEquivLeft_coeff_some_coeff_none ℂ υ e
-    ((MvPolynomial.optionEquivLeft ℂ υ).symm q)]
-  rw [AlgEquiv.apply_symm_apply]
-  dsimp only [q]
-  rw [Polynomial.coeff_reflect, Polynomial.coeff_comp_neg_X]
+  conv_lhs => rw [← MvPolynomial.optionEquivLeft_coeff_some_coeff_none ℂ υ e,
+    AlgEquiv.apply_symm_apply, Polynomial.coeff_reflect, Polynomial.coeff_comp_neg_X]
+  have hC (n : ℕ) : (-1 : MvPolynomial υ ℂ) ^ n = MvPolynomial.C ((-1 : ℂ) ^ n) := by simp
+  rw [hC, mul_comm, MvPolynomial.coeff_C_mul, MvPolynomial.optionEquivLeft_coeff_coeff]
   by_cases he : e none ≤ d
   · rw [ite_eq_left he, Polynomial.revAt_le he]
-    rw [show (-1 : MvPolynomial υ ℂ) ^ (d - e none) =
-      MvPolynomial.C ((-1 : ℂ) ^ (d - e none)) by simp]
-    rw [mul_comm, MvPolynomial.coeff_C_mul,
-      MvPolynomial.optionEquivLeft_coeff_coeff]
-  · rw [ite_eq_right he, Polynomial.revAt_eq_self_of_lt (Nat.lt_of_not_ge he)]
-    have hcoeff : p.coeff e = 0 := by
-      apply MvPolynomial.notMem_support_iff.mp
-      intro hes
-      have := MvPolynomial.degreeOf_le_iff.mp hdegree e hes
-      exact he this
-    rw [show (-1 : MvPolynomial υ ℂ) ^ e none =
-      MvPolynomial.C ((-1 : ℂ) ^ e none) by simp]
-    rw [mul_comm, MvPolynomial.coeff_C_mul,
-      MvPolynomial.optionEquivLeft_coeff_coeff]
-    have hcoeff' : p.coeff (e.some.optionElim (e none)) = 0 := by simpa using hcoeff
-    rw [hcoeff', mul_zero]
+  · rw [ite_eq_right he, Polynomial.revAt_eq_self_of_lt (not_le.mp he), mul_eq_zero_of_right]
+    simpa using MvPolynomial.notMem_support_iff.mp fun hes =>
+      he (MvPolynomial.degreeOf_le_iff.mp hdegree e hes)
 
 private theorem degreeOf_invertVariable_none_le
     {υ : Type*} {p : MvPolynomial (Option υ) ℂ} (d : ℕ)
@@ -230,23 +214,17 @@ private theorem coeff_invertVariables_of_nodup
   | nil => simp [invertVariables, inversionExponent, complementOnList]
   | cons i s ih =>
       rw [List.nodup_cons] at hs
-      rw [invertVariables]
-      have hnext := degreeOf_invertVariables_le d [i] p hdegree
-      rw [ih hs.2 (invertVariableAt (d i) i p) hnext m
-        (fun j hj => hm j (List.mem_cons_of_mem i hj))]
-      have hcomp_i : complementOnList d s m i = m i := by simp [complementOnList, hs.1]
-      rw [coeff_invertVariableAt_of_degree i (d i) (hdegree i)]
-      rw [hcomp_i, ite_eq_left (hm i (List.mem_cons_self))]
-      have hcomp :
-          (complementOnList d s m).update i (d i - m i) =
-            complementOnList d (i :: s) m := by
+      have hci : complementOnList d s m i = m i := by simp [complementOnList, hs.1]
+      have hcomp : (complementOnList d s m).update i (d i - m i) =
+          complementOnList d (i :: s) m := by
         ext j
-        by_cases hji : j = i
-        · subst j; simp [complementOnList, hs.1]
-        · simp [complementOnList, hji]
-      rw [hcomp]
-      simp only [inversionExponent, List.map_cons, List.sum_cons]
-      rw [pow_add]
+        by_cases hji : j = i <;> simp [complementOnList, hji, hs.1]
+      rw [invertVariables, ih hs.2 (invertVariableAt (d i) i p)
+        (degreeOf_invertVariables_le d [i] p hdegree) m
+        (fun j hj => hm j (List.mem_cons_of_mem i hj)),
+        coeff_invertVariableAt_of_degree i (d i) (hdegree i), hci,
+        ite_eq_left (hm i List.mem_cons_self), hcomp]
+      simp only [inversionExponent, List.map_cons, List.sum_cons, pow_add]
       ring
 
 /-- The right-block variables `inr j` of `τ ⊕ σ`, listed in the order of `Fintype.equivFin σ`. -/
@@ -355,25 +333,17 @@ theorem coeff_invertRightVariables (β : σ →₀ ℕ)
               (β - (Finsupp.sumFinsuppEquivProdFinsupp e).2))
       else 0 := by
   classical
-  let d := rightInversionBounds β p
-  let s := rightVariableList τ σ
-  have hd : ∀ x, p.degreeOf x ≤ d x := by
-    rintro (i | i)
-    · exact le_rfl
-    · exact hdegree i
-  by_cases hle : (Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β
-  · rw [ite_eq_left hle]
-    unfold invertRightVariables
-    rw [coeff_invertVariables_of_nodup d s (rightVariableList_nodup τ σ) p hd e]
-    · rw [inversionExponent_rightVariableList,
-        complementOnList_rightVariableList]
-      congr 2
-    · intro x hx
-      obtain ⟨i, rfl⟩ := mem_rightVariableList_eq_inr x hx
-      exact hle i
-  · rw [ite_eq_right hle]
-    apply coeff_eq_zero_of_right_degree (hle := hle)
-    exact fun i => degreeOf_invertVariables_le d s p hd (Sum.inr i)
+  have hd : ∀ x, p.degreeOf x ≤ rightInversionBounds β p x
+    | .inl _ => le_rfl
+    | .inr i => hdegree i
+  split_ifs with hle
+  · unfold invertRightVariables
+    rw [coeff_invertVariables_of_nodup _ _ (rightVariableList_nodup τ σ) p hd e
+      fun x hx => (mem_rightVariableList_eq_inr x hx).elim fun i h => h ▸ hle i,
+      inversionExponent_rightVariableList, complementOnList_rightVariableList]
+    rfl
+  · exact coeff_eq_zero_of_right_degree
+      (fun i => degreeOf_invertVariables_le _ _ p hd (Sum.inr i)) hle
 
 /-- The signed reciprocal in a finite right-coordinate degree box. -/
 def signedRightBoxReciprocal (β : σ →₀ ℕ)

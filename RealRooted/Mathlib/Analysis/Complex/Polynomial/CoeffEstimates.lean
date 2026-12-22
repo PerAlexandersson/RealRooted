@@ -101,21 +101,15 @@ theorem coeff_eq_rootOfUnity_avg {τ : Type*} [Fintype τ] [DecidableEq τ]
           Complex.exp (2 * Real.pi * Complex.I * (f i : ℕ) / N)) P *
           (∏ i, ((r : ℂ) * Complex.exp (2 * Real.pi * Complex.I * (f i : ℕ) / N)) ^
             (m i))⁻¹ := by
-  have hN0 : N ≠ 0 := by lia
-  have hω := Complex.isPrimitiveRoot_exp N hN0
-  have hr0 : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
-  simp_rw [exp_eq_pow]
-  set ω := Complex.exp (2 * Real.pi * Complex.I / N) with hωdef
-  simp_rw [MvPolynomial.eval_eq', Finset.sum_mul]
+  have hN0 : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by lia)
+  simp_rw [exp_eq_pow, MvPolynomial.eval_eq', Finset.sum_mul]
   rw [Finset.sum_comm]
-  simp_rw [mul_assoc, ← Finset.mul_sum]
+  simp_rw [mul_assoc (P.coeff _), ← Finset.mul_sum]
   rw [Finset.sum_congr rfl (fun α hα => by
-    rw [char_sum hω hr0 α m (fun i => lt_of_le_of_lt
-      ((MvPolynomial.monomial_le_degreeOf i hα).trans
-        (MvPolynomial.degreeOf_le_totalDegree _ _)) hN) hm])]
-  simp_rw [mul_ite, mul_zero]
-  rw [Finset.sum_ite_eq']
-  have hc : (N : ℂ) ^ Fintype.card τ ≠ 0 := pow_ne_zero _ (by exact_mod_cast hN0)
+    rw [char_sum (Complex.isPrimitiveRoot_exp N (by lia)) (mod_cast hr.ne') α m
+      (fun i => (MvPolynomial.monomial_le_degreeOf i hα).trans_lt
+        ((MvPolynomial.degreeOf_le_totalDegree _ _).trans_lt hN)) hm])]
+  simp_rw [mul_ite, mul_zero, Finset.sum_ite_eq']
   split_ifs with h
   · field_simp
   · simpa using h

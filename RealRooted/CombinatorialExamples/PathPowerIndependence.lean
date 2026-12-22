@@ -82,23 +82,14 @@ theorem coeff_indepPolyOn_pathPowerGraph_range (r N k : ℕ) :
   | _ N ih =>
   rcases N with _ | N
   · rw [range_zero, indepPolyOn_empty]
-    rcases k with _ | k
-    · simp
-    · have hr : r ≤ r * (k + 1) := Nat.le_mul_of_pos_right r (Nat.succ_pos k)
-      rw [Nat.sub_eq_zero_of_le (by lia), Nat.choose_zero_succ, Nat.cast_zero, coeff_one]
-      simp
+    rcases k with _ | k <;> simp [coeff_one, mul_add, Nat.sub_eq_zero_of_le]
   rw [indepPolyOn_pathPowerGraph_range_succ, coeff_add]
   rcases k with _ | k
   · simp [ih N (by lia)]
   rw [coeff_X_mul, ih N (by lia), ih (N - r) (by lia)]
   rcases k with _ | j
-  · simp only [zero_add, mul_one, Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one]
-    rw [show N + 1 + r - r = N + 1 by lia, show N + r - r = N by lia]
-    push_cast
-    ring
-  have hmul : r * (j + 1 + 1) = r * (j + 1) + r := by ring
-  have hr : r ≤ r * (j + 1) := Nat.le_mul_of_pos_right r (Nat.succ_pos j)
-  rw [hmul]
+  · simp
+  rw [show r * (j + 1 + 1) = r * (j + 1) + r by ring]
   by_cases hN : r * (j + 1) ≤ N
   · rw [show N + 1 + r - (r * (j + 1) + r) = N - r * (j + 1) + 1 by lia,
       show N + r - (r * (j + 1) + r) = N - r * (j + 1) by lia,

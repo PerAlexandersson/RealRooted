@@ -414,33 +414,23 @@ private theorem coeff_continuousNarayanaGamma_pred {theta : ℝ}
     (htheta : -1 < theta) {n : ℕ} (hn : n ≠ 0) (k : ℕ) :
     (n : ℝ) * (continuousNarayanaGamma theta (n - 1)).coeff k =
       ((n : ℝ) - 2 * k) * (continuousNarayanaGamma theta n).coeff k := by
-  have hPk_ne : (ascPochhammer ℝ k).eval (theta + 1) ≠ 0 :=
-    (ascPochhammer_pos k (theta + 1) (by linarith)).ne'
-  by_cases hkpred : 2 * k ≤ n - 1
-  · rw [coeff_continuousNarayanaGamma_of_two_mul_le theta hkpred,
+  obtain ⟨p, rfl⟩ : ∃ p, n = p + 1 := ⟨n - 1, by lia⟩
+  rw [Nat.add_sub_cancel]
+  by_cases hk : 2 * k ≤ p
+  · obtain ⟨q, rfl⟩ : ∃ q, p = 2 * k + q := ⟨p - 2 * k, by lia⟩
+    have hPk_ne : (ascPochhammer ℝ k).eval (theta + 1) ≠ 0 :=
+      (ascPochhammer_pos k (theta + 1) (by linarith)).ne'
+    rw [coeff_continuousNarayanaGamma_of_two_mul_le theta hk,
       coeff_continuousNarayanaGamma_of_two_mul_le theta (by lia)]
-    unfold continuousNarayanaGammaCoeff
-    have hgap : n - 2 * k = (n - 1 - 2 * k) + 1 := by lia
-    rw [factorial_cast_pred hn, hgap,
-      factorial_succ_cast (n - 1 - 2 * k)]
+    simp only [continuousNarayanaGammaCoeff, Nat.factorial_succ,
+      show 2 * k + q - 2 * k = q by lia, show 2 * k + q + 1 - 2 * k = q + 1 by lia]
+    push_cast
     field_simp [hPk_ne, factorial_cast_ne_zero]
-    have hcast : ((n - 1 - 2 * k : ℕ) : ℝ) =
-        (n : ℝ) - 1 - 2 * k := by
-      rw [Nat.cast_sub (by lia), Nat.cast_sub (by lia)]
-      norm_num
-    rw [hcast]
     ring
-  · by_cases hk : 2 * k ≤ n
-    · have heq : 2 * k = n := by lia
-      rw [coeff_continuousNarayanaGamma_of_lt_two_mul theta (by lia),
-        coeff_continuousNarayanaGamma_of_two_mul_le theta hk]
-      have heqR := congrArg (fun m : ℕ ↦ (m : ℝ)) heq
-      push_cast at heqR ⊢
-      rw [heqR]
-      ring
-    · rw [coeff_continuousNarayanaGamma_of_lt_two_mul theta (by lia),
-        coeff_continuousNarayanaGamma_of_lt_two_mul theta (by lia)]
-      ring
+  · rw [coeff_continuousNarayanaGamma_of_lt_two_mul theta (by lia), mul_zero]
+    obtain h | h := (by lia : 2 * k = p + 1 ∨ p + 1 < 2 * k)
+    · rw [sub_eq_zero.2 (mod_cast h.symm), zero_mul]
+    · rw [coeff_continuousNarayanaGamma_of_lt_two_mul theta h, mul_zero]
 
 /-- The continuous Narayana gamma polynomials have a one-step derivative
 representation. -/

@@ -105,25 +105,14 @@ theorem coeff_coeff_of_quadratic {G : PowerSeries (Polynomial K)}
   rw [← Nat.cast_one, ← Nat.cast_add, Polynomial.coeff_natCast_mul,
     coeff_coeff_kernel_pow] at h
   by_cases hk : k ≤ m
-  · rw [ite_eq_left hk] at h
-    have he : (m + 1).choose (m - k) = (m + 1).choose (k + 1) := by
-      rw [← Nat.choose_symm (by lia : k + 1 ≤ m + 1)]
-      congr 1
-      lia
-    rw [he] at h
-    have hb : ((m : K) + 1) * (m.choose k : K) =
-        ((m + 1).choose (k + 1) : K) * ((k : K) + 1) := by
-      exact_mod_cast Nat.add_one_mul_choose_eq m k
-    have hm : (m : K) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero m
-    have hk' : (k : K) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
-    push_cast at h
-    field_simp
-    apply mul_left_cancel₀ hm
+  · rw [ite_eq_left hk, Nat.choose_symm_of_eq_add (show m + 1 = (m - k) + (k + 1) by lia)] at h
+    have hb := congrArg (Nat.cast (R := K)) (Nat.add_one_mul_choose_eq m k)
+    push_cast at h hb
+    rw [eq_div_iff (by exact_mod_cast k.succ_ne_zero)]
+    refine mul_left_cancel₀ (by exact_mod_cast m.succ_ne_zero : (m : K) + 1 ≠ 0) ?_
     linear_combination ((k : K) + 1) * h - ((m + 1).choose k : K) * hb
   · rw [ite_eq_right hk] at h
-    rw [Nat.choose_eq_zero_of_lt (by lia : m < k)]
-    simp only [Nat.cast_zero, zero_mul, zero_div]
-    exact (mul_eq_zero.mp h).resolve_left (by exact_mod_cast Nat.succ_ne_zero m)
+    simpa [Nat.choose_eq_zero_of_lt (by lia : m < k), Nat.cast_add_one_ne_zero] using h
 
 /-- The Narayana quadratic has exactly one formal-series solution. -/
 theorem existsUnique_quadratic : ∃! G : PowerSeries (Polynomial K),

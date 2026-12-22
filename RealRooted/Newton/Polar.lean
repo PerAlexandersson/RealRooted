@@ -95,29 +95,19 @@ theorem coeff_meanPolarStep_div_choose {n k : ℕ} (hn : 0 < n) (hk : k < n)
     (a : ℝ) (p : ℝ[X]) :
     (meanPolarStep n a p).coeff k / ((n - 1).choose k : ℝ) =
       p.coeff (k + 1) / (n.choose (k + 1) : ℝ) + a * (p.coeff k / (n.choose k : ℝ)) := by
-  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-  have hc : ((n - 1).choose k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr
-    (Nat.choose_pos (by lia)).ne'
-  have hc0 : (n.choose k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hk.le).ne'
-  have hc1 : (n.choose (k + 1) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr
-    (Nat.choose_pos hk).ne'
-  have h1 : (n.choose (k + 1) : ℝ) * (k + 1) = ((n - 1).choose k : ℝ) * n := by
-    have h := Nat.add_one_mul_choose_eq (n - 1) k
-    rw [Nat.sub_add_cancel hn] at h
-    simpa only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, mul_comm] using
-      congrArg (Nat.cast (R := ℝ)) h.symm
-  have h0 : ((n - 1).choose k : ℝ) * n = (n.choose k : ℝ) * ((n : ℝ) - k) := by
-    have h := Nat.choose_mul_succ_eq (n - 1) k
-    rw [Nat.sub_add_cancel hn] at h
-    have hnat : (n - 1).choose k * n = n.choose k * (n - k) := by lia
-    have hcast := congrArg (Nat.cast (R := ℝ)) hnat
-    push_cast [Nat.cast_sub hk.le] at hcast
-    exact hcast
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
+  have h1 := congrArg (Nat.cast (R := ℝ)) (Nat.add_one_mul_choose_eq m k)
+  have h0 := congrArg (Nat.cast (R := ℝ)) (Nat.choose_mul_succ_eq m k)
+  have hc : ((m.choose k : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by lia)).ne'
+  have hc0 : (((m + 1).choose k : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk.le).ne'
+  have hc1 : (((m + 1).choose (k + 1) : ℕ) : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.choose_pos hk).ne'
   simp only [meanPolarStep, coeff_C_mul, coeff_add, coeff_sub, coeff_derivative,
-    coeff_X_mul_derivative]
+    coeff_X_mul_derivative, Nat.add_sub_cancel]
   field_simp
-  linear_combination p.coeff (k + 1) * (n.choose k : ℝ) * h1 -
-    a * p.coeff k * (n.choose (k + 1) : ℝ) * h0
+  push_cast [Nat.cast_sub hk.le] at h0 h1 ⊢
+  linear_combination -(p.coeff (k + 1) * ((m + 1).choose k : ℝ)) * h1 -
+    a * p.coeff k * ((m + 1).choose (k + 1) : ℝ) * h0
 
 /-- Newton's inequality for binomially normalized coefficients at any degree bound. -/
 theorem normalized_coeff_mul_le_sq {n j : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n)

@@ -322,28 +322,20 @@ lemma coeff_invert {p : MvPolynomial (Fin n) ℝ} {j : Fin n} {D : ℕ}
       (-1) ^ (D - e j) * p.coeff (Finsupp.update e j (D - e j)) else 0 := by
   classical
   unfold invertAt
-  rw [coeff_sum]; simp only [coeff_monomial]
+  rw [coeff_sum]
+  simp only [coeff_monomial]
   have key : ∀ d ∈ p.support, (Finsupp.update d j (D - d j) = e ↔
-      (e j ≤ D ∧ Finsupp.update e j (D - e j) = d)) := by
-    intro d hd
-    constructor
-    · rintro rfl
-      refine ⟨by simp, update_update_reflect (hD d hd)⟩
-    · rintro ⟨he, rfl⟩
-      exact update_update_reflect he
+      (e j ≤ D ∧ Finsupp.update e j (D - e j) = d)) := fun d hd =>
+    ⟨fun h => h ▸ ⟨by simp, update_update_reflect (hD d hd)⟩,
+      fun ⟨he, h⟩ => h ▸ update_update_reflect he⟩
   by_cases he : e j ≤ D
-  · rw [ite_eq_left he]
-    rw [Finset.sum_congr rfl (fun d hd => by rw [if_congr (key d hd) rfl rfl])]
-    simp only [he, true_and]
-    rw [Finset.sum_ite_eq]
+  · rw [ite_eq_left he, Finset.sum_congr rfl fun d hd => by rw [if_congr (key d hd) rfl rfl]]
+    simp only [he, true_and, Finset.sum_ite_eq]
     split_ifs with hmem
     · simp
     · rw [notMem_support_iff.mp hmem, mul_zero]
   · rw [ite_eq_right he]
-    refine Finset.sum_eq_zero fun d hd => ?_
-    rw [ite_eq_right]
-    rw [key d hd]
-    exact fun h => he h.1
+    exact Finset.sum_eq_zero fun d hd => ite_eq_right fun h => he ((key d hd).1 h).1
 
 lemma mem_support_invert {p : MvPolynomial (Fin n) ℝ} {j : Fin n} {D : ℕ}
     (hD : ∀ d ∈ p.support, d j ≤ D) (e : Fin n →₀ ℕ) :

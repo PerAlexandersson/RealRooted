@@ -229,36 +229,28 @@ private theorem coeff_eq_zero_of_growth {g : ℂ → ℂ} (hg : Differentiable �
     {A : ℝ} {k : ℕ} (h : ∀ r : ℝ, 0 < r → posMean g r ≤ A * (1 + r) ^ k)
     {n : ℕ} (hn : k < n) :
     iteratedDeriv n g 0 / n.factorial = 0 := by
-  set a := iteratedDeriv n g 0 / n.factorial
+  obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by lia⟩
+  set a := iteratedDeriv (j + 1) g 0 / (j + 1).factorial
   by_contra ha
   have hε : 0 < ‖a‖ := norm_pos_iff.mpr ha
   set B := 4 * |A| * 2 ^ k + 2 * |(g 0).re|
   set ρ := max 1 ((B + 1) / ‖a‖)
   have hρ1 : 1 ≤ ρ := le_max_left _ _
-  have hρ0 : 0 < ρ := by linarith
-  have hc := coeff_bound' hg hρ0 (n := n) (by lia)
-  have hgr := h ρ hρ0
-  have h1 : (1 + ρ) ^ k ≤ 2 ^ k * ρ ^ (n - 1) := by
-    calc (1 + ρ) ^ k ≤ (2 * ρ) ^ k := by gcongr; linarith
-      _ = 2 ^ k * ρ ^ k := mul_pow _ _ _
-      _ ≤ 2 ^ k * ρ ^ (n - 1) := mul_le_mul_of_nonneg_left
-        (pow_le_pow_right₀ hρ1 (by lia)) (by positivity)
-  have hpn : ρ ^ n = ρ * ρ ^ (n - 1) := by rw [← pow_succ']; congr 1; lia
-  have hpos : 0 < ρ ^ (n - 1) := pow_pos hρ0 _
-  have h2 : ‖a‖ * ρ * ρ ^ (n - 1) ≤ B * ρ ^ (n - 1) := by
-    have hA : A * (1 + ρ) ^ k ≤ |A| * (2 ^ k * ρ ^ (n - 1)) := by
-      calc A * (1 + ρ) ^ k ≤ |A| * (1 + ρ) ^ k := by gcongr; exact le_abs_self A
-        _ ≤ _ := by gcongr
-    have hg0 : -(g 0).re ≤ |(g 0).re| * ρ ^ (n - 1) := by
-      have : 1 ≤ ρ ^ (n - 1) := one_le_pow₀ hρ1
-      nlinarith [neg_le_abs (g 0).re, abs_nonneg (g 0).re]
-    rw [hpn] at hc
-    simp only [B]
-    nlinarith
-  have h3 : ‖a‖ * ρ ≤ B := le_of_mul_le_mul_right h2 hpos
-  have h4 : (B + 1) / ‖a‖ ≤ ρ := le_max_right _ _
-  rw [div_le_iff₀ hε] at h4
-  nlinarith
+  have hρ0 : 0 < ρ := zero_lt_one.trans_le hρ1
+  have hc := coeff_bound' hg hρ0 (n := j + 1) (by lia)
+  have h1 : (1 + ρ) ^ k ≤ 2 ^ k * ρ ^ j :=
+    ((pow_le_pow_left₀ (by positivity) (by linarith : 1 + ρ ≤ 2 * ρ) k).trans_eq
+      (mul_pow _ _ _)).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hρ1 (by lia))
+        (by positivity))
+  have hA : A * (1 + ρ) ^ k ≤ |A| * (2 ^ k * ρ ^ j) :=
+    (mul_le_mul_of_nonneg_right (le_abs_self A) (by positivity)).trans (by gcongr)
+  have h3 : ‖a‖ * ρ ≤ B := by
+    refine le_of_mul_le_mul_right ?_ (pow_pos hρ0 j)
+    rw [pow_succ'] at hc
+    nlinarith [h ρ hρ0, neg_le_abs (g 0).re, mul_nonneg (abs_nonneg (g 0).re)
+      (sub_nonneg.2 (one_le_pow₀ (n := j) hρ1))]
+  have h4 : B + 1 ≤ ρ * ‖a‖ := (div_le_iff₀ hε).1 (le_max_right _ _)
+  linarith
 
 end Complex
 end
