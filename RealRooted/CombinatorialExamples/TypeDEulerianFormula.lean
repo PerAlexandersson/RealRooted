@@ -43,34 +43,15 @@ rank `m - 1` to `Q m` gives the transform in rank `m`. -/
 theorem binomialShiftSum_step (a : ℝ[X]) (Q : ℕ → ℝ[X]) (m j : ℕ) :
     Q m + a * ∑ i ∈ Finset.range j, binomialShiftSum a Q (m - 1) i =
       binomialShiftSum a Q m j := by
+  have key (j : ℕ) : binomialShiftSum a Q m (j + 1) =
+      binomialShiftSum a Q m j + a * binomialShiftSum a Q (m - 1) j := by
+    simp only [binomialShiftSum, C_eq_natCast, mul_assoc, Finset.mul_sum, Nat.sub_sub,
+      add_comm 1]
+    exact (Finset.sum_choose_succ_mul (fun i _ => a ^ i * Q (m - i)) j).trans
+      (congrArg _ (Finset.sum_congr rfl fun i _ => by ring))
   induction j with
   | zero => simp [binomialShiftSum]
-  | succ j ih =>
-    rw [Finset.sum_range_succ, mul_add, ← add_assoc, ih]
-    have hA : ∑ l ∈ Finset.range (j + 2), C (j.choose l : ℝ) * a ^ l * Q (m - l) =
-        binomialShiftSum a Q m j := by
-      rw [Finset.sum_range_succ, Nat.choose_succ_self]
-      simp [binomialShiftSum]
-    have hB : ∑ l ∈ Finset.range (j + 2), C (j.choose l : ℝ) * a ^ l * Q (m - l) =
-        ∑ l ∈ Finset.range (j + 1), C (j.choose (l + 1) : ℝ) * a ^ (l + 1) * Q (m - (l + 1)) +
-          Q m := by
-      rw [Finset.sum_range_succ']
-      simp
-    have hC : a * binomialShiftSum a Q (m - 1) j =
-        ∑ l ∈ Finset.range (j + 1), C (j.choose l : ℝ) * a ^ (l + 1) * Q (m - (l + 1)) := by
-      simp only [binomialShiftSum, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun l _ => ?_
-      rw [Nat.sub_sub, add_comm 1 l]
-      ring
-    have hD : binomialShiftSum a Q m (j + 1) =
-        ∑ l ∈ Finset.range (j + 1),
-          C ((j + 1).choose (l + 1) : ℝ) * a ^ (l + 1) * Q (m - (l + 1)) + Q m := by
-      simp only [binomialShiftSum]
-      rw [Finset.sum_range_succ']
-      simp
-    rw [hD, hC, ← hA, hB]
-    simp only [Nat.choose_succ_succ', Nat.cast_add, C_add, add_mul, Finset.sum_add_distrib]
-    ring
+  | succ j ih => rw [Finset.sum_range_succ, mul_add, ← add_assoc, ih, key]
 
 /-- The sequence `E` of the right halves: `D` with the exceptional value `E 1 = X`. -/
 def upperPolynomial (n : ℕ) : ℝ[X] :=

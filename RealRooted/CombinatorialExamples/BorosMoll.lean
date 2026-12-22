@@ -236,37 +236,28 @@ private lemma narayanaN_deriv_recip (n : ℕ) (ρ : ℝ) (hρ : ρ ≠ 0) (hr : 
   ring
 
 /-- `M_n(1/x) = x^{-n} d_n(n)^2 ∑_r η_{n,r} x^r N^{(r)}(x)/r!`. -/
-private lemma bmM_eval_inv_taylor (n : ℕ) (x : ℝ) (hx : x ≠ 0) :
+private theorem bmM_eval_inv_taylor (n : ℕ) (x : ℝ) (hx : x ≠ 0) :
     (bmM n).eval x⁻¹ = x⁻¹ ^ n * bmCoeff n n ^ 2 *
       ∑ r ∈ Finset.range (n + 1), eta n r * (x ^ r * (Dk n r).eval x / (r.factorial : ℝ)) := by
   have h1 : (bmM n).eval x⁻¹ = ∑ i ∈ Finset.range (n + 1), bmL n i * x⁻¹ ^ i := by
     simp [bmM, eval_finsetSum]
   rw [h1, ← Finset.sum_range_reflect]
-  simp only [show ∀ j, n + 1 - 1 - j = n - j from fun j => by lia]
+  simp only [Nat.add_sub_cancel]
   have h2 : ∀ j ∈ Finset.range (n + 1), bmL n (n - j) * x⁻¹ ^ (n - j) =
       x⁻¹ ^ n * bmCoeff n n ^ 2 * ∑ r ∈ Finset.range (n + 1),
         eta n r * ((j.choose r : ℝ) * narC n j * x ^ j) := by
     intro j hj
-    simp only [Finset.mem_range] at hj
-    rw [bmL_eq_eta n j (by lia)]
-    have hp : x⁻¹ ^ (n - j) = x⁻¹ ^ n * x ^ j := by
-      rw [show n = (n - j) + j from by lia, pow_add, inv_pow x j, show n - j + j - j = n - j by lia]
-      field_simp
-    rw [hp]
+    have hj := Finset.mem_range.mp hj
     have hsub : ∑ r ∈ Finset.range (j + 1), (j.choose r : ℝ) * eta n r =
-        ∑ r ∈ Finset.range (n + 1), (j.choose r : ℝ) * eta n r := by
-      apply Finset.sum_subset
-      · intro r hr; simp at hr ⊢; lia
-      · intro r _ hr; simp at hr; simp [Nat.choose_eq_zero_of_lt (show j < r by lia)]
-    rw [hsub, Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro r _
-    ring
+        ∑ r ∈ Finset.range (n + 1), (j.choose r : ℝ) * eta n r :=
+      Finset.sum_subset (Finset.range_mono (by lia)) fun r _ hr => by
+        simp [Nat.choose_eq_zero_of_lt (show j < r by simpa using hr)]
+    rw [bmL_eq_eta n j (by lia), pow_sub₀ _ (inv_ne_zero hx) (by lia), inv_pow x j,
+      inv_inv, hsub, Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun r _ => by ring
   rw [Finset.sum_congr rfl h2, ← Finset.mul_sum, Finset.sum_comm]
   congr 1
-  apply Finset.sum_congr rfl
-  intro r _
-  rw [← Finset.mul_sum, taylor_sum]
+  exact Finset.sum_congr rfl fun r _ => by rw [← Finset.mul_sum, taylor_sum]
 
 /-- **The reduction identity.** At a zero `x < 0` of `N_n`,
 `M_n(1/x) = x^{-n} d_n(n)^2 · x N'(x) ∑_{k<n} b_k A_{n,k}(x/(x-1))`. -/

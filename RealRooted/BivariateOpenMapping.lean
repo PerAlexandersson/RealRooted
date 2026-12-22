@@ -38,25 +38,13 @@ theorem bivariateQuotient_not_eventually_constant
     ¬∀ᶠ t in 𝓝 z,
       (a + b * t) / (c + d * t) = (a + b * z) / (c + d * z) := by
   intro hconst
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hconst
-  let t : ℂ := z + (ε / 2 : ℝ)
-  have htball : t ∈ ball z ε := by
-    rw [mem_ball]
-    simp [t, Real.norm_eq_abs, abs_of_pos hε]
-    linarith
-  have heq := hball htball
-  have htne : z ≠ t := by
-    intro heq'
-    have hre := congrArg Complex.re heq'
-    simp [t] at hre
-    linarith
-  change (a + b * t) / (c + d * t) =
-    (a + b * z) / (c + d * z) at heq
-  have hdent : c + d * t ≠ 0 :=
-    add_mul_ne_zero_of_im_div_pos c d t hcd (by
-      simpa only [t, Complex.add_im, Complex.ofReal_im, add_zero] using le_of_lt hz)
+  have hpos : ∀ᶠ t in 𝓝 z, 0 < t.im :=
+    (Complex.continuous_im.tendsto z).eventually (lt_mem_nhds hz)
+  obtain ⟨t, ⟨heq, ht⟩, htne⟩ :=
+    ((eventually_nhdsWithin_of_eventually_nhds (hconst.and hpos)).and
+      (eventually_mem_nhdsWithin (a := z) (s := {z}ᶜ))).exists
   exact bivariateQuotient_ne_of_ne a b c d z t hcross
-    (add_mul_ne_zero_of_im_div_pos c d z hcd (le_of_lt hz))
-    hdent htne heq.symm
+    (add_mul_ne_zero_of_im_div_pos c d z hcd hz.le)
+    (add_mul_ne_zero_of_im_div_pos c d t hcd ht.le) (Ne.symm htne) heq.symm
 
 end RealRooted

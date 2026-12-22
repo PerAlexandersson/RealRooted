@@ -80,31 +80,22 @@ theorem binomial_subst_mul [HasUniqueDiv A] (r : ℝ) (g h : PowerSeries A)
     (hg : PowerSeries.constantCoeff g = 0) (hh : PowerSeries.constantCoeff h = 0) :
     (PowerSeries.binomialSeries ℝ r).subst g * (PowerSeries.binomialSeries ℝ r).subst h =
       (PowerSeries.binomialSeries ℝ r).subst (g + h + g * h) := by
-  let U := (1 + g) * (1 + h)
-  let V := PowerSeries.C (algebraMap ℝ A r) * PowerSeries.derivative U
+  let U := 1 + (g + h + g * h)
+  let V := PowerSeries.C (algebraMap ℝ A r) * PowerSeries.derivative (g + h + g * h)
   let F := (PowerSeries.binomialSeries ℝ r).subst g * (PowerSeries.binomialSeries ℝ r).subst h
   let G := (PowerSeries.binomialSeries ℝ r).subst (g + h + g * h)
   have hk : PowerSeries.constantCoeff (g + h + g * h) = 0 := by simp [hg, hh]
-  have hU : IsUnit U := PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [U, hg, hh])
-  have hG : IsUnit G := PowerSeries.isUnit_iff_constantCoeff.mpr (by
-    rw [show PowerSeries.constantCoeff G = 1 from constantCoeff_binomial_subst r _ hk]
-    exact isUnit_one)
+  have hU : IsUnit U := PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [U, hk])
+  have hG : IsUnit G := PowerSeries.isUnit_iff_constantCoeff.mpr
+    (by simp [G, constantCoeff_binomial_subst r _ hk])
   have hFdiff : U * PowerSeries.derivative F = V * F := by
-    have h₁ := binomial_subst_euler r g hg
-    have h₂ := binomial_subst_euler r h hh
-    dsimp [U, V, F]
-    simp only [PowerSeries.derivative.leibniz, map_add, PowerSeries.derivative_one,
-      zero_add, smul_eq_mul]
-    linear_combination ((1 + h) * (PowerSeries.binomialSeries ℝ r).subst h) * h₁ +
-      ((1 + g) * (PowerSeries.binomialSeries ℝ r).subst g) * h₂
-  have hGdiff : U * PowerSeries.derivative G = V * G := by
-    have hkdiff := binomial_subst_euler r (g + h + g * h) hk
-    have hbase : U = 1 + (g + h + g * h) := by dsimp [U]; ring
-    dsimp [V, G]
-    rw [hbase, map_add, PowerSeries.derivative_one, zero_add]
-    linear_combination hkdiff
-  apply eq_of_mul_derivative_eq hU hG hFdiff hGdiff
-  simp only [F, G, map_mul, constantCoeff_binomial_subst r g hg,
-    constantCoeff_binomial_subst r h hh, constantCoeff_binomial_subst r _ hk, one_mul]
+    simp only [U, V, F, PowerSeries.derivative.leibniz, map_add, smul_eq_mul]
+    linear_combination ((1 + h) * (PowerSeries.binomialSeries ℝ r).subst h) *
+        binomial_subst_euler r g hg +
+      ((1 + g) * (PowerSeries.binomialSeries ℝ r).subst g) * binomial_subst_euler r h hh
+  refine eq_of_mul_derivative_eq hU hG hFdiff ?_ ?_
+  · simpa only [U, V, G, mul_assoc, mul_comm] using binomial_subst_euler r _ hk
+  · simp [constantCoeff_binomial_subst r g hg, constantCoeff_binomial_subst r h hh,
+      constantCoeff_binomial_subst r _ hk]
 
 end RealRooted.TuranHurwitz

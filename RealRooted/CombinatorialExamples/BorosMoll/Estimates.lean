@@ -820,40 +820,29 @@ private lemma rev_term (n j r : ℕ) (hr : r ≤ j) (hj : j ≤ n) :
     show n - r - (n - j) = j - r by lia, show 2 * n - n = n by lia]
   field_simp
 
+/-- Reflection of a sum over `Icc (n - j) n` to a sum over `range (j + 1)`. -/
+private theorem sum_Icc_sub_eq_sum_range (f : ℕ → ℝ) (n j : ℕ) (hj : j ≤ n) :
+    ∑ k ∈ Finset.Icc (n - j) n, f k = ∑ r ∈ Finset.range (j + 1), f (n - r) := by
+  rw [Finset.range_eq_Ico, Finset.sum_Ico_reflect f 0 (by lia : j + 1 ≤ n + 1),
+    Nat.add_sub_add_right, Nat.sub_zero, Finset.Ico_add_one_right_eq_Icc]
+
 /-- `d_{n-j}(n) = d_n(n) C(n,j) m_{n,j}`. -/
-private lemma bmCoeff_rev (n j : ℕ) (hj : j ≤ n) :
+private theorem bmCoeff_rev (n j : ℕ) (hj : j ≤ n) :
     bmCoeff n (n - j) = bmCoeff n n * (n.choose j : ℝ) * mom n j := by
   have hdn : bmCoeff n n = (1/4 : ℝ) ^ n * (2 ^ n * ((2 * n).choose n : ℝ)) := by
     simp [bmCoeff, two_mul]
-  have hre : ∑ k ∈ Finset.Icc (n - j) n,
-      (2 : ℝ) ^ k * ((2 * n - 2 * k).choose (n - k) : ℝ) *
-      ((n + k).choose n : ℝ) * (k.choose (n - j) : ℝ) =
-      ∑ r ∈ Finset.range (j + 1), (2 : ℝ) ^ (n - r) *
-          ((2 * n - 2 * (n - r)).choose (n - (n - r)) : ℝ) *
-      ((n + (n - r)).choose n : ℝ) * ((n - r).choose (n - j) : ℝ) := by
-    symm
-    apply Finset.sum_nbij' (fun r => n - r) (fun k => n - k)
-    · intro r hr; simp at hr ⊢; lia
-    · intro k hk; simp at hk ⊢; lia
-    · intro r hr; simp at hr ⊢; lia
-    · intro k hk; simp at hk ⊢; lia
-    · intro r hr; rfl
   rw [hdn]
-  unfold bmCoeff
-  rw [hre]
-  unfold mom
-  rw [Finset.mul_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro r hr
-  simp only [Finset.mem_range] at hr
+  unfold bmCoeff mom
+  rw [sum_Icc_sub_eq_sum_range _ n j hj, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun r hr => ?_
+  have hr := Finset.mem_range.1 hr
   have ht := rev_term n j r (by lia) hj
   rw [show 2 * n - 2 * (n - r) = 2 * r by lia, show n - (n - r) = r by lia,
     show n + (n - r) = 2 * n - r by lia]
-  have h2 : (2:ℝ) ^ (n - r) * 2 ^ r = 2 ^ n := by rw [← pow_add]; congr 1; lia
-  have h4 : (4:ℝ) ^ r = 2 ^ r * 2 ^ r := by rw [← mul_pow]; norm_num
-  rw [h4] at ht
+  rw [show (4 : ℝ) = 2 * 2 by norm_num, mul_pow] at ht
   linear_combination ((1/4:ℝ) ^ n * (2 : ℝ) ^ (n - r)) * ht + ((1/4:ℝ) ^ n *
-    ((2 * n).choose n : ℝ) * (n.choose j : ℝ) * (j.choose r : ℝ) * (2 ^ r * mu n r)) * h2
+    ((2 * n).choose n : ℝ) * (n.choose j : ℝ) * (j.choose r : ℝ) * (2 ^ r * mu n r)) *
+      pow_sub_mul_pow (2 : ℝ) (show r ≤ n by lia)
 
 /-- `Λ_{n,j} = m_j^2 - (j(n-j)/(n+1)) (m_{j+1} m_{j-1} - m_j^2)`. -/
 private noncomputable def Lam (n j : ℕ) : ℝ :=

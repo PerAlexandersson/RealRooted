@@ -148,19 +148,10 @@ theorem bottomRookRemainder_card_add_one
       Set.InjOn (fun a : ℕ × ℕ => (a.1, a.2 - (c + 1)))
         ↑(P.erase (i, c)) := by
     intro a ha b hb hmap
-    have hrow : a.1 = b.1 := by simpa using congrArg (fun x : ℕ × ℕ => x.1) hmap
-    have hcol_sub : a.2 - (c + 1) = b.2 - (c + 1) := by
-      simpa using congrArg (fun x : ℕ × ℕ => x.2) hmap
-    have hac : c < a.2 := bottom_col_lt_of_mem_erase_bottomRook hP hbottom ha
-    have hbc : c < b.2 := bottom_col_lt_of_mem_erase_bottomRook hP hbottom hb
-    have hcol : a.2 = b.2 := by
-      have hac_le : c + 1 ≤ a.2 := Nat.succ_le_of_lt hac
-      have hbc_le : c + 1 ≤ b.2 := Nat.succ_le_of_lt hbc
-      calc
-        a.2 = (a.2 - (c + 1)) + (c + 1) := (Nat.sub_add_cancel hac_le).symm
-        _ = (b.2 - (c + 1)) + (c + 1) := by rw [hcol_sub]
-        _ = b.2 := Nat.sub_add_cancel hbc_le
-    exact Prod.ext hrow hcol
+    have hac := bottom_col_lt_of_mem_erase_bottomRook hP hbottom ha
+    have hbc := bottom_col_lt_of_mem_erase_bottomRook hP hbottom hb
+    rw [Prod.mk.injEq] at hmap
+    exact Prod.ext hmap.1 (by lia)
   rw [Finset.card_image_of_injOn hinj]
   exact Finset.card_erase_add_one hbottom
 

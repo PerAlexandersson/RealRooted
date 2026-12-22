@@ -703,6 +703,15 @@ theorem bbar132_succ_succ (n : ℕ) :
     have hne : τ 0 ≠ Fin.last n := fun heq => hτ.2 ⟨hτ.1, heq⟩
     simp [hne, pow_succ']
 
+/-- Gluing at a positive split index never starts with the maximum. -/
+private theorem glue132_zero_ne_last {n : ℕ} (k : Fin (n + 1)) (hk : 0 < k.val)
+    (σ : Equiv.Perm (Fin k.val)) (τ : Equiv.Perm (Fin (n - k.val))) :
+    glue132 n k σ τ 0 ≠ Fin.last n := by
+  intro h0
+  have h1 := glue132_pos_max k σ τ
+  rw [(Equiv.symm_apply_eq _).mpr h0.symm] at h1
+  exact hk.ne (by simpa using congrArg Fin.val h1)
+
 /-- `[ERZ26]` Lemma 2.2 (second recurrence, subtraction-free):
     `C_{n+2}(t; 132) = B_{n+1}(t; 132) + t · ∑_{k=1}^{n} B_k(t; 132) B_{n+1-k}(t; 132)`. -/
 theorem bnot132_succ_succ (n : ℕ) :
@@ -710,67 +719,16 @@ theorem bnot132_succ_succ (n : ℕ) :
       Polynomial.X * ∑ k ∈ Finset.Ico 1 (n + 1), b132 k * b132 (n + 1 - k) := by
   unfold bnot132
   let S := (avoidingPerms (n + 2) {pat132}) \ avoiding132StartMax (n + 2)
-  have hpart : S = (Finset.Ico 1 (n + 2)).biUnion (fun k =>
-      S.filter (fun π => (π.symm (Fin.last (n + 1))).val = k)) := by
-    ext π
-    simp only [Finset.mem_biUnion, Finset.mem_Ico, Finset.mem_filter]
-    constructor
-    · intro hπ
-      refine ⟨(π.symm (Fin.last (n + 1))).val, ⟨?_, (π.symm (Fin.last (n + 1))).isLt⟩, hπ, rfl⟩
-      by_contra h0
-      have hk0 : π.symm (Fin.last (n + 1)) = 0 := Fin.ext (by change (π.symm _).val = 0; lia)
-      have hπ0 : π 0 = Fin.last (n + 1) := by rw [← hk0, Equiv.apply_symm_apply]
-      simp only [S, Finset.mem_sdiff, avoiding132StartMax, Finset.mem_filter] at hπ
-      exact hπ.2 ⟨hπ.1, hπ0⟩
-    · rintro ⟨_, _, hπ, _⟩; exact hπ
-  have hdisj : Set.PairwiseDisjoint (Finset.Ico 1 (n + 2) : Set ℕ)
-      (fun k => S.filter (fun π => (π.symm (Fin.last (n + 1))).val = k)) := by
-    intro a _ b _ hab
-    rw [Function.onFun, Finset.disjoint_left]
-    intro π ha hb
-    simp only [Finset.mem_filter] at ha hb
-    exact hab (ha.2.symm.trans hb.2)
   change ∑ π ∈ S, Polynomial.X ^ bdes π = _
-  rw [hpart, Finset.sum_biUnion hdisj]
-  have hsplit : Finset.Ico 1 (n + 2) = insert (n + 1) (Finset.Ico 1 (n + 1)) := by
-    ext k; simp only [Finset.mem_Ico, Finset.mem_insert]; lia
-  rw [hsplit, Finset.sum_insert (by simp), Finset.mul_sum]
+  rw [← Finset.sum_fiberwise_of_maps_to (g := fun π => (π.symm (Fin.last (n + 1))).val)
+    (t := Finset.Ico 1 (n + 2)) ?_, Finset.sum_Ico_succ_top (by lia), add_comm (b132 (n + 1)),
+    Finset.mul_sum]
+  swap
+  · intro π hπ
+    simp only [S, Finset.mem_sdiff, avoiding132StartMax, Finset.mem_filter, Finset.mem_Ico] at hπ ⊢
+    refine ⟨Nat.pos_of_ne_zero fun h0 => hπ.2 ⟨hπ.1, ?_⟩, (π.symm _).isLt⟩
+    exact ((Equiv.symm_apply_eq π).mp (Fin.ext h0)).symm
   congr 1
-  · -- k = n + 1 term equals b132 (n + 1)
-    unfold b132 bigDescentPoly
-    let kl : Fin (n + 2) := Fin.last (n + 1)
-    symm
-    refine Finset.sum_bij (fun σ _ => glue132 (n + 1) kl σ 1) ?_ ?_ ?_ ?_
-    · intro σ hσ
-      rw [avoidingPerms_singleton_mem] at hσ
-      simp only [Finset.mem_filter, S, Finset.mem_sdiff, avoiding132StartMax,
-        avoidingPerms_singleton_mem]
-      refine ⟨⟨(avoidsPat132_glue132_iff kl σ 1).mpr ⟨hσ, ?_⟩, ?_⟩, ?_⟩
-      · rw [avoidsPat132_iff]; intro i; have := i.isLt; simp [kl] at this
-      · rintro ⟨_, h0⟩
-        have hpos := glue132_pos_max kl σ 1
-        have h0' : (glue132 (n + 1) kl σ 1).symm (Fin.last (n + 1)) = 0 := by
-          rw [Equiv.symm_apply_eq]; exact h0.symm
-        rw [hpos] at h0'
-        have := congrArg Fin.val h0'; simp [kl] at this
-      · rw [glue132_pos_max]; simp [kl]
-    · intro σ1 _ σ2 _ heq
-      have h := glue132_injective (n := n + 1) kl (a₁ := (σ1, 1)) (a₂ := (σ2, 1)) heq
-      exact congrArg Prod.fst h
-    · intro π hπ
-      simp only [Finset.mem_filter, S, Finset.mem_sdiff, avoidingPerms_singleton_mem] at hπ
-      have hkl : π.symm (Fin.last (n + 1)) = kl := Fin.ext (by simp [kl, hπ.2])
-      rcases exists_glue132_of_avoids132 hπ.1.1 kl hkl with ⟨σ, τ, hσ, _, hglue⟩
-      have hτ1 : τ = 1 := by ext i; have := i.isLt; simp [kl] at this
-      rw [hτ1] at hglue
-      exact ⟨σ, (avoidingPerms_singleton_mem pat132 σ).mpr hσ, hglue⟩
-    · intro σ _
-      rw [bdes_glue132 kl σ 1]
-      have hb1 : bdes (1 : Equiv.Perm (Fin (n + 1 - kl.val))) = 0 := by
-        have h0 : n + 1 - kl.val = 0 := by simp [kl]
-        rw [bdes_eq_card_range]; simp [h0]
-      have hnot : ¬ (kl.val < n + 1) := by simp [kl]
-      simp [hb1, hnot]
   · -- 1 ≤ k ≤ n terms equal X * b132 k * b132 (n + 1 - k)
     refine Finset.sum_congr rfl fun k hk => ?_
     simp only [Finset.mem_Ico] at hk
@@ -786,12 +744,7 @@ theorem bnot132_succ_succ (n : ℕ) :
       simp only [Finset.mem_filter, S, Finset.mem_sdiff, avoiding132StartMax,
         avoidingPerms_singleton_mem]
       refine ⟨⟨(avoidsPat132_glue132_iff kf p.1 p.2).mpr hp, ?_⟩, ?_⟩
-      · rintro ⟨_, h0⟩
-        have hpos := glue132_pos_max kf p.1 p.2
-        have h0' : (glue132 (n + 1) kf p.1 p.2).symm (Fin.last (n + 1)) = 0 := by
-          rw [Equiv.symm_apply_eq]; exact h0.symm
-        rw [hpos] at h0'
-        have := congrArg Fin.val h0'; simp [kf] at this; lia
+      · exact fun h => glue132_zero_ne_last kf hk.1 p.1 p.2 h.2
       · rw [glue132_pos_max]
     · exact fun p1 _ p2 _ heq => glue132_injective (n := n + 1) kf heq
     · intro π hπ
@@ -808,6 +761,32 @@ theorem bnot132_succ_succ (n : ℕ) :
         lia
       simp only [hlt, hτ0, ↓reduceDIte, ↓reduceIte]
       ring
+  · -- k = n + 1 term equals b132 (n + 1)
+    unfold b132 bigDescentPoly
+    let kl : Fin (n + 2) := Fin.last (n + 1)
+    symm
+    refine Finset.sum_bij (fun σ _ => glue132 (n + 1) kl σ 1) ?_ ?_ ?_ ?_
+    · intro σ hσ
+      rw [avoidingPerms_singleton_mem] at hσ
+      simp only [Finset.mem_filter, S, Finset.mem_sdiff, avoiding132StartMax,
+        avoidingPerms_singleton_mem]
+      refine ⟨⟨(avoidsPat132_glue132_iff kl σ 1).mpr ⟨hσ, ?_⟩, ?_⟩, ?_⟩
+      · rw [avoidsPat132_iff]; intro i; have := i.isLt; simp [kl] at this
+      · exact fun h => glue132_zero_ne_last kl (by simp [kl]) σ 1 h.2
+      · rw [glue132_pos_max]; simp [kl]
+    · intro σ1 _ σ2 _ heq
+      exact congrArg Prod.fst
+        (glue132_injective (n := n + 1) kl (a₁ := (σ1, 1)) (a₂ := (σ2, 1)) heq)
+    · intro π hπ
+      simp only [Finset.mem_filter, S, Finset.mem_sdiff, avoidingPerms_singleton_mem] at hπ
+      have hkl : π.symm (Fin.last (n + 1)) = kl := Fin.ext (by simp [kl, hπ.2])
+      rcases exists_glue132_of_avoids132 hπ.1.1 kl hkl with ⟨σ, τ, hσ, _, hglue⟩
+      have hτ1 : τ = 1 := by ext i; have := i.isLt; simp [kl] at this
+      rw [hτ1] at hglue
+      exact ⟨σ, (avoidingPerms_singleton_mem pat132 σ).mpr hσ, hglue⟩
+    · intro σ _
+      rw [bdes_glue132 kl σ 1]
+      simp [kl, bdes_eq_card_range]
 
 /-- Combined `[ERZ26]` Lemma 2.2 recurrence for `B_n(t; 132)`:
     `B_{n+2} = Bbar_{n+2} + B_{n+1} + X · ∑_{k=1}^{n} B_k · B_{n+1-k}`. -/

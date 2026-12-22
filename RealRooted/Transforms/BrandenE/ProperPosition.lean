@@ -117,29 +117,20 @@ theorem brandenBasisImage_splits :
     ∀ n k : ℕ, k ≤ n → (brandenBasisImage (R := ℝ) n k).Splits := by
   intro n
   induction n with
-  | zero =>
-      exact fun k hk => brandenBasisImage_small_splits 0 k (by norm_num) hk
+  | zero => exact fun k hk => brandenBasisImage_small_splits 0 k (by norm_num) hk
   | succ n ih =>
       intro k hk
       by_cases hn : n < 2
       · exact brandenBasisImage_small_splits (n + 1) k (by lia) hk
-      · have hn2 : 2 ≤ n := by lia
+      · have key : ∀ (j : ℕ) (r : ℝ), j ≤ n →
+            (brandenEulerStep r (brandenBasisImage (R := ℝ) n j)).Splits := fun j r hj =>
+          have hp := brandenBasisImage_degree_pos n j hj
+          (brandenEulerStep_strictInterl (r := r) (ih j hj) hp.2 hp.1 (by lia)
+            (brandenBasisImage_roots_ge_neg_one n j hj)
+            (brandenBasisImage_roots_nonpos n j)).2.1.2
         cases k with
-        | zero =>
-            have hp := brandenBasisImage_degree_pos n 0 (by lia)
-            rw [brandenBasisImage_succ_zero]
-            exact (brandenEulerStep_strictInterl (r := 1) (ih 0 (by lia))
-              hp.2 hp.1 (by lia)
-              (brandenBasisImage_roots_ge_neg_one n 0 (by lia))
-              (brandenBasisImage_roots_nonpos n 0)).2.1.2
-        | succ k =>
-            have hkn : k ≤ n := by lia
-            have hp := brandenBasisImage_degree_pos n k hkn
-            rw [brandenBasisImage_succ_succ]
-            exact (brandenEulerStep_strictInterl (r := 0) (ih k hkn)
-              hp.2 hp.1 (by lia)
-              (brandenBasisImage_roots_ge_neg_one n k hkn)
-              (brandenBasisImage_roots_nonpos n k)).2.1.2
+        | zero => simpa [brandenBasisImage_succ_zero] using key 0 1 (by lia)
+        | succ k => simpa [brandenBasisImage_succ_succ] using key k 0 (by lia)
 
 /-- Every in-range basis image is a Pólya-frequency polynomial. -/
 theorem brandenBasisImage_isPFPolynomial (n k : ℕ) (hk : k ≤ n) :
@@ -187,63 +178,42 @@ theorem brandenBasisImage_endpoint_identity :
 
 theorem brandenBasisImage_endpoint_strictInterl (n : ℕ) (hn : 1 ≤ n) :
     StrictInterl (brandenBasisImage (R := ℝ) n 0) (brandenBasisImage n n) := by
-  let g := brandenBasisImage (R := ℝ) n n
-  let h := g.divX
-  have hg0 : g.coeff 0 = 0 := by
-    dsimp [g]
+  have hg0 : (brandenBasisImage (R := ℝ) n n).coeff 0 = 0 := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
     rw [show 1 + m = m + 1 by lia, brandenBasisImage_succ_succ, brandenEulerStep]
     simp [coeff_mul]
-  have hg_ne : g ≠ 0 := (brandenBasisImage_degree_pos n n (by lia)).2.ne_zero
-  have hg_split : g.Splits := brandenBasisImage_splits n n (by lia)
-  have hh_rr : h ≠ 0 ∧ h.Splits :=
-    divX_realRooted_of_coeff_zero hg_ne hg0 hg_split
-  have hg_factor : g = X * h :=
-    DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg0
-  have hg_factor' : brandenBasisImage (R := ℝ) n n = X * h := by simpa [g] using hg_factor
-  have hf_factor : brandenBasisImage (R := ℝ) n 0 = (X + 1) * h := by
+  have hg_ne := (brandenBasisImage_degree_pos n n (by lia)).2.ne_zero
+  have hh_rr := divX_realRooted_of_coeff_zero hg_ne hg0 (brandenBasisImage_splits n n (by lia))
+  have hg_factor := DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg0
+  have hf_factor : brandenBasisImage (R := ℝ) n 0 = (X + 1) * (brandenBasisImage n n).divX := by
     have hid := brandenBasisImage_endpoint_identity n hn
-    rw [hg_factor'] at hid
-    apply mul_left_cancel₀ (show (X : ℝ[X]) ≠ 0 by simp)
-    calc
-      X * brandenBasisImage (R := ℝ) n 0 = (X + 1) * (X * h) := hid
-      _ = X * ((X + 1) * h) := by ring
+    rw [hg_factor] at hid
+    exact mul_left_cancel₀ (X_ne_zero : (X : ℝ[X]) ≠ 0) (by rw [hid]; ring)
   have hlinear : StrictInterl (X + C 1) X := by
     simpa using (StrictInterl.X_add_C_iff (a := 0) (b := 1)).2 (by norm_num)
-  have hcommon := hlinear.mul_common_factor hh_rr.1 hh_rr.2
-  rw [hf_factor, hg_factor']
-  simpa [mul_assoc, mul_left_comm, mul_comm] using hcommon
+  rw [hf_factor]
+  nth_rw 2 [hg_factor]
+  simpa [mul_comm] using hlinear.mul_common_factor hh_rr.1 hh_rr.2
 
 /-- Consecutive basis images are in an interlacing relation in ambient degree at
 least two. -/
 theorem brandenBasisImage_adjacent_strictInterl
     (n k : ℕ) (hn : 2 ≤ n) (hk : k < n) :
     StrictInterl (brandenBasisImage (R := ℝ) n k) (brandenBasisImage n (k + 1)) := by
-  let q := brandenBasisImage (R := ℝ) (n - 1) k
-  have hkq : k ≤ n - 1 := by lia
-  have hqdeg := brandenBasisImage_degree_pos (n - 1) k hkq
-  have hqnext : StrictInterl q (brandenEulerStep 0 q) :=
-    brandenEulerStep_strictInterl (r := 0)
-      (brandenBasisImage_splits (n - 1) k hkq)
-      hqdeg.2 hqdeg.1 (by lia)
-      (brandenBasisImage_roots_ge_neg_one (n - 1) k hkq)
-      (brandenBasisImage_roots_nonpos (n - 1) k)
-  have hnext_refl : StrictInterl (brandenEulerStep 0 q) (brandenEulerStep 0 q) :=
-    StrictInterl.refl hqnext.2.1.1 hqnext.2.1.2
-  have hsum : StrictInterl (q + brandenEulerStep 0 q) (brandenEulerStep 0 q) :=
-    StrictInterl.add_of_right_of_posLeadingCoeff hqnext hnext_refl
-      hqdeg.2 (brandenEulerStep_degree_pos (r := 0) hqdeg.2 hqdeg.1).2
-  have hleft : brandenBasisImage (R := ℝ) n k = q + brandenEulerStep 0 q := by
-    rw [show n = (n - 1) + 1 by lia,
-      brandenBasisImage_succ_same (n - 1) k hkq]
-    dsimp [q]
-    rw [brandenEulerStep, brandenEulerStep]
-    norm_num [map_one]
-    ring
-  have hright :
-      brandenBasisImage (R := ℝ) n (k + 1) = brandenEulerStep 0 q := by
-    rw [show n = (n - 1) + 1 by lia, brandenBasisImage_succ_succ]
-  rwa [hleft, hright]
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  have hkm : k ≤ m := by lia
+  have hqdeg := brandenBasisImage_degree_pos m k hkm
+  have hqnext := brandenEulerStep_strictInterl (r := 0) (brandenBasisImage_splits m k hkm)
+    hqdeg.2 hqdeg.1 (by lia) (brandenBasisImage_roots_ge_neg_one m k hkm)
+    (brandenBasisImage_roots_nonpos m k)
+  have hsum := StrictInterl.add_of_right_of_posLeadingCoeff hqnext
+    (StrictInterl.refl hqnext.2.1.1 hqnext.2.1.2) hqdeg.2
+    (brandenEulerStep_degree_pos (r := 0) hqdeg.2 hqdeg.1).2
+  rw [brandenBasisImage_succ_same m k hkm, brandenBasisImage_succ_succ]
+  convert hsum using 1
+  rw [brandenEulerStep, brandenEulerStep]
+  norm_num [map_one]
+  ring
 
 /-- Every earlier in-range Brändén basis image is in an interlacing relation
 before every later one. The endpoint relation supplies the non-transitive

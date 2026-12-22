@@ -1724,30 +1724,21 @@ theorem boxM3_bounds {σ : ℝ} (hσ1 : 0 ≤ σ) (hσ2 : σ ≤ 1) :
   have hcos_lb : -(2650 / 10000 : ℝ) ≤ Real.cos (fth σ) := le_trans pt_one_trig.1 (cos_fth_anti hσ2)
   have hcos_ub : Real.cos (fth σ) ≤ 3700 / 10000 := le_trans (cos_fth_anti hσ1) pt_zero_trig.2
   have hsin_lb : (92 / 100 : ℝ) ≤ Real.sin (fth σ) := by
-    have hsq : (92 / 100 : ℝ) ^ 2 ≤ (Real.sin (fth σ)) ^ 2 := by
-      have hsc := Real.sin_sq_add_cos_sq (fth σ)
-      nlinarith only [hsc, hcos_lb, hcos_ub]
-    nlinarith only [hsq, sin_fth_pos σ]
+    nlinarith only [Real.sin_sq_add_cos_sq (fth σ), hcos_lb, hcos_ub, sin_fth_pos σ]
   have hcot : |Real.cos (fth σ) / Real.sin (fth σ)| ≤ 42 / 100 := by
     rw [abs_div, abs_of_pos (sin_fth_pos σ), div_le_iff₀ (sin_fth_pos σ), abs_le]
     constructor <;> linarith
-  by_cases hq : σ ≤ 1 / 4
-  · rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 32) (by norm_num : (0 : ℤ)
-    < 32)
-        cert_M3a (σ := σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hB, hchk⟩
-    have hs := posBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num) hσ1 (by intro h; cases h)
-      hB hchk
-    rcases hs.2.1 rfl with ⟨hA, hQ, hrl, hrh⟩
-    exact ⟨by simpa using hA, by simpa using hQ, by simpa using hs.1,
-           by simpa using hrl, by simpa using hrh, by linarith, hcot, by linarith, by linarith⟩
-  · rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 64) (by norm_num : (0 : ℤ)
-    < 48)
-        cert_M3b (σ := σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hB, hchk⟩
-    have hs := posBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num) hσ1 (by intro h; cases h)
-      hB hchk
-    rcases hs.2.1 rfl with ⟨hA, hQ, hrl, hrh⟩
-    exact ⟨by simpa using hA, by simpa using hQ, by simpa using hs.1,
-           by simpa using hrl, by simpa using hrh, by linarith, hcot, by linarith, by linarith⟩
+  obtain ⟨B, hB, hchk⟩ : ∃ B : FerrariZBox, B.Mem 4096 σ ∧
+      posBoxCheckZ 4096 0 275 76 185 590 750 0 B = true := by
+    by_cases hq : σ ≤ 1 / 4
+    · exact checkZRange_sound (by norm_num) (by norm_num) (by norm_num) cert_M3a
+        (by constructor <;> norm_num <;> linarith)
+    · exact checkZRange_sound (by norm_num) (by norm_num) (by norm_num) cert_M3b
+        (by constructor <;> norm_num <;> linarith)
+  have hs := posBoxCheckZ_sound (by norm_num) (by norm_num) hσ1 (by simp) hB hchk
+  rcases hs.2.1 rfl with ⟨hA, hQ, hrl, hrh⟩
+  exact ⟨by simpa using hA, by simpa using hQ, by simpa using hs.1,
+    by simpa using hrl, by simpa using hrh, by linarith, hcot, by linarith, by linarith⟩
 
 /-- Complete constant-box envelope on `M4 = [1, 2]`. -/
 theorem boxM4_bounds {σ : ℝ} (hσ1 : 1 ≤ σ) (hσ2 : σ ≤ 2) :
@@ -1758,30 +1749,21 @@ theorem boxM4_bounds {σ : ℝ} (hσ1 : 1 ≤ σ) (hσ2 : σ ≤ 2) :
   have hcos_lb : -(4250 / 10000 : ℝ) ≤ Real.cos (fth σ) := le_trans pt_two_trig.1 (cos_fth_anti hσ2)
   have hcos_ub : Real.cos (fth σ) ≤ -(2500 / 10000 : ℝ) := le_trans (cos_fth_anti hσ1) pt_one_trig.2
   have hsin_lb : (90 / 100 : ℝ) ≤ Real.sin (fth σ) := by
-    have hsq : (90 / 100 : ℝ) ^ 2 ≤ (Real.sin (fth σ)) ^ 2 := by
-      have hsc := Real.sin_sq_add_cos_sq (fth σ)
-      nlinarith only [hsc, hcos_lb, hcos_ub]
-    nlinarith only [hsq, sin_fth_pos σ]
+    nlinarith only [Real.sin_sq_add_cos_sq (fth σ), hcos_lb, hcos_ub, sin_fth_pos σ]
   have hcot : |Real.cos (fth σ) / Real.sin (fth σ)| ≤ 49 / 100 := by
     rw [abs_div, abs_of_pos (sin_fth_pos σ), div_le_iff₀ (sin_fth_pos σ), abs_le]
     constructor <;> linarith
-  by_cases hq : σ ≤ 5 / 4
-  · rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 32) (by norm_num : (0 : ℤ)
-    < 32)
-        cert_M4a (σ := σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hB, hchk⟩
-    have hs := posBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num)
-      (by linarith) (by intro h; cases h) hB hchk
-    rcases hs.2.1 rfl with ⟨hA, hQ, hrl, hrh⟩
-    exact ⟨by simpa using hA, by simpa using hQ, by simpa using hs.1,
-           by simpa using hrl, by simpa using hrh, by linarith, hcot, by linarith, by linarith⟩
-  · rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 64) (by norm_num : (0 : ℤ)
-    < 48)
-        cert_M4b (σ := σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hB, hchk⟩
-    have hs := posBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num)
-      (by linarith) (by intro h; cases h) hB hchk
-    rcases hs.2.1 rfl with ⟨hA, hQ, hrl, hrh⟩
-    exact ⟨by simpa using hA, by simpa using hQ, by simpa using hs.1,
-           by simpa using hrl, by simpa using hrh, by linarith, hcot, by linarith, by linarith⟩
+  obtain ⟨B, hB, hchk⟩ : ∃ B : FerrariZBox, B.Mem 4096 σ ∧
+      posBoxCheckZ 4096 0 302 85 70 715 878 0 B = true := by
+    by_cases hq : σ ≤ 5 / 4
+    · exact checkZRange_sound (by norm_num) (by norm_num) (by norm_num) cert_M4a
+        (by constructor <;> norm_num <;> linarith)
+    · exact checkZRange_sound (by norm_num) (by norm_num) (by norm_num) cert_M4b
+        (by constructor <;> norm_num <;> linarith)
+  have hs := posBoxCheckZ_sound (by norm_num) (by norm_num) (by linarith) (by simp) hB hchk
+  rcases hs.2.1 rfl with ⟨hA, hQ, hrl, hrh⟩
+  exact ⟨by simpa using hA, by simpa using hQ, by simpa using hs.1,
+    by simpa using hrl, by simpa using hrh, by linarith, hcot, by linarith, by linarith⟩
 
 /-- Complete Regime R envelope for ALL `σ ≥ 2`. -/
 theorem regimeR_bounds {σ : ℝ} (hσ : 2 ≤ σ) :

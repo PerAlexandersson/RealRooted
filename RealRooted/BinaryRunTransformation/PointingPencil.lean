@@ -69,25 +69,12 @@ private theorem binaryRun_expanded_monomial
         ((binaryRunOutputIndex (n + 1 - a - b)).sumElim
           (binaryRunSourceIndex a b))
         (c * Nat.choose m a * Nat.choose (n + 1 - m) b) := by
-  have hindex :
-      (0 : (Fin 2 ⊕ Fin 2) →₀ ℕ) +
-            Finsupp.single (Sum.inl 0) (m - a) +
-          Finsupp.single (Sum.inr 0) a +
-        Finsupp.single (Sum.inl 0) (n + 1 - m - b) +
-      Finsupp.single (Sum.inr 1) b =
-        (binaryRunOutputIndex (n + 1 - a - b)).sumElim
-          (binaryRunSourceIndex a b) := by
-    ext i
-    rcases i with i | i
-    · fin_cases i
-      · simp [binaryRunOutputIndex]
-        lia
-      · simp [binaryRunOutputIndex]
-    · fin_cases i <;> simp [binaryRunSourceIndex]
-  rw [MvPolynomial.C_apply]
-  simp only [MvPolynomial.X_pow_eq_monomial,
-    MvPolynomial.monomial_mul_monomial]
-  rw [hindex]; simp
+  simp only [MvPolynomial.C_apply, MvPolynomial.X_pow_eq_monomial,
+    MvPolynomial.monomial_mul_monomial, mul_one, zero_add]
+  congr 2
+  ext i
+  rcases i with i | i <;> fin_cases i <;> simp [binaryRunOutputIndex, binaryRunSourceIndex]
+  lia
 
 theorem binaryRunHomogenizedSource_eq_sum (n : ℕ) (p : ℝ[X]) (t : ℝ) :
     binaryRunHomogenizedSource n p t =
