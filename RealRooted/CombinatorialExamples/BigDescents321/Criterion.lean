@@ -47,29 +47,23 @@ theorem coordSum_residCoord {k : ℕ} (hk : 2 ≤ k) :
     coordSum (residCoord (k + 2)) (k - 1) = alphaN (k + 2) + betaN (k + 2) - sigmaQ (k + 2) := by
   have hr : ∀ j, k - 1 < j → residCoord (k + 2) j = 0 := fun j hj ↦ residCoord_of_lt (by lia)
   have hxr : ∀ j, k < j → xShift (residCoord (k + 2)) j = 0 := fun j hj ↦ by
-    simp only [xShift, hr (j + 1) (by lia), zero_mul, zero_div, add_zero, hr (j - 1) (by lia),
-      ite_self]
+    simp [xShift, hr (j + 1) (by lia), hr (j - 1) (by lia)]
   have hsum := congrArg (fun f : ℕ → ℚ ↦ ∑ i ∈ range (k + 2 + 1), f i)
     (funext (xShift_residCoord_add hk))
   simp only [sum_add_distrib, ← mul_sum, sum_ite_eq', mem_range,
     show k < k + 2 + 1 by lia, ↓reduceIte] at hsum
   have h1 : ∑ i ∈ range (k + 2 + 1), xShift (residCoord (k + 2)) i =
       coordSum (residCoord (k + 2)) (k - 1) := by
-    have hx := coordSum_xShift hr
-    rw [show k - 1 + 1 = k by lia] at hx
+    have hx := (Nat.sub_add_cancel (by lia : 1 ≤ k)) ▸ coordSum_xShift hr
     rw [← coordSum, coordSum_eq_of_le hxr (by lia), hx, residCoord_of_le (by lia)]
     simp [residRaw]
   have h2 : ∑ i ∈ range (k + 2 + 1), sqShift k i = 1 := by
-    have hs1 : ∀ j, k < j → (fun i ↦ if i = k then (1 : ℚ) else 0) j = 0 := fun j hj ↦ by
-      simp only [show j ≠ k by lia, ↓reduceIte]
+    have hs1 : ∀ j, k < j → (fun i ↦ if i = k then (1 : ℚ) else 0) j = 0 :=
+      fun j hj ↦ by simp [hj.ne']
     have hs2 : ∀ j, k + 1 < j → xShift (fun i ↦ if i = k then (1 : ℚ) else 0) j = 0 :=
-      fun j hj ↦ by
-        rw [xShift_single]
-        simp only [show j ≠ k + 1 by lia, show j + 1 ≠ k by lia, ↓reduceIte, add_zero]
+      fun j hj ↦ by simp [xShift_single, show j ≠ k + 1 by lia, show j + 1 ≠ k by lia]
     rw [← coordSum, sqShift, coordSum_xShift hs2, coordSum_xShift hs1, xShift_single]
-    simp only [show (0 : ℕ) ≠ k + 1 by lia, show 0 + 1 ≠ k by lia, show (0 : ℕ) ≠ k by lia,
-      ↓reduceIte, add_zero, mul_zero, sub_zero, coordSum, sum_ite_eq', mem_range,
-      show k < k + 1 by lia]
+    simp [coordSum, show 0 + 1 ≠ k by lia, show (0 : ℕ) ≠ k by lia]
   rw [h1, h2, ← coordSum] at hsum
   simp only [sigmaQ]
   linarith

@@ -113,31 +113,21 @@ theorem continuousAt_coeff_scaledTriple (c r s t : ℝ) (k : ℕ) :
       (scaledTriple u.1 c u.2.1 u.2.2.1 u.2.2.2).coeff k) (0, (r, s, t)) := by
   have hp (j : ℕ) : ContinuousAt (fun u : ℝ × (ℝ × ℝ × ℝ) =>
       (scaledPair u.1 c u.2.1 u.2.2.1).coeff j) (0, (r, s, t)) :=
-    ContinuousAt.comp_of_eq
-      (f := fun u : ℝ × (ℝ × ℝ × ℝ) => (u.1, (u.2.1, u.2.2.1)))
-      (g := fun u : ℝ × (ℝ × ℝ) => (scaledPair u.1 c u.2.1 u.2.2).coeff j)
-      (continuousAt_coeff_pair c r s j) (by fun_prop) rfl
+    (continuousAt_coeff_pair c r s j).comp_of_eq
+      (f := fun u : ℝ × (ℝ × ℝ × ℝ) => (u.1, (u.2.1, u.2.2.1))) (by fun_prop) rfl
   have hf (j : ℕ) : ContinuousAt (fun u : ℝ × (ℝ × ℝ × ℝ) =>
       (kernel c - C u.2.2.2).coeff j) (0, (r, s, t)) := by
     simp only [coeff_sub, coeff_C]
     split_ifs <;> fun_prop
-  have hd (j : ℕ) : ContinuousAt (fun u : ℝ × (ℝ × ℝ × ℝ) =>
-      (scaledPair u.1 c u.2.1 u.2.2.1).derivative.coeff j) (0, (r, s, t)) := by
-    simp only [coeff_derivative]
-    exact (hp _).mul_const _
-  have hdd (j : ℕ) : ContinuousAt (fun u : ℝ × (ℝ × ℝ × ℝ) =>
-      (scaledPair u.1 c u.2.1 u.2.2.1).derivative.derivative.coeff j) (0, (r, s, t)) := by
-    simp only [coeff_derivative]
-    exact ((hp _).mul_const _).mul_const _
   simp only [scaledTriple, coeff_add, coeff_C_mul]
   exact ((continuousAt_fst.mul (Polynomial.continuousAt_coeff_mul (i := k)
     (fun j _ => hf j) (fun j _ => hp j))).add
     (Polynomial.continuousAt_coeff_mul (i := k) (fun _ _ => continuousAt_const)
-      (fun j _ => hd j))).add
+      (fun j _ => by simpa only [coeff_derivative] using (hp _).mul_const _))).add
     ((show ContinuousAt (fun u : ℝ × (ℝ × ℝ × ℝ) => 1 / (u.1 + 1))
       (0, (r, s, t)) from by fun_prop (disch := norm_num)).mul
       (Polynomial.continuousAt_coeff_mul (i := k) (fun _ _ => continuousAt_const)
-        (fun j _ => hdd j)))
+        (fun j _ => by simpa only [coeff_derivative] using ((hp _).mul_const _).mul_const _)))
 
 /-- Mixed quadratic tests pass uniformly on any compact set of source pairs. -/
 theorem eventually_forall_scaledPair_splits {c : ℝ}

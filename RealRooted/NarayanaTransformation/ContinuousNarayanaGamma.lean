@@ -198,28 +198,21 @@ theorem continuousNarayanaGamma_deriv_rec {theta : ℝ}
           continuousNarayanaGamma theta n +
         C (2 : ℝ) * X * (1 - C 4 * X) *
           (continuousNarayanaGamma theta n).derivative := by
-  rw [show C (2 : ℝ) * X * (1 - C 4 * X) =
-      C (2 : ℝ) * X - C 8 * X ^ 2 by
-        calc
-          C (2 : ℝ) * X * (1 - C 4 * X) =
-              C 2 * X - (C 2 * C 4) * (X * X) := by ring
-          _ = C 2 * X - C 8 * X ^ 2 := by norm_num [← map_mul, pow_two]]
+  rw [show C (2 : ℝ) * X * (1 - C 4 * X) = C 2 * X - C 8 * X ^ 2 by
+    rw [show (C 8 : ℝ[X]) = C 2 * C 4 by norm_num [← C_mul]]
+    ring]
   ext k
   rw [add_mul, sub_mul, mul_assoc, mul_assoc]
   rcases k with _ | _ | k
-  · rw [coeff_C_mul, continuousNarayanaGamma_coeff_zero]
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul_zero,
+  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul_zero,
       continuousNarayanaGamma_coeff_zero]
     simp [coeff_mul]
-  · rw [coeff_C_mul,
-      coeff_continuousNarayanaGamma_deriv_rec htheta n 1 one_ne_zero]
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
-      coeff_derivative, sq, mul_assoc, coeff_X_mul_zero]
+  · rw [coeff_C_mul, coeff_continuousNarayanaGamma_deriv_rec htheta n 1 one_ne_zero]
+    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative, sq, mul_assoc,
+      coeff_X_mul_zero]
     ring
-  · rw [coeff_C_mul,
-      coeff_continuousNarayanaGamma_deriv_rec htheta n (k + 2) (by lia)]
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
-      coeff_derivative, sq, mul_assoc]
+  · rw [coeff_C_mul, coeff_continuousNarayanaGamma_deriv_rec htheta n (k + 2) (by lia)]
+    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative, sq, mul_assoc]
     push_cast
     ring
 
@@ -476,26 +469,7 @@ theorem continuousNarayanaGamma_pure_rec {theta : ℝ}
   have hpred := continuousNarayanaGamma_pred_deriv_rec htheta
     (n := n + 1) (by lia)
   push_cast at hrec hpred ⊢
-  have hd : (n : ℝ) + 1 + 2 * theta + 1 = n + 2 * theta + 2 := by ring
-  rw [hd] at hrec
-  have hder :
-      C (2 : ℝ) * X * (continuousNarayanaGamma theta (n + 1)).derivative =
-        C ((n : ℝ) + 1) * continuousNarayanaGamma theta (n + 1) -
-          C ((n : ℝ) + 1) * continuousNarayanaGamma theta n := by
-    linear_combination hpred
-  have hfour : C (4 * ((n : ℝ) + 1)) = C 4 * C ((n : ℝ) + 1) := by rw [← map_mul]
-  have hsum : C ((2 : ℝ) * n + 2 * theta + 3) =
-      C ((n : ℝ) + 2 * theta + 2) + C ((n : ℝ) + 1) := by
-    rw [← map_add]
-    congr 1
-    ring
-  rw [hrec]
-  rw [show C (2 : ℝ) * X * (1 - C 4 * X) *
-      (continuousNarayanaGamma theta (n + 1)).derivative =
-        (1 - C 4 * X) *
-          (C 2 * X * (continuousNarayanaGamma theta (n + 1)).derivative) by ring,
-    hder]
-  rw [hfour, hsum]
-  ring
+  simp only [map_add, map_mul, map_one, map_ofNat] at hrec hpred ⊢
+  linear_combination hrec + (1 - 4 * X) * hpred
 
 end RealRooted

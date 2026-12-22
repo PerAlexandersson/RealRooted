@@ -339,29 +339,23 @@ theorem contDiffAt_tsum_inv_pow_add_int (k : ℕ) (hk : 1 ≤ k) (n : ℕ) {z : 
     ContDiffAt ℂ n (fun w : ℂ => ∑' m : ℤ, 1 / (w + m) ^ (k + 1)) z := by
   let F : ℂ → ℂ := fun w => (Real.pi : ℂ) * cot (Real.pi * w)
   let c : ℂ := (-1) ^ k * k.factorial
-  have hc : c ≠ 0 := by
-    exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (by exact_mod_cast Nat.factorial_ne_zero k)
+  have hc : c ≠ 0 := by simp [c, Nat.factorial_ne_zero]
   have hF : ContDiffAt ℂ (n + k) F z := by
-    have hcos : ContDiff ℂ (n + k) (fun w : ℂ => cos (Real.pi * w)) :=
-      Complex.contDiff_cos.comp (by fun_prop)
-    have hsin : ContDiff ℂ (n + k) (fun w : ℂ => sin (Real.pi * w)) :=
-      Complex.contDiff_sin.comp (by fun_prop)
-    exact ContDiffAt.mul (by fun_prop)
-      (hcos.contDiffAt.div hsin.contDiffAt (sin_pi_mul_ne_zero hz))
+    simp only [F, Complex.cot]
+    fun_prop (disch := exact sin_pi_mul_ne_zero hz)
   have hiter : ContDiffAt ℂ n (iteratedDeriv k F) z := by
     have hi := hF.iteratedFDeriv_right (m := n) (i := k) (by norm_cast)
     change ContDiffAt ℂ n
       ((ContinuousMultilinearMap.piFieldEquiv ℂ (Fin k) ℂ).symm ∘ iteratedFDeriv ℂ k F) z
     exact (ContinuousMultilinearMap.piFieldEquiv ℂ (Fin k) ℂ).symm.contDiff.contDiffAt.comp z hi
-  have hU : IsOpen (integerComplement ∩ ball (0 : ℂ) 1) :=
-    isOpen_compl_range_intCast.inter isOpen_ball
-  have hzU : z ∈ integerComplement ∩ ball (0 : ℂ) 1 := ⟨hz, by simpa using hznorm⟩
   have heq : (fun w : ℂ => ∑' m : ℤ, 1 / (w + m) ^ (k + 1)) =ᶠ[𝓝 z]
       (fun w : ℂ => c⁻¹ * iteratedDeriv k F w) := by
-    filter_upwards [hU.mem_nhds hzU] with w hw
+    filter_upwards [(isOpen_compl_range_intCast.inter isOpen_ball).mem_nhds
+      (show z ∈ integerComplement ∩ ball (0 : ℂ) 1 from
+        ⟨hz, by simpa using hznorm⟩)] with w hw
     have h : iteratedDeriv k F w = c * ∑' m : ℤ, 1 / (w + m) ^ (k + 1) :=
       iteratedDeriv_cot_pi_mul_eq_tsum_of_norm_lt_one hk hw.1 (by simpa using hw.2)
-    rw [h, ← mul_assoc, inv_mul_cancel₀ hc, one_mul]
+    rw [h, inv_mul_cancel_left₀ hc]
   exact (ContDiffAt.mul (by fun_prop) hiter).congr_of_eventuallyEq heq
 
 end Complex

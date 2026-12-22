@@ -119,23 +119,16 @@ theorem convolution_lt_of_factor_two (p b : ℕ → ℚ) (hb : ∀ i, 0 ≤ b i)
     (hi : (n : ℚ) * b n ≤ 2 / 5) :
     (∑ i ∈ range n, p i * b (n - i)) < p n := by
   have hbn : b n ≤ 2 / 5 * p n := by
-    have ht := mul_le_mul_of_nonneg_right hnp (hb n)
-    have hs := mul_le_mul_of_nonneg_left hi hpn.le
-    nlinarith
+    nlinarith [mul_le_mul_of_nonneg_right hnp (hb n), mul_le_mul_of_nonneg_left hi hpn.le]
   have hmass : (∑ i ∈ Ico 1 n, b i) ≤ 3 / 17 := by
-    rw [← sum_range_add_sum_Ico _ (show 1 ≤ n by lia)] at hm
-    simp only [sum_range_one, hb0] at hm
+    have := sum_range_add_sum_Ico b hn
+    simp only [sum_range_one, hb0] at this
     linarith
-  have hrest : (∑ i ∈ Ico 1 n, p i * b (n - i)) ≤
-      2 * p n * (3 / 17) := by
-    calc
-      _ ≤ ∑ i ∈ Ico 1 n, (2 * p n) * b (n - i) :=
-        sum_le_sum (fun i hi => mul_le_mul_of_nonneg_right (hr i hi) (hb _))
-      _ = (2 * p n) * ∑ i ∈ Ico 1 n, b i := by
-        rw [← mul_sum, sum_Ico_reflect b 1 (m := n) (n := n) (by lia)]
-        simp
-      _ ≤ _ := mul_le_mul_of_nonneg_left hmass (by positivity)
-  rw [← sum_range_add_sum_Ico _ (show 1 ≤ n by lia)]
+  have hrest : (∑ i ∈ Ico 1 n, p i * b (n - i)) ≤ 2 * p n * ∑ i ∈ Ico 1 n, b i :=
+    (sum_le_sum fun i hi => mul_le_mul_of_nonneg_right (hr i hi) (hb _)).trans_eq <| by
+      rw [← mul_sum, sum_Ico_reflect b 1 (m := n) (n := n) (by lia)]
+      simp
+  rw [← sum_range_add_sum_Ico _ hn]
   simp only [sum_range_one, hp0, Nat.sub_zero, one_mul]
   nlinarith
 

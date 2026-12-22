@@ -50,34 +50,25 @@ private lemma continuous_tildeF_prod (n : ℕ) :
   simp only [IsHermitian.eigenvaluesInc_def]
   exact (continuous_apply _).comp hcont
 
-private lemma continuous_tildeG_prod (n : ℕ) :
+private theorem continuous_tildeG_prod (n : ℕ) :
     Continuous (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦ tildeG q.1 q.2) := by
   let g : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) →
       {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ // A.IsHermitian} :=
     fun q ↦ ⟨borderedMatrix (Matrix.diagonal q.1) q.2.1 q.2.2,
       isHermitian_borderedMatrix (Matrix.isHermitian_diagonal q.1) q.2.1 q.2.2⟩
   have hg : Continuous g := by
-    refine Continuous.subtype_mk (continuous_pi fun i ↦ continuous_pi fun j ↦ ?_) _
-    simp only [borderedMatrix_def, Matrix.reindex_apply, Matrix.submatrix_apply]
-    cases finSumFinEquiv.symm i with
-    | inl r =>
-      cases finSumFinEquiv.symm j with
-      | inl c =>
-        change Continuous (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦
-          Matrix.diagonal q.1 r c)
-        fun_prop
-      | inr c => exact (EuclideanSpace.proj r).continuous.comp (continuous_fst.comp continuous_snd)
-    | inr r =>
-      cases finSumFinEquiv.symm j with
-      | inl c =>
-        exact (EuclideanSpace.proj c).continuous.comp (continuous_fst.comp continuous_snd)
-      | inr c => exact continuous_snd.comp continuous_snd
+    refine Continuous.subtype_mk ?_ _
+    simp only [borderedMatrix_def]
+    refine Continuous.matrix_reindex (Continuous.matrix_fromBlocks ?_ ?_ ?_ ?_) _ _
+    · fun_prop
+    · fun_prop
+    · fun_prop
+    · exact continuous_pi fun _ ↦ continuous_pi fun _ ↦
+        RCLike.continuous_ofReal.comp (continuous_snd.comp continuous_snd)
   have hcont : Continuous (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦
       (g q).2.eigenvalues₀) :=
     Matrix.continuous_eigenvalues₀.comp hg
-  refine (WithLp.linearEquiv 2 ℝ (Fin (n + 1) → ℝ)).toContinuousLinearEquiv.symm.continuous.comp ?_
-  rw [continuous_pi_iff]
-  intro i
+  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i ↦ ?_)
   simp only [IsHermitian.eigenvaluesInc_def]
   exact (continuous_apply _).comp hcont
 

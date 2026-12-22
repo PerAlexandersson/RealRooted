@@ -84,31 +84,19 @@ theorem continuousAt_windingNumber_of_avoidance {γ : ℝ → ℂ} {w₀ : ℂ} 
     (hγ_cont : ContinuousOn γ (Set.uIcc a b)) (h_avoid : ∀ t ∈ Set.uIcc a b, γ t ≠ w₀)
     (h_int : IntervalIntegrable (fun t ↦ (γ t - w₀)⁻¹ * deriv γ t) volume a b) :
     ContinuousAt (fun w ↦ windingNumber γ a b w) w₀ := by
-  have hderiv_int : IntervalIntegrable (fun t ↦ deriv γ t) volume a b := by
-    have hmul : IntervalIntegrable
-        (fun t ↦ (γ t - w₀)⁻¹ * deriv γ t * (γ t - w₀)) volume a b :=
-      h_int.mul_continuousOn (hγ_cont.sub continuousOn_const)
-    refine hmul.congr (fun t ht ↦ ?_)
-    have hne : γ t - w₀ ≠ 0 := sub_ne_zero.mpr (h_avoid t (uIoc_subset_uIcc ht))
-    rw [mul_right_comm, inv_mul_cancel₀ hne, one_mul]
+  have hderiv_int : IntervalIntegrable (fun t ↦ deriv γ t) volume a b :=
+    (h_int.continuousOn_mul (hγ_cont.sub continuousOn_const)).congr fun t ht ↦
+      mul_inv_cancel_left₀ (sub_ne_zero.mpr (h_avoid t (uIoc_subset_uIcc ht))) _
   rcases le_total a b with hab | hba
-  · rw [Set.uIcc_of_le hab] at hγ_cont h_avoid
-    exact continuousAt_windingNumber_of_avoidance_of_le hab hγ_cont h_avoid hderiv_int
-  · rw [Set.uIcc_of_ge hba] at hγ_cont h_avoid
-    have hcore :=
-      continuousAt_windingNumber_of_avoidance_of_le hba hγ_cont h_avoid hderiv_int.symm
-    obtain ⟨ε, hε_pos, h_dist_lb⟩ := exists_ball_dist_curve_lower_bound
-      (by rw [Set.uIcc_of_le hba]; exact hγ_cont) (by rw [Set.uIcc_of_le hba]; exact h_avoid)
-    rw [Set.uIcc_of_le hba] at h_dist_lb
-    have h_eq : (fun w ↦ windingNumber γ a b w) =ᶠ[nhds w₀] fun w ↦ -windingNumber γ b a w := by
-      filter_upwards [Metric.ball_mem_nhds w₀ hε_pos] with w hw
-      have h_ne : ∀ t ∈ Icc b a, γ t - w ≠ 0 := fun t ht ↦
-        norm_pos_iff.mp (lt_of_lt_of_le hε_pos (h_dist_lb w hw t ht))
-      have hcont_u : ContinuousOn γ (Set.uIcc b a) := by rw [Set.uIcc_of_le hba]; exact hγ_cont
-      have havoid_u : ∀ t ∈ Set.uIcc b a, γ t ≠ w := by
-        rw [Set.uIcc_of_le hba]; exact fun t ht ↦ sub_ne_zero.mp (h_ne t ht)
-      have hintg := intervalIntegrable_inv_sub_mul_deriv hcont_u havoid_u hderiv_int.symm
-      exact windingNumber_symm (cauchyPVExistsAt_of_avoidance hcont_u havoid_u hintg)
-    exact hcore.neg.congr h_eq.symm
+  · exact continuousAt_windingNumber_of_avoidance_of_le hab (Set.uIcc_of_le hab ▸ hγ_cont)
+      (Set.uIcc_of_le hab ▸ h_avoid) hderiv_int
+  · refine (continuousAt_windingNumber_of_avoidance_of_le hba (Set.uIcc_of_ge hba ▸ hγ_cont)
+      (Set.uIcc_of_ge hba ▸ h_avoid) hderiv_int.symm).neg.congr ?_
+    rw [Set.uIcc_comm] at hγ_cont h_avoid
+    filter_upwards [(isCompact_uIcc.image_of_continuousOn hγ_cont).isClosed.isOpen_compl.mem_nhds
+      fun ⟨t, ht, h⟩ ↦ h_avoid t ht h] with w hw
+    have hoff : ∀ t ∈ Set.uIcc b a, γ t ≠ w := fun t ht h ↦ hw ⟨t, ht, h⟩
+    exact (windingNumber_symm (cauchyPVExistsAt_of_avoidance hγ_cont hoff
+      (intervalIntegrable_inv_sub_mul_deriv hγ_cont hoff hderiv_int.symm))).symm
 
 end Complex.Contour

@@ -60,28 +60,22 @@ theorem continuousAt_largestRoot {B : Type*} [TopologicalSpace B]
     (hdeg : ∀ᶠ x in 𝓝 x₀, (F x).degree = d)
     (hs : ∀ᶠ x in 𝓝 x₀, (F x).Splits) :
     ContinuousAt (fun x => largestRoot (F x)) x₀ := by
-  have hs₀ := hs.self_of_nhds
-  have hdeg₀ : (F x₀).natDegree = d := natDegree_eq_of_degree_eq_some hdeg.self_of_nhds
   have hG : ∀ i ≤ d,
-      ContinuousAt (fun x => ((F x).map Complex.ofRealHom).coeff i) x₀ := by
-    intro i hi
+      ContinuousAt (fun x => ((F x).map Complex.ofRealHom).coeff i) x₀ := fun i hi => by
     simp only [coeff_map]
-    change ContinuousAt (fun x => ((F x).coeff i : ℂ)) x₀
     exact Complex.continuous_ofReal.continuousAt.comp (hF i hi)
-  have hGdeg : ∀ᶠ x in 𝓝 x₀, ((F x).map Complex.ofRealHom).degree = d :=
-    hdeg.mono fun x hx => by rw [degree_map, hx]
   refine Metric.continuousAt_iff'.mpr fun ε hε => ?_
-  filter_upwards [eventually_rel_roots_norm_sub_lt hG hGdeg hε, hs, hdeg]
-    with x hrel hsx hdx
-  rw [hs₀.roots_map Complex.ofRealHom, hsx.roots_map Complex.ofRealHom,
+  filter_upwards [eventually_rel_roots_norm_sub_lt hG
+    (hdeg.mono fun x hx => by rw [degree_map, hx]) hε, hs, hdeg] with x hrel hsx hdx
+  rw [hs.self_of_nhds.roots_map Complex.ofRealHom, hsx.roots_map Complex.ofRealHom,
     Multiset.rel_map] at hrel
-  have hreal : (F x₀).roots.Rel (fun a b => |a - b| < ε) (F x).roots := by
-    change (F x₀).roots.Rel (fun a b : ℝ => ‖(a : ℂ) - (b : ℂ)‖ < ε) (F x).roots at hrel
-    simpa only [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs] using hrel
-  have hdx' : (F x).natDegree = d := natDegree_eq_of_degree_eq_some hdx
   simpa only [Real.dist_eq, abs_sub_comm] using abs_largestRoot_sub_lt_of_rel
-    (roots_ne_zero_of_splits_of_natDegree_pos hs₀ (by lia))
-    (roots_ne_zero_of_splits_of_natDegree_pos hsx (by lia)) hreal
+    (roots_ne_zero_of_splits_of_natDegree_pos hs.self_of_nhds
+      (natDegree_eq_of_degree_eq_some hdeg.self_of_nhds ▸ hd))
+    (roots_ne_zero_of_splits_of_natDegree_pos hsx (natDegree_eq_of_degree_eq_some hdx ▸ hd))
+    (hrel.mono fun a _ b _ h => by
+      simpa only [Complex.ofRealHom_eq_coe, ← Complex.ofReal_sub, Complex.norm_real,
+        Real.norm_eq_abs] using h)
 
 /-- The largest root remains continuous across a degree drop when the limit is
 nonconstant and the real roots have a uniform upper bound. Roots escaping to

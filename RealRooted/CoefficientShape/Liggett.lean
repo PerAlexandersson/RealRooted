@@ -422,30 +422,21 @@ private theorem conv_ulcIneq {m : ℕ} {a : ℕ → ℝ} (ha : IsULC m a) :
   induction n with
   | zero =>
     intro b hb k hk0 hk
-    have hc : ∀ t, conv a b t = a t * b 0 := conv_of_deg0 (fun t ht => hb.2.1 t ht)
-    simp only [hc]
-    have h := ha.2.2.2 k hk0 (by simpa using hk)
-    simp only [add_zero]
-    have := mul_le_mul_of_nonneg_right h (sq_nonneg (b 0))
-    linear_combination this
+    simp only [conv_of_deg0 hb.2.1, add_zero]
+    linear_combination mul_le_mul_of_nonneg_right
+      (ha.2.2.2 k hk0 (by simpa using hk)) (sq_nonneg (b 0))
   | succ n ih =>
     intro b hb
     have hR := isULC_dR hb
     have hL := isULC_dL hb
-    have hmerge : CoeffUltraLogConcaveUpTo (m + n + 1)
+    have hmerge : CoeffUltraLogConcaveUpTo (m + (n + 1))
         (fun k => conv a (dR b n) k + sh (conv a (dL b)) k) :=
       merge (conv_nonneg ha.1 hR.1) (conv_nonneg ha.1 hL.1)
         (conv_support ha.2.1 hR.2.1 _ (by lia)) (ih _ hR) (ih _ hL)
         (fun i j hij => conv_tp2 ha.1 hsp (h1_b hb) hij)
-        (fun i j hij => by
-          have := conv_tp2 ha.1 hsp (h2_b hb) hij
-          rw [conv_sh, conv_sh] at this
-          linarith [mul_comm (conv a (dR b n) j) (sh (conv a (dL b)) i),
-            mul_comm (conv a (dR b n) i) (sh (conv a (dL b)) j)])
-    have heq : (fun k => conv a (dR b n) k + sh (conv a (dL b)) k) =
-        fun k => conv a b k * ((n : ℝ) + 1) := funext fun k => (conv_decomp hb a k).symm
-    rw [heq] at hmerge
-    exact ulcIneq_of_mul (by positivity) hmerge
+        (fun i j hij => by simpa only [conv_sh, mul_comm] using conv_tp2 ha.1 hsp (h2_b hb) hij)
+    exact ulcIneq_of_mul (c := (n : ℝ) + 1) (by positivity)
+      (by simpa only [← conv_decomp hb a] using hmerge)
 
 /-- **Liggett (1997)**, in the packaged form of `IsULC`. -/
 private theorem liggett_isULC {m n : ℕ} {a b : ℕ → ℝ} (ha : IsULC m a) (hb : IsULC n b) :

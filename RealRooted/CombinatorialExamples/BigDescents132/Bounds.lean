@@ -1048,41 +1048,8 @@ theorem exp_mul_lin_anti {g a b S0 S : ℝ} (hS0 : 0 ≤ a * S0 + b)
 
 /-- Elementary cosine lower bound `1 - t²/2 ≤ cos t` for `t ≥ 0`. -/
 theorem cos_ge_one_sub_half_sq {t : ℝ} (ht : 0 ≤ t) : 1 - t ^ 2 / 2 ≤ Real.cos t := by
-  have hsin_le : ∀ u : ℝ, 0 ≤ u → Real.sin u ≤ u := by
-    intro u hu
-    let H : ℝ → ℝ := fun v => v - Real.sin v
-    have hdH : ∀ v ∈ Set.Icc (0 : ℝ) u, HasDerivAt H (1 - Real.cos v) v := fun v _ =>
-      (hasDerivAt_id v).sub (Real.hasDerivAt_sin v)
-    have hmonoH : MonotoneOn H (Set.Icc 0 u) :=
-      monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
-        (fun v hv => (hdH v hv).continuousAt.continuousWithinAt)
-        (fun v hv => by rw [interior_Icc] at hv; exact (hdH v (Set.Ioo_subset_Icc_self
-          hv)).differentiableAt.differentiableWithinAt)
-        (fun v hv => by
-          rw [interior_Icc] at hv
-          rw [(hdH v (Set.Ioo_subset_Icc_self hv)).deriv]
-          linarith [Real.cos_le_one v])
-    have := hmonoH ⟨le_rfl, hu⟩ ⟨hu, le_rfl⟩ hu
-    dsimp only [H] at this; rw [Real.sin_zero] at this; linarith
-  let F : ℝ → ℝ := fun u => Real.cos u - (1 - u ^ 2 / 2)
-  have hd : ∀ u ∈ Set.Icc (0 : ℝ) t, HasDerivAt F (u - Real.sin u) u := fun u _ => by
-    have h1' := Real.hasDerivAt_cos u
-    have h2' : HasDerivAt (fun v : ℝ => 1 - v ^ 2 / 2) (-u) u := by
-      have hp := (hasDerivAt_pow 2 u).div_const 2
-      have hs := (hasDerivAt_const u (1 : ℝ)).sub hp
-      refine hs.congr_deriv ?_; norm_num
-    exact (h1'.sub h2').congr_deriv (by ring)
-  have hmono : MonotoneOn F (Set.Icc 0 t) :=
-    monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
-      (fun u hu => (hd u hu).continuousAt.continuousWithinAt)
-      (fun u hu => by rw [interior_Icc] at hu; exact (hd u (Set.Ioo_subset_Icc_self
-        hu)).differentiableAt.differentiableWithinAt)
-      (fun u hu => by
-        rw [interior_Icc] at hu
-        rw [(hd u (Set.Ioo_subset_Icc_self hu)).deriv]
-        linarith [hsin_le u hu.1.le])
-  have := hmono ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
-  dsimp only [F] at this; rw [Real.cos_zero] at this; linarith
+  have _ := ht
+  exact Real.one_sub_sq_div_two_le_cos
 
 /-- Elementary sine lower bound `x - x³/6 ≤ sin x` for `x ≥ 0`. -/
 theorem sin_ge_sub_cube {x : ℝ} (hx : 0 ≤ x) : x - x ^ 3 / 6 ≤ Real.sin x := by
