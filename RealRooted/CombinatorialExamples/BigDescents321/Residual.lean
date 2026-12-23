@@ -199,14 +199,8 @@ theorem X_mul_residual {k : ℕ} (hk : 2 ≤ k) :
       hr (j - 1) (by lia), ite_self]
   rw [residual, show k + 2 - 3 = k - 1 by lia, X_mul_gsum hr, show k - 1 + 1 = k by lia,
     ← gsum_eq_of_le hxr (show k ≤ k + 2 by lia), transformed_eq_gsum, add_mul, mul_assoc, hXXG,
-    ← gsum_single (k + 2) k (by lia), ← gsum_smul, ← gsum_add]
-  rw [show gsum (xShift (residCoord (k + 2))) (k + 2) =
-      gsum (alphaN (k + 2) • sqShift k + fun i ↦ if i = k then betaN (k + 2) else 0) (k + 2) -
-        gsum (transformedCoord (k + 2)) (k + 2) from ?_]
-  rw [eq_sub_iff_add_eq, ← gsum_add]
-  refine gsum_congr fun i hi ↦ ?_
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  exact xShift_residCoord_add hk i
+    ← gsum_single (k + 2) k (by lia), ← gsum_smul, ← gsum_add, eq_sub_iff_add_eq, ← gsum_add]
+  exact gsum_congr fun i _ ↦ xShift_residCoord_add hk i
 
 /-! ### The tail -/
 

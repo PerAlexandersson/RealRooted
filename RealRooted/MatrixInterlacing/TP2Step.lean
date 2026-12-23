@@ -55,35 +55,27 @@ def tp2StepMatrix (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (b : ℝ) :
 lemma _root_.Matrix.IsTP2.tp2StepMatrix {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
     (hA : A.IsTP2) (hcol : ∀ ⦃i k j : Fin (n + 1)⦄, i ≤ k → A k j ≤ A i j)
     {b : ℝ} (hb : 0 ≤ b) : (RealRooted.tp2StepMatrix A b).IsTP2 := by
-  refine ⟨fun i j => ?_, fun i₁ i₂ j₁ j₂ hi hj => ?_⟩
-  · induction i using Fin.cases with
-    | zero => simp only [tp2StepMatrix_zero_left]; split_ifs <;> norm_num
+  have hnn (i j) : 0 ≤ RealRooted.tp2StepMatrix A b i j := by
+    induction i using Fin.cases with
+    | zero => simp [tp2StepMatrix_zero_left, ite_nonneg]
     | succ i =>
       induction j using Fin.lastCases with
       | last => simpa using hb
       | cast j => simpa using hA.nonneg i j
-  · induction i₂ using Fin.cases with
-    | zero => exact absurd hi (not_lt_of_ge (Fin.zero_le _))
-    | succ i₂ =>
-      induction i₁ using Fin.cases with
-      | zero =>
-        have hj₂ : j₂ ≠ 0 := (lt_of_le_of_lt (Fin.zero_le _) hj).ne'
-        have hj₁ : 0 ≤ RealRooted.tp2StepMatrix A b i₂.succ j₂ := by
-          induction j₂ using Fin.lastCases with
-          | last => simpa using hb
-          | cast j => simpa using hA.nonneg i₂ j
-        simp only [tp2StepMatrix_zero_left, hj₂, ite_false, zero_mul, sub_zero]
-        split_ifs <;> simp [hj₁]
-      | succ i₁ =>
-        have hi' : i₁ < i₂ := Fin.succ_lt_succ_iff.mp hi
-        obtain ⟨j₁', rfl⟩ := Fin.exists_castSucc_eq.mpr (Fin.ne_last_of_lt hj)
-        induction j₂ using Fin.lastCases with
-        | last =>
-          simp only [tp2StepMatrix_succ_castSucc, tp2StepMatrix_succ_last]
-          nlinarith [mul_nonneg hb (sub_nonneg.mpr (hcol hi'.le (j := j₁')))]
-        | cast j₂' =>
-          have hj' : j₁' < j₂' := Fin.castSucc_lt_castSucc_iff.mp hj
-          simpa using hA.minor_nonneg hi' hj'
+  refine ⟨hnn, fun i₁ i₂ j₁ j₂ hi hj => ?_⟩
+  obtain ⟨i₂, rfl⟩ := Fin.exists_succ_eq.2 (Fin.ne_zero_of_lt hi)
+  induction i₁ using Fin.cases with
+  | zero =>
+    have := ((Fin.zero_le _).trans_lt hj).ne'
+    simp [tp2StepMatrix_zero_left, this, ite_mul, ite_nonneg, hnn]
+  | succ i₁ =>
+    have hi' := Fin.succ_lt_succ_iff.mp hi
+    obtain ⟨j₁', rfl⟩ := Fin.exists_castSucc_eq.mpr (Fin.ne_last_of_lt hj)
+    induction j₂ using Fin.lastCases with
+    | last =>
+      simp only [tp2StepMatrix_succ_castSucc, tp2StepMatrix_succ_last]
+      nlinarith [mul_nonneg hb (sub_nonneg.mpr (hcol hi'.le (j := j₁')))]
+    | cast j₂' => simpa using hA.minor_nonneg hi' (Fin.castSucc_lt_castSucc_iff.mp hj)
 
 /-- The augmented vector `(f₁, …, f_d, X f₁)`. -/
 def tp2AugmentedVector (f : Fin (n + 1) → ℝ[X]) : Fin (n + 2) → ℝ[X] :=

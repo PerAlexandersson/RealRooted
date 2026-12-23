@@ -53,23 +53,14 @@ lemma StrictMono.fin_interlacing_of_root_between {n : ℕ}
     (∀ (i j : Fin (n + 1)), i < j → r i < s j) := by
   have h_second_part : ∀ i j : Fin (n + 1), i < j → r i < s j := by
     intro i
-    refine Fin.reverseInduction ?_ ?_ i
+    refine Fin.reverseInduction (by grind) (fun i IH j hj => ?_) i
+    obtain ⟨k, hk₁, hk₂⟩ := h_between i
+    rcases le_or_gt j k with h | h
     · grind
-    · intro i IH j hj
-      obtain ⟨k, hk₁, hk₂⟩ := h_between i
-      by_cases h_cases : j ≤ k
-      · grind
-      · exact lt_of_lt_of_le hk₁ (hs.monotone (not_le.mp h_cases).le)
-  refine ⟨fun k ↦ ?_, h_second_part⟩
-  refine Fin.inductionOn k ?_ ?_
-  · simp_all
-  · intro k ih
-    obtain ⟨j, hj₁, hj₂⟩ := h_between k
-    refine lt_of_le_of_lt (hs.monotone (Nat.succ_le_of_lt ?_)) hj₂
-    by_contra hnot
-    have h_le : j ≤ k.castSucc := not_lt.mp hnot
-    have : s j ≤ s k.castSucc := hs.monotone h_le
-    grind
+    · exact hk₁.trans_le (hs.monotone h.le)
+  refine ⟨fun k ↦ Fin.inductionOn k h_root_below fun k ih => ?_, h_second_part⟩
+  obtain ⟨j, hj₁, hj₂⟩ := h_between k
+  exact (hs.monotone (Fin.castSucc_lt_iff_succ_le.1 (hs.lt_iff_lt.1 (ih.trans hj₁)))).trans_lt hj₂
 
 lemma Polynomial.roots_sort_eq_ofFn {n : ℕ} {p : ℝ[X]}
     (hp_ne : p ≠ 0) (hp_splits : p.Splits) (hp_deg : p.natDegree = n)

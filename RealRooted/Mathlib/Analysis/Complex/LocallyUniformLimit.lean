@@ -33,18 +33,9 @@ theorem TendstoLocallyUniformly.laguerre_form_nonneg
     (x : ℝ) :
     0 ≤ (deriv f (x : ℂ)).re ^ 2 - (f (x : ℂ)).re *
       (deriv (deriv f) (x : ℂ)).re := by
-  have h0 : TendstoLocallyUniformlyOn F f l Set.univ := tendstoLocallyUniformlyOn_univ.2 hF
-  have h1 : TendstoLocallyUniformlyOn (deriv ∘ F) (deriv f) l Set.univ :=
-    h0.deriv (hdiff.mono fun _ h => h.differentiableOn) isOpen_univ
-  have h2 : TendstoLocallyUniformlyOn (deriv ∘ (deriv ∘ F)) (deriv (deriv f)) l Set.univ :=
-    h1.deriv (hdiff.mono fun _ h => h.differentiableOn.deriv isOpen_univ) isOpen_univ
-  have p0 := h0.tendsto_at (Set.mem_univ (x : ℂ))
-  have p1 := h1.tendsto_at (Set.mem_univ (x : ℂ))
-  have p2 := h2.tendsto_at (Set.mem_univ (x : ℂ))
-  have key : Tendsto (fun n => (deriv (F n) (x : ℂ)).re ^ 2 -
-      (F n (x : ℂ)).re * (deriv (deriv (F n)) (x : ℂ)).re) l
-      (𝓝 ((deriv f (x : ℂ)).re ^ 2 - (f (x : ℂ)).re * (deriv (deriv f) (x : ℂ)).re)) :=
-    (((Complex.continuous_re.tendsto _).comp p1).pow 2).sub
-      (((Complex.continuous_re.tendsto _).comp p0).mul
-        ((Complex.continuous_re.tendsto _).comp p2))
-  exact ge_of_tendsto key (hineq.mono fun _ h => h x)
+  have h0 := tendstoLocallyUniformlyOn_univ.2 hF
+  have h1 := h0.deriv (hdiff.mono fun _ h => h.differentiableOn) isOpen_univ
+  have h2 := h1.deriv (hdiff.mono fun _ h => h.differentiableOn.deriv isOpen_univ) isOpen_univ
+  have hre := fun {u : ℂ → ℂ} {G : ι → ℂ → ℂ} (h : TendstoLocallyUniformlyOn G u l Set.univ) =>
+    (Complex.continuous_re.tendsto _).comp (h.tendsto_at (Set.mem_univ (x : ℂ)))
+  exact ge_of_tendsto ((hre h1).pow 2 |>.sub ((hre h0).mul (hre h2))) (hineq.mono fun _ h => h x)

@@ -31,26 +31,15 @@ theorem _root_.RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_deriva
       ∑ k ∈ range (N + 1), Q k * derivative^[k] p := by
   have hpsum := p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hp)
   conv_lhs => rw [hpsum]
-  rw [basisTransform_finset_sum]
-  simp only [basisTransform_C_mul_X_pow]
-  calc
-    _ = ∑ n ∈ range (N + 1), ∑ k ∈ range (N + 1),
-        C (p.coeff n) *
-          (C (n.descFactorial k : ℝ) * (X ^ (n - k) * Q k)) := by
-      apply Finset.sum_congr rfl
-      intro n hn
-      rw [eq_sum_range_of_isAppellExpansion_of_le hPQ
-        (Nat.le_of_lt_succ (Finset.mem_range.mp hn)), Finset.mul_sum]
-    _ = ∑ k ∈ range (N + 1), Q k * derivative^[k] p := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro k hk
-      conv_rhs => rw [hpsum]
-      rw [iterate_derivative_sum, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro n hn
-      rw [iterate_derivative_C_mul, iterate_derivative_X_pow_eq_C_mul]
-      ring
+  conv_rhs => enter [2, k, 2]; rw [hpsum]
+  simp only [basisTransform_finset_sum, basisTransform_C_mul_X_pow, iterate_derivative_sum,
+    iterate_derivative_C_mul, iterate_derivative_X_pow_eq_C_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun n hn => ?_
+  rw [eq_sum_range_of_isAppellExpansion_of_le hPQ (Nat.le_of_lt_succ (Finset.mem_range.mp hn)),
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  ring
 
 private theorem natDegree_eq_zero_of_sq_eval_neg_le_const
     {q : ℝ[X]} {C : ℝ}

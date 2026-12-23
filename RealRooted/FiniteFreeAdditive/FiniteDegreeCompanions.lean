@@ -98,24 +98,19 @@ theorem _root_.RealRooted.HasKreinCompanionExpansion.isPFPolynomial_and_interl
       IsPFPolynomial (applyAsDifferentialOperator k p) ∧
       Interl (applyAsDifferentialOperator h p)
         (applyAsDifferentialOperator k p) := by
-  obtain ⟨hkpf, horder⟩ :=
-    (isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion hh hh0).mpr hk
-  have hhimage := isPFPolynomial_applyAsDifferentialOperator hh hp
-  have hkimage := isPFPolynomial_applyAsDifferentialOperator hkpf hp
-  refine ⟨hhimage, hkimage, ?_⟩
-  by_cases hk0 : k = 0
-  · simpa only [hk0, applyAsDifferentialOperator, coeff_zero, C_0, zero_mul,
-      Finset.sum_const_zero] using interl_zero_right (applyAsDifferentialOperator h p)
-  have hstable := isUpperHalfPlaneStablePencil_of_strictInterl
-    (hh.hasNonnegCoeffs.pos_leadingCoeff hh0)
-    (hkpf.hasNonnegCoeffs.pos_leadingCoeff hk0)
-    (horder.toStrictInterl_of_ne hk0 hh0)
-  rcases eq_zero_pair_or_stablePencil_applyAsDifferentialOperator hstable hp.splits with
-    hzero | hstable
-  · rw [hzero.1, hzero.2]
-    exact interl_zero_left _
+  obtain ⟨hkpf, horder⟩ := (isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion hh hh0).mpr hk
+  refine ⟨isPFPolynomial_applyAsDifferentialOperator hh hp,
+    isPFPolynomial_applyAsDifferentialOperator hkpf hp, ?_⟩
+  rcases eq_or_ne k 0 with rfl | hk0
+  · simpa [applyAsDifferentialOperator] using interl_zero_right (applyAsDifferentialOperator h p)
+  rcases eq_zero_pair_or_stablePencil_applyAsDifferentialOperator
+    (isUpperHalfPlaneStablePencil_of_strictInterl (hh.hasNonnegCoeffs.pos_leadingCoeff hh0)
+      (hkpf.hasNonnegCoeffs.pos_leadingCoeff hk0) (horder.toStrictInterl_of_ne hk0 hh0))
+    hp.splits with ⟨h1, h2⟩ | hstable
+  · simpa [h1, h2] using interl_zero_left _
   · exact (pf_pair_interl_of_stablePencil
-      hhimage.hasNonnegCoeffs hkimage.hasNonnegCoeffs hstable).2.2
+      (isPFPolynomial_applyAsDifferentialOperator hh hp).hasNonnegCoeffs
+      (isPFPolynomial_applyAsDifferentialOperator hkpf hp).hasNonnegCoeffs hstable).2.2
 
 private theorem IsPFPolynomial.const_mul_nonneg {p : ℝ[X]}
     (hp : IsPFPolynomial p) {a : ℝ} (ha : 0 ≤ a) :

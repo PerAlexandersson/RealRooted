@@ -73,23 +73,16 @@ theorem _root_.RealRooted.MvUpperHalfPlaneStable.pderiv_zero_or_of_finite
   let κ : σ → ℕ := fun j => P.degreeOf j
   let p : MvPolynomial.degreeOfLE σ ℂ κ :=
     ⟨P, (MvPolynomial.mem_degreeOfLE_iff_degreeOf P).2 fun _ => le_rfl⟩
-  by_cases hki : κ i = 0
+  rcases Nat.eq_zero_or_pos (κ i) with hki | hki
   · left
     apply MvPolynomial.pderiv_eq_zero_of_notMem_vars
     rwa [MvPolynomial.mem_vars_iff_degreeOf_ne_zero, not_not]
-  · have hkiPos : 0 < κ i := Nat.pos_of_ne_zero hki
-    let Q := blockwisePolarizationDegreeBoxGeneral κ p
-    have hQstable : MvUpperHalfPlaneStable Q.1 :=
-      mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral κ p hP
-    have hQma : MvPolynomial.IsMultiaffine Q.1 :=
-      (MvPolynomial.mem_degreeOfLE_iff_degreeOf Q.1).mp Q.2
-    have hclone : MvUpperHalfPlaneStableOrZero
-        (MvPolynomial.pderiv ⟨i, ⟨0, hkiPos⟩⟩ Q.1) :=
-      hQstable.pderiv_zero_or hQma ⟨i, ⟨0, hkiPos⟩⟩
+  · have hQ := mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral κ p hP
+    have hclone : MvUpperHalfPlaneStableOrZero _ := hQ.pderiv_zero_or
+      ((MvPolynomial.mem_degreeOfLE_iff_degreeOf _).mp
+        (blockwisePolarizationDegreeBoxGeneral κ p).2) ⟨i, ⟨0, hki⟩⟩
     have hscaled := (hclone.rename Sigma.fst).C_mul (κ i : ℂ)
-    dsimp [Q] at hscaled
-    rw [pderiv_eq_smul_rename_pderiv_blockwisePolarizationDegreeBoxGeneral
-      κ p i hkiPos]
+    rw [pderiv_eq_smul_rename_pderiv_blockwisePolarizationDegreeBoxGeneral κ p i hki]
     simpa only [MvPolynomial.smul_eq_C_mul, MvUpperHalfPlaneStableOrZero] using hscaled
 
 end

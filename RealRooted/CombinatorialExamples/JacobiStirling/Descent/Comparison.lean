@@ -65,22 +65,16 @@ theorem StrictInterleave.insertion_succ {f g : ℝ[X]} {d L : ℕ} (hfg : Strict
     (hf : IsGood f d) (hg : IsGood g (d + 1)) (hL : d < L) :
     StrictInterleave (insertion L f) (insertion (L + 1) g) := by
   have hW := hfg.wronskian_pos hf hg
-  -- `Ψ = ((X - 1) f)' g - ((X - 1) f) g'` is positive on `ℝ`.
-  have hΨ : ∀ t, 0 < ((X - 1) * f).derivative.eval t * g.eval t -
-      ((X - 1) * f).eval t * g.derivative.eval t := by
-    refine wronskian_pos_of_pos_at_roots hg.splits hg.natDegree_eq ?_ fun r hr => ?_
-    · refine (natDegree_mul_le).trans ?_
-      rw [hf.natDegree_eq]
-      have : (X - 1 : ℝ[X]).natDegree ≤ 1 := by compute_degree
-      lia
-    · have hWr := hW r
+  have hΨ := wronskian_pos_of_pos_at_roots (q := (X - 1) * f) hg.splits hg.natDegree_eq
+    ((natDegree_mul_le_of_le (by compute_degree) hf.natDegree_eq.le).trans (by lia))
+    fun r hr => by
       have hr0 := hg.isRoot_neg hr
+      have hWr := hW r
       rw [hr.eq_zero] at hWr ⊢
       simp only [eval_mul, eval_sub, eval_X, eval_one, mul_zero, zero_sub, zero_mul] at hWr ⊢
       nlinarith
   refine strictInterleave_of_sign hf (hg.insertion_and_strictInterl (by lia)).1 hL
     fun p hp => ?_
-  have hp0 : p < 0 := ((hf.insertion_and_strictInterl hL).1).isRoot_neg hp
   have hid : g.eval p * (insertion L f).eval p - f.eval p * (insertion (L + 1) g).eval p =
       -p * (((X - 1) * f).derivative.eval p * g.eval p -
         ((X - 1) * f).eval p * g.derivative.eval p) := by
@@ -88,8 +82,7 @@ theorem StrictInterleave.insertion_succ {f g : ℝ[X]} {d L : ℕ} (hfg : Strict
       eval_add, eval_mul, eval_sub, eval_C, eval_X, eval_one, eval_zero, Nat.cast_add, Nat.cast_one]
     ring
   rw [hp.eq_zero, mul_zero, zero_sub] at hid
-  have := hΨ p
-  nlinarith
+  nlinarith [hΨ p, ((hf.insertion_and_strictInterl hL).1).isRoot_neg hp]
 
 /-- **Ma–Wang, Lemma 3 (second part).**  If `f ≺ g` with `deg g = deg f + 1` and `deg g < L`,
 then `D_L f ≺ D_L g`. -/

@@ -51,23 +51,13 @@ theorem _root_.Polynomial.MeshGE.of_tendsto_coeff {q : ℕ → ℝ[X]} {q₀ : �
     (hα : 0 < α) (hmesh : ∀ k, (q k).MeshGE α) (hdeg : ∀ k, (q k).natDegree ≤ N)
     (hcoeff : ∀ i, Tendsto (fun k => (q k).coeff i) atTop (𝓝 (q₀.coeff i))) :
     q₀.MeshGE α := by
-  by_cases hq₀ : q₀ = 0
-  · subst hq₀
-    exact Polynomial.MeshGE.of_natDegree_le_one (by simp) (by simp) hα.le
-  obtain ⟨i₀, hi₀⟩ : ∃ i, q₀.coeff i ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hq₀ ((AddMonoidAlgebra.ext ∘ Finsupp.ext) h)
+  rcases eq_or_ne q₀ 0 with rfl | hq₀
+  · exact Polynomial.MeshGE.of_natDegree_le_one (by simp) (by simp) hα.le
   obtain ⟨K, hK⟩ := eventually_atTop.1
-    ((hcoeff i₀).eventually (isOpen_ne.mem_nhds hi₀))
-  have hne : ∀ k, q (k + K) ≠ 0 := fun k h => by
-    have := hK (k + K) (by lia)
-    rw [h, coeff_zero] at this
-    exact this rfl
-  have hshift : ∀ i, Tendsto (fun k => (q (k + K)).coeff i) atTop (𝓝 (q₀.coeff i)) :=
+    ((hcoeff q₀.natDegree).eventually (isOpen_ne.mem_nhds (leadingCoeff_ne_zero.2 hq₀)))
+  have hne : ∀ k, q (k + K) ≠ 0 := fun k h => by simpa [h] using hK (k + K) (by lia)
+  have hev := tendsto_eval_complexify_of_tendsto_coeff (fun k => hdeg (k + K))
     fun i => (hcoeff i).comp (tendsto_add_atTop_nat K)
-  have hdeg' : ∀ k, (q (k + K)).natDegree ≤ N := fun k => hdeg _
-  have hev := tendsto_eval_complexify_of_tendsto_coeff hdeg' hshift
   have hcomp (p : ℝ[X]) (z : ℂ) : (complexify (p.comp (X - C α))).eval z =
       (complexify p).eval (z - (α : ℂ)) := by
     simp [complexify, Polynomial.map_comp, eval_comp]
@@ -76,7 +66,7 @@ theorem _root_.Polynomial.MeshGE.of_tendsto_coeff {q : ℕ → ℝ[X]} {q₀ : �
     (f₀ := q₀.comp (X - C α)) (g₀ := q₀) (N := N)
     (fun k => ((Polynomial.MeshGE.iff_eq_zero_or_stablePencil hα).1 (hmesh _)).resolve_left
       (hne k))
-    (fun k => natDegree_comp_le.trans (by simpa using hdeg' k)) hdeg'
+    (fun k => natDegree_comp_le.trans (by simpa using hdeg (k + K))) (fun k => hdeg _)
     (fun z => by simpa only [hcomp] using hev (z - (α : ℂ))) hev hq₀
   exact (Polynomial.MeshGE.iff_eq_zero_or_stablePencil hα).2 (Or.inr hlim)
 

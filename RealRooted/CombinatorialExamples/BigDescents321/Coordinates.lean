@@ -90,23 +90,16 @@ private theorem X_mul_gsum_trunc (φ : ℕ → ℚ) (N : ℕ) :
     simp only [gsum, zero_add, Finset.sum_range_succ, Finset.sum_range_zero, xShiftTrunc,
       gegen_zero, gegen_one]
     norm_num
-    rw [show (3 : ℚ[X]) = C 3 from (map_ofNat C 3).symm, ← mul_assoc, ← C_mul,
-      div_mul_cancel₀ _ (by norm_num : (3 : ℚ) ≠ 0)]
+    rw [← mul_assoc, ← C_ofNat, ← C_mul, div_mul_cancel₀ _ three_ne_zero]
   | succ N ih =>
+    have h1 : xShiftTrunc φ (N + 1) = xShiftTrunc φ N +
+        fun i ↦ if i = N then φ (N + 1) * (N + 3) / (2 * N + 5) else 0 := by
+      funext i
+      by_cases hiN : i = N <;> simp [xShiftTrunc, hiN, Nat.lt_iff_le_and_ne]
     rw [gsum_succ, mul_add, ih, mul_left_comm, X_mul_gegen_succ,
-      gsum_succ (xShiftTrunc φ (N + 1)) (N + 1)]
-    have h1 : gsum (xShiftTrunc φ (N + 1)) (N + 1) = gsum (xShiftTrunc φ N) (N + 1) +
-        gsum (fun i ↦ if i = N then φ (N + 1) * (N + 3) / (2 * N + 5) else 0) (N + 1) := by
-      rw [← gsum_add]
-      refine gsum_congr fun i hi ↦ ?_
-      simp only [xShiftTrunc, Pi.add_apply]
-      by_cases hiN : i = N
-      · subst hiN; simp
-      · have : (i + 1 ≤ N + 1 ↔ i + 1 ≤ N) := by lia
-        simp [hiN, this]
-    rw [h1, gsum_single (N + 1) N (by lia)]
-    simp only [xShiftTrunc, show N + 1 + 1 ≠ 0 by lia, ↓reduceIte, Nat.add_sub_cancel,
-      show ¬ (N + 1 + 1 + 1 ≤ N + 1) by lia, add_zero]
+      gsum_succ (xShiftTrunc φ (N + 1)) (N + 1), h1, gsum_add, gsum_single (N + 1) N (by lia)]
+    simp only [Pi.add_apply, xShiftTrunc, show N + 1 + 1 ≠ 0 by lia, ↓reduceIte, Nat.add_sub_cancel,
+      show ¬ (N + 1 + 1 + 1 ≤ N) by lia, show N + 1 + 1 ≠ N by lia, add_zero]
     push_cast
     simp only [mul_add, ← mul_assoc, ← C_mul]
     ring_nf

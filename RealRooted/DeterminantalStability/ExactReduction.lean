@@ -144,29 +144,15 @@ theorem _root_.RealRooted.MvRealStable.normalizedExactReduction_hyperbolicAt
     {p : MvPolynomial (Fin 2) ℝ} (hst : MvRealStable p)
     (hc : homogenizationBoundaryValue p ≠ 0) :
     (normalizedExactReduction p).HyperbolicAt exactReductionDirection := by
-  let H := MvPolynomial.ordinaryHomogenization p p.totalDegree
-  have hH : H.HyperbolicAt homogenizationBoundary :=
+  have hH : (MvPolynomial.ordinaryHomogenization p p.totalDegree).HyperbolicAt
+      homogenizationBoundary :=
     hst.ordinaryHomogenization_hyperbolicAt_boundary (fun _ => 1) (fun _ => by positivity)
-  refine ⟨(eval_normalizedExactReduction_eq_one hc).trans_ne one_ne_zero, ?_⟩
-  intro x
+  refine ⟨(eval_normalizedExactReduction_eq_one hc).trans_ne one_ne_zero, fun x => ?_⟩
   have hsplits := hH.2 (exactReductionMap x)
-  rw [← exactReductionMap_exactReductionDirection] at hsplits
-  have hscaled : (Polynomial.C (homogenizationBoundaryValue p)⁻¹ *
-      MvPolynomial.affineLineRestriction x exactReductionDirection
-        (exactReduction H)).Splits := by
-    rw [affineLineRestriction_exactReduction]
-    exact hsplits.C_mul _
-  have hnormalize :
-      MvPolynomial.affineLineRestriction x exactReductionDirection
-          (normalizedExactReduction p) =
-        Polynomial.C (homogenizationBoundaryValue p)⁻¹ *
-          MvPolynomial.affineLineRestriction x exactReductionDirection
-            (exactReduction H) := by
-    apply Polynomial.funext
-    intro t
-    simp [MvPolynomial.eval_affineLineRestriction,
-      normalizedExactReduction, H]
-  rwa [hnormalize]
+  rw [← exactReductionMap_exactReductionDirection,
+    ← affineLineRestriction_exactReduction] at hsplits
+  simpa [normalizedExactReduction, MvPolynomial.affineLineRestriction] using
+    hsplits.C_mul (homogenizationBoundaryValue p)⁻¹
 
 /-- The polynomial substitution `Y = 1`, `T = (z + w) / 2`,
 `X = (z - w) / 2`. -/

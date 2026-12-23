@@ -150,7 +150,7 @@ private lemma rp_eq {a b c d : ℝ} (ha : 0 < a) (hK : a * d < b * c) (n j : ℕ
   field_simp
   linear_combination hS
 
-private lemma Wseq_eval_xp {a b c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hK : a * d < b * c)
+private theorem Wseq_eval_xp {a b c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hK : a * d < b * c)
     (n j : ℕ) (hj : 1 ≤ j) (hjn : j < n) :
     (Wseq a b c d n).eval (xp a b c d n j) = (-1) ^ j * (rp a b c d n j) ^ n := by
   have hr := rp_pos ha hK n j
@@ -161,23 +161,17 @@ private lemma Wseq_eval_xp {a b c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hK : a * d
   have hB : c * xp a b c d n j + d = -r ^ 2 := by unfold xp; field_simp; ring
   have hA : a * xp a b c d n j + b = 2 * r * Real.cos θ := by unfold xp; field_simp; linarith
   have key := Wseq_trig a b c d _ r θ hB hA n
-  have hsin0 : Real.sin (n * θ) = 0 := by
-    rw [hθ, show (n:ℝ) * (j * Real.pi / n) = (j:ℕ) * Real.pi by field_simp]
-    exact Real.sin_nat_mul_pi j
+  have hθn : n * θ = (j:ℝ) * Real.pi := mul_div_cancel₀ _ hn.ne'
   have hsin1 : Real.sin ((n - 1) * θ) = -((-1) ^ j * Real.sin θ) := by
-    rw [show ((n:ℝ) - 1) * θ = (j:ℕ) * Real.pi - θ by rw [hθ]; field_simp, Real.sin_sub,
-      Real.sin_nat_mul_pi, Real.cos_nat_mul_pi]
+    rw [sub_mul, hθn, one_mul, Real.sin_sub, Real.sin_nat_mul_pi, Real.cos_nat_mul_pi]
     ring
-  have hspos : 0 < Real.sin θ := by
-    apply Real.sin_pos_of_pos_of_lt_pi
-    · positivity
-    · rw [hθ, div_lt_iff₀ hn]
-      have : (j:ℝ) < n := by exact_mod_cast hjn
-      nlinarith [Real.pi_pos]
-  rw [hsin0, hsin1] at key
-  have hne : r * Real.sin θ ≠ 0 := by positivity
-  apply mul_left_cancel₀ hne
-  rw [key]; ring
+  have hjnR : (j:ℝ) < n := by exact_mod_cast hjn
+  have hspos : 0 < Real.sin θ :=
+    Real.sin_pos_of_pos_of_lt_pi (by positivity) ((div_lt_iff₀ hn).2 (by nlinarith [Real.pi_pos]))
+  rw [hθn, Real.sin_nat_mul_pi, hsin1] at key
+  apply mul_left_cancel₀ (show r * Real.sin θ ≠ 0 by positivity)
+  rw [key]
+  ring
 
 private lemma rp_strictMono {a b c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hK : a * d < b * c)
     (n i j : ℕ) (hi : 1 ≤ i) (hij : i < j) (hjn : j < n) :

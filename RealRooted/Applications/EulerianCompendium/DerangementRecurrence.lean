@@ -61,28 +61,16 @@ theorem Z_eq (n N : ℕ) :
     (Z n N : ℤ) = ∑ j ∈ range (N + 1),
       (N.choose j : ℤ) * (-1) ^ j * (if j ≤ n then (N : ℤ) ^ (n - j) else 0) := by
   have h1 : (Z n N : ℤ) = ∑ u : Fin n → Fin N, ∑ J ∈ (bad u).powerset, (-1 : ℤ) ^ J.card := by
-    rw [Z, Finset.card_filter, Nat.cast_sum]
+    simp only [Z, Finset.card_filter, Nat.cast_sum, Finset.sum_powerset_neg_one_pow_card]
     refine Finset.sum_congr rfl fun u _ => ?_
-    rw [Finset.sum_powerset_neg_one_pow_card]
-    have : (∀ x, ¬ IsFixed u x) ↔ bad u = ∅ := by simp [bad, Finset.eq_empty_iff_forall_notMem]
-    by_cases h : ∀ x, ¬ IsFixed u x
-    · simp [h, this.1 h]
-    · simp [h, mt this.2 h]
-  have h2 : ∀ u : Fin n → Fin N, ∑ J ∈ (bad u).powerset, (-1 : ℤ) ^ J.card
-      = ∑ J ∈ (univ : Finset (Fin N)).powerset, if J ⊆ bad u then (-1 : ℤ) ^ J.card else 0 := by
-    intro u
-    rw [← Finset.sum_filter]
-    congr 1
-    ext J; simp
-  rw [h1]
-  simp_rw [h2]
-  rw [Finset.sum_comm]
-  simp_rw [← Finset.sum_filter, Finset.sum_const, card_bad_superset, nsmul_eq_mul]
+    simp [bad, Finset.eq_empty_iff_forall_notMem]
+  rw [h1, Finset.sum_comm' (t' := (univ : Finset (Fin N)).powerset)
+    (s' := fun J => univ.filter fun u : Fin n → Fin N => J ⊆ bad u) (by simp)]
+  simp_rw [Finset.sum_const, card_bad_superset, nsmul_eq_mul]
   rw [Finset.sum_powerset_apply_card
     (fun j => ((if j ≤ n then N ^ (n - j) else 0 : ℕ) : ℤ) * (-1) ^ j)]
   simp only [card_univ, Fintype.card_fin, nsmul_eq_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  split_ifs <;> push_cast <;> ring
+  exact Finset.sum_congr rfl fun j _ => by split_ifs <;> push_cast <;> ring
 
 theorem Z_succ (n N : ℕ) :
     (Z (n + 1) N : ℤ) = N * Z n N + (-1) ^ (n + 1) * (N.choose (n + 1) : ℤ) := by
@@ -220,32 +208,19 @@ theorem eq_zero_of_T (n : ℕ) (hn : 1 ≤ n) (P : ℝ[X]) (h : ∀ N, T n N P =
     · simpa using hmem
 
 theorem T_D (n N : ℕ) : T n N (D n) = Z n N := by
-  rw [D, map_sum]
-  have h1 : ∀ π : Equiv.Perm (Fin n), T n N (if (∀ i, π i ≠ i) then X ^ des π else 0)
-      = (((univ.filter (fun u : Fin n → Fin N => Tuple.sort u = π)).filter
-          (fun _ => ∀ i, π i ≠ i)).card : ℝ) := by
-    intro π
-    split_ifs with h
-    · rw [Finset.filter_true_of_mem (fun _ _ => h), card_sort_eq,
-        ← monomial_one_right_eq_X_pow, T_monomial, one_mul]
-    · rw [Finset.filter_false_of_mem (fun _ _ => h)]; simp
-  simp_rw [h1]
-  rw [← Nat.cast_sum, Z]
-  congr 1
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun u : Fin n → Fin N => Tuple.sort u)
-    (t := univ) (fun _ _ => mem_univ _)]
+  rw [D, map_sum, Z, Finset.card_eq_sum_card_fiberwise (f := fun u : Fin n → Fin N => Tuple.sort u)
+    (t := univ) (fun _ _ => mem_univ _), Nat.cast_sum]
   refine Finset.sum_congr rfl fun π _ => ?_
-  congr 1
-  ext u
-  simp only [mem_filter, mem_univ, true_and]
-  constructor
-  · rintro ⟨hu, hπ⟩
-    refine ⟨fun x hx => ?_, hu⟩
-    rw [← sort_apply_eq_iff, hu] at hx
-    exact hπ x hx
-  · rintro ⟨hu, hπ⟩
-    refine ⟨hπ, fun x hx => hu x ?_⟩
-    rw [← sort_apply_eq_iff, hπ]; exact hx
+  rw [Finset.filter_filter]
+  have hkey : ∀ u : Fin n → Fin N, Tuple.sort u = π → ((∀ x, ¬ IsFixed u x) ↔ ∀ i, π i ≠ i) := by
+    rintro u rfl
+    simp [← sort_apply_eq_iff]
+  split_ifs with h
+  · rw [Finset.filter_congr (q := fun u => Tuple.sort u = π) fun u _ => ⟨fun hu => hu.2,
+      fun hu => ⟨(hkey u hu).2 h, hu⟩⟩, card_sort_eq, ← monomial_one_right_eq_X_pow, T_monomial,
+      one_mul]
+  · rw [map_zero, Finset.filter_false_of_mem fun u _ hu => h ((hkey u hu.2).1 hu.1)]
+    simp
 
 private lemma weighted_choose_add_eq_mul_choose (m N d : ℕ) :
     ((d : ℝ) + 1) * ((N + m + 1 - d).choose (m + 2) : ℝ)
@@ -286,15 +261,7 @@ theorem T_L (n N : ℕ) (hn : 2 ≤ n) (Q : ℝ[X]) :
     have hpoly : (1 + (((m + 2 : ℕ) : ℝ[X]) - 1) * X) * monomial d c
         + X * (1 - X) * derivative (monomial d c)
         = monomial d (c * ((d : ℝ) + 1)) + monomial (d + 1) (c * ((m : ℝ) + 1 - d)) := by
-      rw [derivative_monomial]
-      rcases d with _ | d
-      · simp only [CharP.cast_eq_zero, mul_zero, monomial_zero_right, mul_zero, add_zero]
-        simp only [← C_mul_X_pow_eq_monomial, map_add, map_mul, map_sub, map_natCast, map_one,
-          map_zero]
-        push_cast; ring
-      · simp only [← C_mul_X_pow_eq_monomial, Nat.add_sub_cancel, map_add, map_mul, map_sub,
-          map_natCast, map_one]
-        push_cast; ring
+      rcases d with _ | d <;> simp [← C_mul_X_pow_eq_monomial] <;> ring
     rw [hpoly, map_add, T_monomial, T_monomial, T_monomial]
     have := weighted_choose_add_eq_mul_choose m N d
     rw [show N + (m + 2) - 1 - d = N + m + 1 - d by lia,
