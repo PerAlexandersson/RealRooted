@@ -71,21 +71,16 @@ theorem wasserstein_diamondProductList_le {fs gs : List ℝ[X]}
       (fs.zipWith (fun f g => (f.natDegree : ℝ) ^ 2 / ((fs.map natDegree).sum : ℝ) ^ 2 *
         (TauCeti.wassersteinEDist 1 (empiricalRootMeasure f) (empiricalRootMeasure g)).toReal)
         gs).sum := by
-  have hd : (diamondProductList fs).natDegree = (diamondProductList gs).natDegree := by
-    rw [natDegree_diamondProductList (fun f hm => (hf f hm).ne_zero),
-      natDegree_diamondProductList (fun g hm => (hg g hm).ne_zero)]
-    apply congrArg List.sum
+  have hs : fs.map natDegree = gs.map natDegree := by
     rwa [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-  have hfd : (diamondProductList fs).natDegree = (fs.map natDegree).sum :=
-    natDegree_diamondProductList (fun f hm => (hf f hm).ne_zero)
+  have hfd := natDegree_diamondProductList (fun f hm => (hf f hm).ne_zero)
+  have hgd := natDegree_diamondProductList (fun g hm => (hg g hm).ne_zero)
   rw [wassersteinEDist_empiricalRootMeasure_toReal
     (isRealRootedIn_diamondProductList hf).splits (isRealRootedIn_diamondProductList hg).splits
-    hd (hfd.trans_ne hN), hfd, sum_degree_sq_mul_wasserstein_toReal hdeg
-      (fun f hm => (hf f hm).splits) (fun g hm => (hg g hm).splits)]
-  have hp : (0 : ℝ) < (fs.map natDegree).sum := by exact_mod_cast Nat.pos_of_ne_zero hN
-  rw [div_le_div_iff₀ hp (sq_pos_of_pos hp)]
-  have h := rootDistance_diamondProductList_mul_le hdeg hf hg
-  nlinarith
+    (by rw [hfd, hgd, hs]) (hfd.trans_ne hN), hfd,
+    sum_degree_sq_mul_wasserstein_toReal hdeg (fun f hm => (hf f hm).splits)
+      (fun g hm => (hg g hm).splits), div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith [rootDistance_diamondProductList_mul_le hdeg hf hg]
 
 /-- The universal empirical root comparison with the ordered Bell polynomial of total degree.
 The bound is the sum of squared factor degrees divided by the squared total degree. -/
@@ -125,22 +120,15 @@ theorem wasserstein_derivProductPow_betaCoeff_one_le {f g : ℝ[X]} {n : ℕ}
         (1 / (n : ℝ)) *
           (TauCeti.wassersteinEDist 1
             (empiricalRootMeasure f) (empiricalRootMeasure g)).toReal := by
-  have hfP := isRealRootedIn_derivProductPow_betaCoeff_one hf n
-  have hgP := isRealRootedIn_derivProductPow_betaCoeff_one hg n
   have hfd := natDegree_derivProductPow_betaCoeff_one hf.ne_zero n
   have hgd := natDegree_derivProductPow_betaCoeff_one hg.ne_zero n
-  rw [wassersteinEDist_empiricalRootMeasure_toReal hfP.splits hgP.splits
-    (by rw [hfd, hgd, hd]) (by rw [hfd]; exact Nat.mul_ne_zero hn hpos),
-    wassersteinEDist_empiricalRootMeasure_toReal hf.splits hg.splits hd hpos, hfd,
-    Nat.cast_mul]
-  have h := rootDistance_betaProductPow_div_le one_pos hf hg hd hpos hn
-  have hcoef : (1 + (f.natDegree : ℝ) - 1) /
-      (1 + (n : ℝ) * f.natDegree - 1) = 1 / (n : ℝ) := by
-    have hdR : (f.natDegree : ℝ) ≠ 0 := by exact_mod_cast hpos
-    have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn
-    field_simp
-    ring
-  rwa [hcoef] at h
+  rw [wassersteinEDist_empiricalRootMeasure_toReal
+    (isRealRootedIn_derivProductPow_betaCoeff_one hf n).splits
+    (isRealRootedIn_derivProductPow_betaCoeff_one hg n).splits (by rw [hfd, hgd, hd])
+    (by rw [hfd]; exact Nat.mul_ne_zero hn hpos),
+    wassersteinEDist_empiricalRootMeasure_toReal hf.splits hg.splits hd hpos, hfd, Nat.cast_mul]
+  simpa only [add_sub_cancel_left, div_mul_cancel_right₀ (Nat.cast_ne_zero (R := ℝ).2 hpos),
+    one_div] using rootDistance_betaProductPow_div_le one_pos hf hg hd hpos hn
 
 /-- The empirical roots of the `n`th diamond power of any positive-degree interval
 kernel are within `1 / n` of the ordered Bell reference of degree `n * deg f`. -/

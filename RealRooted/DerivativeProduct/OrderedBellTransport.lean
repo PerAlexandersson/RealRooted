@@ -63,24 +63,17 @@ theorem wassersteinEDist_finset_dirac_monotone {n : ℕ} (hn : n ≠ 0)
         ((n : ℝ≥0∞)⁻¹ • ∑ i, Measure.dirac (g i)) =
       ENNReal.ofReal ((∑ i, |f i - g i|) / n) := by
   let μ : Measure (Fin n) := (n : ℝ≥0∞)⁻¹ • ∑ i, Measure.dirac i
-  have : IsProbabilityMeasure μ := by
-    constructor
-    change (n : ℝ≥0∞)⁻¹ * (∑ i : Fin n, Measure.dirac i) univ = 1
-    rw [show (∑ i : Fin n, Measure.dirac i) univ = (n : ℝ≥0∞) by simp]
-    exact ENNReal.inv_mul_cancel (by exact_mod_cast hn) (by simp)
+  have : IsProbabilityMeasure μ := ⟨by simp [μ, ENNReal.inv_mul_cancel, hn]⟩
   have hmap (label : Fin n → ℝ) :
       μ.map label = (n : ℝ≥0∞)⁻¹ • ∑ i, Measure.dirac (label i) := by
-    dsimp only [μ]
-    rw [Measure.map_smul _ (measurable_of_finite label).aemeasurable, Measure.map_finset_sum'
-      (measurable_of_finite label).aemeasurable]
-    simp only [Measure.map_dirac' (measurable_of_finite label)]
+    simp [μ, Measure.map_smul, Measure.map_finset_sum', Measure.map_dirac',
+      measurable_of_finite, Measurable.aemeasurable]
   rw [← hmap f, ← hmap g, wassersteinEDist_map_monotone μ f g hf hg]
-  dsimp only [μ]
-  rw [lintegral_smul_measure, lintegral_finsetSum_measure]
-  simp only [lintegral_dirac, Real.eNorm_eq_ofReal_abs]
-  rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => abs_nonneg (f i - g i)),
-    ENNReal.ofReal_div_of_pos (by exact_mod_cast Nat.pos_of_ne_zero hn),
-    ENNReal.ofReal_natCast, div_eq_mul_inv, mul_comm, smul_eq_mul]
+  simp only [μ, lintegral_smul_measure, lintegral_finsetSum_measure, lintegral_dirac,
+    Real.eNorm_eq_ofReal_abs, smul_eq_mul]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => abs_nonneg (f i - g i),
+    ENNReal.ofReal_div_of_pos (Nat.cast_pos.2 (by lia)), ENNReal.ofReal_natCast, div_eq_mul_inv,
+    mul_comm]
 
 private theorem ofFn_orderedRoot_eq {p : ℝ[X]} {n : ℕ} (hc : p.roots.card = n) :
     List.ofFn (orderedRoot p n) = p.roots.sort (· ≤ ·) := by

@@ -84,30 +84,16 @@ theorem uniqueness_of_positive_eigenvector (hA_prim : IsPrimitive A) (hr_pos : 0
     (hv_pos : ∀ i, 0 < v i) (hw_pos : ∀ i, 0 < w i) :
     ∃ c : ℝ, 0 < c ∧ v = c • w := by
   let c := Finset.univ.inf' Finset.univ_nonempty (fun i => v i / w i)
-  have hc_pos : 0 < c := by
-    apply (Finset.lt_inf'_iff Finset.univ_nonempty).mpr
-    exact fun i _ => div_pos (hv_pos i) (hw_pos i)
+  have hc_pos : 0 < c := (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ =>
+    div_pos (hv_pos i) (hw_pos i)
   let z := v - c • w
-  have hz_nonneg : ∀ i, 0 ≤ z i := fun i => by
-    simp only [z, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_nonneg]
-    exact (le_div_iff₀ (hw_pos i)).mp (Finset.inf'_le _ (Finset.mem_univ i))
-  have hz_eig : A *ᵥ z = r • z := by
-    dsimp [z]
-    exact mulVec_sub_smul_eq_smul_sub_of_mulVec_smul hv_eig hw_eig
-  by_cases h_z_is_zero : z = 0
-  · use c, hc_pos
-    ext i
-    simpa [z, sub_eq_zero] using congr_fun h_z_is_zero i
-  · have hz_has_zero : ∃ i₀, z i₀ = 0 := by
-      obtain ⟨i₀, _, hi₀_eq_inf⟩ :=
-        Finset.exists_mem_eq_inf' Finset.univ_nonempty (fun i => v i / w i)
-      use i₀
-      simp only [z, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_eq_zero]
-      exact (mul_inv_eq_iff_eq_mul₀ (ne_of_gt (hw_pos i₀))).mp hi₀_eq_inf.symm
-    obtain ⟨i₀, hi₀_zero⟩ := hz_has_zero
-    have h_contra :=
-      eigenvector_no_zero_entries_of_primitive hA_prim hr_pos hz_eig hz_nonneg h_z_is_zero i₀
-        hi₀_zero
-    exact h_contra.elim
+  refine ⟨c, hc_pos, ?_⟩
+  by_contra hne
+  obtain ⟨i₀, _, hi₀⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (fun i => v i / w i)
+  exact eigenvector_no_zero_entries_of_primitive hA_prim hr_pos
+    (mulVec_sub_smul_eq_smul_sub_of_mulVec_smul hv_eig hw_eig : A *ᵥ z = r • z)
+    (fun i => sub_nonneg.2 ((le_div_iff₀ (hw_pos i)).1 (Finset.inf'_le _ (Finset.mem_univ i))))
+    (fun h => hne (sub_eq_zero.1 h)) i₀
+    (sub_eq_zero.2 ((mul_inv_eq_iff_eq_mul₀ (hw_pos i₀).ne').1 hi₀.symm))
 
 end Matrix

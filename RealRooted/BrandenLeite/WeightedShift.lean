@@ -195,28 +195,10 @@ theorem weightedGreenKernel_apply
   rw [weightedGreenKernel, Matrix.finiteGeomSum, Matrix.sum_apply]
   simp_rw [weightedLowerShift_pow_apply]
   by_cases hji : j.val ≤ i.val
-  · rw [ite_eq_left hji]
-    let q := i.val - j.val
-    have hq : q ∈ Finset.range (N + 1) := by
-      rw [Finset.mem_range]
-      dsimp only [q]
-      lia
-    rw [Finset.sum_eq_single q]
-    · rw [ite_eq_left]
-      dsimp only [q]
-      lia
-    · intro q' hq' hne
-      rw [ite_eq_right]
-      intro heq
-      apply hne
-      dsimp only [q]
-      lia
-    · exact fun h => (h hq).elim
+  · rw [ite_eq_left hji, Finset.sum_eq_single_of_mem (i.val - j.val)
+      (Finset.mem_range.2 (by lia)) fun q _ hq => ite_eq_right (by lia), ite_eq_left (by lia)]
   · rw [ite_eq_right hji]
-    apply Finset.sum_eq_zero
-    intro q hq
-    rw [ite_eq_right]
-    exact fun heq => hji (by lia)
+    exact Finset.sum_eq_zero fun q _ => ite_eq_right (by lia)
 
 /-- The finite Green kernel is lower triangular. -/
 theorem weightedGreenKernel_apply_eq_zero_of_lt

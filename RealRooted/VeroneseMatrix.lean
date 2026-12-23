@@ -356,17 +356,11 @@ theorem veroneseLinearFactorMatrixDesc_has2x2_nonlast
       ((veroneseLinearFactorRowDesc r a i₂).get
         ⟨j₂.1, by simp [length_veroneseLinearFactorRowDesc]⟩) := by
   intro s t hs _
-  rw [get_veroneseLinearFactorRowDesc_of_nonlast (hi := hrow₁),
-    get_veroneseLinearFactorRowDesc_of_nonlast (hi := hrow₁),
-    get_veroneseLinearFactorRowDesc_of_nonlast (hi := hrow₂),
+  simp only [get_veroneseLinearFactorRowDesc_of_nonlast (hi := hrow₁),
     get_veroneseLinearFactorRowDesc_of_nonlast (hi := hrow₂)]
-  exact interl_const_entries_affine_of_det_nonneg
-      (veroneseLinearFactorConstEntry_nonneg ha i₁ j₁)
-      (veroneseLinearFactorConstEntry_nonneg ha i₁ j₂)
-      (veroneseLinearFactorConstEntry_nonneg ha i₂ j₁)
-      (veroneseLinearFactorConstEntry_nonneg ha i₂ j₂)
-      hs
-      (veroneseLinearFactorConstEntry_det_nonneg ha hi hj)
+  refine interl_const_entries_affine_of_det_nonneg ?_ ?_ ?_ ?_ hs
+    (veroneseLinearFactorConstEntry_det_nonneg ha hi hj) <;>
+    exact veroneseLinearFactorConstEntry_nonneg ha _ _
 
 /-- The entry of the last row in column `j`: `a` if `j` is the last column, and `0` otherwise. -/
 def veroneseLinearFactorLastConstEntry {r : ℕ} (a : ℝ) (j : Fin r) : ℝ :=

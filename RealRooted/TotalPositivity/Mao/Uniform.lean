@@ -109,36 +109,29 @@ private lemma uniform_entry_recurrence_of_pos (n : ℕ) {k : ℕ} (hk : 1 ≤ k)
   rw [h]; push_cast; ring
 
 include hB_lt hP_eq hP0 hrec hβ hα in
-private lemma uniform_entry_pos : ∀ {n k : ℕ}, k ≤ n → 0 < B n k := by
+private theorem uniform_entry_pos : ∀ {n k : ℕ}, k ≤ n → 0 < B n k := by
   intro n
   induction n with
   | zero =>
     intro k hk
-    have hk0 : k = 0 := by lia
-    subst hk0
-    rw [uniform_entry_zero_right hB_lt hP_eq hP0 hrec 0]; norm_num
+    obtain rfl : k = 0 := by lia
+    exact lt_of_lt_of_eq one_pos (uniform_entry_zero_right hB_lt hP_eq hP0 hrec 0).symm
   | succ n ih =>
     intro k hk
     cases k with
-    | zero => rw [uniform_entry_zero_right hB_lt hP_eq hP0 hrec (n + 1)]; norm_num
+    | zero =>
+      exact lt_of_lt_of_eq one_pos (uniform_entry_zero_right hB_lt hP_eq hP0 hrec (n + 1)).symm
     | succ j =>
       rw [uniform_entry_recurrence_succ hB_lt hP_eq hrec n j]
-      have hj_le : j ≤ n := by lia
-      have hB_prev : 0 < B n j := ih hj_le
       have hB_cur : 0 ≤ B n (j + 1) := by
         by_cases hj1 : j + 1 ≤ n
         · exact (ih hj1).le
-        · rw [hB_lt (by lia : n < j + 1)]
-      have hsub : (0 : ℝ) ≤ (n : ℝ) - (j : ℝ) := by
-        have hle : (j : ℝ) ≤ (n : ℝ) := by exact_mod_cast hj_le
-        linarith
-      have hterm1 : 0 ≤ (1 + β * ((j + 1 : ℕ) : ℝ)) * B n (j + 1) :=
-        mul_nonneg (by positivity) hB_cur
-      have hterm2 : 0 < (α n + β * ((n : ℝ) - (j : ℝ))) * B n j := by
-        have hαn := hα n
-        have : 0 ≤ β * ((n : ℝ) - (j : ℝ)) := mul_nonneg hβ.le hsub
-        exact mul_pos (by linarith) hB_prev
-      linarith
+        · exact (hB_lt (by lia : n < j + 1)).ge
+      have hsub : (0 : ℝ) ≤ (n : ℝ) - (j : ℝ) := sub_nonneg.2 (by exact_mod_cast (by lia : j ≤ n))
+      have := mul_nonneg hβ.le hsub
+      have := hα n
+      exact add_pos_of_nonneg_of_pos (mul_nonneg (by positivity) hB_cur)
+        (mul_pos (by linarith) (ih (by lia)))
 
 include hB_lt hP_eq hP0 hrec hβ hα in
 private lemma uniform_coeff_nonneg (n k : ℕ) : 0 ≤ (P n).coeff k := by
@@ -161,25 +154,19 @@ private lemma uniform_eval_zero (n : ℕ) : (P n).eval 0 = 1 := by
   exact uniform_entry_zero_right hB_lt hP_eq hP0 hrec n
 
 include hB_lt hP_eq hP0 hrec hβ hα in
-private lemma uniform_splits (n : ℕ) : (P n).Splits := by
+private theorem uniform_splits (n : ℕ) : (P n).Splits := by
   induction n with
-  | zero => rw [hP0]; exact Polynomial.Splits.one
+  | zero => exact hP0 ▸ Polynomial.Splits.one
   | succ n ih =>
     have hnn (m : ℕ) : HasNonnegCoeffs (P m) :=
       uniform_coeff_nonneg hB_lt hP_eq hP0 hrec hβ hα m
-    have hne (m : ℕ) : P m ≠ 0 := by
-      intro hz
-      have h := uniform_eval_zero hB_lt hP_eq hP0 hrec m
-      rw [hz, Polynomial.eval_zero] at h
-      exact zero_ne_one h
+    have hne (m : ℕ) : P m ≠ 0 := fun hz => by
+      simpa [hz] using uniform_eval_zero hB_lt hP_eq hP0 hrec m
+    have hd := uniform_natDegree hB_lt hP_eq hP0 hrec hβ hα
     have hstep := MaWang.strictInterl_derivative_of_nonpos_of_recurrence_of_splits ih (hrec n)
-      ((hnn (n + 1)).pos_leadingCoeff (hne (n + 1)))
-      (by rw [uniform_natDegree hB_lt hP_eq hP0 hrec hβ hα n,
-        uniform_natDegree hB_lt hP_eq hP0 hrec hβ hα (n + 1)]; lia)
-      (by rw [uniform_natDegree hB_lt hP_eq hP0 hrec hβ hα n,
-        uniform_natDegree hB_lt hP_eq hP0 hrec hβ hα (n + 1)])
+      ((hnn (n + 1)).pos_leadingCoeff (hne (n + 1))) (by simp [hd]) (by simp [hd])
       ((hnn n).pos_leadingCoeff (hne n)) ?_
-    · rw [hrec n]; exact hstep.2.1.2
+    · exact hrec n ▸ hstep.2.1.2
     · intro r hr
       have hr0 := roots_nonpos_of_hasNonnegCoeffs (hnn n) r ((Polynomial.mem_roots (hne n)).mpr hr)
       simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
@@ -342,38 +329,30 @@ private lemma uniform_coeffMinor_split
   rw [hfirst]; ring
 
 include hB_lt hP_eq hP0 hrec hβ hα hcond in
-private lemma uniform_contiguous_three_pos {n k : ℕ} (hk : k ≤ n) :
+private theorem uniform_contiguous_three_pos {n k : ℕ} (hk : k ≤ n) :
     0 < (B.submatrix (fun a : Fin 3 ↦ n + a.1) (fun b : Fin 3 ↦ k + b.1)).det := by
   have hdet_eq :
       (B.submatrix (fun a : Fin 3 ↦ n + a.1) (fun b : Fin 3 ↦ k + b.1)).det =
         coeffMinor ![P n, P (n + 1), P (n + 2)] ![k, k + 1, k + 2] := by
     rw [coeffMinor_eq_det]
-    congr 1; ext a b
+    congr 1
+    ext a b
     fin_cases a <;> fin_cases b <;>
       simp [Matrix.submatrix_apply, uniform_coeff_eq hB_lt hP_eq]
   rw [hdet_eq]
   obtain ⟨r, hr, hf⟩ := uniform_factorization hB_lt hP_eq hP0 hrec hβ hα n
   rw [uniform_coeffMinor_split hrec r hf ![k, k + 1, k + 2]]
   have hK : StrictMono (![k, k + 1, k + 2] : Fin 3 → ℕ) := by
-    intro a b hab; fin_cases a <;> fin_cases b <;> simp_all
-  have hfirst_nonneg :
-      0 ≤ β * (α (n + 1) - α n + β) *
-        coeffMinor ![rootDeletionPoly r ∅,
-          Polynomial.X * rootDeletionSum r 1,
-          Polynomial.X * rootDeletionPoly r ∅] ![k, k + 1, k + 2] :=
-    mul_nonneg (mul_nonneg hβ.le (hcond n)) (coeffMinor_first_summand_nonneg hr hK)
-  have hsecond_pos :
-      0 < coeffMinor ![rootDeletionPoly r ∅,
-        Polynomial.X * (Polynomial.C (α n) * rootDeletionPoly r ∅ +
-          Polynomial.C β * rootDeletionSum r 1),
-        Polynomial.X ^ 2 * (Polynomial.C (α n * α (n + 1)) * rootDeletionPoly r ∅ +
-          Polynomial.C (β * (α n + α (n + 1) + β)) * rootDeletionSum r 1 +
-          Polynomial.C (2 * β ^ 2) * rootDeletionSum r 2)] ![k, k + 1, k + 2] := by
-    refine coeffMinor_second_summand_pos hr (hα n) hβ.le (mul_pos (hα n) (hα (n + 1))) ?_ ?_ ?_ hk
-    · have h1 := hα n; have h2 := hα (n + 1); positivity
-    · positivity
-    · have hc := hcond n; have hsq : 0 ≤ β ^ 2 := sq_nonneg β; nlinarith
-  linarith
+    intro a b hab
+    fin_cases a <;> fin_cases b <;> simp_all
+  refine add_pos_of_nonneg_of_pos
+    (mul_nonneg (mul_nonneg hβ.le (hcond n)) (coeffMinor_first_summand_nonneg hr hK))
+    (coeffMinor_second_summand_pos hr (hα n) hβ.le (mul_pos (hα n) (hα (n + 1))) ?_ ?_ ?_ hk)
+  · have h1 := hα n
+    have h2 := hα (n + 1)
+    positivity
+  · positivity
+  · nlinarith [hcond n, sq_nonneg β]
 
 end UniformHelpers
 
