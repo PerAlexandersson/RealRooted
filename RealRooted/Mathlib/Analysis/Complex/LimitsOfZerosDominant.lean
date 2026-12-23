@@ -40,26 +40,16 @@ private theorem tendsto_sum_div_pow {κ : Type*} (s : Finset κ) (a b : κ → �
     (hsmall : ∀ k ∈ s, k ≠ i → ‖b k‖ < ‖b i‖) :
     Tendsto (fun n : ℕ => (∑ k ∈ s, a k * b k ^ n) / b i ^ n) atTop (𝓝 (a i)) := by
   classical
-  have ht : Tendsto (fun n : ℕ => ∑ k ∈ s.erase i, a k * (b k / b i) ^ n)
-      atTop (𝓝 0) := by
-    have hterm : ∀ k ∈ s.erase i,
-        Tendsto (fun n : ℕ => a k * (b k / b i) ^ n) atTop (𝓝 (0 : ℂ)) := by
-      intro k hk
-      have hnorm : ‖b k / b i‖ < 1 := by
+  have h : ∀ k ∈ s, Tendsto (fun n : ℕ => a k * (b k / b i) ^ n) atTop
+      (𝓝 (if k = i then a i else 0)) := by
+    intro k hk
+    by_cases hki : k = i
+    · simp [hki, hb]
+    · have hn : ‖b k / b i‖ < 1 := by
         rw [norm_div]
-        exact (div_lt_one (norm_pos_iff.mpr hb)).mpr
-          (hsmall k (Finset.mem_of_mem_erase hk) (Finset.ne_of_mem_erase hk))
-      simpa only [mul_zero] using
-        tendsto_const_nhds.mul (tendsto_pow_atTop_nhds_zero_of_norm_lt_one hnorm)
-    simpa only [Finset.sum_const_zero] using tendsto_finsetSum (s.erase i) hterm
-  have heq : ∀ n : ℕ, (∑ k ∈ s, a k * b k ^ n) / b i ^ n =
-      a i + ∑ k ∈ s.erase i, a k * (b k / b i) ^ n := by
-    intro n
-    rw [← Finset.sum_erase_add _ _ hi, add_div, mul_div_cancel_right₀ _ (pow_ne_zero n hb)]
-    rw [Finset.sum_div, add_comm]
-    congr 1
-    exact Finset.sum_congr rfl fun k _ => by rw [div_pow]; ring
-  simpa only [heq, add_zero] using tendsto_const_nhds.add ht
+        exact (div_lt_one (norm_pos_iff.mpr hb)).mpr (hsmall k hk hki)
+      simpa [hki] using tendsto_const_nhds.mul (tendsto_pow_atTop_nhds_zero_of_norm_lt_one hn)
+  simpa [Finset.sum_div, div_pow, mul_div_assoc, hi] using tendsto_finsetSum s h
 
 /-- A convergent sequence of roots has the modulus of its dominant base when the normalized
 powers converge to a nonzero coefficient. -/

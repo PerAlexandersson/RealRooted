@@ -68,18 +68,10 @@ theorem tendsto_of_negative_power_coefficient_recurrence
           ((n - k : ℕ) + κ₀ * (k + 1 : ℕ)) *
             ∑ j ∈ Finset.range (i + 1), h₀ (k + 1) j * p₀ (n - k) (i - j))
     (n i : ℕ) : Tendsto (fun t => p t n i) l (𝓝 (p₀ n i)) := by
-  refine tendsto_of_finite_coefficient_recurrence
-    (a := fun t n _ k j => -((n + 1 : ℕ) : ℝ)⁻¹ *
-      ((n - k : ℕ) + κ t * (k + 1 : ℕ)) * h t (k + 1) j)
-    (a₀ := fun n _ k j => -((n + 1 : ℕ) : ℝ)⁻¹ *
-      ((n - k : ℕ) + κ₀ * (k + 1 : ℕ)) * h₀ (k + 1) j)
-    hpzero ?_ ?_ ?_ n i
-  · intro n i k j
-    exact (tendsto_const_nhds.mul
-      (tendsto_const_nhds.add (hκ.mul tendsto_const_nhds))).mul (hh (k + 1) j)
-  · intro t n i
-    simpa only [Finset.mul_sum, mul_assoc] using hrec t n i
-  · intro n i
-    simpa only [Finset.mul_sum, mul_assoc] using hrec₀ n i
+  refine tendsto_of_finite_coefficient_recurrence hpzero
+    (fun n i k j => (tendsto_const_nhds.mul
+      (tendsto_const_nhds.add (hκ.mul tendsto_const_nhds))).mul (hh (k + 1) j))
+    (fun t n i => by simpa only [Finset.mul_sum, mul_assoc] using hrec t n i)
+    (fun n i => by simpa only [Finset.mul_sum, mul_assoc] using hrec₀ n i) n i
 
 end RealRooted.BrandenLeite

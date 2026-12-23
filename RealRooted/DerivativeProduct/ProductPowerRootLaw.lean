@@ -92,24 +92,17 @@ theorem tendsto_wasserstein_derivProductPowMap_reference {β : ℝ} (hβ : 0 < �
         (generalizedGeometricPolynomial β ((p n).natDegree * g.natDegree)))).toReal)
       atTop (𝓝 0) := by
   obtain ⟨C, _, hC⟩ := exists_uniform_wasserstein_derivProductPowMap hβ hg hJ hT
-  have hdpos : (0 : ℝ) < g.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hg
   have hN : Tendsto (fun n => ((p n).natDegree : ℝ) * g.natDegree) atTop atTop :=
-    (tendsto_natCast_atTop_atTop.comp hdeg).atTop_mul_const hdpos
-  have hden : Tendsto (fun n => β + (p n).natDegree * g.natDegree - 1) atTop atTop :=
-    by
-      simpa only [sub_eq_add_neg] using
-        tendsto_atTop_add_const_right atTop (-1 : ℝ)
-          (tendsto_atTop_add_const_left atTop β hN)
-  have herr := (hN.const_div_atTop C).mul (hden.const_div_atTop (1 : ℝ))
-  have herr2 := hden.const_div_atTop (β + 2 * g.natDegree - 1)
-  have hbound : Tendsto (fun n =>
-      C / (((p n).natDegree * g.natDegree : ℕ) *
-          (β + (p n).natDegree * g.natDegree - 1)) +
-        (β + 2 * g.natDegree - 1) / (β + (p n).natDegree * g.natDegree - 1))
-      atTop (𝓝 0) := by
-    simpa only [mul_zero, zero_add, Nat.cast_mul, div_mul_div_comm, mul_one] using herr.add herr2
-  apply squeeze_zero' (Filter.Eventually.of_forall (fun _ => ENNReal.toReal_nonneg)) ?_ hbound
+    (tendsto_natCast_atTop_atTop.comp hdeg).atTop_mul_const
+      (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hg))
+  have hden : Tendsto (fun n => β + (p n).natDegree * g.natDegree - 1) atTop atTop := by
+    convert tendsto_atTop_add_const_right atTop (β - 1) hN using 2
+    ring
+  have hb := (tendsto_const_nhds (x := C).div_atTop (hN.atTop_mul_atTop₀ hden)).add
+    (tendsto_const_nhds (x := β + 2 * g.natDegree - 1).div_atTop hden)
+  rw [add_zero] at hb
+  refine squeeze_zero' (Filter.Eventually.of_forall fun _ => ENNReal.toReal_nonneg) ?_ hb
   filter_upwards [hdeg.eventually (eventually_ge_atTop 1)] with n hn
-  exact hC (p n) (hp n) (by lia)
+  simpa only [Nat.cast_mul] using hC (p n) (hp n) (by lia)
 
 end RealRooted

@@ -307,36 +307,14 @@ lemma tangentRoot_neg (n j : ℕ) (hj0 : 0 < j) (hjn : 2 * j < n) :
 lemma tangentRoot_strictAnti {n i j : ℕ} (hi0 : 0 < i) (hij : i < j)
     (hjn : 2 * j < n) :
     tangentRoot n j < tangentRoot n i := by
-  have hijn : 2 * i < n := by lia
-  have hj0 : 0 < j := by lia
-  have hthetai := angle_mem_Ioo_zero_pi_div_two n i hi0 hijn
-  have hthetaj := angle_mem_Ioo_zero_pi_div_two n j hj0 hjn
-  have hnpos_nat : 0 < n := by lia
-  have hnpos : (0 : ℝ) < n := Nat.cast_pos.mpr hnpos_nat
-  have hijR : (i : ℝ) < j := Nat.cast_lt.mpr hij
-  have hratio : (i : ℝ) / (n : ℝ) < (j : ℝ) / (n : ℝ) :=
-    div_lt_div_of_pos_right hijR hnpos
-  have htheta_lt :
-      Real.pi * (i : ℝ) / (n : ℝ) < Real.pi * (j : ℝ) / (n : ℝ) := by
-    calc
-      Real.pi * (i : ℝ) / (n : ℝ) =
-          Real.pi * ((i : ℝ) / (n : ℝ)) := by ring
-      _ < Real.pi * ((j : ℝ) / (n : ℝ)) :=
-          mul_lt_mul_of_pos_left hratio Real.pi_pos
-      _ = Real.pi * (j : ℝ) / (n : ℝ) := by ring
-  have htan_lt :
-      Real.tan (Real.pi * (i : ℝ) / (n : ℝ)) <
-        Real.tan (Real.pi * (j : ℝ) / (n : ℝ)) :=
-    Real.tan_lt_tan_of_nonneg_of_lt_pi_div_two
-      (le_of_lt hthetai.1) hthetaj.2 htheta_lt
-  have htan_i_nonneg : 0 ≤ Real.tan (Real.pi * (i : ℝ) / (n : ℝ)) :=
-    le_of_lt (Real.tan_pos_of_pos_of_lt_pi_div_two hthetai.1 hthetai.2)
-  have hsquare :
-      (Real.tan (Real.pi * (i : ℝ) / (n : ℝ))) ^ 2 <
-        (Real.tan (Real.pi * (j : ℝ) / (n : ℝ))) ^ 2 := by
-    simpa [pow_two] using mul_self_lt_mul_self htan_i_nonneg htan_lt
+  have hthetai := angle_mem_Ioo_zero_pi_div_two n i hi0 (by lia)
+  have hthetaj := angle_mem_Ioo_zero_pi_div_two n j (by lia) hjn
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast (by lia : 0 < n)
+  have htan_lt := Real.tan_lt_tan_of_nonneg_of_lt_pi_div_two hthetai.1.le hthetaj.2
+    (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left (by exact_mod_cast hij) Real.pi_pos) hnpos)
+  have := Real.tan_pos_of_pos_of_lt_pi_div_two hthetai.1 hthetai.2
   rw [tangentRoot]
-  exact neg_lt_neg hsquare
+  exact neg_lt_neg (pow_lt_pow_left₀ htan_lt this.le two_ne_zero)
 
 lemma oddBinomPolyReal_tangentRoot_eval_eq_zero
     (n j : ℕ) (hj0 : 0 < j) (hjle : j ≤ (n - 1) / 2) :

@@ -559,31 +559,16 @@ private theorem tendsto_descFactorial_two_ratio (j : ℕ) :
     Tendsto (fun n : ℕ =>
       (((2 * n).descFactorial 2 : ℝ) ^ j /
         ((2 * n).descFactorial (2 * j) : ℝ))) atTop (nhds 1) := by
-  have htwo : Tendsto (fun n : ℕ => 2 * n) atTop atTop := by
-    refine tendsto_atTop.2 ?_
-    intro b
-    filter_upwards [eventually_ge_atTop b] with a ha
-    lia
-  have hnum := (Nat.tendsto_descFactorial_div_pow_atTop 2).comp htwo
-  have hden := (Nat.tendsto_descFactorial_div_pow_atTop (2 * j)).comp htwo
-  have hquotient := (hnum.pow j).div hden (by norm_num)
-  have hlim : Tendsto (fun n : ℕ =>
-      ((((2 * n).descFactorial 2 : ℝ) / ((2 * n : ℕ) : ℝ) ^ 2) ^ j /
-        (((2 * n).descFactorial (2 * j) : ℝ) /
-          ((2 * n : ℕ) : ℝ) ^ (2 * j)))) atTop (nhds 1) := by
-    change Tendsto (fun n : ℕ =>
-      ((((2 * n).descFactorial 2 : ℝ) / ((2 * n : ℕ) : ℝ) ^ 2) ^ j /
-        (((2 * n).descFactorial (2 * j) : ℝ) /
-          ((2 * n : ℕ) : ℝ) ^ (2 * j)))) atTop (nhds (1 ^ j / 1)) at hquotient
-    norm_num at hquotient ⊢
-    exact hquotient
-  exact hlim.congr' (by
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn0 : ((2 * n : ℕ) : ℝ) ≠ 0 := by positivity
-    have hpow : (((2 * n : ℕ) : ℝ) ^ 2) ^ j =
-        ((2 * n : ℕ) : ℝ) ^ (2 * j) := by rw [pow_mul]
-    rw [div_pow, hpow]
-    field_simp)
+  have htwo : Tendsto (fun n : ℕ => 2 * n) atTop atTop :=
+    tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_left n two_pos) tendsto_id
+  have hq := (((Nat.tendsto_descFactorial_div_pow_atTop 2).comp htwo).pow j).div
+    ((Nat.tendsto_descFactorial_div_pow_atTop (2 * j)).comp htwo) (by norm_num)
+  rw [one_pow, div_one] at hq
+  refine hq.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn0 : ((2 * n : ℕ) : ℝ) ≠ 0 := by positivity
+  simp only [Pi.div_apply, Function.comp_apply, div_pow, ← pow_mul]
+  field_simp
 
 /-- If every limiting Appell polynomial splits, all its defining coefficients
 are nonnegative. -/

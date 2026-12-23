@@ -46,29 +46,15 @@ theorem tendsto_charpoly_coeff {n : ℕ}
     (h : ∀ i j, Tendsto (fun k => M k i j) atTop (𝓝 (M₀ i j))) (i : ℕ) :
     Tendsto (fun k => (M k).charpoly.coeff i) atTop (𝓝 (M₀.charpoly.coeff i)) := by
   by_cases hi : i ≤ n
-  · let d := n - i
-    have hd : d ≤ n := Nat.sub_le n i
-    have hindex : n - d = i := Nat.sub_sub_self hi
-    simp_rw [show ∀ A : Matrix (Fin n) (Fin n) ℝ,
+  · simp_rw [show ∀ A : Matrix (Fin n) (Fin n) ℝ,
         A.charpoly.coeff i =
-          (-1 : ℝ) ^ d * ∑ s ∈ Finset.univ.powersetCard d,
-            (A.submatrix (Subtype.val : s → Fin n) Subtype.val).det by
-      intro A
-      simpa [Fintype.card_fin, hindex] using
-        A.charpoly_coeff_eq_sum_minors d (by simpa using hd)]
-    apply Tendsto.const_mul
-    apply tendsto_finsetSum
-    intro s hs
-    apply tendsto_det
-    intro a b
-    simpa only [Matrix.submatrix_apply] using h (a : Fin n) (b : Fin n)
-  · have hni : n < i := Nat.lt_of_not_ge hi
-    have hzero : ∀ A : Matrix (Fin n) (Fin n) ℝ, A.charpoly.coeff i = 0 := by
-      intro A
-      apply Polynomial.coeff_eq_zero_of_natDegree_lt
-      have hdeg : A.charpoly.natDegree = n := by
-        simpa only [Fintype.card_fin] using A.charpoly_natDegree_eq_dim
-      rwa [hdeg]
+          (-1 : ℝ) ^ (n - i) * ∑ s ∈ Finset.univ.powersetCard (n - i),
+            (A.submatrix (Subtype.val : s → Fin n) Subtype.val).det from fun A => by
+      simpa [Fintype.card_fin, Nat.sub_sub_self hi] using
+        A.charpoly_coeff_eq_sum_minors (n - i) (by simp)]
+    exact Tendsto.const_mul _ (tendsto_finsetSum _ fun s _ => tendsto_det fun a b => h _ _)
+  · have hzero : ∀ A : Matrix (Fin n) (Fin n) ℝ, A.charpoly.coeff i = 0 := fun A =>
+      coeff_eq_zero_of_natDegree_lt (by rw [A.charpoly_natDegree_eq_dim, Fintype.card_fin]; lia)
     simp_rw [hzero]
     exact tendsto_const_nhds
 

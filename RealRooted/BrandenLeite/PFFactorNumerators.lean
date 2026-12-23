@@ -271,24 +271,14 @@ theorem tendsto_coeff_pfFactorNumerator
     (n q : ℕ) :
     Tendsto (fun m ↦ (pfFactorNumerator (g m) (h m) n).coeff q)
       atTop (𝓝 ((pfFactorNumerator g₀ h₀ n).coeff q)) := by
-  have hG : ∀ i j,
-      Tendsto (fun m ↦ finiteToeplitz (g m) n i j) atTop
-        (𝓝 (finiteToeplitz g₀ n i j)) := by
-    intro i j
+  have key : ∀ {f : ℕ → ℕ → ℝ} {f₀ : ℕ → ℝ}, (∀ i, Tendsto (fun m ↦ f m i) atTop (𝓝 (f₀ i))) →
+      ∀ i j, Tendsto (fun m ↦ finiteToeplitz (f m) n i j) atTop (𝓝 (finiteToeplitz f₀ n i j)) := by
+    intro f f₀ hf i j
     by_cases hji : j ≤ i
-    · simpa [finiteToeplitz_apply, hji] using hg (i.val - j.val)
+    · simpa [finiteToeplitz_apply, hji] using hf (i.val - j.val)
     · simp [hji]
-  have hH : ∀ i j,
-      Tendsto (fun m ↦ finiteToeplitz (h m) n i j) atTop
-        (𝓝 (finiteToeplitz h₀ n i j)) := by
-    intro i j
-    by_cases hji : j ≤ i
-    · simpa [finiteToeplitz_apply, hji] using hh (i.val - j.val)
-    · simp [hji]
-  have htendsto := tendsto_coeff_regularizedKernelRow_of_tendsto
-    hG hH (Fin.last n) q
-  simpa only [← pfFactorNumerator_eq_regularizedKernelRow_fin,
-    Fin.val_last] using htendsto
+  simpa only [← pfFactorNumerator_eq_regularizedKernelRow_fin, Fin.val_last] using
+    tendsto_coeff_regularizedKernelRow_of_tendsto (key hg) (key hh) (Fin.last n) q
 
 /-- Positive-constant PF factors give a PF numerator row.  This includes
 nonnegative coefficients, zero-aware real-rootedness, and nonpositive roots. -/

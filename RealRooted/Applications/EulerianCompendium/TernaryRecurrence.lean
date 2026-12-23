@@ -60,16 +60,10 @@ theorem ternaryRunThreeStep_differential (n : ℕ) :
     · have h0 := ih n (by lia)
       have h1 := ih (n + 1) (by lia)
       have h2 := ih (n + 2) (by lia)
-      change C (((n + 3 : ℕ) : ℝ) + 1) * ternaryRunThreeStep (n + 4) = _
-      rw [show n + 4 = (n + 1) + 3 by lia, ternaryRunThreeStep]
-      simp only [show n + 1 + 2 = n + 3 by lia,
-        show n + 1 + 1 = n + 2 by lia]
-      rw [ternaryRunThreeStep] at h2 ⊢
-      simp only [runA, runB, runC, derivative_add, derivative_mul,
-        derivative_sub, derivative_pow, derivative_X, derivative_one,
-        derivative_ofNat] at *
-      push_cast at *
-      simp only [map_add, map_ofNat, map_one, Nat.add_assoc] at h0 h1 h2 ⊢
+      simp only [ternaryRunThreeStep, runA, runB, runC, derivative_mul,
+        derivative_sub, derivative_pow, derivative_X, derivative_one, derivative_ofNat,
+        Nat.cast_add, Nat.cast_ofNat, Nat.cast_one, map_add, map_ofNat, map_one, Nat.add_assoc,
+        Nat.reduceAdd] at h0 h1 h2 ⊢
       linear_combination (3 * X) * h2 + (3 * X * (1 - X)) * h1 +
         (X * (1 - X) ^ 2) * h0
 

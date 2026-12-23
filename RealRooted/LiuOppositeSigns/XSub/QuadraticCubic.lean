@@ -246,31 +246,12 @@ lemma tendsto_eval_xSubQuadraticCubic_atBot_atTop_of_one_lt_mu
       (fun x =>
         (xSubQuadraticCubic a b c d e μ).eval x)
       atBot atTop := by
-  let P : ℝ[X] := xSubQuadraticCubic a b c d e μ
-  let Q : ℝ[X] := -P
-  have hQ_pos : HasPosLeadingCoeff Q := by
-    dsimp [Q, P]
-    exact hasPosLeadingCoeff_neg_xSubQuadraticCubic_of_one_lt_mu a b c d e μ hμ
-  have hQ_deg_pos : 0 < Q.degree := by
-    have hnat : 0 < Q.natDegree := by
-      dsimp [Q, P]
-      rw [Polynomial.natDegree_neg, natDegree_xSubQuadraticCubic_of_mu_ne_one]
-      · norm_num
-      · exact ne_of_gt hμ
-    exact natDegree_pos_iff_degree_pos.mp hnat
-  have hQ_odd : Odd Q.natDegree := by
-    dsimp [Q, P]
-    rw [Polynomial.natDegree_neg, natDegree_xSubQuadraticCubic_of_mu_ne_one]
-    · norm_num
-    · exact ne_of_gt hμ
-  have htQ : Tendsto (fun x => Q.eval x) atBot atBot :=
-    tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hQ_pos hQ_deg_pos hQ_odd
-  have htneg := tendsto_neg_atBot_atTop.comp htQ
-  convert htneg using 1
-  ext x
-  dsimp [Q]
-  rw [eval_neg, eval_xSubQuadraticCubic]
-  ring
+  have hd : (-xSubQuadraticCubic a b c d e μ).natDegree = 3 := by
+    rw [Polynomial.natDegree_neg, natDegree_xSubQuadraticCubic_of_mu_ne_one a b c d e μ hμ.ne']
+  have h := tendsto_neg_atBot_atTop.comp (tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd
+    (hasPosLeadingCoeff_neg_xSubQuadraticCubic_of_one_lt_mu a b c d e μ hμ)
+    (natDegree_pos_iff_degree_pos.mp (by lia)) (by simp [hd, Nat.odd_iff]))
+  simpa [Function.comp_def, eval_neg] using h
 
 /-- The common splitting tail for the normalized quadratic/cubic endpoint:
 two ordered finite roots, a negative value to their left, and a negative value

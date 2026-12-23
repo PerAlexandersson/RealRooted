@@ -85,27 +85,18 @@ theorem tendsto_parameter_div_of_geometric_reference {β : ℕ → ℝ} {N : ℕ
       (empiricalRootMeasure (generalizedGeometricPolynomial 1 (N n)))).toReal)
       atTop (𝓝 0)) :
     Tendsto (fun n => β n / N n) atTop (𝓝 0) := by
-  have hi : Tendsto (fun n => 1 / (N n : ℝ)) atTop (𝓝 0) :=
-    (tendsto_natCast_atTop_atTop.comp hN).const_div_atTop 1
-  have hm := (tendsto_geometric_mean_iff (fun _ => one_pos) hN).mpr hi
-  have ha : Tendsto (fun n =>
-      |(generalizedGeometricPolynomial (β n) (N n)).roots.sum / N n -
-        (generalizedGeometricPolynomial 1 (N n)).roots.sum / N n|) atTop (𝓝 0) := by
-    apply squeeze_zero' (Eventually.of_forall (fun n => abs_nonneg _)) ?_ hw
-    filter_upwards [hN.eventually (eventually_ge_atTop 1)] with n hn
-    have hd := natDegree_generalizedGeometricPolynomial (hβ n) (N n)
-    rw [wassersteinEDist_empiricalRootMeasure_toReal
-      (isRealRootedIn_generalizedGeometricPolynomial (hβ n) _).splits
-      (isRealRootedIn_generalizedGeometricPolynomial one_pos _).splits
-      (hd.trans (natDegree_generalizedGeometricPolynomial one_pos _).symm)
-      (hd.trans_ne (by lia)), hd]
-    exact abs_geometric_mean_sub_le_rootDistance (hβ n) one_pos _
-  have hs := (tendsto_zero_iff_abs_tendsto_zero _).mpr ha
-  apply (tendsto_geometric_mean_iff hβ hN).mp
-  convert hs.add hm using 1
-  · funext n
-    ring
-  · norm_num
+  have hm := (tendsto_geometric_mean_iff (fun _ => one_pos) hN).mpr
+    ((tendsto_natCast_atTop_atTop.comp hN).const_div_atTop 1)
+  refine (tendsto_geometric_mean_iff hβ hN).mp (hm.congr_dist ?_)
+  refine squeeze_zero' (Eventually.of_forall fun n => dist_nonneg) ?_ hw
+  filter_upwards [hN.eventually (eventually_ge_atTop 1)] with n hn
+  have hd := natDegree_generalizedGeometricPolynomial (hβ n) (N n)
+  rw [Real.dist_eq, abs_sub_comm, wassersteinEDist_empiricalRootMeasure_toReal
+    (isRealRootedIn_generalizedGeometricPolynomial (hβ n) _).splits
+    (isRealRootedIn_generalizedGeometricPolynomial one_pos _).splits
+    (hd.trans (natDegree_generalizedGeometricPolynomial one_pos _).symm)
+    (hd.trans_ne (by lia)), hd]
+  exact abs_geometric_mean_sub_le_rootDistance (hβ n) one_pos _
 private theorem geometric_dirac_normalized {β : ℝ} (hβ : 0 < β) {n : ℕ} (hn : n ≠ 0) :
     (TauCeti.wassersteinEDist 1
       (empiricalRootMeasure (generalizedGeometricPolynomial β n))

@@ -234,15 +234,13 @@ private lemma tendstoLocallyUniformly_of_closedBall {F : ℕ → ℂ → ℂ} {f
   simp
 
 /-- `(1 + σ z / n) ^ n → exp (σ z)` uniformly on closed balls. -/
-private lemma tendstoUniformlyOn_one_add_div_pow (σ R : ℝ) :
+private theorem tendstoUniformlyOn_one_add_div_pow (σ R : ℝ) :
     TendstoUniformlyOn (fun (n : ℕ) (z : ℂ) => (1 + (σ : ℂ) * z / n) ^ n)
       (fun z => cexp ((σ : ℂ) * z)) atTop (Metric.closedBall 0 R) := by
   set K : ℝ := |σ| * |R|
-  have hbd : ∀ z ∈ Metric.closedBall (0 : ℂ) R, ‖(σ : ℂ) * z‖ ≤ K := by
-    intro z hz
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_left ((by simpa using hz : ‖z‖ ≤ R).trans (le_abs_self R))
-      (abs_nonneg σ)
+  have hbd : ∀ z ∈ Metric.closedBall (0 : ℂ) R, ‖(σ : ℂ) * z‖ ≤ K := fun z hz => by
+    simpa [norm_mul] using mul_le_mul_of_nonneg_left
+      ((mem_closedBall_zero_iff.1 hz).trans (le_abs_self R)) (abs_nonneg σ)
   have hlarge : ∀ᶠ n : ℕ in atTop, 0 < n ∧ 2 * K ≤ n :=
     (eventually_gt_atTop 0).and (tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * K))
   have hL : TendstoUniformlyOn (fun (n : ℕ) (z : ℂ) => (σ : ℂ) * z + lpErr n ((σ : ℂ) * z))
@@ -251,16 +249,12 @@ private lemma tendstoUniformlyOn_one_add_div_pow (σ R : ℝ) :
     intro ε hε
     filter_upwards [hlarge, tendsto_natCast_atTop_atTop.eventually_gt_atTop (K ^ 2 / ε)]
       with n ⟨hn, hn2⟩ hnε z hz
-    have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-    have hw := hbd z hz
     rw [dist_comm, dist_eq_norm, add_sub_cancel_left]
-    refine (norm_lpErr_le hn (by linarith)).trans_lt ?_
-    rw [div_lt_iff₀ hnR]
-    rw [div_lt_iff₀ hε] at hnε
-    nlinarith [norm_nonneg ((σ : ℂ) * z)]
-  refine (hL.comp_cexp ⟨K, by
-    rintro _ ⟨z, hz, rfl⟩
-    exact (Complex.re_le_norm _).trans (hbd z hz)⟩).congr ?_
+    refine (norm_lpErr_le hn (by linarith [hbd z hz])).trans_lt
+      ((div_lt_iff₀ (by exact_mod_cast hn)).2 ?_)
+    nlinarith [(div_lt_iff₀ hε).1 hnε, hbd z hz, norm_nonneg ((σ : ℂ) * z)]
+  refine (hL.comp_cexp ⟨K, fun _ ⟨z, hz, h⟩ =>
+    h ▸ (Complex.re_le_norm _).trans (hbd z hz)⟩).congr ?_
   filter_upwards [hlarge] with n ⟨hn, hn2⟩ z hz
   exact (one_add_div_pow_eq_exp hn (by linarith [hbd z hz])).symm
 
