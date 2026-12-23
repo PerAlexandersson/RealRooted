@@ -62,30 +62,24 @@ theorem LiuOppositeSigns.OppositeLeadingSigns.crossOwnedNotOddGaps_of_boundedInt
     (hf : f.Splits) (hg : g.Splits) :
     CrossOwnedNotOddGaps f g := by
   intro a b x hax hxb ha_root hb_root hgap hnot_odd
-  have hf_no : ∀ z : ℝ, a < z → z < b → ¬ f.IsRoot z :=
-    fun z haz hzb ↦ (hgap z haz hzb).1
-  have hg_no : ∀ z : ℝ, a < z → z < b → ¬ g.IsRoot z :=
-    fun z haz hzb ↦ (hgap z haz hzb).2
   obtain ⟨μ, hμ_pos, hμ_root, _⟩ :=
     hsgn.exists_unique_pos_crossing_add_right_of_not_odd_intCard_roots_gt_sub
-      hfg hno hf hg (hf_no x hax hxb) (hg_no x hax hxb) hnot_odd
-  rcases ha_root with hfa | hga
-  · rcases hb_root with hfb | hgb
-    · exact False.elim <| false_of_rightFamily_root_of_boundedIntervalContinuity
-        (p := g) (q := f) hax hxb (inv_pos.mpr hμ_pos) hg_no
-        (fun _ _ ↦ hno.symm.rightFamily_not_isRoot_of_right_root hfa)
-        (fun _ hη ↦ PosComboRealRooted.splits_add_right_of_nonneg
-          (PosComboRealRooted.comm hfg) hg hη.1)
-        (fun _ _ ↦ hno.symm.rightFamily_not_isRoot_of_right_root hfb)
-        ((add_right_isRoot_iff_add_left_inv hμ_pos.ne').mp hμ_root)
-    · exact Or.inl ⟨hfa, hgb⟩
-  · rcases hb_root with hfb | hgb
-    · exact Or.inr ⟨hga, hfb⟩
-    · exact False.elim <| false_of_rightFamily_root_of_boundedIntervalContinuity
-        (p := f) (q := g) hax hxb hμ_pos hf_no
-        (fun _ _ ↦ hno.rightFamily_not_isRoot_of_right_root hga)
-        (fun _ hη ↦ PosComboRealRooted.splits_add_right_of_nonneg hfg hf hη.1)
-        (fun _ _ ↦ hno.rightFamily_not_isRoot_of_right_root hgb) hμ_root
+      hfg hno hf hg (hgap x hax hxb).1 (hgap x hax hxb).2 hnot_odd
+  rcases ha_root with hfa | hga <;> rcases hb_root with hfb | hgb
+  · exact False.elim <| false_of_rightFamily_root_of_boundedIntervalContinuity
+      (p := g) (q := f) hax hxb (inv_pos.mpr hμ_pos) (fun z h1 h2 => (hgap z h1 h2).2)
+      (fun _ _ ↦ hno.symm.rightFamily_not_isRoot_of_right_root hfa)
+      (fun _ hη ↦ PosComboRealRooted.splits_add_right_of_nonneg
+        (PosComboRealRooted.comm hfg) hg hη.1)
+      (fun _ _ ↦ hno.symm.rightFamily_not_isRoot_of_right_root hfb)
+      ((add_right_isRoot_iff_add_left_inv hμ_pos.ne').mp hμ_root)
+  · exact Or.inl ⟨hfa, hgb⟩
+  · exact Or.inr ⟨hga, hfb⟩
+  · exact False.elim <| false_of_rightFamily_root_of_boundedIntervalContinuity
+      (p := f) (q := g) hax hxb hμ_pos (fun z h1 h2 => (hgap z h1 h2).1)
+      (fun _ _ ↦ hno.rightFamily_not_isRoot_of_right_root hga)
+      (fun _ hη ↦ PosComboRealRooted.splits_add_right_of_nonneg hfg hf hη.1)
+      (fun _ _ ↦ hno.rightFamily_not_isRoot_of_right_root hgb) hμ_root
 
 /-- Liu's forward implication in the no-common, nonconstant, simple-root regime.
 

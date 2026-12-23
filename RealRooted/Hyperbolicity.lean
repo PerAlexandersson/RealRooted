@@ -108,27 +108,19 @@ theorem MvPolynomial.IsHomogeneous.linearPlaneRestriction_eq_homogenize
         (MvPolynomial.affineLineRestriction u e P) := by
   have hplane :
       (MvPolynomial.linearPlaneRestriction e u P).IsHomogeneous d := by
-    unfold MvPolynomial.linearPlaneRestriction
-    simpa using hP.aeval
+    simpa [MvPolynomial.linearPlaneRestriction] using hP.aeval
       (fun i => MvPolynomial.C (e i) * MvPolynomial.X 0 +
         MvPolynomial.C (u i) * MvPolynomial.X 1)
       (fun i => (MvPolynomial.isHomogeneous_C_mul_X (e i) 0).add
         (MvPolynomial.isHomogeneous_C_mul_X (u i) 1))
-  apply Eq.symm
   rw [BorceaBranden.homogenizeBivariate_eq_homogenize]
-  apply Polynomial.homogenize_eq_of_isHomogeneous hplane
-  unfold MvPolynomial.linearPlaneRestriction
-  change MvPolynomial.aeval ![Polynomial.X, 1]
-      (MvPolynomial.aeval
-        (fun i => MvPolynomial.C (e i) * MvPolynomial.X 0 +
-          MvPolynomial.C (u i) * MvPolynomial.X 1) P) = _
+  refine (Polynomial.homogenize_eq_of_isHomogeneous hplane ?_).symm
+  unfold MvPolynomial.linearPlaneRestriction MvPolynomial.affineLineRestriction
+  change MvPolynomial.aeval ![Polynomial.X, 1] (MvPolynomial.aeval _ P) = _
   rw [MvPolynomial.comp_aeval_apply]
-  unfold MvPolynomial.affineLineRestriction
-  apply MvPolynomial.eval₂Hom_congr rfl
-  · funext i
-    simp
-    ring
-  · rfl
+  refine MvPolynomial.eval₂Hom_congr rfl (funext fun i => ?_) rfl
+  simp
+  ring
 
 /-- For a homogeneous polynomial, hyperbolicity gives split and nonzero
 affine-line restrictions in the hyperbolic direction. -/

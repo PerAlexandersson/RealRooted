@@ -35,24 +35,15 @@ theorem MvRealStable.isUpperHalfPlaneStablePencil_realAffineLineRestriction
       (realAffineLineRestriction a b P)
       (realAffineLineRestriction a b Q) := by
   intro z w hz hw
-  have h := hPQ (fun o => o.elim w
-    (fun i => (a i : ℂ) + (b i : ℂ) * z)) (by
-      intro o
-      cases o with
-      | none => exact hw
-      | some i =>
-          change 0 < ((a i : ℂ) + (b i : ℂ) * z).im
-          simpa using mul_pos (hb i) hz)
+  have h := hPQ (fun o => o.elim w (fun i => (a i : ℂ) + (b i : ℂ) * z)) fun o => by
+    cases o with
+    | none => exact hw
+    | some i => simpa using mul_pos (hb i) hz
   unfold complexify
-  have hmap : Complex.ofRealHom = algebraMap ℝ ℂ := by
-    ext r
-    rfl
-  rw [hmap]
-  rw [eval_complexify_realAffineLineRestriction,
-    eval_complexify_realAffineLineRestriction]
-  simpa [complexifyMv, MvPolynomial.map_rename,
-    MvPolynomial.eval_rename, MvPolynomial.eval_map,
-    Function.comp_def] using h
+  rw [(by ext; rfl : Complex.ofRealHom = algebraMap ℝ ℂ),
+    eval_complexify_realAffineLineRestriction, eval_complexify_realAffineLineRestriction]
+  simpa [complexifyMv, MvPolynomial.map_rename, MvPolynomial.eval_rename,
+    MvPolynomial.eval_map, Function.comp_def] using h
 
 /-- The Wronskian of two affine-line restrictions is the restriction of the
 corresponding weighted sum of coordinate Wronskians. -/
@@ -108,21 +99,14 @@ theorem MvRealStable.wronskian_eval_realAffineLineRestriction_nonneg_of_homogene
     0 ≤ (Polynomial.wronskian
       (realAffineLineRestriction a b Q)
       (realAffineLineRestriction a b P)).eval t := by
-  let p := realAffineLineRestriction a b P
-  let q := realAffineLineRestriction a b Q
-  have hp : HasPosLeadingCoeff p :=
-    MvPolynomial.IsHomogeneous.hasPosLeadingCoeff_realAffineLineRestriction
-      hPhom hPnn hP0 a b hb
-  have hq : HasPosLeadingCoeff q :=
-    MvPolynomial.IsHomogeneous.hasPosLeadingCoeff_realAffineLineRestriction
-      hQhom hQnn hQ0 a b hb
-  have hpencil : IsUpperHalfPlaneStablePencil p q :=
-    hPQ.isUpperHalfPlaneStablePencil_realAffineLineRestriction a b hb
-  have hHB : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial p q) := by
-    intro z hz
-    simpa using hpencil z Complex.I hz (by simp)
+  have hp := MvPolynomial.IsHomogeneous.hasPosLeadingCoeff_realAffineLineRestriction
+    hPhom hPnn hP0 a b hb
+  have hq := MvPolynomial.IsHomogeneous.hasPosLeadingCoeff_realAffineLineRestriction
+    hQhom hQnn hQ0 a b hb
+  have hpencil := hPQ.isUpperHalfPlaneStablePencil_realAffineLineRestriction a b hb
   exact wronskian_eval_nonneg_of_strictInterl hp hq
-    (strictInterl_of_upperHalfPlaneStable_hermiteBiehler hp hq hHB) t
+    (strictInterl_of_upperHalfPlaneStable_hermiteBiehler hp hq fun z hz => by
+      simpa using hpencil z Complex.I hz (by simp)) t
 
 /-- A stable affine extension of two nonzero homogeneous polynomials with
 nonnegative coefficients orients every coordinate Wronskian of its direction

@@ -104,34 +104,18 @@ theorem MvRealStable.realAffineLineRestriction_splits_ne_zero
     (a b : σ → ℝ) (hb : ∀ i, 0 < b i) :
     (realAffineLineRestriction a b P).Splits ∧
       realAffineLineRestriction a b P ≠ 0 := by
-  let q := realAffineLineRestriction a b P
-  have hq_splits : q.Splits := by
-    apply splits_of_forall_aeval_im_eq_zero
-    intro w hw
-    by_contra him
-    rcases lt_or_gt_of_ne him with him_neg | him_pos
-    · have hw_conj : q.aeval (starRingEnd ℂ w) = 0 := by rw [Polynomial.aeval_conj, hw, map_zero]
-      rw [aeval_realAffineLineRestriction] at hw_conj
-      apply hP (fun i => (a i : ℂ) + (b i : ℂ) * starRingEnd ℂ w) ?_
-        hw_conj
-      intro i
-      change 0 < ((a i : ℂ) + (b i : ℂ) * starRingEnd ℂ w).im
-      simpa using mul_pos (hb i) (neg_pos.mpr him_neg)
-    · rw [aeval_realAffineLineRestriction] at hw
-      apply hP (fun i => (a i : ℂ) + (b i : ℂ) * w) ?_ hw
-      intro i
-      change 0 < ((a i : ℂ) + (b i : ℂ) * w).im
-      simpa using mul_pos (hb i) him_pos
-  refine ⟨hq_splits, ?_⟩
-  intro hq_zero
-  change q = 0 at hq_zero
-  have hi : q.aeval Complex.I = 0 := by
-    rw [hq_zero]
-    simp
-  rw [aeval_realAffineLineRestriction] at hi
-  apply hP (fun i => (a i : ℂ) + (b i : ℂ) * Complex.I) ?_ hi
-  intro i
-  simpa using hb i
+  have key (w : ℂ) (hw : 0 < w.im) :
+      (realAffineLineRestriction a b P).aeval w ≠ 0 := by
+    rw [aeval_realAffineLineRestriction]
+    exact hP _ fun i => by simpa using mul_pos (hb i) hw
+  refine ⟨splits_of_forall_aeval_im_eq_zero fun w hw => ?_,
+    fun h0 => key Complex.I (by simp) ?_⟩
+  · by_contra him
+    rcases lt_or_gt_of_ne him with h | h
+    · refine key (starRingEnd ℂ w) (by simpa using h) ?_
+      rw [Polynomial.aeval_conj, hw, map_zero]
+    · exact key w h hw
+  · simp [h0]
 
 /-- If every positive-direction real affine restriction is nonzero and
 real-rooted, then the multivariate polynomial is real stable. -/

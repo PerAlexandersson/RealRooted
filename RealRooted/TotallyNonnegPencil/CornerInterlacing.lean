@@ -130,30 +130,21 @@ theorem IsTotallyNonneg.strictInterl_checkerboardPencil_succ {n : ℕ}
     RealRooted.StrictInterl
       (checkerboardPencil (A.submatrix Fin.succ Fin.succ)
         (B.submatrix Fin.succ Fin.succ)) (checkerboardPencil A B) := by
-  let f := checkerboardPencil (A.submatrix Fin.succ Fin.succ)
-    (B.submatrix Fin.succ Fin.succ)
-  let g := checkerboardPencil A B
   have hAs := hA.submatrix Fin.strictMono_succ Fin.strictMono_succ
-  have hf : RealRooted.IsPFPolynomial f :=
-    hAs.isPFPolynomial_det_map_add_X_smul_checkerboard
-      (hB.submatrix Fin.strictMono_succ Fin.strictMono_succ) hminor
-  have hg : RealRooted.IsPFPolynomial g :=
-    hA.isPFPolynomial_det_map_add_X_smul_checkerboard hB hdet
-  obtain ⟨hf0, hfs⟩ := hf.ne_zero_and_splits_of_eval_zero_ne_zero
-    (by simpa only [f, checkerboardPencil_eval_zero] using hminor.ne')
-  have hg0 : g ≠ 0 :=
-    (hg.ne_zero_and_splits_of_eval_zero_ne_zero
-      (by simpa only [g, checkerboardPencil_eval_zero] using hdet.ne')).1
-  apply RealRooted.strictInterl_of_compatible_and_X_mul_left
-    hf0 hg0 hf.hasNonnegCoeffs hg.hasNonnegCoeffs
-  · apply compatible_of_split_ray hfs
-    intro c hc
-    have hp := hA.isPFPolynomial_checkerboardPencil_add_corner hB hdet hc
-    exact hp.splits
-  · apply compatible_of_split_ray ((by simp : (X : ℝ[X]).Splits).mul hfs)
-    intro c hc
-    have hp := hA.isPFPolynomial_checkerboardPencil_add_X_corner hB hdet hc
-    simpa only [mul_assoc] using hp.splits
+  have hf := hAs.isPFPolynomial_det_map_add_X_smul_checkerboard
+    (hB.submatrix Fin.strictMono_succ Fin.strictMono_succ) hminor
+  have hg := hA.isPFPolynomial_det_map_add_X_smul_checkerboard hB hdet
+  obtain ⟨hf0, hfs⟩ := hf.ne_zero_and_splits_of_eval_zero_ne_zero (p := checkerboardPencil _ _)
+    (by simpa only [checkerboardPencil_eval_zero] using hminor.ne')
+  have hg0 := (hg.ne_zero_and_splits_of_eval_zero_ne_zero (p := checkerboardPencil _ _)
+    (by simpa only [checkerboardPencil_eval_zero] using hdet.ne')).1
+  exact RealRooted.strictInterl_of_compatible_and_X_mul_left hf0 hg0 hf.hasNonnegCoeffs
+    hg.hasNonnegCoeffs
+    (compatible_of_split_ray hfs fun c hc =>
+      (hA.isPFPolynomial_checkerboardPencil_add_corner hB hdet hc).splits)
+    (compatible_of_split_ray ((by simp : (X : ℝ[X]).Splits).mul hfs) fun c hc => by
+      simpa only [mul_assoc] using
+        (hA.isPFPolynomial_checkerboardPencil_add_X_corner hB hdet hc).splits)
 
 /-- Reversing both index orders preserves a checkerboard pencil determinant. -/
 @[simp] theorem checkerboardPencil_submatrix_rev {n : ℕ}

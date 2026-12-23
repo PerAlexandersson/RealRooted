@@ -757,25 +757,18 @@ theorem IsUpperHalfPlaneStablePencil.of_tendsto_eval_of_natDegree_le
   intro z w hz hw
   let H : ℕ → ℂ[X] := fun k => complexify (f k) + C w * complexify (g k)
   let H₀ : ℂ[X] := complexify f₀ + C w * complexify g₀
-  have hH₀ : H₀ ≠ 0 := complex_pencil_ne_zero hg₀ hw
-  have hHdeg (k : ℕ) : (H k).natDegree ≤ N := by
-    have hf : (complexify (f k)).natDegree ≤ N :=
-      Polynomial.natDegree_map_le.trans (hfdeg k)
-    have hg : (complexify (g k)).natDegree ≤ N :=
-      Polynomial.natDegree_map_le.trans (hgdeg k)
-    exact (Polynomial.natDegree_add_le _ _).trans
-      (max_le hf ((Polynomial.natDegree_C_mul_le w _).trans hg))
-  have hHstable (k : ℕ) : IsUpperHalfPlaneStable (H k) := by
-    intro u hu
+  have hHdeg (k : ℕ) : (H k).natDegree ≤ N :=
+    (natDegree_add_le _ _).trans (max_le (natDegree_map_le.trans (hfdeg k))
+      ((natDegree_C_mul_le w _).trans (natDegree_map_le.trans (hgdeg k))))
+  have hHstable (k : ℕ) : IsUpperHalfPlaneStable (H k) := fun u hu => by
     simpa [H, eval_add, eval_mul, eval_C] using hstable k u w hu hw
   have hHeval (u : ℂ) : Filter.Tendsto (fun k => (H k).eval u)
       Filter.atTop (nhds (H₀.eval u)) := by
-    simp only [H, H₀, eval_add, eval_mul, eval_C]
-    exact (hfeval u).add ((hgeval u).const_mul w)
-  have hHlimit : IsUpperHalfPlaneStable H₀ :=
-    isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le
-      hH₀ hHdeg (fun k => Or.inr (hHstable k)) hHeval
-  simpa [H₀, eval_add, eval_mul, eval_C] using hHlimit z hz
+    simpa only [H, H₀, eval_add, eval_mul, eval_C] using
+      (hfeval u).add ((hgeval u).const_mul w)
+  simpa [H₀, eval_add, eval_mul, eval_C] using
+    isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le (complex_pencil_ne_zero hg₀ hw)
+      hHdeg (fun k => Or.inr (hHstable k)) hHeval z hz
 
 private theorem meshDifference_tendsto_eval_complexify
     (p : ℝ[X]) (α : ℝ) {lam : ℕ → ℝ}

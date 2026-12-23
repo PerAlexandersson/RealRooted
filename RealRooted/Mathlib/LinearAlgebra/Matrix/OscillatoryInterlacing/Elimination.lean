@@ -373,33 +373,26 @@ theorem IsTotallyNonnegRect.whitneyEliminateAt_nonneg {m n : ℕ}
     (htail : ∀ i, s.succ < i → A i c = 0)
     (hleft : ∀ i, s.castSucc ≤ i → ∀ j, j < c → A i j = 0) :
     (whitneyEliminateAt A s c).IsTotallyNonnegRect := by
-  intro k
+  intro k rows cols hrows hcols
   induction k with
-  | zero =>
-      intro rows cols hrows hcols
-      simp
+  | zero => simp
   | succ q ih =>
-      intro rows cols hrows hcols
-      by_cases hu : ∃ p, rows p = s.succ
-      · obtain ⟨p, hp⟩ := hu
-        by_cases hs : ∃ r, rows r = s.castSucc
-        · obtain ⟨r, hr⟩ := hs
-          rw [det_submatrix_whitneyEliminateAt_eq_of_pivot_mem
-            A s c rows cols hrows p r hp hr]
-          exact hA hrows hcols
-        · simp only [not_exists] at hs
-          by_cases hp0 : p = 0
-          · subst p
-            rcases le_or_gt (cols 0) c with hcol | hcol
-            · rw [det_submatrix_whitneyEliminateAt_eq_zero_of_initial_col
-                A s c rows cols hrows hp hcol hpivot htail hleft]
-            · exact det_submatrix_whitneyEliminateAt_nonneg_of_first_row
-                A s c hA hpivot htail rows cols hrows hcols hp hcol
-          · exact det_submatrix_whitneyEliminateAt_nonneg_of_later_row A s c hA hpivot
-              rows cols hrows hcols p hp hs hp0 ih
-      · simp only [not_exists] at hu
-        rw [submatrix_whitneyEliminateAt_eq_of_not_mem A s c rows cols hu]
-        exact hA hrows hcols
+    rcases em (∃ p, rows p = s.succ) with ⟨p, hp⟩ | hu
+    swap
+    · push Not at hu
+      exact (submatrix_whitneyEliminateAt_eq_of_not_mem A s c rows cols hu) ▸ hA hrows hcols
+    rcases em (∃ r, rows r = s.castSucc) with ⟨r, hr⟩ | hs
+    · exact (det_submatrix_whitneyEliminateAt_eq_of_pivot_mem
+        A s c rows cols hrows p r hp hr) ▸ hA hrows hcols
+    push Not at hs
+    rcases eq_or_ne p 0 with rfl | hp0
+    · rcases le_or_gt (cols 0) c with hcol | hcol
+      · exact (det_submatrix_whitneyEliminateAt_eq_zero_of_initial_col
+          A s c rows cols hrows hp hcol hpivot htail hleft).ge
+      · exact det_submatrix_whitneyEliminateAt_nonneg_of_first_row
+          A s c hA hpivot htail rows cols hrows hcols hp hcol
+    · exact det_submatrix_whitneyEliminateAt_nonneg_of_later_row A s c hA hpivot
+        rows cols hrows hcols p hp hs hp0 ih
 
 /-- Whitney's one-row elimination preserves total nonnegativity when the
 eliminated entry is followed by a zero tail in the first column. -/
