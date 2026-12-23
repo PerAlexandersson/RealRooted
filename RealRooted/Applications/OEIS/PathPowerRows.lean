@@ -366,30 +366,24 @@ theorem a109960_eq_reciprocalShift (n : ℕ) :
       (RealRooted.pathPowerCliquePolynomial 4 (4 * n)) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      rcases n with _ | _ | _ | _ | n
-      · norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift]
-      · norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        ext i
-        rcases i with _ | _ | _ | i <;>
-          norm_num [Polynomial.coeff_reflect, Polynomial.revAt_le,
-            Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_one,
-            coeff_X, coeff_X_pow]
-      · norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
-          Nat.add_one_sub_one, pow_one]
-        ring
-      · norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
-          Nat.add_one_sub_one, Nat.choose, add_zero, Nat.reduceAdd, Nat.cast_ofNat,
-          reflect_monomial, Nat.reduceLeDiff, Nat.reduceSub, pow_one]
-        ring
-      · rw [a109960, ih (n + 3) (by lia), ih (n + 2) (by lia),
-          ih (n + 1) (by lia), ih n (by lia)]
-        exact (reflected_four_gap_four n).symm
+    match n with
+    | 0 =>
+      norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial, RealRooted.reciprocalShift]
+    | 1 =>
+      norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial,
+        RealRooted.reciprocalShift, Finset.sum_range_succ]
+      ring
+    | 2 | 3 =>
+      norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial,
+        RealRooted.reciprocalShift, Finset.sum_range_succ]
+      simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
+        Nat.add_one_sub_one, Nat.choose, add_zero, Nat.reduceAdd, Nat.cast_ofNat,
+        reflect_monomial, Nat.reduceLeDiff, Nat.reduceSub, pow_one]
+      ring
+    | n + 4 =>
+      rw [a109960, ih (n + 3) (by lia), ih (n + 2) (by lia), ih (n + 1) (by lia),
+        ih n (by lia)]
+      exact (reflected_four_gap_four n).symm
 
 /-- A116088 is the reflected even subsequence of the cubic path-power family. -/
 theorem a116088_eq_reciprocalShift (n : ℕ) :

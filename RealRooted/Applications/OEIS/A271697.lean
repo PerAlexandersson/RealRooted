@@ -84,21 +84,12 @@ theorem a271697_tail_eq {P Q : ℕ → ℝ[X]}
   | zero => exact h0
   | one => exact h1
   | more n ih0 ih1 =>
-      calc
-        P (n + 2 + 4) = P (n + 4 + 2) := by rfl
-        _ = (X - X ^ 2) * (P (n + 4 + 1)).derivative +
-            C ((n + 4 : ℕ) + 1 : ℝ) * X * P (n + 4 + 1) +
-            C ((n + 4 : ℕ) + 1 : ℝ) * X * P (n + 4) := hP (n + 4)
-        _ = (X - X ^ 2) * (X * Q (n + 1)).derivative +
-            C ((n + 4 : ℕ) + 1 : ℝ) * X * (X * Q (n + 1)) +
-            C ((n + 4 : ℕ) + 1 : ℝ) * X * (X * Q n) := by
-          rw [show n + 4 + 1 = n + 1 + 4 by lia, ih1, ih0]
-        _ = X * ((X - X ^ 2) * (Q (n + 1)).derivative +
-            (1 + C ((n + 4 : ℕ) : ℝ) * X) * Q (n + 1) +
-            C ((n + 4 : ℕ) + 1 : ℝ) * X * Q n) :=
-          by simpa only [Nat.cast_add, Nat.cast_ofNat] using
-            a271697_quotient_step (n + 4) (Q n) (Q (n + 1))
-        _ = X * Q (n + 2) := by rw [hQ n]; push_cast; ring
+    rw [show n + 2 + 4 = n + 4 + 2 by rfl, hP (n + 4), show n + 4 + 1 = n + 1 + 4 by lia, ih1, ih0,
+      hQ n]
+    have := a271697_quotient_step (n + 4) (Q n) (Q (n + 1))
+    push_cast at this ⊢
+    rw [show (n : ℝ) + 4 + 1 = n + 5 by ring] at this ⊢
+    linear_combination this
 
 /-- The A271697 seeds `1, 0` and the A046739 seed polynomials give
 the factorization `P (n + 4) = X * Q n`. -/

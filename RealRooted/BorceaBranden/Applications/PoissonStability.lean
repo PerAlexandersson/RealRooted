@@ -418,25 +418,14 @@ private theorem actionRemainder_totalDegree_le {τ : Type*}
   classical
   unfold actionRemainder
   rw [MvPolynomial.sum_def]
-  apply MvPolynomial.totalDegree_finsetSum_le
-  intro d hd
-  refine (MvPolynomial.totalDegree_mul _ _).trans ?_
-  have hdleft :
-      (MvPolynomial.rename (Sum.inl : Bool → Bool ⊕ τ)
-        (MvPolynomial.monomial d (f.coeff d))).totalDegree ≤
-        f.totalDegree := by
-    refine (MvPolynomial.totalDegree_rename_le Sum.inl _).trans ?_
-    refine (MvPolynomial.totalDegree_monomial_le d (f.coeff d)).trans ?_
-    simpa only [Function.id_def] using MvPolynomial.le_totalDegree hd
+  refine MvPolynomial.totalDegree_finsetSum_le fun d hd =>
+    (MvPolynomial.totalDegree_mul _ _).trans ?_
+  have hdleft := (MvPolynomial.totalDegree_rename_le (Sum.inl : Bool → Bool ⊕ τ) _).trans
+    ((MvPolynomial.totalDegree_monomial_le d (f.coeff d)).trans
+      (by simpa only [Function.id_def] using MvPolynomial.le_totalDegree hd))
   have hdright := shiftRemainder_totalDegree_le
     (Sum.inl true : Bool ⊕ τ) (d false + d true) P
-  calc
-    (MvPolynomial.rename Sum.inl
-          (MvPolynomial.monomial d (f.coeff d))).totalDegree +
-        (shiftRemainder (Sum.inl true) (d false + d true) P).totalDegree ≤
-      f.totalDegree + (P.totalDegree - 1) :=
-        Nat.add_le_add hdleft hdright
-    _ = f.totalDegree + P.totalDegree - 1 := by lia
+  lia
 
 private theorem iteratedPDerivAt_C_succ {σ : Type*} (q : σ)
     (j : ℕ) (c : ℝ) :

@@ -417,32 +417,24 @@ theorem abs_B132_eval_neg_le {u : ℝ} (hu : 0 < u) (n : ℕ) :
 
 theorem abs_Bbar132_eval_neg_le {u : ℝ} (hu : 0 < u) (n : ℕ) :
     |(bbar132 n).eval (-u)| ≤ (4 * (1 + u)) ^ n := by
-  have hdeg_le : (bbar132 n).natDegree ≤ n := by
-    cases n with
-    | zero => simp [bbar132_zero]
-    | succ m =>
-      have hle : (bbar132 (m + 1)).natDegree ≤ (b132 (m + 1)).natDegree := by
-        refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr ?_
-        intro k hk
-        have hz := Polynomial.coeff_eq_zero_of_natDegree_lt hk
-        have heq := congrArg (fun p : ℝ[X] ↦ p.coeff k) (b132_eq_Bbar_add_Bnot (m + 1))
-        simp only [Polynomial.coeff_add, hz] at heq
-        linarith [bbar132_coeff_nonneg (m + 1) k, bnot132_coeff_nonneg (m + 1) k]
-      rw [b132_natDegree (m + 1)] at hle
-      unfold deg132 at hle
+  cases n with
+  | zero => simp [bbar132_zero]
+  | succ m =>
+    have hd : (b132 (m + 1)).natDegree ≤ m + 1 := by
+      rw [b132_natDegree]
+      unfold deg132
       lia
-  have h1 := abs_eval_neg_le_eval_one_mul (fun k => bbar132_coeff_nonneg n k) hdeg_le hu
-  have hle4 : (bbar132 n).eval 1 ≤ (4 : ℝ) ^ n := by
-    cases n with
-    | zero => simp [bbar132_zero]
-    | succ m =>
-      rw [bbar132_eval_one]
-      calc (b132 m).eval 1 ≤ (4 : ℝ) ^ m := b132_eval_one_le_four_pow m
-        _ ≤ (4 : ℝ) ^ (m + 1) := by
-          rw [pow_succ]; nlinarith [pow_nonneg (show (0 : ℝ) ≤ 4 by norm_num) m]
-  calc |(bbar132 n).eval (-u)| ≤ (bbar132 n).eval 1 * (1 + u) ^ n := h1
-    _ ≤ (4 : ℝ) ^ n * (1 + u) ^ n := mul_le_mul_of_nonneg_right hle4 (by positivity)
-    _ = (4 * (1 + u)) ^ n := (mul_pow 4 (1 + u) n).symm
+    have hle : (bbar132 (m + 1)).natDegree ≤ m + 1 := by
+      refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun k hk => ?_
+      have heq := congrArg (fun p : ℝ[X] ↦ p.coeff k) (b132_eq_Bbar_add_Bnot (m + 1))
+      simp only [Polynomial.coeff_add, Polynomial.coeff_eq_zero_of_natDegree_lt (hd.trans_lt hk)]
+        at heq
+      linarith [bbar132_coeff_nonneg (m + 1) k, bnot132_coeff_nonneg (m + 1) k]
+    rw [mul_pow]
+    refine (abs_eval_neg_le_eval_one_mul (fun k => bbar132_coeff_nonneg _ k) hle hu).trans
+      (mul_le_mul_of_nonneg_right ?_ (by positivity))
+    rw [bbar132_eval_one]
+    exact (b132_eval_one_le_four_pow m).trans (pow_le_pow_right₀ (by norm_num) m.le_succ)
 
 /-- Complex-cast coefficient helper `B_n(-u; 132) ∈ ℂ`. -/
 noncomputable def b132C (u : ℝ) (n : ℕ) : ℂ :=

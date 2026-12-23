@@ -88,25 +88,13 @@ theorem aeval_derivative_refHom {k : ℕ} {a : ℝ} (ha : a ≠ 0)
         (2 * a / (a ^ 2) ^ 2) := by
   have h1 : HasDerivAt (fun c : ℝ ↦ aeval c (refHom k)) (aeval a (derivative (refHom k))) a :=
     Polynomial.hasDerivAt_aeval _ _
-  have hin : HasDerivAt (fun c : ℝ ↦ 1 - (c ^ 2)⁻¹) (2 * a / (a ^ 2) ^ 2) a := by
-    have h := ((hasDerivAt_pow 2 a).inv (pow_ne_zero 2 ha)).const_sub 1
-    convert h using 1
-    push_cast
-    ring
-  have h2 : HasDerivAt (fun c : ℝ ↦ (c / 2) ^ k * (motzkinRef k : ℝ[X]).eval (1 - (c ^ 2)⁻¹))
-      (k * (a / 2) ^ (k - 1) * (1 / 2) * (motzkinRef k : ℝ[X]).eval (1 - (a ^ 2)⁻¹) +
-        (a / 2) ^ k * ((motzkinRef k : ℝ[X]).derivative.eval (1 - (a ^ 2)⁻¹) *
-          (2 * a / (a ^ 2) ^ 2))) a := by
-    have hp : HasDerivAt (fun c : ℝ ↦ (c / 2) ^ k) (k * (a / 2) ^ (k - 1) * (1 / 2)) a := by
-      have := ((hasDerivAt_id' a).div_const 2).pow k
-      convert this using 1
-    exact hp.mul (((motzkinRef k : ℝ[X]).hasDerivAt _).comp a hin)
-  have heq : (fun c : ℝ ↦ aeval c (refHom k)) =ᶠ[nhds a]
-      fun c ↦ (c / 2) ^ k * (motzkinRef k : ℝ[X]).eval (1 - (c ^ 2)⁻¹) := by
+  have hin := ((hasDerivAt_pow 2 a).inv (pow_ne_zero 2 ha)).const_sub 1
+  have h2 := (((hasDerivAt_id' a).div_const 2).pow k).mul
+    (((motzkinRef k : ℝ[X]).hasDerivAt _).comp a hin)
+  rw [h1.unique (h2.congr_of_eventuallyEq (by
     filter_upwards [isOpen_ne.mem_nhds ha] with c hc
-    exact aeval_refHom hc k
-  have := h1.unique (h2.congr_of_eventuallyEq heq)
-  rw [this, hM, mul_zero, zero_add]
+    exact aeval_refHom hc k))]
+  simp [hM]
   ring
 
 theorem aeval_gegen_eq (j : ℕ) (a : ℝ) :

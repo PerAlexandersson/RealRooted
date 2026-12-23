@@ -147,44 +147,22 @@ private theorem geo_residue_error {P : S} (hp : SmallCoeffs P) {g L : ℝ}
   calc _ = (g ^ n * (β / g) ^ n) * (5 * (β / g) * (1 - β / g)⁻¹) := by ring
     _ ≤ _ := by rw [hpow, hq']; nlinarith [pow_pos (by norm_num : (0 : ℝ) < β) n]
 
-private theorem coeff_geo_square (g : ℝ) (n : ℕ) :
-    cf n ((geo g)^2) = ((n : ℝ) + 1) * g ^ n := by
-  rw [pow_two, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  calc
-    _ = ∑ k ∈ Finset.range (n + 1), g ^ n := by
-      refine Finset.sum_congr rfl fun k hk => ?_
-      have hk' : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-      rw [coeff_geo, coeff_geo, ← pow_add, Nat.add_sub_of_le hk']
-    _ = _ := by simp
-
 private theorem abs_geo_square_coeff {P : S} (hp : SmallCoeffs P) {g : ℝ}
     (hg : β < g) (hM : 5 / (1 - β / g) ≤ 20) (n : ℕ) :
     |cf n (P * (geo g)^2)| ≤ 20 * ((n : ℝ) + 1) * g ^ n := by
   have hg0 : 0 < g := lt_trans (by norm_num) hg
-  let E : S := PowerSeries.mk (fun k => 5 * β ^ k)
-  have hE : SmallCoeffs E := by intro k; simp [E, abs_of_nonneg (by positivity : 0 ≤ 5 * β ^ k)]
-  have hs : cf n (E * geo g) = ∑ k ∈ Finset.range (n + 1), (5 * β ^ k) * g ^ (n-k) := by
-    rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp [E]
-  have hbound := (le_abs_self (cf n (E*geo g))).trans (abs_geo_coeff hE hg hM n)
-  rw [hs] at hbound
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  rw [pow_two, ← mul_assoc, PowerSeries.coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   calc
-    _ ≤ ∑ k ∈ Finset.range (n+1), ((n : ℝ) + 1) * ((5 * β ^ k) * g ^ (n-k)) := by
-      refine Finset.sum_le_sum (fun k hk => ?_)
-      change |cf k P * cf (n-k) ((geo g)^2)| ≤ _
-      have hpos : 0 ≤ ((((n-k : ℕ) : ℝ) + 1) * g ^ (n-k)) := by positivity
-      rw [coeff_geo_square, abs_mul, abs_of_nonneg hpos]
-      have hk' : ((n-k : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.sub_le n k
-      calc
-        _ ≤ (5 * β ^ k) * ((((n-k : ℕ) : ℝ) + 1) * g ^ (n-k)) :=
-          mul_le_mul_of_nonneg_right (hp k) (by positivity)
-        _ = (((n-k : ℕ) : ℝ) + 1) * ((5 * β ^ k) * g ^ (n-k)) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith only [hk']) (by positivity)
-    _ = ((n : ℝ) + 1) * ∑ k ∈ Finset.range (n+1), (5 * β ^ k) * g ^ (n-k) := by rw [Finset.mul_sum]
-    _ ≤ ((n : ℝ) + 1) * (20 * g ^ n) := mul_le_mul_of_nonneg_left hbound (by positivity)
-    _ = _ := by ring
+    _ ≤ ∑ k ∈ Finset.range (n + 1), 20 * g ^ n := Finset.sum_le_sum fun k hk => by
+      have hpow : g ^ k * g ^ (n - k) = g ^ n := by
+        rw [← pow_add, Nat.add_sub_cancel' (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
+      rw [abs_mul, coeff_geo, abs_of_pos (pow_pos hg0 _), ← hpow]
+      nlinarith [abs_geo_coeff hp hg hM k, pow_pos hg0 (n - k)]
+    _ = _ := by
+      simp
+      ring
 
 /-- The actual row value and its derivative have the stated pole errors
 at the coalescence parameter. The two radical series supply only their

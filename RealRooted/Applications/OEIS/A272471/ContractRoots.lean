@@ -30,32 +30,19 @@ private theorem a272471Polynomial_natDegree_le (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     match n with
-    | 0 => simp only [a272471Polynomial]; compute_degree
-    | 1 => simp only [a272471Polynomial]; compute_degree
-    | 2 => simp only [a272471Polynomial]; compute_degree
-    | 3 => simp only [a272471Polynomial]; compute_degree
+    | 0 | 1 | 2 | 3 =>
+      simp only [a272471Polynomial]
+      compute_degree
     | k + 4 =>
-      have h3 : (2 * a272471Polynomial (k + 3)).natDegree ≤ (k + 4) / 2 + 1 := by
-        have h := (natDegree_mul_le (p := (2 : ℝ[X]))
-          (q := a272471Polynomial (k + 3))).trans
-          (Nat.add_le_add (le_refl _) (ih (k + 3) (by lia)))
-        simp only [natDegree_ofNat, zero_add] at h
-        lia
-      have h2 : ((-1 + X) * a272471Polynomial (k + 2)).natDegree ≤
-          (k + 4) / 2 + 1 := by
-        have ha : (-1 + X : ℝ[X]).natDegree ≤ 1 := by compute_degree
-        have h := natDegree_mul_le_of_le ha (ih (k + 2) (by lia))
-        lia
-      have h1 : ((1 + X) * a272471Polynomial (k + 1)).natDegree ≤
-          (k + 4) / 2 + 1 := by
-        have ha : (1 + X : ℝ[X]).natDegree ≤ 1 := by compute_degree
-        have h := natDegree_mul_le_of_le ha (ih (k + 1) (by lia))
-        lia
       rw [a272471Polynomial]
-      apply (natDegree_sub_le _ _).trans
-      apply max_le
-      · exact natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le h3 h2) h1
-      · exact (ih k (by lia)).trans (by lia)
+      refine (natDegree_sub_le _ _).trans (max_le (natDegree_add_le_of_degree_le
+        (natDegree_add_le_of_degree_le ?_ ?_) ?_) ((ih k (by lia)).trans (by lia)))
+      · exact (natDegree_mul_le_of_le (m := 0) (by compute_degree)
+          (ih (k + 3) (by lia))).trans (by lia)
+      · exact (natDegree_mul_le_of_le (m := 1) (by compute_degree)
+          (ih (k + 2) (by lia))).trans (by lia)
+      · exact (natDegree_mul_le_of_le (m := 1) (by compute_degree)
+          (ih (k + 1) (by lia))).trans (by lia)
 
 namespace A272471
 

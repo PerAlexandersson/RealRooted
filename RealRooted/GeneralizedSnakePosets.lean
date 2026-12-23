@@ -281,26 +281,17 @@ theorem addFirstColumnPlacement_isNonNestingPlacement
     (hP : (ferrers (partitionSubOne lam)).IsNonNestingPlacement P) :
     (ferrers lam).IsNonNestingPlacement (addFirstColumnPlacement P) := by
   classical
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    rw [addFirstColumnPlacement] at hx
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases a with ⟨row, col⟩
-    have ha_cell := hP.1 ha
-    rw [mem_ferrers_cells] at ha_cell ⊢
-    refine ⟨by simpa [partitionSubOne] using ha_cell.1, by lia, ?_⟩
-    rw [partitionSubOne_getD] at ha_cell
-    lia
-  · intro x hx y hy hxy
-    rw [addFirstColumnPlacement] at hx hy
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-    have hab : a ≠ b := by grind
-    exact hP.2.1 a ha b hb hab
-  · intro x hx y hy hxy
-    rw [addFirstColumnPlacement] at hx hy
-    rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
+  refine ⟨fun x hx => ?_, fun x hx y hy hxy => ?_, fun x hx y hy hxy => ?_⟩
+  · obtain ⟨⟨row, col⟩, ha, rfl⟩ := Finset.mem_image.mp hx
+    have h := hP.1 ha
+    rw [mem_ferrers_cells, partitionSubOne_getD] at h
+    rw [mem_ferrers_cells]
+    exact ⟨by simpa [partitionSubOne] using h.1, by lia, by lia⟩
+  · obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
+    exact hP.2.1 a ha b hb (by grind)
+  · obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
     exact Nat.add_lt_add_right (hP.2.2 a ha b hb hxy) 1
 
 /-- A shifted placement from `partitionSubOne lam` avoids the first column. -/

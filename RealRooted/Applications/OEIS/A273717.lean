@@ -72,32 +72,20 @@ theorem a273717Term_eq_path_mul (m k j : ℕ) (hk : 2 * k ≤ m) (hj : j ≤ k) 
     have hkj : (k : ℤ) - j = (k - j : ℕ) := by lia
     have hmj : (m : ℤ) - 2 * k - j = (m - 2 * k - j : ℕ) := by lia
     have hj1 : (j : ℤ) + 1 = (j + 1 : ℕ) := by lia
-    rw [a273717Term, hmk, hkj, hmj, hj1, a273717Factorial_nat,
-      a273717ReciprocalFactorial_nat, a273717ReciprocalFactorial_nat,
-      a273717ReciprocalFactorial_nat, a273717ReciprocalFactorial_nat, zpow_natCast,
-      a273717Path_coeff, Nat.cast_choose ℝ (by lia : k ≤ m - k),
-      Nat.cast_choose ℝ hj, Nat.cast_choose ℝ hjm,
-      show m - k - k = m - 2 * k by lia, Nat.factorial_succ, Nat.cast_mul,
-      Nat.cast_add, Nat.cast_one]
-    have hp : (2 : ℝ) ^ (m - 2 * k - j) =
-        (2 : ℝ) ^ m * (1 / 4 : ℝ) ^ k * (1 / 2 : ℝ) ^ j := by
-      have hm : m = (m - 2 * k - j) + 2 * k + j := by lia
-      conv_rhs => rw [hm, pow_add, pow_add, pow_mul]
-      symm
-      calc
-        _ = (2 : ℝ) ^ (m - 2 * k - j) *
-            (2 ^ 2 * (1 / 4 : ℝ)) ^ k * (2 * (1 / 2 : ℝ)) ^ j := by
-          rw [mul_pow, mul_pow]
-          ring
-        _ = _ := by norm_num
-    rw [hp]
+    have hp : (2 : ℝ) ^ m = 2 ^ (m - 2 * k - j) * 4 ^ k * 2 ^ j := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_add, ← pow_add]
+      congr 1
+      lia
+    rw [a273717Term, hmk, hkj, hmj, hj1, a273717Path_coeff, hp,
+      Nat.cast_choose ℝ (by lia : k ≤ m - k), Nat.cast_choose ℝ hj, Nat.cast_choose ℝ hjm,
+      show m - k - k = m - 2 * k by lia]
+    simp only [a273717Factorial_nat, a273717ReciprocalFactorial_nat, zpow_natCast]
+    push_cast [Nat.factorial_succ]
+    simp only [one_div, inv_pow]
     field_simp
-  · have hjlt : m - 2 * k < j := by lia
-    have hi : a273717ReciprocalFactorial ((m : ℤ) - 2 * k - j) = 0 := by
-      simp [a273717ReciprocalFactorial, reciprocalFactorial_of_neg (by lia :
-        (m : ℤ) - 2 * k - j < 0)]
-    rw [a273717Term, hi, Nat.choose_eq_zero_of_lt hjlt]
-    simp
+  · simp [a273717Term, a273717ReciprocalFactorial,
+      Nat.choose_eq_zero_of_lt (by lia : m - 2 * k < j),
+      reciprocalFactorial_of_neg (by lia : (m : ℤ) - 2 * k - j < 0)]
 
 /-- The first-telescope coefficient sum is the path input times the cubic multiplier. -/
 theorem a273717Coeff_eq_path_mul (m k : ℕ) (hk : 2 * k ≤ m) :

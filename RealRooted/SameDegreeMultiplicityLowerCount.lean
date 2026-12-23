@@ -262,38 +262,24 @@ A uniform root bound: if every coefficient of `p` has absolute value at most
 root of `p` has absolute value below `M / C0 + 1`.  (A convenient real-valued
 repackaging of Cauchy's bound.)
 -/
-private lemma abs_root_lt_of_coeff_le {p : ℝ[X]} {C0 M : ℝ} (hC0 : 0 < C0)
+private theorem abs_root_lt_of_coeff_le {p : ℝ[X]} {C0 M : ℝ} (hC0 : 0 < C0)
     (hlc : C0 ≤ |p.leadingCoeff|) (hM : ∀ i, |p.coeff i| ≤ M)
     {r : ℝ} (hr : r ∈ p.roots) : |r| < M / C0 + 1 := by
   have hM0 : (0 : ℝ) ≤ M := le_trans (abs_nonneg _) (hM 0)
   have hp0 : p ≠ 0 := by rintro rfl; simp at hr
-  have hroot : p.IsRoot r := (mem_roots'.mp hr).2
-  have hlt := hroot.norm_lt_cauchyBound hp0
-  have hcb : |r| < (p.cauchyBound : ℝ) := by
-    have h2 : ((‖r‖₊ : ℝ≥0) : ℝ) < ((p.cauchyBound : ℝ≥0) : ℝ) := by exact_mod_cast hlt
-    simpa [Real.norm_eq_abs] using h2
-  set s : ℝ≥0 := Finset.sup (Finset.range p.natDegree) (fun i => ‖p.coeff i‖₊) with hs
-  have hsM : (s : ℝ) ≤ M := by
-    have hle :
-        Finset.sup (Finset.range p.natDegree) (fun i => ‖p.coeff i‖₊) ≤
-          M.toNNReal := by
-      apply Finset.sup_le
-      intro i _
-      rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hM0]
-      simpa [Real.norm_eq_abs] using hM i
-    calc (s : ℝ) = ((Finset.sup (Finset.range p.natDegree)
-            (fun i => ‖p.coeff i‖₊) : ℝ≥0) : ℝ) := by rw [hs]
-      _ ≤ ((M.toNNReal : ℝ≥0) : ℝ) := by exact_mod_cast hle
-      _ = M := Real.coe_toNNReal _ hM0
-  have hden : C0 ≤ ‖p.leadingCoeff‖ := by rwa [Real.norm_eq_abs]
+  have hlt := (mem_roots'.mp hr).2.norm_lt_cauchyBound hp0
+  have hsM : ((Finset.sup (Finset.range p.natDegree) fun i => ‖p.coeff i‖₊ : ℝ≥0) : ℝ) ≤ M := by
+    rw [← Real.coe_toNNReal M hM0, NNReal.coe_le_coe]
+    refine Finset.sup_le fun i _ => ?_
+    rw [← NNReal.coe_le_coe, Real.coe_toNNReal M hM0]
+    simpa using hM i
   have hbound : (p.cauchyBound : ℝ) ≤ M / C0 + 1 := by
     rw [Polynomial.cauchyBound]
     push_cast
-    rw [← hs]
-    have hratio : (s : ℝ) / ‖p.leadingCoeff‖ ≤ M / C0 :=
-      div_le_div₀ hM0 hsM hC0 hden
-    linarith
-  linarith
+    gcongr
+    rwa [Real.norm_eq_abs]
+  have h2 : ((‖r‖₊ : ℝ≥0) : ℝ) < (p.cauchyBound : ℝ) := by exact_mod_cast hlt
+  simpa using h2.trans_le hbound
 
 /-- Coefficientwise closeness to a bounded-degree polynomial gives a uniform bound. -/
 private lemma abs_coeff_le_sum_add_one_of_natDegree_le
