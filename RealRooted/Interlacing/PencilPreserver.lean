@@ -234,22 +234,15 @@ theorem strictInterl_iterate_of_negative_simple
     (hT₂ : MapsAffineNegativeSimple T) :
     ∀ n, StrictInterl (P n) (P (n + 1)) ∧
       ∀ r, ¬ ((P n).IsRoot r ∧ (P (n + 1)).IsRoot r) := by
-  have hmain : ∀ n,
-      IsNegativeSimple (P n) ∧ IsNegativeSimple (P (n + 1)) ∧
-        StrictInterl (P n) (P (n + 1)) ∧
-          ∀ r, ¬ ((P n).IsRoot r ∧ (P (n + 1)).IsRoot r) := by
+  have hmain : ∀ n, IsNegativeSimple (P n) ∧ IsNegativeSimple (P (n + 1)) ∧
+      StrictInterl (P n) (P (n + 1)) ∧ ∀ r, ¬ ((P n).IsRoot r ∧ (P (n + 1)).IsRoot r) := by
     intro n
     induction n with
-    | zero =>
-        exact ⟨hP0, hP1, hbase, hbase_cop⟩
+    | zero => exact ⟨hP0, hP1, hbase, hbase_cop⟩
     | succ n ih =>
-        have hdeg : (P (n + 1)).natDegree = (P n).natDegree + 1 := by
-          simpa [hrec n] using (hT₁ ih.1).2
-        have hstep := strictInterl_map_of_negative_simple_pencil
-          ih.2.2.1 hdeg ih.2.2.2 ih.1 ih.2.1 hT₁ hT₂
-        refine ⟨ih.2.1, ?_, ?_⟩
-        · simpa [hrec (n + 1)] using (hT₁ ih.2.1).1
-        · simpa [hrec n, hrec (n + 1)] using hstep
+      refine ⟨ih.2.1, by simpa [hrec (n + 1)] using (hT₁ ih.2.1).1, ?_⟩
+      simpa [hrec n, hrec (n + 1)] using strictInterl_map_of_negative_simple_pencil ih.2.2.1
+        (by simpa [hrec n] using (hT₁ ih.1).2) ih.2.2.2 ih.1 ih.2.1 hT₁ hT₂
   exact fun n => (hmain n).2.2
 
 /-- Multiplication by `X + 1` does not satisfy H1: it creates a double root. -/

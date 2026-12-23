@@ -542,26 +542,13 @@ private theorem term_step {a c u v : ℝ} (ha : 0 < a) (hc : 0 < c)
       apply (mul_right_cancel₀ hn)
       field_simp
       nlinarith [h]
-    have hp₁ := (ascPochhammer_pos n a ha).ne'
-    have hp₂ := (ascPochhammer_pos n c hc).ne'
-    have hp₃ := (ascPochhammer_pos n u hu).ne'
-    have hp₄ := (ascPochhammer_pos n v hv).ne'
-    have hp₅ := (ascPochhammer_pos k a ha).ne'
-    have hp₆ := (ascPochhammer_pos k c hc).ne'
-    have hv₀ := hv.ne'
-    have hvn : v + (n : ℝ) ≠ 0 := by positivity
-    have hunk : u + (n : ℝ) ≠ 0 := by positivity
-    have hvnn : v + (n : ℝ) + 1 ≠ 0 := by positivity
-    have han : a + (n : ℝ) ≠ 0 := by positivity
-    have hcn : c + (n : ℝ) ≠ 0 := by positivity
-    have hvk : v + (k : ℝ) ≠ 0 := by positivity
+    have hP (m : ℕ) {x : ℝ} (hx : 0 < x) := (ascPochhammer_pos m x hx).ne'
     simp only [term, rowRatio, ascPochhammer_succ_eval, pow_succ, Nat.cast_add,
-      Nat.cast_one, poch_shift hv₀, hchoose]
-    field_simp
+      Nat.cast_one, poch_shift hv.ne', hchoose]
+    field_simp [hP n ha, hP n hc, hP n hu, hP n hv, hP k ha, hP k hc]
     ring
-  · have hk₁ : n < k := by lia
-    have hk₂ : n + 1 < k := by lia
-    simp [term, Nat.choose_eq_zero_of_lt hk₁, Nat.choose_eq_zero_of_lt hk₂]
+  · simp [term, Nat.choose_eq_zero_of_lt (show n < k by lia),
+      Nat.choose_eq_zero_of_lt (show n + 1 < k by lia)]
 
 private theorem term_mul {a c u v : ℝ} (ha : 0 < a) (hc : 0 < c)
     (hu : 0 < u) (hv : 0 < v) (n k : ℕ) :

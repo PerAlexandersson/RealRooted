@@ -92,22 +92,12 @@ theorem strictInterl_of_constant_prefix_fixed_delay_recurrence
     exists_successor_recurrence_of_constant_prefix_fixed_delay
       P c a b L hL hc ha hb hprefix hrec
   have hc0 := hc 0 (by lia)
-  let Q : ℕ → ℝ[X] := fun m ↦ C (c 0)⁻¹ * P m
-  have hQ0 : Q 0 = 1 := by
-    dsimp only [Q]
-    rw [hprefix 0 (by lia), ← C_mul]
-    simp [hc0.ne']
-  have hQrec : ∀ m,
-      Q (m + 1) =
-        C (α (m + 1)) * Q m + C (β (m + 1)) * X * Q (m + 1 - L) := by
-    intro m
-    dsimp only [Q]
-    rw [hsuccessor m]
-    ring
   have hinterl := strictInterl_of_scaled_fixedDelay_recurrence
-    Q α β L hL hα hβ hQ0 hQrec hAB hBA
-  have hscaled := (hinterl.C_mul_left hc0.ne').C_mul_right hc0.ne'
-  simpa [Q, ← mul_assoc, ← C_mul, hc0.ne'] using hscaled
+    (fun m ↦ C (c 0)⁻¹ * P m) α β L hL hα hβ (by simp [hprefix 0 (by lia), ← C_mul, hc0.ne'])
+    (fun m ↦ by
+      simp only [hsuccessor m]
+      ring) hAB hBA
+  simpa [← mul_assoc, ← C_mul, hc0.ne'] using (hinterl.C_mul_left hc0.ne').C_mul_right hc0.ne'
 
 /-- Every row of a positive constant-prefix fixed-delay recurrence has a
 strictly positive constant coefficient. -/

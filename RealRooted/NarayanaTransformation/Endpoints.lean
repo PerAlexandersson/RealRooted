@@ -65,19 +65,13 @@ theorem strictInterl_narayanaZeroGammaPolynomial_succ (n : ℕ) :
           gammaTransform_narayanaZeroGammaPolynomial]
         exact strictInterl_narayanaPolynomial_succ 0 n
       · intro k
-        by_cases hk : k ≤ (n + 1) / 2
-        · rw [coeff_narayanaZeroGammaPolynomial_of_le hk]
-          positivity
-        · rw [coeff_narayanaZeroGammaPolynomial_of_lt (by lia)]
+        rw [coeff_narayanaZeroGammaPolynomial]
+        split_ifs <;> positivity
       · intro k
-        by_cases hk : k ≤ (n + 2) / 2
-        · rw [coeff_narayanaZeroGammaPolynomial_of_le hk]
-          positivity
-        · rw [coeff_narayanaZeroGammaPolynomial_of_lt (by lia)]
-      · rw [coeff_narayanaZeroGammaPolynomial_of_le (by lia)]
-        norm_num
-      · rw [coeff_narayanaZeroGammaPolynomial_of_le (by lia)]
-        norm_num
+        rw [coeff_narayanaZeroGammaPolynomial]
+        split_ifs <;> positivity
+      · simp
+      · simp
 
 /-- The generalized Narayana polynomials are PF polynomials. -/
 theorem narayanaPolynomialRootLocation :

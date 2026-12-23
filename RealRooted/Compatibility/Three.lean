@@ -78,26 +78,17 @@ theorem strictInterl_of_compatible_and_X_mul_left
     (hf_nonneg : HasNonnegCoeffs f) (hg_nonneg : HasNonnegCoeffs g)
     (hfg : Compatible f g) (hXfg : Compatible (X * f) g) :
     StrictInterl f g := by
-  have hf_pos : HasPosLeadingCoeff f := hf_nonneg.pos_leadingCoeff hf0
-  have hg_pos : HasPosLeadingCoeff g := hg_nonneg.pos_leadingCoeff hg0
-  have hf_rr : f ≠ 0 ∧ f.Splits := hfg.isRealRooted_left hf_pos
-  have hg_rr : g ≠ 0 ∧ g.Splits := hfg.isRealRooted_right hg_pos
-  have hXf_rr : X * f ≠ 0 ∧ (X * f).Splits :=
-    hXfg.isRealRooted_left hf_pos.X_mul
-  apply strictInterl_of_affine_family_nonneg hf0 hg0 hf_nonneg hg_nonneg
-  intro s t hs ht
-  have hcompat : Compatible (C s * (X * f) + C t * f) g :=
-    Compatible.C_mul_add_C_mul_left_of_pairwise_three
-      hs.le ht.le hXf_rr hf_rr hg_rr hf_pos.X_mul hf_pos hg_pos
-      (Compatible.self_X_mul_of_splits hf_rr.2).comm hXfg hfg
-  have hrewrite :
-      C s * (X * f) + C t * f = (C s * X + C t) * f := by
-    ring
-  have hne : (C s * (X * f) + C t * f) + g ≠ 0 := by
-    rw [hrewrite]
-    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-      (hasNonnegCoeffs_affine_mul hs.le ht.le hf_nonneg) hg_nonneg hg_rr.1
-  exact ⟨by simpa [hrewrite] using hne,
-    by simpa [hrewrite] using hcompat.splits_add hne⟩
+  have hf_pos := hf_nonneg.pos_leadingCoeff hf0
+  have hf_rr := hfg.isRealRooted_left hf_pos
+  have hg_pos := hg_nonneg.pos_leadingCoeff hg0
+  have hg_rr := hfg.isRealRooted_right hg_pos
+  refine strictInterl_of_affine_family_nonneg hf0 hg0 hf_nonneg hg_nonneg fun hs ht ↦ ?_
+  have hne := add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
+    (hasNonnegCoeffs_affine_mul hs.le ht.le hf_nonneg) hg_nonneg hg_rr.1
+  have hcompat := Compatible.C_mul_add_C_mul_left_of_pairwise_three hs.le ht.le
+    (hXfg.isRealRooted_left hf_pos.X_mul) hf_rr hg_rr hf_pos.X_mul hf_pos hg_pos
+    (Compatible.self_X_mul_of_splits hf_rr.2).comm hXfg hfg
+  rw [add_mul, mul_assoc] at hne ⊢
+  exact ⟨hne, hcompat.splits_add hne⟩
 
 end RealRooted

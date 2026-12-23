@@ -70,19 +70,12 @@ theorem strictInterl_mul_add_sum_mul_of_eval_nonpos
     (hdeg_hi : (a * f + ∑ i ∈ s, b i * g i).natDegree ≤ f.natDegree + 1) :
     StrictInterl f (a * f + ∑ i ∈ s, b i * g i) := by
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hf_ne) with hneg | hpos
-  · have hnf_pos : HasPosLeadingCoeff (-f) := by simpa [HasPosLeadingCoeff] using hneg
-    have hng : ∀ i ∈ s, StrictInterl (g i) (-f) := by
-      intro i hi
-      simpa using (hg i hi).C_mul_right (a := (-1 : ℝ)) (by norm_num)
-    have hF_eq : a * f + ∑ i ∈ s, b i * g i =
-        (-a) * (-f) + ∑ i ∈ s, b i * g i := by
-      ring
-    rw [hF_eq] at hF_pos hdeg_lo hdeg_hi ⊢
-    have h := strictInterl_mul_add_sum_mul_of_eval_nonpos_of_pos hnf_pos
-      (by simpa using hf) hng hg_pos
+  · rw [← neg_mul_neg a f] at hF_pos hdeg_lo hdeg_hi ⊢
+    have h := strictInterl_mul_add_sum_mul_of_eval_nonpos_of_pos
+      (by simpa [HasPosLeadingCoeff] using hneg) (by simpa using hf)
+      (fun i hi ↦ by simpa using (hg i hi).C_mul_right (a := (-1 : ℝ)) (by norm_num)) hg_pos
       (fun i hi r hr ↦ hb i hi r (by simpa using hr)) hF_pos
-      (by simpa [natDegree_neg] using hdeg_lo)
-      (by simpa [natDegree_neg] using hdeg_hi)
+      (by simpa [natDegree_neg] using hdeg_lo) (by simpa [natDegree_neg] using hdeg_hi)
     simpa using h.C_mul_left (a := (-1 : ℝ)) (by norm_num)
   · exact strictInterl_mul_add_sum_mul_of_eval_nonpos_of_pos
       (by simpa [HasPosLeadingCoeff] using hpos) hf hg hg_pos hb hF_pos hdeg_lo hdeg_hi

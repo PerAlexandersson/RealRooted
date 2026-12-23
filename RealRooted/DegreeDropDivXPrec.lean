@@ -250,29 +250,17 @@ theorem strictInterl_divX_left_of_strictInterl_of_hasNonnegCoeffs_coeff_zero
     (hdeg : g.natDegree = f.natDegree + 1) :
     StrictInterl (g.divX) f := by
   obtain ⟨hf, hg, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq, hshape⟩ := hstrictInterl
-  have hss_len : ss.length = f.natDegree := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hf.2]
-  have hrs_len : rs.length = g.natDegree := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
+  have hss_len := hf.2.length_eq_natDegree_of_coe_eq_roots hss_eq
+  have hrs_len := hg.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
   have hlen1 : ss.length + 1 = rs.length := by simp_all
-  have hInter : ListInterlaces ss rs := by simp_all
   obtain ⟨hrs_ne, hlast⟩ := getLast_eq_zero_of_roots_nonpos_coeff_zero hg.1
     (fun r hr => roots_nonpos_of_hasNonnegCoeffs hgnn r hr) hg0 hrs_sorted hrs_eq
-  have hdivX_roots : (↑(rs.dropLast) : Multiset ℝ) = g.divX.roots :=
-    divX_roots_eq_dropLast_of_coeff_zero hg.1 hg0 hrs_eq hrs_ne hlast
-  have hdrop_sorted : (rs.dropLast).Pairwise (· ≤ ·) :=
-    List.Pairwise.sublist (List.dropLast_sublist rs) hrs_sorted
-  have hlen_eq : (rs.dropLast).length = ss.length := by simp_all
-  have hAlt : ListAlternates (rs.dropLast) ss :=
-    listAlternates_dropLast_of_listInterlaces hlen1 hInter
-  have hdivX_ne : g.divX ≠ 0 := by
-    intro hz
-    have hgX : g = X * g.divX := DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg0
-    grind
-  have hdivX_split : g.divX.Splits :=
-    (DegreeDropReversal.splits_iff_divX_splits_of_coeff_zero hg0).1 hg.2
-  exact ⟨⟨hdivX_ne, hdivX_split⟩, hf, rs.dropLast, ss, hdrop_sorted, hss_sorted,
-    hdivX_roots, hss_eq, Or.inr ⟨hlen_eq, hAlt⟩⟩
+  exact ⟨⟨fun hz => hg.1 (by
+      rw [DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg0, hz, mul_zero]),
+    (DegreeDropReversal.splits_iff_divX_splits_of_coeff_zero hg0).1 hg.2⟩,
+    hf, rs.dropLast, ss, hrs_sorted.sublist (List.dropLast_sublist rs), hss_sorted,
+    divX_roots_eq_dropLast_of_coeff_zero hg.1 hg0 hrs_eq hrs_ne hlast, hss_eq,
+    Or.inr ⟨by simp_all, listAlternates_dropLast_of_listInterlaces hlen1 (by simp_all)⟩⟩
 
 /-- Right-zero degree-drop reconstruction at the `StrictInterl` level.
 

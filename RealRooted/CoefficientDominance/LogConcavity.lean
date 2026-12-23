@@ -70,31 +70,17 @@ theorem sum_erase_lt {t : ℕ → ℝ} {N j : ℕ} (hpositive : ∀ k, k < N →
     (hj : 1 ≤ j) (hnext : j + 1 < N)
     (hupper : t (j + 1) / t j < 1 / 3) (hlower : t (j - 1) / t j < 1 / 3) :
     ∑ k ∈ (range N).erase j, t k < t j := by
-  classical
   have hjN : j < N := by lia
   have hmiddle : 0 < t j := hpositive j hjN
   have hhi := sum_hi_le hpositive hlog_concave hnext (by linarith)
   have hlo := sum_lo_le hpositive hlog_concave hjN hj (by linarith)
-  have hupper_tail := two_geom_lt_one hupper
-  have hlower_tail := two_geom_lt_one hlower
-  have hsplit : ∑ k ∈ (range N).erase j, t k
-      = ∑ k ∈ (range N).filter (fun k => k < j), t k
-        + ∑ k ∈ (range N).filter (fun k => j < k), t k := by
-    rw [← Finset.sum_union]
-    · refine Finset.sum_congr ?_ (fun _ _ => rfl)
-      ext k
-      simp only [Finset.mem_erase, Finset.mem_union, Finset.mem_filter, mem_range]
-      constructor
-      · rintro ⟨hne, hk⟩
-        rcases Nat.lt_or_ge k j with hlt | hge
-        · exact Or.inl ⟨hk, hlt⟩
-        · exact Or.inr ⟨hk, by lia⟩
-      · rintro (⟨hk, hlt⟩ | ⟨hk, hlt⟩) <;> exact ⟨by lia, hk⟩
-    · refine Finset.disjoint_left.mpr (fun k hleft hright => ?_)
-      rw [Finset.mem_filter] at hleft hright
-      lia
-  rw [hsplit]
-  nlinarith [hhi, hlo, hupper_tail, hlower_tail, hmiddle]
+  have hsplit : (range N).erase j =
+      (range N).filter (fun k => k < j) ∪ (range N).filter (fun k => j < k) := by
+    ext k
+    simp only [Finset.mem_erase, Finset.mem_union, Finset.mem_filter, mem_range]
+    lia
+  rw [hsplit, Finset.sum_union (Finset.disjoint_filter.mpr fun k _ h1 h2 => by lia)]
+  nlinarith [hhi, hlo, two_geom_lt_one hupper, two_geom_lt_one hlower, hmiddle]
 
 /-- Positive log-concavity and small adjacent coefficient terms make the central
 absolute coefficient term dominate the other terms at a positive evaluation point. -/

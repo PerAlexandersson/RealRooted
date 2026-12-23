@@ -104,24 +104,15 @@ theorem strictInterl_insertedRoot_sequence {F : ℕ → ℝ[X]} {a : ℝ}
       ∀ r, ((X - C a) * F n).IsRoot r → ¬(F (n + 1)).IsRoot r) ∧
       HasSimpleRoots (F (n + 1)) ∧ ∀ r, (F (n + 1)).IsRoot r → r < 0 := by
   induction n with
-  | zero =>
-    exact ⟨⟨hbase, hbase_no⟩,
-      (hbase.hasSimpleRoots_of_no_common_root (fun r hr => hbase_no r hr.1 hr.2)).2,
-      hbase_neg⟩
+  | zero => exact ⟨⟨hbase, hbase_no⟩,
+      (hbase.hasSimpleRoots_of_no_common_root fun r hr => hbase_no r hr.1 hr.2).2, hbase_neg⟩
   | succ n ih =>
     have hstep := strictInterl_insertedRoot_step (hpos n) (hpos (n + 1)) (hpos (n + 2))
       ih.1.1 ih.1.2 (hlo (n + 1)) (hhi (n + 1)) (halt (n + 1))
       (fun r hr => hlocal n r (ih.2.2 r hr) hr)
-    have hlin : HasPosLeadingCoeff (X - C a) :=
-      hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
-    have hnegative : ∀ r, ((X - C a) * F (n + 1)).IsRoot r → r < 0 := by
-      intro r hr
-      rcases root_or_root_of_root_mul hr with hr | hr
-      · exact (root_X_sub_C.mp hr) ▸ ha
-      · exact ih.2.2 r hr
-    exact ⟨hstep,
-      (hstep.1.hasSimpleRoots_of_no_common_root (fun r hr => hstep.2 r hr.1 hr.2)).2,
-      hstep.1.roots_neg_of_eval_zero_pos (hpos (n + 2)) (hzero (n + 2)) hnegative⟩
+    exact ⟨hstep, (hstep.1.hasSimpleRoots_of_no_common_root fun r hr => hstep.2 r hr.1 hr.2).2,
+      hstep.1.roots_neg_of_eval_zero_pos (hpos (n + 2)) (hzero (n + 2)) fun r hr =>
+        (root_or_root_of_root_mul hr).elim (fun h => root_X_sub_C.mp h ▸ ha) (ih.2.2 r)⟩
 
 /-- Lemma 2.1 of Ma: under the local opposite-sign condition, fixed-root
 insertion at every index is equivalent to alternation of values there.
@@ -165,20 +156,14 @@ theorem strictInterl_insertedRoot_sequence_roots {F : ℕ → ℝ[X]} {a : ℝ}
       (F n).eval r * (F (n + 2)).eval r < 0)
     (halt : ∀ n, (F n).eval a * (F (n + 1)).eval a < 0) (n : ℕ) :
     (F n).Splits ∧ HasSimpleRoots (F n) ∧ ∀ r, (F n).IsRoot r → r < 0 := by
-  have h := strictInterl_insertedRoot_sequence ha hpos hzero hlo hhi
+  obtain ⟨⟨hS, hno⟩, -, hneg⟩ := strictInterl_insertedRoot_sequence ha hpos hzero hlo hhi
     hbase hbase_no hbase_neg hlocal halt n
-  have hne : (X - C a) * F n ≠ 0 := h.1.1.1.1
-  have hs : HasSimpleRoots ((X - C a) * F n) :=
-    (h.1.1.hasSimpleRoots_of_no_common_root (fun r hr => h.1.2 r hr.1 hr.2)).1
-  have hnd := hs.roots_nodup
-  rw [roots_mul hne] at hnd
-  have hn : (F n).roots.Nodup := (Multiset.nodup_add.mp hnd).2.1
-  have hleft : ∀ r, ((X - C a) * F n).IsRoot r → r < 0 := by
-    rcases h.1.1.natDegree_eq_or_eq_succ with heq | hsucc
-    · exact roots_neg_of_strictInterl_sameDegree_of_roots_neg h.1.1 heq.symm h.2.2
-    · exact roots_neg_of_interlaces_of_right_roots_neg (h.1.1.toInterlaces hsucc.symm) h.2.2
-  refine ⟨(splits_mul (X_sub_C_ne_zero a) (hpos n).ne_zero).mp h.1.1.1.2 |>.2,
-    HasSimpleRoots.of_roots_nodup (hpos n).ne_zero hn, ?_⟩
-  exact fun r hr => hleft r (by simp [Polynomial.IsRoot.def, hr.eq_zero])
+  refine ⟨hS.1.2.of_dvd hS.1.1 (dvd_mul_left _ _), .of_roots_nodup (hpos n).ne_zero
+    (Multiset.nodup_of_le (roots.le_of_dvd hS.1.1 (dvd_mul_left _ _))
+      (hS.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2).1.roots_nodup),
+    fun r hr => (hS.natDegree_eq_or_eq_succ.elim
+      (fun heq => roots_neg_of_strictInterl_sameDegree_of_roots_neg hS heq.symm hneg)
+      fun hsucc => roots_neg_of_interlaces_of_right_roots_neg (hS.toInterlaces hsucc.symm) hneg)
+      r (root_mul_left_of_isRoot _ hr)⟩
 
 end RealRooted

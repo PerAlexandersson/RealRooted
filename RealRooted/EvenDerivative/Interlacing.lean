@@ -88,30 +88,24 @@ theorem strictInterl_evenDerivativeOperator_X_pow_succ (hc0 : c 0 = 1) (hc : ∀
   have hsplit := splits_evenDerivativeTest_of_le hmN htest
   have ha := evenDerivativeOperator_ne_zero hc0 (pow_ne_zero m (X_ne_zero (R := ℝ)))
   have hb := evenDerivativeOperator_ne_zero hc0 (pow_ne_zero (m + 1) (X_ne_zero (R := ℝ)))
-  apply strictInterl_of_isHurwitzStable_oddEvenPolynomial ha hb
-  refine ⟨hasNonnegCoeffs_oddEvenPolynomial
+  refine strictInterl_of_isHurwitzStable_oddEvenPolynomial ha hb ⟨hasNonnegCoeffs_oddEvenPolynomial
     (HasNonnegCoeffs.evenDerivativeOperator hc (hasNonnegCoeffs_X.pow m))
-    (HasNonnegCoeffs.evenDerivativeOperator hc (hasNonnegCoeffs_X.pow (m + 1))), ?_⟩
-  intro s hs hzero
+    (HasNonnegCoeffs.evenDerivativeOperator hc (hasNonnegCoeffs_X.pow (m + 1))),
+    fun s hs hzero => ?_⟩
   rw [eval_complexify_oddEvenPolynomial] at hzero
   set z : ℂ := Complex.I * s with hzdef
   have hs2 : s ^ 2 = -z ^ 2 := by rw [hzdef]; ring_nf; simp
   have hsz : s = -Complex.I * z := by rw [hzdef]; ring_nf; simp
   have him : 0 < z.im := by simpa [hzdef] using hs
-  have hz0 : z ≠ 0 := fun h => by simp [h] at him
   rw [hs2, eval_complexify_evenDerivativeOperator_X_pow,
     eval_complexify_evenDerivativeOperator_X_pow, hsz] at hzero
   have hstab := stable_of_im_ratio_nonpos (evenDerivativeTest_ne_zero hc0 (m + 1)) hsplit
     (fun w hw => im_ratio_evenDerivativeTest_nonpos hc0 hsplit hw) z him
   rw [eval_hermiteBiehlerPolynomial] at hstab
   apply hstab
-  have hfac : (-1) ^ (m + 1) * z ^ (m + 1) *
-      ((complexify (evenDerivativeTest c (m + 1))).eval z +
-        Complex.I * (complexify (evenDerivativeTest c m)).eval z) = 0 := by
-    rw [← hzero]; ring
-  rcases mul_eq_zero.1 hfac with h | h
-  · exact absurd h (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hz0))
-  · exact h
+  have hc : (-1 : ℂ) ^ (m + 1) * z ^ (m + 1) ≠ 0 := by simp [Complex.ext_iff, him.ne']
+  refine mul_left_cancel₀ hc ?_
+  linear_combination hzero
 
 /-- **Interlacing preservation.**  If `p_N` is real-rooted, `T_c` maps an oriented interlacing
 pair `f ≪ g` of nonnegative-coefficient polynomials with `deg g ≤ N` to an oriented interlacing
