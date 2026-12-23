@@ -121,28 +121,15 @@ lemma aswKarlinRowPos_add_degree_le (degree order blocks : ℕ)
     (i : Fin (blocks * order)) :
     aswKarlinRowPos degree order i + degree ≤
       blocks * (degree + order - 1) := by
-  have hdiv : (i : ℕ) / order < blocks :=
-    (Nat.div_lt_iff_lt_mul horder).2 i.isLt
-  have hmod : (i : ℕ) % order < order := Nat.mod_lt _ horder
-  have hinner : degree + order - 1 = order + (degree - 1) := by lia
-  have hpos : aswKarlinRowPos degree order i =
-      ((i : ℕ) / order) * (degree + order - 1) + (i : ℕ) % order := by
-    rw [hinner]
-    unfold aswKarlinRowPos
-    conv_lhs =>
-      lhs
-      rw [← Nat.div_add_mod (i : ℕ) order]
-    ring
-  rw [hpos]
-  calc
-    (i : ℕ) / order * (degree + order - 1) + (i : ℕ) % order + degree ≤
-        (i : ℕ) / order * (degree + order - 1) +
-          (degree + order - 1) := by
-      rw [Nat.add_assoc]
-      exact Nat.add_le_add_left (by lia) _
-    _ = ((i : ℕ) / order + 1) * (degree + order - 1) := by ring
-    _ ≤ blocks * (degree + order - 1) :=
-      Nat.mul_le_mul_right _ (Nat.succ_le_of_lt hdiv)
+  have hdiv : (i : ℕ) / order + 1 ≤ blocks := (Nat.div_lt_iff_lt_mul horder).2 i.isLt
+  have hle := Nat.mul_le_mul_right (degree + order - 1) hdiv
+  have hi := Nat.div_add_mod (i : ℕ) order
+  have hmod := Nat.mod_lt (i : ℕ) horder
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_lt hdegree
+  unfold aswKarlinRowPos
+  rw [show 0 + e + 1 + order - 1 = e + order by lia] at hle ⊢
+  rw [show 0 + e + 1 - 1 = e by lia]
+  nlinarith
 
 /-- The finite-column embedding of the Toeplitz row positions used by the
 pivot minor. -/

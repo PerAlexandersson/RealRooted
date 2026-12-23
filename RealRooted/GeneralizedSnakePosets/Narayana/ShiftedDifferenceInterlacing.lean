@@ -35,27 +35,19 @@ open FiniteSkewBoard (narayanaAuxiliaryGRecurrence_modified auxiliaryG_sub_hasNo
 theorem auxiliaryG_roots_sum {n : ℕ} (hn : 2 ≤ n) :
     (FiniteSkewBoard.rookSum n).roots.sum =
       -(((n : ℝ) + 1) * ((n : ℝ) - 1) / 3) := by
-  have hsplit : (FiniteSkewBoard.rookSum n).Splits := by
+  have hvieta := (show (FiniteSkewBoard.rookSum n).Splits by
     simpa using auxiliaryGPencil_splits_of_combinatorial
       narayanaAuxiliaryGRecurrence_modified affineModifiedNarayanaInterlacing_modified
       (m := n) (lam := 0) (nu := 0) hn (by norm_num) (by norm_num)
+    ).nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
   have hdeg :=
     auxiliaryG_natDegree_of_narayanaRecurrence narayanaAuxiliaryGRecurrence_modified n (by lia)
-  have hdegpos : 0 < (FiniteSkewBoard.rookSum n).natDegree := by
-    rw [hdeg]
-    lia
-  have hlead : (FiniteSkewBoard.rookSum n).leadingCoeff = (n : ℝ) := by
-    rw [← Polynomial.coeff_natDegree, hdeg]
-    exact auxiliaryG_coeff_sub_one_of_narayanaRecurrence
-      narayanaAuxiliaryGRecurrence_modified n (by lia)
-  have hnext :
-      (FiniteSkewBoard.rookSum n).nextCoeff =
-        ((n : ℝ) + 1) * (n : ℝ) * ((n : ℝ) - 1) / 3 := by
-    rw [Polynomial.nextCoeff_of_natDegree_pos hdegpos, hdeg]
-    simpa [Nat.sub_sub] using
-      auxiliaryG_coeff_sub_two_of_narayanaRecurrence narayanaAuxiliaryGRecurrence_modified n hn
-  have hvieta := hsplit.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  rw [hnext, hlead] at hvieta
+  rw [Polynomial.nextCoeff_of_natDegree_pos (p := FiniteSkewBoard.rookSum n) (by lia),
+    ← Polynomial.coeff_natDegree, hdeg, show n - 1 - 1 = n - 2 by lia,
+    auxiliaryG_coeff_sub_one_of_narayanaRecurrence narayanaAuxiliaryGRecurrence_modified n
+      (by lia),
+    auxiliaryG_coeff_sub_two_of_narayanaRecurrence narayanaAuxiliaryGRecurrence_modified n hn]
+    at hvieta
   apply mul_left_cancel₀ (show (n : ℝ) ≠ 0 by positivity)
   linarith
 
@@ -88,29 +80,20 @@ theorem auxiliaryG_posComboRealRooted {m : ℕ} (hm : 2 ≤ m) :
     PosComboRealRooted (FiniteSkewBoard.rookSum (m - 1))
       (FiniteSkewBoard.rookSum m) := by
   intro lam mu hlam hmu
-  have hmu_ne : mu ≠ 0 := ne_of_gt hmu
   have hratio : 0 < lam / mu := div_pos hlam hmu
-  let V : ℝ[X] :=
-    C (lam / mu) * FiniteSkewBoard.rookSum (m - 1) +
-      FiniteSkewBoard.rookSum m
-  have hV_split : V.Splits := by
-    simpa [V] using auxiliaryGPencil_splits_of_combinatorial (lam := 0)
+  have hV_split : (C (lam / mu) * FiniteSkewBoard.rookSum (m - 1) +
+      FiniteSkewBoard.rookSum m).Splits := by
+    simpa using auxiliaryGPencil_splits_of_combinatorial (lam := 0)
       narayanaAuxiliaryGRecurrence_modified affineModifiedNarayanaInterlacing_modified hm
-      (by positivity)
-      (show -1 ≤ lam / mu by linarith)
-  have hV_pos : HasPosLeadingCoeff V := by
-    simpa [V] using auxiliaryGPencil_hasPosLeadingCoeff_of_narayanaRecurrence
-      (lam := 0) (nu := lam / mu) narayanaAuxiliaryGRecurrence_modified hm (by positivity)
-  have hscale :
-      C mu * V =
-        C lam * FiniteSkewBoard.rookSum (m - 1) +
-          C mu * FiniteSkewBoard.rookSum m := by
-    dsimp [V]
-    rw [mul_add, ← mul_assoc, ← map_mul]
-    field_simp
-  rw [← hscale]
-  exact ⟨mul_ne_zero (by simpa using hmu_ne) hV_pos.ne_zero,
-    hV_split.C_mul mu⟩
+      le_rfl (show -1 ≤ lam / mu by linarith)
+  have hV_pos : HasPosLeadingCoeff (C (lam / mu) * FiniteSkewBoard.rookSum (m - 1) +
+      FiniteSkewBoard.rookSum m) := by
+    simpa using auxiliaryGPencil_hasPosLeadingCoeff_of_narayanaRecurrence
+      (lam := 0) (nu := lam / mu) narayanaAuxiliaryGRecurrence_modified hm le_rfl
+  rw [show C lam * FiniteSkewBoard.rookSum (m - 1) + C mu * FiniteSkewBoard.rookSum m =
+    C mu * (C (lam / mu) * FiniteSkewBoard.rookSum (m - 1) + FiniteSkewBoard.rookSum m) by
+      rw [mul_add, ← mul_assoc, ← map_mul, mul_div_cancel₀ _ hmu.ne']]
+  exact ⟨mul_ne_zero (by simpa using hmu.ne') hV_pos.ne_zero, hV_split.C_mul mu⟩
 
 /-- Snake-interlacing through the source `[P, G; Q, H]` matrix.
 

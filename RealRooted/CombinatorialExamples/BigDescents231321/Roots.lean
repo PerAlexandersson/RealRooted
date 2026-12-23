@@ -70,31 +70,22 @@ theorem avoids_312_321_iff {n : ℕ} (π : Equiv.Perm (Fin n)) :
       (a = 1 ∧ b = 0) ∨ (a = 2 ∧ b = 0) ∨ (a = 2 ∧ b = 1) := by decide
   constructor
   · intro hav i j k hij hjk ⟨hji, hki⟩
-    have hne : π j ≠ π k := fun h => (ne_of_lt hjk) (π.injective h)
-    let f : Fin 3 → Fin n := ![i, j, k]
-    have hf : StrictMono f := by
-      intro a b hab
-      fin_cases a <;> fin_cases b <;> simp_all [f, lt_trans hij hjk]
-    rcases lt_or_gt_of_ne hne with hjk_v | hkj_v
-    · apply hav pat312 (by simp)
-      refine ⟨f, hf, fun a b => ?_⟩
+    have hf : StrictMono ![i, j, k] := by
+      rw [Fin.strictMono_iff_lt_succ]
+      simpa [Fin.forall_fin_succ] using ⟨hij, hjk⟩
+    rcases lt_or_gt_of_ne (fun h => hjk.ne (π.injective h)) with h | h
+    · refine hav pat312 (by simp) ⟨_, hf, fun a b => ?_⟩
       rw [hpat312]
-      fin_cases a <;> fin_cases b <;> simp [f, hji, hki, hjk_v, lt_asymm hji, lt_asymm hki, lt_asymm
-        hjk_v]
-    · apply hav pat321 (by simp)
-      refine ⟨f, hf, fun a b => ?_⟩
+      fin_cases a <;> fin_cases b <;> simp [hji, hki, h, lt_asymm hji, lt_asymm hki, lt_asymm h]
+    · refine hav pat321 (by simp) ⟨_, hf, fun a b => ?_⟩
       rw [hpat321]
-      fin_cases a <;> fin_cases b <;> simp [f, hji, hki, hkj_v, lt_asymm hji, lt_asymm hki, lt_asymm
-        hkj_v]
+      fin_cases a <;> fin_cases b <;> simp [hji, hki, h, lt_asymm hji, lt_asymm hki, lt_asymm h]
   · intro h p hp ⟨f, hf, hord⟩
     have h01 : f 0 < f 1 := hf (by decide : (0 : Fin 3) < 1)
     have h12 : f 1 < f 2 := hf (by decide : (1 : Fin 3) < 2)
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl
-    · exact h (f 0) (f 1) (f 2) h01 h12
-        ⟨(hord 1 0).mp (by decide), (hord 2 0).mp (by decide)⟩
-    · exact h (f 0) (f 1) (f 2) h01 h12
-        ⟨(hord 1 0).mp (by decide), (hord 2 0).mp (by decide)⟩
+    rcases hp with rfl | rfl <;>
+      exact h (f 0) (f 1) (f 2) h01 h12 ⟨(hord 1 0).mp (by decide), (hord 2 0).mp (by decide)⟩
 
 /-- Append `Fin.last n` at the end of `σ : Equiv.Perm (Fin n)`. -/
 def glueLast312 (n : ℕ) (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) where

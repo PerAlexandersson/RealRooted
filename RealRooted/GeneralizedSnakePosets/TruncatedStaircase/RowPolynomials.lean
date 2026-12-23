@@ -199,29 +199,12 @@ and one has rook polynomial
         C (210 : ℝ) * X ^ 3 + C (70 : ℝ) * X ^ 4 +
           C (6 : ℝ) * X ^ 5 := by
   rw [rookSum, show List.range 6 = [0, 1, 2, 3, 4, 5] by rfl]
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-  rw [truncatedStaircaseRookPolynomial_zero_rows,
-    truncatedStaircaseRookPolynomial_six_one,
-    truncatedStaircaseRookPolynomial_six_two,
-    truncatedStaircaseRookPolynomial_six_three,
-    truncatedStaircaseRookPolynomial_six_four,
-    truncatedStaircaseRookPolynomial_six_five]
-  have hC6 : (C (6 : ℝ) : ℝ[X]) = 6 := Polynomial.C_eq_natCast (R := ℝ) 6
-  have hC11 : (C (11 : ℝ) : ℝ[X]) = 11 := Polynomial.C_eq_natCast (R := ℝ) 11
-  have hC15 : (C (15 : ℝ) : ℝ[X]) = 15 := Polynomial.C_eq_natCast (R := ℝ) 15
-  have hC18 : (C (18 : ℝ) : ℝ[X]) = 18 := Polynomial.C_eq_natCast (R := ℝ) 18
-  have hC20 : (C (20 : ℝ) : ℝ[X]) = 20 := Polynomial.C_eq_natCast (R := ℝ) 20
-  have hC39 : (C (39 : ℝ) : ℝ[X]) = 39 := Polynomial.C_eq_natCast (R := ℝ) 39
-  have hC55 : (C (55 : ℝ) : ℝ[X]) = 55 := Polynomial.C_eq_natCast (R := ℝ) 55
-  have hC65 : (C (65 : ℝ) : ℝ[X]) = 65 := Polynomial.C_eq_natCast (R := ℝ) 65
-  have hC66 : (C (66 : ℝ) : ℝ[X]) = 66 := Polynomial.C_eq_natCast (R := ℝ) 66
-  have hC70 : (C (70 : ℝ) : ℝ[X]) = 70 := Polynomial.C_eq_natCast (R := ℝ) 70
-  have hC90 : (C (90 : ℝ) : ℝ[X]) = 90 := Polynomial.C_eq_natCast (R := ℝ) 90
-  have hC125 : (C (125 : ℝ) : ℝ[X]) = 125 := Polynomial.C_eq_natCast (R := ℝ) 125
-  have hC210 : (C (210 : ℝ) : ℝ[X]) = 210 := Polynomial.C_eq_natCast (R := ℝ) 210
-  rw [hC6, hC11, hC15, hC18, hC20, hC39, hC55, hC65, hC66, hC70, hC90,
-    hC125, hC210]
-  ring_nf
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
+    truncatedStaircaseRookPolynomial_zero_rows, truncatedStaircaseRookPolynomial_six_one,
+    truncatedStaircaseRookPolynomial_six_two, truncatedStaircaseRookPolynomial_six_three,
+    truncatedStaircaseRookPolynomial_six_four, truncatedStaircaseRookPolynomial_six_five,
+    map_ofNat]
+  ring
 
 /-- The one-row truncated staircase with seven cells has rook polynomial
 `1 + 7X`. -/

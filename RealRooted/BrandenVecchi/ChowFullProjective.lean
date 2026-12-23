@@ -96,20 +96,13 @@ theorem aswEdreiFullProjectiveChow_theorem
         (aswEdreiFullProjectiveChow outer N gamma alpha beta epsilon n)
         (aswEdreiFullProjectiveChow outer N gamma alpha beta epsilon
           (n + 1)) := by
-  rcases eq_or_lt_of_le houter with rfl | houter_pos
-  · constructor
-    · simpa using IsPFPolynomial.zero
-    · simpa using interl_zero_zero
-  · have houter_ne : outer ≠ 0 := ne_of_gt houter_pos
-    rw [aswEdreiFullProjectiveChow_of_ne houter_ne,
-      aswEdreiFullProjectiveChow_of_ne houter_ne]
-    have hpf := aswEdreiCoeff_isPolyaFreqSeq hgamma halpha hbeta hsum
-    have hzero : aswEdreiCoeff gamma alpha beta 0 = 1 :=
-      aswEdreiCoeff_zero halpha hbeta hsum
-    exact ⟨projectiveRegularizedChow_isPFPolynomial
-        hpf hzero hepsilon N n,
-      projectiveRegularizedChow_interl_succ
-        hpf hzero hepsilon N n⟩
+  rcases houter.eq_or_lt with rfl | h
+  · exact ⟨by simpa using IsPFPolynomial.zero, by simpa using interl_zero_zero⟩
+  · have hpf := aswEdreiCoeff_isPolyaFreqSeq hgamma halpha hbeta hsum
+    have hzero := aswEdreiCoeff_zero (gamma := gamma) halpha hbeta hsum
+    simp only [aswEdreiFullProjectiveChow_of_ne h.ne']
+    exact ⟨projectiveRegularizedChow_isPFPolynomial hpf hzero hepsilon N n,
+      projectiveRegularizedChow_interl_succ hpf hzero hepsilon N n⟩
 
 end
 

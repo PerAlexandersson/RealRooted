@@ -221,20 +221,10 @@ theorem arrayPerturbedKernelFin_complex_roots_nonneg (N : ℕ) (δ : ℝ)
   apply charpoly_roots_nonneg_real_of_tendsto
     (A := fun k => gaussianArrayKernelFin N ((k : ℝ) + 1) δ)
     (A₀ := arrayPerturbedKernelFin N δ)
-  · have hparam : Tendsto (fun k : ℕ => (k : ℝ) + 1) atTop atTop :=
-      tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
-    have hmat := (tendsto_gaussianMatrix_mul_atTop
-      (arrayPerturbedKernelFin N δ)).comp hparam
-    intro i j
+  · intro i j
     exact tendsto_pi_nhds.mp (tendsto_pi_nhds.mp
-      (show Tendsto
-        (fun k : ℕ => gaussianArrayKernelFin N ((k : ℝ) + 1) δ) atTop
-          (nhds (arrayPerturbedKernelFin N δ)) by
-        change Tendsto
-          ((fun a => gaussianMatrix (N + 1) a * arrayPerturbedKernelFin N δ) ∘
-            fun k : ℕ => (k : ℝ) + 1) atTop
-              (nhds (arrayPerturbedKernelFin N δ))
-        exact hmat) i) j
+      ((tendsto_gaussianMatrix_mul_atTop (arrayPerturbedKernelFin N δ)).comp
+        (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)) i) j
   · intro k z hz
     obtain ⟨r, hr, hrz⟩ := gaussianArrayKernelFin_complex_roots_pos
       N ((k : ℝ) + 1) δ (by positivity) hδ z hz

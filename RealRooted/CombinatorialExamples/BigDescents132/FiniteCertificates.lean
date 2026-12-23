@@ -547,31 +547,20 @@ theorem checkBatchTbl_sound {hi : ℕ} :
 theorem b132_base_0_1_2 :
     HasSimpleNegativeRoots (b132 0) ∧ HasSimpleNegativeRoots (b132 1) ∧
     HasSimpleNegativeRoots (b132 2) ∧ StrictInterlaces (b132 2) (b132 3) := by
-  have hdeg0 : (b132 0).natDegree = 0 := by rw [b132_zero, Polynomial.natDegree_one]
-  have hdeg1 : (b132 1).natDegree = 0 := by rw [b132_one, Polynomial.natDegree_one]
-  have hdeg2 : (b132 2).natDegree = 0 := by rw [b132_two]; simp
-  have hdeg3 : (b132 3).natDegree = 1 := by rw [b132_natDegree 3]; rfl
-  have h0 : HasSimpleNegativeRoots (b132 0) :=
-    ⟨b132_leadingCoeff_pos 0, fun i => by rw [hdeg0] at i; exact Fin.elim0 i,
-     fun i => by rw [hdeg0] at i; exact Fin.elim0 i, fun i => by rw [hdeg0] at i; exact Fin.elim0 i⟩
-  have h1 : HasSimpleNegativeRoots (b132 1) :=
-    ⟨b132_leadingCoeff_pos 1, fun i => by rw [hdeg1] at i; exact Fin.elim0 i,
-     fun i => by rw [hdeg1] at i; exact Fin.elim0 i, fun i => by rw [hdeg1] at i; exact Fin.elim0 i⟩
-  have h2 : HasSimpleNegativeRoots (b132 2) :=
-    ⟨b132_leadingCoeff_pos 2, fun i => by rw [hdeg2] at i; exact Fin.elim0 i,
-     fun i => by rw [hdeg2] at i; exact Fin.elim0 i, fun i => by rw [hdeg2] at i; exact Fin.elim0 i⟩
-  have h3root : (b132 3).eval (-(3 / 2 : ℝ)) = 0 := by rw [b132_three]; norm_num
-  have h23 : StrictInterlaces (b132 2) (b132 3) := by
-    refine ⟨b132_leadingCoeff_pos 2, b132_leadingCoeff_pos 3,
-      fun i => by rw [hdeg2] at i; exact Fin.elim0 i,
-      fun _ => -(3 / 2 : ℝ),
-      fun i => by rw [hdeg2] at i; exact Fin.elim0 i,
-      fun a b hab => by rw [hdeg3] at a b; lia,
-      fun i => by rw [hdeg2] at i; exact Fin.elim0 i,
-      fun _ => h3root,
-      Or.inl ⟨by lia, fun i => by rw [hdeg2] at i; exact Fin.elim0 i,
-        fun i => by rw [hdeg2] at i; exact Fin.elim0 i⟩⟩
-  exact ⟨h0, h1, h2, h23⟩
+  have hdeg2 : (b132 2).natDegree = 0 := by simp [b132_two]
+  have hdeg3 : (b132 3).natDegree = 1 := (b132_natDegree 3).trans rfl
+  have hz (p : ℝ[X]) (hd : p.natDegree = 0) (hl : 0 < p.leadingCoeff) :
+      HasSimpleNegativeRoots p := by
+    have : IsEmpty (Fin p.natDegree) := ⟨fun i => absurd i.2 (by lia)⟩
+    exact ⟨hl, isEmptyElim, fun a => isEmptyElim a, isEmptyElim⟩
+  have h3root : (b132 3).eval (-(3 / 2 : ℝ)) = 0 := by norm_num [b132_three]
+  have : IsEmpty (Fin (b132 2).natDegree) := ⟨fun i => absurd i.2 (by lia)⟩
+  have : Subsingleton (Fin (b132 3).natDegree) := ⟨fun a b => Fin.ext (by lia)⟩
+  refine ⟨hz _ (by rw [b132_zero, Polynomial.natDegree_one]) (b132_leadingCoeff_pos 0),
+    hz _ (by rw [b132_one, Polynomial.natDegree_one]) (b132_leadingCoeff_pos 1),
+    hz _ hdeg2 (b132_leadingCoeff_pos 2), b132_leadingCoeff_pos 2, b132_leadingCoeff_pos 3,
+    isEmptyElim, fun _ => -(3 / 2 : ℝ), isEmptyElim, Subsingleton.strictMono _, isEmptyElim,
+    fun _ => h3root, Or.inl ⟨by lia, isEmptyElim, isEmptyElim⟩⟩
 
 /-! ### 4. Precomputed Rational Brackets (`3 ≤ n ≤ 59`, 2,223 Points) & Kernel `rfl` Verification -/
 

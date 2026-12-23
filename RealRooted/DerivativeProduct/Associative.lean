@@ -464,26 +464,18 @@ theorem assocProduct_comp_affine {a A r s : ℝ} (ha : 0 < a) (hA : 0 < A) (hrs 
       betaProduct (a * A)⁻¹ (f.comp (C (s - r) * X + C s)) (g.comp (C (s - r) * X + C s)) := by
   have hd : s - r ≠ 0 := sub_ne_zero.mpr hrs.symm
   have hcoeff : (C A * ((X - C r) * (X - C s)) : ℝ[X]).coeff 2 = A := by
-    have h : (C A * ((X - C r) * (X - C s)) : ℝ[X]) =
-        C A * X ^ 2 - C (A * (r + s)) * X + C (A * (r * s)) := by
-      simp only [map_mul, map_add]
-      ring
-    rw [h]
-    simp [coeff_X_pow]
+    simp [coeff_C_mul, mul_sub, sub_mul]
+  have h1 : C ((s - r)⁻¹ ^ 2) * (C s - C r) ^ 2 = 1 := by
+    rw [← C_sub, ← C_pow, ← C_mul, ← mul_pow, inv_mul_cancel₀ hd, one_pow, C_1]
   have hw : C ((s - r)⁻¹ ^ 2) * (C A * ((X - C r) * (X - C s))).comp (C (s - r) * X + C s) =
       C A * (X * (X + 1)) := by
-    have h1 : C ((s - r)⁻¹ ^ 2) * (C s - C r) ^ 2 = 1 := by
-      rw [← C_sub, ← C_pow, ← C_mul, ← C_1]
-      congr 1
-      field_simp
     simp only [mul_comp, C_comp, sub_comp, X_comp, map_sub]
     linear_combination (C A * X * (X + 1)) * h1
-  rw [assocProduct, hcoeff, derivProduct_comp_affine _ _ hd, hw, derivProduct_C_mul_weight,
-    betaProduct]
   have hfun : (fun k ↦ A ^ k * assocCoeff a A k) = betaCoeff (a * A)⁻¹ := by
     funext k
     rw [pow_mul_assocCoeff, assocCoeff_one_eq_betaCoeff (mul_pos ha hA)]
-  rw [hfun]
+  rw [assocProduct, hcoeff, derivProduct_comp_affine _ _ hd, hw, derivProduct_C_mul_weight,
+    betaProduct, hfun]
 
 end
 

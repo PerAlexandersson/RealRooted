@@ -1649,45 +1649,31 @@ theorem b132_eval_neg_eq_two_cut {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :
   rcases exists_Brect_eq_B132GF σ with ⟨r₁, hr₁_pos, hr₁_R, hr₁_4s, hB_eq⟩
   set ε : ℝ := r₁ / 2
   have hε_pos : 0 < ε := by positivity
-  have hε_lt_r₁ : ε < r₁ := by dsimp only [ε]; linarith
-  have hε_lt_R : ε < fR σ := lt_trans hε_lt_r₁ hr₁_R
+  have hε_lt_r₁ : ε < r₁ := half_lt_self hr₁_pos
   set a : ℝ := Real.log ε
   let gC : ℝ → ℝ := fun x => (Real.sqrt x / (1 + x) ^ (n + 1)) *
     (fg σ (fzc σ * (1 + (x : ℂ))) * Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re
-  let outSum : ℝ → ℂ := fun M =>
-    (∫ y : ℝ in (-Real.pi)..(-fth σ),
-      brect (sD1 σ) σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-        Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))) +
-    (∫ y : ℝ in (-fth σ)..(0 : ℝ),
-      brect (sD2 σ) σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-        Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))) +
-    (∫ y : ℝ in (0 : ℝ)..(fth σ),
-      brect (sD3 σ) σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-        Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))) +
-    (∫ y : ℝ in (fth σ)..Real.pi,
-      brect (sD4 σ) σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-        Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I)))
+  let seg (SD : ℂ → ℂ) (M lo hi : ℝ) : ℂ :=
+    ∫ y : ℝ in lo..hi, brect SD σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
+      Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))
+  let outSum : ℝ → ℂ := fun M => seg (sD1 σ) M (-Real.pi) (-fth σ) + seg (sD2 σ) M (-fth σ) 0 +
+    seg (sD3 σ) M 0 (fth σ) + seg (sD4 σ) M (fth σ) Real.pi
   have hinner := Brect_inner_circle_sum σ n hε_pos hε_lt_r₁ hr₁_4s hB_eq
+  let R : ℝ → ℂ := fun M =>
+    Complex.I * ((2 * Real.pi * ireal n σ : ℝ) : ℂ) +
+      Complex.I * ((2 * Real.pi * (-(2 / Real.pi) * (fR σ)⁻¹ ^ n *
+        ∫ x in (0 : ℝ)..(M / fR σ - 1), gC x) : ℝ) : ℂ) + Complex.I * outSum M
   have hM_eq : ∀ M : ℝ, max (2 * fr2 σ) 1 < M →
-      ((2 * Real.pi : ℝ) : ℂ) * Complex.I * b132C (fu σ) n =
-        Complex.I * ((2 * Real.pi * ireal n σ : ℝ) : ℂ) +
-        Complex.I * ((2 * Real.pi * (-(2 / Real.pi) * (fR σ)⁻¹ ^ n *
-          ∫ x in (0 : ℝ)..(M / fR σ - 1), gC x) : ℝ) : ℂ) +
-        Complex.I * outSum M := by
+      ((2 * Real.pi : ℝ) : ℂ) * Complex.I * b132C (fu σ) n = R M := by
     intro M hM
     set b : ℝ := Real.log M
     have hr2_lt_M : fr2 σ < M := by linarith [le_max_left (2 * fr2 σ) 1, fr2_pos σ]
     have hR_lt_M : fR σ < M := lt_trans (lt_trans (fR_lt_fr1 σ) (fr1_lt_fr2 σ)) hr2_lt_M
-    have ha_lt_logR : a < Real.log (fR σ) := Real.log_lt_log hε_pos hε_lt_R
+    have ha_lt_logR : a < Real.log (fR σ) := Real.log_lt_log hε_pos (hε_lt_r₁.trans hr₁_R)
     have ha_lt_r1 : a < Real.log (fr1 σ) := lt_trans ha_lt_logR (Real.log_lt_log (fR_pos σ)
       (fR_lt_fr1 σ))
     have hr2_lt_b : Real.log (fr2 σ) < b := Real.log_lt_log (fr2_pos σ) hr2_lt_M
     have hab : a ≤ b := by linarith [Real.log_lt_log (fr1_pos σ) (fr1_lt_fr2 σ)]
-    have hr1 := rect1_cauchy σ n hab
-    have hr2 := rect2_cauchy σ n hab
-    have hr3 := rect3_cauchy σ n hab
-    have hr4 := rect4_cauchy σ n hab
-    dsimp only at hr1 hr2 hr3 hr4
     have hpi_cancel :
         (∫ x : ℝ in a..b, brect (sD1 σ) σ (Complex.exp ((x : ℂ) + ((-Real.pi : ℝ) : ℂ) * Complex.I))
           *
@@ -1697,17 +1683,21 @@ theorem b132_eval_neg_eq_two_cut {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :
           Complex.exp (-(n : ℂ) * ((x : ℂ) + ((Real.pi : ℝ) : ℂ) * Complex.I))) = 0 := by
       rw [sub_eq_zero]
       refine intervalIntegral.integral_congr fun x _ => ?_
-      rw [seam_pi σ x]; congr 1
+      rw [seam_pi σ x]
+      congr 1
       have hdiff : -(n : ℂ) * ((x : ℂ) + ((-Real.pi : ℝ) : ℂ) * Complex.I) =
           -(n : ℂ) * ((x : ℂ) + ((Real.pi : ℝ) : ℂ) * Complex.I) + (n : ℂ) * (2 * Real.pi *
             Complex.I) := by
-        push_cast; ring
+        push_cast
+        ring
       rw [hdiff, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, mul_one]
     have hreal_jump := Brect_real_cut_jump σ n ha_lt_r1 hr2_lt_b
     have hcpx_jump := Brect_cpx_cut_jump σ n ha_lt_logR hR_lt_M
-    have hsum4 := congrArg₂ (· + ·) (congrArg₂ (· + ·) hr1 hr2) (congrArg₂ (· + ·) hr3 hr4)
+    have hsum4 := congrArg₂ (· + ·)
+      (congrArg₂ (· + ·) (rect1_cauchy σ n hab) (rect2_cauchy σ n hab))
+      (congrArg₂ (· + ·) (rect3_cauchy σ n hab) (rect4_cauchy σ n hab))
     simp only [add_zero, smul_eq_mul] at hsum4
-    dsimp only [gC, outSum, a, b] at *
+    dsimp only [R, gC, outSum, seg, a, b] at *
     linear_combination -hsum4 - Complex.I * hinner + hpi_cancel + hreal_jump + hcpx_jump
   have hout_zero : Tendsto outSum atTop (nhds 0) := Brect_outer_tendsto_zero hn σ
   have hcpx_lim : Tendsto (fun M : ℝ => ∫ x in (0 : ℝ)..(M / fR σ - 1), gC x) atTop (nhds (∫ x in
@@ -1715,11 +1705,7 @@ theorem b132_eval_neg_eq_two_cut {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :
     have htop : Tendsto (fun M : ℝ => M / fR σ - 1) atTop atTop :=
       tendsto_atTop_add_const_right atTop (-1 : ℝ) (tendsto_id.atTop_div_const (fR_pos σ))
     exact intervalIntegral_tendsto_integral_Ioi 0 (integrableOn_Icpx hn σ) htop
-  have hRHS_lim : Tendsto (fun M : ℝ =>
-      Complex.I * ((2 * Real.pi * ireal n σ : ℝ) : ℂ) +
-      Complex.I * ((2 * Real.pi * (-(2 / Real.pi) * (fR σ)⁻¹ ^ n *
-        ∫ x in (0 : ℝ)..(M / fR σ - 1), gC x) : ℝ) : ℂ) +
-      Complex.I * outSum M) atTop
+  have hRHS_lim : Tendsto R atTop
       (nhds (Complex.I * ((2 * Real.pi * ireal n σ : ℝ) : ℂ) +
         Complex.I * ((2 * Real.pi * icpx n σ : ℝ) : ℂ) + Complex.I * 0)) := by
     refine (tendsto_const_nhds.add ?_).add (hout_zero.const_mul Complex.I)
@@ -1727,23 +1713,15 @@ theorem b132_eval_neg_eq_two_cut {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :
         ∫ x in (0 : ℝ)..(M / fR σ - 1), gC x)) atTop (nhds (2 * Real.pi * icpx n σ)) :=
       (hcpx_lim.const_mul (-(2 / Real.pi) * (fR σ)⁻¹ ^ n)).const_mul (2 * Real.pi)
     exact (Complex.continuous_ofReal.continuousAt.tendsto.comp hc1).const_mul Complex.I
-  have hLHS_lim : Tendsto (fun _ : ℝ => ((2 * Real.pi : ℝ) : ℂ) * Complex.I * b132C (fu σ) n)
-      atTop (nhds (((2 * Real.pi : ℝ) : ℂ) * Complex.I * b132C (fu σ) n)) := tendsto_const_nhds
-  have hev : (fun _ : ℝ => ((2 * Real.pi : ℝ) : ℂ) * Complex.I * b132C (fu σ) n) =ᶠ[atTop]
-      (fun M : ℝ =>
-        Complex.I * ((2 * Real.pi * ireal n σ : ℝ) : ℂ) +
-        Complex.I * ((2 * Real.pi * (-(2 / Real.pi) * (fR σ)⁻¹ ^ n *
-          ∫ x in (0 : ℝ)..(M / fR σ - 1), gC x) : ℝ) : ℂ) +
-        Complex.I * outSum M) := by
-    filter_upwards [eventually_gt_atTop (max (2 * fr2 σ) 1)] with M hM
-    exact hM_eq M hM
-  have hfinal := tendsto_nhds_unique (hLHS_lim.congr' hev) hRHS_lim
+  have hfinal := tendsto_nhds_unique_of_eventuallyEq tendsto_const_nhds hRHS_lim
+    ((eventually_gt_atTop (max (2 * fr2 σ) 1)).mono hM_eq)
   rw [mul_zero, add_zero] at hfinal
-  have h2piI : ((2 * Real.pi : ℝ) : ℂ) * Complex.I ≠ 0 :=
-    mul_ne_zero (Complex.ofReal_ne_zero.mpr (by linarith [Real.pi_pos])) Complex.I_ne_zero
   have hB_eq_C : b132C (fu σ) n = ((icpx n σ + ireal n σ : ℝ) : ℂ) := by
-    apply mul_left_cancel₀ h2piI
-    rw [hfinal]; push_cast; ring
+    refine mul_left_cancel₀ (show ((2 * Real.pi : ℝ) : ℂ) * Complex.I ≠ 0 from
+      mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity)) Complex.I_ne_zero) ?_
+    rw [hfinal]
+    push_cast
+    ring
   unfold b132C at hB_eq_C
   exact_mod_cast hB_eq_C
 
