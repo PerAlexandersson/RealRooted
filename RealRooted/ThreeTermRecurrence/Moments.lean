@@ -140,24 +140,13 @@ private theorem value_closed_form {P : ℕ → ℝ[X]} {a b : ℝ[X]}
     (hDistinct : lam ≠ nu) :
     ∀ n, (P n).eval 1 = dominantCoeff P lam nu * lam ^ n +
       companionCoeff P lam nu * nu ^ n := by
-  let S : ℕ → ℝ := fun n => (P n).eval 1
-  have hS : ∀ n, S (n + 2) = a.eval 1 * S (n + 1) + b.eval 1 * S n := by
-    intro n
-    dsimp [S]
-    exact Polynomial.eval_one_recurrence hP n
   obtain ⟨hsum, hprod⟩ := root_sum_product hLam hNu hDistinct
-  have h0 : S 0 = dominantCoeff P lam nu + companionCoeff P lam nu := by
-    dsimp [S]
-    unfold dominantCoeff companionCoeff
-    field_simp [hDistinct]
+  have hne : lam - nu ≠ 0 := sub_ne_zero.mpr hDistinct
+  refine LinearRecurrence.two_mode_solution (S := fun n => (P n).eval 1)
+    (Polynomial.eval_one_recurrence hP) hsum hprod ?_ ?_ <;>
+  · unfold dominantCoeff companionCoeff
+    field_simp
     ring
-  have h1 : S 1 = dominantCoeff P lam nu * lam +
-      companionCoeff P lam nu * nu := by
-    dsimp [S]
-    unfold dominantCoeff companionCoeff
-    field_simp [hDistinct]
-    ring
-  exact LinearRecurrence.two_mode_solution hS hsum hprod h0 h1
 
 private theorem derivative_closed_form {P : ℕ → ℝ[X]} {a b : ℝ[X]}
     {lam nu : ℝ} (hP : ∀ n, P (n + 2) = a * P (n + 1) + b * P n)

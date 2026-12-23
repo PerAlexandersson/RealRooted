@@ -103,26 +103,15 @@ private theorem upperDominanceRadius_sign {p : ℝ[X]} {N j : ℕ} {c theta : �
     0 < (-1 : ℝ) ^ j * p.eval (-(upperDominanceRadius p c j)) := by
   have hc0 : 0 < c := by linarith
   have h1 := hpos (j - 1) (by lia)
-  have h2 := hpos j (by lia)
   have h3 := hpos (j + 1) hnext
   have hradius := upperDominanceRadius_pos hc0 hpos hnext
-  have hid : c * (p.coeff (j + 1) * upperDominanceRadius p c j) =
-      p.coeff j := by
-    rw [upperDominanceRadius]
-    field_simp
   refine sign_of_dominant_logConcave_of_adjacent_bounds hdegree hpos
     hlog_concave j hj hnext hradius (hupper := ?_) (hlower := ?_)
-  · nlinarith [hid, mul_pos (by linarith : (0 : ℝ) < c - 3) h2]
-  · have hexp : p.coeff j * upperDominanceRadius p c j =
-        p.coeff j * p.coeff j / (c * p.coeff (j + 1)) := by
-      rw [upperDominanceRadius]
-      ring
-    rw [hexp, lt_div_iff₀ (mul_pos hc0 h3)]
-    nlinarith [hstrong, mul_pos h1 h3,
-      mul_pos (mul_pos (by linarith : (0 : ℝ) < c - 3)
-        (by linarith : (0 : ℝ) < c)) (mul_pos h1 h3),
-      mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ theta - 1)
-        (by positivity : (0 : ℝ) ≤ c ^ 2)) (le_of_lt (mul_pos h1 h3))]
+  · rw [upperDominanceRadius, mul_div_assoc', div_lt_iff₀ (by positivity)]
+    nlinarith [mul_pos (sub_pos.2 hc) (hpos j (by lia)), mul_pos h3 (hpos j (by lia))]
+  · rw [upperDominanceRadius, mul_div_assoc', lt_div_iff₀ (by positivity)]
+    nlinarith [hstrong, mul_pos (mul_pos (sub_pos.2 hc) hc0) (mul_pos h1 h3),
+      mul_pos (mul_pos (sub_pos.2 htheta) (pow_pos hc0 2)) (mul_pos h1 h3)]
 
 private theorem eval_one_pos_of_coeff_pos {p : ℝ[X]} {N : ℕ}
     (hdegree : p.natDegree = N)

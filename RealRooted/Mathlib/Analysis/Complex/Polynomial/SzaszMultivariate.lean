@@ -175,36 +175,29 @@ private lemma exists_prod_one_add (g : ℂ[X]) (h0 : g.coeff 0 = 1) :
 
 open Polynomial in
 /-- Univariate coefficient bound. -/
-private lemma univ_coeff_bound (g : ℂ[X]) (h0 : g.coeff 0 = 1)
+private theorem univ_coeff_bound (g : ℂ[X]) (h0 : g.coeff 0 = 1)
     (hs : ∀ z : ℂ, 0 < z.im → g.eval z ≠ 0) {A : ℝ} (hA : 0 ≤ A)
     (hc : 3 * ‖g.coeff 1‖ ^ 2 + 2 * ‖g.coeff 2‖ ≤ A ^ 2) :
     ‖g.coeff g.natDegree‖ ≤
       (Real.sqrt (g.natDegree : ℝ))⁻¹ ^ g.natDegree * A ^ g.natDegree := by
   obtain ⟨ξ, hξ⟩ := exists_prod_one_add g h0
-  have key : ∀ d, g.coeff d =
-      ∑ t ∈ Finset.powersetCard d (Finset.univ : Finset (Fin g.natDegree)), ∏ j ∈ t, ξ j :=
+  have key : ∀ d, g.coeff d = ∑ t ∈ Finset.powersetCard d Finset.univ, ∏ j ∈ t, ξ j :=
     fun d => by rw [← coeff_prod_one_add ξ d, ← hξ]
-  have him : ∀ j, (ξ j).im ≤ 0 :=
-    Complex.im_nonpos_of_prod_one_add_ne_zero ξ (fun z hz => by
-    have := hs z hz
-    rw [hξ, Polynomial.eval_prod] at this
-    simpa using this)
-  have hsq := Complex.sum_norm_sq_le_of_im_nonpos ξ him
-  have hc1 : g.coeff 1 = ∑ j, ξ j := by rw [key, Finset.powersetCard_one, Finset.sum_map]; simp
+  have hsq := Complex.sum_norm_sq_le_of_im_nonpos ξ
+    (Complex.im_nonpos_of_prod_one_add_ne_zero ξ fun z hz => by
+      simpa [hξ, Polynomial.eval_prod] using hs z hz)
+  have hc1 : g.coeff 1 = ∑ j, ξ j := by simp [key, Finset.powersetCard_one]
   have hc2 : g.coeff 2 = ∑ i, ∑ j ∈ Finset.Ioi i, ξ i * ξ j := by rw [key, sum_powersetCard_two]
   have hck : g.coeff g.natDegree = ∏ j, ξ j := by
-    have h := Finset.powersetCard_self (Finset.univ : Finset (Fin g.natDegree))
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    rw [key, h, Finset.sum_singleton]
-  rw [← hc1, ← hc2] at hsq
-  have hS : ∑ j, ‖ξ j‖ ^ 2 ≤ A ^ 2 := hsq.trans hc
+    rw [key, show Finset.powersetCard g.natDegree (Finset.univ : Finset (Fin g.natDegree)) =
+      {Finset.univ} by simpa using Finset.powersetCard_self (Finset.univ : Finset (Fin _)),
+      Finset.sum_singleton]
+  have hS : ∑ j, ‖ξ j‖ ^ 2 ≤ A ^ 2 := hsq.trans (by rwa [hc1, hc2] at hc)
   have hP : (∏ j, ‖ξ j‖) ^ 2 ≤ (A ^ 2 / g.natDegree) ^ g.natDegree := by
     rw [← Finset.prod_pow]
-    refine (amgm_fin (fun j => ‖ξ j‖ ^ 2) (fun j => by positivity)).trans ?_
-    gcongr
+    exact (amgm_fin (fun j => ‖ξ j‖ ^ 2) (fun j => by positivity)).trans (by gcongr)
   rw [hck, norm_prod, ← mul_pow]
-  refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).1 ?_
-  refine hP.trans (le_of_eq ?_)
+  refine (sq_le_sq₀ (by positivity) (by positivity)).1 (hP.trans (le_of_eq ?_))
   rw [← pow_mul, mul_comm g.natDegree 2, pow_mul, mul_pow, inv_pow, Real.sq_sqrt (by positivity)]
   ring
 

@@ -238,33 +238,23 @@ private lemma wH_one : wH 1 = w0 := by
     split_ifs with h1 h2 <;> first | rfl | (exfalso; obtain ⟨j, rfl⟩ := h1; lia) | simp
 
 /-- Multiplying `G` by a linear factor transforms its moments explicitly. -/
-private lemma wH_mul (G : ℝ[X]) (r : ℝ) (k : ℕ) :
+private theorem wH_mul (G : ℝ[X]) (r : ℝ) (k : ℕ) :
     wH (G - C (1 / r) * X * G) k = wH G k + ((1 / r : ℝ) : ℂ) * k * (k - 1) * wH G (k - 2) := by
   unfold wH
-  rcases Nat.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
+  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
   · rcases j with _ | i
     · simp
-    · have e1 : (i + 1 + (i + 1)) / 2 = i + 1 := by lia
-      have e2 : (i + 1 + (i + 1) - 2) = i + i := by lia
-      have e3 : (i + i) / 2 = i := by lia
-      have he1 : Even (i + 1 + (i + 1)) := ⟨i + 1, rfl⟩
-      have he2 : Even (i + i) := ⟨i, rfl⟩
-      rw [e2, ite_eq_left he1, ite_eq_left he2, e1, e3]
-      rw [ite_eq_left he1, mul_assoc, coeff_sub,
-        (by ring : C (1 / r) * X * G = C (1 / r) * (X * G)), coeff_C_mul,
-        coeff_X_mul]
-      rw [(by lia : i + 1 + (i + 1) = (i + i + 1) + 1), Nat.factorial_succ,
-        Nat.factorial_succ]
+    · rw [ite_eq_left (even_two_mul _), ite_eq_left (even_two_mul _),
+        (by lia : 2 * (i + 1) - 2 = 2 * i), ite_eq_left (even_two_mul _),
+        (by lia : 2 * i / 2 = i), (by lia : 2 * (i + 1) / 2 = i + 1), mul_assoc, coeff_sub,
+        (by ring : C (1 / r) * X * G = C (1 / r) * (X * G)), coeff_C_mul, coeff_X_mul,
+        (by lia : 2 * (i + 1) = 2 * i + 1 + 1), Nat.factorial_succ, Nat.factorial_succ]
       push_cast
       ring
-  · have hodd : ¬ Even (2 * j + 1) := Nat.not_even_iff_odd.mpr ⟨j, rfl⟩
-    rw [ite_eq_right hodd, ite_eq_right hodd]
-    rcases j with _ | j
+  · rcases j with _ | j
     · simp
-    · have : ¬ Even (2 * (j + 1) + 1 - 2) := by
-        rw [(by lia : 2 * (j + 1) + 1 - 2 = 2 * j + 1)]
-        exact Nat.not_even_iff_odd.mpr ⟨j, rfl⟩
-      rw [ite_eq_right this]; simp
+    · simp only [Nat.even_iff]
+      split_ifs <;> first | lia | simp
 
 /-- A normalized polynomial with strictly negative roots gives a good sequence. -/
 private theorem good_wH : ∀ (n : ℕ) (H : ℝ[X]), H.natDegree = n → H.Splits →
@@ -591,37 +581,26 @@ private lemma choose_identity (j : ℕ) :
   ring
 
 /-- Express a Catalan moment using coefficients of `(X² - 1)^k`. -/
-private lemma wcat_eq (k : ℕ) :
+private theorem wcat_eq (k : ℕ) :
     wcat k = ((X ^ 2 - 1 : ℂ[X]) ^ k).coeff k +
       (((X ^ 2 - 1 : ℂ[X]) ^ k).coeff (k + 2) +
         (if 2 ≤ k then ((X ^ 2 - 1 : ℂ[X]) ^ k).coeff (k - 2) else 0)) / 2 := by
   simp only [coeff_X_sq_sub_one_pow]
   unfold wcat
-  rcases Nat.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
-  · rw [ite_eq_left ⟨j, rfl⟩, ite_eq_left ⟨j, by ring⟩, ite_eq_left ⟨j + 1, by ring⟩,
-      (by lia : (j + j) / 2 = j), (by lia : (j + j + 2) / 2 = j + 1),
-      (by lia : j + j - j = j)]
-    rcases j with _ | i
+  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
+  · rcases j with _ | i
     · simp
-    · rw [ite_eq_left (by lia), ite_eq_left ⟨i, by lia⟩,
-        (by lia : (i + 1 + (i + 1) - 2) / 2 = i),
-        (by lia : i + 1 + (i + 1) - i = i + 2),
-        (by lia : i + 1 + (i + 1) - (i + 1 + 1) = i)]
-      have hc := choose_identity (i + 1)
-      have hsym : (2 * (i + 1)).choose i = (2 * (i + 1)).choose (i + 1 + 1) := by
-        rw [← Nat.choose_symm (by lia : i ≤ 2 * (i + 1))]
-        congr 1; lia
-      rw [(by ring : i + 1 + (i + 1) = 2 * (i + 1)), hsym, ← hc]
+    · have hs : (2 * (i + 1)).choose i = (2 * (i + 1)).choose (i + 2) :=
+        Nat.choose_symm_of_eq_add (by lia)
+      rw [ite_eq_left (even_two_mul _), ite_eq_left (by lia), ite_eq_left (by lia),
+        ite_eq_left (by lia), ite_eq_left (by lia), (by lia : 2 * (i + 1) / 2 = i + 1),
+        (by lia : (2 * (i + 1) + 2) / 2 = i + 2), (by lia : (2 * (i + 1) - 2) / 2 = i),
+        (by lia : 2 * (i + 1) - (i + 1) = i + 1), (by lia : 2 * (i + 1) - (i + 2) = i),
+        (by lia : 2 * (i + 1) - i = i + 2), hs, ← choose_identity (i + 1)]
       push_cast
       ring
-  · have h1 : ¬ 2 ∣ 2 * j + 1 := by lia
-    have h2 : ¬ 2 ∣ 2 * j + 1 + 2 := by lia
-    have h3 : ¬ Even (2 * j + 1) := Nat.not_even_iff_odd.mpr ⟨j, rfl⟩
-    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]
-    split_ifs with h4 h5
-    · exact absurd h5 (by lia)
-    · simp
-    · simp
+  · simp only [even_iff_two_dvd]
+    split_ifs <;> first | lia | simp
 
 /-- Relate the Catalan moment functional to `kappa` and `PhiD`. -/
 private lemma Lam_wcat_eq_kappa (F : ℂ[X]) (D : ℕ) (hF : F.natDegree ≤ D) :

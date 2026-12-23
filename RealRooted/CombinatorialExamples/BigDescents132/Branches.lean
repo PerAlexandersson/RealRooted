@@ -107,30 +107,21 @@ private theorem wallisW_ibp_zero (k m : ℕ) :
     intro φ _
     have hs := (hasDerivAt_pow (2 * k + 3) (Real.sin φ)).comp φ (Real.hasDerivAt_sin φ)
     have hc := (hasDerivAt_pow (2 * m + 1) (Real.cos φ)).comp φ (Real.hasDerivAt_cos φ)
-    have hmul := hs.mul hc
-    have hEq : ((2 * k + 3 : ℕ) : ℝ) * Real.sin φ ^ (2 * k + 3 - 1) * Real.cos φ *
-          Real.cos φ ^ (2 * m + 1) +
-        Real.sin φ ^ (2 * k + 3) * (((2 * m + 1 : ℕ) : ℝ) * Real.cos φ ^ (2 * m + 1 - 1) *
-          (-Real.sin φ)) =
-        (2 * (k : ℝ) + 3) * f1 φ - (2 * (m : ℝ) + 1) * f2 φ := by
-      dsimp only [f1, f2]; simp only [Nat.add_sub_cancel]; push_cast; ring
-    exact hmul.congr_deriv hEq
-  have hint1 : IntervalIntegrable f1 volume 0 (Real.pi / 2) :=
-    ((Real.continuous_sin.pow _).mul (Real.continuous_cos.pow _)).intervalIntegrable 0 (Real.pi / 2)
-  have hint2 : IntervalIntegrable f2 volume 0 (Real.pi / 2) :=
-    ((Real.continuous_sin.pow _).mul (Real.continuous_cos.pow _)).intervalIntegrable 0 (Real.pi / 2)
-  have hzero : ∫ φ in (0 : ℝ)..(Real.pi / 2),
-      ((2 * (k : ℝ) + 3) * f1 φ - (2 * (m : ℝ) + 1) * f2 φ) = 0 := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv ((hint1.const_mul _).sub
-      (hint2.const_mul _))]
-    dsimp only [F]; rw [Real.cos_pi_div_two, Real.sin_zero]; simp
-  rw [intervalIntegral.integral_sub (hint1.const_mul _) (hint2.const_mul _),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, sub_eq_zero] at hzero
-  have h1 : (∫ φ in (0 : ℝ)..(Real.pi / 2), f1 φ) = wallisW k (m + 1) := by
-    unfold wallisW; dsimp only [f1]; congr 1
-  have h2 : (∫ φ in (0 : ℝ)..(Real.pi / 2), f2 φ) = wallisW (k + 1) m := by
-    unfold wallisW; dsimp only [f2]; congr 1
-  rw [h1, h2] at hzero; exact hzero
+    refine (hs.mul hc).congr_deriv ?_
+    dsimp only [f1, f2]
+    simp only [Nat.add_sub_cancel, Function.comp_apply]
+    push_cast
+    ring
+  have hint (a b : ℕ) :
+      IntervalIntegrable (fun φ => Real.sin φ ^ a * Real.cos φ ^ b) volume 0 (Real.pi / 2) :=
+    ((Real.continuous_sin.pow _).mul (Real.continuous_cos.pow _)).intervalIntegrable _ _
+  have hzero := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+    (((hint _ _).const_mul _).sub ((hint _ _).const_mul _))
+  have h0 : F (Real.pi / 2) - F 0 = 0 := by simp [F]
+  rw [intervalIntegral.integral_sub ((hint _ _).const_mul _) ((hint _ _).const_mul _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, h0,
+    sub_eq_zero] at hzero
+  exact hzero
 
 theorem wallisW_add_succ (k m : ℕ) : wallisW (k + 1) m + wallisW k (m + 1) = wallisW k m := by
   unfold wallisW

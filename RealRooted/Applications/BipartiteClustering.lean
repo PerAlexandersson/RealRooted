@@ -231,34 +231,25 @@ theorem row_isPFPolynomial (n : ℕ) : IsPFPolynomial (row n) :=
 private def upperShift (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   upperBidiagonalFin n (fun _ => 0) (fun _ => 1)
 
-private lemma upperShift_mul_upperSum (n : ℕ) :
+private theorem upperShift_mul_upperSum (n : ℕ) :
     upperShift n * upperSum n = fun i j => if i < j then 1 else 0 := by
   ext i j
   rw [Matrix.mul_apply]
   by_cases hij : i < j
-  · let k : Fin n := ⟨i.val + 1, by have := j.isLt; have := Fin.lt_def.mp hij; lia⟩
-    rw [Finset.sum_eq_single k]
-    · have hik : i ≠ k := by apply Fin.ne_of_val_ne; dsimp [k]; lia
-      have hkj : k ≤ j := by
-        apply Fin.le_def.mpr
-        dsimp [k]
-        have := Fin.lt_def.mp hij
-        lia
-      simp [upperShift, upperBidiagonalFin_apply, upperSum, hik, k, hkj, hij]
+  · have hk : i.val + 1 < n := Nat.lt_of_le_of_lt (Fin.lt_def.mp hij) j.isLt
+    rw [Finset.sum_eq_single ⟨i.val + 1, hk⟩]
+    · simp [upperShift, upperSum, Fin.ext_iff, Fin.le_def, Fin.lt_def.mp hij, hij]
     · intro a _ ha
       have hia : a.val ≠ i.val + 1 := fun h => ha (Fin.ext h)
       simp [upperShift, upperBidiagonalFin_apply, hia]
     · simp
   · rw [ite_eq_right hij]
-    apply Finset.sum_eq_zero
-    intro k _
-    have hkj : i.val + 1 = k.val → ¬ k ≤ j := by
-      intro hk hle
-      apply hij
-      exact Fin.lt_def.mpr (by have := Fin.le_def.mp hle; lia)
-    by_cases hk : k.val = i.val + 1
-    · simp [upperShift, upperBidiagonalFin_apply, upperSum, hkj hk.symm]
-    · simp [upperShift, upperBidiagonalFin_apply, hk]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    by_cases hkj : k ≤ j
+    · have : k.val ≠ i.val + 1 := fun hk =>
+        hij (Fin.lt_def.mpr (Nat.lt_of_succ_le (hk.symm.le.trans (Fin.le_def.mp hkj))))
+      simp [upperShift, upperBidiagonalFin_apply, this]
+    · simp [upperSum, hkj]
 
 private lemma upperSum_right_inverse (n : ℕ) :
     (1 - upperShift n) * upperSum n = 1 := by

@@ -319,26 +319,12 @@ theorem weakUpDownWordCount_eq_zigzagBinomialWordCount (n k : ℕ) :
       Fintype.card {w : Fin n → Fin k // IsWeakUpDown w} := by
     simp only [weakUpDownWordCount, Fintype.card_subtype]
   rw [hleft, Fintype.card_congr (zigzagStandardizationEquiv n k), Fintype.card_sigma]
-  calc
-    (∑ π : {π : Equiv.Perm (Fin n) // IsUpDown π},
-        Fintype.card {v : Fin n → Fin k //
-          v ∈ ForcedGapWords.forcedGapWords n k (swapSet π.1)}) =
-      ∑ π : {π : Equiv.Perm (Fin n) // IsUpDown π},
-        (ForcedGapWords.forcedGapWords n k (swapSet π.1)).card := by
-          apply Finset.sum_congr rfl
-          exact fun π _ => Fintype.card_coe _
-    _ = ∑ π : {π : Equiv.Perm (Fin n) // IsUpDown π},
-          Nat.choose (k + n - 1 - swapCount π.1) n := by
-          apply Finset.sum_congr rfl
-          intro π _
-          exact ForcedGapWords.forcedGapWords_card n k (swapSet π.1) (by
-            intro i hi
-            obtain ⟨j, hj, _⟩ := (mem_filter.mp hi).2
-            have := j.isLt
-            lia)
-    _ = zigzagBinomialWordCount n k := by
-          unfold zigzagBinomialWordCount
-          rw [← Finset.sum_subtype_eq_sum_filter]
-          simp only [Finset.subtype_univ]
+  unfold zigzagBinomialWordCount
+  rw [← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
+  refine Finset.sum_congr rfl fun π _ => (Fintype.card_coe _).trans ?_
+  refine ForcedGapWords.forcedGapWords_card n k (swapSet π.1) fun i hi => ?_
+  obtain ⟨j, hj, _⟩ := (mem_filter.mp hi).2
+  have := j.isLt
+  lia
 
 end RealRooted.ZigzagEulerian

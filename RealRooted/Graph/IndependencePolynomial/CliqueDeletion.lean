@@ -57,29 +57,9 @@ theorem weightedCliqueDeletionExpansion_weightedSum
     (S K : Finset V) (hK : G.IsClique (K : Set V)) (hKS : K ⊆ S) :
     weightedSum (weightedCliqueDeletionExpansion G wt S K) =
       weightedIndepPolyOn G S wt := by
-  classical
-  have htail :
-      weightedSum (K.toList.map fun v ↦
-          (wt v, X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G S v) wt)) =
-        ∑ v ∈ K, C (wt v) * X *
-          weightedIndepPolyOn G (deleteClosedNeighborSupport G S v) wt := by
-    have hlist : ∀ l : List V,
-        weightedSum (l.map fun v ↦
-            (wt v, X * weightedIndepPolyOn G
-              (deleteClosedNeighborSupport G S v) wt)) =
-          (l.map fun v ↦ C (wt v) * X *
-            weightedIndepPolyOn G
-              (deleteClosedNeighborSupport G S v) wt).sum := by
-      intro l
-      induction l with
-      | nil => simp
-      | cons v l ih => simp [ih, mul_assoc]
-    rw [hlist]
-    simp
   unfold weightedCliqueDeletionExpansion
-  rw [weightedSum_cons, htail]
-  simpa using (weightedIndepPolyOn_sdiff_clique G wt S K hK hKS).symm
+  simpa [weightedSum_eq_sum_map, mul_assoc]
+    using (weightedIndepPolyOn_sdiff_clique G wt S K hK hKS).symm
 
 /-- The finite family in the clique-deletion expansion of `indepPolyOn G S`. -/
 def cliqueDeletionFamily {V : Type u} [DecidableEq V]

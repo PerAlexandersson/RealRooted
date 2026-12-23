@@ -164,34 +164,16 @@ theorem upperSemicontinuousOn
     (A : Matrix n n ℝ) :
     UpperSemicontinuousOn (collatzWielandtFn A) (RealRooted.standardSimplex ℝ n) := by
   intro x₀ hx₀ c hc
-  have supp_x₀ : {i | 0 < x₀ i}.toFinset.Nonempty :=
-    pos_support_toFinset_nonempty_of_mem_stdSimplex hx₀
-  have fn_eq :
-      collatzWielandtFn A x₀ =
-        {i | 0 < x₀ i}.toFinset.inf' supp_x₀ (fun i => (A *ᵥ x₀) i / x₀ i) :=
-    collatzWielandtFn_eq_inf' A supp_x₀
-  let f := fun y => {i | 0 < x₀ i}.toFinset.inf' supp_x₀ fun i => (A *ᵥ y) i / y i
-  rw [fn_eq] at hc
-  have cont_at : ContinuousAt f x₀ :=
+  have supp_x₀ := pos_support_toFinset_nonempty_of_mem_stdSimplex hx₀
+  rw [collatzWielandtFn_eq_inf' A supp_x₀] at hc
+  have cont_at : ContinuousAt
+      (fun y => {i | 0 < x₀ i}.toFinset.inf' supp_x₀ fun i => (A *ᵥ y) i / y i) x₀ :=
     (continuousOn_fixedSupportRatios A supp_x₀).continuousAt
       ((isOpen_posSupportNeighborhood x₀).mem_nhds (self_mem_posSupportNeighborhood x₀))
-  have lt_eventually : ∀ᶠ y in 𝓝 x₀, f y < c :=
-    Filter.Tendsto.eventually_lt_const hc cont_at
-  rcases eventually_nhds_iff.1 lt_eventually with ⟨V, hV, V_open, x₀_in_V⟩
-  let W := V ∩ posSupportNeighborhood x₀ ∩ RealRooted.standardSimplex ℝ n
-  have VU_open : IsOpen (V ∩ posSupportNeighborhood x₀) :=
-    IsOpen.inter V_open (isOpen_posSupportNeighborhood x₀)
-  have VU_mem : x₀ ∈ V ∩ posSupportNeighborhood x₀ :=
-    ⟨x₀_in_V, self_mem_posSupportNeighborhood x₀⟩
-  have VU_nhds : V ∩ posSupportNeighborhood x₀ ∈ 𝓝 x₀ := VU_open.mem_nhds VU_mem
-  have W_nhdsWithin : W ∈ 𝓝[RealRooted.standardSimplex ℝ n] x₀ := by
-    rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
-    exact ⟨V ∩ posSupportNeighborhood x₀, VU_nhds, by simp [W]⟩
-  exact Filter.mem_of_superset W_nhdsWithin fun y hy => by
-    change collatzWielandtFn A y < c
-    apply lt_of_le_of_lt
-    · exact collatzWielandtFn_le_fixedSupportRatios A supp_x₀ ⟨hy.1.2, hy.2⟩
-    · exact hV y hy.1.1
+  have hev := Filter.Tendsto.eventually_lt_const hc cont_at
+  have hnb := (isOpen_posSupportNeighborhood x₀).mem_nhds (self_mem_posSupportNeighborhood x₀)
+  filter_upwards [nhdsWithin_le_nhds (hev.and hnb), self_mem_nhdsWithin] with y hy hys
+  exact (collatzWielandtFn_le_fixedSupportRatios A supp_x₀ ⟨hy.2, hys⟩).trans_lt hy.1
 
 /-- Nonnegative vectors that are not identically zero (Seneta’s cone punctured at `0`). -/
 def nonnegNeZero : Set (n → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ x ≠ 0}

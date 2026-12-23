@@ -321,17 +321,11 @@ private theorem varying_log_auxiliary_zero_imp_pow_eq
     simp only [inv_eq_one_div] at ⊢
     linear_combination hG
   have hexp := congrArg exp hEq
-  rw [exp_add, exp_nat_mul, hR z hz, exp_log, hK z hz] at hexp
-  · calc
-      r z ^ n = (r z / r z₀) ^ n * (r z₀) ^ n := by
-        rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero _ hr0)]
-      _ = h₀ * K z := by
-        rw [hexp]
-        calc
-          (r z₀)⁻¹ ^ n * h₀ * K z * (r z₀) ^ n =
-              ((r z₀)⁻¹ * r z₀) ^ n * (h₀ * K z) := by rw [mul_pow]; ring
-          _ = h₀ * K z := by simp [hr0]
-  · exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hr0)) hh₀
+  rw [exp_add, exp_nat_mul, hR z hz, exp_log (mul_ne_zero (pow_ne_zero _ (inv_ne_zero hr0)) hh₀),
+    hK z hz, div_pow, inv_pow] at hexp
+  have := pow_ne_zero n hr0
+  field_simp at hexp
+  linear_combination hexp
 
 private theorem isLimitOfZeros_pow_sub_varying_of_closedBall_one
     {r : ℂ → ℂ} {h₀ : ℂ} {K : ℕ → ℂ → ℂ} {k : ℂ → ℂ}

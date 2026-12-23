@@ -98,26 +98,15 @@ private theorem weightedHermiteMatrix_quadraticForm (p g : ℝ[X]) (b : Fin p.na
       ((p.complexRoots.map fun z => g.eval₂ Complex.ofRealHom z *
         (∑ i : Fin p.natDegree, (b i : ℂ) * z ^ i.val) ^ 2).sum).re := by
   rw [Matrix.toQuadraticForm'_apply]
-  simp only [dotProduct, Matrix.mulVec, weightedHermiteMatrix_eq_sum_complexRoots]
-  have he (z : ℂ) : g.eval₂ Complex.ofRealHom z *
-      (∑ i : Fin p.natDegree, (b i : ℂ) * z ^ i.val) ^ 2 =
-      ∑ i : Fin p.natDegree, ∑ j : Fin p.natDegree,
-        (b i : ℂ) * (g.eval₂ Complex.ofRealHom z * z ^ (i.val + j.val)) * (b j : ℂ) := by
-    rw [pow_two]
-    simp_rw [Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [pow_add]
+  simp only [sq, Finset.sum_mul_sum]
+  simp only [Finset.mul_sum, dotProduct, Matrix.mulVec, weightedHermiteMatrix_eq_sum_complexRoots,
+    Multiset.sum_map_sum, Complex.re_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  have h (z : ℂ) : g.eval₂ Complex.ofRealHom z * (↑(b i) * z ^ i.val * (↑(b j) * z ^ j.val)) =
+      ((b i * b j : ℝ) : ℂ) * (g.eval₂ Complex.ofRealHom z * z ^ (i.val + j.val)) := by
+    push_cast
     ring
-  simp only [he, Multiset.sum_map_sum, Multiset.sum_map_mul_left, Multiset.sum_map_mul_right,
-    Complex.re_sum, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-    mul_zero, zero_mul, sub_zero, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
+  simp only [h, Multiset.sum_map_mul_left, Complex.re_ofReal_mul]
   ring
 
 private theorem conjugate_eval₂ (g : ℝ[X]) (z : ℂ) :
