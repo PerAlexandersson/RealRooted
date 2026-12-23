@@ -201,18 +201,13 @@ theorem succRootCrossing_of_count_le_two
         ((M.sort (· ≤ ·)).reverse).getD j 0 ≤
           ((N.sort (· ≤ ·)).reverse).getD (j - 1) 0) := by
   have hleft := (count_le_iff_sorted_get (M := M) (N := N) (k := 0) (by lia)).mp
-    (fun x ↦ by have := (hcount x).1; lia)
+    (fun x ↦ by exact_mod_cast sub_nonpos.1 (hcount x).1)
   have hright := (count_le_iff_sorted_get (M := N) (N := M) (k := 2) (by lia)).mp
-    (fun x ↦ by have := (hcount x).2; lia)
-  constructor <;> intro j hj₁ hj₂
-  · rw [reverse_sort_getD _ _ (by lia), reverse_sort_getD _ _ (by lia)]
-    have h₁ : d + 1 - 1 - j = d - j := by lia
-    have h₂ : d - 1 - (j - 1) = d - j := by lia
-    simpa only [hM, hN, h₁, h₂, Nat.sub_zero] using hleft (d - j) (by lia) (by lia)
-  · rw [reverse_sort_getD _ _ (by lia), reverse_sort_getD _ _ (by lia)]
-    have h₁ : d + 1 - j - 2 = d - 1 - j := by lia
-    have h₂ : d + 1 - 1 - (j - 1) = d + 1 - j := by lia
-    simpa only [hM, hN, h₁, h₂] using hright (d + 1 - j) (by lia) (by lia)
+    (fun x ↦ by exact_mod_cast sub_le_iff_le_add'.1 (hcount x).2)
+  constructor <;> intro j hj₁ hj₂ <;>
+    rw [reverse_sort_getD _ _ (by lia), reverse_sort_getD _ _ (by lia), hM, hN]
+  · convert hleft (d - j) (by lia) (by lia) using 2 <;> lia
+  · convert hright (d + 1 - j) (by lia) (by lia) using 2 <;> lia
 
 /-- Convert the upper-threshold same-cardinality count bound into the
 lower-threshold count bound. -/

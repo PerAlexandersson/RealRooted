@@ -295,7 +295,7 @@ private theorem uniform_step_one_and_two
     Polynomial.X ^ 2) * hf' + (Polynomial.C β ^ 2 * Polynomial.X ^ 2) * hG1'
 
 include hrec in
-private lemma uniform_coeffMinor_split
+private theorem uniform_coeffMinor_split
     {n : ℕ} (r : Fin n → ℝ) (hf : P n = rootDeletionPoly r ∅)
     (K : Fin 3 → ℕ) :
     let f := rootDeletionPoly r ∅
@@ -309,24 +309,12 @@ private lemma uniform_coeffMinor_split
         coeffMinor ![f, Polynomial.X * V, Polynomial.X ^ 2 * Q] K := by
   intro f G₁ G₂ V Q
   obtain ⟨h1, h2⟩ := uniform_step_one_and_two hrec r hf
-  have h1' : P (n + 1) = Polynomial.X * V + Polynomial.C (1 : ℝ) * f := by
-    rw [h1, map_one, one_mul, add_comm]
-  have h2' : P (n + 2) =
-      (Polynomial.C (α (n + 1) - α n + β) * (Polynomial.X * f) + Polynomial.X ^ 2 * Q +
-        Polynomial.C (β + 2) * (Polynomial.X * V)) + Polynomial.C (1 : ℝ) * f := by
-    rw [h2, map_one, one_mul]; ring
-  rw [hf, h1', h2', coeffMinor_three_add_smul_fst_to_snd 1,
-    coeffMinor_three_add_smul_fst_to_thd 1, coeffMinor_three_add_smul_snd_to_thd (β + 2),
-    coeffMinor_three_add_thd, coeffMinor_three_C_mul_thd]
-  have hfirst :
-      coeffMinor ![f, Polynomial.X * V, Polynomial.X * f] K =
-        β * coeffMinor ![f, Polynomial.X * G₁, Polynomial.X * f] K := by
-    have hXV : Polynomial.X * V =
-        Polynomial.C β * (Polynomial.X * G₁) + Polynomial.C (α n) * (Polynomial.X * f) := by
-      simp only [V]; ring
-    rw [hXV, coeffMinor_three_add_snd, coeffMinor_three_C_mul_snd, coeffMinor_three_C_mul_snd,
-      coeffMinor_three_snd_eq_thd_eq_zero, mul_zero, add_zero]
-  rw [hfirst]; ring
+  rw [hf, h1, h2]
+  simp only [f, G₁, G₂, V, Q, coeffMinor_eq_det, Matrix.det_fin_three, mul_add,
+    mul_left_comm Polynomial.X, mul_left_comm (Polynomial.X ^ 2 : ℝ[X]),
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons, Polynomial.coeff_add, Polynomial.coeff_C_mul]
+  ring
 
 include hB_lt hP_eq hP0 hrec hβ hα hcond in
 private theorem uniform_contiguous_three_pos {n k : ℕ} (hk : k ≤ n) :

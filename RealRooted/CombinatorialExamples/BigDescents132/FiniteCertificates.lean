@@ -215,40 +215,26 @@ private theorem succ_bracket_root_intervals
     (∀ (j : ℕ) (hj1 : 1 ≤ j) (hjlt : j < df),
       ∃ r ∈ Set.Ioo (ptX (2 * j - 1) (by lia)) (ptX (2 * j) (by lia)), g.eval r = 0) ∧
     (∃ r ∈ Set.Ioo (ptX (2 * df - 1) (by lia)) 0, g.eval r = 0) := by
-  have hrf_ex : ∀ k : Fin f.natDegree,
-      ∃ r ∈ Set.Ioo (ptX (2 * k.val) (by lia)) (ptX (2 * k.val + 1) (by lia)), f.eval r = 0 := by
-    intro k
-    have hk := k.isLt
-    have ha := hf_sign (2 * k.val) (by lia)
-    have hb := hf_sign (2 * k.val + 1) (by lia)
-    have h1 : df - (2 * k.val) / 2 - (2 * k.val) % 2 = (df - k.val - 1) + 1 := by lia
-    have h2 : df - (2 * k.val + 1) / 2 - (2 * k.val + 1) % 2 = df - k.val - 1 := by lia
-    rw [h1] at ha; rw [h2] at hb
-    exact exists_root_of_alt_signs (hptX_step (2 * k.val) (by lia)) ha hb
-  -- Construct `rg 0 < ptX 0`, `rg j ∈ (ptX (2j-1), ptX (2j))`, `rg df ∈ (ptX (2df-1), 0)`
-  have hrg0_ex : ∃ r : ℝ, r < ptX 0 (by lia) ∧ g.eval r = 0 := by
-    rcases exists_neg_eval_sign_of_leadingCoeff hglc (ptX 0 (by lia)) with ⟨M, hM_lt, hM_sign⟩
+  refine ⟨fun k => ?_, ?_, fun j hj1 hjlt => ?_, ?_⟩
+  · have hk := k.isLt
+    refine exists_root_of_alt_signs (e := df - k - 1) (hptX_step (2 * k.val) (by lia)) ?_ ?_
+    · rw [show df - k - 1 + 1 = df - 2 * k / 2 - 2 * k % 2 by lia]
+      exact hf_sign _ _
+    · rw [show df - k - 1 = df - (2 * k + 1) / 2 - (2 * k + 1) % 2 by lia]
+      exact hf_sign _ _
+  · obtain ⟨M, hM_lt, hM_sign⟩ := exists_neg_eval_sign_of_leadingCoeff hglc (ptX 0 (by lia))
     rw [hdg, hd_succ] at hM_sign
-    have hb := hg_sign 0 (by lia)
-    simp only [Nat.zero_div, Nat.sub_zero] at hb
-    rcases exists_root_of_alt_signs hM_lt hM_sign hb with ⟨r, hr, hgr⟩
+    obtain ⟨r, hr, hgr⟩ :=
+      exists_root_of_alt_signs hM_lt hM_sign (by simpa using hg_sign 0 (by lia))
     exact ⟨r, hr.2, hgr⟩
-  have hrg_mid_ex : ∀ (j : ℕ) (hj1 : 1 ≤ j) (hjlt : j < df),
-      ∃ r ∈ Set.Ioo (ptX (2 * j - 1) (by lia)) (ptX (2 * j) (by lia)), g.eval r = 0 := by
-    intro j hj1 hjlt
-    have ha := hg_sign (2 * j - 1) (by lia)
-    have hb := hg_sign (2 * j) (by lia)
-    have h1 : df - (2 * j - 1) / 2 = (df - j) + 1 := by lia
-    have h2 : df - (2 * j) / 2 = df - j := by lia
-    rw [h1] at ha; rw [h2] at hb
-    exact exists_root_of_alt_signs (hptX_lt (2 * j - 1) (2 * j) (by lia) (by lia) (by lia)) ha hb
-  have hrg_last_ex : ∃ r ∈ Set.Ioo (ptX (2 * df - 1) (by lia)) 0, g.eval r = 0 := by
-    have ha := hg_sign (2 * df - 1) (by lia)
-    have h1 : df - (2 * df - 1) / 2 = 0 + 1 := by lia
-    rw [h1] at ha
-    have hb : 0 < (-1 : ℝ) ^ 0 * g.eval 0 := by simpa using hg0
-    exact exists_root_of_alt_signs (hptX_neg (2 * df - 1) (by lia)) ha hb
-  exact ⟨hrf_ex, hrg0_ex, hrg_mid_ex, hrg_last_ex⟩
+  · refine exists_root_of_alt_signs (e := df - j) (hptX_lt _ _ (by lia) (by lia) (by lia)) ?_ ?_
+    · rw [show df - j + 1 = df - (2 * j - 1) / 2 by lia]
+      exact hg_sign _ _
+    · rw [show df - j = df - 2 * j / 2 by lia]
+      exact hg_sign _ _
+  · refine exists_root_of_alt_signs (e := 0) (hptX_neg _ (by lia)) ?_ (by simpa using hg0)
+    rw [show 0 + 1 = df - (2 * df - 1) / 2 by lia]
+    exact hg_sign _ _
 
 /-- Alternating rational brackets yield all roots in the successor-degree case. -/
 private theorem roots_and_interlacing_of_succ_brackets

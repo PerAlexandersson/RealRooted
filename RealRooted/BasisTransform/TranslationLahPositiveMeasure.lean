@@ -980,30 +980,15 @@ theorem sum_alternating_choose_mul_integral_pow
         (-1 : ℝ) ^ i * (Nat.choose k i : ℝ) * β ^ (k - i) *
           (∫ u : ℝ, u ^ (j + i) ∂ν) =
       ∫ u : ℝ, u ^ j * (β - u) ^ k ∂ν := by
-  have hint : ∀ i ∈ range (k + 1),
-      Integrable
-        (fun u : ℝ =>
-          ((-1 : ℝ) ^ i * (Nat.choose k i : ℝ) * β ^ (k - i)) *
-            u ^ (j + i)) ν := by
-    exact fun i hi => (integrable_pow_of_ae_mem_Icc hsupport (j + i)).const_mul _
   simp_rw [← integral_const_mul]
-  rw [← integral_finsetSum _ hint]
-  apply integral_congr_ae
+  rw [← integral_finsetSum _ fun i _ =>
+    (integrable_pow_of_ae_mem_Icc hsupport (j + i)).const_mul
+      ((-1 : ℝ) ^ i * (Nat.choose k i : ℝ) * β ^ (k - i))]
+  refine integral_congr_ae ?_
   filter_upwards with u
-  have hpow :
-      (β - u) ^ k =
-        ∑ i ∈ range (k + 1),
-          (-1 : ℝ) ^ i * (Nat.choose k i : ℝ) *
-            β ^ (k - i) * u ^ i := by
-    rw [show β - u = -u + β by ring, add_pow]
-    apply sum_congr rfl
-    intro i hi
-    rw [neg_pow]
-    ring
-  rw [hpow, mul_sum]
-  apply sum_congr rfl
-  intro i hi
-  rw [pow_add]
+  rw [show β - u = -u + β by ring, add_pow, mul_sum]
+  refine sum_congr rfl fun i _ => ?_
+  rw [neg_pow, pow_add]
   ring
 
 /-- All Hausdorff finite differences of the moments of a finite positive

@@ -81,30 +81,17 @@ lemma sum_coeff_mul_le {P Q : ℝ⟦X⟧} (hP : NonnegPS P) (hQ : NonnegPS Q)
   have hL : ∑ k ∈ Finset.range K, coeff k (P * Q) * x ^ k =
       ∑ k ∈ Finset.range K, ∑ i ∈ Finset.range (k + 1),
         coeff i P * x ^ i * (coeff (k - i) Q * x ^ (k - i)) := by
-    apply Finset.sum_congr rfl; intro k _
+    refine Finset.sum_congr rfl fun k _ => ?_
     rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_mul]
-    apply Finset.sum_congr rfl; intro i hi
-    simp only [Finset.mem_range] at hi
-    rw [show x ^ k = x ^ i * x ^ (k - i) by rw [← pow_add]; congr 1; lia]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [show x ^ k = x ^ i * x ^ (k - i) by
+      rw [← pow_add, Nat.add_sub_cancel' (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))]]
     ring
-  rw [hL, Finset.sum_mul_sum]
-  have hcomm : ∑ k ∈ Finset.range K, ∑ i ∈ Finset.range (k + 1),
-      coeff i P * x ^ i * (coeff (k - i) Q * x ^ (k - i)) =
-      ∑ i ∈ Finset.range K, ∑ k ∈ Finset.Ico i K,
-        coeff i P * x ^ i * (coeff (k - i) Q * x ^ (k - i)) := by
-    simp only [Finset.range_eq_Ico]
-    rw [Finset.sum_Ico_Ico_comm]
-  rw [hcomm]
-  apply Finset.sum_le_sum
-  intro i hi
-  rw [Finset.sum_Ico_eq_sum_range]
-  simp only [add_tsub_cancel_left]
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · intro j hj
-    simp only [Finset.mem_range] at hj ⊢
-    lia
-  · intro j _ _
-    exact mul_nonneg (mul_nonneg (hP _) (pow_nonneg hx _)) (mul_nonneg (hQ _) (pow_nonneg hx _))
+  rw [hL, Finset.sum_mul_sum, Finset.sum_range_diag_flip K fun i j =>
+    coeff i P * x ^ i * (coeff j Q * x ^ j)]
+  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.range_mono (Nat.sub_le _ _)) fun j _ _ => ?_
+  exact mul_nonneg (mul_nonneg (hP _) (pow_nonneg hx _)) (mul_nonneg (hQ _) (pow_nonneg hx _))
 
 lemma sum_coeff_pow_le {P : ℝ⟦X⟧} (hP : NonnegPS P) {x : ℝ} (hx : 0 ≤ x) (K j : ℕ) :
     ∑ k ∈ Finset.range K, coeff k (P ^ j) * x ^ k ≤

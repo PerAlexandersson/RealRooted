@@ -47,28 +47,17 @@ theorem subst_binomialSeries_neg_ode (κ : R) (H : PowerSeries R)
     (hH : constantCoeff H = 1) :
     H * derivative (subst (H - 1) (binomialSeries R (-κ))) +
       C κ * derivative H * subst (H - 1) (binomialSeries R (-κ)) = 0 := by
-  let g : PowerSeries R := H - 1
-  have hg : HasSubst g := HasSubst.of_constantCoeff_zero' (by simp [g, hH])
-  have hgd : derivative g = derivative H := by simp [g]
-  have hmapX : substAlgHom (R := R) hg X = g := substAlgHom_X hg
-  have hmapC : substAlgHom (R := R) hg (C (-κ)) = C (-κ) := by
-    rw [coe_substAlgHom, subst_C]
+  have hg : HasSubst (H - 1) := HasSubst.of_constantCoeff_zero' (by simp [hH])
+  have h1 : subst (H - 1) (1 : PowerSeries R) = 1 := by
+    simpa only [coe_substAlgHom] using map_one (substAlgHom hg)
+  have hC : subst (H - 1) (C (-κ) : PowerSeries R) = C (-κ) := by
+    rw [subst_C]
     rfl
-  have hmapH : substAlgHom (R := R) hg (1 + X) = H := by
-    rw [map_add, map_one, hmapX]
-    dsimp [g]
-    ring
-  have heq := congrArg (substAlgHom (R := R) hg)
-    (one_add_X_mul_derivative_binomialSeries (-κ))
-  rw [map_mul, map_mul, hmapH, hmapC] at heq
-  simp only [coe_substAlgHom] at heq
-  change H * derivative (subst g (binomialSeries R (-κ))) +
-    C κ * derivative H * subst g (binomialSeries R (-κ)) = 0
-  rw [derivative_subst hg, hgd]
-  calc
-    _ = (H * subst g (derivative (binomialSeries R (-κ)))) * derivative H +
-        C κ * derivative H * subst g (binomialSeries R (-κ)) := by ring
-    _ = 0 := by rw [heq]; simp only [map_neg]; ring
+  have heq := congrArg (subst (H - 1)) (one_add_X_mul_derivative_binomialSeries (-κ))
+  rw [subst_mul hg, subst_mul hg, subst_add hg, subst_X hg, h1, hC, add_sub_cancel] at heq
+  rw [derivative_subst hg]
+  simp only [map_sub, Derivation.map_one_eq_zero, sub_zero, map_neg] at heq ⊢
+  linear_combination (derivative H) * heq
 
 /-- The normalized negative binomial substitution has constant term one. -/
 theorem constantCoeff_subst_binomialSeries_neg (κ : R) (H : PowerSeries R)

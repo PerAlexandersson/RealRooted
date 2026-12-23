@@ -250,34 +250,26 @@ theorem bbar132_coeff_one (n : ℕ) :
 theorem sum_Ico_mul_sub (n : ℕ) :
     ∑ k ∈ Finset.Ico 1 (n + 1), (k : ℝ) * ((n + 1 - k : ℕ) : ℝ) =
       (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 2) / 6 := by
+  have htri (m : ℕ) : ∑ k ∈ Finset.Ico 1 (m + 1), (k : ℝ) = (m : ℝ) * ((m : ℝ) + 1) / 2 := by
+    induction m with
+    | zero => simp
+    | succ j ihj =>
+      rw [Finset.sum_Ico_succ_top (by lia), ihj]
+      push_cast
+      ring
   induction n with
   | zero => simp
   | succ m ih =>
-    have h1 : Finset.Ico 1 (m + 2) = insert (m + 1) (Finset.Ico 1 (m + 1)) := by
-      ext k; simp only [Finset.mem_Ico, Finset.mem_insert]; lia
-    rw [h1, Finset.sum_insert (by simp)]
     have hsplit : ∑ k ∈ Finset.Ico 1 (m + 1), (k : ℝ) * ((m + 2 - k : ℕ) : ℝ) =
-        ∑ k ∈ Finset.Ico 1 (m + 1), ((k : ℝ) * ((m + 1 - k : ℕ) : ℝ) + (k : ℝ)) := by
-      refine Finset.sum_congr rfl fun k hk => ?_
-      simp only [Finset.mem_Ico] at hk
-      have hnat : m + 2 - k = (m + 1 - k) + 1 := by lia
-      rw [hnat]; push_cast; ring
-    rw [hsplit, Finset.sum_add_distrib, ih]
-    have htri : ∑ k ∈ Finset.Ico 1 (m + 1), (k : ℝ) = (m : ℝ) * ((m : ℝ) + 1) / 2 := by
-      have h0 : ∑ k ∈ Finset.range (m + 1), (k : ℝ) =
-          (0 : ℝ) + ∑ k ∈ Finset.Ico 1 (m + 1), (k : ℝ) := by
-        have : Finset.range (m + 1) = insert 0 (Finset.Ico 1 (m + 1)) := by
-          ext k; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]; lia
-        rw [this, Finset.sum_insert (by simp)]; simp
-      have hnat_sum : 2 * ∑ k ∈ Finset.range (m + 1), k = m * (m + 1) := by
-        simpa [mul_comm] using Finset.sum_range_id_mul_two (m + 1)
-      have hcast : (2 : ℝ) * ∑ k ∈ Finset.range (m + 1), (k : ℝ) = (m : ℝ) * ((m : ℝ) + 1) := by
-        have hc := congrArg (Nat.cast (R := ℝ)) hnat_sum
-        push_cast at hc; exact hc
-      linarith
-    rw [htri]
-    have hsub : m + 2 - (m + 1) = 1 := by lia
-    rw [hsub]; push_cast; ring
+        ∑ k ∈ Finset.Ico 1 (m + 1), ((k : ℝ) * ((m + 1 - k : ℕ) : ℝ) + (k : ℝ)) :=
+      Finset.sum_congr rfl fun k hk => by
+        rw [show m + 2 - k = (m + 1 - k) + 1 by have := (Finset.mem_Ico.mp hk).2; lia]
+        push_cast
+        ring
+    rw [Finset.sum_Ico_succ_top (by lia), hsplit, Finset.sum_add_distrib, ih, htri]
+    rw [show m + 2 - (m + 1) = 1 by lia]
+    push_cast
+    ring
 
 theorem b132_coeff_one (n : ℕ) :
     (b132 (n + 1)).coeff 1 =
@@ -312,33 +304,9 @@ theorem b132_leadingCoeff_pos (n : ℕ) : 0 < (b132 n).leadingCoeff := by
 theorem sum_conv_le_sq {g : ℕ → ℝ} (hg : ∀ k, 0 ≤ g k) (M : ℕ) :
     ∑ k ∈ Finset.range (M + 1), ∑ j ∈ Finset.range (k + 1), g j * g (k - j) ≤
       (∑ i ∈ Finset.range (M + 1), g i) ^ 2 := by
-  rw [sq, Finset.sum_mul_sum]
-  let T := (Finset.range (M + 1)).sigma (fun k => Finset.range (k + 1))
-  have h1 : ∑ k ∈ Finset.range (M + 1), ∑ j ∈ Finset.range (k + 1), g j * g (k - j) =
-      ∑ x ∈ T, g x.2 * g (x.1 - x.2) :=
-    (Finset.sum_sigma (Finset.range (M + 1)) (fun k => Finset.range (k + 1))
-      (fun x => g x.2 * g (x.1 - x.2))).symm
-  rw [h1]
-  have hinj : Set.InjOn (fun x : Σ _ : ℕ, ℕ => (x.2, x.1 - x.2)) (T : Set (Σ _ : ℕ, ℕ)) := by
-    intro a ha b hb hab
-    simp only [Finset.mem_coe, T, Finset.mem_sigma, Finset.mem_range] at ha hb
-    have hfst : a.2 = b.2 := congrArg Prod.fst hab
-    have hsnd : a.1 - a.2 = b.1 - b.2 := congrArg Prod.snd hab
-    have h1eq : a.1 = b.1 := by lia
-    cases a; cases b; simp_all
-  have hsub : T.image (fun x : Σ _ : ℕ, ℕ => (x.2, x.1 - x.2)) ⊆
-      Finset.range (M + 1) ×ˢ Finset.range (M + 1) := by
-    intro p hp
-    rcases Finset.mem_image.mp hp with ⟨x, hx, rfl⟩
-    simp only [T, Finset.mem_sigma, Finset.mem_range] at hx
-    simp only [Finset.mem_product, Finset.mem_range]; lia
-  calc ∑ x ∈ T, g x.2 * g (x.1 - x.2)
-      = ∑ p ∈ T.image (fun x : Σ _ : ℕ, ℕ => (x.2, x.1 - x.2)), g p.1 * g p.2 :=
-        (Finset.sum_image (f := fun p : ℕ × ℕ => g p.1 * g p.2) hinj).symm
-    _ ≤ ∑ p ∈ Finset.range (M + 1) ×ˢ Finset.range (M + 1), g p.1 * g p.2 :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ => mul_nonneg (hg p.1) (hg p.2))
-    _ = ∑ i ∈ Finset.range (M + 1), ∑ j ∈ Finset.range (M + 1), g i * g j :=
-        Finset.sum_product' (Finset.range (M + 1)) (Finset.range (M + 1)) (fun i j => g i * g j)
+  rw [sq, Finset.sum_mul_sum, Finset.sum_range_diag_flip (M + 1) fun i j => g i * g j]
+  exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.range_mono (Nat.sub_le _ _)) fun j _ _ => mul_nonneg (hg _) (hg _)
 
 theorem bbar132_eval_one (n : ℕ) : (bbar132 (n + 1)).eval 1 = (b132 n).eval 1 := by
   cases n with

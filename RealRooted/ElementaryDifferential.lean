@@ -148,23 +148,6 @@ private theorem applyMonomialDifferential_indicator_esymm
   change listPDeriv l (esymmOn (R := R) Finset.univ j) = _
   rw [listPDeriv_esymmOn l hl Finset.univ (by simp) j, hlength, hfinset]
 
-private theorem powersetCard_sdiff {sigma : Type*} [DecidableEq sigma]
-    (u s : Finset sigma) (k : ℕ) :
-    (u \ s).powersetCard k =
-      (u.powersetCard k).filter (fun t => Disjoint s t) := by
-  ext t
-  rw [Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_powersetCard]
-  constructor
-  · rintro ⟨htu, htcard⟩
-    refine ⟨⟨?_, htcard⟩, Finset.disjoint_left.mpr ?_⟩
-    · exact fun x hxt => (Finset.mem_sdiff.mp (htu hxt)).1
-    · exact fun x hxs hxt => (Finset.mem_sdiff.mp (htu hxt)).2 hxs
-  · rintro ⟨⟨htu, htcard⟩, hdisj⟩
-    refine ⟨?_, htcard⟩
-    intro x hxt
-    exact Finset.mem_sdiff.mpr
-      ⟨htu hxt, fun hxs => Finset.disjoint_left.mp hdisj hxs hxt⟩
-
 private theorem sum_esymmOn_sdiff {R sigma : Type*} [CommSemiring R]
     [Fintype sigma] [DecidableEq sigma] (i k : ℕ) :
     ∑ s ∈ Finset.univ.powersetCard i,
@@ -172,28 +155,15 @@ private theorem sum_esymmOn_sdiff {R sigma : Type*} [CommSemiring R]
       (Fintype.card sigma - k).choose i •
         MvPolynomial.esymm sigma R k := by
   unfold esymmOn
-  simp_rw [powersetCard_sdiff]
-  simp only [Finset.sum_filter]
-  rw [Finset.sum_comm]
-  change (∑ t ∈ Finset.univ.powersetCard k,
-      ∑ s ∈ Finset.univ.powersetCard i,
-        if Disjoint s t then ∏ x ∈ t, MvPolynomial.X x else 0) =
-    (Fintype.card sigma - k).choose i •
-      ∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, MvPolynomial.X x
-  rw [← Finset.sum_nsmul]
-  apply Finset.sum_congr rfl
-  intro t ht
-  rw [Finset.mem_powersetCard] at ht
-  rw [← Finset.sum_filter]
-  have hfilter :
-      (Finset.univ.powersetCard i).filter (fun s => Disjoint s t) =
-        (Finset.univ \ t).powersetCard i := by
-    rw [powersetCard_sdiff]
-    apply Finset.filter_congr
-    exact fun s hs => disjoint_comm
-  rw [hfilter, Finset.sum_const, Finset.card_powersetCard,
-    Finset.card_sdiff_of_subset (Finset.subset_univ t), Finset.card_univ,
-    ht.2]
+  rw [Finset.sum_comm' (t' := Finset.univ.powersetCard k)
+    (s' := fun t => (Finset.univ \ t).powersetCard i) fun s t => by
+      simp only [Finset.mem_powersetCard, Finset.subset_sdiff, Finset.subset_univ, true_and]
+      rw [disjoint_comm]
+      tauto]
+  simp only [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ_sdiff]
+  change _ = _ • ∑ t ∈ Finset.univ.powersetCard k, ∏ x ∈ t, MvPolynomial.X x
+  rw [Finset.smul_sum]
+  exact Finset.sum_congr rfl fun t ht => by rw [(Finset.mem_powersetCard.1 ht).2]
 
 /-- The sum of all squarefree differential monomials of a fixed order. -/
 def elementaryDifferential {R sigma : Type*} [CommSemiring R]

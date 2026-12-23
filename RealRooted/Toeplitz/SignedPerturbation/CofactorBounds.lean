@@ -116,29 +116,23 @@ theorem sum_abs_coeff_qPoly_le (x : ℝ) (hU : ∀ m : ℕ, |chebU x m| ≤ m + 
 theorem sum_abs_coeff_cofactor_le (s : ℕ) (c : ℕ → ℝ) (ρ x : ℝ) (hρ : 0 ≤ ρ)
     (hU : ∀ m : ℕ, |chebU x m| ≤ m + 1) (hB : perturbationB s c ρ ≤ 1) (N : ℕ) :
     ∑ ℓ ∈ Finset.range N, |(cofactor s c ρ x).coeff (ℓ + 1)| ≤ 1 / 2 := by
-  have hco : ∀ ℓ, (cofactor s c ρ x).coeff (ℓ + 1) =
+  have hco (ℓ : ℕ) : (cofactor s c ρ x).coeff (ℓ + 1) =
       ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * (qPoly x j).coeff (ℓ + 1) := by
-    intro ℓ
-    rw [cofactor, coeff_add, finsetSum_coeff, coeff_C]
-    simp only [Nat.add_one_ne_zero, ite_false, zero_add]
-    exact Finset.sum_congr rfl fun j _ => coeff_C_mul _
-  calc ∑ ℓ ∈ Finset.range N, |(cofactor s c ρ x).coeff (ℓ + 1)|
-      ≤ ∑ ℓ ∈ Finset.range N, ∑ j ∈ Finset.Icc 2 s,
+    simp [cofactor, coeff_C_mul, -map_mul, -map_pow]
+  calc _ ≤ ∑ ℓ ∈ Finset.range N, ∑ j ∈ Finset.Icc 2 s,
           |c j| * ρ ^ (j + 1) * |(qPoly x j).coeff (ℓ + 1)| := by
         refine Finset.sum_le_sum fun ℓ _ => ?_
         rw [hco]
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq (Finset.sum_congr rfl fun j _ => ?_))
-        rw [abs_mul, abs_mul, abs_of_nonneg (pow_nonneg hρ _)]
+        exact (Finset.abs_sum_le_sum_abs _ _).trans_eq
+          (Finset.sum_congr rfl fun j _ => by simp [abs_mul, abs_of_nonneg hρ])
     _ = ∑ j ∈ Finset.Icc 2 s, |c j| * ρ ^ (j + 1) *
           ∑ ℓ ∈ Finset.range N, |(qPoly x j).coeff (ℓ + 1)| := by
         rw [Finset.sum_comm]; simp [Finset.mul_sum]
-    _ ≤ ∑ j ∈ Finset.Icc 2 s, |c j| * ρ ^ (j + 1) * (j * (j - 1) / 2) := by
-        refine Finset.sum_le_sum fun j hj => ?_
-        exact mul_le_mul_of_nonneg_left
-          (sum_abs_coeff_qPoly_le x hU j N (Finset.mem_Icc.mp hj).1) (by positivity)
-    _ = perturbationB s c ρ / 2 := by
+    _ ≤ perturbationB s c ρ / 2 := by
         rw [perturbationB, Finset.sum_div]
-        exact Finset.sum_congr rfl fun j _ => by ring
+        refine Finset.sum_le_sum fun j hj => ?_
+        have := sum_abs_coeff_qPoly_le x hU j N (Finset.mem_Icc.1 hj).1
+        nlinarith [mul_nonneg (abs_nonneg (c j)) (pow_nonneg hρ (j + 1))]
     _ ≤ 1 / 2 := by linarith
 
 end RealRooted.ToeplitzPerturbation

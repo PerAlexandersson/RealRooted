@@ -209,34 +209,26 @@ theorem partialProductRow_strictInterl_add_two {r q : ℕ → ℝ}
 
 /-- A nonnegative sum of common left interlacers cannot vanish at a root of the right
 polynomial if one positively weighted summand is nonzero there. -/
-private lemma sum_eval_ne_zero_of_common_right {ι : Type*} [Fintype ι]
+private theorem sum_eval_ne_zero_of_common_right {ι : Type*} [Fintype ι]
     {f : ι → ℝ[X]} {h : ℝ[X]} {q : ι → ℝ}
     (hf : ∀ i, Interl (f i) h) (hnn : ∀ i, HasNonnegCoeffs (f i))
     (hq : ∀ i, 0 ≤ q i) (i₀ : ι) (hi₀ : 0 < q i₀)
     {x : ℝ} (hx : h.IsRoot x) (hh : h ≠ 0) (hvalue : (f i₀).eval x ≠ 0) :
     (∑ i, C (q i) * f i).eval x ≠ 0 := by
-  classical
-  have hne : f i₀ ≠ 0 := by
-    intro hz
-    simp [hz] at hvalue
-  have href := (hf i₀).toStrictInterl_of_ne hne hh
+  have hne : f i₀ ≠ 0 := fun hz => hvalue (by simp [hz])
   have hsign (i : ι) : 0 ≤ (f i).eval x * (f i₀).eval x := by
     by_cases hi : f i = 0
     · simp [hi]
     · exact eval_mul_eval_nonneg_of_strictInterl_right
-        ((hf i).toStrictInterl_of_ne hi hh) href
+        ((hf i).toStrictInterl_of_ne hi hh) ((hf i₀).toStrictInterl_of_ne hne hh)
         ((hnn i).pos_leadingCoeff hi) ((hnn i₀).pos_leadingCoeff hne) hx
-  have hnn' (i : ι) : 0 ≤ q i * ((f i).eval x * (f i₀).eval x) :=
-    mul_nonneg (hq i) (hsign i)
-  have hle := single_le_sum (fun i _ => hnn' i) (mem_univ i₀)
-  have hpos : 0 < q i₀ * ((f i₀).eval x * (f i₀).eval x) :=
-    mul_pos hi₀ (mul_self_pos.mpr hvalue)
+  have hpos : 0 < ∑ i, q i * ((f i).eval x * (f i₀).eval x) :=
+    sum_pos' (fun i _ => mul_nonneg (hq i) (hsign i))
+      ⟨i₀, mem_univ _, mul_pos hi₀ (mul_self_pos.mpr hvalue)⟩
   intro hz
-  have heq : (∑ i, q i * ((f i).eval x * (f i₀).eval x)) =
-      (∑ i, C (q i) * f i).eval x * (f i₀).eval x := by
-    simp only [eval_finsetSum, eval_mul, eval_C, sum_mul, mul_assoc]
-  rw [heq, hz, zero_mul] at hle
-  linarith
+  simp only [eval_finsetSum, eval_mul, eval_C] at hz
+  simp only [← mul_assoc, ← sum_mul, hz, zero_mul] at hpos
+  exact hpos.false
 
 /-- Positive weight on `V¹` excludes common roots of successive scalar rows. -/
 theorem partialProductRow_no_common_root {r q : ℕ → ℝ}

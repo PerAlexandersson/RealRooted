@@ -126,33 +126,25 @@ private theorem succ_mul_coeff_succ_le_sum_mul_coeff (L : Multiset ℝ) (hL : �
       ∀ j : ℕ, ((j : ℝ) + 1) * ((L.map fun c => 1 + C c * X).prod).coeff (j + 1) ≤
         L.sum * ((L.map fun c => 1 + C c * X).prod).coeff j := by
   induction L using Multiset.induction_on with
-  | empty =>
-    refine ⟨fun j => ?_, by simp [coeff_one]⟩
-    simp only [Multiset.map_zero, Multiset.prod_zero, coeff_one]
-    split_ifs <;> norm_num
+  | empty => exact ⟨fun j => by simp [coeff_one, ite_nonneg], by simp [coeff_one]⟩
   | cons a L ih =>
     have ha : 0 ≤ a := hL a (Multiset.mem_cons_self a L)
     obtain ⟨hnn, hle⟩ := ih fun l hl => hL l (Multiset.mem_cons_of_mem hl)
     have hS : 0 ≤ L.sum := Multiset.sum_nonneg fun l hl => hL l (Multiset.mem_cons_of_mem hl)
     simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.sum_cons]
     generalize (L.map fun c => 1 + C c * X).prod = Q at hnn hle ⊢
-    refine ⟨?_, ?_⟩
-    · rintro (_ | j)
-      · simpa using hnn 0
-      · rw [coeff_one_add_C_mul_X_mul_succ]
-        exact add_nonneg (hnn _) (mul_nonneg ha (hnn _))
-    · rintro (_ | j)
-      · have := hle 0
-        simp only [Nat.cast_zero, zero_add, one_mul] at this ⊢
-        rw [coeff_one_add_C_mul_X_mul_succ]
-        simp only [add_mul, one_mul, coeff_add, mul_assoc, coeff_C_mul, coeff_X_mul_zero]
-        nlinarith [hnn 0]
-      · rw [coeff_one_add_C_mul_X_mul_succ a Q (j + 1), coeff_one_add_C_mul_X_mul_succ a Q j]
-        have h1 := hle (j + 1)
-        have h2 := mul_le_mul_of_nonneg_left (hle j) ha
-        push_cast at h1 ⊢
-        nlinarith [hnn j, mul_nonneg ha (hnn j), mul_nonneg ha hS, mul_nonneg ha (hnn (j + 1)),
-          mul_nonneg (mul_nonneg ha ha) (hnn j)]
+    refine ⟨fun j => ?_, fun j => ?_⟩ <;> rcases j with _ | j
+    · simpa using hnn 0
+    · rw [coeff_one_add_C_mul_X_mul_succ]
+      exact add_nonneg (hnn _) (mul_nonneg ha (hnn _))
+    · have := hle 0
+      simp [coeff_one_add_C_mul_X_mul_succ, mul_coeff_zero] at this ⊢
+      nlinarith [hnn 0]
+    · rw [coeff_one_add_C_mul_X_mul_succ a Q (j + 1), coeff_one_add_C_mul_X_mul_succ a Q j]
+      have h1 := hle (j + 1)
+      push_cast at h1 ⊢
+      nlinarith [mul_le_mul_of_nonneg_left (hle j) ha, hnn j, mul_nonneg ha (hnn j),
+        mul_nonneg ha hS, mul_nonneg ha (hnn (j + 1)), mul_nonneg (mul_nonneg ha ha) (hnn j)]
 
 end Coefficients
 

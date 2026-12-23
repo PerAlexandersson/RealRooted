@@ -57,24 +57,13 @@ theorem sum_fixedContentSmirnovWords_relabelWord {n m : ℕ}
       fixedContentSmirnovPolynomial (n := n) (μ.map e) := by
   classical
   unfold fixedContentSmirnovPolynomial
-  apply Finset.sum_bij (fun w _ => relabelWord e w)
+  refine Finset.sum_nbij' (relabelWord e) (relabelWord e.symm) ?_ ?_ ?_
+    (fun w _ => funext fun i => by simp [relabelWord]) fun _ _ => rfl
   · intro w hw
-    rw [mem_fixedContentSmirnovWords_iff] at hw ⊢
-    exact ⟨(isSmirnovWord_relabelWord_iff e w).2 hw.1, by
-      rw [wordContent_relabelWord, hw.2]⟩
-  · intro w₁ hw₁ w₂ hw₂ h
-    funext i
-    exact e.injective (congrFun h i)
+    simp_all [isSmirnovWord_relabelWord_iff]
   · intro w hw
-    refine ⟨relabelWord e.symm w, ?_, ?_⟩
-    · rw [mem_fixedContentSmirnovWords_iff] at hw ⊢
-      exact ⟨(isSmirnovWord_relabelWord_iff e.symm w).2 hw.1, by
-        rw [wordContent_relabelWord, hw.2, Multiset.map_map]
-        simp⟩
-    · funext i
-      exact e.apply_symm_apply (w i)
-  · intro w hw
-    rfl
+    simp_all [isSmirnovWord_relabelWord_iff, Multiset.map_map]
+  · simp
 
 /-- Within a represented parking content, the parking restriction removes no
 Smirnov words because the parking condition depends only on content. -/
