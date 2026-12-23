@@ -252,28 +252,19 @@ theorem alphabetProduct_coeff (n k : ℕ) : (alphabetProduct n k).coeff n = cycl
     (∑ i, (i.val + 1) * (f i).val) = n ∧ ∀ i, i.val + 1 < k → f i = 0
   let weight (f : Fin n → Fin (n + 1)) :=
     ∏ i, Ring.multichoose (necklacePolynomial (i.val + 1)) (f i).val
-  have he : cycleAlphabet n k = ∑ f ∈ univ.filter valid, weight f := by
-    exact (Finset.sum_subtype (p := valid) (univ.filter valid)
-      (fun _ => by simp only [mem_filter, mem_univ, true_and]) weight).symm
-  rw [he, sum_filter]
-  apply sum_congr rfl
-  intro f _
-  by_cases total : (∑ i, (i.val + 1) * (f i).val) = n
-  · by_cases cutoff : ∀ i : Fin n, i.val + 1 < k → f i = 0
-    · rw [ite_eq_left total, ite_eq_left (show valid f from ⟨total, cutoff⟩)]
-      apply prod_congr rfl
-      intro i _
-      by_cases hc : i.val + 1 < k
-      · simp [hc, cutoff i hc]
-      · rw [ite_eq_right hc]
-    · rw [ite_eq_left total, ite_eq_right (show ¬valid f from fun h => cutoff h.2)]
-      push Not at cutoff
-      obtain ⟨i, hi, ha⟩ := cutoff
-      apply Finset.prod_eq_zero (mem_univ i)
-      have hn : (f i).val ≠ 0 := fun hh => ha (Fin.ext hh)
-      obtain ⟨v, hv⟩ := Nat.exists_eq_succ_of_ne_zero hn
-      simp [hi, hv, Ring.multichoose_zero_succ]
-  · rw [ite_eq_right total, ite_eq_right (show ¬valid f from fun h => total h.1)]
+  rw [show cycleAlphabet n k = ∑ f ∈ univ.filter valid, weight f from
+    (Finset.sum_subtype (p := valid) _
+      (fun _ => by simp only [mem_filter, mem_univ, true_and]) weight).symm,
+    sum_filter]
+  refine sum_congr rfl fun f _ => ?_
+  by_cases hv : valid f
+  · rw [ite_eq_left hv.1, ite_eq_left hv]
+    exact prod_congr rfl fun i _ => by by_cases hc : i.val + 1 < k <;> simp [hc, hv.2 i]
+  · rw [ite_eq_right hv, ite_eq_right_iff]
+    intro total
+    obtain ⟨i, hi, ha⟩ : ∃ i : Fin n, i.val + 1 < k ∧ f i ≠ 0 := by simpa [valid, total] using hv
+    obtain ⟨v, hv⟩ := Nat.exists_eq_succ_of_ne_zero (fun hh => ha (Fin.ext hh))
+    exact prod_eq_zero (mem_univ i) (by simp [hi, hv, Ring.multichoose_zero_succ])
 
 end RealRooted.LongCycleDescents.Structural
 

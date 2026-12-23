@@ -223,33 +223,18 @@ theorem alternating_sign_linear_not_strictInterl :
       (diagonalOperator (fun k => (-1 : ℝ) ^ k) (X + C 2))
       (diagonalOperator (fun k => (-1 : ℝ) ^ k) (X + C 1)) := by
   have hdiag (c : ℝ) : diagonalOperator (fun k => (-1 : ℝ) ^ k) (X + C c) =
-      -X + C c := by
-    calc
-      _ = ((X + C c : ℝ[X]).comp (-X)) := by
-        simpa only [mul_one, diagonalOperator_one_sequence] using
-          diagonalOperator_alternating (fun _ => (1 : ℝ)) (X + C c)
-      _ = -X + C c := by
-        rw [Polynomial.add_comp, Polynomial.X_comp, Polynomial.C_comp]
+      C (-1) * (X - C c) := by
+    have := diagonalOperator_alternating (fun _ => (1 : ℝ)) (X + C c)
+    simp only [mul_one, diagonalOperator_one_sequence] at this
+    rw [this]
+    simp [Polynomial.add_comp]
+    ring
   rw [hdiag, hdiag]
   intro h
-  have hsum := h.roots_sum_le_of_sameDegree (by simp)
-  have hleft := h.1.2.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
-    (Polynomial.leadingCoeff_ne_zero.mpr h.1.1)
-  have hright := h.2.1.2.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
-    (Polynomial.leadingCoeff_ne_zero.mpr h.2.1.1)
-  have hleft_sum : (-X + C 2 : ℝ[X]).roots.sum = 2 := by
-    calc
-      _ = -(-X + C 2 : ℝ[X]).nextCoeff /
-          (-X + C 2 : ℝ[X]).leadingCoeff := hleft
-      _ = 2 := by norm_num [Polynomial.nextCoeff, Polynomial.leadingCoeff]
-  have hright_sum : (-X + C 1 : ℝ[X]).roots.sum = 1 := by
-    calc
-      _ = -(-X + C 1 : ℝ[X]).nextCoeff /
-          (-X + C 1 : ℝ[X]).leadingCoeff := hright
-      _ = 1 := by
-        norm_num [Polynomial.nextCoeff, Polynomial.leadingCoeff, coeff_add,
-          coeff_neg, coeff_X, coeff_C, coeff_one]
-  rw [hleft_sum, hright_sum] at hsum
+  have hsum := h.roots_sum_le_of_sameDegree
+    (by simp only [natDegree_C_mul (by norm_num : (-1 : ℝ) ≠ 0), natDegree_X_sub_C])
+  rw [roots_C_mul _ (by norm_num), roots_C_mul _ (by norm_num),
+    roots_X_sub_C, roots_X_sub_C] at hsum
   norm_num at hsum
 
 /-- A positive multiplier preserves successor-degree interlacing. This is the

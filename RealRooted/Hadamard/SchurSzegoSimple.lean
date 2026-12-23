@@ -1012,29 +1012,24 @@ private theorem apo_G_mul_eq_zero {n : ℕ} {W : ℝ[X]} (s : Finset ℝ) (G : �
     (hN : apo n (G * ∏ a ∈ s, (X - C a)) W = 0)
     (hE : ∀ i ∈ s, apo n (G * ∏ j ∈ s.erase i, (X - C j)) W = 0)
     (U : ℝ[X]) (hU : U.natDegree ≤ s.card) : apo n (G * U) W = 0 := by
-  set N := ∏ a ∈ s, (X - C a) with hNdef
-  have hNm : N.Monic := monic_prod_of_monic _ _ fun i _ => monic_X_sub_C i
-  have hNd : N.natDegree = s.card := by
-    rw [hNdef, natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C i]; simp
-  have hq : (U /ₘ N).natDegree = 0 := by rw [natDegree_divByMonic _ hNm]; lia
+  set N := ∏ a ∈ s, (X - C a)
+  have hNm : N.Monic := Lagrange.nodal_monic (v := id)
+  have hNd : N.natDegree = s.card := Lagrange.natDegree_nodal (v := id)
+  have hq : (U /ₘ N).natDegree = 0 := by
+    rw [natDegree_divByMonic _ hNm]
+    lia
   have hU0deg : (U %ₘ N).degree < s.card := by
-    have := degree_modByMonic_lt U hNm
-    rwa [degree_eq_natDegree hNm.ne_zero, hNd] at this
-  have hinterp := Lagrange.eq_interpolate (s := s) (v := id) (Set.injOn_id _) hU0deg
-  rw [← modByMonic_add_div U N, eq_C_of_natDegree_eq_zero hq, hinterp,
-    Lagrange.interpolate_apply, mul_add, apo_add_left, mul_sum, apo_sum_left]
-  rw [show G * (N * C ((U /ₘ N).coeff 0)) = C ((U /ₘ N).coeff 0) * (G * N) by ring,
-    apo_C_mul_left, hN, mul_zero, add_zero]
+    simpa [degree_eq_natDegree hNm.ne_zero, hNd] using degree_modByMonic_lt U hNm
+  rw [← modByMonic_add_div U N, eq_C_of_natDegree_eq_zero hq,
+    Lagrange.eq_interpolate (v := id) (Set.injOn_id _) hU0deg, Lagrange.interpolate_apply, mul_add,
+    apo_add_left, mul_sum, apo_sum_left, mul_comm N, mul_left_comm G, apo_C_mul_left, hN, mul_zero,
+    add_zero]
   refine sum_eq_zero fun i hi => ?_
   have hb : Lagrange.basis s id i =
       C (∏ j ∈ s.erase i, (i - j)⁻¹) * ∏ j ∈ s.erase i, (X - C j) := by
     rw [Lagrange.basis, map_prod, ← prod_mul_distrib]
     rfl
-  rw [hb, show G * (C (eval (id i) (U %ₘ N)) * (C (∏ j ∈ s.erase i, (i - j)⁻¹) *
-      ∏ j ∈ s.erase i, (X - C j))) =
-      C (eval (id i) (U %ₘ N) * ∏ j ∈ s.erase i, (i - j)⁻¹) *
-      (G * ∏ j ∈ s.erase i, (X - C j)) by rw [C_mul]; ring,
-    apo_C_mul_left, hE i hi, mul_zero]
+  simp only [hb, mul_left_comm G, apo_C_mul_left, hE i hi, mul_zero]
 
 /-- The basic case: a nonzero root of multiplicity exactly two is forced, with total input
 multiplicity at least `n + 2`. -/

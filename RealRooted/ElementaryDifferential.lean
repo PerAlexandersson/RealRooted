@@ -123,23 +123,8 @@ private theorem applyMonomialDifferentialAlong_indicator
   | cons x l ih =>
       change RealRooted.applyMonomialDifferentialAlong l
           (Finsupp.indicator s (fun _ _ => 1))
-          (RealRooted.iteratedPDerivAt x
-            ((Finsupp.indicator s (fun _ _ => 1)) x) P) = _
-      by_cases hxs : x ∈ s
-      · have hfilter :
-            (x :: l).filter (fun y => decide (y ∈ s)) =
-              x :: l.filter (fun y => decide (y ∈ s)) := by simp [hxs]
-        rw [hfilter]
-        simp only [Finsupp.indicator_of_mem hxs, RealRooted.iteratedPDerivAt]
-        change _ = listPDeriv (l.filter (· ∈ s)) (MvPolynomial.pderiv x P)
-        exact ih (MvPolynomial.pderiv x P)
-      · have hfilter :
-            (x :: l).filter (fun y => decide (y ∈ s)) =
-              l.filter (fun y => decide (y ∈ s)) := by simp [hxs]
-        rw [hfilter]
-        simp only [Finsupp.indicator_of_notMem hxs,
-          RealRooted.iteratedPDerivAt]
-        exact ih P
+          (RealRooted.iteratedPDerivAt x ((Finsupp.indicator s (fun _ _ => 1)) x) P) = _
+      by_cases hxs : x ∈ s <;> simp [hxs, RealRooted.iteratedPDerivAt, ih, listPDeriv]
 
 private theorem applyMonomialDifferential_indicator_esymm
     {R sigma : Type*} [CommSemiring R] [Fintype sigma] [DecidableEq sigma]

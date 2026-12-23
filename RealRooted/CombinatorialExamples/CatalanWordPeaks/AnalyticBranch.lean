@@ -291,29 +291,23 @@ private theorem analyticGenerating_expands {d : ℝ} (hd : 0 < d) (hD : d < 1) :
     Expands (PowerSeries.map Complex.ofRealHom (GeneratingFunction.scaled (scale d)))
       (analyticGenerating d) := by
   obtain ⟨p, hp⟩ := analyticGenerating_analyticAt hd hD (zero_mem_slitDomain d)
-  let q : PowerSeries ℂ := PowerSeries.mk p.coeff
-  have hq : Expands q (analyticGenerating d) := by
+  have hq : Expands (PowerSeries.mk p.coeff) (analyticGenerating d) := by
     rw [expands_iff]
-    have h := hasFPowerSeriesAt_iff.mp hp
-    simpa [q, PowerSeries.coeff_mk, smul_eq_mul] using h
-  have hX := expands_X
-  have hC := expands_const (scale d : ℂ)
-  have hRHS := (expands_one.add ((hX.mul hX).mul hq)).add
-    ((hX.mul (hC.sub hX)).mul (hq.mul hq))
-  have hEQ : q = 1 + PowerSeries.X ^ 2 * q +
-      PowerSeries.X * (PowerSeries.C (scale d : ℂ) - PowerSeries.X) * q ^ 2 := by
+    simpa [PowerSeries.coeff_mk, smul_eq_mul] using hasFPowerSeriesAt_iff.mp hp
+  have hRHS := (expands_one.add ((expands_X.mul expands_X).mul hq)).add
+    ((expands_X.mul ((expands_const (scale d : ℂ)).sub expands_X)).mul (hq.mul hq))
+  have hEQ : PowerSeries.mk p.coeff = 1 + PowerSeries.X ^ 2 * PowerSeries.mk p.coeff +
+      PowerSeries.X * (PowerSeries.C (scale d : ℂ) - PowerSeries.X) *
+        PowerSeries.mk p.coeff ^ 2 := by
     apply hq.unique
     change HasFPowerSeriesAt _ _ _ at hRHS ⊢
     simp only [pow_two]
     refine hRHS.congr (Filter.Eventually.of_forall fun x => ?_)
     simpa [pow_two] using (analyticGenerating_quadratic hd hD x).symm
-  have hFormal := congrArg (PowerSeries.map Complex.ofRealHom)
+  have hf := congrArg (PowerSeries.map Complex.ofRealHom)
     (GeneratingFunction.scaled_eq (scale d) (scale_pos hd).ne')
-  let f := PowerSeries.map Complex.ofRealHom (GeneratingFunction.scaled (scale d))
-  have hf : f = 1 + PowerSeries.X ^ 2 * f +
-      PowerSeries.X * (PowerSeries.C (scale d : ℂ) - PowerSeries.X) * f ^ 2 := by
-    simpa [f] using hFormal
-  change Expands f (analyticGenerating d)
+  simp only [map_add, map_mul, map_pow, map_one, map_sub, PowerSeries.map_X, PowerSeries.map_C,
+    Complex.ofRealHom_eq_coe] at hf
   rwa [← formal_quadratic_unique (scale d : ℂ) hEQ hf]
 
 /-- The analytic branch has the Taylor coefficients of the Catalan-word series. -/

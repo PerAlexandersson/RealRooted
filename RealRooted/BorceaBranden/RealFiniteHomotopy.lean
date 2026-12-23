@@ -163,21 +163,13 @@ theorem allCombo_shiftedBox_outputs_of_preserves
   have hin := allCombo_of_stable_parts
     (complexifyMv_shiftedBox_parts κ W)
     (mvUpperHalfPlaneStable_shiftedBoxPolynomial κ W hW) c d
-  let p : MvPolynomial.degreeOfLE σ ℝ κ :=
-    c • shiftedBoxRealPart κ W + d • shiftedBoxImagPart κ W
-  have hp : p.1 =
-      MvPolynomial.C c * (shiftedBoxRealPart κ W).1 +
-        MvPolynomial.C d * (shiftedBoxImagPart κ W).1 := by
-    simp [p, MvPolynomial.smul_eq_C_mul]
-  rw [← hp] at hin
+  simp only [← MvPolynomial.smul_eq_C_mul, ← Submodule.coe_smul, ← Submodule.coe_add] at hin
   rcases hin with hzero | hstable
   · left
-    simpa [shiftedBoxOutputReal, shiftedBoxOutputImag,
-      MvPolynomial.smul_eq_C_mul, p, map_add, map_smul] using
-        congrArg T (Subtype.ext hzero : p = 0)
-  · have hout := hT p hstable
-    simpa [shiftedBoxOutputReal, shiftedBoxOutputImag, p, map_add,
-      map_smul, MvPolynomial.smul_eq_C_mul] using hout
+    simpa [shiftedBoxOutputReal, shiftedBoxOutputImag, MvPolynomial.smul_eq_C_mul] using
+      congrArg T (Subtype.ext hzero : _ = (0 : MvPolynomial.degreeOfLE σ ℝ κ))
+  · simpa [shiftedBoxOutputReal, shiftedBoxOutputImag, MvPolynomial.smul_eq_C_mul] using
+      hT _ hstable
 
 /-- The base point of the upper half-plane with every coordinate equal to `i`. -/
 def upperBasePoint (σ : Type*) : σ → ℂ := fun _ => Complex.I

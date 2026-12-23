@@ -284,7 +284,7 @@ private lemma interlaces_filter_le_length_bounds :
 If sorted lists `ss` and `rs` alternate in the same-degree pattern, then at any
 threshold `rs` has at most as many entries at or below it as `ss`, and `ss` has
 at most one more than `rs`. -/
-private lemma alternates_filter_le_length_bounds :
+private theorem alternates_filter_le_length_bounds :
     ∀ (ss rs : List ℝ) (x : ℝ),
       ss.Pairwise (· ≤ ·) → rs.Pairwise (· ≤ ·) →
       ss.length = rs.length → ListAlternates ss rs →
@@ -293,30 +293,19 @@ private lemma alternates_filter_le_length_bounds :
       (ss.filter (fun y => decide (y ≤ x))).length
           ≤ (rs.filter (fun y => decide (y ≤ x))).length + 1
   | [], [], _, _, _, _, _ => by simp
-  | [], _ :: _, _, _, _, hlen, _ => by simp at hlen
-  | _ :: _, [], _, _, _, hlen, _ => by simp at hlen
+  | [], _ :: _, _, _, _, hlen, _ | _ :: _, [], _, _, _, hlen, _ => by simp at hlen
   | s :: sst, r :: rs, x, hss, hrs, hlen, halt => by
       obtain ⟨hsr, htail⟩ := halt
-      have hlen' : sst.length + 1 = (r :: rs).length := by
-        simp only [List.length_cons] at hlen ⊢
-        lia
       obtain ⟨IH1, IH2⟩ :=
-        interlaces_filter_le_length_bounds sst (r :: rs) x hlen' htail
+        interlaces_filter_le_length_bounds sst (r :: rs) x (by simpa using hlen) htail
       by_cases hs : s ≤ x
       · simpa [hs] using And.intro IH2 (Nat.succ_le_succ IH1)
-      · have hsst0 : sst.filter (fun y => decide (y ≤ x)) = [] := by
-          rw [List.filter_eq_nil_iff]
-          intro a ha
-          simp only [decide_eq_true_eq]
-          exact not_le.mpr <| lt_of_lt_of_le (lt_of_not_ge hs)
-            ((List.pairwise_cons.mp hss).1 a ha)
-        have hrs0 : (r :: rs).filter (fun y => decide (y ≤ x)) = [] := by
-          rw [List.filter_eq_nil_iff]
-          intro a ha
-          simp only [decide_eq_true_eq]
-          exact not_le.mpr <| all_gt_of_sorted_head hrs
-            (lt_of_lt_of_le (lt_of_not_ge hs) hsr) a ha
-        simp [hs, hsst0, hrs0]
+      · have hrs0 : (r :: rs).filter (fun y => decide (y ≤ x)) = [] :=
+          List.filter_eq_nil_iff.mpr fun a ha ↦ by
+            simpa using all_gt_of_sorted_head hrs (lt_of_lt_of_le (lt_of_not_ge hs) hsr) a ha
+        rw [hrs0] at IH1 ⊢
+        simp only [List.filter_cons, decide_eq_true_eq, hs, ite_false, List.length_nil] at IH1 ⊢
+        exact ⟨Nat.zero_le _, by lia⟩
 
 /-- `StrictInterl`-to-root-count bridge in upper-threshold form.
 

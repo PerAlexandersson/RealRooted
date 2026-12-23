@@ -617,23 +617,16 @@ private theorem allowed_iff_single_cycleType {n k : ℕ} (hk : 2 ≤ k) (kn : k 
     HasLongCycles k σ ↔ σ.cycleType = {n} := by
   constructor
   · intro allowed
-    have sum : σ.cycleType.toList.sum = n := by
+    have sum : σ.cycleType.sum = n := by
       simp [Equiv.Perm.sum_cycleType, support_univ_of_allowed allowed hk]
-    have lower : ∀ j ∈ σ.cycleType.toList, k ≤ j :=
-      fun j hj ↦ le_of_mem_cycleType allowed (by simpa using hj)
-    have single : σ.cycleType.toList = [n] := by
-      generalize σ.cycleType.toList = l at sum lower ⊢
-      cases l with
-      | nil => simp only [List.sum_nil] at sum; lia
-      | cons a rest =>
-        cases rest with
-        | nil => simpa using sum
-        | cons b rest =>
-          have ha := lower a (by simp)
-          have hb := lower b (by simp)
-          simp only [List.sum_cons] at sum
-          lia
-    simpa using congrArg (fun words : List ℕ ↦ (words : Multiset ℕ)) single
+    have hle := Multiset.card_nsmul_le_sum fun j hj ↦ le_of_mem_cycleType allowed hj
+    rw [sum, smul_eq_mul] at hle
+    have h0 : 0 < Multiset.card σ.cycleType := Nat.pos_of_ne_zero fun h ↦ by
+      simp [Multiset.card_eq_zero.mp h] at sum
+      lia
+    have h1 : Multiset.card σ.cycleType = 1 := by nlinarith
+    obtain ⟨a, ha⟩ := Multiset.card_eq_one.mp h1
+    simp_all
   · intro single
     apply allowed_of_cycleType_lower
     · apply Finset.eq_univ_of_card

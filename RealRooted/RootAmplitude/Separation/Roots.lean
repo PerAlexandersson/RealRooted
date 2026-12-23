@@ -46,31 +46,20 @@ theorem amplitude_rootSeq_eq_prod_roots {p : ℝ[X]} (hnd : p.roots.Nodup)
           |1 - (-SortedRoots.rootSeq p k) / r| := by
   classical
   unfold amplitude
-  refine Finset.prod_bij (fun j _ => -SortedRoots.rootSeq p j) ?_ ?_ ?_ ?_
-  · intro j hj
-    rw [Finset.mem_erase, Finset.mem_range] at hj
-    refine Finset.mem_erase.mpr ⟨?_, ?_⟩
-    · exact fun heq => hj.1 (SortedRoots.rootSeq_injOn p hnd hj.2 hk (neg_inj.mp heq))
-    · exact Multiset.mem_toFinset.mpr (SortedRoots.rootSeq_mem p hj.2)
-  · intro a ha b hb hab
-    rw [Finset.mem_erase, Finset.mem_range] at ha hb
-    exact SortedRoots.rootSeq_injOn p hnd ha.2 hb.2 (neg_inj.mp hab)
-  · intro r hr
-    rw [Finset.mem_erase, Multiset.mem_toFinset] at hr
-    have hmem : -r ∈ SortedRoots.rootMags p :=
-      (SortedRoots.mem_rootMags p).mpr (by simpa using hr.2)
-    obtain ⟨j, hj, hvalue⟩ := List.getElem_of_mem hmem
-    refine ⟨j, ?_, ?_⟩
-    · refine Finset.mem_erase.mpr ⟨?_, Finset.mem_range.mpr hj⟩
-      intro hjk
-      subst hjk
-      exact hr.1 (by rw [SortedRoots.rootSeq_eq_getElem p hj, hvalue]; ring)
-    · rw [SortedRoots.rootSeq_eq_getElem p hj, hvalue]
-      ring
-  · intro j hj
-    rw [Finset.mem_erase, Finset.mem_range] at hj
-    congr 1
-    rw [neg_div_neg_eq]
+  refine Finset.prod_bij (fun j _ => -SortedRoots.rootSeq p j) (fun j hj => ?_)
+    (fun a ha b hb hab => ?_) (fun r hr => ?_) fun j _ => by rw [neg_div_neg_eq]
+  · rw [Finset.mem_erase, Finset.mem_range] at hj
+    exact Finset.mem_erase.mpr ⟨fun h => hj.1 (SortedRoots.rootSeq_injOn p hnd hj.2 hk
+      (neg_inj.mp h)), Multiset.mem_toFinset.mpr (SortedRoots.rootSeq_mem p hj.2)⟩
+  · exact SortedRoots.rootSeq_injOn p hnd (Finset.mem_range.mp (Finset.mem_of_mem_erase ha))
+      (Finset.mem_range.mp (Finset.mem_of_mem_erase hb)) (neg_inj.mp hab)
+  · rw [Finset.mem_erase, Multiset.mem_toFinset] at hr
+    obtain ⟨j, hj, hvalue⟩ := List.getElem_of_mem
+      ((SortedRoots.mem_rootMags p).mpr (by simpa using hr.2) : -r ∈ SortedRoots.rootMags p)
+    have hrj : -SortedRoots.rootSeq p j = r := by
+      rw [SortedRoots.rootSeq_eq_getElem p hj, hvalue, neg_neg]
+    exact ⟨j, Finset.mem_erase.mpr ⟨fun hjk => hr.1 (hjk ▸ hrj.symm), Finset.mem_range.mpr hj⟩,
+      hrj⟩
 
 end
 
