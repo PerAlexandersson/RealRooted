@@ -216,25 +216,15 @@ lemma sum_edge_in_card (T : Finset V) :
     (f := fun d : G.Dart => d.fst)
     (s := univ.filter (fun d : G.Dart => d.fst ∈ T)) (t := T)
     (fun d hd => (mem_filter.1 hd).2)
-  calc ∑ e : G.edgeSet, (univ.filter (fun d : G.Dart => d.edge = e ∧ d.fst ∈ T)).card
-      = ∑ e : G.edgeSet, ((univ.filter (fun d : G.Dart => d.fst ∈ T)).filter
-          (fun d => (⟨d.edge, d.edge_mem⟩ : G.edgeSet) = e)).card := by
-        apply sum_congr rfl
-        intro e _
-        congr 1
-        ext d
-        simp [Subtype.ext_iff, and_comm]
-    _ = ∑ v ∈ T, ((univ.filter (fun d : G.Dart => d.fst ∈ T)).filter
-          (fun d => d.fst = v)).card := h1.symm.trans h2
-    _ = ∑ v ∈ T, G.degree v := by
-        apply sum_congr rfl
-        intro v hv
-        rw [← G.dart_fst_fiber_card_eq_degree v]
-        congr 1
-        ext d
-        simp only [mem_filter, mem_univ, true_and, and_iff_right_iff_imp]
-        rintro rfl
-        exact hv
+  refine (sum_congr rfl fun e _ => ?_).trans
+    ((h1.symm.trans h2).trans (sum_congr rfl fun v hv => ?_))
+  · congr 1
+    ext d
+    simp [Subtype.ext_iff, and_comm]
+  · rw [← G.dart_fst_fiber_card_eq_degree v]
+    congr 1
+    ext d
+    simp +contextual [hv]
 
 lemma card_sinks_superset (T : Finset V) :
     ((univ.filter (fun O : Orientation G => T ⊆ O.sinks)).card : ℝ) =

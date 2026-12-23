@@ -154,16 +154,9 @@ private theorem sum_diagonal_applyNegDifferential_polarization_eq_triangle
                 (p.map Complex.ofRealHom).coeff (d - i) *
                 (q.map Complex.ofRealHom).coeff (d - j)) *
             Polynomial.X ^ (d - i - j) := by
-  trans ∑ i ∈ Finset.range (d + 1), ∑ j ∈ Finset.range (d + 1),
-    if i + j ≤ d then
-      Polynomial.C ((-1 : ℂ) ^ d * (finiteFreeAdditiveConvolutionGamma d i j : ℂ) *
-        (p.map Complex.ofRealHom).coeff (d - i) *
-        (q.map Complex.ofRealHom).coeff (d - j)) * Polynomial.X ^ (d - i - j)
-    else 0
-  · exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj =>
-      diagonal_applyNegDifferential_polarization_term d p q i j
-        (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
-  · exact sum_square_eq_triangle d _
+  rw [← sum_square_eq_triangle]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj =>
+    diagonal_applyNegDifferential_polarization_term d p q i j (Finset.mem_range_succ_iff.mp hj)
 
 /- One triangular row is the corresponding mapped convolution coefficient. -/
 private theorem sum_finiteFreeAdditiveGamma_row

@@ -54,20 +54,13 @@ private theorem sum_bernstein_eval_mul_choose (k r : ℕ) (hr : r ≤ k) (t : �
     · rfl
     · rw [Nat.choose_eq_zero_of_lt (by lia)]
       simp
-  have hexp := Polynomial.eq_sum_bernsteinPolynomial_of_natDegree_le
-    (X ^ r : ℝ[X]) k (by simpa only [natDegree_X_pow] using hr)
-  have h := congrArg (fun p : ℝ[X] => p.eval t) hexp
-  simp only [hcoeff] at h
-  simp only [eval_pow, eval_X, eval_finsetSum, eval_mul, eval_C] at h
+  have h := congrArg (fun p : ℝ[X] => p.eval t)
+    (Polynomial.eq_sum_bernsteinPolynomial_of_natDegree_le (X ^ r : ℝ[X]) k
+      (by simpa only [natDegree_X_pow] using hr))
+  simp only [hcoeff, eval_pow, eval_X, eval_finsetSum, eval_mul, eval_C] at h
   have hkr : (k.choose r : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hr).ne'
-  calc
-    _ = (k.choose r : ℝ) * ∑ i ∈ range (k + 1),
-        ((i.choose r : ℝ) / (k.choose r : ℝ)) * (bernsteinPolynomial ℝ k i).eval t := by
-      rw [mul_sum]
-      apply sum_congr rfl
-      intro i _
-      field_simp
-    _ = _ := by rw [← h]
+  rw [h, mul_sum]
+  exact sum_congr rfl fun i _ => by field_simp
 
 /-- At unit immigration, the canonical catalytic endpoint is active plus remainder. -/
 theorem bellImmigration_one_eq_active_remainder {j : ℕ} (hj : 2 ≤ j) (k : ℕ) :

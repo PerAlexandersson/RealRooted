@@ -391,24 +391,18 @@ theorem subseqCount_succ_eq_sum_letterTail (w : List α) (k : ℕ) :
   simp_rw [subseqCount_eq_card_subseqFinset]
   let part : α → Finset (List α) :=
     fun a ↦ ((w.letterTail a).subseqFinset k).map ⟨cons a, cons_injective⟩
-  have hdisj : (w.alphabetFinset : Set α).PairwiseDisjoint part := by
-    intro a _ b _ hab
-    refine Finset.disjoint_left.mpr fun s hsa hsb ↦ ?_
-    obtain ⟨ta, _, rfl⟩ := Finset.mem_map.mp hsa
-    obtain ⟨tb, _, heq⟩ := Finset.mem_map.mp hsb
-    exact hab (cons.inj heq).1.symm
+  have hdisj : (w.alphabetFinset : Set α).PairwiseDisjoint part := fun a _ b _ hab ↦
+    Finset.disjoint_left.mpr fun s hsa hsb ↦ by
+      obtain ⟨ta, _, rfl⟩ := Finset.mem_map.mp hsa
+      obtain ⟨tb, _, heq⟩ := Finset.mem_map.mp hsb
+      exact hab (cons.inj heq).1.symm
   have hunion : w.subseqFinset (k + 1) = w.alphabetFinset.biUnion part := by
     ext s
     simp only [mem_subseqFinset, Finset.mem_biUnion, mem_alphabetFinset, part, Finset.mem_map,
       Function.Embedding.coeFn_mk]
     rcases s with _ | ⟨a, t⟩
     · simp
-    · simp only [length_cons, Nat.add_right_cancel_iff,
-        cons_sublist_iff_mem_and_sublist_letterTail]
-      refine ⟨fun ⟨⟨ha, ht⟩, hlen⟩ ↦ ⟨a, ha, t, ⟨ht, hlen⟩, rfl⟩,
-        fun ⟨b, hb, u, ⟨hu, hlen⟩, heq⟩ ↦ ?_⟩
-      obtain ⟨rfl, rfl⟩ := cons.inj heq
-      exact ⟨⟨hb, hu⟩, hlen⟩
+    · simp [cons_sublist_iff_mem_and_sublist_letterTail, and_assoc]
   rw [hunion, Finset.card_biUnion hdisj]
   exact Finset.sum_congr rfl fun a _ ↦ Finset.card_map _
 

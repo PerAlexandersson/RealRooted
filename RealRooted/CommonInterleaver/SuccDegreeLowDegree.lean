@@ -539,22 +539,14 @@ theorem succDegreeSlotData_of_posCombo_natDegree_le_one
           (rootSlotInterval (rootSeqDesc f) ⟨j, hjf⟩ ∩
             rootSlotInterval (rootSeqDesc g) ⟨j, hjg⟩).Nonempty := by
   have hf_split : f.Splits := hfg.left_splits_of_succDegree hf_pos hg_pos hdeg
-  have hg_split : g.Splits :=
-    (hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hdeg).2
-  refine ⟨⟨hf_pos.ne_zero, hf_split⟩, ?_⟩
-  obtain ⟨hc1, hc2⟩ :=
-    succDegreeRootCrossing_of_posCombo_natDegree_le_one
-      hf_pos hg_pos hfg hdeg hf_split hfdeg
-  have hlenf : (rootSeqDesc f).length = f.natDegree := rootSeqDesc_length hf_split
-  have hleng : (rootSeqDesc g).length = g.natDegree := rootSeqDesc_length hg_split
-  intro j _ hjf hjg
-  exact
-    rootSlotInterval_inter_nonempty_of_crossing (rootSeqDesc f) (rootSeqDesc g)
-      rootSeqDesc_pairwise rootSeqDesc_pairwise
-      (by rw [hleng, hlenf, hdeg])
-      (fun k hk1 hk2 => hc1 k hk1 (by rw [hlenf] at hk2; exact hk2))
-      (fun k hk1 hk2 => hc2 k hk1 (by rw [hlenf] at hk2; exact hk2))
-      j hjf hjg
+  have hlenf := rootSeqDesc_length hf_split
+  have hleng := rootSeqDesc_length (hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hdeg).2
+  obtain ⟨hc1, hc2⟩ := succDegreeRootCrossing_of_posCombo_natDegree_le_one
+    hf_pos hg_pos hfg hdeg hf_split hfdeg
+  refine ⟨⟨hf_pos.ne_zero, hf_split⟩, fun j _ hjf hjg => ?_⟩
+  exact rootSlotInterval_inter_nonempty_of_crossing _ _ rootSeqDesc_pairwise rootSeqDesc_pairwise
+    (by rw [hleng, hlenf, hdeg]) (fun k hk1 hk2 => hc1 k hk1 (hlenf ▸ hk2))
+    (fun k hk1 hk2 => hc2 k hk1 (hlenf ▸ hk2)) j hjf hjg
 
 /-- Low-degree case of the succ-degree common-interleaver theorem in the
 positive-combination setting; no nonnegativity or no-common-root hypothesis is

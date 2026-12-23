@@ -34,58 +34,32 @@ lemma sum_fin_shifted_window {R : Type*} [Semiring R]
         if s ≤ (j : ℕ) then u ((j : ℕ) - s) * f (j : ℕ) else 0) =
       ∑ k ∈ Finset.range (d + 1), u k * f (s + k) := by
   rw [Fin.sum_univ_eq_sum_range
-    (fun j => if s ≤ j then u (j - s) * f j else 0) (N + 1)]
-  have hcut : s + (d + 1) ≤ N + 1 := by lia
-  have hN : N + 1 = s + (d + 1) + (N + 1 - (s + (d + 1))) := by lia
-  conv_lhs => rw [hN, Finset.sum_range_add]
-  have hbefore :
-      (∑ x ∈ Finset.range s, if s ≤ x then u (x - s) * f x else 0) = 0 := by
-    apply Finset.sum_eq_zero
-    intro x hx
-    rw [ite_eq_right]
-    exact Nat.not_le_of_lt (Finset.mem_range.mp hx)
-  have hfirst :
-      (∑ x ∈ Finset.range (s + (d + 1)),
-        if s ≤ x then u (x - s) * f x else 0) =
-        ∑ k ∈ Finset.range (d + 1), u k * f (s + k) := by
-    rw [Finset.sum_range_add, hbefore, zero_add]
-    simp
-  have htail :
-      (∑ k ∈ Finset.range (N + 1 - (s + (d + 1))),
-        if s ≤ s + (d + 1) + k then
-          u (s + (d + 1) + k - s) * f (s + (d + 1) + k) else 0) = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hk' : d < s + (d + 1) + k - s := by lia
-    simp [hu _ hk']
-  rw [hfirst, htail, add_zero]
+    (fun j => if s ≤ j then u (j - s) * f j else 0) (N + 1),
+    ← Finset.sum_subset (s₁ := (Finset.range (d + 1)).map (addLeftEmbedding s))
+      (fun x hx => by
+        simp only [Finset.mem_map, Finset.mem_range, addLeftEmbedding_apply] at hx ⊢
+        lia)
+      (fun x _ hx => by
+        simp only [Finset.mem_map, Finset.mem_range, addLeftEmbedding_apply] at hx
+        split_ifs with h
+        · rw [hu _ (by contrapose! hx; exact ⟨x - s, by lia, by lia⟩), zero_mul]
+        · rfl),
+    Finset.sum_map]
+  exact Finset.sum_congr rfl fun k _ => by simp
 
 lemma sum_coeff_mul_im_pow_add_eq_zero {p : ℝ[X]} {z : ℂ}
     (hz : z ∈ (p.map (algebraMap ℝ ℂ)).roots) (s : ℕ) :
     ∑ k ∈ Finset.range (p.natDegree + 1),
       p.coeff k * (z ^ (s + k)).im = 0 := by
-  have hroot :
-      ∑ k ∈ Finset.range (p.natDegree + 1),
-        (p.coeff k : ℂ) * z ^ k = 0 := by
-    have hzroot : (p.map (algebraMap ℝ ℂ)).IsRoot z :=
-      isRoot_of_mem_roots hz
-    rw [Polynomial.IsRoot.def, Polynomial.eval_eq_sum_range] at hzroot
-    simpa [Polynomial.natDegree_map_eq_of_injective
-      (algebraMap ℝ ℂ).injective, mul_comm] using hzroot
-  have hshift :
-      ∑ k ∈ Finset.range (p.natDegree + 1),
-          (p.coeff k : ℂ) * z ^ (s + k) = 0 := by
-    calc
-      _ = z ^ s * ∑ k ∈ Finset.range (p.natDegree + 1),
-          (p.coeff k : ℂ) * z ^ k := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro k hk
-        rw [pow_add]
-        ring
-      _ = 0 := by rw [hroot, mul_zero]
-  have him := congrArg Complex.im hshift
-  simpa using him
+  have h : Polynomial.aeval z p = 0 := by
+    rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map]
+    exact (Polynomial.mem_roots'.1 hz).2
+  have := congrArg (fun w => (z ^ s * w).im) h
+  rw [Polynomial.aeval_eq_sum_range] at this
+  simp only [Finset.mul_sum, Complex.im_sum, mul_zero, Complex.zero_im] at this
+  refine Eq.trans (Finset.sum_congr rfl fun k _ => ?_) this
+  simp [pow_add]
+  ring
 
 /-- Every complex root supplies a kernel vector for every repeated Karlin
 coefficient-window matrix. -/

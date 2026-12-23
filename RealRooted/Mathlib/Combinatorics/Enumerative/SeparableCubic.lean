@@ -132,24 +132,16 @@ private theorem sumSeries_eq :
   rw [map_add, PowerSeries.coeff_X, PowerSeries.coeff_C_mul, skewSeries, sepSeries,
     coeff_mul_series]
   · rcases Nat.lt_or_ge n 2 with hn | hn
-    · interval_cases n
-      · simp only [sumSeries, PowerSeries.coeff_mk, shiftedSumIndecomposableEnumerator,
-          ↓reduceIte, zero_ne_one, Finset.Ico_eq_empty_of_le (Nat.zero_le 1),
-          Finset.sum_empty, add_zero, mul_zero]
-      · simp only [sumSeries, PowerSeries.coeff_mk, shiftedSumIndecomposableEnumerator,
-          one_ne_zero, ↓reduceIte, separableSumIndecomposableEnumerator_one,
-          Finset.Ico_self, Finset.sum_empty, add_zero, mul_zero]
+    · interval_cases n <;> simp [sumSeries, shiftedSumIndecomposableEnumerator,
+        separableSumIndecomposableEnumerator_one]
     · have h0 : n ≠ 0 := by lia
       have h1 : n ≠ 1 := by lia
       simp only [sumSeries, PowerSeries.coeff_mk, shiftedSumIndecomposableEnumerator, h0, h1,
         ↓reduceIte, zero_add, separableSumIndecomposableEnumerator_recurrence R hn]
-      congr 1
-      refine Finset.sum_congr rfl fun k hk => ?_
+      refine congrArg _ (Finset.sum_congr rfl fun k hk => ?_)
       have := Finset.mem_Ico.mp hk
-      have hk0 : k ≠ 0 := by lia
-      have hk1 : n - k ≠ 0 := by lia
-      simp only [shiftedSkewIndecomposableEnumerator, shiftedSeparableEnumerator, hk0, hk1,
-        ↓reduceIte]
+      simp only [shiftedSkewIndecomposableEnumerator, shiftedSeparableEnumerator,
+        show k ≠ 0 by lia, show n - k ≠ 0 by lia, ↓reduceIte]
   · simp only [shiftedSkewIndecomposableEnumerator, ↓reduceIte]
   · simp only [shiftedSeparableEnumerator, ↓reduceIte]
 

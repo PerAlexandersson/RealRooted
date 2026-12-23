@@ -868,34 +868,22 @@ private lemma cdfP_xs {p : ℝ[X]} {μ σ : ℝ} (hσ : 0 < σ) (q : ℤ) :
     rw [this]; exact Int.cast_le
   simp only [this]
 
-private lemma sum_Icc_bP (p : ℝ[X]) (a b : ℤ) :
+private theorem sum_Icc_bP (p : ℝ[X]) (a b : ℤ) :
     ∑ j ∈ Finset.Icc a b, bP p j = ∑ k ∈ Finset.range (p.natDegree + 1),
       if a ≤ (k : ℤ) ∧ (k : ℤ) ≤ b then p.coeff k / p.eval 1 else 0 := by
   rw [← Finset.sum_filter]
   symm
-  refine Finset.sum_bij_ne_zero (fun (k : ℕ) _ _ => (k : ℤ)) ?_ ?_ ?_ ?_
-  · intro k hk _
-    simp only [Finset.mem_filter] at hk
-    simpa [Finset.mem_Icc] using hk.2
-  · intro k₁ _ _ k₂ _ _ h
-    exact_mod_cast h
+  refine Finset.sum_bij_ne_zero (fun (k : ℕ) _ _ => (k : ℤ)) ?_
+    (fun k₁ _ _ k₂ _ _ h => by exact_mod_cast h) ?_ fun k _ _ => by rw [bP_natCast]
+  · exact fun k hk _ => by simpa [Finset.mem_Icc] using (Finset.mem_filter.1 hk).2
   · intro j hj hne
-    rw [Finset.mem_Icc] at hj
     have hj0 : 0 ≤ j := by
       by_contra hc
       simp [bP, hc] at hne
-    have hne' : p.coeff j.toNat / p.eval 1 ≠ 0 := by simpa [bP, hj0] using hne
-    have hdeg : j.toNat ≤ p.natDegree := by
-      by_contra hc
-      push Not at hc
-      rw [coeff_eq_zero_of_natDegree_lt hc] at hne'
-      simp at hne'
-    refine ⟨j.toNat, ?_, hne', ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_range]
-      refine ⟨by lia, by lia, by lia⟩
-    · simp; lia
-  · intro k _ _
-    rw [bP_natCast]
+    obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le hj0
+    rw [bP_natCast] at hne
+    have hk : k ≤ p.natDegree := le_natDegree_of_ne_zero fun h => hne (by simp [h])
+    exact ⟨k, Finset.mem_filter.2 ⟨Finset.mem_range.2 (by lia), Finset.mem_Icc.1 hj⟩, hne, rfl⟩
 
 private lemma window_eq {p : ℝ[X]} {μ σ : ℝ} (hσ : 0 < σ) {a b : ℤ} (hab : a ≤ b) :
     ∑ j ∈ Finset.Icc a b, bP p j =
