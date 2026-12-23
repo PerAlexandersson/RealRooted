@@ -814,22 +814,13 @@ theorem threeFTwo_interlaces_and_isCoprime {a c b d : ℝ}
   have hnz (j : ℕ) : threeFTwoCoeff a c b d j j ≠ 0 :=
     right_ne_zero_of_mul (threeFTwoCoeff_alternating_pos ha hc hb hd (le_refl j)).ne'
   have hs (j : ℕ) : C (threeFTwoCoeff a c b d j j) * monicThreeFTwo a c b d j =
-      threeFTwo a c b d j := by
-    rw [monicThreeFTwo, ← mul_assoc, ← C_mul, mul_inv_cancel₀ (hnz j), C_1, one_mul]
-  have hr (j : ℕ) (x : ℝ) : (threeFTwo a c b d j).IsRoot x ↔
-      (monicThreeFTwo a c b d j).IsRoot x := by
-    rw [← hs j]
-    simp only [Polynomial.IsRoot.def, eval_C_mul, mul_eq_zero, hnz j, false_or]
+      threeFTwo a c b d j := by simp [monicThreeFTwo, ← mul_assoc, ← C_mul, hnz j]
   have h := production_charpoly_interlaces_and_isCoprime ha hc hb hd h₁ h₂ h₃ h₄ n
   dsimp only at h ⊢
   simp_rw [← monicThreeFTwo_eq_charpoly ha hc hb hd] at h
-  have hi : Interlaces (threeFTwo a c b d n) (threeFTwo a c b d (n + 1)) := by
-    simpa only [hs] using h.1.C_mul_both (hnz n) (hnz (n + 1))
-  refine ⟨hi, hi.toStrictInterl.isCoprime_iff_no_common_root.mpr ?_, ?_⟩
-  · exact fun x hx => h.2.1.not_isRoot_right ((hr n x).1 hx.1) ((hr (n + 1) x).1 hx.2)
-  · intro x hx
-    exact isRoot_threeFTwo_pos ha hc hb hd (n + 1)
-      ((Polynomial.mem_roots (threeFTwo_ne_zero a c b d (n + 1))).1 hx)
+  exact ⟨by simpa only [hs] using h.1.C_mul_both (hnz n) (hnz (n + 1)),
+    h.2.1.of_mul_left_right.of_mul_right_right,
+    fun x hx => isRoot_threeFTwo_pos ha hc hb hd (n + 1) (isRoot_of_mem_roots hx)⟩
 
 /-- Consecutive terminating series interlace throughout Lima's weak parameter range
 (Theorem 8.4 of arXiv:2208.03539v2, including its weak boundary by closure).

@@ -532,59 +532,37 @@ theorem three_fT0_sub_fkap_sub_one (σ : ℝ) :
           4 * (ftau σ) ^ 2 * (ftau σ - fc σ) + 2 * ftau σ * fc σ - 4 * fc σ - 7 : ℝ) : ℂ)) +
       (((fdc σ * (4 * σ * ftau σ * (fc σ - ftau σ - 1) + 2 * σ * (fc σ + 1) +
           6 * fsu σ * (fc σ - ftau σ + 1)) : ℝ) : ℂ)) * Complex.I := by
-  rw [fkap_eq]; unfold fT0
+  rw [fkap_eq]
+  unfold fT0
   have hsu : (fsu σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne'
-  have hdc : (fdc σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fdc_pos σ).ne'
-  have hY : fY σ ≠ 0 := fY_ne_zero σ
-  have hw : fw σ ≠ 0 := fw_ne_zero σ
-  have hLHS : (3 * ((fs σ : ℂ) ^ 2 / (2 * Complex.I * (fsu σ : ℂ) ^ 2 * (fdc σ : ℂ) * fY σ * fw σ))
-    -
-      (fs σ : ℂ) / ((fsu σ : ℂ) * fY σ) - 1) * (2 * Complex.I * (fdc σ : ℂ) * fY σ * fw σ) =
-      (3 * (fs σ : ℂ) ^ 2 - 2 * Complex.I * (fsu σ : ℂ) * (fdc σ : ℂ) * fw σ *
+  have h1 : (fsu σ : ℂ) ^ 2 - 1 = 2 * σ * fc σ * fsu σ := by exact_mod_cast fsu_sq_sub_one σ
+  have h2 : (fc σ : ℂ) ^ 2 = (1 + σ ^ 2) ^ 2 + (1 + σ ^ 2) + 1 := by exact_mod_cast fc_sq σ
+  have h3 : (fdc σ : ℂ) ^ 2 = 2 * fc σ + (1 + σ ^ 2) + 2 := by exact_mod_cast fdc_sq σ
+  calc _ = (3 * (fs σ : ℂ) ^ 2 - 2 * I * (fsu σ : ℂ) * (fdc σ : ℂ) * fw σ *
         ((fs σ : ℂ) + (fsu σ : ℂ) * fY σ)) / (fsu σ : ℂ) ^ 2 := by
-    field_simp [hsu, hdc, hY, hw, Complex.I_ne_zero]; ring
-  rw [hLHS, div_eq_iff (pow_ne_zero 2 hsu)]
-  have hs : (fs σ : ℂ) = 1 + (fsu σ : ℂ) ^ 2 := by unfold fs fu; push_cast; rfl
-  have hsu2R := fsu_sq_sub_one σ
-  have hc2R := fc_sq σ; have hdc2R := fdc_sq σ; have htR : ftau σ = 1 + σ ^ 2 := rfl
-  have hc2' : (fc σ) ^ 2 = (1 + σ ^ 2) ^ 2 + (1 + σ ^ 2) + 1 := by rw [hc2R, htR]
-  have hre : 3 * (1 + (fsu σ) ^ 2) ^ 2 +
-      2 * fsu σ * (fdc σ) ^ 2 * (σ * (1 + (fsu σ) ^ 2 + fsu σ * (fsu σ + σ)) + (σ ^ 2 - fc σ) * fsu
-        σ) =
-      (3 * (fsu σ) ^ 2 + 6 * σ * fsu σ * (ftau σ + fc σ + 2) +
-        4 * (ftau σ) ^ 2 * (ftau σ - fc σ) + 2 * ftau σ * fc σ - 4 * fc σ - 7) * (fsu σ) ^ 2 := by
-    rw [hdc2R, htR]
-    linear_combination
-      (4 * (fc σ) ^ 2 * σ ^ 2 - 4 * (fc σ) ^ 2 + 2 * fc σ * σ * fsu σ - 4 * σ ^ 6 - 8 * σ ^ 4 -
-        2 * σ ^ 3 * fsu σ - 6 * σ * fsu σ + 9) * hsu2R +
-      (4 * (σ - 1) * (σ + 1) * (2 * fc σ * σ * fsu σ + 1)) * hc2'
-  have him : -(2 * fsu σ * fdc σ * ((σ ^ 2 - fc σ) * (1 + (fsu σ) ^ 2 + fsu σ * (fsu σ + σ)) -
-        σ * fsu σ * (fdc σ) ^ 2)) =
-      fdc σ * (4 * σ * ftau σ * (fc σ - ftau σ - 1) + 2 * σ * (fc σ + 1) +
-        6 * fsu σ * (fc σ - ftau σ + 1)) * (fsu σ) ^ 2 := by
-    have hbase : -(2 * fsu σ * ((σ ^ 2 - fc σ) * (1 + (fsu σ) ^ 2 + fsu σ * (fsu σ + σ)) -
-        σ * fsu σ * (fdc σ) ^ 2)) =
-        (4 * σ * ftau σ * (fc σ - ftau σ - 1) + 2 * σ * (fc σ + 1) +
-          6 * fsu σ * (fc σ - ftau σ + 1)) * (fsu σ) ^ 2 := by
-      rw [hdc2R, htR]
+        field_simp [hsu, Complex.ofReal_ne_zero.mpr (fdc_pos σ).ne', fY_ne_zero σ, fw_ne_zero σ,
+          Complex.I_ne_zero]
+        ring
+    _ = _ := by
+      rw [div_eq_iff (pow_ne_zero 2 hsu)]
+      unfold fs fu fY fw ftau
+      push_cast
+      generalize (fsu σ : ℂ) = u at h1 h2 h3 ⊢
+      generalize (fc σ : ℂ) = c at h1 h2 h3 ⊢
+      generalize (fdc σ : ℂ) = d at h1 h2 h3 ⊢
+      generalize (σ : ℂ) = s at h1 h2 h3 ⊢
       linear_combination
-        (-2 * (2 * (fc σ) ^ 2 * σ + fc σ * fsu σ - 2 * σ ^ 5 - 6 * σ ^ 3 - σ ^ 2 * fsu σ - 6 * σ)) *
-          hsu2R +
-        (-4 * σ * (2 * fc σ * σ * fsu σ + 1)) * hc2'
-    linear_combination fdc σ * hbase
-  have hL : 3 * (fs σ : ℂ) ^ 2 - 2 * Complex.I * (fsu σ : ℂ) * (fdc σ : ℂ) * fw σ *
-        ((fs σ : ℂ) + (fsu σ : ℂ) * fY σ) =
-      (((3 * (1 + (fsu σ) ^ 2) ^ 2 + 2 * fsu σ * (fdc σ) ^ 2 *
-          (σ * (1 + (fsu σ) ^ 2 + fsu σ * (fsu σ + σ)) + (σ ^ 2 - fc σ) * fsu σ) : ℝ) : ℂ)) +
-      (((-(2 * fsu σ * fdc σ * ((σ ^ 2 - fc σ) * (1 + (fsu σ) ^ 2 + fsu σ * (fsu σ + σ)) -
-          σ * fsu σ * (fdc σ) ^ 2)) : ℝ) : ℂ)) * Complex.I := by
-    rw [hs]; unfold fY fw; push_cast
-    linear_combination
-      -(2 * (fsu σ : ℂ) * (fdc σ : ℂ) ^ 2 * ((σ : ℂ) * (1 + (fsu σ : ℂ) ^ 2 + (fsu σ : ℂ) * ((fsu σ
-        : ℂ) + (σ : ℂ))) +
-        ((σ : ℂ) ^ 2 - (fc σ : ℂ)) * (fsu σ : ℂ) +
-        (σ : ℂ) * (fsu σ : ℂ) * (fdc σ : ℂ) * Complex.I)) * Complex.I_sq
-  rw [hL, hre, him]; push_cast; ring
+        (-2 * d ^ 2 * u * (I * d * s * u - c * u + 2 * s ^ 2 * u + 2 * s * u ^ 2 + s)) *
+          Complex.I_sq +
+        (-4 * I * c ^ 2 * d * s - 4 * I * c * d * s - 2 * I * c * d * u + 2 * I * d ^ 3 * s +
+          4 * I * d * s ^ 5 + 10 * I * d * s ^ 3 + 2 * I * d * s ^ 2 * u + 6 * I * d * s -
+          12 * c ^ 2 * s ^ 2 + 8 * c * d ^ 2 * s ^ 2 - 2 * c * d ^ 2 - 8 * c * s ^ 4 -
+          30 * c * s ^ 2 - 6 * c * s * u + 6 * c + 4 * d ^ 2 * s ^ 2 + 4 * d ^ 2 * s * u -
+          4 * s ^ 6 - 12 * s ^ 4 - 6 * s ^ 3 * u - 12 * s ^ 2 - 18 * s * u + 9) * h1 +
+        (-4 * (2 * I * c * d * s ^ 2 * u + I * d * s + 6 * c * s ^ 3 * u - 4 * d ^ 2 * s ^ 3 * u +
+          d ^ 2 * s * u + 4 * s ^ 5 * u + 11 * s ^ 3 * u - s ^ 2 - 3 * s * u + 1)) * h2 +
+        (2 * (2 * I * c * d * s ^ 2 * u + I * d * s + 4 * c * s ^ 3 * u + 4 * c * s ^ 2 - c +
+          8 * s ^ 7 * u + 22 * s ^ 5 * u + 18 * s ^ 3 * u + 2 * s ^ 2 - 3 * s * u)) * h3
 
 theorem fKB_sq_eq (σ : ℝ) :
     (fKB σ) ^ 2 = fR σ * ((fsu σ + σ) ^ 2 + (fdc σ) ^ 2) /

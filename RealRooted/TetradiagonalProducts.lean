@@ -95,19 +95,13 @@ theorem tetradiagonalMatrix_eq_lowerTwoBand_mul_upper {d s t ell m u : ℕ → �
   by_cases hij : i.val = j.val
   · simp only [ite_eq_left hij]
     cases hi : i.val with
-    | zero => simpa only [hi, ↓reduceIte] using hd0 (by have := i.isLt; lia)
-    | succ k =>
-        simpa only [hi, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
-          Nat.add_sub_cancel] using hd k (by have := i.isLt; lia)
+    | zero => simpa [hi] using hd0 (by lia)
+    | succ k => simpa [hi] using hd k (by lia)
   · simp only [ite_eq_right hij]
     split_ifs with hsuper hsub htwo
     · rfl
-    · rw [hsub, Nat.add_sub_cancel]
-      exact hs j.val (by have := i.isLt; lia)
-    · rw [htwo]
-      have hfirst : j.val + 2 - 1 = j.val + 1 := by lia
-      have hsecond : j.val + 2 - 2 = j.val := by lia
-      simpa only [hfirst, hsecond] using ht j.val (by have := i.isLt; lia)
+    · simpa [hsub] using hs j.val (by lia)
+    · simpa [htwo] using ht j.val (by lia)
     · rfl
 
 /-- The positive-pivot scalar reconstruction is the finite matrix identity `H = B U`. -/

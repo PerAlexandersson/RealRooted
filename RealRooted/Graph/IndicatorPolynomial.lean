@@ -78,28 +78,17 @@ theorem thinnedIndicatorPolynomial_comp_X_add_one (mass : Ω → ℝ)
     (events : Ω → Finset V) (r : V → ℝ) :
     (thinnedIndicatorPolynomial mass events r).comp (X + C 1) =
       ∑ S : Finset V, C (indicatorJointWeight mass events S * ∏ v ∈ S, r v) * X ^ S.card := by
-  classical
   have hfactor (v : V) :
       (C (1 - r v) + C (r v) * X).comp (X + C 1) = C (r v) * X + 1 := by
-    simp only [add_comp, mul_comp, C_comp, X_comp]
-    simp only [mul_add, C_1, mul_one]
-    rw [C_sub, C_1]
+    simp only [add_comp, mul_comp, sub_comp, one_comp, C_comp, X_comp, C_sub, C_1]
     ring
-  have hexpand (T : Finset V) :
-      (∏ v ∈ T, (C (r v) * X + 1 : ℝ[X])) =
-        ∑ S : Finset V, if S ⊆ T then C (∏ v ∈ S, r v) * X ^ S.card else 0 := by
-    rw [Finset.prod_add_one, ← Finset.sum_filter]
-    simp only [prod_mul_distrib, prod_const, ← map_prod]
-    congr 1
-    ext S
-    simp
   simp only [thinnedIndicatorPolynomial, Polynomial.sum_comp, mul_comp, C_comp,
-    Polynomial.prod_comp, hfactor, hexpand, mul_sum]
+    Polynomial.prod_comp, hfactor, Finset.prod_add_one, indicatorJointWeight, map_mul, map_sum,
+    sum_mul, mul_sum, Finset.prod_mul_distrib, prod_const, ← map_prod]
   rw [sum_comm]
-  refine sum_congr rfl fun S _ => ?_
-  simp only [indicatorJointWeight, sum_mul, map_sum, map_mul, sum_mul]
   refine sum_congr rfl fun ω _ => ?_
-  split_ifs <;> simp [mul_assoc]
+  simp only [apply_ite C, map_zero, ite_mul, zero_mul, ← Finset.sum_filter, mul_assoc]
+  exact sum_congr (by simp [Finset.ext_iff]) fun _ _ => rfl
 
 /-- The unthinned indicator expansion. -/
 theorem indicatorPolynomial_comp_X_add_one (mass : Ω → ℝ) (events : Ω → Finset V) :

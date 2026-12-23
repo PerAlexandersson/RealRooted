@@ -97,20 +97,14 @@ theorem threeTermMean_rpow_le (t : Multiset ℝ) {a b : ℝ} (ha : 0 ≤ a) (hb 
     (threeTermMean_zero t a b) _ _ _ i j hi hij hjk
   · intro m hm hmk
     rcases (show m = 1 ∨ m = 2 ∨ 3 ≤ m by lia) with rfl | rfl | hm3
-    · rw [threeTermMean_one]
-      positivity
-    · rw [threeTermMean_eq t a b (by lia : 2 ≤ 2)]
-      simp only [Nat.reduceSub, elementaryMean_zero, mul_one]
-      positivity
+    · exact threeTermMean_one t a b ▸ add_nonneg hE1 (add_nonneg ha hb)
+    · exact threeTermMean_eq t a b le_rfl ▸ add_nonneg (add_nonneg hE2
+        (mul_nonneg (add_nonneg ha hb) hE1)) (mul_nonneg (mul_nonneg ha hb) (by simp))
     · exact hM m hm3 hmk
-  · intro m hm hmk
-    by_cases hm3 : 3 ≤ m
-    · exact threeTermMean_mul_le_sq t a b hm3 (by lia)
-    · exact threeTermMean_low_mul_le_sq t ha hb hE1 hE2 hm (by lia) (by lia)
-  · intro q hq hqk hp h0 h1 r hqr hrk
-    by_cases hq3 : 3 ≤ q
-    · exact weightedMean_eq_zero_of_adj_eq_zero t [a, b] (by change 2 < q; lia)
-        hp h0 h1 hqr (hrk.trans hkn)
-    · exact threeTermMean_low_eq_zero_of_adj_eq_zero t ha hb hE1 hE2 hq (by lia) h0 h1 hqr
+  · exact fun m hm hmk => if hm3 : 3 ≤ m then threeTermMean_mul_le_sq t a b hm3 (by lia)
+      else threeTermMean_low_mul_le_sq t ha hb hE1 hE2 hm (by lia) (by lia)
+  · exact fun q hq hqk hp h0 h1 r hqr hrk => if hq3 : 3 ≤ q then
+      weightedMean_eq_zero_of_adj_eq_zero t [a, b] hq3 hp h0 h1 hqr (hrk.trans hkn)
+      else threeTermMean_low_eq_zero_of_adj_eq_zero t ha hb hE1 hE2 hq (by lia) h0 h1 hqr
 
 end RealRooted.Newton

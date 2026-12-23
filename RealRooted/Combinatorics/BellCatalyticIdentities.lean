@@ -53,27 +53,17 @@ theorem thresholdBell_derivative_eq_sum_pascalState {j : ℕ} (hj : 2 ≤ j) (m 
       C ((m + j - i - 1).choose (j - 1) : ℝ) * bellPascalState j m i := by
   rw [thresholdBell_derivative_add hj]
   simp only [bellPascalState, mul_sum, ← mul_assoc, ← C_mul]
-  have hext (i : ℕ) (hi : i ∈ range (m + 1)) :
-      (∑ r ∈ range (i + 1),
-        C (((m + j - i - 1).choose (j - 1) : ℝ) * i.choose r) *
-          thresholdBell j (m - r)) =
-      ∑ r ∈ range (m + 1),
-        C (((m + j - i - 1).choose (j - 1) : ℝ) * i.choose r) *
-          thresholdBell j (m - r) := by
-    apply sum_subset (range_mono (by have := mem_range.mp hi; lia))
-    intro r _ hr
-    have hc : i.choose r = 0 := Nat.choose_eq_zero_of_lt (by
-      have := not_lt.mp (mt mem_range.mpr hr)
-      lia)
-    rw [hc]
-    simp only [Nat.cast_zero, mul_zero, map_zero, zero_mul]
-  rw [sum_congr rfl hext, sum_comm]
-  apply sum_congr rfl
-  intro r _
-  rw [← sum_mul, ← map_sum]
-  congr 2
-  have h := sum_choose_mul_choose_cutoff hj m r
-  exact_mod_cast h.symm.trans (sum_congr rfl (fun i _ => mul_comm _ _))
+  symm
+  calc _ = ∑ i ∈ range (m + 1), ∑ r ∈ range (m + 1), _ := sum_congr rfl fun i hi =>
+        sum_subset (range_mono (Nat.succ_le_of_lt (mem_range.mp hi))) fun r _ hr =>
+          by simp [Nat.choose_eq_zero_of_lt (by simpa using hr)]
+    _ = _ := by
+      rw [sum_comm]
+      refine sum_congr rfl fun r _ => ?_
+      rw [← sum_mul, ← map_sum]
+      congr 2
+      exact_mod_cast (sum_congr rfl fun i _ => mul_comm _ _).trans
+        (sum_choose_mul_choose_cutoff hj m r)
 
 /-- At every cutoff at least two, the singleton row has weight one. -/
 @[simp] theorem thresholdBell_one {j : ℕ} (hj : 2 ≤ j) : thresholdBell j 1 = 1 := by

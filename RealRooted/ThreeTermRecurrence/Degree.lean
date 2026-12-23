@@ -400,27 +400,20 @@ theorem threeTermHalf_top (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n * P n
       0 < (P n).coeff (D₀ + d * ((n + e) / 2)) ∧
       0 < (P (n + 1)).coeff (D₀ + d * ((n + 1 + e) / 2))
   | 0 => by
-      have he0 : (0 + e) / 2 = 0 := by lia
-      have he1 : (0 + 1 + e) / 2 = e := by lia
-      rw [he0, he1, mul_zero, add_zero]
-      exact ⟨h0, h1, hc0, hc1⟩
+      rcases (show e = 0 ∨ e = 1 by lia) with rfl | rfl <;> exact ⟨h0, h1, hc0, hc1⟩
   | n + 1 => by
-      obtain ⟨hn0, hn1, hp0, hp1⟩ :=
-        threeTermHalf_top hrec ha hb he h0 h1 hc0 hc1 hα hβ n
+      obtain ⟨hn0, hn1, hp0, hp1⟩ := threeTermHalf_top hrec ha hb he h0 h1 hc0 hc1 hα hβ n
       have hs := threeTermHalf_step hrec ha hb e n hn0 hn1
-      have hidx : n + 1 + 1 = n + 2 := rfl
-      have hidx' : n + 1 + 1 + e = n + 2 + e := by lia
-      rw [hidx, hidx']
       refine ⟨hn1, hs.1, hp1, ?_⟩
+      change 0 < (P (n + 2)).coeff (D₀ + d * ((n + 2 + e) / 2))
       rw [hs.2]
-      -- the first summand is `α n` times the top coefficient or times `0`
-      have hfirst : 0 ≤ (P (n + 1)).coeff (D₀ + d * ((n + 2 + e) / 2)) := by
-        have hmono : D₀ + d * ((n + 1 + e) / 2) ≤ D₀ + d * ((n + 2 + e) / 2) :=
-          Nat.add_le_add_left (Nat.mul_le_mul_left d (by lia)) D₀
-        rcases hmono.eq_or_lt with h | h
-        · rw [← h]; exact hp1.le
-        · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hn1 h)]
-      nlinarith [mul_nonneg (hα n) hfirst, mul_pos (hβ n) hp0]
+      have hmono : D₀ + d * ((n + 1 + e) / 2) ≤ D₀ + d * ((n + 2 + e) / 2) :=
+        Nat.add_le_add_left (Nat.mul_le_mul_left d (by lia)) D₀
+      rcases hmono.eq_or_lt with h | h
+      · rw [← h]
+        nlinarith [mul_nonneg (hα n) hp1.le, mul_pos (hβ n) hp0]
+      · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hn1 h)]
+        nlinarith [mul_pos (hβ n) hp0]
 
 private theorem half_pos (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n * P n)
     (ha : ∀ n, (a n).natDegree ≤ 0) (hb : ∀ n, (b n).natDegree ≤ d) {e : ℕ} (he : e ≤ 1)
