@@ -128,25 +128,16 @@ theorem strictInterl_polarTheta_thetaPlusOne {N : ℕ} {p : ℝ[X]}
   set q := X * p with hq
   have hqpf : IsPFPolynomial q := hp.X_mul
   have hqdeg : q.natDegree = p.natDegree + 1 := by simp_all
-  have hqdeg2 : 2 ≤ q.natDegree := by lia
   have hqN : q.natDegree < N + 1 := by lia
-  have hshift : 2 ≤ (reciprocalShift (N + 1) q).natDegree := by
-    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by simp_all
-    exact le_trans (by lia) (le_natDegree_of_ne_zero hcoeff)
-  have hpolar_q : StrictInterl (polarTheta (N + 1) q) q :=
-    strictInterl_polarTheta_self hqpf (le_of_lt hqN) (by lia)
-  have hstep : StrictInterl q.derivative (polarTheta (N + 1) q) :=
-    strictInterl_derivative_polarTheta hqpf hqdeg2 hqN hpolar_q
+  have hshift : 2 ≤ (reciprocalShift (N + 1) q).natDegree :=
+    le_trans (by lia) (le_natDegree_of_ne_zero (n := N) (by simp_all))
+  have hstep := strictInterl_derivative_polarTheta hqpf (by lia) hqN
+    (strictInterl_polarTheta_self hqpf hqN.le (by lia))
   have hpolar : polarTheta (N + 1) q = X * polarTheta N p := by
-    rw [hq]
     ext k
-    cases k with
-    | zero => simp [coeff_polarTheta]
-    | succ k => simp
-  have hderivative : q.derivative = thetaPlusOne p := by
-    rw [hq]
-    exact (thetaPlusOne_eq_derivative_X_mul p).symm
-  rw [hpolar, hderivative] at hstep
+    cases k <;> simp [hq, coeff_polarTheta]
+  rw [hpolar, show q.derivative = thetaPlusOne p from
+    (thetaPlusOne_eq_derivative_X_mul p).symm] at hstep
   exact strictInterl_of_strictInterl_X_mul_of_nonneg hstep
     (polarTheta_preserves_pf hp (le_of_lt hpN)).hasNonnegCoeffs
     (thetaPlusOne_preserves_pf hp).hasNonnegCoeffs
@@ -164,26 +155,18 @@ theorem strictInterl_thetaPlusOne_X_polarTheta_boundary {N : ℕ} {p : ℝ[X]}
   have hpolar : polarTheta (N + 1) q = X * polarTheta N p := by
     rw [hq]
     ext k
-    cases k with
-    | zero => simp [coeff_polarTheta]
-    | succ k => simp
-  have hderivative : q.derivative = thetaPlusOne p := by
-    rw [hq]
-    exact (thetaPlusOne_eq_derivative_X_mul p).symm
+    cases k <;> simp [coeff_polarTheta]
+  have hderivative : q.derivative = thetaPlusOne p := (thetaPlusOne_eq_derivative_X_mul p).symm
   have hpolar0 : polarTheta N p ≠ 0 := by
     intro hzero
     have hcoeff := coeff_polarTheta N p 0
     rw [hzero] at hcoeff
     simp_all
-  have hshift : 1 ≤ (reciprocalShift (N + 1) q).natDegree := by
-    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by simp_all
-    exact le_trans hN (le_natDegree_of_ne_zero hcoeff)
-  have hpolar_q : StrictInterl (polarTheta (N + 1) q) q :=
-    strictInterl_polarTheta_self hqpf (by lia) hshift
-  have hstep : StrictInterl q.derivative (polarTheta (N + 1) q) :=
-    strictInterl_derivative_polarTheta_boundary hqpf (by lia) (by lia)
-      (by simpa [hpolar] using mul_ne_zero Polynomial.X_ne_zero hpolar0)
-      hpolar_q
+  have hshift : 1 ≤ (reciprocalShift (N + 1) q).natDegree :=
+    hN.trans (le_natDegree_of_ne_zero (by simp_all : (reciprocalShift (N + 1) q).coeff N ≠ 0))
+  have hstep := strictInterl_derivative_polarTheta_boundary hqpf (by lia) (by lia)
+    (by simpa [hpolar] using mul_ne_zero Polynomial.X_ne_zero hpolar0)
+    (strictInterl_polarTheta_self hqpf (by lia) hshift)
   simpa [hpolar, hderivative] using hstep
 
 /-- The unshifted boundary counterpart of
@@ -206,25 +189,16 @@ theorem strictInterl_polarTheta_add_thetaPlusOne
     (hmixed :
       StrictInterl (polarTheta (n + 1) (thetaPlusOne p)) (thetaPlusOne q)) :
     StrictInterl (polarTheta (n + 1) (q + thetaPlusOne p)) (thetaPlusOne q) := by
-  have hboundary :
-      StrictInterl (polarTheta (n + 1) q) (thetaPlusOne q) :=
-    strictInterl_polarTheta_thetaPlusOne_boundary hq hqdeg (by lia) hq0
-  have hqpolar : IsPFPolynomial (polarTheta (n + 1) q) :=
-    polarTheta_preserves_pf hq (le_of_eq hqdeg)
-  have hthetaDeg : (thetaPlusOne p).natDegree ≤ p.natDegree := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
-    rw [coeff_thetaPlusOne, coeff_eq_zero_of_natDegree_lt hk, mul_zero]
-  have hppolar : IsPFPolynomial (polarTheta (n + 1) (thetaPlusOne p)) :=
-    polarTheta_preserves_pf (thetaPlusOne_preserves_pf hp)
-      (hthetaDeg.trans (by lia))
-  have hsum := StrictInterl.add_of_right_of_posLeadingCoeff
-    hboundary hmixed
-    (hqpolar.hasNonnegCoeffs.pos_leadingCoeff hboundary.1.1)
-    (hppolar.hasNonnegCoeffs.pos_leadingCoeff hmixed.1.1)
-  have hadd :
-      polarTheta (n + 1) q + polarTheta (n + 1) (thetaPlusOne p) =
-        polarTheta (n + 1) (q + thetaPlusOne p) := by
+  have hboundary := strictInterl_polarTheta_thetaPlusOne_boundary hq hqdeg (by lia) hq0
+  have hthetaDeg : (thetaPlusOne p).natDegree ≤ p.natDegree :=
+    natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ by
+      rw [coeff_thetaPlusOne, coeff_eq_zero_of_natDegree_lt hk, mul_zero]
+  have hsum := StrictInterl.add_of_right_of_posLeadingCoeff hboundary hmixed
+    ((polarTheta_preserves_pf hq hqdeg.le).hasNonnegCoeffs.pos_leadingCoeff hboundary.1.1)
+    ((polarTheta_preserves_pf (thetaPlusOne_preserves_pf hp)
+      (hthetaDeg.trans (by lia))).hasNonnegCoeffs.pos_leadingCoeff hmixed.1.1)
+  have hadd : polarTheta (n + 1) q + polarTheta (n + 1) (thetaPlusOne p) =
+      polarTheta (n + 1) (q + thetaPlusOne p) := by
     unfold polarTheta theta
     simp only [derivative_add]
     ring

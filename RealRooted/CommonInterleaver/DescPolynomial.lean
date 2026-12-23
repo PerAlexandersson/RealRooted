@@ -44,25 +44,18 @@ theorem strictInterl_of_slots_rootPolynomial
     StrictInterl f (rootPolynomial (xs : Multiset ℝ)) := by
   rw [strictInterl_iff_rootSeqDesc]
   refine ⟨⟨hf₀, hf⟩, ⟨rootPolynomial_ne_zero _, rootPolynomial_splits _⟩, ?_, ?_, ?_⟩
-  · simp [natDegree_rootPolynomial]
-    lia
+  · simpa [natDegree_rootPolynomial] using Nat.le_and_le_add_one_iff.mp ⟨hdeg_lo, hdeg_hi⟩
   · intro j hj
-    have hjx : j < xs.length := by lia
     have hroot : j < (rootSeqDesc f).length := by simpa [rootSeqDesc_length hf]
-    have hbound := CommonInterleaver.RootSlots.rootSlot_lower_bound
-      (rs := rootSeqDesc f) (by grind) hroot (hslot j hjx)
     rw [rootSeqDesc_rootPolynomial hxs, List.getD_eq_getElem _ _ hroot,
-      List.getD_eq_getElem _ _ hjx]
-    exact hbound
+      List.getD_eq_getElem _ _ (by lia)]
+    exact CommonInterleaver.RootSlots.rootSlot_lower_bound (by grind) hroot (hslot j (by lia))
   · intro j hj hjx
     have hjx' : j + 1 < xs.length := by simpa [natDegree_rootPolynomial] using hjx
-    have hroot : j < (rootSeqDesc f).length := by simpa [rootSeqDesc_length hf]
-    have hbound := CommonInterleaver.RootSlots.rootSlot_upper_bound
-      (rs := rootSeqDesc f) (by grind) (by lia) (by simpa [rootSeqDesc_length hf])
-      (hslot (j + 1) hjx')
     rw [rootSeqDesc_rootPolynomial hxs, List.getD_eq_getElem _ _ hjx',
-      List.getD_eq_getElem _ _ hroot]
-    simpa using hbound
+      List.getD_eq_getElem _ _ (by simpa [rootSeqDesc_length hf])]
+    simpa using CommonInterleaver.RootSlots.rootSlot_upper_bound (by grind) (by lia)
+      (by simpa [rootSeqDesc_length hf]) (hslot (j + 1) hjx')
 
 /-- Shifted slot data against `rootSeqDesc f` give a left `StrictInterl` witness with the root
 polynomial of the slot choices. -/

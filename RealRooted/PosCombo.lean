@@ -674,19 +674,9 @@ theorem strictInterl_same_of_root_sign_data
       let rs := f.roots.sort (· ≤ ·)
       ∃ uR, g.IsRoot uR ∧ ∀ r ∈ rs, r < uR) :
     StrictInterl f g := by
-  let rs := f.roots.sort (· ≤ ·)
-  have hrs_eq : (↑rs : Multiset ℝ) = f.roots := Multiset.sort_eq ..
-  have hrs_sorted : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hlen : rs.length = f.natDegree := by
-    rw [show rs = f.roots.sort (· ≤ ·) by lia, Multiset.length_sort,
-      Polynomial.splits_iff_card_roots.mp hf_splits]
-  have hn : 1 ≤ rs.length := by lia
-  have hg_ne : g ≠ 0 := hg_pos.ne_zero
-  exact
-    strictInterl_same_of_strict_signs_of_right_root
-      hf_ne hf_splits hg_ne hrs_sorted hrs_eq hdeg hn
-      (by grind)
-      (by grind)
+  exact strictInterl_same_of_strict_signs_of_right_root hf_ne hf_splits hg_pos.ne_zero
+    (Multiset.pairwise_sort ..) (Multiset.sort_eq ..) hdeg
+    (by simpa [Polynomial.splits_iff_card_roots.mp hf_splits] using hdeg_pos) hsign hright
 
 /-- An equal-degree Obreschkoff alternative can be oriented once we know that
 `f` has a root strictly to the right of an upper bound for all roots of `g`. -/

@@ -28,27 +28,18 @@ theorem strictInterl_thetac_X_mul {f : ℝ[X]} (hf : IsPFPolynomial f)
     (hdeg : 1 ≤ f.natDegree) {c : ℝ} (hc : 0 < c) :
     StrictInterl (X * f.derivative + C c * f) (X * f) := by
   have hf0 : f ≠ 0 := by
-    intro hzero
-    simp_all
-  have hfs : f ≠ 0 ∧ f.Splits := hf.ne_zero_and_splits hf0
-  have hleft : StrictInterl (X * f.derivative) (X * f) := by
-    simpa using
-      (derivative_interlaces_of_natDegree_ne_zero hfs.2 (by lia)).toStrictInterl.mul_X_sub_C_both 0
+    rintro rfl
+    simp at hdeg
+  have hfs := (hf.ne_zero_and_splits hf0).2
   have hnn : HasNonnegCoeffs f := hf.hasNonnegCoeffs
-  have hself : StrictInterl f (X * f) := strictInterl_self_X_mul_of_nonneg hfs.1 hfs.2 hnn
-  have hright : StrictInterl (C c * f) (X * f) := StrictInterl.C_mul_left hself hc.ne'
-  have hfd_ne : f.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr (by lia)
-  have hXfd_ne : X * f.derivative ≠ 0 := mul_ne_zero Polynomial.X_ne_zero hfd_ne
-  have hpos_left : HasPosLeadingCoeff (X * f.derivative) :=
-    (hnn.derivative.X_mul).pos_leadingCoeff hXfd_ne
-  have hCc_ne : (C c : ℝ[X]) ≠ 0 := by
-    rw [Ne, Polynomial.C_eq_zero]
-    grind
-  have hCf_ne : C c * f ≠ 0 := mul_ne_zero hCc_ne hf0
-  have hpos_right : HasPosLeadingCoeff (C c * f) :=
-    (hasNonnegCoeffs_C_mul hc.le hnn).pos_leadingCoeff hCf_ne
-  exact StrictInterl.add_of_right_of_posLeadingCoeff hleft hright hpos_left hpos_right
+  exact StrictInterl.add_of_right_of_posLeadingCoeff
+    (by simpa using
+      (derivative_interlaces_of_natDegree_ne_zero hfs (by lia)).toStrictInterl.mul_X_sub_C_both 0)
+    (StrictInterl.C_mul_left (strictInterl_self_X_mul_of_nonneg hf0 hfs hnn) hc.ne')
+    (hnn.derivative.X_mul.pos_leadingCoeff
+      (mul_ne_zero X_ne_zero (derivative_ne_zero.mpr (by lia))))
+    ((hasNonnegCoeffs_C_mul hc.le hnn).pos_leadingCoeff
+      (mul_ne_zero (C_ne_zero.mpr hc.ne') hf0))
 
 /-- A polynomial-PF `f` precedes every positive Euler pencil of `f` when its
 degree is positive. -/

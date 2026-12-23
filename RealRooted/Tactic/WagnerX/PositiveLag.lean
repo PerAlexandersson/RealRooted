@@ -26,33 +26,10 @@ private theorem strictInterl_pos_X_lag_combo_of_common_left {f g L : ℝ[X]} {a 
     (hg_pos : HasPosLeadingCoeff g) (hXf_pos : HasPosLeadingCoeff (X * f))
     (ha : 0 < a) (hc : 0 ≤ c) :
     StrictInterl L (C a * g + (C c * X) * f) := by
-  have hnonneg : ∀ ap ∈ [(a, g), (c, X * f)], 0 ≤ ap.1 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact ha.le
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hc
-    · cases hap
-  have hstrictInterl : ∀ ap ∈ [(a, g), (c, X * f)], StrictInterl L ap.2 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hLg
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hLXf
-    · cases hap
-  have hpoly_pos :
-      ∀ ap ∈ [(a, g), (c, X * f)], HasPosLeadingCoeff ap.2 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hg_pos
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hXf_pos
-    · cases hap
-  have hex : ∃ ap ∈ [(a, g), (c, X * f)], 0 < ap.1 := ⟨(a, g), by simp, ha⟩
-  have hsum : StrictInterl L (weightedSum [(a, g), (c, X * f)]) :=
-    StrictInterl.weightedSum_left_of_common_left
-      [(a, g), (c, X * f)] L hnonneg hstrictInterl hL_pos hpoly_pos hex
-  simpa [weightedSum, mul_assoc, add_assoc] using hsum
+  simpa [weightedSum, mul_assoc, add_assoc] using
+    StrictInterl.weightedSum_left_of_common_left [(a, g), (c, X * f)] L
+      (by simp [ha.le, hc]) (by simp [hLg, hLXf]) hL_pos (by simp [hg_pos, hXf_pos])
+      ⟨(a, g), by simp, ha⟩
 
 /-- Positive scalar-current plus nonnegative `X`-lag plateau step.
 

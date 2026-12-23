@@ -96,7 +96,7 @@ private lemma eq_mul_add_mul_derivative_of_C_mul_eq {f g p q : ℝ[X]} {K : ℝ}
 
 /-- One step of the propagation: the ODE discriminant makes the derivative coefficient of the
 recurrence negative at every root of `f`, so `f` strictly interlaces its successor `g`. -/
-private lemma strictInterl_of_ode_step {f g a b c p q : ℝ[X]} {K : ℝ} (hK : 0 < K)
+private theorem strictInterl_of_ode_step {f g a b c p q : ℝ[X]} {K : ℝ} (hK : 0 < K)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g) (hsplits : f.Splits)
     (hsimple : HasSimpleRoots f)
     (hode : a * f.derivative.derivative + b * f.derivative + c * f = 0)
@@ -106,18 +106,11 @@ private lemma strictInterl_of_ode_step {f g a b c p q : ℝ[X]} {K : ℝ} (hK : 
     (hdeg : g.natDegree = f.natDegree + 1)
     (hrec' : g = (C K⁻¹ * p) * f + (C K⁻¹ * q) * f.derivative) :
     StrictInterl f g := by
-  have hqneg : ∀ r, f.IsRoot r → q.eval r < 0 := by
-    intro r hr
-    apply lt_of_not_ge
-    intro hq
-    have hpositive := hdisc r hr hq
-    have hnonpositive := ode_discriminant_eval_nonpos_of_isRoot
-      hf_pos.ne_zero hsplits hode hr (ha r hr)
-    linarith
-  have hvneg : ∀ r, f.IsRoot r → (C K⁻¹ * q).eval r < 0 := by
-    intro r hr
-    simp only [eval_mul, eval_C]
-    exact mul_neg_of_pos_of_neg (inv_pos.mpr hK) (hqneg r hr)
+  have hvneg : ∀ r, f.IsRoot r → (C K⁻¹ * q).eval r < 0 := fun r hr ↦ by
+    rw [eval_mul, eval_C]
+    refine mul_neg_of_pos_of_neg (inv_pos.mpr hK) (lt_of_not_ge fun hq ↦ ?_)
+    linarith [hdisc r hr hq, ode_discriminant_eval_nonpos_of_isRoot hf_pos.ne_zero hsplits hode
+      hr (ha r hr)]
   by_cases hdegn : f.natDegree = 0
   · rw [hrec']
     exact MaWang.strictInterl_derivative_of_nonpos_of_splits hsplits

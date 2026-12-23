@@ -468,24 +468,14 @@ theorem strict_interlacing_succ (n : ℕ) (hn : 3 ≤ n) :
   obtain ⟨ss, rs, _, _, _, hss, hrs, hssEq, hrsEq, hinter⟩ :=
     h.exists_interleaves_of_succDegree hdeg.symm
   have hne : ∀ a ∈ ss, ∀ b ∈ rs, a ≠ b := by
-    intro a ha b hb heq
-    subst b
-    have ha' : (polynomial n).IsRoot a := by
-      apply (mem_roots h.1.1).mp
-      rw [← hssEq]
-      exact Multiset.mem_coe.mpr ha
-    have hb' : (polynomial (n + 1)).IsRoot a := by
-      apply (mem_roots h.2.1.1).mp
-      rw [← hrsEq]
-      exact Multiset.mem_coe.mpr hb
-    exact no_common_root_succ n hn ha' hb'
+    rintro a ha _ hb rfl
+    exact no_common_root_succ n hn ((mem_roots h.1.1 (a := a)).mp (by simp [← hssEq, ha]))
+      ((mem_roots h.2.1.1 (a := a)).mp (by simp [← hrsEq, hb]))
+  have hcan (l : List ℝ) (q : ℝ[X]) (hl : l.Pairwise (· ≤ ·)) (hq : (l : Multiset ℝ) = q.roots) :
+      l = q.roots.sort (· ≤ ·) :=
+    List.Perm.eq_of_pairwise' hl (Multiset.pairwise_sort _ _)
+      (Multiset.coe_eq_coe.mp (hq.trans (Multiset.sort_eq ..).symm))
   have hstrict := interleaves_lt_of_no_common hinter hne
-  have hssCan : ss = (polynomial n).roots.sort (· ≤ ·) := by
-    apply List.Perm.eq_of_pairwise' hss (Multiset.pairwise_sort _ _)
-    exact Multiset.coe_eq_coe.mp (hssEq.trans (Multiset.sort_eq ..).symm)
-  have hrsCan : rs = (polynomial (n + 1)).roots.sort (· ≤ ·) := by
-    apply List.Perm.eq_of_pairwise' hrs (Multiset.pairwise_sort _ _)
-    exact Multiset.coe_eq_coe.mp (hrsEq.trans (Multiset.sort_eq ..).symm)
-  rwa [hssCan, hrsCan] at hstrict
+  rwa [hcan ss _ hss hssEq, hcan rs _ hrs hrsEq] at hstrict
 
 end RealRooted.TypeDEulerian

@@ -110,23 +110,15 @@ theorem strictInterleave_singleton {k j : ℕ} (hj : j ∈ Finset.Icc 1 k) :
   induction k with
   | zero => simp at hj
   | succ k ih =>
-    have hsing : (insert (k + 1) ∅ : Finset ℕ) = {k + 1} := rfl
     rcases eq_or_ne j (k + 1) with rfl | hjk
-    · -- `A_{k+1,∅} = D_{3k+1} A_{k+1,{k+1}}`.
-      have hA : descentPoly (k + 1) {k + 1} = insertion (3 * k) (descentPoly k ∅) := by
-        rw [← hsing, descentPoly_succ_insert (Finset.empty_subset _), Finset.card_empty,
-          Nat.sub_zero]
-      have hgood : IsGood (descentPoly (k + 1) {k + 1}) (2 * k) :=
+    · have hgood : IsGood (descentPoly (k + 1) {k + 1}) (2 * k) :=
         (isGood_descentPoly (by simp)).of_eq (by simp; lia)
-      have h := hgood.strictInterleave_insertion (L := 3 * k + 1) (by lia)
-      have hE : descentPoly (k + 1) ∅ = insertion (3 * k + 1) (descentPoly (k + 1) {k + 1}) := by
-        rw [hA, descentPoly_succ_of_subset (Finset.empty_subset _)]
-        simp
-      rwa [hE]
-    · have hjk' : j ∈ Finset.Icc 1 k := by
-        have := Finset.mem_Icc.mp hj
-        exact Finset.mem_Icc.mpr ⟨this.1, by lia⟩
-      have hk : 1 ≤ k := (Finset.mem_Icc.mp hjk').1.trans (Finset.mem_Icc.mp hjk').2
+      have hA : descentPoly (k + 1) {k + 1} = hPoly k := by
+        simpa [hPoly] using descentPoly_succ_insert (Finset.empty_subset (Finset.Icc 1 k))
+      rw [descentPoly_succ_empty, ← hA]
+      exact hgood.strictInterleave_insertion (L := 3 * k + 1) (by lia)
+    · obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hj
+      have hjk' : j ∈ Finset.Icc 1 k := Finset.mem_Icc.mpr ⟨h1, by lia⟩
       have hsub : ({j} : Finset ℕ) ⊆ Finset.Icc 1 k := Finset.singleton_subset_iff.mpr hjk'
       have hf : IsGood (descentPoly k {j}) (2 * k - 2) :=
         (isGood_descentPoly hsub).of_eq (by simp; lia)
@@ -168,22 +160,14 @@ theorem strictInterleave_hPoly (k : ℕ) {S : Finset ℕ} (hS : S ⊆ Finset.Icc
     (hcard : S.card = 2) : StrictInterleave (descentPoly (k + 2) S) (hPoly (k + 1)) := by
   induction k generalizing S with
   | zero =>
-    by_cases hmem : 2 ∈ S
+    rcases subset_Icc_succ_cases (k := 1) hS with ⟨hmem, -⟩ | hS'
     · exact strictInterleave_hPoly_of_mem 0 hS hcard hmem
-    · have hS' : S ⊆ Finset.Icc 1 1 := fun x hx => by
-        have h1 := Finset.mem_Icc.mp (hS hx)
-        have : x ≠ 2 := fun h => hmem (h ▸ hx)
-        exact Finset.mem_Icc.mpr ⟨h1.1, by lia⟩
-      have := Finset.card_le_card hS'
+    · have := Finset.card_le_card hS'
       simp at this
       lia
   | succ m ih =>
-    by_cases hmem : m + 1 + 2 ∈ S
+    rcases subset_Icc_succ_cases (k := m + 2) hS with ⟨hmem, -⟩ | hS'
     · exact strictInterleave_hPoly_of_mem (m + 1) hS hcard hmem
-    have hS' : S ⊆ Finset.Icc 1 (m + 2) := fun x hx => by
-      have h1 := Finset.mem_Icc.mp (hS hx)
-      have : x ≠ m + 3 := fun h => hmem (h ▸ hx)
-      exact Finset.mem_Icc.mpr ⟨h1.1, by lia⟩
     have hf : IsGood (descentPoly (m + 2) S) (2 * m + 1) :=
       (isGood_descentPoly hS').of_eq (by rw [hcard]; lia)
     have h1 := (ih hS' hcard).insertion_same hf (isGood_hPoly m) (L := 3 * m + 4) (by lia)
@@ -218,22 +202,14 @@ theorem strictInterleave_three (k : ℕ) {S : Finset ℕ} (hS : S ⊆ Finset.Icc
     (hcard : S.card = 3) : StrictInterleave (descentPoly (k + 3) S) (descentPoly (k + 2) ∅) := by
   induction k generalizing S with
   | zero =>
-    by_cases hmem : 3 ∈ S
+    rcases subset_Icc_succ_cases (k := 2) hS with ⟨hmem, -⟩ | hS'
     · exact strictInterleave_three_of_mem 0 hS hcard hmem
-    · have hS' : S ⊆ Finset.Icc 1 2 := fun x hx => by
-        have h1 := Finset.mem_Icc.mp (hS hx)
-        have : x ≠ 3 := fun h => hmem (h ▸ hx)
-        exact Finset.mem_Icc.mpr ⟨h1.1, by lia⟩
-      have := Finset.card_le_card hS'
+    · have := Finset.card_le_card hS'
       simp at this
       lia
   | succ m ih =>
-    by_cases hmem : m + 1 + 3 ∈ S
+    rcases subset_Icc_succ_cases (k := m + 3) hS with ⟨hmem, -⟩ | hS'
     · exact strictInterleave_three_of_mem (m + 1) hS hcard hmem
-    have hS' : S ⊆ Finset.Icc 1 (m + 3) := fun x hx => by
-      have h1 := Finset.mem_Icc.mp (hS hx)
-      have : x ≠ m + 4 := fun h => hmem (h ▸ hx)
-      exact Finset.mem_Icc.mpr ⟨h1.1, by lia⟩
     have hf : IsGood (descentPoly (m + 3) S) (2 * m + 2) :=
       (isGood_descentPoly hS').of_eq (by rw [hcard]; lia)
     have h1 := (ih hS' hcard).insertion_same hf

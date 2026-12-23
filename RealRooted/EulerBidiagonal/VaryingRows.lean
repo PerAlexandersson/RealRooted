@@ -90,30 +90,23 @@ theorem strictInterl_rowsVar_succ {a b : ℕ → ℝ}
     (hsum : ∀ n, a n + b n ≤ a (n + 1) + b (n + 1)) :
     ∀ n, StrictInterl (rowsVar a b n) (rowsVar a b (n + 1)) ∧
       ∀ r, ¬ ((rowsVar a b n).IsRoot r ∧ (rowsVar a b (n + 1)).IsRoot r) := by
-  have hrows : ∀ n, IsNegativeSimple (rowsVar a b n) ∧ (rowsVar a b n).natDegree = n :=
-    fun n => ⟨isNegativeSimple_rowsVar ha hb hab n, natDegree_rowsVar ha hb hab n⟩
-  intro n
-  induction n with
-  | zero =>
-      refine ⟨StrictInterl.of_degree_zero_right_of_degree_one one_ne_zero Splits.one
-        (hrows 1).1.1 (hrows 1).1.2.1 (by simp [rowsVar]) (hrows 1).2, ?_⟩
-      simp [rowsVar, Polynomial.IsRoot.def]
-  | succ n ih =>
-      have hp := (hrows (n + 1)).1
-      obtain ⟨hH, hHdeg⟩ := mapsNegativeSimpleBySucc_step (ha n) (hb n) (hab n) hp
-      obtain ⟨hi, hno⟩ := strictInterl_step_of_strictInterl (ha n) (hb n) (hab n) ih.1
-        (by rw [(hrows n).2, (hrows (n + 1)).2]) ih.2 (hrows n).1 hp
-      have hsign : ∀ r, (rowsVar a b (n + 1)).IsRoot r →
-          (rowsVar a b (n + 2)).eval r * (rowsVar a b (n + 1)).derivative.eval r < 0 := by
-        exact fun r hr => eval_step_mul_derivative_neg_of_sum_le hp hH hHdeg hi hno (hsum n) hr
-      refine ⟨MaWang.strictInterl_of_interlaces_eval_mul_neg_succ
-        (derivative_interlaces_of_pos hp.2.1 hp.2.2.2.1 (by rw [(hrows (n + 1)).2]; lia))
-        (hp.2.2.2.1.derivative (by rw [(hrows (n + 1)).2]; lia))
-        (hrows (n + 2)).1.2.2.2.1
-        (by rw [(hrows (n + 2)).2, (hrows (n + 1)).2]) hsign, ?_⟩
-      intro r hr
-      have h := hsign r hr.1
-      rw [hr.2.eq_zero, zero_mul] at h
-      exact (lt_irrefl 0) h
+  have hns := isNegativeSimple_rowsVar ha hb hab
+  have hdeg := natDegree_rowsVar ha hb hab
+  refine Nat.rec ?_ fun n ih => ?_
+  · exact ⟨StrictInterl.of_degree_zero_right_of_degree_one one_ne_zero Splits.one
+      (hns 1).1 (hns 1).2.1 (by simp [rowsVar]) (hdeg 1),
+      by simp [rowsVar, Polynomial.IsRoot.def]⟩
+  · have hp := hns (n + 1)
+    obtain ⟨hH, hHdeg⟩ := mapsNegativeSimpleBySucc_step (ha n) (hb n) (hab n) hp
+    obtain ⟨hi, hno⟩ := strictInterl_step_of_strictInterl (ha n) (hb n) (hab n) ih.1
+      (by rw [hdeg n, hdeg (n + 1)]) ih.2 (hns n) hp
+    have hsign : ∀ r, (rowsVar a b (n + 1)).IsRoot r →
+        (rowsVar a b (n + 2)).eval r * (rowsVar a b (n + 1)).derivative.eval r < 0 :=
+      fun _ hr => eval_step_mul_derivative_neg_of_sum_le hp hH hHdeg hi hno (hsum n) hr
+    exact ⟨MaWang.strictInterl_of_interlaces_eval_mul_neg_succ
+      (derivative_interlaces_of_pos hp.2.1 hp.2.2.2.1 (by simp [hdeg]))
+      (hp.2.2.2.1.derivative (by simp [hdeg]))
+      (hns (n + 2)).2.2.2.1 (by rw [hdeg (n + 2), hdeg (n + 1)]) hsign,
+      fun r hr => by simpa [hr.2.eq_zero] using hsign r hr.1⟩
 
 end RealRooted.EulerBidiagonal
