@@ -58,19 +58,13 @@ criterion determines the pair only up to reversal; the common translation of
 the two root sums selects the original orientation. -/
 theorem StrictInterl.tDeriv_common {f g : ℝ[X]} (hfg : StrictInterl f g)
     (eps : ℝ) : StrictInterl (tDeriv eps f) (tDeriv eps g) := by
-  have hall : AllComboRealRooted f g := allComboRealRooted_of_strictInterl hfg
-  have hallT : AllComboRealRooted (tDeriv eps f) (tDeriv eps g) := by
-    simpa [iterateTDeriv_succ] using
-      allComboRealRooted_iterateTDeriv_all hall eps 1
+  have key := strictInterl_of_allComboRealRooted
+    (tDeriv_ne_zero hfg.1.1) (splits_tDeriv_all hfg.1.2)
+    (tDeriv_ne_zero hfg.2.1.1) (splits_tDeriv_all hfg.2.1.2)
+    (by simpa [iterateTDeriv_succ] using
+      allComboRealRooted_iterateTDeriv_all (allComboRealRooted_of_strictInterl hfg) eps 1)
   rcases hfg.natDegree_eq_or_eq_succ with hsame | hsucc
-  · have horient :
-        StrictInterl (tDeriv eps f) (tDeriv eps g) ∨
-          StrictInterl (tDeriv eps g) (tDeriv eps f) :=
-      strictInterl_of_allComboRealRooted
-        (tDeriv_ne_zero hfg.1.1) (splits_tDeriv_all hfg.1.2)
-        (tDeriv_ne_zero hfg.2.1.1) (splits_tDeriv_all hfg.2.1.2)
-        hallT (Or.inr (by simpa using hsame.symm))
-    rcases horient with hforward | hreverse
+  · rcases key (Or.inr (by simpa using hsame.symm)) with hforward | hreverse
     · exact hforward
     · apply hreverse.of_reverse_of_roots_sum_le
       · simpa using hsame.symm
@@ -79,11 +73,8 @@ theorem StrictInterl.tDeriv_common {f g : ℝ[X]} (hfg : StrictInterl f g)
         simpa [hsame] using
           add_le_add_right (hfg.roots_sum_le_of_sameDegree hsame.symm)
             (eps * (f.natDegree : ℝ))
-  · apply StrictInterl.forward_of_orientation_of_succDegree (by simpa using hsucc)
-    exact strictInterl_of_allComboRealRooted
-      (tDeriv_ne_zero hfg.1.1) (splits_tDeriv_all hfg.1.2)
-      (tDeriv_ne_zero hfg.2.1.1) (splits_tDeriv_all hfg.2.1.2)
-      hallT (Or.inl (by simpa using hsucc.symm))
+  · exact StrictInterl.forward_of_orientation_of_succDegree (by simpa using hsucc)
+      (key (Or.inl (by simpa using hsucc.symm)))
 
 /-- Common iterated derivative shifts preserve oriented interlacing. -/
 theorem StrictInterl.iterateTDeriv_common {f g : ℝ[X]}

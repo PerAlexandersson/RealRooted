@@ -177,35 +177,21 @@ theorem StrictInterlSameDegree.of_strictInterl_of_no_common {p q : ℝ[X]}
     (hdeg : p.natDegree = q.natDegree)
     (hno : ∀ r, p.IsRoot r → ¬q.IsRoot r) :
     StrictInterlSameDegree p q := by
-  have hp : p ≠ 0 ∧ p.Splits := h.1
-  have hq : q ≠ 0 ∧ q.Splits := h.2.1
-  obtain ⟨ss, rs, _hss_len, _hrs_len, hlen, hss_sorted, hrs_sorted, hss_eq, hrs_eq,
-    hinter⟩ := h.exists_interleaves_of_natDegree_eq hdeg
+  obtain ⟨ss, rs, _, _, hlen, hss_sorted, hrs_sorted, hss_eq, hrs_eq, hinter⟩ :=
+    h.exists_interleaves_of_natDegree_eq hdeg
   have hne : ∀ r ∈ rs, ∀ s ∈ ss, r ≠ s := by
-    intro r hr s hs heq
-    subst r
-    have hsRoot : p.IsRoot s := by
-      apply (mem_roots hp.1).mp
-      rw [← hss_eq]
-      exact Multiset.mem_coe.mpr hs
-    have hqRoot : q.IsRoot s := by
-      apply (mem_roots hq.1).mp
-      rw [← hrs_eq]
-      exact Multiset.mem_coe.mpr hr
-    exact hno s hsRoot hqRoot
-  have hstrict : List.Interleaves (· < ·) rs ss :=
-    interleaves_lt_of_le_of_forall_ne hinter hne
+    rintro r hr _ hs rfl
+    exact hno r ((mem_roots h.1.1).mp (hss_eq ▸ Multiset.mem_coe.mpr hs))
+      ((mem_roots h.2.1.1).mp (hrs_eq ▸ Multiset.mem_coe.mpr hr))
   have hreverse : List.Interleaves (· > ·) ss.reverse rs.reverse := by
     apply (List.interleaves_reverse_reverse_of_length_eq_length hlen).2
-    simpa [Function.swap] using hstrict
-  have hssCanonical : ss = p.roots.sort (· ≤ ·) := by
-    apply List.Perm.eq_of_pairwise' hss_sorted (Multiset.pairwise_sort _ _)
-    exact Multiset.coe_eq_coe.mp (hss_eq.trans (Multiset.sort_eq ..).symm)
-  have hrsCanonical : rs = q.roots.sort (· ≤ ·) := by
-    apply List.Perm.eq_of_pairwise' hrs_sorted (Multiset.pairwise_sort _ _)
-    exact Multiset.coe_eq_coe.mp (hrs_eq.trans (Multiset.sort_eq ..).symm)
-  rw [hssCanonical, hrsCanonical] at hreverse
-  exact ⟨hp, hq, hdeg, hreverse⟩
+    simpa [Function.swap] using interleaves_lt_of_le_of_forall_ne hinter hne
+  have hcan {r : ℝ[X]} {l : List ℝ} (hl : l.Pairwise (· ≤ ·))
+      (he : (l : Multiset ℝ) = r.roots) : l = r.roots.sort (· ≤ ·) := by
+    apply List.Perm.eq_of_pairwise' hl (Multiset.pairwise_sort _ _)
+    exact Multiset.coe_eq_coe.mp (he.trans (Multiset.sort_eq ..).symm)
+  rw [hcan hss_sorted hss_eq, hcan hrs_sorted hrs_eq] at hreverse
+  exact ⟨h.1, h.2.1, hdeg, hreverse⟩
 
 lemma StrictInterlSameDegree.C_mul_C_mul {p q : ℝ[X]} (h : StrictInterlSameDegree p q)
     {u v : ℝ} (hu : u ≠ 0) (hv : v ≠ 0) :
@@ -252,20 +238,12 @@ theorem StrictInterlSameDegree.isCoprime {p q : ℝ[X]}
   obtain ⟨j, hj, hjr⟩ := List.getElem_of_mem
     ((Multiset.mem_sort (· ≤ ·)).mpr ((mem_roots h.2.1.1).mpr hq))
   have hj' : j < (p.roots.sort (· ≤ ·)).length := by lia
-  rcases lt_trichotomy i j with hij | hij | hij
-  · have h₁ := horder.1 ⟨i, hi⟩
-    have h₂ := horder.2 ⟨i, hi⟩ ⟨j, hj'⟩ hij
-    have h₃ := horder.1 ⟨j, hj'⟩
-    rw [hir] at h₁
-    rw [hjr] at h₃
-    exact (h₁.trans (h₂.trans h₃)).false
-  · subst j
-    have hlt := horder.1 ⟨i, hi⟩
-    rw [hir, hjr] at hlt
-    exact hlt.false
-  · have hlt := horder.2 ⟨j, hj'⟩ ⟨i, hi⟩ hij
-    rw [hir, hjr] at hlt
-    exact hlt.false
+  have h₁ := horder.1 ⟨i, hi⟩
+  have h₂ := horder.1 ⟨j, hj'⟩
+  rcases lt_trichotomy i j with hij | rfl | hij
+  · linarith [horder.2 ⟨i, hi⟩ ⟨j, hj'⟩ hij]
+  · linarith
+  · linarith [horder.2 ⟨j, hj'⟩ ⟨i, hi⟩ hij]
 
 /-- Strict same-degree interleaving is weak oriented interlacing of coprime
 polynomials of equal degree. -/

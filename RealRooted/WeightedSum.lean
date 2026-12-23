@@ -294,31 +294,22 @@ theorem StrictInterl.weightedSum_right_of_nonneg :
       StrictInterl (weightedSum l) h
   | [], _, _, _, _, hex => by simp_all
   | (a, p) :: l, h, hnonneg, hstrictInterl, hpos, hex => by
-      have hnonneg_a : 0 ≤ a := hnonneg (a, p) (by simp)
       have hnonneg_tail := List.forall_mem_of_forall_mem_cons hnonneg
       have hstrictInterl_tail := List.forall_mem_of_forall_mem_cons hstrictInterl
       have hpos_tail := List.forall_mem_of_forall_mem_cons hpos
-      rcases lt_or_eq_of_le hnonneg_a with ha | rfl
+      have hp := hstrictInterl (a, p) (by simp)
+      have ih := StrictInterl.weightedSum_right_of_nonneg l h hnonneg_tail hstrictInterl_tail
+        hpos_tail
+      rcases (hnonneg (a, p) (by simp)).eq_or_lt with rfl | ha
+      · simpa using ih (by simp_all)
       · by_cases htail : ∃ ap ∈ l, 0 < ap.1
-        · have htail_strictInterl : StrictInterl (weightedSum l) h :=
-            StrictInterl.weightedSum_right_of_nonneg
-              l h hnonneg_tail hstrictInterl_tail hpos_tail htail
-          simpa [weightedSum_cons] using
-            StrictInterl.add_of_right_of_posLeadingCoeff
-              (StrictInterl.C_mul_left (hstrictInterl (a, p) (by simp)) ha.ne')
-              htail_strictInterl
+        · simpa [weightedSum_cons] using
+            StrictInterl.add_of_right_of_posLeadingCoeff (hp.C_mul_left ha.ne') (ih htail)
               (hasPosLeadingCoeff_C_mul ha (hpos (a, p) (by simp)))
               (hasPosLeadingCoeff_weightedSum l hnonneg_tail hpos_tail htail)
-        · have hzero_tail : weightedSum l = 0 :=
-            weightedSum_eq_zero_of_forall_coeff_zero l
-              (forall_weight_eq_zero_of_nonneg_of_not_exists_pos
-                hnonneg_tail htail)
-          simpa [weightedSum_cons, hzero_tail] using
-            StrictInterl.C_mul_left (hstrictInterl (a, p) (by simp)) ha.ne'
-      · have htail : ∃ ap ∈ l, 0 < ap.1 := by simp_all
-        simpa [weightedSum_cons] using
-          StrictInterl.weightedSum_right_of_nonneg
-            l h hnonneg_tail hstrictInterl_tail hpos_tail htail
+        · have hzero_tail := weightedSum_eq_zero_of_forall_coeff_zero l
+            (forall_weight_eq_zero_of_nonneg_of_not_exists_pos hnonneg_tail htail)
+          simpa [weightedSum_cons, hzero_tail] using hp.C_mul_left ha.ne'
 
 /-- Unweighted finite-sum Wagner theorem on the right. -/
 theorem StrictInterl.sum_right

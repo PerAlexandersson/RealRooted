@@ -111,22 +111,16 @@ theorem StrictInterl.derivProductPow_betaCoeff_one {f h : ℝ[X]}
     StrictInterl (derivProductPow (X * (X + 1)) (betaCoeff 1) f n)
       (derivProductPow (X * (X + 1)) (betaCoeff 1) h n) := by
   have hpos {g : ℝ[X]} (hg : HasPosLeadingCoeff g) (k : ℕ) :
-      HasPosLeadingCoeff (derivProductPow (X * (X + 1)) (betaCoeff 1) g k) := by
-    induction k with
-    | zero =>
-      rw [derivProductPow_zero]
-      change 0 < (1 : ℝ[X]).leadingCoeff
-      norm_num
-    | succ k ih =>
-      rw [derivProductPow_succ]
-      exact hg.betaProduct_one ih
+      0 < (derivProductPow (X * (X + 1)) (betaCoeff 1) g k).leadingCoeff := by
+    have hl : 0 < g.leadingCoeff := hg
+    rw [leadingCoeff_derivProductPow_betaCoeff_one hg.ne_zero]
+    positivity
   induction n with
   | zero => exact StrictInterl.refl one_ne_zero Splits.one
   | succ n ih =>
     rw [derivProductPow_succ, derivProductPow_succ]
     exact hfh.betaProduct_one_of_two_pairs ih hdeg
-      (by rw [natDegree_derivProductPow_betaCoeff_one hf.ne_zero,
-        natDegree_derivProductPow_betaCoeff_one hh.ne_zero, hdeg]) hf hh
+      (by simp [natDegree_derivProductPow_betaCoeff_one, hf.ne_zero, hh.ne_zero, hdeg]) hf hh
       (isRealRootedIn_derivProductPow_betaCoeff_one hf n)
       (isRealRootedIn_derivProductPow_betaCoeff_one hh n) hfpos hhpos
       (hpos hfpos n) (hpos hhpos n)

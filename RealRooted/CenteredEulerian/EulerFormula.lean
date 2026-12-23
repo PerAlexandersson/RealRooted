@@ -225,27 +225,18 @@ lemma Ssum_three_le : Ssum 3 ≤ 29 / 540 := by
       29 / 540 - 1 / 4 * (1 / ((2 * (N : ℝ) + 3) * (2 * N + 5))) := by
     intro N
     induction N with
-    | zero => simp [sSeq]; norm_num
+    | zero => norm_num [sSeq]
     | succ N ih =>
       rw [Finset.sum_range_succ]
-      have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-      have hterm : sSeq 3 (N + 1) ≤ 1 / 4 * (1 / ((2 * (N : ℝ) + 3) * (2 * N + 5))) -
-          1 / 4 * (1 / ((2 * ((N + 1 : ℕ) : ℝ) + 3) * (2 * ((N + 1 : ℕ) : ℝ) + 5))) := by
-        rw [sSeq]
-        push_cast
-        rw [div_pow, one_pow]
-        rw [show 1 / 4 * (1 / ((2 * (N : ℝ) + 3) * (2 * N + 5))) -
-          1 / 4 * (1 / ((2 * ((N : ℝ) + 1) + 3) * (2 * ((N : ℝ) + 1) + 5))) =
-          1 / ((2 * (N : ℝ) + 3) * (2 * N + 5) * (2 * N + 7)) by field_simp; ring]
-        apply one_div_le_one_div_of_le (by positivity)
-        nlinarith
-      linarith
-  intro N
-  rcases N with _ | N
+      refine (add_le_add ih le_rfl).trans ?_
+      rw [sSeq]
+      push_cast
+      rw [← sub_nonneg]
+      field_simp
+      nlinarith
+  rintro (_ | N)
   · norm_num
-  · nlinarith [key N,
-      show (0 : ℝ) ≤ 1 / 4 * (1 / ((2 * (N : ℝ) + 3) * (2 * N + 5))) by
-        positivity]
+  · exact (key N).trans (sub_le_self _ (by positivity))
 
 lemma sSeq_shift_le (k t : ℕ) : sSeq (k + 3) t ≤ (1 / 3) ^ k * sSeq 3 t := by
   rw [sSeq, sSeq, pow_add]

@@ -445,30 +445,21 @@ theorem SchurCertificate.norm_sum_coeff_inv_quartic {q : ℝ[X]}
   let g (j : ℕ) := PowerSeries.coeff j
     ((q.map Complex.ofRealHom : PowerSeries ℂ)⁻¹) * z ^ j
   have hgn : Summable (fun j => ‖g j‖) := summable_norm_coeff_inv h hq hzero hz
-  have hgs := hgn.of_norm
   have hb (j : ℕ) : ‖g j‖ ≤ quarticMajorant j := by
-    dsimp [g]
+    dsimp only [g]
     rw [norm_mul, norm_pow]
-    exact (mul_le_mul_of_nonneg_left (pow_le_one₀ (norm_nonneg _) hz)
-      (norm_nonneg _)).trans (by simpa only [mul_one] using h.norm_coeff_inv_quartic hq hzero j)
-  have ht : ‖∑' j, g (j + (n + 1))‖ < 1 / 100 := by
-    have htail := (summable_nat_add_iff (n + 1)).mpr hgn
-    have hmajor : Summable fun j => quarticMajorant (j + (n + 1)) :=
-      (summable_nat_add_iff (n + 1)).mpr hasSum_quarticMajorant.summable
-    calc
-      _ ≤ ∑' j, ‖g (j + (n + 1))‖ := norm_tsum_le_tsum_norm htail
-      _ ≤ ∑' j, quarticMajorant (j + (n + 1)) :=
-        htail.tsum_le_tsum (fun j => hb _) hmajor
-      _ < 1 / 100 := by simpa only [Nat.add_comm] using (quarticMajorant_tail hn).1
-  have heq := hgs.sum_add_tsum_nat_add (n + 1)
-  have hev := (h.hasSum_coeff_inv_quartic hq hzero hz).tsum_eq
-  change (∑' j, g j) = _ at hev
-  rw [hev] at heq
+    exact (mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hz)).trans
+      (by simpa using h.norm_coeff_inv_quartic hq hzero j)
+  have htail := (summable_nat_add_iff (n + 1)).mpr hgn
+  have ht : ‖∑' j, g (j + (n + 1))‖ < 1 / 100 :=
+    (norm_tsum_le_tsum_norm htail).trans_lt ((htail.tsum_le_tsum (fun j => hb _)
+      ((summable_nat_add_iff (n + 1)).mpr hasSum_quarticMajorant.summable)).trans_lt
+        (by simpa only [Nat.add_comm] using (quarticMajorant_tail hn).1))
+  have heq := hgn.of_norm.sum_add_tsum_nat_add (n + 1)
   have hlow := h.norm_inv_eval_quartic hq hzero hz
-  rw [← heq] at hlow
+  rw [← (h.hasSum_coeff_inv_quartic hq hzero hz).tsum_eq, ← heq] at hlow
   have hadd := norm_add_le (∑ j ∈ Finset.range (n + 1), g j) (∑' j, g (j + (n + 1)))
   change 1 / 10 < ‖∑ j ∈ Finset.range (n + 1), g j‖
-  norm_num at hlow
   linarith
 
 /-- The sine correction in the consecutive-phase identity has the required uniform bound. -/

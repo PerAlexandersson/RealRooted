@@ -114,33 +114,18 @@ theorem StrictInterl.isCoprime_betaProduct_one {f h g : ℝ[X]} (hfh : StrictInt
     (hcop : IsCoprime f h) (hdeg : f.natDegree ≠ 0 ∨ h.natDegree ≠ 0)
     (hg : IsRealRootedIn (Ioo (-1) 0) g) (hgs : HasSimpleRoots g) :
     IsCoprime (betaProduct 1 g f) (betaProduct 1 g h) := by
-  let a := f.leadingCoeff⁻¹
-  let b := h.leadingCoeff⁻¹
-  have ha : a ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hfh.1.1)
-  have hb : b ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hfh.2.1.1)
-  have hnorm := (hfh.C_mul_left ha).C_mul_right hb
-  have hcopnorm : IsCoprime (C a * f) (C b * h) := by
-    apply hnorm.isCoprime_iff_no_common_root.mpr
-    intro r hr
-    exact hcop.not_isRoot_right
-      (by simpa [IsRoot.def, eval_mul, eval_C, ha] using hr.1)
-      (by simpa [IsRoot.def, eval_mul, eval_C, hb] using hr.2)
-  have hpos {p : ℝ[X]} (hp : p ≠ 0) :
-      HasPosLeadingCoeff (C p.leadingCoeff⁻¹ * p) := by
-    change 0 < (C p.leadingCoeff⁻¹ * p).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hp)]
-    exact one_pos
-  have hdegree : (C a * f).natDegree ≠ 0 ∨ (C b * h).natDegree ≠ 0 := by
-    simpa only [natDegree_C_mul ha, natDegree_C_mul hb] using hdeg
-  have hs := isCoprime_betaProduct_one_of_posLeadingCoeff hnorm hcopnorm
-    (hpos hfh.1.1) (hpos hfh.2.1.1) hdegree hg hgs
-  apply (hfh.betaProduct_one (hg.mono Ioo_subset_Icc_self)).isCoprime_iff_no_common_root.mpr
-  intro r hr
+  have hnorm (p : ℝ[X]) (hp : p ≠ 0) : ∃ a : ℝ, a ≠ 0 ∧ HasPosLeadingCoeff (C a * p) :=
+    ⟨p.leadingCoeff⁻¹, inv_ne_zero (leadingCoeff_ne_zero.2 hp), by
+      change 0 < (C p.leadingCoeff⁻¹ * p).leadingCoeff
+      simp [hp]⟩
+  obtain ⟨a, ha, hfpos⟩ := hnorm f hfh.1.1
+  obtain ⟨b, hb, hhpos⟩ := hnorm h hfh.2.1.1
+  have hua := isUnit_C.2 ha.isUnit
+  have hub := isUnit_C.2 hb.isUnit
+  have hs := isCoprime_betaProduct_one_of_posLeadingCoeff ((hfh.C_mul_left ha).C_mul_right hb)
+    ((isCoprime_mul_units_left hua hub _ _).2 hcop) hfpos hhpos
+    (by simpa only [natDegree_C_mul ha, natDegree_C_mul hb] using hdeg) hg hgs
   simp only [betaProduct_C_mul_right] at hs
-  have hAr : (C a * RealRooted.betaProduct 1 g f).IsRoot r := by
-    simp only [IsRoot.def, eval_mul, eval_C, hr.1.eq_zero, mul_zero]
-  have hBr : (C b * RealRooted.betaProduct 1 g h).IsRoot r := by
-    simp only [IsRoot.def, eval_mul, eval_C, hr.2.eq_zero, mul_zero]
-  exact hs.not_isRoot_right hAr hBr
+  exact (isCoprime_mul_units_left hua hub _ _).1 hs
 
 end RealRooted
