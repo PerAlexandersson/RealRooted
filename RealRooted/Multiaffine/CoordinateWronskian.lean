@@ -84,31 +84,14 @@ theorem IsMultiaffine.notMem_vars_coordinateWronskian
     (hP : IsMultiaffine P) (hQ : IsMultiaffine Q) (i : σ) :
     i ∉ (coordinateWronskian P Q i).vars := by
   classical
-  have hiP0 : i ∉ (specializeZero i P).vars := by
-    intro hi
-    have hiErase := vars_specializeZero_subset_erase P i hi
-    exact (Finset.mem_erase.mp hiErase).1 rfl
-  have hiQ0 : i ∉ (specializeZero i Q).vars := by
-    intro hi
-    have hiErase := vars_specializeZero_subset_erase Q i hi
-    exact (Finset.mem_erase.mp hiErase).1 rfl
-  have hiPi : i ∉ (MvPolynomial.pderiv i P).vars :=
-    hP.notMem_vars_pderiv_self i
-  have hiQi : i ∉ (MvPolynomial.pderiv i Q).vars :=
-    hQ.notMem_vars_pderiv_self i
-  have hiLeft :
-      i ∉ (specializeZero i P * MvPolynomial.pderiv i Q).vars := by
-    exact fun hi => (Finset.mem_union.mp (vars_mul _ _ hi)).elim hiP0 hiQi
-  have hiRight :
-      i ∉ (MvPolynomial.pderiv i P * specializeZero i Q).vars := by
-    exact fun hi => (Finset.mem_union.mp (vars_mul _ _ hi)).elim hiPi hiQ0
+  have h0 (Z : MvPolynomial σ R) : i ∉ (specializeZero i Z).vars := fun hi =>
+    (Finset.mem_erase.mp (vars_specializeZero_subset_erase Z i hi)).1 rfl
+  have hmul {A B : MvPolynomial σ R} (hA : i ∉ A.vars) (hB : i ∉ B.vars) :
+      i ∉ (A * B).vars := fun hi => (Finset.mem_union.mp (vars_mul _ _ hi)).elim hA hB
   rw [hP.coordinateWronskian_eq_specializeZero hQ i]
   intro hi
-  exact (Finset.mem_union.mp
-    (vars_sub_subset
-      (p := specializeZero i P * MvPolynomial.pderiv i Q)
-      (q := MvPolynomial.pderiv i P * specializeZero i Q) hi)).elim
-        hiLeft hiRight
+  refine (Finset.mem_union.mp (vars_sub_subset _ hi)).elim
+    (hmul (h0 P) (hQ.notMem_vars_pderiv_self i)) (hmul (hP.notMem_vars_pderiv_self i) (h0 Q))
 
 /-- A coordinate absent from both inputs has zero coordinate Wronskian. -/
 theorem coordinateWronskian_eq_zero_of_notMem_vars

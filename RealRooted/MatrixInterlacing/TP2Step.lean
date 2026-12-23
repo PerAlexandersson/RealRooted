@@ -103,28 +103,21 @@ lemma IsInterlacingSeqNonneg.tp2AugmentedVector {f : Fin (n + 1) → ℝ[X]}
     fun j => hf.1 _ (List.mem_ofFn.mpr ⟨j, rfl⟩)
   have hpair : ∀ ⦃i j⦄, i < j → StrictInterl (f i) (f j) :=
     List.pairwise_ofFn.mp (isInterlacingSeq_iff_pairwise.mp hf.2)
-  refine ⟨?_, isInterlacingSeq_iff_pairwise.mpr (List.pairwise_ofFn.mpr ?_)⟩
-  · intro p hp
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hp
+  have h0 (i : Fin (n + 1)) : StrictInterl (f 0) (f i) :=
+    (eq_or_ne i 0).elim (fun h => h.symm ▸ StrictInterl.refl (hmem 0).1.1 (hmem 0).1.2)
+      fun hi => hpair (Fin.pos_iff_ne_zero.mpr hi)
+  refine ⟨fun p hp => ?_, isInterlacingSeq_iff_pairwise.mpr (List.pairwise_ofFn.mpr ?_)⟩
+  · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hp
     induction j using Fin.lastCases with
     | last =>
-      simp only [tp2AugmentedVector_last]
-      exact ⟨isRealRooted_X_mul (hmem 0).1.1 (hmem 0).1.2,
-        (hasNonnegCoeffs_X.mul (hmem 0).2)⟩
+      rw [tp2AugmentedVector_last]
+      exact ⟨isRealRooted_X_mul (hmem 0).1.1 (hmem 0).1.2, hasNonnegCoeffs_X.mul (hmem 0).2⟩
     | cast j => simpa using hmem j
   · intro i j hij
+    obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.mpr (Fin.ne_last_of_lt hij)
     induction j using Fin.lastCases with
-    | last =>
-      obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.mpr (Fin.ne_last_of_lt hij)
-      simp only [tp2AugmentedVector_castSucc, tp2AugmentedVector_last]
-      have h0 : StrictInterl (f 0) (f i) := by
-        rcases eq_or_ne i 0 with rfl | hi
-        · exact StrictInterl.refl (hmem 0).1.1 (hmem 0).1.2
-        · exact hpair (Fin.pos_iff_ne_zero.mpr hi)
-      exact strictInterl_mul_X_of_strictInterl_of_nonneg h0 (hmem 0).2 (hmem i).2
-    | cast j =>
-      obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.mpr (Fin.ne_last_of_lt hij)
-      simpa using hpair (Fin.castSucc_lt_castSucc_iff.mp hij)
+    | last => simpa using strictInterl_mul_X_of_strictInterl_of_nonneg (h0 i) (hmem 0).2 (hmem i).2
+    | cast j => simpa using hpair (Fin.castSucc_lt_castSucc_iff.mp hij)
 
 private lemma tnnMatrixAction_ofFn {m k : ℕ} (A : Matrix (Fin m) (Fin k) ℝ)
     (f : Fin k → ℝ[X]) :

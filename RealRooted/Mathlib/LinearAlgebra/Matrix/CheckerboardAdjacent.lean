@@ -117,26 +117,19 @@ theorem IsLowerTriangular.checkerboard_inv_subdiag_pos
     0 < (checkerboard L)⁻¹ i.succ i.castSucc := by
   have hunit : IsUnit L.det := hdet.ne'.isUnit
   have hAtri := isLowerTriangular_checkerboard hLtri
-  have hRTN := hL.checkerboard_nonsing_inv hdet
   let : Invertible (checkerboard L) := (checkerboard L).invertibleOfIsUnitDet
     (isUnit_det_checkerboard L hunit)
   have hRtri : (checkerboard L)⁻¹.IsLowerTriangular :=
     blockTriangular_inv_of_blockTriangular hAtri
-  have hAR : checkerboard L * (checkerboard L)⁻¹ = 1 :=
-    (checkerboard L).mul_nonsing_inv (isUnit_det_checkerboard L hunit)
-  have hRdet := det_checkerboard_nonsing_inv_ne_zero L hunit
-  have hRdiag := hRTN.diagonal_pos_of_det_ne_zero hRdet i.castSucc
-  have hLdiag := hL.diagonal_pos_of_det_ne_zero hdet.ne' i.succ
-  have heq := congrArg (fun A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ =>
-    A i.succ i.castSucc) hAR
+  have heq := congrArg (fun A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ => A i.succ i.castSucc)
+    ((checkerboard L).mul_nonsing_inv (isUnit_det_checkerboard L hunit))
   rw [hAtri.mul_apply_succ_castSucc hRtri i] at heq
   simp only [checkerboard_apply_succ_castSucc, checkerboard_apply_diag,
     Matrix.one_apply_ne (ne_of_gt i.castSucc_lt_succ)] at heq
-  have hprod : 0 < L i.succ i.castSucc * (checkerboard L)⁻¹ i.castSucc i.castSucc :=
-    mul_pos hsub hRdiag
-  have hmul : 0 < L i.succ i.succ * (checkerboard L)⁻¹ i.succ i.castSucc := by
-    nlinarith only [heq, hprod]
-  exact pos_of_mul_pos_right hmul hLdiag.le
+  have hRdiag := (hL.checkerboard_nonsing_inv hdet).diagonal_pos_of_det_ne_zero
+    (det_checkerboard_nonsing_inv_ne_zero L hunit) i.castSucc
+  exact pos_of_mul_pos_right (by nlinarith only [heq, mul_pos hsub hRdiag])
+    (hL.diagonal_pos_of_det_ne_zero hdet.ne' i.succ).le
 
 /-- Positive adjacent entries of the TN product `(checkerboard L)⁻¹ M` follow
 from the superdiagonal of `M` and either its subdiagonal or the subdiagonal of

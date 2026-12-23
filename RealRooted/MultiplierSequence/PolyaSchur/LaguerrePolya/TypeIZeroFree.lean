@@ -68,26 +68,20 @@ theorem IsLaguerrePolyaTypeI.exists_eq_exp_of_forall_ne_zero {f : ℂ → ℂ}
     (hf : IsLaguerrePolyaTypeI f) (hne : ∀ z, f z ≠ 0) :
     ∃ c σ : ℝ, 0 < c ∧ 0 ≤ σ ∧
       ∀ z : ℂ, f z = (c : ℂ) * exp ((σ : ℂ) * z) := by
-  have hcne : (f 0).re ≠ 0 := by
-    exact fun h => hne 0 (Complex.ext h (hf.toLaguerrePolya.im_ofReal 0))
   have hcpos : 0 < (f 0).re :=
-    lt_of_le_of_ne (hf.re_nonneg (x := 0) le_rfl) hcne.symm
+    lt_of_le_of_ne (hf.re_nonneg (x := 0) le_rfl)
+      fun h => hne 0 (Complex.ext h.symm (hf.toLaguerrePolya.im_ofReal 0))
   obtain ⟨C, _, hC⟩ := hf.exists_norm_le_exp
   obtain ⟨σ, b, hab⟩ := hf.toLaguerrePolya.differentiable
     |>.exists_eq_exp_real_affine_of_norm_le_exp hne hC
       hf.toLaguerrePolya.im_ofReal hcpos
-  have hfun : f = fun z : ℂ => exp ((σ : ℂ) * z + (b : ℂ)) := funext hab
   have hd : _root_.deriv f 0 = exp (b : ℂ) * (σ : ℂ) := by
-    rw [hfun]
-    simpa only [id, mul_one, mul_zero, zero_add] using
-      ((((hasDerivAt_id (0 : ℂ)).const_mul (σ : ℂ)).add_const (b : ℂ)).cexp).deriv
-  have hσ : 0 ≤ σ := by
-    have h := hf.deriv.re_nonneg (x := 0) le_rfl
-    simp only [Complex.ofReal_zero] at h
-    rw [hd] at h
-    have hmul : 0 ≤ Real.exp b * σ := by
-      simpa only [← Complex.ofReal_exp, ← Complex.ofReal_mul, Complex.ofReal_re] using h
-    exact nonneg_of_mul_nonneg_right hmul (Real.exp_pos b)
+    rw [funext hab]
+    simpa using ((((hasDerivAt_id (0 : ℂ)).const_mul (σ : ℂ)).add_const (b : ℂ)).cexp).deriv
+  have hσ : 0 ≤ σ :=
+    nonneg_of_mul_nonneg_right
+      (by simpa [hd, ← Complex.ofReal_exp] using hf.deriv.re_nonneg (x := 0) le_rfl)
+      (Real.exp_pos b)
   refine ⟨Real.exp b, σ, Real.exp_pos b, hσ, fun z => ?_⟩
   rw [hab z, exp_add, Complex.ofReal_exp, mul_comm]
 

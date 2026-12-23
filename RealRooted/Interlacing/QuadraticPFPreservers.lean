@@ -165,35 +165,13 @@ theorem IsPFPolynomial.secondOrderPFOperator_of_discrim_nonneg
     (hA : 0 < A) (hC : 0 < C₀) (hB : 0 ≤ B) (hE : 0 ≤ E)
     (hdisc : 4 * A * C₀ ≤ B ^ 2) :
     IsPFPolynomial (secondOrderPFOperator A B C₀ E p) := by
-  let delta := B ^ 2 - 4 * A * C₀
-  let a := (B + Real.sqrt delta) / (2 * A)
-  let b := (B - Real.sqrt delta) / (2 * A)
-  have hdelta : 0 ≤ delta := by
-    dsimp [delta]
-    linarith
-  have hsqrt_sq : (Real.sqrt delta) ^ 2 = delta := Real.sq_sqrt hdelta
-  have hsqrt_nonneg : 0 ≤ Real.sqrt delta := Real.sqrt_nonneg delta
-  have hsqrt_lt : Real.sqrt delta < B := by
-    dsimp [delta] at hsqrt_sq
-    nlinarith
-  have hBpos : 0 < B := lt_of_le_of_lt hsqrt_nonneg hsqrt_lt
-  have ha : 0 < a := by
-    dsimp [a]
-    exact div_pos (add_pos_of_pos_of_nonneg hBpos hsqrt_nonneg) (by positivity)
-  have hb : 0 < b := by
-    dsimp [b]
-    exact div_pos (sub_pos.mpr hsqrt_lt) (by positivity)
-  have hsum : A * (a + b) = B := by
-    dsimp [a, b]
-    field_simp
-    ring
-  have hprod : A * a * b = C₀ := by
-    dsimp [a, b, delta] at hsqrt_sq ⊢
-    field_simp [hA.ne']
-    ring_nf at hsqrt_sq ⊢
-    nlinarith
-  rw [secondOrderPFOperator_eq_factor A B C₀ E a b p hA.ne' hsum hprod]
-  exact (hp.quadraticPFOperator_of_pos ha hb (div_nonneg hE hA.le)).const_mul hA
+  obtain ⟨s, hs0, hs⟩ : ∃ s, 0 ≤ s ∧ s ^ 2 = B ^ 2 - 4 * A * C₀ :=
+    ⟨Real.sqrt (B ^ 2 - 4 * A * C₀), Real.sqrt_nonneg _, Real.sq_sqrt (by linarith)⟩
+  have hsB : s < B := by nlinarith [mul_pos hA hC]
+  rw [secondOrderPFOperator_eq_factor A B C₀ E ((B + s) / (2 * A)) ((B - s) / (2 * A)) p
+    hA.ne' (by field_simp; ring) (by field_simp; nlinarith)]
+  exact (hp.quadraticPFOperator_of_pos (div_pos (by linarith) (by positivity))
+    (div_pos (by linarith) (by positivity)) (div_nonneg hE hA.le)).const_mul hA
 
 /-- The normalized operator `X D² + rho X D + X + gamma I`, the slice `A = C₀ = 1` of
 `secondOrderPFOperator`. -/

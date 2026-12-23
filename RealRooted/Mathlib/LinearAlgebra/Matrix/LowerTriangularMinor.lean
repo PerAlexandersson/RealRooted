@@ -52,26 +52,15 @@ theorem IsLowerTriangular.det_submatrix_eq_zero_of_lt {ι R : Type*} [LinearOrde
     (M.submatrix rows cols).det = 0 := by
   rw [Matrix.det_apply]
   refine Finset.sum_eq_zero fun σ _ ↦ ?_
-  have hex : ∃ i : Fin k, a ≤ i ∧ σ i ≤ a := by
+  obtain ⟨i, hai, hσa⟩ : ∃ i : Fin k, a ≤ i ∧ σ i ≤ a := by
     by_contra hno
     push Not at hno
-    have hsub : Finset.image σ (Finset.Ici a) ⊆ Finset.Ioi a := by
-      intro x hx
-      rcases Finset.mem_image.mp hx with ⟨i, hi, rfl⟩
-      exact Finset.mem_Ioi.mpr (hno i (Finset.mem_Ici.mp hi))
-    have hle : (Finset.Ici a).card ≤ (Finset.Ioi a).card := by
-      simpa [Finset.card_image_of_injective _ σ.injective] using Finset.card_le_card hsub
-    have hlt : (Finset.Ioi a).card < (Finset.Ici a).card :=
-      Finset.card_lt_card ⟨fun x hx ↦ Finset.mem_Ici.mpr (le_of_lt (Finset.mem_Ioi.mp hx)),
-        fun h ↦ lt_irrefl a (Finset.mem_Ioi.mp (h (Finset.mem_Ici.mpr le_rfl)))⟩
-    exact not_lt_of_ge hle hlt
-  obtain ⟨i, hai, hσa⟩ := hex
-  have hlt : rows (σ i) < cols i :=
-    lt_of_le_of_lt (hrows.monotone hσa) (lt_of_lt_of_le ha (hcols.monotone hai))
-  have hzero : (M.submatrix rows cols) (σ i) i = 0 := hM hlt
-  have hprod : (∏ j : Fin k, (M.submatrix rows cols) (σ j) j) = 0 :=
-    Finset.prod_eq_zero (Finset.mem_univ i) hzero
-  rw [hprod, smul_zero]
+    have := Finset.card_le_card_of_injOn σ (s := Finset.Ici a) (t := Finset.Ioi a)
+      (fun i hi ↦ Finset.mem_Ioi.mpr (hno i (Finset.mem_Ici.mp hi))) σ.injective.injOn
+    simp only [Fin.card_Ici, Fin.card_Ioi] at this
+    lia
+  rw [Finset.prod_eq_zero (Finset.mem_univ i)
+    (hM ((hrows.monotone hσa).trans_lt (ha.trans_le (hcols.monotone hai)))), smul_zero]
 
 /-- In a lower-triangular matrix `M`, every non-admissible minor with strictly increasing row and
 column indices vanishes. -/

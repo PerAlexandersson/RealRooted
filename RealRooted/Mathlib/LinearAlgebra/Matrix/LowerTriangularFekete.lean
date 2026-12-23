@@ -272,27 +272,17 @@ theorem IsLowerTriangular.admissible_minor_pos_nat_of_contiguous_pos {r : ℕ}
       StrictMono rows → StrictMono cols → IsAdmissibleMinor rows cols →
       0 < (M.submatrix rows cols).det := by
   intro s hsr rows cols hrows hcols hadm
-  match s with
-  | 0 =>
-    rw [Matrix.det_isEmpty]
-    exact zero_lt_one
-  | t + 1 =>
-    let N : ℕ := rows (Fin.last t) + 1
-    let MN : Matrix (Fin N) (Fin N) ℝ := M.submatrix Fin.val Fin.val
-    have hMN : MN.IsLowerTriangular := fun i j hij ↦ hM hij
-    have hMN_contig : ∀ ⦃u : ℕ⦄, 1 ≤ u → u ≤ r →
-        ∀ ⦃n₀ k₀ : ℕ⦄ (hn : n₀ + u ≤ N) (hk : k₀ ≤ n₀),
-        0 < (MN.submatrix (fun a : Fin u ↦ ⟨n₀ + a.1, by lia⟩)
-          (fun b : Fin u ↦ ⟨k₀ + b.1, by lia⟩)).det := by
-      intro u hu1 hur n₀ k₀ hn hk
-      exact hcontig hu1 hur hk
-    let rows' : Fin (t + 1) → Fin N := fun a ↦
-      ⟨rows a, Nat.lt_succ_of_le (hrows.monotone (Fin.le_last a))⟩
-    let cols' : Fin (t + 1) → Fin N := fun a ↦
-      ⟨cols a, Nat.lt_succ_of_le (le_trans (hadm a) (hrows.monotone (Fin.le_last a)))⟩
-    have hsub : M.submatrix rows cols = MN.submatrix rows' cols' := rfl
-    rw [hsub]
-    exact hMN.admissible_minor_pos_of_contiguous_pos hMN_contig hsr
+  cases s with
+  | zero => simp
+  | succ t =>
+    have hMN :
+        (M.submatrix (Fin.val : Fin (rows (Fin.last t) + 1) → ℕ) Fin.val).IsLowerTriangular :=
+      fun i j hij ↦ hM hij
+    exact hMN.admissible_minor_pos_of_contiguous_pos
+      (fun u hu1 hur n₀ k₀ hn hk ↦ hcontig hu1 hur hk) hsr
+      (rows := fun a ↦ ⟨rows a, Nat.lt_succ_of_le (hrows.monotone (Fin.le_last a))⟩)
+      (cols := fun a ↦
+        ⟨cols a, Nat.lt_succ_of_le ((hadm a).trans (hrows.monotone (Fin.le_last a)))⟩)
       (fun a b hab ↦ hrows hab) (fun a b hab ↦ hcols hab) (fun a ↦ hadm a)
 
 /-- Lower-triangular Fekete criterion for total nonnegativity of order `r` on an infinite matrix

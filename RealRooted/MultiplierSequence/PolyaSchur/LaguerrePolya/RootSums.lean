@@ -77,27 +77,21 @@ theorem IsLaguerrePolya.sum_inv_sq_sub_roots_le {f g : ℂ → ℂ}
     (p.roots.map (fun r => (x - r)⁻¹ ^ 2)).sum ≤
       ((_root_.deriv f (x : ℂ)).re / (f (x : ℂ)).re) ^ 2 -
         (_root_.deriv (_root_.deriv f) (x : ℂ)).re / (f (x : ℂ)).re := by
-  have hprod : f = (fun z => aeval z p) * g := funext hfg
-  have hpx : aeval (x : ℂ) p ≠ 0 := left_ne_zero_of_mul (hfg (x : ℂ) ▸ hx)
-  have hgx : g (x : ℂ) ≠ 0 := right_ne_zero_of_mul (hfg (x : ℂ) ▸ hx)
-  have hp0 : p ≠ 0 := by exact fun h => hpx (by rw [h, map_zero])
-  have hco : IsLaguerrePolya g :=
-    (hprod ▸ hf).of_aeval_mul hp hp0 hg
-  have hpre : (aeval (x : ℂ) p).re ≠ 0 := by
-    exact fun h => hpx (Complex.ext h ((isLaguerrePolya_aeval hp).im_ofReal x))
-  have hgre : (g (x : ℂ)).re ≠ 0 := by exact fun h => hgx (Complex.ext h (hco.im_ofReal x))
+  obtain rfl : f = (fun z => aeval z p) * g := funext hfg
+  have hco : IsLaguerrePolya g := hf.of_aeval_mul hp (fun h => hx (by simp [h])) hg
+  have hpre : (aeval (x : ℂ) p).re ≠ 0 := fun h =>
+    left_ne_zero_of_mul hx (Complex.ext h ((isLaguerrePolya_aeval hp).im_ofReal x))
+  have hgre : (g (x : ℂ)).re ≠ 0 := fun h =>
+    right_ne_zero_of_mul hx (Complex.ext h (hco.im_ofReal x))
   have hadd := log_curvature_mul (isLaguerrePolya_aeval hp) hco x hpre hgre
-  rw [← hprod] at hadd
-  have hbound := log_curvature_nonneg hco x hgre
-  have heval (q : ℝ[X]) : aeval (x : ℂ) q = ((q.eval x : ℝ) : ℂ) := by
-    simpa only [coe_algebraMap] using
-      aeval_algebraMap_apply_eq_algebraMap_eval (A := ℂ) x q
-  have hevalre (q : ℝ[X]) : (aeval (x : ℂ) q).re = q.eval x := by rw [heval, ofReal_re]
+  have hevalre (q : ℝ[X]) : (aeval (x : ℂ) q).re = q.eval x := by
+    simpa only [coe_algebraMap, ofReal_re] using
+      congrArg re (aeval_algebraMap_apply_eq_algebraMap_eval (A := ℂ) x q)
   have hderiv (q : ℝ[X]) : _root_.deriv (fun z : ℂ => aeval z q) =
       fun z => aeval z q.derivative := funext fun _ => q.deriv_aeval
   simp only [hderiv, hevalre] at hadd
-  rw [hp.sum_inv_sq_sub_roots (by simpa only [heval, ofReal_ne_zero] using hpx)]
-  linarith
+  rw [hp.sum_inv_sq_sub_roots (hevalre p ▸ hpre)]
+  linarith [log_curvature_nonneg hco x hgre]
 
 /-- A finite collection of zeros, with any multiplicities bounded by their analytic
 orders, satisfies the sharp reciprocal-square bound. -/

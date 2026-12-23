@@ -112,34 +112,19 @@ theorem IsPFMultiplierSequence.summable_expGenerating_majorant
     Summable (fun k => ‖gamma k‖ * R ^ k / k.factorial) := by
   by_cases hzero : gamma = 0
   · simp [hzero]
-  have hexists : ∃ n : ℕ, gamma n ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hzero (funext h)
-  let s := Nat.find hexists
-  have hsne : gamma s ≠ 0 := Nat.find_spec hexists
-  have hspos : 0 < gamma s :=
-    lt_of_le_of_ne (hgamma.nonneg s) (Ne.symm hsne)
-  have hshift := hgamma.shift s
-  have hspos' : 0 < (fun k => gamma (k + s)) 0 := by simpa using hspos
-  have hsum := hshift.summable_expGenerating_majorant_of_coeff_zero_pos hspos' R hR
-  apply (summable_nat_add_iff s).mp
-  refine Summable.of_nonneg_of_le
+  obtain ⟨s, hs⟩ := Function.ne_iff.mp hzero
+  have hsum := (hgamma.shift s).summable_expGenerating_majorant_of_coeff_zero_pos
+    (by simpa using (hgamma.nonneg s).lt_of_ne (Ne.symm hs)) R hR
+  refine (summable_nat_add_iff s).mp (Summable.of_nonneg_of_le
     (f := fun n => R ^ s * (‖gamma (n + s)‖ * R ^ n / n.factorial))
-    (fun n => by positivity) (fun n => ?_) (hsum.mul_left (R ^ s))
-  rw [Real.norm_of_nonneg (hgamma.nonneg (n + s))]
-  have hnum : 0 ≤ gamma (n + s) * (R ^ n * R ^ s) :=
-    mul_nonneg (hgamma.nonneg _) (mul_nonneg (pow_nonneg hR _) (pow_nonneg hR _))
-  have hfacpos : 0 < (n.factorial : ℝ) := by positivity
-  have hfacle : (n.factorial : ℝ) ≤ ((n + s).factorial : ℝ) := by
-    exact_mod_cast Nat.factorial_le (Nat.le_add_right n s)
+    (fun n => by positivity) (fun n => ?_) (hsum.mul_left _))
+  rw [Real.norm_of_nonneg (hgamma.nonneg _), pow_add]
   calc
-    gamma (n + s) * R ^ (n + s) / ((n + s).factorial : ℝ) =
-        (gamma (n + s) * (R ^ n * R ^ s)) / ((n + s).factorial : ℝ) := by
-      rw [pow_add]
-    _ ≤ (gamma (n + s) * (R ^ n * R ^ s)) / (n.factorial : ℝ) :=
-      div_le_div_of_nonneg_left hnum hfacpos hfacle
-    _ = R ^ s * (gamma (n + s) * R ^ n / (n.factorial : ℝ)) := by ring
+    _ ≤ gamma (n + s) * (R ^ n * R ^ s) / (n.factorial : ℝ) :=
+      div_le_div_of_nonneg_left
+        (mul_nonneg (hgamma.nonneg _) (mul_nonneg (pow_nonneg hR _) (pow_nonneg hR _)))
+        (by positivity) (by exact_mod_cast Nat.factorial_le (Nat.le_add_right _ _))
+    _ = _ := by ring
 
 /-- A PF multiplier sequence with positive zeroth coefficient has a
 Laguerre--Pólya complex exponential-generating function. -/
