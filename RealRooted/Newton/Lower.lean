@@ -122,30 +122,22 @@ theorem threeTermMean_low_mul_le_sq (t : Multiset ℝ) {a b : ℝ} (ha : 0 ≤ a
     threeTermMean t a b (k - 1) * threeTermMean t a b (k + 1) ≤
       threeTermMean t a b k ^ 2 := by
   have hE (j : ℕ) (hj : 1 ≤ j) (hj2 : j ≤ 2) : 0 ≤ elementaryMean t j := by
-    rcases (show j = 1 ∨ j = 2 by lia) with rfl | rfl
-    · exact hE1
-    · exact hE2
+    rcases (show j = 1 ∨ j = 2 by lia) with rfl | rfl <;> assumption
   let M := binomialMean t b 1
-  have hlog j (hj : 0 < j) (hj2 : j ≤ 2) (hjn : j < t.card) :
-      M (j - 1) * M (j + 1) ≤ M j ^ 2 :=
-    binomialMean_prefix_mul_le_sq t hb hE 1 j hj hj2 hjn
+  have hlog := binomialMean_prefix_mul_le_sq t hb hE 1
   rcases (show k = 1 ∨ k = 2 by lia) with rfl | rfl
-  · have h := hlog 1 (by lia) (by lia) hkn
-    have hn : 0 ≤ M 1 := binomialMean_nonneg t hb hE 1 (by lia)
-    simp only [Nat.sub_self] at h
-    simp only [Nat.sub_self, threeTermMean_zero]
+  · simp only [Nat.sub_self, threeTermMean_zero]
     change 1 * (M 2 + a * M 1) ≤ (M 1 + a * M 0) ^ 2
-    simp only [M, binomialMean_zero, mul_one, one_mul] at h hn ⊢
-    nlinarith [mul_nonneg ha hn, sq_nonneg a]
-  · have hcross : M 0 * M 3 ≤ M 1 * M 2 := by
-      have h := mul_le_of_logConcave (M := M) (l := 1) (k := 3) (by lia) (by lia)
+    simpa [M] using linear_convolution_mul_le_sq (A := 0) (B := 1) (C := M 1) (D := M 2) ha
+      (by simp) (by simpa [M] using hlog 1 (by lia) (by lia) hkn)
+      (by simpa using (binomialMean_nonneg t hb hE 1 (by lia) : 0 ≤ M 1))
+  · have hcross : M 0 * M 3 ≤ M 1 * M 2 :=
+      mul_le_of_logConcave (M := M) (l := 1) (k := 3) (by lia) (by lia)
         (fun q _ hq ↦ binomialMean_nonneg t hb hE 1 (by lia))
         (fun q hq hq' ↦ hlog q (by lia) (by lia) (by lia))
         (fun q hq hq' hp h0 h1 ↦ binomialMean_eq_zero_of_adj_eq_zero t hb hE
           (by lia) (by lia) hp h0 h1 (by lia) (by lia))
         (Or.inr (Or.inl (by simp [M])))
-      exact h
-    change (M 1 + a * M 0) * (M 3 + a * M 2) ≤ (M 2 + a * M 1) ^ 2
     exact linear_convolution_mul_le_sq ha (hlog 1 (by lia) (by lia) (by lia))
       (hlog 2 (by lia) (by lia) hkn) hcross
 

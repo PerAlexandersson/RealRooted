@@ -217,7 +217,7 @@ private lemma orderEmbOfFin_image {k : ℕ} {r : Fin k → Fin N} (hr : StrictMo
 /-- If `A` is totally nonnegative with positive determinant and `A * B = 1`,
 then the sign-conjugated
 inverse `((-1)^(i+j) B i j)` is totally nonnegative. -/
-private lemma tn_inverse_aux (A B : Matrix (Fin N) (Fin N) ℝ) (hAB : A * B = 1)
+private theorem tn_inverse_aux (A B : Matrix (Fin N) (Fin N) ℝ) (hAB : A * B = 1)
     (hdet : 0 < A.det)
     (hA : ∀ (m : ℕ) (f g : Fin m → Fin N), StrictMono f → StrictMono g →
       0 ≤ (A.submatrix f g).det)
@@ -228,26 +228,17 @@ private lemma tn_inverse_aux (A B : Matrix (Fin N) (Fin N) ℝ) (hAB : A * B = 1
   obtain ⟨ht, hct⟩ := orderEmbOfFin_image hc
   have hJ := jacobi_minor A B hAB hs ht
   rw [hrs, hct] at hJ
-  have e1 : (Matrix.of fun i j => (-1 : ℝ) ^ (r i : ℕ) * ((-1 : ℝ) ^ (c j : ℕ) * B (r i) (c j))).det
-      = (∏ i, (-1 : ℝ) ^ (r i : ℕ)) * ((∏ j, (-1 : ℝ) ^ (c j : ℕ)) * (B.submatrix r c).det) := by
-    rw [show Matrix.of (fun i j => (-1 : ℝ) ^ (r i : ℕ) *
-        ((-1 : ℝ) ^ (c j : ℕ) * B (r i) (c j))) =
-      Matrix.of (fun i j => (fun i => (-1 : ℝ) ^ (r i : ℕ)) i *
-        (Matrix.of fun i j => (fun j => (-1 : ℝ) ^ (c j : ℕ)) j *
-          (B.submatrix r c) i j) i j) from rfl, Matrix.det_mul_column, Matrix.det_mul_row]
-  have p1 : (∏ i, (-1 : ℝ) ^ (r i : ℕ)) = (-1) ^ (∑ z ∈ Finset.univ.image r, (z : ℕ)) := by
-    rw [Finset.prod_pow_eq_pow_sum, Finset.sum_image (fun x _ y _ h => hr.injective h)]
-  have p2 : (∏ j, (-1 : ℝ) ^ (c j : ℕ)) = (-1) ^ (∑ z ∈ Finset.univ.image c, (z : ℕ)) := by
-    rw [Finset.prod_pow_eq_pow_sum, Finset.sum_image (fun x _ y _ h => hc.injective h)]
-  rw [e1, p1, p2, ← mul_assoc, ← pow_add]
+  have p : ∀ {f : Fin k → Fin N}, StrictMono f →
+      ∏ i, (-1 : ℝ) ^ (f i : ℕ) = (-1) ^ (∑ z ∈ Finset.univ.image f, (z : ℕ)) := fun hf => by
+    rw [Finset.prod_pow_eq_pow_sum, Finset.sum_image (fun x _ y _ h => hf.injective h)]
+  have e1 := Matrix.det_mul_column (fun i => (-1 : ℝ) ^ (r i : ℕ))
+    (Matrix.of fun i j => (-1 : ℝ) ^ (c j : ℕ) * (B.submatrix r c) i j)
+  rw [Matrix.det_mul_row, p hr, p hc, ← mul_assoc, ← pow_add] at e1
+  refine le_of_le_of_eq ?_ e1.symm
   apply nonneg_of_mul_nonneg_left _ hdet
-  have hnonneg : 0 ≤
-      (-1 : ℝ) ^ (∑ z ∈ Finset.univ.image r, (z : ℕ) +
-        ∑ z ∈ Finset.univ.image c, (z : ℕ)) * A.det * (B.submatrix r c).det := by
-    rw [hJ]
-    exact hA _ _ _
-      (Finset.orderEmbOfFin _ _).strictMono (Finset.orderEmbOfFin _ _).strictMono
-  convert hnonneg using 1
+  have := hJ ▸ hA _ _ _
+    (Finset.orderEmbOfFin _ _).strictMono (Finset.orderEmbOfFin _ _).strictMono
+  convert this using 1
   ring
 
 /-- If a totally nonnegative real matrix has positive determinant, then its inverse, conjugated

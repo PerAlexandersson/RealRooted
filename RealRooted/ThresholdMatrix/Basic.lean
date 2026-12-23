@@ -138,14 +138,8 @@ lemma thresholdMatrix_has2x2_of_entry
         (((thresholdMatrix q rows).get i₂).get
           ⟨j₂.1, by rw [get_thresholdMatrix]; simp⟩) := by
   intro i₁ i₂ j₁ j₂ hi hj
-  let i₁' : Fin rows.length := ⟨i₁.1, by simpa using i₁.2⟩
-  let i₂' : Fin rows.length := ⟨i₂.1, by simpa using i₂.2⟩
-  have hi' : i₁' ≤ i₂' := hi
-  have h := hentry i₁' i₂' j₁ j₂ hi' hj
-  dsimp [i₁', i₂'] at h
-  rw [get_get_thresholdMatrix, get_get_thresholdMatrix,
-    get_get_thresholdMatrix, get_get_thresholdMatrix]
-  exact h
+  simp only [get_get_thresholdMatrix]
+  exact hentry (i₁.cast (by simp)) (i₂.cast (by simp)) j₁ j₂ hi hj
 
 theorem thresholdMatrix_preserves_interlacing_seq0_of_entry
     {q : ℕ} (rows : List (ℕ × ℝ[X]))

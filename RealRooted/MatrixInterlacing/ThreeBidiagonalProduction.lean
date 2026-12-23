@@ -267,19 +267,11 @@ theorem threeBidiagonalProduction_charpoly_interlaces_and_isCoprime
       IsCoprime (H n).charpoly (H (n + 1)).charpoly ∧
       ∀ x ∈ (H (n + 1)).charpoly.roots, 0 < x := by
   have hTN := isTotallyNonneg_threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂ (n + 1) h
-  have hdet' : (threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂ (n + 1)).det ≠ 0 := by
-    rw [det_threeBidiagonalProduction]
-    exact (Finset.prod_pos fun i _ => hdet i.val).ne'
-  have hsuper' (i : Fin n) :
-      0 < threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂ (n + 1) i.castSucc i.succ := by
-    rw [threeBidiagonalProduction_super]
-    exact hsuper i.val
-  have hsub' (i : Fin n) :
-      0 < threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂ (n + 1) i.succ i.castSucc := by
-    rw [threeBidiagonalProduction_sub]
-    exact hsub i.val
-  obtain ⟨hi, -, -, hno, hpos⟩ :=
-    hTN.leading_charpoly_strictInterlaces hdet' hsuper' hsub'
+  obtain ⟨hi, -, -, hno, hpos⟩ := hTN.leading_charpoly_strictInterlaces
+    (det_threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂ (n + 1) ▸
+      (Finset.prod_pos fun i _ => hdet i.val).ne')
+    (fun i => threeBidiagonalProduction_super d₀ s₀ d₁ s₁ d₂ s₂ i ▸ hsuper i.val)
+    (fun i => threeBidiagonalProduction_sub d₀ s₀ d₁ s₁ d₂ s₂ i ▸ hsub i.val)
   have hcop := hi.toStrictInterl.isCoprime_iff_no_common_root.mpr
     (fun x hx => hno x hx.symm)
   simp only [threeBidiagonalProduction_castSucc] at hi hcop

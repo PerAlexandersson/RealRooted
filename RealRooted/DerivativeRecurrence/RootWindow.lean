@@ -338,23 +338,17 @@ theorem threeTerm_interlaces_of_window_of_interlaces (W : ℝ → Prop)
     (hW0 : ∀ t ∈ (P 0).roots, W t) (hW1 : ∀ t ∈ (P 1).roots, W t)
     (h01 : Interlaces (P 0) (P 1)) :
     ∀ n, Interlaces (P n) (P (n + 1)) := by
-  have key : ∀ n, (∀ t ∈ (P n).roots, W t) ∧ (∀ t ∈ (P (n + 1)).roots, W t) ∧
-      Interlaces (P n) (P (n + 1)) := by
-    intro n
-    induction n with
-    | zero => exact ⟨hW0, hW1, h01⟩
-    | succ n ih =>
-        obtain ⟨hw0, hw1, hi⟩ := ih
-        have hne : P (n + 1) ≠ 0 := leadingCoeff_ne_zero.mp (hpos (n + 1)).ne'
-        have hF := hrec n
-        have hprec : StrictInterl (P (n + 1)) (a n * P (n + 1) + b n * P n) :=
-          strictInterl_of_interlaces_evalCoeff_nonpos hi (hpos n)
-            (by rw [← hF]; exact hpos (n + 2))
-            (by rw [← hF, hdeg, hdeg]; lia) (by rw [← hF, hdeg, hdeg]; lia)
-            (fun r hr => hb n r (hw1 r ((mem_roots hne).mpr hr)))
-        rw [← hF] at hprec
-        exact ⟨hw1, hW n hi hw0 hw1, hprec.toInterlaces (by rw [hdeg, hdeg]; lia)⟩
-  exact fun n => (key n).2.2
+  suffices key : ∀ n, (∀ t ∈ (P n).roots, W t) ∧ (∀ t ∈ (P (n + 1)).roots, W t) ∧
+      Interlaces (P n) (P (n + 1)) from fun n => (key n).2.2
+  intro n
+  induction n with
+  | zero => exact ⟨hW0, hW1, h01⟩
+  | succ n ih =>
+    obtain ⟨hw0, hw1, hi⟩ := ih
+    have hp := strictInterl_of_interlaces_evalCoeff_nonpos hi (hpos n) (hrec n ▸ hpos (n + 2))
+      (by simp [← hrec n, hdeg]) (by simp [← hrec n, hdeg, Nat.add_assoc])
+      (fun r hr => hb n r (hw1 r ((mem_roots (leadingCoeff_ne_zero.mp (hpos (n + 1)).ne')).mpr hr)))
+    exact ⟨hw1, hW n hi hw0 hw1, (hrec n ▸ hp).toInterlaces (by simp [hdeg, Nat.add_assoc])⟩
 
 /-- Interlacing of a three-term recurrence from a root window `W`. -/
 theorem threeTerm_interlaces_of_window (W : ℝ → Prop)

@@ -319,38 +319,26 @@ theorem exists_mapF_eq_of_mem_polytopeF {S : Matrix (Fin n) (Fin n) 𝕜} (hS : 
   obtain ⟨Q, hSQ⟩ := exists_eigenbasisMatrix hS
   exact ⟨orthantCoordMap Q hSQ.unitary p₀, (mapF_orthantCoordMap hSQ p₀).trans htilde⟩
 
-private lemma tildeG_interlacing_converse {n : ℕ} {lam : Fin n → ℝ} (hlam : Monotone lam)
+private theorem tildeG_interlacing_converse {n : ℕ} {lam : Fin n → ℝ} (hlam : Monotone lam)
     {μ : EuclideanSpace ℝ (Fin (n + 1))} (hμ : μ ∈ polytopeG lam) :
     ∃ (p : EuclideanSpace ℝ (Fin n)) (c : ℝ), tildeG lam (p, c) = μ := by
-  obtain ⟨p, c, hpc_eq⟩ : ∃ (p : ℕ → EuclideanSpace ℝ (Fin n)) (c : ℕ → ℝ),
-      ∀ m, tildeG (perturbLam lam m) (p m, c m) = perturbVec μ m := by
-    have hex : ∀ m : ℕ, ∃ (q : EuclideanSpace ℝ (Fin n)) (d : ℝ),
-        tildeG (perturbLam lam m) (q, d) = perturbVec μ m := by
-      intro m
-      obtain ⟨e, _, _, he, _, _, _⟩ := tildeGHomeomorph (strictMono_perturbLam hlam m)
-      let q := e.symm ⟨perturbVec μ m, perturb_mem_polytopeG hμ m⟩
-      exact ⟨q.1.1, q.1.2, (he q).symm.trans (congrArg Subtype.val (e.apply_symm_apply _))⟩
-    choose p c hpc using hex
-    exact ⟨p, c, hpc⟩
+  choose p c hpc_eq using fun m : ℕ ↦ show ∃ (q : EuclideanSpace ℝ (Fin n)) (d : ℝ),
+      tildeG (perturbLam lam m) (q, d) = perturbVec μ m from by
+    obtain ⟨e, _, _, he, _, _, _⟩ := tildeGHomeomorph (strictMono_perturbLam hlam m)
+    let q := e.symm ⟨perturbVec μ m, perturb_mem_polytopeG hμ m⟩
+    exact ⟨q.1.1, q.1.2, (he q).symm.trans (congrArg Subtype.val (e.apply_symm_apply _))⟩
   obtain ⟨p₀, _, φ, hφ, hp_tendsto⟩ :=
     @IsCompact.tendsto_subseq _ _ (firstCountable_euclidean n) _ p
       (isCompact_closedBall_euclidean n 0
         (Real.sqrt ((∑ j : Fin (n + 1), (|μ j| + ((n + 1 : ℕ) : ℝ)) ^ 2) / 2)))
       fun m ↦ tildeG_perturb_mem_closedBall lam μ m (p m) (c m) (hpc_eq m)
-  obtain ⟨c₀, hc₀_eq⟩ : ∃ c₀ : ℝ, c₀ = (∑ j : Fin (n + 1), μ j) - ∑ i : Fin n, lam i := ⟨_, rfl⟩
-  have hc_tendsto : Tendsto (c ∘ φ) atTop (𝓝 c₀) := by
-    have hμ_sum : Tendsto (fun k ↦ ∑ j : Fin (n + 1), perturbVec μ (φ k) j) atTop
-        (𝓝 (∑ j : Fin (n + 1), μ j)) :=
-      (continuous_sum_euclidean.tendsto μ).comp (tendsto_perturbVec μ hφ)
-    have hlam_sum : Tendsto (fun k ↦ ∑ i : Fin n, perturbLam lam (φ k) i) atTop
-        (𝓝 (∑ i : Fin n, lam i)) :=
-      (continuous_sum_pi.tendsto lam).comp (tendsto_perturbLam lam hφ)
-    rw [hc₀_eq]
-    exact (hμ_sum.sub hlam_sum).congr fun k ↦ (tildeG_perturb_c_eq lam μ (φ k) _ _ (hpc_eq _)).symm
-  have hlim_lhs' : Tendsto (fun k ↦ perturbVec μ (φ k)) atTop (𝓝 (tildeG lam (p₀, c₀))) :=
-    (tildeG_tendsto_of_tendsto hφ hp_tendsto hc_tendsto).congr fun k ↦ hpc_eq (φ k)
-  have : T2Space (EuclideanSpace ℝ (Fin (n + 1))) := t2Space_euclidean (n + 1)
-  exact ⟨p₀, c₀, tendsto_nhds_unique hlim_lhs' (tendsto_perturbVec μ hφ)⟩
+  have hc_tendsto : Tendsto (c ∘ φ) atTop (𝓝 ((∑ j : Fin (n + 1), μ j) - ∑ i : Fin n, lam i)) :=
+    (((continuous_sum_euclidean.tendsto μ).comp (tendsto_perturbVec μ hφ)).sub
+      ((continuous_sum_pi.tendsto lam).comp (tendsto_perturbLam lam hφ))).congr
+      fun k ↦ (tildeG_perturb_c_eq lam μ (φ k) _ _ (hpc_eq _)).symm
+  have hlim_lhs' := (tildeG_tendsto_of_tendsto hφ hp_tendsto hc_tendsto).congr fun k ↦ hpc_eq (φ k)
+  have := t2Space_euclidean (n + 1)
+  exact ⟨p₀, _, tendsto_nhds_unique hlim_lhs' (tendsto_perturbVec μ hφ)⟩
 
 /-- **Cauchy interlacing theorem (converse direction)**: for any
 `n × n` Hermitian matrix `S` with ascending eigenvalues `λ_0 ≤ ... ≤ λ_{n-1}` and any

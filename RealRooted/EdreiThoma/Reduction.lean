@@ -19,21 +19,17 @@ def expSeq (ε : ℝ) (n : ℕ) : ℝ := ε ^ n / (n.factorial : ℝ)
 
 /-! ### Auxiliary lemmas -/
 
-private lemma toeplitz_conv_eq_sum (a b : ℕ → ℝ) {N i : ℕ} (hi : i < N) (j : ℕ) :
+private theorem toeplitz_conv_eq_sum (a b : ℕ → ℝ) {N i : ℕ} (hi : i < N) (j : ℕ) :
     toeplitz (natCauchyConvolution a b) i j = ∑ l : Fin N, toeplitz a i l * toeplitz b l j := by
-  rw [Fin.sum_univ_eq_sum_range (fun l => toeplitz a i l * toeplitz b l j)]
-  rw [← Finset.sum_range_add_sum_Ico _ (show i + 1 ≤ N by lia)]
-  rw [Finset.sum_eq_zero (s := Finset.Ico (i+1) N) (fun l hl => by
-      simp only [Finset.mem_Ico] at hl; simp [toeplitz_apply, show ¬ l ≤ i by lia])]
-  rw [add_zero, ← Finset.sum_range_reflect]
-  rw [Finset.sum_congr rfl (g := fun k => a k * (if j ≤ i - k then b (i - k - j) else 0))
-    (by
-      intro k hk
-      simp only [Finset.mem_range] at hk
-      have hik : i - (i - k) = k := by lia
-      simp [toeplitz_apply, hik])]
-  unfold natCauchyConvolution
-  rw [toeplitz_apply]
+  rw [Fin.sum_univ_eq_sum_range (fun l => toeplitz a i l * toeplitz b l j),
+    ← Finset.sum_range_add_sum_Ico _ (show i + 1 ≤ N by lia),
+    Finset.sum_eq_zero (s := Finset.Ico (i + 1) N) fun l hl => by
+      simp [toeplitz_apply, Nat.not_le_of_gt (Finset.mem_Ico.mp hl).1],
+    add_zero, ← Finset.sum_range_reflect,
+    Finset.sum_congr rfl (g := fun k => a k * (if j ≤ i - k then b (i - k - j) else 0))
+      fun k hk => by
+        simp [toeplitz_apply, Nat.sub_sub_self (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]]
+  simp only [natCauchyConvolution, toeplitz_apply]
   split_ifs with hji
   · symm
     rw [← Finset.sum_subset (Finset.range_subset_range.mpr (by lia : i - j + 1 ≤ i + 1))]
@@ -43,9 +39,7 @@ private lemma toeplitz_conv_eq_sum (a b : ℕ → ℝ) {N i : ℕ} (hi : i < N) 
     · intro k hk hk'
       simp only [Finset.mem_range] at hk hk'
       rw [ite_eq_right (by lia), mul_zero]
-  · symm
-    refine Finset.sum_eq_zero fun k hk => ?_
-    rw [ite_eq_right (by lia), mul_zero]
+  · exact (Finset.sum_eq_zero fun k _ => by rw [ite_eq_right (by lia), mul_zero]).symm
 
 /-- The increasing enumeration (as natural numbers) of an `n`-subset of `Fin N`. -/
 private def sEnum {N n : ℕ}

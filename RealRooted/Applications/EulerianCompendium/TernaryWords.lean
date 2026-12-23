@@ -324,26 +324,10 @@ theorem ternaryWordRunEnumerator_eq_threeStep (n : ℕ) :
       simp only [ternaryRunThreeStep, Polynomial.C_ofNat]
     · rw [ternaryWordRunEnumerator_two]
       simp only [ternaryRunThreeStep]
-    · rw [ternaryWordRunEnumerator_three]
-      change _ = ternaryRunThreeStep (0 + 3)
-      rw [ternaryRunThreeStep_succ_three 0]
+    · rw [ternaryWordRunEnumerator_three, ternaryRunThreeStep_succ_three 0]
       simp only [ternaryRunThreeStep, mul_one]
-    · have h3 := ih (n + 3) (by lia)
-      have h2 := ih (n + 2) (by lia)
-      have h1 := ih (n + 1) (by lia)
-      calc
-        ternaryWordRunEnumerator (n + 4) =
-            3 * X * ternaryWordRunEnumerator (n + 3) +
-              3 * X * (1 - X) * ternaryWordRunEnumerator (n + 2) +
-              X * (1 - X) ^ 2 * ternaryWordRunEnumerator (n + 1) :=
-          ternaryWordRunEnumerator_succ_three_step n
-        _ = 3 * X * ternaryRunThreeStep (n + 3) +
-              3 * X * (1 - X) * ternaryRunThreeStep (n + 2) +
-              X * (1 - X) ^ 2 * ternaryRunThreeStep (n + 1) := by
-          rw [h3, h2, h1]
-        _ = ternaryRunThreeStep (n + 4) := by
-          rw [show n + 4 = (n + 1) + 3 by lia,
-            ternaryRunThreeStep_succ_three (n + 1)]
+    · rw [ternaryWordRunEnumerator_succ_three_step, ternaryRunThreeStep_succ_three (n + 1),
+        ih (n + 3) (by lia), ih (n + 2) (by lia), ih (n + 1) (by lia)]
 
 /-- The paper's ternary-run polynomial enumerates actual ternary words. -/
 theorem ternaryWordRunEnumerator_eq_ternaryRunPolynomial (n : ℕ) :

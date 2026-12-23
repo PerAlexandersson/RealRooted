@@ -255,19 +255,17 @@ private lemma rankOnePerturb_diagonal_insertZero_submatrix {n : ℕ} (lam : Fin 
   · have hab' : i.succAbove a ≠ i.succAbove b := (Fin.strictMono_succAbove i).injective.ne hab
     simp [rankOnePerturb_def, Matrix.vecMulVec_apply, insertZero_apply_succAbove, hab, hab']
 
-private lemma tildeF_insertZero_eq_of_split {n : ℕ} {lam : Fin (n + 1) → ℝ}
+private theorem tildeF_insertZero_eq_of_split {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (i k : Fin (n + 1)) (q : EuclideanSpace ℝ (Fin n))
     (hk_lt : ∀ j : Fin n, (j : ℕ) < k.1 → tildeF (lam ∘ i.succAbove) q j ≤ lam i)
     (hk_ge : ∀ j : Fin n, k.1 ≤ (j : ℕ) → lam i ≤ tildeF (lam ∘ i.succAbove) q j) :
     tildeF lam (insertZero i q) =
       WithLp.toLp 2 (k.insertNth (α := fun _ ↦ ℝ) (lam i) (tildeF (lam ∘ i.succAbove) q).ofLp) := by
-  let M := rankOnePerturb (Matrix.diagonal lam) (insertZero i q)
-  have hM : M.IsHermitian :=
-    isHermitian_rankOnePerturb (Matrix.isHermitian_diagonal lam) (insertZero i q)
+  have hM := isHermitian_rankOnePerturb (Matrix.isHermitian_diagonal lam) (insertZero i q)
   have hsub := rankOnePerturb_diagonal_insertZero_submatrix lam i q
-  have hμ'_j : ∀ j : Fin n,
-      (hM.submatrix i.succAbove).eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm j) =
-        (tildeF (lam ∘ i.succAbove) q).ofLp j := fun j ↦ by
+  have hμ : (fun j : Fin n ↦
+      (hM.submatrix i.succAbove).eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm j)) =
+      (tildeF (lam ∘ i.succAbove) q).ofLp := funext fun j ↦ by
     simp only [tildeF_def, mapF_apply]
     exact congrFun (IsHermitian.eigenvaluesInc_congr hsub _ _) _
   ext r
@@ -275,12 +273,8 @@ private lemma tildeF_insertZero_eq_of_split {n : ℕ} {lam : Fin (n + 1) → ℝ
   rw [eigenvaluesInc_insert_of_zero_rowCol hM i (lam i)
     (fun j ↦ rankOnePerturb_diagonal_insertZero_row lam i j q)
     (fun j ↦ rankOnePerturb_diagonal_insertZero_col lam i j q) k
-    (fun j hj ↦ by rw [hμ'_j j]; exact hk_lt j hj)
-    (fun j hj ↦ by rw [hμ'_j j]; exact hk_ge j hj) r]
-  have hμ'_fun : (fun j : Fin n ↦
-      (hM.submatrix i.succAbove).eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm j)) =
-      (tildeF (lam ∘ i.succAbove) q).ofLp := funext hμ'_j
-  rw [hμ'_fun]
+    (fun j hj ↦ (congrFun hμ j).trans_le (hk_lt j hj))
+    (fun j hj ↦ (hk_ge j hj).trans_eq (congrFun hμ j).symm) r, hμ]
   simp only [tildeF_def]
 
 /-- On the first orthant face (`i = 0`), `tildeF lam (insertZero 0 q)` fixes the smallest
@@ -308,36 +302,20 @@ theorem tildeF_insertZero_zero_mem {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam :
   rw [tildeF_insertZero_zero hlam q]
   simp
 
-private lemma tildeF_insertZero_succ_split {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
+private theorem tildeF_insertZero_succ_split {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (i : Fin (n + 1)) (hi : 0 < i.1) (q : EuclideanSpace ℝ (Fin n)) :
     let μ' := tildeF (lam ∘ i.succAbove) q
     (∀ j : Fin n, (j : ℕ) < i.1 - 1 → μ' j ≤ lam i) ∧
     (∀ j : Fin n, i.1 - 1 < (j : ℕ) → lam i ≤ μ' j) := by
   intro μ'
-  let iPrev : Fin n := ⟨i.1 - 1, by lia⟩
-  have hlamHat : StrictMono (lam ∘ i.succAbove) := hlam.comp (Fin.strictMono_succAbove i)
-  have hmem : μ' ∈ polytopeF (lam ∘ i.succAbove) := tildeF_mem_polytopeF_of_strictMono hlamHat q
+  have hmem : μ' ∈ polytopeF (lam ∘ i.succAbove) :=
+    tildeF_mem_polytopeF_of_strictMono (hlam.comp (Fin.strictMono_succAbove i)) q
   refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
   · have hj1 : j.1 + 1 < n := by lia
-    have hup : μ' j ≤ (lam ∘ i.succAbove) ⟨j.1 + 1, hj1⟩ := (hmem j).2 hj1
-    have hle : (⟨j.1 + 1, hj1⟩ : Fin n) ≤ iPrev := Fin.le_def.mpr (by dsimp [iPrev]; lia)
-    have hprev_eq : i.succAbove iPrev = ⟨i.1 - 1, by lia⟩ := by
-      rw [Fin.succAbove_of_castSucc_lt _ _ (Fin.lt_def.mpr (by dsimp [iPrev]; lia))]
-      ext; rfl
-    have hlt_i : (lam ∘ i.succAbove) iPrev < lam i := by
-      simp only [Function.comp_apply, hprev_eq]
-      exact hlam (Fin.lt_def.mpr (by dsimp; lia))
-    exact hup.trans ((hlamHat.monotone hle).trans hlt_i.le)
-  · have hsucc_lt : iPrev.1 + 1 < n := by dsimp [iPrev]; lia
-    let iNext : Fin n := ⟨iPrev.1 + 1, hsucc_lt⟩
-    have hnext_eq : i.succAbove iNext = ⟨i.1 + 1, by lia⟩ := by
-      rw [Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.mpr (by dsimp [iNext, iPrev]; lia))]
-      ext; dsimp [iNext, iPrev]; lia
-    have hgt_i : lam i < (lam ∘ i.succAbove) iNext := by
-      simp only [Function.comp_apply, hnext_eq]
-      exact hlam (Fin.lt_def.mpr (by dsimp; lia))
-    have hle : iNext ≤ j := Fin.le_def.mpr (by dsimp [iNext, iPrev]; lia)
-    exact hgt_i.le.trans ((hlamHat.monotone hle).trans (hmem j).1)
+    refine ((hmem j).2 hj1).trans (hlam.monotone (Fin.le_of_lt ?_))
+    exact (Fin.succAbove_lt_iff_castSucc_lt _ _).2 (Fin.lt_def.2 (by simpa using by lia))
+  · refine le_trans (hlam.monotone (Fin.le_of_lt ?_)) (hmem j).1
+    exact (Fin.lt_succAbove_iff_le_castSucc _ _).2 (Fin.le_def.2 (by simpa using by lia))
 
 /-- **Face creasing for `tildeF` (first branch, `i > 0`)**: when the `(i - 1)`-th reduced
 eigenvalue is at most `lam i`, `lam i` is inserted at index `i`. -/
@@ -465,50 +443,36 @@ private theorem borderedMatrix_diagonal_insertZero_submatrix {n : ℕ} (lam : Fi
       borderedMatrix_apply_castSucc_last, borderedMatrix_apply_castSucc_castSucc,
       insertZero_apply_succAbove, Matrix.diagonal_apply]
 
-private lemma tildeG_insertZero_split {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
+private theorem tildeG_insertZero_split {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (i : Fin (n + 1)) (q : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
     let μ' := tildeG (lam ∘ i.succAbove) (q, c)
     (∀ j : Fin (n + 1), (j : ℕ) < i.1 → μ' j ≤ lam i) ∧
     (∀ j : Fin (n + 1), i.1 < (j : ℕ) → lam i ≤ μ' j) := by
   intro μ'
-  have hlamHat : StrictMono (lam ∘ i.succAbove) := hlam.comp (Fin.strictMono_succAbove i)
   have hmem : μ' ∈ polytopeG (lam ∘ i.succAbove) :=
-    tildeG_mem_polytopeG_of_strictMono hlamHat q c
+    tildeG_mem_polytopeG_of_strictMono (hlam.comp (Fin.strictMono_succAbove i)) q c
   refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
-  · let r : Fin n := ⟨j.1, by lia⟩
-    have hjr : j = r.castSucc := Fin.ext rfl
-    have hsucc_eq : i.succAbove r = r.castSucc :=
-      Fin.succAbove_of_castSucc_lt _ _ (Fin.lt_def.mpr (by dsimp [r]; lia))
-    have hlt_i : (lam ∘ i.succAbove) r < lam i := by
-      simp only [Function.comp_apply, hsucc_eq]
-      exact hlam (Fin.lt_def.mpr (by dsimp [r]; lia))
-    rw [hjr]
-    exact (hmem r).1.trans hlt_i.le
-  · let r : Fin n := ⟨j.1 - 1, by lia⟩
-    have hjr : j = r.succ := Fin.ext (by dsimp [r]; lia)
-    have hsucc_eq : i.succAbove r = r.succ :=
-      Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.mpr (by dsimp [r]; lia))
-    have hgt_i : lam i < (lam ∘ i.succAbove) r := by
-      simp only [Function.comp_apply, hsucc_eq]
-      exact hlam (Fin.lt_def.mpr (by dsimp [r]; lia))
-    rw [hjr]
-    exact hgt_i.le.trans (hmem r).2
+  · refine (hmem ⟨j.1, by lia⟩).1.trans (hlam.monotone (Fin.le_of_lt ?_))
+    exact (Fin.succAbove_lt_iff_castSucc_lt _ _).2 (Fin.lt_def.2 hj)
+  · induction j using Fin.cases with
+    | zero => simp at hj
+    | succ r =>
+      refine le_trans (hlam.monotone (Fin.le_of_lt ?_)) (hmem r).2
+      exact (Fin.lt_succAbove_iff_le_castSucc _ _).2 (Fin.le_def.2 (by simpa using by lia))
 
-private lemma tildeG_insertZero_eq_of_split {n : ℕ} {lam : Fin (n + 1) → ℝ}
+private theorem tildeG_insertZero_eq_of_split {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (i : Fin (n + 1)) (k : Fin (n + 2)) (q : EuclideanSpace ℝ (Fin n)) (c : ℝ)
     (hk_lt : ∀ j : Fin (n + 1), (j : ℕ) < k.1 → tildeG (lam ∘ i.succAbove) (q, c) j ≤ lam i)
     (hk_ge : ∀ j : Fin (n + 1), k.1 ≤ (j : ℕ) → lam i ≤ tildeG (lam ∘ i.succAbove) (q, c) j) :
     tildeG lam (insertZero i q, c) =
       WithLp.toLp 2 (k.insertNth (α := fun _ ↦ ℝ) (lam i)
         (tildeG (lam ∘ i.succAbove) (q, c)).ofLp) := by
-  let M := borderedMatrix (Matrix.diagonal lam) (insertZero i q) c
-  have hM : M.IsHermitian :=
-    isHermitian_borderedMatrix (Matrix.isHermitian_diagonal lam) (insertZero i q) c
+  have hM := isHermitian_borderedMatrix (Matrix.isHermitian_diagonal lam) (insertZero i q) c
   have hsub := borderedMatrix_diagonal_insertZero_submatrix lam i q c
-  have hμ'_j : ∀ j : Fin (n + 1),
+  have hμ : (fun j : Fin (n + 1) ↦
       (hM.submatrix (Fin.castSucc i).succAbove).eigenvaluesInc
-        (Fin.cast (Fintype.card_fin (n + 1)).symm j) =
-        (tildeG (lam ∘ i.succAbove) (q, c)).ofLp j := fun j ↦ by
+        (Fin.cast (Fintype.card_fin (n + 1)).symm j)) =
+      (tildeG (lam ∘ i.succAbove) (q, c)).ofLp := funext fun j ↦ by
     simp only [tildeG_def, mapG_apply]
     exact congrFun (IsHermitian.eigenvaluesInc_congr hsub _ _) _
   ext r
@@ -516,13 +480,8 @@ private lemma tildeG_insertZero_eq_of_split {n : ℕ} {lam : Fin (n + 1) → ℝ
   rw [eigenvaluesInc_insert_of_zero_rowCol hM (Fin.castSucc i) (lam i)
     (fun j ↦ borderedMatrix_diagonal_insertZero_row lam i j q c)
     (fun j ↦ borderedMatrix_diagonal_insertZero_col lam i j q c) k
-    (fun j hj ↦ by rw [hμ'_j j]; exact hk_lt j hj)
-    (fun j hj ↦ by rw [hμ'_j j]; exact hk_ge j hj) r]
-  have hμ'_fun : (fun j : Fin (n + 1) ↦
-      (hM.submatrix (Fin.castSucc i).succAbove).eigenvaluesInc
-        (Fin.cast (Fintype.card_fin (n + 1)).symm j)) =
-      (tildeG (lam ∘ i.succAbove) (q, c)).ofLp := funext hμ'_j
-  rw [hμ'_fun]
+    (fun j hj ↦ (congrFun hμ j).trans_le (hk_lt j hj))
+    (fun j hj ↦ (hk_ge j hj).trans_eq (congrFun hμ j).symm) r, hμ]
   simp only [tildeG_def]
 
 /-- **Face creasing for `tildeG` (first branch)**: when `μ' i ≤ lam i`, `lam i` is inserted at

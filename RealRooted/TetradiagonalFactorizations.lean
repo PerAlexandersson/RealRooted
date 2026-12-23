@@ -34,21 +34,15 @@ theorem tetradiagonalMatrix_eq_threeBidiagonalProduction_of_coefficients
   rw [Matrix.threeBidiagonalProduction_apply]
   simp only [tetradiagonalMatrix, Matrix.bandedLowerHessenberg_apply]
   split_ifs with hdiag hsuper hsub htwo
-  · cases hi : i.val with
-    | zero => simp [Matrix.threeBidiagonalDiag, hd0 (by have := i.isLt; lia)]
-    | succ k =>
-        have hk : k < N - 1 := by have := i.isLt; lia
-        simp only [Matrix.threeBidiagonalDiag, one_mul, mul_one, (hab.1 k hk).2.2]
-        exact hd k (by have := i.isLt; lia)
+  · cases hk : i.val with
+    | zero => simp [Matrix.threeBidiagonalDiag, hd0 (by lia)]
+    | succ k => simpa [Matrix.threeBidiagonalDiag, (hab.1 k (by lia)).2.2] using hd k (by lia)
   · norm_num
-  · have hj : j.val < N - 1 := by have := i.isLt; lia
-    rw [hsub, hs j.val (by have := i.isLt; lia)]
+  · rw [hsub, hs j.val (by lia)]
     cases hjv : j.val with
     | zero => simp [hm0, Matrix.threeBidiagonalSub, (hab.1 0 (by lia)).2.2]
-    | succ k =>
-        simp only [Matrix.threeBidiagonalSub, one_mul, mul_one,
-          (hab.1 (k + 1) (by lia)).2.2, hab.2 k (by lia)]
-  · rw [htwo, ht j.val (by have := i.isLt; lia), hab.2 j.val (by have := i.isLt; lia)]
+    | succ k => simp [Matrix.threeBidiagonalSub, (hab.1 (k + 1) (by lia)).2.2, hab.2 k (by lia)]
+  · rw [htwo, ht j.val (by lia), hab.2 j.val (by lia)]
   · rfl
 
 /-- A split on the lower entries visible in one section gives its matrix

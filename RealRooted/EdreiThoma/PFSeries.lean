@@ -60,33 +60,23 @@ lemma toepMat_mul {a c : ℕ → ℝ}
     (N : ℕ) : toepMat a N * toepMat c N = 1 := by
   ext i j
   simp only [Matrix.mul_apply, toepMat, Matrix.of_apply, Matrix.one_apply]
+  have hz (l : ℕ) (hl : ¬ (j ≤ l ∧ l ≤ i)) : toeplitz a i l * toeplitz c l j = 0 := by
+    rw [toeplitz_apply, toeplitz_apply]
+    split_ifs <;> simp_all
   rcases lt_or_ge (i : ℕ) j with hij | hij
-  · rw [ite_eq_right (by intro e; subst e; exact lt_irrefl _ hij)]
-    apply Finset.sum_eq_zero
-    intro l _
-    simp only [toeplitz_apply]
-    split_ifs <;> first | (exfalso; lia) | simp
-  · have := Fin.sum_univ_eq_sum_range
-      (fun l => toeplitz a i l * toeplitz c l j) N
-    rw [this]
-    have hsub : Finset.Ico (j : ℕ) (i + 1) ⊆ Finset.range N := by intro l hl; simp at hl ⊢; lia
-    rw [← Finset.sum_subset hsub (fun l _ hl => by
-      simp only [Finset.mem_Ico, not_and_or, not_le, not_lt] at hl
-      simp only [toeplitz_apply]; split_ifs <;> first | (exfalso; lia) | simp)]
-    rw [Finset.sum_Ico_eq_sum_range]
-    have h2 : (i : ℕ) + 1 - j = (i - j : ℕ) + 1 := by lia
-    rw [h2]
-    have h3 : ∀ q ∈ Finset.range ((i - j : ℕ) + 1),
-        toeplitz a i (j + q) * toeplitz c (j + q) j = c q * a ((i - j : ℕ) - q) := by
-      intro q hq
-      simp at hq
-      simp only [toeplitz_apply]
-      rw [ite_eq_left (by lia), ite_eq_left (by lia)]
-      rw [mul_comm]; congr 2 <;> lia
-    rw [Finset.sum_congr rfl h3, hconv]
-    congr 1
-    simp only [Fin.ext_iff, eq_iff_iff]
-    lia
+  · rw [ite_eq_right (Fin.ne_of_lt hij)]
+    exact Finset.sum_eq_zero fun l _ => hz l (by lia)
+  · rw [Fin.sum_univ_eq_sum_range (fun l => toeplitz a i l * toeplitz c l j) N,
+      ← Finset.sum_subset (s₁ := Finset.Ico (j : ℕ) (i + 1))
+        (fun l hl => Finset.mem_range.mpr (Nat.lt_of_lt_of_le (Finset.mem_Ico.mp hl).2 i.2))
+        fun l _ hl => hz l fun h => hl (Finset.mem_Ico.mpr ⟨h.1, Nat.lt_succ_of_le h.2⟩),
+      Finset.sum_Ico_eq_sum_range, show (i : ℕ) + 1 - j = (i - j : ℕ) + 1 by lia]
+    refine (Finset.sum_congr rfl fun q hq => ?_).trans ((hconv (i - j)).trans ?_)
+    · simp only [Finset.mem_range] at hq
+      rw [toeplitz_apply, toeplitz_apply, ite_eq_left (by lia), ite_eq_left (by lia), mul_comm,
+        Nat.add_sub_cancel_left, Nat.sub_add_eq]
+    · exact if_congr ((by lia : (i : ℕ) - j = 0 ↔ (i : ℕ) = j).trans Fin.ext_iff.symm)
+        rfl rfl
 
 /-- A unit-leading Toeplitz block is unitriangular, so its determinant is `1`. -/
 lemma toepMat_det {a : ℕ → ℝ} (h0 : a 0 = 1) (N : ℕ) : (toepMat a N).det = 1 := by
