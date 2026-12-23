@@ -39,7 +39,7 @@ give one of the two orders, hence the multiplicity bound; the Wronskian `W(f, g)
 nonnegative Wronskians, so the Wronskian converse fixes the order `f ≪ g`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology Polynomial
 

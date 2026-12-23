@@ -54,6 +54,7 @@ public import RealRooted.ArrayPolynomialDeterminantIdentification
 public import RealRooted.ArrayPolynomialDeterminantRecurrence
 public import RealRooted.ArrayPolynomialSchur
 public import RealRooted.ArrayPolynomialWeights
+public import RealRooted.BalancedArrays.UniformCaps
 public import RealRooted.BalancedRunTransformation
 public import RealRooted.BalancedRunTransformation.Interlacing
 public import RealRooted.BalancedRunTransformation.Preservation
@@ -204,6 +205,7 @@ public import RealRooted.CauchyInterlacing.Polynomial
 public import RealRooted.CauchyInterlacing.PseudoSimilarity
 public import RealRooted.CauchyInterlacing.RankOne
 public import RealRooted.CauchyInterlacing.Submatrix
+public import RealRooted.Challenges.Combinatorial.BalancedArrays
 public import RealRooted.Challenges.Combinatorial.BigDescents321
 public import RealRooted.Challenges.Combinatorial.BorosMoll
 public import RealRooted.Challenges.Combinatorial.BrandenLeite
@@ -3174,6 +3176,13 @@ public import RealRooted.Challenges.Combinatorial.BigDescents231321
 public import RealRooted.Challenges.Combinatorial.ParkingFunctionDescents
 public import RealRooted.Challenges.Preservers.EulerianTransform
 public import RealRooted.Challenges.Preservers.HadamardLogConcavity
+public import RealRooted.BalancedArrays.Claims
+public import RealRooted.BalancedArrays.Closure
+public import RealRooted.BalancedArrays.CountInterl
+public import RealRooted.BalancedArrays.Defs
+public import RealRooted.BalancedArrays.Main
+public import RealRooted.BalancedArrays.RowStep
+public import RealRooted.BalancedArrays.ShiftStep
 
 /-!
 # RealRooted production umbrella

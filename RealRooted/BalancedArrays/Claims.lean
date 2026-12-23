@@ -41,9 +41,9 @@ variable [Fintype ρ] [DecidableEq ρ] [Fintype κ] [DecidableEq κ]
 
 /-- The conclusions of the weighted theorem for one board:
 * every nonzero `F_a` is real-rooted;
-* **column shift**: `F_a ⪯ F_{a + e_i}` whenever both are nonzero;
+* **column shift**: `F_a ≪ F_{a + e_i}` whenever both are nonzero;
 * **row weights**: replacing the weights `v` of one row by positive log-concave `w` with
-  `w / v` nondecreasing gives `F_a[v] ⪯ F_a[w]` whenever `F_a` is nonzero (with positive weights
+  `w / v` nondecreasing gives `F_a[v] ≪ F_a[w]` whenever `F_a` is nonzero (with positive weights
   this does not depend on the row weights). -/
 structure Claims (B : Board ρ κ) : Prop where
   splits : ∀ a, B.poly a ≠ 0 → (B.poly a).Splits

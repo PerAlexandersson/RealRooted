@@ -12,18 +12,18 @@ import RealRooted.WagnerX.NonnegativeRoots
 # The column-shift comparison for balanced arrays
 
 For a board `B` satisfying `Board.Good` whose smaller boards satisfy `Board.Claims`, we prove
-the `shift` field of `Board.Claims` for `B`: `F_a ⪯ F_{a + e_i}` whenever both are nonzero,
+the `shift` field of `Board.Claims` for `B`: `F_a ≪ F_{a + e_i}` whenever both are nonzero,
 assuming only that the nonzero `F_a` of `B` are real-rooted.
 
 Write `f = F_a`, `g = F_{a + e_i}` and `N = rootCount · x`.
 
 * **Lower bound** `N f ≤ N g` (`Board.rootCount_le_of_shift`). If `U = a i`, the degree of `f`
   is below the trailing degree of `g`. Otherwise write `f = X ^ (a i) * p` with `p`
-  nonconstant. Rolle's theorem gives `f ⪯ X ^ (a i) * (X * p') = X f' - a_i f`, which by the
+  nonconstant. Rolle's theorem gives `f ≪ X ^ (a i) * (X * p') = X f' - a_i f`, which by the
   theta identity is the positive combination `∑_e c_e f_e` over the cells `e` of column `i`.
   Deleting `e` splits `g` into the part omitting `e` and `c_e` times the part using `e`; each
   `f_e` is interlaced by both parts (the `row` and `shift` claims of the smaller boards), hence
-  by `g`. So `∑_e c_e f_e ⪯ g`.
+  by `g`. So `∑_e c_e f_e ≪ g`.
 * **Upper bound** `N g ≤ N f + 1`. Shift the remaining columns one at a time to reach `a + 1`,
   using the lower bound at each step; `F_{a + 1} = X f` has one more root above `x < 0`. If
   some intermediate offset is infeasible, the degree of `g` is at most the trailing degree
@@ -38,12 +38,12 @@ Skeleton.
 3. Board helpers: `Good.eraseCell`, `Good.shiftRow`, `Good.hasNonnegCoeffs`,
    `shiftRow_withRowWeight_self`.
 4. Rolle step: `X_mul_derivative_X_pow_mul`, `strictInterl_X_pow_mul_theta`.
-5. Cell step: `strictInterl_poly_eraseCell_shiftRow` (`f_e ⪯ F_b` from the smaller boards).
+5. Cell step: `strictInterl_poly_eraseCell_shiftRow` (`f_e ≪ F_b` from the smaller boards).
 6. Lower bound `rootCount_le_of_shift`.
 7. Target `shift_of_smaller`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset
 
@@ -133,7 +133,7 @@ theorem X_mul_derivative_X_pow_mul (n : ℕ) (p : ℝ[X]) :
     ring
 
 /-- **Rolle step.** If `X ^ n * p` is real-rooted with nonnegative coefficients and `p` is
-nonconstant, then `X ^ n * p ⪯ X (X ^ n p)' - n X ^ n p`. -/
+nonconstant, then `X ^ n * p ≪ X (X ^ n p)' - n X ^ n p`. -/
 theorem strictInterl_X_pow_mul_theta {n : ℕ} {p : ℝ[X]} (hps : p.Splits)
     (hpnn : HasNonnegCoeffs p) (hdeg : p.natDegree ≠ 0) :
     StrictInterl (X ^ n * p) (X * derivative (X ^ n * p) - C (n : ℝ) * (X ^ n * p)) := by
@@ -221,10 +221,10 @@ theorem rootCount_le_of_shift [Nonempty κ] (B : Board ρ κ) (hB : B.Good)
       exact natDegree_mul_le.trans (by simp [h0])
     rw [natDegree_poly hc hr hLU] at h1
     lia
-  -- Rolle: `f ⪯ X f' - a_i f`.
+  -- Rolle: `f ≪ X f' - a_i f`.
   have hθ := strictInterl_X_pow_mul_theta (n := a i) hps hpnn hpdeg
   rw [← hfp] at hθ
-  -- Theta identity and the cell step: `X f' - a_i f ⪯ g`.
+  -- Theta identity and the cell step: `X f' - a_i f ≪ g`.
   have hθg : StrictInterl (X * derivative (B.poly a) - C (a i : ℝ) * B.poly a)
       (B.poly (a + Pi.single i 1)) := by
     have hS := hθ.2.1.1
@@ -239,7 +239,7 @@ theorem rootCount_le_of_shift [Nonempty κ] (B : Board ρ κ) (hB : B.Good)
 /-! ### The column-shift comparison -/
 
 /-- **Column shift.** On a good board whose smaller boards satisfy the claims and whose
-nonzero polynomials are real-rooted, `F_a ⪯ F_{a + e_i}` whenever both are nonzero. This is
+nonzero polynomials are real-rooted, `F_a ≪ F_{a + e_i}` whenever both are nonzero. This is
 the `shift` field of `Board.Claims`. -/
 theorem shift_of_smaller [Nonempty κ] (B : Board ρ κ) (hB : B.Good)
     (ih : ∀ B' : Board ρ κ, B'.Good → #B'.cells < #B.cells → B'.Claims)

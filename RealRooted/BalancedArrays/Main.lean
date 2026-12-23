@@ -17,7 +17,7 @@ cells: deleting a row gives real-rootedness and the row-weight comparison
 shift (`Board.shift_of_smaller`).
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Finset
 
@@ -28,8 +28,8 @@ namespace Board
 variable {ρ κ : Type*} [Fintype ρ] [DecidableEq ρ] [Fintype κ] [DecidableEq κ]
 
 /-- **Weighted balanced arrays (#2966).** For positive cell weights and positive log-concave row
-weights, every nonzero `F_a` is real-rooted, `F_a ⪯ F_{a + e_i}` whenever both are nonzero, and
-`F_a[v] ⪯ F_a[w]` when the weights of one row change from `v` to a positive log-concave `w` with
+weights, every nonzero `F_a` is real-rooted, `F_a ≪ F_{a + e_i}` whenever both are nonzero, and
+`F_a[v] ≪ F_a[w]` when the weights of one row change from `v` to a positive log-concave `w` with
 `w / v` nondecreasing. -/
 theorem claims [Nonempty κ] (B : Board ρ κ) (hB : B.Good) : B.Claims := by
   induction hn : #B.cells using Nat.strong_induction_on generalizing B with
