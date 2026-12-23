@@ -1229,6 +1229,20 @@ private theorem Brect_inner_circle_sum (σ : ℝ) (n : ℕ) {r₁ ε : ℝ}
       (hc.intervalIntegrable _ _)]
   exact inner_circle_integral σ n hε_pos hε_lt_4s
 
+/-- Continuity of the shifted horizontal integrand of `brect` at a point off the pole. -/
+private theorem Brect_horiz_cont_aux {SD : ℂ → ℂ} {σ v x : ℝ} {s : Set ℝ} (n : ℕ)
+    (hne : Complex.exp ((x : ℂ) + (v : ℂ) * Complex.I) ≠ (((fs σ)⁻¹ : ℝ) : ℂ))
+    (hSD : ContinuousAt SD (Complex.exp ((x : ℂ) + (v : ℂ) * Complex.I))) :
+    ContinuousWithinAt (fun x : ℝ => brect SD σ (Complex.exp ((x : ℂ) + (v : ℂ) * Complex.I)) *
+      Complex.exp (-(n : ℂ) * ((x : ℂ) + (v : ℂ) * Complex.I))) s x := by
+  have hline : ContinuousAt (fun t : ℝ => (t : ℂ) + (v : ℂ) * Complex.I) x :=
+    Complex.continuous_ofReal.continuousAt.add continuousAt_const
+  exact ((ContinuousAt.comp (g := brect SD σ)
+      (f := fun t : ℝ => Complex.exp ((t : ℂ) + (v : ℂ) * Complex.I))
+      (continuousAt_Brect_of_ne (Complex.exp_ne_zero _) hne hSD)
+      (Complex.continuous_exp.continuousAt.comp hline)).mul
+    (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hline))).continuousWithinAt
+
 private theorem Brect_horiz_cont_neg_fth (σ : ℝ) (n : ℕ) (a b : ℝ) :
     ContinuousOn (fun x : ℝ => brect (sD1 σ) σ (Complex.exp ((x : ℂ) + ((-fth σ : ℝ) : ℂ) *
       Complex.I)) *
@@ -1237,129 +1251,84 @@ private theorem Brect_horiz_cont_neg_fth (σ : ℝ) (n : ℕ) (a b : ℝ) :
       Complex.I)) *
       Complex.exp (-(n : ℂ) * ((x : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I))) (uIcc a b) := by
   have hm := fth_mem_Ioo σ
+  have hne := fun x : ℝ => exp_ne_inv_s_of_ne_zero (σ := σ) (u := x) (v := -fth σ)
+    (by linarith [hm.2, Real.pi_pos]) (by linarith [hm.1, Real.pi_pos]) (by linarith [hm.1])
+  have him_m := fun x : ℝ => (one_sub_exp_div_conj_fzc_re_im σ x (-fth σ)).2.trans
+    (by rw [neg_add_cancel, Real.sin_zero, mul_zero])
+  have him_r : ∀ (x r : ℝ), 0 < r → 0 ≤ (1 - Complex.exp ((x : ℂ) + ((-fth σ : ℝ) : ℂ) *
+      Complex.I) / (r : ℂ)).im := by
+    intro x r hr
+    rw [one_sub_exp_div_real_im r x (-fth σ), Real.sin_neg]
+    exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le)
+      (neg_nonpos.mpr (sin_fth_pos σ).le)
+  have hc1 := fun x : ℝ => continuousAt_cpow_half_comp (continuousAt_one_sub_div (fzc σ) _)
+    ((Complex.mem_slitPlane_iff.mp (one_sub_exp_div_fzc_slit (σ := σ) (u := x) (v := -fth σ)
+      (by linarith [hm.2, Real.pi_pos]) (by linarith [hm.1]))).imp le_of_lt id)
   constructor <;> intro x _
-  · have hne := exp_ne_inv_s_of_ne_zero (σ := σ) (u := x) (v := -fth σ) (by linarith [hm.2,
-    Real.pi_pos]) (by linarith [hm.1, Real.pi_pos]) (by linarith [hm.1])
-    have hB := continuousAt_Brect_of_ne (SD := sD1 σ) (Complex.exp_ne_zero _) hne (by
-      unfold sD1
-      have hslit := one_sub_exp_div_fzc_slit (σ := σ) (u := x) (v := -fth σ) (by linarith [hm.2,
-        Real.pi_pos]) (by linarith [hm.1])
-      have him_m : 0 ≤ (1 - Complex.exp ((x : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I) / starRingEnd ℂ
-        (fzc σ)).im := by
-        rw [(one_sub_exp_div_conj_fzc_re_im σ x (-fth σ)).2, neg_add_cancel, Real.sin_zero,
-          mul_zero]
-      have him_r : ∀ r : ℝ, 0 < r → 0 ≤ (1 - Complex.exp ((x : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I)
-        / (r : ℂ)).im := by
-        intro r hr; rw [one_sub_exp_div_real_im r x (-fth σ), Real.sin_neg]
-        exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le)
-          (neg_nonpos.mpr (sin_fth_pos σ).le)
-      have hc1 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (fzc σ) _)
-        ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-      exact ((hc1.mul (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) him_m)).mul
-        (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
-        (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ))))
-    have hline : ContinuousAt (fun t : ℝ => (t : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I) x :=
-      Complex.continuous_ofReal.continuousAt.add continuousAt_const
-    have hexp_c : ContinuousAt (fun t : ℝ => Complex.exp ((t : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I))
-      x :=
-      Complex.continuous_exp.continuousAt.comp hline
-    exact ((ContinuousAt.comp (g := brect (sD1 σ) σ)
-        (f := fun t : ℝ => Complex.exp ((t : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I)) hB hexp_c).mul
-      (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hline))).continuousWithinAt
-  · have hne := exp_ne_inv_s_of_ne_zero (σ := σ) (u := x) (v := -fth σ) (by linarith [hm.2,
-    Real.pi_pos]) (by linarith [hm.1, Real.pi_pos]) (by linarith [hm.1])
-    have hB := continuousAt_Brect_of_ne (SD := sD2 σ) (Complex.exp_ne_zero _) hne (by
-      unfold sD2
-      have hslit := one_sub_exp_div_fzc_slit (σ := σ) (u := x) (v := -fth σ) (by linarith [hm.2,
-        Real.pi_pos]) (by linarith [hm.1])
-      have him_m : (1 - Complex.exp ((x : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I) / starRingEnd ℂ (fzc
-        σ)).im ≤ 0 := by
-        rw [(one_sub_exp_div_conj_fzc_re_im σ x (-fth σ)).2, neg_add_cancel, Real.sin_zero,
-          mul_zero]
-      have him_r : ∀ r : ℝ, 0 < r → 0 ≤ (1 - Complex.exp ((x : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I)
-        / (r : ℂ)).im := by
-        intro r hr; rw [one_sub_exp_div_real_im r x (-fth σ), Real.sin_neg]
-        exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le)
-          (neg_nonpos.mpr (sin_fth_pos σ).le)
-      have hc1 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (fzc σ) _)
-        ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-      exact ((hc1.mul (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) him_m)).mul
-        (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
-        (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ))))
-    have hline : ContinuousAt (fun t : ℝ => (t : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I) x :=
-      Complex.continuous_ofReal.continuousAt.add continuousAt_const
-    have hexp_c : ContinuousAt (fun t : ℝ => Complex.exp ((t : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I))
-      x :=
-      Complex.continuous_exp.continuousAt.comp hline
-    exact ((ContinuousAt.comp (g := brect (sD2 σ) σ)
-        (f := fun t : ℝ => Complex.exp ((t : ℂ) + ((-fth σ : ℝ) : ℂ) * Complex.I)) hB hexp_c).mul
-      (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hline))).continuousWithinAt
+  · refine Brect_horiz_cont_aux n (hne x) ?_
+    unfold sD1
+    exact (((hc1 x).mul (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _)
+      (him_m x).ge)).mul
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ _ (fr1_pos σ)))).mul
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ _ (fr2_pos σ)))
+  · refine Brect_horiz_cont_aux n (hne x) ?_
+    unfold sD2
+    exact (((hc1 x).mul (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _)
+      (him_m x).le)).mul
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ _ (fr1_pos σ)))).mul
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ _ (fr2_pos σ)))
 
 private theorem Brect_horiz_cont_zero (σ : ℝ) (n : ℕ) (a b : ℝ) :
     ContinuousOn (fun x : ℝ => brect (sD2 σ) σ (Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) *
       Complex.exp (-(n : ℂ) * ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I))) (uIcc a b) ∧
     ContinuousOn (fun x : ℝ => brect (sD3 σ) σ (Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) *
       Complex.exp (-(n : ℂ) * ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I))) (uIcc a b) := by
+  have hr_im (x r : ℝ) :
+      (1 - Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) / (r : ℂ)).im = 0 := by
+    rw [one_sub_exp_div_real_im r x 0, Real.sin_zero, mul_zero]
+  have key : ∀ (SD : ℂ → ℂ) (x : ℝ),
+      (Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) = (((fs σ)⁻¹ : ℝ) : ℂ) →
+        ContinuousAt (brect SD σ) (Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I))) →
+      ContinuousAt SD (Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) →
+      ContinuousWithinAt (fun x : ℝ => brect SD σ (Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) *
+        Complex.I)) * Complex.exp (-(n : ℂ) * ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)))
+        (uIcc a b) x := fun SD x hinv hSD ↦ by
+    have hline : ContinuousAt (fun t : ℝ => (t : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) x :=
+      Complex.continuous_ofReal.continuousAt.add continuousAt_const
+    have hexp_c := Complex.continuous_exp.continuousAt.comp hline
+    refine ((ContinuousAt.comp (g := brect SD σ) ?_ hexp_c).mul
+      (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hline))).continuousWithinAt
+    by_cases hzs : Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) = (((fs σ)⁻¹ : ℝ) : ℂ)
+    · exact hinv hzs
+    · exact continuousAt_Brect_of_ne (Complex.exp_ne_zero _) hzs hSD
+  have h := SD2_SD3_at_inv_s σ
   constructor <;> intro x _
-  · have hB : ContinuousAt (brect (sD2 σ) σ) (Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) :=
-    by
-      by_cases hzs : Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) = (((fs σ)⁻¹ : ℝ) : ℂ)
-      · rw [hzs]
-        have h := SD2_SD3_at_inv_s σ
-        exact continuousAt_Brect_at_inv_s (SD2_sq σ) h.1 h.2.2.1
-      · refine continuousAt_Brect_of_ne (Complex.exp_ne_zero _) hzs ?_
-        unfold sD2
-        have hslit := one_sub_exp_div_fzc_slit (σ := σ) (u := x) (v := 0) (by linarith
-          [Real.pi_pos]) le_rfl
-        have him_m : (1 - Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) / starRingEnd ℂ (fzc
-          σ)).im ≤ 0 := by
-          rw [(one_sub_exp_div_conj_fzc_re_im σ x 0).2, zero_add]
-          exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (div_pos (Real.exp_pos _) (fR_pos
-            σ)).le) (sin_fth_pos σ).le
-        have him_r : ∀ r : ℝ, 0 < r → 0 ≤ (1 - Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) /
-          (r : ℂ)).im := by
-          intro r _; rw [one_sub_exp_div_real_im r x 0, Real.sin_zero, mul_zero]
-        have hc1 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (fzc σ) _)
-          ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-        exact ((hc1.mul (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) him_m)).mul
-          (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
-          (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
-    have hline : ContinuousAt (fun t : ℝ => (t : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) x :=
-      Complex.continuous_ofReal.continuousAt.add continuousAt_const
-    have hexp_c : ContinuousAt (fun t : ℝ => Complex.exp ((t : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) x :=
-      Complex.continuous_exp.continuousAt.comp hline
-    exact ((ContinuousAt.comp (g := brect (sD2 σ) σ)
-        (f := fun t : ℝ => Complex.exp ((t : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) hB hexp_c).mul
-      (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hline))).continuousWithinAt
-  · have hB : ContinuousAt (brect (sD3 σ) σ) (Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) :=
-    by
-      by_cases hzs : Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) = (((fs σ)⁻¹ : ℝ) : ℂ)
-      · rw [hzs]
-        have h := SD2_SD3_at_inv_s σ
-        exact continuousAt_Brect_at_inv_s (SD3_sq σ) h.2.1 h.2.2.2
-      · refine continuousAt_Brect_of_ne (Complex.exp_ne_zero _) hzs ?_
-        unfold sD3
-        have hslit := one_sub_exp_div_conj_fzc_slit (σ := σ) (u := x) (v := 0) le_rfl (by linarith
-          [Real.pi_pos])
-        have him_p : 0 ≤ (1 - Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) / fzc σ).im := by
-          rw [(one_sub_exp_div_fzc_re_im σ x 0).2, zero_sub, Real.sin_neg]
-          exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (div_pos (Real.exp_pos _) (fR_pos
-            σ)).le) (neg_nonpos.mpr (sin_fth_pos σ).le)
-        have him_r : ∀ r : ℝ, 0 < r → (1 - Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) / (r :
-          ℂ)).im ≤ 0 := by
-          intro r _; rw [one_sub_exp_div_real_im r x 0, Real.sin_zero, mul_zero]
-        have hc2 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (starRingEnd ℂ (fzc σ)) _)
-          ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-        exact (((continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) him_p).mul hc2).mul
-          (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
-          (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
-    have hline : ContinuousAt (fun t : ℝ => (t : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) x :=
-      Complex.continuous_ofReal.continuousAt.add continuousAt_const
-    have hexp_c : ContinuousAt (fun t : ℝ => Complex.exp ((t : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) x :=
-      Complex.continuous_exp.continuousAt.comp hline
-    exact ((ContinuousAt.comp (g := brect (sD3 σ) σ)
-        (f := fun t : ℝ => Complex.exp ((t : ℂ) + ((0 : ℝ) : ℂ) * Complex.I)) hB hexp_c).mul
-      (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hline))).continuousWithinAt
+  · refine key _ x (fun hzs ↦ hzs ▸ continuousAt_Brect_at_inv_s (SD2_sq σ) h.1 h.2.2.1) ?_
+    unfold sD2
+    have hslit := one_sub_exp_div_fzc_slit (σ := σ) (u := x) (v := 0)
+      (by linarith [Real.pi_pos]) le_rfl
+    have him_m : (1 - Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) /
+        starRingEnd ℂ (fzc σ)).im ≤ 0 := by
+      rw [(one_sub_exp_div_conj_fzc_re_im σ x 0).2, zero_add]
+      linarith [mul_pos (div_pos (Real.exp_pos x) (fR_pos σ)) (sin_fth_pos σ)]
+    have hc1 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (fzc σ) _)
+      ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
+    exact ((hc1.mul (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) him_m)).mul
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (hr_im x (fr1 σ)).ge)).mul
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (hr_im x (fr2 σ)).ge)
+  · refine key _ x (fun hzs ↦ hzs ▸ continuousAt_Brect_at_inv_s (SD3_sq σ) h.2.1 h.2.2.2) ?_
+    unfold sD3
+    have hslit := one_sub_exp_div_conj_fzc_slit (σ := σ) (u := x) (v := 0) le_rfl
+      (by linarith [Real.pi_pos])
+    have him_p : 0 ≤ (1 - Complex.exp ((x : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) / fzc σ).im := by
+      rw [(one_sub_exp_div_fzc_re_im σ x 0).2, zero_sub, Real.sin_neg]
+      linarith [mul_pos (div_pos (Real.exp_pos x) (fR_pos σ)) (sin_fth_pos σ)]
+    have hc2 := continuousAt_cpow_half_comp
+      (continuousAt_one_sub_div (starRingEnd ℂ (fzc σ)) _)
+      ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
+    exact (((continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) him_p).mul hc2).mul
+      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (hr_im x (fr1 σ)).le)).mul
+      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (hr_im x (fr2 σ)).le)
 
 private theorem Brect_horiz_cont_pos_fth (σ : ℝ) (n : ℕ) (a b : ℝ) :
     ContinuousOn (fun x : ℝ => brect (sD3 σ) σ (Complex.exp ((x : ℂ) + ((fth σ : ℝ) : ℂ) *
@@ -1369,59 +1338,33 @@ private theorem Brect_horiz_cont_pos_fth (σ : ℝ) (n : ℕ) (a b : ℝ) :
       Complex.I)) *
       Complex.exp (-(n : ℂ) * ((x : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I))) (uIcc a b) := by
   have hm := fth_mem_Ioo σ
+  have hne := fun x : ℝ => exp_ne_inv_s_of_ne_zero (σ := σ) (u := x)
+    (by linarith [hm.1, Real.pi_pos]) (by linarith [hm.2, Real.pi_pos]) hm.1.ne'
+  have him_p := fun x : ℝ => (one_sub_exp_div_fzc_re_im σ x (fth σ)).2.trans
+    (by rw [sub_self, Real.sin_zero, mul_zero])
+  have him_r : ∀ (x r : ℝ), 0 < r → (1 - Complex.exp ((x : ℂ) + ((fth σ : ℝ) : ℂ) *
+      Complex.I) / (r : ℂ)).im ≤ 0 := by
+    intro x r hr
+    rw [one_sub_exp_div_real_im r x (fth σ)]
+    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le)
+      (sin_fth_pos σ).le
+  have hc2 := fun x : ℝ => continuousAt_cpow_half_comp
+    (continuousAt_one_sub_div (starRingEnd ℂ (fzc σ)) _)
+    ((Complex.mem_slitPlane_iff.mp (one_sub_exp_div_conj_fzc_slit (σ := σ) (u := x) (v := fth σ)
+      hm.1.le (by linarith [hm.2, Real.pi_pos]))).imp le_of_lt id)
   constructor <;> intro x _
-  · have hne := exp_ne_inv_s_of_ne_zero (σ := σ) (u := x) (by linarith [hm.1, Real.pi_pos]) (by
-    linarith [hm.2, Real.pi_pos]) hm.1.ne'
-    have hB := continuousAt_Brect_of_ne (SD := sD3 σ) (Complex.exp_ne_zero _) hne (by
-      unfold sD3
-      have hslit := one_sub_exp_div_conj_fzc_slit (σ := σ) (u := x) (v := fth σ) hm.1.le (by
-        linarith [hm.2, Real.pi_pos])
-      have him_p : 0 ≤ (1 - Complex.exp ((x : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I) / fzc σ).im := by
-        rw [(one_sub_exp_div_fzc_re_im σ x (fth σ)).2, sub_self, Real.sin_zero, mul_zero]
-      have him_r : ∀ r : ℝ, 0 < r → (1 - Complex.exp ((x : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I) / (r
-        : ℂ)).im ≤ 0 := by
-        intro r hr; rw [one_sub_exp_div_real_im r x (fth σ)]
-        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le)
-          (sin_fth_pos σ).le
-      have hc2 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (starRingEnd ℂ (fzc σ)) _)
-        ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-      exact (((continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) him_p).mul hc2).mul
-        (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
-        (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ))))
-    have hline : ContinuousAt (fun t : ℝ => (t : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I) x :=
-      Complex.continuous_ofReal.continuousAt.add continuousAt_const
-    have hexp_c : ContinuousAt (fun t : ℝ => Complex.exp ((t : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I))
-      x :=
-      Complex.continuous_exp.continuousAt.comp hline
-    exact ((ContinuousAt.comp (g := brect (sD3 σ) σ)
-        (f := fun t : ℝ => Complex.exp ((t : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I)) hB hexp_c).mul
-      (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hline))).continuousWithinAt
-  · have hne := exp_ne_inv_s_of_ne_zero (σ := σ) (u := x) (by linarith [hm.1, Real.pi_pos]) (by
-    linarith [hm.2, Real.pi_pos]) hm.1.ne'
-    have hB := continuousAt_Brect_of_ne (SD := sD4 σ) (Complex.exp_ne_zero _) hne (by
-      unfold sD4
-      have hslit := one_sub_exp_div_conj_fzc_slit (σ := σ) (u := x) (v := fth σ) hm.1.le (by
-        linarith [hm.2, Real.pi_pos])
-      have him_p : (1 - Complex.exp ((x : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I) / fzc σ).im ≤ 0 := by
-        rw [(one_sub_exp_div_fzc_re_im σ x (fth σ)).2, sub_self, Real.sin_zero, mul_zero]
-      have him_r : ∀ r : ℝ, 0 < r → (1 - Complex.exp ((x : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I) / (r
-        : ℂ)).im ≤ 0 := by
-        intro r hr; rw [one_sub_exp_div_real_im r x (fth σ)]
-        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le)
-          (sin_fth_pos σ).le
-      have hc2 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (starRingEnd ℂ (fzc σ)) _)
-        ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-      exact (((continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) him_p).mul hc2).mul
-        (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
-        (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ))))
-    have hline : ContinuousAt (fun t : ℝ => (t : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I) x :=
-      Complex.continuous_ofReal.continuousAt.add continuousAt_const
-    have hexp_c : ContinuousAt (fun t : ℝ => Complex.exp ((t : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I))
-      x :=
-      Complex.continuous_exp.continuousAt.comp hline
-    exact ((ContinuousAt.comp (g := brect (sD4 σ) σ)
-        (f := fun t : ℝ => Complex.exp ((t : ℂ) + ((fth σ : ℝ) : ℂ) * Complex.I)) hB hexp_c).mul
-      (Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hline))).continuousWithinAt
+  · refine Brect_horiz_cont_aux n (hne x) ?_
+    unfold sD3
+    exact (((continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_p x).ge).mul
+      (hc2 x)).mul
+      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ _ (fr1_pos σ)))).mul
+      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ _ (fr2_pos σ)))
+  · refine Brect_horiz_cont_aux n (hne x) ?_
+    unfold sD4
+    exact (((continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_p x).le).mul
+      (hc2 x)).mul
+      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ _ (fr1_pos σ)))).mul
+      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ _ (fr2_pos σ)))
 
 private theorem Brect_real_cut_jump_exp (n : ℕ) (x : ℝ) (w : ℂ) :
     Complex.exp (-(n : ℂ) * ((x : ℂ) + w)) =
@@ -1568,58 +1511,35 @@ private theorem Brect_outer_tendsto_zero {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :
   have hseg : ∀ {SD : ℂ → ℂ} {y₁ y₂ : ℝ}, y₁ ≤ y₂ →
       (∀ y : ℝ, ‖brect SD σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I))‖ ≤ C) →
       ‖∫ y : ℝ in y₁..y₂, brect SD σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-        Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))‖ ≤ C * M⁻¹ * (y₂ - y₁) :=
-          by
+        Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))‖ ≤
+          C * M⁻¹ * (y₂ - y₁) := by
     intro SD y₁ y₂ hy hBD
     have hle := intervalIntegral.norm_integral_le_of_norm_le_const
       (f := fun y : ℝ => brect SD σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
         Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I)))
       (C := C * M⁻¹) (a := y₁) (b := y₂)
       fun y _ => by
-        rw [norm_mul]
         have hnorm_e : ‖Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))‖ ≤ M⁻¹ :=
-          by
-          rw [Complex.norm_exp]
-          have hre : (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I)).re = -(n : ℝ) * Real.log
-            M := by
-            simp only [Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.natCast_re,
-              Complex.natCast_im,
-              Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-                Complex.I_im]; ring
-          rw [hre, show -(n : ℝ) * Real.log M = -(Real.log M * (n : ℝ)) by ring,
-            Real.exp_neg, ← Real.rpow_def_of_pos hMpos, Real.rpow_natCast]
-          exact inv_anti₀ hMpos (le_self_pow₀ hM1 (by lia))
-        exact mul_le_mul (hBD y) hnorm_e (norm_nonneg _) hC_pos.le
+          calc _ = Real.exp (-(n : ℝ) * Real.log M) := by simp [Complex.norm_exp]
+            _ ≤ Real.exp (-Real.log M) := Real.exp_le_exp.2 (by
+              nlinarith [Real.log_nonneg hM1, (by exact_mod_cast hn : (1 : ℝ) ≤ n)])
+            _ = M⁻¹ := by rw [Real.exp_neg, Real.exp_log hMpos]
+        exact (norm_mul _ _).trans_le (mul_le_mul (hBD y) hnorm_e (norm_nonneg _) hC_pos.le)
     rwa [abs_of_nonneg (sub_nonneg.mpr hy)] at hle
-  have hnormM : ∀ y : ℝ, max (2 * fr2 σ) 1 ≤ ‖Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)‖
-    := by
-    intro y
-    have hre : ((Real.log M : ℂ) + (y : ℂ) * Complex.I).re = Real.log M := by
-      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
-        Complex.I_im]; ring
-    rw [Complex.norm_exp, hre, Real.exp_log hMpos]; exact hM.le
-  set s1 : ℂ := ∫ y : ℝ in (-Real.pi)..(-fth σ),
-    brect (sD1 σ) σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-      Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))
-  set s2 : ℂ := ∫ y : ℝ in (-fth σ)..(0 : ℝ),
-    brect (sD2 σ) σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-      Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))
-  set s3 : ℂ := ∫ y : ℝ in (0 : ℝ)..(fth σ),
-    brect (sD3 σ) σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-      Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))
-  set s4 : ℂ := ∫ y : ℝ in (fth σ)..Real.pi,
-    brect (sD4 σ) σ (Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)) *
-      Complex.exp (-(n : ℂ) * ((Real.log M : ℂ) + (y : ℂ) * Complex.I))
-  have h1 : ‖s1‖ ≤ C * M⁻¹ * (-fth σ - -Real.pi) :=
-    hseg (SD := sD1 σ) (by linarith [hm.2, Real.pi_pos]) fun y => (hC_bound _ (hnormM y)).1
-  have h2 : ‖s2‖ ≤ C * M⁻¹ * (0 - -fth σ) :=
-    hseg (SD := sD2 σ) (by linarith [hm.1]) fun y => (hC_bound _ (hnormM y)).2.1
-  have h3 : ‖s3‖ ≤ C * M⁻¹ * (fth σ - 0) :=
-    hseg (SD := sD3 σ) hm.1.le fun y => (hC_bound _ (hnormM y)).2.2.1
-  have h4 : ‖s4‖ ≤ C * M⁻¹ * (Real.pi - fth σ) :=
-    hseg (SD := sD4 σ) (by linarith [hm.2, Real.pi_pos]) fun y => (hC_bound _ (hnormM y)).2.2.2
-  linarith [norm_add_le (s1 + s2 + s3) s4, norm_add_le (s1 + s2) s3, norm_add_le s1 s2, h1, h2, h3,
-    h4]
+  have hnormM (y : ℝ) :
+      max (2 * fr2 σ) 1 ≤ ‖Complex.exp ((Real.log M : ℂ) + (y : ℂ) * Complex.I)‖ := by
+    simpa [Complex.norm_exp, Real.exp_log hMpos] using hM.le
+  have h1 := hseg (SD := sD1 σ) (y₁ := -Real.pi) (y₂ := -fth σ)
+    (by linarith [hm.2, Real.pi_pos]) fun y => (hC_bound _ (hnormM y)).1
+  have h2 := hseg (SD := sD2 σ) (y₁ := -fth σ) (y₂ := 0)
+    (by linarith [hm.1]) fun y => (hC_bound _ (hnormM y)).2.1
+  have h3 := hseg (SD := sD3 σ) (y₁ := 0) (y₂ := fth σ)
+    hm.1.le fun y => (hC_bound _ (hnormM y)).2.2.1
+  have h4 := hseg (SD := sD4 σ) (y₁ := fth σ) (y₂ := Real.pi)
+    (by linarith [hm.2, Real.pi_pos]) fun y => (hC_bound _ (hnormM y)).2.2.2
+  refine ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
+    (add_le_add ((norm_add_le _ _).trans (add_le_add h1 h2)) h3)) h4)).trans_eq ?_
+  ring
 
 /-- Exact two-cut integral representation of `B_n(-u(σ); 132)` for all `n ≥ 1` and `σ ∈ ℝ`. -/
 theorem b132_eval_neg_eq_two_cut {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :

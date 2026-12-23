@@ -250,39 +250,25 @@ private lemma A100898_filter_path_pathSupport (n : ℕ) (hn : 1 ≤ n) :
     · rw [A100898_line_adj_path_path]
       lia
 
-private lemma A100898_filter_spoke_extendedSupport (n : ℕ) (hn : 1 ≤ n) :
+private theorem A100898_filter_spoke_extendedSupport (n : ℕ) (hn : 1 ≤ n) :
     (insert (A100898PathEdge (n - 1)) (A100898FanSupport n)).filter
         (fun e => ¬ A100898FanGraph.lineGraph.Adj (A100898Spoke n) e) =
       A100898PathSupport n := by
   classical
   ext e
-  rw [Finset.mem_filter]
+  simp only [Finset.mem_filter, Finset.mem_insert, A100898FanSupport, A100898SpokeSupport,
+    A100898PathSupport, Finset.mem_union, Finset.mem_image, Finset.mem_range]
   constructor
-  · rintro ⟨he, hnon⟩
-    rw [Finset.mem_insert] at he
-    rcases he with rfl | he
-    · exfalso
-      apply hnon
+  · rintro ⟨rfl | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩, hnon⟩
+    · rw [A100898FanGraph.lineGraph.adj_comm, A100898_line_adj_path_spoke] at hnon
+      lia
+    · rw [A100898_line_adj_spoke_spoke] at hnon
+      lia
+    · exact ⟨i, hi, rfl⟩
+  · rintro ⟨i, hi, rfl⟩
+    exact ⟨Or.inr (Or.inr ⟨i, hi, rfl⟩), by
       rw [A100898FanGraph.lineGraph.adj_comm, A100898_line_adj_path_spoke]
-      lia
-    · rw [A100898FanSupport, Finset.mem_union] at he
-      rcases he with hs | hp
-      · rcases Finset.mem_image.mp hs with ⟨i, hi, rfl⟩
-        exfalso
-        apply hnon
-        rw [A100898_line_adj_spoke_spoke]
-        grind
-      · grind
-  · intro hp
-    rcases Finset.mem_image.mp hp with ⟨i, hi, rfl⟩
-    have hin : i < n - 1 := Finset.mem_range.mp hi
-    constructor
-    · rw [Finset.mem_insert]
-      right
-      rw [A100898FanSupport, Finset.mem_union]
-      simp_all
-    · rw [A100898FanGraph.lineGraph.adj_comm, A100898_line_adj_path_spoke]
-      lia
+      lia⟩
 
 private lemma A100898FanPolynomial_splits (n : ℕ) :
     (A100898FanPolynomial n).Splits := by

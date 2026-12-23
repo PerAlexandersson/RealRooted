@@ -40,31 +40,23 @@ theorem Compatible.succDegree_card_roots_gt_eq_of_closedSegment
     (hseg : ∀ {β : ℝ}, 0 ≤ β → β ≤ 1 →
       ¬ (C (1 - β) * f + C β * g).IsRoot x) :
     (f.roots.filter (x < ·)).card = (g.roots.filter (x < ·)).card := by
-  have hx_roots : x ∉ f.roots :=
-    fun hx => hxf ((Polynomial.mem_roots hf_pos.ne_zero).mp hx)
-  have hlt : f.natDegree < g.natDegree := by simp [hdeg]
-  have hfg_split_pos : ∀ μ : ℝ, 0 < μ → (f + C μ * g).Splits := fun μ hμ ↦ by
+  have hfg_split : ∀ μ : ℝ, 0 < μ → (f + C μ * g).Splits := fun μ hμ ↦ by
     rcases hcomp 1 μ zero_le_one hμ.le with hzero | hrr
     · simp [show f + C μ * g = 0 by grind]
     · grind
-  have hgf_split : ∀ ν ∈ Set.Icc (0 : ℝ) 1, (g + C ν * f).Splits := fun ν hν ↦ by
-    rcases hcomp.comm 1 ν zero_le_one hν.1 with hzero | hrr
+  refine card_filter_gt_endpoint_eq_of_local_lower_counts hf_pos hg_pos hdeg hf_split
+    (fun hx ↦ hxf ((Polynomial.mem_roots hf_pos.ne_zero).mp hx))
+    (fun ρ hρ ↦ ?_) (fun μ hμ _ ↦ hfg_split μ hμ)
+    (fun μ hμ _ ↦ closedSegment_not_isRoot_add_right_of_nonneg hμ.le hseg) (fun ν hν ↦ ?_)
+    fun ν hν ↦ closedSegment_not_isRoot_add_right_of_nonneg (f := g) (g := f) (x := x) hν.1
+      (by grind)
+  · obtain ⟨δ, hδ_pos, hδ⟩ :=
+      degreeIncreasing_local_lower_count hf_split
+        (show f.natDegree < g.natDegree by simp [hdeg]) ρ hρ
+    grind
+  · rcases hcomp.comm 1 ν zero_le_one hν.1 with hzero | hrr
     · simp [show g + C ν * f = 0 by grind]
     · grind
-  refine card_filter_gt_endpoint_eq_of_local_lower_counts
-    hf_pos hg_pos hdeg hf_split hx_roots
-    ?_
-    ?_ ?_ ?_ ?_
-  · intro ρ hρ
-    obtain ⟨δ, hδ_pos, hδ⟩ := degreeIncreasing_local_lower_count hf_split hlt ρ hρ
-    grind
-  · simp_all
-  · exact fun μ hμ _ ↦ closedSegment_not_isRoot_add_right_of_nonneg hμ.le hseg
-  · simp_all
-  · intro ν hν
-    refine closedSegment_not_isRoot_add_right_of_nonneg
-      (f := g) (g := f) (x := x) hν.1 ?_
-    grind
 
 /-- A compatible successor-degree pair has no exact upper root-count gap of two
 at a common non-root threshold: such a gap would keep the threshold off the
@@ -76,33 +68,19 @@ theorem Compatible.succDegree_rootCountAbove_sub_ne_two
     {x : ℝ} (hxf : ¬ f.IsRoot x) (hxg : ¬ g.IsRoot x) :
     ((f.roots.filter (x < ·)).card : ℤ) - (g.roots.filter (x < ·)).card ≠ 2 ∧
       ((g.roots.filter (x < ·)).card : ℤ) - (f.roots.filter (x < ·)).card ≠ 2 := by
+  have hcard (hseg : ∀ {β : ℝ}, 0 ≤ β → β ≤ 1 → ¬ (C (1 - β) * f + C β * g).IsRoot x) :
+      ((f.roots.filter (x < ·)).card : ℤ) = (g.roots.filter (x < ·)).card :=
+    mod_cast hcomp.succDegree_card_roots_gt_eq_of_closedSegment
+      hf_pos hg_pos hdeg hf_split hxf hseg
   constructor
   · intro hgap
-    have hseg : ∀ {β : ℝ}, 0 ≤ β → β ≤ 1 →
-        ¬ (C (1 - β) * f + C β * g).IsRoot x := by
-      intro β hβ0 hβ1
-      exact
-        compatibleSuccDegree_closedSegment_not_isRoot_of_roots_gt_count_sub_eq_two
-          hcomp hf_pos hg_pos hdeg hf_split hβ0 hβ1 hxf hxg hgap
-    have hcard :
-        ((f.roots.filter (x < ·)).card : ℤ) = (g.roots.filter (x < ·)).card := by
-      exact_mod_cast
-        hcomp.succDegree_card_roots_gt_eq_of_closedSegment
-          hf_pos hg_pos hdeg hf_split hxf hseg
-    linarith
+    linarith [hcard fun hβ0 hβ1 ↦
+      compatibleSuccDegree_closedSegment_not_isRoot_of_roots_gt_count_sub_eq_two
+        hcomp hf_pos hg_pos hdeg hf_split hβ0 hβ1 hxf hxg hgap]
   · intro hgap
-    have hseg : ∀ {β : ℝ}, 0 ≤ β → β ≤ 1 →
-        ¬ (C (1 - β) * f + C β * g).IsRoot x := by
-      intro β hβ0 hβ1
-      exact
-        compatibleSuccDegree_closedSegment_not_isRoot_of_rev_roots_gt_count_sub_eq_two
-          hcomp hf_pos hg_pos hdeg hf_split hβ0 hβ1 hxf hxg hgap
-    have hcard :
-        ((f.roots.filter (x < ·)).card : ℤ) = (g.roots.filter (x < ·)).card := by
-      exact_mod_cast
-        hcomp.succDegree_card_roots_gt_eq_of_closedSegment
-          hf_pos hg_pos hdeg hf_split hxf hseg
-    linarith
+    linarith [hcard fun hβ0 hβ1 ↦
+      compatibleSuccDegree_closedSegment_not_isRoot_of_rev_roots_gt_count_sub_eq_two
+        hcomp hf_pos hg_pos hdeg hf_split hβ0 hβ1 hxf hxg hgap]
 
 /-- For a compatible successor-degree pair with positive leading coefficients
 and split lower-degree endpoint, the upper root counts at every common non-root

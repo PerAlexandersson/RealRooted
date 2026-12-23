@@ -173,34 +173,19 @@ theorem C_mul_jPolynomial_eq_shiftedJacobi (m ε : ℕ) (hm : 0 < m) :
     C (Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1)) *
         jPolynomial m ε =
       shiftedJacobi (m - 1) (ε + 1) 1 := by
-  let scale : ℝ := Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1)
-  have hscale : 0 < scale := by
-    apply Polynomial.ring_choose_pos
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
-  have hα : -1 < (ε : ℝ) + 1 := by
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
-  apply eq_of_jacobi_differential_equation (m - 1)
-    (α := (ε : ℝ) + 1) (β := 1) hα
+  have hε : (0 : ℝ) ≤ ε := by positivity
+  have hscale : 0 < Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1) :=
+    Polynomial.ring_choose_pos (by linarith)
+  have hα : -1 < (ε : ℝ) + 1 := by linarith
+  apply eq_of_jacobi_differential_equation (m - 1) (α := (ε : ℝ) + 1) (β := 1) hα
   · rw [natDegree_C_mul hscale.ne']
     exact natDegree_jPolynomial_le m ε
   · rw [natDegree_shiftedJacobi (m - 1) hα (by norm_num)]
   · simp [coeff_shiftedJacobi, hm]
-  · have hbase := jPolynomial_differentialEquation m ε
-    have hscaled := congrArg (C scale * ·) hbase
-    simp only [mul_zero] at hscaled
-    simp only [derivative_C_mul]
-    dsimp only [scale] at hscaled ⊢
-    simp only [insertionOperator, darbouxOperator] at hscaled
-    have ha : (ε : ℝ) + 1 + 1 = (ε : ℝ) + 2 := by ring
-    have hb : (ε : ℝ) + 2 + 2 = (ε : ℝ) + 4 := by ring
-    have heigen :
-        ((m - 1 : ℕ) : ℝ) *
-            ((m - 1 : ℕ) + ((ε : ℝ) + 1) + 1 + 1) =
-          ((m - 1 : ℕ) : ℝ) * ((m - 1 : ℕ) + (ε : ℝ) + 3) := by
-      ring
-    rw [ha, hb, heigen]
+  · have hscaled := congrArg (C (Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1)) * ·)
+      (jPolynomial_differentialEquation m ε)
+    simp only [mul_zero, derivative_C_mul, insertionOperator, darbouxOperator] at hscaled ⊢
+    ring_nf at hscaled ⊢
     linear_combination hscaled
   · exact shiftedJacobi_differential_equation (m - 1) (ε + 1) 1
 

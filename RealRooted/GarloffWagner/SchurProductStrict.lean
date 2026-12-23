@@ -106,23 +106,15 @@ theorem AllComboRealRooted.isCoprime_factorialHadamardProduct
   have hs (a b : ℝ) (hab : a ≠ 0 ∨ b ≠ 0) : HasSimpleRoots (C a * F + C b * G) :=
     hfg.hasSimpleRoots_factorialHadamardProduct hp hp0 hp1 hdet hab
   have hF : HasSimpleRoots F := by simpa using hs 1 0 (Or.inl one_ne_zero)
-  have hFs : F.Splits :=
-    (factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial
-      hfg.left_splits hp).resolve_left hF.ne_zero
-  change IsCoprime F G
-  apply isCoprime_of_no_common_real_root_of_isRealRooted hF.ne_zero hFs
-  intro r hfr hgr
-  have hnonzero : -F.derivative.eval r ≠ 0 :=
-    neg_ne_zero.mpr (hF.eval_derivative_ne_zero hfr)
-  have hsimple := hs (G.derivative.eval r) (-F.derivative.eval r) (Or.inr hnonzero)
-  have hroot :
-      (C (G.derivative.eval r) * F + C (-F.derivative.eval r) * G).IsRoot r := by
-    simp only [IsRoot.def, eval_add, eval_mul, eval_C, hfr.eq_zero, hgr.eq_zero,
-      mul_zero, add_zero]
-  apply hsimple.eval_derivative_ne_zero hroot
-  simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add,
-    eval_add, eval_mul, eval_C]
-  ring
+  apply isCoprime_of_no_common_real_root_of_isRealRooted hF.ne_zero
+    ((factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial
+      hfg.left_splits hp).resolve_left hF.ne_zero)
+  rintro r hfr (hgr : G.IsRoot r)
+  refine (hs (G.derivative.eval r) (-F.derivative.eval r)
+    (Or.inr (neg_ne_zero.mpr (hF.eval_derivative_ne_zero hfr)))).eval_derivative_ne_zero
+      (r := r) ?_ ?_
+  · simp [hfr.eq_zero, hgr.eq_zero]
+  · simp [mul_comm]
 
 /-- A fixed PF factorial multiplier separates an ordered PF pair whenever
 the constant and linear coefficient columns are independent. The result

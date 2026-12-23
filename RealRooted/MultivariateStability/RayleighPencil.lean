@@ -34,26 +34,15 @@ theorem AllComboMvRealStableOrZero.eval_affineRayleighDiscriminant_nonpos
     ∀ i j x, MvPolynomial.eval x
       (MvPolynomial.affineRayleighDiscriminant F G i j) ≤ 0 := by
   intro i j x
-  have hquad (t : ℝ) :
-      0 ≤ MvPolynomial.eval x (MvPolynomial.rayleighDifference G i j) *
-          (t * t) +
-        MvPolynomial.eval x
-            (MvPolynomial.mixedRayleighDifference F G i j) * t +
-          MvPolynomial.eval x (MvPolynomial.rayleighDifference F i j) := by
-    have hstable : MvRealStableOrZero
-        (F + MvPolynomial.C t * G) := by
-      simpa using hall 1 t
-    have hrayleigh := hstable.isRayleigh_of_isMultiaffine
-      (hF.add (hG.C_mul t))
-    have h := hrayleigh i j x
-    rw [MvPolynomial.rayleighDifference_add,
-      MvPolynomial.mixedRayleighDifference_C_mul_right,
-      MvPolynomial.rayleighDifference_C_mul] at h
-    simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
-      MvPolynomial.eval_C] at h
-    linarith
-  simpa [MvPolynomial.affineRayleighDiscriminant, discrim] using
-    (discrim_le_zero hquad)
+  simp only [MvPolynomial.affineRayleighDiscriminant, MvPolynomial.eval_sub,
+    MvPolynomial.eval_pow, MvPolynomial.eval_mul, MvPolynomial.eval_C]
+  refine discrim_le_zero fun t => ?_
+  have h := ((by simpa using hall 1 t : MvRealStableOrZero (F + MvPolynomial.C t * G)
+    ).isRayleigh_of_isMultiaffine (hF.add (hG.C_mul t))) i j x
+  simp only [MvPolynomial.rayleighDifference_add, MvPolynomial.mixedRayleighDifference_C_mul_right,
+    MvPolynomial.rayleighDifference_C_mul, MvPolynomial.eval_add, MvPolynomial.eval_mul,
+    MvPolynomial.eval_C] at h
+  linarith
 
 /-- A multiaffine Rayleigh polynomial is weakly real stable once the span of
 one zero-specialization and the corresponding partial derivative is weakly
