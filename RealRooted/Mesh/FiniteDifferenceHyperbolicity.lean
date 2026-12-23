@@ -631,28 +631,19 @@ theorem support_subsingleton_of_preserves {n : ℕ} {q : Fin n → ℝ[X]}
   by_contra h
   obtain ⟨a, ha, b, hb, hab⟩ := Set.not_subsingleton_iff.mp h
   let s := Finset.univ.filter (fun k => q k ≠ 0)
-  have ha' : a ∈ s := by simpa [s] using ha
-  have hb' : b ∈ s := by simpa [s] using hb
-  have hs : s.Nonempty := ⟨a, ha'⟩
-  let i := s.min' hs
-  let j := s.max' hs
-  have hi : i ∈ s := Finset.min'_mem s hs
-  have hj : j ∈ s := Finset.max'_mem s hs
-  have hmin : ∀ k ∈ s, i ≤ k := fun k hk => s.min'_le k hk
-  have hmax : ∀ k ∈ s, k ≤ j := fun k hk => s.le_max' k hk
-  have hij : i < j := by
-    apply lt_of_le_of_ne (hmin j hj)
-    intro he
-    have hai : a = i := le_antisymm (he ▸ hmax a ha') (hmin a ha')
-    have hbi : b = i := le_antisymm (he ▸ hmax b hb') (hmin b hb')
-    exact hab (hai.trans hbi.symm)
-  let z : ℂ := ((i : ℂ) + (j : ℂ)) / 2 + Complex.I
+  have hs : s.Nonempty := ⟨a, by simpa [s] using ha⟩
+  have hij : s.min' hs < s.max' hs :=
+    Finset.min'_lt_max'_of_card s (Finset.one_lt_card.2 ⟨a, by simpa [s] using ha, b,
+      by simpa [s] using hb, hab⟩)
+  have hmin : ∀ k ∈ s, s.min' hs ≤ k := fun k hk => s.min'_le k hk
+  have hmax : ∀ k ∈ s, k ≤ s.max' hs := fun k hk => s.le_max' k hk
+  let z : ℂ := ((s.min' hs : ℂ) + (s.max' hs : ℂ)) / 2 + Complex.I
   have hz : z.im ≠ 0 := by norm_num [z]
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp
     (isOpen_ne_fun Complex.continuous_im continuous_const) z hz
-  have hlim := limitZeros_extreme_shifts q s rfl i j hi hj hij hmin hmax
+  have hlim := limitZeros_extreme_shifts q s rfl _ _ (s.min'_mem hs) (s.max'_mem hs) hij hmin hmax
   obtain ⟨m, hm, w, hw, hzero⟩ :=
-    ((eventually_operator_pow_ne_zero q s rfl j hj hmax).and (hlim r hr)).exists
+    ((eventually_operator_pow_ne_zero q s rfl _ (s.max'_mem hs) hmax).and (hlim r hr)).exists
   have hsplit := (hT (X ^ m) ⟨pow_ne_zero _ X_ne_zero, Splits.X.pow m⟩).resolve_left hm
   exact eval_ne_zero_of_splits_im_ne hsplit hm (hball hw) hzero
 

@@ -255,40 +255,25 @@ theorem sum_eigenvaluesInc_eq_trace {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.Is
         Finset.sum_congr rfl fun i _ ↦ eigenvaluesInc_eq_eigenvalues_equiv hA i
     _ = ∑ i : Fin n, hA.eigenvalues i := Fintype.sum_equiv e _ _ fun _ ↦ rfl
 
+/-- Reindexing the ascending eigenvalues gives the descending ones. -/
+private theorem sum_comp_eigenvaluesInc {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.IsHermitian)
+    (f : ℝ → ℝ) :
+    ∑ i : Fin n, f (hA.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i)) =
+      ∑ i : Fin n, f (hA.eigenvalues i) :=
+  Fintype.sum_equiv ((finCongr (Fintype.card_fin n).symm).trans
+    (Fin.revPerm.trans (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin n))))))
+    _ _ fun i => congrArg f (eigenvaluesInc_eq_eigenvalues_equiv hA i)
+
 /-- Sum of squared ascending eigenvalues equals the real part of the trace of `A * A`. -/
 theorem sum_sq_eigenvaluesInc_eq_trace_sq {A : Matrix (Fin n) (Fin n) 𝕜} (hA : A.IsHermitian) :
     ∑ i : Fin n, (hA.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i)) ^ 2 =
       RCLike.re (A * A).trace := by
-  have hspec := hA.spectral_theorem
-  let U : Matrix (Fin n) (Fin n) 𝕜 := hA.eigenvectorUnitary
-  have hU : U ∈ Matrix.unitaryGroup (Fin n) 𝕜 := hA.eigenvectorUnitary.2
-  have hUU : Uᴴ * U = 1 := by
-    simpa [star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff'.mp hU)
-  have htr : (A * A).trace =
-      (Matrix.diagonal (fun i ↦ ((hA.eigenvalues i) ^ 2 : 𝕜))).trace := by
-    conv_lhs => rw [hspec]
-    change ((U * Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) * Uᴴ) *
-      (U * Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) * Uᴴ)).trace = _
-    have hmul : (U * Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) * Uᴴ) *
-        (U * Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) * Uᴴ) =
-        U * (Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues) *
-          Matrix.diagonal (RCLike.ofReal ∘ hA.eigenvalues)) * Uᴴ := by
-      simp only [Matrix.mul_assoc]
-      congr 2
-      rw [← Matrix.mul_assoc Uᴴ U, hUU, Matrix.one_mul]
-    rw [hmul, Matrix.trace_mul_cycle, hUU, Matrix.one_mul, Matrix.diagonal_mul_diagonal]
-    congr 1; ext i; simp [sq]
-  have hsum_real : ∑ i : Fin n, (hA.eigenvalues i) ^ 2 = RCLike.re (A * A).trace := by
-    have htr' := congrArg RCLike.re htr
-    simpa [Matrix.trace_diagonal, map_sum] using htr'.symm
-  rw [← hsum_real]
-  let e : Fin n ≃ Fin n :=
-    (finCongr (Fintype.card_fin n).symm).trans
-      (Fin.revPerm.trans (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin n)))))
-  calc ∑ i : Fin n, (hA.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i)) ^ 2
-      = ∑ i : Fin n, (hA.eigenvalues (e i)) ^ 2 :=
-        Finset.sum_congr rfl fun i _ ↦ by rw [eigenvaluesInc_eq_eigenvalues_equiv hA i]; rfl
-    _ = ∑ i : Fin n, (hA.eigenvalues i) ^ 2 := Fintype.sum_equiv e _ _ fun _ ↦ rfl
+  have htr : (A * A).trace = ∑ i, ((hA.eigenvalues i ^ 2 : ℝ) : 𝕜) := by
+    conv_lhs => rw [hA.spectral_theorem, ← map_mul, Unitary.conjStarAlgAut_apply,
+      Matrix.trace_mul_cycle, Unitary.coe_star_mul_self, Matrix.one_mul]
+    simp [sq]
+  rw [htr, sum_comp_eigenvaluesInc hA (· ^ 2)]
+  simp
 
 end EigenvaluesAndTrace
 

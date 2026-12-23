@@ -58,19 +58,14 @@ theorem sum_norm_sq_le_of_im_nonpos {k : ℕ} (ξ : Fin k → ℂ) (hξ : ∀ j,
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
       mul_nonneg_of_nonpos_of_nonpos (hξ i) (hξ j)
   have hre : (2 * a2).re ≥ -2 * ‖a2‖ := by
-    have h := Complex.abs_re_le_norm a2
     simp
-    linarith [abs_le.mp h]
-  have hn : ∀ j, ‖ξ j‖ ^ 2 = (ξ j ^ 2).re + 2 * (ξ j).im ^ 2 := by
-    intro j
+    linarith [(abs_le.mp (Complex.abs_re_le_norm a2)).1]
+  have hn (z : ℂ) : ‖z‖ ^ 2 = (z ^ 2).re + 2 * z.im ^ 2 := by
     rw [← normSq_eq_norm_sq, normSq_apply]
     simp [sq]
     ring
-  have ha1 : ‖∑ j, ξ j‖ ^ 2 = ((∑ j, ξ j) ^ 2).re + 2 * (∑ j, ξ j).im ^ 2 := by
-    rw [← normSq_eq_norm_sq, normSq_apply]
-    simp [sq]
-    ring
-  rw [Finset.sum_congr rfl (fun j _ => hn j), Finset.sum_add_distrib, ← Finset.mul_sum]
+  have ha1 := hn (∑ j, ξ j)
+  rw [Finset.sum_congr rfl (fun j _ => hn (ξ j)), Finset.sum_add_distrib, ← Finset.mul_sum]
   rw [h1, Complex.add_re, Complex.re_sum, Complex.im_sum] at ha1
   nlinarith [sq_nonneg ‖∑ j, ξ j‖, norm_nonneg a2]
 

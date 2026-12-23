@@ -339,7 +339,7 @@ theorem quadraticForm_nonneg (b : ℕ →₀ ℝ) (R : ℝ) (hQ : CircleNonneg b
   simpa only [AddMonoidAlgebra.coeff_neg, Finsupp.neg_apply] using
     energy_nonneg b R 0 hQ g
 
-private lemma symbol_mul_coeff_succ (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;T⁻¹]) (m : ℕ)
+private theorem symbol_mul_coeff_succ (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;T⁻¹]) (m : ℕ)
     (hneg : ∀ j : ℤ, j ≤ 0 → g.coeff j = 0)
     (hg : ∀ j : ℕ, 1 ≤ j → j ≤ m + 1 →
       g.coeff j = R ^ j * (row b (j - 1)).eval x) :
@@ -350,27 +350,19 @@ private lemma symbol_mul_coeff_succ (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;
       R ^ (m + 1) * b.sum (fun k a =>
         if k ≤ m then a * (row b (m - k)).eval x else 0) := by
     rw [Finsupp.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
+    refine Finset.sum_congr rfl fun k _ => ?_
     dsimp only
     by_cases hkm : k ≤ m
-    · have hj : (m : ℤ) + 1 - k = (m + 1 - k : ℕ) := by lia
-      rw [hj, hg _ (by lia) (by lia), ite_eq_left hkm]
-      have hp : R ^ k * R ^ (m + 1 - k) = R ^ (m + 1) := by
-        rw [← pow_add, Nat.add_sub_of_le (by lia : k ≤ m + 1)]
-      have hi : m + 1 - k - 1 = m - k := by lia
-      rw [hi]
-      linear_combination (b k * (row b (m - k)).eval x) * hp
+    · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hkm
+      rw [show ((k + d : ℕ) : ℤ) + 1 - k = ((d + 1 : ℕ) : ℤ) by lia,
+        hg _ (by lia) (by lia), ite_eq_left hkm]
+      simp [pow_add]
+      ring
     · rw [hneg _ (by lia), ite_eq_right hkm]
       ring
-  have hgm : g.coeff ((m : ℤ) + 1) = R ^ (m + 1) * (row b m).eval x := by
-    simpa using hg (m + 1) (by lia) (by lia)
-  rw [hgs, hgm]
-  have hr := congrArg (fun p : ℝ[X] => p.eval x) (row_succ b m)
-  simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_X, Finsupp.sum,
-    Polynomial.eval_finsetSum, apply_ite, Polynomial.eval_C, Polynomial.eval_zero] at hr
-  rw [show (m : ℤ) + 1 + 1 = (m : ℤ) + 2 by lia, hr]
-  simp only [Finsupp.sum]
+  rw [hgs, show (m : ℤ) + 1 + 1 = (m : ℤ) + 2 by lia,
+    show (m : ℤ) + 1 = ((m + 1 : ℕ) : ℤ) by lia, hg (m + 1) (by lia) le_rfl, row_succ]
+  simp [Finsupp.sum, eval_finsetSum, apply_ite]
   ring
 
 /-- The finitely supported vector used in the energy identity at a row root. -/

@@ -70,25 +70,19 @@ theorem sum_le_natDegree_gcd_reciprocalConjugate
     (∑ z ∈ p.roots.toFinset.filter (fun z => ‖z‖ ^ 2 = R), p.rootMultiplicity z) ≤
       (EuclideanDomain.gcd p (p.reciprocalConjugate (R : ℂ))).natDegree := by
   classical
-  let q := p.reciprocalConjugate (R : ℂ)
-  let g := EuclideanDomain.gcd p q
-  have hq : q ≠ 0 := by
-    intro h
-    exact eval_zero_reciprocalConjugate_ne_zero hp (Complex.ofReal_ne_zero.mpr hR.ne')
-      (by change q.eval 0 = 0; rw [h, eval_zero])
-  have hle : p.roots.filter (fun z => ‖z‖ ^ 2 = R) ≤ g.roots := by
-    apply Multiset.le_iff_count.mpr
-    intro z
-    by_cases hz : ‖z‖ ^ 2 = R
-    · rw [Multiset.count_filter_of_pos (p := fun z : ℂ => ‖z‖ ^ 2 = R) hz, count_roots, count_roots]
-      change p.rootMultiplicity z ≤ (EuclideanDomain.gcd p q).rootMultiplicity z
-      rw [rootMultiplicity_gcd p q hp hq]
-      change p.rootMultiplicity z ≤ min (p.rootMultiplicity z)
-        ((p.reciprocalConjugate (R : ℂ)).rootMultiplicity z)
-      rw [rootMultiplicity_reciprocalConjugate_of_norm_sq_eq p hR hz, min_self]
-    · rw [Multiset.count_filter_of_neg (p := fun z : ℂ => ‖z‖ ^ 2 = R) hz]
-      exact Nat.zero_le _
-  rw [← card_filter_roots_eq_sum_rootMultiplicity, (IsAlgClosed.splits g).natDegree_eq_card_roots]
+  have hq : p.reciprocalConjugate (R : ℂ) ≠ 0 := fun h =>
+    eval_zero_reciprocalConjugate_ne_zero hp (Complex.ofReal_ne_zero.mpr hR.ne')
+      (by rw [h, eval_zero])
+  have hle : p.roots.filter (fun z => ‖z‖ ^ 2 = R) ≤
+      (EuclideanDomain.gcd p (p.reciprocalConjugate (R : ℂ))).roots := by
+    refine Multiset.le_iff_count.2 fun z => ?_
+    rw [Multiset.count_filter]
+    split_ifs with hz
+    · rw [count_roots, count_roots, rootMultiplicity_gcd p _ hp hq,
+        rootMultiplicity_reciprocalConjugate_of_norm_sq_eq p hR hz, min_self]
+    · exact Nat.zero_le _
+  rw [← card_filter_roots_eq_sum_rootMultiplicity,
+    (IsAlgClosed.splits _).natDegree_eq_card_roots]
   exact Multiset.card_le_card hle
 
 end Polynomial

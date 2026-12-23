@@ -187,31 +187,16 @@ theorem swapSum_finsetMonomial_of_mem_mem
     (hx : x ∈ A) (hy : y ∈ A) :
     swapSum x y (finsetMonomial A : MvPolynomial σ R) =
       2 * (finsetMonomial (A \ {x, y}) * (X x * X y)) := by
-  let B : Finset σ := A \ {x, y}
-  have hxB : x ∉ B := by simp [B]
-  have hyB : y ∉ B := by simp [B]
-  have hxInsert : x ∉ insert y B := by simp [hxy, hxB]
-  have hA : A = insert x (insert y B) := by
+  have hA : A = insert x (insert y (A \ {x, y})) := by
     ext z
-    simp only [B, Finset.mem_insert, Finset.mem_sdiff,
-      Finset.mem_singleton]
-    constructor
-    · intro hz
-      by_cases hzx : z = x
-      · exact Or.inl hzx
-      · by_cases hzy : z = y
-        · exact Or.inr (Or.inl hzy)
-        · exact Or.inr (Or.inr ⟨hz, by simp [hzx, hzy]⟩)
-    · rintro (rfl | rfl | ⟨hz, _⟩)
-      · exact hx
-      · exact hy
-      · exact hz
+    by_cases hzx : z = x <;> by_cases hzy : z = y <;> simp [hzx, hzy, hx, hy]
   have hmonomial : (finsetMonomial A : MvPolynomial σ R) =
-      X x * (X y * finsetMonomial B) := by
-    rw [hA, finsetMonomial_insert hxInsert, finsetMonomial_insert hyB]
+      X x * (X y * finsetMonomial (A \ {x, y})) := by
+    nth_rw 1 [hA]
+    rw [finsetMonomial_insert (by simp [hxy]), finsetMonomial_insert (by simp)]
   rw [swapSum_finsetMonomial_eq_two_mul_of_swapFinset_eq A x y
     (swapFinset_eq_self_of_mem A x y hx hy), hmonomial]
-  simp only [B, mul_assoc, mul_left_comm, mul_comm]
+  simp only [mul_assoc, mul_left_comm, mul_comm]
 
 /-- When only the left endpoint occurs, the remaining support factors from
 the linear swap kernel. -/

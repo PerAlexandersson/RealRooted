@@ -58,7 +58,7 @@ private lemma card_mul_sq_le_card_sub_one_mul_sum_sq {s : Finset ι} {f : ι →
   rw [h₂, hf] at h₁
   nlinarith
 
-private lemma sum_pow_three_le {s : Finset ι} {f : ι → ℝ} (hs : 2 ≤ #s)
+private theorem sum_pow_three_le {s : Finset ι} {f : ι → ℝ} (hs : 2 ≤ #s)
     (hf : ∑ i ∈ s, f i = 0) (a : ℝ) (ha : 0 ≤ a)
     (h₂ : ∑ i ∈ s, f i ^ 2 = (#s : ℝ) * ((#s : ℝ) - 1) * a ^ 2) :
     ∑ i ∈ s, f i ^ 3 ≤
@@ -68,27 +68,14 @@ private lemma sum_pow_three_le {s : Finset ι} {f : ι → ℝ} (hs : 2 ≤ #s)
     intro i hi
     have h := card_mul_sq_le_card_sub_one_mul_sum_sq hs hf hi
     rw [h₂] at h
-    have h' : f i ^ 2 ≤ (((#s : ℝ) - 1) * a) ^ 2 := by
-      have : (#s : ℝ) * (f i ^ 2 - (((#s : ℝ) - 1) * a) ^ 2) ≤ 0 := by nlinarith
-      nlinarith
+    have h' : f i ^ 2 ≤ (((#s : ℝ) - 1) * a) ^ 2 :=
+      le_of_mul_le_mul_left (by nlinarith) (by linarith : (0 : ℝ) < #s)
     exact (abs_le_of_sq_le_sq' h' (by nlinarith)).2
-  have hsum : 0 ≤ ∑ i ∈ s, (f i + a) ^ 2 * (((#s : ℝ) - 1) * a - f i) :=
-    sum_nonneg fun i hi ↦ mul_nonneg (sq_nonneg _) (by linarith [hle i hi])
-  have hexpand :
-      ∑ i ∈ s, (f i + a) ^ 2 * (((#s : ℝ) - 1) * a - f i) =
-        -∑ i ∈ s, f i ^ 3 + (((#s : ℝ) - 1) * a - 2 * a) *
-          ∑ i ∈ s, f i ^ 2 +
-        (2 * a * (((#s : ℝ) - 1) * a) - a ^ 2) * ∑ i ∈ s, f i +
-        (#s : ℝ) * (a ^ 2 * (((#s : ℝ) - 1) * a)) := by
-    rw [mul_sum, mul_sum, ← sum_neg_distrib]
-    have hconst : (#s : ℝ) * (a ^ 2 * (((#s : ℝ) - 1) * a)) =
-        ∑ _i ∈ s, a ^ 2 * (((#s : ℝ) - 1) * a) := by
-      simp
-    rw [hconst, ← sum_add_distrib, ← sum_add_distrib, ← sum_add_distrib]
-    apply sum_congr rfl
-    intro i _
-    ring
-  rw [hexpand, hf, h₂] at hsum
+  have hpt : ∀ i ∈ s, f i ^ 3 ≤ (((#s : ℝ) - 3) * a) * f i ^ 2 +
+      (2 * (#s : ℝ) - 3) * a ^ 2 * f i + ((#s : ℝ) - 1) * a ^ 3 := fun i hi => by
+    nlinarith [mul_nonneg (sq_nonneg (f i + a)) (sub_nonneg.2 (hle i hi))]
+  have h := sum_le_sum hpt
+  simp only [sum_add_distrib, ← mul_sum, hf, h₂, sum_const, nsmul_eq_mul] at h
   nlinarith
 
 private lemma sq_sum_pow_three_le_of_sum_eq_zero_of_two_le {s : Finset ι}

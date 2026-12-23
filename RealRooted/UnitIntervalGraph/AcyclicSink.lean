@@ -312,25 +312,14 @@ theorem sum_properInsertionCuts {m : ℕ} (a : Data (m + 1))
     congrArg Fin.val (e.apply_symm_apply k)
   have hfull (k : Fin (a.lastEarlierNeighbors.card + 1)) :
       (e.symm k).lower = a.lastEarlierNeighbors ↔
-        k.val = a.lastEarlierNeighbors.card := by
-    constructor
-    · intro h
-      calc
-        k.val = (e.symm k).lower.card := (hcard k).symm
-        _ = a.lastEarlierNeighbors.card := congrArg Finset.card h
-    · intro h
-      apply Finset.eq_of_subset_of_card_le (e.symm k).lower_subset
-      rw [hcard, h]
-  simp_rw [hcard]
-  simp only [ne_eq, hfull]
-  rw [Fin.sum_univ_castSucc]
-  simp only [Fin.val_castSucc, Fin.val_last]
-  rw [Finset.sum_fin_eq_sum_range]
-  simp only [not_true_eq_false, ite_false, add_zero]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hklt : k < a.width (Fin.last m) := by simpa using Finset.mem_range.mp hk
-  simp [hklt, Nat.ne_of_lt hklt]
+        k.val = a.lastEarlierNeighbors.card :=
+    ⟨fun h => by rw [← hcard, h], fun h =>
+      Finset.eq_of_subset_of_card_le (e.symm k).lower_subset (by rw [hcard, h])⟩
+  simp_rw [hcard, ne_eq, hfull]
+  rw [Fin.sum_univ_eq_sum_range
+    (fun k => if ¬k = a.lastEarlierNeighbors.card then q ^ k else 0), Finset.sum_range_succ,
+    ite_eq_right (not_not.2 rfl), add_zero]
+  exact Finset.sum_congr rfl fun k hk => ite_eq_left (Nat.ne_of_lt (Finset.mem_range.1 hk))
 
 /-- Inserting the final, largest-labelled vertex adds one ascent for each
 earlier neighbor below the insertion cut. -/

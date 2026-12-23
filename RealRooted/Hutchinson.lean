@@ -45,19 +45,12 @@ theorem sum_range_C_mul_X_pow_eq_zero_or_splits
   right
   rcases le_or_gt T.natDegree 1 with h1 | h2
   · exact Splits.of_natDegree_le_one h1
-  have hT0 : T ≠ 0 := by
-    rintro h
-    rw [h, natDegree_zero] at h2
-    lia
   have hdeg : T.natDegree < N := by
     by_contra hge
-    have := hc T.natDegree
-    rw [ite_eq_right hge] at this
-    exact hT0 (leadingCoeff_eq_zero.mp this)
+    exact leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt h2) ((hc _).trans (ite_eq_right hge))
   have hci : ∀ i ≤ T.natDegree, T.coeff i = b i := fun i hi => by
-    rw [hc, ite_eq_left (by lia)]
-  refine Kurtz.coefficient_criterion h2 (fun i hi => (hci i hi).symm ▸ hb i) ?_
-  intro i hi0 hi
+    simp [hc, show i < N by lia]
+  refine Kurtz.coefficient_criterion h2 (fun i hi => (hci i hi).symm ▸ hb i) fun i hi0 hi => ?_
   obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by lia⟩
   rw [hci _ (by lia), hci _ (by lia), hci _ (by lia), Nat.add_sub_cancel]
   exact hs j

@@ -205,22 +205,12 @@ private theorem sum_perm_det_submatrix_comp_mul_prod_eq
         (L.submatrix rows (fun i => e (p i))).det *
           ∏ i, A (e (p i)) (cols i)) =
       (L.submatrix rows e).det * (A.submatrix e cols).det := by
-  calc
-    _ = (L.submatrix rows e).det *
-          ∑ p : Equiv.Perm (Fin q),
-            Equiv.Perm.sign p • ∏ i, A (e (p i)) (cols i) := by
-      rw [Finset.mul_sum]
-      apply Fintype.sum_congr
-      intro p
-      rw [show L.submatrix rows (fun i => e (p i)) =
-          (L.submatrix rows e).submatrix id p by rfl]
-      rw [Matrix.det_permute', Units.smul_def,
-        ← Int.cast_smul_eq_zsmul R, smul_eq_mul]
-      ac_rfl
-    _ = (L.submatrix rows e).det * (A.submatrix e cols).det := by
-      congr 1
-      rw [Matrix.det_apply]
-      rfl
+  rw [Matrix.det_apply' (A.submatrix e cols), Finset.mul_sum]
+  refine Fintype.sum_congr _ _ fun p => ?_
+  rw [show L.submatrix rows (fun i => e (p i)) = (L.submatrix rows e).submatrix id p by rfl,
+    Matrix.det_permute']
+  simp only [Matrix.submatrix_apply]
+  ring
 
 /-- Rectangular Cauchy--Binet for selected square minors. -/
 theorem Matrix.det_submatrix_mul_eq_sum_powersetCard

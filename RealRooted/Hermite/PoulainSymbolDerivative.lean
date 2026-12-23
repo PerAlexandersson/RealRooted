@@ -41,28 +41,22 @@ private theorem symbol_nonzero {ψ : ℝ[X]} (hψ : ψ ≠ 0 ∧ ψ.Splits)
     x * (complexify ψ).eval (-y) +
       (α : ℂ) * (complexify ψ.derivative).eval (-y) ≠ 0 := by
   let q : ℂ[X] := complexify (ψ.comp (-X))
-  have hq0 : ψ.comp (-X) ≠ 0 := by
-    intro h
-    have := congrArg (fun p : ℝ[X] => p.comp (-X)) h
-    exact hψ.1 (by simpa [comp_assoc] using this)
   have hq : ∀ z : ℂ, 0 < z.im → q.eval z ≠ 0 :=
-    RealRooted.isUpperHalfPlaneStable_complexify_of_splits hψ.2.comp_neg_X hq0
-  have hqy := hq y hy
-  have hratio := q.derivative_eval_div_eval_im_nonpos hq hy
-  have hval : q.eval y = (complexify ψ).eval (-y) := by simp [q, complexify, Polynomial.map_comp]
-  have hder : q.derivative.eval y = -(complexify ψ.derivative).eval (-y) := by
-    simp [q, complexify, Polynomial.map_comp, derivative_comp]
-  rw [hval, hder] at hratio
-  rw [hval] at hqy
+    RealRooted.isUpperHalfPlaneStable_complexify_of_splits hψ.2.comp_neg_X
+      (comp_neg_X_eq_zero_iff.not.mpr hψ.1)
+  have hqy : (complexify ψ).eval (-y) ≠ 0 := by
+    simpa [q, complexify, Polynomial.map_comp] using hq y hy
+  have hratio : (-(complexify ψ.derivative).eval (-y) / (complexify ψ).eval (-y)).im ≤ 0 := by
+    simpa [q, complexify, Polynomial.map_comp, derivative_comp] using
+      q.derivative_eval_div_eval_im_nonpos hq hy
   intro hzero
   have heq : x = -(α : ℂ) *
       ((complexify ψ.derivative).eval (-y) / (complexify ψ).eval (-y)) := by
     rw [← mul_div_assoc]
     exact (eq_div_iff hqy).mpr (by linear_combination hzero)
-  have him := congrArg Complex.im heq
-  simp only [neg_div, Complex.neg_im] at hratio
-  simp only [Complex.mul_im, Complex.neg_re, Complex.ofReal_re, Complex.neg_im,
-    Complex.ofReal_im, neg_zero, zero_mul, add_zero] at him
+  rw [heq] at hx
+  simp only [neg_div, Complex.neg_im, Complex.mul_im, Complex.neg_re, Complex.ofReal_re,
+    Complex.ofReal_im, neg_zero, zero_mul, add_zero] at hratio hx
   nlinarith
 
 /-- A common truncation of the two constant-coefficient operators. -/

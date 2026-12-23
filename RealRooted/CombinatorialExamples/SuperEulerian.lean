@@ -372,26 +372,17 @@ theorem superEulerianNumber_succ_self (l n : ℕ) : superEulerianNumber l (n + 1
 /-- Palindromicity of the super-Eulerian triangle. -/
 theorem superEulerianNumber_symm (l : ℕ) :
     ∀ n i j : ℕ, i + j = n → superEulerianNumber l (n + 1) i = superEulerianNumber l (n + 1) j
-  | 0, i, j, h => by
-      obtain ⟨rfl, rfl⟩ : i = 0 ∧ j = 0 := by lia
-      rfl
+  | 0, i, j, h => by rw [show i = j by lia]
   | n + 1, 0, 0, h => absurd h (by lia)
   | n + 1, 0, j + 1, h => by
-      obtain rfl : j = n := by lia
-      rw [superEulerianNumber_succ_succ_succ, superEulerianNumber_eq_zero_of_le l (j + 1) (j + 1)
-        le_rfl, superEulerianNumber_succ_zero, superEulerianNumber_succ_self]
-      simp
+      rw [show j = n by lia, superEulerianNumber_succ_zero, superEulerianNumber_succ_self]
   | n + 1, i + 1, 0, h => by
-      obtain rfl : i = n := by lia
-      rw [superEulerianNumber_succ_succ_succ, superEulerianNumber_eq_zero_of_le l (i + 1) (i + 1)
-        le_rfl, superEulerianNumber_succ_zero, superEulerianNumber_succ_self]
-      simp
+      rw [show i = n by lia, superEulerianNumber_succ_zero, superEulerianNumber_succ_self]
   | n + 1, i + 1, j + 1, h => by
       obtain rfl : n = i + j + 1 := by lia
-      have h1 : i + j + 1 + 1 - i = j + 2 := by lia
-      have h2 : i + j + 1 + 1 - j = i + 2 := by lia
       rw [superEulerianNumber_succ_succ_succ l (i + j + 1) i,
-        superEulerianNumber_succ_succ_succ l (i + j + 1) j, h1, h2,
+        superEulerianNumber_succ_succ_succ l (i + j + 1) j,
+        show i + j + 1 + 1 - i = j + 2 by lia, show i + j + 1 + 1 - j = i + 2 by lia,
         superEulerianNumber_symm l (i + j + 1) (i + 1) j (by lia),
         superEulerianNumber_symm l (i + j + 1) i (j + 1) (by lia)]
       ring
