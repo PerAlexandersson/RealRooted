@@ -366,23 +366,16 @@ private theorem analyticOrderAt_finset_prod_one_sub {ι : Type*} (z : ι → ℂ
   | empty => simp
   | insert i s hi ih =>
     have hfac : AnalyticAt ℂ (fun x => 1 - x / z i) w := by fun_prop
-    have hrest : AnalyticAt ℂ (fun x => ∏ j ∈ s, (1 - x / z j)) w := by fun_prop
-    have e : (fun x => ∏ j ∈ insert i s, (1 - x / z j)) =
-        (fun x => 1 - x / z i) * (fun x => ∏ j ∈ s, (1 - x / z j)) := by
-      ext x; simp [Finset.prod_insert hi]
-    rw [e, analyticOrderAt_mul hfac hrest, ih, Finset.filter_insert]
+    simp only [Finset.prod_insert hi]
+    refine (analyticOrderAt_mul hfac (by fun_prop)).trans ?_
+    rw [ih, Finset.filter_insert]
     by_cases hzi : z i = w
-    · rw [ite_eq_left hzi, Finset.card_insert_of_notMem (by simp [hi])]
-      rw [analyticOrderAt_one_sub_div z hz i hzi]
+    · rw [ite_eq_left hzi, Finset.card_insert_of_notMem (by simp [hi]),
+        analyticOrderAt_one_sub_div z hz i hzi]
       push_cast
       ring
-    · rw [ite_eq_right hzi]
-      rw [hfac.analyticOrderAt_eq_zero.mpr (by
-        intro h
-        apply hzi
-        have : w / z i = 1 := by linear_combination -h
-        rw [div_eq_one_iff_eq (hz i)] at this
-        exact this.symm), zero_add]
+    · rw [ite_eq_right hzi, hfac.analyticOrderAt_eq_zero.mpr
+        (by simpa [sub_eq_zero, eq_div_iff (hz i)] using hzi), zero_add]
 
 private lemma zero_enumeration_ne_zero {ι : Type*} {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hf0 : f 0 ≠ 0) {z : ι → ℂ}

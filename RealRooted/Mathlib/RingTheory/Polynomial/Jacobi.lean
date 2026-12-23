@@ -128,7 +128,7 @@ private lemma choose_neg_real (a : ℝ) (k : ℕ) :
   rw [Ring.choose_neg]
   simp only [Units.smul_def, zsmul_eq_mul, Int.cast_negOnePow_natCast]
 
-private lemma alternating_choose_sum (n : ℕ) (α β : ℝ) :
+private theorem alternating_choose_sum (n : ℕ) (α β : ℝ) :
     ∑ k ∈ range (n + 1),
         (-1 : ℝ) ^ k * Ring.choose (n + α) (n - k) *
           Ring.choose (n + α + β + k) k =
@@ -136,25 +136,16 @@ private lemma alternating_choose_sum (n : ℕ) (α β : ℝ) :
   calc
     _ = ∑ k ∈ range (n + 1),
         Ring.choose (-(n + α + β + 1)) k * Ring.choose (n + α) (n - k) := by
-      apply sum_congr rfl
-      intro k hk
+      refine sum_congr rfl fun k _ ↦ ?_
       rw [choose_neg_real]
-      have harg :
-          (n : ℝ) + α + β + 1 + k - 1 = n + α + β + k := by ring
-      rw [harg]
-      ring
-    _ = ∑ ij ∈ antidiagonal n,
-        Ring.choose (-(n + α + β + 1)) ij.1 * Ring.choose (n + α) ij.2 := by
-      simpa [Nat.succ_eq_add_one] using
-        (Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-          (fun i j => Ring.choose (-(n + α + β + 1)) i * Ring.choose (n + α) j)
-          n).symm
-    _ = Ring.choose (-(n + α + β + 1) + (n + α)) n :=
-      (Ring.add_choose_eq n (Commute.all _ _)).symm
+      ring_nf
+    _ = Ring.choose (-(n + α + β + 1) + (n + α)) n := by
+      rw [Ring.add_choose_eq n (Commute.all _ _),
+        Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+          (fun i j => Ring.choose (-(n + α + β + 1)) i * Ring.choose (n + α) j) n]
     _ = _ := by
       rw [show -(n + α + β + 1) + (n + α) = -(β + 1) by ring, choose_neg_real]
-      congr 2
-      ring
+      ring_nf
 
 /-- The value of `shiftedJacobi n α β` at the left endpoint. -/
 @[simp]

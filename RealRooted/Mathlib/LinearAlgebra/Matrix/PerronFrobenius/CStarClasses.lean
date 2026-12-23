@@ -182,31 +182,11 @@ lemma aligned_of_mul_of_real_pos
     (h : z = (c : ℂ) * w)
     (hw_ne_zero : w ≠ 0) :
     z / ↑‖z‖ = w / ↑‖w‖ := by
-  have hz_ne_zero : z ≠ 0 := by
-    rw [h, mul_ne_zero_iff]
-    exact ⟨ofReal_ne_zero.mpr hc_pos.ne', hw_ne_zero⟩
+  have hw : (‖w‖ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hw_ne_zero)
+  have hc : (c : ℂ) ≠ 0 := ofReal_ne_zero.mpr hc_pos.ne'
   have hz_norm : ‖z‖ = c * ‖w‖ := by simp [h, abs_of_pos hc_pos]
-  have hz_normC : (↑‖z‖ : ℂ) = (c : ℂ) * (↑‖w‖ : ℂ) := by
-    simpa [ofReal_mul] using congrArg (fun t : ℝ => (t : ℂ)) hz_norm
-  have hnormw_neC : (↑‖w‖ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hw_ne_zero)
-  have hnormz_neC : (↑‖z‖ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hz_ne_zero)
-  have hcross : z * (↑‖w‖ : ℂ) = w * (↑‖z‖ : ℂ) := by
-    calc
-      z * (↑‖w‖ : ℂ)
-          = ((c : ℂ) * w) * ↑‖w‖ := by simp [h]
-      _   = (c : ℂ) * (w * ↑‖w‖) := by
-            simp [mul_assoc]
-      _   = w * ((c : ℂ) * ↑‖w‖) := by
-            calc
-              (c : ℂ) * (w * ↑‖w‖)
-                  = ((c : ℂ) * w) * ↑‖w‖ := by
-                        simpa using (mul_assoc (c : ℂ) w (↑‖w‖ : ℂ)).symm
-              _   = (w * (c : ℂ)) * ↑‖w‖ := by
-                        simp [mul_comm]
-              _   = w * ((c : ℂ) * ↑‖w‖) := by
-                        simp [mul_assoc]
-      _   = w * (↑‖z‖ : ℂ) := by
-            simp [hz_normC]
-  exact (div_eq_div_iff hnormz_neC hnormw_neC).2 hcross
+  rw [hz_norm, h]
+  push_cast
+  field_simp
 
 end Complex

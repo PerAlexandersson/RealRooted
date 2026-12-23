@@ -39,8 +39,7 @@ private theorem factorial_inv_mul_descFactorial (n k : ℕ) (hk : k ≤ n) :
 private theorem appell_series_mul_exp (P : ℕ → ℝ[X]) :
     PowerSeries.mk (appellCoefficient P) * PowerSeries.rescale X (PowerSeries.exp ℝ[X]) =
       polynomialRowEGF P := by
-  apply PowerSeries.ext
-  intro n
+  refine PowerSeries.ext fun n => ?_
   rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   have hexpand := eq_sum_range_of_isAppellExpansion_of_le
     (isAppellExpansion_appellCoefficient P) (le_refl n)
@@ -48,16 +47,10 @@ private theorem appell_series_mul_exp (P : ℕ → ℝ[X]) :
   apply sum_congr rfl
   intro k hk
   have hkn : k ≤ n := by simpa using mem_range.mp hk
-  simp only [PowerSeries.coeff_mk, PowerSeries.coeff_rescale, PowerSeries.coeff_exp]
-  have hrat : (algebraMap ℚ ℝ[X]) (1 / ((n - k).factorial : ℚ)) =
-      C (((n - k).factorial : ℝ)⁻¹) := by
-    change (algebraMap ℚ ℝ[X]) _ = (algebraMap ℝ ℝ[X]) _
-    rw [IsScalarTower.algebraMap_apply ℚ ℝ ℝ[X]]
-    congr 1
-    norm_num
-  rw [hrat]
-  have hscalar := factorial_inv_mul_descFactorial n k hkn
-  conv_rhs => rw [← mul_assoc, ← C_mul, hscalar]
+  simp only [PowerSeries.coeff_mk, PowerSeries.coeff_rescale, PowerSeries.coeff_exp,
+    Polynomial.algebraMap_apply, eq_ratCast]
+  push_cast
+  rw [one_div, ← factorial_inv_mul_descFactorial n k hkn, C_mul]
   ring
 
 /-- The differential-coefficient symbol of a Sheffer basis is its row EGF
@@ -74,17 +67,12 @@ theorem appell_series_eq_sheffer_symbol
     (appell_series_mul_exp P)
   have hcancel : PowerSeries.rescale X (PowerSeries.exp ℝ[X]) *
       PowerSeries.rescale (-X) (PowerSeries.exp ℝ[X]) = 1 := by
-    rw [PowerSeries.exp_mul_exp_eq_exp_add]
-    simp
-  rw [mul_assoc, hcancel, mul_one, hEGF, mul_assoc] at heq
-  rw [PowerSeries.rescale_eq_subst, PowerSeries.smul_eq_C_mul] at heq
+    simp [PowerSeries.exp_mul_exp_eq_exp_add]
   have hzero : PowerSeries.constantCoeff (PowerSeries.C X * B.map C) = 0 := by
-    rw [map_mul, PowerSeries.constantCoeff_C, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hB, map_zero,
-      mul_zero]
-  rw [← PowerSeries.subst_exp_add hzero (by simp)] at heq
-  convert heq using 2
-  congr 1
+    simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map, hB]
+  rw [mul_assoc, hcancel, mul_one, hEGF, mul_assoc, PowerSeries.rescale_eq_subst,
+    PowerSeries.smul_eq_C_mul, ← PowerSeries.subst_exp_add hzero (by simp)] at heq
+  convert heq using 3
   simp only [map_sub, PowerSeries.map_X, map_neg]
   ring
 

@@ -153,21 +153,10 @@ theorem amplitude_zero_le_of_finite_sum (hn : 2 ≤ n)
         ≤ 1 / extend g n (k' + 1)
           + ∑ j ∈ Finset.range k', 1 / (extend g n (k' + 1) - extend g n j) := by
     intro k' hk'
-    have hk1 : k' + 1 < n := hk'
-    have e1 : ∑ j ∈ Finset.Ico (k' + 2) n, 1 / (extend g n j - extend g n (k' + 1))
-        = ∑ j ∈ Finset.Ico (k' + 2) n, 1 / (g j - g (k' + 1)) := by
-      refine Finset.sum_congr rfl ?_
-      intro j hj
-      rw [Finset.mem_Ico] at hj
-      rw [extend_of_lt g n hj.2, extend_of_lt g n hk1]
-    have e2 : ∑ j ∈ Finset.range k', 1 / (extend g n (k' + 1) - extend g n j)
-        = ∑ j ∈ Finset.range k', 1 / (g (k' + 1) - g j) := by
-      refine Finset.sum_congr rfl ?_
-      intro j hj
-      rw [Finset.mem_range] at hj
-      rw [extend_of_lt g n hk1, extend_of_lt g n (by lia : j < n)]
-    rw [e1, e2, extend_of_lt g n hk1]
-    exact hsum k' hk'
+    rw [extend_of_lt g n hk']
+    convert hsum k' hk' using 5
+    · exact extend_of_lt g n (Finset.mem_Ico.mp ‹_›).2
+    · exact extend_of_lt g n (lt_trans (Finset.mem_range.mp ‹_›) (by lia))
   have h := amplitude_zero_le_of_sum (extend g n)
     (extend_pos g n hn hpos hsm) (strictMono_extend g n hn hsm) n hsum' k hk
   rwa [amplitude_extend g n (by lia : 0 < n), amplitude_extend g n hk] at h

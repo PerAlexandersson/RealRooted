@@ -30,26 +30,19 @@ theorem amplitudeDomain_covers_roots {n : ℕ} (hn : 8 ≤ n)
       -r ∈ amplitudeDomain n ∨ ∃ t ∈ amplitudeDomain n, t ≤ 1 ∧ r = (-t)⁻¹ := by
   have hrecip := interiorRow_reverse (n := n + 1) (by lia)
   have hcovered {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1)
-      (hr : (interiorRow (n + 1)).IsRoot (-t)) : t ∈ amplitudeDomain n := by
-    refine ⟨?_, ht1⟩
-    by_contra! hsmall
-    have he := interiorRow_next_eval_neg_pos hn hs ht hsmall.le
-    rw [hr.eq_zero] at he
-    exact lt_irrefl 0 he
+      (hr : (interiorRow (n + 1)).IsRoot (-t)) : t ∈ amplitudeDomain n :=
+    ⟨le_of_not_gt fun hsmall =>
+      (interiorRow_next_eval_neg_pos hn hs ht hsmall.le).ne' hr.eq_zero, ht1⟩
   intro r hr
-  have hrneg := hneg r hr
+  have hpos := neg_pos.mpr (hneg r hr)
   by_cases hr1 : -r ≤ 1
-  · left
-    exact hcovered (neg_pos.mpr hrneg) hr1 (by simpa only [neg_neg] using hr)
-  · right
-    have ht : 0 < (-r)⁻¹ := inv_pos.mpr (neg_pos.mpr hrneg)
-    have ht1 : (-r)⁻¹ ≤ 1 := (inv_le_one₀ (neg_pos.mpr hrneg)).mpr (by linarith)
-    have hroot : (interiorRow (n + 1)).IsRoot (-((-r)⁻¹)) := by
-      let : Invertible r := invertibleOfNonzero hrneg.ne
-      have he := eval₂_reverse_eq_zero_iff (RingHom.id ℝ) r (interiorRow (n + 1))
-      have hz := he.mpr (show (interiorRow (n + 1)).eval₂ (RingHom.id ℝ) r = 0 from hr)
-      simpa only [eval₂_id, invOf_eq_inv, hrecip, inv_neg, neg_neg, IsRoot.def] using hz
-    exact ⟨(-r)⁻¹, hcovered ht ht1 hroot, ht1, by simp only [inv_neg, inv_inv, neg_neg]⟩
+  · exact .inl (hcovered hpos hr1 (by simpa only [neg_neg] using hr))
+  · have ht1 : (-r)⁻¹ ≤ 1 := (inv_le_one₀ hpos).mpr (by linarith)
+    refine .inr ⟨(-r)⁻¹, hcovered (inv_pos.mpr hpos) ht1 ?_, ht1, by simp only [inv_neg, inv_inv,
+      neg_neg]⟩
+    let : Invertible r := invertibleOfNonzero (hneg r hr).ne
+    have hz := (eval₂_reverse_eq_zero_iff (RingHom.id ℝ) r (interiorRow (n + 1))).mpr hr
+    simpa only [eval₂_id, invOf_eq_inv, hrecip, inv_neg, neg_neg, IsRoot.def] using hz
 
 /-- One complete step of the interior-row induction, with the endpoint-restoration margin. -/
 theorem interiorRow_amplitude_step {n : ℕ} (hn : 8 ≤ n)

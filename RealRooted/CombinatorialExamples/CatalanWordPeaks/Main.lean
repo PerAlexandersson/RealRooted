@@ -87,25 +87,19 @@ private theorem analytic_root_signs {n : ℕ} (hn : 150 ≤ n) :
     ∀ z, (polynomial n).IsRoot z →
       (polynomial (n + 1)).eval z * (polynomial n).derivative.eval z < 0 := by
   obtain ⟨old, hom, hot, ho, hos, hphase, hogap⟩ := CutGeometry.roots_from_150 hn
-  obtain ⟨new, hem, het, he, hes, _, hegap⟩ :=
-    CutGeometry.roots_from_150 (by lia : 150 ≤ n+1)
-  have hp : polynomial n ≠ 0 := leadingCoeff_ne_zero.mp (leadingCoeff_polynomial_pos n).ne'
+  obtain ⟨new, hem, het, he, hes, _, hegap⟩ := CutGeometry.roots_from_150 (by lia : 150 ≤ n + 1)
   intro z hz
-  have hzmem := (mem_roots hp).mpr hz
-  rw [← ho] at hzmem
-  obtain ⟨i, rfl⟩ := List.mem_ofFn.mp (Multiset.mem_coe.mp hzmem)
+  obtain ⟨i, rfl⟩ := List.mem_ofFn.mp (Multiset.mem_coe.mp (ho ▸ (mem_roots
+    (leadingCoeff_ne_zero.mp (leadingCoeff_polynomial_pos n).ne')).mpr hz))
   have hnext : 0 < (-1 : ℝ) ^ (i.val + 1) * (polynomial (n+1)).eval (-old i) := by
     by_cases hi0 : i.val = 0
-    · have h := RightEdge.rightmost_root_sign hn ho he hos hes hot het hogap hegap i hi0
-      simpa only [hi0, zero_add, pow_one, neg_one_mul] using neg_pos.mpr h
+    · simpa [hi0] using RightEdge.rightmost_root_sign hn ho he hos hes hot het hogap hegap i hi0
     · by_cases hilast : i.val + 1 = rowDegree n
       · exact FarEdge.farthest_root_sign n hn old new hom hem
           (fun j => by linarith [hot j]) (fun j => by linarith [het j]) ho he i hilast
-      · obtain ⟨θ, hθ, hr, hlo, hhi⟩ := hphase i (by lia) (by have := i.isLt; lia)
-        have hzero : (polynomial n).eval (-CutGeometry.modulus θ) = 0 := by
-          simpa only [hr] using hz.eq_zero
+      · obtain ⟨θ, hθ, hr, hlo, hhi⟩ := hphase i (by lia) (Nat.lt_of_le_of_ne i.isLt hilast)
         simpa only [hr] using CutGeometry.eval_sign_at_oldRoot_in_phaseBand hn hθ
-          (by lia) (by have := i.isLt; lia) hlo hhi hzero
+          (by lia) (Nat.lt_of_le_of_ne i.isLt hilast) hlo hhi (by simpa only [hr] using hz.eq_zero)
   have hder := derivative_sign_of_root_list hos (leadingCoeff_polynomial_pos n) hom ho i
   rcases neg_one_pow_eq_or ℝ i.val with h | h <;>
     simp only [pow_succ, h, one_mul, neg_mul, neg_neg] at hnext hder <;>

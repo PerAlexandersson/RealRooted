@@ -96,33 +96,23 @@ private theorem listAlternates_of_drop_bounds :
 /-- If a sorted list has at most `k` entries strictly below `s`, then every entry
 in the `drop k` tail is `≥ s`. This is the count-to-tail bridge needed to feed
 actual sorted root lists into the `drop`-based layout lemmas above. -/
-private lemma all_ge_of_countP_lt_drop
+private theorem all_ge_of_countP_lt_drop
     {ts : List ℝ} (hts : ts.Pairwise (· ≤ ·)) {s : ℝ} {k : ℕ}
     (hcount : ts.countP (· < s) ≤ k) :
     ∀ u ∈ ts.drop k, s ≤ u := by
   intro u hu
-  by_contra hus
-  have hu_lt : u < s := lt_of_not_ge hus
-  have htake_lt : ∀ x ∈ ts.take k, x < s := by
-    intro x hx
-    have hx_le_u : x ≤ u := hts.rel_of_mem_take_of_mem_drop hx hu
-    grind
-  have hk : k ≤ ts.length := by
-    by_contra hk
-    have hk' : ts.length < k := lt_of_not_ge hk
-    have hnil : ts.drop k = [] := List.drop_eq_nil_of_le hk'.le
-    simp [hnil] at hu
-  have htake_count : (ts.take k).countP (· < s) = k := by
-    rw [List.countP_eq_length_filter]
-    have hfilter :
-        List.filter (fun x => decide (x < s)) (ts.take k) = ts.take k := by simp_all
-    rw [hfilter, List.length_take, min_eq_left hk]
-  have hdrop_pos : 0 < (ts.drop k).countP (· < s) := by grind
-  have hsplit :
-      ts.countP (· < s) =
-        (ts.take k).countP (· < s) + (ts.drop k).countP (· < s) := by
-    simpa [List.take_append_drop] using
-      (List.countP_append (p := fun x => decide (x < s)) (l₁ := ts.take k) (l₂ := ts.drop k))
+  by_contra! hus
+  have hk := List.length_pos_of_mem hu
+  rw [List.length_drop] at hk
+  have htake : (ts.take k).countP (· < s) = k := by
+    rw [List.countP_eq_length.mpr fun x hx =>
+      decide_eq_true (lt_of_le_of_lt (hts.rel_of_mem_take_of_mem_drop hx hu) hus),
+      List.length_take]
+    lia
+  have hdrop : 0 < (ts.drop k).countP (· < s) :=
+    List.countP_pos_iff.mpr ⟨u, hu, decide_eq_true hus⟩
+  have := List.countP_append (p := fun x => decide (x < s)) (l₁ := ts.take k) (l₂ := ts.drop k)
+  rw [List.take_append_drop] at this
   lia
 
 /-- If a list has more than `k` entries `≤ s`, then some entry of the `drop k`

@@ -110,28 +110,22 @@ lemma alpha_beta_dual' (l m L : ℕ) (hL : m < L) :
 lemma alpha_beta_dual2 (n j : ℕ) :
     ∑ k ∈ Finset.range (n + 1), alpha n k * beta j k = if n = j then 1 else 0 := by
   set N := n + j + 1 with hN
-  let A : Matrix (Fin N) (Fin N) ℝ := fun a b => alpha a b
-  let B : Matrix (Fin N) (Fin N) ℝ := fun a b => beta a b
-  have hAB : A.transpose * B = 1 := by
+  have hAB : (Matrix.of fun a b : Fin N => alpha a b).transpose *
+      (Matrix.of fun a b : Fin N => beta a b) = 1 := by
     ext l m
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply]
-    change (∑ a : Fin N, alpha a l * beta a m) = if l = m then 1 else 0
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.one_apply]
     rw [Fin.sum_univ_eq_sum_range (fun a => alpha a l * beta a m) N,
       alpha_beta_dual' l m N m.isLt]
     simp [Fin.ext_iff]
   have hBA := mul_eq_one_comm.mp hAB
   have hjn := congrFun (congrFun hBA ⟨j, by lia⟩) ⟨n, by lia⟩
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] at hjn
-  change (∑ a : Fin N, beta j a * alpha n a) =
-    if (⟨j, by lia⟩ : Fin N) = (⟨n, by lia⟩ : Fin N) then 1 else 0 at hjn
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, Matrix.one_apply,
+    Fin.mk.injEq] at hjn
   rw [Fin.sum_univ_eq_sum_range (fun a => beta j a * alpha n a) N] at hjn
-  have : ∑ k ∈ Finset.range (n + 1), alpha n k * beta j k =
-      ∑ a ∈ Finset.range N, beta j a * alpha n a := by
-    apply Finset.sum_subset_zero_on_sdiff
-    · intro k hk; simp at hk ⊢; lia
-    · intro k hk; simp at hk; rw [alpha_eq_zero_of_lt (by lia), mul_zero]
-    · intro k _; ring
-  rw [this, hjn]
+  rw [← Finset.sum_subset (Finset.range_subset_range.mpr (by lia : n + 1 ≤ N)) fun k hk hk' ↦ by
+    simp only [Finset.mem_range] at hk hk'
+    rw [alpha_eq_zero_of_lt (by lia), mul_zero]] at hjn
+  simp only [mul_comm (beta j _)] at hjn
   grind
 
 /-- `e_k = β_{0k} + β_{1k}`. -/

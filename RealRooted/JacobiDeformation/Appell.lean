@@ -103,28 +103,13 @@ theorem appellKernelCoefficient_zero_left (m j : ℕ) (b c d : ℝ) (hj : j ≤ 
     appellKernelCoefficient m b c d 0 j =
       (-1 : ℝ) ^ (m + j) * (m.choose j : ℝ) * risingFactorial b j /
         risingFactorial d j := by
-  have hdesc : (m.descFactorial j : ℝ) =
-      (j.factorial : ℝ) * (m.choose j : ℝ) := by
-    exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose m j
-  have hfactorial : (j.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
   rw [appellKernelCoefficient]
-  simp only [show 0 + j ≤ m by simpa using hj, ↓reduceIte]
-  simp only [zero_add, risingFactorial_zero, Nat.factorial_zero, Nat.cast_one,
+  simp only [zero_add, hj, ↓reduceIte, risingFactorial_zero, Nat.factorial_zero, Nat.cast_one,
     one_mul, mul_one]
-  rw [risingFactorial_neg_natCast, hdesc]
-  calc
-    (-1 : ℝ) ^ m * ((-1 : ℝ) ^ j * ((j.factorial : ℝ) * (m.choose j : ℝ))) *
-          risingFactorial b j /
-        (risingFactorial d j * (j.factorial : ℝ)) =
-      (((-1 : ℝ) ^ m * (-1 : ℝ) ^ j * (m.choose j : ℝ) *
-          risingFactorial b j) * (j.factorial : ℝ)) /
-        (risingFactorial d j * (j.factorial : ℝ)) := by ring
-    _ = (-1 : ℝ) ^ m * (-1 : ℝ) ^ j * (m.choose j : ℝ) *
-          risingFactorial b j / risingFactorial d j := by
-      rw [mul_div_mul_right _ _ hfactorial]
-    _ = (-1 : ℝ) ^ (m + j) * (m.choose j : ℝ) * risingFactorial b j /
-          risingFactorial d j := by
-      rw [← pow_add]
+  rw [risingFactorial_neg_natCast, Nat.descFactorial_eq_factorial_mul_choose, pow_add,
+    ← mul_div_mul_right _ (risingFactorial d j) (by positivity : (j.factorial : ℝ) ≠ 0)]
+  push_cast
+  ring
 
 /-! ## Appell residual at Jacobi coordinates
 

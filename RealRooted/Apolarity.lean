@@ -751,34 +751,23 @@ a root: the algebraic engine of Grace's theorem.
 theorem apolarPairing_deflation {n : Nat} (hn : 1 ≤ n) {ζ : ℂ} {f g g' : ℂ[X]}
     (hdefl : (X - C ζ) * binomialLift (n - 1) g' = binomialLift n g) :
     apolarPairing (n - 1) (polarShift ζ f) g' = apolarPairing n f g := by
-  convert ( congr_arg
-    ( fun x : ℂ[X] => apolarPairing ( n - 1 ) ( polarShift ζ f ) g' ) hdefl ) using 1;
-  obtain ⟨ m, rfl ⟩ := Nat.exists_eq_add_of_le hn;
-  rw [ apolarPairing_eq_sum_binomialLift, apolarPairing_eq_sum_binomialLift ];
-  simp only [← hdefl, add_tsub_cancel_left, mul_comm, mul_sub,
-    coeff_sub, coeff_mul_C, mul_left_comm, Finset.sum_sub_distrib,
-    Finset.sum_range_succ', pow_zero, tsub_zero, one_mul, coeff_polarShift,
-    zero_add]
-  rw [ add_comm 1 m, Finset.sum_range_succ ];
-  norm_num [ Polynomial.coeff_X, mul_assoc, mul_left_comm, mul_add, add_mul,
-    Finset.sum_add_distrib, Finset.mul_sum _ _ _, Finset.sum_mul _ _ _, pow_succ' ];
-  ring_nf;
-  rw [ add_comm 1 m, Finset.sum_range_succ' ];
-  norm_num [ Polynomial.coeff_X, mul_assoc, mul_left_comm, mul_comm, Finset.sum_range_succ ];
-  ring_nf;
-  simp [ add_comm 1, add_comm 2, mul_assoc, mul_left_comm ];
-  ring_nf;
-  rw [ show ( binomialLift m g' ).coeff ( 1 + m ) = 0 from _ ];
-  · ring_nf;
-    rw [ Finset.sum_congr rfl fun x hx => by
-        rw [ show m - x = m - ( 1 + x ) + 1 by
-          rw [ tsub_add_eq_add_tsub ( by linarith [ Finset.mem_range.mp hx ] ) ];
-          simp [ add_comm ] ] ];
-      norm_num [ Polynomial.coeff_X, mul_assoc, mul_left_comm, Finset.sum_add_distrib,
-        Finset.mul_sum _ _ _, Finset.sum_mul _ _ _, pow_succ' ];
-      ring;
-  · rw [ add_comm, Polynomial.coeff_eq_zero_of_natDegree_lt ];
-    exact Nat.lt_succ_of_le ( natDegree_binomialLift_le _ _ )
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  simp only [Nat.add_sub_cancel] at hdefl ⊢
+  have key (k : ℕ) (a b : ℂ[X]) : apolarPairing k a b = ∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
+      (-1) ^ p.1 * a.coeff p.1 * (binomialLift k b).coeff p.2 := by
+    rw [apolarPairing_eq_sum_binomialLift, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  have e := (Finset.Nat.sum_antidiagonal_succ (n := m)
+    (f := fun p => ζ * ((-1 : ℂ) ^ p.1 * f.coeff p.1 * (binomialLift m g').coeff p.2))).symm.trans
+    (Finset.Nat.sum_antidiagonal_succ' (n := m)
+    (f := fun p => ζ * ((-1 : ℂ) ^ p.1 * f.coeff p.1 * (binomialLift m g').coeff p.2)))
+  simp only [coeff_eq_zero_of_natDegree_lt
+    (Nat.lt_succ_of_le (natDegree_binomialLift_le m g')), mul_zero] at e
+  rw [key, key, ← hdefl, Finset.Nat.sum_antidiagonal_succ']
+  simp only [sub_mul, coeff_sub, coeff_X_mul, coeff_X_mul_zero, coeff_C_mul, coeff_polarShift,
+    mul_add, add_mul, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  ring_nf at e ⊢
+  simp only [Finset.sum_neg_distrib] at e
+  linear_combination -e
 
 /-
 Degree-induction core of Grace's theorem.

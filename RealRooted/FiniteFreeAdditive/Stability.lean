@@ -229,23 +229,15 @@ private theorem algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox_explicit
             (D - (i : ℕ))) *
         ∏ j ∈ Finset.univ.erase q,
           (MvPolynomial.X (Sum.inl j) + MvPolynomial.X (Sum.inr j)) ^ κ j := by
-  rw [finiteFreeAdditiveConvolutionDegreeBox_eq_sum_linearMap]
-  have hsum (s : Finset (Fin (D + 1)))
-      (T : Fin (D + 1) → MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ) :
-      MvPolynomial.algebraicSymbol κ (∑ i ∈ s, T i) =
-        ∑ i ∈ s, MvPolynomial.algebraicSymbol κ (T i) := by
-    simp only [MvPolynomial.algebraicSymbol_eq_sum, LinearMap.sum_apply,
-      map_sum, Finset.mul_sum, Finset.sum_mul]
-    exact Finset.sum_comm
-  rw [hsum Finset.univ]
+  have hsum (T : Fin (D + 1) → MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ) :
+      MvPolynomial.algebraicSymbol κ (∑ i, T i) = ∑ i, MvPolynomial.algebraicSymbol κ (T i) :=
+    map_sum (AddMonoidHom.mk' (MvPolynomial.algebraicSymbol κ)
+      (MvPolynomial.algebraicSymbol_add κ)) T Finset.univ
+  rw [finiteFreeAdditiveConvolutionDegreeBox_eq_sum_linearMap, hsum]
   simp_rw [MvPolynomial.algebraicSymbol_smul,
-    algebraicSymbol_iteratedPDerivAtDegreeBox_eq q _ D κ hκ,
-    MvPolynomial.smul_eq_C_mul]
-  rw [Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp only [MvPolynomial.C_mul]
-  ring
+    algebraicSymbol_iteratedPDerivAtDegreeBox_eq q _ D κ hκ, MvPolynomial.smul_eq_C_mul]
+  simp only [Finset.sum_mul, MvPolynomial.C_mul]
+  exact Finset.sum_congr rfl fun i _ ↦ by ring
 
 /-- The bivariate factor `g(x_q + y_q)` in the algebraic symbol. -/
 def finiteFreeAdditiveConvolutionSymbol {σ : Type*}

@@ -32,24 +32,8 @@ private theorem applyMonomialDifferentialAlong_indicator_eq_foldl
   | cons x l ih =>
       change applyMonomialDifferentialAlong l
           (Finsupp.indicator s (fun _ _ => 1))
-          (iteratedPDerivAt x
-            ((Finsupp.indicator s (fun _ _ => 1)) x) P) = _
-      by_cases hxs : x ∈ s
-      · have hfilter :
-            (x :: l).filter (fun y => decide (y ∈ s)) =
-              x :: l.filter (fun y => decide (y ∈ s)) := by
-          simp [hxs]
-        rw [hfilter]
-        simp only [Finsupp.indicator_of_mem hxs, iteratedPDerivAt,
-          List.foldl_cons]
-        exact ih (MvPolynomial.pderiv x P)
-      · have hfilter :
-            (x :: l).filter (fun y => decide (y ∈ s)) =
-              l.filter (fun y => decide (y ∈ s)) := by
-          simp [hxs]
-        rw [hfilter]
-        simp only [Finsupp.indicator_of_notMem hxs, iteratedPDerivAt]
-        exact ih P
+          (iteratedPDerivAt x ((Finsupp.indicator s (fun _ _ => 1)) x) P) = _
+      by_cases hxs : x ∈ s <;> simp [hxs, iteratedPDerivAt, ih]
 
 private theorem foldl_pderiv_indicator_monomial
     {R sigma : Type*} [CommSemiring R] [DecidableEq sigma]
