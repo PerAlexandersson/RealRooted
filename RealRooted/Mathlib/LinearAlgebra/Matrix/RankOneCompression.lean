@@ -47,27 +47,11 @@ theorem twoPointRankOneCompression_not_posDef_of_nonpos
     {r z τ u v : ℝ} (hr : r ≤ 0) (hz : z ≤ 0) (huv : u ≠ 0 ∨ v ≠ 0) :
     ¬(twoPointRankOneCompression r z τ u v).PosDef := by
   intro hpos
-  let y : Fin 2 → ℝ := ![v, -u]
-  have hy : y ≠ 0 := by
-    intro hyzero
-    have hv : v = 0 := by
-      have := congrFun hyzero 0
-      simpa [y] using this
-    have hu : u = 0 := by
-      have := congrFun hyzero 1
-      simpa [y] using this
-    exact huv.elim (fun h ↦ h hu) (fun h ↦ h hv)
+  have hy : ![v, -u] ≠ 0 := by
+    rcases huv with h | h <;> simp [funext_iff, Fin.forall_fin_two, h]
   have hquad := hpos.dotProduct_mulVec_pos hy
-  have hform :
-      dotProduct (star y) (Matrix.mulVec (twoPointRankOneCompression r z τ u v) y) =
-        r * v ^ 2 + z * u ^ 2 := by
-    simp [y, twoPointRankOneCompression, dotProduct, Matrix.mulVec]
-    ring
-  rw [hform] at hquad
-  have hnonpos : r * v ^ 2 + z * u ^ 2 ≤ 0 :=
-    add_nonpos (mul_nonpos_of_nonpos_of_nonneg hr (sq_nonneg v))
-      (mul_nonpos_of_nonpos_of_nonneg hz (sq_nonneg u))
-  linarith
+  simp [twoPointRankOneCompression, dotProduct, Matrix.mulVec, Fin.sum_univ_two] at hquad
+  nlinarith [mul_nonneg (neg_nonneg.2 hr) (sq_nonneg v), mul_nonneg (neg_nonneg.2 hz) (sq_nonneg u)]
 
 /-- Complementing a two-point rank-one compression exchanges the endpoints
 and negates the rank-one parameter. -/

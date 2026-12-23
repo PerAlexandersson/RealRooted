@@ -82,28 +82,17 @@ theorem triangleFamily_eq_C_mul_shiftedJacobi_of_iterate_derivative_eq_C
   induction t with
   | zero => simpa using hbase
   | succ t ih =>
-      have ht' : t ≤ d := by lia
-      have ht_d_succ : t ≤ d + 1 := by lia
-      have ht_succ_d_succ : t + 1 ≤ d + 1 := by lia
-      have ha : c + (t : ℝ) = (t : ℝ) + (c - 1) + 1 := by ring
-      have hb :
-          c + (d : ℝ) + 1 =
-            (t : ℝ) + (c - 1) + ((d + 1 - t : ℕ) : ℝ) + 1 := by
-        rw [Nat.cast_sub ht_d_succ]
-        push_cast
+      have h1 : ((d + 1 - t : ℕ) : ℝ) = d + 1 - t := by
+        rw [Nat.cast_sub (by lia), Nat.cast_add, Nat.cast_one]
+      have h2 : ((d + 1 - (t + 1) : ℕ) : ℝ) = d + 1 - t - 1 := by
+        push_cast [Nat.cast_sub (show t ≤ d by lia)]
         ring
-      have hβ :
-          ((d + 1 - t : ℕ) : ℝ) - 1 =
-            ((d + 1 - (t + 1) : ℕ) : ℝ) := by
-        rw [Nat.cast_sub ht_d_succ, Nat.cast_sub ht_succ_d_succ]
-        push_cast
-        ring
-      rw [triangleFamily_succ, ih ht', insertionOperator_C_mul, ha, hb,
-        insertionOperator_shiftedJacobi_degree_add_one_beta_sub_one, hβ]
-      rw [← mul_assoc, ← C_mul]
+      rw [triangleFamily_succ, ih (by lia), insertionOperator_C_mul, h1, h2,
+        show c + (t : ℝ) = t + (c - 1) + 1 by ring,
+        show c + d + 1 = t + (c - 1) + (d + 1 - t) + 1 by ring,
+        insertionOperator_shiftedJacobi_degree_add_one_beta_sub_one, ← mul_assoc, ← C_mul]
       congr 2
-      rw [Nat.factorial_succ]
-      push_cast
+      push_cast [Nat.factorial_succ]
       ring
 
 /-- Every derivative of an eigenfunction of an insertion operator is again an
@@ -424,29 +413,21 @@ theorem triangleFamily_vertical_differentialEquation (m ε d : ℕ) :
           ((ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 - t)
           (triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (d + 1) t) = 0
   | 0 => by
-      have ha : (ε : ℝ) + 1 / 2 + d + 3 / 2 = (ε : ℝ) + d + 2 := by ring
-      have hb : (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 = (ε : ℝ) + 2 * d + 4 := by ring
-      simp only [triangleFamily_zero, Nat.cast_zero, sub_zero]
-      rw [ha, hb]
+      simp only [triangleFamily_zero, Nat.cast_zero, sub_zero,
+        show (ε : ℝ) + 1 / 2 + d + 3 / 2 = ε + d + 2 by ring,
+        show (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 = ε + 2 * d + 4 by ring]
       exact iteratedDerivative_jPolynomial_differentialEquation m ε d
   | t + 1 => by
       have hmap := congrArg
-        (insertionOperator ((ε : ℝ) + 1 / 2 + t)
-          ((ε : ℝ) + 1 / 2 + d + 1))
+        (insertionOperator ((ε : ℝ) + 1 / 2 + t) ((ε : ℝ) + 1 / 2 + d + 1))
         (triangleFamily_vertical_differentialEquation m ε d t)
-      rw [insertionOperator_add, insertionOperator_C_mul, insertionOperator_zero] at hmap
-      rw [triangle_insertionOperator_comp_commute] at hmap
+      rw [insertionOperator_add, insertionOperator_C_mul, insertionOperator_zero,
+        triangle_insertionOperator_comp_commute] at hmap
       rw [triangleFamily_succ, triangleFamily_succ]
-      have ht :
-          (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 - (t + 1) =
-            (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 - t - 1 := by
-        ring
-      have hd :
-          (ε : ℝ) + 1 / 2 + (d + 1) + 1 =
-            (ε : ℝ) + 1 / 2 + d + 1 + 1 := by
-        ring
       push_cast
-      rwa [ht, hd]
+      rwa [show (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 - (t + 1) = ε + 1 / 2 + 2 * d + 7 / 2 - t - 1
+          by ring,
+        show (ε : ℝ) + 1 / 2 + (d + 1) + 1 = ε + 1 / 2 + d + 1 + 1 by ring]
 
 /-- The last Darboux square in a row expresses the next diagonal entry using
 the vertical eigenvalue and the `(1-X)` correction. -/

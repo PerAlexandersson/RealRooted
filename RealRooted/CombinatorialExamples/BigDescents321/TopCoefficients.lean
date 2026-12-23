@@ -139,32 +139,16 @@ private theorem top_equations (j : ℕ) :
   have e := fun i ↦ xShift_residCoord_add (k := j + 8) (by lia) i
   refine ⟨?_, ?_, ?_, ?_⟩
   · have h := e (j + 8)
-    simp only [xShift, show j + 8 ≠ 0 by lia, ↓reduceIte, show j + 8 - 1 = j + 7 by lia,
-      residCoord_of_lt (show j + 8 + 2 < j + 8 + 1 + 3 by lia), zero_mul, zero_div, add_zero,
-      show j + 8 + 2 = j + 10 by ring] at h
-    push_cast at h ⊢
+    simp (disch := lia) [xShift, residCoord_of_lt, add_assoc] at h
     linear_combination h
   · have h := e (j + 6)
-    simp only [xShift, show j + 6 ≠ 0 by lia, ↓reduceIte, show j + 6 - 1 = j + 5 by lia,
-      show j + 6 ≠ j + 8 by lia, add_zero, show j + 8 + 2 = j + 10 by ring,
-      show j + 6 + 1 = j + 7 by ring] at h
-    push_cast at h ⊢
+    simp (disch := lia) [xShift, add_assoc] at h
     linear_combination h
   · have h := e (j + 4)
-    simp only [xShift, show j + 4 ≠ 0 by lia, ↓reduceIte, show j + 4 - 1 = j + 3 by lia,
-      show j + 4 ≠ j + 8 by lia, add_zero, show j + 8 + 2 = j + 10 by ring,
-      show j + 4 + 1 = j + 5 by ring,
-      sqShift_eq_zero (show j + 4 ≠ j + 8 + 2 by lia) (show j + 4 ≠ j + 8 by lia)
-        (show j + 4 + 2 ≠ j + 8 by lia), mul_zero] at h
-    push_cast at h ⊢
+    simp (disch := lia) [xShift, sqShift_eq_zero, add_assoc] at h
     linear_combination h
   · have h := e (j + 2)
-    simp only [xShift, show j + 2 ≠ 0 by lia, ↓reduceIte, show j + 2 - 1 = j + 1 by lia,
-      show j + 2 ≠ j + 8 by lia, add_zero, show j + 8 + 2 = j + 10 by ring,
-      show j + 2 + 1 = j + 3 by ring,
-      sqShift_eq_zero (show j + 2 ≠ j + 8 + 2 by lia) (show j + 2 ≠ j + 8 by lia)
-        (show j + 2 + 2 ≠ j + 8 by lia), mul_zero] at h
-    push_cast at h ⊢
+    simp (disch := lia) [xShift, sqShift_eq_zero, add_assoc] at h
     linear_combination h
 
 theorem alphaN_ne_zero {n : ℕ} (hn : 2 ≤ n) : alphaN n ≠ 0 := by

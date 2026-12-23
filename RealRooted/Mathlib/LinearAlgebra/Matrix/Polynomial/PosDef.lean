@@ -105,26 +105,16 @@ theorem two_mul_natDegree_le_of_sq_eval_le_mul_eval {f g h : ℝ[X]}
     2 * g.natDegree ≤ f.natDegree + h.natDegree := by
   by_cases hg : g = 0
   · simp only [hg, natDegree_zero, mul_zero, zero_le]
-  have hf0 : f ≠ 0 := fun hzero => by
-    simpa only [hzero, eval_zero, lt_self_iff_false] using hf 0
-  have hh0 : h ≠ 0 := fun hzero => by
-    simpa only [hzero, eval_zero, lt_self_iff_false] using hh 0
+  have hf0 : f ≠ 0 := fun h0 => (hf 0).ne' (by simp only [h0, eval_zero])
+  have hh0 : h ≠ 0 := fun h0 => (hh 0).ne' (by simp only [h0, eval_zero])
   by_contra hn
   have hlt : (f * h).natDegree < (g ^ 2).natDegree := by
     rw [natDegree_mul hf0 hh0, natDegree_pow]
-    simpa only [Nat.not_le] using hn
-  have hdeg := natDegree_sub_eq_right_of_natDegree_lt hlt
-  have hq_ne : f * h - g ^ 2 ≠ 0 := ne_zero_of_natDegree_gt (by
-    rw [hdeg]
-    exact (Nat.zero_le _).trans_lt hlt)
-  have hq_eval : ∀ x : ℝ, 0 ≤ (f * h - g ^ 2).eval x := fun x => by
+    lia
+  have hq_lc := leadingCoeff_nonneg_of_eval_nonneg
+    (sub_ne_zero.2 fun he => hlt.ne (congrArg natDegree he)) fun x => by
     simpa only [eval_sub, eval_mul, eval_pow] using sub_nonneg.mpr (hbound x)
-  have hq_lc := leadingCoeff_nonneg_of_eval_nonneg hq_ne hq_eval
-  have hcoeff : (f * h - g ^ 2).leadingCoeff = -(g.leadingCoeff ^ 2) := by
-    rw [leadingCoeff, hdeg, coeff_sub, coeff_eq_zero_of_natDegree_lt hlt,
-      natDegree_pow, two_mul, pow_two, coeff_mul_degree_add_degree, zero_sub]
-    ring
-  rw [hcoeff] at hq_lc
+  rw [leadingCoeff_sub_of_degree_lt' (degree_lt_degree hlt), leadingCoeff_pow] at hq_lc
   exact (not_lt_of_ge hq_lc) (neg_neg_of_pos (sq_pos_of_ne_zero (leadingCoeff_ne_zero.mpr hg)))
 
 private theorem coeff_prod_at_sum_of_natDegree_le {R ι : Type*} [CommSemiring R]

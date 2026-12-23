@@ -68,33 +68,22 @@ private theorem two_step_chebyshev_form (w : ℕ → ℂ) (A B t : ℂ)
     (h0 : w 0 = 1) (h1 : w 1 = A)
     (hrec : ∀ n, w (n + 2) = A * w (n + 1) + B * w n) :
     ∀ n, w n = t ^ n * (Polynomial.Chebyshev.U ℂ (n : ℤ)).eval (A / (2 * t)) := by
-  let x := A / (2 * t)
-  have h2t : (2 : ℂ) * t ≠ 0 := mul_ne_zero (by norm_num) ht
-  have hAx : 2 * t * x = A := by
-    dsimp [x]
-    rw [mul_comm, div_mul_cancel₀ _ h2t]
-  have hB : B = -(t ^ 2) := by linear_combination htsq
+  have h2t : (2 : ℂ) * t ≠ 0 := mul_ne_zero two_ne_zero ht
+  obtain ⟨x, rfl⟩ : ∃ x, A = 2 * t * x := ⟨A / (2 * t), (mul_div_cancel₀ _ h2t).symm⟩
+  obtain rfl : B = -t ^ 2 := by linear_combination htsq
+  rw [mul_div_cancel_left₀ _ h2t]
   intro n
   induction n using Nat.twoStepInduction with
-  | zero => simp [h0, Polynomial.Chebyshev.U_zero]
+  | zero => simp [h0]
   | one =>
-      simp [h1, Polynomial.Chebyshev.U_one]
-      linear_combination -hAx
+    simp [h1, Polynomial.Chebyshev.U_one]
+    ring
   | more n ih0 ih1 =>
-      rw [hrec, ih0, ih1]
-      have hU := Polynomial.Chebyshev.U_add_two ℂ (n : ℤ)
-      norm_cast at hU
-      rw [hU]
-      simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_ofNat,
-        Polynomial.eval_X]
-      change A * (t ^ (n + 1) * (Polynomial.Chebyshev.U ℂ ((n + 1 : ℕ) : ℤ)).eval x) +
-          B * (t ^ n * (Polynomial.Chebyshev.U ℂ (n : ℤ)).eval x) =
-          t ^ (n + 2) * (2 * x *
-            (Polynomial.Chebyshev.U ℂ ((n + 1 : ℕ) : ℤ)).eval x -
-            (Polynomial.Chebyshev.U ℂ (n : ℤ)).eval x)
-      rw [← hAx, hB]
-      simp only [pow_succ]
-      ring
+    rw [hrec, ih0, ih1]
+    push_cast
+    rw [Polynomial.Chebyshev.U_add_two]
+    simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X]
+    ring
 
 private theorem two_step_zero_of_chebyshev_parameter (w : ℕ → ℂ)
     (A B t c : ℂ) (n : ℕ) (ht : t ≠ 0) (htsq : t ^ 2 = -B)

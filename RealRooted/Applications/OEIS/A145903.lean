@@ -142,7 +142,7 @@ private theorem eval_rows (x : ℝ) :
   rw [b4] at d5
   exact ⟨d2.trans (by ring), d3.trans (by ring), d4.trans (by ring), d5.trans (by ring)⟩
 
-private lemma typeDNarayanaPolynomial_step (n : ℕ) :
+private theorem typeDNarayanaPolynomial_step (n : ℕ) :
     typeDNarayanaPolynomial (n + 4) =
       nextRowA145903 n (typeDNarayanaPolynomial (n + 3)) (typeDNarayanaPolynomial (n + 2))
         (typeDNarayanaPolynomial (n + 1)) (typeDNarayanaPolynomial n) := by
@@ -158,12 +158,6 @@ private lemma typeDNarayanaPolynomial_step (n : ℕ) :
   · norm_num only [Nat.zero_add, Nat.reduceAdd, Nat.cast_one, h1, h2, h3, h4, h5]
     ring
   · simp only [eval_typeDNarayanaPolynomial_add_two, eval_narayanaPolynomial_add_two]
-    have h2 : (n : ℝ) + 2 ≠ 0 := by positivity
-    have h3 : (n : ℝ) + 1 + 2 ≠ 0 := by positivity
-    have h4 : (n : ℝ) + 2 + 2 ≠ 0 := by positivity
-    have h5 : (n : ℝ) + 3 + 2 ≠ 0 := by positivity
-    have h6 : (n : ℝ) + 4 + 2 ≠ 0 := by positivity
-    have hd : 4 + 13 * ((n : ℝ) + 1 + 1) + 3 * ((n : ℝ) + 1 + 1) ^ 2 ≠ 0 := by positivity
     generalize (narayanaPolynomial 0 n).eval x = u
     generalize (narayanaPolynomial 0 (n + 1)).eval x = v
     push_cast

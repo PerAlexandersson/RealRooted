@@ -34,26 +34,18 @@ theorem two_le_sum_mul_iff {ι : Type*} (s : Finset ι) (n m : ι → ℕ)
     by_contra he
     push Not at he
     have heq : ∑ i ∈ s, n i * m i = ∑ i ∈ s, m i := by
-      apply Finset.sum_congr rfl
-      intro i hi
+      refine Finset.sum_congr rfl fun i hi => ?_
+      have h1 := hn i hi
+      have h2 := he.2 i hi
       by_cases hm : m i = 0
       · simp only [hm, mul_zero]
-      · have hni := hn i hi
-        have hle : n i < 2 := by
-          by_contra hle
-          have := he.2 i hi (by lia)
-          lia
-        have hni : n i = 1 := by lia
-        rw [hni, one_mul]
+      · rw [show n i = 1 by lia, one_mul]
     lia
   · rintro (h | ⟨i, hi, hni, hmi⟩)
-    · apply h.trans
-      apply Finset.sum_le_sum
-      exact fun i hi => Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (hn i hi))
-    · have hterm : 2 ≤ n i * m i := by
-        simpa only [mul_one] using Nat.mul_le_mul hni (Nat.succ_le_of_lt hmi)
-      exact hterm.trans (Finset.single_le_sum (f := fun j => n j * m j)
-        (fun j _ => Nat.zero_le _) hi)
+    · exact h.trans (Finset.sum_le_sum fun i hi =>
+        Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (hn i hi)))
+    · exact (Nat.mul_le_mul hni hmi : 2 * 1 ≤ n i * m i).trans
+        (Finset.single_le_sum (f := fun j => n j * m j) (fun j _ => Nat.zero_le _) hi)
 
 end Finset
 

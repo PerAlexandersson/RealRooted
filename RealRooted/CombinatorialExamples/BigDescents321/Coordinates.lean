@@ -442,40 +442,19 @@ theorem transformed_eq_gsum (n : ℕ) : transformed n = gsum (transformedCoord n
   | _ n ih =>
     match n, ih with
     | 0, _ =>
-      simp only [gsum, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, transformed_zero,
-        gegen_zero, mul_one]
-      rw [transformedCoord_eq (n := 0) (j := 0) (r := 0) (by norm_num)]
-      simp only [kernelCoord, kernelMoment_zero, corrCoord, show ¬ ((0 : ℤ) < 0) by norm_num,
-        ↓reduceIte, kernelMoment_of_neg (show (0 : ℤ) - 1 < 0 by norm_num), Int.toNat_zero]
-      norm_num
+      refine Polynomial.funext fun x ↦ ?_
+      norm_num [gsum, transformedCoord, kernelCoord, corrCoord, kernelMoment_zero,
+        kernelMoment_of_neg]
     | 1, _ =>
-      simp only [gsum, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
-        transformed_one, gegen_zero, gegen_one]
-      rw [transformedCoord_of_odd (n := 1) (j := 0) (r := 0) (by norm_num),
-        transformedCoord_eq (n := 1) (j := 1) (r := 0) (by norm_num)]
-      simp only [kernelCoord, kernelMoment_zero, corrCoord, show ¬ ((0 : ℤ) < 0) by norm_num,
-        ↓reduceIte, kernelMoment_of_neg (show (0 : ℤ) - 1 < 0 by norm_num), Int.toNat_zero]
-      norm_num
-      rw [show (3 : ℚ[X]) = C 3 from (map_ofNat C 3).symm, ← mul_assoc, ← C_mul]
-      norm_num
+      refine Polynomial.funext fun x ↦ ?_
+      simp [gsum, transformedCoord, kernelCoord, corrCoord, kernelMoment_zero,
+        kernelMoment_of_neg, transformed_one, gegen_one, Finset.sum_range_succ]
+      ring
     | 2, _ =>
-      simp only [gsum, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, transformed_two]
-      rw [transformedCoord_eq (n := 2) (j := 0) (r := 1) (by norm_num),
-        transformedCoord_of_odd (n := 2) (j := 1) (r := 0) (by norm_num),
-        transformedCoord_eq (n := 2) (j := 2) (r := 0) (by norm_num)]
-      simp only [kernelCoord, kernelMoment_zero, kernelMoment_one_zero, corrCoord,
-        show ¬ ((0 : ℤ) < 0) by norm_num, show ¬ ((1 : ℤ) < 0) by norm_num, ↓reduceIte,
-        kernelMoment_of_neg (show (0 : ℤ) - 1 < 0 by norm_num), Int.toNat_zero,
-        show (1 : ℤ) - 1 = 0 by norm_num, show (1 : ℤ).toNat = 1 by rfl]
-      have hg := gegen_rec 0
-      apply Polynomial.funext
-      intro x
-      have h := congrArg (eval x) hg
-      simp only [gegen_zero, eval_mul, eval_sub, eval_add, eval_X, eval_ofNat, eval_one,
-        CharP.cast_eq_zero] at h
-      simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X, gegen_zero, gegen_one, eval_one,
-        map_zero, zero_mul, add_zero]
-      norm_num at h ⊢
+      refine Polynomial.funext fun x ↦ ?_
+      have h := congrArg (eval x) (gegen_rec 0)
+      simp [gsum, transformedCoord, kernelCoord, corrCoord, kernelMoment_zero,
+        kernelMoment_one_zero, kernelMoment_of_neg, transformed_two, Finset.sum_range_succ] at h ⊢
       linear_combination (-1 / 30 : ℚ) * h
     | m + 3, ih =>
       have h19 := X_mul_transformed_add_three m

@@ -168,32 +168,10 @@ polynomial `1 + (2n - 1)X + binom(n,2)X^2`. -/
   dsimp [truncatedStaircaseBottomRowExpansion] at hbottom
   rw [truncatedStaircaseRookPolynomial_one_row,
     truncatedStaircaseRookPolynomial_one_row_tail_sum n] at hbottom
+  have h : (C (n : ℝ) + C ((n - 1 : ℕ) : ℝ) : ℝ[X]) = C ((2 * n - 1 : ℕ) : ℝ) := by
+    rw [← C_add, ← Nat.cast_add, show n + (n - 1) = 2 * n - 1 by lia]
   rw [hbottom]
-  by_cases hn : n = 0
-  · subst n
-    norm_num
-  · have hn_pos : 0 < n := Nat.pos_of_ne_zero hn
-    have hcast_sub : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-      rw [Nat.cast_sub hn_pos]
-      norm_num
-    rw [hcast_sub]
-    have hC2n : (C ((2 * n - 1 : ℕ) : ℝ) : ℝ[X]) = C ((2 : ℝ) * n - 1) := by
-      rw [show ((2 * n - 1 : ℕ) : ℝ) = (2 : ℝ) * n - 1 by
-        rw [Nat.cast_sub (by lia : 1 ≤ 2 * n)]
-        norm_num]
-    rw [hC2n]
-    have hXcoeff :
-        C (n : ℝ) + C ((n : ℝ) - 1) = (C ((2 : ℝ) * n - 1) : ℝ[X]) := by
-      rw [← Polynomial.C_add]
-      ring_nf
-    calc
-      1 + C (n : ℝ) * X + X * (C ((n : ℝ) - 1) +
-            C (Nat.choose n 2 : ℝ) * X)
-          = 1 + (C (n : ℝ) + C ((n : ℝ) - 1)) * X +
-              C (Nat.choose n 2 : ℝ) * X ^ 2 := by
-            ring_nf
-      _ = 1 + C ((2 : ℝ) * n - 1) * X +
-            C (Nat.choose n 2 : ℝ) * X ^ 2 := by rw [hXcoeff]
+  linear_combination X * h
 
 /-- Tail sum of two-row truncated-staircase rook polynomials. -/
 private theorem truncatedStaircaseRookPolynomial_two_rows_tail_sum_direct (n : ℕ) :

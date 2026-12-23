@@ -72,28 +72,21 @@ theorem trinomial_reference_exists_nonreal_dominant {d m : ℕ}
     ∃ z ∈ (trinomial 0 m d 1 (-(-1 : ℂ) ^ (d * m)) 1).roots,
       z.im ≠ 0 ∧ ‖z‖ = (trinomial 0 m d 1 (-(-1 : ℂ) ^ (d * m)) 1).rootRadius := by
   let q : ℤ[X] := trinomial 0 m d 1 (-(-1 : ℤ) ^ (d * m)) 1
-  have hqm : q.Monic := trinomial_monic hm hmd
-  have hqd : 0 < q.natDegree := by rw [trinomial_natDegree hm hmd one_ne_zero]; lia
-  have hqc : q.coeff 0 ≠ 0 := by rw [trinomial_trailing_coeff' hm hmd]; exact one_ne_zero
-  obtain ⟨w, hw, hw1⟩ := hqm.exists_mem_roots_one_le_norm hqd hqc
-  have heq : q.map (Int.castRingHom ℂ) =
-      trinomial 0 m d 1 (-(-1 : ℂ) ^ (d * m)) 1 := by
+  have hd : q.natDegree = d := trinomial_natDegree hm hmd one_ne_zero
+  obtain ⟨w, hw, hw1⟩ := Monic.exists_mem_roots_one_le_norm (f := q) (trinomial_monic hm hmd)
+    (by lia) (by simp [q, trinomial_trailing_coeff' hm hmd])
+  have heq : q.map (Int.castRingHom ℂ) = trinomial 0 m d 1 (-(-1 : ℂ) ^ (d * m)) 1 := by
     simp [q, trinomial_def]
   rw [heq] at hw
-  obtain ⟨z, hz, hzn⟩ := exists_norm_eq_rootRadius
-    (show (trinomial 0 m d 1 (-(-1 : ℂ) ^ (d * m)) 1).natDegree ≠ 0 by
-      rw [trinomial_natDegree hm hmd one_ne_zero]; lia)
-  refine ⟨z, hz, ?_, hzn⟩
-  intro hi
-  have hzreal : (z.re : ℂ) = z := Complex.ext (by simp) (by simpa using hi.symm)
-  have hr : (trinomial 0 m d 1 (-(-1 : ℝ) ^ (d * m)) 1).IsRoot z.re := by
+  obtain ⟨z, hz, hzn⟩ := exists_norm_eq_rootRadius (natDegree_pos_iff_degree_pos.2
+    (degree_pos_of_root (ne_zero_of_mem_roots hw) (isRoot_of_mem_roots hw))).ne'
+  refine ⟨z, hz, fun hi => ?_, hzn⟩
+  obtain ⟨r, rfl⟩ : ∃ r : ℝ, (r : ℂ) = z := ⟨z.re, Complex.ext rfl hi.symm⟩
+  have hr : (trinomial 0 m d 1 (-(-1 : ℝ) ^ (d * m)) 1).IsRoot r := by
     have hh := isRoot_of_mem_roots hz
-    rw [← hzreal] at hh
     simp only [IsRoot, trinomial_def, eval_add, eval_mul, eval_C, eval_pow, eval_X] at hh ⊢
     exact_mod_cast hh
-  have hlt := trinomial_reference_abs_lt_one hmd hr
-  have hnorm : ‖z‖ < 1 := by rwa [← hzreal, Complex.norm_real, Real.norm_eq_abs]
-  have := norm_le_rootRadius hw
-  linarith
+  rw [Complex.norm_real, Real.norm_eq_abs] at hzn
+  linarith [norm_le_rootRadius hw, trinomial_reference_abs_lt_one hmd hr]
 
 end Polynomial

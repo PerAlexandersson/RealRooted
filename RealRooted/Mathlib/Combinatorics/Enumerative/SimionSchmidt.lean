@@ -216,26 +216,13 @@ private theorem triple_sublist_ofFn {α : Type*} {n : ℕ} (f : Fin n → α) (a
   rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
   constructor
   · rintro ⟨g, hg⟩
-    have h0 := hg ⟨0, by simp⟩
-    have h1 := hg ⟨1, by simp⟩
-    have h2 := hg ⟨2, by simp⟩
-    simp only [List.get_ofFn] at h0 h1 h2
-    refine ⟨Fin.cast (by simp) (g ⟨0, by simp⟩), Fin.cast (by simp) (g ⟨1, by simp⟩),
-      Fin.cast (by simp) (g ⟨2, by simp⟩), ?_, ?_, ?_, ?_, ?_⟩
-    · simp [Fin.lt_def]
-    · simp [Fin.lt_def]
-    · simpa using h0.symm
-    · simpa using h1.symm
-    · simpa using h2.symm
+    simp only [List.get_ofFn] at hg
+    exact ⟨Fin.cast (by simp) (g 0), Fin.cast (by simp) (g 1), Fin.cast (by simp) (g 2),
+      by simp [Fin.lt_def], by simp [Fin.lt_def], by simpa using (hg 0).symm,
+      by simpa using (hg 1).symm, by simpa using (hg 2).symm⟩
   · rintro ⟨i, j, k, hij, hjk, rfl, rfl, rfl⟩
-    have hm : StrictMono (fun x : Fin 3 => Fin.cast (by simp) (![i, j, k] x) :
-        Fin 3 → Fin (List.ofFn f).length) := by
-      rw [Fin.strictMono_iff_lt_succ]
-      intro x
-      fin_cases x
-      · exact hij
-      · exact hjk
-    refine ⟨OrderEmbedding.ofStrictMono _ hm, ?_⟩
+    refine ⟨OrderEmbedding.ofStrictMono (fun x : Fin 3 => Fin.cast (by simp) (![i, j, k] x))
+      (Fin.strictMono_iff_lt_succ.2 fun x => by fin_cases x <;> assumption), ?_⟩
     intro x
     fin_cases x <;> simp
 
