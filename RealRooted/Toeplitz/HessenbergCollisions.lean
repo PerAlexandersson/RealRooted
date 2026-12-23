@@ -180,24 +180,17 @@ private theorem tendstoLocallyUniformlyOn_hessenberg_residue (Q : ℂ[X])
         (u t * (Q - C t * X).derivative.eval (u t))⁻¹)
       (fun _ => (0 : ℂ)) atTop U := by
   classical
-  apply tendstoLocallyUniformlyOn_of_forall_exists_nhds
-  intro t ht
+  refine tendstoLocallyUniformlyOn_of_forall_exists_nhds fun t ht => ?_
   let p := Q - C t * X
-  have hpn : p ≠ 0 := by
-    intro h
-    have he := congrArg (fun q : ℂ[X] => q.coeff 0) h
-    simp [p, hQ] at he
+  have hpn : p ≠ 0 := fun h => by simpa [p, hQ] using congrArg (·.coeff 0) h
   have hui : u t ∈ p.roots.toFinset := by
-    rw [Multiset.mem_toFinset, mem_roots hpn]
-    simpa only [IsRoot.def, p, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero]
-      using hroot t ht
+    simpa [mem_roots hpn, p, sub_eq_zero] using hroot t ht
   obtain ⟨δ, hδ, hlim⟩ := exists_ball_tendstoUniformlyOn_hessenberg_residue
     Q hQ hdeg p.roots.toFinset id t p.leadingCoeff (fun _ _ _ _ h => h)
     (hessenberg_nodal_of_no_collision Q hQ (hsep t ht)) hui
     (fun z hz hzu => hmin t ht z
       ((mem_roots hpn).mp (Multiset.mem_toFinset.mp hz)).eq_zero hzu)
-    u (hu t ht).continuousAt rfl
-    (Filter.mem_of_superset (hU.mem_nhds ht) (fun w hw => hroot w hw))
+    u (hu t ht).continuousAt rfl (Filter.mem_of_superset (hU.mem_nhds ht) hroot)
   exact ⟨ball t δ, nhdsWithin_le_nhds (ball_mem_nhds t hδ), hlim⟩
 
 /-- The isolated-residue asymptotic persists when outer inverse roots collide. A contour in

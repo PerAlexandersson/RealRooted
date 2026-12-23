@@ -148,31 +148,19 @@ private theorem symmetrizeTridiagonal_isHermitian {N : ℕ}
     (hsuper : ∀ i : Fin N, 0 < T i.castSucc i.succ)
     (hsub : ∀ i : Fin N, 0 < T i.succ i.castSucc) :
     (symmetrizeTridiagonal T).IsHermitian := by
-  apply Matrix.IsHermitian.ext
-  intro i j
-  simp only [star_trivial]
-  rcases lt_trichotomy i j with hij | rfl | hji
-  · by_cases hadj : i.val + 1 = j.val
-    · let k : Fin N := ⟨i.val, by have := j.isLt; lia⟩
-      have hi : k.castSucc = i := Fin.ext rfl
-      have hj : k.succ = j := Fin.ext hadj
-      rw [← hi, ← hj]
+  have key : ∀ i j : Fin (N + 1), i < j →
+      symmetrizeTridiagonal T j i = symmetrizeTridiagonal T i j := by
+    intro i j hij
+    by_cases hadj : i.val + 1 = j.val
+    · obtain ⟨k, rfl, rfl⟩ : ∃ k : Fin N, k.castSucc = i ∧ k.succ = j :=
+        ⟨⟨i, by have := j.isLt; lia⟩, rfl, Fin.ext hadj⟩
       exact (symmetrizeTridiagonal_adjacent T hsuper hsub k).symm
-    · have hgap : i.val + 1 < j.val := by lia
-      rw [symmetrizeTridiagonal_apply, symmetrizeTridiagonal_apply,
-        hupper i j hgap, hlower j i hgap]
+    · rw [symmetrizeTridiagonal_apply, symmetrizeTridiagonal_apply,
+        hupper i j (by lia), hlower j i (by lia)]
       ring
-  · rfl
-  · by_cases hadj : j.val + 1 = i.val
-    · let k : Fin N := ⟨j.val, by have := i.isLt; lia⟩
-      have hj : k.castSucc = j := Fin.ext rfl
-      have hi : k.succ = i := Fin.ext hadj
-      rw [← hi, ← hj]
-      exact symmetrizeTridiagonal_adjacent T hsuper hsub k
-    · have hgap : j.val + 1 < i.val := by lia
-      rw [symmetrizeTridiagonal_apply, symmetrizeTridiagonal_apply,
-        hupper j i hgap, hlower i j hgap]
-      ring
+  refine Matrix.IsHermitian.ext fun i j => ?_
+  rcases lt_trichotomy i j with hij | rfl | hji
+  exacts [key i j hij, rfl, (key j i hji).symm]
 
 /-! ### Geometric-mean symmetrization -/
 

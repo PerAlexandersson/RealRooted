@@ -61,33 +61,25 @@ theorem tendsto_realRoot_rightEdge :
     Tendsto realRoot (𝓝[<] rightEdge) (𝓝 (realRoot rightEdge)) := by
   have hr := characteristic_realRoot rightEdge_neg
   have hx := pairReal_rightEdge_gt
-  apply tendsto_order.mpr
-  constructor
-  · intro a ha
-    have hs : characteristic rightEdge a < 0 := by
+  have hc (a : ℝ) : Continuous fun t ↦ characteristic t a := by
+    unfold characteristic
+    fun_prop
+  refine tendsto_order.mpr ⟨fun a ha => ?_, fun b hb => ?_⟩
+  · have hs : characteristic rightEdge a < 0 := by
       rw [characteristic_eq_mul hr, pairImagSq_rightEdge, add_zero]
-      exact mul_neg_of_neg_of_pos (sub_neg.mpr ha)
-        (sq_pos_of_ne_zero (by linarith))
-    have hc : Continuous (fun t ↦ characteristic t a) := by unfold characteristic; fun_prop
-    have he : ∀ᶠ t in 𝓝 rightEdge, characteristic t a < 0 :=
-      hc.continuousAt.eventually (eventually_lt_nhds hs)
-    filter_upwards [he.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with t ht hmem
+      exact mul_neg_of_neg_of_pos (sub_neg.mpr ha) (sq_pos_of_ne_zero (by linarith))
+    filter_upwards [((hc a).continuousAt.eventually (eventually_lt_nhds hs)).filter_mono
+      nhdsWithin_le_nhds, self_mem_nhdsWithin] with t ht hmem
     exact (characteristic_neg_iff (characteristic_realRoot (hmem.trans rightEdge_neg))
       (pairImagSq_realRoot_pos hmem) a).mp ht
-  · intro b hb
-    let c := min b ((realRoot rightEdge + pairReal rightEdge (realRoot rightEdge)) / 2)
-    have hc0 : realRoot rightEdge < c := lt_min hb (by linarith)
-    have hcx : c < pairReal rightEdge (realRoot rightEdge) :=
-      (min_le_right _ _).trans_lt (by linarith)
+  · obtain ⟨c, hc0, hcm⟩ := exists_between (lt_min hb hx)
     have hs : 0 < characteristic rightEdge c := by
       rw [characteristic_eq_mul hr, pairImagSq_rightEdge, add_zero]
-      exact mul_pos (sub_pos.mpr hc0) (sq_pos_of_ne_zero (by linarith))
-    have hc : Continuous (fun t ↦ characteristic t c) := by unfold characteristic; fun_prop
-    have he : ∀ᶠ t in 𝓝 rightEdge, 0 < characteristic t c :=
-      hc.continuousAt.eventually (eventually_gt_nhds hs)
-    filter_upwards [he.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with t ht hmem
+      exact mul_pos (sub_pos.mpr hc0) (sq_pos_of_ne_zero (by linarith [(lt_min_iff.mp hcm).2]))
+    filter_upwards [((hc c).continuousAt.eventually (eventually_gt_nhds hs)).filter_mono
+      nhdsWithin_le_nhds, self_mem_nhdsWithin] with t ht hmem
     exact ((characteristic_pos_iff (characteristic_realRoot (hmem.trans rightEdge_neg))
-      (pairImagSq_realRoot_pos hmem) c).mp ht).trans_le (min_le_left _ _)
+      (pairImagSq_realRoot_pos hmem) c).mp ht).trans (lt_min_iff.mp hcm).1
 
 /-- The amplitude multiplied by `2y`, which has a finite nonzero limit at the collision. -/
 noncomputable def scaledAmplitude (t r : ℝ) : ℂ :=
@@ -160,34 +152,24 @@ private theorem arg_scaledAmplitude {t : ℝ} (ht : t < rightEdge) :
 theorem tendsto_phase_rightEdge (n : ℕ) :
     Tendsto (phase n) (𝓝[<] rightEdge) (𝓝 (-(Real.pi / 2))) := by
   have hx0 : 0 < pairReal rightEdge (realRoot rightEdge) := by
-    have hm := realRoot_mem rightEdge_neg
-    have hb := rightEdge_mem
     dsimp [pairReal]
-    linarith [hm.2, hb.1]
+    linarith [(realRoot_mem rightEdge_neg).2, rightEdge_mem.1]
   have hy0 : pairImag rightEdge (realRoot rightEdge) = 0 := by simp [pairImag, pairImagSq_rightEdge]
-  have hArgEigen := (Complex.continuousAt_arg
-    (x := eigenvalue rightEdge (realRoot rightEdge)) (Or.inl hx0)).tendsto.comp
-      tendsto_spectral_rightEdge
   have hArgZero : Complex.arg (eigenvalue rightEdge (realRoot rightEdge)) = 0 := by
     rw [eigenvalue, hy0]
     change Complex.arg (pairReal rightEdge (realRoot rightEdge) : ℂ) = 0
     exact Complex.arg_ofReal_of_nonneg hx0.le
-  have hWarg := (Complex.continuousAt_arg
-    (x := scaledAmplitude rightEdge (realRoot rightEdge))
-    (Or.inr scaledAmplitude_im_neg.ne)).tendsto.comp tendsto_scaledAmplitude_rightEdge
   have hWzero : Complex.arg (scaledAmplitude rightEdge (realRoot rightEdge)) = -(Real.pi / 2) :=
     Complex.arg_eq_neg_pi_div_two_iff.mpr
       ⟨by simp [scaledAmplitude, hy0], scaledAmplitude_im_neg⟩
-  rw [hArgZero] at hArgEigen
-  rw [hWzero] at hWarg
-  have hmem : ∀ᶠ t in 𝓝[<] rightEdge, t < rightEdge := self_mem_nhdsWithin
-  have hAarg : Tendsto (fun t ↦ Complex.arg (amplitude t (realRoot t)))
-      (𝓝[<] rightEdge) (𝓝 (-(Real.pi / 2))) :=
-    hWarg.congr' (hmem.mono fun _ ht ↦ arg_scaledAmplitude ht)
+  have hAarg := ((Complex.continuousAt_arg (x := scaledAmplitude rightEdge (realRoot rightEdge))
+    (Or.inr scaledAmplitude_im_neg.ne)).tendsto.comp tendsto_scaledAmplitude_rightEdge).congr'
+      (eventually_nhdsWithin_of_forall fun _ ht ↦ arg_scaledAmplitude ht)
   change Tendsto (fun t ↦ (n : ℝ) * Complex.arg (eigenvalue t (realRoot t)) +
     Complex.arg (amplitude t (realRoot t))) (𝓝[<] rightEdge) (𝓝 (-(Real.pi / 2)))
-  simpa only [Function.comp_def, mul_zero, zero_add] using
-    (hArgEigen.const_mul (n : ℝ)).add hAarg
+  simpa only [Function.comp_def, hArgZero, hWzero, mul_zero, zero_add] using
+    (((Complex.continuousAt_arg (x := eigenvalue rightEdge (realRoot rightEdge))
+      (Or.inl hx0)).tendsto.comp tendsto_spectral_rightEdge).const_mul (n : ℝ)).add hAarg
 
 private noncomputable def normalizedImagSq (s u : ℝ) : ℝ :=
   u ^ 2 - (1 + s) * u - 1 - 2 * s - ((s + 1 - u) / 2) ^ 2
@@ -209,30 +191,24 @@ private noncomputable def normalizedEigenvalue (t : ℝ) : ℂ :=
 private theorem tendsto_normalizedEigenvalue :
     Tendsto normalizedEigenvalue atBot (𝓝 (-1 : ℂ)) := by
   have hi : Tendsto (fun t : ℝ ↦ t⁻¹) atBot (𝓝 0) := tendsto_inv_atBot_zero
-  have hu := tendsto_scaledRoot_atBot
-  have hR : Tendsto (fun t ↦ -(t⁻¹ + 1 - scaledRoot t) / 2) atBot (𝓝 (-1 : ℝ)) := by
-    convert (((hi.add_const 1).sub hu).neg.div_const 2) using 1
+  have hRe : Tendsto (fun t ↦ pairReal t (realRoot t) / (-t)) atBot (𝓝 (-1 : ℝ)) := by
+    refine Tendsto.congr' ((eventually_lt_atBot (0 : ℝ)).mono fun _ ht ↦
+      (normalizedReal_eq ht.ne).symm) ?_
+    convert (((hi.add_const 1).sub tendsto_scaledRoot_atBot).neg.div_const 2) using 1
     norm_num
-  have hRe : Tendsto (fun t ↦ pairReal t (realRoot t) / (-t)) atBot (𝓝 (-1 : ℝ)) :=
-    hR.congr' ((eventually_lt_atBot (0 : ℝ)).mono fun _ ht ↦ (normalizedReal_eq ht.ne).symm)
   have hc : Continuous (fun p : ℝ × ℝ ↦ normalizedImagSq p.1 p.2) := by
-    dsimp [normalizedImagSq]; fun_prop
+    fun_prop [normalizedImagSq]
   have hS : Tendsto (fun t ↦ normalizedImagSq t⁻¹ (scaledRoot t)) atBot (𝓝 (0 : ℝ)) := by
-    convert hc.continuousAt.tendsto.comp (hi.prodMk_nhds hu) using 1 <;>
+    convert hc.continuousAt.tendsto.comp (hi.prodMk_nhds tendsto_scaledRoot_atBot) using 1 <;>
       norm_num [normalizedImagSq, Function.comp_def]
   have hIm : Tendsto (fun t ↦ pairImag t (realRoot t) / (-t)) atBot (𝓝 (0 : ℝ)) := by
-    have hs : Tendsto (fun t ↦ Real.sqrt (normalizedImagSq t⁻¹ (scaledRoot t)))
-        atBot (𝓝 (0 : ℝ)) := by simpa only [Real.sqrt_zero] using hS.sqrt
-    apply hs.congr'
-    filter_upwards [eventually_lt_atBot (0 : ℝ)] with t ht
+    refine Tendsto.congr' ((eventually_lt_atBot (0 : ℝ)).mono fun t ht ↦ ?_)
+      (by simpa only [Real.sqrt_zero] using hS.sqrt)
     rw [normalizedImagSq_eq ht.ne, Real.sqrt_div' _ (sq_nonneg t),
       Real.sqrt_sq_eq_abs, abs_of_neg ht]
     rfl
-  have hz := hRe.ofReal.add (hIm.ofReal.mul_const Complex.I)
-  change Tendsto (fun t ↦ Complex.mk (pairReal t (realRoot t) / (-t))
-    (pairImag t (realRoot t) / (-t))) atBot (𝓝 (-1 : ℂ))
-  simpa only [Complex.mk_eq_add_mul_I, Complex.ofReal_neg,
-    Complex.ofReal_one, Complex.ofReal_zero, zero_mul, add_zero] using hz
+  simpa using (hRe.ofReal.add (hIm.ofReal.mul_const Complex.I)).congr
+    (f₂ := normalizedEigenvalue) fun t ↦ (Complex.mk_eq_add_mul_I _ _).symm
 
 private theorem arg_normalizedEigenvalue {t : ℝ} (ht : t < 0) :
     Complex.arg (normalizedEigenvalue t) = Complex.arg (eigenvalue t (realRoot t)) := by

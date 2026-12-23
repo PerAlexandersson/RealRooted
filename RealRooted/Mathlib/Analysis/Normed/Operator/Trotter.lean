@@ -128,7 +128,7 @@ private theorem local_estimate (h1 : ‖(1 : 𝔸)‖ ≤ 1) (A B : 𝔸) (T s :
   linarith [e (A + B)]
 
 omit [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] in
-private lemma telescope (P Q : 𝔸) (M K : ℝ) (hP : ‖P‖ ≤ M) (hM : 1 ≤ M) :
+private theorem telescope (P Q : 𝔸) (M K : ℝ) (hP : ‖P‖ ≤ M) (hM : 1 ≤ M) :
     ∀ n : ℕ, (∀ k < n, ‖Q ^ k‖ ≤ K) →
       ‖P ^ n - Q ^ n‖ ≤ n * ‖P - Q‖ * K * M ^ n := by
   intro n
@@ -138,24 +138,16 @@ private lemma telescope (P Q : 𝔸) (M K : ℝ) (hP : ‖P‖ ≤ M) (hM : 1 �
     intro hQ
     have hK : 0 ≤ K := (norm_nonneg _).trans (hQ 0 (by lia))
     have ih' := ih (fun k hk => hQ k (by lia))
-    have hQn := hQ n (by lia)
-    have eq : P ^ (n + 1) - Q ^ (n + 1) = P * (P ^ n - Q ^ n) + (P - Q) * Q ^ n := by
-      rw [pow_succ', pow_succ']; noncomm_ring
-    rw [eq]
     have hMn : 1 ≤ M ^ n := one_le_pow₀ hM
-    have hδ := norm_nonneg (P - Q)
-    have hD := norm_nonneg (P ^ n - Q ^ n)
-    calc _ ≤ ‖P‖ * ‖P ^ n - Q ^ n‖ + ‖P - Q‖ * ‖Q ^ n‖ :=
-          (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
-      _ ≤ M * (n * ‖P - Q‖ * K * M ^ n) + ‖P - Q‖ * K := by
-          gcongr
-      _ ≤ _ := by
-          push_cast
-          rw [pow_succ]
-          have : ‖P - Q‖ * K ≤ ‖P - Q‖ * K * (M ^ n * M) := by
-            have : 1 ≤ M ^ n * M := one_le_mul_of_one_le_of_one_le hMn hM
-            nlinarith [mul_nonneg hδ hK]
-          nlinarith
+    have hδ := mul_nonneg (norm_nonneg (P - Q)) hK
+    have eq : P ^ (n + 1) - Q ^ (n + 1) = P * (P ^ n - Q ^ n) + (P - Q) * Q ^ n := by
+      rw [pow_succ', pow_succ']
+      noncomm_ring
+    rw [eq]
+    grw [norm_add_le, norm_mul_le, norm_mul_le, hP, ih', hQ n (by lia)]
+    push_cast
+    rw [pow_succ]
+    nlinarith [mul_le_mul_of_nonneg_left (one_le_mul_of_one_le_of_one_le hMn hM) hδ]
 
 
 /-- The Lie--Trotter product formula for two bounded real linear operators on a Banach

@@ -142,20 +142,14 @@ theorem tendsto_centeredFactorialFunctional_X_pow (k : ℕ) :
   | one => simpa only [pow_one, centeredFactorialFunctional_X, hermiteReal_one,
       eval_X] using tendsto_const_nhds
   | more k ih ih' =>
-    have he : ∀ᶠ m : ℕ in atTop,
-        centeredFactorialFunctional m (Real.sqrt m) (X ^ (k + 2)) =
-          -(k + 1 : ℝ) * (centeredFactorialFunctional m (Real.sqrt m) (X ^ k) +
-            (Real.sqrt (m : ℝ))⁻¹ *
-              centeredFactorialFunctional m (Real.sqrt m) (X ^ (k + 1))) := by
-      filter_upwards [eventually_gt_atTop 0] with m hm
-      exact centeredFactorialFunctional_X_pow_add_two
-        (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hm))
-        (Real.sq_sqrt (Nat.cast_nonneg m)) k
-    have h := (ih.add (hinv.mul ih')).const_mul (-(k + 1 : ℝ))
     rw [hermiteReal_add_two]
     simp only [eval_sub, eval_mul, eval_X, zero_mul, eval_C, zero_sub]
     simpa only [zero_mul, add_zero, neg_mul] using
-      h.congr' (by filter_upwards [he] with m hm; exact hm.symm)
+      ((ih.add (hinv.mul ih')).const_mul (-(k + 1 : ℝ))).congr' (by
+        filter_upwards [eventually_gt_atTop 0] with m hm
+        exact (centeredFactorialFunctional_X_pow_add_two
+          (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hm))
+          (Real.sq_sqrt (Nat.cast_nonneg m)) k).symm)
 
 /-- The falling-factorial functional is exactly factorial-scaled exponential extraction. -/
 theorem factorialFunctional_eq_factorial_coeff (m : ℕ) (p : ℝ[X]) :

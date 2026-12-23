@@ -530,26 +530,14 @@ theorem tendsto_standardizedCoeffDistribution_prod_X_add_natCast :
   · simp only [coeff_add, coeff_C, coeff_X]
     split_ifs <;> positivity
   simp only [coeffVariance_X_add_C_natCast]
-  have hbound : ∀ n, (∑ i ∈ Finset.range n, (1 / (i + 1) : ℝ)) / 2 - 1 / 2 ≤
-      ∑ i ∈ Finset.range n, ((i : ℝ) / (i + 1) ^ 2) := by
-    intro n
-    induction n with
-    | zero => norm_num
-    | succ n ih =>
-      rw [Finset.sum_range_succ, Finset.sum_range_succ]
-      rcases Nat.eq_zero_or_pos n with rfl | hn
-      · norm_num
-      have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-      have hterm : 1 / (2 * ((n : ℝ) + 1)) ≤ (n : ℝ) / (n + 1) ^ 2 := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith
-      have : (∑ i ∈ Finset.range n, (1 / (i + 1) : ℝ) + 1 / (n + 1)) / 2 - 1 / 2 =
-          ((∑ i ∈ Finset.range n, (1 / (i + 1) : ℝ)) / 2 - 1 / 2) + 1 / (2 * (n + 1)) := by
-        field_simp
-        ring
-      linarith
-  exact tendsto_atTop_mono hbound <| by
-    simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right _ _
-      (Real.tendsto_sum_range_one_div_nat_succ_atTop.atTop_div_const (by norm_num : (0 : ℝ) < 2))
+  rw [← not_summable_iff_tendsto_nat_atTop_of_nonneg fun i => by positivity]
+  refine fun hs => Real.not_summable_one_div_natCast ?_
+  refine (hs.mul_left 4).of_nonneg_of_le (fun n => by positivity) fun n => ?_
+  rcases n.eq_zero_or_pos with rfl | hn
+  · simp
+  · have h1 : (1 : ℝ) ≤ n := mod_cast hn
+    rw [div_le_iff₀ (by positivity)]
+    field_simp
+    nlinarith
 
 end Polynomial

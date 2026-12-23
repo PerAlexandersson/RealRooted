@@ -41,19 +41,9 @@ theorem tendsto_aeval_laguerreApproxFamily {c : LaguerreParameters} (hc : c.Admi
   apply Tendsto.mul_const
   have h := (tendsto_scaled_binomial (c.a₁ / c.sigma) (j - r)).mul
     ((tendsto_scaled_binomial (c.b₂ / c.sigma) r).div_const (rising (c.a₂ / c.a₁) r))
-  have hreal : Tendsto (fun k : ℕ =>
-      ((k.choose (j - r) : ℝ) * (c.a₁ / c.sigma / k) ^ (j - r)) *
-        ((k.choose r : ℝ) / rising (c.a₂ / c.a₁) r) * (c.b₂ / c.sigma / k) ^ r)
-      atTop (𝓝 ((1 / ((j - r).factorial : ℝ)) * (c.a₁ / c.sigma) ^ (j - r) *
-        (1 / (r.factorial : ℝ) / rising (c.a₂ / c.a₁) r) *
-          (c.b₂ / c.sigma) ^ r)) := by
-    convert h using 1
-    · ext k
-      ring
-    · congr 1
-      ring
-  simpa only [Complex.coe_algebraMap, Complex.ofReal_mul, Complex.ofReal_pow,
-    Function.comp_def] using Complex.continuous_ofReal.continuousAt.tendsto.comp hreal
+  simp only [← map_mul, ← map_pow]
+  convert (Complex.continuous_ofReal.tendsto _).comp h using 2 <;>
+    exact (congrFun Complex.coe_algebraMap _).trans (congrArg Complex.ofReal (by ring))
 
 /-- The corresponding finite Turán expressions converge pointwise at every complex point. -/
 theorem tendsto_aeval_turan_laguerreApproxFamily {c : LaguerreParameters} (hc : c.Admissible)

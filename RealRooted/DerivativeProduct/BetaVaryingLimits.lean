@@ -111,24 +111,17 @@ theorem tendsto_uniform_rootDistance_betaProductList_iff {β : ℕ → ℝ} {ds 
       Tendsto (fun n => β n / (ds n).sum) atTop (𝓝 0) ∧
       Tendsto (fun n => (((ds n).foldr max 0 : ℕ) : ℝ) / (ds n).sum) atTop (𝓝 0) := by
   rw [← tendsto_betaDegreeDiameter_zero_iff hβ hN]
-  have hn : ∀ᶠ n in atTop, (ds n).sum ≠ 0 :=
-    (hN.eventually (eventually_ge_atTop 1)).mono (fun n hn => by lia)
-  constructor
-  · intro hu
-    apply tendsto_order.mpr
-    constructor
-    · exact fun a ha => hn.mono (fun n hn => ha.trans_le (betaDegreeDiameter_nonneg (hβ n) hn))
-    · intro ε hε
-      filter_upwards [hn, hu ε hε] with n hn hu
-      have he := hu ((ds n).map fun d => (X + C 1) ^ d)
-        ((ds n).map fun d => (X + C 0) ^ d)
-        (endpoint_degree_list _ _) (endpoint_degree_list _ _)
-        (endpoint_root_location _ _ (by norm_num)) (endpoint_root_location _ _ (by norm_num))
-      simpa only [C_1, C_0, add_zero, rootDistance_betaProductList_endpoints (hβ n) _ hn,
-        betaDegreeDiameter] using he
-  · intro hδ ε hε
-    filter_upwards [hn, hδ.eventually (gt_mem_nhds hε)] with n hn hlt
-    intro fs hs hfd hhd hf hh
+  have hn := hN.eventually_ne_atTop 0
+  refine ⟨fun hu => tendsto_order.mpr ⟨fun a ha => ?_, fun ε hε => ?_⟩,
+    fun hδ ε hε => ?_⟩
+  · exact hn.mono (fun n hn => ha.trans_le (betaDegreeDiameter_nonneg (hβ n) hn))
+  · filter_upwards [hn, hu ε hε] with n hn hu
+    have he := hu ((ds n).map fun d => (X + C 1) ^ d) ((ds n).map fun d => (X + C 0) ^ d)
+      (endpoint_degree_list _ _) (endpoint_degree_list _ _)
+      (endpoint_root_location _ _ (by norm_num)) (endpoint_root_location _ _ (by norm_num))
+    simpa only [C_1, C_0, add_zero, rootDistance_betaProductList_endpoints (hβ n) _ hn,
+      betaDegreeDiameter] using he
+  · filter_upwards [hn, hδ.eventually (gt_mem_nhds hε)] with n hn hlt fs hs hfd hhd hf hh
     exact (rootDistance_betaProductList_le_betaDegreeDiameter (hβ n)
       hfd hhd hf hh hn).trans_lt hlt
 
