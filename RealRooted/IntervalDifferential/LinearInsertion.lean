@@ -503,26 +503,19 @@ theorem zigzagLinearFactor_roots (F : ℝ[X]) (a : ℝ)
     (zigzagLinearFactor a F).Splits ∧
       (zigzagLinearFactor a F).roots.Nodup ∧
       ∀ z ∈ (zigzagLinearFactor a F).roots, -1 < z ∧ z < 1 := by
+  have hne : ∀ x : ℝ, (x = -1 ∨ x = 1) → F.eval x ≠ 0 := fun x hx h => by
+    have := hinside x ((mem_roots hFne0).mpr h)
+    rcases hx with rfl | rfl <;> linarith [this.1, this.2]
   apply splits_nodup_interval_of_root_derivative_signs
     hFsplit hFne0 hFnodup hinside (zigzagLinearFactor_natDegree a F hFne0)
   · intro z hz
     have hderpos := derivative_signed_at_simple_root hFsplit hFnodup hFne0 hz
-    have hder : F.derivative.eval z ≠ 0 := by
-      intro hzero
-      rw [hzero] at hderpos
-      simp at hderpos
-    have hfactor := sq_sub_one_neg_of_mem_Ioo (hinside z hz)
+    have hder : F.derivative.eval z ≠ 0 := fun h => by simp [h] at hderpos
     rw [zigzagLinearFactor_eval_root a z F ((mem_roots hFne0).mp hz)]
-    nlinarith [sq_pos_of_ne_zero hder]
-  · have hnotroot : (-1 : ℝ) ∉ F.roots := by exact fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
-    have hFval : F.eval (-1) ≠ 0 := by exact fun hz => hnotroot ((mem_roots hFne0).mpr hz)
-    rw [zigzagLinearFactor_eval_neg_one]
-    have hcoef : 0 < 3 + a := by linarith
-    nlinarith [sq_pos_of_ne_zero hFval]
-  · have hnotroot : (1 : ℝ) ∉ F.roots := by exact fun hz => (lt_irrefl (1 : ℝ)) (hinside _ hz).2
-    have hFval : F.eval 1 ≠ 0 := by exact fun hz => hnotroot ((mem_roots hFne0).mpr hz)
-    rw [zigzagLinearFactor_eval_one]
-    have hcoef : 0 < 3 - a := by linarith
-    nlinarith [sq_pos_of_ne_zero hFval]
+    nlinarith [sq_pos_of_ne_zero hder, sq_sub_one_neg_of_mem_Ioo (hinside z hz)]
+  · rw [zigzagLinearFactor_eval_neg_one]
+    nlinarith [mul_pos (show 0 < 3 + a by linarith) (sq_pos_of_ne_zero (hne _ (.inl rfl)))]
+  · rw [zigzagLinearFactor_eval_one]
+    nlinarith [mul_pos (show 0 < 3 - a by linarith) (sq_pos_of_ne_zero (hne _ (.inr rfl)))]
 
 end RealRooted.IntervalDifferential

@@ -55,29 +55,18 @@ theorem zigzagTransform_cubic_roots (k : ℝ) (hk : |k| ≤ 13 / 3) :
       (zigzagTransform (X ^ 3 + C k * X)).roots.Nodup ∧
       ∀ r ∈ (zigzagTransform (X ^ 3 + C k * X)).roots, -1 < r ∧ r < 1 := by
   obtain ⟨hlo, hhi⟩ := abs_le.mp hk
-  let t := Real.sqrt ((11 - k) / 20)
-  have ht : 0 < t := Real.sqrt_pos.mpr (by linarith)
-  have htsq : t ^ 2 = (11 - k) / 20 := Real.sq_sqrt (by linarith)
-  have ht1 : t < 1 := by nlinarith
+  have ht : 0 < Real.sqrt ((11 - k) / 20) := Real.sqrt_pos.mpr (by linarith)
+  have ht1 : Real.sqrt ((11 - k) / 20) < 1 := by
+    nlinarith [Real.sq_sqrt (show 0 ≤ (11 - k) / 20 by linarith)]
   rw [zigzagTransform_cubic_factorization k (by linarith)]
-  have hX : (X : ℝ[X]) ≠ 0 := X_ne_zero
-  have hm : (X - C t : ℝ[X]) ≠ 0 := X_sub_C_ne_zero t
-  have hp : (X + C t : ℝ[X]) ≠ 0 := X_add_C_ne_zero t
-  have hc : (C 60 : ℝ[X]) ≠ 0 := by norm_num
-  have hroots : (C 60 * X * (X - C t) * (X + C t)).roots =
-      ({0, t, -t} : Multiset ℝ) := by
-    rw [roots_mul (mul_ne_zero (mul_ne_zero (mul_ne_zero hc hX) hm) hp),
-      roots_mul (mul_ne_zero (mul_ne_zero hc hX) hm),
-      roots_mul (mul_ne_zero hc hX)]
-    simp
-  refine ⟨?_, ?_, ?_⟩
-  · exact (((Splits.C 60).mul Splits.X).mul (Splits.X_sub_C t)).mul
-      (Splits.X_add_C t)
-  · rw [hroots]
-    simp [ht.ne', ht.ne'.symm, show t ≠ -t by linarith]
+  generalize Real.sqrt ((11 - k) / 20) = t at ht ht1
+  have hroots : (C 60 * X * (X - C t) * (X + C t)).roots = ({0, t, -t} : Multiset ℝ) := by
+    simp [roots_mul, X_sub_C_ne_zero, X_add_C_ne_zero]
+  refine ⟨(((Splits.C 60).mul Splits.X).mul (Splits.X_sub_C t)).mul (Splits.X_add_C t), ?_, ?_⟩
+  · simp [hroots, ht.ne', ht.ne'.symm, show t ≠ -t by linarith]
   · rw [hroots]
     intro r hr
-    have hcases : r = 0 ∨ r = t ∨ r = -t := by simpa using hr
-    rcases hcases with rfl | rfl | rfl <;> constructor <;> linarith
+    rcases (by simpa using hr : r = 0 ∨ r = t ∨ r = -t) with rfl | rfl | rfl <;> constructor <;>
+      linarith
 
 end RealRooted.IntervalDifferential

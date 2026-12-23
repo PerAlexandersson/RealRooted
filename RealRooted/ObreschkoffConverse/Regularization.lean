@@ -409,35 +409,18 @@ private lemma wronskian_coeff_top_succ
   rw [coeff_sub, hcoeff_gf', hcoeff_fg', hf'_lc, hg'_lc, hdegR]
   grind
 
-private lemma wronskian_natDegree_succ
+private theorem wronskian_natDegree_succ
     {f g : ℝ[X]}
     (hdeg : g.natDegree = f.natDegree + 1)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hf_deg_pos : 1 ≤ f.natDegree) :
     (wronskianPoly f g).natDegree = 2 * f.natDegree := by
-  have hcoeff_top := wronskian_coeff_top_succ (f := f) (g := g) hdeg hf_deg_pos
-  have hcoeff_top_ne : (wronskianPoly f g).coeff (2 * f.natDegree) ≠ 0 := by
-    rw [hcoeff_top, neg_ne_zero]
+  refine natDegree_eq_of_le_of_coeff_ne_zero
+    ((natDegree_sub_le _ _).trans (max_le ?_ ?_)) ?_
+  · exact (natDegree_mul_le_of_le hdeg.le (natDegree_derivative_le _)).trans (by lia)
+  · exact (natDegree_mul_le_of_le le_rfl (natDegree_derivative_le _)).trans (by lia)
+  · rw [wronskian_coeff_top_succ hdeg hf_deg_pos, neg_ne_zero]
     exact mul_ne_zero (ne_of_gt hf_pos) (ne_of_gt hg_pos)
-  have hgf'_le : (g * f.derivative).natDegree ≤ 2 * f.natDegree := by
-    calc
-      (g * f.derivative).natDegree ≤ g.natDegree + f.derivative.natDegree := natDegree_mul_le
-      _ = 2 * f.natDegree := by
-        rw [f.natDegree_derivative, hdeg]
-        lia
-  have hfg'_le : (f * g.derivative).natDegree ≤ 2 * f.natDegree := by
-    calc
-      (f * g.derivative).natDegree ≤ f.natDegree + g.derivative.natDegree := natDegree_mul_le
-      _ = 2 * f.natDegree := by
-        rw [g.natDegree_derivative, hdeg]
-        lia
-  have hW_le : (wronskianPoly f g).natDegree ≤ 2 * f.natDegree := by
-    unfold wronskianPoly
-    calc
-      (g * f.derivative - f * g.derivative).natDegree
-          ≤ max (g * f.derivative).natDegree (f * g.derivative).natDegree := natDegree_sub_le _ _
-      _ ≤ 2 * f.natDegree := max_le hgf'_le hfg'_le
-  exact natDegree_eq_of_le_of_coeff_ne_zero hW_le hcoeff_top_ne
 
 private lemma leadingCoeff_wronskian_succ
     {f g : ℝ[X]}

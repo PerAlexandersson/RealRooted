@@ -131,52 +131,38 @@ theorem transformedCoord_self (n : ℕ) : transformedCoord n n = 1 / ((2 * n + 1
 theorem xShift_residCoord_add {k : ℕ} (hk : 2 ≤ k) (i : ℕ) :
     xShift (residCoord (k + 2)) i + transformedCoord (k + 2) i =
       alphaN (k + 2) * sqShift k i + if i = k then betaN (k + 2) else 0 := by
-  have hk2 : 2 ≤ k + 2 := by lia
   rcases (show i + 2 ≤ k ∨ i = k - 1 ∨ i = k ∨ i = k + 1 ∨ i = k + 2 ∨ k + 2 < i by lia) with
     h | h | h | h | h | h
   · have e : xShift (residCoord (k + 2)) i = xShift (residRaw (k + 2)) i := by
-      simp only [xShift, residCoord_of_le (show i + 1 + 3 ≤ k + 2 by lia),
-        residCoord_of_le (show i - 1 + 3 ≤ k + 2 by lia)]
+      simp (disch := lia) only [xShift, residCoord_of_le]
     rw [e, xShift_residRaw, topCoord, show k + 2 - 2 = k by lia]
     simp only [show i ≠ k by lia, ↓reduceIte]
     ring
   · subst h
-    simp only [xShift, show k - 1 ≠ 0 by lia, ↓reduceIte, show k - 1 - 1 = k - 2 by lia,
-      show k - 1 + 1 = k by lia, residCoord_of_lt (show k + 2 < k + 3 by lia),
-      residCoord_of_le (show k - 2 + 3 ≤ k + 2 by lia),
-      residRaw_of_even_add hk2 (k - 2) (by lia),
-      transformedCoord_of_odd_add (show (k + 2 + (k - 1)) % 2 = 1 by lia),
-      sqShift_of_odd_add (show (k + (k - 1)) % 2 = 1 by lia), show k - 1 ≠ k by lia]
+    simp (disch := lia) only [xShift, residCoord_of_lt, residCoord_of_le, ite_eq_right,
+      residRaw_of_even_add, transformedCoord_of_odd_add, sqShift_of_odd_add]
     ring
   · subst i
-    simp only [xShift, show k ≠ 0 by lia, ↓reduceIte,
-      residCoord_of_lt (show k + 2 < k + 1 + 3 by lia),
-      residCoord_of_le (show k - 1 + 3 ≤ k + 2 by lia), betaN, topCoord,
-      show k + 2 - 3 = k - 1 by lia, show k + 2 - 2 = k by lia]
-    have : 2 * ((k : ℚ) + 2) - 3 ≠ 0 := by have := (k.cast_nonneg : (0 : ℚ) ≤ k); intro h; linarith
-    push_cast
+    simp (disch := lia) only [xShift, residCoord_of_lt, residCoord_of_le, ite_eq_right, ↓reduceIte,
+      betaN, topCoord]
+    have : 2 * ((k : ℚ) + 2) - 3 ≠ 0 :=
+      ne_of_gt (by linarith [(k.cast_nonneg : (0 : ℚ) ≤ k)])
+    push_cast at this ⊢
     field_simp
     ring
   · subst h
-    simp only [xShift, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel,
-      residCoord_of_lt (show k + 2 < k + 3 by lia),
-      residCoord_of_lt (show k + 2 < k + 1 + 1 + 3 by lia),
-      transformedCoord_of_odd_add (show (k + 2 + (k + 1)) % 2 = 1 by lia),
-      sqShift_of_odd_add (show (k + (k + 1)) % 2 = 1 by lia), show k + 1 ≠ k by lia]
+    simp (disch := lia) only [xShift, residCoord_of_lt, ite_eq_right, transformedCoord_of_odd_add,
+      sqShift_of_odd_add]
     ring
   · subst h
-    simp only [xShift, show k + 2 ≠ 0 by lia, ↓reduceIte, show k + 2 - 1 = k + 1 by lia,
-      residCoord_of_lt (show k + 2 < k + 1 + 3 by lia),
-      residCoord_of_lt (show k + 2 < k + 2 + 1 + 3 by lia), transformedCoord_self, sqShift_top,
-      show k + 2 ≠ k by lia, alphaN]
-    have : ((k : ℚ) + 2) ^ 2 - 1 ≠ 0 := by have := (k.cast_nonneg : (0 : ℚ) ≤ k); nlinarith
+    simp (disch := lia) only [xShift, residCoord_of_lt, ite_eq_right, transformedCoord_self,
+      sqShift_top, alphaN]
+    have : ((k : ℚ) + 2) ^ 2 - 1 ≠ 0 := ne_of_gt (by nlinarith [(k.cast_nonneg : (0 : ℚ) ≤ k)])
     push_cast
     field_simp
     ring
-  · simp only [xShift, residCoord_of_lt (show k + 2 < i + 1 + 3 by lia),
-      residCoord_of_lt (show k + 2 < i - 1 + 3 by lia), transformedCoord_of_lt h,
-      sqShift_eq_zero (show i ≠ k + 2 by lia) (show i ≠ k by lia) (show i + 2 ≠ k by lia),
-      show i ≠ k by lia, show i ≠ 0 by lia, ↓reduceIte]
+  · simp (disch := lia) only [xShift, residCoord_of_lt, transformedCoord_of_lt, sqShift_eq_zero,
+      ite_eq_right]
     ring
 
 /-- `c R_n = (α_n c² + β_n) G_(n-2) - Q_n`. -/

@@ -281,33 +281,13 @@ theorem zigzagEulerianPolynomial_three : zigzagEulerianPolynomial 3 = 1 + X := b
 
 /-- The size-four zig-zag Eulerian polynomial is quadratic. -/
 theorem zigzagEulerianPolynomial_four : zigzagEulerianPolynomial 4 = 1 + 3 * X + X ^ 2 := by
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro k
-  by_cases h0 : k = 0
-  · subst k
-    rcases zigzagCoefficientCount_small with ⟨_, _, _, _, h, _, _⟩
-    rw [zigzagEulerianPolynomial_coeff, h]
-    norm_num [Polynomial.coeff_add, Polynomial.coeff_one, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow]
-  by_cases h1 : k = 1
-  · subst k
-    rcases zigzagCoefficientCount_small with ⟨_, _, _, _, _, h, _⟩
-    rw [zigzagEulerianPolynomial_coeff, h]
-    norm_num [Polynomial.coeff_add, Polynomial.coeff_one, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow]
-  by_cases h2 : k = 2
-  · subst k
-    rcases zigzagCoefficientCount_small with ⟨_, _, _, _, _, _, h⟩
-    rw [zigzagEulerianPolynomial_coeff, h]
-    norm_num [Polynomial.coeff_add, Polynomial.coeff_one, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow]
-  · have hgt : 4 - 2 < k := by lia
-    rw [zigzagEulerianPolynomial_coeff_eq_zero_of_gt (by norm_num) hgt]
-    have hmul : (3 * X : ℝ[X]).coeff k = 0 := by
-      have hthree : (3 : ℝ[X]) = C (3 : ℝ) := (Polynomial.C_ofNat 3).symm
-      rw [hthree, Polynomial.coeff_C_mul_X, ite_eq_right h1]
-    rw [Polynomial.coeff_add, Polynomial.coeff_add, Polynomial.coeff_one,
-      Polynomial.coeff_X_pow, ite_eq_right h0, ite_eq_right h2, hmul]
-    norm_num
+  obtain ⟨_, _, _, _, h0, h1, h2⟩ := zigzagCoefficientCount_small
+  ext k
+  rcases lt_or_ge k 3 with hk | hk
+  · interval_cases k <;>
+      simp [zigzagEulerianPolynomial_coeff, h0, h1, h2, coeff_one, coeff_X, coeff_X_pow]
+  · rw [zigzagEulerianPolynomial_coeff_eq_zero_of_gt (by norm_num) (by lia)]
+    have : k ≠ 0 ∧ 1 ≠ k ∧ k ≠ 2 := by lia
+    simp [coeff_one, coeff_X, coeff_X_pow, this]
 
 end RealRooted.ZigzagEulerian

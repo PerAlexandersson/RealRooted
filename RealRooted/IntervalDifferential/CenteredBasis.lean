@@ -163,25 +163,13 @@ theorem zigzagTransform_coeff_sum_eval (D : ℕ) (H : ℝ[X])
     eval_X, eval_one] at heval
   have hsum : (z + 1) ^ D * H.eval ((z - 1) / (z + 1)) =
       ∑ i ∈ range (D + 1), H.coeff i * (z - 1) ^ i * (z + 1) ^ (D - i) := by
-    conv_lhs => rw [H.as_sum_range_C_mul_X_pow' (show H.natDegree < D + 1 by lia)]
-    rw [eval_finsetSum, mul_sum]
-    apply sum_congr rfl
-    intro i hi
-    have hiD : i ≤ D := by have := mem_range.mp hi; lia
-    simp only [eval_mul, eval_C, eval_pow, eval_X]
-    calc
-      (z + 1) ^ D * (H.coeff i * ((z - 1) / (z + 1)) ^ i) =
-          H.coeff i * ((z + 1) ^ D * ((z - 1) / (z + 1)) ^ i) := by ring
-      _ = _ := by rw [zigzag_rational_monomial D i hiD z hz]; ring
+    rw [H.eval_eq_sum_range' (show H.natDegree < D + 1 by lia), mul_sum]
+    refine sum_congr rfl fun i hi => ?_
+    rw [mul_left_comm, zigzag_rational_monomial D i (by have := mem_range.mp hi; lia) z hz,
+      mul_assoc]
   rw [hsum]
-  apply mul_left_cancel₀ hfac
-  calc
-    ((D + 2).factorial : ℝ) *
-        ∑ i ∈ range (D + 1), H.coeff i * (z - 1) ^ i * (z + 1) ^ (D - i) =
-      2 * (zigzagTransform
-        (∑ i ∈ range (D + 1), C (H.coeff i) * zigzagBasis i (D - i))).eval z :=
-          heval.symm
-    _ = _ := by field_simp
+  field_simp
+  linarith
 
 /-- Odd-integer evaluation for an arbitrary coefficient expansion in the centered basis. -/
 theorem zigzagBasis_coeff_sum_eval_odd (D k : ℕ) (H : ℝ[X]) (hk : D + 2 ≤ k) :
@@ -226,26 +214,10 @@ theorem zigzagBasis_coeff_sum_comp_neg_X (D : ℕ) (H : ℝ[X])
       (-1) ^ D * ∑ i ∈ range (D + 1), C (H.coeff i) * zigzagBasis i (D - i) := by
   classical
   simp only [Polynomial.sum_comp, mul_comp, C_comp, zigzagBasis_comp_neg_X]
-  have hsum : (∑ i ∈ range (D + 1),
-      C (H.coeff i) * ((-1) ^ (i + (D - i)) * zigzagBasis (D - i) i)) =
-      (-1) ^ D * ∑ i ∈ range (D + 1), C (H.coeff (D - i)) * zigzagBasis (D - i) i := by
-    rw [mul_sum]
-    apply sum_congr rfl
-    intro i hi
-    have hiD : i ≤ D := by have := mem_range.mp hi; lia
-    rw [Nat.add_sub_of_le hiD, hcoeff i hiD]
-    ring
-  rw [hsum]
-  congr 1
-  calc
-    _ = ∑ i ∈ range (D + 1),
-        C (H.coeff (D - i)) * zigzagBasis (D - i) (D - (D - i)) := by
-      apply sum_congr rfl
-      intro i hi
-      have hiD : i ≤ D := by have := mem_range.mp hi; lia
-      rw [Nat.sub_sub_self hiD]
-    _ = _ := by
-      simpa only [Nat.add_sub_cancel] using
-        (sum_range_reflect (fun i => C (H.coeff i) * zigzagBasis i (D - i)) (D + 1))
+  rw [← sum_range_reflect (fun i => C (H.coeff i) * zigzagBasis i (D - i)) (D + 1), mul_sum]
+  refine sum_congr rfl fun i hi => ?_
+  have hiD : i ≤ D := by have := mem_range.mp hi; lia
+  rw [Nat.add_sub_cancel, Nat.sub_sub_self hiD, hcoeff i hiD, Nat.add_sub_of_le hiD]
+  ring
 
 end RealRooted.IntervalDifferential

@@ -523,23 +523,11 @@ theorem zipWith_mul_sum_reverse_isRealRooted
     (hsum_ne : (fs.zipWith (· * ·) gs.reverse).sum ≠ 0) :
     (((fs.zipWith (· * ·) gs.reverse).sum) ≠ 0 ∧
       ((fs.zipWith (· * ·) gs.reverse).sum).Splits) := by
-  let fs' := filterProductLeftNonzero fs gs.reverse
-  let gs' := filterProductRightNonzero fs gs.reverse
-  have hfs' : IsInterlacingSeqNonneg fs' := by
-    simpa [fs'] using interlacingSeqNonneg_filterProductLeftNonzero
-      (fs := fs) (gs := gs.reverse) hfs hfs_real
-  have hgs'_rev : IsInterlacingSeqNonneg gs'.reverse := by
-    simpa [gs'] using interlacingSeqNonneg_reverse_filterProductRightNonzero
-      (fs := fs) (gs := gs) hgs hgs_real
-  have hlen' : fs'.length = gs'.length := by
-    simpa [fs', gs'] using length_filterProductLeftNonzero_eq_filterProductRightNonzero
-      fs gs.reverse
-  have hsum_eq :
-      (fs'.zipWith (· * ·) gs').sum = (fs.zipWith (· * ·) gs.reverse).sum := by
-    simpa [fs', gs'] using zipWith_mul_sum_filterProductNonzero_eq fs gs.reverse
-  exact
-    isRealRooted_zipWith_mul_sum_reverse_of_filtered_strict
-      hfs' hgs'_rev hlen' hsum_eq hsum_ne
+  exact isRealRooted_zipWith_mul_sum_reverse_of_filtered_strict
+    (interlacingSeqNonneg_filterProductLeftNonzero hfs hfs_real)
+    (interlacingSeqNonneg_reverse_filterProductRightNonzero hgs hgs_real)
+    (length_filterProductLeftNonzero_eq_filterProductRightNonzero _ _)
+    (zipWith_mul_sum_filterProductNonzero_eq _ _) hsum_ne
 
 end
 end RealRooted

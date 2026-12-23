@@ -1406,35 +1406,43 @@ private theorem zbox_fc_bounds {S : ℕ} {x cLo cHi : ℤ} (hSR : (0 : ℝ) < (S
       cHi * cHi * ((S : ℤ) * (S : ℤ))) :
     (cLo : ℝ) / (S : ℝ) ≤ fc ((x : ℝ) / (S : ℝ)) ∧
     fc ((x : ℝ) / (S : ℝ)) ≤ (cHi : ℝ) / (S : ℝ) := by
-  have ht : (S : ℝ) ^ 2 + (x : ℝ) ^ 2 = ftau ((x : ℝ) / (S : ℝ)) * (S : ℝ) ^ 2 := by
-    unfold ftau; field_simp
   have hS2 : (0 : ℝ) < (S : ℝ) ^ 2 := sq_pos_of_pos hSR
-  have hS4 : (0 : ℝ) < (S : ℝ) ^ 4 := pow_pos hSR 4
-  have hrad : ((S : ℝ) ^ 2 + (x : ℝ) ^ 2) ^ 2 + ((S : ℝ) ^ 2 + (x : ℝ) ^ 2) * (S : ℝ) ^ 2 + (S : ℝ)
-    ^ 4 =
-      (fc ((x : ℝ) / (S : ℝ))) ^ 2 * (S : ℝ) ^ 4 := by
-    rw [ht, fc_sq]; ring
-  have hloR : (cLo : ℝ) ^ 2 * (S : ℝ) ^ 2 ≤ (fc ((x : ℝ) / (S : ℝ))) ^ 2 * (S : ℝ) ^ 4 := by
-    have hc : (cLo : ℝ) * (cLo : ℝ) * ((S : ℝ) * (S : ℝ)) ≤
-        ((S : ℝ) * (S : ℝ) + (x : ℝ) * (x : ℝ)) * ((S : ℝ) * (S : ℝ) + (x : ℝ) * (x : ℝ)) +
-        ((S : ℝ) * (S : ℝ) + (x : ℝ) * (x : ℝ)) * ((S : ℝ) * (S : ℝ)) +
-        ((S : ℝ) * (S : ℝ)) * ((S : ℝ) * (S : ℝ)) := by exact_mod_cast hlo
-    linarith
-  have hhiR : (fc ((x : ℝ) / (S : ℝ))) ^ 2 * (S : ℝ) ^ 4 ≤ (cHi : ℝ) ^ 2 * (S : ℝ) ^ 2 := by
-    have hc : ((S : ℝ) * (S : ℝ) + (x : ℝ) * (x : ℝ)) * ((S : ℝ) * (S : ℝ) + (x : ℝ) * (x : ℝ)) +
-        ((S : ℝ) * (S : ℝ) + (x : ℝ) * (x : ℝ)) * ((S : ℝ) * (S : ℝ)) +
-        ((S : ℝ) * (S : ℝ)) * ((S : ℝ) * (S : ℝ)) ≤
-        (cHi : ℝ) * (cHi : ℝ) * ((S : ℝ) * (S : ℝ)) := by exact_mod_cast hhi
-    linarith
-  have h0L : 0 ≤ (cLo : ℝ) / (S : ℝ) := div_nonneg (by exact_mod_cast hlo0) hSR.le
-  have h0H : 0 ≤ (cHi : ℝ) / (S : ℝ) := div_nonneg (by exact_mod_cast hhi0) hSR.le
+  have hF : (fc ((x : ℝ) / (S : ℝ))) ^ 2 * (S : ℝ) ^ 4 =
+      ((S : ℝ) ^ 2 + (x : ℝ) ^ 2) ^ 2 + ((S : ℝ) ^ 2 + (x : ℝ) ^ 2) * (S : ℝ) ^ 2 +
+        (S : ℝ) ^ 4 := by
+    rw [fc_sq]
+    unfold ftau
+    field_simp
+  have h1 := (Int.cast_le (R := ℝ)).2 hlo
+  have h2 := (Int.cast_le (R := ℝ)).2 hhi
+  push_cast at h1 h2
+  have hf := mul_pos (fc_pos ((x : ℝ) / (S : ℝ))) hSR
   constructor
-  · have hsq : ((cLo : ℝ) / (S : ℝ)) ^ 2 ≤ (fc ((x : ℝ) / (S : ℝ))) ^ 2 := by
-      rw [div_pow, div_le_iff₀ hS2]; nlinarith
-    nlinarith [fc_pos ((x : ℝ) / (S : ℝ))]
-  · have hsq : (fc ((x : ℝ) / (S : ℝ))) ^ 2 ≤ ((cHi : ℝ) / (S : ℝ)) ^ 2 := by
-      rw [div_pow, le_div_iff₀ hS2]; nlinarith
-    nlinarith [fc_pos ((x : ℝ) / (S : ℝ))]
+  · rw [div_le_iff₀ hSR]
+    exact (sq_le_sq₀ (by exact_mod_cast hlo0) hf.le).1
+      (le_of_mul_le_mul_right (by linarith) hS2)
+  · rw [le_div_iff₀ hSR]
+    exact (sq_le_sq₀ hf.le (by exact_mod_cast hhi0)).1
+      (le_of_mul_le_mul_right (by linarith) hS2)
+
+/-- Nonstrict monotonicity from strict monotonicity on the nonnegative reals. -/
+private theorem zbox_mono_of_strict {F : ℝ → ℝ} (hF : ∀ {a b : ℝ}, 0 ≤ a → a < b → F a < F b)
+    {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : F a ≤ F b := by
+  rcases hab.eq_or_lt with rfl | h
+  · exact le_rfl
+  · exact (hF ha h).le
+
+/-- `d / S ≤ y` from `d ^ 2 ≤ y ^ 2 * S ^ 2`. -/
+private theorem zbox_div_le {d y S : ℝ} (hS : 0 < S) (hd : 0 ≤ d) (hy : 0 ≤ y)
+    (h : d ^ 2 ≤ y ^ 2 * S ^ 2) : d / S ≤ y := by
+  rw [div_le_iff₀ hS]
+  exact (sq_le_sq₀ hd (by positivity)).1 (by rw [mul_pow]; exact h)
+
+/-- `y ≤ d / S` from `y ^ 2 * S ^ 2 ≤ d ^ 2`. -/
+private theorem zbox_le_div {d y S : ℝ} (hS : 0 < S) (hd : 0 ≤ d) (hy : 0 ≤ y)
+    (h : y ^ 2 * S ^ 2 ≤ d ^ 2) : y ≤ d / S := by
+  rw [le_div_iff₀ hS]
+  exact (sq_le_sq₀ (by positivity) hd).1 (by rw [mul_pow]; exact h)
 
 private theorem zbox_rad_mono {S : ℕ} {u v x : ℝ} {cLo cHi tLo2 tHi2 drLo drHi dcLo dcHi : ℤ}
     (hSZ : (0 : ℤ) < (S : ℤ)) (hSR : (0 : ℝ) < (S : ℝ))
@@ -1450,85 +1458,60 @@ private theorem zbox_rad_mono {S : ℕ} {u v x : ℝ} {cLo cHi tLo2 tHi2 drLo dr
     (cLo : ℝ) / (S : ℝ) ≤ fc x ∧ fc x ≤ (cHi : ℝ) / (S : ℝ) ∧
     (drLo : ℝ) / (S : ℝ) ≤ fdr x ∧ fdr x ≤ (drHi : ℝ) / (S : ℝ) ∧
     (dcLo : ℝ) / (S : ℝ) ≤ fdc x ∧ fdc x ≤ (dcHi : ℝ) / (S : ℝ) := by
-  have hS2 : (0 : ℝ) < (S : ℝ) ^ 2 := sq_pos_of_pos hSR
   have hx0 : 0 ≤ x := le_trans hu hux
-  have ht_lo : ftau u ≤ ftau x := by
-    rcases eq_or_lt_of_le hux with rfl | h
-    · exact le_rfl
-    · exact (ftau_strictMono_nonneg hu h).le
-  have ht_hi : ftau x ≤ ftau v := by
-    rcases eq_or_lt_of_le hxv with rfl | h
-    · exact le_rfl
-    · exact (ftau_strictMono_nonneg hx0 h).le
-  have hc_lo : fc u ≤ fc x := by
-    rcases eq_or_lt_of_le hux with rfl | h
-    · exact le_rfl
-    · exact (fc_strictMono_nonneg hu h).le
-  have hc_hi : fc x ≤ fc v := by
-    rcases eq_or_lt_of_le hxv with rfl | h
-    · exact le_rfl
-    · exact (fc_strictMono_nonneg hx0 h).le
-  have hdr_lo : fdr u ≤ fdr x := by
-    rcases eq_or_lt_of_le hux with rfl | h
-    · exact le_rfl
-    · exact (fdr_strictMono_nonneg hu h).le
-  have hdr_hi : fdr x ≤ fdr v := by
-    rcases eq_or_lt_of_le hxv with rfl | h
-    · exact le_rfl
-    · exact (fdr_strictMono_nonneg hx0 h).le
-  have hdc_lo : fdc u ≤ fdc x := by
-    rcases eq_or_lt_of_le hux with rfl | h
-    · exact le_rfl
-    · exact (fdc_strictMono_nonneg hu h).le
-  have hdc_hi : fdc x ≤ fdc v := by
-    rcases eq_or_lt_of_le hxv with rfl | h
-    · exact le_rfl
-    · exact (fdc_strictMono_nonneg hx0 h).le
-  have hcL' : (cLo : ℝ) ≤ fc u * (S : ℝ) := (div_le_iff₀ hSR).mp hcL
-  have hcH' : fc v * (S : ℝ) ≤ (cHi : ℝ) := (le_div_iff₀ hSR).mp hcH
-  refine ⟨?_, ?_, le_trans hcL hc_lo, le_trans hc_hi hcH, ?_, ?_, ?_, ?_⟩
-  · refine le_trans ?_ ht_lo
-    rw [div_le_iff₀ hSR]; refine le_trans (zDivLo_le hSZ) ?_
-    rw [Int.cast_natCast, div_le_iff₀ hSR, htL]; ring_nf; exact le_rfl
-  · refine le_trans ht_hi ?_
-    rw [le_div_iff₀ hSR]; refine le_trans ?_ (le_zDivHi hSZ)
-    rw [Int.cast_natCast, le_div_iff₀ hSR, htH]; ring_nf; exact le_rfl
-  · refine le_trans ?_ hdr_lo
-    have h0 : 0 ≤ (drLo : ℝ) / (S : ℝ) := div_nonneg (by exact_mod_cast hdrLo0) hSR.le
-    have hR : (drLo : ℝ) * (drLo : ℝ) ≤ 2 * (cLo : ℝ) * (S : ℝ) - (tLo2 : ℝ) - 2 * ((S : ℝ) * (S :
-      ℝ)) := by
-      exact_mod_cast hdrL
-    have hsq : ((drLo : ℝ) / (S : ℝ)) ^ 2 ≤ (fdr u) ^ 2 := by
-      rw [fdr_sq, div_pow, div_le_iff₀ hS2]
-      nlinarith only [hR, htL, hcL', hSR]
-    nlinarith only [hsq, h0, fdr_pos u]
-  · refine le_trans hdr_hi ?_
-    have h0 : 0 ≤ (drHi : ℝ) / (S : ℝ) := div_nonneg (by exact_mod_cast hdrHi0) hSR.le
-    have hR : 2 * (cHi : ℝ) * (S : ℝ) - (tHi2 : ℝ) - 2 * ((S : ℝ) * (S : ℝ)) ≤ (drHi : ℝ) * (drHi :
-      ℝ) := by
-      exact_mod_cast hdrH
-    have hsq : (fdr v) ^ 2 ≤ ((drHi : ℝ) / (S : ℝ)) ^ 2 := by
-      rw [fdr_sq, div_pow, le_div_iff₀ hS2]
-      nlinarith only [hR, htH, hcH', hSR]
-    nlinarith only [hsq, h0, fdr_pos v]
-  · refine le_trans ?_ hdc_lo
-    have h0 : 0 ≤ (dcLo : ℝ) / (S : ℝ) := div_nonneg (by exact_mod_cast hdcLo0) hSR.le
-    have hR : (dcLo : ℝ) * (dcLo : ℝ) ≤ 2 * (cLo : ℝ) * (S : ℝ) + (tLo2 : ℝ) + 2 * ((S : ℝ) * (S :
-      ℝ)) := by
-      exact_mod_cast hdcL
-    have hsq : ((dcLo : ℝ) / (S : ℝ)) ^ 2 ≤ (fdc u) ^ 2 := by
-      rw [fdc_sq, div_pow, div_le_iff₀ hS2]
-      nlinarith only [hR, htL, hcL', hSR]
-    nlinarith only [hsq, h0, fdc_pos u]
-  · refine le_trans hdc_hi ?_
-    have h0 : 0 ≤ (dcHi : ℝ) / (S : ℝ) := div_nonneg (by exact_mod_cast hdcHi0) hSR.le
-    have hR : 2 * (cHi : ℝ) * (S : ℝ) + (tHi2 : ℝ) + 2 * ((S : ℝ) * (S : ℝ)) ≤ (dcHi : ℝ) * (dcHi :
-      ℝ) := by
-      exact_mod_cast hdcH
-    have hsq : (fdc v) ^ 2 ≤ ((dcHi : ℝ) / (S : ℝ)) ^ 2 := by
-      rw [fdc_sq, div_pow, le_div_iff₀ hS2]
-      nlinarith only [hR, htH, hcH', hSR]
-    nlinarith only [hsq, h0, fdc_pos v]
+  have hcL' := mul_le_mul_of_nonneg_right ((div_le_iff₀ hSR).mp hcL) hSR.le
+  have hcH' := mul_le_mul_of_nonneg_right ((le_div_iff₀ hSR).mp hcH) hSR.le
+  replace hdrL := (Int.cast_le (R := ℝ)).2 hdrL
+  replace hdrH := (Int.cast_le (R := ℝ)).2 hdrH
+  replace hdcL := (Int.cast_le (R := ℝ)).2 hdcL
+  replace hdcH := (Int.cast_le (R := ℝ)).2 hdcH
+  push_cast at hdrL hdrH hdcL hdcH
+  refine ⟨?_, ?_, le_trans hcL (zbox_mono_of_strict fc_strictMono_nonneg hu hux),
+    le_trans (zbox_mono_of_strict fc_strictMono_nonneg hx0 hxv) hcH, ?_, ?_, ?_, ?_⟩
+  · refine le_trans ?_ (zbox_mono_of_strict ftau_strictMono_nonneg hu hux)
+    refine (div_le_iff₀ hSR).2 ((zDivLo_le hSZ).trans ?_)
+    rw [Int.cast_natCast, div_le_iff₀ hSR, htL]
+    exact le_of_eq (by ring)
+  · refine le_trans (zbox_mono_of_strict ftau_strictMono_nonneg hx0 hxv) ?_
+    refine (le_div_iff₀ hSR).2 ((le_zDivHi hSZ).trans' ?_)
+    rw [Int.cast_natCast, le_div_iff₀ hSR, htH]
+    exact le_of_eq (by ring)
+  · refine le_trans (zbox_div_le hSR (Int.cast_nonneg hdrLo0) (fdr_pos u).le ?_)
+      (zbox_mono_of_strict fdr_strictMono_nonneg hu hux)
+    rw [fdr_sq]
+    linarith
+  · refine le_trans (zbox_mono_of_strict fdr_strictMono_nonneg hx0 hxv)
+      (zbox_le_div hSR (Int.cast_nonneg hdrHi0) (fdr_pos v).le ?_)
+    rw [fdr_sq]
+    linarith
+  · refine le_trans (zbox_div_le hSR (Int.cast_nonneg hdcLo0) (fdc_pos u).le ?_)
+      (zbox_mono_of_strict fdc_strictMono_nonneg hu hux)
+    rw [fdc_sq]
+    linarith
+  · refine le_trans (zbox_mono_of_strict fdc_strictMono_nonneg hx0 hxv)
+      (zbox_le_div hSR (Int.cast_nonneg hdcHi0) (fdc_pos v).le ?_)
+    rw [fdc_sq]
+    linarith
+
+/-- Lower bound for `fsu (A / S)` from lower bounds on `√τ` and `c`. -/
+private theorem zbox_fsu_lo {S A st c N : ℝ} (hS : 0 < S) (hA : 0 ≤ A)
+    (hst : st / S ≤ Real.sqrt (ftau (A / S))) (hc : c / S ≤ fc (A / S))
+    (hN : N ≤ (S * S + A * A) * st + A * c * S) : N / S ^ 3 ≤ fsu (A / S) := by
+  refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left hst (ftau_pos _).le)
+    (mul_le_mul_of_nonneg_left hc (div_nonneg hA hS.le)))
+  unfold ftau
+  refine (div_le_iff₀ (pow_pos hS 3)).2 (hN.trans (le_of_eq ?_))
+  field_simp
+
+/-- Upper bound for `fsu (A / S)` from upper bounds on `√τ` and `c`. -/
+private theorem zbox_fsu_hi {S A st c N : ℝ} (hS : 0 < S) (hA : 0 ≤ A)
+    (hst : Real.sqrt (ftau (A / S)) ≤ st / S) (hc : fc (A / S) ≤ c / S)
+    (hN : (S * S + A * A) * st + A * c * S ≤ N) : fsu (A / S) ≤ N / S ^ 3 := by
+  refine le_trans (add_le_add (mul_le_mul_of_nonneg_left hst (ftau_pos _).le)
+    (mul_le_mul_of_nonneg_left hc (div_nonneg hA hS.le))) ?_
+  unfold ftau
+  refine (le_div_iff₀ (pow_pos hS 3)).2 ((le_of_eq ?_).trans hN)
+  field_simp
 
 private theorem zbox_su_nonneg {S : ℕ} {a b stALo stBHi cALo cBHi suLo suHi : ℤ} {σ : ℝ}
     (hSR : (0 : ℝ) < (S : ℝ)) (ha0 : 0 ≤ a) (hab : a ≤ b)
@@ -1540,47 +1523,29 @@ private theorem zbox_su_nonneg {S : ℕ} {a b stALo stBHi cALo cBHi suLo suHi : 
     (hlo : suLo * ((S : ℤ) * (S : ℤ)) ≤ ((S : ℤ) * (S : ℤ) + a * a) * stALo + a * cALo * (S : ℤ))
     (hhi : ((S : ℤ) * (S : ℤ) + b * b) * stBHi + b * cBHi * (S : ℤ) ≤ suHi * ((S : ℤ) * (S : ℤ))) :
     (suLo : ℝ) / (S : ℝ) ≤ fsu σ ∧ fsu σ ≤ (suHi : ℝ) / (S : ℝ) := by
-  set aR : ℝ := (a : ℝ) / (S : ℝ); set bR : ℝ := (b : ℝ) / (S : ℝ)
-  have hS2 : (0 : ℝ) < (S : ℝ) ^ 2 := sq_pos_of_pos hSR
-  have hta : (S : ℝ) ^ 2 + (a : ℝ) ^ 2 = ftau aR * (S : ℝ) ^ 2 := by
-    unfold ftau; dsimp [aR]; field_simp
-  have htb : (S : ℝ) ^ 2 + (b : ℝ) ^ 2 = ftau bR * (S : ℝ) ^ 2 := by
-    unfold ftau; dsimp [bR]; field_simp
-  have haR : 0 ≤ aR := div_nonneg (by exact_mod_cast ha0) hSR.le
-  have hbR : 0 ≤ bR := div_nonneg (by exact_mod_cast le_trans ha0 hab) hSR.le
-  have hloR : (suLo : ℝ) * (S : ℝ) ^ 2 ≤
-      ((S : ℝ) ^ 2 + (a : ℝ) ^ 2) * (stALo : ℝ) + (a : ℝ) * (cALo : ℝ) * (S : ℝ) := by
-    have hcast : (suLo : ℝ) * ((S : ℝ) * (S : ℝ)) ≤
-        ((S : ℝ) * (S : ℝ) + (a : ℝ) * (a : ℝ)) * (stALo : ℝ) + (a : ℝ) * (cALo : ℝ) * (S : ℝ) := by
-      exact_mod_cast hlo
-    linarith
-  have hhiR : ((S : ℝ) ^ 2 + (b : ℝ) ^ 2) * (stBHi : ℝ) + (b : ℝ) * (cBHi : ℝ) * (S : ℝ) ≤
-      (suHi : ℝ) * (S : ℝ) ^ 2 := by
-    have hcast : ((S : ℝ) * (S : ℝ) + (b : ℝ) * (b : ℝ)) * (stBHi : ℝ) + (b : ℝ) * (cBHi : ℝ) * (S :
-      ℝ) ≤
-        (suHi : ℝ) * ((S : ℝ) * (S : ℝ)) := by exact_mod_cast hhi
-    linarith
-  have h1 : (suLo : ℝ) / (S : ℝ) ≤ fsu aR := by
-    unfold fsu
-    have hEq : ftau aR * ((stALo : ℝ) / (S : ℝ)) + aR * ((cALo : ℝ) / (S : ℝ)) =
-        (((S : ℝ) ^ 2 + (a : ℝ) ^ 2) * (stALo : ℝ) + (a : ℝ) * (cALo : ℝ) * (S : ℝ)) / (S : ℝ) ^ 3
-          := by
-      rw [hta]; dsimp [aR]; field_simp
-    have hstep : (suLo : ℝ) / (S : ℝ) ≤ ftau aR * ((stALo : ℝ) / (S : ℝ)) + aR * ((cALo : ℝ) / (S :
-      ℝ)) := by
-      rw [hEq, div_le_div_iff₀ hSR (pow_pos hSR 3)]; nlinarith [hS2]
-    nlinarith [ftau_pos aR]
-  have h2 : fsu bR ≤ (suHi : ℝ) / (S : ℝ) := by
-    unfold fsu
-    have hEq : ftau bR * ((stBHi : ℝ) / (S : ℝ)) + bR * ((cBHi : ℝ) / (S : ℝ)) =
-        (((S : ℝ) ^ 2 + (b : ℝ) ^ 2) * (stBHi : ℝ) + (b : ℝ) * (cBHi : ℝ) * (S : ℝ)) / (S : ℝ) ^ 3
-          := by
-      rw [htb]; dsimp [bR]; field_simp
-    have hstep : ftau bR * ((stBHi : ℝ) / (S : ℝ)) + bR * ((cBHi : ℝ) / (S : ℝ)) ≤ (suHi : ℝ) / (S :
-      ℝ) := by
-      rw [hEq, div_le_div_iff₀ (pow_pos hSR 3) hSR]; nlinarith [hS2]
-    nlinarith [ftau_pos bR]
-  exact ⟨le_trans h1 (fsu_strictMono.monotone hσ.1), le_trans (fsu_strictMono.monotone hσ.2) h2⟩
+  have e (n : ℝ) : n * ((S : ℝ) * (S : ℝ)) / (S : ℝ) ^ 3 = n / (S : ℝ) := by field_simp
+  refine ⟨?_, ?_⟩
+  · rw [← e]
+    exact (zbox_fsu_lo hSR (Int.cast_nonneg ha0) hstA hcA (by exact_mod_cast hlo)).trans
+      (fsu_strictMono.monotone hσ.1)
+  · rw [← e]
+    exact (fsu_strictMono.monotone hσ.2).trans
+      (zbox_fsu_hi hSR (Int.cast_nonneg (ha0.trans hab)) hstB hcB (by exact_mod_cast hhi))
+
+/-- A positive `F` below `N / S ^ 3` has inverse above `s / S` when `s * N ≤ S ^ 4`. -/
+private theorem zbox_inv_lo {S N s F : ℝ} (hS : 0 < S) (hF0 : 0 < F) (hF : F ≤ N / S ^ 3)
+    (h : s * N ≤ S * S * (S * S)) : s / S ≤ F⁻¹ := by
+  have hN := (div_pos_iff_of_pos_right (pow_pos hS 3)).1 (hF0.trans_le hF)
+  refine le_trans ?_ (inv_anti₀ hF0 hF)
+  rw [inv_div, div_le_div_iff₀ hS hN]
+  linarith
+
+/-- `F⁻¹ ≤ s / S` when `N / S ^ 3 ≤ F`, `0 < N` and `S ^ 4 ≤ s * N`. -/
+private theorem zbox_inv_hi {S N s F : ℝ} (hS : 0 < S) (hN : 0 < N) (hF : N / S ^ 3 ≤ F)
+    (h : S * S * (S * S) ≤ s * N) : F⁻¹ ≤ s / S := by
+  refine le_trans (inv_anti₀ (div_pos hN (pow_pos hS 3)) hF) ?_
+  rw [inv_div, div_le_div_iff₀ hN hS]
+  linarith
 
 private theorem zbox_su_neg {S : ℕ} {a b stAHi stBLo cAHi cBLo suLo suHi : ℤ} {σ : ℝ}
     (hSR : (0 : ℝ) < (S : ℝ)) (ha0 : a < 0) (hb0 : b ≤ 0)
@@ -1595,80 +1560,21 @@ private theorem zbox_su_neg {S : ℕ} {a b stAHi stBLo cAHi cBLo suLo suHi : ℤ
     (hhi : ((S : ℤ) * (S : ℤ)) * ((S : ℤ) * (S : ℤ)) ≤
       suHi * (((S : ℤ) * (S : ℤ) + b * b) * stBLo + (-b) * cBLo * (S : ℤ))) :
     (suLo : ℝ) / (S : ℝ) ≤ fsu σ ∧ fsu σ ≤ (suHi : ℝ) / (S : ℝ) := by
-  set aR : ℝ := (a : ℝ) / (S : ℝ); set bR : ℝ := (b : ℝ) / (S : ℝ)
-  have hS3 : (0 : ℝ) < (S : ℝ) ^ 3 := pow_pos hSR 3
-  have hta : (S : ℝ) ^ 2 + (a : ℝ) ^ 2 = ftau aR * (S : ℝ) ^ 2 := by
-    unfold ftau; dsimp [aR]; field_simp
-  have htb : (S : ℝ) ^ 2 + (b : ℝ) ^ 2 = ftau bR * (S : ℝ) ^ 2 := by
-    unfold ftau; dsimp [bR]; field_simp
-  have haR : aR < 0 := div_neg_of_neg_of_pos (by exact_mod_cast ha0) hSR
-  have hbR : bR ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hb0) hSR.le
-  have hinvA : fsu aR = (ftau aR * Real.sqrt (ftau aR) + (-aR) * fc aR)⁻¹ := by
-    rw [← inv_inv (fsu aR), ← fsu_neg]; unfold fsu; rw [ftau_neg, fc_neg]
-  have hinvB : fsu bR = (ftau bR * Real.sqrt (ftau bR) + (-bR) * fc bR)⁻¹ := by
-    rw [← inv_inv (fsu bR), ← fsu_neg]; unfold fsu; rw [ftau_neg, fc_neg]
-  set numA : ℝ := ((S : ℝ) ^ 2 + (a : ℝ) ^ 2) * (stAHi : ℝ) + (-(a : ℝ)) * (cAHi : ℝ) * (S : ℝ)
-  set numB : ℝ := ((S : ℝ) ^ 2 + (b : ℝ) ^ 2) * (stBLo : ℝ) + (-(b : ℝ)) * (cBLo : ℝ) * (S : ℝ)
-  have hdA_pos : 0 < ftau aR * Real.sqrt (ftau aR) + (-aR) * fc aR := by
-    nlinarith [ftau_pos aR, Real.sqrt_pos.mpr (ftau_pos aR), fc_pos aR]
-  have hdA_le : (ftau aR * Real.sqrt (ftau aR) + (-aR) * fc aR) * (S : ℝ) ^ 3 ≤ numA := by
-    have h1' : ftau aR * Real.sqrt (ftau aR) + (-aR) * fc aR ≤
-        ftau aR * ((stAHi : ℝ) / (S : ℝ)) + (-aR) * ((cAHi : ℝ) / (S : ℝ)) := by
-      nlinarith only [hstA, hcA, ftau_pos aR, haR]
-    have hEq : (ftau aR * ((stAHi : ℝ) / (S : ℝ)) + (-aR) * ((cAHi : ℝ) / (S : ℝ))) * (S : ℝ) ^ 3 =
-      numA := by
-      dsimp only [numA]; rw [hta]; dsimp [aR]; field_simp
-    linarith [mul_le_mul_of_nonneg_right h1' hS3.le]
-  have hnumA_pos : 0 < numA := lt_of_lt_of_le (mul_pos hdA_pos hS3) hdA_le
-  have hloR : (suLo : ℝ) * numA ≤ (S : ℝ) ^ 4 := by
-    have hcast : (suLo : ℝ) * (((S : ℝ) * (S : ℝ) + (a : ℝ) * (a : ℝ)) * (stAHi : ℝ) +
-        (-(a : ℝ)) * (cAHi : ℝ) * (S : ℝ)) ≤ ((S : ℝ) * (S : ℝ)) * ((S : ℝ) * (S : ℝ)) := by
-      exact_mod_cast hlo
-    dsimp only [numA]; linarith
-  have h1 : (suLo : ℝ) / (S : ℝ) ≤ fsu aR := by
-    rw [hinvA, div_le_iff₀ hSR, inv_mul_eq_div, le_div_iff₀ hdA_pos]
-    by_cases hsu0 : (suLo : ℝ) ≤ 0
-    · exact le_trans (mul_nonpos_of_nonpos_of_nonneg hsu0 hdA_pos.le) hSR.le
-    · push Not at hsu0
-      have hmul : (suLo : ℝ) * (ftau aR * Real.sqrt (ftau aR) + -aR * fc aR) * (S : ℝ) ^ 3 ≤
-          (S : ℝ) * (S : ℝ) ^ 3 := by
-        have hstep := mul_le_mul_of_nonneg_left hdA_le hsu0.le
-        have hS4 : (S : ℝ) ^ 4 = (S : ℝ) * (S : ℝ) ^ 3 := by ring
-        linarith
-      exact le_of_mul_le_mul_right hmul hS3
-  have hnumB_pos : 0 < numB := by
-    have hcast : (0 : ℝ) < ((S : ℝ) * (S : ℝ) + (b : ℝ) * (b : ℝ)) * (stBLo : ℝ) +
-        (-(b : ℝ)) * (cBLo : ℝ) * (S : ℝ) := by exact_mod_cast hdenB
-    dsimp only [numB]; linarith
-  have hdB_ge : numB ≤ (ftau bR * Real.sqrt (ftau bR) + (-bR) * fc bR) * (S : ℝ) ^ 3 := by
-    have h1' : ftau bR * ((stBLo : ℝ) / (S : ℝ)) + (-bR) * ((cBLo : ℝ) / (S : ℝ)) ≤
-        ftau bR * Real.sqrt (ftau bR) + (-bR) * fc bR := by
-      nlinarith only [hstB, hcB, ftau_pos bR, hbR]
-    have hEq : (ftau bR * ((stBLo : ℝ) / (S : ℝ)) + (-bR) * ((cBLo : ℝ) / (S : ℝ))) * (S : ℝ) ^ 3 =
-      numB := by
-      dsimp only [numB]; rw [htb]; dsimp [bR]; field_simp
-    linarith [mul_le_mul_of_nonneg_right h1' hS3.le]
-  have hdB_pos : 0 < ftau bR * Real.sqrt (ftau bR) + (-bR) * fc bR := by
-    have : 0 < (ftau bR * Real.sqrt (ftau bR) + (-bR) * fc bR) * (S : ℝ) ^ 3 :=
-      lt_of_lt_of_le hnumB_pos hdB_ge
-    exact pos_of_mul_pos_left this hS3.le
-  have hhiR : (S : ℝ) ^ 4 ≤ (suHi : ℝ) * numB := by
-    have hcast : ((S : ℝ) * (S : ℝ)) * ((S : ℝ) * (S : ℝ)) ≤
-        (suHi : ℝ) * (((S : ℝ) * (S : ℝ) + (b : ℝ) * (b : ℝ)) * (stBLo : ℝ) +
-        (-(b : ℝ)) * (cBLo : ℝ) * (S : ℝ)) := by exact_mod_cast hhi
-    dsimp only [numB]; linarith
-  have h2 : fsu bR ≤ (suHi : ℝ) / (S : ℝ) := by
-    rw [hinvB, le_div_iff₀ hSR, inv_mul_eq_div, div_le_iff₀ hdB_pos]
-    have hsu_pos : 0 < (suHi : ℝ) := by
-      have hS4_pos : 0 < (S : ℝ) ^ 4 := pow_pos hSR 4
-      nlinarith only [hhiR, hnumB_pos, hS4_pos]
-    have hmul : (S : ℝ) * (S : ℝ) ^ 3 ≤
-        (suHi : ℝ) * (ftau bR * Real.sqrt (ftau bR) + -bR * fc bR) * (S : ℝ) ^ 3 := by
-      have hstep := mul_le_mul_of_nonneg_left hdB_ge hsu_pos.le
-      have hS4 : (S : ℝ) ^ 4 = (S : ℝ) * (S : ℝ) ^ 3 := by ring
-      linarith
-    exact le_of_mul_le_mul_right hmul hS3
-  exact ⟨le_trans h1 (fsu_strictMono.monotone hσ.1), le_trans (fsu_strictMono.monotone hσ.2) h2⟩
+  have hA := zbox_fsu_hi (A := -(a : ℝ))
+    (N := (((S : ℤ) * S + a * a) * stAHi + (-a) * cAHi * S : ℤ)) hSR
+    (neg_nonneg.2 (Int.cast_nonpos.2 ha0.le)) (by simpa [neg_div, ftau_neg] using hstA)
+    (by simpa [neg_div, fc_neg] using hcA) (by push_cast; linarith)
+  have hB := zbox_fsu_lo (A := -(b : ℝ))
+    (N := (((S : ℤ) * S + b * b) * stBLo + (-b) * cBLo * S : ℤ)) hSR
+    (neg_nonneg.2 (Int.cast_nonpos.2 hb0)) (by simpa [neg_div, ftau_neg] using hstB)
+    (by simpa [neg_div, fc_neg] using hcB) (by push_cast; linarith)
+  have fa : fsu ((a : ℝ) / S) = (fsu (-(a : ℝ) / S))⁻¹ := by rw [neg_div, ← fsu_neg, neg_neg]
+  have fb : fsu ((b : ℝ) / S) = (fsu (-(b : ℝ) / S))⁻¹ := by rw [neg_div, ← fsu_neg, neg_neg]
+  refine ⟨le_trans ?_ (fsu_strictMono.monotone hσ.1), le_trans (fsu_strictMono.monotone hσ.2) ?_⟩
+  · rw [fa]
+    exact zbox_inv_lo hSR (fsu_pos _) hA (by exact_mod_cast hlo)
+  · rw [fb]
+    exact zbox_inv_hi hSR (by exact_mod_cast hdenB) hB (by exact_mod_cast hhi)
 
 theorem ferrariZBox_sound {S : ℕ} {B : FerrariZBox} {σ : ℝ}
     (hv : B.valid S = true) (hσ : B.sigIv.Mem S σ) : B.Mem S σ := by
