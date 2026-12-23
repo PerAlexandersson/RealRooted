@@ -141,30 +141,11 @@ theorem _root_.RealRooted.PreservesOrderedPFUpTo.iff_hasFiniteCapCompanionCone
     (N : ℕ) (h k : ℝ[X]) :
     PreservesOrderedPFUpTo N h k ↔ HasFiniteCapCompanionCone N h k := by
   rw [PreservesOrderedPFUpTo.iff_jensenDifferentialTests]
-  let H := jensenDifferentialTest N h
-  let K := jensenDifferentialTest N k
-  change
-    (IsPFPolynomial H ∧ IsPFPolynomial K ∧ Interl K H) ↔
-      IsPFPolynomial H ∧ if H = 0 then IsPFPolynomial K
-        else HasKreinCompanionExpansion H K
-  constructor
-  · rintro ⟨hH, hK, horder⟩
-    refine ⟨hH, ?_⟩
-    split
-    · exact hK
-    · rename_i hH0
-      exact (isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion
-        hH hH0).mp ⟨hK, horder⟩
-  · rintro ⟨hH, hcone⟩
-    by_cases hH0 : H = 0
-    · simp only [hH0, ↓reduceIte] at hcone
-      refine ⟨hH, hcone, ?_⟩
-      rw [hH0]
-      exact interl_zero_right K
-    · simp only [hH0, ↓reduceIte] at hcone
-      rcases (isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion
-        hH hH0).mpr hcone with ⟨hK, horder⟩
-      exact ⟨hH, hK, horder⟩
+  refine and_congr_right fun hH => ?_
+  by_cases hH0 : jensenDifferentialTest N h = 0
+  · simp [hH0, interl_zero_right]
+  · simp only [hH0, ↓reduceIte]
+    exact isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion hH hH0
 
 /-- The sum with one coefficient for each distinct root of the parent. -/
 def distinctRootCompanionTail (h : ℝ[X]) (w : ℝ → ℝ) : ℝ[X] :=

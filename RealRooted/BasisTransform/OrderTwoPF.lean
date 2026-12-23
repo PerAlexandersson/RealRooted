@@ -626,27 +626,14 @@ theorem _root_.RealRooted.OrderTwoBasis.forall_isPFPolynomial_iff_of_root_bounds
         (∀ r ∈ p.roots, -R ≤ r ∧ r ≤ 0) →
         IsPFPolynomial (basisTransform (orderTwoBasis a b c s) p)) ↔
       0 ≤ a ^ 2 + 4 * c ∧ (2 * s ≥ a ∨ c ≥ s ^ 2 - a * s) := by
-  constructor
-  · intro hrestricted
-    have hrows : ∀ n, IsPFPolynomial (orderTwoBasis a b c s n) := by
-      intro n
-      simpa using hrestricted (X ^ n) (isPFPolynomial_X_pow n) (by
-        intro r hr
-        have hr0 : r = 0 := by
-          have hr' : n ≠ 0 ∧ r = 0 := by simpa using hr
-          exact hr'.2
-        subst r
-        exact ⟨by linarith, le_rfl⟩)
-    have heval :=
-      (forall_orderTwoBasis_isPFPolynomial_iff_eval_zero_nonneg ha hb hs).1 hrows
-    exact (forall_orderTwoBasis_eval_zero_nonneg_iff ha hs).1 heval
-  · intro hconditions p hp _
-    have heval :=
-      (forall_orderTwoBasis_eval_zero_nonneg_iff (b := b) ha hs).2 hconditions
-    have hrows :=
-      (forall_orderTwoBasis_isPFPolynomial_iff_eval_zero_nonneg ha hb hs).2 heval
-    exact (RealRooted.OrderTwoBasis.forall_isPFPolynomial_iff_rows ha hb hs).2
-      hrows p hp
+  rw [← forall_orderTwoBasis_eval_zero_nonneg_iff (b := b) ha hs,
+    ← forall_orderTwoBasis_isPFPolynomial_iff_eval_zero_nonneg ha hb hs]
+  refine ⟨fun h n => ?_, fun h p hp _ =>
+    (RealRooted.OrderTwoBasis.forall_isPFPolynomial_iff_rows ha hb hs).2 h p hp⟩
+  have := h (X ^ n) (isPFPolynomial_X_pow n) fun r hr => ?_
+  · simpa using this
+  obtain ⟨-, rfl⟩ : n ≠ 0 ∧ r = 0 := by simpa using hr
+  exact ⟨neg_nonpos.2 hR, le_rfl⟩
 
 /-- There is no universal finite degree cap for detecting preservation.  For
 every cap `N`, a shift strictly below `-1/4` preserves every PF input of degree

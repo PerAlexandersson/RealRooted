@@ -1254,69 +1254,53 @@ theorem ZIv.mem_sub {S : ℕ} {I J : ZIv} {x y : ℝ} (hx : I.Mem S x) (hy : J.M
   unfold ZIv.Mem ZIv.sub; push_cast
   rw [sub_div, sub_div]; exact ⟨sub_le_sub hx.1 hy.2, sub_le_sub hx.2 hy.1⟩
 
+/-- A fixed-scale outward-rounded interval contains `z` if its integer bounds bracket `z * S²`. -/
+private theorem ZIv.mem_zDiv {S : ℕ} (hS : 0 < S) {a b : ℤ} {z : ℝ}
+    (ha : (a : ℝ) ≤ z * S * S) (hb : z * S * S ≤ b) :
+    (⟨zDivLo a S, zDivHi b S⟩ : ZIv).Mem S z := by
+  have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
+  have hSZ : (0 : ℤ) < (S : ℤ) := Int.natCast_pos.mpr hS
+  refine ⟨(div_le_iff₀ hSR).2 ((zDivLo_le hSZ).trans ?_),
+    (le_div_iff₀ hSR).2 (le_trans ?_ (le_zDivHi hSZ))⟩ <;>
+    simpa [div_le_iff₀ hSR, le_div_iff₀ hSR]
+
 theorem ZIv.mem_mul {S : ℕ} (hS : 0 < S) {I J : ZIv} {x y : ℝ}
     (hx : I.Mem S x) (hy : J.Mem S y) : (I.mul S J).Mem S (x * y) := by
-  have hSZ : (0 : ℤ) < (S : ℤ) := Int.natCast_pos.mpr hS
   have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
   have hlo1 : (I.lo : ℝ) ≤ x * (S : ℝ) := (div_le_iff₀ hSR).mp hx.1
   have hhi1 : x * (S : ℝ) ≤ (I.hi : ℝ) := (le_div_iff₀ hSR).mp hx.2
   have hlo2 : (J.lo : ℝ) ≤ y * (S : ℝ) := (div_le_iff₀ hSR).mp hy.1
   have hhi2 : y * (S : ℝ) ≤ (J.hi : ℝ) := (le_div_iff₀ hSR).mp hy.2
-  set p1 := I.lo * J.lo; set p2 := I.lo * J.hi; set p3 := I.hi * J.lo; set p4 := I.hi * J.hi
-  have hmin : ((min (min p1 p2) (min p3 p4) : ℤ) : ℝ) ≤ (x * (S : ℝ)) * (y * (S : ℝ)) := by
-    simp only [Int.cast_min, Int.cast_mul, min_le_iff, p1, p2, p3, p4]
-    by_cases hy0 : 0 ≤ y * (S : ℝ)
-    · by_cases hx0 : 0 ≤ (I.lo : ℝ)
-      · left; left; nlinarith
-      · left; right; nlinarith
-    · by_cases hx0 : 0 ≤ (I.hi : ℝ)
-      · right; left; nlinarith
-      · right; right; nlinarith
-  have hmax : (x * (S : ℝ)) * (y * (S : ℝ)) ≤ ((max (max p1 p2) (max p3 p4) : ℤ) : ℝ) := by
-    simp only [Int.cast_max, Int.cast_mul, le_max_iff, p1, p2, p3, p4]
-    by_cases hy0 : 0 ≤ y * (S : ℝ)
-    · by_cases hx0 : 0 ≤ (I.hi : ℝ)
-      · right; right; nlinarith
-      · right; left; nlinarith
-    · by_cases hx0 : 0 ≤ (I.lo : ℝ)
-      · left; right; nlinarith
-      · left; left; nlinarith
-  unfold ZIv.Mem ZIv.mul
-  refine ⟨?_, ?_⟩
-  · rw [div_le_iff₀ hSR]
-    refine le_trans (zDivLo_le hSZ) ?_
-    rw [Int.cast_natCast, div_le_iff₀ hSR]; linarith
-  · rw [le_div_iff₀ hSR]
-    refine le_trans ?_ (le_zDivHi hSZ)
-    rw [Int.cast_natCast, le_div_iff₀ hSR]; linarith
+  have key : ((min (min (I.lo * J.lo) (I.lo * J.hi)) (min (I.hi * J.lo) (I.hi * J.hi)) : ℤ) : ℝ) ≤
+      (x * S) * (y * S) ∧ (x * S) * (y * S) ≤
+      ((max (max (I.lo * J.lo) (I.lo * J.hi)) (max (I.hi * J.lo) (I.hi * J.hi)) : ℤ) : ℝ) := by
+    simp only [Int.cast_min, Int.cast_max, Int.cast_mul, min_le_iff, le_max_iff]
+    rcases le_total 0 (y * (S : ℝ)) with h1 | h1 <;> rcases le_total 0 (I.lo : ℝ) with h2 | h2 <;>
+      rcases le_total 0 (I.hi : ℝ) with h3 | h3 <;> constructor <;>
+      first
+        | exact .inl (.inl (by nlinarith)) | exact .inl (.inr (by nlinarith))
+        | exact .inr (.inl (by nlinarith)) | exact .inr (.inr (by nlinarith))
+  exact ZIv.mem_zDiv hS (by linarith [key.1]) (by linarith [key.2])
 
 theorem ZIv.mem_sq {S : ℕ} (hS : 0 < S) {I : ZIv} {x : ℝ} (hx : I.Mem S x) :
     (I.sq S).Mem S (x ^ 2) := by
-  have hSZ : (0 : ℤ) < (S : ℤ) := Int.natCast_pos.mpr hS
   have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
   have hlo : (I.lo : ℝ) ≤ x * (S : ℝ) := (div_le_iff₀ hSR).mp hx.1
   have hhi : x * (S : ℝ) ≤ (I.hi : ℝ) := (le_div_iff₀ hSR).mp hx.2
-  unfold ZIv.Mem ZIv.sq
+  unfold ZIv.sq
   split_ifs with h1 h2
   · have h1R : (0 : ℝ) ≤ (I.lo : ℝ) := by exact_mod_cast h1
-    constructor
-    · rw [div_le_iff₀ hSR]; refine le_trans (zDivLo_le hSZ) ?_
-      rw [Int.cast_natCast, div_le_iff₀ hSR]; push_cast; nlinarith
-    · rw [le_div_iff₀ hSR]; refine le_trans ?_ (le_zDivHi hSZ)
-      rw [Int.cast_natCast, le_div_iff₀ hSR]; push_cast; nlinarith
+    refine ZIv.mem_zDiv hS ?_ ?_ <;> push_cast <;> nlinarith
   · have h2R : (I.hi : ℝ) ≤ 0 := by exact_mod_cast h2
-    constructor
-    · rw [div_le_iff₀ hSR]; refine le_trans (zDivLo_le hSZ) ?_
-      rw [Int.cast_natCast, div_le_iff₀ hSR]; push_cast; nlinarith
-    · rw [le_div_iff₀ hSR]; refine le_trans ?_ (le_zDivHi hSZ)
-      rw [Int.cast_natCast, le_div_iff₀ hSR]; push_cast; nlinarith
-  · constructor
-    · simp only [Int.cast_zero, zero_div]; exact sq_nonneg x
-    · rw [le_div_iff₀ hSR]; refine le_trans ?_ (le_zDivHi hSZ)
-      rw [Int.cast_natCast, le_div_iff₀ hSR]; simp only [Int.cast_max, Int.cast_mul, le_max_iff]
-      by_cases hx0 : 0 ≤ x * (S : ℝ)
-      · right; nlinarith
-      · left; nlinarith
+    refine ZIv.mem_zDiv hS ?_ ?_ <;> push_cast <;> nlinarith
+  · have h0 : (0 : ℝ) ≤ x ^ 2 * S * S := by positivity
+    have hm : x ^ 2 * S * S ≤ ((max (I.lo * I.lo) (I.hi * I.hi) : ℤ) : ℝ) := by
+      push_cast
+      rcases le_total 0 (x * (S : ℝ)) with h | h
+      · exact le_max_of_le_right (by nlinarith)
+      · exact le_max_of_le_left (by nlinarith)
+    have h := ZIv.mem_zDiv hS (a := 0) (by simpa using h0) hm
+    exact ⟨by simpa [zDivLo] using h.1, h.2⟩
 
 theorem ZIv.mem_scaleQ {S : ℕ} (hS : 0 < S) {num den : ℤ} (hnum : 0 ≤ num) (hden : 0 < den)
     {I : ZIv} {x : ℝ} (hx : I.Mem S x) :

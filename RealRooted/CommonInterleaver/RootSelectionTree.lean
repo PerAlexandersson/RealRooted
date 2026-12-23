@@ -89,26 +89,16 @@ theorem Valid.exists_leaf_largestRoot_le {d : ℕ} {t : RootSelectionTree}
       exact ⟨_, by simp [leaves], r, r, hr, by simpa [polynomial] using hr, le_rfl⟩
   | @node children hne hchildren hcommon ih =>
       have hdeg : ∀ p ∈ children.map polynomial, p.natDegree = d := by
-        intro p hp
-        rcases List.mem_map.mp hp with ⟨child, hchild, rfl⟩
-        exact (hchildren child hchild).polynomial_data.1
+        simpa using fun c hc => (hchildren c hc).polynomial_data.1
       have hpos : ∀ p ∈ children.map polynomial, HasPosLeadingCoeff p := by
-        intro p hp
-        rcases List.mem_map.mp hp with ⟨child, hchild, rfl⟩
-        exact (hchildren child hchild).polynomial_data.2.1
-      have hchildren_ne : children.map polynomial ≠ [] := by simpa using hne
+        simpa using fun c hc => (hchildren c hc).polynomial_data.2.1
       obtain ⟨q, hq, rq, rt, hrq, hrt, hrq_le⟩ :=
-        exists_mem_largestRoot_le_sum hcommon hdeg hpos hchildren_ne
+        exists_mem_largestRoot_le_sum hcommon hdeg hpos (by simpa using hne)
       rcases List.mem_map.mp hq with ⟨child, hchild, rfl⟩
       obtain ⟨p, hp, rp, rq', hrp, hrq', hrp_le⟩ := ih child hchild
-      have hchild_ne : child.polynomial ≠ 0 :=
-        (hchildren child hchild).polynomial_data.2.1.ne_zero
-      have hrq_eq : rq' = rq := hrq'.unique hchild_ne hrq
-      exact ⟨p, by
-          simp only [leaves, List.mem_flatten, List.mem_map]
-          exact ⟨child.leaves, ⟨child, hchild, rfl⟩, hp⟩,
-        rp, rt, hrp, by simpa [polynomial] using hrt,
-        hrp_le.trans (hrq_eq.le.trans hrq_le)⟩
+      have hrq_eq := hrq'.unique (hchildren child hchild).polynomial_data.2.1.ne_zero hrq
+      exact ⟨p, by simpa [leaves] using ⟨child, hchild, hp⟩, rp, rt, hrp,
+        by simpa [polynomial] using hrt, hrp_le.trans (hrq_eq.le.trans hrq_le)⟩
 
 end RootSelectionTree
 

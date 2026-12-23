@@ -212,36 +212,29 @@ private theorem par_sq (w : ℝ) : par w ^ 2 = 4 * Real.sin w ^ 2 / 5 := by
 /-- The inhomogeneous three-term relation for `Zk`. -/
 private theorem Zrec (w k : ℝ) :
     Zk w (k + 2) - 2 * Real.cos (2 * w) * Zk w k + Zk w (k - 2) = par w ^ 2 * Tk w k := by
-  have key : ∀ b : ℝ,
-      ZI w (k + 2) b + (-(2 * Real.cos (2 * w))) * ZI w k b + 1 * ZI w (k - 2) b =
+  have key (b : ℝ) :
+      ZI w (k + 2) b + (-(2 * Real.cos (2 * w))) * ZI w k b + ZI w (k - 2) b =
         par w ^ 2 * TI w k b := by
-    intro b
     have hc := cos_ang_ne w b
-    have hd := (one_add_four_cos_sq_pos b).ne'
-    have h2 : (k + 2) * ang w b = k * ang w b + 2 * ang w b := by ring
-    have h3 : (k - 2) * ang w b = k * ang w b - 2 * ang w b := by ring
     have hcos2 : Real.cos (2 * ang w b) = 1 - 2 * (par w * Real.sin b) ^ 2 := by
       rw [Real.cos_two_mul, ← sin_ang w b]
       nlinarith [Real.sin_sq_add_cos_sq (ang w b)]
-    have hcw : Real.cos (2 * w) = 1 - 2 * Real.sin w ^ 2 := by
+    have hcw : Real.cos (2 * w) = 1 - 5 * par w ^ 2 / 2 := by
       rw [Real.cos_two_mul]
-      nlinarith [Real.sin_sq_add_cos_sq w]
-    have hps : Real.sin w ^ 2 = 5 * par w ^ 2 / 4 := by rw [par_sq]; ring
+      linarith [Real.sin_sq_add_cos_sq w, par_sq w]
     unfold ZI TI
-    rw [h2, h3, Real.cos_add, Real.cos_sub, hcos2, hcw, hps]
+    rw [show (k + 2) * ang w b = k * ang w b + 2 * ang w b by ring,
+      show (k - 2) * ang w b = k * ang w b - 2 * ang w b by ring,
+      Real.cos_add, Real.cos_sub, hcos2, hcw]
     field_simp
-    linear_combination (-(16 * Real.cos b ^ 2 * Real.cos (k * ang w b) * par w ^ 2)) *
+    linear_combination (-(4 * Real.cos b ^ 2 * Real.cos (k * ang w b) * par w ^ 2)) *
       (Real.sin_sq_add_cos_sq b)
-  have := int_lin3 (continuous_ZI w (k + 2)) (continuous_ZI w k) (continuous_ZI w (k - 2))
+  have h := int_lin3 (continuous_ZI w (k + 2)) (continuous_ZI w k) (continuous_ZI w (k - 2))
     1 (-(2 * Real.cos (2 * w))) 1
-  rw [show (∫ b in (0:ℝ)..(Real.pi / 2),
-      ((1:ℝ) * ZI w (k + 2) b + (-(2 * Real.cos (2 * w))) * ZI w k b + 1 * ZI w (k - 2) b)) =
-      ∫ b in (0:ℝ)..(Real.pi / 2), par w ^ 2 * TI w k b from
-    intervalIntegral.integral_congr (fun b _ => by rw [one_mul] at *; exact key b)] at this
-  rw [intervalIntegral.integral_const_mul] at this
-  simp only [one_mul] at this
-  rw [← Zk, ← Zk, ← Zk, ← Tk] at this
-  linarith [this]
+  rw [intervalIntegral.integral_congr (g := fun b => par w ^ 2 * TI w k b)
+    fun b _ => by simpa using key b, intervalIntegral.integral_const_mul] at h
+  unfold Zk Tk
+  linarith
 
 /-! ### Base values -/
 

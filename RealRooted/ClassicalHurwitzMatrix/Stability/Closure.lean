@@ -64,27 +64,17 @@ theorem _root_.Matrix.hurwitz_isTotallyNonneg_of_hurwitzStable
     {p : ℝ[X]} (h : IsHurwitzStable p) :
     (Matrix.hurwitz p.coeff).IsTotallyNonneg := by
   have hp_ne : p ≠ 0 := by
-    intro hp
-    have hne := h.rightHalfPlaneStable (1 : ℂ) (by norm_num)
-    simp [hp] at hne
-  have hp_pos : HasPosLeadingCoeff p :=
-    h.hasNonnegCoeffs.pos_leadingCoeff hp_ne
-  let A : ℝ → Matrix ℕ ℕ ℝ := fun r ↦
-    Matrix.hurwitz (p.comp (X + C r)).coeff
-  have hA : Continuous A := by
-    apply continuous_pi
-    intro i
-    apply continuous_pi
-    intro j
+    rintro rfl
+    simpa using h.rightHalfPlaneStable 1 (by norm_num)
+  let A : ℝ → Matrix ℕ ℕ ℝ := fun r ↦ Matrix.hurwitz (p.comp (X + C r)).coeff
+  have hA : Continuous A := continuous_pi fun i => continuous_pi fun j => by
     simp only [A, Matrix.hurwitz_apply]
     split
     · exact p.continuous_coeff_comp_X_add_C _
     · exact continuous_const
-  have hA0 : A 0 = Matrix.hurwitz p.coeff := by simp [A]
-  rw [← hA0]
-  apply Matrix.IsTotallyNonneg.of_continuous_curve hA
-  intro r hr
-  exact Matrix.hurwitz_isTotallyNonneg_of_strictlyStable
-    (h.strictlyStable_comp_X_add_C hr) (hp_pos.comp_X_add_C r)
+  rw [← show A 0 = Matrix.hurwitz p.coeff by simp [A]]
+  exact Matrix.IsTotallyNonneg.of_continuous_curve hA fun {r} hr =>
+    Matrix.hurwitz_isTotallyNonneg_of_strictlyStable (h.strictlyStable_comp_X_add_C hr)
+      ((h.hasNonnegCoeffs.pos_leadingCoeff hp_ne).comp_X_add_C r)
 
 end RealRooted

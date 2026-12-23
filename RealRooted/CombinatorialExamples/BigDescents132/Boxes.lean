@@ -107,6 +107,30 @@ theorem ZIv.mem_constQ {S : ℕ} (hS : 0 < S) {num den : ℤ} (hden : 0 < den) :
     refine le_trans ?_ (le_zDivHi hden)
     push_cast; rw [mul_div_right_comm]
 
+/-- Lower rounding bound for a quotient at scale `S`. -/
+private theorem ZIv.zDivLo_div_le {S : ℕ} (hS : 0 < S) {a d : ℤ} {x y : ℝ} (hd : 0 < d)
+    (hy : 0 < y) (h : (a : ℝ) * (y * S) ≤ (x * S) * d) :
+    ((zDivLo (a * S) d : ℤ) : ℝ) / S ≤ x / y := by
+  have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
+  rw [div_le_iff₀ hSR]
+  refine (zDivLo_le hd).trans ?_
+  rw [div_le_iff₀ (by exact_mod_cast hd), div_mul_eq_mul_div, div_mul_eq_mul_div,
+    le_div_iff₀ hy]
+  push_cast
+  linarith
+
+/-- Upper rounding bound for a quotient at scale `S`. -/
+private theorem ZIv.le_zDivHi_div {S : ℕ} (hS : 0 < S) {b d : ℤ} {x y : ℝ} (hd : 0 < d)
+    (hy : 0 < y) (h : (x * S) * d ≤ (b : ℝ) * (y * S)) :
+    x / y ≤ ((zDivHi (b * S) d : ℤ) : ℝ) / S := by
+  have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
+  rw [le_div_iff₀ hSR]
+  refine le_trans ?_ (le_zDivHi hd)
+  rw [le_div_iff₀ (by exact_mod_cast hd), div_mul_eq_mul_div, div_mul_eq_mul_div,
+    div_le_iff₀ hy]
+  push_cast
+  linarith
+
 theorem ZIv.mem_divPos {S : ℕ} (hS : 0 < S) {I J : ZIv} {x y : ℝ}
     (hJpos : 0 < J.lo) (hx : I.Mem S x) (hy : J.Mem S y) :
     (I.divPos S J).Mem S (x / y) := by
@@ -114,120 +138,66 @@ theorem ZIv.mem_divPos {S : ℕ} (hS : 0 < S) {I J : ZIv} {x y : ℝ}
   have hJloR : (0 : ℝ) < (J.lo : ℝ) := by exact_mod_cast hJpos
   have hy_lo : (J.lo : ℝ) ≤ y * (S : ℝ) := (div_le_iff₀ hSR).mp hy.1
   have hy_hi : y * (S : ℝ) ≤ (J.hi : ℝ) := (le_div_iff₀ hSR).mp hy.2
-  have hJhi_pos : 0 < J.hi := by
-    have : (J.lo : ℝ) ≤ (J.hi : ℝ) := le_trans hy_lo hy_hi
-    have hZ : J.lo ≤ J.hi := by exact_mod_cast this
-    lia
-  have hJhiR : (0 : ℝ) < (J.hi : ℝ) := by exact_mod_cast hJhi_pos
+  have hJhiR : (0 : ℝ) < (J.hi : ℝ) := hJloR.trans_le (hy_lo.trans hy_hi)
+  have hJhi_pos : 0 < J.hi := by exact_mod_cast hJhiR
   have hy_pos : 0 < y := by nlinarith only [hy_lo, hJloR, hSR]
   have hx_lo : (I.lo : ℝ) ≤ x * (S : ℝ) := (div_le_iff₀ hSR).mp hx.1
   have hx_hi : x * (S : ℝ) ≤ (I.hi : ℝ) := (le_div_iff₀ hSR).mp hx.2
   unfold ZIv.Mem ZIv.divPos
   dsimp only
   constructor
-  · rw [div_le_iff₀ hSR]
-    split_ifs with h0
+  · split_ifs with h0
     · have h0R : (0 : ℝ) ≤ (I.lo : ℝ) := by exact_mod_cast h0
-      refine le_trans (zDivLo_le hJhi_pos) ?_
-      rw [div_le_iff₀ hJhiR]; push_cast
-      have hx0 : 0 ≤ x * (S : ℝ) := le_trans h0R hx_lo
-      have h1 : (I.lo : ℝ) * (y * (S : ℝ)) ≤ (x * (S : ℝ)) * (J.hi : ℝ) :=
-        mul_le_mul hx_lo hy_hi (mul_nonneg hy_pos.le hSR.le) hx0
-      have hrew : x / y * (S : ℝ) * (J.hi : ℝ) = ((x * (S : ℝ)) * (J.hi : ℝ)) / y := by
-        field_simp [hy_pos.ne']
-      rw [hrew, le_div_iff₀ hy_pos]; linarith
-    · have h0R : (I.lo : ℝ) < 0 := by exact_mod_cast (lt_of_not_ge h0)
-      refine le_trans (zDivLo_le hJpos) ?_
-      rw [div_le_iff₀ hJloR]; push_cast
-      have h1 : (I.lo : ℝ) * (y * (S : ℝ)) ≤ (x * (S : ℝ)) * (J.lo : ℝ) := by
-        have ha : (I.lo : ℝ) * (y * (S : ℝ)) ≤ (I.lo : ℝ) * (J.lo : ℝ) :=
-          mul_le_mul_of_nonpos_left hy_lo h0R.le
-        have hb : (I.lo : ℝ) * (J.lo : ℝ) ≤ (x * (S : ℝ)) * (J.lo : ℝ) :=
-          mul_le_mul_of_nonneg_right hx_lo hJloR.le
-        linarith
-      have hrew : x / y * (S : ℝ) * (J.lo : ℝ) = ((x * (S : ℝ)) * (J.lo : ℝ)) / y := by
-        field_simp [hy_pos.ne']
-      rw [hrew, le_div_iff₀ hy_pos]; linarith
-  · rw [le_div_iff₀ hSR]
-    split_ifs with h0
+      exact ZIv.zDivLo_div_le hS hJhi_pos hy_pos (by nlinarith)
+    · have h0R : (I.lo : ℝ) < 0 := by exact_mod_cast not_le.1 h0
+      exact ZIv.zDivLo_div_le hS hJpos hy_pos (by nlinarith)
+  · split_ifs with h0
     · have h0R : (0 : ℝ) ≤ (I.hi : ℝ) := by exact_mod_cast h0
-      refine le_trans ?_ (le_zDivHi hJpos)
-      rw [le_div_iff₀ hJloR]; push_cast
-      have h1 : (x * (S : ℝ)) * (J.lo : ℝ) ≤ (I.hi : ℝ) * (y * (S : ℝ)) := by
-        have ha : (x * (S : ℝ)) * (J.lo : ℝ) ≤ (I.hi : ℝ) * (J.lo : ℝ) :=
-          mul_le_mul_of_nonneg_right hx_hi hJloR.le
-        have hb : (I.hi : ℝ) * (J.lo : ℝ) ≤ (I.hi : ℝ) * (y * (S : ℝ)) :=
-          mul_le_mul_of_nonneg_left hy_lo h0R
-        linarith
-      have hrew : x / y * (S : ℝ) * (J.lo : ℝ) = ((x * (S : ℝ)) * (J.lo : ℝ)) / y := by
-        field_simp [hy_pos.ne']
-      rw [hrew, div_le_iff₀ hy_pos]; linarith
-    · have h0R : (I.hi : ℝ) < 0 := by exact_mod_cast (lt_of_not_ge h0)
-      refine le_trans ?_ (le_zDivHi hJhi_pos)
-      rw [le_div_iff₀ hJhiR]; push_cast
-      have h1 : (x * (S : ℝ)) * (J.hi : ℝ) ≤ (I.hi : ℝ) * (y * (S : ℝ)) := by
-        have ha : (x * (S : ℝ)) * (J.hi : ℝ) ≤ (I.hi : ℝ) * (J.hi : ℝ) :=
-          mul_le_mul_of_nonneg_right hx_hi hJhiR.le
-        have hb : (I.hi : ℝ) * (J.hi : ℝ) ≤ (I.hi : ℝ) * (y * (S : ℝ)) :=
-          mul_le_mul_of_nonpos_left hy_hi h0R.le
-        linarith
-      have hrew : x / y * (S : ℝ) * (J.hi : ℝ) = ((x * (S : ℝ)) * (J.hi : ℝ)) / y := by
-        field_simp [hy_pos.ne']
-      rw [hrew, div_le_iff₀ hy_pos]; linarith
+      exact ZIv.le_zDivHi_div hS hJpos hy_pos (by nlinarith)
+    · have h0R : (I.hi : ℝ) < 0 := by exact_mod_cast not_le.1 h0
+      exact ZIv.le_zDivHi_div hS hJhi_pos hy_pos (by nlinarith)
 
 theorem ZIv.mem_sqrtPos {S : ℕ} (hS : 0 < S) {I : ZIv} {x : ℝ}
     (hx0 : 0 ≤ x) (hx : I.Mem S x) :
     (I.sqrtPos S).Mem S (Real.sqrt x) := by
   have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
-  have hS2 : (0 : ℝ) < (S : ℝ) ^ 2 := sq_pos_of_pos hSR
-  unfold ZIv.Mem ZIv.sqrtPos
+  obtain ⟨hlo, hhi⟩ := hx
+  rw [div_le_iff₀ hSR] at hlo
+  rw [le_div_iff₀ hSR] at hhi
+  unfold ZIv.Mem ZIv.sqrtPos zSqrtLo zSqrtHi
+  dsimp only
+  have hnat (z : ℤ) (hz : ¬ z ≤ 0) : (((z * (S : ℤ)).toNat : ℕ) : ℝ) = z * S := by
+    exact_mod_cast Int.toNat_of_nonneg (mul_pos (lt_of_not_ge hz) (Int.natCast_pos.mpr hS)).le
   constructor
-  · unfold zSqrtLo
-    split_ifs with h0
-    · simp only [Int.cast_zero, zero_div]; exact Real.sqrt_nonneg x
-    · have hpos : 0 < I.lo * (S : ℤ) := mul_pos (lt_of_not_ge h0) (Int.natCast_pos.mpr hS)
-      set n := (I.lo * (S : ℤ)).toNat
-      set r := isqrtBits n 28 0
-      have hr2 : r * r ≤ n := isqrtBits_sq_le n 28 0 (Nat.zero_le n)
-      have hnZ : (n : ℤ) = I.lo * (S : ℤ) := Int.toNat_of_nonneg hpos.le
-      have hrR : ((r : ℝ)) ^ 2 ≤ (I.lo : ℝ) * (S : ℝ) := by
-        have h1 : ((r * r : ℕ) : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr hr2
-        have h2 : (n : ℝ) = (I.lo : ℝ) * (S : ℝ) := by exact_mod_cast hnZ
-        push_cast at h1; linarith
-      have hsq : ((r : ℝ) / (S : ℝ)) ^ 2 ≤ (Real.sqrt x) ^ 2 := by
-        rw [div_pow, Real.sq_sqrt hx0, div_le_iff₀ hS2]
-        have hxlo : (I.lo : ℝ) ≤ x * (S : ℝ) := (div_le_iff₀ hSR).mp hx.1
-        nlinarith only [hrR, hxlo, hSR]
-      have hnn : 0 ≤ ((r : ℤ) : ℝ) / (S : ℝ) := div_nonneg (by positivity) hSR.le
-      simp only [Int.cast_natCast] at hnn ⊢
-      nlinarith only [hsq, hnn, Real.sqrt_nonneg x]
-  · unfold zSqrtHi
-    split_ifs with h0
-    · have hxle : x ≤ 0 := le_trans hx.2 (div_nonpos_of_nonpos_of_nonneg (by exact_mod_cast h0)
-      hSR.le)
-      have hx_eq : x = 0 := le_antisymm hxle hx0
-      rw [hx_eq, Real.sqrt_zero]; simp
-    · have hpos : 0 < I.hi * (S : ℤ) := mul_pos (lt_of_not_ge h0) (Int.natCast_pos.mpr hS)
-      set n := (I.hi * (S : ℤ)).toNat
-      have hnZ : (n : ℤ) = I.hi * (S : ℤ) := Int.toNat_of_nonneg hpos.le
-      have hn1 : 1 ≤ n := by lia
-      set r := isqrtBits n 28 0 + 1
-      have hhi_sq : (n : ℝ) ≤ ((if n ≤ r * r then (r : ℤ) else (n : ℤ) : ℤ) : ℝ) ^ 2 := by
-        split_ifs with hc
-        · have h1 : (n : ℝ) ≤ ((r * r : ℕ) : ℝ) := Nat.cast_le.mpr hc
-          push_cast at h1 ⊢; linarith
-        · have h1 : n ≤ n * n := Nat.le_mul_self n
-          have h2 : (n : ℝ) ≤ ((n * n : ℕ) : ℝ) := Nat.cast_le.mpr h1
-          push_cast at h2 ⊢; linarith
-      have hhi_nn : 0 ≤ ((if n ≤ r * r then (r : ℤ) else (n : ℤ) : ℤ) : ℝ) / (S : ℝ) := by
-        split_ifs <;> positivity
-      have hnR : (n : ℝ) = (I.hi : ℝ) * (S : ℝ) := by exact_mod_cast hnZ
-      have hsq : (Real.sqrt x) ^ 2 ≤ (((if n ≤ r * r then (r : ℤ) else (n : ℤ) : ℤ) : ℝ) / (S : ℝ))
-        ^ 2 := by
-        rw [div_pow, Real.sq_sqrt hx0, le_div_iff₀ hS2]
-        have hxhi : x * (S : ℝ) ≤ (I.hi : ℝ) := (le_div_iff₀ hSR).mp hx.2
-        nlinarith only [hhi_sq, hnR, hxhi, hSR]
-      nlinarith only [hsq, hhi_nn, Real.sqrt_nonneg x]
+  · split_ifs with h0
+    · simp [Real.sqrt_nonneg x]
+    · have h1 := isqrtBits_sq_le (I.lo * (S : ℤ)).toNat 28 0 (Nat.zero_le _)
+      have h3 : ((isqrtBits (I.lo * (S : ℤ)).toNat 28 0 : ℕ) : ℝ) ^ 2 ≤ (I.lo : ℝ) * S := by
+        rw [← hnat _ h0, pow_two]
+        exact_mod_cast h1
+      rw [Int.cast_natCast]
+      refine (Real.le_sqrt (by positivity) hx0).2 ?_
+      rw [div_pow, div_le_iff₀ (by positivity)]
+      nlinarith only [h3, hlo, hSR]
+  · split_ifs with h0 hc
+    · have : (I.hi : ℝ) ≤ 0 := by exact_mod_cast h0
+      simp [Real.sqrt_eq_zero_of_nonpos (by nlinarith only [hhi, this, hSR] : x ≤ 0)]
+    · have hc' : (((I.hi * (S : ℤ)).toNat : ℕ) : ℝ) ≤ (isqrtBits (I.hi * (S : ℤ)).toNat 28 0 + 1) *
+          (isqrtBits (I.hi * (S : ℤ)).toNat 28 0 + 1) := by
+        exact_mod_cast hc
+      rw [Int.cast_natCast]
+      refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
+      rw [div_pow, le_div_iff₀ (by positivity)]
+      push_cast
+      rw [hnat _ h0] at hc'
+      nlinarith only [hc', hhi, hSR]
+    · rw [Int.cast_natCast]
+      refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
+      rw [div_pow, le_div_iff₀ (by positivity)]
+      have h1 : (((I.hi * (S : ℤ)).toNat : ℕ) : ℝ) ≤ (((I.hi * (S : ℤ)).toNat : ℕ) : ℝ) ^ 2 := by
+        exact_mod_cast Nat.le_self_pow two_ne_zero _
+      rw [hnat _ h0] at h1 ⊢
+      nlinarith only [h1, hhi, hSR]
 
 theorem ZIv.mem_scaleN {S : ℕ} (hS : 0 < S) {n : ℤ} (hn : 0 ≤ n) {I : ZIv} {x : ℝ} (hx : I.Mem S x)
   :
