@@ -293,25 +293,15 @@ lemma StrictInterl.comp_one_sub_X_of_natDegree_eq {f g : ℝ[X]}
       hdeg, ← Polynomial.splits_iff_card_roots.mp hg.2, ← hrs_eq, Multiset.coe_card]
   obtain ⟨_, halt⟩ := hshape.resolve_left (by simp_all)
   have halt' := listAlternates_reverse_map_one_sub hlen halt
-  have hinter :
-      List.Interleaves (· ≤ ·) (ss.reverse.map (1 - ·))
-        (rs.reverse.map (1 - ·)) :=
-    interleaves_of_listAlternates_of_length (by simp [hlen]) halt'
+  have hinter := interleaves_of_listAlternates_of_length (by simp [hlen]) halt'
   have hcomp : ∀ {p : ℝ[X]}, p ≠ 0 → p.Splits →
-      p.comp (1 - X) ≠ 0 ∧ (p.comp (1 - X)).Splits := by
-    intro p hp_ne hp_splits
-    refine ⟨?_, hp_splits.comp_of_natDegree_le_one
+      p.comp (1 - X) ≠ 0 ∧ (p.comp (1 - X)).Splits := fun hp hs =>
+    ⟨by simp [Polynomial.comp_eq_zero_iff, hp], hs.comp_of_natDegree_le_one
       ((natDegree_sub_le (1 : ℝ[X]) X).trans (by simp))⟩
-    rw [Ne, Polynomial.comp_eq_zero_iff]
-    simp [hp_ne]
-  refine ⟨hcomp hg.1 hg.2, hcomp hf.1 hf.2,
-    rs.reverse.map (1 - ·), ss.reverse.map (1 - ·),
-    hinter.pairwise_right, hinter.pairwise_left, ?_, ?_, Or.inr ⟨?_, halt'⟩⟩
-  · rw [roots_comp_one_sub_X, ← hrs_eq]
-    simp
-  · rw [roots_comp_one_sub_X, ← hss_eq]
-    simp
-  · simp [hlen]
+  refine ⟨hcomp hg.1 hg.2, hcomp hf.1 hf.2, rs.reverse.map (1 - ·), ss.reverse.map (1 - ·),
+    hinter.pairwise_right, hinter.pairwise_left, ?_, ?_, Or.inr ⟨by simp [hlen], halt'⟩⟩
+  · simp [roots_comp_one_sub_X, ← hrs_eq]
+  · simp [roots_comp_one_sub_X, ← hss_eq]
 
 /-- Translation by `r` preserves `StrictInterl`: roots are shifted left by `r`,
 so the relative order is unchanged. -/

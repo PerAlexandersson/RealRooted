@@ -345,31 +345,14 @@ lemma StrictInterlSameDegree.bezoutMatrix_posDef
     (hp_deg : p.natDegree = n) (hq_deg : q.natDegree = n)
     (h : StrictInterlSameDegree p q) :
     (bezoutMatrix n q p).PosDef := by
-  obtain ⟨_, hq_nodup⟩ := h.roots_nodup
-  have hq_splits := h.2.1.2
-  obtain ⟨s, hs_mono, hs_roots⟩ :
-      ∃ s : Fin n → ℝ, StrictMono s ∧ ∀ k, q.IsRoot (s k) :=
-    Polynomial.exists_strictMono_roots hq_splits hq_deg hq_nodup
-  have h_v_eq : vandermonde s * bezoutMatrix n q p * (vandermonde s)ᵀ =
-      diagonal fun k ↦ q.derivative.eval (s k) * p.eval (s k) := by
-    have h_vandermonde : ∀ k : Fin n,
-        p.derivative.eval (s k) * q.eval (s k) -
-          p.eval (s k) * q.derivative.eval (s k) =
-        q.derivative.eval (s k) * p.eval (s k) * (-1) := by
-      intro k
-      have hq_zero : q.eval (s k) = 0 := hs_roots k
-      grind
-    have h_neg : bezoutMatrix n q p = -bezoutMatrix n p q := by
-      ext i j
-      simp [bezoutMatrix, Polynomial.bezoutMatrix, Polynomial.bezoutEntry,
-        Polynomial.bezoutSeqEntry]
-    convert congr_arg (fun x ↦ -x)
-      (bezoutMatrix.vandermonde_eq_diagonal p q n s hp_deg.le hq_deg.le
-        (by simp_all) hs_mono.injective) using 1 <;> simp_all
-  refine Matrix.PosDef.of_congruent_to_diagonal ?_ ?_ h_v_eq
-  · intro k
-    convert Polynomial.wronskian_at_root_pos_of_interlacing hp_pos hq_pos
-      hp_deg hq_deg h s hs_roots hs_mono k using 1
+  obtain ⟨hp_nodup, _⟩ := h.roots_nodup
+  obtain ⟨s, hs_mono, hs_roots⟩ := Polynomial.exists_strictMono_roots h.1.2 hp_deg hp_nodup
+  refine Matrix.PosDef.of_congruent_to_diagonal (fun k ↦ ?_) ?_
+    (bezoutMatrix.vandermonde_eq_diagonal q p n s hq_deg.le hp_deg.le hs_roots
+      hs_mono.injective)
+  · have := h.derivative_mul_eval_neg hp_pos hq_pos hp_deg hq_deg (hs_roots k)
+    simp only [(hs_roots k).eq_zero] at this ⊢
+    linarith
   · simp_all [Matrix.det_vandermonde, Finset.prod_eq_zero_iff, sub_eq_zero,
       hs_mono.injective.eq_iff]
 

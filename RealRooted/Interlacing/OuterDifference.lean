@@ -181,32 +181,14 @@ theorem StrictInterl.eval_mul_eval_nonpos_of_sandwich
     (hh_pos : HasPosLeadingCoeff h)
     {r : ℝ} (hr : g.IsRoot r) :
     f.eval r * h.eval r ≤ 0 := by
-  by_cases hsimple : g.rootMultiplicity r = 1
-  · have hder_ne : g.derivative.eval r ≠ 0 :=
-      eval_derivative_ne_zero_of_rootMultiplicity_eq_one hr hsimple
-    have hleft : 0 ≤ f.eval r * g.derivative.eval r :=
-      hfg.eval_mul_eval_derivative_nonneg hf_pos hg_pos hr
-    have hright : h.eval r * g.derivative.eval r ≤ 0 :=
-      hgh.eval_mul_derivative_nonpos_of_left_root hg_pos hh_pos hr
-    rcases lt_or_gt_of_ne hder_ne with hneg | hpos
-    · have hf_nonpos : f.eval r ≤ 0 := by nlinarith
-      have hh_nonneg : 0 ≤ h.eval r := by nlinarith
-      exact mul_nonpos_of_nonpos_of_nonneg hf_nonpos hh_nonneg
-    · have hf_nonneg : 0 ≤ f.eval r := by nlinarith
-      have hh_nonpos : h.eval r ≤ 0 := by nlinarith
-      exact mul_nonpos_of_nonneg_of_nonpos hf_nonneg hh_nonpos
-  · have hmult : 2 ≤ g.rootMultiplicity r := by
-      have hpos := (rootMultiplicity_pos hfg.2.1.1).mpr hr
-      lia
-    have hf_mult : 1 ≤ f.rootMultiplicity r := by
-      have := (hfg.rootMultiplicity_bounds r).2
-      lia
-    have hh_mult : 1 ≤ h.rootMultiplicity r := by
-      have := (hgh.rootMultiplicity_bounds r).1
-      lia
+  by_cases hder : g.derivative.eval r = 0
+  · have hmult := (one_lt_rootMultiplicity_iff_isRoot hfg.2.1.1).2 ⟨hr, hder⟩
+    have hf_mult := (hfg.rootMultiplicity_bounds r).2
     have hfr : f.IsRoot r := (rootMultiplicity_pos hfg.1.1).mp (by lia)
-    have hhr : h.IsRoot r := (rootMultiplicity_pos hgh.2.1.1).mp (by lia)
-    simp [Polynomial.IsRoot.def.mp hfr, Polynomial.IsRoot.def.mp hhr]
+    simp [hfr.eq_zero]
+  · nlinarith [mul_nonneg (hfg.eval_mul_eval_derivative_nonneg hf_pos hg_pos hr)
+      (neg_nonneg.2 (hgh.eval_mul_derivative_nonpos_of_left_root hg_pos hh_pos hr)),
+      sq_pos_of_ne_zero hder]
 
 /-- Values of the two outer members of a positive-leading ordered triple have
 strictly opposite signs at every root of the middle member when both adjacent
@@ -224,24 +206,8 @@ theorem StrictInterl.eval_mul_eval_neg_of_sandwich_of_isCoprime
   have hright : h.eval r * g.derivative.eval r < 0 :=
     hgh.eval_mul_derivative_neg_of_left_root_of_isCoprime
       hg_pos hh_pos hgh_cop hr
-  have hprod :
-      (f.eval r * g.derivative.eval r) *
-          (h.eval r * g.derivative.eval r) < 0 :=
-    mul_neg_of_pos_of_neg hleft hright
-  have hsquare : 0 < (g.derivative.eval r) ^ 2 := by
-    have hder : g.derivative.eval r ≠ 0 :=
-      (mul_ne_zero_iff.mp hleft.ne').2
-    exact sq_pos_of_ne_zero hder
-  have houter_square :
-      (f.eval r * h.eval r) * (g.derivative.eval r) ^ 2 < 0 := by
-    calc
-      (f.eval r * h.eval r) * (g.derivative.eval r) ^ 2 =
-          (f.eval r * g.derivative.eval r) *
-            (h.eval r * g.derivative.eval r) := by ring
-      _ < 0 := hprod
-  rcases (mul_neg_iff.mp houter_square) with hsquare_neg | houter
-  · exact (not_lt_of_ge hsquare.le hsquare_neg.2).elim
-  · exact houter.1
+  have hder : g.derivative.eval r ≠ 0 := (mul_ne_zero_iff.mp hleft.ne').2
+  nlinarith [mul_pos hleft (neg_pos.2 hright), sq_pos_of_ne_zero hder]
 
 /-- Values of the two outer members of a positive-leading ordered triple have
 strictly opposite signs at every root of the middle member when the adjacent

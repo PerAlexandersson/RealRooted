@@ -547,28 +547,21 @@ theorem SmallParameterPreserving.sq_le {c : ℝ} {J : Set ℝ}
     (h : SmallParameterPreserving c J) (hJ : J.Nonempty) : (2 * c - 1) ^ 2 ≤ 3 / 2 := by
   obtain ⟨r, hr⟩ := hJ
   obtain ⟨δ, hδ, ht⟩ := h
-  let ε : ℕ → ℝ := fun m => min δ 1 / (m + 2)
-  have hepos (m : ℕ) : 0 < ε m := by dsimp [ε]; positivity
-  have hsmall (m : ℕ) : ε m < δ := by
-    exact (div_lt_self (lt_min hδ zero_lt_one)
-      (by have := Nat.cast_nonneg (α := ℝ) m; linarith)).trans_le (min_le_left _ _)
-  have helim : Tendsto ε atTop (𝓝 0) := by
-    have ht := (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 2)
-    simpa only [ε, Nat.cast_add, Nat.cast_ofNat, mul_zero, mul_one_div, Function.comp_def] using
-      ht.const_mul (min δ 1)
+  let ε : ℕ → ℝ := fun m => δ / ((m + 2 : ℕ) : ℝ)
   have hs (m : ℕ) : (scaledPair (ε m) c r r).Splits := by
-    rw [scaledPair_eq (hepos m).ne']
-    have hp := ht (ε m) (hepos m) (hsmall m) ((X - C r) ^ 2)
-      ((IsRealRootedIn.X_sub_C hr).pow 2)
+    have hpos : 0 < ε m := div_pos hδ (by positivity)
+    rw [scaledPair_eq hpos.ne']
+    have hp := ht (ε m) hpos (div_lt_self hδ (by exact_mod_cast (by lia : 1 < m + 2)))
+      ((X - C r) ^ 2) ((IsRealRootedIn.X_sub_C hr).pow 2)
     rw [pow_two, derivProductPowMap_X_sub_C_mul (betaCoeff_zero _),
       derivProductPowMap_X_sub_C (betaCoeff_zero _)] at hp
     exact hp.C_mul _
-  apply (row_one_splits_iff (2 * c - 1)).mp
-  apply splits_of_coeff_tendsto (row_ne_zero (2 * c - 1) 1)
+  refine (row_one_splits_iff (2 * c - 1)).mp (splits_of_coeff_tendsto (row_ne_zero (2 * c - 1) 1)
     (fun m => scaledPair_natDegree_le (ε m) c r r) hs (fun k => ?_)
-    (by rw [(row_natDegree_leadingCoeff _ _).1])
+    (by rw [(row_natDegree_leadingCoeff _ _).1]))
   simpa only [scaledPair_zero, Function.comp_def] using
-    (continuousAt_coeff_scaledPair c r r k).tendsto.comp helim
+    (continuousAt_coeff_scaledPair c r r k).tendsto.comp
+      ((tendsto_const_div_atTop_nhds_zero_nat δ).comp (tendsto_add_atTop_nat 2))
 
 /-- The necessary kernel range in the exact endpoint notation of the classification table. -/
 theorem SmallParameterPreserving.mem_parameter_interval {c : ℝ} {J : Set ℝ}
@@ -614,31 +607,24 @@ theorem SmallParameterPreserving.double_root_inequality {c x : ℝ} {J : Set ℝ
     (hd : (scaledPair 0 c r r).derivative.eval x = 0) :
     0 ≤ -(((kernel c).eval x - r) ^ 2 - 2 * (x * (x + 1)) ^ 2) *
       (scaledPair 0 c r r).derivative.derivative.eval x := by
-  let F : ℝ → ℝ := fun β =>
-    β * (squareCorrection β c r).derivative.eval x ^ 2 -
-      (squareCorrection β c r).eval x *
-        ((scaledPair 0 c r r).derivative.derivative.eval x +
-          β * (squareCorrection β c r).derivative.derivative.eval x)
+  let F : ℝ → ℝ := fun β => β * (squareCorrection β c r).derivative.eval x ^ 2 -
+    (squareCorrection β c r).eval x * ((scaledPair 0 c r r).derivative.derivative.eval x +
+      β * (squareCorrection β c r).derivative.derivative.eval x)
   have hcont : ContinuousAt F 0 := by
-    dsimp [F, squareCorrection]
-    simp only [derivative_sub, derivative_mul, derivative_C, zero_mul, zero_add,
-      eval_sub, eval_mul, eval_C, eval_pow]
+    simp only [F, squareCorrection, derivative_sub, derivative_mul, derivative_C, zero_mul,
+      zero_add, eval_sub, eval_mul, eval_C, eval_pow]
     fun_prop (disch := norm_num)
   have hnn : ∀ᶠ β in 𝓝[>] (0 : ℝ), 0 ≤ F β := by
-    filter_upwards [h.eventually_scaledPair_splits hr hr, self_mem_nhdsWithin]
-      with β hs hβ
-    have hb : 0 < β := hβ
+    filter_upwards [h.eventually_scaledPair_splits hr hr, eventually_mem_nhdsWithin] with β hs hβ
     have hlag := laguerre_form_nonneg hs x
-    rw [scaledPair_eq_add_correction (by linarith : β + 1 ≠ 0)] at hlag
-    simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add,
-      eval_add, eval_mul, eval_C, hx, hd, zero_add] at hlag
-    change 0 ≤ F β
-    dsimp [F]
-    nlinarith [hlag]
-  have hlim : 0 ≤ F 0 := ge_of_tendsto
-    (hcont.tendsto.mono_left nhdsWithin_le_nhds) hnn
-  simpa only [F, squareCorrection, mul_zero, zero_mul, zero_sub, zero_add, eval_sub,
-    eval_pow, eval_mul, eval_C, eval_X, eval_add, eval_one, div_one, add_zero, neg_mul] using hlim
+    simp only [scaledPair_eq_add_correction (add_pos hβ one_pos).ne', derivative_add,
+      derivative_mul, derivative_C, zero_mul, zero_add, eval_add, eval_mul, eval_C, hx, hd]
+      at hlag
+    simp only [F]
+    nlinarith [hlag, hβ.out]
+  rw [neg_mul, neg_nonneg]
+  simpa [F, squareCorrection] using
+    ge_of_tendsto (hcont.tendsto.mono_left nhdsWithin_le_nhds) hnn
 
 /-- At the two degenerate kernels, every preserved source level must be zero. -/
 theorem SmallParameterPreserving.subset_zero {c : ℝ} {J : Set ℝ}
@@ -684,29 +670,20 @@ theorem SmallParameterPreserving.subset_boundary_ray {c : ℝ} {J : Set ℝ}
     nlinarith [hc]
   have hzero : (scaledPair 0 c r r).eval z = 0 := by
     rw [scaledPair_zero_factor hc]
-    simp only [eval_mul, eval_ofNat, eval_X, eval_add, eval_one, eval_pow, eval_sub, eval_C,
-      z, sub_self, zero_pow (by norm_num : 2 ≠ 0), mul_zero]
+    simp [z]
   have hder : (scaledPair 0 c r r).derivative.eval z = 0 := by
     rw [scaledPair_zero_factor hc]
     norm_num [derivative_mul, derivative_pow, z]
   have hder2 : (scaledPair 0 c r r).derivative.derivative.eval z = -1 := by
     rw [scaledPair_zero_factor hc]
-    have heq : (6 * (X * (X + 1)) * (X - C z) ^ 2 : ℝ[X]).derivative.derivative.eval z =
-        12 * z * (z + 1) := by
-      norm_num [derivative_mul, derivative_pow]
-      ring
-    change (6 * (X * (X + 1)) * (X - C z) ^ 2 : ℝ[X]).derivative.derivative.eval z = -1
-    rw [heq, show 12 * z * (z + 1) = 12 * (z * (z + 1)) by ring, hw]
-    norm_num
+    norm_num [derivative_mul, derivative_pow, z]
+    nlinarith [hc]
   have hb := h.double_root_inequality hr hzero hder
   rw [hg, hw, hder2] at hb
   have hr0 : 0 ≤ r := h.subset_nonneg hr
-  have hpos : 0 ≤ 24 * r - 1 := by nlinarith
-  have hsq : (2 * Real.sqrt 2) ^ 2 ≤ (24 * r - 1) ^ 2 := by
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-  have hle := (sq_le_sq₀ (by positivity : 0 ≤ 2 * Real.sqrt 2) hpos).mp hsq
   change (1 + 2 * Real.sqrt 2) / 24 ≤ r
-  linarith
+  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg 2,
+    Real.one_lt_sqrt_two]
 
 /-- For either endpoint-degenerate kernel, the singleton zero source is preserved for every
 positive parameter, in every source degree. -/

@@ -112,24 +112,14 @@ theorem Splits.norm_aeval_add_le_exp {p : ℝ[X]} (hp : p.Splits) {x : ℝ}
   | mem p hp =>
     rcases hp with ⟨a, rfl⟩ | ⟨a, rfl⟩
     · simp
-    · simp only [derivative_X, derivative_C, add_zero, derivative_one,
-        eval_add, eval_X, eval_C, eval_one, eval_zero, zero_div, sub_zero, map_add,
-        aeval_X, aeval_C] at hx ⊢
-      have h := Complex.norm_ofReal_add_le_exp hx z
-      convert h using 1
-      · simp only [Complex.ofReal_add, Algebra.algebraMap_eq_smul_one,
-          Complex.real_smul, mul_one]
-        congr 1
-        ring
-      · congr 2
-        field_simp
+    · have hx' : x + a ≠ 0 := by simpa using hx
+      simpa [add_right_comm, div_eq_inv_mul, mul_comm, mul_assoc, mul_left_comm] using
+        Complex.norm_ofReal_add_le_exp hx' z
   | one => simp
   | mul p q _ _ ihp ihq =>
-    have hp : p.eval x ≠ 0 := (mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)).1
-    have hq : q.eval x ≠ 0 := (mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)).2
+    obtain ⟨hp, hq⟩ := mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)
     rw [map_mul, norm_mul]
-    have h := mul_le_mul (ihp hp) (ihq hq) (norm_nonneg _) (by positivity)
-    refine h.trans_eq ?_
+    refine (mul_le_mul (ihp hp) (ihq hq) (norm_nonneg _) (by positivity)).trans_eq ?_
     rw [eval_derivative_mul_sq_sub_div_eval hp hq,
       eval_derivative_mul_div_eval hp hq, eval_mul, abs_mul]
     simp only [add_mul, add_div, Real.exp_add]

@@ -72,27 +72,19 @@ theorem StrictInterl.weightedSum_left_of_common_left_signed
     (hex : ∃ ap ∈ l, 0 < ap.1) :
     StrictInterl h (weightedSum l) := by
   classical
-  have hterm (ap : ℝ × ℝ[X]) (hap : ap ∈ l) (hne : C ap.1 * ap.2 ≠ 0) :
-      StrictInterl h (C ap.1 * ap.2) ∧ HasPosLeadingCoeff (C ap.1 * ap.2) := by
+  have hterm (p : ℝ[X]) (hp : p ∈ (l.map fun ap => C ap.1 * ap.2).filter (· ≠ 0)) :
+      StrictInterl h p ∧ HasPosLeadingCoeff p := by
+    simp only [List.mem_filter, List.mem_map, decide_eq_true_eq] at hp
+    obtain ⟨⟨ap, hap, rfl⟩, hne⟩ := hp
     have ha : ap.1 ≠ 0 := fun ha => hne (by simp [ha])
     exact ⟨(hstrictInterl ap hap).C_mul_right ha,
-      hasPosLeadingCoeff_C_mul (lt_of_le_of_ne (hnonneg ap hap) ha.symm)
-        (hpoly_pos ap hap)⟩
+      hasPosLeadingCoeff_C_mul (lt_of_le_of_ne (hnonneg ap hap) ha.symm) (hpoly_pos ap hap)⟩
   rw [weightedSum_eq_sum_map, ← sum_filter_ne_zero]
-  apply StrictInterl.sum_left_of_common_left_signed
-  · intro p hp
-    obtain ⟨hp, hne⟩ := List.mem_filter.mp hp
-    obtain ⟨ap, hap, rfl⟩ := List.mem_map.mp hp
-    exact (hterm ap hap (of_decide_eq_true hne)).1
-  · intro p hp
-    obtain ⟨hp, hne⟩ := List.mem_filter.mp hp
-    obtain ⟨ap, hap, rfl⟩ := List.mem_map.mp hp
-    exact (hterm ap hap (of_decide_eq_true hne)).2
-  · obtain ⟨ap, hap, ha⟩ := hex
-    have hne : C ap.1 * ap.2 ≠ 0 :=
-      mul_ne_zero (C_ne_zero.mpr ha.ne') (hstrictInterl ap hap).2.1.1
-    exact List.ne_nil_of_mem (List.mem_filter.mpr
-      ⟨List.mem_map.mpr ⟨ap, hap, rfl⟩, by simpa using hne⟩)
+  refine StrictInterl.sum_left_of_common_left_signed _ h (fun p hp => (hterm p hp).1)
+    (fun p hp => (hterm p hp).2) ?_
+  obtain ⟨ap, hap, ha⟩ := hex
+  exact List.ne_nil_of_mem (List.mem_filter.mpr ⟨List.mem_map_of_mem hap, by
+    simpa using mul_ne_zero (C_ne_zero.mpr ha.ne') (hstrictInterl ap hap).2.1.1⟩)
 
 /-- Borcea--Brändén left-cone lemma, weighted form:
 if every polynomial in the family is interlaced on the left by the same `h`,

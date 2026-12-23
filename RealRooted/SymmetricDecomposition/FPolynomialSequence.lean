@@ -170,7 +170,7 @@ private lemma fPolynomial_roots_ge_neg_one
     exact le_of_lt (neg_one_lt_transformedRoot
       (roots_nonpos_of_hasNonnegCoeffs hpnn r hr))
 
-private lemma StrictInterl.fPolynomial_sequence_of_box
+private theorem StrictInterl.fPolynomial_sequence_of_box
     (q : ℕ → ℝ[X])
     (hq_nonneg : ∀ j, HasNonnegCoeffs (q j))
     (hq_ne : ∀ j, q j ≠ 0)
@@ -182,21 +182,15 @@ private lemma StrictInterl.fPolynomial_sequence_of_box
     (hmax : m = max (q n).natDegree (q (n + 1)).natDegree)
     (hmk : m ≤ k) :
     StrictInterl (fPolynomial k (q n)) (fPolynomial (k + 1) (q (n + 1))) := by
-  have hmin := strictInterl_fPolynomial_of_strictInterl_of_hasNonnegCoeffs_of_minimal
-    hmax (hq_interl n) (hq_nonneg n) (hq_nonneg (n + 1))
-  have hu := isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs hqn_deg
-    (hq_ne n) (hq_splits n) (hq_nonneg n)
-  have hv := isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs hqnext_deg
-    (hq_ne (n + 1)) (hq_splits (n + 1)) (hq_nonneg (n + 1))
-  have hu_deg := fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hqn_deg
-    (hq_nonneg n) (hq_ne n)
-  have hv_deg := fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hqnext_deg
-    (hq_nonneg (n + 1)) (hq_ne (n + 1))
-  have huv := StrictInterl.of_mul_X_sub_C_right_of_roots_ge
-    (hf := hu) (hg := hv) (by rw [hu_deg, hv_deg])
-    (fPolynomial_roots_ge_neg_one hqn_deg (hq_ne n) (hq_splits n) (hq_nonneg n))
-    (fPolynomial_roots_ge_neg_one hqnext_deg (hq_ne (n + 1)) (hq_splits (n + 1))
-      (hq_nonneg (n + 1))) hmin
+  have hfp (j : ℕ) (hj : (q j).natDegree ≤ m) :=
+    And.intro (isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs hj (hq_ne j)
+        (hq_splits j) (hq_nonneg j))
+      (And.intro (fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hj (hq_nonneg j) (hq_ne j))
+        (fPolynomial_roots_ge_neg_one hj (hq_ne j) (hq_splits j) (hq_nonneg j)))
+  obtain ⟨hu, hv⟩ := And.intro (hfp n hqn_deg) (hfp (n + 1) hqnext_deg)
+  have huv := StrictInterl.of_mul_X_sub_C_right_of_roots_ge hu.1 hv.1 (by rw [hu.2.1, hv.2.1])
+    hu.2.2 hv.2.2 (strictInterl_fPolynomial_of_strictInterl_of_hasNonnegCoeffs_of_minimal hmax
+      (hq_interl n) (hq_nonneg n) (hq_nonneg (n + 1)))
   exact StrictInterl.fPolynomial_pad_of_mul_X_add_one hqn_deg hqnext_deg hmk
     (by simpa [sub_eq_add_neg] using huv)
 

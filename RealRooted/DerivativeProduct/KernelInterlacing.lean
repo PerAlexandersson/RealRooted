@@ -75,30 +75,22 @@ theorem StrictInterl.assocProduct {a : ℝ} (ha : 0 < a)
     {w : ℝ[X]} (hw : w.natDegree ≤ 2) (hA : 0 ≤ w.coeff 2) {f h g : ℝ[X]}
     (hfh : StrictInterl f h) (hg : IsRealRootedIn {r | w.eval r ≤ 0} g) :
     StrictInterl (RealRooted.assocProduct a w g f) (RealRooted.assocProduct a w g h) := by
-  have hnorm {p : ℝ[X]} (hp : p ≠ 0) :
-      HasPosLeadingCoeff (C p.leadingCoeff⁻¹ * p) := by
-    change 0 < (C p.leadingCoeff⁻¹ * p).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hp)]
-    exact one_pos
-  have hfscale := inv_ne_zero (leadingCoeff_ne_zero.mpr hfh.1.1)
-  have hb := inv_ne_zero (leadingCoeff_ne_zero.mpr hfh.2.1.1)
-  have hc := inv_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero)
+  have hcancel {c : ℝ} (hc : c ≠ 0) (p : ℝ[X]) : C c * (C c⁻¹ * p) = p := by
+    rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hc, C_1, one_mul]
+  have hnorm {p : ℝ[X]} (hp : p ≠ 0) : HasPosLeadingCoeff (C p.leadingCoeff⁻¹ * p) :=
+    hasPosLeadingCoeff_of_monic (monic_C_mul_of_mul_leadingCoeff_eq_one
+      (inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hp)))
+  have hf0 := leadingCoeff_ne_zero.mpr hfh.1.1
+  have hh0 := leadingCoeff_ne_zero.mpr hfh.2.1.1
+  have hg0 := leadingCoeff_ne_zero.mpr hg.ne_zero
   have hs := strictInterl_assocProduct_of_posLeadingCoeff ha hw hA
-    ((hfh.C_mul_left hfscale).C_mul_right hb) (hnorm hfh.1.1) (hnorm hfh.2.1.1)
-    (hg.C_mul hc) (hnorm hg.ne_zero)
+    ((hfh.C_mul_left (inv_ne_zero hf0)).C_mul_right (inv_ne_zero hh0))
+    (hnorm hfh.1.1)
+    (hnorm hfh.2.1.1)
+    (hg.C_mul (inv_ne_zero hg0)) (hnorm hg.ne_zero)
   simp only [RealRooted.assocProduct, derivProduct_C_mul_left, derivProduct_C_mul_right] at hs
-  have hcancel {p : ℝ[X]} {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-      C (a * b) * (C b⁻¹ * (C a⁻¹ * p)) = p := by
-    rw [← mul_assoc, ← mul_assoc, ← C_mul, ← C_mul]
-    have heq : a * b * b⁻¹ * a⁻¹ = 1 := by field_simp
-    rw [heq, C_1, one_mul]
-  have hout := (hs.C_mul_left (mul_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero)
-      (leadingCoeff_ne_zero.mpr hfh.1.1))).C_mul_right
-    (mul_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero) (leadingCoeff_ne_zero.mpr hfh.2.1.1))
-  simpa only [RealRooted.assocProduct, hcancel (leadingCoeff_ne_zero.mpr hg.ne_zero)
-      (leadingCoeff_ne_zero.mpr hfh.1.1),
-    hcancel (leadingCoeff_ne_zero.mpr hg.ne_zero)
-      (leadingCoeff_ne_zero.mpr hfh.2.1.1)] using hout
+  simpa only [RealRooted.assocProduct, hcancel hg0, hcancel hf0, hcancel hh0] using
+    (((hs.C_mul_left hf0).C_mul_left hg0).C_mul_right hh0).C_mul_right hg0
 
 /-- Admissible fixed kernels preserve zero-aware directed interlacing. -/
 theorem Interl.assocProduct {a : ℝ} (ha : 0 < a)

@@ -97,25 +97,15 @@ theorem StrictInterl.derivative_eval_sign_of_lt_roots
       0 < (-1 : ℝ) ^ g.natDegree * f.derivative.eval r := by
   obtain ⟨L, hL, hrL⟩ := exists_root_lower_bound_gt hgf.1.2 hd hgap
   have hgval := neg_one_pow_mul_eval_pos_of_roots_ge hgf.1.2 hg hL hrL
-  have hgr : ¬g.IsRoot r := by
-    intro h
-    rw [h.eq_zero, mul_zero] at hgval
-    exact (lt_irrefl 0) hgval
+  have hgr : ¬g.IsRoot r := fun h ↦ by simp [h.eq_zero] at hgval
   have hprod := hgf.eval_mul_derivative_pos_of_not_isRoot hg hf hr hgr
-  have hsq : ((-1 : ℝ) ^ g.natDegree) ^ 2 = 1 := by
+  refine ⟨derivative_neg_one_pow_mul_eval_pos_of_roots_ge hgf.1.2 hg hd hL hrL,
+    (pos_iff_pos_of_mul_pos ?_).mp hgval⟩
+  have hs : ((-1 : ℝ) ^ g.natDegree) ^ 2 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul]
     norm_num
-  refine ⟨derivative_neg_one_pow_mul_eval_pos_of_roots_ge hgf.1.2 hg hd hL hrL, ?_⟩
-  have heq : ((-1 : ℝ) ^ g.natDegree * g.eval r) *
-      ((-1 : ℝ) ^ g.natDegree * f.derivative.eval r) =
-      g.eval r * f.derivative.eval r := by
-    calc
-      _ = ((-1 : ℝ) ^ g.natDegree) ^ 2 *
-          (g.eval r * f.derivative.eval r) := by ring
-      _ = _ := by rw [hsq, one_mul]
-  have hpos : 0 < ((-1 : ℝ) ^ g.natDegree * g.eval r) *
-      ((-1 : ℝ) ^ g.natDegree * f.derivative.eval r) := heq ▸ hprod
-  exact (mul_pos_iff.mp hpos).resolve_right (fun h ↦ (not_lt_of_ge hgval.le) h.1) |>.2
+  convert hprod using 1
+  linear_combination (g.eval r * f.derivative.eval r) * hs
 
 /-- The derivative of an interlacer has opposite flux orientations at the
 two unshared exterior roots of the current row. -/
