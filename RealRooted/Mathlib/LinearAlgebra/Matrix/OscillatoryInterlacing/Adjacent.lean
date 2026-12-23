@@ -117,26 +117,14 @@ theorem IsTotallyNonneg.leadingPrincipal_isPrimitive_of_adjacent_pos
     (hsuper : ∀ i : Fin (n + 1), 0 < A i.castSucc i.succ)
     (hsub : ∀ i : Fin (n + 1), 0 < A i.succ i.castSucc) :
     (A.submatrix Fin.castSucc Fin.castSucc).IsPrimitive := by
-  let B := A.submatrix Fin.castSucc Fin.castSucc
-  have hB : B.IsTotallyNonneg :=
-    hA.submatrix Fin.strictMono_castSucc Fin.strictMono_castSucc
+  have hB := hA.submatrix Fin.strictMono_castSucc Fin.strictMono_castSucc
   cases n with
   | zero =>
-      apply IsPrimitive.of_irreducible_pos_diagonal B hB.nonneg
-      · apply hB.isIrreducible_of_det_ne_zero_of_adjacent_pos
-        · have h00 := (hA.adjacent_diagonal_pos hsuper hsub 0).1
-          simpa [B, Matrix.det_fin_one] using h00.ne'
-        · exact fun i ↦ Fin.elim0 i
-        · exact fun i ↦ Fin.elim0 i
-      · intro i
-        rw [Fin.eq_zero i]
-        simpa [B] using (hA.adjacent_diagonal_pos hsuper hsub 0).1
+      refine hB.isPrimitive_of_det_ne_zero_of_adjacent_pos ?_ nofun nofun
+      simpa [Matrix.det_fin_one] using (hA.adjacent_diagonal_pos hsuper hsub 0).1.ne'
   | succ n =>
-      apply hB.isPrimitive_of_adjacent_pos
-      · intro i
-        simpa [B] using hsuper i.castSucc
-      · intro i
-        simpa [B] using hsub i.castSucc
+      exact hB.isPrimitive_of_adjacent_pos (fun i ↦ by simpa using hsuper i.castSucc)
+        (fun i ↦ by simpa using hsub i.castSucc)
 
 private theorem whitneyClearLowerAux_unitLower {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :

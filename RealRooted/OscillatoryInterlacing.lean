@@ -84,22 +84,11 @@ theorem IsTotallyNonneg.leading_charpoly_strictInterlaces {N : ℕ}
       (∀ x : ℝ, ¬(A.charpoly.IsRoot x ∧
         (A.submatrix Fin.castSucc Fin.castSucc).charpoly.IsRoot x)) ∧
       ∀ x ∈ A.charpoly.roots, 0 < x := by
-  let B : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
-    Matrix.reindex Fin.revPerm Fin.revPerm A
-  have hB : B.IsTotallyNonneg :=
-    hA.finRev
-  have hBdet : B.det ≠ 0 := by simpa [B] using hdet
-  have hBsuper : ∀ i : Fin N, 0 < B i.castSucc i.succ := by
-    intro i
-    simpa [B, Matrix.submatrix, Fin.rev_castSucc, Fin.rev_succ] using hsub i.rev
-  have hBsub : ∀ i : Fin N, 0 < B i.succ i.castSucc := by
-    intro i
-    simpa [B, Matrix.submatrix, Fin.rev_castSucc, Fin.rev_succ] using hsuper i.rev
-  have hstrict := hB.trailing_charpoly_strictInterlaces hBdet hBsuper hBsub
-  have hBchar : B.charpoly = A.charpoly := by simpa [B] using Matrix.charpoly_reindex Fin.revPerm A
-  have hBtail : (B.submatrix Fin.succ Fin.succ).charpoly =
-      (A.submatrix Fin.castSucc Fin.castSucc).charpoly := by
-    simpa only [B] using Matrix.charpoly_reindex_finRev_submatrix_succ A
-  simpa only [hBchar, hBtail] using hstrict
+  have hstrict := (hA.finRev : (Matrix.reindex Fin.revPerm Fin.revPerm A).IsTotallyNonneg
+    ).trailing_charpoly_strictInterlaces (by simpa using hdet)
+    (fun i => by simpa [Matrix.submatrix, Fin.rev_castSucc, Fin.rev_succ] using hsub i.rev)
+    (fun i => by simpa [Matrix.submatrix, Fin.rev_castSucc, Fin.rev_succ] using hsuper i.rev)
+  simpa only [Matrix.charpoly_reindex Fin.revPerm A,
+    Matrix.charpoly_reindex_finRev_submatrix_succ A] using hstrict
 
 end Matrix

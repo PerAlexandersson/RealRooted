@@ -72,27 +72,16 @@ theorem IsTotallyNonneg.of_zero_last_border
     (hpivot : 0 ≤ A (Fin.last N) (Fin.last N))
     (hlead : (A.submatrix Fin.castSucc Fin.castSucc).IsTotallyNonneg) :
     A.IsTotallyNonneg := by
-  let B := Matrix.reindex Fin.revPerm Fin.revPerm A
-  have hB : B.IsTotallyNonneg := by
-    apply IsTotallyNonneg.of_zero_border B
-    · intro j
-      simpa [B, Matrix.reindex_apply, Fin.rev_zero, Fin.rev_succ] using
-        hrow j.rev
-    · intro i
-      simpa [B, Matrix.reindex_apply, Fin.rev_zero, Fin.rev_succ] using
-        hcol i.rev
-    · simpa [B, Matrix.reindex_apply, Fin.rev_zero] using hpivot
-    · have htrail : B.submatrix Fin.succ Fin.succ =
-          Matrix.reindex Fin.revPerm Fin.revPerm
-            (A.submatrix Fin.castSucc Fin.castSucc) := by
-        ext i j
-        simp [B, Matrix.reindex_apply, Fin.rev_succ]
-      rw [htrail]
-      exact hlead.finRev
-  have hrev := hB.finRev
-  have hBB : Matrix.reindex Fin.revPerm Fin.revPerm B = A := by
-    ext i j
-    simp [B, Matrix.reindex_apply]
-  rwa [hBB] at hrev
+  have h := (IsTotallyNonneg.of_zero_border (Matrix.reindex Fin.revPerm Fin.revPerm A)
+    (fun j => by simpa [Fin.rev_succ] using hrow j.rev)
+    (fun i => by simpa [Fin.rev_succ] using hcol i.rev)
+    (by simpa using hpivot)
+    (by
+      convert hlead.finRev using 1
+      ext i j
+      simp [Fin.rev_succ])).finRev
+  convert h using 1
+  ext i j
+  simp
 
 end Matrix

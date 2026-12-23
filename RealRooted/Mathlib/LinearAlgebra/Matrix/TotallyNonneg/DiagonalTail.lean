@@ -102,27 +102,11 @@ theorem IsTotallyNonneg.diagonalTail
     (hδ : 0 ≤ δ) (hA : A.IsTotallyNonneg) :
     (diagonalTail δ A).IsTotallyNonneg := by
   intro n rows cols hrows hcols
-  let M := (∑ i, rows i) + (∑ j, cols j) + 1
-  let rows' : Fin n → Fin M := fun i =>
-    ⟨rows i, by
-      have hle : rows i ≤ ∑ k, rows k :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-      dsimp [M]
-      lia⟩
-  let cols' : Fin n → Fin M := fun j =>
-    ⟨cols j, by
-      have hle : cols j ≤ ∑ k, cols k :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
-      dsimp [M]
-      lia⟩
-  have hrows' : StrictMono rows' := fun i j hij => hrows hij
-  have hcols' : StrictMono cols' := fun i j hij => hcols hij
-  have heq : (Matrix.diagonalTail δ A).submatrix rows cols =
-      ((Matrix.diagonalTail δ A).submatrix (fun i : Fin M => i.val)
-        (fun j : Fin M => j.val)).submatrix rows' cols' := by
-    ext i j
-    rfl
-  rw [heq]
-  exact (hA.diagonalTail_fin hδ M) hrows' hcols'
+  obtain ⟨M, hM⟩ : ∃ M, ∀ i : Fin n, rows i + cols i < M := ⟨∑ k, (rows k + cols k) + 1, fun i =>
+    Nat.lt_succ_of_le (Finset.single_le_sum (f := fun k => rows k + cols k)
+      (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))⟩
+  exact hA.diagonalTail_fin hδ M (rows := fun i => ⟨rows i, (Nat.le_add_right _ _).trans_lt (hM i)⟩)
+    (cols := fun i => ⟨cols i, (Nat.le_add_left _ _).trans_lt (hM i)⟩) (fun i j hij => hrows hij)
+    (fun i j hij => hcols hij)
 
 end Matrix

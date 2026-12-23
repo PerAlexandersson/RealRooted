@@ -143,31 +143,21 @@ theorem IsPositivePivotReconstructionOn.exists_factorization_iff_continuants
       tetradiagonalMatrix d s t N =
         Matrix.threeBidiagonalProduction (fun _ => 1) a (fun _ => 1) b u (fun _ => 1) N) ↔
       ∀ r k, r + k ≤ N - 1 → 0 ≤ lowerContinuant ell m r k := by
-  constructor
-  · rintro ⟨a, b, ha, hb, he⟩
-    exact ((h.matrix_eq_iff_splitOn ha hb).mp he).lowerContinuant_nonneg
-  · intro hK
-    obtain ⟨a, b, hab⟩ :=
-      (exists_nonnegativeLowerSplitOn_iff_continuants (N - 1) hm).mpr hK
-    let a' i := if i < N - 1 then a i else 0
-    let b' i := if i < N - 1 then b i else 0
-    have ha' (i : ℕ) : 0 ≤ a' i := by
-      dsimp only [a']
-      split_ifs with hi
-      · exact (hab.1 i hi).1
-      · exact le_refl 0
-    have hb' (i : ℕ) : 0 ≤ b' i := by
-      dsimp only [b']
-      split_ifs with hi
-      · exact (hab.1 i hi).2.1
-      · exact le_refl 0
-    have hab' : IsNonnegativeLowerSplitOn ell m a' b' (N - 1) := by
-      refine ⟨?_, ?_⟩
-      · intro i hi
-        simpa only [a', b', ite_eq_left hi] using hab.1 i hi
-      · intro i hi
-        simpa only [a', b', ite_eq_left hi, ite_eq_left (by lia : i < N - 1)] using hab.2 i hi
-    exact ⟨a', b', ha', hb', h.matrix_eq_of_splitOn hab'⟩
+  refine ⟨fun ⟨a, b, ha, hb, he⟩ ↦
+    ((h.matrix_eq_iff_splitOn ha hb).mp he).lowerContinuant_nonneg, fun hK ↦ ?_⟩
+  obtain ⟨a, b, hab⟩ := (exists_nonnegativeLowerSplitOn_iff_continuants (N - 1) hm).mpr hK
+  let a' i := if i < N - 1 then a i else 0
+  let b' i := if i < N - 1 then b i else 0
+  refine ⟨a', b', fun i ↦ ?_, fun i ↦ ?_,
+    h.matrix_eq_of_splitOn ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩⟩
+  · dsimp only [a']
+    split_ifs with hi
+    exacts [(hab.1 i hi).1, le_rfl]
+  · dsimp only [b']
+    split_ifs with hi
+    exacts [(hab.1 i hi).2.1, le_rfl]
+  · simpa only [a', b', ite_eq_left hi] using hab.1 i hi
+  · simpa only [a', b', ite_eq_left hi, ite_eq_left (by lia : i < N - 1)] using hab.2 i hi
 
 /-- Specializing a uniform reconstruction to one section gives its finite
 factorization criterion in terms of all contained continuants. -/
@@ -222,18 +212,12 @@ theorem IsPositivePivotReconstructionOn.polynomial_strictInterlaces
         (tetradiagonalPolynomial d s t n).IsRoot x)) ∧
       ∀ x ∈ (tetradiagonalPolynomial d s t (n + 1)).roots, 0 < x := by
   have hlead : (tetradiagonalMatrix d s t (n + 1)).submatrix
-      Fin.castSucc Fin.castSucc = tetradiagonalMatrix d s t n := by
-    ext i j
-    rfl
-  have hsuper (i : Fin n) :
-      0 < tetradiagonalMatrix d s t (n + 1) i.castSucc i.succ := by
-    simp [tetradiagonalMatrix]
-  have hsub (i : Fin n) :
-      0 < tetradiagonalMatrix d s t (n + 1) i.succ i.castSucc := by
-    simpa [tetradiagonalMatrix, show i.val ≠ i.val + 1 + 1 by lia] using hs i.val i.isLt
-  have hTN := h.isTotallyNonneg (by simpa only [Nat.add_sub_cancel] using hm)
-    (by simpa only [Nat.add_sub_cancel] using hK)
-  have hout := hTN.leading_charpoly_strictInterlaces h.det_pos.ne' hsuper hsub
+      Fin.castSucc Fin.castSucc = tetradiagonalMatrix d s t n := rfl
+  have hout := (h.isTotallyNonneg (by simpa only [Nat.add_sub_cancel] using hm)
+    (by simpa only [Nat.add_sub_cancel] using hK)).leading_charpoly_strictInterlaces
+    h.det_pos.ne' (fun i ↦ by simp [tetradiagonalMatrix])
+    (fun i ↦ by
+      simpa [tetradiagonalMatrix, show i.val ≠ i.val + 1 + 1 by lia] using hs i.val i.isLt)
   simpa only [hlead, ← tetradiagonalPolynomial_eq_charpoly] using hout
 
 end RealRooted

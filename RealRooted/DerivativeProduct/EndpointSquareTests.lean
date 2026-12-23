@@ -34,29 +34,19 @@ has strictly positive outward orientation. -/
 theorem IsRealRootedIn.mul_eval_derivative_pos {p : ℝ[X]} {e ε : ℝ} (hε : ε ≠ 0)
     (hp : IsRealRootedIn {r | 0 ≤ ε * (e - r)} p) (hd : p.natDegree ≠ 0)
     (hv : 0 < p.eval e) : 0 < ε * p.derivative.eval e := by
-  have hroots : p.roots ≠ 0 := by
-    intro h
-    apply hd
-    rw [hp.splits.natDegree_eq_card_roots, h, Multiset.card_zero]
+  have hroots : p.roots ≠ 0 := fun h ↦
+    hd (by rw [hp.splits.natDegree_eq_card_roots, h, Multiset.card_zero])
   have hterm (r : ℝ) (hr : r ∈ p.roots) : 0 < ε * (1 / (e - r)) := by
-    have hne : e - r ≠ 0 := by
-      intro h
-      have her : e = r := sub_eq_zero.mp h
-      exact hv.ne' (her ▸ (mem_roots hp.ne_zero).mp hr)
+    have hne : e - r ≠ 0 :=
+      sub_ne_zero.2 fun h ↦ hv.ne' (h ▸ (mem_roots hp.ne_zero).mp hr)
     have hpos : 0 < ε * (e - r) :=
       lt_of_le_of_ne (hp.mem_of_mem_roots hr) (Ne.symm (mul_ne_zero hε hne))
-    have heq : ε * (1 / (e - r)) = (ε * (e - r)) / (e - r) ^ 2 := by field_simp
-    rw [heq]
+    rw [show ε * (1 / (e - r)) = ε * (e - r) / (e - r) ^ 2 by field_simp]
     exact div_pos hpos (sq_pos_of_ne_zero hne)
-  have hs : 0 < (p.roots.map fun r ↦ ε * (1 / (e - r))).sum := by
-    simpa only [Multiset.map_const', Multiset.sum_replicate, nsmul_zero] using
-      (Multiset.sum_lt_sum_of_nonempty hroots hterm)
-  rw [hp.splits.eval_derivative_eq_eval_mul_sum hv.ne']
-  have heq : ε * (p.eval e * (p.roots.map fun r ↦ 1 / (e - r)).sum) =
-      p.eval e * (p.roots.map fun r ↦ ε * (1 / (e - r))).sum := by
-    rw [Multiset.sum_map_mul_left]
-    ring
-  rw [heq]
+  have hs := Multiset.sum_lt_sum_of_nonempty hroots hterm
+  simp only [Multiset.map_const', Multiset.sum_replicate, nsmul_zero,
+    Multiset.sum_map_mul_left] at hs
+  rw [hp.splits.eval_derivative_eq_eval_mul_sum hv.ne', mul_left_comm]
   exact mul_pos hv hs
 
 variable {w g : ℝ[X]} {c : ℕ → ℝ} {e ε : ℝ} {J : Set ℝ}

@@ -347,34 +347,15 @@ polynomials. -/
 theorem IsSymmetric.morrisBOrdered {q : ℕ} {P : MvPolynomial (Fin q) R}
     (hP : P.IsSymmetric) : (morrisBOrdered q P).IsSymmetric := by
   intro e
+  have hterm (i j : Fin q) :
+      rename e (if hij : i ≠ j then squaredPDerivDividedDifference i j hij P else 0) =
+        if hij : e i ≠ e j then squaredPDerivDividedDifference (e i) (e j) hij P else 0 := by
+    by_cases hij : i ≠ j
+    · simpa [hij, hP e] using rename_squaredPDerivDividedDifference e i j hij P
+    · simp_all
   rw [morrisBOrdered_apply, map_sum]
-  simp_rw [map_sum]
-  have hrename :
-      (∑ i, ∑ j, rename e (if hij : i ≠ j then
-        squaredPDerivDividedDifference i j hij P else 0)) =
-        ∑ i, ∑ j, if hij : i ≠ j then
-          squaredPDerivDividedDifference (e i) (e j) (e.injective.ne hij)
-            (rename e P) else 0 := by
-    refine Finset.sum_congr rfl fun i _ => ?_
-    refine Finset.sum_congr rfl fun j _ => ?_
-    split_ifs with hij
-    · exact rename_squaredPDerivDividedDifference e i j hij P
-    · exact map_zero (rename (R := R) e)
-  rw [hrename]
-  let f := fun i j => if hij : i ≠ j then
-    squaredPDerivDividedDifference i j hij (rename e P) else 0
-  have htoF :
-      (∑ i, ∑ j, if hij : i ≠ j then
-        squaredPDerivDividedDifference (e i) (e j) (e.injective.ne hij)
-          (rename e P) else 0) = ∑ i, ∑ j, f (e i) (e j) := by
-    refine Finset.sum_congr rfl fun i _ => ?_
-    refine Finset.sum_congr rfl fun j _ => ?_
-    dsimp only [f]
-    by_cases hij : i ≠ j <;> simp_all
-  rw [htoF, Equiv.sum_comp e fun i => ∑ j, f i (e j)]
-  simp_rw [Equiv.sum_comp e]
-  dsimp only [f]
-  rw [hP e]
+  simp_rw [map_sum, hterm]
+  exact Fintype.sum_equiv e _ _ fun i => Fintype.sum_equiv e _ _ fun j => rfl
 
 /-- The operator `B_q` maps symmetric polynomials to symmetric polynomials. -/
 theorem IsSymmetric.morrisB {q : ℕ} {P : MvPolynomial (Fin q) R}

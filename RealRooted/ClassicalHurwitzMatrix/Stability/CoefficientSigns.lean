@@ -181,25 +181,17 @@ theorem IsStrictlyHurwitzStable.coeff_pos {p : ℝ[X]} (h : IsStrictlyHurwitzSta
     (motive := fun p ↦ ∀ k ≤ p.natDegree, 0 < p.coeff k)
     (fun c hc k hk ↦ ?_) (fun r q hr hq ↦ ?_) (fun z q hz him hq ↦ ?_) hp
     (fun z hz ↦ h z hz) k hk
-  · simp only [natDegree_C, Nat.le_zero] at hk
-    simpa [hk] using hc
+  · simpa [show k = 0 by simpa using hk] using hc
   · have hr : r < 0 := by simpa using hr
     refine forall_coeff_pos_mul (fun k hk ↦ ?_) hq
     rw [natDegree_X_sub_C] at hk
-    rcases k with _ | _ | k
-    · simpa using hr
-    · simp
-    · lia
+    rcases k with _ | _ | k <;> simp_all
   · have hz : z.re < 0 := hz
     refine forall_coeff_pos_mul (fun k hk ↦ ?_) hq
     rw [natDegree_conjPairQuadratic] at hk
     rw [coeff_conjPairQuadratic]
     have hnorm : 0 < Complex.normSq z :=
       Complex.normSq_pos.mpr fun h0 ↦ him (by simp [h0])
-    split_ifs
-    · exact hnorm
-    · linarith
-    · norm_num
-    · lia
+    split_ifs <;> first | assumption | linarith | lia
 
 end RealRooted
