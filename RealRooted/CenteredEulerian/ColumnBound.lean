@@ -85,32 +85,21 @@ lemma weighted_h_col1_le (N : ℕ) :
 lemma weighted_h_col_ge2_le (j N : ℕ) :
     ∑ i ∈ Finset.range N, columnWeight i * |coeff (i + 2) (hS * X ^ (j + 2))| ≤
       columnWeight j + 2 * (1 - 1 / aConst) := by
-  have ha := one_lt_aConst
   have hc : ∀ i, coeff (i + 2) (hS * X ^ (j + 2)) = coeff i (hS * X ^ j) := fun i => by
     rw [coeff_mul_X_pow', coeff_mul_X_pow']
     split_ifs <;> lia
   simp only [hc]
-  have ha' : 1 / aConst < 1 := (div_lt_one (by linarith)).2 ha
-  have hpos : 0 ≤ columnWeight j + 2 * (1 - 1 / aConst) := by linarith [columnWeight_pos j]
-  rcases Nat.lt_or_ge j N with hN | hN
-  · obtain ⟨M, rfl⟩ : ∃ M, N = j + (M + 1) := ⟨N - j - 1, by lia⟩
-    rw [Finset.sum_range_add, Finset.sum_eq_zero (fun i hi => by
-      rw [coeff_mul_X_pow', ite_eq_right (by simp at hi; lia), abs_zero, mul_zero]), zero_add,
-      Finset.sum_range_succ']
-    simp only [add_zero, coeff_mul_X_pow', le_refl, ite_true, Nat.sub_self, coeff_hS_zero,
-      abs_one, mul_one]
-    have hsum : ∑ i ∈ Finset.range M, columnWeight (j + (i + 1)) *
-        |if j ≤ j + (i + 1) then coeff (j + (i + 1) - j) hS else 0| ≤
-        2 * ∑ i ∈ Finset.range M, |coeff (i + 1) hS| := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_le_sum; intro i _
-      rw [ite_eq_left (by lia), show j + (i + 1) - j = i + 1 by lia]
-      exact mul_le_mul_of_nonneg_right (columnWeight_le_two _) (abs_nonneg _)
-    have := sum_abs_coeff_hS_le M
-    linarith
-  · rw [Finset.sum_eq_zero (fun i hi => by
-      rw [coeff_mul_X_pow', ite_eq_right (by simp at hi; lia), abs_zero, mul_zero])]
-    exact hpos
+  refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by lia : N ≤ j + (N + 1)))
+    fun i _ _ => mul_nonneg (columnWeight_pos i).le (abs_nonneg _)).trans ?_
+  rw [Finset.sum_range_add, Finset.sum_eq_zero (fun i hi => by
+    rw [coeff_mul_X_pow', ite_eq_right (not_le.mpr (Finset.mem_range.mp hi)), abs_zero,
+      mul_zero]), zero_add, Finset.sum_range_succ']
+  simp only [coeff_mul_X_pow', le_add_iff_nonneg_right, zero_le, ite_true, Nat.add_sub_cancel_left,
+    add_zero, le_refl, Nat.sub_self, coeff_hS_zero, abs_one, mul_one]
+  have hsum := Finset.sum_le_sum (s := Finset.range N) fun i _ =>
+    mul_le_mul_of_nonneg_right (columnWeight_le_two (j + (i + 1))) (abs_nonneg (coeff (i + 1) hS))
+  rw [← Finset.mul_sum] at hsum
+  linarith [sum_abs_coeff_hS_le N]
 
 lemma weighted_qS_le (N : ℕ) :
     ∑ i ∈ Finset.range N, columnWeight i * |coeff (i + 2) qS| ≤ 3 / 2 := by

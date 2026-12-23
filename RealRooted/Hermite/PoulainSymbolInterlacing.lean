@@ -61,28 +61,14 @@ private theorem weylOperator_eq_bivariatePencil (p q t : ℝ[X])
       ((complexify t).toMvPolynomial 0) =
       bivariatePencil (applyAsDifferentialOperator q t)
         (-applyAsDifferentialOperator p t) := by
-  rw [BorceaBranden.finiteOrderWeylOperator]
-  simp only [LinearMap.coe_mk, AddHom.coe_mk, iteratedPDerivAt_complexify]
-  change (∑ j : Fin (m + 1),
-      (MvPolynomial.C (q.coeff j : ℂ) -
-        MvPolynomial.X 1 * MvPolynomial.C (p.coeff j : ℂ)) *
-        (complexify ((derivative^[j.val]) t)).toMvPolynomial 0) = _
-  rw [Fin.sum_univ_eq_sum_range (fun j =>
-    (MvPolynomial.C (q.coeff j : ℂ) -
-      MvPolynomial.X 1 * MvPolynomial.C (p.coeff j : ℂ)) *
-      (complexify ((derivative^[j]) t)).toMvPolynomial (0 : Fin 2)) (m + 1)]
-  rw [bivariatePencil, applyAsDifferentialOperator_eq_sum_range hq,
-    applyAsDifferentialOperator_eq_sum_range hp]
-  change _ = (complexify (∑ j ∈ Finset.range (m + 1),
-      C (q.coeff j) * (derivative^[j]) t)).toMvPolynomial 0 +
-    MvPolynomial.X 1 * (complexify (-∑ j ∈ Finset.range (m + 1),
-      C (p.coeff j) * (derivative^[j]) t)).toMvPolynomial 0
+  rw [BorceaBranden.finiteOrderWeylOperator, bivariatePencil,
+    applyAsDifferentialOperator_eq_sum_range hq, applyAsDifferentialOperator_eq_sum_range hp]
+  simp only [LinearMap.coe_mk, AddHom.coe_mk, iteratedPDerivAt_complexify, Finset.sum_range]
   simp only [complexify, Polynomial.map_sum, Polynomial.map_neg, Polynomial.map_mul,
-    Polynomial.map_C, map_sum, map_neg, map_mul, Polynomial.toMvPolynomial_C,
-    Complex.ofRealHom_eq_coe]
-  simp only [sub_mul, Finset.sum_sub_distrib, mul_assoc]
-  rw [← Finset.mul_sum]
-  simp only [sub_eq_add_neg, mul_neg]
+    Polynomial.map_C, eval₂_finsetSum, eval₂_neg, eval₂_mul, eval₂_C, Complex.ofRealHom_eq_coe,
+    sub_eq_add_neg, add_mul, neg_mul, Finset.sum_add_distrib, Finset.sum_neg_distrib, mul_assoc,
+    ← Finset.mul_sum, mul_neg]
+  rfl
 
 /-- **Symbol-side Hermite–Poulain theorem.** A stable pencil `q + w p`
 gives the reversed stable image pencil `p(D)t + w q(D)t`, or both images

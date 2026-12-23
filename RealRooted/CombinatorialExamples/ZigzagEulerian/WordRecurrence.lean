@@ -158,37 +158,30 @@ lemma mem_wordsF {n k : ℕ} {l : List ℕ} :
 def wordCount (up : Bool) (n k : ℕ) : ℕ :=
   ((wordsF n k).filter (fun l => altB up l = true)).card
 
+/-- Letter complementation maps the `up`-alternating words to the `!up`-alternating ones. -/
+private theorem wordCount_compl_mem {n k : ℕ} (up : Bool) {l : List ℕ}
+    (hl : l ∈ (wordsF n k).filter (fun l => altB up l = true)) :
+    l.map (fun x => k - 1 - x) ∈ (wordsF n k).filter (fun l => altB (!up) l = true) := by
+  rw [Finset.mem_filter, mem_wordsF] at hl ⊢
+  refine ⟨⟨by simp [hl.1.1], fun x hx => ?_⟩, ?_⟩
+  · obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
+    have := hl.1.2 y hy
+    lia
+  · rw [altB_map_compl k l (!up) hl.1.2]
+    simpa using hl.2
+
 /-- Letter complementation equates the two initial-orientation counts. -/
 lemma wordCount_compl (n k : ℕ) : wordCount false n k = wordCount true n k := by
   unfold wordCount
-  apply Finset.card_nbij'
-    (fun l => l.map (fun x => k - 1 - x)) (fun l => l.map (fun x => k - 1 - x))
-  · intro l hl
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF] at hl ⊢
-    refine ⟨⟨by simp [hl.1.1], fun x hx => ?_⟩, ?_⟩
-    · simp only [List.mem_map] at hx
-      obtain ⟨y, hy, rfl⟩ := hx
-      have := hl.1.2 y hy; lia
-    · rw [altB_map_compl k l true hl.1.2]; simpa using hl.2
-  · intro l hl
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF] at hl ⊢
-    refine ⟨⟨by simp [hl.1.1], fun x hx => ?_⟩, ?_⟩
-    · simp only [List.mem_map] at hx
-      obtain ⟨y, hy, rfl⟩ := hx
-      have := hl.1.2 y hy; lia
-    · rw [altB_map_compl k l false hl.1.2]; simpa using hl.2
-  · intro l hl
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF] at hl
-    simp only [List.map_map]
-    conv_rhs => rw [← List.map_id l]
-    apply List.map_congr_left
-    intro x hx; have := hl.1.2 x hx; simp; lia
-  · intro l hl
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF] at hl
-    simp only [List.map_map]
-    conv_rhs => rw [← List.map_id l]
-    apply List.map_congr_left
-    intro x hx; have := hl.1.2 x hx; simp; lia
+  have inv {up : Bool} (l : List ℕ) (hl : l ∈ (wordsF n k).filter (fun l => altB up l = true)) :
+      (l.map (fun x => k - 1 - x)).map (fun x => k - 1 - x) = l := by
+    have h := (mem_wordsF.mp (Finset.mem_filter.mp hl).1).2
+    rw [List.map_map, List.map_congr_left (g := id) fun x hx => ?_, List.map_id]
+    simpa using Nat.sub_sub_self (Nat.le_pred_of_lt (h x hx))
+  exact Finset.card_nbij' (fun l => l.map (fun x => k - 1 - x))
+    (fun l => l.map (fun x => k - 1 - x)) (fun l hl => wordCount_compl_mem false hl)
+    (fun l hl => by simpa using wordCount_compl_mem true hl) (fun l hl => inv l hl)
+    fun l hl => inv l hl
 
 /-! ### Splitting at the first maximal letter -/
 

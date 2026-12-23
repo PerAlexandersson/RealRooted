@@ -124,31 +124,25 @@ lemma weight_eq_sum (w : Fin n → ℤ) (d : Fin n →₀ ℕ) :
   rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (fun _ => by simp)]; simp
 
 /-- Positive scaling of each variable rescales the weighted deformation. -/
-private lemma weighted_sum_rescale (p : MvPolynomial (Fin n) ℝ) (w : Fin n → ℤ)
+private theorem weighted_sum_rescale (p : MvPolynomial (Fin n) ℝ) (w : Fin n → ℤ)
     (m : ℤ) (hmin : ∀ d ∈ p.support, m ≤ Finsupp.weight w d)
     (t : ℝ) (ht : 0 < t) (z : Fin n → ℂ) :
     (t : ℂ) ^ m * (∑ d ∈ p.support,
       (p.coeff d : ℂ) * (t : ℂ) ^ (Finsupp.weight w d - m).toNat * ∏ j, z j ^ d j) =
       eval (fun j => (t : ℂ) ^ w j * z j) (map (algebraMap ℝ ℂ) p) := by
   classical
-  let e : (Fin n →₀ ℕ) → ℕ := fun d => (Finsupp.weight w d - m).toNat
   have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
   rw [eval_map_eq_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hmd := hmin d hd
-  have hpow : (t : ℂ) ^ m * (t : ℂ) ^ e d = ∏ j, ((t : ℂ) ^ w j) ^ d j := by
-    rw [← zpow_natCast, ← zpow_add₀ ht0]
-    simp_rw [← zpow_natCast, ← zpow_mul]
-    rw [prod_zpow_eq_zpow_sum ht0]
-    congr 1
-    rw [show ∑ j, w j * (d j : ℤ) = Finsupp.weight w d by
-      rw [weight_eq_sum]; simp only [mul_comm]]
-    dsimp [e]
-    rw [Int.toNat_of_nonneg (by lia)]
-    ring
-  rw [show ∏ j, ((t : ℂ) ^ w j * z j) ^ d j =
-      (∏ j, ((t : ℂ) ^ w j) ^ d j) * ∏ j, z j ^ d j by
-    rw [← Finset.prod_mul_distrib]; simp [mul_pow], ← hpow]
+  have h1 : ∏ j, ((t : ℂ) ^ w j * z j) ^ d j = (t : ℂ) ^ Finsupp.weight w d * ∏ j, z j ^ d j := by
+    simp only [mul_pow, Finset.prod_mul_distrib]
+    simp only [← zpow_natCast, ← zpow_mul, prod_zpow_eq_zpow_sum ht0, weight_eq_sum,
+      mul_comm (w _)]
+  have h2 : (t : ℂ) ^ m * (t : ℂ) ^ (Finsupp.weight w d - m).toNat =
+      (t : ℂ) ^ Finsupp.weight w d := by
+    rw [← zpow_natCast, ← zpow_add₀ ht0, Int.toNat_of_nonneg (by linarith [hmin d hd]),
+      add_sub_cancel]
+  rw [h1, ← h2]
   ring
 
 /-- The lowest weighted-homogeneous part (initial form) of a stable polynomial with respect to an

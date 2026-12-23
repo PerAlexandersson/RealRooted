@@ -201,27 +201,19 @@ private theorem whitneyClearColumnAux_preserves_upperZeros {N : ℕ}
   induction t with
   | zero => exact hupper
   | succ t ih =>
-      intro i j hij
-      by_cases htActive : t < N - (c.val + 1)
-      · let s : Fin N := ⟨N - (t + 1), by lia⟩
-        let B := whitneyClearColumnAux A c t
-        rw [whitneyClearColumnAux, dite_eq_left htActive]
-        by_cases hzero : B s.succ c = 0
-        · rw [ite_eq_left hzero]
-          exact ih i j hij
-        · rw [ite_eq_right hzero]
-          by_cases his : i = s.succ
-          · rw [his] at hij ⊢
-            have htarget : B s.succ j = 0 := ih s.succ j hij
-            have hpivot : B s.castSucc j = 0 := by
-              apply ih
-              dsimp [s] at hij ⊢; lia
-            change whitneyEliminateAt B s c s.succ j = 0
-            simp [whitneyEliminateAt, htarget, hpivot]
-          · change whitneyEliminateAt B s c i j = 0
-            simpa [whitneyEliminateAt, his] using ih i j hij
-      · rw [whitneyClearColumnAux, dite_eq_right htActive]
-        exact ih i j hij
+    intro i j hij
+    rw [whitneyClearColumnAux]
+    dsimp only
+    split_ifs with htActive hzero
+    · exact ih i j hij
+    · set s : Fin N := ⟨N - (t + 1), by lia⟩
+      simp only [whitneyEliminateAt, Matrix.updateRow_apply]
+      split_ifs with his
+      · subst his
+        rw [ih _ _ hij, ih s.castSucc j (lt_of_le_of_lt (by simp) hij)]
+        ring
+      · exact ih i j hij
+    · exact ih i j hij
 
 private theorem whitneyClearColumnLowerAux_lowerTriangular {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (c : Fin (N + 1)) :
@@ -230,28 +222,20 @@ private theorem whitneyClearColumnLowerAux_lowerTriangular {N : ℕ}
   induction t with
   | zero => exact fun _ _ hij ↦ Matrix.one_apply_ne (ne_of_lt hij)
   | succ t ih =>
-      intro i j hij
-      by_cases htActive : t < N - (c.val + 1)
-      · let s : Fin N := ⟨N - (t + 1), by lia⟩
-        let B := whitneyClearColumnAux A c t
-        let L := whitneyClearColumnLowerAux A c t
-        rw [whitneyClearColumnLowerAux, dite_eq_left htActive]
-        by_cases hzero : B s.succ c = 0
-        · rw [ite_eq_left hzero]
-          exact ih i j hij
-        · rw [ite_eq_right hzero]
-          by_cases hj : j = s.castSucc
-          · rw [hj] at hij ⊢
-            rw [Matrix.mul_transvection_apply_same
-              (i := s.succ) (j := s.castSucc)]
-            rw [ih i s.castSucc hij]
-            have his : i < s.succ := hij.trans s.castSucc_lt_succ
-            rw [ih i s.succ his]; ring
-          · rw [Matrix.mul_transvection_apply_of_ne
-              (i := s.succ) (j := s.castSucc) i j hj]
-            exact ih i j hij
-      · rw [whitneyClearColumnLowerAux, dite_eq_right htActive]
+    intro i j hij
+    rw [whitneyClearColumnLowerAux]
+    dsimp only
+    split_ifs with htActive hzero
+    · exact ih i j hij
+    · set s : Fin N := ⟨N - (t + 1), by lia⟩
+      by_cases hj : j = s.castSucc
+      · subst hj
+        rw [Matrix.mul_transvection_apply_same, ih i _ hij,
+          ih i s.succ (hij.trans s.castSucc_lt_succ)]
+        ring
+      · rw [Matrix.mul_transvection_apply_of_ne (i := s.succ) (j := s.castSucc) i j hj]
         exact ih i j hij
+    · exact ih i j hij
 
 /-- The explicit Whitney cycle `whitneyClearColumnAux * whitneyClearColumnLowerAux` with
 `N - (c + 1)` stages has the properties stated in `exists_whitneyClearColumn`. -/

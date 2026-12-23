@@ -234,29 +234,19 @@ theorem windingNumber_comp_eq_integral_logDeriv {γ : ℝ → ℂ} {h : ℂ → 
     windingNumber (h ∘ γ) a b 0
       = (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * ∫ t in a..b, deriv γ t • logDeriv h (γ t) := by
   obtain ⟨p, hp⟩ := hγ.exists_finset_differentiableAt
-  have hcont : ContinuousOn (h ∘ γ) (uIcc a b) := fun t ht =>
-    (hh t ht).continuousAt.comp_continuousWithinAt (hγ.continuousOn t ht)
-  -- Off the finitely many breakpoints of `γ` — and off the right endpoint, which `Ι a b` contains
-  -- but `Set.Ioo (min a b) (max a b)` does not — the chain rule identifies the two integrands.
   have hae : ∀ᵐ t ∂(volume : Measure ℝ), t ∈ Ι a b →
       deriv γ t • logDeriv h (γ t) = ((h ∘ γ) t - 0)⁻¹ * deriv (h ∘ γ) t := by
-    have hnull : ∀ᵐ t ∂(volume : Measure ℝ), t ∉ insert (max a b) (↑p : Set ℝ) :=
-      measure_eq_zero_iff_ae_notMem.mp ((p.finite_toSet.insert (max a b)).measure_zero volume)
-    filter_upwards [hnull] with t hts ht
-    have ht' : t ∈ Ioc (min a b) (max a b) := ht
+    filter_upwards [measure_eq_zero_iff_ae_notMem.mp
+      ((p.finite_toSet.insert (max a b)).measure_zero volume)] with t hts ht
     have htIoo : t ∈ Ioo (min a b) (max a b) \ (↑p : Set ℝ) :=
-      ⟨⟨ht'.1, lt_of_le_of_ne ht'.2 fun hmax => hts (by simp [hmax])⟩,
+      ⟨⟨ht.1, lt_of_le_of_ne ht.2 fun hmax => hts (by simp [hmax])⟩,
         fun hmem => hts (Set.mem_insert_of_mem _ hmem)⟩
-    have htu : t ∈ uIcc a b := by
-      rw [← Set.Icc_min_max]
-      exact Ioo_subset_Icc_self htIoo.1
-    have hcomp : logDeriv (h ∘ γ) t = logDeriv h (γ t) * deriv γ t :=
-      logDeriv_comp (hh t htu).differentiableAt (hp t htIoo)
-    rw [sub_zero, ← div_eq_inv_mul, ← logDeriv_apply, hcomp, smul_eq_mul, mul_comm]
-  have hint : IntervalIntegrable (fun t => deriv γ t • logDeriv h (γ t)) volume a b :=
-    intervalIntegrable_deriv_smul_logDeriv hγ hh hne
-  rw [windingNumber_eq_integral_of_avoidance hcont
-      (fun t ht => hne t ht) (hint.congr_ae ((ae_restrict_iff' measurableSet_uIoc).mpr hae))]
+    rw [sub_zero, ← div_eq_inv_mul, ← logDeriv_apply, smul_eq_mul, mul_comm,
+      logDeriv_comp (hh t (Ioo_subset_Icc_self htIoo.1)).differentiableAt (hp t htIoo)]
+  rw [windingNumber_eq_integral_of_avoidance
+    (fun t ht => (hh t ht).continuousAt.comp_continuousWithinAt (hγ.continuousOn t ht))
+    (fun t ht => hne t ht) ((intervalIntegrable_deriv_smul_logDeriv hγ hh hne).congr_ae
+      ((ae_restrict_iff' measurableSet_uIoc).mpr hae))]
   exact congrArg _ (intervalIntegral.integral_congr_ae hae).symm
 
 section BoundaryTolerant

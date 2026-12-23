@@ -23,33 +23,15 @@ namespace RealRooted.GenusPolynomials
 theorem wheel_initial_size {s : ℝ} (hs : s < 0) :
     (wheel 0).eval s < max (|(wheel 1).eval s| / (-6 * s))
       (|(wheel 2).eval s| / (36 * s ^ 2)) := by
-  have ht : 0 < -6 * s := by linarith
   have hs2 : 0 < s ^ 2 := sq_pos_of_neg hs
-  have ht2 : 0 < 36 * s ^ 2 := mul_pos (by norm_num) hs2
   norm_num only [wheel, recurrence, eval_C, eval_add, eval_mul, eval_pow,
     eval_one, eval_ofNat, eval_X]
   by_cases h : (1 / 27 : ℝ) < |1 + 7 * s| / (-6 * s)
   · exact lt_max_of_lt_left h
-  · have hb : |1 + 7 * s| ≤ -2 * s / 9 := by
-      have := (div_le_iff₀ ht).mp (le_of_not_gt h)
-      linarith
-    have hb' : |1 + 7 * s| < -s := by linarith
-    have hinterval := abs_lt.mp hb'
-    have hl : -1 / 6 < s := by linarith [hinterval.1]
-    have hu : s < -1 / 8 := by linarith [hinterval.2]
-    have h132 : |1 + 132 * s| ≤ -132 * s := by
-      rw [abs_of_neg (by linarith : 1 + 132 * s < 0)]
-      linarith
-    have hm := mul_le_mul h132 hb (abs_nonneg (1 + 7 * s)) (by linarith : 0 ≤ -132 * s)
-    have hn := neg_abs_le ((1 + 132 * s) * (1 + 7 * s))
-    rw [abs_mul] at hn
-    have htail : 118 * s ^ 2 < s ^ 2 * (196 + 468 * s) := by
-      nlinarith only [mul_pos hs2 (show 0 < s + 1 / 6 by linarith)]
-    have hval : (4 / 3 : ℝ) * s ^ 2 < 1 + 139 * s + 1120 * s ^ 2 + 468 * s ^ 3 := by
-      nlinarith only [hm, hn, htail, hs2]
-    apply lt_max_of_lt_right
-    apply (lt_div_iff₀ ht2).mpr
-    nlinarith only [hval, le_abs_self (1 + 139 * s + 1120 * s ^ 2 + 468 * s ^ 3)]
+  · obtain ⟨h1, h2⟩ := abs_le.mp ((div_le_iff₀ (by linarith)).mp (not_lt.mp h))
+    refine lt_max_of_lt_right ((lt_div_iff₀ (by linarith)).mpr ?_)
+    nlinarith [le_abs_self (1 + 139 * s + 1120 * s ^ 2 + 468 * s ^ 3),
+      mul_pos hs2 (show 0 < s + 1 / 6 by linarith)]
 
 /-- The initial prism values meet the strict size condition at every negative point. -/
 theorem prism_initial_size {s : ℝ} (hs : s < 0) :
