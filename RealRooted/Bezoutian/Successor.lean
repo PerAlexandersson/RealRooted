@@ -85,24 +85,18 @@ theorem bezoutMatrix.posDef_of_interlaces_succ {f g : ℝ[X]} {d : ℕ}
     (h : Interlaces g f) (hdisj : ∀ x, f.IsRoot x → ¬ g.IsRoot x) :
     (bezoutMatrix (d + 1) f g).PosDef := by
   obtain ⟨hf_nodup, hg_nodup⟩ := h.roots_nodup_of_disjoint hdisj
-  obtain ⟨s, hs_mono, hs_roots⟩ :
-      ∃ s : Fin (d + 1) → ℝ, StrictMono s ∧ ∀ k, f.IsRoot (s k) :=
-    Polynomial.exists_strictMono_roots h.1.2 hf_deg hf_nodup
+  obtain ⟨s, hs_mono, hs_roots⟩ := Polynomial.exists_strictMono_roots h.1.2 hf_deg hf_nodup
   have h_v_eq : vandermonde s * bezoutMatrix (d + 1) f g * (vandermonde s)ᵀ =
       diagonal fun k ↦ f.derivative.eval (s k) * g.eval (s k) := by
     have h_neg : bezoutMatrix (d + 1) f g = -bezoutMatrix (d + 1) g f := by
       ext i j
-      simp only [bezoutMatrix, Polynomial.bezoutMatrix, Polynomial.bezoutEntry, bezoutSeqEntry,
-        Matrix.neg_apply, ← Finset.sum_neg_distrib, neg_sub]
+      simp [bezoutMatrix, Polynomial.bezoutMatrix, Polynomial.bezoutEntry, bezoutSeqEntry]
     convert congr_arg (fun x ↦ -x)
       (bezoutMatrix.vandermonde_eq_diagonal g f (d + 1) s (by lia) hf_deg.le
         (by simp_all) hs_mono.injective) using 1 <;> simp_all [mul_comm]
-  refine Matrix.PosDef.of_congruent_to_diagonal ?_ ?_ h_v_eq
-  · intro k
-    have hW := wronskian_pos_of_strictInterl_succ hf_pos hg_pos (by lia) h.toStrictInterl
-      hf_nodup hg_nodup hdisj (s k)
-    have hf_zero : f.eval (s k) = 0 := hs_roots k
-    simp_all
+  refine Matrix.PosDef.of_congruent_to_diagonal (fun k ↦ ?_) ?_ h_v_eq
+  · simpa [(hs_roots k).eq_zero] using wronskian_pos_of_strictInterl_succ hf_pos hg_pos
+      (by lia) h.toStrictInterl hf_nodup hg_nodup hdisj (s k)
   · simp_all [Matrix.det_vandermonde, Finset.prod_eq_zero_iff, sub_eq_zero,
       hs_mono.injective.eq_iff]
 

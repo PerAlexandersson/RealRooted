@@ -93,9 +93,8 @@ private theorem betaProduct_self_oriented_derivative_nonneg {β e ε : ℝ} (hβ
     (hs : (betaProduct β u u).Splits) (m : ℕ) :
     0 ≤ ε ^ m * ((derivative^[m]) (betaProduct β u u)).eval e := by
   have hloc := isRealRootedIn_betaProduct_self_of_splits hβ hu hs
-  have hA : 0 ≤ (X * (X + 1) : ℝ[X]).coeff 2 := by
-    rw [coeff_two_X_mul_X_add_one]
-    exact zero_le_one
+  have hA : 0 ≤ (X * (X + 1) : ℝ[X]).coeff 2 :=
+    zero_le_one.trans coeff_two_X_mul_X_add_one.ge
   have hLC : 0 < (betaProduct β u u).leadingCoeff := by
     rw [betaProduct, leadingCoeff_derivProduct natDegree_X_mul_X_add_one_le hA
       (betaCoeff_zero β) (betaCoeff_nonneg hβ) hu hu]
@@ -106,18 +105,11 @@ private theorem betaProduct_self_oriented_derivative_nonneg {β e ε : ℝ} (hβ
   · have h := (hloc.mono fun _ hr ↦ hr.2).leadingCoeff_mul_eval_iterate_derivative_nonneg m
     simpa only [one_pow, one_mul] using nonneg_of_mul_nonneg_right h hLC
   · have h := (hloc.mono fun _ hr ↦ hr.1).negOnePow_mul_eval_iterate_derivative_nonneg m
-    have hd : (betaProduct β u u).natDegree = 2 * u.natDegree := by
-      rw [betaProduct, natDegree_derivProduct natDegree_X_mul_X_add_one_le hA
-        (betaCoeff_zero β) (betaCoeff_nonneg hβ) hu hu]
-      ring
-    have hsign : (-1 : ℝ) ^ ((betaProduct β u u).natDegree + m) = (-1) ^ m := by
-      rw [hd, pow_add, pow_mul]
-      norm_num
-    rw [hsign] at h
-    have hmul : 0 ≤ (betaProduct β u u).leadingCoeff *
-        ((-1 : ℝ) ^ m * ((derivative^[m]) (betaProduct β u u)).eval (-1)) := by
-      nlinarith only [h]
-    exact nonneg_of_mul_nonneg_right hmul hLC
+    have hd : (betaProduct β u u).natDegree = u.natDegree + u.natDegree :=
+      natDegree_derivProduct natDegree_X_mul_X_add_one_le hA (betaCoeff_zero β)
+        (betaCoeff_nonneg hβ) hu hu
+    rw [hd, pow_add, Even.neg_one_pow ⟨u.natDegree, rfl⟩, one_mul] at h
+    exact nonneg_of_mul_nonneg_right (by nlinarith only [h]) hLC
 
 /-- The first new endpoint character level satisfies the square-test inequality at every
 source value, even when the kernel is flat to arbitrary positive order. -/

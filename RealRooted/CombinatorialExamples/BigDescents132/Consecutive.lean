@@ -639,18 +639,18 @@ theorem b132_root_u_ge_vieta {n : ℕ} (hn : 60 ≤ n)
     (i : Fin (b132 n).natDegree) {σ : ℝ} (hσ : rf i = -fu σ) :
     24 / ((n : ℝ) ^ 2 * ((n : ℝ) + 2)) ≤ fu σ := by
   rcases b132_hasSimpleNegativeRoots_of_ge_60 hn with ⟨hlc, r0, hr0_mono, hr0_prop⟩
-  have hP0 : b132 n ≠ 0 := by
-    intro h0; rw [h0, Polynomial.leadingCoeff_zero] at hlc; exact lt_irrefl 0 hlc
-  have hreq : rf = r0 := strictMono_roots_unique hP0 hm hr0_mono he (fun k => (hr0_prop k).2)
+  have hP0 : b132 n ≠ 0 := fun h0 => by simp [h0] at hlc
   have hprop : ∀ k : Fin (b132 n).natDegree, rf k < 0 ∧ (b132 n).eval (rf k) = 0 := by
-    rw [hreq]; exact hr0_prop
+    rw [strictMono_roots_unique hP0 hm hr0_mono he (fun k => (hr0_prop k).2)]
+    exact hr0_prop
   have hv := vieta_inv_root_sum hlc hm hprop
   have hc0 : (b132 n).coeff 0 = (n : ℝ) := by
     rw [Polynomial.coeff_zero_eq_eval_zero, b132_eval_zero n (by lia)]
   have hc1 : (b132 n).coeff 1 = (n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) + 5) / 24 := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (by lia : 1 ≤ n)
     rw [show 1 + m = m + 1 by lia, b132_coeff_one m]
-    push_cast; ring
+    push_cast
+    ring
   have hle_sum : (-rf i)⁻¹ ≤ ∑ k : Fin (b132 n).natDegree, (-rf k)⁻¹ :=
     Finset.single_le_sum (f := fun k : Fin (b132 n).natDegree => (-rf k)⁻¹)
       (fun k _ => inv_nonneg.mpr (neg_pos.mpr (hprop k).1).le) (Finset.mem_univ i)
@@ -658,22 +658,13 @@ theorem b132_root_u_ge_vieta {n : ℕ} (hn : 60 ≤ n)
       ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) + 5) / 24 := by
     have h2 := hv.2
     rw [hc0, hc1] at h2
-    have hn_ne : (n : ℝ) ≠ 0 := by positivity
-    apply mul_left_cancel₀ hn_ne; linarith
-  have hfu_eq : -rf i = fu σ := by linarith
-  rw [hfu_eq, hsum_eq] at hle_sum
-  have hnR : (60 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hpoly : ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) + 5) / 24 ≤
-      (n : ℝ) ^ 2 * ((n : ℝ) + 2) / 24 := by
-    have hdiff : (n : ℝ) ^ 2 * ((n : ℝ) + 2) - ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) + 5) =
-        13 * (n : ℝ) - 10 := by ring
+    apply mul_left_cancel₀ (by positivity : (n : ℝ) ≠ 0)
     linarith
-  have hinv_le : (fu σ)⁻¹ ≤ (n : ℝ) ^ 2 * ((n : ℝ) + 2) / 24 := le_trans hle_sum hpoly
-  have hden_pos : 0 < (n : ℝ) ^ 2 * ((n : ℝ) + 2) := by positivity
-  rw [div_le_iff₀ hden_pos]
-  have hm1 := mul_le_mul_of_nonneg_left hinv_le (fu_pos σ).le
-  rw [mul_inv_cancel₀ (fu_pos σ).ne'] at hm1
-  nlinarith only [hm1]
+  have hnR : (60 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hinv_le : (fu σ)⁻¹ ≤ (n : ℝ) ^ 2 * ((n : ℝ) + 2) / 24 := by
+    rw [← neg_neg (fu σ), ← hσ]
+    nlinarith only [hle_sum, hsum_eq, hnR]
+  simpa [inv_div] using inv_anti₀ (inv_pos.2 (fu_pos σ)) hinv_le
 
 /-- Derivative-free Regime L lower bound `S0 ≤ n * sin(fth σ)` at any root `-fu σ` with `σ ≤ -3`. -/
 theorem b132_root_S_ge_of_le_neg_three {N1 n : ℕ} (hN1 : 60 ≤ N1) (hn : N1 ≤ n)
@@ -685,26 +676,18 @@ theorem b132_root_S_ge_of_le_neg_three {N1 n : ℕ} (hN1 : 60 ≤ N1) (hn : N1 �
   have hcube := (regimeL_bounds hL).2.2.2.2.2.2.1
   have hN1_pos : (0 : ℝ) < (N1 : ℝ) := by positivity
   have hn_ge : (N1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hn_pos : (0 : ℝ) < (n : ℝ) := lt_of_lt_of_le hN1_pos hn_ge
+  have hn_pos : (0 : ℝ) < (n : ℝ) := hN1_pos.trans_le hn_ge
   have h1 : (245 / 100 : ℝ) * 24 / (1 + 2 / (N1 : ℝ)) ≤ (245 / 100 : ℝ) * 24 / (1 + 2 / (n : ℝ)) :=
-    by
-    refine div_le_div_of_nonneg_left (by norm_num) (by positivity) ?_
-    have := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2) hN1_pos hn_ge
-    linarith
+    by gcongr
   have h2 : (245 / 100 : ℝ) * 24 / (1 + 2 / (n : ℝ)) =
       (n : ℝ) ^ 3 * ((245 / 100 : ℝ) * (24 / ((n : ℝ) ^ 2 * ((n : ℝ) + 2)))) := by
     field_simp [hn_pos.ne', (by linarith : (n : ℝ) + 2 ≠ 0)]
   have h3 : (n : ℝ) ^ 3 * ((245 / 100 : ℝ) * (24 / ((n : ℝ) ^ 2 * ((n : ℝ) + 2)))) ≤
       ((n : ℝ) * Real.sin (fth σ)) ^ 3 := by
     rw [mul_pow]
-    refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hn_pos.le 3)
-    nlinarith only [hu, hcube]
-  have hS_pos : 0 < (n : ℝ) * Real.sin (fth σ) := mul_pos hn_pos (sin_fth_pos σ)
-  have hcube_le : S0 ^ 3 ≤ ((n : ℝ) * Real.sin (fth σ)) ^ 3 := le_trans (le_trans hS0_cube h1) (h2 ▸
-    h3)
-  by_contra hgt; push Not at hgt
-  have hsq : ((n : ℝ) * Real.sin (fth σ)) ^ 2 < S0 ^ 2 := by nlinarith only [hgt, hS_pos]
-  nlinarith only [hgt, hsq, hS_pos, hcube_le]
+    exact mul_le_mul_of_nonneg_left (by nlinarith only [hu, hcube]) (pow_nonneg hn_pos.le 3)
+  exact le_of_pow_le_pow_left₀ three_ne_zero (mul_pos hn_pos (sin_fth_pos σ)).le
+    (hS0_cube.trans (h1.trans (h2.le.trans h3)))
 
 /-- Derivative-free left-endpoint phase trapping: `0 < fPhi n σ` for EVERY root `-fu σ` of `b132 n`
 (`n ≥ 60`). -/
@@ -1478,103 +1461,79 @@ private theorem eB_sq_add_eD_sq_lt_one_La {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
 theorem b132_strictInterlaces_of_ge_60 {n : ℕ} (hn : 60 ≤ n) :
     StrictInterlaces (b132 n) (b132 (n + 1)) := by
   have htrap := b132_roots_phase_trap_of_ge_60 hn
-  have hdeg_n : (b132 n).natDegree = deg132 n := b132_natDegree n
-  have hdeg_n1 : (b132 (n + 1)).natDegree = deg132 (n + 1) := b132_natDegree (n + 1)
   refine (strictInterlaces_and_simpleNeg_of_root_signs htrap.1 (b132_leadingCoeff_pos (n + 1)) ?_ ?_
     ?_).2
-  · rw [b132_eval_zero (n + 1) (by lia)]; positivity
-  · rw [hdeg_n, hdeg_n1]; unfold deg132; lia
+  · rw [b132_eval_zero (n + 1) (by lia)]
+    positivity
+  · rw [b132_natDegree, b132_natDegree]
+    unfold deg132
+    lia
   · intro rf hrf_mono hrf_eval i
     rcases htrap.2 rf hrf_mono hrf_eval i with ⟨σ, hσ, hphase, hhi⟩
     rw [hσ]
-    have hBr : (b132 n).eval (-fu σ) = 0 := by rw [← hσ]; exact hrf_eval i
+    have hBr : (b132 n).eval (-fu σ) = 0 := hσ ▸ hrf_eval i
     have hhi_d : fPhi n σ ≤ ((deg132 n : ℝ) - 3 / 10) * Real.pi := by
-      rw [hdeg_n] at hhi; exact hhi.le
-    set j : ℕ := (b132 n).natDegree - i.val
-    have hj1 : 1 ≤ j := by have := i.isLt; dsimp only [j]; lia
-    -- Full phase bracket `(j - 1) π < fPhi n σ < j π` (combining interior trap + Vieta `0 < fPhi n
-    -- σ`)
-    have hPhi_Ioo : ((j - 1 : ℕ) : ℝ) * Real.pi < fPhi n σ ∧ fPhi n σ < (j : ℝ) * Real.pi := by
-      by_cases hlast : i.val + 1 = (b132 n).natDegree
-      · simp only [hlast, ↓reduceIte] at hphase
-        have hj_eq : j = 1 := by dsimp only [j]; lia
-        rw [hj_eq]; simp only [Nat.sub_self, Nat.cast_zero, zero_mul, Nat.cast_one, one_mul]
-        exact ⟨b132_root_fPhi_pos_of_ge_60 hn hrf_mono hrf_eval i hσ, hphase⟩
-      · simp only [hlast, ↓reduceIte] at hphase
-        exact hphase
-    -- Strict sign `(-1)^(j - 1) * sin (fPhi n σ) > 0`
-    have hsin_sign : 0 < (-1 : ℝ) ^ (j - 1) * Real.sin (fPhi n σ) := by
-      have hsub : (j : ℝ) * Real.pi - ((j - 1 : ℕ) : ℝ) * Real.pi = Real.pi := by
-        rw [Nat.cast_sub hj1]; push_cast; ring
-      have hs := Real.sin_pos_of_pos_of_lt_pi (x := fPhi n σ - ((j - 1 : ℕ) : ℝ) * Real.pi)
-        (by linarith [hPhi_Ioo.1]) (by linarith [hPhi_Ioo.2, hsub])
-      have hsin_eq : Real.sin (fPhi n σ - ((j - 1 : ℕ) : ℝ) * Real.pi) =
-          (-1 : ℝ) ^ (j - 1) * Real.sin (fPhi n σ) := by
-        rw [Real.sin_sub, Real.cos_nat_mul_pi, Real.sin_nat_mul_pi, mul_zero, sub_zero, mul_comm]
-      rwa [hsin_eq] at hs
-    -- Bound `|cos (fPhi n σ)| ≤ eB n σ` at the root `b132 n (-fu σ) = 0`
+      rw [b132_natDegree] at hhi
+      exact hhi.le
+    obtain ⟨m, hm⟩ : ∃ m, (b132 n).natDegree - i.val = m + 1 :=
+      ⟨(b132 n).natDegree - i.val - 1, by lia [i.isLt]⟩
+    rw [hm]
+    -- Full phase bracket `m π < fPhi n σ < (m + 1) π` (interior trap + Vieta `0 < fPhi n σ`)
+    have hPhi_Ioo : (m : ℝ) * Real.pi < fPhi n σ ∧ fPhi n σ < ((m : ℝ) + 1) * Real.pi := by
+      split_ifs at hphase with hlast
+      · obtain rfl : m = 0 := by lia
+        exact ⟨by simpa using b132_root_fPhi_pos_of_ge_60 hn hrf_mono hrf_eval i hσ,
+          by simpa using hphase⟩
+      · rw [show (b132 n).natDegree - i.val - 1 = m by lia, hm] at hphase
+        exact_mod_cast hphase
+    have hsin_sign : 0 < (-1 : ℝ) ^ m * Real.sin (fPhi n σ) := by
+      rw [← Real.sin_sub_nat_mul_pi]
+      exact Real.sin_pos_of_pos_of_lt_pi (by linarith [hPhi_Ioo.1]) (by linarith [hPhi_Ioo.2])
     set AmpB : ℝ := 2 * alphaCoeff n * (fR σ)⁻¹ ^ n * ‖fg σ (fzc σ)‖
     have hAmpB : 0 < AmpB := mul_pos (mul_pos (mul_pos (by norm_num) (alphaCoeff_pos n))
       (pow_pos (inv_pos.mpr (fR_pos σ)) n)) (norm_pos_iff.mpr (fg_zc_ne_zero σ))
     have hcos_le : |Real.cos (fPhi n σ)| ≤ eB n σ := by
       have h1 := b132_sub_Mmain_le_eB (by lia : 2 ≤ n) σ
-      rw [hBr, zero_sub, abs_neg] at h1
-      have hM : |mmain n σ| = AmpB * |Real.cos (fPhi n σ)| := by
-        unfold mmain; change |AmpB * Real.cos (fPhi n σ)| = _; rw [abs_mul, abs_of_pos hAmpB]
-      rw [hM] at h1
+      rw [hBr, zero_sub, abs_neg, show mmain n σ = AmpB * Real.cos (fPhi n σ) from rfl, abs_mul,
+        abs_of_pos hAmpB] at h1
       exact le_of_mul_le_mul_left h1 hAmpB
-    -- Unified `eB² + eD² < 1` across all regimes
     have hsq_lt : (eB n σ) ^ 2 + (eD n σ) ^ 2 < 1 := by
       by_cases hL : σ ≤ -3
       · by_cases hLa : (n : ℝ) * Real.sin (fth σ) ≤ 48 / 10
-        · refine eB_sq_add_eD_sq_lt_one_La hn hL hLa ?_ ?_
-          · intro _
-            exact b132_root_S_ge_of_le_neg_three (N1 := 60) (S0 := 3846 / 1000) le_rfl hn hrf_mono
-              hrf_eval i hσ hL
-              (by norm_num)
-          · intro hn75
-            exact b132_root_S_ge_of_le_neg_three (N1 := 75) (S0 := 3854 / 1000) (by lia) hn75
-              hrf_mono hrf_eval i hσ hL
-              (by norm_num)
+        · exact eB_sq_add_eD_sq_lt_one_La hn hL hLa
+            (fun _ => b132_root_S_ge_of_le_neg_three (N1 := 60) (S0 := 3846 / 1000) le_rfl hn
+              hrf_mono hrf_eval i hσ hL (by norm_num))
+            (fun hn75 => b132_root_S_ge_of_le_neg_three (N1 := 75) (S0 := 3854 / 1000) (by lia)
+              hn75 hrf_mono hrf_eval i hσ hL (by norm_num))
         · exact eB_sq_add_eD_sq_lt_one_ML_Lb hn (Or.inr ⟨hL, le_of_not_ge hLa⟩)
       · by_cases hML : σ ≤ -(3 / 2 : ℝ)
         · exact eB_sq_add_eD_sq_lt_one_ML_Lb hn (Or.inl ⟨le_of_not_ge hL, hML⟩)
         · by_cases hM : σ ≤ 2
           · exact eB_sq_add_eD_sq_lt_one_cboxes hn (le_of_not_ge hML) hM
           · exact eB_sq_add_eD_sq_lt_one_regimeR hn (le_of_not_ge hM) hhi_d
-    -- Deduce `eD n σ < (-1)^(j - 1) * sin (fPhi n σ)` and hence `0 < (-1)^j * b132 (n + 1) (-fu σ)`
-    have hsin_sq : 1 - (eB n σ) ^ 2 ≤ ((-1 : ℝ) ^ (j - 1) * Real.sin (fPhi n σ)) ^ 2 := by
-      rw [mul_pow, show ((-1 : ℝ) ^ (j - 1)) ^ 2 = 1 by rw [← pow_mul, mul_comm, pow_mul]; norm_num,
-        one_mul]
-      have hcs : (Real.cos (fPhi n σ)) ^ 2 ≤ (eB n σ) ^ 2 := by
-        rw [← sq_abs (Real.cos (fPhi n σ))]
-        nlinarith only [hcos_le, abs_nonneg (Real.cos (fPhi n σ))]
-      linarith [Real.sin_sq_add_cos_sq (fPhi n σ)]
-    have heD_lt : eD n σ < (-1 : ℝ) ^ (j - 1) * Real.sin (fPhi n σ) := by
-      have heD_nn := eD_nonneg (by lia : 2 ≤ n) σ
-      nlinarith only [hsq_lt, hsin_sq, heD_nn, hsin_sign]
+    -- Deduce `eD n σ < (-1)^m * sin (fPhi n σ)`, hence `0 < (-1)^(m + 1) * b132 (n + 1) (-fu σ)`
+    have hsin_sq : 1 - (eB n σ) ^ 2 ≤ ((-1 : ℝ) ^ m * Real.sin (fPhi n σ)) ^ 2 := by
+      rw [mul_pow, ← pow_mul, mul_comm m, pow_mul, neg_one_sq, one_pow, one_mul]
+      nlinarith only [Real.sin_sq_add_cos_sq (fPhi n σ), abs_nonneg (Real.cos (fPhi n σ)),
+        hcos_le, sq_abs (Real.cos (fPhi n σ))]
+    have heD_lt : eD n σ < (-1 : ℝ) ^ m * Real.sin (fPhi n σ) := by
+      nlinarith only [hsq_lt, hsin_sq, eD_nonneg (by lia : 2 ≤ n) σ, hsin_sign]
     set AmpD : ℝ := 2 * alphaCoeff (n + 1) * (fR σ)⁻¹ ^ n * ‖fg σ (fzc σ)‖
     have hAmpD : 0 < AmpD := mul_pos (mul_pos (mul_pos (by norm_num) (alphaCoeff_pos (n + 1)))
       (pow_pos (inv_pos.mpr (fR_pos σ)) n)) (norm_pos_iff.mpr (fg_zc_ne_zero σ))
-    have herrD := dop_sub_Dmain_le_eD (by lia : 2 ≤ n) σ
-    have hpow_j : (-1 : ℝ) ^ j = -((-1 : ℝ) ^ (j - 1)) := by
-      have : j = (j - 1) + 1 := by lia
-      conv_lhs => rw [this, pow_succ]
-      ring
-    have hDmain_mul : (-1 : ℝ) ^ j * dmain n σ = AmpD * ((-1 : ℝ) ^ (j - 1) * Real.sin (fPhi n σ))
-      := by
-      unfold dmain; change (-1 : ℝ) ^ j * (-AmpD * Real.sin (fPhi n σ)) = _
-      rw [hpow_j]; ring
-    have hDop_pos : 0 < (-1 : ℝ) ^ j * dop n σ := by
-      have habs : |(-1 : ℝ) ^ j * dop n σ - (-1 : ℝ) ^ j * dmain n σ| ≤ AmpD * eD n σ := by
-        rw [← mul_sub, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]; exact herrD
-      have hlb := (abs_le.mp habs).1
-      rw [hDmain_mul] at hlb
-      nlinarith only [hlb, heD_lt, hAmpD]
+    have hb := abs_le.mp (dop_sub_Dmain_le_eD (by lia : 2 ≤ n) σ)
+    have hD : dmain n σ = -AmpD * Real.sin (fPhi n σ) := by
+      unfold dmain
+      rfl
     have hDop_eq : dop n σ = (fR σ / Real.sin (fth σ)) * (b132 (n + 1)).eval (-fu σ) := by
-      unfold dop; rw [hBr, mul_zero, sub_zero]; ring
-    rw [hDop_eq, show (-1 : ℝ) ^ j * ((fR σ / Real.sin (fth σ)) * (b132 (n + 1)).eval (-fu σ)) =
-      (fR σ / Real.sin (fth σ)) * ((-1 : ℝ) ^ j * (b132 (n + 1)).eval (-fu σ)) by ring] at hDop_pos
+      unfold dop
+      rw [hBr, mul_zero, sub_zero]
+      ring
+    have hDop_pos : 0 < (-1 : ℝ) ^ (m + 1) * dop n σ := by
+      rw [hD] at hb
+      rcases neg_one_pow_eq_or ℝ m with h | h <;> rw [h] at hsin_sign heD_lt <;>
+        rw [pow_succ, h] <;> nlinarith only [mul_pos hAmpD (sub_pos.2 heD_lt), hb.1, hb.2]
+    rw [hDop_eq, mul_left_comm] at hDop_pos
     exact pos_of_mul_pos_right hDop_pos (div_pos (fR_pos σ) (sin_fth_pos σ)).le
 
 

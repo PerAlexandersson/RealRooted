@@ -358,7 +358,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 42 | `RealRooted.coeff_diagonalOperator` | `RealRooted.MultiplierSequence` |  |
 | 29 | `Polynomial.coeff_sum_range_monomial` | `RealRooted.Mathlib.Algebra.Polynomial.Coeff` | The coefficient of a finite initial-segment monomial sum. |
 | 27 | `RealRooted.coeff_jensenPolynomial` | `RealRooted.MultiplierSequence` |  |
-| 26 | `RealRooted.coeff_two_X_mul_X_add_one` | `RealRooted.DerivativeProduct.Associative` | The `X ^ 2`-coefficient of the diamond weight `X * (X + 1)` is `1`. |
+| 25 | `RealRooted.coeff_two_X_mul_X_add_one` | `RealRooted.DerivativeProduct.Associative` | The `X ^ 2`-coefficient of the diamond weight `X * (X + 1)` is `1`. |
 | 22 | `RealRooted.coeff_theta` | `RealRooted.EulerOperator` |  |
 | 21 | `Polynomial.coeff_comp_neg_X` | `RealRooted.Mathlib.Algebra.Polynomial.Degree.Lemmas` | The coefficients of `p.comp (-X)` are those of `p` with alternating signs. |
 | 19 | `RealRooted.coeff_narayanaPolynomial_of_le` | `RealRooted.NarayanaTransformation.Coefficients` |  |

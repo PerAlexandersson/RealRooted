@@ -84,28 +84,19 @@ theorem bellImmigration_eq_sum_bernstein (j k : ℕ) (t : ℝ) :
           thresholdBell j (k - r)) =
       ∑ r ∈ range (k + 1),
         C ((bernsteinPolynomial ℝ k i).eval t * (i.choose r : ℝ)) *
-          thresholdBell j (k - r) := by
-    apply sum_subset (range_mono (by have := mem_range.mp hi; lia))
-    intro r _ hr
-    have hc : i.choose r = 0 := Nat.choose_eq_zero_of_lt (by
-      have := not_lt.mp (mt mem_range.mpr hr)
-      lia)
-    rw [hc]
-    simp only [Nat.cast_zero, mul_zero, map_zero, zero_mul]
-  calc
-    bellImmigration j k t = ∑ i ∈ range (k + 1),
-        C ((bernsteinPolynomial ℝ k i).eval t) * bellPascalState j k i := by
-      simp only [bellImmigration, bellPascalState, mul_sum, ← mul_assoc, ← C_mul]
-      rw [sum_congr rfl hext, sum_comm]
-      apply sum_congr rfl
-      intro r hr
-      rw [← sum_mul, ← map_sum,
-        sum_bernstein_eval_mul_choose k r (by have := mem_range.mp hr; lia) t]
-    _ = _ := by
-      apply sum_congr rfl
-      intro i _
-      simp only [bernsteinPolynomial, eval_mul, eval_pow, eval_X, eval_sub, eval_one,
-        eval_natCast]
+          thresholdBell j (k - r) :=
+    sum_subset (range_mono (by have := mem_range.mp hi; lia)) fun r _ hr ↦ by
+      simp [Nat.choose_eq_zero_of_lt (by simpa using hr)]
+  have h : bellImmigration j k t = ∑ i ∈ range (k + 1),
+      C ((bernsteinPolynomial ℝ k i).eval t) * bellPascalState j k i := by
+    simp only [bellImmigration, bellPascalState, mul_sum, ← mul_assoc, ← C_mul]
+    rw [sum_congr rfl hext, sum_comm]
+    refine sum_congr rfl fun r hr ↦ ?_
+    rw [← sum_mul, ← map_sum,
+      sum_bernstein_eval_mul_choose k r (by have := mem_range.mp hr; lia) t]
+  rw [h]
+  refine sum_congr rfl fun i _ ↦ ?_
+  simp only [bernsteinPolynomial, eval_mul, eval_pow, eval_X, eval_sub, eval_one, eval_natCast]
 
 /-- Ordinary adjacency implies the full singleton-immigration interval. -/
 theorem bellImmigration_interl_of_adjacency {j : ℕ} (hj : 3 ≤ j)

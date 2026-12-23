@@ -84,31 +84,15 @@ lemma bezoutEntry.wronskian (p q : ℝ[X]) (n : ℕ) (t : ℝ)
     bezoutEntry p q i.val j.val * t ^ (i.val + j.val) =
     p.derivative.eval t * q.eval t -
     p.eval t * q.derivative.eval t := by
-  have h_apply : deriv (fun t₁ ↦ (t₁ - t) * ∑ i : Fin n, ∑ j : Fin n,
-        bezoutEntry p q i.val j.val * t₁ ^ i.val * t ^ j.val) t =
-      deriv (fun t₁ ↦ p.eval t₁ * q.eval t - p.eval t * q.eval t₁) t :=
-    Filter.EventuallyEq.deriv_eq <| Filter.Eventually.of_forall fun t₁ ↦
-      bezoutEntry.bilinear_mul_sub p q t₁ t hp hq
-  have h_left : deriv (fun t₁ ↦ (t₁ - t) * ∑ i : Fin n, ∑ j : Fin n,
-        bezoutEntry p q i.val j.val * t₁ ^ i.val * t ^ j.val) t =
-      ∑ i : Fin n, ∑ j : Fin n, bezoutEntry p q i.val j.val * t ^ i.val * t ^ j.val := by
-    have h_sub : HasDerivAt (fun t₁ : ℝ ↦ t₁ - t) 1 t := by
-      simpa using (hasDerivAt_id' t).sub_const t
-    have h_sum : HasDerivAt
-        (fun t₁ : ℝ ↦ ∑ i : Fin n, ∑ j : Fin n,
-          bezoutEntry p q i.val j.val * t₁ ^ i.val * t ^ j.val)
-        (∑ i : Fin n, ∑ j : Fin n,
-          ((i.val : ℝ) * t ^ (i.val - 1)) * bezoutEntry p q i.val j.val * t ^ j.val) t := by
-      refine HasDerivAt.fun_sum fun i _ ↦ HasDerivAt.fun_sum fun j _ ↦ ?_
-      simpa [mul_assoc, mul_comm, mul_left_comm] using
-        ((hasDerivAt_pow i.val t).const_mul (bezoutEntry p q i.val j.val)).mul_const (t ^ j.val)
-    simpa [sub_self, zero_mul, one_mul, mul_assoc, mul_comm, mul_left_comm, Pi.mul_def] using
-      (h_sub.mul h_sum).deriv
-  have h_deriv : deriv (fun t₁ ↦ p.eval t₁ * q.eval t - p.eval t * q.eval t₁) t =
-      p.derivative.eval t * q.eval t - p.eval t * q.derivative.eval t :=
-    HasDerivAt.deriv <| ((p.hasDerivAt t).mul_const (q.eval t)).sub
-      (HasDerivAt.const_mul (p.eval t) (q.hasDerivAt t))
-  grind
+  have hS : DifferentiableAt ℝ (fun t₁ : ℝ ↦ ∑ i : Fin n, ∑ j : Fin n,
+      bezoutEntry p q i.val j.val * t₁ ^ i.val * t ^ j.val) t := by fun_prop
+  have hG : HasDerivAt (fun t₁ ↦ p.eval t₁ * q.eval t - p.eval t * q.eval t₁)
+      (p.derivative.eval t * q.eval t - p.eval t * q.derivative.eval t) t :=
+    ((p.hasDerivAt t).mul_const _).sub ((q.hasDerivAt t).const_mul _)
+  have h := (hG.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t₁ ↦
+    bezoutEntry.bilinear_mul_sub p q t₁ t hp hq)).unique
+    (((hasDerivAt_id' t).sub_const t).mul hS.hasDerivAt)
+  simpa [pow_add, mul_assoc] using h.symm
 
 lemma bezoutMatrix.vandermonde_diagonal (p q : ℝ[X]) (n : ℕ) (t : ℝ)
     (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :

@@ -127,29 +127,21 @@ theorem bandedSymbol_expand {R : Type*} [CommRing R] (Q : R[X]) (r : ℕ)
   have hd' : (0 : ℤ) < d := by exact_mod_cast hd
   by_cases hk : (d : ℤ) ∣ k
   · obtain ⟨j, rfl⟩ := hk
-    have hdiv : ((d : ℤ) * j) / d = j := Int.mul_ediv_cancel_left j hd'.ne'
     have hlt : (d : ℤ) * j < -((d * r : ℕ) : ℤ) ↔ j < -(r : ℤ) := by
       rw [Nat.cast_mul, ← mul_neg, mul_lt_mul_iff_right₀ hd']
-    simp only [dilatedSymbol, dvd_mul_right, ite_true, hdiv, bandedSymbol, hlt]
+    simp only [dilatedSymbol, dvd_mul_right, ite_true, Int.mul_ediv_cancel_left _ hd'.ne',
+      bandedSymbol, hlt]
     split_ifs with hj
     · rfl
-    · have hindex : ((d : ℤ) * j + ((d * r : ℕ) : ℤ)).toNat =
-          (j + r).toNat * d := by
-        rw [Nat.cast_mul, ← mul_add, Int.toNat_mul (Int.natCast_nonneg d) (by lia),
-          Int.toNat_natCast, mul_comm]
-      rw [hindex, coeff_expand_mul hd]
+    · rw [Nat.cast_mul, ← mul_add, Int.toNat_mul hd'.le (by lia), Int.toNat_natCast, mul_comm,
+        coeff_expand_mul hd]
   · simp only [dilatedSymbol, hk, ite_false, bandedSymbol]
     split_ifs with hlt
     · rfl
-    · rw [coeff_expand hd]
-      have hn : 0 ≤ k + ((d * r : ℕ) : ℤ) := by lia
-      have hnd : ¬d ∣ (k + ((d * r : ℕ) : ℤ)).toNat := by
-        intro h
-        have he : (d : ℤ) ∣ k + ((d * r : ℕ) : ℤ) := by
-          simpa only [Int.toNat_of_nonneg hn] using
-            (Int.natCast_dvd_natCast.mpr h)
-        exact hk ((dvd_add_left (by exact_mod_cast (dvd_mul_right d r))).mp he)
-      simp only [hnd, ite_false]
+    · have hn : 0 ≤ k + ((d * r : ℕ) : ℤ) := by lia
+      rw [coeff_expand hd, ite_eq_right]
+      rw [← Int.natCast_dvd_natCast, Int.toNat_of_nonneg hn]
+      exact fun he => hk ((dvd_add_left (by exact_mod_cast dvd_mul_right d r)).mp he)
 
 /-- Liminf zero limits persist under periodic dilation of a Laurent symbol.
 The smaller blocks tend to infinity through all section sizes. -/

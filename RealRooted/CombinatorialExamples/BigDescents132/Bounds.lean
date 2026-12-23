@@ -1729,33 +1729,25 @@ theorem eB_lt_55_100_on_phase {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
 theorem b132_fence_sign_int {n j : ℕ} (hn : 60 ≤ n) (hj1 : 1 ≤ j) (hj2 : j ≤ deg132 n - 1)
     {σ : ℝ} (hΦ : fPhi n σ = (j : ℝ) * Real.pi) :
     0 < (-1 : ℝ) ^ j * (b132 n).eval (-fu σ) := by
-  have hd : 38 ≤ deg132 n := by unfold deg132; lia
-  have hlo : Real.pi ≤ fPhi n σ := by
-    rw [hΦ]; have hjR : (1 : ℝ) ≤ (j : ℝ) := by exact_mod_cast hj1
-    nlinarith only [hjR, Real.pi_pos]
-  have hhi : fPhi n σ ≤ ((deg132 n : ℝ) - 3 / 10) * Real.pi := by
-    rw [hΦ]
-    have hjR : (j : ℝ) ≤ (deg132 n : ℝ) - 1 := by
-      have : j + 1 ≤ deg132 n := by lia
-      have hcast : ((j + 1 : ℕ) : ℝ) ≤ (deg132 n : ℝ) := by exact_mod_cast this
-      push_cast at hcast; linarith
-    nlinarith only [hjR, Real.pi_pos]
-  have heb := eB_lt_55_100_on_phase hn hlo hhi
+  have hd : 38 ≤ deg132 n := by
+    unfold deg132
+    lia
+  have hj1R : (1 : ℝ) ≤ j := by exact_mod_cast hj1
+  have hj2R : (j : ℝ) + 1 ≤ deg132 n := by exact_mod_cast (by lia : j + 1 ≤ deg132 n)
+  have heb := eB_lt_55_100_on_phase hn (by nlinarith only [hΦ, hj1R, Real.pi_pos])
+    (by nlinarith only [hΦ, hj2R, Real.pi_pos])
   have herr := b132_sub_Mmain_le_eB (by lia : 2 ≤ n) σ
   set Amp : ℝ := 2 * alphaCoeff n * (fR σ)⁻¹ ^ n * ‖fg σ (fzc σ)‖
   have hAmp : 0 < Amp := mul_pos (mul_pos (mul_pos (by norm_num) (alphaCoeff_pos n))
     (pow_pos (inv_pos.mpr (fR_pos σ)) n)) (norm_pos_iff.mpr (fg_zc_ne_zero σ))
   have hM : mmain n σ = Amp * (-1 : ℝ) ^ j := by
-    unfold mmain; change Amp * Real.cos (fPhi n σ) = _
+    unfold mmain
+    change Amp * Real.cos (fPhi n σ) = _
     rw [hΦ, Real.cos_nat_mul_pi]
-  have hsq : ((-1 : ℝ) ^ j) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-  have habs : |(-1 : ℝ) ^ j * (b132 n).eval (-fu σ) - Amp| ≤ Amp * eB n σ := by
-    have hrew : (-1 : ℝ) ^ j * (b132 n).eval (-fu σ) - Amp =
-        (-1 : ℝ) ^ j * ((b132 n).eval (-fu σ) - mmain n σ) := by
-      rw [hM, mul_sub, mul_left_comm, ← sq, hsq, mul_one]
-    rwa [hrew, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-  have hlb := (abs_le.mp habs).1
-  nlinarith only [hlb, heb, hAmp]
+  rw [hM] at herr
+  have hb := abs_le.mp herr
+  rcases neg_one_pow_eq_or ℝ j with h | h <;> rw [h] at hb ⊢ <;>
+    nlinarith only [hb.1, hb.2, heb, hAmp]
 
 /-- Sign of `b132 n (-fu σ)` at the right fence `fPhi n σ = (deg132 n - 3/10) * π`. -/
 theorem b132_fence_sign_hi {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}

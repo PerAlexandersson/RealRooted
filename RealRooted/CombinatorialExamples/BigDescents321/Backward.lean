@@ -263,7 +263,6 @@ theorem backward_criterion {k : ℕ} (hk : 4 ≤ k) (c : ℕ → ℝ) (hodd : �
   rw [split, split]
   have hc1 := hodd 1 rfl
   have hc3 := hodd 3 rfl
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast (show 2 ≤ k by lia)
   have hH2 := backH_two (k := k) (by lia) x
   have hH21 := backH_two (k := k) (by lia) 1
   have term : ∀ j ∈ Ico 4 k, c j * (1 - x ^ 2) + c j * backH k 1 j * x ^ 2 ≤
@@ -280,15 +279,6 @@ theorem backward_criterion {k : ℕ} (hk : 4 ≤ k) (c : ℕ → ℝ) (hodd : �
   have hsum := sum_le_sum term
   rw [sum_add_distrib, ← sum_mul, ← sum_mul] at hsum
   rw [backH_zero, backH_zero, hc1, hc3, hH2, hH21]
-  have hk0 : (k : ℝ) ≠ 0 := by positivity
-  have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-  have e : c 2 * ((2 * (k : ℝ) + 1) * (2 * k - 1) / (k * (k + 1)) * x ^ 2 - ((k : ℝ) - 1) / k) =
-      -(((k : ℝ) - 1) / k * c 2) * (1 - x ^ 2) +
-        c 2 * ((2 * (k : ℝ) + 1) * (2 * k - 1) / (k * (k + 1)) * 1 ^ 2 - ((k : ℝ) - 1) / k) *
-          x ^ 2 := by
-    field_simp
-    ring
-  rw [e]
-  nlinarith [hsum]
+  linarith [hsum]
 
 end RealRooted.BigDescents321

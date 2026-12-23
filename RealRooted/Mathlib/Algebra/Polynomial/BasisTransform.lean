@@ -240,23 +240,13 @@ theorem basisTransform_X_mul_of_succ_index_derivative
         D * (basisTransform B p).derivative := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      simp only [mul_add, derivative_add, basisTransform_add, hp, hq]
-      ring
+    simp only [mul_add, derivative_add, basisTransform_add, hp, hq]
+    ring
   | monomial n a =>
-      cases n with
-      | zero =>
-          rw [Polynomial.X_mul_monomial, basisTransform_monomial, hsucc,
-            basisTransform_monomial]
-          simp
-          ring
-      | succ n =>
-          rw [Polynomial.X_mul_monomial, basisTransform_monomial, hsucc,
-            basisTransform_monomial]
-          simp only [derivative_monomial, Polynomial.X_mul_monomial,
-            basisTransform_monomial, derivative_mul, derivative_C, zero_mul,
-            zero_add]
-          simp [map_natCast]
-          ring
+    rw [Polynomial.X_mul_monomial, basisTransform_monomial, hsucc, basisTransform_monomial]
+    cases n <;>
+      simp [Polynomial.X_mul_monomial, basisTransform_monomial, map_natCast] <;>
+      ring
 
 /-- The affine factor version of
 `basisTransform_X_mul_of_succ_derivative`. -/

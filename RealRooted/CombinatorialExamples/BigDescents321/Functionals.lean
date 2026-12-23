@@ -216,8 +216,7 @@ theorem psiQ_rec (m : ℕ) :
 
 /-- `β_n ψ_(n-2) = ψ(q_n)`, from `ψ(c R_n) = (4/3) b_(n,0) = 0`. -/
 theorem betaN_mul_psiW {k : ℕ} (hk : 2 ≤ k) : betaN (k + 2) * psiW k = psiQ (k + 2) := by
-  have hr : ∀ j, k - 1 < j → residCoord (k + 2) j = 0 := fun j hj ↦
-    residCoord_of_lt (by lia)
+  have hr : ∀ j, k - 1 < j → residCoord (k + 2) j = 0 := fun j hj ↦ residCoord_of_lt (by lia)
   have hxr : ∀ j, k < j → xShift (residCoord (k + 2)) j = 0 := fun j hj ↦ by
     simp only [xShift, hr (j + 1) (by lia), zero_mul, zero_div, add_zero, hr (j - 1) (by lia),
       ite_self]
@@ -231,15 +230,10 @@ theorem betaN_mul_psiW {k : ℕ} (hk : 2 ≤ k) : betaN (k + 2) * psiW k = psiQ 
     rw [← psiSum, psiSum_eq_of_le hxr (by lia), hx, residCoord_of_le (by lia)]
     simp [residRaw]
   have h2 : ∑ i ∈ range (k + 2 + 1), sqShift k i * psiW i = 0 := by
-    have hs1 : ∀ j, k < j → (fun i ↦ if i = k then (1 : ℚ) else 0) j = 0 := fun j hj ↦ by
-      simp only [show j ≠ k by lia, ↓reduceIte]
-    have hs2 : ∀ j, k + 1 < j → xShift (fun i ↦ if i = k then (1 : ℚ) else 0) j = 0 :=
-      fun j hj ↦ by
-        rw [xShift_single]
-        simp only [show j ≠ k + 1 by lia, show j + 1 ≠ k by lia, ↓reduceIte, add_zero]
-    rw [← psiSum, sqShift, psiSum_xShift hs2, xShift_single]
-    simp only [show (0 : ℕ) ≠ k + 1 by lia, show 0 + 1 ≠ k by lia, ↓reduceIte, add_zero,
-      mul_zero]
+    have hs : ∀ j, k + 1 < j → xShift (fun i ↦ if i = k then (1 : ℚ) else 0) j = 0 :=
+      fun j hj ↦ by simp [xShift_single, show j ≠ k + 1 by lia, show j + 1 ≠ k by lia]
+    rw [← psiSum, sqShift, psiSum_xShift hs]
+    simp [xShift_single, show 1 ≠ k by lia]
   rw [h1, h2, ← psiSum] at hsum
   simp only [psiQ]
   linarith
@@ -307,18 +301,13 @@ noncomputable def epsN (n : ℕ) : ℚ :=
 theorem betaN_rec {k : ℕ} (hk : 2 ≤ k) :
     betaN (k + 4) = -((k : ℚ) + 2) / (8 * (k + 3)) * betaN (k + 2) -
       1 / (((k : ℚ) + 4) * (k + 6)) + epsN (k + 4) := by
-  have h3 : ((k : ℚ) + 3) ≠ 0 := by positivity
-  have h4 : ((k : ℚ) + 4) ≠ 0 := by positivity
-  have h5 : ((k : ℚ) + 5) ≠ 0 := by positivity
-  have h6 : ((k : ℚ) + 6) ≠ 0 := by positivity
   rcases Nat.even_or_odd' k with ⟨i, rfl | rfl⟩
   · have hb1 := betaN_mul_eval_zero (k := 2 * i + 2) (by lia)
     have hb0 := betaN_mul_eval_zero hk
     have hq := transformed_eval_zero_rec (2 * i + 2)
     have hg1 := gegen_eval_zero_rec (2 * i)
     have hg2 := gegen_eval_zero_rec (2 * i + 2)
-    have hg : (gegen (2 * i + 2)).eval 0 ≠ 0 := by
-      rw [show 2 * i + 2 = 2 * (i + 1) by ring]; exact gegen_eval_zero_ne_zero _
+    have hg : (gegen (2 * i + 2)).eval 0 ≠ 0 := gegen_eval_zero_ne_zero (i + 1)
     simp only [epsN, show (2 * i + 4) % 2 = 0 by lia, ↓reduceIte, add_zero]
     rw [show 2 * i + 2 + 2 = 2 * i + 4 by ring] at hb1 hq hg2
     push_cast at hg1 hg2 hq ⊢
@@ -331,32 +320,22 @@ theorem betaN_rec {k : ℕ} (hk : 2 ≤ k) :
   · have hb1 := betaN_mul_psiW (k := 2 * i + 1 + 2) (by lia)
     have hb0 := betaN_mul_psiW hk
     have hT := psiQ_rec (2 * i + 1 + 2)
-    have r1 := psiW_rec (2 * i + 1)
-    have r2 := psiW_rec (2 * i + 1 + 2)
-    have hp : psiW (2 * i + 1 + 2) ≠ 0 := by
-      rw [show 2 * i + 1 + 2 = 2 * (i + 1) + 1 by ring]; exact psiW_ne_zero _
+    have hp : psiW (2 * i + 1 + 2) ≠ 0 := psiW_ne_zero (i + 1)
     simp only [epsN, show ¬ ((2 * i + 1 + 4) % 2 = 0) by lia, ↓reduceIte,
       show 2 * i + 1 + 4 - 2 = 2 * i + 1 + 2 by lia]
-    rw [show 2 * i + 1 + 2 + 2 = 2 * i + 1 + 4 by ring] at hb1 r2
+    rw [show 2 * i + 1 + 2 + 2 = 2 * i + 1 + 4 by ring] at hb1
     rw [show 2 * i + 1 + 2 + 3 = 2 * i + 1 + 4 + 1 by ring,
       show 2 * i + 1 + 2 + 2 = 2 * i + 1 + 4 by ring] at hT
-    push_cast at r1 r2 hT ⊢
-    have e1 : psiW (2 * i + 1) =
-        -(2 * (i : ℚ) + 1 + 2) / (2 * (i : ℚ) + 1 + 3) * psiW (2 * i + 1 + 2) := by
-      have : (2 * (i : ℚ) + 1 + 3) ≠ 0 := by positivity
-      field_simp
-      linear_combination r1
-    have e2 : psiW (2 * i + 1 + 4) =
-        -(2 * (i : ℚ) + 1 + 2 + 3) / (2 * (i : ℚ) + 1 + 2 + 2) * psiW (2 * i + 1 + 2) := by
-      have : (2 * (i : ℚ) + 1 + 2 + 2) ≠ 0 := by positivity
-      field_simp
-      linear_combination r2
+    push_cast at hT ⊢
     have eT : psiQ (2 * i + 1 + 4) = 4 / 3 * transformedCoord (2 * i + 1 + 4 + 1) 0 +
         psiQ (2 * i + 1 + 2) / 8 +
           psiW (2 * i + 1 + 4) / ((2 * (i : ℚ) + 1 + 2 + 3) * (2 * (i : ℚ) + 1 + 2 + 4)) := by
       linear_combination -hT
     apply mul_right_cancel₀ hp
-    rw [hb1, eT, ← hb0, e1, e2]
+    rw [hb1, eT, ← hb0]
+    field_simp
+    simp only [psiW]
+    push_cast
     field_simp
     ring
 

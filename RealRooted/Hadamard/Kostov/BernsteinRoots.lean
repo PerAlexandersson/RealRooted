@@ -463,12 +463,7 @@ lemma bbsum_eq_zero : ∀ (n : ℕ) (c : ℕ → ℝ),
   | succ n ih =>
     intro c h
     have h0 : c 0 = 0 := by
-      have := congrArg (eval 0) h
-      rw [eval_finsetSum, Finset.sum_eq_single 0] at this
-      · simpa [bb] using this
-      · intro k _ hk
-        rw [eval_mul, bb_eval_zero, ite_eq_right hk, mul_zero]
-      · intro h; simp at h
+      simpa [eval_finsetSum, Finset.sum_range_succ', bb_eval_zero] using congrArg (eval 0) h
     rw [Finset.sum_range_succ', h0, map_zero, zero_mul, add_zero] at h
     have h' : X * ∑ k ∈ Finset.range (n + 1), C (c (k + 1)) * bb n k = 0 := by
       rw [← h, Finset.mul_sum]
@@ -476,11 +471,9 @@ lemma bbsum_eq_zero : ∀ (n : ℕ) (c : ℕ → ℝ),
       rw [bb, bb, show n + 1 - (k + 1) = n - k by lia, pow_succ]
       ring
     have h'' := (mul_eq_zero.mp h').resolve_left X_ne_zero
-    intro k hk
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
+    rintro (_ | k) hk
     · exact h0
-    · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by lia⟩
-      exact ih (fun k => c (k + 1)) h'' k' (by lia)
+    · exact ih (fun k => c (k + 1)) h'' k (by lia)
 
 /-- `Ψ_n T = ∑_k T_k X^k (1-X)^(n-k)`, i.e. `(1-y)^n T(y/(1-y))`. -/
 def Psi (n : ℕ) (T : ℝ[X]) : ℝ[X] := ∑ k ∈ Finset.range (n + 1), C (T.coeff k) * bb n k

@@ -79,22 +79,12 @@ private theorem barrierLine_data {m : ℕ} {p : MvPolynomial (Fin m) ℝ}
         (F.map (algebraMap ℝ ℂ)).eval w ≠ 0 ∧
           ((G.map (algebraMap ℝ ℂ)).eval w /
             (F.map (algebraMap ℝ ℂ)).eval w).im ≤ 0) := by
-  let F := coordinateRestriction z j p
-  let G := coordinateRestriction z j (MvPolynomial.pderiv i p)
-  have hFpos : 0 < F.eval 0 := by
-    dsimp [F]
-    exact coordinateRestriction_eval_pos_of_aboveRoots j habove 0 (by positivity)
-  have hFne : F ≠ 0 := by
-    intro hzero
-    rw [hzero] at hFpos
-    simp at hFpos
-  have hFsplit : F.Splits := by
-    rcases hstable.orZero.coordinateRestriction_zero_or_splits z j with hzero | hsplits
-    · exact False.elim (hFne hzero)
-    · exact hsplits
-  refine ⟨hFne, hFsplit, ?_⟩
-  intro w hw
-  simpa [F, G] using hstable.cross_coordinate_ratio_nonpos habove i j hw
+  intro F G
+  have hFne : F ≠ 0 := fun h => by
+    simpa [F, h] using coordinateRestriction_eval_pos_of_aboveRoots j habove 0 le_rfl
+  refine ⟨hFne, ?_, fun w hw => by
+    simpa [F, G] using hstable.cross_coordinate_ratio_nonpos habove i j hw⟩
+  exact (hstable.orZero.coordinateRestriction_zero_or_splits z j).resolve_left hFne
 
 private theorem barrierLine_deriv_signs {m : ℕ} {p : MvPolynomial (Fin m) ℝ}
     {z : Fin m → ℝ} (hstable : MvRealStable p) (habove : AboveRoots p z)
@@ -119,29 +109,21 @@ theorem barrierLine_antitoneOn_of_aboveRoots {m : ℕ}
     AntitoneOn (barrierLine i j p z) (Set.Ici 0) := by
   let F := coordinateRestriction z j p
   let G := coordinateRestriction z j (MvPolynomial.pderiv i p)
-  have hdata := barrierLine_data hstable habove i j
-  have hFpos : ∀ t, t ∈ Set.Ici 0 → 0 < F.eval t := by
-    exact fun t ht => coordinateRestriction_eval_pos_of_aboveRoots j habove t ht
-  have hcont : ContinuousOn (barrierLine i j p z) (Set.Ici 0) := by
-    rw [show barrierLine i j p z = fun t => G.eval t / F.eval t by
-      funext t
-      exact barrierLine_eq_ratio i j p z t]
-    apply ContinuousOn.div
-    · exact (G.continuous_aeval.continuousOn)
-    · exact (F.continuous_aeval.continuousOn)
-    · exact fun t ht => (hFpos t ht).ne'
-  have hdiff : DifferentiableOn ℝ (barrierLine i j p z) (Set.Ioi 0) := by
-    intro t ht
-    rw [show barrierLine i j p z = fun s => G.eval s / F.eval s by
-      funext s
-      exact barrierLine_eq_ratio i j p z s]
+  have hFpos (t : ℝ) (ht : 0 ≤ t) : 0 < F.eval t :=
+    coordinateRestriction_eval_pos_of_aboveRoots j habove t ht
+  have hline : barrierLine i j p z = fun t => G.eval t / F.eval t :=
+    funext (barrierLine_eq_ratio i j p z)
+  have hdiff : DifferentiableOn ℝ (barrierLine i j p z) (Set.Ioi 0) := fun t ht => by
+    rw [hline]
     exact (PickRatio.polynomialRatio_hasDerivAt F G
-      (hFpos t (Set.mem_Ici.mpr (le_of_lt ht))).ne').differentiableAt.differentiableWithinAt
-  apply antitoneOn_of_deriv_nonpos (convex_Ici 0) hcont
-    (by simpa only [interior_Ici] using hdiff)
-  intro t ht
-  have ht' : t ∈ Set.Ioi (0 : ℝ) := by simpa only [interior_Ici] using ht
-  exact (barrierLine_deriv_signs hstable habove i j ht'.le).1
+      (hFpos t ht.le).ne').differentiableAt.differentiableWithinAt
+  refine antitoneOn_of_deriv_nonpos (convex_Ici 0) ?_
+    (by simpa only [interior_Ici] using hdiff) fun t ht => ?_
+  · rw [hline]
+    exact G.continuous_aeval.continuousOn.div F.continuous_aeval.continuousOn
+      fun t ht => (hFpos t ht).ne'
+  · rw [interior_Ici] at ht
+    exact (barrierLine_deriv_signs hstable habove i j (le_of_lt ht)).1
 
 /-- The MSS barrier is convex along every nonnegative coordinate direction. -/
 theorem barrierLine_convexOn_of_aboveRoots {m : ℕ}
