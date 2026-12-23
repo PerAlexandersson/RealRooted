@@ -502,29 +502,22 @@ theorem MvRealStable.allCombo_affineEulerCore
     (hdeg : P.totalDegree ≤ d) :
     AllComboMvRealStableOrZero P
       (MvPolynomial.affineEulerCore id (d : Real) P) := by
-  let H := MvPolynomial.ordinaryHomogenization P d
-  let D := directionalPDeriv (fun _ : Option σ => (1 : Real)) H
-  have hH : MvRealStable H :=
+  have hH : MvRealStable (MvPolynomial.ordinaryHomogenization P d) :=
     hP.ordinaryHomogenization_of_totalDegree_le hnn hP.ne_zero hdeg
-  have hDcore : MvPolynomial.dehomogenize D =
-      MvPolynomial.affineEulerCore id (d : Real) P :=
-    dehomogenize_directionalPDeriv_ordinaryHomogenization P d hdeg
+  have hDcore := dehomogenize_directionalPDeriv_ordinaryHomogenization P d hdeg
   apply allComboMvRealStableOrZero_of_affine
   · rw [← hDcore]
     exact (hH.directionalPDeriv_zero_or
       (fun _ : Option σ => (1 : Real)) fun _ => zero_le_one).dehomogenize_general
   · intro t
-    have hpencil := hH.directionalPDeriv_pencil
-      (fun _ : Option σ => (1 : Real)) fun _ => zero_le_one
-    have haffine := hpencil.affineExtension_specialize_zero_or t
-    have hdehom := haffine.dehomogenize_general
-    have hC : MvPolynomial.dehomogenize
-        (MvPolynomial.C t : MvPolynomial (Option σ) Real) =
-        MvPolynomial.C t := by simp [MvPolynomial.dehomogenize]
-    rw [map_add, map_mul, hC,
-      MvPolynomial.dehomogenize_ordinaryHomogenization_of_totalDegree_le
-        P hdeg, hDcore] at hdehom
-    exact hdehom
+    have hdehom := ((hH.directionalPDeriv_pencil
+      (fun _ : Option σ => (1 : Real)) fun _ => zero_le_one).affineExtension_specialize_zero_or
+        t).dehomogenize_general
+    rwa [map_add, map_mul, show MvPolynomial.dehomogenize
+        (MvPolynomial.C t : MvPolynomial (Option σ) Real) = MvPolynomial.C t by
+          simp [MvPolynomial.dehomogenize],
+      MvPolynomial.dehomogenize_ordinaryHomogenization_of_totalDegree_le P hdeg, hDcore]
+      at hdehom
 
 end
 

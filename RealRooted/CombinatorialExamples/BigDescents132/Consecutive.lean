@@ -147,41 +147,26 @@ private theorem KD_norm_le {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) {x : ℝ} (hx : 0
         (((Real.cos (fth σ) / Real.sin (fth σ)) *
           ((3 - (2 * (n : ℝ) - 1) * x) / ((2 * (n : ℝ) + 2) * (1 + x))) : ℝ) : ℂ) := by
     unfold kD
-    have hexp : Complex.exp (-((fth σ : ℂ) * Complex.I)) =
-        (Real.cos (fth σ) : ℂ) - (Real.sin (fth σ) : ℂ) * Complex.I := by
-      rw [show -((fth σ : ℂ) * Complex.I) = ((-fth σ : ℝ) : ℂ) * Complex.I by push_cast; ring,
-        Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_neg, Real.sin_neg]
-      push_cast; ring
-    rw [hexp]
-    have h1xC : ((1 + x : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr h1x.ne'
-    have hsinC : (Real.sin (fth σ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hsin.ne'
-    have h2n2C : (2 * (n : ℂ) + 2) ≠ 0 := by exact_mod_cast h2n2.ne'
-    have h1xC' : (1 : ℂ) + (x : ℂ) = ((1 + x : ℝ) : ℂ) := by push_cast; rfl
-    rw [h1xC']
-    simp only [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_add,
-      Complex.ofReal_ofNat, Complex.ofReal_one, Complex.ofReal_natCast]
-    have h1xC2 : (1 : ℂ) + (x : ℂ) ≠ 0 := h1xC'.symm ▸ h1xC
-    field_simp [h1xC, h1xC2, hsinC, h2n2C]; ring
+    push_cast
+    rw [← neg_mul, Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg]
+    have h1 : (1 : ℂ) + x ≠ 0 := by exact_mod_cast h1x.ne'
+    have h2 : (2 * (n : ℂ) + 2) ≠ 0 := by exact_mod_cast h2n2.ne'
+    have h3 : Complex.sin (fth σ) ≠ 0 := by exact_mod_cast hsin.ne'
+    field_simp
+    ring
   rw [hsplit]
   refine le_trans (norm_add_le _ _) ?_
   rw [norm_div, norm_neg, Complex.norm_I, Complex.norm_real, Complex.norm_real,
     Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos h1x, abs_mul,
     abs_div (3 - (2 * (n : ℝ) - 1) * x), abs_of_pos (mul_pos h2n2 h1x)]
-  have htri : |3 - (2 * (n : ℝ) - 1) * x| ≤ 3 + (2 * (n : ℝ) - 1) * x := by
-    have h1 := abs_sub (3 : ℝ) ((2 * (n : ℝ) - 1) * x)
-    rwa [abs_of_pos (by norm_num : (0 : ℝ) < 3), abs_of_nonneg (mul_nonneg h2n1.le hx)] at h1
-  have hmul : |Real.cos (fth σ) / Real.sin (fth σ)| * (|3 - (2 * (n : ℝ) - 1) * x| / ((2 * (n : ℝ) +
-    2) * (1 + x))) ≤
-      |Real.cos (fth σ) / Real.sin (fth σ)| * ((3 + (2 * (n : ℝ) - 1) * x) / ((2 * (n : ℝ) + 2) * (1
-        + x))) :=
-    mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right htri (mul_pos h2n2 h1x).le) (abs_nonneg _)
-  have heq : 1 / (1 + x) + |Real.cos (fth σ) / Real.sin (fth σ)| *
-        ((3 + (2 * (n : ℝ) - 1) * x) / ((2 * (n : ℝ) + 2) * (1 + x))) =
-      ((1 + 3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) + 2)) +
-        ((2 * (n : ℝ) - 1) / (2 * (n : ℝ) + 2)) * |Real.cos (fth σ) / Real.sin (fth σ)| * x) /
-        (1 + x) := by
-    field_simp [h1x.ne', h2n2.ne']; ring
-  linarith
+  have hax := mul_nonneg h2n1.le hx
+  calc _ ≤ 1 / (1 + x) + |Real.cos (fth σ) / Real.sin (fth σ)| *
+        ((3 + (2 * (n : ℝ) - 1) * x) / ((2 * (n : ℝ) + 2) * (1 + x))) := by
+        gcongr
+        exact abs_le.2 ⟨by linarith, by linarith⟩
+    _ = _ := by
+      field_simp [h1x.ne', h2n2.ne']
+      ring
 
 /-- Pointwise real-part identity for `W * kD n σ x`. -/
 private theorem mul_KD_re (n : ℕ) (σ x : ℝ) (W : ℂ) :

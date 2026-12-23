@@ -331,29 +331,19 @@ theorem Matrix.exists_kernelVector_apply_ne_zero_rank_deleteColumn_eq_of_rank_lt
   classical
   obtain ⟨rows, cols, _, hcols, hminor⟩ :=
     A.exists_ordered_minor_ne_zero_of_rank_eq hrank
-  have hcols_not_surj : ¬ Function.Surjective cols := by
-    intro hsurj
-    apply not_le_of_gt hrank_lt
-    simpa only [Fintype.card_fin] using
-      Fintype.card_le_of_surjective cols hsurj
   obtain ⟨j0, hj0⟩ : ∃ j0, ∀ i, cols i ≠ j0 := by
-    simpa only [Function.Surjective, not_forall, not_exists] using
-      hcols_not_surj
-  choose cols' hcols' using fun i =>
-    Fin.exists_succAbove_eq (hj0 i)
+    by_contra! hsurj
+    have := Fintype.card_le_of_surjective cols hsurj
+    simp only [Fintype.card_fin] at this
+    lia
+  choose cols' hcols' using fun i => Fin.exists_succAbove_eq (hj0 i)
   have hcols_factor : j0.succAbove ∘ cols' = cols := funext hcols'
-  have hcols'_inj : Function.Injective cols' := by
-    intro i j hij
-    exact hcols.injective (by
-      rw [← hcols_factor]
-      exact congrArg j0.succAbove hij)
+  have hcols'_inj : Function.Injective cols' :=
+    .of_comp (f := j0.succAbove) (by rw [hcols_factor]; exact hcols.injective)
   obtain ⟨d, hkernel, hzj0, hdelete⟩ :=
     A.exists_supportedColumnRelation_of_minor_ne_zero
       j0 rows cols' hcols'_inj hrank (by simpa only [hcols_factor] using hminor)
-  refine ⟨j0,
-    Function.extend (j0.succAbove ∘ cols') d 0 - Pi.single j0 1,
-    hkernel, ?_, hdelete⟩
-  simpa only [hzj0, neg_ne_zero] using one_ne_zero
+  exact ⟨j0, _, hkernel, by simpa only [hzj0, neg_ne_zero] using one_ne_zero, hdelete⟩
 
 /-- Karlin's positive-rank, one-column induction step for the deficient-rank
 case. The induction hypothesis handles the rank-preserving matrix obtained by
@@ -577,27 +567,14 @@ theorem Matrix.IsSignRegular.signVariations_mulVec_le_of_signBlockDecomposition
     (c : Fin n → ℝ)
     (d : Fin.SignBlockDecomposition c) :
     Fin.signVariations (A.mulVec c) ≤ Fin.signVariations c := by
-  let B := A * Matrix.weightedIncidence d.block d.weight
-  have hBsign : B.IsSignConsistentOrder B.rank := by
-    simpa only [B] using
-      (hA B.rank).mul_weightedIncidence
-        d.block d.block_mono d.weight d.weight_nonneg
-  have hbound :
-      Fin.signVariations (B.mulVec d.coeff) ≤ B.rank - 1 :=
-    hBsign.signVariations_mulVec_le_rank_sub_one rfl d.coeff
+  set B := A * Matrix.weightedIncidence d.block d.weight with hB
   have hmul : B.mulVec d.coeff = A.mulVec c := by
-    rw [show B.mulVec d.coeff =
-        A.mulVec (fun j => d.weight j * d.coeff (d.block j)) by
-      simpa only [B] using Matrix.mul_weightedIncidence_mulVec
-        A d.block d.weight d.coeff]
-    exact congrArg A.mulVec (funext fun j => d.reconstruct j)
-  calc
-    Fin.signVariations (A.mulVec c) =
-        Fin.signVariations (B.mulVec d.coeff) :=
-      congrArg Fin.signVariations hmul.symm
-    _ ≤ B.rank - 1 := hbound
-    _ ≤ d.numBlocks - 1 := (Nat.sub_le_sub_right B.rank_le_width) 1
-    _ = Fin.signVariations c := d.numBlocks_sub_one
+    rw [hB, Matrix.mul_weightedIncidence_mulVec]
+    exact congrArg A.mulVec (funext d.reconstruct)
+  rw [← hmul, ← d.numBlocks_sub_one]
+  exact ((hA B.rank).mul_weightedIncidence d.block d.block_mono d.weight
+    d.weight_nonneg).signVariations_mulVec_le_rank_sub_one rfl d.coeff |>.trans
+    (Nat.sub_le_sub_right B.rank_le_width 1)
 
 /-- Karlin's variation-diminishing theorem for sign-regular matrices. -/
 theorem Matrix.IsSignRegular.signVariations_mulVec_le

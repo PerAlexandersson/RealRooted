@@ -757,29 +757,22 @@ end
 private theorem LLTData.llt {b : ℕ → ℤ → ℝ} {μ σ : ℕ → ℝ}
     (h : LLTData b μ σ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ j, |σ n * b n j - φ (xs (μ n) (σ n) j)| < ε := by
-  set ε' := min ε 1
-  have hε' : 0 < ε' := lt_min hε one_pos
-  have hε'1 : ε' ≤ 1 := min_le_right _ _
-  have hε'e : ε' ≤ ε := min_le_left _ _
+  have hε' : 0 < min ε 1 := lt_min hε one_pos
   obtain ⟨T1, hT1, h1⟩ := h.rtail hε'
   obtain ⟨T2, hT2, h2⟩ := h.reflect.rtail hε'
-  have hT : 0 ≤ max T1 T2 := le_max_of_le_left hT1
-  filter_upwards [h1, h2, h.lower hε', h.upper hε' hε'1 hT] with n hr hl hlow hup
-  intro j
+  filter_upwards [h1, h2, h.lower hε', h.upper hε' (min_le_right ε 1) (T := max T1 T2)
+    (le_max_of_le_left hT1)] with n hr hl hlow hup j
   by_cases hj1 : T1 ≤ xs (μ n) (σ n) j
-  · exact lt_of_lt_of_le (hr j hj1) hε'e
+  · exact (hr j hj1).trans_le (min_le_left ε 1)
   by_cases hj2 : xs (μ n) (σ n) j ≤ -T2
   · have hx : xs (-μ n) (σ n) (-j) = -xs (μ n) (σ n) j := by unfold xs; push_cast; ring
     have := hl (-j) (by rw [hx]; linarith)
     simp only [neg_neg, hx, gpdf_neg] at this
-    exact lt_of_lt_of_le this hε'e
+    exact this.trans_le (min_le_left ε 1)
   push Not at hj1 hj2
-  have habs : |xs (μ n) (σ n) j| ≤ max T1 T2 := by
-    rw [abs_le]; constructor
-    · linarith [le_max_right T1 T2]
-    · linarith [le_max_left T1 T2]
-  rw [abs_lt]
-  constructor <;> linarith [hlow j, hup j habs]
+  have habs : |xs (μ n) (σ n) j| ≤ max T1 T2 :=
+    abs_le.2 ⟨by linarith [le_max_right T1 T2], by linarith [le_max_left T1 T2]⟩
+  refine abs_lt.2 ⟨?_, ?_⟩ <;> linarith [hlow j, hup j habs, min_le_left ε 1]
 
 private lemma Phi_sub_le {u v : ℝ} (h : u ≤ v) : Phi v - Phi u ≤ (v - u) / 2 := by
   rw [Phi_sub]; exact int_gpdf_le_half h

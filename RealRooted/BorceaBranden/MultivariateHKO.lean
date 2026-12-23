@@ -99,34 +99,24 @@ theorem MvProperPosition.mvStablePencil
     {σ : Type*} {F G : MvPolynomial σ ℝ}
     (h : MvProperPosition F G) : MvStablePencil F G := by
   intro u hu
-  let z : σ → ℂ := u ∘ some
-  let a : σ → ℝ := fun i => (z i).re
-  let b : σ → ℝ := fun i => (z i).im
-  have hb : ∀ i, 0 < b i := by exact fun i => hu (some i)
-  let f := realAffineLineRestriction a b G
-  let g := realAffineLineRestriction a b F
-  have hline : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial f g) := by
+  let a : σ → ℝ := fun i => (u (some i)).re
+  let b : σ → ℝ := fun i => (u (some i)).im
+  have hb : ∀ i, 0 < b i := fun i => hu (some i)
+  have hline : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial
+      (realAffineLineRestriction a b G) (realAffineLineRestriction a b F)) := by
     intro t ht
-    have hpoint : ∀ i, 0 < ((a i : ℂ) + (b i : ℂ) * t).im := by
-      intro i
+    have heval := h (fun i => (a i : ℂ) + (b i : ℂ) * t) fun i => by
       simpa using mul_pos (hb i) ht
-    have heval := h (fun i => (a i : ℂ) + (b i : ℂ) * t) hpoint
-    rw [eval_hermiteBiehlerPolynomial,
-      eval_complexify_realAffineLineRestriction',
+    rw [eval_hermiteBiehlerPolynomial, eval_complexify_realAffineLineRestriction',
       eval_complexify_realAffineLineRestriction']
-    simpa only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
-      MvPolynomial.eval_C] using heval
-  have hpencil :=
-    hline.isUpperHalfPlaneStablePencil_hermiteBiehler
-  have heval := hpencil Complex.I (u none) (by simp) (hu none)
-  have hz : (fun i => (a i : ℂ) + (b i : ℂ) * Complex.I) = z := by
-    funext i
-    exact Complex.ext (by simp [a, b]) (by simp [a, b])
-  have hcomp : u ∘ some = z := rfl
-  rw [eval_complexify_realAffineLineRestriction',
-    eval_complexify_realAffineLineRestriction', hz] at heval
-  simpa [MvStablePencil, complexifyMv, MvPolynomial.eval₂_rename,
-    hcomp, Function.comp_def] using heval
+    simpa only [MvPolynomial.eval_add, MvPolynomial.eval_mul, MvPolynomial.eval_C] using heval
+  have heval := hline.isUpperHalfPlaneStablePencil_hermiteBiehler Complex.I (u none) (by simp)
+    (hu none)
+  have hz : (fun i => (a i : ℂ) + (b i : ℂ) * Complex.I) = u ∘ some :=
+    funext fun i => Complex.re_add_im _
+  rw [eval_complexify_realAffineLineRestriction', eval_complexify_realAffineLineRestriction',
+    hz] at heval
+  simpa [MvStablePencil, complexifyMv, MvPolynomial.eval₂_rename, Function.comp_def] using heval
 
 /-- A stable real affine pencil specializes at `w = i` to the proper-position
 polynomial `G + i F`. -/
@@ -157,31 +147,19 @@ theorem MvStablePencil.left
     {σ : Type*} [Finite σ] {F G : MvPolynomial σ ℝ}
     (h : MvStablePencil F G) : MvRealStableOrZero F := by
   rw [mvRealStableOrZero_iff_complexifyMv]
-  let P : MvPolynomial (Option σ) ℝ :=
-    MvPolynomial.rename some G + MvPolynomial.X none *
-      MvPolynomial.rename some F
-  have hderiv :=
-    (show MvUpperHalfPlaneStable (complexifyMv P) from h).pderiv_zero_or_of_finite none
-  have hGnone : none ∉ (MvPolynomial.rename some G).vars := by
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some G hnone
-    exact (Option.some_ne_none i) hi
-  have hFnone : none ∉ (MvPolynomial.rename some F).vars := by
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some F hnone
-    exact (Option.some_ne_none i) hi
-  have hPderiv : MvPolynomial.pderiv none P =
-      MvPolynomial.rename some F := by
-    simp [P, MvPolynomial.pderiv_eq_zero_of_notMem_vars hGnone,
-      MvPolynomial.pderiv_eq_zero_of_notMem_vars hFnone]
-  have hderivEq : MvPolynomial.pderiv none (complexifyMv P) =
-      MvPolynomial.rename some (complexifyMv F) := by
-    rw [complexifyMv, MvPolynomial.pderiv_map, hPderiv,
-      MvPolynomial.map_rename]
-    rfl
-  rw [hderivEq] at hderiv
-  exact MvUpperHalfPlaneStableOrZero.of_rename hderiv
-    (Option.some_injective σ)
+  have hnone (R : MvPolynomial σ ℝ) :
+      MvPolynomial.pderiv none (MvPolynomial.rename some R) = 0 :=
+    MvPolynomial.pderiv_eq_zero_of_notMem_vars fun hn => by
+      obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some R hn
+      exact Option.some_ne_none i hi
+  have hP : MvPolynomial.pderiv none (MvPolynomial.rename some G +
+      MvPolynomial.X none * MvPolynomial.rename some F) = MvPolynomial.rename some F := by
+    simp [hnone]
+  have hderiv := (show MvUpperHalfPlaneStable (complexifyMv
+    (MvPolynomial.rename some G + MvPolynomial.X none *
+      MvPolynomial.rename some F)) from h).pderiv_zero_or_of_finite none
+  rw [complexifyMv, MvPolynomial.pderiv_map, hP, MvPolynomial.map_rename] at hderiv
+  exact MvUpperHalfPlaneStableOrZero.of_rename hderiv (Option.some_injective σ)
 
 /-- The base polynomial of a stable real affine pencil is real stable or
 zero. -/

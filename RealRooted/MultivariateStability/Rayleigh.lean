@@ -197,26 +197,13 @@ theorem MvRealStable.isRayleigh_of_isMultiaffine
   by_cases hij : i = j
   · subst j
     exact hPma.eval_rayleighDifference_self_nonneg i x
-  · rcases hP.twoCoordinateAffineSlice_zero_or x i j hij with
-      hzero | hstable
-    · have hdiff :=
-        hPma.rayleighDifference_twoCoordinateAffineSlice x i j hij
-      have heval := congrArg
-        (MvPolynomial.eval (fun _ : Fin 2 => (0 : ℝ))) hdiff
-      have hvalue :
-          MvPolynomial.eval x
-            (MvPolynomial.rayleighDifference P i j) = 0 := by
-        simpa [hzero, MvPolynomial.rayleighDifference] using heval.symm
-      simp [hvalue]
+  · rcases hP.twoCoordinateAffineSlice_zero_or x i j hij with hzero | hstable
+    · have heval := congrArg (MvPolynomial.eval (fun _ : Fin 2 => (0 : ℝ)))
+        (hPma.rayleighDifference_twoCoordinateAffineSlice x i j hij)
+      simp_all [MvPolynomial.rayleighDifference]
     · rw [hPma.twoCoordinateAffineSlice_eq x i j hij] at hstable
-      have hdet := (mvRealStable_bivariate_coeff_iff
-        (MvPolynomial.eval x P)
-        (MvPolynomial.eval x (MvPolynomial.pderiv i P))
-        (MvPolynomial.eval x (MvPolynomial.pderiv j P))
-        (MvPolynomial.eval x
-          (MvPolynomial.pderiv i (MvPolynomial.pderiv j P)))).mp hstable
       rw [MvPolynomial.eval_rayleighDifference]
-      exact hdet.2
+      exact ((mvRealStable_bivariate_coeff_iff _ _ _ _).mp hstable).2
 
 /-- A weakly real-stable multiaffine polynomial is Rayleigh, including the
 zero polynomial. -/

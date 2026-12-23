@@ -89,21 +89,11 @@ theorem IsolatedRoot.check_sound {c : IsolatedRoot} (h : c.check = true) :
     have hsreal : (c.p.evalScaled c.lo.num c.lo.den : ℝ) *
         (c.p.evalScaled c.hi.num c.hi.den : ℝ) < 0 := by exact_mod_cast hs
     rw [IntPoly.evalScaled_eq _ _ hlo, IntPoly.evalScaled_eq _ _ hhi] at hsreal
-    have hf := mul_pos (pow_pos hlo' c.p.length) (pow_pos hhi' c.p.length)
-    have heq :
-        ((c.lo.den : ℝ) ^ c.p.length * c.p.eval c.lo.val) *
-            ((c.hi.den : ℝ) ^ c.p.length * c.p.eval c.hi.val) =
-          ((c.lo.den : ℝ) ^ c.p.length * (c.hi.den : ℝ) ^ c.p.length) *
-            (c.p.eval c.lo.val * c.p.eval c.hi.val) := by ring
-    rw [heq] at hsreal
-    rcases mul_neg_iff.mp hsreal with ⟨ha, hb⟩ | ⟨ha, hb⟩
-    · exact hb
-    · exact (not_lt_of_gt hf ha).elim
+    nlinarith [mul_pos (pow_pos hlo' c.p.length) (pow_pos hhi' c.p.length)]
   obtain ⟨y, hy, (he : c.p.eval y = 0)⟩ :=
     Polynomial.exists_isRoot_Ioo_of_eval_mul_neg (p := c.p.polynomial)
       (QNum.lt_sound hlo hhi hlt) hs'
-  refine ⟨y, ⟨hy, he⟩, ?_⟩
-  intro z hz
+  refine ⟨y, ⟨hy, he⟩, fun z hz => ?_⟩
   apply (IntPoly.strictMonoOn_of_posOn_derivative hd).injOn
     ⟨hz.1.1.le, hz.1.2.le⟩ ⟨hy.1.le, hy.2.le⟩
   simp [IntPoly.eval_signed, hz.2, he]

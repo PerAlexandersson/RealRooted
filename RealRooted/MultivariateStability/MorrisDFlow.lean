@@ -841,35 +841,19 @@ theorem MvRealStable.morrisDExp {q N : ℕ} {t : ℝ} (ht : 0 ≤ t)
     {x : MorrisDegreeCoords q N}
     (hx : MvRealStable (morrisDegreePolynomial q N x)) :
     MvRealStable (morrisDExp q N t x) := by
-  apply MvRealStable.of_coeff_tendsto_of_totalDegree_le
+  have hdeg (y : MorrisDegreeCoords q N) : (morrisDegreePolynomial q N y).totalDegree ≤ N :=
+    totalDegree_le_of_mem_morrisDegreeSubmodule ((morrisDegreeEquiv q N).symm y).property
+  refine MvRealStable.of_coeff_tendsto_of_totalDegree_le
       (P := fun n => morrisDegreePolynomial q N
         (RealRooted.LiuZhang.morrisTrotterApprox q N t n x)) (N := N)
-  · exact MvRealStable.morrisTrotterApprox ht hx
-  · intro n
-    exact totalDegree_le_of_mem_morrisDegreeSubmodule
-      (((morrisDegreeEquiv q N).symm
-        (RealRooted.LiuZhang.morrisTrotterApprox q N t n x)).property)
-  · exact totalDegree_le_of_mem_morrisDegreeSubmodule
-      (((morrisDegreeEquiv q N).symm
-        (NormedSpace.exp (t • morrisDContinuous q N) x)).property)
-  · intro m
-    exact (morrisCoeffContinuous q N m).continuous.tendsto _ |>.comp
-      (tendsto_morrisTrotterApprox q N t x)
-  · intro hzero
-    have hsub : (morrisDegreeEquiv q N).symm
-        (NormedSpace.exp (t • morrisDContinuous q N) x) = 0 := by
-      apply Subtype.ext
-      exact hzero
-    have hout : NormedSpace.exp (t • morrisDContinuous q N) x = 0 := by
-      apply (morrisDegreeEquiv q N).symm.injective
-      simpa using hsub
-    have hxzero : x = 0 := by
-      apply ContinuousLinearMap.injective_exp
-        (t • morrisDContinuous q N)
-      simpa using hout
-    apply hx.ne_zero
-    rw [hxzero]
-    simp [morrisDegreePolynomial]
+      (MvRealStable.morrisTrotterApprox ht hx) (fun n => hdeg _) (hdeg _)
+      (fun m => (morrisCoeffContinuous q N m).continuous.tendsto _ |>.comp
+        (tendsto_morrisTrotterApprox q N t x)) fun hzero => hx.ne_zero ?_
+  have hout : NormedSpace.exp (t • morrisDContinuous q N) x = 0 :=
+    (morrisDegreeEquiv q N).symm.map_eq_zero_iff.mp (Subtype.ext hzero)
+  have hxzero : x = 0 :=
+    ContinuousLinearMap.injective_exp (t • morrisDContinuous q N) (by simpa using hout)
+  simp [hxzero, morrisDegreePolynomial]
 
 /-- Liu--Zhang Theorem 4.9, stated for a symmetric polynomial together
 with an explicit total-degree bound. -/

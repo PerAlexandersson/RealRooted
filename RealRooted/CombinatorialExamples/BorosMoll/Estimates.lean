@@ -115,24 +115,16 @@ private lemma X_mul_monomial' (i : Fin 2) (s : Fin 2 →₀ ℕ) (c : ℝ) :
     X i * monomial s c = monomial (s + Finsupp.single i 1) c := by
   rw [X, monomial_mul_monomial, one_mul, add_comm]
 
-private lemma Lm_Dop_monomial (n : ℕ) (i : Fin 2) (s : Fin 2 →₀ ℕ)
+private theorem Lm_Dop_monomial (n : ℕ) (i : Fin 2) (s : Fin 2 →₀ ℕ)
     (c : ℝ) (hs : s i < 2 * n) :
     Lm n (Dop n i (monomial s c)) = 0 := by
   rw [Dop_apply, X_mul_pderiv_monomial, nsmul_eq_mul]
   have e : C 2 * (1 + X i) * ((s i : P2) * monomial s c) + (1 - C (4 * (n:ℝ)) * X i) *
       monomial s c = monomial s ((2 * (s i : ℝ) + 1) * c) +
         monomial (s + Finsupp.single i 1) ((2 * (s i : ℝ) - 4 * n) * c) := by
-    have h1 : (s i : P2) = C (s i : ℝ) := by simp
-    rw [h1]
-    simp only [mul_add, add_mul, mul_one, one_mul, sub_mul]
-    rw [show C 2 * X i * (C (s i : ℝ) * monomial s c) = C (2 * (s i : ℝ)) * (X i * monomial s c)
-      by simp only [map_mul]; ring,
-      show C (4 * (n:ℝ)) * X i * monomial s c = C (4 * (n:ℝ)) * (X i * monomial s c) by ring,
-      X_mul_monomial']
-    simp only [C_mul_monomial]
-    rw [map_add (monomial s), map_sub (monomial _),
-      show 2 * ((s i : ℝ) * c) = 2 * (s i : ℝ) * c by ring]
-    abel
+    rw [← C_mul_monomial, ← C_mul_monomial, ← X_mul_monomial']
+    simp only [map_add, map_sub, map_mul, map_natCast, map_one, map_ofNat]
+    ring
   rw [e, map_add, Lm_monomial, Lm_monomial]
   have hr := mu_rec n (s i) hs
   have hi : i = 0 ∨ i = 1 := by fin_cases i <;> simp

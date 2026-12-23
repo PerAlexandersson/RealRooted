@@ -90,32 +90,17 @@ theorem MvCommonRotationStable.of_rename
   intro z hz
   obtain ⟨c, hc, hcz⟩ := hz
   have hc0 : c ≠ 0 := by
-    intro hzero
-    rw [hzero] at hc
+    rintro rfl
     simp at hc
-  let w : τ → ℂ := fun j =>
-    if hj : ∃ i, f i = j then z (Classical.choose hj) else Complex.I / c
-  have hwf : w ∘ f = z := by
-    funext i
-    dsimp only [Function.comp_apply, w]
-    split
-    next hj =>
-      congr 1
-      exact hf (Classical.choose_spec hj)
-    next hj => exact (hj ⟨i, rfl⟩).elim
+  let w : τ → ℂ := Function.extend f z fun _ => Complex.I / c
+  have hwf : w ∘ f = z := _root_.funext (hf.extend_apply z fun _ => Complex.I / c)
   have hw : ∀ j, 0 < (c * w j).im := by
     intro j
-    dsimp only [w]
-    split
-    next hj => exact hcz _
-    next hj =>
-      have hmul : c * (Complex.I / c) = Complex.I := by
-        rw [div_eq_mul_inv, mul_comm Complex.I, ← mul_assoc,
-          mul_inv_cancel₀ hc0, one_mul]
-      rw [hmul]
-      norm_num
-  have hne := hP w ⟨c, hc, hw⟩
-  rwa [MvPolynomial.eval_rename, hwf] at hne
+    by_cases hj : ∃ i, f i = j
+    · obtain ⟨i, rfl⟩ := hj
+      simpa [w, hf.extend_apply] using hcz i
+    · simp [w, Function.extend_apply' _ _ _ hj, mul_div_cancel₀ _ hc0]
+  simpa [MvPolynomial.eval_rename, hwf] using hP w ⟨c, hc, hw⟩
 
 /-- Injective variable renaming preserves and reflects common-rotation
 stability. -/
