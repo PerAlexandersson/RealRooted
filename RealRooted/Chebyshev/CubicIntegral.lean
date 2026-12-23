@@ -546,38 +546,26 @@ private theorem phat_eq : ∀ (n : ℕ) (w : ℝ), Real.cos w ≠ 0 →
 
 /-- The uniform lower bound on the endpoint atom needed at `c = 1`. -/
 theorem atomMass_ge : (17 : ℝ) / 45 ≤ atomMass := by
-  let f : ℝ → ℝ := fun b =>
-    16 / 45 * Real.cos b ^ 4 - 4 / 5 * Real.cos b ^ 2 + 29 / 45
-  have hf : Continuous f := by dsimp [f]; fun_prop
-  have hpoint (b : ℝ) : f b ≤ 1 / (1 + 4 * Real.cos b ^ 2) := by
-    have hd := one_add_four_cos_sq_pos b
-    rw [le_div_iff₀ hd]
-    have h := mul_nonneg (show 0 ≤ 4 - 4 * Real.cos b ^ 2 by
-      nlinarith [Real.cos_sq_le_one b]) (sq_nonneg (4 * Real.cos b ^ 2 - 2))
-    dsimp [f]
-    nlinarith
+  have hpoint (b : ℝ) : (16 / 45 : ℝ) * Real.cos b ^ 4 + (-4 / 5 : ℝ) * Real.cos b ^ 2 +
+      (29 / 45 : ℝ) * 1 ≤ 1 / (1 + 4 * Real.cos b ^ 2) := by
+    rw [mul_one, le_div_iff₀ (one_add_four_cos_sq_pos b)]
+    nlinarith [mul_nonneg (show 0 ≤ 4 - 4 * Real.cos b ^ 2 by nlinarith [Real.cos_sq_le_one b])
+      (sq_nonneg (4 * Real.cos b ^ 2 - 2))]
   have hfour : (∫ b in (0 : ℝ)..(Real.pi / 2), Real.cos b ^ 4) = 3 * Real.pi / 16 := by
     rw [show (4 : ℕ) = 2 + 2 from rfl, integral_cos_pow]
     norm_num [integral_cos_sq]
     ring
-  have hint : (∫ b in (0 : ℝ)..(Real.pi / 2), f b) = 17 * Real.pi / 90 := by
-    have he (b : ℝ) : f b = (16 / 45 : ℝ) * Real.cos b ^ 4 +
-        (-4 / 5 : ℝ) * Real.cos b ^ 2 + (29 / 45 : ℝ) * 1 := by dsimp [f]; ring
-    rw [intervalIntegral.integral_congr (fun b _ => he b),
-      int_lin3
-        (show Continuous (fun b : ℝ => Real.cos b ^ 4) from Real.continuous_cos.pow 4)
-        (show Continuous (fun b : ℝ => Real.cos b ^ 2) from Real.continuous_cos.pow 2)
-        (show Continuous (fun _ : ℝ => (1 : ℝ)) from continuous_const),
-      hfour, int_cos_sq, intervalIntegral.integral_const]
-    simp only [sub_zero, smul_eq_mul, mul_one]
-    ring
   have hmono := intervalIntegral.integral_mono_on (show (0 : ℝ) ≤ Real.pi / 2 by positivity)
-    (hf.intervalIntegrable (μ := volume) 0 (Real.pi / 2))
-    (continuous_invw.intervalIntegrable (μ := volume) 0 (Real.pi / 2))
-    (fun b _ => hpoint b)
-  rw [hint] at hmono
-  rw [atomMass, le_div_iff₀ Real.pi_pos]
-  change 17 * Real.pi / 90 ≤ reciprocalIntegral at hmono
+    ((by fun_prop : Continuous fun b : ℝ => (16 / 45 : ℝ) * Real.cos b ^ 4 +
+      (-4 / 5 : ℝ) * Real.cos b ^ 2 + (29 / 45 : ℝ) * 1).intervalIntegrable
+        (μ := volume) 0 (Real.pi / 2))
+    (continuous_invw.intervalIntegrable (μ := volume) 0 (Real.pi / 2)) fun b _ => hpoint b
+  rw [int_lin3 (show Continuous fun b : ℝ => Real.cos b ^ 4 from Real.continuous_cos.pow 4)
+    (show Continuous fun b : ℝ => Real.cos b ^ 2 from Real.continuous_cos.pow 2)
+    (show Continuous fun _ : ℝ => (1 : ℝ) from continuous_const), hfour, int_cos_sq,
+    intervalIntegral.integral_const] at hmono
+  rw [atomMass, reciprocalIntegral, le_div_iff₀ Real.pi_pos]
+  simp only [sub_zero, smul_eq_mul, mul_one] at hmono
   linarith
 
 /-- The density in angle coordinates has precisely the complementary mass. -/

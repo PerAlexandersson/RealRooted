@@ -71,6 +71,25 @@ theorem FiniteSkewBoard.rookPolynomial_full_eq_modifiedNarayana
     FiniteSkewBoard.coeff_truncatedStaircaseRookPolynomial_full_eq_modifiedNarayanaCoeff
       n k
 
+/-- The leading coefficient of `P_n` is the coefficient at index `n`. -/
+private theorem modifiedNarayanaPolynomial_coeff_self (n : ℕ) :
+    (modifiedNarayanaPolynomial n).coeff n = 1 := by
+  have := modifiedNarayanaPolynomial_leadingCoeff n
+  rwa [← coeff_natDegree, modifiedNarayanaPolynomial_natDegree] at this
+
+/-- Coefficientwise form of the auxiliary recurrence. -/
+private theorem auxiliaryG_coeff_of_narayanaRecurrence
+    (hrec2 :
+      NarayanaAuxiliaryGRecurrence
+        modifiedNarayanaPolynomial FiniteSkewBoard.rookSum)
+    (n k : ℕ) :
+    (FiniteSkewBoard.rookSum n).coeff k =
+      (modifiedNarayanaPolynomial (n + 1)).coeff (k + 1) -
+        (modifiedNarayanaPolynomial n).coeff (k + 1) - (modifiedNarayanaPolynomial n).coeff k := by
+  have := congr_arg (fun p : ℝ[X] => p.coeff (k + 1)) (hrec2 (n := n + 1) (by lia))
+  simp only [Nat.add_sub_cancel, add_mul, one_mul, coeff_X_mul, coeff_sub, coeff_add] at this
+  linarith
+
 /-- Auxiliary-recurrence determines the leading candidate coefficient of the
 auxiliary polynomial `G_n`. -/
 theorem auxiliaryG_coeff_sub_one_of_narayanaRecurrence
@@ -79,29 +98,14 @@ theorem auxiliaryG_coeff_sub_one_of_narayanaRecurrence
         modifiedNarayanaPolynomial FiniteSkewBoard.rookSum)
     (n : ℕ) (hn : 1 ≤ n) :
     (FiniteSkewBoard.rookSum n).coeff (n - 1) = (n : ℝ) := by
-  have hrec := hrec2 (n := n + 1) (by lia)
-  simp only [Nat.add_sub_cancel] at hrec
-  rw [show
-      (1 + X) * modifiedNarayanaPolynomial n =
-        modifiedNarayanaPolynomial n + X * modifiedNarayanaPolynomial n by
-      ring] at hrec
-  have hcoeff := congr_arg (fun p : ℝ[X] => p.coeff ((n - 1) + 1)) hrec
-  simp only [coeff_X_mul, coeff_sub, coeff_add] at hcoeff
-  rw [Nat.sub_add_cancel hn] at hcoeff
   have hPsucc :
       (modifiedNarayanaPolynomial (n + 1)).coeff n =
         ((n + 1 : ℕ) : ℝ) * ((n + 1 : ℕ) + 1) / 2 := by
     simpa using modifiedNarayanaPolynomial_coeff_sub_one (n + 1) (by lia)
-  have hPlead : (modifiedNarayanaPolynomial n).coeff n = 1 := by
-    calc
-      _ = (modifiedNarayanaPolynomial n).coeff
-          (modifiedNarayanaPolynomial n).natDegree := by rw [modifiedNarayanaPolynomial_natDegree]
-      _ = (modifiedNarayanaPolynomial n).leadingCoeff := coeff_natDegree
-      _ = 1 := modifiedNarayanaPolynomial_leadingCoeff n
-  have hPnext := modifiedNarayanaPolynomial_coeff_sub_one n hn
-  rw [hPsucc, hPlead, hPnext] at hcoeff
-  push_cast at hcoeff
-  linarith
+  rw [auxiliaryG_coeff_of_narayanaRecurrence hrec2, Nat.sub_add_cancel hn, hPsucc,
+    modifiedNarayanaPolynomial_coeff_self, modifiedNarayanaPolynomial_coeff_sub_one n hn]
+  push_cast
+  ring
 
 /-- The auxiliary recurrence also determines the coefficient immediately below the
 leading candidate coefficient of `G_n`. -/
@@ -138,34 +142,10 @@ theorem auxiliaryG_coeff_self_of_narayanaRecurrence
         modifiedNarayanaPolynomial FiniteSkewBoard.rookSum)
     (n : ℕ) :
     (FiniteSkewBoard.rookSum n).coeff n = 0 := by
-  have hrec := hrec2 (n := n + 1) (by lia)
-  simp only [Nat.add_sub_cancel] at hrec
-  rw [show
-      (1 + X) * modifiedNarayanaPolynomial n =
-        modifiedNarayanaPolynomial n + X * modifiedNarayanaPolynomial n by
-      ring] at hrec
-  have hcoeff := congr_arg (fun p : ℝ[X] => p.coeff (n + 1)) hrec
-  simp only [coeff_X_mul, coeff_sub, coeff_add] at hcoeff
-  have hPsucc :
-      (modifiedNarayanaPolynomial (n + 1)).coeff (n + 1) = 1 := by
-    calc
-      _ = (modifiedNarayanaPolynomial (n + 1)).coeff
-          (modifiedNarayanaPolynomial (n + 1)).natDegree := by
-            rw [modifiedNarayanaPolynomial_natDegree]
-      _ = (modifiedNarayanaPolynomial (n + 1)).leadingCoeff := coeff_natDegree
-      _ = 1 := modifiedNarayanaPolynomial_leadingCoeff (n + 1)
-  have hPabove : (modifiedNarayanaPolynomial n).coeff (n + 1) = 0 := by
-    apply coeff_eq_zero_of_natDegree_lt
-    rw [modifiedNarayanaPolynomial_natDegree]
-    lia
-  have hPlead : (modifiedNarayanaPolynomial n).coeff n = 1 := by
-    calc
-      _ = (modifiedNarayanaPolynomial n).coeff
-          (modifiedNarayanaPolynomial n).natDegree := by rw [modifiedNarayanaPolynomial_natDegree]
-      _ = (modifiedNarayanaPolynomial n).leadingCoeff := coeff_natDegree
-      _ = 1 := modifiedNarayanaPolynomial_leadingCoeff n
-  rw [hPsucc, hPabove, hPlead] at hcoeff
-  linarith
+  rw [auxiliaryG_coeff_of_narayanaRecurrence hrec2, modifiedNarayanaPolynomial_coeff_self,
+    modifiedNarayanaPolynomial_coeff_self, coeff_eq_zero_of_natDegree_lt
+      (p := modifiedNarayanaPolynomial n) (by simp [modifiedNarayanaPolynomial_natDegree])]
+  norm_num
 
 /-- The auxiliary recurrence and its two leading coefficients determine the degree of
 the auxiliary polynomial `G_n`. -/

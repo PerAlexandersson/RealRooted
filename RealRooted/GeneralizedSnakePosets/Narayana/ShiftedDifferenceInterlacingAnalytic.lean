@@ -187,27 +187,12 @@ theorem auxiliaryGPencil_hasNonnegCoeffs_of_difference
     HasNonnegCoeffs
       ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
         FiniteSkewBoard.rookSum m) := by
-  have hnu_one : 0 ≤ nu + 1 := by linarith
-  have hlam_term :
-      HasNonnegCoeffs
-        (C lam * (X * FiniteSkewBoard.rookSum (m - 1))) :=
-    hasNonnegCoeffs_C_mul hlam
-      (FiniteSkewBoard.auxiliaryG_hasNonnegCoeffs (m - 1)).X_mul
-  have hnu_term :
-      HasNonnegCoeffs
-        (C (nu + 1) * FiniteSkewBoard.rookSum (m - 1)) :=
-    hasNonnegCoeffs_C_mul hnu_one
-      (FiniteSkewBoard.auxiliaryG_hasNonnegCoeffs (m - 1))
-  rw [show
-      (C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
-          FiniteSkewBoard.rookSum m =
-        C lam * (X * FiniteSkewBoard.rookSum (m - 1)) +
-          C (nu + 1) * FiniteSkewBoard.rookSum (m - 1) +
-            (FiniteSkewBoard.rookSum m -
-              FiniteSkewBoard.rookSum (m - 1)) by
-          simp only [map_add, map_one]
-          ring]
-  exact (hlam_term.add hnu_term).add (hH_nonneg m (by lia))
+  have hG := FiniteSkewBoard.auxiliaryG_hasNonnegCoeffs (m - 1)
+  convert ((hasNonnegCoeffs_C_mul hlam hG.X_mul).add
+    (hasNonnegCoeffs_C_mul (show 0 ≤ nu + 1 by linarith) hG)).add (hH_nonneg m (by lia))
+      using 1
+  simp only [map_add, map_one]
+  ring
 
 /-- The explicit combinatorial difference input rules out positive real roots
 of the auxiliary Braun--Jal pencil. -/

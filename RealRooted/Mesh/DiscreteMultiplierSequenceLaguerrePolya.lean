@@ -33,29 +33,15 @@ private theorem apply_eq_sum_of_natDegree_le {S : ℝ[X] →ₗ[ℝ] ℝ[X]} {b 
     (hp : p.natDegree ≤ N) :
     S p = ∑ j ∈ Finset.range (N + 1),
       (b j * (descPochhammerBasis ℝ).repr p j) • descPochhammer ℝ j := by
-  have e : ∀ k, descPochhammerBasis ℝ k = descPochhammer ℝ k := fun k =>
-    descPochhammerBasis_apply k
-  have hsum : ∑ j ∈ Finset.range (N + 1),
-      (b j * (descPochhammerBasis ℝ).repr p j) • descPochhammer ℝ j =
-      ∑ j ∈ Finset.range (N + 1),
-        (b j * (descPochhammerBasis ℝ).repr p j) • descPochhammerBasis ℝ j :=
-    Finset.sum_congr rfl fun j _ => by rw [e]
-  rw [hsum]
+  simp only [← descPochhammerBasis_apply]
   apply (descPochhammerBasis ℝ).repr.injective
   ext k
   rw [descPochhammerBasis_repr_apply_eq_mul_repr hS, map_sum, Finsupp.finsetSum_apply]
   simp only [map_smul, Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
-  by_cases hk : k ≤ N
-  · rw [Finset.sum_eq_single_of_mem k (Finset.mem_range.2 (by lia))]
-    · simp
-    · intro j _ hjk
-      simp [hjk]
-  · rw [Finset.sum_eq_zero, natDegree_le_iff_repr_descPochhammerBasis.mp hp k (by lia), mul_zero]
-    intro j hj
-    have : j ≠ k := by
-      have := Finset.mem_range.1 hj
-      lia
-    simp [this]
+  simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_range]
+  split_ifs with hk
+  · rfl
+  · rw [natDegree_le_iff_repr_descPochhammerBasis.mp hp k (by lia), mul_zero]
 
 /-- BKS 2016, Corollary 2: if `f` is a Type-I Laguerre--Pólya function, then `i ↦ Re f(i)` is a
 discrete multiplier sequence. -/

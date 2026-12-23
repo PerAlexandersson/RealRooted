@@ -384,38 +384,31 @@ private lemma second_mem_of_sublist_cons {b c m : ℕ} {B : List ℕ}
     (h : [b, c] <+ m :: B) : c ∈ B := by
   grind
 
-private lemma av132_append (A B : List ℕ) (m : ℕ) (hA : LAvoids R132 A) (hB : LAvoids R132 B)
+private theorem av132_append (A B : List ℕ) (m : ℕ) (hA : LAvoids R132 A) (hB : LAvoids R132 B)
     (hAm : ∀ a ∈ A, a < m) (hBm : ∀ b ∈ B, b < m) (hBA : ∀ a ∈ A, ∀ b ∈ B, b < a) :
     LAvoids R132 (A ++ m :: B) := by
   intro a b c h
+  simp only [R132]
   rw [List.sublist_append_iff] at h
   obtain ⟨r1, r2, he, h1, h2⟩ := h
-  rcases r1 with _ | ⟨x, _ | ⟨y, _ | ⟨z, _ | ⟨w, r1⟩⟩⟩⟩
-  · simp only [List.nil_append] at he
-    subst he
-    rw [List.sublist_cons_iff] at h2
-    rcases h2 with h2 | ⟨r, hr, h2⟩
+  rcases r1 with _ | ⟨x, _ | ⟨y, _ | ⟨z, _ | ⟨w, r1⟩⟩⟩⟩ <;>
+    simp only [List.cons_append, List.nil_append, List.cons.injEq] at he
+  · subst he
+    rcases List.sublist_cons_iff.mp h2 with h2 | ⟨r, ⟨⟩, h2⟩
     · exact hB a b c h2
-    · simp only [List.cons.injEq] at hr
-      obtain ⟨rfl, rfl⟩ := hr
-      have := hBm c (h2.subset (by simp))
-      simp only [R132]; lia
-  · simp only [List.cons_append, List.nil_append, List.cons.injEq] at he
-    obtain ⟨rfl, rfl⟩ := he
-    have hc := second_mem_of_sublist_cons h2
-    have := hBA a (h1.subset (by simp : a ∈ [a])) c hc
-    simp only [R132]; lia
-  · simp only [List.cons_append, List.nil_append, List.cons.injEq] at he
-    obtain ⟨rfl, rfl, rfl⟩ := he
+    · have := hBm c (h2.subset (by simp))
+      lia
+  · obtain ⟨rfl, rfl⟩ := he
+    have := hBA a (h1.subset (by simp)) c (second_mem_of_sublist_cons h2)
+    lia
+  · obtain ⟨rfl, rfl, rfl⟩ := he
+    have hb := hAm b (h1.subset (by simp))
     have hc : c ∈ m :: B := h2.subset (by simp)
-    have hb := hAm b (h1.subset (by simp : b ∈ [a, b]))
-    have ha := h1.subset (by simp : a ∈ [a, b])
-    simp only [R132]
     rcases List.mem_cons.mp hc with rfl | hc
     · lia
-    · have := hBA a ha c hc; lia
-  · simp only [List.cons_append, List.nil_append, List.cons.injEq] at he
-    obtain ⟨rfl, rfl, rfl, rfl⟩ := he
+    · have := hBA a (h1.subset (by simp)) c hc
+      lia
+  · obtain ⟨rfl, rfl, rfl, rfl⟩ := he
     exact hA a b c (by simpa using h1)
   · simp at he
 

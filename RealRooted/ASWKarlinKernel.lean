@@ -150,29 +150,15 @@ lemma arg_eq_pi_of_real_complex_root_of_isPolyaFreqSeq_coeff {p : ℝ[X]} {z : �
     (hconst : 0 < p.coeff 0) (hpf : IsPolyaFreqSeq p.coeff)
     (him : z.im = 0) :
     z.arg = Real.pi := by
-  have hpnn : HasNonnegCoeffs p := fun k => hpf.nonneg k
-  have hzroot : (p.map (algebraMap ℝ ℂ)).IsRoot z :=
-    isRoot_of_mem_roots hz
   have hz_ne : z ≠ 0 := complex_root_ne_zero_of_coeff_zero_pos hz hconst
-  have hp0 : p ≠ 0 := by
-    intro hp
-    have : p.coeff 0 = 0 := by simp [hp]
-    linarith
-  have hz_eq : z = (z.re : ℂ) :=
-    Complex.ext (by simp) (by simpa using him)
-  have hzroot_real : p.IsRoot z.re := by
-    rw [Polynomial.IsRoot.def] at hzroot ⊢
-    rw [hz_eq, Polynomial.eval_map_algebraMap] at hzroot
-    have hroot_map :
-        (Polynomial.aeval (algebraMap ℝ ℂ z.re) p) = 0 := by
-      simpa using hzroot
-    rw [Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval] at hroot_map
-    exact Complex.ofReal_eq_zero.mp hroot_map
-  have hzmem : z.re ∈ p.roots := (Polynomial.mem_roots hp0).mpr hzroot_real
-  have hnonpos : z.re ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hpnn z.re hzmem
-  have hzre_ne : z.re ≠ 0 := by exact fun hzre => hz_ne (Complex.ext hzre him)
-  have hzre_neg : z.re < 0 := lt_of_le_of_ne hnonpos hzre_ne
-  exact Complex.arg_eq_pi_iff.mpr ⟨hzre_neg, him⟩
+  have hp0 : p ≠ 0 := fun hp => by simp [hp] at hconst
+  obtain ⟨r, rfl⟩ : ∃ r : ℝ, (r : ℂ) = z := ⟨z.re, Complex.ext (by simp) (by simp [him])⟩
+  have hr : r ∈ p.roots := by
+    rw [mem_roots hp0, IsRoot.def]
+    exact (algebraMap ℝ ℂ).injective
+      (by rw [map_zero, ← eval₂_at_apply]; exact (mem_roots_map hp0).1 hz)
+  have hnonpos : r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs (fun k => hpf.nonneg k) r hr
+  exact Complex.arg_ofReal_of_neg (lt_of_le_of_ne hnonpos (by simpa using hz_ne))
 
 /-- Karlin's finite-order sector estimate for a nonreal complex root of a
 positive constant-coefficient PF polynomial.

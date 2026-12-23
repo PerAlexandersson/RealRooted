@@ -258,30 +258,18 @@ theorem arg_u0Ray_pos {σ x : ℝ} (hx : 0 ≤ x) : 0 < (u0Ray σ x).arg := by
 theorem arg_u0Ray_bounds_nonneg {σ x : ℝ} (hx : 0 ≤ x) (hcos : 0 ≤ Real.cos (fth σ)) :
     fth σ ≤ (u0Ray σ x).arg ∧ (u0Ray σ x).arg ≤ Real.pi / 2 := by
   have hre : 0 ≤ (u0Ray σ x).re := by rw [u0Ray_re_eq]; exact mul_nonneg hx hcos
-  have hle_half : (u0Ray σ x).arg ≤ Real.pi / 2 :=
-    Complex.arg_le_pi_div_two_iff.mpr (Or.inl hre)
-  refine ⟨?_, hle_half⟩
-  have hth_le : fth σ ≤ Real.pi / 2 := by
-    have hm := fth_mem_Ioo σ
-    by_contra hgt; push Not at hgt
-    have := Real.cos_neg_of_pi_div_two_lt_of_lt hgt (by linarith [Real.pi_pos])
-    linarith
+  refine ⟨?_, Complex.arg_le_pi_div_two_iff.mpr (Or.inl hre)⟩
+  have hm := fth_mem_Ioo σ
   have hsin_diff : 0 ≤ Real.sin ((u0Ray σ x).arg - fth σ) := by
-    rw [Real.sin_sub, Complex.sin_arg, Complex.cos_arg (u0Ray_ne_zero hx)]
-    have hnum : (u0Ray σ x).im * Real.cos (fth σ) - (u0Ray σ x).re * Real.sin (fth σ) =
-        2 * Real.sin (fth σ) * Real.cos (fth σ) := by rw [u0Ray_im_eq, u0Ray_re_eq]; ring
-    have hdiv : (u0Ray σ x).im / ‖u0Ray σ x‖ * Real.cos (fth σ) -
-        (u0Ray σ x).re / ‖u0Ray σ x‖ * Real.sin (fth σ) =
-        ((u0Ray σ x).im * Real.cos (fth σ) - (u0Ray σ x).re * Real.sin (fth σ)) / ‖u0Ray σ x‖ := by
-          ring
-    rw [hdiv, hnum]
-    exact div_nonneg (by nlinarith [sin_fth_pos σ]) (norm_nonneg _)
-  have hm := fth_mem_Ioo σ; have hu0 := arg_u0Ray_pos (σ := σ) hx
-  by_contra hlt; push Not at hlt
-  have hneg : Real.sin ((u0Ray σ x).arg - fth σ) < 0 := by
-    rw [← neg_neg ((u0Ray σ x).arg - fth σ), Real.sin_neg, neg_lt_zero]
-    exact Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
-  linarith
+    rw [Real.sin_sub, Complex.sin_arg, Complex.cos_arg (u0Ray_ne_zero hx),
+      div_mul_eq_mul_div, div_mul_eq_mul_div, ← sub_div]
+    refine div_nonneg ?_ (norm_nonneg _)
+    rw [u0Ray_im_eq, u0Ray_re_eq]
+    nlinarith [mul_nonneg (sin_fth_pos σ).le hcos]
+  by_contra hlt
+  push Not at hlt
+  have hu0 := arg_u0Ray_pos (σ := σ) hx
+  linarith [Real.sin_neg_of_neg_of_neg_pi_lt (sub_neg.2 hlt) (by linarith)]
 
 theorem arg_u0Ray_sub_fth_neg {σ x : ℝ} (hx : 0 ≤ x) (hcos : Real.cos (fth σ) < 0) :
     (u0Ray σ x).arg < fth σ ∧
@@ -289,56 +277,36 @@ theorem arg_u0Ray_sub_fth_neg {σ x : ℝ} (hx : 0 ≤ x) (hcos : Real.cos (fth 
       Real.arctan ((-2 * Real.sin (fth σ) * Real.cos (fth σ)) / (x + 2 * (Real.sin (fth σ)) ^ 2)) :=
         by
   set Q := Complex.exp ((fth σ : ℂ) * Complex.I) * starRingEnd ℂ (u0Ray σ x)
-  have hexp : Complex.exp ((fth σ : ℂ) * Complex.I) =
-      (Real.cos (fth σ) : ℂ) + (Real.sin (fth σ) : ℂ) * Complex.I := by
-    simpa [Complex.ofReal_cos, Complex.ofReal_sin] using Complex.exp_mul_I (fth σ : ℂ)
+  have hs := sin_fth_pos σ
+  have hm := fth_mem_Ioo σ
+  have hu0 := arg_u0Ray_pos (σ := σ) hx
   have hQre : Q.re = x + 2 * (Real.sin (fth σ)) ^ 2 := by
-    have h1 := Real.sin_sq_add_cos_sq (fth σ)
-    simp only [Q, hexp, u0Ray, Complex.mul_re, Complex.add_re, Complex.add_im, Complex.mul_im,
-      Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-      Complex.I_im, mul_zero, mul_one, add_zero, sub_zero]
-    linear_combination x * h1
+    simp only [Q, Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.exp_ofReal_mul_I_re,
+      Complex.exp_ofReal_mul_I_im, u0Ray_re_eq, u0Ray_im_eq]
+    linear_combination x * Real.sin_sq_add_cos_sq (fth σ)
   have hQim : Q.im = -2 * Real.sin (fth σ) * Real.cos (fth σ) := by
-    simp only [Q, hexp, u0Ray, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-      Complex.I_im, mul_zero, mul_one, add_zero, sub_zero]
+    simp only [Q, Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.exp_ofReal_mul_I_re,
+      Complex.exp_ofReal_mul_I_im, u0Ray_re_eq, u0Ray_im_eq]
     ring
-  have hQre_pos : 0 < Q.re := by rw [hQre]; nlinarith [sq_pos_of_pos (sin_fth_pos σ)]
-  have hQim_pos : 0 < Q.im := by rw [hQim]; nlinarith [sin_fth_pos σ]
-  have hQarg_mem : Q.arg ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
-    abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hQre_pos))
-  have hQarg_pos : 0 < Q.arg := by
-    have h0 := Complex.arg_nonneg_iff.mpr hQim_pos.le
-    refine lt_of_le_of_ne h0 fun heq => ?_
-    have hs := Complex.sin_arg Q; rw [← heq, Real.sin_zero] at hs
-    have hne : Q ≠ 0 := by intro h; rw [h] at hQre_pos; simp at hQre_pos
-    linarith [div_pos hQim_pos (norm_pos_iff.mpr hne)]
-  have hQarg_eq : Q.arg = Real.arctan ((-2 * Real.sin (fth σ) * Real.cos (fth σ)) /
+  have hQre_pos : 0 < Q.re := by rw [hQre]; nlinarith [sq_pos_of_pos hs]
+  have hQarg : Q.arg = Real.arctan ((-2 * Real.sin (fth σ) * Real.cos (fth σ)) /
       (x + 2 * (Real.sin (fth σ)) ^ 2)) := by
-    rw [← Real.arctan_tan hQarg_mem.1 hQarg_mem.2, Complex.tan_arg, hQim, hQre]
-  have hAng : ((Q.arg : ℝ) : Real.Angle) = ((fth σ - (u0Ray σ x).arg : ℝ) : Real.Angle) := by
-    have hneE : Complex.exp ((fth σ : ℂ) * Complex.I) ≠ 0 := Complex.exp_ne_zero _
-    have hneU : starRingEnd ℂ (u0Ray σ x) ≠ 0 := by simp [u0Ray_ne_zero hx]
-    have hm := fth_mem_Ioo σ
-    have hargE : (Complex.exp ((fth σ : ℂ) * Complex.I)).arg = fth σ := by
-      rw [Complex.arg_exp_mul_I, toIocMod_eq_self]
-      exact ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-    rw [Complex.arg_mul_coe_angle hneE hneU, hargE, Complex.arg_conj_coe_angle, sub_eq_add_neg,
-      Real.Angle.coe_add, Real.Angle.coe_neg]
-  have hdiff_mem : fth σ - (u0Ray σ x).arg ∈ Set.Ioc (-Real.pi) Real.pi := by
-    have hm := fth_mem_Ioo σ; have hu0 := arg_u0Ray_pos (σ := σ) hx
-    have hu_lt : (u0Ray σ x).arg < Real.pi := by
-      rcases lt_or_eq_of_le (Complex.arg_le_pi (u0Ray σ x)) with h | h
-      · exact h
-      · exfalso; have hs := Complex.sin_arg (u0Ray σ x); rw [h, Real.sin_pi] at hs
-        linarith [div_pos (u0Ray_im_pos (σ := σ) hx) (norm_pos_iff.mpr (u0Ray_ne_zero (σ := σ) hx))]
+    have hmem := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hQre_pos))
+    rw [← Real.arctan_tan hmem.1 hmem.2, Complex.tan_arg, hQim, hQre]
+  have hu_lt : (u0Ray σ x).arg < Real.pi :=
+    Complex.arg_lt_pi_iff.mpr (Or.inr (u0Ray_im_pos hx).ne')
+  have hargE : (Complex.exp ((fth σ : ℂ) * Complex.I)).arg = fth σ := by
+    rw [Complex.arg_exp_mul_I, toIocMod_eq_self]
     exact ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
   have hEq : Q.arg = fth σ - (u0Ray σ x).arg := by
-    have h1 := congrArg Real.Angle.toReal hAng
-    rw [Complex.arg_coe_angle_toReal_eq_arg,
-      Real.Angle.toReal_coe_eq_self_iff_mem_Ioc.mpr hdiff_mem] at h1
-    exact h1
-  exact ⟨by linarith, by rw [← hEq, hQarg_eq]⟩
+    have hconj : (starRingEnd ℂ (u0Ray σ x)).arg = -(u0Ray σ x).arg := by
+      simp [Complex.arg_conj, hu_lt.ne]
+    rw [Complex.arg_mul (Complex.exp_ne_zero _) (by simp [u0Ray_ne_zero hx])
+      (by rw [hargE, hconj]; constructor <;> linarith [Real.pi_pos]), hargE, hconj, sub_eq_add_neg]
+  have hpos : 0 < Q.arg := by
+    rw [hQarg, Real.arctan_pos]
+    exact div_pos (by nlinarith) (by nlinarith [sq_pos_of_pos hs])
+  exact ⟨by linarith, by rw [← hEq, hQarg]⟩
 
 theorem arg_fg_ray_coe_angle (σ : ℝ) {x : ℝ} (hx : 0 ≤ x) :
     ((Complex.arg (fg σ (fzc σ * (1 + (x : ℂ)))) : ℝ) : Real.Angle) =
@@ -346,69 +314,54 @@ theorem arg_fg_ray_coe_angle (σ : ℝ) {x : ℝ} (hx : 0 ≤ x) :
         (alphaRay σ x (fs σ) - alphaRay σ x (fr1 σ)⁻¹) / 2 +
         (alphaRay σ x (fs σ) - alphaRay σ x (fr2 σ)⁻¹) / 2 : ℝ) : Real.Angle) := by
   set z := fzc σ * (1 + (x : ℂ))
-  have hz_ne : z ≠ 0 := mul_ne_zero (fzc_ne_zero σ) (by
-    intro h; have hre := congrArg Complex.re h; simp at hre; linarith)
+  have hz_ne : z ≠ 0 := mul_ne_zero (fzc_ne_zero σ)
+    (by exact_mod_cast (by linarith : (0 : ℝ) < 1 + x).ne')
   have h0_eq := ray_conj_factor_eq σ x
+  have hdiv : ∀ t : ℝ, z / (t : ℂ) = z * ((t⁻¹ : ℝ) : ℂ) := fun t => by
+    rw [div_eq_mul_inv, Complex.ofReal_inv]
+  have hne : ∀ {w : ℝ}, 0 < w → 1 - z * (w : ℂ) ≠ 0 := fun hw h => by
+    have him := ray_factor_im_neg (σ := σ) hx hw
+    rw [h] at him
+    simp at him
+  have harg : ∀ w : ℝ, (1 - z * (w : ℂ)).arg = -alphaRay σ x w := fun w => by
+    unfold alphaRay
+    rw [neg_neg]
+  have hcp : ∀ {w : ℂ}, w ≠ 0 → w ^ ((1 : ℂ) / 2) ≠ 0 := fun hw =>
+    Complex.cpow_ne_zero_iff.mpr (Or.inl hw)
   have hf0_ne : 1 - z / starRingEnd ℂ (fzc σ) ≠ 0 := by
     rw [h0_eq]; exact mul_ne_zero (neg_ne_zero.mpr (Complex.exp_ne_zero _)) (u0Ray_ne_zero hx)
-  have hf1_ne : 1 - z / (fr1 σ : ℂ) ≠ 0 := by
-    have him := ray_factor_im_neg (σ := σ) hx (inv_pos.mpr (fr1_pos σ))
-    intro h; rw [div_eq_mul_inv, ← Complex.ofReal_inv] at h; rw [h] at him; simp at him
-  have hf2_ne : 1 - z / (fr2 σ : ℂ) ≠ 0 := by
-    have him := ray_factor_im_neg (σ := σ) hx (inv_pos.mpr (fr2_pos σ))
-    intro h; rw [div_eq_mul_inv, ← Complex.ofReal_inv] at h; rw [h] at him; simp at him
-  have hfs_ne : 1 - (fs σ : ℂ) * z ≠ 0 := by
-    have him := ray_factor_im_neg (σ := σ) hx (fs_pos σ)
-    intro h; rw [mul_comm] at h; rw [h] at him; simp at him
+  have hf1_ne := hne (inv_pos.mpr (fr1_pos σ))
+  have hf2_ne := hne (inv_pos.mpr (fr2_pos σ))
+  have hfs_ne := hne (fs_pos σ)
   have h2uz_ne : 2 * (fu σ : ℂ) * z ≠ 0 :=
     mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr (fu_pos σ).ne')) hz_ne
-  have hcp0_ne : (1 - z / starRingEnd ℂ (fzc σ)) ^ ((1 : ℂ) / 2) ≠ 0 :=
-    Complex.cpow_ne_zero_iff.mpr (Or.inl hf0_ne)
-  have hcp1_ne : (1 - z / (fr1 σ : ℂ)) ^ ((1 : ℂ) / 2) ≠ 0 :=
-    Complex.cpow_ne_zero_iff.mpr (Or.inl hf1_ne)
-  have hcp2_ne : (1 - z / (fr2 σ : ℂ)) ^ ((1 : ℂ) / 2) ≠ 0 :=
-    Complex.cpow_ne_zero_iff.mpr (Or.inl hf2_ne)
+  have hm := fth_mem_Ioo σ
+  have hargE : (Complex.exp ((fth σ : ℂ) * Complex.I)).arg = fth σ := by
+    rw [Complex.arg_exp_mul_I, toIocMod_eq_self]
+    exact ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
   have harg0 : (1 - z / starRingEnd ℂ (fzc σ)).arg = fth σ + (u0Ray σ x).arg - Real.pi := by
-    have hE_ne : -Complex.exp ((fth σ : ℂ) * Complex.I) ≠ 0 := neg_ne_zero.mpr (Complex.exp_ne_zero
-      _)
-    have hm := fth_mem_Ioo σ; have hu0 := arg_u0Ray_pos (σ := σ) hx
-    have hu_lt : (u0Ray σ x).arg < 2 * Real.pi / 3 := by
-      by_cases hcos : 0 ≤ Real.cos (fth σ)
-      · linarith [(arg_u0Ray_bounds_nonneg hx hcos).2, Real.pi_pos]
-      · linarith [(arg_u0Ray_sub_fth_neg hx (lt_of_not_ge hcos)).1]
-    have hargE : (Complex.exp ((fth σ : ℂ) * Complex.I)).arg = fth σ := by
-      rw [Complex.arg_exp_mul_I, toIocMod_eq_self]
-      exact ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-    have hAng : (((1 - z / starRingEnd ℂ (fzc σ)).arg : ℝ) : Real.Angle) =
-        ((fth σ + (u0Ray σ x).arg - Real.pi : ℝ) : Real.Angle) := by
-      rw [h0_eq, Complex.arg_mul_coe_angle hE_ne (u0Ray_ne_zero hx),
-        Complex.arg_neg_coe_angle (Complex.exp_ne_zero _), hargE]
-      rw [show (fth σ + (u0Ray σ x).arg - Real.pi : ℝ) =
-        (fth σ + Real.pi) + (u0Ray σ x).arg - 2 * Real.pi by ring]
-      simp [Real.Angle.coe_add, Real.Angle.coe_sub]
-    have h1 := congrArg Real.Angle.toReal hAng
-    rw [Complex.arg_coe_angle_toReal_eq_arg,
-      Real.Angle.toReal_coe_eq_self_iff_mem_Ioc.mpr ⟨by linarith, by linarith [Real.pi_pos]⟩] at h1
-    exact h1
+    have hneg : (-Complex.exp ((fth σ : ℂ) * Complex.I)).arg = fth σ - Real.pi := by
+      rw [Complex.arg_neg_eq_arg_sub_pi_of_im_pos, hargE]
+      rw [Complex.exp_ofReal_mul_I_im]
+      exact sin_fth_pos σ
+    rw [h0_eq, Complex.arg_mul (neg_ne_zero.mpr (Complex.exp_ne_zero _)) (u0Ray_ne_zero hx)
+      (by rw [hneg]; constructor <;> linarith [Real.pi_pos, Complex.arg_le_pi (u0Ray σ x),
+        arg_u0Ray_pos (σ := σ) hx]), hneg]
+    ring
   have harg_2uz : (2 * (fu σ : ℂ) * z).arg = fth σ := by
     have hpos : 0 < 2 * fu σ * (1 + x) := by nlinarith [fu_pos σ]
     have heq : 2 * (fu σ : ℂ) * z = ((2 * fu σ * (1 + x) : ℝ) : ℂ) * fzc σ := by
       dsimp only [z]; push_cast; ring
     rw [heq, Complex.arg_real_mul _ hpos]; rfl
-  have harg1 : (1 - z / (fr1 σ : ℂ)).arg = -alphaRay σ x (fr1 σ)⁻¹ := by
-    unfold alphaRay; rw [div_eq_mul_inv, ← Complex.ofReal_inv, neg_neg]
-  have harg2 : (1 - z / (fr2 σ : ℂ)).arg = -alphaRay σ x (fr2 σ)⁻¹ := by
-    unfold alphaRay; rw [div_eq_mul_inv, ← Complex.ofReal_inv, neg_neg]
-  have hargs : (1 - (fs σ : ℂ) * z).arg = -alphaRay σ x (fs σ) := by
-    unfold alphaRay; rw [mul_comm (fs σ : ℂ) z, neg_neg]
   unfold fg
-  rw [Complex.arg_div_coe_angle (mul_ne_zero (mul_ne_zero hcp0_ne hcp1_ne) hcp2_ne)
-    (mul_ne_zero h2uz_ne hfs_ne),
-    Complex.arg_mul_coe_angle (mul_ne_zero hcp0_ne hcp1_ne) hcp2_ne,
-    Complex.arg_mul_coe_angle hcp0_ne hcp1_ne,
+  rw [mul_comm (fs σ : ℂ) z, hdiv, hdiv,
+    Complex.arg_div_coe_angle (mul_ne_zero (mul_ne_zero (hcp hf0_ne) (hcp hf1_ne)) (hcp hf2_ne))
+      (mul_ne_zero h2uz_ne hfs_ne),
+    Complex.arg_mul_coe_angle (mul_ne_zero (hcp hf0_ne) (hcp hf1_ne)) (hcp hf2_ne),
+    Complex.arg_mul_coe_angle (hcp hf0_ne) (hcp hf1_ne),
     Complex.arg_mul_coe_angle h2uz_ne hfs_ne,
     arg_cpow_half hf0_ne, arg_cpow_half hf1_ne, arg_cpow_half hf2_ne,
-    harg0, harg1, harg2, harg_2uz, hargs]
+    harg0, harg, harg, harg_2uz, harg]
   push_cast [← Real.Angle.coe_add, ← Real.Angle.coe_sub]
   congr 1; ring
 
@@ -659,30 +612,17 @@ theorem arg_fg_ray_mem (σ : ℝ) {x : ℝ} (hx : 0 ≤ x) :
     by_cases hA : 0 ≤ 1 - fsu σ * σ
     · have hcos : 0 ≤ Real.cos (fth σ) := by rw [cos_fth]; exact mul_nonneg hA (fR_pos σ).le
       have hu0 := arg_u0Ray_bounds_nonneg hx hcos
-      have hdiscs : (0 < 4 * fs σ * (fr1 σ)⁻¹ * (fdc σ) ^ 2 -
-          ((fs σ - (fr1 σ)⁻¹) / fsu σ) ^ 2 * ((1 - fsu σ * σ) ^ 2 + (7 / 2 : ℝ) ^ 2 * (fsu σ * fdc
-            σ) ^ 2) -
-          2 * (7 / 2 : ℝ) * (fs σ + (fr1 σ)⁻¹) * ((fs σ - (fr1 σ)⁻¹) / fsu σ) * (1 - fsu σ * σ) *
-            fdc σ) ∧
-        (0 < 4 * fs σ * (fr2 σ)⁻¹ * (fdc σ) ^ 2 -
-          ((fs σ - (fr2 σ)⁻¹) / fsu σ) ^ 2 * ((1 - fsu σ * σ) ^ 2 + (1 / 3 : ℝ) ^ 2 * (fsu σ * fdc
-            σ) ^ 2) -
-          2 * (1 / 3 : ℝ) * (fs σ + (fr2 σ)⁻¹) * ((fs σ - (fr2 σ)⁻¹) / fsu σ) * (1 - fsu σ * σ) *
-            fdc σ) := by
-        by_cases hm2 : σ ≤ -2
-        · exact case1_tail_discs hm2
-        · by_cases h0 : σ ≤ 0
-          · rcases checkZRange_sound (by norm_num) (by norm_num) (by norm_num) case1_boxes_neg
-              (σ := σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hBmem, hBchk⟩
-            exact case1_box_implies_discs (by norm_num) hBmem hBchk
-          · have hhi := case1_sigma_le hA
-            rcases checkZRange_sound (by norm_num) (by norm_num) (by norm_num) case1_boxes_pos
-              (σ := σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hBmem, hBchk⟩
-            exact case1_box_implies_discs (by norm_num) hBmem hBchk
-      have hlt1 := alphaRay_diff_lt_arctan hx (inv_pos.mpr (fr1_pos σ)) h1_lt_s (by norm_num : (0 :
-        ℝ) < 7 / 2) hdiscs.1
-      have hlt2 := alphaRay_diff_lt_arctan hx (inv_pos.mpr (fr2_pos σ)) h2_lt_s (by norm_num : (0 :
-        ℝ) < 1 / 3) hdiscs.2
+      obtain ⟨hd1, hd2⟩ := if hm2 : σ ≤ -2 then case1_tail_discs hm2 else by
+        by_cases h0 : σ ≤ 0
+        · rcases checkZRange_sound (by norm_num) (by norm_num) (by norm_num) case1_boxes_neg
+            (σ := σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hBmem, hBchk⟩
+          exact case1_box_implies_discs (by norm_num) hBmem hBchk
+        · have hhi := case1_sigma_le hA
+          rcases checkZRange_sound (by norm_num) (by norm_num) (by norm_num) case1_boxes_pos
+            (σ := σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hBmem, hBchk⟩
+          exact case1_box_implies_discs (by norm_num) hBmem hBchk
+      have hlt1 := alphaRay_diff_lt_arctan hx (inv_pos.mpr (fr1_pos σ)) h1_lt_s (by norm_num) hd1
+      have hlt2 := alphaRay_diff_lt_arctan hx (inv_pos.mpr (fr2_pos σ)) h2_lt_s (by norm_num) hd2
       have harc : Real.arctan (1 / (7 / 2 : ℝ)) + Real.arctan (1 / (1 / 3 : ℝ)) < Real.pi / 2 :=
         Real.arctan_add_arctan_lt_pi_div_two (by norm_num)
       have hm := fth_mem_Ioo σ
@@ -692,27 +632,22 @@ theorem arg_fg_ray_mem (σ : ℝ) {x : ℝ} (hx : 0 ≤ x) :
       have hlo := case2_lower_bound hx hA
       have hu0_lt := (arg_u0Ray_sub_fth_neg hx hcos).1
       have hα_half : alphaRay σ x (fs σ) < Real.pi / 2 := by
+        have hfre : (fzc σ).re < 0 := by rw [fzc_re_eq]; nlinarith [sq_pos_of_pos (fR_pos σ)]
         have hre : 0 < (1 - (fzc σ * (1 + (x : ℂ))) * (fs σ : ℂ)).re := by
-          simp only [Complex.sub_re, Complex.one_re, Complex.one_im, Complex.mul_re,
-            Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.add_im,
-            mul_zero, sub_zero, add_zero]
-          have hfre : (fzc σ).re < 0 := by rw [fzc_re_eq]; nlinarith [sq_pos_of_pos (fR_pos σ)]
-          have hprod : 0 < (-(fzc σ).re) * (1 + x) * fs σ :=
-            mul_pos (mul_pos (by linarith) (by linarith)) (fs_pos σ)
-          linarith
-        have hgt := Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hre)
-        unfold alphaRay; linarith [(abs_lt.mp hgt).1]
+          simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re,
+            Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.one_im, mul_zero, sub_zero,
+            add_zero]
+          nlinarith [mul_pos (mul_pos (neg_pos.2 hfre) (by linarith : 0 < 1 + x)) (fs_pos σ)]
+        unfold alphaRay
+        linarith [(abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hre))).1]
       have hα1_pos := (alphaRay_mem_Ioo (σ := σ) hx (inv_pos.mpr (fr1_pos σ))).1
       have hα2_pos := (alphaRay_mem_Ioo (σ := σ) hx (inv_pos.mpr (fr2_pos σ))).1
       exact ⟨by dsimp only [S]; linarith, by dsimp only [S]; linarith⟩
-  have hAng := arg_fg_ray_coe_angle σ hx
-  have hEq := congrArg Real.Angle.toReal hAng
   have hS_ioc : S ∈ Set.Ioc (-Real.pi) Real.pi :=
     ⟨by linarith [Real.pi_pos, hS_mem.1], by linarith [Real.pi_pos, hS_mem.2]⟩
-  dsimp only [S] at hS_ioc
-  rw [Complex.arg_coe_angle_toReal_eq_arg,
-    Real.Angle.toReal_coe_eq_self_iff_mem_Ioc.mpr hS_ioc] at hEq
-  rw [hEq]; exact hS_mem
+  rw [← Complex.arg_coe_angle_toReal_eq_arg, arg_fg_ray_coe_angle σ hx,
+    Real.Angle.toReal_coe_eq_self_iff_mem_Ioc.mpr hS_ioc]
+  exact hS_mem
 
 /-- Global phase enclosure: `ψ(σ) ∈ (-π, -π/2)` for ALL `σ ∈ ℝ` (total oscillation `< π/2`). -/
 theorem fpsi_mem_Ioo (σ : ℝ) : -Real.pi < fpsi σ ∧ fpsi σ < -(Real.pi / 2) := by

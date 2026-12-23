@@ -219,18 +219,9 @@ private theorem applyNegDifferential_rename_inr_mul_rename
         applyNegDifferential_monomial,
         Finsupp.sum_mapDomain_index_inj Sum.inr_injective,
         applyMonomialDifferential_mapDomain_inr_mul_rename,
-        applyNegDifferential_monomial, map_mul, map_mul]
-      rw [MvPolynomial.rename_C]
-      have hC :
-          (MvPolynomial.C ((-1 : R) ^ (d.sum fun _ n => n)) *
-              MvPolynomial.C c :
-              MvPolynomial (Sum sigma tau) R) =
-            MvPolynomial.C (c * (-1 : R) ^ (d.sum fun _ n => n)) := by
-        rw [← map_mul]
-        congr 1
-        ring
-      rw [hC]
-      simp only [mul_comm, mul_left_comm]
+        applyNegDifferential_monomial, map_mul, map_mul, MvPolynomial.rename_C,
+        MvPolynomial.C_mul]
+      ring
   | add H L hH hL =>
       rw [map_add, applyNegDifferential_add_left, hH, hL,
         applyNegDifferential_add_left, map_add, mul_add]
