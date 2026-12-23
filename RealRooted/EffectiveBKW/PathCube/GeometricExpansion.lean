@@ -101,34 +101,20 @@ theorem sum_residue_mul_cofactor {z : Fin 4 → ℂ} (hz : ∀ i, z i ≠ 0)
     (hinj : Function.Injective z) (N : Polynomial ℂ) (hN : N.natDegree ≤ 3) :
     N = ∑ i, Polynomial.C (residue z N i) * cofactorPolynomial z i := by
   classical
-  have hv : Set.InjOn (fun i ↦ (z i)⁻¹) (Finset.univ : Finset (Fin 4)) := by
-    exact fun i _ j _ he => hinj (inv_injective he)
-  have hsum :
-      (∑ i, Polynomial.C (residue z N i) * cofactorPolynomial z i).natDegree ≤ 3 :=
-    Polynomial.natDegree_sum_le_of_forall_le _ _ (fun i _ ↦
-      (Polynomial.natDegree_C_mul_le _ _).trans (natDegree_cofactorPolynomial_le z i))
-  apply Polynomial.eq_of_degrees_lt_of_eval_index_eq Finset.univ hv
-  · have h : (N.natDegree : WithBot ℕ) < 4 := by exact_mod_cast (show N.natDegree < 4 by lia)
-    exact Polynomial.degree_le_natDegree.trans_lt (by simpa using h)
-  · have h :
-        ((∑ i, Polynomial.C (residue z N i) * cofactorPolynomial z i).natDegree : WithBot ℕ)
-          < 4 := by
-      have hlt :
-          (∑ i, Polynomial.C (residue z N i) * cofactorPolynomial z i).natDegree < 4 := by lia
-      exact_mod_cast hlt
-    exact Polynomial.degree_le_natDegree.trans_lt (by simpa using h)
-  · intro i _
-    rw [Polynomial.eval_finsetSum]
-    symm
-    calc
-      _ = (Polynomial.C (residue z N i) * cofactorPolynomial z i).eval (z i)⁻¹ := by
-        apply Finset.sum_eq_single i
-        · intro j _ hji
-          simp [Polynomial.eval_mul, Polynomial.eval_C, cofactor_eval_other hz hji.symm]
-        · simp
-      _ = N.eval (z i)⁻¹ := by
-        simp only [Polynomial.eval_mul, Polynomial.eval_C, residue]
-        exact div_mul_cancel₀ _ (cofactor_eval_ne_zero hz hinj i)
+  have hdeg {P : Polynomial ℂ} (h : P.natDegree ≤ 3) :
+      P.degree < (Finset.univ : Finset (Fin 4)).card := by
+    rw [Finset.card_univ, Fintype.card_fin, Polynomial.degree_lt_iff_coeff_zero]
+    exact fun m hm => Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
+  refine Polynomial.eq_of_degrees_lt_of_eval_index_eq Finset.univ
+    (fun i _ j _ he => hinj (inv_injective he)) (hdeg hN) (hdeg ?_) fun i _ => ?_
+  · exact Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ ↦
+      (Polynomial.natDegree_C_mul_le _ _).trans (natDegree_cofactorPolynomial_le z i)
+  · rw [Polynomial.eval_finsetSum, Finset.sum_eq_single i]
+    · simp only [Polynomial.eval_mul, Polynomial.eval_C, residue]
+      exact (div_mul_cancel₀ _ (cofactor_eval_ne_zero hz hinj i)).symm
+    · intro j _ hji
+      simp [cofactor_eval_other hz hji.symm]
+    · simp
 
 /-- The formal geometric series inverts its corresponding linear factor. -/
 theorem linear_mul_geometricSeries (z : ℂ) :

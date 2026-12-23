@@ -149,30 +149,22 @@ theorem norm_coeff_mul_pow_le_of_forall_norm_eval_le {τ : Type*} [Fintype τ]
   · rw [MvPolynomial.notMem_support_iff.mp hmem, norm_zero, zero_mul]
     exact (norm_nonneg _).trans (hM (fun _ => r) (by simp [abs_of_pos hr]))
 
-private lemma summable_half_pi {τ : Type*} [Fintype τ] :
+private theorem summable_half_pi {τ : Type*} [Fintype τ] :
     Summable fun x : τ → ℕ => ∏ i, (1 / 2 : ℝ) ^ (x i) := by
   classical
   refine summable_of_sum_le (c := 2 ^ Fintype.card τ)
-    (fun x => Finset.prod_nonneg fun i _ => by positivity) ?_
-  intro S
-  set N := S.sup (fun x => Finset.univ.sup x) + 1
-  have hsub : S ⊆ Fintype.piFinset (fun _ : τ => Finset.range N) := by
-    intro x hx
-    simp only [Fintype.mem_piFinset, Finset.mem_range]
-    intro i
-    have h1 : x i ≤ Finset.univ.sup x := Finset.le_sup (Finset.mem_univ i)
-    have h2 : Finset.univ.sup x ≤ S.sup (fun x => Finset.univ.sup x) :=
-      Finset.le_sup (f := fun x => Finset.univ.sup x) hx
-    lia
+    (fun x => Finset.prod_nonneg fun i _ => by positivity) fun S => ?_
+  obtain ⟨f, hf⟩ := S.bddAbove
   calc
     ∑ x ∈ S, ∏ i, (1 / 2 : ℝ) ^ (x i) ≤
-        ∑ x ∈ Fintype.piFinset (fun _ : τ => Finset.range N), ∏ i, (1 / 2 : ℝ) ^ (x i) :=
-      Finset.sum_le_sum_of_subset_of_nonneg hsub
+        ∑ x ∈ Fintype.piFinset (fun i => Finset.range (f i + 1)), ∏ i, (1 / 2 : ℝ) ^ (x i) :=
+      Finset.sum_le_sum_of_subset_of_nonneg
+        (fun x hx => by simpa [Nat.lt_succ_iff] using fun i => hf hx i)
         (fun x _ _ => Finset.prod_nonneg fun i _ => by positivity)
-    _ = ∏ _i : τ, ∑ j ∈ Finset.range N, (1 / 2 : ℝ) ^ j := (Finset.prod_univ_sum _ _).symm
+    _ = ∏ i, ∑ j ∈ Finset.range (f i + 1), (1 / 2 : ℝ) ^ j := (Finset.prod_univ_sum _ _).symm
     _ ≤ ∏ _i : τ, (2 : ℝ) :=
       Finset.prod_le_prod₀ (fun i _ => Finset.sum_nonneg fun j _ => by positivity)
-        (fun i _ => sum_geometric_two_le N)
+        (fun i _ => sum_geometric_two_le _)
     _ = 2 ^ Fintype.card τ := by simp
 
 private lemma summable_half {τ : Type*} [Fintype τ] :

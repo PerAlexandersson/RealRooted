@@ -61,22 +61,11 @@ theorem sum_fixedContentWords_descentSetWeight_relabelWord
       ∑ w ∈ fixedContentWords (n := n + 1) (μ.map e),
         weight (descentSet w) := by
   classical
-  apply Finset.sum_bij (fun w _ => relabelWord e w)
-  · intro w hw
-    rw [mem_fixedContentWords_iff] at hw ⊢
-    rw [wordContent_relabelWord, hw]
-  · intro w₁ _ w₂ _ h
-    funext i
-    exact e.injective (congrFun h i)
-  · intro w hw
-    refine ⟨relabelWord e.symm w, ?_, ?_⟩
-    · rw [mem_fixedContentWords_iff] at hw ⊢
-      rw [wordContent_relabelWord, hw, Multiset.map_map]
-      simp
-    · funext i
-      exact e.apply_symm_apply (w i)
-  · intro w _
-    rfl
+  refine Finset.sum_nbij' (relabelWord e) (relabelWord e.symm) (fun w hw => ?_)
+    (fun w hw => ?_) (fun w _ => by simp) (fun w _ => funext fun i => by simp [relabelWord])
+    (fun w _ => rfl)
+  · simp_all [mem_fixedContentWords_iff]
+  · simp_all [mem_fixedContentWords_iff, Multiset.map_map]
 
 /-- The aggregate descent-set weight of parking words is invariant under any
 alphabet relabeling. -/

@@ -58,27 +58,15 @@ theorem sum_strictLowerPart_mul_eq_sum_below
     (∑ j : Fin (N + 1), c (strictLowerPart A i j) * f j) =
       ∑ j : Fin i.val,
         c (A i (castBelow i j)) * f (castBelow i j) := by
-  calc
-    (∑ j : Fin (N + 1), c (strictLowerPart A i j) * f j) =
-        ∑ j ∈ Finset.Iio i, c (strictLowerPart A i j) * f j := by
-      symm
-      apply Finset.sum_subset (Finset.subset_univ _)
-      intro j _ hj
-      have hji : ¬j < i := by simpa using hj
-      simp [strictLowerPart, hji, hc]
-    _ = ∑ j : Fin i.val,
-        c (A i (castBelow i j)) * f (castBelow i j) := by
-      symm
-      apply Finset.sum_bij (fun j _ => castBelow i j)
-      · exact fun j _ => Finset.mem_Iio.mpr (Fin.mk_lt_mk.mpr j.isLt)
-      · exact fun a _ b _ hab => Fin.ext (congrArg (fun x : Fin (N + 1) => x.val) hab)
-      · intro j hj
-        have hji : j < i := Finset.mem_Iio.mp hj
-        refine ⟨⟨j.val, Fin.mk_lt_mk.mp hji⟩, Finset.mem_univ _, ?_⟩
-        exact Fin.ext rfl
-      · intro j _
-        have hji : castBelow i j < i := Fin.mk_lt_mk.mpr j.isLt
-        simp [strictLowerPart, hji]
+  have hinj : Function.Injective (castBelow i) := fun a b h =>
+    Fin.ext (congrArg (fun x : Fin (N + 1) => x.val) h)
+  rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.map ⟨castBelow i, hinj⟩)),
+    Finset.sum_map]
+  · refine Finset.sum_congr rfl fun j _ => ?_
+    simp [strictLowerPart, Fin.lt_def]
+  · intro j _ hj
+    have hji : ¬j < i := fun h => hj (Finset.mem_map.2 ⟨⟨j, h⟩, Finset.mem_univ _, rfl⟩)
+    simp [strictLowerPart, hji, hc]
 
 end
 

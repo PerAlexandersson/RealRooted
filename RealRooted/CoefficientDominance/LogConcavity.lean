@@ -19,6 +19,16 @@ open Finset Polynomial
 
 namespace RealRooted.CoefficientDominance
 
+/-- Geometric tail bound over a finite set whose terms decay along an injective exponent map. -/
+private theorem sum_le_mul_geom_of_injOn {t : ℕ → ℝ} {S : Finset ℕ} {g : ℕ → ℕ} {r c : ℝ}
+    (hc : 0 < c) (hr : 0 ≤ r) (hr1 : r < 1) (hg : ∀ a ∈ S, ∀ b ∈ S, g a = g b → a = b)
+    (hg1 : ∀ k ∈ S, 1 ≤ g k) (hbound : ∀ k ∈ S, t k ≤ c * r ^ g k) :
+    ∑ k ∈ S, t k ≤ c * (r / (1 - r)) := by
+  classical
+  refine (Finset.sum_le_sum hbound).trans ?_
+  rw [← Finset.mul_sum, ← Finset.sum_image hg]
+  exact mul_le_mul_of_nonneg_left (sum_pow_le (by simpa using hg1) hr hr1) hc.le
+
 /-- Bound the upper tail of a finite positive log-concave sequence by its first
 adjacent ratio. -/
 theorem sum_hi_le {t : ℕ → ℝ} {N j : ℕ} (hpositive : ∀ k, k < N → 0 < t k)
@@ -26,31 +36,15 @@ theorem sum_hi_le {t : ℕ → ℝ} {N j : ℕ} (hpositive : ∀ k, k < N → 0 
     (hnext : j + 1 < N) (hratio : t (j + 1) / t j < 1) :
     ∑ k ∈ (range N).filter (fun k => j < k), t k
       ≤ t j * (t (j + 1) / t j / (1 - t (j + 1) / t j)) := by
-  classical
   have hj : 0 < t j := hpositive j (by lia)
-  have hratio_nonneg : (0 : ℝ) ≤ t (j + 1) / t j :=
-    le_of_lt (div_pos (hpositive _ hnext) hj)
-  have hbound : ∀ k ∈ (range N).filter (fun k => j < k),
-      t k ≤ t j * (t (j + 1) / t j) ^ (k - j) := by
-    intro k hk
-    rw [Finset.mem_filter, mem_range] at hk
-    have hrewrite : k = j + (k - j) := by lia
-    conv_lhs => rw [hrewrite]
-    exact decay_up_range hpositive hlog_concave j (k - j) hnext (by lia)
-  refine le_trans (Finset.sum_le_sum hbound) ?_
-  rw [← Finset.mul_sum]
-  refine mul_le_mul_of_nonneg_left ?_ hj.le
-  have hinjective : Set.InjOn (fun k => k - j) ((range N).filter (fun k => j < k)) := by
-    intro a ha b hb heq
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_range] at ha hb
-    simp only at heq
+  refine sum_le_mul_geom_of_injOn (g := fun k => k - j) hj
+    (div_nonneg (hpositive _ hnext).le hj.le) hratio (fun a ha b hb h => ?_)
+    (fun k hk => Nat.sub_pos_of_lt (Finset.mem_filter.1 hk).2) fun k hk => ?_
+  · simp only [Finset.mem_filter] at ha hb
     lia
-  rw [← Finset.sum_image (fun a ha b hb h => hinjective ha hb h)]
-  refine sum_pow_le ?_ hratio_nonneg hratio
-  intro d hd
-  obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hd
-  rw [Finset.mem_filter] at hk
-  lia
+  · rw [Finset.mem_filter, mem_range] at hk
+    simpa [Nat.add_sub_of_le hk.2.le] using
+      decay_up_range hpositive hlog_concave j (k - j) hnext (by lia)
 
 /-- Bound the lower tail of a finite positive log-concave sequence by its first
 adjacent ratio. -/
@@ -59,31 +53,15 @@ theorem sum_lo_le {t : ℕ → ℝ} {N j : ℕ} (hpositive : ∀ k, k < N → 0 
     (hjN : j < N) (hj : 1 ≤ j) (hratio : t (j - 1) / t j < 1) :
     ∑ k ∈ (range N).filter (fun k => k < j), t k
       ≤ t j * (t (j - 1) / t j / (1 - t (j - 1) / t j)) := by
-  classical
   have hmiddle : 0 < t j := hpositive j hjN
-  have hratio_nonneg : (0 : ℝ) ≤ t (j - 1) / t j :=
-    le_of_lt (div_pos (hpositive _ (by lia)) hmiddle)
-  have hbound : ∀ k ∈ (range N).filter (fun k => k < j),
-      t k ≤ t j * (t (j - 1) / t j) ^ (j - k) := by
-    intro k hk
-    rw [Finset.mem_filter, mem_range] at hk
-    have hrewrite : k = j - (j - k) := by lia
-    conv_lhs => rw [hrewrite]
-    exact decay_down_range hpositive hlog_concave j hjN (j - k) (by lia)
-  refine le_trans (Finset.sum_le_sum hbound) ?_
-  rw [← Finset.mul_sum]
-  refine mul_le_mul_of_nonneg_left ?_ hmiddle.le
-  have hinjective : Set.InjOn (fun k => j - k) ((range N).filter (fun k => k < j)) := by
-    intro a ha b hb heq
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_range] at ha hb
-    simp only at heq
+  refine sum_le_mul_geom_of_injOn (g := fun k => j - k) hmiddle
+    (div_nonneg (hpositive _ (by lia)).le hmiddle.le) hratio (fun a ha b hb h => ?_)
+    (fun k hk => Nat.sub_pos_of_lt (Finset.mem_filter.1 hk).2) fun k hk => ?_
+  · simp only [Finset.mem_filter] at ha hb
     lia
-  rw [← Finset.sum_image (fun a ha b hb h => hinjective ha hb h)]
-  refine sum_pow_le ?_ hratio_nonneg hratio
-  intro d hd
-  obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hd
-  rw [Finset.mem_filter] at hk
-  lia
+  · obtain ⟨hk, hkj⟩ := Finset.mem_filter.1 hk
+    simpa [Nat.sub_sub_self hkj.le] using
+      decay_down_range hpositive hlog_concave j hjN (j - k) (by lia)
 
 /-- If both adjacent ratios of a finite positive log-concave sequence are
 below one third, its central term dominates all the others. -/

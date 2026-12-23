@@ -239,30 +239,23 @@ lemma hasSum_eulerG (z : ℝ) (hz : |z| ≤ 1 / 2) :
 lemma summable_abs_eulerG (z : ℝ) (hz : |z| ≤ 1 / 2) :
     Summable (fun k : ℕ => ‖eulerG k * z ^ k‖) := by
   set y := z / (2 * π) with hy
-  have hpi : 0 < π := Real.pi_pos
   have hyb : |y| ≤ 1 / 12 := by simpa [hy] using abs_div_two_mul_pi_le z hz
-  -- |eulerG k z^k| ≤ (1/π) (4 |4 y|^k + ∑ₙ |τ(n,k)|)
   have hτ := summable_cotTau y hyb
-  have hτabs : Summable (fun p => |cotTau y p|) := hτ.abs
   have hfib : Summable (fun k : ℕ => ∑' n, |cotTau y (n, k)|) := by
-    simpa [Function.comp] using ((Equiv.prodComm ℕ ℕ).summable_iff.mpr hτabs).prod
+    simpa [Function.comp] using ((Equiv.prodComm ℕ ℕ).summable_iff.mpr hτ.abs).prod
   have hgeo : Summable (fun k : ℕ => 4 * (4 * |y|) ^ k) :=
     (summable_geometric_of_lt_one (by positivity) (by linarith)).mul_left 4
   refine Summable.of_norm_bounded ((hgeo.add hfib).mul_left (1 / π)) (fun k => ?_)
-  rw [norm_norm, Real.norm_eq_abs]
-  have hk : eulerG k * z ^ k = (1 / π) * (y ^ k * 4 ^ (k + 1) + y ^ k * cotPairSum k) := by
-    rw [eulerG_mul_pow, hy]; ring
-  rw [hk, abs_mul, abs_of_pos (by positivity : 0 < 1 / π)]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
-  · rw [abs_mul, abs_pow, abs_pow, mul_pow]; norm_num; ring_nf; rfl
-  · have hsk : Summable (fun n => cotTau y (n, k)) := by
-      simpa [Function.comp] using
-        ((Equiv.prodComm ℕ ℕ).summable_iff.mpr hτ).prod_factor k
-    rw [show y ^ k * cotPairSum k = ∑' n, cotTau y (n, k) by
-      rw [cotPairSum, ← tsum_mul_left]; rfl
-      ]
-    simpa using
-      norm_tsum_le_tsum_norm (f := fun n => cotTau y (n, k)) (by simpa using hsk.abs)
+  have hsk : Summable (fun n => cotTau y (n, k)) := by
+    simpa [Function.comp] using ((Equiv.prodComm ℕ ℕ).summable_iff.mpr hτ).prod_factor k
+  have hk : eulerG k * z ^ k = 1 / π * (y ^ k * 4 ^ (k + 1) + ∑' n, cotTau y (n, k)) := by
+    rw [eulerG_mul_pow, mul_add, cotPairSum, ← tsum_mul_left]
+    rfl
+  rw [hk, norm_norm, norm_mul, norm_div, norm_one, Real.norm_of_nonneg Real.pi_pos.le]
+  gcongr
+  refine (norm_add_le _ _).trans (add_le_add (le_of_eq ?_) ?_)
+  · simp [mul_pow, pow_succ]
+    ring
+  · simpa using norm_tsum_le_tsum_norm (f := fun n => cotTau y (n, k)) (by simpa using hsk.abs)
 
 end RealRooted.CenteredEulerian

@@ -171,8 +171,7 @@ private theorem kernelSum_neighbor_eq {t : ℕ} (ht : 5 ≤ t) (X : ℕ) :
 theorem sum_kernelWeight_mul_bernP_pos {t : ℕ} (ht : 5 ≤ t) (X : ℕ) :
     0 < ∑ k ∈ range (t + 2 + 1), kernelWeight (t + 2) k X * bernP ((t : ℚ) + 2) X k := by
   have hR : (7 : ℚ) ≤ t + 2 := by
-    have : (5 : ℚ) ≤ t := by exact_mod_cast ht
-    linarith
+    exact_mod_cast (show 7 ≤ t + 2 by lia)
   have hX0 : (0 : ℚ) ≤ X := X.cast_nonneg
   have hsplit : ∀ k ∈ range (t + 2 + 1), kernelWeight (t + 2) k X * bernP ((t : ℚ) + 2) X k =
       kernelWeight (t + 2) k X *
@@ -193,28 +192,19 @@ theorem sum_kernelWeight_mul_bernP_pos {t : ℕ} (ht : 5 ≤ t) (X : ℕ) :
     push_cast
     unfold certBq
     ring
-  have hlast : certBq ((t : ℚ) + 2 - 1) X ((t + 2 : ℕ) : ℚ) = 0 := by
-    unfold certBq
-    push_cast
-    ring
   have htel : ∑ k ∈ range (t + 2 + 1), (kernelWeight (t + 2) k X *
         certBq ((t : ℚ) + 2 - 1) X k * bernG ((t : ℚ) + 2) X (k + 1) -
       kernelWeight (t + 2) k X * bernG ((t : ℚ) + 2) X k) = 0 := by
-    rw [sum_range_succ, hlast, mul_zero, zero_mul, zero_sub, sum_congr rfl hstep,
+    rw [sum_range_succ, sum_congr rfl hstep,
       sum_range_sub (fun k ↦ kernelWeight (t + 2) k X * bernG ((t : ℚ) + 2) X k)]
-    simp [bernG]
+    simp [bernG, certBq]
   rw [sum_congr rfl hsplit, sum_add_distrib, htel, add_zero]
   have hden : ∀ k : ℕ, 0 < 2 * (CertData.lden : ℚ) * bernD ((t : ℚ) + 2) X k := fun k ↦
     mul_pos (mul_pos two_pos lden_pos) (bernD_pos hR hX0 k.cast_nonneg)
-  refine sum_pos' (fun k hk ↦ ?_) ⟨0, by simp, ?_⟩
-  · have hk : (k : ℚ) ≤ t + 2 := by
-      have : k ≤ t + 2 := by have := mem_range.mp hk; lia
-      exact_mod_cast this
-    exact mul_nonneg (kernelWeight_pos _ _ _).le
-      (div_nonneg (bernH_nonneg hR hX0 k.cast_nonneg hk) (hden k).le)
-  · have h0 := hden 0
-    rw [Nat.cast_zero] at h0 ⊢
-    exact mul_pos (kernelWeight_pos _ _ _) (div_pos (bernH_pos_zero hR hX0) h0)
+  refine sum_pos' (fun k hk ↦ mul_nonneg (kernelWeight_pos _ _ _).le (div_nonneg
+    (bernH_nonneg hR hX0 k.cast_nonneg (by exact_mod_cast Nat.lt_succ_iff.1 (mem_range.1 hk)))
+    (hden k).le)) ⟨0, by simp, ?_⟩
+  exact_mod_cast mul_pos (kernelWeight_pos _ _ _) (div_pos (bernH_pos_zero hR hX0) (hden 0))
 
 /-- The neighbouring-coefficient inequality `(J + 1) q_(J+2r, J) - J q_(J+2r, J-2) > 0` for
 `r ≥ 6` and `J ≥ 2` (issue #1143, §9 and §11). -/

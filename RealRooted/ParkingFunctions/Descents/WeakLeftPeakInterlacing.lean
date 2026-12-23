@@ -61,30 +61,14 @@ private theorem sum_terminalPairMixReal_splits
   let ws : List (ℝ × ℝ[X]) :=
     List.ofFn fun j : Fin m ↦ ((1 : ℝ), terminalPairMixReal m r j)
   have hinv := terminalND_orderedNDCutCompatible m r
-  have hmem : ∀ ap ∈ ws,
-      ap.2 ∈
-        List.ofFn
-            (ndCutP (terminalNonDescentReal m r) (terminalDescentReal m r)) ++
-          List.ofFn
-            (ndCutQ (terminalNonDescentReal m r) (terminalDescentReal m r)) := by
-    intro ap hap
-    rcases List.mem_ofFn.mp hap with ⟨j, rfl⟩
-    simp [ndCutP, terminalPairMixReal]
-  have hnonneg : ∀ ap ∈ ws, 0 ≤ ap.1 := by
-    intro ap hap
-    rcases List.mem_ofFn.mp hap with ⟨j, rfl⟩
-    simp
-  have hpos : ∀ ap ∈ ws, HasPosLeadingCoeff ap.2 := by
-    intro ap hap
-    rcases List.mem_ofFn.mp hap with ⟨j, rfl⟩
-    simpa [ndCutP, terminalPairMixReal] using hinv.cutCompatible.p_pos j
-  have hex : ∃ ap ∈ ws, 0 < ap.1 := by
-    let j : Fin m := ⟨0, hm⟩
-    refine ⟨((1 : ℝ), terminalPairMixReal m r j), ?_, by positivity⟩
-    exact List.mem_ofFn.mpr ⟨j, by simp⟩
-  have hsum_pos : HasPosLeadingCoeff (weightedSum ws) :=
-    hasPosLeadingCoeff_weightedSum ws hnonneg hpos hex
-  rcases hinv.cutCompatible.familyCompatible_pq ws hmem hnonneg with hzero | hrr
+  have hnonneg : ∀ ap ∈ ws, 0 ≤ ap.1 := List.forall_mem_ofFn_iff.2 fun j => by simp
+  have hsum_pos := hasPosLeadingCoeff_weightedSum ws hnonneg
+    (List.forall_mem_ofFn_iff.2 fun j => by
+      simpa [ndCutP, terminalPairMixReal] using hinv.cutCompatible.p_pos j)
+    ⟨(1, terminalPairMixReal m r ⟨0, hm⟩), List.mem_ofFn.2 ⟨⟨0, hm⟩, by simp⟩, by simp⟩
+  rcases hinv.cutCompatible.familyCompatible_pq ws
+    (List.forall_mem_ofFn_iff.2 fun j => by simp [ndCutP, terminalPairMixReal]) hnonneg with
+    hzero | hrr
   · exact False.elim (hsum_pos.ne_zero hzero)
   · simpa [ws, weightedSum_ofFn] using hrr.2
 

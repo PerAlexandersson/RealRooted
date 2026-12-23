@@ -40,14 +40,6 @@ private theorem hasSum_inv_sq :
   push_cast
   ring_nf
 
-private theorem summable_inv_sq :
-    Summable (fun l : ℕ => 1 / ((l : ℝ) + 1) ^ 2) :=
-  hasSum_inv_sq.summable
-
-private theorem tsum_inv_sq :
-    ∑' l : ℕ, 1 / ((l : ℝ) + 1) ^ 2 = Real.pi ^ 2 / 6 :=
-  hasSum_inv_sq.tsum_eq
-
 private theorem geom_partial_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (N : ℕ) :
     ∑ j ∈ range N, r ^ (j + 1) ≤ r / (1 - r) := by
   have hden : (0 : ℝ) < 1 - r := by linarith
@@ -96,32 +88,15 @@ private theorem inner_sum_le {d : ℝ} (hd : 0 < d) (N l : ℕ) :
 private theorem sum_neg_log_le {d : ℝ} (hd : 0 < d) (N : ℕ) :
     ∑ j ∈ range N, -Real.log (1 - Real.exp (-((j + 1 : ℕ) * d)))
       ≤ Real.pi ^ 2 / 6 / d := by
-  have habs : ∀ j : ℕ, |Real.exp (-((j + 1 : ℕ) * d))| < 1 := by
-    intro j
-    rw [abs_of_pos (Real.exp_pos _)]
-    refine Real.exp_lt_one_iff.mpr ?_
-    have hpositive : (0 : ℝ) < ((j : ℝ) + 1) * d := by positivity
-    push_cast
-    linarith
-  have hseries : ∀ j : ℕ,
+  have hseries (j : ℕ) :
       HasSum
         (fun l : ℕ => Real.exp (-((j + 1 : ℕ) * d)) ^ (l + 1) / ((l : ℝ) + 1))
         (-Real.log (1 - Real.exp (-((j + 1 : ℕ) * d)))) := by
-    intro j
-    simpa using Real.hasSum_pow_div_log_of_abs_lt_one (habs j)
-  have hleft := hasSum_range_sum N hseries
-  have hsummable : Summable (fun l : ℕ => 1 / (((l : ℝ) + 1) ^ 2 * d)) := by
-    have h := summable_inv_sq.div_const d
-    refine h.congr ?_
-    intro l
-    rw [div_div]
-  have hcompare := hasSum_le (fun l => inner_sum_le hd N l) hleft hsummable.hasSum
-  have hvalue : ∑' l : ℕ, 1 / (((l : ℝ) + 1) ^ 2 * d) = Real.pi ^ 2 / 6 / d := by
-    rw [show (fun l : ℕ => 1 / (((l : ℝ) + 1) ^ 2 * d))
-        = (fun l : ℕ => 1 / ((l : ℝ) + 1) ^ 2 / d) from
-          funext (fun l => by rw [div_div]),
-      tsum_div_const, tsum_inv_sq]
-  linarith
+    have habs : |Real.exp (-((j + 1 : ℕ) * d))| < 1 :=
+      (Real.abs_exp _).trans_lt (Real.exp_lt_one_iff.2 (neg_lt_zero.2 (by positivity)))
+    simpa using Real.hasSum_pow_div_log_of_abs_lt_one habs
+  exact hasSum_le (fun l => (inner_sum_le hd N l).trans_eq (div_div _ _ _).symm)
+    (hasSum_range_sum N hseries) (hasSum_inv_sq.div_const d)
 
 /-- The Euler staircase product has a positive lower bound independent of its
 finite length. -/
