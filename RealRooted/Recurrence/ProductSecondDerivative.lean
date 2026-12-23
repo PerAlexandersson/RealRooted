@@ -78,21 +78,15 @@ theorem splits_of_second_derivative_product_recurrence {P : ℕ → ℝ[X]}
       ((factor c b n + factor c b (n + 1)) * factor c b (n + 1) +
         factor c b n ^ 2) * P (n + 1) + factor c b n ^ 3 * P n) :
     ∀ n, (P n).Splits := by
-  have hlink : ∀ n, P n = secondDerivativeRows c b q n := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-        rcases n with _ | n
-        · simpa only [secondDerivativeRows, productRows] using hzero
-        rcases n with _ | n
-        · simpa only [secondDerivativeRows, productRows] using hone
-        rcases n with _ | n
-        · simpa only [secondDerivativeRows, productRows] using htwo
-        change P (n + 3) = secondDerivativeRows c b q (n + 3)
-        rw [hrec, secondDerivativeRows_recurrence,
-          ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-  intro n
-  rw [hlink]
-  exact secondDerivativeRows_splits c b hq n
+  have hlink (n : ℕ) : P n = secondDerivativeRows c b q n := by
+    refine Nat.strong_induction_on n fun n ih => ?_
+    match n, ih with
+    | 0, _ => simpa only [secondDerivativeRows, productRows] using hzero
+    | 1, _ => simpa only [secondDerivativeRows, productRows] using hone
+    | 2, _ => simpa only [secondDerivativeRows, productRows] using htwo
+    | n + 3, ih =>
+      rw [hrec, secondDerivativeRows_recurrence,
+        ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
+  exact fun n => hlink n ▸ secondDerivativeRows_splits c b hq n
 
 end RealRooted.ProductSecondDerivative

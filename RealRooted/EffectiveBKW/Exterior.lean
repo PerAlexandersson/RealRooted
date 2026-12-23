@@ -49,25 +49,17 @@ theorem splits_nodup_of_right_sign {p : Polynomial ℝ} {K : ℕ}
     {b : ℝ} (hb : x (Fin.last K) < b)
     (hsign : p.eval (x (Fin.last K)) * p.eval b < 0) :
     p.Splits ∧ p.roots.Nodup := by
-  have hp : p ≠ 0 := by
-    intro hp
-    simp [hp] at hsign
+  have hp : p ≠ 0 := fun hp => by simp [hp] at hsign
   let q : Fin (K + 1 + 1) → ℝ := Fin.snoc x b
   have hq : StrictMono q := by
-    apply Fin.strictMono_iff_lt_succ.mpr
-    intro i
-    refine Fin.lastCases ?_ (fun j ↦ ?_) i
+    refine Fin.strictMono_iff_lt_succ.mpr (Fin.lastCases ?_ fun j ↦ ?_)
     · simpa [q] using hb
-    · dsimp only [q]
-      rw [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc]
-      exact hx j.castSucc_lt_succ
+    · simpa only [q, Fin.succ_castSucc, Fin.snoc_castSucc] using hx j.castSucc_lt_succ
   have hqchange (i : Fin (K + 1)) :
       p.eval (q i.castSucc) * p.eval (q i.succ) < 0 := by
     refine Fin.lastCases ?_ (fun j ↦ ?_) i
     · simpa [q] using hsign
-    · dsimp only [q]
-      rw [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc]
-      exact hchange j
+    · simpa only [q, Fin.succ_castSucc, Fin.snoc_castSucc] using hchange j
   have h := Polynomial.splits_nodup_roots_of_strict_sign_changes hp hdegree q hq hqchange
   exact ⟨h.2.1, h.2.2.1⟩
 

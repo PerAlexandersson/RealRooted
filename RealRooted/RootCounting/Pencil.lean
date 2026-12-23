@@ -127,20 +127,14 @@ theorem splits_nodup_neg_of_pencil_sign_domination {H Q : ℝ[X]} {n : ℕ}
     {lam : ℝ} (hlam : 0 ≤ lam) (hlam₁ : lam ≤ 1) :
     (H - C lam * Q).natDegree = 2 * n ∧ (H - C lam * Q).Splits ∧
       (H - C lam * Q).roots.Nodup ∧ ∀ z ∈ (H - C lam * Q).roots, z < 0 := by
-  have hp : H - C lam * Q ≠ 0 := by
-    intro h
-    have := congrArg (fun p : ℝ[X] => p.eval 0) h
-    simp [hQzero] at this
-    linarith
+  have hp : H - C lam * Q ≠ 0 := fun h =>
+    hzero.ne' (by simpa [hQzero] using congrArg (eval 0) h)
   have hdeg : (H - C lam * Q).natDegree ≤ 2 * n :=
     (natDegree_sub_le _ _).trans (max_le hH ((natDegree_C_mul_le _ _).trans hQ))
-  apply splits_nodup_neg_of_reflect_sign_changes hp hdeg x hx hleft hright
-  · apply sign_changes_of_signed_pos
-    intro i
-    simpa using signed_sub_pos hlam hlam₁ (hdom i)
-  · apply sign_changes_of_signed_pos
-    intro i
-    have h := signed_sub_pos hlam hlam₁ ((hbound i).trans_lt (hdom i))
-    simpa [reflect_sub, reflect_C_mul, hrec] using h
+  refine splits_nodup_neg_of_reflect_sign_changes hp hdeg x hx hleft hright
+    (sign_changes_of_signed_pos fun i => ?_) (sign_changes_of_signed_pos fun i => ?_)
+  · simpa using signed_sub_pos hlam hlam₁ (hdom i)
+  · simpa [reflect_sub, reflect_C_mul, hrec] using
+      signed_sub_pos hlam hlam₁ ((hbound i).trans_lt (hdom i))
 
 end RealRooted.RootCounting

@@ -77,58 +77,46 @@ private lemma neg_between {f : ℝ → ℝ} (hf : StrictConvexOn ℝ Set.univ f)
   nlinarith
 
 /-- The bound `a b³ < s²` behind `b < |λ|`, via `h = √b` and `k = (h + 2) / (2h + 1)`. -/
-private lemma sq_bound {s a b : ℝ} (hs : 1 < s) (hab : a < b) (hb1 : 1 < b) (hbs : b < s)
+private theorem sq_bound {s a b : ℝ} (hs : 1 < s) (hab : a < b) (hb1 : 1 < b) (hbs : b < s)
     (hfa : (polynomial s).eval a = 0) (hfb : (polynomial s).eval b = 0) : a * b ^ 3 < s ^ 2 := by
   have hconv := strictConvexOn_eval hs
   set h := Real.sqrt b with hh
   have hh2 : h ^ 2 = b := Real.sq_sqrt (by linarith)
   have hh1 : 1 < h := by nlinarith [Real.sqrt_nonneg b]
-  have hid : ∀ t : ℝ, (polynomial s).eval (t ^ 2) =
-      -(((2 * t - 1) * s - t ^ 3 * (2 - t)) * ((2 * t + 1) * s - t ^ 3 * (t + 2))) := by
-    intro t; rw [eval_polynomial]; ring
+  have hid (t : ℝ) : (polynomial s).eval (t ^ 2) =
+      -(((2 * t - 1) * s - t ^ 3 * (2 - t)) * ((2 * t + 1) * s - t ^ 3 * (t + 2))) :=
+    (eval_polynomial s _).trans (by ring)
   have hF1 : 0 < (2 * h - 1) * s - h ^ 3 * (2 - h) := by
-    have : (2 * h - 1) * h ^ 2 < (2 * h - 1) * s := by
-      apply mul_lt_mul_of_pos_left (by linarith) (by linarith)
-    nlinarith
+    nlinarith [mul_lt_mul_of_pos_left (show h ^ 2 < s by linarith) (show 0 < 2 * h - 1 by linarith)]
   have hseq : (2 * h + 1) * s = h ^ 3 * (h + 2) := by
-    have := hid h
-    rw [hh2, hfb] at this
-    have h0 : ((2 * h - 1) * s - h ^ 3 * (2 - h)) * ((2 * h + 1) * s - h ^ 3 * (h + 2)) = 0 := by
-      linarith
-    rcases mul_eq_zero.1 h0 with h0 | h0 <;> linarith
+    have h0 := hid h
+    rw [hh2, hfb] at h0
+    have := (mul_eq_zero.1 (neg_eq_zero.1 h0.symm)).resolve_left hF1.ne'
+    linarith
   set k := (h + 2) / (2 * h + 1) with hk
-  have hkh : k * (2 * h + 1) = h + 2 := by rw [hk]; field_simp
-  have hk1 : k < 1 := by rw [hk, div_lt_one (by linarith)]; linarith
-  have hk0 : 1 / 2 < k := by rw [hk, lt_div_iff₀ (by linarith)]; linarith
-  have hsk : s = h ^ 3 * k := by
-    have : (2 * h + 1) * s = (2 * h + 1) * (h ^ 3 * k) := by rw [hseq]; rw [← hkh]; ring
-    exact mul_left_cancel₀ (by linarith) this
-  have hhk : h * (2 * k - 1) = 2 - k := by linarith
-  have hG1 : 0 < (2 * k - 1) * s - k ^ 3 * (2 - k) := by
-    have : (2 * k - 1) * s - k ^ 3 * (2 - k) = k * (2 - k) * (h ^ 2 - k ^ 2) := by
-      rw [hsk]; linear_combination (k * h ^ 2) * hhk
-    rw [this]
-    apply mul_pos (mul_pos (by linarith) (by linarith))
-    nlinarith [mul_pos (show (0:ℝ) < h - k by linarith) (show (0:ℝ) < h + k by linarith)]
-  have hG2 : 0 < (2 * k + 1) * s - k ^ 3 * (k + 2) := by
-    have hh3 : 1 < h ^ 3 := by nlinarith
-    rw [hsk]
-    have : 0 < k := by linarith
-    have : k ^ 2 * (k + 2) < 2 * k + 1 := by nlinarith
-    have : (2 * k + 1) < (2 * k + 1) * h ^ 3 := by nlinarith
-    nlinarith
-  have hWk : (polynomial s).eval (k ^ 2) < 0 := by rw [hid k]; nlinarith [mul_pos hG1 hG2]
+  have hkh : k * (2 * h + 1) = h + 2 := div_mul_cancel₀ _ (by linarith)
+  have hk1 : k < 1 := by nlinarith
+  have hk0 : 0 < k := div_pos (by linarith) (by linarith)
+  have hsk : s = h ^ 3 * k :=
+    mul_left_cancel₀ (by linarith : 2 * h + 1 ≠ 0) (by linear_combination hseq - h ^ 3 * hkh)
+  subst hsk
+  have hG1 : 0 < (2 * k - 1) * (h ^ 3 * k) - k ^ 3 * (2 - k) := by
+    rw [show (2 * k - 1) * (h ^ 3 * k) - k ^ 3 * (2 - k) = k * (2 - k) * (h ^ 2 - k ^ 2) by
+      linear_combination (k * h ^ 2) * hkh]
+    exact mul_pos (mul_pos hk0 (by linarith)) (by nlinarith)
+  have hG2 : 0 < (2 * k + 1) * (h ^ 3 * k) - k ^ 3 * (k + 2) := by
+    have h1 : k ^ 2 * (k + 2) < 2 * k + 1 := by nlinarith
+    have h2 : 2 * k + 1 < (2 * k + 1) * h ^ 3 := by
+      nlinarith [pow_lt_pow_left₀ hh1 zero_le_one three_ne_zero]
+    nlinarith [mul_pos hk0 (sub_pos.2 (h1.trans h2))]
+  have hWk := (hid k).trans_lt (neg_neg_of_pos (mul_pos hG1 hG2))
   have hak : a < k ^ 2 := by
     by_contra hcon
-    push Not at hcon
-    rcases hcon.lt_or_eq with hlt | heq
-    · have := neg_between hconv hlt hab hWk.le hfb.le
-      linarith
-    · rw [heq] at hWk; linarith
-  have hs2 : s ^ 2 = b ^ 3 * k ^ 2 := by rw [hsk, ← hh2]; ring
-  rw [hs2]
-  have : 0 < b ^ 3 := by positivity
-  nlinarith
+    rcases (not_lt.1 hcon).lt_or_eq with hlt | rfl
+    · linarith [neg_between hconv hlt hab hWk.le hfb.le]
+    · linarith
+  rw [← hh2]
+  nlinarith [mul_lt_mul_of_pos_right hak (pow_pos (by nlinarith : 0 < h ^ 2) 3)]
 
 /-- The quartic has roots in `(0, 1)` and `(1, s)`. -/
 private lemma exists_bounded_roots {s : ℝ} (hs : 1 < s) :

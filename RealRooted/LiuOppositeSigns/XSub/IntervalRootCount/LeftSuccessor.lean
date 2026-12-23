@@ -94,33 +94,24 @@ theorem
 
 /-- The exterior-tail credits close the left-successor endpoint
 when the left root list has a single distinct location. -/
-private lemma splits_of_extremal_left_root_left_successor {p q : ℝ[X]}
+private theorem splits_of_extremal_left_root_left_successor {p q : ℝ[X]}
     (hpair : PositiveSplitRootCountPair p q) (hq_nonneg : HasNonnegCoeffs q)
     (hno : NoCommonRoots p q) {a μ : ℝ}
     (hhead : p.IsRoot a ∧ ∀ r ∈ p.roots, a ≤ r)
     (ha_largest : IsLargestRoot p a) (hdeg : p.natDegree = q.natDegree + 1) (hμ : 0 < μ)
     (htail_card : (q.roots.filter (a < ·)).card = q.natDegree) :
     (X * p - C μ * q).Splits := by
-  let P := X * p - C μ * q
-  let lowerTail := (P.roots.filter (fun x => x ≤ a)).card
-  let upperTail := (P.roots.filter (fun x => a ≤ x)).card
   refine hno.xSub_splits_of_natDegree_le_card_tails hhead.1 hμ ?_
-  have hupper_nonpos : ∀ y ∈ q.roots, a < y → y ≤ 0 :=
-    fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy
-  have hdata := hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
-    (by rw [hdeg]; exact Nat.le_succ _) μ
-  have hdegree : P.natDegree = q.natDegree + 2 := by rw [hdata.2, hdeg]
-  have htop : Tendsto (fun x => P.eval x) atTop atTop :=
-    P.tendsto_atTop_of_leadingCoeff_nonneg
-      (natDegree_pos_iff_degree_pos.mp (by rw [hdegree]; lia)) hdata.1.le
-  have hlo : 1 ≤ lowerTail :=
-    one_le_lower_tail_of_left_successor hpair hno hhead.1 hhead.2 hdeg hμ
-  have hup : q.natDegree + 1 ≤ upperTail := by
-    rw [← htail_card]
-    exact hpair.upper_nonpos_tail_add_one_le_card_xSub_ge
-      hno ha_largest hμ (by rw [hdeg]; lia) hupper_nonpos htop
-  change P.natDegree ≤ lowerTail + upperTail
-  rw [hdegree]
+  obtain ⟨hlead, hdegree⟩ :=
+    hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
+      (by rw [hdeg]; exact Nat.le_succ _) μ
+  have htop : Tendsto (fun x => (X * p - C μ * q).eval x) atTop atTop :=
+    (X * p - C μ * q).tendsto_atTop_of_leadingCoeff_nonneg
+      (natDegree_pos_iff_degree_pos.mp (by rw [hdegree, hdeg]; lia)) hlead.le
+  have hlo := one_le_lower_tail_of_left_successor hpair hno hhead.1 hhead.2 hdeg hμ
+  have hup := hpair.upper_nonpos_tail_add_one_le_card_xSub_ge hno ha_largest hμ
+    (by rw [hdeg]; lia) (fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy) htop
+  rw [hdegree, hdeg]
   lia
 
 /-- No-common-root branch of the left-successor x-subtraction family, in the

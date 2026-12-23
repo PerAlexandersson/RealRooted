@@ -73,31 +73,23 @@ theorem splits_of_isPreconnected {T : Type*} [TopologicalSpace T]
     (P b).Splits := by
   rcases eq_or_ne d 0 with rfl | hd
   · exact Splits.of_natDegree_eq_zero (hdeg b hb)
-  have hlc : ∀ t ∈ s, (P t).coeff d ≠ 0 := by
-    intro t ht
-    have hne : P t ≠ 0 := by
-      rintro h
-      exact hd (by rw [← hdeg t ht, h, natDegree_zero])
-    rw [← hdeg t ht, coeff_natDegree]
-    exact leadingCoeff_ne_zero.mpr hne
-  -- Normalize by the leading coefficient.
+  have hlc : ∀ t ∈ s, (P t).coeff d ≠ 0 := fun t ht =>
+    hdeg t ht ▸ leadingCoeff_ne_zero.mpr fun h => hd (by simp [← hdeg t ht, h])
   set Q : T → ℝ[X] := fun t => C ((P t).coeff d)⁻¹ * P t with hQ
-  have hPQ : ∀ t ∈ s, P t = C ((P t).coeff d) * Q t := by
-    intro t ht
+  have hPQ : ∀ t ∈ s, P t = C ((P t).coeff d) * Q t := fun t ht => by
     rw [hQ, ← mul_assoc, ← C_mul, mul_inv_cancel₀ (hlc t ht), C_1, one_mul]
   have hQdeg : ∀ t ∈ s, (Q t).natDegree = d := fun t ht => by
     rw [hQ, natDegree_C_mul (inv_ne_zero (hlc t ht)), hdeg t ht]
-  have hQmonic : ∀ t ∈ s, (Q t).Monic := fun t ht => by
-    rw [Monic, ← coeff_natDegree, hQdeg t ht, hQ, coeff_C_mul, inv_mul_cancel₀ (hlc t ht)]
-  have hQcoeff : ∀ k : ℕ, ContinuousOn (fun t => (Q t).coeff k) s := fun k => by
-    simp only [hQ, coeff_C_mul]
-    exact ((hcoeff d).inv₀ hlc).mul (hcoeff k)
-  have hQsq : ∀ t ∈ s, Squarefree (Q t) := fun t ht =>
-    (hsqfree t ht).squarefree_of_dvd (Dvd.intro_left _ (hPQ t ht).symm)
-  have hQb := splits_of_isPreconnected_of_monic hs hQcoeff hQdeg hQmonic hQsq ha hb
-    (hsplits.C_mul _)
-  rw [hPQ b hb]
-  exact hQb.C_mul _
+  have hQb := splits_of_isPreconnected_of_monic hs
+    (fun k => by
+      simp only [hQ, coeff_C_mul]
+      exact ((hcoeff d).inv₀ hlc).mul (hcoeff k))
+    hQdeg
+    (fun t ht => by
+      rw [Monic, ← coeff_natDegree, hQdeg t ht, hQ, coeff_C_mul, inv_mul_cancel₀ (hlc t ht)])
+    (fun t ht => (hsqfree t ht).squarefree_of_dvd (Dvd.intro_left _ (hPQ t ht).symm))
+    ha hb (hsplits.C_mul _)
+  exact hPQ b hb ▸ hQb.C_mul _
 
 /-- **Real-rootedness transports along a squarefree path of constant degree.**
 

@@ -89,26 +89,15 @@ private theorem splits_of_poissonSignedSymbol_stable
     {c : ℝ} {f : ℝ[X]} (hf0 : f ≠ 0)
     (hstable : MvUpperHalfPlaneStable (poissonSignedSymbol c f)) :
     f.Splits := by
-  have hspecialized := hstable.orZero.specializeAt_real_general (1 : Fin 2) 0
-  rcases hspecialized with hzero | hspecialized
-  · exfalso
-    apply hf0
-    have hcomplex : complexify f = 0 := by
-      apply Polynomial.funext
-      intro z
+  rcases hstable.orZero.specializeAt_real_general (1 : Fin 2) 0 with hzero | hspec
+  · refine absurd ?_ hf0
+    have hcomplex : complexify f = 0 := Polynomial.funext fun z => by
       have heval := congrArg (MvPolynomial.eval ![z, Complex.I]) hzero
-      change MvPolynomial.eval ![z, Complex.I]
-        (MvPolynomial.specializeAt 1 (0 : ℂ) (poissonSignedSymbol c f)) = 0 at heval
       rw [MvPolynomial.eval_specializeAt, eval_poissonSignedSymbol] at heval
       simpa using heval
     exact (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp hcomplex
-  · apply IsUpperHalfPlaneStable.splits_complexify
-    intro z hz
-    have hne := hspecialized ![z, Complex.I] (by
-      intro i
-      fin_cases i
-      · simpa using hz
-      · norm_num)
+  · refine IsUpperHalfPlaneStable.splits_complexify fun z hz => ?_
+    have hne := hspec ![z, Complex.I] fun i => by fin_cases i <;> simp [hz]
     rw [MvPolynomial.eval_specializeAt, eval_poissonSignedSymbol] at hne
     simpa using hne
 

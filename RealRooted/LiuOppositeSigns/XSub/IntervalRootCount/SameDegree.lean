@@ -94,7 +94,7 @@ theorem
 
 /-- The exterior-tail credits close the same-degree endpoint
 when the left root list has a single distinct location. -/
-private lemma splits_of_extremal_left_root_same_degree {p q : ℝ[X]}
+private theorem splits_of_extremal_left_root_same_degree {p q : ℝ[X]}
     (hpair : PositiveSplitRootCountPair p q) (hq_nonneg : HasNonnegCoeffs q)
     (hno : NoCommonRoots p q) {a μ : ℝ}
     (hhead : p.IsRoot a ∧ ∀ r ∈ p.roots, a ≤ r)
@@ -102,26 +102,15 @@ private lemma splits_of_extremal_left_root_same_degree {p q : ℝ[X]}
     (hq_bound : q.natDegree ≤
       (q.roots.filter (fun x => x < a)).card + (q.roots.filter (a < ·)).card) :
     (X * p - C μ * q).Splits := by
-  let L := (q.roots.filter (fun x => x < a)).card
-  let U := (q.roots.filter (a < ·)).card
-  let P := X * p - C μ * q
-  let lowerTail := (P.roots.filter (fun x => x ≤ a)).card
-  let upperTail := (P.roots.filter (fun x => a ≤ x)).card
   refine hno.xSub_splits_of_natDegree_le_card_tails hhead.1 hμ ?_
-  have hupper_nonpos : ∀ y ∈ q.roots, a < y → y ≤ 0 :=
-    fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy
-  have hdata := hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
-    (by rw [hdeg]) μ
-  have hdegree : P.natDegree = p.natDegree + 1 := hdata.2
-  have htop : Tendsto (fun x => P.eval x) atTop atTop :=
-    P.tendsto_atTop_of_leadingCoeff_nonneg
-      (natDegree_pos_iff_degree_pos.mp (by rw [hdegree]; exact Nat.succ_pos _))
-      hdata.1.le
-  have hlo : L ≤ lowerTail := hpair.card_right_roots_lt_head_le_card_xSub_le
-    hno hhead.1 hhead.2 hdeg hμ
-  have hup : U + 1 ≤ upperTail := hpair.upper_nonpos_tail_add_one_le_card_xSub_ge
-    hno ha_largest hμ (by rw [hdeg]) hupper_nonpos htop
-  change P.natDegree ≤ lowerTail + upperTail
+  obtain ⟨hlead, hdegree⟩ :=
+    hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le (by rw [hdeg]) μ
+  have htop : Tendsto (fun x => (X * p - C μ * q).eval x) atTop atTop :=
+    (X * p - C μ * q).tendsto_atTop_of_leadingCoeff_nonneg
+      (natDegree_pos_iff_degree_pos.mp (by rw [hdegree]; exact Nat.succ_pos _)) hlead.le
+  have hlo := hpair.card_right_roots_lt_head_le_card_xSub_le hno hhead.1 hhead.2 hdeg hμ
+  have hup := hpair.upper_nonpos_tail_add_one_le_card_xSub_ge hno ha_largest hμ (by rw [hdeg])
+    (fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy) htop
   rw [hdegree]
   lia
 

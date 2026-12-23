@@ -170,23 +170,12 @@ theorem splits_of_eventually_add_C_mul_family_of_succDegree
   by_contra hz_im_ne_zero
   have hz_im : z.im ≠ 0 :=
     fun h => hz_im_ne_zero <| ⟨z.re, by simp [Complex.ext_iff, h]⟩
-  have h_bound :
-      ∀ μ : ℝ, 0 < μ → μ < ε →
-        f.leadingCoeff ≤
-          μ * (g.leadingCoeff * (f.natDegree + 1) *
-            (‖z‖ + ‖(Polynomial.aeval (R := ℝ) z) g‖ /
-              (g.leadingCoeff * |z.im| ^ f.natDegree)) +
-            |g.coeff f.natDegree|) := by
-    intro μ hμ_pos hμ_lt
-    have h_bound :
-        |f.leadingCoeff + μ * g.coeff f.natDegree| ≤
-          μ * (g.leadingCoeff * (f.natDegree + 1) *
-            (‖z‖ + ‖(Polynomial.aeval (R := ℝ) z) g‖ /
-              (g.leadingCoeff * |z.im| ^ f.natDegree))) := by
-      convert key_family_ineq_of_splits (hfamily hμ_pos hμ_lt) hg_pos hsucc
-        hz_im hzf hμ_pos using 1
-    cases abs_cases (g.coeff f.natDegree) <;> nlinarith [abs_le.mp h_bound]
-  exact false_of_forall_Ioo_mul_le hf_pos hε h_bound
+  obtain ⟨M, hM⟩ : ∃ M : ℝ, ∀ μ : ℝ, 0 < μ → μ < ε →
+      |f.leadingCoeff + μ * g.coeff f.natDegree| ≤ μ * M :=
+    ⟨_, fun μ hμ hlt => key_family_ineq_of_splits (hfamily hμ hlt) hg_pos hsucc hz_im hzf hμ⟩
+  refine false_of_forall_Ioo_mul_le (M := M + |g.coeff f.natDegree|) hf_pos hε
+    fun μ hμ hlt => ?_
+  cases abs_cases (g.coeff f.natDegree) <;> nlinarith [abs_le.mp (hM μ hμ hlt)]
 
 /-- Neighborhood-at-zero form of the succ-degree left endpoint. It suffices
 that the members `f + C μ * g` are real-rooted for `μ` ranging over a right

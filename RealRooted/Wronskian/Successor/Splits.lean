@@ -80,27 +80,19 @@ theorem splits_of_wronskian_neg_succ_of_isRoot {n : ℕ}
     (hf_splits : f.Splits)
     (hW : ∀ t : ℝ, f.IsRoot t → f.derivative.eval t * g.eval t < 0) :
     g.Splits := by
-  have hf_nodup : f.roots.Nodup := by
-    apply Polynomial.roots_nodup_of_splits_and_simple
-    intro r hr hd
-    simpa [hd.eq_zero] using hW r hr
-  obtain ⟨s, hs_mono, hs_roots⟩ :
-      ∃ s : Fin (n + 1) → ℝ, StrictMono s ∧ ∀ k, f.IsRoot (s k) :=
-    Polynomial.exists_strictMono_roots hf_splits hf_deg hf_nodup
+  obtain ⟨s, hs_mono, hs_roots⟩ := Polynomial.exists_strictMono_roots hf_splits hf_deg
+    (Polynomial.roots_nodup_of_splits_and_simple fun r hr hd => by
+      simpa [hd.eq_zero] using hW r hr)
   have hgsign := eval_mul_neg_one_pow_neg_of_derivative_mul_neg
     (f := f) (g := g) hf_pos hf_deg hW s hs_mono hs_roots
-  have hbelow : ∃ x, x < s 0 ∧ g.IsRoot x :=
-    exists_root_lt_of_posLeadingCoeff_eval_mul_negOnePow_neg hg_pos hg_deg (s 0)
-      (by simpa using hgsign 0)
   have hlast_sign : g.eval (s (Fin.last n)) < 0 := by
     have hsign := hgsign (Fin.last n)
     simp_all
-  have habove : ∃ x, s (Fin.last n) < x ∧ g.IsRoot x :=
-    exists_root_gt_of_posLeadingCoeff_eval_neg hg_pos hg_deg (s (Fin.last n)) hlast_sign
-  have hinternal : ∀ k : Fin n,
-      ∃ x, s k.castSucc < x ∧ x < s k.succ ∧ g.IsRoot x :=
-    exists_root_between_of_alternating_signs s hs_mono hgsign
-  exact splits_of_roots_around_strictMono hg_deg s hs_mono hbelow habove hinternal
+  exact splits_of_roots_around_strictMono hg_deg s hs_mono
+    (exists_root_lt_of_posLeadingCoeff_eval_mul_negOnePow_neg hg_pos hg_deg (s 0)
+      (by simpa using hgsign 0))
+    (exists_root_gt_of_posLeadingCoeff_eval_neg hg_pos hg_deg (s (Fin.last n)) hlast_sign)
+    (exists_root_between_of_alternating_signs s hs_mono hgsign)
 
 /-- A strict negative Wronskian transfers splitness from `f` to its
 positive-leading one-degree-higher companion `g`. -/
