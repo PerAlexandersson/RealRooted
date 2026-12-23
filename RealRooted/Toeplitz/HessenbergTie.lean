@@ -311,26 +311,17 @@ theorem HessenbergModulusTie.isLimitOfZeros_of_no_collision (Q : ℂ[X])
     intro h
     have he := congrArg (fun q : ℂ[X] => q.coeff 0) h
     simp [hQ] at he
-  have hm (z : ℂ) (hz : Q.eval z = t₀ * z) :
-      z ∈ (Q - C t₀ * X).roots.toFinset := by
+  have hm (z : ℂ) : z ∈ (Q - C t₀ * X).roots.toFinset ↔ Q.eval z = t₀ * z := by
     rw [Multiset.mem_toFinset, mem_roots hpn]
-    simpa only [IsRoot.def, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using hz
-  have hdn : (Q - C t₀ * X).derivative.eval w ≠ 0 := by
-    exact fun hd => hsep ⟨w, by simp [eval_sub, hw], hd⟩
+    simp only [IsRoot.def, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero]
+  have hdn : (Q - C t₀ * X).derivative.eval w ≠ 0 :=
+    fun hd => hsep ⟨w, by simp [eval_sub, hw], hd⟩
   obtain ⟨v, hv, hvw, hvnorm⟩ := hwtie.resolve_left hdn
-  apply isLimitOfZeros_hessenbergSymbol_of_simple_roots Q hQ hdeg
+  exact isLimitOfZeros_hessenbergSymbol_of_simple_roots Q hQ hdeg
     (Q - C t₀ * X).roots.toFinset id t₀ (Q - C t₀ * X).leadingCoeff
     (fun _ _ _ _ h => h) (hessenberg_nodal_of_no_collision Q hQ hsep)
-    (hm w hw) (hm v hv) hvw.symm
-  · intro z hz
-    exact hmin z (by
-      have he := ((mem_roots hpn).mp (Multiset.mem_toFinset.mp hz)).eq_zero
-      simpa only [eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using he)
-  · intro z hz
-    rw [id_eq, hvnorm]
-    exact hmin z (by
-      have he := ((mem_roots hpn).mp (Multiset.mem_toFinset.mp hz)).eq_zero
-      simpa only [eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using he)
+    ((hm w).2 hw) ((hm v).2 hv) hvw.symm (fun z hz => hmin z ((hm z).1 hz))
+    (fun z hz => hvnorm.le.trans (hmin z ((hm z).1 hz)))
 
 /-- Every smallest-modulus tie is a limit of simple-root ties. This includes repeated
 smallest roots and collisions among any of the outer inverse roots. -/

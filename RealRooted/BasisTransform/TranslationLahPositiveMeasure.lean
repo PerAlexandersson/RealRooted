@@ -694,31 +694,14 @@ theorem HasTranslationLahEGF.lah_cons
     HasTranslationLahEGF
       (fun n => basisTransform (raySemigroupBasis 0 b 1) (P n))
       (β + b) atoms := by
-  have hcomp := polynomialRowEGF_basisTransform_of_comp
-    (raySemigroupBasis 0 b 1) P
-    (translationLahPrefactorSeries atoms)
-    (translationLahPrefactorSeries [])
-    (translationLahSubstitutionSeries β)
-    (translationLahSubstitutionSeries b)
+  have hcomp := polynomialRowEGF_basisTransform_of_comp (raySemigroupBasis 0 b 1) P _ _ _ _
     (constantCoeff_translationLahSubstitutionSeries β)
-    (constantCoeff_translationLahSubstitutionSeries b)
-    h (hasTranslationLahEGF_lah b)
-  unfold HasTranslationLahEGF
-  rw [translationLahPrefactorSeries_nil] at hcomp
-  have hβsubst : PowerSeries.HasSubst
-      (translationLahSubstitutionSeries β) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero'
-      (constantCoeff_translationLahSubstitutionSeries β)
-  have hone : (1 : PowerSeries ℝ).subst
-      (translationLahSubstitutionSeries β) = 1 := by
-    rw [← PowerSeries.coe_substAlgHom hβsubst, map_one]
-  rw [hone] at hcomp
-  simp only [mul_one] at hcomp
-  rw [translationLahSubstitutionSeries_subst] at hcomp
-  rw [show (MvPowerSeries.map C)
-      (translationLahSubstitutionSeries (β + b)) =
-      (PowerSeries.map C) (translationLahSubstitutionSeries (β + b)) by rfl]
-    at hcomp
+    (constantCoeff_translationLahSubstitutionSeries b) h (hasTranslationLahEGF_lah b)
+  have hone : (1 : PowerSeries ℝ).subst (translationLahSubstitutionSeries β) = 1 := by
+    rw [← PowerSeries.coe_substAlgHom (PowerSeries.HasSubst.of_constantCoeff_zero'
+      (constantCoeff_translationLahSubstitutionSeries β)), map_one]
+  rw [translationLahPrefactorSeries_nil, hone, mul_one,
+    translationLahSubstitutionSeries_subst] at hcomp
   exact hcomp
 
 /-- Every finite translation--Lah word, hence every valid nonempty word, has

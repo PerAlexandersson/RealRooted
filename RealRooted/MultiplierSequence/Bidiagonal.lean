@@ -106,26 +106,17 @@ theorem HasNonnegCoeffs.bidiagonalOperator_of_degree_le
     (halpha : ∀ k, k ≤ d → 0 ≤ alpha k)
     (hbeta : ∀ k, k ≤ d → 0 ≤ beta k) :
     HasNonnegCoeffs (RealRooted.bidiagonalOperator alpha beta p) := by
+  have h : ∀ c : ℕ → ℝ, (∀ k, k ≤ d → 0 ≤ c k) → ∀ j, 0 ≤ c j * p.coeff j := by
+    intro c hc j
+    by_cases hj : j ≤ d
+    · exact mul_nonneg (hc j hj) (hp j)
+    · simp [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < j)]
   intro k
   cases k with
-  | zero =>
-      simpa using mul_nonneg (halpha 0 (Nat.zero_le d)) (hp 0)
+  | zero => simpa using h alpha halpha 0
   | succ k =>
       rw [coeff_bidiagonalOperator_succ]
-      by_cases hk : k ≤ d
-      · by_cases hks : k + 1 ≤ d
-        · exact add_nonneg
-            (mul_nonneg (halpha (k + 1) hks) (hp (k + 1)))
-            (mul_nonneg (hbeta k hk) (hp k))
-        · have hcoeff : p.coeff (k + 1) = 0 :=
-            coeff_eq_zero_of_natDegree_lt (by lia)
-          rw [hcoeff, mul_zero, zero_add]
-          exact mul_nonneg (hbeta k hk) (hp k)
-      · have hcoeff : p.coeff k = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by lia)
-        have hcoeff_succ : p.coeff (k + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by lia)
-        simp [hcoeff, hcoeff_succ]
+      exact add_nonneg (h alpha halpha _) (h beta hbeta _)
 
 /-- Degree-bounded PF-preserver interface for a coefficient-bidiagonal
 operator. -/

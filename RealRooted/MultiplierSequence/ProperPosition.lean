@@ -334,8 +334,6 @@ theorem Interlaces.diagonalOperator_choose_shift
     Interlaces
       (diagonalOperator (fun k => (Nat.choose (f.natDegree + a + b) (k + a) : ℝ)) f)
       (diagonalOperator (fun k => (Nat.choose (g.natDegree + a + b) (k + a) : ℝ)) g) := by
-  have hfac (j : ℕ) : (j.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr j.factorial_ne_zero
-  have hpos (j : ℕ) : 0 < (j.factorial : ℝ)⁻¹ := by positivity
   have hid (p : ℝ[X]) :
       diagonalOperator (fun k => (Nat.choose (p.natDegree + a + b) (k + a) : ℝ)) p =
         C ((p.natDegree + a + b).factorial : ℝ) *
@@ -344,21 +342,14 @@ theorem Interlaces.diagonalOperator_choose_shift
     ext k
     rw [coeff_diagonalOperator, coeff_C_mul, coeff_diagonalOperator]
     by_cases hk : k ≤ p.natDegree
-    · have hchoose := Nat.choose_mul_factorial_mul_factorial
-        (n := p.natDegree + a + b) (k := k + a) (by lia)
-      have hsub : p.natDegree + a + b - (k + a) = p.natDegree - k + b := by lia
-      rw [hsub] at hchoose
-      have hc : (Nat.choose (p.natDegree + a + b) (k + a) : ℝ) *
-          ((k + a).factorial : ℝ) * ((p.natDegree - k + b).factorial : ℝ) =
-          ((p.natDegree + a + b).factorial : ℝ) := by exact_mod_cast hchoose
-      field_simp [hfac]
-      linear_combination p.coeff k * hc
-    · rw [coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_ge hk)]
-      ring
+    · rw [Nat.cast_choose ℝ (by lia : k + a ≤ p.natDegree + a + b),
+        show p.natDegree + a + b - (k + a) = p.natDegree - k + b by lia]
+      field_simp
+    · simp [coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_ge hk)]
   rw [hid f, hid g]
   exact (hfg.diagonalOperator_twoSided_of_pos
     (isMultiplierSequence_inv_factorial.shift a) (isMultiplierSequence_inv_factorial.shift b)
-    (fun k => hpos (k + a)) (fun k => hpos (k + b)) hf hg hf0 hg0).C_mul_both
-      (hfac _) (hfac _)
+    (fun k => by positivity) (fun k => by positivity) hf hg hf0 hg0).C_mul_both
+      (by positivity) (by positivity)
 
 end RealRooted

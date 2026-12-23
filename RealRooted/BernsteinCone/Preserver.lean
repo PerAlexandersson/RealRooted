@@ -66,25 +66,16 @@ theorem FamilyCompatible.basisTransform_bernsteinExpansion_isPF
     (hq : HasNonnegCoeffs q) :
     IsPFPolynomial
       (Polynomial.basisTransform B (Polynomial.bernsteinExpansion d q)) := by
-  let ws := bernsteinBasisImageWeights B d q
-  have hmem : ∀ ap ∈ ws, ap.2 ∈ bernsteinBasisImageRow B d := by
+  have h : ∀ ap ∈ bernsteinBasisImageWeights B d q,
+      ap.2 ∈ bernsteinBasisImageRow B d ∧ 0 ≤ ap.1 := by
     intro ap hap
-    dsimp [ws, bernsteinBasisImageWeights] at hap
-    rw [List.mem_ofFn] at hap
-    rcases hap with ⟨k, rfl⟩
-    rw [bernsteinBasisImageRow, List.mem_ofFn]
-    exact ⟨k, rfl⟩
-  have hweights : ∀ ap ∈ ws, 0 ≤ ap.1 := by
-    intro ap hap
-    dsimp [ws, bernsteinBasisImageWeights] at hap
-    rw [List.mem_ofFn] at hap
-    rcases hap with ⟨k, rfl⟩
-    exact hq k
+    obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hap
+    exact ⟨List.mem_ofFn.2 ⟨k, rfl⟩, hq k⟩
   rw [← weightedSum_bernsteinBasisImageWeights]
   apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-  · exact hasNonnegCoeffs_weightedSum ws hweights fun ap hap ↦
-      hnonneg ap.2 (hmem ap hap)
-  · exact (hrow ws hmem hweights).imp_right And.right
+  · exact hasNonnegCoeffs_weightedSum _ (fun ap hap ↦ (h ap hap).2) fun ap hap ↦
+      hnonneg ap.2 (h ap hap).1
+  · exact (hrow _ (fun ap hap ↦ (h ap hap).1) fun ap hap ↦ (h ap hap).2).imp_right And.right
 
 /-- If the images of a Bernstein basis form a nonnegative interlacing
 sequence, then every nonnegative combination of those images is PF. -/

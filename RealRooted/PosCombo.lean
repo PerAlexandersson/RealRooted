@@ -131,26 +131,14 @@ theorem Interl.sum_left_of_common_left_of_nonneg
     Interl h l.sum := by
   by_cases hh0 : h = 0
   · simpa [hh0] using interl_zero_left l.sum
-  let l' := l.filter (· ≠ 0)
-  have hsum : l'.sum = l.sum := by simpa [l'] using sum_filter_ne_zero l
-  by_cases hl' : l' = []
-  · have hsum0 : l.sum = 0 := by
-      rw [← sum_filter_ne_zero l]
-      simpa [l'] using congrArg List.sum hl'
-    simpa [hsum0] using interl_zero_right h
-  · have hstrictInterl' : ∀ p ∈ l', StrictInterl h p := by
-      intro p hp
-      have hp_mem : p ∈ l := (List.mem_of_mem_filter hp)
-      have hp_ne : p ≠ 0 := by grind
-      rcases hinterl p hp_mem with hh | hp0 | hpf <;> lia
-    have hpos' : ∀ p ∈ l', HasPosLeadingCoeff p := by
-      intro p hp
-      have hp_mem : p ∈ l := List.mem_of_mem_filter hp
-      have hp_ne : p ≠ 0 := by grind
-      exact (hnn p hp_mem).pos_leadingCoeff hp_ne
-    have hstrict : StrictInterl h l'.sum :=
-      StrictInterl.sum_left_of_common_left_signed l' h hstrictInterl' hpos' hl'
-    exact Or.inr <| Or.inr <| by lia
+  rw [← sum_filter_ne_zero l]
+  by_cases hl' : l.filter (· ≠ 0) = []
+  · rw [hl', List.sum_nil]
+    exact interl_zero_right h
+  refine (StrictInterl.sum_left_of_common_left_signed _ h (fun p hp => ?_) (fun p hp => ?_)
+    hl').toInterl
+  · rcases hinterl p (List.mem_of_mem_filter hp) with hh | hp0 | hpf <;> grind
+  · exact (hnn p (List.mem_of_mem_filter hp)).pos_leadingCoeff (by grind)
 
 /-- Right cone for `Interl` over finite sums of nonnegative-coefficient polynomials. -/
 lemma Interl.finsetSum_right_of_nonneg {ι : Type}
@@ -160,26 +148,19 @@ lemma Interl.finsetSum_right_of_nonneg {ι : Type}
     Interl (s.sum f) h := by
   classical
   induction s using Finset.induction_on with
-  | empty =>
-      simpa using interl_zero_left h
+  | empty => simpa using interl_zero_left h
   | @insert a s ha ih =>
-      have hinterl_a := hinterl a (by simp)
-      have hnn_a := hnn a (by simp)
       have hnn_s : ∀ i ∈ s, HasNonnegCoeffs (f i) := by simp_all
       have ih' := ih (by simp_all) hnn_s
-      by_cases hfa0 : f a = 0
-      · simp_all
-      by_cases hs0 : s.sum f = 0
-      · simp_all
-      by_cases hh0 : h = 0
-      · simpa [Finset.sum_insert, ha, hh0] using interl_zero_right ((insert a s).sum f)
-      have hstrictInterl_a : StrictInterl (f a) h := by rcases hinterl_a with h | h | h <;> simp_all
-      have hstrictInterl_s : StrictInterl (s.sum f) h := by rcases ih' with h | h | h <;> simp_all
-      have hsum_strict : StrictInterl (f a + s.sum f) h :=
-        StrictInterl.add_of_right_of_posLeadingCoeff
-          hstrictInterl_a hstrictInterl_s (hnn_a.pos_leadingCoeff hfa0)
-          ((hasNonnegCoeffs_finsetSum s f hnn_s).pos_leadingCoeff hs0)
-      simpa [Finset.sum_insert, ha] using hsum_strict.toInterl
+      rw [Finset.sum_insert ha]
+      by_cases hz : f a = 0 ∨ s.sum f = 0 ∨ h = 0
+      · rcases hz with hz | hz | hz <;> simp_all [interl_zero_right]
+      push Not at hz
+      have hS : ∀ {u : ℝ[X]}, Interl u h → u ≠ 0 → StrictInterl u h := fun hu hu0 => by
+        rcases hu with hu | hu | hu <;> simp_all
+      exact (StrictInterl.add_of_right_of_posLeadingCoeff (hS (hinterl a (by simp)) hz.1)
+        (hS ih' hz.2.1) ((hnn a (by simp)).pos_leadingCoeff hz.1)
+        ((hasNonnegCoeffs_finsetSum s f hnn_s).pos_leadingCoeff hz.2.1)).toInterl
 
 /-- Left cone for `Interl` over finite sums of nonnegative-coefficient polynomials. -/
 lemma Interl.finsetSum_left_of_nonneg {ι : Type}

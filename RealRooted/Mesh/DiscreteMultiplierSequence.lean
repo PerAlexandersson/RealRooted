@@ -454,23 +454,14 @@ private theorem IsDiscreteMultiplierSequence.shifted {a : ℕ → ℝ}
   obtain ⟨-, hmesh, hnn⟩ := shiftedFalling_meshClass n (t := 1) zero_le_one
   obtain ⟨hU1, hU2⟩ := ha T hT _ hmesh hnn
   have hrepr := descPochhammerBasis_repr_apply_eq_mul_repr hT (shiftedFalling n 1)
-  have hcn := repr_shiftedFalling_ne_zero one_pos n n le_rfl
-  refine ⟨?_, ?_, hU1, hU2⟩
-  · intro h0
-    have := hrepr n
-    rw [h0, map_zero] at this
-    exact mul_ne_zero hn hcn this.symm
-  · apply le_antisymm
-    · rw [natDegree_le_iff_repr_descPochhammerBasis]
-      intro k hk
-      have h0 := natDegree_le_iff_repr_descPochhammerBasis.mp
-        (shiftedFalling_natDegree n 1).le k hk
-      rw [hrepr, h0, mul_zero]
-    · by_contra hlt
-      push Not at hlt
-      have := natDegree_le_iff_repr_descPochhammerBasis.mp le_rfl n hlt
-      rw [hrepr] at this
-      exact mul_ne_zero hn hcn this
+  have hne := mul_ne_zero hn (repr_shiftedFalling_ne_zero one_pos n n le_rfl)
+  rw [← hrepr] at hne
+  refine ⟨fun h0 => hne (by simp [h0]), le_antisymm ?_ (le_of_not_gt fun hlt => hne ?_),
+    hU1, hU2⟩
+  · refine natDegree_le_iff_repr_descPochhammerBasis.mpr fun k hk => ?_
+    rw [hrepr, natDegree_le_iff_repr_descPochhammerBasis.mp
+      (shiftedFalling_natDegree n 1).le k hk, mul_zero]
+  · exact natDegree_le_iff_repr_descPochhammerBasis.mp le_rfl n hlt
 
 /-- Along `[x - 1]_n`, the sign of a discrete multiplier sequence is constant on `0, …, n`. -/
 private theorem IsDiscreteMultiplierSequence.sign_le {a : ℕ → ℝ}

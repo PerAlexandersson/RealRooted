@@ -293,62 +293,29 @@ theorem Delta_eq_prod_inv (σ : ℝ) (z : ℂ) :
     (1 - z * fzcInv σ) * (1 - z * starRingEnd ℂ (fzcInv σ)) *
     (1 - z * ((1 + fsu σ * (σ + fdr σ) : ℝ) : ℂ)) *
     (1 - z * ((1 + fsu σ * (σ - fdr σ) : ℝ) : ℂ)) := by
-  have hre_im : fzcInv σ = ((1 - fsu σ * σ : ℝ) : ℂ) - ((fsu σ * fdc σ : ℝ) : ℂ) * Complex.I := by
+  have hZ : fzcInv σ = ((1 - fsu σ * σ : ℝ) : ℂ) - ((fsu σ * fdc σ : ℝ) : ℂ) * Complex.I := by
     apply Complex.ext <;> simp [fzcInv]
   have hconj : starRingEnd ℂ (fzcInv σ) =
       ((1 - fsu σ * σ : ℝ) : ℂ) + ((fsu σ * fdc σ : ℝ) : ℂ) * Complex.I := by
     apply Complex.ext <;> simp [fzcInv]
-  have hquad1 : (1 - z * fzcInv σ) * (1 - z * starRingEnd ℂ (fzcInv σ)) =
-      1 - 2 * ((1 - fsu σ * σ : ℝ) : ℂ) * z +
-        (((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2 : ℝ) : ℂ) * z ^ 2 := by
-    rw [hconj, hre_im]; push_cast
-    linear_combination -z ^ 2 * ((fsu σ : ℂ) * (fdc σ : ℂ)) ^ 2 * Complex.I_sq
-  have hquad2 : (1 - z * ((1 + fsu σ * (σ + fdr σ) : ℝ) : ℂ)) *
-      (1 - z * ((1 + fsu σ * (σ - fdr σ) : ℝ) : ℂ)) =
-      1 - 2 * ((1 + fsu σ * σ : ℝ) : ℂ) * z +
-        (((1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2 : ℝ) : ℂ) * z ^ 2 := by
-    push_cast; ring
-  rw [mul_assoc _ (1 - z * ((1 + fsu σ * (σ + fdr σ) : ℝ) : ℂ)), hquad1, hquad2]
-  have hs : fs σ = 1 + (fsu σ) ^ 2 := rfl
-  have hsu_eq := fsu_sq_sub_one σ
-  have hc := fc_sq σ
-  have h2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
-  have hsum_dc : (1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2 =
-      1 - 2 * fsu σ * σ + (fsu σ) ^ 2 * (2 * fc σ + 2 * ftau σ + 1) := by
-    have h1 := fdc_sq σ; nlinarith
-  have hsum_dr : (1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2 =
-      1 + 2 * fsu σ * σ + (fsu σ) ^ 2 * (2 * ftau σ - 2 * fc σ + 1) := by
-    have h1 := fdr_sq σ; nlinarith
-  have hcoeff2 :
-      ((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2) +
-      ((1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2) +
-      4 * (1 - fsu σ * σ) * (1 + fsu σ * σ) = 6 * (1 + (fsu σ) ^ 2) := by
-    rw [hsum_dc, hsum_dr]; nlinarith
-  have hcoeff3 :
-      2 * (1 + fsu σ * σ) * ((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2) +
-      2 * (1 - fsu σ * σ) * ((1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2) =
-      4 * (1 + (fsu σ) ^ 2) ^ 2 := by
-    rw [hsum_dc, hsum_dr]
-    linear_combination -4 * (fsu σ) ^ 2 * hsu_eq - 8 * (fsu σ) ^ 2 * h2
-  have hcoeff4 :
-      ((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2) *
-      ((1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2) = (1 + (fsu σ) ^ 2) ^ 2 := by
-    rw [hsum_dc, hsum_dr]
-    linear_combination -4 * (fsu σ) ^ 4 * hc - 4 * (fsu σ) ^ 2 * h2 - 4 * (fsu σ) ^ 2 * hsu_eq
-  have h2C : ((((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2 : ℝ) : ℂ) +
-      (((1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2 : ℝ) : ℂ) +
-      4 * ((1 - fsu σ * σ : ℝ) : ℂ) * ((1 + fsu σ * σ : ℝ) : ℂ)) = 6 * (fs σ : ℂ) := by
-    rw [hs]; exact_mod_cast hcoeff2
-  have h3C : (2 * ((1 + fsu σ * σ : ℝ) : ℂ) * (((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2 : ℝ) : ℂ)
-    +
-      2 * ((1 - fsu σ * σ : ℝ) : ℂ) * (((1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2 : ℝ) : ℂ)) =
-      4 * (fs σ : ℂ) ^ 2 := by
-    rw [hs]; exact_mod_cast hcoeff3
-  have h4C : ((((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2 : ℝ) : ℂ) *
-      (((1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2 : ℝ) : ℂ)) = (fs σ : ℂ) ^ 2 := by
-    rw [hs]; exact_mod_cast hcoeff4
-  have h1C : ((1 - fsu σ * σ : ℝ) : ℂ) + ((1 + fsu σ * σ : ℝ) : ℂ) = 2 := by push_cast; ring
-  linear_combination 2 * z * h1C - z ^ 2 * h2C + z ^ 3 * h3C - z ^ 4 * h4C
+  have h1 : (fsu σ : ℂ) ^ 2 - 1 = 2 * σ * fc σ * fsu σ := by exact_mod_cast fsu_sq_sub_one σ
+  have h2 : (fc σ : ℂ) ^ 2 = (1 + σ ^ 2) ^ 2 + (1 + σ ^ 2) + 1 := by exact_mod_cast fc_sq σ
+  have h4 : (fdc σ : ℂ) ^ 2 = 2 * fc σ + (1 + σ ^ 2) + 2 := by exact_mod_cast fdc_sq σ
+  have h5 : (fdr σ : ℂ) ^ 2 = 2 * fc σ - (1 + σ ^ 2) - 2 := by exact_mod_cast fdr_sq σ
+  have hs : (fs σ : ℂ) = 1 + (fsu σ : ℂ) ^ 2 := by simp [fs, fu]
+  rw [hconj, hZ, hs]
+  push_cast
+  set a : ℂ := (fsu σ : ℂ)
+  set c : ℂ := (fc σ : ℂ)
+  set d : ℂ := (fdc σ : ℂ)
+  set e : ℂ := (fdr σ : ℂ)
+  set S : ℂ := (σ : ℂ)
+  linear_combination (4 * a ^ 4 * z ^ 4) * h2 + (4 * a ^ 2 * z ^ 4 - 4 * a ^ 2 * z ^ 3) * h1 +
+    (z ^ 2 * a ^ 2 * d ^ 2 * ((1 - z * (1 + a * (S + e))) * (1 - z * (1 + a * (S - e))))) *
+      Complex.I_sq -
+    (z ^ 2 * a ^ 2 * ((1 - z * (1 + a * (S + e))) * (1 - z * (1 + a * (S - e))))) * h4 +
+    (z ^ 2 * a ^ 2 * (1 - 2 * (1 - a * S) * z +
+      ((1 - a * S) ^ 2 + a ^ 2 * (2 * c + (1 + S ^ 2) + 2)) * z ^ 2)) * h5
 
 theorem one_add_fsu_mul_sig_pos (σ : ℝ) : 0 < 1 + fsu σ * σ := by
   by_cases hσ : 0 ≤ σ

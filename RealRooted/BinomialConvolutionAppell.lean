@@ -155,21 +155,15 @@ theorem IsAppellUpTo.eval_finiteFreeAdditiveConvolution
   rw [← he, ← coeff_zero_eq_eval_zero,
     coeff_finiteFreeAdditiveConvolution_of_le _ _ _ (Nat.zero_le n),
     Nat.sub_zero, finiteFreeAdditiveConvolutionCoeff]
-  apply sum_congr rfl
-  intro k hk
+  refine sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := mem_range_succ_iff.mp hk
   rw [(hP.comp_X_add_C x).coeff hn (Nat.sub_le n k),
     (hQ.comp_X_add_C y).coeff hn (Nat.sub_le n (n - k)),
-    Nat.sub_sub_self hkn, Nat.choose_symm hkn]
-  simp only [coeff_zero_eq_eval_zero, eval_comp, eval_add, eval_X, eval_C, zero_add]
-  have hfac : (n.choose k : ℝ) * k.factorial * (n - k).factorial = n.factorial := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkn
-  simp only [finiteFreeAdditiveConvolutionGamma, Nat.sub_sub_self hkn,
-    show n - k - (n - k) = 0 by lia, Nat.factorial_zero, Nat.cast_one, mul_one]
-  have hnfac : (n.factorial : ℝ) ≠ 0 := by positivity
+    Nat.sub_sub_self hkn, Nat.choose_symm hkn, Nat.cast_choose ℝ hkn]
+  simp only [coeff_zero_eq_eval_zero, eval_comp, eval_add, eval_X, eval_C, zero_add,
+    finiteFreeAdditiveConvolutionGamma, Nat.sub_sub_self hkn, Nat.sub_self,
+    Nat.factorial_zero, Nat.cast_one, mul_one]
   field_simp
-  linear_combination
-    ((n.choose k : ℝ) * (P k).eval x * (Q (n - k)).eval y) * hfac
 
 /-- Rescaling roots, with the corresponding row normalization, preserves the
 Appell derivative recurrence. -/
@@ -197,22 +191,16 @@ theorem IsAppellUpTo.binomialConvolution_eq_finiteFreeAdditive
     RealRooted.binomialConvolution P Q a b n = finiteFreeAdditiveConvolution n
       (C (a ^ n) * (P n).comp (C a⁻¹ * X))
       (C (b ^ n) * (Q n).comp (C b⁻¹ * X)) := by
-  apply Polynomial.funext
-  intro x
+  have hd : ∀ {R : ℝ[X]} {c : ℝ} {k : ℕ}, c ≠ 0 → R.natDegree ≤ k →
+      (C (c ^ k) * R.comp (C c⁻¹ * X)).natDegree ≤ k := fun hc h =>
+    (natDegree_C_mul_le _ _).trans (by simpa [natDegree_comp, natDegree_C_mul, hc] using h)
+  refine Polynomial.funext fun x => ?_
   have h := (hP.rescale ha).eval_finiteFreeAdditiveConvolution (hQ.rescale hb)
-    (fun k hk => (natDegree_C_mul_le _ _).trans (by
-      rw [natDegree_comp, natDegree_C_mul (inv_ne_zero ha), natDegree_X, mul_one]
-      exact hPdeg k hk))
-    (fun k hk => (natDegree_C_mul_le _ _).trans (by
-      rw [natDegree_comp, natDegree_C_mul (inv_ne_zero hb), natDegree_X, mul_one]
-      exact hQdeg k hk)) hn (a * x) (b * x)
+    (fun k hk => hd ha (hPdeg k hk)) (fun k hk => hd hb (hQdeg k hk)) hn (a * x) (b * x)
   rw [← add_mul, hab, one_mul] at h
   simp only [eval_mul, eval_C, eval_comp, eval_X, inv_mul_cancel_left₀ ha,
     inv_mul_cancel_left₀ hb] at h
-  rw [h, RealRooted.binomialConvolution, eval_finsetSum]
-  apply sum_congr rfl
-  intro k _
-  simp only [eval_mul, eval_C]
-  ring
+  simp only [h, RealRooted.binomialConvolution, eval_finsetSum, eval_mul, eval_C]
+  exact sum_congr rfl fun k _ => by ring
 
 end RealRooted
