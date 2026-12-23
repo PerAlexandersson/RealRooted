@@ -106,20 +106,11 @@ private theorem translationLahInterval_moment_sub_le
   | cons ua atoms ih =>
       obtain ⟨hu, hub, hw⟩ := ha ua (by simp)
       have ht := ih (fun va hva => ha va (by simp [hva]))
+      have hp := translationLahInterval_pow_sub_le hu hub hbB hβ hβB j
       simp only [List.map_cons, List.sum_cons]
-      calc
-        _ = |ua.2 * ((max 0 (min ua.1 β)) ^ j - ua.1 ^ j) +
-            ((atoms.map (fun va => va.2 * (max 0 (min va.1 β)) ^ j)).sum -
-              (atoms.map (fun va => va.2 * va.1 ^ j)).sum)| := by congr 1; ring
-        _ ≤ |ua.2 * ((max 0 (min ua.1 β)) ^ j - ua.1 ^ j)| +
-            |(atoms.map (fun va => va.2 * (max 0 (min va.1 β)) ^ j)).sum -
-              (atoms.map (fun va => va.2 * va.1 ^ j)).sum| := abs_add_le _ _
-        _ ≤ ua.2 * (|b - β| * j * B ^ (j - 1)) +
-            (|b - β| * j * B ^ (j - 1)) * (atoms.map (fun va => va.2)).sum := by
-          rw [abs_mul, abs_of_nonneg hw]
-          exact add_le_add (mul_le_mul_of_nonneg_left
-            (translationLahInterval_pow_sub_le hu hub hbB hβ hβB j) hw) ht
-        _ = _ := by ring
+      rw [abs_le] at hp ht ⊢
+      constructor <;>
+        nlinarith [mul_le_mul_of_nonneg_left hp.1 hw, mul_le_mul_of_nonneg_left hp.2 hw]
 
 /-- Limits of reachable atomic moments have a finite positive representing
 measure supported on the limiting interval, even when its endpoint is zero. -/

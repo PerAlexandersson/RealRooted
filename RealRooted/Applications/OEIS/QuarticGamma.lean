@@ -267,12 +267,9 @@ theorem rootMultiplicity_neg_one_polynomial_add_four {a b : ℝ}
 theorem two_mul_le_sq_of_forall_splits_polynomial {a b : ℝ}
     (h : ∀ n, (polynomial a b n).Splits) : 2 * b ≤ a ^ 2 := by
   by_contra hlt
-  push Not at hlt
-  have hb' : 0 < b := by nlinarith
-  obtain ⟨m, hm⟩ := exists_nat_gt (6 * b / (2 * b - a ^ 2))
   have hpos : 0 < 2 * b - a ^ 2 := by linarith
-  have hm' : 6 * b < (2 * b - a ^ 2) * m := by rw [div_lt_iff₀ hpos] at hm; linarith
-  have hm0 : (0:ℝ) ≤ m := Nat.cast_nonneg m
+  obtain ⟨m, hm⟩ := exists_nat_gt (6 * b / (2 * b - a ^ 2))
+  have hm' := (div_lt_iff₀ hpos).1 hm
   set A := a * ((m : ℝ) + 3)
   set B := b / 2 * ((m : ℝ) + 2) * ((m : ℝ) + 1)
   have hD : A ^ 2 - 4 * B < 0 := by
@@ -280,16 +277,11 @@ theorem two_mul_le_sq_of_forall_splits_polynomial {a b : ℝ}
     nlinarith [mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by norm_num : (0:ℝ) ≤ 3) :
       (m:ℝ) ≤ m + 3) hpos.le]
   have hrow := h (m + 4)
-  have hne : polynomial a b (m + 4) ≠ 0 := (monic_polynomial a b (m + 4)).ne_zero
+  have hne := (monic_polynomial a b (m + 4)).ne_zero
   rw [polynomial_add_four_eq] at hrow hne
-  have hQs : (quarticCofactor a b m).Splits := hrow.of_dvd hne (dvd_mul_left _ _)
-  have hdeg : (quarticCofactor a b m).degree ≠ 0 := by
-    rw [degree_eq_natDegree (quarticCofactor_monic_natDegree a b m).1.ne_zero,
-      (quarticCofactor_monic_natDegree a b m).2]
-    decide
-  obtain ⟨x, hx⟩ := hQs.exists_eval_eq_zero hdeg
-  simp only [quarticCofactor, eval_add, eval_pow, eval_one, eval_X, eval_mul,
-    eval_C] at hx
+  obtain ⟨x, hx⟩ := (hrow.of_dvd hne (dvd_mul_left _ _)).exists_eval_eq_zero
+    (degree_ne_of_natDegree_ne (by simp [(quarticCofactor_monic_natDegree a b m).2]))
+  simp only [quarticCofactor, eval_add, eval_pow, eval_one, eval_X, eval_mul, eval_C] at hx
   change (1 + x) ^ 4 + A * x * (1 + x) ^ 2 + B * x ^ 2 = 0 at hx
   rcases eq_or_ne x 0 with rfl | hx0
   · norm_num at hx

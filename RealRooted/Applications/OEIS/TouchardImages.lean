@@ -127,25 +127,15 @@ theorem touchardEulerQuotientRow_add_two (n : ℕ) :
         X * (1 - X) * (touchardEulerQuotientRow n).derivative +
         (1 + X - X ^ 2) * touchardEulerQuotientRow n := by
   apply mul_left_cancel₀ X_ne_zero
-  calc
-    X * touchardEulerQuotientRow (n + 2) =
-        thetaPlusOne (touchard (n + 3)) := by
-      rw [X_mul_touchardEulerQuotientRow]
-    _ = (2 * X - 1) * thetaPlusOne (touchard (n + 2)) +
-          X * (thetaPlusOne (touchard (n + 2))).derivative +
-          X * (1 - X) * (thetaPlusOne (touchard (n + 1))).derivative +
-          (2 * X - X ^ 2) * thetaPlusOne (touchard (n + 1)) := by
-      simp only [thetaPlusOne, theta, touchard_succ, derivative_add,
-        derivative_mul, derivative_X, one_mul]
-      ring
-    _ = X * (2 * X * touchardEulerQuotientRow (n + 1) +
-          X * (touchardEulerQuotientRow (n + 1)).derivative +
-          X * (1 - X) * (touchardEulerQuotientRow n).derivative +
-          (1 + X - X ^ 2) * touchardEulerQuotientRow n) := by
-      rw [← X_mul_touchardEulerQuotientRow (n + 1),
-        ← X_mul_touchardEulerQuotientRow n]
-      simp only [derivative_mul, derivative_X, one_mul]
-      ring
+  have h1 := X_mul_touchardEulerQuotientRow (n + 1)
+  have h0 := X_mul_touchardEulerQuotientRow n
+  have d1 := congrArg derivative h1
+  have d0 := congrArg derivative h0
+  rw [X_mul_touchardEulerQuotientRow]
+  simp only [derivative_mul, derivative_X, one_mul] at d1 d0
+  simp only [thetaPlusOne, theta, touchard_succ, derivative_add, derivative_mul, derivative_X,
+    one_mul] at h1 h0 d1 d0 ⊢
+  linear_combination (1 - 2 * X) * h1 + (X ^ 2 - 2 * X) * h0 - X * d1 - X * (1 - X) * d0
 
 /-- The Euler-quotient Touchard rows split over the reals. -/
 theorem touchardEulerQuotientRow_splits (n : ℕ) :

@@ -157,19 +157,10 @@ theorem transport_of_no_common_root {q r : ℝ[X]}
       (∀ x : ℝ, x ≠ 0 → ¬ ((X ^ s * q).IsRoot x ∧ (X ^ s * r).IsRoot x)) ∧
       (X ^ s * q).roots.filter (fun x ↦ x < 0) = q.roots.filter (fun x ↦ x < 0) ∧
       (X ^ s * r).roots.filter (fun x ↦ x < 0) = r.roots.filter (fun x ↦ x < 0) := by
-  have hPR : Interl (X ^ s * q) (X ^ s * r) := by
-    cases s with
-    | zero => simpa using hqr.toInterl
-    | succ s =>
-        have hcross := strictInterl_mul_X_of_strictInterl_of_nonneg hqr
-          hq.hasNonnegCoeffs hr.hasNonnegCoeffs
-        have hshift := interl_mul_X_of_interl hcross.toInterl
-          hr.hasNonnegCoeffs hq.X_mul.hasNonnegCoeffs
-        simpa only [pow_succ, mul_assoc] using interl_mul_X_pow hshift s
   have hs := hqr.hasSimpleRoots_of_no_common_root hno
   exact ⟨isPFPolynomial_mul_X_pow hq s, isPFPolynomial_mul_X_pow hr s,
     rootMultiplicity_zero_mul_X_pow hq0.ne' s,
-    rootMultiplicity_zero_mul_X_pow hr0.ne' s, hPR,
+    rootMultiplicity_zero_mul_X_pow hr0.ne' s, interl_mul_X_pow hqr.toInterl s,
     hasSimpleRootsExcept_mul_X_pow hs.1 s, hasSimpleRootsExcept_mul_X_pow hs.2 s,
     no_common_root_mul_X_pow hno s, negative_roots_mul_X_pow hqr.1.1 s,
     negative_roots_mul_X_pow hqr.2.1.1 s⟩

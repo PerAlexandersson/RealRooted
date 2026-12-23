@@ -324,34 +324,24 @@ private theorem one_all_weights (w : ℕ → ℝ) :
 private theorem two_all_weights (w : ℕ → ℝ) (hw : ∀ k ∈ Icc 1 2, 0 ≤ w k)
     (pos : ∃ k ∈ Icc 1 2, 0 < w k) :
     (mixture 2 w).Splits ∧ (mixture 2 w).roots.Nodup ∧ ∀ x ∈ (mixture 2 w).roots, x ≤ 0 := by
-  have row1 : realDescentPolynomial 2 1 = 1+X := by
+  have row1 : realDescentPolynomial 2 1 = 1 + X := by
     rw [realDescentPolynomial, ← coefficientPolynomial_descentRowDP (by decide),
-      show descentRowDP 2 1 = [1,1] by decide +kernel]
+      show descentRowDP 2 1 = [1, 1] by decide +kernel]
     simp [coefficientPolynomial]
   have row2 : realDescentPolynomial 2 2 = X := by
     rw [realDescentPolynomial, ← coefficientPolynomial_descentRowDP (by decide),
-      show descentRowDP 2 2 = [0,1] by decide +kernel]
+      show descentRowDP 2 2 = [0, 1] by decide +kernel]
     simp [coefficientPolynomial]
-  have sumPos := sum_pos' hw pos
-  have ix : Icc 1 2 = ({1,2}:Finset ℕ) := by decide
-  have ab : 0 < w 1+w 2 := by simpa [ix] using sumPos
-  have poly : mixture 2 w = C (w 1+w 2)*X + C (w 1) := by
-    simp only [mixture, ix, mem_singleton, OfNat.one_ne_ofNat, not_false_eq_true, sum_insert, row1,
-      sum_singleton, row2, map_add]; ring
-  let r := -(w 1/(w 1+w 2))
-  have root : (mixture 2 w).eval r = 0 := by
-    rw [poly]; simp only [map_add, eval_add, eval_mul, eval_C, eval_X, mul_neg, r]; field_simp; ring
-  have hne : mixture 2 w ≠ 0 := by
-    intro h
-    have v := congrArg (fun f : ℝ[X] ↦ f.coeff 1) h
-    rw [poly] at v
-    simpa using ab.ne' (by simpa using v)
-  apply simple_nonpositive_of_witnesses hne {r}
-  · simp only [card_singleton]
-    rw [poly]
-    compute_degree
-  · simpa using root
-  · simpa [r] using neg_nonpos.mpr (div_nonneg (hw 1 (by decide)) ab.le)
+  have ix : Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
+  have ab : 0 < w 1 + w 2 := by simpa [ix] using sum_pos' hw pos
+  have poly : mixture 2 w = C (w 1 + w 2) * X + C (w 1) := by
+    simp only [mixture, ix, sum_pair (by decide : (1 : ℕ) ≠ 2), row1, row2, map_add]
+    ring
+  rw [poly]
+  refine simple_nonpositive_of_witnesses (fun h => ab.ne' (by simpa using congrArg (·.coeff 1) h))
+    {-(w 1 / (w 1 + w 2))} (natDegree_linear_le.trans (card_singleton _).ge)
+    (by simp [mul_div_cancel₀ _ ab.ne']) ?_
+  simpa using div_nonneg (hw 1 (by decide)) ab.le
 
 private theorem three_all_weights (w : ℕ → ℝ) (hw : ∀ k ∈ Icc 1 3, 0 ≤ w k)
     (pos : ∃ k ∈ Icc 1 3, 0 < w k) :

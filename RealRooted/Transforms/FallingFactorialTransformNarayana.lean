@@ -58,25 +58,19 @@ private theorem transform_step (α : ℝ) (n : ℕ) {p q : ℝ[X]}
           (X * (fallingFactorialTransform α 1 (n + 1) p).comp (X - 1)) +
         C (-((n : ℝ) + 1)) * ((C (α + ((n : ℝ) + 1)) - X) *
           ((C (α + (n : ℝ)) - X) * fallingFactorialTransform α 1 n q))) := by
-  have hf : ((1 - C 1 * X) * q).natDegree ≤ n + 1 := by
-    simpa only [C_1, one_mul, map_neg, map_one, neg_one_mul, sub_eq_add_neg] using
-      (factor_degree q (-1)).trans (by lia)
+  have hf : ((1 - C 1 * X) * q).natDegree ≤ n + 1 :=
+    natDegree_mul_le.trans ((add_le_add (by compute_degree) hq).trans_eq (add_comm _ _))
   have heq : step α n p q = C (((n : ℝ) + 2 * α)⁻¹) *
-      (C (2 * n + 2 * α + 1) * ((1 - C 1 * X) * p) +
-        C (2 * (2 * n + 2 * α + 1)) * (X * p) +
+      (C (2 * n + 2 * α + 1) * ((1 - C 1 * X) * p) + C (2 * (2 * n + 2 * α + 1)) * (X * p) +
         C (-((n : ℝ) + 1)) * ((1 - C 1 * X) * ((1 - C 1 * X) * q))) := by
-    apply Polynomial.funext
-    intro z
-    simp only [step, eval_mul, eval_add, eval_sub, eval_C, eval_one, eval_X]
+    simp only [step, map_add, map_mul, map_neg, map_one, map_natCast, map_ofNat]
     ring
-  have hx := fallingFactorialTransform_smul_X (s := 1) (by norm_num) α (n + 1) p
+  have hx := fallingFactorialTransform_smul_X (s := 1) one_ne_zero α (n + 1) p
   simp only [C_1, one_mul] at hx
-  rw [heq]
-  simp only [fallingFactorialTransform_C_mul, fallingFactorialTransform_add]
-  rw [fallingFactorialTransform_one_sub_smul_X (by norm_num) _ hp, hx,
-    fallingFactorialTransform_one_sub_smul_X (by norm_num) _ hf,
-    fallingFactorialTransform_one_sub_smul_X (by norm_num) _ hq]
-  simp only [Nat.cast_add, Nat.cast_one]
+  simp only [heq, fallingFactorialTransform_C_mul, fallingFactorialTransform_add]
+  simp only [fallingFactorialTransform_one_sub_smul_X (s := 1) one_ne_zero _ hp, hx,
+    fallingFactorialTransform_one_sub_smul_X (s := 1) one_ne_zero _ hf,
+    fallingFactorialTransform_one_sub_smul_X (s := 1) one_ne_zero _ hq, Nat.cast_add, Nat.cast_one]
 
 private def model (α : ℝ) (n : ℕ) : ℝ[X] :=
   (ascPochhammer ℝ n).comp (X + C α)

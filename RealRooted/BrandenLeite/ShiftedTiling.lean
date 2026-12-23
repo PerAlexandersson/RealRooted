@@ -116,23 +116,16 @@ theorem twoSeedFactorRecurrenceCoefficient_hasNonnegCoeffs
         (if 2 ≤ j then (optionalRisePolynomial c xs).coeff (j - 2)
           else 0)
         ((optionalRisePolynomial 1 ys).coeff j) γ j) := by
-  have ha : ∀ i, 0 ≤ (optionalRisePolynomial c xs).coeff i :=
-    (optionalRisePolynomial_isPFPolynomial hc hxs).hasNonnegCoeffs
   have hb : ∀ i, 0 ≤ (optionalRisePolynomial 1 ys).coeff i :=
     (optionalRisePolynomial_isPFPolynomial (by norm_num) hys).hasNonnegCoeffs
   by_cases hj2 : 2 ≤ j
-  · rw [ite_eq_left hj2]
-    have hfinite :=
+  · simpa [hj2, Nat.sub_add_cancel hj2] using
       twoSeedRecurrenceCoefficient_hasNonnegCoeffs_of_finite_even_bound
-        (a := fun i => (optionalRisePolynomial c xs).coeff i)
-        (b := fun i => (optionalRisePolynomial 1 ys).coeff i)
-        (γ := γ) (m := ys.length) (k := j - 2) ha hb hγ
-        (fun i hi =>
-          coeff_optionalRisePolynomial_eq_zero_of_length_lt 1 ys hi)
-        hbound
-    simpa [Nat.sub_add_cancel hj2] using hfinite
-  · have hj1 : j = 1 := by lia
-    subst j
+        (a := (optionalRisePolynomial c xs).coeff) (b := (optionalRisePolynomial 1 ys).coeff)
+        (γ := γ) (m := ys.length) (k := j - 2)
+        (optionalRisePolynomial_isPFPolynomial hc hxs).hasNonnegCoeffs hb hγ
+        (fun _ hi => coeff_optionalRisePolynomial_eq_zero_of_length_lt 1 ys hi) hbound
+  · obtain rfl : j = 1 := by lia
     simpa [twoSeedRecurrenceCoefficient] using hasNonnegCoeffs_C (hb 1)
 
 /-- Nonnegative translation preserves PF rows and consecutive zero-aware

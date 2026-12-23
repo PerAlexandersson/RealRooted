@@ -61,30 +61,10 @@ theorem two_mul_det_eq (S : Finset ℕ) (f g u v : ℕ → ℝ) :
     2 * ((∑ k ∈ S, f k * u k) * (∑ l ∈ S, g l * v l) -
       (∑ k ∈ S, f k * v k) * (∑ l ∈ S, g l * u l)) =
     ∑ k ∈ S, ∑ l ∈ S, (f k * g l - f l * g k) * (u k * v l - v k * u l) := by
-  have h1 : ∑ k ∈ S, ∑ l ∈ S, (f k * g l - f l * g k) * (u k * v l - v k * u l) =
-      ∑ k ∈ S, ∑ l ∈ S, f k * g l * (u k * v l - v k * u l) -
-      ∑ k ∈ S, ∑ l ∈ S, f l * g k * (u k * v l - v k * u l) := by
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    ring
-  have h2 : ∑ k ∈ S, ∑ l ∈ S, f l * g k * (u k * v l - v k * u l) =
-      -∑ k ∈ S, ∑ l ∈ S, f k * g l * (u k * v l - v k * u l) := by
-    rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    ring
-  have h3 : (∑ k ∈ S, f k * u k) * (∑ l ∈ S, g l * v l) -
-      (∑ k ∈ S, f k * v k) * (∑ l ∈ S, g l * u l) =
-      ∑ k ∈ S, ∑ l ∈ S, f k * g l * (u k * v l - v k * u l) := by
-    rw [Finset.sum_mul_sum, Finset.sum_mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    ring
-  rw [h1, h2, h3]
+  have key (k l : ℕ) : (f k * g l - f l * g k) * (u k * v l - v k * u l) =
+      (f k * u k) * (g l * v l) - (f k * v k) * (g l * u l) -
+        (g k * u k) * (f l * v l) + (g k * v k) * (f l * u l) := by ring
+  simp only [key, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul_sum]
   ring
 
 /-- Cauchy–Binet positivity: if both "matrices" have nonnegative `2 × 2` minors,

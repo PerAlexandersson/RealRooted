@@ -29,29 +29,18 @@ not change its trailing coefficient. -/
 theorem trailingCoeff_eraseLead_of_ne_zero [Semiring R] {p : R[X]}
     (h : p.eraseLead ≠ 0) :
     p.eraseLead.trailingCoeff = p.trailingCoeff := by
-  have hmem : p.eraseLead.natTrailingDegree ∈ p.eraseLead.support :=
-    natTrailingDegree_mem_support_of_ne_zero h
   have hlt : p.eraseLead.natTrailingDegree < p.natDegree :=
-    lt_natDegree_of_mem_eraseLead_support hmem
-  have hecoeff : p.eraseLead.coeff p.eraseLead.natTrailingDegree ≠ 0 :=
-    coeff_natTrailingDegree_ne_zero.mpr h
-  have hpcoeff : p.coeff p.eraseLead.natTrailingDegree ≠ 0 := by
-    rwa [eraseLead_coeff_of_ne _ hlt.ne] at hecoeff
+    lt_natDegree_of_mem_eraseLead_support (natTrailingDegree_mem_support_of_ne_zero h)
   have hle : p.natTrailingDegree ≤ p.eraseLead.natTrailingDegree :=
-    natTrailingDegree_le_of_ne_zero hpcoeff
-  have hp : p ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hptrail : p.coeff p.natTrailingDegree ≠ 0 :=
-    coeff_natTrailingDegree_ne_zero.mpr hp
-  have hpdeg : p.natTrailingDegree ≠ p.natDegree :=
-    (hle.trans_lt hlt).ne
-  have hecoeff' : p.eraseLead.coeff p.natTrailingDegree ≠ 0 := by
-    rwa [eraseLead_coeff_of_ne _ hpdeg]
-  have hle' : p.eraseLead.natTrailingDegree ≤ p.natTrailingDegree :=
-    natTrailingDegree_le_of_ne_zero hecoeff'
-  rw [trailingCoeff, trailingCoeff, le_antisymm hle' hle,
-    eraseLead_coeff_of_ne _ hpdeg]
+    natTrailingDegree_le_of_ne_zero (by
+      rw [← eraseLead_coeff_of_ne _ hlt.ne]
+      exact coeff_natTrailingDegree_ne_zero.mpr h)
+  have hne : p.natTrailingDegree ≠ p.natDegree := (hle.trans_lt hlt).ne
+  have hge : p.eraseLead.natTrailingDegree ≤ p.natTrailingDegree :=
+    natTrailingDegree_le_of_ne_zero (by
+      rw [eraseLead_coeff_of_ne _ hne]
+      exact coeff_natTrailingDegree_ne_zero.mpr fun hp => by simp [hp] at h)
+  rw [trailingCoeff, trailingCoeff, le_antisymm hge hle, eraseLead_coeff_of_ne _ hne]
 
 section Ring
 
