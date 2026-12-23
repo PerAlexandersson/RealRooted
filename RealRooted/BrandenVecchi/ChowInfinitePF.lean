@@ -252,26 +252,18 @@ theorem aissenSchoenbergWhitneyEdreiChow_interl_derangement
     (hsum : Summable fun i => alpha i + beta i) (n : ℕ) :
     Interl (aissenSchoenbergWhitneyEdreiChow gamma alpha beta n)
       (aissenSchoenbergWhitneyEdreiChowDerangement gamma alpha beta n) := by
-  apply interl_of_pf_coeff_tendsto_of_natDegree_le
-      (p := fun N => aswEdreiTruncationChow gamma alpha beta N n)
-      (q := fun N =>
-        aswEdreiTruncationChowDerangement gamma alpha beta N n)
-      (N := n)
-  · exact fun N =>
-      truncationChow_isPFPolynomial hgamma halpha hbeta N n
-  · exact fun N =>
-      truncationChowDerangement_isPFPolynomial hgamma halpha hbeta N n
-  · intro N
-    exact finiteSupersymmetricChow_interl_derangement
+  refine interl_of_pf_coeff_tendsto_of_natDegree_le
+    (p := fun N => aswEdreiTruncationChow gamma alpha beta N n)
+    (q := fun N => aswEdreiTruncationChowDerangement gamma alpha beta N n) (N := n)
+    (truncationChow_isPFPolynomial hgamma halpha hbeta · n)
+    (truncationChowDerangement_isPFPolynomial hgamma halpha hbeta · n)
+    (fun N => finiteSupersymmetricChow_interl_derangement
       (truncationNumerator_nonneg hgamma halpha N)
-      (truncationDenominator_nonneg hbeta N) n
-  · exact fun N => natDegree_aswEdreiTruncationChow_le
-      gamma alpha beta N n
-  · exact fun N => natDegree_aswEdreiTruncationChowDerangement_le
-      gamma alpha beta N n
-  · exact tendsto_coeff_aswEdreiTruncationChow halpha hbeta hsum n
-  · exact tendsto_coeff_aswEdreiTruncationChowDerangement
-      halpha hbeta hsum n
+      (truncationDenominator_nonneg hbeta N) n)
+    (natDegree_aswEdreiTruncationChow_le gamma alpha beta · n)
+    (natDegree_aswEdreiTruncationChowDerangement_le gamma alpha beta · n)
+    (tendsto_coeff_aswEdreiTruncationChow halpha hbeta hsum n)
+    (tendsto_coeff_aswEdreiTruncationChowDerangement halpha hbeta hsum n)
 
 /-- Consecutive infinite-symbol Chow polynomials remain in zero-aware proper
 position. -/
@@ -309,29 +301,20 @@ theorem aissenSchoenbergWhitneyEdreiChowDerangement_interl_succ
     (hsum : Summable fun i => alpha i + beta i) (n : ℕ) :
     Interl (aissenSchoenbergWhitneyEdreiChowDerangement gamma alpha beta n)
       (aissenSchoenbergWhitneyEdreiChowDerangement gamma alpha beta (n + 1)) := by
-  apply interl_of_pf_coeff_tendsto_of_natDegree_le
-      (p := fun N =>
-        aswEdreiTruncationChowDerangement gamma alpha beta N n)
-      (q := fun N =>
-        aswEdreiTruncationChowDerangement gamma alpha beta N (n + 1))
-      (N := n + 1)
-  · exact fun N =>
-      truncationChowDerangement_isPFPolynomial hgamma halpha hbeta N n
-  · exact fun N =>
-      truncationChowDerangement_isPFPolynomial hgamma halpha hbeta N (n + 1)
-  · intro N
-    exact finiteSupersymmetricChowDerangement_interl_succ
+  refine interl_of_pf_coeff_tendsto_of_natDegree_le
+    (p := fun N => aswEdreiTruncationChowDerangement gamma alpha beta N n)
+    (q := fun N => aswEdreiTruncationChowDerangement gamma alpha beta N (n + 1))
+    (N := n + 1)
+    (truncationChowDerangement_isPFPolynomial hgamma halpha hbeta · n)
+    (truncationChowDerangement_isPFPolynomial hgamma halpha hbeta · (n + 1))
+    (fun N => finiteSupersymmetricChowDerangement_interl_succ
       (truncationNumerator_nonneg hgamma halpha N)
-      (truncationDenominator_nonneg hbeta N) n
-  · intro N
-    exact (natDegree_aswEdreiTruncationChowDerangement_le
-      gamma alpha beta N n).trans (Nat.le_succ n)
-  · exact fun N => natDegree_aswEdreiTruncationChowDerangement_le
-      gamma alpha beta N (n + 1)
-  · exact tendsto_coeff_aswEdreiTruncationChowDerangement
-      halpha hbeta hsum n
-  · exact tendsto_coeff_aswEdreiTruncationChowDerangement
-      halpha hbeta hsum (n + 1)
+      (truncationDenominator_nonneg hbeta N) n)
+    (fun N => (natDegree_aswEdreiTruncationChowDerangement_le
+      gamma alpha beta N n).trans (Nat.le_succ n))
+    (natDegree_aswEdreiTruncationChowDerangement_le gamma alpha beta · (n + 1))
+    (tendsto_coeff_aswEdreiTruncationChowDerangement halpha hbeta hsum n)
+    (tendsto_coeff_aswEdreiTruncationChowDerangement halpha hbeta hsum (n + 1))
 
 /-- Constant-term-one Brändén--Vecchi Theorem 8.4 for the ASW--Edrei
 symbol `exp (gamma * z) * ∏ᵢ (1 + alphaᵢ * z) /

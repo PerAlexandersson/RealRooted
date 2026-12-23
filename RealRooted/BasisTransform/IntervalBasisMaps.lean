@@ -284,7 +284,7 @@ private lemma exists_affine_threshold_hit
 
 /-- Two consecutive affine threshold hits force reciprocal-integer slope and
 integer-multiple intercept. -/
-private lemma affine_threshold_parameters
+private theorem affine_threshold_parameters
     {lambda mu : ℝ} {m : ℕ → ℕ} (hlambda : 0 < lambda)
     (hmzero : m 0 = 0)
     (hstep : ∀ n, m (n + 1) =
@@ -296,21 +296,13 @@ private lemma affine_threshold_parameters
   obtain ⟨t, -, ht⟩ :=
     exists_affine_threshold_hit hlambda hmzero hstep hbound 1
   norm_num at hs ht
-  have hstReal : (s : ℝ) < t := by
-    apply lt_of_mul_lt_mul_left (a := lambda) (by linarith [hs, ht]) hlambda.le
-  have hst : s < t := by exact_mod_cast hstReal
-  let r := t - s
-  have hr : 0 < r := Nat.sub_pos_of_lt hst
-  have hrcast : (r : ℝ) = (t : ℝ) - s := Nat.cast_sub hst.le
-  have hprod : lambda * (r : ℝ) = 1 := by
-    rw [hrcast]
-    nlinarith [hs, ht]
-  have hlambdaR : lambda = 1 / (r : ℝ) :=
-    (eq_div_iff (by positivity : (r : ℝ) ≠ 0)).2 hprod
-  refine ⟨r, s, hr, hlambdaR, ?_⟩
-  calc
-    mu = lambda * (s : ℝ) := (sub_eq_zero.mp hs).symm
-    _ = (s : ℝ) / r := by rw [hlambdaR, one_div, inv_mul_eq_div]
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_lt
+    (by exact_mod_cast (show (s : ℝ) < t by nlinarith) : s < t)
+  push_cast at ht
+  have hl : lambda = 1 / ((r : ℝ) + 1) := (eq_div_iff (by positivity)).2 (by linarith)
+  refine ⟨r + 1, s, r.succ_pos, ?_⟩
+  push_cast
+  exact ⟨hl, (sub_eq_zero.mp hs).symm.trans (by rw [hl, one_div, inv_mul_eq_div])⟩
 
 /-- Complete arithmetic trichotomy forced by confinement of every normalized
 affine endpoint row to `[-1,0]`. -/

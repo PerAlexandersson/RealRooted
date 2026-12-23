@@ -137,24 +137,13 @@ private theorem algebraicSymbol_differentialPencilDegreeBoxMap_stable
       (MvPolynomial.algebraicSymbol (fun _ : Fin 1 ↦ N)
         (differentialPencilDegreeBoxMap N h k)) := by
   intro z hz
-  let x : Fin 2 → ℂ := fun i ↦ z (Sum.inl i)
-  let w : Fin 1 → ℂ := fun i ↦ z (Sum.inr i)
-  have hzsplit : z = Sum.elim x w := by
-    funext i
-    rcases i with i | i <;> rfl
-  rw [hzsplit, eval_algebraicSymbol_eq_eval_shiftedBoxPolynomial]
-  have hw : w = fun _ : Fin 1 ↦ w 0 := by
-    funext i
-    rw [Subsingleton.elim i 0]
-  rw [hw, eval_differentialPencilDegreeBoxMap_shiftedBoxPolynomial]
-  have himsum : 0 < (x 0 + w 0).im := by
-    dsimp [x, w]
-    exact add_pos (hz (Sum.inl 0)) (hz (Sum.inr 0))
-  have hvalue := hcap ![x 0 + w 0, x 1] (by
-    intro i
-    fin_cases i
-    · simpa using himsum
-    · exact hz (Sum.inl 1))
+  have hw : z ∘ Sum.inr = fun _ : Fin 1 ↦ z (Sum.inr 0) :=
+    funext fun i => congrArg (z ∘ Sum.inr) (Subsingleton.elim i 0)
+  rw [← Sum.elim_comp_inl_inr z, eval_algebraicSymbol_eq_eval_shiftedBoxPolynomial, hw,
+    eval_differentialPencilDegreeBoxMap_shiftedBoxPolynomial]
+  have hvalue := hcap ![z (Sum.inl 0) + z (Sum.inr 0), z (Sum.inl 1)]
+    (Fin.forall_fin_two.2 ⟨by simpa using add_pos (hz (Sum.inl 0)) (hz (Sum.inr 0)),
+      hz (Sum.inl 1)⟩)
   simpa [eval_bivariatePencil] using hvalue
 
 private theorem capPencil_eq_zero_pair_or_stable

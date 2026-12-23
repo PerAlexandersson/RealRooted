@@ -215,16 +215,9 @@ theorem affine_lag_second_order_derivative_certificate_of_nonneg_lag
         (C c * X) * P n) :
     ∀ n, AffineLagSecondOrderCertificate P n := by
   intro n
-  have hpair :=
+  obtain ⟨hs, hnc⟩ :=
     strictInterl_and_noCommonRoot_of_affine_lag_second_order_derivative_of_nonneg_lag
       P a c ha hc h0 h1 hrec n
-  have hinter : Interlaces (P n) (P (n + 1)) :=
-    hpair.1.toInterlaces (by
-      rw [natDegree_affine_lag_second_order_derivative h0 h1 hrec,
-        natDegree_affine_lag_second_order_derivative h0 h1 hrec])
-  have hsimple : HasSimpleRoots (P n) :=
-    (hpair.1.hasSimpleRoots_of_no_common_root fun r hr =>
-      hpair.2 r hr.2 hr.1).1
   exact
     ⟨hasNonnegCoeffs_of_affine_lag_second_order_derivative_of_nonneg_lag
         P a c ha.le hc h0 h1 hrec n,
@@ -233,7 +226,8 @@ theorem affine_lag_second_order_derivative_certificate_of_nonneg_lag
       pos_leading_affine_lag_second_order_derivative h0 h1 hrec n,
       fun _ hr => root_neg_affine_lag_second_order_derivative_of_nonneg_lag
         ha.le hc h0 h1 hrec n hr,
-      hinter, hpair.2, hsimple⟩
+      hs.toInterlaces (by simp only [natDegree_affine_lag_second_order_derivative h0 h1 hrec]),
+      hnc, (hs.hasSimpleRoots_of_no_common_root fun r hr => hnc r hr.2 hr.1).1⟩
 
 /-- Reversed finite prefixes of an independent-lag family are Sturm
 sequences. -/

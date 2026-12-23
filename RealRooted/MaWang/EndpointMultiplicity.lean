@@ -392,69 +392,39 @@ theorem affineEndpointMultiplicity_threshold (L r n : ℕ) (hL : 0 < L) :
       div_neg_of_neg_of_pos (sub_neg.mpr hnr) (by positivity)
     exact hneg.le.trans (by positivity)
 
-private lemma affineEndpointMultiplicity_eq_iff (L r n : ℕ) (hL : 0 < L) :
+private theorem affineEndpointMultiplicity_eq_iff (L r n : ℕ) (hL : 0 < L) :
     ((n : ℝ) / L - (r : ℝ) / L) = affineEndpointMultiplicity L r n ↔
       r ≤ n ∧ n - r = L * affineEndpointMultiplicity L r n := by
+  have hL' : (0 : ℝ) < L := by positivity
+  rw [← sub_div, div_eq_iff hL'.ne']
   constructor
-  · intro heq
+  · intro h
     have hrn : r ≤ n := by
-      by_contra h
-      have hneg : (n : ℝ) / L - (r : ℝ) / L < 0 := by
-        rw [div_sub_div_same]
-        exact div_neg_of_neg_of_pos (sub_neg.mpr (by exact_mod_cast Nat.lt_of_not_ge h))
-          (by positivity)
-      have hm : 0 ≤ (affineEndpointMultiplicity L r n : ℝ) := by positivity
-      linarith
+      by_contra hc
+      have hnr : (n : ℝ) < r := by exact_mod_cast not_le.mp hc
+      have hm : (0 : ℝ) ≤ affineEndpointMultiplicity L r n := by positivity
+      linarith [mul_nonneg hm hL'.le]
     refine ⟨hrn, ?_⟩
-    rw [div_sub_div_same] at heq
-    have hne : (L : ℝ) ≠ 0 := by positivity
-    have heq' : (n : ℝ) - r = (L : ℝ) * affineEndpointMultiplicity L r n := by
-      apply (div_eq_iff hne).mp at heq
-      nlinarith
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
-    rw [← hcast] at heq'
-    exact_mod_cast heq'
-  · rintro ⟨hrn, heq⟩
-    rw [div_sub_div_same]
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
-    rw [← hcast, heq]
-    norm_num
-    field_simp
+    have : ((n - r : ℕ) : ℝ) = L * affineEndpointMultiplicity L r n := by
+      rw [Nat.cast_sub hrn]
+      linarith
+    exact_mod_cast this
+  · rintro ⟨hrn, h⟩
+    have : ((n - r : ℕ) : ℝ) = L * affineEndpointMultiplicity L r n := by exact_mod_cast h
+    rw [Nat.cast_sub hrn] at this
+    linarith
 
 /-- The affine hit counter increases exactly at equality with the current threshold. -/
 theorem affineEndpointMultiplicity_succ (L r n : ℕ) (hL : 0 < L) :
     affineEndpointMultiplicity L r (n + 1) =
       if ((n : ℝ) / L - (r : ℝ) / L) = affineEndpointMultiplicity L r n
       then affineEndpointMultiplicity L r n + 1 else affineEndpointMultiplicity L r n := by
+  simp only [affineEndpointMultiplicity_eq_iff L r n hL]
+  simp only [affineEndpointMultiplicity]
   by_cases hrn : r ≤ n
-  · have hsub : n + 1 - r = (n - r) + 1 := by lia
-    by_cases heq : ((n : ℝ) / L - (r : ℝ) / L) = affineEndpointMultiplicity L r n
-    · have hnateq : n - r = L * affineEndpointMultiplicity L r n :=
-        ((affineEndpointMultiplicity_eq_iff L r n hL).mp heq).2
-      have hnateq' : n - r = L * ((n - r) ⌈/⌉ L) := by
-        simpa [affineEndpointMultiplicity] using hnateq
-      simp only [heq, reduceIte]
-      rw [affineEndpointMultiplicity, affineEndpointMultiplicity, hsub,
-        ceilDiv_succ L (n - r) hL]
-      rw [ite_eq_left hnateq']
-    · have hnatne : n - r ≠ L * affineEndpointMultiplicity L r n := fun h =>
-        heq ((affineEndpointMultiplicity_eq_iff L r n hL).mpr ⟨hrn, h⟩)
-      have hnatne' : n - r ≠ L * ((n - r) ⌈/⌉ L) := by
-        simpa [affineEndpointMultiplicity] using hnatne
-      simp only [heq, reduceIte]
-      rw [affineEndpointMultiplicity, affineEndpointMultiplicity, hsub,
-        ceilDiv_succ L (n - r) hL]
-      rw [ite_eq_right hnatne']
-  · have hle : n + 1 ≤ r := by lia
-    have hne : ¬((n : ℝ) / L - (r : ℝ) / L) = affineEndpointMultiplicity L r n :=
-      (affineEndpointMultiplicity_eq_iff L r n hL).not.mpr fun h => hrn h.1
-    have hsub : n - r = 0 := Nat.sub_eq_zero_of_le (Nat.le_of_lt (Nat.lt_of_not_ge hrn))
-    have hsub' : n + 1 - r = 0 := Nat.sub_eq_zero_of_le hle
-    have hne' : ¬((n : ℝ) / L - (r : ℝ) / L) = (0 : ℕ) := by
-      simpa [affineEndpointMultiplicity, hsub] using hne
-    rw [affineEndpointMultiplicity, hsub', zero_ceilDiv,
-      affineEndpointMultiplicity, hsub, zero_ceilDiv]
-    simp only [hne', reduceIte]
+  · rw [show n + 1 - r = n - r + 1 by lia, ceilDiv_succ L (n - r) hL]
+    simp [hrn]
+  · simp [hrn, show n + 1 - r = 0 by lia, show n - r = 0 by lia]
 
 /-- Affine steps with slope `1 / L` and intercept `r / L` stay confined,
 have the ceiling-division endpoint multiplicity, and strictly interlace.

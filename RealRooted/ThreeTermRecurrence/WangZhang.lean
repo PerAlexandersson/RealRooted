@@ -347,23 +347,15 @@ private theorem affine_ratio_not_locally_constant {A B : ℂ → ℂ} {x y z₀ 
     intro z _
     dsimp [P]
     fun_prop (disch := assumption)
-  have hBnear : ∀ᶠ z in 𝓝 z₀, B z ≠ 0 :=
-    (hB z₀).continuousAt.eventually_ne hBz
   have hzero : P =ᶠ[𝓝 z₀] 0 := by
-    filter_upwards [hconst, hBnear] with z hz hBz'
-    have hden : (-4 : ℂ) * B z ≠ 0 := mul_ne_zero (by norm_num) hBz'
-    have heq : A z ^ 2 = q₀ * (-4 * B z) := (div_eq_iff hden).mp hz
-    change P z = 0
-    dsimp [P]
+    filter_upwards [hconst, (hB z₀).continuousAt.eventually_ne hBz] with z hz hBz'
+    have heq := (div_eq_iff (mul_ne_zero (by norm_num) hBz')).mp hz
+    change A z ^ 2 + 4 * q₀ * B z = 0
     linear_combination heq
   have hglobal := hP.eqOn_zero_of_preconnected_of_eventuallyEq_zero
     isPreconnected_univ (Set.mem_univ z₀) hzero
-  have hx : 4 * q₀ * B x = 0 := by simpa [P, hAx] using hglobal (Set.mem_univ x)
-  have hq₀ : q₀ = 0 := by
-    have hfour : (4 : ℂ) ≠ 0 := by norm_num
-    exact (mul_eq_zero.mp (mul_eq_zero.mp hx |>.resolve_right hBx)).resolve_left hfour
-  have hy : A y ^ 2 = 0 := by simpa [P, hq₀] using hglobal (Set.mem_univ y)
-  exact (pow_ne_zero 2 hAy) hy
+  have hq₀ : q₀ = 0 := by simpa [P, hAx, hBx] using hglobal (Set.mem_univ x)
+  exact hAy (by simpa [P, hq₀] using hglobal (Set.mem_univ y))
 
 private theorem exists_nonreal_positive_ratio {q : ℂ → ℂ} {x : ℂ} {ρ : ℝ}
     (hρ : 0 < ρ) (hq : AnalyticAt ℂ q x) (hq0 : q x = 0)

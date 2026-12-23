@@ -212,7 +212,7 @@ private lemma affineFactorProduct_splits (rs : List ℝ) :
   rw [affineFactorProduct_eq_rootPolynomial]
   exact rootPolynomial_splits _
 
-private lemma affineFactorProduct_rootwiseLE_zero (rs : List ℝ)
+private theorem affineFactorProduct_rootwiseLE_zero (rs : List ℝ)
     (hrs : ∀ r ∈ rs, 0 ≤ r) :
     RootwiseLE (affineFactorProduct rs)
       (affineFactorProduct (List.replicate rs.length 0)) := by
@@ -223,28 +223,15 @@ private lemma affineFactorProduct_rootwiseLE_zero (rs : List ℝ)
   apply List.forall₂_of_length_eq_of_get
   · simp
   intro i hi_left hi_right
-  have hleft_mem :
-      (((((rs.map (-·) : List ℝ) : Multiset ℝ).sort (· ≤ ·))[i]) ∈
-        ((rs.map (-·) : List ℝ) : Multiset ℝ)) := by
-    exact (Multiset.mem_sort _).mp (List.getElem_mem hi_left)
-  have hright_mem :
-      ((((((List.replicate rs.length 0).map (-·) : List ℝ) :
-        Multiset ℝ).sort (· ≤ ·))[i]) ∈
-        (((List.replicate rs.length 0).map (-·) : List ℝ) :
-          Multiset ℝ)) := by
-    exact (Multiset.mem_sort _).mp (List.getElem_mem hi_right)
-  simp only [Multiset.mem_coe, List.mem_map] at hleft_mem
-  obtain ⟨r, hr, hri⟩ := hleft_mem
-  simp only [Multiset.mem_coe, List.mem_map] at hright_mem
-  obtain ⟨s, hs, hsi⟩ := hright_mem
+  have hl := (Multiset.mem_sort _).mp (List.getElem_mem hi_left)
+  have hr := (Multiset.mem_sort _).mp (List.getElem_mem hi_right)
+  simp only [Multiset.mem_coe, List.mem_map] at hl hr
+  obtain ⟨r, hr', hri⟩ := hl
+  obtain ⟨s, hs, hsi⟩ := hr
   have hs0 : s = 0 := (by simpa using hs : rs ≠ [] ∧ s = 0).2
-  subst s
-  calc
-    ((((rs.map (-·) : List ℝ) : Multiset ℝ).sort (· ≤ ·))[i]) =
-        -r := hri.symm
-    _ ≤ 0 := neg_nonpos.mpr (hrs r hr)
-    _ = (((((List.replicate rs.length 0).map (-·) : List ℝ) :
-        Multiset ℝ).sort (· ≤ ·))[i]) := by simpa using hsi
+  subst hs0
+  rw [List.get_eq_getElem, List.get_eq_getElem, ← hri, ← hsi]
+  linarith [hrs r hr']
 
 private lemma affineFactorProduct_roots_mem_Icc (rs : List ℝ)
     (hrs : ∀ r ∈ rs, r ∈ Set.Icc (0 : ℝ) 1) :

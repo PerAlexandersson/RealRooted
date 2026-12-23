@@ -232,24 +232,15 @@ theorem aissenSchoenbergWhitneyForwardSplits {p : ℝ[X]}
       intro hpf
       by_cases hp0 : p = 0
       · exact hp0 ▸ Polynomial.Splits.zero
-      have hc0 := hpf.nonneg 0
-      rcases hc0.eq_or_lt with hc0zero | hc0pos
-      · have hc0zero' : p.coeff 0 = 0 := hc0zero.symm
-        have hdpos : 0 < d := by
-          by_contra hd
-          have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd
-          have hpC : p = C (p.coeff 0) :=
-            Polynomial.eq_C_of_natDegree_eq_zero (hdeg.trans hd0)
-          rw [hpC, hc0zero', Polynomial.C_0] at hp0
-          exact hp0 rfl
-        have hdivdeg : p.divX.natDegree < d := by
+      rcases (hpf.nonneg 0).eq_or_lt with hc0 | hc0
+      · have hd : 0 < d := Nat.pos_of_ne_zero fun hd => hp0 (by
+          rw [Polynomial.eq_C_of_natDegree_eq_zero (hdeg.trans hd), ← hc0, map_zero])
+        have hlt : p.divX.natDegree < d := by
           rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one, hdeg]
           lia
-        have hdivsplits : p.divX.Splits :=
-          ih p.divX.natDegree hdivdeg rfl (hpf.divX_coeff hc0zero')
-        exact DegreeDropReversal.splits_of_divX_splits_of_coeff_zero
-          hc0zero' hdivsplits
-      · exact aissenSchoenbergWhitneyForwardSplits_positiveConstant hc0pos hpf
+        exact DegreeDropReversal.splits_of_divX_splits_of_coeff_zero hc0.symm
+          (ih _ hlt rfl (hpf.divX_coeff hc0.symm))
+      · exact aissenSchoenbergWhitneyForwardSplits_positiveConstant hc0 hpf
 
 /-- Forward Aissen--Schoenberg--Whitney theorem. -/
 theorem aissenSchoenbergWhitneyForward {p : ℝ[X]}
