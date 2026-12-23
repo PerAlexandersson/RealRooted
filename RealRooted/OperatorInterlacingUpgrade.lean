@@ -124,22 +124,15 @@ private theorem strictInterl_quadratic_affine_step
       (quadraticInterlacingRight G H a) := by
   have hAQ := strictInterl_quadraticInterlacingTangent_pencil
     hFnn hGnn hHnn hFG hGH hfamily ha
-  have hAnn : HasNonnegCoeffs (quadraticInterlacingTangent F G a) :=
-    hGnn.add (hasNonnegCoeffs_C_mul ha hFnn)
-  have hBnn : HasNonnegCoeffs (quadraticInterlacingRight G H a) :=
-    hHnn.add (hasNonnegCoeffs_C_mul ha hGnn)
-  have hQnn : HasNonnegCoeffs (quadraticInterlacingPencil F G H a) :=
-    (hHnn.add (hasNonnegCoeffs_C_mul (mul_nonneg (by norm_num) ha) hGnn)).add
-      (hasNonnegCoeffs_C_mul (sq_nonneg a) hFnn)
   have hB0 : quadraticInterlacingRight G H a ≠ 0 := by
-    have hsum : C a * G + H ≠ 0 :=
+    simpa [quadraticInterlacingRight, add_comm] using
       add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
         (hasNonnegCoeffs_C_mul ha hGnn) hHnn hGH.2.1.1
-    simpa [quadraticInterlacingRight, add_comm] using hsum
   exact strictInterl_quadraticInterlacingRight_of_tangent
-    (hAnn.pos_leadingCoeff hAQ.1.1)
-    (hBnn.pos_leadingCoeff hB0)
-    (hQnn.pos_leadingCoeff hAQ.2.1.1) hAQ
+    ((hGnn.add (hasNonnegCoeffs_C_mul ha hFnn)).pos_leadingCoeff hAQ.1.1)
+    ((hHnn.add (hasNonnegCoeffs_C_mul ha hGnn)).pos_leadingCoeff hB0)
+    (((hHnn.add (hasNonnegCoeffs_C_mul (mul_nonneg (by norm_num) ha) hGnn)).add
+      (hasNonnegCoeffs_C_mul (sq_nonneg a) hFnn)).pos_leadingCoeff hAQ.2.1.1) hAQ
 
 /-- Removing one PF linear factor reduces the monomial-chain step to two smaller degrees. -/
 private theorem strictInterl_monomial_mul_factor_step

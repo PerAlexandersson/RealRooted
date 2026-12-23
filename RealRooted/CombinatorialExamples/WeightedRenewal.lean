@@ -265,26 +265,14 @@ theorem strictInterl_weightedRenewalPolynomial_add {d : ℕ} [NeZero d]
     (ha : ∀ r, 0 < a r) (hs : d * s ≤ d * ℓ + 1) :
     StrictInterl (weightedRenewalPolynomial a ℓ n)
       (weightedRenewalPolynomial a ℓ (n + s)) := by
-  let Q := weightedGapPolynomial a ℓ
-  let w : ℕ → ℝ := fun m ↦ periodicRenewalWeight a (m - 1)
-  have hw : ∀ m, 0 ≤ w m := by exact fun m => (ha _).le
-  have hQ0 : Q 0 = 1 := by simp [Q, weightedGapPolynomial]
-  have hrec : ∀ N,
-      Q (N + 1) = Q N + C (w (N + 1)) * X * Q (N + 1 - (d * ℓ + 1)) := by
-    intro N
-    simp [Q, w, weightedGapPolynomial]
-  have hAB : d * (n - ℓ) ≤ d * (n + s - ℓ) := by
-    exact Nat.mul_le_mul_left d (Nat.sub_le_sub_right (Nat.le_add_right n s) ℓ)
-  have hgap : d * (n + s - ℓ) ≤ d * (n - ℓ) + (d * ℓ + 1) := by
-    calc
-      d * (n + s - ℓ) ≤ d * ((n - ℓ) + s) :=
-        Nat.mul_le_mul_left d (by lia)
-      _ = d * (n - ℓ) + d * s := by ring
-      _ ≤ d * (n - ℓ) + (d * ℓ + 1) := Nat.add_le_add_left hs _
+  have hmul := Nat.mul_le_mul_left d (show n + s - ℓ ≤ n - ℓ + s by lia)
+  rw [mul_add] at hmul
   rw [weightedRenewalPolynomial_eq_weightedGapPolynomial a ℓ n hℓ,
     weightedRenewalPolynomial_eq_weightedGapPolynomial a ℓ (n + s) hℓ]
-  exact strictInterl_of_fixedDelay_recurrence Q w (d * ℓ + 1) (by lia)
-    hw hQ0 hrec hAB hgap
+  exact strictInterl_of_fixedDelay_recurrence (weightedGapPolynomial a ℓ)
+    (fun m ↦ periodicRenewalWeight a (m - 1)) (d * ℓ + 1) (by lia) (fun m => (ha _).le)
+    (by simp [weightedGapPolynomial]) (fun N => by simp [weightedGapPolynomial])
+    (Nat.mul_le_mul_left d (by lia)) (by lia)
 
 /-- The renewal polynomial driven by the constant polynomial one is constant. -/
 @[simp]

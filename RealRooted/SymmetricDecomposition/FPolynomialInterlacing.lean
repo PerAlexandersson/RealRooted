@@ -249,27 +249,21 @@ theorem strictInterl_of_strictInterl_fPolynomial_of_minimal_of_isRealRooted_of_h
     (h : StrictInterl (fPolynomial d u) (fPolynomial d v))
     (hu_nonneg : HasNonnegCoeffs u) (hv_nonneg : HasNonnegCoeffs v) :
     StrictInterl u v := by
-  have hud : u.natDegree ≤ d := by simp_all
-  have hvd : v.natDegree ≤ d := by simp_all
-  by_cases hv_eq : v.natDegree = d
-  · by_cases hu_eq : u.natDegree = d
+  obtain hv_eq | hv_lt : v.natDegree = d ∨ v.natDegree < d := by lia
+  · obtain hu | hu | hu : u.natDegree = d ∨ u.natDegree + 1 = d ∨ u.natDegree + 2 ≤ d :=
+      by lia
     · exact
         strictInterl_of_strictInterl_fPolynomial_of_sameDegree_of_isRealRooted_of_hasNonnegCoeffs
-        hu_eq hv_eq hu_rr_ne hu_rr_splits hv_rr_ne hv_rr_splits h hu_nonneg hv_nonneg
-    · have hu_lt : u.natDegree < d := lt_of_le_of_ne hud hu_eq
-      by_cases hu_succ : u.natDegree + 1 = d
-      · exact
-          strictInterl_of_strictInterl_fPolynomial_of_succDegree_of_isRealRooted_of_hasNonnegCoeffs
-          hu_succ hv_eq hu_rr_ne hu_rr_splits hv_rr_ne hv_rr_splits h hu_nonneg hv_nonneg
-      · have hu_two : u.natDegree + 2 ≤ d := by lia
-        exact False.elim <|
-          not_strictInterl_fPolynomial_of_left_degree_le_sub_two_of_right_full
-            hu_two hv_eq hu_rr_ne hu_rr_splits hv_rr_ne hv_rr_splits hu_nonneg hv_nonneg h
-  · have hv_lt : v.natDegree < d := lt_of_le_of_ne hvd hv_eq
-    have hu_eq : u.natDegree = d := by grind
-    exact False.elim <|
+        hu hv_eq hu_rr_ne hu_rr_splits hv_rr_ne hv_rr_splits h hu_nonneg hv_nonneg
+    · exact
+        strictInterl_of_strictInterl_fPolynomial_of_succDegree_of_isRealRooted_of_hasNonnegCoeffs
+        hu hv_eq hu_rr_ne hu_rr_splits hv_rr_ne hv_rr_splits h hu_nonneg hv_nonneg
+    · exact False.elim <|
+        not_strictInterl_fPolynomial_of_left_degree_le_sub_two_of_right_full
+          hu hv_eq hu_rr_ne hu_rr_splits hv_rr_ne hv_rr_splits hu_nonneg hv_nonneg h
+  · exact False.elim <|
       not_strictInterl_fPolynomial_of_right_degree_lt_of_sameDegree_left
-        hu_eq hv_lt hu_rr_ne hu_rr_splits hv_rr_ne hv_rr_splits hu_nonneg hv_nonneg h
+        (by lia) hv_lt hu_rr_ne hu_rr_splits hv_rr_ne hv_rr_splits hu_nonneg hv_nonneg h
 
 theorem strictInterl_iff_strictInterl_fPolynomial_of_minimal_of_isRealRooted_of_hasNonnegCoeffs
     {d : ℕ} {u v : ℝ[X]}

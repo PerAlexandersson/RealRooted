@@ -192,18 +192,12 @@ theorem strictInterl_of_root_lists {p q : ℝ[X]} {m d : ℕ}
     List.pairwise_ofFn.mpr (fun _ _ h ↦ (hr h).le),
     List.pairwise_ofFn.mpr (fun _ _ h ↦ (hs h).le), heqp, heqq, ?_⟩
   rcases hd with rfl | rfl
-  · right
-    refine ⟨by simp only [List.length_ofFn], listAlternates_of_interleaves_of_length
-      (by simp only [List.length_ofFn]) (List.interleaves_ofFn_even.mpr ⟨?_, ?_⟩)⟩
-    · exact fun i => (hright i i (by simp only [Nat.sub_self, Nat.add_zero])).le
-    · intro i hi
-      exact (hleft ⟨i + 1, hi⟩ ⟨i, by lia⟩ (by simp only [Nat.sub_self, Nat.add_zero])).le
-  · left
-    refine ⟨by simp only [List.length_ofFn], listInterlaces_of_interleaves_of_length
-      (by simp only [List.length_ofFn]) (List.interleaves_ofFn_odd.mpr ⟨?_, ?_⟩)⟩
-    · exact fun i => (hright i i.succ (by simp only [Nat.add_sub_cancel_left, Fin.val_succ])).le
-    · intro i
-      exact (hleft i i.castSucc (by simp only [Nat.add_sub_cancel_left, Fin.val_castSucc])).le
+  · refine .inr ⟨by simp, listAlternates_of_interleaves_of_length (by simp)
+      (List.interleaves_ofFn_even.mpr ⟨fun i ↦ (hright i i (by simp)).le, fun i hi ↦
+        (hleft ⟨i + 1, hi⟩ ⟨i, by lia⟩ (by simp)).le⟩)⟩
+  · refine .inl ⟨by simp, listInterlaces_of_interleaves_of_length (by simp)
+      (List.interleaves_ofFn_odd.mpr ⟨fun i ↦ (hright i i.succ (by simp)).le,
+        fun i ↦ (hleft i i.castSucc (by simp)).le⟩)⟩
 
 /-- Strict cross-list inequalities exclude every common root. -/
 theorem no_common_root_of_root_lists {p q : ℝ[X]} {m d : ℕ}

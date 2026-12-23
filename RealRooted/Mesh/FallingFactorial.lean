@@ -168,24 +168,16 @@ private theorem strictInterl_self_X_mul_comp {Q : ℝ[X]} (hmesh : Q.MeshGE 1)
     (hnn : ∀ r ∈ Q.roots, 0 ≤ r) (hR : Q.comp (X - C 1) ≠ 0) :
     StrictInterl Q (X * Q.comp (X - C 1)) := by
   have hXR : X * Q.comp (X - C 1) ≠ 0 := mul_ne_zero X_ne_zero hR
-  have hQ0 : Q ≠ 0 := by
-    rintro rfl
-    simp at hR
-  have hgap := hmesh.pairwise_sort_roots
   have hmem : ∀ x ∈ Q.roots.sort (· ≤ ·), 0 ≤ x := fun x hx =>
     hnn x ((Multiset.mem_sort _).mp hx)
-  have hmap : ((Q.roots.sort (· ≤ ·)).map (· + 1)).Pairwise (· ≤ ·) := by
-    rw [List.pairwise_map]
-    exact (Multiset.pairwise_sort Q.roots (· ≤ ·)).imp (by intro a b hab; linarith)
-  have hs : Q.Splits := hmesh.1
-  have hRs : (Q.comp (X - C 1)).Splits := by
-    rw [splits_iff_card_roots, roots_comp_X_sub_C_one', Multiset.card_map,
-      natDegree_comp_X_sub_C_one']
-    exact splits_iff_card_roots.mp hs
-  refine ⟨⟨hQ0, hs⟩, ⟨hXR, Polynomial.Splits.X.mul hRs⟩, Q.roots.sort (· ≤ ·),
+  have hmap : ((Q.roots.sort (· ≤ ·)).map (· + 1)).Pairwise (· ≤ ·) :=
+    List.pairwise_map.mpr
+      ((Multiset.pairwise_sort Q.roots (· ≤ ·)).imp fun {a b} hab => by linarith)
+  refine ⟨⟨fun h => hR (by simp [h]), hmesh.1⟩,
+    ⟨hXR, Polynomial.Splits.X.mul (hmesh.1.comp_X_sub_C 1)⟩, Q.roots.sort (· ≤ ·),
     0 :: (Q.roots.sort (· ≤ ·)).map (· + 1), Multiset.pairwise_sort _ _,
     List.pairwise_cons.mpr ⟨fun x hx => ?_, hmap⟩, by simp, ?_,
-    Or.inl ⟨by simp, listInterlaces_cons_map_add_one _ 0 hgap hmem⟩⟩
+    Or.inl ⟨by simp, listInterlaces_cons_map_add_one _ 0 hmesh.pairwise_sort_roots hmem⟩⟩
   · obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
     linarith [hmem y hy]
   · rw [roots_mul hXR, roots_X, roots_comp_X_sub_C_one', Multiset.singleton_add,

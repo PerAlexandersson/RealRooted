@@ -69,16 +69,10 @@ theorem strictInterl_sequence_of_derivative_lag
     (hdeg_lo : ∀ n : Nat, (P (n + 1)).natDegree ≤ (P (n + 2)).natDegree)
     (hdeg_hi : ∀ n : Nat, (P (n + 2)).natDegree ≤ (P (n + 1)).natDegree + 1) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) := by
-  intro n
-  induction n with
-  | zero => exact hbase
-  | succ n ih =>
-      have hsource : P (n + 1) ≠ 0 ∧ (P (n + 1)).Splits := ih.2.1
-      have hstep := strictInterl_derivative_lag_of_eval_nonpos
-        hsource.1 hsource.2 (hpos (n + 1)) ih (hpos n)
-        (hrec n ▸ hpos (n + 2)) (hrec n ▸ hdeg_lo n) (hrec n ▸ hdeg_hi n)
-        (hV_nonpos n hsource) (hW_nonpos n hsource)
-      rwa [← hrec n] at hstep
+  refine Nat.rec hbase fun n ih => ?_
+  exact hrec n ▸ strictInterl_derivative_lag_of_eval_nonpos ih.2.1.1 ih.2.1.2 (hpos _) ih (hpos n)
+    (hrec n ▸ hpos _) (hrec n ▸ hdeg_lo n) (hrec n ▸ hdeg_hi n) (hV_nonpos n ih.2.1)
+    (hW_nonpos n ih.2.1)
 
 /-- Sequence-level Liu--Wang induction for derivative-lag recurrences where
 the sign checks may use the current row's already proved real-rootedness. -/

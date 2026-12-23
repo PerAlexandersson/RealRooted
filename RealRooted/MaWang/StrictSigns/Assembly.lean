@@ -473,23 +473,15 @@ private theorem strictInterl_of_strict_signs_of_left_root
     (hright_sign : F.eval (rs.getLast (by
       grind)) < 0) :
     StrictInterl f F := by
-  have hrs_ne : rs ≠ [] := by lia
-  have hF_deg_pos : 0 < F.degree := natDegree_pos_iff_degree_pos.mp (by lia)
-  have hleft' : ∃ uL, F.IsRoot uL ∧ ∀ r ∈ rs, uL < r := by
-    obtain ⟨uL, huL_le, huL_root⟩ := hleft
-    have huL_lt_head : uL < rs.head! :=
-      lt_of_le_of_ne huL_le fun hEq => hhead (hEq ▸ huL_root)
-    exact ⟨uL, huL_root, fun r hr => lt_of_lt_of_le huL_lt_head (hrs_sorted.head!_le hr)⟩
-  have hright :
-      ∃ uR, F.IsRoot uR ∧ ∀ r ∈ rs, r < uR := by
-    obtain ⟨uR, huR_ge, huR_root⟩ :=
-      exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop (le_of_lt hright_sign)
-        (F.tendsto_atTop_of_leadingCoeff_nonneg hF_deg_pos hF_pos.le)
-    have hlast_lt_uR : rs.getLast hrs_ne < uR :=
-      lt_of_le_of_ne huR_ge fun hEq => by simp_all
-    exact ⟨uR, huR_root, fun r hr => lt_of_le_of_lt (hrs_sorted.rel_getLast hr) hlast_lt_uR⟩
-  exact strictInterl_of_strict_signs_of_strict_outer_roots
-    hf_ne hf_splits hF_pos.ne_zero hrs_sorted hrs_eq hdeg hn hsign hleft' hright
+  obtain ⟨uL, huL_le, huL_root⟩ := hleft
+  obtain ⟨uR, huR_ge, huR_root⟩ := exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop
+    hright_sign.le (F.tendsto_atTop_of_leadingCoeff_nonneg
+      (natDegree_pos_iff_degree_pos.mp (by lia)) hF_pos.le)
+  exact strictInterl_of_strict_signs_of_strict_outer_roots hf_ne hf_splits hF_pos.ne_zero
+    hrs_sorted hrs_eq hdeg hn hsign ⟨uL, huL_root, fun r hr =>
+      (huL_le.lt_of_ne fun h => hhead (h ▸ huL_root)).trans_le (hrs_sorted.head!_le hr)⟩
+    ⟨uR, huR_root, fun r hr => (hrs_sorted.rel_getLast hr).trans_lt
+      (huR_ge.lt_of_ne fun hEq => by simp_all)⟩
 
 /-- Even-left endpoint version of
 `strictInterl_of_strict_signs_of_strict_outer_roots`: if `f` has even degree, `F` has

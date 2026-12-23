@@ -148,24 +148,18 @@ theorem strictInterl_sub_comp_X_sub_C_one {p : ℝ[X]} {m : ℕ}
       StrictInterl (p - p.comp (X - C 1)) p ∧
       StrictInterl (p - p.comp (X - C 1)) (p.comp (X - C 1)) := by
   obtain ⟨hdeg, hcoeff⟩ := sub_comp_X_sub_C_one_natDegree_coeff hn
-  have hpos' : 0 < p.leadingCoeff := hpos
   have hTpos : HasPosLeadingCoeff (p - p.comp (X - C 1)) := by
     unfold HasPosLeadingCoeff
     rw [leadingCoeff, hdeg, hcoeff]
-    exact mul_pos (by positivity) hpos'
-  have hp0 : p ≠ 0 := hpos.ne_zero
+    exact mul_pos (by positivity) hpos
   have hstable : IsUpperHalfPlaneStablePencil (p.comp (X - C 1)) p :=
-    ((Polynomial.MeshGE.iff_eq_zero_or_stablePencil one_pos).1 hmesh).resolve_left hp0
-  have hqpos : HasPosLeadingCoeff (p.comp (X - C 1)) := by
-    unfold HasPosLeadingCoeff
-    rwa [leadingCoeff_comp_X_sub_C_one]
-  have hqdeg : (p.comp (X - C 1)).natDegree ≠ 0 := by
-    rw [natDegree_comp_X_sub_C_one]
-    lia
+    ((Polynomial.MeshGE.iff_eq_zero_or_stablePencil one_pos).1 hmesh).resolve_left hpos.ne_zero
   exact ⟨hTpos, hdeg,
     (isUpperHalfPlaneStablePencil_iff_strictInterl hpos hTpos (by lia)).1
       (stablePencil_sub_of_stable hstable),
-    (isUpperHalfPlaneStablePencil_iff_strictInterl hqpos hTpos hqdeg).1
+    (isUpperHalfPlaneStablePencil_iff_strictInterl
+      (show 0 < (p.comp (X - C 1)).leadingCoeff by rwa [leadingCoeff_comp_X_sub_C_one]) hTpos
+      ((natDegree_comp_X_sub_C_one p).trans_ne (by lia))).1
       (stablePencil_left_sub_of_stable hstable)⟩
 
 /-! ### Multiplying by `X` -/

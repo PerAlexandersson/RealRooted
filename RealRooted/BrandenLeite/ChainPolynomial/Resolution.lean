@@ -44,24 +44,10 @@ theorem subdivisionOperator_resolution_recurrence
         (1 + X) * ∑ j ∈ Finset.Ico k (n + 1),
           C (resolution.lambda n j) *
             subdivisionOperator R (resolution.polynomial n j) := by
-  let term : ℕ → S[X] := fun j =>
-    C (resolution.lambda n j) * subdivisionOperator R (resolution.polynomial n j)
-  have hmap :
-      subdivisionOperator R (resolution.polynomial (n + 1) k) =
-        chainPolynomial R (n + 1) + ∑ j ∈ Finset.Ico k (n + 1), term j := by
-    rw [resolution.polynomial_eq_pow_add_sum hk, map_add, subdivisionOperator_X_pow,
-      map_sum]
-    apply congrArg (chainPolynomial R (n + 1) + ·)
-    apply Finset.sum_congr rfl
-    exact fun j hj => subdivisionOperator_C_mul R _ _
-  rw [hmap, chainPolynomial_succ_eq_resolution_sum resolution]
-  have hsplit :
-      (∑ j ∈ Finset.range (n + 1), term j) =
-        (∑ j ∈ Finset.range k, term j) +
-          ∑ j ∈ Finset.Ico k (n + 1), term j :=
-    (Finset.sum_range_add_sum_Ico term hk).symm
-  rw [hsplit]
-  dsimp only [term]
+  rw [resolution.polynomial_eq_pow_add_sum hk, map_add, subdivisionOperator_X_pow, map_sum,
+    chainPolynomial_succ_eq_resolution_sum resolution,
+    ← Finset.sum_range_add_sum_Ico _ hk]
+  simp only [subdivisionOperator_C_mul]
   ring
 
 end RealRooted.BrandenLeite

@@ -61,17 +61,12 @@ theorem strictInterl_of_quadratic_derivative_bilinear
   have hpos := leadingCoeff_pos_of_quadratic_derivative_bilinear P a b c u s t h0 hrec hs hbt
   have hnn := hasNonnegCoeffs_of_quadratic_derivative_bilinear P a b c u s t h0 hrec
     ha hb hc hu hs hbt
-  intro n
-  induction n with
-  | zero =>
-      rw [h0]
-      exact (interlaces_one_linear (p := P 1) (by rw [hdeg])).toStrictInterl
-  | succ n ih =>
-      refine derivativeRecurrence_strictInterl_step (hrec (n + 1)) ih.2.1.2
-        (by rw [hdeg]; lia) (hpos (n + 1)) (hpos (n + 2)) (by rw [hdeg, hdeg]; lia)
-        (by rw [hdeg, hdeg]) fun r hr => ?_
-      have hne : P (n + 1) ≠ 0 := leadingCoeff_ne_zero.mp (hpos (n + 1)).ne'
-      exact eval_C_mul_X_add_C_neg_mul_X_sq_nonpos_of_nonneg_of_nonneg_of_nonpos ha hb
-        (roots_nonpos_of_hasNonnegCoeffs (hnn (n + 1)) r ((mem_roots hne).mpr hr))
+  refine fun n ↦ Nat.rec (h0 ▸ (interlaces_one_linear (p := P 1) (by rw [hdeg])).toStrictInterl)
+    (fun n ih ↦ derivativeRecurrence_strictInterl_step (hrec (n + 1)) ih.2.1.2
+      (by rw [hdeg]; lia) (hpos (n + 1)) (hpos (n + 2)) (by rw [hdeg, hdeg]; lia)
+      (by rw [hdeg, hdeg]) fun r hr ↦
+        eval_C_mul_X_add_C_neg_mul_X_sq_nonpos_of_nonneg_of_nonneg_of_nonpos ha hb
+          (roots_nonpos_of_hasNonnegCoeffs (hnn (n + 1)) r
+            ((mem_roots (leadingCoeff_ne_zero.mp (hpos (n + 1)).ne')).mpr hr))) n
 
 end RealRooted

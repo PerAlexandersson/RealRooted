@@ -90,24 +90,18 @@ theorem strictInterl_of_interlaces_eval_mul_nonpos {f g F : ℝ[X]}
   have hF_rr : F ≠ 0 ∧ F.Splits := by
     refine MaWang.isRealRooted_of_interlaces_sub_C_mul_of_forall_pos hgf hF_pos hdeg_lo
       fun {δ} hδ ↦ ?_
-    have hG_pos : HasPosLeadingCoeff (F - C δ * g) :=
-      hasPosLeadingCoeff_sub_C_mul_of_interlaces_degree_lower_bound hgf hdeg_lo hF_pos δ
-    have hG_deg : (F - C δ * g).natDegree = F.natDegree :=
-      natDegree_sub_C_mul_eq_of_interlaces_degree_lower_bound hgf hdeg_lo δ
-    have hG_sign : ∀ r, f.IsRoot r → (F - C δ * g).eval r * g.eval r < 0 := by
-      intro r hr
-      have hg_ne : g.eval r ≠ 0 := by exact fun hg_zero => hno r hr hg_zero
+    have hGp := hasPosLeadingCoeff_sub_C_mul_of_interlaces_degree_lower_bound hgf hdeg_lo hF_pos δ
+    have hGd := natDegree_sub_C_mul_eq_of_interlaces_degree_lower_bound hgf hdeg_lo δ
+    have hGs : ∀ r, f.IsRoot r → (F - C δ * g).eval r * g.eval r < 0 := fun r hr ↦ by
       simp only [eval_sub, eval_mul, eval_C]
-      nlinarith [hsign r hr, sq_pos_iff.mpr hg_ne]
-    have hG : StrictInterl f (F - C δ * g) := by
-      rcases Nat.le_and_le_add_one_iff.mp ⟨hdeg_lo, hdeg_hi⟩ with hsame | hsucc
-      · exact strictInterl_of_interlaces_eval_mul_neg_same hgf hg_pos hG_pos
-          (hG_deg.trans hsame) hG_sign
-      · exact strictInterl_of_interlaces_eval_mul_neg_succ hgf hg_pos hG_pos
-          (hG_deg.trans hsucc) hG_sign
-    exact hG.2.1
+      nlinarith [hsign r hr, sq_pos_iff.mpr (fun h ↦ hno r hr h : g.eval r ≠ 0)]
+    rcases Nat.le_and_le_add_one_iff.mp ⟨hdeg_lo, hdeg_hi⟩ with hsame | hsucc
+    · exact (strictInterl_of_interlaces_eval_mul_neg_same hgf hg_pos hGp
+        (hGd.trans hsame) hGs).2.1
+    · exact (strictInterl_of_interlaces_eval_mul_neg_succ hgf hg_pos hGp
+        (hGd.trans hsucc) hGs).2.1
   exact strictInterl_of_interlaces_eval_mul_nonpos_of_no_common hgf hg_pos hF_rr.1 hF_rr.2
-    hF_pos hdeg_lo hdeg_hi (fun r hr hgr ↦ hno r hr hgr) hsign
+    hF_pos hdeg_lo hdeg_hi hno hsign
 
 /-- **Interlacing from derivative signs.**  Let `f` be real-rooted with simple roots and
 positive leading coefficient, and let `F` have positive leading coefficient and degree

@@ -140,22 +140,16 @@ theorem strictInterl_of_strictInterl_mul_X_of_sameDegree_of_roots_nonpos {f g : 
   have hrs_f_nonpos : ∀ r ∈ rs_f, r ≤ 0 :=
     fun r hr => hf_nonpos r (by rw [← hrs_f_eq]; exact Multiset.mem_coe.mpr hr)
   have hrs_f0 : (rs_f ++ [(0 : ℝ)]).Pairwise (· ≤ ·) := by grind
-  have hrs_Xf_is : rs_Xf = rs_f ++ [(0 : ℝ)] := by
-    exact List.Perm.eq_of_pairwise' hrs_Xf hrs_f0 <| Multiset.coe_eq_coe.mp <|
-      hrs_Xf_eq.trans (coe_append_zero_eq_roots_X_mul hf.1 hrs_f_eq).symm
   have hlen_fg : rs_f.length = ss_g.length := by
     rw [← Multiset.coe_card, hrs_f_eq, Polynomial.splits_iff_card_roots.mp hf.2,
       ← Multiset.coe_card, hss_g_eq, Polynomial.splits_iff_card_roots.mp hg.2, hdeg]
+  obtain rfl : rs_Xf = rs_f ++ [(0 : ℝ)] :=
+    List.Perm.eq_of_pairwise' hrs_Xf hrs_f0 <| Multiset.coe_eq_coe.mp <|
+      hrs_Xf_eq.trans (coe_append_zero_eq_roots_X_mul hf.1 hrs_f_eq).symm
   rcases hshape with ⟨hlen, hint⟩ | ⟨hlen, _⟩
-  · rw [hrs_Xf_is] at hint hlen
-    have hlen' : ss_g.length + 1 = (rs_f ++ [(0 : ℝ)]).length := by lia
-    have hrs_f0_nonpos : ∀ r ∈ rs_f ++ [(0 : ℝ)], r ≤ 0 := by grind
-    have halt0 :
-        ListAlternates (rs_f ++ [(0 : ℝ)]) (ss_g ++ [(0 : ℝ)]) :=
-      listAlternates_append_zero ss_g (rs_f ++ [(0 : ℝ)]) hlen' hint hrs_f0_nonpos
-    have halt : ListAlternates rs_f ss_g :=
-      listAlternates_of_append_zero_both rs_f ss_g hlen_fg halt0
-    exact ⟨hf, hg, rs_f, ss_g, hrs_f, hss_g, hrs_f_eq, hss_g_eq, Or.inr ⟨hlen_fg, halt⟩⟩
+  · exact ⟨hf, hg, rs_f, ss_g, hrs_f, hss_g, hrs_f_eq, hss_g_eq, Or.inr ⟨hlen_fg,
+      listAlternates_of_append_zero_both rs_f ss_g hlen_fg <|
+        listAlternates_append_zero ss_g (rs_f ++ [(0 : ℝ)]) (by lia) hint (by grind)⟩⟩
   · simp_all
 
 /-! ## Wagner (3): f ≪ g ↔ g ≪ X·f -/
@@ -201,24 +195,16 @@ theorem strictInterl_sameDegree_to_strictInterl_mul_X_of_roots_nonpos {f g : ℝ
     (hg_nonpos : ∀ r ∈ g.roots, r ≤ 0) :
     StrictInterl g (X * f) := by
   rcases h with ⟨hf, hg, ss, rs, hss, hrs, hss_eq, hrs_eq, hcase⟩
-  have hXf_rr : (X * f) ≠ 0 ∧ (X * f).Splits := by simp_all
   have hss_nonpos : ∀ s ∈ ss, s ≤ 0 := fun s hs =>
-    hf_nonpos s (by rw [← hss_eq]; exact Multiset.mem_coe.mpr hs)
-  have hss0_sorted : (ss ++ [(0 : ℝ)]).Pairwise (· ≤ ·) := by grind
-  have hss0_eq : (↑(ss ++ [(0 : ℝ)]) : Multiset ℝ) = (X * f).roots :=
-    coe_append_zero_eq_roots_X_mul hf.1 hss_eq
+    hf_nonpos s (hss_eq ▸ Multiset.mem_coe.mpr hs)
   rcases hcase with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
-  · have hss_len : ss.length = f.natDegree := by
-      rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hf.2]
-    have hrs_len : rs.length = g.natDegree := by
-      rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
+  · have := hf.2.length_eq_natDegree_of_coe_eq_roots hss_eq
+    have := hg.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
     lia
-  · refine ⟨hg, hXf_rr, rs, ss ++ [0], hrs, hss0_sorted, hrs_eq, hss0_eq, Or.inl ?_⟩
-    refine ⟨?_, listInterlaces_right_of_listAlternates_append_zero ss rs ?_ halt ?_⟩
-    · simp_all
-    · lia
-    · intro r hr
-      exact hg_nonpos r (by rw [← hrs_eq]; exact Multiset.mem_coe.mpr hr)
+  · exact ⟨hg, by simp_all, rs, ss ++ [0], hrs, by grind, hrs_eq,
+      coe_append_zero_eq_roots_X_mul hf.1 hss_eq, Or.inl ⟨by simp_all,
+        listInterlaces_right_of_listAlternates_append_zero ss rs (by lia) halt
+        fun r hr => hg_nonpos r (hrs_eq ▸ Multiset.mem_coe.mpr hr)⟩⟩
 
 /-- Wagner (3): if all roots of `f` and `g` are nonpositive, then `f`
 interlaces `g` if and only if `g` interlaces `X * f`.

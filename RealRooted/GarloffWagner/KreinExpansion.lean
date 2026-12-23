@@ -48,29 +48,17 @@ one real linear factor. -/
 theorem strictInterl_self_X_sub_C_mul {r : ℝ[X]} (hr0 : r ≠ 0) (hrs : r.Splits)
     (u : ℝ) :
     StrictInterl r ((X - C u) * r) := by
-  have hright0 : (X - C u) * r ≠ 0 := mul_ne_zero (X_sub_C_ne_zero u) hr0
-  have hright_splits : ((X - C u) * r).Splits :=
-    (Polynomial.Splits.X_sub_C u).mul hrs
-  have hall : AllComboRealRooted r ((X - C u) * r) := by
-    intro α β
-    have hlin_splits : (C α + C β * (X - C u : ℝ[X])).Splits := by
-      apply Polynomial.Splits.of_natDegree_le_one
-      have hdegC : (C α : ℝ[X]).natDegree ≤ 1 := by simp
-      have hdegmul : (C β * (X - C u : ℝ[X])).natDegree ≤ 1 :=
-        (natDegree_C_mul_le β (X - C u : ℝ[X])).trans (by simp)
-      exact natDegree_add_le_of_le hdegC hdegmul
-    have hfact :
-        C α * r + C β * ((X - C u) * r) =
-          (C α + C β * (X - C u)) * r := by
-      ring
-    rw [hfact]
-    exact hlin_splits.mul hrs
+  have hX := X_sub_C_ne_zero u
   have hdeg : r.natDegree + 1 = ((X - C u) * r).natDegree := by
-    rw [natDegree_mul (X_sub_C_ne_zero u) hr0, natDegree_X_sub_C]
-    exact (Nat.add_comm 1 r.natDegree).symm
-  have hstrictInterl_or :=
-    strictInterl_of_allComboRealRooted hr0 hrs hright0 hright_splits hall (Or.inl hdeg)
-  exact StrictInterl.forward_of_orientation_of_succDegree hdeg.symm hstrictInterl_or
+    rw [natDegree_mul hX hr0, natDegree_X_sub_C, add_comm]
+  have hall : AllComboRealRooted r ((X - C u) * r) := fun α β ↦ by
+    rw [show C α * r + C β * ((X - C u) * r) = (C α + C β * (X - C u)) * r by ring]
+    refine Polynomial.Splits.mul (Polynomial.Splits.of_natDegree_le_one ?_) hrs
+    exact (natDegree_add_le _ _).trans
+      (max_le (by simp) ((natDegree_C_mul_le _ _).trans (by simp)))
+  exact StrictInterl.forward_of_orientation_of_succDegree hdeg.symm
+    (strictInterl_of_allComboRealRooted hr0 hrs (mul_ne_zero hX hr0)
+      ((Polynomial.Splits.X_sub_C u).mul hrs) hall (Or.inl hdeg))
 
 /-- Sign input for the Krein coefficient: after stripping the common
 `(X - C u)^(m - 1)` factor from `f ≪ g`, the quotient of `f` has the same sign

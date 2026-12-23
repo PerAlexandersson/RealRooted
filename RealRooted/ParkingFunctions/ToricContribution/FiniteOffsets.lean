@@ -337,7 +337,7 @@ private lemma noCommonRoot_C_mul_insertionOperator {H B : ℝ[X]} {n : ℕ}
     hscaledData.eval_derivative_ne_zero r hrH hMroot
 
 /-- A three-halves affine combination inherits strict interlacing from its two summands. -/
-private lemma strictInterl_of_threeHalves_relation {H A B : ℝ[X]} {hDegree degree : ℕ}
+private theorem strictInterl_of_threeHalves_relation {H A B : ℝ[X]} {hDegree degree : ℕ}
     (hHData : IntervalRootData H hDegree) (hAData : IntervalRootData A degree)
     (hBData : IntervalRootData B degree) (hDegreeSucc : hDegree + 1 = degree)
     (hHLeading : HasPosLeadingCoeff H)
@@ -345,27 +345,13 @@ private lemma strictInterl_of_threeHalves_relation {H A B : ℝ[X]} {hDegree deg
     (hHBStrictInterl : StrictInterl H B) (hnoCommon : ∀ r, B.IsRoot r → ¬H.IsRoot r)
     (hrelation : A = 1 * B + (-(C (3 / 2 : ℝ) * (1 - X))) * H) :
     StrictInterl B A := by
-  have hHBInterlaces : Interlaces H B := by
-    apply hHBStrictInterl.toInterlaces
-    rwa [hHData.natDegree_eq, hBData.natDegree_eq]
-  have hcombinationLeading :
-      HasPosLeadingCoeff (1 * B + (-(C (3 / 2 : ℝ) * (1 - X))) * H) := by
-    rwa [← hrelation]
-  have hcombinationDegree :
-      (1 * B + (-(C (3 / 2 : ℝ) * (1 - X))) * H).natDegree = B.natDegree := by
-    rw [← hrelation, hAData.natDegree_eq, hBData.natDegree_eq]
-  have hcoefficientNeg :
-      ∀ r, B.IsRoot r → (-(C (3 / 2 : ℝ) * (1 - X))).eval r < 0 := by
-    intro r hr
-    have hri := hBData.roots_mem_Ioo r ((mem_roots hBLeading.ne_zero).mpr hr)
-    have hone : 0 < 1 - r := sub_pos.mpr hri.2
-    simp only [eval_neg, eval_mul, eval_C, eval_sub, eval_one, eval_X]
-    norm_num
-    linarith
-  have hstrict := strictInterl_of_interlaces_evalCoeff_neg_same
-    hHBInterlaces hHLeading hcombinationLeading hcombinationDegree
-    hnoCommon hcoefficientNeg
-  rwa [← hrelation] at hstrict
+  subst hrelation
+  refine strictInterl_of_interlaces_evalCoeff_neg_same
+    (hHBStrictInterl.toInterlaces (by rwa [hHData.natDegree_eq, hBData.natDegree_eq])) hHLeading
+    hALeading (hAData.natDegree_eq.trans hBData.natDegree_eq.symm) hnoCommon fun r hr ↦ ?_
+  have := sub_pos.mpr (hBData.roots_mem_Ioo r ((mem_roots hBLeading.ne_zero).mpr hr)).2
+  simp only [eval_neg, eval_mul, eval_C, eval_sub, eval_one, eval_X]
+  linarith
 
 /-- The next signed diagonal lies strictly before the current signed diagonal
 in strict interlacing order. This is the polynomial form of the directed gap

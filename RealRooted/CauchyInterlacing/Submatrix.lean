@@ -44,28 +44,18 @@ theorem submatrix_dotProduct_mulVec_embedSubmatrix {d N : ℕ}
     (hf : Function.Injective f) (x : Fin d → 𝕜) :
     star x ⬝ᵥ (A.submatrix f f).mulVec x =
       star (embedSubmatrix f x) ⬝ᵥ A.mulVec (embedSubmatrix f x) := by
+  have hz (j : Fin N) (hj : j ∉ Finset.univ.image f) : embedSubmatrix f x j = 0 := by
+    have hnot : ¬∃ i, f i = j := by simpa [Finset.mem_image] using hj
+    simpa [embedSubmatrix] using Function.extend_apply' x (0 : Fin N → 𝕜) j hnot
   simp only [dotProduct, Matrix.mulVec, Pi.star_apply, Matrix.submatrix_apply]
   rw [sum_embedSubmatrix f hf]
-  · apply Finset.sum_congr rfl
-    intro i _
-    rw [embedSubmatrix_apply f hf]
-    congr 1
-    rw [sum_embedSubmatrix f hf]
-    · apply Finset.sum_congr rfl
-      intro j _
-      rw [embedSubmatrix_apply f hf]
+  · refine Finset.sum_congr rfl fun i _ => ?_
+    rw [embedSubmatrix_apply f hf, sum_embedSubmatrix f hf]
+    · simp [embedSubmatrix_apply f hf]
     · intro j hj
-      have hnot : ¬∃ i, f i = j := by simpa [Finset.mem_image] using hj
-      have hz : embedSubmatrix f x j = 0 := by
-        simpa [embedSubmatrix] using
-          (Function.extend_apply' x (0 : Fin N → 𝕜) j hnot)
-      simp [hz]
+      simp [hz j hj]
   · intro j hj
-    have hnot : ¬∃ i, f i = j := by simpa [Finset.mem_image] using hj
-    have hz : embedSubmatrix f x j = 0 := by
-      simpa [embedSubmatrix] using
-        (Function.extend_apply' x (0 : Fin N → 𝕜) j hnot)
-    simp [hz]
+    simp [hz j hj]
 
 /-- Zero extension preserves the Hermitian squared norm. -/
 theorem embedSubmatrix_dotProduct_self {d N : ℕ} (f : Fin d → Fin N)

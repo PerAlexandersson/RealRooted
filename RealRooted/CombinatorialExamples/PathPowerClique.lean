@@ -174,30 +174,19 @@ theorem strictInterl_reciprocalShift_pathPowerCliquePolynomial
         (pathPowerCliquePolynomial k (p * n + c)))
       (reciprocalShift ((pathPowerCliquePolynomial k c).natDegree + (n + 1))
         (pathPowerCliquePolynomial k (p * (n + 1) + c))) := by
-  let D := (pathPowerCliquePolynomial k c).natDegree + n
-  let q := pathPowerCliquePolynomial k (p * n + c)
-  let Q := pathPowerCliquePolynomial k (p * (n + 1) + c)
-  have hinter : StrictInterl q Q := by
-    simpa [q, Q, Nat.mul_succ, add_assoc, add_left_comm, add_comm] using
-      strictInterl_pathPowerCliquePolynomial_add k (p * n + c) p hk hp hpk
-  have hqdeg : q.natDegree ≤ D := by
-    exact pathPowerCliquePolynomial_subsequence_natDegree_le k p c n hk hp hpk
-  have hQdeg : Q.natDegree ≤ D + 1 := by
-    have := pathPowerCliquePolynomial_subsequence_natDegree_le k p c (n + 1) hk hp hpk
-    simpa [D, Q, add_assoc] using this
-  have hshift : StrictInterl (reciprocalShift (D + 1) Q)
-      (reciprocalShift (D + 1) q) :=
-    reciprocalShift_reverses_strictInterl
-      (isPFPolynomial_pathPowerCliquePolynomial k (p * n + c))
-      (isPFPolynomial_pathPowerCliquePolynomial k (p * (n + 1) + c))
-      (by lia) hQdeg hinter
+  have hqdeg := pathPowerCliquePolynomial_subsequence_natDegree_le k p c n hk hp hpk
+  have hQdeg := pathPowerCliquePolynomial_subsequence_natDegree_le k p c (n + 1) hk hp hpk
+  rw [← add_assoc] at hQdeg
+  have hshift := reciprocalShift_reverses_strictInterl
+    (isPFPolynomial_pathPowerCliquePolynomial k (p * n + c))
+    (isPFPolynomial_pathPowerCliquePolynomial k (p * (n + 1) + c)) (by lia) hQdeg
+    (by simpa [Nat.mul_succ, add_assoc, add_left_comm, add_comm] using
+      strictInterl_pathPowerCliquePolynomial_add k (p * n + c) p hk hp hpk)
   rw [reciprocalShift_succ_eq_X_mul hqdeg] at hshift
-  have hresult := strictInterl_of_strictInterl_X_mul_of_nonneg hshift
-    (HasNonnegCoeffs.reciprocalShift
-      (hasNonnegCoeffs_pathPowerCliquePolynomial k (p * n + c)))
+  simpa [add_assoc] using strictInterl_of_strictInterl_X_mul_of_nonneg hshift
+    (HasNonnegCoeffs.reciprocalShift (hasNonnegCoeffs_pathPowerCliquePolynomial k (p * n + c)))
     (HasNonnegCoeffs.reciprocalShift
       (hasNonnegCoeffs_pathPowerCliquePolynomial k (p * (n + 1) + c)))
-  simpa [D, q, Q, add_assoc] using hresult
 
 /-- Reflected path-power subsequences are real-rooted. -/
 theorem splits_reciprocalShift_pathPowerCliquePolynomial

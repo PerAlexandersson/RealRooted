@@ -188,29 +188,15 @@ lemma strictInterl_singletonFreeSetPartitionsCore_of_strictInterl {n : Nat} (hn 
     (hprev : StrictInterl (singletonFreeSetPartitions n) (singletonFreeSetPartitions (n + 1))) :
     StrictInterl (singletonFreeSetPartitionsCore n) (singletonFreeSetPartitions (n + 1)) := by
   rw [singletonFreeSetPartitionsCore]
-  have hscalar_ne : (n + 1 : ℝ) ≠ 0 := by positivity
-  have hlower :
-      StrictInterl (C (n + 1 : ℝ) * singletonFreeSetPartitions n)
-        (singletonFreeSetPartitions (n + 1)) :=
-    StrictInterl.C_mul_left hprev hscalar_ne
-  have hder :
-      Interlaces (singletonFreeSetPartitions (n + 1)).derivative
-        (singletonFreeSetPartitions (n + 1)) :=
-    derivative_interlaces_of_natDegree_ne_zero hprev.2.1.2 <| by
-      rw [natDegree_singletonFreeSetPartitions (n + 1) (by lia)]
-      lia
-  have hlower_pos :
-      HasPosLeadingCoeff (C (n + 1 : ℝ) * singletonFreeSetPartitions n) :=
-    hasPosLeadingCoeff_C_mul (by positivity)
-      (singletonFreeSetPartitions_posLeadingCoeff n (by lia))
-  have hder_pos :
-      HasPosLeadingCoeff (singletonFreeSetPartitions (n + 1)).derivative :=
-      (singletonFreeSetPartitions_posLeadingCoeff (n + 1) (by lia)).derivative (by
-        rw [natDegree_singletonFreeSetPartitions (n + 1) (by lia)]
-        lia)
-  exact
-    StrictInterl.add_of_right_of_posLeadingCoeff
-      hlower hder.toStrictInterl hlower_pos hder_pos
+  have hd : (singletonFreeSetPartitions (n + 1)).natDegree ≠ 0 := by
+    rw [natDegree_singletonFreeSetPartitions (n + 1) (by lia)]
+    lia
+  exact StrictInterl.add_of_right_of_posLeadingCoeff
+    (StrictInterl.C_mul_left hprev (by positivity))
+    (derivative_interlaces_of_natDegree_ne_zero hprev.2.1.2 hd).toStrictInterl
+    (hasPosLeadingCoeff_C_mul (by positivity)
+      (singletonFreeSetPartitions_posLeadingCoeff n (by lia)))
+    ((singletonFreeSetPartitions_posLeadingCoeff (n + 1) (by lia)).derivative hd)
 
 lemma strictInterl_singletonFreeSetPartitions_two_three :
     StrictInterl (singletonFreeSetPartitions 2) (singletonFreeSetPartitions 3) :=

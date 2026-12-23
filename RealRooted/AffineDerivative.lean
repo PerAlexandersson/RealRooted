@@ -663,24 +663,15 @@ theorem strictInterl_one_sub_X_mul_derivative_right_of_nonnegCoeffs {f : ℝ[X]}
     StrictInterl f ((1 - X) * f.derivative) := by
   have hder : StrictInterl f.derivative f :=
     (derivative_interlaces_of_natDegree_ne_zero hf (by lia)).toStrictInterl
-  have hnn' : HasNonnegCoeffs f.derivative := hnn.derivative
-  have hf'_pos : HasPosLeadingCoeff f.derivative := hnn'.pos_leadingCoeff hder.1.1
-  have hf_pos : HasPosLeadingCoeff f := hnn.pos_leadingCoeff <| by
-    rintro rfl
-    simp at hdeg
-  have hf_le1 : ∀ s ∈ f.roots, s ≤ 1 := by
-    intro s hs
-    linarith [roots_nonpos_of_hasNonnegCoeffs hnn s hs]
-  have hf'_le1 : ∀ s ∈ f.derivative.roots, s ≤ 1 := by
-    intro s hs
-    linarith [roots_nonpos_of_hasNonnegCoeffs hnn' s hs]
+  have hnn' := hnn.derivative
+  have hf_pos : HasPosLeadingCoeff f := hnn.pos_leadingCoeff fun h ↦ by simp [h] at hdeg
   have hdeg' : f.derivative.natDegree + 1 = f.natDegree := by
     rw [f.natDegree_derivative]
     lia
-  have hmain : StrictInterl f ((X - C 1) * f.derivative) :=
-    (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le
-      1 hder.1.2 hf hf'_pos hf_pos hf'_le1 hf_le1 hdeg').mp
-      hder
+  have hmain := (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le 1 hder.1.2 hf
+    (hnn'.pos_leadingCoeff hder.1.1) hf_pos
+    (fun s hs ↦ by linarith [roots_nonpos_of_hasNonnegCoeffs hnn' s hs])
+    (fun s hs ↦ by linarith [roots_nonpos_of_hasNonnegCoeffs hnn s hs]) hdeg').mp hder
   have hscaled : StrictInterl f (C (-1) * ((X - C 1) * f.derivative)) :=
     StrictInterl.C_mul_right hmain (by simp)
   grind
