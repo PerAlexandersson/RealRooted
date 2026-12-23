@@ -66,20 +66,11 @@ theorem adjacentCount_replicate_succ_append {α : Type*}
   | 0, [] => by simp
   | 0, b :: rest => by simp
   | n + 1, tail => by
-      rw [show List.replicate (n + 1 + 1) a =
-          a :: List.replicate (n + 1) a by
-        simp [List.replicate_succ]]
-      rw [show List.replicate (n + 1) a =
-          a :: List.replicate n a by
-        simp [List.replicate_succ]]
-      simp only [List.cons_append, adjacentCount_cons_cons]
-      change (if relation a a then 1 else 0) +
-          adjacentCount relation (List.replicate (n + 1) a ++ tail) = _
+      change adjacentCount relation (a :: a :: (List.replicate n a ++ tail)) = _
+      rw [adjacentCount_cons_cons]
+      change _ + adjacentCount relation (List.replicate (n + 1) a ++ tail) = _
       rw [adjacentCount_replicate_succ_append relation a n tail]
-      by_cases hself : relation a a
-      · simp only [ite_eq_left hself, mul_one]
-        ac_rfl
-      · simp [hself]
+      ring
 
 /-- Appending to a nonempty list adds exactly the new final adjacent pair. -/
 theorem adjacentCount_append_singleton {α : Type*}
@@ -135,24 +126,11 @@ private theorem adjacentCount_eq_descentCount {α : Type*} [LinearOrder α]
       cases tail with
       | nil => simp [adjacentCount, List.descentCount]
       | cons b rest =>
-          rw [adjacentCount_cons_cons, List.descentCount,
+          rw [adjacentCount_cons_cons, ih, List.descentCount, List.descentCount,
             List.descentSet_cons_cons]
           by_cases h : b < a
-          · have hdisj :
-                Disjoint ({0} : Finset ℕ)
-                  ((b :: rest).descentSet.map
-                    ⟨Nat.succ, Nat.succ_injective⟩) := by
-                rw [Finset.disjoint_left]
-                intro i hi hmap
-                obtain ⟨j, hj, hij⟩ := Finset.mem_map.mp hmap
-                subst i
-                simp at hi
-            simp only [ite_eq_left h, Finset.card_union_of_disjoint hdisj,
-              Finset.card_singleton, Finset.card_map]
-            simpa only [List.descentCount] using
-              congrArg (fun x => 1 + x) ih
-          · simp only [ite_eq_right h, Finset.empty_union, Finset.card_map]
-            simpa only [List.descentCount, Nat.zero_add] using ih
+          · simp [h, add_comm]
+          · simp [h]
 
 /-- List-level collision number. -/
 def listCollisionNumber {α : Type*} [DecidableEq α]

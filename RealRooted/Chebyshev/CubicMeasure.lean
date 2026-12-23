@@ -99,32 +99,25 @@ theorem abs_cos_mul_integral_row_le (n j : ℕ) (hj0 : j ≠ 0) (hj : j ≤ n)
         1 / Real.pi := by
   let w := gridAngle n j
   have hw := gridAngle_mem n j hj
-  have hw0 : 0 < w := by dsimp [w, gridAngle]; positivity
+  have hw0 : 0 < w :=
+    div_pos (mul_pos (Nat.cast_pos.2 (Nat.pos_of_ne_zero hj0)) Real.pi_pos) (by positivity)
   have hc : 0 < Real.cos w :=
     Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, hw.1, hw.2], hw.2⟩
-  have hs : 0 < Real.sin w :=
-    Real.sin_pos_of_pos_of_lt_pi hw0 (by linarith [Real.pi_pos, hw.2])
   have hN : (0 : ℝ) < 2 * n + 1 := by positivity
   have htan := Real.lt_tan hw0 hw.2
   rw [Real.tan_eq_sin_div_cos, lt_div_iff₀ hc] at htan
+  have hs := (mul_pos hw0 hc).trans htan
   have hNw : (2 * (n : ℝ) + 1) * w = j * Real.pi := by
     dsimp [w, gridAngle]
     field_simp
-  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hj0
-  have hbound : Real.pi * Real.cos w ≤ (2 * n + 1) * Real.sin w := by
-    have ht := mul_lt_mul_of_pos_left htan hN
-    rw [← mul_assoc, hNw] at ht
-    nlinarith [mul_nonneg (sub_nonneg.mpr hj1) (mul_nonneg Real.pi_pos.le hc.le)]
-  rw [integral_row n hw0 hw.2 hb0 hb, ← mul_div_assoc, abs_div, abs_mul,
-    abs_of_pos hc, abs_of_pos (mul_pos hN hs)]
-  apply (div_le_iff₀ (mul_pos hN hs)).mpr
-  have hsine := mul_le_of_le_one_right hc.le (Real.abs_sin_le_one
-    ((2 * n + 1) * Real.arcsin (b * Real.sin w)))
-  have hquot : Real.cos w ≤ 1 / Real.pi * ((2 * n + 1) * Real.sin w) := by
-    calc Real.cos w ≤ ((2 * n + 1) * Real.sin w) / Real.pi :=
-          (le_div_iff₀ Real.pi_pos).mpr (by nlinarith)
-      _ = 1 / Real.pi * ((2 * n + 1) * Real.sin w) := by ring
-  exact hsine.trans hquot
+  rw [integral_row n hw0 hw.2 hb0 hb, ← mul_div_assoc, abs_div, abs_mul, abs_of_pos hc,
+    abs_of_pos (mul_pos hN hs), div_le_div_iff₀ (mul_pos hN hs) Real.pi_pos]
+  nlinarith [mul_lt_mul_of_pos_left htan hN, congrArg (· * Real.cos w) hNw,
+    mul_le_mul_of_nonneg_left
+    (Real.abs_sin_le_one ((2 * n + 1) * Real.arcsin (b * Real.sin w)))
+    (mul_nonneg hc.le Real.pi_pos.le),
+    mul_nonneg (sub_nonneg.2 (Nat.one_le_cast.2 (Nat.pos_of_ne_zero hj0)))
+      (mul_nonneg Real.pi_pos.le hc.le)]
 
 /-- The prescribed atom and uniform component of a measure. -/
 noncomputable def lowerMeasure (a h b : ℝ) : Measure ℝ :=

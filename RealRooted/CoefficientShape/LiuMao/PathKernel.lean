@@ -350,26 +350,20 @@ private theorem abs_prod_sub_prod_le {f g : ℕ → ℝ} {M δ : ℝ} (hM : 1 �
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [prod_range_succ, prod_range_succ]
-    have ih' := ih (fun t ht => hf t (by lia)) (fun t ht => hg t (by lia))
-      (fun t ht => hfg t (by lia))
-    have hgp := abs_prod_le_pow m (fun t ht => hg t (by lia))
-    have hfm := hf m (by lia)
-    have hfgm := hfg m (by lia)
-    have hMm : M ^ m ≤ M ^ (m + 1) := pow_le_pow_right₀ hM (by lia)
+    rw [prod_range_succ, prod_range_succ, Nat.cast_add_one]
+    have := ih (fun t ht => hf t (by lia)) (fun t ht => hg t (by lia)) fun t ht => hfg t (by lia)
+    have hgp := (abs_prod_le_pow m (fun t ht => hg t (by lia))).trans
+      (pow_le_pow_right₀ hM (Nat.le_succ m))
     have hM0 : 0 ≤ M := by linarith
-    calc |(∏ t ∈ range m, f t) * f m - (∏ t ∈ range m, g t) * g m|
-        = |(∏ t ∈ range m, f t - ∏ t ∈ range m, g t) * f m +
+    calc _ = |(∏ t ∈ range m, f t - ∏ t ∈ range m, g t) * f m +
             (∏ t ∈ range m, g t) * (f m - g m)| := by ring_nf
-      _ ≤ |(∏ t ∈ range m, f t - ∏ t ∈ range m, g t) * f m| +
-            |(∏ t ∈ range m, g t) * (f m - g m)| := abs_add_le _ _
-      _ = |∏ t ∈ range m, f t - ∏ t ∈ range m, g t| * |f m| +
-            |∏ t ∈ range m, g t| * |f m - g m| := by rw [abs_mul, abs_mul]
-      _ ≤ (m * M ^ m * δ) * M + M ^ m * δ := by
+      _ ≤ (m * M ^ m * δ) * M + M ^ (m + 1) * δ := by
+          refine (abs_add_le _ _).trans ?_
+          rw [abs_mul, abs_mul]
+          have := hf m (by lia)
+          have := hfg m (by lia)
           gcongr
-      _ = m * M ^ (m + 1) * δ + M ^ m * δ := by ring
-      _ ≤ m * M ^ (m + 1) * δ + M ^ (m + 1) * δ := by gcongr
-      _ = ((m + 1 : ℕ) : ℝ) * M ^ (m + 1) * δ := by push_cast; ring
+      _ = ((m : ℝ) + 1) * M ^ (m + 1) * δ := by ring
 
 /-! ### Factorisations of `betaK` and `gammaK` -/
 

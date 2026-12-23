@@ -218,29 +218,17 @@ private theorem aeval_ascPochhammer_laguerreRaisingEndomorphism
   induction m with
   | zero => simp
   | succ m ih =>
-      rw [ascPochhammer_succ_right, aeval_mul]
       have hcomm := (Commute.all (ascPochhammer ℝ m) (X + (m : ℝ[X]))).map
         (aeval (laguerreRaisingEndomorphism (alpha + d + 1)) :
           ℝ[X] →ₐ[ℝ] Module.End ℝ ℝ[X])
-      rw [hcomm.eq, mul_apply_eq_comp, ih]
-      have hop : (aeval (laguerreRaisingEndomorphism (alpha + d + 1))
-          (X + (m : ℝ[X])) : Module.End ℝ ℝ[X]) =
-          laguerreRaisingEndomorphism (alpha + (d + m) + 1) := by
-        calc
-          _ = laguerreRaisingEndomorphism (alpha + d + 1 + (m : ℝ)) := by
-            simpa [sub_eq_add_neg] using
-              aeval_X_sub_C_laguerreRaisingEndomorphism
-                (alpha + d + 1) (-(m : ℝ))
-          _ = laguerreRaisingEndomorphism (alpha + (d + m) + 1) := by
-            congr 1
-            ring
-      rw [hop]
-      simp only [laguerreRaisingEndomorphism_apply]
-      rw [show alpha + ((d : ℝ) + m) + 1 = ((d + m : ℕ) : ℝ) + alpha + 1 by
-        push_cast
-        ring]
-      rw [← generalizedLaguerre_succ]
-      congr 1
+      rw [ascPochhammer_succ_right, aeval_mul, hcomm.eq, mul_apply_eq_comp, ih,
+        show X + (m : ℝ[X]) = X - C (-(m : ℝ)) by simp [sub_eq_add_neg],
+        aeval_X_sub_C_laguerreRaisingEndomorphism, laguerreRaisingEndomorphism_apply,
+        show alpha + d + 1 - -(m : ℝ) = ((d + m : ℕ) : ℝ) + alpha + 1 by
+          push_cast
+          ring,
+        ← generalizedLaguerre_succ]
+      rfl
 
 private theorem aeval_laguerreAuxiliary_eq_sum
     {K n : ℕ} (hKn : K ≤ n) (gamma : ℕ → ℝ) (alpha : ℝ) :

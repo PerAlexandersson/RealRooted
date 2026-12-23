@@ -434,24 +434,15 @@ private theorem active_weighted_pderiv_entry {n : ℕ}
             MvPolynomial (Sum (Fin n) (Fin n)) ℝ) =
       MvPolynomial.C (A s.castSucc (Fin.last n)) := by
   classical
-  rw [Fintype.sum_sum_type]
-  simp only [ferrersActiveWeight, MvPolynomial.C_1, map_add,
-    Derivation.leibniz,
-    MvPolynomial.pderiv_X, ne_eq, reduceCtorEq, not_false_eq_true,
-    Pi.single_eq_of_ne, smul_eq_mul, mul_zero,
-    MvPolynomial.derivation_C, add_zero, Pi.single_apply,
-    Sum.inl.injEq, mul_ite, mul_one, map_sub,
-    Derivation.map_one_eq_zero, sub_self, zero_add,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true, Sum.inr.injEq,
-    one_mul]
-  rw [← MvPolynomial.C_1, ← map_sub, ← map_mul, ← map_add]
-  congr 1
+  simp only [ferrersActiveWeight, MvPolynomial.C_1, map_add, Derivation.leibniz,
+    MvPolynomial.pderiv_X, Pi.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
+    MvPolynomial.derivation_C, add_zero, map_sub, Derivation.map_one_eq_zero, sub_self,
+    Fintype.sum_sum_type, reduceCtorEq, ↓reduceIte, Sum.inl.injEq, zero_add, Finset.sum_ite_eq,
+    Finset.mem_univ, Sum.inr.injEq, one_mul]
   rcases hA.1 s.castSucc t.castSucc with h | h
   · simp [h]
-  · have hlast : A s.castSucc (Fin.last n) = 1 := by
-      rcases hA.1 s.castSucc (Fin.last n) with h' | h'
-      · linarith [hA.2.2 s.castSucc t.castSucc (Fin.last n) (Fin.le_last _)]
-      · exact h'
+  · have hlast := (hA.1 s.castSucc (Fin.last n)).resolve_left fun h0 => by
+      linarith [hA.2.2 s.castSucc t.castSucc (Fin.last n) (Fin.le_last _)]
     simp [h, hlast]
 
 private theorem directionalPDeriv_ferrersPermanent {n : ℕ}

@@ -39,27 +39,19 @@ theorem abs_eval_sub_leading_lt_of_quarter_tail {p : ℝ[X]} {r t : ℝ}
       |p.leadingCoeff| * r ^ p.natDegree) :
     |p.eval t - p.leadingCoeff * t ^ p.natDegree| <
       |p.leadingCoeff * t ^ p.natDegree| := by
-  have hnonneg := coefficientMagnitudeBound_nonneg p.eraseLead hr.le
-  have hsmall : coefficientMagnitudeBound p.eraseLead r <
-      |p.leadingCoeff| * r ^ p.natDegree := by linarith
-  have hratio : 0 < (|t| / r) ^ p.natDegree := pow_pos (div_pos (hr.trans_le ht) hr) _
   have hbound := coefficientMagnitudeBound_le_mul_div_pow
     (p.eraseLead_natDegree_le.trans (Nat.sub_le _ _)) hr ht
-  have hstrict := mul_lt_mul_of_pos_right hsmall hratio
-  have he : |p.leadingCoeff| * r ^ p.natDegree * (|t| / r) ^ p.natDegree =
-      |p.leadingCoeff| * |t| ^ p.natDegree := by
-    rw [div_pow]
-    field_simp
-  rw [he] at hstrict
-  have hval := norm_eval_le_coefficientMagnitudeBound p.eraseLead
-    (r := |t|) (z := t) (by rw [Real.norm_eq_abs])
-  have hpoly : p.eval t - p.leadingCoeff * t ^ p.natDegree = p.eraseLead.eval t := by
-    have heval := congrArg (eval t) p.eraseLead_add_C_mul_X_pow
-    simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X] at heval
-    linarith
-  rw [hpoly, abs_mul, abs_pow]
-  exact (show |p.eraseLead.eval t| ≤ _ by simpa only [Real.norm_eq_abs] using hval).trans_lt
-    (hbound.trans_lt hstrict)
+  have hstrict := mul_lt_mul_of_pos_right
+    (show coefficientMagnitudeBound p.eraseLead r < |p.leadingCoeff| * r ^ p.natDegree by
+      linarith [coefficientMagnitudeBound_nonneg p.eraseLead hr.le])
+    (pow_pos (div_pos (hr.trans_le ht) hr) p.natDegree)
+  rw [mul_assoc, ← mul_pow, mul_div_cancel₀ _ hr.ne'] at hstrict
+  have heval := congrArg (eval t) p.eraseLead_add_C_mul_X_pow
+  simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X] at heval
+  rw [abs_mul, abs_pow, sub_eq_of_eq_add heval.symm]
+  simpa only [Real.norm_eq_abs] using
+    (norm_eval_le_coefficientMagnitudeBound p.eraseLead (r := |t|) (z := t)
+      (by rw [Real.norm_eq_abs])).trans_lt (hbound.trans_lt hstrict)
 
 /-- Under the quarter-tail test, a real polynomial has the sign of its leading
 monomial everywhere on both closed outer rays. -/

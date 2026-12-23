@@ -340,28 +340,14 @@ theorem a395454Entry_recurrence {n k : ℕ} (hn : 2 ≤ n) (hk1 : 1 ≤ k) :
       ((n - 1 + k : ℕ) : ℤ) * a395454Entry (n - 1) k
         + ((n : ℤ) - (k : ℤ)) * a395454Entry (n - 1) (k - 1)
         + 2 * ((n - 1 : ℕ) : ℤ) * a395454Entry (n - 2) (k - 1) := by
-  have hpoly := congrArg (fun p => p.coeff k) (a395454Row_recurrence hn)
-  rw [coeff_add, coeff_add, add_mul, coeff_add,
-    coeff_C_mul, mul_assoc, coeff_C_mul,
-    coeff_eulerian_deriv, mul_assoc, coeff_C_mul] at hpoly
-  have hX1 : (X * a395454Row (n - 1)).coeff k = (a395454Row (n - 1)).coeff (k - 1) := by
-    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by lia⟩
-    simp
-  have hX2 : (X * a395454Row (n - 2)).coeff k = (a395454Row (n - 2)).coeff (k - 1) := by
-    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by lia⟩
-    simp
-  rw [hX1, hX2, ite_eq_left hk1] at hpoly
-  simp only [a395454Row, coeff_rowPolynomial] at hpoly
-  change a395454Entry n k = _ at hpoly
-  rw [hpoly]
-  have hc1 : ((n - 1 + k : ℕ) : ℤ) = ((n - 1 : ℕ) : ℤ) + (k : ℤ) := by push_cast; ring
-  have hc2 : ((n - 1 : ℕ) : ℤ) - ((k - 1 : ℕ) : ℤ) = (n : ℤ) - (k : ℤ) := by lia
-  change _ = _
-  unfold a395454Entry
-  rw [hc1]
-  linarith [show ((n - 1 : ℕ) : ℤ) * triangle (-1) (n - 1) (k - 1) -
-      ((k - 1 : ℕ) : ℤ) * triangle (-1) (n - 1) (k - 1) =
-      ((n : ℤ) - (k : ℤ)) * triangle (-1) (n - 1) (k - 1) by rw [← sub_mul, hc2]]
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by lia⟩
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+  have hpoly := congrArg (fun p => p.coeff (j + 1)) (a395454Row_recurrence hn)
+  simp only [add_mul, coeff_add, mul_assoc, coeff_C_mul, coeff_X_mul, coeff_eulerian_deriv,
+    a395454Row, coeff_rowPolynomial, le_add_iff_nonneg_left, zero_le, ↓reduceIte] at hpoly
+  simp only [a395454Entry, Nat.add_sub_cancel, show m + 2 - 1 = m + 1 by lia] at hpoly ⊢
+  push_cast at hpoly ⊢
+  linarith
 
 lemma a395454Entry_zero_zero : a395454Entry 0 0 = 1 := by
   simp [a395454Entry, triangle]

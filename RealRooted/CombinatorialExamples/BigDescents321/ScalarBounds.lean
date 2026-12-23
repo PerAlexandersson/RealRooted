@@ -128,6 +128,7 @@ theorem abs_eN_lt {s : ℕ} (hs : 23 ≤ s) : |eN (2 * s + 25)| < 1 / 1024 := by
   have hq := kernelCoord_zero_closed s
   have hq0 := kernelCoord_zero_pos s
   set q := kernelCoord (s + 13 : ℕ) 0 with hq_def
+  have hs0 : (0 : ℚ) ≤ s := s.cast_nonneg
   have heps : eN (2 * s + 25) = 4 / 3 * q / psiW (2 * s + 23) / alphaN (2 * s + 25) := by
     simp only [eN, epsN, show ¬ ((2 * s + 25) % 2 = 0) by lia, ↓reduceIte,
       show 2 * s + 25 + 1 = 0 + 2 * (s + 13) by ring, show 2 * s + 25 - 2 = 2 * s + 23 by lia]
@@ -136,65 +137,48 @@ theorem abs_eN_lt {s : ℕ} (hs : 23 ≤ s) : |eN (2 * s + 25)| < 1 / 1024 := by
     rw [show 2 * s + 23 = 2 * (s + 11) + 1 by ring]; exact four_le_abs_psiW _
   have hα : 0 < alphaN (2 * s + 25) := by
     rw [alphaN]; push_cast
-    have : (0 : ℚ) ≤ s := s.cast_nonneg
     apply div_pos <;> nlinarith
   -- `1/α_n ≤ n²`
   have hαinv : 1 / alphaN (2 * s + 25) ≤ (2 * (s : ℚ) + 25) ^ 2 := by
-    have : (0 : ℚ) ≤ s := s.cast_nonneg
     rw [alphaN, one_div_div, div_le_iff₀ (by push_cast; linarith)]
     push_cast
     nlinarith
-  -- `q n² ≤ 50 b / 4^(s+13)`
   set a : ℚ := ((Nat.fib (2 * s + 18) : ℕ) : ℚ) with ha_def
   set b : ℚ := ((Nat.fib (2 * s + 19) : ℕ) : ℚ) with hb_def
   have hab : a ≤ b := by rw [ha_def, hb_def]; exact_mod_cast Nat.fib_mono (by lia)
   have ha0 : 0 ≤ a := Nat.cast_nonneg _
   have hb13 : b ≤ (13 / 8) ^ (2 * s + 18) := fib_le_pow (2 * s + 18)
-  have hs0 : (0 : ℚ) ≤ s := s.cast_nonneg
   have hpoly : ((120 * (s : ℚ) ^ 3 + 2484 * s ^ 2 + 15234 * s + 21123) +
       (240 * (s : ℚ) ^ 3 + 5832 * s ^ 2 + 48612 * s + 140094)) * (2 * (s : ℚ) + 25) ^ 2 ≤
       50 * ((2 * s + 19) * (2 * s + 21) * (2 * s + 23) * (2 * s + 25) * (2 * s + 27)) := by
     nlinarith [pow_nonneg hs0 3, pow_nonneg hs0 4, pow_nonneg hs0 5, sq_nonneg (s : ℚ)]
   have hqn : q * (2 * (s : ℚ) + 25) ^ 2 ≤ 50 * b / 4 ^ (s + 13) := by
     rw [hq, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
-    have hD : (0 : ℚ) < (2 * s + 19) * (2 * s + 21) * (2 * s + 23) * (2 * s + 25) * (2 * s + 27) :=
-      by positivity
-    have h4 : (0 : ℚ) < 4 ^ (s + 13) := by positivity
     have hPa : (0 : ℚ) ≤ 120 * (s : ℚ) ^ 3 + 2484 * s ^ 2 + 15234 * s + 21123 := by positivity
     have step : (a * (120 * (s : ℚ) ^ 3 + 2484 * s ^ 2 + 15234 * s + 21123) +
         b * (240 * (s : ℚ) ^ 3 + 5832 * s ^ 2 + 48612 * s + 140094)) * (2 * (s : ℚ) + 25) ^ 2 ≤
         b * (50 * ((2 * s + 19) * (2 * s + 21) * (2 * s + 23) * (2 * s + 25) * (2 * s + 27))) := by
-      have hb0 : 0 ≤ b := le_trans ha0 hab
-      nlinarith [mul_le_mul_of_nonneg_right hab hPa, mul_le_mul_of_nonneg_left hpoly hb0,
-        sq_nonneg (2 * (s : ℚ) + 25)]
-    nlinarith
-  -- `50 b / 4^(s+13) ≤ 50 (169/256)^(s+9) / 256`
-  have hgeo : b / 4 ^ (s + 13) ≤ (169 / 256) ^ (s + 9) / 256 := by
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    have e1 : ((13 : ℚ) / 8) ^ (2 * s + 18) = (169 / 64) ^ (s + 9) := by
-      rw [show 2 * s + 18 = 2 * (s + 9) by ring, pow_mul]; norm_num
-    have e2 : (4 : ℚ) ^ (s + 13) = 4 ^ (s + 9) * 256 := by
-      rw [show s + 13 = (s + 9) + 4 by ring, pow_add]; norm_num
-    have e3 : ((169 : ℚ) / 256) ^ (s + 9) * 4 ^ (s + 9) = (169 / 64) ^ (s + 9) := by
-      rw [← mul_pow]; norm_num
-    rw [e2]
-    nlinarith [e1, e3, hb13]
-  have hsmall : ((169 : ℚ) / 256) ^ (s + 9) ≤ (169 / 256) ^ 32 :=
-    pow_le_pow_of_le_one (by norm_num) (by norm_num) (by lia)
-  rw [heps, abs_div, abs_div, abs_mul, abs_of_pos hα, abs_of_pos hq0]
-  have hq3 : |(4 : ℚ) / 3| = 4 / 3 := abs_of_pos (by norm_num)
-  rw [hq3]
+      nlinarith [mul_le_mul_of_nonneg_right hab hPa,
+        mul_le_mul_of_nonneg_left hpoly (ha0.trans hab), sq_nonneg (2 * (s : ℚ) + 25)]
+    nlinarith [mul_le_mul_of_nonneg_right step (pow_pos (show (0 : ℚ) < 4 by norm_num) (s + 13)).le]
+  have hgeo : 50 * b / 4 ^ (s + 13) ≤ 50 * (169 / 256) ^ (s + 9) / 256 := by
+    calc 50 * b / 4 ^ (s + 13) ≤ 50 * (13 / 8) ^ (2 * s + 18) / 4 ^ (s + 13) := by gcongr
+      _ = 50 * (169 / 256) ^ (s + 9) / 256 := by
+        rw [show 2 * s + 18 = 2 * (s + 9) by ring, pow_mul,
+          show (13 / 8 : ℚ) ^ 2 = 169 / 256 * 4 by norm_num, mul_pow]
+        field_simp
+        ring
+  have hsmall : ((169 : ℚ) / 256) ^ (s + 9) ≤ 1 / 100 :=
+    (pow_le_pow_of_le_one (by norm_num) (by norm_num) (show 32 ≤ s + 9 by lia)).trans (by norm_num)
+  rw [heps, abs_div, abs_div, abs_mul, abs_of_pos hα, abs_of_pos hq0,
+    abs_of_pos (show (0 : ℚ) < 4 / 3 by norm_num)]
   calc 4 / 3 * q / |psiW (2 * s + 23)| / alphaN (2 * s + 25)
-      ≤ 4 / 3 * q / 4 / alphaN (2 * s + 25) := by
-        gcongr
+      ≤ 4 / 3 * q / 4 / alphaN (2 * s + 25) := by gcongr
     _ = q / 3 * (1 / alphaN (2 * s + 25)) := by ring
     _ ≤ q / 3 * (2 * (s : ℚ) + 25) ^ 2 := by gcongr
     _ = q * (2 * (s : ℚ) + 25) ^ 2 / 3 := by ring
     _ ≤ 50 * b / 4 ^ (s + 13) / 3 := by gcongr
-    _ = 50 / 3 * (b / 4 ^ (s + 13)) := by ring
-    _ ≤ 50 / 3 * ((169 / 256) ^ (s + 9) / 256) := by gcongr
-    _ ≤ 50 / 3 * ((169 / 256) ^ 32 / 256) := by gcongr
-    _ < 1 / 1024 := by norm_num
+    _ < 1 / 1024 := by linarith
 
 /-! ### The induction -/
 

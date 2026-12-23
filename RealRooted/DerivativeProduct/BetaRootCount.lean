@@ -188,30 +188,23 @@ theorem abs_rootCDF_betaProductList_sub_le {β : ℝ} (hβ : 0 < β) (hβ1 : β 
     (hNpos : 0 < N) (hD : ∀ f ∈ fs, f.natDegree ≤ D) (t : ℝ) :
     |(((betaProductList β fs).roots.filter (· ≤ t)).card : ℝ) / N -
       (((betaProductList β hs).roots.filter (· ≤ t)).card : ℝ) / N| ≤ (D : ℝ) / N := by
-  have hcount : |(((betaProductList β fs).roots.filter (t < ·)).card : ℝ) -
-      ((betaProductList β hs).roots.filter (t < ·)).card| ≤ D := by
-    exact_mod_cast abs_rootCountAbove_betaProductList_sub_le hβ hβ1 hf hh hdeg hD t
   have hcard {ps : List ℝ[X]}
       (hp : ∀ p ∈ ps, IsRealRootedIn (Icc (-1 : ℝ) 0) p)
       (hpd : (ps.map natDegree).sum = N) :
       (((betaProductList β ps).roots.filter (· ≤ t)).card : ℝ) +
         ((betaProductList β ps).roots.filter (t < ·)).card = N := by
-    have he := congrArg Multiset.card
-      (Multiset.filter_add_not (fun r : ℝ => r ≤ t) (betaProductList β ps).roots)
-    have hd := natDegree_betaProductList hβ (fun p hmem => (hp p hmem).ne_zero)
-    have hs := (isRealRootedIn_betaProductList hβ hp).splits.natDegree_eq_card_roots
-    simp only [Multiset.card_add, not_le] at he
-    exact_mod_cast (show ((betaProductList β ps).roots.filter (· ≤ t)).card +
-      ((betaProductList β ps).roots.filter (t < ·)).card = N by lia)
+    rw [← hpd, ← natDegree_betaProductList hβ (fun p hmem => (hp p hmem).ne_zero),
+      (isRealRootedIn_betaProductList hβ hp).splits.natDegree_eq_card_roots,
+      Multiset.card_eq_countP_add_countP (· ≤ t) (betaProductList β ps).roots]
+    simp only [not_le, Multiset.countP_eq_card_filter, Nat.cast_add]
+  have hcount := abs_le.mp (show |(((betaProductList β fs).roots.filter (t < ·)).card : ℝ) -
+      ((betaProductList β hs).roots.filter (t < ·)).card| ≤ D by
+    exact_mod_cast abs_rootCountAbove_betaProductList_sub_le hβ hβ1 hf hh hdeg hD t)
   have hfcard := hcard (fun f hmem => (hf f hmem).1) hN
   have hhcard := hcard (fun h hmem => (hh h hmem).1) (hdeg ▸ hN)
-  have heq : (((betaProductList β fs).roots.filter (· ≤ t)).card : ℝ) -
-      ((betaProductList β hs).roots.filter (· ≤ t)).card =
-        -((((betaProductList β fs).roots.filter (t < ·)).card : ℝ) -
-          ((betaProductList β hs).roots.filter (t < ·)).card) := by linarith
   have hNr : (0 : ℝ) < N := by exact_mod_cast hNpos
-  rw [← sub_div, heq, abs_div, abs_neg, abs_of_pos hNr]
-  exact (div_le_div_iff_of_pos_right hNr).mpr hcount
+  rw [← sub_div, abs_div, abs_of_pos hNr]
+  exact div_le_div_of_nonneg_right (abs_le.mpr ⟨by linarith, by linarith⟩) hNr.le
 
 /-- The roots of a diamond product of powers of a linear factor split at any threshold. -/
 private theorem card_roots_filter_add {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}

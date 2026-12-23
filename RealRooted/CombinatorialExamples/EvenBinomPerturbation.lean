@@ -56,33 +56,11 @@ theorem abs_eval_neg_le_binomial_bound {h : ℝ[X]} {d : ℕ} {M t : ℝ}
     (hdegree : h.natDegree ≤ d) (ht : 0 ≤ t)
     (hcoeff : ∀ k ≤ d, |h.coeff k| ≤ M * d.choose k) :
     |h.eval (-t)| ≤ M * (1 + t) ^ d := by
-  have heval :
-      h.eval (-t) = ∑ k ∈ Finset.range (d + 1), h.coeff k * (-t) ^ k := by
-    rw [Polynomial.eval_eq_sum_range' (p := h) (n := d + 1) (by lia)]
-  rw [heval]
-  calc
-    |∑ k ∈ Finset.range (d + 1), h.coeff k * (-t) ^ k| ≤
-        ∑ k ∈ Finset.range (d + 1), |h.coeff k * (-t) ^ k| :=
-      Finset.abs_sum_le_sum_abs _ _
-    _ = ∑ k ∈ Finset.range (d + 1), |h.coeff k| * t ^ k := by
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [abs_mul, abs_pow, abs_neg, abs_of_nonneg ht]
-    _ ≤ ∑ k ∈ Finset.range (d + 1), (M * d.choose k) * t ^ k := by
-      apply Finset.sum_le_sum
-      intro k hk
-      exact mul_le_mul_of_nonneg_right
-        (hcoeff k (by simpa using Finset.mem_range.mp hk)) (pow_nonneg ht k)
-    _ = ∑ k ∈ Finset.range (d + 1), M * ((d.choose k : ℝ) * t ^ k) := by
-      apply Finset.sum_congr rfl
-      intro k _
-      ring
-    _ = M * ∑ k ∈ Finset.range (d + 1), (d.choose k : ℝ) * t ^ k := by
-      rw [Finset.mul_sum]
-    _ = M * (1 + t) ^ d := by
-      congr 1
-      simpa [Polynomial.eval_eq_sum_range, Polynomial.coeff_one_add_X_pow] using
-        (show ((1 + X : ℝ[X]) ^ d).eval t = (1 + t) ^ d by simp)
+  rw [Polynomial.eval_eq_sum_range' (n := d + 1) (by lia), add_comm 1 t, add_pow, Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k hk => ?_)
+  rw [abs_mul, abs_pow, abs_neg, abs_of_nonneg ht, one_pow, mul_one, mul_comm (t ^ k), ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (hcoeff k (by simpa using Finset.mem_range.mp hk))
+    (pow_nonneg ht k)
 
 /-- At the standard trigonometric grid, a strict binomially bounded perturbation keeps
 the alternating signs of the scaled even-binomial polynomial. -/

@@ -147,31 +147,14 @@ theorem abs_source_sub_endpoint_lt_of_self_test {β e ε : ℝ} (hβ : 0 < β)
     |r - g.eval e + (ε * g.derivative.eval e) / (2 * g.natDegree)| <
       |ε * g.derivative.eval e| / (2 * g.natDegree) *
         Real.sqrt (1 + 2 * g.natDegree / β) := by
-  let d : ℝ := g.natDegree
-  let h := ε * g.derivative.eval e
-  have hd : 0 < d := by
-    change 0 < (g.natDegree : ℝ)
-    exact_mod_cast Nat.pos_of_ne_zero hg
-  have h2d : 0 < 2 * d := by positivity
-  have hrad : 0 ≤ 1 + 2 * d / β := by positivity
+  have hd : (0 : ℝ) < g.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hg
   have hbound := endpoint_bound_of_betaProduct_self_test hβ he hg ht hder
-  change 2 * d * (g.eval e - r) ^ 2 < 2 * h * (g.eval e - r) + h ^ 2 / β at hbound
-  have hscaled : (2 * d * (r - g.eval e) + h) ^ 2 < h ^ 2 * (1 + 2 * d / β) := by
-    have hmul := mul_lt_mul_of_pos_left hbound h2d
-    simp only [div_eq_mul_inv] at hmul ⊢
-    nlinarith only [hmul]
-  have hsqrt : |2 * d * (r - g.eval e) + h| < |h| * Real.sqrt (1 + 2 * d / β) := by
-    apply (sq_lt_sq₀ (abs_nonneg _) (mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _))).mp
-    rwa [sq_abs, mul_pow, sq_abs, Real.sq_sqrt hrad]
-  have hidentity : |r - g.eval e + h / (2 * d)| =
-      |2 * d * (r - g.eval e) + h| / (2 * d) := by
-    calc
-      _ = |(2 * d * (r - g.eval e) + h) / (2 * d)| := by
-        congr 1
-        field_simp
-      _ = _ := by rw [abs_div, abs_of_pos h2d]
-  change |r - g.eval e + h / (2 * d)| < |h| / (2 * d) * Real.sqrt (1 + 2 * d / β)
-  rw [hidentity, div_mul_eq_mul_div]
-  exact div_lt_div_of_pos_right hsqrt h2d
+  rw [← mul_lt_mul_iff_of_pos_right hβ, add_mul, div_mul_cancel₀ _ hβ.ne'] at hbound
+  refine abs_lt_of_sq_lt_sq ?_ (by positivity)
+  rw [mul_pow, div_pow, sq_abs, Real.sq_sqrt (by positivity)]
+  generalize ε * g.derivative.eval e = h at *
+  generalize (g.natDegree : ℝ) = d at *
+  field_simp
+  nlinarith [mul_lt_mul_of_pos_left hbound hd]
 
 end RealRooted

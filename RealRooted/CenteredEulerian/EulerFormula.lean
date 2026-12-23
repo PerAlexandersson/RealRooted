@@ -267,30 +267,24 @@ lemma Ssum_le_of_three_le {s : ℕ} (hs : 3 ≤ s) : Ssum s ≤ 29 / 540 := by
 
 lemma abs_Tsum_sub_le {s : ℕ} (hs : 2 ≤ s) :
     |Tsum s - Tsum (s + 2)| ≤ Ssum s - Ssum (s + 2) := by
-  have h1 := summable_tSeq hs
-  have h2 := summable_tSeq (s := s + 2) (by lia)
   have h3 := summable_sSeq hs
   have h4 := summable_sSeq (s := s + 2) (by lia)
-  rw [Tsum, Tsum, Ssum, Ssum, ← h1.tsum_sub h2, ← h3.tsum_sub h4]
+  rw [Tsum, Tsum, Ssum, Ssum, ← (summable_tSeq hs).tsum_sub (summable_tSeq (s := s + 2) (by lia)),
+    ← h3.tsum_sub h4]
   have hterm : ∀ t, |tSeq s t - tSeq (s + 2) t| = sSeq s t - sSeq (s + 2) t := by
     intro t
-    have e1 : tSeq (s + 2) t = tSeq s t * (1 / (2 * (t : ℝ) + 3)) ^ 2 := by
-      rw [tSeq, tSeq, pow_add]
-      congr 1
-      rw [div_pow, div_pow, ← pow_mul, show (t + 1) * 2 = 2 * (t + 1) by ring, pow_mul]
-      norm_num
-    have e2 : sSeq (s + 2) t = sSeq s t * (1 / (2 * (t : ℝ) + 3)) ^ 2 := by rw [sSeq, sSeq, pow_add]
-    rw [e1, e2, show tSeq s t - tSeq s t * (1 / (2 * (t : ℝ) + 3)) ^ 2 =
-      tSeq s t * (1 - (1 / (2 * (t : ℝ) + 3)) ^ 2) by ring, abs_mul, abs_tSeq]
-    have : (1 / (2 * (t : ℝ) + 3)) ^ 2 ≤ 1 := by
-      apply pow_le_one₀ (by positivity)
-      rw [div_le_one (by positivity)]; linarith [(Nat.cast_nonneg t : (0 : ℝ) ≤ t)]
-    rw [abs_of_nonneg (by linarith)]
-    ring
-  have := norm_tsum_le_tsum_norm (f := fun t => tSeq s t - tSeq (s + 2) t) (by
-    simp only [Real.norm_eq_abs, hterm]; exact h3.sub h4)
-  simp only [Real.norm_eq_abs, hterm] at this
-  exact this
+    have h2 : tSeq 2 t = sSeq 2 t := by
+      rw [← abs_tSeq, abs_of_nonneg]
+      rw [tSeq]
+      positivity
+    have hq : sSeq 2 t ≤ 1 := pow_le_one₀ (by positivity)
+      (div_le_one_of_le₀ (by linarith [(Nat.cast_nonneg t : (0 : ℝ) ≤ t)]) (by positivity))
+    rw [show tSeq (s + 2) t = tSeq s t * tSeq 2 t by simp only [tSeq, pow_add],
+      show sSeq (s + 2) t = sSeq s t * sSeq 2 t by simp only [sSeq, pow_add], h2,
+      ← mul_one_sub, ← mul_one_sub, abs_mul, abs_tSeq, abs_of_nonneg (sub_nonneg.2 hq)]
+  simpa only [Real.norm_eq_abs, hterm] using norm_tsum_le_tsum_norm
+    (f := fun t => tSeq s t - tSeq (s + 2) t)
+    (by simpa only [Real.norm_eq_abs, hterm] using h3.sub h4)
 
 /-! ### The exact formula -/
 
@@ -396,30 +390,24 @@ lemma eulerRatio_one : eulerRatio 1 = 3 := by
 /-- The key estimate (B.4): `|b_k - a| ≤ a S_{k+1}` for `k ≥ 2`. -/
 theorem abs_eulerRatio_sub_le {k : ℕ} (hk : 2 ≤ k) :
     |eulerRatio k - aConst| ≤ aConst * Ssum (k + 1) := by
-  have hpi := Real.pi_pos
-  have hT1 := one_add_Tsum_pos (s := k + 1) (by lia)
+  have hpi := Real.pi_ne_zero
+  have ha : 0 < aConst := div_pos (pow_pos Real.pi_pos 2) four_pos
   have hT3 := one_add_Tsum_pos (s := k + 3) (by lia)
-  have hb : eulerRatio k = aConst * ((1 + Tsum (k + 1)) / (1 + Tsum (k + 3))) := by
-    rw [eulerRatio, eulerCoeff_formula (by lia), eulerCoeff_formula (by lia), aConst]
-    rw [show k + 2 + 1 = (k + 1) + 2 by ring, show k + 1 + 2 = k + 3 by ring]
+  have hb : eulerRatio k - aConst =
+      aConst * ((Tsum (k + 1) - Tsum (k + 3)) / (1 + Tsum (k + 3))) := by
+    have := one_add_Tsum_pos (s := k + 1) (by lia)
+    rw [eulerRatio, eulerCoeff_formula (by lia), eulerCoeff_formula (by lia), aConst,
+      show k + 2 + 1 = k + 3 by ring]
     simp only [div_pow]
     field_simp
     ring
-  have ha : 0 < aConst := by rw [aConst]; positivity
-  rw [hb, show aConst * ((1 + Tsum (k + 1)) / (1 + Tsum (k + 3))) - aConst =
-    aConst * ((Tsum (k + 1) - Tsum (k + 3)) / (1 + Tsum (k + 3))) by field_simp; ring]
-  rw [abs_mul, abs_of_pos ha, abs_div, abs_of_pos hT3]
-  apply mul_le_mul_of_nonneg_left _ ha.le
-  have hd := abs_Tsum_sub_le (s := k + 1) (by lia)
-  rw [show k + 1 + 2 = k + 3 by ring] at hd
-  have h3 := abs_Tsum_le (s := k + 3) (by lia)
-  have hS1 := Ssum_le_of_three_le (s := k + 1) (by lia)
-  have hS3 := Ssum_nonneg (k + 3)
-  have hlow : 1 - Ssum (k + 3) ≤ 1 + Tsum (k + 3) := by have := neg_abs_le (Tsum (k + 3)); linarith
-  rw [div_le_iff₀ hT3]
-  have e1 := mul_le_mul_of_nonneg_left hlow (Ssum_nonneg (k + 1))
-  have e2 : Ssum (k + 1) * Ssum (k + 3) ≤ Ssum (k + 3) :=
-    mul_le_of_le_one_left hS3 (by linarith)
-  nlinarith
+  have hd : |Tsum (k + 1) - Tsum (k + 3)| ≤ Ssum (k + 1) - Ssum (k + 3) :=
+    abs_Tsum_sub_le (by lia)
+  rw [hb, abs_mul, abs_of_pos ha, abs_div, abs_of_pos hT3]
+  refine mul_le_mul_of_nonneg_left ((div_le_iff₀ hT3).2 ?_) ha.le
+  nlinarith [mul_nonneg (Ssum_nonneg (k + 1)) (show 0 ≤ Tsum (k + 3) + Ssum (k + 3) by
+      linarith [neg_abs_le (Tsum (k + 3)), abs_Tsum_le (s := k + 3) (by lia)]),
+    mul_nonneg (Ssum_nonneg (k + 3)) (show 0 ≤ 1 - Ssum (k + 1) by
+      linarith [Ssum_le_of_three_le (s := k + 1) (by lia)])]
 
 end RealRooted.CenteredEulerian
