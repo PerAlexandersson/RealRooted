@@ -59,32 +59,25 @@ private theorem windingNumber_eq_zero_of_far {γ : ℝ → ℂ} {a b R : ℝ} {P
     (hderiv_int : IntervalIntegrable (fun t ↦ deriv γ t) volume a b)
     (hR : ∀ t ∈ uIcc a b, ‖γ t‖ ≤ R) (hw : R + (∫ t in Ι a b, ‖deriv γ t‖) / (2 * Real.pi) < ‖w‖) :
     windingNumber γ a b w = 0 := by
-  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
-  have hD_nonneg : 0 ≤ ∫ t in Ι a b, ‖deriv γ t‖ := integral_nonneg fun _ => norm_nonneg _
-  have hwR : R < ‖w‖ :=
-    lt_of_le_of_lt (le_add_of_nonneg_right (div_nonneg hD_nonneg h2pi_pos.le)) hw
-  have hpos : 0 < ‖w‖ - R := by linarith
+  have h2pi : (0 : ℝ) < 2 * Real.pi := by positivity
+  have hD : 0 ≤ ∫ t in Ι a b, ‖deriv γ t‖ := integral_nonneg fun _ => norm_nonneg _
+  have hwR : R < ‖w‖ := by linarith [div_nonneg hD h2pi.le]
   have h_off : ∀ t ∈ uIcc a b, γ t ≠ w := fun t ht heq => by
-    have h := hR t ht; rw [heq] at h; linarith
-  obtain ⟨n, hn⟩ := exists_int_windingNumber_of_closed hclosed hP hγ_cont hγ_diff h_off
-    (intervalIntegrable_inv_sub_mul_deriv hγ_cont h_off hderiv_int)
-  have h_norm_wind : ‖windingNumber γ a b w‖
-      ≤ (2 * Real.pi)⁻¹ * ((∫ t in Ι a b, ‖deriv γ t‖) / (‖w‖ - R)) := by
-    rw [windingNumber_eq_integral_of_avoidance hγ_cont h_off
-        (intervalIntegrable_inv_sub_mul_deriv hγ_cont h_off hderiv_int),
-      norm_mul, norm_inv_two_pi_I]
-    exact mul_le_mul_of_nonneg_left
-      (norm_integral_inv_sub_mul_le hderiv_int (fun t ht ↦ hR t (uIoc_subset_uIcc ht)) hwR)
-      (by positivity)
-  have h_lt_one : (2 * Real.pi)⁻¹ * ((∫ t in Ι a b, ‖deriv γ t‖) / (‖w‖ - R)) < 1 := by
-    have key : (∫ t in Ι a b, ‖deriv γ t‖) / (2 * Real.pi) < ‖w‖ - R := by
-      rw [lt_sub_iff_add_lt]; linarith
-    rw [inv_mul_eq_div, div_div, div_lt_one (mul_pos hpos h2pi_pos)]
-    exact (div_lt_iff₀ h2pi_pos).mp key
-  have h_abs : |(n : ℝ)| < 1 := by
-    have h := lt_of_le_of_lt h_norm_wind h_lt_one
-    rwa [hn, Complex.norm_intCast] at h
-  rw [hn, show n = 0 from Int.abs_lt_one_iff.mp (by exact_mod_cast h_abs), Int.cast_zero]
+    have h := hR t ht
+    rw [heq] at h
+    linarith
+  have hI := intervalIntegrable_inv_sub_mul_deriv hγ_cont h_off hderiv_int
+  obtain ⟨n, hn⟩ := exists_int_windingNumber_of_closed hclosed hP hγ_cont hγ_diff h_off hI
+  have h_lt : ‖windingNumber γ a b w‖ < 1 := by
+    rw [windingNumber_eq_integral_of_avoidance hγ_cont h_off hI, norm_mul, norm_inv_two_pi_I]
+    calc _ ≤ (2 * Real.pi)⁻¹ * ((∫ t in Ι a b, ‖deriv γ t‖) / (‖w‖ - R)) :=
+          mul_le_mul_of_nonneg_left (norm_integral_inv_sub_mul_le hderiv_int
+            (fun t ht ↦ hR t (uIoc_subset_uIcc ht)) hwR) (by positivity)
+      _ < 1 := by
+          rw [inv_mul_eq_div, div_div, div_lt_one (mul_pos (by linarith) h2pi)]
+          exact (div_lt_iff₀ h2pi).mp (by linarith)
+  rw [hn, Complex.norm_intCast] at h_lt
+  rw [hn, show n = 0 from Int.abs_lt_one_iff.mp (by exact_mod_cast h_lt), Int.cast_zero]
 
 /-- **The winding number is eventually zero far from a bounded closed curve.** For a closed curve
 `γ` (`γ a = γ b`) continuous on `Set.uIcc a b`, differentiable off a countable set `P`, with

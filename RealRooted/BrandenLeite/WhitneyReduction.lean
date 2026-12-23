@@ -26,30 +26,18 @@ theorem whitneyClearFirstAux_apply_of_le {N : ℕ}
       whitneyClearFirstAux A t i j = A i j := by
   intro t ht
   induction t with
-  | zero =>
-      intro i j hi
-      rfl
+  | zero => exact fun i j _ => rfl
   | succ t ih =>
-      intro i j hi
-      have htN : t < N := by lia
-      let s : Fin N := ⟨N - (t + 1), by lia⟩
-      let B := whitneyClearFirstAux A t
-      rw [whitneyClearFirstAux, dite_eq_left htN]
-      by_cases hzero : B s.succ 0 = 0
-      · rw [ite_eq_left hzero]
-        exact ih htN.le i j (by lia)
-      · rw [ite_eq_right hzero]
-        have his : i ≠ s.succ := by
-          intro his
-          have hval : i.val = N - t := by
-            rw [his]
-            simp [s]
-            lia
-          lia
-        have his' : i ≠ (⟨N - (t + 1), by lia⟩ : Fin N).succ := by simpa only [s] using his
-        simp only [whitneyEliminateFirst, whitneyEliminateAt,
-          Matrix.updateRow_apply, his', ite_false]
-        exact ih htN.le i j (by lia)
+    intro i j hi
+    have htN : t < N := by lia
+    rw [whitneyClearFirstAux, dite_eq_left htN]
+    split
+    · exact ih htN.le i j (by lia)
+    · have his : i ≠ (⟨N - (t + 1), by lia⟩ : Fin N).succ := by
+        simp [Fin.ext_iff]
+        lia
+      simp only [whitneyEliminateFirst, whitneyEliminateAt, Matrix.updateRow_ne his]
+      exact ih htN.le i j (by lia)
 
 theorem whitneyClearFirstAux_succ_apply_of_ne {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)

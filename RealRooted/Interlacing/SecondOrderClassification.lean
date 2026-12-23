@@ -459,30 +459,17 @@ private theorem weighted_rootDeletionSum_strictInterl {g : ℝ[X]}
     StrictInterl
       (weightedSum (g.roots.toFinset.toList.map
         (fun r ↦ (weight r, g /ₘ (X - C r))))) g := by
-  apply StrictInterl.weightedSum_right_of_nonneg _ g
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
-    exact hweight r (Finset.mem_toList.mp hr)
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
-    have hrroot : g.IsRoot r := isRoot_of_mem_roots
-      (Multiset.mem_toFinset.mp (Finset.mem_toList.mp hr))
-    have hfactor := mul_divByMonic_eq_iff_isRoot.mpr hrroot
-    have hq0 : g /ₘ (X - C r) ≠ 0 := by
-      intro hq0
-      rw [hq0, mul_zero] at hfactor
-      exact hg0 hfactor.symm
-    have hqs : (g /ₘ (X - C r)).Splits :=
-      (IsKreinSummand.ne_zero_and_splits
-        (Or.inr ⟨r, hfactor.symm⟩) hg0 hgs).2
-    have hs := strictInterl_self_X_sub_C_mul hq0 hqs r
-    rwa [hfactor] at hs
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
-    exact hg_pos.divByMonic_X_sub_C
-      (isRoot_of_mem_roots
-        (Multiset.mem_toFinset.mp (Finset.mem_toList.mp hr)))
-  · exact hex
+  have hroot : ∀ r ∈ g.roots.toFinset.toList, g.IsRoot r := fun r hr =>
+    isRoot_of_mem_roots (Multiset.mem_toFinset.mp (Finset.mem_toList.mp hr))
+  refine StrictInterl.weightedSum_right_of_nonneg _ g
+    (List.forall_mem_map.2 fun r hr => hweight r (Finset.mem_toList.mp hr))
+    (List.forall_mem_map.2 fun r hr => ?_)
+    (List.forall_mem_map.2 fun r hr => hg_pos.divByMonic_X_sub_C (hroot r hr)) hex
+  have hfactor := mul_divByMonic_eq_iff_isRoot.mpr (hroot r hr)
+  have hq0 : g /ₘ (X - C r) ≠ 0 := fun hq0 => hg0 (by rwa [hq0, mul_zero, eq_comm] at hfactor)
+  have hs := strictInterl_self_X_sub_C_mul hq0
+    (IsKreinSummand.ne_zero_and_splits (Or.inr ⟨r, hfactor.symm⟩) hg0 hgs).2 r
+  rwa [hfactor] at hs
 
 /-- The derivative-minus-interlacer lemma when the right polynomial has
 simple roots. -/

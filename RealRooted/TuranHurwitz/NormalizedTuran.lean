@@ -32,6 +32,9 @@ theorem weighted_polynomial_formalFlow_pair (d h : ℝ) {p : ℝ[X]} (hs : p.Spl
           (flowWeight d h u * Polynomial.aeval (formalFlow u) p) =
       PowerSeries.C ((Polynomial.aeval u p) ^ 2) *
         scalarDiskKernel d (fun j => pairedParameter u (indexedRoots p j)) p.natDegree (u ^ 2) := by
+  have hbin := binomial_subst_add (-d) (-(p.natDegree : ℝ))
+    (-PowerSeries.C (u ^ 2) * S ^ 2) (by simp)
+  rw [← neg_add] at hbin
   rw [map_mul]
   calc
     _ = (flowWeight d h u * PowerSeries.rescale (-1) (flowWeight d h u)) *
@@ -39,18 +42,9 @@ theorem weighted_polynomial_formalFlow_pair (d h : ℝ) {p : ℝ[X]} (hs : p.Spl
           PowerSeries.rescale (-1) (Polynomial.aeval (formalFlow u) p)) := by ring
     _ = _ := by
       rw [flowWeight_pair, polynomial_formalFlow_pair hs u hur]
-      have hbin := binomial_subst_add (-d) (-(p.natDegree : ℝ))
-        (-PowerSeries.C (u ^ 2) * S ^ 2) (by simp)
-      rw [show -d + -(p.natDegree : ℝ) = -(d + p.natDegree) by ring] at hbin
-      calc
-        _ = PowerSeries.C ((Polynomial.aeval u p) ^ 2) *
-          ((PowerSeries.binomialSeries ℝ d).subst (-(S ^ 2)) *
-            ∏ j ∈ Finset.range p.natDegree,
-              (1 - PowerSeries.C (pairedParameter u (indexedRoots p j)) * S ^ 2)) *
-          ((PowerSeries.binomialSeries ℝ (-d)).subst (-PowerSeries.C (u ^ 2) * S ^ 2) *
-            (PowerSeries.binomialSeries ℝ (-(p.natDegree : ℝ))).subst
-              (-PowerSeries.C (u ^ 2) * S ^ 2)) := by ring
-        _ = _ := by rw [hbin]; simp only [scalarDiskKernel]; ring
+      simp only [scalarDiskKernel]
+      rw [← hbin]
+      ring
 
 /-- The indexed roots of a normalized row give disk parameters at every natural index. -/
 theorem normalized_pairedParameter_norm_le_one {d h : ℝ} (hd : 0 < d)
