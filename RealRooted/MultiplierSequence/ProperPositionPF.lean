@@ -96,30 +96,23 @@ theorem IsFinitePFMultiplierSequence.interl_diagonalOperator
     (hfdeg : f.natDegree ≤ N) (hgdeg : g.natDegree ≤ N) :
     Interl (diagonalOperator gamma f) (diagonalOperator gamma g) := by
   have hJ := isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence hgamma
-  by_cases hJ0 : jensenPolynomial N gamma = 0
-  · rw [diagonalOperator_eq_zero_of_jensenPolynomial_eq_zero hJ0 hfdeg,
-      diagonalOperator_eq_zero_of_jensenPolynomial_eq_zero hJ0 hgdeg]
-    exact interl_zero_left 0
-  by_cases hf0 : f = 0
-  · simp only [hf0, diagonalOperator_zero]
-    exact interl_zero_left _
-  by_cases hg0 : g = 0
-  · simp only [hg0, diagonalOperator_zero]
-    exact interl_zero_right _
+  by_cases hz : diagonalOperator gamma f = 0 ∨ diagonalOperator gamma g = 0
+  · exact hz.elim (fun h => h ▸ interl_zero_left _) fun h => h ▸ interl_zero_right _
+  obtain ⟨hF, hG⟩ := not_or.mp hz
+  have hf0 : f ≠ 0 := fun h => hF (by simp [h])
+  have hg0 : g ≠ 0 := fun h => hG (by simp [h])
+  have hJ0 : jensenPolynomial N gamma ≠ 0 := fun h =>
+    hF (diagonalOperator_eq_zero_of_jensenPolynomial_eq_zero h hfdeg)
   have hSymbol : MvUpperHalfPlaneStable
       (complexifyMv (BorceaBranden.finiteAlgebraicSymbol N (diagonalLinearMap gamma))) := by
     rw [finiteAlgebraicSymbol_diagonalLinearMap]
     exact BorceaBranden.homogenize_stable_of_splits_nonpos_of_natDegree_le
       (natDegree_jensenPolynomial_le N gamma) hJ0 hJ.splits hJ.roots_nonpos
-  apply BorceaBranden.linearMap_interl_of_finiteSymbol_stable
+  exact BorceaBranden.linearMap_interl_of_finiteSymbol_stable
     hSymbol hgdeg hfdeg (hfg.toStrictInterl_of_ne hf0 hg0)
     (hg.hasNonnegCoeffs.pos_leadingCoeff hg0) (hf.hasNonnegCoeffs.pos_leadingCoeff hf0)
-  · by_cases h : diagonalOperator gamma g = 0
-    · exact Or.inl h
-    · exact Or.inr ((hgamma hg hgdeg).hasNonnegCoeffs.pos_leadingCoeff h)
-  · by_cases h : diagonalOperator gamma f = 0
-    · exact Or.inl h
-    · exact Or.inr ((hgamma hf hfdeg).hasNonnegCoeffs.pos_leadingCoeff h)
+    (Or.inr ((hgamma hg hgdeg).hasNonnegCoeffs.pos_leadingCoeff hG))
+    (Or.inr ((hgamma hf hfdeg).hasNonnegCoeffs.pos_leadingCoeff hF))
 
 private theorem natDegree_diagonalOperator_eq
     {gamma : ℕ → ℝ} {p : ℝ[X]} (hp0 : p ≠ 0)

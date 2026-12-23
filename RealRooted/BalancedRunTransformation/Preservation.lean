@@ -327,33 +327,24 @@ theorem IsPFPolynomial.balancedRunTransform
     {n : ℕ} (hn : 2 ≤ n) {p : ℝ[X]} (hp : IsPFPolynomial p)
     (hdegree : p.natDegree ≤ (n + 1) / 2) :
     IsPFPolynomial (balancedRunTransform n p) := by
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-    hp.hasNonnegCoeffs.balancedRunTransform
+  refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+    hp.hasNonnegCoeffs.balancedRunTransform ?_
   by_cases hp0 : p = 0
-  · subst p
-    simp
-  right
+  · simp [hp0]
+  refine .inr ?_
   let q := (RealRooted.balancedRunTransform n p).comp (X + 1)
-  have hqdegree : q.natDegree ≤ n / 2 := by
-    exact natDegree_comp_balancedRunTransform_le
-      (hdegree.trans (by grind))
+  have hqdegree : q.natDegree ≤ n / 2 :=
+    natDegree_comp_balancedRunTransform_le (hdegree.trans (by grind))
   have hlift := mvUpperHalfPlaneStableOrZero_balancedRunSignedParityLift
     hn hp hp0 hdegree
-  have hpencil : MvUpperHalfPlaneStableOrZero
-      (bivariatePencil (signedParityLift n q) 0) := by
-    simpa [bivariatePencil, q] using hlift
   have hqsplits : q.Splits := by
-    rcases hpencil.eq_zero_pair_or_stablePencil with hzero | hstable
-    · have hqzero : q = 0 :=
-        (signedParityLift_eq_zero_iff hqdegree).mp hzero.1
-      simp [hqzero]
-    · have hliftStable :
-          IsUpperHalfPlaneStable (complexify (signedParityLift n q)) := by
-        intro z hz
-        simpa using hstable z Complex.I hz (by norm_num)
-      exact splits_of_signedParityLift_splits hqdegree
-        hliftStable.splits_complexify
-  have hback := hqsplits.comp_X_sub_C 1
-  simpa [q, Polynomial.comp_assoc] using hback
+    rcases (by simpa [bivariatePencil, q] using hlift :
+        MvUpperHalfPlaneStableOrZero
+          (bivariatePencil (signedParityLift n q) 0)).eq_zero_pair_or_stablePencil with hz | hs
+    · simp [(signedParityLift_eq_zero_iff hqdegree).mp hz.1]
+    · exact splits_of_signedParityLift_splits hqdegree
+        (IsUpperHalfPlaneStable.splits_complexify fun z hz => by
+          simpa using hs z Complex.I hz (by norm_num))
+  simpa [q, Polynomial.comp_assoc] using hqsplits.comp_X_sub_C 1
 
 end RealRooted

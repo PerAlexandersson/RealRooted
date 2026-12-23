@@ -66,28 +66,17 @@ theorem IsLaguerrePolya.of_id_mul {g : ℂ → ℂ}
         (k + 1 : ℂ) * iteratedDeriv k g 0 :=
     iteratedDeriv_fun_id_mul_zero (hg.analyticAt 0).contDiffAt
   have hreal (k : ℕ) : iteratedDeriv k g 0 = ((iteratedDeriv k g 0).re : ℂ) := by
-    refine Complex.ext (by rfl) ?_
-    have hi := (hf.iterate_deriv (k + 1)).im_ofReal 0
-    simp only [ofReal_zero, hd, mul_im, add_re, natCast_re, one_re, add_im,
-      natCast_im, one_im, add_zero, zero_mul] at hi
-    simp only [ofReal_im]
-    nlinarith [Nat.cast_nonneg (α := ℝ) k]
+    refine Complex.ext rfl ?_
+    simpa [hd, Nat.cast_add_one_ne_zero] using (hf.iterate_deriv (k + 1)).im_ofReal 0
   apply (isLaguerrePolya_iff_jensenPolynomial_splits hg hreal).mpr
   intro n
   have hcoef : (fun k => (iteratedDeriv k (fun z => z * g z) 0).re) =
       fun k : ℕ => (k : ℝ) * (iteratedDeriv (k - 1) g 0).re := by
     funext k
-    cases k with
-    | zero => simp
-    | succ k => simp only [hd, mul_re, add_re, natCast_re, one_re, add_im,
-        natCast_im, one_im, add_zero, zero_mul, sub_zero, Nat.add_sub_cancel,
-        Nat.cast_add, Nat.cast_one]
+    cases k <;> simp [hd]
   have hs := hf.jensenPolynomial_splits (n + 1)
   rw [hcoef, jensenPolynomial_mul_coordinate (fun k => (iteratedDeriv k g 0).re)] at hs
-  have hC : (C (n + 1 : ℝ) : ℝ[X]) ≠ 0 := by
-    simp only [ne_eq, C_eq_zero]
-    positivity
-  exact ((splits_mul_iff_right hC (Splits.C _)).mp hs).of_X_mul
+  exact ((splits_mul_iff_right (C_ne_zero.mpr (by positivity)) (Splits.C _)).mp hs).of_X_mul
 
 /-- Dividing out a real zero gives the analytic divided difference in the same class. -/
 theorem IsLaguerrePolya.dslope {f : ℂ → ℂ} (hf : IsLaguerrePolya f)

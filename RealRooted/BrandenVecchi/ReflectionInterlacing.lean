@@ -44,33 +44,26 @@ theorem IsInterlacingSeq0NonnegRealRooted.nonnegScalarMultiples
     {fs gs : List ℝ[X]} (hfs : IsInterlacingSeq0NonnegRealRooted fs)
     (hscale : List.Forall₂ IsNonnegScalarMultiple fs gs) :
     IsInterlacingSeq0NonnegRealRooted gs := by
-  have hlen : fs.length = gs.length := hscale.length_eq
+  have hlt (i : Fin gs.length) : i.val < fs.length := i.isLt.trans_eq hscale.length_eq.symm
+  have hmem : ∀ g ∈ gs, ∃ f ∈ fs, ∃ a, 0 ≤ a ∧ g = C a * f := by
+    intro g hg
+    rcases List.get_of_mem hg with ⟨i, rfl⟩
+    obtain ⟨a, ha, hia⟩ := hscale.get (hlt i) i.isLt
+    exact ⟨_, List.get_mem _ _, a, ha, hia⟩
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_iff_get]
     intro i j hij
-    have hi : i.val < fs.length := by simp [hlen]
-    have hj : j.val < fs.length := by simp [hlen]
-    rcases hscale.get hi i.isLt with ⟨a, ha, hia⟩
-    rcases hscale.get hj j.isLt with ⟨b, hb, hjb⟩
-    have hbase := hfs.interlacingSeq0.interl
-      (i := ⟨i, hi⟩) (j := ⟨j, hj⟩) hij
+    obtain ⟨a, ha, hia⟩ := hscale.get (hlt i) i.isLt
+    obtain ⟨b, hb, hjb⟩ := hscale.get (hlt j) j.isLt
     rw [hia, hjb]
-    exact Interl.C_mul_right_of_nonneg
-      (Interl.C_mul_left_of_nonneg hbase ha) hb
+    exact Interl.C_mul_right_of_nonneg (Interl.C_mul_left_of_nonneg
+      (hfs.interlacingSeq0.interl (i := ⟨i, hlt i⟩) (j := ⟨j, hlt j⟩) hij) ha) hb
   · intro g hg
-    rcases List.get_of_mem hg with ⟨i, rfl⟩
-    have hi : i.val < fs.length := by simp [hlen]
-    rcases hscale.get hi i.isLt with ⟨a, ha, hia⟩
-    rw [hia]
-    exact hasNonnegCoeffs_C_mul ha
-      (hfs.nonnegCoeffs (fs.get ⟨i, hi⟩) (List.get_mem _ _))
+    obtain ⟨f, hf, a, ha, rfl⟩ := hmem g hg
+    exact hasNonnegCoeffs_C_mul ha (hfs.nonnegCoeffs f hf)
   · intro g hg hg_ne
-    rcases List.get_of_mem hg with ⟨i, rfl⟩
-    have hi : i.val < fs.length := by simp [hlen]
-    rcases hscale.get hi i.isLt with ⟨a, _, hia⟩
-    rw [hia] at hg_ne ⊢
-    have hnonzero : a ≠ 0 ∧ fs.get ⟨i, hi⟩ ≠ 0 := by simpa using hg_ne
-    exact ⟨hg_ne, (hfs.splits (List.get_mem _ _) hnonzero.2).C_mul a⟩
+    obtain ⟨f, hf, a, -, rfl⟩ := hmem g hg
+    exact ⟨hg_ne, (hfs.splits hf (right_ne_zero_of_mul hg_ne)).C_mul a⟩
 
 private theorem splits_add_of_interl_of_nonneg {f g : ℝ[X]}
     (hfg : Interl f g) (hf : HasNonnegCoeffs f)

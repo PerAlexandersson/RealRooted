@@ -833,34 +833,26 @@ theorem IsJumpSystem.exchange {J : Set (Fin n → ℤ)} (hJ : IsJumpSystem J)
     (hα : α ∈ J) (hβ : β ∈ J) {i : Fin n} (hαi : α i = 1) (hβi : β i = 0) :
     ∃ j, α j = 0 ∧ β j = 1 ∧ α + Pi.single i (-1) + Pi.single j 1 ∈ J := by
   have hstep : IsStep α β (Pi.single i (-1)) :=
-    isStep_single α β i (-1) (Or.inr rfl) (by rw [hαi, hβi]; norm_num)
+    isStep_single α β i (-1) (Or.inr rfl) (by simp [hαi, hβi])
   rcases hJ α hα β hβ _ hstep with h | ⟨t, ⟨⟨j, hj⟩, hdist⟩, ht⟩
-  · exfalso
-    have h1 := hsum _ h
+  · have h1 := hsum _ h
     have h2 := hsum _ hα
-    simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single'] at h1
-    simp at h1
+    simp [Finset.sum_add_distrib, Finset.sum_pi_single'] at h1
     lia
   · have hsα := hsum _ hα
     have hst := hsum _ ht
-    simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single'] at hst
-    -- the second step adds a coordinate: a removal would change the sum by `-2`
-    have htj : t = Pi.single j 1 := by
-      rcases hj with rfl | rfl
-      · rfl
-      · simp at hst; lia
+    have htj : t = Pi.single j 1 := hj.resolve_right fun h => by
+      simp [h, Finset.sum_add_distrib, Finset.sum_pi_single'] at hst
+      lia
     subst htj
     rw [dist1_add_single] at hdist
     have hji : j ≠ i := by
       rintro rfl
       simp [hαi, hβi] at hdist
     simp only [Pi.add_apply, Pi.single_eq_of_ne hji, add_zero] at hdist
-    rcases h01 α hα j with h | h <;> rcases h01 β hβ j with h' | h' <;> rw [h, h'] at hdist
-    · norm_num at hdist
-    · exact ⟨j, h, h', ht⟩
-    · norm_num at hdist
-      linarith
-    · norm_num at hdist
+    have := h01 α hα j
+    have := h01 β hβ j
+    refine ⟨j, ?_, ?_, ht⟩ <;> simp only [abs_eq_max_neg] at hdist <;> lia
 end RealRooted
 
 namespace RealRooted

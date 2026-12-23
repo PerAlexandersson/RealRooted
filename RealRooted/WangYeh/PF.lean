@@ -34,28 +34,19 @@ theorem IsPFPolynomial.wangYeh_bidiagonal
     IsPFPolynomial
       (bidiagonalOperator (fun k => b + d * (k : ℝ))
         (fun k => a + c * (k : ℝ)) p) := by
+  refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hout ?_
   by_cases hdeg : p.natDegree = 0
-  · apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hout
-    right
-    apply Polynomial.Splits.of_natDegree_le_one
-    have hbound := natDegree_bidiagonalOperator_le
+  · refine .inr (.of_natDegree_le_one ?_)
+    simpa [hdeg] using natDegree_bidiagonalOperator_le
       (fun k => b + d * (k : ℝ)) (fun k => a + c * (k : ℝ)) p
-    simpa [hdeg] using hbound
-  · have hp_ne : p ≠ 0 := by
-      intro hzero
-      simp [hzero] at hdeg
-    have hstrictInterl : StrictInterl p (theta p) :=
+  · have hstrictInterl : StrictInterl p (theta p) :=
       strictInterl_self_theta_of_natDegree_ne_zero hp hdeg
-    have hp_pos : HasPosLeadingCoeff p :=
-      hp.hasNonnegCoeffs.pos_leadingCoeff hp_ne
-    have htheta_pf : IsPFPolynomial (theta p) := theta_preserves_pf hp
-    have htheta_pos : HasPosLeadingCoeff (theta p) :=
-      htheta_pf.hasNonnegCoeffs.pos_leadingCoeff hstrictInterl.2.1.1
-    have hdet' : c * b ≤ d * a := by simpa [mul_comm] using hdet
     have hsplit := wangYehAffine_eq_zero_or_splits
       (f := theta p) (g := p) (a := d) (b := c) (c := b) (d := a)
-      hstrictInterl htheta_pos hp_pos hdet'
-    apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hout
+      hstrictInterl
+      ((theta_preserves_pf hp).hasNonnegCoeffs.pos_leadingCoeff hstrictInterl.2.1.1)
+      (hp.hasNonnegCoeffs.pos_leadingCoeff (by rintro rfl; simp at hdeg))
+      (by simpa [mul_comm] using hdet)
     rw [bidiagonalOperator_affine_weights]
     simpa [theta, add_comm] using hsplit
 

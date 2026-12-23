@@ -508,27 +508,15 @@ theorem IsNonNestingPlacement.fullStaircaseReflectedPairLexList_reflectBack_toFi
     ((fullStaircaseReflectedPairLexList n P).map fun x => (x.1, n - 1 - x.2)).toFinset =
       P := by
   classical
+  have hrefl : ∀ b ∈ P, (b.1, n - 1 - (n - 1 - b.2)) = b := fun b hb => by
+    have := mem_truncatedStaircase_full_cells_iff.mp (hP.1 hb)
+    exact Prod.ext rfl (by dsimp only; lia)
   ext a
-  rw [List.mem_toFinset]
-  constructor
-  · intro ha_map
-    rcases List.mem_map.mp ha_map with ⟨x, hx, hxa⟩
-    rw [← hxa]
-    have hx_pairs : x ∈ fullStaircaseReflectedPairs n P :=
-      mem_fullStaircaseReflectedPairLexList.mp hx
-    rcases mem_fullStaircaseReflectedPairs.mp hx_pairs with ⟨b, hb, rfl⟩
-    have hb_cell := hP.1 hb
-    rw [mem_truncatedStaircase_full_cells_iff] at hb_cell
-    have hback : (b.1, n - 1 - (n - 1 - b.2)) = b := by ext <;> simp; lia
-    simpa [hback] using hb
-  · intro ha
-    apply List.mem_map.mpr
-    refine ⟨(a.1, n - 1 - a.2), ?_, ?_⟩
-    · rw [mem_fullStaircaseReflectedPairLexList]
-      exact mem_fullStaircaseReflectedPairs.mpr ⟨a, ha, rfl⟩
-    · have ha_cell := hP.1 ha
-      rw [mem_truncatedStaircase_full_cells_iff] at ha_cell
-      ext <;> simp; lia
+  simp only [List.mem_toFinset, List.mem_map, mem_fullStaircaseReflectedPairLexList,
+    mem_fullStaircaseReflectedPairs]
+  refine ⟨?_, fun ha => ⟨(a.1, n - 1 - a.2), ⟨a, ha, rfl⟩, hrefl a ha⟩⟩
+  rintro ⟨x, ⟨b, hb, rfl⟩, rfl⟩
+  simpa [hrefl b hb] using hb
 
 /-- Constructing an ordered pair from a full-staircase placement and then
 constructing a placement recovers the original placement. -/
