@@ -333,29 +333,20 @@ theorem strictInterl_cayleyTransform_of_roots_mem_Icc
     StrictInterl (Polynomial.cayleyTransform n p)
       (Polynomial.cayleyTransform n q) := by
   rcases h with ⟨hp_rr, hq_rr, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
-  have hss_len : ss.length = n := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hp_rr.2, hpdeg]
-  have hrs_len : rs.length = n := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hq_rr.2, hqdeg]
-  have halt : ListAlternates ss rs := by
-    rcases hshape with hdiff | hsame
-    · lia
-    · exact hsame.2
-  have hss_box : ∀ r ∈ ss, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-    exact fun r hr => hp_roots r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)
-  have hrs_box : ∀ r ∈ rs, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-    exact fun r hr => hq_roots r (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr)
+  have hss_len := (hp_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq).trans hpdeg
+  have hrs_len := (hq_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq).trans hqdeg
+  have hss_box : ∀ r ∈ ss, (-1 : ℝ) ≤ r := fun r hr =>
+    (hp_roots r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)).1
+  have hrs_box : ∀ r ∈ rs, (-1 : ℝ) ≤ r := fun r hr =>
+    (hq_roots r (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr)).1
   have hp_cayley := cayleyTransform_data hp_rr.1 hp_rr.2 hpdeg
   have hq_cayley := cayleyTransform_data hq_rr.1 hq_rr.2 hqdeg
-  refine ⟨⟨hp_cayley.1, hp_cayley.2.1⟩, ⟨hq_cayley.1, hq_cayley.2.1⟩,
-    cayleyRootList ss, cayleyRootList rs,
-    pairwise_cayleyRootList hss (fun r hr => (hss_box r hr).1),
-    pairwise_cayleyRootList hrs (fun r hr => (hrs_box r hr).1), ?_, ?_, ?_⟩
-  · rw [coe_cayleyRootList, hss_eq, hp_cayley.2.2]
-  · rw [coe_cayleyRootList, hrs_eq, hq_cayley.2.2]
-  · exact listAlternates_cayleyRootList_shape hss hrs
-      (hss_len.trans hrs_len.symm) halt
-      (fun r hr => (hss_box r hr).1) (fun r hr => (hrs_box r hr).1)
+  exact ⟨⟨hp_cayley.1, hp_cayley.2.1⟩, ⟨hq_cayley.1, hq_cayley.2.1⟩,
+    cayleyRootList ss, cayleyRootList rs, pairwise_cayleyRootList hss hss_box,
+    pairwise_cayleyRootList hrs hrs_box, by rw [coe_cayleyRootList, hss_eq, hp_cayley.2.2],
+    by rw [coe_cayleyRootList, hrs_eq, hq_cayley.2.2],
+    listAlternates_cayleyRootList_shape hss hrs (hss_len.trans hrs_len.symm)
+      (hshape.resolve_left fun h => by have := h.1; lia).2 hss_box hrs_box⟩
 
 /-- Degree-raising form of `strictInterl_cayleyTransform_of_roots_mem_Icc`: if `p ≪ q` with
 `deg p = n`, `deg q = n + 1` and all roots in `[-1, 0]`, then the Cayley transforms of degrees

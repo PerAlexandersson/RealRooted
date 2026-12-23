@@ -52,27 +52,16 @@ theorem strictInterl_binaryRunTransform
     (hgdeg : g.natDegree ≤ (n + 1) / 2) :
     StrictInterl (binaryRunTransform n f) (binaryRunTransform n g) := by
   let T := binaryRunTransformLinearMap n
-  let D := (n + 1) / 2
-  have hTnn : ∀ ⦃p : ℝ[X]⦄,
-      HasNonnegCoeffs p → HasNonnegCoeffs (T p) := by
-    intro p hp
+  have hTnn : ∀ ⦃p : ℝ[X]⦄, HasNonnegCoeffs p → HasNonnegCoeffs (T p) := fun p hp => by
     simpa [T] using hp.binaryRunTransform (n := n)
   have hTrr : ∀ ⦃p : ℝ[X]⦄, IsPFPolynomial p → p ≠ 0 →
-      p.natDegree ≤ D → T p ≠ 0 ∧ (T p).Splits := by
-    intro p hp hp0 hpdeg
-    have hne := binaryRunTransform_ne_zero (n := n) hp.hasNonnegCoeffs hp0
-      (by dsimp [D] at hpdeg; lia)
-    exact ⟨by simpa [T] using hne, by
-      simpa [T] using (hp.binaryRunTransform
-        (hpdeg.trans (by dsimp [D]; lia))).splits⟩
-  have hmono : ∀ m : ℕ, m + 1 ≤ D →
-      StrictInterl (T (X ^ m)) (T (X ^ (m + 1))) := by
-    intro m hm
-    simpa [T] using strictInterl_binaryRunPolynomial_succ_of_two_mul_lt n m
-      (by dsimp [D] at hm; lia)
-  have hshift : PreservesPFShiftInterlacingOnDegree T D :=
-    preservesPFShiftInterlacingOnDegree_of_monomials hTnn hTrr hmono
-  simpa [T, D] using strictInterl_map_of_pfShift
-    hfg hf hg hgdeg hTnn hTrr hshift
+      p.natDegree ≤ (n + 1) / 2 → T p ≠ 0 ∧ (T p).Splits := fun p hp hp0 hpdeg =>
+    ⟨by simpa [T] using binaryRunTransform_ne_zero (n := n) hp.hasNonnegCoeffs hp0 (by lia),
+      by simpa [T] using (hp.binaryRunTransform (hpdeg.trans (by lia))).splits⟩
+  have hmono : ∀ m : ℕ, m + 1 ≤ (n + 1) / 2 →
+      StrictInterl (T (X ^ m)) (T (X ^ (m + 1))) := fun m hm => by
+    simpa [T] using strictInterl_binaryRunPolynomial_succ_of_two_mul_lt n m (by lia)
+  simpa [T] using strictInterl_map_of_pfShift hfg hf hg hgdeg hTnn hTrr
+    (preservesPFShiftInterlacingOnDegree_of_monomials hTnn hTrr hmono)
 
 end RealRooted

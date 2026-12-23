@@ -61,27 +61,20 @@ theorem sq_eval_sub_le_of_assocProduct_self_tests {a : ℝ} (ha : 0 < a) {w g : 
     (g.eval v - r) ^ 2 ≤ g.leadingCoeff ^ 2 *
       derivProductLeadingFactor (w.coeff 2) (assocCoeff a (w.coeff 2)) g.natDegree g.natDegree *
         (v - u) ^ (2 * g.natDegree) := by
-  have hgr : g - C r ≠ 0 := by
-    intro h
-    apply hg
-    simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree h
-  have hLC : (g - C r).leadingCoeff = g.leadingCoeff :=
-    leadingCoeff_sub_of_degree_lt (degree_C_le.trans_lt
-      (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hg)))
+  have hgr : g - C r ≠ 0 :=
+    ne_zero_of_natDegree_gt (n := 0) (by rwa [natDegree_sub_C, Nat.pos_iff_ne_zero])
+  have hLC : (g - C r).leadingCoeff = g.leadingCoeff := by
+    rw [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right hg, sub_zero, leadingCoeff]
+  have hc := assocCoeff_nonneg ha.le hA
+  have hlc := leadingCoeff_derivProduct hw hA (assocCoeff_zero _ _) hc hgr hgr
   have hloc := isRealRootedIn_of_splits_assocProduct_self ha hw hA hgr (htest r hr)
   rw [hW] at hloc
-  have hLCpos : HasPosLeadingCoeff (assocProduct a w (g - C r) (g - C r)) := by
-    change 0 < _
-    rw [assocProduct, leadingCoeff_derivProduct hw hA (assocCoeff_zero _ _)
-      (assocCoeff_nonneg ha.le hA) hgr hgr]
-    exact mul_pos (mul_self_pos.mpr (leadingCoeff_ne_zero.mpr hgr))
-      (lt_of_lt_of_le zero_lt_one (one_le_derivProductLeadingFactor hA (assocCoeff_zero _ _)
-        (assocCoeff_nonneg ha.le hA) _ _))
-  have hbound := hloc.eval_right_le hLCpos huv
-  simpa only [assocProduct, eval_derivProduct_of_eval_eq_zero hv0, assocCoeff_zero,
-    one_mul, eval_sub, eval_C, leadingCoeff_derivProduct hw hA (assocCoeff_zero _ _)
-      (assocCoeff_nonneg ha.le hA) hgr hgr, hLC,
-    natDegree_derivProduct hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA) hgr hgr,
+  have hbound := hloc.eval_right_le (by
+    rw [HasPosLeadingCoeff, assocProduct, hlc]
+    exact mul_pos (mul_self_pos.mpr (leadingCoeff_ne_zero.mpr hgr)) (zero_lt_one.trans_le
+      (one_le_derivProductLeadingFactor hA (assocCoeff_zero _ _) hc _ _))) huv
+  simpa only [assocProduct, eval_derivProduct_of_eval_eq_zero hv0, assocCoeff_zero, one_mul,
+    eval_sub, eval_C, hlc, hLC, natDegree_derivProduct hw hA (assocCoeff_zero _ _) hc hgr hgr,
     natDegree_sub_C, two_mul, pow_two] using hbound
 
 /-- The compact square tests put the whole source set in one explicit bounded interval.

@@ -135,27 +135,19 @@ theorem strictInterl_commonKernel (r : ℕ) :
       ∀ x : ℝ, (commonKernel (r + 2)).IsRoot x → ¬ (commonKernel (r + 1)).IsRoot x := by
   refine derivLag_strictInterl_and_noCommonRoot
     (P := fun n => commonKernel (n + 1)) (U := fun n => 1 + C (2 * ((n : ℝ) + 2)) * X)
-    (V := fun _ => -(C 4 * X ^ 2)) (W := fun _ => 0) ?_ ?_ ?_
+    (V := fun _ => -(C 4 * X ^ 2)) (W := fun _ => 0)
+    (fun n => by
+      simpa [add_assoc, one_add_one_eq_two] using commonKernel_add_two_eq_derivative (n + 1))
+    (fun n => by
+      simp only [natDegree_commonKernel]
+      lia)
+    (fun n => by
+      simp only [natDegree_commonKernel]
+      lia)
     (fun n => hasPosLeadingCoeff_commonKernel (n + 1))
-    (fun _ _ hx => lt_zero_of_isRoot_commonKernel hx) ?_
-    (fun _ _ _ => by simp) strictInterl_commonKernel_one_two ?_ r
-  · intro n
-    have h := commonKernel_add_two_eq_derivative (n + 1)
-    simp only [Nat.cast_add, Nat.cast_one] at h
-    simpa [add_assoc, one_add_one_eq_two] using h
-  · intro n
-    simp only [natDegree_commonKernel]
-    lia
-  · intro n
-    simp only [natDegree_commonKernel]
-    lia
-  · intro n x hx
-    have hx2 : 0 < x ^ 2 := by nlinarith
-    simp only [eval_neg, eval_mul, eval_C, eval_pow, eval_X]
-    linarith
-  · intro x _ hx1
-    rw [commonKernel_one] at hx1
-    simp at hx1
+    (fun _ _ hx => lt_zero_of_isRoot_commonKernel hx) (fun n x hx => by simp [sq_pos_of_neg hx])
+    (fun _ _ _ => by simp) strictInterl_commonKernel_one_two
+    (fun x _ hx1 => by simp [commonKernel_one] at hx1) r
 
 /-- The common kernel `h_r` has real roots, for `r ≥ 2`. -/
 theorem splits_commonKernel {r : ℕ} (hr : 2 ≤ r) : (commonKernel r).Splits := by

@@ -48,29 +48,19 @@ theorem strictInterl_chain_of_common_left_endpoints
     (hleft : StrictInterl h (F a)) (hright : StrictInterl h (F b)) :
     (∀ i j, a ≤ i → i ≤ j → j ≤ b → StrictInterl (F i) (F j)) ∧
       ∀ i, a ≤ i → i ≤ b → StrictInterl h (F i) := by
-  have hl := strictInterl_iff_rootSeqDesc.mp hleft
-  have hr := strictInterl_iff_rootSeqDesc.mp hright
-  have hext : StrictInterl (F a) (F b) := by
-    have hm := natDegree_rootSeqDesc_mono_of_consecutive F hcons le_rfl hab le_rfl
-    refine strictInterl_iff_rootSeqDesc.mpr
-      ⟨hleft.2.1, hright.2.1, by rcases hl.2.2.1 with h | h <;>
-        rcases hr.2.2.1 with h | h <;> lia, hm.2, ?_⟩
-    intro l _ hlb
-    have hlh : l < h.natDegree := by rcases hr.2.2.1 with hd | hd <;> lia
-    exact (hr.2.2.2.2 l hlh hlb).trans (hl.2.2.2.1 l hlh)
+  obtain ⟨-, -, hdl, hl1, -⟩ := strictInterl_iff_rootSeqDesc.mp hleft
+  obtain ⟨-, -, hdr, -, hr2⟩ := strictInterl_iff_rootSeqDesc.mp hright
+  have hm := natDegree_rootSeqDesc_mono_of_consecutive F hcons le_rfl hab le_rfl
+  have hext : StrictInterl (F a) (F b) :=
+    strictInterl_iff_rootSeqDesc.mpr ⟨hleft.2.1, hright.2.1, by lia, hm.2,
+      fun l _ hlb => (hr2 l (by lia) hlb).trans (hl1 l (by lia))⟩
   have hpairs := strictInterl_chain_of_consecutive_of_endpoint F a b hcons hext
-  refine ⟨hpairs, ?_⟩
-  intro i hai hib
+  refine ⟨hpairs, fun i hai hib => ?_⟩
   have hai' := natDegree_rootSeqDesc_mono_of_consecutive F hcons le_rfl hai hib
   have hib' := natDegree_rootSeqDesc_mono_of_consecutive F hcons hai hib le_rfl
-  have hia := hpairs a i le_rfl hai hib
-  refine strictInterl_iff_rootSeqDesc.mpr
-    ⟨hleft.1, hia.2.1, by rcases hl.2.2.1 with h | h <;>
-      rcases hr.2.2.1 with h | h <;> lia, ?_, ?_⟩
-  · intro l hlh
-    have hla : l < (F a).natDegree := by rcases hl.2.2.1 with hd | hd <;> lia
-    exact (hl.2.2.2.1 l hlh).trans (hai'.2 l hla)
-  · exact fun l hlh hli => (hib'.2 (l + 1) hli).trans (hr.2.2.2.2 l hlh (by lia))
+  refine strictInterl_iff_rootSeqDesc.mpr ⟨hleft.1, (hpairs a i le_rfl hai hib).2.1, by lia,
+    fun l hlh => (hl1 l hlh).trans (hai'.2 l (by lia)),
+    fun l hlh hli => (hib'.2 (l + 1) hli).trans (hr2 l hlh (by lia))⟩
 
 /-- Zero-aware window squeeze for nonzero PF rows. If the common anchor vanishes, its
 endpoint degree must be zero; without this condition a zero anchor carries no root bounds. -/

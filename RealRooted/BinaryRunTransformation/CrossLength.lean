@@ -89,8 +89,6 @@ theorem strictInterl_binaryRunTransform_succ
   have hgnn := hg.hasNonnegCoeffs
   have hgn : g.natDegree ≤ n := by lia
   have hbox : g.natDegree ≤ (n + 1) / 2 := by lia
-  have hn2 : 2 ≤ n := by lia
-  -- Inputs.
   obtain ⟨hFin, hFinnn⟩ :=
     strictInterl_C_mul_sub_two_theta_self (N := n + 1) hg hg0 hdeg2 hdeg
   push_cast at hFin hFinnn
@@ -99,31 +97,24 @@ theorem strictInterl_binaryRunTransform_succ
       rw [reciprocalShift,
         DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne (by lia) hg0]
       lia)
-  have hdP : StrictInterl (derivative g) (polarTheta (n + 1) g) :=
-    strictInterl_derivative_polarTheta hg hdeg2 (by lia) hpolar_g
-  have hPnn : HasNonnegCoeffs (polarTheta (n + 1) g) :=
-    (polarTheta_preserves_pf hg (by lia)).hasNonnegCoeffs
+  have hdP := strictInterl_derivative_polarTheta hg hdeg2 (by lia) hpolar_g
+  have hPnn := (polarTheta_preserves_pf (N := n + 1) hg (by lia)).hasNonnegCoeffs
+  have hpolar_eq : polarTheta (n + 1) g = C ((n : ℝ) + 1) * g - C 1 * theta g := by
+    simp [polarTheta]
   have hpolar_deg : (polarTheta (n + 1) g).natDegree ≤ (n + 1) / 2 := by
-    have h := natDegree_C_mul_sub_C_mul_theta_le ((n + 1 : ℕ) : ℝ) 1 g
-    rw [C_1, one_mul] at h
-    exact h.trans hbox
-  -- The four transformed polynomials.
+    rw [hpolar_eq]
+    exact (natDegree_C_mul_sub_C_mul_theta_le _ 1 g).trans hbox
+  have hFA := strictInterl_binaryRunTransform hFin hFinnn hgnn hbox
+  have hEK := strictInterl_balancedRunTransform (by lia) hdP hgnn.derivative hPnn hpolar_deg
+  have hlin (a b : ℝ) (p q : ℝ[X]) : binaryRunTransform n (C a * p - C b * q) =
+      C a * binaryRunTransform n p - C b * binaryRunTransform n q := by
+    rw [← binaryRunTransform_C_mul, ← binaryRunTransform_C_mul]
+    exact map_sub (binaryRunTransformLinearMap n) _ _
+  have hG := binaryRunTransform_succ_eq hgn
   set A := binaryRunTransform n g with hA
   set F := binaryRunTransform n (C ((n : ℝ) + 1) * g - C 2 * theta g) with hF
   set P := binaryRunTransform n (polarTheta (n + 1) g) with hP
   set E := balancedRunTransform n (derivative g) with hE
-  have hFA : StrictInterl F A :=
-    strictInterl_binaryRunTransform hFin hFinnn hgnn hbox
-  have hEK : StrictInterl E (balancedRunTransform n (polarTheta (n + 1) g)) :=
-    strictInterl_balancedRunTransform hn2 hdP hgnn.derivative hPnn hpolar_deg
-  -- Linear algebra of the kernels.
-  have hlin : ∀ (a b : ℝ) (p q : ℝ[X]), binaryRunTransform n (C a * p - C b * q) =
-      C a * binaryRunTransform n p - C b * binaryRunTransform n q := by
-    intro a b p q
-    rw [← binaryRunTransform_C_mul, ← binaryRunTransform_C_mul]
-    exact map_sub (binaryRunTransformLinearMap n) _ _
-  have hpolar_eq : polarTheta (n + 1) g = C ((n : ℝ) + 1) * g - C 1 * theta g := by
-    simp [polarTheta]
   have hK : balancedRunTransform n (polarTheta (n + 1) g) = F + E := by
     rw [balancedRunTransform_polarTheta_eq hgn, hF, hE, hpolar_eq, hlin, hlin]
     simp only [C_1, one_mul, map_ofNat]
@@ -132,42 +123,31 @@ theorem strictInterl_binaryRunTransform_succ
     rw [hP, hF, hA, hpolar_eq, hlin, hlin]
     simp only [C_1, one_mul, map_ofNat]
     ring
-  have hG : C ((n : ℝ) + 1) * binaryRunTransform (n + 1) g = P + X * E :=
-    binaryRunTransform_succ_eq hgn
-  -- Nonnegativity and nonvanishing.
   have hFnn : HasNonnegCoeffs F := hFinnn.binaryRunTransform
-  have hAnn : HasNonnegCoeffs A := hgnn.binaryRunTransform
   have hEnn : HasNonnegCoeffs E := hgnn.derivative.balancedRunTransform
+  have hAnn : HasNonnegCoeffs A := hgnn.binaryRunTransform
   have hPnn' : HasNonnegCoeffs P := hPnn.binaryRunTransform
   rw [hK] at hEK
   clear_value A F P E
-  have hF0 : F ≠ 0 := hFA.1.1
-  have hE0 : E ≠ 0 := hEK.1.1
-  have hFpos := hFnn.pos_leadingCoeff hF0
-  have hEpos := hEnn.pos_leadingCoeff hE0
-  -- `E ≪ F`.
+  have hscale {a : ℝ} (ha : a ≠ 0) {f g : ℝ[X]} (h : StrictInterl f (C a * g)) :
+      StrictInterl f g := by
+    simpa [← mul_assoc, ← C_mul, ha] using h.C_mul_right (inv_ne_zero ha)
+  have hEpos := hEnn.pos_leadingCoeff hEK.1.1
   have hEF : StrictInterl E F := by
-    have h := StrictInterl.sub_of_triple_of_posLeadingCoeff
-      (StrictInterl.refl hE0 hEK.1.2) hEK hEK hEpos hEpos
-      ((hFnn.add hEnn).pos_leadingCoeff hEK.2.1.1) (by rwa [add_sub_cancel_right])
-    rwa [add_sub_cancel_right] at h
-  -- `F ≪ P`.
+    simpa using StrictInterl.sub_of_triple_of_posLeadingCoeff
+      (StrictInterl.refl hEK.1.1 hEK.1.2) hEK hEK hEpos hEpos
+      ((hFnn.add hEnn).pos_leadingCoeff hEK.2.1.1) (by simpa using hFnn.pos_leadingCoeff hFA.1.1)
   have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   have hFP : StrictInterl F P := by
-    have hFA' : StrictInterl F (C ((n : ℝ) + 1) * A) := hFA.C_mul_right hn1.ne'
-    have hApos := hasPosLeadingCoeff_C_mul hn1 (hAnn.pos_leadingCoeff hFA.2.1.1)
-    have h := (StrictInterl.refl hF0 hFA.1.2).add_of_left hFA' hFpos hApos
-    rw [← h2P] at h
-    have h2 := h.C_mul_right (a := (1 / 2 : ℝ)) (by norm_num)
-    rwa [← mul_assoc, ← C_mul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, C_1, one_mul] at h2
-  -- `F ≪ P + X E`, hence `F ≪ J_{n+1}(g)`.
-  have hFXE : StrictInterl F (X * E) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hEF hEnn hFnn
-  have hPpos := hPnn'.pos_leadingCoeff hFP.2.1.1
-  have hXEpos := hEnn.X_mul.pos_leadingCoeff hFXE.2.1.1
-  have hsum := hFP.add_of_left hFXE hPpos hXEpos
+    refine hscale two_ne_zero ?_
+    rw [h2P]
+    exact (StrictInterl.refl hFA.1.1 hFA.1.2).add_of_left (hFA.C_mul_right hn1.ne')
+      (hFnn.pos_leadingCoeff hFA.1.1)
+      (hasPosLeadingCoeff_C_mul hn1 (hAnn.pos_leadingCoeff hFA.2.1.1))
+  have hFXE := strictInterl_mul_X_of_strictInterl_of_nonneg hEF hEnn hFnn
+  have hsum := hFP.add_of_left hFXE (hPnn'.pos_leadingCoeff hFP.2.1.1)
+    (hEnn.X_mul.pos_leadingCoeff hFXE.2.1.1)
   rw [← hG] at hsum
-  have h := hsum.C_mul_right (a := ((n : ℝ) + 1)⁻¹) (inv_ne_zero hn1.ne')
-  rwa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hn1.ne', C_1, one_mul] at h
+  exact hscale hn1.ne' hsum
 
 end RealRooted

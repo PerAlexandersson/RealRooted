@@ -172,24 +172,17 @@ private theorem strictInterl_b_component_of_strictInterl_left_of_natDegree_le
     (hb0 : b ≠ 0)
     (hap : StrictInterl a p) :
     StrictInterl b a := by
-  have hdeg_lo : b.natDegree + 1 ≤ p.natDegree := by
-    simpa [hp_eq] using
-      natDegree_add_X_mul_ge_of_hasNonnegCoeffs ha_nonneg hb_nonneg hb0
-  have hdeg_hi : p.natDegree ≤ a.natDegree + 1 :=
-    hap.natDegree_le_succ
-  have hp_deg : p.natDegree = b.natDegree + 1 := by lia
-  have hab_eq : a.natDegree = b.natDegree := by lia
-  have hall_aXb : AllComboRealRooted a (X * b) :=
-    allComboRealRooted_addend_of_strictInterl_left hp_eq hap
-  have hXb_rr : ((X * b) ≠ 0 ∧ (X * b).Splits) :=
-    ⟨mul_ne_zero X_ne_zero hb0, hall_aXb.right_splits⟩
-  have hdeg_aXb : a.natDegree + 1 = (X * b).natDegree := by simp_all
-  have hstrictInterl_or : StrictInterl a (X * b) ∨ StrictInterl (X * b) a :=
-    strictInterl_of_allComboRealRooted hap.1.1 hap.1.2 hXb_rr.1 hXb_rr.2 hall_aXb
-      (Or.inl hdeg_aXb)
-  have hstrictInterl_aXb : StrictInterl a (X * b) :=
-    StrictInterl.forward_of_orientation_of_succDegree hdeg_aXb.symm hstrictInterl_or
-  exact strictInterl_of_strictInterl_X_mul_of_nonneg hstrictInterl_aXb hb_nonneg ha_nonneg
+  subst hp_eq
+  have hlo := natDegree_add_X_mul_ge_of_hasNonnegCoeffs ha_nonneg hb_nonneg hb0
+  have hhi := hap.natDegree_le_succ
+  have hdeg : a.natDegree + 1 = (X * b).natDegree := by
+    rw [natDegree_X_mul hb0]
+    lia
+  have hall := allComboRealRooted_addend_of_strictInterl_left rfl hap
+  exact strictInterl_of_strictInterl_X_mul_of_nonneg
+    (StrictInterl.forward_of_orientation_of_succDegree hdeg.symm
+      (strictInterl_of_allComboRealRooted hap.1.1 hap.1.2 (mul_ne_zero X_ne_zero hb0)
+        hall.right_splits hall (Or.inl hdeg))) hb_nonneg ha_nonneg
 
 private theorem natDegree_X_mul_component_eq_or_succ_of_strictInterl_left_top
     {d : ℕ} {p a b : ℝ[X]}

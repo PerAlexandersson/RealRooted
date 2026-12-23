@@ -130,27 +130,17 @@ private theorem step_natDegree_and_leadingCoeff
     (hpos : HasPosLeadingCoeff p) :
     (step a b p).natDegree = d + 1 ∧
       (step a b p).leadingCoeff = p.leadingCoeff := by
-  let F := step a b p
-  have htop : F.coeff (d + 1) = p.leadingCoeff := by
-    rw [coeff_step]
-    have hzero : p.coeff (d + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by rw [hd]; lia)
-    rw [ite_eq_right (Nat.add_one_ne_zero d), Nat.add_sub_cancel, hzero]
-    simp only [mul_zero, zero_add, leadingCoeff, hd]
-  have hle : F.natDegree ≤ d + 1 := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
-    rw [coeff_step]
-    have hpk : p.coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by rw [hd]; lia)
-    have hpkm : p.coeff (k - 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by rw [hd]; lia)
-    simp only [hpk, hpkm, mul_zero, zero_add]
-    rw [ite_eq_right (by lia)]
-  have hdeg : F.natDegree = d + 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact ne_of_gt hpos)
-  refine ⟨hdeg, ?_⟩
-  rwa [leadingCoeff, hdeg]
+  have htop : (step a b p).coeff (d + 1) = p.leadingCoeff := by
+    have hz : p.coeff (d + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
+    simp [coeff_step, hz, leadingCoeff, hd]
+  have hdeg : (step a b p).natDegree = d + 1 :=
+    natDegree_eq_of_le_of_coeff_ne_zero
+      (natDegree_le_iff_coeff_eq_zero.2 fun k hk => by
+        rw [coeff_step, coeff_eq_zero_of_natDegree_lt (by lia),
+          coeff_eq_zero_of_natDegree_lt (by lia)]
+        simp [show k ≠ 0 by lia])
+      (htop ▸ hpos.ne')
+  exact ⟨hdeg, by rwa [leadingCoeff, hdeg]⟩
 
 /-- Root-local evaluation identity at a zero of `2 X p' + c p`. -/
 theorem eval_mul_step_of_two_mul_eval_X_mul_derivative_add_eq_zero

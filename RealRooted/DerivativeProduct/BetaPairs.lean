@@ -37,24 +37,14 @@ private theorem strictInterl_betaProduct_replacements {β : ℝ}
     (hp : IsRealRootedIn (Icc (-1 : ℝ) 0) p)
     (hfpos : HasPosLeadingCoeff f) (hppos : HasPosLeadingCoeff p) :
     StrictInterl (RealRooted.betaProduct β f p) (RealRooted.betaProduct β h q) := by
-  rcases hh with rfl | ⟨a, u, ha, hfu, rfl⟩
+  rcases hh with rfl | ⟨a, u, ha, rfl, rfl⟩
   · simpa only [betaProduct_comm] using (hq.strictInterl hp).betaProduct hβ hf
-  · rcases hq with rfl | ⟨b, v, hb, hpv, rfl⟩
-    · have hstep : StrictInterl f (X * u) :=
-        IsEndpointReplacement.strictInterl (Or.inr ⟨a, u, ha, hfu, rfl⟩) hf
-      simpa only [betaProduct_comm] using hstep.betaProduct hβ hp
-    · have hu := (IsRealRootedIn.mul_iff.mp (hfu ▸ hf)).2
-      have hv := (IsRealRootedIn.mul_iff.mp (hpv ▸ hp)).2
-      have hupos : HasPosLeadingCoeff u := by
-        change 0 < u.leadingCoeff
-        have ht : 0 < f.leadingCoeff := hfpos
-        simpa only [hfu, leadingCoeff_mul, leadingCoeff_X_add_C, one_mul] using ht
-      have hvpos : HasPosLeadingCoeff v := by
-        change 0 < v.leadingCoeff
-        have ht : 0 < p.leadingCoeff := hppos
-        simpa only [hpv, leadingCoeff_mul, leadingCoeff_X_add_C, one_mul] using ht
-      rw [hfu, hpv]
-      exact strictInterl_betaProduct_affine_mul_X_mul hβ hβ1 hu hv hupos hvpos ha hb
+  · rcases hq with rfl | ⟨b, v, hb, rfl, rfl⟩
+    · simpa only [betaProduct_comm] using
+        (IsEndpointReplacement.strictInterl (Or.inr ⟨a, u, ha, rfl, rfl⟩) hf).betaProduct hβ hp
+    · exact strictInterl_betaProduct_affine_mul_X_mul hβ hβ1 (IsRealRootedIn.mul_iff.mp hf).2
+        (IsRealRootedIn.mul_iff.mp hp).2 (by simpa [HasPosLeadingCoeff] using hfpos)
+        (by simpa [HasPosLeadingCoeff] using hppos) ha hb
 
 /-- Generalized diamond multiplication distributes over a weighted sum in the right input. -/
 theorem betaProduct_weightedSum_right (β : ℝ) (f : ℝ[X]) (l : List (ℝ × ℝ[X])) :

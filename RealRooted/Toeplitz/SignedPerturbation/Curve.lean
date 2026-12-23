@@ -125,30 +125,18 @@ theorem trigFamilyθ_cos_eq (θ ρ : ℝ) (hρ : ρ ≠ 0) :
 theorem sq_mul_trigFamilyρ_eq (θ ρ : ℝ) (hρ : ρ ≠ 0) :
     ρ ^ 2 * trigFamilyρ s c (-1) Real.sin θ ρ =
       Real.sin θ * (ρ * phiρ s c θ ρ - phi s c θ ρ) := by
-  simp only [trigFamilyρ, phiρ, phi]
-  have hL : ρ ^ 2 * ∑ j ∈ Finset.Icc 2 s, c j * (j * ρ ^ (j - 1)) * Real.sin (j * θ) =
-      ∑ j ∈ Finset.Icc 2 s, c j * j * ρ ^ (j + 1) * Real.sin (j * θ) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by have := (Finset.mem_Icc.mp hj).1; lia⟩
-    simp only [Nat.add_sub_cancel]; ring
-  have hR : Real.sin θ * (ρ * ∑ j ∈ Finset.Icc 2 s,
-        c j * ((j + 1) * ρ ^ j) * chebUPred (Real.cos θ) j -
-      ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred (Real.cos θ) j) =
-      ∑ j ∈ Finset.Icc 2 s, c j * j * ρ ^ (j + 1) * Real.sin (j * θ) := by
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [← chebUPred_mul_sin θ j]; ring
-  have e : Real.sin θ * (ρ * (2 * ρ + ∑ j ∈ Finset.Icc 2 s,
-        c j * ((j + 1) * ρ ^ j) * chebUPred (Real.cos θ) j) -
-      (ρ ^ 2 - 1 + ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred (Real.cos θ) j)) =
-      Real.sin θ * (ρ ^ 2 + 1) + Real.sin θ * (ρ * ∑ j ∈ Finset.Icc 2 s,
-        c j * ((j + 1) * ρ ^ j) * chebUPred (Real.cos θ) j -
-      ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred (Real.cos θ) j) := by ring
-  have h0 : ρ ^ 2 * ((1 - -1 * (ρ ^ 2)⁻¹) * Real.sin θ) = Real.sin θ * (ρ ^ 2 + 1) := by
-    field_simp
+  have key : ∀ j ∈ Finset.Icc 2 s, ρ ^ 2 * (c j * (j * ρ ^ (j - 1)) * Real.sin (j * θ)) =
+      Real.sin θ * (ρ * (c j * ((j + 1) * ρ ^ j) * chebUPred (Real.cos θ) j) -
+        c j * ρ ^ (j + 1) * chebUPred (Real.cos θ) j) := by
+    intro j hj
+    obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia [(Finset.mem_Icc.mp hj).1]⟩
+    rw [← chebUPred_mul_sin θ (k + 1), Nat.add_sub_cancel]
     ring
-  rw [e, hR, mul_add, hL, h0]
+  simp only [trigFamilyρ, phiρ, phi]
+  rw [mul_add, Finset.mul_sum, Finset.sum_congr rfl key, ← Finset.mul_sum,
+    Finset.sum_sub_distrib, ← Finset.mul_sum]
+  field_simp
+  ring
 
 
 theorem phiρ_ge {θ : ℝ} {ρ : ℝ} (hρ : 0 ≤ ρ) :
