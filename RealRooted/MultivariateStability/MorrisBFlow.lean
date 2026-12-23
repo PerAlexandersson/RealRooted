@@ -243,27 +243,12 @@ private theorem aeval_morrisBFlow {q : ℕ} (t : ℝ)
       aeval y ((esymmAlgHom (Fin q) ℝ q G :
         symmetricSubalgebra (Fin q) ℝ) : MvPolynomial (Fin q) ℝ) := by
   simp only [morrisBFlowCoordinates, AlgHom.comp_apply, esymmAlgHom_apply]
-  let e : Fin q → MvPolynomial (Fin q) ℝ :=
-    fun k => esymm (Fin q) ℝ (k + 1)
-  let s : Fin q → MvPolynomial (Fin q) ℝ :=
-    fun k => MvPolynomial.C (morrisBScale q t k) * MvPolynomial.X k
-  let ex : Fin q → ℂ := fun k => aeval x (e k)
-  let ey : Fin q → ℂ := fun k => aeval y (e k)
-  have heval : (fun k => aeval ex (s k)) = ey := by
-    funext k
-    simp only [s, ex, ey, map_mul, MvPolynomial.aeval_C,
-      MvPolynomial.aeval_X]
-    rw [MvPolynomial.aeval_esymm_eq_multiset_esymm,
-      MvPolynomial.aeval_esymm_eq_multiset_esymm, hxy k]
-    rfl
-  calc
-    aeval x (aeval e (aeval s G)) = aeval ex (aeval s G) := by
-      exact DFunLike.congr_fun (comp_aeval e (aeval x)) _
-    _ = aeval (fun k => aeval ex (s k)) G := by
-      exact DFunLike.congr_fun (comp_aeval s (aeval ex)) _
-    _ = aeval ey G := by rw [heval]
-    _ = aeval y (aeval e G) := by
-      exact (DFunLike.congr_fun (comp_aeval e (aeval y)) _).symm
+  let e : Fin q → MvPolynomial (Fin q) ℝ := fun k => esymm (Fin q) ℝ (k + 1)
+  let s : Fin q → MvPolynomial (Fin q) ℝ := fun k => MvPolynomial.C (morrisBScale q t k) * X k
+  exact DFunLike.congr_fun (MvPolynomial.algHom_ext
+    (f := ((MvPolynomial.aeval x).comp (MvPolynomial.aeval e)).comp (MvPolynomial.aeval s))
+    (g := (MvPolynomial.aeval y).comp (MvPolynomial.aeval e)) fun k => by
+      simpa [e, s, MvPolynomial.aeval_esymm_eq_multiset_esymm] using (hxy k).symm) G
 
 /-- The Liu--Zhang `B_q` flow preserves real stability. -/
 theorem MvRealStable.morrisBFlow {q : ℕ} {t : ℝ} (ht : 0 ≤ t)

@@ -366,23 +366,16 @@ theorem affineLineRestriction_derivative_coordinate
     MvPolynomial.eval₂Hom Polynomial.C
       (fun j => Polynomial.C (Function.update z i 0 j) +
         Polynomial.C (Function.update (0 : sigma → ℂ) i 1 j) * Polynomial.X)
+  have hX (j : sigma) : (phi (MvPolynomial.X j)).derivative =
+      phi (MvPolynomial.pderiv i (MvPolynomial.X j)) := by
+    by_cases hji : j = i <;> simp [phi, hji]
   change (phi P).derivative = phi (MvPolynomial.pderiv i P)
   induction P using MvPolynomial.induction_on with
   | C c => simp [phi]
   | add P Q hP hQ => simpa using congrArg₂ (· + ·) hP hQ
   | mul_X P j hP =>
-      by_cases hji : j = i
-      · subst j
-        have hphiX : phi (MvPolynomial.X i) = Polynomial.X := by simp [phi]
-        rw [MvPolynomial.pderiv_mul]
-        simp only [map_mul, map_add, Polynomial.derivative_mul, hP]
-        rw [hphiX, MvPolynomial.pderiv_X_self, map_one,
-          Polynomial.derivative_X]
-      · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by simp [phi, hji]
-        rw [MvPolynomial.pderiv_mul]
-        simp only [map_mul, map_add, Polynomial.derivative_mul, hP]
-        rw [hphiX, MvPolynomial.pderiv_X_of_ne hji, map_zero,
-          Polynomial.derivative_C]
+      rw [MvPolynomial.pderiv_mul]
+      simp only [map_mul, map_add, Polynomial.derivative_mul, hP, hX]
 
 theorem MvUpperHalfPlaneStable.C_mul {sigma : Type*}
     {P : MvPolynomial sigma ℂ} (hP : MvUpperHalfPlaneStable P)

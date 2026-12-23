@@ -110,27 +110,16 @@ theorem aeval_weightNewtonPolynomial_entry_pos {N : ℕ}
     (i j : Fin (N + 1)) (hij : 0 < A i j) :
     0 < (aeval A (weightNewtonPolynomial (N + 1) δ s)) i j := by
   rw [weightNewtonPolynomial, map_sum, Matrix.sum_apply]
-  apply Finset.sum_pos'
-  · intro k hk
-    simp only [Finset.mem_range] at hk
+  refine Finset.sum_pos' (fun k hk => ?_) ⟨1, Finset.mem_range.mpr (by lia), ?_⟩
+  · rw [Finset.mem_range] at hk
     rw [aeval_C_mul_apply]
-    have hcoeff : 0 < newtonCoefficient (N + 1) δ s k :=
-      newtonCoefficient_pos (by lia) hδ hδ1 hs
+    refine mul_nonneg (newtonCoefficient_pos (by lia) hδ hδ1 hs).le ?_
     by_cases htop : k = N + 1
-    · subst k
-      rw [aeval_newtonPolynomial_succ_eq_zero A hA s hspectrum]
-      simp
-    · have hkN : k < N + 1 := by lia
-      exact mul_nonneg hcoeff.le
-        (aeval_newtonPolynomial_entry_nonneg A hA hentry hsimple s hspectrum
-          ⟨k, hkN⟩ i j)
-  · refine ⟨1, Finset.mem_range.mpr (by lia), ?_⟩
-    rw [aeval_C_mul_apply]
-    have hcoeff : 0 < newtonCoefficient (N + 1) δ s 1 :=
-      newtonCoefficient_one_pos (by lia) hδ hδ1 hs
-    have hone : aeval A (newtonPolynomial s 1) = A := by simp [newtonPolynomial, eigenvalue]
-    rw [hone]
-    exact mul_pos hcoeff hij
+    · simp [htop, aeval_newtonPolynomial_succ_eq_zero A hA s hspectrum]
+    · exact aeval_newtonPolynomial_entry_nonneg A hA hentry hsimple s hspectrum ⟨k, by lia⟩ i j
+  · rw [aeval_C_mul_apply, show aeval A (newtonPolynomial s 1) = A by
+      simp [newtonPolynomial, eigenvalue]]
+    exact mul_pos (newtonCoefficient_one_pos (by lia) hδ hδ1 hs) hij
 
 /-! ## Newton kernel signs above matrix dimension
 
@@ -166,24 +155,15 @@ theorem aeval_weightNewtonPolynomial_entry_pos_of_dimension_le {N : ℕ}
     (i j : Fin (N + 1)) (hij : 0 < A i j) :
     0 < (aeval A (weightNewtonPolynomial m δ s)) i j := by
   rw [weightNewtonPolynomial, map_sum, Matrix.sum_apply]
-  apply Finset.sum_pos'
-  · intro k hk
-    simp only [Finset.mem_range] at hk
+  refine Finset.sum_pos' (fun k hk => ?_) ⟨1, Finset.mem_range.mpr (by lia), ?_⟩
+  · rw [Finset.mem_range] at hk
     rw [aeval_C_mul_apply]
-    have hcoeff : 0 < newtonCoefficient m δ s k :=
-      newtonCoefficient_pos (by lia) hδ hδ1 hs
+    refine mul_nonneg (newtonCoefficient_pos (by lia) hδ hδ1 hs).le ?_
     by_cases hlarge : N + 1 ≤ k
-    · rw [aeval_newtonPolynomial_eq_zero_of_dimension_le A hA s hspectrum hlarge]
-      simp
-    · exact mul_nonneg hcoeff.le
-        (aeval_newtonPolynomial_entry_nonneg A hA hentry hsimple s hspectrum
-          ⟨k, by lia⟩ i j)
-  · refine ⟨1, Finset.mem_range.mpr (by lia), ?_⟩
-    rw [aeval_C_mul_apply]
-    have hcoeff : 0 < newtonCoefficient m δ s 1 :=
-      newtonCoefficient_one_pos (by lia) hδ hδ1 hs
-    have hone : aeval A (newtonPolynomial s 1) = A := by simp [newtonPolynomial, eigenvalue]
-    rw [hone]
-    exact mul_pos hcoeff hij
+    · simp [aeval_newtonPolynomial_eq_zero_of_dimension_le A hA s hspectrum hlarge]
+    · exact aeval_newtonPolynomial_entry_nonneg A hA hentry hsimple s hspectrum ⟨k, by lia⟩ i j
+  · rw [aeval_C_mul_apply, show aeval A (newtonPolynomial s 1) = A by
+      simp [newtonPolynomial, eigenvalue]]
+    exact mul_pos (newtonCoefficient_one_pos (by lia) hδ hδ1 hs) hij
 
 end RealRooted.JacobiDeformation

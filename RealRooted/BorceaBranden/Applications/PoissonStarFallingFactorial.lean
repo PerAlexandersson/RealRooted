@@ -30,33 +30,23 @@ private theorem affinePFStep_isPF {D F : ℝ[X]} {r : ℝ}
     (hr : 0 ≤ r) (hDF : Interl D F)
     (hD : IsPFPolynomial D) (hF : IsPFPolynomial F) :
     IsPFPolynomial (affinePFStep r D F) := by
-  have hX : Interl F (X * D) :=
-    interl_mul_X_of_interl hDF hD.hasNonnegCoeffs hF.hasNonnegCoeffs
-  have hXF : Interl F (X * F) :=
-    interl_mul_X_of_interl hF.interl_self hF.hasNonnegCoeffs hF.hasNonnegCoeffs
-  have hcomboX : Interl F (X * D + X * F) := by
-    simpa using interl_nonneg_combo_right_of_common_left_of_nonneg hX hXF
-      hD.X_mul.hasNonnegCoeffs hF.X_mul.hasNonnegCoeffs zero_le_one zero_le_one
-  have hcomboXnn : HasNonnegCoeffs (X * D + X * F) :=
-    hD.X_mul.hasNonnegCoeffs.add hF.X_mul.hasNonnegCoeffs
-  have hcombo : Interl F ((X * D + X * F) + C r * F) := by
-    simpa using interl_nonneg_combo_right_of_common_left_of_nonneg hcomboX
-      hF.interl_self hcomboXnn hF.hasNonnegCoeffs zero_le_one hr
-  have hinterl : Interl F (affinePFStep r D F) := by
-    unfold affinePFStep
-    convert hcombo using 1
-    ring
-  have hnn : HasNonnegCoeffs (affinePFStep r D F) := by
-    unfold affinePFStep
-    exact ((isPFPolynomial_X_add_C hr).mul hF).hasNonnegCoeffs.add
-      hD.X_mul.hasNonnegCoeffs
+  have hA := (isPFPolynomial_X_add_C hr).mul hF
+  have hXF : Interl F ((X + C r) * F) := by
+    simpa [add_mul] using interl_add_right_of_common_left_of_nonneg
+      (interl_mul_X_of_interl hF.interl_self hF.hasNonnegCoeffs hF.hasNonnegCoeffs)
+      (hF.interl_self.C_mul_right_of_nonneg hr) hF.X_mul.hasNonnegCoeffs
+      ((IsPFPolynomial.of_C_nonneg hr).mul hF).hasNonnegCoeffs
+  have hinterl : Interl F (affinePFStep r D F) :=
+    interl_add_right_of_common_left_of_nonneg hXF
+      (interl_mul_X_of_interl hDF hD.hasNonnegCoeffs hF.hasNonnegCoeffs)
+      hA.hasNonnegCoeffs hD.X_mul.hasNonnegCoeffs
   by_cases hF0 : F = 0
-  · rw [affinePFStep, hF0, mul_zero, zero_add]
-    exact hD.X_mul
+  · simpa [affinePFStep, hF0] using hD.X_mul
   rcases hinterl with hleft0 | hright0 | hstrict
   · exact (hF0 hleft0).elim
   · simpa [hright0] using IsPFPolynomial.zero
-  · exact IsPFPolynomial.of_realRooted_nonneg hnn hstrict.2.1.2
+  · exact IsPFPolynomial.of_realRooted_nonneg (hA.hasNonnegCoeffs.add hD.X_mul.hasNonnegCoeffs)
+      hstrict.2.1.2
 
 /-- A nonnegative affine fixed factor preserves the PF cone when the Poisson
 parameter is nonnegative. -/

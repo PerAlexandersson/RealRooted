@@ -93,36 +93,17 @@ a repeated linear factor. It provides an exact regression for the exceptional fa
 theorem affineNegativePowerCoeff_one_sub_X (κ : ℝ) (n : ℕ) :
     affineNegativePowerCoeff κ (1 - PowerSeries.X) PowerSeries.X n =
       C (Ring.multichoose κ n) * (1 + X) ^ n := by
-  unfold affineNegativePowerCoeff
   have harg : PowerSeries.map Polynomial.C (1 - PowerSeries.X : PowerSeries ℝ) -
       PowerSeries.C Polynomial.X * PowerSeries.map Polynomial.C PowerSeries.X - 1 =
       PowerSeries.C (-(1 + Polynomial.X) : Polynomial ℝ) *
         (PowerSeries.X : PowerSeries (Polynomial ℝ)) := by
     simp only [map_sub, map_one, PowerSeries.map_X, map_neg, map_add]
     ring
-  have hsmul := PowerSeries.smul_eq_C_mul (R := Polynomial ℝ)
-    (PowerSeries.X : PowerSeries (Polynomial ℝ)) (-(1 + Polynomial.X))
-  have hrescale :=
-    (PowerSeries.rescale_eq_subst (R := Polynomial ℝ) (-(1 + Polynomial.X))
-      (PowerSeries.binomialSeries (Polynomial ℝ) (-C κ))).trans
-      (congrArg
-        (fun g : PowerSeries (Polynomial ℝ) =>
-          PowerSeries.subst g (PowerSeries.binomialSeries (Polynomial ℝ) (-C κ))) hsmul)
-  rw [harg]
-  calc
-    _ = PowerSeries.coeff n (PowerSeries.rescale (-(1 + Polynomial.X))
-        (PowerSeries.binomialSeries (Polynomial ℝ) (-C κ))) :=
-      congrArg (PowerSeries.coeff n) hrescale.symm
-    _ = (-(1 + X)) ^ n * Ring.choose (-C κ) n := by
-      rw [PowerSeries.coeff_rescale, PowerSeries.binomialSeries_coeff]
-      simp only [smul_eq_mul, mul_one]
-    _ = (1 + X) ^ n * ((-1 : Polynomial ℝ) ^ n * Ring.choose (-C κ) n) := by
-      rw [neg_pow]
-      ring
-    _ = C (Ring.multichoose κ n) * (1 + X) ^ n := by
-      rw [Ring.neg_one_pow_mul_choose_neg,
-        ← Ring.map_multichoose Polynomial.C κ n]
-      ring
+  rw [affineNegativePowerCoeff, harg, ← PowerSeries.smul_eq_C_mul,
+    ← PowerSeries.rescale_eq_subst, PowerSeries.coeff_rescale,
+    PowerSeries.binomialSeries_coeff, smul_eq_mul, mul_one, neg_pow,
+    mul_comm ((-1 : Polynomial ℝ) ^ n), mul_assoc, Ring.neg_one_pow_mul_choose_neg,
+    ← Ring.map_multichoose Polynomial.C κ n, mul_comm]
 
 /-- A nonintegral exponent does not remove the repeated-root exception. -/
 example (n : ℕ) :

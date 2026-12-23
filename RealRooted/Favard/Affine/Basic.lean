@@ -90,25 +90,15 @@ private theorem affineFavardChainPackage_of_param_coeff
           C (β (n + 1)) * P n) :
     ∀ n : Nat, affineFavardChainPackage P n := by
   refine sequence_of_base_and_step ?_ ?_
-  · dsimp [affineFavardChainPackage]
-    refine ⟨?_, ?_, ?_⟩
-    · rw [hP0, hP1]
-      exact interlaces_one_linear (natDegree_C_mul_X_sub_C (hs 0).ne')
-    · simpa only [hP0] using hasPosLeadingCoeff_one
-    · rw [hP1]
-      exact hasPosLeadingCoeff_C_mul_X_sub_C (hs 0)
+  · rw [affineFavardChainPackage, hP0, hP1]
+    exact ⟨interlaces_one_linear (natDegree_C_mul_X_sub_C (hs 0).ne'), hasPosLeadingCoeff_one,
+      hasPosLeadingCoeff_C_mul_X_sub_C (hs 0)⟩
   · rintro n ⟨hInter, hPos_n, hPos_n1⟩
-    have hFavardStep :=
-      strictInterl_affine_favard_step
-        (aPoly := C (s (n + 1)) * X - C (α (n + 1)))
-        (bPoly := C (-β (n + 1))) hInter hPos_n hPos_n1
-        (natDegree_C_mul_X_sub_C (hs (n + 1)).ne')
-        (hasPosLeadingCoeff_C_mul_X_sub_C (hs (n + 1)))
-        (hasPosLeadingCoeff_C_mul_X_sub_C (hs (n + 1))).ne_zero
-        (Polynomial.natDegree_C_mul_le _ _)
-        (by
-          intros
-          simpa using (neg_nonpos.mpr (hβ n).le))
+    have hpos := hasPosLeadingCoeff_C_mul_X_sub_C (t := α (n + 1)) (hs (n + 1))
+    have hFavardStep := strictInterl_affine_favard_step
+      (aPoly := C (s (n + 1)) * X - C (α (n + 1))) (bPoly := C (-β (n + 1)))
+      hInter hPos_n hPos_n1 (natDegree_C_mul_X_sub_C (hs (n + 1)).ne') hpos hpos.ne_zero
+      (Polynomial.natDegree_C_mul_le _ _) fun _ _ => by simpa using (hβ n).le
     dsimp [affineFavardChainPackage]
     grind
 

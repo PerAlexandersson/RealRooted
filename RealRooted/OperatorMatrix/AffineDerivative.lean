@@ -55,23 +55,17 @@ private theorem affineDRow_pf_anchor {a b A B : ℝ}
   let K := C A * p + C B * q
   have hH : IsPFPolynomial H := pf_combo hp hq hpq h.1 h.2.1
   have hK : IsPFPolynomial K := pf_combo hp hq hpq h.2.2.1 h.2.2.2
-  have hKH : Interl K H := interl_nonneg_combos_of_cross hp hq hpq
-    h.1 h.2.2.1 h.2.1 h.2.2.2 hc
-  have heq : affineDRow a b A B p q = H.derivative + K := by
-    simp only [affineDRow, affineD, H, K, derivative_add, derivative_mul, derivative_C,
-      zero_mul, zero_add]
-    ring
-  have hedge := interl_add_left_of_common_right_of_nonneg
-    hH.derivative_interl_self hKH hH.derivative.hasNonnegCoeffs hK.hasNonnegCoeffs
-  rw [heq]
-  refine ⟨?_, hedge⟩
+  have hedge := interl_add_left_of_common_right_of_nonneg hH.derivative_interl_self
+    (interl_nonneg_combos_of_cross hp hq hpq h.1 h.2.2.1 h.2.1 h.2.2.2 hc : Interl K H)
+    hH.derivative.hasNonnegCoeffs hK.hasNonnegCoeffs
+  refine (show affineDRow a b A B p q = H.derivative + K by
+    simp only [affineDRow, affineD, H, K, derivative_add, derivative_C_mul]
+    ring) ▸ ⟨?_, hedge⟩
   by_cases hH0 : H = 0
   · simpa [hH0] using hK
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+  exact IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
     (hH.derivative.hasNonnegCoeffs.add hK.hasNonnegCoeffs)
-  by_cases hout : H.derivative + K = 0
-  · exact Or.inl hout
-  · exact Or.inr (hedge.toStrictInterl_of_ne hout hH0).1.2
+    ((eq_or_ne _ 0).imp_right fun hout => (hedge.toStrictInterl_of_ne hout hH0).1.2)
 
 /-- A safe affine-derivative row precedes its derivative-weighted input sum. -/
 theorem affineDRow_anchor {a b A B : ℝ}

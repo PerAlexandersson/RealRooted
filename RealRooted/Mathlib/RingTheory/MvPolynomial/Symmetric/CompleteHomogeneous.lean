@@ -68,35 +68,16 @@ theorem aeval_hsymm_fin_succ [Algebra R S] (m r : ℕ)
     aeval f (hsymm (Fin (m + 1)) R (r + 1)) =
       aeval (fun i : Fin m => f i.castSucc) (hsymm (Fin m) R (r + 1)) +
         f (Fin.last m) * aeval f (hsymm (Fin (m + 1)) R r) := by
-  rw [aeval_hsymm_eq_sum_sym, aeval_hsymm_eq_sum_sym,
-    aeval_hsymm_eq_sum_sym]
-  rw [Finset.mul_sum]
-  calc
-    (∑ s : Sym (Fin (m + 1)) (r + 1), (s.1.map f).prod) =
-        ∑ s : Sym (Fin (m + 1)) r ⊕ Sym (Fin m) (r + 1),
-          Sum.elim
-            (fun t => f (Fin.last m) * (t.1.map f).prod)
-            (fun t => (t.1.map (fun i => f i.castSucc)).prod) s := by
-      symm
-      apply Fintype.sum_equiv (finLastSymSuccEquiv m r).symm
-      intro s
-      rcases s with s | s
-      · rw [finLastSymSuccEquiv_symm_inl]
-        simp only [Sum.elim_inl]
-        change f (Fin.last m) * (s.1.map f).prod =
-          (Multiset.map f (Fin.last m ::ₘ s.1)).prod
-        simp
-      · rw [finLastSymSuccEquiv_symm_inr]
-        simp [Multiset.map_map]
-    _ = (∑ s : Sym (Fin (m + 1)) r,
-          f (Fin.last m) * (s.1.map f).prod) +
-        ∑ s : Sym (Fin m) (r + 1),
-          (s.1.map (fun i => f i.castSucc)).prod :=
-      Fintype.sum_sum_type _
-    _ = (∑ s : Sym (Fin m) (r + 1),
-          (s.1.map (fun i => f i.castSucc)).prod) +
-        ∑ s : Sym (Fin (m + 1)) r,
-          f (Fin.last m) * (s.1.map f).prod := add_comm _ _
+  rw [aeval_hsymm_eq_sum_sym, aeval_hsymm_eq_sum_sym, aeval_hsymm_eq_sum_sym, Finset.mul_sum]
+  refine (Fintype.sum_equiv (finLastSymSuccEquiv m r).symm
+    (Sum.elim (fun t : Sym (Fin (m + 1)) r => f (Fin.last m) * (t.1.map f).prod)
+      fun t : Sym (Fin m) (r + 1) => (t.1.map fun i => f i.castSucc).prod) _ ?_).symm.trans
+    ((Fintype.sum_sum_type _).trans (add_comm _ _))
+  rintro (s | s)
+  · rw [finLastSymSuccEquiv_symm_inl]
+    simp [Sym.coe_cons]
+  · rw [finLastSymSuccEquiv_symm_inr]
+    simp [Multiset.map_map]
 
 /-- There are no positive-degree complete homogeneous monomials in zero
 variables. -/

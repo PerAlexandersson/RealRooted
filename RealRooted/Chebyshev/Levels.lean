@@ -486,28 +486,21 @@ theorem affineLevel_isPFPolynomial {α lam h : ℝ} {n : ℕ}
     (hh : h ∈ Icc (-1 : ℝ) 1) :
     IsPFPolynomial (affineLevel α lam h n) := by
   let q := (T ℝ n - C h).comp (X + C 1)
-  have hlevel_splits := T_sub_C_splits hn hh
-  have hq_splits : q.Splits := hlevel_splits.comp_X_add_C 1
   have hlevel_pos : HasPosLeadingCoeff (T ℝ n - C h) :=
-    hasPosLeadingCoeff_sub_C (f := T ℝ n) (by simp [HasPosLeadingCoeff])
-      (by simpa using hn) h
-  have hq_pos : HasPosLeadingCoeff q :=
-    HasPosLeadingCoeff.comp_X_add_C hlevel_pos 1
-  have hq_roots : ∀ r ∈ q.roots, r ≤ 0 := by
-    intro r hr
+    hasPosLeadingCoeff_sub_C (f := T ℝ n) (by simp [HasPosLeadingCoeff]) (by simpa using hn) h
+  have hq_pos : HasPosLeadingCoeff q := HasPosLeadingCoeff.comp_X_add_C hlevel_pos 1
+  have hq_splits : q.Splits := (T_sub_C_splits hn hh).comp_X_add_C 1
+  have hq_roots : ∀ r ∈ q.roots, r ≤ 0 := fun r hr => by
     have hq_root := (Polynomial.mem_roots hq_pos.ne_zero).mp hr
     have hlevel_root : (T ℝ n - C h).IsRoot (r + 1) := by
       simpa [q, Polynomial.IsRoot.def] using hq_root
-    have hlevel_mem := (Polynomial.mem_roots hlevel_pos.ne_zero).mpr hlevel_root
-    have ht_mem := T_sub_C_roots_mem_Icc hn hh (r + 1) hlevel_mem
-    linarith [ht_mem.2]
-  have hq_nonneg : HasNonnegCoeffs q :=
+    linarith [(T_sub_C_roots_mem_Icc hn hh (r + 1)
+      ((Polynomial.mem_roots hlevel_pos.ne_zero).mpr hlevel_root)).2]
+  have hq_pf := IsPFPolynomial.of_realRooted_nonneg
     ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hq_splits).2
-      ⟨hq_pos, hq_roots⟩).1
-  have hq_pf := IsPFPolynomial.of_realRooted_nonneg hq_nonneg hq_splits
-  have hscaled := hq_pf.comp_C_mul_X_add_C hlam (show 0 ≤ (0 : ℝ) by rfl)
-  have hfinal := hscaled.const_mul hα
-  simpa [q, affineLevel, Polynomial.comp_assoc, add_comm] using hfinal
+      ⟨hq_pos, hq_roots⟩).1 hq_splits
+  simpa [q, affineLevel, Polynomial.comp_assoc, add_comm] using
+    (hq_pf.comp_C_mul_X_add_C hlam (show 0 ≤ (0 : ℝ) by rfl)).const_mul hα
 
 /-- At an interior height, a positive affine Chebyshev level splits with simple
 roots, all in the open transported interval `(-2 / lam, 0)`. -/

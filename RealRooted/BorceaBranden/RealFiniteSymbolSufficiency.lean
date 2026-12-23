@@ -108,29 +108,10 @@ theorem algebraicSymbol_complexificationDegreeBoxLinearMap
     MvPolynomial.algebraicSymbol κ (complexificationDegreeBoxLinearMap κ T) =
       complexifyMv (MvPolynomial.algebraicSymbol κ T) := by
   classical
-  simp only [MvPolynomial.algebraicSymbol_eq_sum]
-  change (∑ m, MvPolynomial.C (MvPolynomial.boxChoose κ m.1 : ℂ) *
-      MvPolynomial.rename Sum.inl
-        (complexificationDegreeBoxLinearMap κ T
-          (MvPolynomial.basisDegreeOfLE κ m)) *
-        MvPolynomial.rightComplementMonomial κ m.1) =
-    MvPolynomial.map Complex.ofRealHom
-      (∑ m, MvPolynomial.C (MvPolynomial.boxChoose κ m.1 : ℝ) *
-        MvPolynomial.rename Sum.inl
-          (T (MvPolynomial.basisDegreeOfLE κ m)) *
-          MvPolynomial.rightComplementMonomial κ m.1)
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro m _hm
-  have hright :
-      MvPolynomial.map Complex.ofRealHom
-          (MvPolynomial.rightComplementMonomial (R := ℝ) (τ := σ) κ m.1) =
-        MvPolynomial.rightComplementMonomial (R := ℂ) (τ := σ) κ m.1 := by
-    simp [MvPolynomial.rightComplementMonomial]
+  simp only [MvPolynomial.algebraicSymbol_eq_sum, complexifyMv, map_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
   rw [complexificationDegreeBoxLinearMap_basis]
-  simp only [map_mul, MvPolynomial.map_C, MvPolynomial.map_rename,
-    hright, complexifyMv]
-  norm_cast
+  simp [MvPolynomial.rightComplementMonomial, complexifyMv, MvPolynomial.map_rename]
 
 /-- The positive algebraic-symbol branch of Borcea--Brändén,
 arXiv:0809.0401, Theorem 1.2 preserves real stability on a degree box. -/

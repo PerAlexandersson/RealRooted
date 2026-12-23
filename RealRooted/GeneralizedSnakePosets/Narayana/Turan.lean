@@ -169,24 +169,10 @@ theorem affineModifiedNarayanaShifted_right_eval_mul_prev_eq_neg_turan
         narayanaDifference modifiedNarayanaPolynomial (m + 1)).eval r) *
       (modifiedNarayanaPolynomial (m - 1)).eval r =
         -modifiedNarayanaTuran m r := by
-  let A := (C lam * X + C mu : ℝ[X]).eval r
-  let p₀ := (modifiedNarayanaPolynomial (m - 1)).eval r
-  let p₁ := (modifiedNarayanaPolynomial m).eval r
-  let p₂ := (modifiedNarayanaPolynomial (m + 1)).eval r
-  have hrel : A * p₀ + (p₁ - p₀) = 0 := by
-    simpa [Polynomial.IsRoot.def, narayanaDifference, A, p₀, p₁,
-      Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul] using hr
-  have hrel' : (A - 1) * p₀ = -p₁ := by linarith
-  calc
-    (((C lam * X + C mu) * modifiedNarayanaPolynomial m +
-        narayanaDifference modifiedNarayanaPolynomial (m + 1)).eval r) *
-      (modifiedNarayanaPolynomial (m - 1)).eval r
-        = (A * p₁ + (p₂ - p₁)) * p₀ := by
-            simp [narayanaDifference, A, p₀, p₁, p₂, Polynomial.eval_add,
-              Polynomial.eval_sub, Polynomial.eval_mul]
-    _ = p₂ * p₀ + ((A - 1) * p₀) * p₁ := by ring
-    _ = p₂ * p₀ - p₁ ^ 2 := by rw [hrel']; ring
-    _ = -modifiedNarayanaTuran m r := by simp [modifiedNarayanaTuran, p₀, p₁, p₂]
+  simp only [Polynomial.IsRoot.def, narayanaDifference, eval_add, eval_sub, eval_mul, eval_C,
+    eval_X, Nat.add_sub_cancel] at hr ⊢
+  simp only [modifiedNarayanaTuran]
+  linear_combination (modifiedNarayanaPolynomial m).eval r * hr
 
 /-- A pointwise nonnegative Turan determinant gives the shifted affine-Narayana
 right-hand sign test at a root of the left-hand polynomial. -/

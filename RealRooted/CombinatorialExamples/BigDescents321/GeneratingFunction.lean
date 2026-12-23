@@ -280,28 +280,21 @@ theorem aeval_refHom (hc : c ≠ 0) (k : ℕ) :
   induction k using Nat.strong_induction_on with
   | _ k ih =>
     match k with
-    | 0 => simp
-    | 1 => simp
+    | 0 | 1 => simp
     | k + 2 =>
+      have hs : ∀ i ∈ Finset.range (k + 1),
+          aeval c (refHom i) * aeval c (refHom (k - i)) =
+          (c / 2) ^ k * ((motzkinRef i : ℝ[X]).eval (1 - (c ^ 2)⁻¹) *
+            (motzkinRef (k - i) : ℝ[X]).eval (1 - (c ^ 2)⁻¹)) := fun i hi => by
+        have := Finset.mem_range.mp hi
+        rw [ih i (by lia), ih (k - i) (by lia), mul_mul_mul_comm, ← pow_add,
+          Nat.add_sub_cancel' (by lia)]
       rw [refHom_add_two, motzkinRef_add_two]
       simp only [map_add, map_mul, map_sum, aeval_X, aeval_C, map_sub, map_pow, map_one,
-        eval_add, eval_mul, eval_X, eval_finsetSum, eval_ofNat, ih (k + 1) (by lia)]
-      rw [mul_add, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-      have hs : ∀ i ∈ Finset.range (k + 1),
-          (c / 2) ^ (k + 2) * ((1 - (c ^ 2)⁻¹) *
-            ((motzkinRef i : ℝ[X]).eval (1 - (c ^ 2)⁻¹) *
-              (motzkinRef (k - i) : ℝ[X]).eval (1 - (c ^ 2)⁻¹))) =
-          algebraMap ℚ ℝ (1 / 4) * (c ^ 2 - 1) *
-            (aeval c (refHom i) * aeval c (refHom (k - i))) := by
-        intro i hi
-        have hi' := Finset.mem_range.mp hi
-        rw [ih i (by lia), ih (k - i) (by lia)]
-        have hk : (c / 2) ^ (k + 2) = (c / 2) ^ 2 * ((c / 2) ^ i * (c / 2) ^ (k - i)) := by
-          rw [← pow_add, ← pow_add]; congr 1; lia
-        rw [hk, map_div₀, map_one, map_ofNat]
-        field_simp
-        ring
-      rw [Finset.sum_congr rfl hs]
+        eval_add, eval_mul, eval_X, eval_finsetSum, eval_ofNat, map_div₀, map_ofNat,
+        ih (k + 1) (by lia)]
+      rw [Finset.sum_congr rfl hs, ← Finset.mul_sum]
+      field_simp
       ring
 
 theorem aeval_firstReturnHom (hc : c ≠ 0) (j : ℕ) :
