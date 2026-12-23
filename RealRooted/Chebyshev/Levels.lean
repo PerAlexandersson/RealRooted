@@ -143,25 +143,18 @@ theorem splits_sub_C_iff_eval_secondDerivative_nonpos {f : ℝ[X]}
   have hder_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative (by lia)
   have hlevel_pos : HasPosLeadingCoeff (f - C s) :=
     hasPosLeadingCoeff_sub_C hf_pos (by lia) s
+  have hlevel_degree : (f - C s).natDegree = f.natDegree := natDegree_sub_C
   have hder_degree : f.derivative.natDegree = f.natDegree - 1 :=
     f.natDegree_derivative
   constructor
   · intro hlevel_splits r hr
-    have hinter0 :=
-      (derivative_interlaces_of_natDegree_ne_zero hlevel_splits (by
-        rw [Polynomial.natDegree_sub_C]
-        lia)).toStrictInterl
     have hinter : StrictInterl f.derivative (f - C s) := by
-      simpa only [Polynomial.derivative_sub, Polynomial.derivative_C, sub_zero] using hinter0
-    have hsign := hinter.eval_mul_derivative_nonpos_of_left_root hder_pos hlevel_pos hr
-    simpa [Polynomial.eval_sub, mul_comm] using hsign
+      simpa using
+        (derivative_interlaces_of_natDegree_ne_zero hlevel_splits (by lia)).toStrictInterl
+    simpa [mul_comm] using hinter.eval_mul_derivative_nonpos_of_left_root hder_pos hlevel_pos hr
   · intro hsign
-    have hinter : StrictInterl f.derivative (f - C s) :=
-      strictInterl_of_eval_mul_derivative_nonpos hder_pos hder_splits hder_nodup
-        hlevel_pos (by rw [Polynomial.natDegree_sub_C, hder_degree]; lia)
-        (by rw [Polynomial.natDegree_sub_C, hder_degree]; lia) fun r hr ↦ by
-          simpa [Polynomial.eval_sub, mul_comm] using hsign r hr
-    exact hinter.2.1.2
+    exact (strictInterl_of_eval_mul_derivative_nonpos hder_pos hder_splits hder_nodup
+      hlevel_pos (by lia) (by lia) fun r hr ↦ by simpa [mul_comm] using hsign r hr).2.1.2
 
 /-- Strict critical-value signs make the corresponding constant level split with simple roots. -/
 theorem isSimpleRealRooted_sub_C_of_eval_secondDerivative_neg {f : ℝ[X]}

@@ -657,25 +657,17 @@ theorem splits_fPolynomial {d : ℕ} {p : ℝ[X]} (hpdeg : p.natDegree ≤ d) (h
   | succ d ih =>
       by_cases hpd : p.natDegree ≤ d
       · rw [fPolynomial_succ_of_natDegree_le hpd]
-        refine Splits.mul ?_ (ih hpd hp)
-        simpa using Splits.X_add_C (1 : ℝ)
+        exact Splits.mul (by simpa using Splits.X_add_C (1 : ℝ)) (ih hpd hp)
       by_cases hp0 : p = 0
       · simp [hp0]
-      have hcard : 0 < p.roots.card := by
-        rw [Polynomial.splits_iff_card_roots.mp hp]
+      obtain ⟨r, hr⟩ := hp.exists_eval_eq_zero (natDegree_pos_iff_degree_pos.mp (by lia)).ne'
+      have h := mul_divByMonic_eq_iff_isRoot.mpr hr
+      have hqdeg : (p /ₘ (X - C r)).natDegree ≤ d := by
+        rw [natDegree_divByMonic _ (monic_X_sub_C r), natDegree_X_sub_C]
         lia
-      obtain ⟨r, hr⟩ := Multiset.card_pos_iff_exists_mem.mp hcard
-      obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr ((mem_roots hp0).mp hr)
-      have hq0 : q ≠ 0 := by
-        rintro rfl
-        simp_all
-      have hqdeg : q.natDegree ≤ d := by
-        have h := congrArg natDegree hq
-        rw [natDegree_mul (X_sub_C_ne_zero r) hq0, natDegree_X_sub_C] at h
-        lia
-      rw [hq, fPolynomial_X_sub_C_mul_succ d r hqdeg]
+      rw [← h, fPolynomial_X_sub_C_mul_succ d r hqdeg]
       exact (Splits.of_natDegree_le_one (by compute_degree)).mul
-        (ih hqdeg (hp.of_dvd hp0 ⟨X - C r, by rw [hq, mul_comm]⟩))
+        (ih hqdeg (hp.of_dvd hp0 (Dvd.intro_left _ h)))
 
 /-- The Brändén--Solus `f`-polynomial transform preserves real-rootedness on
 nonnegative-coefficient inputs of degree at most `d`. -/

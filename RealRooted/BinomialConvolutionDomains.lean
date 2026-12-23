@@ -54,22 +54,15 @@ theorem splits_square_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A) (r : �
       C (1 + θ⁻¹ * A) * X ^ 2 + C (θ⁻¹ * B - 2 * r) * X + C (r ^ 2 + θ⁻¹ * D) := by
     simp only [map_add, map_sub, map_mul, map_one, map_ofNat, map_pow]
     ring
-  rw [he, quadraticPoly_splits_iff_le (by positivity : 0 < 1 + θ⁻¹ * A)]
   have hθ0 : θ ≠ 0 := hθ.ne'
   have heq : θ ^ 2 * ((θ⁻¹ * B - 2 * r) ^ 2 -
       4 * (1 + θ⁻¹ * A) * (r ^ 2 + θ⁻¹ * D)) =
       B ^ 2 - 4 * A * D - 4 * θ * (A * r ^ 2 + B * r + D) := by
     field_simp
     ring
-  have hpos : 0 < θ ^ 2 := sq_pos_of_pos hθ
-  constructor
-  · intro h
-    have := mul_nonneg hpos.le (sub_nonneg.mpr h)
-    linarith
-  · intro h
-    have : 0 ≤ θ ^ 2 * ((θ⁻¹ * B - 2 * r) ^ 2 -
-        4 * (1 + θ⁻¹ * A) * (r ^ 2 + θ⁻¹ * D)) := by linarith
-    exact sub_nonneg.mp ((mul_nonneg_iff_of_pos_left hpos).mp this)
+  rw [he, quadraticPoly_splits_iff_le (by positivity : 0 < 1 + θ⁻¹ * A), ← sub_nonneg,
+    ← sub_nonneg (b := 4 * θ * (A * r ^ 2 + B * r + D)), ← heq]
+  exact (mul_nonneg_iff_of_pos_left (sq_pos_of_pos hθ)).symm
 
 /-- Every source set on which the canonical quadratic map preserves splitting
 is contained in the sharp square-test domain. -/

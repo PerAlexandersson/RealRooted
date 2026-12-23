@@ -62,27 +62,13 @@ theorem splits_nodup_even_of_alternating (k : ℕ)
       ∀ z ∈ (polynomial (2 * (k + 1))).roots, z < rightEdge := by
   let p := polynomial (2 * (k + 1))
   let x : Fin (2 * k + 1 + 1) → ℝ := fun j ↦ s j.rev
-  have hx : StrictMono x := fun _ _ hij ↦ hs (Fin.rev_strictAnti hij)
-  have hd : p.natDegree = 2 * k + 1 + 1 := by
-    dsimp [p]
-    rw [natDegree_polynomial_even]
-    lia
-  have hl : 0 < p.leadingCoeff := by
-    rw [(monic_polynomial_even (k + 1)).leadingCoeff]
-    norm_num
+  have hd : p.natDegree = 2 * k + 1 + 1 := (natDegree_polynomial_even _).trans (by lia)
+  have hl : 0 < p.leadingCoeff := (monic_polynomial_even (k + 1)).leadingCoeff ▸ one_pos
   have hn : p.eval (x 0) < 0 := by
-    have h := hsign (Fin.last (2 * k + 1))
-    simp only [Fin.val_last, pow_add, pow_mul, neg_one_sq, one_pow, pow_one,
-      one_mul, neg_one_mul] at h
-    simpa [x, p] using h
+    simpa [x, p, pow_succ, pow_mul] using hsign (Fin.last (2 * k + 1))
   obtain ⟨a, ha, hpos⟩ := RealRooted.exists_left_endpoint_sign hd hl (x 0)
-  have hpa : 0 < p.eval a := by simpa [pow_add, pow_mul] using hpos
-  apply splits_nodup_lt_of_left_sign hd.le x hx
-  · have hsign' : ∀ j, 0 < (-1 : ℝ) ^ ((0 : ℤ) + (j.val : ℤ)) * p.eval (s j) := by
-      simpa [p] using hsign
-    exact eval_mul_eval_rev_neg s hsign'
-  · exact hmem _
-  · exact ha
-  · exact mul_neg_of_pos_of_neg hpa hn
+  exact splits_nodup_lt_of_left_sign hd.le x (fun _ _ hij ↦ hs (Fin.rev_strictAnti hij))
+    (eval_mul_eval_rev_neg (L := 0) s (by simpa [p] using hsign)) (hmem _) ha
+    (mul_neg_of_pos_of_neg (by simpa [pow_add, pow_mul] using hpos) hn)
 
 end RealRooted.EffectiveBKW.Tiling4

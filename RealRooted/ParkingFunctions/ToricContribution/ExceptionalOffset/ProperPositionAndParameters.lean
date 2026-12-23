@@ -401,32 +401,17 @@ private theorem splits_of_coeff_tendsto_of_natDegree_eq {Q : ℝ[X]}
     (hsplits : ∀ n, (Qn n).Splits)
     (hcoeff : ∀ k, Filter.Tendsto (fun n => (Qn n).coeff k) Filter.atTop
       (nhds (Q.coeff k))) : Q.Splits := by
-  have hQlead : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hQ
-  let q := C Q.leadingCoeff⁻¹ * Q
-  let qn : ℕ → ℝ[X] := fun n => C Q.leadingCoeff⁻¹ * Qn n
-  have hqMonic : q.Monic := by
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    exact inv_mul_cancel₀ hQlead
-  have hqnMonic : ∀ n, (qn n).Monic := by
-    intro n
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [hlead]
-    exact inv_mul_cancel₀ hQlead
-  have hqnDegree : ∀ n, (qn n).natDegree = q.natDegree := by
-    intro n
-    dsimp only [qn, q]
-    rw [Polynomial.natDegree_C_mul (inv_ne_zero hQlead),
-      Polynomial.natDegree_C_mul (inv_ne_zero hQlead), hdegree]
-  have hqSplits := splits_of_monic_of_coeff_tendsto hqMonic hqnMonic hqnDegree
-    (fun n => (hsplits n).C_mul Q.leadingCoeff⁻¹) (fun k => by
-      dsimp only [qn, q]
-      simp only [coeff_C_mul]
-      exact tendsto_const_nhds.mul (hcoeff k))
-  have hscaled := hqSplits.C_mul Q.leadingCoeff
-  rw [show C Q.leadingCoeff * q = Q by
-    dsimp only [q]
-    rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hQlead, C_1, one_mul]] at hscaled
-  exact hscaled
+  have hc : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hQ
+  have hmonic (R : ℝ[X]) (h : R.leadingCoeff = Q.leadingCoeff) :
+      (C Q.leadingCoeff⁻¹ * R).Monic :=
+    monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [h, inv_mul_cancel₀ hc])
+  have := (splits_of_monic_of_coeff_tendsto (g := fun n => C Q.leadingCoeff⁻¹ * Qn n)
+    (hmonic Q rfl) (fun n => hmonic _ (hlead n))
+    (fun n => by simp only [natDegree_C_mul (inv_ne_zero hc), hdegree])
+    (fun n => (hsplits n).C_mul _)
+    (fun k => by
+      simpa only [coeff_C_mul] using tendsto_const_nhds.mul (hcoeff k))).C_mul Q.leadingCoeff
+  rwa [← mul_assoc, ← C_mul, mul_inv_cancel₀ hc, C_1, one_mul] at this
 
 /-- The lower endpoint and a larger parameter are positive with independent top coefficients. -/
 private theorem exceptionalEulerInverse_lower_endpoint_data

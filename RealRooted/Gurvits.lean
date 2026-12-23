@@ -105,18 +105,11 @@ theorem splits_map_finSuccEquiv {p : MvPolynomial (Fin (n + 1)) ℝ}
     rw [complexifyMv_specializeAtList, eval_specializeAtList, hass, eval_cons_complexifyMv]
   rcases hp.specializeAtList_general c l with h0 | hstab
   · have hu : u = 0 := by
-      apply Polynomial.funext
-      intro r
-      have h := key r
-      rw [h0, complexify, Polynomial.eval_map,
-        show (r : ℂ) = Complex.ofRealHom r from rfl, Polynomial.eval₂_at_apply] at h
-      rw [Polynomial.eval_zero]
-      exact_mod_cast (by simpa [complexifyMv] using h.symm : ((u.eval r : ℝ) : ℂ) = 0)
-    rw [hu]
-    exact Polynomial.Splits.zero
-  · exact IsUpperHalfPlaneStable.splits_complexify fun t ht => by
-      rw [← key]
-      exact hstab (fun _ => t) fun _ => ht
+      simpa [complexify] using Polynomial.funext (p := complexify u) (q := 0)
+        fun t => by simpa [complexifyMv, h0] using (key t).symm
+    exact hu ▸ Polynomial.Splits.zero
+  · exact IsUpperHalfPlaneStable.splits_complexify fun t ht =>
+      key t ▸ hstab (fun _ => t) fun _ => ht
 
 /-- **Gurvits' inequality, degree-sensitive form.**  For a weakly real-stable `p` in `k + 1`
 variables with nonnegative coefficients and degree at most `d` in `x₀`,

@@ -29,24 +29,15 @@ theorem splits_of_strict_sign_changes {p : ℝ[X]} {rs : List ℝ}
         rs = pre ++ r₁ :: r₂ :: rest →
         p.eval r₁ * p.eval r₂ < 0) :
     p.Splits := by
-  have hrs_weak : rs.Pairwise (· ≤ ·) :=
-    hrs.imp fun h => le_of_lt h
   obtain ⟨us, hus_len, _, hus_roots, hus_strict⟩ :=
     RealRooted.exists_roots_strictly_interlacing_of_consecutive_signs
-      (F := p) hrs_weak hsign
-  have hus_nodup : us.Nodup := by
-    rw [List.nodup_iff_pairwise_ne]
-    exact hus_strict.imp fun h => ne_of_lt h
-  have hus_sub : (↑us : Multiset ℝ) ≤ p.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hus_nodup)]
-    intro r hr
-    simp_all
-  apply Polynomial.splits_iff_card_roots.mpr
-  apply le_antisymm (card_roots' p)
-  calc
-    p.natDegree = us.length := by lia
-    _ = (↑us : Multiset ℝ).card := (Multiset.coe_card us).symm
-    _ ≤ p.roots.card := Multiset.card_le_card hus_sub
+      (F := p) (hrs.imp le_of_lt) hsign
+  have hus_nodup : us.Nodup := List.nodup_iff_pairwise_ne.2 (hus_strict.imp ne_of_lt)
+  have hus_sub : (↑us : Multiset ℝ) ≤ p.roots :=
+    (Multiset.le_iff_subset (Multiset.coe_nodup.mpr hus_nodup)).2 fun r hr => by simp_all
+  have := Multiset.card_le_card hus_sub
+  rw [Multiset.coe_card] at this
+  exact Polynomial.splits_iff_card_roots.mpr (le_antisymm (card_roots' p) (by lia))
 
 /-- Finite-index form of `splits_of_strict_sign_changes`. -/
 theorem splits_of_strict_sign_changes_fin {p : ℝ[X]} {d : ℕ}
@@ -65,17 +56,11 @@ theorem splits_of_strict_sign_changes_fin {p : ℝ[X]} {d : ℕ}
     have hlength := congrArg List.length heq
     simp only [List.length_ofFn, List.length_append, List.length_cons] at hlength
     have hi : pre.length < d := by lia
-    let i : Fin d := ⟨pre.length, hi⟩
-    have hi₁ : pre.length < d + 1 := by lia
-    have hi₂ : pre.length + 1 < d + 1 := by lia
     have hget₁ := congrArg (fun l : List ℝ => l[pre.length]?) heq
     have hget₂ := congrArg (fun l : List ℝ => l[pre.length + 1]?) heq
-    simp only [List.getElem?_ofFn, hi₁] at hget₁
-    simp only [List.getElem?_ofFn, hi₂] at hget₂
+    simp only [List.getElem?_ofFn, Nat.lt_succ_of_lt hi, Nat.succ_lt_succ hi] at hget₁ hget₂
     simp at hget₁ hget₂
-    have hs := hsign i
-    have hfin₁ : (⟨pre.length, hi₁⟩ : Fin (d + 1)) = i.castSucc := by grind
-    grind
+    simpa [← hget₁, ← hget₂] using hsign ⟨pre.length, hi⟩
 
 /-- A positive-leading degree-`d` polynomial has the sign `(-1)^d`
 sufficiently far to the left. -/

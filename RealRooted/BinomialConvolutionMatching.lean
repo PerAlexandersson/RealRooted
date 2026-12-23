@@ -165,18 +165,11 @@ theorem splits_matchingDerivativeMap_of_pos_roots_le_one {a b : ℝ}
   push Not at hn
   obtain ⟨r, hr, hrpos⟩ := hn
   obtain ⟨q, hq⟩ := (dvd_iff_isRoot.mpr ((mem_roots hf0).mp hr))
-  have hq0 : q ≠ 0 := by intro h; rw [h, mul_zero] at hq; exact hf0 hq
-  have hqs : q.Splits := (splits_mul (X_sub_C_ne_zero r) hq0).mp (hq ▸ hf) |>.2
-  have hqroot : IsRealRootedIn (Iic 0) q := by
-    refine ⟨hq0, hqs, fun y hy => ?_⟩
-    have hc := hcard
-    rw [hq, roots_mul (mul_ne_zero (X_sub_C_ne_zero r) hq0), roots_X_sub_C,
-      Multiset.singleton_add, Multiset.filter_cons_of_pos _ hrpos, Multiset.card_cons] at hc
-    have hempty : q.roots.filter (0 < ·) = 0 := Multiset.card_eq_zero.mp (by lia)
-    by_contra hypos
-    have hmem : y ∈ q.roots.filter (0 < ·) := Multiset.mem_filter.mpr ⟨hy, lt_of_not_ge hypos⟩
-    rw [hempty] at hmem
-    exact Multiset.notMem_zero y hmem
+  have hq0 : q ≠ 0 := right_ne_zero_of_mul (a := X - C r) (hq ▸ hf0)
+  have hqroot : IsRealRootedIn (Iic 0) q :=
+    ⟨hq0, hf.of_dvd hf0 (Dvd.intro_left _ hq.symm), by
+      simpa [hq, roots_mul (mul_ne_zero (X_sub_C_ne_zero r) hq0), hrpos,
+        Multiset.filter_cons] using hcard⟩
   obtain ⟨c, hc, p, hp, _, hqp⟩ := Poisson.exists_isPFPolynomial_of_isRealRootedIn_Iic hqroot
   rw [hq, hqp, show (X - C r) * (C c * p) = C c * ((X + C (-r)) * p) by
     rw [C_neg]; ring, linearMap_C_mul]

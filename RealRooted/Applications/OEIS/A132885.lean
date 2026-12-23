@@ -117,22 +117,12 @@ theorem splits_simple_roots_neg {n : ℕ} (hn : 2 ≤ n) :
       (by norm_num) (by norm_num)
   · have hm : 1 ≤ m := by lia
     rw [polynomial_odd]
-    have hpackage := JacobiDeformation.polynomial_strict_splits_simple_roots_neg hm
-      (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 3 / 2)
-      (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 1 / 4)
-      (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)
-    have hscale : 0 < (m : ℝ) + 1 := by positivity
-    refine ⟨?_, ?_, ?_⟩
-    · exact hpackage.1.C_mul ((m : ℝ) + 1)
-    · refine HasSimpleRoots.of_roots_nodup
-        (mul_ne_zero (C_ne_zero.mpr hscale.ne') hpackage.2.1.ne_zero) ?_
-      rw [Polynomial.roots_C_mul _ hscale.ne']
-      exact hpackage.2.1.roots_nodup
-    · intro r hr
-      have hr' : r ∈
-          (JacobiDeformation.polynomial m (1 / 2) 1 (3 / 2) 1 (1 / 4)).roots := by
-        rwa [Polynomial.roots_C_mul _ hscale.ne'] at hr
-      exact hpackage.2.2 r hr'
+    obtain ⟨hs, hsr, hneg⟩ := JacobiDeformation.polynomial_strict_splits_simple_roots_neg
+      (δ := 1 / 2) (c := 1) (d := 3 / 2) (U := 1) (V := 1 / 4) hm (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    have hscale : (m : ℝ) + 1 ≠ 0 := by positivity
+    exact ⟨hs.C_mul _, hsr.C_mul hscale, fun r hr =>
+      hneg r (by rwa [roots_C_mul _ hscale] at hr)⟩
 
 /-- Every A132885 row has nonnegative coefficients. -/
 theorem hasNonnegCoeffs_polynomial (n : ℕ) : HasNonnegCoeffs (polynomial n) := by

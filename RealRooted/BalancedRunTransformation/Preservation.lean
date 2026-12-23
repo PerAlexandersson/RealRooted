@@ -298,26 +298,16 @@ theorem splits_of_signedParityLift_splits
   intro w hw
   by_cases hw0 : w = 0
   · simp [hw0]
-  obtain ⟨z, hz⟩ : ∃ z : ℂ, z ^ 2 = -w⁻¹ := by
-    obtain ⟨z, hzroot⟩ := Complex.exists_root
-      (f := X ^ 2 - C (-w⁻¹))
-      (by rw [Polynomial.degree_X_pow_sub_C (by norm_num)]; norm_num)
-    have hz' : z ^ 2 - (-w⁻¹) = 0 := by
-      simpa [Polynomial.IsRoot, eval_sub, eval_pow, eval_X, eval_C] using hzroot
-    exact ⟨z, by linear_combination hz'⟩
+  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (-w⁻¹) two_pos
   have hz0 : z ≠ 0 := by
     rintro rfl
     simp [hw0] at hz
   have hsub : -(z ^ 2)⁻¹ = w := by
     rw [hz]
     simp
-  have hzroot : (signedParityLift n q).aeval z = 0 := by
-    rw [aeval_signedParityLift hq hz0, hsub, hw, mul_zero]
-  have hzim : z.im = 0 :=
-    im_eq_zero_of_aeval_eq_zero hlift0 h hzroot
-  have hsq : (z ^ 2).im = 0 := by
-    rw [pow_two, Complex.mul_im, hzim]
-    ring
+  have hzim : z.im = 0 := im_eq_zero_of_aeval_eq_zero hlift0 h
+    (by rw [aeval_signedParityLift hq hz0, hsub, hw, mul_zero])
+  have hsq : (z ^ 2).im = 0 := by simp [sq, hzim]
   rw [← hsub, Complex.neg_im, Complex.inv_im, hsq]
   simp
 

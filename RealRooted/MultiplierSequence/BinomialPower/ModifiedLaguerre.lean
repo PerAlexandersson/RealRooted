@@ -212,34 +212,24 @@ theorem splits_modifiedLaguerre_of_mem_Icc (n : ℕ) {s : ℝ} (hs : s ∈ Icc 1
     (modifiedLaguerre n s).Splits := by
   by_cases hn : n = 0
   · subst n
-    have heq : modifiedLaguerre 0 s = 1 := by
-      rw [modifiedLaguerre, factorialJensenPolynomial, jensenPolynomial_zero]
-      simp only [reciprocalFactorialPower, Nat.factorial_zero, Nat.cast_one, Real.one_rpow,
-        inv_one, C_1, one_comp]
-    rw [heq]
+    simp only [modifiedLaguerre, factorialJensenPolynomial, jensenPolynomial_zero,
+      reciprocalFactorialPower, Nat.factorial_zero, Nat.cast_one, Real.one_rpow, inv_one, C_1,
+      one_comp]
     exact Splits.one
   let A : Set (Icc (1 : ℝ) 2) := {t | (modifiedLaguerre n t).Splits}
-  have hclosed : IsClosed A :=
-    (isClosed_setOf_splits_modifiedLaguerre n).preimage continuous_subtype_val
   have hopen : IsOpen A := by
-    rw [isOpen_iff_mem_nhds]
-    intro t ht
-    have hdegree : ∀ᶠ u in 𝓝 (t : ℝ), (modifiedLaguerre n u).natDegree = n :=
-      Filter.Eventually.of_forall (natDegree_modifiedLaguerre n)
+    refine isOpen_iff_mem_nhds.mpr fun t ht => ?_
     obtain ⟨ξ, _, hlocal⟩ := exists_eventually_polynomial_root_branches
-      (modifiedLaguerre n) hn hdegree ht
+      (modifiedLaguerre n) hn (Filter.Eventually.of_forall (natDegree_modifiedLaguerre n)) ht
       (hasSimpleRoots_modifiedLaguerre_of_mem_Icc n t.property)
       (fun x _ => (contDiff_eval_modifiedLaguerre n).contDiffAt)
-    have hevent : ∀ᶠ u in 𝓝 (t : ℝ), (modifiedLaguerre n u).Splits :=
-      hlocal.mono fun _ h => h.1
-    exact (continuous_subtype_val.tendsto t) hevent
+    exact (continuous_subtype_val.tendsto t) (hlocal.mono fun _ h => h.1)
   let : PreconnectedSpace (Icc (1 : ℝ) 2) := Subtype.preconnectedSpace isPreconnected_Icc
-  have hbase : (⟨1, by norm_num⟩ : Icc (1 : ℝ) 2) ∈ A := by
-    change (modifiedLaguerre n 1).Splits
-    exact (isSimpleRealRooted_factorialJensenPolynomial_one n).2.1.comp_neg_X
-  have hall := IsClopen.eq_univ ⟨hclosed, hopen⟩ ⟨_, hbase⟩
-  have hmem : (⟨s, hs⟩ : Icc (1 : ℝ) 2) ∈ A := by rw [hall]; trivial
-  exact hmem
+  have hbase : (⟨1, by norm_num⟩ : Icc (1 : ℝ) 2) ∈ A :=
+    (isSimpleRealRooted_factorialJensenPolynomial_one n).2.1.comp_neg_X
+  have hall := IsClopen.eq_univ ⟨(isClosed_setOf_splits_modifiedLaguerre n).preimage
+    continuous_subtype_val, hopen⟩ ⟨_, hbase⟩
+  exact Set.eq_univ_iff_forall.mp hall ⟨s, hs⟩
 
 /-- `Q_{n,s}` has exactly `n` simple positive zeros for every `1 ≤ s ≤ 2`;
 Kabluchko–Marynych (2026), arXiv:2611.40129, Proposition 3.1. -/
