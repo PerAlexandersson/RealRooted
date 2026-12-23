@@ -76,32 +76,18 @@ theorem weightedIndepPolyOn_insert {V : Type u} [DecidableEq V]
     weightedIndepPolyOn G (insert v S) wt =
       weightedIndepPolyOn G S wt +
         C (wt v) * X * weightedIndepPolyOn G (S.filter fun w => ¬ G.Adj v w) wt := by
+  have hnot {T : Finset V} (hT : T ⊆ S) {u : Finset V} (hu : u ∈ indepSetsOn G T) : v ∉ u :=
+    fun h ↦ hv (hT (mem_powerset.mp (mem_filter.mp hu).1 h))
+  have hN : S.filter (fun w => ¬ G.Adj v w) ⊆ S := filter_subset _ _
   unfold weightedIndepPolyOn
-  rw [indepSetsOn_insert G hv]
-  have hdisj : Disjoint (indepSetsOn G S)
-      ((indepSetsOn G (S.filter fun w => ¬ G.Adj v w)).image (insert v)) := by
-    rw [Finset.disjoint_left]
-    intro t ht htimg
-    have hvt_not : v ∉ t :=
-      Finset.notMem_of_mem_powerset_of_notMem (Finset.mem_filter.mp ht).1 hv
-    grind
-  rw [Finset.sum_union hdisj, Finset.sum_image]
-  · rw [Finset.mul_sum]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro u hu
-    have hsub : u ⊆ S.filter fun w ↦ ¬ G.Adj v w :=
-      Finset.mem_powerset.mp (Finset.mem_filter.mp hu).1
-    grind
-  · intro u hu w hw h
-    have hsubu : u ⊆ S.filter fun x ↦ ¬ G.Adj v x :=
-      Finset.mem_powerset.mp (Finset.mem_filter.mp hu).1
-    have hsubw : w ⊆ S.filter fun x => ¬ G.Adj v x :=
-      Finset.mem_powerset.mp (Finset.mem_filter.mp hw).1
-    have hvu : v ∉ u := fun hmem => hv (Finset.mem_filter.mp (hsubu hmem)).1
-    have hvw : v ∉ w := fun hmem => hv (Finset.mem_filter.mp (hsubw hmem)).1
-    have herase := congrArg (fun t : Finset V => t.erase v) h
-    simpa [Finset.erase_insert hvu, Finset.erase_insert hvw] using herase
+  rw [indepSetsOn_insert G hv, sum_union, sum_image, mul_sum]
+  · congr 1
+    refine sum_congr rfl fun u hu ↦ ?_
+    rw [prod_insert (hnot hN hu), card_insert_of_notMem (hnot hN hu), pow_succ]
+    ring
+  · exact fun u hu w hw h ↦ insert_injOn_notMem v (hnot hN hu) (hnot hN hw) h
+  · exact disjoint_left.mpr fun t ht htimg ↦
+      hnot subset_rfl ht (by obtain ⟨u, -, rfl⟩ := mem_image.mp htimg; exact mem_insert_self ..)
 
 /-- The weighted support-restricted independence polynomial only depends on
 the weights on its support. -/

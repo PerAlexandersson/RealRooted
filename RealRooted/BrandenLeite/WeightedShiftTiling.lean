@@ -323,16 +323,10 @@ theorem weightedShiftTilingRow_succ_eq_separated
             else 0) *
               weightedShiftTilingRow b
                 (alphas.map fun a n => a * w n) N r j := by
-  rw [weightedShiftTilingRow_succ_eq_orderedOptionalRiseCoefficient
-    b (alphas.map fun a n => a * w n) s hr]
+  rw [weightedShiftTilingRow_succ_eq_orderedOptionalRiseCoefficient b _ s hr]
   congr 2
-  apply Finset.sum_congr rfl
-  intro j _
-  by_cases hj : j.val + r ≤ s.succ.val
-  · rw [ite_eq_left hj, ite_eq_left hj,
-      orderedOptionalRiseCoefficient_map_mul alphas w
-        (Nat.sub_le s.succ.val (j.val + r))]
-  · rw [ite_eq_right hj, ite_eq_right hj]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  split_ifs <;> simp [orderedOptionalRiseCoefficient_map_mul alphas w (Nat.sub_le _ _)]
 
 /-- Nonnegative separated data give PF polynomial rows. -/
 theorem weightedShiftTilingRow_separated_isPFPolynomial

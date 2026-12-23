@@ -34,23 +34,12 @@ theorem weightedIndepPolyOn_eq_of_subset_of_eq_zero
     weightedIndepPolyOn G S wt = weightedIndepPolyOn G T wt := by
   unfold weightedIndepPolyOn
   symm
-  apply Finset.sum_subset
-  · intro t ht
-    simp only [indepSetsOn, Finset.mem_filter, Finset.mem_powerset] at ht ⊢
-    exact ⟨fun v hv => hTS (ht.1 hv), ht.2⟩
-  · intro t htS htT
-    have ht_not_sub : ¬ t ⊆ T := by
-      intro ht_sub
-      apply htT
-      simp only [indepSetsOn, Finset.mem_filter, Finset.mem_powerset]
-      exact ⟨ht_sub, (Finset.mem_filter.mp htS).2⟩
-    obtain ⟨v, hvt, hvT⟩ := Finset.not_subset.mp ht_not_sub
-    have ht_sub_S : t ⊆ S :=
-      Finset.mem_powerset.mp (Finset.mem_filter.mp htS).1
-    have hv_zero : wt v = 0 := hzero v (ht_sub_S hvt) hvT
-    have hprod : (∏ w ∈ t, C (wt w)) = 0 :=
-      Finset.prod_eq_zero hvt (by simp [hv_zero])
-    rw [hprod, zero_mul]
+  refine Finset.sum_subset (fun t ht ↦ ?_) fun t htS htT ↦ ?_
+  · simp only [indepSetsOn, Finset.mem_filter, Finset.mem_powerset] at ht ⊢
+    exact ⟨ht.1.trans hTS, ht.2⟩
+  · simp only [indepSetsOn, Finset.mem_filter, Finset.mem_powerset, not_and] at htS htT
+    obtain ⟨v, hvt, hvT⟩ := Finset.not_subset.mp fun h ↦ htT h htS.2
+    rw [Finset.prod_eq_zero hvt (by simp [hzero v (htS.1 hvt) hvT]), zero_mul]
 
 /-- Indicator weights restrict the global weighted polynomial to a specified
 vertex support. -/

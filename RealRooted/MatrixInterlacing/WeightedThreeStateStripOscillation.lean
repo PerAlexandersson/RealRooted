@@ -68,23 +68,14 @@ theorem weightedStripRow_eval_eq_real_expansion {rho e r s v : ℝ}
         2 * (weightedThreeStateAmplitudeB r v
           ((r ^ 2 + e * s) / (3 * r ^ 2 + s)) *
             (1 + r / 2 + v * Complex.I) ^ n).re := by
-  let A : ℝ := (r ^ 2 + e * s) / (3 * r ^ 2 + s)
-  let B := weightedThreeStateAmplitudeB r v A
-  let z : ℂ := 1 + r / 2 + v * Complex.I
-  have h := congrArg Complex.re
-    (weightedStripRow_eval_eq_expansion (e := e) hs hv hcubic hvsq n)
-  change (weightedStripRow rho e n).eval (-s) =
-    ((A : ℂ) * (1 - r) ^ n + B * z ^ n +
-      star B * (1 + r / 2 - v * Complex.I) ^ n).re at h
-  have hconj : star z = 1 + (r : ℂ) / 2 - v * Complex.I := by simp [z, sub_eq_add_neg]
-  rw [← hconj, ← star_pow, ← star_mul'] at h
-  have hreal : (A : ℂ) * (1 - r) ^ n = ((A * (1 - r) ^ n : ℝ) : ℂ) := by
-    push_cast
-    ring
-  rw [hreal] at h
-  simp only [Complex.ofReal_re, Complex.add_re, Complex.star_def, Complex.conj_re] at h
-  change (weightedStripRow rho e n).eval (-s) = A * (1 - r) ^ n + 2 * (B * z ^ n).re
-  linarith [h]
+  have hconj : star (1 + (r : ℂ) / 2 + v * Complex.I) = 1 + r / 2 - v * Complex.I := by
+    simp [sub_eq_add_neg]
+  apply Complex.ofReal_injective
+  rw [weightedStripRow_eval_eq_expansion hs hv hcubic hvsq n]
+  simp only [weightedThreeStateExpansion]
+  rw [Complex.ofReal_add, ← Complex.add_conj, add_assoc, ← hconj, ← star_pow, ← star_mul']
+  push_cast
+  rfl
 
 /-- The regularized amplitudes and root agree with the characteristic data
 in the open interval. -/
@@ -207,25 +198,15 @@ theorem weightedStripOscillation_eq_eval {rho e r : ℝ} (hr : 0 < r)
     weightedStripOscillation rho e n r =
       Real.sqrt (rho - r) ^ n *
         (weightedStripRow rho e n).eval (-characteristicScale rho r) := by
-  let h := Real.sqrt (rho - r)
-  let V := Real.sqrt ((3 * rho + r) / 4)
-  let v := r * V / h
-  let s := characteristicScale rho r
   obtain ⟨hv, hv2, hA, hB, hL⟩ := weightedStripPhase_coordinates (e := e) hr hrrho
-  have hs : 0 < s := characteristicScale_pos hr hrrho
-  have hc : r ^ 3 = s * (rho - r) := by
-    dsimp [s, characteristicScale]
-    exact (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm
-  have heval := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 n
+  have hc : r ^ 3 = characteristicScale rho r * (rho - r) :=
+    (div_mul_cancel₀ _ (sub_pos.mpr hrrho).ne').symm
+  have heval := weightedStripRow_eval_eq_real_expansion (e := e)
+    (characteristicScale_pos hr hrrho) hv hc hv2 n
+  have hmul (B z : ℂ) (h : ℝ) : (B * ((h : ℂ) * z) ^ n).re = h ^ n * (B * z ^ n).re := by
+    rw [mul_pow, mul_left_comm B, ← Complex.ofReal_pow, Complex.re_ofReal_mul]
   rw [← hA] at heval
-  let B := weightedThreeStateAmplitudeB r v (weightedStripAmplitude rho e r)
-  let z : ℂ := 1 + r / 2 + v * Complex.I
-  have hmul : (B * ((h : ℂ) * z) ^ n).re = h ^ n * (B * z ^ n).re := by
-    rw [mul_pow, mul_left_comm B, ← Complex.ofReal_pow]
-    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  rw [weightedStripOscillation, hB, hL]
-  change _ + 2 * (B * ((h : ℂ) * z) ^ n).re = h ^ n * _
-  rw [hmul, heval, mul_pow]
+  rw [weightedStripOscillation, hB, hL, hmul, heval, mul_pow]
   ring
 
 end RealRooted

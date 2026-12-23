@@ -194,23 +194,9 @@ theorem weightedSmirnovEnding_succ {m : ℕ}
         C (weight i) * (if i < j then X else 1) *
           weightedSmirnovEnding weight n j := by
   classical
-  rw [weightedSmirnovEnding]
-  rw [show (∑ word : Fin (n + 1) → Fin m,
-      weightedSmirnovEndingSummand weight word i) =
-      ∑ j : Fin m, ∑ word : Fin n → Fin m,
-        weightedSmirnovEndingSummand weight (Fin.snoc word j) i by
-    symm
-    simpa only [Fintype.sum_prod_type] using
-      Fintype.sum_equiv (Fin.snocEquiv fun _ => Fin m)
-        (fun pair : Fin m × (Fin n → Fin m) =>
-          weightedSmirnovEndingSummand weight
-          (Fin.snoc pair.2 pair.1) i)
-        (fun word : Fin (n + 1) → Fin m =>
-          weightedSmirnovEndingSummand weight word i)
-        (fun _ => rfl)]
-  apply Fintype.sum_congr
-  intro j
-  simp_rw [weightedSmirnovEndingSummand_snoc]
+  rw [weightedSmirnovEnding, ← (Fin.snocEquiv fun _ => Fin m).sum_comp, Fintype.sum_prod_type]
+  refine Fintype.sum_congr _ _ fun j ↦ ?_
+  simp only [Fin.snocEquiv_apply, weightedSmirnovEndingSummand_snoc]
   by_cases hji : j = i
   · simp [hji]
   · simp only [ite_eq_right hji]
@@ -242,32 +228,9 @@ theorem weightedSmirnovPolynomial_succ {m : ℕ}
       ∑ i : Fin m, weightedSmirnovEnding weight n i := by
   classical
   unfold weightedSmirnovPolynomial smirnovWords
-  simp only [Finset.sum_filter]
-  rw [show (∑ word : Fin (n + 1) → Fin m,
-      if IsSmirnovWord (n + 1) word then
-        C (wordWeight weight word) *
-          X ^ (List.ofFn word).descentCount
-      else 0) =
-      ∑ i : Fin m, ∑ word : Fin n → Fin m,
-        weightedSmirnovEndingSummand weight word i by
-    symm
-    simpa only [Fintype.sum_prod_type,
-      weightedSmirnovEndingSummand] using
-      Fintype.sum_equiv (Fin.snocEquiv fun _ => Fin m)
-        (fun pair : Fin m × (Fin n → Fin m) =>
-          if IsSmirnovWord (n + 1) (Fin.snoc pair.2 pair.1) then
-            C (wordWeight weight (Fin.snoc pair.2 pair.1)) *
-              X ^ (List.ofFn (Fin.snoc pair.2 pair.1)).descentCount
-          else 0)
-        (fun word : Fin (n + 1) → Fin m =>
-          if IsSmirnovWord (n + 1) word then
-            C (wordWeight weight word) *
-              X ^ (List.ofFn word).descentCount
-          else 0)
-        (fun _ => rfl)]
-  apply Fintype.sum_congr
-  intro i
-  rw [weightedSmirnovEnding]
+  simp only [Finset.sum_filter, weightedSmirnovEnding, weightedSmirnovEndingSummand]
+  rw [← (Fin.snocEquiv fun _ => Fin m).sum_comp, Fintype.sum_prod_type]
+  rfl
 
 @[simp]
 theorem weightedSmirnovPolynomial_empty_succ (n : ℕ) :

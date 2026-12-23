@@ -152,30 +152,15 @@ private theorem weightedIndepPolyOn_map_embedding
     (S : Finset V) (wt : W → ℝ) :
     weightedIndepPolyOn H (S.map e) wt = weightedIndepPolyOn G S (wt ∘ e) := by
   classical
+  have key (s : Finset V) : s.map e ∈ indepSetsOn H (S.map e) ↔ s ∈ indepSetsOn G S := by
+    simp [indepSetsOn, SimpleGraph.isIndepSet_iff, Set.Pairwise, hadj]
   symm
-  unfold weightedIndepPolyOn indepSetsOn
-  refine Finset.sum_bij (fun s _ ↦ s.map e) ?_ ?_ ?_ ?_
-  · intro s hs
-    rcases Finset.mem_filter.mp hs with ⟨hsS, hsInd⟩
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_powerset.mpr fun y hy ↦ ?_, ?_⟩
-    · rcases Finset.mem_map.mp hy with ⟨x, hx, rfl⟩
-      exact Finset.mem_map.mpr ⟨x, Finset.mem_powerset.mp hsS hx, rfl⟩
-    · intro a ha b hb hab habH
-      rcases Finset.mem_map.mp ha with ⟨x, hx, rfl⟩
-      rcases Finset.mem_map.mp hb with ⟨y, hy, hey⟩
-      subst hey
-      exact hsInd hx hy (fun h ↦ hab (congrArg e h)) ((hadj x y).mp habH)
-  · exact fun _ _ _ _ hst ↦ Finset.map_injective e hst
-  · intro t ht
-    rcases Finset.mem_filter.mp ht with ⟨htS, htInd⟩
-    obtain ⟨s, hsS, rfl⟩ := Finset.subset_map_iff.mp (Finset.mem_powerset.mp htS)
-    refine ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hsS, ?_⟩, rfl⟩
-    intro x hx y hy hxy hxyG
-    exact htInd (Finset.mem_map.mpr ⟨x, hx, rfl⟩)
-      (Finset.mem_map.mpr ⟨y, hy, rfl⟩) (fun h ↦ hxy (e.injective h))
-      ((hadj x y).mpr hxyG)
-  · simp
+  unfold weightedIndepPolyOn
+  refine Finset.sum_nbij (fun s ↦ s.map e) (fun s hs ↦ (key s).mpr hs)
+    (fun _ _ _ _ ↦ (Finset.map_injective e ·)) (fun t ht ↦ ?_) (by simp)
+  obtain ⟨s, -, rfl⟩ := Finset.subset_map_iff.mp
+    (Finset.mem_powerset.mp (Finset.mem_filter.mp ht).1)
+  exact ⟨s, (key s).mp ht, rfl⟩
 
 /-- Scale weights on a specified vertex set. -/
 def scaleWeightsOn {W : Type*} [DecidableEq W]

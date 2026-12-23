@@ -222,28 +222,21 @@ theorem T_D (n N : ℕ) : T n N (D n) = Z n N := by
   · rw [map_zero, Finset.filter_false_of_mem fun u _ hu => h ((hkey u hu.2).1 hu.1)]
     simp
 
-private lemma weighted_choose_add_eq_mul_choose (m N d : ℕ) :
+private theorem weighted_choose_add_eq_mul_choose (m N d : ℕ) :
     ((d : ℝ) + 1) * ((N + m + 1 - d).choose (m + 2) : ℝ)
       + ((m : ℝ) + 1 - d) * ((N + m - d).choose (m + 2) : ℝ)
       = N * ((N + m - d).choose (m + 1) : ℝ) := by
   by_cases h : d ≤ N + m
   · obtain ⟨k, hk⟩ : ∃ k, N + m - d = k := ⟨_, rfl⟩
-    have hk1 : N + m + 1 - d = k + 1 := by lia
-    rw [hk1, hk, Nat.choose_succ_succ']
-    have key := Nat.choose_succ_right_eq k (m + 1)
+    rw [show N + m + 1 - d = k + 1 by lia, hk, Nat.choose_succ_succ']
     have hN : (N : ℝ) = k + d - m := by
-      have : N + m = k + d := by lia
-      have : ((N + m : ℕ) : ℝ) = ((k + d : ℕ) : ℝ) := by rw [this]
-      push_cast at this; linarith
+      rw [eq_sub_iff_add_eq]
+      exact_mod_cast (by lia : N + m = k + d)
     rcases le_or_gt (m + 1) k with hk2 | hk2
-    · have key' : (k.choose (m + 2) : ℝ) * (m + 2)
-          = (k.choose (m + 1) : ℝ) * ((k : ℝ) - (m + 1)) := by
-        have := congrArg (fun x : ℕ => (x : ℝ)) key
-        simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at this
-        rw [Nat.cast_sub hk2] at this
-        push_cast at this; linarith
-      push_cast
-      rw [hN]; nlinarith [key']
+    · have key := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq k (m + 1))
+      push_cast [Nat.cast_sub hk2] at key ⊢
+      rw [hN]
+      linear_combination key
     · rw [Nat.choose_eq_zero_of_lt hk2, Nat.choose_eq_zero_of_lt (by lia)]
       simp
   · rw [show N + m + 1 - d = 0 by lia, show N + m - d = 0 by lia]

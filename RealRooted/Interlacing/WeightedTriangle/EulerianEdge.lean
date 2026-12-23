@@ -889,22 +889,16 @@ theorem weightedTriangle_strictInterl_succ (H : EulerianEdge a b u c w) {m : ℕ
   obtain _ | _ | _ | n := m
   · exact absurd rfl hm
   · rw [weightedTriangle_one_zero]
-    exact strictInterl_of_ordered_roots (d := 0) (r := 0) (s := 0) one_ne_zero
+    refine strictInterl_of_ordered_roots (d := 0) (r := 0) (s := 0) one_ne_zero
       (H.ne_zero_of_lt (m := 2) (by lia)) (by simp)
-      (H.natDegree_weightedTriangle_of_lt (n := 0) (by lia)).le
-      (fun _ _ _ hj => absurd hj (Nat.not_lt_zero _)) (fun _ hi => absurd hi (Nat.not_lt_zero _))
-      (fun _ _ _ hj => absurd hj (Nat.not_lt_zero _)) (fun _ hi => absurd hi (Nat.not_lt_zero _))
-      (fun _ hi => absurd hi (Nat.not_lt_zero _)) fun _ hi => absurd hi (by lia)
+      (H.natDegree_weightedTriangle_of_lt (n := 0) (by lia)).le ?_ ?_ ?_ ?_ ?_ ?_ <;> simp
   · obtain L := level_zero H
-    exact strictInterl_of_ordered_roots_succ (d := 0) (r := 0)
+    refine strictInterl_of_ordered_roots_succ (d := 0) (r := 0)
       (s := fun _ => -(a 2 * a 1 / (w 2 1 * u 1))) (H.ne_zero_of_lt (m := 2) (by lia))
       (H.ne_zero_of_lt (m := 3) (by lia))
       (H.natDegree_weightedTriangle_of_lt (n := 0) (by lia)).le
-      (H.natDegree_weightedTriangle_of_lt (n := 1) (by lia)).le
-      (fun _ _ _ hj => absurd hj (Nat.not_lt_zero _)) (fun _ hi => absurd hi (Nat.not_lt_zero _))
-      (fun _ _ hij hj => by lia)
-      (fun i hi => by simpa using L.root 0 (Nat.zero_le _) i hi)
-      (fun _ hi => absurd hi (Nat.not_lt_zero _)) fun _ hi => absurd hi (Nat.not_lt_zero _)
+      (H.natDegree_weightedTriangle_of_lt (n := 1) (by lia)).le ?_ ?_ (fun _ _ _ hj => by lia)
+      (fun i hi => by simpa using L.root 0 (Nat.zero_le _) i hi) ?_ ?_ <;> simp
   · obtain ⟨R, L⟩ := exists_level H n
     obtain ⟨U, hUR, R', L', rfl⟩ := L.level_succ H
     exact strictInterl_of_ordered_roots_succ (d := n + 1) (H.ne_zero_of_lt (by lia))

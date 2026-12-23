@@ -82,28 +82,20 @@ theorem weightedMean_eq_zero_of_adj_eq_zero (t : Multiset ℝ) (as : List ℝ) {
     (h0 : weightedMean t as q = 0) (h1 : weightedMean t as (q + 1) = 0)
     (hqr : q ≤ r) (hr : r ≤ t.card) : weightedMean t as r = 0 := by
   by_cases hqn : q + 1 ≤ t.card
-  · obtain ⟨p, hp, hs, hc⟩ := exists_weightedMean_polynomial t as (by lia)
-    have he (j : ℕ) (hj : as.length ≤ j) (hjn : j ≤ t.card) :
-        p.coeff (j - as.length) / ((t.card - as.length).choose (j - as.length) : ℝ) =
-          weightedMean t as j := by
-      simpa only [Nat.sub_add_cancel hj] using hc (j - as.length) (by lia)
-    have hn (j : ℕ) (hj : j ≤ t.card) :
-        ((t.card - as.length).choose (j - as.length) : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.choose_pos (by lia)).ne'
-    have hp0 : p.coeff (q - as.length) = 0 := by
-      exact (div_eq_zero_iff.mp ((he q (by lia) (by lia)).trans h0)).resolve_right (hn q (by lia))
-    have hp1 : p.coeff (q - as.length + 1) = 0 := by
-      rw [show q - as.length + 1 = q + 1 - as.length by lia]
-      exact (div_eq_zero_iff.mp ((he (q + 1) (by lia) hqn).trans h1)).resolve_right (hn _ hqn)
-    have hp_prev : p.coeff (q - as.length - 1) ≠ 0 := by
-      intro hzero
-      apply hprev
-      rw [← he (q - 1) (by lia) (by lia),
-        show q - 1 - as.length = q - as.length - 1 by lia, hzero, zero_div]
-    have hz := coeff_eq_zero_of_adj_eq_zero hs (by lia) hp_prev hp0 hp1
-      (r := r - as.length) (by lia)
-    rw [← he r (by lia) hr, hz, zero_div]
-  · have : r = q := by lia
-    rwa [this]
+  · obtain ⟨p, -, hs, hc⟩ := exists_weightedMean_polynomial t as (by lia)
+    have hz (j : ℕ) (hj : as.length ≤ j) (hjn : j ≤ t.card) :
+        weightedMean t as j = 0 ↔ p.coeff (j - as.length) = 0 := by
+      have := hc (j - as.length) (by lia)
+      rw [Nat.sub_add_cancel hj] at this
+      rw [← this, div_eq_zero_iff,
+        or_iff_left (Nat.cast_ne_zero.mpr (Nat.choose_pos (by lia)).ne')]
+    have hp1 := (hz (q + 1) (by lia) hqn).mp h1
+    have hp_prev := mt (hz (q - 1) (by lia) (by lia)).mpr hprev
+    rw [Nat.sub_right_comm] at hp_prev
+    rw [Nat.sub_add_comm (by lia : as.length ≤ q)] at hp1
+    rw [hz r (by lia) hr]
+    exact coeff_eq_zero_of_adj_eq_zero hs (by lia) hp_prev ((hz q (by lia) (by lia)).mp h0) hp1
+      (by lia)
+  · rwa [show r = q by lia]
 
 end RealRooted.Newton

@@ -136,24 +136,19 @@ theorem weightedStripRow_eval_succ_sign {rho e r : ℝ} (hrho : 0 < rho)
       Set.Ioo ((j : ℝ) * Real.pi) ((j + 1 : ℝ) * Real.pi)) :
     0 < (-1 : ℝ) ^ (j + 1) *
       (weightedStripRow rho e (n + 1)).eval (-characteristicScale rho r) := by
-  have hsin : 0 < (-1 : ℝ) ^ j * Real.sin (weightedStripPhase rho e n r) := by
-    rw [← Real.sin_sub_nat_mul_pi]
-    apply Real.sin_pos_of_mem_Ioo
-    constructor <;> linarith [hband.1, hband.2]
-  have hL : 0 < ‖weightedStripPhaseRoot rho r‖ := norm_pos_iff.mpr
-    (Complex.slitPlane_ne_zero (weightedStripPhaseRoot_mem_slitPlane hrho
-      (Set.Ioo_subset_Icc_self hr)))
-  have hB : 0 < ‖weightedStripPhaseAmplitude rho e r‖ := by
-    have hb := weightedStripPhaseAmplitude_re_pos hrho he hehalf (Set.Ioo_subset_Icc_self hr)
-    exact hb.trans_le (Complex.re_le_norm _)
-  have him : 0 < (-1 : ℝ) ^ j *
-      (weightedStripPhaseAmplitude rho e r * weightedStripPhaseRoot rho r ^ n).im := by
-    rw [weightedStripPhase_im]
-    nlinarith [mul_pos (mul_pos hB (pow_pos hL n)) hsin]
+  have hr' := Set.Ioo_subset_Icc_self hr
+  have hsin : 0 < (-1 : ℝ) ^ j * Real.sin (weightedStripPhase rho e n r) :=
+    Real.sin_sub_nat_mul_pi _ j ▸
+      Real.sin_pos_of_mem_Ioo ⟨sub_pos.2 hband.1, by linarith [hband.2]⟩
+  have hL : 0 < ‖weightedStripPhaseRoot rho r‖ :=
+    norm_pos_iff.2 (Complex.slitPlane_ne_zero (weightedStripPhaseRoot_mem_slitPlane hrho hr'))
+  have hB : 0 < ‖weightedStripPhaseAmplitude rho e r‖ :=
+    (weightedStripPhaseAmplitude_re_pos hrho he hehalf hr').trans_le (Complex.re_le_norm _)
   have hnext := weightedStripRow_eval_mul_im_neg hr.1 hr.2 hehalf n hroot
+  rw [weightedStripPhase_im] at hnext
   rw [pow_succ, mul_neg_one]
-  rcases neg_one_pow_eq_or ℝ j with h | h <;> rw [h] at him ⊢ <;>
-    nlinarith [him, hnext]
+  rcases neg_one_pow_eq_or ℝ j with h | h <;> rw [h] at hsin ⊢ <;>
+    nlinarith [mul_pos (mul_pos hB (pow_pos hL n)) hsin]
 
 /-- Consecutive normalized rows in the positive-`rho` half-height strip
 interlace, with orientation fixed by their positive leading coefficients. -/

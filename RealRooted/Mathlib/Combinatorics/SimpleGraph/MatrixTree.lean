@@ -104,14 +104,12 @@ theorem weightedLapMatrix_eq_mul [CommRing R] (w : Sym2 V → R) :
     G.weightedLapMatrix w = Sym2.orientedIncMatrix R V *
       diagonal (fun e => if e ∈ G.edgeSet then w e else 0) * (Sym2.orientedIncMatrix R V)ᵀ := by
   ext i j
-  have key : ∀ e : Sym2 V, Sym2.orientedIncMatrix R V i e *
+  have key (e : Sym2 V) : Sym2.orientedIncMatrix R V i e *
       (if e ∈ G.edgeSet then w e else 0) * Sym2.orientedIncMatrix R V j e =
       if e ∈ G.edgeSet then w e *
         (if i = j then (if i ∈ e then 1 else 0) else (if e = s(i, j) then -1 else 0)) else 0 := by
-    intro e
     by_cases he : e ∈ G.edgeSet
-    · simp only [he, ↓reduceIte]
-      rw [mul_comm _ (w e), mul_assoc,
+    · rw [ite_eq_left he, ite_eq_left he, mul_comm _ (w e), mul_assoc,
         Sym2.orientedIncMatrix_mul_orientedIncMatrix i j (G.not_isDiag_of_mem_edgeSet he)]
     · simp [he]
   rw [Matrix.mul_apply]
@@ -120,14 +118,10 @@ theorem weightedLapMatrix_eq_mul [CommRing R] (w : Sym2 V → R) :
   split_ifs with hij hadj
   · subst hij
     rw [← sum_edge_weight_mem]
-    refine sum_congr rfl fun e _ => ?_
-    by_cases h1 : e ∈ G.edgeSet <;> by_cases h2 : i ∈ e <;> simp [h1, h2]
+    exact sum_congr rfl fun e _ => by split_ifs <;> simp_all
   · rw [sum_eq_single s(i, j) (fun e _ he => by simp [he]) (by simp)]
     simp [hadj]
-  · refine (sum_eq_zero fun e _ => ?_).symm
-    by_cases he : e = s(i, j)
-    · simp [he, hadj]
-    · simp [he]
+  · exact (sum_eq_zero fun e _ => by split_ifs <;> simp_all).symm
 
 end SimpleGraph
 
