@@ -99,28 +99,19 @@ theorem MvUpperHalfPlaneStableOrZero.specializeRight_zero_of_specializeZeroList
     MvUpperHalfPlaneStableOrZero
       (_root_.RealRooted.specializeRight (fun _ : sigma => 0) P) := by
   classical
-  have hQeval (x : tau → ℂ) (y : sigma → ℂ) :
-      MvPolynomial.eval (Sum.elim x y) (specializeZeroList l P) =
+  have hQeval (x : tau → ℂ) :
+      MvPolynomial.eval (Sum.elim x fun _ => I) (specializeZeroList l P) =
         MvPolynomial.eval (Sum.elim x (fun _ => 0)) P := by
     rw [eval_specializeZeroList]
-    apply congrArg (fun w : Sum tau sigma → ℂ => MvPolynomial.eval w P)
+    congr 2
     funext j
     cases j <;> simp [hl]
-  by_cases hzero : _root_.RealRooted.specializeRight (fun _ : sigma => 0) P = 0
-  · exact Or.inl hzero
-  have hQne : specializeZeroList l P ≠ 0 := by
-    intro hQzero
+  refine or_iff_not_imp_left.2 fun hzero x hx => ?_
+  have hQne : specializeZeroList l P ≠ 0 := fun hQzero => by
     obtain ⟨x, _hx, heval⟩ := exists_upperHalfPlane_eval_ne_zero hzero
-    apply heval
-    rw [eval_specializeRight, ← hQeval x (fun _ => I), hQzero]
-    simp
-  right
-  intro x hx
-  rw [eval_specializeRight, ← hQeval x (fun _ => I)]
-  exact (hQ.resolve_left hQne) (Sum.elim x (fun _ => I)) fun j => by
-    cases j with
-    | inl i => exact hx i
-    | inr _ => simp
+    exact heval (by simp [eval_specializeRight, ← hQeval x, hQzero])
+  rw [eval_specializeRight, ← hQeval x]
+  exact (hQ.resolve_left hQne) _ fun j => by cases j <;> simp [hx]
 
 end
 

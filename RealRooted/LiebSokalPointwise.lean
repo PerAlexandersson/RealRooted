@@ -493,34 +493,15 @@ theorem MvUpperHalfPlaneStable.oneSubPderiv
     MvUpperHalfPlaneStable (oneSubPderiv i P) := by
   classical
   intro z hz
-  let q : Polynomial ℂ :=
-    affineLineRestriction (Function.update z i 0)
-      (Function.update (0 : sigma → ℂ) i 1) P
-  have hqstable : ∀ w : ℂ, 0 < w.im → q.eval w ≠ 0 := by
-    intro w hw
-    rw [show q.eval w = MvPolynomial.eval (Function.update z i w) P by
-      exact eval_affineLineRestriction_coordinate z i P w]
-    apply hP
-    intro j
-    by_cases hji : j = i
-    · subst j
-      simpa using hw
-    · rw [Function.update_of_ne hji]
-      exact hz j
-  have hq := Polynomial.sub_derivative_upperHalfPlaneStable q hqstable (z i) (hz i)
-  have hqeval : q.eval (z i) = MvPolynomial.eval z P := by
-    dsimp [q]
-    rw [eval_affineLineRestriction_coordinate]
-    simp
-  have hqderiv : q.derivative.eval (z i) =
-      MvPolynomial.eval z (MvPolynomial.pderiv i P) := by
-    dsimp [q]
-    rw [affineLineRestriction_derivative_coordinate,
-      eval_affineLineRestriction_coordinate]
-    simp
+  have hq := Polynomial.sub_derivative_upperHalfPlaneStable
+    (affineLineRestriction (Function.update z i 0) (Function.update (0 : sigma → ℂ) i 1) P)
+    (fun w hw => by
+      rw [eval_affineLineRestriction_coordinate]
+      exact hP _ fun j => by by_cases hji : j = i <;> simp [hji, hw, hz j]) (z i) (hz i)
+  rw [Polynomial.eval_sub, affineLineRestriction_derivative_coordinate,
+    eval_affineLineRestriction_coordinate, eval_affineLineRestriction_coordinate] at hq
   change MvPolynomial.eval z (P - MvPolynomial.pderiv i P) ≠ 0
-  rw [MvPolynomial.eval_sub]
-  simpa only [Polynomial.eval_sub, hqeval, hqderiv] using hq
+  simpa using hq
 
 /-- Applying `1 - ∂ᵢ` preserves weak upper-half-plane stability in arbitrary
 coordinate degree. -/
@@ -638,19 +619,13 @@ theorem MvUpperHalfPlaneStable.contractMappedVariablePairs_zero_or_of_degreeOf_l
   | nil => exact Or.inr hP
   | cons i l ih =>
       rw [contractMappedVariablePairs_cons]
-      have hi := hPaffine i (List.mem_cons_self)
-      rcases hP.contractVariables_zero_or_of_degreeOf_le_one
-          (left i) (right i) hi.1 hi.2 with hQ | hQ
-      · left
-        simp [hQ]
-      · apply ih hQ
-        intro k hk
-        have hkP := hPaffine k (List.mem_cons_of_mem i hk)
-        exact ⟨
-          (degreeOf_contractVariables_le P
-            (left i) (right i) (left k)).trans hkP.1,
-          (degreeOf_contractVariables_le P
-            (left i) (right i) (right k)).trans hkP.2⟩
+      obtain ⟨hi1, hi2⟩ := hPaffine i List.mem_cons_self
+      rcases hP.contractVariables_zero_or_of_degreeOf_le_one _ _ hi1 hi2 with hQ | hQ
+      · exact Or.inl (by simp [hQ])
+      · refine ih hQ fun k hk => ?_
+        obtain ⟨hk1, hk2⟩ := hPaffine k (List.mem_cons_of_mem i hk)
+        exact ⟨(degreeOf_contractVariables_le P (left i) (right i) (left k)).trans hk1,
+          (degreeOf_contractVariables_le P (left i) (right i) (right k)).trans hk2⟩
 
 /-- A product of stable polynomials in disjoint left and right variable blocks
 is stable. -/

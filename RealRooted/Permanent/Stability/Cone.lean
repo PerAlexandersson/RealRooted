@@ -81,23 +81,16 @@ theorem MvStablePencil.nonneg_C_mul_right_of_left_stable
   have hg : 0 ≤ (g / f).im :=
     eval_div_im_nonneg_of_mvStablePencil hF hG z hz
   have hw : 0 < (u none).im := hu none
-  simp only [complexifyMv, map_mul]
-  simp only [map_add, map_mul]
-  simp only [MvPolynomial.map_C, MvPolynomial.map_rename,
-    MvPolynomial.map_X]
-  simp only [MvPolynomial.eval_rename, MvPolynomial.eval_C,
-    MvPolynomial.eval_X]
+  simp only [complexifyMv, map_mul, map_add, MvPolynomial.map_C, MvPolynomial.map_rename,
+    MvPolynomial.map_X, MvPolynomial.eval_rename, MvPolynomial.eval_C, MvPolynomial.eval_X]
   change (a : Complex) * g + u none * f ≠ 0
   intro hzero
   have hwEq : u none = -(((a : Complex) * g) / f) := by
-    rw [← neg_div]
-    apply (eq_div_iff hf).2
+    rw [← neg_div, eq_div_iff hf]
     linear_combination hzero
-  have him : (((a : Complex) * g) / f).im = a * (g / f).im := by
-    rw [mul_div_assoc]
-    simp
-  rw [hwEq, Complex.neg_im, him] at hw
-  exact (not_lt_of_ge (mul_nonneg ha hg)) (neg_pos.mp hw)
+  have := mul_nonneg ha hg
+  simp [hwEq, mul_div_assoc] at hw
+  linarith
 
 end
 

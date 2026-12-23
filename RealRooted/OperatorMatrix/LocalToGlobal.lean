@@ -281,32 +281,20 @@ theorem PreservesOrderedPF.iff_forall_blocks_of_two_le {m n : ℕ}
   constructor
   · intro hpres i k j l hik hjl f g hf hg hfg
     have hout := hpres (pairInput j l f g) (pairInput_isOrderedPF hjl hf hg hfg)
-    have hi := hout.1 i
-    have hk := hout.1 k
-    have hik_out := hout.2 i k hik
-    rw [apply_pairInput M hjl.ne f g i] at hi
-    rw [apply_pairInput M hjl.ne f g i] at hik_out
-    rw [apply_pairInput M hjl.ne f g k] at hk hik_out
-    exact ⟨hi, hk, hik_out⟩
+    have e := apply_pairInput M hjl.ne f g
+    exact ⟨by simpa only [e] using hout.1 i, by simpa only [e] using hout.1 k,
+      by simpa only [e] using hout.2 i k hik⟩
   · intro hblock f hf
-    constructor
-    · exact fun i => row_isPFPolynomial_of_blocks M hm hn hblock hf i
-    · intro i k hik
-      have hi := row_isPFPolynomial_of_blocks M hm hn hblock hf i
-      have hk := row_isPFPolynomial_of_blocks M hm hn hblock hf k
-      apply (interl_iff_isPFPolynomial_affine hi hk).mpr
-      intro s t hs ht
-      let H : Fin n → ℝ[X] := fun j =>
-        (C s * X + C t) * M i j (f j) + M k j (f j)
-      have hH : IsPFPolynomial (∑ j, H j) := by
-        apply isPFPolynomial_fin_sum
-        · exact fun j => affine_column_isPFPolynomial_of_blocks M hn hblock hik j (hf.1 j) hs ht
-        · intro j l hjl
-          exact compatible_affine_columns_of_blocks M hblock hik hjl
-            (hf.1 j) (hf.1 l) (hf.2 j l hjl) hs ht
-      have heq : ∑ j, H j = (C s * X + C t) * apply M f i + apply M f k := by
-        simp only [H, apply, Finset.sum_add_distrib, Finset.mul_sum]
-      rwa [← heq]
+    refine ⟨fun i => row_isPFPolynomial_of_blocks M hm hn hblock hf i, fun i k hik => ?_⟩
+    refine (interl_iff_isPFPolynomial_affine (row_isPFPolynomial_of_blocks M hm hn hblock hf i)
+      (row_isPFPolynomial_of_blocks M hm hn hblock hf k)).mpr fun s t hs ht => ?_
+    have hH : IsPFPolynomial (∑ j, ((C s * X + C t) * M i j (f j) + M k j (f j))) := by
+      refine isPFPolynomial_fin_sum _
+        (fun j => affine_column_isPFPolynomial_of_blocks M hn hblock hik j (hf.1 j) hs ht)
+        fun j l hjl => ?_
+      exact compatible_affine_columns_of_blocks M hblock hik hjl
+        (hf.1 j) (hf.1 l) (hf.2 j l hjl) hs ht
+    simpa only [apply, Finset.sum_add_distrib, Finset.mul_sum] using hH
 
 /-- A matrix with no output rows preserves ordered PF vectors. -/
 theorem preservesOrderedPF_of_rows_zero {n : ℕ}

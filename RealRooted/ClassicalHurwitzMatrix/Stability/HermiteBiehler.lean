@@ -70,27 +70,17 @@ theorem Polynomial.Splits.of_comp_neg_X_sq {p : ℝ[X]}
   have hzw : z = -(w ^ 2) := by
     rw [pow_two, ← hw]
     simp
-  have hcomp0 : p.comp (-(X ^ 2)) ≠ 0 := comp_neg_X_sq_ne_zero hp0
   have hstable :=
-    isUpperHalfPlaneStable_complexify_of_splits h hcomp0
-  have hwroot :
-      (complexify (p.comp (-(X ^ 2)))).eval w = 0 := by
-    simp only [complexify, Polynomial.map_comp, Polynomial.map_neg,
-      Polynomial.map_pow, Polynomial.map_X, Polynomial.eval_comp,
-      Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rwa [← hzw]
+    isUpperHalfPlaneStable_complexify_of_splits h (comp_neg_X_sq_ne_zero hp0)
+  have hev (v : ℂ) : (complexify (p.comp (-(X ^ 2)))).eval v = (complexify p).eval (-(v ^ 2)) := by
+    simp only [complexify, Polynomial.map_comp, Polynomial.map_neg, Polynomial.map_pow,
+      Polynomial.map_X, Polynomial.eval_comp, Polynomial.eval_neg, Polynomial.eval_pow,
+      Polynomial.eval_X]
   have hwim : w.im = 0 := by
-    rcases lt_trichotomy w.im 0 with hwneg | hwzero | hwpos
-    · have hnegroot :
-          (complexify (p.comp (-(X ^ 2)))).eval (-w) = 0 := by
-        simp only [complexify, Polynomial.map_comp, Polynomial.map_neg,
-          Polynomial.map_pow, Polynomial.map_X, Polynomial.eval_comp,
-          Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X,
-          neg_sq]
-        rwa [← hzw]
-      exact False.elim (hstable (-w) (by simp [hwneg]) hnegroot)
-    · exact hwzero
-    · exact False.elim (hstable w hwpos hwroot)
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hneg | hpos
+    · exact hstable (-w) (by simpa using hneg) (by rwa [hev, neg_sq, ← hzw])
+    · exact hstable w hpos (by rwa [hev, ← hzw])
   rw [hzw, pow_two, Complex.neg_im, Complex.mul_im, hwim]
   ring
 

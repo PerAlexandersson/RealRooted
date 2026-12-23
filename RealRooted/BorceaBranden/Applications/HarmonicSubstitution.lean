@@ -74,34 +74,18 @@ theorem MvUpperHalfPlaneStable.harmonicClear
     (hQ : MvUpperHalfPlaneStable Q) (hhom : Q.IsHomogeneous b) :
     MvUpperHalfPlaneStable (MvPolynomial.harmonicClear Q) := by
   intro w hw
-  let x := w (some 0)
-  let y := w (some 1)
-  let z := w none
-  have hx : 0 < x.im := hw (some 0)
-  have hy : 0 < y.im := hw (some 1)
-  have hz : 0 < z.im := hw none
-  have hxz : x + z ≠ 0 := by
-    intro hzero
-    have him := congrArg Complex.im hzero
-    simp [x, z] at him
-    linarith
-  have hyz : y + z ≠ 0 := by
-    intro hzero
-    have him := congrArg Complex.im hzero
-    simp [y, z] at him
-    linarith
-  have hw_eq : w = fun o => Option.elim o z ![x, y] := by
+  have hne (a c : ℂ) (ha : 0 < a.im) (hc : 0 < c.im) : a + c ≠ 0 :=
+    ne_of_apply_ne Complex.im (by simpa using (add_pos ha hc).ne')
+  have hxz := hne _ _ (hw (some 0)) (hw none)
+  have hyz := hne _ _ (hw (some 1)) (hw none)
+  have hw_eq : w = fun o => Option.elim o (w none) ![w (some 0), w (some 1)] := by
     funext o
-    cases o with
-    | none => rfl
-    | some i => fin_cases i <;> rfl
-  rw [hw_eq, MvPolynomial.eval_harmonicClear hhom x y z hxz hyz]
-  apply mul_ne_zero (pow_ne_zero b (mul_ne_zero hxz hyz))
-  apply hQ
-  intro i
-  fin_cases i
-  · exact Complex.mul_div_add_im_pos hx hz
-  · exact Complex.mul_div_add_im_pos hy hz
+    rcases o with _ | i
+    · rfl
+    · fin_cases i <;> rfl
+  rw [hw_eq, MvPolynomial.eval_harmonicClear hhom _ _ _ hxz hyz]
+  refine mul_ne_zero (pow_ne_zero b (mul_ne_zero hxz hyz)) (hQ _ fun i => ?_)
+  fin_cases i <;> exact Complex.mul_div_add_im_pos (hw _) (hw _)
 
 end
 

@@ -194,25 +194,18 @@ theorem ObreschkoffConverse.isRealRooted_of_interlaces_eval_mul_neg_same_any_lc
   by_cases hF_pos : HasPosLeadingCoeff F
   · exact
       (strictInterl_of_interlaces_eval_mul_neg_same hgf hg_pos hF_pos hdeg hroot_sign).2.1
-  have hF_natdeg_pos : 0 < F.natDegree := by lia
   have hF_ne : F ≠ 0 := by
-    intro h
-    simp [h] at hF_natdeg_pos
-  have hF_lc_neg : F.leadingCoeff < 0 :=
-    lt_of_le_of_ne (not_lt.mp hF_pos) (leadingCoeff_ne_zero.mpr hF_ne)
-  have hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r := by
-    intro r hr hgr
-    have := hroot_sign r hr
-    rw [hgr, mul_zero] at this
-    linarith
-  have hsign :=
-    consecutive_eval_mul_neg_of_interlaces hgf hno hroot_sign
-  have hleft :=
-    exists_left_outer_root_of_neg_leadingCoeff hgf hg_pos hdeg hdeg_pos hno
-      hroot_sign hF_lc_neg
+    rintro rfl
+    simp only [natDegree_zero] at hdeg
+    lia
+  have hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r := fun r hr hgr => by
+    simpa [hgr.eq_zero] using hroot_sign r hr
   exact
     isRealRooted_of_consecutive_signs_of_natDegree_eq_of_outer_root
-      hgf.1.1 hgf.1.2 hF_ne hdeg (by lia) hsign (Or.inl hleft)
+      hgf.1.1 hgf.1.2 hF_ne hdeg (by lia)
+      (consecutive_eval_mul_neg_of_interlaces hgf hno hroot_sign)
+      (Or.inl (exists_left_outer_root_of_neg_leadingCoeff hgf hg_pos hdeg hdeg_pos hno
+        hroot_sign (lt_of_le_of_ne (not_lt.mp hF_pos) (leadingCoeff_ne_zero.mpr hF_ne))))
 
 private theorem strictInterl_of_allComboRealRooted_of_no_common
     (hstep :

@@ -91,21 +91,8 @@ theorem PositiveSplitRootCountPair.one_sum_one_le_card_xSub_roots_of_roots_sort_
             (q.roots.filter (fun x => ab.1 < x ∧ x < ab.2)).card)).sum +
       1 ≤
     (X * p - C μ * q).roots.card := by
-  let last := (b :: xs).getLast (List.cons_ne_nil b xs)
-  let P := X * p - C μ * q
-  let gapSum :=
-    (((a :: b :: xs).zip (b :: xs)).map
-      (fun ab => min 2
-        (q.roots.filter (fun x => ab.1 < x ∧ x < ab.2)).card)).sum
-  let lowerTail := (P.roots.filter (fun x => x ≤ a)).card
-  let upperTail := (P.roots.filter (fun x => last ≤ x)).card
-  have hpack :=
-    hpair.lower_sum_upper_le_card_xSub_roots_of_roots_sort
-      hp_nonneg hno hrs hμ
-  have hmono : 1 + gapSum + 1 ≤ lowerTail + gapSum + upperTail :=
-    Nat.add_le_add (Nat.add_le_add (by simpa [lowerTail, P] using hlower_one) le_rfl)
-      (by simpa [upperTail, last, P] using hupper_one)
-  exact le_trans hmono (by simpa [lowerTail, upperTail, gapSum, last, P] using hpack)
+  exact (Nat.add_le_add (Nat.add_le_add hlower_one le_rfl) hupper_one).trans
+    (hpair.lower_sum_upper_le_card_xSub_roots_of_roots_sort hp_nonneg hno hrs hμ)
 
 /-- A flexible count-to-splitting endpoint for the adjacent-gap route.  It is
 the same packing argument as

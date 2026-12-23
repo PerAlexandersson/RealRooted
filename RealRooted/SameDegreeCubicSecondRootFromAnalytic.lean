@@ -35,24 +35,12 @@ theorem PosComboRealRooted.deleteRootFactor_commonRoot
   have hcombo := hfg hlam hmu
   have hfactor :
       C lam * f + C mu * g =
-        (X - C z) *
-          (C lam * deleteRootFactor f z + C mu * deleteRootFactor g z) := by
-    calc
-      C lam * f + C mu * g =
-          C lam * ((X - C z) * deleteRootFactor f z) +
-            C mu * ((X - C z) * deleteRootFactor g z) := by
-        rw [factor_deleteRootFactor_of_isRoot hfz,
-          factor_deleteRootFactor_of_isRoot hgz]
-      _ = (X - C z) *
-          (C lam * deleteRootFactor f z + C mu * deleteRootFactor g z) := by
-        ring
-  constructor
-  · intro hzero
-    apply hcombo.1
-    rw [hfactor, hzero, mul_zero]
-  · rw [hfactor] at hcombo
-    exact
-      (splits_mul_iff_right (X_sub_C_ne_zero z) (.X_sub_C z)).mp hcombo.2
+        (X - C z) * (C lam * deleteRootFactor f z + C mu * deleteRootFactor g z) := by
+    rw [mul_add, mul_left_comm (X - C z) (C lam), mul_left_comm (X - C z) (C mu),
+      factor_deleteRootFactor_of_isRoot hfz, factor_deleteRootFactor_of_isRoot hgz]
+  refine ⟨fun hzero => hcombo.1 (by rw [hfactor, hzero, mul_zero]), ?_⟩
+  rw [hfactor] at hcombo
+  exact (splits_mul_iff_right (X_sub_C_ne_zero z) (.X_sub_C z)).mp hcombo.2
 
 private lemma roots_deleteRootFactor_eq_erase
     {f : ℝ[X]} (hf_ne : f ≠ 0) {z : ℝ} (hz : f.IsRoot z) :

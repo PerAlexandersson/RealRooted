@@ -339,24 +339,14 @@ protected theorem NodalInsertion.eraseIdx_succ
   | cons x l ih =>
       cases i with
       | zero =>
-          cases l with
-          | nil => simp at hi
-          | cons z l =>
-              cases l with
-              | nil => simp at hi
-              | cons b l =>
-                  exact NodalInsertion.insert [] l x b z
-                    (by simpa using ha) (by simpa using hb)
-                    (by simpa using hab)
+          rcases l with _ | ⟨z, _ | ⟨b, l⟩⟩
+          · simp at hi
+          · simp at hi
+          · exact NodalInsertion.insert [] l x b z
+              (by simpa using ha) (by simpa using hb) (by simpa using hab)
       | succ i =>
-          have h := ih i
-            (by
-              simp only [length_cons] at hi
-              lia)
-            (by simpa [Nat.succ_eq_add_one] using ha)
-            (by simpa [Nat.succ_eq_add_one] using hb)
-            (by simpa [Nat.succ_eq_add_one] using hab)
-          simpa [Nat.succ_eq_add_one] using h.append_context [x] []
+          simpa [Nat.succ_eq_add_one] using (ih i (by simp at hi; lia)
+            (by simpa using ha) (by simpa using hb) (by simpa using hab)).append_context [x] []
 
 /-- Erasing an entry between opposite nonzero neighbors inside a middle block
 is one nodal insertion in reverse, with unchanged surrounding context. -/
