@@ -458,12 +458,9 @@ theorem strictInterl_of_root_sign (b : ℕ →₀ ℝ)
       (row b (n + 2)).eval x * (row b n).eval x < 0) (n : ℕ) :
     StrictInterl (row b n) (row b (n + 1)) ∧
       HasSimpleRoots (row b n) ∧ HasSimpleRoots (row b (n + 1)) := by
-  have hpos (k : ℕ) : HasPosLeadingCoeff (row b k) := by
-    change 0 < (row b k).leadingCoeff
-    rw [(row_isMonicOfDegree b k).monic.leadingCoeff]
-    exact zero_lt_one
-  have hinter : ∀ k : ℕ, Interlaces (row b k) (row b (k + 1)) := by
-    intro k
+  have hpos (k : ℕ) : HasPosLeadingCoeff (row b k) :=
+    hasPosLeadingCoeff_of_monic (row_isMonicOfDegree b k).monic
+  have hinter (k : ℕ) : Interlaces (row b k) (row b (k + 1)) := by
     induction k with
     | zero => simp [Interlaces, ListInterlaces, X_sub_C_ne_zero]
     | succ k ih =>
@@ -472,10 +469,7 @@ theorem strictInterl_of_root_sign (b : ℕ →₀ ℝ)
   have hno : ∀ x : ℝ, ¬ ((row b n).IsRoot x ∧ (row b (n + 1)).IsRoot x) := by
     cases n with
     | zero => simp
-    | succ n =>
-      intro x hx
-      have := hsign n x hx.1
-      simp [hx.2.eq_zero] at this
+    | succ n => exact fun x hx => by simpa [hx.2.eq_zero] using hsign n x hx.1
   exact ⟨(hinter n).toStrictInterl,
     ((hinter n).toStrictInterl.hasSimpleRoots_of_no_common_root hno)⟩
 

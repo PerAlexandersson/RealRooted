@@ -1022,26 +1022,19 @@ theorem sum_markedSinkShift_extensions {m : ℕ}
           (X + C 1) ^
             (O.1.sinks ∩
               (P.prefixSupport S \ P.lastEarlierNeighbors)).card := by
-  classical
   let e := P.insertionCutEquivFin O
-  have hcard (k : Fin (P.lastEarlierNeighbors.card + 1)) :
-      (e.symm k).lower.card = k.val :=
-    congrArg Fin.val (e.apply_symm_apply k)
   have hfull (k : Fin (P.lastEarlierNeighbors.card + 1)) :
       (e.symm k).lower = P.lastEarlierNeighbors ↔ k.val = P.lastEarlierNeighbors.card := by
-    rw [← hcard]
+    rw [← show (e.symm k).lower.card = k.val from congrArg Fin.val (e.apply_symm_apply k)]
     exact ⟨congrArg Finset.card, fun h ↦
       Finset.eq_of_subset_of_card_le (e.symm k).lower_subset h.ge⟩
-  rw [← e.symm.sum_comp, Fin.sum_univ_castSucc]
-  have hproper (i : Fin P.lastEarlierNeighbors.card) :
-      ((P.extendOrientation O.1 (e.symm i.castSucc)).sinks ∩ S).card =
-        (O.1.sinks ∩ P.prefixSupport S).card := by
-    rw [P.extendOrientation_sinks_of_properCut O.1 _
-      (fun h ↦ i.isLt.ne ((hfull i.castSucc).mp h)), P.card_map_castSucc_inter]
-  simp_rw [hproper]
-  rw [P.extendOrientation_sinks_of_fullCut O.1 _
-    ((hfull (Fin.last P.lastEarlierNeighbors.card)).mpr rfl), P.card_fullCut_sinks_inter]
-  by_cases hlast : Fin.last m ∈ S <;> simp [hlast, pow_succ, mul_comm]
+  rw [← e.symm.sum_comp, Fin.sum_univ_castSucc,
+    P.extendOrientation_sinks_of_fullCut O.1 _ ((hfull (Fin.last _)).mpr rfl),
+    P.card_fullCut_sinks_inter]
+  by_cases hlast : Fin.last m ∈ S <;>
+    simp [fun i : Fin P.lastEarlierNeighbors.card ↦ P.extendOrientation_sinks_of_properCut O.1 _
+      fun h ↦ i.isLt.ne ((hfull i.castSucc).mp h), P.card_map_castSucc_inter, hlast, pow_succ,
+      mul_comm]
 
 /-- Exact simplicial-insertion recurrence for the actual marked sink sum. -/
 theorem markedAcyclicSinkShift_succ {m : ℕ}

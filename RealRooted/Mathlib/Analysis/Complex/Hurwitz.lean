@@ -288,22 +288,15 @@ private theorem tendstoLocallyUniformlyOn_varying_log_auxiliary
       (fun (n : ℕ) z => log (r z / r z₀) -
         log ((r z₀)⁻¹ ^ n * h₀) / (n : ℂ) - log (K n z) / (n : ℂ))
       (fun z => log (r z / r z₀)) atTop (ball z₀ ρ) := by
-  let L : ℂ → ℂ := fun z => log (r z / r z₀)
-  have hfixed : TendstoLocallyUniformlyOn (fun _ : ℕ => L) L atTop (ball z₀ ρ) := by
+  have hfixed : TendstoLocallyUniformlyOn (fun (_ : ℕ) z => log (r z / r z₀))
+      (fun z => log (r z / r z₀)) atTop (ball z₀ ρ) := by
     apply TendstoUniformlyOn.tendstoLocallyUniformlyOn
     rw [Metric.tendstoUniformlyOn_iff]
     exact fun ε hε => Eventually.of_forall fun _ z _ => by simpa using hε
-  have hc : TendstoLocallyUniformlyOn
-      (fun n : ℕ => fun _ : ℂ => log ((r z₀)⁻¹ ^ n * h₀) / (n : ℂ))
-      (fun _ => 0) atTop (ball z₀ ρ) :=
-    ((tendsto_log_rotated_div_nat (r z₀) h₀ hr0).tendstoUniformlyOn_const
-      (ball z₀ ρ)).tendstoLocallyUniformlyOn
-  have hKdiv := tendstoLocallyUniformlyOn_div_nat_of_tendsto hK hkcont
-  have hconv := (hfixed.sub hc).sub hKdiv
-  change TendstoLocallyUniformlyOn
-    (fun (n : ℕ) z => L z - log ((r z₀)⁻¹ ^ n * h₀) / (n : ℂ) - log (K n z) / (n : ℂ))
-    (fun z => L z - 0 - 0) atTop (ball z₀ ρ) at hconv
-  simpa only [sub_zero] using hconv
+  have hc := ((tendsto_log_rotated_div_nat (r z₀) h₀ hr0).tendstoUniformlyOn_const
+    (ball z₀ ρ)).tendstoLocallyUniformlyOn
+  simpa only [Pi.sub_def, sub_zero] using
+    (hfixed.sub hc).sub (tendstoLocallyUniformlyOn_div_nat_of_tendsto hK hkcont)
 
 private theorem varying_log_auxiliary_zero_imp_pow_eq
     {r K : ℂ → ℂ} {h₀ z₀ z : ℂ} {ρ : ℝ}

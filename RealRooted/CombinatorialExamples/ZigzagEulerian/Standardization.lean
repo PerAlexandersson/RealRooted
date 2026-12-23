@@ -158,31 +158,16 @@ private theorem tieKey_descent_iff_forward_gap {n : ℕ}
     (π : Equiv.Perm (Fin n)) (hπ : IsUpDown π) (p q : Fin n)
     (hpq : π p < π q) :
     zigzagTieKey q < zigzagTieKey p ↔ p.val + 1 < q.val := by
-  have hpmod := Nat.mod_add_div p.val 2
-  have hqmod := Nat.mod_add_div q.val 2
-  have hprem : p.val % 2 < 2 := Nat.mod_lt _ (by norm_num)
-  have hqrem : q.val % 2 < 2 := Nat.mod_lt _ (by norm_num)
-  constructor
-  · intro hdesc
-    rcases (tieKey_lt_iff q p).mp hdesc with hblock | ⟨hsame, hrem⟩
-    · by_contra hfar
-      have hadj : p.val + 1 = q.val := by lia
-      have hodd : ¬Even p.val := by
-        intro heven
-        have he : p.val % 2 = 0 := Nat.even_iff.mp heven
-        lia
-      have hwrong := hπ p q hadj
-      simp only [hodd, ↓reduceIte] at hwrong
-      exact (not_lt_of_ge hwrong.le) hpq
-    · have hqeven : Even q.val := Nat.even_iff.mpr (by lia)
-      have hadj : q.val + 1 = p.val := by lia
-      have hwrong := hπ q p hadj
-      simp only [hqeven, ↓reduceIte] at hwrong
-      exact False.elim ((not_lt_of_ge hwrong.le) hpq)
-  · intro hgap
-    apply (tieKey_lt_iff q p).mpr
-    left
-    lia
+  rw [tieKey_lt_iff]
+  refine ⟨?_, fun h ↦ Or.inl (by lia)⟩
+  rintro (h | ⟨h1, h2⟩)
+  · by_contra hfar
+    have hw := hπ p q (by lia)
+    simp only [Nat.even_iff, show ¬p.val % 2 = 0 by lia, ↓reduceIte] at hw
+    exact (lt_asymm hpq hw).elim
+  · have hw := hπ q p (by lia)
+    simp only [Nat.even_iff, show q.val % 2 = 0 by lia, ↓reduceIte] at hw
+    exact (lt_asymm hpq hw).elim
 
 /-- On an up-down permutation, a label descent between consecutive ranks
 is exactly the manuscript's forward inverse-position swap. -/

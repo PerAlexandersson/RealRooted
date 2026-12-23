@@ -97,31 +97,19 @@ theorem sum_residCoord_mul_backOne {k : ℕ} (hk : 2 ≤ k) :
     ∑ j ∈ range k, residCoord (k + 2) (k - 1 - j) *
         (((j : ℚ) + 1) * (2 * k + 2 - j) / (2 * k + 2)) =
       (transformed (k + 2)).eval 1 / (k + 1) - ((k : ℚ) + 2) / 2 * sigmaQ (k + 2) := by
+  have hσ := coordSum_residCoord hk
+  rw [coordSum, show k - 1 + 1 = k by lia] at hσ
   have e : ∑ j ∈ range k, residCoord (k + 2) (k - 1 - j) *
       (((j : ℚ) + 1) * (2 * k + 2 - j) / (2 * k + 2)) =
-      ∑ m ∈ range k, residCoord (k + 2) m * (((k : ℚ) + 2) / 2 -
-        ((m : ℚ) + 1) * (m + 2) / 2 / (k + 1)) := by
-    rw [← sum_range_reflect (fun m ↦ residCoord (k + 2) m * (((k : ℚ) + 2) / 2 -
-      ((m : ℚ) + 1) * (m + 2) / 2 / (k + 1))) k]
-    refine sum_congr rfl fun j hj ↦ ?_
+      ∑ m ∈ range k, (((k : ℚ) + 2) / 2 * residCoord (k + 2) m -
+        residCoord (k + 2) m * (((m : ℚ) + 1) * (m + 2) / 2) / (k + 1)) := by
+    refine (sum_congr rfl fun j hj ↦ ?_).trans (sum_range_reflect _ k)
     have hj' := mem_range.mp hj
     rw [Nat.cast_sub (by lia), Nat.cast_sub (by lia)]
-    have : ((k : ℚ) + 1) ≠ 0 := by positivity
-    have : (2 * (k : ℚ) + 2) ≠ 0 := by positivity
     push_cast
     field_simp
     ring
-  have hσ := coordSum_residCoord hk
-  rw [coordSum, show k - 1 + 1 = k by lia] at hσ
-  have hR := residual_eval_one hk
-  rw [e]
-  simp only [mul_sub, sum_sub_distrib, ← sum_mul]
-  have hR' : ∑ m ∈ range k, residCoord (k + 2) m * (((m : ℚ) + 1) * (m + 2) / 2 / (k + 1)) =
-      (∑ m ∈ range k, residCoord (k + 2) m * (((m : ℚ) + 1) * (m + 2) / 2)) / (k + 1) := by
-    rw [sum_div]
-    exact sum_congr rfl fun m _ ↦ by ring
-  rw [hR', hR, hσ]
-  have : ((k : ℚ) + 1) ≠ 0 := by positivity
+  rw [e, sum_sub_distrib, ← mul_sum, ← sum_div, residual_eval_one hk, hσ]
   field_simp
   ring
 
