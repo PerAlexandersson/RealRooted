@@ -30,33 +30,21 @@ theorem OrderedCutCompatible.pqInterlacing {m : ℕ}
     {P Q : Fin m → ℝ[X]} (h : OrderedCutCompatible P Q) :
     IsInterlacingSeqNonneg ((List.ofFn P).reverse ++ List.ofFn Q) := by
   refine ⟨?_, ?_⟩
-  · intro p hp
-    rcases List.mem_append.mp hp with hp | hp
-    · rw [List.mem_reverse, List.mem_ofFn] at hp
-      rcases hp with ⟨i, rfl⟩
-      exact ⟨h.p_splits i, h.p_nonneg i⟩
-    · rw [List.mem_ofFn] at hp
-      rcases hp with ⟨i, rfl⟩
-      exact ⟨h.q_splits i, h.q_nonneg i⟩
+  · simp only [List.mem_append, List.mem_reverse, List.mem_ofFn]
+    rintro p (⟨i, rfl⟩ | ⟨i, rfl⟩)
+    exacts [⟨h.p_splits i, h.p_nonneg i⟩, ⟨h.q_splits i, h.q_nonneg i⟩]
   · rw [isInterlacingSeq_iff_pairwise, List.pairwise_append]
     refine ⟨?_, ?_, ?_⟩
     · rw [List.pairwise_reverse, List.pairwise_ofFn]
-      intro i j hij
-      exact strictInterl_of_compatible_and_X_mul_left
-        (h.p_pos j).ne_zero (h.p_pos i).ne_zero
-        (h.p_nonneg j) (h.p_nonneg i)
+      exact fun i j hij => strictInterl_of_compatible_and_X_mul_left
+        (h.p_pos j).ne_zero (h.p_pos i).ne_zero (h.p_nonneg j) (h.p_nonneg i)
         (h.pp_reverse hij.le) (h.xpp_reverse hij.le)
     · rw [List.pairwise_ofFn]
-      intro i j hij
-      exact strictInterl_of_compatible_and_X_mul_left
-        (h.q_pos i).ne_zero (h.q_pos j).ne_zero
-        (h.q_nonneg i) (h.q_nonneg j)
+      exact fun i j hij => strictInterl_of_compatible_and_X_mul_left
+        (h.q_pos i).ne_zero (h.q_pos j).ne_zero (h.q_nonneg i) (h.q_nonneg j)
         (h.qq_forward hij.le) (h.xqq_forward hij.le)
-    · intro p hp q hq
-      rw [List.mem_reverse, List.mem_ofFn] at hp
-      rw [List.mem_ofFn] at hq
-      rcases hp with ⟨i, rfl⟩
-      rcases hq with ⟨j, rfl⟩
+    · simp only [List.mem_reverse, List.mem_ofFn]
+      rintro p ⟨i, rfl⟩ q ⟨j, rfl⟩
       exact strictInterl_of_compatible_and_X_mul_left
         (h.p_pos i).ne_zero (h.q_pos j).ne_zero
         (h.p_nonneg i) (h.q_nonneg j) (h.pq i j) (h.xpq i j)
@@ -233,27 +221,14 @@ theorem OrderedCutCompatible.ndCutStateInterlacing {m : ℕ}
       exact fun i j hij => cutPrefix_interl_reverse h hij.le
     · rw [List.pairwise_ofFn]
       exact fun i j hij => cutStrictSuffix_interl_forward h hij.le
-    · intro p hp q hq
-      rw [List.mem_reverse, List.mem_ofFn] at hp
-      rw [List.mem_ofFn] at hq
-      rcases hp with ⟨i, rfl⟩
-      rcases hq with ⟨j, rfl⟩
+    · simp only [List.mem_reverse, List.mem_ofFn]
+      rintro p ⟨i, rfl⟩ q ⟨j, rfl⟩
       exact cutPrefix_interl_cutStrictSuffix h i j
-  · intro p hp
-    rcases List.mem_append.mp hp with hp | hp
-    · rw [List.mem_reverse, List.mem_ofFn] at hp
-      rcases hp with ⟨i, rfl⟩
-      exact cutPrefix_nonneg h.p_nonneg i
-    · rw [List.mem_ofFn] at hp
-      rcases hp with ⟨j, rfl⟩
-      exact cutStrictSuffix_nonneg h.q_nonneg j
-  · intro p hp hp0
-    rcases List.mem_append.mp hp with hp | hp
-    · rw [List.mem_reverse, List.mem_ofFn] at hp
-      rcases hp with ⟨i, rfl⟩
-      exact cutPrefix_realRooted h i
-    · rw [List.mem_ofFn] at hp
-      rcases hp with ⟨j, rfl⟩
-      exact ⟨hp0, cutStrictSuffix_splits_of_ne h j hp0⟩
+  · simp only [List.mem_append, List.mem_reverse, List.mem_ofFn]
+    rintro p (⟨i, rfl⟩ | ⟨j, rfl⟩)
+    exacts [cutPrefix_nonneg h.p_nonneg i, cutStrictSuffix_nonneg h.q_nonneg j]
+  · simp only [List.mem_append, List.mem_reverse, List.mem_ofFn]
+    rintro p (⟨i, rfl⟩ | ⟨j, rfl⟩) hp0
+    exacts [cutPrefix_realRooted h i, ⟨hp0, cutStrictSuffix_splits_of_ne h j hp0⟩]
 
 end RealRooted

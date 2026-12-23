@@ -26,32 +26,21 @@ theorem MvUpperHalfPlaneStable.bfjOutput_zero_or
     (hhom : Q.IsHomogeneous b) :
     MvPolynomial.bfjOutput P Q b = 0 ∨
       IsUpperHalfPlaneStable (MvPolynomial.bfjOutput P Q b) := by
-  have hcoeff := hP.bfjCoefficient_zero_or hQ hhom
-  have hspec := hcoeff.specializeAt_real_general (1 : Fin 2) 1
   have hupdate (z : ℂ) :
-      Function.update ![z, Complex.I] (1 : Fin 2) ((1 : ℝ) : ℂ) =
-        ![z, (1 : ℂ)] := by
+      Function.update ![z, Complex.I] (1 : Fin 2) ((1 : ℝ) : ℂ) = ![z, (1 : ℂ)] := by
     funext i
     fin_cases i <;> simp
-  rcases hspec with hzero | hstable
-  · left
-    apply Polynomial.funext
-    intro z
+  rcases (hP.bfjCoefficient_zero_or hQ hhom).specializeAt_real_general (1 : Fin 2) 1 with
+    hzero | hstable
+  · refine Or.inl (Polynomial.funext fun z => ?_)
     rw [MvPolynomial.eval_bfjOutput]
     have hz := congrArg (MvPolynomial.eval ![z, Complex.I]) hzero
-    simp only [MvPolynomial.eval_specializeAt] at hz
-    rw [hupdate] at hz
+    simp only [MvPolynomial.eval_specializeAt, hupdate] at hz
     simpa using hz
-  · right
-    intro z hz
+  · refine Or.inr fun z hz => ?_
     rw [MvPolynomial.eval_bfjOutput]
-    have heval := hstable ![z, Complex.I] (by
-      intro i
-      fin_cases i
-      · exact hz
-      · norm_num)
-    simp only [MvPolynomial.eval_specializeAt] at heval
-    rwa [hupdate] at heval
+    simpa only [MvPolynomial.eval_specializeAt, hupdate] using
+      hstable ![z, Complex.I] fun i => by fin_cases i <;> simp [hz]
 
 end
 

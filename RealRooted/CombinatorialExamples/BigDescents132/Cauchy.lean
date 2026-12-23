@@ -91,91 +91,69 @@ private theorem SD2_SD3_at_inv_s (σ : ℝ) :
   set fm : ℂ := 1 - z / starRingEnd ℂ (fzc σ)
   have hfp_im : 0 < fp.im := by
     have hEq : fp = 1 - ((fs σ)⁻¹ : ℝ) * fzcInv σ := by
-      dsimp only [fp, z]; unfold fzc; rw [div_eq_mul_inv, inv_inv]
+      simp [fp, z, fzc, div_eq_mul_inv]
     rw [hEq]
-    simp only [Complex.sub_im, Complex.one_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
     have him : (fzcInv σ).im = -(fsu σ * fdc σ) := rfl
-    rw [him]
     have hpos : 0 < (fs σ)⁻¹ * (fsu σ * fdc σ) :=
       mul_pos (inv_pos.mpr (fs_pos σ)) (mul_pos (fsu_pos σ) (fdc_pos σ))
+    simp only [Complex.sub_im, Complex.one_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, him]
     linarith
   have hfm_conj : fm = starRingEnd ℂ fp := by
-    dsimp only [fm, fp, z]; simp only [map_sub, map_one, map_div₀, Complex.conj_ofReal]
-  have hfm_im : fm.im < 0 := by rw [hfm_conj, Complex.conj_im]; linarith
-  have hf1_eq : 1 - z / (fr1 σ : ℂ) = ((1 - (fs σ)⁻¹ / fr1 σ : ℝ) : ℂ) := by
-    dsimp only [z]; push_cast; rfl
-  have hf2_eq : 1 - z / (fr2 σ : ℂ) = ((1 - (fs σ)⁻¹ / fr2 σ : ℝ) : ℂ) := by
-    dsimp only [z]; push_cast; rfl
-  have hf1_pos : 0 < 1 - (fs σ)⁻¹ / fr1 σ := by
-    have h := inv_fs_lt_fr1 σ; rw [sub_pos, div_lt_one (fr1_pos σ)]; exact h
-  have hf2_pos : 0 < 1 - (fs σ)⁻¹ / fr2 σ := by
-    have h := lt_trans (inv_fs_lt_fr1 σ) (fr1_lt_fr2 σ); rw [sub_pos, div_lt_one (fr2_pos σ)]; exact
-      h
+    simp [fm, fp, z]
+  have hfm_im : fm.im < 0 := by simpa [hfm_conj] using hfp_im
+  have hfr_eq (r : ℝ) : 1 - z / (r : ℂ) = ((1 - (fs σ)⁻¹ / r : ℝ) : ℂ) := by simp [z]
+  have hfr_pos {r : ℝ} (hr : 0 < r) (h : (fs σ)⁻¹ < r) : 0 < 1 - (fs σ)⁻¹ / r :=
+    sub_pos.mpr ((div_lt_one hr).mpr h)
+  have hf1_pos := hfr_pos (fr1_pos σ) (inv_fs_lt_fr1 σ)
+  have hf2_pos := hfr_pos (fr2_pos σ) ((inv_fs_lt_fr1 σ).trans (fr1_lt_fr2 σ))
   have hprod_pm : fp ^ ((1 : ℂ) / 2) * fm ^ ((1 : ℂ) / 2) = (‖fp‖ : ℂ) := by
-    have harg_ne : fp.arg ≠ Real.pi := by
-      have h2 : fp.arg < Real.pi := by
-        rcases lt_or_eq_of_le (Complex.arg_le_pi fp) with h | h
-        · exact h
-        · exfalso; have hs := Complex.sin_arg fp; rw [h, Real.sin_pi] at hs
-          have hne : fp ≠ 0 := by
-            intro h0; rw [h0, Complex.zero_im] at hfp_im; exact lt_irrefl 0 hfp_im
-          linarith [div_pos hfp_im (norm_pos_iff.mpr hne)]
-      exact h2.ne
+    have harg_ne : fp.arg ≠ Real.pi := fun h ↦ hfp_im.ne' (Complex.arg_eq_pi_iff.mp h).2
     have hcc := Complex.cpow_conj fp ((1 : ℂ) / 2) harg_ne
     have hc12 : starRingEnd ℂ ((1 : ℂ) / 2) = ((1 : ℂ) / 2) := by rw [map_div₀, map_one, map_ofNat]
     rw [hc12, ← hfm_conj] at hcc
     have hconj_m : fm ^ ((1 : ℂ) / 2) = starRingEnd ℂ (fp ^ ((1 : ℂ) / 2)) := by
-      have := congrArg (starRingEnd ℂ) hcc; simpa using this.symm
+      simpa using (congrArg (starRingEnd ℂ) hcc).symm
     rw [hconj_m, Complex.mul_conj, Complex.normSq_eq_norm_sq, norm_cpow_half,
       Real.sq_sqrt (norm_nonneg fp)]
   have hSD2_eq_SD3 : sD2 σ z = sD3 σ z := by
     unfold sD2 sD3
-    rw [show 1 - z / fzc σ = fp from rfl, show 1 - z / starRingEnd ℂ (fzc σ) = fm from rfl,
-      sqrtLower_eq_cpow_of_im_neg hfm_im, sqrtUpper_eq_cpow_of_im_pos hfp_im,
-      hf1_eq, hf2_eq, sqrtUpper_ofReal_nonneg hf1_pos.le, sqrtUpper_ofReal_nonneg hf2_pos.le,
-      sqrtLower_ofReal_nonneg hf1_pos.le, sqrtLower_ofReal_nonneg hf2_pos.le]
-  have hSD2_val : sD2 σ z = ((‖fp‖ * Real.sqrt (1 - (fs σ)⁻¹ / fr1 σ) * Real.sqrt (1 - (fs σ)⁻¹ /
-    fr2 σ) : ℝ) : ℂ) := by
-    unfold sD2
-    rw [show 1 - z / fzc σ = fp from rfl, show 1 - z / starRingEnd ℂ (fzc σ) = fm from rfl,
-      sqrtLower_eq_cpow_of_im_neg hfm_im, hprod_pm, hf1_eq, hf2_eq,
-      sqrtUpper_ofReal_nonneg hf1_pos.le, sqrtUpper_ofReal_nonneg hf2_pos.le]
-    push_cast; rfl
+    rw [sqrtLower_eq_cpow_of_im_neg hfm_im, sqrtUpper_eq_cpow_of_im_pos hfp_im,
+      hfr_eq (fr1 σ), hfr_eq (fr2 σ), sqrtUpper_ofReal_nonneg hf1_pos.le,
+      sqrtUpper_ofReal_nonneg hf2_pos.le, sqrtLower_ofReal_nonneg hf1_pos.le,
+      sqrtLower_ofReal_nonneg hf2_pos.le]
   set r : ℝ := ‖fp‖ * Real.sqrt (1 - (fs σ)⁻¹ / fr1 σ) * Real.sqrt (1 - (fs σ)⁻¹ / fr2 σ)
-  have hr_pos : 0 < r := by
-    have hfp_ne : fp ≠ 0 := by intro h; rw [h, Complex.zero_im] at hfp_im; exact lt_irrefl 0 hfp_im
-    exact mul_pos (mul_pos (norm_pos_iff.mpr hfp_ne) (Real.sqrt_pos.mpr hf1_pos)) (Real.sqrt_pos.mpr
-      hf2_pos)
+  have hSD2_val : sD2 σ z = (r : ℂ) := by
+    unfold sD2
+    rw [sqrtLower_eq_cpow_of_im_neg hfm_im, hprod_pm, hfr_eq (fr1 σ), hfr_eq (fr2 σ),
+      sqrtUpper_ofReal_nonneg hf1_pos.le, sqrtUpper_ofReal_nonneg hf2_pos.le]
+    push_cast [r]
+    rfl
+  have hr_pos : 0 < r :=
+    mul_pos (mul_pos (norm_pos_iff.mpr fun h ↦ by simp [h] at hfp_im) (Real.sqrt_pos.mpr hf1_pos))
+      (Real.sqrt_pos.mpr hf2_pos)
   have hr_sq : r ^ 2 = (fu σ / fs σ) ^ 2 := by
     have hC : ((r : ℂ)) ^ 2 = (((fu σ / fs σ : ℝ) : ℂ)) ^ 2 := by
       rw [← hSD2_val, SD2_sq]
       have hD := delta_sub_plin_sq z (fs σ)
-      have h1sz : 1 - (fs σ : ℂ) * z = 0 := by
-        dsimp only [z]; rw [Complex.ofReal_inv, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr (fs_pos
-          σ).ne'), sub_self]
+      have h1sz : 1 - (fs σ : ℂ) * z = 0 := by simp [z, (fs_pos σ).ne']
       rw [h1sz, mul_zero, zero_mul, sub_eq_zero] at hD
       rw [hD, plin_at_inv_s]
     exact_mod_cast hC
-  have hr_eq : r = fu σ / fs σ := by
-    have hpos2 : 0 < fu σ / fs σ := div_pos (fu_pos σ) (fs_pos σ)
-    nlinarith only [hr_sq, hr_pos, hpos2]
-  have hSD2_final : sD2 σ z = ((fu σ / fs σ : ℝ) : ℂ) := by rw [hSD2_val, hr_eq]
-  have hSD3_final : sD3 σ z = ((fu σ / fs σ : ℝ) : ℂ) := by rw [← hSD2_eq_SD3, hSD2_final]
-  have hf1_im : (1 - z / (fr1 σ : ℂ)).im = 0 := by rw [hf1_eq, Complex.ofReal_im]
-  have hf2_im : (1 - z / (fr2 σ : ℂ)).im = 0 := by rw [hf2_eq, Complex.ofReal_im]
-  have hcont_SD2 : ContinuousAt (sD2 σ) z := by
-    unfold sD2
+  have hSD2_final : sD2 σ z = ((fu σ / fs σ : ℝ) : ℂ) := by
+    rw [hSD2_val, (sq_eq_sq₀ hr_pos.le (div_pos (fu_pos σ) (fs_pos σ)).le).mp hr_sq]
+  have hfr_im (r : ℝ) : (1 - z / (r : ℂ)).im = 0 := by rw [hfr_eq, Complex.ofReal_im]
+  refine ⟨hSD2_final, hSD2_eq_SD3 ▸ hSD2_final, ?_, ?_⟩
+  · unfold sD2
     refine (((continuousAt_cpow_half_comp (continuousAt_one_sub_div _ z) (Or.inr hfp_im.ne')).mul
       (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ z) hfm_im.le)).mul
-      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ z) hf1_im.ge)).mul
-      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ z) hf2_im.ge)
-  have hcont_SD3 : ContinuousAt (sD3 σ) z := by
-    unfold sD3
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ z) (hfr_im (fr1 σ)).ge)).mul
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ z) (hfr_im (fr2 σ)).ge)
+  · unfold sD3
     refine (((continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ z) hfp_im.le).mul
       (continuousAt_cpow_half_comp (continuousAt_one_sub_div _ z) (Or.inr hfm_im.ne))).mul
-      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ z) hf1_im.le)).mul
-      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ z) hf2_im.le)
-  exact ⟨hSD2_final, hSD3_final, hcont_SD2, hcont_SD3⟩
+      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ z) (hfr_im (fr1 σ)).le)).mul
+      (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ z) (hfr_im (fr2 σ)).le)
 
 private theorem continuousAt_Brect_of_ne {SD : ℂ → ℂ} {σ : ℝ} {z : ℂ}
     (hz0 : z ≠ 0) (hzs : z ≠ (((fs σ)⁻¹ : ℝ) : ℂ)) (hSD : ContinuousAt SD z) :

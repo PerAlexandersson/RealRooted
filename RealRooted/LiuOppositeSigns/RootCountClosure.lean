@@ -369,15 +369,9 @@ theorem RightRootCountBranch.of_forall_pos_exists_close
           g.roots g'.roots ∧
         RightRootCountBranch f' g' r' s') :
     RightRootCountBranch f g r s := by
-  have hleft : LeftRootCountBranch g f s r := by
-    apply LeftRootCountBranch.of_forall_pos_exists_close
-      hg_ne hf_ne hg hf hs hr
-    intro ρ hρ
-    obtain ⟨f', g', r', s', hf'_ne, hg'_ne, hf'_split, hg'_split,
-        hff', hgg', hbranch'⟩ := hclose ρ hρ
-    exact ⟨g', f', s', r', hg'_ne, hf'_ne, hg'_split, hf'_split,
-      hgg', hff', hbranch'.toLeftBranch_symm⟩
-  exact hleft.toRightBranch_symm_of_lt hrlt
+  exact (LeftRootCountBranch.of_forall_pos_exists_close hg_ne hf_ne hg hf hs hr fun ρ hρ ↦
+    let ⟨f', g', r', s', a, b, c, d, e, f, h⟩ := hclose ρ hρ
+    ⟨g', f', s', r', b, a, d, c, f, e, h.toLeftBranch_symm⟩).toRightBranch_symm_of_lt hrlt
 
 /-- Liu's disjunctive root-count branch is closed under close splitting approximations. -/
 theorem RootCountBranches.of_forall_pos_exists_roots_rel

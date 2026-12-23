@@ -235,29 +235,22 @@ lemma Polynomial.exists_root_between_roots_of_wronskian_pos {n : ℕ}
     (r : Fin (n + 1) → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k)) :
     (∃ x, p.IsRoot x ∧ x < r 0) ∧
     (∀ k : Fin n, ∃ x, p.IsRoot x ∧ r k.castSucc < x ∧ x < r k.succ) := by
-  constructor
-  · have h_sign_change_zero : 0 < p.eval (r 0) * (-1) ^ n :=
-      sign_p_at_root_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots 0
-    obtain ⟨x, hx₁, hx₂⟩ : ∃ x : ℝ, x < r 0 ∧ 0 < p.eval x * (-1) ^ (n + 1) :=
-      (Filter.Eventually.and (Filter.eventually_lt_atBot (r 0))
-        ((tendsto_eval_mul_neg_one_pow_atBot hp_pos hp_deg).eventually_gt_atTop 0)).exists
-    rcases mul_neg_iff.mp (mul_neg_of_pos_mul_neg_one_pow_succ h_sign_change_zero hx₂) with h | h
-    · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo' hx₁.le p.continuous.continuousOn
-        (Set.mem_Ioo.mpr ⟨h.2, h.1⟩)
-      exact ⟨c, hc0, hc.2⟩
-    · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hx₁.le p.continuous.continuousOn
-        (Set.mem_Ioo.mpr ⟨h.1, h.2⟩)
-      exact ⟨c, hc0, hc.2⟩
-  · intro k
-    have hle : r (Fin.castSucc k) ≤ r (Fin.succ k) := hr_mono.monotone (Nat.le_succ _)
-    rcases mul_neg_iff.mp
-        (sign_change_p_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots k) with h | h
-    · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo' hle p.continuous.continuousOn
+  have ivt {a b : ℝ} (hab : a ≤ b) (h : p.eval a * p.eval b < 0) :
+      ∃ c, p.IsRoot c ∧ a < c ∧ c < b := by
+    rcases mul_neg_iff.mp h with h | h
+    · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo' hab p.continuous.continuousOn
         (Set.mem_Ioo.mpr ⟨h.2, h.1⟩)
       exact ⟨c, hc0, hc⟩
-    · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hle p.continuous.continuousOn
+    · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hab p.continuous.continuousOn
         (Set.mem_Ioo.mpr ⟨h.1, h.2⟩)
       exact ⟨c, hc0, hc⟩
+  refine ⟨?_, fun k ↦ ivt (hr_mono.monotone k.castSucc_le_succ)
+    (sign_change_p_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots k)⟩
+  obtain ⟨x, hx₁, hx₂⟩ := ((Filter.eventually_lt_atBot (r 0)).and
+    ((tendsto_eval_mul_neg_one_pow_atBot hp_pos hp_deg).eventually_gt_atTop 0)).exists
+  exact (ivt hx₁.le (mul_neg_of_pos_mul_neg_one_pow_succ
+    (sign_p_at_root_of_wronskian_pos hq_pos hq_deg hW r hr_mono hr_roots 0) hx₂)).imp
+    fun _ h ↦ ⟨h.1, h.2.2⟩
 
 lemma sign_p_at_root_of_wronskian_pos' {n : ℕ}
     {p q : ℝ[X]} (hq_pos : HasPosLeadingCoeff q)

@@ -111,25 +111,15 @@ theorem PositiveSplitRootCountPair.min_two_card_right_roots_le_card_xSub_roots_I
     min 2 (q.roots.filter (fun x => a < x ∧ x < b)).card ≤
       ((X * p - C μ * q).roots.filter
         (fun x => a < x ∧ x < b)).card := by
-  let I := (q.roots.filter (fun x => a < x ∧ x < b)).card
-  have hI_le_two : I ≤ 2 := by
-    simpa [I] using
-      hpair.count.card_right_roots_filter_Ioo_le_two_of_left_no_isRoot_Ioo
-        hpair.left_pos.ne_zero hpair.right_pos.ne_zero hab hp_no (hno b hb)
-  have hcases : I = 0 ∨ I = 1 ∨ I = 2 := by lia
-  rcases hcases with hI | hI | hI
-  · simp [I, hI]
-  · have hodd : Odd (q.roots.filter (fun x => a < x ∧ x < b)).card := by simp [I, hI]
-    have hone :=
-      hno.one_le_card_xSub_roots_Ioo_of_odd_right_roots
-        hpair.right_pos.ne_zero hpair.right_splits hab ha hb hμ hodd
-    simpa [I, hI] using hone
-  · have hpos : 0 < (q.roots.filter (fun x => a < x ∧ x < b)).card := by simp [I, hI]
-    have heven : Even (q.roots.filter (fun x => a < x ∧ x < b)).card := by simp [I, hI]
-    have htwo :=
-      hpair.two_le_card_xSub_roots_Ioo_of_even_right_roots
-        hp_nonneg hno ha hb hμ hp_no hpos heven
-    simpa [I, hI] using htwo
+  set I := (q.roots.filter (fun x => a < x ∧ x < b)).card
+  have hI := hpair.count.card_right_roots_filter_Ioo_le_two_of_left_no_isRoot_Ioo
+    hpair.left_pos.ne_zero hpair.right_pos.ne_zero hab hp_no (hno b hb)
+  rcases (by lia : I = 0 ∨ I = 1 ∨ I = 2) with h | h | h
+  · simp [h]
+  · simpa [h] using hno.one_le_card_xSub_roots_Ioo_of_odd_right_roots
+      hpair.right_pos.ne_zero hpair.right_splits hab ha hb hμ (by simp [I, h])
+  · simpa [h] using hpair.two_le_card_xSub_roots_Ioo_of_even_right_roots
+      hp_nonneg hno ha hb hμ hp_no (by simp [I, h]) (by simp [I, h])
 
 /-- Adjacent distinct left roots in the sorted root set give the local
 `min 2` lower bound for the x-subtraction pencil. -/
@@ -143,26 +133,15 @@ theorem PositiveSplitRootCountPair.min_two_card_xSub_Ioo_of_adjacent_left_roots
     min 2 (q.roots.filter (fun x => a < x ∧ x < b)).card ≤
       ((X * p - C μ * q).roots.filter
         (fun x => a < x ∧ x < b)).card := by
-  let rs := p.roots.toFinset.sort (· ≤ ·)
-  have hpair_rs : rs.Pairwise (· < ·) :=
-    (Finset.sortedLT_sort p.roots.toFinset).pairwise
-  have hchain : rs.IsChain (· < ·) := hpair_rs.isChain
-  have hab : a < b := by simpa [rs] using List.rel_of_mem_zip_tail_of_isChain hchain hab_mem
-  have ha_mem : a ∈ p.roots.toFinset.sort (· ≤ ·) :=
-    List.fst_mem_of_mem_zip hab_mem
-  have hb_mem : b ∈ p.roots.toFinset.sort (· ≤ ·) :=
-    List.mem_of_mem_tail (List.snd_mem_of_mem_zip hab_mem)
-  have ha : p.IsRoot a := by
-    rw [Finset.mem_sort, Multiset.mem_toFinset] at ha_mem
-    exact (Polynomial.mem_roots hpair.left_pos.ne_zero).mp ha_mem
-  have hb : p.IsRoot b := by
-    rw [Finset.mem_sort, Multiset.mem_toFinset] at hb_mem
-    exact (Polynomial.mem_roots hpair.left_pos.ne_zero).mp hb_mem
-  have hp_no : ∀ z : ℝ, a < z → z < b → ¬ p.IsRoot z :=
+  have hroot : ∀ x ∈ p.roots.toFinset.sort (· ≤ ·), p.IsRoot x := fun x hx => by
+    simpa [hpair.left_pos.ne_zero] using hx
+  exact hpair.min_two_card_right_roots_le_card_xSub_roots_Ioo hp_nonneg hno
+    (List.rel_of_mem_zip_tail_of_isChain (Finset.sortedLT_sort p.roots.toFinset).pairwise.isChain
+      hab_mem)
+    (hroot _ (List.fst_mem_of_mem_zip hab_mem))
+    (hroot _ (List.mem_of_mem_tail (List.snd_mem_of_mem_zip hab_mem))) hμ
     fun _ haz hzb => Polynomial.not_isRoot_Ioo_of_mem_roots_toFinset_sort_zip_tail
       hpair.left_pos.ne_zero hab_mem haz hzb
-  exact hpair.min_two_card_right_roots_le_card_xSub_roots_Ioo
-    hp_nonneg hno hab ha hb hμ hp_no
 
 /-- Summing over adjacent entries of the sorted distinct left-root list, the
 local `min 2` lower bounds for right-root counts transfer to the corresponding

@@ -585,36 +585,28 @@ private lemma P_ind_two : P_ind 2 := by
   · exact Or.inr ⟨rfl, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
 
 /-- Base case `n = 3`. -/
-private lemma P_ind_three : P_ind 3 := by
+private theorem P_ind_three : P_ind 3 := by
   have hO3_rr : RootList (polynomial 3) 1 (fun _ => -(6 : ℝ) / 7) := by
     simpa [O2_three] using realRooted_linear 6 7 (by norm_num)
-  have hq1_rr : RootList (refined 3 1) 1 (fun _ => -2) := by
-    simpa [qtilde2_three_one] using realRooted_linear 2 1 zero_lt_one
-  have hq2_rr : RootList (refined 3 2) 1 (fun _ => -3) := by
-    simpa [qtilde2_three_two] using realRooted_linear 3 1 zero_lt_one
-  have hq3_rr : RootList (refined 3 3) 1 (fun _ => -5) := by
-    simpa [qtilde2_three_three] using realRooted_linear 5 1 zero_lt_one
+  obtain ⟨ρ, h1, h2, h3⟩ : ∃ ρ : ℕ → ℝ, ρ 1 = -2 ∧ ρ 2 = -3 ∧ ρ 3 = -5 :=
+    ⟨fun k => if k = 1 then -2 else if k = 2 then -3 else -5, by simp⟩
+  have hq : ∀ k, 1 ≤ k → k ≤ 3 → RootList (refined 3 k) 1 (fun _ => ρ k) := by
+    intro k hk1 hk2
+    interval_cases k
+    · simpa [qtilde2_three_one, h1] using realRooted_linear 2 1 zero_lt_one
+    · simpa [qtilde2_three_two, h2] using realRooted_linear 3 1 zero_lt_one
+    · simpa [qtilde2_three_three, h3] using realRooted_linear 5 1 zero_lt_one
   have hlin_int : ∀ (a b : ℝ), a < b →
       TupleStrictInterlace (fun _ : Fin 1 => a) (fun _ : Fin 1 => b) := fun a b hab =>
     Or.inl ⟨rfl, zero_lt_one, fun _ => hab, fun k hk => by lia⟩
   refine ⟨⟨fun _ => -(6 : ℝ) / 7, hO3_rr, fun _ => by norm_num⟩, fun k hk1 hk2 => ?_,
     fun _ i j hi1 hij hj3 ri rj hri hrj => ?_, fun _ k hk1 hk2 rk rO hrk hrO => ?_⟩
-  · have : k = 1 ∨ k = 2 ∨ k = 3 := by lia
-    rcases this with rfl | rfl | rfl
-    · exact ⟨_, hq1_rr, fun _ => by norm_num⟩
-    · exact ⟨_, hq2_rr, fun _ => by norm_num⟩
-    · exact ⟨_, hq3_rr, fun _ => by norm_num⟩
-  · have : (i = 1 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 3) := by lia
-    rcases this with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · rw [hri.unique_roots hq1_rr, hrj.unique_roots hq2_rr]; exact hlin_int (-3) (-2) (by norm_num)
-    · rw [hri.unique_roots hq1_rr, hrj.unique_roots hq3_rr]; exact hlin_int (-5) (-2) (by norm_num)
-    · rw [hri.unique_roots hq2_rr, hrj.unique_roots hq3_rr]; exact hlin_int (-5) (-3) (by norm_num)
-  · rw [hrO.unique_roots hO3_rr]
-    have : k = 1 ∨ k = 2 ∨ k = 3 := by lia
-    rcases this with rfl | rfl | rfl
-    · rw [hrk.unique_roots hq1_rr]; exact hlin_int (-2) (-(6 : ℝ) / 7) (by norm_num)
-    · rw [hrk.unique_roots hq2_rr]; exact hlin_int (-3) (-(6 : ℝ) / 7) (by norm_num)
-    · rw [hrk.unique_roots hq3_rr]; exact hlin_int (-5) (-(6 : ℝ) / 7) (by norm_num)
+  · exact ⟨_, hq k hk1 hk2, fun _ => by interval_cases k <;> norm_num [h1, h2, h3]⟩
+  · rw [hri.unique_roots (hq i hi1 (by lia)), hrj.unique_roots (hq j (by lia) hj3)]
+    have : i ≤ 2 := by lia
+    exact hlin_int _ _ (by interval_cases i <;> interval_cases j <;> norm_num [h1, h2, h3])
+  · rw [hrO.unique_roots hO3_rr, hrk.unique_roots (hq k hk1 hk2)]
+    exact hlin_int _ _ (by interval_cases k <;> norm_num [h1, h2, h3])
 
 /-- Reindex the second tuple of a strict interlacing along an equality of lengths. -/
 private theorem TupleStrictInterlace.reindex_right {d e e' : ℕ} {α : Fin d → ℝ}

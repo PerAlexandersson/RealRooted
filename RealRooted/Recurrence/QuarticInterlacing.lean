@@ -300,25 +300,9 @@ theorem QuarticInterlacingState.IsAdmissible.step
     quartic_auxiliary_certificates hS hu hw hvu hsPlus_pf hsPlus_ne hd_sPlus
   obtain ⟨hf3_pf, hf3_ne, hf3_sPlus⟩ :=
     quartic_row_certificates hS hu hw hwv hf2_f3 hsPlus_pf hdPlus_pf hdPlus_sPlus hs_sPlus
-  exact {
-    f0_pf := hS.f1_pf
-    f0_ne := hS.f1_ne
-    f1_pf := hS.f2_pf
-    f1_ne := hS.f2_ne
-    f2_pf := hf3_pf
-    f2_ne := hf3_ne
-    d_pf := hdPlus_pf
-    d_ne := hdPlus_ne
-    s_pf := hsPlus_pf
-    s_ne := hsPlus_ne
-    f0_interl_f1 := hS.f1_interl_f2
-    f0_interl_f2 := hf1_f3
-    f1_interl_f2 := hf2_f3
-    f1_interl_d := hf2_dPlus
-    f1_interl_s := hf2_sPlus
-    f2_interl_s := hf3_sPlus
-    d_interl_s := hdPlus_sPlus
-    balance := quartic_step_balance hS }
+  exact ⟨hS.f1_pf, hS.f1_ne, hS.f2_pf, hS.f2_ne, hf3_pf, hf3_ne, hdPlus_pf, hdPlus_ne, hsPlus_pf,
+    hsPlus_ne, hS.f1_interl_f2, hf1_f3, hf2_f3, hf2_dPlus, hf2_sPlus, hf3_sPlus, hdPlus_sPlus,
+    quartic_step_balance hS⟩
 
 /-- The state obtained after `n` quartic transitions. -/
 def quarticInterlacingIterate (u v w : ℝ) (S : QuarticInterlacingState) :

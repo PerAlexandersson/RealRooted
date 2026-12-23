@@ -133,31 +133,17 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_left_successor_nonneg_of_noCom
     (hno : NoCommonRoots p q)
     (hdeg : p.natDegree = q.natDegree + 1) {μ : ℝ} (hμ : 0 < μ) :
     (X * p - C μ * q).Splits := by
-  cases hrs : p.roots.toFinset.sort (· ≤ ·) with
-  | nil =>
-      exact absurd (natDegree_eq_zero_of_roots_toFinset_sort_eq_nil hpair.left_splits hrs)
-        (by lia)
-  | cons a xs =>
-      cases hxs : xs with
-      | nil =>
-          have hrs_single : p.roots.toFinset.sort (· ≤ ·) = [a] := by simpa [hxs] using hrs
-          have hhead :=
-            isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
-              hpair.left_pos.ne_zero hrs_single
-          have ha_largest : IsLargestRoot p a :=
-            isLargestRoot_of_roots_toFinset_sort_eq_singleton hpair.left_pos.ne_zero hrs_single
-          have htail_card : (q.roots.filter (a < ·)).card = q.natDegree :=
-            hpair.card_right_roots_filter_gt_eq_natDegree_of_left_roots_ge
-              hno hhead.1 hhead.2 hdeg
-          exact splits_of_extremal_left_root_left_successor
-            hpair hq_nonneg hno hhead ha_largest hdeg hμ
-            htail_card
-      | cons b ys =>
-          have hrs_two :
-              p.roots.toFinset.sort (· ≤ ·) = a :: b :: ys := by
-            simpa [hxs] using hrs
-          exact hpair.xSub_splits_of_roots_sort_of_left_successor_nonneg
-            hp_nonneg hq_nonneg hno hrs_two hdeg hμ
+  rcases hrs : p.roots.toFinset.sort (· ≤ ·) with _ | ⟨a, _ | ⟨b, ys⟩⟩
+  · exact absurd (natDegree_eq_zero_of_roots_toFinset_sort_eq_nil hpair.left_splits hrs)
+      (by lia)
+  · have hhead := isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
+      hpair.left_pos.ne_zero hrs
+    exact splits_of_extremal_left_root_left_successor hpair hq_nonneg hno hhead
+      (isLargestRoot_of_roots_toFinset_sort_eq_singleton hpair.left_pos.ne_zero hrs) hdeg hμ
+      (hpair.card_right_roots_filter_gt_eq_natDegree_of_left_roots_ge
+        hno hhead.1 hhead.2 hdeg)
+  · exact hpair.xSub_splits_of_roots_sort_of_left_successor_nonneg
+      hp_nonneg hq_nonneg hno hrs hdeg hμ
 
 /-- Left-successor x-subtraction family in unshifted positive-split form,
 allowing common roots.  The proof peels common roots by strong induction on the

@@ -754,30 +754,22 @@ theorem one_sub_div_re_pos {z a : ℂ} (ha : a ≠ 0) (hz : ‖z‖ < ‖a‖) :
 theorem SD_eq_SD0_of_norm_lt {σ : ℝ} {z : ℂ} (hz : ‖z‖ < fR σ) :
     sD1 σ z = sD0 σ z ∧ sD2 σ z = sD0 σ z ∧ sD3 σ z = sD0 σ z ∧ sD4 σ z = sD0 σ z := by
   have hR1 : fR σ < fr1 σ := fR_lt_fr1 σ
-  have hR2 : fR σ < fr2 σ := lt_trans hR1 (fr1_lt_fr2 σ)
+  have hR : 0 < fR σ := fR_pos σ
+  have key : ∀ r : ℝ, fR σ < r → 0 < (1 - z / (r : ℂ)).re := fun r hr ↦
+    one_sub_div_re_pos (Complex.ofReal_ne_zero.mpr (by linarith)) (by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith)]
+      linarith)
   have hp : 0 < (1 - z / fzc σ).re := one_sub_div_re_pos (fzc_ne_zero σ) hz
   have hm : 0 < (1 - z / starRingEnd ℂ (fzc σ)).re := by
     refine one_sub_div_re_pos (by simp [fzc_ne_zero σ]) ?_
     simpa [fR] using hz
-  have h1 : 0 < (1 - z / (fr1 σ : ℂ)).re := by
-    refine one_sub_div_re_pos (Complex.ofReal_ne_zero.mpr (fr1_pos σ).ne') ?_
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (fr1_pos σ)]; linarith
-  have h2 : 0 < (1 - z / (fr2 σ : ℂ)).re := by
-    refine one_sub_div_re_pos (Complex.ofReal_ne_zero.mpr (fr2_pos σ).ne') ?_
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (fr2_pos σ)]; linarith
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · unfold sD1 sD0
-    rw [sqrtUpper_eq_cpow_of_re_pos hm, sqrtUpper_eq_cpow_of_re_pos h1, sqrtUpper_eq_cpow_of_re_pos
-      h2]
-  · unfold sD2 sD0
-    rw [sqrtLower_eq_cpow_of_re_pos hm, sqrtUpper_eq_cpow_of_re_pos h1, sqrtUpper_eq_cpow_of_re_pos
-      h2]
-  · unfold sD3 sD0
-    rw [sqrtUpper_eq_cpow_of_re_pos hp, sqrtLower_eq_cpow_of_re_pos h1, sqrtLower_eq_cpow_of_re_pos
-      h2]
-  · unfold sD4 sD0
-    rw [sqrtLower_eq_cpow_of_re_pos hp, sqrtLower_eq_cpow_of_re_pos h1, sqrtLower_eq_cpow_of_re_pos
-      h2]
+  have h1 := key _ hR1
+  have h2 := key _ (hR1.trans (fr1_lt_fr2 σ))
+  simp only [sD1, sD2, sD3, sD4, sD0, sqrtUpper_eq_cpow_of_re_pos hm,
+    sqrtUpper_eq_cpow_of_re_pos h1, sqrtUpper_eq_cpow_of_re_pos h2,
+    sqrtUpper_eq_cpow_of_re_pos hp, sqrtLower_eq_cpow_of_re_pos hm,
+    sqrtLower_eq_cpow_of_re_pos h1, sqrtLower_eq_cpow_of_re_pos h2,
+    sqrtLower_eq_cpow_of_re_pos hp, and_self]
 
 theorem exists_Brect_eq_B132GF (σ : ℝ) :
     ∃ r₁ : ℝ, 0 < r₁ ∧ r₁ < fR σ ∧ r₁ < (4 * fs σ)⁻¹ ∧
