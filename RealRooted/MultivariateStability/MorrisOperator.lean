@@ -141,27 +141,15 @@ theorem squaredPDeriv_pderiv_monomial {σ : Type*}
       (d i * (d i - 1)) • monomial d r := by
   have heuler : X i * pderiv i (monomial d r) = d i • monomial d r :=
     X_mul_pderiv_monomial
-  have heuler' : X i * pderiv i (monomial d r) =
-      (d i : MvPolynomial σ R) * monomial d r := by
-    simpa only [nsmul_eq_mul] using heuler
-  have heuler2 := congrArg (fun P => X i * pderiv i P) heuler
-  have hrhs : X i * pderiv i (d i • monomial d r) =
-      d i • (d i • monomial d r) := by
-    rw [map_nsmul]
-    simp only [nsmul_eq_mul]
-    rw [← mul_assoc, mul_comm (X i) (d i : MvPolynomial σ R),
-      mul_assoc, heuler']
-  have hid :
-      X i * pderiv i (X i * pderiv i (monomial d r)) =
-        X i * pderiv i (monomial d r) +
-          X i ^ 2 * pderiv i (pderiv i (monomial d r)) := by
-    rw [pderiv_mul, pderiv_X_self]; ring
-  rw [hid, heuler, hrhs] at heuler2
+  have h : X i * pderiv i (X i * pderiv i (monomial d r)) =
+      X i * pderiv i (d i • monomial d r) := by rw [heuler]
+  rw [pderiv_mul, pderiv_X_self, map_nsmul, mul_smul_comm, heuler] at h
   cases hdi : d i with
   | zero => simp [hdi]
   | succ n =>
-      simp only [hdi, Nat.succ_sub_one, nsmul_eq_mul] at heuler2 ⊢
-      push_cast at heuler2 ⊢; linear_combination heuler2
+      simp only [hdi, Nat.succ_sub_one, nsmul_eq_mul] at heuler h ⊢
+      push_cast at heuler h ⊢
+      linear_combination h - heuler
 
 /-- The operator `A_q` acts diagonally on a monomial, with eigenvalue the sum
 of `d_i * (d_i - 1)` over its exponents. -/

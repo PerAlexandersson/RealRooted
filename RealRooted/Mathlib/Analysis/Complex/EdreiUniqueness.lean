@@ -408,7 +408,7 @@ private lemma step1_klt {C₁ C₂ : ℝ} {k₁ k₂ : ℕ} {H₁ H₂ : ℝ →
   simp at this
   linarith
 
-private lemma step1 {C₁ C₂ : ℝ} {k₁ k₂ : ℕ} {H₁ H₂ : ℝ → ℝ}
+private theorem step1 {C₁ C₂ : ℝ} {k₁ k₂ : ℕ} {H₁ H₂ : ℝ → ℝ}
     (hC₁ : 0 < C₁) (hC₂ : 0 < C₂) (c₁ : ContinuousAt H₁ 0)
     (c₂ : ContinuousAt H₂ 0) (h₀₁ : H₁ 0 = 0) (h₀₂ : H₂ 0 = 0)
     (h : ∀ᶠ x in 𝓝 0,
@@ -418,27 +418,16 @@ private lemma step1 {C₁ C₂ : ℝ} {k₁ k₂ : ℕ} {H₁ H₂ : ℝ → ℝ
     lia [step1_klt hC₁ c₁ c₂ h₀₁ h,
       step1_klt hC₂ c₂ c₁ h₀₂ (h.mono fun x hx => hx.symm)]
   subst hk
-  have hev : ∀ᶠ x in 𝓝[≠] (0:ℝ),
-      C₁ * Real.exp (H₁ x) = C₂ * Real.exp (H₂ x) := by
+  have hF : (fun x => C₁ * Real.exp (H₁ x)) =ᶠ[𝓝 0] fun x => C₂ * Real.exp (H₂ x) := by
+    refine ((Real.continuous_exp.continuousAt.comp c₁).const_mul C₁
+      |>.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE
+      ((Real.continuous_exp.continuousAt.comp c₂).const_mul C₂)).1 ?_
     filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with x hx hx0
-    have hxk : x ^ k₁ ≠ 0 := pow_ne_zero _ hx0
-    apply mul_left_cancel₀ hxk; linear_combination hx
-  have t1 : Tendsto (fun x => C₁ * Real.exp (H₁ x)) (𝓝[≠] 0)
-      (𝓝 (C₁ * Real.exp (H₁ 0))) :=
-    ((Real.continuous_exp.continuousAt.comp c₁).const_mul C₁).mono_left nhdsWithin_le_nhds
-  have t2 : Tendsto (fun x => C₂ * Real.exp (H₂ x)) (𝓝[≠] 0)
-      (𝓝 (C₂ * Real.exp (H₂ 0))) :=
-    ((Real.continuous_exp.continuousAt.comp c₂).const_mul C₂).mono_left nhdsWithin_le_nhds
-  have hC : C₁ = C₂ := by
-    simpa only [h₀₁, h₀₂, Real.exp_zero, mul_one] using
-      tendsto_nhds_unique (t1.congr' hev) t2
-  subst C₂
-  refine ⟨rfl, rfl, ?_⟩
-  filter_upwards [eventually_nhdsWithin_iff.mp hev] with x hx
-  by_cases hx0 : x = 0
-  · rw [hx0, h₀₁, h₀₂]
-  · have := hx hx0
-    exact Real.exp_injective (mul_left_cancel₀ hC₁.ne' this)
+    simp only [Function.comp_apply]
+    apply mul_left_cancel₀ (pow_ne_zero k₁ hx0)
+    linear_combination hx
+  obtain rfl : C₁ = C₂ := by simpa [h₀₁, h₀₂] using hF.eq_of_nhds
+  exact ⟨rfl, rfl, hF.mono fun x hx => Real.exp_injective (mul_left_cancel₀ hC₁.ne' hx)⟩
 
 /-- **Uniqueness of the Edrei parameters.** If two canonical functions with nonnegative
 `α, β`, positive `C`, and summable `α, β` agree on a neighbourhood of `0`, then `C`,

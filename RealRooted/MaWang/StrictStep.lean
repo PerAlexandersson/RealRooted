@@ -97,22 +97,12 @@ theorem strictInterl_and_hasSimpleRoots_of_auxiliary_sign_succ_add_tail
     (ht_nonpos : ∀ r, f.IsRoot r →
       t.eval r * f.derivative.eval r ≤ 0) :
     StrictInterl f F ∧ HasSimpleRoots F := by
-  have hder : Interlaces f.derivative f :=
-    interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf hf_pos hdegf
-  have hder_pos : HasPosLeadingCoeff f.derivative :=
-    hf_pos.derivative (by lia)
-  have hroot_sign : ∀ r, f.IsRoot r →
-      F.eval r * f.derivative.eval r < 0 :=
-    fun _ hr ↦
-      eval_mul_derivative_neg_of_auxiliary_sign_add_tail
-        hrec hq_sign hv_neg ht_nonpos hr
-  have hstrictInterl : StrictInterl f F :=
-    strictInterl_of_interlaces_eval_mul_neg_succ hder hder_pos hF_pos hdeg hroot_sign
-  have hnoRoot :=
-    noCommonRoot_of_auxiliary_sign_add_tail hrec hq_sign hv_neg ht_nonpos
-  have hno : ∀ r : ℝ, ¬ (f.IsRoot r ∧ F.IsRoot r) :=
-    fun r h ↦ hnoRoot r h.1 h.2
-  exact ⟨hstrictInterl, (hstrictInterl.hasSimpleRoots_of_no_common_root hno).2⟩
+  have hno := noCommonRoot_of_auxiliary_sign_add_tail hrec hq_sign hv_neg ht_nonpos
+  have h := strictInterl_of_interlaces_eval_mul_neg_succ
+    (interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf hf_pos hdegf)
+    (hf_pos.derivative (by lia)) hF_pos hdeg fun _ hr ↦
+      eval_mul_derivative_neg_of_auxiliary_sign_add_tail hrec hq_sign hv_neg ht_nonpos hr
+  exact ⟨h, (h.hasSimpleRoots_of_no_common_root fun r hr ↦ hno r hr.1 hr.2).2⟩
 
 /-- A strict differ-by-one Ma--Wang step puts `f` in an interlacing relation with `F`
 and propagates simple real roots. -/

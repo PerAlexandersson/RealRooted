@@ -133,22 +133,12 @@ theorem strictInterl_C_mul_sub_theta_iff {f q : ℝ[X]} {a c : ℝ} (ha : 0 < a)
     (hhi' : (C a * q - C c * theta (C a * f)).natDegree ≤ (C a * f).natDegree + 1) :
     StrictInterl (C a * f) (C a * q - C c * theta (C a * f)) ↔
       StrictInterl f (q - C c * theta f) := by
-  have hn' : (C a * f).roots.Nodup := by rwa [roots_C_mul f ha.ne']
-  rw [strictInterl_sub_theta_iff (hasPosLeadingCoeff_C_mul ha hf) (hs.C_mul a) hn'
-    hq' hlo' hhi', strictInterl_sub_theta_iff hf hs hn hq hlo hhi]
-  apply forall_congr'
-  intro r
-  have hr : (C a * f).IsRoot r ↔ f.IsRoot r := by simp [IsRoot.def, ha.ne']
-  have hd : (C a * f).derivative.eval r = a * f.derivative.eval r := by simp [derivative_mul]
-  rw [hr]
-  apply imp_congr_right
-  intro _
-  simp only [eval_mul, eval_C, hd]
-  rw [show a * q.eval r * (a * f.derivative.eval r) =
-    (a * a) * (q.eval r * f.derivative.eval r) by ring]
-  rw [show c * r * (a * f.derivative.eval r) ^ 2 =
-    (a * a) * (c * r * (f.derivative.eval r) ^ 2) by ring]
-  exact mul_le_mul_iff_right₀ (mul_pos ha ha)
+  rw [strictInterl_sub_theta_iff (hasPosLeadingCoeff_C_mul ha hf) (hs.C_mul a)
+    (by rwa [roots_C_mul f ha.ne']) hq' hlo' hhi', strictInterl_sub_theta_iff hf hs hn hq hlo hhi]
+  simp only [IsRoot.def, eval_mul, eval_C, derivative_mul, derivative_C, zero_mul, zero_add,
+    mul_eq_zero, ha.ne', false_or]
+  refine forall_congr' fun r => imp_congr_right fun _ => ?_
+  constructor <;> intro h <;> nlinarith [mul_pos ha ha]
 
 /-- Relative-motion margins decrease monotonically for PF current rows.
 The corrected outputs keep explicit degree and leading-sign gates. -/

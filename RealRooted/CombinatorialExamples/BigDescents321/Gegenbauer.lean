@@ -129,32 +129,25 @@ theorem sqrtDiscCoeff_two : 2 * sqrtDiscCoeff 2 = X * sqrtDiscCoeff 1 + sqrtDisc
 /-- `(r + 2)(r + 1) Z_(r+2) = (1 - c²) G_r`. -/
 theorem sqrtDiscCoeff_add_two (r : ℕ) :
     ((r + 2) * (r + 1) : ℚ[X]) * sqrtDiscCoeff (r + 2) = (1 - X ^ 2) * gegen r := by
-  induction r using Nat.strong_induction_on with
-  | _ r ih =>
-    match r, ih with
-    | 0, _ =>
-      have h := sqrtDiscCoeff_two
-      rw [sqrtDiscCoeff_one, sqrtDiscCoeff_zero] at h
-      simp only [gegen_zero]
-      push_cast
-      linear_combination h
-    | 1, _ =>
-      have h := sqrtDiscCoeff_rec 0
-      have h2 := sqrtDiscCoeff_two
-      rw [sqrtDiscCoeff_one, sqrtDiscCoeff_zero] at h2
-      simp only [gegen_one]
-      push_cast at h ⊢
-      linear_combination 2 * h + 3 * X * h2
-    | r + 2, ih =>
-      have h0 := ih r (by lia)
-      have h1 := ih (r + 1) (by lia)
-      have hr := sqrtDiscCoeff_rec (r + 1)
-      rw [show r + 1 + 3 = r + 2 + 2 by lia, show r + 1 + 1 = r + 2 by lia] at hr
-      have hg := gegen_rec r
-      apply mul_left_cancel₀ (show (r + 2 : ℚ[X]) ≠ 0 by
-        exact_mod_cast (show ((r + 2 : ℕ) : ℚ[X]) ≠ 0 from Nat.cast_ne_zero.mpr (by lia)))
-      push_cast at hr h1 ⊢
-      linear_combination (↑r + 3) * (↑r + 2) * hr + (2 * ↑r + 5) * X * h1 -
-        (↑r + 3) * h0 - (1 - X ^ 2) * hg
+  have h2 := sqrtDiscCoeff_two
+  rw [sqrtDiscCoeff_one, sqrtDiscCoeff_zero] at h2
+  induction r using Nat.twoStepInduction with
+  | zero =>
+    simp only [gegen_zero]
+    push_cast
+    linear_combination h2
+  | one =>
+    have h := sqrtDiscCoeff_rec 0
+    simp only [gegen_one]
+    push_cast at h ⊢
+    linear_combination 2 * h + 3 * X * h2
+  | more r h0 h1 =>
+    have hr := sqrtDiscCoeff_rec (r + 1)
+    rw [show r + 1 + 3 = r + 2 + 2 by lia, show r + 1 + 1 = r + 2 by lia] at hr
+    have hg := gegen_rec r
+    apply mul_left_cancel₀ (show (r + 2 : ℚ[X]) ≠ 0 by exact_mod_cast (by lia : r + 2 ≠ 0))
+    push_cast at hr h1 ⊢
+    linear_combination (↑r + 3) * (↑r + 2) * hr + (2 * ↑r + 5) * X * h1 -
+      (↑r + 3) * h0 - (1 - X ^ 2) * hg
 
 end RealRooted.BigDescents321

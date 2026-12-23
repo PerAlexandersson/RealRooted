@@ -39,30 +39,14 @@ theorem binom_step_w {A w : K} (hA : 0 < A) (hw : 0 < w) (r : ℕ) :
 theorem step_ineq_w {A w : K} (hA : 0 < A) (hw : 0 < w) (r : ℕ) :
     w * ((r : K) + 1) / (A + w) ^ (r + 2)
       ≤ 1 / A ^ (r + 1) - 1 / (A + w) ^ (r + 1) := by
-  have hB : (0 : K) < A + w := by linarith
   have hAp : (0 : K) < A ^ (r + 1) := by positivity
   have hBp : (0 : K) < (A + w) ^ (r + 1) := by positivity
-  have hBp2 : (0 : K) < (A + w) ^ (r + 2) := by positivity
-  have hbin := binom_step_w hA hw r
-  have hcore : w * ((r : K) + 1) * A ^ (r + 1)
-      ≤ (A + w) * ((A + w) ^ (r + 1) - A ^ (r + 1)) := by
-    have h1 : w * ((r : K) + 1) * A ^ r
-        ≤ (A + w) ^ (r + 1) - A ^ (r + 1) := by
-      linarith
-    have h2 : (A + w) * (w * ((r : K) + 1) * A ^ r)
-        ≤ (A + w) * ((A + w) ^ (r + 1) - A ^ (r + 1)) :=
-      mul_le_mul_of_nonneg_left h1 (le_of_lt hB)
-    have h3 : w * ((r : K) + 1) * A ^ (r + 1)
-        ≤ (A + w) * (w * ((r : K) + 1) * A ^ r) := by
-      have hAr : A ^ (r + 1) = A * A ^ r := by ring
-      rw [hAr]
-      have hnn : (0 : K) ≤ w * ((r : K) + 1) * A ^ r := by positivity
-      nlinarith
-    linarith
-  rw [div_sub_div _ _ (ne_of_gt hAp) (ne_of_gt hBp),
-    div_le_div_iff₀ hBp2 (by positivity)]
-  rw [show (A + w) ^ (r + 2) = (A + w) * (A + w) ^ (r + 1) by ring]
-  have hfin := mul_le_mul_of_nonneg_right hcore hBp.le
-  linarith [hfin]
+  have hmul := mul_le_mul_of_nonneg_right (binom_step_w hA hw r)
+    (mul_pos hBp (add_pos hA hw)).le
+  have hpos : (0 : K) ≤ w * w * ((r : K) + 1) * A ^ r * (A + w) ^ (r + 1) := by positivity
+  rw [div_sub_div _ _ hAp.ne' hBp.ne', div_le_div_iff₀ (by positivity) (by positivity),
+    pow_succ (A + w) (r + 1), pow_succ A r]
+  rw [pow_succ A r] at hmul
+  nlinarith
 
 end RealRooted.Analysis.PowerTail

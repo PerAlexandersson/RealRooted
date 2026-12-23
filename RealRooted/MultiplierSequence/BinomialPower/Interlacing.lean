@@ -89,16 +89,14 @@ theorem strictInterl_binomialPowerPolynomial_succ {γ : ℝ} (hγ : 2 ≤ γ) (n
     StrictInterl (binomialPowerPolynomial n γ) (binomialPowerPolynomial (n + 1) γ) ∧
       ∀ r, (binomialPowerPolynomial n γ).IsRoot r →
         ¬ (binomialPowerPolynomial (n + 1) γ).IsRoot r := by
-  let s := γ - 1
-  have hs : 1 ≤ s := by dsimp [s]; linarith
-  have hj := isSimpleRealRooted_factorialJensenPolynomial (n + 1) hs
+  obtain ⟨s, hs, rfl⟩ : ∃ s, 1 ≤ s ∧ γ = s + 1 := ⟨γ - 1, by linarith, by ring⟩
   obtain ⟨hinter, hno⟩ := strictInterl_reverse_factorialJensenPolynomial_succ n hs
+  have hm (d : ℕ) := hasPosLeadingCoeff_of_monic (monic_reverse_factorialJensenPolynomial d s)
   have hcomp := strictInterl_schurSzegoComp_of_roots_neg (by lia : n + 1 ≠ 0)
     (by rw [natDegree_reverse_factorialJensenPolynomial]; lia)
     (by rw [natDegree_reverse_factorialJensenPolynomial])
-    (hasPosLeadingCoeff_of_monic (monic_reverse_factorialJensenPolynomial n s))
-    (hasPosLeadingCoeff_of_monic (monic_reverse_factorialJensenPolynomial (n + 1) s))
-    hinter hno (natDegree_factorialJensenPolynomial (n + 1) s) hj.2.1
+    (hm n) (hm (n + 1)) hinter hno (natDegree_factorialJensenPolynomial (n + 1) s)
+    (isSimpleRealRooted_factorialJensenPolynomial (n + 1) hs).2.1
     (hasPosLeadingCoeff_factorialJensenPolynomial (n + 1) s)
     (roots_factorialJensenPolynomial_neg (n + 1) s)
   have hidentity (d : ℕ) (hd : d ≤ n + 1) :
@@ -109,14 +107,9 @@ theorem strictInterl_binomialPowerPolynomial_succ {γ : ℝ} (hγ : 2 ≤ γ) (n
     apply schurSzegoComp_jensenPolynomial_eq_diagonalOperator_of_natDegree_le
     rwa [natDegree_reverse_factorialJensenPolynomial]
   rw [hidentity n (by lia), hidentity (n + 1) le_rfl] at hcomp
-  have hγeq : γ = s + 1 := by dsimp [s]; ring
-  rw [hγeq, binomialPowerPolynomial_add_one_eq, binomialPowerPolynomial_add_one_eq]
-  have hfac (d : ℕ) : (d.factorial : ℝ) ^ s ≠ 0 :=
-    (Real.rpow_pos_of_pos (by positivity) s).ne'
-  refine ⟨(hcomp.1.C_mul_left (hfac n)).C_mul_right (hfac (n + 1)), ?_⟩
-  intro r hr ht
-  apply hcomp.2 r
-  · simpa only [IsRoot.def, eval_mul, eval_C, hfac n, mul_eq_zero, false_or] using hr
-  · simpa only [IsRoot.def, eval_mul, eval_C, hfac (n + 1), mul_eq_zero, false_or] using ht
+  rw [binomialPowerPolynomial_add_one_eq, binomialPowerPolynomial_add_one_eq]
+  have hfac (d : ℕ) : (d.factorial : ℝ) ^ s ≠ 0 := by positivity
+  exact ⟨(hcomp.1.C_mul_left (hfac n)).C_mul_right (hfac (n + 1)), fun r hr ht =>
+    hcomp.2 r (by simpa [hfac] using hr) (by simpa [hfac] using ht)⟩
 
 end RealRooted.BinomialPower

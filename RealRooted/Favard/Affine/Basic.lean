@@ -50,23 +50,15 @@ private theorem strictInterl_affine_favard_step {f g aPoly bPoly : ℝ[X]}
       Interlaces f (aPoly * f + bPoly * g) ∧
       HasPosLeadingCoeff (aPoly * f + bPoly * g) := by
   have hdeg_gf : g.natDegree + 1 = f.natDegree := by simpa using natDegree_succ_of_interlaces hInter
-  have hf_ne : f ≠ 0 := by simpa using right_ne_zero_of_interlaces hInter
-  have hAf_deg : (aPoly * f).natDegree = f.natDegree + 1 := by
-    rw [natDegree_mul hA_ne hf_ne, hA_deg]
+  have hAf : (aPoly * f).natDegree = f.natDegree + 1 := by
+    rw [natDegree_mul hA_ne (by simpa using right_ne_zero_of_interlaces hInter), hA_deg]
     lia
-  have hAf_pos : HasPosLeadingCoeff (aPoly * f) := hA_pos.mul hf_pos
-  have hBg_lt_Af : (bPoly * g).natDegree < (aPoly * f).natDegree := by lia
-  have hF_pos : HasPosLeadingCoeff (aPoly * f + bPoly * g) := by
-    simpa [add_comm] using
-      hasPosLeadingCoeff_add_of_natDegree_lt_right hBg_lt_Af hAf_pos
-  have hF_deg : (aPoly * f + bPoly * g).natDegree = f.natDegree + 1 := by
-    simpa [add_comm, hAf_deg] using
-      Polynomial.natDegree_add_eq_right_of_natDegree_lt hBg_lt_Af
-  have hStrictInterl : StrictInterl f (aPoly * f + bPoly * g) :=
-    strictInterl_of_interlaces_evalCoeff_nonpos
-      (f := f) (g := g) (a := aPoly) (b := bPoly)
-      hInter hg_pos hF_pos (by lia) (by lia) hb_nonpos
-  exact ⟨hStrictInterl, hStrictInterl.toInterlaces (by lia), hF_pos⟩
+  have hBg : (bPoly * g).natDegree < (aPoly * f).natDegree := by lia
+  have hF_deg := natDegree_add_eq_left_of_natDegree_lt hBg
+  have hF_pos := hasPosLeadingCoeff_add_of_natDegree_lt_left hBg (hA_pos.mul hf_pos)
+  have hS := strictInterl_of_interlaces_evalCoeff_nonpos hInter hg_pos hF_pos
+    (by lia) (by lia) hb_nonpos
+  exact ⟨hS, hS.toInterlaces (by lia), hF_pos⟩
 
 private def affineFavardChainPackage (P : Nat → ℝ[X]) (n : Nat) : Prop :=
   Interlaces (P n) (P (n + 1)) ∧

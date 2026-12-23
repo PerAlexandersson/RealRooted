@@ -61,33 +61,15 @@ theorem strictInterl_derivative_combo_X_mul
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 < a ∨ 0 < b) :
     StrictInterl (C a * p.derivative + C b * r) (X * p.derivative) := by
   have hdernn : HasNonnegCoeffs p.derivative := hp.derivative
-  have hderpos : HasPosLeadingCoeff p.derivative :=
-    hdernn.pos_leadingCoeff hder.1.1
-  have hrpos : HasPosLeadingCoeff r :=
-    hr.pos_leadingCoeff hder.2.1.1
-  have hderself : StrictInterl p.derivative p.derivative :=
-    StrictInterl.refl hder.1.1 hder.1.2
   have hderXder : StrictInterl p.derivative (X * p.derivative) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hderself hdernn hdernn
+    strictInterl_mul_X_of_strictInterl_of_nonneg (StrictInterl.refl hder.1.1 hder.1.2) hdernn hdernn
   have hrXder : StrictInterl r (X * p.derivative) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg hder hdernn hr
-  have hsum := StrictInterl.weightedSum_right_of_nonneg
-    [(a, p.derivative), (b, r)] (X * p.derivative)
-    (by simp_all)
-    (by
-      intro aq haq
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at haq
-      rcases haq with rfl | rfl
-      · exact hderXder
-      · exact hrXder)
-    (by
-      intro aq haq
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at haq
-      rcases haq with rfl | rfl
-      · exact hderpos
-      · exact hrpos)
-    (by simp_all)
-  simpa [weightedSum, weightedSum_cons] using hsum
+  have hderpos := hdernn.pos_leadingCoeff hder.1.1
+  have hrpos := hr.pos_leadingCoeff hder.2.1.1
+  simpa [weightedSum, weightedSum_cons] using StrictInterl.weightedSum_right_of_nonneg
+    [(a, p.derivative), (b, r)] (X * p.derivative) (by simp_all) (by simp [hderXder, hrXder])
+    (by simp [hderpos, hrpos]) (by simp_all)
 
 /-- A PF polynomial, a positive derivative correction, and a positive
 common-left correction together precede the Euler successor. -/

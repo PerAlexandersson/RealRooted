@@ -86,33 +86,26 @@ theorem strictInterl_commonKernel_kernel {N ℓ : ℕ} {a : ℝ} (hN : N ≠ 0) 
     StrictInterl (commonKernel (N + ℓ)) (kernel N ℓ a) ∧
       (∀ r, (commonKernel (N + ℓ)).IsRoot r → ¬ (kernel N ℓ a).IsRoot r) ∧
       ∀ r ∈ (kernel N ℓ a).roots, r < 0 := by
-  have hsimple := hasSimpleRoots_commonKernel hm
   refine strictInterl_and_noCommonRoot_of_eval_mul_derivative_neg (splits_commonKernel hm)
     (hasPosLeadingCoeff_commonKernel _) (by rw [natDegree_commonKernel]; lia)
     (hasNonnegCoeffs_kernel hN hℓ ha) (coeff_kernel_pos (k := 0) hN hℓ ha (by lia))
     (by rw [natDegree_kernel hN hℓ ha, natDegree_commonKernel]; lia) ?_
   intro s hs
-  have hd := hsimple.eval_derivative_ne_zero hs
+  have hd := (hasSimpleRoots_commonKernel hm).eval_derivative_ne_zero hs
   have hsneg := lt_zero_of_isRoot_commonKernel hs
-  have hs' : (commonKernel (N + ℓ - 1 + 1)).IsRoot s := by rwa [show N + ℓ - 1 + 1 = N + ℓ by lia]
-  have hprev := eval_commonKernel_of_isRoot_succ (N + ℓ - 1) hs'
+  have hprev := eval_commonKernel_of_isRoot_succ (N + ℓ - 1)
+    (by rwa [show N + ℓ - 1 + 1 = N + ℓ by lia])
   rw [show N + ℓ - 1 + 1 = N + ℓ by lia] at hprev
   have heval : (kernel N ℓ a).eval s =
       (kernelBeta N ℓ a * s - 1 / 4) * (commonKernel (N + ℓ - 1)).eval s := by
     simp [kernel, hs.eq_zero]
-  have hbeta : kernelBeta N ℓ a * s < 0 := mul_neg_of_pos_of_neg (kernelBeta_pos hℓ ha) hsneg
   have hc : 0 < 2 / (((N + ℓ - 1 : ℕ) : ℝ) + 1) := by positivity
   have hsq : 0 < (commonKernel (N + ℓ)).derivative.eval s ^ 2 := by positivity
   rw [heval, hprev]
   have hfac : (kernelBeta N ℓ a * s - 1 / 4) *
       (-(2 / (((N + ℓ - 1 : ℕ) : ℝ) + 1)) * s) < 0 :=
-    mul_neg_of_neg_of_pos (by linarith) (by nlinarith)
-  calc (kernelBeta N ℓ a * s - 1 / 4) *
-        (-(2 / (((N + ℓ - 1 : ℕ) : ℝ) + 1)) * s * (commonKernel (N + ℓ)).derivative.eval s) *
-          (commonKernel (N + ℓ)).derivative.eval s
-      = (kernelBeta N ℓ a * s - 1 / 4) *
-          (-(2 / (((N + ℓ - 1 : ℕ) : ℝ) + 1)) * s) *
-          (commonKernel (N + ℓ)).derivative.eval s ^ 2 := by ring
-    _ < 0 := mul_neg_of_neg_of_pos hfac hsq
+    mul_neg_of_neg_of_pos
+      (by linarith [mul_neg_of_pos_of_neg (kernelBeta_pos hℓ ha) hsneg]) (by nlinarith)
+  linarith [mul_neg_of_neg_of_pos hfac hsq]
 
 end RealRooted.FactorialCompression

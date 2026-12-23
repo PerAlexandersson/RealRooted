@@ -160,39 +160,30 @@ private lemma roots_eq_and_splits_of_pairwise_roots {p : ℝ[X]} {us : List ℝ}
   · exact hdegree
 
 /-- Wagner's right-sum argument when both left polynomials have degree one below the right. -/
-private lemma strictInterl_add_of_right_succ_succ {f g h : ℝ[X]}
+private theorem strictInterl_add_of_right_succ_succ {f g h : ℝ[X]}
     (hfh : StrictInterl f h) (hgh : StrictInterl g h)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hno : ∀ r : ℝ, h.IsRoot r → ¬ (f + g).IsRoot r)
     (hfdeg : f.natDegree + 1 = h.natDegree)
     (hgdeg : g.natDegree + 1 = h.natDegree) : StrictInterl (f + g) h := by
-  obtain ⟨hh, hf, _, rs_f, ss_f, hrs_f_sorted, hss_f_sorted, hrs_f_eq,
-    hss_f_eq, hint_f⟩ := hfh.toInterlaces hfdeg
-  obtain ⟨_, hg, _, rs_g, ss_g, hrs_g_sorted, hss_g_sorted, hrs_g_eq,
-    hss_g_eq, hint_g⟩ := hgh.toInterlaces hgdeg
-  have hrs_eq : rs_f = rs_g := by
-    apply List.Perm.eq_of_pairwise' hrs_f_sorted hrs_g_sorted
-    exact Multiset.coe_eq_coe.mp (hrs_f_eq.trans hrs_g_eq.symm)
-  subst rs_g
-  have hno_rs : ∀ r ∈ rs_f, ¬ (f + g).IsRoot r := by
-    intro r hr
-    exact hno r ((mem_roots hh.1).mp (by rw [← hrs_f_eq]; exact Multiset.mem_coe.mp hr))
-  have hss_f_len := hf.2.length_eq_natDegree_of_coe_eq_roots hss_f_eq
-  have hss_g_len := hg.2.length_eq_natDegree_of_coe_eq_roots hss_g_eq
-  have hrs_len := hh.2.length_eq_natDegree_of_coe_eq_roots hrs_f_eq
+  obtain ⟨hh, hf, _, rs, ss_f, hrs_s, _, hrs_eq, hsf_eq, hint_f⟩ := hfh.toInterlaces hfdeg
+  obtain ⟨_, hg, _, rs_g, ss_g, hrs_gs, _, hrs_g_eq, hsg_eq, hint_g⟩ := hgh.toInterlaces hgdeg
+  obtain rfl : rs = rs_g := List.Perm.eq_of_pairwise' hrs_s hrs_gs
+    (Multiset.coe_eq_coe.mp (hrs_eq.trans hrs_g_eq.symm))
+  have hno_rs : ∀ r ∈ rs, ¬ (f + g).IsRoot r := fun r hr =>
+    hno r ((mem_roots hh.1).mp (hrs_eq ▸ Multiset.mem_coe.mpr hr))
+  have hsf_len := hf.2.length_eq_natDegree_of_coe_eq_roots hsf_eq
+  have hsg_len := hg.2.length_eq_natDegree_of_coe_eq_roots hsg_eq
+  have hrs_len := hh.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
   obtain ⟨us, hus_len, hus_int, hus_root, hus_pw⟩ :=
     wagner1_roots_exist_of_no_common_right f g hf.1 hf.2 hg.1 hg.2 hf_pos hg_pos 0 0
-      ss_f ss_g rs_f (by lia) (by lia) hint_f hint_g (by simp [hss_f_eq])
-      (by simp [hss_g_eq]) (by simp) (by simp) hno_rs
+      ss_f ss_g rs (by lia) (by lia) hint_f hint_g (by simp [hsf_eq])
+      (by simp [hsg_eq]) (by simp) (by simp) hno_rs
   have hfg_ne := add_ne_zero_of_same_natDegree_of_posLeadingCoeff (by lia) hf_pos hg_pos
-  have hfg_degree : (f + g).natDegree ≤ us.length := by
-    rw [hus_len, hss_f_len]
-    exact (natDegree_add_le f g).trans (max_le le_rfl (by lia))
-  obtain ⟨hus_eq, hfg_splits⟩ :=
-    roots_eq_and_splits_of_pairwise_roots hfg_ne hus_pw hus_root hfg_degree
-  exact ⟨⟨hfg_ne, hfg_splits⟩, hh, us, rs_f,
-    pairwise_le_of_listInterlaces us rs_f hus_int, hrs_f_sorted, hus_eq, hrs_f_eq,
-    Or.inl ⟨by lia, hus_int⟩⟩
+  obtain ⟨hus_eq, hfg_splits⟩ := roots_eq_and_splits_of_pairwise_roots hfg_ne hus_pw hus_root
+    (by lia [natDegree_add_le f g])
+  exact ⟨⟨hfg_ne, hfg_splits⟩, hh, us, rs, pairwise_le_of_listInterlaces us rs hus_int, hrs_s,
+    hus_eq, hrs_eq, Or.inl ⟨by lia, hus_int⟩⟩
 
 /-- Wagner's right-sum argument when only the second left polynomial has full degree. -/
 private theorem strictInterl_add_of_right_succ_same {f g h : ℝ[X]}

@@ -122,24 +122,18 @@ theorem sq_sub_eval_le_sq_sub_character_of_self_tests {β e ε : ℝ} (hβ : 0 <
       (g.eval e + ε ^ m * ((derivative^[m]) g).eval e /
         (ascPochhammer ℝ m).eval β - r) ^ 2 := by
   let p : ℝ[X] := (X - C r) ^ 2 - C ((g.eval e - r) ^ 2)
-  have hp : p.eval (g.eval e) = 0 := by simp [p]
-  have h := (eval_iterate_derivative_betaProductPowMap_of_vanishing hβ he hm hz hp).2
   have hmap : derivProductPowMap (X * (X + 1)) (betaCoeff β) g p =
       betaProduct β (g - C r) (g - C r) - C ((g.eval e - r) ^ 2) := by
-    dsimp only [p]
-    rw [map_sub, derivProductPowMap_C,
-      derivProductPowMap_X_sub_C_pow (betaCoeff_zero β), derivProductPow_succ,
-      derivProductPow_one (betaCoeff_zero β)]
+    simp only [p, map_sub, derivProductPowMap_C, derivProductPowMap_X_sub_C_pow (betaCoeff_zero β)]
+    rw [derivProductPow_succ, derivProductPow_one (betaCoeff_zero β)]
     rfl
+  have h := (eval_iterate_derivative_betaProductPowMap_of_vanishing hβ he hm hz
+    (p := p) (by simp [p])).2
   rw [hmap, iterate_derivative_sub, iterate_derivative_C hm, sub_zero] at h
-  have hgr : g - C r ≠ 0 := by
-    intro hzero
-    apply hg
-    simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree hzero
-  have hnonneg := div_nonneg (betaProduct_self_oriented_derivative_nonneg hβ he hgr ht m)
+  have hnonneg := div_nonneg (betaProduct_self_oriented_derivative_nonneg hβ he
+    (ne_zero_of_natDegree_gt (n := 0) (by simpa using Nat.pos_of_ne_zero hg)) ht m)
     (ascPochhammer_pos m β hβ).le
-  rw [h] at hnonneg
-  simpa only [p, eval_sub, eval_pow, eval_C, eval_X, sub_nonneg] using hnonneg
+  simpa only [p, eval_sub, eval_pow, eval_C, eval_X, sub_nonneg, h] using hnonneg
 
 /-- At the first new character level, square tests exclude every source root. -/
 theorem character_level_not_mem_of_betaProduct_self_tests {β e ε : ℝ} (hβ : 0 < β)

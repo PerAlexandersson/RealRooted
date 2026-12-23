@@ -124,29 +124,14 @@ theorem staircaseProd_above {q : K} (hq : 1 ≤ q) {g : ℕ → K} {n k N : ℕ}
     staircaseProd q N
       ≤ ∏ j ∈ range N, (1 - g k / g (k + 1 + j)) := by
   unfold staircaseProd
-  refine Finset.prod_le_prod₀ ?_ ?_
-  · intro j _
-    have hqpow : (1 : K) ≤ q ^ (j + 1) := one_le_pow₀ hq
-    have hqpowPos : (0 : K) < q ^ (j + 1) :=
-      lt_of_lt_of_le zero_lt_one hqpow
-    have hinv : (q ^ (j + 1))⁻¹ ≤ 1 :=
-      (inv_le_one₀ hqpowPos).mpr hqpow
-    linarith
-  · intro j hj
-    have hjN : j < N := mem_range.mp hj
-    have hk : k < n := by lia
-    have hfuture : k + 1 + j < n := by lia
-    have hratio := hsep.pow_le_ratio (le_trans zero_le_one hq) hpos
-      (show k ≤ k + 1 + j by lia) hfuture
-    have hidx : (k + 1 + j) - k = j + 1 := by lia
-    rw [hidx] at hratio
-    have hqpos : 0 < q := lt_of_lt_of_le zero_lt_one hq
-    have hqpow : 0 < q ^ (j + 1) := pow_pos hqpos _
-    have hmul : q ^ (j + 1) * g k ≤ g (k + 1 + j) := by rwa [le_div_iff₀ (hpos k hk)] at hratio
-    have hquot : g k / g (k + 1 + j) ≤ (q ^ (j + 1))⁻¹ := by
-      rw [div_le_iff₀ (hpos _ hfuture), inv_mul_eq_div, le_div_iff₀ hqpow]
-      simpa [mul_comm] using hmul
-    linarith
+  refine Finset.prod_le_prod₀
+    (fun j _ => sub_nonneg.2 (inv_le_one_of_one_le₀ (one_le_pow₀ hq))) fun j hj => ?_
+  have hjN := mem_range.mp hj
+  have hratio := hsep.pow_le_ratio (zero_le_one.trans hq) hpos (show k ≤ k + 1 + j by lia)
+    (by lia)
+  rw [show k + 1 + j - k = j + 1 by lia] at hratio
+  rw [← inv_div]
+  exact sub_le_sub_left (inv_anti₀ (pow_pos (zero_lt_one.trans_le hq) _) hratio) 1
 
 /-- The powers in the lower staircase multiply to the triangular power. -/
 theorem prod_pow_succ {L : Type*} [CommMonoid L] (q : L) (k : ℕ) :
