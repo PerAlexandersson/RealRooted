@@ -29,30 +29,14 @@ private theorem C_pow_mul_hasseDeriv_eq (c : ℝ) (j : ℕ) (f : ℝ[X]) :
       complexify
         (C (c ^ j / (j.factorial : ℝ)) * X ^ j *
           (derivative^[j]) f) := by
-  have hfactorial : (j.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-  have hhasse := congrFun (factorial_smul_hasseDeriv (R := ℂ) j)
-    (complexify f)
-  change (j.factorial : ℕ) • hasseDeriv j (complexify f) =
-    (derivative^[j]) (complexify f) at hhasse
-  rw [nsmul_eq_mul] at hhasse
-  change _ = Polynomial.map Complex.ofRealHom
-    (C (c ^ j / (j.factorial : ℝ)) * X ^ j * (derivative^[j]) f)
-  simp only [Polynomial.map_mul, Polynomial.map_C,
-    Polynomial.map_pow, Polynomial.map_X]
-  change _ = C (Complex.ofReal (c ^ j / (j.factorial : ℝ))) * X ^ j *
-    complexify ((derivative^[j]) f)
-  rw [complexify_iterate_derivative]
-  have hhasse' :
-      C (j.factorial : ℂ) * hasseDeriv j (complexify f) =
-        (derivative^[j]) (complexify f) := by
-    exact hhasse
-  rw [← hhasse']
-  have hscalar :
-      (c : ℂ) ^ j =
-        Complex.ofReal (c ^ j / (j.factorial : ℝ)) * (j.factorial : ℂ) := by
-    norm_cast
-    field_simp
-  rw [hscalar, map_mul]
+  have h := congrFun (factorial_smul_hasseDeriv (R := ℂ) j) (complexify f)
+  rw [← complexify_iterate_derivative, LinearMap.smul_apply, nsmul_eq_mul] at h
+  have hc : (c : ℂ) ^ j = ((c ^ j / j.factorial : ℝ) : ℂ) * j.factorial := by
+    push_cast
+    exact (div_mul_cancel₀ _ (Nat.cast_ne_zero.2 j.factorial_ne_zero)).symm
+  simp only [complexify, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow,
+    Polynomial.map_X, Complex.ofRealHom_eq_coe] at h ⊢
+  rw [← h, hc, map_mul, map_natCast]
   ring
 
 private theorem sum_hasseDeriv_scale (p : ℂ[X]) (c x y : ℂ) :

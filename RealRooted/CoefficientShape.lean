@@ -80,29 +80,18 @@ theorem CoeffUltraLogConcaveUpTo.of_le {d n : ℕ} {a : ℕ → ℝ} (hdn : d �
   intro k hk0 hkn
   rcases lt_or_ge k d with hkd | hkd
   · have hk := h k hk0 hkd
-    have e1 : ((d - k + 1 : ℕ) : ℝ) = (d : ℝ) - k + 1 := by push_cast [Nat.cast_sub hkd.le]; ring
-    have e2 : ((n - k + 1 : ℕ) : ℝ) = (n : ℝ) - k + 1 := by push_cast [Nat.cast_sub hkn.le]; ring
-    have e3 : ((d - k : ℕ) : ℝ) = (d : ℝ) - k := by push_cast [Nat.cast_sub hkd.le]; ring
-    have e4 : ((n - k : ℕ) : ℝ) = (n : ℝ) - k := by push_cast [Nat.cast_sub hkn.le]; ring
-    rw [e1, e3] at hk
-    rw [e2, e4]
+    push_cast [Nat.cast_sub hkd.le, Nat.cast_sub hkn.le] at hk ⊢
     have hdn' : (d : ℝ) ≤ n := by exact_mod_cast hdn
     have hkd' : (k : ℝ) < d := by exact_mod_cast hkd
     have hk0' : (0 : ℝ) < k := by exact_mod_cast hk0
-    set B := a (k - 1) * a (k + 1)
-    set A := a k ^ 2
-    have hA : 0 ≤ A := sq_nonneg _
-    rcases le_or_gt B 0 with hB | hB
-    · nlinarith [mul_nonneg hA (mul_nonneg hk0'.le (show (0 : ℝ) ≤ n - k by linarith)),
-        mul_nonneg (neg_nonneg.mpr hB) (mul_nonneg (show (0 : ℝ) ≤ k + 1 by linarith)
-          (show (0 : ℝ) ≤ n - k + 1 by linarith))]
-    · have hx : (0 : ℝ) < d - k := by linarith
-      refine le_of_mul_le_mul_left ?_ hx
-      nlinarith [mul_nonneg (mul_nonneg hB.le (show (0 : ℝ) ≤ k + 1 by linarith))
-        (show (0 : ℝ) ≤ n - d by linarith), mul_le_mul_of_nonneg_left hk
-        (show (0 : ℝ) ≤ n - k by linarith)]
-  · rw [hz (k + 1) (by lia)]
-    simp only [mul_zero, zero_mul]
+    rcases le_or_gt (a (k - 1) * a (k + 1)) 0 with hB | hB
+    · nlinarith [mul_nonneg (sq_nonneg (a k)) (mul_nonneg hk0'.le (by linarith : (0 : ℝ) ≤ n - k)),
+        mul_nonneg (neg_nonneg.2 hB) (mul_nonneg (by linarith : (0 : ℝ) ≤ k + 1)
+          (by linarith : (0 : ℝ) ≤ n - k + 1))]
+    · refine le_of_mul_le_mul_left ?_ (sub_pos.2 hkd')
+      nlinarith [mul_nonneg (mul_nonneg hB.le (by linarith : (0 : ℝ) ≤ k + 1)) (sub_nonneg.2 hdn'),
+        mul_le_mul_of_nonneg_left hk (by linarith : (0 : ℝ) ≤ n - k)]
+  · rw [hz (k + 1) (by lia), mul_zero, zero_mul]
     positivity
 
 /-- Ultra-log-concavity implies log-concavity; no sign condition is needed. -/
@@ -170,33 +159,20 @@ lemma CoeffLogConcaveUpTo.no_strict_decrease_before_max {d : ℕ} {a : ℕ → �
     (hm_le : m ≤ d) (hmax : ∀ k, k ≤ d → a k ≤ a m) :
     ∀ i, i < m → ¬ a (i + 1) < a i := by
   intro i him hdrop
-  have hsucc_nonneg : 0 ≤ a (i + 1) :=
-    hnonneg (i + 1) (by lia)
-  have hi_pos : 0 < a i :=
-    lt_of_le_of_lt hsucc_nonneg hdrop
-  have hi_ne : a i ≠ 0 :=
-    ne_of_gt hi_pos
   have hm_pos : 0 < a m :=
-    lt_of_lt_of_le hi_pos (hmax i (by lia))
-  have hm_ne : a m ≠ 0 :=
-    ne_of_gt hm_pos
+    (lt_of_le_of_lt (hnonneg (i + 1) (by lia)) hdrop).trans_le (hmax i (by lia))
   have hprop : ∀ t, i ≤ t → t < m → a (t + 1) < a t := by
     intro t hit htm
     induction t, hit using Nat.le_induction with
-    | base => grind
+    | base => exact hdrop
     | succ t hit ih =>
-        have ht_lt_m : t < m := by lia
-        have hcurr : a (t + 1) < a t :=
-          ih ht_lt_m
-        have ht_pos : 0 < a t :=
-          lt_of_le_of_lt (hnonneg (t + 1) (by lia)) hcurr
-        have ht_ne : a t ≠ 0 :=
-          ne_of_gt ht_pos
-        have hmid_ne : a (t + 1) ≠ 0 :=
-          hnozero t (t + 1) m (by lia) (by lia) hm_le ht_ne hm_ne
-        exact hlc.strict_decrease_next hnonneg (by lia) hcurr hmid_ne
-  have hlast : a m < a (m - 1) := by grind
-  grind
+        have hcurr := ih (by lia)
+        exact hlc.strict_decrease_next hnonneg (by lia) hcurr
+          (hnozero t (t + 1) m (by lia) (by lia) hm_le
+            (lt_of_le_of_lt (hnonneg (t + 1) (by lia)) hcurr).ne' hm_pos.ne')
+  have h := hprop (m - 1) (by lia) (by lia)
+  rw [show m - 1 + 1 = m by lia] at h
+  linarith [hmax (m - 1) (by lia)]
 
 /-- No strict increase can occur after a maximal coefficient of a nonnegative
 log-concave sequence with no internal zeros. -/
@@ -206,32 +182,18 @@ lemma CoeffLogConcaveUpTo.no_strict_increase_after_max {d : ℕ} {a : ℕ → �
     (hmax : ∀ k, k ≤ d → a k ≤ a m) :
     ∀ i, m ≤ i → i < d → ¬ a i < a (i + 1) := by
   intro i hmi hid hrise
-  have hi_nonneg : 0 ≤ a i :=
-    hnonneg i (by lia)
-  have hi_succ_pos : 0 < a (i + 1) :=
-    lt_of_le_of_lt hi_nonneg hrise
   have hm_pos : 0 < a m :=
-    lt_of_lt_of_le hi_succ_pos (hmax (i + 1) (by lia))
-  have hm_ne : a m ≠ 0 :=
-    ne_of_gt hm_pos
-  have hprop : ∀ t, m < t → t ≤ i + 1 → a (t - 1) < a t := by
+    (lt_of_le_of_lt (hnonneg i (by lia)) hrise).trans_le (hmax (i + 1) (by lia))
+  have hprop : ∀ t, m ≤ t → t ≤ i → a t < a (t + 1) := by
     intro t hmt hti
-    refine Nat.decreasingInduction' (m := t) (n := i + 1)
-      (motive := fun u ↦ m < u → u ≤ i + 1 → a (u - 1) < a u) ?step hti
-      ?base hmt hti
-    · intro k hk_lt htk ih hmk hki
-      have hcurr : a k < a (k + 1) := by grind
-      have hk_succ_pos : 0 < a (k + 1) :=
-        lt_of_le_of_lt (hnonneg k (by lia)) hcurr
-      have hk_succ_ne : a (k + 1) ≠ 0 :=
-        ne_of_gt hk_succ_pos
-      have hk_ne : a k ≠ 0 :=
-        hnozero m k (k + 1) (by lia) (by lia) (by lia) hm_ne hk_succ_ne
-      simpa [show k - 1 + 1 = k by lia] using
-        hlc.strict_increase_prev hnonneg (by lia) (by lia) hcurr hk_ne
-    · simp_all
-  have hfirst : a m < a (m + 1) := by grind
-  grind
+    induction hti using Nat.decreasingInduction with
+    | self => exact hrise
+    | of_succ k hk ih =>
+        have hcurr := ih (by lia)
+        simpa using hlc.strict_increase_prev hnonneg (k := k + 1) (by lia) (by lia) hcurr
+          (hnozero m (k + 1) (k + 2) (by lia) (by lia) (by lia) hm_pos.ne'
+            (lt_of_le_of_lt (hnonneg (k + 1) (by lia)) hcurr).ne')
+  linarith [hprop m le_rfl hmi, hmax (m + 1) (by lia)]
 
 /-- Classical finite-sequence lemma: a nonnegative log-concave finite sequence
 with no internal zeros is unimodal. -/
@@ -239,31 +201,20 @@ theorem CoeffLogConcaveUpTo.unimodal {d : ℕ} {a : ℕ → ℝ}
     (hnonneg : CoeffNonnegUpTo d a) (hnozero : CoeffNoInternalZerosUpTo d a)
     (hlc : CoeffLogConcaveUpTo d a) :
     CoeffUnimodalUpTo d a := by
-  obtain ⟨m, hmmax⟩ :=
-    Finset.exists_maximalFor (fun k => a k) (Finset.range (d + 1)) ⟨0, by simp⟩
-  have hm_mem : m ∈ Finset.range (d + 1) :=
-    hmmax.prop
-  have hm_le : m ≤ d :=
-    Nat.lt_succ_iff.mp (Finset.mem_range.mp hm_mem)
-  have hmax : ∀ k, k ≤ d → a k ≤ a m :=
-    fun k hk => hmmax.le (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))
-  have hleft_adj : ∀ k, k < m → a k ≤ a (k + 1) :=
-    fun k hk =>
-      le_of_not_gt (hlc.no_strict_decrease_before_max hnonneg hnozero hm_le hmax k hk)
-  have hright_adj : ∀ k, m ≤ k → k < d → a (k + 1) ≤ a k :=
-    fun k hmk hkd =>
-      le_of_not_gt (hlc.no_strict_increase_after_max hnonneg hnozero hmax k hmk hkd)
-  refine ⟨m, hm_le, ?_, ?_⟩
-  · intro i j hij hjm
-    induction j, hij using Nat.le_induction with
+  obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image (Finset.range (d + 1)) a ⟨0, by simp⟩
+  have hm_le : m ≤ d := by simpa [Nat.lt_succ_iff] using hm
+  have hmax' : ∀ k, k ≤ d → a k ≤ a m := fun k hk ↦ hmax k (Finset.mem_range.2 (by lia))
+  refine ⟨m, hm_le, fun i j hij hjm ↦ ?_, fun i j hmi hij hjd ↦ ?_⟩
+  · induction j, hij using Nat.le_induction with
     | base => simp
     | succ j hij ih =>
-        grind
-  · intro i j hmi hij hjd
-    induction j, hij using Nat.le_induction with
+        exact (ih (by lia)).trans (le_of_not_gt
+          (hlc.no_strict_decrease_before_max hnonneg hnozero hm_le hmax' j (by lia)))
+  · induction j, hij using Nat.le_induction with
     | base => simp
     | succ j hij ih =>
-        grind
+        exact (le_of_not_gt (hlc.no_strict_increase_after_max hnonneg hnozero hmax' j
+          (by lia) (by lia))).trans (ih (by lia))
 
 theorem CoeffUltraLogConcaveUpTo.unimodal {d : ℕ} {a : ℕ → ℝ}
     (hnonneg : CoeffNonnegUpTo d a) (hnozero : CoeffNoInternalZerosUpTo d a)

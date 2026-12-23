@@ -352,27 +352,20 @@ theorem BranchCell.check_sound {c : BranchCell} {f : IntPoly2} {neg : Bool}
   let g := f.signed neg
   have hl' := IntPoly.posOn_sound hl ht
   have hu' := IntPoly.posOn_sound hu ht
-  rw [IntPoly.eval_signed, IntPoly2.eval_specializeY _ _ hlo] at hl'
+  simp only [IntPoly.eval_signed, ↓reduceIte, IntPoly2.eval_specializeY _ _ hlo] at hl'
   rw [IntPoly2.eval_specializeY _ _ hhi] at hu'
-  have hdl : (0 : ℝ) < c.lo.den := by exact_mod_cast (of_decide_eq_true hlo : 0 < c.lo.den)
-  have hdu : (0 : ℝ) < c.hi.den := by exact_mod_cast (of_decide_eq_true hhi : 0 < c.hi.den)
-  have hgl : g.eval t c.lo.val < 0 := by
-    change 0 < (-1 : ℝ) * ((c.lo.den : ℝ) ^ g.length * g.eval t c.lo.val) at hl'
-    have hd'' := pow_pos hdl g.length
-    nlinarith
-  have hgu : 0 < g.eval t c.hi.val :=
-    (mul_pos_iff_of_pos_left (pow_pos hdu g.length)).mp hu'
-  have hab := (QNum.lt_sound hlo hhi hlt).le
-  obtain ⟨y, hy, he⟩ := intermediate_value_Ioo hab
+  have hdl : (0 : ℝ) < c.lo.den := mod_cast of_decide_eq_true hlo
+  have hdu : (0 : ℝ) < c.hi.den := mod_cast of_decide_eq_true hhi
+  have hgl : g.eval t c.lo.val < 0 := neg_pos.mp
+    ((mul_pos_iff_of_pos_left (pow_pos hdl g.length)).mp (by linarith [hl']))
+  have hgu := (mul_pos_iff_of_pos_left (pow_pos hdu g.length)).mp hu'
+  obtain ⟨y, hy, he⟩ := intermediate_value_Ioo (QNum.lt_sound hlo hhi hlt).le
     (g.polynomial t).continuous.continuousOn
     (show (0 : ℝ) ∈ Ioo ((g.polynomial t).eval c.lo.val)
       ((g.polynomial t).eval c.hi.val) by simpa [IntPoly2.eval_polynomial] using ⟨hgl, hgu⟩)
   have he' : f.eval t y = 0 := by
-    change (g.polynomial t).eval y = 0 at he
-    rw [IntPoly2.eval_polynomial, IntPoly2.eval_signed] at he
-    cases neg <;> simpa using he
-  refine ⟨y, hy, he', ?_⟩
-  intro z hz hzroot
+    cases neg <;> simpa [g, IntPoly2.eval_polynomial, IntPoly2.eval_signed] using he
+  refine ⟨y, hy, he', fun z hz hzroot => ?_⟩
   apply (IntPoly2.strictMonoOn_of_posOnBox_derivativeY hd ht).injOn hz ⟨hy.1.le, hy.2.le⟩
   simp [IntPoly2.eval_signed, hzroot, he']
 
@@ -459,23 +452,17 @@ theorem BranchCell.compatible_sound {c d : BranchCell} {f : IntPoly2} {neg : Boo
   obtain ⟨hdl, hdu, hdyl, hdyu⟩ := BranchCell.valid_of_check hd
   unfold compatible at h
   split at h
-  · rename_i hdisj
-    rcases Bool.or_eq_true_iff.mp hdisj with hlt | hlt
-    · have := QNum.lt_sound hcu hdl hlt
-      exact (not_lt_of_ge (hdt.1.trans hct.2) this).elim
-    · have := QNum.lt_sound hdu hcl hlt
-      exact (not_lt_of_ge (hct.1.trans hdt.2) this).elim
-  · have ht : t ∈ Icc (c.tlo.max d.tlo).val (c.thi.min d.thi).val := by
-      rw [QNum.val_max hcl hdl, QNum.val_min hcu hdu]
+  · rcases Bool.or_eq_true_iff.mp ‹_› with hlt | hlt
+    · exact absurd (QNum.lt_sound hcu hdl hlt) (not_lt_of_ge (hdt.1.trans hct.2))
+    · exact absurd (QNum.lt_sound hdu hcl hlt) (not_lt_of_ge (hct.1.trans hdt.2))
+  · refine (IntPoly2.strictMonoOn_of_posOnBox_derivativeY h (t := t) ?_).injOn ?_ ?_
+      (by simp [IntPoly2.eval_signed, hey, hez])
+    · rw [QNum.val_max hcl hdl, QNum.val_min hcu hdu]
       exact ⟨max_le hct.1 hdt.1, le_min hct.2 hdt.2⟩
-    have hys : y ∈ Icc (c.lo.min d.lo).val (c.hi.max d.hi).val := by
-      rw [QNum.val_min hcyl hdyl, QNum.val_max hcyu hdyu]
-      exact ⟨(min_le_left _ _).trans hy.1, hy.2.trans (le_max_left _ _)⟩
-    have hzs : z ∈ Icc (c.lo.min d.lo).val (c.hi.max d.hi).val := by
-      rw [QNum.val_min hcyl hdyl, QNum.val_max hcyu hdyu]
-      exact ⟨(min_le_right _ _).trans hz.1, hz.2.trans (le_max_right _ _)⟩
-    apply (IntPoly2.strictMonoOn_of_posOnBox_derivativeY h ht).injOn hys hzs
-    simp [IntPoly2.eval_signed, hey, hez]
+    · rw [QNum.val_min hcyl hdyl, QNum.val_max hcyu hdyu]
+      exact Icc_subset_Icc (min_le_left _ _) (le_max_left _ _) hy
+    · rw [QNum.val_min hcyl hdyl, QNum.val_max hcyu hdyu]
+      exact Icc_subset_Icc (min_le_right _ _) (le_max_right _ _) hz
 
 /-- A finite, connected collection of rational root strips. -/
 structure Branch where
@@ -614,25 +601,18 @@ theorem Branch.check_sound {b : Branch} (h : b.check = true) :
       ∀ c ∈ b.cells, ∀ t ∈ c.domain, b.y t ∈ c.strip := by
   have hgraph : (fun t => (t, b.y t)) '' Icc b.lo.val b.hi.val = b.graph := by
     ext v
-    constructor
+    refine ⟨?_, fun hv => ?_⟩
     · rintro ⟨t, ht, rfl⟩
       exact Branch.y_mem h ht
-    · intro hv
-      have ht := Branch.graph_domain h hv
-      refine ⟨v.1, ht, ?_⟩
-      exact Prod.ext rfl (Branch.graph_unique h (Branch.y_mem h ht) hv)
-  have hcont : ContinuousOn b.y (Icc b.lo.val b.hi.val) :=
-    continuousOn_of_compact_graph (hgraph ▸ b.isCompact_graph)
-  refine ⟨hcont, ?_, ?_⟩
-  · intro t ht
-    obtain ⟨c, hc, ⟨hct, hcy⟩, he⟩ := mem_iUnion₂.mp (Branch.y_mem h ht)
+    · have ht := Branch.graph_domain h hv
+      exact ⟨v.1, ht, Prod.ext rfl (Branch.graph_unique h (Branch.y_mem h ht) hv)⟩
+  refine ⟨continuousOn_of_compact_graph (hgraph ▸ b.isCompact_graph), fun t ht => ?_,
+    fun c hc t ht => ?_⟩
+  · obtain ⟨c, hc, -, he⟩ := mem_iUnion₂.mp (Branch.y_mem h ht)
     exact he
-  · intro c hc t ht
-    obtain ⟨z, hz, he, hu⟩ := BranchCell.check_sound (Branch.cell_check h hc) ht
-    have hzgraph : (t, z) ∈ b.graph :=
-      mem_iUnion₂.mpr ⟨c, hc, ⟨ht, hz.1.le, hz.2.le⟩, he⟩
-    have htd := Branch.graph_domain h hzgraph
-    have hyz := Branch.graph_unique h (Branch.y_mem h htd) hzgraph
-    exact hyz ▸ ⟨hz.1.le, hz.2.le⟩
+  · obtain ⟨z, hz, he, -⟩ := BranchCell.check_sound (Branch.cell_check h hc) ht
+    have hzgraph : (t, z) ∈ b.graph := mem_iUnion₂.mpr ⟨c, hc, ⟨ht, hz.1.le, hz.2.le⟩, he⟩
+    exact Branch.graph_unique h (Branch.y_mem h (Branch.graph_domain h hzgraph)) hzgraph ▸
+      ⟨hz.1.le, hz.2.le⟩
 
 end RealRooted.EffectiveBKW
