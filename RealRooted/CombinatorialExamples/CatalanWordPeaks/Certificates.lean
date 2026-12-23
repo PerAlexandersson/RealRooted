@@ -211,20 +211,14 @@ theorem strictInterl_of_checkPair {n : ℕ} {old new : Array GridPoint}
         ∀ z ∈ (polynomial (n + 1)).roots, z ≤ y) := by
   obtain ⟨r, hr, hb, heq, hsplit, _⟩ := roots_of_checkRow ho
   obtain ⟨s, hs, hbs, heqs, hsplits, _⟩ := roots_of_checkRow hn
-  have hright (i : Fin (rowDegree n)) (j : Fin (rowDegree (n + 1)))
-      (hij : j.val = i.val + (rowDegree (n + 1) - rowDegree n)) : r i < s j := by
-    have h := (Bool.and_eq_true_iff.mp
-      (List.all_eq_true.mp hp i (List.mem_range.mpr i.isLt))).1
-    rw [← hij] at h
-    have hreal := ((LongCycleDescents.Necklace.Dyadic.less_iff _ _).mp h).le
-    exact (hb i).2.trans (hreal.trans_lt (hbs j).1)
-  have hleft (i : Fin (rowDegree n)) (j : Fin (rowDegree (n + 1)))
-      (hij : j.val + 1 = i.val + (rowDegree (n + 1) - rowDegree n)) : s j < r i := by
-    have h := (Bool.and_eq_true_iff.mp
-      (List.all_eq_true.mp hp i (List.mem_range.mpr i.isLt))).2
-    rw [← hij, ite_eq_left (Nat.succ_pos _), Nat.add_sub_cancel] at h
-    have hreal := ((LongCycleDescents.Necklace.Dyadic.less_iff _ _).mp h).le
-    exact (hbs j).2.trans (hreal.trans_lt (hb i).1)
+  simp only [checkPair, Bool.and_eq_true, List.all_eq_true, List.mem_range, ite_eq_right_iff] at hp
+  have hright : ∀ i j, j.val = i.val + (rowDegree (n + 1) - rowDegree n) → r i < s j :=
+    fun i j hij ↦ (hb i).2.trans (((LongCycleDescents.Necklace.Dyadic.less_iff
+      (upper old i) (lower new j)).mp (hij ▸ (hp i i.isLt).1)).trans (hbs j).1)
+  have hleft : ∀ i j, j.val + 1 = i.val + (rowDegree (n + 1) - rowDegree n) → s j < r i :=
+    fun i j hij ↦ (hbs j).2.trans (((LongCycleDescents.Necklace.Dyadic.less_iff
+      (upper new j) (lower old i)).mp
+        (by simpa [← hij] using (hp i i.isLt).2 (by lia))).trans (hb i).1)
   have hpo := polynomial_ne_zero_of_checkRow ho
   have hpn := polynomial_ne_zero_of_checkRow hn
   exact ⟨strictInterl_of_root_lists hpo hpn hsplit hsplits r s hr hs heq heqs

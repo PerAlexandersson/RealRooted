@@ -59,30 +59,12 @@ theorem strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le {f g : ℝ[X]} (r 
     (hg_le : ∀ s ∈ g.roots, s ≤ r)
     (hdeg : f.natDegree + 1 = g.natDegree) :
     StrictInterl f g ↔ StrictInterl g ((X - C r) * f) := by
-  set f' := f.comp (X + C r)
-  set g' := g.comp (X + C r)
-  have hf' : f' ≠ 0 ∧ f'.Splits := by simpa [f'] using isRealRooted_comp_X_add_C hf_pos.ne_zero hf r
-  have hg' : g' ≠ 0 ∧ g'.Splits := by simpa [g'] using isRealRooted_comp_X_add_C hg_pos.ne_zero hg r
-  have hf'_pos : HasPosLeadingCoeff f' := by simpa [f'] using hf_pos.comp_X_add_C r
-  have hg'_pos : HasPosLeadingCoeff g' := by simpa [g'] using hg_pos.comp_X_add_C r
-  have hf'_nonpos : ∀ s ∈ f'.roots, s ≤ 0 := by
-    simpa [f'] using roots_comp_X_add_C_nonpos_of_le hf_le
-  have hg'_nonpos : ∀ s ∈ g'.roots, s ≤ 0 := by
-    simpa [g'] using roots_comp_X_add_C_nonpos_of_le hg_le
-  have hdeg' : f'.natDegree + 1 = g'.natDegree := by simpa [f', g', natDegree_comp] using hdeg
-  have hshift :
-      StrictInterl f' g' ↔ StrictInterl g' (X * f') :=
-    strictInterl_iff_strictInterl_mul_X_of_roots_nonpos
-      hf'.2 hg'.2 hf'_pos hg'_pos hf'_nonpos hg'_nonpos hdeg'
-  calc
-    StrictInterl f g ↔ StrictInterl f' g' :=
-      (StrictInterl.comp_X_add_C_iff (f := f) (g := g) r).symm
-    _ ↔ StrictInterl g' (X * f') := hshift
-    _ ↔ StrictInterl g ((X - C r) * f) := by
-      have htranslate :=
-        StrictInterl.comp_X_add_C_iff (f := g) (g := (X - C r) * f) r
-      rw [mul_X_sub_C_comp_X_add_C] at htranslate
-      simpa [f', g'] using htranslate
+  rw [← StrictInterl.comp_X_add_C_iff r,
+    ← StrictInterl.comp_X_add_C_iff (f := g) (g := (X - C r) * f) r, mul_X_sub_C_comp_X_add_C]
+  exact strictInterl_iff_strictInterl_mul_X_of_roots_nonpos (hf.comp_X_add_C r)
+    (hg.comp_X_add_C r) (hf_pos.comp_X_add_C r) (hg_pos.comp_X_add_C r)
+    (roots_comp_X_add_C_nonpos_of_le hf_le) (roots_comp_X_add_C_nonpos_of_le hg_le)
+    (by simpa [natDegree_comp] using hdeg)
 
 /-- Same-degree affine shift: if `f ≪ g` have the same degree, positive leading
 coefficients, and all roots at most `r`, then `g ≪ (X - r) f`. -/

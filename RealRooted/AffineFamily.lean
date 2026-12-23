@@ -147,7 +147,7 @@ private lemma shifted_affine_family_of_affine_family
 
 /-- The successor-degree converse reduces both common-root factors by induction,
 then uses the all-combinations criterion for the coprime pair. -/
-private lemma strictInterl_of_affine_family_succ
+private theorem strictInterl_of_affine_family_succ
     {f g : ℝ[X]} (hf0 : f ≠ 0) (hg0 : g ≠ 0)
     (hfnn : HasNonnegCoeffs f) (hgnn : HasNonnegCoeffs g)
     (haff : ∀ {s t : ℝ}, 0 < s → 0 < t →
@@ -163,23 +163,16 @@ private lemma strictInterl_of_affine_family_succ
         hf0 hg0 hfnn hgnn haff hsucc.symm
       by_cases hcommon : ∃ r, f.IsRoot r ∧ g.IsRoot r
       · obtain ⟨r, hfr, hgr⟩ := hcommon
-        obtain ⟨qf, qg, hqf, hqg, hqfnn, hqgnn, hqf0, hqg0, hqaff⟩ :=
-          affine_family_common_root_reduction_data hf0 hf.2 hg0 hg.2 hfnn hgnn
-            haff hfr hgr
-        have hdegree : f.natDegree = qf.natDegree + 1 := by
-          rw [hqf, natDegree_mul (X_sub_C_ne_zero r) hqf0, natDegree_X_sub_C]
-          lia
-        have hqsucc : qg.natDegree = qf.natDegree + 1 := by
-          rw [hqg, natDegree_mul (X_sub_C_ne_zero r) hqg0, natDegree_X_sub_C] at hsucc
-          lia
-        have hq := ih qf.natDegree (by lia) hqf0 hqg0 hqfnn hqgnn hqaff hqsucc rfl
-        rw [hqf, hqg]
-        exact hq.mul_common_factor (X_sub_C_ne_zero r) (.X_sub_C r)
-      · have hall := AffineFamily.allComboRealRooted_of_affine_family_succDegree
-          hf0 hg0 hfnn hgnn haff hXf hsucc (by grind)
-        exact StrictInterl.forward_of_orientation_of_succDegree hsucc
-          (strictInterl_of_allComboRealRooted hf0 hf.2 hg0 hg.2 hall.comm
-            (Or.inl hsucc.symm))
+        obtain ⟨qf, qg, rfl, rfl, hqfnn, hqgnn, hqf0, hqg0, hqaff⟩ :=
+          affine_family_common_root_reduction_data hf0 hf.2 hg0 hg.2 hfnn hgnn haff hfr hgr
+        simp only [natDegree_mul (X_sub_C_ne_zero r) hqf0, natDegree_mul (X_sub_C_ne_zero r) hqg0,
+          natDegree_X_sub_C] at hn hsucc
+        exact (ih qf.natDegree (by lia) hqf0 hqg0 hqfnn hqgnn hqaff (by lia) rfl
+          ).mul_common_factor (X_sub_C_ne_zero r) (.X_sub_C r)
+      · exact StrictInterl.forward_of_orientation_of_succDegree hsucc
+          (strictInterl_of_allComboRealRooted hf0 hf.2 hg0 hg.2
+            (AffineFamily.allComboRealRooted_of_affine_family_succDegree
+              hf0 hg0 hfnn hgnn haff hXf hsucc (by grind)).comm (Or.inl hsucc.symm))
 
 /-- Converse affine-family step used in Brändén 7.8.5:
 if all positive affine combinations `((C s * X + C t) * f) + g` are real-rooted
@@ -235,15 +228,9 @@ theorem strictInterl_of_affine_segment_endpoints_nonneg
       ∀ {s t : ℝ}, 0 < s → 0 < t →
         ((((C s * X + C t) * P1) + H1) ≠ 0 ∧ (((C s * X + C t) * P1) + H1).Splits)) :
     StrictInterl (C (1 - β) * P0 + C β * P1) (C (1 - β) * H0 + C β * H1) := by
-  refine strictInterl_of_affine_family_nonneg hPβ0 hHβ0 hPβnn hHβnn ?_
-  intro s t hs ht
-  have hseg :
-      ((C (1 - β) * (((C s * X + C t) * P0) + H0) +
-          C β * (((C s * X + C t) * P1) + H1)) ≠ 0 ∧
-        (C (1 - β) * (((C s * X + C t) * P0) + H0) +
-            C β * (((C s * X + C t) * P1) + H1)).Splits) :=
-    PosComboRealRooted.isRealRooted_closed_segment
-      (hendpoint hs ht) (hleft hs ht).1 (hleft hs ht).2 (hright hs ht).1 (hright hs ht).2 hβ0 hβ1
+  refine strictInterl_of_affine_family_nonneg hPβ0 hHβ0 hPβnn hHβnn fun hs ht ↦ ?_
+  have := PosComboRealRooted.isRealRooted_closed_segment (hendpoint hs ht) (hleft hs ht).1
+    (hleft hs ht).2 (hright hs ht).1 (hright hs ht).2 hβ0 hβ1
   grind
 
 /-- Variant of `strictInterl_of_affine_segment_endpoints_nonneg` where endpoint
@@ -272,16 +259,9 @@ theorem strictInterl_of_affine_segment_endpoints_sameDegree_nonneg
         (((C s * X + C t) * P1) + H1).natDegree =
           (((C s * X + C t) * P0) + H0).natDegree) :
     StrictInterl (C (1 - β) * P0 + C β * P1) (C (1 - β) * H0 + C β * H1) := by
-  refine strictInterl_of_affine_family_nonneg hPβ0 hHβ0 hPβnn hHβnn ?_
-  intro s t hs ht
-  have hseg :
-      ((C (1 - β) * (((C s * X + C t) * P0) + H0) +
-          C β * (((C s * X + C t) * P1) + H1)) ≠ 0 ∧
-        (C (1 - β) * (((C s * X + C t) * P0) + H0) +
-            C β * (((C s * X + C t) * P1) + H1)).Splits) :=
-    PosComboRealRooted.isRealRooted_closed_segment_of_sameDegree
-      (hendpoint hs ht) (hleft_pos hs ht) (hright_pos hs ht) (hdeg hs ht) hβ0 hβ1
-  grind
+  refine strictInterl_of_affine_family_nonneg hPβ0 hHβ0 hPβnn hHβnn fun hs ht ↦ ?_
+  grind [PosComboRealRooted.isRealRooted_closed_segment_of_sameDegree (hendpoint hs ht)
+    (hleft_pos hs ht) (hright_pos hs ht) (hdeg hs ht) hβ0 hβ1]
 
 /--
 ASW/PF version of `strictInterl_of_affine_segment_endpoints_nonneg`.

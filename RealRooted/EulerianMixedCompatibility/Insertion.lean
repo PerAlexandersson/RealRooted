@@ -157,29 +157,17 @@ theorem strictInterl_eulerInsertionStep
   obtain ⟨hout_deg, hout_pos⟩ :=
     eulerInsertionStep_degree_pos (c := c) hpdeg hp_pos
   by_cases hpdeg0 : p.natDegree = 0
-  · have hout_deg1 : (eulerInsertionStep c d p).natDegree = 1 := by lia
-    exact StrictInterl.of_degree_zero_right_of_degree_one
+  · exact StrictInterl.of_degree_zero_right_of_degree_one
       hp_pos.ne_zero hp_splits hout_pos.ne_zero
-      (Polynomial.Splits.of_natDegree_le_one (by lia)) hpdeg0 hout_deg1
-  · have hpdeg_pos : 1 ≤ p.natDegree := Nat.one_le_iff_ne_zero.mpr hpdeg0
-    have hder : Interlaces p.derivative p :=
-      interlaces_derivative_of_pos_natDegree
-        hp_pos.ne_zero hp_splits hp_pos hpdeg_pos
-    have hder_pos : HasPosLeadingCoeff p.derivative :=
-      hp_pos.derivative hpdeg0
-    rw [eulerInsertionStep_eq]
-    refine strictInterl_of_interlaces_evalCoeff_nonpos
-      hder hder_pos ?_ ?_ ?_ ?_
-    · rwa [← eulerInsertionStep_eq]
-    · rw [← eulerInsertionStep_eq, hout_deg]
-      lia
-    · rw [← eulerInsertionStep_eq, hout_deg]
-    · intro r hr
-      have hr_nonpos : r ≤ 0 :=
-        roots_nonpos_of_hasNonnegCoeffs hp r
-          ((mem_roots hp_pos.ne_zero).mpr hr)
-      simp only [eval_sub, eval_X, eval_pow]
-      linarith [sq_nonneg r]
+      (Polynomial.Splits.of_natDegree_le_one (by lia)) hpdeg0 (by lia)
+  · have hder := interlaces_derivative_of_pos_natDegree
+      hp_pos.ne_zero hp_splits hp_pos (Nat.one_le_iff_ne_zero.mpr hpdeg0)
+    rw [eulerInsertionStep_eq] at hout_deg hout_pos ⊢
+    refine strictInterl_of_interlaces_evalCoeff_nonpos hder (hp_pos.derivative hpdeg0) hout_pos
+      (by lia) (by lia) fun r hr => ?_
+    have := roots_nonpos_of_hasNonnegCoeffs hp r ((mem_roots hp_pos.ne_zero).mpr hr)
+    simp only [eval_sub, eval_X, eval_pow]
+    linarith [sq_nonneg r]
 
 theorem splits_eulerInsertionStep
     {c : ℝ} {d : ℕ} {p : ℝ[X]}

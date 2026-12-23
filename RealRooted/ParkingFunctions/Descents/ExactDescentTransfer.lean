@@ -36,20 +36,10 @@ theorem sum_fixedContentWords_descentSetWeight_map_equiv
         ∑ S : Finset (Fin n),
           (((fixedContentWords (n := n + 1) ν).filter fun w =>
             descentSet w = S).card) • weight S := by
-    rw [← Finset.sum_fiberwise_of_maps_to
-      (s := fixedContentWords (n := n + 1) ν)
-      (t := Finset.univ) (g := descentSet)
-      (fun _ _ => Finset.mem_univ _)
-      (fun w => weight (descentSet w))]
-    apply Finset.sum_congr rfl
-    intro S _
-    apply Finset.sum_eq_card_nsmul
-    intro w hw
-    rw [(Finset.mem_filter.mp hw).2]
-  rw [hsum, hsum]
-  apply Finset.sum_congr rfl
-  intro S _
-  rw [card_fixedContentWords_descentSet_map_equiv μ e S]
+    rw [← Finset.sum_fiberwise (fixedContentWords (n := n + 1) ν) descentSet]
+    refine Finset.sum_congr rfl fun S _ => ?_
+    rw [Finset.sum_congr rfl fun w hw => by rw [(Finset.mem_filter.mp hw).2], Finset.sum_const]
+  simp only [hsum, card_fixedContentWords_descentSet_map_equiv μ e]
 
 /-- Relabeling a fixed content fiber reindexes a descent-set weight sum. -/
 theorem sum_fixedContentWords_descentSetWeight_relabelWord

@@ -83,23 +83,18 @@ theorem strictInterl_diamondProductList {fs hs : List ℝ[X]}
   induction hpair with
   | nil => exact StrictInterl.refl one_ne_zero Splits.one
   | @cons f h fs hs hfh hpair ih =>
-    have hft := fun g hg => hf g (List.mem_cons_of_mem f hg)
-    have hht := fun g hg => hh g (List.mem_cons_of_mem h hg)
-    have hdeg : (diamondProductList fs).natDegree = (diamondProductList hs).natDegree := by
-      rw [natDegree_diamondProductList (fun g hg => (hft g hg).1.ne_zero),
-        natDegree_diamondProductList (fun g hg => (hht g hg).1.ne_zero)]
-      have heq : fs.map natDegree = hs.map natDegree := by
-        rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff,
-          List.forall₂_map_right_iff]
-        exact hpair.imp (fun _ _ hp => hp.2)
-      exact congrArg List.sum heq
-    exact hfh.1.betaProduct_one_of_two_pairs (ih hft hht) hfh.2 hdeg
-      (hf f (by simp)).1 (hh h (by simp)).1
-      (isRealRootedIn_diamondProductList (fun g hg => (hft g hg).1))
-      (isRealRootedIn_diamondProductList (fun g hg => (hht g hg).1))
-      (hf f (by simp)).2 (hh h (by simp)).2
-      (hasPosLeadingCoeff_diamondProductList (fun g hg => (hft g hg).2))
-      (hasPosLeadingCoeff_diamondProductList (fun g hg => (hht g hg).2))
+    obtain ⟨hf0, hft⟩ := List.forall_mem_cons.1 hf
+    obtain ⟨hh0, hht⟩ := List.forall_mem_cons.1 hh
+    exact hfh.1.betaProduct_one_of_two_pairs (ih hft hht) hfh.2
+      (by rw [natDegree_diamondProductList fun g hg => (hft g hg).1.ne_zero,
+            natDegree_diamondProductList fun g hg => (hht g hg).1.ne_zero]
+          congr 1
+          rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+          exact hpair.imp fun _ _ hp => hp.2) hf0.1 hh0.1
+      (isRealRootedIn_diamondProductList fun g hg => (hft g hg).1)
+      (isRealRootedIn_diamondProductList fun g hg => (hht g hg).1) hf0.2 hh0.2
+      (hasPosLeadingCoeff_diamondProductList fun g hg => (hft g hg).2)
+      (hasPosLeadingCoeff_diamondProductList fun g hg => (hht g hg).2)
 
 /-- Every diamond power preserves equal-degree interval interlacing, including the zeroth
 power and constant kernels. -/

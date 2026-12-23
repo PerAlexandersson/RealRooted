@@ -141,19 +141,13 @@ theorem strictInterl_isCoprime_lagStep_iff {f G : ℝ[X]} {s : ℝ}
     lt_lagWeightThreshold_iff hf.ne_zero]
   have hd : ∀ {r : ℝ}, f.IsRoot r → f.derivative.eval r ≠ 0 :=
     (HasSimpleRoots.of_roots_nodup hf.ne_zero hn).eval_derivative_ne_zero
-  constructor
-  · intro h r hr ha
-    have hh := (flux_neg_iff (hd hr)).1 (h r hr)
-    rw [eval_lagStep_div hr (hd hr)] at hh
-    exact (lt_div_iff₀ ha).2 (by linarith)
-  · intro h r hr
-    apply (flux_neg_iff (hd hr)).2
-    rw [eval_lagStep_div hr (hd hr)]
-    by_cases ha : 0 < G.eval r / f.derivative.eval r
-    · have hh := (lt_div_iff₀ ha).1 (h r hr ha)
-      linarith
-    · have hh := mul_nonpos_of_nonneg_of_nonpos hs0 (le_of_not_gt ha)
-      linarith [hrneg r hr]
+  refine forall₂_congr fun r hr => ?_
+  rw [flux_neg_iff (hd hr), eval_lagStep_div hr (hd hr)]
+  by_cases ha : 0 < G.eval r / f.derivative.eval r
+  · simp only [ha, forall_const, lt_div_iff₀ ha]
+    constructor <;> intro <;> linarith
+  · simp only [ha, false_implies, iff_true]
+    linarith [mul_nonpos_of_nonneg_of_nonpos hs0 (le_of_not_gt ha), hrneg r hr]
 
 /-- The zero-aware convention has exactly the same sharp interval under the nonzero gates. -/
 theorem interl_lagStep_iff {f G : ℝ[X]} {s : ℝ}
