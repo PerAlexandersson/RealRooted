@@ -53,10 +53,6 @@ namespace RealRooted.BalancedArrays
 
 /-! ### Root-count helpers -/
 
-/-- A root count is at most the degree. -/
-theorem rootCount_le_natDegree (f : ℝ[X]) (x : ℝ) : rootCount f x ≤ f.natDegree :=
-  (Multiset.card_le_card (Multiset.filter_le _ _)).trans (card_roots' f)
-
 /-- Below `0`, the root count is at least the multiplicity of the root `0`. -/
 theorem natTrailingDegree_le_rootCount (f : ℝ[X]) {x : ℝ} (hx : x < 0) :
     f.natTrailingDegree ≤ rootCount f x := by

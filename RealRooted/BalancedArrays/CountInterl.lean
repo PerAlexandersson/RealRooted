@@ -43,6 +43,10 @@ def rootCount (f : ℝ[X]) (x : ℝ) : ℕ :=
 @[simp] theorem rootCount_zero (x : ℝ) : rootCount 0 x = 0 := by
   simp [rootCount]
 
+/-- The root count above `x` is at most the degree. -/
+theorem rootCount_le_natDegree (f : ℝ[X]) (x : ℝ) : rootCount f x ≤ f.natDegree :=
+  (Multiset.card_le_card (Multiset.filter_le _ _)).trans (card_roots' f)
+
 /-- Nonzero scalar multiples have the same root counts. -/
 theorem rootCount_C_mul {f : ℝ[X]} {c : ℝ} (hc : c ≠ 0) (x : ℝ) :
     rootCount (C c * f) x = rootCount f x := by
