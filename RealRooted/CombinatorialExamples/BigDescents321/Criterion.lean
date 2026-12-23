@@ -238,12 +238,18 @@ theorem residCoord_tail_nonpos {j m : ℕ} (hj : 15 ≤ j) (hm : m ≤ j + 3)
       simp [residRaw]
     · exact (residCoord_neg_of_le (n := j + 10) (j := m) (by lia) (by lia) (by lia)).le
 
+/-- `L (1 - t) + E t > 0` for positive `L, E` and `t ∈ [0, 1]`. -/
+private theorem zetaF_pos_aux {L E t : ℝ} (hL : 0 < L) (hE : 0 < E) (ht0 : 0 ≤ t)
+    (ht1 : t ≤ 1) : 0 < L * (1 - t) + E * t := by
+  rcases le_or_gt t (1 / 2) with h | h
+  · nlinarith [mul_nonneg hL.le (sub_nonneg.2 h), mul_nonneg hE.le ht0]
+  · nlinarith [mul_nonneg hE.le (sub_nonneg.2 h.le), mul_nonneg hL.le (sub_nonneg.2 ht1)]
+
 /-- `F_n(x) > 0` on `[-1, 1]` for `n = k + 2 ≥ 25`. -/
 theorem zetaF_pos {k : ℕ} (hk : 23 ≤ k) {x : ℝ} (hx : |x| ≤ 1) : 0 < zetaF k x := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 8 := ⟨k - 8, by lia⟩
   set c : ℕ → ℝ := fun i ↦ (residCoord (j + 8 + 2) (j + 8 - 1 - i) : ℝ) with hc
-  have hodd : ∀ i, i % 2 = 1 → c i = 0 := by
-    intro i hi
+  have hodd : ∀ i, i % 2 = 1 → c i = 0 := fun i hi ↦ by
     simp only [hc]
     rw [residCoord_of_le (by lia)]
     rcases le_or_gt (j + 8) i with h | h
@@ -251,8 +257,7 @@ theorem zetaF_pos {k : ℕ} (hk : 23 ≤ k) {x : ℝ} (hx : |x| ≤ 1) : 0 < zet
       simp [residRaw]
     · rw [residRaw_of_even_add (by lia) _ (by lia)]
       simp
-  have hneg : ∀ i, 4 ≤ i → i < j + 8 → c i ≤ 0 := by
-    intro i h4 hi
+  have hneg : ∀ i, 4 ≤ i → i < j + 8 → c i ≤ 0 := fun i h4 hi ↦ by
     rcases Nat.even_or_odd' i with ⟨l, rfl | rfl⟩
     · have := residCoord_tail_nonpos (j := j) (m := j + 8 - 1 - 2 * l) (by lia) (by lia) (by lia)
       simp only [hc]
@@ -266,24 +271,18 @@ theorem zetaF_pos {k : ℕ} (hk : 23 ≤ k) {x : ℝ} (hx : |x| ≤ 1) : 0 < zet
     simp only [hc]
     rw [← Rat.cast_sum]
     exact_mod_cast h
-  have hsplit : ∑ i ∈ range (j + 8), c i = c 0 + c 1 + c 2 + c 3 + ∑ i ∈ Ico 4 (j + 8), c i := by
+  have hI : ∑ i ∈ Ico 4 (j + 8), c i = ∑ i ∈ range (j + 8), c i - c 0 - c 2 := by
     rw [range_eq_Ico, ← sum_Ico_consecutive _ (show 0 ≤ 4 by norm_num) (show 4 ≤ j + 8 by lia)]
-    simp [sum_Ico_eq_sum_range, sum_range_succ]
-  have hc2 : c 2 = ((residCoord (j + 10) (j + 5) : ℚ) : ℝ) := by
-    simp only [hc, show j + 8 - 1 - 2 = j + 5 by lia]
+    simp [sum_Ico_eq_sum_range, sum_range_succ, hodd 1 rfl, hodd 3 rfl]
+    ring
   have hL : c 0 - (((j + 8 : ℕ) : ℝ) - 1) / ((j + 8 : ℕ) : ℝ) * c 2 + ∑ i ∈ Ico 4 (j + 8), c i =
       ((alphaN (j + 10) + betaN (j + 10) - sigmaQ (j + 10) -
         (2 * ((j : ℚ) + 8) - 1) / ((j : ℚ) + 8) * residCoord (j + 10) (j + 5) : ℚ) : ℝ) := by
-    have h1 := hodd 1 rfl
-    have h3 := hodd 3 rfl
-    have hI : ∑ i ∈ Ico 4 (j + 8), c i = ∑ i ∈ range (j + 8), c i - c 0 - c 2 := by
-      rw [hsplit, h1, h3]; ring
-    rw [hI, hsum, hc2]
+    rw [hI, hsum]
+    simp only [hc, show j + 8 - 1 - 2 = j + 5 by lia]
     push_cast
-    have : ((j : ℝ) + 8) ≠ 0 := by positivity
     field_simp
     ring
-  have hLpos := lowerCoeff_pos (j := j) (by lia)
   have hE : ∑ i ∈ range (j + 8), c i * backH (j + 8) 1 i =
       (((transformed (j + 8 + 2)).eval 1 / ((j + 8 : ℕ) + 1) -
         (((j + 8 : ℕ) : ℚ) + 2) / 2 * sigmaQ (j + 8 + 2) : ℚ) : ℝ) := by
@@ -295,28 +294,12 @@ theorem zetaF_pos {k : ℕ} (hk : 23 ≤ k) {x : ℝ} (hx : |x| ≤ 1) : 0 < zet
     ring
   have hEpos : 0 < (transformed (j + 8 + 2)).eval 1 / ((j + 8 : ℕ) + 1) -
       (((j + 8 : ℕ) : ℚ) + 2) / 2 * sigmaQ (j + 8 + 2) := by
-    have h1 := transformed_eval_one_pos (j + 8 + 2)
     have h2 := sigmaQ_neg (n := j + 8 + 2) (by lia)
-    have : (0 : ℚ) < ((j + 8 : ℕ) : ℚ) + 2 := by positivity
-    have : 0 < (transformed (j + 8 + 2)).eval 1 / ((j + 8 : ℕ) + 1) := by positivity
-    nlinarith
+    have := div_pos (transformed_eval_one_pos (j + 8 + 2))
+      (by positivity : (0 : ℚ) < (j + 8 : ℕ) + 1)
+    nlinarith [mul_pos (by positivity : (0 : ℚ) < ((j + 8 : ℕ) : ℚ) + 2) (neg_pos.2 h2)]
   rw [hL, hE] at hcrit
-  have hLr : (0 : ℝ) < ((alphaN (j + 10) + betaN (j + 10) - sigmaQ (j + 10) -
-      (2 * ((j : ℚ) + 8) - 1) / ((j : ℚ) + 8) * residCoord (j + 10) (j + 5) : ℚ) : ℝ) := by
-    exact_mod_cast hLpos
-  have hEr : (0 : ℝ) < (((transformed (j + 8 + 2)).eval 1 / ((j + 8 : ℕ) + 1) -
-      (((j + 8 : ℕ) : ℚ) + 2) / 2 * sigmaQ (j + 8 + 2) : ℚ) : ℝ) := by
-    exact_mod_cast hEpos
-  have hx2 : x ^ 2 ≤ 1 := by rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg x) hx
-  refine lt_of_lt_of_le ?_ hcrit
-  rcases le_or_gt (x ^ 2) (1 / 2) with h | h
-  · have : 0 ≤ (((transformed (j + 8 + 2)).eval 1 / ((j + 8 : ℕ) + 1) -
-        (((j + 8 : ℕ) : ℚ) + 2) / 2 * sigmaQ (j + 8 + 2) : ℚ) : ℝ) * x ^ 2 :=
-      mul_nonneg hEr.le (sq_nonneg x)
-    nlinarith
-  · have : 0 ≤ ((alphaN (j + 10) + betaN (j + 10) - sigmaQ (j + 10) -
-        (2 * ((j : ℚ) + 8) - 1) / ((j : ℚ) + 8) * residCoord (j + 10) (j + 5) : ℚ) : ℝ) *
-          (1 - x ^ 2) := mul_nonneg hLr.le (by linarith)
-    nlinarith
+  exact lt_of_lt_of_le (zetaF_pos_aux (by exact_mod_cast lowerCoeff_pos (j := j) (by lia))
+    (by exact_mod_cast hEpos) (sq_nonneg x) ((sq_le_one_iff_abs_le_one x).2 hx)) hcrit
 
 end RealRooted.BigDescents321

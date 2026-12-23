@@ -198,29 +198,17 @@ theorem zigzagJ_eval_pos_of_splits (F : ℝ[X])
     (hroots : ∀ r ∈ F.roots, -1 < r ∧ r < 1) (x : ℝ)
     (hx : F.eval x ≠ 0) :
     0 < (zigzagJ F.natDegree F).eval x := by
-  let roots : List ℝ := F.roots.toList
-  have hlength : roots.length = F.natDegree := by
-    dsimp [roots]
+  have hlength : F.roots.toList.length = F.natDegree := by
     rw [Multiset.length_toList, hF.natDegree_eq_card_roots]
-  have hfactor : F = C F.leadingCoeff * zigzagRootProduct roots := by
-    dsimp [roots]
-    calc
-      F = C F.leadingCoeff * (F.roots.map (fun r => X - C r)).prod := hF.eq_prod_roots
-      _ = C F.leadingCoeff * zigzagRootProduct F.roots.toList := by
-        rw [zigzagRootProduct_toList]
-  have hlc : F.leadingCoeff ≠ 0 := by
-    apply leadingCoeff_ne_zero.mpr
-    exact ne_zero_of_natDegree_gt hdeg
-  have hnonempty : roots ≠ [] := by
-    intro hempty
-    simp only [hempty, List.length_nil] at hlength
-    lia
-  have hrootsList : ∀ r ∈ roots, -1 < r ∧ r < 1 :=
-    fun r hr => hroots r (by simpa [roots] using hr)
-  have hprod : (zigzagRootProduct roots).eval x ≠ 0 := by
-    intro hzero
-    apply hx
-    rw [hfactor, eval_mul, eval_C, hzero, mul_zero]
+  have hfactor : F = C F.leadingCoeff * zigzagRootProduct F.roots.toList :=
+    hF.eq_prod_roots.trans (congrArg _ (zigzagRootProduct_toList _).symm)
+  have hlc : F.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt hdeg)
+  have hnonempty : F.roots.toList ≠ [] := List.ne_nil_of_length_pos (by lia)
+  have hrootsList : ∀ r ∈ F.roots.toList, -1 < r ∧ r < 1 :=
+    fun r hr => hroots r (by simpa using hr)
+  have hprod : (zigzagRootProduct F.roots.toList).eval x ≠ 0 := fun h =>
+    hx (by rw [hfactor, eval_mul, eval_C, h, mul_zero])
+  generalize F.roots.toList = roots at hlength hfactor hnonempty hrootsList hprod
   rw [← hlength, hfactor, zigzagJ_scale, zigzagJ_rootProduct_eq]
   simp only [eval_mul, eval_C]
   exact mul_pos (sq_pos_of_ne_zero hlc)

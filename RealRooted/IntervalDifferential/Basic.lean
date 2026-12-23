@@ -104,28 +104,10 @@ private theorem zigzagOperator_factor (a b : ℕ) :
     zigzagOperator ((X - 1) ^ a * (X + 1) ^ b) =
       (C (a : ℝ) * (X + 1) + C (b : ℝ) * (X - 1) + C 3 * X) *
         ((X - 1) ^ a * (X + 1) ^ b) := by
-  have ha : (X - 1 : ℝ[X]) * (((X - 1 : ℝ[X]) ^ a).derivative) =
-      C (a : ℝ) * (X - 1) ^ a :=
-    linear_pow_mul_derivative (X - 1) (by simp) a
-  have hb : (X + 1 : ℝ[X]) * (((X + 1 : ℝ[X]) ^ b).derivative) =
-      C (b : ℝ) * (X + 1) ^ b :=
-    linear_pow_mul_derivative (X + 1) (by simp) b
-  change ((X : ℝ[X]) ^ 2 - 1) *
-      (((X : ℝ[X]) - 1) ^ a * ((X : ℝ[X]) + 1) ^ b).derivative +
-    C 3 * X * (((X : ℝ[X]) - 1) ^ a * ((X : ℝ[X]) + 1) ^ b) = _
-  rw [derivative_mul]
-  calc
-    ((X : ℝ[X]) ^ 2 - 1) *
-        ((((X : ℝ[X]) - 1) ^ a).derivative * ((X : ℝ[X]) + 1) ^ b +
-          ((X : ℝ[X]) - 1) ^ a * (((X : ℝ[X]) + 1) ^ b).derivative) +
-        C 3 * X * (((X : ℝ[X]) - 1) ^ a * ((X : ℝ[X]) + 1) ^ b) =
-      ((X : ℝ[X]) + 1) *
-          (((X : ℝ[X]) - 1) * (((X : ℝ[X]) - 1) ^ a).derivative) *
-          ((X : ℝ[X]) + 1) ^ b +
-        ((X : ℝ[X]) - 1) * ((X : ℝ[X]) - 1) ^ a *
-          (((X : ℝ[X]) + 1) * (((X : ℝ[X]) + 1) ^ b).derivative) +
-        C 3 * X * (((X : ℝ[X]) - 1) ^ a * ((X : ℝ[X]) + 1) ^ b) := by ring
-    _ = _ := by rw [ha, hb]; ring
+  have ha := linear_pow_mul_derivative (X - 1 : ℝ[X]) (by simp) a
+  have hb := linear_pow_mul_derivative (X + 1 : ℝ[X]) (by simp) b
+  rw [zigzagOperator_apply, derivative_mul]
+  grind
 
 /-- The left factor raises the exponent of `X - 1`, Appendix A.3. -/
 theorem zigzagOperator_sub_left (a b : ℕ) :

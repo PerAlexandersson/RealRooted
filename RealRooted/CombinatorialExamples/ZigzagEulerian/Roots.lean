@@ -44,21 +44,15 @@ theorem zigzagEulerianPolynomial_roots_of_centered_disk (n : ℕ) (hn : 5 ≤ n)
   have hQ0 := zigzagCenteredQuotient_ne_zero n hn2
   have hQdeg := zigzagCenteredQuotient_natDegree n hn2
   obtain ⟨hsplit, hsimple, hbounds⟩ :=
-    zigzagTransform_parity_roots_of_disk (zigzagCenteredQuotient n) hQ0
-      (by rw [hQdeg]; lia) hparity hdisk
-  have hGdeg : (zigzagTransform (zigzagCenteredQuotient n)).natDegree = n - 2 := by
-    rw [zigzagTransform_natDegree, hQdeg]
-  have hresult := splits_roots_nodup_neg_of_mobius_eval
-    (H := zigzagEulerianPolynomial n) (G := zigzagTransform (zigzagCenteredQuotient n))
+    zigzagTransform_parity_roots_of_disk _ hQ0 (by rw [hQdeg]; lia) hparity hdisk
+  have hGdeg := (zigzagTransform_natDegree _).trans hQdeg
+  simpa only [hGdeg] using splits_roots_nodup_neg_of_mobius_eval
     (zigzagEulerianPolynomial_ne_zero n)
-    (by rw [hGdeg]; exact zigzagEulerianPolynomial_natDegree_le_sub_two hn2)
-    (zigzagTransform_ne_zero _ hQ0) hsplit hsimple hbounds
-    (by
-      intro z hzL _ hzroot
+    (hGdeg ▸ zigzagEulerianPolynomial_natDegree_le_sub_two hn2)
+    (zigzagTransform_ne_zero _ hQ0) hsplit hsimple hbounds fun z hzL _ hzroot => by
       have hz : z + 1 ≠ 0 := by linarith
-      have heval := zigzagCenteredQuotient_eval_identity n hn2 z hz
-      rw [hzroot, mul_zero] at heval
-      exact (mul_eq_zero.mp heval).resolve_left (pow_ne_zero _ hz))
-  simpa only [hGdeg] using hresult
+      refine (mul_eq_zero.mp ((zigzagCenteredQuotient_eval_identity n hn2 z hz).trans ?_)
+        ).resolve_left (pow_ne_zero _ hz)
+      rw [hzroot, mul_zero]
 
 end RealRooted.ZigzagEulerian

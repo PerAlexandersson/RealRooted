@@ -130,28 +130,19 @@ theorem zigzagQuadraticFactor_endpoint_signs (F : ℝ[X]) (hF : F ≠ 0)
         (zigzagLinearFactor a F).eval (-1) < 0 ∧
       0 < (zigzagQuadraticFactor a b F).eval 1 *
         (zigzagLinearFactor a F).eval 1 := by
-  have ha : -3 < a ∧ a < 3 := by constructor <;> nlinarith [sq_nonneg b]
-  have hleft : F.eval (-1) ≠ 0 := by
-    intro h
-    have hr := hroots (-1) ((mem_roots hF).mpr h)
-    linarith [hr.1]
-  have hright : F.eval 1 ≠ 0 := by
-    intro h
-    have hr := hroots 1 ((mem_roots hF).mpr h)
-    linarith [hr.2]
-  have hplus : 0 < 3 + a := by linarith [ha.1]
-  have hminus : 0 < 3 - a := by linarith [ha.2]
-  have hplus2 : 0 < (3 + a) ^ 2 + b ^ 2 :=
-    add_pos_of_pos_of_nonneg (sq_pos_of_pos hplus) (sq_nonneg b)
-  have hminus2 : 0 < (3 - a) ^ 2 + b ^ 2 :=
-    add_pos_of_pos_of_nonneg (sq_pos_of_pos hminus) (sq_nonneg b)
+  have hp : 0 < 3 + a := by nlinarith [sq_nonneg b]
+  have hm : 0 < 3 - a := by nlinarith [sq_nonneg b]
+  have hleft : F.eval (-1) ≠ 0 := fun h => by
+    linarith [(hroots (-1) ((mem_roots hF).mpr h)).1]
+  have hright : F.eval 1 ≠ 0 := fun h => by
+    linarith [(hroots 1 ((mem_roots hF).mpr h)).2]
   rw [zigzagQuadraticFactor_eval_neg_one, zigzagLinearFactor_eval_neg_one,
     zigzagQuadraticFactor_eval_one, zigzagLinearFactor_eval_one]
   constructor
-  · have h := mul_pos (mul_pos hplus2 hplus) (sq_pos_of_ne_zero hleft)
-    nlinarith
-  · have h := mul_pos (mul_pos hminus2 hminus) (sq_pos_of_ne_zero hright)
-    nlinarith
+  · have : 0 < ((3 + a) ^ 2 + b ^ 2) * (3 + a) * F.eval (-1) ^ 2 := by positivity
+    linarith
+  · have : 0 < ((3 - a) ^ 2 + b ^ 2) * (3 - a) * F.eval 1 ^ 2 := by positivity
+    linarith
 
 /-- Inserting a conjugate pair in the closed squared-radius `13/3` disk
 preserves simple roots in `(-1,1)` when the input degree is at least four.

@@ -114,27 +114,21 @@ theorem zero_lt_neg_one_pow_mul_eval_of_ordered_roots {κ : ℕ} {x : ℝ}
     (hmono : ∀ ⦃i j⦄, i < j → j < d → r i < r j) (hroot : ∀ i < d, f.IsRoot (r i))
     (hκ : κ ≤ d) (hbelow : ∀ i < κ, r i < x) (habove : ∀ i, κ ≤ i → i < d → x < r i) :
     0 < (-1 : ℝ) ^ (d - κ) * f.eval x := by
-  have hf : f ≠ 0 := leadingCoeff_ne_zero.mp hlc.ne'
   have hinj := injOn_range_of_ordered hmono
-  obtain ⟨hroots, -⟩ := roots_eq_image_of_ordered_roots hf hdeg.le hmono hroot
+  obtain ⟨hroots, -⟩ :=
+    roots_eq_image_of_ordered_roots (leadingCoeff_ne_zero.mp hlc.ne') hdeg.le hmono hroot
   have hcard : f.roots.card = f.natDegree := by
     rw [hroots, card_val, card_image_of_injOn hinj, card_range, hdeg]
   have heval : f.eval x = f.leadingCoeff * ∏ i ∈ range d, (x - r i) := by
-    conv_lhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C hcard]
-    rw [eval_mul, eval_C, eval_multiset_prod, Multiset.map_map, hroots,
+    rw [(splits_iff_card_roots.2 hcard).eval_eq_prod_roots, hroots,
       ← Finset.prod_eq_multiset_prod, prod_image hinj]
-    simp
-  rw [heval, ← prod_range_mul_prod_Ico _ hκ]
   have h1 : 0 < ∏ i ∈ range κ, (x - r i) :=
     prod_pos fun i hi => sub_pos.mpr (hbelow i (mem_range.mp hi))
-  have h2 : (-1 : ℝ) ^ (d - κ) * ∏ i ∈ Ico κ d, (x - r i) = ∏ i ∈ Ico κ d, (r i - x) := by
-    rw [← Nat.card_Ico κ d, ← prod_const, ← prod_mul_distrib]
-    exact prod_congr rfl fun i _ => by ring
-  have h3 : 0 < ∏ i ∈ Ico κ d, (r i - x) :=
-    prod_pos fun i hi => sub_pos.mpr (habove i (mem_Ico.mp hi).1 (mem_Ico.mp hi).2)
-  calc 0 < f.leadingCoeff * (∏ i ∈ range κ, (x - r i)) * ∏ i ∈ Ico κ d, (r i - x) :=
-        mul_pos (mul_pos hlc h1) h3
-    _ = _ := by rw [← h2]; ring
+  have h3 : 0 < ∏ i ∈ Ico κ d, -(x - r i) := prod_pos fun i hi => by
+    linarith [habove i (mem_Ico.mp hi).1 (mem_Ico.mp hi).2]
+  rw [prod_neg, Nat.card_Ico] at h3
+  rw [heval, ← prod_range_mul_prod_Ico _ hκ]
+  linarith [mul_pos (mul_pos hlc h1) h3]
 
 /-- Two strict signs `(-1) ^ (e - i) A > 0` and `(-1) ^ (e - (i + 1)) B > 0` are opposite. -/
 theorem mul_neg_of_neg_one_pow {A B : ℝ} {e i : ℕ} (hi : i < e)

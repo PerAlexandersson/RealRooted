@@ -101,24 +101,18 @@ theorem zero_count_le {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f 0 �
   have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hJ := jensen_count hf h0 (by linarith : 0 < r)
   have havg : Real.circleAverage (fun z => Real.log ‖f z‖) 0 (2 * r) ≤ |C| * (1 + 2 * r) := by
-    apply Real.circleAverage_mono_on_of_le_circle
-    · apply MeromorphicOn.circleIntegrable_log_norm
-      exact fun z _ => (hf.analyticAt z).meromorphicAt
-    · intro x hx
-      have hxn : ‖x‖ = 2 * r := by
-        rw [mem_sphere_zero_iff_norm] at hx; rw [hx, abs_of_pos (by linarith)]
-      by_cases hfx : f x = 0
-      · simp only [hfx, norm_zero, Real.log_zero]; positivity
-      · calc Real.log ‖f x‖ ≤ Real.log (Real.exp (C * (1 + ‖x‖))) :=
-              Real.log_le_log (norm_pos_iff.2 hfx) (h x)
-          _ = C * (1 + 2 * r) := by rw [Real.log_exp, hxn]
-          _ ≤ |C| * (1 + 2 * r) := by
-              apply mul_le_mul_of_nonneg_right (le_abs_self C); linarith
+    refine Real.circleAverage_mono_on_of_le_circle
+      (MeromorphicOn.circleIntegrable_log_norm fun z _ => (hf.analyticAt z).meromorphicAt)
+      fun x hx => ?_
+    rw [mem_sphere_zero_iff_norm, abs_of_pos (by linarith)] at hx
+    by_cases hfx : f x = 0
+    · simpa [hfx] using mul_nonneg (abs_nonneg C) (by linarith : 0 ≤ 1 + 2 * r)
+    · refine ((Real.log_le_iff_le_exp (norm_pos_iff.2 hfx)).2 (h x)).trans ?_
+      rw [hx]
+      nlinarith [le_abs_self C]
   rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-  have h1 := neg_abs_le (Real.log ‖f 0‖)
-  have h2 : |C| * (1 + 2 * r) ≤ 3 * |C| * r := by nlinarith [abs_nonneg C]
-  have h3 : |Real.log ‖f 0‖| ≤ |Real.log ‖f 0‖| * r := by nlinarith [abs_nonneg (Real.log ‖f 0‖)]
-  nlinarith
+  nlinarith [neg_abs_le (Real.log ‖f 0‖), mul_nonneg (abs_nonneg C) (sub_nonneg.2 hr),
+    mul_nonneg (abs_nonneg (Real.log ‖f 0‖)) (sub_nonneg.2 hr)]
 
 
 private theorem summable_rpow_of_count {ι : Type*} (x : ι → ℝ) {δ A p : ℝ}

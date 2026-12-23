@@ -180,25 +180,19 @@ lemma zero_between2 (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 2 ≤ n) (a b : ℝ) (
   set f := eigPoly n m with hf
   set g := eigPoly n (m + 2) with hg
   have hW := wronskian2_ne_zero n m hm hmn
-  by_contra hno; push Not at hno
-  have hfa : f.eval a ≠ 0 := by intro h; apply hW a ha0 (by linarith); simp [← hf, ← hg, h, hga]
-  have hfb : f.eval b ≠ 0 := by intro h; apply hW b (by linarith) hb1; simp [← hf, ← hg, h, hgb]
+  by_contra! hno
   have hfne : ∀ x ∈ Set.Icc a b, f.eval x ≠ 0 := by
-    intro x ⟨h1, h2⟩
+    intro x ⟨h1, h2⟩ h
     rcases eq_or_lt_of_le h1 with rfl | h1
-    · exact hfa
+    · exact hW _ ha0 (by linarith) (by simp [← hf, ← hg, h, hga])
     rcases eq_or_lt_of_le h2 with rfl | h2
-    · exact hfb
-    exact hno x h1 h2
+    · exact hW _ (by linarith) hb1 (by simp [← hf, ← hg, h, hgb])
+    exact hno x h1 h2 h
   obtain ⟨c, ⟨hc1, hc2⟩, hc⟩ := exists_deriv_eq_zero hab
-    ((Polynomial.continuous g).continuousOn.div (Polynomial.continuous f).continuousOn hfne)
-    (by simp [hga, hgb])
+    (g.continuous.continuousOn.div f.continuous.continuousOn hfne) (by simp [hga, hgb])
   have hfc := hfne c ⟨hc1.le, hc2.le⟩
-  rw [deriv_div (Polynomial.differentiableAt g) (Polynomial.differentiableAt f) hfc,
-    Polynomial.deriv, Polynomial.deriv] at hc
-  apply hW c (by linarith) (by linarith)
-  simp only [eval_sub, eval_mul]
-  linear_combination (div_eq_zero_iff.mp hc).resolve_right (pow_ne_zero 2 hfc)
+  rw [deriv_div g.differentiableAt f.differentiableAt hfc] at hc
+  exact hW c (by linarith) (by linarith) (by simpa [hfc, mul_comm] using hc)
 
 /-- A zero in `(0,1)` of `X (X - 1) ∏ (X - z_i)` is one of the `z_i`. -/
 lemma root_index_of_prod {k : ℕ} (z : Fin k → ℝ) (y : ℝ) (hy0 : 0 < y) (hy1 : y < 1)

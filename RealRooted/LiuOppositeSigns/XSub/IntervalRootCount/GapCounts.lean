@@ -392,7 +392,7 @@ theorem PositiveSplitRootCountPair.card_right_roots_lt_head_le_card_xSub_le
 
 /-- A negative right root below all left roots gives opposite pencil signs at
 that root and a left root; their orientation records the upper-tail parity. -/
-private lemma xSub_signs_below_left_roots
+private theorem xSub_signs_below_left_roots
     {p q : ℝ[X]} (hpair : PositiveSplitRootCountPair p q) {a y μ : ℝ} {upper : ℕ}
     (ha : p.IsRoot a) (hqa : ¬ q.IsRoot a) (hy : q.IsRoot y)
     (hy_neg : y < 0) (hμ : 0 < μ) (hroots_gt_y : ∀ t ∈ p.roots, y < t)
@@ -402,26 +402,17 @@ private lemma xSub_signs_below_left_roots
     (0 < P.eval y ∧ P.eval a < 0 ∧ Even upper) ∨
       (P.eval y < 0 ∧ 0 < P.eval a ∧ Odd upper) := by
   dsimp only
+  rw [eval_X_mul_sub_C_mul_of_right_isRoot hy, eval_X_mul_sub_C_mul_of_left_isRoot ha]
   rcases Nat.even_or_odd upper with heven | hodd
-  · have hqa_pos : 0 < q.eval a :=
-      (hpair.right_splits.eval_pos_iff_even_card_roots_gt hpair.right_pos hqa).mpr
-        (hupper_eq ▸ heven)
-    have hpy_neg : p.eval y < 0 := eval_neg_of_all_roots_gt_of_odd
-      hpair.left_pos.ne_zero hpair.left_pos (hp_upper ▸ heven.add_one) hroots_gt_y
-    left
-    rw [eval_X_mul_sub_C_mul_of_right_isRoot hy,
-      eval_X_mul_sub_C_mul_of_left_isRoot ha]
-    exact ⟨mul_pos_of_neg_of_neg hy_neg hpy_neg,
+  · have hqa_pos := (hpair.right_splits.eval_pos_iff_even_card_roots_gt hpair.right_pos hqa).mpr
+      (hupper_eq ▸ heven)
+    exact Or.inl ⟨mul_pos_of_neg_of_neg hy_neg (eval_neg_of_all_roots_gt_of_odd
+      hpair.left_pos.ne_zero hpair.left_pos (hp_upper ▸ heven.add_one) hroots_gt_y),
       by nlinarith [mul_pos hμ hqa_pos], heven⟩
-  · have hqa_neg : q.eval a < 0 :=
-      (hpair.right_splits.eval_neg_iff_odd_card_roots_gt hpair.right_pos hqa).mpr
-        (hupper_eq ▸ hodd)
-    have hpy_pos : 0 < p.eval y := eval_pos_of_all_roots_gt_of_even
-      hpair.left_pos.ne_zero hpair.left_pos (hp_upper ▸ hodd.add_one) hroots_gt_y
-    right
-    rw [eval_X_mul_sub_C_mul_of_right_isRoot hy,
-      eval_X_mul_sub_C_mul_of_left_isRoot ha]
-    exact ⟨mul_neg_of_neg_of_pos hy_neg hpy_pos,
+  · have hqa_neg := (hpair.right_splits.eval_neg_iff_odd_card_roots_gt hpair.right_pos hqa).mpr
+      (hupper_eq ▸ hodd)
+    exact Or.inr ⟨mul_neg_of_neg_of_pos hy_neg (eval_pos_of_all_roots_gt_of_even
+      hpair.left_pos.ne_zero hpair.left_pos (hp_upper ▸ hodd.add_one) hroots_gt_y),
       by nlinarith [mul_neg_of_pos_of_neg hμ hqa_neg], hodd⟩
 
 /-- Opposite signs across a gap and the matching negative-leading parity give
