@@ -38,22 +38,12 @@ theorem IsTotallyNonneg.hurwitz_routhPolynomialAt_of_chain
   induction n generalizing k with
   | zero => simpa using hfinal
   | succ n ih =>
-      let pair := routhPair odd even k
-      have hpair : routhPair odd even (k + 1) = routhPairStep pair := by simp [pair]
-      have htail :
-          (hurwitz (routhPolynomialAt odd even (k + 1)).coeff).IsTotallyNonneg := by
-        apply ih
-        · simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hfinal
-        · intro i hi
-          simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
-            hodd (i + 1) (by lia)
-        · intro i hi
-          simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
-            hcoeff (i + 1) (by lia)
+      have e (i : ℕ) : k + 1 + i = k + (i + 1) := by lia
+      have htail := ih (k + 1) (e n ▸ hfinal) (fun i hi => e i ▸ hodd (i + 1) (by lia))
+        (fun i hi => e i ▸ hcoeff (i + 1) (by lia))
       have hstep := htail.hurwitz_oddEvenPolynomial_of_routhReduced_ratio
         (hcoeff 0 (by simp)) (hodd 0 (by simp))
-      simpa [routhPolynomialAt, pair, hpair, routhPairStep,
-        routhReducedPolynomial] using hstep
+      simpa [routhPolynomialAt, routhPairStep, routhReducedPolynomial] using hstep
 
 /-- A finite Routh sequence ending in a nonnegative constant polynomial has a
 totally nonnegative classical Hurwitz matrix at its initial stage. -/

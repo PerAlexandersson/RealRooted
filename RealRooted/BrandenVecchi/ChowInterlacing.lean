@@ -201,28 +201,8 @@ private theorem IsReflectionInterlacingSeq.extension_pair_relations
     {n : ℕ} {f g : ℝ[X]} (h : IsReflectionInterlacingSeq n [f, g]) :
     Interl f g ∧ Interl g (g.reflect n) ∧ Interl (g.reflect n) (f.reflect n) ∧
       Interl f (f.reflect n) := by
-  have hseq := h.closedSequence.interlacingSeq0
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa [reflectionClosure] using
-      hseq.interl
-        (i := (⟨0, by simp [reflectionClosure]⟩ : Fin (reflectionClosure n [f, g]).length))
-        (j := (⟨1, by simp [reflectionClosure]⟩ : Fin (reflectionClosure n [f, g]).length))
-        (by simp)
-  · simpa [reflectionClosure] using
-      hseq.interl
-        (i := (⟨1, by simp [reflectionClosure]⟩ : Fin (reflectionClosure n [f, g]).length))
-        (j := (⟨2, by simp [reflectionClosure]⟩ : Fin (reflectionClosure n [f, g]).length))
-        (by simp)
-  · simpa [reflectionClosure] using
-      hseq.interl
-        (i := (⟨2, by simp [reflectionClosure]⟩ : Fin (reflectionClosure n [f, g]).length))
-        (j := (⟨3, by simp [reflectionClosure]⟩ : Fin (reflectionClosure n [f, g]).length))
-        (by simp)
-  · simpa [reflectionClosure] using
-      hseq.interl
-        (i := (⟨0, by simp [reflectionClosure]⟩ : Fin (reflectionClosure n [f, g]).length))
-        (j := (⟨3, by simp [reflectionClosure]⟩ : Fin (reflectionClosure n [f, g]).length))
-        (by simp)
+  have hseq := isInterlacingSeq0_iff_pairwise.mp h.closedSequence.interlacingSeq0
+  simp_all [reflectionClosure, List.pairwise_cons]
 
 /-- The two quotient relations supplied by a singleton reflection-interlacing
 sequence.  This is the zero-aware form of the two uses of Lemma 4.11 in the

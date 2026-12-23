@@ -67,34 +67,18 @@ theorem IsReflectionInterlacingSeq.insertZero
     {n : ℕ} {left right : List ℝ[X]}
     (h : IsReflectionInterlacingSeq n (left ++ right)) :
     IsReflectionInterlacingSeq n (left ++ 0 :: right) := by
-  let new : List ℝ[X] := left ++ 0 :: right
-  refine ⟨?_, ?_⟩
-  · intro p hp
-    simp only [List.mem_append, List.mem_cons] at hp
-    rcases hp with hp | rfl | hp
-    · exact h.natDegree_le (by simp [hp])
+  refine ⟨fun p hp ↦ ?_, ?_⟩
+  · rcases eq_or_ne p 0 with rfl | hp0
     · simp
-    · exact h.natDegree_le (by simp [hp])
-  · have hold :
-        IsInterlacingSeq0NonnegRealRooted
-          (left ++ (right ++ (right.map fun p => p.reflect n).reverse ++
-            (left.map fun p => p.reflect n).reverse)) := by
-      simpa [reflectionClosure, List.reverse_append,
-        List.append_assoc] using h.closedSequence
-    have hfirst := hold.insertZero
-        (left := left)
-        (right := right ++ (right.map fun p => p.reflect n).reverse ++
-          (left.map fun p => p.reflect n).reverse)
-    have hfirst' :
-        IsInterlacingSeq0NonnegRealRooted
-          (new ++ (right.map fun p => p.reflect n).reverse ++
-            (left.map fun p => p.reflect n).reverse) := by
-      simpa [new, reflectionClosure, List.reverse_append,
-        List.append_assoc] using hfirst
-    have hsecond := hfirst'.insertZero
-      (left := new ++ (right.map fun p => p.reflect n).reverse)
-      (right := (left.map fun p => p.reflect n).reverse)
-    simpa [new, reflectionClosure, List.reverse_append, List.append_assoc] using hsecond
+    · exact h.natDegree_le (by simpa [hp0] using hp)
+  · let R := (right.map fun p => p.reflect n).reverse
+    let L := (left.map fun p => p.reflect n).reverse
+    have hold : IsInterlacingSeq0NonnegRealRooted (left ++ (right ++ R ++ L)) := by
+      simpa [reflectionClosure, R, L, List.reverse_append] using h.closedSequence
+    have hsecond := IsInterlacingSeq0NonnegRealRooted.insertZero
+      (left := left ++ 0 :: (right ++ R)) (right := L)
+      (by simpa using hold.insertZero (left := left))
+    simpa [reflectionClosure, R, L, List.reverse_append] using hsecond
 
 /-- Replace two adjacent entries by their sum. -/
 theorem IsReflectionInterlacingSeq.replaceAdjacentAdd
@@ -167,27 +151,17 @@ theorem IsReflectionInterlacingSeq.threeBlockSums
     {k l : ℕ} (hkl : k ≤ l) :
     IsReflectionInterlacingSeq n
       [(fs.take k).sum, ((fs.drop k).take (l - k)).sum, (fs.drop l).sum] := by
-  let left := fs.take k
-  let middle := (fs.drop k).take (l - k)
-  let right := fs.drop l
-  have hsplit : left ++ middle ++ right = fs := by
-    dsimp [left, middle, right]
-    have hright : (fs.drop k).take (l - k) ++ fs.drop l = fs.drop k := by
-      simpa [List.drop_drop, Nat.add_sub_of_le hkl] using
-        List.take_append_drop (l - k) (fs.drop k)
-    rw [List.append_assoc, hright, List.take_append_drop]
-  have hblocks : IsReflectionInterlacingSeq n (left ++ middle ++ right) :=
-    hsplit.symm ▸ h
-  have hleft := IsReflectionInterlacingSeq.collapseBlock
-    (left := []) (block := left) (right := middle ++ right)
-    (by simpa [List.append_assoc] using hblocks)
-  have hmiddle := IsReflectionInterlacingSeq.collapseBlock
-    (left := [left.sum]) (block := middle) (right := right)
-    (by simpa [List.append_assoc] using hleft)
-  have hright := IsReflectionInterlacingSeq.collapseBlock
-    (left := [left.sum, middle.sum]) (block := right) (right := [])
-    (by simpa [List.append_assoc] using hmiddle)
-  simpa [left, middle, right] using hright
+  have hsplit : fs.take k ++ (fs.drop k).take (l - k) ++ fs.drop l = fs := by
+    simpa [List.drop_drop, Nat.add_sub_of_le hkl] using
+      congrArg (fs.take k ++ ·) (List.take_append_drop (l - k) (fs.drop k))
+  have h1 := IsReflectionInterlacingSeq.collapseBlock (left := [])
+    (block := fs.take k) (right := (fs.drop k).take (l - k) ++ fs.drop l)
+    (by simpa [← List.append_assoc, hsplit] using h)
+  have h2 := IsReflectionInterlacingSeq.collapseBlock (left := [(fs.take k).sum])
+    (block := (fs.drop k).take (l - k)) (right := fs.drop l) (by simpa using h1)
+  simpa using IsReflectionInterlacingSeq.collapseBlock
+    (left := [(fs.take k).sum, ((fs.drop k).take (l - k)).sum]) (block := fs.drop l)
+    (right := []) (by simpa using h2)
 
 private theorem chowS_add_of_degree_le {n : ℕ} {p q : ℝ[X]}
     (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n) :

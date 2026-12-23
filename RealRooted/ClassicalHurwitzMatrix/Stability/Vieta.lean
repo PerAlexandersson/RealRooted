@@ -26,12 +26,9 @@ theorem IsStrictlyHurwitzStable.nextCoeff_pos {p : ℝ[X]}
     (hdegree : p.natDegree ≠ 0) : 0 < p.nextCoeff := by
   let q := complexify p
   have hqDegree : q.natDegree = p.natDegree := by simp [q, complexify]
-  have hrootsNe : q.roots ≠ 0 := by
-    intro hrootsZero
-    have hcard :=
-      Polynomial.splits_iff_card_roots.mp (IsAlgClosed.splits q)
-    rw [hrootsZero] at hcard
-    simp only [Multiset.card_zero] at hcard
+  have hrootsNe : q.roots ≠ 0 := fun h0 => by
+    have hcard := Polynomial.splits_iff_card_roots.mp (IsAlgClosed.splits q)
+    rw [h0, Multiset.card_zero] at hcard
     lia
   have hsumReNeg : q.roots.sum.re < 0 := by
     change Complex.reAddGroupHom q.roots.sum < 0
@@ -39,17 +36,13 @@ theorem IsStrictlyHurwitzStable.nextCoeff_pos {p : ℝ[X]}
     simpa using Multiset.sum_lt_sum_of_nonempty
       (f := Complex.re) (g := fun _ => (0 : ℝ)) hrootsNe
       (fun z hz => h z (isRoot_of_mem_roots hz))
-  have hvieta :=
+  have hn : q.nextCoeff = p.nextCoeff := Polynomial.nextCoeff_map Complex.ofReal_injective p
+  have hl : q.leadingCoeff = p.leadingCoeff := by simp [q, complexify]
+  have hvietaRe := congrArg Complex.re
     (IsAlgClosed.splits q).nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  have hvietaRe := congrArg Complex.re hvieta
-  have hqNextCoeff : q.nextCoeff = (p.nextCoeff : ℂ) :=
-    Polynomial.nextCoeff_map Complex.ofReal_injective p
-  have hqLeadingCoeff : q.leadingCoeff = (p.leadingCoeff : ℂ) :=
-    Polynomial.leadingCoeff_map_of_injective Complex.ofReal_injective p
-  rw [hqNextCoeff, hqLeadingCoeff] at hvietaRe
+  rw [hn, hl] at hvietaRe
   norm_num at hvietaRe
-  unfold HasPosLeadingCoeff at hlead
-  nlinarith
+  nlinarith [mul_pos (show 0 < p.leadingCoeff from hlead) (neg_pos.2 hsumReNeg)]
 
 /-- Coefficient form of `IsStrictlyHurwitzStable.nextCoeff_pos`. -/
 theorem IsStrictlyHurwitzStable.coeff_natDegree_sub_one_pos {p : ℝ[X]}

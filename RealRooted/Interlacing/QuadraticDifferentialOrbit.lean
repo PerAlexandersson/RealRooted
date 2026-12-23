@@ -65,27 +65,19 @@ theorem IsQuadraticDifferentialOrbit.monic_and_natDegree_eq
   induction n with
   | zero => simp [hP.1]
   | succ n ih =>
-      let r := X * (P n).derivative.derivative
-      have hr : r.natDegree ≤ (P n).natDegree :=
-        natDegree_X_mul_secondDerivative_le (P n)
-      have htop :
-          ((0 : ℝ) * (P n).natDegree + 1) * (P n).leadingCoeff ≠ 0 := by
-        simp [ih.1.leadingCoeff]
       have hstep :=
         Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-          (P n) r ρ 0 γ 1 hr htop
-      have hform :
-          rhoGammaOperator ρ γ (P n) =
-            (C ρ * X + C 0 * X ^ 2) * (P n).derivative +
-              (C γ + C 1 * X) * P n + r := by
-        simp only [rhoGammaOperator_eq, r, map_zero, zero_mul, add_zero,
-          map_one, one_mul]
+          (P n) (X * (P n).derivative.derivative) ρ 0 γ 1
+          (natDegree_X_mul_secondDerivative_le (P n)) (by simp [ih.1.leadingCoeff])
+      have hform : rhoGammaOperator ρ γ (P n) =
+          (C ρ * X + C 0 * X ^ 2) * (P n).derivative + (C γ + C 1 * X) * P n +
+            X * (P n).derivative.derivative := by
+        simp only [rhoGammaOperator_eq, map_zero, zero_mul, add_zero, map_one, one_mul]
         ring
       rw [hP.2 n, hform]
-      constructor
-      · rw [Monic, hstep.2, ih.1.leadingCoeff]
-        norm_num
-      · rw [hstep.1, ih.2]
+      refine ⟨?_, by rw [hstep.1, ih.2]⟩
+      rw [Monic, hstep.2, ih.1.leadingCoeff]
+      norm_num
 
 private lemma coeff_rhoGammaOperator_succ (ρ γ : ℝ) (p : ℝ[X]) (k : ℕ) :
     (rhoGammaOperator ρ γ p).coeff (k + 1) =

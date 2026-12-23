@@ -51,17 +51,11 @@ theorem IsPositivePivotReconstruction.polynomial_strictInterlaces
         (tetradiagonalPolynomial d s t n).IsRoot x)) ∧
       ∀ x ∈ (tetradiagonalPolynomial d s t (n + 1)).roots, 0 < x := by
   have hlead : (tetradiagonalMatrix d s t (n + 1)).submatrix
-      Fin.castSucc Fin.castSucc = tetradiagonalMatrix d s t n := by
-    ext i j
-    rfl
-  have hsuper (i : Fin n) :
-      0 < tetradiagonalMatrix d s t (n + 1) i.castSucc i.succ := by
-    simp [tetradiagonalMatrix]
-  have hsub (i : Fin n) :
-      0 < tetradiagonalMatrix d s t (n + 1) i.succ i.castSucc := by
-    simpa [tetradiagonalMatrix, show i.val ≠ i.val + 1 + 1 by lia] using hs i.val
+      Fin.castSucc Fin.castSucc = tetradiagonalMatrix d s t n := rfl
   have hout := (h.isTotallyNonneg hm hcanon (n + 1)).leading_charpoly_strictInterlaces
-    (h.det_pos (n + 1)).ne' hsuper hsub
+    (h.det_pos (n + 1)).ne' (fun i ↦ by simp [tetradiagonalMatrix])
+    (fun i ↦ by
+      simpa [tetradiagonalMatrix, show i.val ≠ i.val + 1 + 1 by lia] using hs i.val)
   simpa only [hlead, ← tetradiagonalPolynomial_eq_charpoly] using hout
 
 /-- Every reconstructed polynomial splits over the reals under the lower-split

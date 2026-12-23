@@ -234,31 +234,20 @@ theorem IsTotallyNonneg.hurwitz_routhReducedOddPart_coeff_nonneg
   have hcols : StrictMono (![1, n + 2] : Fin 2 → ℕ) := by
     intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all
-  have hminor := h hrows hcols
-  rw [Matrix.det_fin_two] at hminor
-  simp only [Matrix.submatrix_apply, hurwitz_apply, Order.lt_two_iff, zero_le,
-    le_mul_iff_one_le_right, Fin.isValue,
-    cons_val_zero, mul_one, Nat.one_le_ofNat, ↓reduceIte,
-    Nat.add_one_sub_one, Std.le_refl, tsub_self, cons_val_fin_one,
-    cons_val_one, Nat.reduceLeDiff] at hminor
-  rw [ite_eq_left (by lia : 1 ≤ 2 * (n + 2))] at hminor
-  rw [show 2 * (n + 2) - 1 = 2 * (n + 1) + 1 by lia,
-    show 2 * (n + 2) - 2 = 2 * (n + 1) by lia] at hminor
-  rw [show (0 : ℕ) = 2 * 0 by rfl,
-    coeff_oddEvenPolynomial_even,
-    show (1 : ℕ) = 2 * 0 + 1 by rfl,
-    coeff_oddEvenPolynomial_odd] at hminor
-  have hzero : (oddEvenPolynomial odd even).coeff 0 = even.coeff 0 := by
-    simpa using coeff_oddEvenPolynomial_even odd even 0
-  rw [hzero] at hminor
+  have h1 : 2 * (n + 2) - 2 = 2 * (n + 1) := by lia
+  have h2 : 2 * (n + 2) - 1 = 2 * (n + 1) + 1 := by lia
+  have key : 0 ≤ odd.coeff 0 * even.coeff (n + 1) - odd.coeff (n + 1) * even.coeff 0 := by
+    have h0 : (oddEvenPolynomial odd even).coeff 0 = even.coeff 0 :=
+      by simpa using coeff_oddEvenPolynomial_even odd even 0
+    have h3 : (oddEvenPolynomial odd even).coeff 1 = odd.coeff 0 :=
+      by simpa using coeff_oddEvenPolynomial_odd odd even 0
+    have := h hrows hcols
+    rw [Matrix.det_fin_two] at this
+    simpa [hurwitz_apply, h0, h1, h2, h3, coeff_oddEvenPolynomial_even,
+      coeff_oddEvenPolynomial_odd, show 1 ≤ 2 * (n + 2) by lia] using this
   rw [coeff_routhReducedOddPart, routhCoefficient]
-  rw [show even.coeff (n + 1) - even.coeff 0 / odd.coeff 0 * odd.coeff (n + 1) =
-      (odd.coeff 0 * even.coeff (n + 1) -
-        odd.coeff (n + 1) * even.coeff 0) / odd.coeff 0 by
-    field_simp]
-  apply div_nonneg ?_ hodd.le
-  simpa [Matrix.det_fin_two, Matrix.hurwitz,
-    coeff_oddEvenPolynomial_even, coeff_oddEvenPolynomial_odd] using hminor
+  convert div_nonneg key hodd.le using 1
+  field_simp
 
 /-- Under the same positive-pivot hypothesis, the canonical Routh-reduced
 polynomial has nonnegative coefficients. -/

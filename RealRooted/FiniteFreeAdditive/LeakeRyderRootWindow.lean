@@ -52,28 +52,21 @@ theorem IsRealRootedIn.finiteFreeAdditiveConvolution_Iic_of_degree_sum
     (hpn : p.natDegree ≤ n) (hqn : q.natDegree ≤ n)
     (hsum : n ≤ p.natDegree + q.natDegree) :
     IsRealRootedIn (Iic (B + b)) (finiteFreeAdditiveConvolution n p q) := by
-  let m := p.natDegree
-  let r := p.natDegree + q.natDegree - n
-  let Q := finiteFreeAdditiveDerivativeNormalization n m q
-  have hQ : IsRealRootedIn (Iic b) Q := by
-    apply IsRealRootedIn.C_mul (by positivity)
-    exact hq.iterate_derivative_Iic (by dsimp [m]; lia)
+  obtain ⟨r, hr⟩ : ∃ r, r = p.natDegree + q.natDegree - n := ⟨_, rfl⟩
+  let Q := finiteFreeAdditiveDerivativeNormalization n p.natDegree q
   have hQdeg : Q.natDegree = r := by
     dsimp [Q, finiteFreeAdditiveDerivativeNormalization]
     rw [natDegree_C_mul (by positivity),
-      natDegree_iterate_derivative_eq_sub hq.ne_zero (by dsimp [m]; lia)]
-    dsimp [r, m]
+      natDegree_iterate_derivative_eq_sub hq.ne_zero (by lia)]
     lia
-  have hrm : r ≤ m := by dsimp [r, m]; lia
-  have hP : IsRealRootedIn (Iic B)
-      (finiteFreeAdditiveDerivativeNormalization m r p) := by
-    apply IsRealRootedIn.C_mul (by positivity)
-    exact hp.iterate_derivative_Iic (Nat.sub_le m r)
+  have hrm : r ≤ p.natDegree := by lia
   rw [finiteFreeAdditiveConvolution_eq_lowerDegree hpn le_rfl,
     finiteFreeAdditiveConvolution_comm,
     finiteFreeAdditiveConvolution_eq_lowerDegree hrm hQdeg.le]
-  have hbound := hQ.finiteFreeAdditiveConvolution_Iic hQdeg
-    (natDegree_finiteFreeAdditiveDerivativeNormalization hrm hp.ne_zero rfl) hP
-  simpa only [add_comm b B] using hbound
+  simpa only [add_comm b B] using
+    (IsRealRootedIn.C_mul (by positivity) (hq.iterate_derivative_Iic (by lia)) :
+      IsRealRootedIn (Iic b) Q).finiteFreeAdditiveConvolution_Iic hQdeg
+    (natDegree_finiteFreeAdditiveDerivativeNormalization hrm hp.ne_zero rfl)
+    (.C_mul (by positivity) (hp.iterate_derivative_Iic (Nat.sub_le _ r)))
 
 end RealRooted
