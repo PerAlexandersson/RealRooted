@@ -77,30 +77,23 @@ theorem HasTranslationLahMeasureEGF.isTranslationLahWordClosure
     {P : ℕ → ℝ[X]} {β : ℝ} {ν : Measure ℝ} [IsFiniteMeasure ν]
     (h : HasTranslationLahMeasureEGF P β ν) (hβ : 0 ≤ β)
     (hsupport : ∀ᵐ u ∂ν, u ∈ Icc 0 β) : IsTranslationLahWordClosure P := by
-  classical
   obtain ⟨atoms, hparams, hmoments⟩ :=
     exists_translationLahParameters_moments_tendsto hβ hsupport
   choose words hvalid htime hatoms using fun M => (hparams M).exists_word
-  unfold IsTranslationLahWordClosure
-  refine ⟨words, hvalid, tendsto_polynomialRowEGF_iff.mp ?_⟩
+  refine ⟨words, hvalid, tendsto_polynomialRowEGF_iff.mp fun n k => ?_⟩
   have heq (M : ℕ) : polynomialRowEGF (translationLahWordBasis (words M)) =
       translationLahEGFSeries β (translationLahLogSeries (atoms M)) := by
     have hw := hasTranslationLahEGF_word (words M)
     rwa [htime M, hatoms M] at hw
-  intro n k
-  simp_rw [heq]
-  rw [show polynomialRowEGF P = _ from h]
-  apply tendsto_translationLahEGFSeries (fun M => constantCoeff_translationLahLogSeries _)
-    (constantCoeff_translationLahMeasureLogSeries ν) tendsto_const_nhds
-  intro j
-  cases j with
-  | zero =>
-      simpa only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
-        constantCoeff_translationLahLogSeries, constantCoeff_translationLahMeasureLogSeries]
-        using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
-  | succ j =>
-      simpa only [coeff_translationLahLogSeries_succ,
-        coeff_translationLahMeasureLogSeries_succ] using hmoments j
+  simp_rw [heq, (show polynomialRowEGF P = _ from h)]
+  refine tendsto_translationLahEGFSeries (fun M => constantCoeff_translationLahLogSeries _)
+    (constantCoeff_translationLahMeasureLogSeries ν) tendsto_const_nhds (fun j => ?_) n k
+  rcases j with _ | j
+  · simpa only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
+      constantCoeff_translationLahLogSeries, constantCoeff_translationLahMeasureLogSeries]
+      using tendsto_const_nhds
+  · simpa only [coeff_translationLahLogSeries_succ,
+      coeff_translationLahMeasureLogSeries_succ] using hmoments j
 
 end
 end RealRooted

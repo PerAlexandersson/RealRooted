@@ -97,29 +97,14 @@ theorem IsAdmissible.preservesRealRootedOrZero {c : ℝ} {f : ℝ[X]}
     (hf : IsAdmissible c f) :
     PreservesRealRootedOrZero (starCLinearMap c f) := by
   intro g hg
-  have hsym : ∀ x y : ℂ, 0 < x.im → 0 < y.im →
-      ∑ j : Fin (f.natDegree + 1),
-        (complexify (C (c ^ (j : ℕ) / ((j : ℕ).factorial : ℝ)) * X ^ (j : ℕ) *
-          (derivative^[j]) f)).eval x * (-y) ^ (j : ℕ) ≠ 0 := by
-    intro x y hx hy
-    rw [sum_eval_poisson_symbol]
-    have hstable := hf.poissonSignedSymbol_stable ![x, y] (by
-      intro i
-      fin_cases i
-      · exact hx
-      · exact hy)
-    rwa [eval_poissonSignedSymbol] at hstable
   have hout := sum_mul_iterate_derivative_eq_zero_or_splits (m := f.natDegree)
     (fun j ↦ C (c ^ (j : ℕ) / ((j : ℕ).factorial : ℝ)) * X ^ (j : ℕ) * (derivative^[j]) f)
-    hsym hg.1 hg.2
-  have hsum : ∑ j : Fin (f.natDegree + 1),
-      C (c ^ (j : ℕ) / ((j : ℕ).factorial : ℝ)) * X ^ (j : ℕ) * (derivative^[j]) f *
-        (derivative^[j]) g = starC c f g := by
-    rw [starC]
-    exact Fin.sum_univ_eq_sum_range (fun j ↦ C (c ^ j / (j.factorial : ℝ)) * X ^ j *
-      (derivative^[j]) f * (derivative^[j]) g) (f.natDegree + 1)
-  rw [hsum] at hout
-  simpa only [starCLinearMap_apply] using hout
+    (fun x y hx hy => by
+      rw [sum_eval_poisson_symbol]
+      simpa [eval_poissonSignedSymbol] using
+        hf.poissonSignedSymbol_stable ![x, y] (Fin.forall_fin_two.2 ⟨hx, hy⟩))
+    hg.1 hg.2
+  simpa only [starCLinearMap_apply, starC, Finset.sum_range] using hout
 
 /-- For a nonnegative parameter, every PF polynomial is an admissible fixed
 left factor. -/

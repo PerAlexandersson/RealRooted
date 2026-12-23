@@ -511,28 +511,16 @@ private theorem ContinuousLinearMap.map_exp_apply_of_intertwines
     [CompleteSpace F] (T : E →L[ℝ] E) (S : F →L[ℝ] F)
     (J : E →L[ℝ] F) (hJ : ∀ x, J (T x) = S (J x)) (x : E) :
     J (NormedSpace.exp T x) = NormedSpace.exp S (J x) := by
-  have hpow : ∀ (n : ℕ) (z : E), J ((T ^ n) z) = (S ^ n) (J z) := by
-    intro n
+  have hpow : ∀ (n : ℕ) (z : E), J ((T ^ n) z) = (S ^ n) (J z) := fun n => by
     induction n with
-    | zero => intro z; simp
-    | succ n ih =>
-        intro z
-        rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp,
-          ih, hJ]
-  rw [NormedSpace.exp_eq_tsum ℝ, NormedSpace.exp_eq_tsum ℝ]
-  have hTsum := NormedSpace.expSeries_summable' (𝕂 := ℝ) T
-  have hSsum := NormedSpace.expSeries_summable' (𝕂 := ℝ) S
-  have hTeval := (ContinuousLinearMap.apply ℝ E x).map_tsum hTsum
-  have hSeval := (ContinuousLinearMap.apply ℝ F (J x)).map_tsum hSsum
-  have hJsum := J.map_tsum
-    (hTsum.map (ContinuousLinearMap.apply ℝ E x)
-      (ContinuousLinearMap.apply ℝ E x).continuous)
-  simp only [Function.comp_apply, ContinuousLinearMap.apply_apply] at hTeval hSeval hJsum
-  rw [hTeval, hJsum, hSeval]
-  exact tsum_congr fun n => by
-    change J ((n.factorial : ℝ)⁻¹ • (T ^ n) x) =
-      (n.factorial : ℝ)⁻¹ • (S ^ n) (J x)
-    rw [map_smul, hpow]
+    | zero => simp
+    | succ n ih => simp [pow_succ, ih, hJ]
+  have h1 := J.hasSum ((ContinuousLinearMap.apply ℝ E x).hasSum
+    (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) T))
+  have h2 := (ContinuousLinearMap.apply ℝ F (J x)).hasSum
+    (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) S)
+  refine h1.unique ?_
+  simpa [hpow] using h2
 
 
 private theorem morrisDownset_le_degree {N q : ℕ}

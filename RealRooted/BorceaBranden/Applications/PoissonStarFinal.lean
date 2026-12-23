@@ -39,28 +39,15 @@ theorem IsAdmissible.isUpperHalfPlaneStablePencil_starC_X
     IsUpperHalfPlaneStablePencil (starC c f X) f := by
   have hinter : StrictInterl f (starC c f X) := by
     simpa only [starC_one_right] using hf.strictInterl_starC strictInterl_one_X
-  have hlc := leadingCoeff_ne_zero.mpr hf.1
-  rcases lt_or_gt_of_ne hlc with hlcneg | hlcpos
-  · have hleft : HasPosLeadingCoeff (-(starC c f X)) := by
-      unfold HasPosLeadingCoeff
-      rw [leadingCoeff_neg, leadingCoeff_starC_X hf.1]
-      linarith
-    have hright : HasPosLeadingCoeff (-f) := by
-      unfold HasPosLeadingCoeff
-      rw [leadingCoeff_neg]
-      linarith
-    have hinterNeg : StrictInterl (-f) (-(starC c f X)) := by
-      have h := (hinter.C_mul_left (a := -1) (by norm_num)).C_mul_right
-        (a := -1) (by norm_num)
-      simpa using h
-    have hstable := isUpperHalfPlaneStablePencil_of_strictInterl
-      hleft hright hinterNeg
-    simpa using hstable.neg_neg
-  · have hleft : HasPosLeadingCoeff (starC c f X) := by
-      unfold HasPosLeadingCoeff
-      rwa [leadingCoeff_starC_X hf.1]
-    have hright : HasPosLeadingCoeff f := hlcpos
-    exact isUpperHalfPlaneStablePencil_of_strictInterl hleft hright hinter
+  have hF := leadingCoeff_starC_X (c := c) hf.1
+  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hf.1) with hneg | hpos
+  · have h := isUpperHalfPlaneStablePencil_of_strictInterl (f := -starC c f X) (g := -f)
+      (by simpa [HasPosLeadingCoeff, hF] using hneg) (by simpa [HasPosLeadingCoeff] using hneg)
+      (by simpa using ((hinter.C_mul_left (a := -1) (by norm_num)).C_mul_right
+        (a := -1) (by norm_num)))
+    simpa using h.neg_neg
+  · exact isUpperHalfPlaneStablePencil_of_strictInterl
+      (by simpa only [HasPosLeadingCoeff, hF] using hpos) hpos hinter
 
 /-- Stability of the Euler pencil forces the affine-test condition. -/
 theorem preservesAffineRealRooted_of_isUpperHalfPlaneStablePencil_starC_X

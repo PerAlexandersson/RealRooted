@@ -251,30 +251,23 @@ theorem HasSimpleRoots.of_signedParityLift {N : ℕ} {p : ℝ[X]} (hp : p.natDeg
     (hp0 : p ≠ 0) (hneg : ∀ s, p.IsRoot s → s < 0) (h : HasSimpleRoots (signedParityLift N p)) :
     HasSimpleRoots p := by
   intro s hs
-  have hsneg := hneg s hs
   have hder : ¬ p.derivative.IsRoot s := by
     intro hd
-    have hsqrt : 0 < Real.sqrt (-s) := Real.sqrt_pos.mpr (neg_pos.mpr hsneg)
-    have hr : 0 < (Real.sqrt (-s))⁻¹ := inv_pos.mpr hsqrt
-    have hrs : -(((Real.sqrt (-s))⁻¹) ^ 2)⁻¹ = s := by
-      rw [inv_pow, inv_inv, Real.sq_sqrt (neg_nonneg.mpr hsneg.le), neg_neg]
-    have hroot : (signedParityLift N p).IsRoot (Real.sqrt (-s))⁻¹ := by
-      rw [IsRoot, eval_signedParityLift hp hr.ne', hrs, hs.eq_zero, mul_zero]
+    obtain ⟨r, hr, hrs⟩ : ∃ r : ℝ, r ≠ 0 ∧ -(r ^ 2)⁻¹ = s :=
+      ⟨(Real.sqrt (-s))⁻¹, inv_ne_zero (Real.sqrt_pos.2 (neg_pos.2 (hneg s hs))).ne',
+        by rw [inv_pow, inv_inv, Real.sq_sqrt (neg_nonneg.2 (hneg s hs).le), neg_neg]⟩
+    have hroot : (signedParityLift N p).IsRoot r := by
+      rw [IsRoot, eval_signedParityLift hp hr, hrs, hs.eq_zero, mul_zero]
     have hXp : (X * p.derivative).natDegree ≤ N / 2 := by
       by_cases hd0 : p.natDegree = 0
       · simp [derivative_of_natDegree_zero hd0]
-      · have := natDegree_mul_le (p := (X : ℝ[X])) (q := p.derivative)
-        have := natDegree_derivative_le p
-        have : (X : ℝ[X]).natDegree ≤ 1 := natDegree_X_le
-        lia
-    have hxd := congrArg (eval (Real.sqrt (-s))⁻¹) (X_mul_derivative_signedParityLift N p)
+      · exact (natDegree_mul_le_of_le natDegree_X_le (natDegree_derivative_le p)).trans (by lia)
+    have hxd := congrArg (eval r) (X_mul_derivative_signedParityLift N p)
     rw [eval_mul, eval_sub, eval_mul, eval_mul, eval_C, eval_C, eval_X, hroot.eq_zero,
-      eval_signedParityLift hXp hr.ne', hrs, eval_mul, eval_X, hd.eq_zero] at hxd
-    have hzero : (signedParityLift N p).derivative.eval (Real.sqrt (-s))⁻¹ = 0 := by
-      simpa [hr.ne'] using hxd
-    exact h.eval_derivative_ne_zero hroot hzero
-  have hpos : 0 < p.rootMultiplicity s := (rootMultiplicity_pos hp0).2 hs
+      eval_signedParityLift hXp hr, hrs, eval_mul, eval_X, hd.eq_zero] at hxd
+    exact h.eval_derivative_ne_zero hroot (by simpa [hr] using hxd)
   by_contra hne
+  have := (rootMultiplicity_pos hp0).2 hs
   exact hder ((one_lt_rootMultiplicity_iff_isRoot hp0).1 (by lia)).2
 
 /-- Every `Lₙ` splits over `ℝ`, for `u, v > 0`.  It is the descent of the real-rooted lift `Aₙ`. -/

@@ -339,62 +339,43 @@ private theorem Delta_taylor_eval_alg {z c1 c2 c3 Z s x : ℂ}
   set D1 : ℂ := 4 * (s ^ 2 - 3 * s ^ 2 * Z + 3 * s * Z ^ 2 - Z ^ 3)
   set D2 : ℂ := 6 * s * (s - 2 * s * Z + Z ^ 2)
   set D3 : ℂ := 4 * s ^ 2 * (1 - Z)
-  set D4 : ℂ := s ^ 2
   set l0 : ℂ := -z / (c1 - z)
   set l1 : ℂ := -z / (c2 - z)
   set l2 : ℂ := -z / (c3 - z)
-  have hfac_ne : ∀ a : ℂ, a ≠ 0 → a ≠ z → 1 - z / a ≠ 0 := by
-    intro a ha haz h0; apply haz
-    have h1' : 1 = z / a := sub_eq_zero.mp h0
-    rw [eq_div_iff ha, one_mul] at h1'; exact h1'
-  have hlin : ∀ (a : ℂ) (ha : a ≠ 0) (haz : a ≠ z) (t : ℂ),
+  have hfac : ∀ a : ℂ, a ≠ 0 → a ≠ z → 1 - z / a ≠ 0 := fun a ha haz => by
+    rw [one_sub_div ha]
+    exact div_ne_zero (sub_ne_zero.2 haz) ha
+  have hlin : ∀ (a : ℂ), a ≠ 0 → a ≠ z → ∀ t : ℂ,
       1 - z * (1 + t) / a = (1 - z / a) * (1 + (-z / (a - z)) * t) := by
     intro a ha haz t
-    have hsub : a - z ≠ 0 := sub_ne_zero.mpr haz
-    field_simp [ha, hsub]; ring
+    have := sub_ne_zero.2 haz
+    field_simp
+    ring
   set P0 : ℂ := (1 - z / c1) * (1 - z / c2) * (1 - z / c3)
-  have hP0_ne : P0 ≠ 0 := mul_ne_zero (mul_ne_zero (hfac_ne c1 hc1 h1) (hfac_ne c2 hc2 h2)) (hfac_ne
-    c3 hc3 h3)
-  have hDz0 : delta z s = 0 := by rw [hprod z, div_self hz, sub_self, zero_mul, zero_mul, zero_mul]
-  have hD_fact : ∀ t : ℂ, delta (z * (1 + t)) s = -t * P0 * ((1 + l0 * t) * (1 + l1 * t) * (1 + l2 *
-    t)) := by
-    intro t; rw [hprod (z * (1 + t))]
-    have h0 : 1 - z * (1 + t) / z = -t := by field_simp [hz]; ring
-    rw [h0, hlin c1 hc1 h1 t, hlin c2 hc2 h2 t, hlin c3 hc3 h3 t]
-    dsimp only [P0, l0, l1, l2]; ring
-  have hD_poly : ∀ t : ℂ, delta (z * (1 + t)) s = t * z ^ 4 * (D1 + D2 * t + D3 * t ^ 2 + D4 * t ^
-    3) := by
-    intro t
-    have hdiff : delta (z * (1 + t)) s - delta z s = t * z ^ 4 * (D1 + D2 * t + D3 * t ^ 2 + D4 * t
-      ^ 3) := by
-      unfold delta; dsimp only [D1, D2, D3, D4]
-      have hZ2 : z ^ 2 * Z ^ 2 = 1 := by linear_combination (z * Z + 1) * hzZ
-      have hZ3 : z ^ 3 * Z ^ 3 = 1 := by linear_combination (z ^ 2 * Z ^ 2 + z * Z + 1) * hzZ
-      linear_combination
-        4 * t * z * hZ3 - 12 * s * t * z ^ 2 * hZ2 + 12 * s ^ 2 * t * z ^ 3 * hzZ -
-        6 * s * t ^ 2 * z ^ 2 * hZ2 + 12 * s ^ 2 * t ^ 2 * z ^ 3 * hzZ +
-        4 * s ^ 2 * t ^ 3 * z ^ 3 * hzZ
-    rw [hDz0, sub_zero] at hdiff; exact hdiff
-  have hP0_eq : -P0 = z ^ 4 * D1 := by
-    refine poly3_const_eq
-      (a1 := l0 + l1 + l2) (a2 := l0 * l1 + l0 * l2 + l1 * l2) (a3 := l0 * l1 * l2)
-      (b1 := z ^ 4 * D2) (b2 := z ^ 4 * D3) (b3 := z ^ 4 * D4) fun t ht => ?_
-    have hdiv : -P0 * ((1 + l0 * t) * (1 + l1 * t) * (1 + l2 * t)) =
-        z ^ 4 * (D1 + D2 * t + D3 * t ^ 2 + D4 * t ^ 3) := by
-      apply mul_left_cancel₀ ht; linear_combination (hD_fact t).symm.trans (hD_poly t)
-    linear_combination hdiv
-  have hD1_ne : D1 ≠ 0 := by
-    intro h; rw [h, mul_zero] at hP0_eq; exact hP0_ne (neg_eq_zero.mp hP0_eq)
+  have hkey : ∀ t : ℂ, t ≠ 0 → -P0 * (1 + (l0 + l1 + l2) * t +
+      (l0 * l1 + l0 * l2 + l1 * l2) * t ^ 2 + l0 * l1 * l2 * t ^ 3) =
+      z ^ 4 * D1 + z ^ 4 * D2 * t + z ^ 4 * D3 * t ^ 2 + z ^ 4 * s ^ 2 * t ^ 3 := by
+    intro t ht
+    have hD := hprod (z * (1 + t))
+    have hDz : delta z s = 0 := (hprod z).trans (by simp [hz])
+    rw [mul_div_cancel_left₀ _ hz, hlin c1 hc1 h1 t, hlin c2 hc2 h2 t, hlin c3 hc3 h3 t] at hD
+    unfold delta at hD hDz
+    apply mul_left_cancel₀ ht
+    dsimp only [D1, D2, D3, P0, l0, l1, l2]
+    linear_combination -hD + hDz + (4 * t * z * (z ^ 2 * Z ^ 2 + z * Z + 1) -
+      12 * s * t * z ^ 2 * (z * Z + 1) + 12 * s ^ 2 * t * z ^ 3 -
+      6 * s * t ^ 2 * z ^ 2 * (z * Z + 1) + 12 * s ^ 2 * t ^ 2 * z ^ 3 +
+      4 * s ^ 2 * t ^ 3 * z ^ 3) * hzZ
+  have hP0_eq := poly3_const_eq hkey
+  have hP0_ne : P0 ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (hfac c1 hc1 h1) (hfac c2 hc2 h2)) (hfac c3 hc3 h3)
+  have hD1_ne : D1 ≠ 0 := fun h => hP0_ne (by simpa [h] using hP0_eq)
   by_cases hx : x = 0
-  · subst hx; simp [div_self hD1_ne]
-  · have ht1 : -P0 * ((1 + l0 * x) * (1 + l1 * x) * (1 + l2 * x)) =
-        z ^ 4 * (D1 + D2 * x + D3 * x ^ 2 + D4 * x ^ 3) := by
-      apply mul_left_cancel₀ hx; linear_combination (hD_fact x).symm.trans (hD_poly x)
-    rw [hP0_eq] at ht1
-    have ht2 : D1 * ((1 + l0 * x) * (1 + l1 * x) * (1 + l2 * x)) =
-        D1 + D2 * x + D3 * x ^ 2 + D4 * x ^ 3 :=
-      mul_left_cancel₀ (pow_ne_zero 4 hz) (by linear_combination ht1)
-    rw [eq_div_iff hD1_ne]; linear_combination ht2
+  · subst hx
+    simp [div_self hD1_ne]
+  · rw [eq_div_iff hD1_ne]
+    exact mul_left_cancel₀ (pow_ne_zero 4 hz) (by
+      linear_combination hkey x hx - ((1 + l0 * x) * (1 + l1 * x) * (1 + l2 * x)) * hP0_eq)
 
 private theorem Delta_taylor_eval (σ : ℝ) (x : ℂ) :
     (1 + fl0 σ * x) * (1 + fl1 σ * x) * (1 + fl2 σ * x) =
@@ -404,33 +385,19 @@ private theorem Delta_taylor_eval (σ : ℝ) (x : ℂ) :
        4 * (fs σ : ℂ) ^ 2 * (1 - fzcInv σ) * x ^ 2 + (fs σ : ℂ) ^ 2 * x ^ 3) /
       (4 * ((fs σ : ℂ) ^ 2 - 3 * (fs σ : ℂ) ^ 2 * fzcInv σ + 3 * (fs σ : ℂ) * (fzcInv σ) ^ 2 -
         (fzcInv σ) ^ 3)) := by
-  have hc_ne : starRingEnd ℂ (fzc σ) ≠ fzc σ := by
-    intro h; have him := congrArg Complex.im h; rw [Complex.conj_im] at him; linarith [fzc_im_pos σ]
-  have hr1_ne : (fr1 σ : ℂ) ≠ fzc σ := by
-    intro h; have him := congrArg Complex.im h; rw [Complex.ofReal_im] at him; linarith [fzc_im_pos
-      σ]
-  have hr2_ne : (fr2 σ : ℂ) ≠ fzc σ := by
-    intro h; have him := congrArg Complex.im h; rw [Complex.ofReal_im] at him; linarith [fzc_im_pos
-      σ]
+  have hne : ∀ r : ℝ, (r : ℂ) ≠ fzc σ := fun r h =>
+    (fzc_im_pos σ).ne' (by simpa using congrArg Complex.im h.symm)
   have hprod : ∀ w : ℂ, delta w (fs σ) =
       (1 - w / fzc σ) * (1 - w / starRingEnd ℂ (fzc σ)) *
-      (1 - w / (fr1 σ : ℂ)) * (1 - w / (fr2 σ : ℂ)) := by
-    intro w
+      (1 - w / (fr1 σ : ℂ)) * (1 - w / (fr2 σ : ℂ)) := fun w => by
     unfold delta
     rw [Delta_eq_prod_inv σ w]
-    have h1 : w / fzc σ = w * fzcInv σ := by unfold fzc; rw [div_inv_eq_mul]
-    have h2 : w / starRingEnd ℂ (fzc σ) = w * starRingEnd ℂ (fzcInv σ) := by
-      unfold fzc; rw [map_inv₀, div_inv_eq_mul]
-    have h3 : w / (fr1 σ : ℂ) = w * ((1 + fsu σ * (σ + fdr σ) : ℝ) : ℂ) := by
-      unfold fr1; rw [Complex.ofReal_inv, div_inv_eq_mul]
-    have h4 : w / (fr2 σ : ℂ) = w * ((1 + fsu σ * (σ - fdr σ) : ℝ) : ℂ) := by
-      unfold fr2; rw [Complex.ofReal_inv, div_inv_eq_mul]
-    rw [h1, h2, h3, h4]
-  have hzZ : fzc σ * fzcInv σ = 1 := by unfold fzc; exact inv_mul_cancel₀ (fzcInv_ne_zero σ)
+    simp [fzc, fr1, fr2, div_inv_eq_mul]
   unfold fl0 fl1 fl2
-  exact Delta_taylor_eval_alg (fzc_ne_zero σ) hzZ
+  exact Delta_taylor_eval_alg (fzc_ne_zero σ) (inv_mul_cancel₀ (fzcInv_ne_zero σ))
     (by simp [fzc_ne_zero σ]) (Complex.ofReal_ne_zero.mpr (fr1_pos σ).ne')
-    (Complex.ofReal_ne_zero.mpr (fr2_pos σ).ne') hc_ne hr1_ne hr2_ne hprod
+    (Complex.ofReal_ne_zero.mpr (fr2_pos σ).ne')
+    (mt Complex.conj_eq_iff_im.1 (fzc_im_pos σ).ne') (hne _) (hne _) hprod
 
 private theorem D1_eq_Y_w (σ : ℝ) :
     let Z := fzcInv σ
@@ -440,49 +407,23 @@ private theorem D1_eq_Y_w (σ : ℝ) :
   intro Z s
   have hZ : Z = ((1 - fsu σ * σ : ℝ) : ℂ) - ((fsu σ * fdc σ : ℝ) : ℂ) * Complex.I := by
     apply Complex.ext <;> simp [Z, fzcInv]
-  have hs : s = 1 + (fsu σ : ℂ) ^ 2 := by dsimp only [s]; unfold fs fu; push_cast; rfl
-  have hsu2R := fsu_sq_sub_one σ
-  have hdc2R := fdc_sq σ
-  have hc2R := fc_sq σ
-  have htR : ftau σ = 1 + σ ^ 2 := rfl
-  have hre_eq : 4 * (fsu σ) ^ 2 * (fsu σ * ((σ + fsu σ) ^ 3 - 3 * (σ + fsu σ) * (fdc σ) ^ 2) -
-      (1 + (fsu σ) ^ 2) ^ 2) =
-      8 * (fsu σ) ^ 3 * fdc σ * (fsu σ * fdc σ * (σ ^ 2 - fc σ) - (1 - fsu σ * σ) * (σ * fdc σ)) :=
-        by
-    have hmul_dc : 8 * (fsu σ) ^ 3 * fdc σ * (fsu σ * fdc σ * (σ ^ 2 - fc σ) - (1 - fsu σ * σ) * (σ
-      * fdc σ)) =
-        8 * (fsu σ) ^ 3 * (fdc σ) ^ 2 * (fsu σ * (σ ^ 2 - fc σ) - (1 - fsu σ * σ) * σ) := by ring
-    rw [hmul_dc, hdc2R, htR]
-    have hc2' : (fc σ) ^ 2 = (1 + σ ^ 2) ^ 2 + (1 + σ ^ 2) + 1 := by rw [hc2R, htR]
-    linear_combination 16 * (fsu σ) ^ 4 * hc2' + 4 * (fsu σ) ^ 2 * (3 * σ * fsu σ + 1) * hsu2R
-  have him_eq : 4 * (fsu σ) ^ 2 * (fsu σ * (3 * (σ + fsu σ) ^ 2 * fdc σ - (fdc σ) ^ 3)) =
-      8 * (fsu σ) ^ 3 * fdc σ * ((1 - fsu σ * σ) * (σ ^ 2 - fc σ) + fsu σ * fdc σ * (σ * fdc σ)) :=
-        by
-    have h1 : 4 * (fsu σ) ^ 3 * (3 * (σ + fsu σ) ^ 2 - (fdc σ) ^ 2) =
-        8 * (fsu σ) ^ 3 * ((1 - fsu σ * σ) * (σ ^ 2 - fc σ) + fsu σ * σ * (fdc σ) ^ 2) := by
-      rw [hdc2R, htR]
-      linear_combination 12 * (fsu σ) ^ 3 * hsu2R
-    linear_combination fdc σ * h1
-  have hLHS : 4 * (s ^ 2 - 3 * s ^ 2 * Z + 3 * s * Z ^ 2 - Z ^ 3) =
-      (((4 * (fsu σ) ^ 2 * (fsu σ * ((σ + fsu σ) ^ 3 - 3 * (σ + fsu σ) * (fdc σ) ^ 2) -
-        (1 + (fsu σ) ^ 2) ^ 2) : ℝ) : ℂ)) +
-      (((4 * (fsu σ) ^ 2 * (fsu σ * (3 * (σ + fsu σ) ^ 2 * fdc σ - (fdc σ) ^ 3)) : ℝ) : ℂ)) *
-        Complex.I := by
-    rw [hZ, hs]; push_cast
-    linear_combination
-      (4 * (fsu σ : ℂ) ^ 3 * (3 * ((σ : ℂ) + (fsu σ : ℂ)) * (fdc σ : ℂ) ^ 2 +
-        (fdc σ : ℂ) ^ 3 * Complex.I)) * (Complex.I_sq)
-  have hRHS : 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * Z * fw σ =
-      (((8 * (fsu σ) ^ 3 * fdc σ * (fsu σ * fdc σ * (σ ^ 2 - fc σ) - (1 - fsu σ * σ) * (σ * fdc σ))
-        : ℝ) : ℂ)) +
-      (((8 * (fsu σ) ^ 3 * fdc σ * ((1 - fsu σ * σ) * (σ ^ 2 - fc σ) + fsu σ * fdc σ * (σ * fdc σ))
-        : ℝ) : ℂ)) * Complex.I := by
-    rw [hZ]; unfold fw; push_cast
-    linear_combination
-      8 * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * ((1 - (fsu σ : ℂ) * (σ : ℂ)) * ((σ : ℂ) * (fdc σ : ℂ)) -
-        (fsu σ : ℂ) * (fdc σ : ℂ) * ((σ : ℂ) ^ 2 - (fc σ : ℂ)) -
-        (fsu σ : ℂ) * (fdc σ : ℂ) * ((σ : ℂ) * (fdc σ : ℂ)) * Complex.I) * Complex.I_sq
-  rw [hLHS, hRHS, hre_eq, him_eq]
+  have hs : s = 1 + (fsu σ : ℂ) ^ 2 := by simp [s, fs, fu]
+  have h1 : (fsu σ : ℂ) ^ 2 - 1 = 2 * σ * fc σ * fsu σ := by exact_mod_cast fsu_sq_sub_one σ
+  have h2 : (fc σ : ℂ) ^ 2 = (1 + σ ^ 2) ^ 2 + (1 + σ ^ 2) + 1 := by exact_mod_cast fc_sq σ
+  have h4 : (fdc σ : ℂ) ^ 2 = 2 * fc σ + (1 + σ ^ 2) + 2 := by exact_mod_cast fdc_sq σ
+  rw [hZ, hs]
+  unfold fw
+  push_cast
+  set a : ℂ := (fsu σ : ℂ)
+  set c : ℂ := (fc σ : ℂ)
+  set d : ℂ := (fdc σ : ℂ)
+  set S : ℂ := (σ : ℂ)
+  linear_combination (8 * d ^ 3 * a ^ 4 * Complex.I * S +
+      4 * d ^ 3 * a ^ 3 * Complex.I - 8 * d ^ 2 * c * a ^ 4 +
+      16 * d ^ 2 * a ^ 4 * S ^ 2 + 12 * d ^ 2 * a ^ 4 + 4 * d ^ 2 * a ^ 3 * S) * Complex.I_sq +
+    (-8 * d * a ^ 4 * Complex.I * S - 4 * d * a ^ 3 * Complex.I + 8 * c * a ^ 4 -
+      16 * a ^ 4 * S ^ 2 - 12 * a ^ 4 - 4 * a ^ 3 * S) * h4 +
+    (16 * a ^ 4) * h2 + (12 * d * a ^ 3 * Complex.I + 12 * a ^ 3 * S + 4 * a ^ 2) * h1
 
 theorem elementary_sym_eq (σ : ℝ) :
     let D1 : ℂ := 8 * Complex.I * (fsu σ : ℂ) ^ 3 * (fdc σ : ℂ) * fzcInv σ * fw σ

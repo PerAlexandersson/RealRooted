@@ -107,33 +107,20 @@ lemma hasDerivAt_Fsum (N : ℕ) (s : ℝ) : HasDerivAt (Fsum N) (Wsum N s) s := 
   convert h using 1
 
 lemma Fsum_one_le (N : ℕ) : Fsum N 1 ≤ π / 2 := by
-  set G : ℝ → ℝ := fun t => Real.arcsin t - Fsum N t with hG
-  have hmono : MonotoneOn G (Set.Icc 0 1) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Icc 0 1)
-    · apply ContinuousOn.sub Real.continuous_arcsin.continuousOn
-      exact fun t _ => (hasDerivAt_Fsum N t).continuousAt.continuousWithinAt
-    · intro t ht
-      rw [interior_Icc] at ht
-      apply DifferentiableAt.differentiableWithinAt
-      apply DifferentiableAt.sub
-      · exact (Real.hasDerivAt_arcsin (by linarith [ht.1]) (by linarith [ht.2])).differentiableAt
-      · exact (hasDerivAt_Fsum N t).differentiableAt
-    · intro t ht
-      rw [interior_Icc] at ht
-      have hd : HasDerivAt G (1 / Real.sqrt (1 - t ^ 2) - Wsum N t) t :=
-        (Real.hasDerivAt_arcsin (by linarith [ht.1]) (by linarith [ht.2])).sub
-          (hasDerivAt_Fsum N t)
-      rw [hd.deriv]
-      have hpos : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-      have hsqrt : 0 < Real.sqrt (1 - t ^ 2) := Real.sqrt_pos.mpr hpos
+  have hmono : MonotoneOn (fun t => Real.arcsin t - Fsum N t) (Set.Icc 0 1) := by
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 1)
+      (f' := fun t => 1 / Real.sqrt (1 - t ^ 2) - Wsum N t)
+      (Real.continuous_arcsin.continuousOn.sub
+        fun t _ => (hasDerivAt_Fsum N t).continuousAt.continuousWithinAt)
+      (fun t ht => ?_) fun t ht => ?_ <;> rw [interior_Icc] at ht
+    · exact ((Real.hasDerivAt_arcsin (by linarith [ht.1]) (by linarith [ht.2])).sub
+        (hasDerivAt_Fsum N t)).hasDerivWithinAt
+    · have hsqrt : 0 < Real.sqrt (1 - t ^ 2) := Real.sqrt_pos.mpr (by nlinarith [ht.1, ht.2])
       have := Wsum_mul_sqrt_le N ht.1.le ht.2
       rw [sub_nonneg, le_div_iff₀ hsqrt]
       linarith
   have h := hmono ⟨le_refl 0, zero_le_one⟩ ⟨zero_le_one, le_refl 1⟩ zero_le_one
-  simp only [hG, Real.arcsin_zero, Real.arcsin_one] at h
-  have h0 : Fsum N 0 = 0 := by simp [Fsum]
-  rw [h0] at h
-  linarith
+  simpa [Fsum] using h
 
 /-- `∑_{n ≤ K} f_n ≤ π/2`. -/
 theorem sum_coeff_fS_le (K : ℕ) : ∑ n ∈ Finset.range K, coeff n fS ≤ π / 2 := by
