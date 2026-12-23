@@ -159,25 +159,15 @@ theorem weightedSum_ofFn_eq_zero_or_splits {n : ℕ} {r : Fin n → ℝ[X]} (w :
     weightedSum (List.ofFn fun h => (w h, r h)) = 0 ∨
       (weightedSum (List.ofFn fun h => (w h, r h)) ≠ 0 ∧
         (weightedSum (List.ofFn fun h => (w h, r h))).Splits) := by
-  have hmem : ∀ {p}, p ∈ List.ofFn r → ∃ h, r h = p := fun hp => List.mem_ofFn.mp hp
-  have hfamily : FamilyCompatible (List.ofFn r) := by
-    refine (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible
-      (fun p hp => ?_) (fun p hp => ?_)).1 (pairwiseCompatible_of_forall_mem fun p hp q hq => ?_)
-    · obtain ⟨h, rfl⟩ := hmem hp
-      exact hrr h
-    · obtain ⟨h, rfl⟩ := hmem hp
-      exact hpos h
-    · obtain ⟨h, rfl⟩ := hmem hp
-      obtain ⟨k, rfl⟩ := hmem hq
-      rcases lt_trichotomy h k with hhk | rfl | hkh
-      · exact hcomp hhk
-      · exact Compatible.self_of_splits (hrr h).2
-      · exact (hcomp hkh).comm
-  refine hfamily _ (fun ap hap => ?_) (fun ap hap => ?_)
-  · obtain ⟨h, rfl⟩ := List.mem_ofFn.mp hap
-    simp
-  · obtain ⟨h, rfl⟩ := List.mem_ofFn.mp hap
-    exact hw h
+  refine (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible
+    (List.forall_mem_ofFn_iff.2 hrr) (List.forall_mem_ofFn_iff.2 hpos)).1
+    (pairwiseCompatible_of_forall_mem ?_) _ (by simp) (by simp [hw])
+  simp only [List.forall_mem_ofFn_iff]
+  intro h k
+  rcases lt_trichotomy h k with hhk | rfl | hkh
+  · exact hcomp hhk
+  · exact Compatible.self_of_splits (hrr h).2
+  · exact (hcomp hkh).comm
 
 /-- Leander Theorem 2.3, condition (a'): ordered output coordinates of the
 diagonal-omitting transform are compatible. -/

@@ -368,23 +368,17 @@ theorem weightedSupportSimplicialXCompatible_of_smaller
       WeightedSupportSimplicialXCompatible G wt T) :
     WeightedSupportSimplicialXCompatible G wt S := by
   intro K hK
-  by_cases hempty : K = ∅
-  · subst K
-    simpa using compatible_weightedIndepPolyOn_X_mul_self_of_splits
-      G S wt (hSplit S Subset.rfl)
-  have hsmall : (S \ K).card < S.card :=
-    Finset.card_lt_card (Finset.sdiff_ssubset hK.1 (Finset.nonempty_iff_ne_empty.mpr hempty))
+  obtain rfl | hne := K.eq_empty_or_nonempty
+  · simpa using compatible_weightedIndepPolyOn_X_mul_self_of_splits G S wt (hSplit S Subset.rfl)
+  have hsmall : (S \ K).card < S.card := Finset.card_lt_card (Finset.sdiff_ssubset hK.1 hne)
   have hbase := hSplit (S \ K) sdiff_subset
-  have hsimp := fun v hv ↦ hG.simplicialClique_neighborOutside hK (k := v) hv
+  have hn := fun v hv ↦ hG.simplicialClique_neighborOutside hK (k := v) hv
   refine compatible_weightedIndepPolyOn_X_mul_sdiff_of_cliqueDeletion_pairwiseCompatible
-    G wt S K hK.2.1 hK.1 hwt hbase
-    (fun v _ ↦ hSplit _ (deleteClosedNeighborSupport_subset G S v)) ?_
-  apply weightedCliqueDeletionCompatibilityFamily_pairwiseCompatible_of_neighborOutside_compatible
-    G wt hK.2.1 hbase
-  · exact fun v hv ↦ hXSmall _ hsmall (hsimp v hv)
-  · intro v hv
-    simpa using hPairSmall _ hsmall (isSimplicialCliqueOn_empty G (S \ K)) (hsimp v hv)
-  · exact fun u hu v hv ↦ hPairSmall _ hsmall (hsimp u hu) (hsimp v hv)
+    G wt S K hK.2.1 hK.1 hwt hbase (fun v _ ↦ hSplit _ (deleteClosedNeighborSupport_subset G S v))
+    (weightedCliqueDeletionCompatibilityFamily_pairwiseCompatible_of_neighborOutside_compatible
+      G wt hK.2.1 hbase (fun v hv ↦ hXSmall _ hsmall (hn v hv))
+      (fun v hv ↦ by simpa using hPairSmall _ hsmall (isSimplicialCliqueOn_empty G _) (hn v hv))
+      fun u hu v hv ↦ hPairSmall _ hsmall (hn u hu) (hn v hv))
 
 /-- The simultaneous weighted Chudnovsky--Seymour induction, indexed by the
 cardinality of the finite support. -/

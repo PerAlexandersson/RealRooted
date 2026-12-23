@@ -99,30 +99,19 @@ theorem weightedThreeStateRow_add_three {a b c eta : ℝ} (hc : c ≠ 0) (n : �
   let B := b / c ^ 3
   let d := min A B
   let p := fun n => (weightedThreeState B (A - d) d (eta / c ^ 2) n).P
-  let k := C c
-  have h2 : k ^ 2 * C A = C a := by
-    rw [← C_pow, ← C_mul]
-    congr 1
-    dsimp [A]
-    field_simp [hc]
-  have h3 : k ^ 3 * C (B - A) = C (b - a * c) := by
-    rw [← C_pow, ← C_mul]
-    congr 1
-    dsimp [A, B]
-    field_simp [hc]
+  have h : c ^ 2 * A = a ∧ c ^ 3 * (B - A) = b - c * a := by
+    dsimp only [A, B]
+    constructor <;> field_simp
+  have h2 : C c ^ 2 * C A = C a := by rw [← C_pow, ← C_mul, h.1]
+  have h3 : C c ^ 3 * C (B - A) = C (b - a * c) := by rw [← C_pow, ← C_mul, h.2, mul_comm]
   have hp : p (n + 3) = 3 * p (n + 2) + (C A * X - 3) * p (n + 1) +
       (1 + C (B - A) * X) * p n := by
     simpa only [p, sub_add_cancel] using
       weightedThreeState_P_add_three B (A - d) d (eta / c ^ 2) n
-  change C (c ^ (n + 3)) * p (n + 3) =
-    C (3 * c) * (C (c ^ (n + 2)) * p (n + 2)) +
-      (C a * X - C (3 * c ^ 2)) * (C (c ^ (n + 1)) * p (n + 1)) +
-      (C (c ^ 3) + C (b - a * c) * X) * (C (c ^ n) * p n)
-  rw [hp]
+  have e (m : ℕ) : weightedThreeStateRow a b c eta m = C (c ^ m) * p m := rfl
+  rw [e, e, e, e, hp]
   simp only [C_pow, C_mul, map_ofNat, pow_add]
-  change k ^ n * k ^ 3 * (3 * p (n + 2) + (C A * X - 3) * p (n + 1) +
-    (1 + C (B - A) * X) * p n) = _
-  linear_combination k ^ n * k * X * p (n + 1) * h2 + k ^ n * X * p n * h3
+  linear_combination C c ^ n * C c * X * p (n + 1) * h2 + C c ^ n * X * p n * h3
 
 /-- The denominator-cleared rational-series identity for the physical weighted
 family of issues #2088 and #2089. -/

@@ -106,28 +106,13 @@ private theorem weightedIntegral_compensated_exp_nonpos {v : ℝ[X]} {r : ℝ}
     (hr : 0 ≤ r) (h0 : v.eval 0 = 0) (hv : v.eval r = 0) {h : ℝ} (hh : 0 < h) :
     weightedIntegral v h0 r
       (diagonalOperator (fun k => exp (-((k : ℝ) * h)) - 1 + (k : ℝ) * h) v) ≤ 0 := by
-  rw [diagonalOperator_compensated_exp, map_add, map_sub]
-  have heq : weightedIntegral v h0 r (C h * theta v) =
-      h * (∫ x in 0..r, v.eval x * (theta v).eval x / x) := by
-    change (∫ x in 0..r, v.eval x * (C h * theta v).eval x / x) = _
-    simp only [eval_mul, eval_C]
-    rw [← intervalIntegral.integral_const_mul]
-    congr 1
-    funext x
-    ring
-  rw [heq, integral_eval_mul_theta_div_eq_zero h0 hv, mul_zero, add_zero]
-  have hscale := integral_eval_dilate_sub_mul_div_nonpos h0 hr (exp_pos (-h))
-    (exp_le_one_iff.mpr (by linarith : -h ≤ 0))
-  have hsub := intervalIntegral.integral_sub
-    (intervalIntegrable_eval_mul_eval_div h0 (v.comp (C (exp (-h)) * X)) 0 r)
-    (intervalIntegrable_eval_mul_eval_div h0 v 0 r)
-  change (∫ x in 0..r, v.eval x * (v.comp (C (exp (-h)) * X)).eval x / x) -
-    (∫ x in 0..r, v.eval x * v.eval x / x) ≤ 0
-  rw [← hsub]
-  convert hscale using 1
-  congr 1
-  funext x
-  simp only [eval_comp, eval_mul, eval_C, eval_X]
+  rw [diagonalOperator_compensated_exp, map_add, map_sub, ← smul_eq_C_mul h, map_smul,
+    show weightedIntegral v h0 r (theta v) = 0 from integral_eval_mul_theta_div_eq_zero h0 hv,
+    smul_zero, add_zero, ← map_sub]
+  refine le_of_eq_of_le (intervalIntegral.integral_congr fun x _ ↦ ?_)
+    (integral_eval_dilate_sub_mul_div_nonpos h0 hr (exp_pos (-h))
+      (exp_le_one_iff.mpr (by linarith : -h ≤ 0)))
+  simp only [eval_sub, eval_comp, eval_mul, eval_C, eval_X]
   ring
 
 /-- The polynomial case of Kabluchko–Marynych (2026), arXiv:2611.40129,

@@ -30,32 +30,16 @@ namespace RealRooted
 /-- Each row coefficient is continuous in the normalized transition weight. -/
 theorem weightedStripRow_coeff_continuous (e : ℝ) (n k : ℕ) :
     Continuous (fun rho : ℝ => (weightedStripRow rho e n).coeff k) := by
+  have h0 (rho : ℝ) := weightedStripRow_initial rho e
   induction n using nat_threeStepInduction generalizing k with
-  | zero =>
-      have h (rho : ℝ) := (weightedStripRow_initial rho e).1
-      simpa only [h] using (continuous_const : Continuous (fun _ : ℝ => (1 : ℝ[X]).coeff k))
-  | one =>
-      have h (rho : ℝ) := (weightedStripRow_initial rho e).2.1
-      simpa only [h] using (continuous_const : Continuous (fun _ : ℝ => (1 : ℝ[X]).coeff k))
-  | two =>
-      have h (rho : ℝ) := (weightedStripRow_initial rho e).2.2
-      simpa only [h] using
-        (continuous_const : Continuous (fun _ : ℝ => (1 + C (1 - e) * X).coeff k))
+  | zero | one | two => simpa only [h0] using continuous_const
   | more n hn hn1 hn2 =>
-      have h (rho : ℝ) : weightedStripRow rho e (n + 3) =
-          C 3 * weightedStripRow rho e (n + 2) +
-            X * weightedStripRow rho e (n + 1) - C 3 * weightedStripRow rho e (n + 1) +
-            weightedStripRow rho e n + C (rho - 1) * (X * weightedStripRow rho e n) := by
-        rw [weightedStripRow_add_three]
-        norm_num only [C_ofNat]
-        ring
       cases k with
       | zero => simpa only [weightedStripRow_coeff_zero] using continuous_const
       | succ k =>
-          simp only [h, coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul]
-          exact ((((hn2 (k + 1)).const_mul 3).add (hn1 k)).sub
-            ((hn1 (k + 1)).const_mul 3)).add (hn (k + 1)) |>.add
-              ((continuous_id.sub continuous_const).mul (hn k))
+          simp only [weightedStripRow_add_three, sub_mul, add_mul, one_mul, mul_assoc,
+            coeff_add, coeff_sub, coeff_ofNat_mul, coeff_C_mul, coeff_X_mul]
+          fun_prop
 
 /-- On the zero-transition boundary, adjacent rows have no common real root.
 The two-root characteristic expansion proves this directly, including `e=1/2`. -/

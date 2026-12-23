@@ -159,27 +159,8 @@ theorem weightedWordPolynomial_succ {R : Type*} [CommSemiring R] {m : ℕ}
     (weight : Fin m → R) (n : ℕ) :
     weightedWordPolynomial weight (n + 1) =
       ∑ i : Fin m, weightedWordEnding weight n i := by
-  classical
-  unfold weightedWordPolynomial
-  rw [show (∑ word : Fin (n + 1) → Fin m,
-      C (wordWeight weight word) *
-        X ^ (List.ofFn word).descentCount) =
-      ∑ i : Fin m, ∑ word : Fin n → Fin m,
-        weightedWordEndingSummand weight word i by
-    symm
-    simpa only [Fintype.sum_prod_type,
-      weightedWordEndingSummand] using
-      Fintype.sum_equiv (Fin.snocEquiv fun _ => Fin m)
-        (fun pair : Fin m × (Fin n → Fin m) =>
-          C (wordWeight weight (Fin.snoc pair.2 pair.1)) *
-            X ^ (List.ofFn (Fin.snoc pair.2 pair.1)).descentCount)
-        (fun word : Fin (n + 1) → Fin m =>
-          C (wordWeight weight word) *
-            X ^ (List.ofFn word).descentCount)
-        (fun _ => rfl)]
-  apply Fintype.sum_congr
-  intro i
-  rw [weightedWordEnding]
+  rw [weightedWordPolynomial, ← (Fin.snocEquiv fun _ => Fin m).sum_comp, Fintype.sum_prod_type]
+  rfl
 
 /-- Formal length-generating series of the literal weighted ordinary-word
 polynomials. -/

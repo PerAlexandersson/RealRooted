@@ -199,23 +199,17 @@ theorem weightedThreeStateResidue_complexRoot {e r s v : ℝ}
         ((r ^ 2 + e * s) / (3 * r ^ 2 + s)) := by
   let lambda : ℂ := 1 + r / 2 + v * Complex.I
   let D : ℂ := 3 * (lambda - 1) ^ 2 + s
-  have hD : D ≠ 0 := by
-    intro h
-    have him := congrArg Complex.im h
-    dsimp [D, lambda] at him
-    norm_num [pow_succ] at him
+  have hnorm : Complex.normSq D ≠ 0 := fun h => by
+    have him := congrArg Complex.im (Complex.normSq_eq_zero.mp h)
+    norm_num [D, lambda, pow_succ] at him
     nlinarith [mul_pos hr hv]
-  have hnorm : Complex.normSq D ≠ 0 := by exact fun h => hD (Complex.normSq_eq_zero.mp h)
-  have hv0 : v ≠ 0 := hv.ne'
-  have hAden : 3 * r ^ 2 + s ≠ 0 := by positivity
   change weightedThreeStateResidue e s lambda = _
   apply Complex.ext <;>
     norm_num [weightedThreeStateResidue, weightedThreeStateAmplitudeB,
       Complex.div_re, Complex.div_im, Complex.normSq_apply, D, lambda, pow_succ] <;>
-    field_simp [hv0, hAden, hnorm] <;>
+    field_simp [hv.ne', hnorm] <;>
     ring_nf at hvsq ⊢ <;>
-    nlinarith [congrArg (fun x : ℝ ↦ r ^ 2 * x) hvsq,
-      congrArg (fun x : ℝ ↦ s * x) hvsq,
+    nlinarith [congrArg (fun x : ℝ ↦ r ^ 2 * x) hvsq, congrArg (fun x : ℝ ↦ s * x) hvsq,
       congrArg (fun x : ℝ ↦ e * s * x) hvsq]
 
 /-- The residue at the lower characteristic root is the conjugate amplitude. -/
@@ -302,27 +296,17 @@ theorem weightedThreeStateExpansion_add_three {rho e r s v : ℝ}
         (-s - 3) * weightedThreeStateExpansion e r s v (n + 1) +
         (1 - (rho - 1) * s) * weightedThreeStateExpansion e r s v n := by
   have hreal : weightedThreeStateCharacteristic rho s (1 - r) = 0 := by
-    apply Complex.ext
-    · norm_num [weightedThreeStateCharacteristic, pow_succ]
-      ring_nf at hcubic ⊢
-      nlinarith
-    · norm_num [weightedThreeStateCharacteristic, pow_succ]
-  have hplus :
-      weightedThreeStateCharacteristic rho s (1 + r / 2 + v * Complex.I) = 0 :=
-    weightedThreeStateCharacteristic_complexRoot hcubic hvsq
-  have hminus :
-      weightedThreeStateCharacteristic rho s (1 + r / 2 - v * Complex.I) = 0 := by
-    have h := weightedThreeStateCharacteristic_complexRoot hcubic
-      (v := -v) (by nlinarith [hvsq])
-    rw [show (1 + r / 2 - v * Complex.I : ℂ) =
-      1 + r / 2 + (-v) * Complex.I by ring]
-    push_cast at h
-    exact h
-  have hrealPow := weightedThreeStateCharacteristic_pow_add_three hreal n
-  have hplusPow := weightedThreeStateCharacteristic_pow_add_three hplus n
-  have hminusPow := weightedThreeStateCharacteristic_pow_add_three hminus n
+    apply Complex.ext <;> norm_num [weightedThreeStateCharacteristic, pow_succ]
+    ring_nf at hcubic ⊢
+    nlinarith
+  have hminus : weightedThreeStateCharacteristic rho s (1 + r / 2 - v * Complex.I) = 0 := by
+    simpa [← sub_eq_add_neg] using
+      weightedThreeStateCharacteristic_complexRoot hcubic (v := -v) (by nlinarith [hvsq])
   simp only [weightedThreeStateExpansion]
-  rw [hrealPow, hplusPow, hminusPow]
+  rw [weightedThreeStateCharacteristic_pow_add_three hreal n,
+    weightedThreeStateCharacteristic_pow_add_three
+      (weightedThreeStateCharacteristic_complexRoot hcubic hvsq) n,
+    weightedThreeStateCharacteristic_pow_add_three hminus n]
   ring
 
 /-- Three initial cases and a three-step recurrence prove a statement for all natural
@@ -356,24 +340,14 @@ theorem weightedStripRow_eval_eq_expansion {rho e r s v : ℝ}
   have hrows := weightedStripRow_initial rho e
   have hexp := weightedThreeStateExpansion_initial (e := e) hs hv hvsq
   induction n using nat_threeStepInduction with
-  | zero =>
-      rw [hrows.1]
-      norm_num
-      exact hexp.1.symm
-  | one =>
-      rw [hrows.2.1]
-      norm_num
-      exact hexp.2.1.symm
-  | two =>
-      rw [hrows.2.2]
-      norm_num [eval_add, eval_mul]
-      exact hexp.2.2.symm
+  | zero => simpa [hrows.1] using hexp.1.symm
+  | one => simpa [hrows.2.1] using hexp.2.1.symm
+  | two => simpa [hrows.2.2, ← sub_eq_add_neg] using hexp.2.2.symm
   | more n hn hn1 hn2 =>
       have heval := congrArg
         (fun p : ℝ[X] ↦ ((p.eval (-s : ℝ) : ℝ) : ℂ))
         (weightedStripRow_add_three rho e n)
-      norm_num [eval_add, eval_mul] at heval
-      rw [hn, hn1, hn2] at heval
+      norm_num [eval_add, eval_mul, hn, hn1, hn2] at heval
       exact heval.trans (weightedThreeStateExpansion_add_three hcubic hvsq n).symm
 
 /-- On the half-height strip, the real amplitude satisfies `0 < A < 1/2`. -/
