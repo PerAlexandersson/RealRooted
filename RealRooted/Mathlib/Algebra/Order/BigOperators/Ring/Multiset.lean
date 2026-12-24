@@ -33,24 +33,14 @@ theorem prod_sub_sign
   induction m using Multiset.induction with
   | empty => simp
   | cons a t ih =>
-      have hta : ∀ ξ ∈ t, ξ ≠ x := fun ξ hξ => h ξ (Multiset.mem_cons_of_mem hξ)
       have hane : a ≠ x := h a (Multiset.mem_cons_self a t)
-      have hIH := ih hta
+      have hIH := ih fun ξ hξ => h ξ (Multiset.mem_cons_of_mem hξ)
       rw [Multiset.map_cons, Multiset.prod_cons, Multiset.filter_cons]
       rcases lt_or_gt_of_ne hane with hlt | hgt
-      · have hnot : ¬ x < a := by linarith
-        rw [ite_eq_right hnot]
-        simp only [zero_add]
-        have hfac : (0 : K) < x - a := by linarith
-        nlinarith [hIH, hfac]
-      · rw [ite_eq_left hgt, Multiset.card_add, Multiset.card_singleton]
-        have hfac : x - a < 0 := by linarith
-        have hpow : (-1 : K) ^ (1 + (t.filter (fun ξ => x < ξ)).card) =
-            -((-1 : K) ^ (t.filter (fun ξ => x < ξ)).card) := by
-          rw [pow_add, pow_one]
-          ring
-        rw [hpow]
-        nlinarith [hIH, hfac]
+      · simp only [hlt.not_gt, ite_false, zero_add]
+        nlinarith [sub_pos.2 hlt]
+      · simp only [hgt, ite_true, Multiset.card_add, Multiset.card_singleton, pow_add, pow_one]
+        nlinarith [sub_neg.2 hgt]
 
 /-- For a multiset of values in `[0, 1]`, the product of their complements is
 at least one minus their sum. -/

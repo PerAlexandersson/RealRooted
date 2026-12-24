@@ -61,26 +61,11 @@ theorem quadratic_norm_bound {p q β₁ β₂ : R} {lam : ℝ} {S : ℕ → R}
   induction k with
   | zero => simp
   | succ k ih =>
-      have hstep := quadratic_norm_step_bound hS hsum hprod h1 h2 hlam k
-      have hmul := mul_le_mul_of_nonneg_left ih hlam
-      have hs := mul_le_mul_of_nonneg_left hstep hlam
-      have hmul' : lam * (lam * ‖S k‖)
-          ≤ lam ^ (k + 2) * ‖S 0‖ +
-            (k : ℝ) * lam ^ (k + 1) * (‖S 1‖ + lam * ‖S 0‖) := by
-        calc
-          lam * (lam * ‖S k‖)
-              ≤ lam * (lam ^ (k + 1) * ‖S 0‖ +
-                  (k : ℝ) * lam ^ k * (‖S 1‖ + lam * ‖S 0‖)) := hmul
-          _ = lam ^ (k + 2) * ‖S 0‖ +
-              (k : ℝ) * lam ^ (k + 1) * (‖S 1‖ + lam * ‖S 0‖) := by ring
-      have hs' : lam * ‖S (k + 1)‖
-          ≤ lam * (lam * ‖S k‖) + lam ^ (k + 1) * (‖S 1‖ + lam * ‖S 0‖) := by
-        calc
-          lam * ‖S (k + 1)‖
-              ≤ lam * (lam * ‖S k‖ + lam ^ k * (‖S 1‖ + lam * ‖S 0‖)) := hs
-          _ = lam * (lam * ‖S k‖) + lam ^ (k + 1) *
-              (‖S 1‖ + lam * ‖S 0‖) := by ring
-      norm_num
-      linarith [hmul', hs']
+      have hs := mul_le_mul_of_nonneg_left
+        (quadratic_norm_step_bound hS hsum hprod h1 h2 hlam k) hlam
+      have := mul_le_mul_of_nonneg_left ih hlam
+      push_cast
+      simp only [pow_succ] at *
+      nlinarith
 
 end LinearRecurrence

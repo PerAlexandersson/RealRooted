@@ -27,7 +27,7 @@ public section
 namespace RealRooted.Newton
 
 /-- Cross-product comparison when all terms are positive. -/
-private lemma ratio_chain_pos {M : ℕ → ℝ} {l k : ℕ} (hlk : l < k)
+private theorem ratio_chain_pos {M : ℕ → ℝ} {l k : ℕ} (hlk : l < k)
     (hpos : ∀ q, l - 1 ≤ q → q ≤ k → 0 < M q)
     (hlog : ∀ q, l ≤ q → q < k → M (q - 1) * M (q + 1) ≤ M q ^ 2) :
     M (l - 1) * M k ≤ M l * M (k - 1) := by
@@ -41,19 +41,11 @@ private lemma ratio_chain_pos {M : ℕ → ℝ} {l k : ℕ} (hlk : l < k)
     have hstep := hlog (l + 1 + d) (by lia) (by lia)
     rw [show l + 1 + d - 1 = l + d by lia, show l + 1 + d + 1 = l + 1 + (d + 1) by lia,
       sq] at hstep
-    have hpos_mid : 0 < M (l + 1 + d) := hpos (l + 1 + d) (by lia) (by lia)
-    have hpos_prev : 0 < M (l + d) := hpos (l + d) (by lia) (by lia)
-    have h1 : M (l - 1) * (M (l + d) * M (l + 1 + (d + 1))) ≤
-        M (l - 1) * (M (l + 1 + d) * M (l + 1 + d)) :=
-      mul_le_mul_of_nonneg_left hstep (hpos (l - 1) le_rfl (by lia)).le
-    have h2 : (M (l - 1) * M (l + 1 + d)) * M (l + 1 + d) ≤
-        (M l * M (l + d)) * M (l + 1 + d) :=
-      mul_le_mul_of_nonneg_right
-        (by simpa [show l + 1 + d - 1 = l + d by lia] using hprev) hpos_mid.le
-    have h3 : M (l + d) * (M (l - 1) * M (l + 1 + (d + 1))) ≤
-        M (l + d) * (M l * M (l + 1 + d)) := by linarith
-    simpa [show l + 1 + (d + 1) - 1 = l + 1 + d by lia] using
-      le_of_mul_le_mul_left h3 hpos_prev
+    rw [show l + 1 + d - 1 = l + d by lia] at hprev
+    rw [show l + 1 + (d + 1) - 1 = l + 1 + d by lia]
+    refine le_of_mul_le_mul_left ?_ (hpos (l + d) (by lia) (by lia))
+    nlinarith [mul_le_mul_of_nonneg_left hstep (hpos (l - 1) le_rfl (by lia)).le,
+      mul_le_mul_of_nonneg_right hprev (hpos (l + 1 + d) (by lia) (by lia)).le]
 
 /-- Hardy-Littlewood-Pólya cross-product comparison for any log-concave sequence `M : ℕ → ℝ`
 satisfying the impossible-gap condition and endpoint nonnegativity guard

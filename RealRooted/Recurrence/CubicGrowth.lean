@@ -66,26 +66,17 @@ theorem radius_pow_le_of_phase_le {θ b : ℝ} {n m : ℕ}
     (hm : (m : ℝ) * b ≤ (n : ℝ) * θ) :
     radius b ^ m ≤ radius θ ^ n := by
   have hbpos := hb.1
+  have hmem : b ∈ Icc 0 π := ⟨hb.1.le, hb.2.le⟩
   have hchord := log_radius_concaveOn.2
-    (show (0 : ℝ) ∈ Icc 0 π from ⟨le_rfl, pi_pos.le⟩)
-    ⟨hb.1.le, hb.2.le⟩ (by have := (div_le_one hbpos).mpr hθb; linarith :
-      0 ≤ 1 - θ / b) (div_nonneg hθ.1.le hbpos.le) (by ring : 1 - θ / b + θ / b = 1)
-  have heq : (1 - θ / b) • (0 : ℝ) + (θ / b) • b = θ := by
-    simp only [smul_eq_mul, mul_zero, zero_add, div_mul_cancel₀ _ (ne_of_gt hbpos)]
-  rw [heq] at hchord
-  dsimp only at hchord
-  rw [radius_zero, log_one] at hchord
-  simp only [smul_eq_mul, mul_zero, zero_add] at hchord
-  have hprod : θ * log (radius b) ≤ b * log (radius θ) := by
-    have := (div_le_iff₀ hbpos).mp (by
-      simpa only [div_mul_eq_mul_div] using hchord)
-    nlinarith [div_mul_cancel₀ θ (ne_of_gt hbpos)]
+    (show (0 : ℝ) ∈ Icc 0 π from ⟨le_rfl, pi_pos.le⟩) hmem
+    (sub_nonneg.2 ((div_le_one hbpos).2 hθb)) (div_nonneg hθ.1.le hbpos.le) (by ring)
+  simp only [smul_eq_mul, mul_zero, zero_add, radius_zero, log_one,
+    div_mul_cancel₀ _ hbpos.ne', div_mul_eq_mul_div, div_le_iff₀ hbpos] at hchord
   have hlog : (m : ℝ) * log (radius b) ≤ (n : ℝ) * log (radius θ) := by
-    have h₁ := mul_le_mul_of_nonneg_right hm
-      (log_radius_nonneg ⟨hb.1.le, hb.2.le⟩)
-    have h₂ := mul_le_mul_of_nonneg_left hprod (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
-    nlinarith
-  exact (log_le_log_iff (pow_pos (radius_pos ⟨hb.1.le, hb.2.le⟩) m)
+    refine le_of_mul_le_mul_right ?_ hbpos
+    nlinarith [mul_le_mul_of_nonneg_right hm (log_radius_nonneg hmem),
+      mul_le_mul_of_nonneg_left hchord (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  exact (log_le_log_iff (pow_pos (radius_pos hmem) m)
     (pow_pos (radius_pos ⟨hθ.1.le, hθ.2.le⟩) n)).mp (by
       simpa only [log_pow] using hlog)
 

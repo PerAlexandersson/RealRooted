@@ -41,25 +41,19 @@ private theorem ratio_coefficients_nonneg
       C (a n) * P (n + 1) + (C (d n) * X - C (b n)) * P n) :
     ∀ n, HasNonnegCoeffs (P n) ∧
       HasNonnegCoeffs (P (n + 1) - C rho * P n) := by
-  have hA (n : ℕ) : HasNonnegCoeffs (C (a n) - C rho) := by
-    rw [← map_sub]
-    apply hasNonnegCoeffs_C
-    have := div_nonneg (hb n) hrho.le
-    linarith [ha n]
   have hB (n : ℕ) : HasNonnegCoeffs
       (C rho * (C (a n) - C rho) + (C (d n) * X - C (b n))) := by
-    have hratio : rho * (b n / rho) = b n := by field_simp [hrho.ne']
-    have hconst : 0 ≤ rho * (a n - rho) - b n := by
-      nlinarith [mul_nonneg hrho.le (show 0 ≤ a n - rho - b n / rho by linarith [ha n])]
-    convert (hasNonnegCoeffs_C hconst).add
+    convert (hasNonnegCoeffs_C (show 0 ≤ rho * (a n - rho) - b n by
+      nlinarith [(div_le_iff₀ hrho).1 (by linarith [ha n] : b n / rho ≤ a n - rho)])).add
       ((hasNonnegCoeffs_C (hd n).le).mul hasNonnegCoeffs_X) using 1
     simp only [map_sub, map_mul]
     ring
-  exact hasNonnegCoeffs_and_sub_mul_of_threeTerm hrec
-    (hasNonnegCoeffs_C hrho.le) hA hB
-    (by simpa [hP0] using hasNonnegCoeffs_C hp.le)
-    (by simpa [hP0, hP1, ← map_mul, ← map_sub] using
-      hasNonnegCoeffs_C (sub_nonneg.mpr hpq))
+  exact hasNonnegCoeffs_and_sub_mul_of_threeTerm hrec (hasNonnegCoeffs_C hrho.le)
+    (fun n ↦ by
+      simpa only [map_sub] using
+        hasNonnegCoeffs_C (show 0 ≤ a n - rho by linarith [ha n, div_nonneg (hb n) hrho.le]))
+    hB (by simpa [hP0] using hasNonnegCoeffs_C hp.le)
+    (by simpa [hP0, hP1, ← map_mul, ← map_sub] using hasNonnegCoeffs_C (sub_nonneg.2 hpq))
 
 /-- The ratio barrier makes every constant term positive. -/
 private theorem ratio_eval_zero_pos
@@ -94,23 +88,16 @@ private theorem ratio_natDegree_eq_half
     (hrec : ∀ n, P (n + 2) =
       C (a n) * P (n + 1) + (C (d n) * X - C (b n)) * P n) :
     ∀ n, (P n).natDegree = n / 2 := by
-  let A : ℕ → ℝ[X] := fun n ↦ C (a n)
-  let B : ℕ → ℝ[X] := fun n ↦ C (d n) * X - C (b n)
-  have hq : 0 < q := lt_of_lt_of_le (mul_pos hrho hp) hpq
   intro n
-  simpa [A, B] using threeTermHalf_natDegree (P := P) (a := A) (b := B)
-    (d := 1) (D₀ := 0) (e := 0) hrec
-    (fun n ↦ by simp [A]) (fun n ↦ by
-      refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
-      · rw [natDegree_mul (C_ne_zero.mpr (hd n).ne') X_ne_zero]
-        simp
-      · simp) (by norm_num)
-    (by simp [hP0]) (by simp [hP1]) (by simpa [hP0] using hp)
-    (by simpa [hP1] using hq)
+  simpa using threeTermHalf_natDegree (P := P) (a := fun n ↦ C (a n))
+    (b := fun n ↦ C (d n) * X - C (b n)) (d := 1) (D₀ := 0) (e := 0) hrec
+    (fun n ↦ by simp)
     (fun n ↦ by
-      simpa [A] using (lt_of_lt_of_le hrho ((le_add_of_nonneg_right
-        (div_nonneg (hb n) hrho.le)).trans (ha n))).le)
-    (fun n ↦ by simp [B, hd n]) n
+      simpa only [sub_eq_add_neg, ← map_neg] using natDegree_linear_le (a := d n) (b := -b n))
+    (by norm_num) (by simp [hP0]) (by simp [hP1]) (by simpa [hP0] using hp)
+    (by simpa [hP1] using (mul_pos hrho hp).trans_le hpq)
+    (fun n ↦ by simpa using (show 0 ≤ a n by linarith [ha n, div_nonneg (hb n) hrho.le]))
+    (fun n ↦ by simp [hd n]) n
 
 /-- Coefficient positivity, ratio-difference positivity, positive constant term, exact
 degree, and positive leading coefficient under the scaling hypotheses. -/

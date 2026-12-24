@@ -35,25 +35,11 @@ theorem quadratic_root_norm_le_of_quartic_disk (k p : ℝ)
     (u : ℂ) (hu : u ^ 2 + (k : ℂ) * u + (p : ℂ) = 0) :
     ‖u‖ ≤ 13 / 3 := by
   obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq u (n := 2) (by norm_num)
-  have hroot :
-      ((X ^ 4 + C k * X ^ 2 + C p : ℝ[X]).map (algebraMap ℝ ℂ)).eval c = 0 := by
-    simp only [Polynomial.map_add, Polynomial.map_pow, map_X,
-      Polynomial.map_mul, map_C, eval_add, eval_pow, eval_X,
-      eval_mul, eval_C]
-    have hc4 : c ^ 4 = u ^ 2 := by
-      calc
-        c ^ 4 = (c ^ 2) ^ 2 := by ring
-        _ = u ^ 2 := by rw [hc]
-    calc
-      c ^ 4 + (k : ℂ) * c ^ 2 + (p : ℂ) =
-          u ^ 2 + (k : ℂ) * u + (p : ℂ) := by rw [hc4, hc]
-      _ = 0 := hu
   have hnorm : Complex.normSq c = ‖u‖ := by
-    calc
-      Complex.normSq c = ‖c‖ ^ 2 := Complex.normSq_eq_norm_sq c
-      _ = ‖c ^ 2‖ := by rw [norm_pow]
-      _ = ‖u‖ := by rw [hc]
-  simpa only [hnorm] using hroots c hroot
+    rw [Complex.normSq_eq_norm_sq, ← hc, norm_pow]
+  refine hnorm ▸ hroots c ?_
+  simp
+  linear_combination hu + (c ^ 2 + u + k) * hc
 
 /-- The product of the two quadratic roots bounds the constant coefficient. -/
 theorem quartic_constant_abs_le_of_disk (k p : ℝ)
@@ -63,25 +49,10 @@ theorem quartic_constant_abs_le_of_disk (k p : ℝ)
     |p| ≤ (13 / 3 : ℝ) ^ 2 := by
   obtain ⟨d, hd⟩ := IsAlgClosed.exists_pow_nat_eq
     ((k : ℂ) ^ 2 - 4 * (p : ℂ)) (n := 2) (by norm_num)
-  let u : ℂ := (-(k : ℂ) + d) / 2
-  let v : ℂ := (-(k : ℂ) - d) / 2
-  have hsum : u + v = -(k : ℂ) := by dsimp [u, v]; ring
-  have hprod : u * v = (p : ℂ) := by
-    dsimp [u, v]
-    calc
-      (-(k : ℂ) + d) / 2 * ((-(k : ℂ) - d) / 2) =
-          ((k : ℂ) ^ 2 - d ^ 2) / 4 := by ring
-      _ = (p : ℂ) := by rw [hd]; ring
-  have hu : u ^ 2 + (k : ℂ) * u + (p : ℂ) = 0 := by
-    calc
-      u ^ 2 + (k : ℂ) * u + (p : ℂ) =
-          u * (u + v + (k : ℂ)) + ((p : ℂ) - u * v) := by ring
-      _ = 0 := by rw [hsum, hprod]; ring
-  have hv : v ^ 2 + (k : ℂ) * v + (p : ℂ) = 0 := by
-    calc
-      v ^ 2 + (k : ℂ) * v + (p : ℂ) =
-          v * (u + v + (k : ℂ)) + ((p : ℂ) - u * v) := by ring
-      _ = 0 := by rw [hsum, hprod]; ring
+  obtain ⟨u, v, hu, hv, hprod⟩ : ∃ u v : ℂ, u ^ 2 + (k : ℂ) * u + (p : ℂ) = 0 ∧
+      v ^ 2 + (k : ℂ) * v + (p : ℂ) = 0 ∧ u * v = (p : ℂ) :=
+    ⟨(-(k : ℂ) + d) / 2, (-(k : ℂ) - d) / 2, by linear_combination (1 / 4) * hd,
+      by linear_combination (1 / 4) * hd, by linear_combination (-1 / 4) * hd⟩
   have hub := quadratic_root_norm_le_of_quartic_disk k p hroots u hu
   have hvb := quadratic_root_norm_le_of_quartic_disk k p hroots v hv
   have hpabs : |p| = ‖u‖ * ‖v‖ := by

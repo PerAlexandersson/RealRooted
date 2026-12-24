@@ -51,23 +51,17 @@ private theorem ratio_im_has_constant_sign
         (MvPolynomial.eval z (complexifyMv G))).im ↔
       0 < ((MvPolynomial.eval w (complexifyMv F)) /
         (MvPolynomial.eval w (complexifyMv G))).im := by
-  let domain : Set (σ → ℂ) := Set.univ.pi fun _ => {u : ℂ | 0 < u.im}
-  let ratioIm : (σ → ℂ) → ℝ := fun u =>
-    ((MvPolynomial.eval u (complexifyMv F)) /
-      (MvPolynomial.eval u (complexifyMv G))).im
-  have hconnected : IsPreconnected domain :=
-    isPreconnected_univ_pi fun _ => (convex_halfSpace_im_gt 0).isPreconnected
-  have hGstable : MvRealStable G := hall.right.resolve_left hGzero
-  have hcontinuous : ContinuousOn ratioIm domain :=
-    Complex.continuous_im.comp_continuousOn
+  have hsign := (isPreconnected_univ_pi fun _ : σ =>
+      (convex_halfSpace_im_gt (0 : ℝ)).isPreconnected).sign_eq_of_continuousOn
+    (Complex.continuous_im.comp_continuousOn
       ((MvPolynomial.continuous_eval _).continuousOn.div
         (MvPolynomial.continuous_eval _).continuousOn
-        (fun u hu => hGstable u fun i => hu i (Set.mem_univ i)))
-  have hsign := hconnected.sign_eq_of_continuousOn hcontinuous
+        (fun u hu => hall.right.resolve_left hGzero u fun i => hu i (Set.mem_univ i))))
     (fun u hu => complexifyMv_eval_ratio_im_ne_zero hall hGzero hindep
       (fun i => hu i (Set.mem_univ i)))
     (fun i _ => hz i) (fun i _ => hw i)
-  rw [← sign_eq_one_iff, ← sign_eq_one_iff, hsign]
+  rw [← sign_eq_one_iff, ← sign_eq_one_iff]
+  exact iff_of_eq (congrArg (· = 1) hsign)
 
 /-- The converse orientation dichotomy in the multivariate
 Hermite--Kakeya--Obreschkoff theorem: a real stable two-dimensional span has

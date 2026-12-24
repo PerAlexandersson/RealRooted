@@ -1335,6 +1335,7 @@ private theorem ptTrigCheckZ_sound {S : ℕ} (hS : 0 < S) {isNeg : Bool} {a cLo 
   rcases hB with ⟨ma, _, _, msu, _, mdc⟩
   have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
   have _haR : 0 ≤ (a : ℝ) / (S : ℝ) := div_nonneg (by exact_mod_cast ha0) hSR.le
+  have h4 : (0 : ℤ) < 10000 := by norm_num
   unfold ptTrigCheckZ at hchk
   cases isNeg with
   | true =>
@@ -1343,77 +1344,56 @@ private theorem ptTrigCheckZ_sound {S : ℕ} (hS : 0 < S) {isNeg : Bool} {a cLo 
     set x : ℝ := (a : ℝ) / (S : ℝ)
     set σ : ℝ := -x
     have hV : fsu σ = (fsu x)⁻¹ := fsu_neg x
-    have hdc : fdc σ = fdc x := (fdc_neg σ).symm.trans (by simp [σ])
     have hV_pos : 0 < fsu x := fsu_pos x
     set w : ℂ := ((fsu x + x : ℝ) : ℂ) + (fdc x : ℂ) * Complex.I
-    have hw_re : w.re = fsu x + x := by
-      dsimp only [w]; simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.ofReal_im, Complex.I_im]; ring
-    have hw_im : w.im = fdc x := by
-      dsimp only [w]; simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.ofReal_re, Complex.I_im]; ring
+    have hw_re : w.re = fsu x + x := by simp [w]
+    have hw_im : w.im = fdc x := by simp [w]
     have hw_norm : ‖w‖ = Real.sqrt ((fsu x + x) ^ 2 + (fdc x) ^ 2) := by
-      have hsq : ‖w‖ ^ 2 = (Real.sqrt ((fsu x + x) ^ 2 + (fdc x) ^ 2)) ^ 2 := by
-        rw [Complex.sq_norm, Complex.normSq_apply, hw_re, hw_im, Real.sq_sqrt (by positivity)]; ring
-      nlinarith only [hsq, norm_nonneg w, Real.sqrt_nonneg ((fsu x + x) ^ 2 + (fdc x) ^ 2)]
-    have hRinv : (fR σ)⁻¹ = ‖w‖ / fsu x := by
-      rw [hw_norm, fR_inv_eq_sqrt_neg]
-      have hx_eq : -σ = x := by dsimp only [σ]; ring
-      rw [hx_eq]
+      rw [Complex.norm_def, Complex.normSq_apply, hw_re, hw_im]
+      congr 1
+      ring
+    have hσ : -σ = x := neg_neg x
+    have hR : fR σ = fsu x / ‖w‖ :=
+      inv_injective (by rw [hw_norm, fR_inv_eq_sqrt_neg, hσ, inv_div])
+    have hw0 : 0 < ‖w‖ := norm_pos_iff.2 fun h =>
+      (fdc_pos x).ne' (by simpa [h] using hw_im.symm)
     have hcos_eq : Real.cos (fth σ) = (fsu x + x) / ‖w‖ := by
-      rw [cos_fth, hV, show (fR σ) = fsu x / ‖w‖ by
-        have h1 := congrArg Inv.inv hRinv; rw [inv_inv, inv_div] at h1; exact h1]
-      have hw_ne : w ≠ 0 := by
-        intro h0
-        have hi := congrArg Complex.im h0
-        rw [hw_im, Complex.zero_im] at hi
-        exact (fdc_pos x).ne' hi
+      rw [cos_fth, hV, hR]
       dsimp only [σ]
-      field_simp [hV_pos.ne', (norm_pos_iff.mpr hw_ne).ne']
+      field_simp [hV_pos.ne', hw0.ne']
       ring
     have hsin_eq : Real.sin (fth σ) = fdc x / ‖w‖ := by
-      rw [sin_fth_eq_neg, show -σ = x by dsimp only [σ]; ring, ← hw_norm]
+      rw [sin_fth_eq_neg, hσ, ← hw_norm]
     have mnum := ZIv.mem_add msu ma
     have mden : (ZIv.cNorm S (B.suIv.add B.sigIv) B.dcIv).Mem S ‖w‖ :=
       ZIv.mem_cNorm hS (by rw [hw_re]; exact mnum) (by rw [hw_im]; exact mdc)
-    have mco := ZIv.mem_divPos hS hden_lo mnum mden
-    have msi := ZIv.mem_divPos hS hden_lo mdc mden
-    rw [← hcos_eq] at mco; rw [← hsin_eq] at msi
-    exact ⟨ZIv.ge_of_mul_le hS mco (by norm_num : (0 : ℤ) < 10000) hcLo,
-           ZIv.mem_le_of_mul_le hS mco (by norm_num : (0 : ℤ) < 10000) hcHi,
-           ZIv.ge_of_mul_le hS msi (by norm_num : (0 : ℤ) < 10000) hsLo,
-           ZIv.mem_le_of_mul_le hS msi (by norm_num : (0 : ℤ) < 10000) hsHi⟩
+    have mco := hcos_eq ▸ ZIv.mem_divPos hS hden_lo mnum mden
+    have msi := hsin_eq ▸ ZIv.mem_divPos hS hden_lo mdc mden
+    exact ⟨ZIv.ge_of_mul_le hS mco h4 hcLo, ZIv.mem_le_of_mul_le hS mco h4 hcHi,
+      ZIv.ge_of_mul_le hS msi h4 hsLo, ZIv.mem_le_of_mul_le hS msi h4 hsHi⟩
   | false =>
     simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hchk
     rcases hchk with ⟨⟨⟨⟨hden_lo, hcLo⟩, hcHi⟩, hsLo⟩, hsHi⟩
     set σ : ℝ := (a : ℝ) / (S : ℝ)
     set w : ℂ := ((1 - fsu σ * σ : ℝ) : ℂ) + ((fsu σ * fdc σ : ℝ) : ℂ) * Complex.I
-    have hw_re : w.re = 1 - fsu σ * σ := by
-      dsimp only [w]; simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.ofReal_im, Complex.I_im]; ring
-    have hw_im : w.im = fsu σ * fdc σ := by
-      dsimp only [w]; simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.ofReal_re, Complex.I_im]; ring
+    have hw_re : w.re = 1 - fsu σ * σ := by simp [w]
+    have hw_im : w.im = fsu σ * fdc σ := by simp [w]
     have hRinv : (fR σ)⁻¹ = ‖w‖ := by
-      have hsq : ((fR σ)⁻¹) ^ 2 = ‖w‖ ^ 2 := by
-        rw [fR_inv_sq, Complex.sq_norm, Complex.normSq_apply, hw_re, hw_im]; ring
-      nlinarith only [hsq, inv_pos.mpr (fR_pos σ), norm_nonneg w]
+      rw [← sq_eq_sq₀ (inv_pos.2 (fR_pos σ)).le (norm_nonneg w), fR_inv_sq, Complex.sq_norm,
+        Complex.normSq_apply, hw_re, hw_im]
+      ring
+    have mnum := ZIv.mem_sub (by simpa using ZIv.mem_const hS 1) (ZIv.mem_mul hS msu ma)
+    have msdc := ZIv.mem_mul hS msu mdc
+    have mden : (ZIv.cNorm S _ _).Mem S ‖w‖ :=
+      ZIv.mem_cNorm hS (by rw [hw_re]; exact mnum) (by rw [hw_im]; exact msdc)
     have hcos_eq : Real.cos (fth σ) = (1 - fsu σ * σ) / ‖w‖ := by
       rw [cos_fth, ← hRinv, div_inv_eq_mul]
     have hsin_eq : Real.sin (fth σ) = (fsu σ * fdc σ) / ‖w‖ := by
       rw [sin_fth, ← hRinv, div_inv_eq_mul]
-    have mone : (ZIv.const S 1).Mem S (1 : ℝ) := by simpa using ZIv.mem_const hS 1
-    have mnum := ZIv.mem_sub mone (ZIv.mem_mul hS msu ma)
-    have msdc := ZIv.mem_mul hS msu mdc
-    have mden : (ZIv.cNorm S _ _).Mem S ‖w‖ :=
-      ZIv.mem_cNorm hS (by rw [hw_re]; exact mnum) (by rw [hw_im]; exact msdc)
-    have mco := ZIv.mem_divPos hS hden_lo mnum mden
-    have msi := ZIv.mem_divPos hS hden_lo msdc mden
-    rw [← hcos_eq] at mco; rw [← hsin_eq] at msi
-    exact ⟨ZIv.ge_of_mul_le hS mco (by norm_num : (0 : ℤ) < 10000) hcLo,
-           ZIv.mem_le_of_mul_le hS mco (by norm_num : (0 : ℤ) < 10000) hcHi,
-           ZIv.ge_of_mul_le hS msi (by norm_num : (0 : ℤ) < 10000) hsLo,
-           ZIv.mem_le_of_mul_le hS msi (by norm_num : (0 : ℤ) < 10000) hsHi⟩
+    have mco := hcos_eq ▸ ZIv.mem_divPos hS hden_lo mnum mden
+    have msi := hsin_eq ▸ ZIv.mem_divPos hS hden_lo msdc mden
+    exact ⟨ZIv.ge_of_mul_le hS mco h4 hcLo, ZIv.mem_le_of_mul_le hS mco h4 hcHi,
+      ZIv.ge_of_mul_le hS msi h4 hsLo, ZIv.mem_le_of_mul_le hS msi h4 hsHi⟩
 
 private theorem pt_neg3_trig :
     (865 / 10000 : ℝ) ≤ Real.sin (fth (-3)) := by

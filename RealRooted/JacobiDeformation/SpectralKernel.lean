@@ -316,19 +316,9 @@ theorem quasiJacobiCollocationMatrix_charpoly
     quasiJacobiEigenvectorMatrixInv_mul hq hα hβ x hx hroot
   have hAQ : A * Q = Q * Λ :=
     quasiJacobiCollocationMatrix_mul_eigenvectorMatrix hq hα hβ x hx hroot
-  have hA : A = (Q * Λ) * R := by
-    calc
-      A = A * 1 := by rw [mul_one]
-      _ = A * (Q * R) := by rw [hQR]
-      _ = (A * Q) * R := by rw [mul_assoc]
-      _ = (Q * Λ) * R := by rw [hAQ]
-  calc
-    A.charpoly = ((Q * Λ) * R).charpoly := congrArg Matrix.charpoly hA
-    _ = (R * (Q * Λ)).charpoly := Matrix.charpoly_mul_comm (Q * Λ) R
-    _ = ((R * Q) * Λ).charpoly := by rw [mul_assoc]
-    _ = Λ.charpoly := by rw [hRQ, one_mul]
-    _ = ∏ n : Fin q, (X - C (eigenvalue (α + β + 2) n)) :=
-      Matrix.charpoly_diagonal _
+  have hA : A = Q * Λ * R := by rw [← hAQ, mul_assoc, hQR, mul_one]
+  change A.charpoly = _
+  rw [hA, Matrix.charpoly_mul_comm, ← mul_assoc, hRQ, one_mul, Matrix.charpoly_diagonal]
 
 /-- Real symmetry supplies the Hermitian structure used by the ordered
 spectrum API. -/

@@ -97,27 +97,12 @@ theorem quadratureWeight_mul_eval {q : ℕ} (hq : 2 ≤ q)
     (p : ℝ[X]) (hp : p.natDegree < q) (i : Fin q) :
     quadratureWeight L x i * p.eval (x i) =
       L (Lagrange.basis Finset.univ x i * p) := by
-  let b := Lagrange.basis Finset.univ x i
-  have hbdeg : b.natDegree = q - 1 := by
-    simpa [b] using Lagrange.natDegree_basis hx.injOn (mem_univ i)
-  have hproddeg : (b * p).natDegree ≤ 2 * q - 2 := by
-    calc
-      (b * p).natDegree ≤ b.natDegree + p.natDegree := natDegree_mul_le
-      _ ≤ (q - 1) + (q - 1) := by rw [hbdeg]; lia
-      _ = 2 * q - 2 := by lia
-  rw [quadrature_exact hq L x hx horth hproddeg]
-  symm
-  calc
-    (∑ j : Fin q, quadratureWeight L x j * (b * p).eval (x j)) =
-        quadratureWeight L x i * (b * p).eval (x i) := by
-      apply Fintype.sum_eq_single i
-      intro j hji
-      rw [eval_mul, show b.eval (x j) = 0 by
-        exact Lagrange.eval_basis_of_ne hji.symm (mem_univ j), zero_mul, mul_zero]
-    _ = quadratureWeight L x i * p.eval (x i) := by
-      rw [eval_mul, show b.eval (x i) = 1 by
-        exact Lagrange.eval_basis_self hx.injOn (mem_univ i)]
-      ring
+  have hbdeg : (Lagrange.basis Finset.univ x i).natDegree = q - 1 := by
+    simpa using Lagrange.natDegree_basis hx.injOn (mem_univ i)
+  rw [quadrature_exact hq L x hx horth (natDegree_mul_le.trans (by lia)), Fintype.sum_eq_single i]
+  · simp [Lagrange.eval_basis_self hx.injOn (mem_univ i)]
+  · intro j hji
+    simp [Lagrange.eval_basis_of_ne hji.symm (mem_univ j)]
 
 /-- The leading coefficient of a Lagrange cardinal polynomial is the inverse
 derivative of the monic nodal polynomial at its node. -/
