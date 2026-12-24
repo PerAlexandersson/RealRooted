@@ -52,26 +52,20 @@ theorem rootDistance_betaProduct_mul_le_of_splits {β : ℝ} (hβ : 0 < β) {p f
         rootDistance (betaProduct β p f) (betaProduct β p h) ≤
       (β + f.natDegree - 1) * rootDistance f h := by
   by_cases hN : p.natDegree + f.natDegree = 0
-  · have hf0 : f.natDegree = 0 := by lia
-    have ho0 : (betaProduct β p f).natDegree = 0 := by
-      rw [natDegree_betaProduct hβ hp.ne_zero hf, hN]
-    have hfr : f.roots = 0 := by rw [eq_C_of_natDegree_eq_zero hf0, roots_C]
-    have hor : (betaProduct β p f).roots = 0 := by rw [eq_C_of_natDegree_eq_zero ho0, roots_C]
+  · have hfr : f.roots = 0 := by
+      rw [eq_C_of_natDegree_eq_zero (by lia : f.natDegree = 0), roots_C]
+    have hor : (betaProduct β p f).roots = 0 := by
+      rw [eq_C_of_natDegree_eq_zero ((natDegree_betaProduct hβ hp.ne_zero hf).trans hN), roots_C]
     simp only [rootDistance, hfr, hor, Multiset.sort_zero,
       List.zipWith_nil_left, List.sum_nil, mul_zero, le_refl]
-  · have hscale : 0 ≤ β + p.natDegree + f.natDegree - 1 := by
-      have hn : (1 : ℝ) ≤ p.natDegree + f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hN
-      linarith
-    apply rootDistance_map_mul_le (S := univ) (T := betaProduct β p)
+  · refine rootDistance_map_mul_le (S := univ) (T := betaProduct β p)
       (b := (β + p.natDegree - 1) * p.roots.sum - p.natDegree * f.natDegree)
-      hscale ?_ ?_ (IsRealRootedIn.univ_iff.mpr ⟨hf, hfs⟩)
-      (IsRealRootedIn.univ_iff.mpr ⟨hh, hhs⟩) rfl hd.symm
-    · intro u v hu hv _ _ huv
-      exact huv.betaProduct hβ hp hu.ne_zero hv.ne_zero hu.splits hv.splits
-    · intro u hu hud
-      have hs := roots_sum_betaProduct_of_splits hβ hp hu.ne_zero hu.splits
-      rw [hud] at hs
-      linarith
+      (by linarith [(by exact_mod_cast Nat.pos_of_ne_zero hN :
+        (1 : ℝ) ≤ p.natDegree + f.natDegree)])
+      (fun hu hv _ _ huv => huv.betaProduct hβ hp hu.ne_zero hv.ne_zero hu.splits hv.splits)
+      (fun hu hud => by
+        linarith [hud ▸ roots_sum_betaProduct_of_splits hβ hp hu.ne_zero hu.splits])
+      (IsRealRootedIn.univ_iff.mpr ⟨hf, hfs⟩) (IsRealRootedIn.univ_iff.mpr ⟨hh, hhs⟩) rfl hd.symm
 
 /-- The arbitrary-residual contraction with the exact ratio
 `(β + m - 1) / (β + N - 1)` when the output degree is positive. -/

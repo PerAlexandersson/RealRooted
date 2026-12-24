@@ -66,22 +66,15 @@ theorem roots_le_iff_eval_nonneg_of_interlaces (hinter : Interlaces f F)
     exact sub_nonneg.mpr (hFU t ht)
   · intro hFU
     rcases eq_or_lt_of_le hFU with hzero | hFU
-    · have hinter' := interlaces_comp_X_add_C hinter U
-      have hfneg' : ∀ r, (f.comp (X + C U)).IsRoot r → r < 0 := by
-        intro r hr
-        have hr' : f.IsRoot (r + U) := by
-          simpa [Polynomial.IsRoot.def, Polynomial.eval_comp, add_comm] using hr
-        have hrmem : r + U ∈ f.roots :=
-          (mem_roots hinter.2.1.1).mpr hr'
-        have := hfU (r + U) hrmem
+    · have hfneg' : ∀ r, (f.comp (X + C U)).IsRoot r → r < 0 := fun r hr => by
+        have := hfU (r + U) ((mem_roots hinter.2.1.1).mpr
+          (by simpa [Polynomial.IsRoot.def, Polynomial.eval_comp, add_comm] using hr))
         linarith
-      have hFnonpos' := roots_nonpos_of_interlaces_of_zero_root_of_roots_neg hinter'
-        (by simpa [Polynomial.IsRoot.def, Polynomial.eval_comp] using hzero.symm) hfneg'
       intro t ht
-      have htF : F.IsRoot t := (mem_roots hinter.1.1).mp ht
-      have ht' : (F.comp (X + C U)).IsRoot (t - U) := by
-        simpa [Polynomial.IsRoot.def, Polynomial.eval_comp] using htF
-      have := hFnonpos' (t - U) ht'
+      have := roots_nonpos_of_interlaces_of_zero_root_of_roots_neg
+        (interlaces_comp_X_add_C hinter U)
+        (by simpa [Polynomial.IsRoot.def, Polynomial.eval_comp] using hzero.symm) hfneg' (t - U)
+        (by simpa [Polynomial.IsRoot.def, Polynomial.eval_comp] using (mem_roots hinter.1.1).mp ht)
       linarith
     · exact fun t ht => ((roots_lt_iff_eval_pos_of_interlaces hinter hFpos hfU).mpr hFU) t ht |>.le
 

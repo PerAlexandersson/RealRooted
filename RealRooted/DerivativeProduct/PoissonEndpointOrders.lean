@@ -151,22 +151,14 @@ theorem rootMultiplicity_starCPowMap_eq_endpoint_order {κ : ℝ} (hκ : 0 < κ)
   by_cases hpa : p.eval (g.eval 0) = 0
   · rw [ite_eq_left hpa]
     have hb := character_level_not_mem_of_starC_self_tests hκ hg hm hz hmne ht
-    have hpb : p.eval (g.eval 0 + κ ^ (g - C (g.eval 0)).rootMultiplicity 0 *
-        ((derivative^[(g - C (g.eval 0)).rootMultiplicity 0]) g).eval 0) ≠ 0 :=
-      fun h ↦ hb (hp.mem_of_isRoot h)
-    obtain ⟨hbelow, htop⟩ :=
-      eval_iterate_derivative_starCPowMap_of_vanishing hκ hm hz hpa
+    obtain ⟨hbelow, htop⟩ := eval_iterate_derivative_starCPowMap_of_vanishing hκ hm hz hpa
     apply rootMultiplicity_eq_of_eval_iterate_derivative hbelow
     intro hzero
     rw [hzero, mul_zero] at htop
-    exact hpb htop.symm
+    exact hb (hp.mem_of_isRoot htop.symm)
   · rw [ite_eq_right hpa]
-    apply rootMultiplicity_eq_zero
-    change (starCPowMap κ g p).eval 0 ≠ 0
-    rw [starCPowMap, eval_derivProductPowMap_of_eval_eq_zero
-      (by simp : (fun k : ℕ ↦ κ ^ k / (k.factorial : ℝ)) 0 = 1)
-      (by simp : (X : ℝ[X]).eval 0 = 0)]
-    exact hpa
+    exact rootMultiplicity_eq_zero
+      (by simpa [starCPowMap, eval_derivProductPowMap_of_eval_eq_zero] using hpa)
 
 /-- The first nonzero derivative in the Poisson order theorem is `κ⁻ᵐ p(b)`. -/
 theorem eval_endpoint_order_starCPowMap {κ : ℝ} (hκ : 0 < κ)

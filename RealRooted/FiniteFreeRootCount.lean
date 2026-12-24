@@ -140,32 +140,21 @@ private theorem roots_sum_schurSzegoComp_scaled
     (hfs : f.Splits) (houts : (schurSzegoComp d f p).Splits) :
     (d : ℝ) * p.coeff d * (schurSzegoComp d f p).roots.sum =
       p.coeff (d - 1) * f.roots.sum := by
-  have hf_top : f.coeff d ≠ 0 := by
-    rw [← hfdeg, ← Polynomial.leadingCoeff]
-    exact Polynomial.leadingCoeff_ne_zero.mpr fun h ↦ hd (by simpa [h] using hfdeg.symm)
-  have hp_top : p.coeff d ≠ 0 := by
-    rw [← hpdeg, ← Polynomial.leadingCoeff]
-    exact Polynomial.leadingCoeff_ne_zero.mpr fun h ↦ hd (by simpa [h] using hpdeg.symm)
+  have htop {q : ℝ[X]} (hq : q.natDegree = d) : q.coeff d ≠ 0 := by
+    rw [← hq, ← Polynomial.leadingCoeff]
+    exact Polynomial.leadingCoeff_ne_zero.mpr fun h ↦ hd (by simpa [h] using hq.symm)
+  have hf_top := htop hfdeg
   have houtdeg : (schurSzegoComp d f p).natDegree = d :=
-    natDegree_schurSzegoComp_eq_of_coeff_top_ne hf_top hp_top
+    natDegree_schurSzegoComp_eq_of_coeff_top_ne hf_top (htop hpdeg)
   have hf_vieta := hfs.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
   have hout_vieta := houts.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
   rw [Polynomial.nextCoeff, hfdeg, Polynomial.leadingCoeff, hfdeg] at hf_vieta
   rw [Polynomial.nextCoeff, houtdeg, Polynomial.leadingCoeff, houtdeg,
     coeff_schurSzegoComp_pred hd, coeff_schurSzegoComp_top] at hout_vieta
   simp [hd] at hf_vieta hout_vieta
-  have hd_real : (d : ℝ) ≠ 0 := by exact_mod_cast hd
-  field_simp [hd_real] at hout_vieta
+  field_simp [(by exact_mod_cast hd : (d : ℝ) ≠ 0)] at hout_vieta
   apply mul_left_cancel₀ hf_top
-  calc
-    f.coeff d * ((d : ℝ) * p.coeff d * (schurSzegoComp d f p).roots.sum) =
-        -((d : ℝ) *
-          (-(schurSzegoComp d f p).roots.sum *
-            (f.coeff d * p.coeff d))) := by ring
-    _ = -(f.coeff (d - 1) * p.coeff (d - 1)) := by linarith [hout_vieta]
-    _ = f.coeff d * (p.coeff (d - 1) * f.roots.sum) := by
-      rw [hf_vieta]
-      ring
+  linear_combination hout_vieta - p.coeff (d - 1) * hf_vieta
 
 /-- A positive next-to-leading coefficient fixes the orientation left
 ambiguous by the generic operator theorem. -/

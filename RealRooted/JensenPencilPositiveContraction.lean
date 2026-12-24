@@ -86,29 +86,20 @@ private theorem roots_signedReciprocal_nonneg {d : ℕ} {F : ℝ[X]}
     (hF : IsPFPolynomial F) (hFdeg : F.natDegree ≤ d)
     (hF0 : F.coeff 0 ≠ 0) :
     ∀ r ∈ (signedReciprocal d F).roots, 0 ≤ r := by
-  have hFs : F.Splits := hF.splits
-  let q := F.comp (-X)
-  have hqdeg : q.natDegree ≤ d := by
-    dsimp [q]
-    rw [Polynomial.natDegree_comp]
-    simpa using hFdeg
-  have hq0 : q.coeff 0 ≠ 0 := by simpa [q, Polynomial.coeff_zero_eq_eval_zero] using hF0
-  have hqsplit : q.Splits := hFs.comp_neg_X
-  have hrev0 : q.reverse ≠ 0 :=
-    DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hq0
+  have hq0 : (F.comp (-X)).coeff 0 ≠ 0 := by
+    simpa [Polynomial.coeff_zero_eq_eval_zero] using hF0
+  have hqdeg : (F.comp (-X)).natDegree ≤ d := by
+    simpa [Polynomial.natDegree_comp] using hFdeg
   intro r hr
-  rw [signedReciprocal,
-    Polynomial.reflect_eq_X_pow_mul_reverse q hqdeg,
-    Polynomial.roots_mul
-      (mul_ne_zero (pow_ne_zero _ Polynomial.X_ne_zero) hrev0),
+  rw [signedReciprocal, Polynomial.reflect_eq_X_pow_mul_reverse _ hqdeg,
+    Polynomial.roots_mul (mul_ne_zero (pow_ne_zero _ Polynomial.X_ne_zero)
+      (DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hq0)),
     Polynomial.roots_pow, Polynomial.roots_X, Multiset.mem_add] at hr
   rcases hr with hr | hr
   · rw [Multiset.mem_nsmul, Multiset.mem_singleton] at hr
-    rcases hr with ⟨_, rfl⟩
-    exact le_rfl
+    exact hr.2.ge
   · obtain ⟨y, hy, rfl⟩ :=
-      (DegreeDropReversal.mem_roots_reverse_iff hqsplit hq0).mp hr
-    dsimp [q] at hy
+      (DegreeDropReversal.mem_roots_reverse_iff hF.splits.comp_neg_X hq0).mp hr
     rw [Polynomial.roots_comp_neg_X] at hy
     obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
     exact inv_nonneg.mpr (neg_nonneg.mpr (hF.roots_nonpos x hx))

@@ -136,32 +136,26 @@ theorem HasNonnegCoeffs.rootMultiplicity_betaProduct_zero {β : ℝ} (hβ : 0 < 
   rw [hsum, finsetSum_coeff]
   exact Finset.sum_eq_zero fun j _ => hlow j i hi
 
+/-- Normalizing a nonpositively rooted real-rooted polynomial gives nonnegative coefficients. -/
+private theorem hasNonnegCoeffs_C_inv_leadingCoeff_mul {f : ℝ[X]}
+    (hf : IsRealRootedIn (Iic 0) f) : HasNonnegCoeffs (C f.leadingCoeff⁻¹ * f) := by
+  have h0 := leadingCoeff_ne_zero.mpr hf.ne_zero
+  have hF := hf.C_mul (inv_ne_zero h0)
+  refine ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hF.splits).2
+    ⟨?_, fun r hr => hF.mem_of_mem_roots hr⟩).1
+  change 0 < (C f.leadingCoeff⁻¹ * f).leadingCoeff
+  rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀ h0]
+  exact one_pos
+
 /-- For nonzero split inputs with nonpositive roots, the diamond product has the maximum
 input multiplicity at zero. Leading signs are arbitrary. -/
 theorem rootMultiplicity_betaProduct_zero {β : ℝ} (hβ : 0 < β) {f g : ℝ[X]}
     (hf : IsRealRootedIn (Iic 0) f) (hg : IsRealRootedIn (Iic 0) g) :
     (betaProduct β f g).rootMultiplicity 0 = max (f.rootMultiplicity 0) (g.rootMultiplicity 0) := by
-  let a := f.leadingCoeff⁻¹
-  let b := g.leadingCoeff⁻¹
-  have ha : a ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hf.ne_zero)
-  have hb : b ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero)
-  have hF := hf.C_mul ha
-  have hG := hg.C_mul hb
-  have hFpos : HasPosLeadingCoeff (C a * f) := by
-    change 0 < (C a * f).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀
-      (leadingCoeff_ne_zero.mpr hf.ne_zero)]
-    exact one_pos
-  have hGpos : HasPosLeadingCoeff (C b * g) := by
-    change 0 < (C b * g).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀
-      (leadingCoeff_ne_zero.mpr hg.ne_zero)]
-    exact one_pos
-  have hFn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hF.splits).2
-    ⟨hFpos, fun r hr => hF.mem_of_mem_roots hr⟩).1
-  have hGn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hG.splits).2
-    ⟨hGpos, fun r hr => hG.mem_of_mem_roots hr⟩).1
-  have h := hFn.rootMultiplicity_betaProduct_zero hβ hGn hF.ne_zero hG.ne_zero
+  have ha := inv_ne_zero (leadingCoeff_ne_zero.mpr hf.ne_zero)
+  have hb := inv_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero)
+  have h := (hasNonnegCoeffs_C_inv_leadingCoeff_mul hf).rootMultiplicity_betaProduct_zero hβ
+    (hasNonnegCoeffs_C_inv_leadingCoeff_mul hg) (hf.C_mul ha).ne_zero (hg.C_mul hb).ne_zero
   rwa [betaProduct_C_mul_left, betaProduct_C_mul_right,
     rootMultiplicity_C_mul ha, rootMultiplicity_C_mul hb,
     rootMultiplicity_C_mul ha, rootMultiplicity_C_mul hb] at h
