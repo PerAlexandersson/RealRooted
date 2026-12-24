@@ -45,7 +45,7 @@ private lemma isRoot_of_countP_gt_eq_rest_add_two
       (by grind)
 
 /-- The first left root has at least the degree offset many right roots below it. -/
-private lemma offset_le_countP_le_of_first
+private theorem offset_le_countP_le_of_first
     {F : ℝ[X]} {rs ts : List ℝ} {off : ℕ}
     (hF_ne : F ≠ 0) (hts_eq : (↑ts : Multiset ℝ) = F.roots)
     (hoff_le : off ≤ 1) (hoff : ts.length = rs.length + off)
@@ -59,17 +59,11 @@ private lemma offset_le_countP_le_of_first
   intro r rest hEq
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hoff_le with rfl | rfl
   · simp
-  have hEq' : rs = ([] : List ℝ) ++ r :: rest := by simp_all
+  subst hEq
   by_contra hnot
-  have hcount_r : ts.countP (· ≤ r) = 0 := by lia
-  have hrs_len' : rs.length = rest.length + 1 := by simp_all
-  have hcount_gt : ts.countP (r < ·) = rest.length + 2 := by
-    have hsplit := countP_le_add_countP_gt_eq_length ts r
-    lia
-  have hr_Froot : F.IsRoot r := hroot_of_count_gt [] hEq' hcount_gt
-  have hr_mem : r ∈ ts := by
-    apply Multiset.mem_coe.mp
-    simp_all
+  have hsplit := countP_le_add_countP_gt_eq_length ts r
+  have hr_Froot := hroot_of_count_gt [] rfl (by simp at hoff; lia)
+  have hr_mem : r ∈ ts := Multiset.mem_coe.mp (hts_eq.symm ▸ (mem_roots hF_ne).mpr hr_Froot)
   grind
 
 /-- Consecutive left roots force the next strict lower bound on the right-root count. -/

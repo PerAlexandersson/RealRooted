@@ -56,26 +56,13 @@ lemma ode_unique (u v : ℝ⟦X⟧) (c : ℝ)
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-  rcases n with _ | _ | m
+  rcases n with _ | m
   · rw [coeff_zero_eq_constantCoeff_apply, hw, map_sub, h0, sub_self]
-  · have := congrArg (coeff 0) hwode
-    rw [coeff_one_sub_X_sq_mul, mul_assoc, coeff_C_mul, coeff_X_mul', coeff_derivative] at this
-    simpa using this
-  · have := congrArg (coeff (m + 1)) hwode
-    rw [coeff_one_sub_X_sq_mul, mul_assoc, coeff_C_mul, coeff_X_mul', coeff_derivative] at this
-    have hm := ih m (by lia)
-    rcases m with _ | m
-    · simp [hm] at this
-      have h2 : (1 : ℝ) + 1 ≠ 0 := by norm_num
-      simpa [h2] using this
-    · simp only [show 2 ≤ m + 1 + 1 by lia, ite_true, show 1 ≤ m + 1 + 1 by lia,
-        show m + 1 + 1 - 2 = m by lia, show m + 1 + 1 - 1 = m + 1 by lia,
-        coeff_derivative, hm] at this
-      have hne : ((m + 1 + 1 : ℕ) : ℝ) + 1 ≠ 0 := by positivity
-      simp only [zero_mul, sub_zero, mul_zero] at this
-      rcases mul_eq_zero.mp this with h | h
-      · exact h
-      · exact absurd h (by push_cast at hne ⊢; exact hne)
+  · have h := congrArg (coeff m) hwode
+    simp +contextual (disch := lia) only [coeff_one_sub_X_sq_mul, mul_assoc,
+      coeff_C_mul, coeff_X_mul', coeff_derivative, ih, zero_mul, mul_zero, ite_self,
+      sub_zero] at h
+    exact (mul_eq_zero.1 h).resolve_right (by positivity)
 
 /-! ### Formal derivatives of `sin` and `cos` -/
 

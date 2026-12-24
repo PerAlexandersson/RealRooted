@@ -73,29 +73,17 @@ theorem orderNumeratorStep_natDegree_strict
     {m D : ℕ} {p : ℝ[X]} (hm : 1 ≤ m) (hpdeg : p.natDegree = m)
     {c : ℝ} (hbound : (m : ℝ) < (D : ℝ) + 1 - c) :
     (orderNumeratorStep c D p).natDegree = m + 1 := by
+  have hz (j : ℕ) (hj : m < j) : p.coeff j = 0 := coeff_eq_zero_of_natDegree_lt (hpdeg ▸ hj)
   apply natDegree_eq_of_le_of_coeff_ne_zero
   · rw [natDegree_le_iff_coeff_eq_zero]
     intro k hk
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : k ≠ 0)
-    rw [orderNumeratorStep_coeff_succ]
-    have hj : m < j := by lia
-    have hj0 : p.coeff j = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by simpa [hpdeg] using hj)
-    have hj1 : p.coeff (j + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by simpa [hpdeg] using (show m < j + 1 by lia))
-    rw [hj0, hj1]
+    rw [orderNumeratorStep_coeff_succ, hz j (by lia), hz (j + 1) (by lia)]
     ring
-  · rw [orderNumeratorStep_coeff_succ]
-    have hnext : p.coeff (m + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by simp [hpdeg])
-    rw [hnext]
-    have htop : p.coeff m ≠ 0 := by
+  · have htop : p.coeff m ≠ 0 := by
       rw [← hpdeg, coeff_natDegree]
-      exact leadingCoeff_ne_zero.mpr (by
-        intro hzero
-        rw [hzero] at hpdeg
-        simp at hpdeg
-        lia)
+      exact leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hpdeg; lia)
+    rw [orderNumeratorStep_coeff_succ, hz (m + 1) m.lt_succ_self]
     simp only [mul_zero, zero_add]
     exact mul_ne_zero (by linarith) htop
 

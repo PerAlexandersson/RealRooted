@@ -89,32 +89,15 @@ private lemma apply_singleInput {m n : ℕ}
         · exact (M i q).map_zero
     _ = _ := by simp
 
-private lemma pairInput_isOrderedPF {n : ℕ} {j l : Fin n} (hjl : j < l)
+private theorem pairInput_isOrderedPF {n : ℕ} {j l : Fin n} (hjl : j < l)
     {f g : ℝ[X]} (hf : IsPFPolynomial f) (hg : IsPFPolynomial g) (hfg : Interl f g) :
     IsOrderedPF (pairInput j l f g) := by
-  constructor
-  · intro q
-    by_cases hqj : q = j
-    · simpa [pairInput, hqj] using hf
-    by_cases hql : q = l
-    · simpa [pairInput, hqj, hql, hjl.ne'] using hg
-    · simp [pairInput, hqj, hql, IsPFPolynomial.zero]
-  · intro q r hqr
-    have hqr_ne : q ≠ r := ne_of_lt hqr
-    by_cases hqj : q = j
-    · by_cases hrl : r = l
-      · simpa [pairInput, hqj, hrl, hjl.ne'] using hfg
-      · have hrj : r ≠ j := fun hrj => hqr_ne (hqj.trans hrj.symm)
-        simp [pairInput, hqj, hrl, hrj, interl_zero_right]
-    · by_cases hql : q = l
-      · have hrl : r ≠ l := fun hrl => hqr_ne (hql.trans hrl.symm)
-        have hrj : r ≠ j := by
-          intro hrj
-          subst q
-          subst r
-          exact (lt_asymm hjl hqr)
-        simp [pairInput, hql, hrl, hrj, hjl.ne', interl_zero_right]
-      · simp [pairInput, hqj, hql, interl_zero_left]
+  refine ⟨fun q => ?_, fun q r hqr => ?_⟩
+  · by_cases hqj : q = j <;> by_cases hql : q = l <;>
+      simp_all [pairInput, hjl.ne', IsPFPolynomial.zero]
+  · by_cases hqj : q = j <;> by_cases hql : q = l <;> by_cases hrj : r = j <;>
+      by_cases hrl : r = l <;>
+      simp_all [pairInput, hjl.ne', interl_zero_left, interl_zero_right, lt_asymm hjl]
 
 private lemma singleInput_isOrderedPF {n : ℕ} (j : Fin n) {f : ℝ[X]}
     (hf : IsPFPolynomial f) : IsOrderedPF (singleInput j f) := by

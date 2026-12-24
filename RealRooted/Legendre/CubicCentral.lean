@@ -46,30 +46,21 @@ theorem centralRatio_succ (h : ℕ) :
 /-- Squared central binomial ratios satisfy `4h bₕ² ≥ 1` for every `h > 0`. -/
 theorem one_le_four_mul_centralRatio_sq {h : ℕ} (hh : h ≠ 0) :
     1 ≤ 4 * (h : ℝ) * centralRatio h ^ 2 := by
-  induction h with
-  | zero => contradiction
-  | succ h ih =>
-    by_cases hz : h = 0
-    · subst h
-      norm_num [centralRatio, Nat.centralBinom]
-    · have hpos : (0 : ℝ) < h := by positivity
-      have hrec := centralRatio_succ h
-      have hbound := ih hz
-      have heq :
-          (2 * (h : ℝ) + 2) ^ 2 * centralRatio (h + 1) ^ 2 =
-            (2 * h + 1) ^ 2 * centralRatio h ^ 2 := by
-        linear_combination ((2 * (h : ℝ) + 2) * centralRatio (h + 1) +
+  replace hh := Nat.one_le_iff_ne_zero.mpr hh
+  induction h, hh using Nat.le_induction with
+  | base => norm_num [centralRatio, Nat.centralBinom]
+  | succ h hh ih =>
+    have hpos : (0 : ℝ) < h := Nat.cast_pos.mpr hh
+    have hrec := centralRatio_succ h
+    push_cast
+    apply (mul_le_mul_iff_right₀ (by positivity : 0 < 4 * (h : ℝ) * (h + 1))).mp
+    calc
+      4 * (h : ℝ) * (h + 1) * 1 ≤ (2 * h + 1) ^ 2 := by nlinarith
+      _ ≤ (2 * h + 1) ^ 2 * (4 * h * centralRatio h ^ 2) := by
+        nlinarith only [mul_le_mul_of_nonneg_left ih (sq_nonneg (2 * (h : ℝ) + 1))]
+      _ = _ := by
+        linear_combination -4 * (h : ℝ) * ((2 * (h : ℝ) + 2) * centralRatio (h + 1) +
           (2 * h + 1) * centralRatio h) * hrec
-      have hmul := mul_le_mul_of_nonneg_left hbound
-        (sq_nonneg (2 * (h : ℝ) + 1))
-      push_cast
-      apply (mul_le_mul_iff_right₀ (by positivity :
-        0 < 4 * (h : ℝ) * (h + 1))).mp
-      calc
-        4 * (h : ℝ) * (h + 1) * 1 ≤ (2 * h + 1) ^ 2 := by nlinarith
-        _ ≤ (2 * h + 1) ^ 2 * (4 * h * centralRatio h ^ 2) := by nlinarith only [hmul]
-        _ = 4 * h * (h + 1) * (4 * (h + 1) * centralRatio (h + 1) ^ 2) := by
-          linear_combination -4 * (h : ℝ) * heq
 
 /-- The classical Legendre three-term recurrence in the shifted normalization. -/
 theorem shiftedLegendreReal_recurrence (n : ℕ) :

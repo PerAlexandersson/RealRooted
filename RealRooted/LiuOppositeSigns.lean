@@ -143,24 +143,15 @@ theorem of_rootCountAbove_left_sub_right_bounds_of_nonRoot
           (g.roots.filter (x < ·)).card ≤ 2) :
     LeftRootCountBranch f g r s := by
   refine LeftRootCountBranch.of_rootCountAbove_delete_abs_sub_le_one_of_nonRoot
-    hf_ne hg_ne hr hs hlargest ?_
-  intro x hdeletex hgx
+    hf_ne hg_ne hr hs hlargest fun x hdeletex hgx => ?_
   by_cases hx : x < r
-  · have hfx : ¬ f.IsRoot x :=
-      not_isRoot_of_not_deleteRootFactor_isRoot_of_lt hr.isRoot hx hdeletex
-    have hwin := hbound x hfx hgx
-    have hcount :
-        ((f.roots.filter (x < ·)).card : ℤ) =
-          ((deleteRootFactor f r).roots.filter (x < ·)).card + 1 := by
-      exact_mod_cast hr.rootCountAbove_deleteRootFactor_add_one hf_ne hx
-    rw [hcount] at hwin
+  · have hwin := hbound x
+      (not_isRoot_of_not_deleteRootFactor_isRoot_of_lt hr.isRoot hx hdeletex) hgx
+    have hcount := hr.rootCountAbove_deleteRootFactor_add_one hf_ne hx
     rw [abs_le]
-    constructor <;> linarith
-  · have hx_ge : r ≤ x := le_of_not_gt hx
-    have hdelete_zero :=
-      hr.rootCountAbove_deleteRootFactor_eq_zero_of_le hf_ne hx_ge
-    have hg_zero := hs.rootCountAbove_eq_zero_of_le (hlargest.trans hx_ge)
-    rw [hdelete_zero, hg_zero]
+    lia
+  · rw [hr.rootCountAbove_deleteRootFactor_eq_zero_of_le hf_ne (not_lt.1 hx),
+      hs.rootCountAbove_eq_zero_of_le (hlargest.trans (not_lt.1 hx))]
     norm_num
 
 /-- A below-largest suffix-count criterion for the left branch.  It is enough

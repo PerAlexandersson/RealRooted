@@ -259,16 +259,13 @@ private theorem numeric_bound {A t R N : ℝ} (hA : 0 ≤ A) (ht : 1 ≤ t)
   have ht0 : 0 < t := by linarith
   have hy : 8 * R * (N + 1) ≤ 8 * (3 * A + 1) * t ^ 2 := by
     have h1 : N + 1 ≤ (3 * A + 1) * t := by nlinarith
-    calc 8 * R * (N + 1) ≤ 8 * t * ((3 * A + 1) * t) := by
-          apply mul_le_mul (by linarith) h1 (by linarith) (by positivity)
-      _ = 8 * (3 * A + 1) * t ^ 2 := by ring
+    nlinarith [mul_le_mul hRt h1 (by linarith) ht0.le]
   have hlog1 : Real.log (8 * R * (N + 1)) ≤ Real.log (8 * (3 * A + 1)) + 2 * Real.log t := by
     have := Real.log_le_log (by positivity) hy
     rwa [Real.log_mul (show (8 * (3 * A + 1) : ℝ) ≠ 0 by positivity)
       (show t ^ 2 ≠ 0 by positivity), Real.log_pow] at this
   have hlogt : Real.log t ≤ 2 * t ^ (1 / 2 : ℝ) := by
-    have := Real.log_le_rpow_div ht0.le (by norm_num : (0 : ℝ) < 1 / 2)
-    linarith [show t ^ (1 / 2 : ℝ) / (1 / 2) = 2 * t ^ (1 / 2 : ℝ) by ring]
+    linarith [Real.log_le_rpow_div ht0.le (by norm_num : (0 : ℝ) < 1 / 2)]
   have hc1 : 0 ≤ Real.log (8 * (3 * A + 1)) := Real.log_nonneg (by nlinarith)
   have hsq : 1 ≤ t ^ (1 / 2 : ℝ) := Real.one_le_rpow ht (by norm_num)
   have hlog2 : Real.log (8 * R * (N + 1)) ≤
@@ -277,12 +274,8 @@ private theorem numeric_bound {A t R N : ℝ} (hA : 0 ≤ A) (ht : 1 ≤ t)
   have hpos : 0 ≤ (Real.log (8 * (3 * A + 1)) + 4) * t ^ (1 / 2 : ℝ) := by positivity
   have e : t ^ (3 / 2 : ℝ) = t * t ^ (1 / 2 : ℝ) := by
     rw [← Real.rpow_one_add' ht0.le (by norm_num)]; norm_num
-  calc N * Real.log (8 * R * (N + 1))
-      ≤ N * ((Real.log (8 * (3 * A + 1)) + 4) * t ^ (1 / 2 : ℝ)) :=
-        mul_le_mul_of_nonneg_left hlog2 hN0
-    _ ≤ (3 * A * t) * ((Real.log (8 * (3 * A + 1)) + 4) * t ^ (1 / 2 : ℝ)) :=
-        mul_le_mul_of_nonneg_right hN hpos
-    _ = 3 * A * (Real.log (8 * (3 * A + 1)) + 4) * t ^ (3 / 2 : ℝ) := by rw [e]; ring
+  rw [e]
+  nlinarith [mul_le_mul_of_nonneg_left hlog2 hN0, mul_le_mul_of_nonneg_right hN hpos]
 
 private theorem lower_bound_prod {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 0) {A : ℝ}
     (hcount : ∀ s : Finset ℕ, ∀ r : ℝ, 1 ≤ r →

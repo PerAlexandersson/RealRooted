@@ -232,20 +232,11 @@ private theorem original_series {n : ℕ} (hn : 0 < n) (k : ℕ) :
   have hl : PowerSeries.map (Int.castRingHom ℝ)
       (Necklace.numerator n (descentPolynomial n k).coeff) =
         (realDescentPolynomial n k : PowerSeries ℝ) := by
-    ext r
-    rw [PowerSeries.coeff_map, Polynomial.coeff_coe, realDescentPolynomial, coeff_map]
-    by_cases hr : r < n
-    · rw [Necklace.coeff_numerator n r _ hr]
-    · have hz : (descentPolynomial n k).coeff r = 0 :=
-        coeff_eq_zero_of_natDegree_lt
-          ((natDegree_descentPolynomial_lt hn k).trans_le (by lia))
-      rw [hz]
-      have he : PowerSeries.coeff r (Necklace.numerator n (descentPolynomial n k).coeff) = 0 := by
-        simp only [Necklace.numerator, map_sum, PowerSeries.coeff_C_mul_X_pow]
-        apply sum_eq_zero
-        intro i hi
-        exact ite_eq_right (by have hin := mem_range.mp hi; lia)
-      rw [he]
+    conv_rhs => rw [realDescentPolynomial, (descentPolynomial n k).as_sum_range' n
+      (natDegree_descentPolynomial_lt hn k)]
+    simp only [Necklace.numerator, Polynomial.map_sum, map_sum]
+    rw [← Polynomial.coeToPowerSeries.ringHom_apply, map_sum]
+    simp [PowerSeries.monomial_eq_C_mul_X_pow]
   rw [hl] at hs
   have hr : PowerSeries.map (Int.castRingHom ℝ)
       (PowerSeries.mk fun r => letters n (r + 1) (descentPolynomial n k).coeff) =

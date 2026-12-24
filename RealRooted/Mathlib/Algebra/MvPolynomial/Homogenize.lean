@@ -279,30 +279,15 @@ theorem ordinaryHomogenization_eq_X_pow_mul
         ordinaryHomogenization p p.totalDegree := by
   classical
   rw [ordinaryHomogenization, ordinaryHomogenization, Finset.mul_sum]
-  calc
-    _ = ∑ k ∈ Finset.range (p.totalDegree + 1),
-        X none ^ (d - k) * rename some (homogeneousComponent k p) := by
-      symm
-      apply Finset.sum_subset
-        (Finset.range_mono (Nat.add_le_add_right hdeg 1))
-      intro k _ hk
-      rw [homogeneousComponent_eq_zero]
-      · simp
-      · simp only [Finset.mem_range, Nat.not_lt] at hk
-        exact lt_of_lt_of_le (Nat.lt_succ_self p.totalDegree) hk
-    _ = ∑ k ∈ Finset.range (p.totalDegree + 1),
-        X none ^ (d - p.totalDegree) *
-          (X none ^ (p.totalDegree - k) *
-            rename some (homogeneousComponent k p)) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hk' : k ≤ p.totalDegree :=
-        Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-      have hexp :
-          d - p.totalDegree + (p.totalDegree - k) = d - k := by
-        rw [← Nat.add_sub_assoc hk', Nat.sub_add_cancel hdeg]
-      rw [← mul_assoc, ← pow_add, hexp]
-    _ = _ := rfl
+  refine (Finset.sum_subset (Finset.range_mono (Nat.add_le_add_right hdeg 1))
+    fun k _ hk => ?_).symm.trans (Finset.sum_congr rfl fun k hk => ?_)
+  · rw [homogeneousComponent_eq_zero]
+    · simp
+    · simpa using hk
+  · have := Finset.mem_range.mp hk
+    rw [← mul_assoc, ← pow_add]
+    congr 2
+    lia
 
 /-- Dehomogenizing an ordinary homogenization whose requested degree is at
 least the total degree recovers the source polynomial. -/

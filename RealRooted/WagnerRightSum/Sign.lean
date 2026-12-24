@@ -311,23 +311,15 @@ lemma opposite_sign_at_interlacing_roots {f g : ℝ[X]}
     (hcount_eq : (g.roots.erase t).countP (b ≤ ·) = (f.roots.erase s).countP (b ≤ ·)) :
     g.eval s * f.eval t ≤ 0 := by
   rw [Polynomial.Splits.eval_eq_prod_roots hg_splits s,
-      Polynomial.Splits.eval_eq_prod_roots hf_splits t]
-  have hlcg := hg_pos; have hlcf := hf_pos
-  unfold HasPosLeadingCoeff at hlcg hlcf
-  suffices h : (g.roots.map (s - ·)).prod * (f.roots.map (t - ·)).prod ≤ 0 by
-    nlinarith [mul_pos hlcg hlcf]
-  have ht_mem : t ∈ g.roots := (mem_roots hg_ne).mpr hgt
-  have hs_mem : s ∈ f.roots := (mem_roots hf_ne).mpr hfs
-  rw [← Multiset.prod_map_erase (f := (s - ·)) ht_mem,
-      ← Multiset.prod_map_erase (f := (t - ·)) hs_mem]
+    Polynomial.Splits.eval_eq_prod_roots hf_splits t,
+    ← Multiset.prod_map_erase (f := (s - ·)) ((mem_roots hg_ne).mpr hgt),
+    ← Multiset.prod_map_erase (f := (t - ·)) ((mem_roots hf_ne).mpr hfs)]
   set Pg := (Multiset.map (s - ·) (g.roots.erase t)).prod
   set Pf := (Multiset.map (t - ·) (f.roots.erase s)).prod
-  have hst_neg : (s - t) * (t - s) ≤ 0 := by linarith [sq_nonneg (t - s)]
-  have hrest_nonneg : 0 ≤ Pg * Pf := by
+  have hrest : 0 ≤ Pg * Pf := by
     apply prod_mul_prod_nonneg_of_same_neg_count (p := (b ≤ ·)) <;> grind
-  have : (s - t) * Pg * ((t - s) * Pf) = (s - t) * (t - s) * (Pg * Pf) := by grind
-  rw [this]
-  exact mul_nonpos_of_nonpos_of_nonneg hst_neg hrest_nonneg
+  nlinarith [mul_nonpos_of_nonpos_of_nonneg
+    (by nlinarith [sq_nonneg (t - s)] : (s - t) * (t - s) ≤ 0) hrest, mul_pos hg_pos hf_pos]
 
 /-- Between any two roots of `f+g`-interlacing-relevant polynomials,
     the sum `f+g` has a root. -/
