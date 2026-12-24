@@ -41,29 +41,17 @@ lemma second_order_derivative_top_and_above
         (C 1 + C (b n) * X) * P (n + 1) + (C c * X) * P n)
     (hcancel : ∀ n, b n - a * ((n : ℝ) + 1) = 1) :
     ∀ n : ℕ, 0 < (P n).coeff n ∧ ∀ m > n, (P n).coeff m = 0
-  | 0 => by
-      constructor
-      · simp_all
-      · intro m hm
-        rw [h0, coeff_one]
-        simp [ne_of_gt hm]
-  | 1 => by
-      constructor
-      · rw [h1]
-        norm_num [coeff_add, coeff_one, coeff_X]
-      · intro m hm
-        rw [h1]
-        simp [coeff_one, coeff_X, (by lia : m ≠ 0), (by lia : 1 ≠ m)]
+  | 0 => ⟨by simp_all, fun m hm => by simp [h0, coeff_one, hm.ne']⟩
+  | 1 => ⟨by norm_num [h1, coeff_add, coeff_one, coeff_X], fun m hm => by
+      simp [h1, coeff_one, coeff_X, (by lia : m ≠ 0), (by lia : 1 ≠ m)]⟩
   | n + 2 => by
-      rcases second_order_derivative_top_and_above P a c b h0 h1 hrec hcancel (n + 1) with
-        ⟨htop1, habove1⟩
-      rcases second_order_derivative_top_and_above P a c b h0 h1 hrec hcancel n with
-        ⟨_, habove0⟩
-      constructor
+      obtain ⟨htop₁, habove₁⟩ := second_order_derivative_top_and_above P a c b h0 h1 hrec
+        hcancel (n + 1)
+      obtain ⟨-, habove₀⟩ := second_order_derivative_top_and_above P a c b h0 h1 hrec hcancel n
+      refine ⟨?_, fun m hm => ?_⟩
       · rw [second_order_derivative_coeff_succ_succ P a c b hrec]
         simp_all
-      · intro m hm
-        obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
+      · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
         rw [second_order_derivative_coeff_succ_succ P a c b hrec]
         grind
 

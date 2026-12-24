@@ -60,39 +60,33 @@ private theorem seed_cubic_identity :
   norm_num [seedA, seedB, seedQ, map_ofNat]
   ring
 
+/-- One remainder step of the seed chain: the new row inherits strict flux. -/
+private theorem seed_step {g f h m : ℝ[X]} {c k : ℝ} (hc : 0 < c) (hk : 0 < k)
+    (hg : HasPosLeadingCoeff g) (hf : HasPosLeadingCoeff f) (hh : HasPosLeadingCoeff h)
+    (hgf : StrictInterl g f ∧ IsCoprime g f) (hlo : f.natDegree ≤ h.natDegree)
+    (hhi : h.natDegree ≤ f.natDegree + 1) (hid : C c * h = m * f - C k * g) :
+    StrictInterl f h ∧ IsCoprime f h := by
+  refine (strictInterl_isCoprime_iff_eval_mul_derivative_neg hf hgf.1.2.1.2
+    (hgf.1.hasSimpleRoots_of_isCoprime hgf.2).2.roots_nodup hh hlo hhi).mpr fun r hr => ?_
+  have hs := hgf.1.eval_mul_derivative_pos_of_right_root_of_isCoprime hg hf hgf.2 hr
+  have he := congrArg (Polynomial.eval r) hid
+  simp only [eval_mul, eval_C, eval_sub, hr.eq_zero, mul_zero, zero_sub] at he
+  nlinarith only [hs, congrArg (fun z : ℝ => z * f.derivative.eval r) he, hc, hk]
+
 private theorem seed_cubic_interlacing : StrictInterl seedA seedB ∧ IsCoprime seedA seedB := by
   obtain ⟨hAd, hBd, hQd, hLd⟩ := seed_degrees
   obtain ⟨hAp, hBp, hQp, hLp⟩ := seed_leading_signs
-  have hLs : seedL.Splits := Splits.of_natDegree_le_one hLd.le
   have hLn := hasSimpleRoots_of_natDegree_le_one hLp.ne_zero hLd.le
-  have hLQ := (strictInterl_isCoprime_iff_eval_mul_derivative_neg hLp hLs hLn.roots_nodup hQp
-    (by lia) (by lia)).mpr (by
+  have hLQ := (strictInterl_isCoprime_iff_eval_mul_derivative_neg hLp
+    (Splits.of_natDegree_le_one hLd.le) hLn.roots_nodup hQp (by lia) (by lia)).mpr (by
       intro r hr
       have he := hr.eq_zero
-      simp only [seedL, eval_add, eval_mul, eval_C, eval_X] at he
-      have hrval : r = -(726809867295662291 / 33842619834972381054 : ℝ) := by linarith
-      subst r
       norm_num [seedL, seedQ, eval_add, eval_mul, eval_C, eval_X, eval_pow,
-        derivative_add, derivative_mul, derivative_C, derivative_X])
-  have hQA := (strictInterl_isCoprime_iff_eval_mul_derivative_neg hQp hLQ.1.2.1.2
-    (hLQ.1.hasSimpleRoots_of_isCoprime hLQ.2).2.roots_nodup hAp
-    (by lia) (by lia)).mpr (by
-      intro r hr
-      have hs := hLQ.1.eval_mul_derivative_pos_of_right_root_of_isCoprime hLp hQp hLQ.2 hr
-      have he := congrArg (Polynomial.eval r) seed_remainder_identity
-      simp only [eval_mul, eval_C, eval_sub, eval_add, eval_X, hr.eq_zero, mul_zero,
-        zero_sub] at he
-      have hm := congrArg (fun z : ℝ => z * seedQ.derivative.eval r) he
-      nlinarith only [hs, hm])
-  exact (strictInterl_isCoprime_iff_eval_mul_derivative_neg hAp hQA.1.2.1.2
-    (hQA.1.hasSimpleRoots_of_isCoprime hQA.2).2.roots_nodup hBp
-    (by lia) (by lia)).mpr (by
-      intro r hr
-      have hs := hQA.1.eval_mul_derivative_pos_of_right_root_of_isCoprime hQp hAp hQA.2 hr
-      have he := congrArg (Polynomial.eval r) seed_cubic_identity
-      simp only [eval_mul, eval_C, eval_sub, hr.eq_zero, mul_zero, zero_sub] at he
-      have hm := congrArg (fun z : ℝ => z * seedA.derivative.eval r) he
-      nlinarith only [hs, hm])
+        derivative_add, derivative_mul, derivative_C, derivative_X] at he ⊢
+      nlinarith only [he, congrArg (· * r) he])
+  exact seed_step (by norm_num) (by norm_num) hQp hAp hBp
+    (seed_step (by norm_num) (by norm_num) hLp hQp hAp hLQ (by lia) (by lia)
+      seed_remainder_identity) (by lia) (by lia) seed_cubic_identity
 
 /-- The rank-eight and rank-nine interior rows strictly interlace with no shared root. -/
 theorem interiorRow_seed_interlacing :

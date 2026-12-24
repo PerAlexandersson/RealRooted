@@ -61,23 +61,9 @@ lemma second_derivative_family_coeff_succ_succ
         + (b + 1 + b * (n : ℝ)) * (P (n + 1)).coeff (k + 1)
         + (b + b * (n : ℝ)) * (P n).coeff (k + 1) := by
   rw [hrec n]
-  rw [show C (-b) * X ^ 3 * derivative (derivative (P n)) =
-      C (-b) * (X ^ 3 * derivative (derivative (P n))) by ring]
-  rw [show (C b * X + C (-b) * X ^ 2) * derivative (P (n + 1)) =
-      C b * (X * derivative (P (n + 1))) +
-        C (-b) * (X ^ 2 * derivative (P (n + 1))) by ring]
-  rw [show C (-b + b * (n : ℝ)) * X ^ 2 * derivative (P n) =
-      C (-b + b * (n : ℝ)) * (X ^ 2 * derivative (P n)) by ring]
-  rw [show (C 1 + C (b + 1 + b * (n : ℝ)) * X) * P (n + 1) =
-      C 1 * P (n + 1) + C (b + 1 + b * (n : ℝ)) * (X * P (n + 1)) by ring]
-  rw [show C (b + b * (n : ℝ)) * X * P n =
-      C (b + b * (n : ℝ)) * (X * P n) by ring]
-  simp only [coeff_add, coeff_C_mul, coeff_X_mul, coeff_derivative, coeff_X_pow_mul']
-  cases k with
-  | zero =>
-      grind
-  | succ k =>
-      grind
+  simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul, coeff_X_pow_mul',
+    coeff_derivative]
+  cases k <;> grind
 
 /-- The three-part coefficient form of the parameterized second-derivative
 family. -/
@@ -99,33 +85,18 @@ lemma second_derivative_family_top_and_above
     (h0 : P 0 = 1) (h1 : P 1 = 1 + X)
     (hrec : IsSecondDerivativeFamilyRecurrence P b) :
     ∀ n : ℕ, (P n).coeff n = 1 ∧ ∀ m > n, (P n).coeff m = 0
-  | 0 => by
-      constructor
-      · simp_all
-      · intro m hm
-        rw [h0, coeff_one]
-        simp
-        lia
-  | 1 => by
-      constructor
-      · rw [h1]
-        simp [coeff_one, coeff_X]
-      · intro m hm
-        rw [h1]
-        apply coeff_eq_zero_of_natDegree_lt
-        rwa [show (1 + X : ℝ[X]).natDegree = 1 by compute_degree!]
+  | 0 => ⟨by simp [h0], fun m hm => by simp [h0, coeff_one, hm.ne']⟩
+  | 1 => ⟨by simp [h1, coeff_one, coeff_X], fun m hm => by
+      simp [h1, coeff_one, coeff_X, (by lia : m ≠ 0), (by lia : 1 ≠ m)]⟩
   | n + 2 => by
-      rcases second_derivative_family_top_and_above P b h0 h1 hrec (n + 1) with
-        ⟨htop₁, habove₁⟩
-      rcases second_derivative_family_top_and_above P b h0 h1 hrec n with ⟨htop₀, habove₀⟩
-      constructor
+      obtain ⟨htop₁, habove₁⟩ := second_derivative_family_top_and_above P b h0 h1 hrec (n + 1)
+      obtain ⟨htop₀, habove₀⟩ := second_derivative_family_top_and_above P b h0 h1 hrec n
+      refine ⟨?_, fun m hm => ?_⟩
       · rw [second_derivative_family_coeff_succ_succ P b hrec]
         grind
-      · intro m hm
-        obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by lia⟩
-        rw [second_derivative_family_coeff_succ_succ P b hrec]
-        rw [habove₀ (k + 1) (by lia), habove₁ (k + 2) (by lia),
-          habove₁ (k + 1) (by lia)]
+      · obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by lia⟩
+        rw [second_derivative_family_coeff_succ_succ P b hrec, habove₀ (k + 1) (by lia),
+          habove₁ (k + 2) (by lia), habove₁ (k + 1) (by lia)]
         ring
 
 /-- Degree formula for the parameterized second-derivative family. -/

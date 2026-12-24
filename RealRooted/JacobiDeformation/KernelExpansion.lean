@@ -474,29 +474,15 @@ theorem shiftedJacobiMonicNorm_eq_moment_zero_mul_eval_zero_sq_mul_normalized
       shiftedJacobiMoment (c - 1) (d - 1) 0 *
         ((shiftedJacobiMonic j (c - 1) (d - 1)).eval 0) ^ 2 *
           normalizedJacobiNorm c d j := by
-  let p := shiftedJacobiMonic j (c - 1) (d - 1)
-  let φ := normalizedShiftedJacobi j c d
-  let p0 := p.eval 0
-  let H0 := shiftedJacobiMoment (c - 1) (d - 1) 0
-  have hp : C p0 * φ = p := by
-    simpa only [p0, φ, p] using
-      C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc j
-  have hH0 : H0 ≠ 0 :=
-    (shiftedJacobiMoment_zero_pos (by linarith) (by linarith)).ne'
-  change shiftedJacobiInner (c - 1) (d - 1) p p =
-    H0 * p0 ^ 2 * normalizedJacobiNorm c d j
-  calc
-    shiftedJacobiInner (c - 1) (d - 1) p p =
-        shiftedJacobiInner (c - 1) (d - 1) (C p0 * φ) (C p0 * φ) := by
-      rw [hp]
-    _ = p0 * p0 * shiftedJacobiInner (c - 1) (d - 1) φ φ := by
-      rw [shiftedJacobiInner_C_mul_left, shiftedJacobiInner_C_mul_right]
-      ring
-    _ = H0 * p0 ^ 2 * normalizedJacobiNorm c d j := by
-      change p0 * p0 * shiftedJacobiFunctional (c - 1) (d - 1) (φ * φ) =
-        H0 * p0 ^ 2 *
-          (shiftedJacobiFunctional (c - 1) (d - 1) (φ * φ) / H0)
-      field_simp [hH0]
+  have hp := C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc j
+  have hH0 := (shiftedJacobiMoment_zero_pos (α := c - 1) (β := d - 1)
+    (by linarith) (by linarith)).ne'
+  unfold shiftedJacobiMonicNorm
+  conv_lhs => rw [← hp]
+  rw [shiftedJacobiInner_C_mul_left, shiftedJacobiInner_C_mul_right]
+  change _ * (_ * shiftedJacobiFunctional (c - 1) (d - 1) _) =
+    _ * _ * (shiftedJacobiFunctional (c - 1) (d - 1) _ / _)
+  field_simp
 
 /-- One value-one normalized Jacobi kernel term is the corresponding raw
 monic kernel term, multiplied by the zeroth raw moment. -/

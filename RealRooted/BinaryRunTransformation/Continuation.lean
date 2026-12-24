@@ -116,25 +116,18 @@ theorem shiftedBinaryRunDeformation_sqCriticalValue_deriv_nonneg
     (hvalue : (shiftedBinaryRunDeformation n p t).eval x ≠ 0) :
     0 ≤ 2 * (shiftedBinaryRunDeformation n p t).eval x *
       ((shiftedBinaryRunPointing n p t).eval x / t) := by
-  let Q := shiftedBinaryRunDeformation n p t
   let A := (shiftedBinaryRunPointing n p t).eval x
-  let B := Q.derivative.derivative.eval x
-  let C := Q.eval x
+  let B := (shiftedBinaryRunDeformation n p t).derivative.derivative.eval x
+  let C := (shiftedBinaryRunDeformation n p t).eval x
   have hBC : B * C < 0 := by
-    have hstrict := deriv2_mul_lt_deriv_sq_at_non_root
-      hsplits hpositiveDegree hvalue
-    rw [hcritical] at hstrict
-    norm_num [Q, B, C] at hstrict ⊢
-    exact hstrict
-  have hAB : A * B ≤ 0 :=
-    binaryRunDeformation_critical_sign_of_neg
-      hn hp hp0 hdegree ht hx hcritical
+    simpa [hcritical, B, C] using
+      deriv2_mul_lt_deriv_sq_at_non_root hsplits hpositiveDegree hvalue
   have hAC : 0 ≤ A * C := by
-    rcases mul_neg_iff.mp hBC with ⟨hBpos, hCneg⟩ | ⟨hBneg, hCpos⟩
-    · exact mul_nonneg_of_nonpos_of_nonpos (by nlinarith) hCneg.le
-    · exact mul_nonneg (by nlinarith) hCpos.le
+    nlinarith [mul_nonneg_of_nonpos_of_nonpos
+      (binaryRunDeformation_critical_sign_of_neg hn hp hp0 hdegree ht hx hcritical) hBC.le,
+      sq_pos_of_ne_zero (left_ne_zero_of_mul hBC.ne)]
   change 0 ≤ 2 * C * (A / t)
-  rw [show 2 * C * (A / t) = 2 * ((A * C) / t) by field_simp]
+  rw [show 2 * C * (A / t) = 2 * ((A * C) / t) by ring]
   positivity
 
 /-- The base deformation is nonzero and split, with simple roots and negative critical points. -/

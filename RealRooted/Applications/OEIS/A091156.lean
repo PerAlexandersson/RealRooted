@@ -89,16 +89,14 @@ private lemma shiftedCoeff_one (n : ℕ) :
   push_cast at h ⊢
   linear_combination ((n : ℝ) + 4) * h
 
-private lemma shiftedCoeff_add_two (n j : ℕ) :
+private theorem shiftedCoeff_add_two (n j : ℕ) :
     ((n : ℝ) + 4) * shiftedCoeff (n + 3) (j + 2) =
       (4 * n + 10) * shiftedCoeff (n + 2) (j + 2) - (n + 4) * shiftedCoeff (n + 2) (j + 1) +
         (8 * n + 14) * shiftedCoeff (n + 1) (j + 1) + (4 * n + 4) * shiftedCoeff n j := by
   rcases le_or_gt j n with hj | hj
   · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
-    simp only [shiftedCoeff, show j + m + 3 - (j + 2) = m + 1 by lia,
-      show j + m + 2 - (j + 2) = m by lia, show j + m + 2 - (j + 1) = m + 1 by lia,
-      show j + m + 1 - (j + 1) = m by lia, show j + m - j = m by lia,
-      Nat.choose_succ_succ' m]
+    simp only [shiftedCoeff, Nat.add_assoc, Nat.add_sub_add_left, Nat.reduceSubDiff,
+      Nat.add_sub_cancel_left, Nat.choose_succ_succ' m]
     have hc := catalan_step m
     have h1 := choose_step m j
     have h2 := choose_step m (j + 1)
@@ -109,12 +107,7 @@ private lemma shiftedCoeff_add_two (n j : ℕ) :
       ((j : ℝ) + m + 4) *
           (m.choose j + 2 * m.choose (j + 1) + m.choose (j + 2)) * hc -
         6 * catalan m * h2 - 6 * catalan m * h1
-  · simp only [shiftedCoeff, Nat.choose_eq_zero_of_lt (show n + 3 - (j + 2) < j + 2 by lia),
-      Nat.choose_eq_zero_of_lt (show n + 2 - (j + 2) < j + 2 by lia),
-      Nat.choose_eq_zero_of_lt (show n + 2 - (j + 1) < j + 1 by lia),
-      Nat.choose_eq_zero_of_lt (show n + 1 - (j + 1) < j + 1 by lia),
-      Nat.choose_eq_zero_of_lt (show n - j < j by lia)]
-    simp
+  · simp (disch := lia) [shiftedCoeff, Nat.choose_eq_zero_of_lt]
 
 private lemma shifted_recurrence (n : ℕ) :
     C ((n : ℝ) + 4) * shifted (n + 3) =

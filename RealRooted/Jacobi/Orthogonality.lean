@@ -370,18 +370,10 @@ theorem shiftedJacobiFunctional_eq_favardFunctional
       Polynomial.momentFunctionalLinearMap
         (shiftedJacobiMoment α β) (shiftedJacobiMonic n α β) = 0 := by
     intro n hn
-    have hbase : shiftedJacobiFunctional α β (shiftedJacobi n α β) = 0 := by
-      have h := shiftedJacobiInner_eq_zero hα hβ (n := n) 1 (by
-        simpa using Nat.pos_of_ne_zero hn)
-      simpa [shiftedJacobiInner, shiftedJacobiFunctional,
-        Polynomial.momentPairing] using h
-    change shiftedJacobiFunctional α β (shiftedJacobiMonic n α β) = 0
-    rw [shiftedJacobiMonic]
-    change Polynomial.momentFunctional (shiftedJacobiMoment α β)
-      (C _ * shiftedJacobi n α β) = 0
-    rw [Polynomial.momentFunctional_C_mul]
-    change _ * shiftedJacobiFunctional α β (shiftedJacobi n α β) = 0
-    rw [hbase, mul_zero]
+    have h := shiftedJacobiInner_eq_zero hα hβ (n := n) 1 (by simpa using Nat.pos_of_ne_zero hn)
+    simp only [shiftedJacobiInner, Polynomial.momentPairing, mul_one] at h
+    rw [shiftedJacobiMonic, Polynomial.momentFunctionalLinearMap_apply,
+      Polynomial.momentFunctional_C_mul, h, mul_zero]
   have hmap :=
     (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).linearMap_eq_smul_functional
       (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) hvanish

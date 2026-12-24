@@ -166,17 +166,9 @@ theorem shiftedJacobiFunctional_exceptionalPencil_mul_eq
         (b * (exceptionalEulerInverse m ε γ₂).eval 1) *
           exceptionalExteriorFunctional
             ((ε : ℝ) + 1 / 2) γ₂ p := by
-  rw [add_mul, shiftedJacobiFunctional_add]
-  rw [show C a * exceptionalEulerInverse m ε γ₁ * p =
-      C a * (exceptionalEulerInverse m ε γ₁ * p) by ring,
-    show C b * exceptionalEulerInverse m ε γ₂ * p =
-      C b * (exceptionalEulerInverse m ε γ₂ * p) by ring,
-    shiftedJacobiFunctional_C_mul,
-    shiftedJacobiFunctional_C_mul,
-    shiftedJacobiFunctional_exceptionalEulerInverse_mul_eq
-      m ε p hγ₁ hp,
-    shiftedJacobiFunctional_exceptionalEulerInverse_mul_eq
-      m ε p hγ₂ hp]
+  simp only [add_mul, mul_assoc, shiftedJacobiFunctional_add, shiftedJacobiFunctional_C_mul,
+    shiftedJacobiFunctional_exceptionalEulerInverse_mul_eq m ε p hγ₁ hp,
+    shiftedJacobiFunctional_exceptionalEulerInverse_mul_eq m ε p hγ₂ hp]
   ring
 
 private theorem integrableOn_exceptionalExteriorIntegrand

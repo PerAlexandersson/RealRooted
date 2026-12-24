@@ -106,25 +106,18 @@ theorem secondOrder_derivationShift_eq_zero_of_square
       V * (fun f ↦ D f - algebraMap R A c * f) (K * s) + W * (K * s) = 0 := by
   let Q := (fun f ↦ D f - algebraMap R A c * f) (K * s)
   have hDs : 2 * s * D s = D delta := by
-    have h := congrArg D hsq
-    simp only [D.leibniz, smul_eq_mul] at h
-    linear_combination h
+    rw [← hsq, D.leibniz, smul_eq_mul]
+    ring
   have hQ : 2 * s * Q = B := by
     rw [hB]
-    dsimp only [Q]
-    simp only [D.leibniz, smul_eq_mul]
-    rw [← hDs, ← hsq]
-    ring
-  have hDQ : 2 * s * D Q + 2 * Q * D s = D B := by
-    have h := congrArg D hQ
-    have hD2 : D (2 : A) = 0 := D.map_natCast 2
-    simp only [D.leibniz, smul_eq_mul, hD2, mul_zero, add_zero] at h
-    linear_combination h
-  have hhom' : 2 * s * D Q + 2 * Q * D s - 2 * s * Q + 2 * W * K = 0 := by rwa [hDQ, hQ]
-  change delta * (fun f ↦ D f - algebraMap R A c * f) Q + V * Q + W * (K * s) = 0
+    simp only [Q, D.leibniz, smul_eq_mul]
+    linear_combination K * hDs + (2 * D K - 2 * algebraMap R A c * K) * hsq
+  have hDQ := congrArg D hQ
+  simp only [D.leibniz, smul_eq_mul] at hDQ
   have htwo : 2 * (delta * (D Q - algebraMap R A c * Q) +
       V * Q + W * (K * s)) = 0 := by
-    linear_combination s * hhom' + Q * hV - Q * hDs - 2 * (D Q - Q) * hsq
+    linear_combination s * hhom + s * hDQ - s * hQ + Q * hV - Q * hDs - 2 * (D Q - Q) * hsq -
+      s ^ 2 * Q * (D.map_natCast 2 : D (2 : A) = 0)
   exact (mul_eq_zero.mp htwo).resolve_left two_ne_zero
 
 /-- A square-numerator certificate for a quotient over a domain, with an

@@ -305,23 +305,16 @@ theorem secondOrder_lower_formula_certificate
       d * v - b - f * v ^ 2 = -(f * v ^ 2 / j) ∧
       a / v = a * (d + k) / (2 * b) := by
   dsimp only
-  let k := Real.sqrt (delta + 4 * b * f / j)
-  change 0 < 2 * b / (d + k) ∧
-    d * (2 * b / (d + k)) - b - f * (2 * b / (d + k)) ^ 2 =
-      -(f * (2 * b / (d + k)) ^ 2 / j) ∧
-    a / (2 * b / (d + k)) = a * (d + k) / (2 * b)
   have hrad : 0 < delta + 4 * b * f / j := by positivity
-  have hkpos : 0 < k := Real.sqrt_pos.2 hrad
-  have hden : 0 < d + k := by positivity
-  have hv : 0 < 2 * b / (d + k) := by positivity
-  have hksq : k ^ 2 = delta + 4 * b * f / j := Real.sq_sqrt hrad.le
-  have hksq' : j * k ^ 2 = j * delta + 4 * b * f := by
-    rw [hksq]
+  generalize hk : Real.sqrt (delta + 4 * b * f / j) = k
+  have hkpos : 0 < k := hk ▸ Real.sqrt_pos.2 hrad
+  have hksq : j * k ^ 2 = j * delta + 4 * b * f := by
+    rw [← hk, Real.sq_sqrt hrad.le]
     field_simp
-  refine ⟨hv, ?_, ?_⟩
-  · field_simp
-    nlinarith [hksq']
-  · field_simp
+  have hden : 0 < d + k := by positivity
+  refine ⟨by positivity, ?_, by field_simp⟩
+  field_simp
+  nlinarith [hksq]
 
 /-- At the middle-branch gap parameter, the value at `s = j` is the
 second displayed threshold formula. -/

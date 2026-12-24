@@ -95,31 +95,20 @@ theorem shiftedChebyshevFamily_isRoot_nonpos_iff
     (c : ℝ) (n : ℕ) (hn : 0 < n) :
     (∀ r : ℝ, (shiftedChebyshevFamily c n).IsRoot r → r ≤ 0) ↔
       -1 - 1 / (n : ℝ) ≤ c := by
-  let p := shiftedChebyshevFamily c n
-  have hpmono : p.Monic := by
-    simpa [p, shiftedChebyshevFamily] using
-      (constantLagFamily_isMonicOfDegree 1 2 c n).monic
-  have hpsplits : p.Splits := by
-    simpa [p, shiftedChebyshevFamily] using
-      (constantLagFamily_strictInterl (b := 1) one_ne_zero 2 c n).1.2
-  constructor
-  · intro hroots
-    have hroots' : ∀ r ∈ p.roots, r ≤ 0 := fun r hr =>
-      hroots r ((mem_roots hpmono.ne_zero).mp hr)
-    have hnn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hpsplits).2
-      ⟨hasPosLeadingCoeff_of_monic hpmono, hroots'⟩).1
-    have hzero := hnn 0
-    rw [coeff_zero_eq_eval_zero, show p.eval 0 = n + 1 + n * c by
-      simpa [p] using shiftedChebyshevFamily_eval_zero c n] at hzero
-    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-    rw [show -1 - 1 / (n : ℝ) = (-(n + 1 : ℝ)) / n by
-      field_simp
-      ring]
-    apply (div_le_iff₀ hn').2
-    nlinarith
-  · intro hc r hr
-    exact isRoot_nonpos_of_hasNonnegCoeffs
-      (shiftedChebyshevFamily_hasNonnegCoeffs c n hn hc) hpmono.ne_zero hr
+  have hpmono : (shiftedChebyshevFamily c n).Monic := by
+    simpa [shiftedChebyshevFamily] using (constantLagFamily_isMonicOfDegree 1 2 c n).monic
+  refine ⟨fun hroots => ?_, fun hc r hr => isRoot_nonpos_of_hasNonnegCoeffs
+    (shiftedChebyshevFamily_hasNonnegCoeffs c n hn hc) hpmono.ne_zero hr⟩
+  have hzero := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos
+    (by simpa [shiftedChebyshevFamily] using
+      (constantLagFamily_strictInterl (b := 1) one_ne_zero 2 c n).1.2)).2
+    ⟨hasPosLeadingCoeff_of_monic hpmono, fun r hr =>
+      hroots r ((mem_roots hpmono.ne_zero).1 hr)⟩).1 0
+  rw [coeff_zero_eq_eval_zero, shiftedChebyshevFamily_eval_zero] at hzero
+  rw [← sub_nonneg, show c - (-1 - 1 / (n : ℝ)) = (n + 1 + n * c) / n by
+    field_simp
+    ring]
+  exact div_nonneg hzero (by positivity)
 
 private theorem shiftedChebyshevFamily_eval_neg_four_sub (c x : ℝ) : ∀ n,
     (shiftedChebyshevFamily c n).eval (-4 - x) =
@@ -144,30 +133,20 @@ theorem shiftedChebyshevFamily_isRoot_mem_Icc_iff
     (c : ℝ) (n : ℕ) (hn : 0 < n) :
     (∀ r : ℝ, (shiftedChebyshevFamily c n).IsRoot r → r ∈ Set.Icc (-4) 0) ↔
       |c| ≤ 1 + 1 / (n : ℝ) := by
-  have hreflect :
-      (∀ r : ℝ, (shiftedChebyshevFamily c n).IsRoot r → -4 ≤ r) ↔
-        ∀ s : ℝ, (shiftedChebyshevFamily (-c) n).IsRoot s → s ≤ 0 := by
-    constructor
-    · intro h s hs
-      have hr : (shiftedChebyshevFamily c n).IsRoot (-4 - s) := by
-        rw [IsRoot.def, shiftedChebyshevFamily_eval_neg_four_sub, hs, mul_zero]
-      linarith [h (-4 - s) hr]
-    · intro h r hr
-      have hs : (shiftedChebyshevFamily (-c) n).IsRoot (-4 - r) := by
-        rw [IsRoot.def, shiftedChebyshevFamily_eval_neg_four_sub, neg_neg, hr, mul_zero]
-      linarith [h (-4 - r) hs]
-  rw [abs_le]
-  constructor
-  · intro h
-    have hupper := (shiftedChebyshevFamily_isRoot_nonpos_iff c n hn).1
-      (fun r hr => (h r hr).2)
-    have hlower := (shiftedChebyshevFamily_isRoot_nonpos_iff (-c) n hn).1
-      (hreflect.1 fun r hr => (h r hr).1)
-    constructor <;> linarith
-  · rintro ⟨hlower, hupper⟩ r hr
-    have hc := (shiftedChebyshevFamily_isRoot_nonpos_iff c n hn).2 (by linarith)
-    have hnc := (shiftedChebyshevFamily_isRoot_nonpos_iff (-c) n hn).2 (by linarith)
-    exact ⟨(hreflect.2 hnc) r hr, hc r hr⟩
+  have hroot (c r : ℝ) : (shiftedChebyshevFamily c n).IsRoot r ↔
+      (shiftedChebyshevFamily (-c) n).IsRoot (-4 - r) := by
+    have := shiftedChebyshevFamily_eval_neg_four_sub c (-4 - r) n
+    rw [sub_sub_cancel] at this
+    simp [IsRoot.def, this]
+  have hreflect : (∀ r : ℝ, (shiftedChebyshevFamily c n).IsRoot r → -4 ≤ r) ↔
+      ∀ s : ℝ, (shiftedChebyshevFamily (-c) n).IsRoot s → s ≤ 0 := by
+    refine ⟨fun h s hs => ?_, fun h r hr => ?_⟩
+    · linarith [h (-4 - s) ((hroot c (-4 - s)).2 (by rwa [sub_sub_cancel]))]
+    · linarith [h (-4 - r) ((hroot c r).1 hr)]
+  simp only [Set.mem_Icc, imp_and, forall_and]
+  rw [hreflect, shiftedChebyshevFamily_isRoot_nonpos_iff c n hn,
+    shiftedChebyshevFamily_isRoot_nonpos_iff (-c) n hn, abs_le]
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
 private theorem oddPathReverse_sub_evenPathReverse : ∀ n,
     oddPathReverse (n + 1) - evenPathReverse (n + 1) = oddPathReverse n := by

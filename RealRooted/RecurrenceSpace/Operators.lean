@@ -130,31 +130,12 @@ theorem shiftAction_pow_succ_indexMul_eq_zero (p : Polynomial K[X]) (q : ℕ)
     (f : ℕ → K[X]) (hf : LinearRecurrence.shiftAction (p ^ q) f = 0) :
     LinearRecurrence.shiftAction (p ^ (q + 1))
       (LinearRecurrence.indexMul f) = 0 := by
-  let T := polynomialShiftEnd p
-  let N := polynomialIndexEnd (K := K)
-  let C := polynomialShiftEnd (X * p.derivative)
-  have hcomm : T * N = N * T + C := by
-    apply LinearMap.ext
-    intro f
-    simpa [T, N, C, polynomialShiftEnd, polynomialIndexEnd, mul_apply_eq_comp]
-      using LinearRecurrence.shiftAction_indexMul p f
-  have hTC : Commute T C := by
-    change T * C = C * T
-    apply LinearMap.ext
-    intro f
-    dsimp only [T, C, polynomialShiftEnd]
-    simp only [mul_apply_eq_comp]
-    change LinearRecurrence.shiftAction p
-        (LinearRecurrence.shiftAction (X * p.derivative) f) =
-      LinearRecurrence.shiftAction (X * p.derivative)
-        (LinearRecurrence.shiftAction p f)
-    exact shiftAction_commute p (X * p.derivative) f
-  have hpow : (T ^ q) f = 0 := by
-    dsimp only [T]
-    rwa [polynomialShiftEnd_pow_apply]
-  have h := pow_succ_apply_eq_zero_of_commutator T N C hcomm hTC hpow
-  dsimp only [T] at h
-  rwa [polynomialShiftEnd_pow_apply] at h
+  have h := pow_succ_apply_eq_zero_of_commutator (polynomialShiftEnd p)
+    (polynomialIndexEnd (K := K)) (polynomialShiftEnd (X * p.derivative))
+    (LinearMap.ext (LinearRecurrence.shiftAction_indexMul p))
+    (LinearMap.ext (shiftAction_commute p (X * p.derivative)))
+    ((polynomialShiftEnd_pow_apply p q f).trans hf)
+  exact (polynomialShiftEnd_pow_apply p (q + 1) _).symm.trans h
 
 private def polynomialDerivativeEnd : Module.End K (ℕ → K[X]) :=
   sequenceDerivative
