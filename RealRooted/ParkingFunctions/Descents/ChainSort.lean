@@ -220,26 +220,20 @@ theorem sorted_map_sortChains_of_disjoint {n : ℕ} : ∀ (L : List (List (Fin n
       ∀ l ∈ L, (l.map (sortChains L f)).Pairwise (· ≤ ·) := by
   intro L
   induction L with
-  | nil =>
-    intro _ _ _ f l hl
-    simp at hl
+  | nil => simp
   | cons head L ih =>
     intro hLnodup hnodup hdisj f l' hl'
     obtain ⟨hnotmem, hLnodup⟩ := List.nodup_cons.mp hLnodup
     change (l'.map (sortChains L (sortAlong head f))).Pairwise (· ≤ ·)
-    by_cases hEq : l' = head
-    · subst l'
-      rw [map_sortChains_eq_of_forall_not_mem L head (sortAlong head f) (fun l'' hl'' i hi =>
-        hdisj head List.mem_cons_self l'' (List.mem_cons_of_mem _ hl'')
+    rcases List.mem_cons.mp hl' with rfl | hl
+    · rw [map_sortChains_eq_of_forall_not_mem L l' (sortAlong l' f) (fun l'' hl'' i hi =>
+        hdisj l' List.mem_cons_self l'' (List.mem_cons_of_mem _ hl'')
           (fun hEq => hnotmem (hEq ▸ hl'')) i hi)]
-      exact sorted_map_sortAlong head (hnodup head List.mem_cons_self) f
-    · exact ih
-        hLnodup
-        (fun l'' hl'' => hnodup l'' (List.mem_cons_of_mem _ hl''))
-        (fun l₁ hl₁ l₂ hl₂ hne' =>
-          hdisj l₁ (List.mem_cons_of_mem _ hl₁) l₂ (List.mem_cons_of_mem _ hl₂) hne')
-        (sortAlong head f)
-        l' ((List.mem_cons.mp hl').resolve_left hEq)
+      exact sorted_map_sortAlong l' (hnodup l' List.mem_cons_self) f
+    · exact ih hLnodup (fun l'' hl'' => hnodup l'' (List.mem_cons_of_mem _ hl''))
+        (fun l₁ hl₁ l₂ hl₂ =>
+          hdisj l₁ (List.mem_cons_of_mem _ hl₁) l₂ (List.mem_cons_of_mem _ hl₂))
+        (sortAlong head f) l' hl
 
 /-- Sorting a nodup pairwise-disjoint family yields a chain-sorted word. -/
 theorem isChainSorted_sortChains_of_disjoint {n : ℕ} (L : List (List (Fin n)))

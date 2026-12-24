@@ -184,37 +184,20 @@ Braun--Jal's
 proof of the snake interlacing theorem are the same statement after writing `nu = mu - 1`. -/
 theorem snakeDifferenceInterlacing_iff_shiftedDifferenceInterlacing (P G : ℕ → ℝ[X]) :
     SnakeDifferenceInterlacing P G ↔ ShiftedDifferenceInterlacing P G := by
+  have e (F : ℕ → ℝ[X]) (m : ℕ) (lam a : ℝ) :
+      (C lam * X + C (a + 1)) * F (m - 1) + (F m - F (m - 1)) =
+        (C lam * X + C a) * F (m - 1) + F m := by
+    simp only [map_add, map_one]
+    ring
   constructor
   · intro hclaim m lam nu hm hlam hnu
-    have hmu : 0 ≤ nu + 1 := by linarith
-    have hbase := hclaim (m := m) (lam := lam) (mu := nu + 1) hm hlam hmu
-    have hC : (C (nu + 1) : ℝ[X]) = C nu + 1 := by simp
-    have hleft :
-        ((C lam * X + C (nu + 1)) * G (m - 1) + auxiliaryDifference G m) =
-          ((C lam * X + C nu) * G (m - 1) + G m) := by
-      rw [auxiliaryDifference, hC]
-      ring_nf
-    have hright :
-        ((C lam * X + C (nu + 1)) * P (m - 1) + narayanaDifference P m) =
-          ((C lam * X + C nu) * P (m - 1) + P m) := by
-      rw [narayanaDifference, hC]
-      ring_nf
-    rwa [hleft, hright] at hbase
+    have h := hclaim (mu := nu + 1) hm hlam (by linarith)
+    rw [auxiliaryDifference, narayanaDifference, e G m lam nu, e P m lam nu] at h
+    exact h
   · intro hclaim m lam mu hm hlam hmu
-    have hnu : -1 ≤ mu - 1 := by linarith
-    have hbase := hclaim (m := m) (lam := lam) (nu := mu - 1) hm hlam hnu
-    have hC : (C (mu - 1) : ℝ[X]) = C mu - 1 := by simp
-    have hleft :
-        ((C lam * X + C (mu - 1)) * G (m - 1) + G m) =
-          ((C lam * X + C mu) * G (m - 1) + auxiliaryDifference G m) := by
-      rw [auxiliaryDifference, hC]
-      ring_nf
-    have hright :
-        ((C lam * X + C (mu - 1)) * P (m - 1) + P m) =
-          ((C lam * X + C mu) * P (m - 1) + narayanaDifference P m) := by
-      rw [narayanaDifference, hC]
-      ring_nf
-    rwa [hleft, hright] at hbase
+    have h := hclaim (nu := mu - 1) hm hlam (by linarith)
+    rw [← e G m lam (mu - 1), ← e P m lam (mu - 1), sub_add_cancel] at h
+    exact h
 
 /-- The generalized snake recurrence, the snake recurrence, in zero-based list
 coordinates.  If `k` is the last position where `w` differs from its final

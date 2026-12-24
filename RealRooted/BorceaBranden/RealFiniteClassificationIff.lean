@@ -315,21 +315,9 @@ theorem sourceReflectionDegreeBox_involutive
     have sign_sq (e : σ → ℕ) :
         (∏ i, (-1 : ℝ) ^ e i) * ∏ i, (-1 : ℝ) ^ e i = 1 := by
       rw [← Finset.prod_mul_distrib]
-      apply Finset.prod_eq_one
-      intro i _
-      rw [← pow_add, ← two_mul, pow_mul]
-      norm_num
-    have hglobal : globalBoxSign κ * globalBoxSign κ = 1 := by
-      simpa only [globalBoxSign] using sign_sq κ
-    have hmono : monomialSign m.1 * monomialSign m.1 = 1 := by
-      simpa only [monomialSign] using sign_sq fun i => m.1 i
-    rw [show (globalBoxSign κ * monomialSign m.1) *
-        (globalBoxSign κ * monomialSign m.1) = 1 by
-      rw [show (globalBoxSign κ * monomialSign m.1) *
-          (globalBoxSign κ * monomialSign m.1) =
-        (globalBoxSign κ * globalBoxSign κ) *
-          (monomialSign m.1 * monomialSign m.1) by ring, hglobal, hmono, one_mul]]
-    exact one_smul ℝ _
+      exact Finset.prod_eq_one fun i _ => by simp [← mul_pow]
+    simp only [globalBoxSign, monomialSign]
+    rw [mul_mul_mul_comm, sign_sq, sign_sq, mul_one, one_smul]
   exact LinearMap.congr_fun hR p
 
 /-- The right-sign-reversed algebraic-symbol branch of Borcea--Brändén,

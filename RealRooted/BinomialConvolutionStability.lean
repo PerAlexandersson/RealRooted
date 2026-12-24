@@ -62,25 +62,19 @@ private theorem splitCoordinate_monomial {σ : Type*} [DecidableEq σ]
       (MvPolynomial.C a * MvPolynomial.X (some q) +
           MvPolynomial.C b * MvPolynomial.X none) ^ (d q) *
         MvPolynomial.rename some (MvPolynomial.monomial (d.erase q) c) := by
-  have hfactor : (MvPolynomial.monomial d c : MvPolynomial σ ℝ) =
-      MvPolynomial.X q ^ (d q) * MvPolynomial.monomial (d.erase q) c := by
-    rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.monomial_mul_monomial,
-      one_mul, Finsupp.single_add_erase]
-  rw [hfactor, map_mul, map_pow]
   have hx : splitCoordinate q a b (MvPolynomial.X q) =
       MvPolynomial.C a * MvPolynomial.X (some q) +
         MvPolynomial.C b * MvPolynomial.X none := by simp [splitCoordinate]
-  rw [hx]
+  conv_lhs => rw [← Finsupp.single_add_erase q d, MvPolynomial.monomial_single_add]
+  rw [map_mul, map_pow, hx]
   congr 1
   rw [splitCoordinate, MvPolynomial.aeval_monomial, MvPolynomial.monomial_eq]
   simp only [MvPolynomial.algebraMap_eq, map_mul, map_pow, map_prod,
     MvPolynomial.rename_C, MvPolynomial.rename_X, Finsupp.prod]
   congr 1
-  apply Finset.prod_congr rfl
-  intro i hi
+  refine Finset.prod_congr rfl fun i hi => ?_
   have hiq : i ≠ q := by
-    intro h
-    subst i
+    rintro rfl
     simp at hi
   simp only [ite_eq_right hiq]
 

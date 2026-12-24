@@ -61,29 +61,22 @@ private theorem factorial_tail_le (n : ℕ) :
 /-- A geometric tail bound for the hyperbolic sine on the required radius. -/
 theorem sinh_le_cubic_of_sq_le {x : ℝ} (hx : 0 ≤ x) (hx₂ : x ^ 2 ≤ 10 / 3) :
     Real.sinh x ≤ x * (1 + x ^ 2 / 5) := by
-  have hratio : |x ^ 2 / 20| < 1 := by
-    rw [abs_of_nonneg (by positivity)]
-    linarith
-  have hgeo := (hasSum_geometric_of_abs_lt_one hratio).mul_left (x ^ 3 / 6)
-  have hsum := (Real.hasSum_sinh x).summable
-  have htail : Summable (fun n : ℕ => x ^ (2 * (n + 1) + 1) /
-      ((2 * (n + 1) + 1).factorial : ℝ)) := (summable_nat_add_iff 1).mpr hsum
+  have hden : 0 < 1 - x ^ 2 / 20 := by linarith
+  have hgeo := (hasSum_geometric_of_abs_lt_one
+    (abs_lt.mpr ⟨by linarith [sq_nonneg x], by linarith⟩ : |x ^ 2 / 20| < 1)).mul_left
+    (x ^ 3 / 6)
   have hterm (n : ℕ) : x ^ (2 * (n + 1) + 1) / ((2 * (n + 1) + 1).factorial : ℝ) ≤
       x ^ 3 / 6 * (x ^ 2 / 20) ^ n := by
-    have hfac := factorial_tail_le n
-    have hidx : 2 * (n + 1) + 1 = 2 * n + 3 := by lia
-    rw [hidx]
+    rw [show 2 * (n + 1) + 1 = 2 * n + 3 by lia]
     calc
       _ ≤ x ^ (2 * n + 3) / (6 * 20 ^ n) :=
-        div_le_div_of_nonneg_left (by positivity) (by positivity) hfac
-      _ = _ := by rw [pow_add, pow_mul, div_pow]; ring
-  have hle := htail.tsum_le_tsum hterm hgeo.summable
-  rw [hgeo.tsum_eq] at hle
-  have hsplit := hsum.tsum_eq_zero_add
-  rw [← Real.sinh_eq_tsum] at hsplit
-  simp only [Nat.mul_zero, zero_add, pow_one, Nat.factorial_one, Nat.cast_one,
-    div_one] at hsplit
-  have hden : 0 < 1 - x ^ 2 / 20 := by linarith
+        div_le_div_of_nonneg_left (by positivity) (by positivity) (factorial_tail_le n)
+      _ = _ := by
+        rw [pow_add, pow_mul, div_pow]
+        ring
+  have hle := hasSum_le hterm ((hasSum_nat_add_iff' 1).mpr (Real.hasSum_sinh x)) hgeo
+  simp only [Finset.sum_range_one, Nat.mul_zero, zero_add, pow_one, Nat.factorial_one,
+    Nat.cast_one, div_one] at hle
   have hnum : (x ^ 3 / 6) * (1 - x ^ 2 / 20)⁻¹ ≤ x ^ 3 / 5 := by
     rw [← div_eq_mul_inv, div_le_iff₀ hden]
     nlinarith [mul_nonneg hx (sub_nonneg.mpr hx₂)]

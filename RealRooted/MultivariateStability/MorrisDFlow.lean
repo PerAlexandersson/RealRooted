@@ -469,31 +469,9 @@ private theorem span_degreeSubtype_eq_top {q N : ℕ} {ι : Type*}
     (hspan : Submodule.span ℝ (Set.range b) = morrisDegreeSubmodule q N) :
     Submodule.span ℝ (Set.range fun i =>
       (⟨b i, hb i⟩ : MorrisDegreeSpace q N)) = ⊤ := by
-  let b' : ι → MorrisDegreeSpace q N := fun i => ⟨b i, hb i⟩
-  apply top_unique
-  rintro ⟨P, hPd⟩ -
-  have hPb : P ∈ Submodule.span ℝ (Set.range b) := by rwa [hspan]
-  revert hPd
-  induction hPb using Submodule.span_induction with
-  | mem P hP =>
-      intro _
-      obtain ⟨i, rfl⟩ := hP
-      exact Submodule.subset_span ⟨i, Subtype.ext rfl⟩
-  | zero =>
-      intro hzero
-      change (0 : MorrisDegreeSpace q N) ∈ Submodule.span ℝ (Set.range b')
-      exact Submodule.zero_mem _
-  | add P Q hPb hQb hP hQ =>
-      intro hPQ
-      have hPd : P ∈ morrisDegreeSubmodule q N := by rw [← hspan]; exact hPb
-      have hQd : Q ∈ morrisDegreeSubmodule q N := by rw [← hspan]; exact hQb
-      change (⟨P, hPd⟩ + ⟨Q, hQd⟩ : MorrisDegreeSpace q N) ∈ _
-      exact Submodule.add_mem _ (hP hPd) (hQ hQd)
-  | smul r P hPb hP =>
-      intro hrP
-      have hPd : P ∈ morrisDegreeSubmodule q N := by rw [← hspan]; exact hPb
-      change (r • ⟨P, hPd⟩ : MorrisDegreeSpace q N) ∈ _
-      exact Submodule.smul_mem _ r (hP hPd)
+  apply Submodule.map_injective_of_injective (Submodule.injective_subtype _)
+  rw [Submodule.map_span, ← Set.range_comp, Submodule.map_top, Submodule.range_subtype]
+  exact hspan
 
 private theorem continuousLinearMap_ext_of_eq_on_span {q N : ℕ} {ι : Type*}
     (b : ι → MvPolynomial (Fin q) ℝ)

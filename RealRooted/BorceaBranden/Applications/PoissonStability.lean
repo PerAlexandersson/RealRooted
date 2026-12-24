@@ -452,35 +452,24 @@ private theorem spectatorAction_ne_zero {τ : Type*}
     {f : MvPolynomial Bool ℝ} (hf : f ≠ 0)
     {P : MvPolynomial (Bool ⊕ τ) ℝ} (hP : P ≠ 0) :
     spectatorAction f P ≠ 0 := by
-  have hfrename :
-      MvPolynomial.rename (Sum.inl : Bool → Bool ⊕ τ) f ≠ 0 := by
-    exact fun hz => hf
-      (MvPolynomial.rename_injective
-        (Sum.inl : Bool → Bool ⊕ τ) Sum.inl_injective hz)
-  have hprod : MvPolynomial.rename Sum.inl f * P ≠ 0 :=
-    mul_ne_zero hfrename hP
+  have hfrename : MvPolynomial.rename (Sum.inl : Bool → Bool ⊕ τ) f ≠ 0 :=
+    (map_ne_zero_iff _ (MvPolynomial.rename_injective _ Sum.inl_injective)).2 hf
+  have hprod := mul_ne_zero hfrename hP
   have hproddeg : (MvPolynomial.rename Sum.inl f * P).totalDegree =
       f.totalDegree + P.totalDegree := by
-    rw [MvPolynomial.totalDegree_mul_of_isDomain hfrename hP,
-      rename_inl_totalDegree_eq]
+    rw [MvPolynomial.totalDegree_mul_of_isDomain hfrename hP, rename_inl_totalDegree_eq]
   rw [spectatorAction, actionAlong_eq_mul_add_remainder]
-  by_cases hPdeg : P.totalDegree = 0
-  · have hc := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hPdeg
-    rw [hc] at hprod ⊢
-    rwa [actionRemainder_C, add_zero]
-  · have hPdegpos : 0 < P.totalDegree := Nat.pos_of_ne_zero hPdeg
-    by_cases hrem : actionRemainder Sum.inl f P = 0
-    · rwa [hrem, add_zero]
-    · have hremdeg := actionRemainder_totalDegree_le f P hPdegpos
-      have hlt : (actionRemainder Sum.inl f P).totalDegree <
-          (MvPolynomial.rename Sum.inl f * P).totalDegree := by
-        rw [hproddeg]
-        lia
-      intro hzero
-      have hdegree :=
-        MvPolynomial.totalDegree_add_eq_left_of_totalDegree_lt hlt
-      rw [hzero, MvPolynomial.totalDegree_zero, hproddeg] at hdegree
-      lia
+  by_cases hrem : actionRemainder Sum.inl f P = 0
+  · rwa [hrem, add_zero]
+  have hPpos : 0 < P.totalDegree := by
+    refine Nat.pos_of_ne_zero fun h => hrem ?_
+    rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp h, actionRemainder_C]
+  have hlt := (actionRemainder_totalDegree_le f P hPpos).trans_lt
+    (show _ < (MvPolynomial.rename Sum.inl f * P).totalDegree by lia)
+  intro hzero
+  have hdegree := MvPolynomial.totalDegree_add_eq_left_of_totalDegree_lt hlt
+  rw [hzero, MvPolynomial.totalDegree_zero, hproddeg] at hdegree
+  lia
 
 /-- Left Poisson multiplication by a nonzero stable polynomial with
 nonnegative coefficients preserves real stability for arbitrary stable right

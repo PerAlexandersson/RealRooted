@@ -473,29 +473,15 @@ theorem sourceCoefficientGeneral_algebraicSymbol
       MvPolynomial.C (MvPolynomial.boxChoose κ r.1 : ℂ) *
         T (MvPolynomial.basisDegreeOfLE κ (boxComplementIndex κ r)) := by
   classical
-  rw [MvPolynomial.algebraicSymbol_eq_sum,
-    show (∑ m : {m : σ →₀ ℕ // ∀ i, m i ≤ κ i},
-        MvPolynomial.C (MvPolynomial.boxChoose κ m.1 : ℂ) *
-          MvPolynomial.rename Sum.inl
-              (T (MvPolynomial.basisDegreeOfLE κ m)) *
-            MvPolynomial.rightComplementMonomial κ m.1) =
-      ∑ m ∈ Finset.univ,
-        MvPolynomial.C (MvPolynomial.boxChoose κ m.1 : ℂ) *
-          MvPolynomial.rename Sum.inl
-              (T (MvPolynomial.basisDegreeOfLE κ m)) *
-            MvPolynomial.rightComplementMonomial κ m.1 by rfl,
-    sourceCoefficientGeneral_sum]
-  rw [Finset.sum_eq_single (boxComplementIndex κ r)]
+  rw [MvPolynomial.algebraicSymbol_eq_sum, sourceCoefficientGeneral_sum,
+    Finset.sum_eq_single (boxComplementIndex κ r)]
   · rw [sourceCoefficientGeneral_symbolTerm]
     simp only [boxComplementIndex_involution, ite_eq_left]
     rw [boxChoose_boxComplementIndex]
   · intro m _hm hm
     rw [sourceCoefficientGeneral_symbolTerm]
-    have hne : r.1 ≠ (boxComplementIndex κ m).1 := by
-      intro h
-      apply hm
-      have hr : r = boxComplementIndex κ m := Subtype.ext h
-      simpa using (congrArg (boxComplementIndex κ) hr).symm
+    have hne : r.1 ≠ (boxComplementIndex κ m).1 := fun h =>
+      hm (by simpa using (congrArg (boxComplementIndex κ) (Subtype.ext h)).symm)
     simp [hne]
   · simp
 

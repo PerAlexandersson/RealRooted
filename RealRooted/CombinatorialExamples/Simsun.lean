@@ -110,24 +110,16 @@ lemma simsun_nonnegCoeffs_top_pos_and_above :
     induction m with
     | zero => simpa only [simsun_zero] using hasNonnegCoeffs_one
     | succ m ih =>
-        intro k
-        cases k with
-        | zero => rw [coeff_simsun_zero]; positivity
-        | succ k =>
-            rw [coeff_simsun_succ]
-            by_cases hk : k ≤ m / 2
-            · have hscale : 0 ≤ (m : ℝ) - 2 * k := by
-                exact_mod_cast (show 0 ≤ (m : ℤ) - 2 * k by lia)
-              exact add_nonneg (mul_nonneg hscale (ih k))
-                (mul_nonneg (by positivity) (ih (k + 1)))
-            · rw [coeff_eq_zero_of_natDegree_lt ((hdeg m).trans_lt (by lia : m / 2 < k)),
-                coeff_eq_zero_of_natDegree_lt
-                  ((hdeg m).trans_lt (by lia : m / 2 < k + 1))]
-              simp only [mul_zero, add_zero, le_refl]
+      rintro (_ | k)
+      · simp [coeff_simsun_zero]
+      · rw [coeff_simsun_succ]
+        refine add_nonneg ?_ (mul_nonneg (by positivity) (ih (k + 1)))
+        rcases le_or_gt k (m / 2) with hk | hk
+        · exact mul_nonneg (sub_nonneg.mpr (by exact_mod_cast (by lia : 2 * k ≤ m))) (ih k)
+        · simp [coeff_eq_zero_of_natDegree_lt ((hdeg m).trans_lt hk)]
   have hpos : 0 < (simsun n).leadingCoeff := by rr_row_leadingCoeff_pos
-  refine ⟨hnn n, ?_, ?_⟩
-  · simpa only [leadingCoeff, hdeg n] using hpos
-  · exact fun m hm => coeff_eq_zero_of_natDegree_lt ((hdeg n).trans_lt hm)
+  refine ⟨hnn n, ?_, fun m hm => coeff_eq_zero_of_natDegree_lt ((hdeg n).trans_lt hm)⟩
+  simpa only [leadingCoeff, hdeg n] using hpos
 
 lemma simsun_nonnegCoeffs (n : Nat) :
     HasNonnegCoeffs (simsun n) :=
