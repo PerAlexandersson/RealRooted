@@ -318,31 +318,18 @@ theorem mem_embeddedParkingFunctions_iff_isParkingWord {n : ℕ}
     rintro ⟨p, hp, rfl⟩
     exact (isParkingWord_parkingWordEmbed_iff p).mpr (mem_parkingFunctions_iff.mp hp)
   · intro hw
-    let s := Finset.univ.filter fun i : Fin (n + 1) => (w i).val < n + 1
-    have hs_subset : s ⊆ Finset.univ := by
-      intro i _
-      simp
-    have hsle : s.card ≤ n + 1 := by simpa using Finset.card_le_card hs_subset
-    have hsge : n + 1 ≤ s.card := by simpa [s] using hw (n + 1) le_rfl
-    have hseq : s = Finset.univ :=
-      Finset.eq_of_subset_of_card_le hs_subset (by simpa using hsge)
-    have hlt : ∀ i : Fin (n + 1), (w i).val < n + 1 := by
-      intro i
-      have hi : i ∈ s := by rw [hseq]; simp
-      exact (Finset.mem_filter.mp hi).2
+    have hlt : ∀ i, (w i).val < n + 1 := fun i => by
+      simpa using Finset.filter_card_eq (le_antisymm (Finset.card_filter_le _ _)
+        (by simpa using hw (n + 1) le_rfl)) i (Finset.mem_univ i)
     let p : Fin (n + 1) → Fin (n + 1) := fun i =>
-      Fin.castPred (w i) (by
-        intro hlast
-        have hlt' := hlt i
-        simp [hlast] at hlt')
+      Fin.castPred (w i) (Fin.ne_of_val_ne (by simpa using (hlt i).ne))
     have hpw : parkingWordEmbed p = w := by
       funext i
       apply Fin.ext
       simp [parkingWordEmbed, p, Fin.castPred]
     rw [embeddedParkingFunctions, Finset.mem_image]
-    refine ⟨p, mem_parkingFunctions_iff.mpr ?_, hpw⟩
-    apply (isParkingWord_parkingWordEmbed_iff p).mp
-    simpa [hpw] using hw
+    exact ⟨p, mem_parkingFunctions_iff.mpr
+      ((isParkingWord_parkingWordEmbed_iff p).mp (hpw ▸ hw)), hpw⟩
 
 /-- Every word has exactly one cyclic shift in the embedded parking family. -/
 theorem existsUnique_cyclicValueShift_mem_embeddedParkingFunctions {n : ℕ}

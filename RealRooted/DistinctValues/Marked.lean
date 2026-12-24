@@ -200,23 +200,17 @@ theorem markedPolynomial_properties (columns : List (ℕ × ℝ))
       ∀ H, (∀ c ∈ columns, c.1 ≤ H) →
         (markedPolynomial columns).vars ⊆ Finset.range H := by
   induction columns using List.reverseRecOn with
-  | nil =>
-      refine ⟨?_, MvPolynomial.HasNonnegCoeffs.one, MvRealStable.one.orZero, ?_⟩
-      · simpa using MvPolynomial.IsMultiaffine.C (σ := ℕ) (1 : ℝ)
-      · intro H hH
-        simp
+  | nil => exact ⟨by simpa using MvPolynomial.IsMultiaffine.C (σ := ℕ) (1 : ℝ),
+      MvPolynomial.HasNonnegCoeffs.one, MvRealStable.one.orZero, by simp⟩
   | append_singleton columns c ih =>
       have hsort := List.pairwise_append.mp hsorted
-      have hprev : ∀ d ∈ columns, 0 ≤ d.2 := fun d hd => ha d (List.mem_append_left _ hd)
-      obtain ⟨hma, hnn, hstable, hvars⟩ := ih hsort.1 hprev
-      have hbound : ∀ d ∈ columns, d.1 ≤ c.1 := fun d hd => hsort.2.2 d hd c (by simp)
-      have hc : 0 ≤ c.2 := ha c (by simp)
+      obtain ⟨hma, hnn, hstable, hvars⟩ :=
+        ih hsort.1 fun d hd => ha d (List.mem_append_left _ hd)
+      have hv := hvars c.1 fun d hd => hsort.2.2 d hd c (by simp)
       rw [markedPolynomial_append_singleton]
-      refine ⟨step_isMultiaffine hma _ _, step_hasNonnegCoeffs hma hnn _ hc,
-        step_mvRealStableOrZero hstable hma hnn (hvars c.1 hbound) c.2, ?_⟩
-      intro H hH
-      exact (vars_step_subset (hvars c.1 hbound) c.2).trans
-        (Finset.range_mono (hH c (by simp)))
+      exact ⟨step_isMultiaffine hma _ _, step_hasNonnegCoeffs hma hnn _ (ha c (by simp)),
+        step_mvRealStableOrZero hstable hma hnn hv c.2, fun H hH =>
+        (vars_step_subset hv c.2).trans (Finset.range_mono (hH c (by simp)))⟩
 
 /-- The main stability theorem for marked distinct-value polynomials. -/
 theorem markedPolynomial_mvRealStableOrZero (columns : List (ℕ × ℝ))

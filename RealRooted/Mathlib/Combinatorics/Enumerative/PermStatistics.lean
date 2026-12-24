@@ -117,32 +117,13 @@ theorem mem_peakSet {n : ℕ} {σ : Equiv.Perm (Fin n)} {j : Fin n} :
   rw [List.mem_peakSet]
   constructor
   · rintro ⟨hi, h, hleft, hright⟩
-    have hjlt : j.val < n := j.isLt
-    have hbound : j.val + 1 < n := by simpa only [List.length_ofFn] using h
-    let i : Fin n := ⟨j.val - 1, by lia⟩
-    let k : Fin n := ⟨j.val + 1, by lia⟩
-    refine ⟨i, k, ?_, ?_, ?_, ?_⟩
-    · dsimp [i]
-      lia
-    · dsimp [k]
-    · rw [List.getElem_ofFn, List.getElem_ofFn] at hleft
-      simpa using hleft
-    · rw [List.getElem_ofFn, List.getElem_ofFn] at hright
-      simpa using hright
-  · rintro ⟨i, k, hij, hjk, hleft, hright⟩
-    refine ⟨?_, ?_, ?_⟩
-    · lia
-    · have hklt : k.val < n := k.isLt
-      simpa only [List.length_ofFn] using (show j.val + 1 < n by lia)
-    · constructor
-      · rw [List.getElem_ofFn, List.getElem_ofFn]
-        have hi_eq : i = ⟨j.val - 1, by lia⟩ := Fin.ext (by lia)
-        rw [hi_eq] at hleft
-        simpa using hleft
-      · rw [List.getElem_ofFn, List.getElem_ofFn]
-        have hk_eq : k = ⟨j.val + 1, by lia⟩ := Fin.ext (by lia)
-        rw [hk_eq] at hright
-        simpa using hright
+    simp only [List.length_ofFn] at h
+    exact ⟨⟨j - 1, by lia⟩, ⟨j + 1, h⟩, Nat.sub_add_cancel hi, rfl, by simpa using hleft,
+      by simpa using hright⟩
+  · rintro ⟨⟨i, hi⟩, ⟨k, hk⟩, hij, hjk, hleft, hright⟩
+    obtain ⟨j, hj⟩ := j
+    subst hij hjk
+    exact ⟨by lia, by simpa using hk, by simpa using hleft, by simpa using hright⟩
 
 /-- Reversal transforms permutation descents using the word reversal formula. -/
 theorem descentSet_reverse {n : ℕ} (σ : Equiv.Perm (Fin n)) :

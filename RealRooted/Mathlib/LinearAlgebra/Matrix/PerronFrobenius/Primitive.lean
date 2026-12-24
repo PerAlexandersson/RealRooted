@@ -107,21 +107,11 @@ theorem maximizer_is_eigenvector (hA_prim : IsPrimitive A)
   have h_fund_ineq : r • v ≤ A *ᵥ v := by
     simpa [hr_def] using CollatzWielandt.le_mulVec hA_nonneg hv_nonneg hv_ne_zero
   by_contra h_ne
-  let z := A *ᵥ v - r • v
-  have hz_nonneg : ∀ i, 0 ≤ z i := fun i ↦ by
-    change 0 ≤ (A *ᵥ v) i - (r • v) i
-    exact sub_nonneg.mpr (h_fund_ineq i)
-  have hz_ne_zero : z ≠ 0 := by
-    contrapose h_ne
-    ext i
-    simpa [z, sub_eq_zero] using congr_fun h_ne i
   obtain ⟨y, hy_pos, r_lt_r_y⟩ :=
-    exists_pos_vector_collatzWielandtFn_gt_of_residual
-      hA_prim hv_nonneg hv_ne_zero rfl hz_nonneg hz_ne_zero
-  have r_ge_r_y_norm : collatzWielandtFn A ((∑ i, y i)⁻¹ • y) ≤ r := by
-    simpa [hr_def] using hv_max (inv_sum_smul_mem_stdSimplex_of_pos hy_pos)
-  have r_y_norm_eq_r_y : collatzWielandtFn A ((∑ i, y i)⁻¹ • y) = collatzWielandtFn A y :=
-    collatzWielandtFn_inv_sum_smul_of_pos A hy_pos
+    exists_pos_vector_collatzWielandtFn_gt_of_residual hA_prim hv_nonneg hv_ne_zero rfl
+      (fun i => sub_nonneg.mpr (h_fund_ineq i)) fun h => h_ne (sub_eq_zero.mp h)
+  have := hv_max (inv_sum_smul_mem_stdSimplex_of_pos hy_pos)
+  simp only [mem_ofPred_eq, collatzWielandtFn_inv_sum_smul_of_pos A hy_pos, ← hr_def] at this
   linarith
 
 omit [Nonempty n] in

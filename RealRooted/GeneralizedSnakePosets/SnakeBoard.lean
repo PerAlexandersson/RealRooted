@@ -39,60 +39,34 @@ the `(n + 1) × (n + 1)` square. -/
 theorem mem_snakeIncomparableBoard_replicate_R_cells {n r c : ℕ} :
     (r, c) ∈ (snakeIncomparableBoard (List.replicate n SnakeLetter.R)).cells ↔
       r ≤ n ∧ c ≤ n ∧ r ≤ c := by
+  rw [snakeIncomparableBoard, Finset.mem_filter]
+  simp only [List.length_replicate, Finset.product_eq_sprod, Finset.mem_product,
+    Finset.mem_range, Bool.and_eq_true, Bool.not_eq_true',
+    snakeElementReachable_replicate_R_rowCode_colCode_eq_false, true_and]
   constructor
-  · intro h
-    rw [snakeIncomparableBoard, Finset.mem_filter] at h
-    simp only [List.length_replicate] at h
-    rcases h with ⟨hbound, hcell⟩
-    have hbounds : r ≤ n ∧ c ≤ n := by simpa [Finset.mem_product] using hbound
-    rw [Bool.and_eq_true] at hcell
-    rcases hcell with ⟨_hrow_col, hcol_row⟩
-    have hrc : r ≤ c :=
-      (snakeElementReachable_replicate_R_colCode_rowCode_eq_false_iff
-        (n := n) (c := c) (r := r) hbounds.1).mp (by simpa using hcol_row)
-    exact ⟨hbounds.1, hbounds.2, hrc⟩
-  · rintro ⟨hr, hc, hrc⟩
-    rw [snakeIncomparableBoard, Finset.mem_filter]
-    simp only [List.length_replicate]
-    constructor
-    · simpa [Finset.mem_product] using ⟨hr, hc⟩
-    · rw [Bool.and_eq_true]
-      constructor
-      · simp [snakeElementReachable_replicate_R_rowCode_colCode_eq_false]
-      · have hfalse :=
-          (snakeElementReachable_replicate_R_colCode_rowCode_eq_false_iff
-            (n := n) (c := c) (r := r) hr).mpr hrc
-        simp [hfalse]
+  · rintro ⟨⟨h1, h2⟩, h⟩
+    exact ⟨by lia, by lia, (snakeElementReachable_replicate_R_colCode_rowCode_eq_false_iff
+      (by lia)).1 h⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨⟨by lia, by lia⟩,
+      (snakeElementReachable_replicate_R_colCode_rowCode_eq_false_iff h1).2 h3⟩
 
 /-- The cells of an all-`L` snake board form the lower triangular staircase in
 the `(n + 1) × (n + 1)` square. -/
 theorem mem_snakeIncomparableBoard_replicate_L_cells {n r c : ℕ} :
     (r, c) ∈ (snakeIncomparableBoard (List.replicate n SnakeLetter.L)).cells ↔
       r ≤ n ∧ c ≤ n ∧ c ≤ r := by
+  rw [snakeIncomparableBoard, Finset.mem_filter]
+  simp only [List.length_replicate, Finset.product_eq_sprod, Finset.mem_product,
+    Finset.mem_range, Bool.and_eq_true,
+    Bool.not_eq_true', snakeElementReachable_replicate_L_colCode_rowCode_eq_false, and_true]
   constructor
-  · intro h
-    rw [snakeIncomparableBoard, Finset.mem_filter] at h
-    simp only [List.length_replicate] at h
-    rcases h with ⟨hbound, hcell⟩
-    have hbounds : r ≤ n ∧ c ≤ n := by simpa [Finset.mem_product] using hbound
-    rw [Bool.and_eq_true] at hcell
-    rcases hcell with ⟨hrow_col, _hcol_row⟩
-    have hcr : c ≤ r :=
-      (snakeElementReachable_replicate_L_rowCode_colCode_eq_false_iff
-        (n := n) (r := r) (c := c) hbounds.2).mp (by simpa using hrow_col)
-    exact ⟨hbounds.1, hbounds.2, hcr⟩
-  · rintro ⟨hr, hc, hcr⟩
-    rw [snakeIncomparableBoard, Finset.mem_filter]
-    simp only [List.length_replicate]
-    constructor
-    · simpa [Finset.mem_product] using ⟨hr, hc⟩
-    · rw [Bool.and_eq_true]
-      constructor
-      · have hfalse :=
-          (snakeElementReachable_replicate_L_rowCode_colCode_eq_false_iff
-            (n := n) (r := r) (c := c) hc).mpr hcr
-        simp [hfalse]
-      · simp [snakeElementReachable_replicate_L_colCode_rowCode_eq_false]
+  · rintro ⟨⟨h1, h2⟩, h⟩
+    exact ⟨by lia, by lia, (snakeElementReachable_replicate_L_rowCode_colCode_eq_false_iff
+      (by lia)).1 h⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨⟨by lia, by lia⟩,
+      (snakeElementReachable_replicate_L_rowCode_colCode_eq_false_iff h2).2 h3⟩
 
 /-- In a final `R` suffix after a last-change index, every board cell whose row
 coordinate lies in the suffix has row weakly below column. -/
@@ -120,26 +94,14 @@ theorem mem_snakeIncomparableBoard_suffix_R_cells_iff
     (hc : c ≤ w.length - (last + 1))
     (hfinal : w.getD (w.length - 1) SnakeLetter.L = SnakeLetter.R) :
     (r, c) ∈ (snakeIncomparableBoard w).cells ↔ r ≤ c := by
-  constructor
-  · intro hcell
-    exact mem_snakeIncomparableBoard_suffix_R_cells_row_le_col
-      hlast hr hfinal hcell
-  · intro hrc
-    rw [snakeIncomparableBoard, Finset.mem_filter]
-    constructor
-    · simpa [Finset.mem_product] using
-        ⟨le_trans hr (Nat.sub_le _ _), le_trans hc (Nat.sub_le _ _)⟩
-    · rw [Bool.and_eq_true]
-      constructor
-      · have hfalse := snakeElementReachable_suffix_R_rowCode_colCode_eq_false
-          hlast hr hc hfinal
-        simp [hfalse]
-      · have hdrop : snakeRowCode r < snakeColCode c := by
-          simp [snakeRowCode, snakeColCode]
-          lia
-        have hfalse := snakeElementReachable_eq_false_of_target_lt
-          (w := w) (a := snakeColCode c) (b := snakeRowCode r) hdrop
-        simp [hfalse]
+  refine ⟨mem_snakeIncomparableBoard_suffix_R_cells_row_le_col hlast hr hfinal, fun hrc => ?_⟩
+  rw [snakeIncomparableBoard, Finset.mem_filter, Bool.and_eq_true, Bool.not_eq_true',
+    Bool.not_eq_true']
+  refine ⟨Finset.mem_product.2 ⟨Finset.mem_range.2 (by lia), Finset.mem_range.2 (by lia)⟩,
+    snakeElementReachable_suffix_R_rowCode_colCode_eq_false hlast hr hc hfinal,
+    snakeElementReachable_eq_false_of_target_lt ?_⟩
+  simp [snakeRowCode, snakeColCode]
+  lia
 
 /-- In a final `L` suffix after a last-change index, every board cell whose
 column coordinate lies in the suffix has column weakly below row. -/
