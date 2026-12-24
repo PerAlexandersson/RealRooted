@@ -3275,3 +3275,10 @@ public import RealRooted.BalancedArrays.Defs
 public import RealRooted.BalancedArrays.Main
 public import RealRooted.BalancedArrays.RowStep
 public import RealRooted.BalancedArrays.ShiftStep
+public import RealRooted.Challenges.Interlacing.MaTwoOperator
+public import RealRooted.MaTwoOperator.Defs
+public import RealRooted.MaTwoOperator.Necessity
+public import RealRooted.MaTwoOperator.Op
+public import RealRooted.MaTwoOperator.PartialFractions
+public import RealRooted.MaTwoOperator.Sufficiency
+public import RealRooted.MaTwoOperator.TheoremB
