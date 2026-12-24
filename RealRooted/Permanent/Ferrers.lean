@@ -588,30 +588,17 @@ private theorem prefix_telescope_eq :
         v i := by
   intro n
   induction n with
-  | zero =>
-      intro v i; simp [Fin.fin_one_eq_zero i]
+  | zero => intro v i; simp [Fin.fin_one_eq_zero i]
   | succ n ih =>
-      intro v i; rw [Fin.sum_univ_succ]
-      have key := fun j => ih (fun k => v k.succ) j
-      have hcs : ∀ r : Fin n, r.succ.castSucc = r.castSucc.succ :=
-        fun r => rfl
-      refine Fin.cases ?_ (fun j => ?_) i
-      · have h0 := key 0
-        simp only [prefixIndicator, Fin.zero_le, ite_true, mul_one] at h0 ⊢
-        simp only [Fin.succ_last, Fin.castSucc_zero,
-          Fin.succ_zero_eq_one] at h0 ⊢
-        simp only [hcs]
-        linarith
-      · have hj := key j
-        have e1 : ¬(j.succ ≤ (0 : Fin (n + 1)).castSucc) := by simp
-        have e2 : ∀ r : Fin n,
-            (j.succ ≤ r.succ.castSucc ↔ j ≤ r.castSucc) := by
-          intro r
-          simp
-        simp only [prefixIndicator, e1, ite_false, mul_zero] at hj ⊢
-        simp only [e2, Fin.succ_last] at hj ⊢
-        simp only [hcs]
-        linarith
+    intro v i
+    rw [Fin.sum_univ_succ]
+    refine Fin.cases ?_ (fun j => ?_) i
+    · have h0 := ih (fun k => v k.succ) 0
+      simp [prefixIndicator] at h0 ⊢
+      linarith
+    · have hj := ih (fun k => v k.succ) j
+      simp [prefixIndicator] at hj ⊢
+      linarith
 
 /-- Every decreasing vector is its signed constant part plus a nonnegative
 combination of prefix indicators. Its formal proof was

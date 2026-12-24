@@ -92,28 +92,10 @@ theorem prod_powersetCard_comp_perm {q : ℕ} (π : Equiv.Perm (Fin n)) (μ : Fi
         ((X : ℂ[X]) - C (∏ k, (μ ∘ π) (powersetEnum s k)))
       = ∏ s : Set.powersetCard (Fin n) q,
         ((X : ℂ[X]) - C (∏ k, μ (powersetEnum s k))) := by
-  -- the permutation acts on selections by taking images
-  have himg : ∀ (ρ : Equiv.Perm (Fin n)) (s : Set.powersetCard (Fin n) q),
-      ((s : Finset (Fin n)).image ρ) ∈ Set.powersetCard (Fin n) q := by
-    intro ρ s
-    rw [Set.powersetCard.mem_iff, Finset.card_image_of_injective _ ρ.injective]
-    exact Set.powersetCard.mem_iff.mp s.prop
-  refine Finset.prod_nbij'
-    (fun s => ⟨(s : Finset (Fin n)).image π, himg π s⟩)
-    (fun t => ⟨(t : Finset (Fin n)).image π.symm, himg π.symm t⟩)
-    (fun _ _ => Finset.mem_univ _) (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
-  · intro s _
-    apply Subtype.ext
-    simp [Finset.image_image, Function.comp_def]
-  · intro t _
-    apply Subtype.ext
-    simp [Finset.image_image, Function.comp_def]
-  · intro s _
-    congr 2
-    rw [prod_powersetEnum, prod_powersetEnum]
-    change ∏ i ∈ (s : Finset (Fin n)), μ (π i)
-      = ∏ i ∈ (s : Finset (Fin n)).image π, μ i
-    exact (Finset.prod_image fun x _ y _ h => π.injective h).symm
+  refine Fintype.prod_equiv ((Equiv.finsetCongr π).subtypeEquiv fun s => by
+    simp [Set.powersetCard.mem_iff]) _ _ fun s => ?_
+  rw [prod_powersetEnum, prod_powersetEnum]
+  simp [Finset.prod_map]
 
 /-! ### Algebraic simplicity of the Perron root -/
 

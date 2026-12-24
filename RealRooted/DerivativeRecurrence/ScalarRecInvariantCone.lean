@@ -103,21 +103,14 @@ private theorem pos_of_one_two_four_rec (c : ℕ → ℝ)
     norm_num [m, Finset.sum_range_succ]
     linarith [hrec r]
   have hbase : FormsPos forms (window 3 c 0) := by
-    intro i
-    fin_cases i <;> norm_num [forms, coordinate, window, hc0, hc1, hc2]
+    norm_num [FormsPos, Fin.forall_fin_succ, forms, coordinate, window, hc0, hc1, hc2]
   have hstep : ∀ r x, FormsPos forms x → FormsPos forms (companionStep 3 m r x) := by
-    intro r x hx i
-    have h0 := hx (0 : Fin 3)
-    have h1 := hx (1 : Fin 3)
-    have h2 := hx (2 : Fin 3)
-    fin_cases i <;>
-      norm_num [forms, coordinate, companionStep, m, Finset.sum_fin_eq_sum_range,
-        Finset.sum_range_succ] at h0 h1 h2 ⊢ <;>
-      linarith
-  have hinv := FormsPos.window_of_companionStep (m := m) (c := c) (forms := forms)
-    hsol hbase hstep n
-  have h := hinv (0 : Fin 3)
-  simpa [forms, coordinate, window] using h
+    intro r x hx
+    norm_num [FormsPos, Fin.forall_fin_succ, forms, coordinate, companionStep, m,
+      Finset.sum_fin_eq_sum_range, Finset.sum_range_succ] at hx ⊢
+    obtain ⟨h0, h1, h2⟩ := hx
+    refine ⟨?_, ?_, ?_⟩ <;> linarith
+  simpa [forms, coordinate, window] using FormsPos.window_of_companionStep hsol hbase hstep n 0
 
 /-- The closed form `(2^(n+1) - 1)^2` passes the order-three cone regression. -/
 example (n : ℕ) : 0 < (((2 : ℝ) ^ (n + 1) - 1) ^ 2) := by
@@ -148,22 +141,14 @@ private theorem pos_of_fib_sub_linear_rec (c : ℕ → ℝ)
     norm_num [m, Finset.sum_range_succ]
     linarith [hrec r]
   have hbase : FormsPos forms (window 4 c 0) := by
-    intro i
-    fin_cases i <;> norm_num [forms, coordinate, window, hc0, hc1, hc2, hc3]
+    norm_num [FormsPos, Fin.forall_fin_succ, forms, coordinate, window, hc0, hc1, hc2, hc3]
   have hstep : ∀ r x, FormsPos forms x → FormsPos forms (companionStep 4 m r x) := by
-    intro r x hx i
-    have h0 := hx (0 : Fin 4)
-    have h1 := hx (1 : Fin 4)
-    have h2 := hx (2 : Fin 4)
-    have h3 := hx (3 : Fin 4)
-    fin_cases i <;>
-      norm_num [forms, coordinate, companionStep, m, Finset.sum_fin_eq_sum_range,
-        Finset.sum_range_succ] at h0 h1 h2 h3 ⊢ <;>
-      linarith
-  have hinv := FormsPos.window_of_companionStep (m := m) (c := c) (forms := forms)
-    hsol hbase hstep n
-  have h := hinv (0 : Fin 4)
-  simpa [forms, coordinate, window] using h
+    intro r x hx
+    norm_num [FormsPos, Fin.forall_fin_succ, forms, coordinate, companionStep, m,
+      Finset.sum_fin_eq_sum_range, Finset.sum_range_succ] at hx ⊢
+    obtain ⟨h0, h1, h2, h3⟩ := hx
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+  simpa [forms, coordinate, window] using FormsPos.window_of_companionStep hsol hbase hstep n 0
 
 /-- The closed form `F(n+5) - n - 4` passes the order-four cone regression. -/
 example (n : ℕ) : 0 < (Nat.fib (n + 5) : ℝ) - n - 4 := by

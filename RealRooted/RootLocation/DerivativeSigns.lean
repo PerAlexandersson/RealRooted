@@ -54,28 +54,20 @@ private theorem pow_mul_leadingCoeff_mul_eval_iterate_derivative_nonneg {q : ℝ
     have hy0 : 0 < y := lt_of_not_ge h
     nlinarith [mul_pos (sq_pos_of_ne_zero hε) hy0]
   have h2 := leadingCoeff_mul_coeff_nonneg_of_isRealRootedIn_Iic h1 k
-  have hlin : (C ε * X + C x).natDegree = 1 := natDegree_linear hε
   have hlc : (q.comp (C ε * X + C x)).leadingCoeff = q.leadingCoeff * ε ^ q.natDegree := by
-    rw [leadingCoeff_comp (by rw [hlin]; exact one_ne_zero), leadingCoeff_linear hε]
+    rw [leadingCoeff_comp (by simp [natDegree_linear hε]),
+      leadingCoeff_linear hε]
   have hcoeff : (q.comp (C ε * X + C x)).coeff k =
       (derivative^[k] q).eval x / k.factorial * ε ^ k := by
     have : q.comp (C ε * X + C x) = (taylor x q).comp (C ε * X) := by
       rw [taylor_apply, comp_assoc]
       simp
-    have hd : (derivative^[k] q).eval x = k.factorial * (hasseDeriv k q).eval x := by
-      rw [← factorial_smul_hasseDeriv]
-      simp
-    rw [this, comp_C_mul_X_coeff, taylor_coeff, hd]
-    field_simp
+    rw [this, comp_C_mul_X_coeff, taylor_coeff, ← factorial_smul_hasseDeriv]
+    simp [Nat.factorial_ne_zero, mul_comm]
   rw [hlc, hcoeff] at h2
-  have hfac : (0 : ℝ) < k.factorial := by positivity
-  have : q.leadingCoeff * ε ^ q.natDegree * ((derivative^[k] q).eval x / k.factorial * ε ^ k) =
-      (ε ^ (q.natDegree + k) * q.leadingCoeff * (derivative^[k] q).eval x) / k.factorial := by
-    rw [pow_add]
-    ring
-  rw [this] at h2
-  exact (div_nonneg_iff.mp h2).elim (fun h ↦ h.1) fun h ↦
-    absurd h.2 (not_le.mpr hfac)
+  convert mul_nonneg (Nat.cast_nonneg k.factorial) h2 using 1
+  rw [pow_add]
+  field_simp
 
 /-- **Derivatives to the right of the roots.**  If every root of `q` is at most `x`, then every
 derivative of `q` at `x` has the sign of the leading coefficient of `q`. -/

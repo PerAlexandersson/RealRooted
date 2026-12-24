@@ -340,21 +340,11 @@ theorem positiveInsertionPolynomial_eq_core
   | cons a w ih =>
       rw [positiveInsertionPolynomial_cons hpos hnodup]
       cases w with
-      | nil =>
-          rw [comparisonBottomInsertionCore_singleton]
-          simp [comparisonBottomMonomial, comparisonBottomSupport]
+      | nil => simp [comparisonBottomMonomial, comparisonBottomSupport]
       | cons b w =>
-          have hposTail : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
-          have hnodupTail : (b :: w).Nodup :=
-            (List.nodup_cons.mp hnodup).2
-          change MvPolynomial.X 1 *
-                MvPolynomial.rename succEmbedding
-                  (comparisonBottomMonomial (b :: w)) +
-              (if a < b then 1 else MvPolynomial.X (b + 1)) *
-                positiveInsertionPolynomial (b :: w) = _
-          rw [ih hposTail hnodupTail,
-            comparisonBottomInsertionCore_cons_cons hnodup]
-          rw [map_add, map_mul]
+          dsimp only
+          rw [ih (fun x hx => hpos x (by simp [hx])) (List.nodup_cons.mp hnodup).2,
+            comparisonBottomInsertionCore_cons_cons hnodup, map_add, map_mul]
           by_cases hab : a < b <;>
             simp [hab, MvPolynomial.rename_X, succEmbedding] <;> ring
 

@@ -43,37 +43,15 @@ private lemma factor_bound {r z : ℂ} (hr : 0 < r.im) (hz : z.im ≤ 0) :
   rcases le_total ‖z‖ (2 * ‖r‖ + 1) with h | h <;> nlinarith
 
 /-- Product version of `factor_bound` over upper-half-plane points. -/
-private lemma prod_bound (z : ℂ) (hz : z.im ≤ 0) (s : Multiset ℂ)
+private theorem prod_bound (z : ℂ) (hz : z.im ≤ 0) (s : Multiset ℂ)
     (hs : ∀ r ∈ s, 0 < r.im) :
     (s.map fun r => r.im / (2 * (1 + ‖r‖))).prod *
         (1 + ‖z‖) ^ Multiset.card s ≤
       (s.map fun r => ‖z - r‖).prod := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-    simp only [Multiset.map_cons, Multiset.prod_cons,
-      Multiset.card_cons, pow_succ]
-    have ha := hs a (Multiset.mem_cons_self _ _)
-    have ih' := ih (fun r hr => hs r (Multiset.mem_cons_of_mem hr))
-    have hfa := factor_bound ha hz
-    have h0 :
-        0 ≤ (s.map fun r => r.im / (2 * (1 + ‖r‖))).prod *
-          (1 + ‖z‖) ^ Multiset.card s := by
-      apply mul_nonneg _ (by positivity)
-      apply Multiset.prod_nonneg
-      intro x hx
-      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
-      have := hs r (Multiset.mem_cons_of_mem hr)
-      positivity
-    calc
-      a.im / (2 * (1 + ‖a‖)) *
-            (s.map fun r => r.im / (2 * (1 + ‖r‖))).prod *
-          ((1 + ‖z‖) ^ Multiset.card s * (1 + ‖z‖)) =
-          (a.im / (2 * (1 + ‖a‖)) * (1 + ‖z‖)) *
-            ((s.map fun r => r.im / (2 * (1 + ‖r‖))).prod *
-              (1 + ‖z‖) ^ Multiset.card s) := by ring
-      _ ≤ ‖z - a‖ * (s.map fun r => ‖z - r‖).prod :=
-        mul_le_mul hfa ih' h0 (norm_nonneg _)
+  calc _ = (s.map fun r => r.im / (2 * (1 + ‖r‖)) * (1 + ‖z‖)).prod := by
+        rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate]
+    _ ≤ _ := Multiset.prod_map_le_prod_map₀ _ _
+        (fun r hr => by have := hs r hr; positivity) fun r hr => factor_bound (hs r hr) hz
 
 /-- Polynomials of bounded degree sufficiently close coefficientwise to a
 nonzero polynomial whose roots have positive imaginary part have the same

@@ -340,31 +340,18 @@ theorem preservesOrderedPF_one_row_iff {n : ℕ}
         IsPFPolynomial (M 0 j f + M 0 l g) := by
   constructor
   · intro hpres
-    constructor
-    · intro j p hp
-      have hout := hpres (singleInput j p) (singleInput_isOrderedPF j hp)
-      simpa [apply_singleInput M j p 0] using hout.1 0
-    · intro j l hjl f g hf hg hfg
-      have hout := hpres (pairInput j l f g) (pairInput_isOrderedPF hjl hf hg hfg)
-      simpa [apply_pairInput M hjl.ne f g 0] using hout.1 0
+    refine ⟨fun j p hp => ?_, fun j l hjl f g hf hg hfg => ?_⟩
+    · simpa [apply_singleInput M j p 0] using
+        (hpres (singleInput j p) (singleInput_isOrderedPF j hp)).1 0
+    · simpa [apply_pairInput M hjl.ne f g 0] using
+        (hpres (pairInput j l f g) (pairInput_isOrderedPF hjl hf hg hfg)).1 0
   · rintro ⟨hentry, hpair⟩ f hf
-    constructor
-    · intro i
-      have hi : i = 0 := Subsingleton.elim _ _
-      subst i
-      apply isPFPolynomial_fin_sum
-      · exact fun j => hentry j (f j) (hf.1 j)
-      · intro j l hjl
-        apply compatible_of_forall_nonneg_combo_isPF
-        intro a b ha hb
-        have hscaled := scaled_pair_isOrderedPF ha hb (hf.1 j) (hf.1 l) (hf.2 j l hjl)
-        have hrow := hpair j l hjl _ _ hscaled.1 hscaled.2.1 hscaled.2.2
-        have heq :
-            M 0 j (C a * f j) + M 0 l (C b * f l) =
-              C a * M 0 j (f j) + C b * M 0 l (f l) := by
-          simp only [map_C_mul]
-        rwa [heq] at hrow
-    · exact fun i k hik => False.elim ((ne_of_lt hik) (Subsingleton.elim i k))
+    refine ⟨fun i => ?_, fun i k hik => (hik.ne (Subsingleton.elim i k)).elim⟩
+    obtain rfl : i = 0 := Subsingleton.elim _ _
+    refine isPFPolynomial_fin_sum _ (fun j => hentry j (f j) (hf.1 j)) fun j l hjl => ?_
+    refine compatible_of_forall_nonneg_combo_isPF fun a b ha hb => ?_
+    have hs := scaled_pair_isOrderedPF ha hb (hf.1 j) (hf.1 l) (hf.2 j l hjl)
+    simpa only [map_C_mul] using hpair j l hjl _ _ hs.1 hs.2.1 hs.2.2
 
 /-- For one input column, preservation is equivalent to scalar
 preservation by every entry and the same-input comparison for every ordered row pair. -/

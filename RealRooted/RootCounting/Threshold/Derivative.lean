@@ -32,30 +32,20 @@ theorem prod_amp_sign {m : Multiset K} {ξ : K} (hm : ∀ r ∈ m, r < 0)
   induction m using Multiset.induction with
   | empty => simp
   | cons a t ih =>
-      have hta : ∀ r ∈ t, r < 0 := fun r hr => hm r (Multiset.mem_cons_of_mem hr)
-      have hnet : ∀ r ∈ t, r ≠ ξ := fun r hr => hne r (Multiset.mem_cons_of_mem hr)
-      have haneg : a < 0 := hm a (Multiset.mem_cons_self a t)
-      have hane : a ≠ ξ := hne a (Multiset.mem_cons_self a t)
-      have hIH := ih hta hnet
-      have hane0 : a ≠ 0 := ne_of_lt haneg
-      have hid : ξ / a - 1 = (ξ - a) / a := by field_simp
-      rw [Multiset.map_cons, Multiset.prod_cons, Multiset.filter_cons]
-      by_cases hlt : ξ < a
-      · rw [ite_eq_left hlt, Multiset.card_add, Multiset.card_singleton]
-        have hq : (0 : K) < (ξ - a) / a := div_pos_of_neg_of_neg (by linarith) haneg
-        have hfac : 1 - ξ / a < 0 := by linarith [hid, hq]
-        have hpow : (-1 : K) ^ (1 + Multiset.card (t.filter (fun r => ξ < r)))
-            = -((-1 : K) ^ (Multiset.card (t.filter (fun r => ξ < r)))) := by
-          rw [pow_add, pow_one]
-          ring
-        rw [hpow]
-        nlinarith [hIH, hfac]
-      · rw [ite_eq_right hlt]
-        simp only [zero_add]
-        have halt : a < ξ := lt_of_le_of_ne (not_lt.mp hlt) hane
-        have hq : (ξ - a) / a < 0 := div_neg_of_pos_of_neg (by linarith) haneg
-        have hfac : (0 : K) < 1 - ξ / a := by linarith [hid, hq]
-        nlinarith [hIH, hfac]
+    have haneg := hm a (Multiset.mem_cons_self a t)
+    have hane := hne a (Multiset.mem_cons_self a t)
+    have hIH := ih (fun r hr => hm r (Multiset.mem_cons_of_mem hr))
+      (fun r hr => hne r (Multiset.mem_cons_of_mem hr))
+    have hid : 1 - ξ / a = (a - ξ) / a := by field_simp [haneg.ne]
+    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.filter_cons]
+    by_cases hlt : ξ < a
+    · have hfac : 1 - ξ / a < 0 := hid ▸ div_neg_of_pos_of_neg (by linarith) haneg
+      rw [ite_eq_left hlt, Multiset.card_add, Multiset.card_singleton, pow_add, pow_one]
+      nlinarith
+    · have hfac : 0 < 1 - ξ / a := hid ▸ div_pos_of_neg_of_neg
+        (by linarith [lt_of_le_of_ne (not_lt.mp hlt) hane]) haneg
+      rw [ite_eq_right hlt, zero_add]
+      nlinarith
 
 /-- Filtering after erasing an element that fails the predicate changes nothing. -/
 theorem filter_erase_eq {α : Type*} {m : Multiset α} {a : α} {P : α → Prop}

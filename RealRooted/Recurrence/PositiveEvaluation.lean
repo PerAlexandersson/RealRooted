@@ -57,19 +57,12 @@ theorem positive_residue_of_recurrence {f : ℕ → ℝ} (order start : ℕ)
       · exact hstart n hlt hn hresidue
       · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_gt hlt)
         rw [Nat.add_comm order t, hrec]
-        apply Finset.sum_pos'
-        · exact fun i _ => mul_nonneg (ha t i) (hall (t + i))
-        · refine ⟨pivot, Finset.mem_univ _, ?_⟩
-          apply mul_pos (hpositive t)
-          apply ih (t + pivot) (by have := pivot.isLt; lia) (by lia)
-          have hmod : (t + (pivot : ℕ)) % period = (t + order) % period := by
-            calc
-              (t + (pivot : ℕ)) % period =
-                  (t % period + (pivot : ℕ) % period) % period := Nat.add_mod _ _ _
-              _ = (t % period + order % period) % period := by rw [hstep]
-              _ = (t + order) % period := (Nat.add_mod _ _ _).symm
-          rw [hmod]
-          simpa only [Nat.add_comm] using hresidue
+        refine Finset.sum_pos' (fun i _ => mul_nonneg (ha t i) (hall (t + i)))
+          ⟨pivot, Finset.mem_univ _, mul_pos (hpositive t)
+            (ih (t + pivot) (by have := pivot.isLt; lia) (by lia) ?_)⟩
+        rw [show (t + pivot) % period = (t + order) % period from Nat.ModEq.add_left t hstep,
+          Nat.add_comm]
+        exact hresidue
 
 /-- A nonzero evaluation certified through an earlier positive lag in the requested residue. -/
 theorem ne_zero_of_evaluation_recurrence {P : ℕ → ℝ[X]} (x sign : ℝ)

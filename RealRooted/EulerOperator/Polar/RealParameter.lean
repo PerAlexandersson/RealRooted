@@ -72,30 +72,22 @@ theorem positivePolarMultiplier_isFinitePFMultiplierSequence (n : ℕ)
     positivePolarMultiplier_nonneg a
   cases n with
   | zero =>
-      intro p hp hpdeg
-      exact isFinitePFMultiplierSequence_natDegree_zero
-        (gamma := positivePolarMultiplier a) hnonneg hp hpdeg
+      intro p
+      exact isFinitePFMultiplierSequence_natDegree_zero hnonneg
   | succ n =>
       have hcoef : 0 < a - ((n + 1 : ℕ) : ℝ) := sub_pos.mpr ha
-      have hn0 : (0 : ℝ) ≤ (n + 1 : ℕ) := by positivity
-      have ha0 : 0 ≤ a := by linarith
       have hlin :
           (C (a - ((n + 1 : ℕ) : ℝ)) * X + C a : ℝ[X]) =
             C (a - ((n + 1 : ℕ) : ℝ)) *
               (X + C (a / (a - ((n + 1 : ℕ) : ℝ)))) := by
-        rw [mul_add, ← C_mul]
-        congr 1
-        field_simp [hcoef.ne']
-      have hjensen :
-          IsPFPolynomial
-            (jensenPolynomial (n + 1) (positivePolarMultiplier a)) := by
-        rw [jensenPolynomial_positivePolarMultiplier (by lia) ha, hlin]
-        exact (isPFPolynomial_X_add_one.pow n).mul
-          ((isPFPolynomial_X_add_C (div_nonneg ha0 hcoef.le)).const_mul hcoef)
-      intro p hp hpdeg
-      exact isFinitePFMultiplierSequence_of_finiteMultiplierSequence
-        (n := n + 1) (gamma := positivePolarMultiplier a) hnonneg
-        ((finitePolyaSchur_nonneg hnonneg).2 hjensen) hp hpdeg
+        rw [mul_add, ← C_mul, mul_div_cancel₀ _ hcoef.ne']
+      intro p
+      refine isFinitePFMultiplierSequence_of_finiteMultiplierSequence hnonneg
+        ((finitePolyaSchur_nonneg hnonneg).2 ?_)
+      rw [jensenPolynomial_positivePolarMultiplier (by lia) ha, hlin]
+      exact (isPFPolynomial_X_add_one.pow n).mul
+        ((isPFPolynomial_X_add_C (div_nonneg ((Nat.cast_nonneg _).trans ha.le) hcoef.le)).const_mul
+          hcoef)
 
 /-- On a degree box below `a`, the positive polar multiplier realizes the
 real polar derivative `a p - X p'`. -/
