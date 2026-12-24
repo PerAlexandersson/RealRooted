@@ -302,33 +302,20 @@ private theorem matrix_main {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) �
   simpa using tendsto_const_nhds.add (((continuous_id.matrix_mulVec
     (continuous_const (y := v))).tendsto _).comp hlimN)
 
-private lemma repr_exp_smul {n : ℕ} {E : Type*}
+private theorem repr_exp_smul {n : ℕ} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     (b : Module.Basis (Fin (n + 1)) ℝ E) (T : E →L[ℝ] E) (t : ℝ) (z : E) :
     ⇑(b.repr (NormedSpace.exp (t • T) z)) =
       NormedSpace.exp (t • LinearMap.toMatrix b b T.toLinearMap) *ᵥ ⇑(b.repr z) := by
-  let f : (E →L[ℝ] E) →+* Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
-    (LinearMap.toMatrixAlgEquiv b).toRingEquiv.toRingHom.comp ContinuousLinearMap.toLinearMapRingHom
-  have hfl : ∀ S, f S =
-      (LinearMap.toMatrix b b).toLinearMap ((ContinuousLinearMap.coeLM ℝ) S) := by
-    intro S; ext i j; simp [f, LinearMap.toMatrixAlgEquiv_apply, LinearMap.toMatrix_apply]
-  have hf : Continuous f := by
-    have := LinearMap.continuous_of_finiteDimensional
-      ((LinearMap.toMatrix b b).toLinearMap ∘ₗ
-        (ContinuousLinearMap.coeLM ℝ : (E →L[ℝ] E) →ₗ[ℝ] (E →ₗ[ℝ] E)))
-    exact this.congr fun S => (hfl S).symm
-  have h := NormedSpace.map_exp_of_mem_ball (𝕂 := ℝ) f hf (t • T)
+  let f : (E →L[ℝ] E) →ₐ[ℝ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+    (LinearMap.toMatrixAlgEquiv b).toAlgHom.comp (Module.End.toContinuousLinearMap E).symm.toAlgHom
+  have h := NormedSpace.map_exp_of_mem_ball (𝕂 := ℝ) f
+    (LinearMap.continuous_of_finiteDimensional f.toLinearMap) (t • T)
     ((NormedSpace.expSeries_radius_eq_top ℝ (E →L[ℝ] E)).symm ▸ edist_lt_top _ _)
-  rw [hfl, hfl] at h
-  simp only [LinearEquiv.coe_coe, ContinuousLinearMap.coeLM_apply, map_smul] at h
-  calc
-    ⇑(b.repr (NormedSpace.exp (t • T) z)) =
-        LinearMap.toMatrix b b (NormedSpace.exp (t • T)).toLinearMap *ᵥ
-          ⇑(b.repr z) :=
-      (LinearMap.toMatrix_mulVec_repr b b
-        (NormedSpace.exp (t • T)).toLinearMap z).symm
-    _ = NormedSpace.exp (t • LinearMap.toMatrix b b T.toLinearMap) *ᵥ
-        ⇑(b.repr z) := congrArg (fun M => M *ᵥ ⇑(b.repr z)) h
+  refine (LinearMap.toMatrix_mulVec_repr b b (NormedSpace.exp (t • T)).toLinearMap z).symm.trans ?_
+  congr 1
+  simp only [f, map_smul] at h
+  exact h
 
 private lemma continuous_main {n : ℕ} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]

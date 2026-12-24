@@ -39,25 +39,18 @@ private theorem residual_recurrence (P : ℕ → ℝ[X])
       u * (3 - u) * ((P (j + 1)).eval (coordinate u) -
         amplitude P u * (1 / u) ^ (j + 1)) -
       u * ((P j).eval (coordinate u) - amplitude P u * (1 / u) ^ j) := by
-  have hu0 : u ≠ 0 := by linarith
-  have hu1 : u - 1 ≠ 0 := by linarith
-  have hu2 : 1 + 2 * u ≠ 0 := by linarith
   have hc := characteristic_coefficients hu
   intro j
   induction j with
   | zero =>
-      simp only [zero_add, hzero, eval_one, pow_zero, pow_one, mul_one]
-      dsimp [amplitude]
-      field_simp
-      ring
+    simp [hzero, amplitude]
+    field_simp
+    ring
   | succ j ih =>
-      have hr := congrArg (eval (coordinate u)) (hrec j)
-      simp only [eval_add, eval_sub, eval_mul, eval_X, eval_ofNat] at hr
-      rw [show j + 1 + 2 = j + 3 by lia, show j + 1 + 1 = j + 2 by lia]
-      rw [hc.1] at hr
-      simp only [pow_add, pow_one] at ih ⊢
-      field_simp at hr ih ⊢
-      linear_combination u ^ 2 * hr + ih
+    have hr := congrArg (eval (coordinate u)) (hrec j)
+    simp only [eval_add, eval_sub, eval_mul, eval_X, eval_ofNat, hc.1, pow_add, pow_one] at hr ih ⊢
+    field_simp at hr ih ⊢
+    linear_combination u ^ 2 * hr + ih
 
 private theorem quadratic_trig (q : ℕ → ℝ) (r θ : ℝ) (hr : r ≠ 0)
     (hq : ∀ j, q (j + 2) = 2 * r * cos θ * q (j + 1) - r ^ 2 * q j) :

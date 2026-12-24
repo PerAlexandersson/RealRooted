@@ -260,32 +260,24 @@ theorem lt_of_branchPolynomial_eq_zero {c₁ c₂ u₁ u₂ : ℝ} (hc₂0 : 0 <
 private theorem resolventPolynomial_pos_of_gt {x z t : ℝ} (hx : x < 0)
     (ht : 2 < t) (hroot : resolventPolynomial x t = 0) (hzt : t < z) :
     0 < resolventPolynomial x z := by
-  let a := t - 2
-  let b := z - 2
-  have ha : 0 < a := by dsimp [a]; linarith
-  have hb : a < b := by dsimp [a, b]; linarith
-  have hb0 : 0 < b := ha.trans hb
-  have hsq : 0 < (x - 1) ^ 2 := by nlinarith
+  obtain ⟨a, rfl⟩ : ∃ a, t = a + 2 := ⟨t - 2, by ring⟩
+  obtain ⟨b, rfl⟩ : ∃ b, z = b + 2 := ⟨z - 2, by ring⟩
+  have ha : 0 < a := by linarith
+  have hb : a < b := by linarith
+  have hb0 : 0 < b := by linarith
+  unfold resolventPolynomial at hroot ⊢
   by_cases hx1 : x ≤ -1
-  · have hid : a ^ 2 * resolventPolynomial x z - b ^ 2 * resolventPolynomial x t =
-        (b - a) * (a ^ 2 * b ^ 2 - 6 * (x + 1) * a * b +
+  · have hbr : 0 < a ^ 2 * b ^ 2 - 6 * (x + 1) * a * b + (x - 1) ^ 2 * (a + b) := by
+      nlinarith [mul_pos (show 0 < (x - 1) ^ 2 by nlinarith) (show 0 < a + b by linarith),
+        mul_nonneg (mul_nonneg (show 0 ≤ -(6 * (x + 1)) by linarith) ha.le) hb0.le]
+    refine (mul_pos_iff_of_pos_left (pow_pos ha 2)).1 ?_
+    have hid : a ^ 2 * ((b + 2) ^ 3 + (x - 1) * (b + 2) ^ 2 + 2 * (x - 1) * (b + 2) -
+        (x ^ 2 + 6 * x + 1)) = (b - a) * (a ^ 2 * b ^ 2 - 6 * (x + 1) * a * b +
           (x - 1) ^ 2 * (a + b)) := by
-      dsimp [a, b, resolventPolynomial]
-      ring
-    have hbr : 0 < a ^ 2 * b ^ 2 - 6 * (x + 1) * a * b +
-        (x - 1) ^ 2 * (a + b) := by
-      have hn : 0 ≤ -(6 * (x + 1)) := by linarith
-      have : 0 ≤ -(6 * (x + 1)) * a * b := by positivity
-      nlinarith [mul_pos hsq (show 0 < a + b by linarith)]
-    rw [hroot, mul_zero, sub_zero] at hid
-    have hpos := mul_pos (sub_pos.mpr hb) hbr
-    nlinarith [sq_nonneg a]
-  · have hid : resolventPolynomial x z - resolventPolynomial x t =
-        (b - a) * (a ^ 2 + a * b + b ^ 2 + (x + 5) * (a + b) + 6 * (x + 1)) := by
-      dsimp [a, b, resolventPolynomial]
-      ring
-    have hbr : 0 < a ^ 2 + a * b + b ^ 2 + (x + 5) * (a + b) + 6 * (x + 1) := by
-      have hx1' : -1 < x := lt_of_not_ge hx1
+      linear_combination b ^ 2 * hroot
+    rw [hid]
+    exact mul_pos (sub_pos.mpr hb) hbr
+  · have hbr : 0 < a ^ 2 + a * b + b ^ 2 + (x + 5) * (a + b) + 6 * (x + 1) := by
       have hx5 : 0 < x + 5 := by linarith
       have hx6 : 0 < 6 * (x + 1) := by linarith
       positivity

@@ -110,30 +110,19 @@ theorem rootCountCompatible_jensen_translate
     {eps : ℝ} (heps : 0 < eps) :
     LiuOppositeSigns.RootCountCompatible
       (A.comp (X + C eps)) (X * B.comp (X + C eps)) := by
-  have hTB_const : 0 < (B.comp (X + C eps)).coeff 0 :=
-    (hB.comp_X_add_C_and_coeff_zero_pos hB0 heps).2
-  have hTB0 : B.comp (X + C eps) ≠ 0 := by
-    intro hzero
-    exact hTB_const.ne' (by rw [hzero]; simp)
+  have hTB0 : B.comp (X + C eps) ≠ 0 := fun hzero =>
+    (hB.comp_X_add_C_and_coeff_zero_pos hB0 heps).2.ne' (by simp [hzero])
   intro x
   rw [LiuOppositeSigns.rootCountAtOrAbove_X_mul hTB0 x,
     LiuOppositeSigns.rootCountAtOrAbove_comp_X_add_C A eps x,
     LiuOppositeSigns.rootCountAtOrAbove_comp_X_add_C B eps x]
-  by_cases hx : x ≤ 0
-  · by_cases hs : x + eps ≤ 0
-    · have hs_bound := hcount (x + eps)
-      rw [LiuOppositeSigns.rootCountAtOrAbove_X_mul hB0 (x + eps),
-        ite_eq_left hs] at hs_bound
-      simpa [hx] using hs_bound
-    · have hs_pos : 0 < x + eps := lt_of_not_ge hs
-      rw [hA.rootCountAtOrAbove_eq_zero_of_pos hs_pos,
-        hB.rootCountAtOrAbove_eq_zero_of_pos hs_pos]
-      simp [hx]
-  · have hx_pos : 0 < x := lt_of_not_ge hx
-    have hs_pos : 0 < x + eps := by linarith
-    rw [hA.rootCountAtOrAbove_eq_zero_of_pos hs_pos,
-      hB.rootCountAtOrAbove_eq_zero_of_pos hs_pos]
-    simp [hx]
+  by_cases hs : x + eps ≤ 0
+  · have hs_bound := hcount (x + eps)
+    rw [LiuOppositeSigns.rootCountAtOrAbove_X_mul hB0 (x + eps), ite_eq_left hs] at hs_bound
+    simpa [show x ≤ 0 by linarith] using hs_bound
+  · rw [hA.rootCountAtOrAbove_eq_zero_of_pos (lt_of_not_ge hs),
+      hB.rootCountAtOrAbove_eq_zero_of_pos (lt_of_not_ge hs)]
+    split_ifs <;> simp
 
 /-- Positive translation preserves Jensen-pencil compatibility. -/
 theorem compatible_jensen_translate

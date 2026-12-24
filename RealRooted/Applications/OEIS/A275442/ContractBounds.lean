@@ -26,26 +26,20 @@ theorem residual_gap_contract {k : ℝ} (hk : 1 < k) :
   let D := (k + 1) ^ 2 * (k * (k + 1) - 1)
   have hk0 : 0 < k := by linarith
   have hw : 0 < k * (k + 1) - 1 := by nlinarith
-  have hm : 2 * k + 1 ≠ 0 := by linarith
-  have hD : 0 < D := by dsimp [D]; positivity
-  have hplus : D * (1 - t + u) = k ^ 3 + 4 * k ^ 2 + k - 1 := by
+  have hD : 0 < D := mul_pos (pow_pos (by linarith) 2) hw
+  have h : D * (1 - t + u) = k ^ 3 + 4 * k ^ 2 + k - 1 ∧
+      D * (1 - t - u) = 3 * k ^ 3 + 2 * k ^ 2 - 3 * k - 1 := by
+    have : 2 * k + 1 ≠ 0 := by linarith
     dsimp [D, t, u, dominantCoeff, residualCoeff, scale]
-    field_simp; ring
-  have hminus : D * (1 - t - u) = 3 * k ^ 3 + 2 * k ^ 2 - 3 * k - 1 := by
-    dsimp [D, t, u, dominantCoeff, residualCoeff, scale]
-    field_simp; ring
-  have hp0 : 0 < k ^ 3 + 4 * k ^ 2 + k - 1 := by nlinarith [pow_pos hk0 3]
-  have hm0 : 0 < 3 * k ^ 3 + 2 * k ^ 2 - 3 * k - 1 := by
-    have hid : 3 * k ^ 3 + 2 * k ^ 2 - 3 * k - 1 =
-        3 * (k - 1) ^ 3 + 11 * (k - 1) ^ 2 + 10 * (k - 1) + 1 := by ring
-    rw [hid]
-    have ht : 0 < k - 1 := by linarith
-    positivity
-  have hp : 0 < 1 - t + u := (mul_pos_iff_of_pos_left hD).mp (by rwa [hplus])
-  have hn : 0 < 1 - t - u := (mul_pos_iff_of_pos_left hD).mp (by rwa [hminus])
-  have hu : |u| < 1 - t := abs_lt.mpr ⟨by linarith, by linarith⟩
+    constructor <;> field_simp <;> ring
+  have hp : 0 < 1 - t + u := (mul_pos_iff_of_pos_left hD).mp (by
+    rw [h.1]
+    nlinarith [pow_pos hk0 3])
+  have hn : 0 < 1 - t - u := (mul_pos_iff_of_pos_left hD).mp (by
+    rw [h.2]
+    nlinarith [pow_pos (sub_pos.2 hk) 3, pow_pos (sub_pos.2 hk) 2])
   change |u| + t < 1
-  linarith
+  linarith [(abs_lt.mpr ⟨by linarith, by linarith⟩ : |u| < 1 - t)]
 
 /-- The dominant scale exceeds the quadratic envelope needed for all four seeds. -/
 theorem dominantCoeff_envelope {k : ℝ} (hk : 1 < k) : k ^ 2 / 2 < dominantCoeff k := by

@@ -1013,25 +1013,19 @@ private theorem rename_stageIsolate_partialBlockwisePolarizationBasis
       MvPolynomial.rename Sum.inl
           (sourcePolarizationStageRestBasis κ S i m) *
         MvPolynomial.X (Sum.inr default) ^ m.1 i := by
-  classical
   unfold partialBlockwisePolarizationBasis sourcePolarizationStageRestBasis
   simp only [map_prod]
-  rw [Fintype.prod_eq_prod_compl_mul i]
+  rw [Fintype.prod_eq_prod_compl_mul i, Fintype.prod_eq_prod_compl_mul i]
+  simp only [ne_eq, ↓reduceDIte, map_one, mul_one, hi, map_pow, MvPolynomial.rename_X]
   congr 1
-  · rw [Fintype.prod_eq_prod_compl_mul i]
-    simp only [ne_eq, ↓reduceDIte, map_one, mul_one]
-    apply Finset.prod_congr rfl
-    intro j hj
+  · refine Finset.prod_congr rfl fun j hj => ?_
     have hji : j ≠ i := by simpa using hj
-    simp only [hji, ↓reduceDIte]
     by_cases hjS : j ∈ S
-    · simp only [hjS, ↓reduceDIte, MvPolynomial.rename_rename]
+    · simp only [hji, hjS, ↓reduceDIte, MvPolynomial.rename_rename]
       congr 1
-    · simp only [hjS, ↓reduceDIte, map_pow, MvPolynomial.rename_X]
-      simp [stageRawEmbedding, stageRestRawEmbedding,
-        sourcePolarizationStageIsolateEquiv, hji]
-  · simp only [hi, ↓reduceDIte, map_pow, MvPolynomial.rename_X]
-    simp [stageRawEmbedding, sourcePolarizationStageIsolateEquiv]
+    · simp only [hji, hjS, ↓reduceDIte, map_pow, MvPolynomial.rename_X]
+      simp [stageRawEmbedding, stageRestRawEmbedding, sourcePolarizationStageIsolateEquiv, hji]
+  · simp [stageRawEmbedding, sourcePolarizationStageIsolateEquiv]
 
 private theorem rename_stageInstall_sourcePolarizationStageRestBasis
     {σ : Type*} [Fintype σ] [DecidableEq σ]
@@ -1043,23 +1037,17 @@ private theorem rename_stageInstall_sourcePolarizationStageRestBasis
           MvPolynomial.rename Sum.inr
             (_root_.RealRooted.polarization (κ i) (Polynomial.X ^ m.1 i))) =
       partialBlockwisePolarizationBasis κ (insert i S) m := by
-  classical
   unfold sourcePolarizationStageRestBasis partialBlockwisePolarizationBasis
   simp only [map_mul, MvPolynomial.rename_rename, map_prod]
-  rw [Fintype.prod_eq_prod_compl_mul i]
+  rw [Fintype.prod_eq_prod_compl_mul i, Fintype.prod_eq_prod_compl_mul i]
   simp only [↓reduceDIte, map_one, mul_one]
-  rw [Fintype.prod_eq_prod_compl_mul i]
-  apply congrArg₂ (· * ·)
-  · apply Finset.prod_congr rfl
-    intro j hj
+  congr 1
+  · refine Finset.prod_congr rfl fun j hj => ?_
     have hji : j ≠ i := by simpa using hj
-    simp only [hji, ↓reduceDIte]
     by_cases hjS : j ∈ S
-    · simp only [hjS, Finset.mem_insert, or_true, ↓reduceDIte,
-        MvPolynomial.rename_rename]
+    · simp only [hji, hjS, Finset.mem_insert, or_true, ↓reduceDIte, MvPolynomial.rename_rename]
       congr 1
-    · have hjInsert : j ∉ insert i S := by simp [Finset.mem_insert, hji, hjS]
-      simp only [hjS, hjInsert, ↓reduceDIte, map_pow, MvPolynomial.rename_X]
+    · simp only [hji, hjS, Finset.mem_insert, or_self, ↓reduceDIte, map_pow, MvPolynomial.rename_X]
       rfl
   · simp only [Finset.mem_insert_self, ↓reduceDIte]
     congr 1

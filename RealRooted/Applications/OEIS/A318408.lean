@@ -166,24 +166,18 @@ theorem restrictedEulerian_add_two (m : ℕ) :
   have c0 := one_sub_X_sq_mul_restrictedEulerian m
   have c1 := one_sub_X_sq_mul_restrictedEulerian (m + 1)
   have c2 := one_sub_X_sq_mul_restrictedEulerian (m + 2)
-  rw [generalizedEulerian_succ 1 (m + 2)] at c2
-  rw [generalizedEulerian_succ 1 (m + 1)] at c1 c2
-  rw [generalizedEulerian_succ 1 m] at c0 c1 c2
+  simp only [generalizedEulerian_succ 1 (m + 2), generalizedEulerian_succ 1 (m + 1),
+    generalizedEulerian_succ 1 m] at c0 c1 c2
   have d0 := congrArg derivative c0
   have dd0 := congrArg derivative d0
   have d1 := congrArg derivative c1
-  have hne : (1 - X : ℝ[X]) ^ 4 ≠ 0 := by
-    refine pow_ne_zero 4 fun h ↦ ?_
-    have := congrArg (eval 0) h
-    simp at this
-  apply mul_left_cancel₀ hne
-  rw [nextRow]
-  simp only [derivative_mul, derivative_sq, derivative_one, derivative_X,
+  apply mul_left_cancel₀ (a := (1 - X : ℝ[X]) ^ 4)
+    (pow_ne_zero 4 (sub_ne_zero.2 (ne_of_apply_ne (eval 0) (by simp))))
+  simp only [nextRow, derivative_mul, derivative_sq, derivative_one, derivative_X,
     derivative_natCast, derivative_ofNat, derivative_zero, map_mul, map_add, map_sub,
     map_one, map_ofNat, map_natCast, one_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
     at c0 c1 c2 d0 dd0 d1 ⊢
-  linear_combination (1 - X) ^ 2 * c2
-    - (1 + ((m : ℝ[X]) + 2) * X) * (1 - X) ^ 2 * c1
+  linear_combination (1 - X) ^ 2 * c2 - (1 + ((m : ℝ[X]) + 2) * X) * (1 - X) ^ 2 * c1
     - (3 * X - X ^ 2) * ((1 - X) ^ 2 * d1 + 2 * (1 - X) * c1)
     + 4 * (m : ℝ[X]) * X * (1 - X) ^ 2 * c0
     + (4 * X - (6 - 2 * (m : ℝ[X])) * X ^ 2) * ((1 - X) ^ 2 * d0 + 2 * (1 - X) * c0)

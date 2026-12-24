@@ -97,34 +97,19 @@ lemma constantCoeff_mobiusDen (G : ℝ⟦X⟧) :
 theorem riccati_mobius {c : ℝ} {G H : ℝ⟦X⟧} (hG : Riccati c G)
     (hH : H * (1 - X ^ 2 - X * G) = (1 - X ^ 2) * (G + X)) : Riccati (c + 2) H := by
   have hD := congrArg D hH
-  have hDn : D (1 - X ^ 2 - X * G) = -2 * X - G - X * D G := by
-    simp only [map_sub, Derivation.map_one_eq_zero, Derivation.leibniz_pow, Derivation.leibniz,
-      derivative_X, smul_eq_mul]
-    ring
-  have hN : D ((1 - X ^ 2) * (G + X)) = -2 * X * (G + X) + (1 - X ^ 2) * (D G + 1) := by
-    simp only [map_sub, map_add, Derivation.map_one_eq_zero, Derivation.leibniz_pow,
-      Derivation.leibniz, derivative_X, smul_eq_mul]
-    ring
-  rw [Derivation.leibniz, hDn, hN, smul_eq_mul, smul_eq_mul] at hD
-  have hne : (1 - X ^ 2 - X * G : ℝ⟦X⟧) ^ 2 ≠ 0 := by
-    apply pow_ne_zero
-    intro h0
-    have := constantCoeff_mobiusDen G
-    rw [h0, map_zero] at this
-    exact zero_ne_one this
-  have hC : (C ((c + 2) / 2) : ℝ⟦X⟧) = C (c / 2) + 1 := by
-    rw [show (c + 2) / 2 = c / 2 + 1 by ring, map_add, map_one]
+  simp only [Derivation.leibniz, map_sub, map_add, Derivation.map_one_eq_zero,
+    Derivation.leibniz_pow, derivative_X, smul_eq_mul] at hD
+  have hne : (1 - X ^ 2 - X * G : ℝ⟦X⟧) ^ 2 ≠ 0 :=
+    pow_ne_zero 2 fun h0 => by simpa using congrArg constantCoeff h0
   have key : (1 - X ^ 2 - X * G) ^ 2 *
       ((1 - X ^ 2) * D H + X * H - C ((c + 2) / 2) * (H ^ 2 + 1 - X ^ 2)) = 0 := by
     unfold Riccati at hG
-    rw [hC]
+    rw [show (c + 2) / 2 = c / 2 + 1 by ring, map_add, map_one]
     linear_combination (1 - X ^ 2) * (1 - X ^ 2 - X * G) * hD +
       (-(1 - X ^ 2) * (-2 * X - G - X * D G) + X * (1 - X ^ 2 - X * G) -
         (C (c / 2) + 1) * (H * (1 - X ^ 2 - X * G) + (1 - X ^ 2) * (G + X))) * hH +
       (1 - X ^ 2) * hG
-  rcases mul_eq_zero.mp key with h | h
-  · exact absurd h hne
-  · unfold Riccati; exact sub_eq_zero.mp h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp key).resolve_left hne)
 
 /-! ### The centered generating function -/
 

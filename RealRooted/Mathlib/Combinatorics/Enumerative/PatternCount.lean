@@ -133,22 +133,10 @@ private theorem reverse_sublistsLen_perm (n : ℕ) (l : List α) :
       simp
     | succ n =>
       rw [List.reverse_cons]
-      have h₁₀ := sublistsLen_append_one_perm (n + 1) l.reverse a
-      have h₁ :
-          (List.sublistsLen (n + 1) (l.reverse ++ [a])).Perm
-            (List.map (fun s => s ++ [a]) (List.sublistsLen n l.reverse) ++
-              List.sublistsLen (n + 1) l.reverse) := by
-        simpa using h₁₀
-      have h₁' := h₁.trans (((ih n).map (fun s => s ++ [a])).append (ih (n + 1)))
-      have hmap :
-          List.map (fun s => s ++ [a])
-              ((List.sublistsLen n l).reverse.map List.reverse) =
-            (List.map (List.cons a) (List.sublistsLen n l)).reverse.map
-              List.reverse := by
-        simp
-      rw [hmap] at h₁'
-      simpa [List.sublistsLen_succ_cons, List.map_append, List.map_map,
-        List.append_assoc] using h₁'
+      have h₁ := (sublistsLen_append_one_perm (n + 1) l.reverse a).trans
+        (((ih n).map (fun s => s ++ [a])).append (ih (n + 1)))
+      simpa [List.sublistsLen_succ_cons, List.map_append, List.map_map, List.append_assoc,
+      Function.comp_def] using h₁
 
 /-- Reversing both words and patterns preserves the number of occurrences. -/
 theorem patternCount_reverse [LinearOrder α] [LinearOrder β]

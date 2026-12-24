@@ -104,18 +104,10 @@ theorem riemannXi_eq_zero_iff (s : ℂ) :
       exact completedRiemannZeta_neg_even_ne_zero n h
   · rintro ⟨h, htriv, -⟩
     rw [riemannZeta_def_of_ne_zero hs0, div_eq_zero_iff] at h
-    rcases h with h | h
-    · exact h
-    · obtain ⟨n, hn⟩ := Gammaℝ_eq_zero_iff.mp h
-      cases n with
-      | zero =>
-          simp only [Nat.cast_zero, mul_zero, neg_zero] at hn
-          exact (hs0 hn).elim
-      | succ n =>
-          apply (htriv ⟨n, ?_⟩).elim
-          rw [hn]
-          push_cast
-          ring
+    refine h.resolve_right fun h => ?_
+    obtain ⟨_ | n, hn⟩ := Gammaℝ_eq_zero_iff.mp h
+    · exact hs0 (by simpa using hn)
+    · exact htriv ⟨n, by simpa using hn⟩
 
 /-- Mathlib's Riemann hypothesis is equivalent to the critical-line statement for xi. -/
 theorem riemannHypothesis_iff_riemannXi_zeros :

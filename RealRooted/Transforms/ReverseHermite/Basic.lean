@@ -117,22 +117,11 @@ theorem reverseHermiteBasis_monic_natDegree :
             (reverseHermiteBasis (R := ℝ) (n + 1)).natDegree := by
         rw [natDegree_C_mul (by positivity), hn.2, hn1.2]
         lia
-      have hinnerMonic :
-          (reverseHermiteBasis (R := ℝ) (n + 1) +
-            C ((n : ℝ) + 1) * reverseHermiteBasis n).Monic := by
-        apply hn1.1.add_of_left
-        rw [degree_eq_natDegree
-            (mul_ne_zero (C_ne_zero.mpr (by positivity)) hn.1.ne_zero),
-          degree_eq_natDegree hn1.1.ne_zero]
-        exact_mod_cast hdegree
-      have hinnerDegree :
-          (reverseHermiteBasis (R := ℝ) (n + 1) +
-            C ((n : ℝ) + 1) * reverseHermiteBasis n).natDegree = n + 1 := by
-        rw [natDegree_add_eq_left_of_natDegree_lt hdegree, hn1.2]
-      constructor
-      · exact monic_X.mul hinnerMonic
-      · rw [monic_X.natDegree_mul hinnerMonic, natDegree_X, hinnerDegree]
-        lia
+      have hinner := hn1.1.add_of_left (degree_lt_degree hdegree)
+      refine ⟨monic_X.mul hinner, ?_⟩
+      rw [monic_X.natDegree_mul hinner, natDegree_X, natDegree_add_eq_left_of_natDegree_lt hdegree,
+        hn1.2]
+      lia
 
 /-- The reverse-Hermite transform preserves the top nonzero coefficient. -/
 theorem coeff_reverseHermiteTransform_natDegree {p : ℝ[X]} (hp : p ≠ 0) :
