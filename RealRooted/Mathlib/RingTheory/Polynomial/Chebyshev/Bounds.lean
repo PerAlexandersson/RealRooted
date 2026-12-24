@@ -177,23 +177,15 @@ private theorem one_le_eval_U_of_small {m : ℕ} {x : K} (hx0 : 0 ≤ x) (hx1 : 
     have h := congrArg (eval x) (U_succ_sub_U K i)
     simp only [eval_sub, eval_mul, eval_one, eval_X, eval_ofNat, eval_finsetSum] at h
     push_cast at h ⊢
-    have hsum : ∑ j ∈ range (i + 1), (U K j).eval x ≤ ∑ j ∈ range (i + 1), ((j : K) + 1) :=
-      sum_le_sum fun j _ ↦ (le_abs_self _).trans (abs_eval_U_le j habs)
-    have hgauss : ∑ j ∈ range (i + 1), ((j : K) + 1) ≤ (m : K) ^ 2 := by
-      have hcard : ∀ j ∈ range (i + 1), (j : K) + 1 ≤ m := fun j hj ↦ by
-        have : j + 1 ≤ m := by have := mem_range.mp hj; lia
-        exact_mod_cast this
-      calc ∑ j ∈ range (i + 1), ((j : K) + 1) ≤ ∑ _j ∈ range (i + 1), (m : K) := sum_le_sum hcard
+    have hsum : ∑ j ∈ range (i + 1), (U K j).eval x ≤ (m : K) ^ 2 := by
+      have hi' : (i + 1 : K) ≤ m := by exact_mod_cast hi.le
+      calc _ ≤ ∑ _j ∈ range (i + 1), (m : K) := sum_le_sum fun j hj ↦
+            (le_abs_self _).trans ((abs_eval_U_le j habs).trans (by
+              have := mem_range.mp hj
+              exact_mod_cast (by lia : j + 1 ≤ m)))
         _ = (i + 1) * m := by simp
-        _ ≤ m * m := by
-          have : (i + 1 : K) ≤ m := by exact_mod_cast hi.le
-          nlinarith [(m.cast_nonneg : (0 : K) ≤ m)]
-        _ = (m : K) ^ 2 := by ring
-    have hpos : 0 ≤ 1 - x := by linarith
-    have : 2 * (1 - x) * ∑ j ∈ range (i + 1), (U K j).eval x < 1 := by
-      have hm2 : 0 ≤ (m : K) ^ 2 := sq_nonneg _
-      nlinarith [mul_le_mul_of_nonneg_left (hsum.trans hgauss) hpos]
-    linarith
+        _ ≤ (m : K) ^ 2 := by nlinarith [(m.cast_nonneg : (0 : K) ≤ m)]
+    nlinarith [mul_le_mul_of_nonneg_left hsum (sub_nonneg.2 hx1), sq_nonneg (m : K)]
 
 /-- `|U_(2m)(x)| ≤ 1 + 2m x²` for `|x| ≤ 1`. -/
 theorem abs_eval_U_two_mul_le (m : ℕ) {x : K} (hx : |x| ≤ 1) :

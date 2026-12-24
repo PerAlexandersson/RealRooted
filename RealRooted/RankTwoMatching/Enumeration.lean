@@ -189,22 +189,12 @@ theorem orientationOf_orientationVertexEquiv_eq
         (orientationVertexEquiv hM o ho) e he' = o e he := by
   let hdisj := orientationVertices_disjoint hM o ho
   let f := orientationVertexEquiv hM o ho
-  let x := orientationOfDisjointEquiv hdisj f e he'
-  have hxA : x ∈ orientationLeftVertices o :=
-    ((edgeIndexEquiv hdisj f).symm ⟨e, he'⟩).2
-  have hxedge : x ∈ e.1 :=
-    orientationOfDisjointEquiv_mem hdisj f e he'
-  have hspec : s(o e he, Sym2.Mem.other' (ho e he)) = e.1 :=
-    Sym2.other_spec' (ho e he)
-  rw [← hspec] at hxedge
-  simp only [Sym2.mem_iff] at hxedge
-  rcases hxedge with hx | hx
-  · exact hx
-  · exfalso
-    have hxB : x ∈ orientationRightVertices o ho := by
-      rw [orientationRightVertices, Finset.mem_image]
-      exact ⟨⟨e, he⟩, by simp, hx.symm⟩
-    exact (Finset.disjoint_left.mp hdisj hxA) hxB
+  have hxedge := orientationOfDisjointEquiv_mem hdisj f e he'
+  rw [← Sym2.other_spec' (ho e he), Sym2.mem_iff] at hxedge
+  refine hxedge.resolve_right fun hx => ?_
+  refine Finset.disjoint_left.mp hdisj ((edgeIndexEquiv hdisj f).symm ⟨e, he'⟩).2 ?_
+  simp only [orientationRightVertices, Finset.mem_image]
+  exact ⟨⟨e, he⟩, by simp, hx.symm⟩
 
 theorem disjointEquivToOrientedMatching_orientedMatchingToDisjointEquiv
     {k : ℕ} (x : OrientedKMatching (V := V) k) :

@@ -732,30 +732,22 @@ theorem one_sub_fs_fzc_re_pos {σ : ℝ} (hσ : 0 ≤ σ) :
     rw [hnsq, div_inv_eq_mul]; simp only [fzcInv]; ring
   rw [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, sub_zero, hre_zc]
-  have hR2 : 0 < (fR σ) ^ 2 := sq_pos_of_pos (fR_pos σ)
-  have hsu1 : 1 ≤ fsu σ := by
-    have h0 : fsu 0 = 1 := by unfold fsu ftau fc; norm_num
-    rw [← h0]; exact fsu_strictMono.monotone hσ
+  have hsu1 : 1 ≤ fsu σ :=
+    (by unfold fsu ftau fc; norm_num : fsu 0 = 1) ▸ fsu_strictMono.monotone hσ
   have hfac : 1 - fs σ * ((fR σ) ^ 2 * (1 - fsu σ * σ)) =
       (fR σ) ^ 2 * ((fR σ)⁻¹ ^ 2 - fs σ * (1 - fsu σ * σ)) := by
-    have hRinv : (fR σ) ^ 2 * (fR σ)⁻¹ ^ 2 = 1 := by
-      rw [← mul_pow, mul_inv_cancel₀ (fR_pos σ).ne', one_pow]
-    linear_combination -hRinv
-  rw [hfac]
-  refine mul_pos hR2 ?_
-  rw [fR_inv_sq]
-  have hdc : (fdc σ) ^ 2 = 2 * fc σ + ftau σ + 2 := fdc_sq σ
-  have htau : ftau σ = 1 + σ ^ 2 := rfl
-  have hc : 1 < fc σ := by linarith [fc_gt_tau_add_half σ, ftau_ge_one σ]
+    have := (fR_pos σ).ne'
+    field_simp
   have hrew : (1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2 - fs σ * (1 - fsu σ * σ) =
       (fsu σ) ^ 2 * (σ ^ 2 + (fdc σ) ^ 2 - 1) + fsu σ * σ * ((fsu σ) ^ 2 - 1) := by
     unfold fs fu; ring
-  rw [hrew]
-  have hp1 : 0 < (fsu σ) ^ 2 * (σ ^ 2 + (fdc σ) ^ 2 - 1) :=
-    mul_pos (sq_pos_of_pos (fsu_pos σ)) (by nlinarith only [hdc, htau, hc, sq_nonneg σ])
-  have hp2 : 0 ≤ fsu σ * σ * ((fsu σ) ^ 2 - 1) :=
-    mul_nonneg (mul_nonneg (fsu_pos σ).le hσ) (by nlinarith only [hsu1])
-  linarith
+  rw [hfac]
+  refine mul_pos (sq_pos_of_pos (fR_pos σ)) ?_
+  rw [fR_inv_sq, hrew]
+  exact add_pos_of_pos_of_nonneg (mul_pos (sq_pos_of_pos (fsu_pos σ))
+      (by nlinarith only [fdc_sq σ, (rfl : ftau σ = 1 + σ ^ 2), fc_gt_tau_add_half σ,
+        ftau_ge_one σ, sq_nonneg σ]))
+    (mul_nonneg (mul_nonneg (fsu_pos σ).le hσ) (by nlinarith only [hsu1]))
 
 /-- For `σ ≥ 0`, `‖r - z_c‖ / (s r - 1)` is decreasing on `r ≥ r_1`. -/
 theorem norm_sub_fzc_div_le {σ r : ℝ} (hσ : 0 ≤ σ) (hr : fr1 σ ≤ r) :

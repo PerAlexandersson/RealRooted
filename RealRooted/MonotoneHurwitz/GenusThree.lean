@@ -125,29 +125,20 @@ theorem onePointTransformed_three_master_identity (n : ℕ) :
       genusThreeMultiplier n * derivative^[4] (P (n + 4)) := by
   rw [genusThreeMultiplier]
   linear_combination (norm := ring_C)
-    (C (((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) + C (-2 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * X ^ 2 +
-      C (((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * X ^ 4) * onePointTransformed_three_eq n +
-    (C (-12 * (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 8) * (7 * (n : ℝ) + 33)) * X + C (12 *
-      ((n : ℝ) + 1) * ((n : ℝ) + 8) * (7 * (n : ℝ) ^ 2 + 33 * (n : ℝ) + 40)) * X ^ 3) *
-      onePointTransformed_two_eq (n + 1) +
-    (C (48 * (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 8) * (7 * (n : ℝ) + 33)) * X + C (-48 *
-      ((n : ℝ) + 1) * ((n : ℝ) + 8) * (7 * (n : ℝ) ^ 2 + 33 * (n : ℝ) + 40)) * X ^ 3) *
-      iterate_derivative_legendreReal_succ_sub_X_mul 3 (n + 4) +
-    (C (-12 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8) * (7 * (n : ℝ) ^ 2 + 37 * (n : ℝ) + 40)) + C (24
-      * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8) * (7 * (n : ℝ) ^ 2 + 37 * (n : ℝ) + 40)) * X ^ 2 +
-      C (-12 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8) * (7 * (n : ℝ) ^ 2 + 37 * (n : ℝ) + 40)) *
-      X ^ 4) * iterate_derivative_legendreReal_succ_sub_X_mul 4 (n + 4) +
-    (C (48 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * X + C (-96 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8))
-      * X ^ 3 + C (48 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * X ^ 5) *
-      iterate_derivative_legendreReal_succ_sub_X_mul 5 (n + 4) +
-    (C (48 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) + C (-96 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) *
-      X ^ 2 + C (48 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * X ^ 4) *
-      iterate_derivative_legendreReal_succ_sub_X_mul 5 (n + 5) +
-    (C (-12 * (n : ℝ) * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8) * (7 * (n : ℝ) + 33)) * X + C (12 *
-      ((n : ℝ) + 5) * (5 * (n : ℝ) + 8) * (7 * (n : ℝ) ^ 2 + 33 * (n : ℝ) + 40)) * X ^ 3) *
+    C (((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * (1 - X ^ 2) ^ 2 * onePointTransformed_three_eq n +
+    C (12 * ((n : ℝ) + 1) * ((n : ℝ) + 8)) * X *
+      (C (7 * (n : ℝ) ^ 2 + 33 * n + 40) * X ^ 2 - C ((n : ℝ) * (7 * n + 33))) *
+      (onePointTransformed_two_eq (n + 1) -
+        4 * iterate_derivative_legendreReal_succ_sub_X_mul 3 (n + 4)) +
+    C (12 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * X *
+      (C (7 * (n : ℝ) ^ 2 + 33 * n + 40) * X ^ 2 - C ((n : ℝ) * (7 * n + 33))) *
       iterate_derivative_legendreReal_differential_equation 3 (n + 4) +
-    (C (48 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * X ^ 2 + C (-48 * ((n : ℝ) + 5) * (5 * (n : ℝ) +
-      8)) * X ^ 4) * iterate_derivative_legendreReal_differential_equation 4 (n + 4)
+    C (12 * ((n : ℝ) + 5) * (5 * (n : ℝ) + 8)) * (1 - X ^ 2) *
+      (-(C (7 * (n : ℝ) ^ 2 + 37 * n + 40) * (1 - X ^ 2)) *
+          iterate_derivative_legendreReal_succ_sub_X_mul 4 (n + 4) +
+        4 * (1 - X ^ 2) * (X * iterate_derivative_legendreReal_succ_sub_X_mul 5 (n + 4) +
+          iterate_derivative_legendreReal_succ_sub_X_mul 5 (n + 5)) +
+        4 * X ^ 2 * iterate_derivative_legendreReal_differential_equation 4 (n + 4))
 
 /-- `180 J_{2,n+1} = (n + 5)(5n + 8) P'''_{n+4} - 4x P^{(4)}_{n+4}`. -/
 theorem onePointTransformed_two_succ_eq_reduced (n : ℕ) :

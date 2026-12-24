@@ -277,33 +277,26 @@ theorem onePointTransformed_eval_one_pos (g n : ℕ) : 0 < (J g n).eval 1 :=
 /-- Parity: `J_{g,n}(-x) = (-1)ⁿ J_{g,n}(x)`. -/
 theorem onePointTransformed_eval_neg (g n : ℕ) (x : ℝ) :
     (J g n).eval (-x) = (-1) ^ n * (J g n).eval x := by
-  induction g generalizing n with
-  | zero =>
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      match n with
-      | 0 => simp
-      | 1 => simp [onePointTransformed_apply_one]
-      | n + 2 =>
-        have h1 := congrArg (eval (-x)) (onePointTransformed_zero_add_two n)
-        have h2 := congrArg (eval x) (onePointTransformed_zero_add_two n)
-        simp only [eval_mul, eval_sub, eval_C, eval_X] at h1 h2
-        rw [ih (n + 1) (by lia), ih n (by lia)] at h1
-        refine mul_left_cancel₀ (show (n : ℝ) + 4 ≠ 0 by positivity) ?_
-        linear_combination h1 - (-1) ^ (n + 2) * h2
-  | succ g ihg =>
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      match n with
-      | 0 => simp
-      | 1 => simp [onePointTransformed_apply_one]
-      | n + 2 =>
-        have h1 := congrArg (eval (-x)) (onePointTransformed_succ_add_two g n)
-        have h2 := congrArg (eval x) (onePointTransformed_succ_add_two g n)
-        simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X] at h1 h2
-        rw [ih (n + 1) (by lia), ih n (by lia), ihg (n + 2)] at h1
-        refine mul_left_cancel₀ (show (n : ℝ) + 4 ≠ 0 by positivity) ?_
-        linear_combination h1 - (-1) ^ (n + 2) * h2
+  induction g using Nat.strong_induction_on generalizing n with
+  | _ g ihg =>
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  match n with
+  | 0 => simp
+  | 1 => simp [onePointTransformed_apply_one]
+  | n + 2 =>
+    refine mul_left_cancel₀ (show (n : ℝ) + 4 ≠ 0 by positivity) ?_
+    rcases g with _ | g
+    · have h1 := congrArg (eval (-x)) (onePointTransformed_zero_add_two n)
+      have h2 := congrArg (eval x) (onePointTransformed_zero_add_two n)
+      simp only [eval_mul, eval_sub, eval_C, eval_X] at h1 h2
+      rw [ih (n + 1) (by lia), ih n (by lia)] at h1
+      linear_combination h1 - (-1) ^ (n + 2) * h2
+    · have h1 := congrArg (eval (-x)) (onePointTransformed_succ_add_two g n)
+      have h2 := congrArg (eval x) (onePointTransformed_succ_add_two g n)
+      simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X] at h1 h2
+      rw [ih (n + 1) (by lia), ih n (by lia), ihg g (by lia) (n + 2)] at h1
+      linear_combination h1 - (-1) ^ (n + 2) * h2
 
 /-! ### The Möbius relation between `H` and `J` -/
 

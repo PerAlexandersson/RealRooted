@@ -175,32 +175,16 @@ private lemma oddEvenPolynomial_binomialSections (n : ℕ) :
     simp [oddBinomialSection, BigDescents.coeff_oddBinomPolyReal,
       Polynomial.coeff_one_add_X_pow]
 
-private lemma oddEvenPolynomial_binomialPerturbationFamily (n : ℕ) (a : ℕ → ℝ) :
+private theorem oddEvenPolynomial_binomialPerturbationFamily (n : ℕ) (a : ℕ → ℝ) :
     oddEvenPolynomial (oddBinomialSection n) (binomialPerturbationFamily n a) =
       (1 + X) ^ (2 * n) +
         ∑ j ∈ Finset.Icc 1 (n / 2),
           C (a j) * X ^ (2 * j) * (1 + X ^ 2) ^ (n - 2 * j) := by
-  let p : ℝ[X] :=
-    ∑ j ∈ Finset.Icc 1 (n / 2),
-      C (a j) * X ^ j * (1 + X) ^ (n - 2 * j)
-  change oddEvenPolynomial (oddBinomialSection n) (evenBinomialSection n + p) = _
-  rw [oddEvenPolynomial, add_comp]
-  calc
-    (evenBinomialSection n).comp (X ^ 2) + p.comp (X ^ 2) +
-          X * (oddBinomialSection n).comp (X ^ 2) =
-        oddEvenPolynomial (oddBinomialSection n) (evenBinomialSection n) +
-          p.comp (X ^ 2) := by
-      rw [oddEvenPolynomial]
-      ring
-    _ = (1 + X) ^ (2 * n) + p.comp (X ^ 2) := by
-      rw [oddEvenPolynomial_binomialSections]
-    _ = _ := by
-      dsimp [p]
-      rw [Polynomial.sum_comp]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro j _
-      simp [pow_mul]
+  have h := oddEvenPolynomial_binomialSections n
+  rw [oddEvenPolynomial] at h ⊢
+  rw [binomialPerturbationFamily, add_comp, Polynomial.sum_comp]
+  simp only [mul_comp, C_comp, pow_comp, X_comp, add_comp, one_comp, ← pow_mul]
+  linear_combination h
 
 private def normalizedPerturbationCoefficient (n : ℕ) (a : ℕ → ℝ) (k : ℕ) : ℂ :=
   ∑ j ∈ Finset.Icc 1 (n / 2),

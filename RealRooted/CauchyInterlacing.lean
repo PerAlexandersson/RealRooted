@@ -240,20 +240,14 @@ theorem num_eq_sum_sq {N : ℕ}
       = WithLp.ofLp (∑ i, ((μ i : 𝕜) * inner 𝕜 (b i) x) • b i) := by
     have hx : WithLp.ofLp x
         = ∑ i, (inner 𝕜 (b i) x : 𝕜) • WithLp.ofLp (b i) := by
-      conv_lhs => rw [← b.sum_repr' x]
-      simp
+      simpa using congrArg WithLp.ofLp (b.sum_repr' x).symm
     rw [hx, Matrix.mulVec_sum, WithLp.ofLp_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Matrix.mulVec_smul, hb i, WithLp.ofLp_smul,
       RCLike.real_smul_eq_coe_smul (K := 𝕜), smul_smul, mul_comm]
-  have hnum : star (WithLp.ofLp x) ⬝ᵥ A.mulVec (WithLp.ofLp x)
-      = inner 𝕜 x (∑ i, ((μ i : 𝕜) * inner 𝕜 (b i) x) • b i) := by
-    rw [hAx, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-  rw [hnum, inner_sum, map_sum]
+  rw [hAx, dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct, inner_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have hconj : (inner 𝕜 x (b i) : 𝕜) = starRingEnd 𝕜 (inner 𝕜 (b i) x) :=
-    (inner_conj_symm x (b i)).symm
-  rw [inner_smul_right, hconj, mul_assoc, RCLike.mul_conj,
+  rw [inner_smul_right, ← inner_conj_symm x (b i), mul_assoc, RCLike.mul_conj,
     ← RCLike.ofReal_pow, ← RCLike.ofReal_mul, RCLike.ofReal_re]
 
 /--

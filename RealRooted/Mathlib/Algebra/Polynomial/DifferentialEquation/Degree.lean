@@ -166,15 +166,10 @@ theorem odeDegreePolynomial_ne_zero_of_exists
     (hne : ∃ j ∈ Finset.range (d + 1), A j ≠ 0 ∧ ((A j).natDegree : ℤ) - j = h) :
     odeDegreePolynomial A d h ≠ 0 := by
   classical
-  let S := (Finset.range (d + 1)).filter
-    (fun j => A j ≠ 0 ∧ ((A j).natDegree : ℤ) - j = h)
-  have hS : S.Nonempty := by
-    obtain ⟨j, hj, hAj⟩ := hne
-    exact ⟨j, Finset.mem_filter.mpr ⟨hj, hAj⟩⟩
-  let m := S.max' hS
-  have hm : m ∈ S := Finset.max'_mem S hS
+  obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image ((Finset.range (d + 1)).filter
+    (fun j => A j ≠ 0 ∧ ((A j).natDegree : ℤ) - j = h)) id (Finset.filter_nonempty_iff.2 hne)
   have hc : (odeDegreePolynomial A d h).coeff m = (A m).leadingCoeff := by
-    change (∑ j ∈ S, C (A j).leadingCoeff * descPochhammer K j).coeff m = _
+    change (∑ j ∈ Finset.filter _ _, C (A j).leadingCoeff * descPochhammer K j).coeff m = _
     rw [finsetSum_coeff, Finset.sum_eq_single_of_mem m hm]
     · have hmonic : (descPochhammer K m).coeff m = 1 := by
         simpa only [descPochhammer_natDegree] using
@@ -182,9 +177,8 @@ theorem odeDegreePolynomial_ne_zero_of_exists
       rw [coeff_C_mul, hmonic, mul_one]
     · intro j hj hne
       rw [coeff_C_mul, coeff_eq_zero_of_natDegree_lt, mul_zero]
-      have hjm : j ≤ m := Finset.le_max' S j hj
-      simp only [descPochhammer_natDegree]
-      lia
+      rw [descPochhammer_natDegree]
+      exact lt_of_le_of_ne (hmax j hj) hne
   intro hz
   rw [hz, coeff_zero] at hc
   exact (leadingCoeff_ne_zero.mpr (Finset.mem_filter.mp hm).2.1) hc.symm

@@ -471,25 +471,14 @@ private theorem orderTwoBasis_unitSlope_isPFPolynomial_of_conditions
   by_cases hc : 0 ≤ c
   · simpa using basisTransform_orderTwoBasis_isPFPolynomial_of_nonneg
       ha zero_lt_one hc hs (isPFPolynomial_X_pow n)
-  · have hcneg : c < 0 := lt_of_not_ge hc
-    let delta := Real.sqrt (a ^ 2 + 4 * c)
-    let h := (a - delta) / 2
-    let k := (a + delta) / 2
-    have hdelta : 0 ≤ delta := Real.sqrt_nonneg _
-    have hdeltasq : delta ^ 2 = a ^ 2 + 4 * c := by
-      dsimp [delta]
-      nlinarith [Real.sq_sqrt hdisc]
-    have hdelta_le : delta ≤ a := by nlinarith [sq_nonneg (a - delta), sq_nonneg (a + delta)]
-    have hh : 0 ≤ h := by dsimp [h]; linarith
-    have hhk : h ≤ k := by dsimp [h, k]; linarith
-    have hsum : h + k = a := by dsimp [h, k]; ring
-    have hprod : h * k = -c := by
-      dsimp [h, k]
-      nlinarith
-    have hall : ∀ m, 0 ≤ orderTwoConstants a c s m :=
-      (orderTwoConstants_nonneg_iff ha hs).2 ⟨hdisc, hinitial⟩
-    have hhs : h ≤ s := orderTwoConstants_lower_root_le_initial ha hcneg hdisc hall
-    have hstate := orderTwoBasis_state_interlacing hh hhk hhs hsum hprod n
+  · have hall := (orderTwoConstants_nonneg_iff ha hs).2 ⟨hdisc, hinitial⟩
+    have hhs := orderTwoConstants_lower_root_le_initial ha (lt_of_not_ge hc) hdisc hall
+    have hδ := Real.sqrt_nonneg (a ^ 2 + 4 * c)
+    have hδsq := Real.sq_sqrt hdisc
+    generalize Real.sqrt (a ^ 2 + 4 * c) = δ at hhs hδ hδsq
+    have hstate := orderTwoBasis_state_interlacing (c := c) (h := (a - δ) / 2)
+      (k := (a + δ) / 2) (by nlinarith) (by linarith) hhs (by ring)
+      (by linear_combination (-1 / 4) * hδsq) n
     apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
     · exact hstate.nonnegCoeffs _ (by simp)
     · by_cases hzero : orderTwoBasis a 1 c s n = 0

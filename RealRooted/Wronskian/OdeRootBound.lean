@@ -72,23 +72,14 @@ theorem ode_discriminant_eval_nonpos_of_isRoot
   simp only [eval_add, eval_mul, eval_zero, hz.eq_zero, mul_zero, add_zero] at hode_eval
   simp only [derivative_add, derivative_mul, derivative_zero, eval_add, eval_mul,
     eval_zero, hz.eq_zero, mul_zero, zero_add] at hode_derivative
-  have hidentity :
-      A.eval z ^ 2 *
-          (3 * p.derivative.derivative.eval z ^ 2 -
-            4 * p.derivative.eval z * p.derivative.derivative.derivative.eval z) =
-        -(B.eval z ^ 2 + 4 * A.derivative.eval z * B.eval z -
-            4 * A.eval z * (B.derivative.eval z + C.eval z)) *
-          p.derivative.eval z ^ 2 := by
-    linear_combination
-      (3 * A.eval z * p.derivative.derivative.eval z +
-          (4 * A.derivative.eval z + B.eval z) * p.derivative.eval z) * hode_eval +
-        (-4 * A.eval z * p.derivative.eval z) * hode_derivative
   have hnonneg :
       0 ≤ -(B.eval z ^ 2 + 4 * A.derivative.eval z * B.eval z -
           4 * A.eval z * (B.derivative.eval z + C.eval z)) *
         p.derivative.eval z ^ 2 := by
-    rw [← hidentity]
-    exact mul_nonneg (sq_nonneg _) hlag
+    linear_combination (A.eval z ^ 2) * hlag +
+      (3 * A.eval z * p.derivative.derivative.eval z +
+          (4 * A.derivative.eval z + B.eval z) * p.derivative.eval z) * hode_eval +
+        (-4 * A.eval z * p.derivative.eval z) * hode_derivative
   simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_ofNat]
   nlinarith [sq_pos_of_ne_zero hp'0]
 

@@ -91,29 +91,17 @@ private theorem modulus_sub_transition_ge_one_sub_cos {θ : ℝ} (hθ : θ ∈ I
 private theorem one_sub_cos_ge_inv_sq {θ : ℝ} {n : ℕ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2))
     (hn : 150 ≤ n) (hangle : (2 : ℝ) / (n : ℝ) ≤ θ) :
     (1 : ℝ) / (n : ℝ) ^ 2 < 1 - cos θ := by
-  let u := (1 : ℝ) / (n : ℝ)
-  have hnR : (150 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hnP : 0 < (n : ℝ) := by linarith
-  have hu : 0 < u := by dsimp [u]; positivity
-  have hu1 : u ≤ 1 := (div_le_one hnP).2 (by linarith)
-  have huθ : u ≤ θ / 2 := by
-    have heq : (2 : ℝ) / (n : ℝ) = 2 * u := by dsimp [u]; ring
-    rw [heq] at hangle
-    linarith
-  have hsin₁ : (3 / 4 : ℝ) * u ≤ sin (θ / 2) := calc
-    _ ≤ u - u ^ 3 / 4 := by
-      nlinarith [mul_le_of_le_one_left (sq_nonneg u) hu1,
-        mul_le_of_le_one_right hu.le hu1]
-    _ ≤ sin u := (sin_gt_sub_cube hu).le.trans' (by nlinarith [pow_nonneg hu.le 3])
-    _ ≤ _ := sin_le_sin_of_le_of_le_pi_div_two
-      (by linarith [pi_pos]) (by linarith [hθ.2, pi_pos]) huθ
-  have hsin₂ : ((3 / 4 : ℝ) * u) ^ 2 ≤ sin (θ / 2) ^ 2 :=
-    (sq_le_sq₀ (by positivity) ((by positivity : (0 : ℝ) ≤ (3 / 4 : ℝ) * u).trans hsin₁)).2 hsin₁
+  have hnP : (0 : ℝ) < n := Nat.cast_pos.mpr (by lia)
+  have hu : 0 < 1 / (n : ℝ) := one_div_pos.mpr hnP
+  have hw : 1 / (n : ℝ) ≤ θ / 2 := by linarith [show 2 / (n : ℝ) = 2 * (1 / n) by ring]
+  have hw1 : θ / 2 ≤ 1 := by linarith [hθ.2, pi_le_four]
+  have hS : 3 / 4 * (1 / (n : ℝ)) < sin (θ / 2) := by
+    linarith [sin_gt_sub_cube (x := θ / 2) (by linarith [hθ.1]),
+      pow_le_of_le_one (by linarith [hθ.1] : 0 ≤ θ / 2) hw1 (by norm_num : 3 ≠ 0)]
   have hC := cos_two_mul (θ / 2)
   rw [show 2 * (θ / 2) = θ by ring] at hC
-  have h : (1 : ℝ) / (n : ℝ) ^ 2 = u ^ 2 := by dsimp [u]; rw [div_pow, one_pow]
-  rw [h]
-  nlinarith [sin_sq_add_cos_sq (θ / 2), pow_pos hu 2]
+  rw [show 1 / (n : ℝ) ^ 2 = (1 / n) ^ 2 by rw [div_pow, one_pow]]
+  nlinarith [sin_sq_add_cos_sq (θ / 2), mul_self_lt_mul_self (by positivity) hS, pow_pos hu 2]
 
 private theorem checkpoint_modulus_gap {θ : ℝ} {n : ℕ} (hn : 150 ≤ n)
     (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) (hfirst : π ≤ checkpointPhase n θ) :

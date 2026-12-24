@@ -84,26 +84,20 @@ private theorem orderedRoot_schurSzegoComp_X_add_C_pow
       c * orderedRoot H m i := by
   rcases hc.eq_or_lt with rfl | hc'
   · have htop : H.coeff m ≠ 0 := by
-      rw [← hHdeg, coeff_natDegree]
+      rw [← hHdeg]
       exact leadingCoeff_ne_zero.mpr hH0
     have hpoly : schurSzegoComp m (X ^ m) H = C (H.coeff m) * X ^ m := by
       ext k
-      by_cases hkm : k = m
-      · subst k
-        simp [coeff_schurSzegoComp]
-      · simp [coeff_schurSzegoComp, coeff_X_pow, hkm]
-    rw [show (X + C 0 : ℝ[X]) ^ m = X ^ m by simp, hpoly]
+      by_cases hkm : k = m <;> simp [coeff_schurSzegoComp, coeff_X_pow, hkm]
     have hcard : (C (H.coeff m) * X ^ m).roots.card = m := by
-      rw [roots_C_mul _ htop, roots_X_pow]
-      simp
-    have hmem := orderedRoot_mem_roots hcard i
-    rw [roots_C_mul _ htop, roots_X_pow] at hmem
-    have hzero : ¬ m = 0 ∧ orderedRoot (C (H.coeff m) * X ^ m) m i = 0 := by simpa using hmem
-    simpa using hzero.2
+      simp [roots_C_mul _ htop]
+    have hmem : ¬ m = 0 ∧ orderedRoot (C (H.coeff m) * X ^ m) m i = 0 := by
+      simpa [roots_C_mul _ htop] using orderedRoot_mem_roots hcard i
+    rw [show (X + C 0 : ℝ[X]) ^ m = X ^ m by simp, hpoly, zero_mul]
+    exact hmem.2
   · rw [schurSzegoComp_X_add_C_pow m H hHdeg.le hc', orderedRoot,
       roots_C_mul _ (pow_ne_zero m hc'.ne'), ← orderedRoot]
-    have hscale := orderedRoot_comp_C_mul_X (p := H) (a := c⁻¹) (inv_pos.mpr hc') i
-    simpa [inv_inv] using hscale
+    simpa [inv_inv] using orderedRoot_comp_C_mul_X (p := H) (a := c⁻¹) (inv_pos.mpr hc') i
 
 /-- **Ordered roots of a Schur--Szegő composition.** Let `m = f.natDegree`, let `βᵢ` be
 the increasing roots of the reduced factor `schurSzegoReduction D m G`, and let `ρᵢ` be

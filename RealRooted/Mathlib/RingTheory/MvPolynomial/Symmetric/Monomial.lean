@@ -191,26 +191,11 @@ theorem ofSym_eq_of_count_eq_part {q n : ℕ}
     (hs : ∀ i : Fin q, s.1.count i = lambda.part i) :
     Nat.Partition.ofSym s = lambda := by
   have hprefix (k : ℕ) :
-      (Nat.Partition.ofSym s).conjugate.prefixSum k =
-        lambda.conjugate.prefixSum k := by
-    rw [conjugate_prefixSum_ofSym_eq_sum_min]
-    calc
-      ∑ i : Fin q, min k (s.1.count i) =
-          ∑ i : Fin q, min k (lambda.part i) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [hs]
-      _ = (lambda.parts.map (min k)).sum :=
-        Nat.Partition.sum_min_part_fin_eq_sum_min_parts
-          lambda hlambda k
-      _ = lambda.conjugate.prefixSum k :=
-        (Nat.Partition.conjugate_prefixSum_eq_sum_min_parts
-          lambda k).symm
-  have hconj : (Nat.Partition.ofSym s).conjugate =
-      lambda.conjugate := by
-    apply le_antisymm <;> intro k <;> rw [hprefix k]
-  have := congrArg Nat.Partition.conjugate hconj
-  simpa using this
+      (Nat.Partition.ofSym s).conjugate.prefixSum k = lambda.conjugate.prefixSum k := by
+    rw [conjugate_prefixSum_ofSym_eq_sum_min, Nat.Partition.conjugate_prefixSum_eq_sum_min_parts,
+      ← Nat.Partition.sum_min_part_fin_eq_sum_min_parts lambda hlambda k]
+    simp only [hs]
+  simpa using congrArg Nat.Partition.conjugate (Nat.Partition.eq_of_forall_prefixSum_eq hprefix)
 
 /-- The shape of a multiset has at most as many parts as there are
 ambient variables. -/
