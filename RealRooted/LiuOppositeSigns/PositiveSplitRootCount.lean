@@ -167,28 +167,16 @@ theorem natDegree_X_mul_sub_C_mul_lt_right_natDegree_of_right_natDegree_eq_left_
     (hdeg : q.natDegree = p.natDegree + 1) {μ : ℝ}
     (hcoeff : p.leadingCoeff - μ * q.leadingCoeff = 0) :
     (X * p - C μ * q).natDegree < q.natDegree := by
-  have hle :=
-    h.natDegree_X_mul_sub_C_mul_le_right_natDegree_of_right_natDegree_eq_left_add_one
-      hdeg μ
-  refine lt_of_le_of_ne hle ?_
-  intro hnat
-  have htop_zero :
-      (X * p - C μ * q).coeff q.natDegree = 0 := by
-    rwa [coeff_X_mul_sub_C_mul_right_natDegree_of_right_natDegree_eq_left_add_one hdeg μ]
+  refine lt_of_le_of_ne
+    (h.natDegree_X_mul_sub_C_mul_le_right_natDegree_of_right_natDegree_eq_left_add_one hdeg μ)
+    fun hnat => ?_
   have hP_ne : X * p - C μ * q ≠ 0 := by
     intro hzero
-    have hqdeg_zero : q.natDegree = 0 := by
-      rw [← hnat, hzero]
-      rfl
-    have hq_pos : 0 < q.natDegree := by
-      rw [hdeg]
-      exact Nat.succ_pos _
-    exact (Nat.ne_of_gt hq_pos) hqdeg_zero
-  have htop_ne :
-      (X * p - C μ * q).coeff q.natDegree ≠ 0 := by
-    rw [← hnat, coeff_natDegree]
-    exact leadingCoeff_ne_zero.mpr hP_ne
-  exact htop_ne htop_zero
+    rw [hzero, natDegree_zero] at hnat
+    lia
+  have htop := coeff_X_mul_sub_C_mul_right_natDegree_of_right_natDegree_eq_left_add_one hdeg μ
+  rw [← hnat, coeff_natDegree, hcoeff] at htop
+  exact leadingCoeff_ne_zero.mpr hP_ne htop
 
 /-- If the right endpoint has degree at most the left endpoint, then the
 `X * p` term controls the leading term of the x-subtraction pencil. -/

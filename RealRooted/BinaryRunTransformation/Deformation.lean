@@ -289,27 +289,19 @@ theorem natDegree_binaryRunPointingRemainder_le
   rw [binaryRunPointingRemainder, coeff_sub,
     Polynomial.coeff_X_mul_derivative]
   by_cases hkfar : (n + 1) / 2 < k
-  · have hpoint := coeff_eq_zero_of_natDegree_lt <|
-      lt_of_le_of_lt (natDegree_shiftedBinaryRunPointing_le hp t) hkfar
-    have hq := coeff_eq_zero_of_natDegree_lt <|
-      lt_of_le_of_lt (natDegree_shiftedBinaryRunDeformation_le hp t) hkfar
-    rw [hpoint, hq]
+  · rw [coeff_eq_zero_of_natDegree_lt
+      ((natDegree_shiftedBinaryRunPointing_le hp t).trans_lt hkfar),
+      coeff_eq_zero_of_natDegree_lt
+      ((natDegree_shiftedBinaryRunDeformation_le hp t).trans_lt hkfar)]
     ring
-  · have hkeq : 2 * k = n + 1 := by lia
-    rw [coeff_shiftedBinaryRunPointing_eq_sum_range hp,
+  · rw [coeff_shiftedBinaryRunPointing_eq_sum_range hp,
       coeff_shiftedBinaryRunDeformation_eq_sum_range hp,
       Finset.mul_sum, ← Finset.sum_sub_distrib]
-    apply Finset.sum_eq_zero
-    intro m hm
-    by_cases hmk : m = k
-    · subst m
-      ring
-    rcases lt_or_gt_of_ne hmk with hmklt | hmkgt
-    · rw [Nat.choose_eq_zero_of_lt hmklt]
-      simp
-    · have hother : n + 1 - m < k := by lia
-      rw [Nat.choose_eq_zero_of_lt hother]
-      simp
+    refine Finset.sum_eq_zero fun m _ => ?_
+    rcases lt_trichotomy m k with hmk | rfl | hmk
+    · simp [Nat.choose_eq_zero_of_lt hmk]
+    · ring
+    · simp [Nat.choose_eq_zero_of_lt (by lia : n + 1 - m < k)]
 
 theorem natDegree_derivative_shiftedBinaryRunDeformation_le
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) (t : ℝ) :

@@ -439,31 +439,14 @@ theorem rdDecompositionFormula_eq_of_system {d : ℕ} {p a b : ℝ[X]}
 
 lemma natDegree_rdDecompositionBFormula_le {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
     (rdDecompositionBFormula d p).natDegree ≤ d - 1 := by
-  have hR : (rdTransform d p).natDegree ≤ d := by
-    rw [natDegree_rdTransform_eq]
-    lia
-  have hdeg : (rdDecompositionBFormula d p).natDegree ≤ d := by
-    unfold rdDecompositionBFormula
-    simpa using Polynomial.natDegree_sub_le_of_le hR hd
+  unfold rdDecompositionBFormula
   rcases lt_or_eq_of_le hd with hlt | hEq
-  · have hR' : (rdTransform d p).natDegree ≤ d - 1 := by
-      rw [natDegree_rdTransform_eq]
-      lia
-    have hp' : p.natDegree ≤ d - 1 := by lia
-    unfold rdDecompositionBFormula
-    simpa using Polynomial.natDegree_sub_le_of_le hR' hp'
-  · have hcoeff : (rdDecompositionBFormula d p).coeff d = 0 := by
-      have hRdeg : (rdTransform d p).natDegree = d := by rw [natDegree_rdTransform_eq, hEq]
-      have hRcoeff : (rdTransform d p).coeff d = p.leadingCoeff := by
-        calc
-          (rdTransform d p).coeff d = (rdTransform d p).leadingCoeff := by
-            simpa [hRdeg] using (Polynomial.coeff_natDegree (p := rdTransform d p))
-          _ = p.leadingCoeff := by rw [leadingCoeff_rdTransform_eq_of_natDegree_eq hEq]
-      have hpcoeff : p.coeff d = p.leadingCoeff := by
-        simpa [hEq] using (Polynomial.coeff_natDegree (p := p))
-      unfold rdDecompositionBFormula
-      simp_all
-    exact Polynomial.natDegree_le_pred hdeg hcoeff
+  · exact (natDegree_sub_le_iff_left (by lia)).2 (by rw [natDegree_rdTransform_eq]; lia)
+  · have hR : (rdTransform d p).natDegree = d := by rw [natDegree_rdTransform_eq, hEq]
+    have hlead := leadingCoeff_rdTransform_eq_of_natDegree_eq hEq
+    simp only [leadingCoeff, hR, hEq] at hlead
+    exact natDegree_le_pred ((natDegree_sub_le_iff_left hd).2 hR.le)
+      (by rw [coeff_sub, hlead, sub_self])
 
 lemma natDegree_rdDecompositionAFormula_le {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
     (rdDecompositionAFormula d p).natDegree ≤ d := by

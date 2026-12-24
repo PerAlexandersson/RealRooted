@@ -536,22 +536,14 @@ theorem natDegree_binomialDifferentialRecurrence
   have hzero : (binomialDifferentialSymbol N r s).coeff 0 = 1 := by
     rw [coeff_binomialDifferentialSymbol]
     simp
-  have hmain0 :=
-    applyAsDifferentialOperator_ne_zero_of_coeff_zero_eq_one hzero hp0
-  have hmainDegree :=
-    natDegree_applyAsDifferentialOperator_of_coeff_zero_eq_one hzero hp0
-  have hleftDegree :
-      (X * applyAsDifferentialOperator
-        (binomialDifferentialSymbol N r s) p).natDegree =
-          p.natDegree + 1 := by
-    rw [Polynomial.natDegree_X_mul hmain0, hmainDegree]
-  have hrightDegree :
-      (C a * applyAsDifferentialOperator
-        (binomialDifferentialSymbol N (r - 1) s) p).natDegree ≤
-          p.natDegree :=
-    (Polynomial.natDegree_C_mul_le _ _).trans
-      (natDegree_applyAsDifferentialOperator_le _ _)
-  rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt
-    (hrightDegree.trans_lt (by rw [hleftDegree]; lia)), hleftDegree]
+  have hleft : (X * applyAsDifferentialOperator
+      (binomialDifferentialSymbol N r s) p).natDegree = p.natDegree + 1 := by
+    rw [Polynomial.natDegree_X_mul
+      (applyAsDifferentialOperator_ne_zero_of_coeff_zero_eq_one hzero hp0),
+      natDegree_applyAsDifferentialOperator_of_coeff_zero_eq_one hzero hp0]
+  rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt, hleft]
+  rw [hleft]
+  exact ((Polynomial.natDegree_C_mul_le _ _).trans
+    (natDegree_applyAsDifferentialOperator_le _ _)).trans_lt (Nat.lt_succ_self _)
 
 end RealRooted.FiniteDegreeOrdered

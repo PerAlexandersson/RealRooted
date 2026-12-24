@@ -205,37 +205,27 @@ private theorem natDegree_le_and_coeff_pos_of_recurrence {n : ℕ} {Q A B R : �
 
 private theorem natDegree_le_and_coeff_pos (g n : ℕ) :
     (J g n).natDegree ≤ n ∧ 0 < (J g n).coeff n := by
-  induction g generalizing n with
-  | zero =>
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      match n with
-      | 0 => simp
-      | 1 =>
-        rw [onePointTransformed_apply_one]
-        exact ⟨(natDegree_C_mul_le _ _).trans natDegree_X_le, by
-          rw [coeff_C_mul, coeff_X_one, mul_one]
-          linarith [one_le_coeff_apply_one 0]⟩
-      | n + 2 =>
+  induction n using Nat.strong_induction_on generalizing g with
+  | ind n ih =>
+    match n with
+    | 0 => simp
+    | 1 =>
+      rw [onePointTransformed_apply_one]
+      exact ⟨(natDegree_C_mul_le _ _).trans natDegree_X_le, by
+        rw [coeff_C_mul, coeff_X_one, mul_one]
+        linarith [one_le_coeff_apply_one g]⟩
+    | n + 2 =>
+      induction g with
+      | zero =>
         refine natDegree_le_and_coeff_pos_of_recurrence (R := 0) (by
-          rw [add_zero]; exact onePointTransformed_zero_add_two n) (ih (n + 1) (by lia))
-          (ih n (by lia)).1 (by simp)
-  | succ g ihg =>
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      match n with
-      | 0 => simp
-      | 1 =>
-        rw [onePointTransformed_apply_one]
-        exact ⟨(natDegree_C_mul_le _ _).trans natDegree_X_le, by
-          rw [coeff_C_mul, coeff_X_one, mul_one]
-          linarith [one_le_coeff_apply_one (g + 1)]⟩
-      | n + 2 =>
+          rw [add_zero]; exact onePointTransformed_zero_add_two n) (ih (n + 1) (by lia) 0)
+          (ih n (by lia) 0).1 (by simp)
+      | succ g ihg =>
         refine natDegree_le_and_coeff_pos_of_recurrence (onePointTransformed_succ_add_two g n)
-          (ih (n + 1) (by lia)) (ih n (by lia)).1
-          ⟨(natDegree_C_mul_le _ _).trans (ihg (n + 2)).1, ?_⟩
+          (ih (n + 1) (by lia) _) (ih n (by lia) _).1
+          ⟨(natDegree_C_mul_le _ _).trans ihg.1, ?_⟩
         rw [coeff_C_mul]
-        exact mul_nonneg (by positivity) (ihg (n + 2)).2.le
+        exact mul_nonneg (by positivity) ihg.2.le
 
 /-- `J_{g,n}` has degree `n`. -/
 theorem natDegree_onePointTransformed (g n : ℕ) : (J g n).natDegree = n :=

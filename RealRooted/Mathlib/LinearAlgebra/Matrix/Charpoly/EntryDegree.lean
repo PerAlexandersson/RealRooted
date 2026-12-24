@@ -63,27 +63,11 @@ theorem natDegree_charpoly_coeff_le_of_entry {R : Type*} [CommRing R] {d k : ℕ
   have hcoeff := M.charpoly_coeff_eq_sum_minors (d - j) (by simp)
   rw [Fintype.card_fin, show d - (d - j) = j by lia] at hcoeff
   rw [hcoeff]
-  have hsign : natDegree ((-1 : R[X]) ^ (d - j)) ≤ 0 := by
-    simpa using natDegree_pow_le_of_le (p := (-1 : R[X])) (m := 0) (d - j)
-      (by rw [natDegree_neg, natDegree_one])
-  have hsum : natDegree (∑ s ∈ Finset.univ.powersetCard (d - j),
-      (M.submatrix (Subtype.val : s → Fin d) (Subtype.val : s → Fin d)).det) ≤
-      k * (d - j) := by
-    refine natDegree_sum_le_of_forall_le _ _ ?_
-    intro s hs
-    have hcard : Fintype.card s = d - j := by simpa using (Finset.mem_powersetCard.mp hs).2
-    refine (natDegree_det_le_of_entry_le _ k ?_).trans_eq ?_
-    · exact fun i l => hM i l
-    · rw [hcard, mul_comm]
-  calc
-    natDegree ((-1) ^ (d - j) * ∑ s ∈ Finset.univ.powersetCard (d - j),
-        (M.submatrix (Subtype.val : s → Fin d) (Subtype.val : s → Fin d)).det) ≤
-        natDegree ((-1 : R[X]) ^ (d - j)) +
-          natDegree (∑ s ∈ Finset.univ.powersetCard (d - j),
-            (M.submatrix (Subtype.val : s → Fin d) (Subtype.val : s → Fin d)).det) :=
-      natDegree_mul_le
-    _ ≤ 0 + k * (d - j) := Nat.add_le_add hsign hsum
-    _ = k * (d - j) := by simp
+  refine (natDegree_mul_le_of_le (m := 0) (natDegree_pow_le.trans (by simp))
+    (natDegree_sum_le_of_forall_le _ _ fun s hs => ?_)).trans_eq (zero_add _)
+  have hcard : Fintype.card s = d - j := by simpa using (Finset.mem_powersetCard.mp hs).2
+  exact (natDegree_det_le_of_entry_le (M.submatrix (Subtype.val : s → Fin d) Subtype.val) k
+    fun i l => hM _ _).trans_eq (by rw [hcard, mul_comm])
 
 /-- For a symmetric matrix of real polynomials, entrywise degree at most `k` is equivalent to
 degree at most `k (d - j)` for coefficient `j` of the characteristic polynomial.  This is item B1

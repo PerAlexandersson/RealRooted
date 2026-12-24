@@ -40,29 +40,21 @@ theorem eval_zero_laguerreApproxBase {alpha : ℝ} (halpha : 0 < alpha)
 theorem natDegree_laguerreApproxBase {a b alpha : ℝ} (ha : 0 < a) (hb : 0 < b)
     (halpha : 0 < alpha) {k : ℕ} (hk : 0 < k) {x : ℂ} (hx : x ≠ 0) :
     (laguerreApproxBase a b alpha k x).natDegree = 2 * k := by
-  have hkR : 0 < (k : ℝ) := by exact_mod_cast hk
-  have ha0 : ((a / k : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (div_pos ha hkR).ne'
-  have hb0 : ((b / k : ℝ) : ℂ) * x ≠ 0 :=
-    mul_ne_zero (Complex.ofReal_ne_zero.mpr (div_pos hb hkR).ne') hx
+  have hk0 : k ≠ 0 := hk.ne'
+  have hr : ((rising alpha k)⁻¹ : ℝ) ≠ 0 := inv_ne_zero (rising_pos halpha k).ne'
   have hfirst : (1 + C ((a / k : ℝ) : ℂ) * X).natDegree = 1 := by
-    simpa only [C_1, add_comm] using natDegree_linear (b := (1 : ℂ)) ha0
+    simpa only [C_1, add_comm] using natDegree_linear (b := (1 : ℂ)) (by simp [ha.ne', hk0])
   have hsecond :
       (((generalizedLaguerre k (alpha - 1)).map Complex.ofRealHom).comp
         (C (((b / k : ℝ) : ℂ) * x) * X)).natDegree = k := by
     rw [natDegree_comp, natDegree_map, natDegree_generalizedLaguerre,
-      natDegree_C_mul_X _ hb0, mul_one]
+      natDegree_C_mul_X _ (by simp [hb.ne', hk0, hx]), mul_one]
   rw [laguerreApproxBase, natDegree_mul, natDegree_pow, hfirst,
-    natDegree_C_mul (Complex.ofReal_ne_zero.mpr (inv_ne_zero (rising_pos halpha k).ne')),
-    hsecond]
+    natDegree_C_mul (by simpa using hr), hsecond]
   · lia
-  · apply pow_ne_zero
-    intro h
-    have hd := congrArg natDegree h
-    rw [hfirst, natDegree_zero] at hd
-    exact Nat.one_ne_zero hd
-  · exact mul_ne_zero (C_ne_zero.mpr (Complex.ofReal_ne_zero.mpr
-      (inv_ne_zero (rising_pos halpha k).ne')))
-      (by intro h; have hd := congrArg natDegree h; rw [hsecond, natDegree_zero] at hd; lia)
+  · exact pow_ne_zero _ (ne_zero_of_natDegree_gt (n := 0) (by rw [hfirst]; exact one_pos))
+  · exact mul_ne_zero (by simpa using hr)
+      (ne_zero_of_natDegree_gt (n := 0) (by rw [hsecond]; exact hk))
 
 /-- Every root lies on one of the two generating rays of the cone. -/
 theorem roots_laguerreApproxBase {a b alpha : ℝ} (ha : 0 < a) (hb : 0 < b)

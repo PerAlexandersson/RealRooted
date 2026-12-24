@@ -200,31 +200,23 @@ private theorem nearAmplitude_factorization {d s : ℝ} (hd : 0 < d) (hD : d < 1
     (hs : 0 ≤ s) :
     nearAmplitude d s = CutBounds.shortReciprocal (denominatorCoefficient d) s *
       otherRootRatios d s := by
-  let z := nearPoint d
-  let c := (scale d : ℂ)
-  let x := z * (1 + (s : ℂ))
-  have hz : z ≠ 0 := near_ne_zero hd hD
   have hs' : 0 < 1 + s := by positivity
+  have hz := near_ne_zero hd hD
   have ht : 1 + (s : ℂ) ≠ 0 := by exact_mod_cast hs'.ne'
-  have hzc : z - c ≠ 0 := by simpa [z, c] using near_sub_scale_ne hd hD (t := 1) zero_lt_one
-  have hxc : x - c ≠ 0 := by simpa [z, c, x] using near_sub_scale_ne hd hD hs'
-  have hden : 1 + denominatorCoefficient d * (s : ℂ) = (x - c) / (z - c) := by
-    change 1 + z / (z - c) * (s : ℂ) = (x - c) / (z - c)
-    field_simp [hzc]
-    simp only [x]
+  have hzc := near_sub_scale_ne hd hD (t := 1) zero_lt_one
+  have hxc := near_sub_scale_ne hd hD hs'
+  simp only [ofReal_one, mul_one, ofReal_add] at hzc hxc
+  have hden : 1 + denominatorCoefficient d * (s : ℂ) =
+      (nearPoint d * (1 + s) - scale d) / (nearPoint d - scale d) := by
+    unfold denominatorCoefficient
+    field_simp
     ring
-  have hprod : otherRootRatios d s = otherRoots d x / otherRoots d z := by
-    simp only [otherRootRatios, otherRoots, rootRatio, z, x, div_mul_div_comm]
-  have hO : otherRoots d z ≠ 0 := otherRoots_ne hd hD
+  have hprod : otherRootRatios d s =
+      otherRoots d (nearPoint d * (1 + s)) / otherRoots d (nearPoint d) := by
+    simp only [otherRootRatios, otherRoots, rootRatio, div_mul_div_comm]
   simp only [nearAmplitude, rayPrefactor_near_roots, CutBounds.shortReciprocal, hden, hprod]
-  change (-otherRoots d x / (2 * x * (c - x))) / (-otherRoots d z / (2 * z * (c - z))) =
-    (1 + (s : ℂ))⁻¹ * ((x - c) / (z - c))⁻¹ * (otherRoots d x / otherRoots d z)
-  have hcz : c - z ≠ 0 := sub_ne_zero.mpr (sub_ne_zero.mp hzc).symm
-  have hcx : c - x ≠ 0 := sub_ne_zero.mpr (sub_ne_zero.mp hxc).symm
-  have hx : x ≠ 0 := mul_ne_zero hz ht
-  field_simp [hO, hx, hz, hzc, hxc, hcz, hcx, ht]
-  simp only [x]
-  ring
+  rw [← neg_sub (nearPoint d * (1 + s)), ← neg_sub (nearPoint d)]
+  field_simp [otherRoots_ne hd hD, mul_ne_zero hz ht]
 
 private theorem sine_pos {d : ℝ} (hd : 0 < d) (hD : d < 1) :
     0 < Real.sqrt (1 - d ^ 2) := Real.sqrt_pos.mpr (by nlinarith)
@@ -427,25 +419,16 @@ theorem nearConjugateRatio_lipschitz {d s t : ℝ} {n : ℕ} (hd : 0 < d) (hD : 
   let g := nearConjugateRatio d s
   let h := nearConjugateRatio d t
   have hSum : (2 : ℝ) ≤ ‖g + h‖ := by
-    have hr : (2 : ℝ) ≤ (g + h).re := by
-      rw [add_re]
-      exact (by norm_num : (2 : ℝ) = 1 + 1) ▸
-        add_le_add (nearConjugateRatio_one_le_re hd hD hs) (nearConjugateRatio_one_le_re hd hD ht)
-    exact hr.trans ((le_abs_self _).trans (Complex.abs_re_le_norm _))
+    refine le_trans ?_ (Complex.re_le_norm _)
+    rw [add_re]
+    linarith [nearConjugateRatio_one_le_re hd hD hs, nearConjugateRatio_one_le_re hd hD ht]
   have heq : (g - h) * (g + h) = b * ((s : ℂ) - (t : ℂ)) := by
-    calc
-      _ = g ^ 2 - h ^ 2 := by ring
-      _ = _ := by
-        rw [(conjugateRatio_spec hd hD hs).1, (conjugateRatio_spec hd hD ht).1]
-        dsimp only [b]
-        ring
+    linear_combination (conjugateRatio_spec hd hD hs).1 - (conjugateRatio_spec hd hD ht).1
   have hnorm : ‖g - h‖ * ‖g + h‖ = ‖b‖ * |s - t| := by
     simpa only [norm_mul, ← ofReal_sub, norm_real, Real.norm_eq_abs] using congrArg norm heq
-  have hbound := mul_le_mul_of_nonneg_right (conjugate_coefficient_le hd hD hS)
-    (abs_nonneg (s - t))
-  have hstep := mul_le_mul_of_nonneg_left hSum (norm_nonneg (g - h))
   change ‖g - h‖ ≤ _
-  linarith
+  linarith [mul_le_mul_of_nonneg_left hSum (norm_nonneg (g - h)),
+    mul_le_mul_of_nonneg_right (conjugate_coefficient_le hd hD hS) (abs_nonneg (s - t))]
 
 /-- The modulus of the retained conjugate factor on the entire ray. -/
 theorem nearConjugateRatio_norm_le {d s : ℝ} {n : ℕ} (hd : 0 < d) (hD : d < 1)

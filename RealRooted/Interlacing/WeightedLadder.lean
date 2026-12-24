@@ -84,34 +84,26 @@ private lemma natDegree_one_add_C_mul_X_le : (1 + C u * X).natDegree ≤ 1 := by
   rw [add_comm, ← C_1]
   exact natDegree_linear_le
 
-private lemma natDegree_ladder_le (u v : ℝ) (n : ℕ) :
+private theorem natDegree_ladder_le (u v : ℝ) (n : ℕ) :
     (ladderL u v n).natDegree ≤ n ∧ (ladderL u v (n + 1)).natDegree ≤ n + 1 ∧
       (ladderC u v (n + 1)).natDegree ≤ n := by
   induction n with
   | zero =>
-    refine ⟨by simp, ?_, by simp⟩
-    rw [ladderL_one]
-    exact natDegree_one_add_C_mul_X_le
+    exact ⟨by simp, by simpa [ladderL_one] using natDegree_one_add_C_mul_X_le, by simp⟩
   | succ n ih =>
     obtain ⟨h0, h1, hC⟩ := ih
-    have hlin : (1 + C u * X).natDegree ≤ 1 := natDegree_one_add_C_mul_X_le
+    have hA := natDegree_one_add_C_mul_X_le (u := u)
     have hX : (2 * C v * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
     have hX2 : (C v ^ 2 * X ^ 2 : ℝ[X]).natDegree ≤ 2 := by compute_degree
-    have hC' : (ladderC u v (n + 2)).natDegree ≤ n + 1 := by
-      rw [ladderC_succ]
-      refine natDegree_add_le_of_degree_le h1 ?_
-      have := natDegree_mul_le (p := C v * X) (q := ladderC u v (n + 1))
-      have h2 : (C v * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
-      lia
-    refine ⟨h1, ?_, hC'⟩
-    rw [ladderL_add_two]
-    refine natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le ?_ ?_) ?_
-    · have := natDegree_mul_le (p := 1 + C u * X) (q := ladderL u v (n + 1))
-      lia
-    · have := natDegree_mul_le (p := 2 * C v * X) (q := ladderC u v (n + 1))
-      lia
-    · have := natDegree_mul_le (p := C v ^ 2 * X ^ 2) (q := ladderL u v n)
-      lia
+    have hY : (C v * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
+    refine ⟨h1, ?_, ?_⟩
+    · rw [ladderL_add_two]
+      exact natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le
+        ((natDegree_mul_le_of_le hA h1).trans (by lia))
+        ((natDegree_mul_le_of_le hX hC).trans (by lia)))
+        ((natDegree_mul_le_of_le hX2 h0).trans (by lia))
+    · rw [ladderC_succ]
+      exact natDegree_add_le_of_degree_le h1 ((natDegree_mul_le_of_le hY hC).trans (by lia))
 
 /-- `deg Lₙ ≤ n`. -/
 theorem natDegree_ladderL_le (u v : ℝ) (n : ℕ) : (ladderL u v n).natDegree ≤ n :=

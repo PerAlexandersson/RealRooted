@@ -185,28 +185,18 @@ theorem natDegree_left_le_succ_of_stable {f g : ℝ[X]} (hf : HasPosLeadingCoeff
   by_contra hcon
   obtain ⟨hdeg, hlead⟩ :=
     hermiteBiehler_natDegree_of_left_dominant (f := f) (g := g) hf.ne_zero (by lia)
-  have hsplits : (hermiteBiehlerPolynomial f g).Splits := IsAlgClosed.splits _
-  have hvieta := hsplits.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  have hglt : g.natDegree < f.natDegree - 1 := by lia
+  have hvieta := (IsAlgClosed.splits
+    (hermiteBiehlerPolynomial f g)).nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
   have hnc : (hermiteBiehlerPolynomial f g).nextCoeff
       = ((f.coeff (f.natDegree - 1) : ℝ) : ℂ) := by
     rw [nextCoeff_of_natDegree_pos (by lia : 0 < (hermiteBiehlerPolynomial f g).natDegree),
-      hdeg, hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt hglt]
+      hdeg, hermiteBiehler_coeff, coeff_eq_zero_of_natDegree_lt (by lia : g.natDegree < _)]
     simp
   rw [hnc, hlead] at hvieta
-  have him : (hermiteBiehlerPolynomial f g).roots.sum.im = 0 := by
-    have h1 := congrArg Complex.im hvieta
-    simp only [Complex.ofReal_im, Complex.mul_im, Complex.neg_im,
-      Complex.ofReal_re, zero_mul, add_zero, neg_mul, zero_eq_neg] at h1
-    have : (0 : ℝ) < f.leadingCoeff := hf
-    rcases mul_eq_zero.mp h1 with h' | h'
-    · simp_all
-    · simp [*]
-  have hreal := roots_real_of_stable_sum_im_zero hstab him
-  have hconj : (hermiteBiehlerPolynomial f g).map (starRingEnd ℂ)
-      = hermiteBiehlerPolynomial f g :=
-    map_conj_self_of_roots_real (by simp [*]) hreal
-  exact hg.ne_zero (g_eq_zero_of_hermiteBiehler_map_conj_self hconj)
+  have hreal := roots_real_of_stable_sum_im_zero hstab
+    (by simpa [hf.ne'] using congrArg Complex.im hvieta)
+  exact hg.ne_zero (g_eq_zero_of_hermiteBiehler_map_conj_self
+    (map_conj_self_of_roots_real (by simp [*]) hreal))
 
 theorem natDegree_right_le_of_stable {f g : ℝ[X]} (hf : HasPosLeadingCoeff f)
     (hg : HasPosLeadingCoeff g)

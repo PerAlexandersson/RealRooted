@@ -181,6 +181,12 @@ private theorem narayanaTransformCoeff_add_two_eq_scale
   rw [h₁, h₂]
   ring
 
+/-- Peel one factor off `(c - k)!` when `c = a + 1` and `k ≤ a`. -/
+private theorem factorial_cast_sub_of_eq_succ (a c k : ℕ) (h : c = a + 1) (hk : k ≤ a) :
+    ((c - k).factorial : ℝ) = ((c : ℝ) - k) * (a - k).factorial := by
+  rw [h, Nat.sub_add_comm hk, factorial_succ_cast, Nat.cast_add, Nat.cast_sub hk]
+  ring
+
 /- The `(n + 1, k)` coefficient in terms of the common recurrence scale. -/
 private theorem narayanaTransformCoeff_add_one_eq_scale
     (m n k : ℕ) (hkn : k ≤ n) :
@@ -188,28 +194,17 @@ private theorem narayanaTransformCoeff_add_one_eq_scale
       ((n : ℝ) + 1) * (n + 1 + m) * (n + 2 - k) *
         (n + 2 + m - k) * narayanaPureRecScale m n k := by
   rw [narayanaTransformCoeff_eq_factorial m (n + 1) k (by lia)]
-  have h₁ := factorial_succ_cast n
   have h₂ : ((n + 1 + m).factorial : ℝ) =
       (n + 1 + m) * (n + m).factorial := by
     rw [show n + 1 + m = n + m + 1 by ring, factorial_succ_cast (n + m)]
     push_cast
     ring
-  have h₃ : ((n + 2 - k).factorial : ℝ) =
-      ((n : ℝ) + 2 - k) * (n + 1 - k).factorial := by
-    rw [show n + 2 - k = (n + 1 - k) + 1 by lia,
-      factorial_succ_cast (n + 1 - k), Nat.cast_sub (by lia : k ≤ n + 1)]
-    push_cast
-    ring
-  have h₄ : ((n + 2 + m - k).factorial : ℝ) =
-      ((n : ℝ) + 2 + m - k) * (n + 1 + m - k).factorial := by
-    rw [show n + 2 + m - k = (n + 1 + m - k) + 1 by lia,
-      factorial_succ_cast (n + 1 + m - k),
-      Nat.cast_sub (by lia : k ≤ n + 1 + m)]
-    push_cast
-    ring
+  have h₃ := factorial_cast_sub_of_eq_succ (n + 1) (n + 2) k rfl (by lia)
+  have h₄ := factorial_cast_sub_of_eq_succ (n + 1 + m) (n + 2 + m) k (by lia) (by lia)
   dsimp only [narayanaPureRecScale]
   field_simp [factorial_cast_ne_zero]
-  rw [h₁, h₂, h₃, h₄]
+  rw [factorial_succ_cast n, h₂, h₃, h₄]
+  push_cast
   ring
 
 /- The `(n + 1, k - 1)` coefficient in terms of the common recurrence scale. -/
@@ -267,19 +262,8 @@ private theorem narayanaTransformCoeff_pred_eq_scale
       ((n : ℝ) + 2 - k) * (n + 2 + m - k) * (k : ℝ) * (m + k) *
         narayanaPureRecScale m n k := by
   rw [narayanaTransformCoeff_eq_factorial m n (k - 1) (by lia)]
-  have h₁ : ((n + 2 - k).factorial : ℝ) =
-      ((n : ℝ) + 2 - k) * (n + 1 - k).factorial := by
-    rw [show n + 2 - k = (n + 1 - k) + 1 by lia,
-      factorial_succ_cast (n + 1 - k), Nat.cast_sub (by lia : k ≤ n + 1)]
-    push_cast
-    ring
-  have h₂ : ((n + 2 + m - k).factorial : ℝ) =
-      ((n : ℝ) + 2 + m - k) * (n + 1 + m - k).factorial := by
-    rw [show n + 2 + m - k = (n + 1 + m - k) + 1 by lia,
-      factorial_succ_cast (n + 1 + m - k),
-      Nat.cast_sub (by lia : k ≤ n + 1 + m)]
-    push_cast
-    ring
+  have h₁ := factorial_cast_sub_of_eq_succ (n + 1) (n + 2) k rfl (by lia)
+  have h₂ := factorial_cast_sub_of_eq_succ (n + 1 + m) (n + 2 + m) k (by lia) (by lia)
   have h₃ := factorial_cast_pred (by lia : k ≠ 0)
   have h₄ := factorial_cast_pred (by lia : m + k ≠ 0)
   dsimp only [narayanaPureRecScale]
@@ -325,29 +309,11 @@ lemma narayanaTransformCoeff_pure_rec (m n k : ℕ) (hk : 2 ≤ k) (hkn : k ≤ 
           (narayanaTransformCoeff m n k -
             2 * narayanaTransformCoeff m n (k - 1) +
             narayanaTransformCoeff m n (k - 2)) := by
-  let G := narayanaPureRecScale m n k
-  have hG₁ : (narayanaTransformCoeff m (n + 2) k : ℝ) =
-      ((n : ℝ) + 2) * (n + 1) * (n + 2 + m) * (n + 1 + m) * G := by
-    simpa only [G] using narayanaTransformCoeff_add_two_eq_scale m n k hkn
-  have hG₂ : (narayanaTransformCoeff m (n + 1) k : ℝ) =
-      ((n : ℝ) + 1) * (n + 1 + m) * (n + 2 - k) * (n + 2 + m - k) * G := by
-    simpa only [G] using narayanaTransformCoeff_add_one_eq_scale m n k hkn
-  have hG₃ : (narayanaTransformCoeff m (n + 1) (k - 1) : ℝ) =
-      ((n : ℝ) + 1) * (n + 1 + m) * (k : ℝ) * (m + k) * G := by
-    simpa only [G] using
-      narayanaTransformCoeff_add_one_pred_eq_scale m n k hk hkn
-  have hG₄ : (narayanaTransformCoeff m n k : ℝ) =
-      ((n : ℝ) + 2 - k) * (n + 1 - k) * (n + 2 + m - k) *
-        (n + 1 + m - k) * G := by
-    simpa only [G] using narayanaTransformCoeff_eq_scale m n k hkn
-  have hG₅ : (narayanaTransformCoeff m n (k - 1) : ℝ) =
-      ((n : ℝ) + 2 - k) * (n + 2 + m - k) * (k : ℝ) * (m + k) * G := by
-    simpa only [G] using narayanaTransformCoeff_pred_eq_scale m n k hk hkn
-  have hG₆ : (narayanaTransformCoeff m n (k - 2) : ℝ) =
-      (k : ℝ) * (k - 1) * (m + k) * (m + k - 1) * G := by
-    simpa only [G] using
-      narayanaTransformCoeff_pred_pred_eq_scale m n k hk hkn
-  rw [hG₁, hG₂, hG₃, hG₄, hG₅, hG₆]
+  rw [narayanaTransformCoeff_add_two_eq_scale m n k hkn,
+    narayanaTransformCoeff_add_one_eq_scale m n k hkn,
+    narayanaTransformCoeff_add_one_pred_eq_scale m n k hk hkn,
+    narayanaTransformCoeff_eq_scale m n k hkn, narayanaTransformCoeff_pred_eq_scale m n k hk hkn,
+    narayanaTransformCoeff_pred_pred_eq_scale m n k hk hkn]
   ring
 
 lemma coeff_narayanaPolynomial_pure_rec_boundary (m n : ℕ) (hn : n ≠ 0) :

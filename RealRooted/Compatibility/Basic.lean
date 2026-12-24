@@ -194,33 +194,20 @@ lemma isRealRooted_right
     (hg_pos : HasPosLeadingCoeff g) : (g ≠ 0 ∧ g.Splits) := by
   rcases h 0 1 (by simp) (by simp) with hzero | hrr <;> simp_all
 
-private lemma natDegree_le_one_of_const_left
+private theorem natDegree_le_one_of_const_left
     {c : ℝ} {g : ℝ[X]}
     (hc : 0 < c)
     (hg_pos : HasPosLeadingCoeff g)
     (hcg : Compatible (C c) g) :
     g.natDegree ≤ 1 := by
-  by_cases hdeg : g.natDegree ≤ 1
-  · lia
-  have hg_deg2 : 2 ≤ g.natDegree := by lia
-  have hg_rr : (g ≠ 0 ∧ g.Splits) := hcg.isRealRooted_right hg_pos
-  obtain ⟨t, ht_pos, ht_bad⟩ :=
-    exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
-      hg_rr.2 hg_pos hg_deg2
-  have hcombo :
-      C (t / c) * C c + g = 0 ∨
-        ((C (t / c) * C c + g) ≠ 0 ∧ (C (t / c) * C c + g).Splits) := by
-    simpa using hcg (t / c) 1 (by positivity) (by simp)
-  have hrewrite :
-      C (t / c) * C c + g = C t + g := by
-    calc
-      C (t / c) * C c + g = C ((t / c) * c) + g := by simp
-      _ = C t + g := by grind
-  rcases hcombo with hzero | hrr
-  · have hzero' : C t + g = 0 := by lia
-    have hg_const : g = -C t := by grind
-    simp_all
-  · lia
+  by_contra hdeg
+  obtain ⟨t, ht, hbad⟩ := exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
+    (hcg.isRealRooted_right hg_pos).2 hg_pos (by lia)
+  have h := hcg (t / c) 1 (by positivity) zero_le_one
+  rw [← C_mul, div_mul_cancel₀ _ hc.ne', C_1, one_mul] at h
+  rcases h with h | h
+  · exact hdeg (by simp [eq_neg_of_add_eq_zero_right h])
+  · exact hbad h
 
 /-- Article 3.2, one-sided form: in a positive-leading compatible pair, the
 right degree is at most one more than the left degree. -/
