@@ -61,37 +61,23 @@ private theorem exists_affine_of_deriv_deriv_eq_zero {g : ℂ → ℂ}
   simp at hconst
   linear_combination hconst
 
+/-- Borel--Carathéodory bound from a uniform bound on the real part on the ball of radius `2ρ`. -/
+private theorem norm_le_of_re_le_ball {g : ℂ → ℂ} (hg : Differentiable ℂ g) {M ρ : ℝ}
+    (hM : 0 < M) (hρ : 0 < ρ) {z : ℂ} (hz : ‖z‖ ≤ ρ)
+    (h : ∀ w, ‖w‖ < 2 * ρ → (g w).re ≤ M) : ‖g z‖ ≤ 2 * M + 3 * ‖g 0‖ := by
+  refine (Complex.borelCaratheodory (f := g) (M := M) (R := 2 * ρ) hM hg.differentiableOn
+    (fun w hw => h w (mem_ball_zero_iff.1 hw)) (by linarith)
+    (mem_ball_zero_iff.2 (by linarith))).trans ?_
+  rw [← add_div, div_le_iff₀ (by linarith)]
+  nlinarith [mul_nonneg (add_nonneg hM.le (norm_nonneg (g 0))) (sub_nonneg.2 hz)]
+
 private theorem norm_le_of_re_le {g : ℂ → ℂ} (hg : Differentiable ℂ g) {C : ℝ}
     (h : ∀ z, (g z).re ≤ C * (1 + ‖z‖)) {ρ : ℝ} (hρ : 0 < ρ) {z : ℂ}
     (hz : ‖z‖ ≤ ρ) :
     ‖g z‖ ≤ 2 * (|C| * (1 + 2 * ρ) + 1) + 3 * ‖g 0‖ := by
-  set M := |C| * (1 + 2 * ρ) + 1
-  have hM : 0 < M := by positivity
-  have hzb : z ∈ Metric.ball (0 : ℂ) (2 * ρ) := by
-    rw [mem_ball_zero_iff]
-    linarith
-  have key := Complex.borelCaratheodory (f := g) (M := M) (R := 2 * ρ) hM
-    hg.differentiableOn ?_ (by linarith) hzb
-  · have hd : 0 < 2 * ρ - ‖z‖ := by linarith
-    have h1 : 2 * M * ‖z‖ / (2 * ρ - ‖z‖) ≤ 2 * M := by
-      rw [div_le_iff₀ hd]
-      nlinarith [norm_nonneg z]
-    have h2 : ‖g 0‖ * (2 * ρ + ‖z‖) / (2 * ρ - ‖z‖) ≤ 3 * ‖g 0‖ := by
-      rw [div_le_iff₀ hd]
-      nlinarith [norm_nonneg z, norm_nonneg (g 0)]
-    linarith
-  · intro w hw
-    rw [mem_ball_zero_iff] at hw
-    change (g w).re ≤ M
-    calc
-      (g w).re ≤ C * (1 + ‖w‖) := h w
-      _ ≤ |C| * (1 + ‖w‖) := by
-        apply mul_le_mul_of_nonneg_right (le_abs_self C)
-        positivity
-      _ ≤ |C| * (1 + 2 * ρ) := by
-        apply mul_le_mul_of_nonneg_left _ (abs_nonneg C)
-        linarith
-      _ ≤ M := by linarith
+  refine norm_le_of_re_le_ball hg (by positivity) hρ hz fun w hw => ?_
+  nlinarith [h w, mul_nonneg (sub_nonneg.2 (le_abs_self C)) (by positivity : 0 ≤ 1 + ‖w‖),
+    mul_nonneg (abs_nonneg C) (sub_nonneg.2 hw.le)]
 
 private theorem eq_zero_of_mul_sq_le {x A B : ℝ} (hx : 0 ≤ x) (hA : 0 ≤ A) (hB : 0 ≤ B)
     (h : ∀ R : ℝ, 1 ≤ R → x * R ^ 2 ≤ A + B * R) : x = 0 := by
@@ -138,33 +124,11 @@ private theorem norm_le_of_re_le_rpow {g : ℂ → ℂ} (hg : Differentiable ℂ
     (h : ∀ z, (g z).re ≤ C * (1 + ‖z‖) ^ (3 / 2 : ℝ)) {ρ : ℝ} (hρ : 0 < ρ) {z : ℂ}
     (hz : ‖z‖ ≤ ρ) :
     ‖g z‖ ≤ 2 * (|C| * (1 + 2 * ρ) ^ (3 / 2 : ℝ) + 1) + 3 * ‖g 0‖ := by
-  set M := |C| * (1 + 2 * ρ) ^ (3 / 2 : ℝ) + 1
-  have hM : 0 < M := by positivity
-  have hzb : z ∈ Metric.ball (0 : ℂ) (2 * ρ) := by
-    rw [mem_ball_zero_iff]
-    linarith
-  have key := Complex.borelCaratheodory (f := g) (M := M) (R := 2 * ρ) hM
-    hg.differentiableOn ?_ (by linarith) hzb
-  · have hd : 0 < 2 * ρ - ‖z‖ := by linarith
-    have h1 : 2 * M * ‖z‖ / (2 * ρ - ‖z‖) ≤ 2 * M := by
-      rw [div_le_iff₀ hd]
-      nlinarith [norm_nonneg z]
-    have h2 : ‖g 0‖ * (2 * ρ + ‖z‖) / (2 * ρ - ‖z‖) ≤ 3 * ‖g 0‖ := by
-      rw [div_le_iff₀ hd]
-      nlinarith [norm_nonneg z, norm_nonneg (g 0)]
-    linarith
-  · intro w hw
-    rw [mem_ball_zero_iff] at hw
-    change (g w).re ≤ M
-    calc
-      (g w).re ≤ C * (1 + ‖w‖) ^ (3 / 2 : ℝ) := h w
-      _ ≤ |C| * (1 + ‖w‖) ^ (3 / 2 : ℝ) := by
-        apply mul_le_mul_of_nonneg_right (le_abs_self C)
-        positivity
-      _ ≤ |C| * (1 + 2 * ρ) ^ (3 / 2 : ℝ) := by
-        apply mul_le_mul_of_nonneg_left _ (abs_nonneg C)
-        apply Real.rpow_le_rpow (by positivity) (by linarith) (by norm_num)
-      _ ≤ M := by linarith
+  refine norm_le_of_re_le_ball hg (by positivity) hρ hz fun w hw => ?_
+  have := Real.rpow_le_rpow (by positivity) (by linarith : 1 + ‖w‖ ≤ 1 + 2 * ρ)
+    (by norm_num : (0 : ℝ) ≤ 3 / 2)
+  nlinarith [h w, mul_nonneg (sub_nonneg.2 (le_abs_self C)) (by positivity :
+    0 ≤ (1 + ‖w‖) ^ (3 / 2 : ℝ)), mul_nonneg (abs_nonneg C) (sub_nonneg.2 this)]
 
 end Complex
 

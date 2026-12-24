@@ -92,20 +92,12 @@ theorem norm_leading_quotient_sub_one_lt {A B : ℂ[X]} (hA : A ≠ 0) (hB : B �
   have hzn : z ≠ 0 := norm_pos_iff.mp (hr.trans_le hz)
   have halc := leadingCoeff_ne_zero.mpr hA
   have hblc := leadingCoeff_ne_zero.mpr hB
-  have hAz : A.eval z ≠ 0 := by
-    intro he
-    simp only [he, zero_div, zero_sub, norm_neg, norm_one] at ha
-    linarith
-  have hBz : B.eval z ≠ 0 := by exact fun he => hAz (by rw [hroot, he, mul_zero])
+  have hAz : A.eval z ≠ 0 := fun he => by norm_num [he] at ha
+  have hBz : B.eval z ≠ 0 := fun he => hAz (by rw [hroot, he, mul_zero])
   have hpow : z ^ A.natDegree = z ^ B.natDegree * z ^ (A.natDegree - B.natDegree) := by
     rw [← pow_add, Nat.add_sub_of_le hdeg]
-  have he : ((A.leadingCoeff / B.leadingCoeff) *
-      z ^ (A.natDegree - B.natDegree)) / y =
-      (B.eval z / (B.leadingCoeff * z ^ B.natDegree)) /
-        (A.eval z / (A.leadingCoeff * z ^ A.natDegree)) := by
-    rw [hpow, hroot]
-    field_simp [halc, hblc, hzn, hy, hBz]
-  rw [he]
-  exact norm_div_sub_one_lt_of_quarters ha hb
+  convert norm_div_sub_one_lt_of_quarters ha hb using 3
+  rw [hpow, hroot]
+  field_simp [halc, hblc, hzn, hy, hBz]
 
 end Polynomial

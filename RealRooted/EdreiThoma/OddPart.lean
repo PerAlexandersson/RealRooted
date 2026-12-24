@@ -563,30 +563,17 @@ private theorem gprod_differentiable (ha : ∀ i, 0 ≤ a i) (s : Summable a) :
 
 private theorem norm_gprod_le (ha : ∀ i, 0 ≤ a i) (s : Summable a) (z : ℂ) :
     ‖gprod a z‖ ≤ Real.exp ((∑' i, a i) * ‖z‖) := by
-  have hm : Multipliable (fun i => 1 + (a i : ℂ) * z) := by
-    apply multipliable_one_add_of_summable
-    refine (s.mul_right ‖z‖).congr fun i => ?_
+  have hnorm : ∀ i, ‖(a i : ℂ) * z‖ = a i * ‖z‖ := fun i => by
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha i)]
-  have ht := hm.hasProd.tendsto_prod_nat
-  have hb : ∀ n, ‖∏ i ∈ Finset.range n, (1 + (a i : ℂ) * z)‖ ≤
-      Real.exp ((∑' i, a i) * ‖z‖) := by
-    intro n
-    calc ‖∏ i ∈ Finset.range n, (1 + (a i : ℂ) * z)‖
-        ≤ ∏ i ∈ Finset.range n, ‖1 + (a i : ℂ) * z‖ := Finset.norm_prod_le _ _
-      _ ≤ ∏ i ∈ Finset.range n, Real.exp (a i * ‖z‖) := by
-          apply Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
-          intro i _
-          calc ‖1 + (a i : ℂ) * z‖ ≤ 1 + a i * ‖z‖ := by
-                refine (norm_add_le _ _).trans ?_
-                rw [norm_one, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha i)]
-            _ ≤ Real.exp (a i * ‖z‖) := by
-                have := Real.add_one_le_exp (a i * ‖z‖); linarith
-      _ = Real.exp ((∑ i ∈ Finset.range n, a i) * ‖z‖) := by
-          rw [← Real.exp_sum, Finset.sum_mul]
-      _ ≤ Real.exp ((∑' i, a i) * ‖z‖) := by
-          gcongr
-          exact s.sum_le_tsum _ (fun i _ => ha i)
-  exact le_of_tendsto' ht.norm hb
+  have hm : Multipliable (fun i => 1 + (a i : ℂ) * z) :=
+    multipliable_one_add_of_summable ((s.mul_right ‖z‖).congr fun i => (hnorm i).symm)
+  refine le_of_tendsto' hm.hasProd.tendsto_prod_nat.norm fun n => ?_
+  have h1 := Finset.norm_prod_one_add_sub_one_le (Finset.range n) fun i => (a i : ℂ) * z
+  have h2 := norm_sub_norm_le (∏ i ∈ Finset.range n, (1 + (a i : ℂ) * z)) 1
+  have h3 := Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right
+    (s.sum_le_tsum (Finset.range n) fun i _ => ha i) (norm_nonneg z))
+  simp only [hnorm, ← Finset.sum_mul, norm_one] at h1 h2
+  linarith
 
 end RealRooted.EdreiThoma
 end

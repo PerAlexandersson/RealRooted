@@ -196,28 +196,12 @@ private theorem norm_eval_monomial_le_shiftedBox
       (‖c‖ * ∏ i,
         (1 + ‖W i‖ / (W i).im + 1 / (W i).im) ^ κ i) *
           ∏ i, ‖z i + W i‖ ^ κ i := by
-  have hprod : (∏ i, ‖z i‖ ^ m i) ≤
-      ∏ i, (1 + ‖W i‖ / (W i).im + 1 / (W i).im) ^ κ i *
-        ‖z i + W i‖ ^ κ i := by
-    apply Finset.prod_le_prod₀
-    · intro i _hi
-      positivity
-    · intro i _hi
-      exact norm_pow_le_shift_majorant_pow
-        (z i) (W i) (m i) (κ i) (hz i) (hW i) (hm i)
   rw [MvPolynomial.eval_monomial,
     m.prod_fintype (fun i e => z i ^ e) (fun i => pow_zero (z i))]
   simp only [norm_mul, norm_prod, norm_pow]
-  rw [Finset.prod_mul_distrib] at hprod
-  calc
-    ‖c‖ * ∏ i, ‖z i‖ ^ m i ≤
-        ‖c‖ * ((∏ i,
-          (1 + ‖W i‖ / (W i).im + 1 / (W i).im) ^ κ i) *
-            ∏ i, ‖z i + W i‖ ^ κ i) :=
-      mul_le_mul_of_nonneg_left hprod (norm_nonneg c)
-    _ = (‖c‖ * ∏ i,
-        (1 + ‖W i‖ / (W i).im + 1 / (W i).im) ^ κ i) *
-          ∏ i, ‖z i + W i‖ ^ κ i := by ring
+  rw [mul_assoc, ← Finset.prod_mul_distrib]
+  gcongr with i
+  exact norm_pow_le_shift_majorant_pow (z i) (W i) (m i) (κ i) (hz i) (hW i) (hm i)
 
 /-- The uniform relative evaluation estimate in Borcea--Brändén Lemma 3.1. -/
 theorem uniformlyDominatedByShiftedBox

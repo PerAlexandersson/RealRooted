@@ -71,28 +71,20 @@ private theorem unique_mul_of_radius_lt {f g : ℂ[X]} (hf : f ≠ 0) (hg : g �
 private theorem not_unique_mul_of_radius_eq {f g : ℂ[X]}
     (hf : f.natDegree ≠ 0) (hg : g.natDegree ≠ 0)
     (h : f.rootRadius = g.rootRadius) : ¬(f * g).HasUniqueSimpleDominantRoot := by
-  have hf0 : f ≠ 0 := ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hf)
-  have hg0 : g ≠ 0 := ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hg)
-  have hfg := mul_ne_zero hf0 hg0
+  have hfg := mul_ne_zero (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hf))
+    (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hg))
   rintro ⟨z, hz, hm, hu⟩
   have hzR := unique_norm_eq_radius hz hu
   rw [rootRadius_mul hfg, h, max_self] at hzR
-  obtain ⟨a, ha, haR⟩ := exists_norm_eq_rootRadius hf
-  obtain ⟨b, hb, hbR⟩ := exists_norm_eq_rootRadius hg
-  have haz : a = z := by
+  have key (p : ℂ[X]) (hp : p.natDegree ≠ 0) (hr : p.rootRadius = ‖z‖)
+      (hs : p.roots ≤ (f * g).roots) : 0 < p.rootMultiplicity z := by
+    obtain ⟨a, ha, haR⟩ := exists_norm_eq_rootRadius hp
+    rw [← count_roots, Multiset.count_pos]
+    convert ha
     by_contra hn
-    have hlt := hu a (by rw [roots_mul hfg, Multiset.mem_add]; exact Or.inl ha) hn
-    rw [haR, h, hzR] at hlt
-    exact lt_irrefl _ hlt
-  have hbz : b = z := by
-    by_contra hn
-    have hlt := hu b (by rw [roots_mul hfg, Multiset.mem_add]; exact Or.inr hb) hn
-    rw [hbR, hzR] at hlt
-    exact lt_irrefl _ hlt
-  have haM := Multiset.count_pos.mpr ha
-  have hbM := Multiset.count_pos.mpr hb
-  rw [haz, count_roots] at haM
-  rw [hbz, count_roots] at hbM
+    exact (hu a (Multiset.mem_of_le hs ha) (Ne.symm hn)).ne (haR.trans hr)
+  have h1 := key f hf (h.trans hzR.symm) (roots.le_of_dvd hfg (dvd_mul_right f g))
+  have h2 := key g hg hzR.symm (roots.le_of_dvd hfg (dvd_mul_left g f))
   rw [rootMultiplicity_mul hfg] at hm
   lia
 

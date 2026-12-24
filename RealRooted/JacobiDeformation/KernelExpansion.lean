@@ -384,23 +384,12 @@ private theorem normalizedJacobiFunctional_diagonal_term
           (shiftedJacobiMonic k (c - 1) (d - 1)).eval 0 *
           normalizedJacobiNorm c d k
       else 0 := by
-  rw [show normalizedShiftedJacobi j c d *
-      (C (appellKernelCoefficientMatrix m b c d hc hd k k *
-          (shiftedJacobiMonic k (c - 1) (d - 1)).eval z) *
-        shiftedJacobiMonic k (c - 1) (d - 1)) =
-    C (appellKernelCoefficientMatrix m b c d hc hd k k *
-      (shiftedJacobiMonic k (c - 1) (d - 1)).eval z) *
-      (normalizedShiftedJacobi j c d *
-        shiftedJacobiMonic k (c - 1) (d - 1)) by ring,
-    normalizedJacobiFunctional_C_mul,
+  rw [mul_left_comm, normalizedJacobiFunctional_C_mul,
     normalizedJacobiFunctional_normalized_mul_monic hc hd]
-  by_cases hjk : j = k
-  · subst k
-    simp
-    ring
-  · have hval : (j : ℕ) ≠ (k : ℕ) := fun h => hjk (Fin.ext h)
-    rw [ite_eq_right hjk, ite_eq_right hval]
-    ring
+  simp only [Fin.val_inj]
+  split_ifs
+  · ring
+  · simp
 
 /-- The diagonal monic coefficient is determined by the concrete boundary
 weight, with all normalization factors retained explicitly. -/

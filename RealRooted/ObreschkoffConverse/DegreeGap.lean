@@ -304,29 +304,16 @@ private theorem not_degree_gap_ge_two_of_allComboRealRooted
     (hf0 : f ≠ 0) (hg0 : g ≠ 0)
     (hgap : f.natDegree + 2 ≤ g.natDegree) :
     False := by
-  let n : ℕ := f.natDegree
-  let fN : ℝ[X] := (derivative^[n]) f
-  let gN : ℝ[X] := (derivative^[n]) g
-  have hallN : AllComboRealRooted fN gN := by simpa [n, fN, gN] using hall.iterate_derivative n
-  have hfN_deg : fN.natDegree = 0 := by
-    dsimp [fN, n]
-    simpa using natDegree_iterate_derivative_eq_sub hf0 (le_rfl : f.natDegree ≤ f.natDegree)
-  have hfN_ne : fN ≠ 0 := by
-    dsimp [fN, n]
-    exact iterate_derivative_ne_zero_of_le_natDegree hf0 (le_rfl : f.natDegree ≤ f.natDegree)
-  have hfN_C : fN = C (fN.coeff 0) := eq_C_of_natDegree_eq_zero hfN_deg
-  have hfN_coeff_ne : fN.coeff 0 ≠ 0 := by grind
-  have hgN_deg : gN.natDegree = g.natDegree - n := by
-    dsimp [gN, n]
-    exact natDegree_iterate_derivative_eq_sub hg0 (by lia)
-  have hgN_deg_ge2 : 2 ≤ gN.natDegree := by lia
-  have hgN_ne : gN ≠ 0 := by
-    dsimp [gN, n]
-    exact iterate_derivative_ne_zero_of_le_natDegree hg0 (by lia)
-  rw [hfN_C] at hallN
-  exact
-    not_allComboRealRooted_const_left_of_natDegree_ge_two
-      hfN_coeff_ne hgN_ne (by simpa using hallN 0 1) hgN_deg_ge2 hallN
+  obtain ⟨c, hc⟩ : ∃ c, (derivative^[f.natDegree]) f = C c :=
+    ⟨_, eq_C_of_natDegree_eq_zero
+      (by simpa using natDegree_iterate_derivative_eq_sub hf0 le_rfl)⟩
+  have hc0 : c ≠ 0 := C_ne_zero.1 (hc ▸ iterate_derivative_ne_zero_of_le_natDegree hf0 le_rfl)
+  have hallN := hall.iterate_derivative f.natDegree
+  rw [hc] at hallN
+  exact not_allComboRealRooted_const_left_of_natDegree_ge_two hc0
+    (iterate_derivative_ne_zero_of_le_natDegree hg0 (by lia)) (by simpa using hallN 0 1)
+    (le_trans (by lia) (natDegree_iterate_derivative_eq_sub hg0 (k := f.natDegree) (by lia)).ge)
+    hallN
 
 /-- Degree control for the Obreschkoff converse.
 

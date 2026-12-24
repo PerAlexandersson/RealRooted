@@ -301,29 +301,19 @@ theorem rootwiseLE_monomialChain_component_bounds
 interlace, witnessing the warning needed for arbitrary output pairs. -/
 theorem not_strictInterl_separated_quadratics :
     ¬ StrictInterl (X * (X - C 1)) ((X - C 3) * (X - C 4)) := by
-  let f : ℝ[X] := X * (X - C 1)
-  let g : ℝ[X] := (X - C 3) * (X - C 4)
-  have hf : f = rootPolynomial ({0, 1} : Multiset ℝ) := by
-    dsimp [f, rootPolynomial]
-    simp [sub_eq_add_neg]
-  have hg : g = rootPolynomial ({3, 4} : Multiset ℝ) := by
-    dsimp [g, rootPolynomial]
-    simp [sub_eq_add_neg]
-  change ¬ StrictInterl f g
-  rw [hf, hg]
-  intro h
-  rcases h with ⟨-, -, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
-  have hss_eq' : (↑ss : Multiset ℝ) = {0, 1} := by simpa using hss_eq
-  have hrs_eq' : (↑rs : Multiset ℝ) = {3, 4} := by simpa using hrs_eq
-  have hsseq : ss = [0, 1] :=
-    List.eq_pair_of_pairwise_le_of_coe_eq (by norm_num) hss hss_eq'
-  have hrseq : rs = [3, 4] :=
-    List.eq_pair_of_pairwise_le_of_coe_eq (by norm_num) hrs hrs_eq'
-  subst hsseq
-  subst hrseq
+  rintro ⟨-, -, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
+  have hss_eq' : (↑ss : Multiset ℝ) = {0, 1} := by
+    rw [hss_eq, roots_mul (mul_ne_zero X_ne_zero (X_sub_C_ne_zero 1)), roots_X,
+      roots_X_sub_C]
+    rfl
+  have hrs_eq' : (↑rs : Multiset ℝ) = {3, 4} := by
+    rw [hrs_eq, roots_mul (mul_ne_zero (X_sub_C_ne_zero 3) (X_sub_C_ne_zero 4)), roots_X_sub_C,
+      roots_X_sub_C]
+    rfl
+  obtain rfl := List.eq_pair_of_pairwise_le_of_coe_eq (by norm_num) hss hss_eq'
+  obtain rfl := List.eq_pair_of_pairwise_le_of_coe_eq (by norm_num) hrs hrs_eq'
   rcases hshape with ⟨hlen, _⟩ | ⟨_, halt⟩
   · simp_all
-  · simp only [ListAlternates, ListInterlaces] at halt
-    simp_all
+  · simp_all [ListAlternates, ListInterlaces]
 
 end RealRooted

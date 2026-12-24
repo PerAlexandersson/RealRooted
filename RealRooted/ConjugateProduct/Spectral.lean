@@ -89,8 +89,7 @@ theorem not_hasUniqueSimpleDominantRoot_iff_signatures {f : ℂ[X]} (hd : f.natD
           Matrix.signature (weightedHermiteMatrix f.realConjugateProduct (X - C R)) = 1 := by
   have hm := monic_realConjugateProduct f
   have hdeg : f.realConjugateProduct.natDegree ≠ 0 := by
-    rw [natDegree_realConjugateProduct]
-    exact pow_ne_zero 2 hd
+    simpa [natDegree_realConjugateProduct] using hd
   have he (R : ℝ) : f.realConjugateProduct.eval R = 0 ↔
       f.conjugateProduct.eval (R : ℂ) = 0 := by
     rw [← eval_realConjugateProduct, Complex.ofReal_eq_zero]
@@ -98,15 +97,10 @@ theorem not_hasUniqueSimpleDominantRoot_iff_signatures {f : ℂ[X]} (hd : f.natD
       f.conjugateProduct.derivative.eval (R : ℂ) = 0 := by
     rw [← eval_derivative_realConjugateProduct, Complex.ofReal_eq_zero]
   rw [not_hasUniqueSimpleDominantRoot_iff_exists hd]
-  constructor
-  · rintro ⟨R, hR, hdR, hmax⟩
-    have hr : f.realConjugateProduct.IsRoot R := (he R).mpr hR
-    refine ⟨R, hr, (he' R).mpr hdR, ?_⟩
-    apply (signatures_eq_one_iff_isGreatest hm hdeg hr).mpr
-    exact ⟨hr, fun r hroot => hmax r ((he r).mp hroot)⟩
-  · rintro ⟨R, hR, hdR, hsig⟩
-    have hmax := (signatures_eq_one_iff_isGreatest hm hdeg hR).mp hsig
-    exact ⟨R, (he R).mp hR, (he' R).mp hdR, fun r hr => hmax.2 ((he r).mpr hr)⟩
+  simp only [← he, ← he']
+  refine exists_congr fun R => and_congr_right fun hR => and_congr_right fun _ => ?_
+  rw [signatures_eq_one_iff_isGreatest hm hdeg hR]
+  exact ⟨fun h => ⟨hR, h⟩, And.right⟩
 
 /-- For any positive-degree family, the real-algebraic spectral formula is
 satisfiable exactly when a nonreal specialization fails unique simple dominance.

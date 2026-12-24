@@ -72,26 +72,19 @@ theorem normalized_residual_initial_bound {k g r : ℝ} {S : ℕ → ℝ}
     ∀ i < 4, |LinearRecurrence.quadraticRescale r S i| ≤ amplitude k g := by
   obtain ⟨hb0, hb1, hb2, hb3⟩ := residual_initial_bounds hk hg0 hg1
   obtain ⟨he1, he2, he3⟩ := radius_envelopes hk hr hrq
-  have hA := (amplitude_pos hk hg0).le
   have hrec := LinearRecurrence.quadratic_isSolution_iff _ _ S |>.mp hS
-  have hs2 : S 2 = -k * (k * (numeratorWeight k g - residualInitial k g)) -
-      residualCoeff k * residualInitial k g := by
-    simpa only [zero_add, h0, h1, neg_mul, sub_eq_add_neg] using hrec 0
-  have hs3 : S 3 = -k * (-k * (k * (numeratorWeight k g - residualInitial k g)) -
-      residualCoeff k * residualInitial k g) -
-      residualCoeff k * (k * (numeratorWeight k g - residualInitial k g)) := by
-    simpa only [Nat.reduceAdd, hs2, h1, neg_mul, sub_eq_add_neg] using hrec 1
+  have key (n : ℕ) (e x : ℝ) (hx : S n = x) (hn : |x| < amplitude k g * e) (he : e ≤ r ^ n) :
+      |LinearRecurrence.quadraticRescale r S n| ≤ amplitude k g := by
+    rw [LinearRecurrence.quadraticRescale, hx, abs_div, abs_of_pos (pow_pos hr n),
+      div_le_iff₀ (pow_pos hr n)]
+    exact hn.le.trans (mul_le_mul_of_nonneg_left he (amplitude_pos hk hg0).le)
+  have hs2 := hrec 0
+  simp only [zero_add, h0, h1] at hs2
   intro i hi
   interval_cases i
   · simpa only [LinearRecurrence.quadraticRescale, h0, pow_zero, div_one] using hb0.le
-  · rw [LinearRecurrence.quadraticRescale, h1, abs_div, pow_one, abs_of_pos hr,
-      div_le_iff₀ hr]
-    exact hb1.le.trans (mul_le_mul_of_nonneg_left he1 hA)
-  · rw [LinearRecurrence.quadraticRescale, hs2, abs_div, abs_of_pos (pow_pos hr 2),
-      div_le_iff₀ (pow_pos hr 2)]
-    exact hb2.le.trans (mul_le_mul_of_nonneg_left he2 hA)
-  · rw [LinearRecurrence.quadraticRescale, hs3, abs_div, abs_of_pos (pow_pos hr 3),
-      div_le_iff₀ (pow_pos hr 3)]
-    exact hb3.le.trans (mul_le_mul_of_nonneg_left he3 hA)
+  · exact key 1 _ _ h1 hb1 (by rwa [pow_one])
+  · exact key 2 _ _ (by simpa [sub_eq_add_neg] using hs2) hb2 he2
+  · exact key 3 _ _ (by simpa [hs2, h1, sub_eq_add_neg] using hrec 1) hb3 he3
 
 end RealRooted.Applications.OEIS.A275442

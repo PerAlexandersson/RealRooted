@@ -515,25 +515,17 @@ theorem normalizedQuadraticFamily_strictInterl_iff
     have hcoeff := h.nextCoeff_le_of_sameDegree_monic
       (normalizedQuadraticFamily_monic y) (normalizedQuadraticFamily_monic z)
       (by simp [normalizedQuadraticFamily_natDegree])
-    have hcoeff' : (6 + 11 * z - 3 * z ^ 2) / 7 ≤
-        (6 + 11 * y - 3 * y ^ 2) / 7 := by
-      simpa only [normalizedQuadraticFamily_nextCoeff] using hcoeff
-    have hm : 0 < 11 - 3 * (y + z) := by nlinarith
-    have hprod : 0 ≤ (y - z) * (11 - 3 * (y + z)) := by nlinarith
-    have hprod' : 0 ≤ (11 - 3 * (y + z)) * (y - z) := by simpa only [mul_comm] using hprod
-    exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hprod' hm)
+    simp only [normalizedQuadraticFamily_nextCoeff] at hcoeff
+    by_contra! hlt
+    nlinarith [mul_pos (sub_pos.2 hlt) (by linarith : (0 : ℝ) < 11 - 3 * (y + z))]
   · intro hzy
-    by_cases hzy' : z = y
-    · subst z
-      exact StrictInterl.refl
+    rcases hzy.eq_or_lt with rfl | hzylt
+    · exact StrictInterl.refl
         (ne_zero_of_natDegree_gt (n := 0) (by rw [normalizedQuadraticFamily_natDegree]; norm_num))
         (normalizedQuadraticFamily_splits hy₀ hy₁)
-    · have hzylt : z < y := lt_of_le_of_ne hzy hzy'
-      by_cases hy : y = 1 / 3
-      · subst y
-        exact normalizedQuadraticFamily_one_third_strictInterl hz₀ hzylt
-      · exact (normalizedQuadraticFamily_strictInterl_of_lt hy₀
-          (lt_of_le_of_ne hy₁ hy) hz₀ hzylt).1
+    rcases hy₁.eq_or_lt with rfl | hy
+    · exact normalizedQuadraticFamily_one_third_strictInterl hz₀ hzylt
+    · exact (normalizedQuadraticFamily_strictInterl_of_lt hy₀ hy hz₀ hzylt).1
 
 /-- If `z ≤ y` on `[0, 1/3]`, adjoining the root `-1` to the `z`-quadratic gives
 differ-by-one interlacing with the `y`-quadratic. -/
