@@ -121,25 +121,18 @@ private theorem sequenceMapAt_pos_sum_pow {σ : Type*}
       sequenceMapAt B i (MvPolynomial.X i ^ j) = polynomialAt i (B j) := by
     simpa only [polynomialAt, map_pow, Polynomial.aeval_X, basisTransform_X_pow] using
       sequenceMapAt_polynomialAt B i (X ^ j)
-  have hexp : (MvPolynomial.C a * MvPolynomial.X u + MvPolynomial.C b * MvPolynomial.X v) ^ n =
-      ∑ k ∈ range (n + 1), MvPolynomial.C ((n.choose k : ℝ) * a ^ k * b ^ (n - k)) *
+  rw [add_pow, map_sum, map_sum]
+  refine sum_congr rfl fun k _ => ?_
+  have hk : (MvPolynomial.C a * MvPolynomial.X u) ^ k *
+      (MvPolynomial.C b * MvPolynomial.X v) ^ (n - k) * (n.choose k : MvPolynomial σ ℝ) =
+      MvPolynomial.C ((n.choose k : ℝ) * a ^ k * b ^ (n - k)) *
         MvPolynomial.X u ^ k * MvPolynomial.X v ^ (n - k) := by
-    rw [add_pow]
-    apply sum_congr rfl
-    intro k _
     simp only [mul_pow, map_mul, map_pow, map_natCast]
     ring
-  rw [hexp, map_sum, map_sum]
-  apply sum_congr rfl
-  intro k _
-  let c : ℝ := (n.choose k : ℝ) * a ^ k * b ^ (n - k)
-  change sequenceMapAt Q v (sequenceMapAt P u
-    (MvPolynomial.C c * MvPolynomial.X u ^ k * MvPolynomial.X v ^ (n - k))) = _
-  rw [sequenceMapAt_mul P u _ _ (MvPolynomial.degreeOf_X_pow_of_ne _ huv)]
-  rw [← MvPolynomial.smul_eq_C_mul, map_smul, MvPolynomial.smul_eq_C_mul, hx]
-  rw [mul_comm (MvPolynomial.C c * polynomialAt u (P k)), sequenceMapAt_mul Q v]
-  · rw [hx]
-    ring
+  rw [hk, sequenceMapAt_mul P u _ _ (MvPolynomial.degreeOf_X_pow_of_ne _ huv),
+    ← MvPolynomial.smul_eq_C_mul, map_smul, MvPolynomial.smul_eq_C_mul, hx,
+    mul_comm (MvPolynomial.C _ * polynomialAt u (P k)), sequenceMapAt_mul Q v, hx]
+  · ring
   · exact Nat.eq_zero_of_le_zero ((MvPolynomial.degreeOf_C_mul_le _ _ _).trans
       (by rw [degreeOf_polynomialAt_of_ne u v huv.symm]))
 
@@ -172,22 +165,16 @@ theorem sequenceMapAt_binomialConvolution {σ : Type*} [DecidableEq σ]
   change MvPolynomial.rename _
     (sequenceMapAt Q none (sequenceMapAt P (some q) (splitCoordinate q a b p))) = _
   induction p using MvPolynomial.induction_on' with
-  | add p t hp ht => rw [map_add, map_add, map_add, map_add, hp, ht, map_add]
+  | add p t hp ht => simp only [map_add, hp, ht]
   | monomial d c =>
       by_cases hc : c = 0
-      · subst c
-        simp
+      · simp [hc]
       have hs := degreeOf_spectator q d hc
       rw [splitCoordinate_monomial, sequenceMapAt_mul P (some q) _ _ hs.1,
         sequenceMapAt_mul Q none _ _ hs.2, map_mul, rename_pos_sum_pow,
-        MvPolynomial.rename_rename]
-      have he : (fun i : Option σ => i.getD q) ∘ some = id := rfl
-      rw [he, MvPolynomial.rename_id, AlgHom.id_apply, sequenceMapAt_monomial]
-      have hm : (MvPolynomial.monomial (d.erase q) c : MvPolynomial σ ℝ) =
-          MvPolynomial.C c * MvPolynomial.monomial (d.erase q) 1 := by
-        rw [MvPolynomial.C_mul_monomial, mul_one]
-      rw [hm]
-      ring
+        MvPolynomial.rename_rename, show (fun i : Option σ => i.getD q) ∘ some = id from rfl,
+        MvPolynomial.rename_id, AlgHom.id_apply, sequenceMapAt_monomial, mul_right_comm, mul_comm,
+        MvPolynomial.C_mul_monomial, mul_one]
 
 /-- Positive weighted binomial convolution preserves selected-variable real
 stability, allowing zero outputs, with arbitrary unchanged spectator variables.

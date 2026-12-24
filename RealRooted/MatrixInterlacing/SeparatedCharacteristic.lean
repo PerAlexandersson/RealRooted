@@ -222,7 +222,7 @@ private lemma separatedCharacteristicConstantEntry_nonneg {h m : ℕ}
     · exact le_rfl
   · exact separatedCharacteristicScalarEntry_nonneg ha hb i j
 
-private lemma separatedCharacteristicConstantEntry_det_nonneg {h m : ℕ}
+private theorem separatedCharacteristicConstantEntry_det_nonneg {h m : ℕ}
     {a : Fin (h + m) → ℝ} {b : Fin m → ℝ}
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, b j ≤ 0)
     (i₁ i₂ j₁ j₂ : Fin (h + m)) (hi : i₁ ≤ i₂) (hj : j₁ ≤ j₂) :
@@ -232,24 +232,16 @@ private lemma separatedCharacteristicConstantEntry_det_nonneg {h m : ℕ}
         separatedCharacteristicConstantEntry a b i₂ j₂ := by
   by_cases hi₁ : (i₁ : ℕ) + 1 < h
   · by_cases hi₂ : (i₂ : ℕ) + 1 < h
-    · have haa : 0 ≤ a i₁ * a i₂ := mul_nonneg (ha i₁) (ha i₂)
-      unfold separatedCharacteristicConstantEntry
-      simp only [hi₁, hi₂, ite_true]
-      split_ifs <;> grind
+    · simp only [separatedCharacteristicConstantEntry, hi₁, hi₂, ite_true]
+      split_ifs <;> grind [mul_nonneg (ha i₁) (ha i₂)]
     · have hs₁ := separatedCharacteristicScalarEntry_nonneg ha hb i₂ j₁
       have hs₂ := separatedCharacteristicScalarEntry_nonneg ha hb i₂ j₂
-      have has₁ : 0 ≤ a i₁ * separatedCharacteristicScalarEntry a b i₂ j₁ :=
-        mul_nonneg (ha i₁) hs₁
-      have has₂ : 0 ≤ a i₁ * separatedCharacteristicScalarEntry a b i₂ j₂ :=
-        mul_nonneg (ha i₁) hs₂
-      unfold separatedCharacteristicConstantEntry
-      simp only [hi₁, hi₂, ite_true, ite_false]
-      unfold separatedCharacteristicScalarEntry at hs₁ hs₂ has₁ has₂ ⊢
-      split_ifs <;> grind
+      simp only [separatedCharacteristicConstantEntry, hi₁, hi₂, ite_true, ite_false]
+      unfold separatedCharacteristicScalarEntry at hs₁ hs₂ ⊢
+      split_ifs <;> grind [mul_nonneg (ha i₁) hs₁, mul_nonneg (ha i₁) hs₂]
   · have hi₂ : ¬(i₂ : ℕ) + 1 < h := by lia
-    unfold separatedCharacteristicConstantEntry
-    simp only [hi₁, hi₂, ite_false]
-    exact separatedCharacteristicScalarEntry_det_nonneg ha hb i₁ i₂ j₁ j₂ hi hj
+    simpa only [separatedCharacteristicConstantEntry, hi₁, hi₂, ite_false] using
+      separatedCharacteristicScalarEntry_det_nonneg ha hb i₁ i₂ j₁ j₂ hi hj
 
 /-- The finite polynomial matrix for a separated-characteristic recurrence.
 

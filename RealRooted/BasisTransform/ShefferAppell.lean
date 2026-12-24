@@ -191,21 +191,14 @@ theorem sheffer_eq_X_of_coeff_two_eq_zero
     (hEGF : polynomialRowEGF P = A.map C *
       (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C))
     (hB₂ : PowerSeries.coeff 2 B = 0) : B = PowerSeries.X := by
-  have heq := coeff_appellCoefficient_even_of_sheffer hA hB hB₁ hEGF 1
-  norm_num [hB₂] at heq
   have hQ := (two_mul_coeff_one_appellCoefficient_two_eq_zero_iff hdeg hmonic hpres).mp
-    (by rw [heq, mul_zero])
-  have hsym := appell_series_eq_sheffer_symbol hB hEGF
-  have hF : PowerSeries.constantCoeff (B - PowerSeries.X) = 0 := by simp [hB]
-  have hAF : A * (B - PowerSeries.X) = 0 := by
-    apply PowerSeries.ext
-    intro n
-    have h := congrArg (fun S : PowerSeries ℝ[X] => (PowerSeries.coeff n S).coeff 1) hsym
-    have hzero : (appellCoefficient P n).coeff 1 = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by rw [hQ n]; norm_num)
-    rw [PowerSeries.coeff_mk, hzero, coeff_coeff_prefactor_exp A _ hF] at h
-    simpa using h.symm
-  have hunit : IsUnit A := PowerSeries.isUnit_iff_constantCoeff.mpr (hA ▸ isUnit_one)
-  exact sub_eq_zero.mp (hunit.mul_left_cancel (by simpa using hAF))
+    (by simpa [hB₂] using coeff_appellCoefficient_even_of_sheffer hA hB hB₁ hEGF 1)
+  refine sub_eq_zero.mp ((PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [hA]) : IsUnit A)
+    |>.mul_left_cancel (PowerSeries.ext fun n => ?_))
+  have h := congrArg (fun S : PowerSeries ℝ[X] => (PowerSeries.coeff n S).coeff 1)
+    (appell_series_eq_sheffer_symbol hB hEGF)
+  rw [PowerSeries.coeff_mk, coeff_eq_zero_of_natDegree_lt (p := appellCoefficient P n)
+    (by rw [hQ n]; norm_num), coeff_coeff_prefactor_exp A _ (by simp [hB])] at h
+  simpa using h.symm
 
 end RealRooted

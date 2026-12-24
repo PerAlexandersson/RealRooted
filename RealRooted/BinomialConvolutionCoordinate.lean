@@ -61,20 +61,11 @@ theorem sequenceMapAt_mul_monomial {σ : Type*} (P : ℕ → ℝ[X]) (q : σ)
   | monomial e c =>
       have he : (e + d).erase q = e.erase q + d := by
         ext i
-        by_cases hi : i = q
-        · subst i
-          simp [hd]
-        · simp [Finsupp.erase_ne hi]
+        obtain rfl | hi := eq_or_ne i q <;> simp [*, Finsupp.erase_ne]
       rw [MvPolynomial.monomial_mul_monomial, sequenceMapAt_monomial,
         sequenceMapAt_monomial]
-      simp only [Finsupp.add_apply, hd, add_zero, he, map_mul]
-      have hm : (MvPolynomial.monomial (e.erase q + d) 1 : MvPolynomial σ ℝ) =
-          MvPolynomial.monomial (e.erase q) 1 * MvPolynomial.monomial d 1 := by
-        rw [MvPolynomial.monomial_mul_monomial, one_mul]
-      have ha : (MvPolynomial.monomial d a : MvPolynomial σ ℝ) =
-          MvPolynomial.C a * MvPolynomial.monomial d 1 := by
-        rw [MvPolynomial.C_mul_monomial, mul_one]
-      rw [hm, ha]
+      simp only [Finsupp.add_apply, hd, add_zero, he, map_mul, MvPolynomial.monomial_eq,
+        Finsupp.prod_add_index' (fun _ => pow_zero _) fun _ _ _ => pow_add _ _ _]
       ring
 
 /-- The selected-coordinate map on an embedded univariate polynomial is its

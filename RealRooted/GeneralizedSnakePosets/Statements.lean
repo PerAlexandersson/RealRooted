@@ -158,26 +158,13 @@ theorem shiftedDifferenceInterlacing_of_combinatorial_rootSumSideConditions
     (hside : ShiftedDifferenceInterlacingRootSumSideConditions P G) :
     ShiftedDifferenceInterlacing P G := by
   intro m lam nu hm hlam hnu
-  let U : ℝ[X] := (C lam * X + C nu) * P (m - 1) + P m
-  let V : ℝ[X] := (C lam * X + C nu) * G (m - 1) + G m
-  let W : ℝ[X] := (C lam * X + C nu) * P m + P (m + 1)
-  have hUW : StrictInterl U W := by
-    simpa [U, W] using h34 (m := m) (lam := lam) (nu := nu) hm hlam hnu
-  have hW_eq : W = (1 + X) * U + X * V := by
-    simpa [U, V, W] using
-      shiftedDifferenceInterlacing_next_eq_of_narayanaAuxiliaryGRecurrence hrec hm lam nu
-  exact
-    strictInterl_component_of_strictInterl_next_eq_add_X_mul_of_roots_sum_le hUW hW_eq
-      (by simpa [W] using hside.w_pos hm hlam hnu)
-      (by simpa [U, W] using hside.wu_lc hm hlam hnu)
-      (by simpa [U, W] using hside.deg_uw hm hlam hnu)
-      (by simpa [W] using hside.w_nonpos hm hlam hnu)
-      (by simpa [U] using hside.u_nonpos hm hlam hnu)
-      (by simpa [U, V] using hside.mid_pos hm hlam hnu)
-      (by simpa [V] using hside.v_pos hm hlam hnu)
-      (by simpa [V] using hside.v_nonpos hm hlam hnu)
-      (by simpa [U, V] using hside.deg_vu hm hlam hnu)
-      (by simpa [U, V] using hside.u_v_roots_sum hm hlam hnu)
+  exact strictInterl_component_of_strictInterl_next_eq_add_X_mul_of_roots_sum_le
+    (h34 hm hlam hnu)
+    (shiftedDifferenceInterlacing_next_eq_of_narayanaAuxiliaryGRecurrence hrec hm lam nu)
+    (hside.w_pos hm hlam hnu) (hside.wu_lc hm hlam hnu) (hside.deg_uw hm hlam hnu)
+    (hside.w_nonpos hm hlam hnu) (hside.u_nonpos hm hlam hnu) (hside.mid_pos hm hlam hnu)
+    (hside.v_pos hm hlam hnu) (hside.v_nonpos hm hlam hnu) (hside.deg_vu hm hlam hnu)
+    (by simpa using hside.u_v_roots_sum hm hlam hnu)
 
 /-- The matrix difference interlacing claim and the shifted difference interlacing claim in
 Braun--Jal's

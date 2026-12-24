@@ -120,31 +120,18 @@ theorem shiftedJacobiInner_X_pow_positiveJacobiOperator_X_pow
         (positiveJacobiOperator α β (X ^ n)) =
       shiftedJacobiInner (α + 1) (β + 1)
         (derivative (X ^ m)) (derivative (X ^ n)) := by
+  have hop : positiveJacobiOperator α β 1 = 0 := by
+    change -jacobiDifferentialOperator (α + 1) (α + β + 2) 1 = 0
+    simp [jacobiDifferentialOperator]
   cases m with
   | zero =>
-      have hcomm := shiftedJacobiFunctional_mul_positiveJacobiOperator_comm
-        hα hβ 1 (X ^ n)
-      have hop : positiveJacobiOperator α β 1 = 0 := by
-        change -jacobiDifferentialOperator (α + 1) (α + β + 2) 1 = 0
-        simp [jacobiDifferentialOperator]
-      rw [show derivative (X ^ 0 : ℝ[X]) = 0 by simp,
-        shiftedJacobiInner_zero_left]
-      change shiftedJacobiFunctional α β
-          (1 * positiveJacobiOperator α β (X ^ n)) = 0
-      rw [hcomm, hop]
-      simp
+      simpa [shiftedJacobiInner, Polynomial.momentPairing, shiftedJacobiFunctional, hop] using
+        shiftedJacobiFunctional_mul_positiveJacobiOperator_comm hα hβ 1 (X ^ n)
   | succ m =>
       cases n with
-      | zero =>
-          have hop : positiveJacobiOperator α β 1 = 0 := by
-            change -jacobiDifferentialOperator
-                (α + 1) (α + β + 2) 1 = 0
-            simp [jacobiDifferentialOperator]
-          simp [hop]
+      | zero => simp [hop]
       | succ n =>
-          exact
-            shiftedJacobiInner_X_pow_succ_positiveJacobiOperator_X_pow_succ
-              hα hβ m n
+          exact shiftedJacobiInner_X_pow_succ_positiveJacobiOperator_X_pow_succ hα hβ m n
 
 /-- Finite Jacobi integration by parts: the positive differential operator
 has Dirichlet energy given by the shifted moment pairing of derivatives. -/

@@ -327,30 +327,20 @@ private theorem second_powerSum_nonneg {p : ℝ[X]} {n : ℕ} (hn : 2 ≤ n)
     (hd : p.natDegree ≤ n) (h0 : 0 < p.coeff n)
     (h1 : p.coeff (n - 1) = 0) (h2 : p.coeff (n - 2) ≤ 0) :
     0 ≤ (((p.map (algebraMap ℝ ℂ)).roots).map fun z => (z ^ 2).re).sum := by
-  let f := p.map (algebraMap ℝ ℂ)
-  have hpn : p ≠ 0 := by intro he; simp [he] at h0
-  have hfn : f ≠ 0 := Polynomial.map_ne_zero hpn
   have hdeg : p.natDegree = n := hd.antisymm (le_natDegree_of_ne_zero h0.ne')
-  have hfdeg : f.natDegree = n := by simpa [f] using hdeg
-  have he := RootVieta.leadingCoeff_mul_roots_powerSum (IsAlgClosed.splits f) hfn
-    2 (by decide) (by lia)
-  have ha : (Finset.HasAntidiagonal.antidiagonal 2).filter
-      (fun a : ℕ × ℕ => a.1 ∈ Set.Ioo 0 2) = {(1, 1)} := by decide
-  rw [ha] at he
-  simp only [sum_singleton, hfdeg] at he
-  have hl : p.leadingCoeff = p.coeff n := by rw [leadingCoeff, hdeg]
-  simp only [f, coeff_map, leadingCoeff_map, hl, h1, map_zero, zero_mul, sub_zero,
-    Complex.coe_algebraMap] at he
-  have hr := congrArg Complex.re he
-  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-    sub_zero, Complex.neg_re] at hr
-  simp only [Complex.natCast_re, mul_zero, sub_zero] at hr
-  have hs : Complex.re ((f.roots.map fun z => z ^ 2).sum) =
-      ((f.roots.map fun z => (z ^ 2).re).sum) := by
-    exact (map_multiset_sum Complex.reAddGroupHom _).trans (by simp)
-  change p.coeff n * Complex.re ((f.roots.map fun z => z ^ 2).sum) = _ at hr
-  rw [hs] at hr
-  change 0 ≤ ((f.roots.map fun z => (z ^ 2).re).sum)
+  have hm : (C (p.coeff n)⁻¹ * p).Monic :=
+    monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [leadingCoeff, hdeg, inv_mul_cancel₀ h0.ne'])
+  have h := newtonSum_two_eq_sq_sub_two_mul_nextCoeff hm
+    (by rwa [natDegree_C_mul (inv_ne_zero h0.ne'), hdeg])
+  rw [natDegree_C_mul (inv_ne_zero h0.ne'), coeff_C_mul, coeff_C_mul, hdeg, h1] at h
+  have hs : newtonSum (C (p.coeff n)⁻¹ * p) 2 =
+      (((p.map (algebraMap ℝ ℂ)).roots).map fun z => (z ^ 2).re).sum := by
+    simp only [newtonSum, complexNewtonSum, Multiset.powerSum, complexRoots,
+      Polynomial.map_mul, map_C, map_inv₀, Complex.ofRealHom_eq_coe, ne_eq, inv_eq_zero,
+      Complex.ofReal_eq_zero, h0.ne', not_false_eq_true, roots_C_mul]
+    exact (map_multiset_sum Complex.reAddGroupHom _).trans (by simp; rfl)
+  rw [← hs, h]
+  have := inv_pos.mpr h0
   nlinarith
 
 /-- The second power sum of every actual long-cutoff alphabet is nonnegative. -/
