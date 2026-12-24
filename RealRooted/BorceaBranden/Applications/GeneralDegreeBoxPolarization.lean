@@ -1482,24 +1482,16 @@ theorem mvUpperHalfPlaneStable_sourceBlockwisePolarizationGeneral
     _root_.RealRooted.MvUpperHalfPlaneStable
       (sourceBlockwisePolarizationGeneral κ P) := by
   intro z hz
-  let x : τ → ℂ := fun i => z (Sum.inl i)
-  let y : PolarizedSource κ → ℂ := fun i => z (Sum.inr i)
-  let q : MvPolynomial.degreeOfLE σ ℂ κ :=
-    ⟨_root_.RealRooted.specializeLeft x P,
-      specializeLeft_mem_sourceDegreeBox κ P hdeg x⟩
   have hfiber :
       _root_.RealRooted.MvUpperHalfPlaneStable
-        (_root_.RealRooted.specializeLeft x
+        (_root_.RealRooted.specializeLeft (z ∘ Sum.inl)
           (sourceBlockwisePolarizationGeneral κ P)) := by
-    rw [specializeLeft_sourceBlockwisePolarizationGeneral κ P hdeg x]
-    exact mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral κ q
+    rw [specializeLeft_sourceBlockwisePolarizationGeneral κ P hdeg]
+    exact mvUpperHalfPlaneStable_blockwisePolarizationDegreeBoxGeneral κ
+      ⟨_, specializeLeft_mem_sourceDegreeBox κ P hdeg (z ∘ Sum.inl)⟩
       (hstable.specializeLeft fun i => hz (Sum.inl i))
-  have hnonzero := hfiber y fun i => hz (Sum.inr i)
-  rw [_root_.RealRooted.eval_specializeLeft] at hnonzero
-  have hxy : Sum.elim x y = z := by
-    funext i
-    cases i <;> rfl
-  simpa only [hxy] using hnonzero
+  simpa only [_root_.RealRooted.eval_specializeLeft, Sum.elim_comp_inl_inr] using
+    hfiber (z ∘ Sum.inr) fun i => hz (Sum.inr i)
 
 private theorem rename_blockwisePolarizationFactor
     {σ : Type*} (κ : σ → ℕ)

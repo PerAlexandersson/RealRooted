@@ -92,30 +92,23 @@ theorem mul_le_inv_norm_sin_sq {w : ℝ} (hw : 13 / 3 ≤ w) (z : ℂ)
     (hz : ‖z‖ ^ 2 = Real.pi ^ 2 / (4 * w)) (hsin : Complex.sin z ≠ 0) :
     (1633 / 5000 : ℝ) * w ≤ ‖Complex.sin z‖⁻¹ ^ 2 := by
   have hw0 : 0 < w := by linarith
-  have hrad : ‖z‖ ^ 2 ≤ 3 * Real.pi ^ 2 / 52 := by
-    rw [hz, div_le_iff₀ (by positivity)]
-    have h := mul_le_mul_of_nonneg_left hw (sq_nonneg Real.pi)
-    nlinarith
-  have hsinBound := norm_sin_le_cubic z (hrad.trans pi_sq_radius_le)
-  have hfactor : 1 + ‖z‖ ^ 2 / 5 ≤ 1 + 3 * Real.pi ^ 2 / 260 := by linarith
-  have hsq := pow_le_pow_left₀ (norm_nonneg (Complex.sin z)) hsinBound 2
-  have hfactorSq := mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (by positivity : 0 ≤ 1 + ‖z‖ ^ 2 / 5) hfactor 2)
-    (sq_nonneg ‖z‖)
-  have hupper : ‖Complex.sin z‖ ^ 2 ≤ ‖z‖ ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2 := by nlinarith
-  have heq : ‖z‖ ^ 2 * (4 * w) = Real.pi ^ 2 :=
-    (eq_div_iff (by positivity : 4 * w ≠ 0)).mp hz
-  have hscaled : ‖Complex.sin z‖ ^ 2 * (4 * w) ≤
-      Real.pi ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2 := by
+  have hrad : ‖z‖ ^ 2 ≤ 3 * Real.pi ^ 2 / 52 := hz ▸ (div_le_iff₀ (by positivity)).mpr
+    (by nlinarith [mul_le_mul_of_nonneg_left hw (sq_nonneg Real.pi)])
+  have hupper : ‖Complex.sin z‖ ^ 2 ≤ ‖z‖ ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2 := by
     calc
-      _ ≤ (‖z‖ ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2) * (4 * w) :=
-        mul_le_mul_of_nonneg_right hupper (by positivity)
-      _ = _ := by rw [mul_right_comm, heq]
-  have hpi := Real.pi_pos
-  have hconstant := (le_div_iff₀ (by positivity :
-    0 < Real.pi ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2)).mp sine_bound_constant_le
-  have hpos : 0 < ‖Complex.sin z‖ ^ 2 := by positivity
-  rw [inv_pow, inv_eq_one_div, le_div_iff₀ hpos]
-  nlinarith
+      _ ≤ (‖z‖ * (1 + ‖z‖ ^ 2 / 5)) ^ 2 := by
+        gcongr
+        exact norm_sin_le_cubic z (hrad.trans pi_sq_radius_le)
+      _ ≤ _ := by
+        rw [mul_pow]
+        gcongr ‖z‖ ^ 2 * ?_ ^ 2
+        linarith
+  calc
+    _ ≤ 4 / (Real.pi ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2) * w :=
+      mul_le_mul_of_nonneg_right sine_bound_constant_le hw0.le
+    _ = (‖z‖ ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2)⁻¹ := by
+      rw [hz]
+      field_simp
+    _ ≤ _ := le_of_le_of_eq (inv_anti₀ (by positivity) hupper) (inv_pow _ _).symm
 
 end RealRooted.CaoFu

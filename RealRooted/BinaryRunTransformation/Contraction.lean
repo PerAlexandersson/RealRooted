@@ -311,26 +311,18 @@ theorem mvUpperHalfPlaneStableOrZero_normalizedDiagonalContraction
     (mvUpperHalfPlaneStable_sourceBlockwisePolarizationGeneral
       (fun _ : Fin 2 => n) P hdegree hstable).rename
   let Q := contractMappedVariablePairs BorceaBranden.paperSourceEmbedding
-    BorceaBranden.paperInputEmbedding
-      (differentialVariableOrder (Fin n)) Ppolar
-  have hQ : Q = 0 ∨ MvUpperHalfPlaneStable Q := by
-    apply hpolar.contractMappedVariablePairs_zero_or_of_degreeOf_le_one
-    intro j _hj
-    exact ⟨degreeOf_binaryRunSourcePolarization_source_le_one n P j,
-      degreeOf_binaryRunSourcePolarization_input_le_one n P j⟩
-  have hQdegree (x : Fin n ⊕ Fin n) :
-      Q.degreeOf (Sum.inr x) ≤ 1 := by
-    refine (degreeOf_contractMappedVariablePairs_le
-      BorceaBranden.paperSourceEmbedding BorceaBranden.paperInputEmbedding
-      (differentialVariableOrder (Fin n)) Ppolar (Sum.inr x)).trans
-        ?_
-    exact degreeOf_binaryRunSourcePolarization_inr_le_one n P x
-  change MvUpperHalfPlaneStableOrZero
-    (specializeRight (fun _ : Fin n ⊕ Fin n => 0) Q)
+    BorceaBranden.paperInputEmbedding (differentialVariableOrder (Fin n)) Ppolar
+  have hQ : Q = 0 ∨ MvUpperHalfPlaneStable Q :=
+    hpolar.contractMappedVariablePairs_zero_or_of_degreeOf_le_one _ _ _ fun j _ =>
+      ⟨degreeOf_binaryRunSourcePolarization_source_le_one n P j,
+        degreeOf_binaryRunSourcePolarization_input_le_one n P j⟩
+  change MvUpperHalfPlaneStableOrZero (specializeRight (fun _ : Fin n ⊕ Fin n => 0) Q)
   rcases hQ with hzero | hstableQ
   · left
     simp [hzero, specializeRight]
-  · exact hstableQ.specializeRight_zero_or_of_degreeOf_le_one hQdegree
+  · exact hstableQ.specializeRight_zero_or_of_degreeOf_le_one fun x =>
+      (degreeOf_contractMappedVariablePairs_le _ _ _ _ _).trans
+        (degreeOf_binaryRunSourcePolarization_inr_le_one n P x)
 
 /-- The normalized contraction also preserves the zero-aware form of
 upper-half-plane stability. -/

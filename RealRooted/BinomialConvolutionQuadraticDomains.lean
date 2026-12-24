@@ -31,7 +31,6 @@ private theorem mixed_splits {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A)
     {r s : ℝ} (hr : 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D)
     (hs : 4 * θ * (A * s ^ 2 + B * s + D) ≤ B ^ 2 - 4 * A * D) :
     (assocProduct θ⁻¹ (C A * X ^ 2 + C B * X + C D) (X - C r) (X - C s)).Splits := by
-  have hw : (C A * X ^ 2 + C B * X + C D : ℝ[X]).coeff 2 = A := by simp
   have hp := pair (C A * X ^ 2 + C B * X + C D) θ r s
   rw [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _),
     derivProductPowMap_X_sub_C (assocCoeff_zero _ _)] at hp
@@ -41,22 +40,15 @@ private theorem mixed_splits {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A)
       C (1 + θ⁻¹ * A) * X ^ 2 + C (θ⁻¹ * B - r - s) * X + C (r * s + θ⁻¹ * D) := by
     simp only [map_add, map_sub, map_mul, map_one]
     ring
-  rw [he, quadraticPoly_splits_iff_le (by positivity : 0 < 1 + θ⁻¹ * A)]
-  have hθ0 : θ ≠ 0 := hθ.ne'
-  have hid : θ ^ 2 * ((θ⁻¹ * B - r - s) ^ 2 -
-      4 * (1 + θ⁻¹ * A) * (r * s + θ⁻¹ * D)) =
-      (B ^ 2 - 4 * A * D - 4 * θ * (A * r ^ 2 + B * r + D)) / 2 +
-      (B ^ 2 - 4 * A * D - 4 * θ * (A * s ^ 2 + B * s + D)) / 2 +
-      θ * (θ + 2 * A) * (r - s) ^ 2 := by
-    field_simp
-    ring
-  have hnonneg : 0 ≤ θ ^ 2 * ((θ⁻¹ * B - r - s) ^ 2 -
-      4 * (1 + θ⁻¹ * A) * (r * s + θ⁻¹ * D)) := by
-    rw [hid]
-    exact add_nonneg (add_nonneg (div_nonneg (sub_nonneg.mpr hr) (by norm_num))
-      (div_nonneg (sub_nonneg.mpr hs) (by norm_num)))
-      (mul_nonneg (mul_nonneg hθ.le (by positivity)) (sq_nonneg _))
-  exact sub_nonneg.mp ((mul_nonneg_iff_of_pos_left (sq_pos_of_pos hθ)).mp hnonneg)
+  rw [he]
+  refine quadraticPoly_splits_of_le (by positivity) ?_
+  have hu : 0 < θ⁻¹ := inv_pos.2 hθ
+  have key {t : ℝ} (h : 4 * θ * (A * t ^ 2 + B * t + D) ≤ B ^ 2 - 4 * A * D) :
+      4 * (A * t ^ 2 + B * t + D) ≤ θ⁻¹ * (B ^ 2 - 4 * A * D) := by
+    rw [← div_eq_inv_mul, le_div_iff₀ hθ]
+    linarith
+  nlinarith [mul_le_mul_of_nonneg_left (key hr) hu.le, mul_le_mul_of_nonneg_left (key hs) hu.le,
+    mul_nonneg (by positivity : 0 ≤ 1 + 2 * θ⁻¹ * A) (sq_nonneg (r - s))]
 
 private theorem source_ordConnected {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A) :
     ({r | 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D} : Set ℝ).OrdConnected := by

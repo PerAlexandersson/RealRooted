@@ -56,24 +56,13 @@ lemma mulVec_ne_zero_of_strictMaximalMinors
             (A.submatrix rows' id).det)
     {x : Fin q → ℝ} (hx : x ≠ 0) :
     A.mulVec x ≠ 0 := by
-  let rows : Fin q → Fin m := Fin.castLE hqm
-  let B : Matrix (Fin q) (Fin q) ℝ := A.submatrix rows id
-  have hrows : StrictMono rows := Fin.strictMono_castLE hqm
-  have hdetprod : 0 < B.det * B.det := by simpa [B] using hminor hrows hrows
-  have hdet : B.det ≠ 0 := by
-    intro h
-    rw [h, zero_mul] at hdetprod
-    exact (lt_irrefl 0) hdetprod
-  have hunit : IsUnit B :=
-    B.isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hdet)
-  have hinj : Function.Injective B.mulVec :=
-    Matrix.mulVec_injective_iff_isUnit.mpr hunit
+  let B : Matrix (Fin q) (Fin q) ℝ := A.submatrix (Fin.castLE hqm) id
+  have hdet : 0 < B.det * B.det :=
+    hminor (Fin.strictMono_castLE hqm) (Fin.strictMono_castLE hqm)
   intro hAx
-  apply hx
-  apply hinj
-  ext i
-  have hi := congrFun hAx (rows i)
-  simpa [B, rows, Matrix.mulVec, dotProduct] using hi
+  have hB : B.det = 0 := Matrix.exists_mulVec_eq_zero_iff.mp ⟨x, hx, funext fun i => by
+    simpa [B, Matrix.mulVec, dotProduct] using congrFun hAx (Fin.castLE hqm i)⟩
+  simp [hB] at hdet
 
 private theorem not_exists_strictlyAlternating_rows_of_strictMaximalMinors
     {m q : ℕ} {A : Matrix (Fin m) (Fin q) ℝ} (hq : 0 < q)

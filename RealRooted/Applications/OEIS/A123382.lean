@@ -184,21 +184,14 @@ private theorem model_recurrence (n : ℕ) :
       C (((n : ℝ) + 1) * (2 * n + 3) / 2) *
         ((C (3 / 2 + ((n : ℝ) + 1)) - X) *
           ((C (3 / 2 + (n : ℝ)) - X) * (C (normalization n) * factorialRow n))) := by
-  have hshift := factorialRow_shift n
-  apply Polynomial.funext
-  intro z
-  have hs := congrArg (fun p : ℝ[X] => p.eval z) hshift
-  simp only [eval_mul, eval_add, eval_C, eval_X, eval_comp, eval_sub, eval_one] at hs
+  refine Polynomial.funext fun z => ?_
+  have hs := congrArg (eval z) (factorialRow_shift n)
+  have hrow := congrArg (eval z) (factorialRow_succ n)
+  have hrow2 := congrArg (eval z) (factorialRow_succ (n + 1))
   rw [normalization_succ (n + 1), normalization_succ n]
-  simp only [eval_mul, eval_add, eval_C, eval_X, eval_comp, eval_sub, eval_one,
-    Nat.cast_add, Nat.cast_one]
-  have hrow := congrArg (fun p : ℝ[X] => p.eval z) (factorialRow_succ n)
-  have hrow2 := congrArg (fun p : ℝ[X] => p.eval z) (factorialRow_succ (n + 1))
-  simp only [eval_mul, eval_add, eval_C, eval_X, Nat.cast_add, Nat.cast_one] at hrow hrow2
+  simp only [eval_mul, eval_add, eval_C, eval_X, eval_comp, eval_sub, eval_one, Nat.cast_add,
+    Nat.cast_one] at hs hrow hrow2 ⊢
   rw [hrow2, hrow]
-  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hn6 : 2 * (n : ℝ) + 6 ≠ 0 := by positivity
-  have hn8 : 2 * ((n : ℝ) + 1) + 6 ≠ 0 := by positivity
   linear_combination (norm := skip)
     -(normalization n * (2 * (n : ℝ) + 3) / (2 * n + 6) * (9 * n + 24) / 2 * z) * hs
   field_simp

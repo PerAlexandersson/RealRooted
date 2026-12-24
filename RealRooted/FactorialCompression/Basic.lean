@@ -76,31 +76,17 @@ theorem mul_coeff_commonKernel_succ (r k : ℕ) :
     ((r : ℝ) + 1 - 2 * (k : ℝ)) * (commonKernel (r + 1)).coeff k =
       ((r : ℝ) + 1) * (commonKernel r).coeff k := by
   by_cases hk : 2 * k ≤ r
-  · have hk' : 2 * k ≤ r + 1 := by lia
-    have hi : r + 1 - 2 * k = (r - 2 * k) + 1 := by lia
-    have hc : ((r - 2 * k : ℕ) : ℝ) + 1 = (r : ℝ) + 1 - 2 * (k : ℝ) := by
-      have he : r = (r - 2 * k) + 2 * k := by lia
-      have heq := congrArg (fun n : ℕ => (n : ℝ)) he
-      push_cast at heq
-      linarith
-    rw [coeff_commonKernel, ite_eq_left hk', coeff_commonKernel, ite_eq_left hk, hi]
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+    rw [coeff_commonKernel, coeff_commonKernel, ite_eq_left (by lia), ite_eq_left hk,
+      show 2 * k + m + 1 - 2 * k = m + 1 by lia, Nat.add_sub_cancel_left]
     simp only [Nat.factorial_succ]
     push_cast
-    rw [hc]
-    have hd : ((r - 2 * k).factorial : ℝ) ≠ 0 := by positivity
-    have hkfac : (k.factorial : ℝ) ≠ 0 := by positivity
-    have ha : (r : ℝ) + 1 - 2 * (k : ℝ) ≠ 0 := by
-      rw [← hc]
-      positivity
     field_simp
-  · by_cases hk' : 2 * k ≤ r + 1
-    · have he : 2 * k = r + 1 := by lia
-      have hc : (r : ℝ) + 1 - 2 * (k : ℝ) = 0 := by
-        have := congrArg (fun n : ℕ => (n : ℝ)) he
-        push_cast at this
-        linarith
-      simp [coeff_commonKernel, hk, hk', hc]
-    · simp [coeff_commonKernel, hk, hk']
+    ring
+  · rcases (by lia : 2 * k = r + 1 ∨ r + 1 < 2 * k) with h | h
+    · have : 2 * (k : ℝ) = r + 1 := by exact_mod_cast h
+      simp [coeff_commonKernel, hk, this]
+    · simp [coeff_commonKernel, hk, h.not_ge]
 
 /-- The coefficient shift identity relating `h_{r+2}` and `h_r`. -/
 theorem mul_coeff_commonKernel_add_two_succ (r k : ℕ) :

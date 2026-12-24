@@ -197,28 +197,18 @@ theorem minorNetwork_matrix_eq_toeplitzSubmatrix
     (minorNetwork G K I).matrix = I.toeplitzSubmatrix (kernelSequence G K) := by
   ext i j
   rw [minorNetwork_matrix_apply]
-  change pathWeightSum
-      (wordDiagonal (repeatedStrip G K (minorBound I)))
-      (wordSubdiagonal (repeatedStrip G K (minorBound I)))
-      (minorSource G K I i).1 (minorSink G K I j).1
-      (minorSource G K I i).2 (minorSink G K I j).2 =
-    if I.sinkColumn j ≤ I.sourceRow i then
-      kernelSequence G K (I.sourceRow i - I.sinkColumn j) else 0
+  change _ = if I.sinkColumn j ≤ I.sourceRow i then
+    kernelSequence G K (I.sourceRow i - I.sinkColumn j) else 0
   by_cases hji : I.sinkColumn j ≤ I.sourceRow i
-  · rw [ite_eq_left hji]
-    rw [pathWeightSum_word_eq_wordMatrix_take_drop
+  · rw [ite_eq_left hji, pathWeightSum_word_eq_wordMatrix_take_drop
       (repeatedStrip G K (minorBound I)) _ _ _ _ _
-      (minorSink_stage_eq_source_add G K I i j hji)]
-    rw [show (minorSource G K I i).1.val =
+      (minorSink_stage_eq_source_add G K I i j hji),
+      show (minorSource G K I i).1.val =
         (minorBound I - I.sourceRow i) * (G.length + K.length) from
           stage_minorSource G K I i,
-      show (minorSource G K I i).2 = Fin.last N by
-        apply Fin.ext
-        exact level_minorSource G K I i,
-      show (minorSink G K I j).2 = 0 by
-        apply Fin.ext
-        exact level_minorSink G K I j]
-    rw [wordMatrix_repeatedStrip_slice G K (sourceRow_le_minorBound I i)]
+      show (minorSource G K I i).2 = Fin.last N from Fin.ext (level_minorSource G K I i),
+      show (minorSink G K I j).2 = 0 from Fin.ext (level_minorSink G K I j),
+      wordMatrix_repeatedStrip_slice G K (sourceRow_le_minorBound I i)]
     rfl
   · rw [ite_eq_right hji, pathWeightSum_eq_zero_of_stage_lt]
     exact minorSink_stage_lt_source G K I i j

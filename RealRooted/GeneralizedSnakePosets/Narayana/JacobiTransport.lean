@@ -267,25 +267,13 @@ theorem modifiedNarayanaPolynomial_sub_prev_hasNonnegCoeffs
   intro k
   rw [modifiedNarayanaPolynomial_eq_coeffPolynomial n,
     modifiedNarayanaPolynomial_eq_coeffPolynomial (n - 1), coeff_sub]
-  dsimp [modifiedNarayanaCoeffPolynomial]
-  by_cases hkprev : k ≤ n - 1
-  · rw [coeff_narayanaPolynomial_of_le (m := 1) hkprev]
-    have hkn : k ≤ n := by lia
-    rw [coeff_narayanaPolynomial_of_le (m := 1) hkn]
-    exact sub_nonneg.mpr
-      (narayanaTransformCoeff_one_mono_right (n := n) (k := k) hn)
-  · by_cases hkn : k ≤ n
-    · have hk_eq : k = n := by lia
-      subst k
-      have hprev_lt : n - 1 < n := Nat.sub_one_lt (Nat.ne_of_gt hn)
-      rw [coeff_narayanaPolynomial_of_le (m := 1) le_rfl,
-        coeff_narayanaPolynomial_of_lt (m := 1) hprev_lt]
-      simp
-    · have hn_lt : n < k := Nat.lt_of_not_ge hkn
-      have hprev_lt : n - 1 < k := by lia
-      rw [coeff_narayanaPolynomial_of_lt (m := 1) hn_lt,
-        coeff_narayanaPolynomial_of_lt (m := 1) hprev_lt]
-      norm_num
+  by_cases hk : k ≤ n - 1
+  · simp only [modifiedNarayanaCoeffPolynomial, coeff_narayanaPolynomial_of_le (m := 1) hk,
+      coeff_narayanaPolynomial_of_le (m := 1) (by lia : k ≤ n), sub_nonneg]
+    exact narayanaTransformCoeff_one_mono_right hn
+  · rw [show (modifiedNarayanaCoeffPolynomial (n - 1)).coeff k = 0 from
+      coeff_narayanaPolynomial_of_lt (m := 1) (by lia), sub_zero]
+    exact modifiedNarayanaCoeffPolynomial_hasNonnegCoeffs n k
 
 /-- The named difference `Q_n = P_n - P_{n-1}` has nonnegative
 coefficients for the concrete modified Narayana family. -/

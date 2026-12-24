@@ -59,24 +59,18 @@ theorem multiset_prod_one_add_le_pow (m : Multiset ℝ) (hm : ∀ x ∈ m, 0 ≤
     obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by lia⟩
     have ha : 0 ≤ a := hm a (Multiset.mem_cons_self a m)
     have hm' : ∀ x ∈ m, 0 ≤ x := fun x hx => hm x (Multiset.mem_cons_of_mem hx)
-    have hS : 0 ≤ m.sum := Multiset.sum_nonneg hm'
-    have hv : 0 ≤ 1 + m.sum / e := by positivity
+    have hv : 0 ≤ 1 + m.sum / e := by positivity [Multiset.sum_nonneg hm']
     have heS : (e : ℝ) * (1 + m.sum / e) = e + m.sum := by
       rcases Nat.eq_zero_or_pos e with rfl | he
-      · have : m = 0 := Multiset.card_eq_zero.mp (by lia)
-        simp [this]
+      · simp [Multiset.card_eq_zero.mp (by lia : m.card = 0)]
       · field_simp
     rw [Multiset.map_cons, Multiset.prod_cons, Multiset.sum_cons]
-    calc (1 + a) * (m.map (1 + ·)).prod ≤ (1 + a) * (1 + m.sum / e) ^ e := by
-          gcongr
-          exact ih hm' e (by lia)
-      _ ≤ ((1 + a + e * (1 + m.sum / e)) / (e + 1)) ^ (e + 1) :=
-          mul_pow_le_add_div_pow (by linarith) hv e
-      _ = (1 + (a + m.sum) / ((e + 1 : ℕ) : ℝ)) ^ (e + 1) := by
-          rw [heS]
-          push_cast
-          field_simp
-          ring
+    refine (mul_le_mul_of_nonneg_left (ih hm' e (by lia)) (by linarith)).trans ?_
+    refine (mul_pow_le_add_div_pow (by linarith) hv e).trans_eq ?_
+    rw [heS]
+    push_cast
+    field_simp
+    ring
 
 /-- If `c * t ≤ A + B * t` for all `t > 0`, with `0 ≤ A`, then `c ≤ B`. -/
 theorem le_of_forall_mul_le_add {A B c : ℝ} (hA : 0 ≤ A)

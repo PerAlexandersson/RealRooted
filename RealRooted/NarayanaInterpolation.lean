@@ -72,35 +72,20 @@ private theorem narayanaInterpolationCoeff_eq_choose_ratio
     {θ : ℝ} {n k : ℕ} (hθ : -1 < θ) (hk : k ≤ n) :
     narayanaInterpolationCoeff θ n k =
       (Nat.choose n k : ℝ) * Ring.choose (n + θ) k / Ring.choose (θ + k) k := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
   have hα : 0 < θ + 1 := by linarith
-  have hkP : (ascPochhammer ℝ k).eval (θ + 1) ≠ 0 :=
-    (ascPochhammer_pos k (θ + 1) hα).ne'
-  have hnkP : (ascPochhammer ℝ (n - k)).eval (θ + 1) ≠ 0 :=
-    (ascPochhammer_pos (n - k) (θ + 1) hα).ne'
-  have hchoose : Ring.choose (θ + k) k ≠ 0 := by
-    intro h
-    have heq := factorial_mul_ring_choose_eq_ascPochhammer θ k
-    rw [h, mul_zero] at heq
-    exact hkP heq.symm
-  have hsplit := congrArg (eval (θ + 1)) (ascPochhammer_mul ℝ (n - k) k)
-  rw [Nat.sub_add_cancel hk, eval_mul, eval_comp, eval_add, eval_X,
-    eval_natCast] at hsplit
-  have htop : (ascPochhammer ℝ k).eval (θ + 1 + ((n - k : ℕ) : ℝ)) =
-      k.factorial * Ring.choose (n + θ) k := by
-    rw [show θ + 1 + ((n - k : ℕ) : ℝ) =
-      θ + ((n - k : ℕ) : ℝ) + 1 by ring]
-    rw [← factorial_mul_ring_choose_eq_ascPochhammer
-      (θ + ((n - k : ℕ) : ℝ)) k]
-    congr 2
-    rw [Nat.cast_sub hk]
-    ring
-  rw [htop] at hsplit
+  have hkP := ascPochhammer_pos k (θ + 1) hα
+  have hjP := ascPochhammer_pos j (θ + 1) hα
   have hden := factorial_mul_ring_choose_eq_ascPochhammer θ k
-  unfold narayanaInterpolationCoeff
-  rw [← hden]
-  field_simp [hkP, hnkP, hchoose]
-  have hchooseNat := Nat.choose_mul_factorial_mul_factorial hk
-  nlinarith
+  have htop := factorial_mul_ring_choose_eq_ascPochhammer (θ + j) k
+  have hchoose : Ring.choose (θ + k) k ≠ 0 := fun h => by
+    rw [h, mul_zero] at hden
+    exact hkP.ne hden
+  rw [show ((j + k : ℕ) : ℝ) + θ = θ + j + k by push_cast; ring]
+  simp only [narayanaInterpolationCoeff, Nat.add_sub_cancel, ← ascPochhammer_mul, eval_mul,
+    eval_comp, eval_add, eval_X, eval_natCast]
+  rw [show θ + 1 + (j : ℝ) = θ + j + 1 by ring, ← htop, ← hden]
+  field_simp
 
 /-- Every coefficient is nonnegative throughout the open range `θ > -1`. -/
 theorem narayanaInterpolationCoeff_nonneg {θ : ℝ} (hθ : -1 < θ) (n k : ℕ) :
