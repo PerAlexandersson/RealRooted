@@ -41,7 +41,7 @@ private lemma newtonOmitCoeff_succ {r : ℕ → ℝ} {n j : ℕ} (hj : j < n) (i
     newtonOmitCoeff r (n + 1) j i = newtonOmitCoeff r n j i * (r n - r i) := by
   simp [newtonOmitCoeff, prod_Ico_succ_top (by lia : j + 1 ≤ n)]
 
-private lemma newton_sum_mul (r : ℕ → ℝ) (n i : ℕ) :
+private theorem newton_sum_mul (r : ℕ → ℝ) (n i : ℕ) :
     (X + C (r i)) *
         (∑ j ∈ range n, C (newtonOmitCoeff r n j i) *
           ∏ k ∈ range j, (X + C (r k))) =
@@ -49,29 +49,17 @@ private lemma newton_sum_mul (r : ℕ → ℝ) (n i : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [sum_range_succ]
-    have hsum :
-        (∑ j ∈ range n, C (newtonOmitCoeff r (n + 1) j i) *
+    have hsum : (∑ j ∈ range n, C (newtonOmitCoeff r (n + 1) j i) *
           ∏ k ∈ range j, (X + C (r k))) =
-        C (r n - r i) *
-          (∑ j ∈ range n, C (newtonOmitCoeff r n j i) *
-            ∏ k ∈ range j, (X + C (r k))) := by
+        C (r n - r i) * ∑ j ∈ range n, C (newtonOmitCoeff r n j i) *
+          ∏ k ∈ range j, (X + C (r k)) := by
       rw [mul_sum]
-      apply sum_congr rfl
-      intro j hj
-      rw [newtonOmitCoeff_succ (mem_range.mp hj), map_mul]
-      ring
-    rw [hsum]
-    have htop : newtonOmitCoeff r (n + 1) n i = 1 := by simp [newtonOmitCoeff]
-    rw [htop, map_one, one_mul, mul_add]
-    rw [show (X + C (r i)) * (C (r n - r i) *
-        (∑ j ∈ range n, C (newtonOmitCoeff r n j i) *
-          ∏ k ∈ range j, (X + C (r k)))) =
-        C (r n - r i) * ((X + C (r i)) *
-          (∑ j ∈ range n, C (newtonOmitCoeff r n j i) *
-            ∏ k ∈ range j, (X + C (r k)))) by ring, ih]
-    simp only [prod_range_succ, map_mul, map_sub]
-    ring
+      exact sum_congr rfl fun j hj => by
+        rw [newtonOmitCoeff_succ (mem_range.mp hj), map_mul]
+        ring
+    rw [sum_range_succ, hsum, show newtonOmitCoeff r (n + 1) n i = 1 by simp [newtonOmitCoeff]]
+    simp only [prod_range_succ, map_mul, map_sub, map_one, one_mul] at ih ⊢
+    linear_combination (C (r n) - C (r i)) * ih
 
 /-- The Newton expansion of a product with one factor omitted, valid also at repeated nodes. -/
 theorem prod_erase_eq_sum_newtonOmitCoeff (r : ℕ → ℝ) {n i : ℕ} (hi : i < n) :

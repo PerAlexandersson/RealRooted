@@ -266,24 +266,17 @@ private theorem neg_kap_mul_sin {σ : ℝ} :
     (fkap σ * (Real.sin (fth σ) : ℂ)).re = sR * fdc a * Yre / Ysq ∧
     (fkap σ * (Real.sin (fth σ) : ℂ)).im = -(sR * (fdc a) ^ 2) / Ysq := by
   intro a V Yre Ysq sR
-  have hsu : fsu σ = V⁻¹ := by
-    have h1 := fsu_neg a; rw [show -a = σ by dsimp only [a]; ring] at h1; exact h1
+  have hsu : fsu σ = V⁻¹ := by simpa [V, a] using fsu_neg a
   have hdc_eq : fdc σ = fdc a := (fdc_neg σ).symm
-  have hYre : (fY σ).re = Yre := by rw [fY_re, hsu]; dsimp only [Yre, a]; ring
-  have hYim : (fY σ).im = fdc a := by rw [fY_im, hdc_eq]
   have hYsq : Complex.normSq (fY σ) = Ysq := by
-    rw [Complex.normSq_apply, hYre, hYim]; dsimp only [Ysq]; ring
+    rw [Complex.normSq_apply, fY_re, fY_im, hsu, hdc_eq]; dsimp only [Ysq, Yre, a]; ring
   have hprod : fkap σ * (Real.sin (fth σ) : ℂ) = ((sR * fdc a : ℝ) : ℂ) / fY σ := by
     rw [fkap_eq, sin_fth, hdc_eq]; push_cast
-    have hsu_ne : (fsu σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne'
-    have hY_ne : fY σ ≠ 0 := fY_ne_zero σ
-    dsimp only [sR]; push_cast; field_simp [hsu_ne, hY_ne]
+    dsimp only [sR]; push_cast; field_simp [(fsu_pos σ).ne', fY_ne_zero σ]
   rw [hprod, div_eq_mul_inv]
-  have hinv_re : (fY σ)⁻¹.re = Yre / Ysq := by rw [Complex.inv_re, hYre, hYsq]
-  have hinv_im : (fY σ)⁻¹.im = -(fdc a) / Ysq := by rw [Complex.inv_im, hYim, hYsq]
   constructor
-  · simp [Complex.mul_re, hinv_re]; ring
-  · simp [Complex.mul_im, hinv_im]; ring
+  · simp [Complex.mul_re, Complex.inv_re, fY_re, hsu, hYsq, Yre, a]; ring
+  · simp [Complex.mul_im, Complex.inv_im, fY_im, hdc_eq, hYsq]; ring
 
 private theorem neg_T0_mul_sin {σ : ℝ} :
     let a := -σ
@@ -299,28 +292,18 @@ private theorem neg_T0_mul_sin {σ : ℝ} :
     (fT0 σ * (Real.sin (fth σ) : ℂ)).re = -(sR * yw_im) / den ∧
     (fT0 σ * (Real.sin (fth σ) : ℂ)).im = -(sR * yw_re) / den := by
   intro a V Yre Ysq wre wim yw_re yw_im sR den
-  have hsu : fsu σ = V⁻¹ := by
-    have h1 := fsu_neg a; rw [show -a = σ by dsimp only [a]; ring] at h1; exact h1
+  have hsu : fsu σ = V⁻¹ := by simpa [V, a] using fsu_neg a
   have hta : ftau σ = ftau a := (ftau_neg σ).symm
   have hca : fc σ = fc a := (fc_neg σ).symm
   have hdc_eq : fdc σ = fdc a := (fdc_neg σ).symm
   have hYre : (fY σ).re = Yre := by rw [fY_re, hsu]; dsimp only [Yre, a]; ring
   have hYim : (fY σ).im = fdc a := by rw [fY_im, hdc_eq]
-  have hwre : (fw σ).re = wre := by
-    have : (fw σ).re = σ ^ 2 - fc σ := by
-      unfold fw; simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.ofReal_im, Complex.I_im]; ring
-    rw [this, hca]; dsimp only [wre, a]; unfold ftau; ring
-  have hwim : (fw σ).im = wim := by
-    have : (fw σ).im = σ * fdc σ := by
-      unfold fw; simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.ofReal_re, Complex.I_im]; ring
-    rw [this, hdc_eq]; dsimp only [wim, a]; ring
-  have hYw_re : (fY σ * fw σ).re = yw_re := by rw [Complex.mul_re, hYre, hYim, hwre, hwim]
-  have hYw_im : (fY σ * fw σ).im = yw_im := by rw [Complex.mul_im, hYre, hYim, hwre, hwim]
-  have hYw_nsq : Complex.normSq (fY σ * fw σ) = 3 * (ftau a) ^ 2 * Ysq := by
-    rw [map_mul, Complex.normSq_apply (fY σ), hYre, hYim, ← Complex.sq_norm (fw σ), fw_norm, hta]
-    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+  have hw : fw σ = ⟨σ ^ 2 - fc σ, σ * fdc σ⟩ := (Complex.mk_eq_add_mul_I _ _).symm
+  have hwre : (fw σ).re = wre := by simp [hw, hca, wre, a, ftau]; ring
+  have hwim : (fw σ).im = wim := by simp [hw, hdc_eq, wim, a]
+  have hN : Complex.normSq (Complex.I * (fY σ * fw σ)) = 3 * (ftau a) ^ 2 * Ysq := by
+    rw [map_mul, Complex.normSq_I, one_mul, map_mul, Complex.normSq_apply (fY σ), hYre, hYim,
+      ← Complex.sq_norm (fw σ), fw_norm, hta, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
     dsimp only [Ysq]; ring
   have hfs_su : (fs σ : ℂ) = 2 * (ftau a : ℂ) * (Real.sqrt (ftau a) : ℂ) * (fsu σ : ℂ) := by
     have h1 := fs_div_fsu σ; rw [hta] at h1
@@ -330,33 +313,23 @@ private theorem neg_T0_mul_sin {σ : ℝ} :
   have hprod : fT0 σ * (Real.sin (fth σ) : ℂ) =
       (((sR * ftau a * Real.sqrt (ftau a) : ℝ) : ℂ)) / (Complex.I * (fY σ * fw σ)) := by
     unfold fT0; rw [sin_fth]
-    have hsu_ne : (fsu σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne'
-    have hdc_ne : (fdc σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fdc_pos σ).ne'
-    have hY_ne : fY σ ≠ 0 := fY_ne_zero σ
-    have hw_ne : fw σ ≠ 0 := fw_ne_zero σ
     have h1 : (fs σ : ℂ) ^ 2 = (fs σ : ℂ) * (2 * (ftau a : ℂ) * (Real.sqrt (ftau a) : ℂ) * (fsu σ :
       ℂ)) := by
       rw [sq, ← hfs_su]
     rw [h1]; dsimp only [sR]; push_cast
-    field_simp [hsu_ne, hdc_ne, hY_ne, hw_ne, Complex.I_ne_zero]
-  set Q := (fY σ * fw σ)⁻¹
-  have hinv_re : Q.re = yw_re / (3 * (ftau a) ^ 2 * Ysq) := by
-    dsimp only [Q]; rw [Complex.inv_re, hYw_re, hYw_nsq]
-  have hinv_im : Q.im = -yw_im / (3 * (ftau a) ^ 2 * Ysq) := by
-    dsimp only [Q]; rw [Complex.inv_im, hYw_im, hYw_nsq]
-  have hprod2 : fT0 σ * (Real.sin (fth σ) : ℂ) =
-      (((sR * ftau a * Real.sqrt (ftau a) : ℝ) : ℂ)) * (-Complex.I * Q) := by
-    rw [hprod, div_eq_mul_inv, mul_inv, Complex.inv_I]
-  rw [hprod2]
-  have htau_ne : ftau a ≠ 0 := (ftau_pos a).ne'
-  have hst_ne : Real.sqrt (ftau a) ≠ 0 := (Real.sqrt_pos.mpr (ftau_pos a)).ne'
+    field_simp [(fsu_pos σ).ne', (fdc_pos σ).ne', fY_ne_zero σ, fw_ne_zero σ]
+  rw [hprod]
   have hYsq_ne : Ysq ≠ 0 := (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (fdc_pos a))).ne'
-  have hst2 : (Real.sqrt (ftau a)) ^ 2 = ftau a := Real.sq_sqrt (ftau_pos a).le
+  have hst2 := Real.sq_sqrt (ftau_pos a).le
+  have hst := (Real.sqrt_pos.mpr (ftau_pos a)).ne'
   constructor
-  · simp [Complex.mul_re, hinv_im]; dsimp only [den]
-    field_simp [htau_ne, hst_ne, hYsq_ne]; rw [hst2]
-  · simp [Complex.mul_im, hinv_re]; dsimp only [den]
-    field_simp [htau_ne, hst_ne, hYsq_ne]; rw [hst2]
+  · simp [Complex.div_re, hN, hYre, hYim, hwre, hwim, yw_im, den, sR]
+    field_simp [(ftau_pos a).ne', hst]
+    rw [hst2]
+    ring
+  · simp [Complex.div_im, hN, hYre, hYim, hwre, hwim, yw_re, den, sR]
+    field_simp [(ftau_pos a).ne', hst]
+    rw [hst2]
 
 private theorem neg_d3t_mul_sin_sq {σ : ℝ} :
     let a := -σ
@@ -377,54 +350,36 @@ private theorem neg_d3t_mul_sin_sq {σ : ℝ} :
     (d3t * (Real.sin (fth σ) : ℂ) ^ 2).re = fac3 * F_im / den3 ∧
     (d3t * (Real.sin (fth σ) : ℂ) ^ 2).im = -(fac3 * F_re) / den3 := by
   intro a V Yre wre wim Zcre Zcim YZ_re YZ_im F_re F_im fac3 den3 d3t
-  have hsu : fsu σ = V⁻¹ := by
-    have h1 := fsu_neg a; rw [show -a = σ by dsimp only [a]; ring] at h1; exact h1
+  have hsu : fsu σ = V⁻¹ := by simpa [V, a] using fsu_neg a
   have hta : ftau σ = ftau a := (ftau_neg σ).symm
   have hca : fc σ = fc a := (fc_neg σ).symm
   have hdc_eq : fdc σ = fdc a := (fdc_neg σ).symm
   have hYre : (fY σ).re = Yre := by rw [fY_re, hsu]; dsimp only [Yre, a]; ring
   have hYim : (fY σ).im = fdc a := by rw [fY_im, hdc_eq]
-  have hwre : (fw σ).re = wre := by
-    have : (fw σ).re = σ ^ 2 - fc σ := by
-      unfold fw; simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.ofReal_im, Complex.I_im]; ring
-    rw [this, hca]; dsimp only [wre, a]; unfold ftau; ring
-  have hwim : (fw σ).im = wim := by
-    have : (fw σ).im = σ * fdc σ := by
-      unfold fw; simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.ofReal_re, Complex.I_im]; ring
-    rw [this, hdc_eq]; dsimp only [wim, a]; ring
+  have hw : fw σ = ⟨σ ^ 2 - fc σ, σ * fdc σ⟩ := (Complex.mk_eq_add_mul_I _ _).symm
+  have hwre : (fw σ).re = wre := by simp [hw, hca, wre, a, ftau]; ring
+  have hwim : (fw σ).im = wim := by simp [hw, hdc_eq, wim, a]
   have hZre : (starRingEnd ℂ (fzcInv σ)).re = Zcre := by
     simp only [fzcInv, hsu, conj_re]; dsimp only [Zcre, a]; rw [div_eq_mul_inv]; ring
   have hZim : (starRingEnd ℂ (fzcInv σ)).im = Zcim := by
     simp only [fzcInv, hsu, hdc_eq, conj_im, neg_neg]; dsimp only [Zcim]; rw [div_eq_mul_inv]; ring
-  have hZ_nsq : Complex.normSq (fzcInv σ) = (fR σ)⁻¹ ^ 2 := by
-    rw [← Complex.sq_norm, show ‖fzcInv σ‖ = (fR σ)⁻¹ by unfold fR fzc; rw [norm_inv, inv_inv]]
-  have hw_nsq : Complex.normSq (fw σ) = 3 * (ftau a) ^ 2 := by
-    rw [← Complex.sq_norm, fw_norm, hta, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
   have hinvZ : (fzcInv σ)⁻¹ = ((fR σ) ^ 2 : ℂ) * starRingEnd ℂ (fzcInv σ) := by
-    rw [Complex.inv_def, hZ_nsq]; push_cast; field_simp [(fR_pos σ).ne']
+    rw [Complex.inv_def, ← Complex.sq_norm,
+      show ‖fzcInv σ‖ = (fR σ)⁻¹ by unfold fR fzc; rw [norm_inv, inv_inv]]
+    push_cast; field_simp [(fR_pos σ).ne']
   have hinvw : (fw σ)⁻¹ = ((3 * (ftau a) ^ 2 : ℝ) : ℂ)⁻¹ * starRingEnd ℂ (fw σ) := by
-    rw [Complex.inv_def, hw_nsq]; push_cast; ring
+    rw [Complex.inv_def, ← Complex.sq_norm, fw_norm, hta, mul_pow,
+      Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+    push_cast; ring
   have hprod : d3t * (Real.sin (fth σ) : ℂ) ^ 2 =
       -Complex.I * (((fac3 / den3 : ℝ) : ℂ) * (fY σ * starRingEnd ℂ (fzcInv σ) * starRingEnd ℂ (fw
         σ))) := by
-    dsimp only [d3t]; rw [sin_fth, hdc_eq]
-    have hsu_ne : (fsu σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fsu_pos σ).ne'
-    have hdc_ne : (fdc a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fdc_pos a).ne'
-    have hZ_ne : fzcInv σ ≠ 0 := fzcInv_ne_zero σ
-    have hw_ne : fw σ ≠ 0 := fw_ne_zero σ
-    have ht_ne : (ftau a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ftau_pos a).ne'
-    have h1 : ((fs σ : ℂ) * fY σ) / (8 * Complex.I * (fsu σ : ℂ) ^ 2 * (fdc a : ℂ) * fzcInv σ * fw
-      σ) *
-        ((fsu σ * fdc a * fR σ : ℝ) : ℂ) ^ 2 =
-        (-Complex.I) * ((fs σ : ℂ) * (fR σ : ℂ) ^ 2 * (fdc a : ℂ) / 8) * fY σ * (fzcInv σ)⁻¹ * (fw
-          σ)⁻¹ := by
-      have hI : (-Complex.I : ℂ) = 1 / Complex.I := by rw [one_div, Complex.inv_I]
-      rw [hI, inv_eq_one_div (fzcInv σ), inv_eq_one_div (fw σ)]; push_cast
-      field_simp [hsu_ne, hdc_ne, hZ_ne, hw_ne, Complex.I_ne_zero]
-    rw [h1, hinvZ, hinvw]; dsimp only [fac3, den3]; push_cast
-    field_simp [ht_ne]; ring
+    dsimp only [d3t, fac3, den3]; rw [sin_fth, hdc_eq]
+    simp only [div_eq_mul_inv, mul_inv, hinvZ, hinvw]
+    push_cast
+    field_simp [(fsu_pos σ).ne', (fdc_pos a).ne', (ftau_pos a).ne', Complex.I_ne_zero]
+    rw [Complex.I_sq]
+    ring
   have hF_re : (fY σ * starRingEnd ℂ (fzcInv σ) * starRingEnd ℂ (fw σ)).re = F_re := by
     simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
       hYre, hYim, hZre, hZim, hwre, hwim]

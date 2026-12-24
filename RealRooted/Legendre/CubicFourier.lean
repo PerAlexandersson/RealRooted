@@ -116,24 +116,13 @@ theorem norm_coeff_laplaceKernel_pow_le {y s : ℝ} (hy : y ^ 2 + s ^ 2 = 1)
       ‖((laplaceKernel y s) ^ m).toAddCircle (t : AddCircle (2 * Real.pi))‖ =
         Real.sqrt (1 - s ^ 2 * Real.sin t ^ 2) ^ m := by
     rw [Polynomial.toAddCircle, Polynomial.aeval_continuousMap_apply, eval_pow, norm_pow]
-    have he : ((AddCircle.toCircle (t : AddCircle (2 * Real.pi)) : Circle) : ℂ) =
-        Complex.exp ((t : ℂ) * Complex.I) := by
-      rw [AddCircle.toCircle_apply_mk, Circle.coe_exp]
-      congr 1
-      field_simp
     change ‖(laplaceKernel y s).eval
       (AddCircle.toCircle (t : AddCircle (2 * Real.pi)) : ℂ)‖ ^ m = _
-    rw [he, norm_laplaceKernel_eval_exp hy]
+    rw [AddCircle.toCircle_apply_mk, Circle.coe_exp, div_self (by positivity), one_mul,
+      norm_laplaceKernel_eval_exp hy]
   simp_rw [hv] at hb
-  have hquarter := integral_sin_sq_quarter
-    (fun z => Real.sqrt (1 - s ^ 2 * z) ^ m) (by fun_prop)
-  rw [hquarter] at hb
-  have hs1 : s ≤ 1 := by nlinarith [sq_nonneg y]
-  have hgauss := integral_sqrt_one_sub_sin_sq_le m hm hs hs1
-  calc
-    _ ≤ _ := hb
-    _ = (2 / Real.pi) * (∫ t in (0 : ℝ)..Real.pi / 2,
-        Real.sqrt (1 - s ^ 2 * Real.sin t ^ 2) ^ m) := by ring
-    _ ≤ _ := hgauss
+  rw [integral_sin_sq_quarter (fun z => Real.sqrt (1 - s ^ 2 * z) ^ m) (by fun_prop)] at hb
+  exact hb.trans (Eq.trans_le (by ring)
+    (integral_sqrt_one_sub_sin_sq_le m hm hs (by nlinarith [sq_nonneg y])))
 
 end RealRooted.LegendrePerturbation

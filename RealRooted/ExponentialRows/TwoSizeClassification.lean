@@ -417,26 +417,17 @@ private theorem ordered_eval_eq_of_pencil_root
         (((pathMatchingPolynomial n).eval (-v⁻¹) : ℝ) : ℂ) := by
   let x := (C a + C b * X).eval₂ Complex.ofRealHom z
   let y := (C c + C d * X).eval₂ Complex.ofRealHom z
-  have hxy : x ^ 2 + (v : ℂ) * y = 0 := by
-    change ((C a + C b * X).eval₂ Complex.ofRealHom z) ^ 2 +
-      (v : ℂ) * (C c + C d * X).eval₂ Complex.ofRealHom z = 0
-    simpa only [eval₂_add, eval₂_pow, eval₂_mul, eval₂_C, Complex.ofRealHom_eq_coe] using hz
-  have hy : y = x ^ 2 * (-(v : ℂ)⁻¹) := by
-    have hvC : (v : ℂ) ≠ 0 := by exact_mod_cast hv.ne'
-    field_simp
-    linear_combination hxy
+  have hxy : x ^ 2 + (v : ℂ) * y = 0 := by simpa [x, y, eval₂_pow] using hz
+  have hy : y = -x ^ 2 / v :=
+    eq_div_of_mul_eq (by exact_mod_cast hv.ne') (by linear_combination hxy)
   have hr (n : ℕ) : (R (n + 2)).eval₂ Complex.ofRealHom z =
       x * (R (n + 1)).eval₂ Complex.ofRealHom z + y * (R n).eval₂ Complex.ofRealHom z := by
     rw [hrec, eval₂_add, eval₂_mul, eval₂_mul]
   induction n using Nat.twoStepInduction with
-  | zero => norm_num [h0, pathMatchingPolynomial]
-  | one => norm_num [h1, pathMatchingPolynomial]
+  | zero | one => norm_num [h0, h1, pathMatchingPolynomial]
   | more n ih ih' =>
-    rw [hr, ih, ih', pathMatchingPolynomial_add_two, eval_add, eval_mul, eval_X]
-    change x * (x ^ (n + 1) * _) + y * (x ^ n * _) = x ^ (n + 2) * _
-    rw [hy]
+    rw [hr, ih, ih', pathMatchingPolynomial_add_two, eval_add, eval_mul, eval_X, hy]
     push_cast
-    simp only [pow_succ]
     ring
 
 /-- Every affine ordered two-size recurrence splits for all indices exactly

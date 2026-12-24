@@ -89,8 +89,7 @@ theorem newton_normalized (t : Multiset ℝ) {n m : ℕ} (hn : Multiset.card t =
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hm0
   simp only [zero_add, Nat.add_sub_cancel] at hmn ⊢
   have hN := NewtonAux.newton_esymm_ineq t hn (m := j + 1) (by lia) hmn
-  simp only [Nat.add_sub_cancel] at hN
-  rw [show n - (j + 1) + 1 = n - j by lia] at hN
+  simp only [Nat.add_sub_cancel, show n - (j + 1) + 1 = n - j by lia] at hN
   set a := t.esymm j
   set b := t.esymm (j + 1)
   set c := t.esymm (j + 1 + 1)
@@ -106,15 +105,9 @@ theorem newton_normalized (t : Multiset ℝ) {n m : ℕ} (hn : Multiset.card t =
   rw [div_mul_div_comm, div_pow, div_le_div_iff₀ (by positivity) (by positivity)]
   refine le_of_mul_le_mul_right ?_ (mul_pos (by positivity : (0 : ℝ) < ((j + 1 : ℕ) : ℝ)) hd)
   push_cast at hN hAB hBC ⊢
-  calc a * c * (n.choose (j + 1) : ℝ) ^ 2 * ((j + 1) * ((n - (j + 1) : ℕ) : ℝ))
-      = n.choose j * n.choose (j + 1 + 1) *
-          (a * c * ((j + 1 + 1) * ((n - j : ℕ) : ℝ))) := by
-        linear_combination a * c * (n.choose (j + 1) : ℝ) * ((n - (j + 1) : ℕ) : ℝ) * hAB -
-          a * c * (n.choose j : ℝ) * ((n - j : ℕ) : ℝ) * hBC
-    _ ≤ n.choose j * n.choose (j + 1 + 1) * (b ^ 2 * ((j + 1) * ((n - (j + 1) : ℕ) : ℝ))) :=
-        mul_le_mul_of_nonneg_left hN (by positivity)
-    _ = b ^ 2 * (n.choose j * n.choose (j + 1 + 1)) * ((j + 1) * ((n - (j + 1) : ℕ) : ℝ)) := by
-        ring
+  linear_combination (n.choose j * n.choose (j + 1 + 1) : ℝ) * hN +
+    a * c * (n.choose (j + 1) : ℝ) * ((n - (j + 1) : ℕ) : ℝ) * hAB -
+    a * c * (n.choose j : ℝ) * ((n - j : ℕ) : ℝ) * hBC
 
 /-- Maclaurin's telescoping step for an abstract log-concave sequence: if `E` is nonnegative,
 `E 0 = 1`, has no internal zeros and satisfies `E (m - 1) * E (m + 1) ≤ E m ^ 2` for

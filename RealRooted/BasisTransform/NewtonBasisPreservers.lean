@@ -152,32 +152,22 @@ private theorem newton_parameters_affine_data_of_repeatedRootTestsUpTo
     0 ≤ 2 * (appellCoefficient (newtonBasisPolynomial c) 2).coeff 1 ∧
       ∀ j < N, c j = c 0 +
         (j : ℝ) * (2 * (appellCoefficient (newtonBasisPolynomial c) 2).coeff 1) := by
-  have hbeta :
-      0 ≤ 2 * (appellCoefficient (newtonBasisPolynomial c) 2).coeff 1 :=
-    two_mul_appellCoefficient_two_nonneg_of_repeatedRootTestsUpTo hN htest
+  refine ⟨two_mul_appellCoefficient_two_nonneg_of_repeatedRootTestsUpTo hN htest,
+    fun j hjN => ?_⟩
   have halpha :
       (appellCoefficient (newtonBasisPolynomial c) 1).coeff 0 = c 0 := by
     rw [coeff_zero_appellCoefficient_one]
     · simp [newtonBasisPolynomial]
     · simp [newtonBasisPolynomial]
-  refine ⟨hbeta, ?_⟩
-  intro j hjN
-  by_cases hj : j = 0
-  · subst j
-    simp
-  have hjpos : 1 ≤ j := Nat.one_le_iff_ne_zero.mpr hj
+  rcases Nat.eq_zero_or_pos j with rfl | hjpos
+  · simp
   have hnext := newtonBasisPolynomial_coeff_sub_one_eq_appell_of_le
     htest (n := j + 1) (by lia) (by lia)
-  have hcurrent := newtonBasisPolynomial_coeff_sub_one_eq_appell_of_le
-    htest hjpos (Nat.le_of_lt hjN)
+  have hcurrent := newtonBasisPolynomial_coeff_sub_one_eq_appell_of_le htest hjpos hjN.le
   rw [newtonBasisPolynomial_coeff_sub_one c (by lia)] at hnext
   rw [newtonBasisPolynomial_coeff_sub_one c hjpos] at hcurrent
   rw [Finset.sum_range_succ, hcurrent, halpha] at hnext
-  have hchoose : (j + 1).choose 2 = j.choose 2 + j := by
-    rw [show (2 : ℕ) = 1 + 1 by norm_num, Nat.choose_succ_succ',
-      Nat.choose_one_right]
-    exact Nat.add_comm _ _
-  push_cast [hchoose] at hnext
+  push_cast [Nat.cast_choose_two] at hnext
   nlinarith
 
 private theorem newtonBasisPolynomial_eq_rising_comp

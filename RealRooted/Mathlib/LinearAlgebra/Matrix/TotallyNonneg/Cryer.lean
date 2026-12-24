@@ -182,29 +182,16 @@ theorem nonneg_of_isTotallyNonneg_trailing
     {n : ℕ} (rows : Fin n → Fin (N + 1)) (cols : Fin n → Fin N)
     (hrows : StrictMono rows) (hcols : StrictMono cols) :
     0 ≤ (A.submatrix rows (fun j => (cols j).succ)).det := by
-  cases n with
-  | zero =>
-    simpa using hB (rows := cols) (cols := cols) hcols hcols
-  | succ n =>
-    by_cases hfirst : rows 0 = 0
-    · have hrow : ∀ j : Fin (n + 1),
-          (A.submatrix rows (fun j => (cols j).succ)) 0 j = 0 := by
-        intro j
-        simpa [hfirst] using hzero (cols j)
-      rw [det_eq_zero_of_row_eq_zero (0 : Fin (n + 1)) hrow]
-    · have hrows_ne_zero : ∀ i, rows i ≠ 0 := by
-        intro i hzeroi
-        apply hfirst
-        apply Fin.le_zero_iff.mp
-        simpa [hzeroi] using hrows.monotone (Fin.zero_le i)
-      let rows' : Fin (n + 1) → Fin N := fun i => (rows i).pred (hrows_ne_zero i)
-      have hrows' : StrictMono rows' := by exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)
-      have heq : A.submatrix rows (fun j => (cols j).succ) =
-          (A.submatrix Fin.succ Fin.succ).submatrix rows' cols := by
-        ext i j
-        simp [rows']
-      rw [heq]
-      exact hB hrows' hcols
+  by_cases hrow : ∃ i, rows i = 0
+  · obtain ⟨i, hi⟩ := hrow
+    rw [det_eq_zero_of_row_eq_zero i fun j => by simpa [hi] using hzero (cols j)]
+  · push Not at hrow
+    have heq : A.submatrix rows (fun j => (cols j).succ) =
+        (A.submatrix Fin.succ Fin.succ).submatrix (fun i => (rows i).pred (hrow i)) cols := by
+      ext i j
+      simp
+    rw [heq]
+    exact hB (fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)) hcols
 
 /-- Upper-zero shape, nonnegative initial-column flag minors, and a nonzero
 determinant give nonnegative ordered minors on every consecutive interval of

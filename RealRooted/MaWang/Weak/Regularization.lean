@@ -16,37 +16,23 @@ noncomputable section
 namespace RealRooted.MaWang
 
 /-- A sufficiently small normalized subtraction is uniformly small coefficientwise. -/
-private lemma norm_coeff_normalized_sub_lt {F g : ℝ[X]} {M A δ η : ℝ}
+private theorem norm_coeff_normalized_sub_lt {F g : ℝ[X]} {M A δ η : ℝ}
     (hδ_pos : 0 < δ) (hη_pos : 0 < η)
     (hM : M = max 1 (coeffSumRange g))
     (hA : A = max 1 (‖F.leadingCoeff⁻¹‖ * M)) (hδA : δ * A = η / 2) :
     ∀ i : ℕ, ‖(C F.leadingCoeff⁻¹ * (F - C δ * g)).coeff i -
       (C F.leadingCoeff⁻¹ * F).coeff i‖ < η := by
   intro i
-  have hgi_bound : ‖g.coeff i‖ ≤ M := by
-    rw [hM]
-    exact (coeff_norm_le_coeffSumRange g i).trans (le_max_right _ _)
-  have hprod_bound : ‖F.leadingCoeff⁻¹‖ * ‖g.coeff i‖ ≤ A := by
-    rw [hA]
-    have hmax : ‖F.leadingCoeff⁻¹‖ * M ≤ max 1 (‖F.leadingCoeff⁻¹‖ * M) :=
-      le_max_right _ _
-    nlinarith [hgi_bound, norm_nonneg (F.leadingCoeff⁻¹), norm_nonneg (g.coeff i)]
-  have hcoeff :
-      (C F.leadingCoeff⁻¹ * (F - C δ * g)).coeff i -
-          (C F.leadingCoeff⁻¹ * F).coeff i =
-        -(F.leadingCoeff⁻¹ * (δ * g.coeff i)) := by
+  have hgi : ‖g.coeff i‖ ≤ M :=
+    hM ▸ (coeff_norm_le_coeffSumRange g i).trans (le_max_right _ _)
+  have hprod : ‖F.leadingCoeff⁻¹‖ * ‖g.coeff i‖ ≤ A :=
+    (mul_le_mul_of_nonneg_left hgi (norm_nonneg _)).trans (hA ▸ le_max_right _ _)
+  have hcoeff : (C F.leadingCoeff⁻¹ * (F - C δ * g)).coeff i -
+      (C F.leadingCoeff⁻¹ * F).coeff i = -(F.leadingCoeff⁻¹ * (δ * g.coeff i)) := by
     simp [Polynomial.coeff_C_mul]
     ring
-  calc
-    ‖(C F.leadingCoeff⁻¹ * (F - C δ * g)).coeff i -
-        (C F.leadingCoeff⁻¹ * F).coeff i‖
-        = ‖-(F.leadingCoeff⁻¹ * (δ * g.coeff i))‖ := by rw [hcoeff]
-    _ = ‖F.leadingCoeff⁻¹‖ * (δ * ‖g.coeff i‖) := by
-      rw [norm_neg, norm_mul, norm_mul, Real.norm_of_nonneg hδ_pos.le]
-    _ = δ * (‖F.leadingCoeff⁻¹‖ * ‖g.coeff i‖) := by ring
-    _ ≤ δ * A := by gcongr
-    _ = η / 2 := hδA
-    _ < η := by linarith
+  rw [hcoeff, norm_neg, norm_mul, norm_mul, Real.norm_of_nonneg hδ_pos.le]
+  nlinarith [mul_le_mul_of_nonneg_left hprod hδ_pos.le]
 
 /-- The root-continuity radius determined by an imaginary part is half that part. -/
 private lemma perturbation_radius_eq_half {n : ℕ} (hn : n ≠ 0)
