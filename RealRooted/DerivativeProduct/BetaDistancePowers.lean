@@ -40,31 +40,15 @@ theorem rootDistance_betaProductPow_mul_le {β : ℝ} (hβ : 0 < β) {f h : ℝ[
         rootDistance (derivProductPow (X * (X + 1)) (betaCoeff β) f n)
           (derivProductPow (X * (X + 1)) (betaCoeff β) h n) ≤
       n * (β + f.natDegree - 1) * rootDistance f h := by
-  have hpair : ∀ n, List.Forall₂ (fun f h : ℝ[X] => f.natDegree = h.natDegree)
+  have hpair : List.Forall₂ (fun f h : ℝ[X] => f.natDegree = h.natDegree)
       (List.replicate n f) (List.replicate n h) := by
-    intro n
     induction n with
-    | zero => exact List.Forall₂.nil
-    | succ n ih =>
-      rw [List.replicate_succ, List.replicate_succ]
-      constructor
-      · exact hd
-      · exact ih
-  have he := rootDistance_betaProductList_mul_le hβ (hpair n)
+    | zero => exact .nil
+    | succ n ih => exact .cons hd ih
+  have he := rootDistance_betaProductList_mul_le hβ hpair
     (fun p hp => (List.eq_of_mem_replicate hp) ▸ hf)
     (fun p hp => (List.eq_of_mem_replicate hp) ▸ hh)
-  rw [betaProductList_replicate, betaProductList_replicate] at he
-  have hzip : ∀ n, ((List.replicate n f).zipWith
-      (fun f h => (β + f.natDegree - 1) * rootDistance f h) (List.replicate n h)).sum =
-        (n : ℝ) * (β + f.natDegree - 1) * rootDistance f h := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      simp only [List.replicate_succ, List.zipWith_cons_cons, List.sum_cons, ih, Nat.cast_succ]
-      ring
-  simpa only [List.map_replicate, List.sum_replicate, nsmul_eq_mul, Nat.cast_mul, Nat.cast_id, hzip]
-    using he
+  simpa [betaProductList_replicate, List.zipWith_replicate, mul_assoc] using he
 
 /-- Empirical root distributions of positive-degree product powers contract with the
 sharp parameter-dependent factor from equation (15). -/
@@ -173,24 +157,18 @@ theorem rootDistance_betaProductList_reference_div_le {β : ℝ} (hβ : 0 < β)
       (fs.map fun f => (f.natDegree : ℝ) * (β + f.natDegree - 1)).sum /
         (((fs.map natDegree).sum : ℝ) * (β + (fs.map natDegree).sum - 1)) := by
   let gs := fs.map fun f => generalizedGeometricPolynomial β f.natDegree
-  have hg : ∀ g ∈ gs, IsRealRootedIn (Icc (-1 : ℝ) 0) g := by
-    intro g hm
-    obtain ⟨f, _, rfl⟩ := List.mem_map.mp hm
-    exact isRealRootedIn_generalizedGeometricPolynomial hβ _
-  have hpair : List.Forall₂ (fun f g : ℝ[X] => f.natDegree = g.natDegree) fs gs := by
-    rw [List.forall₂_map_right_iff]
-    apply List.forall₂_same.mpr
-    intro f _
-    rw [← betaTransform_X_pow, natDegree_betaTransform hβ (pow_ne_zero _ X_ne_zero),
-      natDegree_X_pow]
+  have hg : ∀ g ∈ gs, IsRealRootedIn (Icc (-1 : ℝ) 0) g :=
+    List.forall_mem_map.mpr fun f _ => isRealRootedIn_generalizedGeometricPolynomial hβ _
+  have hpair : List.Forall₂ (fun f g : ℝ[X] => f.natDegree = g.natDegree) fs gs :=
+    List.forall₂_map_right_iff.mpr (List.forall₂_same.mpr fun f _ => by
+      rw [← betaTransform_X_pow, natDegree_betaTransform hβ (pow_ne_zero _ X_ne_zero),
+        natDegree_X_pow])
   have he := rootDistance_betaProductList_mul_le hβ hpair hf hg
-  dsimp [gs] at he
-  rw [betaProductList_geometric β hβ] at he
-  have hbound := betaReference_distance_sum_le hβ fs hf hdeg
-  have hNpos : (0 : ℝ) < (fs.map natDegree).sum := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hNle : (1 : ℝ) ≤ (fs.map natDegree).sum := by exact_mod_cast Nat.pos_of_ne_zero hN
+  simp only [gs, betaProductList_geometric β hβ] at he
+  have hNpos : (0 : ℝ) < (fs.map natDegree).sum := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN)
+  have hNle : (1 : ℝ) ≤ (fs.map natDegree).sum := Nat.one_le_cast.mpr (Nat.pos_of_ne_zero hN)
   have hden : 0 < β + ((fs.map natDegree).sum : ℝ) - 1 := by linarith
   rw [div_le_div_iff₀ hNpos (mul_pos hNpos hden)]
-  nlinarith [he.trans hbound]
+  nlinarith [he.trans (betaReference_distance_sum_le hβ fs hf hdeg)]
 
 end RealRooted

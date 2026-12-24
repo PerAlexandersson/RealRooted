@@ -246,35 +246,19 @@ private theorem sum_powersetCard_insert {M : Type*} [AddCommMonoid M] {n : ℕ}
 theorem rootDeletionSum_succ_eq {n : ℕ} (r : Fin n → R) (j : ℕ) :
     C ((j + 1 : ℕ) : R) * rootDeletionSum r (j + 1) =
       C ((n - j : ℕ) : R) * rootDeletionSum r j + (1 - X) * (rootDeletionSum r j).derivative := by
-  have hterm : ∀ I ∈ (Finset.univ : Finset (Fin n)).powersetCard j,
-      C ((n - j : ℕ) : R) * (C (rootDeletionWeight r I) * rootDeletionPoly r I) +
-        (1 - X) * (C (rootDeletionWeight r I) * rootDeletionPoly r I).derivative =
-      ∑ i ∈ Iᶜ, C (rootDeletionWeight r (insert i I)) * rootDeletionPoly r (insert i I) := by
-    intro I hI
-    have hcard : I.card = j := (Finset.mem_powersetCard.mp hI).2
-    have hcompl_card : Iᶜ.card = n - j := by rw [Finset.card_compl, Fintype.card_fin, hcard]
-    have hsum_const : C ((n - j : ℕ) : R) * (C (rootDeletionWeight r I) * rootDeletionPoly r I) =
-        ∑ _i ∈ Iᶜ, C (rootDeletionWeight r I) * rootDeletionPoly r I := by
-      rw [Finset.sum_const, hcompl_card, nsmul_eq_mul, C_eq_natCast]
-    have hderiv_term :
-        (1 - X) * (C (rootDeletionWeight r I) * rootDeletionPoly r I).derivative =
-          ∑ i ∈ Iᶜ, (1 - X) * (C (rootDeletionWeight r I) *
-            (C (r i) * rootDeletionPoly r (insert i I))) := by
-      rw [derivative_C_mul, derivative_rootDeletionPoly, Finset.mul_sum, Finset.mul_sum]
-    rw [hsum_const, hderiv_term, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i hi ↦ ?_
-    have hni : i ∉ I := Finset.mem_compl.mp hi
-    rw [rootDeletionPoly_eq_mul_insert r hni, rootDeletionWeight_insert r hni, map_mul, map_add,
-      map_one]
-    ring
-  have hsum : C ((n - j : ℕ) : R) * rootDeletionSum r j +
-      (1 - X) * (rootDeletionSum r j).derivative =
-      ∑ I ∈ (Finset.univ : Finset (Fin n)).powersetCard j,
-        ∑ i ∈ Iᶜ, C (rootDeletionWeight r (insert i I)) * rootDeletionPoly r (insert i I) := by
-    rw [rootDeletionSum_def, map_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl hterm
-  rw [hsum, sum_powersetCard_insert j (fun J ↦ C (rootDeletionWeight r J) * rootDeletionPoly r J),
-    nsmul_eq_mul, C_eq_natCast, rootDeletionSum_def]
+  rw [C_eq_natCast (j + 1), ← nsmul_eq_mul, rootDeletionSum_def r (j + 1),
+    ← sum_powersetCard_insert, rootDeletionSum_def, map_sum, Finset.mul_sum, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun I hI ↦ ?_
+  have hcompl : Iᶜ.card = n - j := by
+    rw [Finset.card_compl, Fintype.card_fin, (Finset.mem_powersetCard.mp hI).2]
+  rw [derivative_C_mul, derivative_rootDeletionPoly, Finset.mul_sum, Finset.mul_sum,
+    C_eq_natCast, ← hcompl, ← nsmul_eq_mul, ← Finset.sum_const, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  have hni : i ∉ I := Finset.mem_compl.mp hi
+  rw [rootDeletionPoly_eq_mul_insert r hni, rootDeletionWeight_insert r hni, map_mul, map_add,
+    map_one]
+  ring
 
 /-- First-step specialization (`j = 0`) of Fisk's root-deletion recurrence. -/
 theorem rootDeletionSum_one_eq {n : ℕ} (r : Fin n → R) :

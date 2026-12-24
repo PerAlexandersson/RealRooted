@@ -170,17 +170,11 @@ theorem rootMultiplicity_sub_one_mul_eval_derivative_add_eq_zero
     interval_cases j
     · simp [F]
     · simpa [F] using (dvd_iff_isRoot.mpr hAr)
+  have hmpos := (rootMultiplicity_pos hp).mpr hr
   rcases rootMultiplicity_lt_or_indicial_eq_zero F 2 1 r hp heq hdiv with h | h
-  · have := (rootMultiplicity_pos hp).mpr hr
-    lia
-  have hm : (p.rootMultiplicity r : K) ≠ 0 :=
-    Nat.cast_ne_zero.mpr ((rootMultiplicity_pos hp).mpr hr).ne'
+  · lia
   norm_num [Finset.sum_range_succ, Finset.sum_filter, F, Nat.descFactorial_succ,
-    taylor_coeff_zero, taylor_coeff_one] at h
-  have hmpos : 1 ≤ p.rootMultiplicity r := (rootMultiplicity_pos hp).mpr hr
-  rw [Nat.cast_sub hmpos] at h
-  apply (mul_eq_zero.mp (show (p.rootMultiplicity r : K) *
-    (((p.rootMultiplicity r : K) - 1) * A.derivative.eval r + B.eval r) = 0 by
-      linear_combination h)).resolve_left hm
+    taylor_coeff_zero, taylor_coeff_one, Nat.cast_sub hmpos] at h
+  exact (mul_right_inj' (Nat.cast_ne_zero.mpr hmpos.ne')).mp (by linear_combination h)
 
 end Polynomial

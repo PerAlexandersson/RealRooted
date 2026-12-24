@@ -763,28 +763,16 @@ lemma root_gt_neg_one_of_mem_roots_fPolynomial_natDegree_of_isRealRooted_of_hasN
     {x : ℝ} (hx : x ∈ (fPolynomial p.natDegree p).roots) :
     -1 < x := by
   have hp0 : p ≠ 0 := fun hpz => by simp_all
-  by_cases hxm1 : x = -1
-  · subst hxm1
-    exfalso
-    exact not_isRoot_neg_one_fPolynomial_of_natDegree_eq_of_hasNonnegCoeffs rfl hp0
-      ((mem_roots hfp_ne).mp hx)
-  · by_cases hxlt : x < -1
-    · exfalso
-      have hx_root : (fPolynomial p.natDegree p).IsRoot x := (mem_roots hfp_ne).mp hx
-      rw [Polynomial.IsRoot.def] at hx_root
-      have hux_pos : 0 < untransformRoot x := by
-        have h1x_neg : 1 + x < 0 := by linarith
-        have hx_neg : x < 0 := by linarith
-        have hdiv_pos : 0 < x / (1 + x) := div_pos_of_neg_of_neg hx_neg h1x_neg
-        simpa [untransformRoot] using hdiv_pos
-      have hpx_pos : 0 < p.eval (untransformRoot x) :=
-        eval_pos_of_hasNonnegCoeffs hpnn hp0 hux_pos
-      rw [eval_fPolynomial_eq_mul_eval_untransform (d := p.natDegree) (p := p)
-        le_rfl hxm1] at hx_root
-      have hpow_ne : (1 + x) ^ p.natDegree ≠ 0 :=
-        pow_ne_zero _ (by linarith)
-      simp_all
-    · grind
+  by_contra hxle
+  have hx_root := (mem_roots hfp_ne).mp hx
+  rcases (not_lt.mp hxle).eq_or_lt with rfl | hxlt
+  · exact not_isRoot_neg_one_fPolynomial_of_natDegree_eq_of_hasNonnegCoeffs rfl hp0 hx_root
+  · rw [IsRoot.def, eval_fPolynomial_eq_mul_eval_untransform (d := p.natDegree) (p := p)
+      le_rfl hxlt.ne] at hx_root
+    have hpx_pos := eval_pos_of_hasNonnegCoeffs hpnn hp0 (t := untransformRoot x)
+      (by simpa [untransformRoot] using div_pos_of_neg_of_neg (by linarith) (by linarith))
+    have hpow_ne : (1 + x) ^ p.natDegree ≠ 0 := pow_ne_zero _ (by linarith)
+    simp_all
 
 theorem isRealRooted_of_isRealRooted_fPolynomial_natDegree_of_hasNonnegCoeffs
     {p : ℝ[X]} (hfp_ne : (fPolynomial p.natDegree p) ≠ 0)

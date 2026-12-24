@@ -40,25 +40,16 @@ theorem rootDistance_betaProduct_mul_le {β : ℝ} (hβ : 0 < β) {p f h : ℝ[X
         rootDistance (betaProduct β p f) (betaProduct β p h) ≤
       (β + f.natDegree - 1) * rootDistance f h := by
   by_cases hN : p.natDegree + f.natDegree = 0
-  · have hf0 : f.natDegree = 0 := by lia
-    have hp0 : p.natDegree = 0 := by lia
-    have hpf0 : (betaProduct β p f).natDegree = 0 := by
-      rw [natDegree_betaProduct hβ hp.ne_zero hf.ne_zero, hp0, hf0]
-    simp only [rootDistance_eq_zero_of_degree_zero hf0,
+  · have hpf0 : (betaProduct β p f).natDegree = 0 :=
+      (natDegree_betaProduct hβ hp.ne_zero hf.ne_zero).trans hN
+    simp only [rootDistance_eq_zero_of_degree_zero (by lia : f.natDegree = 0),
       rootDistance_eq_zero_of_degree_zero hpf0, mul_zero, le_refl]
-  · have hscale : 0 < β + p.natDegree + f.natDegree - 1 := by
-      have hn : (1 : ℝ) ≤ p.natDegree + f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hN
-      linarith
-    apply rootDistance_map_mul_le (S := Icc (-1 : ℝ) 0)
-      (T := betaProduct β p)
+  · refine rootDistance_map_mul_le (S := Icc (-1 : ℝ) 0) (T := betaProduct β p)
       (b := (β + p.natDegree - 1) * p.roots.sum - p.natDegree * f.natDegree)
-      hscale.le ?_ ?_ hf hh rfl hd.symm
-    · intro u v hu hv _ _ huv
-      exact huv.betaProduct hβ hp hu.ne_zero hv.ne_zero hu.splits hv.splits
-    · intro u hu hud
-      have hs := roots_sum_betaProduct hβ hp hu
-      rw [hud] at hs
-      nlinarith [hs]
+      (by linarith [(by exact_mod_cast Nat.pos_of_ne_zero hN :
+        (1 : ℝ) ≤ p.natDegree + f.natDegree)])
+      (fun hu hv _ _ huv => huv.betaProduct hβ hp hu.ne_zero hv.ne_zero hu.splits hv.splits)
+      (fun hu hud => by nlinarith [hud ▸ roots_sum_betaProduct hβ hp hu]) hf hh rfl hd.symm
 
 /-- The two-factor diamond distance bound, multiplied by the common output degree. -/
 theorem rootDistance_betaProduct_le {β : ℝ} (hβ : 0 < β) {f h p q : ℝ[X]}

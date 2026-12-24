@@ -54,17 +54,11 @@ private theorem routhExpand_hurwitz_eliminate_pair (c : ℝ) (a : ℕ → ℝ)
     simpa only [show 2 * k + 2 = 2 * (k + 1) by lia,
       show 2 * (k + 1) + 1 = 2 * k + 3 by lia] using
       routhExpand_even_apply c (hurwitz a) (k + 1) l
-  have hsource (l : ℕ) :
-      routhExpand c (hurwitz a) (2 * k + 1) l =
-        hurwitz a (2 * k + 2) l :=
-    routhExpand_odd_apply c (hurwitz a) k l
   have hpivot : hurwitz a (2 * k + 2) (k + 1) = a 0 := by
-    rw [hurwitz_apply, ite_eq_left (by lia)]
-    congr 1
-    lia
+    simp [hurwitz_apply, mul_add]
   have htargetPivot : hurwitz a (2 * k + 3) (k + 1) = 0 := by
-    rw [hurwitz_apply, ite_eq_right (by lia)]
-  rw [htarget, htarget, hsource, hsource, hpivot, htargetPivot]
+    simp [hurwitz_apply, mul_add]
+  rw [htarget, htarget, routhExpand_odd_apply, routhExpand_odd_apply, hpivot, htargetPivot]
   field_simp [ha0]
   ring
 

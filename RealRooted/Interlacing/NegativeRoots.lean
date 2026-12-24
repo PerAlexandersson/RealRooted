@@ -88,24 +88,17 @@ theorem roots_nonpos_of_interlaces_of_zero_root_of_roots_neg {g f : ℝ[X]}
   obtain ⟨hf, hg, _, rs, ss, _, _, hrs_eq, hss_eq, hint⟩ := hgf
   have hzero_mem : 0 ∈ rs := Multiset.mem_coe.mp (by simp_all)
   have hrs_ne : rs ≠ [] := by grind
-  have hss_neg : ∀ s ∈ ss, s < 0 := by
-    intro s hs
-    have hs_root : g.IsRoot s := (mem_roots hg.1).mp <| by
-      simpa [hss_eq] using Multiset.mem_coe.mpr hs
-    exact hg_neg s hs_root
   have hrs_drop_neg : ∀ r ∈ rs.dropLast, r < 0 :=
-    listInterlaces_dropLast_lt_zero_of_forall_lt_zero hint hss_neg
+    listInterlaces_dropLast_lt_zero_of_forall_lt_zero hint fun s hs =>
+      hg_neg s ((mem_roots hg.1).mp (by simpa [hss_eq] using Multiset.mem_coe.mpr hs))
   have hlast_zero : rs.getLast hrs_ne = 0 := by
     by_contra hlast_ne
-    have hzero_drop : 0 ∈ rs.dropLast :=
-      List.mem_dropLast_of_mem_of_ne_getLast hzero_mem (by lia)
-    exact (ne_of_lt (hrs_drop_neg 0 hzero_drop)) rfl
+    exact (hrs_drop_neg 0 (List.mem_dropLast_of_mem_of_ne_getLast hzero_mem (by lia))).ne rfl
   intro r hr
-  have hr_mem : r ∈ rs := Multiset.mem_coe.mp (by simp_all)
-  by_cases hr_last : r = rs.getLast hrs_ne
-  · simp [hr_last, hlast_zero]
-  · exact (hrs_drop_neg r
-      (List.mem_dropLast_of_mem_of_ne_getLast hr_mem hr_last)).le
+  rcases eq_or_ne r (rs.getLast hrs_ne) with hr_last | hr_last
+  · exact (hr_last.trans hlast_zero).le
+  · exact (hrs_drop_neg r (List.mem_dropLast_of_mem_of_ne_getLast
+      (Multiset.mem_coe.mp (by simp_all)) hr_last)).le
 
 /-- A negative bound on the right row of an interlacing transfers to the left
 row. -/

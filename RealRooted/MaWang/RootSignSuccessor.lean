@@ -155,27 +155,20 @@ theorem rootSignSuccessor_of_coeff_pos
     F.natDegree = m + 1 ∧ HasPosLeadingCoeff F ∧ StrictInterl f F ∧
       F.Splits ∧ HasSimpleRoots F ∧ (∀ r ∈ F.roots, r < 0) ∧
       ∀ k ≤ F.natDegree, 0 < F.coeff k := by
-  have hF_deg : F.natDegree = m + 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero hF_degree htop.ne'
+  have hF_deg := natDegree_eq_of_le_of_coeff_ne_zero hF_degree htop.ne'
   have hF_pos : HasPosLeadingCoeff F := by
     simpa [HasPosLeadingCoeff, leadingCoeff, hF_deg] using htop
   have hstrict : StrictInterl f F :=
     strictInterl_of_eval_mul_derivative_nonpos hf_pos hf_splits hf_nodup hF_pos
       (by lia) (by lia) fun r hr ↦ (hsign r hr).le
-  have hinter : Interlaces f F := hstrict.toInterlaces (by lia)
-  have hF_splits : F.Splits := hstrict.2.1.2
-  have hno : ∀ r : ℝ, ¬ (f.IsRoot r ∧ F.IsRoot r) := by
-    intro r hr
-    have := hsign r hr.1
-    simp [hr.2.eq_zero] at this
-  have hF_simple : HasSimpleRoots F := (hstrict.hasSimpleRoots_of_no_common_root hno).2
-  have hF_neg_root : ∀ r, F.IsRoot r → r < 0 :=
-    roots_neg_of_interlaces_of_eval_zero_pos hinter hF_pos hF_zero fun r hr ↦
-      hf_neg r ((mem_roots hf_pos.ne_zero).mpr hr)
   have hF_neg : ∀ r ∈ F.roots, r < 0 := fun r hr ↦
-    hF_neg_root r ((mem_roots hF_pos.ne_zero).mp hr)
-  exact ⟨hF_deg, hF_pos, hstrict, hF_splits, hF_simple, hF_neg,
-    positive_coeffs_of_splits_of_pos_of_roots_neg hF_splits hF_pos hF_neg⟩
+    roots_neg_of_interlaces_of_eval_zero_pos (hstrict.toInterlaces (by lia)) hF_pos hF_zero
+      (fun s hs ↦ hf_neg s ((mem_roots hf_pos.ne_zero).mpr hs)) r
+      ((mem_roots hF_pos.ne_zero).mp hr)
+  exact ⟨hF_deg, hF_pos, hstrict, hstrict.2.1.2,
+    (hstrict.hasSimpleRoots_of_no_common_root fun r hr ↦ by
+      simpa [hr.2.eq_zero] using hsign r hr.1).2, hF_neg,
+    positive_coeffs_of_splits_of_pos_of_roots_neg hstrict.2.1.2 hF_pos hF_neg⟩
 
 /-- A vanishing prospective coefficient forces the equal-degree branch of
 the root-sign endpoint criterion. -/

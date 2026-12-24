@@ -172,20 +172,14 @@ theorem rootDistance_betaProduct_residual_reference_div_le {β : ℝ} (hβ : 0 <
           (((fs.map natDegree).sum + r.natDegree : ℕ) *
             (β + (fs.map natDegree).sum + r.natDegree - 1)) +
         (β + D - 1) / (β + (fs.map natDegree).sum + r.natDegree - 1) := by
-  have hNpos : (0 : ℝ) < ((fs.map natDegree).sum + r.natDegree : ℕ) := by
-    exact_mod_cast Nat.pos_of_ne_zero hN
   have hNle : (1 : ℝ) ≤ (fs.map natDegree).sum + r.natDegree := by
     exact_mod_cast Nat.pos_of_ne_zero hN
+  have hNpos := zero_lt_one.trans_le hNle
   have hden : 0 < β + (fs.map natDegree).sum + r.natDegree - 1 := by linarith
-  have hDle : (1 : ℝ) ≤ D := by exact_mod_cast Nat.pos_of_ne_zero hD0
-  have hweight : 0 ≤ β + D - 1 := by linarith
+  have hDle : (1 : ℝ) ≤ D := Nat.one_le_cast.mpr (Nat.pos_of_ne_zero hD0)
   have he := rootDistance_betaProduct_residual_reference_mul_le hβ hf hD hr hrs hN
-  have hcost := mul_le_mul_of_nonneg_left
-    (show ((fs.map natDegree).sum : ℝ) ≤ (fs.map natDegree).sum + r.natDegree by
-      exact le_add_of_nonneg_right (Nat.cast_nonneg _)) hweight
-  rw [← div_div, ← add_div, div_le_div_iff₀ hNpos hden, add_mul,
+  rw [Nat.cast_add, ← div_div, ← add_div, div_le_div_iff₀ hNpos hden, add_mul,
     div_mul_cancel₀ _ hNpos.ne']
-  simp only [Nat.cast_add]
-  nlinarith
+  nlinarith [mul_nonneg (by linarith : 0 ≤ β + D - 1) (Nat.cast_nonneg (α := ℝ) r.natDegree)]
 
 end RealRooted

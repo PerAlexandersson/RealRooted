@@ -142,24 +142,15 @@ theorem roots_le_derivativeStep_iff {f u v : ℝ[X]} {U : ℝ}
       0 ≤ u.eval U + f.rootMultiplicity U * v.derivative.eval U := by
   obtain ⟨q, H, hfactor, hqeval, hqpos, hHpos, hqH, hHdeg, hFfactor, hHeval⟩ :=
     derivativeStep_endpoint_cofactor hf hF hdeg hinter hv
-  have hqroots : ∀ r ∈ q.roots, r < U := by
-    intro r hr
-    have hmem : r ∈ f.roots := by
-      rw [← hfactor, roots_mul
-        (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero U)) hqpos.ne_zero)]
-      exact Multiset.mem_add.mpr (Or.inr hr)
-    exact lt_of_le_of_ne (hroots r hmem) (fun h => hqeval (h ▸ (mem_roots hqpos.ne_zero).mp hr))
+  have hqroots : ∀ r ∈ q.roots, r < U := fun r hr =>
+    lt_of_le_of_ne (hroots r ((mem_roots hf.ne_zero).2 (by
+      rw [IsRoot.def, ← hfactor, eval_mul, ((mem_roots hqpos.ne_zero).1 hr).eq_zero, mul_zero])))
+      (fun h => hqeval (h ▸ (mem_roots hqpos.ne_zero).mp hr))
   have hrootiff : (∀ r ∈ (u * f + v * f.derivative).roots, r ≤ U) ↔
       ∀ r ∈ H.roots, r ≤ U := by
     rw [hFfactor, roots_mul
       (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero U)) hHpos.ne_zero)]
-    simp only [Multiset.mem_add, roots_pow, roots_X_sub_C, Multiset.mem_nsmul,
-      Multiset.mem_singleton]
-    constructor
-    · exact fun h r hr => h r (Or.inr hr)
-    · rintro h r (⟨-, rfl⟩ | hr)
-      · exact le_rfl
-      · exact h r hr
+    simp [roots_pow, or_imp, forall_and, hf.ne_zero, forall_eq_apply_imp_iff]
   rw [hrootiff, roots_le_iff_eval_nonneg_of_interlaces
     (hqH.toInterlaces hHdeg.symm) hHpos hqroots, hHeval,
     mul_nonneg_iff_of_pos_right (eval_pos_of_all_roots_lt hqpos.ne_zero hqH.1.2 hqpos hqroots)]

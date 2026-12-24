@@ -102,25 +102,16 @@ theorem rootMultiplicity_derivProductPowMap_of_self_tests (hc0 : c 0 = 1)
     {p : ℝ[X]} (hp : IsRealRootedIn J p) :
     (derivProductPowMap w c g p).rootMultiplicity e = if p.eval (g.eval e) = 0 then 1 else 0 := by
   have hb := first_character_not_mem_of_self_tests hc0 he hε hscale hg ht hd
-  have hpb : p.eval (g.eval e + c 1 * w.derivative.eval e * g.derivative.eval e) ≠ 0 :=
-    fun h ↦ hb (hp.mem_of_isRoot h)
   by_cases hpa : p.eval (g.eval e) = 0
   · rw [ite_eq_left hpa]
-    have hv : (derivProductPowMap w c g p).eval e = 0 := by
-      rw [eval_derivProductPowMap_of_eval_eq_zero hc0 he, hpa]
-    have hdv : (derivProductPowMap w c g p).derivative.eval e ≠ 0 := by
-      have h := eval_derivative_derivProductPowMap hc0 he g p
-      rw [hpa, sub_zero] at h
-      intro hz
-      rw [hz, mul_zero] at h
-      exact hpb h.symm
-    have hne : derivProductPowMap w c g p ≠ 0 := by
-      intro hz
-      simp [hz] at hdv
-    have hpos := (rootMultiplicity_pos hne).mpr hv
-    have hle : (derivProductPowMap w c g p).rootMultiplicity e ≤ 1 := by
-      by_contra h
-      exact hdv ((one_lt_rootMultiplicity_iff_isRoot hne).mp (by lia)).2
+    have hv : (derivProductPowMap w c g p).eval e = 0 :=
+      (eval_derivProductPowMap_of_eval_eq_zero hc0 he p).trans hpa
+    have hdv : (derivProductPowMap w c g p).derivative.eval e ≠ 0 := fun hz =>
+      hb (hp.mem_of_isRoot (by
+        simpa [hpa, hz] using (eval_derivative_derivProductPowMap hc0 he g p).symm))
+    have hpos := rootMultiplicity_pos'.mpr ⟨fun hz => hdv (by simp [hz]), hv⟩
+    have hder := derivative_rootMultiplicity_of_root hv
+    rw [rootMultiplicity_eq_zero hdv] at hder
     lia
   · rw [ite_eq_right hpa]
     apply rootMultiplicity_eq_zero

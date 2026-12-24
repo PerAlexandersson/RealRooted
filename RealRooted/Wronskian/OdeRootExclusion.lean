@@ -158,25 +158,14 @@ theorem roots_lt_of_second_order_ode {p a b : ℝ[X]} {lam L U : ℝ}
     ∀ r, p.IsRoot r → r < L := by
   intro r hr
   have hp_ne : p ≠ 0 := by
-    intro hp_zero
-    subst p
+    rintro rfl
     simp at hpos
-  have hdeg : 1 ≤ p.natDegree := by
-    have hdegree_pos : 0 < p.degree := degree_pos_of_root hp_ne hr
-    have hnatDegree_pos : 0 < p.natDegree :=
-      natDegree_pos_iff_degree_pos.mpr hdegree_pos
-    lia
-  obtain ⟨s, hsroot, hsmax_mem⟩ :=
-    exists_rightmost_root_of_isRealRooted hp_ne hp hdeg
-  have hsmax : ∀ t, p.IsRoot t → t ≤ s := by
-    exact fun t ht => hsmax_mem t ((mem_roots hp_ne).mpr ht)
-  have hrs : r ≤ s := hsmax r hr
-  have hsU : s ≤ U := hroots_le s hsroot
+  obtain ⟨s, hsroot, hsmax_mem⟩ := exists_rightmost_root_of_isRealRooted hp_ne hp
+    (natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hp_ne hr))
+  have hsmax : ∀ t, p.IsRoot t → t ≤ s := fun t ht => hsmax_mem t ((mem_roots hp_ne).mpr ht)
   by_contra hrL
-  have hLr : L ≤ r := le_of_not_gt hrL
-  have hLs : L ≤ s := hLr.trans hrs
-  have hsL := isRoot_lt_of_second_order_ode_of_leadingCoeff_pos hp hpos hode
-    hsroot hsmax hsU (ha_neg s hsroot hLs) hdisc hU_sign
-  exact (not_lt_of_ge hLs) hsL
+  have hLs : L ≤ s := (le_of_not_gt hrL).trans (hsmax r hr)
+  exact (not_lt_of_ge hLs) (isRoot_lt_of_second_order_ode_of_leadingCoeff_pos hp hpos hode
+    hsroot hsmax (hroots_le s hsroot) (ha_neg s hsroot hLs) hdisc hU_sign)
 
 end RealRooted

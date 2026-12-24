@@ -45,22 +45,15 @@ theorem roots_comp {f g : R[X]} (hf : f ≠ 0) (hg : g.natDegree ≠ 0) :
     (f.comp g).roots = f.roots.bind (fun a => (g - C a).roots) := by
   classical
   obtain ⟨q, hfactor, _, hqroots⟩ := exists_prod_multiset_X_sub_C_mul f
-  have hq : q ≠ 0 := by
-    intro hzero
-    simp [hzero] at hfactor
-    exact hf hfactor.symm
+  have hq : q ≠ 0 := fun h => hf (by rw [← hfactor, h, mul_zero])
   have hcomp : f.comp g ≠ 0 := by
     rw [Ne, comp_eq_zero_iff]
-    rintro (hzero | ⟨_, hconstant⟩)
-    · exact hf hzero
-    · exact hg (by rw [hconstant, natDegree_C])
-  have hqcomp : (q.comp g).roots = 0 := by
-    apply Multiset.eq_zero_of_forall_notMem
-    intro x hx
-    have hroot : q.IsRoot (g.eval x) := by
-      simpa only [IsRoot, eval_comp] using isRoot_of_mem_roots hx
-    have hmem := (mem_roots hq).mpr hroot
-    simp only [hqroots, Multiset.notMem_zero] at hmem
+    rintro (h | ⟨-, h⟩)
+    exacts [hf h, hg (by rw [h, natDegree_C])]
+  have hqcomp : (q.comp g).roots = 0 :=
+    Multiset.eq_zero_of_forall_notMem fun x hx => by
+      simpa [hqroots] using (mem_roots hq).2 (show q.IsRoot (g.eval x) by
+        simpa [IsRoot, eval_comp] using isRoot_of_mem_roots hx)
   have hfactorcomp :
       f.comp g = ((f.roots.map fun a => X - C a).prod).comp g * q.comp g := by
     rw [← mul_comp, hfactor]
@@ -68,8 +61,8 @@ theorem roots_comp {f g : R[X]} (hf : f ≠ 0) (hg : g.natDegree ≠ 0) :
   rw [roots_mul hcomp, hqcomp, add_zero, multiset_prod_comp, Multiset.map_map]
   simp only [Function.comp_def, sub_comp, X_comp, C_comp]
   rw [roots_multiset_prod, Multiset.bind_map]
-  intro hzero
-  obtain ⟨a, _, ha⟩ := Multiset.mem_map.mp hzero
+  rintro h
+  obtain ⟨a, -, ha⟩ := Multiset.mem_map.mp h
   exact hg (by rw [sub_eq_zero.mp ha, natDegree_C])
 
 /-- The number of roots of a composition, counted with multiplicity, is at most

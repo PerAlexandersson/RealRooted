@@ -276,21 +276,13 @@ theorem roots_gammaTransform_eq_reciprocal_add_neg_one_add
           (gammaTransform d γ).roots.filter
             (fun x => x ∈ Set.Ioo (-1 : Real) 0) := by
   classical
-  let s := (gammaTransform d γ).roots.filter
-    (fun x => x ∈ Set.Ioo (-1 : ℝ) 0)
-  change (gammaTransform d γ).roots =
-    s.map (fun x => x⁻¹) +
-      Multiset.replicate (d - 2 * γ.natDegree) (-1 : ℝ) + s
   refine Multiset.ext.mpr fun x => ?_
-  by_cases hxlt : x < -1
+  rcases lt_trichotomy x (-1) with hxlt | rfl | hxgt
   · exact count_roots_eq_reciprocal_part_of_lt_neg_one hγdeg hγ rfl hxlt
-  by_cases hxeq : x = -1
-  · subst x
-    exact count_roots_eq_center_part hγdeg hγ rfl
-  by_cases hxneg : x < 0
-  · exact count_roots_eq_preferred_part rfl
-      ⟨lt_of_le_of_ne (le_of_not_gt hxlt) (Ne.symm hxeq), hxneg⟩
-  · exact count_roots_eq_zero_part_of_nonneg hneg rfl hxneg hxeq
+  · exact count_roots_eq_center_part hγdeg hγ rfl
+  · by_cases hxneg : x < 0
+    · exact count_roots_eq_preferred_part rfl ⟨hxgt, hxneg⟩
+    · exact count_roots_eq_zero_part_of_nonneg hneg rfl hxneg hxgt.ne'
 
 /-- Exact root-multiset form of Hoster--Stump, Proposition 2.5, equation
 (2.1): the negative gamma roots are the images of the transform roots on the

@@ -77,25 +77,18 @@ theorem rootMultiplicity_eq_one_of_det_order_le_sum
       (R : ℂ) ≤
       ∑ z ∈ p.roots.toFinset.filter (fun z => ‖z‖ ^ 2 = R), p.rootMultiplicity z) :
     ∀ z : ℂ, p.IsRoot z → ‖z‖ ^ 2 = R → p.rootMultiplicity z = 1 := by
-  classical
   intro z hz hzR
-  have hrad := eq_sq_rootRadius_of_boundary_root hp hdisk hz hzR
-  have hfilter : p.roots.toFinset.filter (fun z => ‖z‖ ^ 2 = R) = p.dominantRoots := by
-    ext w
-    simp only [Finset.mem_filter, dominantRoots, hrad]
-    exact and_congr_right fun _ => sq_eq_sq₀ (norm_nonneg _) (rootRadius_nonneg _)
+  obtain rfl := eq_sq_rootRadius_of_boundary_root hp hdisk hz hzR
+  have hfilter : p.roots.toFinset.filter (‖·‖ ^ 2 = p.rootRadius ^ 2) = p.dominantRoots :=
+    Finset.filter_congr fun _ _ => sq_eq_sq₀ (norm_nonneg _) (rootRadius_nonneg _)
   rw [rootMultiplicity_det_schurPolynomialMatrix hp (Complex.ofReal_ne_zero.mpr hR.ne'),
-    hrad, rootMultiplicity_conjugateProduct, ← hrad, hfilter] at horder
+    rootMultiplicity_conjugateProduct, hfilter] at horder
   have hle (w : ℂ) (_ : w ∈ p.dominantRoots) :
       p.rootMultiplicity w ≤ p.rootMultiplicity w ^ 2 := Nat.le_self_pow two_ne_zero _
-  have heq := (Finset.sum_eq_sum_iff_of_le hle).mp
-    (Nat.le_antisymm (Finset.sum_le_sum hle) horder)
-  have hmem : z ∈ p.dominantRoots := by
-    rw [← hfilter]
-    exact Finset.mem_filter.mpr ⟨Multiset.mem_toFinset.mpr ((mem_roots hp).mpr hz), hzR⟩
-  have hm := heq z hmem
-  have hpos := (rootMultiplicity_pos hp).mpr hz
-  nlinarith
+  have hm := (Finset.sum_eq_sum_iff_of_le hle).mp
+    (Nat.le_antisymm (Finset.sum_le_sum hle) horder) z
+    (hfilter ▸ Finset.mem_filter.mpr ⟨Multiset.mem_toFinset.mpr ((mem_roots hp).mpr hz), hzR⟩)
+  nlinarith [(rootMultiplicity_pos hp).mpr hz]
 
 
 /-- Under containment with simple boundary roots, the Schur determinant

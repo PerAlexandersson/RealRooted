@@ -1072,26 +1072,17 @@ lemma rootMultiplicity_iterateTDeriv_eq_tsub
     (hn : n ≤ p.rootMultiplicity a) :
     (iterateTDeriv eps n p).rootMultiplicity a = p.rootMultiplicity a - n := by
   induction n generalizing p with
-  | zero =>
-      simp
+  | zero => simp
   | succ n ih =>
-      rw [iterateTDeriv_succ]
-      have hn' : n ≤ p.rootMultiplicity a := le_trans (Nat.le_succ n) hn
-      set q : ℝ[X] := iterateTDeriv eps n p
-      have hq_mult : q.rootMultiplicity a = p.rootMultiplicity a - n := by grind
-      have hq_mult_pos : 1 ≤ q.rootMultiplicity a := by lia
-      have hq_root : q.IsRoot a :=
-        (rootMultiplicity_pos <| iterateTDeriv_ne_zero hp_ne).mp (by lia)
-      by_cases hq_simple : q.rootMultiplicity a = 1
-      · have hnot_root : ¬ (tDeriv eps q).IsRoot a :=
-          not_isRoot_tDeriv_of_simple_root
-            (ne_of_gt heps) (iterateTDeriv_ne_zero hp_ne) hq_root hq_simple
-        simp_all
-      · have hq_mult_ge2 : 2 ≤ q.rootMultiplicity a := by lia
-        have hT_ne : tDeriv eps q ≠ 0 := tDeriv_ne_zero (iterateTDeriv_ne_zero hp_ne)
-        rw [rootMultiplicity_tDeriv_of_multiple (ne_of_gt heps) (iterateTDeriv_ne_zero hp_ne)
-          hq_mult_ge2 hT_ne, hq_mult]
-        lia
+    have hq := ih hp_ne hp_splits (n.le_succ.trans hn)
+    have hq0 : iterateTDeriv eps n p ≠ 0 := iterateTDeriv_ne_zero hp_ne
+    rw [iterateTDeriv_succ]
+    by_cases h1 : (iterateTDeriv eps n p).rootMultiplicity a = 1
+    · rw [rootMultiplicity_eq_zero (not_isRoot_tDeriv_of_simple_root heps.ne' hq0
+        ((rootMultiplicity_pos hq0).mp (by lia)) h1)]
+      lia
+    · rw [rootMultiplicity_tDeriv_of_multiple heps.ne' hq0 (by lia) (tDeriv_ne_zero hq0), hq]
+      lia
 
 /-- A nonzero derivative shift lowers every multiple-root multiplicity by one;
 new roots have multiplicity at most one. Iteration gives the uniform bound. -/
