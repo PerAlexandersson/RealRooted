@@ -128,27 +128,11 @@ private theorem reindex_shifted_choose_sum
         Nat.choose (a - k + l) (i - k) *
           Nat.choose (b - l + k) (i - l) *
             Nat.choose (t + a + b - i) (a + b) := by
-  let F : ℕ → ℕ := fun i => Nat.choose (t + a + b - i) (a + b)
-  calc
-    (∑ j ∈ Finset.range (b + 1),
-        Nat.choose (b - l + k) j * Nat.choose (a - k + l) (b - j) *
-          Nat.choose (t + a - k + j) (a + b)) =
-        ∑ j ∈ Finset.range (b + 1),
-          Nat.choose (b - l + k) j * Nat.choose (a - k + l) (b - j) *
-            F (b + k - j) := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      have hjb : j ≤ b := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-      have h3 : t + a + b - (b + k - j) = t + a - k + j := by lia
-      simp only [F, h3]
-    _ = ∑ i ∈ Finset.Icc (max k l) (min (a + l) (b + k)),
-        Nat.choose (a - k + l) (i - k) *
-          Nat.choose (b - l + k) (i - l) * F i :=
-      sum_range_shifted_choose_reindex a b k l hk hl F
-    _ = ∑ i ∈ Finset.Icc (max k l) (min (a + l) (b + k)),
-        Nat.choose (a - k + l) (i - k) *
-          Nat.choose (b - l + k) (i - l) *
-            Nat.choose (t + a + b - i) (a + b) := by rfl
+  refine Eq.trans (Finset.sum_congr rfl fun j hj => ?_)
+    (sum_range_shifted_choose_reindex a b k l hk hl fun i => Nat.choose (t + a + b - i) (a + b))
+  have := Finset.mem_range.mp hj
+  rw [show t + a + b - (b + k - j) = t + a - k + j by lia]
+  rfl
 
 /-- A guarded form of Nanjundiah's binomial identity. -/
 theorem shifted_choose_mul_eq_sum

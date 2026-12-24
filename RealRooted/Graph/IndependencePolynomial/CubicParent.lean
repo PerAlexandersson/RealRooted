@@ -385,26 +385,20 @@ theorem reflect_eq_odd_of_recurrence
     (hrec : ∀ n, P (n + 3) =
       (2 + X) * P (n + 2) + (-1 + 2 * X) * P (n + 1) + X * P n) :
     ∀ n, reflect n (P n) = C (-1) * polynomial (2 * n + 1) := by
-  have hdeg := natDegree_le_of_reflected_recurrence P h0 (Or.inr h1) (Or.inr h2) hrec
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      rcases n with _ | _ | _ | n
-      · simp [h0]
-      · rw [h1, polynomial_three, reflect_one_three_add_X]
-        norm_num [map_neg, map_one]
-        ring
-      · rw [h2, polynomial_five, reflect_two_five_add_seven_X_add_X_sq]
-        norm_num [map_neg, map_one]
-        ring
-      · rw [reflect_recurrence P hdeg hrec,
-          ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-        have h := polynomial_add_six (2 * n + 1)
-        simp only [show 2 * (n + 3) + 1 = (2 * n + 1) + 6 by lia,
-          show 2 * (n + 2) + 1 = (2 * n + 1) + 4 by lia,
-          show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by lia] at *
-        rw [h]
-        ring
+  apply sequence_eq_of_same_lag_three_recurrence (P := fun n => reflect n (P n))
+    (fun _ a b c ↦ (1 + 2 * X) * a + (2 * X - X ^ 2) * b + X ^ 2 * c)
+  · simp [h0]
+  · rw [h1, polynomial_three, reflect_one_three_add_X, map_neg, map_one]
+    ring
+  · rw [h2, polynomial_five, reflect_two_five_add_seven_X_add_X_sq, map_neg, map_one]
+    ring
+  · exact reflect_recurrence P
+      (natDegree_le_of_reflected_recurrence _ h0 (.inr h1) (.inr h2) hrec) hrec
+  · intro n
+    simp only [show 2 * (n + 3) + 1 = (2 * n + 1) + 6 by lia,
+      show 2 * (n + 2) + 1 = (2 * n + 1) + 4 by lia,
+      show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by lia, polynomial_add_six]
+    ring
 
 /-- Every family with the even reflected cubic-parent recurrence splits. -/
 theorem splits_of_even_reflected_recurrence

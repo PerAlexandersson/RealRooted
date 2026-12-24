@@ -168,28 +168,19 @@ private theorem reflected_four_gap_three (n : ℕ) :
         3 * X * RealRooted.reciprocalShift (n + 2) (Q 4 (3 * (n + 2))) +
           3 * X * RealRooted.reciprocalShift (n + 1) (Q 4 (3 * (n + 1))) +
             X * RealRooted.reciprocalShift n (Q 4 (3 * n)) := by
-  rw [show 3 * (n + 4) = 3 * n + 12 by lia,
-    show 3 * (n + 3) = 3 * n + 9 by lia,
-    show 3 * (n + 2) = 3 * n + 6 by lia,
-    show 3 * (n + 1) = 3 * n + 3 by lia]
-  simp only [Q]
-  rw [RealRooted.reciprocalShift, pathPowerCliquePolynomial_four_gap_three,
-    reflect_add, reflect_add,
-    reflect_add]
-  rw [show 3 * n + 9 = 3 * (n + 3) by lia,
-    show 3 * n + 6 = 3 * (n + 2) by lia,
-    show 3 * n + 3 = 3 * (n + 1) by lia]
-  rw [show n + 4 = (n + 3) + 1 by lia,
-    Polynomial.reflect_succ _ (degree_Q_four_three_le (n + 3))]
-  rw [show (n + 3) + 1 = 2 + (n + 2) by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_four_three_le (n + 2))]
-  rw [show 2 + (n + 2) = 3 + (n + 1) by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_four_three_le (n + 1))]
-  rw [show 3 + (n + 1) = 4 + n by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_four_three_le n)]
-  simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
-    Nat.add_one_sub_one, pow_one, reflect_monomial, Nat.reduceLeDiff, Nat.reduceSub]
-  simp only [RealRooted.reciprocalShift]
+  have hshift : Q 4 (3 * (n + 4)) = Q 4 (3 * (n + 3)) + 3 * (X ^ 1 * Q 4 (3 * (n + 2))) +
+      3 * (X ^ 2 * Q 4 (3 * (n + 1))) + X ^ 3 * Q 4 (3 * n) := by
+    simp only [Q, mul_add, Nat.reduceMul]
+    linear_combination pathPowerCliquePolynomial_four_gap_three (3 * n)
+  have hstep (k N : ℕ) (q : ℝ[X]) (hq : q.natDegree ≤ N) :
+      reflect (N + k + 1) (X ^ k * q) = X * reflect N q := by
+    rw [reflect_succ _ ((natDegree_mul_le.trans (add_le_add (natDegree_X_pow_le k) hq)).trans_eq
+      (add_comm _ _)), reflect_X_pow_mul _ k hq, mul_comm]
+  rw [hshift]
+  simp only [RealRooted.reciprocalShift, ← C_ofNat, reflect_add, reflect_C_mul]
+  rw [reflect_succ _ (degree_Q_four_three_le (n + 3)),
+    hstep 1 _ _ (degree_Q_four_three_le (n + 2)), hstep 2 _ _ (degree_Q_four_three_le (n + 1)),
+    hstep 3 _ _ (degree_Q_four_three_le n)]
   ring
 
 private theorem reflected_four_gap_four (n : ℕ) :
@@ -198,27 +189,17 @@ private theorem reflected_four_gap_four (n : ℕ) :
         6 * RealRooted.reciprocalShift (n + 2) (Q 4 (4 * (n + 2))) +
           4 * RealRooted.reciprocalShift (n + 1) (Q 4 (4 * (n + 1))) -
             RealRooted.reciprocalShift n (Q 4 (4 * n)) := by
-  rw [show 4 * (n + 4) = 4 * n + 16 by lia,
-    show 4 * (n + 3) = 4 * n + 12 by lia,
-    show 4 * (n + 2) = 4 * n + 8 by lia,
-    show 4 * (n + 1) = 4 * n + 4 by lia]
-  simp only [Q]
-  rw [RealRooted.reciprocalShift, pathPowerCliquePolynomial_four_gap_four, reflect_sub, reflect_add,
-    reflect_sub]
-  rw [show 4 * n + 12 = 4 * (n + 3) by lia,
-    show 4 * n + 8 = 4 * (n + 2) by lia,
-    show 4 * n + 4 = 4 * (n + 1) by lia]
-  rw [show n + 4 = 1 + (n + 3) by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_four_four_le (n + 3))]
-  rw [show 1 + (n + 3) = 2 + (n + 2) by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_four_four_le (n + 2))]
-  rw [show 2 + (n + 2) = 3 + (n + 1) by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_four_four_le (n + 1))]
-  rw [show 3 + (n + 1) = 4 + n by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_four_four_le n)]
-  simp only [← C_ofNat, reflect_add, reflect_one, pow_one, reflect_C_mul, reflect_X,
-    Std.le_refl, revAt_le, tsub_self, pow_zero, mul_one, reflect_monomial, one_mul]
-  simp only [RealRooted.reciprocalShift]
+  have hshift : Q 4 (4 * (n + 4)) = Q 4 (4 * (n + 3)) + 4 * (X ^ 1 * Q 4 (4 * (n + 3))) -
+      6 * (X ^ 2 * Q 4 (4 * (n + 2))) + 4 * (X ^ 3 * Q 4 (4 * (n + 1))) - X ^ 4 * Q 4 (4 * n) := by
+    simp only [Q, mul_add, Nat.reduceMul]
+    linear_combination pathPowerCliquePolynomial_four_gap_four (4 * n)
+  rw [hshift]
+  simp only [RealRooted.reciprocalShift, ← C_ofNat, reflect_sub, reflect_add, reflect_C_mul]
+  rw [reflect_succ _ (degree_Q_four_four_le (n + 3)),
+    reflect_X_pow_mul _ 1 (degree_Q_four_four_le (n + 3)),
+    reflect_X_pow_mul _ 2 (degree_Q_four_four_le (n + 2)),
+    reflect_X_pow_mul _ 3 (degree_Q_four_four_le (n + 1)),
+    reflect_X_pow_mul _ 4 (degree_Q_four_four_le n)]
   ring
 
 private theorem reflected_three_gap_one_padded (n : ℕ) :

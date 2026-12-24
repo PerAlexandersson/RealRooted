@@ -85,24 +85,13 @@ theorem rename_algebraicSymbol_univariateDegreeBoxOperator
   let g : ℕ → MvPolynomial (Fin 2) ℝ := fun k =>
     MvPolynomial.C (Nat.choose d k : ℝ) *
       polynomialInFirstMv (T (Polynomial.X ^ k)) * MvPolynomial.X 1 ^ (d - k)
-  calc
-    ∑ m : {m : Fin 1 →₀ ℕ // ∀ i, m i ≤ d},
-        rename finOneSumToFinTwo
-          (MvPolynomial.C (boxChoose (fun _ : Fin 1 => d) m.1 : ℝ) *
-            rename (Sum.inl : Fin 1 → Fin 1 ⊕ Fin 1)
-              (univariateDegreeBoxOperator d T
-                (basisDegreeOfLE (fun _ : Fin 1 => d) m)) *
-              rightComplementMonomial (fun _ : Fin 1 => d) m.1) =
-      ∑ k : Fin (d + 1), g k := by
-        apply Fintype.sum_equiv (degreeOfLEFinOneEquiv d)
-        intro m
-        simp only [map_mul, rename_C]
-        rw [univariateDegreeBoxOperator_basis,
-          rename_uniqueAlgEquiv_symm_eq_polynomialInFirstMv,
-          rename_rightComplementMonomial_finOne]
-        simp [g, boxChoose, degreeOfLEFinOneEquiv_val]
-    _ = finiteAlgebraicSymbol d T := by
-      simpa [g, finiteAlgebraicSymbol] using Fin.sum_univ_eq_sum_range g (d + 1)
+  refine (Fintype.sum_equiv (degreeOfLEFinOneEquiv d) _ (fun k : Fin (d + 1) => g k)
+    fun m => ?_).trans ?_
+  · simp only [map_mul, rename_C]
+    rw [univariateDegreeBoxOperator_basis, rename_uniqueAlgEquiv_symm_eq_polynomialInFirstMv,
+      rename_rightComplementMonomial_finOne]
+    simp [g, boxChoose, degreeOfLEFinOneEquiv_val]
+  · simpa [g, finiteAlgebraicSymbol] using Fin.sum_univ_eq_sum_range g (d + 1)
 
 end
 

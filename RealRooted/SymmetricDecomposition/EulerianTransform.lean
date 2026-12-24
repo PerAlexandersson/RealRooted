@@ -127,33 +127,18 @@ derivative at `N` is `(N + 1) p - X p'`. -/
 theorem reflect_derivative_of_reflect_eq {p : ℝ[X]} {N : ℕ} (hdeg : p.natDegree ≤ N + 1)
     (hrefl : p.reflect (N + 1) = p) :
     p.derivative.reflect N = C ((N + 1 : ℕ) : ℝ) * p - X * p.derivative := by
-  have hsym : ∀ i, i ≤ N + 1 → p.coeff (N + 1 - i) = p.coeff i := by
-    intro i hi
-    have := congrArg (fun q => q.coeff i) hrefl
-    simpa [coeff_reflect, revAt_le hi] using this
   ext j
-  rw [coeff_reflect, coeff_sub, coeff_C_mul]
-  have hX : (X * p.derivative).coeff j = j * p.coeff j := by
-    rcases j with _ | j
-    · simp
-    · rw [coeff_X_mul, coeff_derivative]
-      push_cast
-      ring
-  rw [hX]
+  rw [coeff_reflect, coeff_sub, coeff_C_mul, coeff_X_mul_derivative, coeff_derivative]
   by_cases hj : j ≤ N
-  · rw [revAt_le hj, coeff_derivative]
-    have h1 : N - j + 1 = N + 1 - j := by lia
-    rw [h1, hsym j (by lia), Nat.cast_sub hj]
+  · have := congrArg (fun q => q.coeff j) hrefl
+    simp only [coeff_reflect, revAt_le (by lia : j ≤ N + 1)] at this
+    rw [revAt_le hj, show N - j + 1 = N + 1 - j by lia, this, Nat.cast_sub hj]
     push_cast
     ring
-  · rw [revAt_eq_self_of_lt (by lia), coeff_derivative]
-    by_cases hj' : j = N + 1
-    · subst hj'
-      rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < N + 1 + 1)]
-      simp
-    · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < j + 1),
-        coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < j)]
-      simp
+  · rw [revAt_eq_self_of_lt (by lia), coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < j + 1)]
+    rcases (by lia : j = N + 1 ∨ N + 1 < j) with rfl | h
+    · simp
+    · simp [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < j)]
 
 private theorem reflect_one_one_add_X : reflect 1 (1 + X : ℝ[X]) = 1 + X := by
   rw [reflect_add, add_comm]

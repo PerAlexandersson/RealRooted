@@ -1574,45 +1574,23 @@ theorem regimeL_bounds {σ : ℝ} (hσ : σ ≤ -3) :
   by_cases h10 : σ ≤ -10
   · rcases regimeL_tail_bounds h10 with ⟨h1, h2, h3, h4, h5, h6⟩
     exact ⟨h1, h2, h3, h4, h5, h6, hcube, hsle⟩
-  · by_cases h5 : σ ≤ -5
+  obtain ⟨lo, step, hstep, hcert, hrange⟩ : ∃ lo step : ℤ, 0 < step ∧
+      checkZRange 4096 lo step 64 (negBoxCheckZ 4096 2 215 0 62 360 35 31 535 605 0 0) = true ∧
+      (lo : ℝ) / (4096 : ℕ) ≤ -σ ∧ -σ ≤ ((lo + step * (64 : ℕ) : ℤ) : ℝ) / (4096 : ℕ) := by
+    by_cases h5 : σ ≤ -5
     · by_cases h75 : σ ≤ -(15 / 2 : ℝ)
-      · rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 64) (by norm_num : (0 :
-        ℤ) < 160)
-            cert_L2b (σ := -σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hB, hchk⟩
-        have hs := negBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num) (by norm_num) (by
-          norm_num)
-          (by linarith) hB hchk
-        rcases hs.2.2.2 (by decide) with ⟨hQ, hKA, hgl, hgh⟩
-        exact ⟨by simpa using hs.1, by simpa using hQ, by simpa using hKA, by simpa using hs.2.1,
-               by simpa using hgl, by simpa using hgh, hcube, hsle⟩
-      · rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 64) (by norm_num : (0 :
-        ℤ) < 160)
-            cert_L2a (σ := -σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hB, hchk⟩
-        have hs := negBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num) (by norm_num) (by
-          norm_num)
-          (by linarith) hB hchk
-        rcases hs.2.2.2 (by decide) with ⟨hQ, hKA, hgl, hgh⟩
-        exact ⟨by simpa using hs.1, by simpa using hQ, by simpa using hKA, by simpa using hs.2.1,
-               by simpa using hgl, by simpa using hgh, hcube, hsle⟩
+      · exact ⟨30720, 160, by norm_num, cert_L2b, by constructor <;> norm_num <;> linarith⟩
+      · exact ⟨20480, 160, by norm_num, cert_L2a, by constructor <;> norm_num <;> linarith⟩
     · by_cases h4 : σ ≤ -4
-      · rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 64) (by norm_num : (0 :
-        ℤ) < 64)
-            cert_L1b (σ := -σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hB, hchk⟩
-        have hs := negBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num) (by norm_num) (by
-          norm_num)
-          (by linarith) hB hchk
-        rcases hs.2.2.2 (by decide) with ⟨hQ, hKA, hgl, hgh⟩
-        exact ⟨by simpa using hs.1, by simpa using hQ, by simpa using hKA, by simpa using hs.2.1,
-               by simpa using hgl, by simpa using hgh, hcube, hsle⟩
-      · rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 64) (by norm_num : (0 :
-        ℤ) < 64)
-            cert_L1a (σ := -σ) ⟨by norm_num; linarith, by norm_num; linarith⟩ with ⟨B, hB, hchk⟩
-        have hs := negBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num) (by norm_num) (by
-          norm_num)
-          (by linarith) hB hchk
-        rcases hs.2.2.2 (by decide) with ⟨hQ, hKA, hgl, hgh⟩
-        exact ⟨by simpa using hs.1, by simpa using hQ, by simpa using hKA, by simpa using hs.2.1,
-               by simpa using hgl, by simpa using hgh, hcube, hsle⟩
+      · exact ⟨16384, 64, by norm_num, cert_L1b, by constructor <;> norm_num <;> linarith⟩
+      · exact ⟨12288, 64, by norm_num, cert_L1a, by constructor <;> norm_num <;> linarith⟩
+  rcases checkZRange_sound (by norm_num : 0 < 4096) (by norm_num : 0 < 64) hstep hcert hrange with
+    ⟨B, hB, hchk⟩
+  have hs := negBoxCheckZ_sound (by norm_num : 0 < 4096) (by norm_num) (by norm_num) (by norm_num)
+    (by linarith) hB hchk
+  rcases hs.2.2.2 (by decide) with ⟨hQ, hKA, hgl, hgh⟩
+  exact ⟨by simpa using hs.1, by simpa using hQ, by simpa using hKA, by simpa using hs.2.1,
+    by simpa using hgl, by simpa using hgh, hcube, hsle⟩
 
 /-- Complete Regime ML envelope for ALL `σ ∈ [-3, -3/2]`. -/
 theorem regimeML_bounds {σ : ℝ} (hσ1 : -3 ≤ σ) (hσ2 : σ ≤ -(3 / 2 : ℝ)) :

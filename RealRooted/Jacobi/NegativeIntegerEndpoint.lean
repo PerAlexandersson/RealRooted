@@ -161,33 +161,12 @@ theorem reflectedJacobiOperator_mul_one_add_X_pow
     (n m : ℕ) (alpha : ℝ) (p : ℝ[X]) (hmn : m ≤ n) :
     reflectedJacobiOperator n alpha (-(m : ℝ)) ((1 + X) ^ m * p) =
       (1 + X) ^ m * reflectedJacobiOperator (n - m) alpha m p := by
-  cases m with
-  | zero => simp [reflectedJacobiOperator]
-  | succ m =>
-      cases m with
-      | zero =>
-          rw [reflectedJacobiOperator, reflectedJacobiOperator]
-          simp only [zero_add, Nat.cast_one, pow_one, one_mul, derivative_mul,
-            derivative_one, derivative_X, map_add, map_mul]
-          rw [Nat.cast_sub hmn]
-          simp only [map_sub, map_neg, map_one]
-          have hC2 : C (2 : ℝ) = (2 : ℝ[X]) := Polynomial.C_ofNat 2
-          rw [hC2]
-          ring_nf
-          have hC1 : C (1 : ℝ) = (1 : ℝ[X]) := map_one C
-          rw [hC1]
-          ring
-      | succ m =>
-          rw [reflectedJacobiOperator, reflectedJacobiOperator]
-          simp only [derivative_mul, derivative_pow, derivative_one,
-            derivative_X, zero_add, map_add, map_mul, derivative_C, zero_mul]
-          simp only [Nat.succ_sub_one]
-          push_cast
-          rw [Nat.cast_sub hmn]
-          simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub, map_neg, map_one]
-          have hC2 : C (2 : ℝ) = (2 : ℝ[X]) := Polynomial.C_ofNat 2
-          rw [hC2, pow_succ (1 + X) (m + 1), pow_succ (1 + X) m]
-          ring
+  rcases m with _ | _ | m
+  · simp [reflectedJacobiOperator]
+  · simp [reflectedJacobiOperator, derivative_mul, Nat.cast_sub hmn, C_ofNat]
+    ring_nf
+  · simp [reflectedJacobiOperator, derivative_mul, derivative_pow, Nat.cast_sub hmn, C_ofNat]
+    ring_nf
 
 /-- The reflected Jacobi operator commutes with scalar multiplication. -/
 theorem reflectedJacobiOperator_C_mul

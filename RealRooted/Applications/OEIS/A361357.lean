@@ -116,30 +116,19 @@ private theorem reduced_margin (u : ℝ) (hu : u ∈ Set.Ioo (1 : ℝ) 4) :
       3 < (1 - amplitude reduced u) * growthBound u - amplitude reduced u / growthBound u ^ 2 := by
   rw [amplitude_reduced hu.1]
   have hd : 0 < 1 + 2 * u := by linarith [hu.1]
-  have hnonneg : 0 ≤ (u - 2) ^ 2 / (1 + 2 * u) := div_nonneg (sq_nonneg _) hd.le
+  have hb (c : ℝ) (h : (u - 2) ^ 2 ≤ c * (1 + 2 * u)) : (u - 2) ^ 2 / (1 + 2 * u) ≤ c :=
+    (div_le_iff₀ hd).mpr h
+  refine ⟨div_nonneg (sq_nonneg _) hd.le, ?_⟩
   unfold growthBound
   split_ifs with h₁ h₂
-  · have hb : (u - 2) ^ 2 / (1 + 2 * u) ≤ 1 / 3 := by
-      apply (div_le_iff₀ hd).mpr
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos (by linarith [hu.1] : 0 ≤ u - 1)
-        (by linarith : 3 * u - 11 ≤ 0)]
-    refine ⟨hnonneg, hb.trans (by norm_num), ?_⟩
+  · have := hb (1 / 3) (by nlinarith [hu.1])
+    refine ⟨by linarith, ?_⟩
     norm_num
     linarith
-  · have hb : (u - 2) ^ 2 / (1 + 2 * u) ≤ 1 / 5 := by
-      apply (div_le_iff₀ hd).mpr
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos
-        (by linarith : 0 ≤ u - 4 / 3) (by linarith : u - 3 ≤ 0)]
-    refine ⟨hnonneg, hb.trans (by norm_num), ?_⟩
-    norm_num
-    linarith
-  · have hb : (u - 2) ^ 2 / (1 + 2 * u) ≤ 1 / 2 := by
-      apply (div_le_iff₀ hd).mpr
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos
-        (by linarith : 0 ≤ u - 3) (by linarith [hu.2] : u - 4 ≤ 0)]
-    refine ⟨hnonneg, hb.trans (by norm_num), ?_⟩
-    norm_num
-    linarith
+  · have := hb (1 / 5) (by nlinarith [hu.1])
+    exact ⟨by linarith, by linarith⟩
+  · have := hb (1 / 2) (by nlinarith [hu.2])
+    exact ⟨by linarith, by linarith⟩
 
 private theorem shifted_degree_data {n : ℕ} (hn : 0 < n) :
     (reduced n + 3).natDegree = n ∧ (reduced n + 3).leadingCoeff = 4 := by

@@ -60,20 +60,13 @@ theorem reflect_doublePochhammerStep (a b : ℝ) (n : ℕ) {f g : ℝ[X]}
         C (doublePochhammerE a b n) * g := by
     simp only [doublePochhammerStep, C_mul, map_ofNat]
     ring
-  have hr (q : ℝ[X]) (hq : q.natDegree ≤ n + 1) :
-      reflect (n + 2) q = reflect (n + 1) q * X := reflect_succ q hq
   have hx (q : ℝ[X]) (hq : q.natDegree ≤ n + 1) :
-      reflect (n + 2) (X * q) = reflect (n + 1) q := by
-    simpa only [pow_one] using reflect_X_pow_mul q 1 hq
-  have hg' : reflect (n + 2) g = reflect n g * X ^ 2 := by
-    rw [reflect_succ g (hg.trans (by lia : n ≤ n + 1)), reflect_succ g hg]
-    ring
+      reflect (n + 2) (X * q) = reflect (n + 1) q := by simpa using reflect_X_pow_mul q 1 hq
   rw [he]
   simp only [reflect_add, reflect_C_mul]
-  rw [hr f hf, hr _ (degree_theta hf), hx f hf, hx _ (degree_theta hf), hg',
-    reflect_theta hf]
-  push_cast
-  simp only [C_add, C_sub, C_mul]
+  rw [reflect_succ f hf, reflect_succ _ (degree_theta hf), hx f hf, hx _ (degree_theta hf),
+    reflect_succ g (hg.trans (by lia : n ≤ n + 1)), reflect_succ g hg, reflect_theta hf]
+  simp only [Nat.cast_add, Nat.cast_one, C_add, C_sub, C_mul]
   ring
 
 /-- Reversing the rows preserves their negative, simple, strictly alternating roots. -/

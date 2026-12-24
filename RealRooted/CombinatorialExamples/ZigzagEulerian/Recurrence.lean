@@ -49,27 +49,18 @@ theorem recursiveWordCount_eq_weakUpDownWordCount (n k : ℕ) :
       induction k with
       | zero => simp [recursiveWordCount, weakUpDownWordCount_zero_alphabet]
       | succ k hk =>
-        rw [recursiveWordCount, hk]
-        have hsum :
-            (∑ p : Fin (n + 1),
-              recursiveWordCount p.val k * recursiveWordCount (n - p.val) (k + 1)) =
-            ∑ p ∈ Finset.range (n + 1),
-              weakUpDownWordCount p k * weakUpDownWordCount (n - p) (k + 1) := by
-          calc
-            _ = ∑ p : Fin (n + 1),
-                weakUpDownWordCount p.val k * weakUpDownWordCount (n - p.val) (k + 1) := by
-              apply Finset.sum_congr rfl
-              intro p _
-              rw [ih p.val p.isLt k, ih (n - p.val) (by lia) (k + 1)]
-            _ = _ := Fin.sum_univ_eq_sum_range
-              (fun p => weakUpDownWordCount p k * weakUpDownWordCount (n - p) (k + 1))
-              (n + 1)
-        rw [hsum, ih (n - 1) (by lia) (k + 1)]
         have hrec := weakUpDownWordCount_recurrence (n + 1) k
-        have hsub : n + 1 - 2 = n - 1 := by lia
-        simp only [Nat.add_sub_cancel, hsub] at hrec
-        rw [← hrec]
-        exact Nat.mul_div_cancel_left _ (by decide)
+        simp only [Nat.add_sub_cancel, show n + 1 - 2 = n - 1 by lia] at hrec
+        have hsum : ∑ p : Fin (n + 1),
+            recursiveWordCount p.val k * recursiveWordCount (n - p.val) (k + 1) =
+              ∑ p ∈ Finset.range (n + 1),
+                weakUpDownWordCount p k * weakUpDownWordCount (n - p) (k + 1) := by
+          rw [← Fin.sum_univ_eq_sum_range
+            (fun p => weakUpDownWordCount p k * weakUpDownWordCount (n - p) (k + 1))]
+          exact Finset.sum_congr rfl fun p _ => by
+            rw [ih p.val p.isLt k, ih (n - p.val) (by lia) (k + 1)]
+        rw [recursiveWordCount, hk, hsum, ih (n - 1) (by lia) (k + 1), ← hrec,
+          Nat.mul_div_cancel_left _ (by decide)]
 
 /-- The division in the defining recurrence is exact. -/
 theorem recursiveWordCount_recurrence (n k : ℕ) :

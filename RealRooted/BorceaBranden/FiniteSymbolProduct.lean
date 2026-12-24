@@ -30,33 +30,11 @@ private theorem rename_signedBasisMonomial_eq_prod
     MvPolynomial.rename e (signedBasisMonomial m) =
       ∏ i : sigma, (-MvPolynomial.X (e i)) ^ m.1 i := by
   classical
-  have hmonomial :
-      MvPolynomial.monomial m.1
-          ((-1 : ℂ) ^ (m.1.sum fun _ n => n)) =
-        MvPolynomial.C ((-1 : ℂ) ^ (m.1.sum fun _ n => n)) *
-          MvPolynomial.monomial m.1 1 := by
-    rw [MvPolynomial.C_mul_monomial, mul_one]
-  rw [signedBasisMonomial, hmonomial, map_mul,
-    MvPolynomial.rename_C, ← MvPolynomial.prod_X_pow_eq_monomial]
-  simp only [map_prod, map_pow, MvPolynomial.rename_X]
-  have hneg (i : sigma) :
-      (-MvPolynomial.X (e i)) ^ m.1 i =
-        MvPolynomial.C (-1 : ℂ) ^ m.1 i *
-          MvPolynomial.X (e i) ^ m.1 i := by
-    rw [show -MvPolynomial.X (e i) =
-      MvPolynomial.C (-1 : ℂ) * MvPolynomial.X (e i) by simp, mul_pow]
-  simp_rw [hneg]
-  rw [Finset.prod_mul_distrib]
-  simp only [← map_pow, ← map_prod]
-  rw [Finsupp.sum, ← Finset.prod_pow_eq_pow_sum]
-  apply congrArg₂ (· * ·)
-  · congr 1
-    apply Finset.prod_subset (Finset.subset_univ m.1.support)
-    intro i _hi hiSupport
-    simp [Finsupp.notMem_support_iff.mp hiSupport]
-  · apply Finset.prod_subset (Finset.subset_univ m.1.support)
-    intro i _hi hiSupport
-    simp [Finsupp.notMem_support_iff.mp hiSupport]
+  rw [signedBasisMonomial, MvPolynomial.monomial_eq, map_mul, MvPolynomial.rename_C,
+    Finsupp.prod_fintype _ _ (by simp), Finsupp.sum_fintype _ _ (by simp), map_prod]
+  simp only [map_pow, MvPolynomial.rename_X, map_neg, map_one]
+  rw [Finset.prod_congr rfl fun i _ => neg_pow (MvPolynomial.X (R := ℂ) (e i)) (m.1 i),
+    Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
 
 /-- The stable reciprocal-symbol product is exactly the three-block polynomial
 used in the contraction calculation of Borcea--Branden, Lemma 2.2. -/

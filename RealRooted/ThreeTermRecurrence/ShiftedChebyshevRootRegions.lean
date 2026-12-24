@@ -294,23 +294,14 @@ theorem reflectedShiftedChebyshevFamily_isRoot_le_neg_quarter_iff
   · intro hreflect r hr
     by_cases hrzero : r = 0
     · simp [hrzero]
-    · have hqroot : (reflectedShiftedChebyshevFamily c n).IsRoot r⁻¹ := by
-        exact (reflectedShiftedChebyshevFamily_isRoot_inv_iff c n
-          (inv_ne_zero hrzero)).2 (by simpa only [inv_inv] using hr)
-      have hinvle := hreflect r⁻¹ hqroot
+    · have hinvle := hreflect r⁻¹ ((reflectedShiftedChebyshevFamily_isRoot_inv_iff c n
+        (inv_ne_zero hrzero)).2 (by simpa only [inv_inv] using hr))
       have hrneg : r < 0 := inv_lt_zero'.mp (lt_of_le_of_lt hinvle (by norm_num))
-      have hinvle' : 1 / r ≤ -(1 / 4 : ℝ) := by simpa only [one_div] using hinvle
-      have hmul := (div_le_iff_of_neg hrneg).1 hinvle'
-      constructor <;> nlinarith
+      constructor <;> nlinarith [mul_inv_cancel₀ hrzero]
   · intro hsource r hr
     have hrzero := reflectedShiftedChebyshevFamily_root_ne_zero c n hr
-    have hinvroot :=
-      (reflectedShiftedChebyshevFamily_isRoot_inv_iff c n hrzero).1 hr
-    have hbounds := hsource r⁻¹ hinvroot
-    have hinvneg : r⁻¹ < 0 := lt_of_le_of_ne hbounds.2 (inv_ne_zero hrzero)
-    have hquot : 1 / r⁻¹ ≤ -(1 / 4 : ℝ) := by
-      apply (div_le_iff_of_neg hinvneg).2
-      nlinarith [hbounds.1]
-    simpa only [one_div, inv_inv] using hquot
+    have hbounds := hsource r⁻¹ ((reflectedShiftedChebyshevFamily_isRoot_inv_iff c n hrzero).1 hr)
+    have hrneg : r < 0 := inv_lt_zero'.mp (lt_of_le_of_ne hbounds.2 (inv_ne_zero hrzero))
+    nlinarith [mul_inv_cancel₀ hrzero, hbounds.1]
 
 end RealRooted

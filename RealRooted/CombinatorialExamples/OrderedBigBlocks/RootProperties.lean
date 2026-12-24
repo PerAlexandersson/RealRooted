@@ -785,7 +785,7 @@ private theorem marked_last_wronskian_pos (n : ℕ) (hn : 3 ≤ n)
   linarith [consecutive_row_squares_pos n hn hprev hcur t]
 
 /-- refined last interlaces next. -/
-private lemma refined_last_interlaces_next (n : ℕ) (hn : 3 ≤ n)
+private theorem refined_last_interlaces_next (n : ℕ) (hn : 3 ≤ n)
     (rO_n1 : Fin ((n + 1) / 2) → ℝ)
     (hO_n1_rr : RootList (polynomial (n + 1)) ((n + 1) / 2) rO_n1)
     (rq_top : Fin (n / 2) → ℝ)
@@ -797,27 +797,14 @@ private lemma refined_last_interlaces_next (n : ℕ) (hn : 3 ≤ n)
           TupleStrictInterlace rq_top rO_n1 := by
   have hq2_top_rr := realRooted_X_mul hq_top_rr hq_top_neg
   have hdeg_q2 : (X * refined (n + 1) (n + 1)).natDegree = n / 2 + 1 := hq2_top_rr.natDegree_eq
-  have hdeg_rel : ((X * refined (n + 1) (n + 1)).natDegree = (n + 1) / 2 ∧ 0 < (n + 1) / 2) ∨
-      (X * refined (n + 1) (n + 1)).natDegree = (n + 1) / 2 + 1 := by
-    rw [hdeg_q2]; lia
-  rcases lemma_1_1_sufficiency hO_n1_rr hq2_top_rr.lc_pos hdeg_rel
+  rcases lemma_1_1_sufficiency hO_n1_rr hq2_top_rr.lc_pos (by rw [hdeg_q2]; lia)
       (fun i => hW_top (rO_n1 i)) with ⟨rq2_raw, hrq2_raw, hint_O_q2⟩
-  have heq_q2 : (fun i : Fin (n / 2 + 1) => rq2_raw (i.cast hdeg_q2.symm)) =
-      (fun i : Fin (n / 2 + 1) => if hi : i.val < n / 2 then rq_top ⟨i.val, hi⟩ else 0) := by
-    have hrq2_raw' : RootList (X * refined (n + 1) (n + 1)) (n / 2 + 1)
-        (fun i => rq2_raw (i.cast hdeg_q2.symm)) := by
-      exact hrq2_raw.reindex hdeg_q2.symm
-    exact hrq2_raw'.unique_roots hq2_top_rr
-  have hint_O_q2' : TupleStrictInterlace rO_n1
-      (fun i : Fin (n / 2 + 1) => if hi : i.val < n / 2 then rq_top ⟨i.val, hi⟩ else 0) := by
-    rcases hint_O_q2 with ⟨heq, hpos, h1', h2'⟩ | ⟨heq, h1', h2'⟩
-    · refine Or.inl ⟨by rw [hdeg_q2] at heq; lia, hpos, fun i => ?_, fun i hi => ?_⟩
-      · have := h1' i; rw [← heq_q2]; simpa using this
-      · have := h2' i hi; rw [← heq_q2]; simpa using this
-    · refine Or.inr ⟨by rw [hdeg_q2] at heq; lia, fun i => ?_, fun i => ?_⟩
-      · have := h1' i; rw [← heq_q2]; simpa using this
-      · have := h2' i; rw [← heq_q2]; simpa using this
-  exact (lemma_1_3_shift_iff hq_top_neg hO_n1_neg (by lia)).mpr hint_O_q2'
+  have heq_q2 := (hrq2_raw.reindex hdeg_q2.symm).unique_roots hq2_top_rr
+  refine (lemma_1_3_shift_iff hq_top_neg hO_n1_neg (by lia)).mpr ?_
+  rw [← heq_q2]
+  rcases hint_O_q2 with ⟨heq, hpos, h1', h2'⟩ | ⟨heq, h1', h2'⟩
+  · exact Or.inl ⟨by lia, hpos, fun i => by simpa using h1' i, fun i hi => by simpa using h2' i hi⟩
+  · exact Or.inr ⟨by lia, fun i => by simpa using h1' i, fun i => by simpa using h2' i⟩
 
 private theorem P_ind_step (n : ℕ) (hn : 3 ≤ n) (hprev : P_ind (n - 1)) (hcur : P_ind n) :
     P_ind (n + 1) := by

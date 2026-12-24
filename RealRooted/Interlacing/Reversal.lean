@@ -166,23 +166,17 @@ theorem reflect_linearRecurrence {S : Type*} [Semiring S]
       ∑ i ∈ Finset.range k,
         reflect (c * (k - i)) (a n i) * reflect (D + c * (n + i)) (R (n + i)) := by
   intro n
-  rw [hR n]
-  have hsum (s : Finset ℕ) :
-      reflect (D + c * (n + k)) (∑ i ∈ s, a n i * R (n + i)) =
-        ∑ i ∈ s, reflect (D + c * (n + k)) (a n i * R (n + i)) := by
-    induction s using Finset.induction with
-    | empty => simp
-    | @insert i s hi ih =>
-      rw [Finset.sum_insert hi, Finset.sum_insert hi, reflect_add, ih]
-  rw [hsum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hik : i ≤ k := (Finset.mem_range.mp hi).le
+  have hsum (s : Finset ℕ) (F : ℕ → S[X]) (N : ℕ) :
+      reflect N (∑ i ∈ s, F i) = ∑ i ∈ s, reflect N (F i) := by
+    ext
+    simp [coeff_reflect]
+  rw [hR n, hsum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hik := Finset.mem_range.mp hi
   have hindex : D + c * (n + k) = c * (k - i) + (D + c * (n + i)) := by
-    rw [Nat.mul_add, Nat.mul_add, Nat.mul_sub_left_distrib]
-    have := Nat.mul_le_mul_left c hik
-    lia
-  rw [hindex, reflect_mul _ _ (ha n i (Finset.mem_range.mp hi)) (hdeg (n + i))]
+    zify [hik.le]
+    ring
+  rw [hindex, reflect_mul _ _ (ha n i hik) (hdeg (n + i))]
 
 /-- Matching initial rows and reflected finite-order recurrences identify two families.
 This includes every positive order and slope; order or slope zero is also allowed. -/

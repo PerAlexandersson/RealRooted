@@ -174,32 +174,15 @@ theorem reflect_eq_X_mul_reflect_divX_of_coeff_zero_of_natDegree_lt
     f.reflect n = X * (f.divX.reflect (n - 2)) := by
   have hfactor : f = X * f.divX :=
     DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hcoeff0
-  have hdivne : f.divX ≠ 0 := by
-    intro hzero
-    rw [hfactor, hzero, mul_zero] at hfne
-    exact hfne rfl
-  have hfdeg_pos : 0 < f.natDegree := by
-    rw [hfactor, Polynomial.natDegree_X_mul hdivne]
-    exact Nat.succ_pos _
-  have hn : 2 ≤ n := by lia
-  have hf_le : f.natDegree ≤ n - 1 := by lia
+  have hpos : 0 < f.natDegree :=
+    Nat.pos_of_ne_zero fun h => hfne (by rw [eq_C_of_natDegree_eq_zero h, hcoeff0, C_0])
   have hdiv_le : f.divX.natDegree ≤ n - 2 := by
     rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one]
     lia
-  have hshift : f.reflect n = f.reflect (n - 1) * X := by
-    have h := Polynomial.reflect_mul f (1 : ℝ[X]) hf_le (by simp : (1 : ℝ[X]).natDegree ≤ 1)
-    rw [Nat.sub_add_cancel (by lia : 1 ≤ n)] at h
-    simpa using h
-  have hcore : f.reflect (n - 1) = f.divX.reflect (n - 2) := by
-    calc
-      f.reflect (n - 1) = (X * f.divX).reflect (n - 1) :=
-        congrArg (fun p : ℝ[X] => p.reflect (n - 1)) hfactor
-      _ = X.reflect 1 * f.divX.reflect (n - 2) := by
-        rw [show n - 1 = 1 + (n - 2) by lia,
-          Polynomial.reflect_mul X f.divX (by simp) hdiv_le]
-      _ = f.divX.reflect (n - 2) := by simp
-  rw [hshift, hcore]
-  ring
+  have h := Polynomial.reflect_mul X f.divX (F := 2) (G := n - 2) (by simp) hdiv_le
+  rw [← hfactor, show 2 + (n - 2) = n by lia] at h
+  rw [h]
+  simp [reflect_X, revAt_le]
 
 /-- Removing the common zero root from the input lowers the Chow reflection
 bound by two and contributes one factor of `X` to the exact quotient. -/
