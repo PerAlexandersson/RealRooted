@@ -48,25 +48,16 @@ theorem strictInterl_or_reverse_of_natDegree_le_one
     (hf_deg_le_one : f.natDegree ≤ 1)
     (hg_deg_le_one : g.natDegree ≤ 1) :
     StrictInterl f g ∨ StrictInterl g f := by
-  have hf0 : f ≠ 0 := hf_pos.ne_zero
-  have hg0 : g ≠ 0 := hg_pos.ne_zero
-  have hf_rr := isRealRooted_of_natDegree_le_one hf0 hf_deg_le_one
-  have hg_rr := isRealRooted_of_natDegree_le_one hg0 hg_deg_le_one
-  by_cases hf_deg0 : f.natDegree = 0
-  · by_cases hg_deg0 : g.natDegree = 0
-    · exact Or.inl (StrictInterl.of_degree_zero_degree_zero
-        hf_rr.1 hf_rr.2 hg_rr.1 hg_rr.2 hf_deg0 hg_deg0)
-    · have hg_deg1 : g.natDegree = 1 := by lia
-      exact Or.inl (StrictInterl.of_degree_zero_right_of_degree_one
-        hf_rr.1 hf_rr.2 hg_rr.1 hg_rr.2
-        hf_deg0 hg_deg1)
-  · have hf_deg1 : f.natDegree = 1 := by lia
-    by_cases hg_deg0 : g.natDegree = 0
-    · exact Or.inr (StrictInterl.of_degree_zero_right_of_degree_one
-        hg_rr.1 hg_rr.2 hf_rr.1 hf_rr.2
-        hg_deg0 hf_deg1)
-    · have hg_deg1 : g.natDegree = 1 := by lia
-      exact PosComboRealRooted.strictInterl_or_reverse_of_same_degree_one (by lia) hf_deg1
+  have hf_rr := isRealRooted_of_natDegree_le_one hf_pos.ne_zero hf_deg_le_one
+  have hg_rr := isRealRooted_of_natDegree_le_one hg_pos.ne_zero hg_deg_le_one
+  rcases (by lia : f.natDegree = 0 ∨ f.natDegree = 1) with hf | hf <;>
+    rcases (by lia : g.natDegree = 0 ∨ g.natDegree = 1) with hg | hg
+  · exact Or.inl (StrictInterl.of_degree_zero_degree_zero hf_rr.1 hf_rr.2 hg_rr.1 hg_rr.2 hf hg)
+  · exact Or.inl (StrictInterl.of_degree_zero_right_of_degree_one
+      hf_rr.1 hf_rr.2 hg_rr.1 hg_rr.2 hf hg)
+  · exact Or.inr (StrictInterl.of_degree_zero_right_of_degree_one
+      hg_rr.1 hg_rr.2 hf_rr.1 hf_rr.2 hg hf)
+  · exact PosComboRealRooted.strictInterl_or_reverse_of_same_degree_one (by lia) hf
 
 /-- A symmetric `StrictInterl` orientation implies all real linear combinations are
 real-rooted, after commuting the pair in the reversed case. -/

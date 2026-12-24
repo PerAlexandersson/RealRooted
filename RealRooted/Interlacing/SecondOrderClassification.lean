@@ -214,21 +214,15 @@ theorem sum_sq_ge_max_sum_one
         (negative.map (fun x ↦ x ^ 2)).sum := by
   obtain ⟨hcard, hsquare⟩ :=
     sum_sq_ge_card_and_sum_sq positive negative hpositive hnegative hsum
-  have hneg_sum : negative.sum ≤ 0 := by
-    simpa only [nsmul_zero] using List.sum_le_length_nsmul negative 0 hnegative
-  have hcard_one : (1 : ℝ) ≤ positive.length := by
-    have hne : positive ≠ [] := by
-      rintro rfl
-      simp only [List.sum_nil, zero_add] at hsum
-      exact hsum.not_ge hneg_sum
-    exact_mod_cast List.length_pos_iff_ne_nil.mpr hne
-  have hq_nonneg : 0 ≤
-      (positive.map (fun x ↦ x ^ 2)).sum +
-        (negative.map (fun x ↦ x ^ 2)).sum := by linarith
-  have hproduct := mul_le_mul_of_nonneg_right hcard hq_nonneg
-  apply max_le
-  · nlinarith
-  · linarith
+  have hlen : (1 : ℝ) ≤ positive.length := by
+    refine Nat.one_le_cast.2 (List.length_pos_iff.2 ?_)
+    rintro rfl
+    simp only [List.sum_nil, zero_add] at hsum
+    linarith [show negative.sum ≤ 0 by
+      simpa only [nsmul_zero] using List.sum_le_length_nsmul negative 0 hnegative]
+  exact max_le
+    (by nlinarith [mul_le_mul_of_nonneg_right hcard (zero_le_one.trans (hlen.trans hcard))])
+    (hlen.trans hcard)
 
 /-- The root-sum estimate gives both scalar lower bounds used in the
 per-gap test. -/

@@ -115,21 +115,14 @@ private theorem tendsto_chebyshev_grid (t : ℝ) (ht0 : 0 < t) :
   have hhi : Tendsto (fun n : ℕ =>
       t * ((n : ℝ) / (n + 1)) + 1 / (n + 1)) atTop (𝓝 t) := by
     simpa using hlo.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le hlo hhi
-  · intro n
-    change t * ((n : ℝ) / (n + 1)) ≤
-      ((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) / ((n : ℝ) + 1)
-    rw [show t * ((n : ℝ) / (n + 1)) = (n * t) / (n + 1) by ring]
-    gcongr
-    simpa only [Nat.cast_add, Nat.cast_one] using
-      (Nat.lt_floor_add_one ((n : ℝ) * t)).le
-  · intro n
-    change ((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) / ((n : ℝ) + 1) ≤
-      t * ((n : ℝ) / (n + 1)) + 1 / (n + 1)
-    rw [show t * ((n : ℝ) / (n + 1)) + 1 / (n + 1) =
-      (n * t + 1) / (n + 1) by ring]
-    gcongr
-    simp only [Nat.cast_add, Nat.cast_one]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlo hhi (fun n => ?_) fun n => ?_
+  · dsimp only
+    rw [← mul_div_assoc, div_le_div_iff_of_pos_right (by positivity)]
+    push_cast
+    linarith [Nat.lt_floor_add_one ((n : ℝ) * t)]
+  · dsimp only
+    rw [← mul_div_assoc, ← add_div, div_le_div_iff_of_pos_right (by positivity)]
+    push_cast
     linarith [Nat.floor_le (by positivity : 0 ≤ (n : ℝ) * t)]
 
 private theorem chebyshev_grid_root (t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) :

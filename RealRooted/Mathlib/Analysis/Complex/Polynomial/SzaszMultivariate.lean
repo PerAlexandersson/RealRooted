@@ -119,31 +119,25 @@ private lemma coeff_prod_one_add {k : ℕ} (ξ : Fin k → ℂ) (d : ℕ) :
   simp_rw [this]
   rw [Finset.powersetCard_eq_filter, Finset.sum_filter]
 
-private lemma sum_powersetCard_two {k : ℕ} (ξ : Fin k → ℂ) :
+private theorem sum_powersetCard_two {k : ℕ} (ξ : Fin k → ℂ) :
     ∑ t ∈ Finset.powersetCard 2 (Finset.univ : Finset (Fin k)), ∏ j ∈ t, ξ j =
       ∑ i, ∑ j ∈ Finset.Ioi i, ξ i * ξ j := by
-  rw [Finset.sum_sigma']
-  symm
+  rw [Finset.sum_sigma', eq_comm]
   apply Finset.sum_bij (fun x _ => ({x.1, x.2} : Finset (Fin k)))
-  · intro x hx
-    simp only [Finset.mem_sigma, Finset.mem_Ioi] at hx
-    rw [Finset.mem_powersetCard]; exact ⟨Finset.subset_univ _, Finset.card_pair hx.2.ne⟩
+  · exact fun x hx => Finset.mem_powersetCard.2
+      ⟨Finset.subset_univ _, Finset.card_pair (Finset.mem_Ioi.1 (Finset.mem_sigma.1 hx).2).ne⟩
   · rintro ⟨a, b⟩ hx ⟨c, d⟩ hy hxy
     simp only [Finset.mem_sigma, Finset.mem_Ioi, Finset.mem_univ, true_and] at hx hy
-    have hset : ({a, b} : Set (Fin k)) = {c, d} := by ext x; simpa using Finset.ext_iff.mp hxy x
-    rw [Set.pair_eq_pair_iff] at hset
-    rcases hset with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ := Set.pair_eq_pair_iff.1
+      (by simpa using congrArg ((↑) : Finset (Fin k) → Set (Fin k)) hxy :
+        ({a, b} : Set (Fin k)) = {c, d})
     · rfl
     · exact (lt_asymm hx hy).elim
   · intro t ht
-    rw [Finset.mem_powersetCard] at ht
-    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.1 ht.2
+    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.1 (Finset.mem_powersetCard.1 ht).2
     rcases lt_or_gt_of_ne hxy with h | h
-    · exact ⟨⟨x, y⟩, by simp [h], rfl⟩
-    · exact ⟨⟨y, x⟩, by simp [h], Finset.pair_comm _ _⟩
-  · intro x hx
-    simp only [Finset.mem_sigma, Finset.mem_Ioi] at hx
-    rw [Finset.prod_pair hx.2.ne]
+    exacts [⟨⟨x, y⟩, by simp [h], rfl⟩, ⟨⟨y, x⟩, by simp [h], Finset.pair_comm _ _⟩]
+  · exact fun x hx => (Finset.prod_pair (Finset.mem_Ioi.1 (Finset.mem_sigma.1 hx).2).ne).symm
 
 open Polynomial in
 /-- Factorization of a polynomial with constant term `1`. -/
@@ -317,33 +311,23 @@ private lemma exists_pair_of_sum_eq_two {α : σ →₀ ℕ} (h : ∑ i, α i = 
   obtain ⟨j, rfl⟩ := exists_single_of_sum_eq_one h'
   grind
 
-private lemma sum_half_pow_le (S : Finset (σ →₀ ℕ)) :
+private theorem sum_half_pow_le (S : Finset (σ →₀ ℕ)) :
     ∑ α ∈ S, (1 / 2 : ℝ) ^ (∑ i, α i) ≤ 2 ^ Fintype.card σ := by
   classical
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, ∀ α ∈ S, ∀ i, α i < N := by
-    refine ⟨∑ α ∈ S, ∑ i, α i + 1, fun α hα i => ?_⟩
-    have h1 : α i ≤ ∑ j, α j :=
-      Finset.single_le_sum (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
-    have h2 : ∑ j, α j ≤ ∑ α ∈ S, ∑ i, α i :=
-      Finset.single_le_sum (f := fun α : σ →₀ ℕ => ∑ i, α i)
-        (fun _ _ => Nat.zero_le _) hα
-    lia
-  let e : (σ →₀ ℕ) → (σ → ℕ) := fun α => ⇑α
-  have he : Set.InjOn e S := fun a _ b _ h => DFunLike.coe_injective h
+  obtain ⟨N, hN⟩ := (S.biUnion fun α => Finset.univ.image α).exists_nat_subset_range
   calc
     ∑ α ∈ S, (1 / 2 : ℝ) ^ (∑ i, α i) =
-        ∑ x ∈ S.image e, ∏ i, (1 / 2 : ℝ) ^ (x i) := by
-        rw [Finset.sum_image he]
-        refine Finset.sum_congr rfl fun α _ => ?_
-        rw [Finset.prod_pow_eq_pow_sum]
+        ∑ x ∈ S.image (fun α : σ →₀ ℕ => ⇑α), ∏ i, (1 / 2 : ℝ) ^ (x i) := by
+        rw [Finset.sum_image DFunLike.coe_injective.injOn]
+        simp only [Finset.prod_pow_eq_pow_sum]
     _ ≤ ∑ x ∈ Fintype.piFinset (fun _ : σ => Finset.range N),
         ∏ i, (1 / 2 : ℝ) ^ (x i) := by
         apply Finset.sum_le_sum_of_subset_of_nonneg
         · intro x hx
           obtain ⟨α, hα, rfl⟩ := Finset.mem_image.1 hx
-          simp only [Fintype.mem_piFinset, Finset.mem_range]
-          exact hN α hα
-        · intros; positivity
+          exact Fintype.mem_piFinset.2 fun i => hN <| Finset.mem_biUnion.2
+            ⟨α, hα, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩
+        · exact fun _ _ _ => by positivity
     _ = ∏ _i : σ, ∑ m ∈ Finset.range N, (1 / 2 : ℝ) ^ m := by
         rw [Finset.prod_univ_sum]
     _ ≤ ∏ _i : σ, (2 : ℝ) := Finset.prod_le_prod₀ (fun _ _ => by positivity)

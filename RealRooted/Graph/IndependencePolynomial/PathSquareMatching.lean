@@ -353,37 +353,15 @@ private lemma support_sdiff_terminalEdges (n : ℕ) :
   ext e
   cases e <;> simp <;> lia
 
-private lemma terminalEdges_isSimplicialCliqueOn (n : ℕ) :
+private theorem terminalEdges_isSimplicialCliqueOn (n : ℕ) :
     Graph.IsSimplicialCliqueOn conflictGraph (support 0 (n + 1))
       (terminalEdges n) := by
   refine ⟨filter_subset _ _, ?_, ?_⟩
-  · rw [SimpleGraph.isClique_iff]
-    intro e he f hf hef
-    change e ∈ terminalEdges n at he
-    change f ∈ terminalEdges n at hf
-    cases e <;> cases f <;>
-      simp only [short_mem_terminalEdges, long_mem_terminalEdges] at he hf <;>
-      simp only [conflictGraph_adj_short_short, conflictGraph_adj_short_long,
-        conflictGraph_adj_long_short, conflictGraph_adj_long_long] <;>
-      grind
-  · intro e he
-    change e ∈ terminalEdges n at he
-    rw [SimpleGraph.isClique_iff]
-    intro f hf g hg hfg
-    have hf' := mem_sdiff.mp hf
-    have hg' := mem_sdiff.mp hg
-    have hef : conflictGraph.Adj e f := (mem_filter.mp hf'.1).2
-    have heg : conflictGraph.Adj e g := (mem_filter.mp hg'.1).2
-    have hfn : n ∉ f.endpoints := by
-      exact fun h => hf'.2 (mem_filter.mpr ⟨(mem_filter.mp hf'.1).1, h⟩)
-    have hgn : n ∉ g.endpoints := by
-      exact fun h => hg'.2 (mem_filter.mpr ⟨(mem_filter.mp hg'.1).1, h⟩)
-    cases e <;> cases f <;> cases g <;>
-      simp only [short_mem_terminalEdges, long_mem_terminalEdges] at he <;>
-      simp only [conflictGraph_adj_short_short, conflictGraph_adj_short_long,
-        conflictGraph_adj_long_short, conflictGraph_adj_long_long, endpoints,
-        mem_insert, mem_singleton] at hef heg hfn hgn ⊢ <;>
-      grind
+  · rintro e (he : e ∈ terminalEdges n) f (hf : f ∈ terminalEdges n) hef
+    cases e <;> cases f <;> simp_all <;> lia
+  · rintro e (he : e ∈ terminalEdges n) f hf g hg hfg
+    simp only [Graph.neighborOutsideCliqueOn, Graph.neighborSetOn, coe_sdiff, coe_filter] at hf hg
+    cases e <;> cases f <;> cases g <;> simp_all <;> lia
 
 /-- Consecutive path-square matching polynomials are in directed proper
 position when both edge weights are nonnegative. -/

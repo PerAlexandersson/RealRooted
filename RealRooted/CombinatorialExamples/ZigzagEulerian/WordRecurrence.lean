@@ -267,30 +267,23 @@ lemma term_pos (up : Bool) (n k p : ℕ) (hp : 1 ≤ p) :
       if orient up (p - 1) = true then
         wordCount up p k * wordCount true (n - 1 - p) (k + 1) else 0 := by
   have key : ∀ x ∈ wordsF p k ×ˢ wordsF (n - 1 - p) (k + 1),
-      altB up (x.1 ++ k :: x.2) =
-        (altB up x.1 && orient up (p - 1) && altB (!orient up (p - 1)) (k :: x.2)) := by
-    intro x hx
-    simp only [Finset.mem_product, mem_wordsF] at hx
-    obtain ⟨⟨h1, h2⟩, ⟨_, h4⟩⟩ := hx
-    have hne : x.1 ≠ [] := by intro h; rw [h] at h1; simp at h1; lia
-    rw [altB_append_cons, altB_snoc_of_lt hne h2, h1]
+      altB up (x.1 ++ k :: x.2) = true ↔
+        orient up (p - 1) = true ∧ altB up x.1 = true ∧ altB true x.2 = true := by
+    simp only [Finset.mem_product, mem_wordsF]
+    rintro x ⟨⟨h1, h2⟩, -, h4⟩
+    have hne : x.1 ≠ [] := List.ne_nil_of_length_pos (by lia)
     have : orient up p = !orient up (p - 1) := by
-      obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by lia⟩
-      rw [orient_succ, orient_not, Nat.add_sub_cancel]
-    rw [this]
+      rw [← orient_not, ← orient_succ, Nat.sub_add_cancel hp]
+    rw [altB_append_cons, altB_snoc_of_lt hne h2, h1, this]
+    cases orient up (p - 1) <;>
+      simp [altB_false_cons_of_le (m := k) (suf := x.2) fun y hy => Nat.lt_succ_iff.1 (h4 y hy)]
+  rw [Finset.filter_congr key]
   split_ifs with ho
-  · rw [Finset.filter_congr (q := fun x => altB up x.1 = true ∧ altB true x.2 = true)]
-    · rw [Finset.filter_product (p := fun l => altB up l = true)
-        (q := fun l => altB true l = true), Finset.card_product]; rfl
-    · intro x hx
-      rw [key x hx, ho]
-      simp only [Finset.mem_product, mem_wordsF] at hx
-      rw [Bool.not_true, altB_false_cons_of_le (fun y hy => by have := hx.2.2 y hy; lia)]
-      simp
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro x hx
-    rw [key x hx]
-    simp [ho]
+  · simp only [ho, true_and]
+    rw [Finset.filter_product (p := fun l => altB up l = true)
+      (q := fun l => altB true l = true), Finset.card_product]
+    rfl
+  · simp [ho]
 
 /-- An empty prefix reduces a split-word count to its suffix count. -/
 lemma card_single_product_filter (k m : ℕ) (Q : List ℕ → Prop) [DecidablePred Q] :
