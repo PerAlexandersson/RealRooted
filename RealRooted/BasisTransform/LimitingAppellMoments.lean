@@ -87,19 +87,12 @@ private theorem powerSum_hankel_nonneg
     induction s using Multiset.induction_on with
     | empty => simp
     | cons x s ih =>
-      simp only [Multiset.map_cons, Multiset.sum_cons]
-      simp_rw [add_mul, mul_add, sum_add_distrib]
-      rw [ih]
+      simp only [Multiset.map_cons, Multiset.sum_cons, add_mul, mul_add, sum_add_distrib, ih]
       congr 1
       simp only [pow_two, pow_add, mul_sum, sum_mul]
-      apply sum_congr rfl
-      intro i hi
-      apply sum_congr rfl
-      intro j hj
-      ring
+      exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
   rw [heq]
-  apply Multiset.sum_nonneg
-  intro y hy
+  refine Multiset.sum_nonneg fun y hy => ?_
   obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
   exact mul_nonneg (pow_nonneg (hs x hx) r) (sq_nonneg _)
 

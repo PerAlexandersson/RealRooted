@@ -134,19 +134,12 @@ private theorem pos_of_window {k : ℕ} {c : ℕ → ℝ} {ρ : ℝ} {R : ℝ �
     | zero => simpa using And.intro h0 hbase
     | succ n ih =>
       obtain ⟨hpos, hrat⟩ := ih
-      have hlast := hstep n hpos hrat
       have hext : ∀ j, j < k → R (c (n + j)) (c (n + j + 1)) := by
-        intro j hj; by_cases h : j + 1 < k
+        intro j hj
+        by_cases h : j + 1 < k
         · exact hrat j h
-        · simpa [show j = k - 1 by lia] using hlast
-      have hall : ∀ j, j ≤ k → 0 < c (n + j) := by
-        intro j
-        induction j with
-        | zero => simpa using hpos
-        | succ j ihj =>
-          intro hj
-          exact (mul_pos hρ (ihj (by lia))).trans_le (hlower (hext j (by lia)))
-      refine ⟨by simpa [add_comm] using hall 1 (by lia), fun j hj => ?_⟩
+        · simpa [show j = k - 1 by lia] using hstep n hpos hrat
+      refine ⟨by simpa using (mul_pos hρ hpos).trans_le (hlower (hext 0 (by lia))), fun j hj => ?_⟩
       simpa [add_assoc, add_comm, add_left_comm] using hext (j + 1) hj
   exact (key n).1
 

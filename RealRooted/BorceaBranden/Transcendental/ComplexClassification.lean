@@ -138,23 +138,15 @@ theorem preservesComplexStability_of_transcendentalSymbol_stableLimit
   let β := polynomialDegreeBox p
   let q : MvPolynomial.degreeOfLE σ ℂ (fun i => β i) :=
     ⟨p, (MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 fun i => le_rfl⟩
-  have hj : MvUpperHalfPlaneStableOrZero (jensenTruncation β T) := by
-    exact fallingFactorial_glue_stableOrZero_of_isComplexStableLimit
-      (transcendentalSymbolPolynomial T) hT β
-  rcases hj with hjzero | hjstable
+  rcases fallingFactorial_glue_stableOrZero_of_isComplexStableLimit
+      (transcendentalSymbolPolynomial T) hT β with hjzero | hjstable
   · left
-    have hrestriction :=
-      degreeBoxRestriction_eq_zero_of_jensenTruncation_eq_zero β T hjzero
-    have hvalue := LinearMap.congr_fun hrestriction q
     simpa only [degreeBoxRestriction, LinearMap.comp_apply, Submodule.coe_subtype,
-      LinearMap.zero_apply, q] using hvalue
-  · have halgebraic : MvUpperHalfPlaneStable
-        (MvPolynomial.algebraicSymbol (fun i => β i)
-          (degreeBoxRestriction (fun i => β i) T)) :=
-      (algebraicSymbol_stable_iff_jensenTruncation_stable β T).2 hjstable
-    have hpreserves := (finiteComplexSymbolClassification σ (fun i => β i)
-      (degreeBoxRestriction (fun i => β i) T)).2 (Or.inr halgebraic)
-    exact hpreserves q hp
+      LinearMap.zero_apply, q] using LinearMap.congr_fun
+        (degreeBoxRestriction_eq_zero_of_jensenTruncation_eq_zero β T hjzero) q
+  · exact (finiteComplexSymbolClassification σ (fun i => β i)
+      (degreeBoxRestriction (fun i => β i) T)).2
+      (Or.inr ((algebraicSymbol_stable_iff_jensenTruncation_stable β T).2 hjstable)) q hp
 
 omit [Fintype σ] in
 private theorem not_hasStableRankOneRepresentation_of_bad_polynomial

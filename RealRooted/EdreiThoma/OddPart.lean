@@ -37,30 +37,23 @@ private theorem posMean_le_of_exp_mul_eq {G K M : ℂ → ℂ}
     ∃ C, ∀ r, 1 ≤ r → posMean G r ≤ circleAverage (fun z => log⁺ ‖K z‖) 0 r +
       circleAverage (fun z => log⁺ ‖M z‖) 0 r + C := by
   have hMa : AnalyticOnNhd ℂ M Set.univ := fun z _ => hM.analyticAt z
-  have hKm : Meromorphic K := fun z => (hK.analyticAt z).meromorphicAt
   have hMm : Meromorphic M := fun z => (hM.analyticAt z).meromorphicAt
   refine ⟨-Real.log ‖meromorphicTrailingCoeffAt M 0‖, fun r hr => ?_⟩
   have hr0 : r ≠ 0 := by positivity
   have h1 : posMean G r = proximity (fun z => Complex.exp (G z)) ⊤ r := by
     rw [proximity_top]; simp only [posLog_norm_exp]; rfl
   have hcod : (fun z => Complex.exp (G z)) =ᶠ[codiscrete ℂ] K * M⁻¹ := by
-    filter_upwards [hMa.preimage_zero_mem_codiscrete hx₀] with z hz
-    simp only [Set.mem_preimage, Set.mem_compl_iff, Set.mem_singleton_iff] at hz
-    simp only [Pi.mul_apply, Pi.inv_apply, ← heq z]
-    field_simp
-  have h2 := proximity_congr_codiscrete (a := ⊤) hcod hr0
-  have h3 := proximity_mul_top_le hKm hMm.inv r
-  have h4 : proximity M⁻¹ ⊤ r ≤ characteristic M⁻¹ ⊤ r := by
-    simpa only [characteristic, Pi.add_apply, le_add_iff_nonneg_right] using logCounting_nonneg hr
+    filter_upwards [hMa.preimage_zero_mem_codiscrete hx₀] with z (hz : M z ≠ 0)
+    simp [← heq z, hz]
+  have h3 := proximity_mul_top_le (fun z => (hK.analyticAt z).meromorphicAt) hMm.inv r
+  have h4 : proximity M⁻¹ ⊤ r ≤ characteristic M⁻¹ ⊤ r :=
+    le_add_of_nonneg_right (logCounting_nonneg hr)
   have h5 := characteristic_sub_characteristic_inv_of_ne_zero hMm hr0
-  have h6 : logCounting M ⊤ = 0 := by
-    rw [logCounting_top]
-    rw [negPart_eq_zero.mpr (MeromorphicOn.AnalyticOnNhd.divisor_nonneg hMa), map_zero]
-  have h7 : characteristic M ⊤ r = proximity M ⊤ r := by unfold characteristic; simp [h6]
-  have h8 : proximity K ⊤ r = circleAverage (fun z => log⁺ ‖K z‖) 0 r := by rw [proximity_top]
-  rw [h1, h2]
+  change _ ≤ proximity K ⊤ r + proximity M ⊤ r + _
+  rw [h1, proximity_congr_codiscrete (a := ⊤) hcod hr0]
   simp only [Pi.add_apply] at h3
-  rw [proximity_top] at h7
+  simp [characteristic, logCounting_top,
+    negPart_eq_zero.mpr (MeromorphicOn.AnalyticOnNhd.divisor_nonneg hMa)] at h5 h4
   linarith
 
 end RealRooted.EdreiThoma

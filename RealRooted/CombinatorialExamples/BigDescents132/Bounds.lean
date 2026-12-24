@@ -866,59 +866,31 @@ theorem jbeta_anti_n {N1 n k p : ℕ} (hN1 : 1 ≤ N1) (hn : N1 ≤ n)
 theorem pow_mul_Jbeta_succ_ge {n k p : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) (hkp : k ≤ p) :
     (n : ℝ) ^ k * jbeta n k p ≤ ((n + 1 : ℕ) : ℝ) ^ k * jbeta (n + 1) k p := by
   rw [jbeta_succ_n hn (by lia)]
-  have hpos := jbeta_pos n k p
+  push_cast
+  have hJ := jbeta_pos n k p
   have hnR : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hkR : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hkpR : (k : ℝ) ≤ (p : ℝ) := by exact_mod_cast hkp
-  have hden : 0 < (2 * (n : ℝ) + 2 * (p : ℝ) + 2) * (2 * (n : ℝ) - 1) :=
-    mul_pos (by linarith) (by linarith)
-  suffices hrat : (n : ℝ) ^ k * ((2 * (n : ℝ) + 2 * (p : ℝ) + 2) * (2 * (n : ℝ) - 1)) ≤
-      ((n + 1 : ℕ) : ℝ) ^ k * ((2 * (n : ℝ) + 2 * (p : ℝ) - 2 * (k : ℝ) - 1) * (2 * (n : ℝ) + 2)) by
-    have h1 : (n : ℝ) ^ k ≤ ((n + 1 : ℕ) : ℝ) ^ k *
-        (((2 * (n : ℝ) + 2 * (p : ℝ) - 2 * (k : ℝ) - 1) * (2 * (n : ℝ) + 2)) /
-          ((2 * (n : ℝ) + 2 * (p : ℝ) + 2) * (2 * (n : ℝ) - 1))) := by
-      rw [← mul_div_assoc, le_div_iff₀ hden]; exact hrat
-    have := mul_le_mul_of_nonneg_right h1 hpos.le
-    linarith
-  have hbern : (n : ℝ) ^ k + (k : ℝ) * (n : ℝ) ^ (k - 1) ≤ ((n + 1 : ℕ) : ℝ) ^ k := by
-    have h1 : ((n + 1 : ℕ) : ℝ) = (n : ℝ) * (1 + (n : ℝ)⁻¹) := by
-      push_cast; field_simp [(by linarith : (n : ℝ) ≠ 0)]
-    rw [h1, mul_pow]
-    have hb := one_add_mul_le_pow (by linarith [inv_pos.mpr (by linarith : (0 : ℝ) < (n : ℝ))] : (-2
-      : ℝ) ≤ (n : ℝ)⁻¹) k
-    have h2 := mul_le_mul_of_nonneg_left hb (pow_nonneg (by linarith : (0 : ℝ) ≤ (n : ℝ)) k)
-    have hrew : (n : ℝ) ^ k * (1 + (k : ℝ) * (n : ℝ)⁻¹) = (n : ℝ) ^ k + (k : ℝ) * (n : ℝ) ^ (k - 1)
-      := by
-      obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hk
-      rw [Nat.add_sub_cancel_left, show 1 + r = r + 1 by lia, pow_succ']
-      field_simp [(by linarith : (n : ℝ) ≠ 0)]
-    linarith
+  have hbern := pow_add_mul_le_add_pow (a := (n : ℝ)) (b := 1) (by linarith) (by linarith) k
   have hnp : (n : ℝ) ^ k = (n : ℝ) * (n : ℝ) ^ (k - 1) := by
-    obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hk
-    rw [Nat.add_sub_cancel_left, show 1 + r = r + 1 by lia, pow_succ']
-  have hpow_pos : 0 < (n : ℝ) ^ (k - 1) := pow_pos (by linarith) _
-  have hfac_pos : 0 < (2 * (n : ℝ) + 2 * (p : ℝ) - 2 * (k : ℝ) - 1) * (2 * (n : ℝ) + 2) :=
+    rw [← pow_succ', Nat.sub_add_cancel hk]
+  have hN : 0 < (2 * (n : ℝ) + 2 * (p : ℝ) - 2 * (k : ℝ) - 1) * (2 * (n : ℝ) + 2) :=
     mul_pos (by linarith) (by linarith)
-  have hstep1 := mul_le_mul_of_nonneg_right hbern hfac_pos.le
-  refine le_trans ?_ hstep1
-  rw [hnp]
-  have hdiff : 0 ≤ ((n : ℝ) + (k : ℝ)) * ((2 * (n : ℝ) + 2 * (p : ℝ) - 2 * (k : ℝ) - 1) * (2 * (n :
-    ℝ) + 2)) -
-      (n : ℝ) * ((2 * (n : ℝ) + 2 * (p : ℝ) + 2) * (2 * (n : ℝ) - 1)) := by
-    have halg : ((n : ℝ) + (k : ℝ)) * ((2 * (n : ℝ) + 2 * (p : ℝ) - 2 * (k : ℝ) - 1) * (2 * (n : ℝ)
-      + 2)) -
-        (n : ℝ) * ((2 * (n : ℝ) + 2 * (p : ℝ) + 2) * (2 * (n : ℝ) - 1)) =
-        4 * (n : ℝ) * ((p : ℝ) - (k : ℝ)) * (k : ℝ) + 6 * (n : ℝ) * ((p : ℝ) - (k : ℝ)) +
-        4 * (k : ℝ) * ((p : ℝ) - (k : ℝ)) + 2 * (k : ℝ) * (2 * (n : ℝ) - 1) := by ring
-    rw [halg]
-    have hpk : 0 ≤ (p : ℝ) - (k : ℝ) := by linarith
-    have ht1 : 0 ≤ 4 * (n : ℝ) * ((p : ℝ) - (k : ℝ)) * (k : ℝ) := by positivity
-    have ht2 : 0 ≤ 6 * (n : ℝ) * ((p : ℝ) - (k : ℝ)) := by positivity
-    have ht3 : 0 ≤ 4 * (k : ℝ) * ((p : ℝ) - (k : ℝ)) := by positivity
-    have ht4 : 0 ≤ 2 * (k : ℝ) * (2 * (n : ℝ) - 1) := mul_nonneg (by linarith) (by linarith)
-    linarith
-  have := mul_nonneg hpow_pos.le hdiff
-  linarith
+  have hpk : 0 ≤ (p : ℝ) - (k : ℝ) := by linarith
+  have key : (n : ℝ) ^ k ≤ ((n : ℝ) + 1) ^ k *
+      (((2 * (n : ℝ) + 2 * (p : ℝ) - 2 * (k : ℝ) - 1) * (2 * (n : ℝ) + 2)) /
+        ((2 * (n : ℝ) + 2 * (p : ℝ) + 2) * (2 * (n : ℝ) - 1))) := by
+    rw [← mul_div_assoc, le_div_iff₀ (mul_pos (by linarith) (by linarith))]
+    have hdiff : 0 ≤ ((n : ℝ) + k) * ((2 * (n : ℝ) + 2 * (p : ℝ) - 2 * (k : ℝ) - 1) *
+        (2 * (n : ℝ) + 2)) - n * ((2 * (n : ℝ) + 2 * (p : ℝ) + 2) * (2 * (n : ℝ) - 1)) := by
+      nlinarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ n) hpk)
+          (by linarith : (0 : ℝ) ≤ k),
+        mul_nonneg (by linarith : (0 : ℝ) ≤ n) hpk, mul_nonneg (by linarith : (0 : ℝ) ≤ k) hpk,
+        mul_nonneg (by linarith : (0 : ℝ) ≤ k) (by linarith : (0 : ℝ) ≤ 2 * n - 1)]
+    rw [hnp] at hbern ⊢
+    nlinarith [mul_le_mul_of_nonneg_right hbern hN.le,
+      mul_nonneg (pow_pos (by linarith : (0 : ℝ) < n) (k - 1)).le hdiff]
+  nlinarith [mul_le_mul_of_nonneg_right key hJ.le]
 
 /-- Monotonicity of `n^k * jbeta n k p` on `[n, N2]`. -/
 theorem pow_mul_Jbeta_mono_n {n N2 k p : ℕ} (hn : 1 ≤ n) (hN2 : n ≤ N2)

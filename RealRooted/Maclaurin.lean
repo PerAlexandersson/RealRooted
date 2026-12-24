@@ -64,26 +64,18 @@ theorem pow_succ_le_pow_of_logConcave {E : ℕ → ℝ} {n : ℕ} (h0 : E 0 = 1)
   have key : ∀ j, j + 1 < n → E (j + 2) ^ (j + 1) ≤ E (j + 1) ^ (j + 2) := by
     intro j
     induction j with
-    | zero =>
-      intro hn
-      have h := hlc 1 one_pos hn
-      simp only [Nat.sub_self, h0, one_mul] at h
-      simpa using h
+    | zero => exact fun hn => by simpa [h0] using hlc 1 one_pos hn
     | succ j ih =>
       intro hn
       rcases (hnn (j + 3)).eq_or_lt with hc | hc
-      · rw [← hc, zero_pow (by lia)]
-        exact pow_nonneg (hnn _) _
-      have hb : 0 < E (j + 2) := hpos (j + 2) (by lia) hc
+      · simpa [← hc] using pow_nonneg (hnn _) _
       have hlc' : E (j + 1) * E (j + 3) ≤ E (j + 2) ^ 2 := hlc (j + 2) (by lia) (by lia)
-      have h1 : E (j + 2) ^ (j + 1) * E (j + 3) ^ (j + 2) ≤
-          E (j + 1) ^ (j + 2) * E (j + 3) ^ (j + 2) :=
-        mul_le_mul_of_nonneg_right (ih (by lia)) (pow_nonneg (hnn _) _)
       have h2 : E (j + 1) ^ (j + 2) * E (j + 3) ^ (j + 2) ≤
           E (j + 2) ^ (j + 1) * E (j + 2) ^ (j + 3) := by
         rw [← mul_pow, ← pow_add, show j + 1 + (j + 3) = 2 * (j + 2) by ring, pow_mul]
         exact pow_le_pow_left₀ (mul_nonneg (hnn _) (hnn _)) hlc' _
-      exact le_of_mul_le_mul_left (h1.trans h2) (pow_pos hb _)
+      exact le_of_mul_le_mul_left ((mul_le_mul_of_nonneg_right (ih (by lia))
+        (pow_nonneg (hnn _) _)).trans h2) (pow_pos (hpos (j + 2) (by lia) hc) _)
   intro k hk hkn
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hk
   simpa [add_assoc] using key j (by lia)

@@ -26,25 +26,8 @@ theorem posComboRealRooted_of_affine_family {f g : ℝ[X]}
     {t : ℝ} (ht : 0 < t) :
     PosComboRealRooted (C t * f + g) (X * f) := by
   intro lam μ hlam hμ
-  have hbase :
-      ((((C (μ / lam) * X + C t) * f) + g) ≠ 0 ∧
-        (((C (μ / lam) * X + C t) * f) + g).Splits) :=
-    h (by positivity) ht
-  have hscaled :
-      ((C lam * ((((C (μ / lam) * X + C t) * f) + g))) ≠ 0 ∧
-        (C lam * ((((C (μ / lam) * X + C t) * f) + g))).Splits) :=
-    isRealRooted_C_mul hbase.1 hbase.2 hlam.ne'
-  have hEq :
-      C lam * ((((C (μ / lam) * X + C t) * f) + g))
-        = C lam * (C t * f + g) + C μ * (X * f) := by
-    have hmain : C lam * ((C (μ / lam) * X) * f) = C μ * (X * f) := by
-      calc
-        C lam * ((C (μ / lam) * X) * f)
-            = C lam * (C (μ / lam) * (X * f)) := by grind
-        _ = (C lam * C (μ / lam)) * (X * f) := by grind
-        _ = C (lam * (μ / lam)) * (X * f) := by simp
-        _ = C μ * (X * f) := by grind
-    grind
-  lia
+  have hC : C lam * C (μ / lam) = C μ := by rw [← C_mul, mul_div_cancel₀ _ hlam.ne']
+  obtain ⟨h1, h2⟩ := h (s := μ / lam) (by positivity) ht
+  convert isRealRooted_C_mul h1 h2 hlam.ne' using 3 <;> linear_combination (-(X * f)) * hC
 
 end RealRooted

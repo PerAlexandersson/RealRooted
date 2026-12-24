@@ -87,27 +87,15 @@ theorem powerSum_eq_mul_esymm_sub_sum
         (-1) ^ a.1 * s.esymm a.1 * s.powerSum a.2 := by
   classical
   let f : s → R := fun x => x
-  have h := MvPolynomial.psum_eq_mul_esymm_sub_sum s R k hk
-  have h' := congrArg (MvPolynomial.aeval f) h
-  have hpower (n : ℕ) : (∑ x : s, (x : R) ^ n) = s.powerSum n := by
-    calc
-      _ = (((Finset.univ : Finset s).val.map
-          fun x : s => (x : R) ^ n).sum) := rfl
-      _ = (s.map fun x : R => x ^ n).sum :=
-        congrArg Multiset.sum (Multiset.map_univ s fun x : R => x ^ n)
-      _ = _ := rfl
-  have hesymm (n : ℕ) :
-      MvPolynomial.aeval f (MvPolynomial.esymm s R n) = s.esymm n := by
-    rw [MvPolynomial.aeval_esymm_eq_multiset_esymm]
-    exact congrArg (fun t : Multiset R => t.esymm n) <| by
-      simpa only [f, Multiset.map_id'] using
-        (Multiset.map_univ s fun x : R => x)
-  have hpsum (n : ℕ) :
-      MvPolynomial.aeval f (MvPolynomial.psum s R n) = s.powerSum n := by
-    rw [MvPolynomial.aeval_psum]
-    exact hpower n
-  simpa only [map_sub, map_mul, map_pow, map_natCast, map_neg, map_one,
-    map_sum, hpsum, hesymm] using h'
+  have hmap : (Finset.univ : Finset s).val.map f = s := by
+    simpa only [f, Multiset.map_id'] using Multiset.map_univ s fun x : R => x
+  have hpsum (n : ℕ) : ∑ x : s, f x ^ n = s.powerSum n := by
+    rw [Finset.sum_eq_multiset_sum, show (fun x => f x ^ n) = (· ^ n) ∘ f from rfl,
+      ← Multiset.map_map, hmap]
+    rfl
+  have h := congrArg (MvPolynomial.aeval f) (MvPolynomial.psum_eq_mul_esymm_sub_sum s R k hk)
+  simpa only [map_sub, map_mul, map_pow, map_natCast, map_neg, map_one, map_sum,
+    MvPolynomial.aeval_psum, MvPolynomial.aeval_esymm_eq_multiset_esymm, hmap, hpsum] using h
 
 end CommRing
 

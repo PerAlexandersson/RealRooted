@@ -54,26 +54,20 @@ theorem posSemidef_of_det_one_add_smul_ne_zero (hM : M.IsHermitian)
     ((1 / 2 : ℝ) • (1 + M)).PosSemidef ∧ ((1 / 2 : ℝ) • (1 - M)).PosSemidef := by
   have hev : ∀ i, |hM.eigenvalues i| ≤ 1 := by
     intro i
-    by_contra hlt
-    push Not at hlt
+    by_contra! hlt
     set μ := hM.eigenvalues i with hμdef
-    have hμ : μ ≠ 0 := by intro h0; rw [h0] at hlt; norm_num at hlt
-    have hinv : |-μ⁻¹| < 1 := by rw [abs_neg, abs_inv]; exact inv_lt_one_of_one_lt₀ hlt
-    obtain ⟨h1, h2⟩ := abs_lt.mp hinv
+    have hμ : μ ≠ 0 := abs_pos.mp (zero_lt_one.trans hlt)
+    obtain ⟨h1, h2⟩ := abs_lt.mp (show |-μ⁻¹| < 1 by simpa using inv_lt_one_of_one_lt₀ hlt)
     apply h (-μ⁻¹) h1 h2
     rw [← exists_mulVec_eq_zero_iff]
-    refine ⟨⇑(hM.eigenvectorBasis i), ?_, ?_⟩
-    · intro h0
-      apply hM.eigenvectorBasis.orthonormal.ne_zero i
-      ext j
-      simpa using congrFun h0 j
+    refine ⟨⇑(hM.eigenvectorBasis i), fun h0 => ?_, ?_⟩
+    · exact hM.eigenvectorBasis.orthonormal.ne_zero i
+        (PiLp.ext fun j => by simpa using congrFun h0 j)
     · rw [add_mulVec, one_mulVec, smul_mulVec, hM.mulVec_eigenvectorBasis, smul_smul,
         ← hμdef, neg_mul, inv_mul_cancel₀ hμ, neg_smul, one_smul, add_neg_cancel]
-  have half : (0 : ℝ) ≤ 1 / 2 := by norm_num
-  refine ⟨PosSemidef.smul ?_ half, PosSemidef.smul ?_ half⟩
-  · simpa using hM.posSemidef_one_add_smul 1 (fun i => by
-      have := (abs_le.mp (hev i)).1; linarith)
-  · simpa [sub_eq_add_neg] using hM.posSemidef_one_add_smul (-1) (fun i => by
-      have := (abs_le.mp (hev i)).2; linarith)
+  refine ⟨PosSemidef.smul ?_ (by norm_num), PosSemidef.smul ?_ (by norm_num)⟩
+  · simpa using hM.posSemidef_one_add_smul 1 fun i => by linarith [(abs_le.mp (hev i)).1]
+  · simpa [sub_eq_add_neg] using
+      hM.posSemidef_one_add_smul (-1) fun i => by linarith [(abs_le.mp (hev i)).2]
 
 end Matrix.IsHermitian

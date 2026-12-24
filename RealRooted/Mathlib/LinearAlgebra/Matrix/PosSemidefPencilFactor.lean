@@ -72,10 +72,8 @@ theorem posSemidef_quadratic_pencil_iff_exists_gram {n : ℕ}
       ∃ W : Matrix (Fin n) (Fin n) ℝ, ∀ t : ℝ,
         H₀ + t • H₁ + t ^ 2 • H₂ =
           (U + t • V)ᵀ * (U + t • V) + t • (Wᵀ * W) := by
-  constructor
-  · intro h
-    obtain ⟨S, Z, hZ, hB, h₁eq⟩ :=
-      (posSemidef_quadratic_pencil_iff H₀ H₁ H₂ h₀ h₁ h₂).mp h
+  refine ⟨fun h => ?_, ?_⟩
+  · obtain ⟨S, Z, hZ, hB, h₁eq⟩ := (posSemidef_quadratic_pencil_iff H₀ H₁ H₂ h₀ h₁ h₂).mp h
     obtain ⟨U, V, hU, hUV, hV⟩ := hB.exists_gram_fromBlocks
     obtain ⟨W, hW⟩ := hZ.exists_transpose_mul_self
     refine ⟨U, V, W, fun t => ?_⟩
@@ -84,12 +82,8 @@ theorem posSemidef_quadratic_pencil_iff_exists_gram {n : ℕ}
     module
   · rintro ⟨U, V, W, h⟩ t ht
     rw [h t]
-    have hUV : ((U + t • V)ᵀ * (U + t • V)).PosSemidef := by
-      simpa only [conjTranspose_eq_transpose_of_trivial] using
-        posSemidef_conjTranspose_mul_self (U + t • V)
-    have hW : (Wᵀ * W).PosSemidef := by
-      simpa only [conjTranspose_eq_transpose_of_trivial] using
-        posSemidef_conjTranspose_mul_self W
-    exact hUV.add (hW.smul ht)
+    simpa only [conjTranspose_eq_transpose_of_trivial] using
+      (posSemidef_conjTranspose_mul_self (U + t • V)).add
+        ((posSemidef_conjTranspose_mul_self W).smul ht)
 
 end Matrix

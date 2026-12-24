@@ -114,23 +114,17 @@ theorem primitive_itinerary {α β : Type*} [Finite α] [LinearOrder α]
     induction j with
     | zero => simpa using xy
     | succ j ih => simpa [pow_succ', Equiv.Perm.mul_apply] using tie _ _ ih (colors j)
-  let τ := σ ^ d
-  have rule {x y : α} (j : ℕ) (h : (σ ^ (d * j)) x < (σ ^ (d * j)) y) :
-      (τ ^ j) x < (τ ^ j) y := by simpa [τ, pow_mul] using h
   by_contra h
-  rcases lt_or_gt_of_ne h with down | up
-  · have dec : StrictAnti (fun j : ℕ ↦ (τ ^ j) a) := by
-      apply strictAnti_nat_of_succ_lt
-      intro j
-      have r := rule j (propagate down (fun i ↦ (same i).symm) (d * j))
-      simpa [pow_succ, Equiv.Perm.mul_apply, τ] using r
-    exact (lt_irrefl a) (by simpa [pow_orderOf_eq_one] using dec (orderOf_pos τ))
-  · have inc : StrictMono (fun j : ℕ ↦ (τ ^ j) a) := by
-      apply strictMono_nat_of_lt_succ
-      intro j
-      have r := rule j (propagate up same (d * j))
-      simpa [pow_succ, Equiv.Perm.mul_apply, τ] using r
-    exact (lt_irrefl a) (by simpa [pow_orderOf_eq_one] using inc (orderOf_pos τ))
+  have key : StrictMono (fun j : ℕ ↦ ((σ ^ d) ^ j) a) ∨
+      StrictAnti (fun j : ℕ ↦ ((σ ^ d) ^ j) a) := by
+    rcases lt_or_gt_of_ne h with down | up
+    · exact .inr (strictAnti_nat_of_succ_lt fun j ↦ by
+        simpa [pow_mul, pow_succ, Equiv.Perm.mul_apply] using
+          propagate down (fun i ↦ (same i).symm) (d * j))
+    · exact .inl (strictMono_nat_of_lt_succ fun j ↦ by
+        simpa [pow_mul, pow_succ, Equiv.Perm.mul_apply] using propagate up same (d * j))
+  rcases key with k | k <;>
+    exact lt_irrefl a (by simpa [pow_orderOf_eq_one] using k (orderOf_pos (σ ^ d)))
 
 end RealRooted.LongCycleDescents
 
