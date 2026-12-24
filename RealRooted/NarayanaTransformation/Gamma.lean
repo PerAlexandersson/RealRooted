@@ -146,25 +146,19 @@ theorem narayanaZeroGammaPolynomial_deriv_rec (n : ℕ) :
           narayanaZeroGammaPolynomial n +
         C (2 : ℝ) * X * (1 - C 4 * X) *
           (narayanaZeroGammaPolynomial n).derivative := by
-  rw [show C (2 : ℝ) * X * (1 - C 4 * X) =
-      C (2 : ℝ) * X - C 8 * X ^ 2 by
-        calc
-          C (2 : ℝ) * X * (1 - C 4 * X) =
-              C 2 * X - (C 2 * C 4) * (X * X) := by ring
-          _ = C 2 * X - C 8 * X ^ 2 := by norm_num [← map_mul, pow_two]]
-  ext k
-  rw [add_mul, sub_mul, mul_assoc, mul_assoc]
-  rcases k with _ | _ | k
-  · simp []
-  · rw [coeff_C_mul,
-      coeff_narayanaZeroGammaPolynomial_deriv_rec n 1 one_ne_zero]
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative,
-      sq, mul_assoc, coeff_X_mul_zero]
+  have h : C (2 : ℝ) * X * (1 - C 4 * X) = C (2 : ℝ) * X - C 8 * X ^ 2 := by
+    simp only [map_ofNat]
     ring
-  · rw [coeff_C_mul,
-      coeff_narayanaZeroGammaPolynomial_deriv_rec n (k + 2) (by lia)]
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative,
-      sq, mul_assoc]
+  rw [h, add_mul, sub_mul, mul_assoc, mul_assoc]
+  ext k
+  rcases k with _ | _ | k
+  · simp
+  · rw [coeff_C_mul, coeff_narayanaZeroGammaPolynomial_deriv_rec n 1 one_ne_zero]
+    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative, sq, mul_assoc,
+      coeff_X_mul_zero]
+    ring
+  · rw [coeff_C_mul, coeff_narayanaZeroGammaPolynomial_deriv_rec n (k + 2) (by lia)]
+    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative, sq, mul_assoc]
     push_cast
     ring
 

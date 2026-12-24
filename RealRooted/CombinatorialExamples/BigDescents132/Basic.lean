@@ -176,39 +176,24 @@ theorem natDegree_bigDescentPoly_le (N : ℕ) :
           (natDegree_add_le_of_degree_le
             (natDegree_add_le_of_degree_le (by simp) ?_) ?_) ?_) ?_
       · exact (ih (n + 3) (by lia)).trans (by lia)
-      · refine natDegree_mul_le.trans ?_
-        have hX := natDegree_X_le (R := R)
-        have hs : (∑ i ∈ range (n + 2), bigDescentPoly (i + 1) : R[X]).natDegree ≤
-            2 * (n + 4 - 1) / 3 - 1 := by
-          refine natDegree_sum_le_of_forall_le _ _ fun i hi ↦ ?_
-          have hi' := mem_range.mp hi
-          exact (ih (i + 1) (by lia)).trans (by lia)
+      · refine (natDegree_mul_le_of_le (n := 2 * (n + 4 - 1) / 3 - 1) natDegree_X_le
+          (natDegree_sum_le_of_forall_le _ _ fun i hi ↦ ?_)).trans (by lia)
+        have hi' := mem_range.mp hi
+        exact (ih (i + 1) (by lia)).trans (by lia)
+      · refine (natDegree_mul_le_of_le (n := 2 * (n + 4 - 1) / 3 - 1) natDegree_X_le
+          (natDegree_sum_le_of_forall_le _ _ fun i hi ↦ natDegree_mul_le.trans ?_)).trans
+            (by lia)
+        have hi' := mem_range.mp hi
+        have h1 := ih (i + 1) (by lia)
+        have h2 := ih (n + 2 - i) (by lia)
         lia
-      · refine natDegree_mul_le.trans ?_
-        have hX := natDegree_X_le (R := R)
-        have hs :
-            (∑ i ∈ range (n + 2), bigDescentPoly (i + 1) *
-              (bigDescentPoly (n + 2 - i) : R[X])).natDegree ≤
-                2 * (n + 4 - 1) / 3 - 1 := by
-          refine natDegree_sum_le_of_forall_le _ _ fun i hi ↦ natDegree_mul_le.trans ?_
-          have hi' := mem_range.mp hi
-          have h1 := ih (i + 1) (by lia)
-          have h2 := ih (n + 2 - i) (by lia)
-          lia
-        lia
-      · refine natDegree_mul_le.trans ?_
-        have hX2 := natDegree_X_pow_le (R := R) 2
-        have hs :
-            (∑ k ∈ range (n + 2), ∑ i ∈ range k,
-              bigDescentPoly (i + 1) * (bigDescentPoly (k - i) : R[X])).natDegree ≤
-                2 * (n + 4 - 1) / 3 - 2 := by
-          refine natDegree_sum_le_of_forall_le _ _ fun k hk ↦ ?_
-          refine natDegree_sum_le_of_forall_le _ _ fun i hi ↦ natDegree_mul_le.trans ?_
-          have hk' := mem_range.mp hk
-          have hi' := mem_range.mp hi
-          have h1 := ih (i + 1) (by lia)
-          have h2 := ih (k - i) (by lia)
-          lia
+      · refine (natDegree_mul_le_of_le (n := 2 * (n + 4 - 1) / 3 - 2) (natDegree_X_pow_le 2)
+          (natDegree_sum_le_of_forall_le _ _ fun k hk ↦ natDegree_sum_le_of_forall_le _ _
+            fun i hi ↦ natDegree_mul_le.trans ?_)).trans (by lia)
+        have hk' := mem_range.mp hk
+        have hi' := mem_range.mp hi
+        have h1 := ih (i + 1) (by lia)
+        have h2 := ih (k - i) (by lia)
         lia
 
 /-! ### Exact positive support -/

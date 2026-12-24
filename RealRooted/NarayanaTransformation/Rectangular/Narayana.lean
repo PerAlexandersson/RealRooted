@@ -169,26 +169,10 @@ theorem narayana_product_term_eq (m n k i : ℕ) (hk : k ≤ n) (hi : i ≤ k) :
           ((Nat.factorial i : ℝ) * (Nat.factorial (m + i) : ℝ) *
             (Nat.factorial (k - i) : ℝ) *
             (Nat.factorial (m + k - i) : ℝ))) := by
-  have h_geometric :
-      narayanaTransformCoeff m n i * narayanaTransformCoeff m (n - i) (k - i) =
-        ((Nat.factorial n : ℝ) * (Nat.factorial (n + m) : ℝ) *
-            (Nat.factorial m : ℝ) /
-          ((Nat.factorial i : ℝ) * (Nat.factorial (n - i) : ℝ) *
-            (Nat.factorial (m + i) : ℝ) *
-            (Nat.factorial (n + m - i) : ℝ))) *
-        ((Nat.factorial (n - i) : ℝ) * (Nat.factorial (n + m - i) : ℝ) *
-            (Nat.factorial m : ℝ) /
-          ((Nat.factorial (k - i) : ℝ) * (Nat.factorial (n - k) : ℝ) *
-            (Nat.factorial (m + k - i) : ℝ) *
-            (Nat.factorial (n + m - k) : ℝ))) := by
-    convert congr_arg₂ (· * ·)
-      (narayanaTransformCoeff_eq_factorial m n i (hi.trans hk))
-      (narayanaTransformCoeff_eq_factorial m (n - i) (k - i) (by lia)) using 2
-    rw [show n + m - i = n - i + m by lia,
-      show n - i - (k - i) = n - k by lia,
-      show m + (k - i) = m + k - i by lia,
-      show n - i + m - (k - i) = n + m - k by lia]
-  rw [h_geometric]
+  rw [narayanaTransformCoeff_eq_factorial m n i (hi.trans hk),
+    narayanaTransformCoeff_eq_factorial m (n - i) (k - i) (by lia),
+    show n - i + m - (k - i) = n + m - k by lia, show n - i - (k - i) = n - k by lia,
+    show m + (k - i) = m + k - i by lia, show n - i + m = n + m - i by lia]
   field_simp
 
 /-- Mao--Wang Section 2 coefficient bridge: closed form for the rectangular

@@ -206,33 +206,12 @@ theorem natDegree_touchard_le (n : ℕ) :
   induction n with
   | zero => simp [touchard]
   | succ n ih =>
-      rw [touchard_succ]
-      calc
-        (X * touchard n + X * (touchard n).derivative).natDegree
-            ≤ max (X * touchard n).natDegree (X * (touchard n).derivative).natDegree :=
-          Polynomial.natDegree_add_le _ _
-        _ ≤ max (n + 1) (n + 1) := by
-          apply max_le_max
-          · calc
-              (X * touchard n).natDegree ≤ X.natDegree + (touchard n).natDegree :=
-                Polynomial.natDegree_mul_le
-              _ ≤ 1 + n := by
-                rw [Polynomial.natDegree_X]
-                exact Nat.add_le_add_left ih 1
-              _ = n + 1 := by lia
-          · calc
-              (X * (touchard n).derivative).natDegree ≤
-                  X.natDegree + (touchard n).derivative.natDegree :=
-                Polynomial.natDegree_mul_le
-              _ ≤ 1 + (touchard n).natDegree := by
-                have hder :
-                    (touchard n).derivative.natDegree ≤ (touchard n).natDegree :=
-                  by rw [(touchard n).natDegree_derivative]; exact Nat.sub_le _ _
-                rw [Polynomial.natDegree_X]
-                exact Nat.add_le_add_left hder 1
-              _ ≤ 1 + n := Nat.add_le_add_left ih 1
-              _ = n + 1 := by lia
-        _ = n + 1 := by simp
+    rw [touchard_succ]
+    refine natDegree_add_le_of_degree_le ?_ ?_
+    · have := natDegree_mul_le_of_le natDegree_X_le ih
+      lia
+    · have := natDegree_mul_le_of_le natDegree_X_le (natDegree_derivative_le (touchard n))
+      lia
 
 /-- Coefficient matrix for the falling-factorial basis. -/
 def fallingFactorialMatrix : LowerTriangularMatrix ℝ :=

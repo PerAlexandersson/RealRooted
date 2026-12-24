@@ -53,29 +53,21 @@ theorem hasNonnegCoeffs_insertionRow_quartic {a b c : ℝ}
 theorem natDegree_insertionRow_quartic_le (a b c : ℝ) (n : ℕ) :
     (insertionRow (markedBlockWeights
       (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) n).natDegree ≤ n / 2 := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    rcases n with _ | _ | _ | _ | n
-    · simp
-    · norm_num [insertionRow_succ, Finset.sum_range_succ]
-    · rw [insertionRow_quartic_two]
-      compute_degree
-    · rw [insertionRow_quartic_three]
-      compute_degree
-    · rw [insertionRow_quartic_add_four]
-      have hmul (r : ℝ) (j : ℕ) (hj : j < n + 4) :
-          (C r * X * insertionRow (markedBlockWeights
-            (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) j).natDegree ≤ 1 + j / 2 := by
-        rw [mul_assoc]
-        exact (natDegree_C_mul_le _ _).trans
-          (natDegree_mul_le.trans (by have := ih j hj; simp only [natDegree_X]; lia))
-      apply natDegree_add_le_of_degree_le
-      · apply natDegree_add_le_of_degree_le
-        · exact natDegree_add_le_of_degree_le
-            ((ih (n + 3) (by lia)).trans (by lia))
-            ((hmul _ (n + 2) (by lia)).trans (by lia))
-        · exact (hmul _ (n + 1) (by lia)).trans (by lia)
-      · exact (hmul _ n (by lia)).trans (by lia)
+  refine Nat.strong_induction_on n fun n ih => ?_
+  rcases n with _ | _ | _ | _ | n
+  · simp
+  · norm_num [insertionRow_succ, Finset.sum_range_succ]
+  · rw [insertionRow_quartic_two]
+    compute_degree
+  · rw [insertionRow_quartic_three]
+    compute_degree
+  · rw [insertionRow_quartic_add_four]
+    have hmul (r : ℝ) (j : ℕ) (hj : j < n + 4) :=
+      natDegree_mul_le_of_le ((natDegree_C_mul_le r _).trans natDegree_X_le) (ih j hj)
+    refine natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le
+      (natDegree_add_le_of_degree_le ((ih (n + 3) (by lia)).trans (by lia))
+        ((hmul _ (n + 2) (by lia)).trans (by lia)))
+      ((hmul _ (n + 1) (by lia)).trans (by lia))) ((hmul _ n (by lia)).trans (by lia))
 
 /-- If the pair weight is positive, every coefficient through `n / 2` is positive. -/
 theorem coeff_insertionRow_quartic_pos {a b c : ℝ}

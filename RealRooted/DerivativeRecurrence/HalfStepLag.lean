@@ -244,26 +244,20 @@ theorem natDegree_eq_div (h : HalfStepRows A k c) (m : ℕ) : (A m).natDegree = 
     by_cases hm : m < k
     · rw [h.seed m hm, natDegree_one, Nat.div_eq_of_lt hm]
     · obtain ⟨q, rfl⟩ : ∃ q, m = q + k := ⟨m - k, by lia⟩
-      have hq0 := (h.ne_zero_and_splits q).1
       have hdiv : (q + k) / k = q / k + 1 := Nat.add_div_right q (Nat.pos_of_ne_zero hk)
-      have hle : (q + k - 1) / k ≤ q / k + 1 := hdiv ▸ Nat.div_le_div_right (by lia)
-      have hC : (C (c q) : ℝ[X]) ≠ 0 := by simpa using (h.pos q).ne'
-      have hT0 : C (c q) * X * A q ≠ 0 := mul_ne_zero (mul_ne_zero hC X_ne_zero) hq0
       have hT : (C (c q) * X * A q).natDegree = q / k + 1 := by
-        rw [mul_assoc, natDegree_C_mul (h.pos q).ne', natDegree_X_mul hq0, ih q (by lia)]
-      have hTnn : HasNonnegCoeffs (C (c q) * X * A q) := by
-        rw [mul_assoc]
-        exact hasNonnegCoeffs_C_mul (h.pos q).le (hasNonnegCoeffs_X.mul (h.hasNonnegCoeffs q))
-      have hTpos := hTnn.pos_leadingCoeff hT0
-      have hθnn := (h.hasNonnegCoeffs (q + k - 1)).thetaPlusOne
+        rw [mul_assoc, natDegree_C_mul (h.pos q).ne', natDegree_X_mul (h.ne_zero_and_splits q).1,
+          ih q (by lia)]
       rw [hdiv, h.step q]
       apply natDegree_eq_of_le_of_coeff_ne_zero
-      · refine natDegree_add_le_of_degree_le ?_ hT.le
-        refine (natDegree_thetaPlusOne_le _).trans ?_
-        rwa [ih _ (by lia)]
+      · refine natDegree_add_le_of_degree_le ((natDegree_thetaPlusOne_le _).trans ?_) hT.le
+        rw [ih _ (by lia)]
+        exact (Nat.div_le_div_right (by lia)).trans hdiv.le
       · rw [coeff_add]
-        have hcoeff : (C (c q) * X * A q).coeff (q / k + 1) > 0 := by rwa [← hT]
-        exact (add_pos_of_nonneg_of_pos (hθnn _) hcoeff).ne'
+        refine (add_pos_of_nonneg_of_pos ((h.hasNonnegCoeffs (q + k - 1)).thetaPlusOne _) ?_).ne'
+        have := h.hasPosLeadingCoeff q
+        rw [mul_assoc, coeff_C_mul, coeff_X_mul]
+        exact mul_pos (h.pos q) (by rwa [HasPosLeadingCoeff, leadingCoeff, ih q (by lia)] at this)
 
 end HalfStepRows
 

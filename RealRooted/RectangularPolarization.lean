@@ -208,23 +208,11 @@ theorem natDegree_rectangularLeftSlice_eq
     (natDegree_rectangularLeftSlice_le m n p y) ?_
   rw [coeff_rectangularLeftSlice_of_le m n p y le_rfl]
   have hpcoeff : p.coeff n ≠ 0 := by simpa [← hpdeg] using hplead
-  have hyne : ∀ i, y i ≠ 0 := fun i hzero => by
-    have hi := hy i
-    rw [hzero] at hi
-    simp at hi
-  have hcard : (Finset.univ.val.map y).card = m + n := by simp
+  have hyne : ∀ i, y i ≠ 0 := fun i hzero => by simpa [hzero] using hy i
   have hesymm : (Finset.univ.val.map y).esymm (m + n) ≠ 0 := by
-    have heq :
-        (Finset.univ.val.map y).esymm (m + n) =
-          (Finset.univ.val.map y).prod := by
-      calc
-        (Finset.univ.val.map y).esymm (m + n) =
-            (Finset.univ.val.map y).esymm
-              (Finset.univ.val.map y).card :=
-          congrArg (Finset.univ.val.map y).esymm hcard.symm
-        _ = (Finset.univ.val.map y).prod :=
-          esymm_card_eq_prod (Finset.univ.val.map y)
-    rw [heq]
+    have := esymm_card_eq_prod (Finset.univ.val.map y)
+    simp only [Multiset.card_map, Finset.card_val, Finset.card_univ, Fintype.card_fin] at this
+    rw [this]
     simp [hyne]
   simpa using mul_ne_zero hpcoeff hesymm
 
