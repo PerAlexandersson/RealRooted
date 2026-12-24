@@ -295,30 +295,20 @@ theorem pathTupleWeight_swapPathTails [CommMonoid R] (w : ∀ x y, Q x y → R)
     {A B : Fin r → V} {σ : Equiv.Perm (Fin r)} (P : PathTuple Q A B σ) {i j : Fin r}
     (hij : i ≠ j) {v : V} (hvi : v ∈ (P i).vertices) (hvj : v ∈ (P j).vertices) :
     pathTupleWeight w (swapPathTails P hij hvi hvj) = pathTupleWeight w P := by
-  rw [pathTupleWeight_def, pathTupleWeight_def]
-  have hi_mem : i ∈ (Finset.univ : Finset (Fin r)) := Finset.mem_univ i
-  have hj_mem : j ∈ (Finset.univ.erase i : Finset (Fin r)) :=
-    Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩
-  rw [← Finset.mul_prod_erase Finset.univ _ hi_mem,
-    ← Finset.mul_prod_erase (Finset.univ.erase i) _ hj_mem]
-  symm
-  rw [← Finset.mul_prod_erase Finset.univ _ hi_mem,
-    ← Finset.mul_prod_erase (Finset.univ.erase i) _ hj_mem]
-  have hrest :
-      ∏ k ∈ (Finset.univ.erase i).erase j, pathWeight w (swapPathTails P hij hvi hvj k) =
-        ∏ k ∈ (Finset.univ.erase i).erase j, pathWeight w (P k) :=
-    Finset.prod_congr rfl fun k hk ↦ by
-      rw [swapPathTails_apply_of_ne P hij (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
-        (Finset.mem_erase.mp hk).1 hvi hvj, pathWeight_castTarget]
-  rw [hrest, swapPathTails_apply_left, swapPathTails_apply_right, pathWeight_castTarget,
-    pathWeight_castTarget, pathWeight_comp, pathWeight_comp]
-  have hpi : pathWeight w (P i) =
-      pathWeight w (splitPrefix (P i) hvi) * pathWeight w (splitSuffix (P i) hvi) := by
-    conv_lhs => rw [← splitPrefix_comp_splitSuffix (P i) hvi, pathWeight_comp]
-  have hpj : pathWeight w (P j) =
-      pathWeight w (splitPrefix (P j) hvj) * pathWeight w (splitSuffix (P j) hvj) := by
-    conv_lhs => rw [← splitPrefix_comp_splitSuffix (P j) hvj, pathWeight_comp]
-  rw [hpi, hpj]; ac_rfl
+  classical
+  rw [pathTupleWeight_def, pathTupleWeight_def, ← Finset.prod_sdiff (Finset.subset_univ {i, j}),
+    ← Finset.prod_sdiff (Finset.subset_univ {i, j}) (f := fun k => pathWeight w (P k)),
+    Finset.prod_pair hij, Finset.prod_pair hij]
+  congr 1
+  · refine Finset.prod_congr rfl fun k hk => ?_
+    simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hk
+    rw [swapPathTails_apply_of_ne P hij hk.2.1 hk.2.2 hvi hvj, pathWeight_castTarget]
+  · rw [swapPathTails_apply_left, swapPathTails_apply_right, pathWeight_castTarget,
+      pathWeight_castTarget, pathWeight_comp, pathWeight_comp]
+    conv_rhs =>
+      rw [← splitPrefix_comp_splitSuffix (P i) hvi, ← splitPrefix_comp_splitSuffix (P j) hvj,
+        pathWeight_comp, pathWeight_comp]
+    ac_rfl
 
 private lemma mem_vertices_comp_iff {s v t w : V} (p₁ : ArrowWalk Q s v) (p₂ : ArrowWalk Q v t) :
     w ∈ (p₁.comp p₂).vertices ↔ w ∈ p₁.vertices ∨ w ∈ p₂.vertices := by

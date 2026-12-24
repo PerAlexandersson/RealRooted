@@ -376,25 +376,18 @@ theorem parityRow_certificate_of_natDegree_ne_zero :
     rcases (hA.nonneg 0 0).lt_or_eq with hpos | hzero
     · exact (IsParityKernel.mk hA hcol hrow hpos).parityRow_certificate γ k
     · -- the first column vanishes: delete it with the first row
-      have hcol0 : ∀ i, A i 0 = 0 := fun i =>
-        le_antisymm (hzero ▸ hcol (Fin.zero_le i)) (hA.nonneg i 0)
       cases n with
-      | zero =>
-        exfalso
-        apply hG
-        have : hessenbergDet A = 1 := by
-          refine (Matrix.det_fin_one (1 + (X : ℝ[X]) • A.map C)).trans ?_
-          simp [← hzero]
-        rw [this, natDegree_one]
+      | zero => simp [hessenbergDet, ← hzero] at hG
       | succ n =>
-        have hdet := hessenbergDet_submatrix_succ A hcol0
+        have hdet := hessenbergDet_submatrix_succ A fun i =>
+          le_antisymm (hzero ▸ hcol (Fin.zero_le i)) (hA.nonneg i 0)
         have hA' : (A.submatrix Fin.succ Fin.succ).IsTP2 :=
           ⟨fun i j => hA.nonneg _ _, fun i₁ i₂ j₁ j₂ hi hj =>
             hA.minor_nonneg (Fin.succ_lt_succ_iff.mpr hi) (Fin.succ_lt_succ_iff.mpr hj)⟩
-        have := parityRow_certificate_of_natDegree_ne_zero (A := A.submatrix Fin.succ Fin.succ) hA'
-          (fun i k j h => hcol (Fin.succ_le_succ_iff.mpr h))
-          (fun i j h => hrow (Fin.succ_le_succ_iff.mpr h)) (hdet ▸ hG) γ k
-        simpa only [parityRow, parityRowSeries, parityDenominator, hdet] using this
+        simpa only [parityRow, parityRowSeries, parityDenominator, hdet] using
+          parityRow_certificate_of_natDegree_ne_zero (A := A.submatrix Fin.succ Fin.succ) hA'
+            (fun i k j h => hcol (Fin.succ_le_succ_iff.mpr h))
+            (fun i j h => hrow (Fin.succ_le_succ_iff.mpr h)) (hdet ▸ hG) γ k
 
 /-- A matrix with nonzero trace has a nonconstant determinant polynomial `det (I + X A)`. -/
 theorem natDegree_hessenbergDet_ne_zero_of_trace_ne_zero

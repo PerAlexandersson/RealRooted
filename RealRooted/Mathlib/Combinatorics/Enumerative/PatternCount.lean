@@ -143,33 +143,11 @@ theorem patternCount_reverse [LinearOrder α] [LinearOrder β]
     (l : List α) (p : List β) :
     l.reverse.patternCount p.reverse = l.patternCount p := by
   unfold patternCount
-  simp only [List.length_reverse]
-  have hperm := reverse_sublistsLen_perm p.length l
-  have hfiltered := hperm.filter (fun s => decide (s.SameOrderType p.reverse))
-  have hlen := hfiltered.length_eq
-  rw [List.filter_map] at hlen
-  have hfilter :
-      List.filter
-          ((fun s => decide (s.SameOrderType p.reverse)) ∘ List.reverse)
-          (l.sublistsLen p.length).reverse =
-        List.filter (fun s => decide (s.SameOrderType p))
-          (l.sublistsLen p.length).reverse := by
-    apply List.filter_congr
-    intro s hs
-    simp only [Function.comp_apply]
-    apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq, decide_eq_true_eq]
-    exact (sameOrderType_reverse_iff (l := s) (m := p)).symm
-  rw [hfilter] at hlen
-  have hrev := (List.reverse_perm (l.sublistsLen p.length)).filter
-    (fun s => decide (s.SameOrderType p))
-  have hrevlen := hrev.length_eq
-  have hlen' : (List.filter (fun s => decide (s.SameOrderType p.reverse))
-      (l.reverse.sublistsLen p.length)).length =
-      (List.filter (fun s => decide (s.SameOrderType p))
-        (l.sublistsLen p.length).reverse).length := by
-    simpa only [List.length_map] using hlen
-  exact hlen'.trans hrevlen
+  simp only [List.length_reverse, ← List.countP_eq_length_filter]
+  rw [(reverse_sublistsLen_perm _ l).countP_eq, List.countP_map,
+    (List.reverse_perm _).countP_eq]
+  exact List.countP_congr fun s _ => by
+    simpa using (sameOrderType_reverse_iff (l := s) (m := p)).symm
 
 end List
 

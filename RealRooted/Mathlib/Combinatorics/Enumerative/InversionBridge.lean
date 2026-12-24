@@ -218,21 +218,8 @@ private theorem patternCount_fin_two_nat {n : ℕ} (σ : Equiv.Perm (Fin n))
   simp only [List.SameOrderType, List.sameOrderTypeBool, List.length_cons,
     List.length_nil, zero_add, Nat.reduceAdd, List.get_eq_getElem, Fin.val_cast,
     Bool.dite_false_right_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨h, hs⟩
-    refine ⟨h, ?_⟩
-    intro i j
-    have hs' := hs i j
-    refine hs'.trans ?_
-    convert fin_two_list_lt_iff_nat_list_lt a b (Fin.cast h i) (Fin.cast h j)
-      using 1 <;> norm_num
-  · rintro ⟨h, hs⟩
-    refine ⟨h, ?_⟩
-    intro i j
-    have hs' := hs i j
-    refine hs'.trans ?_
-    convert (fin_two_list_lt_iff_nat_list_lt a b (Fin.cast h i) (Fin.cast h j)).symm
-      using 1 <;> norm_num
+  refine exists_congr fun h => forall₂_congr fun i j => iff_congr Iff.rfl ?_
+  simpa using fin_two_list_lt_iff_nat_list_lt a b (Fin.cast h i) (Fin.cast h j)
 
 /-- The `21` pattern count of a permutation equals its inversion number. -/
 theorem Equiv.Perm.patternCount_21_eq_inversionCount {n : ℕ}

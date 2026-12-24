@@ -344,34 +344,18 @@ private lemma card_filter_peak_insertion_eq (N : ℕ) (l : List ℕ)
     grind [IsPk]
 
 /-- Inserting a new maximum either preserves the peak count or raises it by one. -/
-private lemma peak_insertion_card_eq_or_eq_succ (N : ℕ) (l : List ℕ)
+private theorem peak_insertion_card_eq_or_eq_succ (N : ℕ) (l : List ℕ)
     (hN : ∀ x ∈ l, x < N) :
     ∀ j ∈ range (l.length + 1),
       (l.insertIdx j N).peakSet.card = l.peakSet.card ∨
         (l.insertIdx j N).peakSet.card = l.peakSet.card + 1 := by
-  set p := l.peakSet.card with hp
-  set L := l.length with hL
   intro j hj
   have hkey := pk_insert N l hN j (by simp at hj; lia)
-  rw [← hL] at hkey
-  have e1 : (if 0 < j ∧ IsPk l (j - 1) then 1 else 0) ≤
-      (if 0 < j ∧ j < L then 1 else 0) := by
-    split_ifs with h1 h2 <;> simp_all [IsPk]
-    lia
-  have e2 : (if IsPk l j then 1 else 0) ≤
-      (if 0 < j ∧ j < L then 1 else 0) := by
-    split_ifs with h1 h2 <;> simp_all [IsPk]
-  have e3 : (if 0 < j ∧ IsPk l (j - 1) then 1 else 0) +
-      (if IsPk l j then 1 else 0) ≤ 1 := by
-    by_cases h1 : 0 < j ∧ IsPk l (j - 1)
-    · have h2 := IsPk_not_succ h1.2
-      rw [Nat.sub_add_cancel h1.1] at h2
-      simp only [h1, h2, true_and, ite_true, ite_false]
-      lia
-    · simp only [h1, ite_false]
-      split_ifs <;> lia
-  have e4 : (if 0 < j ∧ j < L then 1 else 0) ≤ 1 := by split_ifs <;> lia
-  lia
+  have hb (h : IsPk l j) : 0 < j ∧ j < l.length := by unfold IsPk at h; lia
+  have ha (h : IsPk l (j - 1)) (h0 : 0 < j) : j < l.length ∧ ¬ IsPk l j := by
+    refine ⟨by unfold IsPk at h; lia, fun h' => IsPk_not_succ h ?_⟩
+    rwa [Nat.sub_add_cancel h0]
+  split_ifs at hkey <;> simp_all
 
 private lemma count_pk (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N)
     (hl : 1 ≤ l.length) (m : ℕ) :

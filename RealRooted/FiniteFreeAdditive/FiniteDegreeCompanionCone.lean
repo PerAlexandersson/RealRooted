@@ -183,29 +183,14 @@ private theorem parentCoefficient_eq_of_distinctRootCombination_eq
     (heq : distinctRootCompanionCombination h alpha w =
       distinctRootCompanionCombination h beta v) :
     alpha = beta := by
-  by_cases hhdeg : h.natDegree = 0
-  · have hC : h = C (h.coeff 0) := eq_C_of_natDegree_eq_zero hhdeg
-    have hc0 : h.coeff 0 ≠ 0 := by
-      intro hc0
-      apply hh0
-      rw [hC, hc0, C_0]
-    have hroots : h.roots.toFinset = ∅ := by
-      rw [hC]
-      simp
-    simp only [distinctRootCompanionCombination, distinctRootCompanionTail,
-      hroots, Finset.sum_empty, add_zero] at heq
-    have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 0) heq
-    simp only [coeff_C_mul] at hcoeff
-    exact mul_right_cancel₀ hc0 hcoeff
-  · have hhdeg_pos : 0 < h.natDegree := Nat.pos_of_ne_zero hhdeg
-    have hwdeg := natDegree_distinctRootCompanionTail_lt hh0 hhdeg_pos w
-    have hvdeg := natDegree_distinctRootCompanionTail_lt hh0 hhdeg_pos v
-    have hcoeff := congrArg (fun p : ℝ[X] => p.coeff h.natDegree) heq
-    simp only [distinctRootCompanionCombination, coeff_add, coeff_C_mul] at hcoeff
-    rw [coeff_eq_zero_of_natDegree_lt hwdeg,
-      coeff_eq_zero_of_natDegree_lt hvdeg, add_zero] at hcoeff
-    exact mul_right_cancel₀ (show h.coeff h.natDegree ≠ 0 from
-      leadingCoeff_ne_zero.mpr hh0) (by simpa only [add_zero] using hcoeff)
+  have hz (w : ℝ → ℝ) : (distinctRootCompanionTail h w).coeff h.natDegree = 0 := by
+    rcases h.natDegree.eq_zero_or_pos with h0 | hpos
+    · have : h.roots = 0 := Multiset.card_eq_zero.mp (Nat.le_zero.mp (h0 ▸ card_roots' h))
+      simp [distinctRootCompanionTail, this]
+    · exact coeff_eq_zero_of_natDegree_lt (natDegree_distinctRootCompanionTail_lt hh0 hpos w)
+  have hcoeff := congrArg (fun p : ℝ[X] => p.coeff h.natDegree) heq
+  simp only [distinctRootCompanionCombination, coeff_add, coeff_C_mul, hz, add_zero] at hcoeff
+  exact mul_right_cancel₀ (leadingCoeff_ne_zero.mpr hh0) hcoeff
 
 private theorem scalar_eq_zero_of_fullRoot_dvd_deletedFactor
     {h q : ℝ[X]} (hh0 : h ≠ 0) {u c : ℝ}

@@ -199,24 +199,11 @@ theorem pathWeightSum_eq_intervalProduct {R : Type*} [Semiring R]
   let _ := Quiver.Path.fintypeOfRank (stageRank S N) stageRank_decreases
     (a, i) (b, j)
   unfold pathWeightSum
-  calc
-    (∑ p : Quiver.Path (a, i) (b, j),
-        Quiver.Path.weight (edgeWeight diagonal subdiagonal) p) =
-        ∑ p : Quiver.Path.ExactLength (a, i) (b, j) n,
-          Quiver.Path.weight (edgeWeight diagonal subdiagonal) p.1 := by
-      symm
-      refine Fintype.sum_equiv
-        (equivExactLengthOfStageEq (a, i) (b, j) n hstage).symm _ _ ?_
-      rintro ⟨p, hp⟩
-      rfl
-    _ = (Quiver.Path.edgeSumMatrix (edgeWeight diagonal subdiagonal) ^ n)
-        (a, i) (b, j) :=
-      Quiver.Path.sum_weight_exactLength_eq_edgeSumMatrix_pow
-        (edgeWeight diagonal subdiagonal) (a, i) (b, j) n
-    _ = intervalProduct diagonal subdiagonal a.val n i j := by
-      rw [edgeSumMatrix_pow_apply diagonal subdiagonal a b i j n (by
-        have hb := b.isLt
-        lia), ite_eq_left hstage]
+  refine (Fintype.sum_equiv (equivExactLengthOfStageEq (a, i) (b, j) n hstage) _
+    (fun p : Quiver.Path.ExactLength (a, i) (b, j) n =>
+      Quiver.Path.weight (edgeWeight diagonal subdiagonal) p.1) fun p => rfl).trans ?_
+  rw [Quiver.Path.sum_weight_exactLength_eq_edgeSumMatrix_pow,
+    edgeSumMatrix_pow_apply diagonal subdiagonal a b i j n (by lia), ite_eq_left hstage]
 
 /-- There are no weighted chip paths to an earlier stage. -/
 theorem pathWeightSum_eq_zero_of_stage_lt {R : Type*} [Semiring R]

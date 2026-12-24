@@ -279,24 +279,16 @@ private theorem path_reverse_low_coeff (m : ℕ) :
       g.coeff 2 = (m + 1 : ℝ) * (m + 2) * (m + 3) * (m + 4) / 24 := by
   have hc (k : ℕ) (hk : k ≤ m + 2) :
       (pathMatchingPolynomial (2 * (m + 2))).reverse.coeff k =
-        ((m + 2 + k).choose (m + 2 - k) : ℝ) := by
+        ((m + 2 + k).choose (2 * k) : ℝ) := by
     rw [coeff_reverse, natDegree_pathMatchingPolynomial, Nat.mul_div_cancel_left _ two_pos,
-      revAt_le hk, coeff_pathMatchingPolynomial]
-    rw [show 2 * (m + 2) - (m + 2 - k) = m + 2 + k by lia]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hc 0 (by lia)]
-    simp only [Nat.add_zero, Nat.sub_zero, Nat.choose_self, Nat.cast_one]
-  · rw [hc 1 (by lia), show m + 2 - 1 = m + 1 by lia,
-      show m + 2 + 1 = m + 3 by lia,
-      Nat.choose_symm_of_eq_add (show m + 3 = (m + 1) + 2 by lia), Nat.cast_choose_two]
+      revAt_le hk, coeff_pathMatchingPolynomial, show 2 * (m + 2) - (m + 2 - k) = m + 2 + k by lia,
+      Nat.choose_symm_of_eq_add (show m + 2 + k = (m + 2 - k) + 2 * k by lia)]
+  refine ⟨by simp [hc 0 (by lia)], ?_, ?_⟩
+  · rw [hc 1 (by lia), mul_one, Nat.cast_choose_two]
     push_cast
     ring
-  · rw [hc 2 (by lia), show m + 2 - 2 = m by lia,
-      show m + 2 + 2 = m + 4 by lia,
-      Nat.choose_symm_of_eq_add (show m + 4 = m + 4 by rfl),
-      Nat.cast_choose ℝ (by lia), show m + 4 - 4 = m by lia]
-    have hM : (m.factorial : ℝ) ≠ 0 := by positivity
-    norm_num only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+  · rw [hc 2 (by lia), Nat.cast_choose ℝ (by lia), show m + 2 + 2 - 2 * 2 = m by lia]
+    simp [Nat.factorial_succ]
     field_simp
     ring
 

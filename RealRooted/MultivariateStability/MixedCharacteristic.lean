@@ -62,35 +62,16 @@ def pencil (As : Fin m → Matrix (Fin n) (Fin n) ℝ) :
 private theorem pencil_homogeneous
     (As : Fin m → Matrix (Fin n) (Fin n) ℝ) :
     (pencil As).IsHomogeneous n := by
-  unfold pencil realDetPencil
-  let M : Matrix (Fin n) (Fin n)
-      (MvPolynomial (Sum (Fin 1) (Fin m)) ℝ) := fun i j =>
-    MvPolynomial.C ((0 : Matrix (Fin n) (Fin n) ℝ) i j) +
-      ∑ k : Sum (Fin 1) (Fin m),
-        MvPolynomial.X k * MvPolynomial.C (pencilMatrices As k i j)
-  change Matrix.det M |>.IsHomogeneous n
-  have hentry : ∀ i j, (M i j).IsHomogeneous 1 := by
-    intro i j
-    dsimp [M]
-    simp only [map_zero, zero_add]
-    apply MvPolynomial.IsHomogeneous.sum
-    intro k hk
-    simpa [mul_comm] using
-      (MvPolynomial.isHomogeneous_X ℝ k).C_mul (pencilMatrices As k i j)
-  rw [Matrix.det_apply']
-  apply MvPolynomial.IsHomogeneous.sum
-  intro σ hσ
-  change (MvPolynomial.C (((Equiv.Perm.sign σ : ℤ) : ℝ)) *
-    ∏ i, M (σ i) i).IsHomogeneous n
-  have hp : (∏ i, M (σ i) i).IsHomogeneous
-      (∑ i : Fin n, 1) := by
-    apply MvPolynomial.IsHomogeneous.prod
-    intro i hi
-    simpa using (hentry (σ i) i)
-  have hm :=
-    (MvPolynomial.isHomogeneous_C (Fin 1 ⊕ Fin m)
-      (((Equiv.Perm.sign σ : ℤ) : ℝ))).mul hp
-  simpa using hm
+  simp only [pencil, realDetPencil, mvDetPencil, Matrix.zero_apply, map_zero, zero_add]
+  erw [Matrix.det_apply']
+  refine MvPolynomial.IsHomogeneous.sum _ _ _ fun σ _ => ?_
+  simpa using (MvPolynomial.isHomogeneous_C _ (((Equiv.Perm.sign σ : ℤ) : ℝ))).mul
+    (MvPolynomial.IsHomogeneous.prod Finset.univ
+      (fun i => ∑ k, MvPolynomial.X k * MvPolynomial.C (pencilMatrices As k (σ i) i))
+      (fun _ => 1)
+      fun i _ => MvPolynomial.IsHomogeneous.sum _ _ 1 fun k _ => by
+        simpa [mul_comm] using
+          (MvPolynomial.isHomogeneous_X ℝ k).C_mul (pencilMatrices As k (σ i) i))
 
 private theorem totalDegree_pderiv_le
     {σ : Type*} {P : MvPolynomial σ ℝ} (i : σ) :
