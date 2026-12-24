@@ -66,27 +66,13 @@ private theorem modulus_sub_transition_ge_one_sub_cos {θ : ℝ} (hθ : θ ∈ I
     _ ≤ (scale 1 * ((1 + d) / 2)) ^ 2 :=
       (sq_le_sq₀ hc.le (by positivity)).2 (scale_le_transition hd hD.le)
     _ = _ := by rw [mul_pow, scale_one_sq]; ring
-  have hrec : 1 / ((4 / 27 : ℝ) * (1 + d) ^ 2) ≤ 1 / (scale d ^ 2) :=
-    one_div_le_one_div_of_le (pow_pos hc 2) hcsq
-  have hpos : 0 < (1 + d) ^ 2 := by positivity
-  have hdd : d ^ 2 ≤ d := by nlinarith [mul_nonneg hd.le (sub_nonneg.mpr hD.le)]
-  have hcoeff : (1 + d) ^ 2 ≤ (27 / 16 : ℝ) * (3 + d) := by nlinarith
-  have hdsub : 0 ≤ 1 - d := sub_nonneg.mpr hD.le
-  have hnum := mul_le_mul_of_nonneg_right hcoeff hdsub
+  have h1 : 1 - d + 27 / 16 ≤ 1 / scale d ^ 2 := by
+    rw [le_div_iff₀ (pow_pos hc 2)]
+    nlinarith [mul_le_mul_of_nonneg_right hcsq (by linarith : 0 ≤ 1 - d + 27 / 16),
+      mul_nonneg (sub_nonneg.2 hD.le) (by nlinarith : 0 ≤ 65 / 4 - 5 / 4 * d - 4 * d ^ 2)]
   change 1 - d ≤ (scale d ^ 2)⁻¹ - 1 - 11 / 16
-  calc
-    _ ≤ (27 / 16 : ℝ) * (1 - d) * (3 + d) / (1 + d) ^ 2 :=
-      (le_div_iff₀ hpos).2 (by
-        calc
-          _ = (1 + d) ^ 2 * (1 - d) := by ring
-          _ ≤ (27 / 16 : ℝ) * (3 + d) * (1 - d) := hnum
-          _ = _ := by ring)
-    _ = 1 / ((4 / 27 : ℝ) * (1 + d) ^ 2) - 1 - 11 / 16 := by
-      field_simp [(show 0 < 1 + d by positivity).ne']
-      ring
-    _ ≤ _ := by
-      rw [inv_eq_one_div]
-      exact sub_le_sub_right (sub_le_sub_right hrec 1) (11 / 16)
+  rw [inv_eq_one_div]
+  linarith
 
 private theorem one_sub_cos_ge_inv_sq {θ : ℝ} {n : ℕ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2))
     (hn : 150 ≤ n) (hangle : (2 : ℝ) / (n : ℝ) ≤ θ) :

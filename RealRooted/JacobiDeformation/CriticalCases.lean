@@ -130,33 +130,21 @@ private theorem rawJacobiKernel_div_eval_top_pos_of_ratio
       (exceptional_prev_root_kernel_sign hm3 hα hβ hδ hδ1 hr hz).2.2
 
 /-- A negative-power coordinate identity transfers a positive top-product sign to its image. -/
-private lemma mul_image_pos_of_coordinate_identity
+private theorem mul_image_pos_of_coordinate_identity
     {m : ℕ} {xi P top image kernel : ℝ}
     (hxi : xi < 0) (hP : 0 < P) (himage : image ≠ 0)
     (hcoord : xi ^ m * top = (-1 : ℝ) ^ m * P * image)
     (hkernel : 0 < kernel * top) : 0 < kernel * image := by
   have hsign : (-1 : ℝ) ^ m * (-1 : ℝ) ^ m = 1 := by
-    rw [← pow_add, show m + m = 2 * m by lia, pow_mul]
-    norm_num
-  have hscale : 0 < (-1 : ℝ) ^ m * xi ^ m := by
     rw [← mul_pow]
-    exact pow_pos (by linarith) m
-  have hcoord' :
-      ((-1 : ℝ) ^ m * xi ^ m) * top = P * image := by
-    calc
-      _ = (-1 : ℝ) ^ m * (xi ^ m * top) := by ring
-      _ = (-1 : ℝ) ^ m * ((-1 : ℝ) ^ m * P * image) := by rw [hcoord]
-      _ = _ := by rw [show (-1 : ℝ) ^ m * ((-1 : ℝ) ^ m * P * image) =
-          ((-1 : ℝ) ^ m * (-1 : ℝ) ^ m) * P * image by ring, hsign, one_mul]
+    simp
+  have hcoord' : (-xi) ^ m * top = P * image := by
+    rw [neg_pow]
+    linear_combination (-1 : ℝ) ^ m * hcoord + P * image * hsign
   have htopImage : 0 < top * image := by
-    have hright : 0 < P * image ^ 2 := mul_pos hP (sq_pos_of_ne_zero himage)
-    have hleft : 0 < ((-1 : ℝ) ^ m * xi ^ m) * (top * image) := by
-      calc
-        _ = (((-1 : ℝ) ^ m * xi ^ m) * top) * image := by ring
-        _ = (P * image) * image := by rw [hcoord']
-        _ = P * image ^ 2 := by ring
-        _ > 0 := hright
-    exact pos_of_mul_pos_right hleft hscale.le
+    refine pos_of_mul_pos_right (a := (-xi) ^ m) ?_ (pow_pos (by linarith) m).le
+    rw [← mul_assoc, hcoord', mul_assoc]
+    exact mul_pos hP (mul_self_pos.2 himage)
   exact mul_pos_of_two_reference_products hkernel htopImage
 
 /-- At a nonroot critical point of the delta-zero image product, the

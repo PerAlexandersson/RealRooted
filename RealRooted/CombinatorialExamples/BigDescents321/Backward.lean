@@ -191,43 +191,25 @@ theorem muBack_mul_envConst_mem {k : ℕ} : ∀ l, 2 * l + 1 ≤ k →
   | l + 1, h => by
     obtain ⟨h0, h1⟩ := muBack_mul_envConst_mem (k := k) l (by lia)
     obtain ⟨p, rfl⟩ : ∃ p, k = 2 * l + 3 + p := ⟨k - 2 * l - 3, by lia⟩
-    have hf : (2 * ((2 * l + 3 + p : ℕ) : ℝ) - 2 * ((2 * l : ℕ) : ℝ) + 1) /
-          (((2 * l + 3 + p : ℕ) : ℝ) - ((2 * l : ℕ) : ℝ) + 1) *
-        ((2 * ((2 * l + 3 + p : ℕ) : ℝ) - 2 * ((2 * l + 1 : ℕ) : ℝ) + 1) /
-          (((2 * l + 3 + p : ℕ) : ℝ) - ((2 * l + 1 : ℕ) : ℝ) + 1)) *
-        (1 / 2 - etaBack (2 * l + 3 + p) (2 * l + 1)) =
-          (2 * ((p : ℝ) + 2) ^ 2 + 4 * ((p : ℝ) + 2) + 3) /
-            (2 * (((p : ℝ) + 2) + 1) * (((p : ℝ) + 2) + 2)) := by
-      simp only [etaBack, show 2 * l + 1 < 2 * l + 3 + p by lia, ↓reduceIte, gammaR,
-        show 2 * l + 3 + p - (2 * l + 1) = p + 2 by lia]
-      push_cast
-      have : (2 * ((p : ℝ) + 2) + 1) ≠ 0 := by positivity
-      have : (2 * ((p : ℝ) + 2) + 3) ≠ 0 := by positivity
-      have : ((2 * (l : ℝ) + 3 + p) - 2 * l + 1) ≠ 0 := by
-        have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
-      have : ((2 * (l : ℝ) + 3 + p) - (2 * l + 1) + 1) ≠ 0 := by
-        have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
-      field_simp
-      ring
-    have e : muBack (2 * l + 3 + p) (2 * (l + 1)) *
-        PathEnvelope.envConst (etaBack (2 * l + 3 + p)) (l + 1) =
-        muBack (2 * l + 3 + p) (2 * l) * PathEnvelope.envConst (etaBack (2 * l + 3 + p)) l *
-          ((2 * ((p : ℝ) + 2) ^ 2 + 4 * ((p : ℝ) + 2) + 3) /
-            (2 * (((p : ℝ) + 2) + 1) * (((p : ℝ) + 2) + 2))) := by
-      rw [← hf, show 2 * (l + 1) = 2 * l + 1 + 1 by ring, muBack, prod_range_succ,
-        prod_range_succ, PathEnvelope.envConst, prod_range_succ, ← muBack,
-        ← PathEnvelope.envConst]
-      push_cast
-      ring
     have hp : (0 : ℝ) ≤ p := p.cast_nonneg
-    have fpos : 0 ≤ (2 * ((p : ℝ) + 2) ^ 2 + 4 * ((p : ℝ) + 2) + 3) /
-        (2 * (((p : ℝ) + 2) + 1) * (((p : ℝ) + 2) + 2)) := by positivity
-    have fle : (2 * ((p : ℝ) + 2) ^ 2 + 4 * ((p : ℝ) + 2) + 3) /
-        (2 * (((p : ℝ) + 2) + 1) * (((p : ℝ) + 2) + 2)) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      nlinarith
+    obtain ⟨f, hf0, hf1, e⟩ : ∃ f : ℝ, 0 ≤ f ∧ f ≤ 1 ∧
+        muBack (2 * l + 3 + p) (2 * (l + 1)) *
+          PathEnvelope.envConst (etaBack (2 * l + 3 + p)) (l + 1) =
+        muBack (2 * l + 3 + p) (2 * l) * PathEnvelope.envConst (etaBack (2 * l + 3 + p)) l * f := by
+      refine ⟨(2 * ((p : ℝ) + 2) ^ 2 + 4 * ((p : ℝ) + 2) + 3) /
+        (2 * (((p : ℝ) + 2) + 1) * (((p : ℝ) + 2) + 2)), by positivity, ?_, ?_⟩
+      · rw [div_le_one (by positivity)]
+        nlinarith
+      · rw [show 2 * (l + 1) = 2 * l + 1 + 1 by ring, muBack, prod_range_succ, prod_range_succ,
+          PathEnvelope.envConst, prod_range_succ, ← muBack, ← PathEnvelope.envConst]
+        simp only [etaBack, show 2 * l + 1 < 2 * l + 3 + p by lia, ↓reduceIte, gammaR,
+          show 2 * l + 3 + p - (2 * l + 1) = p + 2 by lia]
+        push_cast
+        ring_nf
+        field_simp
+        ring
     rw [e]
-    exact ⟨mul_nonneg h0 fpos, by nlinarith⟩
+    exact ⟨mul_nonneg h0 hf0, (mul_le_of_le_one_right h0 hf1).trans h1⟩
 
 /-- The envelope `|H_(2l)(c)| ≤ (1 - c²) + H_(2l)(1) c²` for `|c| ≤ 1` and `2l < k`. -/
 theorem abs_backH_le {k l : ℕ} (h : 2 * l + 1 ≤ k) {x : ℝ} (hx : |x| ≤ 1) :

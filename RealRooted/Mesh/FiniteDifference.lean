@@ -656,25 +656,17 @@ private theorem meshDifference_rootReplacementChain_interl (rs : List ℝ)
     StrictInterl
       (meshDifference α lam (rootReplacementChain rs β 0))
       (meshDifference α lam (rootReplacementChain rs β rs.length)) := by
-  let F : ℕ → ℝ[X] := fun k => meshDifference α lam (rootReplacementChain rs β k)
-  have hcons : ∀ k, 0 ≤ k → k < 2 * rs.length - 1 →
-      StrictInterl (F k) (F (k + 1)) := by
-    intro k _ hk
-    have hstep := meshDifference_rootReplacementChain_step rs hα hαβ hlam hgap hk
-    rcases hstep with hzero | hstable
-    · exact False.elim (meshDifference_rootReplacementChain_nonzero rs β α lam
-        hlam1 k hzero)
-    · exact meshDifference_rootReplacementChain_strict_of_stable rs β α lam
-        hlam1 (by lia) (by lia) hn hstable
-  have hstep := meshDifference_rootReplacementChain_endpoint rs hα hαβ hlam hgap hn
-  have hext : StrictInterl (F 0) (F (2 * rs.length - 1)) := by
-    rcases hstep with hzero | hstable
-    · exact False.elim (meshDifference_rootReplacementChain_nonzero rs β α lam
-        hlam1 0 hzero)
-    · exact meshDifference_rootReplacementChain_strict_of_stable rs β α lam
-        hlam1 (by lia) (by lia) hn hstable
-  exact strictInterl_chain_of_consecutive_of_endpoint F 0 (2 * rs.length - 1)
-    hcons hext 0 rs.length (by lia) (by lia) (by lia)
+  have hnz := meshDifference_rootReplacementChain_nonzero rs β α lam hlam1
+  have hstr {i j : ℕ} (hi : i < 2 * rs.length) (hj : j < 2 * rs.length) :=
+    meshDifference_rootReplacementChain_strict_of_stable rs β α lam hlam1 hi hj hn
+  exact strictInterl_chain_of_consecutive_of_endpoint
+    (fun k => meshDifference α lam (rootReplacementChain rs β k)) 0 (2 * rs.length - 1)
+    (fun k _ hk => hstr (by lia) (by lia)
+      ((meshDifference_rootReplacementChain_step rs hα hαβ hlam hgap hk).resolve_left (hnz k)))
+    (hstr (by lia) (by lia)
+      ((meshDifference_rootReplacementChain_endpoint rs hα hαβ hlam hgap hn).resolve_left
+        (hnz 0)))
+    0 rs.length (by lia) (by lia) (by lia)
 
 private theorem meshDifference_rootPolynomial_meshGE (rs : List ℝ)
     {α β lam : ℝ} (hα : 0 < α) (hαβ : α ≤ β) (hlam : 0 < lam)

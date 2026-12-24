@@ -153,29 +153,17 @@ theorem morrisDownsetMsymm_linearIndependent {N q : ℕ}
     LinearIndependent ℝ (morrisDownsetMsymm q lambda) := by
   rw [Fintype.linearIndependent_iff]
   intro g hg i
-  let d : Fin q →₀ ℕ :=
-    Finsupp.equivFunOnFinite.symm (fun j => i.1.part j)
-  have hdApply (j : Fin q) : d j = i.1.part j := by simp [d]
+  let d : Fin q →₀ ℕ := Finsupp.equivFunOnFinite.symm (fun j => i.1.part j)
   have hdSum : d.sum (fun _ e => e) = N := by
-    rw [Finsupp.sum_fintype d (fun _ e => e) (by simp)]
-    simpa only [hdApply] using sum_partition_part_fin i.1 i.2.2
-  let s : Sym (Fin q) N :=
-    ⟨Finsupp.toMultiset d,
-      Finsupp.card_toMultiset d |>.trans hdSum⟩
-  have hsCount (j : Fin q) : s.1.count j = i.1.part j := by simp [s, hdApply]
+    simpa [d, Finsupp.sum_fintype] using sum_partition_part_fin i.1 i.2.2
+  let s : Sym (Fin q) N := ⟨Finsupp.toMultiset d, (Finsupp.card_toMultiset d).trans hdSum⟩
   have hsShape : Nat.Partition.ofSym s = i.1 :=
-    ofSym_eq_of_count_eq_part i.1 i.2.2 s hsCount
+    ofSym_eq_of_count_eq_part i.1 i.2.2 s fun j => by simp [s, d]
   have hcoeff (j : MorrisDownsetIndex q lambda) :
-      (morrisDownsetMsymm q lambda j).coeff d =
-        if i = j then 1 else 0 := by
+      (morrisDownsetMsymm q lambda j).coeff d = if i = j then 1 else 0 := by
     rw [morrisDownsetMsymm, coeff_msymm j.1 d hdSum, hsShape]
-    congr 1
-    exact propext Subtype.coe_inj
-  have hc := congrArg (MvPolynomial.lcoeff ℝ d) hg
-  simpa only [map_sum, map_smul, map_zero, MvPolynomial.lcoeff_apply,
-    hcoeff, smul_eq_mul,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true] using hc
+    simp [Subtype.ext_iff]
+  simpa [hcoeff] using congrArg (MvPolynomial.lcoeff ℝ d) hg
 
 /-- The submodule of `MvPolynomial (Fin q) ℝ` spanned by the monomial symmetric
 polynomials indexed by partitions dominated by `lambda`. -/

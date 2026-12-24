@@ -218,24 +218,11 @@ theorem monomerRodRow_succ
     Nat.succ_sub_succ_eq_sub]
   simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, map_neg,
     X_mul_C, zero_sub, monomerRodRow]
-  have hbackground :
-      ∑ j ∈ Finset.range (n + 1),
-          (if j = 0 then -C b else 0) *
-            rationalRodRow [b] c r xs (n - j) =
-        -C b * rationalRodRow [b] c r xs n := by
-    rw [Finset.sum_eq_single 0]
-    · simp
-    · intro j hj hj0
-      simp [hj0]
-    · simp
-  simp_rw [sub_mul]
-  rw [Finset.sum_sub_distrib, hbackground]
+  simp_rw [sub_mul, ite_mul, zero_mul, Finset.sum_sub_distrib]
+  simp only [Finset.sum_ite_eq', Finset.mem_range, Nat.succ_pos, ite_true, Finset.mul_sum,
+    Nat.sub_zero]
   ring_nf
-  congr 1
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  ring
+  simp only [mul_comm X]
 
 /-- The same recurrence with the marked coefficients exposed as the guarded
 optional-rise inventory. -/

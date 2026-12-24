@@ -165,30 +165,22 @@ theorem monicRow_add_isSimpleRealRooted (n : ℕ) (t : ℝ) :
       ((natDegree_C_mul_le _ _).trans_lt (by
         rw [(monicRow_isMonicOfDegree n).natDegree_eq]; lia))
   have h := monicRow_strictInterl n
-  have hp := hasPosLeadingCoeff_of_monic (monicRow_isMonicOfDegree n).monic
-  have hq := hasPosLeadingCoeff_of_monic (monicRow_isMonicOfDegree (n + 1)).monic
   have hs : F.Splits := by
-    simpa only [C_1, one_mul, add_comm] using
-      allComboRealRooted_of_strictInterl h.1 t 1
+    simpa only [C_1, one_mul, add_comm] using allComboRealRooted_of_strictInterl h.1 t 1
   have hsign : ∀ r, F.IsRoot r → 0 < (monicRow n).eval r * F.derivative.eval r := by
     intro r hr
-    have he : (monicRow (n + 1)).eval r + t * (monicRow n).eval r = 0 := by
-      simpa only [F, IsRoot.def, eval_add, eval_mul, eval_C] using hr
-    have hw := wronskian_eval_pos_of_strictInterl hp hq h.1 h.2
+    have hw := wronskian_eval_pos_of_strictInterl
+      (hasPosLeadingCoeff_of_monic (monicRow_isMonicOfDegree n).monic)
+      (hasPosLeadingCoeff_of_monic (monicRow_isMonicOfDegree (n + 1)).monic) h.1 h.2
       (by rw [(monicRow_isMonicOfDegree (n + 1)).natDegree_eq]; lia) r
-    have hid : (monicRow n).eval r * F.derivative.eval r =
-        (wronskian (monicRow n) (monicRow (n + 1))).eval r := by
-      simp only [F, derivative_add, derivative_C_mul, eval_add, eval_mul,
-        eval_C, wronskian, eval_sub]
-      linear_combination (monicRow n).derivative.eval r * he
-    rwa [hid]
+    simp only [F, IsRoot.def, derivative_add, derivative_C_mul, eval_add, eval_mul, eval_C,
+      wronskian, eval_sub] at hr hw ⊢
+    linear_combination hw - (monicRow n).derivative.eval r * hr
   have hi := (MaWang.interlaces_of_eval_mul_derivative_pos hs
     (hasPosLeadingCoeff_of_monic hm.monic) (by
       rw [hm.natDegree_eq, (monicRow_isMonicOfDegree n).natDegree_eq]; lia) hsign).toStrictInterl
-  refine ⟨hm.monic.ne_zero, hs, (hi.hasSimpleRoots_of_no_common_root ?_).2⟩
-  intro r hr
-  have hh := hsign r hr.2
-  simp only [hr.1.eq_zero, zero_mul, lt_self_iff_false] at hh
+  exact ⟨hm.monic.ne_zero, hs, (hi.hasSimpleRoots_of_no_common_root fun r hr => by
+    simpa only [hr.1.eq_zero, zero_mul, lt_self_iff_false] using hsign r hr.2).2⟩
 
 /-- Multiplication of a monomial by an arbitrary real linear factor has a
 simply real-rooted arctangent image. -/

@@ -205,31 +205,21 @@ theorem motzkinRef_splits_nodup (k : ℕ) :
   set M := (motzkinRef k : ℝ[X])
   set P := (refMonic k).roots.toFinset.filter (0 < ·)
   have hM0 : M ≠ 0 := motzkinRef_ne_zero k
-  have hsub : P.image (fun a ↦ 1 - (a ^ 2)⁻¹) ⊆ M.roots.toFinset := by
-    intro x hx
-    obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
-    obtain ⟨har, ha0⟩ := mem_filter.mp ha
-    have hroot : (refMonic k).IsRoot a :=
-      (mem_roots (refMonic_ne_zero k)).mp (Multiset.mem_toFinset.mp har)
-    have hG : aeval a (gegen k) = 0 := by rw [aeval_gegen_eq, hroot.eq_zero, mul_zero]
-    have h := aeval_refHom (ne_of_gt ha0) k
-    rw [refHom_eq_C_mul, map_mul, aeval_C, hG, mul_zero] at h
-    have hpow : (a / 2) ^ k ≠ 0 := pow_ne_zero _ (by positivity)
-    rw [Multiset.mem_toFinset, mem_roots hM0]
-    exact (mul_eq_zero.mp h.symm).resolve_left hpow
-  have hinj : Set.InjOn (fun a : ℝ ↦ 1 - (a ^ 2)⁻¹) P := by
-    intro a ha b hb hab
-    have ha0 := (mem_filter.mp ha).2
-    have hb0 := (mem_filter.mp hb).2
-    have h2 : a ^ 2 = b ^ 2 := by
-      have : (a ^ 2)⁻¹ = (b ^ 2)⁻¹ := by simpa using hab
-      exact inv_injective this
-    exact (pow_left_inj₀ ha0.le hb0.le two_ne_zero).mp h2
-  have hcard : P.card ≤ M.roots.toFinset.card :=
-    (card_image_of_injOn hinj).symm.le.trans (card_le_card hsub)
+  have hcard : P.card ≤ M.roots.toFinset.card := by
+    refine card_le_card_of_injOn (fun a ↦ 1 - (a ^ 2)⁻¹) (fun a ha ↦ ?_) fun a ha b hb hab ↦ ?_
+    · obtain ⟨har, ha0⟩ := mem_filter.mp ha
+      have hroot := (mem_roots (refMonic_ne_zero k)).mp (Multiset.mem_toFinset.mp har)
+      have h := aeval_refHom (ne_of_gt ha0) k
+      rw [refHom_eq_C_mul, map_mul, aeval_C, aeval_gegen_eq, hroot.eq_zero, mul_zero,
+        mul_zero] at h
+      rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hM0]
+      exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero _ (by positivity))
+    · have ha0 := (mem_filter.mp ha).2
+      have hb0 := (mem_filter.mp hb).2
+      simpa [pow_left_inj₀ ha0.le hb0.le two_ne_zero] using hab
+  have hle1 := Multiset.toFinset_card_le M.roots
+  have hle2 := card_roots' M
   have hdeg : M.natDegree = k / 2 := natDegree_motzkinRef k
-  have hle1 : M.roots.toFinset.card ≤ Multiset.card M.roots := Multiset.toFinset_card_le _
-  have hle2 : Multiset.card M.roots ≤ M.natDegree := card_roots' M
   have hP := le_card_pos_roots_refMonic k
   exact ⟨splits_iff_card_roots.mpr (by lia),
     Multiset.toFinset_card_eq_card_iff_nodup.mp (by lia)⟩

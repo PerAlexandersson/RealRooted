@@ -115,27 +115,20 @@ private theorem motzkinRows_certificate :
 
 private theorem motzkinRef_eq_motzkinList (k : ℕ) (hk : k ≤ 22) :
     (motzkinRef k : ℝ[X]) = ofList (motzkinList k) := by
-  revert hk
   induction k using Nat.strong_induction_on with
-  | ind k ih =>
-    match k with
-    | 0 => intro _; simp [motzkinList, motzkinRows, ofList_singleton]
-    | 1 =>
-      intro _
-      rw [motzkinRef_one]
-      change (2 : ℝ[X]) = ofList [2]
+  | _ k ih =>
+    rcases k with _ | _ | k
+    · simp [motzkinList, motzkinRows, ofList_singleton]
+    · rw [motzkinRef_one]
       exact two_eq_ofList
-    | k + 2 =>
-      intro hk
-      have hsum :
+    · have hsum :
           ∑ i ∈ Finset.range (k + 1),
               (motzkinRef i : ℝ[X]) * motzkinRef (k - i) =
             ofList (sumList (fun i ↦ mulList (motzkinList i) (motzkinList (k - i))) (k + 1)) := by
         rw [ofList_sumList]
         refine Finset.sum_congr rfl fun i hi ↦ ?_
         have hi' := Finset.mem_range.mp hi
-        rw [ih i (by lia) (by lia),
-          ih (k - i) (by lia) (by lia), ← ofList_mulList]
+        rw [ih i (by lia) (by lia), ih (k - i) (by lia) (by lia), ← ofList_mulList]
       rw [motzkinRef_add_two, ih (k + 1) (by lia) (by lia), hsum, two_eq_ofList,
         ← ofList_mulList, ← ofList_zero_cons, ← ofList_addList]
       exact congrArg ofList (motzkinRows_certificate.2.2 ⟨k, by lia⟩).symm

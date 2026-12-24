@@ -205,27 +205,17 @@ private theorem middle_criterion_iff_distance_sq {s j w : ℝ}
     (0 ≤ s ∨ s ^ 2 ≤ 4 * w * j) ∧
         (s ≤ j ∨ (j - s) ^ 2 ≤ 4 * w * j) ↔
       couplingIntervalDistance s j ^ 2 ≤ 4 * w * j := by
-  by_cases hs₀ : 0 ≤ s
-  · by_cases hsj : s ≤ j
-    · have hdist : couplingIntervalDistance s j = 0 := by
-        simp only [couplingIntervalDistance]
-        rw [max_eq_left (max_le (by linarith) (by linarith))]
-      have hnonneg : 0 ≤ 4 * w * j := by positivity
-      simp [hs₀, hsj, hdist, hnonneg]
-    · have hdist : couplingIntervalDistance s j = s - j := by
-        simp only [couplingIntervalDistance]
-        rw [max_eq_right (by linarith : -s ≤ s - j),
-          max_eq_right (by linarith : 0 ≤ s - j)]
-      simp only [hs₀, true_or, hsj, false_or, hdist]
-      ring_nf
-      simp only [true_and]
-  · have hsj : s ≤ j := by linarith
-    have hdist : couplingIntervalDistance s j = -s := by
-      simp only [couplingIntervalDistance]
-      rw [max_eq_left (by linarith : s - j ≤ -s),
-        max_eq_right (by linarith : 0 ≤ -s)]
-    simp only [hs₀, false_or, hsj, true_or, and_true, hdist]
-    ring_nf
+  have hnn : 0 ≤ 4 * w * j := by positivity
+  unfold couplingIntervalDistance
+  rcases lt_or_ge s 0 with hs | hs
+  · rw [max_eq_left (by linarith : s - j ≤ -s), max_eq_right (by linarith : 0 ≤ -s)]
+    simp [hs.not_ge, show s ≤ j by linarith]
+  rcases le_or_gt s j with hsj | hsj
+  · rw [max_eq_left (max_le (by linarith) (by linarith))]
+    simp [hs, hsj, hnn]
+  · rw [max_eq_right (by linarith : -s ≤ s - j), max_eq_right (by linarith : 0 ≤ s - j),
+      show (j - s) ^ 2 = (s - j) ^ 2 by ring]
+    simp [hs, hsj.not_ge]
 
 /-- On the nonconstant boundary `j₁ > 0`, the least allowed coupling is
 the squared distance of `s₁` from `[0, j₁]`, divided by `4j₁`. -/

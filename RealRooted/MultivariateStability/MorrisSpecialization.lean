@@ -173,18 +173,11 @@ theorem morrisConstantTermAt_mul {K : Type*} [Field K] (m q : ℕ)
     rw [map_mul, map_inv₀]
     dsimp only [D]
     rw [rescaleTower_morrisVandermonde, mul_inv, ← map_inv₀, mul_assoc]
-    congr 1
-    congr 1
+    congr 2
     simp only [map_prod, map_add, map_one, map_mul, rescaleTower_C, rescaleTower_X]
-    apply prod_congr rfl
-    intro r _
-    apply prod_congr rfl
-    intro i _
-    ring
+    exact prod_congr rfl fun r _ => prod_congr rfl fun i _ => by ring
   have h := constantTerm_rescaleTower a m f
   rw [hs, constantTerm_C_mul] at h
-  change ((a : K) ^ N)⁻¹ * morrisConstantTermAt m q (fun r => (a : K) * b r) =
-    morrisConstantTermAt m q b at h
   exact (inv_mul_eq_iff_eq_mul₀ (pow_ne_zero _ a.ne_zero)).mp h
 
 private theorem coeff_eval₂_C_mul_X {σ : Type*} (P : MvPolynomial σ ℚ)
@@ -299,19 +292,10 @@ private theorem morrisBivariateConstantTermAt_inv {K : Type*} [Field K] (m : ℕ
     exact add_comm _ _
   rw [morrisBivariateConstantTermAt, morrisConstantTermAt_twoBlock]
   simp_rw [hfactor _ y hy, hfactor _ w hw, mul_pow]
-  have heq :
-      (∏ i : Fin m,
-        (IteratedLaurentSeries.C m y ^ m *
-          (1 + IteratedLaurentSeries.C m y⁻¹ * IteratedLaurentSeries.X m i) ^ m) *
-        (IteratedLaurentSeries.C m w ^ m *
-          (1 + IteratedLaurentSeries.C m w⁻¹ * IteratedLaurentSeries.X m i) ^ m)) =
-      IteratedLaurentSeries.C m ((y * w) ^ (m * m)) *
-        ∏ i : Fin m,
-          (1 + IteratedLaurentSeries.C m y⁻¹ * IteratedLaurentSeries.X m i) ^ m *
-            (1 + IteratedLaurentSeries.C m w⁻¹ * IteratedLaurentSeries.X m i) ^ m := by
-    simp only [mul_mul_mul_comm, prod_mul_distrib, prod_const, ← mul_pow, ← map_mul,
-      ← pow_mul, card_univ, Fintype.card_fin, ← map_pow]
-  rw [heq, mul_left_comm, constantTerm_C_mul, mul_pow]
+  rw [← constantTerm_C_mul, mul_left_comm]
+  congr 2
+  simp only [mul_mul_mul_comm, prod_mul_distrib, prod_const, ← mul_pow, ← map_mul,
+    ← pow_mul, card_univ, Fintype.card_fin, ← map_pow]
 
 /-- The algebraic identity of Liu--Zhang Proposition 5.7 at nonzero field parameters,
 proved for the actual ordered constant terms without assuming their stability. -/
@@ -347,13 +331,7 @@ theorem morrisBivariateConstantTermPolynomial_eq (m : ℕ) :
         MvPolynomial.rename (morrisTwoBlockAlphabet m (0 : Fin 2) 1)
           (morrisConstantTermPolynomial m (m + m)) := by
   apply MvPolynomial.funext_set (fun _ : Fin 2 => {x : ℚ | x ≠ 0})
-    (fun _ => by
-      have hs : (Set.univ \ {(0 : ℚ)}).Infinite :=
-        Set.infinite_univ.sdiff (Set.finite_singleton 0)
-      convert hs using 1
-      ext x
-      simp only [Set.mem_ofPred_eq, Set.mem_sdiff, Set.mem_univ, Set.mem_singleton_iff,
-        true_and])
+    (fun _ => (Set.finite_singleton (0 : ℚ)).infinite_compl)
   intro b hb
   have hy : b 0 ≠ 0 := hb 0 (Set.mem_univ _)
   have hw : b 1 ≠ 0 := hb 1 (Set.mem_univ _)
