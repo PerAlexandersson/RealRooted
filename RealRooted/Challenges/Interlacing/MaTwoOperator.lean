@@ -37,7 +37,7 @@ objects = ["Interval operators"]
 property = "interlacing"
 name = "RealRooted.MaTwoOperator.strictInterl_op_op_iff"
 module = "RealRooted.MaTwoOperator.TheoremB"
-label = "$L_{\\alpha,\\beta}F\\prec L_{a,b}G$ for all admissible pairs iff $0\\le\\alpha-a\\le1$ and $0\\le\\beta-b\\le1$"
+label = "$L_{\\alpha,\\beta}F\\prec L_{a,b}G$ for all admissible pairs iff the range holds"
 headline = true
 
 [[theorems]]
