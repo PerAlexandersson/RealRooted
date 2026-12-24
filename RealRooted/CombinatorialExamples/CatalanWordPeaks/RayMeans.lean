@@ -115,26 +115,17 @@ private theorem nearMean_norm_sub_one_le {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : 
       (∫ s in Ioi (0 : ℝ), ‖nearAmplitude d s - 1‖ * BetaMoments.rayWeight n s) /
         BetaMoments.mass n := by
   have hpos := BetaMoments.mass_pos hn
-  have hmass : (BetaMoments.mass n : ℂ) ≠ 0 := ofReal_ne_zero.mpr hpos.ne'
-  have hcast : (∫ s in Ioi (0 : ℝ), (BetaMoments.rayWeight n s : ℂ)) =
-      (BetaMoments.mass n : ℂ) := integral_complex_ofReal
   have hw : IntegrableOn (fun s => (BetaMoments.rayWeight n s : ℂ)) (Ioi 0) :=
     (rayWeight_integrable hn).ofReal
-  have hi := weightedNear_integrable hd hD hn
-  rw [nearMean_eq_weighted, div_sub_one hmass]
   have hdiff : (∫ s in Ioi (0 : ℝ), weightedNear d n s) - (BetaMoments.mass n : ℂ) =
       ∫ s in Ioi (0 : ℝ), (weightedNear d n s - (BetaMoments.rayWeight n s : ℂ)) := by
-    rw [integral_sub hi hw, hcast]
-  rw [hdiff, norm_div, norm_real, Real.norm_eq_abs, abs_of_pos hpos]
-  apply div_le_div_of_nonneg_right _ hpos.le
-  have h := norm_integral_le_integral_norm
-    (μ := volume.restrict (Ioi (0 : ℝ)))
-      (fun s => weightedNear d n s - (BetaMoments.rayWeight n s : ℂ))
-  have heq :
-      (∫ s in Ioi (0 : ℝ), ‖weightedNear d n s - (BetaMoments.rayWeight n s : ℂ)‖) =
-        ∫ s in Ioi (0 : ℝ), ‖nearAmplitude d s - 1‖ * BetaMoments.rayWeight n s :=
-    setIntegral_congr_fun measurableSet_Ioi (fun _ hs => norm_weightedNear_sub_weight hs.le)
-  exact h.trans_eq heq
+    rw [integral_sub (weightedNear_integrable hd hD hn) hw, integral_complex_ofReal]
+    rfl
+  rw [nearMean_eq_weighted, div_sub_one (ofReal_ne_zero.mpr hpos.ne'), hdiff, norm_div, norm_real,
+    Real.norm_eq_abs, abs_of_pos hpos]
+  gcongr
+  exact (norm_integral_le_integral_norm _).trans_eq
+    (setIntegral_congr_fun measurableSet_Ioi fun _ hs => norm_weightedNear_sub_weight hs.le)
 
 private theorem near_loss_integral_bound {d : ℝ} {n : ℕ}
     (hd : 0 < d) (hD : d < 1) (hn : 150 ≤ n)

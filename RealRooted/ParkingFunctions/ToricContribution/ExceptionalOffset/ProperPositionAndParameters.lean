@@ -47,29 +47,14 @@ theorem negOnePow_mul_exceptionalEulerInverse_leadingCoeff_pos
     coeff_exceptionalEulerInverse, ite_eq_left le_rfl,
     exceptionalBaseCoeff,
     exceptional_realRisingFactorial_neg_nat_eq_factorial_div m m le_rfl]
-  have hc : 0 < (ε : ℝ) + 1 / 2 := by positivity
-  have hcm : 0 < (ε : ℝ) + 1 / 2 + m := by positivity
-  have hdenC : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2) m :=
-    realRisingFactorial_pos m hc
-  have hnumC : 0 < realRisingFactorial
-      ((ε : ℝ) + 1 / 2 + m) m :=
-    realRisingFactorial_pos m hcm
-  have hsignSq : ((-1 : ℝ) ^ m) ^ 2 = 1 :=
-    Parity.neg_one_pow_sq m
+  have hdenC := realRisingFactorial_pos (a := (ε : ℝ) + 1 / 2) m (by positivity)
+  have hnumC := realRisingFactorial_pos (a := (ε : ℝ) + 1 / 2 + m) m (by positivity)
   have hγm : 0 < γ + (m : ℝ) := by positivity
   simp only [Nat.sub_self, Nat.factorial_zero, Nat.cast_one, div_one]
-  rw [show (-1 : ℝ) ^ m *
-        (((-1 : ℝ) ^ m * (m.factorial : ℝ) *
-            realRisingFactorial ((ε : ℝ) + 1 / 2 + m) m /
-              (realRisingFactorial ((ε : ℝ) + 1 / 2) m * m.factorial)) *
-          γ / (γ + m)) =
-      realRisingFactorial ((ε : ℝ) + 1 / 2 + m) m * γ /
-        (realRisingFactorial ((ε : ℝ) + 1 / 2) m *
-          (γ + m)) by
-      field_simp [hdenC.ne', hγm.ne']
-      rw [hsignSq]
-      ring]
-  positivity
+  refine lt_of_lt_of_eq (b := realRisingFactorial ((ε : ℝ) + 1 / 2 + m) m * γ /
+    (realRisingFactorial ((ε : ℝ) + 1 / 2) m * (γ + m))) (by positivity) ?_
+  field_simp
+  rw [Parity.neg_one_pow_sq m, mul_one]
 
 /-- Every root of a positive-parameter exceptional Euler inverse is positive. -/
 theorem exceptionalEulerInverse_roots_pos
@@ -102,27 +87,17 @@ private theorem neg_coeff_one_eq_sum_roots_inv
     -p.coeff 1 = (p.roots.map fun r => r⁻¹).sum := by
   have hzeroNe : p.coeff 0 ≠ 0 := by rw [hzero]; norm_num
   have htrail : p.natTrailingDegree = 0 :=
-    Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr hzeroNe)
+    natTrailingDegree_eq_zero.mpr (Or.inr hzeroNe)
   have hrevDegree : p.reverse.natDegree = p.natDegree := by
-    rw [Polynomial.reverse_natDegree, htrail, Nat.sub_zero]
-  have hrevLead : p.reverse.leadingCoeff = 1 := by
-    rw [Polynomial.reverse_leadingCoeff, Polynomial.trailingCoeff,
-      htrail, hzero]
+    rw [reverse_natDegree, htrail, Nat.sub_zero]
   have hrevNext : p.reverse.nextCoeff = p.coeff 1 := by
-    rw [Polynomial.nextCoeff, ite_eq_right (by rw [hrevDegree]; lia),
-      hrevDegree, Polynomial.coeff_reverse]
-    have hindex : Polynomial.revAt p.natDegree
-        (p.natDegree - 1) = 1 := by
-      rw [Polynomial.revAt_le (Nat.sub_le _ _)]
-      lia
-    rw [hindex]
-  have hroots :=
-    Polynomial.roots_reverse_eq_map_inv
-      hp hzeroNe
-  have hnext :=
-    (Polynomial.Splits.reverse hp).nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  rw [hrevNext, hrevLead, hroots] at hnext
-  simp only [neg_mul, one_mul] at hnext
+    rw [nextCoeff, ite_eq_right (by rw [hrevDegree]; lia), hrevDegree,
+      coeff_reverse, revAt_le (Nat.sub_le _ _)]
+    congr 1
+    lia
+  have hnext := (Splits.reverse hp).nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
+  rw [hrevNext, reverse_leadingCoeff, trailingCoeff, htrail, hzero,
+    roots_reverse_eq_map_inv hp hzeroNe] at hnext
   linarith
 
 private theorem neg_coeff_one_le_of_strictInterl_sameDegree_of_roots_pos

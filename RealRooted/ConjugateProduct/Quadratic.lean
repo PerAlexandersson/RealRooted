@@ -46,26 +46,20 @@ theorem normSq_disk_boundary_pair (u v : ℂ) :
           Complex.normSq (u + v - u * v * conj (u + v)) ∧
         (0 < 1 - Complex.normSq (u * v) ∨ Complex.normSq (u + v) ≤ 4)) := by
   constructor
-  · rintro ⟨hu, hv, hboundary⟩
-    obtain ⟨h0, _, h2⟩ := (normSq_disk_pair u v).mp ⟨hu, hv⟩
+  · rintro ⟨hu, hv, hb⟩
+    obtain ⟨h0, -, h2⟩ := (normSq_disk_pair u v).mp ⟨hu, hv⟩
     refine ⟨h0, ?_, h2⟩
     have h := normSq_schur_pair u v
-    rcases hboundary with hboundary | hboundary <;>
-      rw [hboundary, sub_self] at h <;> nlinarith
+    rcases hb with hb | hb <;> rw [hb, sub_self] at h <;> nlinarith
   · rintro ⟨h0, he, h2⟩
     obtain ⟨hu, hv⟩ := (normSq_disk_pair u v).mpr ⟨h0, he.ge, h2⟩
-    refine ⟨hu, hv, ?_⟩
-    have hz : (1 - Complex.normSq u) * (1 - Complex.normSq v) *
-        Complex.normSq (1 - u * conj v) = 0 := by
-      rw [← normSq_schur_pair, he, sub_self]
-    rcases mul_eq_zero.mp hz with hz | hz
-    · rcases mul_eq_zero.mp hz with hz | hz
-      · exact Or.inl (sub_eq_zero.mp hz).symm
-      · exact Or.inr (sub_eq_zero.mp hz).symm
-    · have hprod := congrArg Complex.normSq (sub_eq_zero.mp (Complex.normSq_eq_zero.mp hz))
-      rw [Complex.normSq_one, map_mul, Complex.normSq_conj] at hprod
-      have hle := mul_le_mul_of_nonneg_right hu (Complex.normSq_nonneg v)
-      exact Or.inr (le_antisymm hv (by simpa only [← hprod, one_mul] using hle))
+    have hz := normSq_schur_pair u v
+    rw [he, sub_self] at hz
+    simp only [zero_eq_mul, mul_eq_zero, sub_eq_zero, Complex.normSq_eq_zero] at hz
+    refine ⟨hu, hv, hz.elim (Or.imp Eq.symm Eq.symm) fun hz => Or.inr ?_⟩
+    have hprod := congrArg Complex.normSq hz
+    rw [Complex.normSq_one, map_mul, Complex.normSq_conj] at hprod
+    nlinarith [mul_nonneg (sub_nonneg.2 hu) (Complex.normSq_nonneg v)]
 
 /-- A complex quadratic has all its roots in the closed unit disk, with a root on
 its boundary, exactly when the three coefficient conditions hold. The final

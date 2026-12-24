@@ -92,24 +92,16 @@ theorem newton_coeff_nonneg_of_splits {p : Polynomial ℝ} (hp : p.Splits)
       rescale (-η) ((Polynomial.reflect p.natDegree p : Polynomial ℝ) : ℝ⟦X⟧) = U := by
     simpa only [U, v, Multiset.map_map, Function.comp_def] using
       signed_reflected_factorization hp hm η
-  dsimp only at heq
-  rw [hfactor] at heq
-  have hv : ∀ r ∈ v, 0 ≤ r := by
-    intro r hr
-    obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hr
-    exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hη)
+  simp only [hfactor] at heq
+  have hv : ∀ r ∈ v, 0 ≤ r := Multiset.forall_mem_map_iff.mpr fun z hz =>
+    mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hη)
       (RealRooted.roots_nonpos_of_hasNonnegCoeffs hc _ hz)
   obtain ⟨L, hL, hlog⟩ := prod_geometric_log hv
-  change derivative U + U * L = 0 at hlog
-  have hU₀ : constantCoeff U = 1 := by simp [U, map_multiset_prod, Multiset.map_map]
-  have hUne : U ≠ 0 := fun hh => by simp [hh] at hU₀
+  have hUne : U ≠ 0 := fun hh => by
+    simpa [U, map_multiset_prod, Multiset.map_map] using congrArg constantCoeff hh
   have hN : N = 1 + C η * (X * L) := by
     apply mul_left_cancel₀ hUne
     linear_combination heq - C η * X * hlog
-  rw [hN, map_add, coeff_C_mul]
-  apply add_nonneg (by rw [coeff_one]; split <;> norm_num) (mul_nonneg hη _)
-  cases k with
-  | zero => simp
-  | succ k => simpa only [coeff_succ_X_mul] using hL k
+  cases k <;> simp [hN, coeff_succ_X_mul, mul_nonneg hη, hL]
 
 end RealRooted.ExponentialRows

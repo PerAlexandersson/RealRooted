@@ -251,29 +251,13 @@ lemma of_splits_of_pos_right_family {f g : ℝ[X]}
   intro α β hα hβ
   by_cases hsum : C α * f + C β * g = 0
   · exact Or.inl hsum
-  · right
-    refine ⟨hsum, ?_⟩
-    by_cases hα0 : α = 0
-    · subst hα0
-      simpa using (Polynomial.Splits.C (R := ℝ) β).mul hg
-    · have hα_pos : 0 < α := lt_of_le_of_ne hα (Ne.symm hα0)
-      by_cases hβ0 : β = 0
-      · subst hβ0
-        simpa using (Polynomial.Splits.C (R := ℝ) α).mul hf
-      · have hβ_pos : 0 < β := lt_of_le_of_ne hβ (Ne.symm hβ0)
-        have hμ_pos : 0 < β / α := div_pos hβ_pos hα_pos
-        have hright : (f + C (β / α) * g).Splits :=
-          hfamily (β / α) hμ_pos
-        have hscale :
-            C α * (f + C (β / α) * g) = C α * f + C β * g := by
-          rw [mul_add]
-          congr 1
-          have hαβ : α * (β / α) = β := by field_simp [hα0]
-          calc
-            C α * (C (β / α) * g) = C (α * (β / α)) * g := by simp [mul_assoc]
-            _ = C β * g := by rw [hαβ]
-        rw [← hscale]
-        exact (Polynomial.Splits.C (R := ℝ) α).mul hright
+  refine Or.inr ⟨hsum, ?_⟩
+  rcases hα.eq_or_lt with rfl | hα_pos
+  · simpa using (Polynomial.Splits.C (R := ℝ) β).mul hg
+  rcases hβ.eq_or_lt with rfl | hβ_pos
+  · simpa using (Polynomial.Splits.C (R := ℝ) α).mul hf
+  have h := (Polynomial.Splits.C (R := ℝ) α).mul (hfamily (β / α) (div_pos hβ_pos hα_pos))
+  rwa [mul_add, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ hα_pos.ne'] at h
 
 end Compatible
 

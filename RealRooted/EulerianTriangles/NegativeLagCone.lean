@@ -244,27 +244,14 @@ private theorem negativeLagClosedRow_succ (r s : ℕ → ℝ)
     negativeLagClosedRow r s (n + 1) =
       C (s (n + 1)) * negativeLagEulerOperator (negativeLagClosedRow r s n) +
         C (negativeLagProduct r (n + 1)) := by
-  change C (negativeLagProduct s (n + 1)) *
-      brandenE (negativeLagInput r s (n + 1)) =
-    C (s (n + 1)) * negativeLagEulerOperator
-      (C (negativeLagProduct s n) * brandenE (negativeLagInput r s n)) +
-        C (negativeLagProduct r (n + 1))
-  rw [negativeLagInput_succ, brandenE_add, brandenE_X_mul,
-    negativeLagEulerOperator_C_mul]
-  have hconstant : brandenE (C (negativeLagRatioProduct r s (n + 1))) =
-      C (negativeLagRatioProduct r s (n + 1)) := by
-    rw [show C (negativeLagRatioProduct r s (n + 1)) =
-      C (negativeLagRatioProduct r s (n + 1)) * (1 : ℝ[X]) by simp,
-      brandenE_C_mul]
-    change C (negativeLagRatioProduct r s (n + 1)) * brandenE (X ^ 0) = _
-    rw [brandenE_X_pow]
-    rfl
-  rw [hconstant]
-  have hprod := negativeLagProduct_mul_ratioProduct r s hs (n + 1)
-  rw [negativeLagProduct, Finset.prod_range_succ] at hprod ⊢
-  have hprodC := congrArg C hprod
-  simp only [negativeLagProduct] at hprodC ⊢
-  simp only [map_mul, negativeLagEulerOperator] at hprodC ⊢
+  have hconstant (c : ℝ) : brandenE (C c) = C c := by
+    simp [brandenE, Polynomial.basisTransform_C]
+  unfold negativeLagClosedRow
+  rw [negativeLagInput_succ, brandenE_add, brandenE_X_mul, negativeLagEulerOperator_C_mul,
+    hconstant]
+  have hprodC := congrArg C (negativeLagProduct_mul_ratioProduct r s hs (n + 1))
+  simp only [negativeLagProduct, Finset.prod_range_succ, map_mul, negativeLagEulerOperator]
+    at hprodC ⊢
   linear_combination hprodC
 
 private theorem negativeLagEulerRow_eq_closed (r s : ℕ → ℝ)

@@ -595,12 +595,6 @@ private theorem nodalPerturbationCoreSigns_remove_eq
       else [SignType.sign (y (Fin.last (n + 2)))]
     Fin.nodalPerturbationCoreSigns x' y' = left ++ middle.eraseIdx k ++ right := by
   dsimp only
-  have hxzero : x (k.succ.castSucc.succAbove 0) = x 0 := by simp
-  have hyzero : y (k.succ.castSucc.succAbove 0) = y 0 := by simp
-  have hxlast : x (k.succ.castSucc.succAbove (Fin.last (n + 1))) =
-      x (Fin.last (n + 2)) := by simp only [Fin.succAbove_last_of_interior]
-  have hylast : y (k.succ.castSucc.succAbove (Fin.last (n + 1))) =
-      y (Fin.last (n + 2)) := by simp only [Fin.succAbove_last_of_interior]
   have hinterior :
       List.ofFn (fun i : Fin n =>
         SignType.sign (y (k.succ.castSucc.succAbove i.succ.castSucc))) =
@@ -608,8 +602,8 @@ private theorem nodalPerturbationCoreSigns_remove_eq
         SignType.sign (y i.succ.castSucc))).eraseIdx k := by
     simpa only [Function.comp_apply] using
       List.ofFn_interior_succAbove_eq_eraseIdx (SignType.sign ∘ y) k
-  simp only [Fin.nodalPerturbationCoreSigns, hxzero, hyzero, hxlast, hylast,
-    hinterior]
+  rw [Fin.nodalPerturbationCoreSigns, hinterior]
+  simp
 
 /-- An interior zero is reinserted between the two opposite neighboring middle signs. -/
 private theorem nodalInsertion_coreSigns_interior
@@ -766,23 +760,13 @@ theorem nodalInsertions_coreSigns
       ((List.ofFn (SignType.sign ∘ x)).filter (· ≠ 0))
       (Fin.nodalPerturbationCoreSigns x y) := by
   induction n with
-  | zero =>
-      have hinterior :
-          ∀ i : Fin 0, x i.succ.castSucc ≠ 0 :=
-        fun i => Fin.elim0 i
-      rw [Fin.nodalPerturbationCoreSigns_eq_of_no_interior_zero
-        hsign hinterior]
+  | zero => rw [Fin.nodalPerturbationCoreSigns_eq_of_no_interior_zero hsign fun i => i.elim0]
   | succ n ih =>
-      by_cases hzero :
-        ∃ k : Fin (n + 1), x k.succ.castSucc = 0
-      · obtain ⟨k, hk⟩ := hzero
-        exact Fin.nodalInsertions_coreSigns_remove
-          ih hsign hnodal k hk
-      · have hinterior :
-            ∀ i : Fin (n + 1), x i.succ.castSucc ≠ 0 :=
-          fun i hi => hzero ⟨i, hi⟩
-        rw [Fin.nodalPerturbationCoreSigns_eq_of_no_interior_zero
-          hsign hinterior]
+    by_cases hzero : ∃ k : Fin (n + 1), x k.succ.castSucc = 0
+    · obtain ⟨k, hk⟩ := hzero
+      exact Fin.nodalInsertions_coreSigns_remove ih hsign hnodal k hk
+    · push Not at hzero
+      rw [Fin.nodalPerturbationCoreSigns_eq_of_no_interior_zero hsign hzero]
 
 /-- A sign-preserving perturbation increases variations by at most two when
 all interior zeros are nodal.

@@ -132,29 +132,17 @@ theorem neg_tan_sq_grid_strictAnti (d : ℕ) (hd : 0 < d) :
     StrictAnti fun k : Fin d =>
       -(Real.tan (((k : ℕ) : ℝ) * Real.pi / (2 * (d : ℝ)))) ^ 2 := by
   intro i j hij
-  let ti := ((i : ℕ) : ℝ) * Real.pi / (2 * (d : ℝ))
-  let tj := ((j : ℕ) : ℝ) * Real.pi / (2 * (d : ℝ))
-  have hti0 : 0 ≤ ti := by
-    dsimp [ti]
-    positivity
-  have htj0 : 0 ≤ tj := by
-    dsimp [tj]
-    positivity
-  have htij : ti < tj := by
-    dsimp [ti, tj]
-    rw [div_lt_div_iff_of_pos_right (by positivity : 0 < 2 * (d : ℝ))]
-    exact mul_lt_mul_of_pos_right (by exact_mod_cast hij) Real.pi_pos
-  have htjlt : tj < Real.pi / 2 := by
-    dsimp [tj]
-    rw [div_lt_iff₀ (by positivity : 0 < 2 * (d : ℝ))]
-    have hjd : ((j : ℕ) : ℝ) < d := by exact_mod_cast j.isLt
-    nlinarith [Real.pi_pos]
-  have htan := Real.tan_lt_tan_of_nonneg_of_lt_pi_div_two hti0 htjlt htij
-  have htani :=
-    Real.tan_nonneg_of_nonneg_of_le_pi_div_two hti0 (htij.le.trans htjlt.le)
-  have htanj := Real.tan_nonneg_of_nonneg_of_le_pi_div_two htj0 htjlt.le
-  dsimp [ti, tj] at *
-  nlinarith
+  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
+  have h0 : 0 ≤ ((i : ℕ) : ℝ) * Real.pi / (2 * (d : ℝ)) := by positivity
+  have hlt : ((j : ℕ) : ℝ) * Real.pi / (2 * (d : ℝ)) < Real.pi / 2 := by
+    rw [div_lt_iff₀ (by positivity)]
+    nlinarith [Real.pi_pos, (by exact_mod_cast j.isLt : ((j : ℕ) : ℝ) < d)]
+  have hij' : ((i : ℕ) : ℝ) * Real.pi / (2 * (d : ℝ)) <
+      ((j : ℕ) : ℝ) * Real.pi / (2 * (d : ℝ)) := by
+    gcongr
+    exact_mod_cast hij
+  exact neg_lt_neg (pow_lt_pow_left₀ (Real.tan_lt_tan_of_nonneg_of_lt_pi_div_two h0 hlt hij')
+    (Real.tan_nonneg_of_nonneg_of_le_pi_div_two h0 (hij'.le.trans hlt.le)) two_ne_zero)
 
 /-- A strict binomially bounded perturbation of the even-binomial polynomial splits and
 has only simple real roots. -/

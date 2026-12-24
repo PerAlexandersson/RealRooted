@@ -32,34 +32,27 @@ namespace RealRooted
 @[expose] def binomialCoefficientPerturbation (n : ℕ) (c : ℕ → ℂ) : ℂ[X] :=
   (1 + X) ^ n + ∑ k ∈ Finset.range n, monomial k (c k)
 
-private lemma norm_sq_sum_mul_pow_le (n : ℕ) (c : ℕ → ℂ) (z : ℂ)
+private theorem norm_sq_sum_mul_pow_le (n : ℕ) (c : ℕ → ℂ) (z : ℂ)
     (hc : ∑ k ∈ Finset.range n, ‖c k‖ ^ 2 / (n.choose k : ℝ) ≤ 1) :
     ‖∑ k ∈ Finset.range n, c k * z ^ k‖ ^ 2 ≤
       (1 + ‖z‖ ^ 2) ^ n - ‖z‖ ^ (2 * n) := by
-  have hchoose (k : ℕ) (hk : k ∈ Finset.range n) : 0 < (n.choose k : ℝ) := by
-    exact_mod_cast Nat.choose_pos (Nat.le_of_lt (Finset.mem_range.mp hk))
   have hcs := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul (Finset.range n)
     (r := fun k => ‖c k‖ * ‖z‖ ^ k)
     (f := fun k => ‖c k‖ ^ 2 / (n.choose k : ℝ))
     (g := fun k => (n.choose k : ℝ) * (‖z‖ ^ 2) ^ k)
     (fun k hk => by positivity) (fun k hk => by positivity) (fun k hk => by
-      rw [mul_pow, ← mul_assoc, div_mul_cancel₀ _ (hchoose k hk).ne']
+      have : (0 : ℝ) < n.choose k := mod_cast Nat.choose_pos (Finset.mem_range.mp hk).le
+      rw [mul_pow, ← mul_assoc, div_mul_cancel₀ _ this.ne']
       exact le_of_eq (by ring))
   have hbinom : ∑ k ∈ Finset.range n, (n.choose k : ℝ) * (‖z‖ ^ 2) ^ k =
       (1 + ‖z‖ ^ 2) ^ n - ‖z‖ ^ (2 * n) := by
     have h := add_pow (‖z‖ ^ 2) 1 n
-    rw [Finset.sum_range_succ] at h
-    simp only [one_pow, mul_one, Nat.choose_self, Nat.cast_one] at h
+    simp only [Finset.sum_range_succ, one_pow, mul_one, Nat.choose_self, Nat.cast_one] at h
     simpa only [add_comm, mul_comm, ← pow_mul] using (sub_eq_iff_eq_add.mpr h).symm
-  rw [hbinom] at hcs
-  have htriangle : ‖∑ k ∈ Finset.range n, c k * z ^ k‖ ≤
-      ∑ k ∈ Finset.range n, ‖c k‖ * ‖z‖ ^ k := by
-    simpa only [norm_mul, norm_pow] using norm_sum_le (Finset.range n) (fun k => c k * z ^ k)
-  have hnonneg : 0 ≤ (1 + ‖z‖ ^ 2) ^ n - ‖z‖ ^ (2 * n) := by
-    rw [← hbinom]
-    positivity
-  exact (pow_le_pow_left₀ (norm_nonneg _) htriangle 2).trans
-    (hcs.trans (by nlinarith))
+  refine (pow_le_pow_left₀ (norm_nonneg _) ((norm_sum_le _ _).trans_eq ?_) 2).trans
+    (hcs.trans ((mul_le_mul_of_nonneg_right hc
+      (Finset.sum_nonneg fun k _ => by positivity)).trans_eq (by rw [one_mul, hbinom])))
+  simp only [norm_mul, norm_pow]
 
 private lemma norm_one_add_sq (z : ℂ) :
     ‖1 + z‖ ^ 2 = 1 + ‖z‖ ^ 2 + 2 * z.re := by

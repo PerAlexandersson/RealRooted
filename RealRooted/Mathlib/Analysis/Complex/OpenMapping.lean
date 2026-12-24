@@ -67,30 +67,21 @@ private theorem neg_eval_div_eval_image_mem_nhds
     (fun t => -A.eval t / B.eval t) ''
         (U ∩ {t | B.eval t ≠ 0}) ∈ 𝓝 0 := by
   let H : ℂ → ℂ := fun t => -A.eval t / B.eval t
-  have hAa : AnalyticAt ℂ (fun t => A.eval t) 0 :=
-    AnalyticOnNhd.eval_polynomial A 0 (Set.mem_univ 0)
-  have hBa : AnalyticAt ℂ (fun t => B.eval t) 0 :=
-    AnalyticOnNhd.eval_polynomial B 0 (Set.mem_univ 0)
-  have hHa : AnalyticAt ℂ H 0 := hAa.neg.div hBa hB0
+  have hBne : ∀ᶠ t in 𝓝 0, B.eval t ≠ 0 := B.continuousAt.eventually_ne hB0
+  have hHa : AnalyticAt ℂ H 0 :=
+    (AnalyticOnNhd.eval_polynomial A 0 (Set.mem_univ 0)).neg.div
+      (AnalyticOnNhd.eval_polynomial B 0 (Set.mem_univ 0)) hB0
   have hH0 : H 0 = 0 := by simp [H, hA0]
   have hnotconst : ¬∀ᶠ t in 𝓝 0, H t = H 0 := by
     intro hconst
-    have hBne : ∀ᶠ t in 𝓝 0, B.eval t ≠ 0 :=
-      B.continuousAt.eventually_ne hB0
     have hAzero : ∀ᶠ t in 𝓝 0, A.eval t = 0 := by
       filter_upwards [hconst, hBne] with t ht hBt
       rw [hH0] at ht
       simpa [H, hBt] using ht
-    have hinf : Set.Infinite {t : ℂ | A.eval t = 0} :=
-      infinite_of_mem_nhds 0 hAzero
-    apply hA
-    apply Polynomial.eq_zero_of_infinite_isRoot
-    simpa only [Polynomial.IsRoot] using hinf
+    exact hA (A.eq_zero_of_infinite_isRoot (infinite_of_mem_nhds 0 hAzero))
   have hmap : 𝓝 0 ≤ Filter.map H (𝓝 0) := by
     simpa [hH0] using
       hHa.eventually_constant_or_nhds_le_map_nhds_aux.resolve_left hnotconst
-  have hBne : {t : ℂ | B.eval t ≠ 0} ∈ 𝓝 0 :=
-    B.continuousAt.eventually_ne hB0
   exact hmap (image_mem_map (inter_mem hU hBne))
 
 /-- If `A` is nonzero and vanishes at zero while `B` does not vanish there,

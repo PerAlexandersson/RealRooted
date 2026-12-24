@@ -104,29 +104,20 @@ private theorem nonemptySeries_positive :
           t * z * positiveLinearSeries * F ^ 2 =
         z * geometricSeries + z * F + t * z ^ 2 * (F * geometricSeries) +
           t * z * F ^ 2 + PowerSeries.C (X ^ 2) * z ^ 2 * (F ^ 2 * geometricSeries) := by
-    simp only [positiveLinearSeries, F, z, t]
-    rw [map_pow]
+    simp only [positiveLinearSeries, F, z, t, map_pow]
     ring
   rw [hexpand]
   refine PowerSeries.ext fun N ↦ ?_
-  match N with
-  | 0 => simp [F, z, t, geometricSeries, mul_assoc, nonemptySeries]
-  | 1 =>
-    have hF0 : PowerSeries.constantCoeff (nonemptySeries (R := R)) = 0 := by
-      rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_nonemptySeries_zero]
-    rw [map_add, map_add, map_add, map_add, PowerSeries.coeff_succ_X_mul,
-      PowerSeries.coeff_succ_X_mul, mul_assoc, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_X_pow_mul', mul_assoc, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_succ_X_mul, mul_assoc, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_X_pow_mul']
-    simp [F, geometricSeries, sq, hF0]
-  | n + 2 =>
-    rw [map_add, map_add, map_add, map_add, PowerSeries.coeff_succ_X_mul,
-      PowerSeries.coeff_succ_X_mul, mul_assoc, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_X_pow_mul', mul_assoc, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_succ_X_mul, mul_assoc, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_X_pow_mul']
-    simp only [F, show 2 ≤ n + 2 by lia, ↓reduceIte, Nat.add_sub_cancel,
+  rcases N with _ | N
+  · simp [F, z, t, geometricSeries, mul_assoc, nonemptySeries]
+  rw [map_add, map_add, map_add, map_add, PowerSeries.coeff_succ_X_mul,
+    PowerSeries.coeff_succ_X_mul, mul_assoc, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_X_pow_mul', mul_assoc, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_succ_X_mul, mul_assoc, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_X_pow_mul']
+  rcases N with _ | n
+  · simp [F, geometricSeries, sq, nonemptySeries]
+  · simp only [F, show 2 ≤ n + 1 + 1 by lia, ↓reduceIte, show n + 1 + 1 - 2 = n from rfl,
       coeff_nonemptySeries_succ, coeff_nonemptySeries_mul_geometric,
       coeff_nonemptySeries_sq_succ, coeff_nonemptySeries_sq_mul_geometric]
     simp only [geometricSeries, PowerSeries.coeff_mk, Pi.one_apply]
