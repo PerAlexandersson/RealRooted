@@ -411,27 +411,19 @@ theorem quadraticParameterEvaluation_not_isRoot_after_last_positive
     (hrs : positiveQuadraticParameterRoots F G H r = xs ++ [a])
     (haz : a < z) :
     ¬(quadraticParameterEvaluation F G H r).IsRoot z := by
-  let q := quadraticParameterEvaluation F G H r
-  have hqdeg : q.natDegree = 2 := quadraticParameterEvaluation_natDegree hrF
-  have hqne : q ≠ 0 := fun hzero => by simp [hzero] at hqdeg
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by
-    rw [hrs, List.mem_append]
-    simp
-  have hapos : 0 < a :=
-    (mem_positiveQuadraticParameterRoots_iff.mp hamem).2
+  have hqne : quadraticParameterEvaluation F G H r ≠ 0 := fun hzero => by
+    simpa [hzero] using quadraticParameterEvaluation_natDegree (G := G) (H := H) hrF
+  have hapos : 0 < a := (mem_positiveQuadraticParameterRoots_iff.mp
+    (show a ∈ positiveQuadraticParameterRoots F G H r by simp [hrs])).2
   intro hzroot
-  have hzmem : z ∈ positiveQuadraticParameterRoots F G H r := by
-    rw [mem_positiveQuadraticParameterRoots_iff]
-    exact ⟨(Polynomial.mem_roots hqne).2 hzroot, hapos.trans haz⟩
+  have hzmem := mem_positiveQuadraticParameterRoots_iff.2
+    ⟨(Polynomial.mem_roots hqne).2 hzroot, hapos.trans haz⟩
   have hpair := positiveQuadraticParameterRoots_pairwise F G H r
   rw [hrs, List.pairwise_append] at hpair
   rw [hrs, List.mem_append] at hzmem
   rcases hzmem with hzxs | hzlast
-  · have hza := hpair.2.2 z hzxs a (by simp)
-    exact (not_lt_of_ge haz.le) hza
-  · simp only [List.mem_singleton] at hzlast
-    subst z
-    exact (lt_irrefl a haz).elim
+  · exact lt_asymm haz (hpair.2.2 z hzxs a (by simp))
+  · exact haz.ne' (List.mem_singleton.1 hzlast)
 
 /-- Beyond the Cauchy bound, the parameter evaluation has no roots.  This
 provides a canonical terminal chamber to the right of every positive crossing. -/
@@ -463,34 +455,26 @@ theorem quadraticParameterEvaluation_end_coeffs (F G H : ℝ[X]) (r : ℝ) :
 private theorem quadraticParameterEvaluation_positiveRootCount_le_one_of_mul_neg
     {F G H : ℝ[X]} {r : ℝ} (hFHneg : F.eval r * H.eval r < 0) :
     (quadraticParameterEvaluation F G H r).positiveRootCount ≤ 1 := by
-  let p := quadraticParameterEvaluation F G H r
-  have hFne : F.eval r ≠ 0 := left_ne_zero_of_mul hFHneg.ne
-  have hHne : H.eval r ≠ 0 := right_ne_zero_of_mul hFHneg.ne
-  have hrF : ¬F.IsRoot r := (Polynomial.not_isRoot_iff_eval_ne_zero F r).mpr hFne
+  obtain ⟨h0, h2⟩ := quadraticParameterEvaluation_end_coeffs F G H r
+  set p := quadraticParameterEvaluation F G H r
+  have hrF : ¬F.IsRoot r := left_ne_zero_of_mul hFHneg.ne
   have hpdeg : p.natDegree = 2 := quadraticParameterEvaluation_natDegree hrF
   have hpne : p ≠ 0 := fun hpzero => by simp [hpzero] at hpdeg
-  have hsign : sign (F.eval r) ≠ sign (H.eval r) :=
-    (SignType.sign_ne_zero_and_ne_of_mul_neg hFHneg).2.2
-  have hlead : p.leadingCoeff = F.eval r := by
-    rw [leadingCoeff, hpdeg]
-    exact (quadraticParameterEvaluation_end_coeffs F G H r).2
+  have hlead : p.leadingCoeff = F.eval r := by rw [leadingCoeff, hpdeg, h2]
   have htrail : p.trailingCoeff = H.eval r := by
-    rw [trailingCoeff_eq_coeff_zero]
-    · exact (quadraticParameterEvaluation_end_coeffs F G H r).1
-    · rwa [(quadraticParameterEvaluation_end_coeffs F G H r).1]
+    rw [trailingCoeff_eq_coeff_zero, h0]
+    rw [h0]
+    exact right_ne_zero_of_mul hFHneg.ne
   have hodd : Odd p.signVariations := by
-    rw [← Nat.not_even_iff_odd]
-    intro heven
-    apply hsign
-    rw [← hlead, ← htrail]
-    exact (even_signVariations_iff_sign_leadingCoeff_eq_sign_trailingCoeff hpne).mp heven
+    rw [← Nat.not_even_iff_odd,
+      even_signVariations_iff_sign_leadingCoeff_eq_sign_trailingCoeff hpne, hlead, htrail]
+    exact (SignType.sign_ne_zero_and_ne_of_mul_neg hFHneg).2.2
   have hvarLe : p.signVariations ≤ 2 := by
     have h := List.signVariations_le_length_sub_one p.coeffList
     simpa [Polynomial.signVariations, hpne, hpdeg] using h
-  have hvar : p.signVariations = 1 := by
-    rcases hodd with ⟨k, hk⟩
-    lia
-  simpa only [hvar] using (descartes_rule_of_signs p).1
+  refine (descartes_rule_of_signs p).1.trans ?_
+  rcases hodd with ⟨k, hk⟩
+  lia
 
 /-- **Descartes crossing budget for a quadratic interlacing chain.**
 

@@ -161,26 +161,20 @@ private theorem ratio_germ_exists (s lam : ℝ) :
     simp only [P, map_add, map_sub, coeff_X, coeff_C_mul, coeff_X_pow, coeff_ofNat_mul]
     norm_num
   have hPunit : IsUnit (coeff 1 P) := hP1 ▸ isUnit_one
-  let D := P.substInvOfIsUnit hPunit
-  have hD0 : constantCoeff D = 0 := P.constantCoeff_substInvOfIsUnit hPunit
-  have hds : HasSubst D := HasSubst.substInvOfIsUnit P hPunit
-  have hd := P.subst_substInvOfIsUnit_right hP0 hPunit
-  change P.subst D = X at hd
+  have hds := HasSubst.substInvOfIsUnit P hPunit
+  have hd : P.subst (P.substInvOfIsUnit hPunit) = X := P.subst_substInvOfIsUnit_right hP0 hPunit
+  obtain ⟨E, hE⟩ := X_dvd_iff.mpr (P.constantCoeff_substInvOfIsUnit hPunit)
+  rw [hE] at hd hds
   have h3 : (3 : ℝ⟦X⟧) = C (3 : ℝ) := (map_ofNat C _).symm
-  have hpoly : D - C (2 * s) * D ^ 2 + 3 * D ^ 3 = X := by
+  have hpoly : X * E - C (2 * s) * (X * E) ^ 2 + 3 * (X * E) ^ 3 = X := by
     simpa only [P, h3, subst_add hds, subst_sub hds, subst_mul hds, subst_pow hds, subst_C,
       subst_X hds, ← PowerSeries.C_apply] using hd
-  obtain ⟨E, hE⟩ := X_dvd_iff.mpr hD0
-  rw [hE] at hpoly
   have hEq : E = ratioStep s lam 0 0 E E E := by
+    refine mul_left_cancel₀ (X_ne_zero (R := ℝ)) ?_
     simp only [ratioStep, mul_zero, map_zero, zero_mul, zero_add, Nat.cast_one, sub_zero,
-      mul_one, map_mul, Nat.cast_ofNat]
-    apply mul_left_cancel₀ (X_ne_zero (R := ℝ))
-    simp only [map_mul, map_ofNat] at hpoly ⊢
+      mul_one, map_mul, Nat.cast_ofNat, map_ofNat] at hpoly ⊢
     linear_combination hpoly
-  have hconst := congrArg (coeff 0) hEq
-  simp only [ratioStep, map_add, coeff_zero_one, coeff_zero_X_mul, add_zero] at hconst
-  exact ⟨E, hEq, hpoly, hconst⟩
+  exact ⟨E, hEq, hpoly, by simpa [ratioStep] using congrArg (coeff 0) hEq⟩
 
 /-- Let `0 ≤ s` and `4 s ^ 2 < 9`. If the series `R n j` satisfy the ratio recurrences for all
 large `n`, then for some order `k` the coefficient of `X ^ k` in

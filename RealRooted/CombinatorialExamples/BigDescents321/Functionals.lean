@@ -197,18 +197,11 @@ theorem psiQ_rec (m : ℕ) :
   rw [e1, e2, e3, hL] at hR
   simp only [psiQ]
   rw [hR]
-  have hm : (2 * ((m : ℚ) + 3) - 1) ≠ 0 := by
-    have := (m.cast_nonneg : (0 : ℚ) ≤ m); intro h; linarith
+  have hm : (2 * ((m : ℚ) + 3) - 1) ≠ 0 := ne_of_gt (by linarith [(m.cast_nonneg : (0 : ℚ) ≤ m)])
   push_cast at r1 r2
-  have h4 : psiW (m + 2 + 2) = -((m : ℚ) + 2 + 3) / (m + 2 + 2) * psiW (m + 2) := by
-    have : ((m : ℚ) + 2 + 2) ≠ 0 := by positivity
-    field_simp
-    linear_combination r2
-  have h0 : psiW m = -((m : ℚ) + 2) / (m + 3) * psiW (m + 2) := by
-    have : ((m : ℚ) + 3) ≠ 0 := by positivity
-    field_simp
-    linear_combination r1
-  rw [show m + 4 = m + 2 + 2 from rfl, h4, h0]
+  linear_combination (norm := skip)
+    (1 / ((2 * ((m : ℚ) + 3) + 1) * (2 * ((m : ℚ) + 3) - 1)) / ((m : ℚ) + 3)) * r1 +
+    (1 / ((2 * ((m : ℚ) + 3) + 1) * (2 * ((m : ℚ) + 3) + 3)) / ((m : ℚ) + 2 + 2)) * r2
   field_simp
   ring
 

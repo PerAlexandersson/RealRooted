@@ -114,21 +114,10 @@ theorem quadratureWeight_mul_quasiJacobiCollocationScale_sq
         quasiJacobiCollocationScale q α β τ x i ^ 2 =
       shiftedJacobiInner α β (shiftedJacobiMonic (q - 1) α β)
         (shiftedJacobiMonic (q - 1) α β) := by
-  let d := (quasiJacobiPolynomial q α β τ).derivative.eval (x i)
-  let p := (shiftedJacobiMonic (q - 1) α β).eval (x i)
-  let w := Lagrange.quadratureWeight
-    (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i
-  have heta : 0 < quasiJacobiEta q α β τ x i :=
-    quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i
-  have hp : p ≠ 0 := shiftedJacobiMonic_eval_prev_ne_zero_of_roots
-    hq hα hβ x hx hroot i
-  have hid := shiftedJacobi_derivative_mul_quadratureWeight_mul_eval_prev
-    hq hα hβ x hx hroot i
-  change w * (Real.sqrt (quasiJacobiEta q α β τ x i) * p) ^ 2 = _
-  rw [mul_pow, Real.sq_sqrt heta.le]
-  change w * (d / p * p ^ 2) = _
-  field_simp [hp]
-  linarith [hid]
+  rw [← shiftedJacobi_derivative_mul_quadratureWeight_mul_eval_prev hq hα hβ x hx hroot i,
+    quasiJacobiCollocationScale, mul_pow,
+    Real.sq_sqrt (quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i).le, quasiJacobiEta]
+  field_simp [shiftedJacobiMonic_eval_prev_ne_zero_of_roots hq hα hβ x hx hroot i]
 
 /-- Weighted self-adjointness of positive-Jacobi collocation at explicit
 distinct quasi-Jacobi roots. -/
@@ -168,24 +157,17 @@ theorem quasiJacobiCollocationMatrix_isSymm
   let D := Lagrange.collocationMatrix (positiveJacobiOperator α β) x
   have hwi : w i ≠ 0 := (shiftedJacobi_quadratureWeight_pos_of_roots
     hq hα hβ x hx hroot i).ne'
-  have hri : r i ≠ 0 :=
-    quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot i
-  have hrj : r j ≠ 0 :=
-    quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot j
+  have hri : r i ≠ 0 := quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot i
+  have hrj : r j ≠ 0 := quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot j
   have hweighted : w i * D i j = w j * D j i :=
     shiftedJacobi_weighted_collocation_comm hq hα hβ x hx hroot i j
   have hscale : w i * r i ^ 2 = w j * r j ^ 2 := by
-    rw [quadratureWeight_mul_quasiJacobiCollocationScale_sq
-        hq hα hβ x hx hroot i,
-      quadratureWeight_mul_quasiJacobiCollocationScale_sq
-        hq hα hβ x hx hroot j]
-  have hcross : r j ^ 2 * D i j = r i ^ 2 * D j i := by
-    have hwcross : w i * (r j ^ 2 * D i j - r i ^ 2 * D j i) = 0 := by
-      linear_combination r j ^ 2 * hweighted - D j i * hscale
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hwcross).resolve_left hwi)
+    rw [quadratureWeight_mul_quasiJacobiCollocationScale_sq hq hα hβ x hx hroot i,
+      quadratureWeight_mul_quasiJacobiCollocationScale_sq hq hα hβ x hx hroot j]
   change r i / r j * D j i = r j / r i * D i j
-  field_simp [hri, hrj]
-  linarith [hcross]
+  field_simp
+  refine mul_left_cancel₀ hwi ?_
+  linear_combination D j i * hscale - r j ^ 2 * hweighted
 
 /-- Before symmetrizing the numerator, the signed off-diagonal entry is the
 sum of the local differential term and the rank-one residual. -/

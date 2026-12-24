@@ -457,26 +457,19 @@ private theorem rPolynomial_finite_strictInterl_of_lt
   have hd : d ≤ m - 1 := by lia
   have hpData := rPolynomial_rightClosedIntervalRootData m ε e hm he
   have hqData := rPolynomial_rightClosedIntervalRootData m ε d hm hd
-  apply (strictInterl_iff_orderedRoot_bounds
+  refine (strictInterl_iff_orderedRoot_bounds
     (rightClosedIntervalRootData_ne hpData) hpData.splits
     (rightClosedIntervalRootData_ne hqData) hqData.splits
-    hpData.natDegree_eq hqData.natDegree_eq).mpr
-  constructor
-  · intro i
-    by_cases hiLast : i.val < m - 1
-    · let k : Fin (m - 1) := ⟨i.val, hiLast⟩
-      rw [orderedRoot_finite_eq_signedDiagonalRoot_of_val_lt m ε e hm he i hiLast,
+    hpData.natDegree_eq hqData.natDegree_eq).mpr ⟨fun i => ?_, fun i hi => ?_⟩
+  · by_cases hiLast : i.val < m - 1
+    · rw [orderedRoot_finite_eq_signedDiagonalRoot_of_val_lt m ε e hm he i hiLast,
         orderedRoot_finite_eq_signedDiagonalRoot_of_val_lt m ε d hm hd i hiLast]
-      exact signedDiagonalRoot_le_of_le m ε d e (by lia) hde.le he k
-    · have hiEq : i.val = m - 1 := by lia
-      rw [orderedRoot_finite_eq_one_of_val_eq m ε e hm he i hiEq,
-        orderedRoot_finite_eq_one_of_val_eq m ε d hm hd i hiEq]
-  · intro i hi
-    let k : Fin (m - 1) := ⟨i.val, by lia⟩
-    have hqJ := (finiteRoot_interlacing_jPolynomialRoot m ε d hm hd).1 k
-    have hJp := (finiteRoot_interlacing_jPolynomialRoot m ε e hm he).2 k
-    simpa only [RealRooted.orderedRoot, k, Fin.val_castSucc, Fin.val_succ] using
-      hqJ.trans hJp
+      exact signedDiagonalRoot_le_of_le m ε d e (by lia) hde.le he ⟨i.val, hiLast⟩
+    · rw [orderedRoot_finite_eq_one_of_val_eq m ε e hm he i (by lia),
+        orderedRoot_finite_eq_one_of_val_eq m ε d hm hd i (by lia)]
+  · simpa only [RealRooted.orderedRoot, Fin.val_castSucc, Fin.val_succ] using
+      ((finiteRoot_interlacing_jPolynomialRoot m ε d hm hd).1 ⟨i.val, by lia⟩).trans
+        ((finiteRoot_interlacing_jPolynomialRoot m ε e hm he).2 ⟨i.val, by lia⟩)
 
 /-- Larger reverse offsets precede smaller reverse offsets in an interlacing relation.
 This is the fixed-row orientation statement behind Xiao's Conjecture 4.2. -/
@@ -576,31 +569,13 @@ theorem rPolynomial_top_signed_coeff_pos (m ε d : ℕ) :
     0 < (-1 : ℝ) ^ m * (rPolynomial m ε d).coeff m := by
   rw [coeff_rPolynomial, ite_eq_left le_rfl, rCoeff,
     exceptional_realRisingFactorial_neg_nat_eq_factorial_div m m le_rfl]
-  have hleft : (-1 : ℝ) ^ m * (-1 : ℝ) ^ m = 1 := by
-    rw [← pow_add, show m + m = 2 * m by lia, pow_mul]
-    norm_num
-  rw [show (-1 : ℝ) ^ m *
-      (((-1 : ℝ) ^ m * m.factorial / (m - m).factorial) *
-          realRisingFactorial ((m : ℝ) + 1 + ε) m *
-          realRisingFactorial ((ε : ℝ) + 1 / 2 + d) m /
-        (realRisingFactorial ((ε : ℝ) + 1 / 2) m *
-          realRisingFactorial ((ε : ℝ) + 1 / 2 + d + 3 / 2) m *
-          m.factorial)) =
-      ((-1 : ℝ) ^ m * (-1 : ℝ) ^ m) *
-        ((m.factorial : ℝ) / (m - m).factorial *
-          realRisingFactorial ((m : ℝ) + 1 + ε) m *
-          realRisingFactorial ((ε : ℝ) + 1 / 2 + d) m /
-        (realRisingFactorial ((ε : ℝ) + 1 / 2) m *
-          realRisingFactorial ((ε : ℝ) + 1 / 2 + d + 3 / 2) m *
-          m.factorial)) by ring,
-    hleft, one_mul]
   have hA := realRisingFactorial_pos m (by positivity : 0 < (m : ℝ) + 1 + ε)
   have hB := realRisingFactorial_pos m (by positivity : 0 < (ε : ℝ) + 1 / 2 + d)
   have hC := realRisingFactorial_pos m (by positivity : 0 < (ε : ℝ) + 1 / 2)
   have hD := realRisingFactorial_pos m
     (by positivity : 0 < (ε : ℝ) + 1 / 2 + d + 3 / 2)
-  have hF : 0 < (m.factorial : ℝ) := by positivity
-  norm_num only [Nat.sub_self, Nat.factorial_zero, Nat.cast_one, div_one]
+  have hs : (-1 : ℝ) ^ m * (-1) ^ m = 1 := by rw [← mul_pow]; simp
+  simp only [div_mul_eq_mul_div, mul_div_assoc', ← mul_assoc, hs, one_mul]
   positivity
 
 /-- Every normalized toric-contribution polynomial has its full terminating

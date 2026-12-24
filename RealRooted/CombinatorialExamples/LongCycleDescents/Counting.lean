@@ -104,25 +104,17 @@ private theorem profilesToContent_surjective (positive : ∀ i, 0 < w i) :
   have totalWeight : (∑ i, w i * totals i) = n :=
     (sum_by_index (w := w) a.val).symm.trans a.property.1
   have bounded (i : ι) : totals i < n + 1 := by
-    have leTerm : w i * totals i ≤ n :=
-      totalWeight ▸ (Finset.single_le_sum (f := fun j ↦ w j * totals j)
-        (fun _ _ ↦ Nat.zero_le _) (mem_univ i) :
-        w i * totals i ≤ ∑ j, w j * totals j)
-    have leMul : totals i ≤ w i * totals i := by
-      simpa using Nat.mul_le_mul_right (totals i) (positive i)
-    exact Nat.lt_succ_of_le (leMul.trans leTerm)
+    have h : w i * totals i ≤ ∑ j, w j * totals j :=
+      Finset.single_le_sum (f := fun j ↦ w j * totals j) (fun _ _ ↦ Nat.zero_le _) (mem_univ i)
+    have := Nat.le_mul_of_pos_left (totals i) (positive i)
+    lia
   let profile : WeightedProfile w n k :=
-    ⟨fun i ↦ ⟨totals i, bounded i⟩, totalWeight, by
-      intro i below
-      apply Fin.ext
-      change totals i = 0
-      apply sum_eq_zero
-      exact fun b _ => Nat.eq_zero_of_not_pos fun h ↦ (not_le_of_gt below) (a.property.2 ⟨i,b⟩ h)⟩
+    ⟨fun i ↦ ⟨totals i, bounded i⟩, totalWeight, fun i below ↦ Fin.ext <|
+      sum_eq_zero fun b _ ↦
+        Nat.eq_zero_of_not_pos fun h ↦ (not_le_of_gt below) (a.property.2 ⟨i, b⟩ h)⟩
   let fiber (i : ι) : Sym (β i) (profile.val i).val :=
     (fiberCounts (β i) _).symm ⟨fun b ↦ a.val ⟨i, b⟩, rfl⟩
-  refine ⟨⟨profile, fiber⟩, Subtype.ext ?_⟩
-  funext N
-  obtain ⟨i, b⟩ := N
+  refine ⟨⟨profile, fiber⟩, Subtype.ext (funext fun ⟨i, b⟩ ↦ ?_)⟩
   change (fiberCounts (β i) _ (fiber i)).val b = a.val ⟨i, b⟩
   simp [fiber]
 

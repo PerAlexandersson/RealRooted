@@ -368,21 +368,15 @@ private theorem product_apply_of_isLeftProductionArray
       by_cases his : i = s
       · subst i
         exact product_apply_from_start ha n n s (len + 1) j le_rfl hij hjlen
-      · have hsi' : s + 1 ≤ i := by lia
+      · rw [product_succ, LowerTriangularMatrix.mul_apply]
         by_cases hjrow : j ≤ n + i
-        · rw [product_succ, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single (n + i)]
-          · rw [factor_apply_tail q n s (n + i) (n + i) (by lia)]
-            simp only [ite_true, one_mul]
-            exact ih (s + 1) i j hsi' hij (by lia)
+        · rw [Finset.sum_eq_single (n + i)]
+          · rw [factor_apply_tail q n s (n + i) (n + i) (by lia), ite_eq_left rfl, one_mul]
+            exact ih (s + 1) i j (by lia) hij (by lia)
           · intro k hk hki
-            have hfactor : factor q n s (n + i) k = 0 := by
-              rw [factor_apply_tail q n s (n + i) k (by lia)]
-              exact ite_eq_right (Ne.symm hki)
-            rw [hfactor, zero_mul]
-          · exact fun hnot => False.elim (hnot (Finset.mem_Icc.mpr ⟨hjrow, le_rfl⟩))
-        · rw [product_succ, LowerTriangularMatrix.mul_apply]
-          have hempty : Finset.Icc j (n + i) = ∅ := Finset.Icc_eq_empty (by lia)
-          rw [hempty, Finset.sum_empty]
+            rw [factor_apply_tail q n s (n + i) k (by lia), ite_eq_right (Ne.symm hki), zero_mul]
+          · exact fun hnot => (hnot (Finset.mem_Icc.mpr ⟨hjrow, le_rfl⟩)).elim
+        · rw [Finset.Icc_eq_empty (by lia), Finset.sum_empty]
           exact (ha.lower (by lia)).symm
 
 /-- Entries strictly before the moving source position vanish. -/

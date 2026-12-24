@@ -230,35 +230,19 @@ private theorem prod_segRatio_telescope {γ : ℝ → ℂ} {w : ℂ} {N : ℕ} {
     (hs_mono : Monotone s) (h_avoid : ∀ j < N, γ (s j) - w ≠ 0)
     {t : ℝ} {k : ℕ} (hk : k < N) (hk_lo : s k ≤ t) (hk_hi : t ≤ s (k + 1)) :
     ∏ j ∈ Finset.range N, segRatio γ w (s j) (s (j + 1)) t = (γ t - w) / (γ (s 0) - w) := by
-  -- Split range N = range (k+1) ∪ Ico (k+1) N
+  have h_ico (j : ℕ) (hj : j ∈ Finset.Ico (k + 1) N) : segRatio γ w (s j) (s (j + 1)) t = 1 :=
+    segRatio_eq_one_of_le (hk_hi.trans (hs_mono (Finset.mem_Ico.1 hj).1))
+      (h_avoid j (Finset.mem_Ico.1 hj).2)
+  have h_range (j : ℕ) (hj : j ∈ Finset.range k) :
+      segRatio γ w (s j) (s (j + 1)) t = (γ (s (j + 1)) - w) / (γ (s j) - w) :=
+    segRatio_eq_endpoint_div_of_le (hs_mono (Nat.le_succ _))
+      ((hs_mono (Nat.succ_le_of_lt (Finset.mem_range.1 hj))).trans hk_lo)
   rw [Finset.range_eq_Ico, ← Finset.prod_Ico_consecutive _ (Nat.zero_le (k + 1)) hk,
-      ← Finset.range_eq_Ico]
-  -- Tail Ico (k+1) N: each segRatio = 1
-  have h_ico_eq_one : ∀ j ∈ Finset.Ico (k + 1) N,
-      segRatio γ w (s j) (s (j + 1)) t = 1 := by
-    intro j hj
-    rw [Finset.mem_Ico] at hj
-    refine segRatio_eq_one_of_le ?_ (h_avoid j hj.2)
-    exact hk_hi.trans (hs_mono hj.1)
-  rw [Finset.prod_congr rfl h_ico_eq_one, Finset.prod_const_one, mul_one]
-  -- Peel off middle term j = k from range (k+1)
-  rw [Finset.prod_range_succ]
-  -- Range k: each segRatio = (γ s_{j+1} - w) / (γ s_j - w) (full ratio)
-  have h_range_k_eq : ∀ j ∈ Finset.range k,
-      segRatio γ w (s j) (s (j + 1)) t = (γ (s (j + 1)) - w) / (γ (s j) - w) := by
-    intro j hj
-    rw [Finset.mem_range] at hj
-    refine segRatio_eq_endpoint_div_of_le (hs_mono (Nat.le_succ _)) ?_
-    exact (hs_mono (Nat.succ_le_of_lt hj)).trans hk_lo
-  rw [Finset.prod_congr rfl h_range_k_eq]
-  -- Middle term: segRatio at index k = (γ t - w) / (γ s_k - w)
-  rw [segRatio_eq_div_of_mem_Icc ⟨hk_lo, hk_hi⟩]
-  -- Apply telescoping lemma to range k product
-  rw [prod_range_div_complex (fun j ↦ γ (s j) - w) k
-        (fun j hj ↦ h_avoid j (lt_of_le_of_lt hj hk))]
-  -- Cancel γ s_k - w
-  rw [div_mul_div_comm, mul_comm (γ (s k) - w) (γ t - w),
-      mul_div_mul_right _ _ (h_avoid k hk)]
+    ← Finset.range_eq_Ico, Finset.prod_congr rfl h_ico, Finset.prod_const_one, mul_one,
+    Finset.prod_range_succ, Finset.prod_congr rfl h_range,
+    segRatio_eq_div_of_mem_Icc ⟨hk_lo, hk_hi⟩,
+    prod_range_div_complex (fun j ↦ γ (s j) - w) k (fun j hj ↦ h_avoid j (lt_of_le_of_lt hj hk)),
+    div_mul_div_comm, mul_comm (γ (s k) - w) (γ t - w), mul_div_mul_right _ _ (h_avoid k hk)]
 
 /-! ### Continuous arg-lift summand (continued) -/
 
