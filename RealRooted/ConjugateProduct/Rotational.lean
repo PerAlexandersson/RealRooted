@@ -46,27 +46,20 @@ theorem not_hasUniqueSimpleDominantRoot_of_support_dvd {p : ℂ[X]} {g : ℕ}
   · subst z
     have hc : p.coeff 1 = 0 := by
       by_contra hc
-      have := hp 1 (mem_support_iff.mpr hc)
-      have := Nat.le_of_dvd Nat.one_pos this
-      lia
+      exact hg.ne' (Nat.dvd_one.1 (hp 1 (mem_support_iff.2 hc)))
     have hd : p.derivative.IsRoot 0 := by
       simpa only [IsRoot, ← coeff_zero_eq_eval_zero, coeff_derivative, zero_add,
         Nat.cast_zero, mul_one] using hc
     have := (one_lt_rootMultiplicity_iff_isRoot hp0).mpr ⟨isRoot_of_mem_roots hz, hd⟩
     lia
-  · let ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / g)
-    have hζ := Complex.isPrimitiveRoot_exp g (by lia)
-    have hrot : ζ * z ∈ p.roots := by
-      apply (mem_roots hp0).mpr
-      change p.eval (ζ * z) = 0
-      rw [eval_mul_eq_of_support_dvd hp hζ.pow_eq_one, (isRoot_of_mem_roots hz).eq_zero]
-    have hne : ζ * z ≠ z := by
-      intro h
-      apply hζ.ne_one hg
-      exact mul_right_cancel₀ hz0 (h.trans (one_mul z).symm)
-    have hlt := hu (ζ * z) hrot hne
+  · obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, IsPrimitiveRoot ζ g :=
+      ⟨_, Complex.isPrimitiveRoot_exp g (by lia)⟩
+    have hrot : ζ * z ∈ p.roots := (mem_roots hp0).2
+      ((eval_mul_eq_of_support_dvd hp hζ.pow_eq_one z).trans (isRoot_of_mem_roots hz))
+    have hlt := hu (ζ * z) hrot fun h =>
+      hζ.ne_one hg (mul_right_cancel₀ hz0 (h.trans (one_mul z).symm))
     rw [norm_mul, Complex.norm_eq_one_of_pow_eq_one hζ.pow_eq_one (by lia), one_mul] at hlt
-    exact (lt_irrefl _ hlt)
+    exact lt_irrefl _ hlt
 
 /-- Every composition `G(t^g)` with `g > 1` fails unique simple dominance.
 This applies separately at every parameter of a polynomial family. -/

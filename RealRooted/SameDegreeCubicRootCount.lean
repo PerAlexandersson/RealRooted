@@ -94,25 +94,19 @@ theorem not_posComboRealRooted_cubic_separated
     (z1 z2 : ℝ) (hz : z1 < z2)
     (hgle : ∀ r ∈ g.roots, r ≤ z1) (hfge : ∀ r ∈ f.roots, z2 ≤ r) :
     False := by
-  have hderpc : PosComboRealRooted f.derivative g.derivative :=
-    hfg.derivative hf hg (by simp_all) (by simp_all)
-  have hf'deg : f.derivative.natDegree = 2 := by simp_all
-  have hg'deg : g.derivative.natDegree = 2 := by simp_all
-  have hf'splits : f.derivative.Splits := by
-    rcases derivative_eq_zero_or_ne_zero_and_splits hfs with h | h <;> simp_all
-  have hg'splits : g.derivative.Splits := by
-    rcases derivative_eq_zero_or_ne_zero_and_splits hgs with h | h <;> simp_all
-  have hf'pos : HasPosLeadingCoeff f.derivative :=
-    hf.derivative (by simp_all)
-  have hg'pos : HasPosLeadingCoeff g.derivative :=
-    hg.derivative (by simp_all)
-  have hg'le : ∀ r ∈ g.derivative.roots, r ≤ z1 :=
-    (derivative_interlaces_of_natDegree_ne_zero hgs
-      (by simp_all)).toStrictInterl.roots_le_of_right hgle
-  have hf'ge : ∀ r ∈ f.derivative.roots, z2 ≤ r :=
-    le_roots_derivative_of_le_roots hfs (by simp_all) hfge
-  exact not_posComboRealRooted_quadratic_separated
-    hf'pos hg'pos hf'deg hg'deg hf'splits hg'splits z1 z2 hz hg'le hf'ge hderpc
+  have key (p : ℝ[X]) (hp : HasPosLeadingCoeff p) (hs : p.Splits) (hd : p.natDegree = 3) :
+      p.derivative.natDegree = 2 ∧ p.derivative.Splits ∧ HasPosLeadingCoeff p.derivative := by
+    have h2 : p.derivative.natDegree = 2 := by simp_all
+    exact ⟨h2, ((derivative_eq_zero_or_ne_zero_and_splits hs).resolve_left
+      (by simp_all)).2, hp.derivative (by simp_all)⟩
+  obtain ⟨hf'deg, hf'splits, hf'pos⟩ := key f hf hfs hfdeg
+  obtain ⟨hg'deg, hg'splits, hg'pos⟩ := key g hg hgs hgdeg
+  exact not_posComboRealRooted_quadratic_separated hf'pos hg'pos hf'deg hg'deg hf'splits
+    hg'splits z1 z2 hz
+    ((derivative_interlaces_of_natDegree_ne_zero hgs (by simp_all)).toStrictInterl.roots_le_of_right
+      hgle)
+    (le_roots_derivative_of_le_roots hfs (by simp_all) hfge)
+    (hfg.derivative hf hg (by simp_all) (by simp_all))
 
 /-- Degree-three same-degree root-count bound.
 

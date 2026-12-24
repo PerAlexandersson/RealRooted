@@ -259,24 +259,18 @@ theorem not_secondOrderRayPreserving_of_upper_obstruction
     (hupper : 0 < b * c ^ 2 - a * d * c +
       f * (a ^ 2 - m * (d ^ 2 - 4 * b * f))) :
     ¬SecondOrderRayPreserving a b c d f := by
-  let B := (a + d * m) * (c + 2 * f * m) -
-    2 * d * m * (c + f * (m - 1))
-  let C₀ := (a + d * m) ^ 2 - 4 * b * m * (c + f * (m - 1))
-  let L := c ^ 2 + 4 * f ^ 2 * m
   have hmreal : (0 : ℝ) < m := by positivity
-  have hL : 0 < L := by dsimp [L]; positivity
-  have hid := secondOrder_upper_obstruction_identity_at_index a b c d f m
-  have hdisc : L * C₀ < B ^ 2 := by
-    dsimp only at hid
-    dsimp [L, C₀, B]
-    nlinarith [mul_pos (mul_pos hmreal hconstant) hupper]
-  obtain ⟨t, ht, htneg⟩ :=
-    exists_pos_quadratic_lt_zero hL hlinear hdisc
+  obtain ⟨t, ht, htneg⟩ := exists_pos_quadratic_lt_zero
+    (by positivity : 0 < c ^ 2 + 4 * f ^ 2 * m) hlinear
+    (C := (a + d * m) ^ 2 - 4 * b * m * (c + f * (m - 1)))
+    (by
+      have hid := secondOrder_upper_obstruction_identity_at_index a b c d f m
+      dsimp only at hid
+      nlinarith [mul_pos (mul_pos hmreal hconstant) hupper])
   have hlead : 0 < b + d * t + f * t ^ 2 := by positivity
-  apply not_secondOrderRayPreserving_of_upper_limit hm ht
-  apply not_splits_secondOrderUpperLimit_of_discrim_neg hlead.ne'
-  rw [discrim_secondOrderUpperLimit]
-  simpa only [B, C₀, L] using htneg
+  exact not_secondOrderRayPreserving_of_upper_limit hm ht
+    (not_splits_secondOrderUpperLimit_of_discrim_neg hlead.ne'
+      (by rwa [discrim_secondOrderUpperLimit]))
 
 /-- Crossing the positive quadratic root makes the upper obstruction
 expression strictly positive. -/
@@ -640,26 +634,16 @@ theorem not_splits_secondOrderRayOperator_shifted_pow_of_lower_data
   let s : ℝ := (n + 2) * (c - T)
   let q := secondOrderLowerPerturbedCubic b u h s r
   have hs : 0 < s := by dsimp [s]; positivity
-  have hqdeg : q.natDegree ≤ 3 := by
-    dsimp only [q, secondOrderLowerPerturbedCubic]
-    exact (natDegree_cubic hb.ne').le
-  have hqdisc : cubicDiscr q < 0 :=
-    cubicDiscr_secondOrderLowerPerturbedCubic_neg hb hu hh hhu hs
   have hqsplit : ¬q.Splits :=
-    not_splits_of_cubicDiscr_neg_of_natDegree_le_three hqdeg hqdisc
+    not_splits_of_cubicDiscr_neg_of_natDegree_le_three
+      (natDegree_cubic hb.ne').le
+      (cubicDiscr_secondOrderLowerPerturbedCubic_neg hb hu hh hhu hs)
   intro hout
   rw [secondOrderRayOperator_shifted_pow_eq_lowerPerturbedCubic
     a b c d f r u h T n hquad hlin hconst] at hout
-  change ((X + C r) ^ n * q).Splits at hout
-  have hq0 : q ≠ 0 := by
-    intro hzero
-    apply hqsplit
-    rw [hzero]
-    exact Polynomial.Splits.zero
-  have hfactor0 : (X + C r) ^ n ≠ 0 := pow_ne_zero n (X_add_C_ne_zero r)
-  have hqreal := isRealRooted_of_dvd (mul_ne_zero hfactor0 hq0) hout hq0
-    (dvd_mul_left q ((X + C r) ^ n))
-  exact hqsplit hqreal.2
+  have hq0 : q ≠ 0 := fun h0 => hqsplit (h0 ▸ Splits.zero)
+  exact hqsplit (hout.of_dvd (mul_ne_zero (pow_ne_zero n (X_add_C_ne_zero r)) hq0)
+    (dvd_mul_left _ _))
 
 /-- The quadratic coefficient identity follows from the elementary lower
 shift formulas and the simplified value of `b*h`. -/

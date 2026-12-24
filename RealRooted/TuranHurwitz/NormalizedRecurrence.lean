@@ -69,26 +69,11 @@ theorem normalized_interlaces {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi : h
   apply derivativeRecurrence_interlaces_of_roots_mem_Icc
     (L := -1) (U := 1) (normalized_succ d h) hdeg
     (fun n => (normalized_natDegree_and_leadingCoeff_pos hd h n).2)
-  · intro n x hx hy
-    simp only [eval_sub, eval_pow, eval_X, eval_one]
-    nlinarith
-  · intro n x hx
-    simp only [eval_sub, eval_pow, eval_X, eval_one]
-    nlinarith
-  · intro n x hx
-    simp only [eval_add, eval_mul, eval_C, eval_X]
-    nlinarith
-  · intro n x hx
-    simp only [eval_sub, eval_pow, eval_X, eval_one]
-    nlinarith
-  · intro n x hx
-    simp only [eval_add, eval_mul, eval_C, eval_X]
-    nlinarith
-  · simp
-  · simp
-  · intro _
-    rw [normalized_zero]
-    exact interlaces_one_linear (normalized_natDegree_and_leadingCoeff_pos hd h 1).1
+    (fun n x hx hy => ?_) (fun n x hx => ?_) (fun n x hx => ?_) (fun n x hx => ?_)
+    (fun n x hx => ?_) (by simp) (by simp)
+    (fun _ => interlaces_one_linear (normalized_natDegree_and_leadingCoeff_pos hd h 1).1)
+  <;> simp only [eval_sub, eval_pow, eval_X, eval_one, eval_add, eval_mul, eval_C]
+  <;> nlinarith
 
 /-- Every normalized row splits over the reals. -/
 theorem normalized_splits {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi : h ≤ d)

@@ -73,26 +73,20 @@ theorem norm_pair_inv_pow_le (p : ℕ) {a R : ℝ} (hR : 0 ≤ R) (ha : R < a)
       1 / (a + R) ^ p + 1 / (a - R) ^ p := by
   have ha0 : 0 < a := lt_of_le_of_lt hR ha
   have haR : 0 < a ^ 2 - R ^ 2 := by nlinarith
-  have hp : (a : ℂ) + z ≠ 0 := by
-    intro h
-    have hnorm : ‖z‖ = a := by
-      have heq : z = -(a : ℂ) := by linear_combination h
-      rw [heq, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]
+  have key : ∀ w : ℂ, ‖w‖ ≤ R → (a : ℂ) + w ≠ 0 := fun w hw h => by
+    have := congrArg norm (eq_neg_of_add_eq_zero_right h)
+    rw [norm_neg, Complex.norm_of_nonneg ha0.le] at this
     linarith
   have hm : (a : ℂ) - z ≠ 0 := by
-    intro h
-    have heq : z = (a : ℂ) := (sub_eq_zero.mp h).symm
-    have hnorm : ‖z‖ = a := by rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]
-    linarith
-  have hd : a ^ 2 - R ^ 2 ≤ ‖(a : ℂ) ^ 2 - z ^ 2‖ := by
-    have h := norm_sub_norm_le ((a : ℂ) ^ 2) (z ^ 2)
-    rw [norm_pow, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0] at h
-    have hz2 := pow_le_pow_left₀ (norm_nonneg z) hz 2
-    linarith
-  rw [pair_inv_pow_eq _ _ _ hp hm, norm_div, norm_pow,
+    rw [sub_eq_add_neg]
+    exact key _ (by rwa [norm_neg])
+  have hd := norm_sub_norm_le ((a : ℂ) ^ 2) (z ^ 2)
+  rw [norm_pow, norm_pow, Complex.norm_of_nonneg ha0.le] at hd
+  rw [pair_inv_pow_eq _ _ _ (key z hz) hm, norm_div, norm_pow,
     pair_inv_pow_eq a R p (by linarith) (by linarith)]
   exact div_le_div₀ (by positivity) (norm_pair_numerator_le p ha0.le hz)
-    (by positivity) (pow_le_pow_left₀ haR.le hd p)
+    (by positivity) (pow_le_pow_left₀ haR.le
+      (by nlinarith [pow_le_pow_left₀ (norm_nonneg z) hz 2]) p)
 
 /-- The principal part of `csc^(2(n+1))` at zero. -/
 def principalPart (n : ℕ) (z : ℂ) : ℂ :=

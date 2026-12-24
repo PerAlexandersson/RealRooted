@@ -114,28 +114,15 @@ theorem normalizedRPolynomialFamily_weighted_sum_splits
     (m ε : ℕ) (hm : 0 < m) (w : ℕ → ℝ)
     (hw : ∀ d, d ≤ m → 0 < w d) :
     (weightedNormalizedRPolynomialFamily m ε w).sum.Splits := by
-  let fs := weightedNormalizedRPolynomialFamily m ε w
-  have hcommon : HasCommonLeftInterleaver fs := by
-    refine ⟨jPolynomial m ε, ?_⟩
-    intro p hp
-    simp only [fs, weightedNormalizedRPolynomialFamily,
-      Finset.mem_toList, List.mem_map] at hp
-    obtain ⟨d, hd, rfl⟩ := hp
-    have hdm : d ≤ m := by simpa using hd
-    exact StrictInterl.C_mul_right
+  have hdm {d : ℕ} (hd : d ∈ (Finset.range (m + 1)).toList) : d ≤ m := by simpa using hd
+  exact (isRealRooted_sum_of_commonLeftInterleaver
+    ⟨jPolynomial m ε, List.forall_mem_map.2 fun d hd => StrictInterl.C_mul_right
       (StrictInterl.C_mul_right
-        (jPolynomial_interlaces_rPolynomial m ε d hm hdm).toStrictInterl
-        (pow_ne_zero m (by norm_num)))
-      (hw d hdm).ne'
-  have hpositive : ∀ p ∈ fs, HasPosLeadingCoeff p := by
-    intro p hp
-    simp only [fs, weightedNormalizedRPolynomialFamily,
-      Finset.mem_toList, List.mem_map] at hp
-    obtain ⟨d, hd, rfl⟩ := hp
-    exact hasPosLeadingCoeff_C_mul (hw d (by simpa using hd))
-      (normalizedRPolynomial_hasPosLeadingCoeff m ε d)
-  exact (isRealRooted_sum_of_commonLeftInterleaver hcommon hpositive
-    (by simp [fs, weightedNormalizedRPolynomialFamily])).2
+        (jPolynomial_interlaces_rPolynomial m ε d hm (hdm hd)).toStrictInterl
+        (pow_ne_zero m (by norm_num))) (hw d (hdm hd)).ne'⟩
+    (List.forall_mem_map.2 fun d hd => hasPosLeadingCoeff_C_mul (hw d (hdm hd))
+      (normalizedRPolynomial_hasPosLeadingCoeff m ε d))
+    (by simp)).2
 
 end ToricContribution
 end ParkingFunctions

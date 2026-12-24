@@ -48,23 +48,17 @@ theorem not_exists_symmetric_cross_block_quadratic_pencil :
   let w : Fin 2 ⊕ Fin 2 → ℝ := Sum.elim v v
   have hz := hZ.dotProduct_mulVec_nonneg v
   have hb := hB.dotProduct_mulVec_nonneg w
-  simp only [star_trivial] at hz hb
   have hmiddle := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => v ⬝ᵥ M *ᵥ v) heq
-  have hsum : w ⬝ᵥ (fromBlocks !![1, 0; 0, 4] S Sᵀ !![4, 0; 0, 1]) *ᵥ w +
-      v ⬝ᵥ Z *ᵥ v = 0 := by
+  have hker := hB.dotProduct_mulVec_zero_iff.mp (le_antisymm ?_ hb)
+  · have hleft := congrFun hker (Sum.inl 0)
+    have hright := congrFun hker (Sum.inr 0)
+    have hsym : S 1 0 = S 0 1 := congrArg (fun M => M 0 1) hS
+    norm_num [w, v, fromBlocks_mulVec, mulVec, dotProduct, Fin.sum_univ_two] at hleft hright
+    linarith
+  · simp only [star_trivial] at hz ⊢
     rw [fromBlocks_mulVec, sumElim_dotProduct_sumElim]
     norm_num [w, v, dotProduct, mulVec, Fin.sum_univ_two, add_mulVec,
-      dotProduct_add, Matrix.add_apply, Matrix.transpose_apply] at hmiddle ⊢
+      dotProduct_add, Matrix.add_apply, Matrix.transpose_apply] at hmiddle hz ⊢
     linarith
-  have hbzero : star w ⬝ᵥ
-      (fromBlocks !![1, 0; 0, 4] S Sᵀ !![4, 0; 0, 1]) *ᵥ w = 0 := by
-    simp only [star_trivial]
-    linarith
-  have hker := hB.dotProduct_mulVec_zero_iff.mp hbzero
-  have hleft := congrFun hker (Sum.inl 0)
-  have hright := congrFun hker (Sum.inr 0)
-  have hsym : S 1 0 = S 0 1 := congrArg (fun M => M 0 1) hS
-  norm_num [w, v, fromBlocks_mulVec, mulVec, dotProduct, Fin.sum_univ_two] at hleft hright
-  linarith
 
 end Matrix

@@ -96,29 +96,22 @@ theorem normalizedJacobiFunctional_mixed_moment
       risingFactorial c i * risingFactorial d k /
         risingFactorial (c + d) (i + k) := by
   have hs : 0 < c + d := by linarith
-  have hΓc : 0 < Real.Gamma c := Real.Gamma_pos_of_pos hc
-  have hΓd : 0 < Real.Gamma d := Real.Gamma_pos_of_pos hd
-  have hΓs : 0 < Real.Gamma (c + d) := Real.Gamma_pos_of_pos hs
-  have hrs : 0 < risingFactorial (c + d) (i + k) :=
-    risingFactorial_pos _ hs
-  rw [normalizedJacobiFunctional, shiftedJacobiFunctional_X_pow_mul, ← mul_one ((1 - X) ^ k : ℝ[X])]
-  rw [shiftedJacobiFunctional_one_sub_X_pow_mul (by linarith) (by linarith)]
-  rw [shiftedJacobiFunctional_one_eq_gamma, shiftedJacobiMoment]
-  rw [show c - 1 + (i : ℝ) + 1 = c + i by ring,
-    show d - 1 + (k : ℝ) + 1 = d + k by ring,
-    show (c - 1 + (i : ℝ)) + (d - 1 + (k : ℝ)) + 2 = c + d + (i + k) by ring,
-    show c - 1 + (0 : ℕ) + 1 = c by norm_num,
-    show d - 1 + 1 = d by ring,
-    show c - 1 + (d - 1) + (0 : ℕ) + 2 = c + d by
-      norm_num
-      ring]
-  rw [show c + d + ((i : ℝ) + (k : ℝ)) = c + d + ((i + k : ℕ) : ℝ) by
-    push_cast
-    ring]
-  rw [← gamma_mul_risingFactorial c i hc,
-    ← gamma_mul_risingFactorial d k hd,
+  have hrs := (risingFactorial_pos (i + k) hs).ne'
+  have := Real.Gamma_pos_of_pos hc
+  have := Real.Gamma_pos_of_pos hd
+  have := Real.Gamma_pos_of_pos hs
+  rw [normalizedJacobiFunctional, shiftedJacobiFunctional_X_pow_mul, ← mul_one ((1 - X) ^ k : ℝ[X]),
+    shiftedJacobiFunctional_one_sub_X_pow_mul (by linarith) (by linarith),
+    shiftedJacobiFunctional_one_eq_gamma, shiftedJacobiMoment]
+  simp only [Nat.cast_zero, add_zero, sub_add_cancel]
+  rw [show c - 1 + (i : ℝ) + 1 = c + i by ring, show d - 1 + (k : ℝ) + 1 = d + k by ring,
+    show c - 1 + (i : ℝ) + (d - 1 + k) + 2 = c + d + ((i + k : ℕ) : ℝ) by
+      push_cast
+      ring,
+    show c - 1 + (d - 1) + 2 = c + d by ring,
+    ← gamma_mul_risingFactorial c i hc, ← gamma_mul_risingFactorial d k hd,
     ← gamma_mul_risingFactorial (c + d) (i + k) hs]
-  field_simp [hΓc.ne', hΓd.ne', hΓs.ne', hrs.ne']
+  field_simp
 
 /-! ## The value-one normalization and the vanishing moments
 
@@ -327,18 +320,8 @@ theorem normalizedJacobiFunctional_normalizedShiftedJacobi_one_sub_X_pow_eq_sum
   rw [mul_assoc, normalizedJacobiFunctional_C_mul,
     coeff_normalizedShiftedJacobi_of_le hc hij,
     normalizedJacobiFunctional_mixed_moment hc hd i k]
-  calc
-    ((-1 : ℝ) ^ i * (j.choose i : ℝ) *
-          risingFactorial ((j : ℝ) + c + d - 1) i / risingFactorial c i) *
-        (risingFactorial c i * risingFactorial d k /
-          risingFactorial (c + d) (i + k)) =
-        ((-1 : ℝ) ^ i * (j.choose i : ℝ)) *
-          ((risingFactorial ((j : ℝ) + c + d - 1) i / risingFactorial c i) *
-            (risingFactorial c i * risingFactorial d k /
-              risingFactorial (c + d) (i + k))) := by ring
-    _ = _ := by
-      rw [risingFactorial_mixed_moment_cancel hc hd i k]
-      ring
+  linear_combination ((-1 : ℝ) ^ i * (j.choose i : ℝ)) *
+    risingFactorial_mixed_moment_cancel (a := (j : ℝ) + c + d - 1) hc hd i k
 
 /-! ## Evaluation by Chu--Vandermonde -/
 

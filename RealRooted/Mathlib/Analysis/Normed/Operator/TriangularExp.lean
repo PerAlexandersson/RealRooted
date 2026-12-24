@@ -68,35 +68,27 @@ private lemma exp_mulVec_of_mulVec_eq_zero (X : Matrix m m ℝ) (v : m → ℝ)
         simp only [L, LinearMap.coe_mk, AddHom.coe_mk, Matrix.smul_mulVec,
           pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_zero, smul_zero]
 
-private lemma norm_one_add_smul_le (M : Matrix m m ℝ) (c h : ℝ) (hh : 0 ≤ h)
+private theorem norm_one_add_smul_le (M : Matrix m m ℝ) (c h : ℝ) (hh : 0 ≤ h)
     (hch : c * h ≤ 1)
     (hdiag : ∀ i, h * |M i i| ≤ 1)
     (hrow : ∀ i, M i i + ∑ j ∈ Finset.univ.erase i, |M i j| ≤ -c) :
     ‖(1 : Matrix m m ℝ) + h • M‖ ≤ 1 - c * h := by
-  have hnn : 0 ≤ 1 - c * h := by linarith
   rw [Matrix.linfty_opNorm_def]
   have : (Finset.univ.sup fun i : m => ∑ j : m, ‖((1 : Matrix m m ℝ) + h • M) i j‖₊) ≤
-      ⟨1 - c * h, hnn⟩ := by
+      ⟨1 - c * h, by linarith⟩ := by
     refine Finset.sup_le fun i _ => ?_
-    apply NNReal.coe_le_coe.mp
-    have hi : (∑ j : m, ‖((1 : Matrix m m ℝ) + h • M) i j‖) ≤
-        1 - c * h := by
-      simp only [Real.norm_eq_abs]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-      have h1 : |((1 : Matrix m m ℝ) + h • M) i i| = 1 + h * M i i := by
-        simp only [Matrix.add_apply, Matrix.one_apply_eq, Matrix.smul_apply, smul_eq_mul]
-        rw [abs_of_nonneg (by nlinarith [hdiag i, neg_abs_le (M i i)])]
-      have h2 : ∑ j ∈ Finset.univ.erase i, |((1 : Matrix m m ℝ) + h • M) i j| =
-          h * ∑ j ∈ Finset.univ.erase i, |M i j| := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j hj => ?_
-        simp [Matrix.one_apply_ne (Finset.ne_of_mem_erase hj).symm, abs_mul, abs_of_nonneg hh]
-      rw [h1, h2]
-      nlinarith [hrow i]
-    convert hi using 1
-    · rw [NNReal.coe_sum]
-      simp only [coe_nnNorm]
-    · rfl
+    refine NNReal.coe_le_coe.1 ?_
+    rw [NNReal.coe_sum]
+    simp only [coe_nnNorm, Real.norm_eq_abs]
+    change _ ≤ 1 - c * h
+    have h1 : |((1 : Matrix m m ℝ) + h • M) i i| = 1 + h * M i i := by
+      simp only [Matrix.add_apply, Matrix.one_apply_eq, Matrix.smul_apply, smul_eq_mul]
+      rw [abs_of_nonneg (by nlinarith [hdiag i, neg_abs_le (M i i)])]
+    have h2 : ∑ j ∈ Finset.univ.erase i, |((1 : Matrix m m ℝ) + h • M) i j| =
+        ∑ j ∈ Finset.univ.erase i, h * |M i j| := Finset.sum_congr rfl fun j hj => by
+      simp [Matrix.one_apply_ne (Finset.ne_of_mem_erase hj).symm, abs_mul, abs_of_nonneg hh]
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), h1, h2, ← Finset.mul_sum]
+    nlinarith [hrow i]
   exact_mod_cast this
 
 private lemma exists_norm_exp_lt_one (M : Matrix m m ℝ) (c : ℝ) (hc : 0 < c)
