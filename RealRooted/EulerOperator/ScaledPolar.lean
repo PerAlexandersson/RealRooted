@@ -111,25 +111,16 @@ theorem scaledPolarTwo_preserves_pf {N : ℕ} {h : ℝ[X]}
       simp [coeff_theta]
       ring
     rw [hcoefficient]
-    by_cases hindex : k ≤ h.natDegree
-    · have hindex_bound : (2 : ℝ) * k ≤ N := by
-        have hnatural : 2 * k ≤ N := le_trans (Nat.mul_le_mul_left 2 hindex) hdegree
-        exact_mod_cast hnatural
-      exact mul_nonneg (by linarith) (hh.hasNonnegCoeffs k)
-    · have hcoefficient_zero : h.coeff k = 0 :=
-        coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_le hindex)
-      simp [hcoefficient_zero]
+    rcases le_or_gt k h.natDegree with hindex | hindex
+    · exact mul_nonneg (sub_nonneg.2 (by exact_mod_cast (by lia : 2 * k ≤ N)))
+        (hh.hasNonnegCoeffs k)
+    · simp [coeff_eq_zero_of_natDegree_lt hindex]
   have hsplits : (C (N : ℝ) * h - C 2 * theta h).Splits := by
     apply splits_of_comp_negXsq_splits
     rw [scaledPolarTwo_comp_negXsq]
-    have hcomposition_splits : (h.comp (-(X : ℝ[X]) ^ 2)).Splits :=
-      comp_negXsq_splits_of_isPFPolynomial hh
-    have hcomposition_degree : (h.comp (-(X : ℝ[X]) ^ 2)).natDegree ≤ N := by
-      have hquadratic_degree : (-(X : ℝ[X]) ^ 2).natDegree = 2 := by
-        rw [Polynomial.natDegree_neg, Polynomial.natDegree_X_pow]
-      rw [Polynomial.natDegree_comp, hquadratic_degree]
-      lia
-    exact polarTheta_splits_of_splits hcomposition_splits hcomposition_degree
+    refine polarTheta_splits_of_splits (comp_negXsq_splits_of_isPFPolynomial hh) ?_
+    rw [Polynomial.natDegree_comp, Polynomial.natDegree_neg, Polynomial.natDegree_X_pow]
+    lia
   exact IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hnonnegative (Or.inr hsplits)
 
 end RealRooted

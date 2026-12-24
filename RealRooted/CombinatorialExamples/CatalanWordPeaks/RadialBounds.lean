@@ -46,32 +46,23 @@ private def scaledMoment (n j : ℕ) : ℝ := (n : ℝ) ^ j * moment n j
 private def upperMoment (j : ℕ) : ℝ :=
   ∏ k ∈ Finset.range j, ((k : ℝ) + 3 / 2) * (150 / (150 - k - 3 / 2))
 
-private lemma scaledMoment_le {n j : ℕ} (hn : 150 ≤ n) (hj : j ≤ 4) :
+private theorem scaledMoment_le {n j : ℕ} (hn : 150 ≤ n) (hj : j ≤ 4) :
     scaledMoment n j ≤ upperMoment j := by
   have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
   have hjR : (j : ℝ) ≤ 4 := by exact_mod_cast hj
-  rw [scaledMoment, upperMoment, moment_product (by linarith)]
-  calc
-    _ = ∏ k ∈ Finset.range j, (n : ℝ) *
-        (((k : ℝ) + 3 / 2) / ((n : ℝ) - k - 3 / 2)) := by
-      rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
-    _ ≤ _ := by
-      have hkR (k : ℕ) (hk : k ∈ Finset.range j) : (k : ℝ) + 1 ≤ j := by
-        exact_mod_cast (Nat.add_one_le_iff.mpr (Finset.mem_range.mp hk))
-      apply Finset.prod_le_prod₀
-      · intro k hk
-        have hd : 0 < (n : ℝ) - k - 3 / 2 := by linarith [hkR k hk]
-        positivity
-      · intro k hk
-        have hd : 0 < (n : ℝ) - k - 3 / 2 := by linarith [hkR k hk]
-        have hD : 0 < (150 : ℝ) - k - 3 / 2 := by linarith [hkR k hk]
-        have hr : (n : ℝ) / ((n : ℝ) - k - 3 / 2) ≤ 150 / (150 - k - 3 / 2) := by
-          apply (div_le_div_iff₀ hd hD).mpr
-          nlinarith [mul_nonneg (sub_nonneg.mpr hnR)
-            (show 0 ≤ (k : ℝ) + 3 / 2 by positivity)]
-        calc
-          _ = ((k : ℝ) + 3 / 2) * ((n : ℝ) / ((n : ℝ) - k - 3 / 2)) := by ring
-          _ ≤ _ := mul_le_mul_of_nonneg_left hr (by positivity)
+  rw [scaledMoment, upperMoment, moment_product (by linarith),
+    show (n : ℝ) ^ j = ∏ _k ∈ Finset.range j, (n : ℝ) by simp, ← Finset.prod_mul_distrib]
+  apply Finset.prod_le_prod₀
+  · intro k hk
+    have : (k : ℝ) + 1 ≤ j := by exact_mod_cast Finset.mem_range.mp hk
+    have : 0 < (n : ℝ) - k - 3 / 2 := by linarith
+    positivity
+  · intro k hk
+    have : (k : ℝ) + 1 ≤ j := by exact_mod_cast Finset.mem_range.mp hk
+    have hd : 0 < (n : ℝ) - k - 3 / 2 := by linarith
+    have hD : 0 < (150 : ℝ) - k - 3 / 2 := by linarith
+    rw [mul_div_assoc', mul_div_assoc', div_le_div_iff₀ hd hD]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hnR) (sq_nonneg ((k : ℝ) + 3 / 2))]
 
 private lemma scaled_bounds {n : ℕ} (hn : 150 ≤ n) :
     scaledMoment n 1 ≤ upperMoment 1 ∧ scaledMoment n 2 ≤ upperMoment 2 ∧

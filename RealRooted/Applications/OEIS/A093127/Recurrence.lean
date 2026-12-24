@@ -32,27 +32,19 @@ theorem row_recurrence (n : ℕ) :
         row (n + 2) +
       C ((2 * (n : ℝ) + 3) * (n + 5)) * X * row (n + 1) -
       C ((n : ℝ) * (n + 5)) * X ^ 2 * row n := by
+  have hzero : PowerSeries.coeff (n + 4) (4 : PowerSeries (Polynomial ℝ)) = 0 := by
+    rw [← map_ofNat (PowerSeries.C (R := Polynomial ℝ)) 4, PowerSeries.coeff_C]
+    simp
   have h := congrArg (PowerSeries.coeff (n + 4)) generatingFunction_differential
   simp only [discriminant, differentialV, differentialW,
     ← map_pow (PowerSeries.C (R := Polynomial ℝ)), add_mul, sub_mul, neg_mul,
     one_mul, mul_assoc, map_add, map_sub, map_neg, PowerSeries.coeff_ofNat_mul,
     PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X_pow_mul',
-    ite_eq_left (by lia : 2 ≤ n + 4), ite_eq_left (by lia : 3 ≤ n + 4),
-    ite_eq_left (by lia : 4 ≤ n + 4),
-    show n + 4 - 2 = n + 2 by lia, show n + 4 - 3 = n + 1 by lia,
-    show n + 4 - 4 = n by lia, coeff_powerSeriesEuler_iterate, coeff_powerSeriesEuler,
-    coeff_generatingFunction] at h
-  have hzero : PowerSeries.coeff (n + 4) (4 : PowerSeries (Polynomial ℝ)) = 0 := by
-    rw [← map_ofNat (PowerSeries.C (R := Polynomial ℝ)) 4,
-      PowerSeries.coeff_C, ite_eq_right (by lia : n + 4 ≠ 0)]
-  rw [hzero, neg_zero] at h
-  apply Polynomial.funext
-  intro z
-  have hz := congrArg (Polynomial.eval z) h
-  simp only [eval_add, eval_sub, eval_neg, eval_mul, eval_X, eval_pow, eval_ofNat,
-    eval_natCast, eval_zero, eval_C, map_mul] at hz ⊢
-  push_cast at hz
-  linear_combination hz
+    Nat.reduceSubDiff, Nat.le_add_left, ↓reduceIte, coeff_powerSeriesEuler_iterate,
+    coeff_powerSeriesEuler, coeff_generatingFunction, hzero, neg_zero] at h
+  simp only [map_mul, map_add, map_pow, map_natCast, map_ofNat]
+  push_cast at h
+  linear_combination h
 
 /-- The first positive row of the algebraic branch. -/
 @[simp] theorem row_one : row 1 = 1 := by

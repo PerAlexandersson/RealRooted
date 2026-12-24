@@ -47,27 +47,16 @@ theorem rowwiseHadamardProduct_counterexample :
     basisTransform rowwiseHadamardCounterexampleR ((1 + C 2 * X) ^ 2) =
         C 4 * X ^ 2 + C 3 * X + 1 ∧
       ¬ (C 4 * X ^ 2 + C 3 * X + 1 : ℝ[X]).Splits := by
-  have hR0 : rowwiseHadamardCounterexampleR 0 = 1 := by
-    rw [rowwiseHadamardCounterexampleR, hadamardProduct_X_pow]
-    norm_num [rowwiseHadamardCounterexampleQ, Polynomial.coeff_one]
-  have hR1 : rowwiseHadamardCounterexampleR 1 = C (3 / 4 : ℝ) * X := by
-    rw [rowwiseHadamardCounterexampleR, hadamardProduct_X_pow]
-    norm_num [rowwiseHadamardCounterexampleQ, Polynomial.coeff_one,
-      Polynomial.coeff_X]
-  have hR2 : rowwiseHadamardCounterexampleR 2 = X ^ 2 := by
-    rw [rowwiseHadamardCounterexampleR, hadamardProduct_X_pow]
-    norm_num [rowwiseHadamardCounterexampleQ, Polynomial.coeff_one,
-      Polynomial.coeff_X]
+  have hR (n : ℕ) : rowwiseHadamardCounterexampleR n =
+      C ((rowwiseHadamardCounterexampleQ n).coeff n) * X ^ n := hadamardProduct_X_pow _ _
   constructor
   · have hin : ((1 + C 2 * X) ^ 2 : ℝ[X]) =
         C 1 * X ^ 0 + C 4 * X ^ 1 + C 4 * X ^ 2 := by
       norm_num [Polynomial.C_ofNat]
       ring
-    rw [hin, basisTransform_add, basisTransform_add,
-      basisTransform_C_mul_X_pow, basisTransform_C_mul_X_pow,
-      basisTransform_C_mul_X_pow, hR0, hR1, hR2]
+    simp only [hin, basisTransform_add, basisTransform_C_mul_X_pow, hR]
     ext (_ | _ | _ | k) <;>
-      norm_num [Polynomial.coeff_one, Polynomial.coeff_X]
+      norm_num [rowwiseHadamardCounterexampleQ, Polynomial.coeff_one, Polynomial.coeff_X]
   · exact quadraticPoly_not_splits_of_discrim_neg
       (a := (4 : ℝ)) (b := 3) (c := 1) (by norm_num) (by norm_num [discrim])
 

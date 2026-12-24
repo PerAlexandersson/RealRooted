@@ -76,30 +76,18 @@ theorem secondKind_eq_aeval_hsymm_of_le (z : R) {n k : ℕ} (hk : k ≤ n) :
         (MvPolynomial.hsymm (Fin k) R (n - k)) := by
   induction n generalizing k with
   | zero =>
-      have hk0 : k = 0 := by lia
-      subst k
+      obtain rfl : k = 0 := by lia
       simp
   | succ n ih =>
       cases k with
       | zero =>
-          rw [secondKind_succ_zero]
-          symm
-          rw [Nat.sub_zero]
-          exact
-            (MvPolynomial.aeval_hsymm_fin_zero_succ (R := R) n
-              (fun i : Fin 0 => secondKindWeight z i))
+          simp
       | succ k =>
-          have hkn : k ≤ n := by lia
-          by_cases hdiag : k = n
-          · subst k
-            simp
-          · have hklt : k < n := by lia
-            have hk1n : k + 1 ≤ n := by lia
-            rw [secondKind_succ_succ, ih hkn, ih hk1n]
-            have hdegree : (n - (k + 1)) + 1 = n - k := by lia
-            simpa [hdegree] using
-              (MvPolynomial.aeval_hsymm_fin_succ (R := R) k
-                (n - (k + 1))
+          rcases (by lia : k ≤ n).eq_or_lt with rfl | hklt
+          · simp
+          · rw [secondKind_succ_succ, ih (by lia), ih (by lia)]
+            simpa [show n - (k + 1) + 1 = n - k by lia] using
+              (MvPolynomial.aeval_hsymm_fin_succ (R := R) k (n - (k + 1))
                 (fun i : Fin (k + 1) => secondKindWeight z i)).symm
 
 /-- The complete-homogeneous formula with the above-diagonal zero convention

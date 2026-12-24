@@ -31,25 +31,15 @@ private theorem schurSzegoComp_disc_arith
     4 * (a * d * (c * g / (N * (N - 1) / 2))) ≤ (b * e / N) ^ 2 := by
   have hNpos : (0 : ℝ) < N := by linarith
   have hN1 : (0 : ℝ) < N - 1 := by linarith
-  have hNne : N ≠ 0 := ne_of_gt hNpos
-  have hN1ne : N - 1 ≠ 0 := ne_of_gt hN1
   have hac : 0 ≤ a * c := mul_nonneg ha hc
-  have hkey : 4 * (a * d * (c * g / (N * (N - 1) / 2))) =
-      8 * (a * c) * (d * g) / (N * (N - 1)) := by
-    field_simp
-    ring
-  rw [hkey, div_pow, div_le_div_iff₀ (mul_pos hNpos hN1) (pow_pos hNpos 2)]
+  field_simp
   rcases le_total (d * g) 0 with hdg | hdg
-  · linarith [mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hac (sq_nonneg N)) hdg,
-      mul_nonneg (sq_nonneg (b * e)) (mul_pos hNpos hN1).le]
-  · have h4dg : (0 : ℝ) ≤ 4 * (d * g) := by linarith
-    have hmul : 4 * (a * c) * (4 * (d * g)) ≤ b ^ 2 * e ^ 2 :=
-      mul_le_mul hfd hpd h4dg (sq_nonneg b)
-    nlinarith [hmul, mul_nonneg hac hdg, sq_nonneg N,
-      mul_nonneg (mul_nonneg hac hdg) (sq_nonneg N),
-      mul_nonneg (mul_nonneg (sq_nonneg b) (sq_nonneg e))
-        (mul_nonneg hNpos.le (show (0 : ℝ) ≤ N - 2 by linarith)),
-      mul_nonneg (sq_nonneg (b * e)) (mul_pos hNpos hN1).le]
+  · nlinarith [mul_nonneg hNpos.le (mul_nonneg hac (neg_nonneg.2 hdg)),
+      mul_nonneg (sq_nonneg (b * e)) hN1.le]
+  · have hmul : 4 * (a * c) * (4 * (d * g)) ≤ b ^ 2 * e ^ 2 :=
+      mul_le_mul hfd hpd (by linarith) (sq_nonneg b)
+    nlinarith [mul_nonneg hN1.le (sub_nonneg.2 hmul),
+      mul_nonneg (sub_nonneg.2 hN) (mul_nonneg hac hdg)]
 
 /-- **Schur--Szego discriminant inequality.**  For a level `n ≥ 2`, a PF factor
 `f` of degree at most two, and a splitting factor `p` of degree at most two, the

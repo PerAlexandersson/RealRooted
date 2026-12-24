@@ -352,24 +352,14 @@ theorem rowPoly_strictInterl_succ (d : ℕ) :
   let u : ℝ[X] := C ((transitionScale d)⁻¹) * rowCoeffPoly d
   let v : ℝ[X] := C ((transitionScale d)⁻¹) * derivativeCoeff d
   have hrec : rowPoly (d + 1) = u * rowPoly d + v * (rowPoly d).derivative := by
-    rw [rowPoly_succ]
-    simp only [u, v]
-    ring
+    linear_combination rowPoly_succ d
   have hv : ∀ r, (rowPoly d).IsRoot r → v.eval r ≤ 0 := by
     intro r hr
     have hr_bound := isRoot_lt_neg_one_eighth d hr
-    have hscale_pos : 0 < transitionScale d := by
-      unfold transitionScale
-      positivity
-    simp only [v, derivativeCoeff, eval_mul, eval_C, eval_sub, eval_one, eval_X,
+    simp only [v, derivativeCoeff, transitionScale, eval_mul, eval_C, eval_sub, eval_one, eval_X,
       eval_add]
-    have hfirst : 0 < 1 - r := by linarith
-    have hsecond :
-        (8 * (d : ℝ) + 20) * r + ((d : ℝ) + 1) < 0 := by
-      have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-      nlinarith
-    exact (mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr hscale_pos.le)
-      (mul_nonpos_of_nonneg_of_nonpos hfirst.le hsecond.le))
+    exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
+      (mul_nonpos_of_nonneg_of_nonpos (by linarith) (by nlinarith [(d.cast_nonneg : (0 : ℝ) ≤ d)]))
   have hstrict := MaWang.strictInterl_derivative_of_nonpos_of_splits (rowPoly_splits d)
     (u := u) (v := v)
     (by rw [← hrec, rowPoly_natDegree, rowPoly_natDegree]; lia)

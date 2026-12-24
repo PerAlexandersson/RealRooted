@@ -295,20 +295,11 @@ theorem secondOrderRayOperator_eq_formula
       have hmap := (secondOrderRayOperatorₗ a b c d f).map_smul z (X ^ n)
       simp only [secondOrderRayOperatorₗ_apply, Polynomial.smul_eq_C_mul] at hmap
       rw [← Polynomial.C_mul_X_pow_eq_monomial, hmap]
-      cases n with
-      | zero =>
-          rw [pow_zero, secondOrderRayOperator_one]
-          simp
-          ring
-      | succ n =>
-          rw [secondOrderRayOperator_X_pow_succ]
-          cases n with
-          | zero =>
-              simp
-              ring
-          | succ n =>
-              simp [derivative_pow]
-              ring
+      rcases n with _ | n
+      · simp [secondOrderRayOperator_one]
+        ring
+      · rw [secondOrderRayOperator_X_pow_succ]
+        rcases n with _ | n <;> simp [derivative_pow] <;> ring
 
 /-- Exact value of the ray operator at a logarithmic-derivative gap point,
 written in the variables used by the square-sum optimization. -/

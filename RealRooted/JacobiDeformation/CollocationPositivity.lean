@@ -83,26 +83,18 @@ theorem shiftedJacobiInner_lagrangeBasis
           (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i
       else 0 := by
   let L := Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)
-  let bi := Lagrange.basis Finset.univ x i
-  let bj := Lagrange.basis Finset.univ x j
-  have hbjdeg : bj.natDegree < q := by
-    rw [show bj.natDegree = q - 1 by
-      simpa [bj] using Lagrange.natDegree_basis hx.injOn (mem_univ j)]
-    lia
   have hpair := Lagrange.quadratureWeight_mul_eval hq L x hx
     (fun g hg ↦ by
       change shiftedJacobiInner α β (Lagrange.nodal Finset.univ x) g = 0
       rw [nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot]
       exact shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg)
-    bj hbjdeg i
-  change Lagrange.quadratureWeight L x i * bj.eval (x i) =
-    shiftedJacobiInner α β bi bj at hpair
-  rw [← hpair]
-  by_cases hij : i = j
+    (Lagrange.basis Finset.univ x j)
+    (by simpa [Lagrange.natDegree_basis hx.injOn] using Nat.sub_lt (by lia) one_pos) i
+  refine hpair.symm.trans ?_
+  split_ifs with hij
   · subst j
-    simp [bj, L, Lagrange.eval_basis_self hx.injOn (mem_univ i)]
-  · rw [ite_eq_right hij,
-      Lagrange.eval_basis_of_ne (Ne.symm hij) (mem_univ i), mul_zero]
+    simp [L, Lagrange.eval_basis_self hx.injOn (mem_univ i)]
+  · rw [Lagrange.eval_basis_of_ne (Ne.symm hij) (mem_univ i), mul_zero]
 
 theorem shiftedJacobiInner_normalizedJacobiCardinal
     {q : ℕ} (hq : 2 ≤ q) {α β τ : ℝ}
