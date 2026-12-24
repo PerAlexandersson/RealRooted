@@ -262,23 +262,14 @@ private lemma generalRows_nonneg : ∀ n : ℕ,
 theorem polynomial_interlaces (n : ℕ) :
     Interlaces (polynomial n) (polynomial (n + 1)) := by
   let R : ℕ → ℝ[X] := fun m => divFactorial (scaledReversal m)
-  have hRdeg : ∀ m, (R m).natDegree = m := by
-    intro m
-    change (divFactorial (scaledReversal m)).natDegree = m
-    rw [natDegree_divFactorial (scaledReversal_ne_zero m),
-      scaledReversal_natDegree]
-  have hRnn : ∀ m, HasNonnegCoeffs (R m) := by
-    intro m
-    apply HasNonnegCoeffs.divFactorial
-    rw [scaledReversal_eq_generalRows]
-    exact generalRows_nonneg m
-  have hRinterlaces : ∀ m, Interlaces (R m) (R (m + 1)) := by
-    intro m
-    apply StrictInterl.toInterlaces
-    · apply StrictInterl.divFactorial
+  have hRdeg (m : ℕ) : (R m).natDegree = m := by
+    rw [natDegree_divFactorial (scaledReversal_ne_zero m), scaledReversal_natDegree]
+  have hRnn (m : ℕ) : HasNonnegCoeffs (R m) :=
+    .divFactorial (scaledReversal_eq_generalRows m ▸ generalRows_nonneg m)
+  have hRinterlaces (m : ℕ) : Interlaces (R m) (R (m + 1)) :=
+    (StrictInterl.divFactorial (by
       rw [scaledReversal_eq_generalRows, scaledReversal_eq_generalRows]
-      exact (generalRows_data m).2.2
-    · rw [hRdeg, hRdeg]
+      exact (generalRows_data m).2.2)).toInterlaces (by rw [hRdeg, hRdeg])
   apply interlaces_of_eq_reflect (P := polynomial) (R := R) (D₀ := 0)
     (fun m => by
       dsimp only [R]

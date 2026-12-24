@@ -108,20 +108,13 @@ theorem pochhammerJensenPolynomial_coeff_ratio {lower upper : List ℝ}
         (pochhammerJensenPolynomial d lower upper).coeff (k + 1) =
       ((d : ℝ) - k) * (upper.map (fun b : ℝ => b + d - k - 1)).prod *
         (pochhammerJensenPolynomial d lower upper).coeff k := by
-  have hchoose : (d.choose (k + 1) : ℝ) * (k + 1) =
-      (d.choose k : ℝ) * (d - k : ℕ) := by
+  have hchoose : (d.choose (k + 1) : ℝ) * (k + 1) = (d.choose k : ℝ) * (d - k) := by
+    rw [← Nat.cast_sub hk.le]
     exact_mod_cast Nat.choose_succ_right_eq d k
-  rw [Nat.cast_sub hk.le] at hchoose
-  have hleft := invPochhammerProduct_step hl k
   have hright := invPochhammerProduct_step hr (d - (k + 1))
   rw [show d - (k + 1) + 1 = d - k by lia] at hright
-  have hcast : ((d - (k + 1) : ℕ) : ℝ) = (d : ℝ) - k - 1 := by
-    rw [Nat.cast_sub (by lia : k + 1 ≤ d)]
-    push_cast
-    ring
-  rw [hcast] at hright
-  simp_rw [show ∀ b : ℝ, b + ((d : ℝ) - k - 1) = b + d - k - 1 by
-    intro b
+  simp_rw [show ∀ b : ℝ, b + ((d - (k + 1) : ℕ) : ℝ) = b + d - k - 1 from fun b ↦ by
+    push_cast [Nat.cast_sub (by lia : k + 1 ≤ d)]
     ring] at hright
   simp only [pochhammerJensenPolynomial,
     coeff_twoSidedJensenPolynomial (invPochhammerProduct_pos hr),
@@ -130,7 +123,7 @@ theorem pochhammerJensenPolynomial_coeff_ratio {lower upper : List ℝ}
     (invPochhammerProduct lower (k + 1) * invPochhammerProduct upper (d - (k + 1)) *
       (lower.map (fun a : ℝ => a + k)).prod) * hchoose +
     ((d.choose k : ℝ) * ((d : ℝ) - k) *
-      invPochhammerProduct upper (d - (k + 1))) * hleft -
+      invPochhammerProduct upper (d - (k + 1))) * invPochhammerProduct_step hl k -
     ((d.choose k : ℝ) * ((d : ℝ) - k) * invPochhammerProduct lower k) * hright
 
 /-- Shifting every positive parameter by a natural number keeps the product positive. -/

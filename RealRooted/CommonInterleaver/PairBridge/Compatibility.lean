@@ -39,20 +39,13 @@ theorem posComboPairHasCommonInterleaver_of_orderedBridge_and_nonnegCoeffs
     (hfnn : HasNonnegCoeffs f) (hgnn : HasNonnegCoeffs g)
     (hfg : PosComboRealRooted f g) :
     ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h := by
-  have hf0 : f ≠ 0 := hf_pos.ne_zero
-  have hg0 : g ≠ 0 := hg_pos.ne_zero
-  have hclose :
-      f.natDegree ≤ g.natDegree + 1 ∧
-        g.natDegree ≤ f.natDegree + 1 :=
-    natDegree_close_of_posComboRealRooted_of_nonnegCoeffs
-      hfg hf0 hg0 hfnn hgnn
-  by_cases hdeg : f.natDegree ≤ g.natDegree
+  have hclose := natDegree_close_of_posComboRealRooted_of_nonnegCoeffs
+    hfg hf_pos.ne_zero hg_pos.ne_zero hfnn hgnn
+  rcases le_total f.natDegree g.natDegree with hdeg | hdeg
   · exact hordered hf_pos hg_pos hfnn hgnn hfg hdeg hclose.2
-  · have hdeg' : g.natDegree ≤ f.natDegree := le_of_not_ge hdeg
-    rcases
-        hordered hg_pos hf_pos hgnn hfnn (PosComboRealRooted.comm hfg) hdeg' hclose.1 with
-      ⟨h, hg_strictInterl, hf_strictInterl⟩
-    exact ⟨h, hf_strictInterl, hg_strictInterl⟩
+  · obtain ⟨h, hg, hf⟩ :=
+      hordered hg_pos hf_pos hgnn hfnn hfg.comm hdeg hclose.1
+    exact ⟨h, hf, hg⟩
 
 /-- Two polynomials with positive leading coefficients and nonnegative
 coefficients whose positive combinations are real-rooted have a common

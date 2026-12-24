@@ -145,26 +145,18 @@ theorem polarDeriv_rootsIn_lowerHalf {n : Nat} {b : ℝ} {ζ : ℂ}
     (polarDeriv n ζ A).RootsIn (lowerHalf b) := by
   intro w hw0
   by_contra hwmem
-  have : (n : ℂ) ≠ 0 := Nat.cast_ne_zero_of_pos (R := ℂ) (by lia)
+  have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero_of_pos (R := ℂ) (by lia)
   have hAw : eval w A ≠ 0 := fun h ↦ hwmem (hAroots w h)
-  have : (n : ℂ) * eval w A + (ζ - w) * eval w (derivative A) = 0 := by
-    have h := hw0
-    simp only [IsRoot, polarDeriv, eval_add, eval_mul, eval_sub, eval_C, eval_X] at h
-    simp_all
+  have hstar : (n : ℂ) * eval w A + (ζ - w) * eval w (derivative A) = 0 := by
+    simpa only [IsRoot, polarDeriv, eval_add, eval_mul, eval_sub, eval_C, eval_X] using hw0
   have hwζ : w - ζ ≠ 0 := by grind
   have hsplit : A.Splits := IsAlgClosed.splits A
   have hcard : A.roots.card = n := (splits_iff_card_roots.mp hsplit).trans hA
-  have : eval w (derivative A) / eval w A
-      = (A.roots.map (fun z ↦ 1 / (w - z))).sum :=
-    hsplit.eval_derivative_div_eval_of_ne_zero hAw
-  have : eval w (derivative A) / eval w A = (n : ℂ) / (w - ζ) := by grind
-  have hζeq : (A.roots.card : ℂ) / (w - ζ)
-      = (A.roots.map (fun z ↦ 1 / (w - z))).sum := by simp_all
-  have : ζ ∈ lowerHalf b := by
-    refine mem_lowerHalf_of_recip_avg A.roots ?_ hwmem ?_ hζeq
-    · rw [← Multiset.card_pos, hcard]; grind
-    · exact fun z hz ↦ hAroots z (isRoot_of_mem_roots hz)
-  simp_all
+  refine hζ (mem_lowerHalf_of_recip_avg A.roots (by rw [← Multiset.card_pos, hcard]; lia) hwmem
+    (fun z hz ↦ hAroots z (isRoot_of_mem_roots hz)) ?_)
+  rw [hcard, ← hsplit.eval_derivative_div_eval_of_ne_zero hAw]
+  field_simp
+  linear_combination hstar
 
 theorem polarDeriv_natDegree_lowerHalf {n : Nat} {b : ℝ} {ζ : ℂ}
     {A : ℂ[X]} (hn : 1 ≤ n) (hA : A.natDegree = n)

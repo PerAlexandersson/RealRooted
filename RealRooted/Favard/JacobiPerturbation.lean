@@ -229,29 +229,23 @@ theorem perturbation_strictInterl_of_pos {a b l c : ℝ} (hb : 0 < b) (hl : 0 < 
     StrictInterl (perturbation a b l c (n + 1)) (perturbation a b l c (n + 2)) ∧
       (∀ r, (perturbation a b l c (n + 1)).IsRoot r →
         ¬ (perturbation a b l c (n + 2)).IsRoot r) := by
-  have hm := perturbation_isMonicOfDegree a b l c (n + 2)
   have hsign : ∀ r, (perturbation a b l c (n + 1)).IsRoot r →
       (perturbation a b l c (n + 2)).eval r * (row a b l n).eval r < 0 := by
     intro r hr
     rw [perturbation_eval_succ hc.ne' n hr]
     have hgap := lowerBound_lt_root hb hl hc ha hal (by lia) hr
-    have hprev : (row a b l n).eval r ≠ 0 := by
-      exact fun he => perturbation_noCommonRoot_row hb hl c n r he hr
-    have hn : (0 : ℝ) < n + 1 := by positivity
-    have hp := mul_pos (mul_pos hc hn) (sub_pos.mpr hgap)
-    nlinarith [mul_pos hp (sq_pos_of_ne_zero hprev)]
-  refine ⟨?_, fun r hr hs => ?_⟩
-  · apply strictInterl_of_interlaces_eval_mul_neg_succ
-      ((row_strictInterl_perturbation hb hl c n).toInterlaces (by
-        simp only [(row_isMonicOfDegree a b l _).natDegree_eq,
-          (perturbation_isMonicOfDegree a b l c _).natDegree_eq]))
-      (hasPosLeadingCoeff_of_monic (row_isMonicOfDegree a b l n).monic)
-      (hasPosLeadingCoeff_of_monic hm.monic)
-    · simp only [hm.natDegree_eq,
-        (perturbation_isMonicOfDegree a b l c _).natDegree_eq]
-    · exact hsign
-  · have := hsign r hr
-    simp only [hs.eq_zero, zero_mul, lt_self_iff_false] at this
+    have hp := mul_pos (mul_pos hc (by positivity : (0 : ℝ) < n + 1)) (sub_pos.mpr hgap)
+    nlinarith [mul_pos hp (sq_pos_of_ne_zero fun he =>
+      perturbation_noCommonRoot_row hb hl c n r he hr)]
+  refine ⟨strictInterl_of_interlaces_eval_mul_neg_succ
+    ((row_strictInterl_perturbation hb hl c n).toInterlaces (by
+      simp only [(row_isMonicOfDegree a b l _).natDegree_eq,
+        (perturbation_isMonicOfDegree a b l c _).natDegree_eq]))
+    (hasPosLeadingCoeff_of_monic (row_isMonicOfDegree a b l n).monic)
+    (hasPosLeadingCoeff_of_monic (perturbation_isMonicOfDegree a b l c _).monic)
+    (by simp only [(perturbation_isMonicOfDegree a b l c _).natDegree_eq]) hsign,
+    fun r hr hs => ?_⟩
+  simpa only [hs.eq_zero, zero_mul, lt_self_iff_false] using hsign r hr
 
 /-- Reflection changes the sign of the diagonal parameter. -/
 theorem row_comp_neg_X (a b l : ℝ) (n : ℕ) :
@@ -298,23 +292,16 @@ theorem perturbation_strictInterl {a b l : ℝ} (hb : 0 < b) (hl : 0 < l)
     have hi := interlaces_comp_neg_X (h.1.toInterlaces (by
       simp only [(perturbation_isMonicOfDegree (-a) b l (-c) _).natDegree_eq]))
     rw [perturbation_comp_neg_X, perturbation_comp_neg_X] at hi
-    have hn1 : (-1 : ℝ) ^ (n + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
-    have hn2 : (-1 : ℝ) ^ (n + 2) ≠ 0 := pow_ne_zero _ (by norm_num)
-    have hi' := (hi.toStrictInterl.C_mul_left (inv_ne_zero hn1)).C_mul_right
-      (inv_ne_zero hn2)
-    simp only [← mul_assoc, ← C_mul, inv_mul_cancel₀ hn1, inv_mul_cancel₀ hn2,
-      C_1, one_mul] at hi'
-    refine ⟨hi', ?_⟩
-    intro r hr hs
-    apply h.2 (-r)
-    · have he := congrArg (fun p : ℝ[X] => p.eval r)
-        (perturbation_comp_neg_X a b l c (n + 1))
-      simpa only [IsRoot.def, eval_comp, eval_neg, eval_X, eval_mul, eval_C,
-        hr.eq_zero, mul_zero] using he
-    · have he := congrArg (fun p : ℝ[X] => p.eval r)
-        (perturbation_comp_neg_X a b l c (n + 2))
-      simpa only [IsRoot.def, eval_comp, eval_neg, eval_X, eval_mul, eval_C,
-        hs.eq_zero, mul_zero] using he
+    have hn (m : ℕ) : (-1 : ℝ) ^ m ≠ 0 := pow_ne_zero m (by norm_num)
+    refine ⟨by simpa only [← mul_assoc, ← C_mul, inv_mul_cancel₀ (hn (n + 1)),
+      inv_mul_cancel₀ (hn (n + 2)), C_1, one_mul] using
+      ((hi.toStrictInterl.C_mul_left (inv_ne_zero (hn (n + 1)))).C_mul_right
+        (inv_ne_zero (hn (n + 2)))), fun r hr hs => ?_⟩
+    have hroot (m : ℕ) (hm : (perturbation a b l c m).IsRoot r) :
+        (perturbation (-a) b l (-c) m).IsRoot (-r) := by
+      simpa only [IsRoot.def, eval_comp, eval_neg, eval_X, eval_mul, eval_C, hm.eq_zero,
+        mul_zero] using congrArg (fun p : ℝ[X] => p.eval r) (perturbation_comp_neg_X a b l c m)
+    exact h.2 (-r) (hroot _ hr) (hroot _ hs)
 
 /-- For a positive perturbation, genuine consecutive interlacing forces the
 same strict lower root bound used in the sufficiency proof. -/

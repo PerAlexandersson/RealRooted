@@ -61,22 +61,11 @@ private theorem posComboPairHasCommonInterleaver_via_nonnegShift
     ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h := by
   obtain ⟨rf, hrf⟩ := exists_root_upper_bound f
   obtain ⟨rg, hrg⟩ := exists_root_upper_bound g
-  let r : ℝ := max rf rg
-  let f' : ℝ[X] := f.comp (X + C r)
-  let g' : ℝ[X] := g.comp (X + C r)
-  have hf'_pos : HasPosLeadingCoeff f' := by simpa [f'] using hf_pos.comp_X_add_C r
-  have hg'_pos : HasPosLeadingCoeff g' := by simpa [g'] using hg_pos.comp_X_add_C r
-  have hfnn : HasNonnegCoeffs f' := by
-    refine hasNonnegCoeffs_comp_X_add_C_of_roots_le hf_pos hf_rr_splits ?_
-    grind
-  have hgnn : HasNonnegCoeffs g' := by
-    refine hasNonnegCoeffs_comp_X_add_C_of_roots_le hg_pos hg_rr_splits ?_
-    grind
-  have hfg' : PosComboRealRooted f' g' := by
-    intro α β hα hβ
-    simpa [f', g'] using hfg.comp_X_add_C r hα hβ
-  apply (pairHasCommonInterleaver_comp_X_add_C_iff (f := f) (g := g) r).1
-  simpa [f', g'] using hNonneg hf'_pos hg'_pos hfnn hgnn hfg'
+  exact (pairHasCommonInterleaver_comp_X_add_C_iff (f := f) (g := g) (max rf rg)).1
+    (hNonneg (hf_pos.comp_X_add_C _) (hg_pos.comp_X_add_C _)
+      (hasNonnegCoeffs_comp_X_add_C_of_roots_le hf_pos hf_rr_splits (by grind))
+      (hasNonnegCoeffs_comp_X_add_C_of_roots_le hg_pos hg_rr_splits (by grind))
+      (hfg.comp_X_add_C _))
 
 /-- Degree-bounded common-interleaver endpoint for positive-leading split
 positive-combination pairs.  Translating both polynomials far enough makes the

@@ -113,31 +113,20 @@ theorem prefixIdentity_fin_isTotallyNonneg {A : Matrix ℕ ℕ ℝ}
       (fun j : Fin N => j.val)).IsTotallyNonneg := by
   induction N generalizing s with
   | zero =>
-      have heq : (prefixIdentity A s).submatrix
-          (fun i : Fin 0 => i.val) (fun j : Fin 0 => j.val) =
-          (1 : Matrix (Fin 0) (Fin 0) ℝ) := Subsingleton.elim _ _
-      rw [heq]
-      exact Matrix.IsTotallyNonneg.one
+      convert Matrix.IsTotallyNonneg.one (ι := Fin 0) (R := ℝ)
+      exact Subsingleton.elim _ _
   | succ N ih =>
       cases s with
       | zero =>
           simpa using hA.submatrix Fin.val_strictMono Fin.val_strictMono
       | succ s =>
-          let B := (prefixIdentity A (s + 1)).submatrix
-            (fun i : Fin (N + 1) => i.val) (fun j : Fin (N + 1) => j.val)
-          apply Matrix.IsTotallyNonneg.of_zero_border B
-          · intro j
-            simp [B, prefixIdentity]
-          · intro i
-            simp [B, prefixIdentity]
-          · simp [B, prefixIdentity]
-          · have htrail : B.submatrix Fin.succ Fin.succ =
-                (prefixIdentity A s).submatrix
-                  (fun i : Fin N => i.val) (fun j : Fin N => j.val) := by
-              ext i j
-              simp [B, prefixIdentity]
-            rw [htrail]
-            exact ih s
+          refine Matrix.IsTotallyNonneg.of_zero_border _ (fun j => ?_) (fun i => ?_) ?_ ?_
+          · simp [prefixIdentity]
+          · simp [prefixIdentity]
+          · simp [prefixIdentity]
+          · convert ih s using 1
+            ext i j
+            simp [prefixIdentity]
 
 /-- The shifted block `diag(I_s, Q_n, I, I, ...)` used in a left-production
 product. -/

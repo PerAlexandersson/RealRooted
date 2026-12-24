@@ -64,16 +64,9 @@ private theorem posComboPairHasCommonInterleaver_of_noCommonPairBridge_and_nonne
     (hdeg_hi : g.natDegree ≤ f.natDegree + 1) :
     ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h :=
   PosComboRealRooted.induction_on_common_roots_nonneg
-    (motive := fun f g => ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h)
-    hterminal
-    (fun {r f g} _ _ hfg => by
-      obtain ⟨h, hf_strictInterl, hg_strictInterl⟩ := hfg
-      exact
-        ⟨(X - C r) * h,
-          hf_strictInterl.mul_common_factor
-            (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2,
-          hg_strictInterl.mul_common_factor
-            (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2⟩)
+    (fun f g => ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h) hterminal
+    (fun {r _ _} _ _ ⟨_, hf, hg⟩ => (isRealRooted_X_sub_C r).elim fun h1 h2 =>
+      ⟨_, hf.mul_common_factor h1 h2, hg.mul_common_factor h1 h2⟩)
     hf_pos hg_pos hfnn hgnn hfg hdeg_lo hdeg_hi
 
 /-- Degree-bounded common-root reduction for the nonnegative
