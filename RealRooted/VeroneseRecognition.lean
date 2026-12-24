@@ -206,29 +206,23 @@ theorem reconstructedVeroneseParent_succ {r : ℕ} (hr : 0 < r)
       (C (a n) + C (b n) * X) * reconstructedVeroneseParent r a b P n := by
   apply eq_of_veroneseSectionPolynomial_eq hr
   intro i hi
+  have key (j : ℕ) : ((sequenceDelta a b)^[j] P) (n + 1) = C (a n) * ((sequenceDelta a b)^[j] P) n +
+      C (b n) * ((sequenceDelta a b)^[j + 1] P) n := by
+    simpa only [Function.iterate_succ_apply'] using sequenceDelta_next_eq hb _ n
   cases i with
   | zero =>
       rw [veroneseSectionPolynomial_reconstructedVeroneseParent hr hi,
         veroneseSectionPolynomial_linearFactor_mul_zero hr,
         veroneseSectionPolynomial_reconstructedVeroneseParent hr hi,
-        veroneseSectionPolynomial_reconstructedVeroneseParent_last hr]
-      have hnext := sequenceDelta_next_eq (a := a) (b := b) hb
-        ((sequenceDelta a b)^[r - 1] P) n
-      rw [← Function.iterate_succ_apply' (sequenceDelta a b) (r - 1) P] at hnext
-      rw [Nat.succ_eq_add_one, show r - 1 + 1 = r by lia, hcycle n] at hnext
-      simpa [mul_assoc] using hnext
+        veroneseSectionPolynomial_reconstructedVeroneseParent_last hr, key,
+        show r - 1 - 0 + 1 = r by lia, hcycle n]
+      ring
   | succ k =>
       rw [veroneseSectionPolynomial_reconstructedVeroneseParent hr hi,
         veroneseSectionPolynomial_linearFactor_mul_succ hi,
         veroneseSectionPolynomial_reconstructedVeroneseParent hr hi,
-        veroneseSectionPolynomial_reconstructedVeroneseParent hr (by lia)]
-      have hnext := sequenceDelta_next_eq (a := a) (b := b) hb
-        ((sequenceDelta a b)^[r - 1 - (k + 1)] P) n
-      rw [← Function.iterate_succ_apply' (sequenceDelta a b)
-        (r - 1 - (k + 1)) P] at hnext
-      rw [Nat.succ_eq_add_one,
-        show r - 1 - (k + 1) + 1 = r - 1 - k by lia] at hnext
-      exact hnext
+        veroneseSectionPolynomial_reconstructedVeroneseParent hr (by lia), key,
+        show r - 1 - (k + 1) + 1 = r - 1 - k by lia]
 
 /-- Iterating the parent recurrence gives the product parent with the explicit
 seed reconstructed from the first `r` differences at index zero. -/

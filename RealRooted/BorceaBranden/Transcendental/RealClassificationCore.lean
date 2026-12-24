@@ -53,29 +53,19 @@ theorem realGlue_stableOrZero_of_algebraicSymbol_realStable
       (realGlue (realTranscendentalSymbolPolynomial T)
         (fun α => fall α β) β) := by
   classical
-  have hComplex : MvUpperHalfPlaneStable
-      (MvPolynomial.algebraicSymbol (fun i => β i)
-        (degreeBoxRestriction (fun i => β i)
-          (complexificationMvLinearMap T))) := by
-    rw [degreeBoxRestriction_complexificationMvLinearMap,
-      algebraicSymbol_complexificationDegreeBoxLinearMap]
-    exact hSymbol
-  have hj :=
-    (algebraicSymbol_stable_iff_jensenTruncation_stable β
-      (complexificationMvLinearMap T)).1 hComplex
+  have hj := (algebraicSymbol_stable_iff_jensenTruncation_stable β
+    (complexificationMvLinearMap T)).1 (by
+      rw [degreeBoxRestriction_complexificationMvLinearMap,
+        algebraicSymbol_complexificationDegreeBoxLinearMap]
+      exact hSymbol)
   rw [mvRealStableOrZero_iff_complexifyMv, complexifyMv_realGlue]
-  have heq :
-      glue (complexifyFamily (realTranscendentalSymbolPolynomial T))
-          (fun α => fall α β) β =
-        jensenTruncation β (complexificationMvLinearMap T) := by
-    apply MvPolynomial.ext
-    intro e
-    rw [coeff_glue, coeff_jensenTruncation]
-    congr 1
-    exact congrArg (fun P => seriesCoeff P e)
-      (transcendentalSymbolPolynomial_complexificationMvLinearMap T).symm
-  rw [heq]
-  exact Or.inr hj
+  refine Or.inr ?_
+  convert hj using 2
+  ext e
+  rw [coeff_glue, coeff_jensenTruncation]
+  congr 1
+  exact congrArg (fun P => seriesCoeff P e)
+    (transcendentalSymbolPolynomial_complexificationMvLinearMap T).symm
 
 private theorem reflectedDegreeBox_eq_smul_sourceNegated
     (T : MvPolynomial σ ℝ →ₗ[ℝ] MvPolynomial σ ℝ) (κ : σ → ℕ) :

@@ -56,28 +56,20 @@ theorem reciprocalConjugate_eq_prod {f : ℂ[X]} (hf : f.Monic) (r : ℂ) :
     ((IsAlgClosed.splits f).eq_prod_roots_of_monic hf)
   simp only [Polynomial.map_multiset_prod, Multiset.map_map, Function.comp_def,
     Polynomial.map_sub, map_X, map_C] at hmap
-  apply eq_of_infinite_eval_eq
-  apply (Set.infinite_univ.sdiff (Set.finite_singleton (0 : ℂ))).mono
-  intro a ha
+  refine eq_of_infinite_eval_eq _ _ ((Set.infinite_univ.sdiff (Set.finite_singleton (0 : ℂ))).mono
+    fun a ha => ?_)
   have ha0 : a ≠ 0 := ha.2
   let : Invertible a⁻¹ := invertibleOfNonzero (inv_ne_zero ha0)
   have href := eval₂_reflect_mul_pow (RingHom.id ℂ) a⁻¹ f.natDegree
     ((f.map (starRingEnd ℂ)).comp (C r * X)) (natDegree_conj_comp_le f r)
   simp only [invOf_eq_inv, inv_inv, eval₂_id] at href
-  have he : (f.reciprocalConjugate r).eval a =
-      (((f.map (starRingEnd ℂ)).comp (C r * X)).eval a⁻¹) * a ^ f.natDegree := by
-    rw [← href, reciprocalConjugate, inv_pow, mul_assoc,
-      inv_mul_cancel₀ (pow_ne_zero _ ha0), mul_one]
-  change (f.reciprocalConjugate r).eval a =
-    ((f.roots.map fun b => C r - C (conj b) * X).prod).eval a
-  rw [he, eval_comp, eval_mul, eval_C, eval_X, hmap, eval_multiset_prod,
+  have hfactor (b : ℂ) : r * a⁻¹ - conj b = (r - conj b * a) * a⁻¹ := by field_simp
+  refine mul_right_cancel₀ (pow_ne_zero f.natDegree (inv_ne_zero ha0)) ?_
+  rw [reciprocalConjugate, href, eval_comp, eval_mul, eval_C, eval_X, hmap, eval_multiset_prod,
     eval_multiset_prod]
-  simp only [Multiset.map_map, Function.comp_def, eval_sub, eval_X, eval_C, eval_mul]
-  have hfactor (b : ℂ) : r - conj b * a = (r * a⁻¹ - conj b) * a := by field_simp
-  simp_rw [hfactor]
+  simp only [Multiset.map_map, Function.comp_def, eval_sub, eval_X, eval_C, eval_mul, hfactor]
   rw [Multiset.prod_map_mul]
-  simp only [Multiset.map_const', Multiset.prod_replicate,
-    ← (IsAlgClosed.splits f).natDegree_eq_card_roots]
+  simp [← (IsAlgClosed.splits f).natDegree_eq_card_roots]
 
 /-- The conjugate product is the resultant with `t^d f♯(r/t)`, for every radius
 parameter, including zero and all degree-drop specializations of the second input. -/

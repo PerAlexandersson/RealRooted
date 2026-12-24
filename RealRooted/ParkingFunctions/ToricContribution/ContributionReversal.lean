@@ -247,25 +247,19 @@ theorem reciprocalShift_shiftedToricContribution
       C ((-1 : ℝ) ^ m) *
         (normalizedReversedContribution m ε d).comp (-X) := by
   ext k
-  have hneg : (-X : ℝ[X]) = C (-1 : ℝ) * X := by simp
-  rw [coeff_reciprocalShift, coeff_C_mul, hneg,
+  rw [coeff_reciprocalShift, coeff_C_mul, show (-X : ℝ[X]) = C (-1 : ℝ) * X by simp,
     Polynomial.comp_C_mul_X_coeff]
-  simp only [normalizedReversedContribution, coeff_C_mul,
-    coeff_reversedContribution]
+  simp only [normalizedReversedContribution, coeff_C_mul, coeff_reversedContribution]
   by_cases hk : k ≤ m
   · rw [Polynomial.revAt_le hk, coeff_shiftedToricContribution,
       ite_eq_left (Nat.sub_le m k), ite_eq_left hk]
     simp only [shiftedToricContributionCoeff, reversedContributionCoeff]
-    have hchoose : 2 * m + ε - (m - k) = m + ε + k := by lia
-    have hcatalan : m + ε + d - (m - k) = d + ε + k := by lia
-    rw [hchoose, hcatalan]
-    ring_nf
-    rw [(show Even (m * 2) from ⟨m, by lia⟩).neg_one_pow,
-      (show Even (k * 2) from ⟨k, by lia⟩).neg_one_pow]
-    ring
-  · have hmk : m < k := Nat.lt_of_not_ge hk
-    rw [Polynomial.revAt_eq_self_of_lt hmk,
-      coeff_shiftedToricContribution, ite_eq_right hk, ite_eq_right hk]
+    rw [show 2 * m + ε - (m - k) = m + ε + k by lia,
+      show m + ε + d - (m - k) = d + ε + k by lia]
+    rcases neg_one_pow_eq_or ℝ m with h | h <;> rcases neg_one_pow_eq_or ℝ k with h' | h' <;>
+      simp [h, h']
+  · rw [Polynomial.revAt_eq_self_of_lt (not_le.mp hk), coeff_shiftedToricContribution,
+      ite_eq_right hk, ite_eq_right hk]
     simp
 
 theorem normalizedReversedContribution_natDegree

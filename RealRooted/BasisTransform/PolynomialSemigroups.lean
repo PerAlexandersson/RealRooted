@@ -350,22 +350,9 @@ theorem raySemigroupTransform_X_mul_derivative (a b t : ℝ) (p : ℝ[X]) :
       simp only [derivative_add, mul_add, raySemigroupTransform_add, hp, hq]
       ring
   | monomial n c =>
-      have htheta : X * (monomial n c).derivative = C (n : ℝ) * monomial n c := by
-        cases n with
-        | zero => simp
-        | succ n =>
-            rw [derivative_monomial, Nat.add_sub_cancel]
-            simp only [Nat.cast_add, Nat.cast_one, map_add, map_one]
-            rw [Polynomial.X_mul_monomial]
-            rw [show (C (n : ℝ) + 1 : ℝ[X]) = C ((n : ℝ) + 1) by simp,
-              Polynomial.C_mul_monomial]
-            congr 1
-            ring
-      rw [htheta]
-      rw [show C (n : ℝ) * monomial n c = (n : ℝ) • monomial n c by
-        rw [Polynomial.smul_eq_C_mul]]
-      rw [raySemigroupTransform_smul, raySemigroupTransform,
-        Polynomial.basisTransform_monomial]
+      rw [show X * (monomial n c).derivative = (n : ℝ) • monomial n c by
+          cases n <;> simp [X_mul_monomial, smul_monomial, mul_comm],
+        raySemigroupTransform_smul, raySemigroupTransform, Polynomial.basisTransform_monomial]
       simp only [derivative_mul, derivative_C, zero_mul, zero_add]
       linear_combination C c * raySemigroupBasis_differential a b t n
 

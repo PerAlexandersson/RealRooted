@@ -70,21 +70,10 @@ theorem reciprocalRectangularPolarization_explicit (m n : ℕ) (p : ℂ[X]) :
           MvPolynomial.rename Sum.inr
             (MvPolynomial.esymm (Fin (m + n)) ℂ i) := by
   rw [reciprocalRectangularPolarization_indexed]
-  rw [← Finset.sum_range_reflect
-    (fun k =>
-      MvPolynomial.C
-          (p.coeff k / (n.choose k : ℂ) /
-            ((m + n).choose (m + k) : ℂ)) *
-        MvPolynomial.rename Sum.inl
-          (MvPolynomial.esymm (Fin n) ℂ (n - k)) *
-        MvPolynomial.rename Sum.inr
-          (MvPolynomial.esymm (Fin (m + n)) ℂ (n - k))) (n + 1)]
-  apply Finset.sum_congr rfl
-  intro i hi
+  refine (Finset.sum_range_reflect _ (n + 1)).symm.trans (Finset.sum_congr rfl fun i hi => ?_)
   have hin : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-  have hrefl : n + 1 - 1 - i = n - i := by lia
-  rw [hrefl, show n - (n - i) = i by lia, Nat.choose_symm hin, show m + (n - i) = m + n - i by lia]
-  rw [← Nat.choose_symm (by lia : i ≤ m + n)]
+  rw [show n + 1 - 1 - i = n - i by lia, show n - (n - i) = i by lia, Nat.choose_symm hin,
+    show m + (n - i) = m + n - i by lia, ← Nat.choose_symm (by lia : i ≤ m + n)]
 
 /-- The reciprocal rectangular polarization is multiaffine. -/
 theorem isMultiaffine_reciprocalRectangularPolarization

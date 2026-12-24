@@ -305,19 +305,12 @@ theorem realDescentPolynomial_eq_interval_transform {m k : ℕ} (Q : ℝ[X])
     push_cast
     ring
   have hu : (1 - PowerSeries.X) ^ 4 * inverseOneSub ^ 4 = (1 : PowerSeries ℝ) := by
-    rw [← mul_pow]
-    have hi : (1 - PowerSeries.X) * inverseOneSub = (1 : PowerSeries ℝ) := by
-      simpa only [inverseOneSub, PowerSeries.invOneSubPow_inv_eq_one_sub_pow, pow_one] using
-        (PowerSeries.invOneSubPow ℝ 1).inv_val
-    rw [hi, one_pow]
+    rw [← mul_pow, one_sub_mul_inverse, one_pow]
   apply Polynomial.coe_injective (R := ℝ)
   rw [original_series (by lia) k, hs, alphabetFactorSeries_eq_interval,
     show m + 3 + 1 = m + 4 by lia, pow_add, baseSeries]
   simp only [Polynomial.coe_mul, Polynomial.coe_C, Polynomial.coe_X]
-  rw [coe_mobiusTransform_cayley _ hdegree]
-  have h6 : (6 : PowerSeries ℝ) = PowerSeries.C (6 : ℝ) :=
-    (map_ofNat (PowerSeries.C (R := ℝ)) 6).symm
-  rw [← h6]
+  rw [coe_mobiusTransform_cayley _ hdegree, map_ofNat (PowerSeries.C (R := ℝ))]
   linear_combination 6 * PowerSeries.X * (1 - PowerSeries.X) ^ m *
     aeval cayleySeries (intervalSpectralApply 4 Q 1) * hu
 

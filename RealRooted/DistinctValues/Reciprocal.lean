@@ -190,27 +190,21 @@ theorem reciprocal_mark {σ : Type*} [Fintype σ] {P : MvPolynomial σ ℝ}
     reciprocal (MvPolynomial.X i * MvPolynomial.specializeAt i 1 P) =
       MvPolynomial.specializeAt i 1 (reciprocal P) := by
   classical
-  apply MvPolynomial.funext_set (fun _ => {x : ℝ | x ≠ 0})
-  · intro j
-    have heq : {x : ℝ | x ≠ 0} = Set.univ \ {0} := by ext x; simp
-    rw [heq]
-    exact Set.infinite_univ.sdiff (Set.finite_singleton 0)
-  · intro z hz
-    have hz0 : ∀ j, z j ≠ 0 := fun j => hz j (Set.mem_univ j)
-    have hu0 : ∀ j, Function.update z i 1 j ≠ 0 := by
-      intro j
-      by_cases hji : j = i <;> simp [hji, hz0 j]
-    have hinv : (fun j => (Function.update z i 1 j)⁻¹) =
-        Function.update (fun j => (z j)⁻¹) i 1 := by
-      funext j
-      by_cases hji : j = i <;> simp [hji]
-    rw [eval_reciprocal (mark_isMultiaffine hP i) z hz0,
-      MvPolynomial.eval_mul, MvPolynomial.eval_X, MvPolynomial.eval_specializeAt,
-      MvPolynomial.eval_specializeAt, eval_reciprocal hP _ hu0, hinv]
-    rw [Finset.prod_update_of_mem (Finset.mem_univ i), one_mul,
-      ← Finset.mul_prod_erase Finset.univ z (Finset.mem_univ i)]
-    simp only [Finset.sdiff_singleton_eq_erase]
-    field_simp [hz0 i]
+  refine MvPolynomial.funext_set (fun _ => {x : ℝ | x ≠ 0})
+    (fun _ => (Set.finite_singleton (0 : ℝ)).infinite_compl) fun z hz => ?_
+  have hz0 : ∀ j, z j ≠ 0 := fun j => hz j (Set.mem_univ j)
+  have hu0 : ∀ j, Function.update z i 1 j ≠ 0 := fun j => by
+    by_cases hji : j = i <;> simp [hji, hz0 j]
+  have hinv : (fun j => (Function.update z i 1 j)⁻¹) =
+      Function.update (fun j => (z j)⁻¹) i 1 := funext fun j => by
+    by_cases hji : j = i <;> simp [hji]
+  rw [eval_reciprocal (mark_isMultiaffine hP i) z hz0,
+    MvPolynomial.eval_mul, MvPolynomial.eval_X, MvPolynomial.eval_specializeAt,
+    MvPolynomial.eval_specializeAt, eval_reciprocal hP _ hu0, hinv,
+    Finset.prod_update_of_mem (Finset.mem_univ i), one_mul,
+    ← Finset.mul_prod_erase Finset.univ z (Finset.mem_univ i),
+    Finset.sdiff_singleton_eq_erase]
+  field_simp [hz0 i]
 
 /-- The total degree of a multiaffine polynomial is bounded by the number of coordinates. -/
 theorem totalDegree_le_card {σ : Type*} [Fintype σ] {P : MvPolynomial σ ℝ}
