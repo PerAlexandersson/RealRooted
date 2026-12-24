@@ -233,23 +233,15 @@ theorem schurSzegoReduction_eq_reflect_iterate_derivative {D m : ℕ} (hmD : m �
       revAt_le hkm, coeff_iterate_derivative, coeff_reflect,
       show m - k + (D - m) = D - k by lia, revAt_le (Nat.sub_le D k),
       Nat.sub_sub_self (hkm.trans hmD), nsmul_eq_mul]
-    calc
-      (m.choose k : ℝ) * (G.coeff k / (D.choose k : ℝ)) =
-          ((m.choose k : ℝ) / D.choose k) * G.coeff k := by ring
-      _ = ((m.factorial : ℝ) / D.factorial *
-          ((D - k).descFactorial (D - m) : ℝ)) * G.coeff k := by
-        rw [choose_div_choose_eq_factorial_div_factorial_mul_descFactorial hmD hkm]
-      _ = (m.factorial : ℝ) / D.factorial *
-          ((D - k).descFactorial (D - m) * G.coeff k) := by ring
-  · have hreflectdeg : (reflect D G).natDegree ≤ D :=
-      natDegree_reflect_le.trans (by rw [max_eq_left hGdeg])
-    have hderdeg : ((derivative^[D - m]) (reflect D G)).natDegree ≤ m :=
-      (natDegree_iterate_derivative _ _).trans (by lia)
-    have houtdeg :
-        (reflect m ((derivative^[D - m]) (reflect D G))).natDegree ≤ m :=
-      natDegree_reflect_le.trans (by rw [max_eq_left hderdeg])
+    rw [show (m.choose k : ℝ) * (G.coeff k / D.choose k) =
+        (m.choose k : ℝ) / D.choose k * G.coeff k by ring,
+      choose_div_choose_eq_factorial_div_factorial_mul_descFactorial hmD hkm, mul_assoc]
+  · have h := natDegree_iterate_derivative (reflect D G) (D - m)
+    have hreflect : (reflect D G).natDegree ≤ D := natDegree_reflect_le.trans (max_le le_rfl hGdeg)
     rw [coeff_schurSzegoReduction, ite_eq_right hkm, coeff_C_mul,
-      coeff_eq_zero_of_natDegree_lt (houtdeg.trans_lt (Nat.lt_of_not_ge hkm))]
+      coeff_eq_zero_of_natDegree_lt
+        ((natDegree_reflect_le.trans (max_le le_rfl (h.trans (by lia)))).trans_lt
+          (Nat.lt_of_not_ge hkm))]
     simp
 
 /-- The reduced factor has the same root interval as the original factor and exact degree `m`.

@@ -379,25 +379,15 @@ theorem secondOrderRayPreserving_iff_upper_bound_at_index
     SecondOrderRayPreserving a b c d f ↔
       c ≤ (a * d + Real.sqrt
         (delta * (a ^ 2 + 4 * b * f * m))) / (2 * b) := by
-  constructor
-  · intro hpres
-    by_contra hbound
-    exact (not_secondOrderRayPreserving_of_upper_branch
-      ha hb hc hd hf hdelta hdisc hm hupperBranch (lt_of_not_ge hbound)) hpres
-  · intro hbound
-    apply secondOrderRayPreserving_of_three_branch_at_index
+  have hbf := mul_pos (mul_pos hb hf) (by positivity : (0 : ℝ) < m)
+  refine ⟨fun hpres => not_lt.mp fun hlt => ?_, fun hbound => ?_⟩
+  · exact (not_secondOrderRayPreserving_of_upper_branch
+      ha hb hc hd hf hdelta hdisc hm hupperBranch hlt) hpres
+  · refine secondOrderRayPreserving_of_three_branch_at_index
       ha hb hc hd hf hdelta hdisc hm hmlo hmhi
-    right
-    right
-    refine ⟨?_, ?_, hbound⟩
-    · intro hlower
-      have hmreal : (0 : ℝ) < m := by positivity
-      nlinarith only [hupperBranch, hlower, mul_pos (mul_pos hb hf) hmreal]
-    · intro hmiddle
-      have hmreal : (0 : ℝ) < m := by positivity
-      have hdiff : 0 < (m : ℝ) ^ 2 * delta - a ^ 2 := by
-        nlinarith only [hupperBranch, mul_pos (mul_pos hb hf) hmreal]
-      rw [abs_of_pos hdiff] at hmiddle
+      (.inr (.inr ⟨fun hlower => ?_, fun hmiddle => ?_, hbound⟩))
+    · nlinarith only [hupperBranch, hlower, hbf]
+    · rw [abs_of_pos (by nlinarith only [hupperBranch, hbf])] at hmiddle
       nlinarith only [hupperBranch, hmiddle]
 
 /-- A negative explicit monomial residual discriminant obstructs splitting.

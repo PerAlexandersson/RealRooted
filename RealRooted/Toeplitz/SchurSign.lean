@@ -163,25 +163,13 @@ theorem schurValue_signed_pos (a c v ε : ℝ) (m : ℕ) (hm : m ≠ 0)
     0 < (-ε) * c ^ m *
       ((a ^ m - ε) * (c ^ m - ε) /
         ((a ^ 2 - 2 * a * v + 1) * (c ^ 2 - 2 * c * v + 1))) := by
-  have haP : |a ^ m| < 1 := by rw [abs_pow]; exact pow_lt_one₀ (abs_nonneg a) ha hm
-  have hcP : 1 < |c ^ m| := by rw [abs_pow]; exact one_lt_pow₀ hc hm
-  obtain ⟨haL, haU⟩ := abs_lt.mp haP
-  have hd := mul_pos hDa hDc
-  rcases hε with rfl | rfl
-  · have hC : 0 < c ^ m * (c ^ m - 1) := by
-      rcases lt_abs.mp hcP with h | h
-      · exact mul_pos (by linarith) (by linarith)
-      · exact mul_pos_of_neg_of_neg (by linarith) (by linarith)
-    have hp := div_pos (mul_pos (sub_pos.mpr haU) hC) hd
-    convert hp using 1
-    ring
-  · have hC : 0 < c ^ m * (c ^ m + 1) := by
-      rcases lt_abs.mp hcP with h | h
-      · exact mul_pos (by linarith) (by linarith)
-      · exact mul_pos_of_neg_of_neg (by linarith) (by linarith)
-    have hp := div_pos (mul_pos (by linarith : 0 < a ^ m + 1) hC) hd
-    convert hp using 1
-    ring
+  obtain ⟨haL, haU⟩ := abs_lt.mp ((abs_pow a m).trans_lt (pow_lt_one₀ (abs_nonneg a) ha hm))
+  have hcP : 1 < |c ^ m| := (one_lt_pow₀ hc hm).trans_eq (abs_pow c m).symm
+  have hA : 0 < 1 - ε * a ^ m := by rcases hε with rfl | rfl <;> linarith
+  have hC : 0 < c ^ m * (c ^ m - ε) := by
+    rcases hε with rfl | rfl <;> rcases lt_abs.mp hcP with h | h <;> nlinarith
+  convert div_pos (mul_pos hA hC) (mul_pos hDa hDc) using 1
+  rcases hε with rfl | rfl <;> ring
 
 /-- The sign of the rectangular Schur value at an interior angle grid point. The
 strict inequality says its sign is `(-1)^(j+1) * sign(c)^(n+2)`. -/

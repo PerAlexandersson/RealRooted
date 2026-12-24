@@ -86,27 +86,14 @@ theorem rowPolynomial_mul_basisCoefficientMatrix {P : ℕ → ℝ[X]}
     rowPolynomial (mul M (basisCoefficientMatrix P)) i =
       basisTransform P (rowPolynomial M i) := by
   ext j
-  by_cases hji : j ≤ i
-  · rw [coeff_rowPolynomial_mul_of_le M (basisCoefficientMatrix P) hji,
-      coeff_basisTransform_rowPolynomial]
-    have hsubset : Finset.Icc j i ⊆ Finset.range (i + 1) := by
-      exact fun k hk => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hk).2)
-    rw [← Finset.sum_subset hsubset]
-    · simp [basisCoefficientMatrix]
-    · intro k hkrange hkIcc
-      have hki : k ≤ i := Nat.lt_succ_iff.mp (Finset.mem_range.mp hkrange)
-      have hkj : k < j := lt_of_not_ge fun hjk => hkIcc (Finset.mem_Icc.mpr ⟨hjk, hki⟩)
-      rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hP k) hkj),
-        mul_zero]
-  · have hij : i < j := Nat.lt_of_not_ge hji
-    rw [coeff_rowPolynomial_of_gt _ hij, coeff_basisTransform_rowPolynomial]
-    symm
-    apply Finset.sum_eq_zero
-    intro k hkrange
-    have hki : k ≤ i := Nat.lt_succ_iff.mp (Finset.mem_range.mp hkrange)
-    have hkj : k < j := lt_of_le_of_lt hki hij
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hP k) hkj),
-      mul_zero]
+  rw [coeff_basisTransform_rowPolynomial, ← Finset.sum_subset (s₁ := Finset.Icc j i)
+    fun k hk => Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.mem_Icc.1 hk).2)]
+  · rcases le_or_gt j i with hji | hij
+    · simp [coeff_rowPolynomial_mul_of_le _ _ hji]
+    · rw [coeff_rowPolynomial_of_gt _ hij, Finset.Icc_eq_empty (by lia), Finset.sum_empty]
+  · intro k hk hk'
+    simp only [Finset.mem_Icc, Finset.mem_range] at hk hk'
+    rw [coeff_eq_zero_of_natDegree_lt ((hP k).trans_lt (by lia)), mul_zero]
 
 theorem RowGeneratingFunctionsPF.mul_basisCoefficientMatrix {P : ℕ → ℝ[X]}
     {M : LowerTriangularMatrix ℝ} (hM : RowGeneratingFunctionsPF M)

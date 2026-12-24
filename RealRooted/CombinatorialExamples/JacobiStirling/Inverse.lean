@@ -99,35 +99,13 @@ private theorem secondKindTruncation_mul_signedFirstKindTruncation
     (z : R) (N : ℕ) :
     secondKindTruncation z N * signedFirstKindTruncation z N = 1 := by
   ext i j
-  rw [Matrix.mul_apply]
-  change (∑ k : Fin (N + 1),
-      secondKind z i.val k.val * signedFirstKind z k.val j.val) =
-    if i = j then 1 else 0
-  have hsubset : Finset.range (i + 1) ⊆ Finset.range (N + 1) :=
-    Finset.range_mono (by lia)
-  have hsum :
-      ∑ k ∈ Finset.range (i.val + 1),
-          secondKind z i.val k * signedFirstKind z k j.val =
-        ∑ k ∈ Finset.range (N + 1),
-          secondKind z i.val k * signedFirstKind z k j.val :=
-    Finset.sum_subset hsubset (fun k hkN hki => by
-      have hik : i < k := by
-        simp only [Finset.mem_range] at hki
-        lia
-      rw [secondKind_eq_zero_of_lt z hik]
-      simp)
-  calc
-    (∑ k : Fin (N + 1),
-        secondKind z i.val k.val * signedFirstKind z k.val j.val) =
-        ∑ k ∈ Finset.range (N + 1),
-          secondKind z i.val k * signedFirstKind z k j.val :=
-      Fin.sum_univ_eq_sum_range
-        (fun k => secondKind z i.val k * signedFirstKind z k j.val) (N + 1)
-    _ = ∑ k ∈ Finset.range (i.val + 1),
-        secondKind z i.val k * signedFirstKind z k j.val := hsum.symm
-    _ = (if i.val = j.val then 1 else 0) :=
-      secondKind_mul_signedFirstKind_sum z i.val j.val
-    _ = if i = j then 1 else 0 := by simp [Fin.ext_iff]
+  have hsum := secondKind_mul_signedFirstKind_sum z i j
+  rw [Finset.sum_subset (Finset.range_mono (by lia : i.val + 1 ≤ N + 1))
+    (f := fun k => secondKind z i k * signedFirstKind z k j) fun k _ hki => by
+      rw [secondKind_eq_zero_of_lt z (by simpa using hki), zero_mul]] at hsum
+  simpa [Matrix.mul_apply, Matrix.one_apply, Fin.ext_iff, secondKindTruncation,
+    signedFirstKindTruncation, Fin.sum_univ_eq_sum_range
+      (fun k => secondKind z i k * signedFirstKind z k j) (N + 1)] using hsum
 
 private theorem signedFirstKindTruncation_mul_secondKindTruncation
     (z : R) (N : ℕ) :

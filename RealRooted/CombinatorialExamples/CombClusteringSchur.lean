@@ -78,21 +78,15 @@ theorem schurTransform_schurPolynomial (d : ℕ) (b : ℕ → ℝ) (hb : b 0 ≠
       conjReverse, coeff_reverse, natDegree_map,
       natDegree_schurPolynomial _ _ hb, revAt_le (by lia), coeff_map,
       coeff_schurPolynomial _ _ (by lia), coeff_schurPolynomial _ _ hj]
-    simp only [Complex.conj_ofReal, schurStep, Complex.ofReal_sub,
-      Complex.ofReal_mul]
+    simp only [Complex.conj_ofReal, schurStep, Complex.ofReal_sub, Complex.ofReal_mul]
     congr 1 <;> congr 1 <;> lia
   · rw [coeff_eq_zero_of_natDegree_lt, coeff_eq_zero_of_natDegree_lt]
     · exact lt_of_le_of_lt (Nat.le_of_lt_succ (ofFn_natDegree_lt (by lia) _)) (by lia)
-    · have hdeg : (schurPolynomial (d + 1) b).schurTransform.natDegree ≤ d := by
-        rw [schurTransform]
-        calc
-          _ ≤ (schurPolynomial (d + 1) b).natDegree - 1 := by
-            rw [natDegree_divX_eq_natDegree_tsub_one]
-            exact Nat.sub_le_sub_right ((natDegree_sub_le _ _).trans
-              (max_le (natDegree_C_mul_le _ _)
-                ((natDegree_C_mul_le _ _).trans (natDegree_conjReverse_le _)))) 1
-          _ = d := by rw [natDegree_schurPolynomial _ _ hb]; lia
-      exact lt_of_le_of_lt hdeg (by lia)
+    · have hP := (natDegree_schurPolynomial (d + 1) b hb).le
+      rw [schurTransform, natDegree_divX_eq_natDegree_tsub_one]
+      exact lt_of_le_of_lt (Nat.sub_le_sub_right (natDegree_sub_le_of_le
+        ((natDegree_C_mul_le _ _).trans hP)
+        ((natDegree_C_mul_le _ _).trans ((natDegree_conjReverse_le _).trans hP))) 1) (by lia)
 
 /-- A descending Schur certificate consists solely of strict real inequalities. -/
 def SchurCertificate : (d : ℕ) → (ℕ → ℝ) → Prop

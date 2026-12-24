@@ -54,10 +54,7 @@ theorem satisfiesFavardRecurrence_refMonicQ :
     SatisfiesFavardRecurrence refMonicQ (fun _ ↦ 0) refGammaQ := by
   refine ⟨?_, ?_, fun n ↦ ?_⟩
   · simp [refMonicQ, gegenLead]
-  · simp only [refMonicQ, gegen_one, gegenLead]
-    norm_num
-    rw [show (3 : ℚ[X]) = C 3 from (map_ofNat C 3).symm, ← mul_assoc, ← C_mul]
-    norm_num
+  · simp [refMonicQ, gegenLead, ← mul_assoc, ← C_ofNat, -map_mul, ← C_mul]
   · have h := gegen_rec n
     simp only [refMonicQ, map_zero, sub_zero]
     have hl0 := gegenLead_pos n
@@ -65,27 +62,21 @@ theorem satisfiesFavardRecurrence_refMonicQ :
     have hl2 := gegenLead_pos (n + 2)
     have r1 : gegenLead (n + 1) = gegenLead n * (2 * n + 3) / (n + 1) := by rw [gegenLead]
     have r2 : gegenLead (n + 2) = gegenLead (n + 1) * (2 * n + 5) / (n + 2) := by
-      rw [gegenLead]; push_cast; ring
-    have e1 : C (gegenLead (n + 2))⁻¹ * (2 * n + 5 : ℚ[X]) =
-        C (gegenLead (n + 1))⁻¹ * (n + 2 : ℚ[X]) := by
-      rw [show (2 * n + 5 : ℚ[X]) = C ((2 * n + 5 : ℚ)) by
-        rw [map_add, map_mul, map_ofNat C, map_ofNat C, map_natCast],
-        show (n + 2 : ℚ[X]) = C ((n + 2 : ℚ)) by rw [map_add, map_ofNat C, map_natCast],
-        ← C_mul, ← C_mul, r2]
-      congr 1
-      field_simp
-    have e2 : C (gegenLead (n + 2))⁻¹ * (n + 3 : ℚ[X]) =
-        C (refGammaQ (n + 1)) * C (gegenLead n)⁻¹ * (n + 2 : ℚ[X]) := by
-      rw [show (n + 3 : ℚ[X]) = C ((n + 3 : ℚ)) by rw [map_add, map_ofNat C, map_natCast],
-        show (n + 2 : ℚ[X]) = C ((n + 2 : ℚ)) by rw [map_add, map_ofNat C, map_natCast],
-        ← C_mul, ← C_mul, ← C_mul, r2, r1, refGammaQ]
-      congr 1
+      rw [gegenLead]
+      push_cast
+      ring
+    have e1 := congrArg C (show (gegenLead (n + 2))⁻¹ * (2 * n + 5) =
+        (gegenLead (n + 1))⁻¹ * (n + 2) by
+      rw [r2]
+      field_simp)
+    have e2 := congrArg C (show (gegenLead (n + 2))⁻¹ * (n + 3) =
+        refGammaQ (n + 1) * (gegenLead n)⁻¹ * (n + 2) by
+      rw [r2, r1, refGammaQ]
       push_cast
       field_simp
-      ring
-    apply mul_left_cancel₀ (show (n + 2 : ℚ[X]) ≠ 0 by
-      rw [show (n + 2 : ℚ[X]) = C ((n + 2 : ℚ)) by rw [map_add, map_ofNat C, map_natCast]]
-      exact C_ne_zero.mpr (by positivity))
+      ring)
+    simp only [map_mul, map_add, map_natCast, map_ofNat] at e1 e2
+    apply mul_left_cancel₀ (show (n + 2 : ℚ[X]) ≠ 0 by exact_mod_cast (by lia : n + 2 ≠ 0))
     linear_combination C (gegenLead (n + 2))⁻¹ * h + X * gegen (n + 1) * e1 -
       gegen n * e2
 

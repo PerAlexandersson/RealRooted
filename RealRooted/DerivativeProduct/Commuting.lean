@@ -143,25 +143,18 @@ theorem scalar_eq_zero_of_mapsRealRootedIn {c : ℝ} {v : ℝ[X]} (hv : v ≠ 0)
   by_contra hc
   have htrans : ∀ t : ℝ, (normalForm c v X - C t).Splits := by
     intro t
-    have hp : IsRealRootedIn univ (X - C (t / c)) :=
-      IsRealRootedIn.X_sub_C (mem_univ _)
     have heq : normalForm c v (X - C (t / c)) = normalForm c v X - C t := by
       rw [map_sub, show C (t / c) = (t / c) • (1 : ℝ[X]) by rw [smul_eq_C_mul, mul_one],
         map_smul, normalForm_one, smul_eq_C_mul, ← C_mul, div_mul_cancel₀ _ hc]
-    rcases h _ (by simp) hp with hz | hs
-    · rw [heq] at hz
-      rw [hz]
-      exact Splits.zero
-    · rw [heq] at hs
-      exact hs.splits
+    rw [← heq]
+    exact (h _ (by simp) (IsRealRootedIn.X_sub_C (mem_univ _))).elim
+      (fun hz => hz ▸ Splits.zero) (·.splits)
   have hdeg := natDegree_le_one_of_forall_splits_sub_C htrans
-  have hw : (X * (X + 1) : ℝ[X]) ≠ 0 :=
-    mul_ne_zero X_ne_zero (by simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero)
+  have hw : (X * (X + 1) : ℝ[X]) ≠ 0 := Monic.ne_zero (by monicity!)
   have hd : (X * (X + 1) * v).natDegree = 2 + v.natDegree := by
     rw [natDegree_mul hw hv]
     congr 1
-    compute_degree
-    norm_num
+    compute_degree!
   have hsmall : (C c * X : ℝ[X]).natDegree < (X * (X + 1) * v).natDegree := by
     rw [natDegree_C_mul hc, natDegree_X, hd]
     lia

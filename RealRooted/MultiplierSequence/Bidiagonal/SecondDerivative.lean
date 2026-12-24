@@ -42,26 +42,10 @@ theorem secondDerivativeBidiagonalForm_eq_bidiagonalOperator
         (fun k => secondDerivativeQuadraticCoeff a1 b2 c3 k)
         p := by
   ext k
-  cases k with
-  | zero =>
-      simp [secondDerivativeBidiagonalForm, bidiagonalOperator,
-        secondDerivativeQuadraticCoeff]
-  | succ k =>
-      cases k with
-      | zero =>
-          simp [secondDerivativeBidiagonalForm, bidiagonalOperator,
-            secondDerivativeQuadraticCoeff, coeff_derivative]
-          ring
-      | succ k =>
-          cases k with
-          | zero =>
-              simp [secondDerivativeBidiagonalForm, bidiagonalOperator,
-                secondDerivativeQuadraticCoeff, coeff_derivative]
-              ring
-          | succ k =>
-              simp [secondDerivativeBidiagonalForm, bidiagonalOperator,
-                secondDerivativeQuadraticCoeff, coeff_derivative]
-              ring
+  rcases k with _ | _ | _ | k <;>
+    simp [secondDerivativeBidiagonalForm, bidiagonalOperator,
+      secondDerivativeQuadraticCoeff, coeff_derivative] <;>
+    ring
 
 /-- Normalize a second-derivative form to a named coefficient-bidiagonal
 operator by identifying its two quadratic coefficient functions. -/
