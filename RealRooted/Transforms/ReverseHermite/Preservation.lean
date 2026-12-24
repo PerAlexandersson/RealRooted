@@ -51,7 +51,7 @@ private theorem reverseHermiteTransform_interl_of_weightedSum_right
   apply interl_weightedSum_right_of_nonneg <;> grind
 
 /-- PF preservation at one degree follows from the lower-degree simultaneous hypotheses. -/
-private lemma reverseHermiteTransform_isPF_of_lower_degree
+private theorem reverseHermiteTransform_isPF_of_lower_degree
     {n : ℕ} {p : ℝ[X]} (hp : IsPFPolynomial p) (hpdeg : p.natDegree = n)
     (hPF_lt : ∀ {q : ℝ[X]}, IsPFPolynomial q → q.natDegree < n →
       IsPFPolynomial (reverseHermiteTransform q))
@@ -67,19 +67,12 @@ private lemma reverseHermiteTransform_isPF_of_lower_degree
     simpa [reverseHermiteTransform, reverseHermiteBasis] using hp
   rcases hp.exists_X_sub_C_factor_of_pos_natDegree (Nat.pos_of_ne_zero hpdeg0) with
     ⟨u, q, hu, hfactor, hq, hqdeg⟩
-  have hqT : IsPFPolynomial (reverseHermiteTransform q) := hPF_lt hq (by lia)
-  have hqder : IsPFPolynomial q.derivative := hq.derivative
-  have hqderT : IsPFPolynomial (reverseHermiteTransform q.derivative) := by
-    apply hPF_lt hqder
-    have := natDegree_derivative_le q
-    lia
-  have hinterl :
-      Interl (reverseHermiteTransform q.derivative) (reverseHermiteTransform q) :=
-    hInterl_lt hqder hq hq.derivative_interl_self (by lia)
+  have hqT := hPF_lt hq (by lia)
+  have hqderT := hPF_lt hq.derivative ((natDegree_derivative_le q).trans_lt (by lia))
   rw [hfactor, show X - C u = X + C (-u) by grind,
     reverseHermiteTransform_mul_X_add_C]
-  simpa [linearFactorStep] using
-    linearFactorStep_isPF (r := -u) (by linarith) hinterl hqderT hqT
+  simpa [linearFactorStep] using linearFactorStep_isPF (r := -u) (by linarith)
+    (hInterl_lt hq.derivative hq hq.derivative_interl_self (by lia)) hqderT hqT
 
 /-- Interlacing preservation at one degree follows from PF and lower-degree hypotheses. -/
 private theorem reverseHermiteTransform_interl_of_lower_degree

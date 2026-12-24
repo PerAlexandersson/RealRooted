@@ -561,18 +561,10 @@ theorem rescaledBinaryRunDeformation_comp_scale
     simp_rw [coeff_scalePolynomial]
     apply Finset.sum_congr rfl
     intro m hm
-    by_cases hmk : m < k
-    · rw [coeff_binaryRunPolynomial_eq_zero_of_lt hmk]
-      simp
-    · have hkm : k ≤ m := Nat.le_of_not_gt hmk
-      calc
-        p.coeff m * (binaryRunPolynomial n m).coeff k * t ^ (m - k) * t ^ k =
-            p.coeff m * (binaryRunPolynomial n m).coeff k *
-              (t ^ (m - k) * t ^ k) := by ring
-        _ = p.coeff m * (binaryRunPolynomial n m).coeff k * t ^ m := by
-          rw [← pow_add, Nat.sub_add_cancel hkm]
-        _ = p.coeff m * t ^ m *
-              (binaryRunPolynomial n m).coeff k := by ring
+    rcases lt_or_ge m k with hmk | hkm
+    · simp [coeff_binaryRunPolynomial_eq_zero_of_lt hmk]
+    · rw [← pow_sub_mul_pow t hkm]
+      ring
   · have hklt : (n + 1) / 2 < k := Nat.lt_of_not_ge hk
     rw [coeff_rescaledBinaryRunDeformation_of_lt p t hklt, zero_mul]
     exact (Polynomial.coeff_eq_zero_of_natDegree_lt <|
@@ -601,27 +593,17 @@ theorem rescaledBinaryRunDeformation_zero (n : ℕ) (p : ℝ[X]) :
     rescaledBinaryRunDeformation n p 0 = binaryRunAnchor n p := by
   ext k
   by_cases hk : k ≤ (n + 1) / 2
-  · rw [coeff_rescaledBinaryRunDeformation_of_le p 0 hk]
-    by_cases hk0 : k = 0
-    · subst k
-      rw [coeff_binaryRunAnchor_of_le p (Nat.zero_le n), Finset.sum_eq_single_of_mem 0 (by simp)]
+  · rw [coeff_rescaledBinaryRunDeformation_of_le p 0 hk, coeff_binaryRunAnchor_of_le p (by lia),
+      Finset.sum_eq_single_of_mem k (Finset.mem_range.2 (by lia))]
+    · rcases k.eq_zero_or_pos with rfl | hkpos
       · simp
-      · intro m hm hm0
-        simp [coeff_zero_binaryRunPolynomial_of_pos n m
-          (Nat.pos_of_ne_zero hm0)]
-    · have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
-      have hkn : k ≤ n := by lia
-      rw [coeff_binaryRunAnchor_of_le p hkn, Finset.sum_eq_single_of_mem k (by simpa using hkn)]
       · rw [coeff_binaryRunPolynomial_self n k hkpos]
         simp
         ring
-      · intro m hm hmk
-        rcases lt_or_gt_of_ne hmk with hmklt | hmkgt
-        · rw [coeff_binaryRunPolynomial_eq_zero_of_lt hmklt]
-          simp
-        · have hpow : m - k ≠ 0 := by lia
-          rw [zero_pow hpow]
-          ring
+    · intro m _ hmk
+      rcases lt_or_gt_of_ne hmk with h | h
+      · simp [coeff_binaryRunPolynomial_eq_zero_of_lt h]
+      · simp [zero_pow (Nat.sub_ne_zero_of_lt h)]
   · have hklt : (n + 1) / 2 < k := Nat.lt_of_not_ge hk
     rw [coeff_rescaledBinaryRunDeformation_of_lt p 0 hklt]
     by_cases hkn : k ≤ n

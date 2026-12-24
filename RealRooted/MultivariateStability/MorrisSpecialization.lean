@@ -110,25 +110,17 @@ private theorem rescaleTower_X {K : Type*} [Field K] (a : Kˣ) (n : ℕ) (i : Fi
   | zero => exact Fin.elim0 i
   | succ n ih =>
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simp only [IteratedLaurentSeries.X_last]
-      change rescaleOuter (a.map (IteratedLaurentSeries.C n).toMonoidHom)
-        (HahnSeries.mapRingHom (rescaleTower a n) (HahnSeries.single 1 1)) = _
-      have hm : HahnSeries.mapRingHom (Γ := ℤ) (rescaleTower a n)
+    · have hm : HahnSeries.mapRingHom (Γ := ℤ) (rescaleTower a n)
           (HahnSeries.single 1 1) = HahnSeries.single 1 1 := by
-        ext k
-        simp only [HahnSeries.coeff_mapRingHom, HahnSeries.coeff_single]
-        split_ifs <;> simp only [map_one, map_zero]
-      rw [hm, rescaleOuter_single_one]
-      simp only [Units.coe_map]
-      change HahnSeries.single 1 _ = HahnSeries.C _ * HahnSeries.single 1 1
-      rw [HahnSeries.C_apply, HahnSeries.single_mul_single, zero_add, mul_one]
+        ext
+        simp [HahnSeries.coeff_single, apply_ite]
+      rw [IteratedLaurentSeries.X_last, rescaleTower, RingHom.comp_apply, hm,
+        rescaleOuter_single_one, IteratedLaurentSeries.C_succ, HahnSeries.C_apply,
+        HahnSeries.single_mul_single, zero_add, mul_one]
       rfl
-    · rw [IteratedLaurentSeries.X_castSucc]
-      change rescaleOuter (a.map (IteratedLaurentSeries.C n).toMonoidHom)
-        (HahnSeries.mapRingHom (rescaleTower a n) (HahnSeries.C _)) = _
-      rw [HahnSeries.mapRingHom_apply, HahnSeries.map_C, ih, rescaleOuter_C]
-      change HahnSeries.C (_ * _) = HahnSeries.C _ * HahnSeries.C _
-      exact map_mul HahnSeries.C _ _
+    · rw [IteratedLaurentSeries.X_castSucc, rescaleTower, RingHom.comp_apply,
+        HahnSeries.mapRingHom_apply, HahnSeries.map_C, ih, rescaleOuter_C,
+        IteratedLaurentSeries.C_succ, ← map_mul]
 
 private theorem constantTerm_rescaleTower {K : Type*} [Field K] (a : Kˣ) (n : ℕ)
     (f : IteratedLaurentSeries K n) :

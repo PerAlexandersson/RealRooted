@@ -48,21 +48,14 @@ private theorem residue_real_two {a c x y u v w : ℝ} (hx : x ≠ 0) :
   have hp : (x : ℂ) ^ 3 ≠ 0 := pow_ne_zero _ hxC
   have hN : (cubicPolynomial u v w).eval (x : ℂ)⁻¹ * (x : ℂ) ^ 3 =
       (numeratorValue u v w x : ℂ) := by
-    simp only [cubicPolynomial, Polynomial.eval_add, Polynomial.eval_one,
-      Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_pow,
-      numeratorValue, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_pow]
+    simp [cubicPolynomial, numeratorValue]
     field_simp
   have hC : (cofactorPolynomial (normalizedRoots a c x y) 2).eval (x : ℂ)⁻¹ *
       (x : ℂ) ^ 3 = (pairDistance a c x * (x - y) : ℝ) := by
     simp [cofactorPolynomial, normalizedRoots, linearPolynomial, Fin.prod_univ_succ]
     field_simp
-    apply Complex.ext
-    · simp [pairDistance, pow_two, Complex.mul_re, Complex.mul_im]
-      ring
-    · simp only [pairDistance, pow_two, Complex.mul_im, Complex.sub_re, Complex.sub_im,
-        Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.mul_re,
-        Complex.I_re, Complex.I_im]
-      ring
+    push_cast [pairDistance]
+    linear_combination (-((x : ℂ) - y) * (c : ℂ) ^ 2) * Complex.I_sq
   unfold residue
   change (cubicPolynomial u v w).eval (x : ℂ)⁻¹ /
     (cofactorPolynomial (normalizedRoots a c x y) 2).eval (x : ℂ)⁻¹ = _

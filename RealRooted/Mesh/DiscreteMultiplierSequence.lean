@@ -683,26 +683,19 @@ private theorem repr_mul_repr_succ_nonpos {p : ℝ[X]} (hmesh : p.MeshGE 1)
     by_cases hmn : m + 1 ≤ q.natDegree
     · have h1 := neg_one_pow_mul_descPochhammerBasis_repr_nonneg hq hq1 hq2 (i := m) (by lia)
       have h2 := neg_one_pow_mul_descPochhammerBasis_repr_nonneg hq hq1 hq2 (i := m + 1) hmn
-      have hpow : (-1 : ℝ) ^ (q.natDegree - m) = -(-1) ^ (q.natDegree - (m + 1)) := by
-        rw [show q.natDegree - m = (q.natDegree - (m + 1)) + 1 by lia, pow_succ]
-        ring
       have he : ((-1 : ℝ) ^ (q.natDegree - (m + 1))) * (-1) ^ (q.natDegree - (m + 1)) = 1 := by
-        rw [← pow_add, ← two_mul, pow_mul]
+        rw [← mul_pow]
         simp
-      rw [hpow] at h1
+      rw [show q.natDegree - m = (q.natDegree - (m + 1)) + 1 by lia, pow_succ] at h1
       nlinarith [mul_nonneg h1 h2]
     · have : (descPochhammerBasis ℝ).repr q (m + 1) = 0 :=
         natDegree_le_iff_repr_descPochhammerBasis.mp le_rfl (m + 1) (by lia)
       rw [this, mul_zero]
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp0) with hneg | hpos
-  · have hq : HasPosLeadingCoeff (C (-1) * p) := by
-      unfold HasPosLeadingCoeff
-      rw [leadingCoeff_mul, leadingCoeff_C]
-      linarith
-    have h := key _ hq ((Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).2 hmesh)
+  · have h := key (C (-1) * p) (by simpa [HasPosLeadingCoeff] using hneg)
+      ((Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).2 hmesh)
       ((HasOnlyNonnegRoots.C_mul_iff (by norm_num) _).2 hnn)
-    rw [← smul_eq_C_mul, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul,
-      smul_eq_mul] at h
+    simp only [← smul_eq_C_mul, map_smul, Finsupp.smul_apply, smul_eq_mul] at h
     nlinarith
   · exact key p hpos hmesh hnn
 

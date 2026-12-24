@@ -139,30 +139,17 @@ theorem residueAuxiliary_eval_mul_derivative_pos
     (ha : ∀ r ∈ f.roots, r < a) (hgap : m * g.eval a < f.eval a)
     {r : ℝ} (hr : f.IsRoot r) :
     0 < (residueAuxiliary a m f g).eval r * f.derivative.eval r := by
-  have hf_ne : f ≠ 0 := by
-    intro hfzero
-    simp [hfzero] at hflc
-  have hrmem : r ∈ f.roots := (mem_roots hf_ne).mpr hr
   have hbound := mul_residue_lt_sub_of_eval_lt hgf hflc hglc
-    hsimple.roots_nodup hfdeg hgdeg hm ha hgap hrmem
-  have hder_ne := hsimple.eval_derivative_ne_zero hr
-  have hbound' : m * g.eval r / f.derivative.eval r < a - r := by
-    calc
-      m * g.eval r / f.derivative.eval r =
-          m * (g.eval r / f.derivative.eval r) := by ring
-      _ < a - r := hbound
-  have heval :
-      (residueAuxiliary a m f g).eval r =
-        (a - r) * f.derivative.eval r - m * g.eval r := by
+    hsimple.roots_nodup hfdeg hgdeg hm ha hgap
+    ((mem_roots (leadingCoeff_ne_zero.mp hflc.ne')).mpr hr)
+  have heval : (residueAuxiliary a m f g).eval r =
+      (a - r) * f.derivative.eval r - m * g.eval r := by
     simp [residueAuxiliary, Polynomial.IsRoot.def.mp hr]
   rw [heval]
-  rcases lt_or_gt_of_ne hder_ne with hder_neg | hder_pos
-  · have hmul : (a - r) * f.derivative.eval r < m * g.eval r :=
-      (div_lt_iff_of_neg hder_neg).mp hbound'
-    exact mul_pos_of_neg_of_neg (sub_neg.mpr hmul) hder_neg
-  · have hmul : m * g.eval r < (a - r) * f.derivative.eval r :=
-      (div_lt_iff₀ hder_pos).mp hbound'
-    exact mul_pos (sub_pos.mpr hmul) hder_pos
+  rw [← mul_div_assoc] at hbound
+  rcases lt_or_gt_of_ne (hsimple.eval_derivative_ne_zero hr) with h | h
+  · nlinarith [(div_lt_iff_of_neg h).mp hbound]
+  · nlinarith [(div_lt_iff₀ h).mp hbound]
 
 /-- Positive residue data at one point makes the degree-dropping auxiliary a
 strict interlacer of `f`. -/
@@ -178,22 +165,13 @@ theorem residueAuxiliary_interlaces
       0 < (residueAuxiliary a m f g).eval r * f.derivative.eval r :=
     fun _ hr => residueAuxiliary_eval_mul_derivative_pos
       hgf hflc hglc hfdeg hgdeg hsimple hm ha hgap hr
-  have hroots_ne : f.roots ≠ 0 := by
-    intro hzero
-    have hcard : f.roots.card = f.natDegree :=
-      Polynomial.splits_iff_card_roots.mp hgf.2.1.2
-    rw [hzero] at hcard
-    simp at hcard
-    lia
-  obtain ⟨r, hrmem⟩ := Multiset.exists_mem_of_ne_zero hroots_ne
-  have hrroot : f.IsRoot r := isRoot_of_mem_roots hrmem
-  have hq_ne : residueAuxiliary a m f g ≠ 0 := by
-    intro hzero
-    have hsign := hq_sign r hrroot
-    simp [hzero] at hsign
-  have hqdeg : (residueAuxiliary a m f g).natDegree < f.natDegree :=
-    (natDegree_lt_iff_degree_lt hq_ne).2
-      (residueAuxiliary_degree_lt hfdeg hgdeg a m)
-  exact interlaces_of_eval_mul_derivative_pos hgf.2.1.2 hflc hqdeg hq_sign
+  have hcard : f.roots.card = f.natDegree :=
+    Polynomial.splits_iff_card_roots.mp hgf.2.1.2
+  obtain ⟨r, hrmem⟩ := Multiset.card_pos_iff_exists_mem.mp (show 0 < f.roots.card by lia)
+  have hq_ne : residueAuxiliary a m f g ≠ 0 := fun hzero => by
+    simpa [hzero] using hq_sign r (isRoot_of_mem_roots hrmem)
+  exact interlaces_of_eval_mul_derivative_pos hgf.2.1.2 hflc
+    ((natDegree_lt_iff_degree_lt hq_ne).2 (residueAuxiliary_degree_lt hfdeg hgdeg a m))
+    hq_sign
 
 end RealRooted

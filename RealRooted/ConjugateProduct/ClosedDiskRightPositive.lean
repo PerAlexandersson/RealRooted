@@ -80,31 +80,22 @@ theorem rightPositive_iff_eventually_pos (p : ℝ[X]) (r : ℝ) :
     p.RightPositive r ↔ ∀ᶠ s in 𝓝[>] r, 0 < p.eval s := by
   let q := p /ₘ (X - C r) ^ p.rootMultiplicity r
   have heval (s : ℝ) : p.eval s = (s - r) ^ p.rootMultiplicity r * q.eval s := by
-    conv_lhs => rw [← pow_mul_divByMonic_rootMultiplicity_eq p r]
-    rw [eval_mul, eval_pow, eval_sub, eval_X, eval_C]
+    simpa using congrArg (eval s) (pow_mul_divByMonic_rootMultiplicity_eq p r).symm
   rw [rightPositive_iff_eval_divByMonic_pos]
   change 0 < q.eval r ↔ _
-  constructor
-  · intro h
-    have hq : ∀ᶠ s in 𝓝 r, 0 < q.eval s := q.continuous.continuousAt.eventually_const_lt h
-    filter_upwards [hq.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with s hs hsr
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · filter_upwards [(q.continuous.continuousAt.eventually_const_lt h).filter_mono
+      nhdsWithin_le_nhds, self_mem_nhdsWithin] with s hs hsr
     rw [heval]
     exact mul_pos (pow_pos (sub_pos.2 hsr) _) hs
-  · intro h
-    have hp : p ≠ 0 := by
-      intro hp
-      simp only [hp, eval_zero, lt_self_iff_false, eventually_false_iff_eq_bot] at h
-      exact (Filter.NeBot.ne inferInstance) h
-    have hqne : q.eval r ≠ 0 := eval_divByMonic_pow_rootMultiplicity_ne_zero r hp
-    by_contra hq
-    have hqneg : q.eval r < 0 := lt_of_le_of_ne (le_of_not_gt hq) hqne
-    have hneg : ∀ᶠ s in 𝓝 r, q.eval s < 0 :=
-      q.continuous.continuousAt.eventually_lt_const hqneg
-    obtain ⟨s, hs, hqs, hsr⟩ :=
-      (h.and ((hneg.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin)).exists
-    rw [heval] at hs
-    exact (not_lt_of_ge (mul_nonpos_of_nonneg_of_nonpos
-      (pow_nonneg (sub_nonneg.2 hsr.le) _) hqs.le)) hs
+  · have hq : ∀ᶠ s in 𝓝[>] r, 0 < q.eval s := by
+      filter_upwards [h, self_mem_nhdsWithin] with s hs hsr
+      rw [heval] at hs
+      exact (mul_pos_iff_of_pos_left (pow_pos (sub_pos.2 hsr) _)).1 hs
+    refine lt_of_le_of_ne (ge_of_tendsto
+      (q.continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) (hq.mono fun s => le_of_lt))
+      (eval_divByMonic_pow_rootMultiplicity_ne_zero r fun hp => ?_).symm
+    exact (Filter.NeBot.ne inferInstance) (by simpa [hp] using h)
 
 /-- For a finite family of polynomials, right-hand positivity is simultaneous
 strict positivity on one common right-hand neighborhood. -/

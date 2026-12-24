@@ -215,35 +215,24 @@ private theorem risingFactorialTransform_splits_of_nonposRoots
     {h : ℝ} (hh : 0 ≤ h) {p : ℝ[X]} (hp : HasOnlyNonposRoots p) :
     (basisTransform (risingFactorialPolynomial h) p).Splits := by
   rcases hh.eq_or_lt with rfl | hh
-  · have hbasis : risingFactorialPolynomial 0 = fun n => (X : ℝ[X]) ^ n := by
-      funext n
-      simp [risingFactorialPolynomial]
+  · have hbasis : risingFactorialPolynomial 0 = fun n => (X : ℝ[X]) ^ n :=
+      funext fun n => by simp [risingFactorialPolynomial]
     rw [hbasis, basisTransform_X_pow_basis_eq_self]
     exact hp.elim (fun hp0 => by simp [hp0]) fun hp0 => hp0.1
   · rcases eq_or_ne p 0 with rfl | hp0
     · simp
     obtain ⟨hpsplits, hproots⟩ := hp.resolve_left hp0
-    have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-    rcases lt_or_gt_of_ne hlc with hlcneg | hlcpos
-    · have hnpsplits : (-p).Splits := hpsplits.neg
-      have hnpnn : HasNonnegCoeffs (-p) :=
-        ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hnpsplits).mpr
-          ⟨hasPosLeadingCoeff_neg hlcneg, by simpa [Polynomial.roots_neg] using hproots⟩).1
-      have hnppf : IsPFPolynomial (-p) :=
-        IsPFPolynomial.of_realRooted_nonneg hnpnn hnpsplits
-      have hout := (generalizedRisingFactorialPreservesPF hh hnppf).eq_zero_or_splits
-      have htransform : basisTransform (risingFactorialPolynomial h) (-p) =
-          -basisTransform (risingFactorialPolynomial h) p := by
-        rw [show (-p : ℝ[X]) = (-1 : ℝ) • p by simp, basisTransform_smul]
-        simp
-      rw [htransform] at hout
-      exact hout.elim (fun hz => by simp at hz; simp [hz])
-        (fun hs => Polynomial.splits_neg_iff.mp hs)
-    · have hpnn : HasNonnegCoeffs p :=
-        ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hpsplits).mpr
-          ⟨hlcpos, hproots⟩).1
-      exact (generalizedRisingFactorialPreservesPF hh
-        (IsPFPolynomial.of_realRooted_nonneg hpnn hpsplits)).splits
+    have key {q : ℝ[X]} (hq : q.Splits) (hlc : HasPosLeadingCoeff q)
+        (hr : ∀ r ∈ q.roots, r ≤ 0) :
+        (basisTransform (risingFactorialPolynomial h) q).Splits :=
+      (generalizedRisingFactorialPreservesPF hh (IsPFPolynomial.of_realRooted_nonneg
+        ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hq).mpr ⟨hlc, hr⟩).1 hq)).splits
+    rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp0) with hlc | hlc
+    · have hneg := key hpsplits.neg (hasPosLeadingCoeff_neg hlc)
+        (by simpa [Polynomial.roots_neg] using hproots)
+      rw [show (-p : ℝ[X]) = (-1 : ℝ) • p by simp, basisTransform_smul] at hneg
+      simpa using hneg
+    · exact key hpsplits hlc hproots
 
 private theorem newtonBasisTransform_eq_rising_comp
     {c : ℕ → ℝ} {h : ℝ} (hc : ∀ j, c j = c 0 + (j : ℝ) * h)

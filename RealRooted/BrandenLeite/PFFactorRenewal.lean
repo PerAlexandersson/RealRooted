@@ -103,29 +103,18 @@ theorem renewalPolynomial_eq_reciprocalShift_pfFactorNumerator
         (pfFactorNumerator (R ^ r).coeff
           (X * R ^ (m - r)).coeff q) := by
   ext j
-  rw [coeff_renewalPolynomial R m (m * q + r) j (by lia),
-    coeff_reciprocalShift]
+  rw [coeff_renewalPolynomial R m (m * q + r) j (by lia), coeff_reciprocalShift]
   by_cases hj : j ≤ q
-  · rw [Polynomial.revAt_le hj,
-      coeff_pfFactorNumerator_renewal R hrm.le]
+  · rw [Polynomial.revAt_le hj, coeff_pfFactorNumerator_renewal R hrm.le]
     simp only [Nat.sub_le, ↓reduceIte]
     congr 1
-    · rw [Nat.add_comm (m * q) r,
-        Nat.add_sub_assoc (Nat.mul_le_mul_left m hj),
+    · rw [Nat.add_comm (m * q) r, Nat.add_sub_assoc (Nat.mul_le_mul_left m hj),
         ← Nat.mul_sub_left_distrib]
     · lia
   · have hqj : q < j := Nat.lt_of_not_ge hj
-    rw [Polynomial.revAt_eq_self_of_lt hqj,
-      coeff_pfFactorNumerator_renewal R hrm.le,
-      ite_eq_right (by lia)]
-    have hsub : m * q + r - m * j = 0 := by
-      apply Nat.sub_eq_zero_of_le
-      exact (calc
-          m * q + r < m * q + m := Nat.add_lt_add_left hrm _
-          _ ≤ m * j := by
-            rw [← Nat.mul_succ]
-            exact Nat.mul_le_mul_left m (Nat.succ_le_iff.mpr hqj)).le
-    rw [hsub, pow_zero, coeff_one]
+    rw [Polynomial.revAt_eq_self_of_lt hqj, coeff_pfFactorNumerator_renewal R hrm.le,
+      ite_eq_right (by lia), Nat.sub_eq_zero_of_le (by nlinarith [Nat.mul_le_mul_left m hqj]),
+      pow_zero, coeff_one]
     simp [show j ≠ 0 by lia]
 
 end BrandenLeite
