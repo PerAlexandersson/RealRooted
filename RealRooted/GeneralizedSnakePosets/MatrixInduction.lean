@@ -209,30 +209,17 @@ theorem snakeInterlacingStepOne_strictInterl_of_strictInterl_nonneg {f g : ℝ[X
     (hgf : StrictInterl g f)
     (hf_nonneg : HasNonnegCoeffs f) (hg_nonneg : HasNonnegCoeffs g) :
     StrictInterl f ((1 + X) * f + X * g) := by
-  have hf_Xg : StrictInterl f (X * g) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hgf hg_nonneg hf_nonneg
-  have hsum_nonneg : HasNonnegCoeffs (f + X * g) :=
-    hf_nonneg.add hg_nonneg.X_mul
-  have haff :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((C s * X + C t) * f) + (f + X * g)) ≠ 0 ∧
-          (((C s * X + C t) * f) + (f + X * g)).Splits) := by
-    intro s t hs ht
-    have ht_one : 0 < t + 1 := by linarith
-    have hbase :=
-      isRealRooted_affine_combo_of_strictInterl_nonneg
-        hf_Xg hf_nonneg hg_nonneg.X_mul hs ht_one
-    have hrew :
-        ((C s * X + C t) * f + (f + X * g)) =
-          ((C s * X + C (t + 1)) * f + X * g) := by
-      simp only [map_add, map_one]
-      ring
-    rwa [hrew]
-  have hshift :=
-    strictInterl_shifted_pair_of_affine_family_nonneg
-      (f := f) (g := f + X * g) hgf.2.1.1 hf_nonneg hsum_nonneg haff
-  simpa [left_distrib, right_distrib, mul_assoc, add_assoc, add_left_comm,
-    add_comm] using hshift
+  have hf_Xg := strictInterl_mul_X_of_strictInterl_of_nonneg hgf hg_nonneg hf_nonneg
+  have hshift := strictInterl_shifted_pair_of_affine_family_nonneg
+    (f := f) (g := f + X * g) hgf.2.1.1 hf_nonneg (hf_nonneg.add hg_nonneg.X_mul)
+    fun {s t} hs ht => by
+      have hrew : (C s * X + C t) * f + (f + X * g) = (C s * X + C (t + 1)) * f + X * g := by
+        simp only [map_add, map_one]
+        ring
+      rw [hrew]
+      exact isRealRooted_affine_combo_of_strictInterl_nonneg hf_Xg hf_nonneg hg_nonneg.X_mul hs
+        (by linarith)
+  simpa [left_distrib, right_distrib, mul_assoc, add_assoc, add_left_comm, add_comm] using hshift
 
 /-- Word-level form of the exceptional `m = 1` Braun-Jal recurrence step.
 
@@ -381,17 +368,10 @@ theorem snakeInterlacing_of_differenceInterlacing_of_constant_matches_succ_lengt
         (M w.deleteFinal).natDegree + 1 = (M w).natDegree)
     (hM_const : ∀ {w : SnakeWord}, w.IsConstant →
       M w = P (w.length + 1)) :
-    NonNestingRookInterlacing M := by
-  have hconst :
-      ∀ {w : SnakeWord}, 1 ≤ w.length → w.IsConstant →
-        (M w ≠ 0 ∧ (M w).Splits) ∧ Interlaces (M w.deleteFinal) (M w) :=
-    snakeInterlacing_constant_of_matches_succ_length
-      (M := M) (P := P) hM_const hP_interlaces
-  intro w hw
-  exact snakeInterlacing_of_differenceInterlacing_of_constant_cases
-    (M := M) (P := P) (G := G) hrec hclaim hP_ne hP_one hG_one
-    hP_nonneg hG_nonneg hQ_nonneg hH_nonneg hM_nonneg hdeg hconst
-    (w := w) hw
+    NonNestingRookInterlacing M :=
+  snakeInterlacing_of_differenceInterlacing_of_constant_cases hrec hclaim hP_ne hP_one hG_one
+    hP_nonneg hG_nonneg hQ_nonneg hH_nonneg hM_nonneg hdeg
+    (snakeInterlacing_constant_of_matches_succ_length hM_const hP_interlaces)
 
 end GeneralizedSnakePosets
 end RealRooted

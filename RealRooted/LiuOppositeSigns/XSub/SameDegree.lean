@@ -52,27 +52,18 @@ lemma splits_X_mul_sub_C_mul_of_natDegree_one_one_right_nonneg
     (hpdeg : p.natDegree = 1) (hqdeg : q.natDegree = 1)
     (hqnn : HasNonnegCoeffs q) {μ : ℝ} (hμ : 0 < μ) :
     (X * p - C μ * q).Splits := by
-  let a := p.coeff 1
-  let b := p.coeff 0
-  let c := q.coeff 1
-  let d := q.coeff 0
-  have hp_eq : p = C a * X + C b := by
-    simpa [a, b] using Polynomial.eq_X_add_C_of_natDegree_le_one hpdeg.le
-  have hq_eq : q = C c * X + C d := by
-    simpa [c, d] using Polynomial.eq_X_add_C_of_natDegree_le_one hqdeg.le
-  have ha_pos : 0 < a := by simpa [HasPosLeadingCoeff, hpdeg, leadingCoeff, a] using hp_pos
-  have hd_nonneg : 0 ≤ d := by simpa [d] using hqnn 0
-  have hpoly :
-      X * p - C μ * q =
-        C a * X ^ 2 + C (b - μ * c) * X + C (-μ * d) := by
-    rw [hp_eq, hq_eq]
+  have ha : 0 < p.coeff 1 := by simpa [HasPosLeadingCoeff, hpdeg, leadingCoeff] using hp_pos
+  have hd := hqnn 0
+  have hpoly : X * p - C μ * q = C (p.coeff 1) * X ^ 2 +
+      C (p.coeff 0 - μ * q.coeff 1) * X + C (-μ * q.coeff 0) := by
+    conv_lhs => rw [Polynomial.eq_X_add_C_of_natDegree_le_one hpdeg.le,
+      Polynomial.eq_X_add_C_of_natDegree_le_one hqdeg.le]
     simp [C_mul, C_sub, C_neg]
     ring
-  have hprod_nonneg : 0 ≤ 4 * a * μ * d := by positivity
-  have hdisc : 0 ≤ discrim a (b - μ * c) (-μ * d) := by
+  have hdisc : 0 ≤ discrim (p.coeff 1) (p.coeff 0 - μ * q.coeff 1) (-μ * q.coeff 0) := by
     rw [discrim]
-    linarith [sq_nonneg (b - μ * c), hprod_nonneg]
-  simpa [hpoly] using quadraticPoly_splits_of_discrim_nonneg ha_pos.ne' hdisc
+    nlinarith [sq_nonneg (p.coeff 0 - μ * q.coeff 1), mul_nonneg (mul_nonneg ha.le hμ.le) hd]
+  simpa [hpoly] using quadraticPoly_splits_of_discrim_nonneg ha.ne' hdisc
 
 /-- Linear-or-constant terminal case for the x-subtraction pencil. -/
 lemma splits_X_mul_sub_C_mul_of_left_natDegree_zero_right_natDegree_le_one

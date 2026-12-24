@@ -274,29 +274,15 @@ theorem smirnovSubstitutionSeries_eq_one_add_sum_ending {m : ℕ}
         smirnovSubstitutionEndingSeries t weight i := by
   let : TopologicalSpace A := ⊥
   let : DiscreteTopology A := ⟨rfl⟩
-  rw [smirnovSubstitutionSeries_eq_tsum t weight hweight]
-  have hfixed : Summable (smirnovSubstitutionFixed t weight) :=
-    (hasSum_smirnovSubstitutionFixed t weight hweight).summable
-  rw [hfixed.tsum_eq_zero_add, smirnovSubstitutionFixed_zero]
+  rw [smirnovSubstitutionSeries_eq_tsum t weight hweight,
+    (hasSum_smirnovSubstitutionFixed t weight hweight).summable.tsum_eq_zero_add,
+    smirnovSubstitutionFixed_zero]
   congr 1
-  calc
-    (∑' n, smirnovSubstitutionFixed t weight (n + 1)) =
-        ∑' n, ∑ i : Fin m,
-          smirnovSubstitutionEndingFixed t weight n i :=
-      tsum_congr (smirnovSubstitutionFixed_succ t weight)
-    _ = ∑ i : Fin m,
-          ∑' n, smirnovSubstitutionEndingFixed t weight n i := by
-      apply Summable.tsum_finsetSum
-      intro i hi
-      exact
-        (hasSum_smirnovSubstitutionEndingFixed
-          t weight hweight i).summable
-    _ = ∑ i : Fin m,
-          smirnovSubstitutionEndingSeries t weight i := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      exact (smirnovSubstitutionEndingSeries_eq_tsum
-        t weight hweight i).symm
+  simp_rw [smirnovSubstitutionFixed_succ]
+  rw [Summable.tsum_finsetSum fun i _ =>
+    (hasSum_smirnovSubstitutionEndingFixed t weight hweight i).summable]
+  exact Finset.sum_congr rfl fun i _ =>
+    (smirnovSubstitutionEndingSeries_eq_tsum t weight hweight i).symm
 
 /-- Formal-series last-letter equation for the locally finite substituted
 refinements. -/

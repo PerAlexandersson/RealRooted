@@ -368,26 +368,13 @@ private theorem spectralMatrix_adjacent {K : ℝ[X]} (hK : HasNonnegCoeffs K)
     exact Finset.single_le_sum
       (f := fun l => lowerSection K (n + 1) i l * upperSection (n + 1) l j)
       (fun l _ => mul_nonneg (by
-        simp only [lowerSection_apply]
-        split_ifs
-        · exact hK _
-        · exact le_rfl)
+        rw [lowerSection_apply]
+        exact ite_nonneg (hK _) le_rfl)
         ((upperSection_totallyNonneg _).nonneg l j)) (Finset.mem_univ k)
-  constructor
-  · intro i
-    have h := hbound i.castSucc i.succ i.castSucc
-    have h1 : lowerSection K (n + 1) i.castSucc i.castSucc = K.coeff 0 := by
-      simp [lowerSection_apply]
-    have h2 : upperSection (n + 1) i.castSucc i.succ = 1 := by
-      simp [upperSection_apply, Fin.castSucc_lt_succ.le]
-    rw [h1, h2, mul_one] at h
-    exact hzero.trans_le h
-  · intro i
-    have h := hbound i.succ i.castSucc i.castSucc
-    have h1 : lowerSection K (n + 1) i.succ i.castSucc = K.coeff 1 := by simp [lowerSection_apply]
-    have h2 : upperSection (n + 1) i.castSucc i.castSucc = 1 := by simp [upperSection_apply]
-    rw [h1, h2, mul_one] at h
-    exact hone.trans_le h
+  refine ⟨fun i => hzero.trans_le ?_, fun i => hone.trans_le ?_⟩
+  · simpa [lowerSection_apply, upperSection_apply, Fin.castSucc_lt_succ.le] using
+      hbound i.castSucc i.succ i.castSucc
+  · simpa [lowerSection_apply, upperSection_apply] using hbound i.succ i.castSucc i.castSucc
 
 private theorem spectralMatrix_strict {K : ℝ[X]} (hK : IsPFPolynomial K)
     (hzero : K.coeff 0 = 1) (hone : 0 < K.coeff 1) (n : ℕ) :
