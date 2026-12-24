@@ -666,10 +666,8 @@ private theorem shiftedSection_tnn (n : ℕ) : (shiftedSection n).IsTotallyNonne
     Fin.strictMono_succ Fin.strictMono_castSucc
 
 private theorem shiftedSection_det_pos (n : ℕ) : 0 < (shiftedSection n).det := by
-  have hq : IsPFPolynomial
-      (C (1 / 16 : ℝ) * ((1 + 2 * X) * (1 + 11 * X + 16 * X ^ 2 + 4 * X ^ 3))) :=
-    IsPFPolynomial.const_mul (by norm_num)
-      (linear_two_isPFPolynomial.mul kernel_four_cubic_isPFPolynomial)
+  have hq := IsPFPolynomial.const_mul (a := (1 / 16 : ℝ)) (by norm_num)
+    (linear_two_isPFPolynomial.mul kernel_four_cubic_isPFPolynomial)
   change 0 < ((toeplitzFin shiftedKernel.coeff n).submatrix Fin.succ Fin.castSucc).det
   rw [shiftedKernel_eq, Schur.toeplitzFin_coeff_mul]
   let mid : Fin n ↪o Fin (n + 1) := OrderEmbedding.ofStrictMono _ Fin.strictMono_castSucc
@@ -677,23 +675,18 @@ private theorem shiftedSection_det_pos (n : ℕ) : 0 < (shiftedSection n).det :=
     (lowerSection_totallyNonneg hq (n + 1)).toRect Fin.strictMono_succ
     Fin.strictMono_castSucc mid
   · rw [Matrix.det_of_isUpperTriangular]
-    · apply Finset.prod_pos
-      intro i _
-      change 0 < (toeplitz (1 + 2 * X : ℝ[X]).coeff) (i.val + 1) i.val
-      rw [toeplitz_apply, ite_eq_left (show i.val ≤ i.val + 1 by lia),
-        show i.val + 1 - i.val = 1 by lia,
-        linearTwo_coeff_one]
+    · refine Finset.prod_pos fun i _ => ?_
+      change 0 < toeplitz (1 + 2 * X : ℝ[X]).coeff (i.val + 1) i.val
+      rw [toeplitz_apply, ite_eq_left (by lia), Nat.add_sub_cancel_left, linearTwo_coeff_one]
       norm_num
-    · intro i j hij
+    · intro i j (hij : j.val < i.val)
       change toeplitz (1 + 2 * X : ℝ[X]).coeff (i.val + 1) j.val = 0
-      have hlt : j.val < i.val := hij
-      rw [toeplitz_apply, ite_eq_left (show j.val ≤ i.val + 1 by lia)]
+      rw [toeplitz_apply, ite_eq_left (by lia)]
       exact Polynomial.coeff_eq_zero_of_natDegree_lt (linearTwo_natDegree.trans_lt (by lia))
   · change 0 < (lowerSection
       (C (1 / 16 : ℝ) * ((1 + 2 * X) * (1 + 11 * X + 16 * X ^ 2 + 4 * X ^ 3))) n).det
     rw [Matrix.det_of_isLowerTriangular _ (lowerSection_triangular _ n)]
-    apply Finset.prod_pos
-    intro i _
+    refine Finset.prod_pos fun i _ => ?_
     rw [lowerSection_apply, ite_eq_left le_rfl, Nat.sub_self, Polynomial.coeff_C_mul,
       Polynomial.coeff_zero_eq_eval_zero]
     norm_num

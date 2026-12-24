@@ -163,19 +163,9 @@ theorem shifted_choose_mul_eq_sum
       (t + a - k) (t + b - l) (by lia) (by lia) (by lia)
     rw [reindex_shifted_choose_sum a b k l t hk hl] at haux
     exact haux.symm
-  · have htk : t < k := Nat.lt_of_not_ge hkt
-    have hleft : Nat.choose (t + a - k) a = 0 := by
-      apply Nat.choose_eq_zero_of_lt
-      lia
-    rw [hleft, zero_mul]
-    symm
-    apply Finset.sum_eq_zero
-    intro i hi
-    have hki : k ≤ i := le_trans (le_max_left k l) (Finset.mem_Icc.mp hi).1
-    have hia : i ≤ a + l := le_trans (Finset.mem_Icc.mp hi).2 (min_le_left _ _)
-    have hiab : i ≤ a + b := le_trans hia (Nat.add_le_add_left hl a)
-    have htop : t + a + b - i < a + b := by lia
-    rw [Nat.choose_eq_zero_of_lt htop]
-    simp
+  · rw [Nat.choose_eq_zero_of_lt (show t + a - k < a by lia), zero_mul]
+    refine (Finset.sum_eq_zero fun i hi => ?_).symm
+    have := Finset.mem_Icc.mp hi
+    rw [Nat.choose_eq_zero_of_lt (show t + a + b - i < a + b by lia), mul_zero]
 
 end Nat

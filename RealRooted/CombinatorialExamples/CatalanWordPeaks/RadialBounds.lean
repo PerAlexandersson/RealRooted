@@ -250,28 +250,20 @@ theorem short_product {s : ℝ} (hs : 0 ≤ s) {u v g h : ℂ}
     (hg : g ^ 2 = 1 + u * (s : ℂ)) (hh : h ^ 2 = 1 + v * (s : ℂ))
     (hgr : 0 ≤ g.re) (hhr : 0 ≤ h.re) :
     ‖g * h‖ ≤ 1 + s ∧ ‖g * h - 1‖ ≤ 2 * s + s ^ 2 / 2 := by
-  have hgs : ‖g‖ ^ 2 ≤ 1 + s := (factor_norm_sq_le hs hg).trans
-    (by linarith [mul_le_mul_of_nonneg_right hu hs])
-  have hhs : ‖h‖ ^ 2 ≤ 1 + s := (factor_norm_sq_le hs hh).trans
-    (by linarith [mul_le_mul_of_nonneg_right hv hs])
-  constructor
-  · apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
-    rw [norm_mul, mul_pow, pow_two (1 + s)]
+  have hu' := mul_le_mul_of_nonneg_right hu hs
+  have hv' := mul_le_mul_of_nonneg_right hv hs
+  have hgs : ‖g‖ ^ 2 ≤ 1 + s := (factor_norm_sq_le hs hg).trans (by linarith)
+  have hhs : ‖h‖ ^ 2 ≤ 1 + s := (factor_norm_sq_le hs hh).trans (by linarith)
+  have hg₁ : ‖g - 1‖ ≤ s := (factor_difference_bound hs hg hgr).trans (by simpa using hu')
+  have hh₁ : ‖h - 1‖ ≤ s := (factor_difference_bound hs hh hhr).trans (by simpa using hv')
+  have hhN : ‖h‖ ≤ 1 + s / 2 := (factor_norm_bound hs hh).trans (by linarith)
+  refine ⟨(sq_le_sq₀ (norm_nonneg _) (by positivity)).mp ?_, ?_⟩
+  · rw [norm_mul, mul_pow, pow_two (1 + s)]
     exact mul_le_mul hgs hhs (sq_nonneg _) (by positivity)
-  · have hg₁ : ‖g - 1‖ ≤ s := (factor_difference_bound hs hg hgr).trans
-      (by simpa using mul_le_mul_of_nonneg_right hu hs)
-    have hh₁ : ‖h - 1‖ ≤ s := (factor_difference_bound hs hh hhr).trans
-      (by simpa using mul_le_mul_of_nonneg_right hv hs)
-    have hhNorm : ‖h‖ ≤ 1 + s / 2 := (factor_norm_bound hs hh).trans
-      (by linarith [mul_le_mul_of_nonneg_right hv hs])
-    have hdec : g * h - 1 = (g - 1) * h + (h - 1) := by ring
-    calc
-      _ ≤ ‖g - 1‖ * ‖h‖ + ‖h - 1‖ := by
-        rw [hdec, ← norm_mul]
-        exact norm_add_le _ _
-      _ ≤ s * (1 + s / 2) + s :=
-        add_le_add (mul_le_mul hg₁ hhNorm (norm_nonneg _) hs) hh₁
-      _ = _ := by ring
+  · have hdec : ‖g * h - 1‖ ≤ ‖g - 1‖ * ‖h‖ + ‖h - 1‖ := by
+      rw [show g * h - 1 = (g - 1) * h + (h - 1) by ring, ← norm_mul]
+      exact norm_add_le _ _
+    nlinarith [mul_le_mul hg₁ hhN (norm_nonneg _) hs]
 
 /-- The modulus and difference bounds for one long and two bounded factors. -/
 theorem three_factor_majorants {s ell : ℝ} (hs : 0 ≤ s) (hell : 0 ≤ ell)

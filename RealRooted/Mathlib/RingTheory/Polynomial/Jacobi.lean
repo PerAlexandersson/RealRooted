@@ -661,31 +661,21 @@ theorem continuousOn_shiftedJacobiMonic_eval_alpha
 /-- The monic shifted Jacobi polynomial of degree one. -/
 theorem shiftedJacobiMonic_one (α β : ℝ) (h : α + β + 2 ≠ 0) :
     shiftedJacobiMonic 1 α β = X - C ((α + 1) / (α + β + 2)) := by
-  have hneg : -2 - α - β ≠ 0 := by
-    intro hzero
-    apply h
-    linarith
+  have hneg : (-1 + (-β + (-α + -1)) : ℝ) ≠ 0 := fun hz => h (by linarith)
   ext k
   cases k with
   | zero =>
       simp only [coeff_sub, coeff_X_zero, coeff_C_zero, zero_sub]
       rw [coeff_shiftedJacobiMonic]
       norm_num [Ring.choose_one_right, div_eq_mul_inv]
-      have hden : -1 + (-β + (-α + -1)) = -2 - α - β := by ring
-      rw [hden]
-      have hinv : (-2 - α - β)⁻¹ = -(α + β + 2)⁻¹ := by
-        rw [show -2 - α - β = -(α + β + 2) by ring, inv_neg]
-      rw [hinv]
-      field_simp [h]
+      field_simp
       ring
   | succ k =>
       cases k with
       | zero =>
           simp only [coeff_sub, coeff_C_succ, sub_zero]
           rw [coeff_shiftedJacobiMonic]
-          norm_num [Ring.choose_one_right]
-          have hden : -1 + (-β + (-α + -1)) = -2 - α - β := by ring
-          rw [hden, inv_mul_cancel₀ hneg]
+          norm_num [Ring.choose_one_right, hneg]
       | succ k =>
           simp [coeff_shiftedJacobiMonic, Polynomial.coeff_X]
 
@@ -1022,24 +1012,18 @@ theorem shiftedJacobiMonic_recurrence_one (α β : ℝ)
   have h2 : α + β + 2 ≠ 0 := by linarith
   have h3 : α + β + 3 ≠ 0 := by linarith
   have h4 : α + β + 4 ≠ 0 := by linarith
+  have h5 : α + β + 4 - 1 ≠ 0 := by linarith
   have htop : 2 + α + β + 2 = α + β + 4 := by ring
   rw [shiftedJacobiMonic_one α β h2, shiftedJacobiMonic_zero]
-  simp only [mul_sub, sub_mul, mul_one, ← C_mul]
+  simp only [mul_sub, sub_mul, mul_one, ← C_mul, shiftedJacobiDiag, shiftedJacobiSubdiag]
   ext k
-  rcases k with _ | _ | _ | k
-  · norm_num [coeff_shiftedJacobiMonic, ring_choose_two, shiftedJacobiDiag,
-      shiftedJacobiSubdiag, htop]
-    field_simp [h2, h3, h4, show 2 + α + β ≠ 0 by linarith,
-      show 3 + α + β ≠ 0 by linarith, show α + β + 4 - 1 ≠ 0 by linarith]
-    ring
-  · norm_num [coeff_shiftedJacobiMonic, ring_choose_two, shiftedJacobiDiag,
-      shiftedJacobiSubdiag, htop]
-    field_simp [h2, h3, h4, show 2 + α + β ≠ 0 by linarith,
-      show 3 + α + β ≠ 0 by linarith, show α + β + 4 - 1 ≠ 0 by linarith]
-    ring
-  · norm_num [coeff_shiftedJacobiMonic, ring_choose_two, htop]
-    constructor <;> linarith
-  · simp [coeff_shiftedJacobiMonic, Polynomial.coeff_mul_X, Polynomial.coeff_X]
+  rcases k.lt_or_ge 2 with hk | hk
+  · interval_cases k <;> norm_num [coeff_shiftedJacobiMonic, ring_choose_two, htop] <;>
+      field_simp [show 2 + α + β ≠ 0 by linarith, show 3 + α + β ≠ 0 by linarith] <;> ring
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    rcases j with _ | j
+    · norm_num [coeff_shiftedJacobiMonic, ring_choose_two, htop, h4, h5]
+    · simp [coeff_shiftedJacobiMonic, Polynomial.coeff_mul_X, Polynomial.coeff_X]
 
 /-- The monic shifted Jacobi polynomials satisfy their standard Favard
 recurrence in every positive degree. -/

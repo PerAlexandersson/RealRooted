@@ -545,13 +545,8 @@ theorem shiftedJacobi_collocationMatrix_diag_pos
   let bi := Lagrange.basis Finset.univ x i
   have hbdeg : bi.natDegree = q - 1 := by
     simpa [bi] using Lagrange.natDegree_basis hx.injOn (mem_univ i)
-  have hbderiv : bi.derivative ≠ 0 := by
-    apply (bi.derivative_ne_zero).mpr
-    rw [hbdeg]
-    lia
-  have henergy :
-      0 < shiftedJacobiInner α β bi (positiveJacobiOperator α β bi) :=
-    shiftedJacobiInner_positiveJacobiOperator_self_pos hα hβ hbderiv
+  have henergy := shiftedJacobiInner_positiveJacobiOperator_self_pos hα hβ
+    (bi.derivative_ne_zero.mpr (by lia))
   have hquad := Lagrange.quadrature_basis_mul_apply hq L
     (positiveJacobiOperator α β) x hx
     (fun g hg ↦ by
@@ -559,13 +554,8 @@ theorem shiftedJacobi_collocationMatrix_diag_pos
       rw [nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot]
       exact shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg)
     (positiveJacobiOperator_natDegree_lt α β) i i
-  change shiftedJacobiInner α β bi (positiveJacobiOperator α β bi) =
-      Lagrange.quadratureWeight L x i *
-        Lagrange.collocationMatrix (positiveJacobiOperator α β) x i i at hquad
-  rw [hquad] at henergy
-  have hweight : 0 < Lagrange.quadratureWeight L x i :=
-    shiftedJacobi_quadratureWeight_pos_of_roots hq hα hβ x hx hroot i
-  nlinarith
+  exact (mul_pos_iff_of_pos_left
+    (shiftedJacobi_quadratureWeight_pos_of_roots hq hα hβ x hx hroot i)).mp (henergy.trans_eq hquad)
 
 /-- The signed diagonal similarity preserves the strictly positive diagonal
 entries of positive-Jacobi collocation. -/

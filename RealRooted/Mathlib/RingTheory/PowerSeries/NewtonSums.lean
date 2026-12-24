@@ -138,30 +138,17 @@ theorem signed_coeff_logOf_mk_esymm (s : Multiset ℝ) {k : ℕ} (hk : 0 < k) :
   | empty =>
     have he : mk (0 : Multiset ℝ).esymm = (1 : PowerSeries ℝ) := by
       ext n
-      simp only [coeff_mk, coeff_one]
-      by_cases hn : n = 0
-      · subst n
-        simp
-      · rw [Multiset.esymm_of_card_lt (by simpa using Nat.pos_of_ne_zero hn),
-          ite_eq_right hn]
-    rw [he]
-    simp [logOf_eq]
+      cases n <;> simp [coeff_one, Multiset.esymm, Multiset.powersetCard_zero_right]
+    simp [he, logOf_eq]
   | cons x s ih =>
     rw [mk_esymm_cons, logOf_mul _ _ (by simp) (by simp), map_add,
       mul_add, ih, Multiset.map_cons, Multiset.sum_cons]
     congr 1
     have h := coeff_neg_logOf_one_sub_C_mul_X (-x) hk.ne'
-    have harg : (1 - C (-x) * X : PowerSeries ℝ) = 1 + C x * X := by simp [map_neg, sub_neg_eq_add]
-    rw [harg, map_neg] at h
-    have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
+    rw [show (1 - C (-x) * X : PowerSeries ℝ) = 1 + C x * X by simp, map_neg,
+      eq_div_iff (by exact_mod_cast hk.ne')] at h
     have hsign : (-1 : ℝ) ^ k * (-1) ^ k = 1 := by rw [← mul_pow]; simp
-    rw [neg_pow] at h
-    have h := (eq_div_iff hkR).mp h
-    rw [pow_succ]
-    calc
-      _ = (-1 : ℝ) ^ k * (-(coeff k (logOf (1 + C x * X))) * k) := by ring
-      _ = (-1 : ℝ) ^ k * ((-1 : ℝ) ^ k * x ^ k) := by rw [h]
-      _ = x ^ k := by rw [← mul_assoc, hsign, one_mul]
+    linear_combination (-1 : ℝ) ^ k * h + x ^ k * hsign
 
 /-- Formal logarithms are continuous coefficientwise on normalized series. -/
 theorem tendsto_coeff_logOf_of_coeff_tendsto

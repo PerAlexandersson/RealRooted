@@ -179,34 +179,22 @@ lemma signVariations_aswKarlinSineVector_le_floor_div_pi_abs
 
 /-- Samples lying in one interval between consecutive multiples of `π` have
 no sign variations. -/
-private lemma signVariations_sin_add_mul_eq_zero_of_between_nat_mul_pi
+private theorem signVariations_sin_add_mul_eq_zero_of_between_nat_mul_pi
     {N k : ℕ} {phase θ : ℝ} (hθ0 : 0 ≤ θ)
     (hlow : (k : ℝ) * Real.pi ≤ phase)
     (hlast : phase + (N : ℝ) * θ ≤ ((k + 1 : ℕ) : ℝ) * Real.pi) :
     Fin.signVariations
         (fun j : Fin (N + 1) => Real.sin (phase + (j : ℕ) * θ)) = 0 := by
-  have hsample_low (j : Fin (N + 1)) :
-      (k : ℝ) * Real.pi ≤ phase + ((j : ℕ) : ℝ) * θ := by
-    have hphase_le : phase ≤ phase + ((j : ℕ) : ℝ) * θ := by
-      nlinarith [mul_nonneg (Nat.cast_nonneg (j : ℕ)) hθ0]
-    exact hlow.trans hphase_le
-  have hsample_high (j : Fin (N + 1)) :
-      phase + ((j : ℕ) : ℝ) * θ ≤ ((k + 1 : ℕ) : ℝ) * Real.pi := by
-    have hj : (j : ℕ) ≤ N := Nat.lt_succ_iff.mp j.isLt
-    have hj_cast : ((j : ℕ) : ℝ) ≤ N := by exact_mod_cast hj
-    have hangle_le_last :
-        phase + ((j : ℕ) : ℝ) * θ ≤ phase + (N : ℝ) * θ := by
-      nlinarith [mul_le_mul_of_nonneg_right hj_cast hθ0]
-    exact hangle_le_last.trans hlast
-  rcases Nat.even_or_odd k with hk_even | hk_odd
-  · apply Fin.signVariations_eq_zero_of_forall_nonneg
-    intro j
-    exact Real.sin_nonneg_of_even_nat_mul_pi_le_of_le_succ_nat_mul_pi
-      hk_even (hsample_low j) (hsample_high j)
-  · apply Fin.signVariations_eq_zero_of_forall_nonpos
-    intro j
-    exact Real.sin_nonpos_of_odd_nat_mul_pi_le_of_le_succ_nat_mul_pi
-      hk_odd (hsample_low j) (hsample_high j)
+  have hj (j : Fin (N + 1)) :
+      0 ≤ ((j : ℕ) : ℝ) * θ ∧ ((j : ℕ) : ℝ) * θ ≤ N * θ :=
+    ⟨by positivity, by gcongr; exact_mod_cast Nat.lt_succ_iff.mp j.isLt⟩
+  rcases Nat.even_or_odd k with hk | hk
+  · refine Fin.signVariations_eq_zero_of_forall_nonneg _ fun j => ?_
+    exact Real.sin_nonneg_of_even_nat_mul_pi_le_of_le_succ_nat_mul_pi hk
+      (by linarith [(hj j).1]) (by linarith [(hj j).2])
+  · refine Fin.signVariations_eq_zero_of_forall_nonpos _ fun j => ?_
+    exact Real.sin_nonpos_of_odd_nat_mul_pi_le_of_le_succ_nat_mul_pi hk
+      (by linarith [(hj j).1]) (by linarith [(hj j).2])
 
 /-- Appending samples from the next sine-sign interval adds at most one sign
 variation. -/
@@ -335,26 +323,16 @@ lemma signVariations_aswKarlinSineVector_lt_of_lt_threshold
     Fin.signVariations (aswKarlinSineVector θ degree order 1) < order := by
   apply signVariations_aswKarlinSineVector_lt_of_last_le_order_pi horder hθ0
   have hden_pos := aswSectorThreshold_denom_pos degree order hdegree horder
-  have hθ_le :
-      θ ≤ (order : ℝ) / ((order : ℝ) + degree - 1) * Real.pi := by
+  have hθ_le : θ * ((order : ℝ) + degree - 1) ≤ order * Real.pi := by
+    rw [← le_div_iff₀ hden_pos, ← div_mul_eq_mul_div]
     simpa [aswSectorThreshold] using hθ.le
   have hN_eq :
       ((1 * (degree + order - 1) : ℕ) : ℝ) = (order : ℝ) + degree - 1 := by
-    have hsum : 1 ≤ degree + order := by lia
-    calc
-      ((1 * (degree + order - 1) : ℕ) : ℝ) =
-          ((degree + order - 1 : ℕ) : ℝ) := by norm_num
-      _ = (degree : ℝ) + order - 1 := by
-          rw [Nat.cast_sub hsum, Nat.cast_add]
-          norm_num
-      _ = (order : ℝ) + degree - 1 := by ring
+    rw [one_mul, Nat.cast_sub (by lia)]
+    push_cast
+    ring
   rw [hN_eq]
-  calc
-    ((order : ℝ) + degree - 1) * θ ≤
-        ((order : ℝ) + degree - 1) *
-          ((order : ℝ) / ((order : ℝ) + degree - 1) * Real.pi) :=
-      mul_le_mul_of_nonneg_left hθ_le hden_pos.le
-    _ = (order : ℝ) * Real.pi := by field_simp [hden_pos.ne']
+  linarith
 
 /-- For order one, the one-block Karlin sine vector has no sign variations
 through the sector threshold. -/

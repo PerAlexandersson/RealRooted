@@ -146,29 +146,20 @@ theorem shiftedJacobi_eq_zero_iff_finrank_eq_two (n m : ℕ) (α β : ℝ)
     (hs : (n : ℝ) + m + α + β + 1 = 0) :
     shiftedJacobi n α β = 0 ↔
       m < n ∧ Module.finrank ℝ (jacobiSolutionSpace n α β) = 2 := by
+  rw [shiftedJacobi_eq_zero_iff]
   constructor
-  · intro hz
-    obtain ⟨p, q, hp, hpn, hq, hqn, hα, hβ, hsum⟩ :=
-      (shiftedJacobi_eq_zero_iff n α β).mp hz
-    have hsum' : p + q = n + m + 1 := by
-      have hreal : (p : ℝ) + q = n + m + 1 := by rw [hα, hβ] at hs; linarith
-      exact_mod_cast hreal
-    have hmn : m < n := by lia
-    refine ⟨hmn, ?_⟩
-    rw [finrank_jacobiSolutionSpace_of_two_degrees n m n α β hmn (Or.inr rfl)
+  · rintro ⟨p, q, hp, hpn, hq, hqn, rfl, rfl, hsum⟩
+    have hsum' : p + q = n + m + 1 := by exact_mod_cast (by linarith : (p : ℝ) + q = n + m + 1)
+    refine ⟨by lia, ?_⟩
+    rw [finrank_jacobiSolutionSpace_of_two_degrees n m n _ _ (by lia) (Or.inr rfl)
       (by linarith), ite_eq_left]
-    exact ⟨p, by lia, hpn, hα⟩
+    exact ⟨p, by lia, hpn, rfl⟩
   · rintro ⟨hmn, hdim⟩
     have hs' : (m : ℝ) + n + α + β + 1 = 0 := by linarith
     rw [finrank_jacobiSolutionSpace_of_two_degrees n m n α β hmn (Or.inr rfl) hs'] at hdim
-    have hexc : ∃ p : ℕ, m < p ∧ p ≤ n ∧ α = -(p : ℝ) := by
-      split_ifs at hdim with h
-      · exact h
-      · norm_num at hdim
-    obtain ⟨p, q, hmp, hpn, hmq, hqn, hα, hβ, hsum⟩ :=
-      (jacobi_exceptional_parameters_iff m n α β hs').mp hexc
-    exact (shiftedJacobi_eq_zero_iff n α β).mpr
-      ⟨p, q, by lia, hpn, by lia, hqn, hα, hβ, by lia⟩
+    obtain ⟨p, q, hmp, hpn, hmq, hqn, hα, hβ, hsum⟩ := (jacobi_exceptional_parameters_iff m n α β
+      hs').mp (Classical.byContradiction fun h => by simp [h] at hdim)
+    exact ⟨p, q, by lia, hpn, by lia, hqn, hα, hβ, by lia⟩
 
 /-- The explicit spanning pair is linearly independent, hence is a basis
 of the two-dimensional solution space described above. -/

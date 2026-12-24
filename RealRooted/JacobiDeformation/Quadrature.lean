@@ -205,27 +205,14 @@ theorem shiftedJacobi_quadratureWeight_mul_eval_prev
         (shiftedJacobiMonic (q - 1) α β).eval (x i) =
       shiftedJacobiInner α β (Lagrange.basis Finset.univ x i)
         (shiftedJacobiMonic (q - 1) α β) := by
-  let L := Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)
-  let v := Lagrange.nodal Finset.univ x
-  let b := Lagrange.basis Finset.univ x i
-  let p := shiftedJacobiMonic (q - 1) α β
-  have hv : v = quasiJacobiPolynomial q α β τ :=
-    nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot
-  have hpdeg : p.natDegree < q := by
-    rw [show p.natDegree = q - 1 by
-      exact (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).natDegree_eq _]
+  have hv := nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot
+  have hpdeg : (shiftedJacobiMonic (q - 1) α β).natDegree < q := by
+    rw [(shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).natDegree_eq]
     lia
-  have hquad :
-      Lagrange.quadratureWeight L x i * p.eval (x i) =
-        shiftedJacobiInner α β b p := by
-    change Lagrange.quadratureWeight L x i * p.eval (x i) = L (b * p)
-    apply Lagrange.quadratureWeight_mul_eval hq L x hx
-    · intro g hg
-      change shiftedJacobiInner α β v g = 0
-      rw [hv]
-      exact shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg
-    · exact hpdeg
-  exact hquad
+  refine Lagrange.quadratureWeight_mul_eval hq _ x hx (fun g hg => ?_) _ hpdeg i
+  change shiftedJacobiInner α β _ g = 0
+  rw [hv]
+  exact shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg
 
 /-- Exact Christoffel-weight identity at explicit quasi-Jacobi nodes.  It is
 stated without division: the nodal derivative, the quadrature weight, and the

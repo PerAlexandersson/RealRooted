@@ -75,33 +75,21 @@ theorem sign_of_dominant {p : K[X]} {s : K} (hs : 0 < s) {j N : ℕ}
       < |p.coeff j| * s ^ j) :
     0 < (-1 : K) ^ j * p.eval (-s) := by
   classical
-  have hsum : p.eval (-s) = ∑ k ∈ Finset.range N, p.coeff k * (-s) ^ k := by
-    rw [Polynomial.eval_eq_sum_range' hdeg]
-  have hjmem : j ∈ Finset.range N := Finset.mem_range.mpr hj
-  have hsplit : ∑ k ∈ Finset.range N, p.coeff k * (-s) ^ k
-      = p.coeff j * (-s) ^ j
-        + ∑ k ∈ (Finset.range N).erase j, p.coeff k * (-s) ^ k :=
-    (Finset.add_sum_erase _ _ hjmem).symm
+  rw [Polynomial.eval_eq_sum_range' hdeg,
+    ← Finset.add_sum_erase _ _ (Finset.mem_range.mpr hj), mul_add]
   have habs : |∑ k ∈ (Finset.range N).erase j, p.coeff k * (-s) ^ k|
-      ≤ ∑ k ∈ (Finset.range N).erase j, |p.coeff k| * s ^ k := by
-    refine le_trans (Finset.abs_sum_le_sum_abs _ _) (le_of_eq ?_)
-    refine Finset.sum_congr rfl (fun k _ => ?_)
-    rw [abs_mul, abs_pow, abs_neg, abs_of_pos hs]
+      ≤ ∑ k ∈ (Finset.range N).erase j, |p.coeff k| * s ^ k :=
+    (Finset.abs_sum_le_sum_abs _ _).trans_eq (Finset.sum_congr rfl fun k _ => by
+      rw [abs_mul, abs_pow, abs_neg, abs_of_pos hs])
   have hjval : (-1 : K) ^ j * (p.coeff j * (-s) ^ j) = p.coeff j * s ^ j := by
-    calc
-      (-1 : K) ^ j * (p.coeff j * (-s) ^ j)
-          = p.coeff j * ((-1 : K) ^ j * (-s) ^ j) := by ring
-      _ = p.coeff j * ((-1 : K) * (-s)) ^ j := by rw [mul_pow]
-      _ = p.coeff j * s ^ j := by rw [show ((-1 : K) * (-s)) = s by ring]
-  have hpow : |(-1 : K) ^ j| = 1 := by rw [abs_pow, abs_neg, abs_one, one_pow]
+    rw [mul_left_comm, ← mul_pow]
+    simp
   have hkey : |(-1 : K) ^ j * ∑ k ∈ (Finset.range N).erase j, p.coeff k * (-s) ^ k|
       < p.coeff j * s ^ j := by
-    rw [abs_mul, hpow, one_mul]
-    refine lt_of_le_of_lt habs ?_
-    rwa [abs_of_pos hpj] at hdom
-  rw [hsum, hsplit, mul_add, hjval]
-  have hb := abs_lt.mp hkey
-  linarith [hb.1]
+    rw [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+    exact habs.trans_lt (by rwa [abs_of_pos hpj] at hdom)
+  rw [hjval]
+  linarith [(abs_lt.mp hkey).1]
 
 /-- Coefficient dominance determines the parity of the thresholded root count. -/
 theorem parity_of_dominant {p : K[X]} {s : K} (hs : 0 < s)
