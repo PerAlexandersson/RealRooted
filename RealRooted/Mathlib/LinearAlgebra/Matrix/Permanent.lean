@@ -29,33 +29,15 @@ theorem permanent_succ_column_zero {n : ℕ} {R : Type*}
       ∑ i : Fin (n + 1),
         M i 0 * permanent (M.submatrix i.succAbove Fin.succ) := by
   classical
-  rw [permanent, Finset.univ_perm_fin_succ,
-    ← Finset.univ_product_univ]
-  simp only [Finset.sum_map, Equiv.toEmbedding_apply,
-    Finset.sum_product, Matrix.submatrix]
-  apply Finset.sum_congr rfl
-  intro i hi
+  rw [permanent, Finset.univ_perm_fin_succ, ← Finset.univ_product_univ]
+  simp only [Finset.sum_map, Equiv.toEmbedding_apply, Finset.sum_product]
+  refine Finset.sum_congr rfl fun i _ => ?_
   refine Fin.cases ?_ (fun i => ?_) i
-  · simp only [Fin.prod_univ_succ, permanent, Finset.mul_sum,
-      Equiv.Perm.decomposeFin_symm_apply_zero,
-      Equiv.Perm.decomposeFin_symm_apply_succ, Equiv.swap_self,
-      Fin.succAbove_zero]
-    rfl
-  · change
-      (∑ σ : Equiv.Perm (Fin n),
-        ∏ j, M (Equiv.Perm.decomposeFin.symm (i.succ, σ) j) j) =
-        M i.succ 0 * permanent
-          (fun r c => M (i.succ.succAbove r) c.succ)
-    rw [← permanent_permute_cols (Fin.cycleRange i)
-        (fun r c => M (i.succ.succAbove r) c.succ),
+  · simp [Fin.prod_univ_succ, permanent, Finset.mul_sum]
+  · rw [← permanent_permute_cols (Fin.cycleRange i) (M.submatrix i.succ.succAbove Fin.succ),
       permanent, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro σ hσ
-    rw [Fin.prod_univ_succ]
-    simp only [Equiv.Perm.decomposeFin_symm_apply_zero,
-      Equiv.Perm.decomposeFin_symm_apply_succ,
-      Fin.succAbove_cycleRange, Matrix.submatrix]
-    rfl
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    simp [Fin.prod_univ_succ, Fin.succAbove_cycleRange, Matrix.submatrix]
 
 /-- Expand the permanent of an `(n+1) × (n+1)` matrix along its first
 row. -/

@@ -50,25 +50,18 @@ def polynomial : ℕ → ℝ[X]
 
 private theorem polynomial_succ_eq_X_mul :
     ∀ n : ℕ, polynomial (n + 1) = X * A056939.polynomial n
-  | 0 => by
-      rw [show polynomial 1 = X from rfl, show A056939.polynomial 0 = 1 from rfl]
-      ring
+  | 0 => by simp [polynomial, A056939.polynomial]
   | 1 => by
-      apply Polynomial.funext
-      intro r
+      refine Polynomial.funext fun r => ?_
       simp only [polynomial, nextRow, denominator, A056939.polynomial,
         derivative_X, eval_add, eval_mul, eval_C, eval_X, eval_one, eval_pow]
       norm_num
       ring
   | n + 2 => by
-      rw [show polynomial (n + 3) =
-          nextRow (n + 1) (polynomial (n + 2)) (polynomial (n + 1)) by rfl]
+      change nextRow (n + 1) (polynomial (n + 2)) (polynomial (n + 1)) =
+        X * A056939.nextRow n (A056939.polynomial (n + 1)) (A056939.polynomial n)
       rw [polynomial_succ_eq_X_mul (n + 1), polynomial_succ_eq_X_mul n]
-      rw [show A056939.polynomial (n + 2) =
-          A056939.nextRow n (A056939.polynomial (n + 1))
-            (A056939.polynomial n) by rfl]
-      apply Polynomial.funext
-      intro r
+      refine Polynomial.funext fun r => ?_
       simp only [nextRow, denominator, A056939.nextRow, A056939.denominator,
         derivative_mul, derivative_X, one_mul, eval_add, eval_mul, eval_C,
         eval_X, eval_pow, Nat.cast_add, Nat.cast_one]

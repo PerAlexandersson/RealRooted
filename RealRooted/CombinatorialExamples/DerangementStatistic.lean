@@ -303,27 +303,19 @@ private theorem polynomial_recurrence_of_coefficients {P : ℕ → ℝ[X]} {n : 
     P (n + 2) =
       X * (C (n + 1 : ℝ) * (P n + P (n + 1)) +
         (1 - X) * (P (n + 1)).derivative) := by
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro j
-  cases j with
-  | zero =>
-      rw [hzero]
-      simp
-  | succ k =>
-      rw [coeff_X_mul]
-      conv_rhs =>
-        rw [coeff_add, coeff_C_mul, sub_mul, coeff_sub]
-        simp only [one_mul, coeff_add]
-      rw [hrec n k]
-      cases k with
-      | zero =>
-          simp only [coeff_X_mul_zero, coeff_derivative]
-          push_cast
-          ring
-      | succ k =>
-          simp only [coeff_X_mul, coeff_derivative]
-          push_cast
-          ring
+  ext j
+  obtain _ | k := j
+  · simp [hzero]
+  · rw [coeff_X_mul]
+    conv_rhs =>
+      rw [coeff_add, coeff_C_mul, sub_mul, coeff_sub]
+      simp only [one_mul, coeff_add]
+    rw [hrec n k]
+    obtain _ | k := k
+    · simp [coeff_derivative]
+      ring
+    · simp [coeff_X_mul, coeff_derivative]
+      ring
 
 private lemma derangementExcGenPoly_recurrence (n : ℕ) :
     derangementExcGenPoly (n + 3) =

@@ -109,19 +109,10 @@ theorem polynomial_five_eval_eq_chebyshev_sum {r c : ℝ}
       ext j
       simp only [PowerSeries.coeff_rescale, Polynomial.coeff_coe, comp_C_mul_X_coeff]
       ring
-    have he := congrArg (fun p : ℝ[X] => (p : PowerSeries ℝ))
-      (five_denominator_factorization hzero hbranch)
-    simp only [Polynomial.coe_add, Polynomial.coe_sub, Polynomial.coe_one,
-      Polynomial.coe_mul, Polynomial.coe_C, Polynomial.coe_X, Polynomial.coe_pow] at he
-    rw [show (1 - PowerSeries.X - PowerSeries.C (-((fiveQuotient r c).coeff 0)⁻¹) *
-      (kernel 5 : PowerSeries ℝ) * PowerSeries.X) =
-        ((1 - X - C (-((fiveQuotient r c).coeff 0)⁻¹) * kernel 5 * X : ℝ[X]) :
-          PowerSeries ℝ) by simp only [Polynomial.coe_sub, Polynomial.coe_one,
-          Polynomial.coe_X, Polynomial.coe_mul, Polynomial.coe_C], hrescale]
-    simp only [sub_comp, one_comp, X_comp, mul_comp, C_comp]
-    simp only [Polynomial.coe_sub, Polynomial.coe_one, Polynomial.coe_mul,
-      Polynomial.coe_C, Polynomial.coe_X, Polynomial.coe_neg, map_neg]
-    linear_combination he
+    simp only [map_sub, map_mul, map_one, ← Polynomial.coe_C, ← Polynomial.coe_X, hrescale]
+    norm_cast
+    simp only [X_comp, C_comp, neg_comp, C_neg, ← C_mul]
+    linear_combination five_denominator_factorization hzero hbranch
 
 /-- The real sine expansion of the cap-five row holds at every angular parameter on a branch. -/
 theorem polynomial_five_eval_mul_sin {r θ : ℝ}

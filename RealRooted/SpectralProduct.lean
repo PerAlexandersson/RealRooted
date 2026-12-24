@@ -248,24 +248,15 @@ theorem polynomialDividedDifference_evalQuotientMatrix_append_ofFn
         (evalQuotientMatrix A (initialRoots ++ List.ofFn v)) =
       aeval A (rootsProduct initialRoots) := by
   induction initialRoots with
-  | nil =>
-      simpa [rootsProduct] using
-        polynomialDividedDifference_evalQuotientMatrix_ofFn k v hv A
+  | nil => simpa [rootsProduct] using polynomialDividedDifference_evalQuotientMatrix_ofFn k v hv A
   | cons r initialRoots ih =>
-      rw [List.cons_append, evalQuotientMatrix_cons,
-        polynomialDividedDifference_add,
-        polynomialDividedDifference_rootsProduct_smul_one,
-        polynomialDividedDifference_map_mul]
-      have hzero : Polynomial.dividedDifference k v
-          (rootsProduct (initialRoots ++ List.ofFn v)) = 0 := by
-        apply Polynomial.dividedDifference_eq_zero_of_eval_eq_zero
-        intro i
-        apply eval_rootsProduct_eq_zero_of_mem
-        exact List.mem_append.mpr (Or.inr (List.mem_ofFn.mpr ⟨i, rfl⟩))
-      rw [hzero, ih]
-      simp only [zero_smul, zero_add, rootsProduct, aeval_mul, aeval_sub,
-        aeval_X, aeval_C]
-      simp [Algebra.algebraMap_eq_smul_one]
+      rw [List.cons_append, evalQuotientMatrix_cons, polynomialDividedDifference_add,
+        polynomialDividedDifference_rootsProduct_smul_one, polynomialDividedDifference_map_mul,
+        Polynomial.dividedDifference_eq_zero_of_eval_eq_zero k v
+          (rootsProduct (initialRoots ++ List.ofFn v)) fun i =>
+            eval_rootsProduct_eq_zero_of_mem _
+              (List.mem_append_right _ (List.mem_ofFn.mpr ⟨i, rfl⟩)), ih]
+      simp [rootsProduct, Algebra.algebraMap_eq_smul_one]
 
 theorem aeval_rootsProduct {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (roots : List ℝ) :

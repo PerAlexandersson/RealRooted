@@ -286,33 +286,19 @@ private lemma exp_I_log_im_eq_div_norm {z : ℂ} (hz : z ≠ 0) :
 `z = ‖z‖ · exp (I · θ)` with `θ = arg z0 + ∑ Im (log (zs j))`: the arguments of the factors add
 and the norms multiply out to `‖z‖`. This packages the argument bookkeeping of the continuous
 lift, whose telescoped product `(γ a - w) · ∏ segRatio = γ t - w` has exactly this shape. -/
-private lemma polar_form_of_prod {N : ℕ} {z0 : ℂ} {zs : ℕ → ℂ} {z : ℂ}
+private theorem polar_form_of_prod {N : ℕ} {z0 : ℂ} {zs : ℕ → ℂ} {z : ℂ}
     (hz0 : z0 ≠ 0) (hzs : ∀ j ∈ Finset.range N, zs j ≠ 0)
     (hprod : z0 * ∏ j ∈ Finset.range N, zs j = z) :
     z = (‖z‖ : ℂ) * Complex.exp (Complex.I *
       ((Complex.arg z0 + ∑ j ∈ Finset.range N, (Complex.log (zs j)).im : ℝ) : ℂ)) := by
-  have hz : z ≠ 0 := by rw [← hprod]; exact mul_ne_zero hz0 (Finset.prod_ne_zero_iff.mpr hzs)
-  have h_theta_cast :
-      ((Complex.arg z0 + ∑ j ∈ Finset.range N, (Complex.log (zs j)).im : ℝ) : ℂ) =
-      (Complex.arg z0 : ℂ) + ∑ j ∈ Finset.range N, ((Complex.log (zs j)).im : ℂ) := by
-    push_cast; rfl
-  have h_exp_split :
-      Complex.exp (Complex.I *
-        ((Complex.arg z0 + ∑ j ∈ Finset.range N, (Complex.log (zs j)).im : ℝ) : ℂ)) =
-      Complex.exp (Complex.I * (Complex.arg z0 : ℂ)) *
-        ∏ j ∈ Finset.range N, Complex.exp (Complex.I * ((Complex.log (zs j)).im : ℂ)) := by
-    rw [h_theta_cast, mul_add, Complex.exp_add, Finset.mul_sum, Complex.exp_sum]
-  have h_arg : Complex.exp (Complex.I * (Complex.arg z0 : ℂ)) = z0 / ((‖z0‖ : ℝ) : ℂ) := by
-    rw [← Complex.log_im z0]; exact exp_I_log_im_eq_div_norm hz0
-  have h_z_eq : ∀ j ∈ Finset.range N,
-      Complex.exp (Complex.I * ((Complex.log (zs j)).im : ℂ)) = zs j / ((‖zs j‖ : ℝ) : ℂ) :=
-    fun j hj ↦ exp_I_log_im_eq_div_norm (hzs j hj)
-  have h_norm_prod_real : (‖z0‖ : ℝ) * (∏ j ∈ Finset.range N, ‖zs j‖) = ‖z‖ := by
-    rw [← Complex.norm_prod, ← norm_mul, hprod]
-  have h_norm_ne : ((‖z‖ : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hz)
-  rw [h_exp_split, h_arg, Finset.prod_congr rfl h_z_eq, Finset.prod_div_distrib,
-      div_mul_div_comm, ← Complex.ofReal_prod, ← Complex.ofReal_mul, h_norm_prod_real, hprod,
-      mul_div_cancel₀ _ h_norm_ne]
+  subst hprod
+  have hz := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr
+    (mul_ne_zero hz0 (Finset.prod_ne_zero_iff.mpr hzs)))
+  rw [Complex.ofReal_add, Complex.ofReal_sum, mul_add, Complex.exp_add, Finset.mul_sum,
+    Complex.exp_sum, ← Complex.log_im z0, exp_I_log_im_eq_div_norm hz0,
+    Finset.prod_congr rfl fun j hj ↦ exp_I_log_im_eq_div_norm (hzs j hj),
+    Finset.prod_div_distrib, div_mul_div_comm, ← Complex.ofReal_prod, ← Complex.ofReal_mul,
+    ← Complex.norm_prod, ← norm_mul, mul_div_cancel₀ _ hz]
 
 /-! ### Covering segment -/
 
@@ -382,21 +368,15 @@ private theorem polar_form_of_partition {γ : ℝ → ℂ} {w : ℂ} {N : ℕ} {
   · -- no segments: `t` is pinned to `s 0` and the sum is empty
     rw [le_antisymm h_cov_hi h_cov_lo]
     simpa [mul_comm] using (Complex.norm_mul_exp_arg_mul_I (γ (s 0) - w)).symm
-  have h_avoid_a : γ (s 0) - w ≠ 0 := hs_avoid 0 hN_pos
+  have h_avoid_a := hs_avoid 0 hN_pos
   obtain ⟨k, hk_lt, hk_lo, hk_hi⟩ := exists_covering_segment hN_pos hs_mono h_cov_lo h_cov_hi
-  have h_telescope := prod_segRatio_telescope hs_mono hs_avoid hk_lt hk_lo hk_hi
   have h_prod_eq : (γ (s 0) - w) *
       ∏ j ∈ Finset.range N, segRatio γ w (s j) (s (j + 1)) t = γ t - w := by
-    rw [h_telescope, mul_div_cancel₀ _ h_avoid_a]
+    rw [prod_segRatio_telescope hs_mono hs_avoid hk_lt hk_lo hk_hi, mul_div_cancel₀ _ h_avoid_a]
   rcases eq_or_ne (γ t - w) 0 with h0 | h0
   · simp [h0]
-  -- the product is the nonzero `γ t - w` up to the nonzero factor `γ (s 0) - w`, so no factor
-  -- vanishes
-  have hprod_ne : (γ (s 0) - w) *
-      ∏ j ∈ Finset.range N, segRatio γ w (s j) (s (j + 1)) t ≠ 0 := by
-    rw [h_prod_eq]; exact h0
-  exact polar_form_of_prod (zs := fun j ↦ segRatio γ w (s j) (s (j + 1)) t)
-    h_avoid_a (Finset.prod_ne_zero_iff.mp (right_ne_zero_of_mul hprod_ne)) h_prod_eq
+  exact polar_form_of_prod (zs := fun j ↦ segRatio γ w (s j) (s (j + 1)) t) h_avoid_a
+    (Finset.prod_ne_zero_iff.mp (right_ne_zero_of_mul (h_prod_eq ▸ h0))) h_prod_eq
 
 /-! ### Main theorem: argument lift on `[a, b]` -/
 

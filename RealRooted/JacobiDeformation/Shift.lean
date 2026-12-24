@@ -154,27 +154,14 @@ theorem polynomial_nat_shift_splits_roots_neg {m : ℕ} {δ c d U V : ℝ}
     (hp : IsPFPolynomial (polynomial m δ c d U V)) (n : ℕ) :
     (polynomial m (δ + n) c d U V).Splits ∧
       ∀ r ∈ (polynomial m (δ + n) c d U V).roots, r < 0 := by
-  have hb : 0 < (m : ℝ) + c + d - 1 + δ :=
-    base_pos_of_one_le hm hδ hc hd
-  have hpf := isPFPolynomial_polynomial_nat_shift hb hp n
+  have hpf := isPFPolynomial_polynomial_nat_shift (base_pos_of_one_le hm hδ hc hd) hp n
   have hne : polynomial m (δ + n) c d U V ≠ 0 :=
     (monic_polynomial m (δ + n) c d U V).ne_zero
-  refine ⟨(hpf.ne_zero_and_splits hne).2, ?_⟩
-  intro r hr
-  have hrle : r ≤ 0 := hpf.roots_nonpos r hr
-  have hδn : 0 ≤ δ + (n : ℝ) := by positivity
-  have hconst : 0 < (polynomial m (δ + n) c d U V).coeff 0 :=
-    coeff_zero_pos_of_pos hm hδn hc hd hU hV
-  have hrne : r ≠ 0 := by
-    intro hr0
-    subst r
-    have hroot : (polynomial m (δ + n) c d U V).IsRoot 0 :=
-      (mem_roots hne).mp hr
-    have hzero : (polynomial m (δ + n) c d U V).coeff 0 = 0 := by
-      rw [Polynomial.coeff_zero_eq_eval_zero]
-      simpa [Polynomial.IsRoot.def] using hroot
-    linarith
-  exact lt_of_le_of_ne hrle hrne
+  refine ⟨(hpf.ne_zero_and_splits hne).2, fun r hr => (hpf.roots_nonpos r hr).lt_of_ne ?_⟩
+  rintro rfl
+  have hconst := coeff_zero_pos_of_pos hm (by positivity : 0 ≤ δ + (n : ℝ)) hc hd hU hV
+  rw [Polynomial.coeff_zero_eq_eval_zero] at hconst
+  exact hconst.ne' ((mem_roots hne).mp hr)
 
 /-- For ranks at least two, one Jacobi parameter shift strictly interlaces its
 simple PF input and again has simple roots. -/

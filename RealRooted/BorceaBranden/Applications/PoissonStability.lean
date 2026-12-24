@@ -53,29 +53,13 @@ theorem poissonSymbolC_stable {τ : Type*}
   unfold poissonSymbolC poissonSymbol MvPolynomial.eval
   rw [MvPolynomial.eval₂Hom_bind₁]
   apply hrot
-  refine ⟨1 / (1 - u none), ?_, ?_⟩
-  · have hneg : (1 / (u none - 1)).im < 0 :=
-      Complex.one_div_sub_im_neg (by simpa using hu none)
-    rw [show 1 - u none = -(u none - 1) by ring, one_div,
-      inv_neg, Complex.neg_im]
-    change 0 < -((u none - 1)⁻¹).im
-    rw [one_div] at hneg
-    exact neg_pos.mpr hneg
-  · intro i
-    have hden : 1 - u none ≠ 0 := by
-      intro hzero
-      have hone : u none = 1 := (sub_eq_zero.mp hzero).symm
-      have := hu none
-      rw [hone] at this
-      norm_num at this
-    have hcancel : (1 / (1 - u none)) *
-        (u (some (Sum.inl i)) * (1 - u none)) = u (some (Sum.inl i)) := by
-      field_simp
-    simp only [map_mul, map_sub, map_one, MvPolynomial.eval₂Hom_X']
-    change 0 < (1 / (1 - u none) *
-      (u (some (Sum.inl i)) * (1 - u none))).im
-    rw [hcancel]
-    exact hu (some (Sum.inl i))
+  have hden : 1 - u none ≠ 0 := fun h ↦ by simpa [(sub_eq_zero.mp h).symm] using hu none
+  refine ⟨1 / (1 - u none), ?_, fun i ↦ ?_⟩
+  · rw [one_div, Complex.inv_im]
+    exact div_pos (by simpa using hu none) (Complex.normSq_pos.2 hden)
+  · simp only [map_mul, map_sub, map_one, MvPolynomial.eval₂Hom_X']
+    rw [one_div, mul_comm, mul_assoc, mul_inv_cancel₀ hden, mul_one]
+    exact hu _
 
 /-- The coefficient of the `j`-th derivative in the complex Poisson
 operator. -/

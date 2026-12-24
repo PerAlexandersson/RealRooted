@@ -288,35 +288,26 @@ private theorem pfaffSaalschutz_stepC (n j : ℕ) (hj : j ≤ n) (a b d : ℝ) :
     ∑ k ∈ Finset.range (j + 1), pfaffSaalschutzTerm a b d n k (j - k)
       = (n.choose j : ℝ) * (risingFactorial a j * risingFactorial d (n - j) * risingFactorial (b +
           d) n) := by
-  have key : ∀ k ∈ Finset.range (j + 1), pfaffSaalschutzTerm a b d n k (j - k)
-      = ((n.choose j : ℝ) * (risingFactorial a j * risingFactorial d (n - j) *
-          risingFactorial (b + d) (n - j)))
-        * ((j.choose k : ℝ) *
-          (risingFactorial b k *
-            risingFactorial (d + ((n - j : ℕ) : ℝ)) (j - k))) := by
+  have key : ∀ k ∈ Finset.range (j + 1), pfaffSaalschutzTerm a b d n k (j - k) =
+      ((n.choose j : ℝ) * (risingFactorial a j * risingFactorial d (n - j) *
+        risingFactorial (b + d) (n - j))) *
+        ((j.choose k : ℝ) * (risingFactorial b k *
+          risingFactorial (d + ((n - j : ℕ) : ℝ)) (j - k))) := by
     intro k hk
     simp only [Finset.mem_range, Nat.lt_succ_iff] at hk
-    have h1 : k + (j - k) = j := by lia
-    have h2 : n - k - (j - k) = n - j := by lia
     have h3 : (n.choose k : ℝ) * (((n - k).choose (j - k) : ℕ) : ℝ)
-        = (n.choose j : ℝ) * (j.choose k : ℝ) := by
-      have hnat : n.choose j * j.choose k = n.choose k * (n - k).choose (j - k) :=
-        Nat.choose_mul hk
-      exact_mod_cast hnat.symm
-    have h4 : risingFactorial d (n - k) = risingFactorial d (n - j) * risingFactorial (d + ((n -
-        j : ℕ) : ℝ)) (j - k) := by
-      have hsplit : (n - j) + (j - k) = n - k := by lia
-      rw [← hsplit, risingFactorial_add]
-    simp only [pfaffSaalschutzTerm, h1, h2, h4]
+        = (n.choose j : ℝ) * (j.choose k : ℝ) := mod_cast (Nat.choose_mul hk).symm
+    have h4 : risingFactorial d (n - k) = risingFactorial d (n - j) *
+        risingFactorial (d + ((n - j : ℕ) : ℝ)) (j - k) := by
+      rw [← risingFactorial_add, Nat.sub_add_sub_cancel hj hk]
+    simp only [pfaffSaalschutzTerm, show k + (j - k) = j by lia,
+      show n - k - (j - k) = n - j by lia, h4]
     linear_combination (risingFactorial a j * risingFactorial b k * risingFactorial d (n - j) *
       risingFactorial (d + ((n - j : ℕ) : ℝ)) (j - k) * risingFactorial (b + d) (n - j)) * h3
-  rw [Finset.sum_congr rfl key, ← Finset.mul_sum, ← risingFactorial_add_eq_sum_range]
-  have h5 :
-      risingFactorial (b + d) (n - j) * risingFactorial (b + (d + ((n - j : ℕ) : ℝ))) j =
-        risingFactorial (b + d) n := by
-    have hx : b + (d + ((n - j : ℕ) : ℝ)) = (b + d) + ((n - j : ℕ) : ℝ) := by ring
-    rw [hx, ← risingFactorial_add, Nat.sub_add_cancel hj]
-  linear_combination ((n.choose j : ℝ) * risingFactorial a j * risingFactorial d (n - j)) * h5
+  rw [Finset.sum_congr rfl key, ← Finset.mul_sum, ← risingFactorial_add_eq_sum_range, ← add_assoc]
+  have h5 := risingFactorial_add (b + d) (n - j) j
+  rw [Nat.sub_add_cancel hj] at h5
+  linear_combination (-(n.choose j : ℝ) * risingFactorial a j * risingFactorial d (n - j)) * h5
 
 /-- The Pfaff–Saalschütz theorem in polynomial (denominator-free) form. -/
 theorem risingFactorial_pfaffSaalschutz (n : ℕ) (a b c : ℝ) :

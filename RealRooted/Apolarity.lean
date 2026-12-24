@@ -506,28 +506,14 @@ theorem polarDeriv_natDegree_le
     (polarDeriv n ζ A).natDegree ≤ n - 1 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro m hm
-  have hnm : n ≤ m := by lia
-  unfold polarDeriv
-  rw [sub_mul]
-  simp only [Polynomial.coeff_add, Polynomial.coeff_sub,
-    Polynomial.coeff_C_mul, Polynomial.coeff_derivative]
-  rcases hnm.eq_or_lt with rfl | hlt
-  · have hnext : A.coeff (n + 1) = 0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt
-        (lt_of_le_of_lt hA (Nat.lt_succ_self n))
-    rw [hnext, show n = (n - 1) + 1 by lia, Polynomial.coeff_X_mul,
-      Polynomial.coeff_derivative]
-    norm_num
+  have h1 : A.coeff (m + 1) = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
+  have hX : (X * derivative A).coeff m = m * A.coeff m := by
+    rcases m with _ | m <;> simp [coeff_X_mul, coeff_derivative]
     ring
-  · have hm0 : A.coeff m = 0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hA hlt)
-    have hm1 : A.coeff (m + 1) = 0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt
-        (lt_of_le_of_lt hA (hlt.trans (Nat.lt_succ_self m)))
-    rw [hm0, hm1, show m = (m - 1) + 1 by lia, Polynomial.coeff_X_mul,
-      Polynomial.coeff_derivative]
-    rw [show m - 1 + 1 = m by lia, hm0]
-    simp
+  simp only [polarDeriv, sub_mul, coeff_add, coeff_sub, coeff_C_mul, coeff_derivative, hX, h1]
+  rcases (by lia : n = m ∨ n < m) with rfl | h
+  · simp
+  · simp [Polynomial.coeff_eq_zero_of_natDegree_lt (by lia : A.natDegree < m)]
 
 /-- The coefficient shift dual to the polar derivative:
 `(polarShift ζ f).coeff k = f.coeff k + ζ * f.coeff (k + 1)`. -/
@@ -669,23 +655,15 @@ theorem polarDeriv_rootsIn {n : Nat} {c : ℂ} {r : ℝ} (hr : 0 ≤ r) {ζ : �
   have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero_of_pos (R := ℂ) (by lia)
   have hAw : eval w A ≠ 0 := fun h => hwmem (hAroots w h)
   have hstar : (n : ℂ) * eval w A + (ζ - w) * eval w (derivative A) = 0 := by
-    have h := hw0
-    simp only [IsRoot, polarDeriv, eval_add, eval_mul, eval_sub, eval_C, eval_X] at h
-    grind
+    simpa only [IsRoot, polarDeriv, eval_add, eval_mul, eval_sub, eval_C, eval_X] using hw0
   have hwζ : w - ζ ≠ 0 := by grind
   have hsplit : A.Splits := IsAlgClosed.splits A
   have hcard : A.roots.card = n := (splits_iff_card_roots.mp hsplit).trans hA
-  have hlog : eval w (derivative A) / eval w A
-      = (A.roots.map (fun z => 1 / (w - z))).sum :=
-    hsplit.eval_derivative_div_eval_of_ne_zero hAw
-  have hdiv : eval w (derivative A) / eval w A = (n : ℂ) / (w - ζ) := by grind
-  have hζeq : (A.roots.card : ℂ) / (w - ζ)
-      = (A.roots.map (fun z => 1 / (w - z))).sum := by simp_all
-  have hmem : ζ ∈ Metric.closedBall c r := by
-    refine mem_closedBall_of_recip_avg hr A.roots ?_ hwmem ?_ hζeq
-    · rw [← Multiset.card_pos, hcard]; exact hn
-    · exact fun z hz => hAroots z (isRoot_of_mem_roots hz)
-  exact hζ hmem
+  refine hζ (mem_closedBall_of_recip_avg hr A.roots (by rw [← Multiset.card_pos, hcard]; exact hn)
+    hwmem (fun z hz => hAroots z (isRoot_of_mem_roots hz)) ?_)
+  rw [hcard, ← hsplit.eval_derivative_div_eval_of_ne_zero hAw]
+  field_simp
+  linear_combination hstar
 
 /-
 The barycenter (average) of a nonempty multiset of points of a closed disk

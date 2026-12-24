@@ -285,28 +285,20 @@ theorem poisson_affine_recurrence_strict
     IsPFPolynomial (P n) ∧ HasSimpleRoots (P n) ∧
       (∀ r, (P n).IsRoot r → r < 0) ∧ StrictInterl (P n) (P (n + 1)) ∧
         ∀ r, (P n).IsRoot r → ¬ (P (n + 1)).IsRoot r := by
+  simp only [← starC_linear_factor_left] at hrec
   have hrows : ∀ m, IsPFPolynomial (P m) ∧ 0 < (P m).coeff 0 ∧
       HasSimpleRoots (P m) ∧ ∀ r, (P m).IsRoot r → r < 0 := by
     intro m
     induction m with
-    | zero =>
-        rw [hP0]
-        refine ⟨IsPFPolynomial.one, by simp, ?_, by simp⟩
-        simp [HasSimpleRoots]
+    | zero => simp [hP0, HasSimpleRoots, IsPFPolynomial.one]
     | succ m ih =>
-        have hstar : P (m + 1) = starC c (C (a m) + C (b m) * X) (P m) := by
-          rw [hrec m, starC_linear_factor_left]
-        have hstep := strictInterl_package_starC_affine_of_pos hc (ha m) (hb m)
-          ih.1 ih.2.2.1 ih.2.1
-        rw [← hstar] at hstep
-        exact ⟨hstep.1, hstep.2.1, hstep.2.2.2.1, hstep.2.2.2.2.2⟩
+      have := strictInterl_package_starC_affine_of_pos hc (ha m) (hb m) ih.1 ih.2.2.1 ih.2.1
+      rw [← hrec] at this
+      exact ⟨this.1, this.2.1, this.2.2.2.1, this.2.2.2.2.2⟩
   have hn := hrows n
-  have hstar : P (n + 1) = starC c (C (a n) + C (b n) * X) (P n) := by
-    rw [hrec n, starC_linear_factor_left]
-  have hstep := strictInterl_package_starC_affine_of_pos hc (ha n) (hb n)
-    hn.1 hn.2.2.1 hn.2.1
-  rw [← hstar] at hstep
-  exact ⟨hn.1, hn.2.2.1, hn.2.2.2, hstep.2.2.1, hstep.2.2.2.2.1⟩
+  have := strictInterl_package_starC_affine_of_pos hc (ha n) (hb n) hn.1 hn.2.2.1 hn.2.1
+  rw [← hrec] at this
+  exact ⟨hn.1, hn.2.2.1, hn.2.2.2, this.2.2.1, this.2.2.2.2.1⟩
 
 end
 
