@@ -150,31 +150,21 @@ private theorem reflect_one_X_add_C (a : ℝ) :
 theorem reflectedShiftedChebyshevFamily_eq_reflect (c : ℝ) (n : ℕ) :
     reflectedShiftedChebyshevFamily c n =
       reflect n (shiftedChebyshevFamily c n) := by
-  have hall : ∀ m, reflectedShiftedChebyshevFamily c m =
-      reflect (0 + m) (shiftedChebyshevFamily c m) := by
-    apply eq_reflect_of_threeTerm
-      (P := reflectedShiftedChebyshevFamily c) (R := shiftedChebyshevFamily c)
-      (a := fun _ ↦ 1 + C 2 * X) (b := fun _ ↦ -X ^ 2)
-      (a' := fun _ ↦ X + C 2) (b' := fun _ ↦ -1) (D₀ := 0)
-    · intro m
-      simp [reflectedShiftedChebyshevFamily]
-      ring
-    · intro m
-      simp [shiftedChebyshevFamily, constantLagFamily_add_two]
-      ring
-    · intro m
-      simp
-    · intro m
-      simp
-    · exact fun m => reflect_one_one_add_two_mul_X.symm
-    · exact fun m => reflect_two_neg_X_sq.symm
-    · intro m
+  simpa using eq_reflect_of_threeTerm (D₀ := 0)
+    (P := reflectedShiftedChebyshevFamily c) (R := shiftedChebyshevFamily c)
+    (a := fun _ ↦ 1 + C 2 * X) (b := fun _ ↦ -X ^ 2) (a' := fun _ ↦ X + C 2) (b' := fun _ ↦ -1)
+    (fun m ↦ by simp [reflectedShiftedChebyshevFamily, sub_eq_add_neg])
+    (fun m ↦ by simp [shiftedChebyshevFamily, constantLagFamily_add_two, sub_eq_add_neg])
+    (fun m ↦ by simp) (fun m ↦ by simp)
+    (fun m ↦ reflect_one_one_add_two_mul_X.symm) (fun m ↦ reflect_two_neg_X_sq.symm)
+    (fun m ↦ by
       simpa [shiftedChebyshevFamily] using
-        (constantLagFamily_isMonicOfDegree 1 2 c m).natDegree_eq.le
-    · simp [reflectedShiftedChebyshevFamily, shiftedChebyshevFamily]
-    · simpa [reflectedShiftedChebyshevFamily, shiftedChebyshevFamily] using
-        (reflect_one_X_add_C (2 + c)).symm
-  simpa using hall n
+        (constantLagFamily_isMonicOfDegree 1 2 c m).natDegree_eq.le)
+    (by simp [reflectedShiftedChebyshevFamily, shiftedChebyshevFamily])
+    (by
+      simpa [reflectedShiftedChebyshevFamily, shiftedChebyshevFamily] using
+        (reflect_one_X_add_C (2 + c)).symm)
+    n
 
 /-- Every reflected row has constant coefficient one. -/
 theorem reflectedShiftedChebyshevFamily_coeff_zero (c : ℝ) (n : ℕ) :

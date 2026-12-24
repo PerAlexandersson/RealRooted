@@ -212,33 +212,16 @@ theorem refined_eq_zero_of_not_subset {n : ℕ} (k : ℕ) {S T : Finset ℕ} (h 
   induction n generalizing k S T with
   | zero =>
     rw [refined_zero]
-    have : S ≠ ∅ := by
-      rintro rfl
-      exact h (Finset.empty_subset _)
-    simp [this]
+    exact ite_eq_right_iff.2 fun hc => (h (hc.2.subset.trans (Finset.empty_subset _))).elim
   | succ n ih =>
     rw [refined_succ]
     obtain ⟨i, hiS, hiT⟩ := Finset.not_subset.mp h
-    by_cases h0 : 0 ∈ S
-    · by_cases hT0 : 0 ∈ T
-      · have hi0 : i ≠ 0 := by
-          rintro rfl
-          exact hiT hT0
-        have hsub : ¬shiftDown S ⊆ (shiftDown T).erase 0 := by
-          rw [Finset.not_subset]
-          refine ⟨i - 1, ?_, ?_⟩ <;> simp only [Finset.mem_erase, mem_shiftDown] <;> grind
-        simp [h0, hT0, ih _ hsub]
-      · simp [h0, hT0]
-    · have hi0 : i ≠ 0 := by
-        rintro rfl
-        exact h0 hiS
-      have hi1 : (i - 1) + 1 = i := Nat.sub_add_cancel (Nat.pos_of_ne_zero hi0)
-      have hsub : ¬shiftDown S ⊆ shiftDown T := by
-        rw [Finset.not_subset]
-        exact ⟨i - 1, mem_shiftDown.mpr (by rwa [hi1]), by simpa [hi1] using hiT⟩
-      have hsub' : ¬shiftDown S ⊆ (shiftDown T).erase 0 := fun hs =>
-        hsub (hs.trans (Finset.erase_subset _ _))
-      simp [h0, ih _ hsub, ih _ hsub']
+    cases i with
+    | zero => simp [hiS, hiT]
+    | succ i =>
+      have hsub : ¬shiftDown S ⊆ shiftDown T := fun hs =>
+        hiT (mem_shiftDown.mp (hs (mem_shiftDown.mpr hiS)))
+      simp [ih _ hsub, ih _ fun hs => hsub (hs.trans (Finset.erase_subset _ _))]
 
 /-- Above the diagonal `n < k`, with `0 ∉ T`, the refined polynomial vanishes. -/
 theorem refined_eq_zero_of_lt_of_not_mem {n k : ℕ} (S : Finset ℕ) {T : Finset ℕ} (hk : n < k)

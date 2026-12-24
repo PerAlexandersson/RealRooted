@@ -666,22 +666,10 @@ theorem rename_algebraicSymbol_sourcePolarizedOperator
         (T (basisDegreeOfLE (R := ℂ) (fun _ : Fin 1 => n)
           (finOneDegreeIndex n k))) *
       X (Sum.inr default) ^ (n - k)
-  calc
-    MvPolynomial.rename
-          (MvPolynomial.sourceDiagonalVariableMap (τ := τ) (n := n))
-          (algebraicSymbol (fun _ : Fin n => 1)
-            (sourcePolarizedOperator n T)) =
-        ∑ m : {m : Fin n →₀ ℕ // ∀ i, m i ≤ 1},
-          g m.1.degree := by
-      rw [rename_algebraicSymbol_sourcePolarizedOperator_eq_sum]
-      simp_rw [g, finOneDegreeIndex_degree_eq_diagonalDegreeBoxIndex]
-    _ = ∑ k ∈ Finset.range (n + 1), n.choose k • g k :=
-      sum_degreeOneExponent_degreeFunction n g
-    _ = algebraicSymbol (fun _ : Fin 1 => n) T := by
-      rw [algebraicSymbol_finOne_eq_sum_range]
-      apply Finset.sum_congr rfl
-      intro k _
-      simp [g, mul_assoc]
+  rw [rename_algebraicSymbol_sourcePolarizedOperator_eq_sum, algebraicSymbol_finOne_eq_sum_range]
+  simp_rw [← finOneDegreeIndex_degree_eq_diagonalDegreeBoxIndex]
+  refine (sum_degreeOneExponent_degreeFunction n g).trans (Finset.sum_congr rfl fun k _ => ?_)
+  simp [g, mul_assoc]
 
 end
 

@@ -51,39 +51,23 @@ private theorem removeIdx_castSucc_mem_polytopeG {n : ℕ} {lam : Fin (n + 1) �
       ((not_lt.1 h).trans r.castSucc_le_succ)]
     exact hμ r.succ
 
-private lemma removeIdx_succ_mem_polytopeG {n : ℕ} {lam : Fin (n + 1) → ℝ}
+private theorem removeIdx_succ_mem_polytopeG {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (hlam : StrictMono lam) (i : Fin (n + 1))
     {μ : EuclideanSpace ℝ (Fin (n + 2))} (hμ : μ ∈ polytopeG lam) :
     removeIdx i.succ μ ∈ polytopeG (lam ∘ i.succAbove) := by
   intro r
-  simp only [removeIdx_apply, Function.comp_apply]
-  by_cases hri : r.1 < i.1
-  · have hsucc_r : i.succAbove r = Fin.castSucc r :=
-      Fin.succAbove_of_castSucc_lt i r (Fin.lt_def.mpr hri)
-    have hlow : i.succ.succAbove (Fin.castSucc r) = Fin.castSucc (Fin.castSucc r) :=
-      Fin.succAbove_of_castSucc_lt _ _ (Fin.lt_def.mpr (by simp; lia))
-    have hup : i.succ.succAbove r.succ = Fin.castSucc r.succ :=
-      Fin.succAbove_of_castSucc_lt _ _ (Fin.lt_def.mpr (by simp; lia))
-    rw [hsucc_r, hlow, hup]
-    exact ⟨(hμ (Fin.castSucc r)).1, (hμ (Fin.castSucc r)).2⟩
-  · have hir : i.1 ≤ r.1 := Nat.le_of_not_lt hri
-    have hsucc_r : i.succAbove r = r.succ :=
-      Fin.succAbove_of_le_castSucc i r (Fin.le_def.mpr hir)
-    have hup : i.succ.succAbove r.succ = r.succ.succ :=
-      Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.mpr (by simp; lia))
-    rw [hsucc_r, hup]
-    refine ⟨?_, (hμ r.succ).2⟩
-    by_cases heq : r.1 = i.1
-    · have hlow : i.succ.succAbove (Fin.castSucc r) = Fin.castSucc (Fin.castSucc r) :=
-        Fin.succAbove_of_castSucc_lt _ _ (Fin.lt_def.mpr (by simp; lia))
-      have hlow_eq : Fin.castSucc (Fin.castSucc r) = Fin.castSucc i :=
-        Fin.ext (by simp; lia)
-      rw [hlow, hlow_eq]
-      exact (hμ i).1.trans (hlam.monotone (Fin.le_def.mpr (by simp; lia)))
-    · have hlow : i.succ.succAbove (Fin.castSucc r) = (Fin.castSucc r).succ :=
-        Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.mpr (by simp; lia))
-      rw [hlow]
-      exact (hμ r.succ).1
+  simp only [removeIdx_apply, Function.comp_apply, Fin.succ_succAbove_succ]
+  refine ⟨?_, (hμ _).2⟩
+  rcases lt_or_ge r.castSucc i with h | h
+  · rw [Fin.succAbove_of_castSucc_lt _ _ h,
+      Fin.succAbove_of_castSucc_lt _ _ (Fin.castSucc_lt_succ_iff.2 h.le)]
+    exact (hμ _).1
+  · rw [Fin.succAbove_of_le_castSucc _ _ h]
+    rcases h.lt_or_eq with h | rfl
+    · rw [Fin.succAbove_of_le_castSucc _ _ (Fin.succ_le_castSucc_iff.2 h), Fin.succ_castSucc]
+      exact (hμ _).1
+    · rw [Fin.succAbove_of_castSucc_lt _ _ Fin.castSucc_lt_succ]
+      exact (hμ _).1.trans (hlam.monotone r.castSucc_le_succ)
 
 end TopologyAndCombinatorialHelpers
 

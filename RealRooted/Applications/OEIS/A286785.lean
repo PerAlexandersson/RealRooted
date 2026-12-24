@@ -89,30 +89,20 @@ theorem rowCoeff_ratio (d k : ℕ) (hk : k ≤ d) :
     ((k : ℝ) + 1) * (d + k + 4) * rowCoeff d (k + 1) =
       ((d : ℝ) - k) * (d + 1 - k) * rowCoeff d k := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
-  have hleft := Nat.choose_succ_right_eq (k + m) k
-  have hright := Nat.choose_succ_right_eq (2 * (k + m) + 4) m
-  have hsub₁ : k + m + 1 - (k + 1) = m := by lia
-  have hsub₂ : k + m + 1 - k = m + 1 := by lia
-  have hsub₃ : k + m - k = m := by lia
-  have hsub₄ : 2 * (k + m) + 4 - m = k + m + k + 4 := by lia
-  rw [hsub₃] at hleft
-  rw [hsub₄] at hright
-  unfold rowCoeff
-  rw [hsub₁, hsub₂]
-  have hleft' :
-      ((k + m).choose (k + 1) : ℝ) * (k + 1) =
-        ((k + m).choose k : ℝ) * m := by
-    exact_mod_cast hleft
-  have hright' :
-      ((2 * (k + m) + 4).choose (m + 1) : ℝ) * (m + 1) =
-        ((2 * (k + m) + 4).choose m : ℝ) * (k + m + k + 4) := by
-    exact_mod_cast hright
+  have h1 : ((k + m).choose (k + 1) : ℝ) * (k + 1) = (k + m).choose k * m := by
+    exact_mod_cast by simpa using Nat.choose_succ_right_eq (k + m) k
+  have h2 : ((2 * (k + m) + 4).choose (m + 1) : ℝ) * (m + 1) =
+      (2 * (k + m) + 4).choose m * (k + m + k + 4) := by
+    exact_mod_cast by
+      simpa [show 2 * (k + m) + 4 - m = k + m + k + 4 by lia] using
+        Nat.choose_succ_right_eq (2 * (k + m) + 4) m
+  rw [rowCoeff, rowCoeff, show k + m + 1 - (k + 1) = m by lia,
+    show k + m + 1 - k = m + 1 by lia]
   push_cast
-  have hden : ((k : ℝ) + m + 2) ≠ 0 := by positivity
   field_simp
   linear_combination
-    ((2 * (k + m) + 4).choose m : ℝ) * (k + m + k + 4) * hleft' -
-      ((k + m).choose k : ℝ) * m * hright'
+    ((2 * (k + m) + 4).choose m : ℝ) * (k + m + k + 4) * h1 -
+      ((k + m).choose k : ℝ) * m * h2
 
 /-- The hypergeometric coefficient ratio certifies each row as PF. -/
 theorem rowPoly_isPF (d : ℕ) : IsPFPolynomial (rowPoly d) := by

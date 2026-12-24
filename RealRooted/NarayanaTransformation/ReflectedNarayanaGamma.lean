@@ -289,29 +289,22 @@ is simple. -/
 theorem reflectedNarayanaGamma_hasSimpleRootsExcept_zero
     {theta : ℝ} (htheta : -1 < theta) (n : ℕ) :
     HasSimpleRootsExcept (reflectedNarayanaGamma theta n) 0 := by
-  let G := continuousNarayanaGamma theta n
-  have hGsplits := continuousNarayanaGamma_splits htheta n
-  have hGsimple := continuousNarayanaGamma_hasSimpleRoots htheta n
-  have hG0 : G.coeff 0 ≠ 0 := by
+  have hG0 : (continuousNarayanaGamma theta n).coeff 0 ≠ 0 := by
     rw [continuousNarayanaGamma_coeff_zero]
     norm_num
-  have hrev : G.reverse ≠ 0 :=
-    DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hG0
-  have hrevSimple : HasSimpleRoots G.reverse := by
-    apply HasSimpleRoots.of_roots_nodup hrev
-    rw [Polynomial.roots_reverse_eq_map_inv hGsplits hG0]
+  have hrev := DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hG0
+  have hrevSimple : HasSimpleRoots (continuousNarayanaGamma theta n).reverse := by
+    refine HasSimpleRoots.of_roots_nodup hrev ?_
+    rw [Polynomial.roots_reverse_eq_map_inv (continuousNarayanaGamma_splits htheta n) hG0]
     exact (Multiset.nodup_map_iff_of_injective inv_injective).mpr
-      hGsimple.roots_nodup
+      (continuousNarayanaGamma_hasSimpleRoots htheta n).roots_nodup
   intro r hr0 hr
   have hfactor := reflectedNarayanaGamma_eq_X_pow_mul_reverse htheta n
-  have hprod : X ^ (n - n / 2) * G.reverse ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ X_ne_zero) hrev
-  have hpow : ¬ (X ^ (n - n / 2) : ℝ[X]).IsRoot r := by simp [Polynomial.IsRoot.def, hr0]
-  have hrevroot : G.reverse.IsRoot r := by
-    rw [hfactor, Polynomial.IsRoot.def, eval_mul] at hr
-    exact (mul_eq_zero.mp hr).resolve_left (by simpa [Polynomial.IsRoot.def] using hpow)
-  rw [hfactor, rootMultiplicity_mul hprod, rootMultiplicity_eq_zero hpow, zero_add]
-  exact hrevSimple r hrevroot
+  have hpow : ¬ (X ^ (n - n / 2) : ℝ[X]).IsRoot r := by simp [hr0]
+  rw [hfactor, root_mul] at hr
+  rw [hfactor, rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) hrev),
+    rootMultiplicity_eq_zero hpow, zero_add]
+  exact hrevSimple r (hr.resolve_left hpow)
 
 /-- Consecutive reflected continuous Narayana gamma polynomials weakly
 interlace, with their ambient degrees giving the required one-degree gap. -/

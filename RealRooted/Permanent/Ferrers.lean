@@ -127,28 +127,11 @@ theorem rename_ferrersPermanent_dual {n : ℕ}
         (ferrersPermanent (ferrersDual A)) =
       ferrersPermanent A := by
   classical
-  unfold ferrersPermanent ferrersDual
-  rw [rename_permanent (swapFerrersVariable (n := n))
-    (fun i j : Fin n =>
-      MvPolynomial.C (1 - A j i) * MvPolynomial.X (Sum.inr j) +
-        MvPolynomial.C (1 - (1 - A j i)) *
-          MvPolynomial.X (Sum.inl i))]
-  let M : Matrix (Fin n) (Fin n)
-      (MvPolynomial (Sum (Fin n) (Fin n)) ℝ) :=
-    fun i j =>
-      MvPolynomial.C (A i j) * MvPolynomial.X (Sum.inr j) +
-        MvPolynomial.C (1 - A i j) * MvPolynomial.X (Sum.inl i)
-  have hmatrix :
-      (fun i j =>
-        MvPolynomial.rename (swapFerrersVariable (n := n))
-          (MvPolynomial.C (1 - A j i) *
-              MvPolynomial.X (Sum.inr j) +
-            MvPolynomial.C (1 - (1 - A j i)) *
-              MvPolynomial.X (Sum.inl i))) = M.transpose := by
-    funext i j
-    change _ = M j i
-    simp [M, swapFerrersVariable]; ring
-  rw [hmatrix, Matrix.permanent_transpose]
+  refine (rename_permanent _ _).trans (Eq.trans ?_ (Matrix.permanent_transpose _))
+  congr 1
+  funext i j
+  simp [ferrersDual, swapFerrersVariable, Matrix.transpose]
+  ring
 
 /-- Embed the two alphabets of an `n` by `n` deletion into the corresponding
 alphabets of size `n+1`. -/

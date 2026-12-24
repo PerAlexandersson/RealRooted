@@ -469,22 +469,13 @@ theorem rootCountAbove_map_le_add_of_input_offset
       ((T (rootPolynomial (qs : Multiset ℝ))).roots.filter (t < ·)).card ≤
         ((T (rootPolynomial (ps : Multiset ℝ))).roots.filter
           (t < ·)).card + ell := by
-  let raised := ps.drop ell ++ List.replicate ell M
-  have hcoord : List.Forall₂ (· ≤ ·) qs raised :=
-    forall₂_drop_append_replicate_of_upper_count_offset
-      hps hqs hlen hell hMqs hcount
-  have hqraised :
-      RootwiseLE (T (rootPolynomial (qs : Multiset ℝ)))
-        (T (rootPolynomial (raised : Multiset ℝ))) := by
-    simpa using rootwiseLE_map_rootPolynomial_of_forall₂ hT hcoord 0
-      (by simpa [raised, hd] using hlen.symm)
-  have hraise := rootCountAbove_map_raiseSmallest_le
-    (T := T) hT hell hMps (fixed := 0) (by simpa using hd)
   intro t
-  apply (hqraised.rootCountAbove_le t).trans
-  have hrp := hraise t
+  have hrp := rootCountAbove_map_raiseSmallest_le
+    (T := T) hT hell hMps (fixed := 0) (by simpa using hd) t
   rw [raiseSmallest_eq hell] at hrp
-  simpa [raised] using hrp
+  simpa using (rootwiseLE_map_rootPolynomial_of_forall₂ hT
+    (forall₂_drop_append_replicate_of_upper_count_offset hps hqs hlen hell hMqs hcount) 0
+    (by simpa [hd] using hlen.symm)).rootCountAbove_le t |>.trans hrp
 
 /-- The reflected-PF Schur operator satisfies the root-move hypotheses used by
 the abstract contraction theorem. -/
