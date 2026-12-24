@@ -196,29 +196,20 @@ theorem shiftedJacobi_eq_zero_iff (n : ℕ) (α β : ℝ) :
   · intro hz
     have h0 : Ring.choose ((n : ℝ) + α) n = 0 := by simpa using congrArg (eval (0 : ℝ)) hz
     have h1 : Ring.choose ((n : ℝ) + β) n = 0 := by
-      have h := congrArg (eval (1 : ℝ)) hz
-      simpa only [shiftedJacobi_eval_one, eval_zero, mul_eq_zero,
-        pow_ne_zero n (neg_ne_zero.mpr (one_ne_zero : (1 : ℝ) ≠ 0)), false_or] using h
-    obtain ⟨p, hp, hpn, hα⟩ := (choose_add_nat_eq_zero_iff n α).mp h0
-    obtain ⟨q, hq, hqn, hβ⟩ := (choose_add_nat_eq_zero_iff n β).mp h1
-    refine ⟨p, q, hp, hpn, hq, hqn, hα, hβ, ?_⟩
+      simpa [shiftedJacobi_eval_one] using congrArg (eval (1 : ℝ)) hz
+    obtain ⟨p, hp, hpn, rfl⟩ := (choose_add_nat_eq_zero_iff n α).mp h0
+    obtain ⟨q, hq, hqn, rfl⟩ := (choose_add_nat_eq_zero_iff n β).mp h1
+    refine ⟨p, q, hp, hpn, hq, hqn, rfl, rfl, ?_⟩
     by_contra hs
-    have hs' : (p : ℝ) + q ≤ n := by exact_mod_cast (show p + q ≤ n by lia)
-    have hc : 0 < Ring.choose ((n : ℝ) + α + β + n) n := by
-      apply ring_choose_pos
-      rw [hα, hβ]
-      linarith
-    have ht := congrArg (fun f : ℝ[X] => f.coeff n) hz
-    simp only [coeff_shiftedJacobi, le_refl, ite_true, Nat.sub_self,
-      Ring.choose_zero_right, mul_one, coeff_zero] at ht
-    exact (mul_ne_zero (pow_ne_zero n (by norm_num)) hc.ne') ht
+    have hs' : (p : ℝ) + q ≤ n := mod_cast not_lt.mp hs
+    have hc := ring_choose_pos (x := (n : ℝ) + -(p : ℝ) + -(q : ℝ) + n) (n := n) (by linarith)
+    simpa [coeff_shiftedJacobi, hc.ne'] using congrArg (fun f : ℝ[X] => f.coeff n) hz
   · rintro ⟨p, q, hp, hpn, hq, hqn, hα, hβ, hs⟩
     by_contra hne
     have hm0 := (rootMultiplicity_zero_shiftedJacobi_eq_iff n p α β hne hp hpn).mpr hα
     have hm1 := (rootMultiplicity_one_shiftedJacobi_eq_iff n q α β hne hq hqn).mpr hβ
     have hdeg := (endpoint_multiplicities_le_natDegree (shiftedJacobi n α β)).trans
       (natDegree_shiftedJacobi_le n α β)
-    rw [hm0, hm1] at hdeg
     lia
 
 /-- Squarefreeness at all real parameters for a nonzero Jacobi polynomial;

@@ -364,21 +364,10 @@ private theorem signedWeylSymbol_descFactorial_eq_zero_imp
     map_zero, Polynomial.coeff_zero] at hcoeff
   simp only [Polynomial.coeff_C_mul_X_pow] at hcoeff
   rw [Finset.sum_eq_single j] at hcoeff
-  · simp only [ite_true] at hcoeff
-    have hdescNat : n.descFactorial (j : ℕ) ≠ 0 :=
-      Nat.ne_of_gt (Nat.descFactorial_pos.mpr hj)
-    have hdesc : (((n.descFactorial (j : ℕ) : ℝ) : ℂ)) ≠ 0 := by exact_mod_cast hdescNat
-    have hCdesc :
-        MvPolynomial.C (((n.descFactorial (j : ℕ) : ℝ) : ℂ)) ≠
-          (0 : MvPolynomial σ ℂ) := MvPolynomial.C_ne_zero.mpr hdesc
-    have hsign : MvPolynomial.C ((-1 : ℂ) ^ (j : ℕ)) ≠
-        (0 : MvPolynomial σ ℂ) := by
-      exact MvPolynomial.C_ne_zero.mpr (pow_ne_zero _ (by norm_num))
-    exact (mul_eq_zero.mp
-      ((mul_eq_zero.mp hcoeff).resolve_left hCdesc)).resolve_right hsign
-  · intro k _hk hkj
-    have hval : (j : ℕ) ≠ (k : ℕ) := fun h => hkj (Fin.ext h.symm)
-    simp only [hval, ↓reduceIte]
+  · have hdesc : n.descFactorial (j : ℕ) ≠ 0 := (Nat.descFactorial_pos.mpr hj).ne'
+    simpa [hdesc] using hcoeff
+  · intro k _ hkj
+    simp [Fin.val_ne_of_ne hkj.symm]
   · simp
 
 private theorem degreeOf_pderiv_self_le {σ : Type*} (q : σ)

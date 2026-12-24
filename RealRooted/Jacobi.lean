@@ -151,27 +151,14 @@ theorem shiftedJacobi_comp_neg_X_hasNonnegCoeffs (n : ℕ) {α β : ℝ}
   rw [show (-X : ℝ[X]) = C (-1) * X by simp, Polynomial.comp_C_mul_X_coeff, coeff_shiftedJacobi]
   by_cases hk : k ≤ n
   · rw [ite_eq_left hk]
-    have hleft : 0 < Ring.choose (n + α) (n - k) := by
-      apply Polynomial.ring_choose_pos
-      rw [Nat.cast_sub hk]
-      have hk_nonneg : 0 ≤ (k : ℝ) := by positivity
-      linarith
+    have hleft : 0 < Ring.choose (n + α) (n - k) :=
+      Polynomial.ring_choose_pos (by linarith [Nat.cast_sub (R := ℝ) hk, k.cast_nonneg (α := ℝ)])
     have hright : 0 < Ring.choose (n + α + β + k) k := by
-      cases k with
-      | zero => simp
-      | succ d =>
-          apply Polynomial.ring_choose_pos
-          have hn : 1 ≤ n := by lia
-          have hn_real : (1 : ℝ) ≤ n := by exact_mod_cast hn
-          norm_num only [Nat.cast_add, Nat.cast_one]
-          linarith
-    rw [show
-      (-1 : ℝ) ^ k * Ring.choose (n + α) (n - k) *
-          Ring.choose (n + α + β + k) k * (-1 : ℝ) ^ k =
-        ((-1 : ℝ) ^ k) ^ 2 *
-          (Ring.choose (n + α) (n - k) *
-            Ring.choose (n + α + β + k) k) by ring]
-    exact mul_nonneg (sq_nonneg _) (mul_pos hleft hright).le
+      rcases k.eq_zero_or_pos with rfl | hk1
+      · simp
+      · exact Polynomial.ring_choose_pos
+          (by linarith [(Nat.one_le_cast (α := ℝ)).mpr (hk1.trans_le hk)])
+    linarith [mul_nonneg (sq_nonneg ((-1 : ℝ) ^ k)) (mul_pos hleft hright).le]
   · simp [hk]
 
 /-- Every real root of a shifted Jacobi polynomial is nonnegative when both

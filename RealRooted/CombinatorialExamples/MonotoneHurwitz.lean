@@ -215,18 +215,12 @@ private theorem sign_flip_of_eq_zero {s F U' n pa pa2 pb pb1 da da1 db db1 : ℝ
   have hpb1 : pb1 ≠ 0 := by
     rintro rfl
     simp at hWb
-  have h1 : (n + 2) * (s * F) = -((n + 1) * (pa * pb1)) := by
-    linear_combination (n + 2) * hF + pb1 * hR
-  have h2 : pa * pb1 * (s * U') = pb1 ^ 2 * (pa * da1) + pa ^ 2 * (-(db * pb1)) := by
-    linear_combination pa * pb1 * hD
-  have hQ : 0 < pb1 ^ 2 * (pa * da1) + pa ^ 2 * (-(db * pb1)) := by
-    have hWb' : 0 < -(db * pb1) := by linarith
-    have hWa' : 0 < pa * da1 := by linarith
-    positivity
+  have hQ : 0 < pb1 ^ 2 * (pa * da1) + pa ^ 2 * (-(db * pb1)) :=
+    add_pos (mul_pos (by positivity) (by linarith)) (mul_pos (by positivity) (by linarith))
   have hkey : (n + 2) * (pa * pb1 * s) ^ 2 * (F * U') =
       -((n + 1) * (pa * pb1) ^ 2 * (pb1 ^ 2 * (pa * da1) + pa ^ 2 * (-(db * pb1)))) := by
-    linear_combination pa * pb1 * (pa * pb1 * (s * U')) * h1 -
-      (n + 1) * (pa * pb1) ^ 2 * h2
+    linear_combination pa * pb1 * (pa * pb1 * (s * U')) * ((n + 2) * hF + pb1 * hR) -
+      (n + 1) * (pa * pb1) ^ 2 * (pa * pb1 * hD)
   refine neg_of_mul_neg_right ?_ (by positivity : 0 ≤ (n + 2) * (pa * pb1 * s) ^ 2)
   rw [hkey, neg_lt_zero]
   positivity

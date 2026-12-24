@@ -173,29 +173,21 @@ theorem isLowerUnitriangular_signedInverse (A : LowerTriangularMatrix R) :
 theorem signedInverse_signedInverse {A : LowerTriangularMatrix R}
     (hA : IsLowerUnitriangular A) :
     signedInverse (signedInverse A) = A := by
-  have hsq : ∀ k : ℕ, ((-1 : R) ^ k) * (-1) ^ k = 1 := fun k => by
-    rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
+  have hsq : ∀ k : ℕ, ((-1 : R) ^ k) * (-1) ^ k = 1 := fun k => by simp [← mul_pow]
   have hinv : (fun i j => (-1) ^ i * ((-1) ^ j * A i j)) =
       unitriangularInverse (signedInverse A) := by
     refine eq_unitriangularInverse_of_sum_mul (isLowerUnitriangular_signedInverse A).diagonal
       (fun hij => by rw [hA.lower hij, mul_zero, mul_zero]) fun i j => ?_
     have hrow := sum_unitriangularInverse_mul hA i j
-    calc
-      ∑ k ∈ Finset.range (i + 1),
-          signedInverse A i k * ((-1) ^ k * ((-1) ^ j * A k j)) =
-          (-1) ^ i * ((-1) ^ j *
-            ∑ k ∈ Finset.range (i + 1), unitriangularInverse A i k * A k j) := by
-        rw [Finset.mul_sum, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        rw [signedInverse_apply]
-        linear_combination ((-1) ^ i * (-1) ^ j * unitriangularInverse A i k * A k j) *
-          hsq k
-      _ = if i = j then 1 else 0 := by
-        rw [hrow]
-        split_ifs with hij
-        · subst hij
-          rw [mul_one, hsq]
-        · rw [mul_zero, mul_zero]
+    have hmul : ∑ k ∈ Finset.range (i + 1),
+        signedInverse A i k * ((-1) ^ k * ((-1) ^ j * A k j)) =
+        (-1) ^ i * ((-1) ^ j *
+          ∑ k ∈ Finset.range (i + 1), unitriangularInverse A i k * A k j) := by
+      simp only [Finset.mul_sum, signedInverse_apply]
+      exact Finset.sum_congr rfl fun k _ => by
+        linear_combination ((-1) ^ i * (-1) ^ j * unitriangularInverse A i k * A k j) * hsq k
+    rw [hmul, hrow]
+    split_ifs with hij <;> simp [hij, hsq]
   funext i j
   rw [signedInverse_apply, ← hinv]
   linear_combination ((-1) ^ j * (-1) ^ j * A i j) * hsq i + A i j * hsq j

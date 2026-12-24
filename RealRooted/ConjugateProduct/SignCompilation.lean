@@ -63,14 +63,11 @@ theorem signature_eq_signVariations (hA : A.IsHermitian) :
   classical
   obtain ⟨hp, hn⟩ := RealRooted.countP_roots_eq_signVariations_of_splits hA.splits_charpoly
   rw [← hp, ← hn]
-  have he : A.charpoly.roots = Finset.univ.val.map hA.eigenvalues :=
-    hA.roots_charpoly_eq_eigenvalues
-  rw [he, Multiset.countP_map, Multiset.countP_map]
-  have hdet : IsUnit (hA.eigenvectorUnitary : Matrix ι ι ℝ).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp Unitary.isUnit_coe
+  rw [hA.roots_charpoly_eq_eigenvalues, Multiset.countP_map, Multiset.countP_map]
   conv_lhs => rw [hA.spectral_theorem]
   rw [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
-    Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.signature_congr hdet,
+    Matrix.conjTranspose_eq_transpose_of_trivial,
+    Matrix.signature_congr ((Matrix.isUnit_iff_isUnit_det _).mp Unitary.isUnit_coe),
     Matrix.signature_diagonal]
   simp only [Function.comp_def, ← Finset.filter_val]
   change (∑ i, if 0 < hA.eigenvalues i then (1 : ℤ)
@@ -79,14 +76,9 @@ theorem signature_eq_signVariations (hA : A.IsHermitian) :
       ((Finset.univ.filter fun i => hA.eigenvalues i < 0).card : ℤ)
   rw [Finset.card_filter, Finset.card_filter, Nat.cast_sum, Nat.cast_sum,
     ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro i _
-  by_cases hp : 0 < hA.eigenvalues i
-  · have hn : ¬hA.eigenvalues i < 0 := by linarith
-    simp only [hp, hn, ite_true, ite_false, Nat.cast_one, Nat.cast_zero, sub_zero]
-  · by_cases hn : hA.eigenvalues i < 0
-    · simp only [hp, hn, ite_true, ite_false, Nat.cast_one, Nat.cast_zero, zero_sub]
-    · simp only [hp, hn, ite_false, Nat.cast_zero, sub_zero]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  split_ifs <;> simp_all
+  linarith
 
 /-- The positive and negative characteristic-root counts are exactly the
 Descartes variations, using the monic reflected characteristic polynomial in

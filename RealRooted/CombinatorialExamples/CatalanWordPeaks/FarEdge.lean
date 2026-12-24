@@ -62,25 +62,19 @@ private theorem shifted_top_two {m : ℕ} {P : ℝ[X]} {r : Fin m → ℝ}
     Q.coeff (m-1) = P.leadingCoeff * (∑ i, (1 + r i)) ∧
     2 * Q.coeff (m-2) = P.leadingCoeff *
       ((∑ i, (1 + r i))^2 - ∑ i, (1 + r i)^2) := by
-  classical
   dsimp only
   let v : Multiset ℝ := Finset.univ.val.map (fun i : Fin m => 1 + r i)
   have hc : v.card = m := by simp [v]
-  have hva : v.sum = ∑ i, (1 + r i) := rfl
-  have hvb : (v.map (fun b => b^2)).sum = ∑ i, (1 + r i)^2 := by
-    simp only [v, Multiset.map_map]; rfl
   have hf : (∏ i, (X + C (1 + r i))) = (v.map (fun a => X + C a)).prod := by
-    simp only [v, Multiset.map_map]; rfl
-  rw [shifted_factorization hdeg hroots, hf, coeff_C_mul, coeff_C_mul]
-  rw [Multiset.prod_X_add_C_coeff v (show m-1 ≤ v.card by lia),
-      Multiset.prod_X_add_C_coeff v (show m-2 ≤ v.card by lia)]
-  rw [hc, show m-(m-1)=1 by lia, show m-(m-2)=2 by lia, RealRooted.Samuelson.esymm_one, hva]
-  constructor
-  · rfl
-  · have hs := RealRooted.Samuelson.sum_map_sq_eq v
-    rw [hva, hvb] at hs
-    rw [show (∑ i, (1 + r i))^2 - ∑ i, (1 + r i)^2 = 2*v.esymm 2 by linarith only [hs]]
-    ring
+    simp only [v, Multiset.map_map, Finset.prod_map_val, Function.comp_apply]
+  rw [shifted_factorization hdeg hroots, hf, coeff_C_mul, coeff_C_mul,
+    Multiset.prod_X_add_C_coeff v (show m-1 ≤ v.card by lia),
+    Multiset.prod_X_add_C_coeff v (show m-2 ≤ v.card by lia), hc,
+    show m-(m-1)=1 by lia, show m-(m-2)=2 by lia, RealRooted.Samuelson.esymm_one]
+  have hs : ∑ i, (1 + r i) ^ 2 = (∑ i, (1 + r i)) ^ 2 - 2 * v.esymm 2 :=
+    by simpa only [v, Multiset.map_map, Finset.sum_map_val, Function.comp_apply] using
+      RealRooted.Samuelson.sum_map_sq_eq v
+  exact ⟨rfl, by linear_combination P.leadingCoeff * hs⟩
 
 /-- Two coefficient bounds separate the largest root from every competitor. -/
 private theorem far_root_bounds {m : ℕ} {P : ℝ[X]} {r : Fin m → ℝ}

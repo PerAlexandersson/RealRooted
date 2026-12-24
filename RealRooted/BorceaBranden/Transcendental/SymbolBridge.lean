@@ -476,32 +476,17 @@ theorem signedRightBoxReciprocal_involutive
       MvPolynomial.C ((-1 : ℂ) ^ (∑ i, β i)) * p := by
   classical
   ext e
-  rw [coeff_signedRightBoxReciprocal, MvPolynomial.coeff_C_mul]
-  let E : (τ ⊕ σ →₀ ℕ) ≃ (τ →₀ ℕ) × (σ →₀ ℕ) :=
-    Finsupp.sumFinsuppEquivProdFinsupp
-  by_cases hle : (E e).2 ≤ β
-  · change (Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β at hle
-    rw [ite_eq_left hle, coeff_signedRightBoxReciprocal]
-    have hsub : β - (E e).2 ≤ β := fun i => Nat.sub_le _ _
-    have hpair :
-        Finsupp.sumFinsuppEquivProdFinsupp
-            ((E e).1.sumElim (β - (E e).2)) =
-          ((E e).1, β - (E e).2) := by
-      change E (E.symm ((E e).1, β - (E e).2)) = _
-      rw [E.apply_symm_apply]
-    rw [hpair, ite_eq_left hsub]
-    have hsubsub : β - (β - (E e).2) = (E e).2 := tsub_tsub_cancel_of_le hle
-    have he : (E e).1.sumElim (E e).2 = e := by
-      change E.symm (E e) = e
-      rw [E.symm_apply_apply]
-    rw [hsubsub, he, ← mul_assoc]
-    have hinner :
-        (∑ i, (β i - (β - (E e).2) i)) = ∑ i, (E e).2 i := by
-      change (∑ i, (β - (β - (E e).2)) i) = _
-      rw [hsubsub]
-    rw [hinner, neg_one_pow_box_sub_mul β (E e).2 hle]
-  · change ¬(Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β at hle
-    rw [ite_eq_right hle, coeff_eq_zero_of_right_degree hdegree hle, mul_zero]
+  obtain ⟨a, b, rfl⟩ : ∃ (a : τ →₀ ℕ) (b : σ →₀ ℕ), e = a.sumElim b :=
+    ⟨_, _, (Finsupp.sumFinsuppEquivProdFinsupp.symm_apply_apply e).symm⟩
+  have hE (a : τ →₀ ℕ) (b : σ →₀ ℕ) :
+      Finsupp.sumFinsuppEquivProdFinsupp (a.sumElim b) = (a, b) :=
+    Finsupp.sumFinsuppEquivProdFinsupp.apply_symm_apply (a, b)
+  simp only [coeff_signedRightBoxReciprocal, MvPolynomial.coeff_C_mul, hE]
+  by_cases hle : b ≤ β
+  · simp only [hle, tsub_le_self, ite_true, Finsupp.tsub_apply,
+      tsub_tsub_cancel_of_le (Finsupp.le_def.mp hle _), tsub_tsub_cancel_of_le hle]
+    rw [← mul_assoc, neg_one_pow_box_sub_mul β b hle]
+  · rw [ite_eq_right hle, coeff_eq_zero_of_right_degree hdegree (by rwa [hE]), mul_zero]
 
 /-- Stability is equivalent before and after the signed right-box reciprocal. -/
 theorem signedRightBoxReciprocal_stable_iff

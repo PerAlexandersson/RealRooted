@@ -312,25 +312,18 @@ theorem shortKernelNorm_le {i : ℕ} (hi : 0 < i) (k : ℕ) :
   rw [shortKernelNorm_eq, shortKernel_eq_sum hi]
   apply (coefficientNorm_sum_le (by norm_num) _ _).trans
   rw [shortKernelScale, sum_mul]
-  apply sum_le_sum
-  intro j _
+  refine sum_le_sum fun j _ => ?_
   by_cases hj : j + 1 ∣ i
   · rw [ite_eq_left hj, sum_mul]
     apply (coefficientNorm_sum_le (by norm_num) _ _).trans
-    apply sum_le_sum
-    intro d hd
-    have hq : (j + 1) / d ≤ i :=
-      (Nat.div_le_self _ _).trans (Nat.le_of_dvd hi hj)
-    rw [C_mul_X_pow_eq_monomial, coefficientNorm_monomial]
-    have hp : (4 / 5 : ℚ) ^ (i - (j + 1) / d) =
-        (5 / 4 : ℚ) ^ ((j + 1) / d) * (4 / 5 : ℚ) ^ i := by
-      rw [show (5 / 4 : ℚ) = (4 / 5 : ℚ)⁻¹ by norm_num, inv_pow,
-        mul_comm ((4 / 5 : ℚ) ^ ((j + 1) / d))⁻¹, ← div_eq_mul_inv,
-        eq_div_iff (pow_ne_zero _ (by norm_num)), ← pow_add, Nat.sub_add_cancel hq]
-    exact (mul_le_mul_of_nonneg_right
+    refine sum_le_sum fun d _ => ?_
+    have hq : (j + 1) / d ≤ i := (Nat.div_le_self _ _).trans (Nat.le_of_dvd hi hj)
+    rw [C_mul_X_pow_eq_monomial, coefficientNorm_monomial, pow_sub₀ _ (by norm_num) hq]
+    refine (mul_le_mul_of_nonneg_right
       (show |(μ d : ℚ)| ≤ 1 from by exact_mod_cast ArithmeticFunction.abs_moebius_le_one)
-      (by positivity)).trans_eq
-      (by rw [one_mul, hp])
+      (by positivity)).trans_eq ?_
+    rw [one_mul, div_eq_inv_mul, mul_comm, ← inv_pow]
+    norm_num
   · rw [ite_eq_right hj, coefficientNorm_zero]
     positivity
 

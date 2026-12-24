@@ -30,33 +30,23 @@ theorem sign_at_far_left {p : K[X]} (hpos : ∀ k, k ≤ p.natDegree → 0 < p.c
     (hbig : ∑ k ∈ Finset.range p.natDegree, p.coeff k < p.coeff p.natDegree * R) :
     0 < (-1 : K) ^ p.natDegree * p.eval (-R) := by
   classical
-  have hR0 : (0 : K) < R := lt_of_lt_of_le one_pos hR
-  have hcd : 0 < p.coeff p.natDegree := hpos p.natDegree (le_refl _)
-  have herase : (Finset.range (p.natDegree + 1)).erase p.natDegree
-      = Finset.range p.natDegree := by
-    ext y
-    simp only [Finset.mem_erase, Finset.mem_range]
-    lia
-  have hRd : (0 : K) < R ^ p.natDegree := by positivity
-  have hdom : ∑ k ∈ (Finset.range (p.natDegree + 1)).erase p.natDegree,
-      |p.coeff k| * R ^ k < |p.coeff p.natDegree| * R ^ p.natDegree := by
-    rw [herase, abs_of_pos hcd]
-    have hstep : ∀ k ∈ Finset.range p.natDegree,
-        |p.coeff k| * R ^ k ≤ p.coeff k * R ^ (p.natDegree - 1) := by
-      intro k hk
-      rw [Finset.mem_range] at hk
-      rw [abs_of_pos (hpos k (by lia))]
-      refine mul_le_mul_of_nonneg_left ?_ (le_of_lt (hpos k (by lia)))
-      exact pow_le_pow_right₀ hR (by lia)
-    refine lt_of_le_of_lt (Finset.sum_le_sum hstep) ?_
-    rw [← Finset.sum_mul]
-    have hR1 : (0 : K) < R ^ (p.natDegree - 1) := by positivity
-    have hpow : R ^ (p.natDegree - 1) * R = R ^ p.natDegree := by
-      rw [← pow_succ]
-      congr 1
-      lia
-    nlinarith [hbig, hR1, hpow, hcd]
-  exact sign_of_dominant hR0 (Nat.lt_succ_self _) (Nat.lt_succ_self _) hcd hdom
+  set d := p.natDegree with hd
+  have hcd : 0 < p.coeff d := hpos d le_rfl
+  have hR0 : (0 : K) < R := one_pos.trans_le hR
+  refine sign_of_dominant hR0 (Nat.lt_succ_self _) (Nat.lt_succ_self _) hcd ?_
+  rw [Finset.range_add_one, Finset.erase_insert Finset.notMem_range_self, abs_of_pos hcd]
+  calc
+    ∑ k ∈ Finset.range d, |p.coeff k| * R ^ k
+        ≤ ∑ k ∈ Finset.range d, p.coeff k * R ^ (d - 1) :=
+      Finset.sum_le_sum fun k hk => by
+        have hk := Finset.mem_range.mp hk
+        have hc := hpos k (by lia)
+        rw [abs_of_pos hc]
+        gcongr
+        lia
+    _ = (∑ k ∈ Finset.range d, p.coeff k) * R ^ (d - 1) := (Finset.sum_mul ..).symm
+    _ < p.coeff d * R * R ^ (d - 1) := by gcongr
+    _ = _ := by rw [mul_assoc, ← pow_succ', Nat.sub_add_cancel hd1]
 
 /-- Positive coefficients make the constant term dominate sufficiently near
 the origin. -/

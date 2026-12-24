@@ -84,28 +84,17 @@ theorem shiftedJacobi_interlaces_shift_both (n : ℕ) {α β : ℝ}
       rw [show shiftedJacobi 0 (α + 1) (β + 1) = 1 by simp [shiftedJacobi]]
       exact interlaces_one_linear (natDegree_shiftedJacobi 1 hα hβ)
   | succ n =>
-      let c : ℝ := -(n + 1 + α + β + 2)
-      have hc : c ≠ 0 := by
-        dsimp [c]
-        linarith
-      have hderivative :
-          (shiftedJacobi (n + 1 + 1) α β).derivative =
-            C c * shiftedJacobi (n + 1) (α + 1) (β + 1) := by
-        simpa [c, Nat.cast_add, Nat.cast_one] using
-          derivative_shiftedJacobi (n + 1) α β
-      have hscaled :
-          StrictInterl (C c * shiftedJacobi (n + 1) (α + 1) (β + 1))
-            (shiftedJacobi (n + 1 + 1) α β) := by
-        rw [← hderivative]
-        exact (derivative_interlaces_of_natDegree_ne_zero
-          (shiftedJacobi_splits (n + 1 + 1) hα hβ) (by
-            rw [natDegree_shiftedJacobi (n + 1 + 1) hα hβ]
-            lia)).toStrictInterl
-      have hunscaled := hscaled.C_mul_left (inv_ne_zero hc)
-      rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul] at hunscaled
-      apply hunscaled.toInterlaces
-      rw [natDegree_shiftedJacobi (n + 1) (by linarith) (by linarith),
-        natDegree_shiftedJacobi (n + 1 + 1) hα hβ]
+      let c : ℝ := -(((n + 1 : ℕ) : ℝ) + α + β + 2)
+      have hc : c ≠ 0 := (neg_neg_of_pos (by linarith)).ne
+      have hf := natDegree_shiftedJacobi (n + 1 + 1) hα hβ
+      have hj := natDegree_shiftedJacobi (n + 1) (α := α + 1) (β := β + 1) (by linarith)
+        (by linarith)
+      have hI := (derivative_interlaces_of_natDegree_ne_zero
+        (shiftedJacobi_splits (n + 1 + 1) hα hβ) (by lia)).toStrictInterl.C_mul_left
+          (inv_ne_zero hc)
+      rw [derivative_shiftedJacobi (n + 1) α β, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hc,
+        C_1, one_mul] at hI
+      exact hI.toInterlaces (by lia)
 
 private theorem exists_shiftedJacobiMonic_beta_add_one_linearCombination_scalars
     (k : ℕ) {A B D p₀ p₁ p₂ : ℝ} {x y z : ℝ[X]} (hA : 0 < A) (hB : 0 < B) (hD : 0 < D)
