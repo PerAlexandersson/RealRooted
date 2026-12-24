@@ -171,28 +171,14 @@ lemma peakDestroySlot_filter {n : ℕ} (π : Equiv.Perm (Fin n))
   rcases p with ⟨⟨v, hv⟩, b⟩
   ext w
   simp only [Finset.mem_filter, Finset.mem_erase]
-  constructor
-  · rintro ⟨hw, hbefore, hafter⟩
-    refine ⟨?_, hw⟩
-    intro hwv
-    subst w
+  refine ⟨fun ⟨hw, h1, h2⟩ => ⟨fun hwv => ?_, hw⟩, fun ⟨hwv, hw⟩ => ⟨hw, fun h => ?_, fun h => ?_⟩⟩
+  · subst hwv
     cases b
-    · exact hbefore rfl
-    · exact hafter rfl
-  · rintro ⟨hwv, hw⟩
-    refine ⟨hw, ?_, ?_⟩
-    · intro heq
-      have heq' : peakDestroySlot π (⟨⟨v, hv⟩, b⟩) =
-          peakDestroySlot π (⟨⟨w, hw⟩, false⟩) := by
-        simpa [peakDestroySlot] using heq
-      have hpairs := peakDestroySlot_injective π heq'
-      exact hwv ((congrArg (fun q => q.1.1) hpairs).symm)
-    · intro heq
-      have heq' : peakDestroySlot π (⟨⟨v, hv⟩, b⟩) =
-          peakDestroySlot π (⟨⟨w, hw⟩, true⟩) := by
-        simpa [peakDestroySlot] using heq
-      have hpairs := peakDestroySlot_injective π heq'
-      exact hwv ((congrArg (fun q => q.1.1) hpairs).symm)
+    exacts [h1 rfl, h2 rfl]
+  · exact hwv (congrArg (·.1.1) (peakDestroySlot_injective π
+      (a₂ := (⟨⟨w, hw⟩, false⟩ : {v // v ∈ peakValues π} × Bool)) h)).symm
+  · exact hwv (congrArg (·.1.1) (peakDestroySlot_injective π
+      (a₂ := (⟨⟨w, hw⟩, true⟩ : {v // v ∈ peakValues π} × Bool)) h)).symm
 
 lemma filter_eq_peakValues_of_not_mem_peakDestroySlots {n : ℕ}
     (π : Equiv.Perm (Fin n)) (slot : Fin (n + 1))

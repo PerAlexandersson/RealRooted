@@ -80,34 +80,25 @@ theorem polynomial_pair_rotated_squares (p : ℂ[X]) (x : ℂ) :
 theorem paired_coeff_ne_zero_of_twoRaySector {x : ℂ} (hx : 0 < x.re) {p : ℂ[X]}
     (hpzero : p.eval 0 ≠ 0) (hroots : ∀ r ∈ p.roots, r ∈ twoRaySector x)
     {n : ℕ} (hn : n ≤ p.natDegree) : (p * p.comp (-X)).coeff (2 * n) ≠ 0 := by
-  have hp : p ≠ 0 := by intro h; simp [h] at hpzero
-  have hx0 : x ≠ 0 := by intro h; simp [h] at hx
-  let q := rotatedSquareProduct x p.roots
+  have hp : p ≠ 0 := by rintro rfl; simp at hpzero
+  have hx0 : x ≠ 0 := by rintro rfl; simp at hx
+  set q := rotatedSquareProduct x p.roots with hq
   have hqroots : ∀ z ∈ q.roots, 0 < z.re := by
     intro z hz
-    rw [roots_rotatedSquareProduct] at hz
+    rw [hq, roots_rotatedSquareProduct] at hz
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hz
-    have hr0 : r ≠ 0 := by
-      intro h
-      apply hpzero
-      have hev : p.eval r = 0 := (mem_roots hp).mp hr
-      simpa only [h] using hev
-    exact twoRaySector_mul_sq_re_pos hx (hroots r hr) hr0
-  have hconvex : Convex ℝ {z : ℂ | 0 < z.re} :=
-    (convex_Ioi (0 : ℝ)).linear_preimage Complex.reLm
+    exact twoRaySector_mul_sq_re_pos hx (hroots r hr)
+      (by rintro rfl; exact hpzero ((mem_roots hp).mp hr))
   have hqcoeff : q.coeff n ≠ 0 := by
-    apply coeff_ne_zero_of_roots_mem_convex hconvex (by simp)
+    apply coeff_ne_zero_of_roots_mem_convex
+      ((convex_Ioi (0 : ℝ)).linear_preimage Complex.reLm) (by simp)
       (monic_rotatedSquareProduct x p.roots).ne_zero hqroots
     simpa [q, natDegree_rotatedSquareProduct,
       ← (IsAlgClosed.splits p).natDegree_eq_card_roots] using hn
   have h := congrArg (fun f : ℂ[X] => f.coeff (2 * n))
     (polynomial_pair_rotated_squares p x)
-  rw [coeff_C_mul, coeff_C_mul, coeff_expand_mul' (by decide),
-    comp_C_mul_X_coeff] at h
+  rw [coeff_C_mul, coeff_C_mul, coeff_expand_mul' (by decide), comp_C_mul_X_coeff] at h
   intro heq
-  rw [heq, mul_zero] at h
-  exact (mul_ne_zero
-    (mul_ne_zero (pow_ne_zero 2 (leadingCoeff_ne_zero.mpr hp)) (pow_ne_zero _ (by norm_num)))
-    (mul_ne_zero hqcoeff (pow_ne_zero n hx0))) h.symm
+  exact hqcoeff (by simpa [heq, hp, hx0] using h)
 
 end RealRooted.TuranHurwitz

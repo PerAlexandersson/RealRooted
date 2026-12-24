@@ -33,7 +33,7 @@ private lemma get_ofFn_eq_apply
   change (List.ofFn x)[j] = x ⟨j, by simpa using hj⟩
   convert (List.getElem_ofFn (f := x) (i := j) (by simpa using hj)) using 2
 
-private lemma pairwise_ge_of_rootSlot_points
+private theorem pairwise_ge_of_rootSlot_points
     {f : ℝ[X]} (hf : f.Splits) {n : ℕ} (hn : n = f.natDegree + 1)
     (x : Fin n → ℝ)
     (hslot : ∀ j (hj : j < n),
@@ -42,29 +42,15 @@ private lemma pairwise_ge_of_rootSlot_points
           have : j < f.natDegree + 1 := by simpa [hn] using hj
           simpa [rootSeqDesc_length hf] using this⟩) :
     (List.ofFn x).Pairwise (· ≥ ·) := by
-  refine List.pairwise_ofFn.2 ?_
-  intro i j hij
-  have hroot_ne : rootSeqDesc f ≠ [] :=
-    CommonInterleaver.rootSeqDesc_ne_nil_of_natDegree_pos hf (by lia)
-  have hi_slot : i.1 < (rootSeqDesc f).length + 1 := by
-    have : i.1 < f.natDegree + 1 := by simpa [hn] using i.2
-    simpa [rootSeqDesc_length hf] using this
-  have hj_slot : j.1 < (rootSeqDesc f).length + 1 := by
-    have : j.1 < f.natDegree + 1 := by simpa [hn] using j.2
-    simpa [rootSeqDesc_length hf] using this
-  have hxi : x i ∈ rootSlotInterval (rootSeqDesc f) ⟨i.1, hi_slot⟩ := by simpa using hslot i.1 i.2
-  have hxj : x j ∈ rootSlotInterval (rootSeqDesc f) ⟨j.1, hj_slot⟩ := by simpa using hslot j.1 j.2
-  exact
-    CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt
-      (rs := rootSeqDesc f)
-      hroot_ne
-      rootSeqDesc_pairwise
-      (i := i.1) (j := j.1)
-      (by simpa using hij)
-      (by simpa using hj_slot)
-      hxi hxj
+  refine List.pairwise_ofFn.2 fun i j hij => ?_
+  have hlen := rootSeqDesc_length hf
+  have := i.2
+  have := j.2
+  exact CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt
+    (CommonInterleaver.rootSeqDesc_ne_nil_of_natDegree_pos hf (by lia)) rootSeqDesc_pairwise
+    hij (by lia) (hslot i.1 i.2) (hslot j.1 j.2)
 
-private lemma pairwise_ge_of_shifted_rootSlot_points
+private theorem pairwise_ge_of_shifted_rootSlot_points
     {f : ℝ[X]} (hf : f.Splits) {n : ℕ} (hn : n = f.natDegree)
     (x : Fin n → ℝ)
     (hslot : ∀ j (hj : j < n),
@@ -73,29 +59,13 @@ private lemma pairwise_ge_of_shifted_rootSlot_points
           have : j < f.natDegree := by simpa [hn] using hj
           simpa [rootSeqDesc_length hf] using Nat.succ_lt_succ this⟩) :
     (List.ofFn x).Pairwise (· ≥ ·) := by
-  refine List.pairwise_ofFn.2 ?_
-  intro i j hij
-  have hroot_ne : rootSeqDesc f ≠ [] :=
-    CommonInterleaver.rootSeqDesc_ne_nil_of_natDegree_pos hf (by lia)
-  have hi_slot : i.1 + 1 < (rootSeqDesc f).length + 1 := by
-    have : i.1 < f.natDegree := by simpa [hn] using i.2
-    simpa [rootSeqDesc_length hf] using Nat.succ_lt_succ this
-  have hj_slot : j.1 + 1 < (rootSeqDesc f).length + 1 := by
-    have : j.1 < f.natDegree := by simpa [hn] using j.2
-    simpa [rootSeqDesc_length hf] using Nat.succ_lt_succ this
-  have hxi : x i ∈ rootSlotInterval (rootSeqDesc f) ⟨i.1 + 1, hi_slot⟩ := by
-    simpa using hslot i.1 i.2
-  have hxj : x j ∈ rootSlotInterval (rootSeqDesc f) ⟨j.1 + 1, hj_slot⟩ := by
-    simpa using hslot j.1 j.2
-  exact
-    CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt
-      (rs := rootSeqDesc f)
-      hroot_ne
-      rootSeqDesc_pairwise
-      (i := i.1 + 1) (j := j.1 + 1)
-      (by lia)
-      (by simpa using hj_slot)
-      hxi hxj
+  refine List.pairwise_ofFn.2 fun i j hij => ?_
+  have hlen := rootSeqDesc_length hf
+  have := i.2
+  have := j.2
+  exact CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt
+    (CommonInterleaver.rootSeqDesc_ne_nil_of_natDegree_pos hf (by lia)) rootSeqDesc_pairwise
+    (by lia) (by lia) (hslot i.1 i.2) (hslot j.1 j.2)
 
 /-- A common right interleaver gives matching shifted-slot intersections for a
 close-degree pair.  For all but the last shifted slot we use the corresponding

@@ -42,24 +42,18 @@ theorem pairHasCommonInterleaver_of_posCombo_succDegree
       (fun {_} hμ => hfg.isRealRooted_add_right hμ) hf_pos hg_pos hsucc
   have hg_rr : g ≠ 0 ∧ g.Splits :=
     hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hsucc
-  have hcomp : Compatible f g :=
-    Compatible.of_posComboRealRooted_succDegree hfg hf_pos hg_pos hsucc hf_split
   obtain ⟨hc1, hc2⟩ :=
     succDegreeRootCrossing_of_rootCountAbove hf_split hg_rr.2 hsucc <|
       rootCountAbove_diff_le_one_of_nonRoot_isRoot hf_pos.ne_zero hg_rr.1 <|
         compatibleSuccDegree_rootCountAbove_diff_le_one_of_nonRoot
-          hcomp hf_pos hg_pos hsucc hf_split
-  have hlenf : (rootSeqDesc f).length = f.natDegree := rootSeqDesc_length hf_split
-  have hleng : (rootSeqDesc g).length = g.natDegree := rootSeqDesc_length hg_rr.2
-  refine pairHasCommonInterleaver_of_succDegree_slotIntersections
-    hf_pos.ne_zero hg_rr.1 hf_split hg_rr.2 hsucc ?_
-  intro j _
-  exact
-    rootSlotInterval_inter_nonempty_of_crossing (rootSeqDesc f) (rootSeqDesc g)
-      rootSeqDesc_pairwise rootSeqDesc_pairwise
-      (by rw [hleng, hlenf, hsucc])
-      (fun k hk1 hk2 => hc1 k hk1 (by rw [hlenf] at hk2; exact hk2))
-      (fun k hk1 hk2 => hc2 k hk1 (by rw [hlenf] at hk2; exact hk2))
-      j _ _
+          (Compatible.of_posComboRealRooted_succDegree hfg hf_pos hg_pos hsucc hf_split)
+          hf_pos hg_pos hsucc hf_split
+  have hlenf := rootSeqDesc_length hf_split
+  have hleng := rootSeqDesc_length hg_rr.2
+  exact pairHasCommonInterleaver_of_succDegree_slotIntersections
+    hf_pos.ne_zero hg_rr.1 hf_split hg_rr.2 hsucc fun j _ =>
+      rootSlotInterval_inter_nonempty_of_crossing (rootSeqDesc f) (rootSeqDesc g)
+        rootSeqDesc_pairwise rootSeqDesc_pairwise (by lia)
+        (fun k hk1 hk2 => hc1 k hk1 (by lia)) (fun k hk1 hk2 => hc2 k hk1 (by lia)) j _ _
 
 end RealRooted

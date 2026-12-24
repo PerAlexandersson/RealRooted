@@ -52,35 +52,18 @@ of interior peaks; this is the degree assertion in `thm:permutationPeaks`. -/
 theorem peakPolynomial_natDegree (n : ℕ) :
     (peakPolynomial n).natDegree = (n - 1) / 2 := by
   classical
-  let d := (n - 1) / 2
-  have hzero : ∀ k, d < k → (peakPolynomial n).coeff k = 0 := by
-    intro k hk
+  have hle (π : Equiv.Perm (Fin n)) : π.peakCount ≤ (n - 1) / 2 := by
+    rw [← RealRooted.peakValues_card_eq_peakCount, Nat.le_div_iff_mul_le two_pos, mul_comm]
+    exact RealRooted.card_peakValues_le π |>.trans' (by lia)
+  refine natDegree_eq_of_le_of_coeff_ne_zero
+    (natDegree_le_iff_coeff_eq_zero.mpr fun k hk => ?_) ?_
+  · rw [peakPolynomial_coeff]
+    exact_mod_cast Finset.card_eq_zero.mpr
+      (Finset.filter_eq_empty_iff.mpr fun π _ => ((hle π).trans_lt hk).ne)
+  · obtain ⟨π, hπ⟩ := RealRooted.exists_card_peakValues_eq n
     rw [peakPolynomial_coeff]
-    have hempty :
-        (Finset.univ.filter fun π : Equiv.Perm (Fin n) => π.peakCount = k) = ∅ := by
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro π hπ
-      have hcard := RealRooted.card_peakValues_le π
-      have hcount := RealRooted.peakValues_card_eq_peakCount π
-      rw [Finset.mem_filter] at hπ
-      have hbound : π.peakCount ≤ d := by
-        rw [← hcount]
-        exact (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr
-          (by simpa [Nat.mul_comm] using hcard)
-      exact (not_lt_of_ge hbound) (hπ.2 ▸ hk)
-    simp [Equiv.Perm.peakNumber, hempty]
-  have htop : 0 < (peakPolynomial n).coeff d := by
-    rw [peakPolynomial_coeff]
-    obtain ⟨π, hπ⟩ := RealRooted.exists_card_peakValues_eq n
-    have hmem : π ∈
-        Finset.univ.filter (fun σ : Equiv.Perm (Fin n) => σ.peakCount = d) := by
-      simp [← RealRooted.peakValues_card_eq_peakCount, hπ, d]
-    have hc : 0 < Equiv.Perm.peakNumber n d := by
-      rw [Equiv.Perm.peakNumber]
-      exact Finset.card_pos.mpr ⟨π, hmem⟩
-    exact_mod_cast hc
-  exact natDegree_eq_of_le_of_coeff_ne_zero
-    (natDegree_le_iff_coeff_eq_zero.mpr hzero) htop.ne'
+    exact_mod_cast (Finset.card_pos.mpr
+      ⟨π, by simp [← RealRooted.peakValues_card_eq_peakCount, hπ]⟩).ne'
 
 /-- Every coefficient of the actual peak enumerator is nonnegative. -/
 theorem peakPolynomial_hasNonnegCoeffs (n : ℕ) :

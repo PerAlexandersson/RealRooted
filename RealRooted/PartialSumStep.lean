@@ -54,31 +54,18 @@ theorem partialSum_step
     StrictInterl (C (1 : ℝ) * (A₁ + A₂) + C c * (X * S)) (X * S) ∧
       ((C (1 : ℝ) * (A₁ + A₂) + C c * (X * S)) ≠ 0 ∧
         (C (1 : ℝ) * (A₁ + A₂) + C c * (X * S)).Splits) := by
-  -- the degree shift on each plain term
-  have hA₁ : StrictInterl A₁ (X * S) := strictInterl_mul_X_of_strictInterl_of_nonneg h₁ hSnn h₁nn
-  have hA₂ : StrictInterl A₂ (X * S) := strictInterl_mul_X_of_strictInterl_of_nonneg h₂ hSnn h₂nn
-  -- the two-term right cone
-  have hcone0 : Interl (A₁ + A₂) (X * S) :=
-    interl_add_left_of_common_right_of_nonneg hA₁.toInterl hA₂.toInterl h₁nn h₂nn
-  have hA₁0 : A₁ ≠ 0 := hA₁.1.1
+  have hA₁ := strictInterl_mul_X_of_strictInterl_of_nonneg h₁ hSnn h₁nn
+  have hA₂ := strictInterl_mul_X_of_strictInterl_of_nonneg h₂ hSnn h₂nn
   have hsum0 : A₁ + A₂ ≠ 0 := by
     rw [add_comm]
-    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero h₂nn h₁nn hA₁0
-  have hXS0 : X * S ≠ 0 := hA₁.2.1.1
-  have hcone : StrictInterl (A₁ + A₂) (X * S) := by
-    rcases hcone0 with h | h | h
-    · exact absurd h hsum0
-    · exact absurd h hXS0
-    · exact h
-  -- positive leading coefficients
-  have hsum_pos : HasPosLeadingCoeff (A₁ + A₂) :=
-    (h₁nn.add h₂nn).pos_leadingCoeff hsum0
-  have hXS_nn : HasNonnegCoeffs (X * S) := hSnn.X_mul
-  have hXS_pos : HasPosLeadingCoeff (X * S) := hXS_nn.pos_leadingCoeff hXS0
-  refine ⟨?_, ?_⟩
-  · exact hcone.nonneg_combo_right hsum_pos hXS_pos zero_le_one hc.le (Or.inl zero_lt_one)
-  · exact hcone.isRealRooted_nonneg_combo hsum_pos hXS_pos zero_le_one hc.le
-      (Or.inl zero_lt_one)
+    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero h₂nn h₁nn hA₁.1.1
+  have hcone : StrictInterl (A₁ + A₂) (X * S) :=
+    ((interl_add_left_of_common_right_of_nonneg hA₁.toInterl hA₂.toInterl h₁nn h₂nn).resolve_left
+      hsum0).resolve_left hA₁.2.1.1
+  have hsum_pos := (h₁nn.add h₂nn).pos_leadingCoeff hsum0
+  have hXS_pos := hSnn.X_mul.pos_leadingCoeff hA₁.2.1.1
+  exact ⟨hcone.nonneg_combo_right hsum_pos hXS_pos zero_le_one hc.le (Or.inl zero_lt_one),
+    hcone.isRealRooted_nonneg_combo hsum_pos hXS_pos zero_le_one hc.le (Or.inl zero_lt_one)⟩
 
 /-- The left half of the sandwich: under the hypotheses of `partialSum_step`,
 `A₁ + A₂` precedes `A₁ + A₂ + c * X * S`. -/

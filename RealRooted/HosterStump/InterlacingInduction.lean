@@ -321,30 +321,21 @@ private theorem path_diag (n : ℕ) (t b : ℕ → ℝ[X])
     (hb : ∀ i j, i < j → j ≤ n + 1 → Interl (b i) (b j))
     (hdiag : Interl (t n) (b 1)) (hend : Interl (t 0) (b (n + 1)))
     {i j : ℕ} (hi : i ≤ n) (hj1 : 1 ≤ j) (hj : j ≤ n + 1) : Interl (t i) (b j) := by
-  obtain ⟨F, hFt, hFb⟩ : ∃ F : ℕ → ℝ[X], (∀ p, p ≤ n → F p = t p) ∧
-      (∀ p, n < p → F p = b (p - n)) :=
-    ⟨fun p => if p ≤ n then t p else b (p - n), fun p hp => by simp [hp],
-      fun p hp => by simp [Nat.not_le.2 hp]⟩
-  have hchain := interl_chain_of_consecutive_of_endpoint F 0 (2 * n + 1) (fun k _ hk => by
+  have hchain := interl_chain_of_consecutive_of_endpoint
+    (fun p => if p ≤ n then t p else b (p - n)) 0 (2 * n + 1) (fun k _ hk => by
       by_cases h1 : k ≤ n
-      · rw [hFt k h1]
-        exact htne k h1
-      · rw [hFb k (by lia)]
-        exact hbne (k - n) (by lia) (by lia))
+      · simpa [h1] using htne k h1
+      · simpa [h1] using hbne (k - n) (by lia) (by lia))
     (fun k _ hk => by
       by_cases h1 : k + 1 ≤ n
-      · rw [hFt k (by lia), hFt (k + 1) h1]
-        exact ht k (k + 1) (by lia) h1
+      · simpa [h1, show k ≤ n by lia] using ht k (k + 1) (by lia) h1
       by_cases h2 : k = n
       · subst h2
-        rwa [hFt k le_rfl, hFb (k + 1) (by lia), show k + 1 - k = 1 by lia]
-      · rw [hFb k (by lia), hFb (k + 1) (by lia)]
-        exact hb (k - n) (k + 1 - n) (by lia) (by lia))
-    (by
-      rw [hFt 0 (by lia), hFb (2 * n + 1) (by lia), show 2 * n + 1 - n = n + 1 by lia]
-      exact hend)
-  have := hchain i (n + j) (by lia) (by lia) (by lia)
-  rwa [hFt i hi, hFb (n + j) (by lia), Nat.add_sub_cancel_left] at this
+        simpa using hdiag
+      · simpa [h2, show ¬ k ≤ n by lia, h1, show k + 1 - n = k - n + 1 by lia] using
+          hb (k - n) (k - n + 1) (by lia) (by lia))
+    (by simpa [show 2 * n + 1 - n = n + 1 by lia, show ¬ 2 * n + 1 ≤ n by lia] using hend)
+  simpa [hi, show ¬ n + j ≤ n by lia] using hchain i (n + j) (by lia) (by lia) (by lia)
 
 private theorem nn_top (n : ℕ) (T : Finset ℕ) (k : ℕ) : HasNonnegCoeffs (top n T k) :=
   hasNonnegCoeffs_refined n k ∅ (T.erase 0)

@@ -93,27 +93,11 @@ private theorem paperThreeBlock_degreeOf_nonTarget_le_one
     (paperThreeBlock T f).degreeOf (Sum.inr k) ≤ 1 := by
   classical
   rw [paperThreeBlock]
-  refine (MvPolynomial.degreeOf_sum_le (Sum.inr k) Finset.univ
-    (fun m : OneBox sigma =>
-      MvPolynomial.rename paperTargetEmbedding
-          (T (MvPolynomial.basisDegreeOfLE
-            (R := ℂ) (fun _ : sigma => 1) m)) *
-        MvPolynomial.rename Sum.inr
-          (pairedProduct (signedBasisMonomial m) f.1))).trans ?_
-  apply Finset.sup_le
-  intro m _hm
-  refine (MvPolynomial.degreeOf_mul_le (Sum.inr k)
-    (MvPolynomial.rename paperTargetEmbedding
-      (T (MvPolynomial.basisDegreeOfLE
-        (R := ℂ) (fun _ : sigma => 1) m)))
-    (MvPolynomial.rename Sum.inr
-      (pairedProduct (signedBasisMonomial m) f.1))).trans ?_
+  refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun m _ => ?_)
+  refine (MvPolynomial.degreeOf_mul_le _ _ _).trans ?_
   rw [degreeOf_rename_paperTargetEmbedding_eq_zero, zero_add]
-  have hf : MvPolynomial.IsMultiaffine f.1 :=
-    (MvPolynomial.mem_degreeOfLE_iff_degreeOf f.1).mp f.2
-  exact ((isMultiaffine_pairedProduct
-    (signedBasisMonomial_isMultiaffine m) hf).rename Sum.inr_injective)
-      (Sum.inr k)
+  exact ((isMultiaffine_pairedProduct (signedBasisMonomial_isMultiaffine m)
+    ((MvPolynomial.mem_degreeOfLE_iff_degreeOf f.1).mp f.2)).rename Sum.inr_injective) (Sum.inr k)
 
 /-- The source and input coordinates paired by the paper's contractions are
 affine. No condition is imposed on target-coordinate degrees. -/

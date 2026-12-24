@@ -32,25 +32,16 @@ private theorem partial_fraction_bounds {a b c q : ℝ}
     let A := s + d * q
     0 < A ∧ |a * A - b * (d - (a + 2 * c) * q)| ≤ A := by
   dsimp
-  have hb1 : b < 1 := by linarith
-  have ha1 : a ≤ 1 - b := by linarith
-  have haLt : a < 1 := by linarith
-  have hdpos : 0 < 1 - b := by linarith
-  have hs0 : 0 ≤ a + 2 * b * c := by positivity
-  have hs1 : a + 2 * b * c ≤ 1 + b := by nlinarith
-  have hA : 0 < a + 2 * b * c + (1 - b) * q := by positivity
-  have hend0 : 0 ≤ (1 - a) * (a + 2 * b * c) + b * (1 - b) := by positivity
-  have has : a * (a + 2 * b * c) ≤ (1 - b) * (1 + b) :=
-    mul_le_mul ha1 hs1 hs0 (by linarith)
-  have hend1 : 0 ≤ 1 - b ^ 2 - a * (a + 2 * b * c) := by nlinarith
-  refine ⟨hA, abs_le.mpr ⟨?_, ?_⟩⟩
-  · have hpos : 0 ≤ (a + 2 * b * c) * (1 + a + q) + (1 - b) * (q - b) :=
-      add_nonneg (mul_nonneg hs0 (by positivity)) (mul_nonneg (by linarith) (by linarith))
-    nlinarith only [hpos]
-  · have hpos := add_nonneg
-      (mul_nonneg (sub_nonneg.mpr hq1) hend0)
-      (mul_nonneg hq0.le hend1)
-    nlinarith only [hpos]
+  have hd : 0 < 1 - b := by linarith
+  have hs : 0 ≤ a + 2 * b * c := by positivity
+  have h1 : 0 ≤ 1 - b ^ 2 - a * (a + 2 * b * c) := by
+    nlinarith [mul_le_mul (show a ≤ 1 - b by linarith) (show a + 2 * b * c ≤ 1 + b by nlinarith) hs
+      hd.le]
+  refine ⟨add_pos_of_nonneg_of_pos hs (mul_pos hd hq0), abs_le.mpr ⟨?_, ?_⟩⟩
+  · nlinarith only [mul_nonneg hs (show 0 ≤ 1 + a + q by positivity),
+      mul_nonneg hd.le (sub_nonneg.2 hbq)]
+  · nlinarith only [mul_nonneg (sub_nonneg.2 hq1) (add_nonneg
+      (mul_nonneg (show 0 ≤ 1 - a by linarith) hs) (mul_nonneg hb hd.le)), mul_nonneg hq0.le h1]
 
 /-- The coefficient form of the contraction theorem. The numerator parameter
 includes both endpoints `b ≤ q ≤ 1`; the constant term of the cofactor is one.

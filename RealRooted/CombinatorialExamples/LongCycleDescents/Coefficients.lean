@@ -298,8 +298,7 @@ def packedCount (n q k : ℕ) : ℕ :=
 /-- The scalar encoding computes exactly the same count as the proved array DP. -/
 theorem packedCount_eq {n q : ℕ} (hq : 0 < q) (k : ℕ) :
     packedCount n q k = positiveCountDP n q k := by
-  have positive : ∀ p ∈ positiveFactors n q k, 0 < p.1 := by
-    intro p hp
+  have positive : ∀ p ∈ positiveFactors n q k, 0 < p.1 := fun p hp => by
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hp
     exact Nat.succ_pos _
   let p := ((positiveFactors n q k).map (fun a ↦ lengthFactor n a.1 a.2)).prod
@@ -307,21 +306,12 @@ theorem packedCount_eq {n q : ℕ} (hq : 0 < q) (k : ℕ) :
     change _ < q ^ n + 1
     rw [← countTable_correct n _ positive hd, positiveCountDP_at_cap hd]
     apply Nat.lt_succ_of_le
-    by_cases zero : d = 0
-    · subst d
-      change 1 ≤ q ^ n
-      exact Nat.one_le_pow n q hq
-    · exact positiveCountDP_le_words (Nat.pos_of_ne_zero zero) |>.trans
-        (Nat.pow_le_pow_right hq hd)
+    rcases d.eq_zero_or_pos with rfl | hd0
+    · exact Nat.one_le_pow n q hq
+    · exact positiveCountDP_le_words hd0 |>.trans (Nat.pow_le_pow_right hq hd)
   dsimp only [packedCount]
-  rw [codedProduct_eq _ _ _ positive]
-  have modulus :
-      p.eval (cutoffRadix n q) % cutoffRadix n q ^ (n + 1) /
-          cutoffRadix n q ^ n % cutoffRadix n q =
-        p.eval (cutoffRadix n q) / cutoffRadix n q ^ n % cutoffRadix n q := by
-    rw [pow_succ, Nat.mod_mul_right_div_self, Nat.mod_mod]
-  rw [modulus, eval_radix_digit _ (by simp only [cutoffRadix]; positivity) p n
-    (fun _ hd ↦ bounded hd)]
+  rw [codedProduct_eq _ _ _ positive, pow_succ, Nat.mod_mul_right_div_self, Nat.mod_mod,
+    eval_radix_digit _ (by simp only [cutoffRadix]; positivity) p n fun _ hd ↦ bounded hd]
   exact (countTable_correct n _ positive le_rfl).symm
 
 /-- Alphabet counts produced by compressed products. -/

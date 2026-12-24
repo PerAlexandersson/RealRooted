@@ -81,27 +81,20 @@ theorem paired_coeff_positiveEuler_derivative {b : ℝ} (hb : 0 < b) (N : ℕ)
     (hp : ∀ z ∈ p.roots, z ∈ twoRaySector x) {m n : ℕ} (hmn : m + n ≤ p.natDegree) :
     let q := derivative^[m] (positiveEuler b N p)
     (q * q.comp (-X)).coeff (2 * n) ≠ 0 := by
-  have hpne : p ≠ 0 := by intro h; simp [h] at hpzero
   let f := positiveEuler b N p
-  have hfdegree : f.natDegree = p.natDegree := natDegree_positiveEuler hb N hpne
+  have hfdegree : f.natDegree = p.natDegree :=
+    natDegree_positiveEuler hb N (by rintro rfl; simp at hpzero)
   have hfzero : f.eval 0 ≠ 0 := by rwa [eval_zero_positiveEuler hb]
-  have hfne : f ≠ 0 := by intro h; simp [h] at hfzero
-  let S := twoRaySector x ∩ {z : ℂ | z.re < 0}
-  have hS : Convex ℝ S := (convex_twoRaySector x).inter
-    ((convex_Iio (0 : ℝ)).linear_preimage Complex.reLm)
-  have hfroots : ∀ z ∈ f.roots, z ∈ S := by
-    intro z hz
+  have hfne : f ≠ 0 := fun h => hfzero (by simp [h])
+  have hS := (convex_twoRaySector x).inter ((convex_Iio (0 : ℝ)).linear_preimage Complex.reLm)
+  have hfroots : ∀ z ∈ f.roots, z ∈ twoRaySector x ∩ {z : ℂ | z.re < 0} := fun z hz => by
     have hcone := roots_positiveEuler hb N hpzero hp z hz
-    have hz0 : z ≠ 0 := by
-      intro h
-      have hev : f.eval z = 0 := (mem_roots hfne).mp hz
-      exact hfzero (by simpa only [h] using hev)
-    exact ⟨hcone, twoRaySector_re_neg hx hcone hz0⟩
-  have hm : m ≤ f.natDegree := by rw [hfdegree]; lia
+    exact ⟨hcone, twoRaySector_re_neg hx hcone
+      (by rintro rfl; exact hfzero ((mem_roots hfne).mp hz))⟩
   have hconst : (derivative^[m] f).eval 0 ≠ 0 := by
-    have h := coeff_ne_zero_of_roots_mem_convex hS (by simp [S]) hfne hfroots hm
     rw [← coeff_zero_eq_eval_zero, coeff_iterate_derivative, Nat.zero_add, nsmul_eq_mul]
-    exact mul_ne_zero (by exact_mod_cast (Nat.descFactorial_pos.mpr le_rfl).ne') h
+    exact mul_ne_zero (by exact_mod_cast (Nat.descFactorial_pos.mpr le_rfl).ne')
+      (coeff_ne_zero_of_roots_mem_convex hS (by simp) hfne hfroots (by lia))
   apply paired_coeff_ne_zero_of_twoRaySector hx hconst
   · exact fun z hz => (iterate_derivative_roots_mem_convex hS hfroots m z hz).1
   · rw [natDegree_iterate_derivative_eq, hfdegree]

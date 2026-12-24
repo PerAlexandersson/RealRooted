@@ -141,21 +141,13 @@ theorem parityRowSeries_zero_eq (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
       map_mul, map_pow,
       map_sqSubst_hessenbergCoeffs, PowerSeries.map_C, PowerSeries.map_X]
     simp [hD, sqSubst]
-  have h1 : PowerSeries.expand 2 two_ne_zero (PowerSeries.map sqSubst
-      (hessenbergDenominator (n := n + 1 + n) (parityBlock A) * parityU A)) = 1 := by
-    rw [hB]; simp
-  rw [map_mul, map_mul, hmapDen, map_sub, map_pow, map_mul, PowerSeries.expand_C,
+  have h1 := congrArg (fun s => PowerSeries.expand 2 two_ne_zero (PowerSeries.map sqSubst s)) hB
+  simp only [map_mul, hmapDen, map_sub, map_pow, map_one, PowerSeries.expand_C,
     PowerSeries.expand_X] at h1
-  have hC : PowerSeries.C (X ^ 2 : ℝ[X]) = PowerSeries.C X * PowerSeries.C X := by
-    rw [← map_mul, sq]
-  have key : parityDenominator A 0 * ((PowerSeries.expand 2 two_ne_zero D +
-      PowerSeries.C X * PowerSeries.X) *
-      PowerSeries.expand 2 two_ne_zero (PowerSeries.map sqSubst (parityU A))) = 1 := by
-    rw [hC] at h1
-    simp only [parityDenominator, ← hD, map_zero, zero_mul, add_zero]
-    linear_combination h1
-  exact left_inv_eq_right_inv
-    (PowerSeries.invOfUnit_mul _ _ (by simpa using constantCoeff_parityDenominator A 0)) key
+  refine left_inv_eq_right_inv
+    (PowerSeries.invOfUnit_mul _ _ (by simpa using constantCoeff_parityDenominator A 0)) ?_
+  simp only [parityDenominator, ← hD, map_zero, zero_mul, add_zero]
+  linear_combination h1
 
 lemma coeff_map_sqSubst_parityU (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (m : ℕ) :
     PowerSeries.coeff m (PowerSeries.map sqSubst (parityU A)) =

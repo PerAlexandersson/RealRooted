@@ -146,66 +146,35 @@ namespace PositiveSplitRootCountPair
 theorem pairHasCommonInterleaver_of_sameDegree {f g : ℝ[X]}
     (h : PositiveSplitRootCountPair f g) (hdeg : g.natDegree = f.natDegree) :
     ∃ h' : ℝ[X], StrictInterl f h' ∧ StrictInterl g h' := by
-  have hcount : ∀ x : ℝ,
-      ((f.roots.filter (x < ·)).card : ℤ) -
-          (g.roots.filter (x < ·)).card ≤ 1 ∧
-        ((g.roots.filter (x < ·)).card : ℤ) -
-          (f.roots.filter (x < ·)).card ≤ 1 :=
-    rootCountAbove_diff_le_one_of_nonRoot_isRoot
-      h.left_pos.ne_zero h.right_pos.ne_zero
-      (fun _ hfx hgx => h.rootCountAbove_bounds_of_nonRoot hfx hgx)
-  have hcross :=
-    rootCrossing_of_rootCountAbove_diff_le_one
-      h.left_splits h.right_splits hdeg hcount
-  have hlenf : (rootSeqDesc f).length = f.natDegree :=
-    rootSeqDesc_length h.left_splits
-  have hleng : (rootSeqDesc g).length = g.natDegree :=
-    rootSeqDesc_length h.right_splits
+  have hcross := rootCrossing_of_rootCountAbove_diff_le_one h.left_splits h.right_splits hdeg
+    (rootCountAbove_diff_le_one_of_nonRoot_isRoot h.left_pos.ne_zero h.right_pos.ne_zero
+      fun _ hfx hgx => h.rootCountAbove_bounds_of_nonRoot hfx hgx)
+  have hlenf := rootSeqDesc_length h.left_splits
+  have hleng := rootSeqDesc_length h.right_splits
   exact
     pairHasCommonInterleaver_of_sameDegree_slotIntersections
-      h.left_pos.ne_zero h.right_pos.ne_zero h.left_splits h.right_splits hdeg <|
-        fun j hj =>
-          rootSlotInterval_inter_nonempty_of_sameDegree_crossing
-            (rootSeqDesc f) (rootSeqDesc g)
-            rootSeqDesc_pairwise rootSeqDesc_pairwise
-            (by rw [hleng, hlenf, hdeg])
-            (fun k hk1 hk2 => hcross.1 k hk1 (by rw [hlenf] at hk2; exact hk2))
-            (fun k hk1 hk2 => hcross.2 k hk1 (by rw [hlenf] at hk2; exact hk2))
-            j (by rw [hlenf]; exact hj) (by rw [hleng, hdeg]; exact hj)
+      h.left_pos.ne_zero h.right_pos.ne_zero h.left_splits h.right_splits hdeg fun j hj =>
+        rootSlotInterval_inter_nonempty_of_sameDegree_crossing
+          (rootSeqDesc f) (rootSeqDesc g) rootSeqDesc_pairwise rootSeqDesc_pairwise (by lia)
+          (fun k hk1 hk2 => hcross.1 k hk1 (by lia)) (fun k hk1 hk2 => hcross.2 k hk1 (by lia))
+          j (by lia) (by lia)
 
 theorem pairHasCommonInterleaver_of_succDegree {f g : ℝ[X]}
     (h : PositiveSplitRootCountPair f g)
     (hdeg : g.natDegree = f.natDegree + 1) :
     ∃ h' : ℝ[X], StrictInterl f h' ∧ StrictInterl g h' := by
-  have hcount : ∀ x : ℝ,
-      ((f.roots.filter (x < ·)).card : ℤ) -
-          (g.roots.filter (x < ·)).card ≤ 1 ∧
-        ((g.roots.filter (x < ·)).card : ℤ) -
-          (f.roots.filter (x < ·)).card ≤ 1 :=
-    rootCountAbove_diff_le_one_of_nonRoot_isRoot
-      h.left_pos.ne_zero h.right_pos.ne_zero
-      (fun _ hfx hgx => h.rootCountAbove_bounds_of_nonRoot hfx hgx)
-  have hcross :=
-    succDegreeRootCrossing_of_rootCountAbove
-      h.left_splits h.right_splits hdeg hcount
-  have hlenf : (rootSeqDesc f).length = f.natDegree :=
-    rootSeqDesc_length h.left_splits
-  have hleng : (rootSeqDesc g).length = g.natDegree :=
-    rootSeqDesc_length h.right_splits
+  have hcross := succDegreeRootCrossing_of_rootCountAbove h.left_splits h.right_splits hdeg
+    (rootCountAbove_diff_le_one_of_nonRoot_isRoot h.left_pos.ne_zero h.right_pos.ne_zero
+      fun _ hfx hgx => h.rootCountAbove_bounds_of_nonRoot hfx hgx)
+  have hlenf := rootSeqDesc_length h.left_splits
+  have hleng := rootSeqDesc_length h.right_splits
   exact
     pairHasCommonInterleaver_of_succDegree_slotIntersections
-      h.left_pos.ne_zero h.right_pos.ne_zero h.left_splits h.right_splits hdeg <|
-        fun j hj =>
-          rootSlotInterval_inter_nonempty_of_crossing
-            (rootSeqDesc f) (rootSeqDesc g)
-            rootSeqDesc_pairwise rootSeqDesc_pairwise
-            (by rw [hleng, hlenf, hdeg])
-            (fun k hk1 hk2 => hcross.1 k hk1 (by rw [hlenf] at hk2; exact hk2))
-            (fun k hk1 hk2 => hcross.2 k hk1 (by rw [hlenf] at hk2; exact hk2))
-            j (by rw [hlenf]; exact hj)
-            (by
-              rw [hleng, hdeg]
-              exact Nat.lt_succ_of_lt hj)
+      h.left_pos.ne_zero h.right_pos.ne_zero h.left_splits h.right_splits hdeg fun j hj =>
+        rootSlotInterval_inter_nonempty_of_crossing
+          (rootSeqDesc f) (rootSeqDesc g) rootSeqDesc_pairwise rootSeqDesc_pairwise (by lia)
+          (fun k hk1 hk2 => hcross.1 k hk1 (by lia)) (fun k hk1 hk2 => hcross.2 k hk1 (by lia))
+          j (by lia) (by lia)
 
 /-- Common-interleaver constructor for the reverse successor-degree
 orientation. -/
