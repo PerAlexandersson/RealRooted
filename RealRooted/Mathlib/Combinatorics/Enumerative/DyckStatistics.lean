@@ -70,33 +70,16 @@ private def S : ℕ → ℕ → Finset (List DyckStep)
       (if a+1 ≤ b+1 then (S a (b+1)).image (U :: ·) else ∅)
 termination_by a b => a + b
 
-private lemma mem_S {l : List DyckStep} {a b : ℕ} :
+private theorem mem_S {l : List DyckStep} {a b : ℕ} :
     l ∈ S a b ↔ l.count U = a ∧ l.count D = b ∧ Good l := by
   induction l generalizing a b with
   | nil =>
     cases a <;> cases b <;> simp [S, good_nil]
     split_ifs <;> simp
   | cons x l ih =>
-    cases x with
-    | U => cases a <;> cases b <;> simp [S, good_cons] <;> grind
-    | D =>
-      cases a with
-      | zero =>
-        cases b <;> simp [S, good_cons]
-        grind
-      | succ a =>
-        cases b with
-        | zero => simp [S, good_cons]
-        | succ b =>
-          simp only [S, add_le_add_iff_right, Finset.mem_union, Finset.mem_image,
-            cons.injEq, true_and, exists_eq_right, ih, ne_eq, reduceCtorEq,
-            not_false_eq_true, count_cons_of_ne, count_cons_self,
-            Nat.add_right_cancel_iff, good_cons]
-          have hEmpty : D :: l ∉ (∅ : Finset (List DyckStep)) := Finset.notMem_empty _
-          have hGood : ∀ r : List DyckStep, Good r → r.count U ≤ r.count D := by
-            intro r hr
-            simpa using hr 0
-          split_ifs <;> simp only [hEmpty] at * <;> grind
+    have hGood : ∀ r : List DyckStep, Good r → r.count U ≤ r.count D := fun r hr => by
+      simpa using hr 0
+    cases x <;> cases a <;> cases b <;> simp [S, good_cons, ih] <;> grind
 
 private lemma good_le {l : List DyckStep} (h : Good l) : l.count U ≤ l.count D := by
   simpa using h 0
@@ -282,7 +265,7 @@ private lemma id3 {a : ℕ} (ha : a ≠ 0) (k : ℕ) : fT a (a-1) k = 0 := by
   simp [fT, mul_comm]
 
 
-private lemma main_ind (n : ℕ) : ∀ a b, a + b = n → a ≤ b → ∀ k,
+private theorem main_ind (n : ℕ) : ∀ a b, a + b = n → a ≤ b → ∀ k,
     (cU a b k : ℤ) = fU a b k ∧ (cD a b k : ℤ) = fD a b k := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
@@ -290,27 +273,19 @@ private lemma main_ind (n : ℕ) : ∀ a b, a + b = n → a ≤ b → ∀ k,
   constructor
   · rcases a with _ | a
     · simp [cU_zero, fU]
-    · rw [cU_succ, ite_eq_left hab, ← id2 hab]
-      obtain ⟨h1, h2⟩ := ih (a + b) (by lia) a b rfl (by lia) k
-      split_ifs with hk
-      · simp [h1]
-      · obtain ⟨-, h3⟩ := ih (a + b) (by lia) a b rfl (by lia) (k - 1)
-        push_cast
-        rw [h1, h3]
+    · have ih1 := ih (a + b) (by lia) a b rfl (by lia)
+      rw [cU_succ, ite_eq_left hab, ← id2 hab]
+      split_ifs <;> simp [(ih1 k).1, (ih1 (k - 1)).2]
   · rcases b with _ | b
     · simp [cD_zero, fD]
     · rw [cD_succ, cT_eq]
       simp only [fD, Nat.add_one_ne_zero, ite_false, add_tsub_cancel_right]
       rcases Nat.lt_or_ge b a with h | h
-      · have ha : a = b + 1 := by lia
-        have h3 := id3 (Nat.add_one_ne_zero b) k
-        rw [add_tsub_cancel_right] at h3
-        rw [cU_gt h, cD_gt h, ite_eq_right (by lia), ha, h3]
-        simp
+      · obtain rfl : a = b + 1 := by lia
+        rw [cU_gt h, cD_gt h, ite_eq_right (by lia)]
+        simpa using (id3 b.succ_ne_zero k).symm
       · obtain ⟨h1, h2⟩ := ih (a + b) (by lia) a b rfl h k
-        rw [← id1 h k]
-        push_cast
-        rw [h1, h2]
+        simp [← id1 h k, h1, h2]
 
 private lemma cT_diag (n k : ℕ) : (cT n n k : ℤ) = fT n n k := by
   obtain ⟨h1, h2⟩ := main_ind (n + n) n n rfl le_rfl k

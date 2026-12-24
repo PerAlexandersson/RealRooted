@@ -50,38 +50,25 @@ theorem literalWordDescentRefined_zero (m : ℕ) (i : Fin m) :
     literalWordDescentRefined m 0 i = 1 := by
   simp [literalWordDescentRefined]
 
+/-- Splitting off the last letter of a word. -/
+private theorem sum_snoc_split {M : Type*} [AddCommMonoid M] {m r : ℕ}
+    (F : (Fin (r + 1) → Fin m) → M) :
+    ∑ w, F w = ∑ x : Fin m, ∑ w : Fin r → Fin m, F (Fin.snoc w x : Fin (r + 1) → Fin m) := by
+  symm
+  simpa only [Fintype.sum_prod_type] using
+    Fintype.sum_equiv (Fin.snocEquiv fun _ => Fin m)
+      (fun x : Fin m × (Fin r → Fin m) => F (Fin.snoc x.2 x.1)) F fun _ => rfl
+
 /-- Splitting the penultimate letter gives the reversed-last-letter threshold
 recurrence for the literal refined enumerators. -/
 theorem literalWordDescentRefined_succ (m r : ℕ) (i : Fin m) :
     literalWordDescentRefined m (r + 1) i =
       ∑ j : Fin m, (if j < i then X else 1) * literalWordDescentRefined m r j := by
   unfold literalWordDescentRefined
-  rw [show (∑ w : Fin (r + 1) → Fin m,
-      (X : ℝ[X]) ^ (List.ofFn (Fin.snoc w i.rev)).descentCount) =
-      ∑ x : Fin m, ∑ w : Fin r → Fin m,
-        X ^ (List.ofFn (Fin.snoc (Fin.snoc w x) i.rev)).descentCount by
-    symm
-    simpa only [Fintype.sum_prod_type] using
-      Fintype.sum_equiv (Fin.snocEquiv fun _ => Fin m)
-        (fun x => X ^ (List.ofFn (Fin.snoc (Fin.snoc x.2 x.1) i.rev)).descentCount) _
-        (fun _ => rfl)]
-  have hrev : (∑ x : Fin m, ∑ w : Fin r → Fin m,
-      (X : ℝ[X]) ^ (List.ofFn (Fin.snoc (Fin.snoc w x) i.rev)).descentCount) =
-      ∑ j : Fin m, ∑ w : Fin r → Fin m,
-        (X : ℝ[X]) ^ (List.ofFn (Fin.snoc (Fin.snoc w j.rev) i.rev)).descentCount := by
-    symm
-    exact Fintype.sum_equiv Fin.revPerm
-      (fun j => ∑ w : Fin r → Fin m,
-        (X : ℝ[X]) ^ (List.ofFn (Fin.snoc (Fin.snoc w j.rev) i.rev)).descentCount)
-      (fun x => ∑ w : Fin r → Fin m,
-        (X : ℝ[X]) ^ (List.ofFn (Fin.snoc (Fin.snoc w x) i.rev)).descentCount)
-      (fun _ => rfl)
-  rw [hrev]
-  simp_rw [descentWeight_snoc]
-  simp only [Fin.snoc_last, Fin.rev_lt_rev]
-  apply Fintype.sum_congr
-  intro j
-  rw [Finset.mul_sum]
+  rw [sum_snoc_split]
+  refine Fintype.sum_equiv Fin.revPerm _ _ fun x => ?_
+  simp only [descentWeight_snoc, Fin.snoc_last, Finset.mul_sum, Fin.revPerm_apply, Fin.rev_rev,
+    Fin.rev_lt_iff.symm]
 
 /-- The literal all-word polynomial is the sum of its reversed-final-letter
 refinement. -/

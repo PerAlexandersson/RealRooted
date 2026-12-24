@@ -57,33 +57,19 @@ private lemma borosMollRow_natDegree (n : ℕ) :
   · rw [borosMollRow_coeff, ite_eq_left (by lia)]
     exact (bmCoeff_self_pos n).ne'
 
-private lemma logConcavityTransform_borosMollRow (n : ℕ) :
+private theorem logConcavityTransform_borosMollRow (n : ℕ) :
     RealRooted.Branden.logConcavityTransform (borosMollRow n) = bmM n := by
   ext i
   rw [RealRooted.Branden.coeff_logConcavityTransform, borosMollRow_natDegree, coeff_bmM]
   by_cases hi : i ≤ n
   · have hi' : i < n + 1 := by lia
-    rw [ite_eq_left hi, ite_eq_left hi']
-    simp only [borosMollRow_coeff, ite_eq_left hi']
-    by_cases hi0 : i = 0
-    · subst hi0
-      simp [bmL]
-    · simp only [ite_eq_right hi0]
-      have him : i - 1 < n + 1 := by lia
-      rw [ite_eq_left him]
-      by_cases hilast : i + 1 = n + 1
-      · have hzero : bmCoeff n (i + 1) = 0 := by
-          calc
-            bmCoeff n (i + 1) = bmCoeff n (n + 1) := congrArg (bmCoeff n) hilast
-            _ = 0 := bmCoeff_succ_self n
-        unfold bmL
-        rw [ite_eq_right hi0, hzero]
-        simp [hilast]
-      · have hip : i + 1 < n + 1 := by lia
-        rw [ite_eq_left hip]
-        simp [bmL, hi0]
-  · have hi' : ¬i < n + 1 := by lia
-    rw [ite_eq_right hi, ite_eq_right hi']
+    have h1 : (borosMollRow n).coeff (i + 1) = bmCoeff n (i + 1) := by
+      rw [borosMollRow_coeff]
+      split_ifs with h
+      · rfl
+      · rw [show i + 1 = n + 1 by lia, bmCoeff_succ_self]
+    simp [bmL, borosMollRow_coeff, hi, hi', h1, show i - 1 < n + 1 by lia]
+  · simp [hi, show ¬i < n + 1 by lia]
 
 private lemma bmM_hasNonnegCoeffs (n : ℕ) (hn : 1 ≤ n) :
     HasNonnegCoeffs (bmM n) := by

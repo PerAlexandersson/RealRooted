@@ -143,25 +143,14 @@ private theorem logSector_cut_difference {d : ℝ} (hd : 0 < d) (hD : d < 1)
   have hy : z.im = sectorAngle d (j.val + 1) := by simp [z, onCut, Complex.mul_im]
   have h₁ : j.val ≤ 4 := j.isLt.le
   have h₂ : j.val + 1 ≤ 4 := Nat.succ_le_of_lt j.isLt
-  have hz₁ : z.im ∈ Icc (sectorAngle d j.val) (sectorAngle d (j.val + 1)) :=
-    hy.symm ▸ ⟨(sectorAngle_step hd hD h₁).le, le_rfl⟩
-  have hz₂ : z.im ∈ Icc (sectorAngle d (j.val + 1)) (sectorAngle d (j.val + 1 + 1)) :=
-    hy.symm ▸ ⟨le_rfl, (sectorAngle_step hd hD h₂).le⟩
-  have hzc : exp z ≠ (scale d : ℂ) := by
-    intro he
-    apply exp_im_ne_zero_on_cut hd hD j.val j z
-    · right
-      simp [hy, liftedAngle]
-    · simp [he]
+  have hzc : exp z ≠ (scale d : ℂ) := fun he =>
+    exp_im_ne_zero_on_cut hd hD j.val j z (.inr (by simp [hy, liftedAngle])) (by simp [he])
   change logSector d n (j.val + 1) z - logSector d n j.val z = _
-  rw [logSector_eq_quotient hd hD n h₂ hz₂ hzc, logSector_eq_quotient hd hD n h₁ hz₁ hzc,
-    ← mul_sub, ← sub_div]
-  rw [show 1 - (exp z) ^ 2 - logBranch d (j.val + 1) z -
-      (1 - (exp z) ^ 2 - logBranch d j.val z) =
-        -(logBranch d (j.val + 1) z - logBranch d j.val z) by ring]
-  dsimp [z]
-  rw [logBranch_cut_difference]
-  ring
+  rw [logSector_eq_quotient hd hD n h₂ (hy.symm ▸ ⟨le_rfl, (sectorAngle_step hd hD h₂).le⟩) hzc,
+    logSector_eq_quotient hd hD n h₁
+      (hy.symm ▸ ⟨(sectorAngle_step hd hD h₁).le, le_rfl⟩) hzc]
+  linear_combination
+    (-(exp z)⁻¹ ^ n / (2 * exp z * ((scale d : ℂ) - exp z))) * logBranch_cut_difference d j x
 
 private theorem large_quotient_norm_le {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
     {z B : ℂ} (hz : 2 ≤ ‖z‖) (hB : B ^ 2 = quartic c z) :

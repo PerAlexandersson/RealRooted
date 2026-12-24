@@ -102,23 +102,16 @@ private theorem lowerReentrantCorner_coeff_nonneg_and_mono :
   | zero =>
       intro k
       rw [lowerReentrantCorner_zero, lowerReentrantCorner_one]
-      by_cases hk : k = 0
-      · subst k
-        simp
-      · simp [coeff_one, coeff_C, hk]
+      by_cases hk : k = 0 <;> simp [coeff_one, coeff_C, hk]
   | succ n ih =>
       intro k
-      have hk := ih k
-      constructor
-      · exact hk.1.trans hk.2
-      · rcases k with _ | k
-        · rw [show n + 1 + 1 = n + 2 by lia,
-            lowerReentrantCorner_coeff_zero_succ_succ]
-          nlinarith
-        · rw [show n + 1 + 1 = n + 2 by lia,
-            lowerReentrantCorner_coeff_succ_succ]
-          have hkPrev := ih k
-          nlinarith
+      refine ⟨(ih k).1.trans (ih k).2, ?_⟩
+      rw [show n + 1 + 1 = n + 2 by lia]
+      rcases k with _ | k
+      · rw [lowerReentrantCorner_coeff_zero_succ_succ]
+        nlinarith [ih 0]
+      · rw [lowerReentrantCorner_coeff_succ_succ]
+        nlinarith [ih k, ih (k + 1)]
 
 /-- Every coefficient is nonnegative. -/
 theorem lowerReentrantCorner_hasNonnegCoeffs (n : ℕ) :

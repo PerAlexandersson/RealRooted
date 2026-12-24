@@ -169,24 +169,18 @@ private theorem merge_core {K R A B C a b c : ℝ} (hK : 1 ≤ K) (hR : 1 ≤ R)
     (h1 : A * c ≤ B * b) (h2 : a * C ≤ A * c) :
     (A + a) * (C + c) * ((K + 1) * (R + 1)) ≤ (B + b) ^ 2 * (K * R) := by
   have hKR : 0 < K * R := by positivity
-  have hx0 : 0 ≤ A * c := mul_nonneg hA hc
-  have hy0 : 0 ≤ a * C := mul_nonneg ha hC
-  have hprod : (A * C * ((K + 1) * R)) * (a * c * (K * (R + 1))) ≤
-      (B ^ 2 * (K * (R - 1))) * (b ^ 2 * ((K - 1) * R)) :=
-    mul_le_mul hp hq (by positivity)
-      (mul_nonneg (sq_nonneg B) (mul_nonneg (by linarith) (by linarith)))
   have hxy : (A * c) * (a * C) * ((K + 1) * (R + 1)) ≤ (B * b) ^ 2 * ((K - 1) * (R - 1)) := by
     refine le_of_mul_le_mul_left ?_ hKR
-    linear_combination hprod
+    linear_combination mul_le_mul hp hq (by positivity)
+      (mul_nonneg (sq_nonneg B) (mul_nonneg (by linarith) (by linarith)))
   have hE3 : (K + 1) * (R + 1) * (A * c + a * C) ≤ (2 * K * R + 2) * (B * b) := by
     rcases (mul_nonneg hB hb).lt_or_eq with hs | hs
     · have h3 : (B * b) * (A * c + a * C) ≤ (B * b) ^ 2 + (A * c) * (a * C) := by
         nlinarith [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 (h2.trans h1))]
       refine le_of_mul_le_mul_left ?_ hs
       nlinarith [mul_le_mul_of_nonneg_left h3 (by positivity : (0:ℝ) ≤ (K + 1) * (R + 1))]
-    · have hx : A * c = 0 := by linarith
-      have hy : a * C = 0 := by linarith
-      rw [hx, hy, ← hs]; simp
+    · have hx : A * c = 0 := by linarith [mul_nonneg hA hc]
+      simp [hx, show a * C = 0 by linarith [mul_nonneg ha hC], ← hs]
   refine le_of_mul_le_mul_left ?_ hKR
   nlinarith [mul_le_mul_of_nonneg_left hp (by positivity : (0:ℝ) ≤ K * (R + 1)),
     mul_le_mul_of_nonneg_left hq (by positivity : (0:ℝ) ≤ R * (K + 1)),

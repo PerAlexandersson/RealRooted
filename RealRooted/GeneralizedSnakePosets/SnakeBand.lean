@@ -160,21 +160,10 @@ theorem mem_snakeIncomparableBoard_cells_iff {w : SnakeWord} {i j : ℕ} :
       cases hcr
   · rintro ⟨hi, hj, hR, hL⟩
     refine ⟨⟨by lia, by lia⟩, Bool.eq_false_iff.mpr fun h => ?_,
-      Bool.eq_false_iff.mpr fun h => ?_⟩
+      Bool.eq_false_iff.mpr fun h => ?_⟩ <;>
     · have hs := snakeReachSpec_of_reachableFuel h
       simp only [SnakeReachSpec, snakeRowCode, snakeColCode] at hs
-      rcases hs with ⟨h1, -⟩ | ⟨-, -, g, hg1, hg2, hl⟩ | ⟨h1, -⟩
-      · lia
-      · rw [hR g (by lia) (by lia)] at hl
-        cases hl
-      · lia
-    · have hs := snakeReachSpec_of_reachableFuel h
-      simp only [SnakeReachSpec, snakeRowCode, snakeColCode] at hs
-      rcases hs with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨-, -, g, hg1, hg2, hl⟩
-      · lia
-      · lia
-      · rw [hL g (by lia) (by lia)] at hl
-        cases hl
+      grind
 
 /-! ## Band cells -/
 

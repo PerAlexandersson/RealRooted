@@ -67,24 +67,16 @@ private theorem map_singleton_exponential {B : PowerSeries ℝ}
   rw [PowerSeries.map_subst (PowerSeries.HasSubst.of_constantCoeff_zero' harg),
     PowerSeries.map_exp]
   congr 1
-  change (PowerSeries.map (markedEvaluation D))
-    (PowerSeries.X + PowerSeries.C X * PowerSeries.map C B) = _
-  rw [map_add, PowerSeries.map_X, map_mul, PowerSeries.map_C]
   have hmap : PowerSeries.map (markedEvaluation D) (PowerSeries.map C B) =
       PowerSeries.map (PowerSeries.C.comp C) B := by
     change ((PowerSeries.map (markedEvaluation D)).comp (PowerSeries.map C)) B = _
-    rw [← PowerSeries.map_comp]
-    have hcomp : (markedEvaluation D).comp C = PowerSeries.C.comp C := by
-      apply RingHom.ext
-      intro a
-      change (C a : ℝ[X]).eval₂ _ _ = _
-      rw [eval₂_C]
-    rw [hcomp]
-  rw [hmap]
-  have hx : markedEvaluation D X = PowerSeries.C X * PowerSeries.map C D := by
-    change X.eval₂ _ _ = _
-    rw [eval₂_X]
-  rw [hx]
+    have hcomp : (markedEvaluation D).comp C = PowerSeries.C.comp C :=
+      RingHom.ext fun a => eval₂_C _ _
+    rw [← PowerSeries.map_comp, hcomp]
+  change (PowerSeries.map (markedEvaluation D))
+    (PowerSeries.X + PowerSeries.C X * PowerSeries.map C B) = _
+  rw [map_add, PowerSeries.map_X, map_mul, PowerSeries.map_C, hmap]
+  rw [show markedEvaluation D X = _ from eval₂_X _ _]
 
 /-- Coefficient extraction after parameter evaluation is the factorial
 Hadamard product. This is a polynomial identity, without PF hypotheses. -/

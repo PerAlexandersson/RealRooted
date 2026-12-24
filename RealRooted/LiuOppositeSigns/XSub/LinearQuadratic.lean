@@ -28,28 +28,13 @@ lemma lower_quadratic_root_le_singleton_root_of_positiveSplitRootCountPair_one_t
     {a b c : ℝ} (hab : a ≤ b) (hfroots : f.roots = {c})
     (hgroots : g.roots = {a, b}) :
     a ≤ c := by
-  by_contra hac
-  have hca : c < a := lt_of_not_ge hac
-  let x : ℝ := (a + c) / 2
-  have hcx : c < x := by
-    dsimp [x]
-    linarith
-  have hxa : x ≤ a := by
-    dsimp [x]
-    linarith
-  have hxb : x ≤ b := hxa.trans hab
+  by_contra! hac
+  obtain ⟨x, hcx, hxa⟩ : ∃ x, c < x ∧ x ≤ a := ⟨(a + c) / 2, by linarith, by linarith⟩
   have hcount := h.count.right_sub_le_one x
   have hf_count : rootCountAtOrAbove f x = 0 := by
-    rw [rootCountAtOrAbove, hfroots]
-    rw [Multiset.filter_singleton (fun r : ℝ => x ≤ r),
-      ite_eq_right (not_le.mpr hcx)]
-    simp
+    simp [rootCountAtOrAbove, hfroots, Multiset.filter_singleton, hcx]
   have hg_count : rootCountAtOrAbove g x = 2 := by
-    rw [rootCountAtOrAbove, hgroots]
-    simp only [Multiset.insert_eq_cons]
-    rw [Multiset.filter_cons_of_pos ({b} : Multiset ℝ) hxa]
-    rw [Multiset.filter_singleton (fun r : ℝ => x ≤ r), ite_eq_left hxb]
-    simp
+    simp [rootCountAtOrAbove, hgroots, Multiset.filter_singleton, hxa, hxa.trans hab]
   rw [hf_count, hg_count] at hcount
   norm_num at hcount
 

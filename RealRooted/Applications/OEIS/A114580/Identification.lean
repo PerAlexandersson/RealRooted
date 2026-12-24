@@ -35,22 +35,14 @@ theorem map_logarithmDenominator :
     map AddMonoidAlgebra.commRingEquiv.toRingHom logarithmDenominator =
       map LaurentPolynomial.C quadraticLinear - laurentMonomial laurentLeading 1 -
         laurentMonomial X (-1) := by
-  have hT (j : ℤ) :
-      AddMonoidAlgebra.commRingEquiv.toRingHom
-        (Polynomial.C (LaurentPolynomial.T j : LaurentPolynomial ℝ)) =
-          (LaurentPolynomial.T j : LaurentPolynomial (Polynomial ℝ)) := by
-    change AddMonoidAlgebra.commRingEquiv
-      (AddMonoidAlgebra.single 0 (AddMonoidAlgebra.single j (1 : ℝ))) =
-        AddMonoidAlgebra.single j 1
-    rw [AddMonoidAlgebra.commRingEquiv_single_single]
-    rfl
+  have hT (j : ℤ) : AddMonoidAlgebra.commRingEquiv.toRingHom
+      (Polynomial.C (LaurentPolynomial.T j : LaurentPolynomial ℝ)) =
+        (LaurentPolynomial.T j : LaurentPolynomial (Polynomial ℝ)) :=
+    AddMonoidAlgebra.commRingEquiv_single_single _ _ _
   have hX : AddMonoidAlgebra.commRingEquiv.toRingHom
       (Polynomial.X : Polynomial (LaurentPolynomial ℝ)) =
-        LaurentPolynomial.C (Polynomial.X : Polynomial ℝ) := by
-    change AddMonoidAlgebra.commRingEquiv
-      (AddMonoidAlgebra.single 1 (AddMonoidAlgebra.single 0 (1 : ℝ))) =
-        AddMonoidAlgebra.single 0 (AddMonoidAlgebra.single 1 1)
-    exact AddMonoidAlgebra.commRingEquiv_single_single _ _ _
+        LaurentPolynomial.C (Polynomial.X : Polynomial ℝ) :=
+    AddMonoidAlgebra.commRingEquiv_single_single _ _ _
   have hmul : (C (LaurentPolynomial.T 1) : PowerSeries (LaurentPolynomial (Polynomial ℝ))) *
       C (LaurentPolynomial.T (-1)) = 1 := by
     rw [← map_mul, ← LaurentPolynomial.T_add]
