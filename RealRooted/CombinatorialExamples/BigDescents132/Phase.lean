@@ -202,33 +202,16 @@ theorem alphaRay_diff_lt_arctan {σ x w₁ w₂ k : ℝ} (hx : 0 ≤ x) (hw₁ :
 theorem ray_conj_factor_eq (σ x : ℝ) :
     1 - (fzc σ * (1 + (x : ℂ))) / starRingEnd ℂ (fzc σ) =
       -Complex.exp ((fth σ : ℂ) * Complex.I) * u0Ray σ x := by
-  have hzc := fzc_polar σ
-  have hconj : starRingEnd ℂ (fzc σ) = (fR σ : ℂ) * Complex.exp (-((fth σ : ℂ) * Complex.I)) := by
-    rw [hzc, map_mul, Complex.conj_ofReal, ← Complex.exp_conj]
-    simp [Complex.conj_ofReal]
   have hRne : (fR σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fR_pos σ).ne'
   have hdiv : fzc σ / starRingEnd ℂ (fzc σ) = Complex.exp ((fth σ : ℂ) * Complex.I) ^ 2 := by
-    rw [hconj, hzc, mul_div_mul_left _ _ hRne, ← Complex.exp_sub, sub_neg_eq_add, sq, ←
-      Complex.exp_add]
-  rw [mul_div_right_comm, hdiv]
-  have hinv : Complex.exp ((fth σ : ℂ) * Complex.I) * Complex.exp (-((fth σ : ℂ) * Complex.I)) = 1
-    := by
-    rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
-  have hexp1 : Complex.exp ((fth σ : ℂ) * Complex.I) =
-      (Real.cos (fth σ) : ℂ) + (Real.sin (fth σ) : ℂ) * Complex.I := by
-    simpa [Complex.ofReal_cos, Complex.ofReal_sin] using Complex.exp_mul_I (fth σ : ℂ)
-  have hexp2 : Complex.exp (-((fth σ : ℂ) * Complex.I)) =
-      (Real.cos (fth σ) : ℂ) - (Real.sin (fth σ) : ℂ) * Complex.I := by
-    rw [← neg_mul, ← Complex.ofReal_neg]
-    simpa [Complex.ofReal_cos, Complex.ofReal_sin, Real.cos_neg, Real.sin_neg, sub_eq_add_neg]
-      using Complex.exp_mul_I ((-fth σ : ℝ) : ℂ)
-  calc 1 - Complex.exp ((fth σ : ℂ) * Complex.I) ^ 2 * (1 + (x : ℂ))
-      = Complex.exp ((fth σ : ℂ) * Complex.I) *
-          (Complex.exp (-((fth σ : ℂ) * Complex.I)) -
-            Complex.exp ((fth σ : ℂ) * Complex.I) * (1 + (x : ℂ))) := by
-        linear_combination -hinv
-    _ = -Complex.exp ((fth σ : ℂ) * Complex.I) * u0Ray σ x := by
-        rw [hexp1, hexp2]; unfold u0Ray; push_cast; ring
+    rw [fzc_polar, map_mul, Complex.conj_ofReal, ← Complex.exp_conj, mul_div_mul_left _ _ hRne,
+      ← Complex.exp_sub, sq, ← Complex.exp_add]
+    simp
+  rw [mul_div_right_comm, hdiv, sq, Complex.exp_mul_I]
+  unfold u0Ray
+  push_cast
+  linear_combination -Complex.cos_sq_add_sin_sq (fth σ : ℂ) +
+    Complex.sin (fth σ : ℂ) ^ 2 * Complex.I_sq
 
 theorem u0Ray_re_eq (σ x : ℝ) : (u0Ray σ x).re = x * Real.cos (fth σ) := by
   simp only [u0Ray, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,

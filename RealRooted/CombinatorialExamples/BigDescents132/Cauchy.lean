@@ -395,29 +395,15 @@ private theorem rect_cauchy_of_SD {SD : ℂ → ℂ} (σ : ℝ) (n : ℕ) {a b y
     Complex.I • (∫ y : ℝ in y₁..y₂, F ((b : ℂ) + (y : ℂ) * Complex.I)) -
     Complex.I • (∫ y : ℝ in y₁..y₂, F ((a : ℂ) + (y : ℂ) * Complex.I)) = 0 := by
   intro F
-  let z0 : ℂ := ⟨a, y₁⟩
-  let w0 : ℂ := ⟨b, y₂⟩
-  have hz_re : z0.re = a := rfl; have hz_im : z0.im = y₁ := rfl
-  have hw_re : w0.re = b := rfl; have hw_im : w0.im = y₂ := rfl
-  have hHc : ContinuousOn F (uIcc z0.re w0.re ×ℂ uIcc z0.im w0.im) := by
-    intro w hw
-    rw [Complex.mem_reProdIm, hz_re, hw_re, hz_im, hw_im,
-      Set.uIcc_of_le hab, Set.uIcc_of_le hy] at hw
-    have h1 := (hcont w hw.1 hw.2).comp Complex.continuous_exp.continuousAt
-    have h2 : ContinuousAt (fun p : ℂ => Complex.exp (-(n : ℂ) * p)) w :=
-      Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul continuousAt_id)
-    exact (h1.mul h2).continuousWithinAt
-  have hHd : DifferentiableOn ℂ F
-      (Ioo (min z0.re w0.re) (max z0.re w0.re) ×ℂ Ioo (min z0.im w0.im) (max z0.im w0.im)) := by
-    intro w hw
-    rw [Complex.mem_reProdIm, hz_re, hw_re, hz_im, hw_im, min_eq_left hab, max_eq_right hab,
-      min_eq_left hy, max_eq_right hy] at hw
-    have h1 := (hdiff w hw.1 hw.2).comp w (Complex.differentiableAt_exp)
-    have h2 : DifferentiableAt ℂ (fun p : ℂ => Complex.exp (-(n : ℂ) * p)) w :=
-      Complex.differentiableAt_exp.comp w ((differentiableAt_const _).mul differentiableAt_id)
-    exact (h1.mul h2).differentiableWithinAt
-  simpa [hz_re, hz_im, hw_re, hw_im] using
-    Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn F z0 w0 hHc hHd
+  refine Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn F
+    ⟨a, y₁⟩ ⟨b, y₂⟩ (fun w hw => ?_) fun w hw => ?_
+  · simp only [Complex.mem_reProdIm, Set.uIcc_of_le hab, Set.uIcc_of_le hy] at hw
+    exact (((hcont w hw.1 hw.2).comp Complex.continuous_exp.continuousAt).mul
+      (by fun_prop)).continuousWithinAt
+  · simp only [Complex.mem_reProdIm, min_eq_left hab, max_eq_right hab, min_eq_left hy,
+      max_eq_right hy] at hw
+    exact (((hdiff w hw.1 hw.2).comp w Complex.differentiableAt_exp).mul
+      (by fun_prop)).differentiableWithinAt
 
 private theorem rect1_cauchy (σ : ℝ) (n : ℕ) {a b : ℝ} (hab : a ≤ b) :
     let F : ℂ → ℂ := fun w => brect (sD1 σ) σ (Complex.exp w) * Complex.exp (-(n : ℂ) * w)
@@ -426,59 +412,43 @@ private theorem rect1_cauchy (σ : ℝ) (n : ℕ) {a b : ℝ} (hab : a ≤ b) :
     Complex.I • (∫ y : ℝ in (-Real.pi)..(-fth σ), F ((b : ℂ) + (y : ℂ) * Complex.I)) -
     Complex.I • (∫ y : ℝ in (-Real.pi)..(-fth σ), F ((a : ℂ) + (y : ℂ) * Complex.I)) = 0 := by
   have hm := fth_mem_Ioo σ
-  refine rect_cauchy_of_SD σ n hab (by linarith [Real.pi_pos]) ?_ ?_
-  · intro w _ hw
-    have hw_eq : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
-    have hne : Complex.exp w ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
-      rw [hw_eq]; exact exp_ne_inv_s_of_ne_zero hw.1 (by linarith [hw.2, hm.1, Real.pi_pos]) (by
-        linarith [hw.2, hm.1])
-    refine continuousAt_Brect_of_ne (Complex.exp_ne_zero w) hne ?_
-    unfold sD1
+  have hne (w : ℂ) (h1 : -Real.pi ≤ w.im) (h2 : w.im ≤ -fth σ) :
+      Complex.exp w ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
+    rw [← Complex.re_add_im w]
+    exact exp_ne_inv_s_of_ne_zero h1 (by linarith [hm.1, Real.pi_pos]) (by linarith [hm.1])
+  refine rect_cauchy_of_SD σ n hab (by linarith [Real.pi_pos]) (fun w _ hw => ?_) fun w _ hw => ?_
+  · refine continuousAt_Brect_of_ne (Complex.exp_ne_zero w) (hne w hw.1 hw.2) ?_
     have hslit : 1 - Complex.exp w / fzc σ ∈ Complex.slitPlane := by
-      rw [hw_eq]; exact one_sub_exp_div_fzc_slit hw.1 (by linarith [hw.2, hm.1])
+      simpa only [Complex.re_add_im] using
+        one_sub_exp_div_fzc_slit (σ := σ) (u := w.re) hw.1 (by linarith [hw.2, hm.1])
     have him_m : 0 ≤ (1 - Complex.exp w / starRingEnd ℂ (fzc σ)).im := by
-      rw [hw_eq, (one_sub_exp_div_conj_fzc_re_im σ w.re w.im).2]
-      have hsin : Real.sin (w.im + fth σ) ≤ 0 := by
-        rw [← neg_neg (w.im + fth σ), Real.sin_neg, neg_nonpos]
-        exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hw.2]) (by linarith [hw.1, hm.1])
-      exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (div_pos (Real.exp_pos _) (fR_pos σ)).le)
-        hsin
-    have him_r : ∀ r : ℝ, 0 < r → 0 ≤ (1 - Complex.exp w / (r : ℂ)).im := by
-      intro r hr; rw [hw_eq, one_sub_exp_div_real_im r w.re w.im]
-      have hsin : Real.sin w.im ≤ 0 := by
-        rw [← neg_neg w.im, Real.sin_neg, neg_nonpos]
-        exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hw.2, hm.1]) (by linarith [hw.1])
-      exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le) hsin
-    have hc1 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (fzc σ) (Complex.exp w))
-      ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-    exact ((hc1.mul (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) him_m)).mul
+      rw [← Complex.re_add_im w, (one_sub_exp_div_conj_fzc_re_im σ w.re w.im).2]
+      nlinarith [div_pos (Real.exp_pos w.re) (fR_pos σ), Real.sin_nonpos_of_nonpos_of_neg_pi_le
+        (x := w.im + fth σ) (by linarith [hw.2]) (by linarith [hw.1, hm.1])]
+    have him_r (r : ℝ) (hr : 0 < r) : 0 ≤ (1 - Complex.exp w / (r : ℂ)).im := by
+      rw [← Complex.re_add_im w, one_sub_exp_div_real_im r w.re w.im]
+      nlinarith [Real.sin_nonpos_of_nonpos_of_neg_pi_le (x := w.im)
+        (by linarith [hw.2, hm.1]) (by linarith [hw.1]), div_pos (Real.exp_pos w.re) hr]
+    exact ((((continuousAt_one_sub_div _ _).cpow continuousAt_const hslit).mul
+      (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) him_m)).mul
       (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
       (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
-  · intro w _ hw
-    have hw_eq : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
-    have hne : Complex.exp w ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
-      rw [hw_eq]; exact exp_ne_inv_s_of_ne_zero hw.1.le (by linarith [hw.2, hm.1, Real.pi_pos]) (by
-        linarith [hw.2, hm.1])
-    refine differentiableAt_Brect_of_SD (Complex.exp_ne_zero w) hne ?_
-    unfold sD1
+  · refine differentiableAt_Brect_of_SD (Complex.exp_ne_zero w) (hne w hw.1.le hw.2.le) ?_
     have hslit : 1 - Complex.exp w / fzc σ ∈ Complex.slitPlane := by
-      rw [hw_eq]; exact one_sub_exp_div_fzc_slit hw.1.le (by linarith [hw.2, hm.1])
+      simpa only [Complex.re_add_im] using
+        one_sub_exp_div_fzc_slit (σ := σ) (u := w.re) hw.1.le (by linarith [hw.2, hm.1])
     have him_m : 0 < (1 - Complex.exp w / starRingEnd ℂ (fzc σ)).im := by
-      rw [hw_eq, (one_sub_exp_div_conj_fzc_re_im σ w.re w.im).2]
-      have hsin : Real.sin (w.im + fth σ) < 0 := by
-        rw [← neg_neg (w.im + fth σ), Real.sin_neg, neg_lt_zero]
-        exact Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.2]) (by linarith [hw.1, hm.1])
-      exact mul_pos_of_neg_of_neg (neg_lt_zero.mpr (div_pos (Real.exp_pos _) (fR_pos σ))) hsin
-    have him_r : ∀ r : ℝ, 0 < r → 0 < (1 - Complex.exp w / (r : ℂ)).im := by
-      intro r hr; rw [hw_eq, one_sub_exp_div_real_im r w.re w.im]
-      have hsin : Real.sin w.im < 0 := by
-        rw [← neg_neg w.im, Real.sin_neg, neg_lt_zero]
-        exact Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.2, hm.1]) (by linarith [hw.1])
-      exact mul_pos_of_neg_of_neg (neg_lt_zero.mpr (div_pos (Real.exp_pos _) hr)) hsin
+      rw [← Complex.re_add_im w, (one_sub_exp_div_conj_fzc_re_im σ w.re w.im).2]
+      nlinarith [div_pos (Real.exp_pos w.re) (fR_pos σ), Real.sin_neg_of_neg_of_neg_pi_lt
+        (x := w.im + fth σ) (by linarith [hw.2]) (by linarith [hw.1, hm.1])]
+    have him_r (r : ℝ) (hr : 0 < r) : 0 < (1 - Complex.exp w / (r : ℂ)).im := by
+      rw [← Complex.re_add_im w, one_sub_exp_div_real_im r w.re w.im]
+      nlinarith [Real.sin_neg_of_neg_of_neg_pi_lt (x := w.im)
+        (by linarith [hw.2, hm.1]) (by linarith [hw.1]), div_pos (Real.exp_pos w.re) hr]
     exact ((((differentiableAt_one_sub_div _ _).cpow_const hslit).mul
       (differentiableAt_sqrtUpper_comp (differentiableAt_one_sub_div _ _) him_m)).mul
-      (differentiableAt_sqrtUpper_comp (differentiableAt_one_sub_div _ _) (him_r _ (fr1_pos
-        σ)))).mul
+      (differentiableAt_sqrtUpper_comp (differentiableAt_one_sub_div _ _)
+        (him_r _ (fr1_pos σ)))).mul
       (differentiableAt_sqrtUpper_comp (differentiableAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
 
 private theorem rect2_cauchy (σ : ℝ) (n : ℕ) {a b : ℝ} (hab : a ≤ b) :
@@ -488,60 +458,45 @@ private theorem rect2_cauchy (σ : ℝ) (n : ℕ) {a b : ℝ} (hab : a ≤ b) :
     Complex.I • (∫ y : ℝ in (-fth σ)..(0 : ℝ), F ((b : ℂ) + (y : ℂ) * Complex.I)) -
     Complex.I • (∫ y : ℝ in (-fth σ)..(0 : ℝ), F ((a : ℂ) + (y : ℂ) * Complex.I)) = 0 := by
   have hm := fth_mem_Ioo σ
-  refine rect_cauchy_of_SD σ n hab (by linarith) ?_ ?_
-  · intro w _ hw
-    by_cases hzs : Complex.exp w = (((fs σ)⁻¹ : ℝ) : ℂ)
-    · rw [hzs]; have h := SD2_SD3_at_inv_s σ
+  refine rect_cauchy_of_SD σ n hab (by linarith) (fun w _ hw => ?_) fun w _ hw => ?_
+  · by_cases hzs : Complex.exp w = (((fs σ)⁻¹ : ℝ) : ℂ)
+    · rw [hzs]
+      have h := SD2_SD3_at_inv_s σ
       exact continuousAt_Brect_at_inv_s (SD2_sq σ) h.1 h.2.2.1
-    · have hw_eq : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
-      refine continuousAt_Brect_of_ne (Complex.exp_ne_zero w) hzs ?_
-      unfold sD2
+    · refine continuousAt_Brect_of_ne (Complex.exp_ne_zero w) hzs ?_
       have hslit : 1 - Complex.exp w / fzc σ ∈ Complex.slitPlane := by
-        rw [hw_eq]; exact one_sub_exp_div_fzc_slit (by linarith [hw.1, hm.2, Real.pi_pos]) hw.2
+        simpa only [Complex.re_add_im] using one_sub_exp_div_fzc_slit (σ := σ) (u := w.re)
+          (by linarith [hw.1, hm.2, Real.pi_pos]) hw.2
       have him_m : (1 - Complex.exp w / starRingEnd ℂ (fzc σ)).im ≤ 0 := by
-        rw [hw_eq, (one_sub_exp_div_conj_fzc_re_im σ w.re w.im).2]
-        have hsin : 0 ≤ Real.sin (w.im + fth σ) :=
-          Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hw.1]) (by linarith [hw.2, hm.2,
-            Real.pi_pos])
-        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (div_pos (Real.exp_pos _) (fR_pos
-          σ)).le) hsin
-      have him_r : ∀ r : ℝ, 0 < r → 0 ≤ (1 - Complex.exp w / (r : ℂ)).im := by
-        intro r hr; rw [hw_eq, one_sub_exp_div_real_im r w.re w.im]
-        have hsin : Real.sin w.im ≤ 0 := by
-          rw [← neg_neg w.im, Real.sin_neg, neg_nonpos]
-          exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hw.2]) (by linarith [hw.1, hm.2,
-            Real.pi_pos])
-        exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le) hsin
-      have hc1 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (fzc σ) (Complex.exp w))
-        ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-      exact ((hc1.mul (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) him_m)).mul
+        rw [← Complex.re_add_im w, (one_sub_exp_div_conj_fzc_re_im σ w.re w.im).2]
+        nlinarith [div_pos (Real.exp_pos w.re) (fR_pos σ), Real.sin_nonneg_of_nonneg_of_le_pi
+          (x := w.im + fth σ) (by linarith [hw.1]) (by linarith [hw.2, hm.2, Real.pi_pos])]
+      have him_r (r : ℝ) (hr : 0 < r) : 0 ≤ (1 - Complex.exp w / (r : ℂ)).im := by
+        rw [← Complex.re_add_im w, one_sub_exp_div_real_im r w.re w.im]
+        nlinarith [div_pos (Real.exp_pos w.re) hr, Real.sin_nonpos_of_nonpos_of_neg_pi_le
+          (x := w.im) (by linarith [hw.2]) (by linarith [hw.1, hm.2, Real.pi_pos])]
+      exact ((((continuousAt_one_sub_div _ _).cpow continuousAt_const hslit).mul
+        (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) him_m)).mul
         (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
         (continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
-  · intro w _ hw
-    have hw_eq : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
-    have hne : Complex.exp w ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
-      rw [hw_eq]; exact exp_ne_inv_s_of_ne_zero (by linarith [hw.1, hm.2, Real.pi_pos]) (by linarith
-        [hw.2, Real.pi_pos]) hw.2.ne
-    refine differentiableAt_Brect_of_SD (Complex.exp_ne_zero w) hne ?_
-    unfold sD2
+  · refine differentiableAt_Brect_of_SD (Complex.exp_ne_zero w) (by
+      simpa only [Complex.re_add_im] using exp_ne_inv_s_of_ne_zero (σ := σ) (u := w.re)
+        (by linarith [hw.1, hm.2, Real.pi_pos]) (by linarith [hw.2, Real.pi_pos]) hw.2.ne) ?_
     have hslit : 1 - Complex.exp w / fzc σ ∈ Complex.slitPlane := by
-      rw [hw_eq]; exact one_sub_exp_div_fzc_slit (by linarith [hw.1, hm.2, Real.pi_pos]) hw.2.le
+      simpa only [Complex.re_add_im] using one_sub_exp_div_fzc_slit (σ := σ) (u := w.re)
+        (by linarith [hw.1, hm.2, Real.pi_pos]) hw.2.le
     have him_m : (1 - Complex.exp w / starRingEnd ℂ (fzc σ)).im < 0 := by
-      rw [hw_eq, (one_sub_exp_div_conj_fzc_re_im σ w.re w.im).2]
-      have hsin : 0 < Real.sin (w.im + fth σ) :=
-        Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.1]) (by linarith [hw.2, hm.2, Real.pi_pos])
-      exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr (div_pos (Real.exp_pos _) (fR_pos σ))) hsin
-    have him_r : ∀ r : ℝ, 0 < r → 0 < (1 - Complex.exp w / (r : ℂ)).im := by
-      intro r hr; rw [hw_eq, one_sub_exp_div_real_im r w.re w.im]
-      have hsin : Real.sin w.im < 0 := by
-        rw [← neg_neg w.im, Real.sin_neg, neg_lt_zero]
-        exact Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.2]) (by linarith [hw.1, hm.2,
-          Real.pi_pos])
-      exact mul_pos_of_neg_of_neg (neg_lt_zero.mpr (div_pos (Real.exp_pos _) hr)) hsin
+      rw [← Complex.re_add_im w, (one_sub_exp_div_conj_fzc_re_im σ w.re w.im).2]
+      nlinarith [div_pos (Real.exp_pos w.re) (fR_pos σ), Real.sin_pos_of_pos_of_lt_pi
+        (x := w.im + fth σ) (by linarith [hw.1]) (by linarith [hw.2, hm.2, Real.pi_pos])]
+    have him_r (r : ℝ) (hr : 0 < r) : 0 < (1 - Complex.exp w / (r : ℂ)).im := by
+      rw [← Complex.re_add_im w, one_sub_exp_div_real_im r w.re w.im]
+      nlinarith [div_pos (Real.exp_pos w.re) hr, Real.sin_neg_of_neg_of_neg_pi_lt
+        (x := w.im) (by linarith [hw.2]) (by linarith [hw.1, hm.2, Real.pi_pos])]
     exact ((((differentiableAt_one_sub_div _ _).cpow_const hslit).mul
       (differentiableAt_sqrtLower_comp (differentiableAt_one_sub_div _ _) him_m)).mul
-      (differentiableAt_sqrtUpper_comp (differentiableAt_one_sub_div _ _) (him_r _ (fr1_pos
-        σ)))).mul
+      (differentiableAt_sqrtUpper_comp (differentiableAt_one_sub_div _ _)
+        (him_r _ (fr1_pos σ)))).mul
       (differentiableAt_sqrtUpper_comp (differentiableAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
 
 private theorem rect3_cauchy (σ : ℝ) (n : ℕ) {a b : ℝ} (hab : a ≤ b) :
@@ -551,61 +506,45 @@ private theorem rect3_cauchy (σ : ℝ) (n : ℕ) {a b : ℝ} (hab : a ≤ b) :
     Complex.I • (∫ y : ℝ in (0 : ℝ)..(fth σ), F ((b : ℂ) + (y : ℂ) * Complex.I)) -
     Complex.I • (∫ y : ℝ in (0 : ℝ)..(fth σ), F ((a : ℂ) + (y : ℂ) * Complex.I)) = 0 := by
   have hm := fth_mem_Ioo σ
-  refine rect_cauchy_of_SD σ n hab hm.1.le ?_ ?_
-  · intro w _ hw
-    by_cases hzs : Complex.exp w = (((fs σ)⁻¹ : ℝ) : ℂ)
-    · rw [hzs]; have h := SD2_SD3_at_inv_s σ
+  refine rect_cauchy_of_SD σ n hab hm.1.le (fun w _ hw => ?_) fun w _ hw => ?_
+  · by_cases hzs : Complex.exp w = (((fs σ)⁻¹ : ℝ) : ℂ)
+    · rw [hzs]
+      have h := SD2_SD3_at_inv_s σ
       exact continuousAt_Brect_at_inv_s (SD3_sq σ) h.2.1 h.2.2.2
-    · have hw_eq : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
-      refine continuousAt_Brect_of_ne (Complex.exp_ne_zero w) hzs ?_
-      unfold sD3
+    · refine continuousAt_Brect_of_ne (Complex.exp_ne_zero w) hzs ?_
       have hslit : 1 - Complex.exp w / starRingEnd ℂ (fzc σ) ∈ Complex.slitPlane := by
-        rw [hw_eq]; exact one_sub_exp_div_conj_fzc_slit hw.1 (by linarith [hw.2, hm.2, Real.pi_pos])
+        simpa only [Complex.re_add_im] using one_sub_exp_div_conj_fzc_slit (σ := σ) (u := w.re)
+          hw.1 (by linarith [hw.2, hm.2, Real.pi_pos])
       have him_p : 0 ≤ (1 - Complex.exp w / fzc σ).im := by
-        rw [hw_eq, (one_sub_exp_div_fzc_re_im σ w.re w.im).2]
-        have hsin : Real.sin (w.im - fth σ) ≤ 0 := by
-          rw [← neg_neg (w.im - fth σ), Real.sin_neg, neg_nonpos]
-          exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hw.2]) (by linarith [hw.1, hm.2,
-            Real.pi_pos])
-        exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (div_pos (Real.exp_pos _) (fR_pos
-          σ)).le) hsin
-      have him_r : ∀ r : ℝ, 0 < r → (1 - Complex.exp w / (r : ℂ)).im ≤ 0 := by
-        intro r hr; rw [hw_eq, one_sub_exp_div_real_im r w.re w.im]
-        have hsin : 0 ≤ Real.sin w.im :=
-          Real.sin_nonneg_of_nonneg_of_le_pi hw.1 (by linarith [hw.2, hm.2, Real.pi_pos])
-        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le) hsin
-      have hc2 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (starRingEnd ℂ (fzc σ))
-        (Complex.exp w))
-        ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-      exact (((continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) him_p).mul hc2).mul
+        rw [← Complex.re_add_im w, (one_sub_exp_div_fzc_re_im σ w.re w.im).2]
+        nlinarith [div_pos (Real.exp_pos w.re) (fR_pos σ), Real.sin_nonpos_of_nonpos_of_neg_pi_le
+          (x := w.im - fth σ) (by linarith [hw.2]) (by linarith [hw.1, hm.2, Real.pi_pos])]
+      have him_r (r : ℝ) (hr : 0 < r) : (1 - Complex.exp w / (r : ℂ)).im ≤ 0 := by
+        rw [← Complex.re_add_im w, one_sub_exp_div_real_im r w.re w.im]
+        nlinarith [div_pos (Real.exp_pos w.re) hr, Real.sin_nonneg_of_nonneg_of_le_pi
+          (x := w.im) hw.1 (by linarith [hw.2, hm.2, Real.pi_pos])]
+      exact (((continuousAt_sqrtUpper_comp (continuousAt_one_sub_div _ _) him_p).mul
+        ((continuousAt_one_sub_div _ _).cpow continuousAt_const hslit)).mul
         (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
         (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
-  · intro w _ hw
-    have hw_eq : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
-    have hne : Complex.exp w ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
-      rw [hw_eq]; exact exp_ne_inv_s_of_ne_zero (by linarith [hw.1, Real.pi_pos]) (by linarith
-        [hw.2, hm.2, Real.pi_pos]) hw.1.ne'
-    refine differentiableAt_Brect_of_SD (Complex.exp_ne_zero w) hne ?_
-    unfold sD3
+  · refine differentiableAt_Brect_of_SD (Complex.exp_ne_zero w) (by
+      simpa only [Complex.re_add_im] using exp_ne_inv_s_of_ne_zero (σ := σ) (u := w.re)
+        (by linarith [hw.1, Real.pi_pos]) (by linarith [hw.2, hm.2, Real.pi_pos]) hw.1.ne') ?_
     have hslit : 1 - Complex.exp w / starRingEnd ℂ (fzc σ) ∈ Complex.slitPlane := by
-      rw [hw_eq]; exact one_sub_exp_div_conj_fzc_slit hw.1.le (by linarith [hw.2, hm.2,
-        Real.pi_pos])
+      simpa only [Complex.re_add_im] using one_sub_exp_div_conj_fzc_slit (σ := σ) (u := w.re)
+        hw.1.le (by linarith [hw.2, hm.2, Real.pi_pos])
     have him_p : 0 < (1 - Complex.exp w / fzc σ).im := by
-      rw [hw_eq, (one_sub_exp_div_fzc_re_im σ w.re w.im).2]
-      have hsin : Real.sin (w.im - fth σ) < 0 := by
-        rw [← neg_neg (w.im - fth σ), Real.sin_neg, neg_lt_zero]
-        exact Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.2]) (by linarith [hw.1, hm.2,
-          Real.pi_pos])
-      exact mul_pos_of_neg_of_neg (neg_lt_zero.mpr (div_pos (Real.exp_pos _) (fR_pos σ))) hsin
-    have him_r : ∀ r : ℝ, 0 < r → (1 - Complex.exp w / (r : ℂ)).im < 0 := by
-      intro r hr; rw [hw_eq, one_sub_exp_div_real_im r w.re w.im]
-      have hsin : 0 < Real.sin w.im :=
-        Real.sin_pos_of_pos_of_lt_pi hw.1 (by linarith [hw.2, hm.2, Real.pi_pos])
-      exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr (div_pos (Real.exp_pos _) hr)) hsin
+      rw [← Complex.re_add_im w, (one_sub_exp_div_fzc_re_im σ w.re w.im).2]
+      nlinarith [div_pos (Real.exp_pos w.re) (fR_pos σ), Real.sin_neg_of_neg_of_neg_pi_lt
+        (x := w.im - fth σ) (by linarith [hw.2]) (by linarith [hw.1, hm.2, Real.pi_pos])]
+    have him_r (r : ℝ) (hr : 0 < r) : (1 - Complex.exp w / (r : ℂ)).im < 0 := by
+      rw [← Complex.re_add_im w, one_sub_exp_div_real_im r w.re w.im]
+      nlinarith [div_pos (Real.exp_pos w.re) hr, Real.sin_pos_of_pos_of_lt_pi
+        (x := w.im) hw.1 (by linarith [hw.2, hm.2, Real.pi_pos])]
     exact (((differentiableAt_sqrtUpper_comp (differentiableAt_one_sub_div _ _) him_p).mul
       ((differentiableAt_one_sub_div _ _).cpow_const hslit)).mul
-      (differentiableAt_sqrtLower_comp (differentiableAt_one_sub_div _ _) (him_r _ (fr1_pos
-        σ)))).mul
+      (differentiableAt_sqrtLower_comp (differentiableAt_one_sub_div _ _)
+        (him_r _ (fr1_pos σ)))).mul
       (differentiableAt_sqrtLower_comp (differentiableAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
 
 private theorem rect4_cauchy (σ : ℝ) (n : ℕ) {a b : ℝ} (hab : a ≤ b) :
@@ -615,56 +554,43 @@ private theorem rect4_cauchy (σ : ℝ) (n : ℕ) {a b : ℝ} (hab : a ≤ b) :
     Complex.I • (∫ y : ℝ in (fth σ)..Real.pi, F ((b : ℂ) + (y : ℂ) * Complex.I)) -
     Complex.I • (∫ y : ℝ in (fth σ)..Real.pi, F ((a : ℂ) + (y : ℂ) * Complex.I)) = 0 := by
   have hm := fth_mem_Ioo σ
-  refine rect_cauchy_of_SD σ n hab (by linarith [Real.pi_pos]) ?_ ?_
-  · intro w _ hw
-    have hw_eq : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
-    have hne : Complex.exp w ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
-      rw [hw_eq]; exact exp_ne_inv_s_of_ne_zero (by linarith [hw.1, hm.1, Real.pi_pos]) hw.2 (by
-        linarith [hw.1, hm.1])
-    refine continuousAt_Brect_of_ne (Complex.exp_ne_zero w) hne ?_
-    unfold sD4
+  have hne (w : ℂ) (h1 : fth σ ≤ w.im) (h2 : w.im ≤ Real.pi) :
+      Complex.exp w ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
+    rw [← Complex.re_add_im w]
+    exact exp_ne_inv_s_of_ne_zero (by linarith [hm.1, Real.pi_pos]) h2 (by linarith [hm.1])
+  refine rect_cauchy_of_SD σ n hab (by linarith [Real.pi_pos]) (fun w _ hw => ?_) fun w _ hw => ?_
+  · refine continuousAt_Brect_of_ne (Complex.exp_ne_zero w) (hne w hw.1 hw.2) ?_
     have hslit : 1 - Complex.exp w / starRingEnd ℂ (fzc σ) ∈ Complex.slitPlane := by
-      rw [hw_eq]; exact one_sub_exp_div_conj_fzc_slit (by linarith [hw.1, hm.1]) hw.2
+      simpa only [Complex.re_add_im] using one_sub_exp_div_conj_fzc_slit (σ := σ) (u := w.re)
+        (by linarith [hw.1, hm.1]) hw.2
     have him_p : (1 - Complex.exp w / fzc σ).im ≤ 0 := by
-      rw [hw_eq, (one_sub_exp_div_fzc_re_im σ w.re w.im).2]
-      have hsin : 0 ≤ Real.sin (w.im - fth σ) :=
-        Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hw.1]) (by linarith [hw.2, hm.1])
-      exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (div_pos (Real.exp_pos _) (fR_pos σ)).le)
-        hsin
-    have him_r : ∀ r : ℝ, 0 < r → (1 - Complex.exp w / (r : ℂ)).im ≤ 0 := by
-      intro r hr; rw [hw_eq, one_sub_exp_div_real_im r w.re w.im]
-      have hsin : 0 ≤ Real.sin w.im :=
-        Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [hw.1, hm.1]) hw.2
-      exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (div_pos (Real.exp_pos _) hr).le) hsin
-    have hc2 := continuousAt_cpow_half_comp (continuousAt_one_sub_div (starRingEnd ℂ (fzc σ))
-      (Complex.exp w))
-      ((Complex.mem_slitPlane_iff.mp hslit).imp le_of_lt id)
-    exact (((continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) him_p).mul hc2).mul
+      rw [← Complex.re_add_im w, (one_sub_exp_div_fzc_re_im σ w.re w.im).2]
+      nlinarith [div_pos (Real.exp_pos w.re) (fR_pos σ), Real.sin_nonneg_of_nonneg_of_le_pi
+        (x := w.im - fth σ) (by linarith [hw.1]) (by linarith [hw.2, hm.1])]
+    have him_r (r : ℝ) (hr : 0 < r) : (1 - Complex.exp w / (r : ℂ)).im ≤ 0 := by
+      rw [← Complex.re_add_im w, one_sub_exp_div_real_im r w.re w.im]
+      nlinarith [div_pos (Real.exp_pos w.re) hr, Real.sin_nonneg_of_nonneg_of_le_pi
+        (x := w.im) (by linarith [hw.1, hm.1]) hw.2]
+    exact (((continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) him_p).mul
+      ((continuousAt_one_sub_div _ _).cpow continuousAt_const hslit)).mul
       (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr1_pos σ)))).mul
       (continuousAt_sqrtLower_comp (continuousAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
-  · intro w _ hw
-    have hw_eq : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
-    have hne : Complex.exp w ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
-      rw [hw_eq]; exact exp_ne_inv_s_of_ne_zero (by linarith [hw.1, hm.1, Real.pi_pos]) hw.2.le (by
-        linarith [hw.1, hm.1])
-    refine differentiableAt_Brect_of_SD (Complex.exp_ne_zero w) hne ?_
-    unfold sD4
+  · refine differentiableAt_Brect_of_SD (Complex.exp_ne_zero w) (hne w hw.1.le hw.2.le) ?_
     have hslit : 1 - Complex.exp w / starRingEnd ℂ (fzc σ) ∈ Complex.slitPlane := by
-      rw [hw_eq]; exact one_sub_exp_div_conj_fzc_slit (by linarith [hw.1, hm.1]) hw.2.le
+      simpa only [Complex.re_add_im] using one_sub_exp_div_conj_fzc_slit (σ := σ) (u := w.re)
+        (by linarith [hw.1, hm.1]) hw.2.le
     have him_p : (1 - Complex.exp w / fzc σ).im < 0 := by
-      rw [hw_eq, (one_sub_exp_div_fzc_re_im σ w.re w.im).2]
-      have hsin : 0 < Real.sin (w.im - fth σ) :=
-        Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.1]) (by linarith [hw.2, hm.1])
-      exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr (div_pos (Real.exp_pos _) (fR_pos σ))) hsin
-    have him_r : ∀ r : ℝ, 0 < r → (1 - Complex.exp w / (r : ℂ)).im < 0 := by
-      intro r hr; rw [hw_eq, one_sub_exp_div_real_im r w.re w.im]
-      have hsin : 0 < Real.sin w.im :=
-        Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.1, hm.1]) hw.2
-      exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr (div_pos (Real.exp_pos _) hr)) hsin
+      rw [← Complex.re_add_im w, (one_sub_exp_div_fzc_re_im σ w.re w.im).2]
+      nlinarith [div_pos (Real.exp_pos w.re) (fR_pos σ), Real.sin_pos_of_pos_of_lt_pi
+        (x := w.im - fth σ) (by linarith [hw.1]) (by linarith [hw.2, hm.1])]
+    have him_r (r : ℝ) (hr : 0 < r) : (1 - Complex.exp w / (r : ℂ)).im < 0 := by
+      rw [← Complex.re_add_im w, one_sub_exp_div_real_im r w.re w.im]
+      nlinarith [div_pos (Real.exp_pos w.re) hr, Real.sin_pos_of_pos_of_lt_pi
+        (x := w.im) (by linarith [hw.1, hm.1]) hw.2]
     exact (((differentiableAt_sqrtLower_comp (differentiableAt_one_sub_div _ _) him_p).mul
       ((differentiableAt_one_sub_div _ _).cpow_const hslit)).mul
-      (differentiableAt_sqrtLower_comp (differentiableAt_one_sub_div _ _) (him_r _ (fr1_pos
-        σ)))).mul
+      (differentiableAt_sqrtLower_comp (differentiableAt_one_sub_div _ _)
+        (him_r _ (fr1_pos σ)))).mul
       (differentiableAt_sqrtLower_comp (differentiableAt_one_sub_div _ _) (him_r _ (fr2_pos σ)))
 
 /-! ### 6. Seam Jumps, Outer-Circle Decay & Exact Two-Cut Representation -/

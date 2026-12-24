@@ -295,34 +295,15 @@ theorem realRisingFactorial_mul_eulerTransformedCoeff
     realRisingFactorial ((ε : ℝ) + 1 / 2 + k) d *
         eulerTransformedCoeff m ε d k =
       realRisingFactorial ((ε : ℝ) + 1 / 2) d * rCoeff m ε d k := by
-  let c : ℝ := ε + 1 / 2
-  have hc : 0 < realRisingFactorial c k := by
-    apply realRisingFactorial_pos
-    dsimp only [c]
-    positivity
-  have hden : 0 < realRisingFactorial ((ε : ℝ) + d + 2) k := by
-    apply realRisingFactorial_pos
-    positivity
-  have hfactorial : 0 < (k.factorial : ℝ) := by positivity
-  have hshift := realRisingFactorial_shift_mul c d k
-  dsimp only [c] at hshift
+  have hc := realRisingFactorial_pos k (a := (ε : ℝ) + 1 / 2) (by positivity)
+  have hden := realRisingFactorial_pos k (a := (ε : ℝ) + d + 2) (by positivity)
+  have hF : (0 : ℝ) < k.factorial := by positivity
+  have hshift := realRisingFactorial_shift_mul ((ε : ℝ) + 1 / 2) d k
   simp only [eulerTransformedCoeff, rCoeff]
-  rw [show (ε : ℝ) + 1 / 2 + d + 3 / 2 = (ε : ℝ) + d + 2 by ring]
-  let A := realRisingFactorial (-(m : ℝ)) k
-  let B := realRisingFactorial ((m : ℝ) + 1 + ε) k
-  let C₀ := realRisingFactorial ((ε : ℝ) + 1 / 2) k
-  let C₁ := realRisingFactorial ((ε : ℝ) + 1 / 2 + d) k
-  let D := realRisingFactorial ((ε : ℝ) + d + 2) k
-  let F : ℝ := k.factorial
-  let S := realRisingFactorial ((ε : ℝ) + 1 / 2 + k) d
-  let T := realRisingFactorial ((ε : ℝ) + 1 / 2) d
-  change S * (A * B / (D * F)) = T * (A * B * C₁ / (C₀ * D * F))
-  change S * C₀ = T * C₁ at hshift
-  have hC₀ : C₀ ≠ 0 := hc.ne'
-  have hD : D ≠ 0 := hden.ne'
-  have hF : F ≠ 0 := hfactorial.ne'
-  field_simp [hC₀, hD, hF]
-  linear_combination hshift * (A * B)
+  rw [show (ε : ℝ) + 1 / 2 + d + 3 / 2 = (ε : ℝ) + d + 2 by ring, mul_div_assoc', mul_div_assoc',
+    div_eq_div_iff (mul_pos hden hF).ne' (mul_pos (mul_pos hc hden) hF).ne']
+  linear_combination (realRisingFactorial (-(m : ℝ)) k * realRisingFactorial ((m : ℝ) + 1 + ε) k *
+    realRisingFactorial ((ε : ℝ) + d + 2) k * k.factorial) * hshift
 
 /-- Conjugating one insertion step by powers of `1-X` produces a shifted
 Euler operator. -/

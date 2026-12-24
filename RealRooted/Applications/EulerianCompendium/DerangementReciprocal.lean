@@ -246,24 +246,12 @@ theorem reciprocalDerangementPolynomial_eq_ascent_sum (n : ℕ) :
       ∑ π : Equiv.Perm (Fin n),
         if ∀ i, π i ≠ i then X ^ π.ascentCount else 0 := by
   classical
-  have hsum (s : Finset (Equiv.Perm (Fin n))) :
-      (s.sum fun π => if ∀ i, π i ≠ i then (X : ℝ[X]) ^ π.descentCount else 0).reflect
-          (n - 1) =
-        s.sum fun π =>
-          (if ∀ i, π i ≠ i then (X : ℝ[X]) ^ π.descentCount else 0).reflect
-            (n - 1) := by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert π s hπ ih => simp only [Finset.sum_insert hπ, reflect_add, ih]
   unfold reciprocalDerangementPolynomial derangementDescentPolynomial
-  rw [hsum]
-  apply Finset.sum_congr rfl
-  intro π _
+  rw [← AddMonoidHom.mk'_apply (reflect (n - 1)) fun f g => reflect_add f g _, map_sum]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  have h := π.descentCount_add_ascentCount
   split_ifs with hπ
-  · rw [reflect_monomial, revAt_le (by
-      have h := π.descentCount_add_ascentCount
-      lia)]
-    have h := π.descentCount_add_ascentCount
+  · rw [AddMonoidHom.mk'_apply, reflect_monomial, revAt_le (by lia)]
     congr 1
     lia
   · simp

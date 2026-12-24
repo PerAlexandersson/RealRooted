@@ -161,32 +161,26 @@ theorem R_sq : R^2 = Q := by
   unfold R
   rw [mul_pow, pow_two Q, mul_assoc, Q_mul_Ri_sq, mul_one]
 
-private lemma recurrence_bound {u : ℕ → ℝ}
+private theorem recurrence_bound {u : ℕ → ℝ}
     (c0 : u 0 = 1) (c1 : u 1 = -1 / 4)
     (rec : ∀ n : ℕ, u (n+2) = -(((2*(n:ℝ)+3)/2)*u (n+1) +
       ((2*(n:ℝ)+2)*(9/16))*u n)/(2*((n:ℝ)+2))) :
     ∀ n : ℕ, |u (n+1)| ≤ (1/4 : ℝ)*(5/4)^n := by
   have hs (n : ℕ) : |u (n+2)| ≤ (1/2 : ℝ)*|u (n+1)| + (9/16 : ℝ)*|u n| := by
-    rw [rec, abs_div, abs_neg, abs_of_pos (show (0:ℝ)<2*((n:ℝ)+2) by positivity)]
-    apply (div_le_iff₀ (by positivity)).mpr
-    calc
-      _ ≤ |((2*(n:ℝ)+3)/2)*u (n+1)| + |((2*(n:ℝ)+2)*(9/16))*u n| := abs_add_le _ _
-      _ ≤ _ := by
-        rw [abs_mul, abs_mul, abs_of_nonneg (show (0:ℝ)≤(2*(n:ℝ)+3)/2 by positivity),
-          abs_of_nonneg (show (0:ℝ)≤(2*(n:ℝ)+2)*(9/16) by positivity)]
-        nlinarith only [abs_nonneg (u n), abs_nonneg (u (n+1))]
+    rw [rec, abs_div, abs_neg, abs_of_pos (by positivity : (0:ℝ) < 2*((n:ℝ)+2)),
+      div_le_iff₀ (by positivity)]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : (0:ℝ) ≤ (2*(n:ℝ)+3)/2),
+      abs_of_nonneg (by positivity : (0:ℝ) ≤ (2*(n:ℝ)+2)*(9/16))]
+    nlinarith only [abs_nonneg (u n), abs_nonneg (u (n+1))]
   intro n
   induction n using Nat.twoStepInduction with
   | zero => norm_num [c1, abs_div]
   | one => norm_num [rec 0, c0, c1, abs_div]
   | more n h0 h1 =>
-    have step := hs (n+1)
-    calc
-      _ ≤ (1/2 : ℝ)*|u (n+1+1)| + (9/16 : ℝ)*|u (n+1)| := step
-      _ ≤ (1/2 : ℝ)*((1/4)*(5/4)^(n+1))+(9/16)*((1/4)*(5/4)^n) := by gcongr
-      _ ≤ _ := by
-        rw [pow_succ (5 / 4 : ℝ) (n+1), pow_succ (5 / 4 : ℝ) n]
-        nlinarith [pow_pos (by norm_num : (0:ℝ)<5/4) n]
+    have := hs (n+1)
+    simp only [pow_succ] at h1 ⊢
+    nlinarith [pow_pos (by norm_num : (0:ℝ) < 5/4) n]
 
 /-- The convergent coefficient evaluation used at the two positive poles. -/
 private def poleValue (f : PowerSeries ℝ) (t : ℝ) : ℝ := ∑' n, coeff n f * t^n

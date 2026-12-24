@@ -21,29 +21,13 @@ private theorem raySemigroupTransform_basis_add (a b s t : ℝ) (n : ℕ) :
     raySemigroupTransform a b s (raySemigroupBasis a b t n) =
       raySemigroupBasis a b (s + t) n := by
   induction n with
-  | zero =>
-      change raySemigroupTransform a b s 1 = 1
-      rw [show (1 : ℝ[X]) = X ^ 0 by simp, raySemigroupTransform_X_pow]
-      rfl
+  | zero => simpa using raySemigroupTransform_X_pow a b s 0
   | succ n ih =>
-      rw [raySemigroupBasis_succ, raySemigroupTransform_add]
-      rw [show (X + C (t * (a + b * n))) * raySemigroupBasis a b t n =
-          X * raySemigroupBasis a b t n +
-            (t * (a + b * n)) • raySemigroupBasis a b t n by
-        rw [Polynomial.smul_eq_C_mul]
-        simp only [map_mul, map_add, map_natCast]
-        ring]
-      rw [raySemigroupTransform_add, raySemigroupTransform_smul,
-        raySemigroupTransform_X_mul, ih]
-      rw [show C (b * t) * X * (raySemigroupBasis a b t n).derivative =
-          (b * t) • (X * (raySemigroupBasis a b t n).derivative) by
-        rw [Polynomial.smul_eq_C_mul]
-        ring]
-      rw [raySemigroupTransform_smul, raySemigroupTransform_X_mul_derivative, ih]
-      rw [raySemigroupBasis_succ]
-      have heuler := raySemigroupBasis_differential a b (s + t) n
-      simp only [map_mul, map_add, map_natCast] at heuler ⊢
-      linear_combination -(C b * C s) * heuler
+    rw [raySemigroupBasis_succ, raySemigroupTransform_firstOrderStep, ih,
+      raySemigroupBasis_succ]
+    have heuler := raySemigroupBasis_differential a b (s + t) n
+    simp only [map_mul, map_add, map_natCast, map_ofNat] at heuler ⊢
+    linear_combination -(C b * C s) * heuler
 
 /-- The algebraic ray transforms form an additive one-parameter semigroup. -/
 theorem raySemigroupTransform_add_time (a b s t : ℝ) (p : ℝ[X]) :

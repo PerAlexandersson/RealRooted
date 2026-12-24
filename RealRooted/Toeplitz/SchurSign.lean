@@ -84,27 +84,19 @@ theorem rectangularSchurQuotient_exp_eq (n : ℕ) (a c θ : ℝ) (ε : ℂ)
         (((a ^ 2 - 2 * a * Real.cos θ + 1 : ℝ) : ℂ) *
           ((c ^ 2 - 2 * c * Real.cos θ + 1 : ℝ) : ℂ)) := by
   have hzw : Complex.exp ((θ : ℂ) * Complex.I) ≠
-      Complex.exp ((-θ : ℝ) * Complex.I) := by
-    intro h
+      Complex.exp ((-θ : ℝ) * Complex.I) := fun h => by
     have hi := congrArg Complex.im h
     rw [Complex.exp_ofReal_mul_I_im, Complex.exp_ofReal_mul_I_im, Real.sin_neg] at hi
-    have := Real.sin_pos_of_pos_of_lt_pi hθ hπ
-    linarith
+    linarith [Real.sin_pos_of_pos_of_lt_pi hθ hπ]
   rw [rectangularSchurQuotient_eq_of_pow_eq n a c _ _ ε hz hw
     (by exact_mod_cast hac) hzw]
   have hpair (x : ℝ) :
       ((x : ℂ) - Complex.exp ((θ : ℂ) * Complex.I)) *
         ((x : ℂ) - Complex.exp ((-θ : ℝ) * Complex.I)) =
       ((x ^ 2 - 2 * x * Real.cos θ + 1 : ℝ) : ℂ) := by
-    simp only [Complex.ofReal_neg, Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg,
-      ← Complex.ofReal_cos, ← Complex.ofReal_sin, Complex.ofReal_add, Complex.ofReal_sub,
-      Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_ofNat, Complex.ofReal_one]
-    have hid : (Real.sin θ : ℂ) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
-      exact_mod_cast Real.sin_sq_add_cos_sq θ
-    calc
-      _ = (x : ℂ) ^ 2 - 2 * x * Real.cos θ + (Real.cos θ : ℂ) ^ 2 -
-          (Real.sin θ : ℂ) ^ 2 * Complex.I ^ 2 := by ring
-      _ = _ := by rw [Complex.I_sq]; linear_combination hid
+    simp only [Complex.ofReal_neg, Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg]
+    push_cast
+    linear_combination Complex.sin_sq_add_cos_sq (θ : ℂ) - Complex.sin θ ^ 2 * Complex.I_sq
   rw [mul_assoc (((a : ℂ) - _) * _), hpair c, hpair a]
 
 /-- The complex exponential at the `j`th Schur grid angle has `(n+2)`th power

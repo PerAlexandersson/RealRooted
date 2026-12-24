@@ -191,22 +191,13 @@ private theorem realAffineLineRestriction_derivative_coordinate
   change (phi p).derivative = phi (MvPolynomial.pderiv i p)
   induction p using MvPolynomial.induction_on with
   | C c => simp [phi]
-  | add p q hp hq =>
-      simpa only [map_add, MvPolynomial.eval₂_add, Polynomial.derivative_add] using
-        congrArg₂ (· + ·) hp hq
+  | add p q hp hq => simp [hp, hq]
   | mul_X p j hp =>
-      by_cases hji : j = i
-      · subst j
-        have hphiX : phi (MvPolynomial.X i) = Polynomial.C (z i) + Polynomial.X := by simp [phi]
-        rw [MvPolynomial.pderiv_mul]
-        simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
-        rw [hphiX, MvPolynomial.pderiv_X_self, map_one, Polynomial.derivative_add,
-          Polynomial.derivative_C, Polynomial.derivative_X]
-        ring
-      · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by simp [phi, hji]
-        rw [MvPolynomial.pderiv_mul]
-        simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
-        rw [hphiX, MvPolynomial.pderiv_X_of_ne hji, map_zero, Polynomial.derivative_C]
+    have hX : phi (MvPolynomial.X j) = Polynomial.C (z j) +
+        Polynomial.C (Function.update (0 : Fin m → ℝ) i 1 j) * Polynomial.X := by simp [phi]
+    simp only [map_mul, map_add, Polynomial.derivative_mul, hp, MvPolynomial.pderiv_mul,
+      MvPolynomial.pderiv_X, hX]
+    by_cases hji : j = i <;> simp [hji]
 
 /-- Evaluation of a coordinate restriction is evaluation after shifting one coordinate. -/
 @[simp] theorem eval_coordinateRestriction {m : ℕ} (z : Fin m → ℝ) (i : Fin m)

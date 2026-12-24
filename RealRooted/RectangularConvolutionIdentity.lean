@@ -302,24 +302,13 @@ private theorem rectangularWeight_eq_gamma
         (Nat.choose n (k - i) : ℂ) *
         (Nat.choose (m + n) (m + k - i) : ℂ) =
       (rectangularConvolutionGamma m n (n - k) i : ℂ) := by
-  have hik : i ≤ n := hi.trans hk
-  have hmk : m + k ≤ m + n := Nat.add_le_add_left hk m
-  have hki : k - i ≤ n := (Nat.sub_le k i).trans hk
-  have hmki : m + k - i ≤ m + n := by lia
-  have hinner : i ≤ n + i - k := by lia
   unfold rectangularConvolutionGamma
   push_cast
-  rw [show n - (n - k) = k by lia,
-    show n + m - (n - k) = m + k by lia]
-  rw [Nat.cast_choose ℂ hinner, Nat.cast_choose ℂ hik,
-    Nat.cast_choose ℂ (hik.trans (Nat.le_add_left n m)),
-    Nat.cast_choose ℂ hk, Nat.cast_choose ℂ hmk,
-    Nat.cast_choose ℂ hki, Nat.cast_choose ℂ hmki]
+  rw [show n - (n - k) = k by lia, show n + m - (n - k) = m + k by lia]
+  simp (disch := lia) only [Nat.cast_choose ℂ]
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_pos _).ne']
-  rw [show n + i - k - i = n - k by lia,
-    show m + n - (m + k) = n - k by lia,
-    show n - (k - i) = n + i - k by lia,
-    show m + n - (m + k - i) = n + i - k by lia]
+  rw [show n + i - k - i = n - k by lia, show m + n - (m + k) = n - k by lia,
+    show n - (k - i) = n + i - k by lia, show m + n - (m + k - i) = n + i - k by lia]
   ring_nf
 
 private theorem rectangularSeparatedWeight_eq_gamma

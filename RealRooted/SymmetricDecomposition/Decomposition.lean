@@ -489,34 +489,25 @@ lemma natDegree_rdDecompositionAFormula_le {d : ℕ} {p : ℝ[X]} (hd : p.natDeg
       rw [hA]
       simpa using Polynomial.natDegree_sub_le_of_le hd hXb
 
-private lemma rdDecompositionFormulas_fixed {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
+private theorem rdDecompositionFormulas_fixed {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
     rdTransform d (rdDecompositionAFormula d p) = rdDecompositionAFormula d p ∧
       rdTransform (d - 1) (rdDecompositionBFormula d p) = rdDecompositionBFormula d p := by
   cases d with
   | zero =>
-      have hp0 : p = C (p.coeff 0) := Polynomial.eq_C_of_natDegree_le_zero hd
-      have hB0 : rdDecompositionBFormula 0 p = 0 := by
-        rw [rdDecompositionBFormula, hp0]
-        simp [rdTransform]
-      have hA0 : rdDecompositionAFormula 0 p = p := by
-        simpa [hB0] using (rdDecompositionFormula_eq_add_X_mul 0 p).symm
-      constructor
-      · rw [hA0, hp0]
-        simp [rdTransform]
-      · rw [hB0, rdTransform_zero]
+    obtain ⟨c, rfl⟩ : ∃ c, p = C c := ⟨_, Polynomial.eq_C_of_natDegree_le_zero hd⟩
+    simp [rdDecompositionAFormula, rdDecompositionBFormula, rdTransform]
+    ring
   | succ n =>
-      have hpred : rdTransform n (rdTransform (n + 1) p) = -p := by
-        rw [rdTransform_succ, rdTransform_neg, rdTransform_involutive]
-      have hs : rdTransform n p = -rdTransform (n + 1) p := by
-        rw [rdTransform_succ]
-        simp
-      constructor
-      · rw [rdDecompositionAFormula, rdTransform_sub, rdTransform_X_add_one_mul_succ,
-          rdTransform_X_mul_succ, hpred, hs]
-        ring
-      · change rdTransform n (rdTransform (n + 1) p - p) = rdTransform (n + 1) p - p
-        rw [rdTransform_sub, hpred, hs]
-        ring
+    have hpred : rdTransform n (rdTransform (n + 1) p) = -p := by
+      simp [rdTransform_succ, rdTransform_involutive]
+    have hs : rdTransform n p = -rdTransform (n + 1) p := by simp [rdTransform_succ]
+    constructor
+    · rw [rdDecompositionAFormula, rdTransform_sub, rdTransform_X_add_one_mul_succ,
+        rdTransform_X_mul_succ, hpred, hs]
+      ring
+    · change rdTransform n (rdTransform (n + 1) p - p) = rdTransform (n + 1) p - p
+      rw [rdTransform_sub, hpred, hs]
+      ring
 
 lemma rdDecompositionBFormula_fixed {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
     rdTransform (d - 1) (rdDecompositionBFormula d p) = rdDecompositionBFormula d p :=

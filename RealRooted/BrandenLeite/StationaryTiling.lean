@@ -96,32 +96,18 @@ theorem rationalRodDenominator_mul_generatingSeries
     (ys : List ℝ) (c : ℝ) {r : ℕ} (hr : r ≠ 0) (xs : List ℝ) :
     rationalRodDenominatorSeries ys c r xs *
         rationalRodGeneratingSeries ys c r xs = 1 := by
-  let Q := rationalBackgroundDenominator ys
-  let g := rationalBackgroundSeries ys
-  let h := markedFactorSeries c r xs
-  let F := twoKernelGeneratingSeries g h
-  have hzero : PowerSeries.constantCoeff h = 0 :=
-    constantCoeff_markedFactorSeries c hr xs
-  have hQg : Q * g = 1 := rationalBackgroundDenominator_mul_series ys
-  have hbase :
-      (1 - PowerSeries.C X * polynomialLift (g * h)) * F =
-        polynomialLift g :=
-    one_sub_mul_twoKernelGeneratingSeries hzero
-  have hfactor :
-      rationalRodDenominatorSeries ys c r xs =
-        polynomialLift Q *
-          (1 - PowerSeries.C X * polynomialLift (g * h)) := by
-    change polynomialLift Q - PowerSeries.C X * polynomialLift h = _
-    calc
-      polynomialLift Q - PowerSeries.C X * polynomialLift h =
-          polynomialLift Q - PowerSeries.C X *
-            (polynomialLift Q * polynomialLift (g * h)) := by
-              rw [← polynomialLift_mul, ← mul_assoc, hQg, one_mul]
-      _ = polynomialLift Q *
-          (1 - PowerSeries.C X * polynomialLift (g * h)) := by ring
-  change rationalRodDenominatorSeries ys c r xs * F = 1
-  rw [hfactor, mul_assoc, hbase, ← polynomialLift_mul, hQg,
-    polynomialLift_one]
+  have hbase := one_sub_mul_twoKernelGeneratingSeries (g := rationalBackgroundSeries ys)
+    (constantCoeff_markedFactorSeries c hr xs)
+  have hQg := congrArg polynomialLift (rationalBackgroundDenominator_mul_series ys)
+  have hh : polynomialLift (markedFactorSeries c r xs) =
+      polynomialLift (rationalBackgroundDenominator ys) *
+        polynomialLift (rationalBackgroundSeries ys * markedFactorSeries c r xs) := by
+    rw [← polynomialLift_mul, ← mul_assoc, rationalBackgroundDenominator_mul_series, one_mul]
+  unfold rationalRodDenominatorSeries rationalRodGeneratingSeries
+  rw [polynomialLift_mul, polynomialLift_one] at hQg
+  linear_combination polynomialLift (rationalBackgroundDenominator ys) * hbase + hQg -
+    PowerSeries.C X * twoKernelGeneratingSeries (rationalBackgroundSeries ys)
+      (markedFactorSeries c r xs) * hh
 
 /-- Exact finite coefficient identity for the rational denominator. -/
 theorem rationalRodRow_finite_denominator
