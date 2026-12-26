@@ -326,26 +326,21 @@ theorem movingWindowSums (w : ℕ) {fs : List ℝ[X]} (h : IsInterlacingSeq0Nonn
     IsInterlacingSeq0NonnegRealRooted (HosterStump.movingWindowSums w fs) := by
   have hlen := HosterStump.movingWindowSums_length w fs
   have hget := HosterStump.movingWindowSums_getD w fs
-  refine HosterStump.isInterlacingSeq0NonnegRealRooted_of_getD _ ?_ ?_ ?_
-  · intro k hk
-    rw [hget k (by lia)]
-    exact nonnegCoeffs_sum_Ico h _ _
-  · intro k hk hne
-    rw [hget k (by lia)] at hne ⊢
-    exact splits_sum_Ico h _ _ hne
-  · intro i j hij hj
-    rw [hlen] at hj
-    rw [hget i (by lia), hget j hj]
+  have nn := nonnegCoeffs_sum_Ico h
+  refine HosterStump.isInterlacingSeq0NonnegRealRooted_of_getD _
+    (fun k hk => hget k (by lia) ▸ nn _ _)
+    (fun k hk hne => hget k (by lia) ▸ splits_sum_Ico h _ _ (hget k (by lia) ▸ hne))
+    fun i j hij hj => ?_
+  · rw [hget i (by lia), hget j (by lia)]
     rcases le_or_gt j (i + w) with hov | hdis
     · rw [← Finset.sum_Ico_consecutive _ hij.le (show j ≤ i + (w + 1) by lia),
         ← Finset.sum_Ico_consecutive _ (show j ≤ i + (w + 1) by lia)
           (show i + (w + 1) ≤ j + (w + 1) by lia)]
-      refine interl_add_left_of_common_right_of_nonneg ?_ ?_ (nonnegCoeffs_sum_Ico h _ _)
-        (nonnegCoeffs_sum_Ico h _ _)
-      · exact interl_add_right_of_common_left_of_nonneg (interl_sum_Ico h le_rfl)
-          (interl_sum_Ico h (by lia)) (nonnegCoeffs_sum_Ico h _ _) (nonnegCoeffs_sum_Ico h _ _)
-      · exact interl_add_right_of_common_left_of_nonneg (Interl.refl (splits_sum_Ico h _ _))
-          (interl_sum_Ico h le_rfl) (nonnegCoeffs_sum_Ico h _ _) (nonnegCoeffs_sum_Ico h _ _)
+      exact interl_add_left_of_common_right_of_nonneg
+        (interl_add_right_of_common_left_of_nonneg (interl_sum_Ico h le_rfl)
+          (interl_sum_Ico h (by lia)) (nn _ _) (nn _ _))
+        (interl_add_right_of_common_left_of_nonneg (Interl.refl (splits_sum_Ico h _ _))
+          (interl_sum_Ico h le_rfl) (nn _ _) (nn _ _)) (nn _ _) (nn _ _)
     · exact interl_sum_Ico h (by lia)
 
 /-- The `X`-shifted split sums `X · (f₀ + ⋯ + f_{k-1}) + (f_k + ⋯ + f_{n-1})`,

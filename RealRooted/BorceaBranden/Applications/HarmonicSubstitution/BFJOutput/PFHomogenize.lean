@@ -29,16 +29,11 @@ theorem IsPFPolynomial.bfjOutput_homogenize
     (ha : p.natDegree ≤ a) (hb : q.natDegree ≤ b) :
     IsPFPolynomial
       (MvPolynomial.bfjOutput (p.homogenize a) (q.homogenize b) b) := by
-  by_cases hp0 : p = 0
-  · subst p
-    simpa [MvPolynomial.bfjOutput, MvPolynomial.bfjCoefficient,
-      MvPolynomial.bfjAuxiliary, MvPolynomial.addAuxiliary] using
-      IsPFPolynomial.zero
-  by_cases hq0 : q = 0
-  · subst q
-    simpa [MvPolynomial.bfjOutput, MvPolynomial.bfjCoefficient,
-      MvPolynomial.bfjAuxiliary, MvPolynomial.harmonicClear] using
-      IsPFPolynomial.zero
+  by_cases h : p = 0 ∨ q = 0
+  · rcases h with rfl | rfl <;>
+      simpa [MvPolynomial.bfjOutput, MvPolynomial.bfjCoefficient, MvPolynomial.bfjAuxiliary,
+        MvPolynomial.addAuxiliary, MvPolynomial.harmonicClear] using IsPFPolynomial.zero
+  obtain ⟨hp0, hq0⟩ := not_or.1 h
   exact MvRealStable.bfjOutput_isPF
     (BorceaBranden.homogenize_stable_of_splits_nonpos_of_natDegree_le
       ha hp0 (hp.ne_zero_and_splits hp0).2 hp.roots_nonpos)

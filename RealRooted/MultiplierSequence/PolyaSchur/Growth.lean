@@ -88,18 +88,10 @@ theorem IsPFMultiplierSequence.summable_expGenerating_majorant_of_coeff_zero_pos
     (f := fun k => gamma 0 * (r * R) ^ k / k.factorial)
     (fun k => by positivity) (fun k => ?_) ?_
   · rw [Real.norm_of_nonneg (hgamma.nonneg k)]
-    have hfactor : 0 ≤ R ^ k / (k.factorial : ℝ) := by positivity
-    have hbound := mul_le_mul_of_nonneg_right
-      (hgamma.coeff_le_geometric_of_coeff_zero_pos hzero k) hfactor
-    change gamma k * R ^ k / (k.factorial : ℝ) ≤
-      gamma 0 * (r * R) ^ k / (k.factorial : ℝ)
-    calc
-      gamma k * R ^ k / (k.factorial : ℝ) =
-          gamma k * (R ^ k / (k.factorial : ℝ)) := by ring
-      _ ≤ (gamma 0 * r ^ k) * (R ^ k / (k.factorial : ℝ)) := hbound
-      _ = gamma 0 * (r * R) ^ k / (k.factorial : ℝ) := by
-        rw [mul_pow]
-        ring
+    simp only [mul_pow, mul_div_assoc]
+    rw [← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (hgamma.coeff_le_geometric_of_coeff_zero_pos hzero k)
+      (by positivity)
   · simpa only [mul_div_assoc] using
       (Real.summable_pow_div_factorial (r * R)).mul_left (gamma 0)
 

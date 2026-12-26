@@ -531,23 +531,14 @@ theorem positiveRootCount_secondOrderLowerPerturbedCubic_eq_one
     (hs : 0 < s) :
     (secondOrderLowerPerturbedCubic b u h s 0).positiveRootCount = 1 := by
   let p := secondOrderLowerPerturbedCubic b u h s 0
-  obtain ⟨hpdeg, hvar⟩ :=
+  obtain ⟨hpdeg, hvar⟩ : p.natDegree = 3 ∧ p.signVariations ≤ 1 :=
     secondOrderLowerPerturbedCubic_degree_and_signVariations hb hu hh hhu hs
-  change p.natDegree = 3 at hpdeg
-  change p.signVariations ≤ 1 at hvar
-  have hp0 : p ≠ 0 := by
-    intro hp
-    rw [hp] at hpdeg
-    norm_num at hpdeg
   obtain ⟨x, hx⟩ := cubic_exists_isRoot hpdeg
-  have hxpos : 0 < x := by
-    by_contra hxnot
-    have heval := secondOrderLowerPerturbedCubic_eval_neg_of_nonpos
-      hb hu hh hs (le_of_not_gt hxnot)
-    exact (ne_of_lt heval) hx
-  have hxmem : x ∈ p.roots := (mem_roots hp0).2 hx
+  have hxpos : 0 < x := lt_of_not_ge fun hxnot =>
+    (secondOrderLowerPerturbedCubic_eval_neg_of_nonpos hb hu hh hs hxnot).ne hx
+  have hp0 : p ≠ 0 := fun hp => by simp [hp] at hpdeg
   have hcountPos : 0 < p.positiveRootCount :=
-    Multiset.countP_pos_of_mem hxmem hxpos
+    Multiset.countP_pos_of_mem ((mem_roots hp0).2 hx) hxpos
   have hcountLe := (descartes_rule_of_signs p).1.trans hvar
   lia
 

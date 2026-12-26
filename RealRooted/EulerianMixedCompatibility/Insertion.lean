@@ -126,26 +126,15 @@ theorem HasNonnegCoeffs.eulerInsertionStep
     {c : ℝ} {d : ℕ} {p : ℝ[X]}
     (hp : HasNonnegCoeffs p) (hc : 0 ≤ c) (hpdeg : p.natDegree ≤ d) :
     HasNonnegCoeffs (eulerInsertionStep c d p) := by
-  intro k
-  cases k with
-  | zero =>
-      rw [coeff_eulerInsertionStep_zero]
-      exact mul_nonneg hc (hp 0)
-  | succ k =>
-      rw [coeff_eulerInsertionStep_succ]
-      by_cases hk : k ≤ d
-      · have hweight : 0 ≤ (d : ℝ) + 1 - k := by
-          have hcast : (k : ℝ) ≤ d := Nat.cast_le.mpr hk
-          linarith
-        exact add_nonneg
-          (mul_nonneg (by positivity) (hp (k + 1)))
-          (mul_nonneg hweight (hp k))
-      · have hdk : d < k := Nat.lt_of_not_ge hk
-        have hpk : p.coeff k = 0 :=
-          coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hpdeg hdk)
-        have hpks : p.coeff (k + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hpdeg (by lia))
-        simp [hpk, hpks]
+  rintro (_ | k)
+  · rw [coeff_eulerInsertionStep_zero]
+    exact mul_nonneg hc (hp 0)
+  · rw [coeff_eulerInsertionStep_succ]
+    by_cases hk : k ≤ d
+    · exact add_nonneg (mul_nonneg (by positivity) (hp (k + 1)))
+        (mul_nonneg (by linarith [(Nat.cast_le (α := ℝ)).mpr hk]) (hp k))
+    · simp [coeff_eq_zero_of_natDegree_lt (hpdeg.trans_lt (not_le.1 hk)),
+        coeff_eq_zero_of_natDegree_lt (hpdeg.trans_lt (by lia : d < k + 1))]
 
 /-- An Euler insertion step lies immediately to the right of its input in
 interlacing. The proof includes the degree-zero boundary case. -/

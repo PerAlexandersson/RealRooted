@@ -185,16 +185,11 @@ theorem IsLaguerrePolya.summable_divisor_toNat_mul_norm_inv_sq {f : ℂ → ℂ}
   by_cases hzero : f = 0
   · simp [hzero]
   have hreal (ρ : (MeromorphicOn.divisor f Set.univ).support) :
-      ((ρ : ℂ).re : ℂ) = ρ := by
-    apply Complex.ext (by rfl)
-    exact (hf.im_eq_zero_of_eq_zero hzero
+      ((ρ : ℂ).re : ℂ) = ρ := Complex.ext rfl (hf.im_eq_zero_of_eq_zero hzero
       ((hf.differentiable.analyticAt _).apply_eq_zero_of_divisor_ne_zero ρ.property)).symm
   have hinj : Function.Injective
-      (fun ρ : (MeromorphicOn.divisor f Set.univ).support => (ρ : ℂ).re) := by
-    intro a b hab
-    apply Subtype.ext
-    rw [← hreal a, ← hreal b]
-    exact congrArg Complex.ofReal hab
+      (fun ρ : (MeromorphicOn.divisor f Set.univ).support => (ρ : ℂ).re) := fun a b hab =>
+    Subtype.ext ((hreal a).symm.trans ((congrArg Complex.ofReal hab).trans (hreal b)))
   have hs := hf.summable_analyticOrderNatAt_mul_inv_sq.comp_injective hinj
   refine hs.congr fun ρ => ?_
   change (analyticOrderNatAt f (((ρ : ℂ).re : ℝ) : ℂ) : ℝ) * (ρ : ℂ).re⁻¹ ^ 2 = _

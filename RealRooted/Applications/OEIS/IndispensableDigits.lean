@@ -88,20 +88,12 @@ private theorem state_interlacing_real :
       IsInterlacingSeq0Nonneg (vec (state n)) ∧
         ∀ f ∈ vec (state n), f ≠ 0 → (f ≠ 0 ∧ f.Splits)
   | 0 => by
-      constructor
-      · constructor
-        · have hp : Interl (1 : ℝ[X]) 1 :=
-            (StrictInterl.refl one_ne_zero Polynomial.Splits.one).toInterl
-          simp [vec, state, isInterlacingSeq0_iff_pairwise, hp]
-        · intro f hf
-          simp only [vec, state, List.mem_cons, List.not_mem_nil, or_false] at hf
-          rcases hf with rfl | rfl | rfl
-          · exact isNonnegLinearForm_hasNonnegCoeffs isNonnegLinearForm_one
-          · exact isNonnegLinearForm_hasNonnegCoeffs isNonnegLinearForm_one
-          · exact isNonnegLinearForm_hasNonnegCoeffs isNonnegLinearForm_one
-      · intro f hf hne
-        simp only [vec, state, List.mem_cons, List.not_mem_nil, or_false] at hf
-        rcases hf with rfl | rfl | rfl <;> exact ⟨hne, Polynomial.Splits.one⟩
+      have hp : Interl (1 : ℝ[X]) 1 :=
+        (StrictInterl.refl one_ne_zero Polynomial.Splits.one).toInterl
+      have h1 : ∀ f ∈ vec (state 0), f = 1 := by simp [vec, state]
+      exact ⟨⟨by simp [vec, state, isInterlacingSeq0_iff_pairwise, hp],
+        fun f hf => h1 f hf ▸ hasNonnegCoeffs_one⟩,
+        fun f hf hne => ⟨hne, h1 f hf ▸ Polynomial.Splits.one⟩⟩
   | n + 1 => by
       rw [state, ← matrix_action]
       exact

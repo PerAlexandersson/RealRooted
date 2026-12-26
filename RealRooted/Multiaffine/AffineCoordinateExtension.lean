@@ -215,22 +215,13 @@ theorem IsMultiaffine.eval_affineRayleighDiscriminant_nonpos_of_vars_subset_pair
     ∀ i j x, eval x (affineRayleighDiscriminant P Q i j) ≤ 0 := by
   apply hP.eval_affineRayleighDiscriminant_nonpos_of_vars_subset
     hQ {a, b} hPvars hQvars
-  intro i hi j hj hij x
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
-  rcases hi with hi | hi
-  · subst i
-    rcases hj with hj | hj
-    · subst j
-      exact (hij rfl).elim
-    · subst j
-      exact hab x
-  · subst i
-    rcases hj with hj | hj
-    · subst j
-      rw [affineRayleighDiscriminant_comm_coord]
-      exact hab x
-    · subst j
-      exact (hij rfl).elim
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  rintro i (rfl | rfl) j (rfl | rfl) hij x
+  · exact (hij rfl).elim
+  · exact hab x
+  · rw [affineRayleighDiscriminant_comm_coord]
+    exact hab x
+  · exact (hij rfl).elim
 
 /-- A fresh affine coordinate extension is Rayleigh when its two endpoint
 polynomials are Rayleigh, its fresh-coordinate Wronskians are nonnegative,

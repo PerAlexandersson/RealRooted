@@ -44,24 +44,19 @@ theorem strictInterl_of_eval_mul_derivative_pos_right {f g : ℝ[X]}
     StrictInterl f g := by
   obtain ⟨bf, hbf⟩ := exists_root_upper_bound f
   obtain ⟨bg, hbg⟩ := exists_root_upper_bound g
-  have hfR : ∀ r ∈ f.roots, r ≤ max bf bg + 1 := fun r hr =>
-    (hbf r hr).trans (by linarith [le_max_left bf bg])
-  have hgR : ∀ r ∈ g.roots, r ≤ max bf bg + 1 := fun r hr =>
-    (hbg r hr).trans (by linarith [le_max_right bf bg])
-  have hdegF : ((X - C (max bf bg + 1)) * f).natDegree = f.natDegree + 1 := by
+  have hfR : ∀ r ∈ f.roots, r ≤ max bf bg := fun r hr => (hbf r hr).trans (le_max_left _ _)
+  have hgR : ∀ r ∈ g.roots, r ≤ max bf bg := fun r hr => (hbg r hr).trans (le_max_right _ _)
+  have hdegF : ((X - C (max bf bg)) * f).natDegree = f.natDegree + 1 := by
     rw [natDegree_mul (X_sub_C_ne_zero _) hf.ne_zero, natDegree_X_sub_C, add_comm]
-  have he : StrictInterl g ((X - C (max bf bg + 1)) * f) := by
+  have he : StrictInterl g ((X - C (max bf bg)) * f) := by
     apply strictInterl_of_eval_mul_derivative_nonpos hg hgs hgn
       (hasPosLeadingCoeff_X_sub_C_mul hf) (by lia) (by lia)
     intro r hr
-    have hrR : r - (max bf bg + 1) ≤ 0 :=
-      sub_nonpos.mpr (hgR r ((mem_roots hg.ne_zero).2 hr))
-    simp only [eval_mul, eval_sub, eval_X, eval_C]
-    rw [mul_assoc]
-    exact mul_nonpos_of_nonpos_of_nonneg hrR (hsign r hr).le
-  have hfs : f.Splits := he.2.1.2.of_dvd he.2.1.1 (dvd_mul_left f _)
-  exact (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le _ hfs hgs hf hg hfR hgR
-    hdeg.symm).2 he
+    simp only [eval_mul, eval_sub, eval_X, eval_C, mul_assoc]
+    exact mul_nonpos_of_nonpos_of_nonneg
+      (sub_nonpos.2 (hgR r ((mem_roots hg.ne_zero).2 hr))) (hsign r hr).le
+  exact (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le _
+    (he.2.1.2.of_dvd he.2.1.1 (dvd_mul_left f _)) hgs hf hg hfR hgR hdeg.symm).2 he
 
 /-! ## Linear cofactors -/
 

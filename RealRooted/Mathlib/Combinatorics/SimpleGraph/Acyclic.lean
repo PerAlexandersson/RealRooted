@@ -80,15 +80,10 @@ theorem IsAcyclic.exists_pos_scaling {m n : Type*} [Finite m] [Finite n]
   obtain ⟨q, hq⟩ := exists_potential_of_isAcyclic b hb _ G rfl hG
   refine ⟨fun i => Real.exp (q (Sum.inl i)), fun j => Real.exp (-q (Sum.inr j)),
     fun i => Real.exp_pos _, fun j => Real.exp_pos _, fun i j hij => ?_⟩
-  have h1 := hq _ _ hij
-  simp only [b] at h1
-  have h2 : q (Sum.inr j) = q (Sum.inl i) + Real.log (w i j) := by linarith
-  change Real.exp _ * _ * Real.exp _ = 1
-  rw [h2, neg_add, Real.exp_add, Real.exp_neg (Real.log _), Real.exp_log (hw i j hij)]
-  have hwpos := hw i j hij
-  have hexp := Real.exp_pos (q (Sum.inl i))
-  field_simp
-  rw [← Real.exp_add]
-  simp
+  have h1 : q (Sum.inl i) - q (Sum.inr j) = -Real.log (w i j) := hq _ _ hij
+  change Real.exp _ * w i j * Real.exp _ = 1
+  rw [← Real.exp_log (hw i j hij), ← Real.exp_add, ← Real.exp_add, ← Real.exp_zero]
+  congr 1
+  linarith
 
 end SimpleGraph

@@ -144,23 +144,16 @@ private lemma A119308Coeff_horizontal (n k : ℕ) (hk : k + 1 < n) :
       A119308Coeff n k *
         ((n : ℝ) + 1 - (k : ℝ)) * ((n : ℝ) - (k : ℝ)) *
           (2 * (n : ℝ) + 1 - (k : ℝ)) := by
-  rw [A119308Coeff_eq_factorial n (k + 1) hk,
-    A119308Coeff_eq_factorial n k (by lia)]
-  have hsub1 : n + 1 - (k + 1) = n - k := by lia
-  have hsub2 : n - (k + 1) = n - k - 1 := by lia
-  have hsub0 : n + 1 - k = n - k + 1 := by lia
   have hnk : n - k ≠ 0 := by lia
-  rw [hsub1, hsub2, hsub0, factorial_succ_cast (k + 2),
-    factorial_succ_cast (k + 1), factorial_succ_cast k,
-    factorial_succ_cast (n - k), factorial_cast_pred hnk]
-  have hfac : ∀ m : ℕ, (Nat.factorial m : ℝ) ≠ 0 :=
-    fun m => Nat.cast_ne_zero.mpr (Nat.factorial_pos m).ne'
-  field_simp [hfac]
-  rw [Nat.cast_sub (by lia : k + 1 ≤ 2 * n + 2),
-    Nat.cast_sub (by lia : k ≤ 2 * n + 2)]
-  have hcast : ((n - k : ℕ) : ℝ) = (n : ℝ) - (k : ℝ) :=
-    Nat.cast_sub (by lia)
-  grind
+  rw [A119308Coeff_eq_factorial n (k + 1) hk, A119308Coeff_eq_factorial n k (by lia),
+    show n + 1 - (k + 1) = n - k by lia, show n - (k + 1) = n - k - 1 by lia,
+    show n + 1 - k = n - k + 1 by lia, factorial_succ_cast (k + 2), factorial_succ_cast (k + 1),
+    factorial_succ_cast k, factorial_succ_cast (n - k), factorial_cast_pred hnk]
+  field_simp
+  rw [Nat.cast_sub (by lia : k + 1 ≤ 2 * n + 2), Nat.cast_sub (by lia : k ≤ 2 * n + 2),
+    Nat.cast_sub (by lia : k ≤ n)]
+  push_cast
+  ring
 
 private lemma A119308Coeff_vertical (n k : ℕ) (hk : k < n) :
     A119308Coeff (n + 1) k *

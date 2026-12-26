@@ -100,19 +100,9 @@ theorem Interlaces.orderedRoot_bounds_of_natDegree {g f : ℝ[X]} {n : ℕ}
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hf.2, hfdeg]
   have hss_len : ss.length = n := by
     rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hg.2, hgdeg]
-  have hrs_canonical : f.roots.sort (· ≤ ·) = rs := by
-    rw [← hrs_eq, Multiset.coe_sort]
-    exact List.mergeSort_eq_self (· ≤ ·) hrs
-  have hss_canonical : g.roots.sort (· ≤ ·) = ss := by
-    rw [← hss_eq, Multiset.coe_sort]
-    exact List.mergeSort_eq_self (· ≤ ·) hss
   have hbounds := listInterlaces_getD_bounds ss rs hint (by lia)
-  constructor
-  · change (f.roots.sort (· ≤ ·)).getD i.val 0 ≤
-      (g.roots.sort (· ≤ ·)).getD i.val 0
-    simpa only [hrs_canonical, hss_canonical] using hbounds.1 i.val (by lia)
-  · change (g.roots.sort (· ≤ ·)).getD i.val 0 ≤
-      (f.roots.sort (· ≤ ·)).getD (i.val + 1) 0
-    simpa only [hrs_canonical, hss_canonical] using hbounds.2 i.val (by lia)
+  rw [orderedRoot, orderedRoot, orderedRoot, ← hrs_eq, ← hss_eq, Multiset.coe_sort,
+    Multiset.coe_sort, List.mergeSort_eq_self _ hrs, List.mergeSort_eq_self _ hss]
+  exact ⟨hbounds.1 i (by lia), hbounds.2 i (by lia)⟩
 
 end RealRooted
