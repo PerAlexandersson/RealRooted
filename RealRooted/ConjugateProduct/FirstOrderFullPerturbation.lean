@@ -80,20 +80,14 @@ theorem eventually_posDef_of_corrected_affine_pencil
     (he : L = a • V - J * A r - A r * J)
     (hpencil : ∃ δ : ℝ, 0 < δ ∧ ∀ ε ∈ Set.Ioo 0 δ, (A r + ε • L).PosDef) :
     ∀ᶠ s in 𝓝[>] r, (A s).PosDef := by
-  classical
   obtain ⟨hG, hker⟩ :=
     (exists_pos_forall_posDef_add_smul_iff (A r) L hL).mp hpencil
   have hkerV (x : ι → ℂ) (hx : x ≠ 0) (hGx : A r *ᵥ x = 0) :
       0 < (star x ⬝ᵥ V *ᵥ x).re := by
     have hright : star x ⬝ᵥ A r *ᵥ (J *ᵥ x) = 0 := by
-      have h := (hherm r).star_dotProduct_mulVec_comm x (J *ᵥ x)
-      rw [hGx, dotProduct_zero] at h
-      exact star_eq_zero.mp h
-    have hq := hker x hx hGx
-    rw [he, sub_mulVec, sub_mulVec, smul_mulVec, ← mulVec_mulVec,
-      ← mulVec_mulVec, hGx, mulVec_zero, dotProduct_sub, dotProduct_sub,
-      dotProduct_smul, dotProduct_zero, hright, sub_zero, sub_zero, RCLike.smul_re] at hq
-    exact (mul_pos_iff_of_pos_left ha).mp hq
+      simpa [hGx] using (hherm r).star_dotProduct_mulVec_comm x (J *ᵥ x)
+    simpa [he, sub_mulVec, smul_mulVec, ← mulVec_mulVec, hGx, dotProduct_sub, dotProduct_smul,
+      hright, ha] using hker x hx hGx
   obtain ⟨δ, hδ, htangent⟩ :=
     (exists_pos_forall_posDef_add_smul_iff (A r) V hV).mpr ⟨hG, hkerV⟩
   apply eventually_posDef_of_hasDerivAt_of_posDef_add_smul hA hherm hG

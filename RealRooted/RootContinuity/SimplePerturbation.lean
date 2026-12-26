@@ -85,27 +85,20 @@ theorem eventually_splits_of_continuous_coeff {T : Type*} [TopologicalSpace T]
     (hs : (p t).Splits) (hsimple : HasSimpleRoots (p t))
     (hcoeff : ∀ k, ContinuousAt (fun u => (p u).coeff k) t) :
     ∀ᶠ u in 𝓝 t, (p u).Splits := by
-  classical
   let q : (Fin (d + 1) → ℝ) → ℝ[X] := fun v => ∑ i, C (v i) * X ^ (i : ℕ)
   let v : T → Fin (d + 1) → ℝ := fun u i => (p u).coeff i
-  have hrepr (u : T) (hu : (p u).natDegree ≤ d) : q (v u) = p u := by
-    dsimp only [q, v]
-    calc
-      _ = ∑ i ∈ Finset.range (d + 1), C ((p u).coeff i) * X ^ i :=
-        Fin.sum_univ_eq_sum_range (fun i => C ((p u).coeff i) * X ^ i) (d + 1)
-      _ = p u := ((p u).as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hu)).symm
-  have hqdeg (w : Fin (d + 1) → ℝ) : (q w).natDegree ≤ d := by
-    apply natDegree_sum_le_of_forall_le
-    intro i _
-    exact (natDegree_C_mul_le _ _).trans (by rw [natDegree_X_pow]; exact Nat.le_of_lt_succ i.2)
+  have hrepr (u : T) (hu : (p u).natDegree ≤ d) : q (v u) = p u :=
+    (Fin.sum_univ_eq_sum_range (fun i => C ((p u).coeff i) * X ^ i) (d + 1)).trans
+      ((p u).as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hu)).symm
+  have hqdeg (w : Fin (d + 1) → ℝ) : (q w).natDegree ≤ d :=
+    natDegree_sum_le_of_forall_le _ _ fun i _ =>
+      (natDegree_C_mul_X_pow_le _ _).trans (Nat.le_of_lt_succ i.2)
   have hq0 := hrepr t hbase.le
-  have hevent : ∀ᶠ w in 𝓝 (v t), (q w).Splits := by
-    apply eventually_splits_of_smooth_eval q (.of_forall hqdeg)
-      (by rw [hq0]; exact hbase) (by rw [hq0]; exact hs) (by rw [hq0]; exact hsimple)
-    intro x _
-    dsimp only [q]
-    simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
-    fun_prop
+  have hevent : ∀ᶠ w in 𝓝 (v t), (q w).Splits :=
+    eventually_splits_of_smooth_eval q (.of_forall hqdeg) (hq0 ▸ hbase) (hq0 ▸ hs)
+      (hq0 ▸ hsimple) fun x _ => by
+        simp only [q, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
+        fun_prop
   have hv : ContinuousAt v t := continuousAt_pi.mpr fun i => hcoeff i
   filter_upwards [hdegree, hv.tendsto.eventually hevent] with u hdeg hu
   rwa [hrepr u hdeg] at hu

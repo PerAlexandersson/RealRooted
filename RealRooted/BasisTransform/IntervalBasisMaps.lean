@@ -254,7 +254,7 @@ private lemma normalizedAffineEndpointSequence_certificates
 
 /-- A nondecreasing integer counter which stays above a positive affine line
 must hit every integer level at an equality index. -/
-private lemma exists_affine_threshold_hit
+private theorem exists_affine_threshold_hit
     {lambda mu : ℝ} {m : ℕ → ℕ} (hlambda : 0 < lambda)
     (hmzero : m 0 = 0)
     (hstep : ∀ n, m (n + 1) =
@@ -262,25 +262,18 @@ private lemma exists_affine_threshold_hit
     (hbound : ∀ n : ℕ, lambda * (n : ℝ) - mu ≤ m n) (k : ℕ) :
     ∃ n, m n = k ∧ lambda * (n : ℝ) - mu = k := by
   obtain ⟨N, hN⟩ := exists_nat_gt (((k : ℝ) + mu) / lambda)
-  have hkN : (k : ℝ) < lambda * (N : ℝ) - mu := by
-    rw [div_lt_iff₀ hlambda] at hN
-    nlinarith
-  have hmN : k < m N := by exact_mod_cast hkN.trans_le (hbound N)
-  clear hN hkN
+  rw [div_lt_iff₀ hlambda] at hN
+  have hmN : k < m N := by exact_mod_cast (by linarith [hbound N] : (k : ℝ) < m N)
+  clear hN
   induction N with
-  | zero =>
-      rw [hmzero] at hmN
-      lia
+  | zero => simp [hmzero] at hmN
   | succ N ih =>
       rw [hstep N] at hmN
-      by_cases heq : lambda * (N : ℝ) - mu = m N
-      · rw [ite_eq_left heq] at hmN
-        by_cases hmk : m N = k
+      split_ifs at hmN with heq
+      · by_cases hmk : m N = k
         · exact ⟨N, hmk, hmk ▸ heq⟩
-        · apply ih
-          lia
-      · rw [ite_eq_right heq] at hmN
-        exact ih hmN
+        · exact ih (by lia)
+      · exact ih hmN
 
 /-- Two consecutive affine threshold hits force reciprocal-integer slope and
 integer-multiple intercept. -/

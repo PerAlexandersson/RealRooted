@@ -141,27 +141,17 @@ lemma exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
     ∃ t : ℝ, 0 < t ∧ ¬ ((C t + p) ≠ 0 ∧ (C t + p).Splits) := by
   obtain ⟨c, hc_root, hc_top, hpc_nonpos⟩ :=
     exists_rightmost_derivative_root_with_eval_nonpos hp_splits hp_pos hdeg
-  let t : ℝ := 1 - p.eval c
-  have ht_pos : 0 < t := by grind
-  refine ⟨t, ht_pos, ?_⟩
-  intro hq
-  have hqdeg : 2 ≤ (C t + p).natDegree := by simp_all
-  have hq'_rr : ((C t + p).derivative ≠ 0 ∧ (C t + p).derivative.Splits) :=
-    (derivative_interlaces_of_natDegree_ne_zero hq.2 (by lia)).2.1
-  have hmono :
-      StrictMonoOn (fun x => (C t + p).eval x) (Set.Ici c) := by
-    refine strictMonoOn_eval_Ici_of_derivative_roots_le hq'_rr.1 hq'_rr.2 ?_ ?_
-    · simpa using hp_pos.derivative (by lia)
-    · simp_all
-  have hqc_pos : 0 < (C t + p).eval c := by simp [t]
-  obtain ⟨r, hr_root, hcr_le⟩ :=
-    exists_root_ge_of_derivative_root hq.2 hqdeg (by simpa using hc_root)
-  rcases hcr_le.eq_or_lt with hcr | hcr
-  · subst r
-    simp_all
-  · have := hmono (by simp) (by simp_all) hcr
-    simp_all
-    linarith
+  refine ⟨1 - p.eval c, by linarith, fun hq => ?_⟩
+  rw [add_comm] at hq
+  obtain ⟨d, hd_root, hd_top, hqd⟩ := exists_rightmost_derivative_root_with_eval_nonpos hq.2
+    (by
+      rwa [HasPosLeadingCoeff, leadingCoeff_add_of_degree_lt'
+        (degree_lt_degree ((natDegree_C _).trans_lt (by lia)))]) (by rwa [natDegree_add_C])
+  have hp' : p.derivative ≠ 0 := derivative_ne_zero.mpr (by lia)
+  have hdc : d = c := le_antisymm (hc_top d ((mem_roots hp').2 (by simpa using hd_root)))
+    (hd_top c (by simpa using (mem_roots hp').2 hc_root))
+  simp_all
+  linarith
 
 /-- For an odd-degree positive-leading real-rooted polynomial, a sufficiently
 large positive downward constant shift is not real-rooted. Reflecting across
@@ -171,33 +161,21 @@ lemma exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_odd_natDegree
     {p : ℝ[X]} (hp_splits : p.Splits) (hp_pos : HasPosLeadingCoeff p)
     (hdeg : 2 ≤ p.natDegree) (hodd : Odd p.natDegree) :
     ∃ t : ℝ, 0 < t ∧ ¬ ((p - C t) ≠ 0 ∧ (p - C t).Splits) := by
-  let q : ℝ[X] := -(p.comp (-X))
-  have hpow : (-1 : ℝ) ^ p.natDegree = -1 := hodd.neg_one_pow
-  have hq_splits : q.Splits := by
-    dsimp [q]
-    exact hp_splits.comp_neg_X.neg
-  have hq_pos : HasPosLeadingCoeff q := by simpa [q, HasPosLeadingCoeff, hpow] using hp_pos
-  have hq_natDegree : q.natDegree = p.natDegree := by
-    dsimp [q]
-    rw [Polynomial.natDegree_neg,
-      Polynomial.natDegree_comp_eq_of_mul_ne_zero (by simp [hp_pos.ne_zero])]
+  have hq_pos : HasPosLeadingCoeff (-(p.comp (-X))) := by
+    simpa [HasPosLeadingCoeff, hodd.neg_one_pow] using hp_pos
+  have hq_deg : (-(p.comp (-X))).natDegree = p.natDegree := by
+    rw [natDegree_neg, natDegree_comp_eq_of_mul_ne_zero (by simp [hp_pos.ne_zero])]
     simp
   obtain ⟨t, ht_pos, ht_bad⟩ :=
     exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
-      hq_splits hq_pos (by rw [hq_natDegree]; exact hdeg)
-  refine ⟨t, ht_pos, ?_⟩
-  intro hdown
-  apply ht_bad
-  have hcomp_ne : (p - C t).comp (-X) ≠ 0 := by
-    rw [ne_eq, Polynomial.comp_eq_zero_iff]
-    simp [hdown.1]
-  have hshift :
-      C t + q = -((p - C t).comp (-X)) := by
-    dsimp [q]
-    rw [Polynomial.sub_comp, Polynomial.C_comp]
-    ring
+      hp_splits.comp_neg_X.neg hq_pos (by rwa [hq_deg])
+  refine ⟨t, ht_pos, fun hdown => ht_bad ?_⟩
+  have hshift : C t + -(p.comp (-X)) = -((p - C t).comp (-X)) := by
+    simp [sub_eq_add_neg]
   rw [hshift]
-  exact ⟨neg_ne_zero.mpr hcomp_ne, hdown.2.comp_neg_X.neg⟩
+  refine ⟨neg_ne_zero.mpr ?_, hdown.2.comp_neg_X.neg⟩
+  rw [ne_eq, comp_eq_zero_iff]
+  simp [hdown.1]
 
 /-- A positive downward constant shift destroys real-rootedness for every
 positive-leading real-rooted polynomial of degree at least three. -/

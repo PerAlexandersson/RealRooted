@@ -106,39 +106,25 @@ private theorem validWord_iff (w : Fin n → Fin (n + 1)) (r : Fin (n + 1)) :
       have := (h (r + k - (n + 1)) (by lia)).1 (by lia)
       lia
 
-private lemma existsUnique_validWord (w : Fin n → Fin (n + 1)) :
+private theorem existsUnique_validWord (w : Fin n → Fin (n + 1)) :
     ∃! r : Fin (n + 1), validWord (fun i => w i - r) := by
-  have hex : ∃ j, j ≤ n ∧ ∀ i, i ≤ n → countBelow w j + i ≤ countBelow w i + j := by
-    obtain ⟨j, hj, hmin⟩ := Finset.exists_min_image (Finset.range (n + 1))
-      (fun j => (countBelow w j : ℤ) - j) ⟨0, by simp⟩
-    refine ⟨j, by simpa [Nat.lt_succ_iff] using hj, fun i hi => ?_⟩
-    have := hmin i (by simp only [Finset.mem_range]; lia)
+  obtain ⟨m, -, hm⟩ := Finset.exists_min_image Finset.univ
+    (fun r : Fin (n + 1) => (countBelow w r : ℤ) - r) ⟨0, Finset.mem_univ _⟩
+  obtain ⟨r, hrm, hr⟩ := Finset.exists_min_image
+    (Finset.univ.filter fun r : Fin (n + 1) => (countBelow w r : ℤ) - r ≤ countBelow w m - m)
+    id ⟨m, by simp⟩
+  have hr' (j : Fin (n + 1)) (hj : (countBelow w j : ℤ) - j ≤ countBelow w m - m) : r ≤ j :=
+    hr j (by simpa using hj)
+  have hv : validWord (fun i => w i - r) := by
+    refine (validWord_iff w r).2 fun j hj => ?_
+    have h1 := hm ⟨j, by lia⟩ (Finset.mem_univ _)
+    have h2 := hr' ⟨j, by lia⟩
+    simp only [Fin.le_def, Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2 hrm
     lia
-  classical
-  have hspec := Nat.find_spec hex
-  have hvalid : validWord (fun i => w i - ⟨Nat.find hex, by lia⟩) := by
-    refine (validWord_iff w _).2 fun j hj => ⟨fun hjr => ?_, fun _ => hspec.2 j hj⟩
-    have := Nat.find_min hex hjr
-    push Not at this
-    obtain ⟨i, hi, hlt⟩ := this hj
-    have := hspec.2 i hi
-    simp only at *
-    lia
-  refine ⟨⟨Nat.find hex, by lia⟩, hvalid, ?_⟩
-  · intro r hr
-    have hr' := (validWord_iff w r).1 hr
-    have hs := (validWord_iff w _).1 hvalid
-    apply Fin.ext
-    simp only at hs ⊢
-    have hrn := r.isLt
-    rcases lt_trichotomy r.val (Nat.find hex) with h | h | h
-    · have := (hs r (by lia)).1 h
-      have := (hr' (Nat.find hex) hspec.1).2 h.le
-      lia
-    · exact h
-    · have := (hr' (Nat.find hex) hspec.1).1 h
-      have := (hs r (by lia)).2 h.le
-      lia
+  refine ⟨r, hv, fun s hs => ?_⟩
+  have h1 := (validWord_iff w r).1 hv s (by lia [s.isLt])
+  have h2 := (validWord_iff w s).1 hs r (by lia [r.isLt])
+  exact Fin.ext (by lia)
 
 private def validWords (n : ℕ) : Finset (Fin n → Fin (n + 1)) :=
   Finset.univ.filter validWord

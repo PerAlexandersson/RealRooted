@@ -216,32 +216,12 @@ theorem exists_common_upperHalfPlane_multiplier
     {σ : Type*} [Finite σ] (z : σ → ℂ)
     (hz : ∀ i, 0 < (z i).im) :
     ∃ c : ℂ, 0 < c.im ∧ ∀ i, 0 < (c * z i).im := by
-  let U : Set ℂ := {c | ∀ i, 0 < (c * z i).im}
-  have hUopen : IsOpen U := by
-    rw [show U = ⋂ i, {c : ℂ | 0 < (c * z i).im} by
-      ext c
-      simp [U]]
-    exact isOpen_iInter_of_finite fun i =>
-      isOpen_lt continuous_const (by fun_prop)
-  have hone : (1 : ℂ) ∈ U := by
-    intro i
-    simpa using hz i
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hUopen 1 hone
-  let δ : ℝ := ε / 2
-  let c : ℂ := 1 + (δ : ℂ) * Complex.I
-  have hδ : 0 < δ := by
-    dsimp [δ]
-    positivity
-  have hcball : c ∈ Metric.ball (1 : ℂ) ε := by
-    rw [Metric.mem_ball, dist_eq_norm]
-    dsimp [c]
-    rw [add_sub_cancel_left, norm_mul, Complex.norm_real, Complex.norm_I,
-      mul_one, Real.norm_eq_abs, abs_of_pos hδ]
-    dsimp [δ]
-    linarith
-  refine ⟨c, ?_, hball hcball⟩
-  dsimp [c]
-  simp [hδ]
+  have hev : ∀ᶠ δ : ℝ in nhdsWithin 0 (Set.Ioi 0),
+      0 < δ ∧ ∀ i, 0 < (z i).im + δ * (z i).re := by
+    refine eventually_mem_nhdsWithin.and (nhdsWithin_le_nhds (Filter.eventually_all.2 fun i => ?_))
+    exact continuousAt_const.eventually_lt (by fun_prop) (by simpa using hz i)
+  obtain ⟨δ, hδ, h⟩ := hev.exists
+  exact ⟨1 + δ * Complex.I, by simpa using hδ, fun i => by simpa [add_mul] using h i⟩
 
 /-- On a finite coordinate type, common-rotation stability implies ordinary
 upper-half-plane stability. -/

@@ -118,26 +118,19 @@ theorem exists_bound_roots_derivProductPowMap {β : ℝ} (hβ : 0 < β) {g : ℝ
         (derivProductPowMap (X * (X + 1)) (betaCoeff β) g q).roots, |z| ≤ B := by
   classical
   choose B hB0 hB using fun n => exists_bound_source_degree hβ hg a b n
-  refine ⟨∑ n ∈ Finset.range (k + 1), B n,
-    Finset.sum_nonneg (fun n _ => hB0 n), ?_⟩
-  intro q hqm hq hqk z hz
+  refine ⟨∑ n ∈ Finset.range (k + 1), B n, Finset.sum_nonneg fun n _ => hB0 n,
+    fun q hqm hq hqk z hz => ?_⟩
   let xs := q.roots.toList
-  let r : Fin xs.length → ℝ := xs.get
-  have hr (i : Fin xs.length) : r i ∈ Icc a b := by
-    apply hq.mem_of_mem_roots
-    simpa only [xs, Multiset.mem_toList] using List.get_mem xs i
-  have he : (∏ i, (X - C (r i) : ℝ[X])) = q := by
-    rw [← List.prod_ofFn]
-    change (List.ofFn ((fun x : ℝ => X - C x) ∘ xs.get)).prod = q
-    rw [← List.map_ofFn, List.ofFn_get]
-    change (xs.map fun r => X - C r).prod = q
-    have h := hq.splits.eq_prod_roots
-    rw [hqm.leadingCoeff, C_1, one_mul] at h
-    simpa only [xs, ← Multiset.prod_coe, ← Multiset.map_coe, Multiset.coe_toList] using h.symm
+  have hr (i : Fin xs.length) : xs.get i ∈ Icc a b :=
+    hq.mem_of_mem_roots (by simpa only [xs, Multiset.mem_toList] using List.get_mem xs i)
+  have he : (∏ i, (X - C (xs.get i) : ℝ[X])) = q := by
+    refine (Fin.prod_univ_fun_getElem xs fun x => X - C x).trans ?_
+    simpa [xs, ← Multiset.map_coe, ← Multiset.prod_coe] using
+      prod_multiset_X_sub_C_of_monic_of_roots_card_eq hqm hq.splits.natDegree_eq_card_roots.symm
   have hn : xs.length ≤ k := by
     simpa only [xs, Multiset.length_toList, ← hq.splits.natDegree_eq_card_roots] using hqk
-  have hb := hB xs.length r hr z (by simpa only [he] using hz)
-  exact hb.trans (Finset.single_le_sum (fun n _ => hB0 n) (Finset.mem_range.mpr (by lia)))
+  exact (hB xs.length xs.get hr z (by simpa only [he] using hz)).trans
+    (Finset.single_le_sum (fun n _ => hB0 n) (Finset.mem_range.mpr (by lia)))
 
 /-- Compact bounded-degree monic source families have a uniform weighted residual cost
 relative to the generalized geometric reference, whenever their images split. -/

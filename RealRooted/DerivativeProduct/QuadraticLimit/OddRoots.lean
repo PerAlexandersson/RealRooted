@@ -301,31 +301,18 @@ private theorem eventually_scaledTriple_two_exterior_roots {c : ℝ}
     {J : Set ℝ} (hJ : IsCompact J) (hsub : J ⊆ Ioo 0 ((c - 1) ^ 2)) :
     ∀ᶠ β in 𝓝 (0 : ℝ), 0 < β → ∀ r ∈ J, ∀ s ∈ J, ∀ t ∈ J,
       ((scaledTriple β c r s t).roots.filter (· < -1)).card = 2 := by
-  classical
   obtain ⟨y, a, b, d, e, hy, ha, hab, hbd, hde, he, hPy, hPa, hPb, hPd, hPe⟩ :=
     exists_limit_sign_samples hc h1
-  let K := J ×ˢ (J ×ˢ J)
-  have hK : IsCompact K := hJ.prod (hJ.prod hJ)
-  have hy' := eventually_forall_eval_same_sign (c := c) (x := y) hK hPy.ne
-  have ha' := eventually_forall_eval_same_sign (c := c) (x := a) hK hPa.ne'
-  have hb' := eventually_forall_eval_same_sign (c := c) (x := b) hK hPb.ne
-  have hd' := eventually_forall_eval_same_sign (c := c) (x := d) hK hPd.ne'
-  have he' := eventually_forall_eval_same_sign (c := c) (x := e) hK hPe.ne
-  have hsigns : ∀ᶠ β in 𝓝 (0 : ℝ),
-      ∀ x, (x = y ∨ x = a ∨ x = b ∨ x = d ∨ x = e) → ∀ z ∈ K,
-        0 < (scaledTriple β c z.1 z.2.1 z.2.2).eval x * (row (2 * c - 1) 2).eval x := by
-    apply (hy'.and (ha'.and (hb'.and (hd'.and he')))).mono
-    rintro β ⟨hy', ha', hb', hd', he'⟩ x hx z hz
-    rcases hx with rfl | rfl | rfl | rfl | rfl
-    · exact hy' z hz
-    · exact ha' z hz
-    · exact hb' z hz
-    · exact hd' z hz
-    · exact he' z hz
-  have htop := eventually_forall_scaledTriple_coeff_six_pos (c := c) hK
-  have hsplit := eventually_forall_scaledTriple_splits hc (by linarith) (ne_of_gt h1) hK
-  exact eventually_two_exterior_roots_of_samples h1 hsub hy ha hab hbd hde he
-    hPy hPa hPb hPd hPe hsigns htop hsplit
+  have hK : IsCompact (J ×ˢ (J ×ˢ J)) := hJ.prod (hJ.prod hJ)
+  refine eventually_two_exterior_roots_of_samples h1 hsub hy ha hab hbd hde he
+    hPy hPa hPb hPd hPe ?_ (eventually_forall_scaledTriple_coeff_six_pos (c := c) hK)
+    (eventually_forall_scaledTriple_splits hc (by linarith) (ne_of_gt h1) hK)
+  filter_upwards [eventually_forall_eval_same_sign (c := c) (x := y) hK hPy.ne,
+    eventually_forall_eval_same_sign (c := c) (x := a) hK hPa.ne',
+    eventually_forall_eval_same_sign (c := c) (x := b) hK hPb.ne,
+    eventually_forall_eval_same_sign (c := c) (x := d) hK hPd.ne',
+    eventually_forall_eval_same_sign (c := c) (x := e) hK hPe.ne] with β hy' ha' hb' hd' he' x hx
+  rcases hx with rfl | rfl | rfl | rfl | rfl <;> solve_by_elim
 
 /-- In the right exterior kernel regime, one uniform parameter bound preserves every source
 degree while every cubic source image has exactly two roots below `-1`, with multiplicity.

@@ -31,25 +31,18 @@ theorem exists_affine_hit {lambda mu : ℝ} {m : ℕ → ℕ}
     (hbound : ∀ n : ℕ, lambda * (n : ℝ) - mu ≤ m n) (k : ℕ) :
     ∃ n, m n = k ∧ lambda * (n : ℝ) - mu = k := by
   obtain ⟨N, hN⟩ := exists_nat_gt (((k : ℝ) + mu) / lambda)
-  have hkN : (k : ℝ) < lambda * (N : ℝ) - mu := by
-    rw [div_lt_iff₀ hlambda] at hN
-    nlinarith
-  have hmN : k < m N := by exact_mod_cast hkN.trans_le (hbound N)
-  clear hN hkN
+  rw [div_lt_iff₀ hlambda] at hN
+  have hmN : k < m N := by exact_mod_cast (by linarith [hbound N] : (k : ℝ) < m N)
+  clear hN
   induction N with
-  | zero =>
-      rw [hmzero] at hmN
-      lia
+  | zero => simp [hmzero] at hmN
   | succ N ih =>
       rw [hstep N] at hmN
-      by_cases heq : lambda * (N : ℝ) - mu = m N
-      · rw [ite_eq_left heq] at hmN
-        by_cases hmk : m N = k
+      split_ifs at hmN with heq
+      · by_cases hmk : m N = k
         · exact ⟨N, hmk, hmk ▸ heq⟩
-        · apply ih
-          lia
-      · rw [ite_eq_right heq] at hmN
-        exact ih hmN
+        · exact ih (by lia)
+      · exact ih hmN
 
 /-- If every row of an affine Ma--Wang sequence stays in `[-c, 0)`, then its slope is the
 reciprocal of a positive integer and its intercept is an integer multiple of that slope.

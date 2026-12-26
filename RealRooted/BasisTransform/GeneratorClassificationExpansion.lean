@@ -126,25 +126,19 @@ theorem existsUnique_differential_expansion
       (∀ k, (q k).natDegree ≤ k.val) ∧
         ∀ p : ℝ[X], p.natDegree ≤ N →
           (∑ k, q k * derivative^[k.val] p) = L p := by
-  refine ⟨fun k => differentialCoefficient L k, ⟨?_, ?_⟩, ?_⟩
-  · intro k
-    exact natDegree_differentialCoefficient_le L N hL (by have := k.isLt; lia)
-  · intro p hp
-    have h := differentialOperator_differentialCoefficient_apply L N hp
-    change (∑ k ∈ range (N + 1),
-      differentialCoefficient L k * derivative^[k] p) = L p at h
-    simpa only [← Fin.sum_univ_eq_sum_range] using h
-  · intro q hq
-    let Q : ℕ → ℝ[X] := fun n => if h : n < N + 1 then q ⟨n, h⟩ else 0
+  refine ⟨fun k => differentialCoefficient L k, ⟨fun k => ?_, fun p hp => ?_⟩, fun q hq => ?_⟩
+  · exact natDegree_differentialCoefficient_le L N hL k.is_le
+  · exact (Fin.sum_univ_eq_sum_range (fun k => differentialCoefficient L k * derivative^[k] p)
+      (N + 1)).trans (differentialOperator_differentialCoefficient_apply L N hp)
+  · let Q : ℕ → ℝ[X] := fun n => if h : n < N + 1 then q ⟨n, h⟩ else 0
     have hQ : ∀ p : ℝ[X], p.natDegree ≤ N → differentialOperator Q N p = L p := by
       intro p hp
       change (∑ k ∈ range (N + 1), Q k * derivative^[k] p) = L p
       rw [← Fin.sum_univ_eq_sum_range]
       simpa only [Q, dite_eq_left, Fin.isLt] using hq.2 p hp
     funext k
-    have heq := differentialCoefficient_eq_of_differentialOperator L N Q hQ
-      (n := k.val) (by have := k.isLt; lia)
-    simpa only [Q, dite_eq_left k.isLt] using heq
+    simpa only [Q, dite_eq_left k.isLt] using
+      differentialCoefficient_eq_of_differentialOperator L N Q hQ k.is_le
 
 /-- The coefficient degree bounds ensure that a differential operator does not raise degree. -/
 theorem natDegree_differentialOperator_le

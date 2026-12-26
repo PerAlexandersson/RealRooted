@@ -83,35 +83,27 @@ private lemma compatible_map {N : ℕ} (A : ℝ[X] →ₗ[ℝ] ℝ[X])
     (max_le ((natDegree_C_mul_le _ _).trans hfN) ((natDegree_C_mul_le _ _).trans hgN)))
 
 /-- The oriented cofactor expansion includes the polynomial part for equal-degree pairs. -/
-private lemma exists_cofactor_expansion {p q : ℝ[X]} (hp : IsPFPolynomial p)
+private theorem exists_cofactor_expansion {p q : ℝ[X]} (hp : IsPFPolynomial p)
     (hq : IsPFPolynomial q) (hpq : StrictInterl p q) (hqnd : q.roots.Nodup)
     (hqdeg : 1 ≤ q.natDegree) :
     ∃ a : ℝ, 0 ≤ a ∧
       p = C a * q + ∑ r ∈ q.roots.toFinset,
         C (p.eval r / q.derivative.eval r) * (q /ₘ (X - C r)) := by
   have hqpos := hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1
-  rcases hpq.natDegree_eq_or_eq_succ with heq | hsucc
-  · let a := p.leadingCoeff / q.leadingCoeff
-    have hdeg : (p - C a * q).degree < q.natDegree :=
-      degree_sub_c₀_mul_lt hpq.2.1.1 hpq.1.1 heq.symm hqpos
-    have hlag := lagInterp_eq_g hpq.2.1.2 hqnd hqdeg hdeg
-    have heval (r : ℝ) (hr : r ∈ q.roots.toFinset) :
-        (p - C a * q).eval r = p.eval r := by
-      simp only [eval_sub, eval_mul, eval_C,
-        Polynomial.IsRoot.def.mp (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)),
-        mul_zero, sub_zero]
-    have hsum : lagInterp q (p - C a * q) = lagInterp q p := by
-      simp only [lagInterp]
-      exact Finset.sum_congr rfl fun r hr => by rw [heval r hr]
-    refine ⟨a, div_nonneg (hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1).le hqpos.le, ?_⟩
-    change p = C a * q + lagInterp q p
-    rw [← hsum, hlag]
-    ring
-  · refine ⟨0, le_rfl, ?_⟩
-    have hdeg : p.degree < q.natDegree := by
-      rw [degree_eq_natDegree hpq.1.1, hsucc]
-      exact_mod_cast Nat.lt_succ_self p.natDegree
-    simpa [lagInterp] using (lagInterp_eq_g hpq.2.1.2 hqnd hqdeg hdeg).symm
+  obtain ⟨a, ha, hdeg⟩ : ∃ a : ℝ, 0 ≤ a ∧ (p - C a * q).degree < q.natDegree := by
+    rcases hpq.natDegree_eq_or_eq_succ with heq | hsucc
+    · exact ⟨_, div_nonneg (hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1).le hqpos.le,
+        degree_sub_c₀_mul_lt hpq.2.1.1 hpq.1.1 heq.symm hqpos⟩
+    · refine ⟨0, le_rfl, ?_⟩
+      rw [map_zero, zero_mul, sub_zero, degree_eq_natDegree hpq.1.1, hsucc]
+      exact_mod_cast Nat.lt_succ_self _
+  have hsum : lagInterp q (p - C a * q) = lagInterp q p :=
+    Finset.sum_congr rfl fun r hr => by
+      simp [(isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)).eq_zero]
+  refine ⟨a, ha, ?_⟩
+  change p = C a * q + lagInterp q p
+  rw [← hsum, lagInterp_eq_g hpq.2.1.2 hqnd hqdeg hdeg]
+  ring
 
 /-- Zero-aware three-member compatibility assembles a nonnegative right sum. -/
 private theorem compatible_add_right {f g h : ℝ[X]}
