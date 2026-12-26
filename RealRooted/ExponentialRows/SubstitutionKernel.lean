@@ -250,18 +250,11 @@ theorem exponentialSubstitution_linear_mul {B : PowerSeries ℝ} {a b l : ℝ}
       simp only [mul_add, map_add, hq, hv]
       ring
     | monomial n c =>
-      simp only [exponentialSubstitution, basisTransformₗ_apply, X_mul_monomial,
-        basisTransform_monomial, derivative_mul, derivative_C, zero_mul, zero_add]
-      cases n with
-      | zero =>
-        simp [exponentialKernelRow_zero hB,
-          exponentialKernelRow_one_of_ode hB hode]
+      simp only [exponentialSubstitution, basisTransformₗ_apply, X_mul_monomial]
+      rcases n with _ | n
+      · simp [exponentialKernelRow_zero hB, exponentialKernelRow_one_of_ode hB hode]
         ring
-      | succ n =>
-        simp only [derivative_monomial, basisTransform_monomial,
-          exponentialKernelRow_add_two_of_ode hB hode, map_mul, map_natCast,
-          Nat.add_sub_cancel]
-        simp only [map_add, map_natCast, map_one, Nat.cast_add, Nat.cast_one]
+      · simp [exponentialKernelRow_add_two_of_ode hB hode]
         ring
   rw [add_mul, map_add, hX, Polynomial.linearMap_C_mul]
   ring

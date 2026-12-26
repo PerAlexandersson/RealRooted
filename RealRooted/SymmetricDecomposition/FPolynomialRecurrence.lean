@@ -44,33 +44,20 @@ theorem fPolynomial_derivative {d : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ d) :
   refine Finset.sum_congr rfl fun k hk => ?_
   exact fPolynomial_deriv_term d k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)) _
 
-private lemma fPolynomial_mul_deg2 {d : ℕ} {a r : ℝ[X]} (ha : a.natDegree ≤ 2)
+private theorem fPolynomial_mul_deg2 {d : ℕ} {a r : ℝ[X]} (ha : a.natDegree ≤ 2)
     (hr : r.natDegree ≤ d) :
     fPolynomial (d + 2) (a * r) = fPolynomial 2 a * fPolynomial d r := by
-  have ha' : a = C (a.coeff 0) + C (a.coeff 1) * X + C (a.coeff 2) * X ^ 2 := by
-    conv_lhs => rw [as_sum_range' a 3 (by lia)]
-    simp [Finset.sum_range_succ, ← C_mul_X_pow_eq_monomial]
   have hfa : fPolynomial 2 a = C (a.coeff 0) * (X + 1) ^ 2 +
       C (a.coeff 1) * X * (X + 1) + C (a.coeff 2) * X ^ 2 := by
     simp [fPolynomial, Finset.sum_range_succ]
   have har : a * r = C (a.coeff 0) * r + C (a.coeff 1) * (X * r) +
       C (a.coeff 2) * (X * (X * r)) := by
-    conv_lhs => rw [ha']
-    ring
-  have hXr : (X * r).natDegree ≤ d + 1 :=
-    natDegree_mul_le.trans (by rw [natDegree_X]; lia)
-  have e1 : fPolynomial (d + 2) r = (X + 1) ^ 2 * fPolynomial d r := by
-    rw [fPolynomial_succ_of_natDegree_le (hr.trans (by lia)),
-      fPolynomial_succ_of_natDegree_le hr]
-    ring
-  have e2 : fPolynomial (d + 2) (X * r) = (X + 1) * X * fPolynomial d r := by
-    rw [fPolynomial_succ_of_natDegree_le hXr, fPolynomial_X_mul_succ]
-    ring
-  have e3 : fPolynomial (d + 2) (X * (X * r)) = X * X * fPolynomial d r := by
-    rw [fPolynomial_X_mul_succ, fPolynomial_X_mul_succ]
+    conv_lhs => rw [as_sum_range' a 3 (by lia)]
+    simp [Finset.sum_range_succ, ← C_mul_X_pow_eq_monomial]
     ring
   rw [har, fPolynomial_add, fPolynomial_add, fPolynomial_C_mul, fPolynomial_C_mul,
-    fPolynomial_C_mul, e1, e2, e3, hfa]
+    fPolynomial_C_mul, fPolynomial_X_mul_succ, fPolynomial_X_mul_succ, fPolynomial_X_mul_succ,
+    fPolynomial_succ_of_natDegree_le (hr.trans (by lia)), fPolynomial_succ_of_natDegree_le hr, hfa]
   ring
 
 private lemma fPolynomial_mul_deg1 {d : ℕ} {b r : ℝ[X]} (hb : b.natDegree ≤ 1)

@@ -425,30 +425,19 @@ noncomputable def exponentialFamilyRow (s q : ℝ) (B : ℝ[X]) (n : ℕ) : ℝ[
 theorem exponentialFamilyRow_eq_comp (s q : ℝ) {B : ℝ[X]} (hB : B.coeff 0 = 0)
     (n : ℕ) : exponentialFamilyRow s q B n =
       (factorialCoeff (singletonSeries s B) n).comp (X + C q) := by
-  let h : ℝ[X] →+* ℝ[X] := (Polynomial.aeval (X + C q)).toRingHom
-  have hC (a : ℝ) : h (C a) = C a := by simp [h]
-  have hX : h X = X + C q := by simp [h]
-  have hlift : (Polynomial.coeToPowerSeries.algHom ℝ[X] B).map h =
-      Polynomial.coeToPowerSeries.algHom ℝ[X] B := by
-    apply PowerSeries.ext
-    intro k
-    rw [PowerSeries.coeff_map, coeff_polynomialSeries, hC]
+  let h : ℝ[X] →+* ℝ[X] := Polynomial.compRingHom (X + C q)
+  have hlift : (PowerSeries.map C (B : PowerSeries ℝ)).map h =
+      PowerSeries.map C (B : PowerSeries ℝ) := by
+    ext k
+    simp [h]
   have hexp : (singletonExponent s B).map h = exponentialFamilyExponent s q B := by
-    simp only [singletonExponent, exponentialFamilyExponent, map_add, map_mul,
-      PowerSeries.map_C, PowerSeries.map_X, hlift, hC, hX]
+    simp [singletonExponent, exponentialFamilyExponent, hlift, h]
   have hseries : (singletonSeries s B).map h =
       (PowerSeries.exp ℝ[X]).subst (exponentialFamilyExponent s q B) := by
-    unfold singletonSeries
-    change MvPowerSeries.map h ((PowerSeries.exp ℝ[X]).subst (singletonExponent s B)) = _
-    rw [PowerSeries.map_subst
-      (PowerSeries.HasSubst.of_constantCoeff_zero' (singletonExponent_constantCoeff s hB))]
-    change ((PowerSeries.exp ℝ[X]).map h).subst ((singletonExponent s B).map h) = _
-    rw [PowerSeries.map_exp, hexp]
-  unfold exponentialFamilyRow factorialCoeff
-  rw [← hseries, PowerSeries.coeff_map]
-  change C (n.factorial : ℝ) * Polynomial.aeval (X + C q)
-    (PowerSeries.coeff n (singletonSeries s B)) = _
-  rw [← Polynomial.comp_eq_aeval, mul_comp, C_comp]
+    rw [singletonSeries, ← hexp]
+    exact (PowerSeries.map_subst (PowerSeries.HasSubst.of_constantCoeff_zero'
+      (singletonExponent_constantCoeff s hB)) _).trans (congrArg _ (PowerSeries.map_exp h))
+  simp [exponentialFamilyRow, factorialCoeff, ← hseries, h]
 
 /-- The polynomial derivative criterion for real-rooted exponential rows.
 The factorization is allowed to contain zero factors and repeated factors;
@@ -484,23 +473,15 @@ theorem exponentialFamilyRow_splits {s : ℝ} (hs : 0 ≤ s) {B : ℝ[X]}
   obtain ⟨a, ha, hfac⟩ := hBs.exists_fin_eq_C_mul_prod
   let r : ℕ → ℝ := fun k =>
     if hk : k - 1 < B.derivative.natDegree then -a ⟨k - 1, hk⟩ else 0
-  have hroot (i : Fin B.derivative.natDegree) : a i ∈ B.derivative.roots := by
-    rw [← ha]
-    exact Multiset.mem_map.mpr ⟨i, by simp, rfl⟩
-  have hr (k : ℕ) : 0 ≤ r k := by
-    dsimp [r]
-    split_ifs with hk
-    · exact neg_nonneg.mpr (roots_nonpos_of_hasNonnegCoeffs hBnn _ (hroot _))
-    · exact le_rfl
+  have hr (k : ℕ) : 0 ≤ r k := dite_nonneg (fun hk => neg_nonneg.mpr
+    (roots_nonpos_of_hasNonnegCoeffs hBnn _ (ha ▸ Multiset.mem_map_of_mem a (mem_univ_val _))))
+    fun _ => le_rfl
   have hprod : derivativeProductFactor r B.derivative.natDegree =
       ∏ i, (X - C (a i)) := by
-    rw [derivativeProductFactor, prod_Ico_eq_prod_range]
-    simp only [Nat.add_sub_cancel_right]
-    rw [← Fin.prod_univ_eq_prod_range]
-    apply prod_congr rfl
-    intro i _
-    simp only [r, show 1 + (i : ℕ) - 1 = (i : ℕ) by lia, dite_eq_left i.isLt,
-      map_neg, sub_eq_add_neg]
+    rw [derivativeProductFactor, prod_Ico_eq_prod_range, Nat.add_sub_cancel_right,
+      ← Fin.prod_univ_eq_prod_range (fun i => X + C (r (1 + i)))]
+    refine prod_congr rfl fun i _ => ?_
+    simp only [r, show 1 + (i : ℕ) - 1 = i by lia, dite_eq_left i.isLt, map_neg, sub_eq_add_neg]
   have hlead : 0 ≤ B.derivative.leadingCoeff := by
     simpa only [coeff_natDegree] using hBnn B.derivative.natDegree
   apply exponentialFamilyRow_splits_of_derivative_product hs hlead hr

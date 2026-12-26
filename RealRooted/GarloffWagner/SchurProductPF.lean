@@ -124,28 +124,16 @@ private theorem factorialHadamardProduct_pf_right_linearFactor_of_derivative_int
     (hF : IsPFPolynomial (factorialHadamardProduct f p))
     (hD : IsPFPolynomial (factorialHadamardProduct (derivative f) p)) :
     IsPFPolynomial (factorialHadamardProduct f ((X - C u) * p)) := by
-  let F : ℝ[X] := factorialHadamardProduct f p
-  let D : ℝ[X] := factorialHadamardProduct (derivative f) p
-  have hinterl :
-      Interl F (factorialHadamardProduct f ((X - C u) * p)) :=
-    factorialHadamardProduct_interl_right_linearFactor_of_derivative_interl
-      hu hder hF hD
-  have htarget_nn : HasNonnegCoeffs (factorialHadamardProduct f ((X - C u) * p)) := by
-    rw [factorialHadamardProduct_X_sub_C_mul_right, sub_eq_add_neg]
-    have hneg :
-        HasNonnegCoeffs (-(C u * factorialHadamardProduct f p)) := by
-      simpa [neg_mul, C_neg] using
-        hasNonnegCoeffs_C_mul (by linarith : 0 ≤ -u) hF.hasNonnegCoeffs
-    exact hD.hasNonnegCoeffs.X_mul.add hneg
-  by_cases hF0 : F = 0
-  · rw [factorialHadamardProduct_X_sub_C_mul_right]
-    change IsPFPolynomial (X * D - C u * F)
-    rw [hF0, mul_zero, sub_zero]
+  have hinterl :=
+    factorialHadamardProduct_interl_right_linearFactor_of_derivative_interl hu hder hF hD
+  have hnn : HasNonnegCoeffs (factorialHadamardProduct f ((X - C u) * p)) := by
+    rw [factorialHadamardProduct_X_sub_C_mul_right, sub_eq_add_neg, ← neg_mul, ← C_neg]
+    exact hD.hasNonnegCoeffs.X_mul.add (hasNonnegCoeffs_C_mul (by linarith) hF.hasNonnegCoeffs)
+  rcases hinterl with h0 | h0 | h
+  · rw [factorialHadamardProduct_X_sub_C_mul_right, h0, mul_zero, sub_zero]
     exact hD.X_mul
-  · rcases hinterl with hleft0 | hright0 | hstrict
-    · exact False.elim (hF0 hleft0)
-    · simpa [hright0] using IsPFPolynomial.zero
-    · exact IsPFPolynomial.of_realRooted_nonneg htarget_nn hstrict.2.1.2
+  · simpa [h0] using IsPFPolynomial.zero
+  · exact IsPFPolynomial.of_realRooted_nonneg hnn h.2.1.2
 
 theorem HasNonnegCoeffs.weightedSum :
     ∀ l : List (ℝ × ℝ[X]),
@@ -366,16 +354,10 @@ private theorem factorialHadamardProduct_interl_of_kreinSummandExpansion_of_deri
         IsPFPolynomial (factorialHadamardProduct (derivative p) q)) :
     Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p) :=
   factorialHadamardProduct_interl_of_kreinSummandExpansion hf hnonneg hsummand
-    (fun q hq => by
-      rcases hq with hself | ⟨u, hfactor⟩
-      · simpa [hself] using hgp.interl_self
-      · exact factorialHadamardProduct_interl_of_kreinDeletedFactor hg hfactor
-          (hder q u hfactor) (hF q u hfactor) (hD q u hfactor))
-    (fun q hq => by
-      rcases hq with hself | ⟨u, hfactor⟩
-      · simpa [hself] using hgp.hasNonnegCoeffs
-      · simpa [factorialHadamardProduct_comm q p] using
-          (hF q u hfactor).hasNonnegCoeffs)
+    (fun q hq => hq.elim (fun h => by simpa [h] using hgp.interl_self) fun ⟨u, h⟩ =>
+      factorialHadamardProduct_interl_of_kreinDeletedFactor hg h (hder q u h) (hF q u h) (hD q u h))
+    (fun q hq => hq.elim (fun h => by simpa [h] using hgp.hasNonnegCoeffs) fun ⟨u, h⟩ => by
+      simpa [factorialHadamardProduct_comm q p] using (hF q u h).hasNonnegCoeffs)
 
 /-- The PF-preservation step follows from the lower-total-degree induction hypotheses. -/
 private theorem factorialHadamardProduct_isPF_of_lower_degree

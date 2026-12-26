@@ -74,27 +74,14 @@ theorem extendedChoose_eq_factorial_mul_reciprocalFactorial (m : ℕ) (k : ℤ) 
       (m.factorial : ℚ) * reciprocalFactorial k *
         reciprocalFactorial ((m : ℤ) - k) := by
   rcases k with (k | k)
-  · by_cases hkm : k ≤ m
-    · rw [show extendedChoose m (Int.ofNat k) = m.choose k by simp [extendedChoose]]
-      change (m.choose k : ℚ) =
-        (m.factorial : ℚ) * reciprocalFactorial (k : ℤ) *
-          reciprocalFactorial ((m : ℤ) - (k : ℤ))
-      rw [reciprocalFactorial_natCast, ← Int.ofNat_sub hkm,
-        reciprocalFactorial_natCast]
-      have h := congrArg (fun n : ℕ ↦ (n : ℚ))
-        (Nat.choose_mul_factorial_mul_factorial hkm)
-      push_cast at h
+  · have hc : extendedChoose m (Int.ofNat k) = m.choose k := by simp [extendedChoose]
+    rw [hc, Int.ofNat_eq_natCast]
+    by_cases hkm : k ≤ m
+    · rw [← Int.natCast_sub hkm, reciprocalFactorial_natCast, reciprocalFactorial_natCast,
+        Nat.cast_choose ℚ hkm]
       field_simp
-      exact h
-    · have hmk : m < k := Nat.lt_of_not_ge hkm
-      have hmkInt : (m : ℤ) < k := by exact_mod_cast hmk
-      have hneg : (m : ℤ) - k < 0 := by lia
-      rw [show extendedChoose m (Int.ofNat k) = m.choose k by simp [extendedChoose],
-        Nat.choose_eq_zero_of_lt hmk]
-      change (0 : ℚ) =
-        (m.factorial : ℚ) * reciprocalFactorial (k : ℤ) *
-          reciprocalFactorial ((m : ℤ) - (k : ℤ))
-      rw [reciprocalFactorial_of_neg hneg]
+    · rw [Nat.choose_eq_zero_of_lt (lt_of_not_ge hkm),
+        reciprocalFactorial_of_neg (a := (m : ℤ) - k) (by lia)]
       simp
   · rw [show extendedChoose m (Int.negSucc k) = 0 by simp [extendedChoose],
       reciprocalFactorial_of_neg (Int.negSucc_lt_zero k)]

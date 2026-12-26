@@ -105,22 +105,16 @@ private theorem factorialCoeff_joint_ode {a b : ℝ} {F : PowerSeries ℝ[X]}
     factorialCoeff F (n + 1) =
       (X + C (a + b * n)) * factorialCoeff F n +
         C b * X * (factorialCoeff F n).derivative := by
-  let D := Polynomial.derivative' (R := ℝ)
-  have h := congrArg (fun G => factorialCoeff G n) hF
-  simp only [factorialCoeff_add, factorialCoeff_C_mul, factorialCoeff_derivative] at h
-  have hD (k : ℕ) : factorialCoeff (PowerSeries.mapDerivation D F) k =
-      (factorialCoeff F k).derivative := by
-    simp [factorialCoeff, D, PowerSeries.coeff_mapDerivation]
-  rw [hD] at h
+  have hD : factorialCoeff (PowerSeries.mapDerivation (Polynomial.derivative' (R := ℝ)) F) n =
+      (factorialCoeff F n).derivative := by
+    simp [factorialCoeff, PowerSeries.coeff_mapDerivation]
   have hX : factorialCoeff (PowerSeries.X * PowerSeries.derivative F) n =
       C (n : ℝ) * factorialCoeff F n := by
     cases n with
     | zero => simp [factorialCoeff]
-    | succ n =>
-        rw [factorialCoeff_X_mul, factorialCoeff_derivative]
-        simp only [Nat.cast_add, Nat.cast_one]
-  rw [hX] at h
-  rw [h]
+    | succ n => simp [factorialCoeff_X_mul, factorialCoeff_derivative]
+  rw [← factorialCoeff_derivative, hF]
+  simp only [factorialCoeff_add, factorialCoeff_C_mul, hD, hX]
   simp only [map_add, map_mul]
   ring
 

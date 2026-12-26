@@ -316,23 +316,17 @@ theorem factorialHadamardProduct_support_classification {f p : ℝ[X]}
         (factorialHadamardProduct f p).rootMultiplicity 0 = S.min' hS ∧
         (factorialHadamardProduct f p).natDegree = S.max' hS := by
   classical
-  dsimp only
-  have hs : (factorialHadamardProduct f p).support =
-      (Finset.Icc p.natTrailingDegree p.natDegree).filter (fun k => f.coeff k ≠ 0) := by
+  intro S
+  have hs : (factorialHadamardProduct f p).support = S := by
     ext k
-    simp only [mem_support_iff, coeff_factorialHadamardProduct, ne_eq, mul_eq_zero,
-      Nat.cast_eq_zero, Nat.factorial_ne_zero, false_or, not_or,
-      coeff_ne_zero_iff_of_roots_one_sign hp hsign hpne, Finset.mem_filter, Finset.mem_Icc]
-    tauto
+    simp [S, coeff_factorialHadamardProduct, coeff_ne_zero_iff_of_roots_one_sign hp hsign hpne,
+      Nat.factorial_ne_zero, and_comm]
+  refine ⟨by rw [← support_eq_empty, hs], fun hS => ?_⟩
+  have hne : factorialHadamardProduct f p ≠ 0 := support_nonempty.mp (by rwa [hs])
   refine ⟨?_, ?_⟩
-  · rw [← support_eq_empty, hs]
-  · intro hS
-    have hne : factorialHadamardProduct f p ≠ 0 :=
-      support_nonempty.mp (by rwa [hs])
-    constructor
-    · rw [rootMultiplicity_eq_natTrailingDegree', natTrailingDegree_eq_support_min' hne]
-      congr 1
-    · rw [natDegree_eq_support_max' hne]
-      congr 1
+  · rw [rootMultiplicity_eq_natTrailingDegree', natTrailingDegree_eq_support_min' hne]
+    congr 1
+  · rw [natDegree_eq_support_max' hne]
+    congr 1
 
 end RealRooted

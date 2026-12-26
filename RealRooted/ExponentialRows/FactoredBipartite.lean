@@ -238,24 +238,18 @@ theorem factoredBipartiteRow_roots {R S : ℝ[X]}
       ((S - C (S.coeff 0) : ℝ[X]) : PowerSeries ℝ) m n
     P.natDegree = min m n ∧ P.roots.card = min m n ∧ P.roots.Nodup ∧
       ∀ r ∈ P.roots, r < 0 := by
-  let B : PowerSeries ℝ := ((R - C (R.coeff 0) : ℝ[X]) : PowerSeries ℝ)
-  let D : PowerSeries ℝ := ((S - C (S.coeff 0) : ℝ[X]) : PowerSeries ℝ)
-  have hB : PowerSeries.constantCoeff B = 0 := constantCoeff_polynomial_sub R
-  have hD : PowerSeries.constantCoeff D = 0 := constantCoeff_polynomial_sub S
+  have hB := constantCoeff_polynomial_sub R
+  have hD := constantCoeff_polynomial_sub S
   have hs := isSimpleRealRooted_factoredBipartiteRow hR hS m n
-  have hdeg : (factoredBipartiteRow B D m n).natDegree = min m n :=
-    natDegree_factoredBipartiteRow hB hD hR.coeff_polynomial_sub_nonneg
-      hS.coeff_polynomial_sub_nonneg (by simpa [B] using hR1) (by simpa [D] using hS1) m n
-  have hpf : IsPFPolynomial (factoredBipartiteRow B D m n) := by
-    apply IsPFPolynomial.of_realRooted_nonneg _ hs.2.1
+  have hdeg := natDegree_factoredBipartiteRow hB hD hR.coeff_polynomial_sub_nonneg
+    hS.coeff_polynomial_sub_nonneg (by simpa using hR1) (by simpa using hS1) m n
+  have hpf := IsPFPolynomial.of_realRooted_nonneg (by
     rw [factoredBipartiteRow_eq_factorialHadamardProduct hB hD]
     exact (isPFPolynomial_singletonExponentialRow hR m).hasNonnegCoeffs.factorialHadamardProduct
-      (isPFPolynomial_singletonExponentialRow hS n).hasNonnegCoeffs
-  refine ⟨hdeg, hs.2.1.natDegree_eq_card_roots.symm.trans hdeg, hs.2.2.roots_nodup, ?_⟩
-  intro r hr
-  apply lt_of_le_of_ne (hpf.roots_nonpos r hr)
-  intro hr0
-  subst r
+      (isPFPolynomial_singletonExponentialRow hS n).hasNonnegCoeffs) hs.2.1
+  refine ⟨hdeg, hs.2.1.natDegree_eq_card_roots.symm.trans hdeg, hs.2.2.roots_nodup,
+    fun r hr => lt_of_le_of_ne (hpf.roots_nonpos r hr) ?_⟩
+  rintro rfl
   have hroot := (mem_roots hs.1).mp hr
   rw [IsRoot.def, ← coeff_zero_eq_eval_zero, coeff_zero_factoredBipartiteRow hB hD] at hroot
   exact one_ne_zero hroot

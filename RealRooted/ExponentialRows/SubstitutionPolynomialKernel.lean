@@ -66,25 +66,19 @@ theorem exponentialSubstitution_applyDifferential_X_pow {B : PowerSeries ℝ}
   | monomial k a =>
     induction k generalizing n with
     | zero =>
-      rw [monomial_zero_left, applyAsDifferentialOperator_C, Polynomial.linearMap_C_mul]
-      rw [exponentialSubstitution_X_pow]
+      rw [monomial_zero_left, applyAsDifferentialOperator_C, Polynomial.linearMap_C_mul,
+        exponentialSubstitution_X_pow]
       simpa only [mul_one, polynomialBracket_one, exponentialKernelRow] using
         (polynomialBracket_C_mul a 1 (exponentialKernel B) n).symm
     | succ k ih =>
-      rw [← X_mul_monomial, applyAsDifferentialOperator_mul]
-      have hX (p : ℝ[X]) : applyAsDifferentialOperator X p = p.derivative := by
-        simpa only [mul_one, applyAsDifferentialOperator_one] using
-          applyAsDifferentialOperator_X_mul 1 p
-      rw [hX, ← applyDifferential_derivative]
+      rw [← X_mul_monomial, applyAsDifferentialOperator_X_mul, ← applyDifferential_derivative]
       cases n with
       | zero =>
-        simp only [pow_zero, derivative_one, applyAsDifferentialOperator_zero_right, map_zero]
-        exact (polynomialBracket_zero_of_coeff_zero (by simp) _).symm
+        simpa using (polynomialBracket_zero_of_coeff_zero (by simp) _).symm
       | succ n =>
         rw [derivative_X_pow_succ, applyDifferential_C_mul_right,
           Polynomial.linearMap_C_mul, ih]
-        simpa only [map_zero, add_zero, zero_mul, zero_add] using
-          (polynomialBracket_linear_mul 0 (monomial k a) (exponentialKernel B) n).symm
+        simpa using (polynomialBracket_linear_mul 0 (monomial k a) (exponentialKernel B) n).symm
 
 /-- Parameter differentiation of a polynomial exponential kernel is the
 constant-coefficient symbol operator on its input. -/
