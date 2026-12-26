@@ -235,19 +235,11 @@ theorem exists_nonneg_factors_fin_of_prod
               (∏ j, normalizedFactor (a j) (b j)) =
             (∏ i, rawFactor (g i)) * (1 + rightVariable) ^
               (M - Fintype.card I) := by
-  obtain ⟨a, b, ha, hb, hab⟩ :=
-    exists_nonneg_factors_fin g hg hcard
+  obtain ⟨a, b, ha, hb, hab⟩ := exists_nonneg_factors_fin g hg hcard
   refine ⟨a, b, ha, hb, ?_⟩
-  have hp_eval : p.eval 1 = ∏ i, (1 + g i) := by
-    rw [hp, Polynomial.eval_prod]
-    apply Finset.prod_congr rfl
-    intro i _
-    simp
-  rw [hp_eval]
-  change
-    embedRealHom (∏ i, (1 + g i)) *
-        (∏ j, normalizedFactor (a j) (b j)) = _
-  rwa [map_prod]
+  have hp_eval : embedReal (p.eval 1) = ∏ i, embedReal (1 + g i) := by
+    simp [hp, Polynomial.eval_prod, embedReal, map_prod]
+  rwa [hp_eval]
 
 /-- A constant-one PF polynomial of degree at most `M` supplies all normalized
 rank-two factors used in the weighted complete-graph matching model. -/

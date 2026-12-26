@@ -43,25 +43,19 @@ private theorem euler_convolution_le (u b : ℕ → ℚ) (hu : ∀ i, 0 ≤ u i)
     (he : (n : ℚ) * b n ≤ ∑ i ∈ range n, u (n - i) * b i) :
     b n ≤ ∑ i ∈ range (n + 1), (u i / (i : ℚ)) * b (n - i) := by
   have hnq : (0 : ℚ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
-  apply (mul_le_mul_iff_right₀ hnq).mp
-  apply he.trans
+  refine (mul_le_mul_iff_right₀ hnq).mp (he.trans ?_)
   rw [sum_range_succ']
   simp only [Nat.cast_zero, div_zero, zero_mul, add_zero, mul_sum]
   rw [← sum_range_reflect (fun i => u (n - i) * b i) n]
-  apply sum_le_sum
-  intro i hi
+  refine sum_le_sum fun i hi => ?_
   have hin := mem_range.mp hi
   rw [show n - (n - 1 - i) = i + 1 by lia,
     show n - 1 - i = n - (i + 1) by lia]
-  have hp : (0 : ℚ) < ((i + 1 : ℕ) : ℚ) := by positivity
   have hl : ((i + 1 : ℕ) : ℚ) ≤ n := by exact_mod_cast (show i + 1 ≤ n by lia)
-  have hx := mul_le_mul_of_nonneg_right hl (hu (i + 1))
-  have hh : u (i + 1) ≤ (n : ℚ) * u (i + 1) / ((i + 1 : ℕ) : ℚ) :=
-    (le_div_iff₀ hp).mpr (by simpa only [mul_comm] using hx)
-  calc
-    _ ≤ ((n : ℚ) * u (i + 1) / ((i + 1 : ℕ) : ℚ)) * b (n - (i + 1)) :=
-      mul_le_mul_of_nonneg_right hh (hb _)
-    _ = _ := by ring
+  rw [← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ (hb _)
+  rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+  nlinarith [mul_le_mul_of_nonneg_right hl (hu (i + 1))]
 
 /-- A finite Euler recurrence has bounded total mass when its logarithmic
 kernel mass is less than one. -/

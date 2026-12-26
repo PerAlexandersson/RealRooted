@@ -33,23 +33,14 @@ private theorem exists_pos_isRoot_of_eval_zero_neg_of_leadingCoeff_pos
     ∃ x, 0 < x ∧ p.IsRoot x := by
   have hdeg : 0 < p.degree := by
     by_contra h
-    have hpC : p = C (p.coeff 0) :=
-      eq_C_of_degree_le_zero (le_of_not_gt h)
-    have : p.leadingCoeff = p.eval 0 := by
-      rw [hpC]
-      simp
+    rw [eq_C_of_degree_le_zero (le_of_not_gt h)] at hzero hlead
+    simp at hzero hlead
     linarith
-  have ht : Tendsto (fun x => p.eval x) atTop atTop :=
-    p.tendsto_atTop_of_leadingCoeff_nonneg hdeg hlead.le
-  have hpos : ∀ᶠ x in atTop, 0 < p.eval x :=
-    ht.eventually (Ioi_mem_atTop 0)
-  have hxpos : ∀ᶠ x : ℝ in atTop, 0 < x := eventually_gt_atTop 0
-  obtain ⟨x, hx, hpx⟩ := (hxpos.and hpos).exists
-  have h0mem : (0 : ℝ) ∈ Set.Icc (p.eval 0) (p.eval x) :=
-    ⟨hzero.le, hpx.le⟩
+  obtain ⟨x, hx, hpx⟩ := ((eventually_gt_atTop 0).and
+    ((p.tendsto_atTop_of_leadingCoeff_nonneg hdeg hlead.le).eventually (Ioi_mem_atTop 0))).exists
   obtain ⟨u, hu, hroot⟩ :=
-    intermediate_value_Icc hx.le p.continuous.continuousOn h0mem
-  refine ⟨u, lt_of_le_of_ne hu.1 ?_, hroot⟩
+    intermediate_value_Icc hx.le p.continuous.continuousOn ⟨hzero.le, hpx.le⟩
+  refine ⟨u, hu.1.lt_of_ne ?_, hroot⟩
   rintro rfl
   exact hzero.ne hroot
 

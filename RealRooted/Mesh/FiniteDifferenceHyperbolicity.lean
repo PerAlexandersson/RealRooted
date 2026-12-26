@@ -534,26 +534,18 @@ private theorem eventually_operator_pow_ne_zero {n : ℕ} (q : Fin n → ℝ[X])
     (s : Finset (Fin n)) (hs : s = Finset.univ.filter (fun k => q k ≠ 0))
     (j : Fin n) (hj : j ∈ s) (hmax : ∀ k ∈ s, k ≤ j) :
     ∀ᶠ m in atTop, polyFiniteDifferenceOp q (X ^ m) ≠ 0 := by
-  have hq : q j ≠ 0 := by simpa [hs] using hj
-  have hqc : complexify (q j) ≠ 0 := Polynomial.map_ne_zero hq
+  have hqc : complexify (q j) ≠ 0 := Polynomial.map_ne_zero (by simpa [hs] using hj)
   obtain ⟨w, hw, hqw⟩ := exists_left_eval_ne_zero hqc
-  have hbj : w - (j : ℂ) ≠ 0 := by
-    intro he
-    have hh := congrArg Complex.re he
-    simp only [Complex.sub_re, Complex.natCast_re, Complex.zero_re] at hh
-    have : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg _
-    linarith
+  have hbj : w - (j : ℂ) ≠ 0 := sub_ne_zero.mpr fun he =>
+    (Nat.cast_nonneg (α := ℝ) (j : ℕ)).not_gt (by simpa [he] using hw)
   obtain ⟨r, hr, hev⟩ := Complex.eventually_forall_ne_zero_of_unique_dominant s
     (fun k z => (complexify (q k)).eval z) (fun k z => z - (k : ℂ)) j hj
     (fun k _ => (Polynomial.differentiable _).continuous.continuousAt)
     (fun _ _ => continuousAt_id.sub continuousAt_const) hbj
     (fun k hk hkj => norm_shift_lt_of_re_neg hw (Nat.cast_nonneg k.val)
       (by exact_mod_cast lt_of_le_of_ne (hmax k hk) hkj)) hqw
-  filter_upwards [hev] with m hm
-  intro hm0
-  have hh := hm w (Metric.mem_ball_self hr)
-  rw [hs, sum_support, hm0] at hh
-  simp at hh
+  filter_upwards [hev] with m hm hm0
+  simpa [hs, sum_support, hm0] using hm w (Metric.mem_ball_self hr)
 
 private theorem limitZeros_extreme_shifts {n : ℕ} (q : Fin n → ℝ[X])
     (s : Finset (Fin n)) (hs : s = Finset.univ.filter (fun k => q k ≠ 0))

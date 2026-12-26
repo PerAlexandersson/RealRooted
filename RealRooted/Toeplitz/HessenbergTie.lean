@@ -51,26 +51,17 @@ theorem exists_hessenberg_minimal_root (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
     (hdeg : 2 ≤ Q.natDegree) (t : ℂ) :
     ∃ w : ℂ, Q.eval w = t * w ∧ ∀ z, Q.eval z = t * z → ‖w‖ ≤ ‖z‖ := by
   classical
-  let p := Q - C t * X
-  have hpn : p ≠ 0 := by
-    intro h
-    have he := congrArg (fun q : ℂ[X] => q.coeff 0) h
-    simp [p, hQ] at he
-  have hd : 0 < p.natDegree := by
+  have key (z : ℂ) : (Q - C t * X).IsRoot z ↔ Q.eval z = t * z := by
+    simp only [IsRoot.def, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero]
+  have hpn : Q - C t * X ≠ 0 := fun h => by simpa [hQ] using congrArg (·.coeff 0) h
+  have hd : 0 < (Q - C t * X).natDegree := by
     rw [natDegree_hessenberg_denominator Q hdeg]
     lia
-  obtain ⟨z, hz⟩ := Complex.exists_root (by exact_mod_cast
-    (show (0 : WithBot ℕ) < p.degree by rw [degree_eq_natDegree hpn]; exact_mod_cast hd))
-  have hs : p.roots.toFinset.Nonempty :=
+  obtain ⟨z, hz⟩ := Complex.exists_root (natDegree_pos_iff_degree_pos.mp hd)
+  obtain ⟨w, hw, hmin⟩ := (Q - C t * X).roots.toFinset.exists_min_image norm
     ⟨z, Multiset.mem_toFinset.mpr ((mem_roots hpn).mpr hz)⟩
-  obtain ⟨w, hw, hmin⟩ := p.roots.toFinset.exists_min_image norm hs
-  refine ⟨w, ?_, ?_⟩
-  · have he := ((mem_roots hpn).mp (Multiset.mem_toFinset.mp hw)).eq_zero
-    simpa only [p, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using he
-  · intro z hz
-    apply hmin z
-    rw [Multiset.mem_toFinset, mem_roots hpn]
-    simpa only [IsRoot.def, p, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using hz
+  simp only [Multiset.mem_toFinset, mem_roots hpn, key] at hw hmin
+  exact ⟨w, hw, hmin⟩
 
 /-- Away from the tie locus, the smallest inverse root is unique and simple. -/
 theorem exists_hessenberg_isolated_root (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)

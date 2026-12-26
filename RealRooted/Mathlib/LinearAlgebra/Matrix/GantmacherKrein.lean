@@ -497,18 +497,13 @@ theorem exists_charpoly_eq_prod_strictAnti_of_compounds_primitive
     fun q hq1 hqn => top_product_eq_perronRoot hqn (hprim q hq1 hqn) hanti (hcomp q)
   obtain ⟨μr, hμr_pos, hμc_real, hμr_anti⟩ :=
     exists_positive_antitone_real_eigenvalues hprim μc hanti hkey
-  have hμr_inj :=
-    injective_real_eigenvalues_of_simple_perron hprim μc μr hμc_real hkey hcomp
-  have hμr_strict : StrictAnti μr := hμr_anti.strictAnti_of_injective hμr_inj
-  -- transport the complex factorization back to `ℝ`
-  have hmapped : A.charpoly.map (algebraMap ℝ ℂ)
-      = (∏ i, ((X : ℝ[X]) - C (μr i))).map (algebraMap ℝ ℂ) := by
-    rw [← charpoly_map, hchar, Polynomial.map_prod]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    rw [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, hμc_real i]
-    rfl
-  exact ⟨μr, hμr_strict, hμr_pos,
-    Polynomial.map_injective (algebraMap ℝ ℂ) (algebraMap ℝ ℂ).injective hmapped⟩
+  refine ⟨μr, hμr_anti.strictAnti_of_injective
+    (injective_real_eigenvalues_of_simple_perron hprim μc μr hμc_real hkey hcomp), hμr_pos,
+    Polynomial.map_injective (algebraMap ℝ ℂ) (algebraMap ℝ ℂ).injective ?_⟩
+  rw [← charpoly_map, hchar, Polynomial.map_prod]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, hμc_real i]
+  rfl
 
 /-- If every compound of `A` is primitive, the positive roots of its
 characteristic polynomial can be enumerated in nonincreasing order. -/

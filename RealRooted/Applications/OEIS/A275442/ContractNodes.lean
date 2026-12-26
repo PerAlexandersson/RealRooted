@@ -23,28 +23,22 @@ def parameterEquation (c k : ℝ) : ℝ :=
 /-- Every cosine strictly between the quarter-circle endpoints has a parameter above one. -/
 theorem exists_parameter {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) (hc2 : 1 / 2 < c ^ 2) :
     ∃ k : ℝ, 1 < k ∧ parameterEquation c k = 0 := by
-  let a := 4 * c ^ 2 - 2
-  let B := 8 / a
-  have ha0 : 0 < a := by dsimp [a]; linarith
-  have ha2 : a < 2 := by dsimp [a]; nlinarith
-  have hB : 1 < B := by
-    dsimp [B]
-    rw [lt_div_iff₀ ha0]
-    linarith
-  have hmul : a * B = 8 := by dsimp [B]; exact mul_div_cancel₀ _ ha0.ne'
-  have hneg : parameterEquation c 1 < 0 := by dsimp [parameterEquation]; nlinarith
-  have hid : parameterEquation c B = 7 * B + 5 - a := by
-    change a * (B * (B + 1) - 1) - (B + 3) = _
-    linear_combination (B + 1) * hmul
-  have hpos : 0 < parameterEquation c B := by rw [hid]; linarith
+  have ha0 : 0 < 4 * c ^ 2 - 2 := by linarith
+  obtain ⟨B, hB, hmul⟩ : ∃ B, 1 < B ∧ (4 * c ^ 2 - 2) * B = 8 :=
+    ⟨8 / (4 * c ^ 2 - 2), (lt_div_iff₀ ha0).2 (by nlinarith), mul_div_cancel₀ _ ha0.ne'⟩
+  have hneg : parameterEquation c 1 < 0 := by
+    unfold parameterEquation
+    nlinarith
+  have hpos : 0 < parameterEquation c B := by
+    unfold parameterEquation
+    nlinarith [congrArg (· * B) hmul]
   have hc : ContinuousOn (parameterEquation c) (Set.Icc 1 B) := by
     unfold parameterEquation
     fun_prop
   obtain ⟨k, hk, hzero⟩ := intermediate_value_Icc hB.le hc ⟨hneg.le, hpos.le⟩
-  refine ⟨k, ?_, hzero⟩
-  rcases lt_or_eq_of_le hk.1 with h | h
-  · exact h
-  · exact False.elim ((ne_of_lt hneg) (h ▸ hzero))
+  refine ⟨k, hk.1.lt_of_ne ?_, hzero⟩
+  rintro rfl
+  exact hneg.ne hzero
 
 /-- The parameter equation is the squared-cosine identity for the dominant factor. -/
 theorem mul_sq_cosine_eq {c k : ℝ} (hk : 1 < k) (h : parameterEquation c k = 0) :

@@ -729,22 +729,17 @@ theorem exists_roots_pair_le_roots_filter_Ioo_of_two_le_card_roots_filter_Ioo
         ({u, v} : Multiset ℝ) ≤ p.roots.filter (fun r => a < r ∧ r < b) := by
   let s := p.roots.filter (fun r => a < r ∧ r < b)
   change 2 ≤ s.card at hcard
-  have hs_pos : 0 < s.card := by linarith
-  obtain ⟨u, hu⟩ := Multiset.card_pos_iff_exists_mem.mp hs_pos
+  obtain ⟨u, hu⟩ := Multiset.card_pos_iff_exists_mem.mp (show 0 < s.card by lia)
   have herase_pos : 0 < (s.erase u).card := by
-    rw [Multiset.card_erase_of_mem hu]
-    exact Nat.sub_pos_of_lt (Nat.lt_of_succ_le hcard)
+    rw [Multiset.card_erase_of_mem hu, Nat.pred_eq_sub_one]
+    lia
   obtain ⟨v, hv⟩ := Multiset.card_pos_iff_exists_mem.mp herase_pos
-  have hv_mem : v ∈ s := Multiset.mem_of_mem_erase hv
   have hpair_le : ({u, v} : Multiset ℝ) ≤ s := by
     rw [← Multiset.cons_erase hu]
     exact Multiset.cons_le_cons u (Multiset.singleton_le.mpr hv)
-  rw [Multiset.mem_filter] at hu hv_mem
-  obtain ⟨hu_root, ⟨hau, hub⟩⟩ := hu
-  obtain ⟨hv_root, ⟨hav, hvb⟩⟩ := hv_mem
-  exact ⟨u, v, hau, hub, hav, hvb,
-    (Polynomial.mem_roots hp_ne).mp hu_root,
-    (Polynomial.mem_roots hp_ne).mp hv_root, hpair_le⟩
+  have hv_mem := Multiset.mem_of_mem_erase hv
+  rw [Multiset.mem_filter, Polynomial.mem_roots hp_ne] at hu hv_mem
+  exact ⟨u, v, hu.2.1, hu.2.2, hv_mem.2.1, hv_mem.2.2, hu.1, hv_mem.1, hpair_le⟩
 
 /-- Even nonzero root count in an open interval, plus one known interior root,
 produces a two-element multiset inside the interval root multiset. -/

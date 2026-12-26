@@ -266,21 +266,11 @@ theorem eulerInsertionStep_one_strictInterl
     (hpdeg : p.natDegree ≤ d) (hqdeg : q.natDegree ≤ d)
     (hpq : StrictInterl q p) :
     StrictInterl (eulerInsertionStep 1 d q) (eulerInsertionStep 1 d p) := by
-  have hpPos : HasPosLeadingCoeff p :=
-    hp.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1
-  have hqPos : HasPosLeadingCoeff q :=
-    hq.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1
-  have hpout := eulerInsertionStep_degree_pos (c := (1 : ℝ)) hpdeg hpPos
-  have hqout := eulerInsertionStep_degree_pos (c := (1 : ℝ)) hqdeg hqPos
-  have heq (s : ℝ[X]) :
-      BorceaBranden.eulerBidiagonalStepWithConstant 1 d s =
-        eulerInsertionStep 1 d s := by
-    simp only [BorceaBranden.eulerBidiagonalStepWithConstant,
-      eulerInsertionStep]
-    ring
-  rw [← heq q, ← heq p]
-  rw [← heq p] at hpout
-  rw [← heq q] at hqout
+  have hpPos : HasPosLeadingCoeff p := hp.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1
+  have hqPos : HasPosLeadingCoeff q := hq.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1
+  have hpout := BorceaBranden.eulerBidiagonalStepWithConstant_degree_pos (c := 1) hpdeg hpPos
+  have hqout := BorceaBranden.eulerBidiagonalStepWithConstant_degree_pos (c := 1) hqdeg hqPos
+  rw [eulerInsertionStep_eq, eulerInsertionStep_eq]
   exact BorceaBranden.eulerBidiagonalStepWithConstant_strictInterl
       (by norm_num) hd hpdeg hqdeg hpq hpPos hqPos hpout.2 hqout.2
       (by rw [hpout.1]; lia)

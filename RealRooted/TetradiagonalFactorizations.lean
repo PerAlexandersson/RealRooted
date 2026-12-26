@@ -160,17 +160,10 @@ theorem exists_tetradiagonalFactorization_iff (d s t : ℕ → ℝ) :
   · rintro ⟨a, b, u, ha, hb, hu, he⟩
     let ell i := a i + b i
     let m i := if i = 0 then 0 else a i * b (i - 1)
-    have hm (i : ℕ) : 0 ≤ m i := by
-      dsimp only [m]
-      split_ifs
-      · exact le_refl 0
-      · exact mul_nonneg (ha i) (hb (i - 1))
-    have hab : IsNonnegativeLowerSplit ell m a b := by
-      refine ⟨ha, hb, fun _ => rfl, ?_⟩
-      intro i
-      simp [m]
+    have hm (i : ℕ) : 0 ≤ m i := ite_nonneg le_rfl (mul_nonneg (ha i) (hb (i - 1)))
     exact ⟨ell, m, u, positivePivotReconstruction_of_factorization hu he, hm,
-      (canonicalLowerSplitSucceeds_iff hm).mpr ⟨a, b, hab⟩⟩
+      (canonicalLowerSplitSucceeds_iff hm).mpr
+        ⟨a, b, ha, hb, fun _ => rfl, fun i => by simp [m]⟩⟩
   · rintro ⟨ell, m, u, h, hm, hcanon⟩
     obtain ⟨a, b, ha, hb, he⟩ := h.exists_factorization_iff hm |>.mpr hcanon
     exact ⟨a, b, u, ha, hb, h.1, he⟩

@@ -159,25 +159,19 @@ private theorem specialization_conjugate (P : ℚ[X][X]) (z : ℂ) :
 private theorem ext_evaluation {p q : Coordinates}
     (h : ∀ a R b : ℝ, evaluation a R b p = evaluation a R b q) : p = q := by
   ext i j k
-  have hb (a R : ℝ) :
-      p.map (eval₂RingHom (eval₂RingHom (algebraMap ℚ ℝ) a) R) =
-        q.map (eval₂RingHom (eval₂RingHom (algebraMap ℚ ℝ) a) R) := by
-    apply Polynomial.funext
-    intro b
-    simpa only [evaluation, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using h a R b
-  have hR (a : ℝ) :
-      (p.coeff i).map (eval₂RingHom (algebraMap ℚ ℝ) a) =
-        (q.coeff i).map (eval₂RingHom (algebraMap ℚ ℝ) a) := by
-    apply Polynomial.funext
-    intro R
-    simpa only [coeff_map, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using
-      congrArg (fun f : ℝ[X] => f.coeff i) (hb a R)
+  let φ := eval₂RingHom (algebraMap ℚ ℝ)
+  have hb (a R : ℝ) : p.map (eval₂RingHom (φ a) R) = q.map (eval₂RingHom (φ a) R) :=
+    Polynomial.funext fun b => by
+      simpa only [φ, evaluation, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using h a R b
+  have hR (a : ℝ) : (p.coeff i).map (φ a) = (q.coeff i).map (φ a) :=
+    Polynomial.funext fun R => by
+      simpa only [φ, coeff_map, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using
+        congrArg (fun f : ℝ[X] => f.coeff i) (hb a R)
   have ha : ((p.coeff i).coeff j).map (algebraMap ℚ ℝ) =
-      ((q.coeff i).coeff j).map (algebraMap ℚ ℝ) := by
-    apply Polynomial.funext
-    intro a
-    simpa only [coeff_map, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using
-      congrArg (fun f : ℝ[X] => f.coeff j) (hR a)
+      ((q.coeff i).coeff j).map (algebraMap ℚ ℝ) :=
+    Polynomial.funext fun a => by
+      simpa only [φ, coeff_map, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using
+        congrArg (fun f : ℝ[X] => f.coeff j) (hR a)
   apply (algebraMap ℚ ℝ).injective
   simpa only [coeff_map] using congrArg (fun f : ℝ[X] => f.coeff k) ha
 

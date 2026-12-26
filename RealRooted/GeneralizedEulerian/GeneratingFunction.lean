@@ -123,23 +123,14 @@ theorem eulerianPowerSumSeries_mul_one_sub_X_pow : ∀ k : ℕ,
   induction k with
   | zero => simpa [generalizedEulerian] using eulerianPowerSumSeries_one_mul
   | succ k ih =>
-      have hd : d⁄dX (eulerianPowerSumSeries (k + 1) * (1 - PowerSeries.X) ^ (k + 2)) =
-          d⁄dX (PowerSeries.X * ((generalizedEulerian 1 k : ℝ[X]) : PowerSeries ℝ)) := by
-        rw [ih]
-      rw [Derivation.leibniz, Derivation.leibniz, derivative_one_sub_X_pow,
-        derivative_X] at hd
-      simp only [smul_eq_mul, mul_one] at hd
-      rw [show k + 2 - 1 = k + 1 from rfl] at hd
-      have hstep := X_mul_derivative_eulerianPowerSumSeries (k + 1)
-      have hc2 : ((k + 2 : ℕ) : PowerSeries ℝ) = PowerSeries.C (k : ℝ) + 2 := by
-        push_cast
-        simp
-      have hc1 : PowerSeries.C ((k : ℝ) + 1) = PowerSeries.C (k : ℝ) + 1 := by rw [map_add, map_one]
-      rw [hc2] at hd
-      rw [coe_generalizedEulerian_one_succ, hc1]
+      have hd := congrArg (d⁄dX) ih
+      simp only [Derivation.leibniz, derivative_one_sub_X_pow, derivative_X, smul_eq_mul,
+        mul_one, Nat.add_succ_sub_one, Nat.cast_add, Nat.cast_ofNat] at hd
+      rw [coe_generalizedEulerian_one_succ]
+      simp only [map_add, map_one, map_natCast]
       linear_combination (PowerSeries.X * (1 - PowerSeries.X)) * hd +
-        ((PowerSeries.C (k : ℝ) + 2) * PowerSeries.X) * ih -
-          ((1 - PowerSeries.X) ^ (k + 3)) * hstep
+        (((k : PowerSeries ℝ) + 2) * PowerSeries.X) * ih -
+          ((1 - PowerSeries.X) ^ (k + 3)) * X_mul_derivative_eulerianPowerSumSeries (k + 1)
 
 /-- **Explicit coefficients of the Eulerian polynomials.**  The formal
 counterpart of `A(n, j) = sum_i (-1)^i C(n+1, i) (j+1-i)^n`. -/

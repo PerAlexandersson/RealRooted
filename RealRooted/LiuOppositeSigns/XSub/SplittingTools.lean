@@ -156,20 +156,10 @@ lemma exists_two_isRoot_between_X_mul_sub_C_mul_of_even_right_roots_left_sign
     ∃ c₁ c₂ : ℝ,
       a < c₁ ∧ c₁ < y ∧ y < c₂ ∧ c₂ < b ∧
         (X * p - C μ * q).IsRoot c₁ ∧ (X * p - C μ * q).IsRoot c₂ := by
-  have hab : a ≤ b := le_of_lt (lt_trans hay hyb)
-  have hqa : ¬ q.IsRoot a := by
-    intro hroot
-    have hzero : q.eval a = 0 := by simpa [Polynomial.IsRoot.def] using hroot
-    rw [hzero, zero_mul] at hay_sign
-    linarith
-  have hqab_pos : 0 < q.eval a * q.eval b :=
-    eval_mul_eval_pos_of_even_card_roots_filter_Ioo
-      hq_ne hq hab heven hqa hqb
-  have hright_sign : p.eval y * q.eval b < 0 :=
-    mul_neg_of_mul_neg_of_mul_pos_left hay_sign hqab_pos
-  exact
-    exists_two_isRoot_between_X_mul_sub_C_mul_of_left_roots_right_root_signs
-      hay hyb ha hb hy hμ hy_neg hay_sign hright_sign
+  have hqa : ¬ q.IsRoot a := fun hroot => by simp [hroot.eq_zero] at hay_sign
+  exact exists_two_isRoot_between_X_mul_sub_C_mul_of_left_roots_right_root_signs
+    hay hyb ha hb hy hμ hy_neg hay_sign (mul_neg_of_mul_neg_of_mul_pos_left hay_sign
+      (eval_mul_eval_pos_of_even_card_roots_filter_Ioo hq_ne hq (by linarith) heven hqa hqb))
 
 end LiuOppositeSigns
 end RealRooted
