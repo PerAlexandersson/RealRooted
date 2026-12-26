@@ -230,32 +230,20 @@ private theorem laguerre_eval_eq_eval_sq_mul_rootSumSq
     let p : ℝ[X] := C c * (roots.map fun r ↦ X - C r).prod
     p.derivative.eval x ^ 2 - p.eval x * p.derivative.derivative.eval x =
       p.eval x ^ 2 * (roots.map fun r ↦ (x - r)⁻¹ ^ 2).sum := by
+  dsimp only
   induction roots using Multiset.induction_on with
   | empty => simp
   | @cons r roots ih =>
-      have hxr : x - r ≠ 0 := hx r (by simp)
-      have htail : ∀ t ∈ roots, x - t ≠ 0 :=
-        fun t ht ↦ hx t (by simp [ht])
-      have hih := ih htail
-      rw [Multiset.map_cons, Multiset.prod_cons, Multiset.map_cons,
-        Multiset.sum_cons]
-      let q : ℝ[X] := C c * (roots.map fun t ↦ X - C t).prod
-      have hpoly :
-          C c * ((X - C r) * (roots.map fun t ↦ X - C t).prod) =
-            (X - C r) * q := by
-        dsimp only [q]
-        ring
-      rw [hpoly]
-      change q.derivative.eval x ^ 2 - q.eval x * q.derivative.derivative.eval x =
-        q.eval x ^ 2 * (roots.map fun t ↦ (x - t)⁻¹ ^ 2).sum at hih
-      simp only [derivative_mul, derivative_sub, derivative_X, derivative_C,
-        sub_zero, one_mul, derivative_add, eval_add, eval_mul, eval_sub,
-        eval_X, eval_C]
-      have hinv : (x - r) ^ 2 * (x - r)⁻¹ ^ 2 = 1 := by
-        rw [inv_pow, mul_inv_cancel₀ (pow_ne_zero 2 hxr)]
-      have hscaled := congrArg (fun z : ℝ ↦ (x - r) ^ 2 * z) hih
-      ring_nf at hinv hscaled ⊢
-      nlinarith
+    have hxr : x - r ≠ 0 := hx r (by simp)
+    have hih := ih fun t ht ↦ hx t (by simp [ht])
+    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.map_cons, Multiset.sum_cons,
+      mul_left_comm]
+    generalize C c * (roots.map fun t ↦ X - C t).prod = q at hih ⊢
+    generalize (roots.map fun t ↦ (x - t)⁻¹ ^ 2).sum = S at hih ⊢
+    simp only [derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul,
+      derivative_add, eval_add, eval_mul, eval_sub, eval_X, eval_C]
+    field_simp
+    linear_combination (x - r) ^ 2 * hih
 
 /-- Away from the roots, the Laguerre expression is the value squared times
 the sum of the squared reciprocal root distances. -/

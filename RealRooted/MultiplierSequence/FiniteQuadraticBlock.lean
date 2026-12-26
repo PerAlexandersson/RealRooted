@@ -53,21 +53,13 @@ theorem lateBlock_preservesOrderedPFUpTo {m N : ℕ} (hm : 1 ≤ m) (hN : N ≤ 
   have hF := hT hf hfdeg
   have hG := hT hg hgdeg
   have hFG := hT.interl_diagonalOperator hf hg hfg hfdeg hgdeg
-  change IsPFPolynomial ((2 : ℝ) • diagonalOperator (fun k => (lateWeight m k : ℝ)) f +
-      diagonalOperator (fun k => (lateWeight m k : ℝ)) g) ∧
-    IsPFPolynomial (diagonalOperator (fun k => (lateWeight m k : ℝ)) f +
-      (2 : ℝ) • diagonalOperator (fun k => (lateWeight m k : ℝ)) g) ∧
-    Interl ((2 : ℝ) • diagonalOperator (fun k => (lateWeight m k : ℝ)) f +
-      diagonalOperator (fun k => (lateWeight m k : ℝ)) g)
-      (diagonalOperator (fun k => (lateWeight m k : ℝ)) f +
-        (2 : ℝ) • diagonalOperator (fun k => (lateWeight m k : ℝ)) g)
+  set D := diagonalOperator (fun k => (lateWeight m k : ℝ))
+  change IsPFPolynomial ((2 : ℝ) • D f + D g) ∧ IsPFPolynomial (D f + (2 : ℝ) • D g) ∧
+    Interl ((2 : ℝ) • D f + D g) (D f + (2 : ℝ) • D g)
   simp only [Polynomial.smul_eq_C_mul]
   have htwo : (0 : ℝ) < 2 := by norm_num
-  have hleft := (hF.const_mul htwo).add_of_interl hG
-    (hFG.C_mul_left_of_nonneg htwo.le)
-  have hright := hF.add_of_interl (hG.const_mul htwo)
-    (hFG.C_mul_right_of_nonneg htwo.le)
-  refine ⟨hleft, hright, ?_⟩
+  refine ⟨(hF.const_mul htwo).add_of_interl hG (hFG.C_mul_left_of_nonneg htwo.le),
+    hF.add_of_interl (hG.const_mul htwo) (hFG.C_mul_right_of_nonneg htwo.le), ?_⟩
   simpa only [map_one, one_mul] using
     interl_nonneg_combos_of_cross hF hG hFG
       (a := 1) (b := 2) (c := 2) (d := 1)

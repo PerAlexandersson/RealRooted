@@ -48,30 +48,23 @@ theorem laguerre_numerator {c : LaguerreParameters} (hc : c.Admissible) (j : ℕ
         C c.a₁ * laguerreShift c *
           ((generalizedLaguerre j (c.a₂ / c.a₁ - 1)).comp
             (laguerreVariable c)).derivative := by
-  let Y := laguerreVariable c
+  set Y := laguerreVariable c
+  set P := generalizedLaguerre j (c.a₂ / c.a₁ - 1)
   have hcoordinate : C c.a₁ * Y = C c.b₂ * laguerreShift c := by
     dsimp [Y, laguerreVariable]
     rw [← mul_assoc, ← map_mul, mul_div_cancel₀ _ hc.a₁_pos.ne']
-  have hconstant : c.a₁ * ((j : ℝ) + (c.a₂ / c.a₁ - 1) + 1) =
-      c.a₂ + c.a₁ * j := by
-    field_simp [hc.a₁_pos.ne']
-    ring
   have hlinear : C c.a₁ * (Y + C ((j : ℝ) + (c.a₂ / c.a₁ - 1) + 1)) =
       C (c.a₂ + c.a₁ * j) + C c.b₂ * laguerreShift c := by
-    rw [mul_add, hcoordinate, ← map_mul, hconstant]
+    rw [mul_add, hcoordinate, ← map_mul, add_comm]
+    congr 2
+    field_simp [hc.a₁_pos.ne']
     ring
-  have hderivative : Y.derivative = C (c.b₂ / c.a₁) := by simp [Y, laguerreVariable, laguerreShift]
   have hvector : C c.a₁ * Y = C c.a₁ * laguerreShift c * Y.derivative := by
-    rw [hderivative]
-    dsimp [Y, laguerreVariable]
+    simp [Y, laguerreVariable, laguerreShift]
     ring
-  simp only [generalizedLaguerre_succ, laguerreRaisingStep, add_comp, mul_comp,
-    X_comp, C_comp, derivative_comp]
-  change _ = _ + C c.a₁ * laguerreShift c *
-    (Y.derivative * (generalizedLaguerre j (c.a₂ / c.a₁ - 1)).derivative.comp Y)
-  linear_combination
-    ((generalizedLaguerre j (c.a₂ / c.a₁ - 1)).comp Y) * hlinear +
-    ((generalizedLaguerre j (c.a₂ / c.a₁ - 1)).derivative.comp Y) * hvector
+  simp only [generalizedLaguerre_succ, laguerreRaisingStep, add_comp, mul_comp, X_comp, C_comp,
+    derivative_comp]
+  linear_combination (P.comp Y) * hlinear + (derivative P).comp Y * hvector
 
 /-- The recurrence family equals the normalized and shifted reflected Laguerre polynomial. -/
 theorem laguerreFamily_eq_generalizedLaguerre {c : LaguerreParameters} (hc : c.Admissible)

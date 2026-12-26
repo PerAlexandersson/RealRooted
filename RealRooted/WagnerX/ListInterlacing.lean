@@ -131,27 +131,10 @@ lemma listAlternates_orderedInsert :
       ∀ a : ℝ, ListAlternates (ss.orderedInsert (· ≤ ·) a) (rs.orderedInsert (· ≤ ·) a)
   | [], [], _, _, a => by
       simp [ListAlternates, ListInterlaces]
-  | s :: ss, r :: rs, hlen, halt, a => by
-      obtain ⟨hsr, hint⟩ := halt
-      by_cases has : a ≤ s
-      · have har : a ≤ r := le_trans has hsr
-        rw [List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := rs) har,
-          List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := ss) has]
-        exact ⟨le_rfl, ⟨has, hsr, hint⟩⟩
-      · by_cases har : a ≤ r
-        · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := rs) har]
-          have htail_ge : ∀ b ∈ ss, a ≤ b :=
-            fun b hb => le_trans har (listInterlaces_all_ge ss rs r hint b hb)
-          rw [orderedInsert_eq_cons_of_forall_le htail_ge]
-          constructor
-          · grind
-          · exact ⟨le_rfl, har, hint⟩
-        · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := rs) har]
-          exact ⟨hsr, by
-            simpa [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := rs) har] using
-              listInterlaces_orderedInsert (by simp_all) hint a⟩
+  | s :: ss, r :: rs, hlen, ⟨hsr, hint⟩, a => by
+      have ih := listInterlaces_orderedInsert (by simpa using hlen) hint a
+      simp only [List.orderedInsert_cons] at ih ⊢
+      split_ifs at ih ⊢ <;> simp_all [ListAlternates, ListInterlaces] <;> grind
   | [], _ :: _, hlen, _, _ => by simp at hlen
   | _ :: _, [], hlen, _, _ => by simp at hlen
 
@@ -180,29 +163,14 @@ lemma listAlternates_of_orderedInsert (a : ℝ) :
       ListAlternates ss rs
   | [], [], _, _, _, _ => by simp [ListAlternates]
   | s :: ss, r :: rs, hlen, hss, hrs, hint => by
-      by_cases has : a ≤ s
-      · by_cases har : a ≤ r
-        · rw [List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := rs) har] at hint
-          have htail : a ≤ s ∧ s ≤ r ∧ ListInterlaces ss (r :: rs) := by
-            simpa [ListAlternates, ListInterlaces] using hint
-          exact ⟨htail.2.1, htail.2.2⟩
-        · rw [List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := rs) har] at hint
-          simp [ListAlternates, har] at hint
-      · by_cases har : a ≤ r
-        · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := rs) har] at hint
-          simp only [ListAlternates] at hint
-          exact ⟨le_trans hint.1 har,
-            listInterlaces_of_orderedInsert a (by simp_all) hss.of_cons hrs (by simp_all)⟩
-        · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := rs) har] at hint
-          simp only [ListAlternates] at hint
-          exact ⟨hint.1,
-            listInterlaces_of_orderedInsert a (by simp_all) hss.of_cons hrs (by grind)⟩
+      have key := listInterlaces_of_orderedInsert a (ss := ss) (rs := r :: rs)
+        (by simpa using hlen) hss.of_cons hrs
+      simp only [List.orderedInsert_cons] at key hint
+      split_ifs at key hint <;> simp_all [ListAlternates, ListInterlaces] <;> grind
   | [], _ :: _, hlen, _, _, _ => by simp at hlen
   | _ :: _, [], hlen, _, _, _ => by simp at hlen
+
+/-! ## List-level lemmas for Wagner (3) -/
 
 /-! ## List-level lemmas for Wagner (3) -/
 

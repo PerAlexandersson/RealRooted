@@ -96,7 +96,7 @@ private lemma listInterlaces_count_left_le_right_of_head (u : ℝ) :
         simp [hs, List.count_eq_zero.mpr htail_no_mem,
           List.count_eq_zero.mpr hss_no_mem]
 
-private lemma listInterlaces_count_right_le_left_add_one (u : ℝ) :
+private theorem listInterlaces_count_right_le_left_add_one (u : ℝ) :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → rs.count u ≤ ss.count u + 1
   | [], [], _ => by simp
   | [], [r], _ => by
@@ -106,27 +106,17 @@ private lemma listInterlaces_count_right_le_left_add_one (u : ℝ) :
   | _ :: _, [_], h => by simp [ListInterlaces] at h
   | s :: ss, r₁ :: r₂ :: rs, h => by
       rcases h with ⟨hr₁s, hs_r₂, htail⟩
-      by_cases hr₁ : r₁ = u
-      · by_cases hs : s = u
-        · subst r₁
-          subst s
-          have ih := listInterlaces_count_right_le_left_add_one u htail
-          simp [List.count_cons] at ih ⊢
-          lia
-        · subst r₁
-          have hu_lt_s : u < s := lt_of_le_of_ne hr₁s (by simpa [eq_comm] using hs)
-          have hu_lt_r₂ : u < r₂ := lt_of_lt_of_le hu_lt_s hs_r₂
-          obtain ⟨hss_no_mem, htail_no_mem⟩ :=
-            listInterlaces_not_mem_of_lt_head hu_lt_r₂ htail
-          simp [List.count_eq_zero.mpr htail_no_mem,
-            List.count_eq_zero.mpr hss_no_mem, hs]
-      · have ih := listInterlaces_count_right_le_left_add_one u htail
-        by_cases hs : s = u
-        · simp [hr₁, hs] at ih ⊢
-          lia
-        · simpa [hr₁, hs] using ih
+      have ih := listInterlaces_count_right_le_left_add_one u htail
+      by_cases hu : u < r₂
+      · obtain ⟨h₁, h₂⟩ := listInterlaces_not_mem_of_lt_head hu htail
+        simp only [List.count_cons, List.count_eq_zero.mpr h₁, List.count_eq_zero.mpr h₂]
+        split_ifs <;> lia
+      · have hsu : r₁ = u → s = u := by
+          rintro rfl
+          linarith
+        by_cases hs : s = u <;> by_cases hr₁ : r₁ = u <;> simp [hs, hr₁] at ih ⊢ <;> lia
 
-private lemma listInterlaces_count_left_le_right_add_one (u : ℝ) :
+private theorem listInterlaces_count_left_le_right_add_one (u : ℝ) :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → ss.count u ≤ rs.count u + 1
   | [], [], _ => by simp
   | [], [_], _ => by simp
@@ -136,25 +126,18 @@ private lemma listInterlaces_count_left_le_right_add_one (u : ℝ) :
   | s :: ss, r₁ :: r₂ :: rs, h => by
       rcases h with ⟨hr₁s, hs_r₂, htail⟩
       have ih := listInterlaces_count_left_le_right_add_one u htail
-      by_cases hs : s = u
-      · by_cases hr₁ : r₁ = u
-        · simp [hs, hr₁] at ih ⊢
-          lia
-        · by_cases hr₂ : r₂ = u
-          · subst r₂
-            have hstrong := listInterlaces_count_left_le_right_of_head u htail
-            simp [hs, hr₁] at hstrong ⊢
-            lia
-          · have hu_lt_r₂ : u < r₂ := by
-              rw [hs] at hs_r₂
-              exact lt_of_le_of_ne hs_r₂ (Ne.symm hr₂)
-            obtain ⟨hss_no_mem, htail_no_mem⟩ :=
-              listInterlaces_not_mem_of_lt_head hu_lt_r₂ htail
-            simp [hs, hr₁, List.count_eq_zero.mpr htail_no_mem,
-              List.count_eq_zero.mpr hss_no_mem]
-      · by_cases hr₁ : r₁ = u <;> simp [hs, hr₁] at ih ⊢ <;> lia
+      by_cases hu : u < r₂
+      · obtain ⟨h₁, h₂⟩ := listInterlaces_not_mem_of_lt_head hu htail
+        simp only [List.count_cons, List.count_eq_zero.mpr h₁, List.count_eq_zero.mpr h₂]
+        split_ifs <;> lia
+      · by_cases hs : s = u
+        · obtain rfl : r₂ = s := by linarith
+          subst hs
+          have hstrong := listInterlaces_count_left_le_right_of_head _ htail
+          by_cases hr₁ : r₁ = r₂ <;> simp [hr₁] at hstrong ih ⊢ <;> lia
+        · by_cases hr₁ : r₁ = u <;> simp [hs, hr₁] at ih ⊢ <;> lia
 
-private lemma listAlternates_count_bounds (u : ℝ) :
+private theorem listAlternates_count_bounds (u : ℝ) :
     ∀ {ss rs : List ℝ}, ListAlternates ss rs →
       ss.count u ≤ rs.count u + 1 ∧ rs.count u ≤ ss.count u + 1
   | [], [], _ => by simp
@@ -162,25 +145,16 @@ private lemma listAlternates_count_bounds (u : ℝ) :
   | _ :: _, [], h => by simp [ListAlternates] at h
   | s :: ss, r :: rs, h => by
       rcases h with ⟨hsr, htail⟩
-      constructor
-      · have ih := listInterlaces_count_left_le_right_add_one u htail
-        by_cases hs : s = u
-        · by_cases hr : r = u
-          · subst r
-            have hstrong := listInterlaces_count_left_le_right_of_head u htail
-            simp [hs] at hstrong ⊢
-            lia
-          · have hu_lt_r : u < r := by
-              rw [hs] at hsr
-              exact lt_of_le_of_ne hsr (Ne.symm hr)
-            have hss_no_mem := (listInterlaces_not_mem_of_lt_head hu_lt_r htail).1
-            simp [hs, hr, List.count_eq_zero.mpr hss_no_mem]
-        · simpa [hs] using ih
-      · have ih := listInterlaces_count_right_le_left_add_one u htail
-        by_cases hs : s = u
-        · simp [hs] at ih ⊢
+      have ih := listInterlaces_count_right_le_left_add_one u htail
+      refine ⟨?_, ih.trans (by simp [List.count_cons])⟩
+      by_cases hs : s = u
+      · rcases (hs ▸ hsr).eq_or_lt with rfl | hu
+        · have := listInterlaces_count_left_le_right_of_head _ htail
+          simp [hs] at this ⊢
           lia
-        · simpa [hs] using ih
+        · obtain ⟨h₁, h₂⟩ := listInterlaces_not_mem_of_lt_head hu htail
+          simp [hs, List.count_eq_zero.mpr h₁, List.count_eq_zero.mpr h₂]
+      · simpa [hs] using listInterlaces_count_left_le_right_add_one u htail
 
 /-- In proper position, the multiplicities of every real root differ by at
 most one. -/

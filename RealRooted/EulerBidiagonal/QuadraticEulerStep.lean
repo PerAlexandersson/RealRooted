@@ -379,32 +379,18 @@ theorem exists_last_comparison_root
       (mul_neg_of_neg_of_pos hneg hzero)
   exact ⟨σ, hleft, hright, hroot⟩
 
-private lemma listInterlaces_append_endpoint
+private theorem listInterlaces_append_endpoint
     {ss rs : List ℝ} {σ : ℝ}
     (hint : ListInterlaces ss rs)
     (hrs_ne : rs ≠ []) (hrs : ∀ x ∈ rs, x ≤ σ) (hσ : σ ≤ 0) :
     ListInterlaces (ss ++ [σ]) (rs ++ [0]) := by
   induction ss generalizing rs with
-  | nil =>
-      cases rs with
-      | nil => exact False.elim (hrs_ne rfl)
-      | cons r rs =>
-          cases rs with
-          | nil =>
-              simpa [ListInterlaces] using
-                (And.intro (hrs r (by simp)) hσ)
-          | cons r₂ rs => simp [ListInterlaces] at hint
+  | nil => rcases rs with _ | ⟨r, _ | ⟨r₂, rs⟩⟩ <;> simp_all [ListInterlaces]
   | cons s ss ih =>
-      cases rs with
-      | nil => simp [ListInterlaces] at hint
-      | cons r rs =>
-          cases rs with
-          | nil => simp [ListInterlaces] at hint
-          | cons r₂ rs =>
-              rcases hint with ⟨hsr₁, hsr₂, htail⟩
-              refine ⟨hsr₁, hsr₂, ?_⟩
-              apply ih htail (by simp)
-              exact fun x hx => hrs x (by simp [hx])
+      rcases rs with _ | ⟨r, _ | ⟨r₂, rs⟩⟩
+      · simp [ListInterlaces] at hint
+      · simp [ListInterlaces] at hint
+      · exact ⟨hint.1, hint.2.1, ih hint.2.2 (by simp) fun x hx => hrs x (by simp [hx])⟩
 
 theorem exists_comparison_roots_with_last
     (κ a b v : ℝ) (q : ℝ[X]) (rs : List ℝ) (r : ℝ)

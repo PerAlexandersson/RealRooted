@@ -299,21 +299,13 @@ private theorem lemma_1_2_left_sufficiency {f g : Polynomial ℝ} {e : ℕ} {β 
   · obtain ⟨L, hL⟩ := Finite.bddBelow_range β
     obtain ⟨A, hA, hAsign⟩ := exists_sign_lt hf_lc L
     let x : Fin (f.natDegree + 1) → ℝ := Fin.cons A β
-    have hx : StrictMono x := Fin.strictMono_cons.mpr
-      ⟨fun i => hA.trans_le (hL (Set.mem_range_self i)), hg.strictMono⟩
-    have hxsign : ∀ i, 0 < (-1 : ℝ) ^ (f.natDegree - i.val) * f.eval (x i) := by
-      intro i
-      cases i using Fin.cases with
-      | zero => simpa only [x, Fin.cons_zero, Fin.val_zero, Nat.sub_zero] using hAsign
-      | succ i => simpa only [x, Fin.cons_succ, Fin.val_succ, Nat.sub_sub, Nat.add_comm]
-          using hfsign i
-    obtain ⟨α, hα, ha⟩ := rootList_of_signed_grid hf_lc rfl x hx hxsign
-    refine ⟨α, hα, Or.inl ⟨rfl, hdpos, ?_, ?_⟩⟩
-    · intro i
-      simpa only [x, Fin.cons_succ, Fin.cast_refl, id_eq] using (ha i).2
-    · intro i hi
-      have heq : (⟨i.val + 1, hi⟩ : Fin f.natDegree).castSucc = i.succ := rfl
-      simpa only [x, heq, Fin.cons_succ, Fin.cast_refl, id_eq] using
+    obtain ⟨α, hα, ha⟩ := rootList_of_signed_grid hf_lc rfl x
+      (Fin.strictMono_cons.mpr ⟨fun i => hA.trans_le (hL ⟨i, rfl⟩), hg.strictMono⟩)
+      (Fin.cases (by simpa [x] using hAsign)
+        fun i => by simpa [x, Nat.sub_sub, Nat.add_comm] using hfsign i)
+    refine ⟨α, hα, Or.inl ⟨rfl, hdpos, fun i => ?_, fun i hi => ?_⟩⟩
+    · simpa [x] using (ha i).2
+    · simpa [x, show (⟨i.val + 1, hi⟩ : Fin f.natDegree).castSucc = i.succ from rfl] using
         (ha ⟨i.val + 1, hi⟩).1
   · obtain ⟨α, hα, ha⟩ := rootList_of_signed_grid hf_lc rfl β hg.strictMono
       (fun i => by simpa only [Nat.add_sub_cancel] using hfsign i)

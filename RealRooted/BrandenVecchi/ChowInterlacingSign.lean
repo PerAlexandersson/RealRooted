@@ -27,33 +27,25 @@ noncomputable section
 
 namespace RealRooted
 
-private lemma list_eq_of_forall₂_le_of_pos_of_prod_eq :
+private theorem list_eq_of_forall₂_le_of_pos_of_prod_eq :
     ∀ {xs ys : List ℝ},
       List.Forall₂ (fun x y : ℝ => x ≤ y) xs ys →
       (∀ x ∈ xs, 0 < x) → (∀ y ∈ ys, 0 < y) →
       xs.prod = ys.prod → xs = ys
   | [], [], _, _, _, _ => rfl
   | x :: xs, y :: ys, hxy, hx, hy, hprod => by
-      simp only [List.forall₂_cons] at hxy
-      simp only [List.prod_cons] at hprod
-      have hxs : 0 < xs.prod := List.prod_pos (by simp_all)
-      have hys : 0 < ys.prod := List.prod_pos (by simp_all)
+      simp only [List.forall₂_cons, List.prod_cons, List.mem_cons, forall_eq_or_imp]
+        at hxy hx hy hprod
+      have hxs : 0 < xs.prod := List.prod_pos hx.2
       have htail_le : xs.prod ≤ ys.prod :=
-        prod_le_prod_of_forall₂_of_nonneg hxy.2
-          (fun a ha => le_of_lt (hx a (by simp [ha])))
-          (fun a ha => le_of_lt (hy a (by simp [ha])))
+        prod_le_prod_of_forall₂_of_nonneg hxy.2 (fun a ha => (hx.2 a ha).le)
+          (fun a ha => (hy.2 a ha).le)
       have hhead : x = y := by
-        apply le_antisymm hxy.1
-        by_contra hnot
-        have hxy_lt : x < y := lt_of_not_ge hnot
-        have hlt : x * xs.prod < y * ys.prod :=
-          (mul_lt_mul_of_pos_right hxy_lt hxs).trans_le
-            (mul_le_mul_of_nonneg_left htail_le (le_of_lt (hy y (by simp))))
-        exact (ne_of_lt hlt) hprod
+        refine hxy.1.antisymm (not_lt.1 fun hlt => ?_)
+        nlinarith [mul_lt_mul_of_pos_right hlt hxs, mul_le_mul_of_nonneg_left htail_le hy.1.le]
       subst y
-      have htail : xs.prod = ys.prod :=
-        mul_left_cancel₀ (ne_of_gt (hx x (by simp))) hprod
-      rw [list_eq_of_forall₂_le_of_pos_of_prod_eq hxy.2 (by simp_all) (by simp_all) htail]
+      rw [list_eq_of_forall₂_le_of_pos_of_prod_eq hxy.2 hx.2 hy.2
+        (mul_left_cancel₀ hx.1.ne' hprod)]
 
 /-- Equality in the same-degree endpoint-product orientation makes two
 nonnegative interlacing polynomials equal after cross-normalization by

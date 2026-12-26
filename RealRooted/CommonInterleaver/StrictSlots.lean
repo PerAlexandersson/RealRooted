@@ -78,30 +78,18 @@ private theorem length_filter_gt_gap {l : List ℝ} (hs : l.Pairwise (· > ·))
   | cons a l ih =>
     obtain ⟨ha, hl⟩ := List.pairwise_cons.mp hs
     revert hc hnext
-    refine Fin.cases ?_ (fun i => ?_) j
-    · intro hc hnext
-      change c < a at hc
-      have ht : l.filter (c < ·) = [] := by
+    refine Fin.cases (fun hc hnext => ?_) (fun i hc hnext => ?_) j
+    · have ht : l.filter (c < ·) = [] := by
         cases l with
         | nil => rfl
         | cons b bs =>
           have hb : b < c := hnext (by simp)
-          apply List.filter_eq_nil_iff.mpr
-          intro x hx
-          have hxlt : x < c := by
-            rcases List.mem_cons.mp hx with rfl | hx
-            · exact hb
-            · exact ((List.pairwise_cons.mp hl).1 x hx).trans hb
-          simpa only [decide_eq_true_eq] using not_lt.mpr hxlt.le
-      change (List.filter (fun x => decide (c < x)) (a :: l)).length = 1
-      rw [List.filter_cons_of_pos (by simpa only [decide_eq_true_eq] using hc), ht]
-      rfl
-    · intro hc hnext
-      have hac : c < a := hc.trans (ha _ (List.get_mem ..))
-      change (List.filter (fun x => decide (c < x)) (a :: l)).length = i.val + 1 + 1
-      rw [List.filter_cons_of_pos (by simpa only [decide_eq_true_eq] using hac)]
-      apply congrArg (· + 1)
-      exact ih hl i hc (fun h => hnext (by simpa using h))
+          simp only [List.filter_eq_nil_iff, List.mem_cons, forall_eq_or_imp, decide_eq_true_eq,
+            not_lt]
+          exact ⟨hb.le, fun x hx => ((List.pairwise_cons.mp hl).1 x hx |>.trans hb).le⟩
+      simp [ht, show c < a from hc]
+    · have hac : c < a := hc.trans (ha _ (List.get_mem ..))
+      simp [hac, ih hl i hc (fun h => hnext (by simpa using h))]
 
 /-- The upper root count at a point strictly in the gap after root `j`. -/
 theorem card_roots_gt_of_rootSeqDesc_gap {p : ℝ[X]} (hn : p.roots.Nodup)

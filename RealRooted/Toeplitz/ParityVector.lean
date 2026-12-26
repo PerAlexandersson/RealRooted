@@ -82,33 +82,26 @@ theorem le_eval_wronskian_parityBlock (m : ℕ) (x : ℝ) :
         (hessenbergVector (n := n + 1 + n) (parityBlock A) (m + 1) (parityIndex n))).eval x := by
   induction m with
   | zero =>
-    have h1 : hessenbergVector (n := n + 1 + n) (parityBlock A) 1 0 =
-        C (2 * ∑ j, A 0 j) + X :=
-      (hessenbergVector_one_apply _ _).trans
-        (congrArg (fun t => C t + X) (sum_parityBlock_zero))
-    have h2 : hessenbergVector (n := n + 1 + n) (parityBlock A) 1 (parityIndex n) =
-        C (∑ j, A 0 j) + X :=
-      (hessenbergVector_one_apply _ _).trans
-        (congrArg (fun t => C t + X) (sum_parityBlock_parityIndex))
-    rw [h1, h2, wronskian_C_add_X]
+    have key : ∀ (i : Fin (n + 1 + (n + 1))) (s : ℝ), ∑ j, parityBlock A i j = s →
+        hessenbergVector (n := n + 1 + n) (parityBlock A) 1 i = C s + X := fun i s h =>
+      (hessenbergVector_one_apply _ _).trans (congrArg (fun t => C t + X) h)
+    rw [key 0 _ sum_parityBlock_zero, key (parityIndex n) _ sum_parityBlock_parityIndex,
+      wronskian_C_add_X]
     simp only [eval_C, mul_zero, pow_zero, one_mul]
     linarith
   | succ m ih =>
-    have hB00 : parityBlock A 0 0 = A 0 0 := parityBlock_castAdd_castAdd A 0 0
-    have hB0i : parityBlock A 0 (parityIndex n) = A 0 0 := parityBlock_castAdd_natAdd A 0 0
-    have hBi0 : parityBlock A (parityIndex n) 0 = 0 := parityBlock_natAdd_castAdd A 0 0
-    have hBii : parityBlock A (parityIndex n) (parityIndex n) = A 0 0 :=
-      parityBlock_natAdd_natAdd A 0 0
     have hstep := le_eval_wronskian_hessenbergVector_succ (n := n + 1 + n)
       (A := parityBlock A) (parityBlock_isTP2 hA hcol)
       (fun _ _ _ h => parityBlock_col_le hA.nonneg hcol _ h) (m + 1) (zero_lt_parityIndex n)
       (zero_lt_parityIndex n) x
-    rw [hB00, hB0i, hBi0, hBii] at hstep
-    have hc : 0 ≤ A 0 0 * A 0 0 - A 0 0 * 0 := by nlinarith [hA.nonneg 0 0]
+    rw [show parityBlock A 0 0 = A 0 0 from parityBlock_castAdd_castAdd A 0 0,
+      show parityBlock A 0 (parityIndex n) = A 0 0 from parityBlock_castAdd_natAdd A 0 0,
+      show parityBlock A (parityIndex n) 0 = 0 from parityBlock_natAdd_castAdd A 0 0,
+      show parityBlock A (parityIndex n) (parityIndex n) = A 0 0 from
+        parityBlock_natAdd_natAdd A 0 0] at hstep
     calc A 0 0 ^ (2 * (m + 1)) * ∑ j, A 0 j
         = (A 0 0 * A 0 0 - A 0 0 * 0) * (A 0 0 ^ (2 * m) * ∑ j, A 0 j) := by ring
-      _ ≤ (A 0 0 * A 0 0 - A 0 0 * 0) * _ := mul_le_mul_of_nonneg_left ih hc
-      _ ≤ _ := hstep
+      _ ≤ _ := (mul_le_mul_of_nonneg_left ih (by nlinarith [hA.nonneg 0 0])).trans hstep
 
 omit hA hcol in
 /-- The vector recursion of the block matrix. -/

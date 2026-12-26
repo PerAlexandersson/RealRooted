@@ -79,36 +79,30 @@ private lemma exists_eval_pos_of_leadingCoeff_pos (p : ℝ[X]) (hp : 0 < p.leadi
       ((p.tendsto_atTop_of_leadingCoeff_nonneg hd hp.le).eventually_gt_atTop 0)
     exact ⟨N, hN⟩
 
-private lemma leadingCoeff_iterate_comp_X_add_one_sub (q : ℝ[X]) (hq : q ≠ 0) (j : ℕ)
+private theorem leadingCoeff_iterate_comp_X_add_one_sub (q : ℝ[X]) (hq : q ≠ 0) (j : ℕ)
     (hj : j ≤ q.natDegree) :
     let p := (fun r : ℝ[X] => r.comp (X + 1) - r)^[j] q
     p.leadingCoeff * (p.natDegree.factorial : ℝ) =
       q.leadingCoeff * (q.natDegree.factorial : ℝ) := by
   intro p
-  have hev : p.eval = (fwdDiff (1 : ℝ))^[j] q.eval := eval_iterate_comp_X_add_one_sub q j
-  have hq' : (fwdDiff (1 : ℝ))^[q.natDegree] q.eval =
-      q.leadingCoeff • (q.natDegree.factorial : ℝ → ℝ) :=
-    q.fwdDiff_iter_degree_eq_factorial
-  have hlq : q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hq
-  have key : ∀ m, (fwdDiff (1 : ℝ))^[m] p.eval = (fwdDiff (1 : ℝ))^[m + j] q.eval := by
-    intro m; rw [hev, Function.iterate_add]; rfl
+  have hq' := q.fwdDiff_iter_degree_eq_factorial
   have hp := p.fwdDiff_iter_degree_eq_factorial
+  have key : ∀ m, (fwdDiff (1 : ℝ))^[m] p.eval = (fwdDiff (1 : ℝ))^[m + j] q.eval :=
+    fun m => by rw [eval_iterate_comp_X_add_one_sub q j, Function.iterate_add_apply]
   rcases lt_trichotomy p.natDegree (q.natDegree - j) with h | h | h
-  · exfalso
-    have h0 := Polynomial.fwdDiff_iter_eq_zero_of_degree_lt h
+  · have h0 := congr_fun (Polynomial.fwdDiff_iter_eq_zero_of_degree_lt h) 0
     rw [key, Nat.sub_add_cancel hj, hq'] at h0
-    have := congr_fun h0 0
-    simp [hlq, Nat.factorial_ne_zero] at this
+    simp [hq, Nat.factorial_ne_zero] at h0
   · have := congr_fun hp 0
     rw [key, h, Nat.sub_add_cancel hj, hq'] at this
     simp at this
-    rw [h]; linarith
-  · exfalso
-    have h0 := Polynomial.fwdDiff_iter_eq_zero_of_degree_lt
-      (show q.natDegree < p.natDegree + j by lia)
+    rw [h]
+    linarith
+  · have h0 := congr_fun (Polynomial.fwdDiff_iter_eq_zero_of_degree_lt
+      (show q.natDegree < p.natDegree + j by lia)) 0
     rw [← key, hp] at h0
-    have hp0 : p = 0 := by simpa [Nat.factorial_ne_zero] using congr_fun h0 0
-    simp [hp0] at h
+    simp [Nat.factorial_ne_zero] at h0
+    simp [h0] at h
 
 /-- Newton's forward-difference test: a real polynomial is nonnegative at every natural number
 iff it is nonnegative below some `K` and its forward differences of order at most its degree are

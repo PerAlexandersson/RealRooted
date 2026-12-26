@@ -50,25 +50,16 @@ lemma listInter_nonempty_of_pairwise_ordConnected
   have hsmall : ∀ G : Finset (Set ℝ), G ⊆ ss.toFinset → G.card ≤ 2 →
       (⋂₀ (G : Set (Set ℝ))).Nonempty := by
     intro G hG hc
-    rcases lt_or_eq_of_le hc with hc | hc
-    · obtain ⟨s, hs⟩ := Finset.card_le_one_iff_subset_singleton.mp (by lia : G.card ≤ 1)
-      rcases G.eq_empty_or_nonempty with rfl | ⟨t, ht⟩
-      · simp
-      · have heq : G = {t} := by
-          ext u
-          have hut : u ∈ G → u = t := fun hu =>
-            Finset.mem_singleton.mp (hs hu) |>.trans (Finset.mem_singleton.mp (hs ht)).symm
-          simp only [Finset.mem_singleton]
-          exact ⟨hut, fun h => h ▸ ht⟩
-        simpa only [heq, Finset.coe_singleton, Set.sInter_singleton] using
-          hne t (List.mem_toFinset.mp (hG ht))
-    · obtain ⟨s, t, hst, rfl⟩ := Finset.card_eq_two.mp hc
+    have : Std.Symm fun s t : Set ℝ => (s ∩ t).Nonempty :=
+      ⟨fun _ _ h => by rwa [Set.inter_comm]⟩
+    obtain h | h | h : G.card = 0 ∨ G.card = 1 ∨ G.card = 2 := by lia
+    · simp [Finset.card_eq_zero.mp h]
+    · obtain ⟨t, rfl⟩ := Finset.card_eq_one.mp h
+      simpa using hne t (by simpa using hG (by simp))
+    · obtain ⟨s, t, hst, rfl⟩ := Finset.card_eq_two.mp h
       have hs := List.mem_toFinset.mp (hG (by simp : s ∈ ({s, t} : Finset _)))
       have ht := List.mem_toFinset.mp (hG (by simp : t ∈ ({s, t} : Finset _)))
-      have hpair' := hpair.forall_of_forall_of_flip
-        (fun s hs => by simpa only [Set.inter_self] using hne s hs)
-        (hpair.imp (by intro a b h; simpa only [flip, Set.inter_comm] using h)) hs ht
-      simpa using hpair'
+      simpa using hpair.forall hs ht hst
   obtain ⟨x, hx⟩ := htotal (by simpa only [Module.finrank_self] using hsmall)
   exact ⟨x, mem_listInter.mpr fun s hs => Set.mem_sInter.mp hx s (by simpa using hs)⟩
 

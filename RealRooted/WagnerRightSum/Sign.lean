@@ -149,37 +149,25 @@ private theorem listInterlaces_prod_mul_prod_nonneg_at_mem :
   | _ :: _, _ :: _, [_], _, hint_f, _, _, _ => by simp [ListInterlaces] at hint_f
 
 /-- Same-sign version for the same-degree `ListAlternates` case. -/
-private lemma listAlternates_prod_mul_prod_nonneg_at_mem :
+private theorem listAlternates_prod_mul_prod_nonneg_at_mem :
     ∀ {ss_f ss_g rs : List ℝ},
       ss_f.length = ss_g.length →
       ListAlternates ss_f rs →
       ListAlternates ss_g rs →
       ∀ r, r ∈ rs →
         0 ≤ (ss_f.map (r - ·)).prod * (ss_g.map (r - ·)).prod
-  | [], [], [], hlen, halt_f, halt_g, r, hr => by
-      simp
-  | sf :: rest_f, sg :: rest_g, r₁ :: rest_rs, hlen, halt_f, halt_g, r, hr => by
-      obtain ⟨hsf_r₁, hint_f⟩ := halt_f
-      obtain ⟨hsg_r₁, hint_g⟩ := halt_g
-      have hr_ge_r₁ : r₁ ≤ r := by
+  | sf :: rest_f, sg :: rest_g, r₁ :: rest_rs, hlen, ⟨hsf, hint_f⟩, ⟨hsg, hint_g⟩, r, hr => by
+      have hr₁ : r₁ ≤ r := by
         rcases List.mem_cons.mp hr with rfl | hr'
-        · simp
+        · rfl
         · exact listInterlaces_rs_all_ge rest_f rest_rs r₁ hint_f r hr'
-      have hsf_nonneg : 0 ≤ r - sf := by linarith
-      have hsg_nonneg : 0 ≤ r - sg := by linarith
-      have htail :
-          0 ≤ (rest_f.map (r - ·)).prod * (rest_g.map (r - ·)).prod :=
-        listInterlaces_prod_mul_prod_nonneg_at_mem
-          (ss_f := rest_f) (ss_g := rest_g) (rs := r₁ :: rest_rs)
-          (by grind) hint_f hint_g r hr
-      simpa [List.map, List.prod_cons, mul_assoc, mul_left_comm, mul_comm] using
-        mul_nonneg (mul_nonneg hsf_nonneg hsg_nonneg) htail
-  | [], _ :: _, _, hlen, _, _, _, _ => by
-      simp at hlen
-  | _ :: _, [], _, hlen, _, _, _, _ => by
-      simp at hlen
-  | _ :: _, _ :: _, [], _, halt_f, _, _, _ => by
-      simp [ListAlternates] at halt_f
+      have htail := listInterlaces_prod_mul_prod_nonneg_at_mem (by grind) hint_f hint_g r hr
+      simpa [mul_mul_mul_comm] using
+        mul_nonneg (mul_nonneg (by linarith : 0 ≤ r - sf) (by linarith : 0 ≤ r - sg)) htail
+  | [], _ :: _, _, hlen, _, _, _, _
+  | _ :: _, [], _, hlen, _, _, _, _ => by simp at hlen
+  | _ :: _, _ :: _, [], _, halt_f, _, _, _ => by simp [ListAlternates] at halt_f
+  | [], [], [], _, _, _, _, _ => by simp
 
 /-- Mixed sign version: one left list interlaces the common right list and the
 other alternates with it. -/
