@@ -55,25 +55,14 @@ theorem logOf_eq_C_mul_X_of_coeff_two_eq_half_square
     (heq : d 2 = d 1 ^ 2 / 2) :
     PowerSeries.logOf (PowerSeries.mk d) = PowerSeries.C (d 1) * PowerSeries.X := by
   ext k
-  cases k with
-  | zero =>
-    simpa only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      map_mul, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_X, mul_zero] using
+  rcases k with _ | _ | k
+  · simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply] using
       PowerSeries.constantCoeff_logOf (f := PowerSeries.mk d) (by simpa using hd)
-  | succ k =>
-    have hlog := limitingAppellMoment_eq_signed_coeff_logOf hd hs
-      (Nat.succ_pos k)
-    cases k with
-    | zero =>
-      simpa using hlog.symm
-    | succ k =>
-      have hz := moment_eq_zero_of_coeff_two_eq_half_square hd hs heq k
-      change limitingAppellMoment d (k + 2) = _ at hlog
-      rw [hz] at hlog
-      have hfactor : (-1 : ℝ) ^ (k + 2 + 1) * (k + 2 : ℕ) ≠ 0 :=
-        mul_ne_zero (pow_ne_zero _ (by norm_num)) (by positivity)
-      have hc := (mul_eq_zero.mp hlog.symm).resolve_left hfactor
-      simpa using hc
+  · simpa using (limitingAppellMoment_eq_signed_coeff_logOf hd hs one_pos).symm
+  · have hlog := limitingAppellMoment_eq_signed_coeff_logOf hd hs (show 0 < k + 2 by lia)
+    rw [moment_eq_zero_of_coeff_two_eq_half_square hd hs heq k] at hlog
+    simpa using (mul_eq_zero.mp hlog.symm).resolve_left
+      (mul_ne_zero (pow_ne_zero _ (by norm_num)) (by positivity))
 
 /-- Equality in the second coefficient bound forces exponential data at
 every index. -/

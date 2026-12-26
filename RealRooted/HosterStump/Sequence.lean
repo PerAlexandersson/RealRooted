@@ -295,14 +295,8 @@ theorem lowerPartialSums {fs : List ℝ[X]} (h : IsInterlacingSeq0NonnegRealRoot
     rw [hlen] at hj
     rw [hget i (by lia), hget j hj,
       ← Finset.sum_Ico_consecutive _ (Nat.zero_le (i + 1)) (show i + 1 ≤ j + 1 by lia)]
-    refine interl_add_right_of_common_left_of_nonneg (Interl.refl (splits_sum_Ico h _ _)) ?_
-      (nonnegCoeffs_sum_Ico h _ _) (nonnegCoeffs_sum_Ico h _ _)
-    refine Interl.finsetSum_left_of_nonneg _ _ _ ?_ fun m _ => nonnegCoeffs_getD h m
-    intro ℓ hℓ
-    rw [Finset.mem_Ico] at hℓ
-    exact Interl.finsetSum_right_of_nonneg _ _ _
-      (fun m hm => interl_getD h (by rw [Finset.mem_Ico] at hm; lia))
-      fun m _ => nonnegCoeffs_getD h m
+    exact interl_add_right_of_common_left_of_nonneg (Interl.refl (splits_sum_Ico h _ _))
+      (interl_sum_Ico h le_rfl) (nonnegCoeffs_sum_Ico h _ _) (nonnegCoeffs_sum_Ico h _ _)
 
 /-- Upper partial sums of an interlacing sequence form an interlacing sequence
 (Hoster--Stump, Lemma 2.3(3)): `[Σ fₖ, Σ_{k ≥ 1} fₖ, …, f_{n-1}]`. -/

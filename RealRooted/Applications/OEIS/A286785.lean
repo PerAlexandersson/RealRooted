@@ -159,26 +159,20 @@ theorem isRoot_lt_neg_one_eighth (d : ℕ) {r : ℝ}
     (hr : (rowPoly d).IsRoot r) : r < -1 / 8 := by
   let a : ℝ[X] := X * (1 - X)
   let b : ℝ[X] := C ((d : ℝ) + 4) + C (2 * (d : ℝ)) * X
+  have hneg (x : ℝ) (hx : (rowPoly d).IsRoot x) : x < 0 :=
+    lt_of_not_ge fun h => (rowPoly_eval_pos d h).ne' hx.eq_zero
   apply roots_lt_of_second_order_ode (rowPoly_splits d) (rowPoly_leadingCoeff_pos d)
     (a := a) (b := b) (lam := (d : ℝ) * (d + 1)) (U := 0)
   · simpa only [a, b] using rowPoly_ode d
-  · intro x hx
-    by_contra hnonpos
-    have hx_nonneg : 0 ≤ x := (lt_of_not_ge hnonpos).le
-    exact (ne_of_gt (rowPoly_eval_pos d hx_nonneg)) hx.eq_zero
+  · exact fun x hx => (hneg x hx).le
   · intro x hx _
-    have hx_neg : x < 0 := by
-      by_contra hnonneg
-      exact (ne_of_gt (rowPoly_eval_pos d (le_of_not_gt hnonneg))) hx.eq_zero
     simp only [a, eval_mul, eval_X, eval_sub, eval_one]
-    nlinarith
+    nlinarith [hneg x hx]
   · intro x hx
     simp only [a, b, eval_add, eval_mul, eval_X, eval_sub, eval_one, eval_C]
     exact discriminant_pos d hx.1 hx.2
   · simp only [a, b, eval_add, eval_mul, eval_X, eval_sub, eval_one, eval_C]
-    have hzero := rowPoly_eval_pos d (le_refl (0 : ℝ))
-    have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-    nlinarith
+    nlinarith [rowPoly_eval_pos d le_rfl, (Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
   · exact hr
 
 /-- Polynomial multiplying the derivative in the unnormalized row transition. -/

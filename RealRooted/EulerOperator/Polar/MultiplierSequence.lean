@@ -129,15 +129,8 @@ theorem jensenPolynomial_thetaPlusOnePolarThetaMultiplier
       ring
     · simp [hk]
   rw [hjensen, jensenPolynomial_polarThetaMultiplier]
-  rw [thetaPlusOne, theta, derivative_mul, derivative_C, zero_mul, zero_add,
-    derivative_pow]
-  have hsub : N - 2 + 1 = N - 1 := by lia
-  have hsub' : N - 1 - 1 = N - 2 := by lia
-  rw [hsub', ← hsub, pow_succ]
-  simp only [derivative_add, derivative_X, derivative_one, add_zero, mul_one]
-  push_cast
-  norm_num [C_ofNat, C_sub]
-  rw [Nat.cast_sub hN]
+  obtain ⟨M, rfl⟩ := Nat.exists_eq_add_of_le' hN
+  simp [thetaPlusOne, theta, derivative_pow, C_ofNat]
   ring
 
 /-- The composite polar-theta diagonal is a finite multiplier sequence in its

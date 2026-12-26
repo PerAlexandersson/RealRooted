@@ -412,24 +412,18 @@ theorem isLimitOfZeros_hessenbergSymbol_iff {ι : Type*}
     Complex.IsLimitOfZeros
         (fun n t => (laurentSection (hessenbergSymbol Q) n).charpoly.eval t) t₀ ↔
       ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ‖w i‖ = ‖w j‖ ∧ ∀ k ∈ s, ‖w i‖ ≤ ‖w k‖ := by
-  classical
   constructor
   · intro hlim
     obtain ⟨i, hi, hmin⟩ := s.exists_min_image (fun k => ‖w k‖) hs
     by_contra htie
-    have hstrict (k : ι) (hk : k ∈ s) (hki : k ≠ i) : ‖w i‖ < ‖w k‖ := by
-      apply lt_of_le_of_ne (hmin k hk)
-      exact fun he => htie ⟨i, hi, k, hk, hki.symm, he, hmin⟩
     obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_hessenbergSymbol_of_simple_roots
-      Q hQ hdeg s w t₀ a hinj hf hi hstrict
+      Q hQ hdeg s w t₀ a hinj hf hi fun k hk hki => lt_of_le_of_ne (hmin k hk) fun he =>
+        htie ⟨i, hi, k, hk, hki.symm, he, hmin⟩
     obtain ⟨n, hn, t, ht, hzero⟩ := (he.and (hlim δ hδ)).exists
     exact hn t ht hzero
   · rintro ⟨i, hi, j, hj, hij, heq, hmin⟩
-    apply isLimitOfZeros_hessenbergSymbol_of_simple_roots Q hQ hdeg s w t₀ a hinj hf
-      hi hj hij hmin
-    intro k hk
-    rw [← heq]
-    exact hmin k hk
+    exact isLimitOfZeros_hessenbergSymbol_of_simple_roots Q hQ hdeg s w t₀ a hinj hf
+      hi hj hij hmin fun k hk => heq ▸ hmin k hk
 
 /-- The subsequential (limsup) zero-limit condition agrees with the smallest-modulus tie
 condition at parameters with simple inverse roots. Together with

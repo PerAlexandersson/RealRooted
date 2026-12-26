@@ -107,22 +107,13 @@ theorem map_linearMap_of_nonneg
       p ≠ 0 ∧ p.Splits → T p ≠ 0 ∧ (T p).Splits) :
     Compatible (T f) (T g) := by
   intro α β hα hβ
-  let p := C α * f + C β * g
-  have hp : HasNonnegCoeffs p := by
-    dsimp [p]
-    exact (hasNonnegCoeffs_C_mul hα hf).add (hasNonnegCoeffs_C_mul hβ hg)
-  have hpdeg : p.natDegree ≤ d :=
-    (natDegree_add_le _ _).trans <|
-      max_le ((natDegree_C_mul_le α f).trans hfdeg)
-        ((natDegree_C_mul_le β g).trans hgdeg)
-  have hmap : C α * T f + C β * T g = T p := by
-    dsimp [p]
-    simp only [← smul_eq_C_mul, T.map_add, T.map_smul]
+  have hmap : C α * T f + C β * T g = T (C α * f + C β * g) := by
+    simp only [← smul_eq_C_mul, map_add, map_smul]
   rw [hmap]
-  rcases hfg α β hα hβ with hp_zero | hp_rr
-  · left
-    simp [p, hp_zero]
-  · exact Or.inr (hT hp hpdeg hp_rr)
+  exact (hfg α β hα hβ).imp (fun h => by rw [h, map_zero])
+    (hT ((hasNonnegCoeffs_C_mul hα hf).add (hasNonnegCoeffs_C_mul hβ hg))
+      (natDegree_add_le_of_degree_le ((natDegree_C_mul_le α f).trans hfdeg)
+        ((natDegree_C_mul_le β g).trans hgdeg)))
 
 end Compatible
 end RealRooted

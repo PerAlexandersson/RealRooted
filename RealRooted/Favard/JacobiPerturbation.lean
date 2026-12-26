@@ -314,22 +314,16 @@ theorem lowerBound_lt_root_of_strictInterl {a b l c : ℝ} (hb : 0 < b) (hl : 0 
     {r : ℝ} (hr : (perturbation a b l c (n + 1)).IsRoot r) :
     lowerBound a b l c (n + 1) < r := by
   have hp := hasPosLeadingCoeff_of_monic (perturbation_isMonicOfDegree a b l c (n + 1)).monic
-  have hq := hasPosLeadingCoeff_of_monic (perturbation_isMonicOfDegree a b l c (n + 2)).monic
-  have hj := hasPosLeadingCoeff_of_monic (row_isMonicOfDegree a b l n).monic
-  have hprev : ¬ (row a b l n).IsRoot r := fun he =>
-    perturbation_noCommonRoot_row hb hl c n r he hr
   have hprod := (row_strictInterl_perturbation hb hl c n).eval_mul_derivative_pos_of_not_isRoot
-    hj hp hr hprev
-  have hw := wronskian_eval_pos_of_strictInterl hp hq hi hno
+    (hasPosLeadingCoeff_of_monic (row_isMonicOfDegree a b l n).monic) hp hr fun he =>
+      perturbation_noCommonRoot_row hb hl c n r he hr
+  have hw := wronskian_eval_pos_of_strictInterl hp
+    (hasPosLeadingCoeff_of_monic (perturbation_isMonicOfDegree a b l c (n + 2)).monic) hi hno
     (by rw [(perturbation_isMonicOfDegree a b l c (n + 2)).natDegree_eq]; lia) r
   simp only [wronskian, eval_sub, eval_mul, hr.eq_zero, zero_mul, zero_sub] at hw
   rw [perturbation_eval_succ hc.ne' n hr] at hw
-  have hmul : 0 < c * (n + 1) * (r - lowerBound a b l c (n + 1)) *
-      ((row a b l n).eval r * (perturbation a b l c (n + 1)).derivative.eval r) := by
-    nlinarith only [hw]
-  have hgap := pos_of_mul_pos_right (pos_of_mul_pos_left hmul hprod.le)
-    (by positivity : 0 ≤ c * (n + 1))
-  exact sub_pos.mp hgap
+  by_contra! hle
+  nlinarith [mul_nonneg (mul_pos (by positivity : 0 < c * (n + 1)) hprod).le (sub_nonneg.2 hle)]
 
 private theorem exists_root_le_of_interlaces {g f : ℝ[X]} (hi : Interlaces g f)
     {r : ℝ} (hr : g.IsRoot r) : ∃ s, f.IsRoot s ∧ s ≤ r := by

@@ -91,27 +91,19 @@ theorem map_sortAlong_univ {n : ℕ} (l : List (Fin n)) (hl : l.Nodup)
     (f : Fin n → Fin (n + 1)) :
     Multiset.map (sortAlong l f) Finset.univ.val = Multiset.map f Finset.univ.val := by
   classical
-  have hsplit : ∀ g : Fin n → Fin (n + 1),
-      Multiset.map g (Finset.univ.val : Multiset (Fin n)) =
-        Multiset.map g (Multiset.filter (· ∈ l) Finset.univ.val) +
-          Multiset.map g (Multiset.filter (fun i => i ∉ l) Finset.univ.val) := by
-    intro g
-    rw [← Multiset.map_add, Multiset.filter_add_not]
-  have hfil : Multiset.filter (· ∈ l) (Finset.univ.val : Multiset (Fin n)) =
-      (l : Multiset (Fin n)) := by
-    rw [← Finset.filter_val]
-    have huniv : Finset.univ.filter (· ∈ l) = l.toFinset := by
-      ext i
-      simp
-    rw [huniv, List.toFinset_val, hl.dedup]
-  rw [hsplit (sortAlong l f), hsplit f, hfil]
+  have hfil : Multiset.filter (· ∈ l) (Finset.univ.val : Multiset (Fin n)) = l := by
+    rw [← Finset.filter_val, show Finset.univ.filter (· ∈ l) = l.toFinset by ext; simp,
+      List.toFinset_val, hl.dedup]
+  have hsplit (g : Fin n → Fin (n + 1)) :
+      Multiset.map g (Finset.univ.val : Multiset (Fin n)) = Multiset.map g (l : Multiset (Fin n)) +
+        Multiset.map g (Multiset.filter (fun i => i ∉ l) Finset.univ.val) := by
+    rw [← hfil, ← Multiset.map_add, Multiset.filter_add_not]
+  rw [hsplit (sortAlong l f), hsplit f]
   congr 1
-  · change (↑(l.map (sortAlong l f)) : Multiset (Fin (n + 1))) = ↑(l.map f)
-    rw [map_sortAlong_chain l hl f]
+  · rw [Multiset.map_coe, Multiset.map_coe, map_sortAlong_chain l hl f]
     exact Multiset.coe_eq_coe.2 (List.mergeSort_perm _ _)
   · refine Multiset.map_congr rfl fun i hi => ?_
-    simp only [Multiset.mem_filter] at hi
-    simp [sortAlong, hi.2]
+    simp [sortAlong, (Multiset.mem_filter.1 hi).2]
 
 /-- Sort successively along a list of chains. -/
 def sortChains {n : ℕ} (L : List (List (Fin n)))

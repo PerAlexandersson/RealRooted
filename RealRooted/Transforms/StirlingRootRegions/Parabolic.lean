@@ -107,14 +107,8 @@ theorem isPFPolynomial_comp {m : ℝ} {p : ℝ[X]} (hp : p.Monic)
       lia
     rw [hfac, mul_comp]
     apply isPFPolynomial_basisTransform_touchard_mul hgpf
-    apply ih q.natDegree hqdeg hq
-    · intro r hroot
-      apply hr r
-      simp only [hfac, IsRoot.def, eval_mul, hroot.eq_zero, mul_zero]
-    · intro z hroot hi
-      apply hz z _ hi
-      simp only [hfac, map_mul, hroot, mul_zero]
-    · rfl
+    exact ih _ hqdeg hq (fun r hroot => hr r (by simp [hfac, hroot.eq_zero]))
+      (fun z hroot hi => hz z (by simp [hfac, hroot]) hi) rfl
 
 /-- Brenti--Royle--Wagner's parabolic criterion (Theorem 4.7), with monicity
 ensuring nonnegative coefficients as well as real nonpositive zeros. The natural

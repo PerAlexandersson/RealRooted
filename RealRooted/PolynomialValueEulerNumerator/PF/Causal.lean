@@ -25,23 +25,17 @@ canonical Euler numerator. -/
 theorem isPFPolynomial_polynomialValueEulerNumerator_of_polyaFreqSeq
     {p : ℝ[X]} (ha : IsPolyaFreqSeq (polynomialValueSeq p)) :
     IsPFPolynomial (polynomialValueEulerNumerator p) := by
-  by_cases hp : p = 0
-  · subst p
-    simpa using IsPFPolynomial.zero
-  have hiter : ∀ k : ℕ, k ≤ p.natDegree + 1 →
+  rcases eq_or_ne p 0 with rfl | hp
+  · simpa using IsPFPolynomial.zero
+  have hiter (k : ℕ) : k ≤ p.natDegree + 1 →
       IsPolyaFreqSeq ((Function.causalFwdDiff^[k]) (polynomialValueSeq p)) := by
-    intro k
     induction k with
-    | zero =>
-      intro _
-      simpa
+    | zero => exact fun _ => ha
     | succ k ih =>
       intro hk
-      have hpfk := ih (by lia)
-      have hkdeg : k ≤ p.natDegree := by lia
       rw [Function.iterate_succ_apply']
-      exact hpfk.causalFwdDiff_of_eventually_polynomial
-        (Polynomial.causalFwdDiffPolynomial_iter_ne_zero_of_le_natDegree hp hkdeg)
+      exact (ih (by lia)).causalFwdDiff_of_eventually_polynomial
+        (Polynomial.causalFwdDiffPolynomial_iter_ne_zero_of_le_natDegree hp (by lia))
         (Polynomial.eventually_eq_eval_causalFwdDiff_iter
           (Filter.Eventually.of_forall fun n => rfl) k)
   apply IsPFPolynomial.of_polyaFreqSeq

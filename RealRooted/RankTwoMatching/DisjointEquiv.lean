@@ -61,26 +61,17 @@ theorem matchingOfDisjointEquiv_isMatching {A B : Finset V}
     IsMatchingEdgeFinset (_root_.SimpleGraph.completeGraph V)
       (matchingOfDisjointEquiv hAB f) := by
   intro e he e' he' hne hshare
-  rw [matchingOfDisjointEquiv, Finset.mem_image] at he he'
-  obtain ⟨i, hi, rfl⟩ := he
-  obtain ⟨j, hj, rfl⟩ := he'
+  obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp he
+  obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp he'
+  have hij : i ≠ j := fun h => hne (by rw [h])
   rcases hshare with ⟨x, hx⟩
   change (x ∈ s(i.1, (f i).1)) ∧ (x ∈ s(j.1, (f j).1)) at hx
   simp only [Sym2.mem_iff] at hx
   rcases hx with ⟨hil | hir, hjl | hjr⟩
-  · apply hne
-    apply Subtype.ext
-    have hij : i = j := Subtype.ext (hil.symm.trans hjl)
-    subst j
-    rfl
+  · exact hij (Subtype.ext (hil.symm.trans hjl))
   · exact ne_of_finset_disjoint hAB i.2 (f j).2 (hil.symm.trans hjr)
   · exact ne_of_finset_disjoint hAB j.2 (f i).2 (hjl.symm.trans hir)
-  · apply hne
-    apply Subtype.ext
-    have hfij : f i = f j := Subtype.ext (hir.symm.trans hjr)
-    have hij : i = j := f.injective hfij
-    subst j
-    rfl
+  · exact hij (f.injective (Subtype.ext (hir.symm.trans hjr)))
 
 omit [Fintype V] in
 theorem matchingOf_orientationVertexEquiv

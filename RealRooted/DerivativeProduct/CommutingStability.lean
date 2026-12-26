@@ -92,20 +92,12 @@ theorem mapsRealRootedIn_of_normalFormAt_stable {c : ℝ} {v : ℝ[X]}
     exact isUpperHalfPlaneStable_complexify_of_splits hp.splits hp.ne_zero (z ()) (hz ())
   have hout := h Unit () _ hs
   rw [normalFormAt_complexify] at hout
-  rcases hout with hz | hs
-  · left
-    have he : complexify (normalForm c v p) = 0 :=
-      Polynomial.toMvPolynomial_injective () (by rw [hz, map_zero])
-    exact (Polynomial.map_eq_zero_iff Complex.ofReal_injective).mp he
-  · right
-    apply IsRealRootedIn.univ_iff.mpr
-    have hstable : IsUpperHalfPlaneStable (complexify (normalForm c v p)) := by
-      intro z hz
-      simpa only [MvPolynomial.eval_toMvPolynomial] using hs (fun _ => z) (fun _ => hz)
-    refine ⟨?_, hstable.splits_complexify⟩
-    intro he
-    have hz := hstable Complex.I (by simp)
-    simp only [he, complexify, Polynomial.map_zero, eval_zero, ne_eq, not_true_eq_false] at hz
+  refine hout.imp (fun hz => ?_) fun hs => IsRealRootedIn.univ_iff.mpr ?_
+  · simpa [complexify] using Polynomial.toMvPolynomial_injective () (hz.trans (map_zero _).symm)
+  · have hstable : IsUpperHalfPlaneStable (complexify (normalForm c v p)) := fun z hz => by
+      simpa only [MvPolynomial.eval_toMvPolynomial] using hs (fun _ => z) fun _ => hz
+    exact ⟨fun he => by simpa [he, complexify] using hstable Complex.I (by simp),
+      hstable.splits_complexify⟩
 
 /-- For nonscalar normal forms, selected-variable complex stability with arbitrary
 spectators is equivalent to the vanishing scalar part and the interval kernel criterion. -/
