@@ -424,7 +424,7 @@ theorem compressedRow_roots (n : ℕ) :
     roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
       (compressedRow_isPFPolynomial n).hasNonnegCoeffs (by simp)⟩
 
-private lemma reverse_pair {f g : ℝ[X]} (hfg : Interlaces f g)
+private theorem reverse_pair {f g : ℝ[X]} (hfg : Interlaces f g)
     (hf0 : f.coeff 0 ≠ 0) (hg0 : g.coeff 0 ≠ 0)
     (hfneg : ∀ x ∈ f.roots, x < 0) (hgneg : ∀ x ∈ g.roots, x < 0)
     (hno : ∀ x, ¬ (f.IsRoot x ∧ g.IsRoot x)) :
@@ -433,26 +433,19 @@ private lemma reverse_pair {f g : ℝ[X]} (hfg : Interlaces f g)
       (∀ x, ¬ (f.reverse.IsRoot x ∧ g.reverse.IsRoot x)) ∧
       (∀ x ∈ f.reverse.roots, x < 0) ∧ ∀ x ∈ g.reverse.roots, x < 0 := by
   have hi := interlaces_reverse_of_roots_neg hfg hgneg hfneg
-  have hn : ∀ x, ¬ (f.reverse.IsRoot x ∧ g.reverse.IsRoot x) := by
-    intro x hx
-    have hxf := (Polynomial.mem_roots hi.2.1.1).mpr hx.1
-    have hxg := (Polynomial.mem_roots hi.1.1).mpr hx.2
-    rw [Polynomial.roots_reverse_eq_map_inv hfg.2.1.2 hf0, Multiset.mem_map] at hxf
-    rw [Polynomial.roots_reverse_eq_map_inv hfg.1.2 hg0, Multiset.mem_map] at hxg
-    obtain ⟨a, ha, hax⟩ := hxf
-    obtain ⟨b, hb, hbx⟩ := hxg
-    have hab : a = b := inv_injective (hax.trans hbx.symm)
+  have hr {h : ℝ[X]} (hs : h.Splits) (h0 : h.coeff 0 ≠ 0) {x : ℝ} (hx : x ∈ h.reverse.roots) :
+      ∃ a ∈ h.roots, a⁻¹ = x := by
+    rwa [Polynomial.roots_reverse_eq_map_inv hs h0, Multiset.mem_map] at hx
+  have hn : ∀ x, ¬ (f.reverse.IsRoot x ∧ g.reverse.IsRoot x) := fun x hx ↦ by
+    obtain ⟨a, ha, hax⟩ := hr hfg.2.1.2 hf0 ((Polynomial.mem_roots hi.2.1.1).mpr hx.1)
+    obtain ⟨b, hb, hbx⟩ := hr hfg.1.2 hg0 ((Polynomial.mem_roots hi.1.1).mpr hx.2)
     exact hno a ⟨Polynomial.isRoot_of_mem_roots ha,
-      hab.symm ▸ Polynomial.isRoot_of_mem_roots hb⟩
+      inv_injective (hax.trans hbx.symm) ▸ Polynomial.isRoot_of_mem_roots hb⟩
   have hs := hi.toStrictInterl.hasSimpleRoots_of_no_common_root hn
-  refine ⟨hi, hs.1, hs.2, hn, ?_, ?_⟩
-  · intro x hx
-    rw [Polynomial.roots_reverse_eq_map_inv hfg.2.1.2 hf0, Multiset.mem_map] at hx
-    obtain ⟨a, ha, rfl⟩ := hx
+  refine ⟨hi, hs.1, hs.2, hn, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
+  · obtain ⟨a, ha, rfl⟩ := hr hfg.2.1.2 hf0 hx
     exact inv_lt_zero.mpr (hfneg a ha)
-  · intro x hx
-    rw [Polynomial.roots_reverse_eq_map_inv hfg.1.2 hg0, Multiset.mem_map] at hx
-    obtain ⟨a, ha, rfl⟩ := hx
+  · obtain ⟨a, ha, rfl⟩ := hr hfg.1.2 hg0 hx
     exact inv_lt_zero.mpr (hgneg a ha)
 
 /-- The candidate coefficient-rescaled clustering polynomial, obtained by reversing `Gₙ`.

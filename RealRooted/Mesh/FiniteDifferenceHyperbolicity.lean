@@ -386,26 +386,13 @@ private theorem slicePolynomial_splits {P : MvPolynomial (Fin 1 ⊕ Fin 1) ℝ}
     simp only [Q, complexifyMv_specializeAt, MvPolynomial.eval_specializeAt]
     apply congrArg (fun z => MvPolynomial.eval z (complexifyMv P))
     funext i
-    rcases i with i | i
-    · have hi : i = 0 := Subsingleton.elim _ _
-      simp [hi]
-    · simp
+    rcases i with i | i <;> fin_cases i <;> simp
   rcases hQ with hz | hs
-  · have hzero : complexify (slicePolynomial P x) = 0 := by
-      apply Polynomial.funext
-      intro y
-      rw [← heval]
-      change MvPolynomial.eval (fun _ => y)
-        (complexifyMv (MvPolynomial.specializeAt (Sum.inl (0 : Fin 1)) x P)) = _
-      simp [hz, complexifyMv]
-    have hpzero : slicePolynomial P x = 0 := by
-      exact Polynomial.map_injective Complex.ofRealHom Complex.ofRealHom.injective
-        (hzero.trans (Polynomial.map_zero _).symm)
-    simp [hpzero]
-  · apply IsUpperHalfPlaneStable.splits_complexify
-    intro y hy
-    rw [← heval]
-    exact hs (fun _ => y) (fun _ => hy)
+  · have hzero : complexify (slicePolynomial P x) = 0 :=
+      Polynomial.funext fun y => by simp [← heval, Q, hz, complexifyMv]
+    simp [(Polynomial.map_eq_zero_iff Complex.ofRealHom.injective).1 hzero]
+  · exact IsUpperHalfPlaneStable.splits_complexify fun y hy =>
+      heval y ▸ hs (fun _ => y) (fun _ => hy)
 
 /-- The real-boundary slice of the entire series in a real stable-limit family.
 This is the slice used in BKS (2016), Lemma 8. -/

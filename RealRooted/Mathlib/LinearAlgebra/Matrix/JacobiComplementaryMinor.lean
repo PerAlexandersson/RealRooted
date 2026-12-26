@@ -111,39 +111,32 @@ private theorem exists_down_move {s : Finset (Fin N)} {k : ℕ} (h : s.card = k)
     have := hmin z (Finset.mem_filter.2 ⟨hzs, Fin.lt_def.2 (by lia)⟩)
     lia
 
-private lemma sign_sortEquiv_init {k : ℕ} (hk : k ≤ N) :
+private theorem sign_sortEquiv_init {k : ℕ} (hk : k ≤ N) :
     ∀ (s : Finset (Fin N)) (h : s.card = k),
     Perm.sign ((sortEquiv (initSeg N k) (card_initSeg hk)).symm.trans (sortEquiv s h)) *
       (-1 : ℤˣ) ^ (∑ z ∈ s, (z : ℕ)) = (-1) ^ (∑ z ∈ initSeg N k, (z : ℕ)) := by
-  intro s
+  intro s h
   induction hn : ∑ z ∈ s, (z : ℕ) using Nat.strong_induction_on generalizing s with
   | _ n ih =>
-  intro h
   by_cases hs : s = initSeg N k
   · subst hs; subst hn; simp
   obtain ⟨y, hys, hy0, hy⟩ := exists_down_move h hk hs
-  set x : Fin N := ⟨y.val - 1, by lia⟩ with hxdef
-  have hxs : x ∉ s := hy x (by simp [hxdef]; lia)
-  have hxy : y.val = x.val + 1 := by simp [hxdef]; lia
-  have hne : x ≠ y := by intro e; rw [e] at hxs; exact hxs hys
+  obtain ⟨x, hxy⟩ : ∃ x : Fin N, y.val = x.val + 1 := ⟨⟨y.val - 1, by lia⟩, by simp; lia⟩
+  have hxs : x ∉ s := hy x hxy.symm
+  have hne : x ≠ y := fun e => hxs (e ▸ hys)
   set s' := insert x (s.erase y) with hs'
-  have hcard : s'.card = k := by
-    rw [hs', Finset.card_insert_of_notMem (by simp [hxs]), Finset.card_erase_of_mem hys, h]
-    lia [show 0 < k by rw [← h]; exact Finset.card_pos.2 ⟨y, hys⟩]
+  have hcard : s'.card = k :=
+    (Finset.card_insert_of_notMem (by simp [hxs])).trans ((Finset.card_erase_add_one hys).trans h)
   have hback : insert y (s'.erase x) = s := by
-    rw [hs', Finset.erase_insert (by simp [hxs])]
-    exact Finset.insert_erase hys
-  have hmove := sortEquiv_move hcard hxy (by simp [hs']) (by simp [hs', hne.symm])
-    (by rw [hback, h])
+    rw [hs', Finset.erase_insert (by simp [hxs]), Finset.insert_erase hys]
+  have hmove := sortEquiv_move hcard hxy (by simp [hs']) (by simp [hs', hne.symm]) (hback ▸ h)
   rw [sortEquiv_congr _ h hback] at hmove
   have hsum : ∑ z ∈ s, (z : ℕ) = ∑ z ∈ s', (z : ℕ) + 1 := by
     rw [hs', Finset.sum_insert (by simp [hxs]), ← Finset.add_sum_erase s _ hys]
     lia
-  have := ih (∑ z ∈ s', (z : ℕ)) (by lia) s' rfl hcard
   rw [hmove, ← Equiv.trans_assoc, Perm.sign_trans, Perm.sign_swap hne, ← hn, hsum, pow_succ,
-    ← this]
-  simp only [mul_neg, mul_one, neg_mul, neg_neg]
-  rw [one_mul]
+    ← ih (∑ z ∈ s', (z : ℕ)) (by lia) s' hcard rfl]
+  simp
 
 private lemma sign_sortEquiv {s t : Finset (Fin N)} {k : ℕ} (hs : s.card = k) (ht : t.card = k) :
     (Perm.sign ((sortEquiv s hs).symm.trans (sortEquiv t ht)) : ℤ) =

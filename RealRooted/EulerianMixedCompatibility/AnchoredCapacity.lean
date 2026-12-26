@@ -225,26 +225,16 @@ private theorem strictInterl_of_eval_mul_derivative_pos_same
     StrictInterl m h := by
   obtain ⟨bm, hbm⟩ := exists_root_upper_bound m
   obtain ⟨bh, hbh⟩ := exists_root_upper_bound h
-  let R := max bm bh + 1
-  have hmR : ∀ r ∈ m.roots, r ≤ R := by
-    intro r hr
-    exact (hbm r hr).trans (by dsimp [R]; linarith [le_max_left bm bh])
-  have hhR : ∀ r ∈ h.roots, r ≤ R := by
-    intro r hr
-    exact (hbh r hr).trans (by dsimp [R]; linarith [le_max_right bm bh])
-  have he : StrictInterl h ((X - C R) * m) := by
-    apply strictInterl_of_eval_mul_derivative_nonpos hh hs hn
-      (hasPosLeadingCoeff_X_sub_C_mul hm)
-    · rw [natDegree_mul (X_sub_C_ne_zero R) hm.ne_zero, natDegree_X_sub_C, hd]
-      lia
-    · rw [natDegree_mul (X_sub_C_ne_zero R) hm.ne_zero, natDegree_X_sub_C, hd]
-      lia
-    · intro r hr
-      have hrR : r - R ≤ 0 := sub_nonpos.mpr (hhR r ((mem_roots hh.ne_zero).2 hr))
-      simp only [eval_mul, eval_sub, eval_X, eval_C]
-      rw [mul_assoc]
-      exact mul_nonpos_of_nonpos_of_nonneg hrR (hflux r hr).le
-  exact he.of_mul_X_sub_C_of_sameDegree_of_roots_le hd hm hh hmR hhR
+  have hdeg : ((X - C (max bm bh)) * m).natDegree = h.natDegree + 1 := by
+    rw [natDegree_mul (X_sub_C_ne_zero _) hm.ne_zero, natDegree_X_sub_C, hd]
+    lia
+  have hhR : ∀ r ∈ h.roots, r ≤ max bm bh := fun r hr => (hbh r hr).trans (le_max_right _ _)
+  refine (strictInterl_of_eval_mul_derivative_nonpos hh hs hn
+    (hasPosLeadingCoeff_X_sub_C_mul hm) (by lia) (by lia) fun r hr => ?_
+    ).of_mul_X_sub_C_of_sameDegree_of_roots_le hd hm hh
+    (fun r hr => (hbm r hr).trans (le_max_left _ _)) hhR
+  simpa [mul_assoc] using mul_nonpos_of_nonpos_of_nonneg
+    (sub_nonpos.2 (hhR r ((mem_roots hh.ne_zero).2 hr))) (hflux r hr).le
 
 /-- Descending-root flux is the only nonautomatic endpoint sign.
 Simple nonpositive roots and all degree/leading gates remain explicit. -/

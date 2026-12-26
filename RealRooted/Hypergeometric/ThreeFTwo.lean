@@ -398,11 +398,6 @@ private theorem production_charpoly_two (a₁ a₂ : ℝ) {b₁ b₂ : ℝ}
       X ^ 2 - C (2 * (a₁ + 1) * (a₂ + 1) / ((b₁ + 2) * (b₂ + 1))) * X +
         C (a₁ * a₂ * (a₁ + 1) * (a₂ + 1) /
           ((b₁ + 1) * (b₁ + 2) * b₂ * (b₂ + 1))) := by
-  have hb₁₀ := hb₁.ne'
-  have hb₂₀ := hb₂.ne'
-  have hb₁₁ : b₁ + 1 ≠ 0 := by positivity
-  have hb₁₂ : b₁ + 2 ≠ 0 := by positivity
-  have hb₂₁ : b₂ + 1 ≠ 0 := by positivity
   have hsum : branchedWeight a₁ a₂ b₁ b₂ 2 + branchedWeight a₁ a₂ b₁ b₂ 3 +
       branchedWeight a₁ a₂ b₁ b₂ 4 + branchedWeight a₁ a₂ b₁ b₂ 5 =
       2 * (a₁ + 1) * (a₂ + 1) / ((b₁ + 2) * (b₂ + 1)) := by
@@ -417,8 +412,7 @@ private theorem production_charpoly_two (a₁ a₂ : ℝ) {b₁ b₂ : ℝ}
   rw [production, Matrix.twoBranchedProduction,
     Matrix.threeBidiagonalProduction_charpoly_two]
   simp only [Matrix.threeBidiagonalDiag, Matrix.threeBidiagonalSub, one_mul, mul_one]
-  rw [← hsum, ← hprod]
-  simp only [C_add, C_mul, C_1]
+  simp only [← hsum, ← hprod, C_add, C_mul, C_1]
   ring
 
 /-- The second section agrees with the monic quadratic series. Together with

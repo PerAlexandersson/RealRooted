@@ -56,30 +56,18 @@ theorem rename_swapDividedDifference_fin {q : ℕ}
     rename e (swapDividedDifference i j hij P) =
       swapDividedDifference (e i) (e j) (e.injective.ne hij) (rename e P) := by
   classical
-  have hfun : e ∘ Equiv.swap i j = Equiv.swap (e i) (e j) ∘ e := by
-    funext k; change e (Equiv.swap i j k) = Equiv.swap (e i) (e j) (e k)
-    rcases eq_or_ne k i with rfl | hki
-    · simp
-    · rcases eq_or_ne k j with rfl | hkj
-      · simp
-      · rw [Equiv.swap_apply_of_ne_of_ne hki hkj,
-          Equiv.swap_apply_of_ne_of_ne (e.injective.ne hki)
-            (e.injective.ne hkj)]
   have hswap : rename e (rename (Equiv.swap i j) P) =
       rename (Equiv.swap (e i) (e j)) (rename e P) := by
-    rw [rename_rename, rename_rename, hfun]
+    rw [rename_rename, rename_rename]
+    congr 2
+    funext k
+    simp [Equiv.swap_apply_apply]
   apply X_sub_X_mul_left_injective (R := R) (e i) (e j) (e.injective.ne hij)
-  calc
-    (X (e i) - X (e j)) * rename e (swapDividedDifference i j hij P) =
-        rename e ((X i - X j) * swapDividedDifference i j hij P) := by
-      rw [map_mul, map_sub, rename_X, rename_X]
-    _ = rename e (P - rename (Equiv.swap i j) P) := by
-      rw [X_sub_X_mul_swapDividedDifference]
-    _ = rename e P - rename (Equiv.swap (e i) (e j)) (rename e P) := by
-      rw [map_sub, hswap]
-    _ = (X (e i) - X (e j)) *
-        swapDividedDifference (e i) (e j) (e.injective.ne hij) (rename e P) := by
-      rw [X_sub_X_mul_swapDividedDifference]
+  have := congrArg (rename e) (X_sub_X_mul_swapDividedDifference (R := R) i j hij P)
+  simp only [map_mul, map_sub, rename_X, hswap] at this
+  dsimp only
+  rw [X_sub_X_mul_swapDividedDifference]
+  exact this
 
 /-- The operator `A_q = ∑ i, x_i ^ 2 * ∂_i ^ 2` from
 Liu--Zhang, arXiv:2609.15201v2, equation (4.9). -/

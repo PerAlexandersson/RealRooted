@@ -56,26 +56,20 @@ theorem strictInterl_C_mul_sub_two_theta_self {N : ℕ} {g : ℝ[X]}
     (hdeg2 : 2 ≤ g.natDegree) (hN : 2 * g.natDegree ≤ N) :
     StrictInterl (C (N : ℝ) * g - C 2 * theta g) g ∧
       HasNonnegCoeffs (C (N : ℝ) * g - C 2 * theta g) := by
-  set d := g.natDegree with hd
   have hgnn := hg.hasNonnegCoeffs
-  have hg_ne : g ≠ 0 := by
-    intro h
-    simp [h] at hg0
-  have hpd : StrictInterl (polarTheta d g) g :=
+  have hpd : StrictInterl (polarTheta g.natDegree g) g :=
     strictInterl_polarTheta_self hg le_rfl (by
-      rw [reciprocalShift,
-        DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne le_rfl hg0]
+      rw [reciprocalShift, DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne le_rfl hg0]
       lia)
-  have hPnn : HasNonnegCoeffs (polarTheta d g) :=
-    (polarTheta_preserves_pf hg le_rfl).hasNonnegCoeffs
-  have hcoef : 0 ≤ (N : ℝ) - 2 * d := sub_nonneg.mpr (by exact_mod_cast hN)
+  have hPnn := (polarTheta_preserves_pf hg le_rfl).hasNonnegCoeffs
+  have hcoef : 0 ≤ (N : ℝ) - 2 * g.natDegree := sub_nonneg.mpr (by exact_mod_cast hN)
   have heq : C (N : ℝ) * g - C 2 * theta g =
-      C 2 * polarTheta d g + C ((N : ℝ) - 2 * d) * g := by
+      C 2 * polarTheta g.natDegree g + C ((N : ℝ) - 2 * g.natDegree) * g := by
     simp only [polarTheta, C_sub, C_mul, map_natCast, map_ofNat]
     ring
-  rw [heq]
-  exact ⟨hpd.nonneg_combo_right (hPnn.pos_leadingCoeff hpd.1.1)
-    (hgnn.pos_leadingCoeff hg_ne) (by norm_num) hcoef (Or.inl (by norm_num)),
+  exact heq ▸ ⟨hpd.nonneg_combo_right (hPnn.pos_leadingCoeff hpd.1.1)
+    (hgnn.pos_leadingCoeff (by rintro rfl; simp at hg0)) (by norm_num) hcoef
+    (Or.inl (by norm_num)),
     (hasNonnegCoeffs_C_mul (by norm_num) hPnn).add (hasNonnegCoeffs_C_mul hcoef hgnn)⟩
 
 /-- Cross-length transport for the binary-run transformation:

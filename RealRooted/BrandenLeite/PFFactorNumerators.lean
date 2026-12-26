@@ -143,28 +143,18 @@ private theorem roots_chainPolynomial_mem_Icc_of_pos_constantDiagonal
     (hdiag : ∀ n, A n n = δ) (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
     ∀ x ∈ (chainPolynomial A n).roots, x ∈ Set.Icc (-δ⁻¹) 0 := by
   let B := normalizeConstantDiagonal δ A
-  have hunit : LowerTriangularMatrix.IsLowerUnitriangular B :=
-    normalizeConstantDiagonal_unit hδ.ne' hlower hdiag
-  have hB : Matrix.IsTotallyNonneg B :=
-    normalizeConstantDiagonal_isTotallyNonneg hδ hA
   have heq : chainPolynomial A n =
       (chainPolynomial B n).comp (C δ * X) := by
     simpa [B] using
       chainPolynomial_comp_C_mul_X_normalizeConstantDiagonal hδ.ne' n
   intro x hx
-  have hne : chainPolynomial A n ≠ 0 := by
-    intro hzero
-    simp [hzero] at hx
-  have hBne : chainPolynomial B n ≠ 0 := by
-    intro hzero
-    apply hne
-    rw [heq, hzero, zero_comp]
-  have hxroot : (chainPolynomial B n).IsRoot (δ * x) := by
-    have hxeval := (Polynomial.mem_roots hne).mp hx
-    rw [heq] at hxeval
-    simpa using Polynomial.isRoot_comp.mp hxeval
+  have hne := ne_zero_of_mem_roots hx
+  have hBne : chainPolynomial B n ≠ 0 := fun hzero ↦ hne (by rw [heq, hzero, zero_comp])
   have hxbounds := roots_chainPolynomial_mem_Icc_of_isTotallyNonneg
-    hunit hB n (δ * x) ((Polynomial.mem_roots hBne).mpr hxroot)
+    (normalizeConstantDiagonal_unit hδ.ne' hlower hdiag)
+    (normalizeConstantDiagonal_isTotallyNonneg hδ hA) n (δ * x)
+    ((Polynomial.mem_roots hBne).mpr (by
+      simpa [heq, Polynomial.IsRoot.def] using (Polynomial.mem_roots hne).mp hx))
   constructor
   · rw [show -δ⁻¹ = (-1) / δ by simp [div_eq_mul_inv]]
     exact (div_le_iff₀ hδ).2 (by simpa [mul_comm] using hxbounds.1)

@@ -234,20 +234,13 @@ theorem rPolynomial_rightClosedIntervalRootData
     convert hdata using 1
     lia
   have hs : s ≠ 0 := by
-    have hrising : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2) d := by
-      apply realRisingFactorial_pos
-      positivity
     have hderivative :=
       negOnePow_mul_iterate_derivative_jPolynomial_eval_zero_pos m ε d hm hd
     rw [iterate_derivative_jPolynomial_eval_zero m ε d (by lia)] at hderivative
-    have hcoefficient : (d.factorial : ℝ) * jCoeff m ε d ≠ 0 :=
-      right_ne_zero_of_mul (ne_of_gt hderivative)
-    exact mul_ne_zero hrising.ne' hcoefficient
-  have heq : (1 - X) * f = C s * rPolynomial m ε d :=
-    one_sub_X_mul_triangleFamily_diagonal_eq_C_mul_rPolynomial
-      m ε d hm hd
-  have hdata := rightClosedIntervalRootData_of_one_sub_X_mul_eq_C_mul hf hs heq
-  convert hdata using 1
+    exact mul_ne_zero (realRisingFactorial_pos _ (by positivity)).ne'
+      (right_ne_zero_of_mul (ne_of_gt hderivative))
+  convert rightClosedIntervalRootData_of_one_sub_X_mul_eq_C_mul hf hs
+    (one_sub_X_mul_triangleFamily_diagonal_eq_C_mul_rPolynomial m ε d hm hd) using 1
   lia
 
 /-- The diagonal-collapse normalization is positive after applying the signed
@@ -565,25 +558,14 @@ theorem signedDiagonalRoot_interlacing_jPolynomialRoot
     ∀ (i j : Fin (m - 1)), i < j →
       jPolynomialRoot m ε i < signedDiagonalRoot m ε d j := by
   have hm_two : 2 ≤ m := by lia
-  have hzero : ∀ i : Fin (m - 1),
-      signedDiagonalRoot m ε 0 i = jPolynomialRoot m ε i := by
-    intro i
+  have hzero : signedDiagonalRoot m ε 0 = jPolynomialRoot m ε := by
+    ext i
     simp [signedDiagonalRoot, jPolynomialRoot, signedTriangleFamily]
   have hfirst := consecutive_signedDiagonalRoot_interlacing m ε 0 hm_two (by lia)
-  have hterminal :=
-    signedDiagonalRoot_terminal_interlacing_jPolynomialRoot m ε hm
-  constructor
-  · intro i
-    have hchain : signedDiagonalRoot m ε d i ≤
-        signedDiagonalRoot m ε 1 i :=
-      signedDiagonalRoot_le_of_le m ε 1 d hm_two (by lia) hd i
-    rw [← hzero i]
-    exact lt_of_le_of_lt hchain (hfirst.1 i)
-  · intro i j hij
-    have hchain : signedDiagonalRoot m ε (m - 1) j ≤
-        signedDiagonalRoot m ε d j :=
-      signedDiagonalRoot_le_of_le m ε d (m - 1) hm_two hd le_rfl j
-    exact (hterminal.2 i j hij).trans_le hchain
+  exact ⟨fun i => (signedDiagonalRoot_le_of_le m ε 1 d hm_two (by lia) hd i).trans_lt
+      ((hfirst.1 i).trans_eq (congrFun hzero i)),
+    fun i j hij => ((signedDiagonalRoot_terminal_interlacing_jPolynomialRoot m ε hm).2 i j hij
+      ).trans_le (signedDiagonalRoot_le_of_le m ε d (m - 1) hm_two hd le_rfl j)⟩
 
 /-- At every Jacobi node, a nonzero nonexceptional signed diagonal has the
 same derivative-oriented sign as the Jacobi interlacer. -/

@@ -68,28 +68,21 @@ theorem reB_mul_eq (θ ρ : ℝ) (hρ : ρ ≠ 0) (hsin : Real.sin θ ≠ 0) (h 
       Real.cos θ * chebUPred (Real.cos θ) j + Real.cos (j * θ) := by
     intro j
     apply mul_right_cancel₀ hsin
-    have h1 : Real.sin (((j : ℝ) + 1) * θ) =
-        Real.sin (j * θ) * Real.cos θ + Real.cos (j * θ) * Real.sin θ := by
-      rw [add_mul, one_mul, Real.sin_add]
-    rw [chebU_mul_sin, h1]
+    rw [chebU_mul_sin, show ((j : ℝ) + 1) * θ = j * θ + θ by ring, Real.sin_add]
     linear_combination (-Real.cos θ) * chebUPred_mul_sin θ j
   simp only [reB, trigFamily, hU]
   simp only [phi] at h
-  have h' : ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred (Real.cos θ) j = 1 - ρ ^ 2 := by
-    linarith
-  have e : ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) *
-      (Real.cos θ * chebUPred (Real.cos θ) j + Real.cos (j * θ)) =
-      Real.cos θ * (1 - ρ ^ 2) +
-        ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * Real.cos (j * θ) := by
-    rw [← h', Finset.mul_sum, ← Finset.sum_add_distrib]
+  have e1 : (∑ j ∈ Finset.Icc 2 s, c j * ρ ^ j * Real.cos (j * θ)) * ρ =
+      ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * Real.cos (j * θ) := by
+    rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun j _ => by ring
-  rw [e, add_mul, Finset.sum_mul]
-  have : ∀ j ∈ Finset.Icc 2 s, c j * ρ ^ j * Real.cos (j * θ) * ρ =
-      c j * ρ ^ (j + 1) * Real.cos (j * θ) := fun j _ => by ring
-  rw [Finset.sum_congr rfl this]
-  have hρρ : (ρ + 1 * ρ⁻¹) * Real.cos θ * ρ = (ρ ^ 2 + 1) * Real.cos θ := by field_simp
-  rw [hρρ]
-  ring
+  have e2 : ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) *
+      (Real.cos θ * chebUPred (Real.cos θ) j + Real.cos (j * θ)) =
+      Real.cos θ * ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred (Real.cos θ) j +
+        ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * Real.cos (j * θ) := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  linear_combination Real.cos θ * inv_mul_cancel₀ hρ - Real.cos θ * h + e1 - e2
 
 /-- Cauchy–Riemann: `∂_θ Im = ρ ∂_ρ Re`. -/
 theorem trigFamilyθ_sin_eq (θ ρ : ℝ) (hρ : ρ ≠ 0) :
