@@ -259,23 +259,17 @@ theorem degreeOf_sourcePolarizationStageStep_raw_le
     (sourcePolarizationStageStep κ S i hi P).degreeOf
         (Sum.inr ⟨j, hj⟩) ≤
       P.degreeOf (Sum.inr ⟨j, fun hjS => hj (Finset.mem_insert_of_mem hjS)⟩) := by
-  have hji : j ≠ i := fun h => hj (Finset.mem_insert.mpr (Or.inl h))
-  have hjS : j ∉ S := fun h => hj (Finset.mem_insert_of_mem h)
-  let rj : {j : σ // j ∉ S ∧ j ≠ i} := ⟨j, hjS, hji⟩
-  let isolate := sourcePolarizationStageIsolateEquiv κ S i hi
-  let install := sourcePolarizationStageInstallEquiv κ S i hi
-  change (MvPolynomial.rename install.symm
-    (MvPolynomial.sourceBlockPolarization (κ i) (MvPolynomial.rename isolate P))).degreeOf
-      (install.symm (Sum.inl (Sum.inr rj))) ≤ _
-  rw [MvPolynomial.degreeOf_rename_of_injective install.symm.injective]
-  refine (MvPolynomial.degreeOf_sourceBlockPolarization_inl_le
-    (κ i) (MvPolynomial.rename isolate P) (Sum.inr rj)).trans_eq ?_
-  change (MvPolynomial.rename isolate P).degreeOf (Sum.inl (Sum.inr rj)) =
-    P.degreeOf (Sum.inr ⟨j, hjS⟩)
-  have hisolateMap : isolate (Sum.inr ⟨j, hjS⟩) = Sum.inl (Sum.inr rj) := by
-    exact sourcePolarizationStageIsolateEquiv_raw κ S i j hi hjS hji
-  rw [← hisolateMap]
-  exact MvPolynomial.degreeOf_rename_of_injective isolate.injective (Sum.inr ⟨j, hjS⟩)
+  obtain ⟨hji, hjS⟩ : j ≠ i ∧ j ∉ S := by simpa [not_or] using hj
+  have h1 := MvPolynomial.degreeOf_sourceBlockPolarization_inl_le (κ i)
+    (MvPolynomial.rename (sourcePolarizationStageIsolateEquiv κ S i hi) P)
+    (Sum.inr ⟨j, hjS, hji⟩)
+  have h2 := congrArg
+    (MvPolynomial.degreeOf · (MvPolynomial.rename (sourcePolarizationStageIsolateEquiv κ S i hi) P))
+    (sourcePolarizationStageIsolateEquiv_raw κ S i j hi hjS hji).symm
+  exact (MvPolynomial.degreeOf_rename_of_injective
+    (sourcePolarizationStageInstallEquiv κ S i hi).symm.injective
+    (Sum.inl (Sum.inr ⟨j, hjS, hji⟩))).trans_le (h1.trans_eq (h2.trans
+      (MvPolynomial.degreeOf_rename_of_injective (Equiv.injective _) _)))
 
 /-- The coefficient of a general source monomial, retaining all output
 variables. -/

@@ -413,22 +413,16 @@ theorem derivative_strictInterl_tDeriv_of_nonpos_of_common_factor {eps : ℝ} {p
     StrictInterl p.derivative (tDeriv eps p) := by
   by_cases hdeg1 : p.natDegree = 1
   · exact derivative_strictInterl_tDeriv_of_natDegree_one hdeg1
-  have hdeg2 : 2 ≤ p.natDegree := by lia
-  rcases lt_or_eq_of_le heps with heps_neg | heps_zero
-  · have hcoef_pos : 0 < -eps := neg_pos.mpr heps_neg
-    have hT_factor : tDeriv eps p = d * (q + C (-eps) * r) := by
+  rcases lt_or_eq_of_le heps with heps_neg | rfl
+  · have hc : 0 < -eps := neg_pos.mpr heps_neg
+    have hT : tDeriv eps p = d * (q + C (-eps) * r) := by
       rw [show tDeriv eps p = p + C (-eps) * p.derivative by simp [tDeriv, sub_eq_add_neg],
         hder_def, hp_def]
       ring
-    have hscaled_strictInterl : StrictInterl r (C (-eps) * r) :=
-      StrictInterl.C_mul_right (StrictInterl.refl hrq.1.1 hrq.1.2) hcoef_pos.ne'
-    have hscaled_pos : HasPosLeadingCoeff (C (-eps) * r) :=
-      hasPosLeadingCoeff_C_mul hcoef_pos hr_pos
-    rw [hT_factor, hder_def]
-    exact (hrq.add_of_left hscaled_strictInterl hq_pos hscaled_pos).mul_common_factor
-      hd_ne hd_splits
-  · subst eps
-    simpa [tDeriv] using (derivative_interlaces_of_natDegree_ne_zero hp (by lia)).toStrictInterl
+    rw [hT, hder_def]
+    exact (hrq.add_of_left (StrictInterl.C_mul_right (StrictInterl.refl hrq.1.1 hrq.1.2) hc.ne')
+      hq_pos (hasPosLeadingCoeff_C_mul hc hr_pos)).mul_common_factor hd_ne hd_splits
+  · simpa [tDeriv] using (derivative_interlaces_of_natDegree_ne_zero hp (by lia)).toStrictInterl
 
 /-- Derivative of an exact power of a linear factor times a quotient. -/
 lemma derivative_pow_X_sub_C_mul (a : ℝ) (m : ℕ) (q : ℝ[X]) :

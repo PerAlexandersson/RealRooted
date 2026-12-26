@@ -338,27 +338,12 @@ theorem diagonalProjectionDegreeBox_comp_polarizationDegreeBoxLinearMap
     {n : ℕ}
     (q : MvPolynomial.degreeOfLE (Fin 1) ℂ (fun _ => n)) :
     diagonalProjectionDegreeBox n (polarizationDegreeBoxLinearMap n q) = q := by
-  have hdeg : ∀ i, q.1.degreeOf i ≤ n :=
-    (MvPolynomial.mem_degreeOfLE_iff_degreeOf q.1).mp q.2
-  have hp : (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) q.1).natDegree ≤ n := by
-    calc
-      (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) q.1).natDegree =
-          q.1.degreeOf default := by
-        simpa only [AlgEquiv.symm_apply_apply] using
-          (MvPolynomial.degreeOf_uniqueAlgEquiv_symm (σ := Fin 1)
-            (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) q.1)).symm
-      _ ≤ n := hdeg default
-  have hdiag :
-      diagonalProjection n
-        (polarization n (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) q.1)) =
-          MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) q.1 :=
-    diagonalProjection_polarizationDegreeBox hp
-  apply Subtype.ext
-  change (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm
-    (diagonalProjection n
-      (polarization n (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) q.1))) = q.1
-  rw [hdiag]
-  exact (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm_apply_apply q.1
+  have hp := (MvPolynomial.mem_degreeOfLE_iff_degreeOf q.1).mp q.2 default
+  rw [← AlgEquiv.symm_apply_apply (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)) q.1,
+    MvPolynomial.degreeOf_uniqueAlgEquiv_symm] at hp
+  exact Subtype.ext
+    ((coe_diagonalProjectionDegreeBox_polarizationDegreeBox hp).trans
+      ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm_apply_apply q.1))
 
 /-- Evaluation of a polarization in elementary symmetric functions. -/
 theorem eval_polarization (n : ℕ) (p : ℂ[X]) (z : Fin n → ℂ) :

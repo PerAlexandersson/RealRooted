@@ -125,23 +125,18 @@ theorem countP_eq_alternates_strict :
   intro ss rs hss hrs halt x hx hxnss
   match ss, rs with
   | [], [] => simp
-  | [], r :: rs' => simp [ListAlternates] at halt
-  | s :: ss', [] => simp [ListAlternates] at halt
+  | [], _ :: _ | _ :: _, [] => simp [ListAlternates] at halt
   | s :: ss', r :: rs' =>
     obtain ⟨hsr, htail⟩ := halt
     rw [List.pairwise_cons] at hss hrs
-    obtain ⟨hs_lt, hss'⟩ := hss
-    obtain ⟨hr_lt, hrs'⟩ := hrs
     simp only [List.mem_cons, not_or] at hxnss
-    obtain ⟨hxs, hxss'⟩ := hxnss
     have hrx : r ≤ x := by
       rcases List.mem_cons.mp hx with rfl | hxrs'
       · simp
-      · exact le_of_lt (hr_lt x hxrs')
-    have hxs' : ¬ x < s := by linarith [hsr]
-    have h_eq := countP_eq_interlaces_strict ss' (r :: rs') hss'
-      (by simp_all) htail x hx hxss'
-    simp [*]
+      · exact (hrs.1 x hxrs').le
+    have h_eq := countP_eq_interlaces_strict ss' (r :: rs') hss.2
+      (by simp_all) htail x hx hxnss.2
+    simp [*, not_lt.2 (hsr.trans hrx)]
 
 theorem StrictInterl.roots_countP_eq {f g : ℝ[X]} (hpq : StrictInterl g f)
     (hfnd : f.roots.Nodup) (hgnd : g.roots.Nodup)

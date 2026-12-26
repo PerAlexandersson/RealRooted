@@ -262,24 +262,14 @@ private theorem diagonalForm_posDef
   intro p hp
   rw [LinearMap.BilinMap.toQuadraticMap_apply,
     ← LinearMap.sum_repr_mul_repr_mul hrec.basis hrec.basis p p]
-  have hrepr : hrec.basis.repr p ≠ 0 :=
-    hrec.basis.repr.map_ne_zero_iff.mpr hp
-  have hterm (i j : Nat) : 0 ≤ hrec.basis.repr p i • hrec.basis.repr p j •
-      diagonalForm hrec (hrec.basis i) (hrec.basis j) := by
-    by_cases hij : i = j
-    · subst j
-      simp only [hrec.basis_apply, diagonalForm_apply_basis, ite_eq_left, smul_eq_mul]
-      rw [← mul_assoc]
-      exact mul_nonneg (mul_self_nonneg _) (favardNormSq_pos hβ i).le
-    · simp [hrec.basis_apply, diagonalForm_apply_basis, hij]
-  refine Finsupp.sum_pos' ?_ ?_
-  · exact fun i _ ↦ Finsupp.sum_nonneg fun j _ ↦ hterm i j
-  obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.mpr hrepr
-  have hxi := Finsupp.mem_support_iff.mp hi
-  refine ⟨i, hi, Finsupp.sum_pos' (fun j _ ↦ hterm i j) ⟨i, hi, ?_⟩⟩
-  · simp only [hrec.basis_apply, diagonalForm_apply_basis, ite_eq_left, smul_eq_mul]
-    rw [← mul_assoc]
-    exact mul_pos (mul_self_pos.mpr hxi) (favardNormSq_pos hβ i)
+  have hterm (i j : Nat) : hrec.basis.repr p i • hrec.basis.repr p j •
+      diagonalForm hrec (hrec.basis i) (hrec.basis j) =
+        if i = j then hrec.basis.repr p i * hrec.basis.repr p j * favardNormSq β i else 0 := by
+    simp [hrec.basis_apply, mul_assoc]
+  simp only [Finsupp.sum, hterm, Finset.sum_ite_eq, Finset.sum_ite_mem, Finset.inter_self]
+  refine Finset.sum_pos (fun i hi ↦ ?_)
+    (Finsupp.support_nonempty_iff.mpr (hrec.basis.repr.map_ne_zero_iff.mpr hp))
+  exact mul_pos (mul_self_pos.mpr (Finsupp.mem_support_iff.mp hi)) (favardNormSq_pos hβ i)
 
 /-- Positive subdiagonal coefficients make the normalized Favard product
 pairing positive definite. -/

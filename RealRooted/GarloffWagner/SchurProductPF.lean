@@ -252,27 +252,15 @@ theorem divFactorial_sub_C_mul_derivative_interl_self {p : ℝ[X]} {u : ℝ}
 theorem divFactorial_sub_C_mul_derivative_pf {p : ℝ[X]} {u : ℝ}
     (hp : IsPFPolynomial p) (hu : u ≤ 0) :
     IsPFPolynomial (divFactorial p - C u * derivative (divFactorial p)) := by
-  let T : ℝ[X] := divFactorial p - C u * derivative (divFactorial p)
   have hpL : IsPFPolynomial (divFactorial p) := by
     simpa [divFactorialShift_zero_apply] using hp.divFactorialShift 0
-  have hinterl : Interl T (divFactorial p) :=
-    divFactorial_sub_C_mul_derivative_interl_self hp hu
-  have hDnn : HasNonnegCoeffs (derivative (divFactorial p)) :=
-    hpL.derivative.hasNonnegCoeffs
-  have hTnn : HasNonnegCoeffs T := by
-    change HasNonnegCoeffs (divFactorial p - C u * derivative (divFactorial p))
-    have hscaled_nn :
-        HasNonnegCoeffs (C (-u) * derivative (divFactorial p)) :=
-      hasNonnegCoeffs_C_mul (by linarith : 0 ≤ -u) hDnn
-    simpa [sub_eq_add_neg, C_neg, neg_mul] using
-      hpL.hasNonnegCoeffs.add hscaled_nn
-  by_cases hT0 : T = 0
-  · simpa [T, hT0] using IsPFPolynomial.zero
-  rcases hinterl with hleft0 | hright0 | hstrict
-  · exact False.elim (hT0 hleft0)
-  · have hp0 : p = 0 := (divFactorial_eq_zero_iff p).1 hright0
-    have hTzero : T = 0 := by simp [T, hp0, divFactorial_zero, derivative_zero]
-    exact False.elim (hT0 hTzero)
+  have hTnn : HasNonnegCoeffs (divFactorial p - C u * derivative (divFactorial p)) := by
+    simpa [sub_eq_add_neg, C_neg, neg_mul] using hpL.hasNonnegCoeffs.add
+      (hasNonnegCoeffs_C_mul (by linarith : 0 ≤ -u) hpL.derivative.hasNonnegCoeffs)
+  rcases divFactorial_sub_C_mul_derivative_interl_self hp hu with h0 | h0 | hstrict
+  · rw [h0]
+    exact IsPFPolynomial.zero
+  · simpa [(divFactorial_eq_zero_iff p).1 h0, divFactorial_zero] using IsPFPolynomial.zero
   · exact IsPFPolynomial.of_realRooted_nonneg hTnn hstrict.1.2
 
 /-- Symmetric form of the Theorem 12(a) linear-factor step, used for

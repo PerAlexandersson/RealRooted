@@ -236,24 +236,19 @@ theorem diagonalOperator_pred_eq_reflect_derivative (n : Nat) (hn : 1 ≤ n)
   ext k
   rw [coeff_diagonalOperator, coeff_C_mul, coeff_reflect]
   by_cases hk : k ≤ n - 1
-  · rw [revAt_le hk, coeff_derivative, coeff_reflect, revAt_le (by lia : n - 1 - k + 1 ≤ n)]
+  · rw [revAt_le hk, coeff_derivative, coeff_reflect, revAt_le (by lia : n - 1 - k + 1 ≤ n),
+      show n - (n - 1 - k + 1) = k by lia]
     have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by lia)
-    have hidx : n - (n - 1 - k + 1) = k := by lia
-    rw [hidx]
     have : ((n - 1 - k : ℕ) : ℝ) + 1 = (n : ℝ) - k := by
       push_cast [Nat.cast_sub (by assumption : k ≤ n - 1), Nat.cast_sub hn]
       ring
     grind
-  · have hRHS : (derivative (reflect n q)).coeff (revAt (n - 1) k) = 0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt <| by
-        rw [revAt_eq_self_of_lt (by lia : n - 1 < k), (reflect n q).natDegree_derivative]
-        have := Polynomial.natDegree_reflect_le (N := n) (p := q)
-        simp_all
-        lia
-    rw [hRHS, mul_zero]
+  · rw [revAt_eq_self_of_lt (by lia : n - 1 < k), coeff_derivative, coeff_reflect,
+      revAt_eq_self_of_lt (by lia : n < k + 1),
+      coeff_eq_zero_of_natDegree_lt (by lia : q.natDegree < k + 1), zero_mul, mul_zero]
     by_cases k = n
     · simp [*]
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by lia : q.natDegree < k)]; simp
+    · simp [coeff_eq_zero_of_natDegree_lt (by lia : q.natDegree < k)]
 
 theorem isPFPolynomial_of_X_mul {f₁ : ℝ[X]} (hp : IsPFPolynomial (X * f₁)) :
     IsPFPolynomial f₁ := by

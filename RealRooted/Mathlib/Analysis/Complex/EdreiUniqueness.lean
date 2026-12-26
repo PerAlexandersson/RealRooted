@@ -367,18 +367,13 @@ private lemma edreiFunction_real {C γ : ℝ} {k : ℕ} {α β : ℕ → ℝ}
   have hA1 : 1 ≤ A := by linarith
   have hAα : ∀ i, α i ≤ A := fun i => by linarith [sα.le_tsum i (fun j _ => hα j)]
   have hAβ : ∀ i, β i ≤ A := fun i => by linarith [sβ.le_tsum i (fun j _ => hβ j)]
-  have hr0 : (0 : ℝ) < 1 / (2 * A) := by positivity
-  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hr0] with x hx
-  rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hx
-  have hxA : |x| * A ≤ 1 / 2 := by
-    have := (lt_div_iff₀ (by positivity : (0:ℝ) < 2 * A)).mp hx
-    linarith
-  have h1 := tprod_eq_exp_logSum hα sα hAα hxA
-  have h2 := tprod_eq_exp_logSum hβ sβ hAβ (x := -x) (by rwa [abs_neg])
-  have h2' : ∏' i, (1 - (β i : ℂ) * (x : ℂ)) =
-      ((Real.exp (logSum β (-x)) : ℝ) : ℂ) := by
-    rw [← h2]; congr 1; funext i; push_cast; ring
-  rw [edreiFunction, h1, h2', expo, Real.exp_sub, Real.exp_add]
+  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) (by positivity : (0 : ℝ) < 1 / (2 * A))] with x hx
+  rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, lt_div_iff₀ (by positivity)] at hx
+  have h1 := tprod_eq_exp_logSum hα sα hAα (by linarith : |x| * A ≤ 1 / 2)
+  have h2 : ∏' i, (1 - (β i : ℂ) * (x : ℂ)) = ((Real.exp (logSum β (-x)) : ℝ) : ℂ) := by
+    simpa [sub_eq_add_neg] using
+      tprod_eq_exp_logSum hβ sβ hAβ (x := -x) (by simpa using (by linarith : |x| * A ≤ 1 / 2))
+  rw [edreiFunction, h1, h2, expo, Real.exp_sub, Real.exp_add]
   push_cast
   ring
 

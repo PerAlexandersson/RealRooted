@@ -232,25 +232,18 @@ private lemma corner_energy (D : Matrix ι ι ℝ) (hD : D.IsHermitian)
     let c := fun i => chebMatrix D v x n (some i) none
     1 = -b ⬝ᵥ b - c ⬝ᵥ c + b ⬝ᵥ D *ᵥ c -
       chebMatrix D v x (n + 2) none none * chebMatrix D v x n none none := by
-  let b := fun i => chebMatrix D v x (n + 1) (some i) none
-  let c := fun i => chebMatrix D v x n (some i) none
-  let q := chebMatrix D v x n none none
-  let p := chebMatrix D v x (n + 2) none none
   have ht := congrArg (fun M => M none none) (chebMatrix_turan_reordered D v x n)
   have hs := matrix_column_step D v x n
   rw [hx, mul_zero, zero_add] at hs
+  simp only [mul_comm (v _)] at hs
   simp only [Matrix.sub_apply, Matrix.add_apply, pow_two,
     chebMatrix_first_row D hD v x, hx, mul_zero, zero_mul, zero_add,
     Matrix.mul_apply, Fintype.sum_option, arrow, Finset.sum_neg_distrib,
     neg_mul, mul_neg, Matrix.one_apply_eq] at ht
-  have hcross : (∑ j, (∑ i, b i * D i j) * c j) = b ⬝ᵥ D *ᵥ c := (dotProduct_mulVec b D c).symm
-  have hprod : (∑ i, b i * v i) = p + q := by simpa only [mul_comm, sub_eq_iff_eq_add] using hs.symm
-  change -(b ⬝ᵥ b) + (q * q + -(c ⬝ᵥ c)) -
-    -(-((∑ i, b i * v i) * q) + ∑ j, (∑ i, b i * D i j) * c j) = 1 at ht
-  rw [hprod, hcross] at ht
-  change 1 = (-b) ⬝ᵥ b - c ⬝ᵥ c + b ⬝ᵥ D *ᵥ c - p * q
-  rw [neg_dotProduct]
-  nlinarith
+  dsimp only
+  rw [neg_dotProduct, dotProduct_mulVec]
+  simp only [dotProduct, vecMul]
+  linear_combination (-1 : ℝ) * ht + chebMatrix D v x n none none * hs
 
 /-- The neighboring product at a row zero is at most minus one, uniformly in the coupling. -/
 theorem eval_mul_le_neg_one (D : Matrix ι ι ℝ) (hD : D.IsHermitian)

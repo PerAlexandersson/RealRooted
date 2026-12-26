@@ -84,11 +84,6 @@ private theorem derivative_signed_at_simple_root {F : ℝ[X]}
     0 < F.leadingCoeff * F.derivative.eval s *
       (-1 : ℝ) ^ F.roots.countP (fun r => s < r) := by
   classical
-  have hnot : s ∉ F.roots.erase s := by
-    intro h
-    have hc : F.roots.count s = 1 := Multiset.count_eq_one_of_mem hnd hs
-    rw [← Multiset.count_pos, Multiset.count_erase_self, hc] at h
-    lia
   have hcount : (F.roots.erase s).countP (fun r => s < r) =
       F.roots.countP (fun r => s < r) := by
     rw [← Multiset.cons_erase hs, Multiset.countP_cons]
@@ -99,10 +94,10 @@ private theorem derivative_signed_at_simple_root {F : ℝ[X]}
     rw [derivative_C_mul, eval_mul, eval_C,
       eval_multiset_prod_X_sub_C_derivative hs]
   rw [hder, mul_assoc, mul_assoc]
-  have hprod := positive_signed_difference_product (F.roots.erase s) s hnot
+  have hprod := positive_signed_difference_product (F.roots.erase s) s
+    fun h => (hnd.mem_erase_iff.1 h).1 rfl
   rw [hcount] at hprod
-  have hlc : F.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hF0
-  nlinarith [sq_pos_of_ne_zero hlc]
+  nlinarith [sq_pos_of_ne_zero (leadingCoeff_ne_zero.mpr hF0)]
 
 private theorem eval_signed_away_from_roots {F : ℝ[X]}
     (hF : F.Splits) (hF0 : F ≠ 0) {s : ℝ} (hs : s ∉ F.roots) :
@@ -239,21 +234,14 @@ private theorem derivative_eval_mul_neg_at_adjacent {F : ℝ[X]} {n : ℕ}
     F.derivative.eval (s.orderEmbOfFin hcard i.castSucc) *
       F.derivative.eval (s.orderEmbOfFin hcard i.succ) < 0 := by
   let r := s.orderEmbOfFin hcard
-  have hri : r i.castSucc ∈ F.roots := by
-    apply Multiset.mem_toFinset.mp
-    rw [← hs]
-    exact Finset.orderEmbOfFin_mem s hcard i.castSucc
-  have hrj : r i.succ ∈ F.roots := by
-    apply Multiset.mem_toFinset.mp
-    rw [← hs]
-    exact Finset.orderEmbOfFin_mem s hcard i.succ
-  have hij : r i.castSucc < r i.succ := r.strictMono i.castSucc_lt_succ
+  have hr (k : Fin (n + 1)) : r k ∈ F.roots :=
+    Multiset.mem_toFinset.mp (hs ▸ Finset.orderEmbOfFin_mem s hcard k)
   have hcount : F.roots.countP (fun z => r i.castSucc < z) =
       F.roots.countP (fun z => r i.succ < z) + 1 :=
-    root_count_jump hnd hij hrj
+    root_count_jump hnd (r.strictMono i.castSucc_lt_succ) (hr _)
       (no_root_between_adjacent s hs hcard i)
-  have hderi := derivative_signed_at_simple_root hF hnd hF0 hri
-  have hderj := derivative_signed_at_simple_root hF hnd hF0 hrj
+  have hderi := derivative_signed_at_simple_root hF hnd hF0 (hr i.castSucc)
+  have hderj := derivative_signed_at_simple_root hF hnd hF0 (hr i.succ)
   rw [hcount] at hderi
   exact signed_product_opposite F.leadingCoeff _ _ _
     (leadingCoeff_ne_zero.mpr hF0) hderi hderj
