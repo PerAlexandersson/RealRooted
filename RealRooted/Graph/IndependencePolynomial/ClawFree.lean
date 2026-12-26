@@ -479,16 +479,11 @@ theorem compatible_erase_X_mul_deleteClosedNeighborSupport_of_adjacent
       (S \ commonClosedNeighborSetOn G S u v)) :
     Compatible (indepPolyOn G (S.erase v))
       (X * indepPolyOn G (deleteClosedNeighborSupport G S v)) := by
-  simpa only [weightedIndepPolyOn_one] using
-    compatible_weighted_erase_X_mul_deleteClosedNeighborSupport_of_adjacent
-      hG (fun _ => 1) (by simp) huS huv
-      (by simpa only [weightedIndepPolyOn_one] using hBaseSplit)
-      (by simpa only [weightedIndepPolyOn_one] using hDelUSplit)
-      (by simpa only [weightedIndepPolyOn_one] using hDelVSplit)
-      (by simpa only [weightedIndepPolyOn_one] using hBaseDelU)
-      (by simpa only [weightedIndepPolyOn_one] using hBaseDelV)
-      ((weightedSupportSimplicialPairCompatible_one_iff G
-        (S \ commonClosedNeighborSetOn G S u v)).mpr hPair)
+  have h := compatible_weighted_erase_X_mul_deleteClosedNeighborSupport_of_adjacent
+    hG (fun _ => 1) (by simp) huS huv
+  simp only [weightedIndepPolyOn_one] at h
+  exact h hBaseSplit hDelUSplit hDelVSplit hBaseDelU hBaseDelV
+    ((weightedSupportSimplicialPairCompatible_one_iff _ _).mpr hPair)
 
 /-- Chudnovsky--Seymour Lemma 2.6, specialized from the weighted support-level
 induction step. -/

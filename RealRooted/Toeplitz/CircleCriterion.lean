@@ -263,13 +263,9 @@ theorem boundary_identity (S g : ℝ[T;T⁻¹]) (n : ℕ)
     (S * (LaurentPolynomial.T 1 - LaurentPolynomial.T (-1)) *
       LaurentPolynomial.invert g).coeff 0 =
         g.coeff 1 - S.coeff (n + 1) * g.coeff n := by
-  rw [coeff_skew_mul_invert]
-  have he : g.coeff.sum (fun j a => (S.coeff (j - 1) - S.coeff (j + 1)) * a) =
-      g.coeff.sum (fun j a =>
-        (if j = 1 then a else 0) - (if j = n then S.coeff (n + 1) * a else 0)) := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    obtain ⟨hj1, hjn⟩ := hg j hj
+  refine (coeff_skew_mul_invert S g).trans ((Finsupp.sum_congr (f := g.coeff) (g2 := fun j a =>
+    (if j = 1 then a else 0) - (if j = n then S.coeff (n + 1) * a else 0)) fun j hj => ?_).trans ?_)
+  · obtain ⟨hj1, hjn⟩ := hg j hj
     have hprev : S.coeff (j - 1) = if j = 1 then 1 else 0 := by
       split_ifs with h
       · simpa only [h, sub_self] using hS
@@ -279,9 +275,8 @@ theorem boundary_identity (S g : ℝ[T;T⁻¹]) (n : ℕ)
       · rw [h]
       · exact hz _ (by lia) (by lia)
     simp only [hprev, hnext, sub_mul, ite_mul, one_mul, zero_mul]
-  rw [he, Finsupp.sum_sub]
-  simp only [Finsupp.sum, Finset.sum_ite_eq', Finsupp.mem_support_iff]
-  split_ifs <;> simp_all
+  · simp only [Finsupp.sum, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finsupp.mem_support_iff]
+    split_ifs <;> simp_all
 
 private lemma symbol_mul_coeff (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;T⁻¹]) (j : ℤ) :
     (symbol b R x * g).coeff j = R⁻¹ * g.coeff (j + 1) - x * g.coeff j +

@@ -38,28 +38,14 @@ namespace RealRooted
 private lemma coeff_brandenE_eq_factorial_mul_repr (p : ℝ[X]) (k : ℕ) :
     (brandenE p).coeff k =
       (k.factorial : ℝ) * (descPochhammerBasis ℝ).repr p k := by
-  let T : ℝ[X] →ₗ[ℝ] ℝ :=
-    (Polynomial.lcoeff ℝ k).comp
-      (Polynomial.basisTransformₗ (orderedBellPolynomial (R := ℝ)))
-  let S : ℝ[X] →ₗ[ℝ] ℝ :=
-    (k.factorial : ℝ) • (descPochhammerBasis ℝ).coord k
-  have hTS : T = S := by
-    refine (descPochhammerBasis ℝ).ext fun i => ?_
-    simp only [T, S, LinearMap.comp_apply, Polynomial.lcoeff_apply,
-      Polynomial.basisTransformₗ_apply, LinearMap.smul_apply,
-      smul_eq_mul, Module.Basis.coord_apply]
-    rw [descPochhammerBasis_apply]
-    change (brandenE (descPochhammer ℝ i)).coeff k =
-      (k.factorial : ℝ) *
-        (descPochhammerBasis ℝ).repr (descPochhammer ℝ i) k
-    rw [brandenE_descPochhammer]
-    conv_rhs =>
-      rw [← descPochhammerBasis_apply i, Module.Basis.repr_self]
-    by_cases hki : k = i
-    · subst i
-      simp
-    · simp [hki]
-  exact LinearMap.congr_fun hTS p
+  refine LinearMap.congr_fun (f := (Polynomial.lcoeff ℝ k).comp
+    (Polynomial.basisTransformₗ (orderedBellPolynomial (R := ℝ))))
+    (g := (k.factorial : ℝ) • (descPochhammerBasis ℝ).coord k) ?_ p
+  refine (descPochhammerBasis ℝ).ext fun i => ?_
+  simp only [LinearMap.comp_apply, Polynomial.lcoeff_apply, Polynomial.basisTransformₗ_apply,
+    LinearMap.smul_apply, smul_eq_mul, Module.Basis.coord_apply, Module.Basis.repr_self]
+  change (brandenE _).coeff k = _
+  by_cases hki : k = i <;> simp [descPochhammerBasis_apply, brandenE_descPochhammer, hki]
 
 private lemma repr_iterate_forwardDifference (r : ℕ) :
     ∀ (p : ℝ[X]) (k : ℕ),

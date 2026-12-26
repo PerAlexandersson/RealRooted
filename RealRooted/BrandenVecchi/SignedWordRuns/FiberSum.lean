@@ -637,27 +637,18 @@ theorem compressedRunIndex_mem_signedSmirnovExpansionFiber
     {q p n : ℕ} (word : Fin n → SignedLetter q p)
     (hword : IsSignedWord n word) :
     compressedRunIndex word ∈ signedSmirnovExpansionFiber q p n := by
-  classical
   let data := compressRunLengthData (List.ofFn word)
-  have hsum : (∑ i : Fin data.runs.length, data.lengthTuple i) = n := by
-    rw [data.sum_lengthTuple]
-    exact sum_runLengths_compress_ofFn word
+  have hsum : (∑ i : Fin data.runs.length, data.lengthTuple i) = n :=
+    data.sum_lengthTuple.trans (sum_runLengths_compress_ofFn word)
   have hsigned : data.IsSigned := by
     rw [← data.isSignedList_expand_iff]
     simpa [data] using (isSignedList_ofFn_iff word).mpr hword
-  have hcount : data.runs.length ≤ n := by
-    rw [← hsum]
-    exact data.runCount_le_sum_lengthTuple
   change ⟨data.runs.length, data.representativeTuple,
     data.lengthTuple⟩ ∈ signedSmirnovExpansionFiber q p n
-  rw [signedSmirnovExpansionFiber]
-  simp only [Finset.mem_sigma, Finset.mem_range]
-  refine ⟨Nat.lt_succ_iff.mpr hcount, ?_, ?_⟩
-  · rw [mem_signedSmirnovWords_iff,
-      data.ofFn_representativeTuple]
-    exact data.representatives_ne
-  · rw [mem_signedTupleRunLengthFiber_iff]
-    exact ⟨hsum, data.lengthTuple_isSignedAssignment hsigned⟩
+  simp only [signedSmirnovExpansionFiber, Finset.mem_sigma, Finset.mem_range,
+    mem_signedSmirnovWords_iff, data.ofFn_representativeTuple, mem_signedTupleRunLengthFiber_iff]
+  exact ⟨Nat.lt_succ_of_le (data.runCount_le_sum_lengthTuple.trans_eq hsum),
+    data.representatives_ne, hsum, data.lengthTuple_isSignedAssignment hsigned⟩
 
 /-- The polynomial contribution attached to a global skeleton/length index. -/
 def signedExpansionIndexSummand

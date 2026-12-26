@@ -72,17 +72,8 @@ theorem coeff_fixedContentSmirnovPolynomial {n m k : ℕ}
   rw [Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro w _
-  by_cases hc : wordContent w = μ
-  · have he : wordExponent w = μ.toFinsupp := by rw [wordExponent_eq_toFinsupp_wordContent, hc]
-    by_cases hk : k = (List.ofFn w).descentCount
-    · simp [hc, hk, he, MvPolynomial.coeff_monomial]
-    · simp [hc, hk]
-  · have he : wordExponent w ≠ μ.toFinsupp := by
-      rw [wordExponent_eq_toFinsupp_wordContent]
-      exact fun h => hc (Multiset.toFinsupp.injective h)
-    by_cases hk : k = (List.ofFn w).descentCount
-    · simp [hc, hk, he, MvPolynomial.coeff_monomial]
-    · simp [hc, hk]
+  by_cases hk : k = (List.ofFn w).descentCount <;>
+    simp [hk, MvPolynomial.coeff_monomial, wordExponent_eq_toFinsupp_wordContent, eq_comm]
 
 /-- Renaming the variables of the universal weighted Smirnov polynomial by
 an alphabet permutation leaves it unchanged. -/
@@ -202,17 +193,8 @@ theorem coeff_fixedContentWordDescentPolynomial {n m k : ℕ}
   rw [Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro w _
-  by_cases hc : wordContent w = μ
-  · have he : wordExponent w = μ.toFinsupp := by rw [wordExponent_eq_toFinsupp_wordContent, hc]
-    by_cases hk : k = (List.ofFn w).descentCount
-    · simp [hc, hk, he, MvPolynomial.coeff_monomial]
-    · simp [hc, hk]
-  · have he : wordExponent w ≠ μ.toFinsupp := by
-      rw [wordExponent_eq_toFinsupp_wordContent]
-      exact fun h => hc (Multiset.toFinsupp.injective h)
-    by_cases hk : k = (List.ofFn w).descentCount
-    · simp [hc, hk, he, MvPolynomial.coeff_monomial]
-    · simp [hc, hk]
+  by_cases hk : k = (List.ofFn w).descentCount <;>
+    simp [hk, MvPolynomial.coeff_monomial, wordExponent_eq_toFinsupp_wordContent, eq_comm]
 
 /-- Renaming the variables of the universal weighted ordinary-word
 polynomial by an alphabet permutation leaves it unchanged. -/

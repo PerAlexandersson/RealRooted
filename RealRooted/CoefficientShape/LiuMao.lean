@@ -48,24 +48,19 @@ theorem coeff_polynomialValueEulerNumerator_eq_of_eval_eq {p : ℝ[X]} {c : ℕ 
     (polynomialValueEulerNumerator p).coeff k = c k := by
   have hδ : ∀ t : ℕ, ∑ i ∈ range (p.natDegree + 1),
       (c i - (polynomialValueEulerNumerator p).coeff i) *
-        ((t + p.natDegree - i).choose p.natDegree : ℝ) = 0 := by
-    intro t; simp_rw [sub_mul]
-    rw [sum_sub_distrib, ← h t, ← eval_nat_eq_sum_eulerNumerator_coeff_mul_choose p t, sub_self]
-  have key : ∀ t, t ≤ p.natDegree → c t = (polynomialValueEulerNumerator p).coeff t := by
-    intro t
-    induction t using Nat.strong_induction_on with
-    | _ t ih =>
-      intro ht
-      have hsum := hδ t
-      rw [sum_eq_single_of_mem t (mem_range.2 (by lia))] at hsum
-      · simpa [sub_eq_zero] using hsum
-      · intro i hi hit
-        have hid := mem_range.1 hi
-        rcases lt_or_gt_of_ne hit with h' | h'
-        · rw [ih i h' (by lia), sub_self, zero_mul]
-        · rw [Nat.choose_eq_zero_of_lt (n := t + p.natDegree - i) (by lia), Nat.cast_zero,
-            mul_zero]
-  exact (key k hk).symm
+        ((t + p.natDegree - i).choose p.natDegree : ℝ) = 0 := fun t => by
+    simp_rw [sub_mul, sum_sub_distrib, ← h t,
+      ← eval_nat_eq_sum_eulerNumerator_coeff_mul_choose p t, sub_self]
+  induction k using Nat.strong_induction_on with
+  | _ t ih =>
+    have hsum := hδ t
+    rw [sum_eq_single_of_mem t (mem_range.2 (by lia))] at hsum
+    · exact (by simpa [sub_eq_zero] using hsum : c t = _).symm
+    · intro i hi hit
+      have hid := mem_range.1 hi
+      rcases lt_or_gt_of_ne hit with h' | h'
+      · simp [ih i h' (by lia)]
+      · simp [Nat.choose_eq_zero_of_lt (show t + p.natDegree - i < p.natDegree by lia)]
 
 /-! ### The binomial product identity -/
 

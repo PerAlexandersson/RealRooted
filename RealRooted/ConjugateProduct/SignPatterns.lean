@@ -73,20 +73,13 @@ theorem coefficientSignature_eq_iff_signPattern {p : ℝ[X]} {n : ℕ}
     apply coefficientSignature_eq_of_sign_coeff
     intro i
     by_cases hi : i ≤ n
-    · have hi' : i < n + 1 := by lia
-      have hc := coeff_signPolynomial s ⟨i, hi'⟩
-      rw [hc, sign_coe_real]
-      exact h ⟨i, hi'⟩
-    · rw [coeff_eq_zero_of_natDegree_lt (hp.trans_lt (lt_of_not_ge hi)),
-        coeff_signPolynomial_eq_zero s (lt_of_not_ge hi)]
-  constructor
-  · intro hk
-    let s : Fin (n + 1) → SignType := fun i => SignType.sign (p.coeff i.val)
-    refine ⟨s, ?_, fun _ => rfl⟩
-    simp only [signatureSignPatterns, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact (he s fun _ => rfl).symm.trans hk
-  · rintro ⟨s, hs, h⟩
-    exact (he s h).trans (Finset.mem_filter.mp hs).2
+    · rw [coeff_signPolynomial s ⟨i, by lia⟩, sign_coe_real]
+      exact h ⟨i, by lia⟩
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia), coeff_signPolynomial_eq_zero s (by lia)]
+  refine ⟨fun hk => ⟨fun i => SignType.sign (p.coeff i), Finset.mem_filter.2
+    ⟨Finset.mem_univ _, (he _ fun _ => rfl).symm.trans hk⟩, fun _ => rfl⟩, ?_⟩
+  rintro ⟨s, hs, h⟩
+  exact (he s h).trans (Finset.mem_filter.mp hs).2
 
 /-- Each sign test is a Boolean combination of strict inequalities and equality. -/
 theorem sign_eq_iff_comparisons (a : ℝ) (s : SignType) :

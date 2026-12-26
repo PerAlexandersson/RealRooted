@@ -119,10 +119,6 @@ theorem completeMatchingCount_pos {n m : ℕ} (h : 2 * m ≤ n) :
   rw [completeMatchingCount_of_le h]
   positivity
 
-private theorem cast_factorial_succ' (n : ℕ) :
-    ((n + 1).factorial : ℝ) = ((n : ℝ) + 1) * (n.factorial : ℝ) := by
-  norm_num [Nat.factorial_succ]
-
 /-- The matching recurrence on counts: the last vertex of `K_{n+2}` is either
 unmatched or matched to one of the other `n + 1` vertices. -/
 theorem completeMatchingCount_succ_succ (n k : ℕ) :
@@ -179,26 +175,15 @@ theorem completeMatchingPolynomial_isPFPolynomial (n : ℕ) :
 theorem completeMatchingCount_polar (n m : ℕ) :
     ((n : ℝ) + 1 - 2 * m) * completeMatchingCount (n + 1) m =
       ((n : ℝ) + 1) * completeMatchingCount n m := by
-  have hf (a : ℕ) : (a.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero a)
   rcases lt_trichotomy (2 * m) (n + 1) with h | h | h
   · obtain ⟨d, rfl⟩ : ∃ d, n = 2 * m + d := ⟨n - 2 * m, by lia⟩
     rw [completeMatchingCount_of_le (by lia), completeMatchingCount_of_le (by lia),
-      show 2 * m + d + 1 - 2 * m = d + 1 by lia, show 2 * m + d - 2 * m = d by lia,
-      cast_factorial_succ' (2 * m + d), cast_factorial_succ' d]
-    have hN := hf (2 * m + d)
-    have hD := hf d
-    have hM := hf m
-    generalize ((2 * m + d).factorial : ℝ) = F at hN ⊢
-    generalize (d.factorial : ℝ) = E at hD ⊢
-    generalize (m.factorial : ℝ) = K at hM ⊢
-    push_cast
+      show 2 * m + d + 1 - 2 * m = d + 1 by lia, show 2 * m + d - 2 * m = d by lia]
+    push_cast [Nat.factorial_succ]
     field_simp
     ring
-  · have h' : ((n : ℝ) + 1 - 2 * m) = 0 := by
-      have : ((2 * m : ℕ) : ℝ) = ((n + 1 : ℕ) : ℝ) := by rw [h]
-      push_cast at this
-      linarith
-    rw [h', zero_mul, completeMatchingCount_eq_zero (by lia), mul_zero]
+  · rw [show (n : ℝ) + 1 - 2 * m = 0 from sub_eq_zero.mpr (by exact_mod_cast h.symm), zero_mul,
+      completeMatchingCount_eq_zero (by lia), mul_zero]
   · rw [completeMatchingCount_eq_zero h, completeMatchingCount_eq_zero (by lia)]
     ring
 

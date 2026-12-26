@@ -35,25 +35,11 @@ theorem coeff_quadratic_second_order_operator
         (C c + C d * X) * p.derivative + C e * p).coeff k =
       (k + 1 : ℝ) * (a * k + c) * p.coeff (k + 1) +
         (b * k * (k - 1) + d * k + e) * p.coeff k := by
-  rw [show X * (C a + C b * X) * p.derivative.derivative =
-      C a * (X * p.derivative.derivative) +
-        C b * (X * (X * p.derivative.derivative)) by ring]
-  rw [show (C c + C d * X) * p.derivative =
-      C c * p.derivative + C d * (X * p.derivative) by ring]
-  simp only [coeff_add, coeff_C_mul]
-  cases k with
-  | zero =>
-      simp [coeff_derivative]
-  | succ k =>
-      rw [coeff_X_mul, coeff_X_mul, coeff_X_mul]
-      cases k with
-      | zero =>
-          simp [coeff_derivative]
-          ring
-      | succ k =>
-          rw [coeff_X_mul]
-          simp [coeff_derivative]
-          ring
+  rw [show X * (C a + C b * X) * p.derivative.derivative +
+      (C c + C d * X) * p.derivative + C e * p =
+      C a * (X * p.derivative.derivative) + C b * (X * (X * p.derivative.derivative)) +
+        (C c * p.derivative + C d * (X * p.derivative)) + C e * p by ring]
+  rcases k with _ | _ | k <;> simp [coeff_derivative, coeff_X_mul] <;> ring
 
 /-- Polynomial solutions of
 `X(a+bX)p'' + (c+dX)p' + ep = 0` are determined by their constant coefficient
@@ -92,27 +78,12 @@ theorem coeff_reflectedJacobiOperator (n k : ℕ) (alpha beta : ℝ) (p : ℝ[X]
     (reflectedJacobiOperator n alpha beta p).coeff k =
       (k + 1 : ℝ) * (k + alpha + 1) * p.coeff (k + 1) +
         (k * (k + alpha + beta + 1) - n * (n + alpha + beta + 1)) * p.coeff k := by
-  rw [reflectedJacobiOperator]
-  rw [show X * (1 + X) * p.derivative.derivative =
-      X * p.derivative.derivative + X * (X * p.derivative.derivative) by ring]
-  rw [show (C (alpha + 1) + C (alpha + beta + 2) * X) * p.derivative =
-      C (alpha + 1) * p.derivative +
-        C (alpha + beta + 2) * (X * p.derivative) by ring]
-  simp only [coeff_sub, coeff_add, coeff_C_mul]
-  cases k with
-  | zero =>
-      simp [coeff_derivative]
-      ring
-  | succ k =>
-      rw [coeff_X_mul, coeff_X_mul, coeff_X_mul]
-      cases k with
-      | zero =>
-          simp [coeff_derivative]
-          ring
-      | succ k =>
-          rw [coeff_X_mul]
-          simp [coeff_derivative]
-          ring
+  have h := coeff_quadratic_second_order_operator 1 1 (alpha + 1) (alpha + beta + 2)
+    (-(n * (n + alpha + beta + 1))) p k
+  rw [reflectedJacobiOperator, sub_eq_add_neg, ← neg_mul, ← map_neg]
+  simp only [map_one, one_mul] at h
+  rw [h]
+  ring
 
 /-- Polynomial solutions of a reflected Jacobi equation are determined by their constant
 coefficient when the first parameter exceeds `-1`; no degree bound is required. -/
