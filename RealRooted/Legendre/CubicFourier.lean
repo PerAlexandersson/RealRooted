@@ -83,26 +83,18 @@ private theorem integral_sin_sq_quarter (f : ℝ → ℝ) (hf : Continuous f) :
       4 * ∫ t in (0 : ℝ)..Real.pi / 2, f (Real.sin t ^ 2) := by
   let g := fun t : ℝ => f (Real.sin t ^ 2)
   have hg : Continuous g := hf.comp (Real.continuous_sin.pow 2)
-  have hp : Function.Periodic g Real.pi := by
-    intro t
-    dsimp [g]
-    rw [Real.sin_add_pi, neg_sq]
-  have hreflection : (∫ t in Real.pi / 2..Real.pi, g t) =
-      ∫ t in (0 : ℝ)..Real.pi / 2, g t := by
-    have h := intervalIntegral.integral_comp_sub_left (f := g)
-      (a := Real.pi / 2) (b := Real.pi) Real.pi
-    simpa only [g, Real.sin_pi_sub, sub_self,
-      show Real.pi - Real.pi / 2 = Real.pi / 2 by ring] using h
+  have hp : Function.Periodic g Real.pi := fun t => by simp [g, Real.sin_add_pi]
+  have h := intervalIntegral.integral_comp_sub_left (f := g) (a := Real.pi / 2) (b := Real.pi)
+    Real.pi
   have hhalf := intervalIntegral.integral_add_adjacent_intervals
     (hg.intervalIntegrable (μ := volume) 0 (Real.pi / 2))
     (hg.intervalIntegrable (μ := volume) (Real.pi / 2) Real.pi)
-  have hshift := hp.intervalIntegral_add_eq Real.pi 0
-  rw [← two_mul Real.pi, zero_add] at hshift
   have hfull := intervalIntegral.integral_add_adjacent_intervals
     (hg.intervalIntegrable (μ := volume) 0 Real.pi)
     (hg.intervalIntegrable (μ := volume) Real.pi (2 * Real.pi))
-  change (∫ t in (0 : ℝ)..2 * Real.pi, g t) =
-    4 * ∫ t in (0 : ℝ)..Real.pi / 2, g t
+  have hshift := hp.intervalIntegral_add_eq Real.pi 0
+  rw [← two_mul Real.pi, zero_add] at hshift
+  simp only [g, Real.sin_pi_sub, sub_self, show Real.pi - Real.pi / 2 = Real.pi / 2 by ring] at *
   linarith
 
 /-- Every coefficient of a positive power of the Legendre Laplace kernel has

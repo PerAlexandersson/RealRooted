@@ -227,17 +227,11 @@ theorem insertionRow_isRealRooted_threshold_two (n : ℕ) :
   have hpf := isPFPolynomial_exponentialSubstitution hP thresholdTwo_ode
     le_rfl zero_le_one zero_le_one hseed
   rw [hid] at hpf
-  refine ⟨?_, hpf.splits⟩
+  refine ⟨fun hzero => ?_, hpf.splits⟩
   have hc := coeff_zero_exponentialSubstitution hP
     (insertionRow (affineBlockWeights PowerSeries.X PowerSeries.X) n)
-  rw [hid, insertionRow_affine_X_X] at hc
-  have hc1 : (insertionRow
-      (affineBlockWeights PowerSeries.X (PowerSeries.exp ℝ - 1 - PowerSeries.X)) n).coeff 0 =
-        1 := by
-    simpa only [coeff_zero_eq_eval_zero, eval_pow, eval_add, eval_one, eval_X,
-      add_zero, one_pow] using hc
-  intro hzero
-  simp [hzero] at hc1
+  rw [hid, insertionRow_affine_X_X, hzero] at hc
+  simp [coeff_zero_eq_eval_zero] at hc
 
 /-- Threshold-two big-block rows have directed consecutive weak interlacing.
 Both rows are nonzero, so this is the library's `StrictInterl` relation,

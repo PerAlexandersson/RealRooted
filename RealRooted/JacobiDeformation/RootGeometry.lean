@@ -120,28 +120,19 @@ theorem imageValue_three_solution_collision {a U V r z w : ℝ}
     (hrvalue : imageValue U V r = a) (hzvalue : imageValue U V z = a)
     (hwvalue : imageValue U V w = a) :
     r = z ∨ r = w ∨ z = w := by
-  by_contra hdistinct
-  have hrz : r ≠ z := fun h => hdistinct (Or.inl h)
-  have hrw : r ≠ w := fun h => hdistinct (Or.inr (Or.inl h))
-  have hzw : z ≠ w := fun h => hdistinct (Or.inr (Or.inr h))
-  have hqr : imageQuadratic a U V r = 0 :=
-    (imageQuadratic_eq_zero_iff hr hr').2 hrvalue
-  have hqz : imageQuadratic a U V z = 0 :=
-    (imageQuadratic_eq_zero_iff hz hz').2 hzvalue
-  have hqw : imageQuadratic a U V w = 0 :=
-    (imageQuadratic_eq_zero_iff hw hw').2 hwvalue
-  have hfacrz : a * (1 - r - z) + U - V = 0 := by
-    apply (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr hrz)
-    rw [← imageQuadratic_sub, hqr, hqz]
-    ring
-  have hfacrw : a * (1 - r - w) + U - V = 0 := by
-    apply (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr hrw)
-    rw [← imageQuadratic_sub, hqr, hqw]
-    ring
+  by_contra hd
+  simp only [not_or] at hd
+  obtain ⟨hrz, hrw, hzw⟩ := hd
+  have key {x : ℝ} (hx : 0 < x) (hx' : x < 1) (hxv : imageValue U V x = a) (hne : r ≠ x) :
+      a * (1 - r - x) + U - V = 0 := by
+    have h := imageQuadratic_sub a U V r x
+    rw [(imageQuadratic_eq_zero_iff hr hr').2 hrvalue, (imageQuadratic_eq_zero_iff hx hx').2 hxv,
+      sub_self] at h
+    exact (mul_eq_zero.1 h.symm).resolve_left (sub_ne_zero.2 hne)
   have ha : 0 < a := by
     rw [← hrvalue]
     exact add_pos (div_pos hU hr) (div_pos hV (sub_pos.mpr hr'))
-  have hmul : a * (w - z) = 0 := by linarith [hfacrz, hfacrw]
+  have hmul : a * (w - z) = 0 := by linarith [key hz hz' hzvalue hrz, key hw hw' hwvalue hrw]
   exact hzw (sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left ha.ne')).symm
 
 /-- The sharp threshold level has at most one solution in the open unit

@@ -127,26 +127,19 @@ theorem insertionRow_isRealRooted_quartic_of_nonneg {a b c : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (n : ℕ) :
     let w := markedBlockWeights (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)
     insertionRow w n ≠ 0 ∧ (insertionRow w n).Splits := by
-  by_cases hc0 : c = 0
-  · subst c
-    by_cases hb0 : b = 0
-    · subst b
-      simpa [blockProduct_eq] using insertionRow_isRealRooted_of_blockProduct ha
+  rcases hc.eq_or_lt with rfl | hcp
+  · rcases hb.eq_or_lt with rfl | hbp
+    · simpa [blockProduct_eq] using insertionRow_isRealRooted_of_blockProduct ha
         (ρ := fun _ => 0) (fun _ => le_rfl) (fun _ _ _ => le_rfl) 0 n
-    · have hbp : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
+    · have hab : C b * C (a / b) = C a := by rw [← C_mul, mul_div_cancel₀ a hbp.ne']
       have he : C b * blockProduct (fun _ => a / b) 1 =
           C a * X ^ 2 + C b * X ^ 3 := by
         simp only [blockProduct_eq, Finset.prod_range_one]
-        have hab : b * (a / b) = a := mul_div_cancel₀ a hb0
-        calc
-          _ = C (b * (a / b)) * X ^ 2 + C b * X ^ 3 := by
-            simp only [map_mul]; ring
-          _ = _ := by rw [hab]
+        linear_combination X ^ 2 * hab
       simpa [he] using insertionRow_isRealRooted_of_blockProduct hbp.le
         (ρ := fun _ => a / b) (fun _ => div_nonneg ha hb)
         (fun _ _ _ => le_rfl) 1 n
-  · have hcp : 0 < c := lt_of_le_of_ne hc (Ne.symm hc0)
-    rcases le_total (b ^ 2) (4 * a * c) with hdisc | hdisc
+  · rcases le_total (b ^ 2) (4 * a * c) with hdisc | hdisc
     · exact insertionRow_isRealRooted_quartic_of_disc_le hb hcp hdisc n
     · exact insertionRow_isRealRooted_quartic ha hb hcp hdisc n
 

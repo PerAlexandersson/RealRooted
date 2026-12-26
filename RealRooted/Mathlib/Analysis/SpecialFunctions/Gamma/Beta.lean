@@ -61,30 +61,14 @@ theorem integral_rpow_mul_one_sub_rpow_zero_one
     (∫ x : ℝ in 0..1, x ^ a * (1 - x) ^ b) =
       Real.Gamma (a + 1) * Real.Gamma (b + 1) /
         Real.Gamma (a + b + 2) := by
-  have hcomplex := Complex.betaIntegral_convergent
-    (u := ((a + 1 : ℝ) : ℂ)) (v := ((b + 1 : ℝ) : ℂ))
-    (by norm_num; linarith) (by norm_num; linarith)
-  calc
-    (∫ x : ℝ in 0..1, x ^ a * (1 - x) ^ b) =
-        ∫ x : ℝ in 0..1,
-          ((x : ℂ) ^ (((a + 1 : ℝ) : ℂ) - 1) *
-            (1 - (x : ℂ)) ^ (((b + 1 : ℝ) : ℂ) - 1)).re := by
-      apply intervalIntegral.integral_congr_uIoo
-      exact fun x hx => betaWeight_eq_re_betaIntegrand hx
-    _ = (Complex.betaIntegral (a + 1) (b + 1)).re := by
-      rw [Complex.betaIntegral]
-      convert intervalIntegral_re hcomplex using 1
-      norm_num
-    _ = Real.Gamma (a + 1) * Real.Gamma (b + 1) /
-        Real.Gamma (a + b + 2) := by
-      rw [Complex.betaIntegral_eq_Gamma_mul_div _ _
-        (by norm_num; linarith) (by norm_num; linarith)]
-      rw [show (a : ℂ) + 1 = ((a + 1 : ℝ) : ℂ) by norm_num,
-        show (b : ℂ) + 1 = ((b + 1 : ℝ) : ℂ) by norm_num,
-        show ((a + 1 : ℝ) : ℂ) + (b + 1 : ℝ) =
-          ((a + b + 2 : ℝ) : ℂ) by push_cast; ring,
-        Complex.Gamma_ofReal, Complex.Gamma_ofReal,
-        Complex.Gamma_ofReal]
-      norm_cast
+  have hu : 0 < (((a + 1 : ℝ) : ℂ)).re := by norm_num; linarith
+  have hv : 0 < (((b + 1 : ℝ) : ℂ)).re := by norm_num; linarith
+  have h := Complex.reCLM.intervalIntegral_comp_comm (Complex.betaIntegral_convergent hu hv)
+  simp only [Complex.reCLM_apply] at h
+  rw [intervalIntegral.integral_congr_uIoo fun x hx => betaWeight_eq_re_betaIntegrand hx, h,
+    ← Complex.betaIntegral, Complex.betaIntegral_eq_Gamma_mul_div _ _ hu hv,
+    show ((a + 1 : ℝ) : ℂ) + (b + 1 : ℝ) = ((a + b + 2 : ℝ) : ℂ) by push_cast; ring]
+  simp only [Complex.Gamma_ofReal, ← Complex.ofReal_mul, ← Complex.ofReal_div,
+    Complex.ofReal_re]
 
 end intervalIntegral

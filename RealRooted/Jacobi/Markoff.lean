@@ -130,28 +130,19 @@ theorem integral_rpow_mul_one_sub_mul_log_zero_one {α : ℝ}
     (∫ x : ℝ in 0..1,
         x ^ (α + k) * (1 - x) * Real.log x) =
       jacobiBetaOneLogMoment α k := by
-  have hk : 0 ≤ (k : ℝ) := by positivity
-  have h₀ : -1 < α + (k : ℝ) := by linarith
+  have h₀ : -1 < α + (k : ℝ) := by linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]
   have h₁ : -1 < α + (k : ℝ) + 1 := by linarith
-  have hint₀ := intervalIntegral.intervalIntegrable_rpow_mul_log h₀
-  have hint₁ := intervalIntegral.intervalIntegrable_rpow_mul_log h₁
   calc
     (∫ x : ℝ in 0..1, x ^ (α + k) * (1 - x) * Real.log x) =
-        ∫ x : ℝ in 0..1,
-          (x ^ (α + k) * Real.log x -
-            x ^ (α + k + 1) * Real.log x) := by
-      apply intervalIntegral.integral_congr_uIoo
-      intro x hx
-      dsimp only
-      rw [Real.rpow_add_one (show 0 < x by simpa using hx.1).ne']
-      ring
-    _ = (∫ x : ℝ in 0..1, x ^ (α + k) * Real.log x) -
-        ∫ x : ℝ in 0..1, x ^ (α + k + 1) * Real.log x := by
-      rw [intervalIntegral.integral_sub hint₀ hint₁]
+        ∫ x : ℝ in 0..1, (x ^ (α + k) * Real.log x - x ^ (α + k + 1) * Real.log x) :=
+      intervalIntegral.integral_congr_uIoo fun x hx => by
+        rw [Real.rpow_add_one (show 0 < x by simpa using hx.1).ne']
+        ring
     _ = jacobiBetaOneLogMoment α k := by
-      rw [intervalIntegral.integral_rpow_mul_log_zero_one h₀,
-        intervalIntegral.integral_rpow_mul_log_zero_one h₁]
-      simp only [jacobiBetaOneLogMoment]
+      rw [intervalIntegral.integral_sub (intervalIntegral.intervalIntegrable_rpow_mul_log h₀)
+        (intervalIntegral.intervalIntegrable_rpow_mul_log h₁),
+        intervalIntegral.integral_rpow_mul_log_zero_one h₀,
+        intervalIntegral.integral_rpow_mul_log_zero_one h₁, jacobiBetaOneLogMoment]
       ring
 
 theorem intervalIntegrable_jacobiBetaOneLogIntegrand {α : ℝ}

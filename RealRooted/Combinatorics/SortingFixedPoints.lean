@@ -249,30 +249,19 @@ theorem insPos_spec (u' : Fin n → Fin N) (a : Fin N) :
 theorem insPos_removeNth (u : Fin (n + 1) → Fin N) (a : Fin N) (h : a ∈ bad u) :
     insPos (Fin.removeNth (firstFix u a h) u) a = firstFix u a h := by
   obtain ⟨hpf, hpa, hpmin⟩ := firstFix_spec u a h
-  set p := firstFix u a h
-  set u' := Fin.removeNth p u
-  have hu : Fin.insertNth (α := fun _ => Fin N) p a u' = u := by
-    rw [← hpa]; exact Fin.insertNth_self_removeNth p u
+  generalize firstFix u a h = p at *
+  have hu := hpa ▸ Fin.insertNth_self_removeNth p u
+  generalize Fin.removeNth p u = u' at *
+  subst hu
   obtain ⟨hq, hqmin⟩ := insPos_spec u' a
-  set q := insPos u' a
-  apply le_antisymm (hqmin p (by rw [hu]; exact hpf))
-  by_contra hlt
-  rw [not_le] at hlt
-  have hq' := (isFixed_insertNth_iff u' a q).1 hq
-  have hp' := (isFixed_insertNth_iff u' a p).1 (by rw [hu]; exact hpf)
-  have hqp : q.val < p.val := hlt
-  have hval := eq_of_two_insPos u' a q.val p.val hqp (by lia) hq' hp'
-  have huq : u q = a := by
-    rw [← hu]
-    have hj : p.succAbove (⟨q.val, by lia⟩ : Fin n) = q := by
-      rw [Fin.succAbove_of_castSucc_lt]
-      · exact Fin.ext (by simp)
-      · rw [Fin.lt_def]; simpa using hqp
-    rwa [← hj, Fin.insertNth_apply_succAbove]
-  have hfixq : IsFixed u q := by
-    unfold IsFixed
-    rwa [← hu, rank_insertNth_le u' a p q hlt.le (by rw [hu]; exact huq)]
-  exact absurd (hpmin q hfixq huq) (not_le.2 hlt)
+  refine le_antisymm (hqmin p hpf) (not_lt.1 fun hlt => ?_)
+  have hq' := (isFixed_insertNth_iff u' a _).1 hq
+  have hval := eq_of_two_insPos u' a _ p hlt (by lia) hq' ((isFixed_insertNth_iff u' a p).1 hpf)
+  have huq : Fin.insertNth (α := fun _ => Fin N) p a u' (insPos u' a) = a := by
+    rw [← Fin.succAbove_castPred_of_lt p _ hlt, Fin.insertNth_apply_succAbove]
+    exact hval
+  refine absurd (hpmin _ ?_ huq) (not_le.2 hlt)
+  rwa [IsFixed, rank_insertNth_le u' a p _ hlt.le huq]
 
 theorem firstFix_insertNth (u' : Fin n → Fin N) (a : Fin N)
     (h : a ∈ bad (Fin.insertNth (α := fun _ => Fin N) (insPos u' a) a u')) :
