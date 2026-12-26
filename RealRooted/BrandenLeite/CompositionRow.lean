@@ -177,15 +177,8 @@ theorem eq_of_finite_denominator_numerator
       have hp := hP n
       have hq := hQ n
       rw [Finset.sum_range_succ', hDzero, one_mul] at hp hq
-      have htail :
-          (∑ j ∈ Finset.range n, D (j + 1) * P (n - (j + 1))) =
-            ∑ j ∈ Finset.range n, D (j + 1) * Q (n - (j + 1)) := by
-        apply Finset.sum_congr rfl
-        intro j hj
-        rw [ih (n - (j + 1))
-          (Nat.sub_lt (Nat.zero_lt_of_lt (Finset.mem_range.mp hj))
-            (Nat.succ_pos j))]
-      rw [htail] at hp
+      rw [Finset.sum_congr rfl fun j hj => by
+        rw [ih (n - (j + 1)) (by have := Finset.mem_range.mp hj; lia)]] at hp
       exact add_left_cancel (hp.trans hq.symm)
 
 /-- Formal-series uniqueness for a denominator with constant coefficient one,

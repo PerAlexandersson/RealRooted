@@ -73,16 +73,9 @@ private theorem eval_step_mul_derivative_neg_of_sum_le
   have hdiff := congrArg (fun q : ℝ[X] => q.eval r) (step_sub_step a b c d p)
   simp only [eval_sub, eval_add, eval_mul, eval_C, theta, eval_X, hr.eq_zero,
     mul_zero, add_zero] at hdiff
-  have hnonpos : (c + d - (a + b)) * r * p.derivative.eval r ^ 2 ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hsum) hrneg.le) (sq_nonneg _)
-  have hsign : (step c d p).eval r * p.derivative.eval r =
-      (step a b p).eval r * p.derivative.eval r +
-        (c + d - (a + b)) * r * p.derivative.eval r ^ 2 := by
-    rw [sub_eq_iff_eq_add.mp hdiff]
-    ring
-  rw [hsign]
-  linarith
+  rw [sub_eq_iff_eq_add.mp hdiff]
+  nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hsum) (neg_nonneg.2 hrneg.le))
+    (sq_nonneg (p.derivative.eval r))]
 
 /-- Consecutive rows interlace without common roots when the parameter sums do not decrease. -/
 theorem strictInterl_rowsVar_succ {a b : ℕ → ℝ}

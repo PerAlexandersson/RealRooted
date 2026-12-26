@@ -140,22 +140,17 @@ theorem eq_chebHat_add_sum (h0 : d 0 = 1) (h1 : d 1 = x)
   | zero => simp [h0]
   | one => simp [h1]
   | more n ih ih1 =>
-    have hsum : ∑ i ∈ range n, (1 / 4 - η (i + 1)) * chebShift (n + 1 - i) x * d i =
-        x * ∑ i ∈ range n, (1 / 4 - η (i + 1)) * chebShift (n - i) x * d i -
+    have hsum : ∑ i ∈ range n, (1 / 4 - η (i + 1)) * chebShift (n + 2 - 1 - i) x * d i =
+        x * ∑ i ∈ range n, (1 / 4 - η (i + 1)) * chebShift (n + 1 - 1 - i) x * d i -
           (∑ i ∈ range n, (1 / 4 - η (i + 1)) * chebShift (n - 1 - i) x * d i) / 4 := by
       rw [mul_sum, sum_div, ← sum_sub_distrib]
       refine sum_congr rfl fun i hi ↦ ?_
-      have hi' := mem_range.mp hi
-      rw [show n + 1 - i = n - 1 - i + 2 by lia, show n - i = n - 1 - i + 1 by lia,
+      rw [mem_range] at hi
+      rw [show n + 2 - 1 - i = n - 1 - i + 2 by lia, show n + 1 - 1 - i = n - 1 - i + 1 by lia,
         chebShift_add_two]
       ring
-    rw [hrec, sum_range_succ, sum_range_succ, show n + 2 - 1 - n = 1 by lia,
-      show n + 2 - 1 - (n + 1) = 0 by lia, show n + 2 - 1 = n + 1 by lia]
-    simp only [Nat.add_sub_cancel] at ih1
-    rw [sum_range_succ, Nat.sub_self] at ih1
-    simp only [chebShift_succ, chebHat_zero, chebShift_zero, mul_zero, zero_mul, add_zero,
-      mul_one] at ih1 ⊢
-    rw [hsum, chebHat_add_two]
+    rw [hrec, sum_range_succ, sum_range_succ, hsum, chebHat_add_two]
+    simp [sum_range_succ] at ih ih1 ⊢
     linear_combination x * ih1 - (1 / 4 - η (n + 1) + η (n + 1)) * ih
 
 end Decomposition

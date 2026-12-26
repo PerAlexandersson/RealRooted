@@ -161,26 +161,20 @@ theorem strictInterl_poly_eraseCell_shiftRow [Nonempty κ] (B : Board ρ κ) (hB
   obtain ⟨hc, hr, hl⟩ := id hB
   set E := B.eraseCell e with hEdef
   set P := E.shiftRow e.1 with hPdef
-  have hE : E.Good := hB.eraseCell e
-  have hP : P.Good := hE.shiftRow e.1
-  have hcard : #P.cells < #B.cells := B.card_eraseCell_lt he
-  have hclaims := ih P hP hcard
-  have hratio : RatioMono (P.rowWeight e.1) (B.rowWeight e.1) := fun i j hij => by
-    simpa [hPdef, hEdef] using hl e.1 i j hij
+  have hP : P.Good := (hB.eraseCell e).shiftRow e.1
+  have hclaims := ih P hP (B.card_eraseCell_lt he)
   have hrow : StrictInterl (P.poly b) (E.poly b) := by
-    have := hclaims.row b e.1 (B.rowWeight e.1) (hr e.1) (fun i j hij => hl e.1 i j hij)
-      hratio hfe
-    have hPE : P.withRowWeight e.1 (B.rowWeight e.1) = E := E.shiftRow_withRowWeight_self e.1
-    rwa [hPE] at this
+    have := hclaims.row b e.1 (E.rowWeight e.1) (hr e.1) (hl e.1)
+      (fun i j hij => by simpa [hPdef, hEdef] using hl e.1 i j hij) hfe
+    rwa [E.shiftRow_withRowWeight_self e.1] at this
   rw [B.poly_cell_deletion he b]
   by_cases hz : P.poly (b + Pi.single e.2 1) = 0
   · rw [hz, mul_zero, add_zero]
     exact hrow
-  · have hshift := StrictInterl.C_mul_right_of_ne_zero (hclaims.shift b e.2 hfe hz)
-      (hc e he).ne'
-    exact hrow.add_of_left hshift ((hE.hasNonnegCoeffs b).pos_leadingCoeff hrow.2.1.1)
-      (hasPosLeadingCoeff_C_mul (hc e he)
-        ((hP.hasNonnegCoeffs _).pos_leadingCoeff hz))
+  · exact hrow.add_of_left
+      (StrictInterl.C_mul_right_of_ne_zero (hclaims.shift b e.2 hfe hz) (hc e he).ne')
+      (((hB.eraseCell e).hasNonnegCoeffs b).pos_leadingCoeff hrow.2.1.1)
+      (hasPosLeadingCoeff_C_mul (hc e he) ((hP.hasNonnegCoeffs _).pos_leadingCoeff hz))
 
 /-! ### The lower bound -/
 

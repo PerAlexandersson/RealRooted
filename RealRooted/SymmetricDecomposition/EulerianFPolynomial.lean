@@ -87,17 +87,11 @@ theorem eq_intervalEulerOperator_of_eulerian_recurrences
   | zero => simpa [hPzero] using hQone
   | one =>
       rw [show 1 + 1 = 0 + 2 by lia, hQ, hQzero, hQone]
-      simp only [hP 0, hPzero, Nat.cast_zero, Nat.cast_one, derivative_one,
-        derivative_zero, derivative_add, derivative_mul, derivative_X, derivative_ofNat,
-        mul_zero, sub_zero, zero_add, map_one, mul_one,
-        map_ofNat]
+      simp [hP 0, hPzero, map_ofNat]
       ring
   | more n ih ih_succ =>
       rw [show n + 2 + 1 = (n + 1) + 2 by lia, hQ, ih_succ, ih]
-      simp only [hP (n + 1), hP n, derivative_add, derivative_sub, derivative_mul,
-        derivative_C, derivative_X, derivative_one, derivative_ofNat]
-      push_cast
-      simp only [map_add, map_one, map_ofNat, derivative_zero]
+      simp [hP (n + 1), hP n, map_ofNat]
       ring
 
 /-- The nonzero Eulerian tail construction preserves adjacent weak interlacing.

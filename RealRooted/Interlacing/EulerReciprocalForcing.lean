@@ -75,23 +75,15 @@ theorem eval_mul_derivative_pos_of_reciprocal
     0 < P.eval x⁻¹ * g.derivative.eval x⁻¹ := by
   have heP := eval_inv_mul_pow_of_reverse_eq_self hP hx.ne
   have hed := eval_derivative_inv_mul_pow_of_reverse_eq_self hg hx.ne hr
-  have heq : P.eval x⁻¹ * g.derivative.eval x⁻¹ *
-      x ^ (P.natDegree + g.natDegree) =
-        -x ^ 2 * (P.eval x * g.derivative.eval x) := by
-    rw [pow_add]
-    calc
-      _ = (P.eval x⁻¹ * x ^ P.natDegree) *
-          (g.derivative.eval x⁻¹ * x ^ g.natDegree) := by ring
-      _ = _ := by rw [heP, hed]; ring
-  have hneg : P.eval x⁻¹ * g.derivative.eval x⁻¹ *
-      x ^ (P.natDegree + g.natDegree) < 0 := by
-    rw [heq]
-    exact mul_neg_of_neg_of_pos (neg_neg_of_pos (sq_pos_of_ne_zero hx.ne)) hsign
   have hpow : x ^ (P.natDegree + g.natDegree) < 0 := by
     rw [hdeg]
-    exact (show Odd (g.natDegree + 3 + g.natDegree) from
-      ⟨g.natDegree + 1, by lia⟩).pow_neg hx
-  exact ((mul_neg_iff.mp hneg).resolve_right (by intro hp; linarith [hp.2])).1
+    exact (show Odd (g.natDegree + 3 + g.natDegree) from ⟨g.natDegree + 1, by lia⟩).pow_neg hx
+  have heq : P.eval x⁻¹ * g.derivative.eval x⁻¹ * x ^ (P.natDegree + g.natDegree) =
+      -x ^ 2 * (P.eval x * g.derivative.eval x) := by
+    rw [pow_add]
+    linear_combination (g.derivative.eval x⁻¹ * x ^ g.natDegree) * heP + P.eval x * hed
+  exact pos_of_mul_neg_left (heq.trans_lt (mul_neg_of_neg_of_pos
+    (neg_neg_of_pos (sq_pos_of_ne_zero hx.ne)) hsign)) hpow.le
 
 /-- The polynomial forcing theorem with reciprocal coverage of omitted roots.
 An omitted magnitude must be the inverse of a covered magnitude at most one. -/

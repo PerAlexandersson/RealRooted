@@ -52,28 +52,8 @@ theorem shifts_insert {n r : ℕ} {S : Finset ℕ} (hr2 : 2 ≤ r) (hrS : r ∉ 
   · intro i h1 h2
     rw [getElem_lowerFrom, getElem_shifts, getElem_shifts]
     by_cases hi : i < r - 1
-    · have : (insert r S).filter (· ≤ i + 1) = S.filter (· ≤ i + 1) := by
-        ext x
-        simp only [Finset.mem_filter, Finset.mem_insert]
-        constructor
-        · rintro ⟨hx | hx, h⟩
-          · lia
-          · exact ⟨hx, h⟩
-        · rintro ⟨hx, h⟩
-          exact ⟨Or.inr hx, h⟩
-      simp [hi, this]
-    · have : (insert r S).filter (· ≤ i + 1) = insert r (S.filter (· ≤ i + 1)) := by
-        ext x
-        simp only [Finset.mem_filter, Finset.mem_insert]
-        constructor
-        · rintro ⟨hx | hx, h⟩
-          · exact Or.inl hx
-          · exact Or.inr ⟨hx, h⟩
-        · rintro (hx | ⟨hx, h⟩)
-          · exact ⟨Or.inl hx, by lia⟩
-          · exact ⟨Or.inr hx, h⟩
-      have hn : r ∉ S.filter (· ≤ i + 1) := by simp [hrS]
-      simp [hi, this, Finset.card_insert_of_notMem hn]
+    · simp [hi, Finset.filter_insert, show ¬ r ≤ i + 1 by lia]
+    · simp [hi, Finset.filter_insert, show r ≤ i + 1 by lia, hrS]
       lia
 
 /-- Decomposition of `lowerFrom (k + 1)` up to permutation. -/
@@ -177,32 +157,20 @@ theorem toFinset_shifts {n : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 2 n) (
     (shifts n S).toFinset = Finset.Icc 1 (n - S.card) := by
   have hch := isChain_shifts hS
   have hhd := head?_shifts hS hn
-  have hne : shifts n S ≠ [] := by
-    intro h
-    have := length_shifts n S
-    rw [h] at this
-    simp at this
-    lia
+  have hne : shifts n S ≠ [] := List.ne_nil_of_length_pos (by rw [length_shifts]; lia)
   have hlast : (shifts n S).getLast hne = n - S.card := by
-    rw [List.getLast_eq_getElem, getElem_shifts]
-    have : S.filter (· ≤ (shifts n S).length - 1 + 1) = S := by
-      apply Finset.filter_true_of_mem
-      intro x hx
-      have := Finset.mem_Icc.1 (hS hx)
-      simp only [length_shifts]
-      lia
-    rw [this]
+    rw [List.getLast_eq_getElem, getElem_shifts,
+      Finset.filter_true_of_mem fun x hx => by
+        have := Finset.mem_Icc.1 (hS hx)
+        simp only [length_shifts]
+        lia]
     simp only [length_shifts]
     lia
-  revert hch hhd hne hlast
-  cases hl : shifts n S with
-  | nil => intro _ _ h; exact absurd rfl h
-  | cons x l =>
-    intro hch hhd _ hlast
-    have hx : x = 1 := by simpa using hhd
-    subst hx
-    rw [toFinset_of_isChain_step hch]
-    simp only [hlast]
+  obtain ⟨x, l, hl⟩ := List.exists_cons_of_ne_nil hne
+  rw [hl] at hch hhd ⊢
+  obtain rfl : x = 1 := by simpa using hhd
+  rw [toFinset_of_isChain_step hch, ← hlast]
+  simp only [hl]
 
 /-- C7 interface: splitting a step chain from `1` at position `k`. -/
 private theorem chain_split {P Q : List ℕ} {c : ℕ}
@@ -215,23 +183,17 @@ private theorem chain_split {P Q : List ℕ} {c : ℕ}
     cases Q with
     | nil => exact ⟨c + 1, c, by simp, Or.inr rfl, by lia⟩
     | cons q Q' =>
-      rw [List.isChain_cons] at hcQ
-      obtain ⟨hr, hch⟩ := hcQ
-      obtain ⟨hl1, hl2⟩ := isChain_step_mem hch
+      obtain ⟨hr, hl1, hl2⟩ := (List.isChain_cons.1 hcQ).imp_right isChain_step_mem
       exact ⟨q, _, hl2, hr q (by simp), by lia⟩
   cases P with
   | nil =>
-    simp only [List.nil_append, List.head?_cons, Option.some.injEq] at h1
-    subst h1
+    obtain rfl : c = 1 := by simpa using h1
     exact ⟨le_rfl, ⟨0, by simp; lia, Or.inr rfl⟩, hQ⟩
   | cons x P' =>
-    simp only [List.cons_append, List.head?_cons, Option.some.injEq] at h1
-    subst h1
+    obtain rfl : x = 1 := by simpa using h1
     obtain ⟨hl1, hl2⟩ := isChain_step_mem hP
-    have hrel := hlink ((1 :: P').getLast (List.cons_ne_nil _ _))
-      (List.getLast?_eq_some_getLast (List.cons_ne_nil _ _)) c (by simp)
-    refine ⟨?_, ⟨_, hl2, hrel⟩, hQ⟩
-    lia
+    have hrel := hlink _ (List.getLast?_eq_some_getLast (List.cons_ne_nil _ _)) c (by simp)
+    exact ⟨by lia, ⟨_, hl2, hrel⟩, hQ⟩
 
 private theorem mem_map_pred {Q : List ℕ} (hQ : ∀ w ∈ Q, 1 ≤ w) (v : ℕ) :
     v ∈ Q.map (· - 1) ↔ v + 1 ∈ Q := by

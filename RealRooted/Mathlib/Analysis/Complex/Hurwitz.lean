@@ -631,30 +631,15 @@ theorem isLimitOfZeros_finset_two_dominant {κ : Type*}
 private theorem exists_nearby_unit_complex_ne {ω : ℂ} (hω : ‖ω‖ = 1)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ w : ℂ, ‖w‖ = 1 ∧ w ≠ ω ∧ dist w ω < ε := by
-  let t := min (ε / 2) (Real.pi / 2)
-  have ht0 : 0 < t := lt_min (half_pos hε) (half_pos Real.pi_pos)
-  have htε : t < ε := by
-    dsimp [t]
-    linarith [min_le_left (ε / 2) (Real.pi / 2)]
-  have htπ : t < Real.pi := by
-    dsimp [t]
-    linarith [Real.pi_pos, min_le_right (ε / 2) (Real.pi / 2)]
-  let w : ℂ := ω * exp (I * (t : ℂ))
-  refine ⟨w, ?_, ?_, ?_⟩
-  · simp [w, hω, norm_exp_I_mul_ofReal]
-  · intro heq
-    have hω0 : ω ≠ 0 := norm_ne_zero_iff.mp (by rw [hω]; norm_num)
-    have hexp : exp (I * (t : ℂ)) = 1 := by
-      apply mul_left_cancel₀ hω0
-      simpa [w] using heq
-    have him : (exp (I * (t : ℂ))).im = Real.sin t := by
-      simpa [mul_comm] using exp_ofReal_mul_I_im t
-    have hsin : 0 < Real.sin t := Real.sin_pos_of_pos_of_lt_pi ht0 htπ
-    simp [hexp] at him
-    linarith
-  · rw [dist_eq_norm]
-    have heq : w - ω = ω * (exp (I * (t : ℂ)) - 1) := by simp [w, mul_sub]
-    rw [heq, norm_mul, hω, one_mul]
+  obtain ⟨t, ht0, htε, htπ⟩ : ∃ t : ℝ, 0 < t ∧ t < ε ∧ t < Real.pi :=
+    ⟨min ε Real.pi / 2, by positivity, by linarith [min_le_left ε Real.pi, lt_min hε Real.pi_pos],
+      by linarith [min_le_right ε Real.pi, lt_min hε Real.pi_pos]⟩
+  refine ⟨ω * exp (I * (t : ℂ)), by simp [hω, norm_exp_I_mul_ofReal], fun heq => ?_, ?_⟩
+  · have hω0 : ω ≠ 0 := norm_ne_zero_iff.mp (by rw [hω]; norm_num)
+    have him := congrArg Complex.im (show exp (I * (t : ℂ)) = 1 by simpa [hω0] using heq)
+    rw [mul_comm, exp_ofReal_mul_I_im, one_im] at him
+    linarith [Real.sin_pos_of_pos_of_lt_pi ht0 htπ]
+  · rw [dist_eq_norm, ← mul_sub_one, norm_mul, hω, one_mul]
     have hbound := Real.norm_exp_I_mul_ofReal_sub_one_le (x := t)
     rw [Real.norm_eq_abs, abs_of_pos ht0] at hbound
     exact hbound.trans_lt htε

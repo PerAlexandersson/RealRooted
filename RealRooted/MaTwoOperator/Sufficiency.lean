@@ -36,26 +36,14 @@ theorem kernel_pos {A B x u : ℝ} (hA0 : 0 ≤ A) (hA1 : A ≤ 1) (hB0 : 0 ≤ 
       (1 - u) / 2 * ((1 + x) * I1) + (1 + u) / 2 * ((1 - x) * I2) := by
     rw [hI1, hI2]; ring
   rw [key]
-  have e1 : 0 ≤ (1 - x) * I2 := by positivity
-  have e2 : 0 ≤ (1 + x) * I1 := by nlinarith
+  have : 0 < 1 + x := by linarith
+  have : 0 < 1 - x := by linarith
+  have : 0 < 1 - u := by linarith
+  have : 0 < 1 + u := by linarith
   rcases h1.lt_or_eq with h | h
-  · have : 0 < (1 - u) / 2 * ((1 + x) * I1) := by
-      have : 0 < 1 + x := by linarith
-      have : 0 < 1 - u := by linarith
-      positivity
-    have : 0 ≤ (1 + u) / 2 * ((1 - x) * I2) := by
-      have : 0 ≤ 1 + u := by linarith
-      positivity
-    linarith
-  · have hI2' : 0 < I2 := by linarith
-    have : 0 < (1 + u) / 2 * ((1 - x) * I2) := by
-      have : 0 < 1 - x := by linarith
-      have : 0 < 1 + u := by linarith
-      positivity
-    have : 0 ≤ (1 - u) / 2 * ((1 + x) * I1) := by
-      have : 0 ≤ 1 - u := by linarith
-      positivity
-    linarith
+  · positivity
+  · have : 0 < I2 := by linarith
+    positivity
 
 /-- At a root `x` of `op a b G`, for an admissible pair `F ≪ G` and parameters in range,
 `(op α β F)(x) * G(x) > 0`. -/
