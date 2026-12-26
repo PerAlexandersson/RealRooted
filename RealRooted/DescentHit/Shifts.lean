@@ -137,45 +137,20 @@ theorem isChain_shifts {n : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 2 n) :
   intro i hi
   simp only [length_shifts] at hi
   rw [getElem_shifts, getElem_shifts]
-  have hsub : S.filter (· ≤ i + 1) ⊆ Finset.Icc 2 (i + 1) := by
-    intro x hx
-    simp only [Finset.mem_filter] at hx
-    have := Finset.mem_Icc.1 (hS hx.1)
-    simp only [Finset.mem_Icc]
-    lia
   have hcard : (S.filter (· ≤ i + 1)).card ≤ i := by
-    have := Finset.card_le_card hsub
+    have := Finset.card_le_card (s := S.filter (· ≤ i + 1)) (t := Finset.Icc 2 (i + 1))
+      fun x hx => by
+        have := Finset.mem_Icc.1 (hS (Finset.mem_filter.1 hx).1)
+        simp only [Finset.mem_filter, Finset.mem_Icc] at hx ⊢
+        lia
     simpa using this
-  have hstep : (S.filter (· ≤ i + 1 + 1)).card =
-      (S.filter (· ≤ i + 1)).card + if i + 2 ∈ S then 1 else 0 := by
-    by_cases h2 : i + 2 ∈ S
-    · have : S.filter (· ≤ i + 1 + 1) = insert (i + 2) (S.filter (· ≤ i + 1)) := by
-        ext x
-        simp only [Finset.mem_filter, Finset.mem_insert]
-        constructor
-        · rintro ⟨hx, hle⟩
-          by_cases hx2 : x = i + 2
-          · exact Or.inl hx2
-          · exact Or.inr ⟨hx, by lia⟩
-        · rintro (rfl | ⟨hx, hle⟩)
-          · exact ⟨h2, by lia⟩
-          · exact ⟨hx, by lia⟩
-      rw [this, Finset.card_insert_of_notMem (by simp)]
-      simp [h2]
-    · have : S.filter (· ≤ i + 1 + 1) = S.filter (· ≤ i + 1) := by
-        ext x
-        simp only [Finset.mem_filter]
-        constructor
-        · rintro ⟨hx, hle⟩
-          have : x ≠ i + 2 := by
-            rintro rfl
-            exact h2 hx
-          exact ⟨hx, by lia⟩
-        · rintro ⟨hx, hle⟩
-          exact ⟨hx, by lia⟩
-      simp [this, h2]
-  rw [hstep]
-  split_ifs <;> lia
+  have h1 : (S.filter (· ≤ i + 1)).card ≤ (S.filter (· ≤ i + 1 + 1)).card :=
+    Finset.card_le_card (Finset.monotone_filter_right S fun x hx => by lia)
+  have h2 : (S.filter (· ≤ i + 1 + 1)).card ≤ (S.filter (· ≤ i + 1)).card + 1 :=
+    (Finset.card_le_card (t := insert (i + 2) (S.filter (· ≤ i + 1))) fun x hx => by
+      simp only [Finset.mem_filter, Finset.mem_insert] at hx ⊢
+      lia).trans (Finset.card_insert_le _ _)
+  lia
 
 /-- C2 (start): the shifts start at `1`. -/
 theorem head?_shifts {n : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 2 n) (hn : 1 ≤ n) :

@@ -93,38 +93,25 @@ lemma eval_insertPoly_one_of_isRoot {r : ℝ} (hr : P.IsRoot r) :
 /-- The degree bound. -/
 lemma natDegree_insertPoly_le (q : ℝ) (N h : ℕ) (P : ℝ[X]) :
     (insertPoly q N h P).natDegree ≤ P.natDegree + 1 := by
-  have hCX : ∀ a : ℝ, (C a * X : ℝ[X]).natDegree ≤ 1 := fun a =>
-    (natDegree_C_mul_le a X).trans natDegree_X_le
-  have hcomp : (P.comp (C q * X)).natDegree ≤ P.natDegree := by
-    refine (natDegree_comp_le).trans ?_
-    simpa using Nat.mul_le_mul_left P.natDegree (hCX q)
-  have hX : ∀ a : ℝ, (1 - C a * X : ℝ[X]).natDegree ≤ 1 := fun a =>
-    (natDegree_sub_le _ _).trans (by simpa using hCX a)
-  have h1X : (1 - X : ℝ[X]).natDegree ≤ 1 := by simpa using hX 1
-  have hlin : ∀ a b : ℝ, (C a * (1 - X) + C b * X : ℝ[X]).natDegree ≤ 1 := by
-    intro a b
-    refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-    · exact (natDegree_C_mul_le _ _).trans h1X
-    · exact (natDegree_C_mul_le _ _).trans (by simp)
+  have hCX : (C q * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
   unfold insertPoly
   split_ifs
-  · refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-    · exact (natDegree_mul_le).trans (by have := hlin h N; lia)
-    · rcases eq_or_ne P.natDegree 0 with h0 | h0
-      · rw [derivative_of_natDegree_zero h0, mul_zero, natDegree_zero]; lia
-      · refine (natDegree_mul_le).trans ?_
-        have h2 : (X * (1 - X) : ℝ[X]).natDegree ≤ 2 := by
-          refine natDegree_mul_le.trans ?_
-          have : (X : ℝ[X]).natDegree ≤ 1 := natDegree_X_le
-          lia
-        have := natDegree_derivative_lt h0
+  · have hL : (C (h : ℝ) * (1 - X) + C (N : ℝ) * X).natDegree ≤ 1 := by compute_degree
+    have hD : (X * (1 - X) * derivative P).natDegree ≤ P.natDegree + 1 := by
+      rcases eq_or_ne P.natDegree 0 with h0 | h0
+      · simp [derivative_of_natDegree_zero h0]
+      · have hX2 : (X * (1 - X) : ℝ[X]).natDegree ≤ 2 := by compute_degree
+        refine (natDegree_mul_le_of_le hX2 (natDegree_derivative_le P)).trans ?_
         lia
+    exact natDegree_add_le_of_degree_le
+      ((natDegree_mul_le_of_le hL le_rfl).trans (by lia)) hD
   · refine (natDegree_C_mul_le _ _).trans ((natDegree_sub_le _ _).trans (max_le ?_ ?_))
-    · refine natDegree_mul_le.trans ?_
-      have := (natDegree_C_mul_le (q ^ h) (1 - X)).trans h1X
-      lia
-    · have := hX (q ^ N)
-      exact natDegree_mul_le.trans (by lia)
+    · have hc : (P.comp (C q * X)).natDegree ≤ P.natDegree :=
+        natDegree_comp_le.trans (by nlinarith)
+      have hA : (C (q ^ h) * (1 - X) : ℝ[X]).natDegree ≤ 1 := by compute_degree
+      exact (natDegree_mul_le_of_le hA hc).trans (by lia)
+    · have hB : (1 - C (q ^ N) * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
+      exact (natDegree_mul_le_of_le hB le_rfl).trans (by lia)
 
 /-- Coefficients of `insertPoly` for `q ≠ 1`. -/
 lemma coeff_insertPoly_succ_of_ne_one (hq : q ≠ 1) (N h k : ℕ) (P : ℝ[X]) :
@@ -206,44 +193,35 @@ private lemma coeff_succ_degree_eq_zero {M : ℕ}
   · subst hh; push_cast; ring_nf
   · rw [this, add_comm h]; simp
 
-private lemma coeff_degree_pos (hq : 1 ≤ q) (hP : IsNegativeSimple P) {M : ℕ}
+private theorem coeff_degree_pos (hq : 1 ≤ q) (hP : IsNegativeSimple P) {M : ℕ}
     (hN : N = P.natDegree + 1 + M) (hh : h = M + 1) :
     0 < (insertPoly q N h P).coeff P.natDegree := by
   have hpd := coeff_pos_of_isNegativeSimple hP le_rfl
+  have hh0 : (0 : ℝ) < h := by exact_mod_cast (by lia : 0 < h)
   rcases hd : P.natDegree with _ | k
   · rw [hd] at hpd hN
-    by_cases h1 : q = 1
-    · subst h1
-      rw [coeff_insertPoly_one_zero]
-      have : (0 : ℝ) < h := by exact_mod_cast (by lia : 0 < h)
+    rcases hq.eq_or_lt with rfl | hq1
+    · rw [coeff_insertPoly_one_zero]
       positivity
-    · have hq1 : 1 < q := lt_of_le_of_ne hq (Ne.symm h1)
-      rw [coeff_insertPoly_zero_of_ne_one h1]
-      refine mul_pos (inv_pos.2 (sub_pos.2 hq1)) (mul_pos (sub_pos.2 ?_) hpd)
-      exact one_lt_pow₀ hq1 (by lia)
+    · rw [coeff_insertPoly_zero_of_ne_one hq1.ne']
+      exact mul_pos (inv_pos.2 (sub_pos.2 hq1))
+        (mul_pos (sub_pos.2 (one_lt_pow₀ hq1 (by lia))) hpd)
   · rw [hd] at hpd hN
     have hpk : 0 < P.coeff k := coeff_pos_of_isNegativeSimple hP (by lia)
-    by_cases h1 : q = 1
-    · subst h1
-      rw [coeff_insertPoly_one_succ]
-      have : (0 : ℝ) < h := by exact_mod_cast (by lia : 0 < h)
-      have hN' : (N : ℝ) - h - k = 1 := by
-        have hN2 : (N : ℝ) = k + 2 + M := by exact_mod_cast (by lia : N = k + 2 + M)
-        rw [hh]; push_cast; linarith
-      rw [hN']
+    rcases hq.eq_or_lt with rfl | hq1
+    · rw [coeff_insertPoly_one_succ]
+      have : (N : ℝ) - h - k = 1 := by
+        push_cast [hN, hh]
+        ring
+      rw [this]
       positivity
-    · have hq1 : 1 < q := lt_of_le_of_ne hq (Ne.symm h1)
-      rw [coeff_insertPoly_succ_of_ne_one h1]
-      have hN' : N = k + 1 + h := by lia
-      have e : q ^ h * (q ^ (k + 1) * P.coeff (k + 1) - q ^ k * P.coeff k) -
-          (P.coeff (k + 1) - q ^ N * P.coeff k) =
-          P.coeff (k + 1) * (q ^ (k + 1 + h) - 1) +
-            P.coeff k * (q ^ (h + k) * (q - 1)) := by
-        rw [hN']; ring
-      rw [e]
-      refine mul_pos (inv_pos.2 (sub_pos.2 hq1)) (add_pos_of_pos_of_nonneg
-        (mul_pos hpd (sub_pos.2 (one_lt_pow₀ hq1 (by lia)))) ?_)
-      exact mul_nonneg hpk.le (mul_nonneg (by positivity) (sub_pos.2 hq1).le)
+    · rw [coeff_insertPoly_succ_of_ne_one hq1.ne', show N = k + 1 + h by lia]
+      have h3 := sub_pos.2 hq1
+      have h4 := sub_pos.2 (one_lt_pow₀ hq1 (by lia : k + 1 + h ≠ 0))
+      have h5 : 0 < q ^ (h + k) := by positivity
+      refine mul_pos (inv_pos.2 h3) ?_
+      simp only [pow_add, pow_succ] at h4 h5 ⊢
+      nlinarith [mul_pos hpd h4, mul_pos hpk (mul_pos h5 h3)]
 
 /-- Exact degree and leading coefficient of `insertPoly` for negative simple `P`:
 the degree is `d + 1` for `h ≤ M` and drops to `d` for `h = M + 1`. -/

@@ -331,33 +331,18 @@ theorem rootCountGe_le_of_eq_sub {G A B : ℝ[X]} {c : ℝ}
     rootCountGe A x ≤ rootCount B x := by
   classical
   by_cases h : ∃ r ∈ A.roots, x ≤ r
-  · set T := A.roots.toFinset.filter (x ≤ ·) with hT
-    have hTne : T.Nonempty := by
-      obtain ⟨r, hr, hxr⟩ := h
-      exact ⟨r, Finset.mem_filter.mpr ⟨Multiset.mem_toFinset.mpr hr, hxr⟩⟩
-    have hmem := Finset.mem_filter.mp (T.min'_mem hTne)
-    set r := T.min' hTne
-    have hrA : r ∈ A.roots := Multiset.mem_toFinset.mp hmem.1
-    have heq : rootCountGe A x = rootCountGe A r := by
-      unfold rootCountGe
-      congr 1
-      refine Multiset.filter_congr fun s hs => ?_
-      constructor
-      · intro hxs
-        exact T.min'_le s (Finset.mem_filter.mpr ⟨Multiset.mem_toFinset.mpr hs, hxs⟩)
-      · intro hrs
-        exact hmem.2.trans hrs
-    have hA0 : A ≠ 0 := hGA.2.1.1
-    have := rootCountGe_le_rootCount_of_isRoot_of_eq_sub hGA hno hGB hGlc hBlc hc hB
-      ((mem_roots hA0).mp hrA) (hA1 r hrA)
+  · obtain ⟨r, hr, hmin⟩ := (A.roots.toFinset.filter (x ≤ ·)).exists_min_image id
+      (h.imp fun r hr => by simp [hr.1, hr.2])
+    simp only [Finset.mem_filter, Multiset.mem_toFinset, id] at hr hmin
+    have heq : rootCountGe A x = rootCountGe A r :=
+      congrArg Multiset.card (Multiset.filter_congr fun s hs =>
+        ⟨fun hxs => hmin s ⟨hs, hxs⟩, hr.2.trans⟩)
     rw [heq]
-    exact this.trans (rootCount_anti B hmem.2)
+    exact (rootCountGe_le_rootCount_of_isRoot_of_eq_sub hGA hno hGB hGlc hBlc hc hB
+      ((mem_roots hGA.2.1.1).mp hr.1) (hA1 r hr.1)).trans (rootCount_anti B hr.2)
   · push Not at h
-    have : rootCountGe A x = 0 := by
-      unfold rootCountGe
-      rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-      exact fun r hr => not_le.mpr (h r hr)
-    rw [this]
+    rw [rootCountGe, Multiset.card_eq_zero.2
+      (Multiset.filter_eq_nil.2 fun r hr => not_le.2 (h r hr))]
     exact Nat.zero_le _
 
 /-! ## R8': `T ≪ T(q t)` from a common interleaver `P` -/
@@ -379,10 +364,9 @@ theorem strictInterl_comp_C_mul_X_self_of_interl {P T : ℝ[X]} {q : ℝ} (hq : 
     StrictInterl T (T.comp (C q * X)) ∧ ∀ x, T.IsRoot x → ¬ (T.comp (C q * X)).IsRoot x := by
   have hq0 : 0 < q := by linarith
   obtain ⟨hT0, hTs, -, -, hTneg⟩ := hT
-  have hg0 := comp_C_mul_X_ne_zero hT0 hq0
-  have hgs : (T.comp (C q * X)).Splits :=
-    hTs.comp_of_natDegree_le_one ((natDegree_C_mul_le _ _).trans natDegree_X_le)
-  refine ⟨strictInterl_of_rootCount_bounds hT0 hTs hg0 hgs fun x => ?_, fun s hs hcs => ?_⟩
+  refine ⟨strictInterl_of_rootCount_bounds hT0 hTs (comp_C_mul_X_ne_zero hT0 hq0)
+    (hTs.comp_of_natDegree_le_one ((natDegree_C_mul_le _ _).trans natDegree_X_le)) fun x => ?_,
+    fun s hs hcs => ?_⟩
   · rw [rootCount_comp_C_mul_X T hq0]
     by_cases hx : x < 0
     · have h1 := rootCount_anti T (show q * x ≤ x by nlinarith)
@@ -390,27 +374,19 @@ theorem strictInterl_comp_C_mul_X_self_of_interl {P T : ℝ[X]} {q : ℝ} (hq : 
       have h3 := (rootCount_bounds_of_strictInterl hQT x).1
       rw [rootCount_comp_C_mul_X P hq0] at h3
       exact ⟨by lia, by lia⟩
-    · have hz : ∀ y, 0 ≤ y → rootCount T y = 0 := fun y hy => by
-        unfold rootCount
-        rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-        intro r hr
-        have := hTneg r hr
-        linarith
-      rw [hz x (not_lt.mp hx), hz (q * x) (by nlinarith [not_lt.mp hx])]
-      simp
-  · have hsr : s < 0 := hTneg s ((mem_roots hT0).mpr hs)
-    have hqs : T.IsRoot (q * s) := by simpa [IsRoot.def, eval_comp] using hcs
-    have hlt : q * s < s := by nlinarith
+    · have hz : ∀ y, 0 ≤ y → rootCount T y = 0 := fun y hy =>
+        Multiset.card_eq_zero.2 (Multiset.filter_eq_nil.2 fun r hr =>
+          not_lt.2 ((hTneg r hr).le.trans hy))
+      simp [hz x (not_lt.mp hx), hz (q * x) (by nlinarith [not_lt.mp hx])]
+  · have hqs : T.IsRoot (q * s) := by simpa [IsRoot.def, eval_comp] using hcs
+    have hlt : q * s < s := by nlinarith [hTneg s ((mem_roots hT0).mpr hs)]
     have a1 := rootCountGe_le_rootCount_of_lt T hlt
     have a2 := rootCount_add_one_le_rootCountGe hT0 hqs
     have a3 := (rootCountGe_bounds_of_strictInterl hPT (q * s)).2
-    have hPq : ¬ P.IsRoot (q * s) := by
-      intro h
-      exact hnoQ s hs (by simpa [IsRoot.def, eval_comp] using h)
+    have hPq : ¬ P.IsRoot (q * s) := fun h => hnoQ s hs (by simpa [IsRoot.def, eval_comp] using h)
     rw [rootCountGe_eq_rootCount_of_not_isRoot hPq] at a3
-    have a4 : rootCount P (q * s) = rootCount T s := by
-      rw [← rootCount_comp_C_mul_X P hq0 s]
-      exact rootCount_eq_of_strictInterl_of_isRoot_right hQT hs (hnoQ s hs)
+    have a4 := rootCount_eq_of_strictInterl_of_isRoot_right hQT hs (hnoQ s hs)
+    rw [rootCount_comp_C_mul_X P hq0] at a4
     have a5 := rootCount_add_one_le_rootCountGe hT0 hs
     lia
 
