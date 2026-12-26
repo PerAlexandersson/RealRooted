@@ -348,24 +348,17 @@ theorem neg_one_pow_mul_eval_sum_pos {ι : Type*} (s : Finset ι) {g : ι → �
       rootCount (g i) x = k)
     (hex : ∃ i ∈ s, g i ≠ 0) :
     0 < (-1 : ℝ) ^ k * (∑ i ∈ s, C (c i) * g i).eval x := by
-  have hterm : ∀ i ∈ s, g i ≠ 0 → 0 < c i * ((-1 : ℝ) ^ k * (g i).eval x) := by
+  have hterm : ∀ i ∈ s, g i ≠ 0 → 0 < (-1 : ℝ) ^ k * (C (c i) * g i).eval x := by
     intro i hi hgi
     obtain ⟨hs, hlc, hx, hk⟩ := hg i hi hgi
+    rw [eval_mul, eval_C, mul_left_comm]
     exact mul_pos (hc i hi) (hk ▸ neg_one_pow_rootCount_mul_eval_pos hs hlc hx)
   rw [eval_finsetSum, Finset.mul_sum]
-  refine Finset.sum_pos' (fun i hi => ?_) ?_
-  · by_cases hgi : g i = 0
-    · simp [hgi]
-    · have := hterm i hi hgi
-      simp only [eval_mul, eval_C]
-      linarith [show (-1 : ℝ) ^ k * (c i * (g i).eval x) =
-        c i * ((-1 : ℝ) ^ k * (g i).eval x) by ring]
-  · obtain ⟨i, hi, hgi⟩ := hex
-    refine ⟨i, hi, ?_⟩
-    have := hterm i hi hgi
-    simp only [eval_mul, eval_C]
-    linarith [show (-1 : ℝ) ^ k * (c i * (g i).eval x) =
-      c i * ((-1 : ℝ) ^ k * (g i).eval x) by ring]
+  obtain ⟨i, hi, hgi⟩ := hex
+  refine Finset.sum_pos' (fun j hj => ?_) ⟨i, hi, hterm i hi hgi⟩
+  by_cases hgj : g j = 0
+  · simp [hgj]
+  · exact (hterm j hj hgj).le
 
 /-- **Equal counts pass to the sum (common left interleaver).**  In the situation of
 `strictInterl_sum_of_strictInterl_left`, at a point `x` where the sum and every nonzero

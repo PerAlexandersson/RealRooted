@@ -199,27 +199,16 @@ open scoped Classical in
 theorem perronRoot_transpose_eq
     (A : Matrix n n ℝ) (hA_irred : A.IsIrreducible) :
     perronRoot A = perronRoot Aᵀ := by
-  obtain ⟨r, v, hr_pos, hv_pos, hv_eig⟩ :=
-    exists_positive_eigenvector_of_irreducible hA_irred
-  have hr_eq_perron : r = perronRoot A :=
-    eigenvalue_is_perron_root_of_positive_eigenvector
-      hA_irred hA_irred.nonneg hr_pos hv_pos hv_eig
-  have hAT_irred : Aᵀ.IsIrreducible :=
-    Matrix.IsIrreducible.transpose hA_irred
+  obtain ⟨r, v, hr_pos, hv_pos, hv_eig⟩ := exists_positive_eigenvector_of_irreducible hA_irred
+  have hAT_irred : Aᵀ.IsIrreducible := Matrix.IsIrreducible.transpose hA_irred
   obtain ⟨r', u, hr'_pos, hu_pos, hu_eig_T⟩ :=
     exists_positive_eigenvector_of_irreducible hAT_irred
-  have hr'_eq_perron : r' = perronRoot Aᵀ :=
-    eigenvalue_is_perron_root_of_positive_eigenvector
-      hAT_irred (fun i j ↦ hA_irred.nonneg j i) hr'_pos hu_pos hu_eig_T
-  have hu_eig_left : u ᵥ* A = r' • u := by
-    have : Aᵀ *ᵥ u = r' • u := hu_eig_T
-    simpa only [← Matrix.mulVec_transpose] using this
-  have hr_eq_r' : r = r' :=
-    eigenvalue_eq_of_positive_right_left_eigenvectors hv_pos hu_pos hv_eig hu_eig_left
-  calc
-    perronRoot A   = r   := by symm; simpa using hr_eq_perron
-    _                  = r'  := hr_eq_r'
-    _                  = perronRoot Aᵀ := hr'_eq_perron
+  rw [← eigenvalue_is_perron_root_of_positive_eigenvector
+      hA_irred hA_irred.nonneg hr_pos hv_pos hv_eig,
+    ← eigenvalue_is_perron_root_of_positive_eigenvector
+      hAT_irred (fun i j ↦ hA_irred.nonneg j i) hr'_pos hu_pos hu_eig_T]
+  exact eigenvalue_eq_of_positive_right_left_eigenvectors hv_pos hu_pos hv_eig
+    (by simpa only [← Matrix.mulVec_transpose] using hu_eig_T)
 
 omit [DecidableEq n] in
 open scoped Classical in

@@ -142,21 +142,16 @@ lemma not_pow_dvd_tDeriv_of_multiple
     ¬ (X - C a) ^ (p.rootMultiplicity a) ∣ tDeriv eps p := by
   set m := p.rootMultiplicity a with hm_def
   intro hdvd_T
-  have hdvd_p : (X - C a) ^ m ∣ p := pow_rootMultiplicity_dvd p a
-  have hdiff_eq : p - tDeriv eps p = C eps * p.derivative := by unfold tDeriv; simp
-  have hdvd_eps_p' : (X - C a) ^ m ∣ C eps * p.derivative :=
-    hdiff_eq ▸ dvd_sub hdvd_p hdvd_T
-  have hdvd_p' : (X - C a) ^ m ∣ p.derivative := by simp_all
-  have hm_le : m ≤ p.natDegree := by
-    calc m = p.roots.count a := (count_roots p).symm
-    _ ≤ p.roots.card := p.roots.count_le_card a
-    _ ≤ p.natDegree := card_roots' p
-  have hp'_ne : p.derivative ≠ 0 := by simp; lia
-  have hroot : p.IsRoot a := (rootMultiplicity_pos hp_ne).mp (by lia)
-  have hp'_mult : p.derivative.rootMultiplicity a = m - 1 :=
-    derivative_rootMultiplicity_of_root hroot
-  have : m ≤ p.derivative.rootMultiplicity a :=
-    (le_rootMultiplicity_iff hp'_ne).mpr hdvd_p'
+  have hdvd_p' : (X - C a) ^ m ∣ p.derivative := by
+    have := dvd_sub (pow_rootMultiplicity_dvd p a) hdvd_T
+    simp_all [tDeriv]
+  have hp'_mult := derivative_rootMultiplicity_of_root
+    ((rootMultiplicity_pos hp_ne).mp (by lia) : p.IsRoot a)
+  have hp'_ne : p.derivative ≠ 0 := by
+    rintro h
+    rw [h, rootMultiplicity_zero] at hp'_mult
+    lia
+  have := (le_rootMultiplicity_iff hp'_ne).mpr hdvd_p'
   lia
 
 /-- Exact multiplicity of T_ε at a multiple root. -/

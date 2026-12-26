@@ -48,23 +48,15 @@ private theorem parameter_crossing {n : ℕ} (h : Fin n → ℕ) (hh : Monotone 
   let f : ℕ → ℤ := fun k => if hk : k < n then -((h ⟨k, hk⟩ : ℤ) - k) else 0
   have hstep : ∀ k, (i : ℕ) ≤ k → k < (j : ℕ) → f (k + 1) ≤ Order.succ (f k) := by
     intro k _ hk
-    have hk' : k < n := lt_trans hk j.isLt
-    have hks : k + 1 < n := by lia
-    have hmono := hh (show (⟨k, hk'⟩ : Fin n) ≤ ⟨k + 1, hks⟩ by simp)
-    have hmono' : (h ⟨k, hk'⟩ : ℤ) ≤ (h ⟨k + 1, hks⟩ : ℤ) := by exact_mod_cast hmono
-    dsimp [f]
-    simp only [dite_eq_left hk', dite_eq_left hks]
-    change -((h ⟨k + 1, hks⟩ : ℤ) - (k + 1 : ℕ)) ≤
-      -((h ⟨k, hk'⟩ : ℤ) - k) + 1
-    push_cast
+    have hj' := j.isLt
+    have hmono : (h ⟨k, by lia⟩ : ℤ) ≤ h ⟨k + 1, by lia⟩ := mod_cast hh (by simp)
+    simp [f, show k < n by lia, show k + 1 < n by lia, Order.succ_eq_add_one]
     lia
   obtain ⟨k, hk, heq⟩ := Nat.exists_mem_Icc_eq_of_le_succ
     (f := f) (y := -c) hij hstep (by simpa [f, i.isLt] using neg_le_neg hi)
       (by simpa [f, j.isLt] using neg_le_neg hj)
-  have hkn : k < n := lt_of_le_of_lt hk.2 j.isLt
-  apply (mem_parameters h c).mpr
-  refine ⟨⟨k, hkn⟩, ?_⟩
-  simpa [f, hkn] using congrArg Neg.neg heq
+  have hkn := hk.2.trans_lt j.isLt
+  exact (mem_parameters h c).mpr ⟨⟨k, hkn⟩, by simpa [f, hkn] using congrArg Neg.neg heq⟩
 
 private theorem parameters_no_gaps {n : ℕ} (h : Fin n → ℕ) (hh : IsFerrers h)
     (hn : n ≠ 0) (c : ℤ)

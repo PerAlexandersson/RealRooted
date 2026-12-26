@@ -34,26 +34,13 @@ private theorem natDegree_starCTerm_le_sub {c : ℝ} {f g : ℝ[X]} {j : ℕ}
     (hj : j ≤ f.natDegree) :
     (starCTerm c f g j).natDegree ≤ f.natDegree + g.natDegree - j := by
   by_cases hjg : j ≤ g.natDegree
-  · unfold starCTerm
-    have hX : (X ^ j : ℝ[X]).natDegree ≤ j := natDegree_X_pow_le j
-    have hf := natDegree_iterate_derivative f j
+  · have hf := natDegree_iterate_derivative f j
     have hg := natDegree_iterate_derivative g j
-    have hCX : (C (c ^ j / (j.factorial : ℝ)) * X ^ j).natDegree ≤ j := by
-      refine natDegree_mul_le.trans ?_
-      have hC : (C (c ^ j / (j.factorial : ℝ)) : ℝ[X]).natDegree ≤ 0 := by simp
-      lia
-    have hCXf :
-        (C (c ^ j / (j.factorial : ℝ)) * X ^ j *
-          (derivative^[j]) f).natDegree ≤ f.natDegree := by
-      refine natDegree_mul_le.trans ?_
-      lia
-    refine natDegree_mul_le.trans ?_
+    refine (natDegree_mul_le_of_le (natDegree_mul_le_of_le
+      ((natDegree_C_mul_le _ _).trans (natDegree_X_pow_le j)) hf) hg).trans ?_
     lia
-  · have hzero : (derivative^[j]) g = 0 := by
-      apply iterate_derivative_eq_zero
-      lia
-    rw [starCTerm, hzero, mul_zero]
-    exact Nat.zero_le _
+  · rw [starCTerm, iterate_derivative_eq_zero (by lia : g.natDegree < j), mul_zero]
+    simp
 
 private theorem starC_eq_sum_starCTerm (c : ℝ) (f g : ℝ[X]) :
     starC c f g = ∑ j ∈ Finset.range (f.natDegree + 1), starCTerm c f g j :=

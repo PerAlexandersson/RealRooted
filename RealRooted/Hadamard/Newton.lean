@@ -43,24 +43,13 @@ theorem normalized_coeff_left_logConcave_of_splits_natDegree_le
     {n : ℕ} {p : ℝ[X]} (hpdeg : p.natDegree ≤ n) (hs : p.Splits) :
     (p.coeff 0 / (n.choose 0 : ℝ)) * (p.coeff 2 / (n.choose 2 : ℝ)) ≤
       (p.coeff 1 / (n.choose 1 : ℝ)) ^ 2 := by
-  set N : ℝ := (n : ℝ) with hN_def
   rcases le_or_gt 2 n with h2 | h2
   · have hpd :=
       two_mul_coeff_zero_mul_coeff_two_le_coeff_one_sq_of_splits_of_natDegree_le h2 hpdeg hs
-    have hN2 : (2 : ℝ) ≤ N := by rw [hN_def]; exact_mod_cast h2
-    have hNpos : (0 : ℝ) < N := by linarith
-    have hN1pos : (0 : ℝ) < N - 1 := by linarith
-    have hc0 : (n.choose 0 : ℝ) = 1 := by norm_num
-    have hc1 : (n.choose 1 : ℝ) = N := by rw [Nat.choose_one_right, hN_def]
-    have hc2 : (n.choose 2 : ℝ) = N * (N - 1) / 2 := by rw [Nat.cast_choose_two, hN_def]
-    rw [hc0, hc1, hc2]
-    have key1 :
-        p.coeff 0 / 1 * (p.coeff 2 / (N * (N - 1) / 2))
-          = 2 * (p.coeff 0 * p.coeff 2) / (N * (N - 1)) := by
-      field_simp
-    have key2 : (p.coeff 1 / N) ^ 2 = p.coeff 1 ^ 2 / N ^ 2 := by rw [div_pow]
-    rw [key1, key2, div_le_div_iff₀ (mul_pos hNpos hN1pos) (pow_pos hNpos 2)]
-    linarith [mul_le_mul_of_nonneg_right hpd hNpos.le, hpd]
+    have hN : (2 : ℝ) ≤ n := by exact_mod_cast h2
+    rw [Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_choose_two, Nat.cast_one, div_one,
+      div_pow, ← mul_div_assoc, div_le_div_iff₀ (by nlinarith) (by nlinarith)]
+    nlinarith [mul_le_mul_of_nonneg_right hpd (by linarith : (0 : ℝ) ≤ n)]
   · rw [Nat.choose_eq_zero_of_lt h2, Nat.cast_zero, div_zero, mul_zero]
     positivity
 

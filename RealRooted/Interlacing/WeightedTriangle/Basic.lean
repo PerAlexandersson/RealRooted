@@ -251,24 +251,18 @@ theorem natDegree_weightedTriangle_le (m j : ℕ) :
   | zero => simp
   | succ m ih =>
     rcases lt_or_ge m j with h | h
-    · rw [weightedTriangle_eq_zero_of_le (by lia), natDegree_zero]
-      exact Nat.zero_le _
+    · simp [weightedTriangle_eq_zero_of_le (by lia : m + 1 ≤ j)]
     rcases Nat.eq_zero_or_pos m with rfl | hm
     · obtain rfl : j = 0 := by lia
       simp
-    have hz : ∀ k N, m - 1 < N → (weightedTriangle a b u c w m k).coeff N = 0 :=
-      fun k N hN => coeff_eq_zero_of_natDegree_lt ((ih k).trans_lt hN)
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro N hN
-    obtain ⟨N, rfl⟩ : ∃ N', N = N' + 1 := ⟨N - 1, by lia⟩
+    refine natDegree_le_iff_coeff_eq_zero.2 fun | 0, hN => by lia | N + 1, hN => ?_
+    have hz0 (k) : (weightedTriangle a b u c w m k).coeff N = 0 :=
+      coeff_eq_zero_of_natDegree_lt ((ih k).trans_lt (by lia))
+    have hz1 (k) : (weightedTriangle a b u c w m k).coeff (N + 1) = 0 :=
+      coeff_eq_zero_of_natDegree_lt ((ih k).trans_lt (by lia))
     rcases Nat.eq_zero_or_pos j with rfl | hj
-    · rw [coeff_weightedTriangle_succ_zero hm.ne', hz 0 _ (by lia), hz 0 _ (by lia),
-        sum_eq_zero fun k _ => by rw [hz k _ (by lia), mul_zero]]
-      ring
-    · rw [coeff_weightedTriangle_succ_of_le hj.ne' h, hz 0 _ (by lia),
-        sum_eq_zero fun k _ => by rw [hz k _ (by lia), mul_zero],
-        sum_eq_zero fun k _ => by rw [hz k _ (by lia), mul_zero]]
-      ring
+    · simp [coeff_weightedTriangle_succ_zero hm.ne', hz0, hz1]
+    · simp [coeff_weightedTriangle_succ_of_le hj.ne' h, hz0, hz1]
 
 /-- The coefficient of `X ^ (m - 1)` is positive in every entry of row `m` when the `b m` and
 `u m` are positive and the `c m` and weights are nonnegative. -/

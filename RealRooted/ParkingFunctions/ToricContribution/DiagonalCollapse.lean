@@ -349,18 +349,10 @@ theorem one_sub_X_mul_triangleFamily_diagonal_eq_C_mul_rPolynomial
   intro k
   rw [coeff_risingEulerOperator, coeff_C_mul, coeff_C_mul,
     coeff_eulerTransformedPolynomial, coeff_rPolynomial]
-  by_cases hk : k ≤ m
-  · rw [ite_eq_left hk, ite_eq_left hk]
-    rw [show realRisingFactorial ((ε : ℝ) + 1 / 2 + k) d *
-          ((d.factorial : ℝ) * jCoeff m ε d *
-            eulerTransformedCoeff m ε d k) =
-        ((d.factorial : ℝ) * jCoeff m ε d) *
-          (realRisingFactorial ((ε : ℝ) + 1 / 2 + k) d *
-            eulerTransformedCoeff m ε d k) by ring,
-      realRisingFactorial_mul_eulerTransformedCoeff]
-    ring
-  · rw [ite_eq_right hk, ite_eq_right hk]
-    ring
+  split_ifs
+  · linear_combination ((d.factorial : ℝ) * jCoeff m ε d) *
+      realRisingFactorial_mul_eulerTransformedCoeff m ε d k
+  · simp
 
 end ToricContribution
 end ParkingFunctions

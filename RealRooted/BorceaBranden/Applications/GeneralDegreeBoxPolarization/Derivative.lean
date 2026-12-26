@@ -32,17 +32,8 @@ private theorem pderiv_rename_fst_eq_smul_clone
   let := Fintype.ofFinite σ
   rw [MvPolynomial.pderiv_rename_eq_sum_fiber]
   simp only [Finset.sum_filter, Fintype.sum_sigma]
-  rw [Finset.sum_eq_single i]
-  · simp_rw [show ∀ j : Fin (κ i),
-        MvPolynomial.rename Sigma.fst (MvPolynomial.pderiv ⟨i, j⟩ Q) =
-          MvPolynomial.rename Sigma.fst
-            (MvPolynomial.pderiv ⟨i, ⟨0, hki⟩⟩ Q) from fun j =>
-      rename_pderiv_block_clone_eq κ Q hsym i j ⟨0, hki⟩]
-    rw [MvPolynomial.smul_eq_C_mul]
-    simp
-  · intro j _ hji
-    simp [hji]
-  · simp
+  rw [Finset.sum_eq_single i (fun j _ hji => by simp [hji]) (by simp)]
+  simp [rename_pderiv_block_clone_eq κ Q hsym i _ ⟨0, hki⟩, MvPolynomial.smul_eq_C_mul]
 
 /-- Differentiating a polynomial in one coordinate agrees with differentiating
 one clone of its blockwise polarization, diagonally projecting, and multiplying

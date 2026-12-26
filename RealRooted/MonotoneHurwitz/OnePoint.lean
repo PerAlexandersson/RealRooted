@@ -184,24 +184,18 @@ private theorem natDegree_le_and_coeff_pos_of_recurrence {n : ℕ} {Q A B R : �
     (hR : R.natDegree ≤ n + 2 ∧ 0 ≤ R.coeff (n + 2)) :
     Q.natDegree ≤ n + 2 ∧ 0 < Q.coeff (n + 2) := by
   have hn : (n : ℝ) + 4 ≠ 0 := by positivity
-  have hdeg : (C ((n : ℝ) + 4) * Q).natDegree ≤ n + 2 := by
-    rw [hrec, mul_assoc]
-    refine (natDegree_add_le _ _).trans (max_le ((natDegree_sub_le _ _).trans
-      (max_le ((natDegree_C_mul_le _ _).trans (natDegree_mul_le.trans ?_))
-        ((natDegree_C_mul_le _ _).trans (by lia)))) hR.1)
-    have := natDegree_X_le (R := ℝ)
-    lia
-  rw [natDegree_C_mul hn] at hdeg
-  have hX : (X * A).coeff (n + 2) = A.coeff (n + 1) := coeff_X_mul A (n + 1)
+  have hdeg : Q.natDegree ≤ n + 2 := by
+    rw [← natDegree_C_mul hn, hrec]
+    refine natDegree_add_le_of_degree_le ((natDegree_sub_le _ _).trans (max_le ?_ ?_)) hR.1
+    · exact (natDegree_mul_le_of_le ((natDegree_C_mul_le _ _).trans natDegree_X_le)
+        hA.1).trans (by lia)
+    · exact (natDegree_C_mul_le _ _).trans (by lia)
   have hcoeff := congrArg (fun p => p.coeff (n + 2)) hrec
-  simp only [coeff_add, coeff_sub, coeff_C_mul, mul_assoc, hX,
+  simp only [coeff_add, coeff_sub, coeff_C_mul, mul_assoc, coeff_X_mul,
     coeff_eq_zero_of_natDegree_lt (show B.natDegree < n + 2 by lia), mul_zero, sub_zero]
     at hcoeff
-  refine ⟨hdeg, pos_of_mul_pos_right (a := (n : ℝ) + 4) ?_ (by positivity)⟩
-  rw [hcoeff]
-  have := hA.2
-  have := hR.2
-  positivity
+  exact ⟨hdeg, pos_of_mul_pos_right (a := (n : ℝ) + 4)
+    (hcoeff ▸ add_pos_of_pos_of_nonneg (mul_pos (by positivity) hA.2) hR.2) (by positivity)⟩
 
 private theorem natDegree_le_and_coeff_pos (g n : ℕ) :
     (J g n).natDegree ≤ n ∧ 0 < (J g n).coeff n := by

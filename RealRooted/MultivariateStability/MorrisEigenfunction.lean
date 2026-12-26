@@ -541,22 +541,10 @@ private theorem morrisDownsetCoords_intertwines {N q : ℕ}
           (morrisDOnDownset q lambda) z) =
       morrisDContinuous q N
         (morrisDownsetCoordsToDegree lambda hlambda z) := by
-  let e := (morrisDownsetFinBasis lambda hlambda).equivFun
-  change morrisDegreeEquiv q N
-      (morrisDownsetToDegree q lambda
-        (e.symm (e (morrisDOnDownset q lambda (e.symm z))))) =
-    morrisDCoords q N (morrisDegreeEquiv q N
-      (morrisDownsetToDegree q lambda (e.symm z)))
-  rw [e.symm_apply_apply]
-  simp only [morrisDCoords, endOnMorrisDegreeCoords,
-    LinearEquiv.conj_apply, LinearMap.comp_apply]
-  let d := morrisDegreeEquiv q N
-  let w := morrisDownsetToDegree q lambda (e.symm z)
-  change d (morrisDownsetToDegree q lambda
-      (morrisDOnDownset q lambda (e.symm z))) =
-    d (morrisDOnDegree q N (d.symm (d w)))
-  rw [d.symm_apply_apply]
-  congr 1
+  simp only [morrisDownsetCoordsToDegree, morrisDContinuous, morrisDCoords,
+    endOnMorrisDegreeCoords, LinearEquiv.conj_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, LinearMap.coe_toContinuousLinearMap']
+  rfl
 
 private theorem morrisDownsetCoords_polynomial {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q) (z :

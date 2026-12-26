@@ -26,25 +26,14 @@ theorem normalized_leadingCoeff_succ {d : ℝ} (hd : 0 < d) (h : ℝ) (j : ℕ) 
     (normalized d h (j + 1)).leadingCoeff =
       (d + j) * (normalized d h j).leadingCoeff := by
   have hdeg := (normalized_natDegree_and_leadingCoeff_pos hd h j).1
-  have hcoeff : (normalized d h j).coeff j = (normalized d h j).leadingCoeff := by
-    calc
-      _ = (normalized d h j).coeff (normalized d h j).natDegree :=
-        congrArg (fun k => (normalized d h j).coeff k) hdeg.symm
-      _ = _ := coeff_natDegree
-  have hfirst : ((X ^ 2 - 1) * (normalized d h j).derivative).coeff (j + 1) =
-      (j : ℝ) * (normalized d h j).leadingCoeff := by
-    have ht := RealRooted.coeff_mul_iterate_derivative_of_natDegree_le
-      (d := 1) (j := 1) (D := j) (A := (X ^ 2 - 1 : ℝ[X]))
-      (by compute_degree) hdeg.le
-    simpa [hcoeff, coeff_one] using ht
-  have hsecond : ((C d * X + C h) * normalized d h j).coeff (j + 1) =
-      d * (normalized d h j).leadingCoeff := by
-    have ht := RealRooted.coeff_mul_iterate_derivative_of_natDegree_le
-      (d := 1) (j := 0) (D := j) (A := C d * X + C h)
-      (by compute_degree) hdeg.le
-    simpa [hcoeff, coeff_one] using ht
+  have h1 := RealRooted.coeff_mul_iterate_derivative_of_natDegree_le
+    (d := 1) (j := 1) (A := (X ^ 2 - 1 : ℝ[X])) (by compute_degree) hdeg.le
+  have h0 := RealRooted.coeff_mul_iterate_derivative_of_natDegree_le
+    (d := 1) (j := 0) (A := C d * X + C h) (by compute_degree) hdeg.le
+  simp only [Function.iterate_one, Function.iterate_zero, id] at h1 h0
   rw [← coeff_natDegree, (normalized_natDegree_and_leadingCoeff_pos hd h (j + 1)).1,
-    normalized_succ, coeff_add, hfirst, hsecond]
+    normalized_succ, coeff_add, h1, h0, leadingCoeff, hdeg]
+  simp [coeff_one]
   ring
 
 /-- The normalized leading coefficient is exactly the real rising factorial. -/

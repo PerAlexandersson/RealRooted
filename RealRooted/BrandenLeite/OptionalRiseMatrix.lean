@@ -62,22 +62,10 @@ theorem optionalRiseMatrixFactor_mul_apply
       A i j + if 0 < i.val then
         a i * A ⟨i.val - 1, by lia⟩ j
       else 0 := by
-  rw [optionalRiseMatrixFactor, Matrix.add_mul,
-    Matrix.one_mul, Matrix.add_apply]
-  by_cases hi : 0 < i.val
-  · rw [ite_eq_left hi]
-    let s : Fin N := ⟨i.val - 1, by lia⟩
-    have his : s.succ = i := Fin.ext (by simp [s]; lia)
-    rw [← his, weightedLowerShift_mul_apply_succ]
-    simp [s]
-  · rw [ite_eq_right hi, add_zero]
-    have hsum : (weightedLowerShift a N * A) i j = 0 := by
-      rw [Matrix.mul_apply]
-      apply Finset.sum_eq_zero
-      intro k hk
-      rw [weightedLowerShift_apply, ite_eq_right, zero_mul]
-      lia
-    rw [hsum, add_zero]
+  rw [optionalRiseMatrixFactor, Matrix.add_mul, Matrix.one_mul, Matrix.add_apply]
+  cases i using Fin.cases with
+  | zero => simp [Matrix.mul_apply]
+  | succ s => exact congrArg _ (weightedLowerShift_mul_apply_succ a s A j)
 
 /-- Fixed-order product of position-dependent optional-rise factors. -/
 def optionalRiseMatrix (as : List (ℕ → ℝ)) (N : ℕ) :

@@ -203,26 +203,19 @@ theorem pointingModel_natDegree (n : ℕ) : (pointingModel n).natDegree = n / 2 
   by_cases hn : n ≤ 1
   · interval_cases n <;> simp
   have hd : 0 < n / 2 := by lia
-  have hpos : 0 < pointingCoefficient n (n / 2) := by
-    rw [pointingCoefficient]
-    apply Finset.sum_pos'
-    · intro m hm
-      unfold pointingTerm
+  have hpos : 0 < ∑ m ∈ Finset.range (n + 1), pointingTerm n m (n / 2) := by
+    refine Finset.sum_pos' (fun m _ => ?_) ⟨n / 2, Finset.mem_range.mpr (by lia), ?_⟩
+    · unfold pointingTerm
       split_ifs <;> positivity
-    · refine ⟨n / 2, Finset.mem_range.mpr (by lia), ?_⟩
+    · have := Nat.choose_pos (by lia : n / 2 ≤ n - n / 2)
+      have := Nat.choose_pos (by lia : n / 2 ≤ n + 1 - n / 2)
       rw [pointingTerm, ite_eq_right hd.ne', ite_eq_right hd.ne', Nat.choose_self]
-      have h1 : (0 : ℝ) < (n - n / 2).choose (n / 2) := by
-        exact_mod_cast Nat.choose_pos (by lia : n / 2 ≤ n - n / 2)
-      have h2 : (0 : ℝ) < (n + 1 - n / 2).choose (n / 2) := by
-        exact_mod_cast Nat.choose_pos (by lia : n / 2 ≤ n + 1 - n / 2)
       positivity
-  apply natDegree_eq_of_le_of_coeff_ne_zero
-  · rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
+  refine natDegree_eq_of_le_of_coeff_ne_zero
+    (natDegree_le_iff_coeff_eq_zero.mpr fun k hk => ?_) ?_ <;>
     rw [coeff_pointingModel_eq_pointingCoefficient]
-    exact pointingCoefficient_eq_zero_of_lt (by lia)
-  · rw [coeff_pointingModel_eq_pointingCoefficient]
-    exact hpos.ne'
+  · exact pointingCoefficient_eq_zero_of_lt (by lia)
+  · exact hpos.ne'
 
 /-- The model has exactly `n/2` negative real roots, counted with multiplicity. -/
 theorem pointingModel_roots_card (n : ℕ) : (pointingModel n).roots.card = n / 2 := by

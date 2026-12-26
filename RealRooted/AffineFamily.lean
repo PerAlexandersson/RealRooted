@@ -81,20 +81,12 @@ private lemma natDegree_shifted_pair_eq_succ_of_affine_family
       ∀ {s t : ℝ}, 0 < s → 0 < t →
         ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits)) :
     (g + X * f).natDegree = f.natDegree + 1 := by
-  have hdeg_right : g.natDegree ≤ f.natDegree + 1 :=
-    AffineFamily.natDegree_right_le_succ_of_affine_family hf0 hg0 hfnn hgnn haff
-  have hXf_pos : HasPosLeadingCoeff (X * f) :=
-    (hfnn.pos_leadingCoeff hf0).X_mul
-  have hg_pos : HasPosLeadingCoeff g := hgnn.pos_leadingCoeff hg0
-  rcases lt_or_eq_of_le hdeg_right with hlt | heq
-  · have hg_lt : g.natDegree < (X * f).natDegree := by simp_all
-    have hsum_deg : (g + X * f).natDegree = (X * f).natDegree :=
-      Polynomial.natDegree_add_eq_right_of_natDegree_lt hg_lt
-    simp_all
-  · have hg_eq : g.natDegree = (X * f).natDegree := by simp_all
-    have hsum_deg : (g + X * f).natDegree = (X * f).natDegree :=
-      natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff
-        hg_eq hg_pos hXf_pos |>.trans hg_eq
+  have hXf : (X * f).natDegree = f.natDegree + 1 := by simp [hf0]
+  rcases (AffineFamily.natDegree_right_le_succ_of_affine_family hf0 hg0 hfnn hgnn haff).lt_or_eq
+    with hlt | heq
+  · rw [natDegree_add_eq_right_of_natDegree_lt (by lia), hXf]
+  · rw [natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff (by lia)
+      (hgnn.pos_leadingCoeff hg0) (hfnn.pos_leadingCoeff hf0).X_mul]
     lia
 
 private theorem strictInterl_of_strictInterl_shifted_pair_sameDegree

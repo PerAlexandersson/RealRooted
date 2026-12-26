@@ -211,25 +211,18 @@ theorem parityRow_eq_comp (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (γ : ℝ
     parityRow A γ k = (parityRow A 0 k).comp (X - C γ) := by
   set ψ : ℝ[X] →+* ℝ[X] := Polynomial.compRingHom (X - C γ) with hψ
   have hD : PowerSeries.map ψ (hessenbergCoeffs (hessenbergDet A)) =
-      hessenbergCoeffs (hessenbergDet A) := by
-    ext k
-    simp [hψ]
+      hessenbergCoeffs (hessenbergDet A) :=
+    PowerSeries.ext fun k => by simp [hψ]
   have hden : PowerSeries.map ψ (parityDenominator A 0) = parityDenominator A γ := by
     simp only [parityDenominator, map_sub, map_add, map_mul, PowerSeries.map_C,
       PowerSeries.map_X, PowerSeries.map_expand, hD]
     simp only [hψ, Polynomial.coe_compRingHom_apply, map_zero, zero_mul,
       add_zero, X_comp, map_sub]
     ring
-  have key : parityDenominator A γ * PowerSeries.map ψ (parityRowSeries A 0) = 1 := by
-    rw [← hden, ← map_mul, parityDenominator_mul_parityRowSeries, map_one]
-  have hser : parityRowSeries A γ = PowerSeries.map ψ (parityRowSeries A 0) := by
-    calc parityRowSeries A γ = parityRowSeries A γ * 1 := (mul_one _).symm
-      _ = parityRowSeries A γ * (parityDenominator A γ *
-          PowerSeries.map ψ (parityRowSeries A 0)) := by rw [key]
-      _ = _ := by
-        rw [← mul_assoc, mul_comm (parityRowSeries A γ), parityDenominator_mul_parityRowSeries,
-          one_mul]
-  rw [parityRow, hser, PowerSeries.coeff_map]
-  rfl
+  have hser : parityRowSeries A γ = PowerSeries.map ψ (parityRowSeries A 0) :=
+    left_inv_eq_right_inv (a := parityDenominator A γ)
+      (by rw [mul_comm, parityDenominator_mul_parityRowSeries])
+      (by rw [← hden, ← map_mul, parityDenominator_mul_parityRowSeries, map_one])
+  simp [parityRow, hser, hψ]
 
 end RealRooted

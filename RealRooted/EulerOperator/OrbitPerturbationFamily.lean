@@ -72,19 +72,12 @@ theorem orbitPerturbationRow_recurrence (α r : ℝ) (n : ℕ) :
         ((n : ℝ[X]) + 2) * (C 2 * X + 1) *
           ((C 2 * X + 1) * orbitPerturbationRow α r (n + 1) +
             C (2 * α) * (X + 1) * (X * (orbitPerturbationRow α r (n + 1)).derivative)) := by
-  have hstep : ∀ k, (centeredEulerOrbit α (k + 1)).comp (C 2 * X + C 1) =
-      (C 2 * X + C 1) * (centeredEulerOrbit α k).comp (C 2 * X + C 1) +
-        C (2 * α) * (X + 1) * (X * ((centeredEulerOrbit α k).comp (C 2 * X + C 1)).derivative) :=
-    fun k ↦ by rw [centeredEulerOrbit_succ, centeredEulerStep_comp_two_mul_X_add_one]
-  have h3 : (centeredEulerOrbit α (n + 3)).comp (C 2 * X + C 1) = _ := hstep (n + 2)
-  have h2 : (centeredEulerOrbit α (n + 2)).comp (C 2 * X + C 1) = _ := hstep (n + 1)
-  simp only [orbitPerturbationRow, add_comp, mul_comp, sub_comp, C_comp, one_comp, X_pow_comp]
-  generalize (centeredEulerOrbit α (n + 3)).comp (C 2 * X + C 1) = P3 at *
-  generalize (centeredEulerOrbit α (n + 2)).comp (C 2 * X + C 1) = P2 at *
-  generalize (centeredEulerOrbit α (n + 1)).comp (C 2 * X + C 1) = P1 at *
-  clear hstep
-  simp only [derivative_add, derivative_mul, derivative_sub, derivative_C, derivative_one,
-    derivative_pow, derivative_X, derivative_ofNat, map_one, map_ofNat] at h2 h3 ⊢
+  have h3 := centeredEulerStep_comp_two_mul_X_add_one α (centeredEulerOrbit α (n + 2))
+  have h2 := centeredEulerStep_comp_two_mul_X_add_one α (centeredEulerOrbit α (n + 1))
+  simp only [← centeredEulerOrbit_succ] at h2 h3
+  simp only [orbitPerturbationRow, add_comp, mul_comp, sub_comp, C_comp, one_comp, X_pow_comp,
+    derivative_add, derivative_mul, derivative_sub, derivative_C, derivative_one, derivative_pow,
+    derivative_X, derivative_ofNat, map_one, map_ofNat] at h2 h3 ⊢
   push_cast at h2 h3 ⊢
   simp only [map_add, map_natCast, map_ofNat, map_one] at h2 h3 ⊢
   linear_combination ((n : ℝ[X]) + 1) * C r * h3 - ((n : ℝ[X]) + 2) * (2 * X + 1) * C r * h2
