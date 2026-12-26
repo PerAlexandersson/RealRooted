@@ -34,9 +34,9 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 12 | `RealRooted.StrictInterl.weightedSum_right_of_nonneg` | `RealRooted.WeightedSum` | Finite weighted Wagner theorem on the right: if every polynomial in the list precedes the same right-hand bound `h`, has positive leading coefficient, and all weights are nonnegative with at least one |
 | 12 | `RealRooted.strictInterl_of_stable_general` | `RealRooted.HermiteBiehler.Converse` |  |
 | 11 | `RealRooted.Interlaces.toStrictInterl` | `RealRooted.Basic.ProperPosition` |  |
+| 11 | `RealRooted.StrictInterl.of_natDegree_eq_zero_left` | `RealRooted.MaWang.Weak.DerivativeSign` | A degree-zero real polynomial is interlaced by any nonzero polynomial of degree at most one. |
+| 11 | `RealRooted.strictInterl_of_eval_mul_derivative_nonpos` | `RealRooted.MaWang.Weak.DerivativeSign` | **Interlacing from derivative signs.** Let `f` be real-rooted with simple roots and positive leading coefficient, and let `F` have positive leading coefficient and degree `deg f` or `deg f + 1`. |
 | 10 | `RealRooted.StrictInterl.of_degree_zero_degree_zero` | `RealRooted.ObreschkoffConverse.Derivative` | Degree-zero polynomials satisfy `StrictInterl` in both orientations. |
-| 10 | `RealRooted.StrictInterl.of_natDegree_eq_zero_left` | `RealRooted.MaWang.Weak.DerivativeSign` | A degree-zero real polynomial is interlaced by any nonzero polynomial of degree at most one. |
-| 10 | `RealRooted.strictInterl_of_eval_mul_derivative_nonpos` | `RealRooted.MaWang.Weak.DerivativeSign` | **Interlacing from derivative signs.** Let `f` be real-rooted with simple roots and positive leading coefficient, and let `F` have positive leading coefficient and degree `deg f` or `deg f + 1`. |
 | 9 | `RealRooted.StrictInterl.of_reverse_of_roots_sum_le` | `RealRooted.Basic.ProperPosition` | In the same-degree case, a reverse `StrictInterl g f` can be flipped back to `StrictInterl f g` once the root sums have the forward order. |
 | 9 | `RealRooted.reciprocalShift_reverses_strictInterl` | `RealRooted.ReciprocalShift.ProperPosition` | At a common degree bound, reciprocal shift reverses a strictly interlacing pair of PF polynomials. |
 | 9 | `RealRooted.strictInterl_of_eval_mul_derivative_neg` | `RealRooted.MaWang.CriticalSign` | Strict critical signs imply strict interlacing in the same-or-successor degree range. |
@@ -197,8 +197,8 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 |---:|---|---|---|
 | 4 | `RealRooted.SimpleNegRooted.one` | `RealRooted.EulerOperator.Darboux.NegativeRoots` |  |
 | 3 | `RealRooted.EulerBidiagonal.isNegativeSimple_rowsVar` | `RealRooted.EulerBidiagonal.VaryingRows` | Every varying-parameter row is negative-simple. |
-| 2 | `RealRooted.EulerBidiagonal.isNegativeSimple_one` | `RealRooted.EulerBidiagonal.Basic` | The constant polynomial `1` is negative-simple. |
 | 2 | `RealRooted.SimpleNegRooted.lagTwoEulerCore` | `RealRooted.EulerianTriangles.LagTwoOperators` | The auxiliary operator preserves simple negative roots. |
+| 1 | `RealRooted.DescentHit.IsNegativeSimple.C_mul` | `RealRooted.DescentHit.Insert` | Multiplying by a positive constant preserves `IsNegativeSimple`. |
 | 1 | `RealRooted.MultisetEulerianNarayana.simpleNegRooted_gammaOperator_of_pos_natDegree` | `RealRooted.CombinatorialExamples.MultisetEulerianNarayana.GammaOperator` | The gamma operator preserves simple negative zeros for a nonconstant input; the two alternatives record the exact even/odd output degree. |
 
 ## Splits
@@ -325,10 +325,10 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 
 | uses | theorem | module | doc |
 |---:|---|---|---|
+| 8 | `RealRooted.leadingCoeff_mul_coeff_pos_of_roots_neg` | `RealRooted.Hadamard.SchurSzegoSigns` | A nonzero real polynomial with only (real) negative roots has all its coefficients of the sign of the leading coefficient, up to the degree. |
 | 7 | `RealRooted.IsRealRootedIn.leadingCoeff_mul_eval_iterate_derivative_nonneg` | `RealRooted.RootLocation.DerivativeSigns` | **Derivatives to the right of the roots.** If every root of `q` is at most `x`, then every derivative of `q` at `x` has the sign of the leading coefficient of `q`. |
 | 6 | `Polynomial.Splits.exists_fin_eq_C_mul_prod` | `RealRooted.Mathlib.Algebra.Polynomial.Splits.FinRoots` | A splitting polynomial is its leading coefficient times the product of `X - C (r i)` over a vector `r` of its roots, listed with multiplicity. |
 | 6 | `RealRooted.derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos` | `RealRooted.DerivativeRecurrence.Degree` | `derivativeRecurrence_natDegree` and `derivativeRecurrence_leadingCoeff_pos` from one set of hypotheses. |
-| 6 | `RealRooted.leadingCoeff_mul_coeff_pos_of_roots_neg` | `RealRooted.Hadamard.SchurSzegoSigns` | A nonzero real polynomial with only (real) negative roots has all its coefficients of the sign of the leading coefficient, up to the degree. |
 | 5 | `RealRooted.leadingCoeff_derivProduct_pos` | `RealRooted.DerivativeProduct.Basic` | The leading coefficient of a derivative product of nonzero polynomials is positive when those of the factors are. |
 | 4 | `RealRooted.DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le` | `RealRooted.DegreeDropReversal` | Under the same hypotheses, the leading coefficient of the reflected polynomial is the original constant coefficient. |
 | 4 | `RealRooted.LiuOppositeSigns.leadingCoeff_deleteRootFactor_of_isRoot` | `RealRooted.LiuOppositeSigns.RootDeletion` |  |
@@ -385,7 +385,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 
 | uses | theorem | module | doc |
 |---:|---|---|---|
-| 619 | `RealRooted.EffectiveBKW.IntPoly2.eval_mul` | `RealRooted.EffectiveBKW.Certificate.ListPoly` | Evaluation commutes with bivariate multiplication. |
+| 621 | `RealRooted.EffectiveBKW.IntPoly2.eval_mul` | `RealRooted.EffectiveBKW.Certificate.ListPoly` | Evaluation commutes with bivariate multiplication. |
 | 427 | `RealRooted.EffectiveBKW.IntPoly2.eval_add` | `RealRooted.EffectiveBKW.Certificate.ListPoly` | Evaluation commutes with bivariate addition. |
 | 34 | `RealRooted.bezoutEntry.wronskian` | `RealRooted.Bezoutian.RootEvaluation` |  |
 | 21 | `RealRooted.eval_pos_of_all_roots_lt` | `RealRooted.WagnerRightSum.Sign` |  |
@@ -393,10 +393,10 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 14 | `RealRooted.eval_pos_of_hasNonnegCoeffs` | `RealRooted.Basic.Coefficients` | A nonzero polynomial with nonnegative coefficients is strictly positive at every strictly positive real argument. |
 | 14 | `RealRooted.wronskian_eval_nonneg_of_strictInterl` | `RealRooted.Wronskian.WeakForward` | Interlacing with positive leading coefficients gives global nonnegativity of the oriented Wronskian. |
 | 13 | `RealRooted.eval_complexify_ne_zero_of_splits_of_im_pos` | `RealRooted.HermiteBiehler.Basic` | A nonzero split real polynomial has no root in the open upper half-plane. |
+| 12 | `RealRooted.StrictInterl.eval_mul_derivative_pos_of_right_root_of_no_common` | `RealRooted.Interlacing.OuterDifference` | At a root of the right polynomial in a positive-leading interlacing pair with no common real root, the left value and right derivative have strictly the same sign. |
 | 12 | `RealRooted.isPFMultiplierSequence_inv_ascPochhammer` | `RealRooted.MultiplierSequence.InvPochhammer` | **The reciprocal rising factorials `1 / (α)_k`, for `α > 0`, form a PF multiplier sequence.** |
-| 11 | `RealRooted.StrictInterl.eval_mul_derivative_pos_of_right_root_of_no_common` | `RealRooted.Interlacing.OuterDifference` | At a root of the right polynomial in a positive-leading interlacing pair with no common real root, the left value and right derivative have strictly the same sign. |
+| 11 | `RealRooted.StrictInterl.eval_mul_derivative_nonpos_of_left_root` | `RealRooted.Interlacing.OuterDifference` | At a root of the left polynomial in a positive-leading interlacing pair, the right value and left derivative have nonpositive product. |
 | 11 | `RealRooted.setOf_eval_X_mul_X_add_one_nonpos` | `RealRooted.DerivativeProduct.KernelSufficiency` | The roots of the diamond weight `X * (X + 1)` where it is nonpositive form `[-1, 0]`. |
-| 10 | `RealRooted.StrictInterl.eval_mul_derivative_nonpos_of_left_root` | `RealRooted.Interlacing.OuterDifference` | At a root of the left polynomial in a positive-leading interlacing pair, the right value and left derivative have nonpositive product. |
 | 10 | `RealRooted.deriv2_mul_lt_deriv_sq_at_non_root` | `RealRooted.IteratedDerivativeShift` |  |
 | 10 | `RealRooted.eval_derivProduct_of_eval_eq_zero` | `RealRooted.DerivativeProduct.ProductPowerEvaluation` | At a zero of the weight, only the zeroth summand of a derivative product survives. |
 | 10 | `RealRooted.eval_hermiteBiehlerPolynomial` | `RealRooted.HermiteBiehler.Basic` |  |
@@ -545,7 +545,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 
 | uses | theorem | module | doc |
 |---:|---|---|---|
-| 69 | `RealRooted.StrictInterl.hasSimpleRoots_of_no_common_root` | `RealRooted.SimpleRoots` | A strictly interlacing pair with no common real root has simple real roots in both entries. |
+| 70 | `RealRooted.StrictInterl.hasSimpleRoots_of_no_common_root` | `RealRooted.SimpleRoots` | A strictly interlacing pair with no common real root has simple real roots in both entries. |
 | 63 | `RealRooted.IsRealRootedIn.mem_of_mem_roots` | `RealRooted.RootLocation.Basic` | Every multiset root of a polynomial rooted in `S` lies in `S`. |
 | 43 | `RealRooted.allComboRealRooted_of_strictInterl` | `RealRooted.ObreschkoffConverse.Forward` | Forward direction of Obreschkoff: if `f ≪ g` then all real combinations `αf + βg` are real-rooted (or zero). |
 | 37 | `RealRooted.IsRealRootedIn.X_sub_C` | `RealRooted.RootLocation.Basic` | A linear factor with root in `S` is rooted in `S`. |
