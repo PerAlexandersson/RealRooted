@@ -97,32 +97,12 @@ theorem exists_phase_mem_Ioo_avoidsZeros_aswKarlinPhasedSineVector
     ∃ phase : ℝ,
       phase ∈ Set.Ioo 0 ε ∧
         AswKarlinPhaseAvoidsZeros phase θ degree order blocks := by
-  classical
-  let bad : Set ℝ :=
-    ⋃ j : Fin (blocks * (degree + order - 1) + 1),
-      {phase : ℝ | Real.sin (phase + (j : ℕ) * θ) = 0}
-  have hbad_countable : bad.Countable := by
-    dsimp [bad]
-    exact Set.countable_iUnion fun j =>
-      aswKarlin_sine_zero_phase_set_countable ((j : ℕ) * θ)
-  by_contra hnone
-  have hIoo_subset_bad : Set.Ioo (0 : ℝ) ε ⊆ bad := by
-    intro phase hphase_mem
-    have hnot :
-        ¬ AswKarlinPhaseAvoidsZeros phase θ degree order blocks := by
-      exact fun havoid => hnone ⟨phase, hphase_mem, havoid⟩
-    rw [AswKarlinPhaseAvoidsZeros] at hnot
-    push Not at hnot
-    rcases hnot with ⟨j, hj⟩
-    exact Set.mem_iUnion.2 ⟨j, by
-      simpa [aswKarlinPhasedSineVector] using hj⟩
-  have hIoo_countable : (Set.Ioo (0 : ℝ) ε).Countable :=
-    hbad_countable.mono hIoo_subset_bad
-  have hIoo_not_countable : ¬ (Set.Ioo (0 : ℝ) ε).Countable := by
-    rw [← Cardinal.le_aleph0_iff_set_countable,
-      Cardinal.mk_Ioo_real hε, not_le]
-    exact Cardinal.aleph0_lt_continuum
-  exact hIoo_not_countable hIoo_countable
+  by_contra! hnone
+  refine (Cardinal.Real.Ioo_countable_iff.not.mpr (not_le.mpr hε))
+    ((Set.countable_iUnion fun j : Fin (blocks * (degree + order - 1) + 1) =>
+      aswKarlin_sine_zero_phase_set_countable ((j : ℕ) * θ)).mono fun phase hphase => ?_)
+  obtain ⟨j, hj⟩ := not_forall.mp (hnone phase hphase)
+  exact Set.mem_iUnion.2 ⟨j, by simpa [aswKarlinPhasedSineVector] using hj⟩
 
 /-- If a last unphased sampled angle is strictly below an integral multiple
 of `π`, there is a positive zero-avoiding phase preserving that strict

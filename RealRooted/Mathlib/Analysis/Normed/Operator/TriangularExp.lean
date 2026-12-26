@@ -91,39 +91,31 @@ private theorem norm_one_add_smul_le (M : Matrix m m ℝ) (c h : ℝ) (hh : 0 �
     nlinarith [hrow i]
   exact_mod_cast this
 
-private lemma exists_norm_exp_lt_one (M : Matrix m m ℝ) (c : ℝ) (hc : 0 < c)
+private theorem exists_norm_exp_lt_one (M : Matrix m m ℝ) (c : ℝ) (hc : 0 < c)
     (hrow : ∀ i, M i i + ∑ j ∈ Finset.univ.erase i, |M i j| ≤ -c) :
     ∃ h : ℝ, 0 < h ∧ ‖NormedSpace.exp (h • M)‖ < 1 := by
   have hd := hasDerivAt_exp_smul_const (𝕂 := ℝ) M (0 : ℝ)
   rw [hasDerivAt_iff_isLittleO_nhds_zero] at hd
-  have he := hd.def (half_pos hc)
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 he
-  have hS : 0 ≤ ∑ i, |M i i| := Finset.sum_nonneg fun i _ => abs_nonneg _
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 (hd.def (half_pos hc))
+  have hRpos : 0 < c + 1 + ∑ i, |M i i| := by positivity
   set R : ℝ := c + 1 + ∑ i, |M i i|
-  have hRpos : 0 < R := by linarith
   set h : ℝ := min (ε / 2) (1 / R) with hh
   have hpos : 0 < h := lt_min (half_pos hε) (by positivity)
-  have hhR : h * R ≤ 1 := by
-    have : h ≤ 1 / R := min_le_right _ _
-    rwa [le_div_iff₀ hRpos] at this
-  have hsum : ∀ i, |M i i| ≤ ∑ j, |M j j| := fun i =>
-    Finset.single_le_sum (f := fun j => |M j j|) (fun j _ => abs_nonneg _) (Finset.mem_univ i)
-  have hdiag : ∀ i, h * |M i i| ≤ 1 := fun i =>
-    (mul_le_mul_of_nonneg_left (by linarith [hsum i]) hpos.le).trans hhR
-  have hch : c * h ≤ 1 := by nlinarith
-  have h1 := norm_one_add_smul_le M c h hpos.le hch hdiag hrow
+  have hhR : h * R ≤ 1 := (le_div_iff₀ hRpos).mp (min_le_right _ _)
+  have hdiag : ∀ i, h * |M i i| ≤ 1 := fun i => (mul_le_mul_of_nonneg_left (by
+    linarith [Finset.single_le_sum (f := fun j => |M j j|) (fun j _ => abs_nonneg _)
+      (Finset.mem_univ i)]) hpos.le).trans hhR
+  have h1 := norm_one_add_smul_le M c h hpos.le
+    (by nlinarith [(by positivity : 0 ≤ ∑ i, |M i i|)]) hdiag hrow
   have h2 := hball (y := h) (by
     rw [dist_zero_right, Real.norm_eq_abs, abs_of_pos hpos]
     exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hε))
   simp only [zero_add, zero_smul, NormedSpace.exp_zero, one_mul, Real.norm_eq_abs,
     abs_of_pos hpos] at h2
   refine ⟨h, hpos, ?_⟩
-  rw [show NormedSpace.exp (h • M) =
-    (1 + h • M) + (NormedSpace.exp (h • M) - 1 - h • M) by abel]
-  calc _ ≤ ‖(1 : Matrix m m ℝ) + h • M‖ + ‖NormedSpace.exp (h • M) - 1 - h • M‖ :=
-        norm_add_le _ _
-    _ ≤ (1 - c * h) + c / 2 * h := add_le_add h1 h2
-    _ < 1 := by nlinarith
+  have := norm_add_le ((1 : Matrix m m ℝ) + h • M) (NormedSpace.exp (h • M) - 1 - h • M)
+  rw [add_add_sub_cancel, add_sub_cancel] at this
+  exact this.trans_lt ((add_le_add h1 h2).trans_lt (by nlinarith [mul_pos hc hpos]))
 
 private theorem tendsto_exp_of_norm_exp_lt_one (M : Matrix m m ℝ) (h : ℝ)
     (hh : 0 < h)

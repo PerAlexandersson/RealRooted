@@ -302,29 +302,15 @@ theorem exists_pos_isRoot_add_right_iff_eval_mul_neg
     (∃ μ : ℝ, 0 < μ ∧ (f + C μ * g).IsRoot x) ↔ f.eval x * g.eval x < 0 := by
   constructor
   · rintro ⟨μ, hμ, hroot⟩
-    have hroot_eval : f.eval x + μ * g.eval x = 0 := by
-      simpa [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C] using hroot
-    have hgx : g.eval x ≠ 0 := by
-      intro hgx
-      rw [hgx, mul_zero, add_zero] at hroot_eval
-      exact hfx hroot_eval
-    have hsquare : 0 < g.eval x * g.eval x := mul_self_pos.mpr hgx
-    have hf_eq : f.eval x = -μ * g.eval x := by linarith
-    rw [hf_eq]
-    nlinarith
+    simp only [IsRoot.def, eval_add, eval_mul, eval_C] at hroot
+    have hgx : g.eval x ≠ 0 := fun h => hfx (by simpa [h] using hroot)
+    rw [show f.eval x = -(μ * g.eval x) by linarith]
+    nlinarith [mul_pos hμ (mul_self_pos.mpr hgx)]
   · intro hmul
-    have hgx : g.eval x ≠ 0 := by
-      intro hgx
-      rw [hgx, mul_zero] at hmul
-      linarith
-    refine ⟨-f.eval x / g.eval x, ?_, ?_⟩
-    · have hsquare : 0 < g.eval x * g.eval x := mul_self_pos.mpr hgx
-      have hrewrite :
-          -f.eval x / g.eval x = -(f.eval x * g.eval x) / (g.eval x * g.eval x) := by
-        field_simp [hgx]
-      rw [hrewrite]
-      exact div_pos (by linarith) hsquare
-    · exact (isRoot_add_right_iff_parameter_eq (f := f) (g := g) (x := x) hgx).mpr rfl
+    have hgx : g.eval x ≠ 0 := fun h => by simp [h] at hmul
+    refine ⟨-f.eval x / g.eval x, ?_, (isRoot_add_right_iff_parameter_eq hgx).mpr rfl⟩
+    convert div_pos (neg_pos.mpr hmul) (mul_self_pos.mpr hgx) using 1
+    field_simp
 
 /-- If no positive right-pencil member vanishes at `x`, then the endpoint
 evaluations have the same sign. -/

@@ -79,32 +79,18 @@ private theorem exists_ordered_roots_of_mesh {p : ℝ[X]} {h : ℝ}
     ∃ r : Fin p.natDegree → ℝ, StrictMono r ∧ univ.val.map r = p.roots ∧
       ∀ i j, i < j → r i + h ≤ r j := by
   classical
-  let l := p.roots.sort (· ≤ ·)
-  have hl : l.length = p.natDegree := by
-    simpa only [l, Multiset.length_sort] using splits_iff_card_roots.mp hp.1
-  let r : Fin p.natDegree → ℝ := fun i => l.get (Fin.cast hl.symm i)
-  have hmono : Monotone r := by
-    exact fun i j hij => (Multiset.pairwise_sort p.roots (· ≤ ·)).rel_get_of_le hij
-  have hlinj : Function.Injective l.get := by
-    apply List.Nodup.injective_get
-    simpa only [l, ← Multiset.coe_nodup, Multiset.sort_eq] using hp.roots_nodup hh
-  have hrmono : StrictMono r := hmono.strictMono_of_injective
-    (hlinj.comp (Fin.cast_injective _))
-  have hrroots : univ.val.map r = p.roots := by
-    rw [Fin.univ_val_map, ← List.ofFn_congr hl l.get, List.ofFn_get]
-    exact Multiset.sort_eq ..
-  refine ⟨r, hrmono, hrroots, ?_⟩
-  intro i j hij
-  have himem : r i ∈ p.roots := by
-    rw [← hrroots]
-    exact Multiset.mem_map.mpr ⟨i, by simp, rfl⟩
-  have hjmem : r j ∈ p.roots := by
-    rw [← hrroots]
-    exact Multiset.mem_map.mpr ⟨j, by simp, rfl⟩
-  have hdist := ((Polynomial.MeshGE.iff_roots_nodup_pairwise_gap hh).mp hp).2.2
-    (r i) himem (r j) hjmem (hrmono hij).ne
-  rw [abs_of_nonpos (sub_nonpos.mpr (hrmono hij).le)] at hdist
-  linarith
+  have hnd := hp.roots_nodup hh
+  have hcard : p.roots.toFinset.card = p.natDegree := by
+    rw [Multiset.toFinset_card_of_nodup hnd, splits_iff_card_roots.mp hp.1]
+  have hmem := fun k => Multiset.mem_toFinset.1 (Finset.orderEmbOfFin_mem _ hcard k)
+  refine ⟨p.roots.toFinset.orderEmbOfFin hcard, OrderEmbedding.strictMono _, ?_, fun i j hij => ?_⟩
+  · have := congrArg Finset.val (Finset.map_orderEmbOfFin_univ p.roots.toFinset hcard)
+    rwa [Finset.map_val, Multiset.toFinset_val, hnd.dedup] at this
+  · have hlt := OrderEmbedding.strictMono (p.roots.toFinset.orderEmbOfFin hcard) hij
+    have hdist := ((Polynomial.MeshGE.iff_roots_nodup_pairwise_gap hh).mp hp).2.2 _ (hmem i) _
+      (hmem j) hlt.ne
+    rw [abs_of_nonpos (sub_nonpos.mpr hlt.le)] at hdist
+    linarith
 
 /-- A finite positive inverse average sends mesh-`h` PF polynomials to PF polynomials when
 all shifts lie in `[0,h]`. This is a root-location consequence, not a coefficient test. -/

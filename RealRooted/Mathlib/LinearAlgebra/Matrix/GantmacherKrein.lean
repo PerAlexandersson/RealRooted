@@ -297,27 +297,12 @@ theorem exists_norm_antitone_charpoly_compound_eq_prod
           ((X : ℂ[X]) - C (∏ k, μ (powersetEnum s k))) := by
   obtain ⟨ν, hν_char, hν_comp⟩ :=
     exists_charpoly_compound_eq_prod (A.map (algebraMap ℝ ℂ))
-  set σ : Equiv.Perm (Fin n) := Tuple.sort (fun i => ‖ν i‖) with hσ
-  set τ : Equiv.Perm (Fin n) := Fin.revPerm.trans σ with hτ
-  set μ : Fin n → ℂ := ν ∘ τ with hμ
-  have hanti : ∀ i j : Fin n, i ≤ j → ‖μ j‖ ≤ ‖μ i‖ := by
-    intro i j hij
-    have hm := Tuple.monotone_sort (fun i => ‖ν i‖)
-    have hrev : j.rev ≤ i.rev := Fin.rev_le_rev.mpr hij
-    simpa [hμ, hτ, Function.comp] using hm hrev
-  have hchar : (A.map (algebraMap ℝ ℂ)).charpoly = ∏ i, (X - C (μ i)) := by
-    rw [hν_char]
-    exact (Equiv.prod_comp τ fun i => (X : ℂ[X]) - C (ν i)).symm
-  refine ⟨μ, hanti, hchar, fun q => ?_⟩
-  calc
-    (compound q A).charpoly.map (algebraMap ℝ ℂ) =
-        ((compound q A).map (algebraMap ℝ ℂ)).charpoly :=
-      (charpoly_map (compound q A) (algebraMap ℝ ℂ)).symm
-    _ = (compound q (A.map (algebraMap ℝ ℂ))).charpoly := by rw [compound_map]
-    _ = ∏ s : Set.powersetCard (Fin n) q,
-          ((X : ℂ[X]) - C (∏ k, μ (powersetEnum s k))) := by
-      rw [hν_comp q]
-      exact (prod_powersetCard_comp_perm τ ν).symm
+  refine ⟨ν ∘ Tuple.sort (fun i => -‖ν i‖), fun i j hij => ?_, ?_, fun q => ?_⟩
+  · simpa using Tuple.monotone_sort (fun i => -‖ν i‖) hij
+  · rw [hν_char]
+    exact (Equiv.prod_comp _ fun i => (X : ℂ[X]) - C (ν i)).symm
+  · rw [← charpoly_map, ← compound_map, hν_comp q]
+    exact (prod_powersetCard_comp_perm _ ν).symm
 
 /-- A primitive compound has a selection product equal to its Perron root, which dominates all
 other selection products. -/

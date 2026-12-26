@@ -88,25 +88,18 @@ theorem exists_nonneg_sq_add_eq_zero_of_hermiteHomogeneous_eq_zero {x s : ℂ} {
   by_cases hs : s = 0
   · subst s
     rw [hermiteHomogeneous_zero_right] at h
-    have hx : x = 0 := by
-      by_cases hn : n = 0
-      · simp [hn] at h
-      · exact (pow_eq_zero_iff hn).mp h
-    exact ⟨0, le_rfl, by simp [hx]⟩
+    exact ⟨0, le_rfl, by simp [pow_eq_zero_iff'.mp h |>.1]⟩
   · obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq (-2 * s) (by decide : 0 < 2)
     have hw0 : w ≠ 0 := by
-      intro he
-      have hws : -2 * s ≠ 0 := mul_ne_zero (by norm_num) hs
-      apply hws
-      rw [← hw, he]
-      norm_num
+      rintro rfl
+      simp [hs] at hw
     have hroot : ((hermiteReal n).map Complex.ofRealHom).IsRoot (x / w) := by
       have hh := hermiteHomogeneous_mul hw (x / w) n
       rw [mul_div_cancel₀ x hw0, h] at hh
       exact (mul_eq_zero.mp hh.symm).resolve_left (pow_ne_zero _ hw0)
     obtain ⟨r, hr⟩ := (hermiteReal_splits n).mem_range_of_isRoot (hermiteReal_ne_zero n) hroot
-    have hr' : (r : ℂ) = x / w := hr
-    have hx : x = w * (r : ℂ) := by rw [hr', mul_div_cancel₀ x hw0]
+    have hx : x = w * (r : ℂ) := by
+      rw [show (r : ℂ) = x / w from hr, mul_div_cancel₀ x hw0]
     refine ⟨2 * r ^ 2, by positivity, ?_⟩
     rw [hx, mul_pow, hw]
     push_cast

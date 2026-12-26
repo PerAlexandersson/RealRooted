@@ -371,31 +371,20 @@ theorem exists_ordered_roots_of_average {w s : ι → ℝ} {a b : ℝ} {q : ℝ[
     ∃ z : Fin n → ℝ, StrictMono z ∧
       ∀ i, z i ∈ Set.Icc (r i - b) (r i - a) ∧ q.IsRoot (z i) := by
   classical
+  obtain ⟨i₀⟩ : Nonempty ι := not_isEmpty_iff.mp fun _ => by simp at hsum
   by_cases hk : ∃ k, 0 < w k ∧ a < s k
-  · have hz : ∀ i, ∃ z ∈ Set.Ico (r i - b) (r i - a), q.IsRoot z := by
-      intro i
+  · have hz : ∀ i, ∃ z ∈ Set.Ico (r i - b) (r i - a), q.IsRoot z := fun i => by
       simpa only [inverse_average] using exists_isRoot_inverse_Ico hw hsum hs (hr i) hk
     choose z hz using hz
-    refine ⟨z, ?_, fun i => ⟨⟨(hz i).1.1, (hz i).1.2.le⟩, (hz i).2⟩⟩
-    exact fun i j hij => ((hz i).1.2.trans_le (hgap i j hij)).trans_le (hz j).1.1
-  · have hsactive : ∀ i, w i ≠ 0 → s i = a := by
-      intro i hi
-      have hwi : 0 < w i := lt_of_le_of_ne (hw i) (Ne.symm hi)
-      exact le_antisymm (le_of_not_gt (fun h => hk ⟨i, hwi, h⟩)) (hs i).1
-    have hab : a ≤ b := by
-      by_contra hab
-      have hz : ∀ i, w i = 0 := by
-        intro i
-        by_contra hi
-        exact hab ((hsactive i hi).symm ▸ (hs i).2)
-      simp only [hz, sum_const_zero] at hsum
-      norm_num at hsum
-    refine ⟨fun i => r i - a, fun i j hij => sub_lt_sub_right (hrmono hij) a, ?_⟩
-    intro i
-    refine ⟨⟨sub_le_sub_left hab (r i), le_rfl⟩, ?_⟩
+    exact ⟨z, fun i j hij => ((hz i).1.2.trans_le (hgap i j hij)).trans_le (hz j).1.1,
+      fun i => ⟨⟨(hz i).1.1, (hz i).1.2.le⟩, (hz i).2⟩⟩
+  · have hsactive : ∀ i, w i ≠ 0 → s i = a := fun i hi =>
+      le_antisymm (le_of_not_gt fun h => hk ⟨i, lt_of_le_of_ne (hw i) hi.symm, h⟩) (hs i).1
+    refine ⟨fun i => r i - a, fun i j hij => sub_lt_sub_right (hrmono hij) a, fun i => ?_⟩
     have hi := hr i
     rw [average_eq_taylor hsum hsactive] at hi
-    simpa only [Polynomial.IsRoot.def, taylor_eval, sub_eq_add_neg] using hi
+    exact ⟨⟨sub_le_sub_left ((hs i₀).1.trans (hs i₀).2) (r i), le_rfl⟩, by
+      simpa only [Polynomial.IsRoot.def, taylor_eval, sub_eq_add_neg] using hi⟩
 
 /-- A polynomial of degree at most `n + 1` with zero positive averages at `n` separated
 sites splits over the reals. The single remaining factor has degree at most one. -/

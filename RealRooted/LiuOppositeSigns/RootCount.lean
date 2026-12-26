@@ -495,28 +495,17 @@ theorem exists_nonRoot_threshold_count_gt_eq_rootCountAtOrAbove
       (p.roots.filter (x' < ·)).card = rootCountAtOrAbove p x ∧
       (q.roots.filter (x' < ·)).card = rootCountAtOrAbove q x := by
   classical
-  set combined : Multiset ℝ := p.roots + q.roots with hcombined
-  have hmem_combined {r : ℝ} : r ∈ p.roots ∨ r ∈ q.roots → r ∈ combined := by simp [hcombined]
-  obtain ⟨x', hx'_lt, hgap⟩ := exists_threshold_no_mem_Ico_left combined x
-  have hfilter (s : Multiset ℝ) (hs : ∀ r ∈ s, r ∈ combined) :
-      s.filter (x' < ·) = s.filter (fun r => x ≤ r) := by
-    apply Multiset.filter_congr
-    intro r hr
-    constructor
-    · intro hx'r
-      rcases hgap r (hs r hr) with hrx' | hxr
-      · linarith
-      · exact hxr
-    · exact fun hxr => lt_of_lt_of_le hx'_lt hxr
-  refine ⟨x', hx'_lt, ?_, ?_, ?_, ?_⟩
-  · intro hxroot
-    rcases hgap x' (hmem_combined <| Or.inl <| (Polynomial.mem_roots hp_ne).mpr hxroot)
-      with hx' | hx' <;> linarith
-  · intro hxroot
-    rcases hgap x' (hmem_combined <| Or.inr <| (Polynomial.mem_roots hq_ne).mpr hxroot)
-      with hx' | hx' <;> linarith
-  · simp [rootCountAtOrAbove, hfilter p.roots fun r hr => hmem_combined (Or.inl hr)]
-  · simp [rootCountAtOrAbove, hfilter q.roots fun r hr => hmem_combined (Or.inr hr)]
+  obtain ⟨x', hx'_lt, hgap⟩ := exists_threshold_no_mem_Ico_left (p.roots + q.roots) x
+  have hiff : ∀ r ∈ p.roots + q.roots, x' < r ↔ x ≤ r := fun r hr =>
+    ⟨fun h => (hgap r hr).resolve_left h.not_gt, hx'_lt.trans_le⟩
+  have hnot : x' ∉ p.roots + q.roots := fun h =>
+    (hgap x' h).elim (lt_irrefl _) fun h' => h'.not_gt hx'_lt
+  refine ⟨x', hx'_lt, fun h => hnot (Multiset.mem_add.2 (.inl ((mem_roots hp_ne).2 h))),
+    fun h => hnot (Multiset.mem_add.2 (.inr ((mem_roots hq_ne).2 h))), ?_, ?_⟩
+  · exact congrArg Multiset.card
+      (Multiset.filter_congr fun r hr => hiff r (Multiset.mem_add.2 (.inl hr)))
+  · exact congrArg Multiset.card
+      (Multiset.filter_congr fun r hr => hiff r (Multiset.mem_add.2 (.inr hr)))
 
 /-- To prove Liu root-count compatibility, it is enough to prove the
 corresponding strict-upper count bound at common non-root thresholds. -/

@@ -85,23 +85,12 @@ theorem exists_pf_pos_zero_approximation_of_pf
       ∀ n, Tendsto (fun k => a k n) atTop (𝓝 (f n)) := by
   by_cases hfn : f = 0
   · subst f
-    let ε : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
-    let a : ℕ → ℕ → ℝ := fun k => (C (ε k) : ℝ[X]).coeff
-    have hεpos : ∀ k, 0 < ε k := by
-      intro k
-      dsimp [ε]
-      positivity
-    have hεlim : Tendsto ε atTop (𝓝 0) := by
-      simpa [ε] using
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    refine ⟨a, ?_, ?_, ?_⟩
-    · exact fun k => (IsPFPolynomial.of_C_nonneg (hεpos k).le).to_sequence
-    · intro k
-      simpa [a] using hεpos k
-    · intro n
-      cases n with
-      | zero => simpa [a] using hεlim
-      | succ n => simp [a]
+    refine ⟨fun k => (C (1 / ((k : ℝ) + 1)) : ℝ[X]).coeff,
+      fun k => (IsPFPolynomial.of_C_nonneg (by positivity)).to_sequence,
+      fun k => by simpa using k.cast_add_one_pos, fun n => ?_⟩
+    cases n with
+    | zero => simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+    | succ n => simp
   · exact exists_pf_pos_zero_approximation hf hfn
 
 /-- Composition rows of the positive-order part of any PF sequence are PF,
