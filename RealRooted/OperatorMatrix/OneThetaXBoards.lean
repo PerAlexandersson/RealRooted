@@ -249,63 +249,23 @@ private theorem exists_x_prefix_cut {n : ℕ} (f : Fin n → Letter)
     (halpha : ∀ j, f j = .theta ∨ f j = .x)
     (hxleft : ∀ {j l}, j < l → f l = .x → f j = .x) :
     ∃ c, c ≤ n ∧ ∀ j, f j = .x ↔ j.1 < c := by
-  classical
-  let thetaCols : Finset (Fin n) := Finset.univ.filter fun j ↦ f j = .theta
-  by_cases hempty : thetaCols = ∅
-  · refine ⟨n, le_rfl, fun j ↦ ⟨fun _ ↦ j.2, fun _ ↦ ?_⟩⟩
-    rcases halpha j with hj | hj
-    · have hjmem : j ∈ thetaCols := by
-        simpa only [thetaCols, Finset.mem_filter, Finset.mem_univ, true_and]
-      rw [hempty] at hjmem
-      simp at hjmem
-    · exact hj
-  · have hnonempty : thetaCols.Nonempty := Finset.nonempty_iff_ne_empty.mpr hempty
-    let c : Fin n := thetaCols.min' hnonempty
-    have hc_mem : c ∈ thetaCols := Finset.min'_mem thetaCols hnonempty
-    have hc_theta : f c = .theta := by
-      simpa only [thetaCols, Finset.mem_filter, Finset.mem_univ, true_and] using hc_mem
-    refine ⟨c.1, c.2.le, fun j ↦ ⟨?_, ?_⟩⟩
-    · intro hjx
-      by_contra hnot
-      have hcj : c ≤ j := by simpa using Nat.le_of_not_gt hnot
-      rcases hcj.eq_or_lt with hcj_eq | hcj_lt
-      · subst j
-        exact Letter.noConfusion (hc_theta.symm.trans hjx)
-      · exact Letter.noConfusion (hc_theta.symm.trans (hxleft hcj_lt hjx))
-    · intro hjc
-      rcases halpha j with hj | hj
-      · have hcj : c ≤ j := Finset.min'_le thetaCols j (by
-          simpa only [thetaCols, Finset.mem_filter, Finset.mem_univ, true_and])
-        exact False.elim ((not_le_of_gt (by simpa using hjc)) hcj)
-      · exact hj
+  by_cases h : ∃ j, f j = .theta
+  · obtain ⟨c, hc, hmin⟩ := wellFounded_lt.has_min {j | f j = .theta} h
+    refine ⟨c, c.2.le, fun j ↦ ⟨fun hj ↦ ?_, fun hjc ↦ ?_⟩⟩
+    · by_contra hnot
+      have hcj : c ≤ j := not_lt.1 hnot
+      exact Letter.noConfusion (hc.symm.trans (hcj.eq_or_lt.elim (· ▸ hj) (hxleft · hj)))
+    · exact (halpha j).resolve_left fun hj ↦ hmin j hj hjc
+  · exact ⟨n, le_rfl, fun j ↦ ⟨fun _ ↦ j.2, fun _ ↦ (halpha j).resolve_left fun hj ↦ h ⟨j, hj⟩⟩⟩
 
 private theorem exists_x_suffix_cut {m : ℕ} (f : Fin m → Letter)
     (hxbelow : ∀ {i k}, i < k → f i = .x → f k = .x) :
     ∃ r, r ≤ m ∧ ∀ i, f i = .x ↔ r ≤ i.1 := by
-  classical
-  let xRows : Finset (Fin m) := Finset.univ.filter fun i ↦ f i = .x
-  by_cases hempty : xRows = ∅
-  · refine ⟨m, le_rfl, fun i ↦ ⟨?_, ?_⟩⟩
-    · intro hix
-      have himem : i ∈ xRows := by simpa only [xRows, Finset.mem_filter, Finset.mem_univ, true_and]
-      rw [hempty] at himem
-      simp at himem
-    · intro him
-      exact False.elim ((not_le_of_gt i.2) him)
-  · have hnonempty : xRows.Nonempty := Finset.nonempty_iff_ne_empty.mpr hempty
-    let r : Fin m := xRows.min' hnonempty
-    have hr_mem : r ∈ xRows := Finset.min'_mem xRows hnonempty
-    have hr_x : f r = .x := by
-      simpa only [xRows, Finset.mem_filter, Finset.mem_univ, true_and] using hr_mem
-    refine ⟨r.1, r.2.le, fun i ↦ ⟨?_, ?_⟩⟩
-    · intro hix
-      simpa using Finset.min'_le xRows i (by
-        simpa only [xRows, Finset.mem_filter, Finset.mem_univ, true_and])
-    · intro hri
-      have hri' : r ≤ i := by simpa using hri
-      rcases hri'.eq_or_lt with rfl | hri_lt
-      · exact hr_x
-      · exact hxbelow hri_lt hr_x
+  by_cases h : ∃ i, f i = .x
+  · obtain ⟨r, hr, hmin⟩ := wellFounded_lt.has_min {i | f i = .x} h
+    refine ⟨r, r.2.le, fun i ↦ ⟨fun hi ↦ not_lt.1 (hmin i hi), fun hri ↦ ?_⟩⟩
+    exact (show r ≤ i from hri).eq_or_lt.elim (· ▸ hr) (hxbelow · hr)
+  · exact ⟨m, le_rfl, fun i ↦ ⟨fun hi ↦ (h ⟨i, hi⟩).elim, fun hi ↦ (not_le.2 i.2 hi).elim⟩⟩
 
 private theorem row_eq_of_mixed_row {m n : ℕ}
     (L : Fin m → Fin n → Letter) (hm : 2 ≤ m)

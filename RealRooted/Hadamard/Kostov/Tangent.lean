@@ -245,23 +245,11 @@ lemma exists_v_of_T (n : ℕ) (hn : 2 ≤ n) (T : ℝ[X]) (hT : T.natDegree ≤ 
     lia
   refine ⟨fun i => W.coeff (n - 2 - i.1), ?_⟩
   have hWv : Wv n (fun i => W.coeff (n - 2 - i.1)) = W := by
-    ext k
-    rw [Wv, finsetSum_coeff]
-    simp only [coeff_C_mul_X_pow]
-    by_cases hk : k ≤ n - 2
-    · rw [Finset.sum_eq_single ⟨n - 2 - k, by lia⟩]
-      · simp only
-        rw [ite_eq_left (by lia), show n - 2 - (n - 2 - k) = k by lia]
-      · intro j _ hj
-        rw [ite_eq_right]
-        intro h; apply hj; ext
-        simp only
-        have := j.2
-        lia
-      · simp
-    · rw [coeff_eq_zero_of_natDegree_lt (by lia)]
-      refine Finset.sum_eq_zero fun j _ => ?_
-      rw [ite_eq_right (by lia)]
+    conv_rhs => rw [W.as_sum_range' (n - 1) (by lia)]
+    rw [Wv, ← Fin.sum_univ_eq_sum_range (fun k => monomial k (W.coeff k)) (n - 1)]
+    exact Fintype.sum_equiv Fin.revPerm _ _ fun i ↦ by
+      rw [Fin.revPerm_apply, Fin.val_rev, show n - 1 - (i.1 + 1) = n - 2 - i.1 by lia,
+        C_mul_X_pow_eq_monomial]
   rw [Tv, hWv, ← hTW]
   simp
 

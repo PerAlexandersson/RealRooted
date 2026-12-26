@@ -380,24 +380,13 @@ theorem exists_whitneyTridiagonal_adjacent_pos {N : ℕ}
         (∀ i j, i.val + 1 < j.val → T i j = 0) ∧
         (∀ i : Fin N, 0 < T i.castSucc i.succ) ∧
         ∀ i : Fin N, 0 < T i.succ i.castSucc := by
-  obtain ⟨H, hH, hHdet, hHchar, hHtrailing, _, hHlower,
-      hHsuper, hHsub⟩ :=
+  obtain ⟨H, hH, hHdet, hHchar, hHtrailing, _, hHlower, hHsuper, hHsub⟩ :=
     exists_whitneyUpperHessenberg_adjacent_pos A hA hdet hsuper hsub
-  have hHT : H.transpose.IsTotallyNonneg := hH.toRect.transpose.toSquare
-  have hHTdet : H.transpose.det ≠ 0 := by simpa using hHdet
-  have hHTsuper : ∀ i : Fin N, 0 < H.transpose i.castSucc i.succ :=
-    hHsub
-  have hHTsub : ∀ i : Fin N, 0 < H.transpose i.succ i.castSucc :=
-    hHsuper
-  obtain ⟨T, hT, hTdet, hTchar, hTtrailing, hTupper, hTlower,
-      hTsuper, hTsub⟩ :=
-    exists_whitneyUpperHessenberg_adjacent_pos H.transpose hHT hHTdet
-      hHTsuper hHTsub
-  have hHTupper : ∀ i j, i.val + 1 < j.val → H.transpose i j = 0 :=
-    fun i j hij => hHlower j i hij
-  exact ⟨T, hT, hTdet,
-    hTchar.trans ((Matrix.charpoly_transpose H).trans hHchar),
+  obtain ⟨T, hT, hTdet, hTchar, hTtrailing, hTupper, hTlower, hTsuper, hTsub⟩ :=
+    exists_whitneyUpperHessenberg_adjacent_pos H.transpose hH.toRect.transpose.toSquare
+      (by simpa using hHdet) hHsub hHsuper
+  exact ⟨T, hT, hTdet, hTchar.trans ((Matrix.charpoly_transpose H).trans hHchar),
     hTtrailing.trans ((charpoly_transpose_submatrix_succ H).trans hHtrailing),
-    hTlower, hTupper hHTupper, hTsuper, hTsub⟩
+    hTlower, hTupper fun i j ↦ hHlower j i, hTsuper, hTsub⟩
 
 end Matrix

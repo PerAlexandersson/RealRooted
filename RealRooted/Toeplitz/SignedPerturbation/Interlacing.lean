@@ -269,19 +269,12 @@ theorem exists_roots_between (hR : 0 < R) (hA : perturbationA s c R ≤ R ^ 2 - 
     (row s c (m + 1)).continuous.comp_continuousOn
       ((continuousOn_reB_rho (s := s) (c := c) (R := R) hR hA hB).mono hsub)
   refine exists_zero_Ioo_of_mul_neg (gridAngle_lt (by lia : j - 1 < j)).le hcont ?_
-  have h1 := grid_sign hR.le hA hB m (j - 1) (by lia)
-  have h2 := grid_sign hR.le hA hB m j hj
+  have h3 := mul_pos (grid_sign hR.le hA hB m (j - 1) (by lia)) (grid_sign hR.le hA hB m j hj)
   have hj' : (-1 : ℝ) ^ (j - 1) * (-1) ^ j = -1 := by
     obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia⟩
-    rw [Nat.add_sub_cancel, pow_succ, ← mul_assoc, ← mul_pow]; simp
-  have h3 := mul_pos h1 h2
-  have e : ((-1 : ℝ) ^ (j - 1) * (row s c (m + 1)).eval (lam s c R (gridAngle m (j - 1)))) *
-      ((-1 : ℝ) ^ j * (row s c (m + 1)).eval (lam s c R (gridAngle m j))) =
-      -((row s c (m + 1)).eval (lam s c R (gridAngle m (j - 1))) *
-        (row s c (m + 1)).eval (lam s c R (gridAngle m j))) := by
-    linear_combination ((row s c (m + 1)).eval (lam s c R (gridAngle m (j - 1))) *
-        (row s c (m + 1)).eval (lam s c R (gridAngle m j))) * hj'
-  rw [e] at h3
+    rw [Nat.add_sub_cancel, pow_succ, ← mul_assoc, ← mul_pow]
+    simp
+  rw [mul_mul_mul_comm, hj'] at h3
   linarith
 
 /-- Two consecutive alternating-sign inequalities force a negative product. -/

@@ -132,23 +132,14 @@ lemma exists_two_isRoot_between_X_mul_sub_C_mul_of_left_roots_right_root_signs
     ∃ c₁ c₂ : ℝ,
       a < c₁ ∧ c₁ < y ∧ y < c₂ ∧ c₂ < b ∧
         (X * p - C μ * q).IsRoot c₁ ∧ (X * p - C μ * q).IsRoot c₂ := by
-  have hμ_neg : -μ < 0 := by linarith
-  have hfactor : 0 < -μ * y := mul_pos_of_neg_of_neg hμ_neg hy_neg
-  have hleft_sign :
-      (X * p - C μ * q).eval a * (X * p - C μ * q).eval y < 0 := by
-    rw [eval_X_mul_sub_C_mul_of_left_isRoot ha,
-      eval_X_mul_sub_C_mul_of_right_isRoot hy]
-    nlinarith
-  have hright_sign :
-      (X * p - C μ * q).eval y * (X * p - C μ * q).eval b < 0 := by
-    rw [eval_X_mul_sub_C_mul_of_right_isRoot hy,
-      eval_X_mul_sub_C_mul_of_left_isRoot hb]
-    nlinarith
-  obtain ⟨c₁, hac₁, hc₁y, hc₁_root⟩ :=
-    exists_isRoot_between_of_eval_mul_neg hay hleft_sign
-  obtain ⟨c₂, hyc₂, hc₂b, hc₂_root⟩ :=
-    exists_isRoot_between_of_eval_mul_neg hyb hright_sign
-  exact ⟨c₁, c₂, hac₁, hc₁y, hyc₂, hc₂b, hc₁_root, hc₂_root⟩
+  have hfactor : 0 < -μ * y := mul_pos_of_neg_of_neg (by linarith) hy_neg
+  obtain ⟨c₁, hac₁, hc₁y, hc₁⟩ := exists_isRoot_between_of_eval_mul_neg hay (by
+    rw [eval_X_mul_sub_C_mul_of_left_isRoot ha, eval_X_mul_sub_C_mul_of_right_isRoot hy]
+    nlinarith)
+  obtain ⟨c₂, hyc₂, hc₂b, hc₂⟩ := exists_isRoot_between_of_eval_mul_neg hyb (by
+    rw [eval_X_mul_sub_C_mul_of_right_isRoot hy, eval_X_mul_sub_C_mul_of_left_isRoot hb]
+    nlinarith)
+  exact ⟨c₁, c₂, hac₁, hc₁y, hyc₂, hc₂b, hc₁, hc₂⟩
 
 /-- If the right polynomial `q` has an even number of roots in `(a, b)`, counted
 with multiplicity, then its values at `a` and `b` have the same sign when `b` is

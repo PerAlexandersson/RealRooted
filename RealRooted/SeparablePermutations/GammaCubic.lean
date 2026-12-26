@@ -194,31 +194,23 @@ private theorem factorial_mul_coeff_compressionSourcePolynomial (N k : ℕ) :
     (k.factorial : ℝ) * 2 ^ N * (compressionSourcePolynomial N).coeff k =
       N.factorial * coeff N (Rk k) := by
   induction N generalizing k with
-  | zero =>
-    rw [compressionSourcePolynomial_zero, coeff_zero_Rk, Polynomial.coeff_one]
-    rcases k with _ | k <;> simp
+  | zero => rcases k with _ | k <;> simp [coeff_zero_Rk, Polynomial.coeff_one]
   | succ N ih =>
     rw [show ((N + 1).factorial : ℝ) * coeff (N + 1) (Rk k) =
         N.factorial * coeff N (d⁄dX (Rk k)) by
-      rw [← coeff_succ_Rk_mul, Nat.factorial_succ]
-      push_cast
+      rw [← coeff_succ_Rk_mul, Nat.factorial_succ, Nat.cast_mul]
       ring]
     rw [compressionSourcePolynomial_succ, aux_coeff_rec, coeff_derivative_split]
     rcases k with _ | k
     · rw [derivative_Rk_zero]
       have := ih 0
-      simp only [ite_true, Nat.factorial_zero, Nat.cast_one, one_mul, Nat.cast_zero, add_zero,
-        zero_add] at this ⊢
-      rw [show (2 : ℝ⟦X⟧) = C 2 from (map_ofNat C 2).symm, coeff_C_mul, pow_succ]
+      simp [pow_succ] at this ⊢
       linear_combination ((N : ℝ) + 2) * this
     · rw [derivative_Rk_succ]
       have h1 := ih k
       have h2 := ih (k + 1)
       simp only [ite_eq_right (Nat.succ_ne_zero k), Nat.add_sub_cancel, map_add] at h1 h2 ⊢
-      rw [show 2 * ((k : ℝ⟦X⟧) + 1) = C (2 * ((k : ℝ) + 1)) by
-          rw [map_mul, map_add, map_natCast, map_one, map_ofNat],
-        show 2 * (k : ℝ⟦X⟧) + 4 = C (2 * (k : ℝ) + 4) by
-          rw [map_add, map_mul, map_natCast, map_ofNat, map_ofNat], coeff_C_mul, coeff_C_mul]
+      simp only [mul_add, add_mul, mul_assoc, map_add, coeff_ofNat_mul, coeff_natCast_mul, mul_one]
       rw [Nat.factorial_succ] at h2 ⊢
       push_cast at h1 h2 ⊢
       rw [pow_succ]

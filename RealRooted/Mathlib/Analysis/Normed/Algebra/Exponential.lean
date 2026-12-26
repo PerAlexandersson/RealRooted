@@ -55,28 +55,14 @@ theorem exp_apply_of_eigenvector {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (T : E →L[ℝ] E) (x : E) (c : ℝ) (hx : T x = c • x) :
     NormedSpace.exp T x = Real.exp c • x := by
-  have hpow : ∀ n : ℕ, (T ^ n) x = c ^ n • x := by
-    intro n
+  have hpow (n : ℕ) : (T ^ n) x = c ^ n • x := by
     induction n with
     | zero => simp
-    | succ n ih =>
-        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hx,
-          pow_succ, smul_smul]
-  have hs : Summable fun n : ℕ => (n.factorial : ℝ)⁻¹ • T ^ n := by
-    simpa only [NormedSpace.expSeries_apply_eq] using
-      NormedSpace.expSeries_summable T
-  rw [NormedSpace.exp_eq_tsum ℝ]
-  change (∑' n : ℕ, (n.factorial : ℝ)⁻¹ • T ^ n) x = _
-  rw [show (∑' n : ℕ, (n.factorial : ℝ)⁻¹ • T ^ n) x =
-      ∑' n : ℕ, ((n.factorial : ℝ)⁻¹ • T ^ n) x by
-    simpa using (ContinuousLinearMap.apply ℝ E x).map_tsum hs]
-  simp_rw [smul_apply, hpow, smul_smul]
-  have hc : Summable fun n : ℕ => (n.factorial : ℝ)⁻¹ * c ^ n := by
-    simpa [div_eq_mul_inv, mul_comm] using
-      Real.summable_pow_div_factorial c
-  rw [hc.tsum_smul_const x]
-  congr 1
-  rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum ℝ]
-  congr
+    | succ n ih => simp [pow_succ', ih, hx, smul_smul, mul_comm]
+  have h1 := (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) T).mapL (ContinuousLinearMap.apply ℝ E x)
+  have h2 := (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) c).smul_const x
+  rw [← Real.exp_eq_exp_ℝ] at h2
+  simp only [ContinuousLinearMap.apply_apply, smul_apply, hpow, smul_smul, smul_eq_mul] at h1 h2
+  exact h1.unique h2
 
 end ContinuousLinearMap

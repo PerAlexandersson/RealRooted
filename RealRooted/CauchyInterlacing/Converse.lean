@@ -43,19 +43,11 @@ theorem exists_vecMulVec_add_sortedEigenvalues_eq {n : ℕ}
   let ν : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (fun i ↦ μ i.rev)
   have hν : ν ∈ LeiteTomei.polytopeF
       (fun i ↦ hA.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i)) := by
-    intro i
-    constructor
-    · simpa only [eigenvaluesInc_eq_sortedEigenvalues_rev] using hlower i.rev
-    · intro hi
-      let j : Fin n := (⟨i.val + 1, hi⟩ : Fin n).rev
-      have hj : j.val + 1 < n := by simp [j]; lia
-      simp only [eigenvaluesInc_eq_sortedEigenvalues_rev]
-      change μ i.rev ≤ sortedEigenvalues A hA j
-      have hidx : (⟨j.val + 1, hj⟩ : Fin n) = i.rev := by
-        apply Fin.ext
-        simp only [j, Fin.val_rev]
-        lia
-      simpa only [hidx] using hupper j hj
+    refine fun i ↦ ⟨by simpa only [eigenvaluesInc_eq_sortedEigenvalues_rev] using hlower i.rev,
+      fun hi ↦ ?_⟩
+    simp only [eigenvaluesInc_eq_sortedEigenvalues_rev]
+    refine le_of_eq_of_le (congrArg μ (Fin.ext ?_))
+      (hupper (⟨i.val + 1, hi⟩ : Fin n).rev ?_) <;> simp <;> lia
   obtain ⟨v, hv⟩ := LeiteTomei.exists_mapF_eq_of_mem_polytopeF hA hν
   refine ⟨v.ofLp, funext fun i ↦ ?_⟩
   have h := congrArg (fun w : EuclideanSpace ℝ (Fin n) ↦ w i.rev) hv

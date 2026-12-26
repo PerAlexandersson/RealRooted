@@ -110,32 +110,20 @@ theorem exists_shiftedJacobiMonic_interior_nodes
         shiftedJacobiMonic m (c - 1) (d - 1) =
           Finset.univ.prod (fun i : Fin m => (X : ℝ[X]) - C (t i)) := by
   cases m with
-  | zero =>
-      let t : Fin 0 → ℝ := Fin.elim0
-      refine ⟨t, ?_, ?_, ?_⟩
-      · exact fun i => Fin.elim0 i
-      · exact fun i => Fin.elim0 i
-      · simp [shiftedJacobiMonic_zero]
+  | zero => exact ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0, by simp [shiftedJacobiMonic_zero]⟩
   | succ n =>
       have hα : -1 < c - 1 := by linarith
       have hβ : -1 < d - 1 := by linarith
       obtain ⟨t, _, htinj, hroot, _⟩ :=
-        exists_quasiJacobiPolynomial_orderedRoots (q := n + 1) (by lia)
-          hα hβ (τ := 0)
-      refine ⟨t, htinj, ?_, ?_⟩
-      · intro i
-        have hmonicRoot :
-            (shiftedJacobiMonic (n + 1) (c - 1) (d - 1)).IsRoot (t i) := by
+        exists_quasiJacobiPolynomial_orderedRoots (q := n + 1) (by lia) hα hβ (τ := 0)
+      refine ⟨t, htinj, fun i => ?_, ?_⟩
+      · have hmonicRoot : (shiftedJacobiMonic (n + 1) (c - 1) (d - 1)).IsRoot (t i) := by
           simpa [quasiJacobiPolynomial] using hroot i
-        have hshiftedRoot :
-            (shiftedJacobi (n + 1) (c - 1) (d - 1)).IsRoot (t i) := by
-          rw [Polynomial.IsRoot.def,
-            shiftedJacobi_eq_leading_mul_monic (n + 1) hα hβ]
-          simp [Polynomial.IsRoot.def.mp hmonicRoot]
-        exact shiftedJacobi_isRoot_mem_Ioo (n + 1) hα hβ hshiftedRoot
-      · have hnodal := nodal_eq_quasiJacobiPolynomial (q := n + 1)
-          (by lia) hα hβ t htinj hroot
-        simpa [Lagrange.nodal, quasiJacobiPolynomial] using hnodal.symm
+        refine shiftedJacobi_isRoot_mem_Ioo (n + 1) hα hβ ?_
+        rw [Polynomial.IsRoot.def, shiftedJacobi_eq_leading_mul_monic (n + 1) hα hβ]
+        simp [Polynomial.IsRoot.def.mp hmonicRoot]
+      · simpa [Lagrange.nodal, quasiJacobiPolynomial] using
+          (nodal_eq_quasiJacobiPolynomial (q := n + 1) (by lia) hα hβ t htinj hroot).symm
 
 /-- At `δ = 0`, the finite Jacobi deformation is the
 monic image product over a complete interior Jacobi node family. -/

@@ -66,26 +66,18 @@ private theorem exists_unitsConj_zero_column [IsAlgClosed K] {m : Type*} [Fintyp
       M = (P⁻¹).val * A * P.val ∧ ∀ i, i ≠ i₀ → M i i₀ = 0 := by
   obtain ⟨μ, v, hv0, hAv⟩ := exists_mulVec_eq_smul A
   obtain ⟨i₀, hvi₀⟩ := Function.ne_iff.1 hv0
-  set P₀ : Matrix m m K := (1 : Matrix m m K).updateCol i₀ v with hP₀def
-  have hdet : P₀.det = v i₀ := by
-    have h1 : cramer (1 : Matrix m m K) v i₀ = v i₀ := by rw [cramer_one]; rfl
-    rwa [cramer_apply] at h1
-  have hPunit : IsUnit P₀ :=
-    (isUnit_iff_isUnit_det _).2 (by rw [hdet]; exact hvi₀.isUnit)
-  obtain ⟨P, hP⟩ := hPunit
-  set M : Matrix m m K := (P⁻¹).val * A * P.val with hMdef
+  obtain ⟨P, hP⟩ : IsUnit ((1 : Matrix m m K).updateCol i₀ v) :=
+    (isUnit_iff_isUnit_det _).2 (by rw [← cramer_apply, cramer_one]; exact hvi₀.isUnit)
   have h1 : P.val *ᵥ Pi.single i₀ 1 = v := by
     rw [hP, mulVec_single_one]
     ext i
-    simp [hP₀def]
-  have h2 : (P⁻¹).val *ᵥ v = Pi.single i₀ 1 := by
-    rw [← h1, mulVec_mulVec, Units.inv_mul, one_mulVec]
-  have hcol : M *ᵥ Pi.single i₀ 1 = μ • Pi.single i₀ 1 := by
-    rw [hMdef, ← mulVec_mulVec, ← mulVec_mulVec, h1, hAv, mulVec_smul, h2]
-  refine ⟨i₀, P, M, hMdef, fun i hi => ?_⟩
-  have h := congrFun hcol i
+    simp
+  have h := congrFun (show ((P⁻¹).val * A * P.val) *ᵥ Pi.single i₀ 1 = μ • Pi.single i₀ 1 by
+    rw [← mulVec_mulVec, ← mulVec_mulVec, h1, hAv, mulVec_smul, ← h1, mulVec_mulVec,
+      Units.inv_mul, one_mulVec])
+  refine ⟨i₀, P, _, rfl, fun i hi => ?_⟩
   rw [mulVec_single_one] at h
-  simpa [Pi.single_apply, hi] using h
+  simpa [Pi.single_apply, hi] using h i
 
 /-- A triangular conjugation on the lower summand extends across a singleton summand. -/
 private theorem exists_unitsConj_blockTriangular_sum {ι κ : Type*} [Fintype ι]

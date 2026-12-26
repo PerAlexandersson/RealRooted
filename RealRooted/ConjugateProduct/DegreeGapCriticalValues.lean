@@ -51,22 +51,15 @@ theorem exists_root_abs_le_of_critical_bound {p : ℝ[X]} (hp : p.Splits)
     rw [← Multiset.coe_card, hrs, ← hp.natDegree_eq_card_roots]
   have hls : ss.length = p.derivative.natDegree := by
     rw [← Multiset.coe_card, hss, ← hder.2.natDegree_eq_card_roots]
-  have hlen : ss.length + 1 = rs.length := by lia
-  have hsslen : 2 ≤ ss.length := by lia
-  have hbounds := RealRooted.listInterlaces_getD_bounds ss rs hinter hlen
-  have hsroot (i : ℕ) (hi : i < ss.length) : p.derivative.IsRoot (ss.getD i 0) := by
-    apply isRoot_of_mem_roots
-    rw [← hss, Multiset.mem_coe]
-    exact getD_mem_of_lt ss i hi
-  have hs₀ := hcrit _ (hsroot 0 (by lia))
-  have hs₁ := hcrit _ (hsroot 1 (by lia))
-  refine ⟨rs.getD 1 0, ?_, ?_⟩
-  · apply isRoot_of_mem_roots
-    rw [← hrs, Multiset.mem_coe]
-    exact getD_mem_of_lt rs 1 (by lia)
-  · have hlo := hbounds.2 0 (by lia)
-    have hhi := hbounds.1 1 (by lia)
-    exact abs_le.mpr ⟨(abs_le.mp hs₀).1.trans hlo, hhi.trans (abs_le.mp hs₁).2⟩
+  have hroot (xs : List ℝ) (q : ℝ[X]) (h : (↑xs : Multiset ℝ) = q.roots) (i : ℕ)
+      (hi : i < xs.length) : q.IsRoot (xs.getD i 0) :=
+    isRoot_of_mem_roots (h ▸ Multiset.mem_coe.2 (getD_mem_of_lt xs i hi))
+  have hbounds := RealRooted.listInterlaces_getD_bounds ss rs hinter (by lia)
+  have hs₀ := hcrit _ (hroot ss _ hss 0 (by lia))
+  have hs₁ := hcrit _ (hroot ss _ hss 1 (by lia))
+  exact ⟨rs.getD 1 0, hroot rs _ hrs 1 (by lia),
+    abs_le.mpr ⟨(abs_le.mp hs₀).1.trans (hbounds.2 0 (by lia)),
+      (hbounds.1 1 (by lia)).trans (abs_le.mp hs₁).2⟩⟩
 
 /-- The explicit coefficient bound contains the entire real-rooted level interval
 in degree at least three. This justifies the code's strict test `T > Cφ`. -/
