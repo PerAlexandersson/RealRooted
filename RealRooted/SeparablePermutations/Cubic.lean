@@ -18,35 +18,18 @@ private lemma gammaBasisTerm_mul (a b i j : ℕ) (hi : 2 * i ≤ a) (hj : 2 * j 
   rw [hsub, pow_add]
   ring
 
-private lemma gammaTransform_mul_of_natDegree_le {a b : ℕ} {p q : ℝ[X]}
+private theorem gammaTransform_mul_of_natDegree_le {a b : ℕ} {p q : ℝ[X]}
     (hp : p.natDegree ≤ a / 2) (hq : q.natDegree ≤ b / 2) :
     gammaTransform (a + b) (p * q) = gammaTransform a p * gammaTransform b q := by
-  rw [p.as_sum_range_C_mul_X_pow' (n := a / 2 + 1) (by lia),
-    q.as_sum_range_C_mul_X_pow' (n := b / 2 + 1) (by lia)]
-  simp only [Finset.mul_sum, Finset.sum_mul]
-  simp_rw [gammaTransform_finset_sum]
-  simp only [gammaTransform_C_mul, mul_assoc]
-  simp only [Finset.sum_mul, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hi' : i ≤ b / 2 := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-  have hj' : j ≤ a / 2 := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-  have hij : i + j ≤ (a + b) / 2 := by lia
-  rw [show X ^ j * (C (q.coeff i) * X ^ i) =
-      C (q.coeff i) * X ^ (i + j) by
-        rw [pow_add]
-        ring]
-  have hpa : gammaTransform a (X ^ j) = gammaBasisTerm a j := by
-    simpa using (gammaTransform_C_mul_X_pow (D := a) (i := j) 1 (by lia))
-  have hqb : gammaTransform b (X ^ i) = gammaBasisTerm b i := by
-    simpa using (gammaTransform_C_mul_X_pow (D := b) (i := i) 1 (by lia))
-  have hbasis : gammaBasisTerm a j * gammaBasisTerm b i =
-      gammaBasisTerm (a + b) (i + j) := by
-    rw [gammaBasisTerm_mul a b j i (by lia) (by lia)]
-    simp [Nat.add_comm]
-  rw [gammaTransform_C_mul_X_pow _ hij, hpa, hqb, ← hbasis]
+  rw [p.as_sum_range' (a / 2 + 1) (by lia), q.as_sum_range' (b / 2 + 1) (by lia),
+    Finset.sum_mul_sum]
+  simp only [gammaTransform_finset_sum, Finset.sum_mul_sum, monomial_mul_monomial,
+    gammaTransform_monomial]
+  refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun j hj => ?_
+  rw [Finset.mem_range] at hi hj
+  rw [ite_eq_left (by lia : i ≤ a / 2), ite_eq_left (by lia : j ≤ b / 2),
+    ite_eq_left (by lia : i + j ≤ (a + b) / 2), ← gammaBasisTerm_mul a b i j (by lia) (by lia)]
+  simp only [C_mul]
   ring
 
 private lemma gammaTransform_succ_of_natDegree_le (d : ℕ) (p : ℝ[X])

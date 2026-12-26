@@ -63,26 +63,19 @@ theorem generalStep_alternating_signs (κ a b u v : ℝ) (q : ℝ[X]) (m : ℕ) 
         (generalStep κ a b u v q).eval (L :: (A ++ [0]))[j] := by
   intro j hj
   have hlen : (L :: (A ++ [0])).length = m + 2 := by simp [hAlen]
-  cases j with
-  | zero =>
-      simp only [hlen, List.getElem_cons_zero]
-      simpa using hLT
-  | succ j =>
-      simp only [List.getElem_cons_succ]
-      by_cases hjm : j < m
-      · have hjA : j < A.length := by lia
-        rw [List.getElem_append_left hjA]
-        have h := hAsign j hjA
-        have : (L :: (A ++ [0])).length - 1 - (j + 1) = m - j := by lia
-        rwa [this]
-      · have hjm' : j = m := by
-          have : j < A.length + 1 := by simpa using hj
-          lia
-        subst hjm'
-        rw [List.getElem_append_right (by lia)]
-        have : (L :: (A ++ [0])).length - 1 - (j + 1) = 0 := by lia
-        rw [this]
-        simpa [hAlen] using hT0
+  rcases j with _ | j
+  · simpa [hlen] using hLT
+  · simp only [List.getElem_cons_succ]
+    rcases lt_or_ge j m with hjm | hjm
+    · have hjA : j < A.length := by lia
+      rw [List.getElem_append_left hjA,
+        show (L :: (A ++ [0])).length - 1 - (j + 1) = m - j by lia]
+      exact hAsign j hjA
+    · obtain rfl : j = m := by
+        simp at hj
+        lia
+      rw [List.getElem_append_right (by lia)]
+      simpa [hlen, hAlen] using hT0
 
 /-- The sample points `L, A₀, …, A_{m-1}, 0` are strictly increasing. -/
 theorem pairwise_lt_cons_append_zero {A : List ℝ} {L : ℝ} {m : ℕ} (hm : 1 ≤ m)

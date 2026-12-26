@@ -491,28 +491,17 @@ theorem forall_realStableOrZero_or_symbol_or_negRight_of_preserves
   by_cases hcross : ∃ W : σ → ℂ,
       (∀ i, 0 < (W i).im) ∧ shiftedBoxOrientationValue κ T W = 0
   · obtain ⟨W, hW, horient⟩ := hcross
-    exact Or.inl
-      (forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
-        hT W hW horient)
-  · have hne : ∀ W, (∀ i, 0 < (W i).im) →
-        shiftedBoxOrientationValue κ T W ≠ 0 :=
-      fun W hW horient ↦ hcross ⟨W, hW, horient⟩
-    let W₀ : σ → ℂ := fun _ => Complex.I
-    have hW₀ : ∀ i, 0 < (W₀ i).im := by simp [W₀]
-    rcases lt_or_gt_of_ne (hne W₀ hW₀) with hneg₀ | hpos₀
-    · right
-      right
-      apply algebraicSymbolNegRight_realStable_of_orientation_neg hT
+    exact Or.inl (forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero hT W hW horient)
+  · push Not at hcross
+    have hW₀ : ∀ i, 0 < ((fun _ => Complex.I : σ → ℂ) i).im := by simp
+    rcases lt_or_gt_of_ne (hcross _ hW₀) with hneg₀ | hpos₀
+    · refine Or.inr (Or.inr (algebraicSymbolNegRight_realStable_of_orientation_neg hT ?_))
       intro W hW
-      rcases lt_or_gt_of_ne (hne W hW) with hneg | hpos
-      · exact hneg
-      · have hposAtBase :=
-          (shiftedBoxOrientationValue_pos_iff_of_ne_zero T hne hW₀ hW).2 hpos
-        exact ((not_lt_of_ge hneg₀.le) hposAtBase).elim
-    · right
-      left
-      apply algebraicSymbol_realStable_of_orientation_pos hT
-      exact fun W hW => (shiftedBoxOrientationValue_pos_iff_of_ne_zero T hne hW₀ hW).1 hpos₀
+      refine (lt_or_gt_of_ne (hcross W hW)).resolve_right fun hpos => ?_
+      exact not_lt_of_ge hneg₀.le
+        ((shiftedBoxOrientationValue_pos_iff_of_ne_zero T hcross hW₀ hW).2 hpos)
+    · refine Or.inr (Or.inl (algebraicSymbol_realStable_of_orientation_pos hT ?_))
+      exact fun W hW => (shiftedBoxOrientationValue_pos_iff_of_ne_zero T hcross hW₀ hW).1 hpos₀
 
 end BorceaBranden
 end RealRooted

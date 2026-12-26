@@ -30,33 +30,14 @@ namespace RealRooted
       gammaTransform d gamma - gammaTransform d delta := by
   rw [sub_eq_add_neg, gammaTransform_add, gammaTransform_neg, sub_eq_add_neg]
 
-private lemma gammaBasisTerm_euler_derivative (d i : ℕ) (hi : 2 * i ≤ d) :
+private theorem gammaBasisTerm_euler_derivative (d i : ℕ) (hi : 2 * i ≤ d) :
     X * (X + 1) * (gammaBasisTerm d i).derivative =
       C (i : ℝ) * (1 - X) * gammaBasisTerm d i +
         C (d : ℝ) * X * gammaBasisTerm d i := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hi
-  rcases i with _ | i
-  · rcases r with _ | r
-    · simp [gammaBasisTerm]
-    · simp only [gammaBasisTerm, Nat.add_sub_cancel_left, pow_zero, one_mul,
-        derivative_pow, Nat.add_sub_cancel, derivative_add,
-        derivative_X, derivative_one, add_zero, mul_one]
-      push_cast
-      norm_num [map_ofNat, map_natCast]
-      rw [pow_succ]
-      ring
-  · simp only [gammaBasisTerm]
-    have hsub : 2 * (i + 1) + r - 2 * (i + 1) = r := by lia
-    rw [hsub]
-    simp only [derivative_mul, derivative_pow]
-    rcases r with _ | r
-    · norm_num [map_ofNat, map_natCast]
-      ring
-    · simp only [Nat.add_sub_cancel, derivative_add, derivative_X,
-        derivative_one, add_zero, mul_one]
-      push_cast
-      norm_num [map_ofNat, map_natCast]
-      ring
+  rw [gammaBasisTerm, Nat.add_sub_cancel_left]
+  rcases i with _ | i <;> rcases r with _ | r <;>
+    simp [derivative_mul, derivative_pow, map_ofNat] <;> ring
 
 /-- The Euler derivative of a gamma transform is the transform of the Euler
 derivative of its gamma polynomial, plus the ambient-degree term. -/

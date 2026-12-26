@@ -76,28 +76,20 @@ theorem gaussianEval_hermiteAuxiliary_eq_insertionRow (β γ c : ℝ) (t : ℂ) 
       (insertionRow (markedBlockWeights
         (C (γ + c * β ^ 2) * X ^ 2 + C (2 * c * β) * X ^ 3 + C c * X ^ 4)) n).eval₂
           Complex.ofRealHom t := by
-  let w := markedBlockWeights
-    (C (γ + c * β ^ 2) * X ^ 2 + C (2 * c * β) * X ^ 3 + C c * X ^ 4)
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    rcases n with (_ | _ | _ | _ | n)
-    · simp [hermiteAuxiliary, insertionRow_zero]
-    · simp [hermiteAuxiliary, insertionRow_succ, markedBlockWeights]
-    · rw [gaussianEval_hermiteAuxiliary_two, insertionRow_quartic_two]
-      simp only [eval₂_add, eval₂_one, eval₂_mul, eval₂_C, eval₂_X, Complex.ofRealHom_eq_coe]
-      push_cast
-      ring
-    · rw [gaussianEval_hermiteAuxiliary_three, insertionRow_quartic_three]
-      simp only [eval₂_add, eval₂_one, eval₂_mul, eval₂_C, eval₂_X, Complex.ofRealHom_eq_coe]
-      push_cast
-      ring
-    · have hg := gaussianEval_hermiteAuxiliary_add_four (β : ℂ) (γ : ℂ) (c : ℂ) t n
-      dsimp only at hg
-      rw [hg, insertionRow_quartic_add_four]
-      rw [ih (n + 3) (by lia), ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-      simp only [eval₂_add, eval₂_mul, eval₂_C, eval₂_X, eval₂_pow, map_add, map_mul, map_pow,
-        Complex.ofRealHom_eq_coe, Complex.ofReal_natCast]
-      push_cast
-      ring
+  refine Nat.strong_induction_on n fun n ih => ?_
+  rcases n with (_ | _ | _ | _ | n)
+  · simp [hermiteAuxiliary, insertionRow_zero]
+  · simp [hermiteAuxiliary, insertionRow_succ, markedBlockWeights]
+  · rw [gaussianEval_hermiteAuxiliary_two, insertionRow_quartic_two]
+    simp [eval₂_pow]
+    ring
+  · rw [gaussianEval_hermiteAuxiliary_three, insertionRow_quartic_three]
+    simp [eval₂_pow]
+    ring
+  · have hg := gaussianEval_hermiteAuxiliary_add_four (β : ℂ) (γ : ℂ) (c : ℂ) t n
+    dsimp only at hg
+    rw [hg, insertionRow_quartic_add_four, ih (n + 3) (by lia), ih (n + 2) (by lia),
+      ih (n + 1) (by lia), ih n (by lia)]
+    simp [eval₂_pow]
 
 end RealRooted.ExponentialRows

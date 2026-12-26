@@ -89,8 +89,7 @@ theorem gaussianEval_comp_ne_zero_of_strictInterl {f g : ℝ[X]}
       gaussianEval (-(h : ℂ)) ((complexify f).comp (X + C (q : ℂ))) = 0) := by
   let P := (hermiteBiehlerPolynomial f g).comp (X + C (q : ℂ))
   have hbelow (z : ℂ) (hz : P.IsRoot z) : z.im < 0 := by
-    change ((hermiteBiehlerPolynomial f g).comp _).IsRoot z at hz
-    simp only [isRoot_comp, eval_add, eval_X, eval_C] at hz
+    simp only [P, isRoot_comp, eval_add, eval_X, eval_C] at hz
     rcases lt_trichotomy z.im 0 with hn | he | hp
     · exact hn
     · have heq : z = (z.re : ℂ) := Complex.ext (by simp) (by simpa using he)
@@ -98,15 +97,10 @@ theorem gaussianEval_comp_ne_zero_of_strictInterl {f g : ℝ[X]}
       exact (hnoreal_of_no_common_real_root (f := f) (g := g)
         (fun ⟨r, hfr, hgr⟩ => hdis r ⟨hgr, hfr⟩) _ hz).elim
     · exact (hermiteBiehlerForwardPos hf hg hgf _ (by simpa using hp) hz).elim
-  have hn := gaussianEval_ne_zero_of_roots_im_pos hh
-    (p := P.comp (C (-1) * X)) (by
-      intro z hz
-      have hneg := hbelow (-z) (by simpa [isRoot_comp] using hz)
-      simpa using hneg)
-  rw [gaussianEval_comp_C_mul_X] at hn
-  simp only [neg_one_sq, one_mul] at hn
-  rintro ⟨hg0, hf0⟩
-  apply hn
+  have hn := gaussianEval_ne_zero_of_roots_im_pos hh (p := P.comp (C (-1) * X))
+    fun z hz => by simpa using hbelow (-z) (by simpa [isRoot_comp] using hz)
+  rw [gaussianEval_comp_C_mul_X, neg_one_sq, one_mul] at hn
+  refine fun ⟨hg0, hf0⟩ => hn ?_
   simp [P, hermiteBiehlerPolynomial, add_comp, mul_comp, hg0, hf0]
 
 namespace ExponentialRows

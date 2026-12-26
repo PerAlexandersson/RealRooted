@@ -181,27 +181,18 @@ private theorem four_le_card_roots_filter {P : ℝ[X]} (hP : P ≠ 0)
   obtain ⟨z₂, hz₂, hr₂⟩ := intermediate_value_Ioo hbd.le P.continuous.continuousOn ⟨hb, hd⟩
   obtain ⟨z₃, hz₃, hr₃⟩ := intermediate_value_Ioo' hde.le P.continuous.continuousOn ⟨he, hd⟩
   obtain ⟨z₄, hz₄, hr₄⟩ := intermediate_value_Ioo heu.le P.continuous.continuousOn ⟨he, hu⟩
-  have h12 : z₁ < z₂ := hz₁.2.trans hz₂.1
-  have h23 : z₂ < z₃ := hz₂.2.trans hz₃.1
-  have h34 : z₃ < z₄ := hz₃.2.trans hz₄.1
-  let m : Multiset ℝ := z₁ ::ₘ z₂ ::ₘ z₃ ::ₘ z₄ ::ₘ 0
-  have hnodup : m.Nodup := by
-    simp only [m, Multiset.nodup_cons, Multiset.mem_cons, Multiset.notMem_zero,
-      or_false, not_or, Multiset.nodup_zero, not_false_eq_true, and_true]
-    exact ⟨⟨ne_of_lt h12, ne_of_lt (h12.trans h23), ne_of_lt (h12.trans (h23.trans h34))⟩,
-      ⟨⟨ne_of_lt h23, ne_of_lt (h23.trans h34)⟩, ne_of_lt h34⟩⟩
-  have hle : m ≤ P.roots.filter (l < ·) := by
-    apply (Multiset.le_iff_subset hnodup).mpr
-    intro x hx
-    simp only [m, Multiset.mem_cons, Multiset.notMem_zero, or_false] at hx
-    rcases hx with rfl | rfl | rfl | rfl
-    · exact Multiset.mem_filter.mpr ⟨(mem_roots hP).mpr hr₁, hla.trans hz₁.1⟩
-    · exact Multiset.mem_filter.mpr ⟨(mem_roots hP).mpr hr₂, (hla.trans hab).trans hz₂.1⟩
-    · exact Multiset.mem_filter.mpr ⟨(mem_roots hP).mpr hr₃,
-        ((hla.trans hab).trans hbd).trans hz₃.1⟩
-    · exact Multiset.mem_filter.mpr ⟨(mem_roots hP).mpr hr₄,
-        (((hla.trans hab).trans hbd).trans hde).trans hz₄.1⟩
-  simpa only [m, Multiset.card_cons, Multiset.card_zero] using Multiset.card_le_card hle
+  have h12 := hz₁.2.trans hz₂.1
+  have h23 := hz₂.2.trans hz₃.1
+  have h34 := hz₃.2.trans hz₄.1
+  have hsub : ({z₁, z₂, z₃, z₄} : Finset ℝ) ⊆ (P.roots.filter (l < ·)).toFinset := by
+    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Multiset.mem_toFinset,
+      Multiset.mem_filter, mem_roots hP, IsRoot.def]
+    exact ⟨⟨hr₁, by linarith [hz₁.1]⟩, ⟨hr₂, by linarith [hz₂.1]⟩,
+      ⟨hr₃, by linarith [hz₃.1]⟩, ⟨hr₄, by linarith [hz₄.1]⟩⟩
+  have hcard : ({z₁, z₂, z₃, z₄} : Finset ℝ).card = 4 := by
+    simp [h12.ne, (h12.trans h23).ne, (h12.trans (h23.trans h34)).ne, h23.ne,
+      (h23.trans h34).ne, h34.ne]
+  exact hcard ▸ (Finset.card_le_card hsub).trans (Multiset.toFinset_card_le _)
 
 private theorem card_roots_filter_lt_eq_two_of_signs {P : ℝ[X]} (hs : P.Splits)
     (hlc : HasPosLeadingCoeff P) (hdeg : P.natDegree = 6)

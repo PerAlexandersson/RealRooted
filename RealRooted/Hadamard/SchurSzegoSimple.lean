@@ -872,30 +872,22 @@ private theorem forced_lower : ∀ (n : ℕ) (P Q : ℝ[X]),
     Q ≠ 0 → ∀ a b : ℝ, b ≠ 0 → n < P.rootMultiplicity a + Q.rootMultiplicity b →
     P.rootMultiplicity a + Q.rootMultiplicity b - n ≤
       (ssc n P Q).rootMultiplicity (-(a * b)) := by
-  intro n
-  induction n with
-  | zero =>
-    intro P Q hP hQ _ _ a b _ h
-    have h1 := Polynomial.rootMultiplicity_le_natDegree P a
-    have h2 := Polynomial.rootMultiplicity_le_natDegree Q b
-    lia
-  | succ N ih =>
-    intro P Q hP hQ hP0 hQ0 a b hb h
-    have hS0 := ssc_ne_zero hP hQ hP0 hQ0
+  refine Nat.rec ?_ fun N ih => ?_
+  · intro P Q hP hQ _ _ a b _ h
+    lia [rootMultiplicity_le_natDegree P a, rootMultiplicity_le_natDegree Q b]
+  · intro P Q hP hQ hP0 hQ0 a b hb h
     have hroot := ssc_isRoot_of_forced hP.le hQ.le hb h
-    have hpos := (rootMultiplicity_pos hS0).mpr hroot
-    have h1 := Polynomial.rootMultiplicity_le_natDegree P a
-    have h2 := Polynomial.rootMultiplicity_le_natDegree Q b
+    have hpos := (rootMultiplicity_pos (ssc_ne_zero hP hQ hP0 hQ0)).mpr hroot
+    have h1 := rootMultiplicity_le_natDegree P a
+    have h2 := rootMultiplicity_le_natDegree Q b
     by_cases hk : P.rootMultiplicity a + Q.rootMultiplicity b - (N + 1) ≤ 1
     · lia
-    have hPa : P.IsRoot a := (rootMultiplicity_pos hP0).mp (by lia)
-    have hQb : Q.IsRoot b := (rootMultiplicity_pos hQ0).mp (by lia)
     have := ih _ _ (natDegree_derivative_eq' hP) (natDegree_derivative_eq' hQ)
       (derivative_ne_zero' hP) (derivative_ne_zero' hQ) a b hb
-    rw [derivative_rootMultiplicity_of_root hPa, derivative_rootMultiplicity_of_root hQb,
+    rw [derivative_rootMultiplicity_of_root ((rootMultiplicity_pos hP0).mp (by lia)),
+      derivative_rootMultiplicity_of_root ((rootMultiplicity_pos hQ0).mp (by lia)),
       rootMultiplicity_ssc_derivative N P Q hroot] at this
-    have := this (by lia)
-    lia
+    lia [this (by lia)]
 
 /-- The derivative of a polynomial with only negative roots has only negative roots. -/
 private theorem derivative_roots_neg {Q : ℝ[X]} {N : ℕ} (hQ : Q.natDegree = N + 1)

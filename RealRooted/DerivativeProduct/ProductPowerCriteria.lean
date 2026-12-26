@@ -134,31 +134,24 @@ theorem forall_isRealRootedIn_derivProductPow_iff (ha : 0 < a) (hw : w.natDegree
   have hassoc := assocProduct_assoc' ha hw hA
   constructor
   · intro h
-    refine ⟨?_, ?_⟩
-    · simpa [derivProductPow_one hc0] using (h 1).splits
-    · have h2 := (h 2).splits
-      rw [derivProductPow_succ, derivProductPow_succ, derivProductPow_zero,
-        derivProduct_one_right_of_zero_eq_one hc0] at h2
-      exact h2
+    refine ⟨by simpa [derivProductPow_one hc0] using (h 1).splits, ?_⟩
+    simpa only [derivProductPow_succ, derivProductPow_zero, assocProduct,
+      derivProduct_one_right_of_zero_eq_one hc0] using (h 2).splits
   · rintro ⟨hqs, hQs⟩ n
     have hQW := isRealRootedIn_of_splits_assocProduct_self ha hw hA hq hQs
-    have hL : ∀ (m : ℕ) (p : ℝ[X]), IsRealRootedIn univ p → IsRealRootedIn univ
+    have hL (m : ℕ) {p : ℝ[X]} (hp : IsRealRootedIn univ p) : IsRealRootedIn univ
         (((derivProductLinearMap w (assocCoeff a (w.coeff 2))
           (assocProduct a w q q)) ^ m) p) := by
-      intro m
-      induction m with
-      | zero => exact fun p hp ↦ by simpa using hp
-      | succ m ih =>
-        intro p hp
-        rw [pow_succ', mul_apply_eq_comp, derivProductLinearMap_apply]
-        exact assocProduct_isRealRootedIn_univ ha hw hA hQW (ih p hp)
+      rw [pow_apply_eq_iterate]
+      exact Function.Iterate.rec _ hp
+        (fun _ => assocProduct_isRealRootedIn_univ ha hw hA hQW) m
     obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
     · rw [derivProductPow_two_mul ha hw hA]
-      exact hL m 1 IsRealRootedIn.one
+      exact hL m IsRealRootedIn.one
     · rw [derivProductPow_add hc0 hassoc, derivProductPow_one hc0,
         derivProductPow_two_mul ha hw hA,
         ← iterate_derivProductLinearMap_apply hc0 hassoc]
-      exact hL m q ⟨hq, hqs, fun _ _ ↦ trivial⟩
+      exact hL m ⟨hq, hqs, fun _ _ ↦ trivial⟩
 
 /-! ### Source sets -/
 

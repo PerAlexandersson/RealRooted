@@ -339,30 +339,14 @@ theorem firstPrefixViolation_tailExchangeAt_firstPrefixViolation {A B : Finset �
       (tailExchangeAt (firstPrefixViolation A B h) A B).1
       (tailExchangeAt (firstPrefixViolation A B h) A B).2 htail =
         firstPrefixViolation A B h := by
-  let i := firstPrefixViolation A B h
-  let C := tailExchangeAt i A B
-  have hviol_i : (C.1.filter fun x => x ≤ i).card < (C.2.filter fun x => x ≤ i).card := by
-    rw [show C.1 = (tailExchangeAt i A B).1 from rfl,
-      show C.2 = (tailExchangeAt i A B).2 from rfl]
-    rw [tailExchangeAt_fst_filter_le_of_le le_rfl,
-      tailExchangeAt_snd_filter_le_of_le le_rfl]
-    simpa [i] using firstPrefixViolation_spec h
-  have hle : firstPrefixViolation C.1 C.2 (by simpa [C, i] using htail) ≤ i := by
-    unfold firstPrefixViolation
-    exact Nat.find_min' _ hviol_i
-  have hnot_before : ∀ j < i,
-      ¬ (C.1.filter fun x => x ≤ j).card < (C.2.filter fun x => x ≤ j).card := by
-    intro j hj
-    rw [show C.1 = (tailExchangeAt i A B).1 from rfl,
-      show C.2 = (tailExchangeAt i A B).2 from rfl]
-    rw [tailExchangeAt_fst_filter_le_of_le (le_of_lt hj),
-      tailExchangeAt_snd_filter_le_of_le (le_of_lt hj)]
-    exact firstPrefixViolation_min h (by simpa [i] using hj)
-  have hge : i ≤ firstPrefixViolation C.1 C.2 (by simpa [C, i] using htail) :=
-    le_of_not_gt fun hlt => hnot_before _ hlt (firstPrefixViolation_spec _)
-  have h_eq : firstPrefixViolation C.1 C.2 (by simpa [C, i] using htail) = i :=
-    le_antisymm hle hge
-  simpa [C, i] using h_eq
+  have hiff {j : ℕ} (hj : j ≤ firstPrefixViolation A B h) :
+      ((tailExchangeAt (firstPrefixViolation A B h) A B).1.filter fun x => x ≤ j).card <
+        ((tailExchangeAt (firstPrefixViolation A B h) A B).2.filter fun x => x ≤ j).card ↔
+      (A.filter fun x => x ≤ j).card < (B.filter fun x => x ≤ j).card := by
+    rw [tailExchangeAt_fst_filter_le_of_le hj, tailExchangeAt_snd_filter_le_of_le hj]
+  refine le_antisymm (Nat.find_min' _ ((hiff le_rfl).2 (firstPrefixViolation_spec h)))
+    (le_of_not_gt fun hlt => ?_)
+  exact firstPrefixViolation_min h hlt ((hiff hlt.le).1 (firstPrefixViolation_spec htail))
 
 /-- Counting entries of a sorted finset list below a threshold is the same as
 filtering the finset by that threshold. -/

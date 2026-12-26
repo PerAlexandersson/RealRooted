@@ -268,33 +268,24 @@ theorem forall_mapsRealRootedIn_secondOrder_odd_pow_iff (a : ℝ) {k : ℕ} (hk 
     (∀ n, MapsRealRootedIn (secondOrder a ^ k) n univ univ) ↔ |a| ≤ 1 := by
   refine ⟨fun h => ?_, fun ha => mapsRealRootedIn_pow
     ((forall_mapsRealRootedIn_secondOrder_iff a).mpr ha) k⟩
-  have hk0 : k ≠ 0 := by rintro rfl; simp at hk
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.pos.ne'
   rw [secondOrder_pow_eq_normalForm] at h
   have hpos := (powerKernel_degree_leadingCoeff a n).2
-  have hv : powerKernel a n ≠ 0 := leadingCoeff_ne_zero.mp hpos.ne'
-  have ht := (normalForm_tfae (c := 0) hv).out 1 3
+  have ht := (normalForm_tfae (c := 0) (leadingCoeff_ne_zero.mp hpos.ne')).out 1 3
   have hroots := ((ht.mp h).2 : IsRealRootedIn (Icc (-1) 0) (powerKernel a n))
-  have hright := hroots.mono (show Icc (-1 : ℝ) 0 ⊆ Iic 0 from fun _ hx => hx.2)
-  have hleft := hroots.mono (show Icc (-1 : ℝ) 0 ⊆ Ici (-1) from fun _ hx => hx.1)
-  have hr := hright.leadingCoeff_mul_eval_iterate_derivative_nonneg 0
-  have hl := hleft.negOnePow_mul_eval_iterate_derivative_nonneg 0
-  have hodd : Odd (powerKernel a n).natDegree := by
-    rw [(powerKernel_degree_leadingCoeff a n).1]
-    exact ⟨n, rfl⟩
-  rw [Nat.add_zero, hodd.neg_one_pow] at hl
-  simp only [Function.iterate_zero, id_eq] at hr hl
-  have hr0 : 0 ≤ (1 + a) ^ (n + 1) := by
-    rw [← (powerKernel_eval_endpoints a n).1]
-    exact nonneg_of_mul_nonneg_right hr hpos
+  have hr := (hroots.mono Icc_subset_Iic_self).leadingCoeff_mul_eval_iterate_derivative_nonneg 0
+  have hl := (hroots.mono Icc_subset_Ici_self).negOnePow_mul_eval_iterate_derivative_nonneg 0
+  have hodd : Odd (powerKernel a n).natDegree :=
+    ⟨n, (powerKernel_degree_leadingCoeff a n).1⟩
+  simp only [Function.iterate_zero, id_eq, Nat.add_zero, hodd.neg_one_pow] at hr hl
+  have hr0 : 0 ≤ (1 + a) ^ (n + 1) :=
+    (powerKernel_eval_endpoints a n).1 ▸ nonneg_of_mul_nonneg_right hr hpos
   have hl0 : 0 ≤ (1 - a) ^ (n + 1) := by
     rw [(powerKernel_eval_endpoints a n).2] at hl
-    have hmul : 0 ≤ (powerKernel a n).leadingCoeff * (1 - a) ^ (n + 1) := by nlinarith only [hl]
-    exact nonneg_of_mul_nonneg_right hmul hpos
+    exact nonneg_of_mul_nonneg_right (by nlinarith only [hl]) hpos
   have ha1 := hk.pow_nonneg_iff.mp hr0
   have ha2 := hk.pow_nonneg_iff.mp hl0
-  rw [abs_le]
-  constructor <;> linarith
+  exact abs_le.2 ⟨by linarith, by linarith⟩
 
 /-- Every even iterate preserves globally throughout the sharp square range. -/
 theorem forall_mapsRealRootedIn_secondOrder_even_pow {a : ℝ}

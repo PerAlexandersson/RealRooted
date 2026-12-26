@@ -47,27 +47,15 @@ theorem finsum_fin_two_ite (k : ℕ) (f : (Fin 2 →₀ ℕ) → R) :
       ∑ᶠ m : ℕ, f (Finsupp.single 0 k + Finsupp.single 1 m) := by
   classical
   let g : ℕ → Fin 2 →₀ ℕ := fun m => Finsupp.single 0 k + Finsupp.single 1 m
-  have hg : Function.Injective g := by
-    intro m m' h
-    have hh := congrArg (fun e : Fin 2 →₀ ℕ => e 1) h
-    simpa [g] using hh
-  have hrange : Set.range g = {e | e 0 = k} := by
-    ext e
-    constructor
-    · rintro ⟨m, rfl⟩
-      simp [g]
-    · intro he
-      change e 0 = k at he
-      refine ⟨e 1, ?_⟩
-      ext i
-      fin_cases i <;> simp [g, he]
-  calc
-    _ = ∑ᶠ e ∈ Set.range g, f e := by
-      rw [finsum_mem_def]
-      apply finsum_congr
-      intro e
-      simp [hrange, Set.indicator]
-    _ = _ := finsum_mem_range hg
+  have hg : Function.Injective g := fun m m' h => by simpa [g] using congrArg (· 1) h
+  have hrange : Set.range g = {e | e 0 = k} :=
+    Set.ext fun e => ⟨fun ⟨m, hm⟩ => hm ▸ by simp [g],
+      fun he => ⟨e 1, by
+        ext i
+        fin_cases i <;> simp [g, show e 0 = k from he]⟩⟩
+  refine Eq.trans ?_ (finsum_mem_range hg)
+  rw [hrange, finsum_mem_def]
+  exact finsum_congr fun e => by simp [Set.indicator]
 
 /-- Substituting `tV(u)` for the first variable and `U(u)` for the second variable is a
 valid substitution when both series have zero constant coefficient. -/
