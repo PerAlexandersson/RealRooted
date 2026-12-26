@@ -219,26 +219,18 @@ theorem qPolynomial_strictInterl_succ (n : ℕ) :
     StrictInterl (qPolynomial n) (qPolynomial (n + 1)) := by
   induction n with
   | zero =>
-      apply (interlaces_one_linear (p := qPolynomial 1) ?_).toStrictInterl
-      exact (qPolynomial_invariants 1).1
+      exact (interlaces_one_linear (p := qPolynomial 1) (qPolynomial_invariants 1).1).toStrictInterl
   | succ n ih =>
       have hm : StrictInterl (mOperator (qPolynomial n))
           (mOperator (qPolynomial (n + 1))) := by
-        rw [mOperator_eq_bidiagonalOperator, mOperator_eq_bidiagonalOperator]
-        have hpout := (mOperator_degree_pos
-          (qPolynomial_invariants (n + 1)).2.2).2
-        have hqout := (mOperator_degree_pos
-          (qPolynomial_invariants n).2.2).2
-        have hpoutdeg : 1 ≤ (mOperator (qPolynomial (n + 1))).natDegree := by
-          rw [(mOperator_degree_pos (qPolynomial_invariants (n + 1)).2.2).1]
-          lia
-        rw [mOperator_eq_bidiagonalOperator] at hpout hqout hpoutdeg
-        apply RealRooted.BorceaBranden.bidiagonalOperator_strictInterl_of_affineSymbol_stable
-          (affineBidiagonalSymbol_stable (n + 2) (by lia))
-          (by rw [(qPolynomial_invariants (n + 1)).1]; lia)
-          (by rw [(qPolynomial_invariants n).1]; lia) ih
-          (qPolynomial_invariants (n + 1)).2.2
-          (qPolynomial_invariants n).2.2 hpout hqout hpoutdeg
+        have hp := qPolynomial_invariants (n + 1)
+        have hq := qPolynomial_invariants n
+        have hpd := mOperator_degree_pos hp.2.2
+        have hqd := mOperator_degree_pos hq.2.2
+        simp only [mOperator_eq_bidiagonalOperator] at hpd hqd ⊢
+        exact RealRooted.BorceaBranden.bidiagonalOperator_strictInterl_of_affineSymbol_stable
+          (affineBidiagonalSymbol_stable (n + 2) (by lia)) (by rw [hp.1]; lia)
+          (by rw [hq.1]; lia) ih hp.2.2 hq.2.2 hpd.2 hqd.2 (by rw [hpd.1]; lia)
       simpa only [qPolynomial] using hm.thetaPlusOne
 
 /-- The A304330 model, with its common `X` factor visible after row zero. -/

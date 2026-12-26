@@ -135,22 +135,16 @@ theorem pinching_common_interlacer
       StrictInterl ((X - C μ) * h)
         ((X - C a) * (X - C b) * h - (X - C μ) ^ 2 * h) := by
   have hp := (interlaces_linear_quadratic ha hb).mul_common_factor hh hhs
-  have hf : (X - C μ) * h ≠ 0 := mul_ne_zero (X_sub_C_ne_zero μ) hh
-  have hfs : ((X - C μ) * h).Splits := (Splits.X_sub_C μ).mul hhs
-  have ht := (interlaces_one_linear (natDegree_X_sub_C μ)).toStrictInterl
-    |>.mul_common_factor hf hfs
-  have hρ := hb.trans (le_pinching_remainder_root hμ)
+  have ht := (interlaces_one_linear (natDegree_X_sub_C μ)).toStrictInterl.mul_common_factor
+    (mul_ne_zero (X_sub_C_ne_zero μ) hh) ((Splits.X_sub_C μ).mul hhs)
   have hl : StrictInterl (X - C μ)
       (X - C ((μ ^ 2 - a * b) / (2 * μ - (a + b)))) := by
     simpa only [map_neg, sub_eq_add_neg] using
-      (StrictInterl.X_add_C_iff (a := -((μ ^ 2 - a * b) / (2 * μ - (a + b))))
-        (b := -μ)).mpr (neg_le_neg hρ)
-  have hd : 2 * μ - (a + b) ≠ 0 := by linarith
-  have hr := (hl.C_mul_right hd).mul_common_factor hh hhs
+      (StrictInterl.X_add_C_iff (a := -((μ ^ 2 - a * b) / (2 * μ - (a + b)))) (b := -μ)).mpr
+        (neg_le_neg (hb.trans (le_pinching_remainder_root hμ)))
+  have hr := (hl.C_mul_right (by linarith : 2 * μ - (a + b) ≠ 0)).mul_common_factor hh hhs
   rw [pinching_difference_eq h hμ]
-  refine ⟨?_, ?_, ?_⟩
-  · simpa only [mul_assoc, mul_comm, mul_left_comm] using hp
-  · simpa only [mul_assoc, mul_comm, mul_left_comm, mul_one, one_mul, pow_two] using ht
-  · simpa only [mul_assoc, mul_comm, mul_left_comm] using hr
+  simp only [mul_comm, mul_left_comm, one_mul, pow_two] at hp ht hr ⊢
+  exact ⟨hp, ht, hr⟩
 
 end RealRooted.LeakeRyder

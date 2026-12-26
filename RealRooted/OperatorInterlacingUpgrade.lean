@@ -186,23 +186,14 @@ theorem preservesPFShiftInterlacingOnDegree_of_monomials
     (hmono : ∀ m : ℕ, m + 1 ≤ D →
       StrictInterl (T (X ^ m)) (T (X ^ (m + 1)))) :
     PreservesPFShiftInterlacingOnDegree T D := by
-  let P : ℕ → Prop := fun n =>
-    ∀ ⦃p : ℝ[X]⦄ ⦃m : ℕ⦄,
-      IsPFPolynomial p → p ≠ 0 → p.natDegree = n →
-      (X ^ (m + 1) * p).natDegree ≤ D →
-      StrictInterl (T (X ^ m * p)) (T (X ^ (m + 1) * p))
-  have hP : ∀ n, P n := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-        intro p m hp hp0 hpdeg hbound
-        by_cases hn0 : n = 0
-        · exact strictInterl_monomial_mul_of_natDegree_eq_zero
-            hmono hp hp0 (hpdeg.trans hn0) hbound
-        · exact strictInterl_monomial_mul_factor_step hTnn hTrr ih hp hp0 hpdeg
-            (by rw [hpdeg]; exact Nat.pos_of_ne_zero hn0) hbound
   intro p m hp hp0 hbound
-  exact hP p.natDegree hp hp0 rfl hbound
+  induction hn : p.natDegree using Nat.strong_induction_on generalizing p m with
+  | _ n ih =>
+    rcases n.eq_zero_or_pos with rfl | hn0
+    · exact strictInterl_monomial_mul_of_natDegree_eq_zero hmono hp hp0 hn hbound
+    · exact strictInterl_monomial_mul_factor_step hTnn hTrr
+        (fun k hk q j hq hq0 hqk hb => ih k hk hq hq0 hb hqk) hp hp0 hn
+        (by rw [hn]; exact hn0) hbound
 
 /-- Krein-expansion reduction for an oriented interlacing preserver.
 
@@ -238,24 +229,12 @@ theorem preservesPFKreinInterlacingOnDegree_of_linearFactor
     (hTfactor : PreservesPFLinearFactorInterlacingOnDegree T D) :
     PreservesPFKreinInterlacingOnDegree T D := by
   intro g q hg hg0 hgdeg hq
-  rcases hq with rfl | ⟨u, hfactor⟩
+  rcases hq with rfl | ⟨u, rfl⟩
   · exact StrictInterl.refl (hTrr hg hg0 hgdeg).1 (hTrr hg hg0 hgdeg).2
-  · have hq0 : q ≠ 0 := by
-      intro hzero
-      rw [hzero, mul_zero] at hfactor
-      exact hg0 hfactor
-    have hqpf : IsPFPolynomial q := hg.of_X_sub_C_mul_factor hfactor
-    have hu_root : g.IsRoot u := by
-      rw [Polynomial.IsRoot.def, hfactor, eval_mul, eval_sub, eval_X, eval_C]
-      ring
-    have hu_nonpos : u ≤ 0 :=
-      hg.roots_nonpos u ((mem_roots hg0).mpr hu_root)
-    have hfactor_deg : ((X + C (-u)) * q).natDegree ≤ D := by
-      have hlin : (X + C (-u) : ℝ[X]) = X - C u := by simp [sub_eq_add_neg]
-      rwa [hlin, ← hfactor]
-    rw [hfactor]
+  · have hu : u ≤ 0 := hg.roots_nonpos u ((mem_roots hg0).mpr (by simp))
     simpa [sub_eq_add_neg] using
-      hTfactor hqpf hq0 (neg_nonneg.mpr hu_nonpos) hfactor_deg
+      hTfactor (hg.of_X_sub_C_mul_factor rfl) (right_ne_zero_of_mul hg0) (neg_nonneg.mpr hu)
+        (by simpa [sub_eq_add_neg] using hgdeg)
 
 /-- A PF shift chain supplies the one-linear-factor condition.  Linearity
 identifies the shifted factor image with a nonnegative weighted sum of the

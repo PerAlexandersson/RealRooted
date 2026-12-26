@@ -143,19 +143,12 @@ private theorem rename_isolateColumnVariable_permanent_updateCol {n : ℕ}
         (Matrix.permanent (Matrix.updateCol
           (fun i k => MvPolynomial.X k + MvPolynomial.C (A i k)) j w)) := by
   classical
-  let M : Matrix (Fin n) (Fin n) (MvPolynomial (Fin n) ℝ) :=
-    fun i k => MvPolynomial.X k + MvPolynomial.C (A i k)
-  change MvPolynomial.rename (isolateColumnVariable j) (Matrix.permanent (M.updateCol j w)) =
-    MvPolynomial.rename some (Matrix.permanent (M.updateCol j w))
   rw [rename_permanent, rename_permanent]
-  apply congrArg Matrix.permanent
-  funext i k
+  refine congrArg Matrix.permanent (funext fun i => funext fun k => ?_)
   by_cases hkj : k = j
   · subst k
-    simpa only [Matrix.updateCol_self] using hw i
-  · simp only [Matrix.updateCol_ne hkj]
-    dsimp only [M]
-    simp [hkj, isolateColumnVariable]
+    simpa [Matrix.updateCol] using hw i
+  · simp [Matrix.updateCol, hkj, isolateColumnVariable]
 
 /-- The column base does not contain the selected variable, so isolating
 that variable has the same effect as the ordinary `some` renaming. -/

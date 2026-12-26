@@ -62,25 +62,16 @@ private theorem re_dotProduct_firstOrderSchurVariation_eq
     (hx : (G.map (eval (R : ℂ))) *ᵥ x = 0) :
     (star x ⬝ᵥ firstOrderSchurVariation G (R : ℂ) *ᵥ x).re =
       (2 * R) * (star x ⬝ᵥ (G.map (fun q => q.derivative.eval (R : ℂ))) *ᵥ x).re := by
-  let A := G.map (eval (R : ℂ))
-  let V := G.map (fun q => q.derivative.eval (R : ℂ))
-  let J : Matrix (Fin n) (Fin n) ℂ := diagonal fun i => (i.val : ℂ)
-  have he : firstOrderSchurVariation G (R : ℂ) = (2 * R) • V - J * A - A * J := by
-    rw [firstOrderSchurVariation_eq]
-    change (2 * (R : ℂ)) • V - J * A - A * J = _
-    rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
-    have hc : (RCLike.ofReal (2 * R) : ℂ) = 2 * (R : ℂ) := by
-      change ((2 * R : ℝ) : ℂ) = _
-      rw [Complex.ofReal_mul, Complex.ofReal_ofNat]
-    rw [hc]
-  have hright : star x ⬝ᵥ A *ᵥ (J *ᵥ x) = 0 := by
-    have h := hA.star_dotProduct_mulVec_comm x (J *ᵥ x)
+  have hright : star x ⬝ᵥ (G.map (eval (R : ℂ))) *ᵥ
+      (diagonal (fun i : Fin n => ((i : ℕ) : ℂ)) *ᵥ x) = 0 := by
+    have h := hA.star_dotProduct_mulVec_comm x
+      (diagonal (fun i : Fin n => ((i : ℕ) : ℂ)) *ᵥ x)
     rw [hx, dotProduct_zero] at h
     exact star_eq_zero.mp h
-  simp only [← RCLike.re_eq_complex_re]
-  rw [he, sub_mulVec, sub_mulVec, smul_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
-    hx, mulVec_zero, dotProduct_sub, dotProduct_sub, dotProduct_smul,
-    dotProduct_zero, hright, sub_zero, sub_zero, RCLike.smul_re]
+  rw [firstOrderSchurVariation_eq]
+  simp only [sub_mulVec, smul_mulVec, ← mulVec_mulVec, hx, mulVec_zero, dotProduct_sub,
+    dotProduct_smul, hright, sub_zero, Matrix.map_map]
+  simp [Function.comp_def]
 
 /-- At positive squared radius, the full first-order chain is equivalent
 to semidefiniteness and positive radial derivative on the actual kernel. -/

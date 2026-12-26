@@ -278,19 +278,9 @@ theorem product_fin_isTotallyNonneg
       (Fin.val : Fin N → ℕ)).IsTotallyNonneg := by
   induction len generalizing s with
   | zero =>
-      have heq : Matrix.submatrix (Matrix.of (product q n s 0)) (Fin.val : Fin N → ℕ)
-          (Fin.val : Fin N → ℕ) =
-          (1 : Matrix (Fin N) (Fin N) ℝ) := by
-        ext i j
-        simp only [Matrix.submatrix_apply, Matrix.of_apply, product_zero,
-          LowerTriangularMatrix.identity_apply, Matrix.one_apply]
-        by_cases hij : i = j
-        · subst j
-          simp
-        · have hval : i.val ≠ j.val := fun h => hij (Fin.ext h)
-          simp [hij, hval]
-      rw [heq]
-      exact Matrix.IsTotallyNonneg.one
+      convert Matrix.IsTotallyNonneg.one (ι := Fin N) (R := ℝ) using 1
+      ext i j
+      simp [LowerTriangularMatrix.identity_apply, Matrix.one_apply, Fin.ext_iff]
   | succ len ih =>
       rw [product_succ, truncation_mul (factor_isLowerTriangular hqLower n s)
         (product_isLowerTriangular hqLower n (s + 1) len)]

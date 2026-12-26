@@ -209,19 +209,12 @@ theorem quadratic_ratio_not_locally_constant {A B d : ℂ → ℂ}
       ((A z + d z) / 2) / ((A z - d z) / 2) =
         ((A z₀ + d z₀) / 2) / ((A z₀ - d z₀) / 2) := by
   intro hratio
+  simp only [div_div_div_cancel_right₀ (two_ne_zero : (2 : ℂ) ≠ 0)] at hratio
   apply hnconst
-  have hqeq (z : ℂ) (hz : z ∈ ball z₀ ρ) :
-      A z ^ 2 / (-4 * B z) =
-        (((((A z + d z) / 2) / ((A z - d z) / 2)) + 1) ^ 2) /
-          (4 * (((A z + d z) / 2) / ((A z - d z) / 2))) := by
-    have hr : ((A z + d z) / 2) / ((A z - d z) / 2) =
-        (A z + d z) / (A z - d z) := by
-      field_simp [hminus z hz]
-    rw [hr]
-    exact quadratic_q_eq_ratio_expr (hd z hz) (hB z hz)
-      (hplus z hz) (hminus z hz)
+  have key (z : ℂ) (hz : z ∈ ball z₀ ρ) :=
+    quadratic_q_eq_ratio_expr (hd z hz) (hB z hz) (hplus z hz) (hminus z hz)
   filter_upwards [hratio, ball_mem_nhds z₀ hρ] with z hrz hz
-  rw [hqeq z hz, hrz, ← hqeq z₀ (mem_ball_self hρ)]
+  rw [key z hz, hrz, ← key z₀ (mem_ball_self hρ)]
 
 namespace RealRooted
 

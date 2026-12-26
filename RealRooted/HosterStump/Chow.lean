@@ -212,28 +212,18 @@ private lemma card_le_of_mem_isolatedSubsets_range {n : ℕ} {D : Finset ℕ}
 private lemma refined_empty_eq_sum_isolatedSubsets {n k : ℕ} (hk : k ≤ n) (T : Finset ℕ) :
     refined n k ∅ T =
       ∑ D ∈ isolatedSubsets T, C (desCount n k D : ℝ) * X ^ D.card := by
-  rw [← refinedPerm_eq_refined hk]
-  unfold refinedPerm
-  rw [← Finset.sum_fiberwise_of_maps_to (g := Equiv.Perm.descentSet) (t := isolatedSubsets T)]
-  · refine Finset.sum_congr rfl fun D hD => ?_
-    rw [mem_isolatedSubsets] at hD
-    have hset : ((Finset.univ : Finset (Equiv.Perm (Fin (n + 1)))).filter
-        (fun w => (w 0 : ℕ) = k ∧ IsIsolated w.descentSet ∧ ∅ ⊆ w.descentSet ∧
-          w.descentSet ⊆ T)).filter (fun w => w.descentSet = D) =
-        (Finset.univ : Finset (Equiv.Perm (Fin (n + 1)))).filter
-          (fun w => (w 0 : ℕ) = k ∧ w.descentSet = D) := by
-      ext w
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.empty_subset]
-      grind
-    rw [hset]
-    rw [Finset.sum_congr rfl (g := fun _ => (X : ℝ[X]) ^ D.card) (fun w hw => by
-      rw [(Finset.mem_filter.1 hw).2.2])]
-    rw [Finset.sum_const, nsmul_eq_mul, map_natCast]
-    rfl
-  · intro w hw
-    rw [mem_isolatedSubsets]
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
-    exact ⟨hw.2.2.2, hw.2.1⟩
+  rw [← refinedPerm_eq_refined hk, refinedPerm,
+    ← Finset.sum_fiberwise_of_maps_to (g := Equiv.Perm.descentSet) (t := isolatedSubsets T)
+      fun w hw => mem_isolatedSubsets.2
+        ⟨(Finset.mem_filter.1 hw).2.2.2.2, (Finset.mem_filter.1 hw).2.2.1⟩]
+  refine Finset.sum_congr rfl fun D hD => ?_
+  rw [mem_isolatedSubsets] at hD
+  rw [Finset.sum_congr rfl (g := fun _ => (X : ℝ[X]) ^ D.card) fun w hw => by
+      rw [(Finset.mem_filter.1 hw).2],
+    Finset.sum_const, nsmul_eq_mul, map_natCast, desCount, Finset.filter_filter]
+  congr 3
+  ext w
+  grind
 
 private lemma sum_C_mul_refined_eq (n : ℕ) (h : ℕ → ℝ) (T : Finset ℕ) :
     ∑ k ∈ Finset.range (n + 1), C (h k) * refined n k ∅ T =

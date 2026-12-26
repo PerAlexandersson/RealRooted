@@ -55,18 +55,12 @@ theorem polynomialCoeff_subst (f p : PowerSeries R) (hp : constantCoeff p = 0) (
     rw [he, coeff_C_mul, coeff_map, mul_comm, Polynomial.coeff_C_mul,
       Polynomial.coeff_X_pow]
     simp only [mul_ite, mul_one, mul_zero, eq_comm]
-  apply PowerSeries.ext
-  intro n
-  rw [coeff_polynomialCoeff, coeff_subst' hq]
-  let φ : Polynomial R →+ R :=
-    (Finsupp.applyAddHom k).comp AddMonoidAlgebra.coeffAddEquiv.toAddMonoidHom
-  change φ (∑ᶠ j, coeff j f • coeff n (q ^ j)) = _
-  rw [φ.map_finsum (coeff_subst_finite' hq f n), finsum_eq_single _ k]
-  · change (coeff k f • coeff n (q ^ k)).coeff k = _
-    rw [AddMonoidAlgebra.coeff_smul_apply, hpow, ite_eq_left rfl, smul_eq_mul, coeff_C_mul]
+  ext n
+  rw [coeff_polynomialCoeff, coeff_subst' hq, ← Polynomial.lcoeff_apply k,
+    map_finsum _ (coeff_subst_finite' hq f n), finsum_eq_single _ k]
+  · simp [hpow, coeff_C_mul]
   · intro j hj
-    change (coeff j f • coeff n (q ^ j)).coeff k = 0
-    rw [AddMonoidAlgebra.coeff_smul_apply, hpow, ite_eq_right hj, smul_zero]
+    simp [hpow, hj]
 
 variable [Algebra ℚ R]
 
@@ -129,19 +123,14 @@ theorem polynomialCoeff_neg_logOf_sub (q b z : PowerSeries R)
       map Polynomial.C q * (1 - C Polynomial.X * map Polynomial.C z) := by
     rw [← hquot, map_mul]
     ring
-  have hq0 : constantCoeff (map Polynomial.C q) = 1 := by
-    rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply,
-      hq, map_one]
-  have hz0 : constantCoeff (1 - C Polynomial.X * map Polynomial.C z) = 1 := by
-    rw [← coeff_zero_eq_constantCoeff_apply]
-    simp only [map_sub, coeff_one, ite_true, coeff_C_mul, coeff_map,
-      coeff_zero_eq_constantCoeff_apply, hz, map_zero, mul_zero, sub_zero]
+  have hqm (r : PowerSeries R) :
+      constantCoeff (map Polynomial.C r) = Polynomial.C (constantCoeff r) := rfl
+  have hq0 : constantCoeff (map Polynomial.C q) = 1 := by simp [hqm, hq]
+  have hz0 : constantCoeff (1 - C Polynomial.X * map Polynomial.C z) = 1 := by simp [hqm, hz]
   have hconst : polynomialCoeff k (-logOf (map Polynomial.C q)) = 0 := by
     rw [← map_logOf Polynomial.C q hq, ← map_neg]
-    apply PowerSeries.ext
-    intro n
-    simp only [coeff_polynomialCoeff, coeff_map, Polynomial.coeff_C,
-      ite_eq_right hk, map_zero]
+    ext n
+    simp [coeff_polynomialCoeff, Polynomial.coeff_C, hk]
   rw [hfac, logOf_mul _ _ hq0 hz0, neg_add, map_add, hconst, zero_add,
     polynomialCoeff_neg_logOf_one_sub z hz hk]
 
