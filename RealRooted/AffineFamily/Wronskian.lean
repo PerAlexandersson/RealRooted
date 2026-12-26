@@ -200,26 +200,16 @@ private theorem exists_roots_strictly_interlacing_of_consecutive_exists {F : ℝ
         ListInterlaces us rs ∧
         (∀ u ∈ us, F.IsRoot u) ∧
         us.Pairwise (· < ·)
-  | [], _, _ => by
-      exact ⟨[], by simp [ListInterlaces]⟩
-  | [_], _, _ => by
-      exact ⟨[], by simp [ListInterlaces]⟩
+  | [], _, _ | [_], _, _ => ⟨[], by simp [ListInterlaces]⟩
   | r₁ :: r₂ :: rest, hrs_sorted, hexists => by
       obtain ⟨u, hu₁, hu₂, hu_root⟩ := hexists [] rfl
-      have htail_sorted : (r₂ :: rest).Pairwise (· ≤ ·) :=
-        (List.pairwise_cons.mp hrs_sorted).2
       obtain ⟨us, hus_len, hus_int, hus_roots, hus_pw⟩ :=
-        exists_roots_strictly_interlacing_of_consecutive_exists
-          (F := F) (r₂ :: rest) htail_sorted
-          (fun pre {a b tail} hEq => by
-            grind)
-      have hu_lt_all : ∀ w ∈ us, u < w :=
-        fun w hw => lt_of_lt_of_le hu₂ (listInterlaces_all_ge us rest r₂ hus_int w hw)
-      refine ⟨u :: us, ?_, ?_, ?_, ?_⟩
-      · simp_all
-      · exact ⟨le_of_lt hu₁, le_of_lt hu₂, hus_int⟩
-      · simp_all
-      · simp_all
+        exists_roots_strictly_interlacing_of_consecutive_exists (F := F) (r₂ :: rest)
+          (List.pairwise_cons.mp hrs_sorted).2 fun pre {_ _ _} hEq =>
+            hexists (r₁ :: pre) (congrArg (r₁ :: ·) hEq)
+      exact ⟨u :: us, by simp [hus_len], ⟨hu₁.le, hu₂.le, hus_int⟩,
+        List.forall_mem_cons.mpr ⟨hu_root, hus_roots⟩, List.pairwise_cons.mpr
+          ⟨fun w hw => hu₂.trans_le (listInterlaces_all_ge us rest r₂ hus_int w hw), hus_pw⟩⟩
 
 /-- In the hard succ-degree affine branch with `g(0) ≠ 0`, every open interval
 between consecutive roots of `g` contains a root of `f`. The proof uses the

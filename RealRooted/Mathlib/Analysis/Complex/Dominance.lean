@@ -64,24 +64,18 @@ theorem exists_norm_eq_one_eqOn_mul {f g : ℂ → ℂ} {D V : Set ℂ}
     (heq : ∀ z ∈ V, ‖f z‖ = ‖g z‖) :
     ∃ ω : ℂ, ‖ω‖ = 1 ∧ EqOn f (fun z => ω * g z) D := by
   obtain ⟨w, hw, hgw⟩ := hg.exists_ne_zero_on_open hD hgne hV hVD hVne
-  have hev : ∀ᶠ z in 𝓝 w, z ∈ V ∧ g z ≠ 0 :=
-    Filter.Eventually.and (hV.mem_nhds hw)
-      ((hg w (hVD hw)).continuousAt.eventually_ne hgw)
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hev
-  have hnorm : ∀ z ∈ ball w r, ‖f z / g z‖ = 1 := by
-    intro z hz
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (Filter.Eventually.and (hV.mem_nhds hw)
+    ((hg w (hVD hw)).continuousAt.eventually_ne hgw))
+  have hnorm : ∀ z ∈ ball w r, ‖f z / g z‖ = 1 := fun z hz => by
     rw [norm_div, heq z (hball hz).1, div_self (norm_ne_zero_iff.mpr (hball hz).2)]
-  have hd : DifferentiableOn ℂ (fun z => f z / g z) (ball w r) := by
-    intro z hz
-    exact ((hf z (hVD (hball hz).1)).div (hg z (hVD (hball hz).1))
+  have hd : DifferentiableOn ℂ (fun z => f z / g z) (ball w r) := fun z hz =>
+    ((hf z (hVD (hball hz).1)).div (hg z (hVD (hball hz).1))
       (hball hz).2).differentiableAt.differentiableWithinAt
   have hc := eqOn_of_isPreconnected_of_isMaxOn_norm (convex_ball w r).isPreconnected
-    isOpen_ball hd (mem_ball_self hr) (fun z hz => by
-      change ‖f z / g z‖ ≤ ‖f w / g w‖
-      rw [hnorm z hz, hnorm w (mem_ball_self hr)])
-  refine ⟨f w / g w, hnorm w (mem_ball_self hr), ?_⟩
-  apply hf.eqOn_of_preconnected_of_eventuallyEq
-    (analyticOnNhd_const.mul hg) hD (hVD hw)
+    isOpen_ball hd (mem_ball_self hr)
+    fun z hz => ((hnorm z hz).trans (hnorm w (mem_ball_self hr)).symm).le
+  refine ⟨f w / g w, hnorm w (mem_ball_self hr),
+    hf.eqOn_of_preconnected_of_eventuallyEq (analyticOnNhd_const.mul hg) hD (hVD hw) ?_⟩
   filter_upwards [ball_mem_nhds w hr] with z hz
   exact (div_eq_iff (hball hz).2).mp (hc hz)
 

@@ -53,16 +53,7 @@ theorem exists_nonneg_completeGraphRankTwoWeight_eq_coeff_sum
   obtain ⟨a, b, ha, hb, hmoment⟩ :=
     RankTwoMatchingModel.exists_nonneg_disjointSubsetWeight_eq_coeff_sum
       hp hconst hdegree
-  refine ⟨a, b, ha, hb, ?_⟩
-  intro k
-  rw [weightedMatchingNumber_completeGraph_rankTwo]
-  calc
-    p.eval 1 *
-        ((k.factorial : ℝ) *
-          RankTwoMatchingModel.disjointSubsetWeight a b k) =
-        (k.factorial : ℝ) *
-          (p.eval 1 * RankTwoMatchingModel.disjointSubsetWeight a b k) := by
-      ring
-    _ = _ := by rw [hmoment k]
+  refine ⟨a, b, ha, hb, fun k => ?_⟩
+  rw [weightedMatchingNumber_completeGraph_rankTwo, mul_left_comm, hmoment k]
 
 end RealRooted.Graph

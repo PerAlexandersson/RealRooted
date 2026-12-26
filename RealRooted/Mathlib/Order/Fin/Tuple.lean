@@ -53,29 +53,15 @@ theorem exists_ordered_interior_insert
         u ∘ r.castSucc.succ.succAbove = cols := by
   classical
   let t : Fin (q + 2) := Fin.find (fun i => b < cols i) ⟨Fin.last (q + 1), hright⟩
-  have ht : b < cols t :=
-    Fin.find_spec (p := fun i => b < cols i) _
-  have ht_ne_zero : t ≠ 0 := by exact fun h => (lt_asymm hleft) (by simpa [h] using ht)
-  obtain ⟨r, hr⟩ := Fin.eq_succ_of_ne_zero ht_ne_zero
-  let p : Fin (q + 3) := t.castSucc
-  let u : Fin (q + 3) → α := Fin.insertNth p b cols
-  have hbefore : ∀ i : Fin (q + 2), i.castSucc < p → cols i < b := by
-    intro i hit
-    have hnot : ¬ b < cols i := by
-      apply Fin.find_min (p := fun i => b < cols i) _
-      exact Fin.castSucc_lt_castSucc_iff.mp hit
-    exact lt_of_le_of_ne (not_lt.mp hnot) (by
-      exact fun h => hb ⟨i, h⟩)
-  have hafter : ∀ i : Fin (q + 2), p ≤ i.castSucc → b < cols i := by
-    intro i hti
-    apply ht.trans_le
-    exact hcols.monotone (Fin.castSucc_le_castSucc_iff.mp hti)
-  refine ⟨u, r, ?_, ?_, ?_⟩
-  · exact insertNth_of_bounds hcols hbefore hafter
+  have ht : b < cols t := Fin.find_spec (p := fun i => b < cols i) _
+  obtain ⟨r, hr⟩ := Fin.eq_succ_of_ne_zero
+    (show t ≠ 0 from fun h => (lt_asymm hleft) (by simpa [h] using ht))
+  refine ⟨Fin.insertNth t.castSucc b cols, r, insertNth_of_bounds hcols (fun i hit => ?_)
+    (fun i hti => ht.trans_le (hcols.monotone (Fin.castSucc_le_castSucc_iff.mp hti))), ?_⟩
+  · exact (not_lt.mp (Fin.find_min (p := fun i => b < cols i) _
+      (Fin.castSucc_lt_castSucc_iff.mp hit))).lt_of_ne fun h => hb ⟨i, h⟩
   · subst t
-    simp [u, p, hr]
-  · subst t
-    simp [u, p, hr]
+    simp [hr]
 
 /-- A strictly ordered finite tuple either has consecutive values throughout or omits an
 ambient value strictly between its endpoints. -/

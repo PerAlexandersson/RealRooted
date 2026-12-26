@@ -116,36 +116,28 @@ private theorem parity_restriction_relation {N : ℕ} {c : ℂ} (v v' : ℕ → 
     · rw [hz j hj, mul_zero]
 
 /-- The parity-restricted normalized values before a terminal root are not all zero. -/
-private lemma exists_ne_zero_parity_normalized_pC {N : ℕ} {c : ℂ}
+private theorem exists_ne_zero_parity_normalized_pC {N : ℕ} {c : ℂ}
     (hc1 : c ^ 2 - 1 ≠ 0) (hc0 : c ≠ 0) (hc : pC (N + 2) c = 0) :
     ∃ j ∈ Finset.range N,
       (if (Even j ↔ Even N) then pC (j + 2) c / (c ^ 2 - 1) else 0) ≠ 0 := by
+  have hN2 : 2 ≤ N := by
+    by_contra! hN
+    obtain rfl | rfl : N = 0 ∨ N = 1 := by lia
+    · rw [pC_two] at hc
+      exact hc1 (by linear_combination 2 * hc)
+    · rw [pC_three] at hc
+      exact (mul_eq_zero.mp (by linear_combination 3 * hc : c * (c ^ 2 - 1) = 0)).elim hc0 hc1
   rcases Nat.even_or_odd N with hN | hN
-  · rcases Nat.eq_zero_or_pos N with h0 | h0
-    · exfalso
-      subst h0
-      apply hc1
-      rw [pC_two] at hc
-      linear_combination 2 * hc
-    · refine ⟨0, Finset.mem_range.mpr h0, ?_⟩
-      simp only [Even.zero, hN, iff_self, ite_true]
-      rw [pC_two]
-      field_simp
-      norm_num
-  · rcases Nat.lt_or_ge N 2 with h1 | h1
-    · exfalso
-      have hN1 : N = 1 := by obtain ⟨r, hr⟩ := hN; lia
-      subst hN1
-      rw [pC_three] at hc
-      rcases mul_eq_zero.mp (by linear_combination 3 * hc : c * (c ^ 2 - 1) = 0) with h | h
-      · exact hc0 h
-      · exact hc1 h
-    · refine ⟨1, Finset.mem_range.mpr (by lia), ?_⟩
-      have hodd : ¬ Even N := Nat.not_even_iff_odd.mpr hN
-      simp only [show ¬ Even 1 by decide, hodd, iff_self, ite_true]
-      rw [pC_three]
-      field_simp
-      exact div_ne_zero hc0 (by norm_num)
+  · refine ⟨0, Finset.mem_range.mpr (by lia), ?_⟩
+    simp only [Even.zero, hN, iff_self, ite_true]
+    rw [pC_two]
+    field_simp
+    norm_num
+  · refine ⟨1, Finset.mem_range.mpr (by lia), ?_⟩
+    simp only [show ¬ Even 1 by decide, Nat.not_even_iff_odd.mpr hN, iff_self, ite_true]
+    rw [pC_three]
+    field_simp
+    exact div_ne_zero hc0 (by norm_num)
 
 /-- The weighted-sum criterion: the column bound implies the root bound. -/
 theorem root_bound_of_columnBound (hcol : ColumnBound) {n : ℕ} (hn : 2 ≤ n) {c : ℂ}

@@ -359,25 +359,12 @@ private theorem exists_nonreal_positive_ratio {q : ℂ → ℂ} {x : ℂ} {ρ : 
     ∃ z ∈ ball x ρ, ∃ t : ℝ, 0 < t ∧ t < 1 ∧ q z = (t : ℂ) ∧ z.im ≠ 0 := by
   have hmap : 𝓝 (q x) ≤ Filter.map q (𝓝 x) :=
     (hq.eventually_constant_or_nhds_le_map_nhds).resolve_left hnconst
-  have himage : q '' ball x ρ ∈ 𝓝 (q x) := by
-    apply hmap
-    change q ⁻¹' (q '' ball x ρ) ∈ 𝓝 x
-    exact mem_of_superset (ball_mem_nhds x hρ) (fun z hz => ⟨z, hz, rfl⟩)
-  obtain ⟨η, hη, hηimage⟩ := Metric.mem_nhds_iff.mp himage
-  let t : ℝ := min η 1 / 2
-  have ht0 : 0 < t := by dsimp [t]; positivity
-  have ht1 : t < 1 := by
-    dsimp [t]
-    linarith [min_le_right η 1]
-  have htη : t < η := by
-    dsimp [t]
-    linarith [min_le_left η 1]
-  have htball : (t : ℂ) ∈ ball (q x) η := by
-    rw [hq0, mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]
-    rwa [abs_of_pos ht0]
-  obtain ⟨z, hz, hqz⟩ := hηimage htball
-  refine ⟨z, hz, t, ht0, ht1, hqz, ?_⟩
-  exact fun hzim => hreal z hz hzim t ht0 hqz
+  obtain ⟨η, hη, hηimage⟩ :=
+    Metric.mem_nhds_iff.mp (hmap (image_mem_map (ball_mem_nhds x hρ)))
+  obtain ⟨t, ht0, ht1, htη⟩ : ∃ t : ℝ, 0 < t ∧ t < 1 ∧ t < η :=
+    ⟨min η 1 / 2, by positivity, by linarith [min_le_right η 1], by linarith [min_le_left η 1]⟩
+  obtain ⟨z, hz, hqz⟩ := hηimage (by simpa [hq0, abs_of_pos ht0] using htη : (t : ℂ) ∈ ball (q x) η)
+  exact ⟨z, hz, t, ht0, ht1, hqz, fun hzim => hreal z hz hzim t ht0 hqz⟩
 
 private theorem affine_initial_not_locally_zero {A B : ℂ → ℂ} {z₀ : ℂ}
     (hA : ∀ z, AnalyticAt ℂ A z) (hB : ∀ z, AnalyticAt ℂ B z)

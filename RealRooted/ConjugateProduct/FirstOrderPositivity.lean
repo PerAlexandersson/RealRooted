@@ -99,27 +99,21 @@ theorem exists_pos_forall_posDef_add_smul_iff (G L : Matrix ι ι 𝕜)
         0 < RCLike.re (star x ⬝ᵥ L *ᵥ x) := by
   constructor
   · rintro ⟨δ, hδ, hpos⟩
-    have hevent : ∀ᶠ ε : ℝ in 𝓝[>] 0, (G + ε • L).PosSemidef := by
-      filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (gt_mem_nhds hδ)] with ε hε hεδ
-      exact (hpos ε ⟨hε, hεδ⟩).posSemidef
-    have hc : Continuous (fun ε : ℝ => G + ε • L) := by fun_prop
     have hlim : Tendsto (fun ε : ℝ => G + ε • L) (𝓝[>] 0) (𝓝 G) := by
-      simpa only [zero_smul, add_zero] using
-        (hc.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
-    refine ⟨isClosed_setOfPred_posSemidef.mem_of_tendsto hlim hevent, ?_⟩
-    intro x hx hGx
-    have hp := (hpos (δ / 2) ⟨by linarith, by linarith⟩).re_dotProduct_pos hx
-    rw [re_quadratic_add_smul, hGx, dotProduct_zero, map_zero, zero_add] at hp
-    exact (mul_pos_iff_of_pos_left (by linarith : 0 < δ / 2)).mp hp
+      simpa using ((by fun_prop : Continuous fun ε : ℝ => G + ε • L).tendsto 0).mono_left
+        nhdsWithin_le_nhds
+    refine ⟨isClosed_setOfPred_posSemidef.mem_of_tendsto hlim
+      (Filter.mem_of_superset (Ioo_mem_nhdsGT hδ) fun ε hε => (hpos ε hε).posSemidef),
+      fun x hx hGx => ?_⟩
+    simpa [re_quadratic_add_smul, hGx, hδ] using
+      (hpos (δ / 2) ⟨by linarith, by linarith⟩).re_dotProduct_pos hx
   · rintro ⟨hG, hker⟩
     obtain ⟨δ, hδ, hpos⟩ := exists_pos_posDef_add_smul hG hL hker
     refine ⟨δ, hδ, fun ε hε => ?_⟩
-    have hleft := hG.smul (sub_nonneg.mpr (le_of_lt (div_lt_one hδ |>.mpr hε.2)))
-    have hright := hpos.smul (div_pos hε.1 hδ)
     have he : (1 - ε / δ) • G + (ε / δ) • (G + δ • L) = G + ε • L := by
-      rw [smul_add, smul_smul, div_mul_cancel₀ ε hδ.ne', ← add_assoc, ← add_smul,
-        sub_add_cancel, one_smul]
-    rw [← he]
-    exact hright.posSemidef_add hleft
+      rw [smul_add, smul_smul, div_mul_cancel₀ ε hδ.ne']
+      module
+    exact he ▸ (hpos.smul (div_pos hε.1 hδ)).posSemidef_add
+      (hG.smul (sub_nonneg.mpr (div_lt_one hδ |>.mpr hε.2).le))
 
 end Matrix

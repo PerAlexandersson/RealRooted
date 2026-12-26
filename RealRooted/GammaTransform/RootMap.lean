@@ -29,29 +29,19 @@ opposite signs at `-1` and `0`, so the intermediate value theorem supplies the
 required representative in `(-1, 0)`. -/
 theorem exists_mem_Ioo_gammaRootMap_eq {y : ℝ} (hy : y < 0) :
     ∃ x ∈ Set.Ioo (-1 : ℝ) 0, gammaRootMap x = y := by
-  let q : ℝ[X] := X - C y * (X + 1) ^ 2
-  have hzero : (0 : ℝ) ∈ Set.Icc (q.eval (-1)) (q.eval 0) := by simpa [q] using le_of_lt hy
-  obtain ⟨x, hx, hxzero⟩ :=
-    intermediate_value_Icc (by norm_num : (-1 : ℝ) ≤ 0)
-      q.continuous.continuousOn hzero
-  have hx_ne_left : x ≠ -1 := by
-    intro h
-    subst x
-    dsimp [q] at hxzero
-    norm_num at hxzero
-  have hx_ne_right : x ≠ 0 := by
-    intro h
-    subst x
-    dsimp [q] at hxzero
-    simp at hxzero
+  have hc : Continuous fun x : ℝ => x - y * (1 + x) ^ 2 := by fun_prop
+  obtain ⟨x, hx, hxz⟩ := intermediate_value_Icc (by norm_num : (-1 : ℝ) ≤ 0) hc.continuousOn
+    (Set.mem_Icc.2 ⟨by norm_num, by simpa using hy.le⟩ : (0 : ℝ) ∈ Set.Icc _ _)
+  have hx1 : x ≠ -1 := by
+    rintro rfl
+    norm_num at hxz
+  have hx0 : x ≠ 0 := by
+    rintro rfl
+    simp at hxz
     linarith
-  have hxmem : x ∈ Set.Ioo (-1 : ℝ) 0 :=
-    ⟨lt_of_le_of_ne hx.1 (Ne.symm hx_ne_left),
-      lt_of_le_of_ne hx.2 hx_ne_right⟩
+  have hxmem : x ∈ Set.Ioo (-1 : ℝ) 0 := ⟨hx.1.lt_of_ne' hx1, hx.2.lt_of_ne hx0⟩
   refine ⟨x, hxmem, ?_⟩
   have hone : 1 + x ≠ 0 := by linarith [hxmem.1]
-  dsimp [q] at hxzero
-  simp only [eval_sub, eval_X, eval_mul, eval_C, eval_pow, eval_add, eval_one] at hxzero
   unfold gammaRootMap
   field_simp [hone]
   linarith

@@ -190,22 +190,16 @@ theorem exists_real_root_near_in_left_family
     (hrr_ne : (C t * f + g) ≠ 0) (hrr_splits : (C t * f + g).Splits) :
     ∃ b : ℝ, (C t * f + g).IsRoot b ∧
       ‖a - b‖ < ((f.natDegree + 1) * ε) ^ ((f.natDegree : ℝ)⁻¹) * max ‖a‖ 1 := by
-  have hε : 0 < ε := lt_of_le_of_lt
-    (mul_nonneg (by positivity) (add_nonneg (coeffSumRange_nonneg f)
-      (coeffSumRange_nonneg g))) hcoeff_bound
-  let q : ℝ[X] := C (t + 1)⁻¹ * (C t * f + g)
-  have ht1_ne : t + 1 ≠ 0 := by positivity
+  have hε : 0 < ε := (mul_nonneg (by positivity)
+    (add_nonneg (coeffSumRange_nonneg f) (coeffSumRange_nonneg g))).trans_lt hcoeff_bound
   obtain ⟨hq_monic, hq_deg⟩ :=
     normalized_left_family_monic_natDegree hf_monic hg_monic hdeg ht
-  have hq_rr : q ≠ 0 ∧ q.Splits := by simp_all [q]
   obtain ⟨b, hb_qroot, hb_dist⟩ :=
     exists_roots_norm_sub_lt_of_norm_coeff_sub_lt
-      (f := f) (g := q) (a := a) (ε := ε) hε ha hf_monic hq_monic hq_deg
-      (norm_coeff_sub_normalized_left_family_lt f g ht hcoeff_bound) (by simp_all [q])
-  have hb_sum_mem : b ∈ (C t * f + g).roots := by
-    simpa [q, roots_C_mul _ (inv_ne_zero ht1_ne)] using hb_qroot
-  have hb_sum_root : (C t * f + g).IsRoot b := (Polynomial.mem_roots hrr_ne).mp hb_sum_mem
-  grind
+      (f := f) (g := C (t + 1)⁻¹ * (C t * f + g)) (a := a) (ε := ε) hε ha hf_monic hq_monic
+      hq_deg (norm_coeff_sub_normalized_left_family_lt f g ht hcoeff_bound) (hrr_splits.C_mul _)
+  exact ⟨b, (mem_roots hrr_ne).mp
+    (by simpa [roots_C_mul _ (inv_ne_zero (by positivity : t + 1 ≠ 0))] using hb_qroot), hb_dist⟩
 
 /-- Complex-root continuity for the normalized left affine family:
 if `f, g` are monic of the same degree and `C t * f + g` is real-rooted, then

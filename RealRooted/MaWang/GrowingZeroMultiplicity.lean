@@ -354,37 +354,25 @@ theorem growingZeroFamily_coeff_one_succ (a r b c : ℝ) (n : ℕ) :
   norm_num
 
 /-- If all rows are PF, the initial parameter is a nonnegative integer. -/
-private lemma exists_nat_eq_of_growingZeroFamily_pf
+private theorem exists_nat_eq_of_growingZeroFamily_pf
     {a r b c : ℝ} (hall : ∀ n, IsPFPolynomial (growingZeroFamily a r b c n)) :
     ∃ A : ℕ, a = A := by
   have ha : 0 ≤ a := by
-    have h := (hall 1).hasNonnegCoeffs 0
-    simpa [growingZeroFamily, growingZeroStep] using h
-  let A := ⌊a⌋₊
-  have hA_le : (A : ℝ) ≤ a := Nat.floor_le ha
-  by_cases haA : a = (A : ℝ)
-  · exact ⟨A, haA⟩
-  · have hA_lt : (A : ℝ) < a := lt_of_le_of_ne hA_le (Ne.symm haA)
-    have hcoeff_pos : ∀ n, n ≤ A + 1 →
-        0 < (growingZeroFamily a r b c n).coeff 0 := by
-      intro n hn
-      induction n with
-      | zero => simp
-      | succ n ih =>
-          rw [growingZeroFamily_coeff_zero_succ]
-          apply mul_pos
-          · have hnA : n ≤ A := by lia
-            have hnA' : (n : ℝ) ≤ A := by exact_mod_cast hnA
-            linarith
-          · exact ih (by lia)
-    have hnonneg := (hall (A + 2)).hasNonnegCoeffs 0
-    rw [show A + 2 = (A + 1) + 1 by lia,
-      growingZeroFamily_coeff_zero_succ] at hnonneg
-    have ha_lt : a < (A : ℝ) + 1 := Nat.lt_floor_add_one a
-    norm_num only [Nat.cast_add, Nat.cast_one] at hnonneg
-    have hneg : a - ((A : ℝ) + 1) < 0 := sub_neg.mpr ha_lt
-    have hprodneg := mul_neg_of_neg_of_pos hneg (hcoeff_pos (A + 1) le_rfl)
-    exact False.elim ((not_lt_of_ge hnonneg) hprodneg)
+    simpa [growingZeroFamily, growingZeroStep] using (hall 1).hasNonnegCoeffs 0
+  refine ⟨⌊a⌋₊, ?_⟩
+  by_contra haA
+  have hA_lt : (⌊a⌋₊ : ℝ) < a := (Nat.floor_le ha).lt_of_ne (Ne.symm haA)
+  have hpos : ∀ n, n ≤ ⌊a⌋₊ + 1 → 0 < (growingZeroFamily a r b c n).coeff 0 := by
+    intro n hn
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [growingZeroFamily_coeff_zero_succ]
+      exact mul_pos (sub_pos.2 ((Nat.cast_le.2 (by lia)).trans_lt hA_lt)) (ih (by lia))
+  have h := (hall (⌊a⌋₊ + 1 + 1)).hasNonnegCoeffs 0
+  rw [growingZeroFamily_coeff_zero_succ] at h
+  exact (mul_neg_of_neg_of_pos (sub_neg.2 (by simpa using Nat.lt_floor_add_one a))
+    (hpos _ le_rfl)).not_ge (by simpa using h)
 
 /-- Once `a = A`, the constant coefficient is positive through row `A`. -/
 private lemma growingZeroFamily_coeff_zero_pos_to_integer

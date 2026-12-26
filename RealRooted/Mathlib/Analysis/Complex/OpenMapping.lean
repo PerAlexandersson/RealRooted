@@ -73,6 +73,19 @@ private theorem neg_eval_div_eval_image_mem_nhds
       hHa.eventually_constant_or_nhds_le_map_nhds_aux.resolve_left hnotconst
   exact hmap (image_mem_map (inter_mem hU hBne))
 
+/-- Small nonzero complex numbers are values of `-A / B` on any neighborhood of zero. -/
+private theorem exists_eval_neg_div_eq_of_norm_lt
+    (A B : Polynomial ℂ) (hA : A ≠ 0)
+    (hA0 : A.eval 0 = 0) (hB0 : B.eval 0 ≠ 0)
+    (U : Set ℂ) (hU : U ∈ 𝓝 0) :
+    ∃ ε > 0, ∀ w : ℂ, w ≠ 0 → ‖w‖ < ε →
+      ∃ t ∈ U, A.eval t ≠ 0 ∧ B.eval t ≠ 0 ∧ -A.eval t / B.eval t = w := by
+  obtain ⟨ε, hε, hball⟩ :=
+    Metric.mem_nhds_iff.mp (neg_eval_div_eval_image_mem_nhds A B hA hA0 hB0 U hU)
+  refine ⟨ε, hε, fun w hw0 hwε => ?_⟩
+  obtain ⟨t, htS, htH⟩ := hball (mem_ball_zero_iff.mpr hwε)
+  exact ⟨t, htS.1, fun hAt => hw0 (htH.symm.trans (by simp [hAt])), htS.2, htH⟩
+
 /-- If `A` is nonzero and vanishes at zero while `B` does not vanish there,
 then every neighborhood of zero contains a point where `-A / B` lies in the
 open upper half-plane. -/
@@ -81,30 +94,10 @@ theorem exists_neg_self_div_im_pos_of_mem_nhds
     (hA0 : A.eval 0 = 0) (hB0 : B.eval 0 ≠ 0)
     (U : Set ℂ) (hU : U ∈ 𝓝 0) :
     ∃ t ∈ U, A.eval t ≠ 0 ∧ B.eval t ≠ 0 ∧ 0 < (-A.eval t / B.eval t).im := by
-  have himage := neg_eval_div_eval_image_mem_nhds A B hA hA0 hB0 U hU
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp himage
-  let w : ℂ := (ε / 2 : ℝ) * Complex.I
-  have hwball : w ∈ ball (0 : ℂ) ε := by
-    rw [mem_ball, dist_zero_right]
-    simp [w, Real.norm_eq_abs, abs_of_pos hε]
-    linarith
-  have hwim : 0 < w.im := by
-    simp [w]
-    linarith
-  obtain ⟨t, htS, htH⟩ := hball hwball
-  change -A.eval t / B.eval t = w at htH
-  have hBt : B.eval t ≠ 0 := htS.2
-  have hwne : w ≠ 0 := by
-    intro hw
-    apply (ne_of_gt hwim)
-    simpa using congrArg Complex.im hw
-  have hAt : A.eval t ≠ 0 := by
-    intro hAt
-    have : -A.eval t / B.eval t = 0 := by simp [hAt]
-    rw [this] at htH
-    exact hwne htH.symm
-  refine ⟨t, htS.1, hAt, hBt, ?_⟩
-  rwa [htH]
+  obtain ⟨ε, hε, h⟩ := exists_eval_neg_div_eq_of_norm_lt A B hA hA0 hB0 U hU
+  obtain ⟨t, htU, hAt, hBt, htH⟩ := h ((ε / 2 : ℝ) * Complex.I) (by simp [hε.ne'])
+    (by simp [abs_of_pos hε, hε])
+  exact ⟨t, htU, hAt, hBt, by simp [htH, hε]⟩
 
 /-- If `A` is nonzero and vanishes at zero while `B` does not vanish there,
 then every neighborhood of zero contains a point where `-B / A` lies in the
@@ -114,33 +107,13 @@ theorem exists_neg_div_im_pos_of_mem_nhds
     (hA0 : A.eval 0 = 0) (hB0 : B.eval 0 ≠ 0)
     (U : Set ℂ) (hU : U ∈ 𝓝 0) :
     ∃ t ∈ U, A.eval t ≠ 0 ∧ B.eval t ≠ 0 ∧ 0 < (-B.eval t / A.eval t).im := by
-  have himage := neg_eval_div_eval_image_mem_nhds A B hA hA0 hB0 U hU
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp himage
-  let w : ℂ := -(ε / 2 : ℝ) * Complex.I
-  have hwball : w ∈ ball (0 : ℂ) ε := by
-    rw [mem_ball, dist_zero_right]
-    simp [w, Real.norm_eq_abs, abs_of_pos hε]
-    linarith
-  have hwim : w.im < 0 := by
-    simp [w]
-    linarith
-  obtain ⟨t, htS, htH⟩ := hball hwball
-  change -A.eval t / B.eval t = w at htH
-  have hBt : B.eval t ≠ 0 := htS.2
-  have hwne : w ≠ 0 := by
-    intro hw
-    apply (ne_of_lt hwim)
-    simpa using congrArg Complex.im hw
-  have hAt : A.eval t ≠ 0 := by
-    intro hAt
-    have : -A.eval t / B.eval t = 0 := by simp [hAt]
-    rw [this] at htH
-    exact hwne htH.symm
-  refine ⟨t, htS.1, hAt, hBt, ?_⟩
-  have hroot : -B.eval t / A.eval t = w⁻¹ := by
+  obtain ⟨ε, hε, h⟩ := exists_eval_neg_div_eq_of_norm_lt A B hA hA0 hB0 U hU
+  obtain ⟨t, htU, hAt, hBt, htH⟩ := h (-(ε / 2 : ℝ) * Complex.I) (by simp [hε.ne'])
+    (by simp [abs_of_pos hε, hε])
+  refine ⟨t, htU, hAt, hBt, ?_⟩
+  have hroot : -B.eval t / A.eval t = (-(ε / 2 : ℝ) * Complex.I)⁻¹ := by
     rw [← htH]
     field_simp
-  rw [hroot, Complex.inv_im]
-  exact div_pos (neg_pos.mpr hwim) (Complex.normSq_pos.mpr hwne)
+  simp [hroot, hε]
 
 end Polynomial

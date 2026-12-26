@@ -49,32 +49,17 @@ theorem exists_not_splits_affine_pencil {a b c d M : ℝ}
     (hdet : a * d < b * c) :
     ∃ l : ℝ, 0 < l ∧ l ≤ M ∧
       ¬ ((C a + C b * X) ^ 2 + C l * (C c + C d * X)).Splits := by
-  have hbpos : 0 < b := by
-    by_contra h
-    have hbzero : b = 0 := le_antisymm (le_of_not_gt h) hb
-    rw [hbzero, zero_mul] at hdet
-    exact (not_lt_of_ge (mul_nonneg ha hd)) hdet
-  let u := b * (b * c - a * d)
-  have hu : 0 < u := mul_pos hbpos (sub_pos.mpr hdet)
-  let v := u / (d ^ 2 + u + 1)
-  have hden : 0 < d ^ 2 + u + 1 := by positivity
-  have hv : 0 < v := div_pos hu hden
-  have hveq : v * (d ^ 2 + u + 1) = u := div_mul_cancel₀ _ hden.ne'
-  have hvd : v * d ^ 2 < u := by nlinarith
-  let l := min M v
-  have hl : 0 < l := lt_min hM hv
-  have hld : l * d ^ 2 < u :=
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (min_le_right M v) (sq_nonneg d)) hvd
-  refine ⟨l, hl, min_le_left M v, ?_⟩
+  have hbpos : 0 < b := hb.lt_of_ne' (by rintro rfl; nlinarith [mul_nonneg ha hd])
+  have hu : 0 < b * (b * c - a * d) := mul_pos hbpos (sub_pos.mpr hdet)
+  have hden : 0 < d ^ 2 + 1 := by positivity
+  obtain ⟨l, hl, hlM, hld⟩ : ∃ l, 0 < l ∧ l ≤ M ∧ l * (d ^ 2 + 1) ≤ b * (b * c - a * d) :=
+    ⟨min M (b * (b * c - a * d) / (d ^ 2 + 1)), lt_min hM (div_pos hu hden), min_le_left _ _,
+      (le_div_iff₀ hden).mp (min_le_right _ _)⟩
+  refine ⟨l, hl, hlM, ?_⟩
   rw [affine_pencil_eq]
   apply quadraticPoly_not_splits_of_discrim_neg (pow_ne_zero _ hbpos.ne')
   rw [discrim]
-  have hdisc : (2 * a * b + l * d) ^ 2 - 4 * b ^ 2 * (a ^ 2 + l * c) =
-      l * (l * d ^ 2 - 4 * u) := by
-    dsimp only [u]
-    ring
-  rw [hdisc]
-  exact mul_neg_of_pos_of_neg hl (by linarith)
+  nlinarith [mul_pos hl (show 0 < 4 * (b * (b * c - a * d)) - l * d ^ 2 by nlinarith)]
 
 /-- The affine two-size pencil test on any positive bounded interval is
 exactly `ad ≥ bc`. The coefficient `c` need not be nonnegative. -/

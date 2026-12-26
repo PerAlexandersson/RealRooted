@@ -174,31 +174,21 @@ theorem exists_nonnegativeLowerSplitOn_iff_continuants {ell m : ℕ → ℝ} (N 
     (hm : ∀ n, n < N → 0 ≤ m n) :
     (∃ a b, IsNonnegativeLowerSplitOn ell m a b N) ↔
       ∀ r k, r + k ≤ N → 0 ≤ lowerContinuant ell m r k := by
-  constructor
-  · rintro ⟨a, b, hab⟩ r k hk
-    exact hab.lowerContinuant_nonneg r k hk
-  · intro hK
-    have hb := canonicalSecondFactor_nonneg_on_of_continuants hm hK
-    refine ⟨canonicalFirstFactor ell m, canonicalSecondFactor ell m, ?_, ?_⟩
-    · intro i hi
-      refine ⟨?_, (hb i hi).1, ?_⟩
-      · cases i with
-        | zero => exact le_refl 0
-        | succ i =>
-            rw [canonicalFirstFactor_succ]
-            split_ifs with hz
-            · exact le_refl 0
-            · exact div_nonneg (hm (i + 1) hi) (hb i (by lia)).1
-      · cases i with
-        | zero => simp
-        | succ i =>
-            rw [canonicalFirstFactor_succ, canonicalSecondFactor_succ]
-            split_ifs <;> ring
-    · intro i hi
-      rw [canonicalFirstFactor_succ]
-      by_cases hz : canonicalSecondFactor ell m i = 0
-      · simp only [hz, ↓reduceIte, zero_mul, (hb i (by lia)).2 hi hz]
-      · simp only [hz, ↓reduceIte, div_mul_cancel₀ _ hz]
+  refine ⟨fun ⟨a, b, hab⟩ r k hk => hab.lowerContinuant_nonneg r k hk, fun hK => ?_⟩
+  have hb := canonicalSecondFactor_nonneg_on_of_continuants hm hK
+  refine ⟨canonicalFirstFactor ell m, canonicalSecondFactor ell m, fun i hi => ?_, fun i hi => ?_⟩
+  · rcases i with _ | i
+    · exact ⟨le_rfl, (hb 0 hi).1, by simp⟩
+    · rw [canonicalFirstFactor_succ, canonicalSecondFactor_succ]
+      refine ⟨?_, (hb _ hi).1, ?_⟩
+      · split_ifs with hz
+        · exact le_rfl
+        · exact div_nonneg (hm (i + 1) hi) (hb i (by lia)).1
+      · split_ifs <;> ring
+  · rw [canonicalFirstFactor_succ]
+    by_cases hz : canonicalSecondFactor ell m i = 0
+    · simp [hz, (hb i (by lia)).2 hi hz]
+    · simp [hz]
 
 /-- Nonnegative interval continuants force the zero-aware canonical construction
 to succeed: a zero numerator forces the following second-band entry to vanish. -/

@@ -96,32 +96,25 @@ polynomial `p` lies in a Jensen disk of `p`, i.e. there is a non-real root `z` o
 theorem exists_mem_jensenDisk_of_isRoot_derivative {p : ℝ[X]} (hp : 0 < p.degree) {w : ℂ}
     (hw : (p.derivative.map (algebraMap ℝ ℂ)).IsRoot w) (hwim : w.im ≠ 0) :
     ∃ z ∈ (p.map (algebraMap ℝ ℂ)).roots, z.im ≠ 0 ∧ dist w (z.re : ℂ) ≤ |z.im| := by
-  have hP0 : p.map (algebraMap ℝ ℂ) ≠ 0 := Polynomial.map_ne_zero (ne_zero_of_degree_gt hp)
   by_cases hPw : (p.map (algebraMap ℝ ℂ)).eval w = 0
-  · refine ⟨w, (mem_roots hP0).2 hPw, hwim, ?_⟩
-    rw [Complex.dist_of_re_eq (by simp)]
-    simp
+  · exact ⟨w, (mem_roots (Polynomial.map_ne_zero (ne_zero_of_degree_gt hp))).2 hPw, hwim,
+      by simp [Complex.dist_of_re_eq]⟩
   by_contra! h
   have hlt : ∀ z ∈ (p.map (algebraMap ℝ ℂ)).roots, |z.im| < dist w (z.re : ℂ) := by
     intro z hz
     by_cases hz0 : z.im = 0
-    · rw [hz0, abs_zero, dist_pos]
-      rintro rfl
-      exact hwim (by simp)
+    · rw [hz0, abs_zero]
+      exact dist_pos.2 fun h => hwim (by simp [h])
     · exact h z hz hz0
   have hsplit := IsAlgClosed.splits (p.map (algebraMap ℝ ℂ))
   have hsum : ((p.map (algebraMap ℝ ℂ)).roots.map fun z ↦ 1 / (w - z)).sum = 0 := by
     rw [← hsplit.eval_derivative_div_eval_of_ne_zero hPw, derivative_map, hw.eq_zero, zero_div]
   have hconj : ((p.map (algebraMap ℝ ℂ)).roots.map fun z ↦ 1 / (w - conj z)).sum = 0 := by
     rw [← hsum]
-    conv_rhs => rw [← map_conj_roots_map_ofReal p]
-    rw [Multiset.map_map]
+    conv_rhs => rw [← map_conj_roots_map_ofReal p, Multiset.map_map]
     rfl
-  have hne : (p.map (algebraMap ℝ ℂ)).roots ≠ 0 := by
-    refine hsplit.roots_ne_zero ?_
-    rw [natDegree_map]
-    exact (natDegree_pos_iff_degree_pos.2 hp).ne'
-  have key := Complex.mul_im_multiset_sum_map_neg hne
+  have key := Complex.mul_im_multiset_sum_map_neg
+    (hsplit.roots_ne_zero (by simpa [← Nat.pos_iff_ne_zero, natDegree_pos_iff_degree_pos] using hp))
     fun z hz ↦ Complex.im_mul_im_one_div_add_one_div_neg hwim (hlt z hz)
   rw [Multiset.sum_map_add, hsum, hconj] at key
   simp at key
