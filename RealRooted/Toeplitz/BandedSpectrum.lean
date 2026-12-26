@@ -101,26 +101,13 @@ private theorem exists_coprime_bandedSymbol_expand (Q : ℂ[X]) {r : ℕ} (hr : 
   have hd : 0 < d := Nat.gcd_pos_of_pos_left g hr
   have hdr : d ∣ r := Nat.gcd_dvd_left r g
   have hdg : d ∣ g := Nat.gcd_dvd_right r g
-  have hdiv (k : ℕ) (hk : k ∈ Q.support) : d ∣ k :=
-    hdg.trans (Finset.gcd_dvd hk)
-  have he : expand ℂ d (Q.contract d) = Q :=
-    expand_contract_of_dvd_support Q hd hdiv
-  have hq : (Q.contract d).support.gcd id ∣ g / d := by
-    apply (Nat.dvd_div_iff_mul_dvd hdg).mpr
-    apply Finset.dvd_gcd_iff.mpr
-    intro k hk
-    have hdk := hdiv k hk
-    have hk' : k / d ∈ (Q.contract d).support := by
-      rw [mem_support_iff, coeff_contract hd.ne', Nat.div_mul_cancel hdk]
-      exact mem_support_iff.mp hk
-    have h : (Q.contract d).support.gcd id ∣ k / d := Finset.gcd_dvd hk'
-    obtain ⟨a, ha⟩ := h
-    refine ⟨a, ?_⟩
-    change k = d * (Q.contract d).support.gcd id * a
-    rw [← Nat.mul_div_cancel' hdk, ha, mul_assoc]
-  refine ⟨d, r / d, Q.contract d, hd, ?_, (Nat.mul_div_cancel' hdr).symm, he.symm, ?_⟩
-  · exact Nat.div_pos (Nat.le_of_dvd hr hdr) hd
-  · exact (Nat.coprime_div_gcd_div_gcd hd).of_dvd_right hq
+  have hdiv (k : ℕ) (hk : k ∈ Q.support) : d ∣ k := hdg.trans (Finset.gcd_dvd hk)
+  have hq : d * (Q.contract d).support.gcd id ∣ g :=
+    Finset.dvd_gcd_iff.mpr fun k hk => Nat.mul_dvd_of_dvd_div (hdiv k hk) (Finset.gcd_dvd
+      (by simpa [mem_support_iff, coeff_contract hd.ne', Nat.div_mul_cancel (hdiv k hk)] using hk))
+  exact ⟨d, r / d, Q.contract d, hd, Nat.div_pos (Nat.le_of_dvd hr hdr) hd,
+    (Nat.mul_div_cancel' hdr).symm, (expand_contract_of_dvd_support Q hd hdiv).symm,
+    (Nat.coprime_div_gcd_div_gcd hd).of_dvd_right ((Nat.dvd_div_iff_mul_dvd hdg).mpr hq)⟩
 
 /-- Separability descends through a positive polynomial expansion. -/
 private theorem separable_of_expand {P : ℂ[X]} {d : ℕ} (hd : 0 < d)

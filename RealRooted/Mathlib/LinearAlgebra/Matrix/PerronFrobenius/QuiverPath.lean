@@ -111,32 +111,16 @@ private lemma mem_dropLast_of_count_ge_two
   exact List.count_pos_iff.mp (lt_of_lt_of_le Nat.zero_lt_one hcount)
 
 /-- A nonterminal occurrence of the endpoint cuts off a positive-length loop. -/
-private lemma exists_comp_loop_of_mem_vertices_dropLast
+private theorem exists_comp_loop_of_mem_vertices_dropLast
     {a v : V} (p : Path a v) (hv : v ∈ p.vertices.dropLast) :
     ∃ (q : Path a v) (c : Path v v), p = q.comp c ∧ 0 < c.length := by
-  classical
-  let i := p.vertices.idxOf v
-  have hmem : v ∈ p.vertices := List.mem_of_mem_dropLast hv
-  have hi_verts : i < p.vertices.length := List.idxOf_lt_length_of_mem hmem
-  have hi : i < p.length := by
-    have hlt : List.idxOf v p.vertices.dropLast < p.vertices.dropLast.length :=
-      List.idxOf_lt_length_of_mem hv
-    have hprefix : p.vertices.dropLast.IsPrefix p.vertices :=
-      List.dropLast_prefix p.vertices
-    have heq : List.idxOf v p.vertices = List.idxOf v p.vertices.dropLast :=
-      (List.IsPrefix.idxOf_eq_of_mem hprefix hv).symm
-    rw [List.length_dropLast, vertices_length] at hlt
-    simpa only [i, heq, Nat.add_sub_cancel] using hlt
-  obtain ⟨split_v, q, c, hp, hq, hv_eq⟩ :=
-    p.exists_eq_comp_and_length_eq_of_lt_length i hi_verts
-  have hsplit : split_v = v := by
-    rw [hv_eq]
-    exact List.idxOf_get hi_verts
-  clear hv_eq
-  subst split_v
-  refine ⟨q, c, hp, ?_⟩
-  rw [hp, length_comp, hq] at hi
-  lia
+  obtain ⟨i, hi, hvi⟩ := List.getElem_of_mem hv
+  have hip : i < p.length := by simpa using hi
+  obtain ⟨w, q, c, hp, hq, hw⟩ :=
+    p.exists_eq_comp_and_length_eq_of_lt_length i (hi.trans_le (List.dropLast_prefix _).length_le)
+  obtain rfl : w = v := hw.trans (by simpa using hvi)
+  rw [hp, length_comp] at hip
+  exact ⟨q, c, hp, by lia⟩
 
 theorem isStrictlySimple_of_shortest
     {a b : V} (p : Path a b)

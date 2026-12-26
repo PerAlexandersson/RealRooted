@@ -264,17 +264,10 @@ theorem exists_factors_of_isPFPolynomial
                     (∏ j, normalizedFactor (a j) (b j)) =
                   (s.map rawFactor).prod *
                     (1 + rightVariable) ^ (M - s.card) := by
-  classical
-  obtain ⟨s, hs, hscard, hp_factor⟩ :=
-    hp.exists_pos_multiset_prod_one_add_C_mul_X hconst
-  have hg : ∀ i : s, 0 < (i : ℝ) := by exact fun i => hs i Multiset.coe_mem
-  have hcard : Fintype.card s ≤ M := by simpa [hscard] using hdegree
-  have hp_factor' :
-      p = ∏ i : s, (1 + Polynomial.C (i : ℝ) * Polynomial.X) := by
-    exact hp_factor.trans (multiset_prod_map_eq_fintype_prod s _)
-  obtain ⟨a, b, ha, hb, hab⟩ :=
-    exists_nonneg_factors_fin_of_prod
-      (p := p) (fun i : s ↦ (i : ℝ)) hg hcard hp_factor'
+  obtain ⟨s, hs, hscard, hp_factor⟩ := hp.exists_pos_multiset_prod_one_add_C_mul_X hconst
+  obtain ⟨a, b, ha, hb, hab⟩ := exists_nonneg_factors_fin_of_prod (p := p)
+    (fun i : s ↦ (i : ℝ)) (fun i => hs i Multiset.coe_mem) (by simpa [hscard] using hdegree)
+    (hp_factor.trans (multiset_prod_map_eq_fintype_prod s _))
   refine ⟨s, a, b, hs, hscard, hp_factor, ha, hb, ?_⟩
   rw [← multiset_prod_map_eq_fintype_prod s] at hab
   simpa [Multiset.card_coe] using hab

@@ -209,36 +209,29 @@ theorem Interl.thetaPlusOne {p q : ℝ[X]} (hpq : Interl p q) :
 right of both roots of `p` (issue #1114). -/
 theorem exists_isPFPolynomial_not_interl_iterateThetaPlusOne :
     ∃ p : ℝ[X], IsPFPolynomial p ∧ ¬ Interl p (iterateThetaPlusOne 2 p) := by
-  set p : ℝ[X] := (X + 2) * (X + 3)
+  set p : ℝ[X] := (X + C 2) * (X + C 3)
   set q : ℝ[X] := 9 * X ^ 2 + 20 * X + 6
   have hq : iterateThetaPlusOne 2 p = q := by
     simp only [p, q, iterateThetaPlusOne, Function.iterate_succ, Function.iterate_zero,
-      Function.comp_apply, id, thetaPlusOne, theta]
-    simp only [derivative_mul, derivative_add, derivative_X, derivative_ofNat,
-      derivative_one, derivative_zero]
+      Function.comp_apply, id, thetaPlusOne, theta, map_ofNat, derivative_mul, derivative_add,
+      derivative_X, derivative_ofNat, derivative_one, derivative_zero]
     ring
-  have hp : p = (X + C 2) * (X + C 3) := by simp only [p, map_ofNat]
-  refine ⟨p, hp ▸ (isPFPolynomial_X_add_C (by norm_num)).mul
-    (isPFPolynomial_X_add_C (by norm_num)), ?_⟩
+  refine ⟨p, (isPFPolynomial_X_add_C (by norm_num)).mul (isPFPolynomial_X_add_C (by norm_num)),
+    ?_⟩
   rw [hq]
   have hpdeg : p.natDegree = 2 := by simp only [p]; compute_degree!
   have hqdeg : q.natDegree = 2 := by simp only [q]; compute_degree!
-  rintro (hp0 | hq0 | h)
-  · simp [hp0] at hpdeg
-  · simp [hq0] at hqdeg
+  intro h
   -- the least root of `q` would lie below the largest root of `p`
-  obtain ⟨-, hright⟩ := (strictInterl_iff_orderedRoot_bounds h.1.1 h.1.2 h.2.1.1 h.2.1.2
-    hpdeg hqdeg).mp h
-  have hpr := orderedRoot_mem_roots
-    ((Polynomial.splits_iff_card_roots.mp h.1.2).trans hpdeg) ⟨1, by norm_num⟩
-  have hqr := orderedRoot_mem_roots ((Polynomial.splits_iff_card_roots.mp h.2.1.2).trans hqdeg) 0
-  have hle := hright 0 (by norm_num)
-  rw [mem_roots h.1.1, IsRoot.def] at hpr
-  rw [mem_roots h.2.1.1, IsRoot.def] at hqr
-  simp only [p, q, eval_mul, eval_add, eval_X, eval_ofNat, eval_pow] at hpr hqr
-  have ha : orderedRoot p 2 ⟨1, by norm_num⟩ ≤ -2 := by
-    rcases mul_eq_zero.mp hpr with h | h <;> linarith
-  nlinarith [hle.trans ha]
+  have h := h.toStrictInterl_of_ne (ne_zero_of_natDegree_gt (n := 0) (by lia))
+    (ne_zero_of_natDegree_gt (n := 0) (by lia))
+  have hle := ((strictInterl_iff_orderedRoot_bounds h.1.1 h.1.2 h.2.1.1 h.2.1.2
+    hpdeg hqdeg).mp h).2 0 (by norm_num)
+  have hpr := orderedRoot_isRoot_of_splits h.1.2 hpdeg ⟨1, by norm_num⟩
+  have hqr := orderedRoot_isRoot_of_splits h.2.1.2 hqdeg 0
+  simp only [p, q, IsRoot.def, eval_mul, eval_add, eval_X, eval_C, eval_pow, eval_ofNat,
+    Fin.val_zero, zero_add] at hle hpr hqr
+  rcases mul_eq_zero.mp hpr with h | h <;> nlinarith
 
 theorem polarTheta_eq_reciprocalShift_derivative_reciprocalShift
     (N : ℕ) (p : ℝ[X]) (hdeg : p.natDegree ≤ N) :

@@ -80,38 +80,21 @@ theorem dslope_eq_integral_deriv {U : Set ℂ} (hU : Convex ℝ U) (hU_open : Is
     rw [dslope_of_ne f hwc, slope_def_module, smul_eq_mul, ← h_mul, ← mul_assoc,
       inv_mul_cancel₀ hne, one_mul]
 
-private lemma exists_compact_tube_prod {U : Set ℂ} (hU : Convex ℝ U) (hU_open : IsOpen U)
+private theorem exists_compact_tube_prod {U : Set ℂ} (hU : Convex ℝ U) (hU_open : IsOpen U)
     {c₀ w₀ : ℂ} (hc₀ : c₀ ∈ U) (hw₀ : w₀ ∈ U) :
     ∃ ε > 0, ∃ K ⊆ U, IsCompact K ∧
       ∀ c ∈ Metric.ball c₀ ε, ∀ w ∈ Metric.ball w₀ ε,
         ∀ t ∈ Icc (0 : ℝ) 1, c + t • (w - c) ∈ K := by
-  obtain ⟨ρ_c, hρ_c_pos, hρ_c_sub⟩ := Metric.isOpen_iff.mp hU_open c₀ hc₀
-  obtain ⟨ρ_w, hρ_w_pos, hρ_w_sub⟩ := Metric.isOpen_iff.mp hU_open w₀ hw₀
-  set ρ := min ρ_c ρ_w / 2
-  have hρ_pos : 0 < ρ := by positivity
-  refine ⟨ρ, hρ_pos,
-    (fun p : ℂ × ℂ × ℝ ↦ (1 - p.2.2) • p.1 + p.2.2 • p.2.1) ''
-      (Metric.closedBall c₀ ρ ×ˢ Metric.closedBall w₀ ρ ×ˢ Icc (0 : ℝ) 1),
-    ?_, ?_, ?_⟩
-  · rintro z ⟨⟨c, w, t⟩, ⟨hc, hw, ht⟩, rfl⟩
-    rw [Metric.mem_closedBall] at hc hw
-    simp only [ρ] at hc hw
-    exact hU
-      (hρ_c_sub (Metric.mem_ball.mpr (by linarith [min_le_left ρ_c ρ_w])))
-      (hρ_w_sub (Metric.mem_ball.mpr (by linarith [min_le_right ρ_c ρ_w])))
-      (by linarith [ht.2]) ht.1 (by linarith)
-  · exact IsCompact.image_of_continuousOn ((isCompact_closedBall _ _).prod
-      ((isCompact_closedBall _ _).prod isCompact_Icc))
-      (((continuous_const.sub continuous_snd.snd).smul continuous_fst).add
-        (continuous_snd.snd.smul continuous_snd.fst)).continuousOn
-  · intro c hc w hw t ht
-    rw [Metric.mem_ball] at hc hw
-    refine ⟨(c, w, t), ⟨?_, ?_, ht⟩, ?_⟩
-    · rw [Metric.mem_closedBall]; linarith
-    · rw [Metric.mem_closedBall]; linarith
-    · -- beta-reduce the applied image map to its evaluated form before `module`
-      change (1 - t) • c + t • w = c + t • (w - c)
-      module
+  obtain ⟨R₁, h₁, hR₁⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (hU_open.mem_nhds hc₀)
+  obtain ⟨R₂, h₂, hR₂⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (hU_open.mem_nhds hw₀)
+  refine ⟨min R₁ R₂, lt_min h₁ h₂, (fun p : ℂ × ℂ × ℝ ↦ p.1 + p.2.2 • (p.2.1 - p.1)) ''
+    (Metric.closedBall c₀ R₁ ×ˢ Metric.closedBall w₀ R₂ ×ˢ Icc (0 : ℝ) 1), ?_,
+    ((isCompact_closedBall _ _).prod ((isCompact_closedBall _ _).prod isCompact_Icc)).image
+      (by fun_prop), fun c hc w hw t ht ↦ ⟨(c, w, t), ⟨?_, ?_, ht⟩, rfl⟩⟩
+  · rintro _ ⟨⟨c, w, t⟩, ⟨hc, hw, ht⟩, rfl⟩
+    exact hU.add_smul_sub_mem (hR₁ hc) (hR₂ hw) ht
+  · exact Metric.mem_closedBall.2 ((Metric.mem_ball.1 hc).le.trans (min_le_left _ _))
+  · exact Metric.mem_closedBall.2 ((Metric.mem_ball.1 hw).le.trans (min_le_right _ _))
 
 /-- Joint continuity of `(c, w) ↦ dslope f c w` on `U × U` for `f` differentiable
 on open convex `U`. -/

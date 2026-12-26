@@ -132,29 +132,16 @@ theorem exists_decomposition_of_row_ne_zero {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk
     ∃ i j : ℕ, n = ℓ * i + k * j := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    cases n with
-    | zero => exact ⟨0, 0, by simp⟩
-    | succ n =>
-      by_cases hs : ℓ ≤ n + 1 ∧ row ℓ k a b (n + 1 - ℓ) ≠ 0
-      · obtain ⟨i, j, hij⟩ := ih (n + 1 - ℓ) (by lia) hs.2
-        refine ⟨i + 1, j, ?_⟩
-        have h := Nat.sub_add_cancel hs.1
-        nlinarith
-      · have hshort : (if ℓ ≤ n + 1 then row ℓ k a b (n + 1 - ℓ) else 0) = 0 := by
-          split_ifs with h
-          · by_contra hne
-            exact hs ⟨h, hne⟩
-          · rfl
-        have hl : k ≤ n + 1 ∧ row ℓ k a b (n + 1 - k) ≠ 0 := by
-          rw [row_succ hℓ hk, hshort, mul_zero, neg_zero, zero_sub] at hne
-          by_cases hkn : k ≤ n + 1
-          · refine ⟨hkn, ?_⟩
-            intro hz
-            simp [hkn, hz] at hne
-          · simp [hkn] at hne
-        obtain ⟨i, j, hij⟩ := ih (n + 1 - k) (by lia) hl.2
-        refine ⟨i, j + 1, ?_⟩
-        have h := Nat.sub_add_cancel hl.1
-        nlinarith
+    rcases n with _ | n
+    · exact ⟨0, 0, by simp⟩
+    rw [row_succ hℓ hk] at hne
+    by_cases hs : ℓ ≤ n + 1 ∧ row ℓ k a b (n + 1 - ℓ) ≠ 0
+    · obtain ⟨i, j, hij⟩ := ih (n + 1 - ℓ) (by lia) hs.2
+      exact ⟨i + 1, j, by nlinarith [Nat.sub_add_cancel hs.1]⟩
+    · have hl : k ≤ n + 1 ∧ row ℓ k a b (n + 1 - k) ≠ 0 := by
+        by_contra hl
+        exact hne (by simp_all)
+      obtain ⟨i, j, hij⟩ := ih (n + 1 - k) (by lia) hl.2
+      exact ⟨i, j + 1, by nlinarith [Nat.sub_add_cancel hl.1]⟩
 
 end RealRooted.Trinomial

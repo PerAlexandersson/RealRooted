@@ -33,28 +33,17 @@ private theorem exists_descending_separator {ι : Type*} [Finite ι] [Nonempty �
       ∀ i, j.val + 1 < d → r i (j.val + 1) < c := by
   classical
   let := Fintype.ofFinite ι
-  let lo n := univ.inf' univ_nonempty (fun i => r i n)
-  let hi n := univ.sup' univ_nonempty (fun i => r i n)
-  have hlo i n : lo n ≤ r i n := inf'_le (fun i => r i n) (mem_univ i)
-  have hhi i n : r i n ≤ hi n := le_sup' (fun i => r i n) (mem_univ i)
-  by_cases hlast : j.val + 1 < d
-  · have hgap : hi (j.val + 1) < lo j.val := by
-      apply (sup'_lt_iff univ_nonempty).mpr
-      intro i _
-      apply (lt_inf'_iff univ_nonempty).mpr
-      intro i' _
-      simpa only [Nat.add_sub_cancel] using hcross i i' (j.val + 1) (by lia) hlast
-    obtain ⟨c, hcl, hcu⟩ := exists_between hgap
-    refine ⟨c, ?_, fun i => hcu.trans_le (hlo i j.val), fun i _ => (hhi i _).trans_lt hcl⟩
-    exact (hcu.trans_le (hlo (Classical.ofNonempty : ι) _)).trans_le
-      (hnonpos _ _ j.isLt)
-  · refine ⟨lo j.val - 1, ?_, ?_, ?_⟩
-    · have := (hlo (Classical.ofNonempty : ι) j.val).trans (hnonpos _ _ j.isLt)
-      linarith
-    · intro i
-      have := hlo i j.val
-      linarith
-    · exact fun i hh => (hlast hh).elim
+  let lo := univ.inf' univ_nonempty fun i => r i j.val
+  let hi := univ.sup' univ_nonempty fun i => r i (j.val + 1)
+  obtain ⟨c, hcl, hcu⟩ : ∃ c, c < lo ∧ (j.val + 1 < d → hi < c) := by
+    by_cases hlast : j.val + 1 < d
+    · exact (exists_between (a₁ := hi) (a₂ := lo) ((sup'_lt_iff _).mpr fun i _ =>
+        (lt_inf'_iff _).mpr fun i' _ => by simpa using hcross i i' _ (by lia) hlast)).imp
+        fun c hc => ⟨hc.2, fun _ => hc.1⟩
+    · exact ⟨lo - 1, by linarith, fun h => (hlast h).elim⟩
+  exact ⟨c, hcl.trans_le ((inf'_le _ (mem_univ Classical.ofNonempty)).trans (hnonpos _ _ j.isLt)),
+    fun i => hcl.trans_le (inf'_le _ (mem_univ i)),
+    fun i h => (le_sup' _ (mem_univ i)).trans_lt (hcu h)⟩
 
 /-- Strict cross-slot separation supplies a common negative grid with the
 same upper root count for every family member at each grid point. -/

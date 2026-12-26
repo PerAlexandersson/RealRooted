@@ -213,27 +213,15 @@ theorem exists_iterate_derivative_shiftedJacobi_eq_C_mul
   induction d with
   | zero => exact ⟨1, one_ne_zero, by simp⟩
   | succ d ih =>
-      have hdle : d ≤ n := by lia
-      obtain ⟨c, hc, hcder⟩ := ih hdle
-      let factor : ℝ :=
-        -(((n - (d + 1) : ℕ) : ℝ) + (α + d) + (β + d) + 2)
-      have hfactor_pos : 0 < -factor := by
-        dsimp only [factor]
-        have hn0 : 0 ≤ ((n - (d + 1) : ℕ) : ℝ) := by positivity
-        have hd0 : 0 ≤ (d : ℝ) := by positivity
-        linarith
-      refine ⟨c * factor, mul_ne_zero hc (by linarith), ?_⟩
-      have hdegree : n - d = n - (d + 1) + 1 := by lia
-      have hderivative := derivative_shiftedJacobi
-        (n - (d + 1)) (α + d) (β + d)
-      have hαshift : α + (d + 1 : ℕ) = α + d + 1 := by
-        push_cast
-        ring
-      have hβshift : β + (d + 1 : ℕ) = β + d + 1 := by
-        push_cast
-        ring
-      rw [Function.iterate_succ_apply', hcder, derivative_C_mul, hdegree,
-        hderivative, ← mul_assoc, ← C_mul, hαshift, hβshift]
+      obtain ⟨c, hc, hcder⟩ := ih (by lia)
+      have hn0 : (0 : ℝ) ≤ ((n - (d + 1) : ℕ) : ℝ) := by positivity
+      have hd0 : (0 : ℝ) ≤ d := by positivity
+      refine ⟨c * -(((n - (d + 1) : ℕ) : ℝ) + (α + d) + (β + d) + 2),
+        mul_ne_zero hc (neg_ne_zero.2 (ne_of_gt (by linarith))), ?_⟩
+      rw [Function.iterate_succ_apply', hcder, derivative_C_mul,
+        show n - d = n - (d + 1) + 1 by lia, derivative_shiftedJacobi, ← mul_assoc, ← C_mul]
+      push_cast
+      ring_nf
 
 private lemma eq_of_derivative_eq_of_eval_zero_eq {p q : ℝ[X]}
     (hderivative : p.derivative = q.derivative)

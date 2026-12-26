@@ -32,30 +32,18 @@ Chebyshev polynomials of the first kind. -/
 theorem exists_eq_sum_C_mul_chebyshev_T {p : ℝ[X]} {n : ℕ} (hp : p.natDegree ≤ n) :
     ∃ d : ℕ → ℝ, p = ∑ j ∈ range (n + 1), C (d j) * Chebyshev.T ℝ j := by
   let S := Chebyshev.chebyshevTSequence ℝ
-  have hunit : ∀ i, IsUnit (S i).leadingCoeff := by
-    intro i
-    rw [isUnit_iff_ne_zero]
-    simp [S, Chebyshev.chebyshevTSequence]
+  have hunit (i : ℕ) : IsUnit (S i).leadingCoeff :=
+    isUnit_iff_ne_zero.2 (leadingCoeff_ne_zero.2 (S.ne_zero i))
   let b := S.basis hunit
-  let d : ℕ → ℝ := b.repr p
-  refine ⟨d, ?_⟩
-  have hp_mem : p ∈ degreeLE ℝ n := by rwa [mem_degreeLE, ← natDegree_le_iff_degree_le]
-  have hp_span : p ∈ Submodule.span ℝ (S '' Set.Iic n) := by rwa [S.span_degreeLE fun i _ ↦ hunit i]
-  have hsupp_set : ↑(b.repr p).support ⊆ Set.Iic n := by
-    apply b.repr_support_subset_of_mem_span
-    simpa [b, Polynomial.Sequence.basis_eq_self] using hp_span
-  have hsupp : (b.repr p).support ⊆ range (n + 1) := by
-    intro i hi
-    rw [mem_range, Nat.lt_succ_iff]
-    exact hsupp_set (by simpa using hi)
-  rw [← b.linearCombination_repr p, Finsupp.linearCombination_apply,
-    Finsupp.sum_of_support_subset _ hsupp _ (by simp)]
-  apply sum_congr rfl
-  intro j hj
-  rw [Polynomial.smul_eq_C_mul]
-  change C (d j) * b j = _
-  rw [show b j = S j by simp [b]]
-  rfl
+  have hsupp : ↑(b.repr p).support ⊆ Set.Iic n := by
+    rw [← Module.Basis.mem_span_image]
+    simpa [b, Polynomial.Sequence.basis_eq_self, S.span_degreeLE fun i _ ↦ hunit i,
+      mem_degreeLE, ← natDegree_le_iff_degree_le] using hp
+  refine ⟨b.repr p, ?_⟩
+  conv_lhs => rw [← b.linearCombination_repr p]
+  rw [Finsupp.linearCombination_apply, Finsupp.sum_of_support_subset (s := range (n + 1)) _
+    (fun i hi ↦ by simpa [Nat.lt_succ_iff] using hsupp hi) _ (by simp)]
+  simp [b, Polynomial.Sequence.basis_eq_self, smul_eq_C_mul, S, Chebyshev.chebyshevTSequence]
 
 /-- Evaluating a real polynomial of degree at most `n` at `cos t` gives a cosine polynomial of
 degree at most `n`. -/

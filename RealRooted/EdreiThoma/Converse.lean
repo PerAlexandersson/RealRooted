@@ -420,59 +420,33 @@ private theorem exists_hasSum_edreiFunction_of_property_P {a : ℕ → ℝ}
     have hsub : Uᶜ ⊆
         {z | D z = 0} ∪ ({z | D (-z) = 0} ∪ {z | z ^ 2 ∈ {w | Ds w = 0}}) := by
       intro z hz
-      simp only [hU, Set.mem_compl_iff, Set.mem_ofPred_eq, not_and_or, not_not] at hz
-      simpa only [Set.mem_union, Set.mem_ofPred_eq] using hz
-    refine Set.Countable.mono hsub ((Lib.countable_zeros_prod_sub sβ).union
-      (Set.Countable.union ?_ (Lib.countable_preimage_sq (Lib.countable_zeros_prod_sub sβs))))
-    have := (Lib.countable_zeros_prod_sub sβ).preimage neg_injective
-    exact this
-  have hUo : IsOpen U := by
-    have c1 : Continuous D := dD.continuous
-    have c2 : Continuous fun z => D (-z) := dD.continuous.comp continuous_neg
-    have c3 : Continuous fun z : ℂ => Ds (z ^ 2) := dDs.continuous.comp (continuous_pow 2)
-    exact (isOpen_ne_fun c1 continuous_const).inter
-      ((isOpen_ne_fun c2 continuous_const).inter (isOpen_ne_fun c3 continuous_const))
+      simpa [hU, -not_and, not_and_or] using hz
+    exact Set.Countable.mono hsub ((Lib.countable_zeros_prod_sub sβ).union
+      (((Lib.countable_zeros_prod_sub sβ).preimage neg_injective).union
+        (Lib.countable_preimage_sq (Lib.countable_zeros_prod_sub sβs))))
+  have hUo : IsOpen U :=
+    (isOpen_ne_fun dD.continuous continuous_const).inter
+      ((isOpen_ne_fun (dD.continuous.comp continuous_neg) continuous_const).inter
+        (isOpen_ne_fun (dDs.continuous.comp (continuous_pow 2)) continuous_const))
   have hUconn : IsPreconnected U := by
-    have := (hUc.isConnected_compl_of_one_lt_rank (by simp)).isPreconnected
-    rwa [compl_compl] at this
-  have h0U : (0 : ℂ) ∈ U := by
-    simp only [hU, hD, hDs, Set.mem_ofPred_eq, neg_zero, ne_eq, OfNat.ofNat_ne_zero,
-      not_false_eq_true, zero_pow, Lib.prod_sub_zero, one_ne_zero, and_self]
+    simpa using (hUc.isConnected_compl_of_one_lt_rank (by simp)).isPreconnected
+  have h0U : (0 : ℂ) ∈ U := by simp [hU, hD, hDs]
   have hLa : AnalyticOnNhd ℂ L U := by
-    refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) hUo
-    obtain ⟨h1, h2, -⟩ := hz
+    refine DifferentiableOn.analyticOnNhd (fun z ⟨h1, h2, _⟩ => ?_) hUo
     refine DifferentiableAt.differentiableWithinAt ?_
-    have e1 : DifferentiableAt ℂ (fun z => Complex.exp (φ z) * N z / D z) z :=
-      (((hφ z).cexp).mul (dN z)).div (dD z) h1
-    have hn : DifferentiableAt ℂ (fun z : ℂ => -z) z := differentiableAt_id.neg
-    exact e1.add ((((hφ (-z)).comp z hn).cexp.mul ((dN (-z)).comp z hn)).div
-      ((dD (-z)).comp z hn) h2)
+    simp only [hL]
+    fun_prop (disch := assumption)
   have hRa : AnalyticOnNhd ℂ R U := by
-    refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) hUo
-    obtain ⟨-, -, h3⟩ := hz
+    refine DifferentiableOn.analyticOnNhd (fun z ⟨_, _, h3⟩ => ?_) hUo
     refine DifferentiableAt.differentiableWithinAt ?_
-    have hs : DifferentiableAt ℂ (fun z : ℂ => z ^ 2) z := differentiableAt_pow 2
-    exact (((((hφs (z ^ 2)).comp z hs).cexp.const_mul 2).mul
-      (DifferentiableAt.comp (g := Ns) z (dNs (z ^ 2)) hs)).div
-        (DifferentiableAt.comp (g := Ds) z (dDs (z ^ 2)) hs) h3)
+    simp only [hR]
+    fun_prop (disch := assumption)
   have hev : L =ᶠ[𝓝 0] R := by
-    have t1 : Tendsto (fun z : ℂ => -z) (𝓝 0) (𝓝 0) := by
-      simpa using (continuous_neg.tendsto (0 : ℂ))
-    have t2 : Tendsto (fun z : ℂ => z ^ 2) (𝓝 0) (𝓝 0) := by
-      simpa using ((continuous_pow 2).tendsto (0 : ℂ))
-    filter_upwards [hrep, t1.eventually hrep, t2.eventually hreps] with z e1 e2 e3
-    have := even_odd_hasSum e1 e2 e3
-    exact this.trans (by simp only [hR]; ring)
-  have hrel : ∀ z : ℂ, (∏' i, (1 - (β i : ℂ) * z)) ≠ 0 →
-      (∏' i, (1 - (β i : ℂ) * (-z))) ≠ 0 →
-      (∏' i, (1 - (βs i : ℂ) * z ^ 2)) ≠ 0 →
-      Complex.exp (φ z) * (∏' i, (1 + (α i : ℂ) * z)) / (∏' i, (1 - (β i : ℂ) * z)) +
-        Complex.exp (φ (-z)) * (∏' i, (1 + (α i : ℂ) * (-z))) /
-          (∏' i, (1 - (β i : ℂ) * (-z))) =
-      2 * Complex.exp (φs (z ^ 2)) * (∏' i, (1 + (αs i : ℂ) * z ^ 2)) /
-        (∏' i, (1 - (βs i : ℂ) * z ^ 2)) := fun z h1 h2 h3 =>
-    hLa.eqOn_of_preconnected_of_eventuallyEq hRa hUconn h0U hev ⟨h1, h2, h3⟩
-  obtain ⟨c, hc⟩ := odd_part_linear hφ hφs hα hβ hαs hβs sα sβ sαs sβs hrel
+    filter_upwards [hrep, (continuous_neg.tendsto' (0 : ℂ) 0 (by simp)).eventually hrep,
+      ((continuous_pow 2).tendsto' (0 : ℂ) 0 (by simp)).eventually hreps] with z e1 e2 e3
+    exact (even_odd_hasSum e1 e2 e3).trans (by simp only [hR]; ring)
+  obtain ⟨c, hc⟩ := odd_part_linear hφ hφs hα hβ hαs hβs sα sβ sαs sβs
+    fun z h1 h2 h3 => hLa.eqOn_of_preconnected_of_eventuallyEq hRa hUconn h0U hev ⟨h1, h2, h3⟩
   obtain ⟨γ, hγ, hφγ⟩ := exists_nonneg_eq_affine_of_series_zero hφ hc hα hβ sα sβ hp hq
   have hφ0 : Complex.exp (φ 0) = 1 := by
     have e0 := hrep.self_of_nhds
