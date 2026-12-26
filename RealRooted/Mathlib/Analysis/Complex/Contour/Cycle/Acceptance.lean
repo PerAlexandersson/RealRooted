@@ -146,26 +146,12 @@ theorem integral_inv_circleCycle {R : ℝ} (hR : 0 < R) :
       2 * (Real.pi : ℂ) * Complex.I := by
   have htrace : 0 ∉ trace (circleCycle R) := by
     rw [circleCycle, circleCurve, trace_of_raw]
-    rintro ⟨t, ht, hzero⟩
-    have hnorm := congrArg norm hzero
-    rw [norm_circleMap_zero, abs_of_pos hR, norm_zero] at hnorm
-    exact hR.ne' hnorm
+    rintro ⟨t, -, h⟩
+    simpa [hR.ne'] using congrArg norm h
   have hformula := windingNumber_eq_integral_of_not_mem_trace (circleCycle R) htrace
   rw [windingNumber_circleCycle_eq_one_of_norm_lt (by simpa using hR)] at hformula
-  have hformula' :
-      1 = (2 * (Real.pi : ℂ) * Complex.I)⁻¹ *
-        integral (fun z : ℂ => z⁻¹) (circleCycle R) := by
-    simpa using hformula
-  have htwo : 2 * (Real.pi : ℂ) * Complex.I ≠ 0 := Complex.two_pi_I_ne_zero
-  calc
-    integral (fun z : ℂ => z⁻¹) (circleCycle R) =
-        (2 * (Real.pi : ℂ) * Complex.I) *
-          ((2 * (Real.pi : ℂ) * Complex.I)⁻¹ *
-            integral (fun z : ℂ => z⁻¹) (circleCycle R)) := by
-      rw [← mul_assoc, mul_inv_cancel₀ htwo, one_mul]
-    _ = (2 * (Real.pi : ℂ) * Complex.I) * 1 := by
-      rw [← hformula']
-    _ = 2 * (Real.pi : ℂ) * Complex.I := mul_one _
+  simp only [sub_zero, eq_inv_mul_iff_mul_eq₀ Complex.two_pi_I_ne_zero, mul_one] at hformula
+  exact hformula.symm
 
 /-- Each of the two positively oriented annulus circles has integral `2πi` against `z⁻¹`. -/
 theorem integral_inv_annulus_circles :

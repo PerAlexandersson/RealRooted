@@ -72,24 +72,16 @@ theorem interl_starC_affine_self_of_nonneg {c a b : ℝ} (hc : 0 ≤ c)
     (ha : 0 ≤ a) (hb : 0 ≤ b) {f : ℝ[X]} (hf : IsPFPolynomial f) :
     Interl f (starC c (C a + C b * X) f) := by
   let D : ℝ[X] := C c * f.derivative
-  have hD : IsPFPolynomial D :=
-    (IsPFPolynomial.of_C_nonneg hc).mul hf.derivative
-  have hDf : Interl D f :=
-    hf.derivative_interl_self.C_mul_left_of_nonneg hc
-  have hXD : Interl f (X * D) :=
-    interl_mul_X_of_interl hDf hD.hasNonnegCoeffs hf.hasNonnegCoeffs
-  have hXF : Interl f (X * f) :=
-    interl_mul_X_of_interl hf.interl_self hf.hasNonnegCoeffs hf.hasNonnegCoeffs
+  have hD : IsPFPolynomial D := (IsPFPolynomial.of_C_nonneg hc).mul hf.derivative
   have hsum : Interl f (X * D + X * f) := by
-    simpa using interl_nonneg_combo_right_of_common_left_of_nonneg hXD hXF
+    simpa using interl_nonneg_combo_right_of_common_left_of_nonneg
+      (interl_mul_X_of_interl (hf.derivative_interl_self.C_mul_left_of_nonneg hc)
+        hD.hasNonnegCoeffs hf.hasNonnegCoeffs)
+      (interl_mul_X_of_interl hf.interl_self hf.hasNonnegCoeffs hf.hasNonnegCoeffs)
       hD.X_mul.hasNonnegCoeffs hf.X_mul.hasNonnegCoeffs zero_le_one zero_le_one
-  have hsumnn : HasNonnegCoeffs (X * D + X * f) :=
-    hD.X_mul.hasNonnegCoeffs.add hf.X_mul.hasNonnegCoeffs
-  have hcombo : Interl f (C b * (X * D + X * f) + C a * f) :=
-    interl_nonneg_combo_right_of_common_left_of_nonneg hsum hf.interl_self
-      hsumnn hf.hasNonnegCoeffs hb ha
   rw [starC_linear_factor_left]
-  convert hcombo using 1
+  convert interl_nonneg_combo_right_of_common_left_of_nonneg hsum hf.interl_self
+    (hD.X_mul.hasNonnegCoeffs.add hf.X_mul.hasNonnegCoeffs) hf.hasNonnegCoeffs hb ha using 1
   dsimp [D]
   simp only [map_mul]
   ring

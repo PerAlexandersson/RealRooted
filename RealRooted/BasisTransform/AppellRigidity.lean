@@ -352,25 +352,16 @@ theorem coeff_eq_sum_descFactorial_of_isAppellExpansion
     (P n).coeff (n - j) =
       ∑ k ∈ Icc j n,
         (n.descFactorial k : ℝ) * (Q k).coeff (k - j) := by
-  rw [hPQ n, finsetSum_coeff]
-  have hsubset : Icc j n ⊆ range (n + 1) := by
-    exact fun k hk => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hk).2)
-  rw [← Finset.sum_subset hsubset]
-  · apply Finset.sum_congr rfl
-    intro k hk
-    have hbounds := Finset.mem_Icc.mp hk
-    have hkn := hbounds.2
-    rw [coeff_C_mul, coeff_X_pow_mul', ite_eq_left (Nat.sub_le_sub_left hbounds.1 n)]
-    congr 1
-    have hadd : n - k + (k - j) = n - j :=
-      Nat.sub_add_sub_cancel hkn hbounds.1
-    exact congrArg (Q k).coeff (Nat.eq_sub_of_add_eq' hadd).symm
-  · intro k hkrange hkIcc
-    have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hkrange)
-    have hkj : k < j := lt_of_not_ge fun hjk =>
-      hkIcc (Finset.mem_Icc.mpr ⟨hjk, hkn⟩)
-    rw [coeff_C_mul, coeff_X_pow_mul', ite_eq_right (by
-      exact not_le.mpr (Nat.sub_lt_sub_left (hkj.trans_le hj) hkj)), mul_zero]
+  rw [hPQ n, finsetSum_coeff, ← Finset.sum_subset (s₁ := Icc j n)
+    fun k hk => mem_range_succ_iff.2 (mem_Icc.1 hk).2]
+  · refine Finset.sum_congr rfl fun k hk => ?_
+    obtain ⟨hjk, hkn⟩ := mem_Icc.1 hk
+    rw [coeff_C_mul, coeff_X_pow_mul', ite_eq_left (by lia)]
+    congr 2
+    lia
+  · intro k hk hk'
+    simp only [mem_range, mem_Icc] at hk hk'
+    rw [coeff_C_mul, coeff_X_pow_mul', ite_eq_right (by lia), mul_zero]
 
 /-- The polynomial in the row index describing diagonal `j`, after terms
 outside the degree bound have been removed. -/

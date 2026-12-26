@@ -94,17 +94,11 @@ theorem forall_splits_constant_iff {θ D : ℝ} (hθ : 0 < θ) (J : Set ℝ) :
   · have hloc : IsRealRootedIn {r | (0 : ℝ) * r ^ 2 + 0 * r + D ≤ 0} p :=
       hp.mono fun _ _ => by simpa only [mem_ofPred_eq, zero_mul, zero_add] using hD
     simpa only [map_zero, zero_mul, zero_add] using (isRealRootedIn_nonpos hθ le_rfl hloc).splits
-  · have hJ : J = ∅ := by
-      apply eq_empty_iff_forall_notMem.mpr
-      intro r hr
-      have hb := h hr
-      change 4 * θ * D ≤ 0 at hb
-      exact (not_le_of_gt (mul_pos (mul_pos (by norm_num) hθ) (lt_of_not_ge hD))) hb
-    have hd : p.natDegree = 0 := by
+  · have hd : p.natDegree = 0 := by
       by_contra hn
       obtain ⟨r, hr⟩ := hp.splits.exists_eval_eq_zero (degree_ne_of_natDegree_ne hn)
-      have := hp.mem_of_isRoot hr
-      simp only [hJ, mem_empty_iff_false] at this
+      have hb : 4 * θ * D ≤ 0 := h (hp.mem_of_isRoot hr)
+      linarith [mul_pos hθ (not_le.1 hD)]
     rw [eq_C_of_natDegree_eq_zero hd, derivProductPowMap_C]
     exact Splits.C _
 

@@ -133,21 +133,12 @@ theorem homogenizedSubstitution_firstDerivative {R : Type*} [CommRing R]
       C (N : R) * B * B.derivative * homogenizedSubstitution N A B p +
         substitutionWronskian A B *
           homogenizedSubstitution N A B p.derivative := by
-  let f : ℕ → R[X] := fun k ↦ C (p.coeff k) * X ^ k
-  have hfdeg : ∀ k ∈ Finset.range (N + 1), (f k).natDegree ≤ N := by
-    intro k hk
-    exact (natDegree_C_mul_le _ _).trans <|
+  have hf : ∀ k ∈ Finset.range (N + 1), (C (p.coeff k) * X ^ k).natDegree ≤ N := fun k hk ↦
+    (natDegree_C_mul_le _ _).trans <|
       (natDegree_X_pow_le k).trans (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
-  have hdfdeg : ∀ k ∈ Finset.range (N + 1), (f k).derivative.natDegree ≤ N := by
-    intro k hk
-    exact (natDegree_derivative_le _).trans <|
-      (Nat.sub_le _ _).trans (hfdeg k hk)
-  have hp_sum : p = ∑ k ∈ Finset.range (N + 1), f k := by
-    dsimp only [f]
-    exact p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hdeg)
-  rw [hp_sum]
-  rw [homogenizedSubstitution_sum hfdeg, derivative_sum, derivative_sum,
-    homogenizedSubstitution_sum hdfdeg]
+  rw [p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hdeg), homogenizedSubstitution_sum hf,
+    derivative_sum, derivative_sum, homogenizedSubstitution_sum fun k hk ↦
+      (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (hf k hk))]
   simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k hk ↦
     homogenizedSubstitution_firstDerivative_monomial A B (p.coeff k)

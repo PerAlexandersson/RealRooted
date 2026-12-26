@@ -99,22 +99,12 @@ theorem hurwitzLeadingPrincipal_routhPolynomialAt_det
   induction n generalizing k with
   | zero => simp
   | succ n ih =>
-      let pair := routhPair odd even k
-      have hpair : routhPair odd even (k + 1) = routhPairStep pair := by simp [pair]
-      have hhead : pair.1.coeff 0 ≠ 0 := by simpa [pair] using hodd 0 (by simp)
+      have hhead : (routhPair odd even k).1.coeff 0 ≠ 0 := by simpa using hodd 0 (by simp)
       have hrec := hurwitzLeadingPrincipal_oddEvenPolynomial_det_succ_ratio
-        pair.1 pair.2 hhead n
-      have htail :
-          (hurwitzLeadingPrincipal
-            (routhPolynomialAt odd even (k + 1)).coeff n).det =
-            routhPivotProduct odd even (k + 1) n := by
-        apply ih
-        intro i hi
-        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
-          hodd (i + 1) (by lia)
-      rw [routhPivotProduct_succ, ← htail]
-      simpa [routhPolynomialAt, pair, hpair, routhPairStep,
-        routhReducedPolynomial] using hrec
+        (routhPair odd even k).1 (routhPair odd even k).2 hhead n
+      rw [routhPivotProduct_succ, ← ih (k + 1) fun i hi ↦ by
+        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hodd (i + 1) (by lia)]
+      simpa [routhPolynomialAt, routhPairStep, routhReducedPolynomial] using hrec
 
 /-- Positive Routh pivots make the corresponding leading Hurwitz determinant
 positive. -/

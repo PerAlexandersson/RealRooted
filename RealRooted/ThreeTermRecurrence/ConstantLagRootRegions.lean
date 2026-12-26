@@ -176,27 +176,19 @@ theorem forall_shiftedChebyshevFamily_isRoot_neg_iff (c : ℝ) :
 theorem forall_shiftedChebyshevFamily_isRoot_mem_Icc_iff (c : ℝ) :
     (∀ n r, (shiftedChebyshevFamily c n).IsRoot r → r ∈ Set.Icc (-4) 0) ↔
       |c| ≤ 1 := by
-  have hreflect (n : ℕ) (x : ℝ) :
-      (shiftedChebyshevFamily c n).eval (-4 - x) =
-        (-1 : ℝ) ^ n * (shiftedChebyshevFamily (-c) n).eval x := by
-    simpa only [shiftedChebyshevFamily, show (-2 * (2 : ℝ)) = -4 by norm_num] using
-      constantLagFamily_eval_neg_two_mul_sub 1 2 c x n
-  constructor
-  · intro h
-    have hc := (forall_shiftedChebyshevFamily_isRoot_nonpos_iff c).mp
+  refine ⟨fun h => ?_, fun hc n r hr => ?_⟩
+  · have hc := (forall_shiftedChebyshevFamily_isRoot_nonpos_iff c).mp
       (fun n r hr => (h n r hr).2)
     have hnc := (forall_shiftedChebyshevFamily_isRoot_nonpos_iff (-c)).mp
       (fun n r hr => by
         have hroot : (shiftedChebyshevFamily c n).IsRoot (-4 - r) := by
-          rw [IsRoot.def, hreflect, hr, mul_zero]
+          have := constantLagFamily_eval_neg_two_mul_sub 1 2 c r n
+          simp_all [shiftedChebyshevFamily, IsRoot.def, show (2 : ℝ) * 2 = 4 by norm_num]
         linarith [(h n (-4 - r) hroot).1])
     exact abs_le.mpr ⟨hc, by linarith⟩
-  · intro hc n r hr
-    by_cases hn : n = 0
-    · subst n
-      simp only [shiftedChebyshevFamily, constantLagFamily_zero, IsRoot.def,
-        eval_one, one_ne_zero] at hr
-    · exact (shiftedChebyshevFamily_isRoot_mem_Icc_iff c n (Nat.pos_of_ne_zero hn)).mpr
+  · rcases n.eq_zero_or_pos with rfl | hn
+    · simp [shiftedChebyshevFamily] at hr
+    · exact (shiftedChebyshevFamily_isRoot_mem_Icc_iff c n hn).mpr
         (hc.trans (le_add_of_nonneg_right (by positivity))) r hr
 
 /-- In the all-row interval region, the roots avoid both endpoints. -/

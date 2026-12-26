@@ -97,23 +97,10 @@ theorem imageProduct_threshold_rootMultiplicity_le_one {m : ℕ} {U V : ℝ}
   rw [← count_roots, roots_imageProduct, Multiset.count_map]
   change (Finset.univ.filter fun i =>
     -(Real.sqrt U + Real.sqrt V) ^ 2 = -(imageValue U V (x i))).card ≤ 1
-  by_contra hle
-  have htwo : 1 < (Finset.univ.filter fun i =>
-      -(Real.sqrt U + Real.sqrt V) ^ 2 = -(imageValue U V (x i))).card := by
-    lia
-  rw [Finset.one_lt_card] at htwo
-  obtain ⟨i, hi, j, hj, hij⟩ := htwo
-  have hivalue : imageValue U V (x i) =
-      (Real.sqrt U + Real.sqrt V) ^ 2 := by
-    have := (Finset.mem_filter.mp hi).2
-    linarith
-  have hjvalue : imageValue U V (x j) =
-      (Real.sqrt U + Real.sqrt V) ^ 2 := by
-    have := (Finset.mem_filter.mp hj).2
-    linarith
-  exact hij (hx (imageValue_sqrt_threshold_unique hU hV
-    (hinterior i).1 (hinterior i).2
-    (hinterior j).1 (hinterior j).2 hivalue hjvalue))
+  refine Finset.card_le_one.2 fun i hi j hj ↦ hx (imageValue_sqrt_threshold_unique hU hV
+    (hinterior i).1 (hinterior i).2 (hinterior j).1 (hinterior j).2 ?_ ?_)
+  · linarith [(Finset.mem_filter.mp hi).2]
+  · linarith [(Finset.mem_filter.mp hj).2]
 
 /-- Every image-product root lies at or below the negative sharp threshold. -/
 theorem imageProduct_roots_le_neg_sqrt_threshold {m : ℕ} {U V : ℝ}
