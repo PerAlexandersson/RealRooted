@@ -292,21 +292,12 @@ lemma allComboRealRooted_eq_zero_or_isRealRooted_and_hasSimpleRoots_iterateTDeri
             HasSimpleRoots (C α * iterateTDeriv eps n f + C β * iterateTDeriv eps n g)) := by
   dsimp
   intro α β
-  have hpdeg : (C α * f + C β * g).natDegree ≤ max f.natDegree g.natDegree := by
-    calc
-      (C α * f + C β * g).natDegree ≤ max (C α * f).natDegree (C β * g).natDegree :=
-        natDegree_add_le ..
-      _ ≤ max f.natDegree g.natDegree :=
-        max_le_max (natDegree_C_mul_le _ _) (natDegree_C_mul_le _ _)
-  refine ⟨?_, ?_⟩
-  · simpa [iterateTDeriv_linear_combo] using
-      (splits_iterateTDeriv
-        (eps := eps) (k := max f.natDegree g.natDegree) heps (hall α β))
-  by_cases hp : C α * f + C β * g = 0
-  · simp [← iterateTDeriv_linear_combo, hp]
-  rintro -
-  simpa [iterateTDeriv_linear_combo] using
-    hasSimpleRoots_iterateTDeriv_of_natDegree_le heps hp (hall α β) hpdeg
+  rw [← iterateTDeriv_linear_combo]
+  refine ⟨splits_iterateTDeriv heps (hall α β), fun hne => ?_⟩
+  exact hasSimpleRoots_iterateTDeriv_of_natDegree_le heps (fun hp => hne (by simp [hp]))
+    (hall α β) (natDegree_add_le_of_degree_le
+      ((natDegree_C_mul_le _ _).trans (le_max_left _ _))
+      ((natDegree_C_mul_le _ _).trans (le_max_right _ _)))
 
 namespace AllComboRealRooted
 

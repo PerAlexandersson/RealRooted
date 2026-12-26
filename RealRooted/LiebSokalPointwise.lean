@@ -71,24 +71,16 @@ theorem _root_.Polynomial.derivative_zero_or_upperHalfPlaneStable (p : Polynomia
   · exact Or.inl hd
   right
   intro z hz hzero
-  have hpdeg : 0 < p.degree := by
-    by_contra h
-    apply hd
-    rw [Polynomial.degree_le_zero_iff.mp (le_of_not_gt h)]
-    simp
-  have hzmem : z ∈ p.derivative.rootSet ℂ := by
-    rw [Polynomial.mem_rootSet]
-    exact ⟨hd, by simpa using hzero⟩
-  have hsub := Polynomial.rootSet_derivative_subset_convexHull_rootSet (P := p) hpdeg hzmem
-  have hconv : convexHull ℝ (p.rootSet ℂ) ⊆ {w : ℂ | Complex.imLm w ≤ 0} := by
-    refine convexHull_min ?_ (convex_halfSpace_le Complex.imLm.isLinear 0)
-    intro w hw
-    rw [Polynomial.mem_rootSet] at hw
-    simp only [Set.mem_ofPred_eq, Complex.imLm, LinearMap.coe_mk, AddHom.coe_mk]
+  have hsub := Polynomial.rootSet_derivative_subset_convexHull_rootSet (P := p)
+    (Polynomial.natDegree_pos_iff_degree_pos.mp <| Nat.pos_of_ne_zero fun h =>
+      hd (Polynomial.derivative_of_natDegree_zero h))
+    (Polynomial.mem_rootSet.2 ⟨hd, by simpa using hzero⟩)
+  have hmem := convexHull_min (t := {w : ℂ | Complex.imLm w ≤ 0}) (fun w hw => ?_)
+    (convex_halfSpace_le Complex.imLm.isLinear 0) hsub
+  · exact absurd hz (not_lt.2 hmem)
+  · rw [Polynomial.mem_rootSet] at hw
+    change w.im ≤ 0
     exact le_of_not_gt fun hcon => hp w hcon (by simpa using hw.2)
-  have hmem := hconv hsub
-  simp only [Set.mem_ofPred_eq, Complex.imLm, LinearMap.coe_mk, AddHom.coe_mk] at hmem
-  linarith
 
 /-- Subtracting the derivative preserves absence of roots in the open upper
 half-plane. -/
@@ -403,23 +395,16 @@ theorem MvUpperHalfPlaneStable.affineRoot_im_nonpos_of_degreeOf_le_one
     (-MvPolynomial.eval (Function.update z i 0) P /
         MvPolynomial.eval z (MvPolynomial.pderiv i P)).im ≤ 0 := by
   by_contra hnonpos
-  have hpos :
-      0 < (-MvPolynomial.eval (Function.update z i 0) P /
-        MvPolynomial.eval z (MvPolynomial.pderiv i P)).im :=
-    lt_of_not_ge hnonpos
   let t : ℂ := -MvPolynomial.eval (Function.update z i 0) P /
     MvPolynomial.eval z (MvPolynomial.pderiv i P)
-  have hzroot : ∀ j, 0 < (Function.update z i t j).im := by
-    intro j
-    by_cases hji : j = i
-    · subst j
-      simpa [t] using hpos
+  refine hP (Function.update z i t) (fun j => ?_) ?_
+  · obtain rfl | hji := eq_or_ne j i
+    · simpa [t] using lt_of_not_ge hnonpos
     · simp [hji, hz j]
-  apply hP (Function.update z i t) hzroot
-  rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi]
-  dsimp [t]
-  field_simp
-  ring
+  · rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi]
+    dsimp [t]
+    field_simp
+    ring
 
 /-- One-variable Lieb--Sokal step under an explicit stable-pencil hypothesis. -/
 theorem MvUpperHalfPlaneStable.sub_pderiv_of_stable_pencil_of_degreeOf_le_one
@@ -435,18 +420,12 @@ theorem MvUpperHalfPlaneStable.sub_pderiv_of_stable_pencil_of_degreeOf_le_one
   rw [MvPolynomial.eval_sub]
   by_cases ha : MvPolynomial.eval z (MvPolynomial.pderiv i G) = 0
   · simpa [ha] using hF z hz
-  · apply liebSokalPointwise_of_ne
-      (MvPolynomial.eval z (MvPolynomial.pderiv i G))
-      (MvPolynomial.eval (Function.update z i 0) G)
-      (MvPolynomial.eval z F) (z i) ha (hz i)
-      (hG.affineRoot_im_nonpos_of_degreeOf_le_one i hi z hz ha)
-    intro w hw
-    have hne := hFG z hz w hw
-    rwa [show MvPolynomial.eval z G =
-      MvPolynomial.eval z (MvPolynomial.pderiv i G) * z i +
-        MvPolynomial.eval (Function.update z i 0) G by
-          simpa using MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one
-            hi z (z i)] at hne
+  refine liebSokalPointwise_of_ne _ (MvPolynomial.eval (Function.update z i 0) G)
+    (MvPolynomial.eval z F) (z i) ha (hz i)
+    (hG.affineRoot_im_nonpos_of_degreeOf_le_one i hi z hz ha) fun w hw => ?_
+  have h := MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi z (z i)
+  rw [Function.update_eq_self] at h
+  simpa [h] using hFG z hz w hw
 
 /-! ## The one-minus-partial-derivative operator -/
 

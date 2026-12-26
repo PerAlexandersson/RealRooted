@@ -639,24 +639,18 @@ theorem appellCoefficient_natDegree_le_of_shiftedPower_splits
     (appellCoefficient P k).natDegree ≤ k / 2 := by
   let q := C (k.factorial : ℝ) * appellCoefficient P k
   let A := (P k).coeff (k - 1) ^ 2 - 2 * (P k).coeff (k - 2)
-  let B := -2 *
-    (k * (P (k - 1)).coeff (k - 2) -
-      (k - 1) * (P k).coeff (k - 1))
-  have hbound : ∀ r : ℝ, 0 ≤ r → (q.eval (-r)) ^ 2 ≤ (A + B * r) ^ k := by
-    intro r hr
+  let B := -2 * (k * (P (k - 1)).coeff (k - 2) - (k - 1) * (P k).coeff (k - 1))
+  have hbound : ∀ r : ℝ, 0 ≤ r → (q.eval (-r)) ^ 2 ≤ (A + B * r) ^ k := fun r hr => by
     have hroot := eval_zero_sq_le_coeff_sq_sub_two_mul_pow
       (shiftedPowerImage_monic hPdeg hPmonic k r)
       (shiftedPowerImage_natDegree hPdeg hPmonic k r) hk (hpres r hr)
-    rw [eval_zero_shiftedPowerImage] at hroot
-    simp only [q, eval_mul, eval_C]
-    rw [coeff_shiftedPowerImage_sub_one hPdeg hPmonic (by lia) r,
+    rw [eval_zero_shiftedPowerImage, coeff_shiftedPowerImage_sub_one hPdeg hPmonic (by lia) r,
       coeff_shiftedPowerImage_sub_two hPdeg hPmonic hk r] at hroot
-    dsimp only [A, B]
+    simp only [q, A, B, eval_mul, eval_C]
     convert hroot using 1
     ring
-  have hdegree := natDegree_le_half_of_sq_eval_neg_le_affine_pow hbound
-  have hfactorial : (k.factorial : ℝ) ≠ 0 := by positivity
-  simpa only [q, natDegree_C_mul hfactorial] using hdegree
+  simpa only [q, natDegree_C_mul (by positivity : (k.factorial : ℝ) ≠ 0)] using
+    natDegree_le_half_of_sq_eval_neg_le_affine_pow hbound
 
 /-- A degree-triangular monic basis transform preserving every polynomial with nonpositive
 real roots has split shifted repeated-root images. -/

@@ -291,13 +291,7 @@ theorem algebraicSymbol_sourceReflectedOperator
     MvPolynomial.negRightVariablesHom_C,
     negRightVariablesHom_rename_inl,
     negRightVariablesHom_rightComplementMonomial]
-  rw [complement_sign_eq κ m.1 m.2]
-  have hC : MvPolynomial.C (globalBoxSign κ) *
-      MvPolynomial.C (monomialSign m.1) =
-        (MvPolynomial.C (globalBoxSign κ * monomialSign m.1) :
-          MvPolynomial (σ ⊕ σ) ℝ) := by
-    rw [map_mul]
-  rw [hC]
+  rw [complement_sign_eq κ m.1 m.2, map_mul]
   ring
 
 /-- The normalized simultaneous source reflection is an involution. -/

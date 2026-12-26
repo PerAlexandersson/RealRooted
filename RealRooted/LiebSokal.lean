@@ -28,20 +28,11 @@ theorem MvUpperHalfPlaneStable.liebSokal_multiaffine
     applyNegDifferential F G = 0 ∨
       MvUpperHalfPlaneStable (applyNegDifferential F G) := by
   have hfold := (hF.pairedProduct hG).contractVariablePairs_zero_or
-    (isMultiaffine_pairedProduct hFma hGma)
-    (differentialVariableOrder sigma)
+    (isMultiaffine_pairedProduct hFma hGma) (differentialVariableOrder sigma)
   rw [contractVariablePairs_pairedProduct F G hFma] at hfold
-  rcases hfold with hzero | hstable
-  · left
-    apply MvPolynomial.rename_injective Sum.inr Sum.inr_injective
-    simpa using hzero
-  · right
-    intro z hz
-    have hne := hstable (Sum.elim (fun _ => Complex.I) z) fun i => by
-      cases i with
-      | inl i => simp
-      | inr i => exact hz i
-    rw [MvPolynomial.eval_rename] at hne
-    simpa using hne
+  refine hfold.imp (fun hzero => MvPolynomial.rename_injective Sum.inr Sum.inr_injective
+    (by simpa using hzero)) fun hstable z hz => ?_
+  simpa [MvPolynomial.eval_rename] using
+    hstable (Sum.elim (fun _ => Complex.I) z) fun i => by rcases i with i | i <;> simp [hz]
 
 end RealRooted

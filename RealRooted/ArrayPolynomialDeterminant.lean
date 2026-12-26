@@ -243,25 +243,19 @@ theorem arrayKernelShiftFin_complex_roots_nonneg (N : ℕ) :
       ∃ r : ℝ, 0 ≤ r ∧ (r : ℂ) = z := by
   let δ : ℕ → ℝ := fun k => ((k : ℝ) + 1)⁻¹
   have hδ : Tendsto δ atTop (nhds 0) := by
-    simpa [δ, one_div] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    simpa [δ, one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   apply charpoly_roots_nonneg_real_of_tendsto
     (A := fun k => arrayPerturbedKernelFin N (δ k))
     (A₀ := arrayKernelShiftFin N)
   · intro i j
-    simp only [arrayPerturbedKernelFin, Matrix.mul_apply, arrayKernelShiftFin]
-    apply tendsto_finsetSum
-    intro x hx
-    apply tendsto_const_nhds.mul
-    simp only [upperBidiagonalFin_apply]
+    simp only [arrayPerturbedKernelFin, Matrix.mul_apply, arrayKernelShiftFin,
+      upperBidiagonalFin_apply]
+    refine tendsto_finsetSum _ fun x _ => tendsto_const_nhds.mul ?_
     by_cases hjx : j = x
     · simpa [hjx] using hδ
     · simp [hjx]
-  · intro k z hz
-    have hδpos : 0 < δ k := by
-      simp only [δ]
-      positivity
-    exact arrayPerturbedKernelFin_complex_roots_nonneg N (δ k) hδpos z hz
+  · exact fun k z hz => arrayPerturbedKernelFin_complex_roots_nonneg N (δ k)
+      (inv_pos.2 (by positivity)) z hz
 
 private theorem charpoly_splits_of_complex_roots_real
     {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}

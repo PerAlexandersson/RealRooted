@@ -273,25 +273,18 @@ theorem aissenSchoenbergWhitneyEdreiChow_interl_succ
     (hsum : Summable fun i => alpha i + beta i) (n : ℕ) :
     Interl (aissenSchoenbergWhitneyEdreiChow gamma alpha beta n)
       (aissenSchoenbergWhitneyEdreiChow gamma alpha beta (n + 1)) := by
-  apply interl_of_pf_coeff_tendsto_of_natDegree_le
-      (p := fun N => aswEdreiTruncationChow gamma alpha beta N n)
-      (q := fun N => aswEdreiTruncationChow gamma alpha beta N (n + 1))
-      (N := n + 1)
-  · exact fun N =>
-      truncationChow_isPFPolynomial hgamma halpha hbeta N n
-  · exact fun N =>
-      truncationChow_isPFPolynomial hgamma halpha hbeta N (n + 1)
-  · intro N
-    exact finiteSupersymmetricChow_interl_succ
+  refine interl_of_pf_coeff_tendsto_of_natDegree_le
+    (p := fun N => aswEdreiTruncationChow gamma alpha beta N n)
+    (q := fun N => aswEdreiTruncationChow gamma alpha beta N (n + 1)) (N := n + 1)
+    (truncationChow_isPFPolynomial hgamma halpha hbeta · n)
+    (truncationChow_isPFPolynomial hgamma halpha hbeta · (n + 1))
+    (fun N => finiteSupersymmetricChow_interl_succ
       (truncationNumerator_nonneg hgamma halpha N)
-      (truncationDenominator_nonneg hbeta N) n
-  · intro N
-    exact (natDegree_aswEdreiTruncationChow_le gamma alpha beta N n).trans
-      (Nat.le_succ n)
-  · exact fun N => natDegree_aswEdreiTruncationChow_le
-      gamma alpha beta N (n + 1)
-  · exact tendsto_coeff_aswEdreiTruncationChow halpha hbeta hsum n
-  · exact tendsto_coeff_aswEdreiTruncationChow halpha hbeta hsum (n + 1)
+      (truncationDenominator_nonneg hbeta N) n)
+    (fun N => (natDegree_aswEdreiTruncationChow_le gamma alpha beta N n).trans (Nat.le_succ n))
+    (natDegree_aswEdreiTruncationChow_le gamma alpha beta · (n + 1))
+    (tendsto_coeff_aswEdreiTruncationChow halpha hbeta hsum n)
+    (tendsto_coeff_aswEdreiTruncationChow halpha hbeta hsum (n + 1))
 
 /-- Consecutive infinite-symbol Chow-derangement polynomials remain in
 zero-aware interlacing. -/
