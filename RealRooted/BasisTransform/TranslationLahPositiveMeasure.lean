@@ -414,29 +414,14 @@ private theorem polynomialRowEGF_derivative_monomials :
   | zero => simp [polynomialRowEGF]
   | succ n =>
       rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_rescale]
-      simp only [polynomialRowEGF, PowerSeries.coeff_mk,
-        PowerSeries.coeff_exp, derivative_pow, Nat.cast_add, Nat.cast_one]
-      have hfactorial : ((n + 1).factorial : ℝ) =
-          (n + 1 : ℝ) * (n.factorial : ℝ) := by
-        rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-      have hrat : (algebraMap ℚ ℝ[X]) (1 / (n.factorial : ℚ)) =
-          C ((n.factorial : ℝ)⁻¹) := by
-        change (algebraMap ℚ ℝ[X]) (1 / (n.factorial : ℚ)) =
-          (algebraMap ℝ ℝ[X]) ((n.factorial : ℝ)⁻¹)
-        rw [IsScalarTower.algebraMap_apply ℚ ℝ ℝ[X]]
-        congr 1
-        norm_num
-      rw [hfactorial, hrat]
-      simp only [derivative_X, mul_one, Nat.succ_sub_one]
-      rw [show C (((n + 1 : ℝ) * (n.factorial : ℝ))⁻¹) *
-          (C (n + 1 : ℝ) * X ^ n) =
-          (C (((n + 1 : ℝ) * (n.factorial : ℝ))⁻¹) *
-            C (n + 1 : ℝ)) * X ^ n by ring]
-      rw [← map_mul]
-      rw [show (((n + 1 : ℝ) * (n.factorial : ℝ))⁻¹ * (n + 1 : ℝ)) =
-          (n.factorial : ℝ)⁻¹ by
-        field_simp]
-      ring
+      simp only [coeff_polynomialRowEGF, derivative_X_pow_succ, map_add, map_natCast, map_one,
+        PowerSeries.coeff_exp, one_div, Polynomial.algebraMap_apply, map_inv₀, X_pow_mul_C,
+        Nat.factorial_succ, Nat.cast_mul]
+      rw [show ((n : ℝ[X]) + 1) = C ((n : ℝ) + 1) by simp, ← mul_assoc, ← C_mul]
+      congr 2
+      field_simp
+      push_cast
+      rfl
 
 private theorem basisTransformSeries_derivative_exp_subst
     (B : PowerSeries ℝ) (hB : PowerSeries.constantCoeff B = 0) :

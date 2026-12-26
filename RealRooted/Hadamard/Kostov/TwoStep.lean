@@ -241,30 +241,19 @@ lemma lower_interlace {j : ℕ} (a : Fin j → ℝ) (b : Fin (j + 2) → ℝ) (h
     ∀ (i : ℕ) (hi : i < j / 2),
       b ⟨i, by lia⟩ < a ⟨i, by lia⟩ ∧ a ⟨i, by lia⟩ < b ⟨i + 1, by lia⟩ := by
   set K := j / 2 with hK
-  have hbhalf : ∀ l : Fin (j + 2), l.1 ≤ K → b l < 1 / 2 := by
-    intro l hl
-    have : b l < b (Fin.rev l) := hb (by rw [Fin.lt_def, Fin.val_rev]; lia)
-    rw [hbs] at this; linarith
-  have hahalf : ∀ l : Fin j, a l < 1 / 2 → l.1 < K := by
-    intro l hl
+  set K := j / 2 with hK
+  have hbhalf : ∀ l : Fin (j + 2), l.1 ≤ K → b l < 1 / 2 := fun l hl => by
+    have := hb (show l < Fin.rev l by rw [Fin.lt_def, Fin.val_rev]; lia)
+    linarith [hbs l]
+  have hahalf : ∀ l : Fin j, a l < 1 / 2 → l.1 < K := fun l hl => by
     by_contra hc
-    have : a (Fin.rev l) ≤ a l := ha.monotone (by rw [Fin.le_def, Fin.val_rev]; lia)
-    rw [has] at this; linarith
-  have hum : StrictMono (fun l : Fin (K + 1) => b ⟨l.1, by lia⟩) := fun l l' h =>
-    hb (by rw [Fin.lt_def] at h ⊢; exact h)
-  have hwm : StrictMono (fun l : Fin K => a ⟨l.1, by lia⟩) := fun l l' h =>
-    ha (by rw [Fin.lt_def] at h ⊢; exact h)
-  have hbet' : ∀ i : Fin K, ∃ l, (fun l : Fin (K + 1) => b ⟨l.1, by lia⟩) i.castSucc <
-      (fun l : Fin K => a ⟨l.1, by lia⟩) l ∧
-      (fun l : Fin K => a ⟨l.1, by lia⟩) l <
-        (fun l : Fin (K + 1) => b ⟨l.1, by lia⟩) i.succ := by
-    intro i
-    have hi2 := i.2
-    obtain ⟨r, hr1, hr2⟩ := hbet ⟨i.1, by lia⟩ ⟨i.1 + 1, by lia⟩
-      (hb (by rw [Fin.lt_def]; exact Nat.lt_succ_self _)) (hbhalf _ (by change i.1 + 1 ≤ K; lia))
-    have hrK := hahalf r (by linarith [hbhalf ⟨i.1 + 1, by lia⟩ (by change i.1 + 1 ≤ K; lia)])
-    exact ⟨⟨r.1, hrK⟩, hr1, hr2⟩
-  exact fun i hi => interlace_of_between _ _ hwm hum hbet' ⟨i, hi⟩
+    linarith [has l, ha.monotone (show Fin.rev l ≤ l by rw [Fin.le_def, Fin.val_rev]; lia)]
+  refine fun m hm => interlace_of_between (fun l : Fin K => a ⟨l, by lia⟩)
+    (fun l : Fin (K + 1) => b ⟨l, by lia⟩) (fun _ _ h => ha h) (fun _ _ h => hb h)
+    (fun i => ?_) ⟨m, hm⟩
+  obtain ⟨r, hr1, hr2⟩ := hbet ⟨i, by lia [i.2]⟩ ⟨i + 1, by lia [i.2]⟩
+    (hb (Nat.lt_succ_self _)) (hbhalf _ i.2)
+  exact ⟨⟨r, hahalf r (hr2.trans (hbhalf _ i.2))⟩, hr1, hr2⟩
 /-- Kostov's Theorem 4 compares roots two degrees apart.  For odd `j`, the central root is one.
 (Zero-based form below: `i` ranges over `0 ≤ i < j/2`, with `x i` the `(i+1)`-st root.)
 Checked exactly (rational isolating intervals) for `6 ≤ n ≤ 11`, all admissible `j`. -/

@@ -488,33 +488,20 @@ where `n = deg p`. -/
 theorem neg_one_pow_mul_descPochhammerBasis_repr_nonneg {p : ℝ[X]} (hpos : HasPosLeadingCoeff p)
     (hmesh : p.MeshGE 1) (hnn : HasOnlyNonnegRoots p) {i : ℕ} (hi : i ≤ p.natDegree) :
     0 ≤ (-1 : ℝ) ^ (p.natDegree - i) * (descPochhammerBasis ℝ).repr p i := by
-  have key : ∀ n : ℕ, ∀ p : ℝ[X], p.natDegree = n → HasPosLeadingCoeff p →
-      p.MeshGE 1 → HasOnlyNonnegRoots p → ∀ i, i ≤ n →
-        0 ≤ (-1 : ℝ) ^ (n - i) * (descPochhammerBasis ℝ).repr p i := by
-    intro n
-    induction n with
-    | zero =>
-      intro p hn hpos hmesh hnn i hi
-      obtain rfl : i = 0 := by lia
-      have h0 := neg_one_pow_mul_eval_zero_nonneg hpos hnn
-      rw [hn] at h0
-      simpa [descPochhammerBasis_repr_zero] using h0
-    | succ m ih =>
-      intro p hn hpos hmesh hnn i hi
-      rcases i with _ | j
-      · have h0 := neg_one_pow_mul_eval_zero_nonneg hpos hnn
-        rw [hn] at h0
-        simpa [descPochhammerBasis_repr_zero] using h0
-      · obtain ⟨hd, hp', hm', hn'⟩ := forwardDifference_of_posLeadingCoeff hpos hn hmesh hnn
-        have h := ih _ hd hp' hm' hn' j (by lia)
-        rw [descPochhammerBasis_repr_forwardDifference] at h
-        have e : m + 1 - (j + 1) = m - j := by lia
-        rw [e]
-        have hj : (0 : ℝ) < (j : ℝ) + 1 := by positivity
-        by_contra hneg
-        push Not at hneg
-        nlinarith [mul_pos hj (neg_pos.mpr hneg)]
-  exact key _ p rfl hpos hmesh hnn i hi
+  induction hn : p.natDegree generalizing p i with
+  | zero =>
+    obtain rfl : i = 0 := by lia
+    simpa [hn, descPochhammerBasis_repr_zero] using neg_one_pow_mul_eval_zero_nonneg hpos hnn
+  | succ m ih =>
+    rcases i with _ | j
+    · simpa [hn, descPochhammerBasis_repr_zero] using neg_one_pow_mul_eval_zero_nonneg hpos hnn
+    obtain ⟨hd, hp', hm', hn'⟩ := forwardDifference_of_posLeadingCoeff hpos hn hmesh hnn
+    have h := ih hp' hm' hn' (i := j) (by lia) hd
+    rw [descPochhammerBasis_repr_forwardDifference] at h
+    rw [show m + 1 - (j + 1) = m - j by lia]
+    by_contra hneg
+    push Not at hneg
+    nlinarith [mul_pos (by positivity : (0 : ℝ) < j + 1) (neg_pos.mpr hneg)]
 
 /-- Sign-free version of `forwardDifference_of_posLeadingCoeff`: `∇` maps a nonzero polynomial
 of positive degree with mesh at least one and nonnegative roots to a nonzero polynomial of one

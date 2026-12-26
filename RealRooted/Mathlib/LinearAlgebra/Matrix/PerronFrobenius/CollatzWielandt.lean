@@ -346,31 +346,10 @@ lemma ones_eigenvector_of_similarity_transform [DecidableEq n]
     {A : Matrix n n ℝ} {r : ℝ} {v : n → ℝ}
     (hv_pos : ∀ i, 0 < v i) (h_eig : A *ᵥ v = r • v) :
     (diagonal (v⁻¹) * A * diagonal v) *ᵥ (fun _ => 1) = fun _ => r := by
-  let D := diagonal v
-  let D_inv := diagonal (v⁻¹)
-  let B := D_inv * A * D
-  let ones := fun _ : n => (1 : ℝ)
-  calc
-    B *ᵥ ones
-      = D_inv *ᵥ (A *ᵥ (D *ᵥ ones)) := by
-          unfold B
-          rw [← mulVec_mulVec, ← mulVec_mulVec]
-    _ = D_inv *ᵥ (A *ᵥ v) := by
-        have h_D_ones : D *ᵥ ones = v := by
-          unfold D ones
-          exact diagonal_mulVec_ones v
-        rw [h_D_ones]
-    _ = D_inv *ᵥ (r • v) := by rw [h_eig]
-    _ = r • (D_inv *ᵥ v) := by rw [mulVec_smul]
-    _ = r • ones := by
-        have h_D_inv_v : D_inv *ᵥ v = ones := by
-          unfold D_inv ones
-          have hv_ne_zero : ∀ i, v i ≠ 0 := fun i => (hv_pos i).ne'
-          exact diagonal_inv_mulVec_self hv_ne_zero
-        rw [h_D_inv_v]
-    _ = fun _ => r := by
-        ext x
-        simp only [Pi.smul_apply, smul_eq_mul, mul_one, ones]
+  rw [← mulVec_mulVec, ← mulVec_mulVec, diagonal_mulVec_ones, h_eig, mulVec_smul,
+    diagonal_inv_mulVec_self fun i => (hv_pos i).ne']
+  ext
+  simp
 
 omit [Nonempty n] in
 /--

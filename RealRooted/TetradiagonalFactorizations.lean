@@ -67,26 +67,16 @@ theorem nonnegativeLowerSplitOn_of_matrix_eq {d s t ell m u a b : ℕ → ℝ} {
     (he : tetradiagonalMatrix d s t N =
       Matrix.threeBidiagonalProduction (fun _ => 1) a (fun _ => 1) b u (fun _ => 1) N) :
     IsNonnegativeLowerSplitOn ell m a b (N - 1) := by
-  refine ⟨?_, ?_⟩
-  · intro i hi
-    have hi' : i + 1 < N := by lia
-    have he' := congrArg (fun M : Matrix (Fin N) (Fin N) ℝ =>
-      M ⟨i + 1, hi'⟩ ⟨i + 1, hi'⟩) he
+  refine ⟨fun i hi => ⟨ha i, hb i, ?_⟩, fun i hi => ?_⟩
+  · have he' := congrArg (fun M : Matrix (Fin N) (Fin N) ℝ =>
+      M ⟨i + 1, by lia⟩ ⟨i + 1, by lia⟩) he
     rw [Matrix.threeBidiagonalProduction_diag_succ] at he'
-    simp only [tetradiagonalMatrix, Matrix.bandedLowerHessenberg_apply,
-      ↓reduceIte, one_mul, mul_one] at he'
-    refine ⟨ha i, hb i, ?_⟩
-    linarith [hd i (by lia)]
-  · intro i hi
-    have hi' : i + 2 < N := by lia
-    have he' := congrArg (fun M : Matrix (Fin N) (Fin N) ℝ =>
-      M ⟨i + 2, hi'⟩ ⟨i, by lia⟩) he
+    simpa [tetradiagonalMatrix, hd i (by lia)] using he'.symm
+  · have he' := congrArg (fun M : Matrix (Fin N) (Fin N) ℝ =>
+      M ⟨i + 2, by lia⟩ ⟨i, by lia⟩) he
     rw [Matrix.threeBidiagonalProduction_sub_two] at he'
-    have hent : tetradiagonalMatrix d s t N ⟨i + 2, hi'⟩ ⟨i, by lia⟩ = t (i + 2) := by
-      simp [tetradiagonalMatrix]
-      lia
-    rw [hent, ht i (by lia)] at he'
-    exact (mul_right_cancel₀ (hu i (by lia)).ne' he').symm
+    simp [tetradiagonalMatrix, ht i (by lia), (by lia : i ≠ i + 2 + 1)] at he'
+    exact (he'.resolve_right (hu i (by lia)).ne').symm
 
 /-- On one finite section, nonnegative factor weights solve the matrix equation
 exactly when they solve the scalar lower-split equations on its visible prefix. -/

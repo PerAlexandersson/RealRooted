@@ -31,31 +31,11 @@ private theorem mk_mul_cubic {R : Type*} [CommRing R]
         PowerSeries.C c * PowerSeries.X ^ 3) * PowerSeries.mk p =
       PowerSeries.C (p 0) + PowerSeries.C (p 1 - a * p 0) * PowerSeries.X +
         PowerSeries.C (p 2 - a * p 1 - b * p 0) * PowerSeries.X ^ 2 := by
-  have hexpand :
-      (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.C b * PowerSeries.X ^ 2 -
-        PowerSeries.C c * PowerSeries.X ^ 3) * PowerSeries.mk p =
-      PowerSeries.mk p - PowerSeries.C a * (PowerSeries.X * PowerSeries.mk p) -
-        PowerSeries.C b * (PowerSeries.X ^ 2 * PowerSeries.mk p) -
-        PowerSeries.C c * (PowerSeries.X ^ 3 * PowerSeries.mk p) := by ring
-  rw [hexpand]
-  apply PowerSeries.ext
-  intro n
-  rcases n with _ | n
-  · simp
-  rcases n with _ | n
-  · simp [PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_mul_X_pow']
-  rcases n with _ | n
-  · simp [PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_mul_X_pow']
-  simp only [map_sub, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk,
-    PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_succ_mul_X,
-    PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_C]
-  simp only [Nat.reduceSubDiff, show 2 ≤ n + 1 + 1 + 1 by lia,
-    show 3 ≤ n + 1 + 1 + 1 by lia, ite_true,
-    show n + 1 + 1 ≠ 0 by lia, show n + 1 + 1 + 1 ≠ 0 by lia,
-    ite_false, sub_zero, add_zero]
-  rw [show n + 1 + 1 + 1 = n + 3 by lia, h]
-  ring_nf
-  simp
+  ext n
+  rcases n with _ | _ | _ | n <;>
+    simp [sub_mul, mul_assoc, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_mul_X_pow', h,
+      PowerSeries.coeff_succ_X_mul]
+  ring
 
 /-- The normalized row series has the numerator and denominator of equation (1)
 in issue #2089. This is an identity of formal series with polynomial coefficients. -/

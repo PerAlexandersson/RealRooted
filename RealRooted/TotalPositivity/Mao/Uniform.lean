@@ -364,20 +364,13 @@ theorem isTotallyNonnegOfOrder_three_of_recurrence
       ∀ ⦃s : ℕ⦄, s ≤ 3 → ∀ ⦃rows cols : Fin s → ℕ⦄,
         StrictMono rows → StrictMono cols → Matrix.IsAdmissibleMinor rows cols →
         0 < (B.submatrix rows cols).det := by
-  have hcontig : ∀ ⦃s : ℕ⦄, 1 ≤ s → s ≤ 3 → ∀ ⦃n₀ k₀ : ℕ⦄, k₀ ≤ n₀ →
-      0 < (B.submatrix (fun a : Fin s ↦ n₀ + a.1) (fun b : Fin s ↦ k₀ + b.1)).det := by
-    intro s hs1 hs3 n₀ k₀ hk
-    have hs_cases : s = 1 ∨ s = 2 ∨ s = 3 := by lia
-    rcases hs_cases with rfl | rfl | rfl
-    · rw [Matrix.det_fin_one]
-      simp only [Matrix.submatrix_apply, Fin.val_zero, add_zero]
-      exact uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα hk
-    · rw [Matrix.det_fin_two]
-      simp only [Matrix.submatrix_apply, Fin.val_zero, Fin.val_one, add_zero]
-      exact uniform_contiguous_two_pos hB_lt hP_eq hP0 hrec hβ hα hk
-    · exact uniform_contiguous_three_pos hB_lt hP_eq hP0 hrec hβ hα hcond hk
-  exact ⟨hB_lt.isTotallyNonnegOfOrder_nat_of_contiguous_pos hcontig,
-    hB_lt.admissible_minor_pos_nat_of_contiguous_pos hcontig⟩
+  refine (fun h => ⟨hB_lt.isTotallyNonnegOfOrder_nat_of_contiguous_pos h,
+    hB_lt.admissible_minor_pos_nat_of_contiguous_pos h⟩) ?_
+  intro s hs1 hs3 n₀ k₀ hk
+  interval_cases s
+  · simpa [Matrix.det_fin_one] using uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα hk
+  · simpa [Matrix.det_fin_two] using uniform_contiguous_two_pos hB_lt hP_eq hP0 hrec hβ hα hk
+  · exact uniform_contiguous_three_pos hB_lt hP_eq hP0 hrec hβ hα hcond hk
 
 end UniformTheorem
 

@@ -610,31 +610,16 @@ theorem noSinkFromPolynomial_eq_suffixFactor_mul {n k : ℕ}
         Graph.acyclicSinkPolynomial (a.take k hk).graph q := by
   induction n generalizing k with
   | zero =>
-      have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
-      subst k
-      rw [a.noSinkFromPolynomial_card]
-      have htake : a.take 0 hk = a := Data.ext (funext fun i ↦ Fin.elim0 i)
-      rw [htake]
-      simp [suffixFactor]
+    obtain rfl : k = 0 := by lia
+    simp [a.noSinkFromPolynomial_card, suffixFactor]
   | succ m ih =>
-      by_cases htop : k = m + 1
-      · subst k
-        rw [a.noSinkFromPolynomial_card]
-        have htake : a.take (m + 1) hk = a := Data.ext rfl
-        have hfactor : a.suffixFactor (m + 1) q = 1 := by
-          apply Finset.prod_eq_one
-          intro i hi
-          rw [ite_eq_right]
-          exact Nat.not_le_of_gt i.isLt
-        rw [htake, hfactor]
-        simp
-      · have hkM : k ≤ m := Nat.le_of_lt_succ (lt_of_le_of_ne hk htop)
-        rw [a.noSinkFromPolynomial_succ hkM q,
-          ih a.init hkM,
-          a.suffixFactor_succ_of_le hkM q,
-          a.init_take hkM]
-        simp only [map_mul]
-        ring
+    rcases hk.eq_or_lt with rfl | hlt
+    · simp [a.noSinkFromPolynomial_card, suffixFactor, Nat.not_lt.2 (Fin.is_le _)]
+    · have hkM := Nat.le_of_lt_succ hlt
+      rw [a.noSinkFromPolynomial_succ hkM q, ih a.init hkM, a.suffixFactor_succ_of_le hkM q,
+        a.init_take hkM]
+      simp only [map_mul]
+      ring
 
 /-- Exact simplicial-insertion recurrence for the actual acyclic-orientation
 sink polynomial. -/

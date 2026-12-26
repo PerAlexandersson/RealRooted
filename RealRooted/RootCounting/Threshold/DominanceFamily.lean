@@ -73,24 +73,15 @@ private theorem lowerDominanceRadius_sign {p : ℝ[X]} {N j : ℕ} {c theta : �
   have h1 := hpos (j - 1) (by lia)
   have h2 := hpos j (by lia)
   have h3 := hpos (j + 1) hnext
-  have hradius := lowerDominanceRadius_pos hc0 hpos hj (by lia)
-  have hid : p.coeff j * lowerDominanceRadius p c j =
-      c * p.coeff (j - 1) := by
+  have hid : p.coeff j * lowerDominanceRadius p c j = c * p.coeff (j - 1) := by
     rw [lowerDominanceRadius]
     field_simp
-  refine sign_of_dominant_logConcave_of_adjacent_bounds hdegree hpos
-    hlog_concave j hj hnext hradius (hupper := ?_) (hlower := ?_)
-  · have hexp : 3 * p.coeff (j + 1) * lowerDominanceRadius p c j =
-        3 * p.coeff (j + 1) * (c * p.coeff (j - 1)) / p.coeff j := by
-      rw [lowerDominanceRadius]
-      ring
-    rw [hexp, div_lt_iff₀ h2]
-    nlinarith [hstrong, mul_pos h1 h3,
-      mul_pos (mul_pos (by linarith : (0 : ℝ) < c - 3)
-        (by linarith : (0 : ℝ) < c)) (mul_pos h1 h3),
-      mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ theta - 1)
-        (by positivity : (0 : ℝ) ≤ c ^ 2)) (le_of_lt (mul_pos h1 h3))]
-  · nlinarith [hid, mul_pos (by linarith : (0 : ℝ) < c - 3) h1]
+  refine sign_of_dominant_logConcave_of_adjacent_bounds hdegree hpos hlog_concave j hj hnext
+    (lowerDominanceRadius_pos hc0 hpos hj (by lia)) (hupper := ?_) (hlower := ?_)
+  · rw [lowerDominanceRadius, mul_div_assoc', div_lt_iff₀ h2]
+    nlinarith [hstrong, mul_pos (mul_pos (sub_pos.2 hc) hc0) (mul_pos h1 h3),
+      mul_pos (mul_pos (sub_pos.2 htheta) (pow_pos hc0 2)) (mul_pos h1 h3)]
+  · nlinarith [hid, mul_pos (sub_pos.2 hc) h1]
 
 private theorem upperDominanceRadius_sign {p : ℝ[X]} {N j : ℕ} {c theta : ℝ}
     (hc : 3 < c) (htheta : 1 < theta) (hdegree : p.natDegree = N)

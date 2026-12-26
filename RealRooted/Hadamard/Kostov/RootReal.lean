@@ -234,28 +234,21 @@ lemma prod_moebius (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) (z : Fin (m - 2) �
     (1 + t) ^ n * (t / (1 + t) * (t / (1 + t) - 1) * ∏ i, (t / (1 + t) - z i)) =
       -(∏ i, (1 - z i)) * (t * (1 + t) ^ (n - m) * ∏ i, (t - z i / (1 - z i))) := by
   have ht' : 1 + t ≠ 0 := by intro h; apply ht; linarith
-  have hpow : (1 + t) ^ n =
-      (1 + t) ^ (n - m) * (1 + t) * (1 + t) * ∏ _i : Fin (m - 2), (1 + t) := by
-    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_succ, ← pow_succ,
-      ← pow_add]
-    congr 1; lia
-  have hfac : ∀ i, (1 + t) * (t / (1 + t) - z i) = (1 - z i) * (t - z i / (1 - z i)) := by
-    intro i
+  have key : (1 + t) ^ (m - 2) * ∏ i, (t / (1 + t) - z i) =
+      (∏ i, (1 - z i)) * ∏ i, (t - z i / (1 - z i)) := by
+    rw [show (1 + t) ^ (m - 2) = ∏ _i : Fin (m - 2), (1 + t) by simp,
+      ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun i _ => ?_
     have : 1 - z i ≠ 0 := sub_ne_zero.mpr (Ne.symm (hz i))
     field_simp
     ring
-  have key : (∏ _i : Fin (m - 2), (1 + t)) * ∏ i, (t / (1 + t) - z i) =
-      (∏ i, (1 - z i)) * ∏ i, (t - z i / (1 - z i)) := by
-    rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-    exact Finset.prod_congr rfl fun i _ => hfac i
-  rw [hpow]
-  have e1 : (1 + t) * (t / (1 + t)) = t := by field_simp
-  have e2 : (1 + t) * (t / (1 + t) - 1) = -1 := by field_simp; ring
-  calc (1 + t) ^ (n - m) * (1 + t) * (1 + t) * (∏ _i : Fin (m - 2), (1 + t)) *
-        (t / (1 + t) * (t / (1 + t) - 1) * ∏ i, (t / (1 + t) - z i))
-      = (1 + t) ^ (n - m) * ((1 + t) * (t / (1 + t))) * ((1 + t) * (t / (1 + t) - 1)) *
-        ((∏ _i : Fin (m - 2), (1 + t)) * ∏ i, (t / (1 + t) - z i)) := by ring
-    _ = _ := by rw [e1, e2, key]; ring
+  have e3 : (1 + t) ^ 2 * (t / (1 + t) * (t / (1 + t) - 1)) = -t := by
+    field_simp
+    ring
+  rw [show (1 + t) ^ n = (1 + t) ^ (n - m) * (1 + t) ^ 2 * (1 + t) ^ (m - 2) by
+    rw [← pow_add, ← pow_add, show n - m + 2 + (m - 2) = n by lia]]
+  linear_combination (-(1 + t) ^ (n - m) * t) * key +
+    (1 + t) ^ (n - m) * ((1 + t) ^ (m - 2) * ∏ i, (t / (1 + t) - z i)) * e3
 
 lemma roots_prod_fin_X_sub_C {k : ℕ} (w : Fin k → ℝ) :
     (∏ i, (X - C (w i))).roots = Finset.univ.val.map w := by

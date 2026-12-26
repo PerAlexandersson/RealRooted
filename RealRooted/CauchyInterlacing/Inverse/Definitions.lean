@@ -660,30 +660,24 @@ theorem mapG_orthantCoordMap {S Q : Matrix (Fin n) (Fin n) 𝕜} {lam : Fin n �
     (hSQ : IsEigenbasisMatrix S Q lam) (p : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
     mapG S hSQ.isHermitian (orthantCoordMap Q hSQ.unitary p, c) = tildeG lam (p, c) := by
   have hQQ : Qᴴ * Q = 1 := by
-    simpa [star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff'.mp hSQ.unitary)
-  have hQ' : (extendUnitary Q)ᴴ * extendUnitary Q = 1 := by
-    simpa [star_eq_conjTranspose] using
-      (Matrix.mem_unitaryGroup_iff'.mp (extendUnitary_mem_unitaryGroup hSQ.unitary))
+    simpa [star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hSQ.unitary
   have hvec : Qᴴ.toEuclideanLin (orthantCoordMap Q hSQ.unitary p) =
       WithLp.toLp 2 (fun i ↦ (p i : 𝕜)) := by
     ext i
-    change (Qᴴ *ᵥ (Q *ᵥ fun j ↦ (p j : 𝕜))) i = (p i : 𝕜)
-    rw [Matrix.mulVec_mulVec, hQQ, Matrix.one_mulVec]
+    simp [orthantCoordMap, Matrix.mulVec_mulVec, hQQ]
   have hconj : (extendUnitary Q)ᴴ *
       borderedMatrix S (orthantCoordMap Q hSQ.unitary p) c * extendUnitary Q =
       (borderedMatrix (Matrix.diagonal lam) p c).map (algebraMap ℝ 𝕜) := by
     rw [borderedMatrix_conjTranspose_mul_mul, hSQ.conjTranspose_mul_mul, hvec,
       real_cast_borderedMatrix]
   ext i
-  rw [mapG_apply, tildeG_def, mapG_apply]
-  have heq := (isHermitian_borderedMatrix hSQ.isHermitian
-    (orthantCoordMap Q hSQ.unitary p) c).eigenvaluesInc_conjTranspose_mul_mul_of_unitary hQ'
-    (Fin.cast (Fintype.card_fin (n + 1)).symm i)
-  rw [← heq]
-  have hcast := congrFun (eigenvaluesInc_map_algebraMap_real (𝕜 := 𝕜)
-    (isHermitian_borderedMatrix (Matrix.isHermitian_diagonal lam) p c))
-    (Fin.cast (Fintype.card_fin (n + 1)).symm i)
-  rw [← hcast]
+  rw [mapG_apply, tildeG_def, mapG_apply, ← (isHermitian_borderedMatrix hSQ.isHermitian
+    (orthantCoordMap Q hSQ.unitary p) c).eigenvaluesInc_conjTranspose_mul_mul_of_unitary
+    (by simpa [star_eq_conjTranspose] using
+      Matrix.mem_unitaryGroup_iff'.mp (extendUnitary_mem_unitaryGroup hSQ.unitary))
+    (Fin.cast (Fintype.card_fin (n + 1)).symm i), ← congrFun (eigenvaluesInc_map_algebraMap_real
+    (𝕜 := 𝕜) (isHermitian_borderedMatrix (Matrix.isHermitian_diagonal lam) p c))
+    (Fin.cast (Fintype.card_fin (n + 1)).symm i)]
   exact congrFun (IsHermitian.eigenvaluesInc_congr hconj _ _) _
 
 /-- Continuity of `mapF S hS`. -/

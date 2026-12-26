@@ -404,29 +404,21 @@ private theorem prod_sub_le_of_listInterlaces {U x : ℝ} (hx : U < x) :
     ∀ (ss rs : List ℝ), rs.length = ss.length + 1 → ListInterlaces ss rs →
       (∀ r ∈ rs, r ≤ U) →
       (x - U) * (ss.map (x - ·)).prod ≤ (rs.map (x - ·)).prod
-  | [], [], hl, _, _ => by simp at hl
   | [], [r], _, _, hU => by
-      simp only [List.map_nil, List.prod_nil, mul_one, List.map_cons, List.prod_cons]
+      simp
       linarith [hU r (by simp)]
-  | s :: ss, r₁ :: r₂ :: rs, hl, h, hU => by
-      obtain ⟨h1, h2, h3⟩ := h
-      have ih := prod_sub_le_of_listInterlaces hx ss (r₂ :: rs) (by simpa using hl) h3
-        (fun r hr => hU r (List.mem_cons_of_mem _ hr))
-      have hr₂ : r₂ ≤ U := hU r₂ (by simp)
+  | s :: ss, r₁ :: r₂ :: rs, hl, ⟨h1, h2, h3⟩, hU => by
+      have hU' : ∀ r ∈ r₂ :: rs, r ≤ U := fun r hr => hU r (List.mem_cons_of_mem _ hr)
+      have ih := prod_sub_le_of_listInterlaces hx ss (r₂ :: rs) (by simpa using hl) h3 hU'
       have hnn : 0 ≤ ((r₂ :: rs).map (x - ·)).prod :=
         List.prod_nonneg fun y hy => by
           obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hy
-          linarith [hU t (List.mem_cons_of_mem _ ht)]
+          linarith [hU' t ht]
       simp only [List.map_cons, List.prod_cons] at ih hnn ⊢
-      have hs : 0 ≤ x - s := by linarith
-      calc (x - U) * ((x - s) * (ss.map (x - ·)).prod)
-          = (x - s) * ((x - U) * (ss.map (x - ·)).prod) := by ring
-        _ ≤ (x - s) * ((x - r₂) * (rs.map (x - ·)).prod) := mul_le_mul_of_nonneg_left ih hs
-        _ ≤ (x - r₁) * ((x - r₂) * (rs.map (x - ·)).prod) :=
-          mul_le_mul_of_nonneg_right (by linarith) hnn
-  | [], _ :: _ :: _, hl, _, _ => by simp at hl
-  | _ :: _, [], hl, _, _ => by simp at hl
-  | _ :: _, [_], hl, _, _ => by simp at hl
+      nlinarith [mul_le_mul_of_nonneg_left ih (by linarith [hU r₂ (by simp)] : 0 ≤ x - s),
+        mul_nonneg (sub_nonneg.2 h1) hnn]
+  | [], [], hl, _, _ | [], _ :: _ :: _, hl, _, _ | _ :: _, [], hl, _, _
+    | _ :: _, [_], hl, _, _ => by simp at hl
 
 /-- If `g` interlaces `f` and the roots of `f` are at most `U`, then beyond `U`,
 `lc f · (x - U) · g(x) ≤ lc g · f(x)`. -/

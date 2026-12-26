@@ -188,24 +188,12 @@ theorem partialProductRow_strictInterl_add_two {r q : ℕ → ℝ}
   rw [show n + 2 = (n + 1) + 1 by lia,
     partialProductVector_second_aux m (n + 1) hrzero,
     partialProductVector_last_aux r q (m + 1) n] at h
-  have hc : (n + 1 : ℝ) * (n + 2) ≠ 0 := by positivity
-  have hrow : C (n + 1 + 1 : ℝ) *
-      (C (n + 1 : ℝ) * partialProductRow r q (m + 2) n) =
-      C ((n + 1 : ℝ) * (n + 2)) * partialProductRow r q (m + 2) n := by
-    rw [← mul_assoc, ← map_mul]
-    congr 2
-    ring
-  simp only [Nat.cast_add, Nat.cast_one] at h
-  rw [hrow] at h
-  have h' := h.toStrictInterl_of_ne
-    (mul_ne_zero (C_ne_zero.mpr hc) (partialProductRow_ne_zero r q (m + 2) n))
-    (partialProductRow_ne_zero r q (m + 2) (n + 2))
-  have heq : C (((n + 1 : ℝ) * (n + 2))⁻¹) *
-      (C ((n + 1 : ℝ) * (n + 2)) * partialProductRow r q (m + 2) n) =
-      partialProductRow r q (m + 2) n := by
-    rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ hc, map_one, one_mul]
+  have hc : (n + 1 + 1 : ℝ) * (n + 1) ≠ 0 := by positivity
+  simp only [Nat.cast_add, Nat.cast_one, ← mul_assoc, ← C_mul] at h
+  have h' := h.toStrictInterl_of_ne (mul_ne_zero (C_ne_zero.mpr hc)
+    (partialProductRow_ne_zero r q (m + 2) n)) (partialProductRow_ne_zero r q (m + 2) (n + 2))
   have hh := h'.C_mul_left (inv_ne_zero hc)
-  rwa [heq] at hh
+  rwa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul] at hh
 
 /-- A nonnegative sum of common left interlacers cannot vanish at a root of the right
 polynomial if one positively weighted summand is nonzero there. -/

@@ -165,27 +165,11 @@ private theorem odd_summand_factorization {m k i j : ℕ} (hk : k ≤ m)
       ((2 * m + 1 - k).choose k : ℝ) *
         (((2 * (m - k) + 1).factorial : ℝ) /
           ((i.factorial : ℝ) ^ 2 * ((2 * j + 1).factorial : ℝ))) := by
-  have hijk : i + j + k = m := by lia
   have hkn : k ≤ 2 * m + 1 - k := by lia
-  have hsub : 2 * m + 1 - k - k = 2 * (m - k) + 1 := by lia
   have hden : (i.factorial : ℝ) ^ 2 * ((2 * j + 1).factorial : ℝ) ≠ 0 := by positivity
-  rw [summand_odd_factorial hijk]
-  calc
-    ((2 * m + 1 - k).factorial : ℝ) /
-        ((k.factorial : ℝ) * (i.factorial : ℝ) ^ 2 *
-          ((2 * j + 1).factorial : ℝ)) =
-        ((2 * m + 1 - k).factorial : ℝ) /
-          ((k.factorial : ℝ) *
-            ((i.factorial : ℝ) ^ 2 * ((2 * j + 1).factorial : ℝ))) := by
-      ring
-    _ = ((2 * m + 1 - k).choose k : ℝ) *
-          (((2 * m + 1 - k - k).factorial : ℝ) /
-            ((i.factorial : ℝ) ^ 2 * ((2 * j + 1).factorial : ℝ))) := by
-      rw [factorial_div_eq_choose_mul_factorial_div hkn _ hden]
-    _ = ((2 * m + 1 - k).choose k : ℝ) *
-          (((2 * (m - k) + 1).factorial : ℝ) /
-            ((i.factorial : ℝ) ^ 2 * ((2 * j + 1).factorial : ℝ))) := by
-      rw [hsub]
+  rw [summand_odd_factorial (by lia : i + j + k = m), mul_assoc,
+    factorial_div_eq_choose_mul_factorial_div hkn _ hden,
+    show 2 * m + 1 - k - k = 2 * (m - k) + 1 by lia]
 
 /-- The even Jacobi specialization has central-trinomial coefficients. -/
 theorem coeff_polynomial_even_centralTrinomial (m k : ℕ) :
