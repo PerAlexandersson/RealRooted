@@ -90,21 +90,13 @@ private lemma hasSum_cnt_diff {u₁ u₂ v₁ v₂ : ℕ → ℝ}
     (j : ℕ) :
     HasSum (fun s => (((cnt u₁ s + cnt u₂ s : ℕ) : ℝ) -
       ((cnt v₁ s + cnt v₂ s : ℕ) : ℝ)) * s ^ (e j)) 0 := by
-  have S := ((hasSum_cnt (u := u₁) (fun s => s ^ (e j))
-    (summable_pow_of_nonneg hu₁ su₁ (he1 j))).add
-    (hasSum_cnt (u := u₂) (fun s => s ^ (e j))
-      (summable_pow_of_nonneg hu₂ su₂ (he1 j)))).sub
-    ((hasSum_cnt (u := v₁) (fun s => s ^ (e j))
-      (summable_pow_of_nonneg hv₁ sv₁ (he1 j))).add
-    (hasSum_cnt (u := v₂) (fun s => s ^ (e j))
-      (summable_pow_of_nonneg hv₂ sv₂ (he1 j))))
-  convert S using 1
+  have H {u : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (su : Summable u) :=
+    hasSum_cnt (u := u) (fun s => s ^ (e j)) (summable_pow_of_nonneg hu su (he1 j))
+  convert ((H hu₁ su₁).add (H hu₂ su₂)).sub ((H hv₁ sv₁).add (H hv₂ sv₂)) using 1
   · funext s
     push_cast
     ring
-  · have hj := h j
-    simp only [psum] at hj
-    linarith
+  · exact (sub_eq_zero.2 (h j)).symm
 
 /-- Above a positive threshold, the support of a signed fiber-count difference is finite. -/
 private lemma finite_cnt_diff_support_above {u₁ u₂ v₁ v₂ : ℕ → ℝ}

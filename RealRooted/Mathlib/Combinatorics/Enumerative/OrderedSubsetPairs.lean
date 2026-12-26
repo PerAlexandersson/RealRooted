@@ -150,27 +150,16 @@ private theorem card_filter_le_le_card_filter_lt_add_one (i : ℕ) (A : Finset �
 theorem firstPrefixViolation_prefix_succ {A B : Finset ℕ} (h : ¬ prefixDominates A B) :
     (B.filter fun x => x ≤ firstPrefixViolation A B h).card =
       (A.filter fun x => x ≤ firstPrefixViolation A B h).card + 1 := by
-  let i := firstPrefixViolation A B h
+  set i := firstPrefixViolation A B h
   have hviolate : (A.filter fun x => x ≤ i).card < (B.filter fun x => x ≤ i).card := by
     simpa [i] using firstPrefixViolation_spec h
-  have hmin : ∀ j < i,
-      ¬ (A.filter fun x => x ≤ j).card < (B.filter fun x => x ≤ j).card :=
-    fun _ hj => firstPrefixViolation_min h (by simpa [i] using hj)
   have hlt : (B.filter fun x => x < i).card ≤ (A.filter fun x => x < i).card :=
-    card_filter_lt_le_of_forall_not_prefix hmin
-  have hBstep : (B.filter fun x => x ≤ i).card ≤
-      (B.filter fun x => x < i).card + 1 :=
-    card_filter_le_le_card_filter_lt_add_one i B
-  have hAlt : (A.filter fun x => x < i).card ≤ (A.filter fun x => x ≤ i).card := by
-    apply card_le_card
-    exact fun x hx => mem_filter.mpr ⟨(mem_filter.mp hx).1, le_of_lt (mem_filter.mp hx).2⟩
-  have hupper : (B.filter fun x => x ≤ i).card ≤
-      (A.filter fun x => x ≤ i).card + 1 := by
-    calc
-      (B.filter fun x => x ≤ i).card ≤ (B.filter fun x => x < i).card + 1 := hBstep
-      _ ≤ (A.filter fun x => x < i).card + 1 := Nat.succ_le_succ hlt
-      _ ≤ (A.filter fun x => x ≤ i).card + 1 := Nat.succ_le_succ hAlt
-  exact le_antisymm hupper (Nat.succ_le_of_lt hviolate)
+    card_filter_lt_le_of_forall_not_prefix fun _ hj =>
+      firstPrefixViolation_min h (by simpa [i] using hj)
+  have hAlt : (A.filter fun x => x < i).card ≤ (A.filter fun x => x ≤ i).card :=
+    card_le_card (monotone_filter_right A fun _ _ => le_of_lt)
+  have hBstep := card_filter_le_le_card_filter_lt_add_one i B
+  lia
 
 private theorem filter_le_range_card_eq_self {n : ℕ} {A : Finset ℕ} (hA : A ⊆ range n) :
     A.filter (fun x => x ≤ n) = A := by

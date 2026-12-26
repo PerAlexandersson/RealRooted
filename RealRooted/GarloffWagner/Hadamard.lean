@@ -184,19 +184,12 @@ theorem hadamardProduct_interl_of_kreinSummandExpansions
     (hg0 : g ≠ 0) (hq0 : q ≠ 0) :
     Interl (hadamardProduct f p) (hadamardProduct g q) := by
   rw [hp, hadamardProduct_weightedSum_right]
-  apply interl_weightedSum_right_of_nonneg
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap0, hap0, rfl⟩
-    exact hpnonneg ap0 hap0
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap0, hap0, rfl⟩
-    exact hadamardProduct_interl_of_kreinSummandExpansion_left
-      hf hfnonneg hfsummand (hpsummand ap0 hap0) hg hq hg0 hq0
-  · intro ap hap
-    rcases List.mem_map.mp hap with ⟨ap0, hap0, rfl⟩
-    exact
-      (hfPF.hadamardProduct
-        ((hpsummand ap0 hap0).isPFPolynomial hq)).hasNonnegCoeffs
+  refine interl_weightedSum_right_of_nonneg _ _ (List.forall_mem_map.2 hpnonneg)
+    (List.forall_mem_map.2 fun ap hap =>
+      hadamardProduct_interl_of_kreinSummandExpansion_left
+        hf hfnonneg hfsummand (hpsummand ap hap) hg hq hg0 hq0)
+    (List.forall_mem_map.2 fun ap hap =>
+      (hfPF.hadamardProduct ((hpsummand ap hap).isPFPolynomial hq)).hasNonnegCoeffs)
 
 /-- Garloff--Wagner, Theorem 4(b), for PF polynomials in the local
 orientation. -/

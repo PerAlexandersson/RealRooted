@@ -72,7 +72,6 @@ theorem flowWeight_pair (d h : ℝ) (u : ℂ) :
     flowWeight d h u * PowerSeries.rescale (-1) (flowWeight d h u) =
       (PowerSeries.binomialSeries ℝ d).subst (-(S ^ 2)) *
         (PowerSeries.binomialSeries ℝ (-d)).subst (-PowerSeries.C (u ^ 2) * S ^ 2) := by
-  rw [rescale_neg_flowWeight, flowWeight]
   have ha := binomial_subst_add ((d + h) / 2) ((d - h) / 2) S (by simp)
   have hb := binomial_subst_add ((d - h) / 2) ((d + h) / 2) (-S) (by simp)
   rw [show (d + h) / 2 + (d - h) / 2 = d by ring] at ha
@@ -84,13 +83,7 @@ theorem flowWeight_pair (d h : ℝ) (u : ℂ) :
   rw [show -PowerSeries.C u * S + PowerSeries.C u * S +
       (-PowerSeries.C u * S) * (PowerSeries.C u * S) =
       -PowerSeries.C (u ^ 2) * S ^ 2 by rw [map_pow]; ring] at hd
-  calc
-    _ = ((PowerSeries.binomialSeries ℝ ((d + h) / 2)).subst S *
-        (PowerSeries.binomialSeries ℝ ((d - h) / 2)).subst S) *
-      ((PowerSeries.binomialSeries ℝ ((d - h) / 2)).subst (-S) *
-        (PowerSeries.binomialSeries ℝ ((d + h) / 2)).subst (-S)) *
-      ((PowerSeries.binomialSeries ℝ (-d)).subst (-PowerSeries.C u * S) *
-        (PowerSeries.binomialSeries ℝ (-d)).subst (PowerSeries.C u * S)) := by ring
-    _ = _ := by rw [ha, hb, hc, hd]
+  rw [rescale_neg_flowWeight, flowWeight, ← hc, ← hd, ← ha, ← hb]
+  ring
 
 end RealRooted.TuranHurwitz

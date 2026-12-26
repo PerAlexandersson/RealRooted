@@ -87,19 +87,14 @@ theorem fPolynomial_theta_add_C_mul {p : ℝ[X]} {n : ℕ}
   rcases n with _ | n
   · rw [Polynomial.eq_C_of_natDegree_le_zero hdeg]
     simp [fPolynomial, theta]
-  · have hpder : p.derivative.natDegree ≤ n := by
-      rw [Polynomial.natDegree_derivative]
-      exact Nat.sub_le_iff_le_add.mpr hdeg
-    have hpad : fPolynomial (n + 1) p.derivative =
-        (X + 1) * fPolynomial n p.derivative :=
-      fPolynomial_succ_of_natDegree_le hpder
-    have hbase := fPolynomial_derivative hdeg
-    have hX : (X + 1 : ℝ[X]) ≠ 0 := by simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
+  · have hpder : p.derivative.natDegree ≤ n :=
+      (natDegree_derivative_le p).trans (by lia)
     have hder : (X + 1) * (fPolynomial (n + 1) p).derivative =
         C ((n + 1 : ℕ) : ℝ) * fPolynomial (n + 1) p +
           fPolynomial n p.derivative := by
-      apply mul_left_cancel₀ hX
-      rw [mul_add, ← mul_assoc, ← pow_two, hbase, hpad]
+      apply mul_left_cancel₀ (a := X + 1) (X_add_C_ne_zero (1 : ℝ))
+      rw [mul_add, ← mul_assoc, ← pow_two, fPolynomial_derivative hdeg,
+        fPolynomial_succ_of_natDegree_le hpder]
       ring
     rw [fPolynomial_add, fPolynomial_C_mul, theta, fPolynomial_X_mul_succ]
     linear_combination -X * hder

@@ -39,24 +39,14 @@ theorem integrableOn_generalizedLaguerreIntegrand
     IntegrableOn (generalizedLaguerreIntegrand α p) (Ioi 0) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      refine (hp.add hq).congr_fun ?_ measurableSet_Ioi
-      intro x hx
-      simp [generalizedLaguerreIntegrand]
-      ring
+      refine (hp.add hq).congr_fun (fun x _ => ?_) measurableSet_Ioi
+      simp [generalizedLaguerreIntegrand, add_mul]
   | monomial n c =>
-      have hn : 0 ≤ (n : ℝ) := by positivity
-      have hs : 0 < α + (n : ℝ) + 1 := by linarith
-      have hgamma := Real.GammaIntegral_convergent hs
-      refine IntegrableOn.congr_fun
-        (hgamma.const_mul (c * (-1 : ℝ) ^ n)) ?_ measurableSet_Ioi
-      intro x hx
-      have hxpos : 0 < x := hx
-      rw [generalizedLaguerreIntegrand, eval_monomial]
-      have hneg : (-x) ^ n = (-1 : ℝ) ^ n * x ^ n := by rw [show -x = (-1 : ℝ) * x by ring, mul_pow]
-      rw [hneg]
-      dsimp only
-      rw [show α + (n : ℝ) + 1 - 1 = (n : ℝ) + α by ring,
-        Real.rpow_add hxpos, Real.rpow_natCast]
+      have hs : 0 < α + (n : ℝ) + 1 := by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+      refine IntegrableOn.congr_fun ((Real.GammaIntegral_convergent hs).const_mul
+        (c * (-1 : ℝ) ^ n)) (fun x hx => ?_) measurableSet_Ioi
+      rw [generalizedLaguerreIntegrand, eval_monomial, neg_pow, add_sub_cancel_right,
+        add_comm α, Real.rpow_add hx, Real.rpow_natCast]
       ring
 
 /-- The monomial integrand is the Gamma integrand scaled by a sign. -/

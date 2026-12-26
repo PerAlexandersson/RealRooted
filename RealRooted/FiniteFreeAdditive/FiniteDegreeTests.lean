@@ -100,24 +100,16 @@ theorem finiteFreeAdditiveConvolution_finiteDifferentialTest
       applyAsDifferentialOperator h p := by
   rw [finiteFreeAdditiveConvolution_eq_sum_iterate_derivative N _ hpdeg,
     applyAsDifferentialOperator_eq_sum_range_right]
-  have hterm (i : ℕ) (hi : i ∈ Finset.range (N + 1)) :
-      C (((N - i).factorial : ℝ) / N.factorial *
-        (finiteDifferentialTest N h).coeff (N - i)) * derivative^[i] p =
-      C (h.coeff i) * derivative^[i] p := by
-    have hiN := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+  refine (Finset.sum_congr rfl fun i hi => ?_).trans
+    (Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hpdeg)) fun i _ hi => ?_).symm
+  · have hiN := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
     rw [coeff_finiteDifferentialTest_of_le N h hiN]
-    have hfactor : ((N - i).factorial : ℝ) * N.descFactorial i = N.factorial := by
-      exact_mod_cast Nat.factorial_mul_descFactorial hiN
+    have hfactor : ((N - i).factorial : ℝ) * N.descFactorial i = N.factorial :=
+      mod_cast Nat.factorial_mul_descFactorial hiN
     congr 2
-    have hfac : (N.factorial : ℝ) ≠ 0 := by positivity
     field_simp
     linear_combination h.coeff i * hfactor
-  rw [Finset.sum_congr rfl hterm]
-  symm
-  apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hpdeg))
-  intro i _ hi
-  rw [iterate_derivative_eq_zero (by simp only [Finset.mem_range, not_lt] at hi; lia),
-    mul_zero]
+  · rw [iterate_derivative_eq_zero (by simp only [Finset.mem_range, not_lt] at hi; lia), mul_zero]
 
 /-- A constant-coefficient differential operator preserves PF polynomials
 through degree `N` exactly when its image of `X ^ N` is PF. -/

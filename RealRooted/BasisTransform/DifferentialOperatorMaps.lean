@@ -442,21 +442,16 @@ private lemma intervalRawStep_rootMultiplicity_eq
       else p.rootMultiplicity e := by
   obtain ⟨q, H, -, hqeval, -, -, -, hqH, -, hHpos, hFfactor, hHeval⟩ :=
     intervalRawStep_endpoint_cofactor hk htop hp hs hroots hend
-  have hq0 : q.rootMultiplicity e = 0 :=
-    rootMultiplicity_eq_zero (by simpa [IsRoot.def] using hqeval)
-  have hHmult : H.rootMultiplicity e =
-      if a * e + b + k * p.rootMultiplicity e * (e - o) = 0 then 1 else 0 := by
-    split_ifs with heq
-    · have hroot : H.IsRoot e := by rw [IsRoot.def, hHeval, heq, zero_mul]
-      have hpos := (rootMultiplicity_pos hHpos.ne_zero).2 hroot
-      have hle := (hqH.rootMultiplicity_bounds e).2
-      rw [hq0] at hle
-      lia
-    · exact rootMultiplicity_eq_zero (by rw [IsRoot.def, hHeval]; exact mul_ne_zero heq hqeval)
-  rw [hFfactor, rootMultiplicity_mul
-    (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero e)) hHpos.ne_zero),
-    rootMultiplicity_X_sub_C_pow, hHmult]
-  split_ifs <;> rfl
+  have hq0 : q.rootMultiplicity e = 0 := rootMultiplicity_eq_zero hqeval
+  rw [hFfactor, rootMultiplicity_mul (by simp [hHpos.ne_zero, X_sub_C_ne_zero]),
+    rootMultiplicity_X_sub_C_pow]
+  split_ifs with heq
+  · have hroot : H.IsRoot e := by rw [IsRoot.def, hHeval, heq, zero_mul]
+    have hle := (hqH.rootMultiplicity_bounds e).2
+    have := (rootMultiplicity_pos hHpos.ne_zero).2 hroot
+    lia
+  · rw [rootMultiplicity_eq_zero (show ¬H.IsRoot e by
+      simpa [IsRoot.def, hHeval] using ⟨heq, hqeval⟩), add_zero]
 
 /-- A scaled interval step with positive top coefficient raises the degree by one, keeps the
 leading coefficient positive and is in proper position with its input, even when the input has

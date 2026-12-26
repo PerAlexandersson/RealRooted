@@ -80,28 +80,15 @@ private lemma Lam_w0 (P : ℂ[X]) : Lam w0 P = P.coeff 0 := by
 /-- Evaluation at zero is a good moment functional. -/
 private lemma good_w0 : Good w0 := by
   intro m hm P hP hroots
-  have hnp : ∀ s : Multiset ℂ, ‖s.prod‖ = (s.map (‖·‖)).prod := fun s => by
-    have := map_multiset_prod (normHom (α := ℂ)) s
-    simpa using this
+  have hnp (s : Multiset ℂ) : ‖s.prod‖ = (s.map (‖·‖)).prod := by
+    simpa using map_multiset_prod (normHom (α := ℂ)) s
   rw [Lam_w0, coeff_zero_eq_eval_zero, (IsAlgClosed.splits P).eval_eq_prod_roots, norm_mul,
     hnp, Multiset.map_map]
   refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
   rw [(IsAlgClosed.splits P).natDegree_eq_card_roots]
-  have key : ∀ s : Multiset ℂ, (∀ z ∈ s, m ≤ z.im) →
-      m ^ Multiset.card s ≤ (s.map ((fun x => ‖x‖) ∘ fun x => 0 - x)).prod := by
-    intro s
-    induction s using Multiset.induction_on with
-    | empty => simp
-    | cons a t ih =>
-      intro h
-      rw [Multiset.card_cons, Multiset.map_cons, Multiset.prod_cons, pow_succ, mul_comm]
-      have ha : m ≤ ‖0 - a‖ := by
-        rw [zero_sub, norm_neg]
-        exact (h a (Multiset.mem_cons_self a t)).trans
-          ((le_abs_self _).trans (Complex.abs_im_le_norm a))
-      exact mul_le_mul ha (ih fun z hz => h z (Multiset.mem_cons_of_mem hz))
-        (pow_nonneg hm _) (norm_nonneg _)
-  exact key _ fun z hz => hroots z ((mem_roots hP).mp hz)
+  simpa using Multiset.prod_map_le_prod_map₀ (s := P.roots) (fun _ => m) (fun z => ‖0 - z‖)
+    (fun _ _ => hm) fun z hz => (hroots z ((mem_roots hP).mp hz)).trans
+      ((le_abs_self _).trans (by simpa using Complex.abs_im_le_norm z))
 
 private lemma im_multiset_sum_pos (s : Multiset ℂ) (hs : s ≠ 0) (h : ∀ x ∈ s, 0 < x.im) :
     0 < s.sum.im := by

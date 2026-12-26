@@ -157,23 +157,12 @@ theorem fullRootMultiplicity_dvd_sub_weightedSum_deletedSummands_of_forall_ne
     (hfactor : ∀ ap ∈ l, ∃ u : ℝ, g = (X - C u) * ap.2 ∧ v ≠ u) :
     (X - C v) ^ (g.rootMultiplicity v) ∣ h - weightedSum l := by
   induction l generalizing h with
-  | nil =>
-      simpa using hdvd
+  | nil => simpa using hdvd
   | cons ap l ih =>
-      rcases ap with ⟨a, p⟩
-      rcases hfactor (a, p) (by simp) with ⟨u, hfactor_u, hvu⟩
-      have htail : ∀ bp ∈ l, ∃ w : ℝ, g = (X - C w) * bp.2 ∧ v ≠ w :=
-        fun bp hbp => hfactor bp (by simp [hbp])
-      have hstep : (X - C v) ^ (g.rootMultiplicity v) ∣ h - C a * p :=
-        fullRootMultiplicity_dvd_sub_kreinDeletedSummand_of_ne
-          hdvd hg0 hfactor_u hvu
-      have htail_dvd :
-          (X - C v) ^ (g.rootMultiplicity v) ∣
-            (h - C a * p) - weightedSum l :=
-        ih hstep htail
-      convert htail_dvd using 1
-      simp [weightedSum_cons]
-      ring_nf
+    obtain ⟨u, hfactor_u, hvu⟩ := hfactor ap (by simp)
+    have := ih (fullRootMultiplicity_dvd_sub_kreinDeletedSummand_of_ne (a := ap.1)
+      hdvd hg0 hfactor_u hvu) fun bp hbp => hfactor bp (by simp [hbp])
+    rwa [sub_sub, ← weightedSum_cons] at this
 
 /-- Simultaneously subtracting the coefficient attached to each distinct root
 of `g` leaves a residual divisible by the full root power at every processed
