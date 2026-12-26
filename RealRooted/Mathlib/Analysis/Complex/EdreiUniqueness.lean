@@ -384,23 +384,18 @@ private lemma step1_klt {C₁ C₂ : ℝ} {k₁ k₂ : ℕ} {H₁ H₂ : ℝ →
       C₁ * x ^ k₁ * Real.exp (H₁ x) = C₂ * x ^ k₂ * Real.exp (H₂ x)) :
     ¬ k₁ < k₂ := by
   intro hk
-  have hev : ∀ᶠ x in 𝓝[≠] (0:ℝ),
-      C₁ * Real.exp (H₁ x) = C₂ * x ^ (k₂ - k₁) * Real.exp (H₂ x) := by
+  have hev : (fun x => C₁ * Real.exp (H₁ x)) =ᶠ[𝓝[≠] (0:ℝ)]
+      fun x => C₂ * x ^ (k₂ - k₁) * Real.exp (H₂ x) := by
     filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with x hx hx0
     have hxk : x ^ k₁ ≠ 0 := pow_ne_zero _ hx0
     have : x ^ k₂ = x ^ k₁ * x ^ (k₂ - k₁) := by rw [← pow_add]; congr 1; lia
     rw [this] at hx
-    apply mul_left_cancel₀ hxk; linear_combination hx
-  have t1 : Tendsto (fun x => C₁ * Real.exp (H₁ x)) (𝓝[≠] 0)
-      (𝓝 (C₁ * Real.exp (H₁ 0))) :=
-    ((Real.continuous_exp.continuousAt.comp c₁).const_mul C₁).mono_left nhdsWithin_le_nhds
-  have t2 : Tendsto (fun x => C₂ * x ^ (k₂ - k₁) * Real.exp (H₂ x)) (𝓝[≠] 0)
-      (𝓝 (C₂ * 0 ^ (k₂ - k₁) * Real.exp (H₂ 0))) := by
-    exact ((continuousAt_const.mul (continuousAt_id.pow _)).mul
-      (Real.continuous_exp.continuousAt.comp c₂)).tendsto.mono_left nhdsWithin_le_nhds
-  have := tendsto_nhds_unique (t1.congr' hev) t2
-  rw [zero_pow (by lia), h₀₁] at this
-  simp at this
+    exact mul_left_cancel₀ hxk (by linear_combination hx)
+  have := ((Real.continuous_exp.continuousAt.comp c₁).const_mul C₁
+      |>.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE
+      ((continuousAt_const.mul (continuousAt_id.pow _)).mul
+        (Real.continuous_exp.continuousAt.comp c₂))).1 hev |>.eq_of_nhds
+  simp [zero_pow (show k₂ - k₁ ≠ 0 by lia), h₀₁] at this
   linarith
 
 private theorem step1 {C₁ C₂ : ℝ} {k₁ k₂ : ℕ} {H₁ H₂ : ℝ → ℝ}

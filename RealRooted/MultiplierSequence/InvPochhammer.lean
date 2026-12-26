@@ -35,25 +35,17 @@ theorem C_mul_jensenPolynomial_inv_ascPochhammer {α : ℝ} (hα : 0 < α) (n : 
         jensenPolynomial n (fun k => ((ascPochhammer ℝ k).eval α)⁻¹) =
       generalizedLaguerre n (α - 1) := by
   ext j
-  rw [coeff_C_mul, jensenPolynomial, generalizedLaguerre, finsetSum_coeff,
-    finsetSum_coeff]
-  simp only [coeff_monomial, Finsupp.single_apply, coeff_C_mul_X_pow]
-  rw [Finset.sum_eq_single j (fun b _ hb => by simp [hb]) (fun h => by
-      rw [Nat.choose_eq_zero_of_lt (by simpa using h)]
-      simp),
-    Finset.sum_eq_single j (fun b _ hb => by simp [Ne.symm hb]) (fun h => by
-      rw [Nat.choose_eq_zero_of_lt (by simpa using h)]
-      simp)]
+  rw [coeff_C_mul, jensenPolynomial, generalizedLaguerre, finsetSum_coeff, finsetSum_coeff]
+  simp only [coeff_monomial, Finsupp.single_apply, coeff_C_mul_X_pow, Finset.sum_ite_eq,
+    Finset.sum_ite_eq', Finset.mem_range, Nat.lt_succ_iff]
   by_cases hj : j ≤ n
   · have hsplit := congrArg (eval α) (ascPochhammer_mul ℝ j (n - j))
-    rw [Nat.add_sub_cancel' hj, eval_mul, eval_comp, eval_add, eval_X,
-      eval_natCast] at hsplit
+    rw [Nat.add_sub_cancel' hj, eval_mul, eval_comp, eval_add, eval_X, eval_natCast] at hsplit
     have hpos : (ascPochhammer ℝ j).eval α ≠ 0 := (ascPochhammer_pos j α hα).ne'
-    simp only [↓reduceIte]
+    simp only [hj, ↓reduceIte]
     rw [← hsplit, show α - 1 + (j : ℝ) + 1 = α + j by ring]
     field_simp
-  · have hlt : n < j := Nat.lt_of_not_ge hj
-    simp [Nat.choose_eq_zero_of_lt hlt]
+  · simp [hj]
 
 /-- **The reciprocal rising factorials `1 / (α)_k`, for `α > 0`, form a PF
 multiplier sequence.** -/

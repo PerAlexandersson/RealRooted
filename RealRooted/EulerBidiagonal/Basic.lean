@@ -307,23 +307,15 @@ private lemma no_common_root_step_step_X_mul
     (hno_UF : ∀ r : ℝ, ¬ ((comparison c q).IsRoot r ∧ (step a b q).IsRoot r)) :
     ∀ r : ℝ, ¬ ((step a b q).IsRoot r ∧ (step a b (X * q)).IsRoot r) := by
   intro r hr
-  have hr_ne : r ≠ 0 := by
-    intro hr0
-    subst r
-    have hroot := hr.1.eq_zero
-    have hzero_pos : 0 < (step a b q).eval 0 := by simpa [coeff_zero_eq_eval_zero] using hA
+  have h := hr.2.eq_zero
+  rw [hstepX] at h
+  simp only [weightedSum, map_one, one_mul, add_zero, eval_add, eval_mul, eval_X, hr.1.eq_zero,
+    mul_zero, eval_C, zero_add, mul_eq_zero, OfNat.ofNat_ne_zero, false_or] at h
+  rcases h with rfl | h
+  · have h0 := hr.1.eq_zero
+    simp only [← coeff_zero_eq_eval_zero] at h0
     linarith
-  have hroot_sum := hr.2.eq_zero
-  rw [hstepX] at hroot_sum
-  simp only [weightedSum_cons, weightedSum_nil] at hroot_sum
-  simp only [eval_add, eval_mul, eval_C, eval_X, C_1, one_mul, add_zero] at hroot_sum
-  rw [hr.1.eq_zero] at hroot_sum
-  have hU_root : (comparison c q).IsRoot r := by
-    have hmul : r * (comparison c q).eval r = 0 := by nlinarith [hroot_sum]
-    have hzero : (comparison c q).eval r = 0 :=
-      (mul_eq_zero.mp hmul).resolve_left hr_ne
-    simpa [Polynomial.IsRoot.def] using hzero
-  exact hno_UF r ⟨hU_root, hr.1⟩
+  · exact hno_UF r ⟨h, hr.1⟩
 
 /-- The top coefficient makes every affine-shifted step nonzero. -/
 private lemma step_X_sub_C_mul_ne_zero

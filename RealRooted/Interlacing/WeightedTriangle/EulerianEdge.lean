@@ -388,18 +388,13 @@ private theorem step_one (H : EulerianEdge a b u c w) (L : Level a b u c w n R) 
   rw [(hU0 t (by lia)).eq_zero] at hsub
   have hs := L.sign_zero_at H hUR ht
   have hUneg := L.neg_of_between hUR hUn ht
-  have hbu : 0 ≤ (0 - u (n + 3)) * U t :=
-    mul_nonneg_of_nonpos_of_nonpos (by linarith [H.u_pos (n + 3)]) hUneg.le
-  have hfac : 0 < a (n + 3) + (0 - u (n + 3)) * U t := by linarith [H.a_pos (n + 3)]
-  rw [show n + 2 - t = n + 1 - t + 1 by lia, pow_succ]
+  have hfac : 0 < a (n + 3) + (0 - u (n + 3)) * U t := by
+    nlinarith [H.a_pos (n + 3), H.u_pos (n + 3)]
   have hev : (weightedTriangle a b u c w (n + 3 + 1) 1).eval (U t) =
       -((a (n + 3) + (0 - u (n + 3)) * U t) *
         (weightedTriangle a b u c w (n + 3) 0).eval (U t)) := by linarith
-  rw [hev]
-  calc 0 < (a (n + 3) + (0 - u (n + 3)) * U t) *
-        ((-1 : ℝ) ^ (n + 1 - t) * (weightedTriangle a b u c w (n + 3) 0).eval (U t)) :=
-        mul_pos hfac hs
-    _ = _ := by ring
+  rw [show n + 2 - t = n + 1 - t + 1 by lia, pow_succ, hev]
+  linarith [mul_pos hfac hs]
 
 /-- Step 2, last column: the negative roots of `p (n+4) (n+3)` lie weakly left of those of
 `p (n+4) 0`. -/

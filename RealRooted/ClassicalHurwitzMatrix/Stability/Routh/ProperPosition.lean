@@ -144,17 +144,9 @@ private theorem IsStrictlyHurwitzStable.coeff_zero_routhReducedOddPart_pos
     hodd heven hdegree hdegreePos 0
   simp only [← Polynomial.coeff_zero_eq_eval_zero,
     Polynomial.coeff_derivative, Nat.cast_zero, zero_add, mul_one] at hW
-  have heq := routhCoefficient_mul_coeff_zero odd even hodd0.ne'
-  rw [heq] at hW
-  have hfactor :
-      even.coeff 1 * odd.coeff 0 -
-          (routhCoefficient odd even * odd.coeff 0) * odd.coeff 1 =
-        odd.coeff 0 *
-          (even.coeff 1 - routhCoefficient odd even * odd.coeff 1) := by
-    ring
-  rw [hfactor] at hW
+  rw [routhCoefficient_mul_coeff_zero odd even hodd0.ne'] at hW
   rw [coeff_routhReducedOddPart]
-  exact (mul_pos_iff_of_pos_left hodd0).mp hW
+  exact (mul_pos_iff_of_pos_left hodd0).mp (by linarith)
 
 /-- A split polynomial with nonpositive roots has a nonnegative `divX` after a positive value. -/
 private theorem hasNonnegCoeffs_divX_of_splits_roots_nonpos_eval_zero_pos

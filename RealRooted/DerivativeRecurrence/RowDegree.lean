@@ -261,19 +261,14 @@ private theorem rhs_stepD {k : ℕ} {D : ℕ → ℕ} {P : ℕ → ℝ[X]} {N : 
               (P (n + t.1)).coeff (D (n + t.1))).sum
   | [], _, _, _ => by simp [rhs]
   | t :: ts, hlag, hA, hP => by
-      have hj := hlag t (by simp)
-      have hN : D (n + t.1) + (N - D (n + t.1)) = N :=
-        Nat.add_sub_cancel' (hD t.1 hj)
-      have ih := rhs_stepD n hD ts (fun s hs => hlag s (by simp [hs]))
-        (fun s hs => hA s (by simp [hs])) hP
-      have h1 := natDegree_mul_iterate_derivative_le (d := N - D (n + t.1))
-        (j := t.2.1) (hA t (by simp)) (hP t.1 hj)
-      have h2 := coeff_mul_iterate_derivative_of_natDegree_le
-        (d := N - D (n + t.1)) (j := t.2.1) (hA t (by simp)) (hP t.1 hj)
-      rw [hN] at h1 h2
+      obtain ⟨hj, hlag⟩ := List.forall_mem_cons.1 hlag
+      obtain ⟨hAt, hA⟩ := List.forall_mem_cons.1 hA
+      have ih := rhs_stepD n hD ts hlag hA hP
+      have h1 := natDegree_mul_iterate_derivative_le hAt (hP t.1 hj)
+      have h2 := coeff_mul_iterate_derivative_of_natDegree_le hAt (hP t.1 hj)
+      rw [Nat.add_sub_cancel' (hD t.1 hj)] at h1 h2
       simp only [rhs, List.map_cons, List.sum_cons] at ih ⊢
-      refine ⟨natDegree_add_le_of_degree_le h1 ih.1, ?_⟩
-      rw [coeff_add, h2, ih.2]
+      exact ⟨natDegree_add_le_of_degree_le h1 ih.1, by rw [coeff_add, h2, ih.2]⟩
 
 /-- Degree bounds for every row and the scalar recurrence of the top coefficients, for an
 arbitrary degree law `D`. -/
