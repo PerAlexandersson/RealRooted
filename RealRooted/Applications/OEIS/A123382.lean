@@ -114,33 +114,17 @@ private theorem factorialRow_succ (n : ℕ) :
 private theorem factorialRow_shift (n : ℕ) :
     (C 2 * X + C ((n : ℝ) + 2)) * (factorialRow (n + 1)).comp (X - 1) =
       (C 2 * X + C 1) * (C 2 * X + C 2) * factorialRow n := by
-  have hshift : (C 2 * X + C 3 : ℝ[X]).comp (X - 1) = C 2 * X + C 1 := by
-    apply Polynomial.funext
-    intro z
-    simp only [eval_comp, eval_add, eval_mul, eval_C, eval_X, eval_sub, eval_one]
-    ring
-  have htwo : (X + 1 : ℝ[X]).comp (C 2 * X + C 1) = C 2 * X + C 2 := by
-    apply Polynomial.funext
-    intro z
-    simp only [eval_comp, eval_add, eval_C, eval_X, eval_one, eval_mul]
-    ring
-  have hthree : (X + 1 : ℝ[X]).comp (C 2 * X + C 2) = C 2 * X + C 3 := by
-    apply Polynomial.funext
-    intro z
-    simp only [eval_comp, eval_add, eval_C, eval_X, eval_one, eval_mul]
-    ring
-  calc
-    (C 2 * X + C ((n : ℝ) + 2)) * (factorialRow (n + 1)).comp (X - 1) =
-        (ascPochhammer ℝ (n + 2)).comp (C 2 * X + C 1) := by
-      rw [factorialRow, comp_assoc, hshift, ascPochhammer_succ_right (S := ℝ) (n + 1)]
-      simp only [mul_comp, add_comp, X_comp, natCast_comp, Nat.cast_add, Nat.cast_one,
-        map_add, map_natCast, map_ofNat, C_1, one_comp]
-      ring
-    _ = (C 2 * X + C 1) * (C 2 * X + C 2) * factorialRow n := by
-      rw [ascPochhammer_succ_left (S := ℝ) (n + 1), mul_comp, X_comp, comp_assoc, htwo,
-        ascPochhammer_succ_left (S := ℝ) n, mul_comp, X_comp, comp_assoc, hthree]
-      rw [factorialRow]
-      ring
+  refine Polynomial.funext fun z => ?_
+  have h := ascPochhammer_eval_succ (S := ℝ) (n + 1) (2 * z + 1)
+  have h2 : (ascPochhammer ℝ (n + 1)).eval (2 * z + 1 + 1) =
+      (2 * z + 2) * (ascPochhammer ℝ n).eval (2 * z + 3) := by
+    rw [ascPochhammer_succ_left]
+    simp only [eval_mul, eval_X, eval_comp, eval_add, eval_one]
+    ring_nf
+  simp only [factorialRow, eval_mul, eval_add, eval_C, eval_comp, eval_X, eval_sub, eval_one,
+    show 2 * (z - 1) + 3 = 2 * z + 1 by ring]
+  push_cast at h ⊢
+  linear_combination -h + (2 * z + 1) * h2
 
 private theorem transform_step (n : ℕ) {p q : ℝ[X]}
     (hp : p.natDegree ≤ n + 1) (hq : q.natDegree ≤ n) :
@@ -207,56 +191,36 @@ theorem fallingFactorialTransform_A123382 (n : ℕ) :
     C (normalization n) * factorialRow n
   induction n using Nat.twoStepInduction with
   | zero =>
-      change fallingFactorialTransform (3 / 2) 4 0 (C 1) = _
-      rw [fallingFactorialTransform_C]
+      rw [A123382, ← C_1, fallingFactorialTransform_C]
       simp [normalization, factorialRow]
   | one =>
-      rw [A123382]
-      change fallingFactorialTransform (3 / 2) 4 1 (C 1 + C 4 * X) = _
-      rw [fallingFactorialTransform_add, fallingFactorialTransform_C]
-      have hx : fallingFactorialTransform (3 / 2) 4 1 (C 4 * X) = X := by
-        have h := fallingFactorialTransform_smul_X (by norm_num : (4 : ℝ) ≠ 0)
-          (3 / 2) 0 (C 1)
-        rw [fallingFactorialTransform_C] at h
-        simpa using h
-      rw [hx]
-      apply Polynomial.funext
-      intro z
+      have h4 : (1 + 4 * X : ℝ[X]) = C 1 + C 4 * (X * C 1) := by
+        rw [map_ofNat]
+        simp
+      rw [A123382, h4, fallingFactorialTransform_add, fallingFactorialTransform_C,
+        fallingFactorialTransform_smul_X (by norm_num) _ 0, fallingFactorialTransform_C]
+      refine Polynomial.funext fun z => ?_
       norm_num [normalization, factorialRow]
       ring
   | more n h0 h1 =>
       rw [recurrence, fallingFactorialTransform_C_mul,
-        transform_step n (natDegree_A123382_le (n + 1)) (natDegree_A123382_le n), h0, h1]
-      rw [← model_recurrence, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (by positivity), C_1, one_mul]
+        transform_step n (natDegree_A123382_le (n + 1)) (natDegree_A123382_le n), h0, h1,
+        ← model_recurrence, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (by positivity), C_1, one_mul]
 
 private theorem factorialRow_properties (n : ℕ) :
     (factorialRow n).natDegree = n ∧ IsPFPolynomial (factorialRow n) ∧
       0 < (factorialRow n).coeff 0 := by
-  induction n with
-  | zero =>
-      refine ⟨by simp [factorialRow], ?_, by simp [factorialRow]⟩
-      simpa only [factorialRow, ascPochhammer_zero, one_comp] using IsPFPolynomial.one
-  | succ n ih =>
-      have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-      have hlin : IsPFPolynomial (C 2 * X + C ((n : ℝ) + 3)) := by
+  refine ⟨by simp [factorialRow, natDegree_comp, ascPochhammer_natDegree], ?_, ?_⟩
+  · induction n with
+    | zero => simpa only [factorialRow, ascPochhammer_zero, one_comp] using IsPFPolynomial.one
+    | succ n ih =>
+        rw [factorialRow_succ]
+        refine IsPFPolynomial.mul ?_ ih
         simpa only [C_0, sub_zero] using
           IsPFPolynomial.C_mul_X_add_C_sub_C
             (a := 2) (d := (n : ℝ) + 3) (u := 0) (by norm_num) (by positivity) le_rfl
-      have hzero : factorialRow n ≠ 0 := by
-        intro h
-        simp [h] at ih
-      have hlinzero : (C 2 * X + C ((n : ℝ) + 3) : ℝ[X]) ≠ 0 := by
-        intro h
-        have hc := congrArg (fun p : ℝ[X] => p.coeff 1) h
-        norm_num at hc
-      rw [factorialRow_succ]
-      refine ⟨?_, hlin.mul ih.2.1, ?_⟩
-      · rw [natDegree_mul hlinzero hzero, natDegree_add_C,
-          natDegree_C_mul_X 2 (by norm_num), ih.1]
-        lia
-      · simp only [mul_coeff_zero, coeff_add, coeff_X_zero, mul_zero,
-          coeff_C_zero, zero_add]
-        exact mul_pos (by positivity) ih.2.2
+  · simpa [factorialRow, coeff_zero_eq_eval_zero, eval_comp] using
+      ascPochhammer_pos n 3 (by norm_num)
 
 private theorem transformed_properties (n : ℕ) :
     (fallingFactorialTransform (3 / 2) 4 n (A123382 n)).natDegree = n ∧

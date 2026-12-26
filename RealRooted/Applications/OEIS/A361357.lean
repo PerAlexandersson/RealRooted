@@ -259,13 +259,10 @@ theorem factor_roots {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨hsplit, hnodup, hnegative⟩ := reduced_add_three_roots_pos hnpos
   have hmap : ((reduced n + 3).comp (C 2 * X)).roots.map (fun x : ℝ => 2 * x) =
       (reduced n + 3).roots := by
-    have h := map_roots_comp_C_mul_X_add_C (reduced n + 3) (2 : ℝ) 0
+    simpa only [C_0, add_zero] using map_roots_comp_C_mul_X_add_C (reduced n + 3) (2 : ℝ) 0
       (isUnit_iff_ne_zero.mpr (by norm_num))
-    simp only [C_0, add_zero] at h
-    exact h
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [factor, natDegree_C_mul hc, natDegree_comp, (shifted_degree_data hnpos).1, hg,
-      mul_one]
+  · rw [factor, natDegree_C_mul hc, natDegree_comp, (shifted_degree_data hnpos).1, hg, mul_one]
   · simp only [factor, eval_mul, eval_C, eval_comp, eval_X, mul_zero, eval_add,
       reduced_eval_zero, eval_ofNat]
     ring
@@ -274,10 +271,7 @@ theorem factor_roots {n : ℕ} (hn : 1 ≤ n) :
     exact Multiset.Nodup.of_map _ (hmap.symm ▸ hnodup)
   · intro z hz
     rw [factor, roots_C_mul _ hc] at hz
-    have hz' : 2 * z ∈ (reduced n + 3).roots := by
-      rw [← hmap]
-      exact Multiset.mem_map.mpr ⟨z, hz, rfl⟩
-    have := hnegative _ hz'
+    have := hnegative _ (hmap ▸ Multiset.mem_map_of_mem (2 * ·) hz)
     linarith
 
 /-- A361357 has a double zero and precisely the simple negative roots of its

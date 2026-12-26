@@ -88,24 +88,18 @@ theorem exponentialKernelRow_succ_of_rational_ode
         C l * X * (exponentialKernelRow B n).derivative +
         C b * X * (C (n : ℝ) * exponentialKernelRow B (n - 1)) +
         C (d * n) * exponentialKernelRow B n := by
-  have h := congrArg (fun H => factorialCoeff H n)
-    (derivative_exponentialKernel_of_rational_ode hB hode)
-  simp only [factorialCoeff_add, factorialCoeff_C_mul, factorialCoeff_derivative] at h
   have hparam (k : ℕ) : factorialCoeff
       (PowerSeries.mapDerivation (Polynomial.derivative' (R := ℝ))
         (exponentialKernel B)) k = (exponentialKernelRow B k).derivative := by
-    simp only [factorialCoeff, PowerSeries.coeff_mapDerivation,
-      Polynomial.derivative'_apply, derivative_mul, derivative_C, zero_mul, zero_add,
-      exponentialKernelRow]
-  rw [hparam] at h
+    simp [factorialCoeff, PowerSeries.coeff_mapDerivation, exponentialKernelRow]
+  have h := congrArg (fun H => factorialCoeff H n)
+    (derivative_exponentialKernel_of_rational_ode hB hode)
+  simp only [factorialCoeff_add, factorialCoeff_C_mul, factorialCoeff_derivative, hparam] at h
   cases n with
-  | zero =>
-    simpa only [factorialCoeff, PowerSeries.coeff_zero_X_mul, mul_zero,
-      Nat.cast_zero, map_zero, add_zero, zero_mul, exponentialKernelRow] using h
+  | zero => simpa [factorialCoeff, exponentialKernelRow] using h
   | succ n =>
     rw [factorialCoeff_X_mul, factorialCoeff_X_mul, factorialCoeff_derivative] at h
-    simpa only [exponentialKernelRow, ← mul_assoc, ← map_mul, Nat.add_sub_cancel,
-      Nat.cast_add, Nat.cast_one] using h
+    simpa [exponentialKernelRow, ← mul_assoc] using h
 
 /-- The exact linear-factor rule for a rational substitution kernel. -/
 theorem exponentialSubstitution_linear_mul_of_rational_ode

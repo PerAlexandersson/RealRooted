@@ -163,26 +163,20 @@ theorem exponentialSubstitution_insertionRow {A B P : PowerSeries ℝ}
     exponentialSubstitution P (insertionRow (affineBlockWeights A B) n) =
       insertionRow (affineBlockWeights A (P.subst B)) n := by
   have hPB : PowerSeries.constantCoeff (P.subst B) = 0 := by
-    rw [PowerSeries.constantCoeff_eq,
-      PowerSeries.constantCoeff_subst_of_constantCoeff_zero hB]
-    exact hP
+    rwa [PowerSeries.constantCoeff_eq, PowerSeries.constantCoeff_subst_of_constantCoeff_zero hB]
+  have hX : exponentialKernel B =
+      (exponentialKernel (PowerSeries.X : PowerSeries ℝ)).subst (PowerSeries.map C B) := by
+    rw [exponentialKernel_subst hB (by simp),
+      PowerSeries.subst_X (PowerSeries.HasSubst.of_constantCoeff_zero' hB)]
   rw [insertionRow_eq_factorialCoeff, insertionRow_eq_factorialCoeff,
     insertionSeries_affineBlockWeights hA hB, insertionSeries_affineBlockWeights hA hPB,
     factorialCoeff, factorialCoeff, Polynomial.linearMap_C_mul]
   congr 1
   rw [linearMap_coeff_scalar_mul (exponentialSubstitution P)
     ((PowerSeries.exp ℝ).subst A) (exponentialKernel B) n]
-  have hkernel : (PowerSeries.mk fun k => exponentialSubstitution P
-      (PowerSeries.coeff k (exponentialKernel B))) = exponentialKernel (P.subst B) := by
-    have hX : exponentialKernel B =
-        (exponentialKernel (PowerSeries.X : PowerSeries ℝ)).subst (PowerSeries.map C B) := by
-      rw [exponentialKernel_subst hB (by simp),
-        PowerSeries.subst_X (PowerSeries.HasSubst.of_constantCoeff_zero' hB)]
-    rw [hX]
-    apply PowerSeries.ext
-    intro k
-    rw [PowerSeries.coeff_mk, linearMap_coeff_subst _ _ hB,
-      exponentialSubstitution_coeff_kernel_X P, exponentialKernel_subst hB hP]
-  rw [hkernel]
+  congr 2
+  ext k
+  rw [PowerSeries.coeff_mk, hX, linearMap_coeff_subst _ _ hB,
+    exponentialSubstitution_coeff_kernel_X P, exponentialKernel_subst hB hP]
 
 end RealRooted.ExponentialRows

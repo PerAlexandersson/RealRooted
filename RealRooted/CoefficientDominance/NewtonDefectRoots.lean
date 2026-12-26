@@ -579,18 +579,12 @@ theorem factorPolynomial_rootParameter_isEquivalent_coefficientRatio
     (fun a => rootParameter (x a) i) ~[l]
       (fun a => polynomialCoefficientRatio
         (factorPolynomial (a₀ a) (x a) (n a)) i) := by
-  have hleft' : Filter.Tendsto (fun a => localDefect (x a) (n a) i) l (𝓝 0) :=
-    hleft.congr' <| Eventually.of_forall fun a =>
+  refine (rootParameter_isEquivalent_coefficientRatio x n i hpos hanti hi
+    (hleft.congr' <| Eventually.of_forall fun a =>
+      polynomialLocalDefect_factorPolynomial (a₀ a) (ha₀ a).ne' (x a) (hpos a) (n a) i)
+    (hright.congr' <| Eventually.of_forall fun a =>
       polynomialLocalDefect_factorPolynomial
-        (a₀ a) (ha₀ a).ne' (x a) (hpos a) (n a) i
-  have hright' : Filter.Tendsto
-      (fun a => localDefect (x a) (n a) (i + 1)) l (𝓝 0) :=
-    hright.congr' <| Eventually.of_forall fun a =>
-      polynomialLocalDefect_factorPolynomial
-        (a₀ a) (ha₀ a).ne' (x a) (hpos a) (n a) (i + 1)
-  have hresult := rootParameter_isEquivalent_coefficientRatio
-    x n i hpos hanti hi hleft' hright'
-  apply hresult.congr_right
+        (a₀ a) (ha₀ a).ne' (x a) (hpos a) (n a) (i + 1))).congr_right ?_
   filter_upwards [hi] with a hai
   exact (polynomialCoefficientRatio_factorPolynomial
     (a₀ a) (ha₀ a).ne' (x a) (hpos a) hai).symm

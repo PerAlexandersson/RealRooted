@@ -222,6 +222,14 @@ private lemma derivative_eval_mul_neg_of_adjacent_roots
   have := mul_pos hder₁ hder₂
   nlinarith
 
+/-- At a root of `q`, the comparison polynomial equals `2 κ r q'(r)`. -/
+private theorem generalComparison_eval_of_isRoot (κ a b v : ℝ) {q : ℝ[X]} {r : ℝ}
+    (hroot : q.IsRoot r) :
+    (generalComparison κ a b v q).eval r = 2 * κ * r * q.derivative.eval r := by
+  rw [generalComparison]
+  simp only [eval_add, eval_mul, eval_C, eval_X, theta, hroot.eq_zero]
+  ring
+
 /-- The comparison polynomial has opposite signs at consecutive simple negative
 roots of the input polynomial. -/
 theorem generalComparison_eval_mul_neg_of_adjacent_roots
@@ -231,31 +239,16 @@ theorem generalComparison_eval_mul_neg_of_adjacent_roots
     (hrs_eq : (↑rs : Multiset ℝ) = q.roots)
     (hdecomp : rs = pre ++ r₁ :: r₂ :: rest) :
     (generalComparison κ a b v q).eval r₁ * (generalComparison κ a b v q).eval r₂ < 0 := by
-  have hroot₁ : q.IsRoot r₁ := by
-    apply isRoot_of_mem_roots
-    rw [← hrs_eq]
-    simp [hdecomp]
-  have hroot₂ : q.IsRoot r₂ := by
-    apply isRoot_of_mem_roots
-    rw [← hrs_eq]
-    simp [hdecomp]
-  have hneg₁ : r₁ < 0 := hq.2.2.2.2 r₁ (by rw [← hrs_eq]; simp [hdecomp])
-  have hneg₂ : r₂ < 0 := hq.2.2.2.2 r₂ (by rw [← hrs_eq]; simp [hdecomp])
+  have hmem : ∀ x ∈ rs, x ∈ q.roots := fun x hx => hrs_eq ▸ Multiset.mem_coe.mpr hx
+  have h₁ : r₁ ∈ rs := by simp [hdecomp]
+  have h₂ : r₂ ∈ rs := by simp [hdecomp]
   have hder := derivative_eval_mul_neg_of_adjacent_roots hq hrs_sorted hrs_eq hdecomp
-  have heval₁ : (generalComparison κ a b v q).eval r₁ =
-      2 * κ * r₁ * q.derivative.eval r₁ := by
-    rw [generalComparison]
-    simp only [eval_add, eval_mul, eval_C, eval_X, theta, hroot₁.eq_zero]
-    ring
-  have heval₂ : (generalComparison κ a b v q).eval r₂ =
-      2 * κ * r₂ * q.derivative.eval r₂ := by
-    rw [generalComparison]
-    simp only [eval_add, eval_mul, eval_C, eval_X, theta, hroot₂.eq_zero]
-    ring
+  have hneg₁ := hq.2.2.2.2 r₁ (hmem _ h₁)
+  have hneg₂ := hq.2.2.2.2 r₂ (hmem _ h₂)
+  rw [generalComparison_eval_of_isRoot κ a b v (isRoot_of_mem_roots (hmem _ h₁)),
+    generalComparison_eval_of_isRoot κ a b v (isRoot_of_mem_roots (hmem _ h₂))]
   have hfac : 0 < (2 * κ * r₁) * (2 * κ * r₂) :=
-    mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg (by linarith) hneg₁)
-      (mul_neg_of_pos_of_neg (by linarith) hneg₂)
-  rw [heval₁, heval₂]
+    mul_pos_of_neg_of_neg (by nlinarith) (by nlinarith)
   nlinarith [mul_neg_of_pos_of_neg hfac hder]
 
 /-- The comparison polynomial is negative at the rightmost input root. -/
@@ -266,28 +259,16 @@ theorem generalComparison_eval_neg_at_last_root
     (hrs_eq : (↑rs : Multiset ℝ) = q.roots)
     (hr_mem : r ∈ rs) (hr_last : ∀ x ∈ rs, x ≤ r) (hr_neg : r < 0) :
     (generalComparison κ a b v q).eval r < 0 := by
-  have hqne : q ≠ 0 := hq.1
-  have hroot : q.IsRoot r := by
-    apply isRoot_of_mem_roots
-    rw [← hrs_eq]
-    exact Multiset.mem_coe.mpr hr_mem
-  have hcount : q.roots.countP (fun x => r < x) = 0 := by
-    apply Multiset.countP_eq_zero.mpr
-    intro x hx hxr
-    have hxrs : x ∈ rs := by
-      apply Multiset.mem_coe.mp
-      rwa [hrs_eq]
-    linarith [hr_last x hxrs]
-  have hder := deriv_at_root_sign hq.2.1 hq.2.2.2.1 r
-    ((mem_roots hqne).mpr hroot) (hq.2.2.1.roots_count_eq_one hroot)
-  have hder_pos : 0 < q.derivative.eval r := by simpa [hcount] using hder
-  have heval : (generalComparison κ a b v q).eval r = 2 * κ * r * q.derivative.eval r := by
-    rw [generalComparison]
-    simp only [eval_add, eval_mul, eval_C, eval_X, theta, hroot.eq_zero]
-    ring
-  rw [heval]
-  have h2κ : 0 < 2 * κ := by linarith
-  exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg h2κ hr_neg) hder_pos
+  have hmem : r ∈ q.roots := hrs_eq ▸ Multiset.mem_coe.mpr hr_mem
+  have hroot := isRoot_of_mem_roots hmem
+  have hcount : q.roots.countP (fun x => r < x) = 0 :=
+    Multiset.countP_eq_zero.mpr fun x hx hxr => by
+      linarith [hr_last x (Multiset.mem_coe.mp (hrs_eq.symm ▸ hx))]
+  have hder := deriv_at_root_sign hq.2.1 hq.2.2.2.1 r hmem
+    (hq.2.2.1.roots_count_eq_one hroot)
+  rw [generalComparison_eval_of_isRoot κ a b v hroot]
+  exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by linarith) hr_neg)
+    (by simpa [hcount] using hder)
 
 /-- The comparison polynomial is positive at zero for a negative-simple input. -/
 theorem generalComparison_eval_zero_pos
@@ -324,30 +305,20 @@ theorem generalStep_eval_mul_neg_of_generalComparison_root
     (hQ : ∀ t ≤ 0, comparisonDefect κ a b u v t < 0)
     (hσroot : (generalComparison κ a b v q).IsRoot σ) (hσneg : σ < 0) :
     q.eval σ * (generalStep κ a b u v q).eval σ < 0 := by
-  have hqne : q ≠ 0 := hq.1
   have hqeval : q.eval σ ≠ 0 := by
     intro hzero
-    have hqroot : q.IsRoot σ := by simpa [Polynomial.IsRoot.def] using hzero
-    have hderne : q.derivative.eval σ ≠ 0 :=
-      hq.2.2.1.eval_derivative_ne_zero hqroot
     have hgeval := hσroot.eq_zero
-    rw [generalComparison] at hgeval
-    simp only [eval_add, eval_mul, eval_C, eval_X, theta, hzero] at hgeval
-    have hmul : κ * σ * q.derivative.eval σ = 0 := by nlinarith [hgeval]
-    exact hderne ((mul_eq_zero.mp hmul).resolve_left
-      (mul_ne_zero (ne_of_gt hκ) (ne_of_lt hσneg)))
+    rw [generalComparison_eval_of_isRoot κ a b v hzero] at hgeval
+    exact hq.2.2.1.eval_derivative_ne_zero hzero ((mul_eq_zero.mp hgeval).resolve_left
+      (mul_neg_of_pos_of_neg (by linarith) hσneg).ne)
   have hlag := laguerre_form_nonneg hq.2.1 σ
   have hfirst : κ * σ ^ 2 *
-      (q.eval σ * q.derivative.derivative.eval σ - q.derivative.eval σ ^ 2) ≤ 0 := by
-    have hnonneg : 0 ≤ κ * σ ^ 2 := mul_nonneg (le_of_lt hκ) (sq_nonneg σ)
-    have hinner : q.eval σ * q.derivative.derivative.eval σ -
-        q.derivative.eval σ ^ 2 ≤ 0 := by linarith
-    exact mul_nonpos_of_nonneg_of_nonpos hnonneg hinner
+      (q.eval σ * q.derivative.derivative.eval σ - q.derivative.eval σ ^ 2) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
   have hsecond : comparisonDefect κ a b u v σ * q.eval σ ^ 2 < 0 :=
     mul_neg_of_neg_of_pos (hQ σ hσneg.le) (sq_pos_of_ne_zero hqeval)
-  have hprod := eval_mul_generalStep_of_generalComparison_eval_eq_zero κ a b u v σ q
-    (ne_of_gt hκ) hσroot.eq_zero
-  rw [hprod]
+  rw [eval_mul_generalStep_of_generalComparison_eval_eq_zero κ a b u v σ q
+    hκ.ne' hσroot.eq_zero]
   nlinarith
 
 end RealRooted.EulerBidiagonal

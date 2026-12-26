@@ -34,29 +34,19 @@ theorem factorization (lam : ℝ)
     (X ^ 2 - C (2 * x) * X + 1) * cofactor s c ρ x =
       1 - C (lam * ρ) * X + C (ρ ^ 2) * X ^ 2 +
         ∑ j ∈ Finset.Icc 2 s, C (c j * ρ ^ (j + 1)) * X ^ (j + 1) := by
-  have hq : ∀ j, (X ^ 2 - C (2 * x) * X + 1) * qPoly x j =
-      X ^ (j + 1) - C (chebU x j) * X + C (chebUPred x j) := fun j => by
-    rw [← X_pow_succ_eq x j]; ring
-  have hsum : (X ^ 2 - C (2 * x) * X + 1) * cofactor s c ρ x =
-      C (ρ ^ 2) * (X ^ 2 - C (2 * x) * X + 1) +
-        (∑ j ∈ Finset.Icc 2 s, C (c j * ρ ^ (j + 1)) * X ^ (j + 1)
-          - C (∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebU x j) * X
-          + C (∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred x j)) := by
-    rw [cofactor, mul_add, Finset.mul_sum, map_sum, map_sum, Finset.sum_mul]
-    have : ∀ j ∈ Finset.Icc 2 s, (X ^ 2 - C (2 * x) * X + 1) * (C (c j * ρ ^ (j + 1)) * qPoly x j)
-        = C (c j * ρ ^ (j + 1)) * X ^ (j + 1) - C (c j * ρ ^ (j + 1) * chebU x j) * X
-          + C (c j * ρ ^ (j + 1) * chebUPred x j) := by
-      intro j _
-      rw [mul_left_comm, hq j]; simp only [map_mul]; ring
-    rw [mul_comm _ (C (ρ ^ 2)), Finset.sum_congr rfl this]
-    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [hsum]
-  have e1 : C (∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred x j) = C (1 - ρ ^ 2) := by
-    congr 1; linarith
-  have e2 : C (∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebU x j) =
-      C (lam * ρ) - C (2 * x) * C (ρ ^ 2) := by
-    rw [← map_mul, ← map_sub]; congr 1; linarith
-  rw [e1, e2]
+  have e1 : ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebUPred x j = 1 - ρ ^ 2 := by
+    linarith
+  have e2 : ∑ j ∈ Finset.Icc 2 s, c j * ρ ^ (j + 1) * chebU x j = lam * ρ - 2 * x * ρ ^ 2 := by
+    linarith
+  have key : ∀ j, (X ^ 2 - C (2 * x) * X + 1) * (C (c j * ρ ^ (j + 1)) * qPoly x j) =
+      C (c j * ρ ^ (j + 1)) * X ^ (j + 1) - C (c j * ρ ^ (j + 1) * chebU x j) * X +
+        C (c j * ρ ^ (j + 1) * chebUPred x j) := fun j => by
+    rw [← X_pow_succ_eq x j]
+    simp only [map_mul, map_pow]
+    ring
+  rw [cofactor, mul_add, Finset.mul_sum]
+  simp only [key, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, ← map_sum,
+    e1, e2]
   simp only [map_sub, map_mul, map_one, map_pow]
   ring
 
