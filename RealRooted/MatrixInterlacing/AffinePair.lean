@@ -57,21 +57,11 @@ private lemma pairwise_reverse_rowPairAffineSeq
       R (((C s * X + C t) * row₁.get ⟨j₂, by lia⟩) + row₂.get ⟨j₂, by lia⟩)
         (((C s * X + C t) * row₁.get ⟨j₁, by lia⟩) + row₂.get ⟨j₁, by lia⟩)) :
     ((rowPairAffineSeq row₁ row₂ s t).reverse).Pairwise R := by
-  refine List.Pairwise.reverse ?_
-  refine List.pairwise_iff_get.2 ?_
-  intro i j hij
-  let i' : Fin n :=
-    ⟨i, by
-      simpa [length_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len
-        hrow₂_len] using i.2⟩
-  let j' : Fin n :=
-    ⟨j, by
-      simpa [length_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len
-        hrow₂_len] using j.2⟩
-  have : i' < j' := by grind
-  rw [get_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len i',
-    get_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len j']
-  simp_all
+  refine List.Pairwise.reverse (List.pairwise_iff_get.2 fun i j hij => ?_)
+  have hlen := length_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len
+  rw [get_rowPairAffineSeq (n := n) hrow₁_len hrow₂_len ⟨j, hlen ▸ j.2⟩,
+    get_rowPairAffineSeq (n := n) hrow₁_len hrow₂_len ⟨i, hlen ▸ i.2⟩]
+  exact hR ⟨i, hlen ▸ i.2⟩ ⟨j, hlen ▸ j.2⟩ hij
 
 lemma isInterlacingSeq0_reverse_rowPairAffineSeq
     {row₁ row₂ : List ℝ[X]}

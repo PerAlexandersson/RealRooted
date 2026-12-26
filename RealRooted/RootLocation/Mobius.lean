@@ -49,22 +49,16 @@ theorem mobiusTransform (hdet : a * d - b * c ≠ 0) (hdeg : p.natDegree ≤ n)
   have hx' := (mem_roots hne).1 hx
   rw [Polynomial.mobiusTransform_eq_rootFactorProduct_mul n a b c d h.splits hdeg] at hx'
   simp only [IsRoot.def, eval_mul, eval_C, eval_multiset_prod, Multiset.map_map, eval_pow,
-    eval_add, eval_X] at hx'
-  rcases mul_eq_zero.1 hx' with h1 | h2
-  · rcases mul_eq_zero.1 h1 with h3 | h4
-    · exact absurd (leadingCoeff_eq_zero.1 h3) h.ne_zero
-    · obtain ⟨r, hr, hr0⟩ := Multiset.mem_map.1 (Multiset.prod_eq_zero_iff.1 h4)
-      have hr1 : (a - r * c) * x + (b - r * d) = 0 := by simpa using hr0
-      have hcx : c * x + d ≠ 0 := fun hcx =>
-        hdet (det_eq_zero_of_eval_eq_zero (by linear_combination hr1 + r * hcx) hcx)
-      have hrx : (a * x + b) / (c * x + d) = r := by
-        rw [div_eq_iff hcx]
-        linear_combination hr1
-      exact Or.inl ⟨hcx, hrx ▸ h.mem_of_mem_roots hr⟩
-  · have hpow := pow_eq_zero_iff'.1 h2
-    refine Or.inr ⟨hpow.1, ?_⟩
-    have := hpow.2
-    lia
+    eval_add, eval_X, mul_eq_zero, leadingCoeff_eq_zero, Multiset.prod_eq_zero_iff,
+    Multiset.mem_map, pow_eq_zero_iff', Function.comp_apply] at hx'
+  rcases hx' with (h3 | ⟨r, hr, hr0⟩) | ⟨hcx, hn⟩
+  · exact absurd h3 h.ne_zero
+  · have hr1 : (a - r * c) * x + (b - r * d) = 0 := by simpa using hr0
+    have hcx : c * x + d ≠ 0 := fun hcx =>
+      hdet (det_eq_zero_of_eval_eq_zero (by linear_combination hr1 + r * hcx) hcx)
+    exact Or.inl ⟨hcx, (div_eq_of_eq_mul hcx (by linear_combination hr1) :
+      (a * x + b) / (c * x + d) = r) ▸ h.mem_of_mem_roots hr⟩
+  · exact Or.inr ⟨hcx, by lia⟩
 
 /-- If `p` has degree exactly `n` there is no pole: `mobiusTransform n a b c d p` is rooted in
 the preimage of `S` under `x ↦ (a x + b) / (c x + d)`. -/

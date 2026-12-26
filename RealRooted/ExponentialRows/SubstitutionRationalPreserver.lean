@@ -116,23 +116,15 @@ private theorem natDegree_rational_sum_le
     (hV : ∀ j ∈ s, (V j).natDegree ≤ U.natDegree) :
     ((C (v + d * s.card) + C a * X) * U + C l * X * U.derivative +
       ∑ j ∈ s, (C b * X - C (d * r j)) * V j).natDegree ≤ U.natDegree + 1 := by
-  have hlin (c : ℝ) : (C c * X : ℝ[X]).natDegree ≤ 1 := by
-    simpa only [natDegree_X] using (natDegree_C_mul_le c (X : ℝ[X]))
-  apply natDegree_add_le_of_degree_le
-  · apply natDegree_add_le_of_degree_le
-    · apply natDegree_mul_le.trans
-      have hc : (C (v + d * s.card) + C a * X).natDegree ≤ 1 :=
-        natDegree_add_le_of_degree_le (by simp only [natDegree_C]; lia) (hlin a)
-      lia
-    · apply natDegree_mul_le.trans
-      have hdU := Polynomial.natDegree_derivative_le U
-      have hc : (C l * X : ℝ[X]).natDegree ≤ 1 := hlin l
-      lia
-  · apply natDegree_sum_le_of_forall_le
-    intro j hj
-    apply natDegree_mul_le.trans
-    have hc : (C b * X - C (d * r j)).natDegree ≤ 1 :=
-      (natDegree_sub_le_iff_right (hlin b)).mpr (by simp only [natDegree_C]; lia)
+  refine natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le
+    (natDegree_mul_le.trans ?_) (natDegree_mul_le.trans ?_))
+    (natDegree_sum_le_of_forall_le _ _ fun j hj => natDegree_mul_le.trans ?_)
+  · have : (C (v + d * s.card) + C a * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
+    lia
+  · have := natDegree_derivative_le U
+    have : (C l * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
+    lia
+  · have : (C b * X - C (d * r j) : ℝ[X]).natDegree ≤ 1 := by compute_degree
     have := hV j hj
     lia
 

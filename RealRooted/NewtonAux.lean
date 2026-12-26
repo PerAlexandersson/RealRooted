@@ -79,23 +79,11 @@ private lemma newton_transform_natDegree_eq_two
     (hq : q = derivative^[g.natDegree - j - 1] q₂)
     (hq₁_coeff0 : q₁.coeff 0 ≠ 0) :
     q.natDegree = 2 := by
-  have hq₁_deg : q₁.natDegree = g.natDegree - (j - 1) := by
-    rw [hq₁]
-    exact (iterate_derivative_rr hg (j - 1)).2
-  have hq₂_deg : q₂.natDegree = g.natDegree - (j - 1) := by
-    rw [hq₂, Polynomial.reverse_natDegree,
-      Polynomial.natTrailingDegree_eq_zero.mpr]
-    · exact hq₁_deg
-    · exact Or.inr hq₁_coeff0
-  have hq₂_roots : Multiset.card q₂.roots = q₂.natDegree := by
-    rw [hq₂]
-    apply reverse_rr
-    · rw [hq₁]
-      exact (iterate_derivative_rr hg (j - 1)).1
-    · exact hq₁_coeff0
-  rw [hq]
-  convert (iterate_derivative_rr hq₂_roots (g.natDegree - j - 1)).2 using 1
-  rw [hq₂_deg]
+  subst hq₁ hq₂ hq
+  have h1 := iterate_derivative_rr hg (j - 1)
+  have h2 : (derivative^[j - 1] g).reverse.natDegree = g.natDegree - (j - 1) := by
+    rw [reverse_natDegree, natTrailingDegree_eq_zero.mpr (Or.inr hq₁_coeff0), Nat.sub_zero, h1.2]
+  rw [(iterate_derivative_rr (reverse_rr h1.1 hq₁_coeff0) _).2, h2]
   lia
 
 /-- The quadratic transform's three coefficients are scaled adjacent coefficients of `g`. -/

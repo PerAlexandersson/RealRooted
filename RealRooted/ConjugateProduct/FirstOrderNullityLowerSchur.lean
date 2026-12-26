@@ -41,23 +41,17 @@ private theorem natDegree_gcd_le_finrank_ker_schur_of_degree
   classical
   cases n with
   | zero =>
-    have hd := natDegree_le_of_dvd
-      (EuclideanDomain.gcd_dvd_left p (p.reciprocalConjugate r)) hp
-    rw [hn] at hd
-    exact hd.trans (Nat.zero_le _)
+    exact ((natDegree_le_of_dvd (EuclideanDomain.gcd_dvd_left _ _) hp).trans_eq hn).trans
+      (Nat.zero_le _)
   | succ n =>
-    have he := finrank_ker_schurPolynomialMatrix_eq_radial p.coeff (n + 1) le_rfl hr
-    have hec := congrArg
-      (fun M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ =>
-        Module.finrank ℂ (LinearMap.ker M.mulVecLin))
-      (eval_radialSchurMatrix hn r)
-    have hes := finrank_ker_coefficient_products_eq_sylvester
-      (q := p.reciprocalConjugate r) hp hn
-    have hl := natDegree_le_finrank_ker_sylvester_of_dvd hp hn
+    rw [finrank_ker_schurPolynomialMatrix_eq_radial p.coeff (n + 1) le_rfl hr]
+    refine (natDegree_le_finrank_ker_sylvester_of_dvd hp hn
       (by simpa only [hn] using natDegree_reciprocalConjugate_le p r)
       (EuclideanDomain.gcd_dvd_left p (p.reciprocalConjugate r))
-      (EuclideanDomain.gcd_dvd_right p (p.reciprocalConjugate r))
-    exact hl.trans_eq (he.trans (hec.trans hes)).symm
+      (EuclideanDomain.gcd_dvd_right p (p.reciprocalConjugate r))).trans_eq ?_
+    rw [← finrank_ker_coefficient_products_eq_sylvester (q := p.reciprocalConjugate r) hp hn,
+      ← eval_radialSchurMatrix hn r]
+    rfl
 
 /-- At every nonzero radius, the Schur nullity is exactly the degree of the
 gcd with the original-degree reflected conjugate. No containment is needed. -/

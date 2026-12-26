@@ -76,17 +76,12 @@ private lemma natDegree_le_of_natDegree_sum_sq_le {ι : Type*} (s : Finset ι) (
     refine Finset.sum_congr rfl fun i hi => ?_
     rw [pow_two, pow_two, coeff_mul_add_eq_of_natDegree_le] <;>
       exact Finset.le_sup (f := fun i => (f i).natDegree) hi
-  have hj0 : f j ≠ 0 := by
-    intro h0
-    rw [h0, natDegree_zero] at hjm
-    lia
-  have hpos : 0 < ∑ i ∈ s, (f i).coeff m ^ 2 := by
-    apply Finset.sum_pos' (fun i _ => sq_nonneg _)
-    refine ⟨j, hj, ?_⟩
-    have : (f j).coeff m = (f j).leadingCoeff := by rw [leadingCoeff, ← hjm]
-    rw [this]
-    exact pow_pos (abs_pos.mpr (leadingCoeff_ne_zero.mpr hj0)) 2 |>.trans_eq (sq_abs _)
-  have := le_natDegree_of_ne_zero (hcoeff ▸ hpos.ne' : (∑ i ∈ s, f i ^ 2).coeff (m + m) ≠ 0)
+  have hj0 : (f j).coeff m ≠ 0 := by
+    rw [show m = (f j).natDegree from hjm]
+    exact leadingCoeff_ne_zero.2 (ne_zero_of_natDegree_gt (p := f j) (n := k) (by lia))
+  have hpos : 0 < ∑ i ∈ s, (f i).coeff m ^ 2 :=
+    Finset.sum_pos' (fun i _ => sq_nonneg _) ⟨j, hj, by positivity⟩
+  have := le_natDegree_of_ne_zero (n := m + m) (by rw [hcoeff]; exact hpos.ne')
   lia
 
 /-- For a symmetric matrix of real polynomials, degree bounds on the characteristic-polynomial

@@ -165,20 +165,15 @@ theorem nextCoeff_div_leadingCoeff_betaProduct {β : ℝ} (hβ : 0 < β) {f g : 
   have hu : u ≠ 0 := fun h => hf (by rw [h]; exact basisTransform_zero _)
   have hv : v ≠ 0 := fun h => hg (by rw [h]; exact basisTransform_zero _)
   rw [← betaTransform_mul hβ, natDegree_betaTransform hβ hu, natDegree_betaTransform hβ hv]
-  have h1 := nextCoeff_div_leadingCoeff_betaTransform hβ hu
-  have h2 := nextCoeff_div_leadingCoeff_betaTransform hβ hv
   have h3 := nextCoeff_div_leadingCoeff_betaTransform hβ (mul_ne_zero hu hv)
-  have hnext : (u * v).nextCoeff = u.nextCoeff * v.leadingCoeff + u.leadingCoeff * v.nextCoeff := by
-    rw [← coeff_one_reverse, reverse_mul_of_domain, mul_coeff_one]
-    simp only [coeff_one_reverse, coeff_zero_reverse]
-    ring
   have hrat : (u * v).nextCoeff / (u * v).leadingCoeff =
       u.nextCoeff / u.leadingCoeff + v.nextCoeff / v.leadingCoeff := by
-    rw [hnext, leadingCoeff_mul]
+    rw [← coeff_one_reverse, reverse_mul_of_domain, mul_coeff_one, leadingCoeff_mul]
+    simp only [coeff_one_reverse, coeff_zero_reverse, add_comm]
     field_simp [leadingCoeff_ne_zero.mpr hu, leadingCoeff_ne_zero.mpr hv]
-  rw [natDegree_mul hu hv, hrat] at h3
-  push_cast at h3
-  nlinarith [h1, h2, h3]
+  simp only [natDegree_mul hu hv, hrat, Nat.cast_add] at h3
+  nlinarith [nextCoeff_div_leadingCoeff_betaTransform hβ hu,
+    nextCoeff_div_leadingCoeff_betaTransform hβ hv, h3]
 
 /-- The exact two-factor root sum for every positive parameter, including constants. -/
 theorem roots_sum_betaProduct {β : ℝ} (hβ : 0 < β) {f g : ℝ[X]}

@@ -49,23 +49,16 @@ theorem normalized_turan_norm_lower {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (h
   let eta := fun j => pairedParameter u (indexedRoots (normalized d h m) j)
   have heta : ∀ j, ‖eta j‖ ≤ 1 := normalized_pairedParameter_norm_le_one hd hlo hhi m hu
   obtain ⟨_, hdeg, hroots⟩ := diskCoefficient_degree_and_roots hd eta heta n m
-  have hu2 : 1 < ‖u ^ 2‖ := by rw [norm_pow]; nlinarith [norm_nonneg u]
-  have hg := norm_leadingCoeff_mul_pow_le_norm_eval hroots hu2
+  have hdelta : ‖u‖ - 1 ≤ ‖u ^ 2‖ - 1 := by nlinarith [norm_nonneg u, norm_pow u 2]
+  have hg := norm_leadingCoeff_mul_pow_le_norm_eval hroots (by linarith : 1 < ‖u ^ 2‖)
   rw [hdeg] at hg
-  have hleader := pow_div_factorial_le_norm_leadingCoeff_diskCoefficient hd eta heta n m
-  have hdelta : ‖u‖ - 1 ≤ ‖u ^ 2‖ - 1 := by rw [norm_pow]; nlinarith [norm_nonneg u]
-  have hG : ((2 * d) ^ n / ((2 * n).factorial : ℝ)) * (‖u‖ - 1) ^ n ≤
-      ‖(diskCoefficient d eta n m).eval (u ^ 2)‖ := by
-    apply le_trans _ hg
-    exact mul_le_mul hleader (pow_le_pow_left₀ (by linarith) hdelta n)
-      (pow_nonneg (by linarith) _)
-      (norm_nonneg (diskCoefficient d eta n m).leadingCoeff)
-  have hR := normalized_norm_lower hd hlo hhi m hu
   have hk := congrArg norm (normalized_turan_kernel hd hlo hhi m n hu)
   simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul] at hk
   rw [hk]
-  apply mul_le_mul (pow_le_pow_left₀ (by positivity) hR 2) hG
-    (by positivity) (by positivity)
+  exact mul_le_mul (pow_le_pow_left₀ (by positivity) (normalized_norm_lower hd hlo hhi m hu) 2)
+    ((mul_le_mul (pow_div_factorial_le_norm_leadingCoeff_diskCoefficient hd eta heta n m)
+      (pow_le_pow_left₀ (by linarith) hdelta n) (pow_nonneg (by linarith) _)
+      (norm_nonneg _)).trans hg) (by positivity) (by positivity)
 
 /-- A uniform positive lower bound for `tau = 0` as `b₁` decreases to zero. -/
 theorem family_turan_norm_lower_of_tau_eq_zero {c : Parameters} (hc : c.Admissible)

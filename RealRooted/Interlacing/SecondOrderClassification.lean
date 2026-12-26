@@ -105,24 +105,13 @@ theorem not_splits_secondOrderRayOperator_X_pow_of_discrim_neg
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : m ≠ 0)
   rw [secondOrderRayOperator_X_pow_succ_factor]
   intro hout
-  let q : ℝ[X] :=
-    C b * X ^ 2 + C (a + d * (n + 1)) * X + C ((n + 1) * (c + f * n))
-  have hq0 : q ≠ 0 := by
-    intro hzero
-    have hdegree : q.natDegree = 2 := by
-      dsimp [q]
-      exact natDegree_quadratic hb
-    rw [hzero] at hdegree
-    simp at hdegree
-  have hq_dvd : q ∣ X ^ n * q := dvd_mul_left q (X ^ n)
-  have hq_splits : q.Splits :=
-    (isRealRooted_of_dvd (mul_ne_zero (pow_ne_zero n X_ne_zero) hq0) hout hq0 hq_dvd).2
-  have hnot : ¬q.Splits := by
-    apply quadraticPoly_not_splits_of_discrim_neg hb
-    rw [discrim]
-    simp [secondOrderMonomialDiscrim] at hdisc
-    nlinarith
-  exact hnot hq_splits
+  have hnot := quadraticPoly_not_splits_of_discrim_neg (a := b)
+    (b := a + d * (n + 1)) (c := (n + 1) * (c + f * n)) hb (by
+      rw [discrim]
+      simp [secondOrderMonomialDiscrim] at hdisc
+      nlinarith)
+  exact hnot (hout.of_dvd (mul_ne_zero (pow_ne_zero n X_ne_zero)
+    fun h => hnot (h ▸ Splits.zero)) (dvd_mul_left _ _))
 
 /-- A negative operator discriminant eventually gives a negative monomial
 discriminant. -/

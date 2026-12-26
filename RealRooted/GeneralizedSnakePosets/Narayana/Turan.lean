@@ -58,24 +58,12 @@ theorem modifiedNarayanaTuran_succ_identity (j : ℕ) (r : ℝ) :
         ((modifiedNarayanaPolynomial (j + 2)).eval r -
           (1 + r) * (modifiedNarayanaPolynomial (j + 1)).eval r) ^ 2 +
         (-4 * r) * ((modifiedNarayanaPolynomial (j + 1)).eval r) ^ 2 := by
-  let p0 := (modifiedNarayanaPolynomial j).eval r
-  let p1 := (modifiedNarayanaPolynomial (j + 1)).eval r
-  let p2 := (modifiedNarayanaPolynomial (j + 2)).eval r
-  let p3 := (modifiedNarayanaPolynomial (j + 2 + 1)).eval r
-  have h0 : ((j : ℝ) + 4) * p2 =
-      ((2 * j : ℝ) + 5) * ((1 + r) * p1) -
-        ((j : ℝ) + 1) * ((1 - r) ^ 2 * p0) := by
-    simpa [p0, p1, p2] using
-      modifiedNarayanaPolynomial_eval_three_term_rec j r
-  have h1 : ((j : ℝ) + 5) * p3 =
-      ((2 * j : ℝ) + 7) * ((1 + r) * p2) -
-        ((j : ℝ) + 2) * ((1 - r) ^ 2 * p1) := by
-    have hraw := modifiedNarayanaPolynomial_eval_three_term_rec (j + 1) r
-    dsimp [p1, p2, p3]
-    convert hraw using 1 <;> (push_cast; ring_nf)
-  change ((j : ℝ) + 5) * (p2 ^ 2 - p3 * p1) =
-    ((j : ℝ) + 1) * (r - 1) ^ 2 * (p1 ^ 2 - p2 * p0) +
-      (p2 - (1 + r) * p1) ^ 2 + (-4 * r) * p1 ^ 2
+  have h0 := modifiedNarayanaPolynomial_eval_three_term_rec j r
+  have h1 := modifiedNarayanaPolynomial_eval_three_term_rec (j + 1) r
+  push_cast at h1
+  simp only [modifiedNarayanaTuran, Nat.add_sub_cancel, Nat.add_succ_sub_one]
+  set p1 := (modifiedNarayanaPolynomial (j + 1)).eval r
+  set p2 := (modifiedNarayanaPolynomial (j + 2)).eval r
   linear_combination (-p1) * h1 + p2 * h0
 
 /-- The Turan determinant built from the normalized Jacobi transport

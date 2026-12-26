@@ -223,20 +223,11 @@ theorem normalizedDiagonalContraction_balancedRunHomogenizedSource
   rw [normalizedDiagonalContraction_eq_diagonal_sum,
     eval₂_complexify_signedParityLift_eq_sum
       (natDegree_comp_balancedRunTransform_le hp)]
-  apply Fintype.sum_congr
-  intro k
+  refine Fintype.sum_congr _ _ fun k => ?_
   have hk : (k : ℕ) ≤ n := Nat.lt_succ_iff.mp k.isLt
-  rw [sourceCoefficientGeneral_balancedRunHomogenizedSource_diagonal hn hp hk]
-  have hchoose : (Nat.choose n (k : ℕ) : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
-  have hscalar :
-      ((-1 : ℂ) ^ (k : ℕ) * (Nat.choose n (k : ℕ) : ℂ)⁻¹) *
-          ((Nat.choose n (k : ℕ) : ℂ) *
-            (((balancedRunTransform n p).comp (X + 1)).coeff k : ℂ)) =
-        (-1 : ℂ) ^ (k : ℕ) *
-          (((balancedRunTransform n p).comp (X + 1)).coeff k : ℂ) := by
-    field_simp
-  rw [← mul_assoc, ← MvPolynomial.C_mul, hscalar]
+  rw [sourceCoefficientGeneral_balancedRunHomogenizedSource_diagonal hn hp hk, ← mul_assoc,
+    ← MvPolynomial.C_mul, mul_assoc, inv_mul_cancel_left₀]
+  exact_mod_cast (Nat.choose_pos hk).ne'
 
 private theorem degreeOf_balancedRunHomogenizedSource_source_le
     (n : ℕ) (hn : 1 ≤ n) (p : ℝ[X]) (i : Fin 2) :

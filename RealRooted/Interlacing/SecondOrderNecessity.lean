@@ -190,24 +190,9 @@ theorem not_splits_secondOrderRayOperator_upper_test_of_residual
       (X ^ m * (1 + C (t / (n + 2 : ℝ)) * X) ^ (n + 2))).Splits := by
   intro hout
   rw [secondOrderRayOperator_upper_test_factor a b c d f t m n hm] at hout
-  let q := secondOrderUpperResidual a b c d f t m n
-  let u := X ^ (m - 1) * (1 + C (t / (n + 2 : ℝ)) * X) ^ n
-  have hq : q ≠ 0 := by
-    intro hzero
-    apply hres
-    change q.Splits
-    rw [hzero]
-    exact Polynomial.Splits.zero
-  have hu : u ≠ 0 := by
-    dsimp only [u]
-    apply mul_ne_zero (pow_ne_zero _ X_ne_zero)
-    apply pow_ne_zero
-    intro hzero
-    have hconst := congrArg (fun p : ℝ[X] ↦ p.coeff 0) hzero
-    simp at hconst
-  have hqsplit := isRealRooted_of_dvd (mul_ne_zero hu hq) hout hq
-    (dvd_mul_left q u)
-  exact hres hqsplit.2
+  refine hres (hout.of_dvd (mul_ne_zero (mul_ne_zero (pow_ne_zero _ X_ne_zero)
+    (pow_ne_zero _ fun h => ?_)) fun h => hres (h ▸ Splits.zero)) (dvd_mul_left _ _))
+  simpa using congrArg (fun p : ℝ[X] ↦ p.coeff 0) h
 
 /-- A nonsplitting upper quadratic limit yields an explicit finite PF
 counterexample to universal preservation. -/

@@ -534,26 +534,20 @@ theorem normalizedQuadraticFamily_interlaces_mul_X_add_one_of_le
     (hzy : z ≤ y) :
     Interlaces (normalizedQuadraticFamily y)
       ((X + C 1) * normalizedQuadraticFamily z) := by
+  have h0 (w : ℝ) : normalizedQuadraticFamily w ≠ 0 :=
+    ne_zero_of_natDegree_gt (n := 0) (by simp [normalizedQuadraticFamily_natDegree])
   have hydata := isRealRootedIn_and_hasSimpleRoots_iff.mp
     (NormalizedQuadraticFamily.isRealRootedIn_Ico_and_hasSimpleRoots hy₀ hy₁)
   have hzdata := isRealRootedIn_and_hasSimpleRoots_iff.mp
     (NormalizedQuadraticFamily.isRealRootedIn_Ico_and_hasSimpleRoots hz₀ hz₁)
-  have hy0 : normalizedQuadraticFamily y ≠ 0 :=
-    ne_zero_of_natDegree_gt (n := 0) (by rw [normalizedQuadraticFamily_natDegree]; norm_num)
-  have hz0 : normalizedQuadraticFamily z ≠ 0 :=
-    ne_zero_of_natDegree_gt (n := 0) (by rw [normalizedQuadraticFamily_natDegree]; norm_num)
-  have hsame := (normalizedQuadraticFamily_strictInterl_iff hy₀ hy₁ hz₀ hz₁).mpr hzy
-  have hfactor : StrictInterl (normalizedQuadraticFamily y)
-      ((X - C (-1)) * normalizedQuadraticFamily z) :=
-    StrictInterl.of_mul_X_sub_C_right_of_roots_ge
-      ⟨hy0, hydata.1⟩ ⟨hz0, hzdata.1⟩
-      (by simp [normalizedQuadraticFamily_natDegree])
-      (fun r hr ↦ (hydata.2.2 r hr).1) (fun r hr ↦ (hzdata.2.2 r hr).1) hsame
-  have hdeg : (normalizedQuadraticFamily y).natDegree + 1 =
-      ((X - C (-1)) * normalizedQuadraticFamily z).natDegree := by
-    rw [natDegree_mul (X_sub_C_ne_zero (-1)) hz0]
-    simp [normalizedQuadraticFamily_natDegree]
-  simpa only [map_neg, map_one, neg_neg, sub_neg_eq_add] using hfactor.toInterlaces hdeg
+  simpa only [map_neg, map_one, neg_neg, sub_neg_eq_add] using
+    (StrictInterl.of_mul_X_sub_C_right_of_roots_ge ⟨h0 y, hydata.1⟩ ⟨h0 z, hzdata.1⟩
+      (by simp [normalizedQuadraticFamily_natDegree]) (fun r hr ↦ (hydata.2.2 r hr).1)
+      (fun r hr ↦ (hzdata.2.2 r hr).1)
+      ((normalizedQuadraticFamily_strictInterl_iff hy₀ hy₁ hz₀ hz₁).mpr hzy)).toInterlaces
+      (by
+        rw [natDegree_mul (X_sub_C_ne_zero (-1)) (h0 z)]
+        simp [normalizedQuadraticFamily_natDegree])
 
 private theorem strictInterl_of_interlaces_mul_X_add_one
     {f g : ℝ[X]} (h : Interlaces f ((X + C 1) * g))
