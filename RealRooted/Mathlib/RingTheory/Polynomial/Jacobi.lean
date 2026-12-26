@@ -182,26 +182,14 @@ theorem derivative_shiftedJacobi (n : ℕ) (α β : ℝ) :
     (shiftedJacobi (n + 1) α β).derivative =
       C (-(n + α + β + 2)) * shiftedJacobi n (α + 1) (β + 1) := by
   ext k
-  rw [coeff_derivative]
-  simp only [coeff_C_mul]
+  rw [coeff_derivative, coeff_C_mul, coeff_shiftedJacobi, coeff_shiftedJacobi]
   by_cases hk : k ≤ n
-  · rw [coeff_shiftedJacobi, ite_eq_left (Nat.succ_le_succ hk),
-      coeff_shiftedJacobi, ite_eq_left hk]
-    have hr := succ_mul_choose_add (n + α + β + 2) k
-    rw [show (n + 1 : ℕ) - (k + 1) = n - k by lia]
-    norm_num only [Nat.cast_add, Nat.cast_one]
-    rw [show (n : ℝ) + 1 + α = n + (α + 1) by ring]
-    rw [show (n : ℝ) + (α + 1) + β + (k + 1) =
-      (n + α + β + 2) + k by ring]
-    rw [show (n : ℝ) + (α + 1) + (β + 1) + k =
-      (n + α + β + 2) + k by ring]
-    rw [pow_succ]
-    linear_combination
-      ((-1 : ℝ) ^ k * -1 * Ring.choose (n + (α + 1)) (n - k)) * hr
-  · rw [coeff_shiftedJacobi,
-      ite_eq_right (Nat.not_le.mpr (Nat.lt_succ_iff.mpr (Nat.lt_of_not_ge hk))),
-      coeff_shiftedJacobi, ite_eq_right hk]
-    simp
+  · have hr := succ_mul_choose_add (n + α + β + 2) k
+    simp only [hk, Nat.succ_le_succ hk, ite_true, Nat.add_sub_add_right]
+    push_cast
+    ring_nf at hr ⊢
+    linear_combination ((-1 : ℝ) ^ k * -1 * Ring.choose (1 + n + α) (n - k)) * hr
+  · simp [hk]
 
 /-- Every iterated derivative of a shifted Jacobi polynomial is a nonzero
 scalar multiple of the shifted Jacobi polynomial with shifted parameters. -/

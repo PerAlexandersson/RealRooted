@@ -1141,22 +1141,17 @@ theorem degreeOf_partialBlockwisePolarizationDegreeBox_raw_le
         (Sum.inr ⟨j, hj⟩) ≤ κ j := by
   induction S using Finset.induction_on with
   | empty =>
-      have hrename := MvPolynomial.degreeOf_rename_of_injective
-        (sourcePolarizationStageEmptyEquiv κ).injective
-        (Sum.inr ⟨j, hj⟩)
-        (p := partialBlockwisePolarizationDegreeBox κ ∅ p)
-      have hmap : sourcePolarizationStageEmptyEquiv κ (Sum.inr ⟨j, hj⟩) = j := rfl
-      rw [hmap, rename_partialBlockwisePolarizationDegreeBox_empty] at hrename
-      exact hrename.symm.trans_le
-        ((MvPolynomial.mem_degreeOfLE_iff_degreeOf p.1).mp p.2 j)
+      refine le_of_eq_of_le ?_ ((MvPolynomial.mem_degreeOfLE_iff_degreeOf p.1).mp p.2 j)
+      rw [← rename_partialBlockwisePolarizationDegreeBox_empty κ p]
+      exact (MvPolynomial.degreeOf_rename_of_injective
+        (sourcePolarizationStageEmptyEquiv κ).injective (Sum.inr ⟨j, hj⟩)).symm
   | @insert i S hi ih =>
-      have hjS : j ∉ S := fun h => hj (Finset.mem_insert_of_mem h)
       rw [← LinearMap.congr_fun
         (sourcePolarizationStageStep_partialBlockwisePolarizationDegreeBox
           κ S i hi) p, LinearMap.comp_apply]
       exact (degreeOf_sourcePolarizationStageStep_raw_le κ S i hi
         (partialBlockwisePolarizationDegreeBox κ S p) j hj).trans
-          (ih hjS)
+          (ih fun h => hj (Finset.mem_insert_of_mem h))
 
 /-- Every direct partial source polarization of a stable degree-box
 polynomial is stable. -/

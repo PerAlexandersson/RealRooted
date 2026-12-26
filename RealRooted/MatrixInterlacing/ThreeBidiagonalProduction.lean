@@ -492,18 +492,13 @@ theorem eq_charpoly_threeBidiagonalProduction_of_recurrence
         C (Matrix.threeBidiagonalSub d₀ s₀ d₁ s₁ d₂ s₂ (n + 1)) * P (n + 1) -
           C (s₀ (n + 1) * s₁ n * d₂ n) * P n) (n : ℕ) :
     P n = (Matrix.threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂ n).charpoly := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      match n with
-      | 0 => rw [hzero, Matrix.threeBidiagonalProduction_charpoly_zero]
-      | 1 => rw [hone, Matrix.threeBidiagonalProduction_charpoly_one]
-      | 2 =>
-          rw [htwo, Matrix.threeBidiagonalProduction_charpoly_two, hu 0,
-            Polynomial.C_1, mul_one]
-      | n + 3 =>
-          rw [hstep, Matrix.threeBidiagonalProduction_charpoly_add_three
-            d₀ s₀ d₁ s₁ d₂ s₂ hu, ih (n + 2) (by lia),
-            ih (n + 1) (by lia), ih n (by lia)]
+  refine Nat.strong_induction_on n fun n ih ↦ ?_
+  rcases n with _ | _ | _ | n
+  · rw [hzero, Matrix.threeBidiagonalProduction_charpoly_zero]
+  · rw [hone, Matrix.threeBidiagonalProduction_charpoly_one]
+  · rw [htwo, Matrix.threeBidiagonalProduction_charpoly_two, hu 0, C_1, mul_one]
+  · rw [hstep, Matrix.threeBidiagonalProduction_charpoly_add_three d₀ s₀ d₁ s₁ d₂ s₂ hu,
+      ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
 
 /-- A negative rescaling of the variable preserves proper position for a pair
 whose degrees differ by one. Nonzero scalar normalizations may then be applied. -/

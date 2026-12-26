@@ -152,24 +152,19 @@ theorem compression_nextPolynomial (N ℓ : ℕ) (a : ℝ) (p : ℝ[X]) (hN : N 
       C ((N.factorial : ℝ) / ((N + ℓ - 1).factorial : ℝ)) *
         (schurSzegoComp N (kernel N ℓ a) p +
           X * schurSzegoComp N (commonKernel (N + ℓ - 1)) p) := by
-  have hshift := compression_X_mul N ℓ p hN
   ext k
-  have hcshift := congrArg (fun q : ℝ[X] => q.coeff k) hshift
+  have hcshift := congrArg (fun q : ℝ[X] => q.coeff k) (compression_X_mul N ℓ p hN)
   rw [coeff_C_mul] at hcshift
   rw [coeff_compression, coeff_nextPolynomial, coeff_C_mul, coeff_add, coeff_schurSzegoComp]
   simp only [mul_add]
   rw [← hcshift, coeff_compression]
   by_cases hk : k ≤ N
-  · have hk1 : k ≤ N + 1 := by lia
-    simp only [ite_eq_left hk1, ite_eq_left hk]
-    have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
+  · have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
     have hK := coeff_kernel_mul_multiplier N ℓ a k hN hk
+    simp only [ite_eq_left (by lia : k ≤ N + 1), ite_eq_left hk]
     field_simp at hK ⊢
     linear_combination -p.coeff k * hK
-  · have hpk : p.coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp (lt_of_not_ge hk))
-    have hk1 : ¬ k ≤ N := hk
-    simp only [hk1, ite_false, hpk, mul_zero, add_zero, zero_add]
+  · simp [hk, coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp (lt_of_not_ge hk))]
 
 /-- The derivative identity `h_r = h_{r+1} - 2 / (r + 1) * x h_{r+1}'` of the common kernel
 passes through Schur--Szegő composition with any `p` (Euler operator commutation). -/

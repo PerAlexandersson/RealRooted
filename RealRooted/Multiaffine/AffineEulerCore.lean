@@ -271,18 +271,11 @@ theorem coordinateWronskian_affineEulerCore
     e (fun _ : ι => (1 : R)) P (e i)
   simp only [map_one, one_mul] at hderiv
   have heuler := coordinateWronskian_sum_X_mul_pderiv_left e he P i
-  have hsum :
-      (∑ j : ι, (1 - X (e j)) * rayleighDifference P (e i) (e j)) =
-        (∑ j : ι, rayleighDifference P (e i) (e j)) -
-          ∑ j : ι, X (e j) * rayleighDifference P (e i) (e j) := by
-    rw [← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro j hj
-    ring
   unfold affineEulerCore affineEulerRayleighRow
   rw [coordinateWronskian_add_left, coordinateWronskian_sub_left,
     coordinateWronskian_C_mul_left, coordinateWronskian_self, mul_zero,
-    zero_sub, heuler, hderiv, hsum]
+    zero_sub, heuler, hderiv]
+  simp only [sub_mul, one_mul, Finset.sum_sub_distrib]
   ring
 
 /-- An affine Euler Rayleigh row is unchanged when a fresh coordinate is

@@ -49,31 +49,19 @@ theorem inverseDescentCount_inv (σ : Perm (Fin n)) :
     (σ⁻¹).inverseDescentCount = σ.descentCount := by
   simp only [inverseDescentCount, inverseDescentSet_inv, descentCount]
 
+/-- Pattern containment passes to the inverse permutation and inverse pattern. -/
+private theorem containsPattern_inv_of (σ : Perm (Fin n)) (τ : Perm (Fin k))
+    (h : σ.ContainsPattern τ) : (σ⁻¹).ContainsPattern (τ⁻¹) := by
+  rw [containsPattern_iff_exists_orderEmbedding] at h ⊢
+  obtain ⟨e, he⟩ := h
+  exact ⟨OrderEmbedding.ofStrictMono (fun i => σ (e (τ⁻¹ i)))
+    fun i j hij => (he (τ⁻¹ i) (τ⁻¹ j)).mpr (by simpa using hij),
+    fun i j => by simp⟩
+
 /-- A permutation contains a pattern exactly when its inverse contains the inverse pattern. -/
 theorem containsPattern_inv_iff (σ : Perm (Fin n)) (τ : Perm (Fin k)) :
-    σ.ContainsPattern τ ↔ (σ⁻¹).ContainsPattern (τ⁻¹) := by
-  rw [containsPattern_iff_exists_orderEmbedding, containsPattern_iff_exists_orderEmbedding]
-  constructor
-  · rintro ⟨e, he⟩
-    let f : Fin k → Fin n := fun i => σ (e (τ⁻¹ i))
-    have hf : StrictMono f := by exact fun i j hij => (he (τ⁻¹ i) (τ⁻¹ j)).mpr (by simpa using hij)
-    let g : Fin k ↪o Fin n := OrderEmbedding.ofStrictMono f hf
-    refine ⟨g, ?_⟩
-    intro i j
-    change σ⁻¹ (f i) < σ⁻¹ (f j) ↔ (τ⁻¹) i < (τ⁻¹) j
-    change Equiv.symm σ (σ (e (τ⁻¹ i))) <
-      Equiv.symm σ (σ (e (τ⁻¹ j))) ↔ (τ⁻¹) i < (τ⁻¹) j
-    simp only [Equiv.symm_apply_apply]
-    exact e.lt_iff_lt
-  · rintro ⟨e, he⟩
-    let f : Fin k → Fin n := fun i => σ⁻¹ (e (τ i))
-    have hf : StrictMono f := by exact fun i j hij => (he (τ i) (τ j)).mpr (by simpa using hij)
-    let g : Fin k ↪o Fin n := OrderEmbedding.ofStrictMono f hf
-    refine ⟨g, ?_⟩
-    intro i j
-    change σ (Equiv.symm σ (e (τ i))) < σ (Equiv.symm σ (e (τ j))) ↔ τ i < τ j
-    simp only [Equiv.apply_symm_apply]
-    exact e.lt_iff_lt
+    σ.ContainsPattern τ ↔ (σ⁻¹).ContainsPattern (τ⁻¹) :=
+  ⟨containsPattern_inv_of σ τ, fun h => by simpa using containsPattern_inv_of _ _ h⟩
 
 example : ∀ a b : Fin 4,
     (Finset.univ.filter fun σ : Perm (Fin 4) =>

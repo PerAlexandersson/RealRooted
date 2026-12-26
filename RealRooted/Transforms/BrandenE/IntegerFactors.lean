@@ -75,28 +75,21 @@ private theorem integerFactorInterval_succ_right (m b : ℕ) :
 
 private theorem endpointData_interval (m b : ℕ) :
     EndpointData m b (brandenE (integerFactorProduct (integerFactorInterval m b))) := by
-  have hbase : ∀ m : ℕ,
-      EndpointData m 0 (brandenE (integerFactorProduct (integerFactorInterval m 0))) := by
-    intro m
+  induction b with
+  | zero =>
     induction m with
     | zero =>
-        have hEone : brandenE (1 : ℝ[X]) = 1 := by
-          simpa only [pow_zero, orderedBellPolynomial_zero] using
-            (brandenE_X_pow (R := ℝ) 0)
-        simpa [integerFactorInterval, integerFactorProduct, hEone] using endpointData_one
+      simpa [integerFactorInterval, integerFactorProduct,
+        show brandenE (1 : ℝ[X]) = 1 by simpa using brandenE_X_pow (R := ℝ) 0] using
+          endpointData_one
     | succ m ih =>
-        rw [integerFactorInterval_succ_left, brandenE_integerFactorProduct_cons]
-        have hm0 : (0 : ℝ) ≤ m := by positivity
-        have hne : -(m : ℝ) ≠ 1 := by linarith
-        simpa [hne] using ih.step (-(m : ℝ)) (by linarith) (by linarith)
-  induction b with
-  | zero => exact hbase m
+      rw [integerFactorInterval_succ_left, brandenE_integerFactorProduct_cons]
+      have hm0 : (0 : ℝ) ≤ m := by positivity
+      simpa [show -(m : ℝ) ≠ 1 by linarith] using ih.step (-(m : ℝ)) (by linarith) (by linarith)
   | succ b ih =>
-      rw [integerFactorInterval_succ_right, brandenE_integerFactorProduct_cons]
-      have hne : (1 : ℝ) + b + m ≠ 0 := by positivity
-      have hc : (((b : ℤ) + 1 : ℤ) : ℝ) = 1 + (b : ℝ) := by push_cast; ring
-      rw [hc]
-      simpa [hne] using ih.step (1 + (b : ℝ)) (by positivity) le_rfl
+    rw [integerFactorInterval_succ_right, brandenE_integerFactorProduct_cons]
+    have hne : (m : ℝ) + (b + 1) ≠ 0 := by positivity
+    simpa [hne, add_comm] using ih.step (1 + (b : ℝ)) (by positivity) le_rfl
 
 private theorem endpointData_interval_add (m b : ℕ) (s : Multiset ℤ)
     (hs : ∀ c ∈ s, 1 - (m : ℤ) ≤ c ∧ c ≤ b) :

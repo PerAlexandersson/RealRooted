@@ -154,23 +154,14 @@ theorem derivative
     (hdeg : g.natDegree = f.natDegree) (hpos : 1 ≤ f.natDegree) :
     PosComboRealRooted f.derivative g.derivative := by
   intro lam μ hlam hμ
-  have key : C lam * f.derivative + C μ * g.derivative =
-      (C lam * f + C μ * g).derivative := by
-    simp
   obtain ⟨_, hp_splits⟩ := hfg (lam := lam) (μ := μ) hlam hμ
-  have hfc : f.coeff f.natDegree = f.leadingCoeff := rfl
-  have hgc : g.coeff f.natDegree = g.leadingCoeff := by
-    have hn : f.natDegree = g.natDegree := hdeg.symm
-    simp_all
   have hcoeff_pos : 0 < (C lam * f + C μ * g).coeff f.natDegree := by
-    rw [coeff_add, coeff_C_mul, coeff_C_mul, hfc, hgc]
-    have hf_top : 0 < lam * f.leadingCoeff := mul_pos hlam hf
-    have hg_top : 0 < μ * g.leadingCoeff := mul_pos hμ hg
-    linarith
-  have hle : f.natDegree ≤ (C lam * f + C μ * g).natDegree :=
-    le_natDegree_of_ne_zero (ne_of_gt hcoeff_pos)
+    rw [coeff_add, coeff_C_mul, coeff_C_mul,
+      show g.coeff f.natDegree = g.leadingCoeff by rw [leadingCoeff, hdeg]]
+    exact add_pos (mul_pos hlam hf) (mul_pos hμ hg)
   have hder_ne : (C lam * f + C μ * g).derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr (by lia)
+    Polynomial.derivative_ne_zero.mpr
+      (Nat.pos_iff_ne_zero.mp (hpos.trans (le_natDegree_of_ne_zero hcoeff_pos.ne')))
   rcases derivative_eq_zero_or_ne_zero_and_splits hp_splits with hzero | hsplit <;> simp_all
 
 end PosComboRealRooted

@@ -107,25 +107,14 @@ private theorem degreeOf_invertVariableAt_of_ne_le
     (i j : υ) (hji : j ≠ i) (d : ℕ) (hdegree : p.degreeOf i ≤ d) :
     (invertVariableAt d i p).degreeOf j ≤ p.degreeOf j := by
   unfold invertVariableAt
+  have hr := fun k => MvPolynomial.degreeOf_rename_of_injective
+    (Equiv.optionSubtypeNe i).symm.injective k (p := p)
   rw [← (Equiv.optionSubtypeNe i).apply_symm_apply j,
-    MvPolynomial.degreeOf_rename_of_injective
-      (Equiv.optionSubtypeNe i).injective]
-  rw [Equiv.optionSubtypeNe_symm_of_ne hji]
-  have hisolated :
-      (MvPolynomial.rename (Equiv.optionSubtypeNe i).symm p).degreeOf none ≤ d := by
-    simpa using (MvPolynomial.degreeOf_rename_of_injective
-      (Equiv.optionSubtypeNe i).symm.injective i (p := p)).trans_le hdegree
-  calc
-    (invertVariable d
-        (MvPolynomial.rename (Equiv.optionSubtypeNe i).symm p)).degreeOf
-          (some ⟨j, hji⟩) ≤
-        (MvPolynomial.rename (Equiv.optionSubtypeNe i).symm p).degreeOf
-          (some ⟨j, hji⟩) :=
-      degreeOf_invertVariable_some_le d hisolated ⟨j, hji⟩
-    _ = p.degreeOf j := by
-      simpa [Equiv.optionSubtypeNe_symm_of_ne hji] using
-        (MvPolynomial.degreeOf_rename_of_injective
-          (Equiv.optionSubtypeNe i).symm.injective j (p := p))
+    MvPolynomial.degreeOf_rename_of_injective (Equiv.optionSubtypeNe i).injective,
+    Equiv.optionSubtypeNe_symm_of_ne hji]
+  refine le_trans (degreeOf_invertVariable_some_le d ?_ _) (le_of_eq ?_)
+  · simpa using (hr i).trans_le hdegree
+  · simpa [Equiv.optionSubtypeNe_symm_of_ne hji] using hr j
 
 /-- Compose named-variable inversions in the order of a finite list. -/
 def invertVariables {υ : Type*} [DecidableEq υ] (d : υ → ℕ) :

@@ -205,23 +205,18 @@ theorem derivativeProductVector_eq_earlier_row (s c : ℝ) (r : ℕ → ℝ) (m 
       C ((n + 1).ascFactorial j : ℝ) * derivativeProductRow s c r m n := by
   induction j with
   | zero =>
-    simp only [Nat.add_zero, Nat.sub_zero, Nat.ascFactorial_zero, Nat.cast_one,
-      map_one, one_mul]
+    simp
     rfl
   | succ j ih =>
-    have hi : m + 1 - (j + 1) < m + 1 := by lia
-    have hidx : m + 1 - (j + 1) + 1 = m + 1 - j := by lia
     change derivativeProductVector s c r m (n + j + 1)
-      (⟨m + 1 - (j + 1), hi⟩ : Fin (m + 1)).castSucc = _
+      (⟨m + 1 - (j + 1), by lia⟩ : Fin (m + 1)).castSucc = _
     simp only [derivativeProductVector, Fin.lastCases_castSucc]
-    rw [derivativeProductAux_of_zero r m (n + j) _ _ (by
-      exact fun _ => hz _ (by lia) (by lia))]
-    simp only [hidx]
-    rw [ih (by lia) (fun l hl hlm => hz l (by lia) hlm)]
-    rw [← mul_assoc, ← map_mul, Nat.ascFactorial_succ]
+    rw [derivativeProductAux_of_zero r m (n + j) _ _ fun _ => hz _ (by lia) (by lia)]
+    simp only [show m + 1 - (j + 1) + 1 = m + 1 - j by lia]
+    rw [ih (by lia) fun l hl hlm => hz l (by lia) hlm, ← mul_assoc, ← map_mul,
+      Nat.ascFactorial_succ]
     push_cast
-    congr 2
-    ring
+    ring_nf
 
 /-- Zero derivative factors give the full weak interlacing window. The
 condition on `r` says that the first `j - 1` factors in forward order are zero. -/

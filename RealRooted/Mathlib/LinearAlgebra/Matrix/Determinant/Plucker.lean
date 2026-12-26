@@ -56,20 +56,11 @@ private theorem det_prependRow_single_castSucc
         (M.submatrix Fin.castSucc
           (fun j ↦ (b.succ.succAbove j).castSucc)).det := by
   classical
-  dsimp
-  let N := M.submatrix Fin.castSucc Fin.castSucc
-  have hmatrix :
-      (prependRow (fun j ↦ if j = b.castSucc.succ then 1 else 0) M).submatrix
-          Fin.castSucc Fin.castSucc =
-        prependRow (fun j : Fin (q + 2) ↦ if j = b.succ then 1 else 0) N := by
-    ext i j
-    refine Fin.cases ?_ (fun i ↦ ?_) i
-    · change (if j.castSucc = b.castSucc.succ then 1 else 0) =
-        if j = b.succ then 1 else 0
-      simp [Fin.ext_iff]
-    · rfl
-  rw [hmatrix, det_prependRow_single]
-  congr 1
+  refine (congrArg det ?_).trans
+    (det_prependRow_single (M.submatrix Fin.castSucc Fin.castSucc) b.succ)
+  ext i j
+  refine Fin.cases ?_ (fun _ ↦ rfl) i
+  exact if_congr (by simp [Fin.ext_iff]) rfl rfl
 
 private theorem det_prependRow_single_succ
     {R : Type*} [CommRing R] {q : ℕ}
@@ -81,20 +72,11 @@ private theorem det_prependRow_single_succ
         (M.submatrix Fin.castSucc
           (fun j ↦ (b.castSucc.succAbove j).succ)).det := by
   classical
-  dsimp
-  let N := M.submatrix Fin.castSucc Fin.succ
-  have hmatrix :
-      (prependRow (fun j ↦ if j = b.castSucc.succ then 1 else 0) M).submatrix
-          Fin.castSucc Fin.succ =
-        prependRow (fun j : Fin (q + 2) ↦ if j = b.castSucc then 1 else 0) N := by
-    ext i j
-    refine Fin.cases ?_ (fun i ↦ ?_) i
-    · change (if j.succ = b.castSucc.succ then 1 else 0) =
-        if j = b.castSucc then 1 else 0
-      simp [Fin.ext_iff]
-    · rfl
-  rw [hmatrix, det_prependRow_single]
-  congr 1
+  refine (congrArg det ?_).trans
+    (det_prependRow_single (M.submatrix Fin.castSucc Fin.succ) b.castSucc)
+  ext i j
+  refine Fin.cases ?_ (fun _ ↦ rfl) i
+  exact if_congr (by simp [Fin.ext_iff]) rfl rfl
 
 /-- The canonical deleted-column Plücker relation for a rectangular matrix.
 
