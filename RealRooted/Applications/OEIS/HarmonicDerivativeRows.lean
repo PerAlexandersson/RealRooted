@@ -137,30 +137,22 @@ private theorem harmonicDerivativeRow_degree_pos (n : ℕ) :
     (harmonicDerivativeRow n).natDegree = n + 2 ∧
       HasPosLeadingCoeff (harmonicDerivativeRow n) := by
   let p := harmonicFactorProduct (n + 2)
-  have hdeg : p.natDegree = n + 1 := by
-    rw [harmonicFactorProduct_natDegree]
-    lia
-  have hlc : 0 < p.leadingCoeff :=
-    (harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
-      (harmonicFactorProduct_ne_zero (n + 2))
+  have hdeg : p.natDegree = n + 1 := harmonicFactorProduct_natDegree (n + 2)
   have htop : 0 < (-((n : ℝ) + 2) * (p.natDegree : ℝ) + ((n : ℝ) + 2) ^ 2) *
       p.leadingCoeff := by
     rw [hdeg]
     push_cast
-    nlinarith
+    nlinarith [show 0 < p.leadingCoeff from
+      (harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
+        (harmonicFactorProduct_ne_zero (n + 2))]
   have h := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
     p 0 (-1) (-((n : ℝ) + 2)) ((n : ℝ) + 1) (((n : ℝ) + 2) ^ 2)
     (by simp) htop.ne'
-  have heq : (C (-1) * X + C (-((n : ℝ) + 2)) * X ^ 2) * p.derivative +
-      (C ((n : ℝ) + 1) + C (((n : ℝ) + 2) ^ 2) * X) * p + 0 =
-        harmonicDerivativeRow n := by
-    rw [harmonicDerivativeRow_eq]
-    dsimp only [p]
-    simp only [map_neg, map_one]
-    ring
-  dsimp only at h
-  rw [heq] at h
-  exact ⟨by rw [h.1, hdeg], by rw [HasPosLeadingCoeff, h.2]; exact htop⟩
+  rw [hdeg] at h htop
+  rw [HasPosLeadingCoeff, harmonicDerivativeRow_eq]
+  refine ⟨(congrArg natDegree ?_).trans h.1,
+    lt_of_lt_of_eq (h.2 ▸ htop) (congrArg leadingCoeff ?_)⟩ <;>
+    simp only [p, map_neg, map_one] <;> ring
 
 /-- The derivative-image rows have the expected degree. -/
 theorem harmonicDerivativeRow_natDegree (n : ℕ) :

@@ -29,21 +29,13 @@ theorem hasNonnegCoeffs
   intro n
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      by_cases hn : n < offset
-      · exact hbase n hn
-      · have hoff : offset ≤ n := Nat.le_of_not_gt hn
-        let m := n - offset
-        have hmn : m + offset = n := Nat.sub_add_cancel hoff
-        rw [← hmn, hrec]
-        unfold rhs
-        apply hasNonnegCoeffs_sum
-        intro q hq
-        simp only [List.mem_map] at hq
-        obtain ⟨term, hterm, rfl⟩ := hq
-        apply (hmult term hterm m).mul
-        apply HasNonnegCoeffs.iterate_derivative
-        apply ih
-        rw [← hmn]
-        exact Nat.add_lt_add_left (hlag term hterm) m
+    rcases lt_or_ge n offset with hn | hn
+    · exact hbase n hn
+    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+      rw [hrec]
+      refine hasNonnegCoeffs_sum _ fun q hq => ?_
+      obtain ⟨term, hterm, rfl⟩ := List.mem_map.mp hq
+      exact (hmult term hterm m).mul <| .iterate_derivative _ <|
+        ih _ (by have := hlag term hterm; lia)
 
 end RealRooted.LinRec

@@ -121,30 +121,12 @@ theorem hasDescentsAt_iff_blockwiseStrict {n m : ℕ}
     HasDescentsAt S w ↔
       ∀ i : Fin (descentRunComposition S).length,
         StrictAnti (w ∘ (descentRunComposition S).embedding i) := by
-  rw [hasDescentsAt_iff_forall_mem_descentRuns_sortedGT]
-  constructor
-  · intro h i
-    rw [← List.sortedGT_ofFn_iff]
-    have hi : i.val <
-        ((List.ofFn (id : Fin (n + 1) → Fin (n + 1))).splitWrtComposition
-          (descentRunComposition S)).length := by
-      rw [List.length_splitWrtComposition]
-      exact i.isLt
-    have hrun := h _ (by
-      rw [← splitWrtComposition_descentRunComposition S]
-      exact List.getElem_mem hi)
-    rw [getElem_splitWrtComposition_ofFn (descentRunComposition S) i] at hrun
-    simpa only [List.map_ofFn] using hrun
-  · intro h run hrun
-    rw [← splitWrtComposition_descentRunComposition S] at hrun
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hrun
-    have hi' : i < (descentRunComposition S).length := by
-      simpa only [List.length_splitWrtComposition] using hi
-    let j : Fin (descentRunComposition S).length := ⟨i, hi'⟩
-    have hj := List.sortedGT_ofFn_iff.mpr (h j)
-    rw [← List.map_ofFn] at hj
-    rw [getElem_splitWrtComposition_ofFn (descentRunComposition S) j]
-    simpa only [j] using hj
+  rw [hasDescentsAt_iff_forall_mem_descentRuns_sortedGT,
+    ← splitWrtComposition_descentRunComposition S, List.forall_mem_iff_getElem]
+  simp only [List.length_splitWrtComposition, Fin.forall_iff]
+  refine forall₂_congr fun i hi => ?_
+  rw [getElem_splitWrtComposition_ofFn (descentRunComposition S) ⟨i, hi⟩, List.map_ofFn,
+    List.sortedGT_ofFn_iff]
 
 /-- Words containing every descent in `S` are the blockwise strict words for
 the canonical descent-run composition. -/

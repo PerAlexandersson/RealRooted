@@ -202,23 +202,15 @@ private theorem insertion_factor (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : IntervalSim
       (intervalSpectralApply 4 A F).natDegree = F.natDegree + A.natDegree := by
   by_cases hz0 : z.im = 0
   · have hzeq : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hz0]
-    have hr : Q.IsRoot z.re := by
-      rw [hzeq] at hz
-      exact isRoot_of_aeval_algebraMap_eq_zero hz
-    obtain ⟨U, hfac⟩ := dvd_iff_isRoot.mpr hr
-    have hU : U ≠ 0 := by intro h; apply hQ; rw [hfac, h, mul_zero]
-    have hb : z.re ^ 2 ≤ 25 / 16 := by
-      simpa only [Complex.normSq_apply, hz0, mul_zero, add_zero, pow_two] using hdisk
-    obtain ⟨hs, hd⟩ := intervalSpectralApply_linear_roots z.re F hF hb
-    exact ⟨X - C z.re, U, hfac, X_sub_C_ne_zero _, hU, by simp, hs,
-      by simpa only [natDegree_X_sub_C] using hd⟩
-  · obtain ⟨U, hfac⟩ := Q.quadratic_dvd_of_aeval_eq_zero_im_ne_zero hz hz0
-    change Q = rootPair z * U at hfac
-    have hU : U ≠ 0 := by intro h; apply hQ; rw [hfac, h, mul_zero]
-    obtain ⟨hs, hd⟩ := intervalSpectralApply_pair_roots z F hF hdisk hz0 hgood
-    exact ⟨rootPair z, U, hfac, (rootPair_monic z).ne_zero, hU,
-      by rw [rootPair_natDegree]; norm_num, hs,
-      by simpa only [rootPair_natDegree] using hd⟩
+    rw [hzeq] at hz
+    obtain ⟨U, rfl⟩ : X - C z.re ∣ Q := dvd_iff_isRoot.mpr (isRoot_of_aeval_algebraMap_eq_zero hz)
+    have hb : z.re ^ 2 ≤ 25 / 16 := by simpa [Complex.normSq_apply, hz0, sq] using hdisk
+    exact ⟨X - C z.re, U, rfl, X_sub_C_ne_zero _, right_ne_zero_of_mul hQ, by simp,
+      by simpa only [natDegree_X_sub_C] using intervalSpectralApply_linear_roots z.re F hF hb⟩
+  · obtain ⟨U, rfl⟩ := Q.quadratic_dvd_of_aeval_eq_zero_im_ne_zero hz hz0
+    exact ⟨rootPair z, U, rfl, (rootPair_monic z).ne_zero, right_ne_zero_of_mul hQ,
+      by simp [rootPair_natDegree], by simpa only [rootPair_natDegree] using
+        intervalSpectralApply_pair_roots z F hF hdisk hz0 hgood⟩
 
 /-- The power-sum invariant controls the order of all remaining factors. -/
 private theorem intervalSpectralApply_roots_of_moment (Q F : ℝ[X])

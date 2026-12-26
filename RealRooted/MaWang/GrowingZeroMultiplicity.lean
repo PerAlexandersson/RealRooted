@@ -179,21 +179,15 @@ theorem growingZeroStep_strictInterl
   let V := C u * X + C (-v) * X ^ 2
   have hform : U * f + V * f.derivative = growingZeroStep a b u v f := by
     simp [U, V, growingZeroStep, add_comm]
-  have hdeg_lo : f.natDegree ≤ (U * f + V * f.derivative).natDegree := by
-    rw [hform, hdegree.1]
-    lia
-  have hdeg_hi : (U * f + V * f.derivative).natDegree ≤ f.natDegree + 1 := by rw [hform, hdegree.1]
-  have hstep_pos : HasPosLeadingCoeff (U * f + V * f.derivative) := by
-    rw [hform, HasPosLeadingCoeff, hdegree.2]
-    exact mul_pos (by linarith) hfpos
   have hV : ∀ r, f.IsRoot r → V.eval r ≤ 0 := by
     intro r hr
     have hr_nonpos := hf.roots_nonpos r ((mem_roots hf0).mpr hr)
     simp only [V, eval_add, eval_mul, eval_C, eval_X, eval_pow]
     nlinarith
-  have hinter := MaWang.strictInterl_derivative_of_nonpos_of_splits
-    hsplit hdeg_lo hdeg_hi hstep_pos hfpos hV
-  rwa [hform] at hinter
+  rw [← hform] at hdegree ⊢
+  exact MaWang.strictInterl_derivative_of_nonpos_of_splits hsplit
+    (hdegree.1.ge.trans' (Nat.le_succ _)) hdegree.1.le
+    (by rw [HasPosLeadingCoeff, hdegree.2]; exact mul_pos (by linarith) hfpos) hfpos hV
 
 /-- A growing-zero derivative step is PF exactly when its effective constant
 coefficient at the input's zero multiplicity is nonnegative. -/

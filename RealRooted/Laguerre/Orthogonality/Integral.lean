@@ -59,6 +59,14 @@ theorem integrableOn_generalizedLaguerreIntegrand
         Real.rpow_add hxpos, Real.rpow_natCast]
       ring
 
+/-- The monomial integrand is the Gamma integrand scaled by a sign. -/
+private theorem laguerreIntegrand_monomial (α c : ℝ) (n : ℕ) {x : ℝ} (hx : 0 < x) :
+    generalizedLaguerreIntegrand α (monomial n c) x =
+      c * ((-1 : ℝ) ^ n * (Real.exp (-x) * x ^ (α + n))) := by
+  rw [generalizedLaguerreIntegrand, eval_monomial, neg_pow, add_comm α, Real.rpow_add hx,
+    Real.rpow_natCast]
+  ring
+
 /-- The signed Gamma functional is integration against the classical
 Laguerre weight after the sign reversal `x ↦ -x`. -/
 theorem generalizedLaguerreFunctional_eq_integral
@@ -71,28 +79,14 @@ theorem generalizedLaguerreFunctional_eq_integral
         ← MeasureTheory.integral_add
           (integrableOn_generalizedLaguerreIntegrand hα p)
           (integrableOn_generalizedLaguerreIntegrand hα q)]
-      apply integral_congr_ae
-      filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-      simp [generalizedLaguerreIntegrand]
-      ring
+      exact setIntegral_congr_fun measurableSet_Ioi fun x hx => by
+        simp [generalizedLaguerreIntegrand, add_mul]
   | monomial n c =>
-      have hn : 0 ≤ (n : ℝ) := by positivity
-      have hs : 0 < α + (n : ℝ) + 1 := by linarith
-      rw [generalizedLaguerreFunctional_monomial,
-        generalizedLaguerreMoment, Real.Gamma_eq_integral hs]
-      rw [show c * ((-1 : ℝ) ^ n *
-          ∫ x in Ioi 0, Real.exp (-x) * x ^ (α + (n : ℝ) + 1 - 1)) =
-        (c * (-1 : ℝ) ^ n) *
-          ∫ x in Ioi 0, Real.exp (-x) * x ^ (α + (n : ℝ) + 1 - 1) by ring]
-      rw [← MeasureTheory.integral_const_mul]
-      apply integral_congr_ae
-      filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-      have hxpos : 0 < x := hx
-      rw [generalizedLaguerreIntegrand, eval_monomial]
-      have hneg : (-x) ^ n = (-1 : ℝ) ^ n * x ^ n := by rw [show -x = (-1 : ℝ) * x by ring, mul_pow]
-      rw [hneg, show α + (n : ℝ) + 1 - 1 = (n : ℝ) + α by ring,
-        Real.rpow_add hxpos, Real.rpow_natCast]
-      ring
+      rw [generalizedLaguerreFunctional_monomial, generalizedLaguerreMoment,
+        Real.Gamma_eq_integral (by linarith [n.cast_nonneg (α := ℝ)]), add_sub_cancel_right,
+        ← integral_const_mul, ← integral_const_mul]
+      exact setIntegral_congr_fun measurableSet_Ioi fun x hx =>
+        (laguerreIntegrand_monomial α c n hx).symm
 
 /-- The moment pairing is the classical generalized Laguerre integral after
 sign reversal. -/

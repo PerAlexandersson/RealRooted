@@ -341,22 +341,14 @@ theorem hasDerivAt_quadraticDifferentialOrbit (ρ γ : ℝ) (L : ℝ[X] →ₗ[�
   | succ n ih =>
       have h := (ih (L.comp (rhoGammaLinearMap ρ 0))).add
         ((hasDerivAt_id γ).mul (ih L))
-      have hfun : (fun t => L (quadraticDifferentialOrbit ρ t (n + 1))) =
-          (fun t => L (rhoGammaLinearMap ρ 0 (quadraticDifferentialOrbit ρ t n)) +
-            t * L (quadraticDifferentialOrbit ρ t n)) := by
-        funext t
-        rw [quadraticDifferentialOrbit, rhoGammaOperator_eq_add_smul, map_add, map_smul]
-        rfl
-      rw [hfun]
-      apply h.congr_deriv
-      simp only [LinearMap.comp_apply, Nat.cast_add, Nat.cast_one, id_eq, one_mul,
-        Nat.add_sub_cancel]
+      simp only [quadraticDifferentialOrbit, rhoGammaOperator_eq_add_smul, map_add, map_smul]
+      refine h.congr_deriv ?_
       cases n with
       | zero => simp
       | succ n =>
-          simp only [Nat.add_sub_cancel, quadraticDifferentialOrbit,
-            rhoGammaOperator_eq_add_smul, map_add, map_smul, Nat.cast_add,
-            Nat.cast_one, smul_eq_mul]
+          simp only [LinearMap.comp_apply, quadraticDifferentialOrbit,
+            rhoGammaOperator_eq_add_smul, map_add, map_smul, Nat.cast_add, Nat.cast_one,
+            smul_eq_mul, id_eq, Nat.add_sub_cancel]
           ring
 
 /-- In an Appell parameter family, weak interlacing throughout the positive parameter interval

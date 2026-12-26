@@ -52,7 +52,7 @@ private lemma coeff_nonneg_of_add_C_mul_nonneg_forall
   have hμnn : HasNonnegCoeffs (f + C μ * g) := h hμ
   simpa [Polynomial.coeff_add, Polynomial.coeff_C_mul] using hμnn n
 
-private lemma hasNonnegCoeffs_quotient_add_right_of_common_root
+private theorem hasNonnegCoeffs_quotient_add_right_of_common_root
     {f g qf qg : ℝ[X]} {r μ : ℝ}
     (hfg : PosComboRealRooted f g)
     (hfnn : HasNonnegCoeffs f)
@@ -61,23 +61,16 @@ private lemma hasNonnegCoeffs_quotient_add_right_of_common_root
     (hqg : g = (X - C r) * qg)
     (hμ : 0 < μ) :
     HasNonnegCoeffs (qf + C μ * qg) := by
-  let p : ℝ[X] := f + C μ * g
-  have hp_rr : (p ≠ 0 ∧ p.Splits) := by simpa [p] using hfg.isRealRooted_add_right hμ
-  have hp_nn : HasNonnegCoeffs p := by
-    dsimp [p]
-    exact hfnn.add (hasNonnegCoeffs_C_mul hμ.le hgnn)
-  have hp_eq : p = (X - C r) * (qf + C μ * qg) := by grind
-  have hq_ne : qf + C μ * qg ≠ 0 := by simp_all
-  have hq_rr : ((qf + C μ * qg) ≠ 0 ∧ (qf + C μ * qg).Splits) :=
-    isRealRooted_of_dvd hp_rr.1 hp_rr.2 hq_ne
-      ⟨X - C r, by grind⟩
-  have hp_pos : HasPosLeadingCoeff p := hp_nn.pos_leadingCoeff hp_rr.1
-  have hq_pos : HasPosLeadingCoeff (qf + C μ * qg) :=
-    hasPosLeadingCoeff_of_X_sub_C_mul (by simpa [hp_eq] using hp_pos)
-  exact
-    hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff
-      hp_rr.1 hp_nn hq_rr.1 hq_rr.2 hq_pos
-      ⟨X - C r, by grind⟩
+  have hp_rr := hfg.isRealRooted_add_right hμ
+  have hp_nn : HasNonnegCoeffs (f + C μ * g) := hfnn.add (hasNonnegCoeffs_C_mul hμ.le hgnn)
+  have hp_eq : f + C μ * g = (X - C r) * (qf + C μ * qg) := by
+    rw [hqf, hqg]
+    ring
+  have hdvd : qf + C μ * qg ∣ f + C μ * g := Dvd.intro_left _ hp_eq.symm
+  have hq_rr := isRealRooted_of_dvd hp_rr.1 hp_rr.2
+    (right_ne_zero_of_mul (hp_eq ▸ hp_rr.1)) hdvd
+  exact hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff hp_rr.1 hp_nn hq_rr.1 hq_rr.2
+    (hasPosLeadingCoeff_of_X_sub_C_mul (hp_eq ▸ hp_nn.pos_leadingCoeff hp_rr.1)) hdvd
 
 private lemma common_root_reduction_data_of_posCombo_nonneg
     {f g : ℝ[X]} {r : ℝ}

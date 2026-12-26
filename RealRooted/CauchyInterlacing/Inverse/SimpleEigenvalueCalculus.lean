@@ -307,7 +307,7 @@ private def eigAugDerivEquiv {m : ℕ}
     continuous_invFun := continuous_fst.prodMk
       (L.symm.continuous.comp (continuous_snd.sub (B.continuous.comp continuous_fst))) }
 
-private lemma hasFDerivAt_eigAugMap {m : ℕ}
+private theorem hasFDerivAt_eigAugMap {m : ℕ}
     {M₀ : Matrix (Fin m) (Fin m) ℝ} (hM₀ : M₀.IsHermitian)
     (hsimple : StrictMono hM₀.eigenvaluesInc) (i : Fin m)
     {w₀ : EuclideanSpace ℝ (Fin m)} (hw₀_norm : ‖w₀‖ = 1)
@@ -317,27 +317,20 @@ private lemma hasFDerivAt_eigAugMap {m : ℕ}
       (eigAugDerivEquiv hM₀ hsimple i hw₀_norm hw₀_eig :
         (Matrix (Fin m) (Fin m) ℝ × EigPair m) →L[ℝ] (Matrix (Fin m) (Fin m) ℝ × EigPair m))
       (M₀, (w₀, hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i))) := by
-  let μ₀ := hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i)
-  let p₀ : Matrix (Fin m) (Fin m) ℝ × EigPair m := (M₀, (w₀, μ₀))
-  have hw_fderiv : HasFDerivAt (fun p : Matrix (Fin m) (Fin m) ℝ × EigPair m ↦ p.2.1)
-      ((ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin m)) ℝ).comp
-        (ContinuousLinearMap.snd ℝ (Matrix (Fin m) (Fin m) ℝ) (EigPair m))) p₀ :=
+  let p₀ : Matrix (Fin m) (Fin m) ℝ × EigPair m :=
+    (M₀, (w₀, hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i)))
+  have hw : HasFDerivAt (𝕜 := ℝ) (fun p : Matrix (Fin m) (Fin m) ℝ × EigPair m ↦ p.2.1) _ p₀ :=
     hasFDerivAt_fst.comp p₀ hasFDerivAt_snd
-  have hlam_fderiv : HasFDerivAt (fun p : Matrix (Fin m) (Fin m) ℝ × EigPair m ↦ p.2.2)
-      ((ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin m)) ℝ).comp
-        (ContinuousLinearMap.snd ℝ (Matrix (Fin m) (Fin m) ℝ) (EigPair m))) p₀ :=
+  have hl : HasFDerivAt (𝕜 := ℝ) (fun p : Matrix (Fin m) (Fin m) ℝ × EigPair m ↦ p.2.2) _ p₀ :=
     hasFDerivAt_snd.comp p₀ hasFDerivAt_snd
-  have h1 := ((applyMatCLM m).hasFDerivAt.comp p₀ hasFDerivAt_fst).clm_apply hw_fderiv
-  have h2 := hlam_fderiv.smul hw_fderiv
-  have h3 := (hw_fderiv.inner ℝ hw_fderiv).sub_const 1
-  have hall := hasFDerivAt_fst.prodMk ((h1.sub h2).prodMk h3)
+  have hall := hasFDerivAt_fst.prodMk
+    ((((applyMatCLM m).hasFDerivAt.comp p₀ hasFDerivAt_fst).clm_apply hw).sub (hl.smul hw)
+      |>.prodMk ((hw.inner ℝ hw).sub_const 1))
   refine hall.congr_fderiv (ContinuousLinearMap.ext fun ⟨dM, ⟨dw, dlam⟩⟩ ↦ ?_)
-  refine Prod.ext rfl (Prod.ext ?_ ?_)
-  · simp [eigAugDerivEquiv, eigPairDerivEquiv, eigPairDerivLin, eigMatDerivCLM,
-      applyMatCLM_apply]
-    abel
-  · simp [eigAugDerivEquiv, eigPairDerivEquiv, eigPairDerivLin, eigMatDerivCLM,
+  refine Prod.ext rfl (Prod.ext ?_ ?_) <;>
+    simp [eigAugDerivEquiv, eigPairDerivEquiv, eigPairDerivLin, eigMatDerivCLM, applyMatCLM_apply,
       fderivInnerCLM_apply, real_inner_comm, two_mul, p₀]
+  abel
 
 /-- A nonzero eigenvector of a Hermitian matrix with eigenvalue `r` makes `r` one of the
 ascending eigenvalues. -/

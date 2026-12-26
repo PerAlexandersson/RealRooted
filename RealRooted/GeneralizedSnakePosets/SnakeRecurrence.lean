@@ -216,29 +216,22 @@ theorem generalizedSnakeRookModel_natDegree_eq (w : SnakeWord) :
           modifiedNarayanaPolynomial_natDegree, hn]
       · obtain ⟨k, hk⟩ := SnakeWord.exists_isLastChangeIndex_of_not_isConstant hc
         have hk1 := hk.succ_lt_length
-        have hlen1 : (w.takePrefix (k + 1)).length = k + 1 := by simp [SnakeWord.takePrefix]; lia
-        have hlen0 : (w.takePrefix k).length = k := by simp [SnakeWord.takePrefix]; lia
-        have hu := ih (k + 1) (by lia) (w.takePrefix (k + 1)) hlen1
-        have hv := ih k (by lia) (w.takePrefix k) hlen0
+        have hu := ih (k + 1) (by lia) (w.takePrefix (k + 1))
+          (by simp [SnakeWord.takePrefix, Nat.lt_of_succ_lt hk1])
+        have hv := ih k (by lia) (w.takePrefix k)
+          (by simp [SnakeWord.takePrefix, (Nat.lt_of_succ_lt hk1).le])
         set s := w.length - (k + 1) with hs
-        have hs1 : 1 ≤ s := by lia
-        have hP := modifiedNarayanaPolynomial_natDegree s
         have hG := auxiliaryG_natDegree_of_narayanaRecurrence
-          narayanaAuxiliaryGRecurrence_modified s hs1
-        have hu0 : generalizedSnakeRookModel.snakePolynomial (w.takePrefix (k + 1)) ≠ 0 :=
-          squarecaseRookModelOfFiniteSkewBoard_snakePolynomial_ne_zero _ _
-        have hP0 : modifiedNarayanaPolynomial s ≠ 0 := modifiedNarayanaPolynomial_ne_zero s
+          narayanaAuxiliaryGRecurrence_modified s (by lia)
         have hdeg1 : (generalizedSnakeRookModel.snakePolynomial (w.takePrefix (k + 1)) *
             modifiedNarayanaPolynomial s).natDegree = n + 1 := by
-          rw [natDegree_mul hu0 hP0, hu, hP]; lia
-        have hdeg2 : (X * generalizedSnakeRookModel.snakePolynomial (w.takePrefix k) *
-            rookSum s).natDegree ≤ n := by
-          refine (natDegree_mul_le).trans ?_
-          rw [hG]
-          refine (Nat.add_le_add_right natDegree_mul_le _).trans ?_
-          rw [natDegree_X, hv]; lia
-        rw [generalizedSnakeRecurrence hc hk,
-          natDegree_add_eq_left_of_natDegree_lt (by rw [hdeg1]; lia), hdeg1]
+          rw [natDegree_mul ?_ (modifiedNarayanaPolynomial_ne_zero s), hu,
+            modifiedNarayanaPolynomial_natDegree]
+          · lia
+          · exact squarecaseRookModelOfFiniteSkewBoard_snakePolynomial_ne_zero _ _
+        rw [generalizedSnakeRecurrence hc hk, natDegree_add_eq_left_of_natDegree_lt, hdeg1]
+        exact hdeg1.symm ▸ (natDegree_mul_le_of_le (natDegree_mul_le_of_le natDegree_X.le
+          hv.le) hG.le).trans_lt (by lia)
 
 /-- **The snake interlacing theorem.** Every generalized snake polynomial is
 real-rooted, and deleting the final letter gives an interlacing polynomial.

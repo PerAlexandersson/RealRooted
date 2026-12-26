@@ -196,24 +196,14 @@ theorem hasDerivAt_shiftedBinaryRunDeformation_eval
   simp_rw [shiftedBinaryRunDeformation_eq_sum_range hp,
     shiftedBinaryRunPointing_eq_sum_range hp, Polynomial.eval_finsetSum,
     Polynomial.eval_mul, Polynomial.eval_C]
-  have hderiv : HasDerivAt
-      (fun u => ∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * u ^ m) *
-          ((binaryRunPolynomial n m).comp (X + 1)).eval x)
-      (∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * ((m : ℝ) * t ^ (m - 1))) *
-          ((binaryRunPolynomial n m).comp (X + 1)).eval x) t := by
-    apply HasDerivAt.fun_sum
-    exact fun m hm => ((hasDerivAt_pow m t).const_mul (p.coeff m)).mul_const _
-  convert hderiv using 1
   rw [Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro m hm
+  refine HasDerivAt.fun_sum fun m _ => ?_
+  refine (((hasDerivAt_pow m t).const_mul (p.coeff m)).mul_const _).congr_deriv ?_
   cases m with
   | zero => simp
   | succ m =>
-    simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel]
     rw [pow_succ]
+    push_cast
     field_simp [ht]
 
 theorem coeff_shiftedBinaryRunDeformation_eq_sum_range

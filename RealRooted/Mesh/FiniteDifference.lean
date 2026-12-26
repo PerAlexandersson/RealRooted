@@ -877,27 +877,15 @@ private theorem hasOnlyNonnegRoots_of_strictInterl_sameDegree
     (hp : HasOnlyNonnegRoots p) : HasOnlyNonnegRoots q := by
   rcases hp with hp0 | ⟨_, hpnn⟩
   · exact False.elim (h.1.1 hp0)
-  right
-  refine ⟨h.2.1.2, ?_⟩
-  intro r hr
-  have hmem : r ∈ q.roots.sort (· ≤ ·) := (Multiset.mem_sort (· ≤ ·)).mpr hr
-  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hmem
-  let n := p.natDegree
-  have hqlen : (q.roots.sort (· ≤ ·)).length = n := by
-    rw [Multiset.length_sort, Polynomial.splits_iff_card_roots.mp h.2.1.2,
-      ← hdeg]
-  let j : Fin n := ⟨i, by simpa [hqlen] using hi⟩
-  have hqroot : orderedRoot q n j = (q.roots.sort (· ≤ ·))[i] := by
-    simp [orderedRoot, j, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem hi]
-  have hple : 0 ≤ orderedRoot p n j := by
-    apply hpnn
-    exact orderedRoot_mem_roots
-      (Polynomial.splits_iff_card_roots.mp h.1.2) j
-  have hle : orderedRoot p n j ≤ orderedRoot q n j :=
-    h.orderedRoot_le rfl hdeg.symm j
-  rw [hqroot] at hle
-  linarith
+  refine Or.inr ⟨h.2.1.2, fun r hr => ?_⟩
+  obtain ⟨i, hi, hir⟩ := List.mem_iff_getElem.mp ((Multiset.mem_sort (· ≤ ·)).mpr hr)
+  have hqlen : (q.roots.sort (· ≤ ·)).length = p.natDegree := by
+    rw [Multiset.length_sort, Polynomial.splits_iff_card_roots.mp h.2.1.2, ← hdeg]
+  let j : Fin p.natDegree := ⟨i, hqlen ▸ hi⟩
+  have hqroot : orderedRoot q p.natDegree j = r := by
+    simpa [orderedRoot, j, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi] using hir
+  have hple := hpnn _ (orderedRoot_mem_roots (Polynomial.splits_iff_card_roots.mp h.1.2) j)
+  linarith [h.orderedRoot_le rfl hdeg.symm j]
 
 /-- For `λ > 1`, finite differences preserve nonnegative roots as well as mesh. -/
 theorem meshDifference_hasOnlyNonnegRoots_of_one_lt
