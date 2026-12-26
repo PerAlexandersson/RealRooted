@@ -59,22 +59,15 @@ theorem tendsto_geometric_mean_iff {β : ℕ → ℝ} {N : ℕ → ℕ}
   have hi : Tendsto (fun n => 1 / (N n : ℝ)) atTop (𝓝 0) :=
     (tendsto_natCast_atTop_atTop.comp hN).const_div_atTop 1
   have h1 : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1) := tendsto_const_nhds
-  constructor
-  · intro hm
-    have hc := (((h1.sub hi).neg.div (hm.const_mul 2)
+  refine ⟨fun hm => ?_, fun hb => ?_⟩
+  · refine Tendsto.congr' ((hN.eventually (eventually_ge_atTop 2)).mono
+      fun n hn => (parameter_eq_geometric_mean (hβ n) hn).symm) ?_
+    simpa using (((h1.sub hi).neg.div (hm.const_mul 2)
       (by norm_num : (2 : ℝ) * -(1 / 2) ≠ 0)).sub h1).add hi
-    apply Tendsto.congr' ((hN.eventually (eventually_ge_atTop 2)).mono
-      (fun n hn => (parameter_eq_geometric_mean (hβ n) hn).symm))
-    convert hc using 1
-    norm_num
-  · intro hb
-    have hc := (h1.sub hi).neg.div
-      (((tendsto_const_nhds.add hb).sub hi).const_mul 2)
-      (by norm_num : (2 : ℝ) * (1 + 0 - 0) ≠ 0)
-    apply Tendsto.congr' ((hN.eventually (eventually_ge_atTop 1)).mono
-      (fun n hn => (geometric_mean_normalized (hβ n) (by lia)).symm))
-    convert hc using 1
-    norm_num
+  · refine Tendsto.congr' ((hN.eventually (eventually_ge_atTop 1)).mono
+      fun n hn => (geometric_mean_normalized (hβ n) (by lia)).symm) ?_
+    simpa [Pi.div_def, neg_div] using (h1.sub hi).neg.div
+      (((tendsto_const_nhds.add hb).sub hi).const_mul 2) (by norm_num : (2 : ℝ) * (1 + 0 - 0) ≠ 0)
 
 /-- Convergence to the parameter-one reference in Wasserstein distance forces a sublinear
 parameter. This is the necessity direction of Theorem 2, without a density hypothesis. -/

@@ -162,13 +162,7 @@ theorem variableLastRowMatrix_action {m n : ℕ}
   induction i using Fin.lastCases with
   | cast i => simp [G, Matrix.mulVec, dotProduct]
   | last =>
-    simp only [G, Matrix.of_apply, Matrix.mulVec, dotProduct, Fin.lastCases_last]
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.lastCases_castSucc, Fin.lastCases_last, one_mul]
-    rw [Finset.mul_sum, add_comm]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
+    simp [G, Matrix.mulVec, dotProduct, Fin.sum_univ_castSucc, Finset.mul_sum, mul_assoc,
+      mul_left_comm, add_comm]
 
 end RealRooted

@@ -139,25 +139,11 @@ theorem sum_newtonExpansionTerm_eq_kernelWeight_div_kernelWeight_zero
     {m j : ℕ} {δ s : ℝ} (hjm : j ≤ m) (hδ : 0 < δ) (hs : 0 < s) :
     ∑ k ∈ Finset.range (j + 1), newtonExpansionTerm m δ s j k =
       kernelWeight m δ s j / kernelWeight m δ s 0 := by
-  calc
-    ∑ k ∈ Finset.range (j + 1), newtonExpansionTerm m δ s j k =
-        ∑ k ∈ Finset.range (j + 1),
-          (risingFactorial (1 - δ) k * fallingFactorial (j : ℝ) k *
-              risingFactorial ((j : ℝ) + s - 1) k) /
-            (fallingFactorial ((m : ℝ) + δ - 1) k *
-              risingFactorial ((m : ℝ) + s) k * (k.factorial : ℝ)) := by
-          apply Finset.sum_congr rfl
-          intro k _
-          rw [newtonExpansionTerm, newtonCoefficient]
-          unfold fallingFactorial
-          ring
-    _ = fallingFactorial (m : ℝ) j *
-          risingFactorial ((m : ℝ) + s - 1 + δ) j /
-        (fallingFactorial ((m : ℝ) + δ - 1) j *
-          risingFactorial ((m : ℝ) + s) j) :=
-      sum_newton_pochhammer_eq m j hjm s δ hs hδ
-    _ = kernelWeight m δ s j / kernelWeight m δ s 0 := by
-      unfold fallingFactorial
-      exact (kernelWeight_div_kernelWeight_zero hjm hδ hs).symm
+  rw [kernelWeight_div_kernelWeight_zero hjm hδ hs]
+  refine Eq.trans (Finset.sum_congr rfl fun k _ => ?_)
+    (sum_newton_pochhammer_eq m j hjm s δ hs hδ)
+  rw [newtonExpansionTerm, newtonCoefficient]
+  unfold fallingFactorial
+  ring
 
 end RealRooted.JacobiDeformation

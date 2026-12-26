@@ -363,23 +363,16 @@ private theorem top_product_eq_perronRoot
       ∏ s : Set.powersetCard (Fin n) q,
         ((X : ℂ[X]) - C (∏ k, μ (powersetEnum s k)))) :
     ∏ i ∈ topFinset n q, μ i = ((perronRoot (compound q A) : ℝ) : ℂ) := by
-  obtain ⟨s₀, hs₀, hdom⟩ :=
-    exists_selection_eq_perronRoot_and_dominance hqn hprim hcomp
-  let sTop : Set.powersetCard (Fin n) q :=
-    ⟨topFinset n q, Set.powersetCard.mem_iff.mpr (topFinset_card hqn)⟩
-  have htop : ∏ k, μ (powersetEnum sTop k) = ∏ i ∈ topFinset n q, μ i :=
-    prod_powersetEnum sTop μ
+  obtain ⟨s₀, hs₀, hdom⟩ := exists_selection_eq_perronRoot_and_dominance hqn hprim hcomp
+  have htop := prod_powersetEnum
+    ⟨topFinset n q, Set.powersetCard.mem_iff.mpr (topFinset_card hqn)⟩ μ
   by_contra hne
-  have hlt : ‖∏ i ∈ topFinset n q, μ i‖ < perronRoot (compound q A) := by
-    have h := hdom sTop (by rw [htop]; exact hne)
-    rwa [htop] at h
-  have hge : perronRoot (compound q A) ≤ ‖∏ i ∈ topFinset n q, μ i‖ := by
-    have h := norm_selection_le_norm_top hanti hqn s₀
-    rw [hs₀] at h
-    have hnonneg : 0 ≤ perronRoot (compound q A) :=
-      perronRoot_nonneg hprim.nonneg
-    rwa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg] at h
-  exact absurd hge (not_le.mpr hlt)
+  have hlt := hdom _ (htop ▸ hne)
+  have h := norm_selection_le_norm_top hanti hqn s₀
+  rw [hs₀, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (perronRoot_nonneg hprim.nonneg)] at h
+  rw [htop] at hlt
+  exact hlt.not_ge h
 
 /-- If the `q`-th compound of `A` is primitive and `μ` lists the complex eigenvalues of `A` by
 decreasing norm, compatibly with that compound, then the product of the first `q` eigenvalues is

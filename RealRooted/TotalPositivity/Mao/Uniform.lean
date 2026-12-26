@@ -228,28 +228,23 @@ private theorem uniform_contiguous_two_pos_interior {n k : ℕ} (hk1 : 1 ≤ k) 
 include hB_lt hP_eq hP0 hrec hβ hα in
 private lemma uniform_contiguous_two_pos {n k : ℕ} (hk : k ≤ n) :
     0 < B n k * B (n + 1) (k + 1) - B n (k + 1) * B (n + 1) k := by
-  by_cases hk0 : k = 0
-  · subst hk0
-    rw [uniform_entry_zero_right hB_lt hP_eq hP0 hrec n,
-      uniform_entry_zero_right hB_lt hP_eq hP0 hrec (n + 1),
-      one_mul, mul_one, uniform_entry_recurrence_succ hB_lt hP_eq hrec n 0,
-      uniform_entry_zero_right hB_lt hP_eq hP0 hrec n, mul_one]
+  rcases k.eq_zero_or_pos with rfl | hk0
+  · rw [uniform_entry_recurrence_succ hB_lt hP_eq hrec n 0]
+    simp only [uniform_entry_zero_right hB_lt hP_eq hP0 hrec, one_mul, mul_one]
     have hB1 : 0 ≤ B n 1 := by
-      rw [← uniform_coeff_eq hB_lt hP_eq n 1]
-      exact uniform_coeff_nonneg hB_lt hP_eq hP0 hrec hβ hα n 1
-    have hαn := hα n
-    have hβB1 : 0 ≤ β * B n 1 := mul_nonneg hβ.le hB1
-    have hβn : 0 ≤ β * (n : ℝ) := by positivity
-    push_cast; linarith
-  · by_cases hkn : k = n
-    · subst k
-      rw [hB_lt (Nat.lt_succ_self n), zero_mul, sub_zero,
-        uniform_entry_recurrence_succ hB_lt hP_eq hrec n n,
-        hB_lt (Nat.lt_succ_self n), mul_zero, zero_add, sub_self, mul_zero, add_zero]
-      have hBnn : 0 < B n n := uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα le_rfl
-      have hαn := hα n
-      positivity
-    · exact uniform_contiguous_two_pos_interior hB_lt hP_eq hP0 hrec hβ hα (by lia) (by lia)
+      simpa only [uniform_coeff_eq hB_lt hP_eq n 1] using
+        uniform_coeff_nonneg hB_lt hP_eq hP0 hrec hβ hα n 1
+    have := hα n
+    push_cast
+    nlinarith [mul_nonneg hβ.le hB1, mul_nonneg hβ.le n.cast_nonneg]
+  rcases hk.eq_or_lt with rfl | hkn
+  · rw [hB_lt (Nat.lt_succ_self k), zero_mul, sub_zero,
+      uniform_entry_recurrence_succ hB_lt hP_eq hrec k k,
+      hB_lt (Nat.lt_succ_self k), mul_zero, zero_add, sub_self, mul_zero, add_zero]
+    have := uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα (le_refl k)
+    have := hα k
+    positivity
+  · exact uniform_contiguous_two_pos_interior hB_lt hP_eq hP0 hrec hβ hα hk0 (by lia)
 
 private lemma one_sub_X_mul_deriv_rootDeletionSum_one {n : ℕ} (r : Fin n → ℝ) :
     (1 - Polynomial.X) * (rootDeletionSum r 1).derivative =

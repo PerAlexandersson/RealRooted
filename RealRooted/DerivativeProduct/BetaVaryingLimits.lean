@@ -154,19 +154,10 @@ theorem tendsto_uniform_wasserstein_betaProductList_iff {β : ℕ → ℝ} {ds :
       Tendsto (fun n => β n / (ds n).sum) atTop (𝓝 0) ∧
       Tendsto (fun n => (((ds n).foldr max 0 : ℕ) : ℝ) / (ds n).sum) atTop (𝓝 0) := by
   rw [← tendsto_uniform_rootDistance_betaProductList_iff hβ hN]
-  have hn : ∀ᶠ n in atTop, (ds n).sum ≠ 0 :=
-    (hN.eventually (eventually_ge_atTop 1)).mono (fun n hn => by lia)
-  constructor
-  · intro hu ε hε
-    filter_upwards [hn, hu ε hε] with n hn hu
-    intro fs hs hfd hhd hf hh
-    rw [← product_wasserstein_eq (hβ n) hfd hhd hf hh hn]
-    exact hu fs hs hfd hhd hf hh
-  · intro hu ε hε
-    filter_upwards [hn, hu ε hε] with n hn hu
-    intro fs hs hfd hhd hf hh
-    rw [product_wasserstein_eq (hβ n) hfd hhd hf hh hn]
-    exact hu fs hs hfd hhd hf hh
+  refine forall₂_congr fun ε hε => eventually_congr
+    ((hN.eventually (eventually_ge_atTop 1)).mono fun n hn => ?_)
+  have hn' : (ds n).sum ≠ 0 := by lia
+  simp +contextual [product_wasserstein_eq (hβ n) (hN := hn')]
 
 /-- Every admissible finite product is uniformly close to its generalized geometric
 reference with error at most `(β + D - 1) / (β + N - 1)`. Constants may be retained. -/

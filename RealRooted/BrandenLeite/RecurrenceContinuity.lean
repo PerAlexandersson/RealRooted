@@ -35,16 +35,10 @@ theorem tendsto_of_finite_coefficient_recurrence
       ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (i + 1),
         a₀ n i k j * p₀ (n - k) (i - j))
     (n i : ℕ) : Tendsto (fun t => p t n i) l (𝓝 (p₀ n i)) := by
-  induction n using Nat.strong_induction_on generalizing i with
-  | ind n ih =>
-    cases n with
-    | zero => exact hpzero i
-    | succ n =>
-      simp_rw [hrec, hrec₀]
-      apply tendsto_finsetSum
-      intro k hk
-      apply tendsto_finsetSum
-      exact fun j hj => (ha n i k j).mul (ih (n - k) (Nat.lt_succ_of_le (Nat.sub_le n k)) (i - j))
+  refine Nat.caseStrongRecOn n hpzero (fun n ih i => ?_) i
+  simp_rw [hrec, hrec₀]
+  exact tendsto_finsetSum _ fun k _ => tendsto_finsetSum _ fun j _ =>
+    (ha n i k j).mul (ih (n - k) (Nat.sub_le n k) (i - j))
 
 /-- Coefficients governed by the formal negative-power differential recurrence
 vary continuously with the real exponent and the denominator coefficients.

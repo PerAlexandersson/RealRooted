@@ -280,24 +280,14 @@ theorem twoKernelGeneratingSeries_eq_div
     twoKernelGeneratingSeries g h =
       polynomialLift g *
         (1 - PowerSeries.C X * polynomialLift (g * h)).invOfUnit 1 := by
-  let D : PowerSeries R[X] :=
-    1 - PowerSeries.C X * polynomialLift (g * h)
-  have hDzero : PowerSeries.constantCoeff D = 1 := by
+  have hDzero : PowerSeries.constantCoeff
+      (1 - PowerSeries.C X * polynomialLift (g * h)) = 1 := by
     have hlift : PowerSeries.constantCoeff (polynomialLift (g * h)) = 0 := by
       change C (PowerSeries.coeff 0 (g * h)) = 0
       simp [PowerSeries.coeff_zero_eq_constantCoeff, hzero]
-    simp [D, hlift]
-  have hmul : D * twoKernelGeneratingSeries g h = polynomialLift g :=
-    one_sub_mul_twoKernelGeneratingSeries hzero
-  calc
-    twoKernelGeneratingSeries g h =
-        1 * twoKernelGeneratingSeries g h := by rw [one_mul]
-    _ = (D.invOfUnit 1 * D) * twoKernelGeneratingSeries g h := by
-      rw [PowerSeries.invOfUnit_mul D 1 hDzero]
-    _ = D.invOfUnit 1 * (D * twoKernelGeneratingSeries g h) := by
-      rw [mul_assoc]
-    _ = D.invOfUnit 1 * polynomialLift g := by rw [hmul]
-    _ = polynomialLift g * D.invOfUnit 1 := mul_comm _ _
+    simp [hlift]
+  rw [← one_sub_mul_twoKernelGeneratingSeries hzero]
+  linear_combination (-twoKernelGeneratingSeries g h) * PowerSeries.invOfUnit_mul _ 1 hDzero
 
 end
 

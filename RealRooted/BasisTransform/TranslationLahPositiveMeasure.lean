@@ -790,23 +790,15 @@ theorem translationLahParameters_of_pairwise
     (hupper : ∀ ua ∈ atoms, ua.1 ≤ β) :
     TranslationLahParameters β atoms := by
   induction atoms generalizing β with
-  | nil =>
-      simpa using TranslationLahParameters.nil.lah β hβ
+  | nil => simpa using TranslationLahParameters.nil.lah β hβ
   | cons ua atoms ih =>
-      have hua0 : 0 ≤ ua.1 := (hnonneg ua (by simp)).1
-      have huaweight : 0 ≤ ua.2 := (hnonneg ua (by simp)).2
-      have htailnonneg : ∀ va ∈ atoms, 0 ≤ va.1 ∧ 0 ≤ va.2 := by
-        exact fun va hva => hnonneg va (by simp [hva])
-      have htailupper : ∀ va ∈ atoms, va.1 ≤ ua.1 := by
-        exact fun va hva => (List.pairwise_cons.mp hordered).1 va hva
-      have htailordered : atoms.Pairwise fun va wa => wa.1 ≤ va.1 :=
-        (List.pairwise_cons.mp hordered).2
-      have htail : TranslationLahParameters ua.1 atoms :=
-        ih hua0 htailnonneg htailordered htailupper
-      have hins : TranslationLahParameters ua.1 (ua :: atoms) := by
-        simpa [Prod.eta] using htail.translation ua.2 huaweight
-      convert hins.lah (β - ua.1) (sub_nonneg.mpr (hupper ua (by simp))) using 1
-      ring
+    obtain ⟨hhead, htail⟩ := List.pairwise_cons.mp hordered
+    have hua := hnonneg ua (by simp)
+    have hins : TranslationLahParameters ua.1 (ua :: atoms) := by
+      simpa [Prod.eta] using (ih hua.1 (fun va hva => hnonneg va (by simp [hva])) htail
+        hhead).translation ua.2 hua.2
+    convert hins.lah (β - ua.1) (sub_nonneg.mpr (hupper ua (by simp))) using 1
+    ring
 
 /-- The `j`th moment of a finite atomic measure with locations `u` and
 weights `w`. -/

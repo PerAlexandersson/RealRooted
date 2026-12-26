@@ -178,13 +178,8 @@ theorem unique_dominant_largestRootSubset_iff {r s : ℕ} (hr : 0 < r) (hs : 0 <
     ‖z ⟨r, by lia⟩‖ < ‖z ⟨r - 1, by lia⟩‖ := by
   have he := unique_dominant_subset_prod_iff z
     (subset_univ (largestRootSubset r s)) (fun i _ => hz i)
-  have he' : (∀ I : Finset (Fin (r + s)), I.card = r → I ≠ largestRootSubset r s →
-      ‖∏ i ∈ I, z i‖ < ‖∏ i ∈ largestRootSubset r s, z i‖) ↔
-      ∀ i ∈ largestRootSubset r s, ∀ j : Fin (r + s), j ∉ largestRootSubset r s →
-        ‖z j‖ < ‖z i‖ := by
-    simpa only [card_largestRootSubset, subset_univ, forall_const, mem_univ,
-      forall_true_left] using he
-  rw [he']
+  simp only [card_largestRootSubset, subset_univ, forall_const, mem_univ] at he
+  rw [he]
   constructor
   · intro h
     exact h ⟨r - 1, by lia⟩ (mem_largestRootSubset _ |>.mpr (by lia))

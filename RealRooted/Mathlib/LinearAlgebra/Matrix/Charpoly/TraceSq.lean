@@ -46,19 +46,14 @@ theorem trace_mul_self_eq {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
       expand R 2 (M * M).charpolyRev := by
     rw [charpolyRev, charpolyRev, ← det_mul, ← AlgHom.coe_toRingHom, RingHom.map_det]
     congr 1
-    rw [Matrix.map_mul, sub_mul, mul_add, mul_add, one_mul, mul_one, one_mul, smul_mul_smul_comm]
-    rw [show ∀ a b c : Matrix n n R[X], a + b - (b + c) = a - c by intros; abel, map_sub,
-      map_one]
-    congr 1
+    simp only [Matrix.map_mul, map_sub, map_one, sub_mul, mul_add, one_mul, mul_one,
+      smul_mul_smul_comm]
     ext i j
     simp [Matrix.mul_apply, Finset.mul_sum, pow_two]
   rw [hS] at hprod
   have h2 := congrArg (fun p => p.coeff 2) hprod
-  simp only [coeff_expand two_pos] at h2
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ,
-    Finset.Nat.antidiagonal_zero] at h2
-  have h0 : M.charpolyRev.coeff 0 = 1 := by rw [coeff_zero_eq_eval_zero, eval_charpolyRev]
-  simp [coeff_comp_neg_X, h0] at h2
+  simp [coeff_expand two_pos, coeff_mul, Finset.Nat.sum_antidiagonal_succ, coeff_comp_neg_X,
+    coeff_zero_eq_eval_zero, eval_charpolyRev] at h2
   linear_combination h2
 
 /-- If a sum of squares of real polynomials has degree `≤ 2k`, each summand has degree `≤ k`
