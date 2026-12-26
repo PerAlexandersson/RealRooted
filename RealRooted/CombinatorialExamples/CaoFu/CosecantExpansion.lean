@@ -167,29 +167,19 @@ theorem inv_sin_even_pow_eq_sum_poles (n : ℕ) {z : ℂ}
         (∑' m : ℤ, 1 / (z + (Real.pi : ℂ) * m) ^ (2 * (j + 1))) := by
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have hn : ‖z / (Real.pi : ℂ)‖ < 1 := by
-    rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
+    rwa [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
       div_lt_one Real.pi_pos]
-    exact hnorm
   have h := sin_neg_even_zpow_eq_sum_poles n (Complex.div_pi_mem_integerComplement hz hnorm) hn
-  have harg : (Real.pi : ℂ) * (z / Real.pi) = z := by field_simp
-  rw [harg] at h
-  have hterm (j : ℕ) : poleWeight j * poleSum j (z / Real.pi) =
-      ∑' m : ℤ, 1 / (z + (Real.pi : ℂ) * m) ^ (2 * (j + 1)) := by
-    rw [← tsum_mul_left]
-    apply tsum_congr
-    intro m
-    have hid : z / (Real.pi : ℂ) + m = (z + Real.pi * m) / Real.pi := by field_simp
-    rw [hid]
-    simp only [poleWeight, zpow_neg, zpow_natCast, div_pow, one_div_div]
-    field_simp
-  calc
-    _ = ∑ j ∈ range (n + 1), (principalCoeff n j : ℂ) *
-        poleWeight j * poleSum j (z / Real.pi) := by
-      simpa only [poleSum, zpow_neg, zpow_natCast, one_div] using h
-    _ = _ := by
-      apply sum_congr rfl
-      intro j _
-      rw [mul_assoc, hterm]
+  rw [mul_div_cancel₀ _ hpi] at h
+  rw [one_div, ← zpow_natCast, ← zpow_neg, h]
+  refine sum_congr rfl fun j _ => ?_
+  rw [mul_assoc]
+  congr 1
+  rw [← tsum_mul_left]
+  refine tsum_congr fun m => ?_
+  rw [show z / (Real.pi : ℂ) + m = (z + Real.pi * m) / Real.pi by field_simp]
+  simp only [zpow_neg, zpow_natCast, div_pow, one_div_div]
+  field_simp
 
 /-- The real pole sum at a half-integer has a nonnegative inverse-power summand. -/
 private theorem half_pole_nonneg (j : ℕ) (m : ℤ) :

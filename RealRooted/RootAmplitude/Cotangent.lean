@@ -44,30 +44,18 @@ theorem inv_cotangentModel_gap_diff_eq (t h : ℝ)
     1 / (cotangentModel (t + 2 * h) - cotangentModel (t + h)) -
         1 / (cotangentModel (t + h) - cotangentModel t) =
       Real.sin (2 * (t + h)) / Real.pi := by
-  have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
   have hgap₁ := cotangentModel_sub_eq t h ht hth
-  have hgap₂ :
-      cotangentModel (t + 2 * h) - cotangentModel (t + h) =
-        Real.pi * Real.sin h /
-          (Real.sin (t + h) * Real.sin (t + 2 * h)) := by
-    simpa only [show t + h + h = t + 2 * h by ring] using
-      cotangentModel_sub_eq (t + h) h hth
-        (by rw [show t + h + h = t + 2 * h by ring]; exact ht2h)
-  have hhalfSub : (t + 2 * h - t) / 2 = h := by ring
-  have hhalfAdd : (t + 2 * h + t) / 2 = t + h := by ring
-  have hsinSub :
-      Real.sin (t + 2 * h) - Real.sin t =
-        2 * Real.cos (t + h) * Real.sin h := by
-    rw [Real.sin_sub_sin, hhalfSub, hhalfAdd]
-    ring
-  have hnum :
-      Real.sin (t + h) * Real.sin (t + 2 * h) -
-          Real.sin t * Real.sin (t + h) =
-        Real.sin (t + h) * (2 * Real.cos (t + h) * Real.sin h) := by
+  have hgap₂ := cotangentModel_sub_eq (t + h) h hth (by rwa [add_assoc, ← two_mul])
+  rw [add_assoc, ← two_mul] at hgap₂
+  have hsinSub : Real.sin (t + 2 * h) - Real.sin t = 2 * Real.cos (t + h) * Real.sin h := by
+    rw [Real.sin_sub_sin]
+    ring_nf
+  have hnum : Real.sin (t + h) * Real.sin (t + 2 * h) - Real.sin t * Real.sin (t + h) =
+      Real.sin (t + h) * (2 * Real.cos (t + h) * Real.sin h) := by
     rw [← hsinSub]
     ring
-  rw [hgap₁, hgap₂, one_div_div, one_div_div, Real.sin_two_mul,
-    div_sub_div_same, hnum]
+  rw [hgap₁, hgap₂, one_div_div, one_div_div, Real.sin_two_mul, div_sub_div_same, hnum]
   field_simp
 
 /-- Reciprocal consecutive cotangent-model gaps differ by at most `1 / 2`. -/

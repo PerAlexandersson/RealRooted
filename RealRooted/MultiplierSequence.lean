@@ -608,26 +608,16 @@ theorem isFiniteMultiplierSequence_of_isPF_jensenPolynomial_natDegree_le_two
   intro p hp hsplit
   by_cases hn1 : n ≤ 1
   · exact isFiniteMultiplierSequence_of_natDegree_le_one hn1 gamma hp hsplit
-  have hn_eq : n = 2 := by lia
-  subst n
+  obtain rfl : n = 2 := by lia
   by_cases hzero : diagonalOperator gamma p = 0
-  · simp_all
-  by_cases hq_le_one : (diagonalOperator gamma p).natDegree ≤ 1
-  · exact Or.inr ((isRealRooted_of_natDegree_le_one hzero hq_le_one).2)
-  have hpdeg : p.natDegree = 2 := by
-    have hq_le_p := natDegree_diagonalOperator_le gamma p
-    lia
-  have hqdeg : (diagonalOperator gamma p).natDegree = 2 := by
-    have hq_le_two := (natDegree_diagonalOperator_le gamma p).trans hp
-    lia
-  have hlog : gamma 0 * gamma 2 ≤ gamma 1 ^ 2 := by
-    simpa using hjensen.coeffLogConcaveUpTo_of_isPF_jensenPolynomial 1 (by norm_num) (by norm_num)
-  have hpdisc :=
-    quadratic_disc_coeff_le_of_splits_natDegree_two
-      hpdeg hsplit
-  have hqdisc := diagonalOperator_discrim_nonneg_of_natDegree_two
-    (hgamma 0) (hgamma 2) hlog hpdisc
-  exact Or.inr (splits_of_natDegree_eq_two_of_discrim_nonneg hqdeg hqdisc)
+  · exact Or.inl hzero
+  by_cases hq : (diagonalOperator gamma p).natDegree ≤ 1
+  · exact Or.inr (isRealRooted_of_natDegree_le_one hzero hq).2
+  have hle := natDegree_diagonalOperator_le gamma p
+  refine Or.inr (splits_of_natDegree_eq_two_of_discrim_nonneg (by lia)
+    (diagonalOperator_discrim_nonneg_of_natDegree_two (hgamma 0) (hgamma 2) ?_
+      (quadratic_disc_coeff_le_of_splits_natDegree_two (by lia) hsplit)))
+  simpa using hjensen.coeffLogConcaveUpTo_of_isPF_jensenPolynomial 1 (by norm_num) (by norm_num)
 
 theorem splits_X_add_one_pow (n : ℕ) :
     ((X + 1 : ℝ[X]) ^ n).Splits :=

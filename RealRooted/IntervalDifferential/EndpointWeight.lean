@@ -260,30 +260,22 @@ theorem interval_laguerre_lower_bound (F : ℝ[X]) (hF : F.Splits)
         (F.derivative.eval s ^ 2 - F.eval s * F.derivative.derivative.eval s) := by
   have hb (r : ℝ) (hr : r ∈ F.roots) :
       (1 - |s|) ^ 2 ≤ (1 - s ^ 2) ^ 2 * (s - r)⁻¹ ^ 2 := by
-    have hd : s - r ≠ 0 := by
-      intro hz
-      have hF0 : F ≠ 0 := by intro hz; simp [hz] at hFs
-      exact hFs (sub_eq_zero.mp hz ▸ (mem_roots hF0).mp hr)
-    have ha : |s - r| ≤ 1 + |s| := by
-      have hrabs : |r| < 1 := abs_lt.mpr (hi r hr)
-      linarith [abs_sub s r]
+    have hd : s - r ≠ 0 := fun h => hFs (sub_eq_zero.mp h ▸ (mem_roots'.mp hr).2.eq_zero)
+    have ha : |s - r| ≤ 1 + |s| := by linarith [abs_sub s r, abs_lt.mpr (hi r hr)]
     have hsq : (s - r) ^ 2 ≤ (1 + |s|) ^ 2 := by
-      nlinarith [sq_abs (s - r), abs_nonneg (s - r), abs_nonneg s]
-    have hmul := mul_le_mul_of_nonneg_left hsq (sq_nonneg (1 - |s|))
-    have heq : (1 - |s|) ^ 2 * (1 + |s|) ^ 2 = (1 - s ^ 2) ^ 2 := by
-      calc
-        _ = (1 - |s| ^ 2) ^ 2 := by ring
-        _ = _ := by rw [sq_abs]
-    have hb := (le_div_iff₀ (sq_pos_of_ne_zero hd)).mpr (hmul.trans_eq heq)
-    simpa only [div_eq_mul_inv, inv_pow] using hb
-  have hs := Multiset.sum_map_le_sum_map (s := F.roots)
-    (fun _ : ℝ => (1 - |s|) ^ 2)
-    (fun r : ℝ => (1 - s ^ 2) ^ 2 * (s - r)⁻¹ ^ 2) hb
-  simp only [Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul,
-    Multiset.sum_map_mul_left] at hs
-  rw [← hF.natDegree_eq_card_roots] at hs
-  have he := laguerre_eval_eq_eval_sq_mul_rootSumSq_of_splits hF hFs
-  rw [he]
+      rw [← sq_abs]
+      gcongr
+    rw [inv_pow, ← div_eq_mul_inv, le_div_iff₀ (sq_pos_of_ne_zero hd)]
+    calc (1 - |s|) ^ 2 * (s - r) ^ 2 ≤ (1 - |s|) ^ 2 * (1 + |s|) ^ 2 := by gcongr
+      _ = (1 - s ^ 2) ^ 2 := by
+        rw [← mul_pow, ← sq_abs s]
+        ring
+  have hs := Multiset.card_nsmul_le_sum
+    (s := F.roots.map fun r => (1 - s ^ 2) ^ 2 * (s - r)⁻¹ ^ 2) (a := (1 - |s|) ^ 2)
+    (Multiset.forall_mem_map_iff.mpr hb)
+  simp only [Multiset.card_map, nsmul_eq_mul, Multiset.sum_map_mul_left,
+    ← hF.natDegree_eq_card_roots] at hs
+  rw [laguerre_eval_eq_eval_sq_mul_rootSumSq_of_splits hF hFs]
   nlinarith [mul_le_mul_of_nonneg_right hs (sq_nonneg (F.eval s))]
 
 /-- The uniform threshold obtained by testing at a shifted linear insertion. -/
@@ -350,28 +342,21 @@ theorem intervalInsertionThreshold_small {d : ℕ} (hd : d < 6) (a b : ℝ)
       (a - u) ^ 2 + b ^ 2 < intervalInsertionThreshold 4 d u := by
   let v : ℝ := (6 - (d : ℝ)) / 4
   have hdR : (d : ℝ) < 6 := by exact_mod_cast hd
-  have hv : 0 < v := by dsimp [v]; linarith
-  have hv4 : v < 4 := by dsimp [v]; have h := Nat.cast_nonneg (α := ℝ) d; linarith
+  obtain ⟨hv, hv4⟩ : 0 < v ∧ v < 4 := by
+    constructor <;> dsimp [v] <;> linarith [Nat.cast_nonneg (α := ℝ) d]
   have hmain : (|a| - v) ^ 2 + b ^ 2 < intervalInsertionThreshold 4 d v := by
-    by_contra hnot
-    have hfail := le_of_not_gt hnot
-    have hA : |a| ≤ (25 / 4 + v ^ 2 - intervalInsertionThreshold 4 d v) / (2 * v) := by
-      apply (le_div_iff₀ (by positivity : 0 < 2 * v)).mpr
-      nlinarith [sq_abs a]
+    by_contra! hfail
+    have hA : |a| ≤ (25 / 4 + v ^ 2 - intervalInsertionThreshold 4 d v) / (2 * v) :=
+      (le_div_iff₀ (by positivity)).mpr (by nlinarith [sq_abs a])
     have hconvex := mul_nonneg (abs_nonneg a) (sub_nonneg.mpr hA)
     dsimp only [v] at hA hconvex hfail
     interval_cases d <;> norm_num only [v, intervalInsertionThreshold] at * <;>
       nlinarith [sq_abs a]
-  by_cases ha : 0 ≤ a
-  · refine ⟨v, by simpa only [abs_of_pos hv] using hv4, ?_⟩
-    simpa only [abs_of_nonneg ha] using hmain
-  · refine ⟨-v, ?_, ?_⟩
-    · simpa only [abs_neg, abs_of_pos hv] using hv4
-    · have hab : |a| = -a := abs_of_neg (lt_of_not_ge ha)
-      have hth : intervalInsertionThreshold 4 d (-v) = intervalInsertionThreshold 4 d v := by
-        simp only [intervalInsertionThreshold, abs_neg]
-      rw [hth]
-      rw [hab] at hmain
-      nlinarith
+  rcases le_total 0 a with ha | ha
+  · exact ⟨v, by rwa [abs_of_pos hv], by rwa [abs_of_nonneg ha] at hmain⟩
+  · refine ⟨-v, by rwa [abs_neg, abs_of_pos hv], ?_⟩
+    rw [abs_of_nonpos ha] at hmain
+    simp only [intervalInsertionThreshold, abs_neg] at hmain ⊢
+    nlinarith
 
 end RealRooted.IntervalDifferential

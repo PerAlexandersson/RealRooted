@@ -108,21 +108,9 @@ private theorem inverse_cubic_recurrence {Y : ℝ⟦X⟧} {p d : ℝ}
     linear_combination hh
   have h := congrArg (fun f : ℝ⟦X⟧ => coeff n f) hex
   simp only [map_add (coeff n), map_sub (coeff n), map_zero, coeff_C_mul] at h
-  cases n with
-  | zero =>
-    simp only [coeff_zero_X_mul, coeff_derivative] at h
-    norm_num at h ⊢
+  rcases n with _ | _ | n <;>
+    norm_num [coeff_succ_X_mul, coeff_zero_X_mul, coeff_derivative] at h ⊢ <;>
     linear_combination h
-  | succ n =>
-    cases n with
-    | zero =>
-      simp only [coeff_succ_X_mul, coeff_zero_X_mul, coeff_derivative] at h
-      norm_num at h ⊢
-      linear_combination h
-    | succ n =>
-      simp only [coeff_succ_X_mul, coeff_derivative] at h ⊢
-      push_cast at h ⊢
-      linear_combination h
 
 /-- Translating `D` by the constant `2 s / 9` turns its cubic equation into a depressed cubic. -/
 private theorem shift_inverse_cubic {D : ℝ⟦X⟧} {s : ℝ}

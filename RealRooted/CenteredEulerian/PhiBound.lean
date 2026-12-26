@@ -102,24 +102,18 @@ lemma inv_factorial_le (k : ℕ) (hk : 2 ≤ k) :
   | base =>
     norm_num [Nat.factorial]
     have hp5 : π ^ 5 ≤ 3.1416 ^ 5 := pow_le_pow_left₀ (by positivity) hpi'.le 5
-    have hpos : 0 < π ^ 5 := by positivity
     rw [div_pow, show (41 / 100 : ℝ) * (2 ^ 5 / π ^ 5) = (41 / 100 * 2 ^ 5) / π ^ 5 by ring,
-      le_div_iff₀ hpos]
+      le_div_iff₀ (by positivity)]
     norm_num at hp5 ⊢; linarith
   | succ k hk ih =>
-    rw [show k + 1 + 2 = (k + 2) + 1 by ring, Nat.factorial_succ, pow_succ]
-    push_cast
-    have hf : (0 : ℝ) < ((k + 2).factorial : ℝ) := by positivity
-    have hk' : (5 : ℝ) ≤ (k : ℝ) + 2 + 1 := by
+    have h2pi : 1 / ((k : ℝ) + 2 + 1) ≤ 2 / π := by
+      rw [div_le_div_iff₀ (by positivity) (by linarith)]
       have : (2 : ℝ) ≤ k := by exact_mod_cast hk
       linarith
-    have h2pi : 1 / ((k : ℝ) + 2 + 1) ≤ 2 / π := by
-      rw [div_le_div_iff₀ (by linarith) (by linarith)]; linarith
-    calc 1 / (((k : ℝ) + 2 + 1) * ((k + 2).factorial : ℝ))
-        = 1 / ((k + 2).factorial : ℝ) * (1 / ((k : ℝ) + 2 + 1)) := by
-          field_simp
-      _ ≤ 41 / 100 * (2 / π) ^ (k + 3) * (2 / π) :=
-          mul_le_mul ih h2pi (by positivity) (by positivity)
+    rw [show k + 1 + 2 = (k + 2) + 1 by ring, Nat.factorial_succ, pow_succ]
+    push_cast
+    calc _ = 1 / ((k + 2).factorial : ℝ) * (1 / ((k : ℝ) + 2 + 1)) := by field_simp
+      _ ≤ _ := mul_le_mul ih h2pi (by positivity) (by positivity)
       _ = _ := by ring
 
 /-- The constant in the majorant of `w`. -/

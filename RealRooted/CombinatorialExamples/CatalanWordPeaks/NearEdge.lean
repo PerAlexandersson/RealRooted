@@ -50,31 +50,24 @@ private theorem inverse_tail_bounds {n : ℕ} (hn : 150 ≤ n) {r : Fin (rowDegr
     0 ≤ t ∧ t ≤ (n : ℝ) ^ 3 := by
   classical
   dsimp only
-  let s := Finset.univ.erase (firstIndex n hn)
-  have hpos (i : Fin (rowDegree n)) (hi : i ∈ s) : 0 < (-11 / 16 : ℝ) + r i := by
+  have hn2 : (0 : ℝ) < (n : ℝ) ^ 2 := by
+    have : (150 : ℝ) ≤ n := by exact_mod_cast hn
+    positivity
+  have hb (i : Fin (rowDegree n)) (hi : i ∈ Finset.univ.erase (firstIndex n hn)) :
+      0 < (-11 / 16 + r i : ℝ)⁻¹ ∧ (-11 / 16 + r i : ℝ)⁻¹ ≤ (n : ℝ) ^ 2 := by
     have h := htail i (ne_first_pos hn (Finset.ne_of_mem_erase hi))
-    linarith [show 0 ≤ 1 / (n : ℝ) ^ 2 by positivity]
-  have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
-  constructor
-  · exact Finset.sum_nonneg (fun i hi => (inv_pos.mpr (hpos i hi)).le)
-  · calc
-      _ ≤ ∑ _ ∈ s, (n : ℝ) ^ 2 := by
-        apply Finset.sum_le_sum
-        intro i hi
-        have h := htail i (ne_first_pos hn (Finset.ne_of_mem_erase hi))
-        have hp : (0 : ℝ) < (n : ℝ) ^ 2 := by positivity
-        have hle : ((n : ℝ) ^ 2)⁻¹ ≤ (-11 / 16 : ℝ) + r i := by
-          rw [← one_div]
-          linarith
-        simpa only [inv_inv] using (inv_le_inv₀ (hpos i hi) (inv_pos.mpr hp)).mpr hle
-      _ = (s.card : ℝ) * (n : ℝ) ^ 2 := by simp
-      _ ≤ _ := by
-        have hcard : s.card ≤ n :=
-          (Finset.card_le_univ _).trans (by rw [Fintype.card_fin]; unfold rowDegree; lia)
-        calc
-          _ ≤ (n : ℝ) * (n : ℝ) ^ 2  :=
-            mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (sq_nonneg _)
-          _ = _ := by ring
+    have hpos : (0 : ℝ) < -11 / 16 + r i := by linarith [one_div_pos.2 hn2]
+    exact ⟨inv_pos.2 hpos, (inv_le_comm₀ hpos hn2).2 (by rw [← one_div]; linarith)⟩
+  refine ⟨Finset.sum_nonneg fun i hi => (hb i hi).1.le, ?_⟩
+  calc
+    _ ≤ ∑ _ ∈ Finset.univ.erase (firstIndex n hn), (n : ℝ) ^ 2 :=
+      Finset.sum_le_sum fun i hi => (hb i hi).2
+    _ ≤ (n : ℝ) * (n : ℝ) ^ 2 := by
+      have hcard : (Finset.univ.erase (firstIndex n hn)).card ≤ n :=
+        (Finset.card_le_univ _).trans (by rw [Fintype.card_fin]; unfold rowDegree; lia)
+      rw [Finset.sum_const, nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hn2.le
+    _ = _ := by ring
 
 /-- The two logarithmic-derivative estimates at the coalescence point,
 with the checkpoint separation, give the exact rightmost-root sign. -/
