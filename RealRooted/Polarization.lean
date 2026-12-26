@@ -538,26 +538,21 @@ theorem polarization_diagonalProjection {n : ℕ} {P : MvPolynomial (Fin n) ℂ}
     (hsym : P.IsSymmetric) (hma : MvPolynomial.IsMultiaffine P) :
     polarization n (diagonalProjection n P) = P := by
   have hP := hsym.eq_sum_C_mul_esymm hma
-  have hterm : ∀ k ∈ Finset.range (n + 1), ∀ c : ℂ,
+  have hterm (k : ℕ) (hk : k ≤ n) (c : ℂ) :
       polarizationLinearMap n
           (diagonalProjection n (MvPolynomial.C c * MvPolynomial.esymm (Fin n) ℂ k)) =
         MvPolynomial.C c * MvPolynomial.esymm (Fin n) ℂ k := by
-    intro k hk c
-    have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-    have hchoose : (n.choose k : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hkn).ne'
     rw [← MvPolynomial.smul_eq_C_mul, map_smul, diagonalProjection_esymm,
       ← Polynomial.smul_eq_C_mul, map_smul, map_smul]
     change c • (n.choose k : ℂ) • polarization n (X ^ k) = _
-    rw [polarization_X_pow hkn, MvPolynomial.smul_eq_C_mul _ (n.choose k : ℂ), ← mul_assoc,
-      ← map_mul, mul_inv_cancel₀ hchoose, map_one, one_mul]
-  calc polarization n (diagonalProjection n P)
-      = polarizationLinearMap n (diagonalProjection n (∑ k ∈ Finset.range (n + 1),
-          MvPolynomial.C (P.coeff (∑ i : Fin n,
-            if (i : ℕ) < k then Finsupp.single i 1 else 0)) *
-          MvPolynomial.esymm (Fin n) ℂ k)) := by rw [← hP]; rfl
-    _ = P := by
-      rw [map_sum, map_sum]
-      exact (Finset.sum_congr rfl fun k hk => hterm k hk _).trans hP.symm
+    rw [polarization_X_pow hk, MvPolynomial.smul_eq_C_mul _ (n.choose k : ℂ), ← mul_assoc,
+      ← map_mul, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (Nat.choose_pos hk).ne'), map_one,
+      one_mul]
+  conv_lhs => rw [hP]
+  change polarizationLinearMap n _ = _
+  rw [map_sum, map_sum]
+  exact (Finset.sum_congr rfl fun k hk => hterm k (Finset.mem_range_succ_iff.mp hk) _).trans
+    hP.symm
 
 /-- **Grace–Walsh–Szegő**, symmetric multiaffine form: a symmetric
 multiaffine polynomial is stable exactly when its diagonal

@@ -308,25 +308,20 @@ private theorem ref_derivative (e : ℝ) (l : ℕ) (p : Polynomial ℝ)
     reflectedRescaled e l p.derivative = C ((l : ℝ) + 1) * reflectedRescaled e (l + 1) p -
       X * derivative (reflectedRescaled e (l + 1) p) := by
   have htheta (F : ℝ⟦X⟧) (i : ℕ) : coeff i (X * derivative F) = (i : ℝ) * coeff i F := by
-    cases i with
-    | zero => simp
-    | succ i => rw [coeff_succ_X_mul, coeff_derivative]; push_cast; ring
+    cases i <;> simp [coeff_succ_X_mul, coeff_derivative, mul_comm]
   ext1 i
   simp only [map_sub, coeff_C_mul, htheta, reflectedRescaled, coeff_rescale, Polynomial.coeff_coe,
     Polynomial.coeff_reflect, Polynomial.coeff_derivative]
   by_cases hi : i ≤ l
   · rw [Polynomial.revAt_le hi, Polynomial.revAt_le (by lia),
-      show l - i + 1 = l + 1 - i by lia]
-    have hz : ((l - i : ℕ) : ℝ) = (l : ℝ) - i := Nat.cast_sub hi
-    rw [hz]
+      show l - i + 1 = l + 1 - i by lia, Nat.cast_sub hi]
     ring
   · rw [Polynomial.revAt_eq_self_of_lt (by lia),
       Polynomial.coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < i + 1), zero_mul, mul_zero]
     by_cases he : i = l + 1
     · subst i; push_cast; ring
-    · rw [Polynomial.revAt_eq_self_of_lt (by lia),
+    · simp [Polynomial.revAt_eq_self_of_lt (by lia : l + 1 < i),
         Polynomial.coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < i)]
-      ring
 
 private theorem reflect_first {G : ℕ → Polynomial ℝ} {s lam e : ℝ} (l : ℕ)
     (dg : ∀ u, (G u).natDegree = u)

@@ -125,25 +125,17 @@ theorem polynomialRowEGF_raySemigroupBasis_of_log_ode (a b : ℝ) {L : PowerSeri
     (hode : (1 - PowerSeries.C b * PowerSeries.X) * PowerSeries.derivative L =
       PowerSeries.C a) :
     polynomialRowEGF (raySemigroupBasis a b 1) = translationLahEGFSeries b L := by
-  let F := translationLahEGFSeries b L
   have hQ := factorialCoeff_joint_ode (translationLahEGFSeries_joint_ode a b hL hode)
-  have hzero : factorialCoeff F 0 = 1 := by
-    change factorialCoeff (translationLahEGFSeries b L) 0 = 1
-    rw [factorialCoeff, Nat.factorial_zero, Nat.cast_one, map_one, one_mul,
-      PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      constantCoeff_translationLahEGFSeries b hL]
-  have hrows (n : ℕ) : factorialCoeff F n = raySemigroupBasis a b 1 n := by
+  have hrows (n : ℕ) :
+      factorialCoeff (translationLahEGFSeries b L) n = raySemigroupBasis a b 1 n := by
     induction n with
-    | zero => simpa only [raySemigroupBasis_zero] using hzero
-    | succ n ih =>
-        rw [hQ, ih, raySemigroupBasis_succ, one_mul, mul_one]
-  apply factorialCoeff_ext
-  intro n
-  rw [factorialCoeff, coeff_polynomialRowEGF]
-  rw [← mul_assoc, ← map_mul, mul_inv_cancel₀
-    (show (n.factorial : ℝ) ≠ 0 from Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)),
-    map_one, one_mul]
-  exact (hrows n).symm
+    | zero =>
+      simp [factorialCoeff, PowerSeries.coeff_zero_eq_constantCoeff_apply,
+        constantCoeff_translationLahEGFSeries b hL]
+    | succ n ih => rw [hQ, ih, raySemigroupBasis_succ, one_mul, mul_one]
+  refine factorialCoeff_ext fun n => ?_
+  rw [hrows n, factorialCoeff, coeff_polynomialRowEGF, ← mul_assoc, ← map_mul,
+    mul_inv_cancel₀ (by positivity), map_one, one_mul]
 
 /-- The joint flow has constant-density translation measure for `b > 0`,
 and the translation atom for `b = 0`. -/

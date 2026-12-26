@@ -210,26 +210,17 @@ theorem posDef_of_continuous_of_det_ne_zero {n : Type*} [Fintype n] [DecidableEq
     (A : ℝ → Matrix n n ℝ) (hA : Continuous A) (hAsymm : ∀ x, (A x)ᵀ = A x)
     (hdet : ∀ x, (A x).det ≠ 0) {x₀ : ℝ} (hx₀ : (A x₀).PosDef) :
     ∀ x, (A x).PosDef := by
-  let S : Set ℝ := {x | ∀ v : n → ℝ, v ≠ 0 → 0 < v ⬝ᵥ A x *ᵥ v}
-  have hopen : IsOpen S := isOpen_setOf_forall_dotProduct_mulVec_pos.preimage hA
-  have hS : S = {x | (A x).PosSemidef} := by
-    ext x
-    change (∀ v : n → ℝ, v ≠ 0 → 0 < v ⬝ᵥ A x *ᵥ v) ↔ (A x).PosSemidef
-    constructor
-    · exact fun hx => (posDef_iff_dotProduct_mulVec.mpr
-        ⟨isHermitian_iff_isSymm.mpr (hAsymm x), by
-          simpa only [star_trivial] using hx⟩).posSemidef
-    · exact fun hx => (posDef_iff_dotProduct_mulVec.mp
-        (hx.posDef_iff_det_ne_zero.mpr (hdet x))).2
-  have hclopen : IsClopen S := ⟨by rw [hS]; exact isClosed_setOfPred_posSemidef.preimage hA, hopen⟩
-  have hx₀S : x₀ ∈ S := by
-    change ∀ v : n → ℝ, v ≠ 0 → 0 < v ⬝ᵥ A x₀ *ᵥ v
-    simpa only [star_trivial] using (posDef_iff_dotProduct_mulVec.mp hx₀).2
-  have hSuniv : S = Set.univ := hclopen.eq_univ ⟨x₀, hx₀S⟩
-  intro x
-  apply (show (A x).PosSemidef from ?_).posDef_iff_det_ne_zero.mpr (hdet x)
-  have hx : x ∈ S := by rw [hSuniv]; exact Set.mem_univ x
-  rwa [hS] at hx
+  have hiff (x : ℝ) : (A x).PosDef ↔ ∀ v : n → ℝ, v ≠ 0 → 0 < v ⬝ᵥ A x *ᵥ v := by
+    simp only [posDef_iff_dotProduct_mulVec, star_trivial, and_iff_right_iff_imp]
+    exact fun _ => hAsymm x
+  have hopen : IsOpen {x | (A x).PosDef} := by
+    simp_rw [hiff]
+    exact isOpen_setOf_forall_dotProduct_mulVec_pos.preimage hA
+  have hS : {x | (A x).PosDef} = A ⁻¹' {M | M.PosSemidef} :=
+    Set.ext fun x => ⟨(·.posSemidef), fun h => h.posDef_iff_det_ne_zero.mpr (hdet x)⟩
+  have hclopen : IsClopen {x | (A x).PosDef} :=
+    ⟨hS ▸ isClosed_setOfPred_posSemidef.preimage hA, hopen⟩
+  exact Set.eq_univ_iff_forall.1 (hclopen.eq_univ ⟨x₀, hx₀⟩)
 
 private theorem exists_real_transpose_mul_mul_eq_one_of_posDef {n : Type*}
     [Fintype n] [DecidableEq n] {H : Matrix n n ℝ} (hH : H.PosDef) :

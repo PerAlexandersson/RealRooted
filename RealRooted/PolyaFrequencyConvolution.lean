@@ -146,27 +146,7 @@ def lowerOnesFin (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
 lemma prefixRowStage_identity (N : ℕ) :
     prefixRowStage (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) N = lowerOnesFin N := by
   ext i j
-  have hiN : i.val ≤ N := Nat.le_of_lt_succ i.isLt
-  simp only [prefixRowStage, Matrix.of_apply, ite_eq_left hiN, lowerOnesFin, Matrix.one_apply]
-  by_cases hji : j ≤ i
-  · rw [ite_eq_left hji]
-    have hfilter : {k ∈ Finset.Iic i | k = j} = {j} := by
-      ext k
-      constructor
-      · exact fun hk => Finset.mem_singleton.mpr (Finset.mem_filter.mp hk).2
-      · intro hk
-        have hkj := Finset.mem_singleton.mp hk
-        subst k
-        exact Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr hji, rfl⟩
-    rw [Finset.sum_boole, hfilter]
-    simp
-  · rw [ite_eq_right hji]
-    apply Finset.sum_eq_zero
-    intro k hk
-    simp only [ite_eq_right_iff]
-    intro hkj
-    subst k
-    exact (hji (Finset.mem_Iic.mp hk)).elim
+  simp [prefixRowStage, lowerOnesFin, Matrix.one_apply, Fin.is_le i]
 
 /-- Every finite lower-triangular constant-one matrix is totally nonnegative. -/
 theorem lowerOnesFin_isTotallyNonneg (N : ℕ) :

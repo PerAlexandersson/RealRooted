@@ -400,16 +400,11 @@ theorem polarLag_endpoints (p q : ℝ[X]) (u v b a lam : ℝ) {m : ℕ}
   have hV : (C b * X + C (-a) * X ^ 2).natDegree ≤ 2 := by compute_degree
   have hL : (C lam * X).natDegree ≤ 1 := by compute_degree
   refine ⟨natDegree_step_le (δ := 0) hU hV hL hp hq (by simp), ?_, ?_⟩
-  · dsimp only [r]
-    rw [coeff_step_succ (δ := 0) hU hV hL hp hq (by simp)]
+  · rw [coeff_step_succ (δ := 0) hU hV hL hp hq (by simp)]
     norm_num [coeff_add, coeff_C_mul, coeff_C, coeff_X, coeff_X_pow]
-  · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
-    dsimp only [r]
-    rw [coeff_add, add_comm (_ * q) (_ * q.derivative),
-      coeff_quadratic_derivative_add_linear_mul_succ,
-      show C lam * X * p = C lam * (X * p) by ring, coeff_C_mul, coeff_X_mul]
-    simp only [Nat.add_sub_cancel]
-    push_cast
+  · rw [coeff_step (δ := 0) hm hU hV hL hp hq (by simp)]
+    norm_num [coeff_C_mul, coeff_C, coeff_X, coeff_X_pow, hm]
+    left
     ring
 
 end RealRooted.BandOne

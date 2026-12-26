@@ -146,15 +146,10 @@ theorem posSemidef_quadratic_pencil_transport_canonical {ι : Type*} [Finite ι]
         quadraticPencilTransportCrossBlock H₀ H₂ S Z a b c d +
         (quadraticPencilTransportCrossBlock H₀ H₂ S Z a b c d)ᵀ +
         |a * d - b * c| • Z := by
-  have had := mul_nonneg ha hd
-  have hbc := mul_nonneg hb hc
-  have hmin := le_min had hbc
-  have hr : min (a * d) (b * c) ^ 2 ≤ (b * d) * (a * c) := by
-    simpa only [pow_two, mul_assoc, mul_comm, mul_left_comm] using
-      mul_le_mul (min_le_left (a * d) (b * c)) (min_le_right (a * d) (b * c))
-        hmin had
+  have hmin := le_min (mul_nonneg ha hd) (mul_nonneg hb hc)
   simpa only [quadraticPencilTransportCrossBlock, sub_two_mul_min_eq_abs] using
-    posSemidef_quadratic_pencil_transport_of_sq_le hZ hB h₁ ha hb hc hd hr
+    posSemidef_quadratic_pencil_transport_of_sq_le hZ hB h₁ ha hb hc hd (r := min (a * d) (b * c))
+      (by nlinarith [min_le_left (a * d) (b * c), min_le_right (a * d) (b * c), mul_nonneg hb hc])
 
 /-- The coefficient action of successive scalar substitutions is multiplication of
 their two-by-two matrices, in the order of application. -/

@@ -104,21 +104,13 @@ theorem radialSchurMinor_eq_norm_pow_mul_conjugateProduct {p : ℂ[X]} (hp : p �
   have hdeg : q.natDegree = p.natDegree := natDegree_mul_C (inv_ne_zero hlc)
   have hcoeff : (fun j => p.leadingCoeff * q.coeff j) = p.coeff := by
     funext j
-    dsimp [q]
-    rw [coeff_mul_C, mul_left_comm, mul_inv_cancel₀ hlc, mul_one]
+    simp only [q, coeff_mul_C]
+    field_simp
   have hroots : q.conjugateProduct = p.conjugateProduct := by
-    have hqroots : q.roots = p.roots := by
-      dsimp [q]
-      rw [mul_comm, roots_C_mul _ (inv_ne_zero hlc)]
-    simp only [conjugateProduct, conjugateProducts, hqroots]
-  calc
-    _ = C ((‖p.leadingCoeff‖ : ℂ) ^ (2 * p.natDegree)) *
-        radialSchurMinor q.coeff p.natDegree p.natDegree := by
-      simpa only [hcoeff] using
-        radialSchurMinor_const_mul q.coeff p.natDegree p.natDegree p.leadingCoeff
-    _ = C ((‖p.leadingCoeff‖ : ℂ) ^ (2 * p.natDegree)) * q.conjugateProduct := by
-      rw [← hdeg, radialSchurMinor_eq_conjugateProduct hq]
-    _ = _ := by rw [hroots]
+    simp only [conjugateProduct, conjugateProducts, q, mul_comm p,
+      roots_C_mul _ (inv_ne_zero hlc)]
+  rw [← hcoeff, radialSchurMinor_const_mul, ← hdeg, radialSchurMinor_eq_conjugateProduct hq,
+    hroots]
 
 /-- The determinant identity as exact polynomial division, including the
 zero-radius specialization where division of numerical values is undefined. -/

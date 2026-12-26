@@ -269,22 +269,14 @@ theorem rationalSubstitution_splits_iff {A B p : ℝ[X]}
   constructor
   · intro hH
     have hps := splits_of_rationalSubstitution_splits hp hB hcop hratio hH
-    refine ⟨hps, ?_⟩
-    intro r hr
-    have hfactor : A - C r * B ∣ rationalSubstitution A B p := by
-      rw [rationalSubstitution_eq_prod_of_splits hps]
-      exact dvd_mul_of_dvd_right
-        (Multiset.dvd_prod (Multiset.mem_map.mpr ⟨r, hr, rfl⟩)) _
-    exact hH.of_dvd (rationalSubstitution_ne_zero hp hratio) hfactor
+    refine ⟨hps, fun r hr => hH.of_dvd (rationalSubstitution_ne_zero hp hratio) ?_⟩
+    rw [rationalSubstitution_eq_prod_of_splits hps]
+    exact dvd_mul_of_dvd_right
+      (Multiset.dvd_prod (Multiset.mem_map.mpr ⟨r, hr, rfl⟩)) _
   · rintro ⟨hps, hfactors⟩
     rw [rationalSubstitution_eq_prod_of_splits hps]
-    apply Polynomial.Splits.mul (Polynomial.Splits.C _)
-    refine Multiset.prod_induction (fun q : ℝ[X] => q.Splits) _
-      (fun _ _ ha hb => Polynomial.Splits.mul ha hb) Polynomial.Splits.one ?_
-    intro q hq
-    simp only [Multiset.mem_map] at hq
-    obtain ⟨r, hr, rfl⟩ := hq
-    exact hfactors r hr
+    exact (Polynomial.Splits.C _).mul
+      (Polynomial.Splits.multisetProd (Multiset.forall_mem_map_iff.mpr hfactors))
 
 /-- A root of the source with nonconstant fiber is a rational image of a root
 of the cleared substitution. -/
@@ -392,21 +384,13 @@ theorem quadratic_fiber_splits_iff (s r : ℝ) :
   by_cases hr : r = 0
   · subst r
     simp [Polynomial.Splits.X]
+  have hne : -r * s ^ 2 ≠ 0 := mul_ne_zero (neg_ne_zero.mpr hr) (pow_ne_zero 2 hs)
   rw [quadratic_fiber_eq]
-  constructor
-  · intro hsplit
-    by_contra hdisc
-    apply quadraticPoly_not_splits_of_discrim_neg
-      (mul_ne_zero (neg_ne_zero.mpr hr) (pow_ne_zero 2 hs))
-      (show discrim (-r * s ^ 2) (1 - 2 * s * r) (-r) < 0 by
-        simp only [discrim]
-        nlinarith)
-      hsplit
-  · intro hdisc
-    apply quadraticPoly_splits_of_discrim_nonneg
-      (mul_ne_zero (neg_ne_zero.mpr hr) (pow_ne_zero 2 hs))
-    simp only [discrim]
-    nlinarith
+  refine ⟨fun hsplit => not_lt.mp fun hdisc =>
+      quadraticPoly_not_splits_of_discrim_neg hne ?_ hsplit,
+    fun hdisc => quadraticPoly_splits_of_discrim_nonneg hne ?_⟩ <;>
+  simp only [discrim] <;>
+  nlinarith
 
 /-- **Quadratic substitution criterion.** The transform splits exactly when
 the source splits and every source root satisfies `1 - 4sr ≥ 0`. -/

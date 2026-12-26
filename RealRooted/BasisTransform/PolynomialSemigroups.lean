@@ -322,21 +322,11 @@ theorem raySemigroupBasis_differential (a b t : ℝ) (n : ℕ) :
   | succ n ih =>
       have ihd := congrArg derivative ih
       rw [raySemigroupBasis_succ]
-      simp only [derivative_mul, derivative_X, derivative_C, derivative_one,
-        zero_mul, zero_add, mul_zero, add_zero, map_add,
-        Nat.cast_add]
-      simp only [derivative_add, derivative_mul, derivative_X, derivative_C,
-        zero_mul, zero_add, add_zero] at ihd
-      push_cast
-      have hC : C (t * (a + b * (n : ℝ))) =
-          C (t * a) + C (b * t) * C (n : ℝ) := by
-        simp only [map_mul, map_add, map_natCast]
-        ring
-      rw [hC]
-      simp only [map_one, one_mul] at ihd ⊢
+      simp only [derivative_mul, derivative_natCast, derivative_X, derivative_C, derivative_one,
+        zero_mul, zero_add, mul_zero, add_zero, map_add, map_mul, map_natCast, map_one,
+        Nat.cast_add, Nat.cast_one] at ih ihd ⊢
       linear_combination
-        (X + C (t * a) + C (b * t) * C (n : ℝ) + C (b * t)) * ih +
-          C (b * t) * X * ihd
+        (X + C t * C a + C b * C t * n + C b * C t) * ih + C b * C t * X * ihd
 
 /-- The ray semigroup intertwines the Euler operator with its infinitesimal
 generator: `T (X p') = (X + t a) (T p)' + b t X (T p)''`.

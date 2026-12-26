@@ -97,26 +97,17 @@ private theorem isSkewSumWord_of_sameOrderType_append {s₁ s₂ : List α} {p :
     (e₁ : s₁ ≠ []) (e₂ : s₂ ≠ []) (hlt : ∀ x ∈ s₁, ∀ y ∈ s₂, y < x)
     (h : (s₁ ++ s₂).SameOrderType p) : p.IsSkewSumWord := by
   have hlen := sameOrderType_length h
-  have h₁ : 0 < s₁.length := List.length_pos_iff.mpr e₁
-  have h₂ : 0 < s₂.length := List.length_pos_iff.mpr e₂
   rw [List.length_append] at hlen
-  refine ⟨s₁.length, by lia, h₁, ?_⟩
-  intro x hx y hy
+  have h₁ := List.length_pos_iff.mpr e₁
+  have h₂ := List.length_pos_iff.mpr e₂
+  refine ⟨s₁.length, by lia, h₁, fun x hx y hy => ?_⟩
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hy
-  simp only [List.length_take, List.length_drop] at hi hj
-  simp only [List.getElem_take, List.getElem_drop]
-  have hi' : i < (s₁ ++ s₂).length := by
-    rw [List.length_append]
-    lia
-  have hj' : s₁.length + j < (s₁ ++ s₂).length := by
-    rw [List.length_append]
-    lia
-  have key := (sameOrderType_getElem_lt_iff h hj' hi').mp
-  apply key
+  simp only [List.length_take, List.length_drop, List.getElem_take, List.getElem_drop] at hi hj ⊢
+  refine (sameOrderType_getElem_lt_iff h (i := s₁.length + j) (j := i) (by simp; lia)
+    (by simp; lia)).mp ?_
   rw [List.getElem_append_right (by lia), List.getElem_append_left (by lia)]
-  simp only [Nat.add_sub_cancel_left]
-  exact hlt _ (List.getElem_mem _) _ (List.getElem_mem _)
+  simpa only [Nat.add_sub_cancel_left] using hlt _ (List.getElem_mem _) _ (List.getElem_mem _)
 
 /-- If `p` is not a direct sum word and every entry of `a` is below every entry of `b`,
 then `p` occurs in `a ++ b` exactly when it occurs in `a` or in `b`. -/

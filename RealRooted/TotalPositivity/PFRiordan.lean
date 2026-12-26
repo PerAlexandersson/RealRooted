@@ -178,26 +178,11 @@ theorem production_hasTotallyNonnegativeLeadingTruncations
     {d K : ℕ → ℝ} (hd : IsPolyaFreqSeq d) (hK : IsPolyaFreqSeq K) :
     HasTotallyNonnegativeLeadingTruncations (production d K) := by
   intro N
-  rw [production_eq_toeplitz_mul_oneToeplitz]
-  change
-    (Matrix.submatrix
-      (Matrix.of
-        (LowerTriangularMatrix.mul (lowerToeplitz d) (oneToeplitz K)))
-      (Fin.val : Fin (N + 1) → ℕ)
-      (Fin.val : Fin (N + 1) → ℕ)).IsTotallyNonneg
-  rw [LeftProductionMatrix.truncation_mul
-    (toeplitz_isLowerTriangular d) (oneToeplitz_isLowerTriangular K)]
-  apply Matrix.IsTotallyNonneg.mul
-  · have hd' :
-        ((toeplitz d).submatrix
-          (Fin.val : Fin (N + 1) → ℕ)
-          (Fin.val : Fin (N + 1) → ℕ)).IsTotallyNonneg :=
-      hd.submatrix Fin.val_strictMono Fin.val_strictMono
-    convert hd' using 1
-    ext i j
-    rfl
-  · exact LeftProductionMatrix.prefixIdentity_fin_isTotallyNonneg
-      hK 1 (N + 1)
+  rw [production_eq_toeplitz_mul_oneToeplitz, leadingTruncation,
+    LeftProductionMatrix.truncation_mul (toeplitz_isLowerTriangular d)
+      (oneToeplitz_isLowerTriangular K)]
+  exact Matrix.IsTotallyNonneg.mul (hd.submatrix Fin.val_strictMono Fin.val_strictMono)
+    (LeftProductionMatrix.prefixIdentity_fin_isTotallyNonneg hK 1 (N + 1))
 
 /-- The polynomial whose coefficients are row `n` of the Riordan array. -/
 def rowPolynomial (d K : ℕ → ℝ) (n : ℕ) : ℝ[X] :=
