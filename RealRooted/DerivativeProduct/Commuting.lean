@@ -183,26 +183,20 @@ theorem mapsRealRootedIn_normalForm {v : ℝ[X]} (hv : IsRealRootedIn (Icc (-1) 
 theorem isRealRootedIn_of_mapsRealRootedIn_normalForm {v : ℝ[X]} (hv : v ≠ 0)
     (h : MapsRealRootedIn (normalForm 0 v) 2 univ univ) :
     IsRealRootedIn (Icc (-1) 0) v := by
-  have hw : (X * (X + 1) : ℝ[X]) ≠ 0 :=
-    mul_ne_zero X_ne_zero (by simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero)
+  have hw : (X * (X + 1) : ℝ[X]) ≠ 0 := Monic.ne_zero (by monicity!)
   have haff (a b : ℝ) : (betaProduct 2 v (C a + C b * X)).Splits := by
     let p : ℝ[X] := X * (C a + C (b / 2) * X)
     have hder : p.derivative = C a + C b * X := by
-      dsimp [p]
-      apply Polynomial.funext
-      intro x
-      norm_num [derivative_mul]
+      refine Polynomial.funext fun x => ?_
+      norm_num [p, derivative_mul]
       ring
     have hs : p.Splits := Splits.X.mul (Splits.of_natDegree_le_one (by compute_degree))
     by_cases hp : p = 0
-    · have hzero : C a + C b * X = 0 := by rw [← hder, hp, derivative_zero]
-      rw [hzero, betaProduct, derivProduct_zero_right]
+    · rw [← hder, hp, derivative_zero, betaProduct, derivProduct_zero_right]
       exact Splits.zero
-    have hres : (normalForm 0 v p).Splits := by
-      rcases h p (by dsimp [p]; compute_degree) (IsRealRootedIn.univ_iff.mpr ⟨hp, hs⟩)
-        with hz | hs
-      · rw [hz]; exact Splits.zero
-      · exact hs.splits
+    have hres : (normalForm 0 v p).Splits :=
+      (h p (by dsimp [p]; compute_degree) (IsRealRootedIn.univ_iff.mpr ⟨hp, hs⟩)).elim
+        (fun hz => by simp [hz]) (·.splits)
     simp only [normalForm_apply, map_zero, zero_mul, zero_add, hder] at hres
     exact (splits_mul'.mp hres).2.resolve_right hw
   have hr := isRealRootedIn_of_splits_derivProduct_affine natDegree_X_mul_X_add_one_le
