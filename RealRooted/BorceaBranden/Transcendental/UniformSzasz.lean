@@ -22,7 +22,7 @@ variable {σ : Type*} [Fintype σ]
 
 omit [Fintype σ] in
 open _root_.MvPolynomial in
-private lemma hasDerivAt_eval_update [DecidableEq σ] (i : σ) (z : σ → ℂ)
+private theorem hasDerivAt_eval_update [DecidableEq σ] (i : σ) (z : σ → ℂ)
     (p : MvPolynomial σ ℂ) (x : ℂ) :
     HasDerivAt (fun y : ℂ => eval (Function.update z i y) p)
       (eval (Function.update z i x) (pderiv i p)) x := by
@@ -36,20 +36,13 @@ private lemma hasDerivAt_eval_update [DecidableEq σ] (i : σ) (z : σ → ℂ)
       · subst hji; simpa using hasDerivAt_id' x
       · simpa [Function.update_of_ne hji, Pi.single_apply, hji] using
           hasDerivAt_const x (z j)
-    have heq :
-        eval (Function.update z i x) (pderiv i (p * X j)) =
-          eval (Function.update z i x) (pderiv i p) * Function.update z i x j +
-            eval (Function.update z i x) p *
-              Pi.single (M := fun _ => ℂ) i 1 j := by
-      rw [pderiv_mul]
-      simp only [map_add, map_mul, eval_X]
-      by_cases hji : j = i
-      · subst hji
-        simp
-      · simp [hji]
     convert hp.fun_mul hj using 1
     · funext y
       simp
+    · by_cases hji : j = i
+      · subst hji
+        simp [mul_comm, add_comm]
+      · simp [hji, mul_comm]
 
 omit [Fintype σ] in
 private theorem norm_eval_le_specializeZero_add [Finite σ]

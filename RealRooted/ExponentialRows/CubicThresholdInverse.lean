@@ -38,21 +38,13 @@ private theorem impossible_positive_three_term {u : ℕ → ℝ} {b c : ℝ}
   let δ := 2 * Real.sqrt c - b
   have hδ : 0 < δ := sub_pos.mpr hb
   have hr (n : ℕ) : 0 < r n := div_pos (hu _) (hu _)
-  have hrec' (n : ℕ) : r (n + 1) ≤ b - c / r n := by
-    dsimp [r]
-    apply (div_le_iff₀ (hu (n + 1))).mpr
-    have h := hrec n
-    convert h using 1
-    field_simp [(hu n).ne', (hu (n + 1)).ne']
-  have ham (n : ℕ) : 2 * Real.sqrt c ≤ r n + c / r n := by
-    have h : 2 * Real.sqrt c * r n ≤ (r n) ^ 2 + c := by
-      nlinarith [sq_nonneg (r n - Real.sqrt c), Real.sq_sqrt hc.le]
-    apply (le_div_iff₀ (hr n)).mpr at h
-    convert h using 1
-    field_simp
   have hdec (n : ℕ) : r (n + 1) + δ ≤ r n := by
-    dsimp [δ]
-    linarith [hrec' n, ham n]
+    dsimp only [r, δ]
+    rw [div_add' _ _ _ (hu _).ne', div_le_div_iff₀ (hu _) (hu _)]
+    have h : u (n + 1 + 1) ≤ b * u (n + 1) - c * u n := hrec n
+    nlinarith [mul_le_mul_of_nonneg_left h (hu n).le,
+      sq_nonneg (u (n + 1) - Real.sqrt c * u n),
+      (by rw [mul_pow, Real.sq_sqrt hc.le] : (Real.sqrt c * u n) ^ 2 = c * u n ^ 2)]
   have hsum (n : ℕ) : r n + (n : ℝ) * δ ≤ r 0 := by
     induction n with
     | zero => simp
@@ -60,8 +52,7 @@ private theorem impossible_positive_three_term {u : ℕ → ℝ} {b c : ℝ}
       push_cast
       nlinarith [hdec n]
   obtain ⟨n, hn⟩ := exists_nat_gt (r 0 / δ)
-  have hn' := (div_lt_iff₀ hδ).mp hn
-  nlinarith [hsum n, hr n]
+  nlinarith [hsum n, hr n, (div_lt_iff₀ hδ).mp hn]
 
 open PowerSeries
 

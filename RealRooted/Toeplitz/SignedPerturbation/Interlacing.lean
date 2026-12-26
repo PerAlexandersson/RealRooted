@@ -179,26 +179,17 @@ theorem grid_sign (hR : 0 ≤ R) (hA : perturbationA s c R ≤ R ^ 2 - 1)
   have hsin : 0 < Real.sin (gridAngle m j) := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
   obtain ⟨hρ0, hρR, hphi⟩ := rho_spec (s := s) (c := c) (θ := gridAngle m j) hR hA
   have h := sin_mul_row_eval hθ hR hA (m + 1)
-  have e : ∀ k : ℕ, (((m + 1 : ℕ) : ℝ) + 1 - k) = (m : ℝ) + 2 - k := fun k => by
-    push_cast; ring
-  simp only [e] at h
+  push_cast [add_assoc, one_add_one_eq_two] at h
   rw [sum_sin_eq, mul_gridAngle, sin_nat_mul_pi_add_half, cos_nat_mul_pi_add_half, zero_mul,
     sub_zero] at h
   have hRr := half_pow_le_sum_cos hθ hR hA hB (m + 1) (gridAngle m j)
   have hpos : 0 < Real.sin (gridAngle m j) * rho s c R (gridAngle m j) ^ (m + 1) :=
     mul_pos hsin (pow_pos hρ0 _)
-  have h2 : Real.sin (gridAngle m j) * rho s c R (gridAngle m j) ^ (m + 1) *
-      ((-1 : ℝ) ^ j * (row s c (m + 1)).eval (lam s c R (gridAngle m j))) =
-      ∑ k ∈ Finset.range (m + 2), invCoeff s c R (gridAngle m j) k *
-        Real.cos (k * gridAngle m j) := by
-    have hsq : ((-1 : ℝ) ^ j) * (-1) ^ j = 1 := by rw [← mul_pow]; simp
-    calc _ = (-1 : ℝ) ^ j * (Real.sin (gridAngle m j) * (rho s c R (gridAngle m j) ^ (m + 1) *
-          (row s c (m + 1)).eval (lam s c R (gridAngle m j)))) := by ring
-      _ = _ := by rw [h]; linear_combination (∑ k ∈ Finset.range (m + 2),
-          invCoeff s c R (gridAngle m j) k * Real.cos (k * gridAngle m j)) * hsq
+  have hsq : ((-1 : ℝ) ^ j) * (-1) ^ j = 1 := by rw [← mul_pow]; simp
   refine (mul_pos_iff_of_pos_left hpos).mp ?_
-  rw [h2]
-  exact lt_of_lt_of_le (by positivity) hRr
+  refine lt_of_lt_of_le (by positivity) (hRr.trans_eq ?_)
+  linear_combination -(-1 : ℝ) ^ j * h - (∑ k ∈ Finset.range (m + 2),
+    invCoeff s c R (gridAngle m j) k * Real.cos (k * gridAngle m j)) * hsq
 
 theorem neg_one_pow_mul_cos_pos {x : ℝ} (j : ℕ) (hlo : (j : ℝ) * Real.pi - Real.pi / 2 < x)
     (hhi : x < j * Real.pi + Real.pi / 2) : 0 < (-1 : ℝ) ^ j * Real.cos x := by

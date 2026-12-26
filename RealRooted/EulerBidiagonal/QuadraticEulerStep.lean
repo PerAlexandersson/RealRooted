@@ -454,26 +454,15 @@ theorem hasNonnegCoeffs_generalStep
   intro n
   cases n with
   | zero =>
-      rw [coeff_zero_generalStep]
-      exact mul_nonneg (mul_nonneg (mul_nonneg hκ ha) hb) (hqcoeff 0)
+    rw [coeff_zero_generalStep]
+    exact mul_nonneg (by positivity) (hqcoeff 0)
   | succ k =>
-      rw [coeff_generalStep]
-      by_cases hk : k ≤ m
-      · apply add_nonneg
-        · exact mul_nonneg
-            (mul_nonneg (mul_nonneg hκ (by positivity)) (by positivity))
-            (hqcoeff (k + 1))
-        · exact mul_nonneg (hell k hk) (hqcoeff k)
-      · have hkm : m < k := lt_of_not_ge hk
-        have hqk : q.coeff k = 0 := by
-          apply coeff_eq_zero_of_natDegree_lt
-          rwa [hqdeg]
-        have hqk1 : q.coeff (k + 1) = 0 := by
-          apply coeff_eq_zero_of_natDegree_lt
-          rw [hqdeg]
-          lia
-        rw [hqk, hqk1]
-        simp
+    rw [coeff_generalStep]
+    by_cases hk : k ≤ m
+    · exact add_nonneg (mul_nonneg (by positivity) (hqcoeff _)) (mul_nonneg (hell k hk) (hqcoeff k))
+    · rw [coeff_eq_zero_of_natDegree_lt (p := q) (n := k) (by lia),
+        coeff_eq_zero_of_natDegree_lt (p := q) (n := k + 1) (by lia)]
+      simp
 
 theorem generalStep_sign_of_input_sign
     (κ a b u v : ℝ) (q : ℝ[X]) (σ : ℝ) (j : ℕ)

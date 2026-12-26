@@ -161,33 +161,21 @@ private theorem hasNonnegCoeffs_divX_of_splits_roots_nonpos_eval_zero_pos
     {q : ℝ[X]} (hqNe : q ≠ 0) (hqSplits : q.Splits)
     (hq0 : q.coeff 0 = 0) (hqNonpos : ∀ r, q.IsRoot r → r ≤ 0)
     (hdivEval : 0 < q.divX.eval 0) : HasNonnegCoeffs q.divX := by
-  have hdivNe : q.divX ≠ 0 := by
-    intro hzero
-    rw [hzero, Polynomial.eval_zero] at hdivEval
-    exact (lt_irrefl 0 hdivEval).elim
+  have hdivNe : q.divX ≠ 0 := fun h => by simp [h] at hdivEval
   have hdivSplits : q.divX.Splits :=
     (DegreeDropReversal.splits_iff_divX_splits_of_coeff_zero hq0).1 hqSplits
-  have hdivRootsNonpos : ∀ r ∈ q.divX.roots, r ≤ 0 := by
-    intro r hr
-    apply hqNonpos r
-    apply (Polynomial.mem_roots hqNe).mp
-    rw [roots_eq_zero_cons_divX_of_coeff_zero hqNe hq0]
-    simp [hr]
-  have hdivRootsNeg : ∀ r ∈ q.divX.roots, r < 0 := by
-    intro r hr
-    refine lt_of_le_of_ne (hdivRootsNonpos r hr) fun hr0 => ?_
-    subst r
-    have hroot : q.divX.IsRoot 0 := (Polynomial.mem_roots hdivNe).mp hr
-    change q.divX.eval 0 = 0 at hroot
-    linarith
+  have hdivRootsNonpos : ∀ r ∈ q.divX.roots, r ≤ 0 := fun r hr =>
+    hqNonpos r ((Polynomial.mem_roots hqNe).mp
+      (by simp [roots_eq_zero_cons_divX_of_coeff_zero hqNe hq0, hr]))
   have hprodPos : 0 < (q.divX.roots.map (0 - ·)).prod := by
-    refine Multiset.prod_pos ?_
-    simp_all
-  have hdivPos : HasPosLeadingCoeff q.divX := by
-    rw [Polynomial.Splits.eval_eq_prod_roots hdivSplits 0] at hdivEval
-    exact (mul_pos_iff_of_pos_right hprodPos).mp hdivEval
+    refine Multiset.prod_pos fun a ha => ?_
+    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp ha
+    rcases (hdivRootsNonpos r hr).lt_or_eq with h | rfl
+    · linarith
+    · exact absurd ((Polynomial.mem_roots hdivNe).mp hr) hdivEval.ne'
+  rw [Polynomial.Splits.eval_eq_prod_roots hdivSplits 0] at hdivEval
   exact ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hdivSplits).2
-    ⟨hdivPos, hdivRootsNonpos⟩).1
+    ⟨(mul_pos_iff_of_pos_right hprodPos).mp hdivEval, hdivRootsNonpos⟩).1
 
 /-- In a positive-degree odd-shape Routh step, the reduced input precedes the
 old odd input and has nonnegative coefficients. -/

@@ -113,29 +113,22 @@ theorem hasNondegenerateDominance_banded_products {N r : ℕ} (Q : ℂ[X])
     (hroot : ∀ t ∈ D, ∀ i, Q.eval (z i t) = t * z i t ^ r) :
     Complex.HasNondegenerateDominance (univ.powersetCard r)
       (fun I t => -Q.coeff 0 * ∏ i ∈ I, -(z i t)⁻¹) D := by
-  by_cases hD : D.Nonempty
-  · obtain ⟨t₀, ht₀⟩ := hD
-    have hDn : D.Infinite := infinite_of_mem_nhds t₀ (hDo.mem_nhds ht₀)
-    have hn (t : ℂ) (ht : t ∈ D) (i : Fin N) : z i t ≠ 0 :=
-      banded_root_ne_zero_of_eval Q hr hQ (hroot t ht i)
-    let α (i : Fin N) (t : ℂ) := -(z i t)⁻¹
-    apply hasNondegenerateDominance_subset_products r (-Q.coeff 0)
-      (neg_ne_zero.mpr hQ) α hDc
-      (fun i t ht => ((hz i t ht).inv (hn t ht i)).neg)
-      (fun t ht i => neg_ne_zero.mpr (inv_ne_zero (hn t ht i)))
-    intro i j hij c _ heq
-    have hc (t : ℂ) (ht : t ∈ D) : z j t = c * z i t := by
-      have he := heq ht
-      dsimp only [α] at he
-      field_simp [hn t ht i, hn t ht j] at he
-      linear_combination -he
-    have hc1 := eq_one_of_banded_roots_proportional Q hr hQ hprim hDn
-      (z i) (z j) c (fun t ht => hroot t ht i) (fun t ht => hroot t ht j) hc
-    exact hij (hinj t₀ ht₀ (by simpa only [hc1, one_mul] using (hc t₀ ht₀).symm))
-  · have he : D = ∅ := Set.not_nonempty_iff_eq_empty.mp hD
-    subst D
-    intro I _ J _ _ c _ _
-    simp only [mem_empty_iff_false, false_and, ofPred_false, interior_empty]
+  rcases D.eq_empty_or_nonempty with rfl | ⟨t₀, ht₀⟩
+  · simp [Complex.HasNondegenerateDominance]
+  have hn (t : ℂ) (ht : t ∈ D) (i : Fin N) : z i t ≠ 0 :=
+    banded_root_ne_zero_of_eval Q hr hQ (hroot t ht i)
+  apply hasNondegenerateDominance_subset_products r (-Q.coeff 0) (neg_ne_zero.mpr hQ)
+    (fun i t => -(z i t)⁻¹) hDc (fun i t ht => ((hz i t ht).inv (hn t ht i)).neg)
+    (fun t ht i => neg_ne_zero.mpr (inv_ne_zero (hn t ht i)))
+  intro i j hij c _ heq
+  have hc (t : ℂ) (ht : t ∈ D) : z j t = c * z i t := by
+    have he := heq ht
+    field_simp [hn t ht i, hn t ht j] at he
+    linear_combination -he
+  have hc1 := eq_one_of_banded_roots_proportional Q hr hQ hprim
+    (infinite_of_mem_nhds t₀ (hDo.mem_nhds ht₀)) (z i) (z j) c
+    (fun t ht => hroot t ht i) (fun t ht => hroot t ht j) hc
+  exact hij (hinj t₀ ht₀ (by simpa only [hc1, one_mul] using (hc t₀ ht₀).symm))
 
 /-- A tie between dominant root subsets gives a liminf zero limit for a primitive
 banded symbol. Local analytic roots and their complete factorization are explicit

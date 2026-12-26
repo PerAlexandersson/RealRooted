@@ -217,68 +217,50 @@ private lemma ratio_limit_nonneg {w : ℕ → ℝ} (hw : ∀ m, 0 < w m) {L : �
     (h : Tendsto (fun m => w (m + 1) / w m) atTop (𝓝 L)) : 0 ≤ L :=
   ge_of_tendsto' h fun _ => (div_pos (hw _) (hw _)).le
 
-private lemma growth_upper {w : ℕ → ℝ} (hw : ∀ m, 0 < w m) {L : ℝ}
+private theorem growth_upper {w : ℕ → ℝ} (hw : ∀ m, 0 < w m) {L : ℝ}
     (h : Tendsto (fun m => w (m + 1) / w m) atTop (𝓝 L)) {δ : ℝ} (hδ : 0 < δ) :
     ∃ C, 0 < C ∧ ∀ m, w m ≤ C * (L + δ) ^ m := by
-  have hL := ratio_limit_nonneg hw h
-  have hq : 0 < L + δ := by linarith
+  have hq : 0 < L + δ := by linarith [ratio_limit_nonneg hw h]
   obtain ⟨M, hM⟩ :=
     eventually_atTop.1 (h.eventually (gt_mem_nhds (show L < L + δ by linarith)))
-  set C := ∑ m ∈ Finset.range (M + 1), w m / (L + δ) ^ m with hC
+  set C := ∑ m ∈ Finset.range (M + 1), w m / (L + δ) ^ m
   have hle : ∀ m ≤ M, w m / (L + δ) ^ m ≤ C := fun m hm =>
     Finset.single_le_sum (f := fun m => w m / (L + δ) ^ m)
       (fun i _ => (div_pos (hw i) (pow_pos hq i)).le) (Finset.mem_range.2 (by lia))
-  have hCpos : 0 < C := lt_of_lt_of_le (div_pos (hw 0) (pow_pos hq 0)) (hle 0 (Nat.zero_le _))
-  refine ⟨C, hCpos, fun m => ?_⟩
-  rcases le_or_gt m M with hm | hm
-  · have := hle m hm
-    rwa [div_le_iff₀ (pow_pos hq m)] at this
-  · induction m, hm.le using Nat.le_induction with
-    | base => have := hle M le_rfl; rwa [div_le_iff₀ (pow_pos hq M)] at this
+  refine ⟨C, lt_of_lt_of_le (div_pos (hw 0) (pow_pos hq 0)) (hle 0 M.zero_le), fun m => ?_⟩
+  rcases le_total m M with hm | hm
+  · exact (div_le_iff₀ (pow_pos hq m)).1 (hle m hm)
+  · induction m, hm using Nat.le_induction with
+    | base => exact (div_le_iff₀ (pow_pos hq M)).1 (hle M le_rfl)
     | succ m hMm ih =>
       have h1 := hM m hMm
       rw [div_lt_iff₀ (hw m)] at h1
-      have ih' : w m ≤ C * (L + δ) ^ m := by
-        rcases eq_or_lt_of_le hMm with h | h
-        · have := hle m h.ge; rwa [div_le_iff₀ (pow_pos hq m)] at this
-        · exact ih h
-      calc w (m + 1) ≤ (L + δ) * w m := h1.le
-        _ ≤ (L + δ) * (C * (L + δ) ^ m) := mul_le_mul_of_nonneg_left ih' hq.le
-        _ = C * (L + δ) ^ (m + 1) := by ring
+      rw [pow_succ]
+      nlinarith [pow_pos hq m]
 
-private lemma growth_lower {w : ℕ → ℝ} (hw : ∀ m, 0 < w m) {L : ℝ}
+private theorem growth_lower {w : ℕ → ℝ} (hw : ∀ m, 0 < w m) {L : ℝ}
     (h : Tendsto (fun m => w (m + 1) / w m) atTop (𝓝 L))
     {δ : ℝ} (hδ : 0 < δ) (hLδ : 0 < L - δ) :
     ∃ c, 0 < c ∧ ∀ m, c * (L - δ) ^ m ≤ w m := by
-  have hq := hLδ
   obtain ⟨M, hM⟩ :=
     eventually_atTop.1 (h.eventually (lt_mem_nhds (show L - δ < L by linarith)))
-  set S := ∑ m ∈ Finset.range (M + 1), (L - δ) ^ m / w m with hS
+  set S := ∑ m ∈ Finset.range (M + 1), (L - δ) ^ m / w m
   have hle : ∀ m ≤ M, (L - δ) ^ m / w m ≤ S := fun m hm =>
     Finset.single_le_sum (f := fun m => (L - δ) ^ m / w m)
-      (fun i _ => (div_pos (pow_pos hq i) (hw i)).le) (Finset.mem_range.2 (by lia))
-  have hSpos : 0 < S := lt_of_lt_of_le (div_pos (pow_pos hq 0) (hw 0)) (hle 0 (Nat.zero_le _))
-  have key : ∀ m ≤ M, S⁻¹ * (L - δ) ^ m ≤ w m := by
-    intro m hm
-    have := hle m hm
-    rw [div_le_iff₀ (hw m)] at this
-    rw [inv_mul_le_iff₀ hSpos]
-    linarith [mul_comm S (w m)]
+      (fun i _ => (div_pos (pow_pos hLδ i) (hw i)).le) (Finset.mem_range.2 (by lia))
+  have hSpos : 0 < S := lt_of_lt_of_le (div_pos (pow_pos hLδ 0) (hw 0)) (hle 0 (Nat.zero_le _))
+  have key : ∀ m ≤ M, S⁻¹ * (L - δ) ^ m ≤ w m := fun m hm =>
+    (inv_mul_le_iff₀ hSpos).2 ((div_le_iff₀ (hw m)).1 (hle m hm))
   refine ⟨S⁻¹, inv_pos.2 hSpos, fun m => ?_⟩
-  rcases le_or_gt m M with hm | hm
+  rcases le_total m M with hm | hm
   · exact key m hm
-  · induction m, hm.le using Nat.le_induction with
+  · induction m, hm using Nat.le_induction with
     | base => exact key M le_rfl
     | succ m hMm ih =>
       have h1 := hM m hMm
       rw [lt_div_iff₀ (hw m)] at h1
-      have ih' : S⁻¹ * (L - δ) ^ m ≤ w m := by
-        rcases eq_or_lt_of_le hMm with h | h
-        · exact key m h.ge
-        · exact ih h
-      calc S⁻¹ * (L - δ) ^ (m + 1) = (L - δ) * (S⁻¹ * (L - δ) ^ m) := by ring
-        _ ≤ (L - δ) * w m := mul_le_mul_of_nonneg_left ih' hq.le
-        _ ≤ w (m + 1) := h1.le
+      rw [pow_succ]
+      nlinarith [pow_pos hLδ m]
 
 private lemma tail_geom {g : ℕ → ℝ} (hg0 : ∀ m, 0 ≤ g m) {D θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)

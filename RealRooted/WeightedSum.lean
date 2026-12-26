@@ -125,30 +125,17 @@ lemma hasPosLeadingCoeff_weightedSum :
       HasPosLeadingCoeff (weightedSum l)
   | [], _, _, hex => by simp_all
   | (a, p) :: l, hnonneg, hpos, hex => by
-      have hnonneg_a : 0 ≤ a := hnonneg (a, p) (by simp)
+      have hp := hpos (a, p) (by simp)
       have hnonneg_tail := List.forall_mem_of_forall_mem_cons hnonneg
       have hpos_tail := List.forall_mem_of_forall_mem_cons hpos
-      rcases lt_or_eq_of_le hnonneg_a with ha | rfl
+      rcases (hnonneg (a, p) (by simp)).eq_or_lt with rfl | ha
+      · simpa using hasPosLeadingCoeff_weightedSum l hnonneg_tail hpos_tail (by simp_all)
       · by_cases htail : ∃ ap ∈ l, 0 < ap.1
-        · have hCp_pos := hasPosLeadingCoeff_C_mul ha (hpos (a, p) (by simp))
-          have htail_pos := hasPosLeadingCoeff_weightedSum l hnonneg_tail hpos_tail htail
-          rcases lt_trichotomy (C a * p).natDegree (weightedSum l).natDegree with
-            hlt | heq | hgt
-          · simpa [weightedSum_cons] using
-              hasPosLeadingCoeff_add_of_natDegree_lt_right hlt htail_pos
-          · simpa [weightedSum_cons] using
-              hasPosLeadingCoeff_add_of_same_natDegree heq hCp_pos htail_pos
-          · simpa [weightedSum_cons] using
-              hasPosLeadingCoeff_add_of_natDegree_lt_left hgt hCp_pos
-        · have hzero_tail : weightedSum l = 0 :=
-            weightedSum_eq_zero_of_forall_coeff_zero l
-              (forall_weight_eq_zero_of_nonneg_of_not_exists_pos
-                hnonneg_tail htail)
-          simpa [weightedSum_cons, hzero_tail] using
-            hasPosLeadingCoeff_C_mul ha (hpos (a, p) (by simp))
-      · have htail : ∃ ap ∈ l, 0 < ap.1 := by simp_all
-        simpa [weightedSum_cons] using
-          hasPosLeadingCoeff_weightedSum l hnonneg_tail hpos_tail htail
+        · exact ((hasPosLeadingCoeff_C_mul ha hp).add_and_natDegree
+            (hasPosLeadingCoeff_weightedSum l hnonneg_tail hpos_tail htail)).1
+        · simpa [weightedSum_cons, weightedSum_eq_zero_of_forall_coeff_zero l
+            (forall_weight_eq_zero_of_nonneg_of_not_exists_pos hnonneg_tail htail)] using
+            hasPosLeadingCoeff_C_mul ha hp
 
 /-- A nonnegative weighted sum of same-degree positive-leading polynomials
 keeps that degree as soon as one weight is positive. -/

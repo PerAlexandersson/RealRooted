@@ -179,35 +179,20 @@ monomial. -/
 theorem generalizedLaguerreInner_X_pow_eq_zero
     {α : ℝ} (hα : -1 < α) {n j : ℕ} (hj : j < n) :
     generalizedLaguerreInner α (generalizedLaguerre n α) (X ^ j) = 0 := by
-  induction j with
-  | zero =>
-      have hs := generalizedLaguerreOperator_inner_symm hα
-        (generalizedLaguerre n α) (X ^ 0)
-      rw [generalizedLaguerre_ode,
-        laguerreDifferentialOperator_X_pow] at hs
-      simp only [generalizedLaguerreInner_C_mul_left, Nat.cast_zero,
-        zero_mul, map_zero, generalizedLaguerreInner_zero_right,
-        add_zero, pow_zero] at hs
-      exact (mul_eq_zero.mp hs).resolve_left (by exact_mod_cast (show n ≠ 0 by lia))
-  | succ j ih =>
-      have hih := ih (by lia : j < n)
-      have hs := generalizedLaguerreOperator_inner_symm hα
-        (generalizedLaguerre n α) (X ^ (j + 1))
-      rw [generalizedLaguerre_ode,
-        laguerreDifferentialOperator_X_pow] at hs
-      simp only [generalizedLaguerreInner_C_mul_left,
-        generalizedLaguerreInner_add_right,
-        generalizedLaguerreInner_C_mul_right, Nat.succ_sub_one] at hs
-      rw [hih, mul_zero, zero_add] at hs
-      have hproduct :
-          ((n : ℝ) - (j + 1 : ℝ)) *
-            generalizedLaguerreInner α
-              (generalizedLaguerre n α) (X ^ (j + 1)) = 0 := by
-        push_cast at hs ⊢
-        linear_combination hs
-      exact (mul_eq_zero.mp hproduct).resolve_left (by
-        have hj_real : (j + 1 : ℝ) < n := by exact_mod_cast hj
-        exact sub_ne_zero.mpr (ne_of_gt hj_real))
+  induction j using Nat.strong_induction_on with
+  | _ j ih =>
+    have hs := generalizedLaguerreOperator_inner_symm hα (generalizedLaguerre n α) (X ^ j)
+    rw [generalizedLaguerre_ode, laguerreDifferentialOperator_X_pow] at hs
+    simp only [generalizedLaguerreInner_C_mul_left, generalizedLaguerreInner_add_right,
+      generalizedLaguerreInner_C_mul_right] at hs
+    have h0 : (j : ℝ) * (j + α) *
+        generalizedLaguerreInner α (generalizedLaguerre n α) (X ^ (j - 1)) = 0 := by
+      rcases j.eq_zero_or_pos with rfl | hj0
+      · simp
+      · rw [ih (j - 1) (by lia) (by lia), mul_zero]
+    refine (mul_eq_zero.mp (?_ : ((n : ℝ) - j) * _ = 0)).resolve_left
+      (sub_ne_zero.2 (by exact_mod_cast hj.ne'))
+    linear_combination hs + h0
 
 /-- A generalized Laguerre polynomial is orthogonal to every polynomial of
 strictly smaller degree. -/

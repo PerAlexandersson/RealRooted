@@ -123,27 +123,19 @@ theorem gurvitsFactor_mul_capacity_le_capacity_step_of_degreeOf_le {k d : ℕ}
   wlog hd : d ≠ 0 generalizing d
   · obtain rfl : d = 0 := not_ne_iff.1 hd
     simpa using this (d := 1) (by lia) one_ne_zero
-  apply le_capacity
-  intro y hy
+  refine le_capacity fun y hy => ?_
   have hprod : 0 < ∏ i, y i := Finset.prod_pos fun i _ => hy i
   set u := Polynomial.map (eval y) (finSuccEquiv ℝ k p)
-  have hbound : ∀ t > 0, (capacity p * ∏ i, y i) * t ≤ u.eval t := by
-    intro t ht
-    have hx : ∀ i, 0 < (Fin.cons t y : Fin (k + 1) → ℝ) i :=
+  have hbound : ∀ t > 0, (capacity p * ∏ i, y i) * t ≤ u.eval t := fun t ht => by
+    have h := capacity_mul_prod_le hnn (x := Fin.cons t y)
       fun i => Fin.cases ht (fun j => hy j) i
-    calc (capacity p * ∏ i, y i) * t
-        = capacity p * ∏ i, (Fin.cons t y : Fin (k + 1) → ℝ) i := by
-          rw [prod_fin_cons]; ring
-      _ ≤ eval (Fin.cons t y) p := capacity_mul_prod_le hnn hx
-      _ = u.eval t := (eval_map_finSuccEquiv p y t).symm
+    rw [prod_fin_cons, ← eval_map_finSuccEquiv p y t] at h
+    linarith
   have hL1 := mul_le_coeff_one_of_splits (splits_map_finSuccEquiv hp y)
     (coeff_map_finSuccEquiv_nonneg hnn fun i => (hy i).le)
     ((natDegree_map_finSuccEquiv_le_degreeOf p y).trans hdeg) (by lia) hbound
   rw [coeff_one_map_finSuccEquiv] at hL1
-  rw [le_div_iff₀ hprod]
-  calc gurvitsFactor d * capacity p * ∏ i, y i
-      = (capacity p * ∏ i, y i) * gurvitsFactor d := by ring
-    _ ≤ eval y (step p) := hL1
+  rwa [le_div_iff₀ hprod, mul_assoc, mul_comm]
 
 /-- **Gurvits' inequality.**  For a weakly real-stable `p` in `k + 1` variables with
 nonnegative coefficients and total degree at most `k + 1`,
