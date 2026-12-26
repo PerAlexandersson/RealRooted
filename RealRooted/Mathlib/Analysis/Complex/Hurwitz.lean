@@ -145,26 +145,18 @@ theorem isLimitOfZeros_of_tendstoLocallyUniformlyOn_ball {z₀ : ℂ} {r : ℝ}
     (hg0 : g z₀ = 0) (hnconst : ¬∀ᶠ z in 𝓝 z₀, g z = g z₀) :
     IsLimitOfZeros F z₀ := by
   intro ε hε
-  by_contra hcon
-  rw [Filter.not_eventually] at hcon
+  by_contra! hcon
   obtain ⟨φ, hφ, hφzero⟩ := extraction_of_frequently_atTop hcon
-  set ρ := min ε r / 2 with hρdef
-  have hρ : 0 < ρ := by positivity
-  have hρε : ρ ≤ ε := by linarith [min_le_left ε r]
-  have hρr : ρ ≤ r := by linarith [min_le_right ε r]
-  have hconv' : TendstoLocallyUniformlyOn (fun n => F (φ n)) g atTop (ball z₀ ρ) := by
-    intro u hu z hz
-    obtain ⟨s, hs, H⟩ := hconv u hu z (Metric.ball_subset_ball hρr hz)
-    exact ⟨s, nhdsWithin_mono z (Metric.ball_subset_ball hρr) hs,
-      hφ.tendsto_atTop H⟩
-  have hne : ∀ n, ∀ z ∈ ball z₀ ρ, F (φ n) z ≠ 0 := by
-    exact fun n z hz hz0 => hφzero n ⟨z, Metric.ball_subset_ball hρε hz, hz0⟩
+  obtain ⟨ρ, hρ, hρε, hρr⟩ : ∃ ρ, 0 < ρ ∧ ρ ≤ ε ∧ ρ ≤ r :=
+    ⟨min ε r, lt_min hε hr, min_le_left _ _, min_le_right _ _⟩
+  have hsub := Metric.ball_subset_ball (x := z₀) hρr
+  have hconv' : TendstoLocallyUniformlyOn (fun n => F (φ n)) g atTop (ball z₀ ρ) :=
+    fun u hu z hz => (hconv.mono hsub u hu z hz).imp fun _ ⟨hs, H⟩ => ⟨hs, hφ.tendsto_atTop H⟩
   rcases forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball
-      (fun n => (hF (φ n)).mono (Metric.ball_subset_ball hρr)) hconv' hne with hne | heq
+      (fun n => (hF (φ n)).mono hsub) hconv'
+      (fun n z hz => hφzero n z (Metric.ball_subset_ball hρε hz)) with hne | heq
   · exact hne z₀ (mem_ball_self hρ) hg0
-  · apply hnconst
-    filter_upwards [ball_mem_nhds z₀ hρ] with z hz
-    rw [heq z hz, hg0]
+  · exact hnconst (mem_of_superset (ball_mem_nhds z₀ hρ) fun z hz => (heq z hz).trans hg0.symm)
 
 /-- A nonvanishing analytic germ has a normalized analytic logarithm on a sufficiently small ball.
 This is the local branch construction used in Sokal, *Combinatorics, Probability and Computing*

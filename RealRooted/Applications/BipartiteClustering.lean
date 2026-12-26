@@ -545,37 +545,26 @@ def blockWeights : ℕ → ℝ[X]
   | 3 => C (3 / 2) * X
   | _ => 0
 
-private lemma insertionRow_add_three (n : ℕ) :
+private theorem insertionRow_add_three (n : ℕ) :
     ExponentialRows.insertionRow blockWeights (n + 3) =
       (1 + X) * ExponentialRows.insertionRow blockWeights (n + 2) +
       C (2 * (n + 2 : ℝ)) * X * ExponentialRows.insertionRow blockWeights (n + 1) +
       C (3 / 4 * (n + 2 : ℝ) * (n + 1)) * X *
         ExponentialRows.insertionRow blockWeights n := by
-  rw [show n + 3 = (n + 2) + 1 by lia, ExponentialRows.insertionRow_succ]
-  rw [show n + 2 + 1 = 3 + n by lia, Finset.sum_range_add]
   have ht : ∑ k ∈ Finset.range n, C ((n + 2).choose (3 + k) : ℝ) *
       blockWeights (3 + k + 1) *
-        ExponentialRows.insertionRow blockWeights (n + 2 - (3 + k)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    rw [show 3 + k + 1 = k + 4 by lia]
-    simp [blockWeights]
-  rw [ht, add_zero]
-  have h2 : 2 * ((n + 2).choose 2 : ℝ) = (n + 2 : ℝ) * (n + 1) := by
-    rw [Nat.cast_choose_two]
-    push_cast
-    ring
-  norm_num [Finset.sum_range_succ, blockWeights,
-    show n + 2 - 1 = n + 1 by lia] at ⊢
-  have hp2 := congrArg C h2
-  simp only [map_mul, map_add, map_natCast, map_ofNat, map_one] at hp2
+        ExponentialRows.insertionRow blockWeights (n + 2 - (3 + k)) = 0 :=
+    Finset.sum_eq_zero fun k _ => by simp [blockWeights, show 3 + k + 1 = k + 4 by lia]
+  rw [show n + 3 = (n + 2) + 1 by lia, ExponentialRows.insertionRow_succ,
+    show n + 2 + 1 = 3 + n by lia, Finset.sum_range_add, ht, add_zero]
+  have h2 : 2 * ((n + 2).choose 2 : ℝ[X]) = (n + 2) * (n + 1) := by
+    exact_mod_cast (Nat.choose_two_right (n + 2)) ▸
+      Nat.mul_div_cancel' (Nat.even_mul_pred_self (n + 2)).two_dvd
+  norm_num [Finset.sum_range_succ, blockWeights, Polynomial.C_ofNat, show n + 2 - 1 = n + 1 by lia]
   have hscale : (C (3 / 2 : ℝ) : ℝ[X]) = C (3 / 4 : ℝ) * 2 := by
-    change C (3 / 2 : ℝ) = C (3 / 4 : ℝ) * C (2 : ℝ)
-    rw [← map_mul]
-    norm_num
-  simp only [Polynomial.C_ofNat] at hscale ⊢
+    rw [show (3 / 2 : ℝ) = 3 / 4 * 2 by norm_num, map_mul, Polynomial.C_ofNat]
   linear_combination
-    (C (3 / 4) * X * ExponentialRows.insertionRow blockWeights n) * hp2 +
+    (C (3 / 4) * X * ExponentialRows.insertionRow blockWeights n) * h2 +
     (((n + 2).choose 2 : ℝ[X]) * X *
       ExponentialRows.insertionRow blockWeights n) * hscale
 

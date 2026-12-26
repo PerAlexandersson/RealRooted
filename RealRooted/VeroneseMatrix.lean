@@ -178,29 +178,14 @@ lemma interl_const_entry_affine_plus_const_to_affine_plus_X
     (hs : 0 < s) (ht : 0 ≤ t) :
     Interl ((C s * X + C t) * C b + C d)
       ((C s * X + C t) * C A + X) := by
-  by_cases hb0 : b = 0
-  · refine
-      interl_congr (p' := C d)
-        (q' := C (s * A + 1) * X + C (t * A)) ?_ ?_ ?_
-    · simp [hb0]
-    · grind
-    · exact
-        interl_C_affine_linear (c := d) (u := s * A + 1) (v := t * A)
-          (by positivity)
-  · have hbpos : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
-    have hcross : (b * s) * (A * t) ≤ (A * s + 1) * (b * t + d) := by
-      nlinarith [mul_nonneg hA hs.le, mul_nonneg hb ht, mul_nonneg hd hA,
-        mul_nonneg hd hs.le]
-    refine
-      interl_congr
-        (p' := C (b * s) * X + C (b * t + d))
-        (q' := C (A * s + 1) * X + C (A * t)) ?_ ?_ ?_
-    · grind
-    · grind
-    · exact
-        interl_affine_linear_affine_linear_of_cross
-          (u := b * s) (v := b * t + d) (U := A * s + 1) (V := A * t)
-          (by simp_all) (by positivity) hcross
+  rw [show ((C s * X + C t) * C A + X : ℝ[X]) = C (A * s + 1) * X + C (A * t) by grind]
+  rcases hb.eq_or_lt with rfl | hb
+  · rw [show ((C s * X + C t) * C 0 + C d : ℝ[X]) = C d by simp]
+    exact interl_C_affine_linear (by positivity)
+  · rw [show ((C s * X + C t) * C b + C d : ℝ[X]) = C (b * s) * X + C (b * t + d) by grind]
+    exact interl_affine_linear_affine_linear_of_cross (by positivity) (by positivity)
+      (by nlinarith [mul_nonneg hA hs.le, mul_nonneg hb.le ht, mul_nonneg hd hA,
+        mul_nonneg hd hs.le])
 
 lemma interl_C_mul_affine_linear_X_mul_affine_linear
     {a u v : ℝ} (hu : 0 < u) (hv : 0 ≤ v) :
@@ -508,28 +493,18 @@ theorem isInterlacingSeq0Nonneg_veroneseSectionPolynomialListDesc_X_add_C_mul
     IsInterlacingSeq0Nonneg
       (veroneseSectionPolynomialListDesc r ((X + C a) * p)) := by
   rw [← matPolyAction_veroneseLinearFactorMatrixDesc (r := r) hr a p]
-  refine
-    IsInterlacingSeq0Nonneg.matPolyAction_of_2x2
-      (n := r) (G := veroneseLinearFactorMatrixDesc r a)
-      ?hrect ?hnonneg ?haff
-      (veroneseSectionPolynomialListDesc r p)
-      (length_veroneseSectionPolynomialListDesc r p) hseq
-  · intro row hrow
-    rw [veroneseLinearFactorMatrixDesc, List.mem_ofFn] at hrow
-    rcases hrow with ⟨i, rfl⟩
-    simp
-  · intro row hrow q hq
-    rw [veroneseLinearFactorMatrixDesc, List.mem_ofFn] at hrow
-    rcases hrow with ⟨i, rfl⟩
+  refine IsInterlacingSeq0Nonneg.matPolyAction_of_2x2 (veroneseLinearFactorMatrixDesc r a)
+    ?_ ?_ ?_ (veroneseSectionPolynomialListDesc r p)
+    (length_veroneseSectionPolynomialListDesc r p) hseq
+  · simp [veroneseLinearFactorMatrixDesc]
+  · rintro _ hrow q hq
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hrow
     exact hasNonnegCoeffs_veroneseLinearFactorRowDesc_entry ha i hq
   · intro i₁ i₂ j₁ j₂ hi hij
-    let i₁' : Fin r := ⟨i₁.1, by simpa [veroneseLinearFactorMatrixDesc] using i₁.2⟩
-    let i₂' : Fin r := ⟨i₂.1, by simpa [veroneseLinearFactorMatrixDesc] using i₂.2⟩
-    have hi' : i₁' ≤ i₂' := by grind
-    have h := h2x2 i₁' i₂' j₁ j₂ hi' hij
     dsimp only [veroneseLinearFactorMatrixDesc] at i₁ i₂ ⊢
     simp only [List.get_eq_getElem, List.getElem_ofFn]
-    exact h
+    exact
+      h2x2 (Fin.cast List.length_ofFn i₁) (Fin.cast List.length_ofFn i₂) j₁ j₂ hi hij
 
 /-- The cyclic matrix proof gives the Veronese-section linear-factor step:
 if the descending Veronese sections of `p` are nonnegative and interlacing,
@@ -557,28 +532,19 @@ theorem isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_X_add
       ∀ f ∈ veroneseSectionPolynomialListDesc r ((X + C a) * p),
         f ≠ 0 → (f ≠ 0 ∧ f.Splits) := by
   rw [← matPolyAction_veroneseLinearFactorMatrixDesc (r := r) hr a p]
-  refine
-    matrix_preserves_interlacing_seq0_of_2x2_weak
-      (n := r) (G := veroneseLinearFactorMatrixDesc r a)
-      ?hrect ?hnonneg ?haff
-      (veroneseSectionPolynomialListDesc r p)
-      (length_veroneseSectionPolynomialListDesc r p) hseq hreal
-  · intro row hrow
-    rw [veroneseLinearFactorMatrixDesc, List.mem_ofFn] at hrow
-    rcases hrow with ⟨i, rfl⟩
-    simp
-  · intro row hrow q hq
-    rw [veroneseLinearFactorMatrixDesc, List.mem_ofFn] at hrow
-    rcases hrow with ⟨i, rfl⟩
+  refine matrix_preserves_interlacing_seq0_of_2x2_weak (veroneseLinearFactorMatrixDesc r a)
+    ?_ ?_ ?_ (veroneseSectionPolynomialListDesc r p)
+    (length_veroneseSectionPolynomialListDesc r p) hseq hreal
+  · simp [veroneseLinearFactorMatrixDesc]
+  · rintro _ hrow q hq
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hrow
     exact hasNonnegCoeffs_veroneseLinearFactorRowDesc_entry ha i hq
   · intro i₁ i₂ j₁ j₂ hi hij
-    let i₁' : Fin r := ⟨i₁.1, by simpa [veroneseLinearFactorMatrixDesc] using i₁.2⟩
-    let i₂' : Fin r := ⟨i₂.1, by simpa [veroneseLinearFactorMatrixDesc] using i₂.2⟩
-    have hi' : i₁' ≤ i₂' := by grind
-    have h := veroneseLinearFactorMatrixDesc_has2x2 ha i₁' i₂' j₁ j₂ hi' hij
     dsimp only [veroneseLinearFactorMatrixDesc] at i₁ i₂ ⊢
     simp only [List.get_eq_getElem, List.getElem_ofFn]
-    exact h
+    exact
+      veroneseLinearFactorMatrixDesc_has2x2 ha (Fin.cast List.length_ofFn i₁)
+        (Fin.cast List.length_ofFn i₂) j₁ j₂ hi hij
 
 /-- Product of monic nonnegative linear factors `∏ (X + a)`. -/
 def linearFactorProduct (as : List ℝ) : ℝ[X] :=
@@ -714,23 +680,15 @@ theorem isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_of_re
     intro a ha
     rcases List.mem_map.1 ha with ⟨x, hx, rfl⟩
     linarith [roots_nonpos_of_hasNonnegCoeffs hpnn x (Multiset.mem_toList.mp hx)]
-  have hprod := linearFactorProduct_neg_roots_eq_rootsProduct p
-  have hfac :
-      C p.leadingCoeff * linearFactorProduct as = p := by
-    rw [hprod]
+  have hfac : C p.leadingCoeff * linearFactorProduct as = p := by
+    rw [linearFactorProduct_neg_roots_eq_rootsProduct]
     exact Polynomial.C_leadingCoeff_mul_prod_multiset_X_sub_C
       (Polynomial.splits_iff_card_roots.mp hprr_splits)
   have hlead_pos : 0 < p.leadingCoeff := hpnn.pos_leadingCoeff hprr_ne
   have hpkg :=
-    isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_linearFactorProduct
-      (r := r) hr has
-  have hlist :=
-    veroneseSectionPolynomialListDesc_C_mul hr p.leadingCoeff (linearFactorProduct as)
-  rw [hfac] at hlist
-  refine ⟨?_, ?_⟩
-  · rw [hlist]
-    exact isInterlacingSeq0Nonneg_map_C_mul hlead_pos.le (ne_of_gt hlead_pos) hpkg.1
-  · simp_all
+    isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_linearFactorProduct hr has
+  rw [← hfac, veroneseSectionPolynomialListDesc_C_mul hr]
+  exact ⟨isInterlacingSeq0Nonneg_map_C_mul hlead_pos.le hlead_pos.ne' hpkg.1, by simp_all⟩
 
 /-- Veronese sections preserve real-rootedness for polynomials with
 nonnegative coefficients, allowing the selected section to vanish. -/

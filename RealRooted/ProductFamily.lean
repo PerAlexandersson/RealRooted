@@ -239,25 +239,12 @@ theorem isRealRooted_zipWith_mul_sum_reverse_of_interlacingSeqNonneg
     (hgs : IsInterlacingSeqNonneg gs) :
     (((fs.zipWith (· * ·) gs.reverse).sum) ≠ 0 ∧
       ((fs.zipWith (· * ·) gs.reverse).sum).Splits) := by
-  let ps := fs.zipWith (· * ·) gs.reverse
-  have hpos : ∀ p ∈ ps, HasPosLeadingCoeff p := by
-    simpa [ps] using
-      posLeadingCoeff_of_mem_zipWith_mul
-        (row := fs) (fs := gs.reverse)
-        hfs.posLeadingCoeff
-        (posLeadingCoeff_reverse_of_interlacingSeqNonneg hgs)
-  have hps_ne : ps ≠ [] := fun hnil => by
-    have hlen_ps : ps.length = fs.length := by
-      simp [ps, List.length_zipWith, hlen, List.length_reverse]
-    grind
-  exact
-    isRealRooted_sum_of_commonInterleaver
-      (by
-        simpa [ps] using
-          hasCommonInterleaver_zipWith_mul_reverse_of_interlacingSeqNonneg
-            (fs := fs) (gs := gs) hlen hfs hgs)
-      hpos
-      hps_ne
+  refine isRealRooted_sum_of_commonInterleaver
+    (hasCommonInterleaver_zipWith_mul_reverse_of_interlacingSeqNonneg hlen hfs hgs)
+    (posLeadingCoeff_of_mem_zipWith_mul hfs.posLeadingCoeff
+      (posLeadingCoeff_reverse_of_interlacingSeqNonneg hgs)) ?_
+  simp only [ne_eq, List.zipWith_eq_nil_iff, List.reverse_eq_nil_iff, not_or]
+  exact ⟨hne, fun h => hne (by simp_all)⟩
 
 /-- Paired filter used by the weak zero-aware product-sum wrapper: keep the
 pairs whose left component is nonzero. -/
@@ -494,23 +481,12 @@ theorem isRealRooted_zipWith_mul_sum_reverse_of_interlacingSeq0Nonneg
     (hsum_ne : (fs.zipWith (· * ·) gs.reverse).sum ≠ 0) :
     (((fs.zipWith (· * ·) gs.reverse).sum) ≠ 0 ∧
       ((fs.zipWith (· * ·) gs.reverse).sum).Splits) := by
-  let fs' := filterLeftNonzero fs gs.reverse
-  let gs' := filterRightByLeftNonzero fs gs.reverse
-  have hfs' : IsInterlacingSeqNonneg fs' := by
-    simpa [fs'] using interlacingSeqNonneg_filterLeftNonzero
-      (fs := fs) (gs := gs.reverse) (by simp_all)
-      ⟨hfs, hfs_real⟩
-  have hgs'_rev : IsInterlacingSeqNonneg gs'.reverse :=
-    interlacingSeqNonneg_reverse_of_sublist_reverse hgs <| by
-      simpa [gs'] using filterRightByLeftNonzero_sublist_right fs gs.reverse
-  have hlen' : fs'.length = gs'.length := by
-    simpa [fs', gs'] using length_filterLeftNonzero_eq_filterRightByLeftNonzero fs gs.reverse
-  have hsum_eq :
-      (fs'.zipWith (· * ·) gs').sum = (fs.zipWith (· * ·) gs.reverse).sum := by
-    simpa [fs', gs'] using zipWith_mul_sum_filterLeftNonzero_eq fs gs.reverse
-  exact
-    isRealRooted_zipWith_mul_sum_reverse_of_filtered_strict
-      hfs' hgs'_rev hlen' hsum_eq hsum_ne
+  refine isRealRooted_zipWith_mul_sum_reverse_of_filtered_strict
+    (interlacingSeqNonneg_filterLeftNonzero (by simpa using hlen) ⟨hfs, hfs_real⟩)
+    (interlacingSeqNonneg_reverse_of_sublist_reverse hgs
+      (filterRightByLeftNonzero_sublist_right fs gs.reverse))
+    (length_filterLeftNonzero_eq_filterRightByLeftNonzero fs gs.reverse)
+    (zipWith_mul_sum_filterLeftNonzero_eq fs gs.reverse) hsum_ne
 
 /-- Two-sided weak zero-aware product-sum theorem. Zero factors on either side
 are removed pairwise before applying Brändén's strict product-sum theorem. -/

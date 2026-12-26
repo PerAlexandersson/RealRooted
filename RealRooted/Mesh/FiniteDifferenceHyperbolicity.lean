@@ -195,36 +195,28 @@ theorem mvRealStable_singleton_iff (p : ℝ[X]) :
     rw [eval_complexify_singleton]
     exact eval_complexify_ne_zero_of_splits_of_im_pos hs hp (hz 0)
 
+/-- Weak real stability of `univariateOperator T p` in terms of `T` applied to the transported
+polynomial. -/
+private theorem stableOrZero_univariateOperator_iff (T : ℝ[X] →ₗ[ℝ] ℝ[X])
+    (p : MvPolynomial (Fin 1) ℝ) : MvRealStableOrZero (univariateOperator T p) ↔
+      T (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p) = 0 ∨
+        (T (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p)).Splits := by
+  rw [MvRealStableOrZero, univariateOperator, LinearMap.coe_mk, AddHom.coe_mk,
+    mvRealStable_singleton_iff, map_eq_zero_iff _ (AlgEquiv.injective _)]
+  tauto
+
 /-- Global univariate real-rootedness preservation transports to real stability
 preservation on one multivariate variable, as needed in BKS (2016), Lemma 8. -/
 theorem preservesRealStability_univariateOperator_iff (T : ℝ[X] →ₗ[ℝ] ℝ[X]) :
     PreservesRealStability (univariateOperator T) ↔ PreservesRealRootedOrZero T := by
   constructor
   · intro h p hp
-    have hh := h ((MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).symm p)
-      ((mvRealStable_singleton_iff p).2 hp)
-    change MvRealStableOrZero ((MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).symm
-      (T ((MvPolynomial.uniqueAlgEquiv ℝ (Fin 1))
-        ((MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).symm p)))) at hh
-    rw [AlgEquiv.apply_symm_apply] at hh
-    rcases hh with hh | hh
-    · left
-      exact (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).symm.injective
-        (hh.trans (map_zero _).symm)
-    · exact Or.inr ((mvRealStable_singleton_iff _).1 hh).2
+    have := (stableOrZero_univariateOperator_iff T _).1
+      (h _ ((mvRealStable_singleton_iff p).2 hp))
+    rwa [AlgEquiv.apply_symm_apply] at this
   · intro h p hp
-    let r := MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p
-    have hr : r ≠ 0 ∧ r.Splits := (mvRealStable_singleton_iff r).1
-      (by simpa only [r, AlgEquiv.symm_apply_apply] using hp)
-    rcases h r hr with hz | hs
-    · left
-      change (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).symm (T r) = 0
-      simp [hz]
-    · by_cases hz : T r = 0
-      · left
-        change (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).symm (T r) = 0
-        simp [hz]
-      · exact Or.inr ((mvRealStable_singleton_iff (T r)).2 ⟨hz, hs⟩)
+    refine (stableOrZero_univariateOperator_iff T p).2 (h _ ?_)
+    rwa [← mvRealStable_singleton_iff, AlgEquiv.symm_apply_apply]
 
 /-- Univariate real Borcea--Brändén classification, expressed using the library's
 multivariate symbol family on a singleton type.  This is the classification invoked
@@ -588,25 +580,19 @@ private theorem limitZeros_extreme_shifts {n : ℕ} (q : Fin n → ℝ[X])
     Complex.IsLimitOfZeros
       (fun m z => (complexify (polyFiniteDifferenceOp q (X ^ m))).eval z)
       (((i : ℂ) + (j : ℂ)) / 2 + Complex.I) := by
-  have hqi : q i ≠ 0 := by simpa [hs] using hi
-  have hqj : q j ≠ 0 := by simpa [hs] using hj
-  have hbj : ((i : ℂ) + (j : ℂ)) / 2 + Complex.I - (j : ℂ) ≠ 0 := by
-    intro h
-    have hh := congrArg Complex.im h
-    norm_num at hh
+  have hbj : ((i : ℂ) + (j : ℂ)) / 2 + Complex.I - (j : ℂ) ≠ 0 := fun h => by
+    simpa using congrArg Complex.im h
   have hh := Complex.isLimitOfZeros_finset_two_dominant_closure s
     (fun k z => (complexify (q k)).eval z) (fun k z => z - (k : ℂ)) i j hi hj
-    (ne_of_lt hij)
-    (fun k _ => (Polynomial.differentiable _).analyticAt _)
+    hij.ne (fun k _ => (Polynomial.differentiable _).analyticAt _)
     (fun _ _ => analyticAt_id.sub analyticAt_const)
-    (polynomial_not_zero_germ (Polynomial.map_ne_zero hqi) _)
-    (polynomial_not_zero_germ (Polynomial.map_ne_zero hqj) _) hbj
+    (polynomial_not_zero_germ (Polynomial.map_ne_zero (by simpa [hs] using hi)) _)
+    (polynomial_not_zero_germ (Polynomial.map_ne_zero (by simpa [hs] using hj)) _) hbj
     (midpoint_norm_eq (i : ℝ) (j : ℝ))
     (fun k hk hki hkj => midpoint_norm_lt
       (by exact_mod_cast lt_of_le_of_ne (hmin k hk) (Ne.symm hki))
       (by exact_mod_cast lt_of_le_of_ne (hmax k hk) hkj))
-    (shift_ratio_not_constant (by
-      exact fun he => (ne_of_lt hij) (Fin.ext (Nat.cast_injective he))) hbj)
+    (shift_ratio_not_constant (fun he => hij.ne (Fin.ext (Nat.cast_injective he))) hbj)
   simpa only [hs, sum_support] using hh
 
 /-- The hard direction of BKS (2016), Lemma 8. Two surviving shifts force nonreal

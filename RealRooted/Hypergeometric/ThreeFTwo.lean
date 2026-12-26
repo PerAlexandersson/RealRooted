@@ -422,30 +422,10 @@ theorem monicThreeFTwo_two {a₁ a₂ b₁ b₂ : ℝ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) :
     monicThreeFTwo a₁ a₂ b₁ b₂ 2 = (production a₁ a₂ b₁ b₂ 2).charpoly := by
   rw [monicThreeFTwo_eq_C_mul ha₁ ha₂ hb₁ hb₂, production_charpoly_two _ _ hb₁ hb₂]
-  have h₁ := ha₁.ne'
-  have h₂ := ha₂.ne'
-  have h₃ : a₁ + 1 ≠ 0 := by positivity
-  have h₄ : a₂ + 1 ≠ 0 := by positivity
-  have h₅ := hb₁.ne'
-  have h₆ := hb₂.ne'
-  have h₇ : b₁ + 1 ≠ 0 := by positivity
-  have h₈ : b₁ + 2 ≠ 0 := by positivity
-  have h₉ : b₂ + 1 ≠ 0 := by positivity
   ext k
-  match k with
-  | 0 =>
-      simp [threeFTwoCoeff, upperOne, upperTwo, ascPochhammer_succ_eval]
-      field_simp
-      ring
-  | 1 =>
-      simp [threeFTwoCoeff, upperOne, upperTwo, ascPochhammer_succ_eval]
-      field_simp
-      ring
-  | 2 =>
-      simp [threeFTwoCoeff, upperOne, upperTwo, ascPochhammer_succ_eval]
-      field_simp
-  | k + 3 =>
-      simp [threeFTwoCoeff, Nat.choose_eq_zero_of_lt (show 2 < k + 3 by lia)]
+  rcases k with _ | _ | _ | k <;>
+    simp [threeFTwoCoeff, upperOne, upperTwo, ascPochhammer_succ_eval, Nat.choose_eq_zero_iff] <;>
+    field_simp <;> ring
 
 /-- Lima's weak parameter inequalities make every finite production section
 totally nonnegative, including when some factor weights vanish. -/
@@ -471,26 +451,14 @@ theorem production_charpoly_interlaces_and_isCoprime {a₁ a₂ b₁ b₂ : ℝ}
       ∀ x ∈ (H (n + 1)).charpoly.roots, 0 < x := by
   have hpos := fun (i : ℕ) (hi : 2 ≤ i) =>
     branchedWeight_pos ha₁ ha₂ hb₁ hb₂ h₁ h₂ h₃ h₄ hi
+  have h := branchedWeight_nonneg ha₁ ha₂ hb₁ hb₂ h₁.le h₂.le h₃.le h₄.le
   apply Matrix.threeBidiagonalProduction_charpoly_interlaces_and_isCoprime
+  · exact fun i => ⟨by norm_num, h _, by norm_num, h _, h _, by norm_num⟩
+  · exact fun i => by simpa using hpos (3 * i + 2) (by lia)
+  · exact fun i => by norm_num
   · intro i
-    have h := branchedWeight_nonneg ha₁ ha₂ hb₁ hb₂ h₁.le h₂.le h₃.le h₄.le
-    exact ⟨by norm_num, h _, by norm_num, h _, h _, by norm_num⟩
-  · intro i
-    simpa using hpos (3 * i + 2) (by lia)
-  · intro i
-    norm_num
-  · intro i
-    cases i with
-    | zero =>
-        simp only [Matrix.threeBidiagonalSub, one_mul, mul_one]
-        exact mul_pos (add_pos (hpos 3 (by lia)) (hpos 4 (by lia)))
-          (hpos 2 (by lia))
-    | succ i =>
-        simp only [Matrix.threeBidiagonalSub, one_mul, mul_one]
-        exact add_pos
-          (mul_pos (add_pos (hpos _ (by lia)) (hpos _ (by lia)))
-            (hpos _ (by lia)))
-          (mul_pos (hpos _ (by lia)) (hpos _ (by lia)))
+    cases i <;> simp only [Matrix.threeBidiagonalSub, one_mul, mul_one] <;>
+      apply_rules [add_pos, mul_pos, hpos] <;> lia
 
 private abbrev poch (x : ℝ) (k : ℕ) : ℝ := (ascPochhammer ℝ k).eval x
 
@@ -726,13 +694,6 @@ private theorem monic_recurrence_zero {a c b d : ℝ}
     let W := productionPart (branchedWeight a c b d) 2
     P 3 = (X - C (W 0 + W 1 + W 2)) * P 2 -
       C (W 3 * (W 0 + W 1) + W 4 * W 0) * P 1 - C (W 5 * W 4 * W 0) * P 0 := by
-  have hp (x : ℝ) (hx : 0 < x) : x ≠ 0 ∧ x + 1 ≠ 0 ∧ x + 2 ≠ 0 ∧ x + 3 ≠ 0 := by
-    exact ⟨by positivity, by positivity, by positivity, by positivity⟩
-  obtain ⟨ha₀, ha₁, ha₂, ha₃⟩ := hp a ha
-  obtain ⟨hc₀, hc₁, hc₂, hc₃⟩ := hp c hc
-  obtain ⟨hb₀, hb₁, hb₂, hb₃⟩ := hp b hb
-  obtain ⟨hd₀, hd₁, hd₂, hd₃⟩ := hp d hd
-  clear hp
   dsimp only
   ext k
   simp only [sub_mul, coeff_sub, coeff_C_mul, coeff_X_mul_ite,
@@ -741,12 +702,7 @@ private theorem monic_recurrence_zero {a c b d : ℝ}
   · interval_cases k <;>
       norm_num [term, poch, Nat.choose, productionPart, branchedWeight, upperOne, upperTwo,
         ascPochhammer_succ_eval] <;> field_simp <;> field_simp <;> norm_num <;> ring
-  · have hk₀ : k ≠ 0 := by lia
-    simp [term, hk₀, Nat.choose_eq_zero_of_lt (show 3 < k by lia),
-      Nat.choose_eq_zero_of_lt (show 2 < k by lia),
-      Nat.choose_eq_zero_of_lt (show 1 < k by lia),
-      Nat.choose_eq_zero_of_lt (show 0 < k by lia),
-      Nat.choose_eq_zero_of_lt (show 2 < k - 1 by lia)]
+  · simp (disch := lia) [term, Nat.choose_eq_zero_of_lt, show k ≠ 0 by lia]
 
 /-- Lima's monic terminating three-over-two polynomial is the characteristic
 polynomial of the explicit three-bidiagonal section, in every degree.
@@ -767,21 +723,11 @@ theorem monicThreeFTwo_eq_charpoly {a c b d : ℝ}
   · simpa using (monicThreeFTwo_two ha hc hb hd).trans
       (Matrix.threeBidiagonalProduction_charpoly_two _ _ _ _ _ _)
   · intro j
-    have h :
-        let P := monicThreeFTwo a c b d
-        let W := productionPart (branchedWeight a c b d) (j + 2)
-        P (j + 3) = (X - C (W 0 + W 1 + W 2)) * P (j + 2) -
-          C (W 3 * (W 0 + W 1) + W 4 * W 0) * P (j + 1) -
-          C (W 5 * W 4 * W 0) * P j := by
-      by_cases hj : j = 0
-      · subst j
-        exact monic_recurrence_zero ha hc hb hd
-      · exact monic_recurrence_pos ha hc hb hd (n := j) (by lia)
-    dsimp only at h
-    convert h using 1
-    norm_num [α, productionPart, Matrix.threeBidiagonalDiag, Matrix.threeBidiagonalSub,
-      Nat.mul_add, C_add, C_mul]
-    ring
+    rcases j.eq_zero_or_pos with rfl | hj <;>
+      [convert monic_recurrence_zero ha hc hb hd using 1;
+        convert monic_recurrence_pos ha hc hb hd (n := j) hj using 1] <;>
+      norm_num [α, productionPart, Matrix.threeBidiagonalDiag, Matrix.threeBidiagonalSub,
+        Nat.mul_add, C_add, C_mul] <;> ring
 
 /-- In Lima's strict range, consecutive terminating series split and interlace,
 with simple disjoint positive roots (Theorem 8.4 of arXiv:2208.03539v2). -/

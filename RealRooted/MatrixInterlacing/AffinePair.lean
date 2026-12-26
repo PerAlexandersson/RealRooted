@@ -220,19 +220,10 @@ lemma isInterlacingSeqNonneg_reverse_rowPairAffineSeq
         (row₂.get ⟨j₂, by lia⟩))
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     IsInterlacingSeqNonneg ((rowPairAffineSeq row₁ row₂ s t).reverse) := by
-  have haux :=
-    isInterlacingSeqAndNonneg_reverse_rowPairAffineSeq
-      (n := n) (row₁ := row₁) (row₂ := row₂)
-      hrow₁_len hrow₂_len hrow₁_nonneg hrow₂_nonneg
-        (fun j₁ j₂ hj => h2x2 j₁ j₂ (le_of_lt hj)) hs ht
-  refine
-    ⟨fun p hp =>
-      ⟨
-        isRealRooted_mem_rowPairAffineSeq
-          (n := n) hrow₁_len hrow₂_len
-          (fun j => h2x2 j j le_rfl) hs ht p hp,
-        haux.2 p hp⟩,
-      haux.1⟩
+  have haux := isInterlacingSeqAndNonneg_reverse_rowPairAffineSeq hrow₁_len hrow₂_len
+    hrow₁_nonneg hrow₂_nonneg (fun j₁ j₂ hj => h2x2 j₁ j₂ hj.le) hs ht
+  exact ⟨fun p hp => ⟨isRealRooted_mem_rowPairAffineSeq hrow₁_len hrow₂_len
+    (fun j => h2x2 j j le_rfl) hs ht p hp, haux.2 p hp⟩, haux.1⟩
 
 /-- Mechanical expansion of the affine row combination used in the forward
 matrix theorem. -/

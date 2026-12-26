@@ -505,25 +505,18 @@ theorem isRealRootedIn_Ioo_affineLevel_and_hasSimpleRoots {α lam h : ℝ} {n : 
   apply isRealRootedIn_and_hasSimpleRoots_iff.mpr
   have hbase := isRealRootedIn_and_hasSimpleRoots_iff.mp
     (isRealRootedIn_Ioo_T_sub_C_and_hasSimpleRoots hn hh)
-  have hcomp_simple := hbase.2.1.comp_C_mul_X_add_C (a := lam) (b := 1) hlam.ne'
-  have hsimple : HasSimpleRoots (affineLevel α lam h n) := by
-    apply HasSimpleRoots.C_mul (c := α) _ hα.ne'
-    simpa [affineLevel, add_comm] using hcomp_simple
-  refine ⟨affineLevel_splits α lam h hn ⟨hh.1.le, hh.2.le⟩, hsimple, ?_⟩
-  intro r hr
-  have hfamily_pos := affineLevel_hasPosLeadingCoeff (h := h) hn hα hlam
-  have hfamily_root := (Polynomial.mem_roots hfamily_pos.ne_zero).mp hr
-  rw [affineLevel, Polynomial.IsRoot.def, Polynomial.eval_mul,
-    Polynomial.eval_C, mul_eq_zero] at hfamily_root
-  have hlevel_eval := hfamily_root.resolve_left hα.ne'
-  simp only [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_one,
-    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X] at hlevel_eval
-  have hlevel_root : (T ℝ n - C h).IsRoot (1 + lam * r) := hlevel_eval
+  refine ⟨affineLevel_splits α lam h hn ⟨hh.1.le, hh.2.le⟩, ?_, fun r hr => ?_⟩
+  · refine HasSimpleRoots.C_mul (c := α) ?_ hα.ne'
+    simpa [affineLevel, add_comm] using
+      hbase.2.1.comp_C_mul_X_add_C (a := lam) (b := 1) hlam.ne'
+  have hlevel_root : (T ℝ n - C h).IsRoot (1 + lam * r) := by
+    simpa [affineLevel, hα.ne'] using
+      (Polynomial.mem_roots (affineLevel_hasPosLeadingCoeff (h := h) hn hα hlam).ne_zero).mp hr
   have hlevel_pos : HasPosLeadingCoeff (T ℝ n - C h) :=
     hasPosLeadingCoeff_sub_C (f := T ℝ n) (by simp [HasPosLeadingCoeff])
       (by simpa using hn) h
-  have hlevel_mem := (Polynomial.mem_roots hlevel_pos.ne_zero).mpr hlevel_root
-  have hx := hbase.2.2 (1 + lam * r) hlevel_mem
+  have hx := hbase.2.2 (1 + lam * r)
+    ((Polynomial.mem_roots hlevel_pos.ne_zero).mpr hlevel_root)
   constructor
   · apply (div_lt_iff₀ hlam).2
     nlinarith [hx.1]
