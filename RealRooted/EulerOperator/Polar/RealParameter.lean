@@ -38,29 +38,21 @@ theorem jensenPolynomial_positivePolarMultiplier {n : ℕ} (hn : 1 ≤ n)
     {a : ℝ} (ha : (n : ℝ) < a) :
     jensenPolynomial n (positivePolarMultiplier a) =
       (X + 1) ^ (n - 1) * (C (a - n) * X + C a) := by
-  have hsame :
-      jensenPolynomial n (positivePolarMultiplier a) =
-        jensenPolynomial n (fun k => a - (k : ℝ)) := by
+  have hsame : jensenPolynomial n (positivePolarMultiplier a) =
+      jensenPolynomial n (fun k => a - (k : ℝ)) := by
     ext k
-    rw [coeff_jensenPolynomial, coeff_jensenPolynomial]
-    by_cases hk : k ≤ n
-    · have hk' : (k : ℝ) ≤ n := by exact_mod_cast hk
-      have hak : 0 ≤ a - (k : ℝ) := by linarith
-      simp only [hk, ↓reduceIte]
-      rw [positivePolarMultiplier, max_eq_left hak]
-    · simp [hk]
-  rw [hsame, jensenPolynomial_eq_diagonalOperator_X_add_one_pow]
+    simp only [coeff_jensenPolynomial, positivePolarMultiplier]
+    split_ifs with hk
+    · rw [max_eq_left (by linarith [(Nat.cast_le (α := ℝ)).2 hk])]
+    · rfl
   have hdiag (p : ℝ[X]) :
       diagonalOperator (fun k => a - (k : ℝ)) p = C a * p - theta p := by
     ext k
     simp [coeff_theta]
     ring
-  rw [hdiag]
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hn
-  simp only [Nat.add_sub_cancel_left, theta, derivative_pow,
-    derivative_add, derivative_X, derivative_one, add_zero, mul_one,
-    Nat.cast_add, Nat.cast_one]
-  simp only [map_add, map_sub, map_one, map_natCast]
+  rw [hsame, jensenPolynomial_eq_diagonalOperator_X_add_one_pow, hdiag]
+  simp [theta, derivative_pow]
   ring
 
 /-- The real polar multiplier preserves the PF cone through every degree

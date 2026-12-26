@@ -125,19 +125,10 @@ theorem isRoot_pos_of_paired_pochhammer_ratio
     intro k hk
     simp only [coeff_comp_neg_X, pow_succ]
     linear_combination -((-1 : ℝ) ^ k) * hratio k hk
-  have hne : p.comp (-X) ≠ 0 := by
-    intro hz
-    have hcoeff := congrArg (fun q : ℝ[X] => q.coeff 0) hz
-    simp only [coeff_comp_neg_X, pow_zero, mul_one, coeff_zero] at hcoeff
-    exact hzero.ne' hcoeff
-  have hroot : (p.comp (-X)).IsRoot (-x) := by
-    simpa only [Polynomial.IsRoot.def, eval_comp, eval_neg, eval_X, neg_neg] using hx
-  have hxnonneg := isRoot_nonpos_of_hasNonnegCoeffs hnonneg.hasNonnegCoeffs hne hroot
-  have hxne : x ≠ 0 := by
-    intro hz
-    subst x
-    rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero] at hx
-    exact hzero.ne' hx
-  exact lt_of_le_of_ne (by linarith) (Ne.symm hxne)
+  have hxnonneg := isRoot_nonpos_of_hasNonnegCoeffs hnonneg.hasNonnegCoeffs
+    (fun hz => hzero.ne' (by simpa [coeff_comp_neg_X] using congrArg (·.coeff 0) hz))
+    (show (p.comp (-X)).IsRoot (-x) by simpa [IsRoot.def] using hx)
+  refine lt_of_le_of_ne (by linarith) fun h => hzero.ne' ?_
+  simpa [← h, IsRoot.def, ← coeff_zero_eq_eval_zero] using hx
 
 end RealRooted

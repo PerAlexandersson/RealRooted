@@ -86,30 +86,23 @@ theorem isUpperHalfPlaneStable_of_no_real_root {B : Type*} [PseudoMetricSpace B]
     {x₀ : B} (h₀ : IsUpperHalfPlaneStable (F x₀)) (x : B) :
     IsUpperHalfPlaneStable (F x) := by
   let S : Set B := {y | ∀ z : ℂ, (F y).IsRoot z → z.im < 0}
-  have hiff (y : B) : y ∈ S ↔ IsUpperHalfPlaneStable (F y) := by
-    constructor
-    · exact fun h z hz he => hz.not_ge (h z he).le
-    · intro h z hz
-      rcases lt_trichotomy z.im 0 with hneg | hzero | hpos
-      · exact hneg
-      · have he : (z.re : ℂ) = z := Complex.ext (by simp) (by simpa using hzero.symm)
-        exact ((hreal y z.re) (by rw [he]; exact hz)).elim
-      · exact (h z hpos hz).elim
+  have hiff (y : B) : y ∈ S ↔ IsUpperHalfPlaneStable (F y) :=
+    ⟨fun h z hz he => hz.not_ge (h z he).le, fun h z hz => by
+      by_contra! hn
+      rcases hn.eq_or_lt with hzero | hpos
+      · have hz' : (z.re : ℂ) = z := Complex.ext (by simp) (by simpa using hzero)
+        exact hreal y z.re (by simpa [hz'] using hz)
+      · exact h z hpos hz⟩
   have hc : IsClosed S := by
-    apply IsSeqClosed.isClosed
-    intro u y hu hy
-    apply (hiff y).2
-    intro z hz he
+    refine IsSeqClosed.isClosed fun u y hu hy => (hiff y).2 fun z hz he => ?_
     have hloc := roots_mem_of_tendsto_eval_of_natDegree_le
       (S := {v : ℂ | v.im ≤ 0}) (isClosed_le Complex.continuous_im continuous_const)
       (fun k => (hd (u k)).le) (fun k v hv => (hu k v (isRoot_of_mem_roots hv)).le)
       (p₀ := F y) (fun v => ((continuous_family_eval hf (fun j => (hd j).le)).tendsto
         (y, v)).comp (hy.prodMk_nhds tendsto_const_nhds))
     exact hz.not_ge (hloc z ((mem_roots (hne y)).mpr he))
-  have hU := (show IsClopen S from ⟨hc, isOpen_roots_im_neg hf hne hd⟩).eq_univ
-    ⟨x₀, (hiff x₀).2 h₀⟩
-  apply (hiff x).1
-  simp [hU]
+  have hS : IsClopen S := ⟨hc, isOpen_roots_im_neg hf hne hd⟩
+  exact (hiff x).1 (by simp [hS.eq_univ ⟨x₀, (hiff x₀).2 h₀⟩])
 
 /-- The real part of the top Hermite–Biehler coefficient prevents cancellation. -/
 private theorem natDegree_hb_of_le {f g : ℝ[X]} (hf : f ≠ 0) (hg : g.natDegree ≤ f.natDegree) :

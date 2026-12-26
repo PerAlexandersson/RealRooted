@@ -29,29 +29,16 @@ private theorem jacobi_equation_endpoint_factor
         (X ^ p * ((1 - X) ^ q * shiftedJacobi (n - (p + q)) p q)) +
       C (n * (n + -(p : ℝ) + -(q : ℝ) + 1)) *
         (X ^ p * ((1 - X) ^ q * shiftedJacobi (n - (p + q)) p q)) = 0 := by
-  let N := n - (p + q)
-  have hN : (N : ℝ) = n - p - q := by
-    dsimp [N]
-    rw [Nat.cast_sub hs, Nat.cast_add]
-    ring
-  have hleft := jacobiDifferentialOperator_X_pow_mul p (-(p : ℝ) + -(q : ℝ) + 2)
-    (n * (n + -(p : ℝ) + -(q : ℝ) + 1))
-    ((1 - X) ^ q * shiftedJacobi N p q)
-  have hright := jacobiDifferentialOperator_one_sub_X_pow_mul q ((p : ℝ) + 1)
-    (n * (n + -(p : ℝ) + -(q : ℝ) + 1) -
-      p * (p + (-(p : ℝ) + -(q : ℝ) + 2) - 1))
-    (shiftedJacobi N p q)
-  have hc : -(p : ℝ) + -(q : ℝ) + 2 + 2 * p = (p : ℝ) + 1 - q + 1 := by ring
-  have hc' : (p : ℝ) + 1 + q + 1 = (p : ℝ) + q + 2 := by ring
-  have hD : n * (n + -(p : ℝ) + -(q : ℝ) + 1) -
-      p * (p + (-(p : ℝ) + -(q : ℝ) + 2) - 1) - q * ((p : ℝ) + 1) =
-        N * (N + (p : ℝ) + q + 1) := by rw [hN]; ring
-  rw [show -(p : ℝ) + 1 = 1 - (p : ℝ) by ring, hleft, hc, hright, hc', hD]
-  have hode : jacobiDifferentialOperator ((p : ℝ) + 1) ((p : ℝ) + q + 2)
-      (shiftedJacobi N p q) + C (N * (N + (p : ℝ) + q + 1)) *
-        shiftedJacobi N p q = 0 := by
-    simpa only [jacobiDifferentialOperator] using shiftedJacobi_differential_equation N p q
-  rw [hode, mul_zero, mul_zero]
+  obtain ⟨N, rfl⟩ := Nat.exists_eq_add_of_le hs
+  rw [Nat.add_sub_cancel_left, show -(p : ℝ) + 1 = 1 - p by ring,
+    jacobiDifferentialOperator_X_pow_mul,
+    show -(p : ℝ) + -q + 2 + 2 * p = (p + 1) - q + 1 by ring,
+    jacobiDifferentialOperator_one_sub_X_pow_mul,
+    show (p : ℝ) + 1 + q + 1 = p + q + 2 by ring,
+    show ((p + q + N : ℕ) : ℝ) * (((p + q + N : ℕ) : ℝ) + -p + -q + 1) -
+      p * (p + (-p + -q + 2) - 1) - q * (p + 1) = N * (N + p + q + 1) by push_cast; ring]
+  unfold jacobiDifferentialOperator
+  linear_combination X ^ p * (1 - X) ^ q * shiftedJacobi_differential_equation N p q
 
 /-- Highest coefficient of the normalized two-endpoint factor. -/
 private theorem coeff_jacobi_endpoint_factor

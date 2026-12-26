@@ -358,28 +358,18 @@ theorem jensenPolynomial_quadratic_sequence_factor
         (C c * (X + 1) ^ 2 +
           C ((a + b) * (d : ℝ)) * X * (X + 1) +
             C (a * (d : ℝ) * ((d : ℝ) - 1)) * X ^ 2) := by
-  rw [jensenPolynomial_eq_diagonalOperator_X_add_one_pow, diagonalOperator_quadratic_sequence]
-  rw [diagonalOperator_natCast_sq_eq_euler_sq, ← eulerOperator_eq_diagonalOperator_natCast]
-  simp only [Polynomial.derivative_mul, Polynomial.derivative_pow,
-    Polynomial.derivative_X, Polynomial.derivative_add, Polynomial.derivative_one,
-    Polynomial.derivative_natCast, Polynomial.C_add, Polynomial.C_mul,
-    Polynomial.C_eq_natCast, one_mul, mul_one, add_zero]
-  have hd1 : d - 1 = d - 2 + 1 := by lia
-  have hd11 : d - 1 - 1 = d - 2 := by lia
-  rw [hd11, hd1]
-  have hcast :
-      ((d - 2 + 1 : ℕ) : ℝ[X]) = (d : ℝ[X]) - 1 := by
-    have hnat : d - 2 + 1 = d - 1 := by lia
-    rw [hnat]
-    norm_num [Nat.cast_sub (by lia : 1 ≤ d)]
-  have hpow :
-      (X + 1 : ℝ[X]) ^ d =
-        (X + 1 : ℝ[X]) ^ (d - 2) * (X + 1) ^ 2 := by
-    simpa [Nat.sub_add_cancel hd] using
-      (pow_add (X + 1 : ℝ[X]) (d - 2) 2)
-  rw [hpow, pow_add, hcast]
-  norm_num [Polynomial.C_eq_natCast]
-  ring_nf
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le' hd
+  have h : ((X + 1 : ℝ[X]) ^ (e + 2)).derivative.derivative =
+      ((e : ℝ[X]) + 1) * ((e : ℝ[X]) + 2) * (X + 1) ^ e := by
+    simpa using iterate_derivative_X_add_pow (e + 2) 2 (1 : ℝ)
+  have h1 : ((X + 1 : ℝ[X]) ^ (e + 2)).derivative =
+      ((e : ℝ[X]) + 2) * (X + 1) ^ (e + 1) := by
+    simpa using iterate_derivative_X_add_pow (e + 2) 1 (1 : ℝ)
+  rw [jensenPolynomial_eq_diagonalOperator_X_add_one_pow, diagonalOperator_quadratic_sequence,
+    diagonalOperator_natCast_sq_eq_euler_sq, ← eulerOperator_eq_diagonalOperator_natCast,
+    derivative_mul, h, h1]
+  simp [map_ofNat C 2]
+  ring
 
 /-- Explicit cubic discriminant of the degree-three Jensen polynomial.
 

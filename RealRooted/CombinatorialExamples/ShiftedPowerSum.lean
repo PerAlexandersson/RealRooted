@@ -251,26 +251,20 @@ theorem isRoot_shiftedPowerSumPoly_iff {d : ℕ} (hd : 1 ≤ d) {z : ℂ} :
   refine ⟨fun hz ↦ ?_, fun ⟨m, hm⟩ ↦ hm ▸ isRoot_shiftedPowerSumPoly_cotHalf m⟩
   set P : ℂ[X] := (shiftedPowerSumPoly (k + 1)).map Complex.ofRealHom
   have hP0 : P ≠ 0 := Polynomial.map_ne_zero (shiftedPowerSumPoly_ne_zero (k + 1))
-  have hPdeg : P.natDegree = k + 1 := by rw [natDegree_map, natDegree_shiftedPowerSumPoly]
   set φ : Fin (k + 1) → ℂ :=
     fun m ↦ (-1 / 2 : ℂ) + (cotHalf (oddPiAngle (k + 1) m) : ℂ) * Complex.I
-  have hφ_inj : Function.Injective φ := fun m₁ m₂ heq ↦ by
-    have him : cotHalf (oddPiAngle (k + 1) m₁) = cotHalf (oddPiAngle (k + 1) m₂) := by
-      have := congrArg Complex.im heq
-      simpa [φ] using this
-    exact (strictMono_oddPiAngle (k + 1)).injective
-      (strictAntiOn_cotHalf.injOn (oddPiAngle_mem_Ioo m₁) (oddPiAngle_mem_Ioo m₂) him)
+  have hφ_inj : Function.Injective φ := fun m₁ m₂ heq ↦
+    (strictMono_oddPiAngle (k + 1)).injective
+      (strictAntiOn_cotHalf.injOn (oddPiAngle_mem_Ioo m₁) (oddPiAngle_mem_Ioo m₂)
+        (by simpa [φ] using congrArg Complex.im heq))
   have hroots : P.roots = (Finset.univ.image φ).val :=
     roots_eq_of_natDegree_le_card_of_ne_zero
       (fun w hw ↦ by
         obtain ⟨m, _, rfl⟩ := Finset.mem_image.mp hw
         exact isRoot_shiftedPowerSumPoly_cotHalf m)
-      (by simpa only [Finset.card_image_of_injective _ hφ_inj, Finset.card_fin] using hPdeg.le)
-      hP0
-  have hz_mem : z ∈ Finset.univ.image φ := by
-    simpa only [hroots, Finset.mem_val] using (mem_roots hP0).mpr hz
-  rcases Finset.mem_image.mp hz_mem with ⟨m, _, hm⟩
-  exact ⟨m, hm.symm⟩
+      (by simp [P, Finset.card_image_of_injective _ hφ_inj, natDegree_shiftedPowerSumPoly]) hP0
+  exact (Finset.mem_image.mp (Finset.mem_val.mp (hroots ▸ (mem_roots hP0).mpr hz))).imp
+    fun m hm => hm.2.symm
 
 /-- Every complex root of `shiftedPowerSumPoly d` has real part `-1 / 2`. -/
 theorem re_eq_neg_half_of_isRoot_shiftedPowerSumPoly {d : ℕ} {z : ℂ}

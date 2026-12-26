@@ -86,27 +86,21 @@ private theorem iteratedDeriv_complexExpGeneratingFunction_zero
     (hsum : Summable (fun k => ‖gamma k‖ * (R : ℝ) ^ k / k.factorial)) (k : ℕ) :
     (deriv^[k]) (complexExpGeneratingFunction gamma) 0 = (gamma k : ℂ) := by
   let c : ℕ → ℂ := fun n => ((gamma n / n.factorial : ℝ) : ℂ)
-  let p : FormalMultilinearSeries ℂ ℂ ℂ :=
-    FormalMultilinearSeries.ofScalars ℂ c
+  let p : FormalMultilinearSeries ℂ ℂ ℂ := .ofScalars ℂ c
   have hsum' : Summable (fun n => ‖p n‖ * (R : ℝ) ^ n) := by
-    dsimp only [p]
-    simp_rw [FormalMultilinearSeries.ofScalars_norm ℂ c]
-    convert hsum using 1
-    ext n
-    simp only [Complex.norm_real, c, norm_div, Real.norm_natCast]
+    refine hsum.congr fun n => ?_
+    simp [p, c]
     ring
-  have hle : (R : ENNReal) ≤ p.radius := p.le_radius_of_summable_norm hsum'
-  have hp : 0 < p.radius := (ENNReal.coe_pos.mpr hR).trans_le hle
+  have hp : 0 < p.radius :=
+    (ENNReal.coe_pos.mpr hR).trans_le (p.le_radius_of_summable_norm hsum')
   have hfact := (p.hasFPowerSeriesOnBall hp).factorial_smul 1 k
   simp only [FormalMultilinearSeries.apply_eq_prod_smul_coeff, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin, smul_eq_mul, nsmul_eq_mul, one_pow,
     one_mul] at hfact
   rw [← iteratedDeriv_eq_iteratedFDeriv] at hfact
-  rw [show complexExpGeneratingFunction gamma = p.sum by
-    rfl]
-  rw [← iteratedDeriv_eq_iterate, ← hfact]
-  simp only [p, FormalMultilinearSeries.coeff_ofScalars, c]
-  push_cast
+  rw [← iteratedDeriv_eq_iterate, show complexExpGeneratingFunction gamma = p.sum from rfl,
+    ← hfact]
+  simp [p, c]
   field_simp [Nat.factorial_ne_zero]
 
 /-- If an exponential generating series has positive radius and its sum is

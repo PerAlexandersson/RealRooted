@@ -36,27 +36,13 @@ theorem jensenPolynomial_polarThetaMultiplier (N : ℕ) :
       C (N : ℝ) * (X + 1) ^ (N - 1) := by
   ext k
   rw [coeff_jensenPolynomial, coeff_C_mul, coeff_X_add_one_pow]
-  by_cases hk : k ≤ N
-  · rw [ite_eq_left hk]
-    simp only [polarThetaMultiplier]
-    by_cases hN : N = 0
-    · simp_all
-    have hk' : k ≤ N - 1 ∨ k = N := by lia
-    rcases hk' with hk' | rfl
-    · have hchoose :
-          (N.choose k) * (N - k) = N * ((N - 1).choose k) := by
-        have hNm1 : N - 1 + 1 = N :=
-          Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hN)
-        simpa [hNm1, mul_comm] using
-          (Nat.choose_mul_succ_eq (N - 1) k).symm
-      exact_mod_cast hchoose
-    · have hchoose : (k - 1).choose k = 0 :=
-        Nat.choose_eq_zero_of_lt (by lia)
-      simp [hchoose]
-  · rw [ite_eq_right hk]
-    have hchoose : (N - 1).choose k = 0 :=
-      Nat.choose_eq_zero_of_lt (by lia)
-    simp [hchoose]
+  cases N with
+  | zero => cases k <;> simp [polarThetaMultiplier]
+  | succ n =>
+    split_ifs with hk
+    · simp only [polarThetaMultiplier, Nat.add_sub_cancel]
+      exact_mod_cast (Nat.choose_mul_succ_eq n k).symm.trans (mul_comm _ _)
+    · simp [Nat.choose_eq_zero_of_lt (by lia : n < k)]
 
 /-- The nonnegative polar-theta diagonal is a finite multiplier sequence in
 its natural degree box. -/

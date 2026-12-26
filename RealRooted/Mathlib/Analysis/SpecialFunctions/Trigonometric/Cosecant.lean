@@ -51,18 +51,11 @@ theorem iteratedDeriv_two_sin_zpow (m : ℤ) {z : ℂ} (hz : sin z ≠ 0) :
     rw [← zpow_natCast, ← zpow_add₀ hz]
     congr 1
     ring
-  have hcos : cos z ^ 2 = 1 - sin z ^ 2 := by linear_combination sin_sq_add_cos_sq z
   rw [show (2 : ℕ) = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one,
     hevent.deriv_eq, hsecond]
   push_cast
-  calc
-    _ = (m : ℂ) * (m - 1) * sin z ^ (m - 2) * cos z ^ 2 -
-        m * (sin z ^ (m - 1) * sin z) := by ring
-    _ = (m : ℂ) * (m - 1) * sin z ^ (m - 2) * (1 - sin z ^ 2) - m * sin z ^ m := by
-      rw [hcos, hpow₁]
-    _ = _ := by
-      rw [mul_sub, mul_one, mul_assoc ((m : ℂ) * (m - 1)), hpow₂]
-      ring
+  linear_combination ((m : ℂ) * (m - 1) * sin z ^ (m - 2)) * sin_sq_add_cos_sq z -
+    (m : ℂ) * (m - 1) * hpow₂ - (m : ℂ) * hpow₁
 
 /-- Cao--Fu's differential identity for even powers of the cosecant. -/
 theorem iteratedDeriv_two_sin_neg_even_zpow (r : ℕ) {z : ℂ} (hz : sin z ≠ 0) :

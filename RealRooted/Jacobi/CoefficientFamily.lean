@@ -179,33 +179,21 @@ theorem derivative_jacobiCoefficientPolynomial (n : ℕ) {a b : ℝ}
       Ring.choose (a + k + 1) (k + 1) * ((n : ℝ) + 1) * (n.choose k : ℝ) * e2
   · simp [hk]
 
-private lemma jacobiCoefficient_succ_rank_mul {n k : ℕ} (a b : ℝ)
+private theorem jacobiCoefficient_succ_rank_mul {n k : ℕ} (a b : ℝ)
     (hk : k ≤ n) :
     (((n : ℝ) + 1 - k) * (n + b + 1 - k)) *
         jacobiCoefficient (n + 1) k a b =
       (((n : ℝ) + 1) * (n + b + 1)) *
         jacobiCoefficient n k a b := by
-  have hnat0 := Nat.choose_mul_succ_eq n k
-  have hnat :
-      (((n : ℝ) + 1 - k) * ((n + 1).choose k : ℝ)) =
-        ((n : ℝ) + 1) * (n.choose k : ℝ) := by
-    have hcast := congrArg (fun m : ℕ ↦ (m : ℝ)) hnat0
-    norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hcast ⊢
-    rw [Nat.cast_sub (show k ≤ n + 1 by lia)] at hcast
-    push_cast at hcast
-    ring_nf at hcast ⊢
-    exact hcast.symm
+  have hnat := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_mul_succ_eq n k)
+  push_cast [Nat.cast_sub (show k ≤ n + 1 by lia)] at hnat
   have hring := Polynomial.sub_mul_choose_add_one (n + b) k
   rw [jacobiCoefficient, jacobiCoefficient]
-  norm_num only [Nat.cast_add, Nat.cast_one]
-  calc
-    _ = ((((n : ℝ) + 1 - k) * ((n + 1).choose k : ℝ)) *
-          ((n + b + 1 - k) * Ring.choose (n + b + 1) k)) /
-        Ring.choose (a + k) k := by ring
-    _ = ((((n : ℝ) + 1) * (n.choose k : ℝ)) *
-          ((n + b + 1) * Ring.choose (n + b) k)) /
-        Ring.choose (a + k) k := by rw [hnat, hring]
-    _ = _ := by ring
+  push_cast
+  rw [add_right_comm (n : ℝ) 1 b]
+  linear_combination
+    (-(n + b + 1 - k) * Ring.choose (n + b + 1) k / Ring.choose (a + k) k) * hnat +
+      ((n + 1) * (n.choose k : ℝ) / Ring.choose (a + k) k) * hring
 
 private theorem jacobiCoefficient_pred_rank_mul {n k : ℕ} {a b : ℝ}
     (ha : -1 < a) (hk0 : 1 ≤ k) (hk : k ≤ n) :
@@ -268,7 +256,7 @@ theorem jacobiCoefficientPolynomial_coeff_succ (n k : ℕ) {a b : ℝ}
       simp only [coeff_jacobiCoefficientPolynomial, ite_eq_right (by lia : ¬k + 1 ≤ n),
         ite_eq_right (by lia : ¬k ≤ n), mul_zero]
 
-private lemma jacobiCoefficient_succ_top_mul (n : ℕ) {a b : ℝ}
+private theorem jacobiCoefficient_succ_top_mul (n : ℕ) {a b : ℝ}
     (ha : -1 < a) :
     (n + a + 1) * jacobiCoefficient (n + 1) (n + 1) a b =
       (n + b + 1) * jacobiCoefficient n n a b := by
@@ -283,20 +271,9 @@ private lemma jacobiCoefficient_succ_top_mul (n : ℕ) {a b : ℝ}
   norm_num only [Nat.choose_self, Nat.cast_one, one_mul, Nat.cast_add,
     Nat.cast_one]
   field_simp [hden0, hden1]
-  have hprod :
-      (n + a + 1) * Ring.choose (n + b + 1) (n + 1) *
-          Ring.choose (a + n) n =
-        (n + b + 1) * Ring.choose (n + b) n *
-          Ring.choose (a + n + 1) (n + 1) := by
-    calc
-      _ = Ring.choose (n + b + 1) (n + 1) *
-          (((n : ℝ) + 1) * Ring.choose (a + n + 1) (n + 1)) := by
-            rw [hden]
-            ring
-      _ = (((n : ℝ) + 1) * Ring.choose (n + b + 1) (n + 1)) *
-          Ring.choose (a + n + 1) (n + 1) := by ring
-      _ = _ := by rw [hnum]
-  convert hprod using 1 <;> ring
+  rw [add_right_comm (n : ℝ) 1 b, ← add_assoc a n 1]
+  linear_combination (-Ring.choose (n + b + 1) (n + 1)) * hden +
+    Ring.choose (a + n + 1) (n + 1) * hnum
 
 /-- Scalar on the next row in the first-order Jacobi recurrence. -/
 @[expose]
@@ -470,22 +447,13 @@ private theorem jacobiCoefficientPolynomial_succ_package
         ¬(jacobiCoefficientPolynomial (n + 1) a b).IsRoot x) := by
   induction n with
   | zero =>
-      have hzero := jacobiCoefficientPolynomial_hasPosLeadingCoeff 0 ha hb
       have hone := jacobiCoefficientPolynomial_hasPosLeadingCoeff 1 ha hb
-      have hstrict :
-          StrictInterl (jacobiCoefficientPolynomial 0 a b)
-            (jacobiCoefficientPolynomial 1 a b) := by
-        apply StrictInterl.of_natDegree_eq_zero_left hzero.ne_zero
-        · rw [natDegree_jacobiCoefficientPolynomial 0 ha hb]
-        · exact hone.ne_zero
-        · simp [natDegree_jacobiCoefficientPolynomial 1 ha hb]
-      have hsimple := hasSimpleRoots_of_natDegree_le_one hone.ne_zero
-        (by rw [natDegree_jacobiCoefficientPolynomial 1 ha hb])
-      have hno : ∀ x, (jacobiCoefficientPolynomial 0 a b).IsRoot x →
-          ¬(jacobiCoefficientPolynomial 1 a b).IsRoot x := by
-        intro x hx
-        simp at hx
-      exact ⟨hstrict, hsimple, hno⟩
+      refine ⟨StrictInterl.of_natDegree_eq_zero_left
+        (jacobiCoefficientPolynomial_hasPosLeadingCoeff 0 ha hb).ne_zero
+        (by rw [natDegree_jacobiCoefficientPolynomial 0 ha hb]) hone.ne_zero
+        (by simp [natDegree_jacobiCoefficientPolynomial 1 ha hb]),
+        hasSimpleRoots_of_natDegree_le_one hone.ne_zero
+          (by rw [natDegree_jacobiCoefficientPolynomial 1 ha hb]), fun x hx => by simp at hx⟩
   | succ n ih =>
       exact jacobiCoefficientPolynomial_step (n + 1) ha hb (by lia)
         ih.1.2.1.2 ih.2.1

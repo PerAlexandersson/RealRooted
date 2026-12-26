@@ -167,27 +167,15 @@ theorem isUpperHalfPlaneStablePencil_of_strictInterl_of_natDegree_pos
     (hfdeg : 1 ≤ f.natDegree) :
     IsUpperHalfPlaneStablePencil f g := by
   intro z w hz hw hzero
-  let F := (complexify f).eval z
-  let G := (complexify g).eval z
-  have hF : F ≠ 0 :=
-    eval_complexify_ne_zero_of_splits_of_im_pos hgf.2.1.2 hgf.2.1.1 hz
-  have hG : G ≠ 0 :=
-    eval_complexify_ne_zero_of_splits_of_im_pos hgf.1.2 hgf.1.1 hz
-  have hratio : (G / F).im ≤ 0 :=
-    im_ratio_nonpos_general hf hg hgf hfdeg hz
-  have hratio0 : G / F ≠ 0 := div_ne_zero hG hF
-  have hinv_nonneg : 0 ≤ ((G / F)⁻¹).im := by
-    rw [Complex.inv_im]
-    exact div_nonneg (neg_nonneg.mpr hratio)
-      (Complex.normSq_nonneg (G / F))
-  have hinv_eq : (G / F)⁻¹ = F / G := by field_simp
-  rw [hinv_eq] at hinv_nonneg
-  have hw_eq' : w = -F / G := by
-    apply (eq_div_iff hG).2
-    dsimp [F, G] at hzero ⊢
+  have hF := eval_complexify_ne_zero_of_splits_of_im_pos hgf.2.1.2 hgf.2.1.1 hz
+  have hratio := im_ratio_nonpos_general hf hg hgf hfdeg hz
+  have hw0 : w ≠ 0 := fun h => by simp [h] at hw
+  have hinv : w⁻¹ = -((complexify g).eval z / (complexify f).eval z) := by
+    field_simp
     linear_combination hzero
-  have hw_eq : w = -(F / G) := by rwa [← neg_div]
-  rw [hw_eq, Complex.neg_im] at hw
+  have him := congrArg Complex.im hinv
+  rw [Complex.inv_im, Complex.neg_im, neg_div] at him
+  have := div_pos hw (Complex.normSq_pos.mpr hw0)
   linarith
 
 /-- Positive-leading-coefficient interlacing gives a stable pencil in all
@@ -202,23 +190,13 @@ theorem isUpperHalfPlaneStablePencil_of_strictInterl
     have hgdeg0 : g.natDegree = 0 := by
       have hgfdeg := hgf.natDegree_le
       lia
-    have hf0 : 0 < f.coeff 0 := by
-      unfold HasPosLeadingCoeff at hf
-      rwa [leadingCoeff, hfdeg0] at hf
-    have hg0 : 0 < g.coeff 0 := by
-      unfold HasPosLeadingCoeff at hg
-      rwa [leadingCoeff, hgdeg0] at hg
-    rw [eq_C_of_natDegree_eq_zero hfdeg0,
-      eq_C_of_natDegree_eq_zero hgdeg0]
+    obtain ⟨a, rfl⟩ := natDegree_eq_zero.mp hfdeg0
+    obtain ⟨b, rfl⟩ := natDegree_eq_zero.mp hgdeg0
+    simp only [HasPosLeadingCoeff, leadingCoeff_C] at hf hg
     intro z w hz hw hzero
     have him := congrArg Complex.im hzero
-    have him' : w.im * g.coeff 0 = 0 := by
-      simpa only [complexify, Polynomial.map_C, Polynomial.eval_C,
-        Complex.add_im, Complex.ofReal_im, Complex.mul_im,
-        Complex.ofReal_re, Complex.ofRealHom_eq_coe, zero_add, zero_mul,
-        mul_zero, add_zero, Complex.zero_im]
-        using him
-    nlinarith
+    simp [complexify, hg.ne'] at him
+    linarith
 
 /-- Multivariate upper-half-plane stability of `f(z) + w g(z)` is equivalent to the
 two-parameter nonvanishing condition. -/

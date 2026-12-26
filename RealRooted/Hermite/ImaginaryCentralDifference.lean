@@ -315,30 +315,17 @@ theorem isSimpleRealRooted_imaginaryCentralDifference
     IsSimpleRealRooted (imaginaryCentralDifference h p) := by
   apply isSimpleRealRooted_iff_splits_and_hasSimpleRoots.mpr
   have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-  let q := C p.leadingCoeff⁻¹ * p
-  have hq0 : q ≠ 0 := mul_ne_zero (C_ne_zero.mpr (inv_ne_zero hlc)) hp0
-  have hqs : q.Splits := hps.C_mul p.leadingCoeff⁻¹
-  have hqdeg : 1 ≤ q.natDegree := by
-    change 1 ≤ (C p.leadingCoeff⁻¹ * p).natDegree
-    rwa [natDegree_C_mul (inv_ne_zero hlc)]
-  have hqpos : HasPosLeadingCoeff q := by
-    apply hasPosLeadingCoeff_of_monic
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    exact inv_mul_cancel₀ hlc
-  obtain ⟨hDs, hDsimple⟩ :=
-    imaginaryCentralDifference_splits_simple_of_posLeadingCoeff hh hq0 hqs hqdeg hqpos
-  have hDq : imaginaryCentralDifference h q =
-      C p.leadingCoeff⁻¹ * imaginaryCentralDifference h p := by
-    exact imaginaryCentralDifference_C_mul (inv_ne_zero hlc) p
-  have hscale : C p.leadingCoeff * imaginaryCentralDifference h q =
+  have hm : (C p.leadingCoeff⁻¹ * p).Monic :=
+    monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hlc)
+  obtain ⟨hDs, hDsimple⟩ := imaginaryCentralDifference_splits_simple_of_posLeadingCoeff hh
+    hm.ne_zero (hps.C_mul _) (by rwa [natDegree_C_mul (inv_ne_zero hlc)])
+    (hasPosLeadingCoeff_of_monic hm)
+  have hscale : C p.leadingCoeff * imaginaryCentralDifference h (C p.leadingCoeff⁻¹ * p) =
       imaginaryCentralDifference h p := by
-    rw [hDq, ← mul_assoc, ← C_mul]
+    rw [imaginaryCentralDifference_C_mul (inv_ne_zero hlc), ← mul_assoc, ← C_mul]
     simp [hlc]
-  constructor
-  · rw [← hscale]
-    exact hDs.C_mul p.leadingCoeff
-  · rw [← hscale]
-    exact hDsimple.C_mul hlc
+  rw [← hscale]
+  exact ⟨hDs.C_mul _, hDsimple.C_mul hlc⟩
 
 /-- Complete degree, leading-coefficient, splitting, and simplicity package for the positive
 imaginary central difference of a nonzero real-rooted polynomial. -/
