@@ -325,20 +325,15 @@ theorem endpointSequence_roots_mem_Ico_iff {P : ℕ → ℝ[X]} {c : ℝ}
       ∀ n, b n ≤ c * (a n + (P n).rootMultiplicity (-c)) := by
   constructor
   · intro hall
-    have hcert : ∀ n, HasPosLeadingCoeff (P n) ∧ (P n).Splits := by
-      intro n
+    have step (n : ℕ) (h : HasPosLeadingCoeff (P n) ∧ (P n).Splits) :=
+      endpointSequence_step (hrec n) (ha n) (hb n) (hρ n) h.1 h.2 (hall n)
+    have hcert (n : ℕ) : HasPosLeadingCoeff (P n) ∧ (P n).Splits := by
       induction n with
       | zero => exact ⟨h0pos, h0s⟩
-      | succ n ih =>
-          have hstep := endpointSequence_step (hrec n) (ha n) (hb n) (hρ n)
-            ih.1 ih.2 (fun r hr => hall n r hr)
-          exact ⟨hstep.1, hstep.2.1⟩
-    intro n
-    have hstep := endpointSequence_step (hrec n) (ha n) (hb n) (hρ n)
-      (hcert n).1 (hcert n).2 (fun r hr => hall n r hr)
-    exact hstep.2.2.2.1.mp fun r hr => hall (n + 1) r hr
-  · intro hthreshold n r hr
-    exact (endpointSequence_of_thresholds hrec ha hb hρ h0pos h0s h0roots hthreshold n).2.2 r hr
+      | succ n ih => exact ⟨(step n ih).1, (step n ih).2.1⟩
+    exact fun n => (step n (hcert n)).2.2.2.1.mp (hall (n + 1))
+  · exact fun hthreshold n r hr =>
+      (endpointSequence_of_thresholds hrec ha hb hρ h0pos h0s h0roots hthreshold n).2.2 r hr
 
 /-- Along a confined normalized sequence, the endpoint multiplicity increments
 at exactly the equality indices. -/

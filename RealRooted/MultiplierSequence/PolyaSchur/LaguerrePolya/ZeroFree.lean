@@ -70,24 +70,19 @@ private theorem exists_eq_mul_exp_quadratic {f : ℂ → ℂ} (hf : IsLaguerrePo
     (hne : ∀ z, f z ≠ 0) :
     ∃ a b : ℂ, ∀ z, f z = f 0 * exp (a * z ^ 2 + b * z) := by
   obtain ⟨H, hH, hHf⟩ := hf.differentiable.exists_log_of_ne_zero hne
-  have heq : (fun z => exp (H z)) = f := funext hHf
   have hbound := hH.isBigO_of_cexp_isBigO (p := 5 / 2) (by norm_num)
-    (heq.symm ▸ hf.orderLE.isBigO (by norm_num : (2 : ℝ) < 5 / 2))
+    ((funext hHf).symm ▸ hf.orderLE.isBigO (by norm_num : (2 : ℝ) < 5 / 2))
   have hlo : H =o[cobounded ℂ] (fun z : ℂ => z ^ (2 + 1)) := by
-    apply hbound.trans_isLittleO
+    refine hbound.trans_isLittleO ?_
     rw [← isLittleO_norm_right]
     simpa only [norm_pow, Real.rpow_ofNat] using
       (TauCeti.isLittleO_norm_rpow_norm_rpow_cobounded (E := ℂ)
         (by norm_num : (5 / 2 : ℝ) < 3))
   obtain ⟨p, hp, hHp⟩ := hH.exists_eq_polynomial_eval_of_isLittleO_pow hlo
   have hpoly (z : ℂ) : p.eval z = p.coeff 0 + p.coeff 1 * z + p.coeff 2 * z ^ 2 := by
-    rw [p.eval_eq_sum_range' (n := 3) (by lia)]
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
-      pow_zero, pow_one, mul_one]
+    simp [p.eval_eq_sum_range' (n := 3) (by lia), Finset.sum_range_succ]
   refine ⟨p.coeff 2, p.coeff 1, fun z => ?_⟩
-  rw [← hHf z, ← hHf 0, congrFun hHp z, congrFun hHp 0, hpoly z, hpoly 0]
-  simp only [mul_zero, pow_two, add_zero]
-  rw [← exp_add]
+  simp only [← hHf, hHp, hpoly, ← exp_add]
   congr 1
   ring
 

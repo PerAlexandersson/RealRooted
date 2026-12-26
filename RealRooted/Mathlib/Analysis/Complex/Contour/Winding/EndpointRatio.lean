@@ -151,22 +151,17 @@ theorem exp_two_pi_I_mul_windingNumber_of_avoidance
     Complex.exp (2 * (Real.pi : ℂ) * Complex.I * windingNumber γ a b w)
       = (γ b - w) / (γ a - w) := by
   rcases le_total a b with hab | hba
-  · rw [uIcc_of_le hab] at hγ_cont h_avoid
-    rw [min_eq_left hab, max_eq_right hab] at hγ_diff
+  · simp only [uIcc_of_le hab, min_eq_left hab, max_eq_right hab] at hγ_cont hγ_diff h_avoid
     exact exp_two_pi_I_mul_windingNumber_of_le hab hP hγ_cont hγ_diff h_avoid h_int
   · -- Reversed orientation: the winding number changes sign, and so does the endpoint ratio.
-    have hcont_ba : ContinuousOn γ (Icc b a) := by rw [← uIcc_of_ge hba]; exact hγ_cont
-    have havoid_ba : ∀ t ∈ Icc b a, γ t ≠ w := fun t ht ↦
-      h_avoid t (by rw [uIcc_of_ge hba]; exact ht)
-    rw [min_eq_right hba, max_eq_left hba] at hγ_diff
-    have hcore := exp_two_pi_I_mul_windingNumber_of_le hba hP hcont_ba hγ_diff havoid_ba h_int.symm
     have hrev : windingNumber γ a b w = -windingNumber γ b a w := by
       rw [windingNumber_eq_integral_of_avoidance hγ_cont h_avoid h_int,
-        windingNumber_eq_integral_of_avoidance (by rw [uIcc_comm]; exact hγ_cont)
-          (fun t ht ↦ h_avoid t (by rw [uIcc_comm] at ht; exact ht)) h_int.symm,
-        intervalIntegral.integral_symm a b]
-      ring
-    rw [hrev, mul_neg, Complex.exp_neg, hcore, inv_div]
+        windingNumber_eq_integral_of_avoidance (uIcc_comm a b ▸ hγ_cont)
+          (fun t ht => h_avoid t (uIcc_comm a b ▸ ht)) h_int.symm,
+        intervalIntegral.integral_symm a b, mul_neg, neg_neg]
+    simp only [uIcc_of_ge hba, min_eq_right hba, max_eq_left hba] at hγ_cont hγ_diff h_avoid
+    rw [hrev, mul_neg, Complex.exp_neg,
+      exp_two_pi_I_mul_windingNumber_of_le hba hP hγ_cont hγ_diff h_avoid h_int.symm, inv_div]
 
 /-- **Piecewise-`C¹` form of the endpoint-ratio identity.** Piecewise-`C¹` regularity supplies the
 continuity, differentiability and integrability hypotheses of

@@ -80,23 +80,17 @@ private theorem exists_ball_sum_norm_le {κ : Type*} (s : Finset κ) (α β : κ
       (∑ k ∈ s, ‖α k z‖) ≤ M ∧ ∀ k ∈ s, ‖β k z‖ ≤ M := by
   classical
   let H : ℂ → ℝ := fun z => ∑ k ∈ s, (‖α k z‖ + ‖β k z‖)
-  have hc : ContinuousAt H z₀ := by
-    exact tendsto_finsetSum s fun k hk =>
-      (hα k hk).norm.add (hβ k hk).norm
-  have hev : ∀ᶠ z in 𝓝 z₀, H z < H z₀ + 1 :=
-    hc.eventually (eventually_lt_nhds (lt_add_one _))
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hev
-  refine ⟨r, hr, H z₀ + 1, ?_, fun z hz => ⟨?_, fun k hk => ?_⟩⟩
-  · have : 0 ≤ H z₀ := Finset.sum_nonneg fun k _ => add_nonneg (norm_nonneg _) (norm_nonneg _)
-    linarith
+  have hc : ContinuousAt H z₀ :=
+    tendsto_finsetSum s fun k hk => (hα k hk).norm.add (hβ k hk).norm
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp
+    (hc.eventually (eventually_lt_nhds (lt_add_one (H z₀))))
+  refine ⟨r, hr, H z₀ + 1, le_add_of_nonneg_left (Finset.sum_nonneg fun k _ => by positivity),
+    fun z hz => ⟨?_, fun k hk => ?_⟩⟩
   · exact (Finset.sum_le_sum fun k _ => le_add_of_nonneg_right (norm_nonneg _)).trans
       (hball hz).le
-  · have hkbound : ‖β k z‖ ≤ ‖α k z‖ + ‖β k z‖ :=
-      le_add_of_nonneg_left (norm_nonneg _)
-    have hsum : ‖α k z‖ + ‖β k z‖ ≤ H z := by
-      exact Finset.single_le_sum (f := fun l => ‖α l z‖ + ‖β l z‖)
-        (fun l _ => add_nonneg (norm_nonneg _) (norm_nonneg _)) hk
-    exact hkbound.trans (hsum.trans (hball hz).le)
+  · exact (le_add_of_nonneg_left (norm_nonneg _)).trans
+      ((Finset.single_le_sum (f := fun l => ‖α l z‖ + ‖β l z‖)
+        (fun l _ => by positivity) hk).trans (hball hz).le)
 
 /-- A common bound for coefficients and bases bounds every positive-index holomorphic root. -/
 private theorem norm_root_sum_le {κ : Type*} (s : Finset κ) (a b : κ → ℂ)

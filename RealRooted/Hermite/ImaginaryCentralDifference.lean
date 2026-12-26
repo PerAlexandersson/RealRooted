@@ -195,18 +195,11 @@ theorem eval_complexify_imaginaryCentralDifference {h : ℝ} (hh : h ≠ 0)
   have hplus := eval_complexify_imaginary_shift h p z
   have hminus := eval_complexify_imaginary_shift (-h) p z
   have heven : imaginaryShiftRealPart (-h) p = imaginaryShiftRealPart h p := by
-    simp only [imaginaryShiftRealPart]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [Even.neg_pow (even_two_mul k)]
+    simp [imaginaryShiftRealPart, Even.neg_pow]
   have hodd : imaginaryCentralDifference (-h) p = imaginaryCentralDifference h p := by
-    simp only [imaginaryCentralDifference]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [Even.neg_pow (even_two_mul k)]
-  rw [heven, hodd] at hminus
+    simp [imaginaryCentralDifference, Even.neg_pow]
   have hh_complex : (h : ℂ) ≠ 0 := by exact_mod_cast hh
-  rw [show z + Complex.I * (-h : ℝ) = z - Complex.I * h by push_cast; ring] at hminus
+  rw [heven, hodd, show z + Complex.I * (-h : ℝ) = z - Complex.I * h by push_cast; ring] at hminus
   rw [hplus, hminus]
   field_simp
   push_cast

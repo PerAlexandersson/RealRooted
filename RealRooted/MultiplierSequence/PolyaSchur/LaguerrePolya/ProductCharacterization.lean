@@ -39,24 +39,16 @@ private theorem exists_sq_summable_sequence {ι : Type*} (u : ι → ℝ)
       ∀ z : ℂ, (∏' i, weierstrassFactor 1 ((u i : ℂ) * z)) =
         ∏' k, weierstrassFactor 1 ((y k : ℂ) * z) := by
   classical
-  have hc : (Set.univ : Set ι).Countable := hu.countable_support.mono
-    (fun i _ => pow_ne_zero 2 (hne i))
-  let : Countable ι := Set.countable_univ_iff.mp hc
+  let : Countable ι := Set.countable_univ_iff.mp
+    (hu.countable_support.mono fun i _ => pow_ne_zero 2 (hne i))
   obtain ⟨e, he⟩ := exists_injective_nat ι
-  let y : ℕ → ℝ := extend e u 0
-  have hzero : (fun t : ℝ => t ^ 2) ∘ (0 : ℕ → ℝ) = 0 := by ext; simp
-  have hsq (k : ℕ) : y k ^ 2 = extend e (fun i => u i ^ 2) 0 k := by
-    have h := apply_extend (g := u) (fun t : ℝ => t ^ 2) e (0 : ℕ → ℝ) k
-    rwa [hzero] at h
-  refine ⟨y, ((summable_extend_zero he).mpr hu).congr (fun k => (hsq k).symm), ?_⟩
-  intro z
-  have hext (k : ℕ) : weierstrassFactor 1 ((y k : ℂ) * z) =
-      extend e (fun i => weierstrassFactor 1 ((u i : ℂ) * z)) 1 k := by
-    simpa [y, comp_def, Pi.zero_def, Pi.one_def] using
-      apply_extend (g := u) (fun t : ℝ => weierstrassFactor 1 ((t : ℂ) * z))
-        e (0 : ℕ → ℝ) k
-  simp_rw [hext]
-  exact (tprod_extend_one he _).symm
+  have key {M : Type} (f : ℝ → M) (c : M) (hc : f 0 = c) (k : ℕ) :
+      f (extend e u 0 k) = extend e (fun i => f (u i)) (fun _ => c) k :=
+    hc ▸ apply_extend f e 0 k
+  refine ⟨extend e u 0, ((summable_extend_zero he).mpr hu).congr fun k => ?_, fun z => ?_⟩
+  · exact (key (· ^ 2) 0 (by simp) k).symm
+  · simp_rw [key (fun t : ℝ => weierstrassFactor 1 ((t : ℂ) * z)) 1 (by simp)]
+    exact (tprod_extend_one he _).symm
 
 /-- Repeated native zeros give the square-summable reciprocal sequence in the product form. -/
 private theorem exists_sequence_divisorProductOne {f : ℂ → ℂ}

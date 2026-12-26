@@ -231,19 +231,14 @@ theorem coeff_shiftedPowerImage_sub_two
       (P k).coeff (k - 2) +
         (k * (P (k - 1)).coeff (k - 2) -
           (k - 1) * (P k).coeff (k - 1)) * r := by
-  let G := basisTransform P ((X + C r) ^ k)
-  have hinput : ((X + C r) ^ k : ℝ[X]).Monic := (monic_X_add_C r).pow k
-  have hGmonic : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic hinput
-  have hGdeg : G.natDegree = k := by
-    have hFdeg := shiftedPowerImage_natDegree hPdeg hPmonic k r
-    rwa [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
-  have hGtop : G.coeff k = 1 := by
-    rw [← hGdeg]
-    exact hGmonic.coeff_natDegree
+  have hGdeg := basisTransform_natDegree_le_of_natDegree_le (fun n => (hPdeg n).le)
+    ((X + C r) ^ k)
+  have hGtop := coeff_basisTransform_natDegree_eq_one_of_monic hPdeg hPmonic
+    ((monic_X_add_C r).pow k)
+  simp only [natDegree_pow, natDegree_X_add_C, mul_one] at hGdeg hGtop
   rw [shiftedPowerImage, show X - C r = X + C (-r) by rw [C_neg]; ring,
     ← taylor_apply]
-  change (taylor (-r) G).coeff (k - 2) = _
-  rw [coeff_taylor_sub_two hk hGdeg.le r,
+  rw [coeff_taylor_sub_two hk hGdeg r,
     coeff_basisTransform_add_pow_sub_two hPdeg hPmonic hk r,
     coeff_basisTransform_add_pow_sub_one hPdeg hPmonic (by lia) r,
     hGtop, Nat.cast_choose_two]
@@ -610,16 +605,9 @@ theorem eval_zero_sq_le_coeff_sq_sub_two_mul_pow
     sum_map_sq_roots_eq_coeff_sq_sub_two_mul hp hdeg hk hsplits] at hprod
   rw [hsplits.eval_eq_prod_roots, hp.leadingCoeff]
   simp only [one_mul, zero_sub]
-  calc
-    (p.roots.map fun x => -x).prod ^ 2 =
-        (p.roots.map (· ^ 2)).prod := by
-          induction p.roots using Multiset.induction_on with
-          | empty => simp
-          | cons a s ih =>
-              simp only [Multiset.map_cons, Multiset.prod_cons]
-              rw [mul_pow, ih]
-              ring
-    _ ≤ _ := hprod
+  convert hprod using 1
+  rw [← Multiset.prod_map_pow]
+  simp
 
 /-- Repeated-root preservation through degree `k` forces the half-degree bound
 on the `k`-th differential coefficient. -/

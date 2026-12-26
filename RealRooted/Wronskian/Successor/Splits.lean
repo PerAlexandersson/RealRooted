@@ -27,22 +27,14 @@ private lemma exists_root_between_of_alternating_signs {n : ℕ} {g : ℝ[X]}
   have hlt : s k.castSucc < s k.succ := hs_mono (by simp)
   have hsc := hsgn k.castSucc
   have hss := hsgn k.succ
+  have hk := k.isLt
   simp only [Fin.val_castSucc, Fin.val_succ] at hsc hss
-  rcases Nat.even_or_odd (n - k.val) with hpar | hpar
-  · have hkk : n - k.val = n - (k.val + 1) + 1 := by grind
-    rw [hpar.neg_one_pow] at hsc
-    have hpar' : Odd (n - (k.val + 1)) := by grind
-    rw [hpar'.neg_one_pow] at hss
-    obtain ⟨x, hx1, hx2, hx3⟩ :=
-      exists_root_between_of_eval_neg_pos _ _ hlt (by linarith) (by nlinarith)
-    grind
-  · have hkk : n - k.val = n - (k.val + 1) + 1 := by grind
-    rw [hpar.neg_one_pow] at hsc
-    have hpar' : Even (n - (k.val + 1)) := by grind
-    rw [hpar'.neg_one_pow] at hss
-    obtain ⟨x, hx1, hx2, hx3⟩ :=
-      exists_root_between_of_eval_pos_neg _ _ hlt (by nlinarith) (by linarith)
-    grind
+  obtain ⟨m, hm⟩ : ∃ m, n - k.val = m + 1 := ⟨n - (k.val + 1), by lia⟩
+  rw [hm] at hsc
+  rw [show n - (k.val + 1) = m by lia] at hss
+  rcases neg_one_pow_eq_or ℝ m with h | h <;> rw [pow_succ, h] at hsc <;> rw [h] at hss
+  · exact exists_root_between_of_eval_pos_neg _ _ hlt (by linarith) (by linarith)
+  · exact exists_root_between_of_eval_neg_pos _ _ hlt (by linarith) (by linarith)
 
 /-- Roots before, between, and after an ordered tuple account for the full degree. -/
 private theorem splits_of_roots_around_strictMono {n : ℕ} {g : ℝ[X]}

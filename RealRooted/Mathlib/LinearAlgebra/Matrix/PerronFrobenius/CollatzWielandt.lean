@@ -295,25 +295,13 @@ theorem eq_eigenvalue_of_positive_eigenvector [Nonempty n]
     (hv_pos : ∀ i, 0 < v i) (h_eig : A *ᵥ v = r • v) :
     collatzWielandtFn A v = r := by
   classical
-  have h_supp_nonempty : ({i | 0 < v i}.toFinset).Nonempty := by
-    obtain ⟨i⟩ := ‹Nonempty n›
-    exact ⟨i, by simpa using hv_pos i⟩
-  rw [eq_iInf_of_nonempty v h_supp_nonempty]
-  calc
-    ⨅ i : {i | 0 < v i}, (A *ᵥ v) i / v i = ⨅ _ : {i | 0 < v i}, r := by
-      refine iInf_congr ?_
-      intro i
-      have h_eig_i : (A *ᵥ v) i = r * v i := by
-        simpa [Pi.smul_apply, smul_eq_mul] using congr_fun h_eig i
-      rw [h_eig_i, mul_div_assoc, div_self i.2.ne']
-      simp
-    _ = r := by
-      have h_support_nonempty : ({i | 0 < v i} : Set n).Nonempty := by
-        rcases h_supp_nonempty with ⟨i, hi⟩
-        exact ⟨i, by simpa [Set.mem_toFinset] using hi⟩
-      let _ : Nonempty {i | 0 < v i} := Set.Nonempty.to_subtype h_support_nonempty
-      change (⨅ _ : {i | 0 < v i}, r) = r
-      exact ciInf_const (ι := {i | 0 < v i}) (a := r)
+  obtain ⟨i⟩ := ‹Nonempty n›
+  have hne : ({i | 0 < v i}.toFinset).Nonempty := ⟨i, by simpa using hv_pos i⟩
+  simp only [collatzWielandtFn, hne, ↓reduceDIte]
+  rw [← Finset.inf'_const hne r]
+  refine Finset.inf'_congr hne rfl fun j _ => ?_
+  rw [show (A *ᵥ v) j = r * v j by simpa using congr_fun h_eig j]
+  field_simp [(hv_pos j).ne']
 
 /-- Any eigenvalue with a strictly positive eigenvector is ≤ the Perron root. -/
 theorem eigenvalue_le_perron_root_of_positive_eigenvector

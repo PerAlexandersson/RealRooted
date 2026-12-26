@@ -107,19 +107,13 @@ theorem exists_nonreal_iff_squaredImaginary_signatures {P : ℚ[X][X]} (hP : P.M
           (radialEvaluation a y (squaredImaginaryPolynomial P)) 1) +
           Matrix.signature (weightedHermiteMatrix
             (radialEvaluation a y (squaredImaginaryPolynomial P)) (X - C R)) = 1 := by
-  have hdeg (z : ℂ) (_ : z.im ≠ 0) : (specialization P z).natDegree ≠ 0 := by
-    rwa [specialization, hP.natDegree_map]
   let Q : ℝ[X] → Prop := fun m => ∃ R : ℝ,
     m.eval R = 0 ∧ m.derivative.eval R = 0 ∧
       Matrix.signature (weightedHermiteMatrix m 1) +
         Matrix.signature (weightedHermiteMatrix m (X - C R)) = 1
-  have hf : (∃ z : ℂ, z.im ≠ 0 ∧ ¬(specialization P z).HasUniqueSimpleDominantRoot) ↔
-      ∃ a b : ℝ, b ≠ 0 ∧
-        Q (specialization P ((a : ℂ) + b * Complex.I)).realConjugateProduct := by
-    simpa only [Q, exists_and_left, and_assoc] using
-      exists_nonreal_not_hasUniqueSimpleDominantRoot_iff (specialization P) hdeg
-  have he := exists_evaluation_iff_exists_squaredImaginary hP (fun _ m => Q m)
-  simp only [radialEvaluation_polynomial hP] at he
-  simpa only [Q, exists_and_left, and_assoc] using hf.trans he
+  rw [exists_nonreal_not_hasUniqueSimpleDominantRoot_iff (specialization P)
+    fun z _ => by rwa [specialization, hP.natDegree_map]]
+  simpa only [Q, radialEvaluation_polynomial hP, exists_and_left, and_assoc] using
+    exists_evaluation_iff_exists_squaredImaginary hP (fun _ m => Q m)
 
 end Polynomial.UniversalConjugateProduct
