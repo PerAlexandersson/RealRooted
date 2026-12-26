@@ -682,30 +682,19 @@ private theorem exists_nearby_equimodular_nonzero {r a b : ℂ → ℂ} {z₀ : 
     (hbnonzero : ¬∀ᶠ z in 𝓝 z₀, b z = 0)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ z ∈ ball z₀ ε, z ≠ z₀ ∧ ‖r z‖ = 1 ∧ a z ≠ 0 ∧ b z ≠ 0 := by
-  have ham : ∀ᶠ z in 𝓝[≠] z₀, a z ≠ 0 :=
-    ha.eventually_eq_zero_or_eventually_ne_zero.resolve_left hanonzero
-  have hbm : ∀ᶠ z in 𝓝[≠] z₀, b z ≠ 0 :=
-    hb.eventually_eq_zero_or_eventually_ne_zero.resolve_left hbnonzero
-  have hgood : ∀ᶠ z in 𝓝 z₀, z ≠ z₀ → a z ≠ 0 ∧ b z ≠ 0 := by
-    rw [eventually_nhdsWithin_iff] at ham hbm
-    filter_upwards [ham, hbm] with z hza hzb hz
-    exact ⟨hza hz, hzb hz⟩
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp
-    (hgood.and (ball_mem_nhds z₀ hε))
-  have hmap : 𝓝 (r z₀) ≤ Filter.map r (𝓝 z₀) :=
-    (hr.eventually_constant_or_nhds_le_map_nhds).resolve_left hrnonconst
-  have himage : r '' ball z₀ δ ∈ 𝓝 (r z₀) := by
-    apply hmap
-    change r ⁻¹' (r '' ball z₀ δ) ∈ 𝓝 z₀
-    exact mem_of_superset (ball_mem_nhds z₀ hδ)
-      (fun z hz => ⟨z, hz, rfl⟩)
-  obtain ⟨η, hη, hηim⟩ := Metric.mem_nhds_iff.mp himage
+  have hgood : ∀ᶠ z in 𝓝[≠] z₀, a z ≠ 0 ∧ b z ≠ 0 :=
+    (ha.eventually_eq_zero_or_eventually_ne_zero.resolve_left hanonzero).and
+      (hb.eventually_eq_zero_or_eventually_ne_zero.resolve_left hbnonzero)
+  rw [eventually_nhdsWithin_iff] at hgood
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (hgood.and (ball_mem_nhds z₀ hε))
+  have hmap := hr.eventually_constant_or_nhds_le_map_nhds.resolve_left hrnonconst
+  obtain ⟨η, hη, hηim⟩ :=
+    Metric.mem_nhds_iff.mp (hmap (image_mem_map (ball_mem_nhds z₀ hδ)))
   obtain ⟨w, hwunit, hwne, hwnear⟩ := exists_nearby_unit_complex_ne hrunit hη
   obtain ⟨z, hzδ, hrz⟩ := hηim hwnear
-  have hz0 : z ≠ z₀ := by exact fun heq => hwne (by simpa [heq] using hrz.symm)
+  have hz0 : z ≠ z₀ := fun heq => hwne (by simpa [heq] using hrz.symm)
   have hprops := hball hzδ
-  refine ⟨z, hprops.2, hz0, ?_, (hprops.1 hz0).1, (hprops.1 hz0).2⟩
-  rwa [hrz]
+  exact ⟨z, hprops.2, hz0, hrz ▸ hwunit, (hprops.1 hz0).1, (hprops.1 hz0).2⟩
 
 /-- The coefficient-zero closure extension of Sokal's two-dominant theorem. Each leading
 coefficient need only be nonzero as an analytic germ, not at the equimodular point itself;

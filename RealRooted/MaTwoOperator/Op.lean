@@ -171,6 +171,13 @@ private theorem rootCount_eq_natDegree_of_gt {f : ℝ[X]} (hf : f.Splits) {x : �
     (h : ∀ r ∈ f.roots, x < r) : BalancedArrays.rootCount f x = f.natDegree :=
   BalancedArrays.rootCount_eq_natDegree_of_forall_lt hf h
 
+/-- If all roots of a split `f` are counted above `y`, they all lie above `y`. -/
+private theorem lt_of_rootCount_eq_natDegree {f : ℝ[X]} (hf : f.Splits) {y : ℝ}
+    (h : BalancedArrays.rootCount f y = f.natDegree) : ∀ r ∈ f.roots, y < r := by
+  refine Multiset.filter_eq_self.mp (Multiset.eq_of_le_of_card_le (Multiset.filter_le _ _) ?_)
+  rw [splits_iff_card_roots.mp hf, ← h]
+  rfl
+
 /-- All roots of `op a b G` lie in `(-1, 1)`. -/
 theorem roots_op_mem_Ioo {a b : ℝ} {G : ℝ[X]} (ha : 0 < a) (hb : 0 < b)
     (hG : HasPosLeadingCoeff G) (hs : G.Splits) (hn : G.roots.Nodup)
@@ -181,91 +188,48 @@ theorem roots_op_mem_Ioo {a b : ℝ} {G : ℝ[X]} (ha : 0 < a) (hb : 0 < b)
   have hdeg := natDegree_op hG.ne_zero hpos.ne'
   have hQs : (op a b G).Splits := hI.2.1.2
   have hbd := fun x ↦ BalancedArrays.rootCount_bounds_of_strictInterl hI x
-  have hGne := hG.ne_zero
-  have hQne := hQ.ne_zero
-  -- the point 1
-  have hG1 : 0 < G.eval 1 := by
-    have h1 : BalancedArrays.rootCount G 1 = 0 := by
-      rw [BalancedArrays.rootCount, Multiset.card_eq_zero, Multiset.filter_eq_nil]
-      intro r hr
-      exact not_lt.mpr (hint r hr).2.le
-    have := BalancedArrays.neg_one_pow_rootCount_mul_eval_pos hs hG
-      (x := 1) (by
-        intro h0
-        have := (mem_roots hGne).mpr (IsRoot.def.mpr h0)
-        exact absurd (hint 1 this).2 (lt_irrefl _))
-    simpa [h1] using this
+  have hne : ∀ y, ¬ (-1 < y ∧ y < 1) → G.eval y ≠ 0 := fun y hy h0 ↦
+    hy (hint y ((mem_roots hG.ne_zero).mpr h0))
+  have hG1 : BalancedArrays.rootCount G 1 = 0 := by
+    rw [BalancedArrays.rootCount, Multiset.card_eq_zero, Multiset.filter_eq_nil]
+    exact fun r hr ↦ not_lt.mpr (hint r hr).2.le
+  have hGc : BalancedArrays.rootCount G (-1) = G.natDegree :=
+    rootCount_eq_natDegree_of_gt hs fun r hr ↦ (hint r hr).1
+  have hs1 := BalancedArrays.neg_one_pow_rootCount_mul_eval_pos hs hG (hne 1 (by simp))
+  have hsm := BalancedArrays.neg_one_pow_rootCount_mul_eval_pos hs hG (hne (-1) (by simp))
+  rw [hG1, pow_zero, one_mul] at hs1
+  rw [hGc] at hsm
   have hQ1 : 0 < (op a b G).eval 1 := by
     rw [eval_op_one]
     positivity
   have hcount1 : BalancedArrays.rootCount (op a b G) 1 = 0 := by
-    have hG1c : BalancedArrays.rootCount G 1 = 0 := by
-      rw [BalancedArrays.rootCount, Multiset.card_eq_zero, Multiset.filter_eq_nil]
-      intro r hr
-      exact not_lt.mpr (hint r hr).2.le
-    have hle := (hbd 1).2
-    have hs1 := BalancedArrays.neg_one_pow_rootCount_mul_eval_pos hQs hQ (x := 1) hQ1.ne'
-    rcases (by lia : BalancedArrays.rootCount (op a b G) 1 = 0 ∨
-        BalancedArrays.rootCount (op a b G) 1 = 1) with h | h
-    · exact h
-    · rw [h] at hs1
-      linarith
-  -- the point -1
-  have hG2 : ∀ r ∈ G.roots, -1 < r := fun r hr ↦ (hint r hr).1
-  have hGc : BalancedArrays.rootCount G (-1) = G.natDegree := rootCount_eq_natDegree_of_gt hs hG2
-  have hGm1 : (-1 : ℝ) ^ G.natDegree * G.eval (-1) > 0 := by
-    have := BalancedArrays.neg_one_pow_rootCount_mul_eval_pos hs hG (x := -1) (by
-        intro h0
-        have := (mem_roots hGne).mpr (IsRoot.def.mpr h0)
-        exact absurd (hint (-1) this).1 (lt_irrefl _))
-    rwa [hGc] at this
+    by_contra hc
+    have h1 : BalancedArrays.rootCount (op a b G) 1 = 1 := by have := (hbd 1).2; lia
+    have := BalancedArrays.neg_one_pow_rootCount_mul_eval_pos hQs hQ hQ1.ne'
+    rw [h1] at this
+    linarith
   have hQm1 : (op a b G).eval (-1) ≠ 0 := by
     rw [eval_op_neg_one]
-    intro h0
-    have : G.eval (-1) = 0 := by
-      have : 2 * b * G.eval (-1) = 0 := by linarith
-      rcases mul_eq_zero.mp this with h | h
-      · linarith
-      · exact h
-    rw [this] at hGm1
-    simp at hGm1
+    exact neg_ne_zero.mpr (mul_ne_zero (by positivity) (hne (-1) (by simp)))
   have hcountm1 : BalancedArrays.rootCount (op a b G) (-1) = G.natDegree + 1 := by
     have hle := (hbd (-1)).1
     have hle2 := (hbd (-1)).2
     rw [hGc] at hle hle2
-    have hs1 := BalancedArrays.neg_one_pow_rootCount_mul_eval_pos hQs hQ (x := -1) hQm1
-    rcases (by lia : BalancedArrays.rootCount (op a b G) (-1) = G.natDegree ∨
-        BalancedArrays.rootCount (op a b G) (-1) = G.natDegree + 1) with h | h
-    · rw [h, eval_op_neg_one] at hs1
-      nlinarith [mul_pos hb hGm1]
-    · exact h
+    have hs2 := BalancedArrays.neg_one_pow_rootCount_mul_eval_pos hQs hQ hQm1
+    by_contra hc
+    rw [show BalancedArrays.rootCount (op a b G) (-1) = G.natDegree by lia,
+      eval_op_neg_one] at hs2
+    nlinarith [mul_pos hb hsm]
   intro x hx
-  constructor
-  · by_contra hlt
-    have hxle : x ≤ -1 := not_lt.mp hlt
-    have hall : (op a b G).roots.filter (fun y ↦ -1 < y) = (op a b G).roots := by
-      have hc : ((op a b G).roots.filter (fun y ↦ -1 < y)).card = (op a b G).roots.card := by
-        have := hcountm1
-        rw [BalancedArrays.rootCount] at this
-        rw [splits_iff_card_roots.mp hQs, hdeg]
-        exact this
-      exact Multiset.eq_of_le_of_card_le (Multiset.filter_le _ _) hc.ge
-    have : x ∈ (op a b G).roots.filter (fun y ↦ -1 < y) := by rw [hall]; exact hx
-    exact absurd (Multiset.mem_filter.mp this).2 (not_lt.mpr hxle)
-  · by_contra hlt
-    have hxle : 1 ≤ x := not_lt.mp hlt
-    have : x ∈ (op a b G).roots.filter (fun y ↦ 1 < y) := by
-      refine Multiset.mem_filter.mpr ⟨hx, ?_⟩
-      rcases hxle.lt_or_eq with h | h
-      · exact h
-      · exfalso
-        have hroot := (mem_roots hQne).mp hx
-        rw [← h] at hroot
-        linarith [hroot.eq_zero]
-    have h0 := hcount1
-    rw [BalancedArrays.rootCount, Multiset.card_eq_zero] at h0
-    rw [h0] at this
-    simp at this
+  refine ⟨lt_of_rootCount_eq_natDegree hQs (by rw [hcountm1, hdeg]) x hx, ?_⟩
+  have hx1 : x ≤ 1 := by
+    by_contra hlt
+    rw [BalancedArrays.rootCount, Multiset.card_eq_zero] at hcount1
+    simpa [hcount1] using (Multiset.mem_filter.mpr ⟨hx, not_le.mp hlt⟩ :
+      x ∈ (op a b G).roots.filter (1 < ·))
+  refine hx1.lt_of_ne ?_
+  rintro rfl
+  exact hQ1.ne' ((mem_roots hQ.ne_zero).mp hx).eq_zero
 
 /-- Package: `G ≪ op a b G`, simple roots, roots in `(-1, 1)`, disjoint from the roots of `G`. -/
 theorem admissible_op_self {a b : ℝ} {G : ℝ[X]} (ha : 0 < a) (hb : 0 < b)

@@ -354,19 +354,16 @@ theorem exists_cyclic_array (hd : 0 < d) (hrd : r ≤ d) (hn : 0 < n) (hr : 0 < 
   set g := cyclicCell n d r hn hd with hg
   have hrow : ∀ t < n * r, ((g t).1 : ℕ) = t / r := fun t ht =>
     Nat.mod_eq_of_lt ((Nat.div_lt_iff_lt_mul hr).2 ht)
+  have hm : ∀ a b, a < b → d * a + d ≤ d * b := fun a b hab => by
+    have := Nat.mul_le_mul_left d hab
+    lia
   refine ⟨(range (n * r)).image g, fun i => ?_, fun h => ?_⟩
   · have hK : ∀ j < n * r / d, (i : ℕ) + d * j < n * r := fun j hj => by
-      have h1 := i.isLt
-      have h2 : d * j + d ≤ d * (n * r / d) := by
-        rw [← Nat.mul_succ]
-        exact Nat.mul_le_mul_left _ hj
-      have h3 := Nat.mul_div_le (n * r) d
+      have := hm j _ hj
+      have := Nat.mul_div_le (n * r) d
       lia
-    have key : ∀ a b, a < b → (i : ℕ) + d * a + r ≤ i + d * b := fun a b hab => by
-      have : d * a + d ≤ d * b := by
-        rw [← Nat.mul_succ]
-        exact Nat.mul_le_mul_left _ hab
-      lia
+    have hmono : StrictMono fun j => ((i : ℕ) + d * j) / r := fun a b hab =>
+      div_lt_div_of_add_le hr (by have := hm a b hab; lia)
     calc n * r / d = #(range (n * r / d)) := (card_range _).symm
       _ ≤ colSize ((range (n * r)).image g) i := by
         refine card_le_card_of_injOn (fun j => g (i + d * j)) (fun j hj => ?_) ?_
@@ -374,28 +371,18 @@ theorem exists_cyclic_array (hd : 0 < d) (hrd : r ≤ d) (hn : 0 < n) (hr : 0 < 
           ext
           simp [hg, cyclicCell, Nat.mod_eq_of_lt i.isLt]
         · intro a ha b hb hab
-          have hab' := congrArg (fun p => (p.1 : ℕ)) hab
-          simp only [hrow _ (hK a (mem_range.1 ha)), hrow _ (hK b (mem_range.1 hb))] at hab'
-          rcases lt_trichotomy a b with h | h | h
-          · exact absurd hab' (div_lt_div_of_add_le hr (key a b h)).ne
-          · exact h
-          · exact absurd hab' (div_lt_div_of_add_le hr (key b a h)).ne'
+          refine hmono.injective ?_
+          simpa [hrow _ (hK a (mem_range.1 ha)), hrow _ (hK b (mem_range.1 hb))] using
+            congrArg (fun p => (p.1 : ℕ)) hab
   · calc rowSize ((range (n * r)).image g) h
-        ≤ #(((range (n * r)).filter fun t => t / r = h).image g) := by
-          refine card_le_card fun p hp => ?_
+        ≤ #((range (n * r)).filter fun t => t / r = h) := by
+          refine card_le_card_of_surjOn g fun p hp => ?_
           obtain ⟨hp, hph⟩ := mem_filter.1 hp
           obtain ⟨t, ht, rfl⟩ := mem_image.1 hp
-          refine mem_image_of_mem g (mem_filter.2 ⟨ht, ?_⟩)
-          rw [← hrow t (mem_range.1 ht), hph]
-      _ ≤ #((range (n * r)).filter fun t => t / r = h) := card_image_le
-      _ ≤ #(range r) := by
-        refine card_le_card_of_injOn (· % r) (fun t _ => mem_range.2 (Nat.mod_lt _ hr)) ?_
-        intro a ha b hb hab
-        have ha' := (mem_filter.1 ha).2
-        have hb' := (mem_filter.1 hb).2
-        calc a = r * (a / r) + a % r := (Nat.div_add_mod a r).symm
-          _ = r * (b / r) + b % r := by rw [ha', hb']; exact congrArg _ hab
-          _ = b := Nat.div_add_mod b r
+          exact ⟨t, mem_filter.2 ⟨ht, by rw [← hrow t (mem_range.1 ht), hph]⟩, rfl⟩
+      _ ≤ #(range r) := card_le_card_of_injOn (· % r)
+          (fun t _ => mem_range.2 (Nat.mod_lt _ hr)) fun a ha b hb hab =>
+        Nat.ext_div_mod (by rw [(mem_filter.1 ha).2, (mem_filter.1 hb).2]) hab
       _ = r := card_range r
 
 /-- **Degree formula (#2005).** For `1 ≤ d` and `r ≤ d`, `deg P_n^{(r,d)} = ⌊n r / d⌋`. -/

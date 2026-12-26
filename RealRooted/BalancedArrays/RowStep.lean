@@ -220,39 +220,25 @@ theorem sum_mul_neg_of_ratioMono {v w : ℕ → ℝ} (hv : WeightPos v) (hw : We
     (hvw : RatioMono v w) {n : ℕ} {f : ℕ → ℝ}
     (hf : ∀ j l, j ≤ l → l ≤ n → f j < 0 → f l ≤ 0)
     (hneg : ∑ j ∈ range (n + 1), v j * f j < 0) : ∑ j ∈ range (n + 1), w j * f j < 0 := by
+  classical
   have hex : ∃ p, p ≤ n ∧ f p < 0 := by
     by_contra hc
     push Not at hc
     refine (sum_nonneg fun j hj => mul_nonneg (hv j).le (hc j ?_)).not_gt hneg
     rw [mem_range] at hj
     lia
-  classical
-  have hp : Nat.find hex ≤ n ∧ f (Nat.find hex) < 0 := Nat.find_spec hex
-  set p := Nat.find hex
-  have hlt : ∀ j < p, ¬ (j ≤ n ∧ f j < 0) := fun j hj => Nat.find_min hex hj
-  set lam := w p / v p
-  have hterm : ∀ j ∈ range (n + 1), w j * f j ≤ lam * (v j * f j) := by
+  obtain ⟨p, hp, hlt⟩ : ∃ p, (p ≤ n ∧ f p < 0) ∧ ∀ j < p, ¬ (j ≤ n ∧ f j < 0) :=
+    ⟨Nat.find hex, Nat.find_spec hex, fun j hj => Nat.find_min hex hj⟩
+  have hterm : ∀ j ∈ range (n + 1), v p * (w j * f j) ≤ w p * (v j * f j) := by
     intro j hj
-    have hjn : j ≤ n := by rw [mem_range] at hj; lia
+    have hjn : j ≤ n := Nat.lt_succ_iff.1 (mem_range.1 hj)
     rcases lt_or_ge j p with hjp | hjp
-    · have hf0 : 0 ≤ f j := by
-        by_contra h
-        exact hlt j hjp ⟨hjn, by linarith⟩
-      have h1 := hvw j p hjp.le
-      have h2 : w j ≤ lam * v j := by
-        rw [div_mul_eq_mul_div, le_div_iff₀ (hv p)]
-        linarith
-      nlinarith
-    · have hf0 : f j ≤ 0 := hf p j hjp hjn hp.2
-      have h1 := hvw p j hjp
-      have h2 : lam * v j ≤ w j := by
-        rw [div_mul_eq_mul_div, div_le_iff₀ (hv p)]
-        linarith
-      nlinarith
-  calc ∑ j ∈ range (n + 1), w j * f j ≤ ∑ j ∈ range (n + 1), lam * (v j * f j) :=
-        sum_le_sum hterm
-    _ = lam * ∑ j ∈ range (n + 1), v j * f j := by rw [mul_sum]
-    _ < 0 := mul_neg_of_pos_of_neg (div_pos (hw p) (hv p)) hneg
+    · have hf0 : 0 ≤ f j := not_lt.1 fun h => hlt j hjp ⟨hjn, h⟩
+      nlinarith [hvw j p hjp.le]
+    · nlinarith [hvw p j hjp, hf p j hjp hjn hp.2]
+  have := sum_le_sum hterm
+  rw [← mul_sum, ← mul_sum] at this
+  exact neg_of_mul_neg_right (this.trans_lt (mul_neg_of_pos_of_neg (hw p) hneg)) (hv p).le
 
 /-! ### Levels under `0/1` shifts -/
 
@@ -446,30 +432,23 @@ theorem Board.Good.strictInterl_poly_add_of_le_one {B : Board ρ κ} (hB : B.Goo
   rw [strictInterl_iff_rootCount_bounds ha (hcl.splits a ha) had (hcl.splits _ had)]
   intro x
   rcases le_or_gt 0 x with hx | hx
-  · rw [rootCount_eq_zero_of_hasNonnegCoeffs (Board.hasNonnegCoeffs_poly hc hr _) hx,
-      rootCount_eq_zero_of_hasNonnegCoeffs (Board.hasNonnegCoeffs_poly hc hr _) hx]
-    exact ⟨le_rfl, Nat.zero_le _⟩
+  · simp [rootCount_eq_zero_of_hasNonnegCoeffs (Board.hasNonnegCoeffs_poly hc hr _) hx]
   rcases eq_or_lt_of_le hLU with hEq | hlt
   · have h1 := Board.lowLevel_le_rootCount hc hr ha hx
-    have h2 : rootCount (B.poly a) x ≤ lowLevel a :=
-      (rootCount_le_natDegree _ _).trans (by rw [Board.natDegree_poly hc hr hLU, ← hEq])
+    have h2 := (rootCount_le_natDegree (B.poly a) x).trans_eq (Board.natDegree_poly hc hr hLU)
     have h3 := (lowLevel_le_lowLevel_add a d).trans (Board.lowLevel_le_rootCount hc hr had hx)
-    have h4 : rootCount (B.poly (a + d)) x ≤ lowLevel a + 1 :=
-      (rootCount_le_natDegree _ _).trans (by
-        rw [Board.natDegree_poly hc hr ((Board.poly_ne_zero_iff hc hr _).1 had)]
-        have := B.highLevel_add_le hd a
-        lia)
+    have h4 := (rootCount_le_natDegree (B.poly (a + d)) x).trans_eq
+      (Board.natDegree_poly hc hr ((Board.poly_ne_zero_iff hc hr _).1 had))
+    have := B.highLevel_add_le hd a
     lia
   · have hne : ∀ S, B.poly (a + ind S) ≠ 0 := fun S => (Board.poly_ne_zero_iff hc hr _).2 (by
       have := lowLevel_add_le (ind_le_one S) a
       have := B.highLevel_le_highLevel_add a (ind S)
       lia)
-    rw [eq_ind_of_le_one hd]
+    obtain ⟨T, rfl⟩ : ∃ T, d = ind T := ⟨_, eq_ind_of_le_one hd⟩
     constructor
-    · simpa using hcl.rootCount_mono_ind hne x ∅ (univ.filter (d · = 1))
-        (disjoint_empty_left _)
-    · have := hcl.rootCount_mono_ind hne x (univ.filter (d · = 1)) (univ.filter (d · = 1))ᶜ
-        disjoint_compl_right
+    · simpa using hcl.rootCount_mono_ind hne x ∅ T (disjoint_empty_left _)
+    · have := hcl.rootCount_mono_ind hne x T Tᶜ disjoint_compl_right
       rwa [union_compl, ind_univ, Board.poly_add_one, rootCount_X_mul ha hx] at this
 
 end Chain
@@ -753,48 +732,37 @@ theorem neg_rowPart_succ {B : Board ρ κ} (hB : B.Good)
     {j : ℕ} (hj : j < #(B.rowCells h))
     (hneg : (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y * (B.rowPart h a j).eval y < 0) :
     (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y * (B.rowPart h a (j + 1)).eval y < 0 := by
-  have hσ : (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y ≠ 0 := pow_ne_zero _ (by norm_num)
+  set σ : ℝ := (-1) ^ rootCount ((B.eraseRow h).poly a) y with hσdef
+  have hσ : σ ≠ 0 := pow_ne_zero _ (by norm_num)
   -- Step 1: some `P^e_j` has the negative sign.
-  obtain ⟨e, he, hPe⟩ : ∃ e ∈ B.rowCells h, (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y *
-      ((B.eraseCell e).rowPart h a j).eval y < 0 := by
-    have hsum := congrArg (fun p => (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y * p.eval y)
-      (B.sum_rowPart_eraseCell h a j)
+  obtain ⟨e, he, hPe⟩ : ∃ e ∈ B.rowCells h, σ * ((B.eraseCell e).rowPart h a j).eval y < 0 := by
+    have hsum := congrArg (fun p => σ * p.eval y) (B.sum_rowPart_eraseCell h a j)
     simp only [eval_finsetSum, mul_sum, nsmul_eq_mul, eval_mul, eval_natCast] at hsum
     by_contra hcon
     push Not at hcon
     have h1 := sum_nonneg hcon
-    have h2 : (0 : ℝ) < ((#(B.rowCells h) - j : ℕ) : ℝ) := by
-      exact_mod_cast (by lia : 0 < #(B.rowCells h) - j)
+    have h2 : (0 : ℝ) < ((#(B.rowCells h) - j : ℕ) : ℝ) := Nat.cast_pos.2 (by lia)
     rw [hsum] at h1
     nlinarith
   have he1 : e.1 = h := (mem_filter.1 he).2
   have heB : e ∈ B.cells := (mem_filter.1 he).1
-  have hcl := fun {v : ℕ → ℝ} (hv : WeightPos v) (hvl : WeightLogConcave v) =>
-    claims_eraseCell_withRowWeight hB ih heB h hv hvl
+  have hrw := fun j (ε : ℝ) (hε0 : 0 < ε) =>
+    rightOf_eraseCell_withRowWeight hB hb he (epsWeight_pos hε0 j)
+  have hcl := fun j (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε < 1) => claims_eraseCell_withRowWeight hB ih heB
+    h (epsWeight_pos hε0 j) (epsWeight_logConcave hε0 hε1.le j)
   -- Step 2 (i): `P^e_{j+1}` does not have the positive sign.
-  have hi : (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y *
-      ((B.eraseCell e).rowPart h a (j + 1)).eval y ≤ 0 := by
-    refine sign_limit (F := fun ε => ((B.eraseCell e).withRowWeight h (epsWeight ε j)).poly a)
-      (G := fun ε => ((B.eraseCell e).withRowWeight h (epsWeight ε (j + 1))).poly a)
-      (fun ε hε0 _ => (rightOf_eraseCell_withRowWeight hB hb he (epsWeight_pos hε0 j)).1)
-      (fun ε hε0 _ => (rightOf_eraseCell_withRowWeight hB hb he (epsWeight_pos hε0 (j + 1))).1)
-      (fun ε hε0 hε1 hF _ => ?_)
-      ((B.eraseCell e).tendsto_eval_withRowWeight_epsWeight h a j y)
+  have hi : σ * ((B.eraseCell e).rowPart h a (j + 1)).eval y ≤ 0 := by
+    refine sign_limit (fun ε hε0 _ => (hrw j ε hε0).1) (fun ε hε0 _ => (hrw (j + 1) ε hε0).1)
+      (fun ε hε0 hε1 hF _ => ?_) ((B.eraseCell e).tendsto_eval_withRowWeight_epsWeight h a j y)
       ((B.eraseCell e).tendsto_eval_withRowWeight_epsWeight h a (j + 1) y) hPe
-    have := (hcl (epsWeight_pos hε0 j) (epsWeight_logConcave hε0 hε1.le j)).row a h
-      (epsWeight ε (j + 1)) (epsWeight_pos hε0 _) (epsWeight_logConcave hε0 hε1.le _)
+    have := (hcl j ε hε0 hε1).row a h (epsWeight ε (j + 1)) (epsWeight_pos hε0 _)
+      (epsWeight_logConcave hε0 hε1.le _)
       (by rw [Board.withRowWeight_rowWeight_self]; exact epsWeight_ratioMono hε0 hε1.le j) hF
     rwa [Board.withRowWeight_withRowWeight] at this
   -- Step 2 (ii): the part `R` of `H_{j+1}` using `e` does not have the positive sign.
-  have hii : (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y *
-      ((B.eraseCell e).rowPart h (a + Pi.single e.2 1) j).eval y ≤ 0 :=
-    sign_limit (F := fun ε => ((B.eraseCell e).withRowWeight h (epsWeight ε j)).poly a)
-      (G := fun ε =>
-        ((B.eraseCell e).withRowWeight h (epsWeight ε j)).poly (a + Pi.single e.2 1))
-      (fun ε hε0 _ => (rightOf_eraseCell_withRowWeight hB hb he (epsWeight_pos hε0 j)).1)
-      (fun ε hε0 _ => (rightOf_eraseCell_withRowWeight hB hb he (epsWeight_pos hε0 j)).2)
-      (fun ε hε0 hε1 hF hG =>
-        (hcl (epsWeight_pos hε0 j) (epsWeight_logConcave hε0 hε1.le j)).shift a e.2 hF hG)
+  have hii : σ * ((B.eraseCell e).rowPart h (a + Pi.single e.2 1) j).eval y ≤ 0 :=
+    sign_limit (fun ε hε0 _ => (hrw j ε hε0).1) (fun ε hε0 _ => (hrw j ε hε0).2)
+      (fun ε hε0 hε1 hF hG => (hcl j ε hε0 hε1).shift a e.2 hF hG)
       ((B.eraseCell e).tendsto_eval_withRowWeight_epsWeight h a j y)
       ((B.eraseCell e).tendsto_eval_withRowWeight_epsWeight h (a + Pi.single e.2 1) j y) hPe
   -- Step 2 (iii): `R ≠ 0`, by a degree count.
@@ -802,11 +770,8 @@ theorem neg_rowPart_succ {B : Board ρ κ} (hB : B.Good)
   have hr' := hB.2.1.eraseRow h
   have hR0 : (B.eraseCell e).rowPart h (a + Pi.single e.2 1) j ≠ 0 := by
     intro hR
-    have hPy : ((B.eraseCell e).rowPart h a j).eval y ≠ 0 := fun h0 => by
-      rw [h0, mul_zero] at hPe
-      exact lt_irrefl _ hPe
-    have hP := rightOf_rowPart (hB.1.eraseCell e) (rightOf_eraseCell_aux hb he).1 j
-    have hcnt := (hP.rootCount_eq_succ_iff hPy).2 hPe
+    have hcnt := ((rightOf_rowPart (hB.1.eraseCell e) (rightOf_eraseCell_aux hb he).1 j
+      ).rootCount_eq_succ_iff fun h0 => by simp [h0] at hPe).2 hPe
     have hL := Board.lowLevel_le_rootCount hc' hr' hb0 hy
     rw [Board.rowPart_eraseCell B he1] at hR
     have hz := eq_zero_of_sum_C_mul_eq_zero
@@ -820,17 +785,13 @@ theorem neg_rowPart_succ {B : Board ρ κ} (hB : B.Good)
       have hT' := (mem_filter.1 hT).1
       rw [mem_powerset, subset_erase] at hT'
       by_cases hz' : (B.eraseRow h).poly (a + colSize T) = 0
-      · rw [hz', natDegree_zero]
-        exact Nat.zero_le _
+      · simp [hz']
       rw [Board.natDegree_poly hc' hr' ((Board.poly_ne_zero_iff hc' hr' _).1 hz')]
       have hnz := mt (Board.poly_ne_zero_iff hc' hr' (a + Pi.single e.2 1 + colSize T)).2
         (not_not.2 hzT)
       have hd : ∀ i, (Pi.single e.2 1 + colSize T : κ → ℕ) i ≤ 1 := fun i => by
-        simp only [Pi.add_apply, Pi.single_apply]
-        split_ifs with hi
-        · subst hi
-          simp [colSize_eq_zero_of_notMem hT'.1 he1 hT'.2]
-        · simpa using colSize_le_one_of_subset_rowCells hT'.1 i
+        rw [add_comm, ← colSize_insert_eq hT'.2]
+        exact colSize_le_one_of_subset_rowCells (insert_subset he hT'.1) i
       have h1 := lowLevel_add_le hd a
       have h2 := (B.eraseRow h).highLevel_le_highLevel_add (a + colSize T) (Pi.single e.2 1)
       rw [add_assoc] at hnz
@@ -838,10 +799,7 @@ theorem neg_rowPart_succ {B : Board ρ κ} (hB : B.Good)
       lia
     have := rootCount_le_natDegree ((B.eraseCell e).rowPart h a j) y
     lia
-  have hRy' := hRy e he j hj.le hR0
-  have hiii : (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y *
-      ((B.eraseCell e).rowPart h (a + Pi.single e.2 1) j).eval y < 0 :=
-    lt_of_le_of_ne hii (mul_ne_zero hσ hRy')
+  have hiii := lt_of_le_of_ne hii (mul_ne_zero hσ (hRy e he j hj.le hR0))
   -- Step 3: combine with `H_{j+1} = P^e_{j+1} + c_e R`.
   rw [B.rowPart_succ_eq he a j, eval_add, eval_mul, eval_C, mul_add]
   have := hB.1 e heB
@@ -879,30 +837,18 @@ theorem rootCount_le_of_generic {B : Board ρ κ} (hB : B.Good)
     lia
   rw [h1]
   refine le_of_eq (((hG.rootCount_eq_succ_iff hGy).2 ?_).symm)
-  have hmono : ∀ j d, j + d ≤ #(B.rowCells h) →
-      (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y * (B.rowPart h a j).eval y < 0 →
-      (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y * (B.rowPart h a (j + d)).eval y < 0 := by
-    intro j d
-    induction d with
-    | zero =>
-      intro _ hj
-      simpa using hj
-    | succ d ihd =>
-      intro hjd hj
-      rw [← add_assoc]
-      exact neg_rowPart_succ hB ih hb0 hb hy hRy (by lia) (ihd (by lia) hj)
-  have e1 : ∀ u : ℕ → ℝ, (-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y *
-      ∑ j ∈ range (#(B.rowCells h) + 1), u j * (B.rowPart h a j).eval y =
-      ∑ j ∈ range (#(B.rowCells h) + 1), u j *
-        ((-1 : ℝ) ^ rootCount ((B.eraseRow h).poly a) y * (B.rowPart h a j).eval y) :=
-    fun u => by
-      rw [mul_sum]
-      exact sum_congr rfl fun j _ => by ring
-  rw [Board.eval_poly_eq_sum B h a y, e1] at h2
-  rw [Board.eval_withRowWeight_eq_sum, e1]
-  refine sum_mul_neg_of_ratioMono (fun s => hB.2.1 h s) hw hvw (fun j l hjl hl hj => ?_) h2
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hjl
-  exact (hmono j d hl hj).le
+  set σ : ℝ := (-1) ^ rootCount ((B.eraseRow h).poly a) y with hσ
+  have hmono : ∀ j l, j ≤ l → l ≤ #(B.rowCells h) → σ * (B.rowPart h a j).eval y < 0 →
+      σ * (B.rowPart h a l).eval y < 0 := fun j l hjl => by
+    induction l, hjl using Nat.le_induction with
+    | base => exact fun _ hj => hj
+    | succ l _ ihl =>
+      exact fun hl hj => neg_rowPart_succ hB ih hb0 hb hy hRy (by lia) (ihl (by lia) hj)
+  rw [Board.eval_poly_eq_sum B h a y, mul_sum] at h2
+  rw [Board.eval_withRowWeight_eq_sum, mul_sum]
+  simp only [mul_left_comm σ] at h2 ⊢
+  exact sum_mul_neg_of_ratioMono (fun s => hB.2.1 h s) hw hvw
+    (fun j l hjl hl hj => (hmono j l hjl hl hj).le) h2
 
 /-- **Row-weight comparison** from the claims on smaller boards. -/
 theorem Board.row_of_smaller (B : Board ρ κ) (hB : B.Good)
@@ -913,23 +859,16 @@ theorem Board.row_of_smaller (B : Board ρ κ) (hB : B.Good)
   obtain ⟨hc, hr, hl⟩ := hB
   have hBw : (B.withRowWeight h w).Good :=
     ⟨hc.withRowWeight h w, hr.withRowWeight h hw, hl.withRowWeight h hwl⟩
-  have ihw : ∀ B' : Board ρ κ, B'.Good → #B'.cells < #(B.withRowWeight h w).cells →
-      B'.Claims := fun B' hB' hlt => ih B' hB' (by simpa using hlt)
   have hGne : (B.withRowWeight h w).poly a ≠ 0 :=
     (Board.poly_ne_zero_iff hBw.1 hBw.2.1 a).2 ((Board.poly_ne_zero_iff hc hr a).1 ha)
   have hFs := B.splits_of_smaller ⟨hc, hr, hl⟩ ih a ha
-  have hGs := (B.withRowWeight h w).splits_of_smaller hBw ihw a hGne
-  by_cases hK : (B.rowCells h).Nonempty
-  swap
+  have hGs := (B.withRowWeight h w).splits_of_smaller hBw
+    (fun B' hB' hlt => ih B' hB' (by simpa using hlt)) a hGne
+  rcases (B.rowCells h).eq_empty_or_nonempty with hK | hK
   · -- An empty row contributes a positive scalar.
-    have hK0 : #(B.rowCells h) = 0 := by
-      rw [card_eq_zero]
-      exact not_nonempty_iff_eq_empty.1 hK
     refine strictInterl_of_rootCount_eq ha hFs hGne hGs fun x => ?_
     rw [Board.poly_row_deletion B h a, (B.withRowWeight h w).poly_row_deletion h a]
-    simp only [Board.rowCells_withRowWeight, hK0, zero_add, range_one, sum_singleton,
-      Board.withRowWeight_rowWeight_self, Board.rowPart_withRowWeight]
-    rw [rootCount_C_mul (hr h 0).ne', rootCount_C_mul (hw 0).ne']
+    simp [hK, rootCount_C_mul, (hr h 0).ne', (hw 0).ne']
   have hcl := ih _ ⟨hc.eraseRow h, hr.eraseRow h, hl.eraseRow h⟩ (B.card_eraseRow_lt hK)
   by_cases hb0 : (B.eraseRow h).poly a = 0
   · -- Both sides are positive multiples of the same monomial.
@@ -941,19 +880,14 @@ theorem Board.row_of_smaller (B : Board ρ κ) (hB : B.Good)
     rw [Board.rootCount_poly_eq_of_le hc hr hle ha,
       Board.rootCount_poly_eq_of_le hBw.1 hBw.2.1 hle hGne]
   have hb := rightOf_eraseRow ⟨hc, hr, hl⟩ hcl hb0
-  have hF : RightOf ((B.eraseRow h).poly a) (B.poly a) := rightOf_poly hc hr hb
-  have hG : RightOf ((B.eraseRow h).poly a) ((B.withRowWeight h w).poly a) :=
-    rightOf_poly hBw.1 hBw.2.1 (h := h) fun T hT => by
-      rw [Board.eraseRow_withRowWeight]
-      exact hb T hT
+  have hG := rightOf_poly hBw.1 hBw.2.1 (h := h) (a := a) fun T hT => by
+    simpa [Board.eraseRow_withRowWeight] using hb T hT
   rw [strictInterl_iff_rootCount_bounds ha hFs hGne hGs]
   intro x
-  have hbF := rootCount_bounds_of_strictInterl (hF ha).1 x
-  have hbG := rootCount_bounds_of_strictInterl (hG hGne).1 x
-  refine ⟨?_, by lia⟩
+  refine ⟨?_, (rootCount_bounds_of_strictInterl (hG hGne).1 x).2.trans
+    (Nat.succ_le_succ (rootCount_bounds_of_strictInterl (rightOf_poly hc hr hb ha).1 x).1)⟩
   rcases le_or_gt 0 x with hx | hx
-  · rw [rootCount_eq_zero_of_hasNonnegCoeffs (Board.hasNonnegCoeffs_poly hc hr a) hx]
-    exact Nat.zero_le _
+  · simp [rootCount_eq_zero_of_hasNonnegCoeffs (Board.hasNonnegCoeffs_poly hc hr a) hx]
   classical
   -- Move `x` to a nearby generic point `y` with the same counts.
   let fam : Finset ℝ[X] := insert X (insert (B.poly a) (insert ((B.withRowWeight h w).poly a)
@@ -964,17 +898,15 @@ theorem Board.row_of_smaller (B : Board ρ κ) (hB : B.Good)
   have hmem : ∀ p ∈ fam, p ≠ 0 → rootCount p y = rootCount p x ∧ p.eval y ≠ 0 :=
     fun p hp hp0 => hy p (mem_filter.2 ⟨hp, hp0⟩)
   have hy0 : y < 0 := by
-    have := (hmem X (mem_insert_self _ _) X_ne_zero).1
     by_contra hy0
-    push Not at hy0
-    simp [rootCount_X, hx, not_lt.2 hy0] at this
-  have hFx := hmem (B.poly a) (mem_insert_of_mem (mem_insert_self _ _)) ha
-  have hGx := hmem _ (mem_insert_of_mem (mem_insert_of_mem (mem_insert_self _ _))) hGne
+    simpa [rootCount_X, hx, not_lt.1 hy0] using (hmem X (by simp [fam]) X_ne_zero).1
+  have hFx := hmem (B.poly a) (by simp [fam]) ha
+  have hGx := hmem _ (by simp [fam]) hGne
   rw [← hFx.1, ← hGx.1]
   refine rootCount_le_of_generic ⟨hc, hr, hl⟩ ih hb0 hb hw hvw hy0 hFx.2 hGx.2
     fun e he j hj hR => (hmem _ ?_ hR).2
-  exact mem_insert_of_mem (mem_insert_of_mem (mem_insert_of_mem
-    (mem_biUnion.2 ⟨e, he, mem_image_of_mem _ (mem_range.2 (by lia))⟩)))
+  simp only [fam, mem_insert, mem_biUnion, mem_image, mem_range]
+  exact Or.inr (Or.inr (Or.inr ⟨e, he, j, by lia, rfl⟩))
 
 end RowComparison
 

@@ -320,33 +320,23 @@ theorem im_eq_zero_of_split_limit {p : ℕ → ℝ[X]} {g : ℂ → ℂ}
     (hg : Differentiable ℂ g) (hne : ∃ a, g a ≠ 0) {z : ℂ} (hz : g z = 0) :
     z.im = 0 := by
   obtain ⟨a, ha⟩ := hne
-  have hev := (hconv.tendstoLocallyUniformlyOn.tendsto_at (Set.mem_univ a)).eventually_ne ha
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hev
-  have hp0 : ∀ k, p (k + N) ≠ 0 := by
-    intro k hk
-    have hh := hN (k + N) (Nat.le_add_left N k)
-    simp [hk] at hh
+  obtain ⟨N, hN⟩ := eventually_atTop.1
+    ((hconv.tendstoLocallyUniformlyOn.tendsto_at (Set.mem_univ a)).eventually_ne ha)
   have hconv' : TendstoLocallyUniformly
-      (fun k w => (complexify (p (k + N))).eval w) g atTop := by
-    intro u hu w
-    obtain ⟨t, ht, he⟩ := hconv u hu w
-    exact ⟨t, ht, (tendsto_add_atTop_nat N) he⟩
+      (fun k w => (complexify (p (k + N))).eval w) g atTop := fun u hu w =>
+    (hconv u hu w).imp fun _ ⟨ht, he⟩ => ⟨ht, (tendsto_add_atTop_nat N) he⟩
   by_contra him
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1
     (isOpen_ne_fun Complex.continuous_im continuous_const) z him
-  have hzero : ∀ w ∈ Metric.ball z r, g w = 0 := by
-    rcases Complex.forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball
-      (fun k => (Polynomial.differentiable (complexify (p (k + N)))).differentiableOn)
-      hconv'.tendstoLocallyUniformlyOn
-      (fun k w hw => eval_ne_zero_of_splits_im_ne (hp _) (hp0 k) (hball hw)) with hh | hh
-    · exact (hh z (Metric.mem_ball_self hr) hz).elim
-    · exact hh
-  have hlocal : g =ᶠ[𝓝 z] 0 := by
-    filter_upwards [Metric.ball_mem_nhds z hr] with w hw
-    exact hzero w hw
+  have hzero := (Complex.forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball
+    (fun k => (Polynomial.differentiable (complexify (p (k + N)))).differentiableOn)
+    hconv'.tendstoLocallyUniformlyOn
+    (fun k w hw => eval_ne_zero_of_splits_im_ne (hp _)
+      (fun hk => by simpa [hk] using hN (k + N) (Nat.le_add_left N k)) (hball hw))).resolve_left
+    fun hh => hh z (Metric.mem_ball_self hr) hz
   have han := hg.differentiableOn.analyticOnNhd isOpen_univ
-  exact ha (han.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    isPreconnected_univ (Set.mem_univ z) hlocal (Set.mem_univ a))
+  exact ha (han.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (Set.mem_univ z)
+    (mem_of_superset (Metric.ball_mem_nhds z hr) hzero) (Set.mem_univ a))
 
 end PolyFiniteDifferenceOp
 

@@ -193,45 +193,37 @@ private theorem countP_le_of_getD_le :
       rw [List.countP_cons]
       split_ifs <;> lia
 
+/-- Index comparison from a root-count comparison at the entry of one root list. -/
+private theorem getD_le_of_rootCount_le {f g : ℝ[X]} {l d : ℕ}
+    (hl : l + d < (rootSeqDesc f).length) (hm : l < (rootSeqDesc g).length)
+    (h : rootCount f ((rootSeqDesc g).getD l 0) ≤
+      rootCount g ((rootSeqDesc g).getD l 0) + d) :
+    (rootSeqDesc f).getD (l + d) 0 ≤ (rootSeqDesc g).getD l 0 := by
+  rw [rootCount_eq_countP, rootCount_eq_countP] at h
+  refine not_lt.1 fun hlt => ?_
+  have := le_countP_of_lt_getD rootSeqDesc_pairwise hl hlt
+  have := countP_le_of_getD_le (L := rootSeqDesc g) rootSeqDesc_pairwise hm le_rfl
+  lia
+
 /-- **Count characterization, converse.**  Two nonzero split polynomials whose root counts
 satisfy `rootCount f x ≤ rootCount g x ≤ rootCount f x + 1` at every `x` interlace. -/
 theorem strictInterl_of_rootCount_bounds {f g : ℝ[X]} (hf : f ≠ 0) (hfs : f.Splits)
     (hg : g ≠ 0) (hgs : g.Splits)
     (h : ∀ x, rootCount f x ≤ rootCount g x ∧ rootCount g x ≤ rootCount f x + 1) :
     StrictInterl f g := by
-  classical
   have hfL := rootSeqDesc_length hfs
   have hgL := rootSeqDesc_length hgs
   have hdeg : g.natDegree = f.natDegree ∨ g.natDegree = f.natDegree + 1 := by
     obtain ⟨b, hb⟩ := (f.roots + g.roots).toFinset.bddBelow
-    have hlow : ∀ r ∈ f.roots + g.roots, b - 1 < r := fun r hr => by
-      have := hb (Finset.mem_coe.mpr (Multiset.mem_toFinset.mpr hr))
-      linarith
-    have hf' := rootCount_eq_natDegree_of_forall_lt hfs fun r hr =>
-      hlow r (Multiset.mem_add.mpr (Or.inl hr))
-    have hg' := rootCount_eq_natDegree_of_forall_lt hgs fun r hr =>
-      hlow r (Multiset.mem_add.mpr (Or.inr hr))
+    have hlow : ∀ r ∈ f.roots + g.roots, b - 1 < r := fun r hr =>
+      (sub_one_lt b).trans_le (hb (by simpa using hr))
+    have hf' := rootCount_eq_natDegree_of_forall_lt hfs fun r hr => hlow r (by simp [hr])
+    have hg' := rootCount_eq_natDegree_of_forall_lt hgs fun r hr => hlow r (by simp [hr])
     have := h (b - 1)
     lia
   refine strictInterl_iff_rootSeqDesc.mpr ⟨⟨hf, hfs⟩, ⟨hg, hgs⟩, hdeg, ?_, ?_⟩
-  · intro l hl
-    by_contra hlt
-    push Not at hlt
-    have h1 := le_countP_of_lt_getD rootSeqDesc_pairwise (by lia) hlt
-    have h2 := countP_le_of_getD_le (L := rootSeqDesc g) (l := l) rootSeqDesc_pairwise
-      (by lia) le_rfl
-    have := (h ((rootSeqDesc g).getD l 0)).1
-    rw [rootCount_eq_countP, rootCount_eq_countP] at this
-    lia
-  · intro l hl hl2
-    by_contra hlt
-    push Not at hlt
-    have h1 := le_countP_of_lt_getD rootSeqDesc_pairwise (by lia) hlt
-    have h2 := countP_le_of_getD_le (L := rootSeqDesc f) (l := l) rootSeqDesc_pairwise
-      (by lia) le_rfl
-    have := (h ((rootSeqDesc f).getD l 0)).2
-    rw [rootCount_eq_countP, rootCount_eq_countP] at this
-    lia
+  · exact fun l hl => getD_le_of_rootCount_le (d := 0) (by lia) (by lia) (h _).1
+  · exact fun l hl hl2 => getD_le_of_rootCount_le (d := 1) (by lia) (by lia) (h _).2
 
 /-- **Count characterization of `StrictInterl`** for nonzero split polynomials. -/
 theorem strictInterl_iff_rootCount_bounds {f g : ℝ[X]} (hf : f ≠ 0) (hfs : f.Splits)
@@ -425,6 +417,23 @@ theorem rootCount_sum_eq_of_strictInterl_right {ι : Type*} (s : Finset ι) {f :
   have hki := (hk i hi hgi).2
   exact eq_of_neg_one_pow_mul_pos hS1 hsign (by lia) (by lia)
 
+/-- Pigeonhole step of the count sandwich: values in `{m, m + 1}`, constants pass to `b`. -/
+private theorem exists_le_and_le_of_forall_eq {ι : Type*} {s : Finset ι} {P : ι → Prop}
+    {a : ι → ℕ} {b m : ℕ} {i₀ : ι} (hi₀ : i₀ ∈ s) (hP₀ : P i₀)
+    (hbd : ∀ i ∈ s, P i → m ≤ a i ∧ a i ≤ m + 1) (hb : m ≤ b ∧ b ≤ m + 1)
+    (heq : ∀ k, (∀ i ∈ s, P i → a i = k) → b = k) :
+    (∃ i ∈ s, P i ∧ a i ≤ b) ∧ ∃ j ∈ s, P j ∧ b ≤ a j := by
+  constructor
+  · by_contra hne
+    push Not at hne
+    exact (hne i₀ hi₀ hP₀).not_ge ((hbd i₀ hi₀ hP₀).2.trans (heq (m + 1) fun i hi hP =>
+      le_antisymm (hbd i hi hP).2 ((Nat.succ_le_succ hb.1).trans (hne i hi hP))).ge)
+  · by_contra hne
+    push Not at hne
+    exact (hne i₀ hi₀ hP₀).not_ge ((heq m fun i hi hP => le_antisymm
+      (Nat.lt_succ_iff.1 ((hne i hi hP).trans_le hb.2)) (hbd i hi hP).1).le.trans
+      (hbd i₀ hi₀ hP₀).1)
+
 /-- **Count sandwich (common left interleaver).**  At a point where the sum and all nonzero
 `g i` are nonzero, the count of the sum lies between the counts of two nonzero terms, and
 it lies in `{rootCount f x, rootCount f x + 1}` (as does every nonzero term, by
@@ -438,30 +447,13 @@ theorem rootCount_sum_sandwich_of_strictInterl_left {ι : Type*} (s : Finset ι)
     (∃ j ∈ s, g j ≠ 0 ∧ rootCount (∑ i ∈ s, C (c i) * g i) x ≤ rootCount (g j) x) ∧
     rootCount f x ≤ rootCount (∑ i ∈ s, C (c i) * g i) x ∧
     rootCount (∑ i ∈ s, C (c i) * g i) x ≤ rootCount f x + 1 := by
-  set S := ∑ i ∈ s, C (c i) * g i with hS_def
-  have hfS := (strictInterl_sum_of_strictInterl_left s hc hg hS).1
-  have hb := rootCount_bounds_of_strictInterl hfS x
-  have hbi : ∀ i ∈ s, g i ≠ 0 →
-      rootCount f x ≤ rootCount (g i) x ∧ rootCount (g i) x ≤ rootCount f x + 1 :=
-    fun i hi hgi => rootCount_bounds_of_strictInterl (hg i hi hgi).1 x
+  have hb := rootCount_bounds_of_strictInterl
+    (strictInterl_sum_of_strictInterl_left s hc hg hS).1 x
   obtain ⟨i₀, hi₀, hgi₀⟩ := exists_ne_zero_of_sum_ne_zero hS
-  refine ⟨?_, ?_, hb⟩
-  · by_contra hne
-    push Not at hne
-    have hall : ∀ i ∈ s, g i ≠ 0 → (g i).eval x ≠ 0 ∧ rootCount (g i) x = rootCount f x + 1 :=
-      fun i hi hgi => ⟨hgx i hi hgi, by have := hne i hi hgi; have := hbi i hi hgi; lia⟩
-    have := rootCount_sum_eq_of_strictInterl_left s hc hg hS hSx hall
-    have := hne i₀ hi₀ hgi₀
-    have := hbi i₀ hi₀ hgi₀
-    lia
-  · by_contra hne
-    push Not at hne
-    have hall : ∀ i ∈ s, g i ≠ 0 → (g i).eval x ≠ 0 ∧ rootCount (g i) x = rootCount f x :=
-      fun i hi hgi => ⟨hgx i hi hgi, by have := hne i hi hgi; have := hbi i hi hgi; lia⟩
-    have := rootCount_sum_eq_of_strictInterl_left s hc hg hS hSx hall
-    have := hne i₀ hi₀ hgi₀
-    have := hbi i₀ hi₀ hgi₀
-    lia
+  exact (exists_le_and_le_of_forall_eq (P := fun i => g i ≠ 0) (a := fun i => rootCount (g i) x)
+    hi₀ hgi₀ (fun i hi hgi => rootCount_bounds_of_strictInterl (hg i hi hgi).1 x) hb
+    fun k hk => rootCount_sum_eq_of_strictInterl_left s hc hg hS hSx
+      fun i hi hgi => ⟨hgx i hi hgi, hk i hi hgi⟩).imp_right (⟨·, hb⟩)
 
 /-- **Count sandwich (common right interleaver).**  At a point where the sum and all
 nonzero `g i` are nonzero, the count of the sum lies between the counts of two nonzero
@@ -476,30 +468,16 @@ theorem rootCount_sum_sandwich_of_strictInterl_right {ι : Type*} (s : Finset ι
     (∃ j ∈ s, g j ≠ 0 ∧ rootCount (∑ i ∈ s, C (c i) * g i) x ≤ rootCount (g j) x) ∧
     rootCount (∑ i ∈ s, C (c i) * g i) x ≤ rootCount f x ∧
     rootCount f x ≤ rootCount (∑ i ∈ s, C (c i) * g i) x + 1 := by
-  set S := ∑ i ∈ s, C (c i) * g i with hS_def
-  have hSf := (strictInterl_sum_of_strictInterl_right s hc hg hS).1
-  have hb := rootCount_bounds_of_strictInterl hSf x
-  have hbi : ∀ i ∈ s, g i ≠ 0 →
-      rootCount (g i) x ≤ rootCount f x ∧ rootCount f x ≤ rootCount (g i) x + 1 :=
-    fun i hi hgi => rootCount_bounds_of_strictInterl (hg i hi hgi).1 x
+  have hb := rootCount_bounds_of_strictInterl
+    (strictInterl_sum_of_strictInterl_right s hc hg hS).1 x
   obtain ⟨i₀, hi₀, hgi₀⟩ := exists_ne_zero_of_sum_ne_zero hS
-  refine ⟨?_, ?_, hb⟩
-  · by_contra hne
-    push Not at hne
-    have hall : ∀ i ∈ s, g i ≠ 0 → (g i).eval x ≠ 0 ∧ rootCount (g i) x = rootCount f x :=
-      fun i hi hgi => ⟨hgx i hi hgi, by have := hne i hi hgi; have := hbi i hi hgi; lia⟩
-    have := rootCount_sum_eq_of_strictInterl_right s hc hg hS hSx hall
-    have := hne i₀ hi₀ hgi₀
-    have := hbi i₀ hi₀ hgi₀
-    lia
-  · by_contra hne
-    push Not at hne
-    have hall : ∀ i ∈ s, g i ≠ 0 →
-        (g i).eval x ≠ 0 ∧ rootCount (g i) x = rootCount S x - 1 :=
-      fun i hi hgi => ⟨hgx i hi hgi, by have := hne i hi hgi; have := hbi i hi hgi; lia⟩
-    have := rootCount_sum_eq_of_strictInterl_right s hc hg hS hSx hall
-    have := hne i₀ hi₀ hgi₀
-    lia
+  exact (exists_le_and_le_of_forall_eq (P := fun i => g i ≠ 0) (a := fun i => rootCount (g i) x)
+    (m := rootCount f x - 1) hi₀ hgi₀
+    (fun i hi hgi => by
+      have := rootCount_bounds_of_strictInterl (hg i hi hgi).1 x
+      lia)
+    (by lia) fun k hk => rootCount_sum_eq_of_strictInterl_right s hc hg hS hSx
+      fun i hi hgi => ⟨hgx i hi hgi, hk i hi hgi⟩).imp_right (⟨·, hb⟩)
 
 /-! ## Items 6 and 7: the factor `X` and nonnegative coefficients -/
 

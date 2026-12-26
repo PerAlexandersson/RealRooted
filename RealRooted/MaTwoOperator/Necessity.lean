@@ -45,58 +45,46 @@ private theorem exists_pos_lt_one_of_continuous {h : ℝ → ℝ} (hc : Continuo
     (Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1))).exists
   exact ⟨t, ht'.1, ht'.2, ht⟩
 
+/-- Bad points on the diagonal-type curve `u = -x`, `x = s (1 - t)`. -/
+private theorem exists_bad_point_aux₁ {A B s : ℝ} (hs : s = 1 ∨ s = -1)
+    (h0 : 1 - s ^ 2 + (A * (s + 1) + B * (s - 1)) * (2 * s) < 0) :
+    ∃ x u : ℝ, -1 < x ∧ x < 1 ∧ -1 < u ∧ u < 1 ∧ u ≠ x ∧
+      1 - x ^ 2 + (A * (x + 1) + B * (x - 1)) * (x - u) < 0 := by
+  obtain ⟨t, ht0, ht1, ht⟩ := exists_pos_lt_one_of_continuous (h := fun t ↦
+    1 - (s * (1 - t)) ^ 2 + (A * (s * (1 - t) + 1) + B * (s * (1 - t) - 1)) * (2 * (s * (1 - t))))
+    (by fun_prop) (by simpa using h0)
+  refine ⟨s * (1 - t), -(s * (1 - t)), ?_⟩
+  rcases hs with rfl | rfl <;>
+    exact ⟨by linarith, by linarith, by linarith, by linarith, fun h ↦ by linarith, by linarith⟩
+
+/-- Bad points on the curve `x = s (1 - t)`, `u = s (1 - t ^ 2)`. -/
+private theorem exists_bad_point_aux₂ {A B s : ℝ} (hs : s = 1 ∨ s = -1)
+    (h0 : 2 - s * (A * (s + 1) + B * (s - 1)) < 0) :
+    ∃ x u : ℝ, -1 < x ∧ x < 1 ∧ -1 < u ∧ u < 1 ∧ u ≠ x ∧
+      1 - x ^ 2 + (A * (x + 1) + B * (x - 1)) * (x - u) < 0 := by
+  obtain ⟨t, ht0, ht1, ht⟩ := exists_pos_lt_one_of_continuous (h := fun t ↦
+    (2 - t) - s * (A * (s * (1 - t) + 1) + B * (s * (1 - t) - 1)) * (1 - t))
+    (by fun_prop) (by simpa using h0)
+  refine ⟨s * (1 - t), s * (1 - t ^ 2), ?_⟩
+  rcases hs with rfl | rfl <;>
+    exact ⟨by linarith, by linarith, by nlinarith, by nlinarith, fun h ↦ by nlinarith,
+      by nlinarith [mul_neg_of_pos_of_neg ht0 ht]⟩
+
 /-- **Bad point.** If the parameter range of Theorem B fails, there are interior points
 `x ≠ u` with `1 - x² + ((α - a)(x + 1) + (β - b)(x - 1))(x - u) < 0`. -/
 theorem exists_bad_point {α β a b : ℝ} (hbad : ¬ ParamOK α β a b) :
     ∃ x u : ℝ, -1 < x ∧ x < 1 ∧ -1 < u ∧ u < 1 ∧ u ≠ x ∧
       1 - x ^ 2 + ((α - a) * (x + 1) + (β - b) * (x - 1)) * (x - u) < 0 := by
-  set A := α - a
-  set B := β - b
-  have hcases : A < 0 ∨ 1 < A ∨ B < 0 ∨ 1 < B := by
-    unfold ParamOK at hbad
-    by_contra h
-    push Not at h
-    exact hbad ⟨by linarith [h.1], by linarith [h.2.1], by linarith [h.2.2.1],
-      by linarith [h.2.2.2]⟩
-  rcases hcases with hA | hA | hB | hB
-  · -- `x = 1 - t`, `u = -1 + t`
-    obtain ⟨t, ht0, ht1, ht⟩ := exists_pos_lt_one_of_continuous
-      (h := fun t ↦ 1 - (1 - t) ^ 2 + (A * (1 - t + 1) + B * (1 - t - 1)) * (1 - t - (-1 + t)))
-      (by fun_prop) (by norm_num; linarith)
-    refine ⟨1 - t, -1 + t, by linarith, by linarith, by linarith, by linarith, ?_, ht⟩
-    intro h
-    have : t = 1 := by linarith
-    linarith
-  · -- `x = 1 - t`, `u = 1 - t²`
-    obtain ⟨t, ht0, ht1, ht⟩ := exists_pos_lt_one_of_continuous
-      (h := fun t ↦ (2 - t) - (A * (2 - t) - B * t) * (1 - t)) (by fun_prop)
-      (by norm_num; linarith)
-    refine ⟨1 - t, 1 - t ^ 2, by linarith, by linarith, by nlinarith, by nlinarith, ?_, ?_⟩
-    · intro h
-      nlinarith
-    · have e : 1 - (1 - t) ^ 2 + (A * (1 - t + 1) + B * (1 - t - 1)) * (1 - t - (1 - t ^ 2)) =
-          t * ((2 - t) - (A * (2 - t) - B * t) * (1 - t)) := by ring
-      rw [e]
-      exact mul_neg_of_pos_of_neg ht0 ht
-  · -- `x = -1 + t`, `u = 1 - t`
-    obtain ⟨t, ht0, ht1, ht⟩ := exists_pos_lt_one_of_continuous
-      (h := fun t ↦ 1 - (-1 + t) ^ 2 + (A * (-1 + t + 1) + B * (-1 + t - 1)) * (-1 + t - (1 - t)))
-      (by fun_prop) (by norm_num; linarith)
-    refine ⟨-1 + t, 1 - t, by linarith, by linarith, by linarith, by linarith, ?_, ht⟩
-    intro h
-    have : t = 1 := by linarith
-    linarith
-  · -- `x = -1 + t`, `u = -1 + t²`
-    obtain ⟨t, ht0, ht1, ht⟩ := exists_pos_lt_one_of_continuous
-      (h := fun t ↦ (2 - t) + (A * t + B * t - 2 * B) * (1 - t)) (by fun_prop)
-      (by norm_num; linarith)
-    refine ⟨-1 + t, -1 + t ^ 2, by linarith, by linarith, by nlinarith, by nlinarith, ?_, ?_⟩
-    · intro h
-      nlinarith
-    · have e : 1 - (-1 + t) ^ 2 + (A * (-1 + t + 1) + B * (-1 + t - 1)) * (-1 + t - (-1 + t ^ 2)) =
-          t * ((2 - t) + (A * t + B * t - 2 * B) * (1 - t)) := by ring
-      rw [e]
-      exact mul_neg_of_pos_of_neg ht0 ht
+  unfold ParamOK at hbad
+  push Not at hbad
+  by_cases hA : α < a
+  · exact exists_bad_point_aux₁ (Or.inl rfl) (by norm_num; linarith)
+  by_cases hB : β < b
+  · exact exists_bad_point_aux₁ (Or.inr rfl) (by norm_num; linarith)
+  by_cases hA' : a + 1 < α
+  · exact exists_bad_point_aux₂ (Or.inl rfl) (by norm_num; linarith)
+  · have := hbad (not_lt.mp hA) (not_lt.mp hA') (not_lt.mp hB)
+    exact exists_bad_point_aux₂ (Or.inr rfl) (by norm_num; linarith)
 
 /-- **Two extra roots.** For interior `x ≠ u` and any `c`, there are interior `v < x < w`,
 both different from `u`, with `1/(x - v) + 1/(x - w) = c`. -/
@@ -109,33 +97,22 @@ theorem exists_cubic_roots {x u : ℝ} (hx1 : -1 < x) (hx2 : x < 1) (hux : u ≠
   have hδ1 : δ ≤ |x - u| := (min_le_left _ _).trans (min_le_left _ _)
   have hδ2 : δ ≤ x + 1 := (min_le_left _ _).trans (min_le_right _ _)
   have hδ3 : δ ≤ 1 - x := min_le_right _ _
-  set R := 1 / δ + |c| + 1 with hR
-  have hc := le_abs_self c
-  have hδinv : 0 < 1 / δ := by positivity
-  have hR0 : 0 < R := by positivity
-  have hRc : 1 / δ < R - c := by linarith [abs_nonneg c]
-  have hRc0 : 0 < R - c := hδinv.trans hRc
-  have hsmall : ∀ s, 1 / δ < s → 0 < 1 / s ∧ 1 / s < δ := by
-    intro s hs
-    have hs0 : 0 < s := hδinv.trans hs
-    refine ⟨by positivity, ?_⟩
-    rw [div_lt_iff₀ hs0]
-    rw [div_lt_iff₀ hδ0] at hs
-    linarith
-  obtain ⟨h1, h2⟩ := hsmall R (by linarith [abs_nonneg c])
-  obtain ⟨h3, h4⟩ := hsmall (R - c) hRc
+  have hsmall : ∀ s, 1 / δ < s → 0 < 1 / s ∧ 1 / s < δ := fun s hs =>
+    have hs0 : 0 < s := (one_div_pos.2 hδ0).trans hs
+    ⟨one_div_pos.2 hs0, (one_div_lt hs0 hδ0).2 hs⟩
+  obtain ⟨R, hR1, hR2⟩ : ∃ R, 1 / δ < R ∧ 1 / δ < R - c :=
+    ⟨1 / δ + |c| + 1, by linarith [abs_nonneg c], by linarith [le_abs_self c]⟩
+  obtain ⟨h1, h2⟩ := hsmall R hR1
+  obtain ⟨h3, h4⟩ := hsmall (R - c) hR2
   refine ⟨x - 1 / R, x + 1 / (R - c), by linarith, by linarith, by linarith, by linarith,
     ?_, ?_, ?_⟩
-  · intro h
-    have : |x - u| = 1 / R := by rw [← h]; simp; linarith
+  · rintro rfl
+    rw [sub_sub_cancel, abs_of_pos h1] at hδ1
     linarith
-  · intro h
-    have : |x - u| = 1 / (R - c) := by rw [← h]; simp; linarith
+  · rintro rfl
+    rw [sub_add_cancel_left, abs_neg, abs_of_pos h3] at hδ1
     linarith
-  · have e1 : x - (x - 1 / R) = 1 / R := by ring
-    have e2 : x - (x + 1 / (R - c)) = -(1 / (R - c)) := by ring
-    rw [e1, e2]
-    simp
+  · simp
 
 /-- The value at `x` of the derivative of `(X - u)(X - v)(X - w)`. -/
 private theorem eval_derivative_cubic (u v w x : ℝ) :
@@ -210,52 +187,31 @@ theorem admissible_cubic {u v w ε : ℝ} (huv : u ≠ v) (huw : u ≠ w) (hvw :
   have hGm : G.Monic := ((monic_X_sub_C u).mul (monic_X_sub_C v)).mul (monic_X_sub_C w)
   have hG0 : G ≠ 0 := hGm.ne_zero
   have hFdeg : F.natDegree = 2 := by rw [hFq]; exact natDegree_quadratic hlc
-  have hGdeg : G.natDegree = 3 := by
-    rw [hG, natDegree_mul (mul_ne_zero (X_sub_C_ne_zero u) (X_sub_C_ne_zero v))
-      (X_sub_C_ne_zero w), natDegree_mul (X_sub_C_ne_zero u) (X_sub_C_ne_zero v)]
-    simp
+  have hsplit : G.Splits := by
+    rw [hG]
+    exact ((Splits.X_sub_C u).mul (Splits.X_sub_C v)).mul (Splits.X_sub_C w)
   have hroots : G.roots = {u} + {v} + {w} := by
     rw [hG, roots_mul (by rw [← hG]; exact hG0), roots_mul (by
       exact mul_ne_zero (X_sub_C_ne_zero u) (X_sub_C_ne_zero v))]
     simp [roots_X_sub_C]
-  have hisRoot : ∀ r, G.IsRoot r → r = u ∨ r = v ∨ r = w := by
-    intro r hr
-    rw [IsRoot.def, hG, eval_cubic] at hr
-    rcases mul_eq_zero.mp hr with h | h
-    · rcases mul_eq_zero.mp h with h | h
-      · exact Or.inl (sub_eq_zero.mp h)
-      · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-    · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-  have hFeval : ∀ r, F.eval r =
-      (r - v) * (r - w) + ε * ((r - u) * (r - w) + (r - u) * (r - v)) := by
-    intro r
-    simp [hF]
+  have hGdeg : G.natDegree = 3 := by
+    rw [← splits_iff_card_roots.mp hsplit, hroots]
+    simp
+  have hisRoot : ∀ r, G.IsRoot r → r = u ∨ r = v ∨ r = w := fun r hr ↦ by
+    simpa [hroots, or_assoc] using (mem_roots hG0).mpr hr
   have hsign : ∀ r, G.IsRoot r → 0 < F.eval r * G.derivative.eval r := by
     intro r hr
-    rw [hFeval, hG, eval_derivative_cubic]
-    have hu' := sub_ne_zero.mpr huv
-    have hv' := sub_ne_zero.mpr hvw
-    have hw' := sub_ne_zero.mpr huw
+    simp only [hF, hG, eval_add, eval_mul, eval_sub, eval_X, eval_C, eval_derivative_cubic]
+    have h1 := sub_ne_zero.mpr huv
+    have h2 := sub_ne_zero.mpr hvw
+    have h3 := sub_ne_zero.mpr huw
+    have h4 := sub_ne_zero.mpr huv.symm
+    have h5 := sub_ne_zero.mpr hvw.symm
+    have h6 := sub_ne_zero.mpr huw.symm
     rcases hisRoot r hr with rfl | rfl | rfl
-    · have e : ((r - v) * (r - w) + ε * ((r - r) * (r - w) + (r - r) * (r - v))) *
-          ((r - v) * (r - w) + (r - r) * (r - w) + (r - r) * (r - v)) =
-          ((r - v) * (r - w)) ^ 2 := by ring
-      rw [e]
-      positivity
-    · have e : ((r - r) * (r - w) + ε * ((r - u) * (r - w) + (r - u) * (r - r))) *
-          ((r - r) * (r - w) + (r - u) * (r - w) + (r - u) * (r - r)) =
-          ε * ((r - u) * (r - w)) ^ 2 := by ring
-      rw [e]
-      have : (r - u) * (r - w) ≠ 0 :=
-        mul_ne_zero (sub_ne_zero.mpr (Ne.symm huv)) (sub_ne_zero.mpr hvw)
-      positivity
-    · have e : ((r - v) * (r - r) + ε * ((r - u) * (r - r) + (r - u) * (r - v))) *
-          ((r - v) * (r - r) + (r - u) * (r - r) + (r - u) * (r - v)) =
-          ε * ((r - u) * (r - v)) ^ 2 := by ring
-      rw [e]
-      have : (r - u) * (r - v) ≠ 0 :=
-        mul_ne_zero (sub_ne_zero.mpr (Ne.symm huw)) (sub_ne_zero.mpr (Ne.symm hvw))
-      positivity
+    · nlinarith [mul_self_pos.mpr (mul_ne_zero h1 h3)]
+    · nlinarith [mul_pos hε (mul_self_pos.mpr (mul_ne_zero h4 h2))]
+    · nlinarith [mul_pos hε (mul_self_pos.mpr (mul_ne_zero h6 h5))]
   have hposF : HasPosLeadingCoeff F := by
     unfold HasPosLeadingCoeff
     rw [hFq, leadingCoeff_quadratic hlc]
@@ -264,7 +220,6 @@ theorem admissible_cubic {u v w ε : ℝ} (huv : u ≠ v) (huw : u ≠ w) (hvw :
     unfold HasPosLeadingCoeff
     rw [hGm.leadingCoeff]
     norm_num
-  have hsplit : G.Splits := splits_iff_card_roots.mpr (by rw [hroots, hGdeg]; simp)
   have hnodup : G.roots.Nodup := by
     rw [hroots]
     simp [huv, huw, hvw]

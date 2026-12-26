@@ -195,48 +195,47 @@ theorem rootCount_le_of_shift [Nonempty κ] (B : Board ρ κ) (hB : B.Good)
   obtain ⟨hc, hr, -⟩ := id hB
   have hLU := (poly_ne_zero_iff hc hr a).1 hf
   rcases le_or_gt 0 x with hx | hx
-  · rw [rootCount_eq_zero_of_hasNonnegCoeffs (hB.hasNonnegCoeffs a) hx]
-    exact Nat.zero_le _
+  · exact (rootCount_eq_zero_of_hasNonnegCoeffs (hB.hasNonnegCoeffs a) hx).le.trans (Nat.zero_le _)
   rcases le_or_gt (B.highLevel a) (a i) with hdeg | hdeg
-  · -- `f` has degree `a i`, below the trailing degree of `g`.
-    have h1 := rootCount_le_natDegree (B.poly a) x
+  · have h1 := rootCount_le_natDegree (B.poly a) x
     have h2 := natTrailingDegree_le_rootCount (B.poly (a + Pi.single i 1)) hx
     rw [natDegree_poly hc hr hLU] at h1
     rw [natTrailingDegree_poly hc hr ((poly_ne_zero_iff hc hr _).1 hg)] at h2
     have h3 := le_lowLevel (a + Pi.single i 1) i
     simp only [Pi.add_apply, Pi.single_eq_same] at h3
     lia
-  -- Write `f = X ^ (a i) * p` with `p` nonconstant.
-  have hdvd : X ^ a i ∣ B.poly a := X_pow_dvd_iff.2 fun d hd =>
+  -- Write `f = X ^ (a i) * p` with `p` nonconstant, and apply Rolle and the cell step.
+  obtain ⟨p, hfp⟩ : X ^ a i ∣ B.poly a := X_pow_dvd_iff.2 fun d hd =>
     (coeff_poly_eq_zero_iff hc hr a d).2 fun h => by have := le_lowLevel a i; lia
-  obtain ⟨p, hfp⟩ := hdvd
-  have hfnn := hB.hasNonnegCoeffs a
   have hpnn : HasNonnegCoeffs p := fun k => by
-    have := hfnn (k + a i)
-    rwa [hfp, coeff_X_pow_mul] at this
+    simpa [hfp, coeff_X_pow_mul] using hB.hasNonnegCoeffs a (k + a i)
   have hps : p.Splits := (hsplit a hf).of_dvd hf ⟨X ^ a i, by rw [hfp, mul_comm]⟩
   have hpdeg : p.natDegree ≠ 0 := fun h0 => by
-    have h1 : (B.poly a).natDegree ≤ a i := by
-      rw [hfp]
-      exact natDegree_mul_le.trans (by simp [h0])
-    rw [natDegree_poly hc hr hLU] at h1
+    have h1 := natDegree_mul_le (p := X ^ a i) (q := p)
+    rw [← hfp, natDegree_poly hc hr hLU] at h1
+    simp [h0] at h1
     lia
-  -- Rolle: `f ≪ X f' - a_i f`.
   have hθ := strictInterl_X_pow_mul_theta (n := a i) hps hpnn hpdeg
-  rw [← hfp] at hθ
-  -- Theta identity and the cell step: `X f' - a_i f ≪ g`.
-  have hθg : StrictInterl (X * derivative (B.poly a) - C (a i : ℝ) * B.poly a)
-      (B.poly (a + Pi.single i 1)) := by
-    have hS := hθ.2.1.1
-    rw [B.theta_identity a i] at hS ⊢
-    refine (strictInterl_sum_of_strictInterl_right (B.colCells i) (fun e he => hc e
-      (mem_filter.1 he).1) (fun e he hfe => ?_) hS).1
-    obtain ⟨heB, rfl⟩ := mem_filter.1 he
-    exact ⟨B.strictInterl_poly_eraseCell_shiftRow hB ih heB _ hfe,
-      ((hB.eraseCell e).shiftRow e.1).hasNonnegCoeffs _ |>.pos_leadingCoeff hfe⟩
-  exact (rootCount_bounds_of_strictInterl hθ x).1.trans (rootCount_bounds_of_strictInterl hθg x).1
+  rw [← hfp, B.theta_identity a i] at hθ
+  refine (rootCount_bounds_of_strictInterl hθ x).1.trans
+    (rootCount_bounds_of_strictInterl (strictInterl_sum_of_strictInterl_right (B.colCells i)
+      (fun e he => hc e (mem_filter.1 he).1) (fun e he hfe => ?_) hθ.2.1.1).1 x).1
+  obtain ⟨heB, rfl⟩ := mem_filter.1 he
+  exact ⟨B.strictInterl_poly_eraseCell_shiftRow hB ih heB _ hfe,
+    ((hB.eraseCell e).shiftRow e.1).hasNonnegCoeffs _ |>.pos_leadingCoeff hfe⟩
 
 /-! ### The column-shift comparison -/
+
+/-- If `deg F_a ≤ trailing degree of F_b`, then `F_a` has no more roots above `x < 0`. -/
+private theorem rootCount_le_of_highLevel_le [Nonempty κ] (B : Board ρ κ) (hB : B.Good)
+    {a b : κ → ℕ} (ha : B.poly a ≠ 0) (hb : B.poly b ≠ 0) (h : B.highLevel a ≤ lowLevel b)
+    {x : ℝ} (hx : x < 0) : rootCount (B.poly a) x ≤ rootCount (B.poly b) x := by
+  obtain ⟨hc, hr, -⟩ := id hB
+  have h1 := rootCount_le_natDegree (B.poly a) x
+  have h2 := natTrailingDegree_le_rootCount (B.poly b) hx
+  rw [natDegree_poly hc hr ((poly_ne_zero_iff hc hr a).1 ha)] at h1
+  rw [natTrailingDegree_poly hc hr ((poly_ne_zero_iff hc hr b).1 hb)] at h2
+  lia
 
 /-- **Column shift.** On a good board whose smaller boards satisfy the claims and whose
 nonzero polynomials are real-rooted, `F_a ≪ F_{a + e_i}` whenever both are nonzero. This is
@@ -253,58 +252,34 @@ theorem shift_of_smaller [Nonempty κ] (B : Board ρ κ) (hB : B.Good)
   refine (strictInterl_iff_rootCount_bounds hf (hsplit a hf) hg (hsplit _ hg)).2 fun x =>
     ⟨hlow a i hf hg x, ?_⟩
   rcases le_or_gt 0 x with hx | hx
-  · rw [rootCount_eq_zero_of_hasNonnegCoeffs (hB.hasNonnegCoeffs _) hx]
-    exact Nat.zero_le _
+  · exact (rootCount_eq_zero_of_hasNonnegCoeffs (hB.hasNonnegCoeffs _) hx).le.trans (Nat.zero_le _)
   rcases le_or_gt (B.highLevel (a + Pi.single i 1)) (lowLevel a) with hdeg | hdeg
-  · -- The degree of `g` is at most the trailing degree of `f`.
-    have h1 := rootCount_le_natDegree (B.poly (a + Pi.single i 1)) x
-    have h2 := natTrailingDegree_le_rootCount (B.poly a) hx
-    rw [natDegree_poly hc hr ((poly_ne_zero_iff hc hr _).1 hg)] at h1
-    rw [natTrailingDegree_poly hc hr hLU] at h2
-    lia
+  · exact (B.rootCount_le_of_highLevel_le hB hg hf hdeg hx).trans (Nat.le_succ _)
   -- Shift the remaining columns one at a time.
   let c : Finset κ → κ → ℕ := fun T j => a j + if j = i ∨ j ∈ T then 1 else 0
-  have hc0 : c ∅ = a + Pi.single i 1 := by
-    funext j
-    by_cases hj : j = i
-    · subst hj
-      simp [c]
-    · simp [c, hj]
   have hcne : ∀ T, B.poly (c T) ≠ 0 := fun T => by
     rw [poly_ne_zero_iff hc hr]
     have h1 : lowLevel (c T) ≤ lowLevel a + 1 := lowLevel_le_add_one fun j => by
       simp only [c]
       split_ifs <;> lia
     have h2 : B.highLevel (a + Pi.single i 1) ≤ B.highLevel (c T) := B.highLevel_mono fun j => by
-      by_cases hj : j = i
-      · subst hj
-        simp [c]
-      · simp [c, hj]
+      by_cases hj : j = i <;> simp [c, hj]
     lia
   have key : ∀ T, rootCount (B.poly (a + Pi.single i 1)) x ≤ rootCount (B.poly (c T)) x := by
     intro T
     induction T using Finset.induction_on with
-    | empty => rw [hc0]
+    | empty => rw [show c ∅ = a + Pi.single i 1 from funext fun j ↦ by
+        by_cases hj : j = i <;> simp [c, hj]]
     | insert j T hjT IH =>
       by_cases hji : j = i
-      · have : c (insert j T) = c T := by
-          funext k
-          subst hji
-          by_cases hk : k = j <;> simp [c, hk]
-        rwa [this]
+      · rwa [show c (insert j T) = c T from funext fun k ↦ by simp [c, hji]]
       · have : c (insert j T) = c T + Pi.single j 1 := by
           funext k
-          by_cases hk : k = j
-          · subst hk
-            simp [c, hji, hjT]
-          · simp [c, hk]
-        rw [this]
-        exact IH.trans (hlow (c T) j (hcne T) (this ▸ hcne _) x)
-  have hcu : c univ = a + 1 := by
-    funext j
-    simp [c]
+          by_cases hk : k = j <;> simp [c, hk, hji, hjT]
+        exact this ▸ IH.trans (hlow (c T) j (hcne T) (this ▸ hcne _) x)
   have := key univ
-  rwa [hcu, B.poly_add_one, rootCount_X_mul hf hx] at this
+  rwa [show c univ = a + 1 from funext fun j ↦ by simp [c], B.poly_add_one,
+    rootCount_X_mul hf hx] at this
 
 end Board
 
