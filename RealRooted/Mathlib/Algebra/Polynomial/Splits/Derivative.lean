@@ -26,25 +26,10 @@ theorem derivative_sum_collapse {K : Type*} [Field K] [DecidableEq K]
     (hroot : s ∈ M) (hmultiplicity : M.count s = 1) :
     (M.map (fun r : K => ((M.erase r).map (fun t : K => s - t)).prod)).sum
       = ((M.erase s).map (fun t : K => s - t)).prod := by
-  rw [← Multiset.cons_erase hroot, Multiset.map_cons, Multiset.sum_cons,
-    Multiset.erase_cons_head]
-  have hnot_mem : s ∉ M.erase s := by
-    intro hmem
-    rw [← Multiset.count_pos, Multiset.count_erase_self] at hmem
-    lia
-  have hrest : ((M.erase s).map (fun r : K =>
-      (((s ::ₘ M.erase s).erase r).map (fun t : K => s - t)).prod)).sum = 0 := by
-    apply Multiset.sum_eq_zero
-    intro y hy
-    simp only [Multiset.mem_map] at hy
-    obtain ⟨r, hr, rfl⟩ := hy
-    have hrs : r ≠ s := fun heq => hnot_mem (heq ▸ hr)
-    apply Multiset.prod_eq_zero
-    rw [Multiset.mem_map]
-    refine ⟨s, ?_, sub_self s⟩
-    rw [Multiset.erase_cons_tail (M.erase s) (Ne.symm hrs)]
-    simp
-  simp_all
+  rw [Multiset.sum_map_eq_nsmul_single s, hmultiplicity, one_smul]
+  intro r hrs _
+  exact Multiset.prod_eq_zero <| Multiset.mem_map.2
+    ⟨s, (Multiset.mem_erase_of_ne hrs.symm).2 hroot, sub_self s⟩
 
 /-- The derivative at a root of multiplicity one is the leading coefficient
 times the product of its differences from all the other roots. -/

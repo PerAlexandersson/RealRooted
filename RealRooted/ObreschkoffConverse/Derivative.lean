@@ -144,26 +144,16 @@ private lemma derivative_interl_of_strictInterl_sameDegree_of_leadingCoeff_ne_ze
     (hf_lc_ne : f.leadingCoeff ≠ 0) (hg_lc_ne : g.leadingCoeff ≠ 0)
     (hfg : StrictInterl f g) (hdeg : f.natDegree = g.natDegree) (htwo : 2 ≤ f.natDegree) :
     Interl f.derivative g.derivative := by
-  let f₀ : ℝ[X] := C f.leadingCoeff⁻¹ * f
-  let g₀ : ℝ[X] := C g.leadingCoeff⁻¹ * g
-  have hf₀_monic : f₀.Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hf_lc_ne])
-  have hg₀_monic : g₀.Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hg_lc_ne])
-  have hfg₀ : StrictInterl f₀ g₀ :=
-    StrictInterl.C_mul_right (StrictInterl.C_mul_left hfg (inv_ne_zero hf_lc_ne))
-      (inv_ne_zero hg_lc_ne)
-  have hdeg₀ : f₀.natDegree = g₀.natDegree := by
-    simpa [f₀, g₀, natDegree_C_mul (inv_ne_zero hf_lc_ne),
-      natDegree_C_mul (inv_ne_zero hg_lc_ne)] using hdeg
-  have htwo₀ : 2 ≤ f₀.natDegree := by simpa [f₀, natDegree_C_mul (inv_ne_zero hf_lc_ne)] using htwo
-  have hscaled : Interl f₀.derivative g₀.derivative :=
-    derivative_interl_of_strictInterl_sameDegree_monic
-      hf₀_monic hg₀_monic hfg₀ hdeg₀ htwo₀
-  have hscaled' :
-      Interl (C f.leadingCoeff⁻¹ * f.derivative)
-        (C g.leadingCoeff⁻¹ * g.derivative) := by
-    simpa [f₀, g₀, derivative_C_mul] using hscaled
-  simpa [← mul_assoc, ← C_mul, hf_lc_ne, hg_lc_ne] using
-    interl_C_mul_left_right hf_lc_ne hg_lc_ne hscaled'
+  have hfi := inv_ne_zero hf_lc_ne
+  have hgi := inv_ne_zero hg_lc_ne
+  have h := derivative_interl_of_strictInterl_sameDegree_monic
+    (monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hf_lc_ne]))
+    (monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hg_lc_ne]))
+    ((hfg.C_mul_left hfi).C_mul_right hgi)
+    (by simpa [natDegree_C_mul hfi, natDegree_C_mul hgi] using hdeg)
+    (by simpa [natDegree_C_mul hfi] using htwo)
+  simpa [derivative_C_mul, ← mul_assoc, ← C_mul, hf_lc_ne, hg_lc_ne] using
+    interl_C_mul_left_right hf_lc_ne hg_lc_ne h
 
 /-- Positive-leading-coefficient degree-at-least-two same-degree branch. -/
 theorem derivative_interl_of_strictInterl_sameDegree_posLeading {f g : ℝ[X]}

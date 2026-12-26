@@ -289,20 +289,14 @@ private lemma envConst_le_even_step
     (hpos : ∀ i < 2 * m, 0 ≤ d 1 i)
     (heven : ∀ j, 2 * j < 2 * m → envConst η j ≤ d 1 (2 * j)) :
     envConst η m ≤ d 1 (2 * m) := by
-  rw [eq_chebHat_add_sum (h0 1) (h1 1) (hrec 1), even_sum_decomposition,
-    envConst_eq_sum]
+  rw [eq_chebHat_add_sum (h0 1) (h1 1) (hrec 1), even_sum_decomposition, envConst_eq_sum]
   gcongr with j hj
   · exact quarter_pow_le_chebHat_even m
   · have hj' := mem_range.mp hj
-    have hB := heven j (by lia)
-    have hq : (1 / 4 : K) ^ (m - 1 - j) ≤
-        chebShift (2 * (m - 1 - j) + 1) 1 := by
-      rw [chebShift_succ]
-      exact quarter_pow_le_chebHat_even _
-    have hmul := mul_le_mul hq hB
-      (envConst_nonneg hη1 j) (chebShift_one_nonneg _)
-    have hp := mul_nonneg
-      (mul_nonneg (hδ (2 * j + 1)) (chebShift_one_nonneg (K := K) (2 * (m - 1 - j))))
+    have hq : (1 / 4 : K) ^ (m - 1 - j) ≤ chebShift (2 * (m - 1 - j) + 1) 1 :=
+      quarter_pow_le_chebHat_even _
+    have hmul := mul_le_mul hq (heven j (by lia)) (envConst_nonneg hη1 j) (chebShift_one_nonneg _)
+    have hp := mul_nonneg (mul_nonneg (hδ (2 * j + 1)) (chebShift_one_nonneg (2 * (m - 1 - j))))
       (hpos (2 * j + 1) (by lia))
     nlinarith [hδ (2 * j)]
 

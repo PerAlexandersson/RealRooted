@@ -195,24 +195,16 @@ theorem derivProduct_coeff_pos_of_assoc {w : ℝ[X]} {c : ℕ → ℝ} (hw : w �
       derivProduct w c f (derivProduct w c g h)) :
     ∀ j, 0 < c j ∧ 0 < 1 + c 1 * w.coeff 2 * j := by
   have hw2 := natDegree_le_two_of_derivProduct_assoc hw hc0 hc1.ne' hassoc
-  have hp : ∀ j, 0 < c j := by
-    intro j
-    induction j with
-    | zero => rw [hc0]; exact one_pos
-    | succ j ih =>
-      have ht : 0 < ((j : ℝ) + 1) * (1 + c 1 * w.coeff 2 * j) * c (j + 1) := by
-        rw [derivProduct_coeff_recurrence hw hw2 hc0 hassoc]
-        exact mul_pos hc1 ih
-      rcases mul_pos_iff.mp ht with h | h
-      · exact h.2
-      · exact False.elim (not_lt_of_ge (hc _) h.2)
-  intro j
-  refine ⟨hp j, ?_⟩
-  have ht : 0 < ((j : ℝ) + 1) * (1 + c 1 * w.coeff 2 * j) := by
-    apply (mul_pos_iff_of_pos_right (hp (j + 1))).mp
-    rw [derivProduct_coeff_recurrence hw hw2 hc0 hassoc]
-    exact mul_pos hc1 (hp j)
-  exact (mul_pos_iff_of_pos_left (by positivity : 0 < (j : ℝ) + 1)).mp ht
+  have hstep : ∀ j : ℕ, 0 < c j →
+      0 < c (j + 1) ∧ 0 < ((j : ℝ) + 1) * (1 + c 1 * w.coeff 2 * j) := by
+    intro j hj
+    have h : 0 < ((j : ℝ) + 1) * (1 + c 1 * w.coeff 2 * j) * c (j + 1) := by
+      rw [derivProduct_coeff_recurrence hw hw2 hc0 hassoc]
+      exact mul_pos hc1 hj
+    have h' : 0 < c (j + 1) := lt_of_le_of_ne (hc _) fun h0 => by simp [← h0] at h
+    exact ⟨h', (mul_pos_iff_of_pos_right h').mp h⟩
+  have hp : ∀ j, 0 < c j := fun j => Nat.rec (by simp [hc0]) (fun j ih => (hstep j ih).1) j
+  exact fun j => ⟨hp j, (mul_pos_iff_of_pos_left (by positivity)).mp (hstep j (hp j)).2⟩
 
 /-- The quadratic coefficient of a nonzero associative weight is nonnegative. -/
 theorem coeff_two_nonneg_of_derivProduct_assoc {w : ℝ[X]} {c : ℕ → ℝ} (hw : w ≠ 0)

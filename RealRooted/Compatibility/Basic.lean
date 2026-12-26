@@ -57,24 +57,14 @@ theorem compatible_weightedSum {fs : List ℝ[X]} (hfs : FamilyCompatible fs)
     (hs_nonneg : ∀ ap ∈ s, 0 ≤ ap.1) (ht_nonneg : ∀ ap ∈ t, 0 ≤ ap.1) :
     Compatible (weightedSum s) (weightedSum t) := by
   intro α β hα hβ
-  let sScaled := s.map fun ap => (α * ap.1, ap.2)
-  let tScaled := t.map fun ap => (β * ap.1, ap.2)
-  have hmem : ∀ ap ∈ sScaled ++ tScaled, ap.2 ∈ fs := by
-    intro ap hap
-    rcases List.mem_append.mp hap with hap | hap
-    · rcases List.mem_map.mp hap with ⟨bp, hbp, rfl⟩
-      exact hs_mem bp hbp
-    · rcases List.mem_map.mp hap with ⟨bp, hbp, rfl⟩
-      exact ht_mem bp hbp
-  have hnonneg : ∀ ap ∈ sScaled ++ tScaled, 0 ≤ ap.1 := by
-    intro ap hap
-    rcases List.mem_append.mp hap with hap | hap
-    · rcases List.mem_map.mp hap with ⟨bp, hbp, rfl⟩
-      exact mul_nonneg hα (hs_nonneg bp hbp)
-    · rcases List.mem_map.mp hap with ⟨bp, hbp, rfl⟩
-      exact mul_nonneg hβ (ht_nonneg bp hbp)
-  simpa [sScaled, tScaled, weightedSum_map_mul_left] using
-    hfs (sScaled ++ tScaled) hmem hnonneg
+  simpa [weightedSum_map_mul_left] using
+    hfs (s.map (fun ap => (α * ap.1, ap.2)) ++ t.map fun ap => (β * ap.1, ap.2))
+      (by simp only [List.mem_append, List.mem_map]
+          rintro ap (⟨bp, hbp, rfl⟩ | ⟨bp, hbp, rfl⟩)
+          exacts [hs_mem bp hbp, ht_mem bp hbp])
+      (by simp only [List.mem_append, List.mem_map]
+          rintro ap (⟨bp, hbp, rfl⟩ | ⟨bp, hbp, rfl⟩)
+          exacts [mul_nonneg hα (hs_nonneg bp hbp), mul_nonneg hβ (ht_nonneg bp hbp)])
 
 /-- Two ordinary finite sums drawn from the same compatible family are
 compatible. -/

@@ -92,17 +92,12 @@ private theorem compression_nextPolynomial_core_boundary {a : ℝ} {p : ℝ[X]} 
       ∀ r, (compression 1 0 p).IsRoot r →
         ¬ (compression (1 + 1) 0 (nextPolynomial a p)).IsRoot r := by
   have hp0 := coeff_zero_pos_of_roots_neg hps hppos hneg
-  have hp1 : 0 < p.coeff 1 := by
-    have h : 0 < p.leadingCoeff := hppos
-    rwa [leadingCoeff, hp] at h
-  have hb : 0 < a * p.coeff 0 := mul_pos ha hp0
-  have hd : 0 < p.coeff 0 + (a + 1) * p.coeff 1 := add_pos hp0 (mul_pos (by linarith) hp1)
-  obtain ⟨h1, h2⟩ := compression_boundary a p
-  obtain ⟨hdeg, hpos, hroots, hint⟩ := constant_linear_geometry hp0 hb hd
-  rw [h1, h2]
-  refine ⟨by simp, by simpa using hdeg, by simpa [HasPosLeadingCoeff] using hp0, hpos,
-    by simp, hroots, hint, fun r hr => ?_⟩
-  simp [hp0.ne'] at hr
+  have hp1 : 0 < p.coeff 1 := by rwa [HasPosLeadingCoeff, leadingCoeff, hp] at hppos
+  obtain ⟨hdeg, hpos, hroots, hint⟩ := constant_linear_geometry hp0 (mul_pos ha hp0)
+    (add_pos hp0 (mul_pos (by linarith : 0 < a + 1) hp1))
+  rw [(compression_boundary a p).1, (compression_boundary a p).2]
+  exact ⟨by simp, by simpa using hdeg, by simpa [HasPosLeadingCoeff] using hp0, hpos, by simp,
+    hroots, hint, fun r hr => by simp [hp0.ne'] at hr⟩
 
 /-- The general case `N + ℓ ≥ 2` of the main theorem, before the simple roots are extracted. -/
 private theorem compression_nextPolynomial_core_general {N ℓ : ℕ} {a : ℝ} {p : ℝ[X]}

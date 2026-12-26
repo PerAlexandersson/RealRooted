@@ -85,20 +85,15 @@ theorem dom_of_edge_rates {ι : Type*} (s : Finset ι) {S : Set ℝ}
     (hamp : ∀ t ∈ S, (∑ j ∈ s, ‖C j t‖) * q t ^ N < 2 * ‖h.amplitude t‖)
     (hS : S ⊆ J) : h.Dom S N := by
   intro n hn t ht
-  unfold Dominates
-  rw [hr n t ht]
+  rw [Dominates, hr n t ht]
+  have hqn := pow_le_pow_of_le_one (hq t ht).1 (hq t ht).2 hn
   calc
-    _ ≤ ∑ j ∈ s, ‖C j t‖ * ‖μ j t‖ ^ n :=
-      abs_sum_re_mul_pow_le s (fun j ↦ C j t) (fun j ↦ μ j t) n
-    _ ≤ ∑ j ∈ s, ‖C j t‖ * (q t * ‖h.lam t‖) ^ n := by
-      exact Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (norm_nonneg _) (hgap t ht j hj) n) (norm_nonneg _)
-    _ = ((∑ j ∈ s, ‖C j t‖) * q t ^ n) * ‖h.lam t‖ ^ n := by
-      simp only [mul_pow, ← mul_assoc, Finset.sum_mul]
-    _ ≤ ((∑ j ∈ s, ‖C j t‖) * q t ^ N) * ‖h.lam t‖ ^ n := by
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-        (pow_le_pow_of_le_one (hq t ht).1 (hq t ht).2 hn)
-        (Finset.sum_nonneg fun j _ ↦ norm_nonneg _)) (pow_nonneg (norm_nonneg _) n)
+    _ ≤ ∑ j ∈ s, ‖C j t‖ * ‖μ j t‖ ^ n := abs_sum_re_mul_pow_le s _ _ n
+    _ ≤ ∑ j ∈ s, ‖C j t‖ * (q t ^ N * ‖h.lam t‖ ^ n) :=
+      Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_left
+        (((pow_le_pow_left₀ (norm_nonneg _) (hgap t ht j hj) n).trans_eq (mul_pow ..)).trans
+          (mul_le_mul_of_nonneg_right hqn (by positivity))) (norm_nonneg _)
+    _ = ((∑ j ∈ s, ‖C j t‖) * q t ^ N) * ‖h.lam t‖ ^ n := by simp [← mul_assoc, Finset.sum_mul]
     _ < _ := mul_lt_mul_of_pos_right (hamp t ht)
       (pow_pos (norm_pos_iff.mpr (h.lam_ne_zero (hS ht))) n)
 

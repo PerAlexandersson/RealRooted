@@ -50,14 +50,8 @@ lemma complexBidiagonalDegreeBox_value
       complexify (bidiagonalOperator alpha beta p) := by
   simp only [complexUnivariateDegreeBoxOperator, LinearMap.coe_mk,
     AddHom.coe_mk, AlgEquiv.apply_symm_apply]
-  change complexBidiagonalLinearMap alpha beta (complexify p) = _
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro k
-  cases k with
-  | zero => simp [complexBidiagonalLinearMap, bidiagonalOperator, complexify]
-  | succ k =>
-      simp [complexBidiagonalLinearMap, bidiagonalOperator, complexify,
-        coeff_X_mul]
+  refine (AddMonoidAlgebra.ext ∘ Finsupp.ext) fun k => ?_
+  cases k <;> simp [complexBidiagonalLinearMap, bidiagonalOperator, complexify, coeff_X_mul]
 
 /-- The complex degree-box bidiagonal operator commutes with the
 Hermite--Biehler combination of two real inputs. -/

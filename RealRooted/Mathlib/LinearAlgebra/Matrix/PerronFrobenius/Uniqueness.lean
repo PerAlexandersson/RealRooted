@@ -53,25 +53,13 @@ lemma eigenvector_no_zero_entries_of_primitive (hA_prim : IsPrimitive A) (_ : 0 
     (i₀ : n) (hi₀_zero : z i₀ = 0) :
     False := by
   rcases hA_prim with ⟨_, ⟨k, _, hA_k_pos⟩⟩
-  have h_Ak_z_eig : (A ^ k) *ᵥ z = (r ^ k) • z := by
-    have h_gen : ∀ m, (A ^ m) *ᵥ z = (r ^ m) • z := by
-      intro m
-      induction m with
-      | zero => simp
-      | succ m ih =>
-        calc (A ^ (m + 1)) *ᵥ z
-            = A *ᵥ (A ^ m *ᵥ z)        := by rw [pow_succ', ← mulVec_mulVec]
-        _ = A *ᵥ (r ^ m • z)          := by rw [ih]
-        _ = r ^ m • (A *ᵥ z)          := by rw [mulVec_smul]
-        _ = r ^ m • (r • z)           := by rw [h_eig]
-        _ = (r ^ m * r) • z           := by rw [smul_smul]
-        _ = (r ^ (m + 1)) • z         := by rw [pow_succ']; rw [@pow_mul_comm']
-    exact h_gen k
-  have h_rhs_zero : ((r ^ k) • z) i₀ = 0 := by simp [hi₀_zero]
-  have h_lhs_pos : 0 < ((A ^ k) *ᵥ z) i₀ :=
-    positive_mul_vec_of_nonneg_vec hA_k_pos hz_nonneg hz_ne_zero i₀
-  rw [h_Ak_z_eig] at h_lhs_pos
-  exact lt_irrefl 0 (h_rhs_zero ▸ h_lhs_pos)
+  have h_gen : ∀ m, (A ^ m) *ᵥ z = (r ^ m) • z := fun m ↦ by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [pow_succ', ← mulVec_mulVec, ih, mulVec_smul, h_eig, smul_smul, pow_succ]
+  have h_lhs_pos := positive_mul_vec_of_nonneg_vec hA_k_pos hz_nonneg hz_ne_zero i₀
+  simp [h_gen k, hi₀_zero] at h_lhs_pos
 
 /--
 **Uniqueness of the Positive Eigenvector for Primitive Matrices**
