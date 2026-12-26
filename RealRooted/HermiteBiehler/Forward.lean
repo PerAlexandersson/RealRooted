@@ -157,27 +157,19 @@ theorem hermiteBiehlerForwardPos_of_natDegree_le_one {f g : ℝ[X]}
   obtain ⟨⟨hg₀, hgs⟩, ⟨hf₀, hfs⟩, _⟩ := id hpq
   unfold HasPosLeadingCoeff at hf hg
   rcases Nat.lt_or_ge f.natDegree 1 with hlt | hge
-  · have hd₀ : f.natDegree = 0 := by lia
+  · have hfr : f.roots = 0 := by
+      rw [← Multiset.card_eq_zero, Polynomial.splits_iff_card_roots.mp hfs]
+      lia
     have hgr : g.roots = 0 := by
       obtain ⟨_, _, ss, rs, _, _, hsseq, hrseq, hshape⟩ := hpq
-      have hfcard : f.roots.card = 0 := by rw [Polynomial.splits_iff_card_roots.mp hfs, hd₀]
       simp_all
     intro z hz hroot
     rw [eval_hermiteBiehlerPolynomial, eval_complexify_eq_prod hfs, eval_complexify_eq_prod hgs,
-      hgr] at hroot
-    have hfr : f.roots = 0 := by
-      rw [← Multiset.card_eq_zero, Polynomial.splits_iff_card_roots.mp hfs, hd₀]
-    rw [hfr] at hroot
-    simp only [Multiset.map_zero, Multiset.prod_zero, mul_one] at hroot
-    have h_im :
-        (((f.leadingCoeff : ℂ)) + Complex.I * (g.leadingCoeff : ℂ)).im = 0 := by
-      simp [*]
-    simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im,
-      Complex.ofReal_re, zero_mul, one_mul, zero_add] at h_im
-    simp_all
-  · have hd₁ : f.natDegree = 1 := by lia
-    apply stable_of_im_ratio_nonpos hf₀ hfs
+      hgr, hfr] at hroot
+    simpa [hg₀] using congrArg Complex.im hroot
+  · apply stable_of_im_ratio_nonpos hf₀ hfs
     intro z hz
+    have hd₁ : f.natDegree = 1 := by lia
     rcases strictInterl_roots_deg1 f g hpq hd₁ with hgr | ⟨r, s, hfr, hgr, hrs⟩
     · obtain ⟨s, hfr⟩ := Multiset.card_eq_one.mp (by
         rw [Polynomial.splits_iff_card_roots.mp hfs, hd₁])
@@ -260,27 +252,16 @@ theorem im_ratio_nonpos_of_distinct_eqdeg {f g : ℝ[X]} (hpq : StrictInterl g f
   obtain ⟨⟨hg₀, -⟩, ⟨hf₀, hfs⟩, -⟩ := id hpq
   set c₀ := g.leadingCoeff / f.leadingCoeff with hc₀
   set g' := g - C c₀ * f with hg'
-  have hg'deg : g'.degree < f.natDegree := degree_sub_c₀_mul_lt hf₀ hg₀ hgdeg hflc
   have hg'eval : ∀ s ∈ f.roots, g'.eval s = g.eval s := by simp [*]
   have hfz : (complexify f).eval z ≠ 0 := eval_complexify_ne_zero_of_splits_of_im_pos hfs hf₀ hz
-  have hpf : (complexify g').eval z / (complexify f).eval z
-      = (f.roots.map (fun s ↦
-          ((g.eval s / f.derivative.eval s : ℝ) : ℂ) / (z - (s : ℂ)))).sum := by
-    rw [complexify_ratio_eq_partialfraction hfs hfnd h_deg₁ hg'deg hz]
-    congr 1
-    apply Multiset.map_congr rfl
-    simp_all
-  have hgsplit : (complexify g).eval z
-      = (complexify g').eval z + (c₀ : ℂ) * (complexify f).eval z := by
-    rw [hg']
-    unfold complexify
-    simp
-  have hid : (complexify g).eval z / (complexify f).eval z
-      = (c₀ : ℂ) + (f.roots.map (fun s ↦
-          ((g.eval s / f.derivative.eval s : ℝ) : ℂ) / (z - (s : ℂ)))).sum := by
-    rw [hgsplit, add_div, mul_div_assoc, div_self hfz, mul_one, add_comm, hpf]
-  exact im_partialfraction_nonpos z hz c₀ (fun s => g.eval s / f.derivative.eval s)
-    (fun s hsf => residue_nonneg hpq hflc hglc hfnd hgnd s hsf (hno_common s hsf)) hid
+  refine im_partialfraction_nonpos z hz c₀ (fun s => g'.eval s / f.derivative.eval s)
+    (fun s hs => ?_) ?_
+  · rw [hg'eval s hs]
+    exact residue_nonneg hpq hflc hglc hfnd hgnd s hs (hno_common s hs)
+  · rw [show (complexify g).eval z = (complexify g').eval z + (c₀ : ℂ) * (complexify f).eval z by
+      simp [hg', complexify], add_div, mul_div_cancel_right₀ _ hfz, add_comm,
+      complexify_ratio_eq_partialfraction hfs hfnd h_deg₁
+        (degree_sub_c₀_mul_lt hf₀ hg₀ hgdeg hflc) hz]
 
 theorem im_ratio_nonpos {f g : ℝ[X]} (hpq : StrictInterl g f)
     (hflc : 0 < f.leadingCoeff) (hglc : 0 < g.leadingCoeff)

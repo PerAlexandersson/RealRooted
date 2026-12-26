@@ -218,18 +218,6 @@ lemma hasSimpleRoots_tDeriv
     (hsimple : HasSimpleRoots p) :
     HasSimpleRoots (tDeriv eps p) := by
   intro a ha
-  have hdeg : 1 ≤ p.natDegree := by
-    by_cases h0 : p.natDegree = 0
-    · have hp_eq : p = C (p.coeff 0) := by simpa using eq_C_of_natDegree_eq_zero h0
-      have hT_eq : tDeriv eps p = p := by
-        rw [hp_eq, tDeriv, derivative_C]
-        ring
-      have hp_root : p.IsRoot a := by lia
-      have hcoeff0 : p.coeff 0 = 0 := by
-        rw [hp_eq, Polynomial.IsRoot.def, eval_C] at hp_root
-        lia
-      grind
-    · lia
   have hp_not_root : ¬ p.IsRoot a :=
     fun hp_root ↦
       not_isRoot_tDeriv_of_simple_root

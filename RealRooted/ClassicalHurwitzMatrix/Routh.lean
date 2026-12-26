@@ -129,26 +129,13 @@ theorem hurwitz_oddEvenPolynomial_eq_routhExpand
   · rw [show k + k = 2 * k by ring]
     simp only [routhExpand_even_apply, hurwitz_oddEvenPolynomial_even_row,
       hurwitz_oddEvenPolynomial_odd_row, routhReducedPolynomial]
-    by_cases hkj : k < j
-    · rw [ite_eq_left hkj, ite_eq_left (by lia), ite_eq_left (by lia), coeff_routhReducedOddPart]
-      have hindex : j - (k + 1) + 1 = j - k := by lia
-      rw [hindex]
-      ring
-    · by_cases hEq : k = j
-      · subst j
-        simp [h0]
-      · have hjk : j < k := by lia
-        simp [show ¬k ≤ j by lia, hkj]
-  · simp only [routhExpand_odd_apply, hurwitz_oddEvenPolynomial_odd_row,
-      routhReducedPolynomial]
-    rw [show 2 * k + 2 = 2 * (k + 1) by ring, hurwitz_oddEvenPolynomial_even_row]
-    split_ifs with h₁ h₂
-    · rfl
-    · exfalso
-      lia
-    · exfalso
-      lia
-    · rfl
+    rcases lt_trichotomy k j with hkj | rfl | hjk
+    · simp [hkj, hkj.le, coeff_routhReducedOddPart, show j - (k + 1) + 1 = j - k by lia]
+    · simp [h0]
+    · simp [hjk.not_ge, hjk.not_gt]
+  · rw [routhExpand_odd_apply, show 2 * k + 2 = 2 * (k + 1) by ring, routhReducedPolynomial,
+      hurwitz_oddEvenPolynomial_odd_row, hurwitz_oddEvenPolynomial_even_row]
+    simp
 
 /-- Ratio-specialized form of the algebraic Hurwitz factorization. -/
 theorem hurwitz_oddEvenPolynomial_eq_routhExpand_ratio

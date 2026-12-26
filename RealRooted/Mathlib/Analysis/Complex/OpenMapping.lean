@@ -35,25 +35,14 @@ theorem im_pos_of_eventually_im_nonneg
     (hzero : 0 ≤ (f z₀).im)
     (hnonneg : ∀ᶠ z in 𝓝 z₀, 0 ≤ (f z).im) :
     0 < (f z₀).im := by
-  by_contra hpos
-  have himzero : (f z₀).im = 0 :=
-    le_antisymm (le_of_not_gt hpos) hzero
-  have hmap : 𝓝 (f z₀) ≤ Filter.map f (𝓝 z₀) :=
+  refine hzero.lt_of_ne fun himzero ↦ ?_
+  have hev : ∀ᶠ w in 𝓝 (f z₀), 0 ≤ w.im :=
     hf.eventually_constant_or_nhds_le_map_nhds_aux.resolve_left hnotconst
-  have himage : f '' {z | 0 ≤ (f z).im} ∈ 𝓝 (f z₀) :=
-    hmap (image_mem_map hnonneg)
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp himage
-  let w : ℂ := f z₀ - (ε / 2 : ℝ) * Complex.I
-  have hwball : w ∈ ball (f z₀) ε := by
-    rw [mem_ball]
-    simp [w, Real.norm_eq_abs, abs_of_pos hε]
-    linarith
-  have hwim : w.im < 0 := by
-    simp [w, himzero]
-    linarith
-  obtain ⟨z, hz, hzw⟩ := hball hwball
-  change 0 ≤ (f z).im at hz
-  rw [hzw] at hz
+      (Filter.eventually_map.2 hnonneg)
+  have hc : Continuous fun ε : ℝ => f z₀ - ε * Complex.I := by fun_prop
+  have ht := (hc.tendsto' 0 (f z₀) (by simp)).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+  obtain ⟨ε, h1, h2⟩ := ((ht.eventually hev).and self_mem_nhdsWithin).exists
+  simp at h1 h2
   linarith
 
 end AnalyticAt

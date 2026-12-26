@@ -94,31 +94,19 @@ theorem hermiteBiehlerStableToHurwitzOddEven {p q : ℝ[X]}
     (h_stable : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial q p)) :
     IsRightHalfPlaneStable (complexify (oddEvenPolynomial p q)) := by
   intro z hzre
-  -- The odd/even polynomial is nonzero, otherwise the stability hypothesis fails.
-  have h_f_ne : oddEvenPolynomial p q ≠ 0 := by
-    intro h₀
-    rw [oddEvenPolynomial_eq_zero_iff] at h₀
-    obtain ⟨hp₀, hq₀⟩ := h₀
-    have h_I := h_stable Complex.I (by simp)
-    simp_all
   rcases lt_trichotomy z.im 0 with h_im | h_im | h_im
-  · -- Lower half-plane: reduce to the first quadrant by conjugation.
-    have h_conj := eval_complexify_conj (oddEvenPolynomial p q) z
-    have h_re : 0 < (starRingEnd ℂ z).re := by simp [*]
-    have h_ci : 0 < (starRingEnd ℂ z).im := by simp [*]
-    have h_ne : (complexify (oddEvenPolynomial p q)).eval (starRingEnd ℂ z) ≠ 0 :=
-      hermiteBiehlerStableToHurwitzOddEven_firstQuadrant h_p h_q h_stable
-        (starRingEnd ℂ z) h_re h_ci
-    intro h₀
-    apply h_ne
-    rw [h_conj, h₀, map_zero]
-  · -- Real axis: positivity of the nonnegative-coefficient polynomial.
-    have h_z : z = ((z.re : ℝ) : ℂ) := by apply Complex.ext <;> simp [h_im]
-    rw [h_z, eval_complexify_ofReal]
-    have h_pos : 0 < (oddEvenPolynomial p q).eval z.re :=
-      eval_pos_of_hasNonnegCoeffs (hasNonnegCoeffs_oddEvenPolynomial h_p h_q) h_f_ne hzre
-    simpa using h_pos.ne'
-  · -- First quadrant: the interface applies directly.
-    exact hermiteBiehlerStableToHurwitzOddEven_firstQuadrant h_p h_q h_stable z hzre h_im
+  · intro h₀
+    refine hermiteBiehlerStableToHurwitzOddEven_firstQuadrant h_p h_q h_stable
+      (starRingEnd ℂ z) (by simp [*]) (by simp [*]) ?_
+    rw [eval_complexify_conj, h₀, map_zero]
+  · have h_f_ne : oddEvenPolynomial p q ≠ 0 := by
+      intro h₀
+      rw [oddEvenPolynomial_eq_zero_iff] at h₀
+      have h_I := h_stable Complex.I (by simp)
+      simp_all
+    rw [show z = ((z.re : ℝ) : ℂ) from Complex.ext rfl (by simp [h_im]), eval_complexify_ofReal]
+    simpa using (eval_pos_of_hasNonnegCoeffs (hasNonnegCoeffs_oddEvenPolynomial h_p h_q) h_f_ne
+      hzre).ne'
+  · exact hermiteBiehlerStableToHurwitzOddEven_firstQuadrant h_p h_q h_stable z hzre h_im
 
 end RealRooted

@@ -105,25 +105,17 @@ theorem hasSimpleRoots_sub_C_of_mem_Ioo {g : ℝ[X]} {a b r : ℝ}
     (hd : g.natDegree ≠ 0) (hr : r ∈ Ioo a b)
     (ha : (g - C a).Splits) (hb : (g - C b).Splits) :
     HasSimpleRoots (g - C r) := by
-  have hne : g - C r ≠ 0 := by
-    intro h
-    apply hd
-    have := congrArg natDegree h
-    simpa using this
+  have hne : g - C r ≠ 0 := fun h => hd (by simpa using congrArg natDegree h)
   intro x hx
   by_contra hm
-  have hmult : 1 < (g - C r).rootMultiplicity x := by
-    have := (rootMultiplicity_pos hne).mpr hx
-    lia
-  have hder := ((one_lt_rootMultiplicity_iff_isRoot hne).mp hmult).2
+  have hder := ((one_lt_rootMultiplicity_iff_isRoot hne).mp
+    (lt_of_le_of_ne ((rootMultiplicity_pos hne).mpr hx) (Ne.symm hm))).2
   have hxval : g.eval x = r := sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
   have hzero : g.derivative.eval x = 0 := by simpa using hder
-  have h1 := deriv2_mul_lt_deriv_sq_at_non_root ha
-    (by rw [natDegree_sub_C]; lia)
-    (show (g - C a).eval x ≠ 0 by simp only [eval_sub, eval_C, hxval]; linarith [hr.1])
-  have h2 := deriv2_mul_lt_deriv_sq_at_non_root hb
-    (by rw [natDegree_sub_C]; lia)
-    (show (g - C b).eval x ≠ 0 by simp only [eval_sub, eval_C, hxval]; linarith [hr.2])
+  have h1 := deriv2_mul_lt_deriv_sq_at_non_root (a := x) ha (by rw [natDegree_sub_C]; lia)
+    (by simpa [hxval, sub_eq_zero] using hr.1.ne')
+  have h2 := deriv2_mul_lt_deriv_sq_at_non_root (a := x) hb (by rw [natDegree_sub_C]; lia)
+    (by simpa [hxval, sub_eq_zero] using hr.2.ne)
   simp only [derivative_sub, derivative_C, sub_zero, eval_sub, eval_C, hxval, hzero,
     zero_pow, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true] at h1 h2
   have hdd : g.derivative.derivative.eval x < 0 := by nlinarith [hr.1]

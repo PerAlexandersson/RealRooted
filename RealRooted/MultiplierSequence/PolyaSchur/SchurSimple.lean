@@ -133,25 +133,18 @@ theorem hasSimpleRoots_factorialHadamardProduct {f g : ℝ[X]}
       g.coeff 0 ≠ 0 → HasSimpleRoots (factorialHadamardProduct f g) := by
     intro g hg hroots hg0
     rcases le_total 0 g.leadingCoeff with hlc | hlc
-    · have hpf : IsPFPolynomial g :=
-        isPFPolynomial_of_splits_of_roots_nonpos hg hroots hlc
-      exact hpf.hasSimpleRoots_factorialHadamardProduct hf hf0 hg0
-    · have hpf : IsPFPolynomial (-g) :=
-        isPFPolynomial_of_splits_of_roots_nonpos hg.neg
-          (by simpa using hroots) (by simpa using hlc)
-      have h : HasSimpleRoots (factorialHadamardProduct f (-g)) :=
-        hpf.hasSimpleRoots_factorialHadamardProduct hf hf0 (by simpa using hg0)
-      rw [factorialHadamardProduct_neg_right] at h
-      simpa only [neg_neg] using h.neg
+    · exact (isPFPolynomial_of_splits_of_roots_nonpos hg hroots hlc
+        ).hasSimpleRoots_factorialHadamardProduct hf hf0 hg0
+    · have h := (isPFPolynomial_of_splits_of_roots_nonpos hg.neg (by simpa using hroots)
+        (by simpa using hlc)).hasSimpleRoots_factorialHadamardProduct hf hf0 (by simpa using hg0)
+      simpa only [factorialHadamardProduct_neg_right, neg_neg] using h.neg
   rcases hsign with hroots | hroots
   · exact hnonpos hg hroots hg0
-  · have hgcomp0 : (g.comp (-X)).coeff 0 ≠ 0 := by
-      simpa only [coeff_zero_eq_eval_zero, eval_comp, eval_neg, eval_X, neg_zero] using hg0
-    have h := hnonpos hg.comp_neg_X (by
-        simpa only [roots_comp_neg_X, Multiset.forall_mem_map_iff, neg_nonpos] using hroots)
-      hgcomp0
-    rw [factorialHadamardProduct_comp_neg_X_right] at h
-    simpa only [comp_neg_X_comp_neg_X] using h.comp_neg_X
+  · have h := hnonpos hg.comp_neg_X (by
+      simpa only [roots_comp_neg_X, Multiset.forall_mem_map_iff, neg_nonpos] using hroots)
+      (by simpa [coeff_zero_eq_eval_zero] using hg0)
+    simpa only [factorialHadamardProduct_comp_neg_X_right, comp_neg_X_comp_neg_X]
+      using h.comp_neg_X
 
 /-- Nonzero constant coefficients give a nonzero, split factorial Schur
 product with simple roots. -/
