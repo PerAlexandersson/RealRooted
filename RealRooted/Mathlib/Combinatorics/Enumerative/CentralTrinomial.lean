@@ -131,18 +131,6 @@ private theorem key_edge_one {j : ℕ} :
     ite_eq_left (show 2 * (j + 1) ≤ 2 * j + 1 + 2 by lia),
     show 2 * j + 1 + 2 - 2 * (j + 1) = 1 from by lia,
     show 2 * j + 1 + 1 - 2 * (j + 1) = 0 from by lia]
-  have e1 : (((2 * j + 1 + 1).factorial : ℕ) : ℝ) =
-      (2 * (j : ℝ) + 2) * (((2 * j + 1).factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  have e2 : (((2 * j + 1 + 2).factorial : ℕ) : ℝ) =
-      (2 * (j : ℝ) + 3) * (2 * (j : ℝ) + 2) *
-        (((2 * j + 1).factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ (2 * j + 1 + 1), Nat.factorial_succ (2 * j + 1)]
-    push_cast
-    ring
-  rw [e1, e2]
   push_cast [Nat.factorial]
   field_simp
   ring

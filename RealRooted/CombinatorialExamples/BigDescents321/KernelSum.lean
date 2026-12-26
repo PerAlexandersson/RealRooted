@@ -81,23 +81,9 @@ theorem kernelWeight_two {r k J : ℕ} (hr : 2 ≤ r) (hk : k ≤ r) :
     show J + 2 + k + 1 = (J + k + 1) + 1 + 1 by ring,
     show 2 * (J + 2) + 2 * k + 3 = (2 * J + 2 * k + 3) + 1 + 1 + 1 + 1 by ring,
     show J + 2 + k + (k + s) + 1 = (J + k + (k + s + 1) + 1) + 1 by ring]
-  generalize hu : k + s + k - 2 = u
-  generalize hA : 2 * J + (k + s + 1) + k + 1 = A
-  generalize hB : J + k + 1 = B
-  generalize hC : 2 * J + 2 * k + 3 = Cc
-  generalize hE : J + k + (k + s + 1) + 1 = E
   simp only [Nat.factorial_succ]
-  push_cast
-  have hu' : (u : ℚ) = 2 * k + s - 2 := by
-    have : u + 2 = 2 * k + s := by lia
-    rw [eq_sub_iff_add_eq]; exact_mod_cast this
+  push_cast [Nat.cast_sub (show 2 ≤ k + s + k by lia)]
   have h2 : (2 : ℚ) ≤ k + s := by exact_mod_cast hr
-  have hk0 : (0 : ℚ) ≤ k := k.cast_nonneg
-  have hA' : (A : ℚ) = 2 * J + 2 * k + s + 2 := by rw [← hA]; push_cast; ring
-  have hB' : (B : ℚ) = J + k + 1 := by rw [← hB]; push_cast; ring
-  have hC' : (Cc : ℚ) = 2 * J + 2 * k + 3 := by rw [← hC]; push_cast; ring
-  have hE' : (E : ℚ) = J + 2 * k + s + 2 := by rw [← hE]; push_cast; ring
-  rw [hu', hA', hB', hC', hE']
   field_simp (disch := first | positivity | linarith)
   ring
 
@@ -114,23 +100,9 @@ theorem kernelWeight_one {r k J : ℕ} (hr : 2 ≤ r) (hk : k ≤ r) :
     show J + 1 + k + 1 = (J + k + 1) + 1 by ring,
     show 2 * (J + 1) + 2 * k + 3 = (2 * J + 2 * k + 3) + 1 + 1 by ring,
     show J + 1 + k + (k + s) + 1 = J + k + (k + s + 1) + 1 by ring]
-  generalize hu : k + s + k - 2 = u
-  generalize hA : 2 * J + (k + s + 1) + k + 1 = A
-  generalize hB : J + k + 1 = B
-  generalize hC : 2 * J + 2 * k + 3 = Cc
-  generalize hE : J + k + (k + s + 1) + 1 = E
   simp only [Nat.factorial_succ]
-  push_cast
-  have hu' : (u : ℚ) = 2 * k + s - 2 := by
-    have : u + 2 = 2 * k + s := by lia
-    rw [eq_sub_iff_add_eq]; exact_mod_cast this
+  push_cast [Nat.cast_sub (show 2 ≤ k + s + k by lia)]
   have h2 : (2 : ℚ) ≤ k + s := by exact_mod_cast hr
-  have hk0 : (0 : ℚ) ≤ k := k.cast_nonneg
-  have hA' : (A : ℚ) = 2 * J + 2 * k + s + 2 := by rw [← hA]; push_cast; ring
-  have hB' : (B : ℚ) = J + k + 1 := by rw [← hB]; push_cast; ring
-  have hC' : (Cc : ℚ) = 2 * J + 2 * k + 3 := by rw [← hC]; push_cast; ring
-  have hE' : (E : ℚ) = J + 2 * k + s + 2 := by rw [← hE]; push_cast; ring
-  rw [hu', hA', hB', hC']
   field_simp (disch := first | positivity | linarith)
   ring
 
@@ -147,23 +119,9 @@ theorem kernelWeight_lower {r k J : ℕ} (hr : 2 ≤ r) (hk : k ≤ r) :
     show J + 1 + k + 1 = (J + k + 1) + 1 by ring,
     show 2 * (J + 1) + 2 * k + 3 = (2 * J + 2 * k + 3) + 1 + 1 by ring,
     show J + k + (k + s + 2) + 1 = (J + 1 + k + (k + s) + 1) + 1 by ring]
-  generalize hu : k + s + k - 2 = u
-  generalize hA : 2 * J + (k + s + 2) + k + 1 = A
-  generalize hB : J + k + 1 = B
-  generalize hC : 2 * J + 2 * k + 3 = Cc
-  generalize hE : J + 1 + k + (k + s) + 1 = E
   simp only [Nat.factorial_succ]
-  push_cast
-  have hu' : (u : ℚ) = 2 * k + s - 2 := by
-    have : u + 2 = 2 * k + s := by lia
-    rw [eq_sub_iff_add_eq]; exact_mod_cast this
+  push_cast [Nat.cast_sub (show 2 ≤ k + s + k by lia)]
   have h2 : (2 : ℚ) ≤ k + s := by exact_mod_cast hr
-  have hk0 : (0 : ℚ) ≤ k := k.cast_nonneg
-  have hA' : (A : ℚ) = 2 * J + 2 * k + s + 3 := by rw [← hA]; push_cast; ring
-  have hB' : (B : ℚ) = J + k + 1 := by rw [← hB]; push_cast; ring
-  have hC' : (Cc : ℚ) = 2 * J + 2 * k + 3 := by rw [← hC]; push_cast; ring
-  have hE' : (E : ℚ) = J + 2 * k + s + 2 := by rw [← hE]; push_cast; ring
-  rw [hu', hB', hC', hE']
   field_simp (disch := first | positivity | linarith)
   ring
 
@@ -190,29 +148,20 @@ theorem kernelPoly_rec (t : ℕ) :
       (2 * (t : ℚ[X]) + 1) * (X * (2 - X)) * kernelPoly (t + 1) -
         C (((t : ℚ) - 1) / 2) * X * kernelPoly t := by
   have h := kernel_ode t
-  have hD : PowerSeries.derivative kernelDisc =
-      -PowerSeries.C (X * (2 - X) : ℚ[X]) + 2 * PowerSeries.C (C (1 / 4) * X : ℚ[X]) *
-        PowerSeries.X := by
-    simp [kernelDisc, Derivation.leibniz_pow]
-    ring
-  rw [hD] at h
-  simp only [kernelDisc, sub_mul, add_mul, neg_mul, map_add, map_sub, map_neg, one_mul,
-    mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
-    show (2 : PowerSeries ℚ[X]) = PowerSeries.C 2 from (map_ofNat _ 2).symm,
-    PowerSeries.coeff_X_pow_mul', coeff_derivative_kernelSqrt] at h
-  simp only [show ∀ m, PowerSeries.coeff m kernelSqrt = kernelPoly m from fun _ ↦ rfl] at h
-  have hc : C (((t : ℚ) - 1) / 2) = C (1 / 4) * (2 * (t : ℚ[X]) - 2) := by
-    rw [show (2 * (t : ℚ[X]) - 2) = C (2 * (t : ℚ) - 2) by simp [map_ofNat], ← C_mul]
-    congr 1
-    ring
+  simp only [kernelDisc, map_mul, map_sub, mul_assoc, sub_mul, one_div, add_mul, one_mul, map_add,
+    coeff_derivative_kernelSqrt, Nat.cast_add, Nat.cast_one, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X_pow_mul', Nat.reduceLeDiff, Nat.reduceSubDiff,
+    mul_ite, mul_zero, Derivation.map_one_eq_zero, Derivation.leibniz, PowerSeries.derivative_X,
+    smul_eq_mul, mul_one, PowerSeries.derivative_C, add_zero, zero_sub, Derivation.leibniz_pow,
+    Nat.add_one_sub_one, pow_one, nsmul_eq_mul, Nat.cast_ofNat, neg_mul, map_neg,
+    show ∀ m, PowerSeries.coeff m kernelSqrt = kernelPoly m from fun _ ↦ rfl,
+    PowerSeries.coeff_ofNat_mul] at h
+  have hc : C (((t : ℚ) - 1) / 2) = C 4⁻¹ * (2 * (t : ℚ[X]) - 2) := by
+    rw [← C_eq_natCast, ← map_ofNat C 2, ← C_mul, ← C_sub, ← C_mul]
+    ring_nf
   rw [hc]
-  rcases t with _ | t
-  · simp only [show ¬ (2 ≤ 0 + 1) by norm_num, ↓reduceIte, mul_zero, add_zero] at h
-    push_cast at h ⊢
-    linear_combination h
-  · simp only [show 2 ≤ t + 1 + 1 by lia, ↓reduceIte, show t + 1 + 1 - 2 = t by lia] at h
-    push_cast at h ⊢
-    linear_combination h
+  rcases t with _ | t <;> simp only [Nat.reduceLeDiff, ↓reduceIte, Nat.add_sub_cancel] at h <;>
+    push_cast at h ⊢ <;> linear_combination h
 
 theorem kernelMoment_natCast (r J : ℕ) :
     kernelMoment r J = integral 0 1 (X ^ J * kernelPoly r) := by
