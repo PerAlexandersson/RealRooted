@@ -116,24 +116,15 @@ theorem IsUpperHalfPlaneStablePencil.swap_neg {f g : ℝ[X]}
     IsUpperHalfPlaneStablePencil g (-f) := by
   intro z w hz hw hzero
   have hw0 : w ≠ 0 := by
-    intro hwzero
-    simp [hwzero] at hw
+    rintro rfl
+    simp at hw
   have hu : 0 < (-w⁻¹).im := by
-    rw [Complex.neg_im, Complex.inv_im]
-    have hnorm : 0 < Complex.normSq w := Complex.normSq_pos.mpr hw0
-    have hquot : 0 < w.im / Complex.normSq w := div_pos hw hnorm
-    rwa [neg_div, neg_neg]
-  have hzero' : (complexify g).eval z +
-      w * -(complexify f).eval z = 0 := by
+    rw [Complex.neg_im, Complex.inv_im, neg_div, neg_neg]
+    exact div_pos hw (Complex.normSq_pos.mpr hw0)
+  have hzero' : (complexify g).eval z + w * -(complexify f).eval z = 0 := by
     simpa [complexify] using hzero
-  apply h z (-w⁻¹) hz hu
-  calc
-    (complexify f).eval z + -w⁻¹ * (complexify g).eval z =
-        -w⁻¹ * ((complexify g).eval z +
-          w * -(complexify f).eval z) := by
-            field_simp
-            ring
-    _ = 0 := by rw [hzero', mul_zero]
+  refine h z (-w⁻¹) hz hu ?_
+  linear_combination (-w⁻¹) * hzero' - (complexify f).eval z * mul_inv_cancel₀ hw0
 
 /-- Simultaneously negating both members of a pencil preserves stability. -/
 theorem IsUpperHalfPlaneStablePencil.neg_neg {f g : ℝ[X]}

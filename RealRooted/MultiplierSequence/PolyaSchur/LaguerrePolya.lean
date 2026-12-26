@@ -93,24 +93,14 @@ theorem IsLaguerrePolya.const_mul_real {f : ℂ → ℂ}
     IsLaguerrePolya (fun z => (a : ℂ) * f z) := by
   rcases hf with ⟨p, hp, hptend⟩
   refine ⟨fun n => C a * p n, ?_, ?_⟩
-  · intro n
-    rcases hp n with hpzero | hpsplit
-    · simp [hpzero]
-    · exact Or.inr (hpsplit.C_mul a)
-  · have hconst : TendstoLocallyUniformly
-        (fun _ : ℕ => fun _ : ℂ => (a : ℂ)) (fun _ : ℂ => (a : ℂ)) atTop := by
-      intro u hu x
-      refine ⟨Set.univ, univ_mem, ?_⟩
-      filter_upwards [] with n y
-      exact fun _ => refl_mem_uniformity hu
-    let hmul := hconst.mul₀ hptend continuous_const
+  · exact fun n => (hp n).imp (fun h => by simp [h]) (·.C_mul a)
+  · let hmul := (tendsto_const_nhds (x := (a : ℂ))).tendstoUniformly_const.tendstoLocallyUniformly
+      |>.mul₀ hptend continuous_const
       (hptend.continuous <| Filter.Frequently.of_forall fun n =>
         Polynomial.continuous ((p n).map Complex.ofRealHom))
     convert hmul using 1
-    · ext n z
-      simp only [Pi.mul_apply, Polynomial.map_mul, Polynomial.map_C,
-        Polynomial.eval_mul, Polynomial.eval_C]
-      rfl
+    ext n z
+    simp
 
 /-- Precomposition by a real affine map preserves the zero-aware
 Laguerre--Pólya class. -/

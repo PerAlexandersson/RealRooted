@@ -117,25 +117,10 @@ theorem weightedWordEnding_succ {R : Type*} [CommSemiring R] {m : ℕ}
     weightedWordEnding weight (n + 1) i =
       ∑ j : Fin m, C (weight i) * (if i < j then X else 1) *
         weightedWordEnding weight n j := by
-  classical
-  rw [weightedWordEnding]
-  rw [show (∑ word : Fin (n + 1) → Fin m,
-      weightedWordEndingSummand weight word i) =
-      ∑ j : Fin m, ∑ word : Fin n → Fin m,
-        weightedWordEndingSummand weight (Fin.snoc word j) i by
-    symm
-    simpa only [Fintype.sum_prod_type] using
-      Fintype.sum_equiv (Fin.snocEquiv fun _ => Fin m)
-        (fun pair : Fin m × (Fin n → Fin m) =>
-          weightedWordEndingSummand weight
-            (Fin.snoc pair.2 pair.1) i)
-        (fun word : Fin (n + 1) → Fin m =>
-          weightedWordEndingSummand weight word i)
-        (fun _ => rfl)]
-  apply Fintype.sum_congr
-  intro j
-  simp_rw [weightedWordEndingSummand_snoc]
-  rw [weightedWordEnding, ← Finset.mul_sum]
+  rw [weightedWordEnding, ← (Fin.snocEquiv (n := n) fun _ => Fin m).sum_comp
+    (fun word : Fin (n + 1) → Fin m => weightedWordEndingSummand weight word i),
+    Fintype.sum_prod_type]
+  simp_rw [Fin.snocEquiv_apply, weightedWordEndingSummand_snoc, weightedWordEnding, Finset.mul_sum]
 
 /-- Ordered last-letter recurrence, with the diagonal term retained. -/
 theorem weightedWordEnding_succ_split {R : Type*} [CommSemiring R]

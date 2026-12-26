@@ -336,24 +336,14 @@ theorem IsMultiaffine.eq_specializeZero_add_X_mul_pderiv
     (hp : IsMultiaffine p) (i : σ) :
     p = specializeZero i p + MvPolynomial.X i * MvPolynomial.pderiv i p := by
   classical
-  calc
-    p = ∑ d ∈ p.support, monomial d (p.coeff d) := p.as_sum
-    _ = ∑ d ∈ p.support,
-        (specializeZero i (monomial d (p.coeff d)) +
-          MvPolynomial.X i *
-            MvPolynomial.pderiv i (monomial d (p.coeff d))) := by
-      apply Finset.sum_congr rfl
-      intro d hd
-      have hdi : d i ≤ 1 := degreeOf_le_iff.mp (hp i) d hd
-      have hcases : d i = 0 ∨ d i = 1 := by lia
-      rcases hcases with h | h
-      · simp [specializeZero_monomial, h, pderiv_monomial]
-      · rw [specializeZero_monomial, ite_eq_right (by simp [h])]
-        simp only [zero_add, X_mul_pderiv_monomial, h, one_smul]
-    _ = specializeZero i p +
-        MvPolynomial.X i * MvPolynomial.pderiv i p := by
-      rw [Finset.sum_add_distrib, ← specializeZero_sum,
-        ← Finset.mul_sum, ← map_sum, ← p.as_sum]
+  conv_lhs => rw [p.as_sum]
+  conv_rhs => rw [p.as_sum, specializeZero_sum, map_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun d hd => ?_
+  have hdi := degreeOf_le_iff.mp (hp i) d hd
+  obtain h | h : d i = 0 ∨ d i = 1 := by lia
+  · simp [specializeZero_monomial, h, pderiv_monomial]
+  · rw [specializeZero_monomial, ite_eq_right (by simp [h])]
+    simp only [zero_add, X_mul_pderiv_monomial, h, one_smul]
 
 theorem specializeZero_mul
     {S : Type*} [CommRing S]

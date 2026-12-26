@@ -92,24 +92,16 @@ theorem MvRealStable.eval_homogeneousComponent_totalDegree_ne_zero
     (b : σ → ℝ) (hb : ∀ i, 0 < b i) :
     MvPolynomial.eval b
       (MvPolynomial.homogeneousComponent P.totalDegree P) ≠ 0 := by
-  let H := MvPolynomial.homogeneousComponent P.totalDegree P
-  have hHstable : MvRealStable H := by simpa [H] using hst.homogeneousComponent_totalDegree
-  have hHhom : (complexifyMv H).IsHomogeneous P.totalDegree := by
-    exact (MvPolynomial.homogeneousComponent_isHomogeneous
-      P.totalDegree P).map Complex.ofRealHom
+  set H := MvPolynomial.homogeneousComponent P.totalDegree P
+  have hhom : (complexifyMv H).IsHomogeneous P.totalDegree :=
+    (MvPolynomial.homogeneousComponent_isHomogeneous _ P).map Complex.ofRealHom
   intro heval
-  have hevalH : MvPolynomial.eval b H = 0 := by simpa [H] using heval
-  have hcomplexEval :
-      MvPolynomial.eval (fun i => (b i : ℂ)) (complexifyMv H) = 0 := by
-    change MvPolynomial.eval (Complex.ofRealHom ∘ b)
-      (MvPolynomial.map Complex.ofRealHom H) = 0
-    rw [← MvPolynomial.map_eval Complex.ofRealHom b H]
-    simp [hevalH]
-  have hnonzero := hHstable (fun i => Complex.I * (b i : ℂ)) fun i => by
-    simpa using hb i
-  apply hnonzero
-  change MvPolynomial.eval (Complex.I • (fun i => (b i : ℂ))) (complexifyMv H) = 0
-  rw [hHhom.eval_smul, hcomplexEval, mul_zero]
+  refine hst.homogeneousComponent_totalDegree (fun i => Complex.I * (b i : ℂ))
+    (fun i => by simpa using hb i) ?_
+  change MvPolynomial.eval (Complex.I • fun i => (b i : ℂ)) (complexifyMv H) = 0
+  rw [hhom.eval_smul]
+  exact mul_eq_zero_of_right _
+    ((MvPolynomial.map_eval Complex.ofRealHom b H).symm.trans (by rw [heval, map_zero]))
 
 /-- For an arbitrary variable type, exact ordinary homogenization is hyperbolic in every
 direction that is positive on the original coordinates and zero on the homogenizing coordinate,

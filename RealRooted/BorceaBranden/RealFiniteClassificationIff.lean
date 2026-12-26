@@ -57,26 +57,10 @@ private theorem complexifyMv_negVariablesHom {σ : Type*}
 private theorem MvRealStable.negVariablesHom {σ : Type*}
     {P : MvPolynomial σ ℝ} (hP : MvRealStable P) :
     MvRealStable (negVariablesHom P) := by
-  intro z hz
-  rw [complexifyMv_negVariablesHom, eval_negVariablesHom]
-  let w : σ → ℂ := fun i => -starRingEnd ℂ (z i)
-  have hw : ∀ i, 0 < (w i).im := by
-    intro i
-    simp only [w, Complex.neg_im, Complex.conj_im, neg_neg]
-    exact hz i
-  have hne := hP w hw
-  have hconj : starRingEnd ℂ
-      (MvPolynomial.eval w (complexifyMv P)) ≠ 0 := by
-    intro hzero
-    apply hne
-    have h := congrArg (starRingEnd ℂ) hzero
-    simpa using h
-  have heval := eval_complexifyMv_conj P (fun i => -z i)
-  have hpoint : (fun i => starRingEnd ℂ (-z i)) = w := by
-    funext i
-    simp [w]
-  rw [hpoint] at heval
-  rwa [heval]
+  intro z hz h0
+  rw [complexifyMv_negVariablesHom, eval_negVariablesHom] at h0
+  refine hP (fun i => -starRingEnd ℂ (z i)) (fun i => by simpa using hz i) ?_
+  simpa [h0] using (eval_complexifyMv_conj P (fun i => -z i)).symm
 
 /-- Simultaneously negate all variables of a real multivariate polynomial. -/
 def sourceNegation {σ : Type*} :

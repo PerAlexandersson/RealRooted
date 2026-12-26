@@ -120,19 +120,14 @@ lemma Interleaves.append_replicate_right_of_length_eq
   induction k with
   | zero => simpa using ⟨h, h.append_right_of_length_eq hlen hupper⟩
   | succ k ih =>
-      have hupperk : ∀ ⦃x⦄, x ∈ l₁ ++ replicate k a ∨
-          x ∈ l₂ ++ replicate (k + 1) a → r x a := by grind
-      have hsame := ih.2.append_left_of_length_add_one_eq
-        (by simp only [length_append, length_replicate, hlen, Nat.add_assoc]) hupperk
+      have hsame := ih.2.append_left_of_length_add_one_eq (a := a) (by simp [hlen, Nat.add_assoc])
+        (by grind)
       have hsame' : Interleaves r (l₁ ++ replicate (k + 1) a)
           (l₂ ++ replicate (k + 1) a) := by
         simpa only [append_assoc, ← replicate_succ'] using hsame
       refine ⟨hsame', ?_⟩
-      have hupper' : ∀ ⦃x⦄, x ∈ l₁ ++ replicate (k + 1) a ∨
-          x ∈ l₂ ++ replicate (k + 1) a → r x a := by grind
       simpa only [append_assoc, ← replicate_succ'] using
-        hsame'.append_right_of_length_eq
-          (by simp only [length_append, length_replicate, hlen]) hupper'
+        hsame'.append_right_of_length_eq (a := a) (by simp [hlen]) (by grind)
 
 /-- Equal end padding preserves an interleaving when the right-hand list is
 one entry longer; one additional left-hand endpoint also preserves it. -/

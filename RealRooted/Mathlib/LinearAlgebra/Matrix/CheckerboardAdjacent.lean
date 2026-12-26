@@ -144,18 +144,13 @@ theorem IsLowerTriangular.checkerboard_inv_mul_adjacent_pos
     (∀ i : Fin n, 0 < ((checkerboard L)⁻¹ * M) i.castSucc i.succ) ∧
       ∀ i : Fin n, 0 < ((checkerboard L)⁻¹ * M) i.succ i.castSucc := by
   have hRTN := hL.checkerboard_nonsing_inv hdet
-  have hRdet := det_checkerboard_nonsing_inv_ne_zero L hdet.ne'.isUnit
-  have hRdiag := hRTN.diagonal_pos_of_det_ne_zero hRdet
-  constructor
-  · intro i
-    exact mul_apply_pos_of_pos_summand hRTN.nonneg hM.nonneg
-      i.castSucc i.succ i.castSucc (hRdiag i.castSucc) (hsuper i)
-  · intro i
-    rcases hsub i with hMi | ⟨hLi, hMd⟩
-    · exact mul_apply_pos_of_pos_summand hRTN.nonneg hM.nonneg
-        i.succ i.castSucc i.succ (hRdiag i.succ) hMi
-    · exact mul_apply_pos_of_pos_summand hRTN.nonneg hM.nonneg
-        i.succ i.castSucc i.castSucc
-          (hLtri.checkerboard_inv_subdiag_pos hL hdet i hLi) hMd
+  have hRdiag := hRTN.diagonal_pos_of_det_ne_zero
+    (det_checkerboard_nonsing_inv_ne_zero L hdet.ne'.isUnit)
+  refine ⟨fun i => mul_apply_pos_of_pos_summand hRTN.nonneg hM.nonneg _ _ _ (hRdiag _) (hsuper i),
+    fun i => ?_⟩
+  rcases hsub i with hMi | ⟨hLi, hMd⟩
+  · exact mul_apply_pos_of_pos_summand hRTN.nonneg hM.nonneg _ _ _ (hRdiag _) hMi
+  · exact mul_apply_pos_of_pos_summand hRTN.nonneg hM.nonneg _ _ _
+      (hLtri.checkerboard_inv_subdiag_pos hL hdet i hLi) hMd
 
 end Matrix

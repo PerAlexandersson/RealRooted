@@ -211,19 +211,13 @@ protected lemma AffineFamily.isRealRooted_add_left_of_affine_family_of_natDegree
         ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits))
     (hdeg : f.natDegree + 1 ≤ g.natDegree)
     {t : ℝ} (ht : 0 < t) : ((C t * f + g) ≠ 0 ∧ (C t * f + g).Splits) := by
-  obtain ⟨_, _, _, _, _, hsum_pos, hXf_pos⟩ :=
-    affine_family_pair_data hfnn hgnn hf0 hg0 haff ht
-  have hsum_deg : (C t * f + g).natDegree = g.natDegree := by
-    have hCt_deg : (C t * f).natDegree = f.natDegree := by rw [natDegree_C_mul ht.ne']
-    exact
-      Polynomial.natDegree_add_eq_right_of_natDegree_lt (by lia)
-  apply AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_le
-  · intro s hs
-    simpa [add_assoc, add_left_comm, add_comm, mul_assoc, left_distrib, right_distrib] using
-      haff hs ht
-  · lia
-  · lia
-  · simp_all
+  obtain ⟨-, -, -, -, -, hsum_pos, hXf_pos⟩ := affine_family_pair_data hfnn hgnn hf0 hg0 haff ht
+  refine AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_le
+    (fun {s} hs => ?_) hXf_pos hsum_pos ?_
+  · rw [show C t * f + g + C s * (X * f) = (C s * X + C t) * f + g by ring]
+    exact haff hs ht
+  · simpa [natDegree_X_mul hf0, natDegree_add_eq_right_of_natDegree_lt (q := g)
+      ((natDegree_C_mul_le t f).trans_lt (by lia))] using hdeg
 
 /-- In the degree-dominating branch `deg g ≥ deg f + 1`, the affine-family
 hypothesis already forces `g` to be real-rooted by first passing to the

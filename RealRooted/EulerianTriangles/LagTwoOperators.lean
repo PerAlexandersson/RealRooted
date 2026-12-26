@@ -131,25 +131,16 @@ theorem HasNonnegCoeffs.lagTwoEulerStep {d : ℕ} {a b : ℝ} {p : ℝ[X]}
     (hp : HasNonnegCoeffs p) (hpdeg : p.natDegree = d)
     (ha : 0 ≤ a) (hab : a ≤ b) :
     HasNonnegCoeffs (lagTwoEulerStep d a b p) := by
-  intro k
-  cases k with
-  | zero =>
-      rw [coeff_lagTwoEulerStep_zero]
-      exact mul_nonneg ha (hp 0)
-  | succ k =>
-      rw [coeff_lagTwoEulerStep_succ]
-      by_cases hk : k ≤ d
-      · have hb : 0 ≤ b := ha.trans hab
-        have hleft : 0 ≤ a + b * (k + 1) := by positivity
-        have hright : 0 ≤ a + b * d - b * k := by
-          have hkreal : (k : ℝ) ≤ d := by exact_mod_cast hk
-          nlinarith
-        exact add_nonneg (mul_nonneg hleft (hp (k + 1)))
-          (mul_nonneg hright (hp k))
-      · have hdk : d < k := lt_of_not_ge hk
-        rw [coeff_eq_zero_of_natDegree_lt (by rw [hpdeg]; lia),
-          coeff_eq_zero_of_natDegree_lt (by rw [hpdeg]; lia)]
-        norm_num
+  rintro (_ | k)
+  · rw [coeff_lagTwoEulerStep_zero]
+    exact mul_nonneg ha (hp 0)
+  · rw [coeff_lagTwoEulerStep_succ]
+    rcases le_or_gt k d with hk | hk
+    · have hb : 0 ≤ b := ha.trans hab
+      have hkreal : (k : ℝ) ≤ d := by exact_mod_cast hk
+      exact add_nonneg (mul_nonneg (by positivity) (hp _)) (mul_nonneg (by nlinarith) (hp k))
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia), coeff_eq_zero_of_natDegree_lt (by lia)]
+      simp
 
 /-- The auxiliary operator has nonnegative coefficients in its degree box. -/
 theorem HasNonnegCoeffs.lagTwoEulerCore_nonneg {d : ℕ} {p : ℝ[X]}

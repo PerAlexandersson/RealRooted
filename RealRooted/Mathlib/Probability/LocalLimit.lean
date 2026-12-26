@@ -699,23 +699,18 @@ private lemma LLTData.rtail (h : LLTData b μ σ) {ε : ℝ} (hε : 0 < ε) :
     ∃ T : ℝ, 0 ≤ T ∧ ∀ᶠ n in atTop, ∀ j, T ≤ xs (μ n) (σ n) j →
       |σ n * b n j - φ (xs (μ n) (σ n) j)| < ε := by
   obtain ⟨y0, hy00, hy0⟩ := gpdf_tail (show 0 < ε / 2 by positivity)
-  set y := max y0 4
-  have hy4 : 4 ≤ y := le_max_right _ _
-  have hyε : φ y < ε / 2 := hy0 y (le_max_left _ _)
+  obtain ⟨y, hy4, hyε⟩ : ∃ y, 4 ≤ y ∧ φ y < ε / 2 :=
+    ⟨max y0 4, le_max_right _ _, hy0 _ (le_max_left _ _)⟩
   have hg : 0 < φ (y - 3 / 2) - φ (y - 5 / 4) :=
     sub_pos.mpr (gpdf_strictAnti (by linarith) (by linarith))
-  set η := min (ε / 4) ((φ (y - 3 / 2) - φ (y - 5 / 4)) / 8)
-  have hη0 : 0 < η := lt_min (by positivity) (by positivity)
+  obtain ⟨η, hη0, hη1, hη2⟩ :
+      ∃ η, 0 < η ∧ η ≤ ε / 4 ∧ η ≤ (φ (y - 3 / 2) - φ (y - 5 / 4)) / 8 :=
+    ⟨_, lt_min (by positivity) (by positivity), min_le_left _ _, min_le_right _ _⟩
   refine ⟨y + 1, by linarith, ?_⟩
-  filter_upwards [h.win η hη0, h.sigma.eventually_ge_atTop 4] with n hW hσn
-  intro j hj
-  have hdesc := desc_det (h.quasi n) hσn hy4 (by
-    linarith [min_le_right (ε / 4) ((φ (y - 3 / 2) - φ (y - 5 / 4)) / 8)]) hW
-  have hup := rtail_det hdesc (by linarith) (by linarith) hW j hj
-  have h0 : 0 ≤ σ n * b n j := mul_nonneg (by linarith) (h.nonneg n j)
-  rw [abs_lt]
-  constructor <;> linarith [min_le_left (ε / 4)
-      ((φ (y - 3 / 2) - φ (y - 5 / 4)) / 8),
+  filter_upwards [h.win η hη0, h.sigma.eventually_ge_atTop 4] with n hW hσn j hj
+  have hup := rtail_det (desc_det (h.quasi n) hσn hy4 (by linarith) hW)
+    (by linarith) (by linarith) hW j hj
+  refine abs_lt.2 ⟨?_, ?_⟩ <;> linarith [mul_nonneg (show 0 ≤ σ n by linarith) (h.nonneg n j),
     gpdf_antitone (show 0 ≤ y by linarith) (show y ≤ xs (μ n) (σ n) j by linarith),
     gpdf_pos (xs (μ n) (σ n) j)]
 

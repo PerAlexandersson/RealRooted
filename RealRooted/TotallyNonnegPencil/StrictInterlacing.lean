@@ -38,14 +38,9 @@ theorem IsLowerTriangular.checkerboard_inv_mul_charpoly_interlaces_and_isCoprime
       ∀ x ∈ H.charpoly.roots, 0 < x := by
   have hRTN := hL.checkerboard_nonsing_inv hdet
   have hRdet := det_checkerboard_nonsing_inv_ne_zero L hdet.ne'.isUnit
-  have hHdet : ((checkerboard L)⁻¹ * M).det ≠ 0 := by
-    rw [Matrix.det_mul]
-    exact mul_ne_zero hRdet hMdet
-  obtain ⟨hHsuper, hHsub⟩ :=
-    hLtri.checkerboard_inv_mul_adjacent_pos hL hdet hM hsuper hsub
-  obtain ⟨hi, -, -, hno, hpos⟩ :=
-    (hRTN.mul hM).leading_charpoly_strictInterlaces hHdet hHsuper hHsub
-  exact ⟨hi, hi.toStrictInterl.isCoprime_iff_no_common_root.mpr
-    (fun x hx => hno x hx.symm), hpos⟩
+  obtain ⟨hHsuper, hHsub⟩ := hLtri.checkerboard_inv_mul_adjacent_pos hL hdet hM hsuper hsub
+  obtain ⟨hi, -, -, hno, hpos⟩ := (hRTN.mul hM).leading_charpoly_strictInterlaces
+    (by simpa only [Matrix.det_mul] using mul_ne_zero hRdet hMdet) hHsuper hHsub
+  exact ⟨hi, hi.toStrictInterl.isCoprime_iff_no_common_root.mpr fun x hx => hno x hx.symm, hpos⟩
 
 end Matrix

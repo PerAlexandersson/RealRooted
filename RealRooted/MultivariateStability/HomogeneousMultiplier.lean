@@ -278,23 +278,17 @@ theorem MvRealStable.homogeneousDiagonal_zero_or {σ : Type*} [Finite σ]
     {d : ℕ} (hd : P.totalDegree ≤ d) {γ : ℕ → ℝ}
     (hJ : IsPFPolynomial (jensenPolynomial d γ)) :
     MvRealStableOrZero (homogeneousDiagonal γ P) := by
-  have hH := hP.ordinaryHomogenization_of_totalDegree_le hnn hP.ne_zero hd
-  have hrev : IsPFPolynomial (jensenPolynomial d (fun j => γ (d - j))) := by
-    rw [jensenPolynomial_complement]
-    exact hJ.reciprocalShift (natDegree_jensenPolynomial_le d γ)
-  have hdeg : (MvPolynomial.ordinaryHomogenization P d).degreeOf none ≤ d :=
-    (MvPolynomial.degreeOf_le_totalDegree _ _).trans
-      (MvPolynomial.ordinaryHomogenization_isHomogeneous P d).totalDegree_le
-  have hstable := hH.realCoordinateDiagonalOperator d (fun j => γ (d - j)) none hrev hdeg
-  rw [realCoordinateDiagonalOperator_ordinaryHomogenization] at hstable
   have hdiagdeg := (totalDegree_homogeneousDiagonal_le γ P).trans hd
-  rcases hstable with hz | hs
-  · left
-    have he := congrArg MvPolynomial.dehomogenize hz
-    simpa only [dehomogenize_ordinaryHomogenization_of_totalDegree_le _ hdiagdeg,
-      map_zero] using he
-  · right
-    simpa only [dehomogenize_ordinaryHomogenization_of_totalDegree_le _ hdiagdeg] using
+  have hstable := (hP.ordinaryHomogenization_of_totalDegree_le hnn hP.ne_zero hd
+    ).realCoordinateDiagonalOperator d (fun j => γ (d - j)) none
+    (jensenPolynomial_complement d γ ▸ hJ.reciprocalShift (natDegree_jensenPolynomial_le d γ))
+    ((MvPolynomial.degreeOf_le_totalDegree _ _).trans
+      (MvPolynomial.ordinaryHomogenization_isHomogeneous P d).totalDegree_le)
+  rw [realCoordinateDiagonalOperator_ordinaryHomogenization] at hstable
+  refine hstable.imp (fun hz => ?_) fun hs => ?_
+  · simpa only [dehomogenize_ordinaryHomogenization_of_totalDegree_le _ hdiagdeg, map_zero] using
+      congrArg MvPolynomial.dehomogenize hz
+  · simpa only [dehomogenize_ordinaryHomogenization_of_totalDegree_le _ hdiagdeg] using
       hs.dehomogenize (ordinaryHomogenization_isHomogeneous _ d)
 
 /-- Nonvanishing degree multipliers upgrade weak preservation to real stability. -/
