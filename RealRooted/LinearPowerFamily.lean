@@ -210,23 +210,14 @@ theorem linear_tail_sequence_natDegree {A : ℕ → ℝ[X]} {c a b u v : ℝ}
     (h0 : A 0 = C c) (h1 : A 1 = C a + C b * X)
     (hstep : ∀ n, A (n + 2) = (C u + C v * X) * A (n + 1)) :
     ∀ n, (A n).natDegree = n
-  | 0 => by
-      rw [h0]
-      simp
+  | 0 => by simp [h0]
   | 1 => by
       rw [h1]
       compute_degree!
   | n + 2 => by
-      rw [hstep n]
-      have htail_ne : (C u + C v * X : ℝ[X]) ≠ 0 := by
-        intro hzero
-        have hdeg : (C u + C v * X : ℝ[X]).natDegree = 1 := by compute_degree!
-        rw [hzero] at hdeg
-        simp at hdeg
       have htail_deg : (C u + C v * X : ℝ[X]).natDegree = 1 := by compute_degree!
-      rw [natDegree_mul htail_ne
-        (linear_tail_sequence_ne_zero (A := A) hc hb hv h0 h1 hstep (n + 1)),
-        htail_deg,
+      rw [hstep n, natDegree_mul (ne_zero_of_natDegree_gt (n := 0) (by lia))
+        (linear_tail_sequence_ne_zero (A := A) hc hb hv h0 h1 hstep (n + 1)), htail_deg,
         linear_tail_sequence_natDegree (A := A) hc hb hv h0 h1 hstep (n + 1)]
       lia
 

@@ -374,19 +374,10 @@ theorem monomerRodKernelRow_one_isPFPolynomial
       (BrandenLeite.kernelRow
         (wordMatrix [monomerBackgroundChip b])
         (wordMatrix [markedMonomerRodChip c]) (Fin.last 1)) := by
-  apply kernelRow_isPFPolynomial
-  · intro chip hchip
-    simp only [List.mem_singleton] at hchip
-    subst chip
-    exact ⟨fun _ ↦ by simp [monomerBackgroundChip],
-      fun _ ↦ by simpa [monomerBackgroundChip] using hb⟩
-  · intro chip hchip
-    simp only [List.mem_singleton] at hchip
-    subst chip
-    exact ⟨fun _ ↦ by simp [markedMonomerRodChip],
-      fun _ ↦ by simpa [markedMonomerRodChip] using hc⟩
-  · intro i j hij
-    rw [wordMatrix_singleton]
+  refine kernelRow_isPFPolynomial _ _ ?_ ?_ fun i j hij => ?_
+  · simpa [Chip.IsNonnegative, monomerBackgroundChip] using hb
+  · simpa [Chip.IsNonnegative, markedMonomerRodChip] using hc
+  · rw [wordMatrix_singleton]
     by_cases hEq : i = j
     · subst j
       simp [Chip.matrix, markedMonomerRodChip]

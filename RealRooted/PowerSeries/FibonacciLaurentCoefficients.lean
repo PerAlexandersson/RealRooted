@@ -199,24 +199,16 @@ private theorem logarithmTerm_eq_rowTerm (h : ℝ) (N j k : ℕ)
       (j.choose k : ℝ) * ((N - j).choose (k + 1) : ℝ) =
       ((N - j).choose j : ℝ) * h ^ (N - 2 * j) *
         (j.choose k : ℝ) * ((N - 1 - j).choose k : ℝ) / (k + 1 : ℝ) := by
-  by_cases hm : N - j = 0
-  · have hJ : j ≠ 0 := by lia
-    rw [Nat.choose_eq_zero_of_lt (by lia : N - j < j)]
+  obtain hm | hm := Nat.eq_zero_or_pos (N - j)
+  · rw [Nat.choose_eq_zero_of_lt (by lia : N - j < j)]
     simp
-  · have hpos : 0 < N - j := Nat.pos_of_ne_zero hm
-    have hb := Nat.add_one_mul_choose_eq (N - j - 1) k
-    rw [Nat.sub_add_cancel hpos] at hb
-    have hb' : (k + 1 : ℝ) * ((N - j).choose (k + 1) : ℝ) =
-        ((N - j : ℕ) : ℝ) * ((N - j - 1).choose k : ℝ) := by
-      rw [mul_comm]
-      exact_mod_cast hb.symm
-    rw [show N - j - j = N - 2 * j by lia,
-      show N - 1 - j = N - j - 1 by lia]
-    have hmR : ((N - j : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hm
-    have hkR : (k + 1 : ℝ) ≠ 0 := by positivity
-    field_simp [hmR, hkR]
-    linear_combination ((N - j).choose j : ℝ) * h ^ (N - 2 * j) *
-      (j.choose k : ℝ) * hb'
+  · obtain ⟨n, hn⟩ : ∃ n, N - j = n + 1 := ⟨N - j - 1, by lia⟩
+    have hb : ((n : ℝ) + 1) * (n.choose k : ℝ) = ((n + 1).choose (k + 1) : ℝ) * (k + 1) := by
+      exact_mod_cast Nat.add_one_mul_choose_eq n k
+    rw [show N - j - j = N - 2 * j by lia, show N - 1 - j = n by lia, hn]
+    push_cast
+    field_simp
+    linear_combination (-((n + 1).choose j : ℝ)) * h ^ (N - 2 * j) * (j.choose k : ℝ) * hb
 
 /-- The two logarithm expansions give the finite coefficient formula of Theorem 1. -/
 theorem coeff_coeff_generatingFunction (h : ℝ) {N : ℕ} (hN : N ≠ 0) (k : ℕ) :

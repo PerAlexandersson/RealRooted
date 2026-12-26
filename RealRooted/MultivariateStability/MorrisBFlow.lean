@@ -35,25 +35,17 @@ theorem morrisBScale_eq_multiplier (q : ℕ) (t : ℝ) (k : Fin q) :
     morrisBScale q t k =
       Real.exp (t * (q * (q - 1) : ℕ)) *
         quadraticExponentialMultiplier t (q - (k + 1)) := by
-  have hle : k + 1 ≤ q := Nat.succ_le_iff.mpr k.isLt
-  rcases hle.eq_or_lt with heq | hlt
-  · have hw : (k + 1) * (2 * q - (k + 1) - 1) = q * (q - 1) := by simp [heq, two_mul]
-    have hzero : q - (k + 1) = 0 := Nat.sub_eq_zero_of_le heq.ge
-    rw [morrisBScale, quadraticExponentialMultiplier, hw]
-    simp [hzero]
-  · rw [morrisBScale, quadraticExponentialMultiplier,
-      ← Real.exp_add]
-    congr 1
-    have hq : 1 ≤ q := (Nat.zero_lt_succ k).trans_le hlt.le
-    have hd : 1 ≤ q - (k + 1) := Nat.one_le_iff_ne_zero.mpr
-      (Nat.sub_ne_zero_iff_lt.mpr hlt)
-    have hn2 : k + 1 ≤ 2 * q :=
-      hlt.le.trans (Nat.le_mul_of_pos_left q (by norm_num))
-    have hn2sub : 1 ≤ 2 * q - (k + 1) := Nat.one_le_iff_ne_zero.mpr
-      (Nat.sub_ne_zero_iff_lt.mpr
-        (hlt.trans_le (Nat.le_mul_of_pos_left q (by norm_num))))
-    push_cast [Nat.cast_sub hlt.le, Nat.cast_sub hq,
-      Nat.cast_sub hd, Nat.cast_sub hn2, Nat.cast_sub hn2sub]
+  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt k.isLt
+  rw [morrisBScale, quadraticExponentialMultiplier, ← Real.exp_add]
+  congr 1
+  have h1 : q - (k + 1) = d := by lia
+  have h2 : 2 * q - (k + 1) - 1 = k + 2 * d := by lia
+  have h3 : q - 1 = k + d := by lia
+  rw [h1, h2, h3]
+  rcases d with _ | e
+  · simp [hd]
+  · push_cast [Nat.add_sub_cancel]
+    simp [hd]
     ring
 
 private theorem exists_fin_map_eq_of_card_eq {α : Type*}

@@ -351,24 +351,18 @@ theorem leadingCoeffRatio_eq_sum_residues {p g : ℝ[X]}
     ∑ r ∈ g.roots.toFinset, p.eval r / g.derivative.eval r =
       p.leadingCoeff / g.leadingCoeff := by
   have hgpos : 1 ≤ g.natDegree := by lia
-  have hpdeg : p.degree < g.natDegree :=
-    degree_le_natDegree.trans_lt (by exact_mod_cast (by lia : p.natDegree < g.natDegree))
-  apply (eq_div_iff (leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt hgpos))).2
-  rw [Finset.sum_mul]
-  have hcoeff : ∑ r ∈ g.roots.toFinset,
-      (p.eval r / g.derivative.eval r) * (g /ₘ (X - C r)).coeff p.natDegree =
-        p.leadingCoeff := by
-    simpa [lagInterp] using congrArg (fun q : ℝ[X] ↦ q.coeff p.natDegree)
-      (lagInterp_eq_g hgs hgnd hgpos hpdeg)
-  convert hcoeff using 1
-  apply Finset.sum_congr rfl
-  intro r hr
+  have hcoeff := congrArg (fun q : ℝ[X] ↦ q.coeff p.natDegree) (lagInterp_eq_g hgs hgnd hgpos
+    ((degree_le_natDegree (p := p)).trans_lt (by norm_cast; lia)))
+  simp only [lagInterp, finsetSum_coeff, coeff_C_mul, coeff_natDegree] at hcoeff
+  rw [eq_div_iff (leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt hgpos)), Finset.sum_mul,
+    ← hcoeff]
+  refine Finset.sum_congr rfl fun r hr => ?_
   congr 1
-  have hrroot := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)
   have hqdeg : (g /ₘ (X - C r)).natDegree = p.natDegree := by
     rw [Polynomial.natDegree_divByMonic_X_sub_C, hdeg]
     lia
-  rw [← hqdeg, coeff_natDegree, leadingCoeff_divByMonic_X_sub_C hrroot]
+  rw [← hqdeg, coeff_natDegree,
+    leadingCoeff_divByMonic_X_sub_C (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr))]
 
 /-! ## Derivative-minus-interlacer decomposition -/
 

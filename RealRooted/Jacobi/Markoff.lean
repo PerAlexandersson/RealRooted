@@ -153,21 +153,15 @@ theorem jacobiBetaOneLogFunctional_eq_integral {α : ℝ} (hα : -1 < α)
         p.eval x * x ^ α * (1 - x) * Real.log x := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      rw [jacobiBetaOneLogFunctional_add, hp, hq]
-      rw [← intervalIntegral.integral_add
+      rw [jacobiBetaOneLogFunctional_add, hp, hq, ← intervalIntegral.integral_add
         (intervalIntegrable_jacobiBetaOneLogIntegrand hα p)
         (intervalIntegrable_jacobiBetaOneLogIntegrand hα q)]
-      apply intervalIntegral.integral_congr
-      intro x hx
-      simp only [eval_add]
-      ring
+      exact intervalIntegral.integral_congr fun x _ => by simp [add_mul]
   | monomial n c =>
       rw [jacobiBetaOneLogFunctional_monomial,
         ← integral_rpow_mul_one_sub_mul_log_zero_one hα n,
         ← intervalIntegral.integral_const_mul]
-      apply intervalIntegral.integral_congr_uIoo
-      intro x hx
-      dsimp only
+      refine intervalIntegral.integral_congr_uIoo fun x hx => ?_
       rw [eval_monomial, Real.rpow_add (by simpa using hx.1), Real.rpow_natCast]
       ring
 

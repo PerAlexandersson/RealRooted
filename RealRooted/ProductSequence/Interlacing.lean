@@ -34,8 +34,7 @@ theorem listInterlaces_self_orderedInsert (a : ℝ) :
     ∀ {ss : List ℝ}, ss.Pairwise (· ≤ ·) → ListInterlaces ss (ss.orderedInsert (· ≤ ·) a)
   | [], _ => by simp [ListInterlaces]
   | s :: t, hs => by
-      have hst : ∀ b ∈ t, s ≤ b := (List.pairwise_cons.mp hs).1
-      have ht : t.Pairwise (· ≤ ·) := (List.pairwise_cons.mp hs).2
+      obtain ⟨hst, ht⟩ := List.pairwise_cons.mp hs
       by_cases has : a ≤ s
       · rw [List.orderedInsert_cons_of_le (r := (· ≤ ·)) t has]
         have hrec := listInterlaces_self_orderedInsert s ht
@@ -43,17 +42,12 @@ theorem listInterlaces_self_orderedInsert (a : ℝ) :
         exact ⟨has, le_rfl, hrec⟩
       · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) t has]
         have hrec := listInterlaces_self_orderedInsert a ht
-        cases htail : t.orderedInsert (· ≤ ·) a with
-        | nil =>
-            have := congrArg List.length htail
-            simp [List.orderedInsert_length] at this
-        | cons r rs =>
-            rw [htail] at hrec
-            refine ⟨le_rfl, ?_, hrec⟩
-            have hr : r ∈ t.orderedInsert (· ≤ ·) a := by rw [htail]; exact List.mem_cons_self
-            rcases List.mem_cons.mp ((List.perm_orderedInsert _ a t).mem_iff.mp hr) with h | h
-            · rw [h]; exact le_of_lt (lt_of_not_ge has)
-            · exact hst r h
+        obtain ⟨r, rs, htail⟩ : ∃ r rs, t.orderedInsert (· ≤ ·) a = r :: rs :=
+          List.exists_cons_of_length_pos (by simp [List.orderedInsert_length])
+        rw [htail] at hrec ⊢
+        refine ⟨le_rfl, ?_, hrec⟩
+        exact (List.mem_cons.mp ((List.perm_orderedInsert _ a t).mem_iff.mp
+          (htail ▸ List.mem_cons_self))).elim (fun h => by linarith) (hst r)
 
 /-- **Multiplying by a linear factor interlaces.**  If `f` is nonzero and splits
 and `L` has degree one, then `f` interlaces `L * f`. -/

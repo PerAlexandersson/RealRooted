@@ -178,23 +178,16 @@ private lemma listInterlaces_listAlternates_prod_mul_prod_nonneg_at_mem :
       ListAlternates ss_g rs →
       ∀ r, r ∈ rs →
         0 ≤ (ss_f.map (r - ·)).prod * (ss_g.map (r - ·)).prod
-  | ss_f, sg :: rest_g, r₁ :: rest_rs, hlen, hint_f, halt_g, r, hr => by
-      obtain ⟨hsg_r₁, hint_g⟩ := halt_g
+  | ss_f, sg :: rest_g, r₁ :: rest_rs, hlen, hint_f, ⟨hsg_r₁, hint_g⟩, r, hr => by
       have hr_ge_r₁ : r₁ ≤ r := by
         rcases List.mem_cons.mp hr with rfl | hr'
         · simp
         · exact listInterlaces_rs_all_ge ss_f rest_rs r₁ hint_f r hr'
-      have hsg_nonneg : 0 ≤ r - sg := by linarith
-      have hlen' : ss_f.length = rest_g.length := by grind
-      have hbase :
-          0 ≤ (ss_f.map (r - ·)).prod * (rest_g.map (r - ·)).prod :=
-        listInterlaces_prod_mul_prod_nonneg_at_mem hlen' hint_f hint_g r hr
+      have hbase := listInterlaces_prod_mul_prod_nonneg_at_mem (by grind) hint_f hint_g r hr
       simpa [List.map, List.prod_cons, mul_assoc, mul_left_comm, mul_comm] using
-        mul_nonneg hbase hsg_nonneg
-  | _, [], _, hlen, _, halt_g, _, _ => by
-      simp at hlen
-  | _, _ :: _, [], hlen, hint_f, halt_g, _, _ => by
-      simp [ListAlternates] at halt_g
+        mul_nonneg hbase (by linarith : 0 ≤ r - sg)
+  | _, [], _, hlen, _, halt_g, _, _
+  | _, _ :: _, [], hlen, _, halt_g, _, _ => by simp_all [ListAlternates]
 
 /-! The remaining product non-negativity (`hrest_nonneg` in the sign lemma)
 requires showing that after erasing one root from each of `f.roots` and `g.roots`,

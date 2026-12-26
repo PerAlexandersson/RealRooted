@@ -562,22 +562,17 @@ private theorem meshDifference_rootReplacementChain_step (rs : List ℝ) {α β 
       IsUpperHalfPlaneStablePencil
         (meshDifference α lam (rootReplacementChain rs β (k + 1)))
         (meshDifference α lam (rootReplacementChain rs β k)) := by
-  by_cases hleft : k + 1 < rs.length
-  · have hk0 : k < rs.length := by lia
-    simpa [rootReplacementChain, hk0, hleft] using
-      meshDifference_leftRootChain_step rs hα hαβ hlam hgap hk0
-  by_cases hboundary : k + 1 = rs.length
-  · have hk0 : k < rs.length := by lia
-    have hk1 : ¬k + 1 < rs.length := by lia
-    have hstep := meshDifference_leftRootChain_step rs hα hαβ hlam hgap hk0
-    rw [hboundary, leftRootChain_last_eq_rightRootChain_zero] at hstep
-    simpa [rootReplacementChain, hk0, hk1, hboundary] using hstep
-  · have hk0 : ¬k < rs.length := by lia
-    have hk1 : ¬k + 1 < rs.length := by lia
-    have hidx : (k + 1) - rs.length = k - rs.length + 1 := by lia
-    have hqstep := meshDifference_rightRootChain_step rs hα hαβ hlam hgap
+  rcases lt_trichotomy (k + 1) rs.length with hleft | hb | hright
+  · simpa [rootReplacementChain, hleft, (by lia : k < rs.length)] using
+      meshDifference_leftRootChain_step rs hα hαβ hlam hgap (by lia : k < rs.length)
+  · have hstep := meshDifference_leftRootChain_step rs hα hαβ hlam hgap
+      (by lia : k < rs.length)
+    rw [hb, leftRootChain_last_eq_rightRootChain_zero] at hstep
+    simpa [rootReplacementChain, hb, (by lia : k < rs.length)] using hstep
+  · have hqstep := meshDifference_rightRootChain_step rs hα hαβ hlam hgap
       (k := k - rs.length) (by lia)
-    simpa [rootReplacementChain, hk0, hk1, hidx] using hqstep
+    simpa [rootReplacementChain, (by lia : ¬k < rs.length), (by lia : ¬k + 1 < rs.length),
+      (by lia : k + 1 - rs.length = k - rs.length + 1)] using hqstep
 
 private theorem meshDifference_rootReplacementChain_endpoint (rs : List ℝ)
     {α β lam : ℝ} (hα : 0 < α) (hαβ : α ≤ β) (hlam : 0 < lam)
@@ -887,22 +882,16 @@ theorem meshDifference_hasOnlyNonnegRoots_of_one_lt
   by_cases hp0 : p = 0
   · left
     simp [meshDifference, hp0]
-  by_cases hdeg : p.natDegree = 0
+  have hsplit := (meshDifference_meshGE hα (zero_lt_one.trans hlam) hpmesh hαβ).1
+  have hdeg := meshDifference_natDegree_of_ne_one p α lam hlam.ne'
+  by_cases hd0 : p.natDegree = 0
   · right
-    refine ⟨(meshDifference_meshGE hα (lt_trans zero_lt_one hlam) hpmesh hαβ).1,
-      ?_⟩
-    intro r hr
-    have hTdeg : (meshDifference α lam p).natDegree = 0 := by
-      rw [meshDifference_natDegree_of_ne_one p α lam (ne_of_gt hlam), hdeg]
-    have hcard : (meshDifference α lam p).roots.card = 0 := by
-      rw [Polynomial.splits_iff_card_roots.mp
-        (meshDifference_meshGE hα (lt_trans zero_lt_one hlam) hpmesh hαβ).1,
-        hTdeg]
-    simp [Multiset.card_eq_zero.mp hcard] at hr
-  · have hstrict := meshDifference_strictInterl_of_one_lt hα hlam
-      (hpmesh.antitone hα.le hαβ) (Nat.pos_of_ne_zero hdeg)
-    exact hasOnlyNonnegRoots_of_strictInterl_sameDegree hstrict
-      (meshDifference_natDegree_of_ne_one p α lam (ne_of_gt hlam)).symm hpnn
+    refine ⟨hsplit, fun r hr => ?_⟩
+    rw [Polynomial.eq_C_of_natDegree_eq_zero (hdeg.trans hd0)] at hr
+    simp at hr
+  · exact hasOnlyNonnegRoots_of_strictInterl_sameDegree
+      (meshDifference_strictInterl_of_one_lt hα hlam (hpmesh.antitone hα.le hαβ)
+        (Nat.pos_of_ne_zero hd0)) hdeg.symm hpnn
 
 /-- At `λ = 1`, nonnegative roots survive by the same bounded-degree root
 closure used for the mesh boundary. -/
@@ -913,23 +902,16 @@ theorem meshDifference_hasOnlyNonnegRoots_one
   by_cases hT0 : meshDifference α 1 p = 0
   · exact Or.inl hT0
   let lam : ℕ → ℝ := fun k => 1 + 1 / (k + 1 : ℝ)
-  have hlam_gt (k : ℕ) : 1 < lam k := by
-    norm_num [lam]
-    positivity
   have hlam_lim : Filter.Tendsto lam Filter.atTop (nhds 1) := by
     simpa [lam] using (tendsto_const_nhds (x := (1 : ℝ))).add
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  let F : ℕ → ℝ[X] := fun k => meshDifference α (lam k) p
-  have hFnn (k : ℕ) : HasOnlyNonnegRoots (F k) :=
-    meshDifference_hasOnlyNonnegRoots_of_one_lt hα hαβ (hlam_gt k) hpmesh hpnn
-  have hFdeg (k : ℕ) : (F k).natDegree ≤ p.natDegree :=
-    meshDifference_natDegree_le p α (lam k)
-  have hFeval (z : ℂ) : Filter.Tendsto
-      (fun k => (complexify (F k)).eval z) Filter.atTop
-        (nhds ((complexify (meshDifference α 1 p)).eval z)) :=
-    meshDifference_tendsto_eval_complexify p α hlam_lim z
-  exact HasOnlyNonnegRoots.of_tendsto_eval_of_natDegree_le hFnn hFdeg
-    hFeval (meshDifference_meshGE_one hα hpmesh hαβ).1
+  exact HasOnlyNonnegRoots.of_tendsto_eval_of_natDegree_le
+    (f := fun k => meshDifference α (lam k) p)
+    (fun k => meshDifference_hasOnlyNonnegRoots_of_one_lt hα hαβ
+      (lt_add_of_pos_right _ (by positivity)) hpmesh hpnn)
+    (fun k => meshDifference_natDegree_le p α (lam k))
+    (meshDifference_tendsto_eval_complexify p α hlam_lim)
+    (meshDifference_meshGE_one hα hpmesh hαβ).1
 
 /-- The nonnegative-zero clause of BKS Theorem 2 for `λ ≥ 1`. -/
 theorem meshDifference_hasOnlyNonnegRoots

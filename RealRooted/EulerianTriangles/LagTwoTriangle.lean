@@ -59,20 +59,10 @@ theorem lagTwoEulerTriangle_succ_succ
           lagTwoEulerTriangle m lambda (n + 1) (k + 1) +
         lambda (n + 2) * m * ((k + 1 : ℕ) : ℝ) *
           ((n + 1 - k : ℕ) : ℝ) * lagTwoEulerTriangle m lambda n k := by
-  rw [lagTwoEulerTriangle, lagTwoEulerPolynomial_succ_succ, coeff_add,
-    coeff_lagTwoEulerStep_succ]
-  have hlag : C (m * lambda (n + 2)) * X *
-      lagTwoEulerCore n (lagTwoEulerPolynomial m lambda n) =
-        C (m * lambda (n + 2)) *
-          (X * lagTwoEulerCore n (lagTwoEulerPolynomial m lambda n)) := by ring
-  rw [hlag, coeff_C_mul, coeff_X_mul, coeff_lagTwoEulerCore]
+  rw [lagTwoEulerTriangle, lagTwoEulerPolynomial_succ_succ, coeff_add, coeff_lagTwoEulerStep_succ,
+    mul_assoc (C _) X, coeff_C_mul, coeff_X_mul, coeff_lagTwoEulerCore]
   simp only [lagTwoEulerTriangle]
-  push_cast
-  have hcast : ((n + 1 - k : ℕ) : ℝ) = (n : ℝ) + 1 - k := by
-    rw [Nat.cast_sub hk]
-    push_cast
-    ring
-  rw [hcast]
+  push_cast [Nat.cast_sub hk]
   ring
 
 /-- The general recurrence certificate specialized to the triangle. -/

@@ -214,12 +214,11 @@ end Counting
 theorem minimaPolynomial_comp_X_add_one (G : _root_.SimpleGraph V) :
     (minimaPolynomial G).comp (X + C 1) = minimaPolynomialShiftedModel G := by
   classical
-  have hL : ∀ L : LocalOrder G, (X + C 1 : ℝ[X]) ^ L.mutualMinima.card =
+  have hL (L : LocalOrder G) : (X + C 1 : ℝ[X]) ^ L.mutualMinima.card =
       ∑ S : Finset G.edgeSet, if S ⊆ L.mutualMinima then X ^ S.card else 0 := by
-    intro L
     rw [map_one, ← Finset.sum_pow_mul_eq_add_pow, ← Finset.sum_filter]
     simp only [one_pow, mul_one]
-    apply Finset.sum_congr ?_ (fun _ _ => rfl)
+    congr 1
     ext S
     simp
   unfold minimaPolynomial minimaPolynomialShiftedModel weightedMatchingGeneratingPolynomial
@@ -228,13 +227,9 @@ theorem minimaPolynomial_comp_X_add_one (G : _root_.SimpleGraph V) :
   simp only [pow_comp, X_comp, hL]
   rw [Finset.sum_comm, Finset.mul_sum, Finset.sum_filter, Finset.powerset_univ]
   refine Finset.sum_congr rfl fun S _ => ?_
-  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const,
-    ← Nat.cast_smul_eq_nsmul ℝ, smul_eq_C_mul, card_subset_mutualMinima_eq]
-  split_ifs with hM hI hI
-  · rw [map_mul, map_prod, mul_assoc]
-  · exact absurd ((isMatchingEdgeFinset_iff_lineGraph_isIndepSet G S).1 hM) hI
-  · exact absurd ((isMatchingEdgeFinset_iff_lineGraph_isIndepSet G S).2 hI) hM
-  · simp
+  rw [← Finset.sum_filter, Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℝ, smul_eq_C_mul,
+    card_subset_mutualMinima_eq]
+  simp [isMatchingEdgeFinset_iff_lineGraph_isIndepSet, apply_ite C, map_prod, mul_assoc]
 
 /-- The minima polynomial equals the translated weighted-matching model
 `Z_G μ_G(X - 1; w)`. -/

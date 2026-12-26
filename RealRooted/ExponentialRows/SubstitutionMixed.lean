@@ -68,18 +68,13 @@ private theorem mixed_kernel_preserver {Φ : ℝ[X]} {K α β : ℝ}
         (exponentialSubstitution (Φ : PowerSeries ℝ) ((X + C r) * p))) := by
   have hΦ := hasNonnegCoeffs_of_mixed_symbol hΦ0 hβ hαβ hP.hasNonnegCoeffs
   have hB := constantCoeff_polynomial hΦ0
-  apply isPFPolynomial_map_and_strictInterl_of_mixed_symbol
-    (exponentialSubstitution (Φ : PowerSeries ℝ)) hK hα hβ hαβ hΦ0 hΦ hP hPne rfl
+  exact isPFPolynomial_map_and_strictInterl_of_mixed_symbol _ hK hα hβ hαβ hΦ0 hΦ hP hPne rfl
     (fun p hp => hasNonnegCoeffs_exponentialSubstitution hB
-      (fun k => by simpa only [coeff_coe] using hΦ k) hp)
+      (fun k => by simpa [coeff_coe] using hΦ k) hp)
     (coeff_zero_exponentialSubstitution hB) (exponentialSubstitution_one hB)
     (natDegree_exponentialSubstitution_le hB)
-  · intro p
-    simpa only [hΦ0, map_zero, sub_zero, zero_mul, add_zero] using
-      exponentialSubstitution_applyDifferential (P := Φ) p
-  · intro p
-    simpa only [hΦ0, map_zero, sub_zero] using
-      exponentialSubstitution_X_mul_polynomial (P := Φ) p
+    (fun p => by simpa [hΦ0] using exponentialSubstitution_applyDifferential (P := Φ) p)
+    fun p => by simpa [hΦ0] using exponentialSubstitution_X_mul_polynomial (P := Φ) p
 
 /-- The mixed PF criterion preserves every PF polynomial under exponential
 substitution, including zero inputs and outputs, zero roots, and constant symbols. -/

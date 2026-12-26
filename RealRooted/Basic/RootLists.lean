@@ -179,25 +179,19 @@ theorem listInterlaces_getD_bounds :
       (∀ i, i < ss.length → rs.getD i 0 ≤ ss.getD i 0) ∧
       (∀ i, i < ss.length → ss.getD i 0 ≤ rs.getD (i + 1) 0)
   | [], [], _, hlen => by simp at hlen
-  | [], [_], _, _ => by refine ⟨?_, ?_⟩ <;> (intro i hi; simp at hi)
-  | [], _ :: _ :: _, h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], h, _ => by simp [ListInterlaces] at h
+  | [], [_], _, _ => by simp
+  | [], _ :: _ :: _, h, _
+  | _ :: _, [], h, _
   | _ :: _, [_], h, _ => by simp [ListInterlaces] at h
   | _ :: ss', r₁ :: r₂ :: rs', h, hlen => by
       obtain ⟨hr₁s, hsr₂, htail⟩ := h
-      have hlen' : ss'.length + 1 = (r₂ :: rs').length := by simpa using hlen
-      obtain ⟨ih1, ih2⟩ := listInterlaces_getD_bounds ss' (r₂ :: rs') htail hlen'
-      refine ⟨?_, ?_⟩
-      · intro i hi
-        match i with
-        | 0 => simpa using hr₁s
-        | k + 1 =>
-            simpa using ih1 k (by simpa using hi)
-      · intro i hi
-        match i with
-        | 0 => simpa using hsr₂
-        | k + 1 =>
-            simpa using ih2 k (by simpa using hi)
+      obtain ⟨ih1, ih2⟩ :=
+        listInterlaces_getD_bounds ss' (r₂ :: rs') htail (by simpa using hlen)
+      refine ⟨?_, ?_⟩ <;> rintro (_ | k) hi
+      · simpa using hr₁s
+      · simpa using ih1 k (by simpa using hi)
+      · simpa using hsr₂
+      · simpa using ih2 k (by simpa using hi)
 
 /-- Interior step bounds extracted from a same-degree list alternation. -/
 theorem listAlternates_getD_bounds :

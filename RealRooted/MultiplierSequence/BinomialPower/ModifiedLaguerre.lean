@@ -262,26 +262,21 @@ private theorem isSimpleRealRooted_factorialJensenPolynomial_add_natCast
     (n : ℕ) {t : ℝ} (ht : t ∈ Set.Icc 1 2) (m : ℕ) :
     IsSimpleRealRooted (factorialJensenPolynomial n (t + m)) := by
   induction m with
-  | zero =>
-    simpa only [Nat.cast_zero, add_zero] using
-      isSimpleRealRooted_factorialJensenPolynomial_of_mem_Icc n ht
+  | zero => simpa using isSimpleRealRooted_factorialJensenPolynomial_of_mem_Icc n ht
   | succ m ih =>
     have hq := isSimpleRealRooted_factorialJensenPolynomial_one n
     have heq : schurSzegoComp n (factorialJensenPolynomial n (t + m))
         (factorialJensenPolynomial n 1) = factorialJensenPolynomial n (t + (m + 1 : ℕ)) := by
-      rw [schurSzegoComp_factorialJensenPolynomial]
-      simp only [Nat.cast_add, Nat.cast_one, add_assoc]
-    have hsplit := splits_schurSzegoComp_of_roots_neg
-      (natDegree_factorialJensenPolynomial n (t + m)).le ih.2.1
-      (natDegree_factorialJensenPolynomial n 1).le hq.2.1
-      (roots_factorialJensenPolynomial_neg n 1)
+      simp [schurSzegoComp_factorialJensenPolynomial, add_assoc]
     have hsimple := hasSimpleRoots_schurSzegoComp_of_roots_neg
       (natDegree_factorialJensenPolynomial n (t + m)).le ih.2.1 ih.2.2
       (natDegree_factorialJensenPolynomial n 1) hq.2.1
       (hasPosLeadingCoeff_factorialJensenPolynomial n 1)
       (roots_factorialJensenPolynomial_neg n 1)
-    rw [heq] at hsplit hsimple
-    exact ⟨hsimple.ne_zero, hsplit, hsimple⟩
+    exact heq ▸ ⟨hsimple.ne_zero, splits_schurSzegoComp_of_roots_neg
+      (natDegree_factorialJensenPolynomial n (t + m)).le ih.2.1
+      (natDegree_factorialJensenPolynomial n 1).le hq.2.1
+      (roots_factorialJensenPolynomial_neg n 1), hsimple⟩
 
 /-- The reflected modified Laguerre polynomial has simple negative zeros for
 `s ≥ 1`; Kabluchko–Marynych (2026), arXiv:2611.40129, Proposition 3.2. -/
