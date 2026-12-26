@@ -111,25 +111,18 @@ theorem isLimitOfZeros_imp_dominant_or_coeff_zero {κ : Type*}
     (∃ i ∈ s, α i z₀ = 0 ∧
       ∀ k ∈ s, k ≠ i → ‖β k z₀‖ < ‖β i z₀‖) ∨
     (∀ k ∈ s, β k z₀ = 0) := by
-  classical
   by_cases hall : ∀ k ∈ s, β k z₀ = 0
   · exact Or.inr (Or.inr hall)
-  push Not at hall
-  obtain ⟨k, hk, hβk0⟩ := hall
+  obtain ⟨k, hk, hβk0⟩ := by simpa using hall
   obtain ⟨i, hi, hmax⟩ := s.exists_max_image (fun j => ‖β j z₀‖) ⟨k, hk⟩
-  have hposi : 0 < ‖β i z₀‖ := (norm_pos_iff.mpr hβk0).trans_le (hmax k hk)
-  have hβi0 : β i z₀ ≠ 0 := norm_pos_iff.mp hposi
+  have hβi0 := norm_pos_iff.mp ((norm_pos_iff.mpr hβk0).trans_le (hmax k hk))
   by_cases hunique : ∀ j ∈ s, j ≠ i → ‖β j z₀‖ < ‖β i z₀‖
-  · right
-    left
-    refine ⟨i, hi, ?_, hunique⟩
+  · refine Or.inr (Or.inl ⟨i, hi, ?_, hunique⟩)
     by_contra hαi0
-    exact not_isLimitOfZeros_of_unique_dominant
-      s α β i hi hα hβ hβi0 hunique hαi0 hlim
-  · left
-    push Not at hunique
+    exact not_isLimitOfZeros_of_unique_dominant s α β i hi hα hβ hβi0 hunique hαi0 hlim
+  · push Not at hunique
     obtain ⟨j, hj, hji, hle⟩ := hunique
-    exact ⟨i, hi, j, hj, hji.symm, le_antisymm hle (hmax j hj), hmax⟩
+    exact Or.inl ⟨i, hi, j, hj, hji.symm, le_antisymm hle (hmax j hj), hmax⟩
 
 end Complex
 

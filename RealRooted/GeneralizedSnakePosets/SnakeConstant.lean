@@ -49,26 +49,17 @@ private theorem isNonNestingPlacement_image_rot {N : ℕ} {B C : FiniteSkewBoard
     (hsub : ∀ p ∈ B.cells, rot N p ∈ C.cells) :
     C.IsNonNestingPlacement (P.image (rot N)) := by
   obtain ⟨hPB, hrow, hord⟩ := hP
-  refine ⟨?_, ?_, ?_⟩
-  · intro q hq
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
-    exact hsub p (hPB hp)
-  · intro q hq q' hq' hne
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨p', hp', rfl⟩ := Finset.mem_image.mp hq'
-    have hpp : p ≠ p' := fun h => hne (by rw [h])
-    have h1 := hrow p hp p' hp' hpp
+  refine ⟨Finset.image_subset_iff.mpr fun p hp => hsub p (hPB hp), ?_, ?_⟩ <;>
+    simp only [Finset.forall_mem_image, rot]
+  · intro p hp p' hp' hne
+    have h1 := hrow p hp p' hp' fun h => hne (by rw [h])
     have hb := hbox p (hPB hp)
     have hb' := hbox p' (hPB hp')
-    simp only [rot]
     lia
-  · intro q hq q' hq' hlt
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
-    obtain ⟨p', hp', rfl⟩ := Finset.mem_image.mp hq'
+  · intro p hp p' hp' hlt
+    have h1 := hord p' hp' p hp (by lia)
     have hb := hbox p (hPB hp)
     have hb' := hbox p' (hPB hp')
-    simp only [rot] at hlt ⊢
-    have := hord p' hp' p hp (by lia)
     lia
 
 /-- A half-turn inside a bounding box preserves the rook polynomial. -/

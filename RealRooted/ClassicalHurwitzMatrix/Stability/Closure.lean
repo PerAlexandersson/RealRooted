@@ -33,30 +33,18 @@ theorem isHurwitzStable_iff_divX_of_coeff_zero {p : ℝ[X]}
     (h0 : p.coeff 0 = 0) :
     IsHurwitzStable p ↔ IsHurwitzStable p.divX := by
   have hp : p = X * p.divX := by simpa [h0] using (Polynomial.X_mul_divX_add p).symm
+  have hc (z : ℂ) : (complexify p).eval z = z * (complexify p.divX).eval z := by
+    conv_lhs => rw [hp]
+    simp [complexify]
   constructor
-  · intro h
-    refine ⟨h.hasNonnegCoeffs.divX, ?_⟩
-    intro z hz hdiv
-    apply h.rightHalfPlaneStable z hz
-    rw [hp]
-    simp only [complexify] at hdiv
-    simp only [complexify, Polynomial.map_mul, Polynomial.map_X,
-      Polynomial.eval_mul, Polynomial.eval_X]
-    exact mul_eq_zero.mpr (Or.inr hdiv)
-  · intro h
-    refine ⟨?_, ?_⟩
-    · rw [hp]
-      exact hasNonnegCoeffs_X.mul h.hasNonnegCoeffs
-    · intro z hz hpz
-      have hz0 : z ≠ 0 := by
-        intro hz0
-        subst z
-        simp at hz
-      apply h.rightHalfPlaneStable z hz
-      rw [hp] at hpz
-      simp only [complexify, Polynomial.map_mul, Polynomial.map_X,
-        Polynomial.eval_mul, Polynomial.eval_X] at hpz
-      exact (mul_eq_zero.mp hpz).resolve_left hz0
+  · exact fun h ↦ ⟨h.hasNonnegCoeffs.divX, fun z hz hdiv ↦
+      h.rightHalfPlaneStable z hz (by rw [hc, hdiv, mul_zero])⟩
+  · refine fun h ↦ ⟨by rw [hp]; exact hasNonnegCoeffs_X.mul h.hasNonnegCoeffs,
+      fun z hz hpz ↦ ?_⟩
+    have hz0 : z ≠ 0 := by
+      rintro rfl
+      simp at hz
+    exact h.rightHalfPlaneStable z hz ((mul_eq_zero.mp (hc z ▸ hpz)).resolve_left hz0)
 
 /-- The corrected infinite Hurwitz matrix of every quasi-stable polynomial is
 totally nonnegative, including boundary roots and vanishing constant term. -/

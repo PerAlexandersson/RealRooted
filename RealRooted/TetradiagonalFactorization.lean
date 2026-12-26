@@ -115,28 +115,20 @@ theorem isNonnegativeLowerSplit_canonical {ell m : ℕ → ℝ}
     (hm : ∀ n, 0 ≤ m n) (hsuccess : CanonicalLowerSplitSucceeds ell m) :
     IsNonnegativeLowerSplit ell m
       (canonicalFirstFactor ell m) (canonicalSecondFactor ell m) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro n
-    cases n with
-    | zero => simp
-    | succ n =>
-        rw [canonicalFirstFactor_succ]
-        by_cases hzero : canonicalSecondFactor ell m n = 0
-        · simp [hzero]
-        · simp only [hzero, ↓reduceIte]
-          exact div_nonneg (hm (n + 1)) (hsuccess n).1
-  · exact fun n => (hsuccess n).1
-  · intro n
-    cases n with
-    | zero => simp
-    | succ n =>
-        rw [canonicalFirstFactor_succ, canonicalSecondFactor_succ]
-        split_ifs <;> ring
-  · intro n
-    rw [canonicalFirstFactor_succ]
-    by_cases hzero : canonicalSecondFactor ell m n = 0
-    · simp only [hzero, ↓reduceIte, zero_mul, (hsuccess n).2 hzero]
-    · simp only [hzero, ↓reduceIte, div_mul_cancel₀ _ hzero]
+  refine ⟨fun n ↦ ?_, fun n ↦ (hsuccess n).1, fun n ↦ ?_, fun n ↦ ?_⟩
+  · rcases n with _ | n
+    · simp
+    · rw [canonicalFirstFactor_succ]
+      split_ifs with hzero
+      exacts [le_rfl, div_nonneg (hm _) (hsuccess n).1]
+  · rcases n with _ | n
+    · simp
+    · rw [canonicalFirstFactor_succ, canonicalSecondFactor_succ]
+      split_ifs <;> ring
+  · rw [canonicalFirstFactor_succ]
+    split_ifs with hzero
+    · simp [(hsuccess n).2 hzero]
+    · exact div_mul_cancel₀ _ hzero
 
 /-- The zero-aware canonical algorithm succeeds if and only if a nonnegative
 split exists.  This is the exact scalar criterion behind issue #2102. -/

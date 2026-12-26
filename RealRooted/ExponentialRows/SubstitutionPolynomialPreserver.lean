@@ -34,24 +34,17 @@ theorem isPFPolynomial_map_and_strictInterl_of_polynomial_rule
     (∀ {p}, IsPFPolynomial p → IsPFPolynomial (T p)) ∧
       ∀ {p}, IsPFPolynomial p → 0 < p.coeff 0 →
         ∀ r : ℝ, 0 < r → StrictInterl (T p) (T ((X + C r) * p)) := by
-  have hΦ0 : (P - C (P.coeff 0)).coeff 0 = 0 := by simp only [coeff_sub, coeff_C_zero, sub_self]
-  have hΦ : HasNonnegCoeffs (P - C (P.coeff 0)) := by
-    intro j
-    by_cases hj : j = 0
-    · simp only [hj, hΦ0, le_refl]
-    · simpa only [coeff_sub, coeff_C, ite_eq_right hj, sub_zero] using hP.hasNonnegCoeffs j
-  have hder : (P - C (P.coeff 0)).derivative = P.derivative := by
-    rw [derivative_sub, derivative_C, sub_zero]
+  have hΦ : HasNonnegCoeffs (P - C (P.coeff 0)) := fun j ↦ by
+    by_cases hj : j = 0 <;> simp [hj, coeff_C, hP.hasNonnegCoeffs j]
   apply isPFPolynomial_map_and_strictInterl_of_mixed_symbol T
     (Φ := P - C (P.coeff 0)) (hP.hasNonnegCoeffs 0) zero_le_one le_rfl
-    (by norm_num) hΦ0 hΦ hP hPne _ hTnn hTc hT1 hTdeg _ _
-  · simp only [map_one, one_mul, map_zero, zero_mul, add_zero, add_sub_cancel]
+    (by norm_num) (by simp) hΦ hP hPne _ hTnn hTc hT1 hTdeg _ _
+  · simp
   · intro p
     have h := hidentity p
-    conv_lhs at h => arg 2; rw [show P = (P - C (P.coeff 0)) + C (P.coeff 0) by ring]
-    rw [applyAsDifferentialOperator_add, applyAsDifferentialOperator_C, map_add,
-      Polynomial.linearMap_C_mul] at h
+    nth_rw 1 [← sub_add_cancel P (C (P.coeff 0)), applyAsDifferentialOperator_add,
+      applyAsDifferentialOperator_C, map_add, Polynomial.linearMap_C_mul] at h
     exact add_right_cancel h
-  · simpa only [hder] using hstep
+  · simpa using hstep
 
 end RealRooted.ExponentialRows

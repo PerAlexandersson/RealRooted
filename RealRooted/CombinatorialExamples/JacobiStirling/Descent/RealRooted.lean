@@ -112,25 +112,19 @@ theorem isGood_sum_of_strictInterleave_right (hp : ∀ i ∈ s, IsGood (p i) d)
   classical
   rw [sum_eq_sum_pos hc]
   set t := s.filter (fun i => 0 < c i)
-  obtain ⟨i₀, hi₀, hci₀⟩ := hpos
-  have ht : t.Nonempty := ⟨i₀, Finset.mem_filter.mpr ⟨hi₀, hci₀⟩⟩
+  have ht : t.Nonempty := Finset.filter_nonempty_iff.2 hpos
   have htc : ∀ i ∈ t, 0 < c i := fun i hi => (Finset.mem_filter.mp hi).2
-  have htp : ∀ i ∈ t, IsGood (p i) d := fun i hi => hp i (Finset.mem_filter.mp hi).1
-  have htph : ∀ i ∈ t, StrictInterleave (p i) h :=
-    fun i hi => hph i (Finset.mem_filter.mp hi).1
+  have htp : ∀ i ∈ t, IsGood (p i) d := fun i hi => hp i (Finset.filter_subset _ _ hi)
+  have htph : ∀ i ∈ t, StrictInterleave (p i) h := fun i hi => hph i (Finset.filter_subset _ _ hi)
   obtain ⟨hdeg, hlc, hnn, h0⟩ := sum_facts ht htc htp
   have hint := strictInterl_sum_right ht htc htp fun i hi => (htph i hi).1
-  have hno : ∀ r, h.IsRoot r → ¬ (∑ i ∈ t, C (c i) * p i).IsRoot r := by
-    intro r hr hFr
+  have hno : ∀ r, h.IsRoot r → ¬ (∑ i ∈ t, C (c i) * p i).IsRoot r := fun r hr hFr ↦ by
     have hsum : 0 < h.derivative.eval r * (∑ i ∈ t, C (c i) * p i).eval r := by
       rw [eval_finsetSum, Finset.mul_sum]
       refine Finset.sum_pos (fun i hi => ?_) ht
       have hw := (htph i hi).wronskian_pos (htp i hi) hh r
-      rw [hr.eq_zero, zero_mul, sub_zero] at hw
-      rw [eval_mul, eval_C]
-      nlinarith [htc i hi]
-    rw [hFr.eq_zero, mul_zero] at hsum
-    exact lt_irrefl _ hsum
+      simpa [hr.eq_zero, mul_left_comm] using mul_pos (htc i hi) hw
+    simp [hFr.eq_zero] at hsum
   exact ⟨⟨hdeg, hlc, hnn, h0, hint.1.2,
     (hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.2 hr.1).1⟩,
     hint, fun r hF hh' => hno r hh' hF⟩
@@ -145,25 +139,19 @@ theorem isGood_sum_of_strictInterleave_left (hp : ∀ i ∈ s, IsGood (p i) (d +
   classical
   rw [sum_eq_sum_pos hc]
   set t := s.filter (fun i => 0 < c i)
-  obtain ⟨i₀, hi₀, hci₀⟩ := hpos
-  have ht : t.Nonempty := ⟨i₀, Finset.mem_filter.mpr ⟨hi₀, hci₀⟩⟩
+  have ht : t.Nonempty := Finset.filter_nonempty_iff.2 hpos
   have htc : ∀ i ∈ t, 0 < c i := fun i hi => (Finset.mem_filter.mp hi).2
-  have htp : ∀ i ∈ t, IsGood (p i) (d + 1) := fun i hi => hp i (Finset.mem_filter.mp hi).1
-  have hthp : ∀ i ∈ t, StrictInterleave h (p i) :=
-    fun i hi => hhp i (Finset.mem_filter.mp hi).1
+  have htp : ∀ i ∈ t, IsGood (p i) (d + 1) := fun i hi => hp i (Finset.filter_subset _ _ hi)
+  have hthp : ∀ i ∈ t, StrictInterleave h (p i) := fun i hi => hhp i (Finset.filter_subset _ _ hi)
   obtain ⟨hdeg, hlc, hnn, h0⟩ := sum_facts ht htc htp
   have hint := strictInterl_sum_left ht htc htp fun i hi => (hthp i hi).1
-  have hno : ∀ r, h.IsRoot r → ¬ (∑ i ∈ t, C (c i) * p i).IsRoot r := by
-    intro r hr hFr
+  have hno : ∀ r, h.IsRoot r → ¬ (∑ i ∈ t, C (c i) * p i).IsRoot r := fun r hr hFr ↦ by
     have hsum : h.derivative.eval r * (∑ i ∈ t, C (c i) * p i).eval r < 0 := by
       rw [eval_finsetSum, Finset.mul_sum]
       refine Finset.sum_neg (fun i hi => ?_) ht
       have hw := (hthp i hi).wronskian_pos hh (htp i hi) r
-      rw [hr.eq_zero, mul_zero, zero_sub] at hw
-      rw [eval_mul, eval_C]
-      nlinarith [htc i hi]
-    rw [hFr.eq_zero, mul_zero] at hsum
-    exact lt_irrefl _ hsum
+      simpa [hr.eq_zero, mul_assoc, mul_comm, mul_left_comm] using mul_pos (htc i hi) hw
+    simp [hFr.eq_zero] at hsum
   exact ⟨⟨hdeg, hlc, hnn, h0, hint.2.1.2,
     (hint.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2).2⟩,
     hint, fun r hh' hF => hno r hh' hF⟩

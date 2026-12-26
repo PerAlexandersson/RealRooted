@@ -64,27 +64,14 @@ private theorem isInterlacingSeqNonneg_of_getD_chain
       StrictInterl (fs.getD k 0) (fs.getD (k + 1) 0))
     (hend : StrictInterl (fs.getD 0 0) (fs.getD (fs.length - 1) 0)) :
     IsInterlacingSeqNonneg fs := by
-  let F : ℕ → ℝ[X] := fun k => fs.getD k 0
-  have hall := strictInterl_chain_of_consecutive_of_endpoint F 0 (fs.length - 1)
-    (fun k _ hk => hcons k hk) hend
-  refine ⟨?_, ?_⟩
-  · intro p hp
-    rcases List.get_of_mem hp with ⟨i, rfl⟩
-    have hi : i.val ≤ fs.length - 1 := by lia
-    have hii := hall i.val i.val (by simp) le_rfl hi
-    have hget : F i.val = fs.get i :=
-      List.getD_eq_getElem fs 0 i.isLt
-    exact ⟨by simpa [hget] using hii.1, hnonneg _ (List.get_mem fs i)⟩
-  · rw [isInterlacingSeq_iff_pairwise, List.pairwise_iff_get]
-    intro i j hij
-    have hi : i.val ≤ fs.length - 1 := by lia
-    have hj : j.val ≤ fs.length - 1 := by lia
-    have hij' := hall i.val j.val (by simp) hij.le hj
-    have hgeti : F i.val = fs.get i :=
-      List.getD_eq_getElem fs 0 i.isLt
-    have hgetj : F j.val = fs.get j :=
-      List.getD_eq_getElem fs 0 j.isLt
-    simpa [hgeti, hgetj] using hij'
+  have hall := strictInterl_chain_of_consecutive_of_endpoint (fun k => fs.getD k 0) 0
+    (fs.length - 1) (fun k _ hk => hcons k hk) hend
+  refine ⟨fun p hp => ?_, ?_⟩
+  · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hp
+    exact ⟨by simpa [hi] using (hall i i (by simp) le_rfl (by lia)).1, hnonneg _ hp⟩
+  · rw [isInterlacingSeq_iff_pairwise, List.pairwise_iff_getElem]
+    intro i j hi hj hij
+    simpa [hi, hj] using hall i j (by simp) hij.le (by lia)
 
 /-- Two nonnegative polynomials form an interlacing sequence when they strictly interlace. -/
 private theorem isInterlacingSeqNonneg_pair {a b : ℝ[X]}

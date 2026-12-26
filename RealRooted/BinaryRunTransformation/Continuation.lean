@@ -405,24 +405,13 @@ theorem isPFPolynomial_binaryRunTransform_of_regular
     fun _ hu => natDegree_shiftedBinaryRunDeformation_eq (by lia)
       hp.hasNonnegCoeffs hpdeg hpTop (ha.trans_le hu.1)
   have hall := shiftedBinaryRunDeformation_pf_criticalValueMargin_Icc
-    hn hp (by
-      intro hpzero
-      simp [hpzero] at hp0) hpdeg ha ha1 hδ hdegree haPF haMargin
-  have hone := hall 1 (Set.right_mem_Icc.mpr ha1)
-  have honeDegree := hdegree 1 (Set.right_mem_Icc.mpr ha1)
-  have hshiftNe : shiftedBinaryRunDeformation n p 1 ≠ 0 := by
-    intro hzero
-    rw [hzero] at honeDegree
-    simp at honeDegree
-    lia
-  have hshiftSplit : (shiftedBinaryRunDeformation n p 1).Splits :=
-    (hone.1.ne_zero_and_splits hshiftNe).2
-  have houtSplit : (binaryRunTransform n p).Splits := by
-    simpa [shiftedBinaryRunDeformation, scalePolynomial,
-      Polynomial.comp_assoc, add_assoc] using
-        (isRealRooted_comp_X_add_C hshiftNe hshiftSplit (-1)).2
-  exact IsPFPolynomial.of_realRooted_nonneg
-    hp.hasNonnegCoeffs.binaryRunTransform houtSplit
+    hn hp (by rintro rfl; simp at hp0) hpdeg ha ha1 hδ hdegree haPF haMargin
+  have hshiftNe : shiftedBinaryRunDeformation n p 1 ≠ 0 :=
+    ne_zero_of_natDegree_gt (n := 0) (by rw [hdegree 1 ⟨ha1, le_rfl⟩]; lia)
+  refine IsPFPolynomial.of_realRooted_nonneg hp.hasNonnegCoeffs.binaryRunTransform ?_
+  simpa [shiftedBinaryRunDeformation, scalePolynomial, Polynomial.comp_assoc, add_assoc] using
+    (isRealRooted_comp_X_add_C hshiftNe ((hall 1 ⟨ha1, le_rfl⟩).1.ne_zero_and_splits hshiftNe).2
+      (-1)).2
 
 private theorem isPFPolynomial_binaryRunTransform_limit
     {n : ℕ} {r : ℝ → ℝ[X]} (hdegree : ∀ u, (r u).natDegree ≤ n)
@@ -477,29 +466,19 @@ theorem isPFPolynomial_binaryRunTransform_of_four_le
     {n : ℕ} (hn : 4 ≤ n) {p : ℝ[X]} (hp : IsPFPolynomial p)
     (hpdeg : p.natDegree ≤ n) :
     IsPFPolynomial (binaryRunTransform n p) := by
-  by_cases hpzero : p = 0
-  · subst p
-    simp [IsPFPolynomial.zero]
+  rcases eq_or_ne p 0 with rfl | hpzero
+  · simp [IsPFPolynomial.zero]
   let r : ℝ → ℝ[X] := fun u ↦ p.comp (X + C u)
   have hrdegree (u : ℝ) : (r u).natDegree ≤ n := by
-    dsimp [r]
-    rw [Polynomial.natDegree_comp]
-    simpa using hpdeg
-  have hregular {u : ℝ} (hu : 0 < u) :
-      IsPFPolynomial (binaryRunTransform n (r u)) := by
-    apply isPFPolynomial_binaryRunTransform_of_coeff_zero_pos hn
-      (by
-        dsimp [r]
-        simpa using hp.comp_C_mul_X_add_C
-          (a := 1) (d := u) (by norm_num) hu.le)
-      (hrdegree u)
-    change 0 < (p.comp (X + C u)).coeff 0
-    simpa [Polynomial.coeff_zero_eq_eval_zero] using
-      eval_pos_of_hasNonnegCoeffs hp.hasNonnegCoeffs hpzero hu
-  have hrCoeffContinuous (m : ℕ) : Continuous fun u ↦ (r u).coeff m :=
-    p.continuous_coeff_comp_X_add_C m
-  simpa [r] using
-    isPFPolynomial_binaryRunTransform_limit hrdegree hregular hrCoeffContinuous
+    simpa [r, Polynomial.natDegree_comp] using hpdeg
+  have hregular {u : ℝ} (hu : 0 < u) : IsPFPolynomial (binaryRunTransform n (r u)) :=
+    isPFPolynomial_binaryRunTransform_of_coeff_zero_pos hn
+      (by simpa [r] using hp.comp_C_mul_X_add_C (a := 1) (d := u) (by norm_num) hu.le)
+      (hrdegree u) (by
+        simpa [r, Polynomial.coeff_zero_eq_eval_zero] using
+          eval_pos_of_hasNonnegCoeffs hp.hasNonnegCoeffs hpzero hu)
+  simpa [r] using isPFPolynomial_binaryRunTransform_limit hrdegree hregular
+    p.continuous_coeff_comp_X_add_C
 
 private theorem coeff_binaryRunTransform_three {p : ℝ[X]}
     (hpdeg : p.natDegree ≤ 3) :
