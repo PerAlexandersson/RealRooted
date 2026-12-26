@@ -51,6 +51,7 @@ theorem generalComparison_natDegree_of_v_eq_zero (κ a b : ℝ) (q : ℝ[X]) (m 
     (hqdeg : q.natDegree = m) (hqpos : 0 < q.leadingCoeff) :
     (generalComparison κ a b 0 q).natDegree = m ∧
       0 < (generalComparison κ a b 0 q).leadingCoeff := by
+  have hq0 : ∀ k, m < k → q.coeff k = 0 := fun k hk => coeff_eq_zero_of_natDegree_lt (by lia)
   have htop : (generalComparison κ a b 0 q).coeff m =
       κ * (2 * (m : ℝ) + (a + b + 1)) * q.leadingCoeff := by
     cases m with
@@ -61,48 +62,31 @@ theorem generalComparison_natDegree_of_v_eq_zero (κ a b : ℝ) (q : ℝ[X]) (m 
       rw [coeff_generalComparison_succ]
       simp [leadingCoeff, hqdeg]
   have hpos : 0 < κ * (2 * (m : ℝ) + (a + b + 1)) * q.leadingCoeff := by positivity
-  have hle : (generalComparison κ a b 0 q).natDegree ≤ m := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
-    cases k with
-    | zero => lia
-    | succ k =>
-      rw [coeff_generalComparison_succ]
-      have h1 : q.coeff (k + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-      rw [h1]
-      simp
   have hdeg : (generalComparison κ a b 0 q).natDegree = m :=
-    natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact hpos.ne')
-  refine ⟨hdeg, ?_⟩
-  rwa [leadingCoeff, hdeg, htop]
+    natDegree_eq_of_le_of_coeff_ne_zero
+      (natDegree_le_iff_coeff_eq_zero.2 fun k hk => by
+        rw [show k = k - 1 + 1 by lia, coeff_generalComparison_succ, hq0 _ (by lia)]
+        simp)
+      (htop ▸ hpos.ne')
+  exact ⟨hdeg, by rwa [leadingCoeff, hdeg, htop]⟩
 
 /-- Degree and leading coefficient of the comparison polynomial when `v ≠ 0`. -/
 theorem generalComparison_natDegree_of_v_ne_zero (κ a b v : ℝ) (q : ℝ[X]) (m : ℕ)
     (hv : v ≠ 0) (hqdeg : q.natDegree = m) (hqpos : 0 < q.leadingCoeff) :
     (generalComparison κ a b v q).natDegree = m + 1 ∧
       (generalComparison κ a b v q).leadingCoeff = v * q.leadingCoeff := by
+  have hq0 : ∀ k, m < k → q.coeff k = 0 := fun k hk => coeff_eq_zero_of_natDegree_lt (by lia)
   have htop : (generalComparison κ a b v q).coeff (m + 1) = v * q.leadingCoeff := by
-    rw [coeff_generalComparison_succ]
-    have h1 : q.coeff (m + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-    rw [h1]
+    rw [coeff_generalComparison_succ, hq0 _ (by lia)]
     simp [leadingCoeff, hqdeg]
-  have hle : (generalComparison κ a b v q).natDegree ≤ m + 1 := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
-    cases k with
-    | zero => lia
-    | succ k =>
-      rw [coeff_generalComparison_succ]
-      have h1 : q.coeff (k + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-      have h2 : q.coeff k = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-      rw [h1, h2]
-      simp
   have hdeg : (generalComparison κ a b v q).natDegree = m + 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero hle (by
-      rw [htop]
-      exact mul_ne_zero hv hqpos.ne')
-  refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg, htop]
+    natDegree_eq_of_le_of_coeff_ne_zero
+      (natDegree_le_iff_coeff_eq_zero.2 fun k hk => by
+        rw [show k = k - 1 + 1 by lia, coeff_generalComparison_succ, hq0 _ (by lia),
+          hq0 (k - 1) (by lia)]
+        simp)
+      (htop ▸ mul_ne_zero hv hqpos.ne')
+  exact ⟨hdeg, by rw [leadingCoeff, hdeg, htop]⟩
 
 
 /-! ## The extra root of the comparison polynomial -/

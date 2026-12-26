@@ -81,26 +81,12 @@ theorem gap_exp_cotangentModel_le (θ : ℕ → ℝ) (h : ℝ)
     gap (fun j => Real.exp (cotangentModel (θ j))) k ≤
       gap (fun j => Real.exp (cotangentModel (θ j))) (k + 1) := by
   have hθ1 : θ (k + 1) = θ k + h := hstep k
-  have hθ2 : θ (k + 2) = θ k + 2 * h := by
-    rw [show k + 2 = (k + 1) + 1 from rfl, hstep (k + 1), hθ1]
-    ring
-  have hpos : ∀ i, 0 < Real.exp (cotangentModel (θ i)) :=
-    fun i => Real.exp_pos _
-  have hlog : ∀ i : ℕ,
-      Real.log
-          (Real.exp (cotangentModel (θ (i + 1))) /
-            Real.exp (cotangentModel (θ i))) =
-        cotangentModel (θ (i + 1)) - cotangentModel (θ i) := by
-    intro i
-    rw [← Real.exp_sub, Real.log_exp]
-  refine gap_le_gap_of_inv_criterion
-    (fun j => Real.exp (cotangentModel (θ j))) hpos k ?_ ?_ ?_
-  · rwa [hlog k]
-  · rwa [hlog (k + 1)]
-  · rw [hlog k, hlog (k + 1), hθ1, hθ2]
-    have hbound := inv_cotangentModel_gap_diff_le (θ k) h hk
-      (by simpa only [hθ1] using hk1) (by simpa only [hθ2] using hk2) hh
-    linarith
+  have hθ2 : θ (k + 2) = θ k + 2 * h := (hstep (k + 1)).trans (by linarith)
+  refine gap_le_gap_of_inv_criterion _ (fun i => Real.exp_pos _) k
+    (by simpa [← Real.exp_sub] using hgap₀) (by simpa [← Real.exp_sub] using hgap₁) ?_
+  simp only [← Real.exp_sub, Real.log_exp, hθ1, hθ2]
+  linarith [inv_cotangentModel_gap_diff_le (θ k) h hk
+    (by simpa only [hθ1] using hk1) (by simpa only [hθ2] using hk2) hh]
 
 end
 

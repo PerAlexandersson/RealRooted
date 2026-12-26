@@ -79,27 +79,20 @@ theorem gammaEulerianStep_gammaBasisTerm (m i : ℕ) (hi : 2 * i ≤ m) :
         C (2 * ((m : ℝ) - 2 * i)) * gammaBasisTerm (m + 1) (i + 1) := by
   rw [gammaEulerianStep_apply]
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hi
-  rcases i with _ | i
-  · rcases r with _ | r
-    · simp [gammaBasisTerm, add_comm]
-    · simpa [gammaBasisTerm] using gammaEulerianStep_basis_zero_succ r
-  · rcases r with _ | r
-    · simpa [gammaBasisTerm] using gammaEulerianStep_basis_top i
-    · have hleft :
-          2 * (i + 1) + (r + 1) + 1 - 2 * (i + 1) = r + 2 := by lia
-      have hright :
-          2 * (i + 1) + (r + 1) + 1 - 2 * (i + 1 + 1) = r := by lia
-      have hcurrent :
-          2 * (i + 1) + (r + 1) - 2 * (i + 1) = r + 1 := by lia
-      have hreal :
-          ((2 * (i + 1) + (r + 1) : ℕ) : ℝ) - 2 * ((i + 1 : ℕ) : ℝ) =
-            ((r + 1 : ℕ) : ℝ) := by
-        push_cast
-        ring
-      simp only [gammaBasisTerm]
-      rw [hcurrent, hleft, hright, hreal]
-      simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.add_assoc] using
-        gammaEulerianStep_basis_middle i r
+  rcases i with _ | i <;> rcases r with _ | r
+  · simp [gammaBasisTerm, add_comm]
+  · simpa [gammaBasisTerm] using gammaEulerianStep_basis_zero_succ r
+  · simpa [gammaBasisTerm] using gammaEulerianStep_basis_top i
+  · have hreal : ((2 * (i + 1) + (r + 1) : ℕ) : ℝ) - 2 * ((i + 1 : ℕ) : ℝ) =
+        ((r + 1 : ℕ) : ℝ) := by
+      push_cast
+      ring
+    simp only [gammaBasisTerm]
+    rw [show 2 * (i + 1) + (r + 1) - 2 * (i + 1) = r + 1 by lia,
+      show 2 * (i + 1) + (r + 1) + 1 - 2 * (i + 1) = r + 2 by lia,
+      show 2 * (i + 1) + (r + 1) + 1 - 2 * (i + 1 + 1) = r by lia, hreal]
+    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.add_assoc] using
+      gammaEulerianStep_basis_middle i r
 
 private lemma gammaEulerianStep_gammaTransform_sum (m : ℕ) (γ : ℝ[X]) :
     gammaEulerianStep m (gammaTransform m γ) =

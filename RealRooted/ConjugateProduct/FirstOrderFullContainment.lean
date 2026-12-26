@@ -53,18 +53,10 @@ theorem forall_isRoot_norm_sq_le_of_firstOrderFullSchurRow
   filter_upwards [hsmall, self_mem_nhdsWithin] with s hs hRs
   have hspos : 0 < s := hR.trans hRs
   have hk : k.val + 1 ≤ p.natDegree := by lia
-  have hblock := schurPolynomialMatrix_submatrix p.coeff p.natDegree hk
-  have hmap : ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).map
-      (eval (s : ℂ))).submatrix (Fin.castLE hk) (Fin.castLE hk) =
-        (schurPolynomialMatrix p.coeff p.natDegree (k.val + 1)).map (eval (s : ℂ)) := by
-    change ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).submatrix _ _).map
-      (eval (s : ℂ)) = _
-    rw [hblock]
   have hb : ((schurPolynomialMatrix p.coeff p.natDegree (k.val + 1)).map
       (eval (s : ℂ))).PosDef := by
-    rw [← hmap]
+    rw [← schurPolynomialMatrix_submatrix p.coeff p.natDegree hk]
     exact hs.submatrix (Fin.castLE_injective hk)
-  have hd := hb.det_pos
   rw [eval_realRadialSchurMinor, eval_radialSchurMinor p.coeff hk
     (Complex.ofReal_ne_zero.mpr hspos.ne')]
   have hdet := RingHom.map_det (evalRingHom (s : ℂ))
@@ -72,8 +64,6 @@ theorem forall_isRoot_norm_sq_le_of_firstOrderFullSchurRow
   change ((schurPolynomialMatrix p.coeff p.natDegree (k.val + 1)).det).eval (s : ℂ) =
     ((schurPolynomialMatrix p.coeff p.natDegree (k.val + 1)).map (eval (s : ℂ))).det at hdet
   rw [hdet]
-  have hden : 0 < (s : ℂ) ^ ((k.val + 1) * (k.val + 1 - 1) / 2) := by
-    exact pow_pos (by exact_mod_cast hspos) _
-  exact (RCLike.pos_iff.mp (div_pos hd hden)).1
+  exact (RCLike.pos_iff.mp (div_pos hb.det_pos (pow_pos (by exact_mod_cast hspos) _))).1
 
 end Polynomial

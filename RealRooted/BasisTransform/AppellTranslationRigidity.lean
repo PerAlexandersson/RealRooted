@@ -183,29 +183,20 @@ theorem forall_appellCoefficient_natDegree_eq_zero_iff_derivative
     (P : ℕ → ℝ[X]) :
     (∀ k, (appellCoefficient P k).natDegree = 0) ↔
       ∀ n, (P n).derivative = C (n : ℝ) * P (n - 1) := by
-  constructor
-  · intro hconstant n
-    have hcomm (p : ℝ[X]) :
-        (basisTransform P p).derivative = basisTransform P p.derivative := by
-      rw [RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-          (isAppellExpansion_appellCoefficient P) (p := p)
-          (N := p.natDegree) le_rfl,
-        RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-          (isAppellExpansion_appellCoefficient P)
-          (p := p.derivative) (N := p.natDegree)
-          ((natDegree_derivative_le (p := p)).trans (Nat.sub_le _ _))]
-      rw [derivative_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [derivative_mul, (derivative_eq_zero.mpr (hconstant k)), zero_mul, zero_add]
-      rw [← Function.iterate_succ_apply derivative,
-        ← Function.iterate_succ_apply' derivative]
-    have hmonomial := hcomm (X ^ n)
-    rw [basisTransform_X_pow, derivative_X_pow] at hmonomial
-    rwa [basisTransform_C_mul_X_pow] at hmonomial
-  · intro hP n
-    exact derivative_eq_zero.mp
-      (derivative_appellCoefficient_eq_zero_of_basis_derivative hP n)
+  refine ⟨fun hconstant n => ?_, fun hP n => derivative_eq_zero.mp
+    (derivative_appellCoefficient_eq_zero_of_basis_derivative hP n)⟩
+  have hcomm (p : ℝ[X]) :
+      (basisTransform P p).derivative = basisTransform P p.derivative := by
+    rw [(isAppellExpansion_appellCoefficient P).basisTransform_eq_sum_iterate_derivative
+        (p := p) (N := p.natDegree) le_rfl,
+      (isAppellExpansion_appellCoefficient P).basisTransform_eq_sum_iterate_derivative
+        (p := p.derivative) (N := p.natDegree)
+        ((natDegree_derivative_le (p := p)).trans (Nat.sub_le _ _)), derivative_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [derivative_mul, derivative_eq_zero.mpr (hconstant k), zero_mul, zero_add,
+      ← Function.iterate_succ_apply derivative, ← Function.iterate_succ_apply' derivative]
+  simpa only [basisTransform_X_pow, derivative_X_pow, basisTransform_C_mul_X_pow]
+    using hcomm (X ^ n)
 
 private theorem appellCoefficient_natDegree_eq_zero_of_quadraticCoefficient_eq_zero
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)

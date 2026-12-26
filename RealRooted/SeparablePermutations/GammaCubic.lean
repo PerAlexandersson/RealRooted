@@ -351,23 +351,17 @@ theorem gammaPolynomial_cubic {n : ℕ} (hn : 2 ≤ n) :
       X * (∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1 - i),
         gammaPolynomial i * gammaPolynomial j * gammaPolynomial (n - i - j)) := by
   obtain ⟨G, hG, hc⟩ := exists_series_gammaPolynomial_cubic
-  have hsq : ∀ j, PowerSeries.coeff j (G ^ 2) =
+  have hsq (j : ℕ) : PowerSeries.coeff j (G ^ 2) =
       ∑ i ∈ range (j + 1), gammaPolynomial i * gammaPolynomial (j - i) := by
-    intro j
     rw [pow_two, PowerSeries.coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
     simp only [hc]
   have hcube : PowerSeries.coeff n (G ^ 3) =
       ∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1 - i),
         gammaPolynomial i * gammaPolynomial j * gammaPolynomial (n - i - j) := by
     rw [pow_succ', PowerSeries.coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    apply sum_congr rfl
-    intro i hi
-    rw [mem_range] at hi
-    rw [hc, hsq, show n - i + 1 = n + 1 - i by lia, mul_sum]
-    apply sum_congr rfl
-    intro j _
-    rw [Nat.sub_sub]
-    ring
+    refine sum_congr rfl fun i hi => ?_
+    rw [hc, hsq, Nat.sub_add_comm (mem_range_succ_iff.1 hi), mul_sum]
+    exact sum_congr rfl fun j _ => (mul_assoc _ _ _).symm
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   have h := congrArg (PowerSeries.coeff (m + 1)) hG
   rw [map_add, map_add, map_add, PowerSeries.coeff_X, ite_eq_right (show m + 1 ≠ 1 by lia),

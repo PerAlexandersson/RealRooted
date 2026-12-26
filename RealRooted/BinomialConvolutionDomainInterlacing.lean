@@ -114,11 +114,8 @@ theorem forall_strictInterl_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A) (
   constructor
   · intro h r hr
     have hp : IsRealRootedIn J (X - C r) := IsRealRootedIn.X_sub_C hr
-    have hpos : HasPosLeadingCoeff (X - C r) := hasPosLeadingCoeff_X_sub_C r
-    have hpos2 : HasPosLeadingCoeff ((X - C r) ^ 2) := by
-      change 0 < ((X - C r) ^ 2).leadingCoeff
-      rw [((monic_X_sub_C r).pow 2).leadingCoeff]
-      exact zero_lt_one
+    have hpos := hasPosLeadingCoeff_X_sub_C r
+    have hpos2 : HasPosLeadingCoeff ((X - C r) ^ 2) := by simpa only [pow_two] using hpos.mul hpos
     have hi : StrictInterl (X - C r) ((X - C r) ^ 2) := by
       simpa only [mul_one, pow_two] using
         (interlaces_one_linear (p := X - C r) (by simp)).toStrictInterl.mul_both_of_splits
@@ -127,15 +124,11 @@ theorem forall_strictInterl_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A) (
     have hc : (C A * X ^ 2 + C B * X + C D : ℝ[X]).coeff 2 = A := by simp
     have he := hasPosLeadingCoeff_map (B := B) (D := D) hθ hA hpos2
     rw [derivProductPowMap_X_sub_C (assocCoeff_zero _ _)] at him
-    have hs := him.eval_mul_derivative_nonpos_of_left_root hpos he
-      (r := r) (by simp [IsRoot.def])
+    have hs := him.eval_mul_derivative_nonpos_of_left_root hpos he (r := r) (by simp [IsRoot.def])
     have hpair := pair (C A * X ^ 2 + C B * X + C D) θ r r
     rw [hc] at hpair
-    rw [show (X - C r) ^ 2 = (X - C r) * (X - C r) by ring, hpair] at hs
-    simp only [eval_add, eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul,
-      derivative_sub, derivative_X, derivative_C, sub_zero, eval_one, mul_one,
-      zero_add, eval_pow] at hs
-    exact nonpos_of_mul_nonpos_right hs (inv_pos.mpr hθ)
+    rw [pow_two (X - C r), hpair] at hs
+    exact nonpos_of_mul_nonpos_right (by simpa using hs) (inv_pos.mpr hθ)
   · exact fun h f g _ hg hfpos hgpos hfg => strictInterl hθ hA hfg hfpos hgpos (hg.mono h)
 
 end RealRooted.CanonicalDerivative

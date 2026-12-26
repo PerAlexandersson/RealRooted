@@ -122,32 +122,22 @@ private theorem gapPrefix_last_eq_card_and_card_le {n : ℕ}
 private theorem gapPrefix_succ {n : ℕ} (D : Finset (Fin (n + 1))) (i : Fin n) :
     gapPrefix D i.succ =
       gapPrefix D i.castSucc + if i.castSucc ∈ D then 1 else 0 := by
-  have hcmp (j : Fin (n + 1)) :
-      j < i.succ ↔ j = i.castSucc ∨ j < i.castSucc := by
-    constructor
-    · intro hj
-      by_cases heq : j.val = i.val
-      · exact Or.inl (Fin.ext heq)
-      · have hsucc : i.succ.val = i.val + 1 := rfl
-        have hcast : i.castSucc.val = i.val := rfl
-        exact Or.inr (Fin.lt_def.mpr (by have := Fin.lt_def.mp hj; lia))
-    · rintro (rfl | hj)
-      · exact i.castSucc_lt_succ
-      · exact hj.trans i.castSucc_lt_succ
+  have hcmp (j : Fin (n + 1)) : j < i.succ ↔ j = i.castSucc ∨ j < i.castSucc := by
+    simp only [Fin.lt_def, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]
+    lia
+  unfold gapPrefix
   by_cases hi : i.castSucc ∈ D
-  · have heq : D.filter (fun j => j < i.succ) =
-        insert i.castSucc (D.filter fun j => j < i.castSucc) := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_insert, hcmp]
-      aesop
-    have hnot : i.castSucc ∉ D.filter (fun j => j < i.castSucc) := by simp
-    simp [gapPrefix, heq, hi, Finset.card_insert_of_notMem hnot]
-  · have heq : D.filter (fun j => j < i.succ) =
-        D.filter (fun j => j < i.castSucc) := by
-      ext j
-      simp only [Finset.mem_filter, hcmp]
-      aesop
-    simp [gapPrefix, heq, hi]
+  · rw [ite_eq_left hi, ← Finset.card_insert_of_notMem
+      (by simp : i.castSucc ∉ D.filter fun j => j < i.castSucc)]
+    congr 1
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_insert, hcmp]
+    aesop
+  · rw [ite_eq_right hi, add_zero]
+    congr 1
+    ext j
+    simp only [Finset.mem_filter, hcmp]
+    aesop
 
 private def shiftedRank {n k : ℕ} (D : Finset (Fin (n + 1)))
     (v : Fin (n + 1) → Fin k) (i : Fin (n + 1)) : ℕ :=
@@ -314,27 +304,10 @@ theorem forcedGapWords_card (n k : ℕ) (D : Finset (Fin n))
     (forcedGapWords n k D).card = Nat.choose (k + n - 1 - D.card) n := by
   classical
   cases n with
-  | zero =>
-    have hDEmpty : D = ∅ := by
-      ext i
-      exact Fin.elim0 i
-    subst D
-    have hmono (v : Fin 0 → Fin k) : Monotone v := fun i => Fin.elim0 i
-    simp [forcedGapWords, hmono]
+  | zero => simp [forcedGapWords, Subsingleton.monotone]
   | succ n =>
-    have hcard : (forcedGapWords (n + 1) k D).card =
-        Fintype.card {v : Fin (n + 1) → Fin k //
-          v ∈ forcedGapWords (n + 1) k D} := by
-      simp [forcedGapWords, Fintype.card_subtype]
-    calc
-      (forcedGapWords (n + 1) k D).card =
-          Fintype.card {v : Fin (n + 1) → Fin k //
-            v ∈ forcedGapWords (n + 1) k D} := hcard
-      _ = Fintype.card {g : Fin (n + 1) → Fin (k + n - D.card) //
-            StrictMono g} := Fintype.card_congr (forcedGapEquiv D hD)
-      _ = Nat.choose (k + n - D.card) (n + 1) := by
-        rw [← strictTuples_card]
-        simp [strictTuples, Fintype.card_subtype]
-      _ = Nat.choose (k + (n + 1) - 1 - D.card) (n + 1) := by congr 1
+    rw [show k + (n + 1) - 1 - D.card = k + n - D.card by lia, ← strictTuples_card,
+      strictTuples, ← Fintype.card_subtype, ← Fintype.card_congr (forcedGapEquiv D hD),
+      Fintype.card_subtype, Finset.filter_mem_eq_inter, Finset.univ_inter]
 
 end RealRooted.ForcedGapWords

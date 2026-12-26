@@ -43,31 +43,17 @@ for every real parameter. -/
 theorem generalizedEulerian_degree_and_monic (c : ℝ) (n : ℕ) :
     (generalizedEulerian c n).natDegree = n ∧
       (generalizedEulerian c n).Monic := by
-  have hrec : ∀ k, generalizedEulerian c (k + 1) =
-      (C c * X + C (-c) * X ^ 2) * (generalizedEulerian c k).derivative +
-        (C 1 + C (c * (k : ℝ) + 1) * X) * generalizedEulerian c k + 0 := by
-    intro k
-    rw [generalizedEulerian_succ]
-    simp only [map_neg, map_one]
-    ring
-  have hseed : generalizedEulerian c 0 ≠ 0 := by simp [generalizedEulerian]
-  have hrem : ∀ k, (0 : ℝ[X]).natDegree ≤
-      (generalizedEulerian c 0).natDegree + k := by
-    intro k
-    simp
-  have hfactor : ∀ k,
-      (-c) * (((generalizedEulerian c 0).natDegree + k : ℕ) : ℝ) +
-          (c * (k : ℝ) + 1) ≠ 0 := by
-    intro k
-    simp [generalizedEulerian]
   have hresult :=
     Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
       (generalizedEulerian c) (fun _ => 0) (fun _ => c) (fun _ => -c)
-        (fun _ => 1) (fun k => c * (k : ℝ) + 1) hrec hseed hrem hfactor n
-  constructor
-  · simpa [generalizedEulerian] using hresult.1
-  · change (generalizedEulerian c n).leadingCoeff = 1
-    simpa [generalizedEulerian] using hresult.2
+        (fun _ => 1) (fun k => c * (k : ℝ) + 1)
+        (fun k => by
+          simp only [generalizedEulerian_succ, map_neg, map_one]
+          ring)
+        (by simp [generalizedEulerian]) (fun k => by simp)
+        (fun k => by simp [generalizedEulerian]) n
+  exact ⟨by simpa [generalizedEulerian] using hresult.1,
+    Monic.def.2 (by simpa [generalizedEulerian] using hresult.2)⟩
 
 /-- Degree of a generalized Eulerian polynomial, for every real parameter. -/
 theorem generalizedEulerian_natDegree (c : ℝ) (n : ℕ) :

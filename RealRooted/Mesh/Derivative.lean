@@ -88,14 +88,12 @@ private theorem sign_near_simple_root (p : ℝ[X]) (s t : ℝ) (hs : p.IsRoot s)
   simp only [eval_mul, eval_sub, eval_X, eval_C]
   nlinarith [mul_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hts)) hpos]
 
-private lemma gap_root (p : ℝ[X]) (c : ℝ) (s t : ℝ) (hst : s < t)
+private theorem gap_root (p : ℝ[X]) (c : ℝ) (s t : ℝ) (hst : s < t)
     (hs : p.IsRoot s) (ht : p.IsRoot t)
     (hds : eval s (derivative p) ≠ 0) (hdt : eval t (derivative p) ≠ 0)
     (hc : c ≠ 0) (hno : ∀ u, s < u → u < t → ¬p.IsRoot u) :
     ∃ y, s < y ∧ y < t ∧ (p - C c * derivative p).IsRoot y := by
-  set m := (s + t) / 2 with hm
-  have hsm : s < m := by rw [hm]; linarith
-  have hmt : m < t := by rw [hm]; linarith
+  obtain ⟨m, hsm, hmt⟩ : ∃ m, s < m ∧ m < t := ⟨(s + t) / 2, by linarith, by linarith⟩
   have h1 := sign_near_simple_root p s m hs hds hsm.ne' (by
     intro u hu hus
     rw [Set.uIcc_of_le hsm.le] at hu
@@ -106,21 +104,15 @@ private lemma gap_root (p : ℝ[X]) (c : ℝ) (s t : ℝ) (hst : s < t)
     exact hno u (lt_of_lt_of_le hsm hu.1) (lt_of_le_of_ne hu.2 hus))
   have e1 : 0 < eval m p * eval s (derivative p) :=
     (mul_pos_iff_of_pos_left (sub_pos.mpr hsm)).mp h1
-  have e2 : eval m p * eval t (derivative p) < 0 := by
-    rcases mul_pos_iff.mp h2 with h | h
-    · linarith [h.1]
-    · exact h.2
+  have e2 := neg_of_mul_pos_right h2 (by linarith)
   have hprod : eval s (derivative p) * eval t (derivative p) < 0 := by
     by_contra h
     push Not at h
-    nlinarith [mul_pos_of_neg_of_neg (neg_neg_of_pos e1) e2, sq_nonneg (eval m p)]
+    nlinarith [mul_neg_of_pos_of_neg e1 e2, mul_nonneg (sq_nonneg (eval m p)) h]
   refine (exists_isRoot_Ioo_of_eval_mul_neg (p := p - C c * derivative p) hst ?_).imp
     fun _ hy => ⟨hy.1.1, hy.1.2, hy.2⟩
-  have hs0 : eval s p = 0 := hs
-  have ht0 : eval t p = 0 := ht
-  simp only [eval_sub, eval_mul, eval_C, hs0, ht0]
-  have hcsq : 0 < c ^ 2 := by positivity
-  nlinarith
+  simp only [eval_sub, eval_mul, eval_C, hs.eq_zero, ht.eq_zero]
+  nlinarith [mul_neg_of_pos_of_neg (by positivity : 0 < c ^ 2) hprod]
 
 /-- A sign change of `f` between distinct points `a` and `b` gives a root between them. -/
 private theorem exists_root_of_eval_mul_neg_of_ne (f : ℝ[X]) {a b : ℝ} (hab : a ≠ b)
