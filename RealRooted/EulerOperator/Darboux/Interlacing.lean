@@ -39,21 +39,15 @@ theorem strictInterl_neg_darbouxOperator_of_roots_mem_Icc
     (hdeg_hi : (-darbouxOperator a b p).natDegree ≤ p.natDegree + 1)
     (hroots : ∀ r ∈ p.roots, 0 ≤ r ∧ r ≤ 1) :
     StrictInterl p (-darbouxOperator a b p) := by
-  have hrecur :
-      -darbouxOperator a b p =
-        (C (-a) + C b * X) * p + (-X * (1 - X)) * p.derivative := by
-    apply Polynomial.funext
-    intro x
-    simp [darbouxOperator]
+  have hrecur : -darbouxOperator a b p =
+      (C (-a) + C b * X) * p + (-X * (1 - X)) * p.derivative := by
+    simp only [darbouxOperator, map_neg]
     ring
   rw [hrecur] at houtput_pos hdeg_lo hdeg_hi ⊢
-  apply MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree hp hdegp
-      hdeg_lo hdeg_hi houtput_pos hp_pos
-  intro r hr
-  have hr_mem : r ∈ p.roots := (mem_roots hp_pos.ne_zero).mpr hr
-  have hr_window := hroots r hr_mem
+  refine MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree hp hdegp
+    hdeg_lo hdeg_hi houtput_pos hp_pos fun r hr => ?_
   simp only [eval_mul, eval_neg, eval_X, eval_sub, eval_one]
-  nlinarith
+  nlinarith [hroots r ((mem_roots hp_pos.ne_zero).mpr hr)]
 
 /-- A degree-raising Darboux output weakly interlaces its input under the same
 unit-interval sign hypotheses. -/

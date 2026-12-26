@@ -131,19 +131,14 @@ theorem strictInterl_betaProductList {β : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1)
   induction hpair with
   | nil => exact StrictInterl.refl one_ne_zero Splits.one
   | @cons f h fs hs hfh hpair ih =>
-    have hft := fun g hg => hf g (List.mem_cons_of_mem f hg)
-    have hht := fun g hg => hh g (List.mem_cons_of_mem h hg)
-    have hftp := fun g hg => hfpos g (List.mem_cons_of_mem f hg)
-    have hhtp := fun g hg => hhpos g (List.mem_cons_of_mem h hg)
-    have hd : (betaProductList β fs).natDegree = (betaProductList β hs).natDegree := by
-      rw [natDegree_betaProductList hβ (fun g hg => (hft g hg).ne_zero),
-        natDegree_betaProductList hβ (fun g hg => (hht g hg).ne_zero)]
-      apply congrArg List.sum
-      rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-      exact hpair.imp (fun _ _ hp => hp.2)
-    exact hfh.1.betaProduct_of_two_pairs hβ hβ1 (ih hft hht hftp hhtp) hfh.2 hd
-      (hf f (by simp)) (hh h (by simp)) (isRealRootedIn_betaProductList hβ hft)
-      (isRealRootedIn_betaProductList hβ hht) (hfpos f (by simp)) (hhpos h (by simp))
-      (hasPosLeadingCoeff_betaProductList hβ hftp) (hasPosLeadingCoeff_betaProductList hβ hhtp)
+    simp only [List.forall_mem_cons] at hf hh hfpos hhpos
+    refine hfh.1.betaProduct_of_two_pairs hβ hβ1 (ih hf.2 hh.2 hfpos.2 hhpos.2) hfh.2 ?_ hf.1 hh.1
+      (isRealRootedIn_betaProductList hβ hf.2) (isRealRootedIn_betaProductList hβ hh.2) hfpos.1
+      hhpos.1 (hasPosLeadingCoeff_betaProductList hβ hfpos.2)
+      (hasPosLeadingCoeff_betaProductList hβ hhpos.2)
+    rw [natDegree_betaProductList hβ fun g hg => (hf.2 g hg).ne_zero,
+      natDegree_betaProductList hβ fun g hg => (hh.2 g hg).ne_zero]
+    exact congrArg List.sum (List.forall₂_eq_eq_eq ▸ List.forall₂_map_left_iff.2
+      (List.forall₂_map_right_iff.2 (hpair.imp fun _ _ hp => hp.2)))
 
 end RealRooted

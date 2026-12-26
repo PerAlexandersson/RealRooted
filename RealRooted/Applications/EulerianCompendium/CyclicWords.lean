@@ -214,27 +214,14 @@ lemma filter_wrap_words (n : ℕ) :
 lemma sum_cyclic_lists (n : ℕ) :
     ∑ l ∈ words (n + 1) (n + 1), (X : ℝ[X]) ^ (ldes l + if wrap l then 1 else 0) =
       P (n + 1) (n + 1) + (X - 1) * P n n := by
-  rw [← Finset.sum_filter_add_sum_filter_not _ wrap]
   have hw : ∑ l ∈ (words (n + 1) (n + 1)).filter wrap, (X : ℝ[X]) ^ ldes l = P n n := by
     rw [filter_wrap_words, Finset.sum_map]
     change ∑ l ∈ words n n, (X : ℝ[X]) ^ ldes (false :: (l ++ [true])) = P n n
     simp [ldes_false_cons, ldes_append_true, P]
-  have hP : P (n + 1) (n + 1) = ∑ l ∈ (words (n + 1) (n + 1)).filter wrap, (X : ℝ[X]) ^ ldes l
-      + ∑ l ∈ (words (n + 1) (n + 1)).filter (fun l => ¬ wrap l), (X : ℝ[X]) ^ ldes l := by
-    rw [P, Finset.sum_filter_add_sum_filter_not]
-  rw [hP, hw]
-  have e1 : ∑ l ∈ (words (n + 1) (n + 1)).filter wrap,
-      (X : ℝ[X]) ^ (ldes l + if wrap l then 1 else 0) = X * P n n := by
-    rw [← hw, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun l hl => ?_
-    rw [ite_eq_left (Finset.mem_filter.mp hl).2, pow_succ, mul_comm]
-  have e2 : ∑ l ∈ (words (n + 1) (n + 1)).filter (fun l => ¬ wrap l),
-      (X : ℝ[X]) ^ (ldes l + if wrap l then 1 else 0) =
-      ∑ l ∈ (words (n + 1) (n + 1)).filter (fun l => ¬ wrap l), (X : ℝ[X]) ^ ldes l := by
-    refine Finset.sum_congr rfl fun l hl => ?_
-    rw [ite_eq_right (Finset.mem_filter.mp hl).2, add_zero]
-  rw [e1, e2]
-  ring
+  have e (l : List Bool) : (X : ℝ[X]) ^ (ldes l + if wrap l then 1 else 0) =
+      X ^ ldes l + if wrap l then (X - 1) * X ^ ldes l else 0 := by
+    split_ifs <;> ring
+  simp only [e, Finset.sum_add_distrib, ← Finset.sum_filter, ← Finset.mul_sum, hw, P]
 
 /-! ## From words `Fin m → Bool` to lists -/
 

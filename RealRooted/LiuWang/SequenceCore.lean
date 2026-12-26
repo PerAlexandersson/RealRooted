@@ -184,17 +184,10 @@ theorem strictInterl_negative_square_lag_sequence_den_coeff {P : Nat → ℝ[X]}
     (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
     (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
     ∀ n : Nat, StrictInterl (P n) (P (n + 1)) := by
-  refine
-    strictInterl_negative_square_lag_sequence
-      (A := A) (q := q) (c := c) hbase hpos hc ?_ hdeg_succ hno
-  intro n
-  have hnorm :
-      P (n + 2) =
-        A n * P (n + 1) + C (c n) * (-(q n) ^ 2 * P n) :=
-    eq_add_C_mul_of_C_mul_eq_C_mul_add_C_mul (hden n) (hcoeff n) (hraw n)
-  calc
-    P (n + 2) = A n * P (n + 1) + C (c n) * (-(q n) ^ 2 * P n) := hnorm
-    _ = A n * P (n + 1) + (-(C (c n)) * (q n) ^ 2) * P n := by ring
+  refine strictInterl_negative_square_lag_sequence (A := A) (q := q) (c := c) hbase hpos hc
+    (fun n => ?_) hdeg_succ hno
+  rw [eq_add_C_mul_of_C_mul_eq_C_mul_add_C_mul (hden n) (hcoeff n) (hraw n)]
+  ring
 
 end RealRooted.LiuWang
 

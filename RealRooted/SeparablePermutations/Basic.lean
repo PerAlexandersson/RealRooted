@@ -162,24 +162,18 @@ theorem strictInterl_compressionSourcePolynomial (N : ℕ) :
         (compressionSourcePolynomial N) (compressionSourcePolynomial (N + 1)) ∧
       ∀ r : ℝ, ¬ ((compressionSourcePolynomial N).IsRoot r ∧
         (compressionSourcePolynomial (N + 1)).IsRoot r) := by
-  have hbase : RealRooted.StrictInterl
-      (compressionSourcePolynomial 0) (compressionSourcePolynomial 1) :=
-    (RealRooted.interlaces_one_linear (p := compressionSourcePolynomial 1)
-      (by rw [natDegree_compressionSourcePolynomial])).toStrictInterl
   have key := RealRooted.derivLag_strictInterl_and_noCommonRoot
-    (P := compressionSourcePolynomial) (U := fun n => X + C (((n : ℝ) + 3) / 2)) (V := fun _ => X)
-    (W := fun _ => 0)
-    (fun n => by
-      rw [compressionSourcePolynomial_succ (n + 1)]
-      push_cast
-      rw [show ((n : ℝ) + 1 + 2) / 2 = ((n : ℝ) + 3) / 2 by ring]
-      ring)
-    (fun n => Or.inr (by
-      rw [natDegree_compressionSourcePolynomial, natDegree_compressionSourcePolynomial]))
-    (fun n => by rw [natDegree_compressionSourcePolynomial]; lia)
+    (P := compressionSourcePolynomial) (U := fun n => X + C ((((n + 1 : ℕ) : ℝ) + 2) / 2))
+    (V := fun _ => X) (W := fun _ => 0)
+    (fun n => by simp [compressionSourcePolynomial_succ (n + 1)])
+    (fun n => Or.inr (by simp [natDegree_compressionSourcePolynomial]))
+    (fun n => by simp [natDegree_compressionSourcePolynomial])
     hasPosLeadingCoeff_compressionSourcePolynomial
     (fun n _ hr => isRoot_compressionSourcePolynomial_neg hr) (fun n x hx => by simpa using hx)
-    (fun n x _ => by simp) hbase (fun r hr hr0 => by simp [compressionSourcePolynomial] at hr0) N
+    (fun n x _ => by simp)
+    (RealRooted.interlaces_one_linear (p := compressionSourcePolynomial 1)
+      (by simp)).toStrictInterl
+    (fun r hr hr0 => by simp [compressionSourcePolynomial] at hr0) N
   exact ⟨key.1, fun r hr => key.2 r hr.2 hr.1⟩
 
 /-- `B_N` has simple roots. -/

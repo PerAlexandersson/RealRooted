@@ -76,26 +76,18 @@ theorem strictInterl_endpoint_X_then_sum_step {a b : ℝ[X]}
     (hab : StrictInterl a b)
     (ha_nonneg : HasNonnegCoeffs a) (hb_nonneg : HasNonnegCoeffs b) :
     StrictInterl (a + (b + X * a)) (b + X * a) := by
-  have ha_pos : HasPosLeadingCoeff a :=
-    ha_nonneg.pos_leadingCoeff (left_ne_zero_of_strictInterl hab)
-  have hb_pos : HasPosLeadingCoeff b :=
-    hb_nonneg.pos_leadingCoeff (right_ne_zero_of_strictInterl hab)
-  have hXa_strictInterl : StrictInterl a (X * a) :=
+  have ha_pos := ha_nonneg.pos_leadingCoeff (left_ne_zero_of_strictInterl hab)
+  have hXa : StrictInterl a (X * a) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg
       (StrictInterl.refl (left_ne_zero_of_strictInterl hab) (left_splits_of_strictInterl hab))
       ha_nonneg ha_nonneg
-  have hXa_pos : HasPosLeadingCoeff (X * a) := ha_pos.X_mul
-  have ha_sum_strictInterl : StrictInterl a (b + X * a) :=
-    hab.add_of_left hXa_strictInterl hb_pos hXa_pos
-  have hsum_nonneg : HasNonnegCoeffs (b + X * a) :=
-    hb_nonneg.add (hasNonnegCoeffs_X.mul ha_nonneg)
-  have hsum_pos : HasPosLeadingCoeff (b + X * a) :=
-    hsum_nonneg.pos_leadingCoeff (right_ne_zero_of_strictInterl ha_sum_strictInterl)
-  have hnext_raw :
-      StrictInterl (C (1 : ℝ) * a + C (1 : ℝ) * (b + X * a)) (b + X * a) :=
-    ha_sum_strictInterl.nonneg_combo_right ha_pos hsum_pos
-      zero_le_one zero_le_one (Or.inl zero_lt_one)
-  simpa [add_assoc] using hnext_raw
+  have h1 : StrictInterl a (b + X * a) :=
+    hab.add_of_left hXa (hb_nonneg.pos_leadingCoeff (right_ne_zero_of_strictInterl hab))
+      ha_pos.X_mul
+  have hsum_pos := (hb_nonneg.add (hasNonnegCoeffs_X.mul ha_nonneg)).pos_leadingCoeff
+    (right_ne_zero_of_strictInterl h1)
+  simpa [add_assoc] using
+    h1.nonneg_combo_right ha_pos hsum_pos zero_le_one zero_le_one (Or.inl zero_lt_one)
 
 private def endpointPairPackage (A B : Nat → ℝ[X]) (n : Nat) : Prop :=
   StrictInterl (A n) (B n) ∧ HasNonnegCoeffs (A n) ∧ HasNonnegCoeffs (B n)
@@ -118,22 +110,13 @@ theorem strictInterl_endpoint_sum_then_X_pair_sequence
     (hstepA : ∀ n : Nat, A (n + 1) = A n + B n)
     (hstepB : ∀ n : Nat, B (n + 1) = B n + X * A (n + 1)) :
     ∀ n : Nat, StrictInterl (A n) (B n) := by
-  have hpack : ∀ n : Nat, endpointPairPackage A B n :=
-    sequence_of_base_and_step ⟨hbase, hA0_nonneg, hB0_nonneg⟩ fun n hP => by
-      rcases hP with ⟨hstrictInterl, hA_nonneg, hB_nonneg⟩
-      have hstrictInterl_next :
-          StrictInterl (A (n + 1)) (B (n + 1)) := by
-        simpa [hstepA n, hstepB n] using
-          strictInterl_endpoint_sum_then_X_step
-            hstrictInterl hA_nonneg hB_nonneg
-      have hA_nonneg_next : HasNonnegCoeffs (A (n + 1)) := by
-        rw [hstepA n]
-        exact hA_nonneg.add hB_nonneg
-      have hB_nonneg_next : HasNonnegCoeffs (B (n + 1)) := by
-        rw [hstepB n]
-        exact hB_nonneg.add (hasNonnegCoeffs_X.mul hA_nonneg_next)
-      exact ⟨hstrictInterl_next, hA_nonneg_next, hB_nonneg_next⟩
-  exact strictInterl_sequence_of_endpointPairPackage hpack
+  refine strictInterl_sequence_of_endpointPairPackage
+    (sequence_of_base_and_step ⟨hbase, hA0_nonneg, hB0_nonneg⟩ fun n hP => ?_)
+  obtain ⟨h, hA, hB⟩ := hP
+  have hA' : HasNonnegCoeffs (A (n + 1)) := hstepA n ▸ hA.add hB
+  have hB' : HasNonnegCoeffs (B (n + 1)) := hstepB n ▸ hB.add (hasNonnegCoeffs_X.mul hA')
+  exact ⟨by simpa [hstepA n, hstepB n] using strictInterl_endpoint_sum_then_X_step h hA hB,
+    hA', hB'⟩
 
 /-- Real-rootedness corollary for
 `strictInterl_endpoint_sum_then_X_pair_sequence`. -/
@@ -161,22 +144,12 @@ theorem strictInterl_endpoint_X_then_sum_pair_sequence
     (hstepB : ∀ n : Nat, B (n + 1) = B n + X * A n)
     (hstepA : ∀ n : Nat, A (n + 1) = A n + B (n + 1)) :
     ∀ n : Nat, StrictInterl (A n) (B n) := by
-  have hpack : ∀ n : Nat, endpointPairPackage A B n :=
-    sequence_of_base_and_step ⟨hbase, hA0_nonneg, hB0_nonneg⟩ fun n hP => by
-      rcases hP with ⟨hstrictInterl, hA_nonneg, hB_nonneg⟩
-      have hstrictInterl_next :
-          StrictInterl (A (n + 1)) (B (n + 1)) := by
-        simpa [hstepB n, hstepA n] using
-          strictInterl_endpoint_X_then_sum_step
-            hstrictInterl hA_nonneg hB_nonneg
-      have hB_nonneg_next : HasNonnegCoeffs (B (n + 1)) := by
-        rw [hstepB n]
-        exact hB_nonneg.add (hasNonnegCoeffs_X.mul hA_nonneg)
-      have hA_nonneg_next : HasNonnegCoeffs (A (n + 1)) := by
-        rw [hstepA n]
-        exact hA_nonneg.add hB_nonneg_next
-      exact ⟨hstrictInterl_next, hA_nonneg_next, hB_nonneg_next⟩
-  exact strictInterl_sequence_of_endpointPairPackage hpack
+  refine strictInterl_sequence_of_endpointPairPackage
+    (sequence_of_base_and_step ⟨hbase, hA0_nonneg, hB0_nonneg⟩ fun n hP => ?_)
+  obtain ⟨h, hA, hB⟩ := hP
+  have hB' : HasNonnegCoeffs (B (n + 1)) := hstepB n ▸ hB.add (hasNonnegCoeffs_X.mul hA)
+  exact ⟨by simpa [hstepB n, hstepA n] using strictInterl_endpoint_X_then_sum_step h hA hB,
+    hstepA n ▸ hA.add hB', hB'⟩
 
 /-- Real-rootedness corollary for
 `strictInterl_endpoint_X_then_sum_pair_sequence`. -/

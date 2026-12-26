@@ -119,23 +119,16 @@ theorem strictTriple {n : ℕ} {f g : ℝ[X]}
     (h : IsReflectionInterlacingSeq n [f, g])
     (hf_ne : f ≠ 0) (hg_ne : g ≠ 0) :
     StrictInterl f g ∧ StrictInterl g (f.reflect n) ∧ StrictInterl f (f.reflect n) := by
-  have href_ne : f.reflect n ≠ 0 := by
-    exact fun href_zero => hf_ne (Polynomial.reflect_eq_zero_iff.mp href_zero)
+  have href_ne : f.reflect n ≠ 0 := mt Polynomial.reflect_eq_zero_iff.mp hf_ne
   have hclosed := h.closedSequence
   have hfg0 : Interl f g := by
     simpa [reflectionClosure] using
-      hclosed.interlacingSeq0.interl
-        (i := (⟨0, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n [f, g]).length))
-        (j := (⟨1, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n [f, g]).length)) (by simp)
+      hclosed.interlacingSeq0.interl (i := ⟨0, by simp [reflectionClosure]⟩)
+        (j := ⟨1, by simp [reflectionClosure]⟩) (by simp)
   have hgref0 : Interl g (f.reflect n) := by
     simpa [reflectionClosure] using
-      hclosed.interlacingSeq0.interl
-        (i := (⟨1, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n [f, g]).length))
-        (j := (⟨3, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n [f, g]).length)) (by simp)
+      hclosed.interlacingSeq0.interl (i := ⟨1, by simp [reflectionClosure]⟩)
+        (j := ⟨3, by simp [reflectionClosure]⟩) (by simp)
   exact ⟨hfg0.toStrictInterl_of_ne hf_ne hg_ne,
     hgref0.toStrictInterl_of_ne hg_ne href_ne,
     h.strictSelfReflect hf_ne⟩

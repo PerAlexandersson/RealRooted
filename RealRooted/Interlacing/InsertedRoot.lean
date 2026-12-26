@@ -130,17 +130,12 @@ theorem strictInterl_insertedRoot_iff_eval_mul_eval_neg {F : ℕ → ℝ[X]} {a 
     (∀ n, StrictInterl ((X - C a) * F n) (F (n + 1)) ∧
       ∀ r, ((X - C a) * F n).IsRoot r → ¬(F (n + 1)).IsRoot r) ↔
       ∀ n, (F n).eval a * (F (n + 1)).eval a < 0 := by
-  constructor
-  · intro h n
-    have hlin : HasPosLeadingCoeff (X - C a) :=
-      hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
-    have hroot : ((X - C a) * F n).IsRoot a := by simp [Polynomial.IsRoot.def]
-    have hs := (h n).1.eval_mul_derivative_neg_of_left_root_of_no_common
-      (hlin.mul (hpos n)) (hpos (n + 1)) (h n).2 hroot
-    simpa [derivative_mul, mul_comm] using hs
-  · intro halt n
-    exact (strictInterl_insertedRoot_sequence ha hpos hzero hlo hhi
-      hbase hbase_no hbase_neg hlocal halt n).1
+  refine ⟨fun h n => ?_, fun halt n => (strictInterl_insertedRoot_sequence ha hpos hzero hlo hhi
+    hbase hbase_no hbase_neg hlocal halt n).1⟩
+  have hs := (h n).1.eval_mul_derivative_neg_of_left_root_of_no_common
+    ((hasPosLeadingCoeff_of_monic (monic_X_sub_C a)).mul (hpos n)) (hpos (n + 1)) (h n).2
+    (root_mul_right_of_isRoot _ (root_X_sub_C.2 rfl))
+  simpa [derivative_mul, mul_comm] using hs
 
 /-- The insertion criterion also gives simple negative real roots for every
 member, including the initial member, which may be constant. -/

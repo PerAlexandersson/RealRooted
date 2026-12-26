@@ -495,26 +495,9 @@ private theorem sum_antidiagonal_triangle (m : ℕ) (f : ℕ → ℕ → ℕ →
     (∑ l ∈ range (m + 1), ∑ ij ∈ antidiagonal l, f ij.1 ij.2 (m - l)) =
       ∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
         if i + j ≤ m then f i j (m - i - j) else 0 := by
-  calc
-    (∑ l ∈ range (m + 1), ∑ ij ∈ antidiagonal l, f ij.1 ij.2 (m - l)) =
-        ∑ x ∈ (range (m + 1)).sigma antidiagonal,
-          f x.2.1 x.2.2 (m - x.1) := by
-      rw [Finset.sum_sigma']
-    _ = ∑ ij ∈ ((range (m + 1) ×ˢ range (m + 1)).filter fun ij => ij.1 + ij.2 ≤ m),
-          f ij.1 ij.2 (m - ij.1 - ij.2) := by
-      refine Finset.sum_bij (fun x _ => x.2) ?_ ?_ ?_ ?_
-      · grind [Finset.mem_antidiagonal]
-      · grind [Finset.mem_antidiagonal]
-      · intro ij hij
-        refine ⟨⟨ij.1 + ij.2, ij⟩, ?_, rfl⟩
-        grind [Finset.mem_antidiagonal]
-      · grind [Finset.mem_antidiagonal]
-    _ = ∑ ij ∈ range (m + 1) ×ˢ range (m + 1),
-          if ij.1 + ij.2 ≤ m then f ij.1 ij.2 (m - ij.1 - ij.2) else 0 := by
-      rw [Finset.sum_filter]
-    _ = ∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
-          if i + j ≤ m then f i j (m - i - j) else 0 := by
-      rw [Finset.sum_product]
+  rw [Finset.sum_sigma', ← Finset.sum_product', ← Finset.sum_filter]
+  refine Finset.sum_nbij' (fun x => x.2) (fun ij => ⟨ij.1 + ij.2, ij⟩) ?_ ?_ ?_ ?_ ?_ <;>
+    grind [Finset.mem_antidiagonal]
 
 private theorem sum_range_reverse_antidiagonal (m : ℕ) (xi : ℝ)
     (f : ℕ → ℕ → ℝ) :
