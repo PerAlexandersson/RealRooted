@@ -47,27 +47,16 @@ private theorem finiteFreeAdditiveConvolutionCoeff_evenLift_eq_generalized
       generalizedRectangularConvolutionCoeff (-(1 / 2 : ℝ)) n p q k := by
   unfold finiteFreeAdditiveConvolutionCoeff generalizedRectangularConvolutionCoeff
   rw [sum_range_two_mul_add_one_eq_sum_range_two_mul]
-  · apply Finset.sum_congr rfl
-    intro i hi
-    have hi' : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    have hin : i ≤ n := hi'.trans hk
-    have hkin : i + (k - i) ≤ n := by rwa [Nat.add_sub_of_le hi']
-    rw [show 2 * k - 2 * i = 2 * (k - i) by lia]
-    rw [finiteFreeAdditiveConvolutionGamma_even_eq_generalized n i (k - i) hkin]
-    rw [show 2 * n - 2 * i = 2 * (n - i) by lia]
-    rw [show 2 * n - 2 * (k - i) = 2 * (n - (k - i)) by lia]
-    rw [coeff_finiteFreeAdditiveEvenLift_two_mul,
-      coeff_finiteFreeAdditiveEvenLift_two_mul]
-  · intro i hi hodd
-    have hi' : i ≤ 2 * k := hi.trans (by lia)
-    have hin : i ≤ 2 * n := hi'.trans (by lia)
-    have hdesc : Odd (2 * n - i) := by
-      apply (Nat.odd_sub hin).mpr
-      exact iff_of_false
-        (Nat.not_odd_iff_even.mpr (even_two_mul n))
-        (Nat.not_even_iff_odd.mpr hodd)
-    rcases hdesc with ⟨r, hr⟩
-    rw [hr, coeff_finiteFreeAdditiveEvenLift_two_mul_add_one]
+  · refine Finset.sum_congr rfl fun i hi => ?_
+    have hi' := Finset.mem_range_succ_iff.mp hi
+    rw [show 2 * k - 2 * i = 2 * (k - i) by lia,
+      finiteFreeAdditiveConvolutionGamma_even_eq_generalized n i (k - i) (by lia),
+      show 2 * n - 2 * i = 2 * (n - i) by lia,
+      show 2 * n - 2 * (k - i) = 2 * (n - (k - i)) by lia,
+      coeff_finiteFreeAdditiveEvenLift_two_mul, coeff_finiteFreeAdditiveEvenLift_two_mul]
+  · rintro i hi ⟨r, rfl⟩
+    rw [show 2 * n - (2 * r + 1) = 2 * (n - r - 1) + 1 by lia,
+      coeff_finiteFreeAdditiveEvenLift_two_mul_add_one]
     ring
 
 private theorem finiteFreeAdditiveConvolutionCoeff_oddLift_eq_generalized
@@ -77,25 +66,16 @@ private theorem finiteFreeAdditiveConvolutionCoeff_oddLift_eq_generalized
       generalizedRectangularConvolutionCoeff (1 / 2 : ℝ) n p q k := by
   unfold finiteFreeAdditiveConvolutionCoeff generalizedRectangularConvolutionCoeff
   rw [sum_range_two_mul_add_one_eq_sum_range_two_mul]
-  · apply Finset.sum_congr rfl
-    intro i hi
-    have hi' : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    have hkin : i + (k - i) ≤ n := by rwa [Nat.add_sub_of_le hi']
-    rw [show 2 * k - 2 * i = 2 * (k - i) by lia]
-    rw [finiteFreeAdditiveConvolutionGamma_odd_eq_generalized n i (k - i) hkin]
-    rw [show 2 * n + 1 - 2 * i = 2 * (n - i) + 1 by lia]
-    rw [show 2 * n + 1 - 2 * (k - i) = 2 * (n - (k - i)) + 1 by lia]
-    rw [coeff_finiteFreeAdditiveOddLift_two_mul_add_one,
+  · refine Finset.sum_congr rfl fun i hi => ?_
+    have hi' := Finset.mem_range_succ_iff.mp hi
+    rw [show 2 * k - 2 * i = 2 * (k - i) by lia,
+      finiteFreeAdditiveConvolutionGamma_odd_eq_generalized n i (k - i) (by lia),
+      show 2 * n + 1 - 2 * i = 2 * (n - i) + 1 by lia,
+      show 2 * n + 1 - 2 * (k - i) = 2 * (n - (k - i)) + 1 by lia,
+      coeff_finiteFreeAdditiveOddLift_two_mul_add_one,
       coeff_finiteFreeAdditiveOddLift_two_mul_add_one]
-  · intro i hi hodd
-    have hi' : i ≤ 2 * k := hi.trans (by lia)
-    have hin : i ≤ 2 * n + 1 := hi'.trans (by lia)
-    have hdesc : Even (2 * n + 1 - i) := by
-      apply (Nat.even_sub hin).mpr
-      exact iff_of_false
-        (Nat.not_even_iff_odd.mpr (odd_two_mul_add_one n))
-        (Nat.not_even_iff_odd.mpr hodd)
-    rw [coeff_finiteFreeAdditiveOddLift_of_even _ hdesc]
+  · rintro i hi ⟨r, rfl⟩
+    rw [coeff_finiteFreeAdditiveOddLift_of_even _ ⟨n - r, by lia⟩]
     ring
 
 /-- Degree-`n` generalized rectangular additive convolution. -/

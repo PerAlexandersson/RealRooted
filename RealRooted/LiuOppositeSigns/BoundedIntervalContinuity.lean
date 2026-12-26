@@ -33,26 +33,14 @@ private theorem false_of_rightFamily_root_of_boundedIntervalContinuity
     (hxroot : (p + C μ * q).IsRoot x) : False := by
   have hcount := rightFamily_card_roots_Ioo_eq_zero_param
     (f := p) (g := q) (lt_trans hax hxb) hμ ha_no hsplit hb_no
-  have hp_card_zero : (p.roots.filter (fun r ↦ a < r ∧ r < b)).card = 0 := by
-    rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-    exact fun z hz hzab => hp_no z hzab.1 hzab.2 (Polynomial.isRoot_of_mem_roots hz)
-  have hfamily_card_zero :
-      ((p + C μ * q).roots.filter (fun r ↦ a < r ∧ r < b)).card = 0 :=
-    hcount.trans hp_card_zero
-  have hμ_mem : μ ∈ Set.Icc (0 : ℝ) μ := ⟨hμ.le, le_rfl⟩
-  have hfamily_ne : p + C μ * q ≠ 0 := by
-    intro hzero
-    apply ha_no μ hμ_mem
-    simp [hzero, Polynomial.IsRoot.def]
-  have hx_mem : x ∈ (p + C μ * q).roots :=
-    (Polynomial.mem_roots hfamily_ne).mpr hxroot
+  have hne : p + C μ * q ≠ 0 := fun hzero =>
+    ha_no μ ⟨hμ.le, le_rfl⟩ (by simp [hzero, Polynomial.IsRoot.def])
   have hx_filter : x ∈ (p + C μ * q).roots.filter (fun r ↦ a < r ∧ r < b) :=
-    Multiset.mem_filter.mpr ⟨hx_mem, hax, hxb⟩
-  have hfilter_zero :
-      (p + C μ * q).roots.filter (fun r ↦ a < r ∧ r < b) = 0 :=
-    Multiset.card_eq_zero.mp hfamily_card_zero
-  rw [hfilter_zero] at hx_filter
-  simp at hx_filter
+    Multiset.mem_filter.mpr ⟨(Polynomial.mem_roots hne).mpr hxroot, hax, hxb⟩
+  have hzero : (p.roots.filter (fun r ↦ a < r ∧ r < b)).card = 0 :=
+    Multiset.card_eq_zero.mpr <| Multiset.filter_eq_nil.mpr fun z hz hzab =>
+      hp_no z hzab.1 hzab.2 (Polynomial.isRoot_of_mem_roots hz)
+  exact (Multiset.card_pos_iff_exists_mem.mpr ⟨x, hx_filter⟩).ne' (hcount.trans hzero)
 
 /-- Liu's bounded-interval continuity argument forces every parity-relevant
 finite combined-root gap to have endpoints owned by opposite polynomials. -/

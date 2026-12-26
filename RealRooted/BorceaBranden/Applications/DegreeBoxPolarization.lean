@@ -598,29 +598,18 @@ theorem finiteSymbol_finOne_preserves_stability
     (f : degreeOfLE (Fin 1) ℂ (fun _ => n))
     (hf : MvUpperHalfPlaneStable f.1) :
     MvUpperHalfPlaneStableOrZero (T f) := by
-  have hdegree :
-      (uniqueAlgEquiv ℂ (Fin 1) f.1).natDegree ≤ n := by
-    rw [show (uniqueAlgEquiv ℂ (Fin 1) f.1).natDegree = f.1.degreeOf default by
-      simpa only [AlgEquiv.symm_apply_apply] using
-        (degreeOf_uniqueAlgEquiv_symm (σ := Fin 1)
-          (uniqueAlgEquiv ℂ (Fin 1) f.1)).symm]
+  have hdegree : (uniqueAlgEquiv ℂ (Fin 1) f.1).natDegree ≤ n := by
+    rw [← degreeOf_uniqueAlgEquiv_symm (σ := Fin 1), AlgEquiv.symm_apply_apply]
     exact (mem_degreeOfLE_iff_degreeOf f.1).mp f.2 default
-  have hunivariate :
-      ∀ w : ℂ, 0 < w.im →
-        (uniqueAlgEquiv ℂ (Fin 1) f.1).eval w ≠ 0 := by
-    intro w hw
-    change Polynomial.eval₂ (RingHom.id ℂ) w
-      (uniqueAlgEquiv ℂ (Fin 1) f.1) ≠ 0
-    rw [eval₂_const_uniqueAlgEquiv]
-    exact hf (fun _ => w) (fun _ => hw)
   simpa only [sourcePolarizedOperator, LinearMap.comp_apply,
     diagonalProjectionDegreeBox_comp_polarizationDegreeBoxLinearMap] using
     finiteSymbol_preserves_stability (sourcePolarizedOperator n T)
       (mvUpperHalfPlaneStable_algebraicSymbol_sourcePolarizedOperator
-        n T hSymbol) (polarizationDegreeBoxLinearMap n f) (by
-          change MvUpperHalfPlaneStable
-            (polarization n (uniqueAlgEquiv ℂ (Fin 1) f.1))
-          exact mvUpperHalfPlaneStable_polarization hdegree hunivariate)
+        n T hSymbol) (polarizationDegreeBoxLinearMap n f)
+      (mvUpperHalfPlaneStable_polarization hdegree fun w hw => by
+        change Polynomial.eval₂ (RingHom.id ℂ) w (uniqueAlgEquiv ℂ (Fin 1) f.1) ≠ 0
+        rw [eval₂_const_uniqueAlgEquiv]
+        exact hf (fun _ => w) (fun _ => hw))
 
 /-- Termwise form of the source-polarized algebraic symbol after identifying
 all polarized source variables. -/

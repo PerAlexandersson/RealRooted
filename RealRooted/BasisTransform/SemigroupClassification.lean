@@ -320,27 +320,14 @@ theorem finiteEndomorphismPower_raySemigroupEnd_X_sq (a b t : ℝ) :
     finiteEndomorphismLog_raySemigroupEnd_X_sq a b
   have hLtwo :
       (L ^ 2 : Module.End ℝ ℝ[X]) (X ^ 2) = C (2 * a * (a + b)) := by
-    rw [pow_two, mul_apply_eq_comp, hL]
-    rw [show C (2 * (a + b)) * X = (2 * (a + b)) • X by
-      rw [Polynomial.smul_eq_C_mul], LinearMap.map_smul, hLX]
-    simp only [Polynomial.smul_eq_C_mul, ← map_mul]
-    congr 1
-    ring
+    rw [pow_two, mul_apply_eq_comp, hL, C_mul', map_smul, hLX, smul_C, smul_eq_mul]
+    ring_nf
   rw [finiteEndomorphismPower, finiteEndomorphismExp_two_apply]
   change X ^ 2 + C t * L (X ^ 2) + C (t ^ 2 / 2) *
       ((L ^ 2 : Module.End ℝ ℝ[X]) (X ^ 2)) = _
   rw [hL, hLtwo, raySemigroupTransform_X_sq]
-  have hconst : C (t ^ 2 / 2) * C (2 * a * (a + b)) =
-      C (t ^ 2 * a * (a + b)) := by
-    rw [← map_mul]
-    congr 1
-    ring
-  rw [hconst]
-  have hx : C t * C (2 * (a + b)) = C (2 * t * (a + b)) := by
-    rw [← map_mul]
-    congr 1
-    ring
-  rw [← mul_assoc, hx]
+  simp only [← mul_assoc, ← C_mul]
+  ring_nf
 
 /-- The two coefficients prescribed in the finite logarithm criterion recover
 the two ray-generator parameters. -/

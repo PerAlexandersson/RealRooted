@@ -94,23 +94,15 @@ private theorem finiteOrderWeylOperatorDegreeBox_algebraicSymbol_explicit
         ∏ i ∈ Finset.univ.erase q,
           (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i := by
   have hmap : finiteOrderWeylOperatorDegreeBox q m Q κ =
-      ∑ j : Fin (m + 1),
-        leftMultiply (Q j) ∘ₗ iteratedPDerivAtDegreeBox q (j : ℕ) κ := by
+      ∑ j : Fin (m + 1), leftMultiply (Q j) ∘ₗ iteratedPDerivAtDegreeBox q (j : ℕ) κ := by
     ext p
-    simp [finiteOrderWeylOperatorDegreeBox, finiteOrderWeylOperator,
-      iteratedPDerivAtDegreeBox, leftMultiply]
-  rw [hmap]
-  have hsum : MvPolynomial.algebraicSymbol κ
-      (∑ j : Fin (m + 1), leftMultiply (Q j) ∘ₗ iteratedPDerivAtDegreeBox q (j : ℕ) κ) =
-      ∑ j : Fin (m + 1), MvPolynomial.algebraicSymbol κ
-        (leftMultiply (Q j) ∘ₗ iteratedPDerivAtDegreeBox q (j : ℕ) κ) := by
-    simp only [MvPolynomial.algebraicSymbol_eq_sum, LinearMap.sum_apply,
-      map_sum, Finset.mul_sum, Finset.sum_mul]
-    exact Finset.sum_comm
-  rw [hsum, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [algebraicSymbol_leftMultiply,
+    simp [finiteOrderWeylOperatorDegreeBox, finiteOrderWeylOperator, iteratedPDerivAtDegreeBox,
+      leftMultiply]
+  rw [hmap, MvPolynomial.algebraicSymbol_eq_sum]
+  simp only [LinearMap.sum_apply, map_sum, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← MvPolynomial.algebraicSymbol_eq_sum, algebraicSymbol_leftMultiply,
     algebraicSymbol_iteratedPDerivAtDegreeBox_eq q (j : ℕ) n κ hκ]
   ring
 

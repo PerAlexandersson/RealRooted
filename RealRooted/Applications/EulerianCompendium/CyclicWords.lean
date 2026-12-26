@@ -202,29 +202,13 @@ lemma filter_wrap_words (n : ℕ) :
   constructor
   · rintro ⟨⟨h1, h2⟩, h3, h4⟩
     obtain ⟨t, rfl⟩ : ∃ t, l = false :: t := by
-      cases l with
-      | nil => simp at h3
-      | cons x t =>
-          simp only [List.head?_cons, Option.some.injEq] at h3
-          exact ⟨t, by rw [h3]⟩
-    have ht : t.getLast? = some true := by
-      cases t with
-      | nil => simp at h4
-      | cons y s => simpa [List.getLast?_cons] using h4
-    obtain ⟨m, rfl⟩ := List.getLast?_eq_some_iff.mp ht
-    refine ⟨m, ⟨?_, ?_⟩, rfl⟩
-    · simp [List.count_append] at h1; lia
-    · simp [List.count_append] at h2; lia
+      cases l <;> simp_all
+    obtain ⟨m, rfl⟩ := List.getLast?_eq_some_iff.mp
+      (by cases t <;> simp_all : t.getLast? = some true)
+    simp [List.count_append] at h1 h2
+    exact ⟨m, ⟨by lia, by lia⟩, rfl⟩
   · rintro ⟨m, ⟨h1, h2⟩, rfl⟩
-    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-    · change List.count true (false :: (m ++ [true])) = n + 1
-      simp [List.count_append, h1]
-    · change List.count false (false :: (m ++ [true])) = n + 1
-      simp [List.count_append, h2]
-    · change (false :: (m ++ [true])).head? = some false
-      simp
-    · change (false :: (m ++ [true])).getLast? = some true
-      exact List.getLast?_eq_some_iff.mpr ⟨false :: m, by simp⟩
+    simp [List.count_append, h1, h2, List.getLast?_cons]
 
 /-- The cyclic descent polynomial on balanced lists. -/
 lemma sum_cyclic_lists (n : ℕ) :

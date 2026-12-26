@@ -166,7 +166,7 @@ private lemma eval_ne_zero_on_Icc_of_not_isRoot {p : ℝ[X]} {a b : ℝ}
   exact hinside x (lt_of_le_of_ne hx.1 hxa.symm) (lt_of_le_of_ne hx.2 hxb) hroot
 
 /-- A root-free interval cannot support the positive boundary-ratio extremum. -/
-private lemma false_of_boundary_ratio_on_root_free_interval
+private theorem false_of_boundary_ratio_on_root_free_interval
     {p g : ℝ[X]} {a b m : ℝ}
     (hab : a < b) (ha : g.IsRoot a) (hb : g.IsRoot b)
     (hm : m ∈ Set.Ioo a b) (hmid : g.eval m * p.eval m < 0)
@@ -178,20 +178,14 @@ private lemma false_of_boundary_ratio_on_root_free_interval
     (g.continuous.continuousOn.div p.continuous.continuousOn hp_ne).neg
   have hend : (fun y : ℝ ↦ -(g.eval y / p.eval y)) a =
       (fun y : ℝ ↦ -(g.eval y / p.eval y)) b := by
-    have hga : g.eval a = 0 := by simpa [Polynomial.IsRoot.def] using ha
-    have hgb : g.eval b = 0 := by simpa [Polynomial.IsRoot.def] using hb
-    simp [hga, hgb]
+    simp [ha.eq_zero, hb.eq_zero]
   obtain ⟨c, hc, hlocal⟩ := exists_isLocalExtr_Ioo hab hcont hend
   have hprod : g.eval c * p.eval c < 0 := by
-    have hno_mul : ∀ x, a < x → x < b → (g * p).eval x ≠ 0 := by
-      intro x hax hxb
-      simpa only [eval_mul] using
-        mul_ne_zero (hg_ne x hax hxb) (hp_ne x ⟨hax.le, hxb.le⟩)
-    simpa only [eval_mul] using
-      eval_neg_of_eval_neg_of_no_roots hm hc (by simpa only [eval_mul] using hmid) hno_mul
-  have hpc : p.eval c ≠ 0 := hp_ne c ⟨hc.1.le, hc.2.le⟩
+    simpa only [eval_mul] using eval_neg_of_eval_neg_of_no_roots (p := g * p) hm hc
+      (by simpa only [eval_mul] using hmid) fun x hax hxb => by
+        simpa only [eval_mul] using mul_ne_zero (hg_ne x hax hxb) (hp_ne x ⟨hax.le, hxb.le⟩)
   exact false_of_localExtr_neg_eval_div_eval_pos_of_add_left_family_of_no_common
-    hfamily hno hlocal (pos_neg_div_of_mul_neg hpc hprod)
+    hfamily hno hlocal (pos_neg_div_of_mul_neg (hp_ne c ⟨hc.1.le, hc.2.le⟩) hprod)
 
 /-- Recursive root-picker: if a polynomial `F` has a root strictly between each
 consecutive pair of a sorted real list `rs`, we can package these roots as a

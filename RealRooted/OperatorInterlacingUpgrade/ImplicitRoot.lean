@@ -51,34 +51,14 @@ theorem finRootPolynomial_shift_eq_sub_mul_div
     {n : ℕ} (r : Fin n → ℝ) (i : Fin n) (s : ℝ) :
     finRootPolynomial (Function.update r i (r i + s)) =
       finRootPolynomial r - C s * (finRootPolynomial r / (X - C (r i))) := by
-  let q : ℝ[X] := finRootPolynomial r / (X - C (r i))
-  have hroot : (finRootPolynomial r).IsRoot (r i) := by
-    rw [Polynomial.IsRoot.def, finRootPolynomial_eq_prod, eval_prod]
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    simp
-  have hfactor : (X - C (r i)) * q = finRootPolynomial r := IsRoot.mul_div_eq hroot
-  have hprod : (X - C (r i)) *
-      ∏ j ∈ (Finset.univ : Finset (Fin n)).erase i, (X - C (r j)) =
-      finRootPolynomial r := by
-    rw [finRootPolynomial_eq_prod]
-    exact
-      (Finset.mul_prod_erase Finset.univ (fun j => X - C (r j)) (Finset.mem_univ i))
-  have hq : q = ∏ j ∈ (Finset.univ : Finset (Fin n)).erase i, (X - C (r j)) := by
-    apply mul_left_cancel₀ (X_sub_C_ne_zero (r i))
-    rw [hfactor, hprod]
-  have hrest :
-      (∏ j ∈ (Finset.univ : Finset (Fin n)).erase i,
-        (X - C ((Function.update r i (r i + s)) j))) =
-        ∏ j ∈ (Finset.univ : Finset (Fin n)).erase i, (X - C (r j)) := by
-    apply Finset.prod_congr rfl
-    intro j hj
-    simp [Function.update, Finset.ne_of_mem_erase hj]
-  rw [finRootPolynomial_eq_prod]
-  rw [← Finset.mul_prod_erase (Finset.univ : Finset (Fin n))
-    (fun j => X - C ((Function.update r i (r i + s)) j)) (Finset.mem_univ i)]
-  rw [Function.update_self, hrest, ← hq, map_add]
-  change _ = finRootPolynomial r - C s * q
-  rw [← hfactor]
+  have hprod := Finset.mul_prod_erase Finset.univ (fun j => X - C (r j)) (Finset.mem_univ i)
+  have hrest : (∏ j ∈ (Finset.univ : Finset (Fin n)).erase i,
+      (X - C ((Function.update r i (r i + s)) j))) =
+      ∏ j ∈ (Finset.univ : Finset (Fin n)).erase i, (X - C (r j)) :=
+    Finset.prod_congr rfl fun j hj => by simp [Function.update, Finset.ne_of_mem_erase hj]
+  rw [finRootPolynomial_eq_prod, finRootPolynomial_eq_prod, ← hprod,
+    mul_div_cancel_left₀ _ (X_sub_C_ne_zero _),
+    ← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self, hrest, map_add]
   ring
 
 private theorem finRootPolynomial_div_factor_eq_delete

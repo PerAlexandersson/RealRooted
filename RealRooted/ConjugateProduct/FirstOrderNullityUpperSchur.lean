@@ -43,32 +43,14 @@ theorem finrank_ker_schurPolynomialMatrix_eq_radial
       Module.finrank ℂ (LinearMap.ker
         ((radialSchurMatrix c d k).map (eval r)).mulVecLin) := by
   classical
-  let D : Matrix (Fin k) (Fin k) ℂ := diagonal fun i => r ^ i.val
-  let A := (evalRingHom r).mapMatrix
-    (radialSchurMatrix c d k)
-  have hD : IsUnit D := by
-    apply (isUnit_iff_isUnit_det D).mpr
-    apply isUnit_iff_ne_zero.mpr
-    rw [det_diagonal]
-    exact Finset.prod_ne_zero_iff.mpr fun i _ => pow_ne_zero _ hr
-  have hrow : (schurPolynomialMatrix c d k).map (eval r) =
-      D * A := by
-    change (evalRingHom r).mapMatrix _ = _
-    rw [schurPolynomialMatrix_eq_diagonal_mul c hk, map_mul]
-    congr 1
-    apply Matrix.ext
-    intro i j
-    by_cases h : i = j
-    · subst j
-      simp [D]
-    · simp [D, h]
-  have hker : LinearMap.ker
-      ((schurPolynomialMatrix c d k).map (eval r)).mulVecLin =
-        LinearMap.ker A.mulVecLin := by
-    rw [hrow, mulVecLin_mul]
-    exact LinearMap.ker_comp_of_ker_eq_bot _
-      (LinearMap.ker_eq_bot.mpr (mulVec_injective_iff_isUnit.mpr hD))
-  exact congrArg (fun S : Submodule ℂ (Fin k → ℂ) => Module.finrank ℂ S) hker
+  have hD : IsUnit (diagonal fun i : Fin k => r ^ i.val) :=
+    isUnit_diagonal.mpr (Pi.isUnit_iff.mpr fun i => (pow_ne_zero _ hr).isUnit)
+  have hrow := Matrix.map_mul (f := evalRingHom r)
+    (L := diagonal fun i : Fin k => (X : ℂ[X]) ^ i.val) (M := radialSchurMatrix c d k)
+  rw [← schurPolynomialMatrix_eq_diagonal_mul c hk] at hrow
+  simp only [coe_evalRingHom, Matrix.diagonal_map eval_zero, eval_pow, eval_X] at hrow
+  rw [hrow, mulVecLin_mul, LinearMap.ker_comp_of_ker_eq_bot _
+    (LinearMap.ker_eq_bot.mpr (mulVec_injective_iff_isUnit.mpr hD))]
 
 private theorem finrank_ker_schurPolynomialMatrix_le_gcd_of_degree
     {p : ℂ[X]} (hp : p ≠ 0) {n : ℕ} (hn : p.natDegree = n) {r : ℂ} (hr : r ≠ 0) :

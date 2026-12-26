@@ -24,34 +24,14 @@ theorem ferrersRecurrenceRhs_mvRealStable {n : ℕ}
     (hzeroOne : Matrix.IsZeroOne A)
     (hP : MvRealStable (ferrersPermanent (Matrix.deleteLast A))) :
     MvRealStable (ferrersRecurrenceRhs A) := by
-  let f : Option (Sum (Fin n) (Fin n)) →
-      Sum (Fin (n + 1)) (Fin (n + 1)) :=
-    fun u => u.elim (Sum.inr (Fin.last n)) embedSmallVariable
   have hoperator :=
     hP.positive_C_mul_add_fresh_mul_directionalPDeriv
       (ferrersActiveWeight A) (ferrersActiveWeight_nonneg hzeroOne)
       (ferrersZeroWeight A) (ferrersZeroWeight_pos hzeroOne)
-  have hrenamed := hoperator.rename f
-  have hinner :
-      MvPolynomial.rename f
-          (MvPolynomial.C (ferrersZeroWeight A) *
-              MvPolynomial.rename some
-                (ferrersPermanent (Matrix.deleteLast A)) +
-            MvPolynomial.X none *
-              MvPolynomial.rename some
-                (directionalPDeriv (ferrersActiveWeight A)
-                  (ferrersPermanent (Matrix.deleteLast A)))) =
-        MvPolynomial.C (ferrersZeroWeight A) *
-            MvPolynomial.rename embedSmallVariable
-              (ferrersPermanent (Matrix.deleteLast A)) +
-          MvPolynomial.X (Sum.inr (Fin.last n)) *
-            MvPolynomial.rename embedSmallVariable
-              (directionalPDeriv (ferrersActiveWeight A)
-                (ferrersPermanent (Matrix.deleteLast A))) := by
-    simp [f, MvPolynomial.rename_rename, Function.comp_def]
-  rw [hinner] at hrenamed
   unfold ferrersRecurrenceRhs
-  exact (MvRealStable.X (Sum.inl (Fin.last n))).mul hrenamed
+  refine (MvRealStable.X (Sum.inl (Fin.last n))).mul ?_
+  simpa [MvPolynomial.rename_rename, Function.comp_def] using hoperator.rename
+    (fun u : Option (Sum (Fin n) (Fin n)) => u.elim (Sum.inr (Fin.last n)) embedSmallVariable)
 
 end
 
