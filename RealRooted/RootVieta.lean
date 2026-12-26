@@ -153,26 +153,14 @@ theorem eq_prod_one_add {p : Polynomial ℝ}
     (hnz : ∀ ξ ∈ p.roots, ξ ≠ 0) (ha0 : p.coeff 0 = 1) :
     p = (p.roots.map (fun ξ => 1 + C (-(1 / ξ)) * X)).prod := by
   have hfac := C_leadingCoeff_mul_prod_multiset_X_sub_C hcard
-  have hmap : (p.roots.map (fun ξ => X - C ξ)).prod
-      = (p.roots.map (fun ξ => C (-ξ))).prod
-        * (p.roots.map (fun ξ => 1 + C (-(1 / ξ)) * X)).prod := by
-    rw [← Multiset.prod_map_mul]
-    refine congrArg Multiset.prod (Multiset.map_congr rfl (fun ξ hξ => ?_))
-    exact X_sub_C_eq (hnz ξ hξ)
-  have hC : (p.roots.map (fun ξ => C (-ξ))).prod
-      = C ((p.roots.map (fun ξ => -ξ)).prod) := by
-    rw [map_multiset_prod, Multiset.map_map]
-    rfl
   have hconst : p.leadingCoeff * (p.roots.map (fun ξ => -ξ)).prod = 1 := by
     rwa [← coeff_zero_eq, ← coeff_eq_of_card hcard 0]
-  calc p = C p.leadingCoeff * (p.roots.map (fun ξ => X - C ξ)).prod := hfac.symm
-    _ = C p.leadingCoeff * (C ((p.roots.map (fun ξ => -ξ)).prod)
-          * (p.roots.map (fun ξ => 1 + C (-(1 / ξ)) * X)).prod) := by rw [hmap, hC]
-    _ = C (p.leadingCoeff * (p.roots.map (fun ξ => -ξ)).prod)
-          * (p.roots.map (fun ξ => 1 + C (-(1 / ξ)) * X)).prod := by
-        rw [C_mul]; ring
-    _ = (p.roots.map (fun ξ => 1 + C (-(1 / ξ)) * X)).prod := by
-        rw [hconst, map_one, one_mul]
+  have hC := congrArg C hconst
+  rw [C_mul, map_multiset_prod, Multiset.map_map, Function.comp_def,
+    map_one] at hC
+  conv_lhs => rw [← hfac]
+  rw [Multiset.map_congr rfl fun ξ hξ => X_sub_C_eq (hnz ξ hξ), Multiset.prod_map_mul,
+    ← mul_assoc, hC, one_mul]
 
 end
 

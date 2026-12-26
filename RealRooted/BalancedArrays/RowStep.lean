@@ -194,23 +194,17 @@ theorem sign_limit {b : ℝ[X]} {y A A' : ℝ} {F G : ℝ → ℝ[X]}
   by_contra hA'
   push Not at hA'
   set σ := (-1 : ℝ) ^ rootCount b y
-  have h1 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), σ * (F ε).eval y < 0 :=
-    (hFt.const_mul σ).eventually (gt_mem_nhds hA)
-  have h2 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < σ * (G ε).eval y :=
-    (hGt.const_mul σ).eventually (lt_mem_nhds hA')
-  have h3 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε ∈ Set.Ioo 0 1 := Ioo_mem_nhdsGT (by norm_num)
-  obtain ⟨ε, h1, h2, h3⟩ := (h1.and (h2.and h3)).exists
-  have hFy : (F ε).eval y ≠ 0 := fun h => by rw [h, mul_zero] at h1; exact lt_irrefl _ h1
-  have hGy : (G ε).eval y ≠ 0 := fun h => by rw [h, mul_zero] at h2; exact lt_irrefl _ h2
-  have hF0 : F ε ≠ 0 := fun h => hFy (by simp [h])
-  have hG0 : G ε ≠ 0 := fun h => hGy (by simp [h])
-  have hcF := ((hF ε h3.1 h3.2).rootCount_eq_succ_iff hFy).2 h1
-  have hcG : rootCount (G ε) y = rootCount b y := by
-    rcases (hG ε h3.1 h3.2).sign hGy with ⟨h, -⟩ | ⟨-, h⟩
-    · exact h
-    · exact absurd h (not_lt.2 h2.le)
-  have := (rootCount_bounds_of_strictInterl (hFG ε h3.1 h3.2 hF0 hG0) y).1
-  lia
+  obtain ⟨ε, h1, h2, h3, h4⟩ := (((hFt.const_mul σ).eventually (gt_mem_nhds hA)).and
+    (((hGt.const_mul σ).eventually (lt_mem_nhds hA')).and
+      (Ioo_mem_nhdsGT one_pos))).exists
+  have hFy : (F ε).eval y ≠ 0 := fun h => by simp [h] at h1
+  have hGy : (G ε).eval y ≠ 0 := fun h => by simp [h] at h2
+  have hcF := ((hF ε h3 h4).rootCount_eq_succ_iff hFy).2 h1
+  rcases (hG ε h3 h4).sign hGy with ⟨hcG, -⟩ | ⟨-, h⟩
+  · have := (rootCount_bounds_of_strictInterl (hFG ε h3 h4 (fun h => hFy (by simp [h]))
+      fun h => hGy (by simp [h])) y).1
+    lia
+  · exact absurd h (not_lt.2 h2.le)
 
 /-! ### The ratio step -/
 

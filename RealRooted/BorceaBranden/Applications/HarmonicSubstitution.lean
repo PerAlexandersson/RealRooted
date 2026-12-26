@@ -39,25 +39,13 @@ theorem eval_harmonicClear {Q : MvPolynomial (Fin 2) ℂ} {b : ℕ}
     eval (fun o => Option.elim o z ![x, y]) (harmonicClear Q) =
       ((x + z) * (y + z)) ^ b *
         eval ![x * z / (x + z), y * z / (y + z)] Q := by
-  let d := (x + z) * (y + z)
-  let u : Fin 2 → ℂ := ![x * z / (x + z), y * z / (y + z)]
-  calc
-    eval (fun o => Option.elim o z ![x, y]) (harmonicClear Q) =
-        eval ![x * z * (y + z), y * z * (x + z)] Q := by
-      change aeval (fun o => Option.elim o z ![x, y])
-          (aeval _ Q) = _
-      rw [comp_aeval_apply]
-      change eval _ Q = eval _ Q
-      apply congrArg (fun v : Fin 2 → ℂ => eval v Q)
-      funext i
-      fin_cases i <;> simp
-    _ = eval (fun i => d * u i) Q := by
-      apply congrArg (fun v : Fin 2 → ℂ => eval v Q)
-      funext i
-      fin_cases i <;> simp [d, u] <;> field_simp [hxz, hyz]
-    _ = d ^ b * eval u Q := hQ.eval_smul d u
-    _ = ((x + z) * (y + z)) ^ b *
-        eval ![x * z / (x + z), y * z / (y + z)] Q := rfl
+  rw [← hQ.eval_smul ((x + z) * (y + z)) ![x * z / (x + z), y * z / (y + z)]]
+  change aeval (fun o => Option.elim o z ![x, y]) (aeval _ Q) = _
+  rw [comp_aeval_apply]
+  change eval _ Q = eval _ Q
+  congr 2
+  funext i
+  fin_cases i <;> simp <;> field_simp [hxz, hyz]
 
 end
 

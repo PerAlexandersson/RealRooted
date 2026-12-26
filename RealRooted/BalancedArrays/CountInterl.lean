@@ -256,22 +256,16 @@ private theorem sum_left_aux {ι : Type*} (s : Finset ι) {f : ℝ[X]} {g : ι �
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s has ih =>
-    rw [Finset.sum_insert has]
-    have ih' := ih (fun i hi => hc i (Finset.mem_insert_of_mem hi))
-      (fun i hi => hg i (Finset.mem_insert_of_mem hi))
+    simp only [Finset.sum_insert has, Finset.forall_mem_insert] at hc hg ⊢
     by_cases hga : g a = 0
-    · rcases ih' with h0 | h1
-      · exact Or.inl fun i hi => (Finset.mem_insert.mp hi).elim (· ▸ hga) (h0 i)
-      · simpa [hga] using Or.inr h1
-    · obtain ⟨hfa, hpa⟩ := hg a (Finset.mem_insert_self a s) hga
-      have hca := hc a (Finset.mem_insert_self a s)
-      have ht : StrictInterl f (C (c a) * g a) := hfa.C_mul_right hca.ne'
-      have htp : HasPosLeadingCoeff (C (c a) * g a) := hasPosLeadingCoeff_C_mul hca hpa
-      right
-      rcases ih' with h0 | ⟨hs, hsp⟩
+    · simpa [hga] using ih hc.2 hg.2
+    · obtain ⟨hfa, hpa⟩ := hg.1 hga
+      have htp := hasPosLeadingCoeff_C_mul hc.1 hpa
+      rcases ih hc.2 hg.2 with h0 | ⟨hs, hsp⟩
       · rw [Finset.sum_eq_zero fun i hi => by simp [h0 i hi], add_zero]
-        exact ⟨ht, htp⟩
-      · exact ⟨StrictInterl.add_of_left ht hs htp hsp, (htp.add_and_natDegree hsp).1⟩
+        exact Or.inr ⟨hfa.C_mul_right hc.1.ne', htp⟩
+      · exact Or.inr ⟨.add_of_left (hfa.C_mul_right hc.1.ne') hs htp hsp,
+          (htp.add_and_natDegree hsp).1⟩
 
 private theorem sum_right_aux {ι : Type*} (s : Finset ι) {f : ℝ[X]} {g : ι → ℝ[X]}
     {c : ι → ℝ} (hc : ∀ i ∈ s, 0 < c i)
@@ -284,22 +278,16 @@ private theorem sum_right_aux {ι : Type*} (s : Finset ι) {f : ℝ[X]} {g : ι 
   | empty => simp
   | insert a s has ih =>
     rw [Finset.sum_insert has]
-    have ih' := ih (fun i hi => hc i (Finset.mem_insert_of_mem hi))
-      (fun i hi => hg i (Finset.mem_insert_of_mem hi))
+    rw [Finset.forall_mem_insert] at hc hg
     by_cases hga : g a = 0
-    · rcases ih' with h0 | h1
-      · exact Or.inl fun i hi => (Finset.mem_insert.mp hi).elim (· ▸ hga) (h0 i)
-      · simpa [hga] using Or.inr h1
-    · obtain ⟨hfa, hpa⟩ := hg a (Finset.mem_insert_self a s) hga
-      have hca := hc a (Finset.mem_insert_self a s)
-      have ht : StrictInterl (C (c a) * g a) f := hfa.C_mul_left hca.ne'
-      have htp : HasPosLeadingCoeff (C (c a) * g a) := hasPosLeadingCoeff_C_mul hca hpa
-      right
-      rcases ih' with h0 | ⟨hs, hsp⟩
+    · simpa [hga] using ih hc.2 hg.2
+    · obtain ⟨hfa, hpa⟩ := hg.1 hga
+      have htp := hasPosLeadingCoeff_C_mul hc.1 hpa
+      have ht := hfa.C_mul_left hc.1.ne'
+      rcases ih hc.2 hg.2 with h0 | ⟨hs, hsp⟩
       · rw [Finset.sum_eq_zero fun i hi => by simp [h0 i hi], add_zero]
-        exact ⟨ht, htp⟩
-      · exact ⟨StrictInterl.add_of_right_of_posLeadingCoeff ht hs htp hsp,
-          (htp.add_and_natDegree hsp).1⟩
+        exact .inr ⟨ht, htp⟩
+      · exact .inr ⟨.add_of_right_of_posLeadingCoeff ht hs htp hsp, (htp.add_and_natDegree hsp).1⟩
 
 private theorem exists_ne_zero_of_sum_ne_zero {ι : Type*} {s : Finset ι} {g : ι → ℝ[X]}
     {c : ι → ℝ} (hS : ∑ i ∈ s, C (c i) * g i ≠ 0) : ∃ i ∈ s, g i ≠ 0 := by

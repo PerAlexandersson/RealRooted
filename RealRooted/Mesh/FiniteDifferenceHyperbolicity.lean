@@ -257,20 +257,12 @@ theorem exists_nonreal_zero_eval_exp {p : ℂ[X]}
     ∃ y : ℂ, y.im ≠ 0 ∧ p.eval (Complex.exp y) = 0 := by
   have hz : ∃ z : ℂ, p.eval z = 0 ∧ z ≠ 0 := by
     by_contra h
-    have hroot : ∀ z : ℂ, p.eval z = 0 → z = 0 := by
-      intro z hz
-      by_contra hne
-      exact h ⟨z, hz, hne⟩
+    push Not at h
     apply hp
-    rw [eq_monomial_of_roots_eq_zero p hroot]
-    intro i hi j hj
-    have hi' : p.roots.card = i := by
-      by_contra hne
-      simp [coeff_monomial, hne] at hi
-    have hj' : p.roots.card = j := by
-      by_contra hne
-      simp [coeff_monomial, hne] at hj
-    exact hi'.symm.trans hj'
+    rw [eq_monomial_of_roots_eq_zero p h]
+    refine (Set.subsingleton_singleton (a := p.roots.card)).anti fun i hi => ?_
+    by_contra hne
+    exact hi (by simp [coeff_monomial, Ne.symm hne])
   obtain ⟨z, hz, hne⟩ := hz
   refine ⟨Complex.log z + 2 * Real.pi * Complex.I, ?_, ?_⟩
   · have hbound := Complex.neg_pi_lt_log_im z

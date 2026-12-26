@@ -253,6 +253,11 @@ theorem rootCount_dilate_le_add_one {P : ℝ[X]} {q : ℝ} (hq : 1 < q) (hnd : P
   rw [h4, Multiset.card_add]
   lia
 
+/-- A polynomial with only negative roots has no root above a nonnegative point. -/
+private theorem rootCount_eq_zero_of_roots_neg {p : ℝ[X]} (hp : ∀ r ∈ p.roots, r < 0) {x : ℝ}
+    (hx : 0 ≤ x) : rootCount p x = 0 :=
+  Multiset.card_eq_zero.2 (Multiset.filter_eq_nil.2 fun r hr => not_lt.2 ((hp r hr).le.trans hx))
+
 /-- **`P ≪ P(q t)`** for a nonzero split polynomial with simple negative roots separated by the
 factor `q > 1` (`r < t` roots implies `r < q t`).  The conclusion includes that `P` and `P(q t)`
 have no common root. -/
@@ -262,30 +267,19 @@ theorem strictInterl_comp_C_mul_X_self {P : ℝ[X]} (hP : P ≠ 0) (hs : P.Split
     StrictInterl P (P.comp (C q * X)) ∧ ∀ x, P.IsRoot x → ¬ (P.comp (C q * X)).IsRoot x := by
   have hq0 : 0 < q := by linarith
   have hg0 : P.comp (C q * X) ≠ 0 := by
-    intro h
-    have := congrArg (fun p => p.comp (C q⁻¹ * X)) h
-    simp only [comp_assoc, zero_comp, mul_comp, C_comp, X_comp, ← mul_assoc, ← C_mul,
-      mul_inv_cancel₀ hq0.ne', C_1, one_mul, comp_X] at this
-    exact hP this
+    rw [Ne, comp_eq_zero_iff]
+    simp [hP, hq0.ne']
   have hgs : (P.comp (C q * X)).Splits :=
     hs.comp_of_natDegree_le_one ((natDegree_C_mul_le _ _).trans natDegree_X_le)
   refine ⟨strictInterl_of_rootCount_bounds hP hs hg0 hgs fun x => ?_, fun x hPx hcx => ?_⟩
   · rw [rootCount_comp_C_mul_X P hq0]
     by_cases hx : x < 0
-    · refine ⟨rootCount_anti P (by nlinarith), rootCount_dilate_le_add_one hq hnd hgap hx⟩
-    · have hz : ∀ y, 0 ≤ y → rootCount P y = 0 := fun y hy => by
-        unfold rootCount
-        rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-        intro r hr
-        have := hneg r hr
-        linarith
-      rw [hz x (not_lt.mp hx), hz (q * x) (by nlinarith [not_lt.mp hx])]
-      simp
-  · have hxr : x < 0 := hneg x ((mem_roots hP).mpr hPx)
-    have hqx : q * x ∈ P.roots := by
-      rw [mem_roots hP]
-      simpa [IsRoot.def, eval_comp] using hcx
-    have := hgap (q * x) hqx x ((mem_roots hP).mpr hPx) (by nlinarith)
+    · exact ⟨rootCount_anti P (by nlinarith), rootCount_dilate_le_add_one hq hnd hgap hx⟩
+    · simp [rootCount_eq_zero_of_roots_neg hneg (not_lt.mp hx),
+        rootCount_eq_zero_of_roots_neg hneg (show 0 ≤ q * x by nlinarith [not_lt.mp hx])]
+  · have hxr := hneg x ((mem_roots hP).mpr hPx)
+    have := hgap (q * x) ((mem_roots hP).mpr (by simpa [IsRoot.def, eval_comp] using hcx)) x
+      ((mem_roots hP).mpr hPx) (by nlinarith)
     nlinarith
 
 /-! ## R7: `B = A - c (1 - X) G` -/
@@ -297,28 +291,22 @@ theorem rootCountGe_le_rootCount_of_isRoot_of_eq_sub {G A B : ℝ[X]} {c : ℝ}
     (hGlc : 0 < G.leadingCoeff) (hBlc : 0 < B.leadingCoeff) (hc : 0 < c)
     (hB : B = A - C c * (1 - X) * G) {r : ℝ} (hAr : A.IsRoot r) (hr : r < 1) :
     rootCountGe A r ≤ rootCount B r := by
-  have hGr : ¬ G.IsRoot r := hno r hAr
+  have hGr := hno r hAr
   have hGr' : G.eval r ≠ 0 := hGr
+  have hcr : 0 < c * (1 - r) := mul_pos hc (by linarith)
   have hBr : B.eval r = -(c * (1 - r) * G.eval r) := by
-    rw [hB]
-    simp only [eval_sub, eval_mul, eval_C, eval_sub, eval_one, eval_X]
-    rw [hAr.eq_zero]
-    ring
-  have hBr0 : B.eval r ≠ 0 := by
-    rw [hBr]
-    exact neg_ne_zero.mpr (mul_ne_zero (mul_pos hc (by linarith)).ne' hGr')
+    simp [hB, hAr.eq_zero]
   have s1 := neg_one_pow_rootCount_mul_eval_pos hGB.1.2 hGlc hGr'
-  have s2 := neg_one_pow_rootCount_mul_eval_pos hGB.2.1.2 hBlc hBr0
+  have s2 := neg_one_pow_rootCount_mul_eval_pos hGB.2.1.2 hBlc (x := r)
+    (by simp [hBr, hcr.ne', hGr'])
   have hb := rootCount_bounds_of_strictInterl hGB r
   have h3 := (rootCountGe_bounds_of_strictInterl hGA r).2
-  rw [rootCountGe_eq_rootCount_of_not_isRoot hGr] at h3
-  have hcr : 0 < c * (1 - r) := mul_pos hc (by linarith)
+  have h4 := rootCount_le_rootCountGe G r
+  rw [rootCountGe_eq_rootCount_of_not_isRoot hGr] at h3 h4
   have hne : rootCount B r ≠ rootCount G r := by
     intro heq
     rw [heq, hBr] at s2
     nlinarith
-  have := rootCount_le_rootCountGe G r
-  rw [rootCountGe_eq_rootCount_of_not_isRoot hGr] at this
   lia
 
 /-- **R7.**  Let `G ≪ A` with no common root and `G ≪ B`, all with positive leading
@@ -401,13 +389,6 @@ theorem strictInterl_of_rootCount_shift {f g : ℝ[X]} (hf : f ≠ 0) (hfs : f.S
     (h₁ : ∀ x < 0, rootCountGe f x ≤ rootCount g x)
     (h₂ : ∀ x < 0, rootCountGe g x ≤ rootCount f x + 1) :
     StrictInterl f g ∧ ∀ x, g.IsRoot x → ¬ f.IsRoot x := by
-  have hpos : ∀ {p : ℝ[X]}, (∀ r ∈ p.roots, r < 0) → ∀ x, 0 ≤ x → rootCount p x = 0 := by
-    intro p hp x hx
-    unfold rootCount
-    rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-    intro r hr
-    have := hp r hr
-    linarith
   have hb : ∀ x, rootCount f x ≤ rootCount g x ∧ rootCount g x ≤ rootCount f x + 1 := by
     intro x
     by_cases hx : x < 0
@@ -416,8 +397,8 @@ theorem strictInterl_of_rootCount_shift {f g : ℝ[X]} (hf : f ≠ 0) (hfs : f.S
       have := h₁ x hx
       have := h₂ x hx
       lia
-    · rw [hpos hfr x (not_lt.mp hx), hpos hgr x (not_lt.mp hx)]
-      simp
+    · simp [rootCount_eq_zero_of_roots_neg hfr (not_lt.mp hx),
+        rootCount_eq_zero_of_roots_neg hgr (not_lt.mp hx)]
   refine ⟨strictInterl_of_rootCount_bounds hf hfs hg hgs hb, fun x hgx hfx => ?_⟩
   have hx : x < 0 := hgr x ((mem_roots hg).mpr hgx)
   have a1 := rootCount_add_one_le_rootCountGe hf hfx

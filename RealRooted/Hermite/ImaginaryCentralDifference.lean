@@ -173,26 +173,17 @@ private lemma eval_complexify_imaginary_shift (h : ℝ) (p : ℝ[X]) (z : ℂ) :
       (complexify (imaginaryShiftRealPart h p)).eval z +
         Complex.I * h * (complexify (imaginaryCentralDifference h p)).eval z := by
   rw [eval_add_eq_sum_hasseDeriv]
-  have hdegree : (complexify p).natDegree = p.natDegree := by
-    exact Polynomial.natDegree_map_eq_of_injective Complex.ofRealHom.injective p
+  have hdegree : (complexify p).natDegree = p.natDegree :=
+    natDegree_map_eq_of_injective Complex.ofRealHom.injective p
   rw [hdegree, sum_even_odd_split]
   · simp only [imaginaryShiftRealPart, imaginaryCentralDifference, complexify,
       Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_C, hasseDeriv_map,
-      eval_finsetSum, eval_mul, eval_C, Complex.ofRealHom_eq_coe]
-    congr 1
-    · apply Finset.sum_congr rfl
-      intro k _
-      rw [pow_I_mul_even]
-      ring
-    · rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [pow_I_mul_odd]
-      push_cast
-      ring
-  · intro k hk
-    rw [hasseDeriv_eq_zero_of_lt_natDegree _ _ (by simpa [hdegree] using hk), eval_zero,
-      zero_mul]
+      eval_finsetSum, eval_mul, eval_C, Complex.ofRealHom_eq_coe, pow_I_mul_even,
+      pow_I_mul_odd, Finset.mul_sum]
+    congr 1 <;> refine Finset.sum_congr rfl fun k _ => ?_ <;> push_cast <;> ring
+  · exact fun k hk => by
+      rw [hasseDeriv_eq_zero_of_lt_natDegree _ _ (by simpa [hdegree] using hk), eval_zero,
+        zero_mul]
 
 /-- Complex evaluation of the imaginary central difference is the normalized difference of the
 two imaginary shifts. -/

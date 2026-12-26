@@ -280,23 +280,17 @@ lemma eq_zero_of_sum_smul_diagramSchurPoly_eq_zero {S : Type*} [CommRing S] {d :
   simp only [map_zero, map_sum, LinearMap.map_smul,
     homogeneousComponent_of_mem ((mem_homogeneousSubmodule _ _).mpr isHomogeneous_diagramSchurPoly),
     smul_ite, smul_zero, ← Finset.sum_filter] at hhom
-  have hpart : ∑ ν : μ₀.card.Partition,
-      (if YoungDiagram.ofPartition ν ∈ s then c (YoungDiagram.ofPartition ν) else 0) •
-        schurPoly (Fin d) S ν = 0 := by
-    simp only [ite_smul, zero_smul, ← Finset.sum_filter]
-    rw [← hhom]
-    exact Finset.sum_bij (fun ν _ ↦ YoungDiagram.ofPartition ν)
-      (fun ν hν ↦ mem_filter.mpr
-        ⟨(mem_filter.mp hν).2, (YoungDiagram.card_ofPartition ν).symm⟩)
-      (fun _ _ _ _ h ↦ YoungDiagram.ofPartition_injective h)
-      (fun μ hμ ↦ ⟨μ.toPartition (mem_filter.mp hμ).2.symm, mem_filter.mpr
-        ⟨mem_univ _, by rw [YoungDiagram.ofPartition_toPartition]; exact (mem_filter.mp hμ).1⟩,
-        YoungDiagram.ofPartition_toPartition _⟩)
-      fun ν _ ↦ by rw [schurPoly_eq_rename, rename_diagramSchurPoly]
   have hli := Fintype.linearIndependent_iff.mp
-    (linearIndependent_schurPoly (σ := Fin d) (R := S) (by simpa using hd)) _ hpart
-    (shapePartition μ₀)
-  rwa [ofPartition_shapePartition, ite_eq_left hμ₀] at hli
+    (linearIndependent_schurPoly (σ := Fin d) (R := S) (by simpa using hd))
+    (fun ν => if ofPartition ν ∈ s then c (ofPartition ν) else 0) ?_ (shapePartition μ₀)
+  · rwa [ofPartition_shapePartition, ite_eq_left hμ₀] at hli
+  · simp only [ite_smul, zero_smul, ← Finset.sum_filter]
+    exact (Finset.sum_bij (fun ν _ ↦ ofPartition ν)
+      (fun ν hν ↦ by simpa using hν)
+      (fun _ _ _ _ h ↦ YoungDiagram.ofPartition_injective h)
+      (fun μ hμ ↦ ⟨μ.toPartition (mem_filter.mp hμ).2.symm,
+        by simpa using (mem_filter.mp hμ).1, YoungDiagram.ofPartition_toPartition _⟩)
+      fun ν _ ↦ by rw [schurPoly_eq_rename, rename_diagramSchurPoly]).trans hhom
 
 /-- Coefficients of an expansion in Schur polynomials of the first alphabet, with
 coefficients in the second alphabet, are unique for shapes with at most `d` cells. -/

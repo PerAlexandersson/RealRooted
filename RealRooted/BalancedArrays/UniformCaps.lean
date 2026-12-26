@@ -186,10 +186,8 @@ theorem balancedArrayCount_eq_card_lastEmpty (k : ℕ) :
     refine ⟨⟨fun i => by rw [colSize_map_rowEmb, hA.1 i], fun h => ?_⟩,
       rowSize_map_rowEmb_last A⟩
     rcases Fin.eq_castSucc_or_eq_last h with ⟨h', rfl⟩ | rfl
-    · rw [rowSize_map_rowEmb_castSucc]
-      exact hA.2 h'
-    · rw [rowSize_map_rowEmb_last]
-      exact Nat.zero_le r
+    · exact (rowSize_map_rowEmb_castSucc A h').trans_le (hA.2 h')
+    · exact (rowSize_map_rowEmb_last A).trans_le (Nat.zero_le r)
   · intro A hA
     simp only [mem_coe, mem_filter, mem_univ, true_and] at hA ⊢
     have hmap := map_rowEmb_restrict hA.2
@@ -197,12 +195,8 @@ theorem balancedArrayCount_eq_card_lastEmpty (k : ℕ) :
     · rw [← colSize_map_rowEmb, hmap, hA.1.1 i]
     · rw [← rowSize_map_rowEmb_castSucc, hmap]
       exact hA.1.2 _
-  · intro A _
-    ext p
-    simp
-  · intro A hA
-    simp only [mem_coe, mem_filter, mem_univ, true_and] at hA
-    exact map_rowEmb_restrict hA.2
+  · exact fun A _ => Finset.ext fun p => by simp
+  · exact fun A hA => map_rowEmb_restrict (mem_filter.1 hA).2.2
 
 /-- Adding a row cannot decrease the count: add an empty row. -/
 theorem balancedArrayCount_le_succ (k : ℕ) :

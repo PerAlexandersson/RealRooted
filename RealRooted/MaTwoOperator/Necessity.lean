@@ -273,20 +273,13 @@ theorem exists_admissible_not_strictInterl {α β a b : ℝ} (ha : 0 < a) (hb : 
       (1 - x ^ 2 + ((α - a) * (x + 1) + (β - b) * (x - 1)) * (x - w))
   set t0 := (x - v) ^ 2 * (x - w) ^ 2 *
     (1 - x ^ 2 + ((α - a) * (x + 1) + (β - b) * (x - 1)) * (x - u))
-  have ht0 : t0 < 0 := by
-    have : 0 < (x - v) ^ 2 * (x - w) ^ 2 := by
-      have := sub_ne_zero.mpr hvx.ne'
-      have := sub_ne_zero.mpr hxw.ne
-      positivity
-    exact mul_neg_of_pos_of_neg this hK
+  have ht0 : t0 < 0 := mul_neg_of_pos_of_neg
+    (mul_pos (pow_pos (sub_pos.2 hvx) 2) (sq_pos_of_neg (sub_neg.2 hxw))) hK
   obtain ⟨ε, hε, -, hεneg⟩ := exists_pos_lt_one_of_continuous (h := fun ε ↦ t0 + ε * M)
     (by fun_prop) (by simpa using ht0)
-  refine ⟨_, _, admissible_cubic (u := u) (v := v) (w := w) (ε := ε) (Ne.symm hvu) (Ne.symm hwu)
-    (hvx.trans hxw).ne ⟨hu1, hu2⟩ ⟨hv1, by linarith⟩ ⟨by linarith, hw1⟩ hε, ?_⟩
-  refine not_strictInterl_of_eval_mul_neg ha hb hα hβ
-    (admissible_cubic (Ne.symm hvu) (Ne.symm hwu) (hvx.trans hxw).ne ⟨hu1, hu2⟩
-      ⟨hv1, by linarith⟩ ⟨by linarith, hw1⟩ hε) hQx ?_
-  rw [eval_op_cubic_mul_eval hQx]
-  exact hεneg
+  have hadm := admissible_cubic (u := u) (v := v) (w := w) (ε := ε) (Ne.symm hvu) (Ne.symm hwu)
+    (hvx.trans hxw).ne ⟨hu1, hu2⟩ ⟨hv1, by linarith⟩ ⟨by linarith, hw1⟩ hε
+  exact ⟨_, _, hadm, not_strictInterl_of_eval_mul_neg ha hb hα hβ hadm hQx
+    (by rwa [eval_op_cubic_mul_eval hQx])⟩
 
 end RealRooted.MaTwoOperator
