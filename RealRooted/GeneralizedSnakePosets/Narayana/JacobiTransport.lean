@@ -199,30 +199,19 @@ theorem jacobi11NormalizedPolynomial_transport_eval
         (jacobi11NormalizedPolynomial n).eval (jacobi11ChangeOfVariables r) =
       (jacobi11TransportPolynomial n).eval r := by
   rw [jacobi11NormalizedPolynomial, jacobi11TransportPolynomial]
-  simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
-    Polynomial.eval_pow, Polynomial.eval_C, Polynomial.eval_sub,
-    Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+  simp only [eval_finsetSum, eval_mul, eval_pow, eval_C, eval_sub, eval_add, eval_X, eval_one]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hkmem
-  have hk : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hkmem)
+  refine Finset.sum_congr rfl fun k hkmem => ?_
   have hden : r - 1 ≠ 0 := sub_ne_zero.mpr hr
-  have hxsub :
-      (2 : ℝ)⁻¹ * ((r + 1) / (r - 1) - 1) = (r - 1)⁻¹ := by
-    field_simp [hden]
+  have hxsub : (2 : ℝ)⁻¹ * ((r + 1) / (r - 1) - 1) = (r - 1)⁻¹ := by
+    field_simp
     ring
-  have hxadd :
-      (2 : ℝ)⁻¹ * ((r + 1) / (r - 1) + 1) = r / (r - 1) := by
-    field_simp [hden]
+  have hxadd : (2 : ℝ)⁻¹ * ((r + 1) / (r - 1) + 1) = r / (r - 1) := by
+    field_simp
     ring
   rw [jacobi11ChangeOfVariables, hxsub, hxadd]
-  calc
-    (r - 1) ^ n * (jacobi11TransportCoeff n k *
-        (r - 1)⁻¹ ^ (n - k) * (r / (r - 1)) ^ k)
-        = jacobi11TransportCoeff n k *
-          ((r - 1) ^ n * (r - 1)⁻¹ ^ (n - k) *
-            (r / (r - 1)) ^ k) := by ring
-    _ = jacobi11TransportCoeff n k * r ^ k := by rw [jacobi11Transport_denominator_cancel hk hden]
+  linear_combination jacobi11TransportCoeff n k *
+    jacobi11Transport_denominator_cancel (Nat.lt_succ_iff.mp (Finset.mem_range.mp hkmem)) hden
 
 /-- Modified Narayana polynomials have nonnegative coefficients. -/
 theorem modifiedNarayanaPolynomial_hasNonnegCoeffs (n : ℕ) :

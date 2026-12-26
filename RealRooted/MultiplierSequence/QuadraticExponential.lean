@@ -54,38 +54,18 @@ private lemma jensenPolynomial_truncatedOneStep (d : ℕ) (s : ℝ) :
       exact Nat.cast_zero
     simp only [coeff_diagonalOperator, truncatedOneStep, ite_eq_right hk, hcoeff, mul_zero]
 
-private lemma jensenPolynomial_truncatedOneStep_eq_factor
+private theorem jensenPolynomial_truncatedOneStep_eq_factor
     {d : ℕ} (hd : 2 ≤ d) (s : ℝ) :
     jensenPolynomial d (truncatedOneStep d s) =
       (X + 1) ^ (d - 2) *
         ((X + 1) ^ 2 - C (s * (d * (d - 1) : ℕ)) * X ^ 2) := by
-  rw [jensenPolynomial_truncatedOneStep,
-    show (1 : ℝ[X]) = C 1 by rfl, derivative_X_add_C_pow, derivative_mul]
-  simp only [derivative_C, zero_mul, zero_add]
-  rw [derivative_X_add_C_pow]
-  simp only [C_1]
-  rw [Nat.sub_sub]
-  have hpow : (X + 1 : ℝ[X]) ^ d =
-      (X + 1) ^ (d - 2) * (X + 1) ^ 2 := by
-    rw [← pow_add]
-    congr
-    lia
-  rw [hpow]
-  have hC : C s * C (d : ℝ) * C ((d - 1 : ℕ) : ℝ) =
-      C (s * ((d * (d - 1) : ℕ) : ℝ)) := by
-    rw [← C_mul, ← C_mul, Nat.cast_mul]
-    ring_nf
-  calc
-    (X + 1) ^ (d - 2) * (X + 1) ^ 2 -
-          C s * (X ^ 2 * (C (d : ℝ) *
-            (C ((d - 1 : ℕ) : ℝ) * (X + 1) ^ (d - 2)))) =
-        (X + 1) ^ (d - 2) * (X + 1) ^ 2 -
-          (C s * C (d : ℝ) * C ((d - 1 : ℕ) : ℝ)) *
-            X ^ 2 * (X + 1) ^ (d - 2) := by ring_nf
-    _ = (X + 1) ^ (d - 2) *
-        ((X + 1) ^ 2 - C (s * (d * (d - 1) : ℕ)) * X ^ 2) := by
-      rw [hC]
-      ring_nf
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le' hd
+  have h : ((X + 1 : ℝ[X]) ^ (e + 2)).derivative.derivative =
+      ((e : ℝ[X]) + 1) * ((e : ℝ[X]) + 2) * (X + 1) ^ e := by
+    simpa using iterate_derivative_X_add_pow (e + 2) 2 (1 : ℝ)
+  rw [jensenPolynomial_truncatedOneStep, h]
+  simp [map_ofNat C 2]
+  ring
 
 private lemma isPFPolynomial_jensenPolynomial_truncatedOneStep
     {d : ℕ} {s : ℝ} (hs : 0 ≤ s * (d * (d - 1) : ℕ))

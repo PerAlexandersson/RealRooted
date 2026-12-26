@@ -26,29 +26,11 @@ lemma iterate_derivative_rr {p : ℝ[X]} (hp : Multiset.card p.roots = p.natDegr
   induction k with
   | zero => aesop
   | succ k ih =>
+    have h1 := Polynomial.card_roots_le_derivative (derivative^[k] p)
+    have h2 := Polynomial.card_roots' (derivative (derivative^[k] p))
     rw [Function.iterate_succ_apply']
-    by_cases h : (derivative^[k] p).natDegree = 0
-    · rw [Polynomial.eq_C_of_natDegree_eq_zero h]
-      simp
-      lia
-    · have h_roots :
-          Multiset.card (Polynomial.roots (Polynomial.derivative (derivative^[k] p))) ≥
-            (derivative^[k] p).natDegree - 1 := by
-        have := Polynomial.card_roots_le_derivative (derivative^[k] p)
-        rw [ih.1] at this
-        lia
-      have h_deg :
-          (Polynomial.derivative (derivative^[k] p)).natDegree ≤
-            (derivative^[k] p).natDegree - 1 := by
-        rw [(derivative^[k] p).natDegree_derivative]
-      have h_card :
-          Multiset.card (Polynomial.roots (Polynomial.derivative (derivative^[k] p))) ≤
-            (Polynomial.derivative (derivative^[k] p)).natDegree :=
-        Polynomial.card_roots' _
-      constructor
-      · lia
-      · rw [(derivative^[k] p).natDegree_derivative, ih.2]
-        lia
+    rw [natDegree_derivative] at h2 ⊢
+    lia
 
 lemma reverse_rr {p : ℝ[X]} (hp : Multiset.card p.roots = p.natDegree)
     (h0 : p.coeff 0 ≠ 0) :

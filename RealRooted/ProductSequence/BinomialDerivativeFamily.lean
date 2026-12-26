@@ -98,7 +98,7 @@ private lemma iterate_derivative_euler (r n : ℕ) :
   simp only [Polynomial.C_eq_natCast, Polynomial.C_ofNat] at h ⊢
   linear_combination h
 
-private lemma iterate_derivative_X_pow_mul_one_add_X_pow_add_two (r n : ℕ) :
+private theorem iterate_derivative_X_pow_mul_one_add_X_pow_add_two (r n : ℕ) :
     C (n + 2 : ℝ) * derivative^[r] (X ^ r * (1 + X) ^ (n + 2)) =
       (C (2 * n + 3 : ℝ) + C (n + r + 2 : ℝ) * X) *
           derivative^[r] (X ^ r * (1 + X) ^ (n + 1)) -
@@ -114,18 +114,9 @@ private lemma iterate_derivative_X_pow_mul_one_add_X_pow_add_two (r n : ℕ) :
       simp only [Polynomial.C_ofNat, map_zero, map_one]
       ring
   | succ r =>
-      have hstep0 :
-          derivative^[r + 1] ((X : ℝ[X]) ^ (r + 1) * (1 + X) ^ (n + 1)) =
-            derivative^[r + 1] (X ^ (r + 1) * (1 + X) ^ n) * (1 + X) +
-              (r + 1) • derivative^[r] (X ^ (r + 1) * (1 + X) ^ n) := by
-        exact iterate_derivative_X_pow_mul_one_add_X_pow_succ (r + 1) n
-      have hstep1 :
-          derivative^[r + 1] ((X : ℝ[X]) ^ (r + 1) * (1 + X) ^ (n + 2)) =
-            derivative^[r + 1] (X ^ (r + 1) * (1 + X) ^ (n + 1)) * (1 + X) +
-              (r + 1) • derivative^[r] (X ^ (r + 1) * (1 + X) ^ (n + 1)) := by
-        exact iterate_derivative_X_pow_mul_one_add_X_pow_succ (r + 1) (n + 1)
+      have hstep0 := iterate_derivative_X_pow_mul_one_add_X_pow_succ (r + 1) n
       have heuler := iterate_derivative_euler r n
-      rw [hstep1]
+      rw [iterate_derivative_X_pow_mul_one_add_X_pow_succ (r + 1) (n + 1)]
       push_cast at hstep0 heuler ⊢
       simp only [map_add, map_mul, map_one, nsmul_eq_mul,
         Polynomial.C_eq_natCast, Polynomial.C_ofNat] at hstep0 heuler ⊢

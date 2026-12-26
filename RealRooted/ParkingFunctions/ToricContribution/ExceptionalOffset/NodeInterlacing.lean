@@ -537,31 +537,19 @@ theorem jPolynomial_interlaces_rPolynomial
     (m ε d : ℕ) (hm : 0 < m) (hd : d ≤ m) :
     Interlaces (jPolynomial m ε) (rPolynomial m ε d) := by
   have hJData := jPolynomial_intervalRootData m ε hm
-  have hmSucc : m - 1 + 1 = m := Nat.sub_add_cancel (by lia)
+  have hmSucc : m - 1 + 1 = m := Nat.sub_add_cancel hm
   by_cases hfinite : d ≤ m - 1
-  · have hRData := rPolynomial_rightClosedIntervalRootData
-      m ε d hm hfinite
-    obtain ⟨hleft, hright⟩ :=
-      finiteRoot_interlacing_jPolynomialRoot m ε d hm hfinite
-    apply interlaces_of_intervalRootData_orderedRoot_bounds hJData
-      (rightClosedIntervalRootData_ne hRData) hRData.splits
-      (hRData.natDegree_eq.trans hmSucc.symm)
-    · simpa only [jPolynomialRoot] using hleft
-    · simpa only [jPolynomialRoot] using hright
-  · have hdEq : d = m := by lia
-    subst d
-    have hRStrictInterl := rPolynomial_exceptional_strictInterl m ε hm
-    have hRDegree := rPolynomial_exceptional_natDegree m ε
-    obtain ⟨hleft, hright⟩ :=
-      exceptionalRoot_interlacing_jPolynomialRoot m ε hm
-    apply interlaces_of_intervalRootData_orderedRoot_bounds hJData
-      hRStrictInterl.1.1 hRStrictInterl.1.2 (hRDegree.trans hmSucc.symm)
-    · intro i
-      simpa only [jPolynomialRoot, RealRooted.orderedRoot, Fin.val_cast] using
-        (hleft i).le
-    · intro i
-      simpa only [jPolynomialRoot, RealRooted.orderedRoot, Fin.val_cast] using
-        (hright i).le
+  · have hR := rPolynomial_rightClosedIntervalRootData m ε d hm hfinite
+    obtain ⟨hleft, hright⟩ := finiteRoot_interlacing_jPolynomialRoot m ε d hm hfinite
+    exact interlaces_of_intervalRootData_orderedRoot_bounds hJData
+      (rightClosedIntervalRootData_ne hR) hR.splits (hR.natDegree_eq.trans hmSucc.symm)
+      hleft hright
+  · obtain rfl : d = m := by lia
+    have hS := rPolynomial_exceptional_strictInterl d ε hm
+    obtain ⟨hleft, hright⟩ := exceptionalRoot_interlacing_jPolynomialRoot d ε hm
+    exact interlaces_of_intervalRootData_orderedRoot_bounds hJData hS.1.1 hS.1.2
+      ((rPolynomial_exceptional_natDegree d ε).trans hmSucc.symm)
+      (fun i => (hleft i).le) fun i => (hright i).le
 
 /-- The top coefficient of every normalized toric-contribution polynomial
 has the parity sign predicted by its terminating hypergeometric factor. -/

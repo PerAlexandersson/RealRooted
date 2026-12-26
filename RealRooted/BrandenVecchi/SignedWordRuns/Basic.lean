@@ -369,32 +369,20 @@ theorem isSignedList_expand_iff {q p : ℕ}
     List.isChain_flatten data.nil_notMem_blocks]
   constructor
   · rintro ⟨hblocks, _⟩ run hrun hpositive
-    have hmem : List.replicate run.2 run.1 ∈ data.blocks := by
-      rw [blocks]
-      exact List.mem_map.mpr ⟨run, hrun, rfl⟩
-    have hchain := hblocks (List.replicate run.2 run.1) hmem
     by_contra hone
-    have htwo : 2 ≤ run.2 := by
-      have hpos := data.lengths_pos run hrun
-      lia
-    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le' htwo
+    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le'
+      (lt_of_le_of_ne (data.lengths_pos run hrun) (Ne.symm hone))
+    have hchain := hblocks (List.replicate run.2 run.1) (List.mem_map.mpr ⟨run, hrun, rfl⟩)
     rw [hk] at hchain
-    have hadjacent : SignedAdjacent run.1 run.1 := by simpa [List.replicate_succ] using hchain.rel
-    have hnegative := (signedAdjacent_self_iff run.1).mp hadjacent
     exact SignedLetter.not_isNegative_and_isPositive run.1
-      ⟨hnegative, hpositive⟩
+      ⟨(signedAdjacent_self_iff run.1).mp (by simpa [List.replicate_succ] using hchain.rel),
+        hpositive⟩
   · intro hsigned
-    constructor
-    · intro block hblock
-      rw [blocks, List.mem_map] at hblock
-      obtain ⟨run, hrun, rfl⟩ := hblock
-      rcases SignedLetter.isNegative_or_isPositive run.1 with
-        hnegative | hpositive
-      · exact List.isChain_replicate_of_rel _
-          ((signedAdjacent_self_iff run.1).mpr hnegative)
-      · rw [hsigned run hrun hpositive]
-        simp
-    · exact data.blocks_isChain_signedAdjacent
+    refine ⟨fun block hblock => ?_, data.blocks_isChain_signedAdjacent⟩
+    obtain ⟨run, hrun, rfl⟩ := List.mem_map.mp hblock
+    rcases SignedLetter.isNegative_or_isPositive run.1 with hn | hp
+    · exact List.isChain_replicate_of_rel _ ((signedAdjacent_self_iff run.1).mpr hn)
+    · simp [hsigned run hrun hp]
 
 /-- Every repeated run in the compression of an admissible signed list has a
 negative representative. -/

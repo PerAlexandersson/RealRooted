@@ -170,24 +170,18 @@ theorem isSimpleRealRooted_of_factors {s : ℝ} (hs : 0 < s) (a b : ℝ) (n : �
   | succ n =>
     have hp := strictInterl_of_lt hs hs a n
     have hall := (allComboRealRooted_of_strictInterl hp).linear_recombination
-      (p := polynomial s a 0 n)
-      (q := polynomial s (a + b) (a * b) (n + 1))
-      (a := 1) (b := 0) (c := b) (d := 1)
-      (by simp) (by rw [polynomial_eq_pencil]; simp [add_comm])
+      (p := polynomial s a 0 n) (q := polynomial s (a + b) (a * b) (n + 1))
+      (a := 1) (b := 0) (c := b) (d := 1) (by simp)
+      (by rw [polynomial_eq_pencil]; simp [add_comm])
     have hdeg : (polynomial s (a + b) (a * b) (n + 1)).natDegree =
         (polynomial s a 0 n).natDegree + 1 := by
-      rw [(isMonicOfDegree s (a + b) (a * b) (n + 1)).natDegree_eq,
-        (isMonicOfDegree s a 0 n).natDegree_eq]
+      rw [(isMonicOfDegree s _ _ _).natDegree_eq, (isMonicOfDegree s _ _ _).natDegree_eq]
     have hint := StrictInterl.forward_of_orientation_of_succDegree hdeg
-      (strictInterl_of_allComboRealRooted hp.1.1 hp.1.2
-        (isMonicOfDegree s (a + b) (a * b) (n + 1)).monic.ne_zero
+      (strictInterl_of_allComboRealRooted hp.1.1 hp.1.2 (isMonicOfDegree s _ _ _).monic.ne_zero
         hall.right_splits hall (Or.inl hdeg.symm))
-    exact (hint.hasSimpleRoots_of_no_common_root (by
-      intro r hr
-      have he := hr.2
-      rw [Polynomial.IsRoot.def, polynomial_eq_pencil, eval_add, eval_mul,
-        (show (polynomial s a 0 n).eval r = 0 from hr.1), mul_zero, add_zero] at he
-      exact no_common_root_of_lt hs hs a n r ⟨hr.1, he⟩)).2
+    refine (hint.hasSimpleRoots_of_no_common_root fun r hr => ?_).2
+    refine no_common_root_of_lt hs hs a n r ⟨hr.1, ?_⟩
+    simpa [polynomial_eq_pencil, Polynomial.IsRoot.def.mp hr.1] using hr.2
 
 /-- The second positive region also retains the simple-root conclusion. -/
 theorem isSimpleRealRooted_of_discriminant {s u v : ℝ} (hs : 0 < s)

@@ -181,23 +181,17 @@ theorem iterate_derivative_evenDerivativeTest {n N : ℕ} (hn : n ≤ N) :
     derivative^[N - n] (evenDerivativeTest c N) =
       C (N.descFactorial (N - n) : ℝ) * evenDerivativeTest c n := by
   rw [evenDerivativeTest, evenDerivativeTest, iterate_derivative_sum, Finset.mul_sum]
-  have hsub : Finset.range (n / 2 + 1) ⊆ Finset.range (N / 2 + 1) :=
-    Finset.range_mono (by lia)
-  rw [← Finset.sum_subset hsub]
+  rw [← Finset.sum_subset (Finset.range_mono (by lia : n / 2 + 1 ≤ N / 2 + 1))]
   · refine Finset.sum_congr rfl fun k hk => ?_
-    have hk' : 2 * k ≤ n := by simp only [Finset.mem_range] at hk; lia
+    have hk' := Finset.mem_range.mp hk
     rw [iterate_derivative_C_mul, iterate_derivative_X_pow_eq_smul, smul_eq_C_mul,
       show N - 2 * k - (N - n) = n - 2 * k by lia]
-    have hfac := Nat.descFactorial_mul_descFactorial (n := N) (k := N - n) (m := N - n + 2 * k)
-      (by lia)
-    have hfac2 := Nat.descFactorial_mul_descFactorial (n := N) (k := 2 * k) (m := N - n + 2 * k)
-      (by lia)
-    rw [show N - n + 2 * k - (N - n) = 2 * k by lia,
-      show N - (N - n) = n by lia] at hfac
-    rw [show N - n + 2 * k - 2 * k = N - n by lia] at hfac2
-    have hR : (n.descFactorial (2 * k) : ℝ) * N.descFactorial (N - n) =
-        (N - 2 * k).descFactorial (N - n) * N.descFactorial (2 * k) := by
-      exact_mod_cast hfac.trans hfac2.symm
+    have hfac := (Nat.descFactorial_mul_descFactorial (n := N) (k := N - n)
+      (m := N - n + 2 * k) (by lia)).trans (Nat.descFactorial_mul_descFactorial (n := N)
+      (k := 2 * k) (m := N - n + 2 * k) (by lia)).symm
+    simp only [Nat.add_sub_cancel_left, Nat.add_sub_cancel, Nat.sub_sub_self hn] at hfac
+    have hR := congrArg (Nat.cast : ℕ → ℝ) hfac
+    push_cast at hR
     simp only [← C_mul, ← mul_assoc]
     congr 2
     linear_combination (-((-1) ^ k * c k)) * hR

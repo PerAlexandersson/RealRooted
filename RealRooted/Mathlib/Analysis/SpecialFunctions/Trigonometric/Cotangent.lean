@@ -320,18 +320,9 @@ theorem iteratedDeriv_two_tsum_inv_pow_add_int (k : ℕ) (hk : 1 ≤ k) {z : ℂ
   conv_rhs at hdiff => rw [iteratedDeriv_const_mul_field]
   rw [iteratedDeriv_cot_pi_mul_eq_tsum_of_norm_lt_one
     (show 1 ≤ k + 2 by lia) hz hznorm] at hdiff
-  have hsign : (-1 : ℂ) ^ (k + 2) = (-1) ^ k := by rw [pow_add]; norm_num
-  have hfac : ((k + 2).factorial : ℂ) = (k + 2) * (k + 1) * k.factorial := by
-    rw [Nat.factorial_succ, Nat.factorial_succ]
-    push_cast
-    ring
-  have hcoef : (-1 : ℂ) ^ k * k.factorial ≠ 0 := by
-    exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (by exact_mod_cast Nat.factorial_ne_zero k)
-  apply mul_left_cancel₀ hcoef
-  rw [← hdiff, hsign, hfac]
-  have hidx : k + 2 + 1 = k + 3 := by lia
-  rw [hidx]
-  ring
+  push_cast [Nat.factorial_succ] at hdiff
+  refine mul_left_cancel₀ (a := (-1 : ℂ) ^ k * k.factorial) (by simp [Nat.factorial_ne_zero]) ?_
+  linear_combination -hdiff
 
 /-- Inverse-power pole sums are smooth at noninteger points of the unit disk. -/
 theorem contDiffAt_tsum_inv_pow_add_int (k : ℕ) (hk : 1 ≤ k) (n : ℕ) {z : ℂ}
