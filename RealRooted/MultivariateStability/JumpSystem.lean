@@ -75,30 +75,24 @@ lemma exists_pos_eval_ne_zero {p : MvPolynomial (Fin n) ℝ} (hp : p ≠ 0) :
 
 lemma exists_upper_root (N : ℕ) (hN : 3 ≤ N) (w : ℝ) (hw : w ≠ 0) :
     ∃ ζ : ℂ, 0 < ζ.im ∧ ζ ^ N = w := by
-  have hN0 : (N : ℝ) ≠ 0 := by positivity
   have hNpos : (0 : ℝ) < N := by positivity
-  have key : ∀ (r θ : ℝ), 0 < r → 0 < θ → θ < Real.pi →
-      0 < (((r ^ ((N : ℝ)⁻¹) : ℝ) : ℂ) * Complex.exp (θ * Complex.I)).im := by
-    intro r θ hr h1 h2; rw [Complex.im_ofReal_mul, Complex.exp_ofReal_mul_I_im]
-    exact mul_pos (Real.rpow_pos_of_pos hr _) (Real.sin_pos_of_pos_of_lt_pi h1 h2)
-  have hpow : ∀ (r θ : ℝ), 0 ≤ r →
-      ((((r ^ ((N : ℝ)⁻¹) : ℝ) : ℂ) * Complex.exp (θ * Complex.I)) ^ N
-        = (r : ℂ) * Complex.exp ((N * θ : ℝ) * Complex.I)) := by
-    intro r θ hr; rw [mul_pow, ← Complex.ofReal_pow, Real.rpow_inv_natCast_pow hr (by lia),
-      ← Complex.exp_nat_mul]
-    congr 2; push_cast; ring
   have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
-  rcases lt_or_gt_of_ne hw with hneg | hpos
-  · refine ⟨_, key (-w) (Real.pi / N) (by linarith) (by positivity) ?_, ?_⟩
-    · rw [div_lt_iff₀ hNpos]; nlinarith [Real.pi_pos]
-    · rw [hpow _ _ (by linarith)]
-      have : ((N : ℝ) * (Real.pi / N) : ℝ) = Real.pi := by field_simp
-      rw [this, Complex.exp_pi_mul_I]; push_cast; ring
-  · refine ⟨_, key w (2 * Real.pi / N) hpos (by positivity) ?_, ?_⟩
-    · rw [div_lt_iff₀ hNpos]; nlinarith [Real.pi_pos]
-    · rw [hpow _ _ hpos.le]
-      have : ((N : ℝ) * (2 * Real.pi / N) : ℝ) = 2 * Real.pi := by field_simp
-      rw [this]; push_cast; rw [Complex.exp_two_pi_mul_I]; ring
+  have hN0 : (N : ℂ) ≠ 0 := by exact_mod_cast hNpos.ne'
+  obtain ⟨x, hxw⟩ : ∃ x : ℂ, x = -w := ⟨_, rfl⟩
+  have hx : x ≠ 0 := by simpa [hxw] using hw
+  have hθ : 0 < (x.arg + Real.pi) / N ∧ (x.arg + Real.pi) / N < Real.pi :=
+    ⟨div_pos (by linarith [Complex.neg_pi_lt_arg x]) hNpos,
+      (div_lt_iff₀ hNpos).2 (by nlinarith [Complex.arg_le_pi x, Real.pi_pos])⟩
+  refine ⟨((‖x‖ ^ ((N : ℝ)⁻¹) : ℝ) : ℂ) * Complex.exp (((x.arg + Real.pi) / N : ℝ) * Complex.I),
+    ?_, ?_⟩
+  · rw [Complex.im_ofReal_mul, Complex.exp_ofReal_mul_I_im]
+    exact mul_pos (Real.rpow_pos_of_pos (norm_pos_iff.2 hx) _)
+      (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2)
+  · rw [mul_pow, ← Complex.ofReal_pow, Real.rpow_inv_natCast_pow (norm_nonneg _) (by lia),
+      ← Complex.exp_nat_mul, show (N : ℂ) * (((x.arg + Real.pi) / N : ℝ) * Complex.I) =
+        x.arg * Complex.I + Real.pi * Complex.I by push_cast; field_simp,
+      Complex.exp_add, Complex.exp_pi_mul_I]
+    linear_combination (-1) * Complex.norm_mul_exp_arg_mul_I x - hxw
 
 end RealRooted.JumpSystem
 
@@ -377,31 +371,22 @@ theorem exists_trunc {p : MvPolynomial (Fin n) ℝ} (hp : Stable p) (j : Fin n) 
       ∀ e, e ∈ q.support ↔ e j ≤ h ∧ e ∈ p.support := by
   classical
   obtain ⟨d0, hd0, hd0h⟩ := hne
-  set D := max h (p.support.sup fun d => d j) with hDdef
+  set D := h + p.support.sup (fun d => d j) with hDdef
   have hD : ∀ d ∈ p.support, d j ≤ D := fun d hd =>
-    le_max_of_le_right (Finset.le_sup (f := fun d => d j) hd)
-  have hhD : h ≤ D := le_max_left _ _
+    Nat.le_add_left_of_le (Finset.le_sup (f := fun d => d j) hd)
   obtain ⟨q1, hq1, hq1s⟩ := exists_reflect hp j D hD
-  obtain ⟨q2, hq2, hq2s⟩ := exists_shift hq1 j (D - h) ⟨Finsupp.update d0 j (D - d0 j), by
-    rw [hq1s]
-    refine ⟨by simp, ?_⟩
-    rwa [update_update_reflect (hD d0 hd0)], by simp; lia⟩
-  have hq2s' : ∀ e, e ∈ q2.support ↔
-      e j ≤ h ∧ Finsupp.update e j (h - e j) ∈ p.support := by
+  obtain ⟨q2, hq2, hq2s⟩ := exists_shift hq1 j (D - h) ⟨d0.update j (D - d0 j),
+    (hq1s _).2 ⟨by simp, by rwa [update_update_reflect (hD d0 hd0)]⟩, by simp; lia⟩
+  have hq2s' : ∀ e, e ∈ q2.support ↔ e j ≤ h ∧ e.update j (h - e j) ∈ p.support := by
     intro e; rw [hq2s, hq1s]
     simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_eq_same]
     constructor <;> rintro ⟨h1, h2⟩ <;> refine ⟨by lia, ?_⟩ <;>
       convert h2 using 1 <;> ext l <;> by_cases hl : l = j <;>
       simp [Finsupp.update_apply, hl] <;> lia
-  have hD2 : ∀ d ∈ q2.support, d j ≤ h := fun d hd => ((hq2s' d).1 hd).1
-  obtain ⟨q3, hq3, hq3s⟩ := exists_reflect hq2 j h hD2
+  obtain ⟨q3, hq3, hq3s⟩ := exists_reflect hq2 j h fun d hd => ((hq2s' d).1 hd).1
   refine ⟨q3, hq3, fun e => ?_⟩
   rw [hq3s, hq2s']
-  constructor
-  · rintro ⟨h1, _, h3⟩
-    exact ⟨h1, by rwa [update_update_reflect h1] at h3⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨h1, by simp, by rwa [update_update_reflect h1]⟩
+  exact and_congr_right fun h1 => by rw [update_update_reflect h1]; simp
 
 end RealRooted.JumpSystem
 
@@ -527,38 +512,27 @@ theorem not_stable_two_term {F : MvPolynomial (Fin n) ℝ} (hF : Stable F) (h0 :
   push_cast; field_simp; simp
 
 /-- Choose a support exponent of minimal outside-to-inside slope, breaking ties by height. -/
-private lemma exists_minimal_support_slope {q : MvPolynomial (Fin n) ℝ} (i : Fin n)
+private theorem exists_minimal_support_slope {q : MvPolynomial (Fin n) ℝ} (i : Fin n)
     (b : (Fin n →₀ ℕ) → ℕ) (hγ : ∃ γ ∈ q.support, 1 ≤ γ i) :
     ∃ γs ∈ q.support, 1 ≤ γs i ∧ ∀ γ ∈ q.support, 1 ≤ γ i →
       b γs * γ i ≤ b γ * γs i ∧
         (b γs * γ i = b γ * γs i → γs i ≤ γ i) := by
   classical
-  let Cset := q.support.filter (fun γ ↦ 1 ≤ γ i)
-  have hCne : Cset.Nonempty := by
-    obtain ⟨γ, hγq, hγi⟩ := hγ
-    exact ⟨γ, Finset.mem_filter.mpr ⟨hγq, hγi⟩⟩
-  let f : (Fin n →₀ ℕ) → ℚ := fun γ ↦ (b γ : ℚ) / γ i
-  obtain ⟨γ1, hγ1C, hγ1min⟩ := Finset.exists_min_image Cset f hCne
-  let C' := Cset.filter (fun γ ↦ f γ = f γ1)
-  have hC'ne : C'.Nonempty := ⟨γ1, Finset.mem_filter.mpr ⟨hγ1C, rfl⟩⟩
-  obtain ⟨γs, hγsC', hγsmin⟩ := Finset.exists_min_image C' (fun γ ↦ γ i) hC'ne
-  obtain ⟨hγsC, hγsf⟩ := Finset.mem_filter.mp hγsC'
-  obtain ⟨hγsq, hγsi⟩ := Finset.mem_filter.mp hγsC
-  refine ⟨γs, hγsq, hγsi, ?_⟩
-  intro γ hγq hγi
-  have hγC : γ ∈ Cset := Finset.mem_filter.mpr ⟨hγq, hγi⟩
-  have hle : f γs ≤ f γ := hγsf ▸ hγ1min γ hγC
+  obtain ⟨γ0, hγ0, hγ0i⟩ := hγ
+  obtain ⟨γs, hs, hmin⟩ := Finset.exists_min_image (q.support.filter fun γ ↦ 1 ≤ γ i)
+    (fun γ ↦ toLex ((b γ : ℚ) / γ i, γ i)) ⟨γ0, Finset.mem_filter.2 ⟨hγ0, hγ0i⟩⟩
+  obtain ⟨hsq, hsi⟩ := Finset.mem_filter.1 hs
+  refine ⟨γs, hsq, hsi, fun γ hγq hγi ↦ ?_⟩
   have hpos : (0 : ℚ) < γ i := by exact_mod_cast hγi
-  have hposs : (0 : ℚ) < γs i := by exact_mod_cast hγsi
-  change (b γs : ℚ) / γs i ≤ (b γ : ℚ) / γ i at hle
-  rw [div_le_div_iff₀ hposs hpos] at hle
-  refine ⟨by exact_mod_cast hle, fun heq ↦ ?_⟩
-  apply hγsmin γ
-  refine Finset.mem_filter.mpr ⟨hγC, ?_⟩
-  rw [← hγsf]
-  change (b γ : ℚ) / γ i = (b γs : ℚ) / γs i
-  rw [div_eq_div_iff hpos.ne' hposs.ne']
-  exact_mod_cast heq.symm
+  have hposs : (0 : ℚ) < γs i := by exact_mod_cast hsi
+  have h := hmin γ (Finset.mem_filter.2 ⟨hγq, hγi⟩)
+  rw [Prod.Lex.toLex_le_toLex, div_lt_div_iff₀ hposs hpos,
+    div_eq_div_iff hposs.ne' hpos.ne'] at h
+  rcases h with h | ⟨h, h'⟩
+  · norm_cast at h
+    exact ⟨h.le, fun heq ↦ by lia⟩
+  · norm_cast at h
+    exact ⟨h.le, fun _ ↦ h'⟩
 
 /-- A weight-zero truncated exponent is zero or has the minimizer's two degree statistics. -/
 private theorem eq_zero_or_eq_stats_of_weight_eq_zero

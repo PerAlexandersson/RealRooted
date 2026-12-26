@@ -464,28 +464,18 @@ theorem exists_transpose_mul_mul_eq_one_of_posDef_eval {n : Type*}
     [Fintype n] [DecidableEq n] {G : Matrix n n ℝ[X]} (hGsymm : Gᵀ = G)
     (hGdet : IsUnit G.det) (hGpos : ∀ x : ℝ, (G.map (evalRingHom x)).PosDef) :
     ∃ Q : Matrix n n ℝ[X], IsUnit Q.det ∧ Qᵀ * G * Q = 1 := by
-  generalize hmu : diagDegreeSum G = mu
-  induction mu using Nat.strong_induction_on generalizing G with
-  | ind mu ih =>
-      by_cases hzero : mu = 0
-      · exact exists_transpose_mul_mul_eq_one_of_diagDegreeSum_eq_zero
-          (hmu.trans hzero) hGpos
-      · have hmupos : 0 < diagDegreeSum G := by rw [hmu]; exact Nat.pos_of_ne_zero hzero
-        obtain ⟨E, hEdet, hdrop⟩ := exists_congr_diagDegreeSum_lt hGdet hGpos hmupos
-        let G' : Matrix n n ℝ[X] := Eᵀ * G * E
-        have hG'symm : G'ᵀ = G' := transpose_mul_mul_self_isSymm hGsymm
-        have hG'det : IsUnit G'.det := by
-          change IsUnit (Eᵀ * G * E).det
-          rw [det_mul, det_mul, det_transpose]
-          exact (hEdet.mul hGdet).mul hEdet
-        have hG'pos : ∀ x : ℝ, (G'.map (evalRingHom x)).PosDef :=
-          eval_congr_posDef hGpos hEdet
-        obtain ⟨V, hVdet, hV⟩ := ih (diagDegreeSum G') (by rw [← hmu]; exact hdrop)
-          hG'symm hG'det hG'pos rfl
-        refine ⟨E * V, ?_, ?_⟩
-        · rw [det_mul]
-          exact hEdet.mul hVdet
-        · simpa only [transpose_mul, G', Matrix.mul_assoc] using hV
+  by_cases hzero : diagDegreeSum G = 0
+  · exact exists_transpose_mul_mul_eq_one_of_diagDegreeSum_eq_zero hzero hGpos
+  obtain ⟨E, hEdet, hdrop⟩ :=
+    exists_congr_diagDegreeSum_lt hGdet hGpos (Nat.pos_of_ne_zero hzero)
+  obtain ⟨V, hVdet, hV⟩ := exists_transpose_mul_mul_eq_one_of_posDef_eval (G := Eᵀ * G * E)
+    (transpose_mul_mul_self_isSymm hGsymm)
+    (by rw [det_mul, det_mul, det_transpose]; exact (hEdet.mul hGdet).mul hEdet)
+    (eval_congr_posDef hGpos hEdet)
+  exact ⟨E * V, by rw [det_mul]; exact hEdet.mul hVdet,
+    by simpa only [transpose_mul, Matrix.mul_assoc] using hV⟩
+termination_by diagDegreeSum G
+decreasing_by exact hdrop
 
 /-- An everywhere positive-semidefinite symmetric polynomial matrix with unit determinant is
 polynomially congruent to the identity. -/

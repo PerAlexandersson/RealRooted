@@ -129,29 +129,16 @@ discriminant. -/
 theorem exists_secondOrderMonomialDiscrim_neg_of_discrim_neg
     (a b c d f : ℝ) (hdelta : d ^ 2 - 4 * b * f < 0) :
     ∃ m : ℕ, 0 < m ∧ secondOrderMonomialDiscrim a b c d f m < 0 := by
-  let delta := d ^ 2 - 4 * b * f
-  let linear := 2 * a * d - 4 * b * c + 4 * b * f
-  let bound := max 1 ((|linear| + a ^ 2) / (-delta))
-  obtain ⟨m, hm⟩ := exists_nat_gt bound
-  have hdelta_neg : delta < 0 := by simpa [delta] using hdelta
-  have hdenom : 0 < -delta := neg_pos.mpr hdelta_neg
-  have hm_one : (1 : ℝ) < m := lt_of_le_of_lt (le_max_left _ _) hm
-  have hm_pos : 0 < m := by exact_mod_cast (lt_trans (by norm_num : (0 : ℝ) < 1) hm_one)
-  have hratio : (|linear| + a ^ 2) / (-delta) < (m : ℝ) :=
-    lt_of_le_of_lt (le_max_right _ _) hm
-  have hmain : |linear| + a ^ 2 < (-delta) * m :=
-    by simpa [mul_comm] using (div_lt_iff₀ hdenom).mp hratio
-  have hm_real : (1 : ℝ) ≤ m := hm_one.le
-  have hmul : (|linear| + a ^ 2) * m ≤ (-delta) * m ^ 2 := by nlinarith
-  have ha_sq : 0 ≤ a ^ 2 := sq_nonneg a
-  have habs : linear ≤ |linear| := le_abs_self linear
-  have hstrict : delta * (m : ℝ) ^ 2 + linear * m + a ^ 2 < 0 := by nlinarith
-  refine ⟨m, hm_pos, ?_⟩
+  obtain ⟨m, hm⟩ := exists_nat_gt
+    (max 1 ((|2 * a * d - 4 * b * c + 4 * b * f| + a ^ 2) / -(d ^ 2 - 4 * b * f)))
+  have hm1 : (1 : ℝ) < m := lt_of_le_of_lt (le_max_left _ _) hm
+  have hmain := (div_lt_iff₀ (neg_pos.2 hdelta)).1 (lt_of_le_of_lt (le_max_right _ _) hm)
+  refine ⟨m, by exact_mod_cast zero_lt_one.trans hm1, ?_⟩
   rw [secondOrderMonomialDiscrim]
-  change (a + d * (m : ℝ)) ^ 2 -
-      4 * b * (m : ℝ) * (c + f * ((m : ℝ) - 1)) < 0
-  dsimp [delta, linear] at hstrict
-  nlinarith
+  nlinarith [sq_nonneg a, le_abs_self (2 * a * d - 4 * b * c + 4 * b * f),
+    mul_nonneg (sub_nonneg.2 hm1.le) (sq_nonneg a), mul_lt_mul_of_pos_right hmain
+      (zero_lt_one.trans hm1), mul_nonneg (sub_nonneg.2 (le_abs_self (2 * a * d - 4 * b * c +
+        4 * b * f))) (zero_lt_one.trans hm1).le]
 
 /-- Negative operator discriminant is a genuine universal PF obstruction. -/
 theorem not_secondOrderRayPreserving_of_discrim_neg

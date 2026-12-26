@@ -66,28 +66,18 @@ theorem existsUnique_characteristicScale_eq {rho s : ℝ}
     (hrho : 0 < rho) (hs : 0 < s) :
     ∃! r, 0 < r ∧ r < rho ∧ characteristicScale rho r = s := by
   let f : ℝ → ℝ := fun r ↦ r ^ 3 + s * r - s * rho
-  have hf : Continuous f := by fun_prop
   have hzero : 0 ∈ Set.Icc (f 0) (f rho) := by
-    dsimp [f]
     constructor <;> nlinarith [mul_pos hs hrho, pow_pos hrho 3]
-  obtain ⟨r, hr, hfr⟩ := intermediate_value_Icc hrho.le hf.continuousOn hzero
-  have hrpos : 0 < r := hr.1.lt_of_ne (by
-    rintro rfl
-    dsimp [f] at hfr
-    nlinarith [mul_pos hs hrho])
-  have hrrho : r < rho := hr.2.lt_of_ne (by
-    intro h
-    subst r
-    dsimp [f] at hfr
-    nlinarith [pow_pos hrho 3])
+  obtain ⟨r, hr, hfr⟩ :=
+    intermediate_value_Icc hrho.le (by fun_prop : Continuous f).continuousOn hzero
+  have hfr' : r ^ 3 + s * r - s * rho = 0 := hfr
+  have hrpos : 0 < r := hr.1.lt_of_ne (by rintro rfl; nlinarith [mul_pos hs hrho])
+  have hrrho : r < rho := hr.2.lt_of_ne (by rintro rfl; nlinarith [pow_pos hrpos 3])
   have hscale : characteristicScale rho r = s := by
     rw [characteristicScale, div_eq_iff (sub_ne_zero.mpr hrrho.ne')]
-    dsimp [f] at hfr
-    nlinarith
-  refine ⟨r, ⟨hrpos, hrrho, hscale⟩, ?_⟩
-  intro y hy
-  exact (characteristicScale_strictMonoOn.injOn
-    ⟨hrpos, hrrho⟩ ⟨hy.1, hy.2.1⟩ (hscale.trans hy.2.2.symm)).symm
+    linear_combination hfr'
+  exact ⟨r, ⟨hrpos, hrrho, hscale⟩, fun y hy => (characteristicScale_strictMonoOn.injOn
+    ⟨hrpos, hrrho⟩ ⟨hy.1, hy.2.1⟩ (hscale.trans hy.2.2.symm)).symm⟩
 
 /-- The characteristic cubic for a negative argument `x = -s`. -/
 def weightedThreeStateCharacteristic (rho s : ℝ) (lambda : ℂ) : ℂ :=

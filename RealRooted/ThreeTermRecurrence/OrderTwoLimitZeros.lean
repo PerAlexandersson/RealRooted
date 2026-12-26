@@ -36,30 +36,13 @@ theorem exists_ball_analytic_square_root {D : ℂ → ℂ} {z₀ : ℂ}
     ∃ ρ > 0, ∃ d : ℂ → ℂ,
       (∀ z ∈ ball z₀ ρ, AnalyticAt ℂ d z) ∧
       (∀ z ∈ ball z₀ ρ, d z ^ 2 = D z) ∧ d z₀ ≠ 0 := by
-  obtain ⟨ρ, hρ, hslit, han, hexp⟩ := exists_ball_analytic_log_ratio hD hD0
-  let d₀ : ℂ := sqrt (D z₀)
-  have hd₀sq : d₀ ^ 2 = D z₀ := by
-    change (sqrt (D z₀)) ^ 2 = D z₀
-    rw [sqrt_eq_exp hD0, ← exp_nat_mul]
-    convert exp_log hD0 using 1
-    ring_nf
-  have hd₀ : d₀ ≠ 0 := fun heq => hD0 (by simpa [heq] using hd₀sq.symm)
-  let d : ℂ → ℂ := fun z => d₀ * exp (log (D z / D z₀) / 2)
-  refine ⟨ρ, hρ, d, ?_, ?_, ?_⟩
-  · exact fun z hz => analyticAt_const.mul (((han z hz).div_const).cexp')
-  · intro z hz
-    have hlog : (2 : ℂ) * (log (D z / D z₀) / 2) =
-        log (D z / D z₀) := by ring
-    calc
-      d z ^ 2 = d₀ ^ 2 * exp (log (D z / D z₀) / 2) ^ 2 := by
-        simp [d, mul_pow]
-      _ = D z₀ * exp (log (D z / D z₀)) := by
-        rw [hd₀sq, ← exp_nat_mul]
-        simpa using congrArg (fun x : ℂ => D z₀ * exp x) hlog
-      _ = D z := by
-        rw [hexp z hz]
-        exact mul_div_cancel₀ _ hD0
-  · simp [d, d₀, hd₀]
+  obtain ⟨ρ, hρ, -, han, hexp⟩ := exists_ball_analytic_log_ratio hD hD0
+  refine ⟨ρ, hρ, fun z => exp ((log (D z₀) + log (D z / D z₀)) / 2), ?_, fun z hz => ?_,
+    exp_ne_zero _⟩
+  · exact fun z hz => ((analyticAt_const.add (han z hz)).div_const).cexp'
+  · rw [← exp_nat_mul, show ((2 : ℕ) : ℂ) * ((log (D z₀) + log (D z / D z₀)) / 2) =
+      log (D z₀) + log (D z / D z₀) by push_cast; ring, exp_add, exp_log hD0, hexp z hz]
+    exact mul_div_cancel₀ _ hD0
 
 end Complex
 
@@ -489,25 +472,15 @@ theorem eventually_not_splits_chebyshev_two_step_of_ratio
       aeval z A ^ 2 / (-4 * aeval z B) =
         aeval z₀ A ^ 2 / (-4 * aeval z₀ B)) :
     ∀ᶠ n in atTop, ¬(W n).Splits := by
-  let Ac : ℂ → ℂ := fun z => aeval z A
-  let Bc : ℂ → ℂ := fun z => aeval z B
-  let F : ℕ → ℂ → ℂ := fun n z => aeval z (W n)
-  have hF0 : F 0 = fun _ => 1 := by funext z; simp [F, h0]
-  have hF1 : F 1 = Ac := by funext z; simp [F, Ac, h1]
-  have hFrec (n : ℕ) (z : ℂ) :
-      F (n + 2) z = Ac z * F (n + 1) z + Bc z * F n z := by
-    simp [F, Ac, Bc, hrec]
-  have hAc : AnalyticAt ℂ Ac z₀ := analyticAt_id.aeval_polynomial A
-  have hBc : AnalyticAt ℂ Bc z₀ := analyticAt_id.aeval_polynomial B
-  have hlim : Complex.IsLimitOfZeros F z₀ :=
-    isLimitOfZeros_chebyshev_two_step hF0 hF1 hFrec hAc hBc hB0
-      hqpos hqlt hq0 hnconst
-  apply eventually_not_splits_of_nonreal_limit hz₀
-    (Eventually.of_forall (chebyshev_two_step_ne_zero_of_degree_lt
-      hAdeg hBdeg h0 h1 hrec))
-  have hhom : Complex.ofRealHom = algebraMap ℝ ℂ := by ext; rfl
-  rw [hhom]
-  simpa only [F, aeval_def, eval₂_eq_eval_map] using hlim
+  refine eventually_not_splits_of_nonreal_limit hz₀
+    (Eventually.of_forall (chebyshev_two_step_ne_zero_of_degree_lt hAdeg hBdeg h0 h1 hrec)) ?_
+  have hlim := isLimitOfZeros_chebyshev_two_step (W := fun n z => aeval z (W n))
+    (A := fun z => aeval z A) (B := fun z => aeval z B) (z₀ := z₀) (q₀ := q₀)
+    (by funext z; simp [h0]) (by funext z; simp [h1]) (fun n z => by simp [hrec])
+    (analyticAt_id.aeval_polynomial A) (analyticAt_id.aeval_polynomial B) hB0
+    hqpos hqlt hq0 hnconst
+  simpa only [aeval_def, eval₂_eq_eval_map, show Complex.ofRealHom = algebraMap ℝ ℂ from rfl]
+    using hlim
 
 /-- **Fibonacci/Pell-type BKW obstruction.** If `p ≠ 0` and `s > 0`, then the
 Chebyshev-data recurrence `W₀ = 1`, `W₁ = pX`,

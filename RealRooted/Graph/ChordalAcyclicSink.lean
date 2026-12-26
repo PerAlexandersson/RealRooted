@@ -484,32 +484,24 @@ theorem extendOrientation_isAcyclic {m : ℕ}
     (cut : InsertionCut P O) :
     (P.extendOrientation O cut).IsAcyclic := by
   obtain ⟨rank, hrank⟩ := hO
-  let lowerRank := cut.lower.sup (fun x ↦ rank x + 1)
-  let fullRank : Fin (m + 1) → ℕ := Fin.lastCases (2 * lowerRank + 1) (fun x ↦ 2 * rank x + 2)
-  refine ⟨fullRank, ?_⟩
-  intro u v huv
-  induction u using Fin.lastCases with
-  | last =>
-    induction v using Fin.lastCases with
-    | last => exact ((P.extendOrientation O cut).not_directed_self _ huv).elim
-    | cast y =>
-      obtain ⟨hyK, hyB⟩ := (P.extendOrientation_directed_from_last O cut y).mp huv
-      have hlower : lowerRank ≤ rank y := Finset.sup_le fun z hz ↦
-        Nat.succ_le_iff.mpr (hrank (cut.directed_across hz hyK hyB))
-      simp only [fullRank, Fin.lastCases_last, Fin.lastCases_castSucc]
-      lia
-  | cast x =>
-    induction v using Fin.lastCases with
-    | last =>
-      have hxB := (P.extendOrientation_directed_to_last O cut x).mp huv
-      have hxle : rank x + 1 ≤ lowerRank :=
-        Finset.le_sup (f := fun z ↦ rank z + 1) hxB
-      simp only [fullRank, Fin.lastCases_last, Fin.lastCases_castSucc]
-      lia
-    | cast y =>
-      have hxy := hrank ((P.extendOrientation_directed_prefix O cut x y).mp huv)
-      simp only [fullRank, Fin.lastCases_castSucc]
-      lia
+  refine ⟨Fin.lastCases (2 * cut.lower.sup (fun x ↦ rank x + 1) + 1) fun x ↦ 2 * rank x + 2,
+    fun u v huv ↦ ?_⟩
+  induction u using Fin.lastCases <;> induction v using Fin.lastCases
+  · exact ((P.extendOrientation O cut).not_directed_self _ huv).elim
+  · rename_i y
+    obtain ⟨hyK, hyB⟩ := (P.extendOrientation_directed_from_last O cut y).mp huv
+    have := Finset.sup_le (f := fun z ↦ rank z + 1) (a := rank y) fun z hz ↦
+      Nat.succ_le_iff.mpr (hrank (cut.directed_across hz hyK hyB))
+    simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
+    lia
+  · rename_i x
+    have := Finset.le_sup (f := fun z ↦ rank z + 1)
+      ((P.extendOrientation_directed_to_last O cut x).mp huv)
+    simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
+    lia
+  · have := hrank ((P.extendOrientation_directed_prefix O cut _ _).mp huv)
+    simp only [Fin.lastCases_castSucc]
+    lia
 
 @[simp]
 theorem mem_cutOfAcyclicOrientation_lower {m : ℕ}

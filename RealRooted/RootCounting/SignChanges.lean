@@ -68,32 +68,14 @@ theorem exists_left_endpoint_sign {p : ℝ[X]} {d : ℕ}
     (hdeg : p.natDegree = d) (hlc : 0 < p.leadingCoeff)
     (a : ℝ) :
     ∃ R < a, 0 < (-1 : ℝ) ^ d * p.eval R := by
-  have heq := p.isEquivalent_atBot_lead
-  rcases Nat.even_or_odd d with heven | hodd
-  · have hlead :
-        ∀ᶠ x : ℝ in atBot, 0 < p.leadingCoeff * x ^ p.natDegree := by
+  have hev := ((Asymptotics.IsEquivalent.refl (u := fun _ : ℝ ↦ (-1 : ℝ) ^ d)).mul
+    p.isEquivalent_atBot_lead).eventually_pos
+    (by
       filter_upwards [eventually_lt_atBot 0] with x hx
-      rw [hdeg]
-      exact mul_pos hlc (heven.pow_pos (ne_of_lt hx))
-    have hp : ∀ᶠ x : ℝ in atBot, 0 < p.eval x :=
-      heq.eventually_pos hlead
-    have hboth : ∀ᶠ x : ℝ in atBot, x < a ∧ 0 < p.eval x :=
-      (eventually_lt_atBot a).and hp
-    obtain ⟨R, hRa, hR⟩ := hboth.exists
-    refine ⟨R, hRa, ?_⟩
-    simp_all
-  · have hlead :
-        ∀ᶠ x : ℝ in atBot, p.leadingCoeff * x ^ p.natDegree < 0 := by
-      filter_upwards [eventually_lt_atBot 0] with x hx
-      rw [hdeg]
-      exact mul_neg_of_pos_of_neg hlc (hodd.pow_neg hx)
-    have hp : ∀ᶠ x : ℝ in atBot, p.eval x < 0 :=
-      heq.eventually_neg hlead
-    have hboth : ∀ᶠ x : ℝ in atBot, x < a ∧ p.eval x < 0 :=
-      (eventually_lt_atBot a).and hp
-    obtain ⟨R, hRa, hR⟩ := hboth.exists
-    refine ⟨R, hRa, ?_⟩
-    simp_all
+      simp only [Pi.mul_apply, hdeg, mul_left_comm _ p.leadingCoeff, ← neg_pow]
+      simpa using mul_pos hlc (pow_pos (neg_pos.2 hx) d))
+  obtain ⟨R, hRa, hR⟩ := ((eventually_lt_atBot a).and hev).exists
+  exact ⟨R, hRa, hR⟩
 
 /-- A degree-`d` positive-leading polynomial splits if it strictly alternates
 at `d` increasing finite points and the first finite value has the sign

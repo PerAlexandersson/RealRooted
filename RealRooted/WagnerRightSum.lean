@@ -113,7 +113,7 @@ private theorem wagner1_roots_exist_of_no_common_right (f g : ℝ[X])
 /-- If `bigger` has a root `p` below all roots of `smaller`, and `smaller + bigger`
     and `smaller + bigger` has degree one more than `smaller`, then
     `smaller + bigger` has a root ≤ p. Used for the mixed-degree cases in Wagner (1). -/
-private lemma exists_root_le_of_mixed {smaller bigger : ℝ[X]}
+private theorem exists_root_le_of_mixed {smaller bigger : ℝ[X]}
     (hsmaller_ne : smaller ≠ 0)
     (hsmaller_pos : HasPosLeadingCoeff smaller)
     (hsum_pos : HasPosLeadingCoeff (smaller + bigger))
@@ -121,26 +121,16 @@ private lemma exists_root_le_of_mixed {smaller bigger : ℝ[X]}
     (hsmaller_gt : ∀ t ∈ smaller.roots, p < t)
     (hdeg : smaller.natDegree + 1 = (smaller + bigger).natDegree) :
     ∃ u₀ : ℝ, u₀ ≤ p ∧ (smaller + bigger).IsRoot u₀ := by
-  have hsum_ne : smaller + bigger ≠ 0 := hsum_pos.ne_zero
-  have hbig0 : bigger.eval p = 0 := hbigp
-  have hsum_eval : (smaller + bigger).eval p = smaller.eval p := by simp_all
-  have hsum_deg_pos : 0 < (smaller + bigger).degree := by
-    rw [degree_eq_natDegree hsum_ne]
-    have : 0 < (smaller + bigger).natDegree := by lia
-    simp_all
+  have hsum_eval : (smaller + bigger).eval p = smaller.eval p := by
+    rw [eval_add, hbigp.eq_zero, add_zero]
+  have hdeg_pos : 0 < (smaller + bigger).degree := natDegree_pos_iff_degree_pos.mp (by lia)
   rcases Nat.even_or_odd smaller.natDegree with hpar | hpar
-  · have hsmaller_pos_eval : 0 < smaller.eval p :=
-      eval_pos_of_all_roots_gt_of_even hsmaller_ne hsmaller_pos hpar hsmaller_gt
-    have hsum_odd : Odd (smaller + bigger).natDegree := by grind
-    exact exists_isRoot_le_of_eval_pos_of_tendsto_atBot_atBot
-      (hsum_eval ▸ hsmaller_pos_eval)
-      (tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hsum_pos hsum_deg_pos hsum_odd)
-  · have hsmaller_neg_eval : smaller.eval p < 0 :=
-      eval_neg_of_all_roots_gt_of_odd hsmaller_ne hsmaller_pos hpar hsmaller_gt
-    have hsum_even : Even (smaller + bigger).natDegree := by grind
-    exact exists_isRoot_le_of_eval_neg_of_tendsto_atBot_atTop
-      (hsum_eval ▸ hsmaller_neg_eval)
-      (tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hsum_pos hsum_deg_pos hsum_even)
+  · exact exists_isRoot_le_of_eval_pos_of_tendsto_atBot_atBot
+      (hsum_eval ▸ eval_pos_of_all_roots_gt_of_even hsmaller_ne hsmaller_pos hpar hsmaller_gt)
+      (tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hsum_pos hdeg_pos (by grind))
+  · exact exists_isRoot_le_of_eval_neg_of_tendsto_atBot_atTop
+      (hsum_eval ▸ eval_neg_of_all_roots_gt_of_odd hsmaller_ne hsmaller_pos hpar hsmaller_gt)
+      (tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hsum_pos hdeg_pos (by grind))
 
 /-- A long enough strictly ordered list of roots exhausts a polynomial's roots. -/
 private lemma roots_eq_and_splits_of_pairwise_roots {p : ℝ[X]} {us : List ℝ}

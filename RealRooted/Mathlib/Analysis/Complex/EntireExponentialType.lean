@@ -166,36 +166,29 @@ theorem exists_affine_of_re_le {g : ℂ → ℂ} (hg : Differentiable ℂ g) {C 
 theorem exists_affine_of_re_le_rpow {g : ℂ → ℂ} (hg : Differentiable ℂ g) {C : ℝ}
     (h : ∀ z, (g z).re ≤ C * (1 + ‖z‖) ^ (3 / 2 : ℝ)) :
     ∃ a b : ℂ, ∀ z, g z = a * z + b := by
-  have h2 : ∀ c, _root_.deriv (_root_.deriv g) c = 0 := by
-    intro c
-    have hdd : ∀ R : ℝ, 1 ≤ R → ‖_root_.deriv (_root_.deriv g) c‖ * R ^ 2 ≤
-        2 * (2 * 1 + 3 * ‖g 0‖) +
-          (4 * |C| * (3 + 2 * ‖c‖) ^ (3 / 2 : ℝ)) * R ^ (3 / 2 : ℝ) := by
-      intro R hR
-      have hR0 : 0 < R := by linarith
-      have hbound := norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
-        (c := c) (f := g) 2 hR0 hg.diffContOnCl
-        (C := 2 * (|C| * (1 + 2 * (‖c‖ + R)) ^ (3 / 2 : ℝ) + 1) + 3 * ‖g 0‖) (by
-          intro z hz
-          apply Complex.norm_le_of_re_le_rpow hg h (by positivity)
-          rw [mem_sphere_iff_norm] at hz
-          calc
-            ‖z‖ = ‖(z - c) + c‖ := by ring_nf
-            _ ≤ ‖z - c‖ + ‖c‖ := norm_add_le _ _
-            _ = ‖c‖ + R := by rw [hz]; ring)
-      rw [iteratedDeriv_succ, iteratedDeriv_one, le_div_iff₀ (by positivity)] at hbound
-      have hp : (1 + 2 * (‖c‖ + R)) ^ (3 / 2 : ℝ) ≤
-          (3 + 2 * ‖c‖) ^ (3 / 2 : ℝ) * R ^ (3 / 2 : ℝ) := by
-        rw [← Real.mul_rpow (by positivity) hR0.le]
-        apply Real.rpow_le_rpow (by positivity) _ (by norm_num)
-        nlinarith [norm_nonneg c]
-      have hC : 0 ≤ |C| := abs_nonneg C
-      simp only [Nat.factorial] at hbound
-      norm_num at hbound
-      nlinarith [mul_le_mul_of_nonneg_left hp hC]
-    exact norm_eq_zero.mp
-      (Complex.eq_zero_of_mul_sq_le_rpow (norm_nonneg _) (by positivity) (by positivity) hdd)
-  exact exists_affine_of_deriv_deriv_eq_zero hg h2
+  refine exists_affine_of_deriv_deriv_eq_zero hg fun c => ?_
+  have hdd : ∀ R : ℝ, 1 ≤ R → ‖_root_.deriv (_root_.deriv g) c‖ * R ^ 2 ≤
+      2 * (2 * 1 + 3 * ‖g 0‖) +
+        (4 * |C| * (3 + 2 * ‖c‖) ^ (3 / 2 : ℝ)) * R ^ (3 / 2 : ℝ) := by
+    intro R hR
+    have hR0 : 0 < R := by linarith
+    have hbound := norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
+      (c := c) (f := g) 2 hR0 hg.diffContOnCl
+      (C := 2 * (|C| * (1 + 2 * (‖c‖ + R)) ^ (3 / 2 : ℝ) + 1) + 3 * ‖g 0‖) (by
+        intro z hz
+        rw [mem_sphere_iff_norm] at hz
+        exact Complex.norm_le_of_re_le_rpow hg h (by positivity)
+          (by linarith [norm_le_norm_add_norm_sub' z c]))
+    rw [iteratedDeriv_succ, iteratedDeriv_one, le_div_iff₀ (by positivity)] at hbound
+    have hp : (1 + 2 * (‖c‖ + R)) ^ (3 / 2 : ℝ) ≤
+        (3 + 2 * ‖c‖) ^ (3 / 2 : ℝ) * R ^ (3 / 2 : ℝ) := by
+      rw [← Real.mul_rpow (by positivity) hR0.le]
+      apply Real.rpow_le_rpow (by positivity) _ (by norm_num)
+      nlinarith [norm_nonneg c]
+    norm_num [Nat.factorial] at hbound
+    nlinarith [mul_le_mul_of_nonneg_left hp (abs_nonneg C)]
+  exact norm_eq_zero.mp
+    (Complex.eq_zero_of_mul_sq_le_rpow (norm_nonneg _) (by positivity) (by positivity) hdd)
 
 /-- A zero-free entire complex function has an entire logarithm. -/
 theorem exists_log_of_ne_zero {f : ℂ → ℂ} (hf : Differentiable ℂ f)
