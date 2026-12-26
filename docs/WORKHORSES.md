@@ -75,7 +75,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 
 | uses | theorem | module | doc |
 |---:|---|---|---|
-| 9 | `RealRooted.IsInterlacingSeq0NonnegRealRooted.interlacingSeq0` | `RealRooted.InterlacingSequenceBasic` |  |
+| 10 | `RealRooted.IsInterlacingSeq0NonnegRealRooted.interlacingSeq0` | `RealRooted.InterlacingSequenceBasic` |  |
 | 3 | `RealRooted.IsInterlacingSeq0Nonneg.matPolyAction_of_2x2` | `RealRooted.MatrixInterlacing.Preservation` | **Weak zero-aware forward direction**: if `G` has non-negative coefficients and satisfies the weak affine 2×2 condition `Has2x2InterlacingProperty0`, then it maps strict nonnegative interlacing input  |
 | 3 | `RealRooted.IsInterlacingSeqNonneg.toIsInterlacingSeq0Nonneg` | `RealRooted.InterlacingSequenceBasic` | A strict nonnegative interlacing sequence is also a weak zero-aware nonnegative interlacing sequence. |
 | 3 | `RealRooted.isInterlacingSeq0NonnegRealRooted_of_mem_C_nonneg` | `RealRooted.Compatibility.NDCutInvariant` | A list of nonnegative constant polynomials is a zero-aware nonnegative interlacing family, with every nonzero member real-rooted. |

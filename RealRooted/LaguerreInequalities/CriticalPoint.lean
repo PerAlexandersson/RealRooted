@@ -38,36 +38,26 @@ namespace RealRooted
 theorem even_and_pos_of_pow_mul_nonneg {K : ℝ[X]} {ρ : ℝ} {k : ℕ} (hK : K.eval ρ ≠ 0)
     (h : ∀ t : ℝ, 0 ≤ (t - ρ) ^ k * K.eval t) : Even k ∧ 0 < K.eval ρ := by
   have hc : Continuous fun t => K.eval t * K.eval ρ := K.continuous.mul continuous_const
-  have hpos : 0 < K.eval ρ * K.eval ρ := mul_self_pos.mpr hK
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp
-    ((hc.tendsto ρ).eventually (lt_mem_nhds hpos))
+    ((hc.tendsto ρ).eventually (lt_mem_nhds (mul_self_pos.mpr hK)))
   have hε : 0 < δ / 2 := by positivity
   have hnear (s : ℝ) (hs : |s| = δ / 2) : 0 < K.eval (ρ + s) * K.eval ρ := by
     refine hball ?_
     rw [Real.dist_eq, add_sub_cancel_left, hs]
     linarith
-  have hplus := hnear (δ / 2) (abs_of_pos hε)
-  have hK₁ : 0 ≤ K.eval (ρ + δ / 2) := by
-    have := h (ρ + δ / 2)
-    rw [add_sub_cancel_left] at this
-    exact nonneg_of_mul_nonneg_right this (pow_pos hε k)
-  have hKpos : 0 < K.eval ρ := by
-    rcases lt_or_gt_of_ne hK with hneg | hpos'
-    · nlinarith
-    · exact hpos'
+  have h₁ := h (ρ + δ / 2)
+  have h₂ := h (ρ + -(δ / 2))
+  rw [add_sub_cancel_left] at h₁ h₂
+  have n₁ := hnear (δ / 2) (abs_of_pos hε)
+  have n₂ := hnear (-(δ / 2)) (by rw [abs_neg, abs_of_pos hε])
+  have hKpos : 0 < K.eval ρ :=
+    pos_of_mul_pos_right n₁ (nonneg_of_mul_nonneg_right h₁ (pow_pos hε k))
   refine ⟨?_, hKpos⟩
-  rcases Nat.even_or_odd k with he | ho
-  · exact he
-  exfalso
-  have hminus := hnear (-(δ / 2)) (by rw [abs_neg, abs_of_pos hε])
-  have hK₂ := h (ρ + -(δ / 2))
-  rw [add_sub_cancel_left] at hK₂
+  by_contra hk
   have hneg : (-(δ / 2)) ^ k < 0 := by
-    rw [ho.neg_pow]
-    have := pow_pos hε k
-    linarith
-  have := nonpos_of_mul_nonneg_right hK₂ hneg
-  nlinarith
+    rw [(Nat.not_even_iff_odd.1 hk).neg_pow]
+    linarith [pow_pos hε k]
+  nlinarith [nonpos_of_mul_nonneg_right h₂ hneg]
 
 /-- Differentiating `(X - ρ) ^ (n + 1) * P` gives `(X - ρ) ^ n * P'` with
 `P' ρ = (n + 1) * P ρ`. -/

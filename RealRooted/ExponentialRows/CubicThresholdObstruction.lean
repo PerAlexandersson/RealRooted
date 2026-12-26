@@ -271,20 +271,14 @@ private theorem eventually_not_splits_of_reflected_recurrences (G : ℕ → Poly
       U n 0 - C (eps n) * X * derivative (U n 0)) :
     ∀ᶠ n in atTop, ¬(G n).Splits := by
   have hunit (n j : ℕ) : constantCoeff (U n j) = 1 := by
-    rw [hU, reflectedRescaled, ← coeff_zero_eq_constantCoeff_apply, coeff_rescale, pow_zero,
-      one_mul, Polynomial.coeff_coe, Polynomial.coeff_reflect, Polynomial.revAt_zero]
-    simpa only [hdeg] using (hm (n - j)).coeff_natDegree
+    simpa [hU, reflectedRescaled, ← coeff_zero_eq_constantCoeff_apply, coeff_rescale, hdeg]
+      using (hm (n - j)).coeff_natDegree
   obtain ⟨k, hk⟩ := eventually_negative_coeff_of_ratio_recurrences hs hy hε
     (reverse_to_ratio hunit hrec)
-  filter_upwards [hk, hder] with n hn hd
-  intro hsplit
+  filter_upwards [hk, hder] with n hn hd hsplit
   have hR := reverse_moment hunit s eps n
-  rw [hd] at hR
-  have h0 : U n 0 =
-      rescale (-(eps n)) (Polynomial.reflect (G n).natDegree (G n) : Polynomial ℝ) := by
-    simpa only [reflectedRescaled, Nat.sub_zero, hdeg] using hU n 0
-  rw [h0] at hR
-  exact hn.not_ge (newton_coeff_nonneg_of_splits hsplit (hm n) (hpos n) (hep n) hR k)
+  rw [hd, hU n 0] at hR
+  exact hn.not_ge (newton_coeff_nonneg_of_splits hsplit (hm n) (hpos n) (hep n) (by rwa [hdeg n]) k)
 
 private theorem rescale_const (e r : ℝ) : rescale e (C r) = C r := by
   ext1 i

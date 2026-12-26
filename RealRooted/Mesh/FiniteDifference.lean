@@ -772,28 +772,19 @@ theorem HasOnlyNonnegRoots.of_tendsto_eval_of_natDegree_le
   have hS : IsClosed S := isClosed_le continuous_const Complex.continuous_re
   have hdeg' (k : ℕ) : (complexify (f k)).natDegree ≤ N :=
     Polynomial.natDegree_map_le.trans (hdeg k)
+  have hmap {p : ℝ[X]} (hp : p.Splits) :
+      (complexify p).roots = p.roots.map Complex.ofRealHom :=
+    hp.roots_map_of_injective Complex.ofRealHom.injective
   have hroots (k : ℕ) (z : ℂ) (hz : z ∈ (complexify (f k)).roots) : z ∈ S := by
     rcases hf k with hzero | ⟨hs, hnn⟩
     · simp [complexify, hzero] at hz
-    · have hmap := hs.roots_map_of_injective Complex.ofRealHom.injective
-      change (complexify (f k)).roots = _ at hmap
-      rw [hmap] at hz
-      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hz
+    · obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp (hmap hs ▸ hz)
       exact_mod_cast hnn r hr
   have hlimit := Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
     hS hdeg' hroots heval
-  right
-  refine ⟨hf₀s, ?_⟩
-  intro r hr
-  have hmap := hf₀s.roots_map_of_injective Complex.ofRealHom.injective
-  change (complexify f₀).roots = _ at hmap
-  have hrcomplex : (r : ℂ) ∈ (complexify f₀).roots := by
-    rw [hmap]
-    exact Multiset.mem_map.mpr ⟨r, hr, rfl⟩
-  have hrr : (0 : ℝ) ≤ r := by
-    have hz := hlimit (r : ℂ) hrcomplex
-    simpa [S] using hz
-  exact hrr
+  refine Or.inr ⟨hf₀s, fun r hr => ?_⟩
+  have hz := hlimit (r : ℂ) (by rw [hmap hf₀s]; exact Multiset.mem_map_of_mem _ hr)
+  simpa [S] using hz
 
 /-- The cancelling weight follows by Hurwitz closure of the stable pencils.
 The output degree may drop at `λ = 1`. -/

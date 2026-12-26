@@ -46,23 +46,16 @@ theorem MvStablePencil.add_right_of_left_stable
   let h := MvPolynomial.eval z (complexifyMv H)
   have hz : ∀ i, 0 < (z i).im := fun i => hu (some i)
   have hf : f ≠ 0 := hF z hz
-  have hg : 0 ≤ (g / f).im :=
-    eval_div_im_nonneg_of_mvStablePencil hF hG z hz
-  have hh : 0 ≤ (h / f).im :=
-    eval_div_im_nonneg_of_mvStablePencil hF hH z hz
+  have hg : 0 ≤ (g / f).im := eval_div_im_nonneg_of_mvStablePencil hF hG z hz
+  have hh : 0 ≤ (h / f).im := eval_div_im_nonneg_of_mvStablePencil hF hH z hz
   have hw : 0 < (u none).im := hu none
-  have hsum : (g + h) / f = g / f + h / f := by field_simp
-  simp only [complexifyMv, map_add, MvPolynomial.map_rename]
-  simp only [map_mul]
-  simp only [MvPolynomial.map_X, MvPolynomial.map_rename]
-  simp only [MvPolynomial.eval_rename, MvPolynomial.eval_X]
-  change (g + h) + u none * f ≠ 0
-  intro hzero
-  have hwEq : u none = -((g + h) / f) := by
-    rw [← neg_div]
-    apply (eq_div_iff hf).2
+  simp only [complexifyMv, map_add, map_mul, MvPolynomial.map_X, MvPolynomial.map_rename,
+    MvPolynomial.eval_rename, MvPolynomial.eval_X]
+  refine fun hzero : (g + h) + u none * f = 0 => ?_
+  have hwEq : u none = -(g / f) - h / f := by
+    field_simp
     linear_combination hzero
-  rw [hwEq, Complex.neg_im, hsum, Complex.add_im] at hw
+  simp only [hwEq, Complex.sub_im, Complex.neg_im] at hw
   linarith
 
 /-- Proposition 2.4, scaling part: a nonnegative multiple of a pencil base

@@ -107,25 +107,15 @@ theorem brandenBasisWeightedSum_ne_zero_and_splits_of_nonneg_of_exists_pos
     brandenBasisWeightedSum n s a ≠ 0 ∧
       (brandenBasisWeightedSum n s a).Splits := by
   classical
-  let t := s.filter fun k => 0 < a k
-  have ht : t.Nonempty := by
-    rcases hpos with ⟨k, hks, hkpos⟩
-    exact ⟨k, by simp [t, hks, hkpos]⟩
+  obtain ⟨k₀, hk₀, hk₀pos⟩ := hpos
   have hsum : brandenBasisWeightedSum n s a =
-      brandenBasisWeightedSum n t a := by
-    rw [brandenBasisWeightedSum, brandenBasisWeightedSum]
-    symm
-    apply Finset.sum_subset
-    · exact Finset.filter_subset _ _
-    · intro k hks hkt
-      have hk_nonpos : ¬0 < a k := by exact fun hkpos => hkt (Finset.mem_filter.mpr ⟨hks, hkpos⟩)
-      have hkzero : a k = 0 :=
-        le_antisymm (le_of_not_gt hk_nonpos) (ha k hks)
-      simp [hkzero]
+      brandenBasisWeightedSum n (s.filter fun k => 0 < a k) a := by
+    refine (Finset.sum_subset (Finset.filter_subset _ _) fun k hks hkt => ?_).symm
+    have hk : a k = 0 := le_antisymm (not_lt.1 fun h => hkt (by simp [hks, h])) (ha k hks)
+    simp [hk]
   rw [hsum]
-  apply brandenBasisWeightedSum_ne_zero_and_splits_of_pos n t a ht
-  · exact fun k hkt => hkn k (Finset.filter_subset _ _ hkt)
-  · exact fun k hkt => (Finset.mem_filter.mp hkt).2
+  exact brandenBasisWeightedSum_ne_zero_and_splits_of_pos n _ a ⟨k₀, by simp [hk₀, hk₀pos]⟩
+    (fun k hk => hkn k (Finset.mem_filter.1 hk).1) fun k hk => (Finset.mem_filter.1 hk).2
 
 theorem brandenBasisWeightedSum_splits_of_nonneg
     (n : ℕ) (s : Finset ℕ) (a : ℕ → ℝ)

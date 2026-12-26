@@ -127,24 +127,15 @@ theorem eventually_ne_zero_bandedSymbol_of_simple_roots {N r : ℕ} (Q : ℂ[X])
     exists_ball_banded_roots Q hN hrs t₀ w hinj hf
   have hzn (t : ℂ) (ht : t ∈ ball t₀ ρ) (i : Fin N) : z i t ≠ 0 :=
     banded_root_ne_zero Q hr.ne' hQ t Q.leadingCoeff (fun i => z i t) (hzf t ht) i
-  let α (i : Fin N) (t : ℂ) := -(z i t)⁻¹
-  have hαc (i : Fin N) : ContinuousAt (α i) t₀ :=
-    ((hza i t₀ (mem_ball_self hρ)).continuousAt.inv₀ (hzn _ (mem_ball_self hρ) i)).neg
-  have hαj (t : ℂ) (ht : t ∈ ball t₀ ρ) : Function.Injective (fun i => α i t) := by
-    exact fun i j hij => hzj t ht (inv_injective (neg_injective hij))
-  have hαn (i : Fin N) : α i t₀ ≠ 0 :=
-    neg_ne_zero.mpr (inv_ne_zero (hzn _ (mem_ball_self hρ) i))
-  refine eventually_ne_zero_bandedSymbol_of_roots Q hrs.le (Q.coeff 0) hQ α hρ
-    hαc hαj hαn ?_ I hI ?_
-  · intro t ht
-    have he := eq_prod_one_add_of_factorization (Q - C t * X ^ r) Q.leadingCoeff
-      (fun i => z i t) (hzn t ht) (hzf t ht)
-    simpa only [coeff_sub, coeff_C_mul, coeff_X_pow, Ne.symm hr.ne', ite_false,
-      mul_zero, sub_zero, α] using he
-  · intro i hi j hj
-    simp only [α, norm_neg, norm_inv, hz₀]
-    exact (inv_lt_inv₀ (norm_pos_iff.mpr (by rw [← hz₀]; exact hzn _ (mem_ball_self hρ) j))
-      (norm_pos_iff.mpr (by rw [← hz₀]; exact hzn _ (mem_ball_self hρ) i))).mpr
-        (hsep i hi j hj)
+  have h0 (i : Fin N) : z i t₀ ≠ 0 := hzn _ (mem_ball_self hρ) i
+  refine eventually_ne_zero_bandedSymbol_of_roots Q hrs.le (Q.coeff 0) hQ (fun i t => -(z i t)⁻¹) hρ
+    (fun i => ((hza i t₀ (mem_ball_self hρ)).continuousAt.inv₀ (h0 i)).neg)
+    (fun t ht i j hij => hzj t ht (inv_injective (neg_injective hij)))
+    (fun i => neg_ne_zero.2 (inv_ne_zero (h0 i))) (fun t ht => ?_) I hI fun i hi j hj => ?_
+  · simpa [coeff_X_pow, Ne.symm hr.ne'] using eq_prod_one_add_of_factorization
+      (Q - C t * X ^ r) Q.leadingCoeff (fun i => z i t) (hzn t ht) (hzf t ht)
+  · simp only [norm_neg, norm_inv]
+    rw [inv_lt_inv₀ (norm_pos_iff.2 (h0 j)) (norm_pos_iff.2 (h0 i)), hz₀, hz₀]
+    exact hsep i hi j hj
 
 end RealRooted.Toeplitz
