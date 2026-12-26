@@ -98,26 +98,20 @@ theorem finiteFreeAdditiveConvolution_eq_sum_iterate_derivative (d : ℕ) (p : �
       ∑ i ∈ Finset.range (d + 1),
         C (((d - i).factorial : ℝ) / d.factorial * p.coeff (d - i)) * derivative^[i] q := by
   ext j
-  rw [finsetSum_coeff, coeff_finiteFreeAdditiveConvolution]
+  rw [finsetSum_coeff, coeff_finiteFreeAdditiveConvolution, finiteFreeAdditiveConvolutionCoeff]
   simp only [coeff_C_mul, coeff_iterate_derivative, nsmul_eq_mul]
+  have hz {i : ℕ} (h : d < j + i) : q.coeff (j + i) = 0 :=
+    coeff_eq_zero_of_natDegree_lt (hq.trans_lt h)
   split_ifs with hj
-  · obtain ⟨k, rfl⟩ : ∃ k, k + j = d := ⟨d - j, by lia⟩
-    rw [Nat.add_sub_cancel, finiteFreeAdditiveConvolutionCoeff]
-    refine Eq.trans ?_ (Finset.sum_subset (s₁ := Finset.range (k + 1))
-      (Finset.range_subset_range.2 (show k + 1 ≤ k + j + 1 by lia)) ?_)
+  · refine Eq.trans ?_ (Finset.sum_subset (s₁ := Finset.range (d - j + 1))
+      (Finset.range_subset_range.2 (by lia)) fun i _ hi => ?_)
     · refine Finset.sum_congr rfl fun i hi => ?_
-      have hik : i ≤ k := by simpa [Nat.lt_succ_iff] using hi
-      rw [FiniteFreeAdditive.convolutionGamma_eq_factorial_mul_descFactorial _ _ _ (by lia)]
-      have hdk : k + j - (k - i) = j + i := by lia
-      rw [hdk]
-      ring
-    · intro i _ hi
       rw [Finset.mem_range] at hi
-      rw [coeff_eq_zero_of_natDegree_lt (p := q) (n := j + i) (by lia)]
-      simp
-  · refine (Finset.sum_eq_zero fun i _ => ?_).symm
-    rw [coeff_eq_zero_of_natDegree_lt (p := q) (n := j + i) (by lia)]
-    simp
+      rw [FiniteFreeAdditive.convolutionGamma_eq_factorial_mul_descFactorial _ _ _ (by lia),
+        show d - (d - j - i) = j + i by lia]
+      ring
+    · simp [hz (i := i) (by simp at hi; lia)]
+  · exact (Finset.sum_eq_zero fun i _ => by simp [hz (i := i) (by lia)]).symm
 
 private theorem natDegree_comp_X_add_C_le {q : ℝ[X]} {d : ℕ} (hq : q.natDegree ≤ d) (t : ℝ) :
     (q.comp (X + C t)).natDegree ≤ d := by

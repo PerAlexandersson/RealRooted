@@ -36,27 +36,19 @@ theorem finiteFreeAdditiveConvolution_ne_zero_and_natDegree
   let m := p.natDegree
   let r := p.natDegree + q.natDegree - n
   let Q := finiteFreeAdditiveDerivativeNormalization n m q
-  have hQ : Q ≠ 0 := by
-    dsimp [Q, finiteFreeAdditiveDerivativeNormalization]
-    apply mul_ne_zero (C_ne_zero.mpr (by positivity))
-    exact iterate_derivative_ne_zero_of_le_natDegree hq (by dsimp [m]; lia)
+  have hnm : n - m ≤ q.natDegree := by dsimp [m]; lia
+  have hQ : Q ≠ 0 :=
+    mul_ne_zero (C_ne_zero.mpr (by positivity)) (iterate_derivative_ne_zero_of_le_natDegree hq hnm)
   have hQdeg : Q.natDegree = r := by
     dsimp [Q, finiteFreeAdditiveDerivativeNormalization]
-    rw [natDegree_C_mul (by positivity),
-      natDegree_iterate_derivative_eq_sub hq (by dsimp [m]; lia)]
+    rw [natDegree_C_mul (by positivity), natDegree_iterate_derivative_eq_sub hq hnm]
     dsimp [m, r]
     lia
   have hrm : r ≤ m := by dsimp [r, m]; lia
-  let P := finiteFreeAdditiveDerivativeNormalization m r p
-  have hP : P ≠ 0 := finiteFreeAdditiveDerivativeNormalization_ne_zero m r hp rfl
-  have hPdeg : P.natDegree = r :=
-    natDegree_finiteFreeAdditiveDerivativeNormalization hrm hp rfl
-  have heq : finiteFreeAdditiveConvolution n p q =
-      finiteFreeAdditiveConvolution r Q P := by
-    rw [finiteFreeAdditiveConvolution_eq_lowerDegree hpn le_rfl,
-      finiteFreeAdditiveConvolution_comm]
-    exact finiteFreeAdditiveConvolution_eq_lowerDegree hrm hQdeg.le p
-  rw [heq]
+  have hP := finiteFreeAdditiveDerivativeNormalization_ne_zero m r hp rfl
+  have hPdeg := natDegree_finiteFreeAdditiveDerivativeNormalization hrm hp rfl
+  rw [finiteFreeAdditiveConvolution_eq_lowerDegree hpn le_rfl, finiteFreeAdditiveConvolution_comm,
+    finiteFreeAdditiveConvolution_eq_lowerDegree hrm hQdeg.le p]
   exact ⟨finiteFreeAdditiveConvolution_ne_zero_of_natDegree_eq r hQdeg hPdeg hQ hP,
     natDegree_finiteFreeAdditiveConvolution_eq r hQdeg hPdeg hQ hP⟩
 

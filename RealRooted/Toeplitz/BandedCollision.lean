@@ -67,13 +67,8 @@ theorem finite_banded_multipleRoot_parameters {K : Type*} [Field K] [CharZero K]
     Set.Finite {t : K | ∃ w : K, (Q - C t * X ^ r).eval w = 0 ∧
       (Q - C t * X ^ r).derivative.eval w = 0} := by
   let p := X * Q.derivative - C (r : K) * Q
-  have hp : p ≠ 0 := by
-    intro h
-    have he := congrArg (fun q : K[X] => q.coeff 0) h
-    have hn : (r : K) * Q.coeff 0 ≠ 0 := mul_ne_zero (Nat.cast_ne_zero.mpr hr) hQ
-    apply hn
-    simpa only [p, coeff_zero_eq_eval_zero, eval_sub, eval_mul, eval_X, zero_mul,
-      eval_C, zero_sub, eval_zero, neg_eq_zero] using he
+  have hp : p ≠ 0 := fun h => by
+    simpa [p, ← coeff_zero_eq_eval_zero, hr, hQ] using congrArg (eval 0) h
   apply ((Polynomial.finite_setOfPred_isRoot hp).image
     (fun w => Q.eval w / w ^ r)).subset
   rintro t ⟨w, hw, hd⟩
@@ -85,13 +80,9 @@ theorem finite_banded_multipleRoot_parameters {K : Type*} [Field K] [CharZero K]
       eval_C, eval_pow, eval_X, sub_eq_zero] using hd
   refine ⟨w, ?_, ?_⟩
   · change p.eval w = 0
-    simp only [p, eval_sub, eval_mul, eval_X, eval_C, hd', hw']
-    have hpow : w * w ^ (r - 1) = w ^ r := by
-      rw [← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hr)]
-    calc
-      w * (t * ((r : K) * w ^ (r - 1))) - (r : K) * (t * w ^ r) =
-          t * (r : K) * (w * w ^ (r - 1)) - (r : K) * (t * w ^ r) := by ring
-      _ = 0 := by rw [hpow]; ring
+    obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by lia⟩
+    simp only [p, eval_sub, eval_mul, eval_X, eval_C, hd', hw', Nat.add_sub_cancel]
+    ring
   · change Q.eval w / w ^ r = t
     rw [hw', mul_div_cancel_right₀ _ (pow_ne_zero _ hwn)]
 

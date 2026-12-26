@@ -143,28 +143,11 @@ private theorem filter_lt_add_filter_gt_length {α : Type*} [LinearOrder α]
     (a : α) (l : List α) (h : a ∉ l) :
     (l.filter (fun x => a < x)).length +
         (l.filter (fun x => x < a)).length = l.length := by
-  induction l with
-  | nil => simp
-  | cons b l ih =>
-    have hne : b ≠ a := by
-      intro hba
-      apply h
-      simp [hba]
-    have htail : a ∉ l := by
-      intro hmem
-      apply h
-      simp [hmem]
-    by_cases hab : a < b
-    · have hnotba : ¬b < a := not_lt_of_ge hab.le
-      simp only [hab, decide_true, filter_cons_of_pos, length_cons, hnotba, decide_false,
-        Bool.false_eq_true, not_false_eq_true, filter_cons_of_neg]
-      rw [← ih htail]
-      ac_rfl
-    · have hba : b < a := lt_of_le_of_ne (le_of_not_gt hab) hne
-      simp only [hab, decide_false, Bool.false_eq_true, not_false_eq_true, filter_cons_of_neg, hba,
-        decide_true, filter_cons_of_pos, length_cons]
-      rw [← ih htail]
-      ac_rfl
+  rw [List.length_eq_length_filter_add (l := l) (fun x => decide (a < x))]
+  congr 1
+  refine congrArg _ (List.filter_congr fun x hx => ?_)
+  have hxa : x ≠ a := fun e => h (e ▸ hx)
+  rw [← decide_not, decide_eq_decide, not_lt, hxa.le_iff_lt]
 
 private theorem patternCount_12_add_inversion {α : Type*} [LinearOrder α]
     (l : List α) (h : l.Nodup) :

@@ -85,29 +85,11 @@ theorem finiteFreeAdditiveConvolution_eq_lowerDegree
     finiteFreeAdditiveConvolution_comm m,
     finiteFreeAdditiveConvolution_eq_sum_iterate_derivative m
       (finiteFreeAdditiveDerivativeNormalization D m g) hf]
-  let term : ℕ → ℝ[X] := fun i =>
-    C (((D - i).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-      derivative^[i] f
-  calc
-    ∑ i ∈ Finset.range (D + 1),
-          C (((D - i).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-            derivative^[i] f =
-        ∑ i ∈ Finset.range (m + 1), term i := by
-      symm
-      apply Finset.sum_subset (Finset.range_mono (by lia))
-      intro i hiD him
-      have hmi : m < i := by simpa using him
-      dsimp [term]
-      rw [iterate_derivative_eq_zero (hf.trans_lt hmi), mul_zero]
-    _ = ∑ i ∈ Finset.range (m + 1),
-          C (((m - i).factorial : ℝ) / m.factorial *
-              (finiteFreeAdditiveDerivativeNormalization D m g).coeff (m - i)) *
-            derivative^[i] f := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      dsimp [term]
-      rw [normalization_differential_coefficient hmD
-        (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))]
+  refine ((Finset.sum_congr rfl fun i hi => ?_).trans
+    (Finset.sum_subset (Finset.range_mono (by lia : m + 1 ≤ D + 1)) fun i _ him => ?_)).symm
+  · rw [normalization_differential_coefficient hmD
+      (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))]
+  · rw [iterate_derivative_eq_zero (hf.trans_lt (by simpa using him)), mul_zero]
 
 /-- The normalized derivative of a degree-`D` nonzero polynomial has degree `m`. -/
 theorem natDegree_finiteFreeAdditiveDerivativeNormalization
@@ -254,30 +236,17 @@ private theorem finiteFreeAdditive_symbol_sum
         (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^
           (D - (i : ℕ))) =
       finiteFreeAdditiveConvolutionSymbol g q := by
-  let L : MvPolynomial (σ ⊕ σ) ℝ :=
-    MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)
-  have hcoefficient (i : Fin (D + 1)) :
-      (((D - (i : ℕ)).factorial : ℝ) / D.factorial *
-        g.coeff (D - i)) * D.descFactorial i = g.coeff (D - i) := by
-    have hfactor : ((D - (i : ℕ)).factorial : ℝ) * D.descFactorial i = D.factorial := by
-      exact_mod_cast Nat.factorial_mul_descFactorial (Nat.le_of_lt_succ i.isLt)
-    have hDfac : (D.factorial : ℝ) ≠ 0 := by positivity
-    field_simp
-    linear_combination g.coeff (D - i) * hfactor
-  simp_rw [hcoefficient]
-  let term : ℕ → MvPolynomial (σ ⊕ σ) ℝ := fun k =>
-    MvPolynomial.C (g.coeff k) * L ^ k
-  rw [show (∑ i : Fin (D + 1),
-      MvPolynomial.C (g.coeff (D - (i : ℕ))) * L ^ (D - (i : ℕ))) =
-      ∑ k ∈ Finset.range (D + 1), term k by
-    rw [Fin.sum_univ_eq_sum_range
-      (fun i => MvPolynomial.C (g.coeff (D - i)) * L ^ (D - i)) (D + 1)]
-    rw [← Finset.sum_range_reflect term (D + 1)]
-    apply Finset.sum_congr rfl
-    intro i hi
-    dsimp [term]]
-  rw [← Polynomial.eval₂_eq_sum_range' MvPolynomial.C (by lia) L]
-  rfl
+  rw [finiteFreeAdditiveConvolutionSymbol,
+    eval₂_eq_sum_range' MvPolynomial.C (Nat.lt_succ_of_le hgdeg),
+    ← Finset.sum_range_reflect, ← Fin.sum_univ_eq_sum_range]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hfactor : ((D - (i : ℕ)).factorial : ℝ) * D.descFactorial i = D.factorial := by
+    exact_mod_cast Nat.factorial_mul_descFactorial (Nat.le_of_lt_succ i.isLt)
+  have hDfac : (D.factorial : ℝ) ≠ 0 := by positivity
+  rw [Nat.succ_sub_one]
+  congr 2
+  field_simp
+  linear_combination g.coeff (D - i) * hfactor
 
 /-- The algebraic symbol of coordinate convolution is `g(x_q + y_q)` times the usual
 spectator factors. -/

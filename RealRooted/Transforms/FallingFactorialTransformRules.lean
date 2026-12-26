@@ -62,23 +62,12 @@ theorem fallingFactorialTransform_X_mul_derivative (α s : ℝ) (n : ℕ) (p : �
       simp only [derivative_add, mul_add, fallingFactorialTransform_add, add_comp, hp, hq]
       ring
   | monomial k a =>
-      cases k with
-      | zero =>
-          change fallingFactorialTransform α s n (X * (C a).derivative) =
-            X * fallingFactorialTransform α s n (C a) -
-              X * (fallingFactorialTransform α s n (C a)).comp (X - 1)
-          rw [derivative_C, mul_zero, fallingFactorialTransform_C]
-          simp [fallingFactorialTransform]
-      | succ k =>
-          rw [derivative_monomial, X_mul_monomial]
-          simp only [Nat.add_sub_cancel, fallingFactorialTransform_monomial,
-            mul_comp, C_comp, map_mul]
-          have hf := congrArg
-            (fun q : ℝ[X] =>
-              C ((ascPochhammer ℝ (n - (k + 1))).eval α * (s⁻¹) ^ (k + 1) * a) * q)
-            (falling_euler (k + 1))
-          simp only [map_mul] at hf
-          linear_combination hf
+      have h : X * (monomial k a).derivative = C (k : ℝ) * monomial k a := by
+        ext j
+        by_cases hj : k = j <;> simp [coeff_X_mul_derivative, coeff_monomial, hj]
+      rw [h, fallingFactorialTransform_C_mul, fallingFactorialTransform_monomial, mul_comp, C_comp,
+        mul_left_comm X, mul_left_comm X, ← mul_sub, ← falling_euler]
+      ring
 
 /-- Multiplication by `s X` raises the order and becomes the backward shift operator. -/
 theorem fallingFactorialTransform_smul_X {s : ℝ} (hs : s ≠ 0) (α : ℝ)
@@ -102,31 +91,21 @@ theorem fallingFactorialTransform_succ (α s : ℝ) {n : ℕ} {p : ℝ[X]}
     fallingFactorialTransform α s (n + 1) p =
       (C (α + n) - X) * fallingFactorialTransform α s n p +
         X * (fallingFactorialTransform α s n p).comp (X - 1) := by
-  have hw : diagonalOperator
-      (fun k => (ascPochhammer ℝ (n + 1 - k)).eval α * (s⁻¹) ^ k) p =
-      C (α + n) * diagonalOperator
-        (fun k => (ascPochhammer ℝ (n - k)).eval α * (s⁻¹) ^ k) p -
-      diagonalOperator (fun k => (ascPochhammer ℝ (n - k)).eval α * (s⁻¹) ^ k)
-        (X * p.derivative) := by
+  have h : fallingFactorialTransform α s (n + 1) p +
+      fallingFactorialTransform α s n (X * p.derivative) =
+      C (α + n) * fallingFactorialTransform α s n p := by
+    rw [← fallingFactorialTransform_C_mul]
+    simp only [fallingFactorialTransform, ← basisTransform_add]
+    congr 1
     ext k
-    simp only [coeff_diagonalOperator, coeff_sub, coeff_C_mul, coeff_X_mul_derivative]
+    simp only [coeff_diagonalOperator, coeff_add, coeff_C_mul, coeff_X_mul_derivative]
     by_cases hk : k ≤ n
-    · rw [show n + 1 - k = (n - k) + 1 by lia, ascPochhammer_succ_eval,
-        Nat.cast_sub hk]
+    · rw [show n + 1 - k = (n - k) + 1 by lia, ascPochhammer_succ_eval, Nat.cast_sub hk]
       ring
     · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp (Nat.lt_of_not_ge hk))]
       ring
-  have h := congrArg (basisTransform fallingFactorialPolynomial) hw
-  rw [show ∀ q r : ℝ[X], basisTransform fallingFactorialPolynomial (q - r) =
-      basisTransform fallingFactorialPolynomial q - basisTransform fallingFactorialPolynomial r
-      from fun q r => (basisTransformₗ fallingFactorialPolynomial).map_sub q r,
-    ← smul_eq_C_mul, basisTransform_smul] at h
-  change fallingFactorialTransform α s (n + 1) p =
-    C (α + n) * fallingFactorialTransform α s n p -
-      fallingFactorialTransform α s n (X * p.derivative) at h
   rw [fallingFactorialTransform_X_mul_derivative] at h
-  rw [h]
-  ring
+  linear_combination h
 
 /-- Multiplication by `1-s X` raises the order and becomes ordinary multiplication. -/
 theorem fallingFactorialTransform_one_sub_smul_X {s : ℝ} (hs : s ≠ 0) (α : ℝ)

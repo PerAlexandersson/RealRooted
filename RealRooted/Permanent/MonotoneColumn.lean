@@ -36,30 +36,18 @@ theorem ferrersPermanent_mvRealStable {n : ℕ}
     MvRealStable (ferrersPermanent A) := by
   induction n with
   | zero =>
-      have hpoly : ferrersPermanent A = 1 := by
-        unfold ferrersPermanent
-        exact Matrix.permanent_isEmpty
-      rw [hpoly]
+      rw [show ferrersPermanent A = 1 from Matrix.permanent_isEmpty]
       exact MvRealStable.one
   | succ n ih =>
+      have key (B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (hB : B.IsFerrers)
+          (hc : B (Fin.last n) (Fin.last n) = 0) : MvRealStable (ferrersPermanent B) := by
+        rw [ferrersPermanent_eq_recurrenceRhs hB hc]
+        exact ferrersRecurrenceRhs_mvRealStable hB.1 (ih _ hB.deleteLast)
       by_cases hcorner : A (Fin.last n) (Fin.last n) = 0
-      · rw [ferrersPermanent_eq_recurrenceRhs hA hcorner]
-        exact ferrersRecurrenceRhs_mvRealStable hA.1
-          (ih (Matrix.deleteLast A) hA.deleteLast)
-      · have hcornerOne : A (Fin.last n) (Fin.last n) = 1 :=
-          (hA.1 (Fin.last n) (Fin.last n)).resolve_left hcorner
-        have hdual : Matrix.IsFerrers (ferrersDual A) :=
-          isFerrers_ferrersDual hA
-        have hdualCorner :
-            ferrersDual A (Fin.last n) (Fin.last n) = 0 := by
-          simp [ferrersDual, hcornerOne]
-        have hdualStable :
-            MvRealStable (ferrersPermanent (ferrersDual A)) := by
-          rw [ferrersPermanent_eq_recurrenceRhs hdual hdualCorner]
-          exact ferrersRecurrenceRhs_mvRealStable hdual.1
-            (ih (Matrix.deleteLast (ferrersDual A)) hdual.deleteLast)
-        have hrenamed :=
-          hdualStable.rename (swapFerrersVariable (n := n + 1))
+      · exact key A hA hcorner
+      · have hrenamed := (key (ferrersDual A) (isFerrers_ferrersDual hA) (by
+          simp [ferrersDual, (hA.1 _ _).resolve_left hcorner])).rename
+            (swapFerrersVariable (n := n + 1))
         rwa [rename_ferrersPermanent_dual] at hrenamed
 
 /-- Specializing all Ferrers row variables to one preserves stability and

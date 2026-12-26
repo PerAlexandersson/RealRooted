@@ -393,32 +393,16 @@ theorem hasDerivAt_shiftedJacobiMonic_eval_alpha (n : ℕ) {α β x : ℝ}
     (hα : -1 < α) (hβ : -1 < β) :
     HasDerivAt (fun a => (shiftedJacobiMonic n a β).eval x)
       ((shiftedJacobiMonicAlphaDeriv n α β).eval x) α := by
-  have hsum :=
-    HasDerivAt.fun_sum (u := Finset.range n) fun k hk =>
+  have hall := (HasDerivAt.fun_sum (u := Finset.range n) fun k _ =>
       (differentiableAt_shiftedJacobiMonic_coeff_alpha n k hα hβ).hasDerivAt.mul_const
-        (x ^ k)
-  have htop : HasDerivAt
-      (fun a => (shiftedJacobiMonic n a β).coeff n * x ^ n) 0 α := by
-    simpa using
-      (hasDerivAt_shiftedJacobiMonic_coeff_natDegree_alpha n hα hβ).mul_const
-        (x ^ n)
-  have hall := hsum.add htop
-  have heval : (fun a => (shiftedJacobiMonic n a β).eval x) =
-      fun a =>
-        (∑ k ∈ Finset.range n,
-          (shiftedJacobiMonic n a β).coeff k * x ^ k) +
-            (shiftedJacobiMonic n a β).coeff n * x ^ n := by
-    funext a
-    rw [← Finset.sum_range_succ]
-    exact Polynomial.eval_eq_sum_range'
-      (Nat.lt_succ_of_le (natDegree_shiftedJacobiMonic_le n a β)) x
-  rw [heval]
-  change HasDerivAt
-    ((fun a => ∑ k ∈ Finset.range n,
-      (shiftedJacobiMonic n a β).coeff k * x ^ k) +
-        fun a => (shiftedJacobiMonic n a β).coeff n * x ^ n)
-      ((shiftedJacobiMonicAlphaDeriv n α β).eval x) α
-  simpa [shiftedJacobiMonicAlphaDeriv, eval_finsetSum] using hall
+        (x ^ k)).add
+    ((hasDerivAt_shiftedJacobiMonic_coeff_natDegree_alpha n hα hβ).mul_const (x ^ n))
+  convert hall using 1
+  · funext a
+    rw [eval_eq_sum_range' (Nat.lt_succ_of_le (natDegree_shiftedJacobiMonic_le n a β)) x,
+      Finset.sum_range_succ]
+    rfl
+  · simp [shiftedJacobiMonicAlphaDeriv, eval_finsetSum]
 
 /-- The monic normalization preserves beta-one Jacobi orthogonality. -/
 theorem shiftedJacobiMonic_betaOneInner_eq_zero {α : ℝ} (hα : -1 < α)

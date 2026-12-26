@@ -265,20 +265,8 @@ theorem finiteFreeMultiplicativeConvolution_signedReciprocal_right
   · rw [coeff_finiteFreeMultiplicativeConvolution, ite_eq_left hj,
       coeff_signedReciprocal_of_le hj,
       coeff_schurSzegoComp_of_le hj, coeff_reflect, revAt_le hj]
-    let s : ℝ := (-1 : ℝ) ^ (d - j)
-    have hs : s * s = 1 := by simpa [pow_two] using (Parity.neg_one_pow_sq (d - j))
-    change
-      s * (P.coeff j * (s * p.coeff (d - j)) /
-        (Nat.choose d j : ℝ)) =
-      P.coeff j * p.coeff (d - j) / (Nat.choose d j : ℝ)
-    calc
-      s * (P.coeff j * (s * p.coeff (d - j)) /
-          (Nat.choose d j : ℝ)) =
-          (s * s) *
-            (P.coeff j * p.coeff (d - j) / (Nat.choose d j : ℝ)) := by
-        ring
-      _ = P.coeff j * p.coeff (d - j) /
-          (Nat.choose d j : ℝ) := by rw [hs, one_mul]
+    have hs := Parity.neg_one_pow_sq (R := ℝ) (d - j)
+    linear_combination (P.coeff j * p.coeff (d - j) / (Nat.choose d j : ℝ)) * hs
   · have hjlt : d < j := Nat.lt_of_not_ge hj
     rw [coeff_finiteFreeMultiplicativeConvolution, ite_eq_right hj,
       coeff_schurSzegoComp_eq_zero_of_lt hjlt]
