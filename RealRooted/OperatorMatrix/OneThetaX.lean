@@ -352,31 +352,15 @@ private theorem interl_P_P : Interl (X + 1 : ℝ[X]) (X + 1) :=
 
 private theorem interl_X_add_ten_X_add_eleven_mul_X_add_one :
     Interl (X + 10 : ℝ[X]) ((X + 11) * (X + 1)) := by
-  have hp := isPFPolynomial_X_add_C (a := 10) (by norm_num)
-  have hq := (isPFPolynomial_X_add_C (a := 11) (by norm_num)).mul
-    isPFPolynomial_X_add_one
-  have hp0 : (X + 10 : ℝ[X]) ≠ 0 := ne_zero_of_eval_one_ne (by norm_num)
-  have hq0 : ((X + 11) * (X + 1) : ℝ[X]) ≠ 0 :=
-    ne_zero_of_eval_one_ne (by norm_num)
-  have hpRoots : (X + 10 : ℝ[X]).roots = ↑([-10] : List ℝ) := by
-    change (X + C 10 : ℝ[X]).roots = _
-    rw [Polynomial.roots_X_add_C]
+  have hq := (isPFPolynomial_X_add_C (a := 11) (by norm_num)).mul isPFPolynomial_X_add_one
+  refine interl_linear_quadratic_of_eval_nonpos (by compute_degree!) (by compute_degree!)
+    hq.splits ?_ ?_
+  · change 0 < ((X + C 11) * (X + C 1) : ℝ[X]).leadingCoeff
+    rw [leadingCoeff_mul, leadingCoeff_X_add_C, leadingCoeff_X_add_C]
     norm_num
-  have hqRoots : ((X + 11) * (X + 1) : ℝ[X]).roots =
-      ↑([-11, -1] : List ℝ) := by
-    rw [Polynomial.roots_mul hq0]
-    change (X + C 11 : ℝ[X]).roots + (X + C 1 : ℝ[X]).roots = _
-    rw [Polynomial.roots_X_add_C, Polynomial.roots_X_add_C]
+  · intro r hr
+    obtain rfl : r = -10 := by simpa [IsRoot, ← eq_neg_iff_add_eq_zero] using hr
     norm_num
-    rfl
-  apply StrictInterl.toInterl
-  refine ⟨⟨hp0, (hp.ne_zero_and_splits hp0).2⟩,
-    ⟨hq0, (hq.ne_zero_and_splits hq0).2⟩, ?_⟩
-  refine ⟨[-10], [-11, -1], by norm_num, by norm_num, hpRoots.symm, hqRoots.symm, ?_⟩
-  left
-  constructor
-  · norm_num
-  · norm_num [ListInterlaces]
 
 private theorem roots_X_mul_three_X_add_two :
     (X * (3 * X + 2) : ℝ[X]).roots = ↑([-(2 / 3), 0] : List ℝ) := by

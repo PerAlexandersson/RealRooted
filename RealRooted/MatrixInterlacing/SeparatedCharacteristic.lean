@@ -46,30 +46,24 @@ private lemma interl_separatedCharacteristicQuadratic_self
       ((C s * X + C t) * (X + C A) + (X + C E)) := by
   exact Interl.refl fun _ ↦ separatedCharacteristicQuadratic_splits hEA hs
 
-private lemma interl_separatedCharacteristicLinear_quadratic
+private theorem interl_separatedCharacteristicLinear_quadratic
     {A E B D s t : ℝ}
     (hEA : E ≤ A) (hD : 0 ≤ D) (hDB : D ≤ B)
     (hBE : B * E ≤ D * A) (hs : 0 < s) (ht : 0 < t) :
     Interl
       ((C s * X + C t) * C B + C D)
       ((C s * X + C t) * (X + C A) + (X + C E)) := by
-  by_cases hB0 : B = 0
-  · have hD0 : D = 0 := by linarith
-    simp [hB0, hD0, interl_zero_left]
-  have hB : 0 < B := lt_of_le_of_ne (hD.trans hDB) (Ne.symm hB0)
-  apply interl_linear_quadratic_of_eval_nonpos
-  · rw [affine_mul_C_add_C]
-    exact natDegree_linear (mul_ne_zero hs.ne' hB.ne')
-  · rw [separatedCharacteristicQuadratic_eq]
-    exact natDegree_quadratic hs.ne'
-  · exact separatedCharacteristicQuadratic_splits hEA hs
-  · unfold HasPosLeadingCoeff
-    rwa [separatedCharacteristicQuadratic_eq, leadingCoeff_quadratic hs.ne']
+  obtain rfl | hB := (hD.trans hDB).eq_or_lt
+  · simp [show D = 0 by linarith, interl_zero_left]
+  have hsp := separatedCharacteristicQuadratic_splits (t := t) hEA hs
+  rw [separatedCharacteristicQuadratic_eq] at hsp ⊢
+  rw [affine_mul_C_add_C]
+  refine interl_linear_quadratic_of_eval_nonpos
+    (natDegree_linear (mul_ne_zero hs.ne' hB.ne')) (natDegree_quadratic hs.ne') hsp ?_ ?_
+  · rwa [HasPosLeadingCoeff, leadingCoeff_quadratic hs.ne']
   · intro r hr
-    have hroot : s * B * r + (t * B + D) = 0 := by
-      simpa [affine_mul_C_add_C, Polynomial.IsRoot.def] using hr
+    have hroot : s * B * r + (t * B + D) = 0 := by simpa [Polynomial.IsRoot.def] using hr
     have hr_nonpos : r ≤ 0 := by nlinarith [mul_pos hs hB, mul_pos ht hB]
-    rw [separatedCharacteristicQuadratic_eq]
     simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow]
     have hscaled :
         B * (s * r ^ 2 + (s * A + t + 1) * r + (t * A + E)) =
@@ -77,32 +71,21 @@ private lemma interl_separatedCharacteristicLinear_quadratic
       linear_combination (r + A) * hroot
     nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hDB) hr_nonpos]
 
-private lemma interl_separatedCharacteristicConstant_X
+private theorem interl_separatedCharacteristicConstant_X
     {A B D s t : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hD : 0 ≤ D)
     (hs : 0 < s) (ht : 0 < t) :
     Interl
       ((C s * X + C t) * C B + C D)
       ((C s * X + C t) * C A + X) := by
-  by_cases hB0 : B = 0
-  · refine interl_congr (p' := C D)
-      (q' := C (s * A + 1) * X + C (t * A)) ?_ ?_ ?_
-    · simp [hB0]
-    · simp only [C_add, C_mul, C_1]
-      ring
-    · exact interl_C_affine_linear (by positivity)
-  have hBpos : 0 < B := lt_of_le_of_ne hB (Ne.symm hB0)
-  refine interl_congr
-    (p' := C (s * B) * X + C (t * B + D))
-    (q' := C (s * A + 1) * X + C (t * A)) ?_ ?_ ?_
-  · simp only [C_add, C_mul]
+  have hq : ((C s * X + C t) * C A + X : ℝ[X]) = C (s * A + 1) * X + C (t * A) := by
+    simp only [C_add, C_mul, C_1]
     ring
-  · simp only [C_add, C_mul, C_1]
-    ring
-  · apply interl_affine_linear_affine_linear_of_cross
-    · positivity
-    · positivity
-    · nlinarith [mul_nonneg hs.le hA, mul_nonneg ht.le hB,
-        mul_nonneg (mul_nonneg hs.le hA) (mul_nonneg ht.le hB)]
+  obtain rfl | hBpos := hB.eq_or_lt
+  · exact interl_congr (p' := C D) (by simp) hq (interl_C_affine_linear (by positivity))
+  · refine interl_congr (affine_mul_C_add_C ..) hq
+      (interl_affine_linear_affine_linear_of_cross (by positivity) (by positivity) ?_)
+    nlinarith [mul_nonneg hs.le hA, mul_nonneg ht.le hB,
+      mul_nonneg (mul_nonneg hs.le hA) (mul_nonneg ht.le hB)]
 
 private lemma interl_separatedCharacteristicAffineX_self
     {A E s t : ℝ} (hA : 0 ≤ A) (hs : 0 < s) :

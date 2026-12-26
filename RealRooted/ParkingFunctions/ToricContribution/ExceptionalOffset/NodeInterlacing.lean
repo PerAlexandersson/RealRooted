@@ -513,23 +513,15 @@ private theorem interlaces_of_intervalRootData_orderedRoot_bounds
     Interlaces g f := by
   let rs := f.roots.sort (· ≤ ·)
   let ss := g.roots.sort (· ≤ ·)
-  have hgNe : g ≠ 0 := hg.ne_zero
-  have hrsLength : rs.length = n + 1 := by
-    rw [show rs = f.roots.sort (· ≤ ·) by rfl, Multiset.length_sort,
-      Polynomial.splits_iff_card_roots.mp hfSplits, hfDegree]
-  have hssLength : ss.length = n := by
-    rw [show ss = g.roots.sort (· ≤ ·) by rfl, Multiset.length_sort,
-      Polynomial.splits_iff_card_roots.mp hg.splits, hg.natDegree_eq]
-  refine ⟨⟨hfNe, hfSplits⟩, ⟨hgNe, hg.splits⟩, ?_, rs, ss,
+  have hrsLength : rs.length = n + 1 :=
+    (hfSplits.length_eq_natDegree_of_coe_eq_roots (by simp [rs])).trans hfDegree
+  have hssLength : ss.length = n :=
+    (hg.splits.length_eq_natDegree_of_coe_eq_roots (by simp [ss])).trans hg.natDegree_eq
+  refine ⟨⟨hfNe, hfSplits⟩, ⟨hg.ne_zero, hg.splits⟩, by rw [hg.natDegree_eq, hfDegree], rs, ss,
     by simp [rs], by simp [ss], by simp [rs], by simp [ss], ?_⟩
-  · rw [hg.natDegree_eq, hfDegree]
-  · apply listInterlaces_of_getD_bounds ss rs (by lia)
-    · intro k hk
-      let i : Fin n := ⟨k, by lia⟩
-      simpa only [RealRooted.orderedRoot, rs, ss, i, Fin.val_castSucc] using hleft i
-    · intro k hk
-      let i : Fin n := ⟨k, by lia⟩
-      simpa only [RealRooted.orderedRoot, rs, ss, i, Fin.val_succ] using hright i
+  refine listInterlaces_of_getD_bounds ss rs (by lia) (fun k hk => ?_) fun k hk => ?_
+  · simpa only [RealRooted.orderedRoot, rs, ss, Fin.val_castSucc] using hleft ⟨k, by lia⟩
+  · simpa only [RealRooted.orderedRoot, rs, ss, Fin.val_succ] using hright ⟨k, by lia⟩
 
 /-- The terminating Jacobi polynomial interlaces every normalized
 toric-contribution polynomial, including both boundary offsets. -/

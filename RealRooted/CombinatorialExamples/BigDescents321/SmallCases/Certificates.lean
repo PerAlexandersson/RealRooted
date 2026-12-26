@@ -246,27 +246,14 @@ theorem interlaces_and_nodup_of_le {n : ℕ} (hn : n ≤ 21) :
       ∀ x, (motzkinRef (n + 1) : ℝ[X]).IsRoot x →
         ¬ (bigDescentPoly (n + 3) : ℝ[X]).IsRoot x := by
   interval_cases n
-  · exact interlaces_and_nodup_3
-  · exact interlaces_and_nodup_4
-  · exact interlaces_and_nodup_5
-  · exact interlaces_and_nodup_6
-  · exact interlaces_and_nodup_7
-  · exact interlaces_and_nodup_8
-  · exact interlaces_and_nodup_9
-  · exact interlaces_and_nodup_10
-  · exact interlaces_and_nodup_11
-  · exact interlaces_and_nodup_12
-  · exact interlaces_and_nodup_13
-  · exact interlaces_and_nodup_14
-  · exact interlaces_and_nodup_15
-  · exact interlaces_and_nodup_16
-  · exact interlaces_and_nodup_17
-  · exact interlaces_and_nodup_18
-  · exact interlaces_and_nodup_19
-  · exact interlaces_and_nodup_20
-  · exact interlaces_and_nodup_21
-  · exact interlaces_and_nodup_22
-  · exact interlaces_and_nodup_23
-  · exact interlaces_and_nodup_24
+  exacts [
+    interlaces_and_nodup_3, interlaces_and_nodup_4, interlaces_and_nodup_5,
+    interlaces_and_nodup_6, interlaces_and_nodup_7, interlaces_and_nodup_8,
+    interlaces_and_nodup_9, interlaces_and_nodup_10, interlaces_and_nodup_11,
+    interlaces_and_nodup_12, interlaces_and_nodup_13, interlaces_and_nodup_14,
+    interlaces_and_nodup_15, interlaces_and_nodup_16, interlaces_and_nodup_17,
+    interlaces_and_nodup_18, interlaces_and_nodup_19, interlaces_and_nodup_20,
+    interlaces_and_nodup_21, interlaces_and_nodup_22, interlaces_and_nodup_23,
+    interlaces_and_nodup_24]
 
 end RealRooted.BigDescents321.SmallCases

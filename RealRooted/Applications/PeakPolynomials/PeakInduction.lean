@@ -811,32 +811,22 @@ theorem interl_sum_D_P (hC : F.Conditions) (s : Fin m) :
     Interl ((Finset.univ.filter (s ≤ ·)).sum F.D) F.P := by
   let H : ℝ[X] := (Finset.univ.filter (s ≤ ·)).sum F.D
   let Utail : ℝ[X] := (Finset.univ.filter (s ≤ ·)).sum F.U
-  let K : ℝ[X] := F.S s + Utail
-  have htailA : (Finset.univ.filter (s ≤ ·)).sum F.A = H + Utail :=
-    F.sum_A_eq_sum_D_add_sum_U _
-  have hP_eq : F.P = H + K := by
-    rw [← F.S_add_sum_le_A s, htailA]
+  have hP_eq : F.P = H + (F.S s + Utail) := by
+    rw [← F.S_add_sum_le_A s, F.sum_A_eq_sum_D_add_sum_U]
     ring
-  have hH_nn : HasNonnegCoeffs H :=
-    hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i)
   have hUtail_nn : HasNonnegCoeffs Utail :=
-    hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i)
-  have hH_S : Interl H (F.S s) :=
-    Interl.finsetSum_right_of_nonneg _ F.D (F.S s)
-      (fun i hi => Interl.finsetSum_left_of_nonneg (F.D i) _ F.A
-        (fun r hr => interl_add_left
-          (hC.interl_D_D_of_lt i r
-            (lt_of_lt_of_le (Finset.mem_filter.mp hr).2 (Finset.mem_filter.mp hi).2))
-          (hC.interl_D_U i r) (F.hasNonnegCoeffs_D r) (F.hasNonnegCoeffs_U r))
-        (fun r _ => F.hasNonnegCoeffs_A r))
-      (fun i _ => F.hasNonnegCoeffs_D i)
-  have hH_Utail : Interl H Utail :=
-    Interl.finsetSum_right_of_nonneg _ F.D Utail
-      (fun i _ => Interl.finsetSum_left_of_nonneg (F.D i) _ F.U
-        (fun r _ => hC.interl_D_U i r) (fun r _ => F.hasNonnegCoeffs_U r))
-      (fun i _ => F.hasNonnegCoeffs_D i)
+    hasNonnegCoeffs_finsetSum _ _ fun i _ => F.hasNonnegCoeffs_U i
   exact interl_left_of_eq_add hP_eq
-    (interl_add_left hH_S hH_Utail (F.hasNonnegCoeffs_S s) hUtail_nn) hH_nn
+    (Interl.finsetSum_right_of_nonneg _ F.D _ (fun i hi => interl_add_left
+      (Interl.finsetSum_left_of_nonneg (F.D i) _ F.A (fun r hr => interl_add_left
+        (hC.interl_D_D_of_lt i r
+          (lt_of_lt_of_le (Finset.mem_filter.mp hr).2 (Finset.mem_filter.mp hi).2))
+        (hC.interl_D_U i r) (F.hasNonnegCoeffs_D r) (F.hasNonnegCoeffs_U r))
+        fun r _ => F.hasNonnegCoeffs_A r)
+      (Interl.finsetSum_left_of_nonneg (F.D i) _ F.U (fun r _ => hC.interl_D_U i r)
+        fun r _ => F.hasNonnegCoeffs_U r)
+      (F.hasNonnegCoeffs_S s) hUtail_nn) fun i _ => F.hasNonnegCoeffs_D i)
+    (hasNonnegCoeffs_finsetSum _ _ fun i _ => F.hasNonnegCoeffs_D i)
     ((F.hasNonnegCoeffs_S s).add hUtail_nn) hC.splits_P
 
 /-- The telescoping lemma `lem:R_interl_P`: `R ≪₀ P`. -/

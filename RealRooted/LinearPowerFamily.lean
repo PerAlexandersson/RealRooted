@@ -330,30 +330,20 @@ theorem monomial_tail_sequence_interlaces {A : ℕ → ℝ[X]} {c a b u : ℝ}
 theorem interlaces_linear_quadratic_of_roots_between {α r s c : ℝ} (hc : c ≠ 0)
     (hrα : r ≤ α) (hαs : α ≤ s) :
     Interlaces (X - C α) (C c * ((X - C r) * (X - C s))) := by
-  have hlin_ne : (X - C α) ≠ 0 := X_sub_C_ne_zero α
-  have hquad_ne : (C c * ((X - C r) * (X - C s))) ≠ 0 :=
-    mul_ne_zero (by simpa using hc) (mul_ne_zero (X_sub_C_ne_zero r) (X_sub_C_ne_zero s))
-  have hlin_split : (X - C α).Splits := Polynomial.Splits.X_sub_C _
-  have hquad_split : (C c * ((X - C r) * (X - C s))).Splits :=
-    (Polynomial.Splits.C _).mul
-      ((Polynomial.Splits.X_sub_C r).mul (Polynomial.Splits.X_sub_C s))
-  have hlin_deg : (X - C α).natDegree = 1 := natDegree_X_sub_C α
-  have hquad_deg : (C c * ((X - C r) * (X - C s))).natDegree = 2 := by
-    rw [natDegree_C_mul hc, natDegree_mul (X_sub_C_ne_zero r) (X_sub_C_ne_zero s),
-      natDegree_X_sub_C, natDegree_X_sub_C]
-  have hlin_roots : (X - C α).roots = {α} := roots_X_sub_C α
+  have hr := X_sub_C_ne_zero r
+  have hs := X_sub_C_ne_zero s
   have hquad_roots : (C c * ((X - C r) * (X - C s))).roots = {r, s} := by
-    rw [roots_C_mul _ hc, roots_mul (mul_ne_zero (X_sub_C_ne_zero r) (X_sub_C_ne_zero s)),
-      roots_X_sub_C, roots_X_sub_C]
+    rw [roots_C_mul _ hc, roots_mul (mul_ne_zero hr hs), roots_X_sub_C, roots_X_sub_C]
     rfl
-  refine ⟨⟨hquad_ne, hquad_split⟩, ⟨hlin_ne, hlin_split⟩,
-    by rw [hlin_deg, hquad_deg], [r, s], [α], ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨mul_ne_zero (by simpa using hc) (mul_ne_zero hr hs),
+      (Polynomial.Splits.C _).mul
+        ((Polynomial.Splits.X_sub_C r).mul (Polynomial.Splits.X_sub_C s))⟩,
+    ⟨X_sub_C_ne_zero α, Polynomial.Splits.X_sub_C _⟩, ?_, [r, s], [α], ?_, ?_, hquad_roots.symm,
+    (roots_X_sub_C α).symm, ?_⟩
+  · rw [natDegree_X_sub_C, natDegree_C_mul hc, natDegree_mul hr hs, natDegree_X_sub_C,
+      natDegree_X_sub_C]
   · simp [hrα.trans hαs]
   · simp
-  · rw [hquad_roots]
-    rfl
-  · rw [hlin_roots]
-    rfl
   · simp [ListInterlaces, hrα, hαs]
 
 /-- Consecutive interlacing for a common real-rooted factor times successive

@@ -75,27 +75,14 @@ theorem integral_sqrt_one_sub_sin_sq_le (m : ℕ) (hm : m ≠ 0) {s : ℝ}
     (2 / Real.pi) * (∫ t in (0 : ℝ)..Real.pi / 2,
       Real.sqrt (1 - s ^ 2 * Real.sin t ^ 2) ^ m) ≤
         Real.sqrt (Real.pi / (2 * m * s ^ 2)) := by
-  have hcont : Continuous (fun t : ℝ => Real.sqrt (1 - s ^ 2 * Real.sin t ^ 2) ^ m) :=
-    by fun_prop
-  have hecont : Continuous (fun t : ℝ => Real.exp (-(m : ℝ) * s ^ 2 * Real.sin t ^ 2 / 2)) :=
-    by fun_prop
-  have hss : s ^ 2 ≤ 1 := by nlinarith
-  have hcmp : (∫ t in (0 : ℝ)..Real.pi / 2,
-      Real.sqrt (1 - s ^ 2 * Real.sin t ^ 2) ^ m) ≤
-        ∫ t in (0 : ℝ)..Real.pi / 2,
-          Real.exp (-(m : ℝ) * s ^ 2 * Real.sin t ^ 2 / 2) := by
-    apply intervalIntegral.integral_mono_on (by positivity)
-      (hcont.intervalIntegrable _ _) (hecont.intervalIntegrable _ _)
-    intro t _
-    have ht : s ^ 2 * Real.sin t ^ 2 ≤ 1 := by
-      nlinarith [Real.sin_sq_add_cos_sq t,
-        mul_nonneg (sub_nonneg.mpr hss) (sq_nonneg (Real.sin t)),
-        sq_nonneg (Real.cos t)]
-    have h := sqrt_one_sub_pow_le_exp (s ^ 2 * Real.sin t ^ 2) ht m
-    convert h using 1
-    congr 1
-    ring
-  exact (mul_le_mul_of_nonneg_left hcmp (by positivity)).trans
+  refine (mul_le_mul_of_nonneg_left ?_ (by positivity)).trans
     (integral_exp_neg_sin_sq_le (by positivity) hs)
+  refine intervalIntegral.integral_mono_on (by positivity)
+    (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _) fun t _ => ?_
+  have h := sqrt_one_sub_pow_le_exp (s ^ 2 * Real.sin t ^ 2)
+    ((mul_le_of_le_one_left (sq_nonneg _) (pow_le_one₀ hs.le hs1)).trans (Real.sin_sq_le_one t)) m
+  convert h using 2
+  ring
 
 end RealRooted.LegendrePerturbation

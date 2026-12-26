@@ -87,21 +87,13 @@ theorem interl_map_differential_subproduct
   classical
   let l := t.toList.map r ++ (s \ t).toList.map r
   have hl : ∀ c ∈ l, 0 ≤ c := by
-    intro c hc
-    simp only [l, List.mem_append, List.mem_map, Finset.mem_toList] at hc
-    rcases hc with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
-    · exact hr i (ht hi)
-    · exact hr i (mem_sdiff.mp hi).1
+    simp only [l, List.forall_mem_append, List.forall_mem_map, Finset.mem_toList]
+    exact ⟨fun i hi => hr i (ht hi), fun i hi => hr i (mem_sdiff.mp hi).1⟩
   have hprod : (l.map (fun c => X + C c)).prod = ∏ i ∈ s, (X + C (r i)) := by
-    simp only [l, List.map_append, List.prod_append, List.map_map,
-      Finset.prod_map_toList, Function.comp_def]
-    rw [mul_comm]
-    exact (Finset.prod_sdiff (f := fun j => X + C (r j)) ht)
+    simpa [l] using (mul_comm _ _).trans (Finset.prod_sdiff (f := fun j => X + C (r j)) ht)
   have H := interl_map_differential_prefix_of_endpoint T l hl hTc hinterl hp hp0 hpdeg
     (by simpa only [hprod] using hend) (by simpa only [hprod] using hdeg)
-    (t.toList.map r).length (by
-      simp only [l, List.length_append]
-      lia)
+    (t.toList.map r).length (by simp [l])
   simpa only [l, List.take_left, List.map_map, Finset.prod_map_toList, Function.comp_def] using H
 
 /-- The inverse Euler image of a PF symbol's derivative lies in every cone

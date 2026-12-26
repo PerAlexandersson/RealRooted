@@ -30,29 +30,17 @@ theorem interl_linearFactorStep {D F : ℝ[X]} {r : ℝ}
     (hr : 0 ≤ r) (hDF : Interl D F)
     (hD : IsPFPolynomial D) (hF : IsPFPolynomial F) :
     Interl F (linearFactorStep r D F) := by
-  have hX : Interl F (X * D) :=
-    interl_mul_X_of_interl hDF hD.hasNonnegCoeffs hF.hasNonnegCoeffs
-  have hself : Interl F F := hF.interl_self
-  have hXF : Interl F (X * F) :=
-    interl_mul_X_of_interl hself hF.hasNonnegCoeffs hF.hasNonnegCoeffs
-  have hcomboX :
-      Interl F (C (1 : ℝ) * (X * D) + C (1 : ℝ) * (X * F)) :=
-    interl_nonneg_combo_right_of_common_left_of_nonneg hX hXF
-      hD.X_mul.hasNonnegCoeffs hF.X_mul.hasNonnegCoeffs zero_le_one zero_le_one
-  have hcomboXnn :
-      HasNonnegCoeffs
-        (C (1 : ℝ) * (X * D) + C (1 : ℝ) * (X * F)) := by
-    simpa using hD.X_mul.hasNonnegCoeffs.add hF.X_mul.hasNonnegCoeffs
-  have hcombo :
-      Interl F
-        (C (1 : ℝ) *
-            (C (1 : ℝ) * (X * D) + C (1 : ℝ) * (X * F)) +
-          C r * F) :=
-    interl_nonneg_combo_right_of_common_left_of_nonneg hcomboX hself
-      hcomboXnn hF.hasNonnegCoeffs zero_le_one hr
-  simp only [C_1, one_mul] at hcombo
+  have hnn := hF.hasNonnegCoeffs
+  have hXF : Interl F (X * F) := interl_mul_X_of_interl hF.interl_self hnn hnn
+  have h := interl_add_right_of_common_left_of_nonneg
+    (interl_add_right_of_common_left_of_nonneg
+      (interl_mul_X_of_interl hDF hD.hasNonnegCoeffs hnn) hXF
+      hD.X_mul.hasNonnegCoeffs hF.X_mul.hasNonnegCoeffs)
+    (hF.interl_self.C_mul_right_of_nonneg hr)
+    (hD.X_mul.hasNonnegCoeffs.add hF.X_mul.hasNonnegCoeffs)
+    (hasNonnegCoeffs_C_mul hr hnn)
+  convert h using 1
   rw [linearFactorStep]
-  convert hcombo using 1
   ring
 
 /-- The nonnegative linear-factor step preserves the polynomial PF cone. -/

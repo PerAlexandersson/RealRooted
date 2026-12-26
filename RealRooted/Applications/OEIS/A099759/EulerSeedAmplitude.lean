@@ -175,10 +175,9 @@ theorem interiorRow_seed_amplitude :
   intro t ht
   right
   have htlo : (1 / 311 : ℝ) ≤ t := by
-    have he := ht.1
     norm_num [amplitudeDomain, interiorRow_eight, coeff_add, coeff_C_mul,
-      coeff_X, coeff_X_pow] at he
-    exact he
+      coeff_X, coeff_X_pow] at ht
+    exact ht.1
   have ht0 : 0 < t := lt_of_lt_of_le (by norm_num) htlo
   have hQ : 0 < seedGap t := by
     by_cases h1 : t ≤ 1 / 4
@@ -187,18 +186,11 @@ theorem interiorRow_seed_amplitude :
       · exact seedGap_pos2 (by linarith) h2
       · exact seedGap_pos3 (by linarith) ht.2
   have hD : t * amplitudeBudget 8 t = 37 * t + 1 := by
-    dsimp only [amplitudeBudget]
+    simp only [amplitudeBudget]
+    field_simp
     norm_num
-    rw [mul_add, mul_inv_cancel₀ ht0.ne']
-    ring
-  have hDsq : t ^ 2 * amplitudeBudget 8 t ^ 2 = (37 * t + 1) ^ 2 := by rw [← mul_pow, hD]
-  have hscaled : 0 < t ^ 2 *
-      (t * (1 + t) ^ 2 *
-        ((interiorRow 9).derivative.eval (-t) * (interiorRow 8).eval (-t) -
-          (interiorRow 9).eval (-t) * (interiorRow 8).derivative.eval (-t)) -
-            (1 / 2 : ℝ) * amplitudeBudget 8 t ^ 2) := by
-    rw [seedGap_eq] at hQ
-    nlinarith only [hQ, hDsq]
-  exact (sub_pos.mp ((mul_pos_iff_of_pos_left (sq_pos_of_pos ht0)).mp hscaled))
+  refine sub_pos.mp ((mul_pos_iff_of_pos_left (sq_pos_of_pos ht0)).mp ?_)
+  rw [seedGap_eq] at hQ
+  nlinarith only [hQ, hD]
 
 end RealRooted.Applications.OEIS.A099759

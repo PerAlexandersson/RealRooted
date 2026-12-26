@@ -84,21 +84,12 @@ theorem interl_regularizedKernelRow_succ
     (i : Fin N) :
     Interl (regularizedKernelRow G H i.castSucc)
       (regularizedKernelRow G H i.succ) := by
-  have hcert := sourceBorder_certificate hg hη hG hH hGlower hHlower
-    hGdiag hHdiag
-  have hchain := interl_chainPolynomial_toLowerTriangularMatrix_succ
-    (n := i.val + 1) (mul_pos hg hη) hcert.1 hcert.2.1 hcert.2.2
-    (show i.val + 1 + 1 < N + 2 by lia)
-  change Interl
-    (chainPolynomial (sourceBorderLowerTriangularMatrix (g * η) G H)
-      (i.castSucc.val + 1))
-    (chainPolynomial (sourceBorderLowerTriangularMatrix (g * η) G H)
-      (i.succ.val + 1)) at hchain
-  rw [chainPolynomial_sourceBorder_eq_X_mul_regularizedKernelRow
-      (g * η) G H i.castSucc,
-    chainPolynomial_sourceBorder_eq_X_mul_regularizedKernelRow
-      (g * η) G H i.succ] at hchain
-  exact hchain.of_mul_X_both
+  obtain ⟨h1, h2, h3⟩ := sourceBorder_certificate hg hη hG hH hGlower hHlower hGdiag hHdiag
+  refine Interl.of_mul_X_both ?_
+  rw [← chainPolynomial_sourceBorder_eq_X_mul_regularizedKernelRow (g * η) G H i.castSucc,
+    ← chainPolynomial_sourceBorder_eq_X_mul_regularizedKernelRow (g * η) G H i.succ]
+  exact interl_chainPolynomial_toLowerTriangularMatrix_succ (n := i.val + 1)
+    (mul_pos hg hη) h1 h2 h3 (by lia)
 
 /-- Strictly lower entrywise limits of positive-diagonal TN approximations
 have PF kernel rows and consecutive zero-aware interlacing. -/
