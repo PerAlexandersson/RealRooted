@@ -53,27 +53,18 @@ private theorem bezoutEntry_linear_mul_zero (R : ℝ) (K : ℝ[X]) (j : ℕ) :
 private theorem bezoutEntry_linear_mul (R : ℝ) (K : ℝ[X]) (i j : ℕ) :
     bezoutEntry ((C R + C 2 * X) * K) ((C (2 * R) + X) * K) i j =
       3 * R * K.coeff i * K.coeff j := by
-  have hF (k : ℕ) : ((C (2 * R) + X) * K).coeff (k + 1) =
-      (2 * R) * K.coeff (k + 1) + K.coeff k := by
-    simp only [add_mul, coeff_add, coeff_C_mul, coeff_X_mul]
-  have hG (k : ℕ) : ((C R + C 2 * X) * K).coeff (k + 1) =
-      R * K.coeff (k + 1) + 2 * K.coeff k := by
-    simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul]
   induction i generalizing j with
   | zero => exact bezoutEntry_linear_mul_zero R K j
   | succ i ih =>
-      cases j with
-      | zero =>
-          rw [bezoutEntry.comm, bezoutEntry_linear_mul_zero]
-          ring
-      | succ j =>
-          have ht := Polynomial.bezoutEntry.telescoping
-            ((C R + C 2 * X) * K) ((C (2 * R) + X) * K) i (j + 1)
-          change bezoutEntry _ _ i (j + 1 + 1) - bezoutEntry _ _ (i + 1) (j + 1) = _
-            at ht
-          rw [ih] at ht
-          simp only [hF, hG] at ht
-          linear_combination -ht
+      rcases j with _ | j
+      · rw [bezoutEntry.comm, bezoutEntry_linear_mul_zero]
+        ring
+      · have ht := Polynomial.bezoutEntry.telescoping
+          ((C R + C 2 * X) * K) ((C (2 * R) + X) * K) i (j + 1)
+        change bezoutEntry _ _ i (j + 1 + 1) - bezoutEntry _ _ (i + 1) (j + 1) = _ at ht
+        rw [ih] at ht
+        simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul] at ht ⊢
+        linear_combination -ht
 
 /-- The mixed Bézout matrix is a positive scalar times the coefficient outer product,
 for arbitrary real input, with no real-rootedness assumption. -/

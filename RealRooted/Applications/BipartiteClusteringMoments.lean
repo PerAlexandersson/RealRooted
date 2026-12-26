@@ -275,14 +275,8 @@ theorem bivariateFactorialFunctional_eq_factorial_coeff (m : ℝ) (n : ℕ) (p :
       mul_comm (PowerSeries.exp ℝ[X]), mul_assoc, PowerSeries.coeff_C_mul,
       PowerSeries.coeff_X_pow_mul']
     split_ifs with hj
-    · have hfac : ((n - j).factorial : ℝ) * (n.descFactorial j : ℝ) =
-          (n.factorial : ℝ) := by
-        exact_mod_cast Nat.factorial_mul_descFactorial hj
-      have he : PowerSeries.coeff (n - j) (PowerSeries.exp ℝ[X]) =
-          C ((n - j).factorial : ℝ)⁻¹ := by
-        simp [PowerSeries.coeff_exp, ← Polynomial.algebraMap_eq]
-      rw [he, mul_comm q, ← smul_eq_C_mul, map_smul, smul_eq_mul, ← hfac]
-      have hn : ((n - j).factorial : ℝ) ≠ 0 := by positivity
+    · rw [← Nat.factorial_mul_descFactorial hj, Nat.cast_mul]
+      simp [PowerSeries.coeff_exp, ← Polynomial.algebraMap_eq, mul_comm q, ← smul_eq_C_mul]
       field_simp
     · rw [Nat.descFactorial_eq_zero_iff_lt.mpr (by lia)]
       simp

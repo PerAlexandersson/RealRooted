@@ -266,24 +266,16 @@ private theorem coeffs_nonneg_of_moment {D M : ℝ⟦X⟧} {s : ℝ}
     (hD : D - C (2 * s) * D ^ 2 + 3 * D ^ 3 = X)
     (hM : X * M = D - C s * D ^ 2 + D ^ 3) : ∀ n, 0 ≤ coeff n D := by
   obtain ⟨E, rfl⟩ := X_dvd_iff.mpr hD0
-  have hE : 0 ≤ coeff 0 E := by
-    rw [← coeff_succ_X_mul, hD1]
-    positivity
+  have hE : 0 ≤ coeff 0 E := by linarith [coeff_succ_X_mul 0 E]
   let A := M + X * derivative M - 1
-  have hA0 : coeff 0 A = 0 := by
-    simp only [A, map_sub, map_add, coeff_zero_X_mul, coeff_zero_one, hM0, add_zero, sub_self]
+  have hA0 : coeff 0 A = 0 := by simpa [A, sub_eq_zero] using hM0
   have hA (n : ℕ) : 0 ≤ coeff n A := by
-    cases n with
-    | zero => exact hA0.ge
-    | succ n =>
-      simp only [A, map_sub, map_add, coeff_succ_X_mul, coeff_derivative, coeff_one,
-        Nat.succ_ne_zero, ite_false, sub_zero]
-      exact add_nonneg (hm _) (mul_nonneg (hm _) (by positivity))
+    rcases n with _ | n
+    · exact hA0.ge
+    · simpa [A, coeff_derivative, coeff_one] using
+        add_nonneg (hm (n + 1)) (mul_nonneg (hm (n + 1)) (Nat.cast_add_one_pos n).le)
   have hpos := coeffs_nonneg_from_euler hE hA0 hA (moment_euler_identity hD hM)
-  intro n
-  cases n with
-  | zero => simp only [coeff_zero_X_mul, le_refl]
-  | succ n => exact (coeff_succ_X_mul n E).symm ▸ hpos n
+  rintro (_ | n) <;> simp [hpos]
 
 /-- Let `0 ≤ s`, `4 s ^ 2 < 9`, `D - 2 s D ^ 2 + 3 D ^ 3 = X` with `D(0) = 0` and linear
 coefficient `1`, and `X * M = D - s D ^ 2 + D ^ 3` with `M(0) = 1`. Then some coefficient of `M`

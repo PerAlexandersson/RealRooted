@@ -73,26 +73,20 @@ theorem coeff_zero_sub_mul_coeff_one_le_eval_neg {p : ℝ[X]} (hp : IsPFPolynomi
     (h0 : 0 < p.coeff 0) {t : ℝ} (ht : 0 ≤ t) (htc : t * p.coeff 1 ≤ p.coeff 0) :
     p.coeff 0 - t * p.coeff 1 ≤ p.eval (-t) := by
   set Z : Multiset ℝ := p.roots.map fun r => t * -r⁻¹ with hZ
-  have hnn : ∀ z ∈ Z, 0 ≤ z := by
-    simp only [hZ, Multiset.mem_map]
-    rintro _ ⟨r, hr, rfl⟩
+  have hnn : ∀ z ∈ Z, 0 ≤ z := fun z hz => by
+    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hz
     exact mul_nonneg ht (neg_inv_pos_of_mem_roots hp h0 hr).le
   have hsum : p.coeff 0 * Z.sum = t * p.coeff 1 := by
     rw [hZ, Multiset.sum_map_mul_left, coeff_one_eq_coeff_zero_mul_sum hp h0]
     ring
-  have hle : Z.sum ≤ 1 := by
-    by_contra! h
-    nlinarith
+  have hle : Z.sum ≤ 1 := by nlinarith
   have hprod : p.eval (-t) = p.coeff 0 * (Z.map fun z => 1 - z).prod := by
     rw [eval_eq_coeff_zero_mul_prod hp h0, hZ, Multiset.map_map]
     congr 2
-    refine Multiset.map_congr rfl fun r _ => ?_
-    simp only [Function.comp_apply]
-    ring
-  have key := Multiset.one_sub_sum_le_prod_one_sub Z hnn fun z hz =>
-    (Multiset.single_le_sum hnn z hz).trans hle
+    exact Multiset.map_congr rfl fun r _ => by simp [mul_comm]
   rw [hprod]
-  nlinarith
+  nlinarith [Multiset.one_sub_sum_le_prod_one_sub Z hnn fun z hz =>
+    (Multiset.single_le_sum hnn z hz).trans hle]
 
 /-- **Positivity near zero.**  A PF polynomial with positive constant coefficient `c₀` is
 positive at `-t` for `t ≥ 0` with `t c₁ < c₀`. -/

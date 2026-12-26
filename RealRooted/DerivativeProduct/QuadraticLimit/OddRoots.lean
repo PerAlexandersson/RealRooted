@@ -204,19 +204,13 @@ private theorem card_roots_filter_lt_eq_two_of_signs {P : ℝ[X]} (hs : P.Splits
   have hne : P ≠ 0 := leadingCoeff_ne_zero.mp hlc.ne'
   have hfour := four_le_card_roots_filter hne ha hab hbd hde he hPa hPb hPd hPe hP0
   have hpartition := card_roots_filter_gt_add_le_of_splits hs (-1)
-  have hfilters : P.roots.filter (· ≤ -1) = P.roots.filter (· < -1) := by
-    apply Multiset.filter_congr
-    intro x hx
-    have hxne : x ≠ -1 := by exact fun heq => hPm.ne' (heq ▸ (mem_roots hne).mp hx)
-    exact ⟨fun h => lt_of_le_of_ne h hxne, fun h => h.le⟩
+  have hfilters : P.roots.filter (· ≤ -1) = P.roots.filter (· < -1) :=
+    Multiset.filter_congr fun x hx => Ne.le_iff_lt fun h => hPm.ne' (h ▸ (mem_roots hne).mp hx)
   rw [hfilters, hdeg] at hpartition
-  have htwo : (P.roots.filter (· < -1)).card ≤ 2 := by lia
   obtain ⟨z, hz, hr⟩ := intermediate_value_Ioo hy.le P.continuous.continuousOn ⟨hPy, hPm⟩
-  have hzmem : z ∈ P.roots.filter (· < -1) :=
-    Multiset.mem_filter.mpr ⟨(mem_roots hne).mpr hr, hz.2⟩
-  have hpos := Multiset.card_pos_iff_exists_mem.mpr ⟨z, hzmem⟩
-  have heven := (hs.eval_pos_iff_even_card_roots_gt hlc hPm.ne').mp hPm
-  obtain ⟨k, hk⟩ := heven
+  have hpos := Multiset.card_pos_iff_exists_mem.mpr
+    ⟨z, (Multiset.mem_filter (p := (· < -1))).2 ⟨(mem_roots hne).2 hr, hz.2⟩⟩
+  obtain ⟨k, hk⟩ := (hs.eval_pos_iff_even_card_roots_gt hlc hPm.ne').mp hPm
   lia
 
 private theorem eventually_forall_scaledTriple_coeff_six_pos {c : ℝ}

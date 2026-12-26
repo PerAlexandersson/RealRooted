@@ -187,20 +187,12 @@ theorem comparisonBottomMonomial_step_add_two_cons
       if a < b then comparisonBottomMonomial (step (r + 1) (b :: w))
       else MvPolynomial.X (b + 1) *
         comparisonBottomMonomial (step (r + 1) (b :: w)) := by
-  rw [comparisonBottomMonomial,
-    comparisonBottomSupport_step_add_two_cons]
-  by_cases hab : a < b
-  · rw [ite_eq_left hab, ite_eq_left hab, comparisonBottomMonomial]
-  · rw [ite_eq_right hab, ite_eq_right hab]
-    have hposTail : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
-    have hnodupTail : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
-    have hstepNodup := nodup_step hnodupTail hposTail hr
-    rw [step_succ] at hstepNodup
-    have hbnot : b + 1 ∉
-        comparisonBottomSupport ((b + 1) :: step r w) :=
-      head_not_mem_comparisonBottomSupport hstepNodup
-    rw [step_succ]
-    rw [MvPolynomial.finsetMonomial_insert hbnot,
+  rw [comparisonBottomMonomial, comparisonBottomSupport_step_add_two_cons]
+  split_ifs with hab
+  · rw [comparisonBottomMonomial]
+  · have h := nodup_step (List.nodup_cons.mp hnodup).2 (fun x hx => hpos x (by simp [hx])) hr
+    rw [step_succ] at h ⊢
+    rw [MvPolynomial.finsetMonomial_insert (head_not_mem_comparisonBottomSupport h),
       comparisonBottomMonomial]
 
 /-- Prepending one comparison either preserves a monomial or adjoins its

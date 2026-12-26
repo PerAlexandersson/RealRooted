@@ -103,18 +103,13 @@ theorem betaProduct_endpoint_mul {β e : ℝ} (hβ : 0 < β) (he : e = 0 ∨ e =
       (X + C e) * MaWang.endpointStep 1 (β + 1) (1 - e + β * e)
         (betaProduct (β + 1) u v) := by
   let M := u.natDegree + 2
-  have hu : u.natDegree < M + 1 := by dsimp [M]; lia
-  have hmul : ((X + C e) * u).natDegree < M + 1 := by
-    have := natDegree_mul_le (p := (X + C e : ℝ[X])) (q := u)
-    rw [natDegree_X_add_C] at this
-    dsimp [M]
-    lia
+  have hu : u.natDegree < M + 1 := by simp [M]
+  have hmul : ((X + C e) * u).natDegree < M + 1 :=
+    natDegree_mul_le.trans_lt (by simp [M, add_comm])
   have htail : ∑ k ∈ range (M + 1), endpointTail β e u v k =
       ∑ k ∈ range (M + 1), endpointTail β e u v (k + 1) := by
     refine Finset.sum_range_shift M (by simp [endpointTail]) ?_ fun _ => rfl
-    have h0 := iterate_derivative_eq_zero (by dsimp [M]; lia : u.natDegree < M)
-    have h1 := iterate_derivative_eq_zero (by dsimp [M]; lia : u.natDegree < M + 1)
-    simp only [endpointTail, Nat.add_sub_cancel, h0, h1, mul_zero, zero_mul, add_zero]
+    simp [endpointTail, iterate_derivative_eq_zero, M]
   apply sub_eq_zero.mp
   rw [betaProduct, derivProduct_eq_sum_range hmul, MaWang.endpointStep, betaProduct,
     derivProduct_eq_sum_range hu, derivative_sum, C_1, Finset.mul_sum, Finset.mul_sum,

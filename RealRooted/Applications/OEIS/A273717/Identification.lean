@@ -57,27 +57,12 @@ private theorem a273717Term_nat (n k j : ℕ) :
 theorem coeff_generatingFunction_eq_a273717Coeff (n k : ℕ) :
     (coeff n (generatingFunction (Polynomial.X : Polynomial ℝ))).coeff k =
       a273717Coeff n k := by
-  by_cases hk : k ≤ n + 1
-  · rw [coeff_coeff_generatingFunction]
-    have he : a273717Coeff n k =
-        ∑ j ∈ Finset.range (k + 1), a273717Term n k j := by
-      rw [a273717Coeff]
-      symm
-      apply Finset.sum_subset (Finset.range_mono (by lia : k + 1 ≤ n + 2))
-      intro j _ hj
-      rw [a273717Term_nat, ite_eq_right (by
-        have : k + 1 ≤ j := by simpa only [Finset.mem_range, not_lt] using hj
-        lia)]
-    rw [he]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hjk : j ≤ k := by have := Finset.mem_range.mp hj; lia
-    rw [a273717Term_nat, ite_and, ite_eq_left hjk]
-  · rw [coeff_coeff_generatingFunction_eq_zero n k (by lia), a273717Coeff]
-    symm
-    apply Finset.sum_eq_zero
-    intro j _
-    rw [a273717Term_nat, ite_eq_right (by lia : ¬(j ≤ k ∧ 2 * k + j ≤ n))]
+  rw [coeff_coeff_generatingFunction, a273717Coeff]
+  simp only [a273717Term_nat, ← Finset.sum_filter]
+  refine Finset.sum_congr ?_ fun _ _ => rfl
+  ext j
+  simp only [Finset.mem_filter, Finset.mem_range]
+  lia
 
 /-- The factorial-sum identification also covers negative integer coefficient indices. -/
 theorem coeff_generatingFunction_eq_a273717Coeff_int (n : ℕ) (k : ℤ) :

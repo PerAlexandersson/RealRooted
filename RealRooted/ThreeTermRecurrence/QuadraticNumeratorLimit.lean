@@ -41,20 +41,11 @@ private theorem closed_form (s u v : ℝ) {w : ℂ}
     (w + s / w) (-(s : ℂ)) w (s / w)
     (fun n => by simp [polynomial_add_three]; ring) rfl
     (by field_simp [hw]) (sub_ne_zero.mp hd) n
-  have hfirst : aeval (w + s / w) (polynomial s u v 2) -
-      s / w * aeval (w + s / w) (polynomial s u v 1) = w ^ 2 + u * w + v := by
-    simp only [polynomial_one, polynomial_two, map_add, map_sub, map_pow, map_mul,
-      aeval_X, aeval_C, Complex.coe_algebraMap]
-    field_simp [hw]
-    ring
-  have hsecond : w * aeval (w + s / w) (polynomial s u v 1) -
-      aeval (w + s / w) (polynomial s u v 2) =
-        -((s / w) ^ 2 + u * (s / w) + v) := by
-    simp only [polynomial_one, polynomial_two, map_add, map_sub, map_pow, map_mul,
-      aeval_X, aeval_C, Complex.coe_algebraMap]
-    field_simp [hw]
-    ring
-  simpa only [hfirst, hsecond, neg_div, neg_mul, sub_eq_add_neg] using h
+  simp only [zero_add, Nat.reduceAdd, polynomial_one, polynomial_two, map_add, map_sub, map_pow,
+    map_mul, aeval_X, aeval_C, Complex.coe_algebraMap] at h
+  rw [h]
+  field_simp [hw]
+  ring
 
 /-- A root of the numerator outside the characteristic circle produces zeros
 nearby in the `w` coordinate. -/

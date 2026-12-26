@@ -104,21 +104,12 @@ theorem clusteringRow_cap_two_strictInterl {R : ℕ → ℝ[X]} (hzero : R 0 = 1
         ∀ t, ¬ ((R n).IsRoot t ∧ (R (n + k)).IsRoot t) := by
   have he (m : ℕ) : R m = insertionRow (markedBlockWeights
       (C (1 / 2 : ℝ) * X ^ 2 + C (1 / 2 : ℝ) * X ^ 3)) m := by
-    have h := clusteringRow_eq_insertionRow 1 3 0 hzero (fun j => by
-      rw [hsucc j]
-      refine sum_congr rfl fun k _ => ?_
-      congr 2
-      split_ifs <;> simp) m
+    have h := clusteringRow_eq_insertionRow 1 3 0 hzero (fun j => by simp [hsucc j]) m
     norm_num at h ⊢
     exact h
   have hr := insertionRow_cap_two_roots n
-  simp only [he]
-  refine ⟨hr.1, hr.2.1, hr.2.2.1, ?_⟩
-  intro k hk
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hk
-  rcases hk with rfl | rfl
-  · exact hr.2.2.2
-  · exact insertionRow_cap_two_strictInterl_add_two n
+  simp only [he, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+  exact ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2, insertionRow_cap_two_strictInterl_add_two n⟩
 
 /-- Complete-graph edge-cap-three recurrence rows are nonzero, split, have degree
 `n / 2`, and have strictly negative roots. This statement does not assert simplicity. -/
