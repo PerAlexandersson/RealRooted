@@ -149,18 +149,9 @@ private theorem laguerreRaisingStep_package
     exact mul_ne_zero ha.ne' hp0
   have hneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hcoeff hzero
   by_cases hdeg : p.natDegree = 0
-  · have hpone := eq_one_of_monic_natDegree_zero hpmonic hdeg
-    subst p
-    have heq : laguerreRaisingStep a (1 : ℝ[X]) = X + C a := by simp [laguerreRaisingStep]
-    rw [heq] at hmonic hcoeff hzero hneg ⊢
-    have hsplits : (X + C a : ℝ[X]).Splits :=
-      Polynomial.Splits.of_degree_le_one (by simp)
-    have hsimple : HasSimpleRoots (X + C a : ℝ[X]) := by
-      apply HasSimpleRoots.of_roots_nodup (by
-        simpa [sub_eq_add_neg] using X_sub_C_ne_zero (-a))
-      rw [show X + C a = X - C (-a) by simp [sub_eq_add_neg], roots_X_sub_C]
-      simp
-    exact ⟨hmonic.1, hmonic.2, hsplits, hsimple, hcoeff, hzero, hneg⟩
+  · have hq1 : (laguerreRaisingStep a p).natDegree ≤ 1 := hmonic.2.trans_le (by lia)
+    exact ⟨hmonic.1, hmonic.2, Polynomial.Splits.of_natDegree_le_one_of_monic hq1 hmonic.1,
+      hasSimpleRoots_of_natDegree_le_one hmonic.1.ne_zero hq1, hcoeff, hzero, hneg⟩
   · have hpair := strictInterl_and_hasSimpleRoots_laguerreRaisingStep
       a (by lia) hpmonic hpsplits hpsimple hpcoeff hp0
     exact ⟨hmonic.1, hmonic.2, hpair.1.2.1.2, hpair.2,
@@ -288,28 +279,13 @@ theorem laguerreCombination_comp_neg_X
         ∑ j ∈ Finset.range (K + 1),
           C ((-1 : ℝ) ^ j * gamma j) * generalizedLaguerre (n - j) alpha := by
   rw [laguerreCombination, Polynomial.sum_comp, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  simp only [Finset.mem_range] at hj
-  have hjn : j ≤ n := by lia
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
   have hpow : (-1 : ℝ) ^ (n - j) = (-1) ^ n * (-1) ^ j := by
-    have hsplit : (-1 : ℝ) ^ n = (-1) ^ (n - j) * (-1) ^ j := by
-      rw [← pow_add, Nat.sub_add_cancel hjn]
-    rw [hsplit, mul_assoc, ← pow_add, ← two_mul, pow_mul]
-    simp
+    rw [pow_sub₀ _ (by norm_num) ((Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)).trans hKn),
+      ← inv_pow, inv_neg_one]
   rw [mul_comp, C_comp, monicLaguerre_comp_neg_X, hpow]
-  calc
-    C (gamma j) *
-          (C (((-1 : ℝ) ^ n) * (-1) ^ j) * generalizedLaguerre (n - j) alpha) =
-        C (gamma j * (((-1 : ℝ) ^ n) * (-1) ^ j)) *
-          generalizedLaguerre (n - j) alpha := by rw [← mul_assoc, ← C_mul]
-    _ = C (((-1 : ℝ) ^ n) * (((-1) ^ j) * gamma j)) *
-          generalizedLaguerre (n - j) alpha := by
-      congr 2
-      ring
-    _ = C ((-1 : ℝ) ^ n) *
-        (C (((-1 : ℝ) ^ j) * gamma j) * generalizedLaguerre (n - j) alpha) := by
-      rw [C_mul, mul_assoc]
+  simp only [map_mul]
+  ring
 
 /-- The signed generalized Laguerre sum in Durán's criterion has only simple negative roots
 when the auxiliary polynomial splits below `α + 1`. -/

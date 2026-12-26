@@ -37,28 +37,19 @@ theorem norm_eval_div_leading_sub_one_lt {p : ℂ[X]} (hp : p ≠ 0) {r : ℝ} {
       ‖p.leadingCoeff‖ * r ^ p.natDegree) :
     ‖p.eval z / (p.leadingCoeff * z ^ p.natDegree) - 1‖ < 1 / 4 := by
   have hzpos : 0 < ‖z‖ := hr.trans_le hz
-  have hzn : z ≠ 0 := norm_pos_iff.mp hzpos
   have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp
   have hden : 0 < ‖p.leadingCoeff‖ * ‖z‖ ^ p.natDegree :=
     mul_pos (norm_pos_iff.mpr hlc) (pow_pos hzpos _)
   have hbound := coefficientMagnitudeBound_le_mul_div_pow
     (p.eraseLead_natDegree_le.trans (Nat.sub_le _ _)) hr hz
-  have hratio : 0 < (‖z‖ / r) ^ p.natDegree := pow_pos (div_pos hzpos hr) _
-  have hstrict := mul_lt_mul_of_pos_right htail hratio
-  have he : ‖p.leadingCoeff‖ * r ^ p.natDegree * (‖z‖ / r) ^ p.natDegree =
-      ‖p.leadingCoeff‖ * ‖z‖ ^ p.natDegree := by
-    rw [div_pow]
-    field_simp
-  rw [he] at hstrict
+  have hstrict := mul_lt_mul_of_pos_right htail (pow_pos (div_pos hzpos hr) p.natDegree)
+  rw [mul_assoc ‖p.leadingCoeff‖, ← mul_pow, mul_div_cancel₀ _ hr.ne'] at hstrict
   have hnorm := norm_eval_le_coefficientMagnitudeBound p.eraseLead (le_refl ‖z‖)
-  have hpoly : p.eval z - p.leadingCoeff * z ^ p.natDegree = p.eraseLead.eval z := by
-    have heval := congrArg (eval z) p.eraseLead_add_C_mul_X_pow
-    simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X] at heval
-    exact sub_eq_iff_eq_add.mpr heval.symm
-  rw [div_sub_one (mul_ne_zero hlc (pow_ne_zero _ hzn)), norm_div, hpoly,
-    norm_mul, norm_pow]
-  apply (div_lt_iff₀ hden).mpr
-  linarith
+  have hpoly := congrArg (eval z) p.eraseLead_add_C_mul_X_pow
+  simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X] at hpoly
+  rw [div_sub_one (mul_ne_zero hlc (pow_ne_zero _ (norm_pos_iff.mp hzpos))), norm_div,
+    ← hpoly, add_sub_cancel_right, norm_mul, norm_pow]
+  exact (div_lt_iff₀ hden).mpr (by linarith)
 
 private theorem norm_div_sub_one_lt_of_quarters {a b : ℂ}
     (ha : ‖a - 1‖ < 1 / 4) (hb : ‖b - 1‖ < 1 / 4) :

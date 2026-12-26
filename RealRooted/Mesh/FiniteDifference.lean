@@ -191,30 +191,19 @@ theorem meshDifference_properPosition_X_mul
   by_cases hr0 : r = 0
   · left
     simp [meshDifference, hr0]
-  have hq0 : r.comp (X - C α) ≠ 0 := by
-    rw [show X - C α = X + C (-α) by simp [sub_eq_add_neg],
-      comp_X_add_C_ne_zero_iff]
-    exact hr0
   have hstrict : StrictInterl r (r.comp (X - C α)) :=
-    ((Polynomial.MeshGE.iff_interl_comp_sub hα).1 hr).toStrictInterl_of_ne hr0 hq0
+    ((Polynomial.MeshGE.iff_interl_comp_sub hα).1 hr).toStrictInterl_of_ne hr0
+      (by simpa [sub_eq_add_neg] using (comp_X_add_C_ne_zero_iff (t := -α)).2 hr0)
   have hTsplit : (meshDifference α lam r).Splits := by
-    have hall := allComboRealRooted_of_strictInterl hstrict
-    simpa [meshDifference, sub_eq_add_neg] using hall 1 (-lam)
+    simpa [meshDifference, sub_eq_add_neg] using allComboRealRooted_of_strictInterl hstrict 1 (-lam)
   have hproper : IsUpperHalfPlaneStablePencil (r.comp (X - C α)) r :=
     ((Polynomial.MeshGE.iff_eq_zero_or_stablePencil hα).1 hr).resolve_left hr0
   let t := meshDifference α lam r
   have htr : IsUpperHalfPlaneStablePencil r t := by
     simpa [t, meshDifference] using hproper.base_direction_shear hlam
-  by_cases ht0 : t = 0
-  · exact Or.inl ht0
-  right
-  have hlinear : IsUpperHalfPlaneStablePencil ((X - C α) * t) t :=
-    stablePencil_X_sub_C_mul_self ht0 hTsplit α
-  have hscaled : IsUpperHalfPlaneStablePencil (C α * r) t :=
-    htr.positive_scale_base hα
-  have hsum := stablePencil_add_base_of_common_direction
-    ht0 hTsplit hlinear hscaled
-  simpa [t, meshDifference_X_mul] using hsum
+  refine (eq_or_ne t 0).imp_right fun ht0 => ?_
+  simpa [t, meshDifference_X_mul] using stablePencil_add_base_of_common_direction ht0 hTsplit
+    (stablePencil_X_sub_C_mul_self ht0 hTsplit α) (htr.positive_scale_base hα)
 
 /-- The one-root replacement step (BKS equation (5)): moving a single root to
 the right preserves the proper-position orientation after applying `T`.
@@ -272,29 +261,16 @@ theorem meshDifference_natDegree_of_ne_one (p : ℝ[X]) (α lam : ℝ)
     (hlam : lam ≠ 1) : (meshDifference α lam p).natDegree = p.natDegree := by
   by_cases hp0 : p = 0
   · simp [meshDifference, hp0]
-  let q := p.comp (X - C α)
-  have hqdeg : q.natDegree = p.natDegree := by
-    dsimp [q]
+  have hqdeg : (p.comp (X - C α)).natDegree = p.natDegree := by
     rw [natDegree_comp_eq_of_mul_ne_zero (by simp [hp0])]
     simp
-  have hqlead : q.leadingCoeff = p.leadingCoeff := by
-    dsimp [q]
-    rw [leadingCoeff_comp (by simp), leadingCoeff_X_sub_C, one_pow, mul_one]
-  have hcoeff : (meshDifference α lam p).coeff p.natDegree =
-      (1 - lam) * p.leadingCoeff := by
-    have hqcoeff : q.coeff p.natDegree = p.leadingCoeff := by rw [← hqdeg, coeff_natDegree, hqlead]
-    simp only [meshDifference, coeff_sub, coeff_C_mul]
-    change p.coeff p.natDegree - lam * q.coeff p.natDegree = _
-    rw [coeff_natDegree, hqcoeff]
-    ring
-  have hcoeff0 : (meshDifference α lam p).coeff p.natDegree ≠ 0 := by
-    rw [hcoeff]
-    exact mul_ne_zero (sub_ne_zero.mpr (Ne.symm hlam))
-      (leadingCoeff_ne_zero.mpr hp0)
-  apply le_antisymm
-  · exact (natDegree_sub_le _ _).trans (max_le le_rfl (by
-      simpa [q, hqdeg] using natDegree_C_mul_le lam q))
-  · exact le_natDegree_of_ne_zero hcoeff0
+  have hqcoeff : (p.comp (X - C α)).coeff p.natDegree = p.leadingCoeff := by
+    rw [← hqdeg, coeff_natDegree, leadingCoeff_comp (by simp), leadingCoeff_X_sub_C, one_pow,
+      mul_one]
+  refine natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_sub_le _ _).trans
+    (max_le le_rfl ((natDegree_C_mul_le lam _).trans hqdeg.le))) ?_
+  rw [meshDifference, coeff_sub, coeff_C_mul, hqcoeff, coeff_natDegree, ← one_sub_mul]
+  exact mul_ne_zero (sub_ne_zero.mpr hlam.symm) (leadingCoeff_ne_zero.mpr hp0)
 
 /-- The finite difference never raises degree, including at `λ = 1`. -/
 theorem meshDifference_natDegree_le (p : ℝ[X]) (α lam : ℝ) :
@@ -693,30 +669,22 @@ theorem meshDifference_meshGE_of_ne_one {p : ℝ[X]} {α β lam : ℝ}
     (hα : 0 < α) (hlam : 0 < lam) (hlam1 : lam ≠ 1)
     (hp : p.MeshGE β) (hαβ : α ≤ β) :
     (meshDifference α lam p).MeshGE β := by
-  by_cases hp0 : p = 0
-  · subst p
-    exact Polynomial.MeshGE.of_natDegree_le_one (by simp [meshDifference])
-      (by simp [meshDifference]) (by linarith)
+  by_cases hd : p.natDegree = 0
+  · exact Polynomial.MeshGE.of_natDegree_le_one
+      (meshDifference_splits hα (hp.antitone hα.le hαβ))
+      ((meshDifference_natDegree_of_ne_one p α lam hlam1).trans_le (by lia)) (by linarith)
+  have hp0 : p ≠ 0 := fun h => hd (by simp [h])
   let rs := p.roots.sort (· ≤ ·)
   have hroots : (rs : Multiset ℝ) = p.roots := Multiset.sort_eq _ _
   have hfac : p = C p.leadingCoeff * rootPolynomial (rs : Multiset ℝ) := by
     conv_lhs => rw [hp.1.eq_prod_roots]
     simp only [rootPolynomial, hroots]
-  have hlc0 : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-  by_cases hnil : rs = []
-  · have hpdeg : p.natDegree = 0 := by
-      rw [← Polynomial.splits_iff_card_roots.mp hp.1]
-      simp [← hroots, hnil]
-    have hTd : (meshDifference α lam p).natDegree = 0 := by
-      rw [meshDifference_natDegree_of_ne_one p α lam hlam1, hpdeg]
-    exact Polynomial.MeshGE.of_natDegree_le_one
-      (meshDifference_splits hα (hp.antitone hα.le hαβ)) (by lia) (by linarith)
-  have hn : 0 < rs.length := List.length_pos_iff_ne_nil.mpr hnil
-  have hmono : (meshDifference α lam (rootPolynomial (rs : Multiset ℝ))).MeshGE β :=
-    meshDifference_rootPolynomial_meshGE rs hα hαβ hlam hlam1
-      (meshGE_roots_chain hp) hn
+  have hn : 0 < rs.length := by
+    rw [← Multiset.coe_card, hroots, Polynomial.splits_iff_card_roots.mp hp.1]
+    lia
   rw [hfac, meshDifference_C_mul]
-  exact (Polynomial.MeshGE.C_mul_iff _ _ hlc0).2 hmono
+  exact (Polynomial.MeshGE.C_mul_iff _ _ (leadingCoeff_ne_zero.mpr hp0)).2
+    (meshDifference_rootPolynomial_meshGE rs hα hαβ hlam hlam1 (meshGE_roots_chain hp) hn)
 
 private theorem complex_pencil_ne_zero {f g : ℝ[X]} (hf : f ≠ 0)
     {w : ℂ} (hw : 0 < w.im) :
