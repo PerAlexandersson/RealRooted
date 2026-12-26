@@ -75,26 +75,18 @@ private lemma listInterlaces_count_left_le_right_of_head (u : ℝ) :
       ss.count u ≤ (u :: rs).count u
   | [], _, _ => by simp
   | _ :: _, [], h => by simp [ListInterlaces] at h
-  | s :: ss, r₂ :: rs, h => by
-      rcases h with ⟨hus, hs_r₂, htail⟩
-      by_cases hs : s = u
-      · subst s
-        by_cases hr₂ : r₂ = u
-        · subst r₂
-          have ih := listInterlaces_count_left_le_right_of_head u htail
-          simp at ih ⊢
-          lia
-        · have hu_lt_r₂ : u < r₂ := lt_of_le_of_ne hs_r₂ (Ne.symm hr₂)
-          obtain ⟨hss_no_mem, htail_no_mem⟩ :=
-            listInterlaces_not_mem_of_lt_head hu_lt_r₂ htail
-          simp [List.count_eq_zero.mpr htail_no_mem,
-            List.count_eq_zero.mpr hss_no_mem]
-      · have hu_lt_s : u < s := lt_of_le_of_ne hus (Ne.symm hs)
-        have hu_lt_r₂ : u < r₂ := lt_of_lt_of_le hu_lt_s hs_r₂
-        obtain ⟨hss_no_mem, htail_no_mem⟩ :=
-          listInterlaces_not_mem_of_lt_head hu_lt_r₂ htail
-        simp [hs, List.count_eq_zero.mpr htail_no_mem,
+  | s :: ss, r₂ :: rs, ⟨hus, hs_r₂, htail⟩ => by
+      rcases (hus.trans hs_r₂).lt_or_eq with hu | hu
+      · obtain ⟨hss_no_mem, htail_no_mem⟩ := listInterlaces_not_mem_of_lt_head hu htail
+        simp [List.count_cons, List.count_eq_zero.mpr htail_no_mem,
           List.count_eq_zero.mpr hss_no_mem]
+        split_ifs <;> lia
+      · subst hu
+        have hs : u = s := le_antisymm hus hs_r₂
+        subst hs
+        have ih := listInterlaces_count_left_le_right_of_head u htail
+        simp at ih ⊢
+        lia
 
 private theorem listInterlaces_count_right_le_left_add_one (u : ℝ) :
     ∀ {ss rs : List ℝ}, ListInterlaces ss rs → rs.count u ≤ ss.count u + 1

@@ -113,20 +113,14 @@ theorem nonNestingRookInterlacing_modified_of_sourceInputs
     (hM_const : ∀ {w : SnakeWord}, w.IsConstant →
       M w = modifiedNarayanaPolynomial (w.length + 1)) :
     NonNestingRookInterlacing M :=
-  snakeInterlacing_of_differenceInterlacing_of_constant_matches_succ_length
-    (M := M) (P := modifiedNarayanaPolynomial)
-    (G := FiniteSkewBoard.rookSum)
-    hrec
+  snakeInterlacing_of_differenceInterlacing_of_constant_matches_succ_length hrec
     ((snakeDifferenceInterlacing_iff_shiftedDifferenceInterlacing _ _).mpr
       shiftedDifferenceInterlacing_modified)
-    modifiedNarayanaPolynomial_ne_zero
-    modifiedNarayanaPolynomial_interlaces_succ
+    modifiedNarayanaPolynomial_ne_zero modifiedNarayanaPolynomial_interlaces_succ
     modifiedNarayanaPolynomial_one FiniteSkewBoard.auxiliaryG_one
-    modifiedNarayanaPolynomial_hasNonnegCoeffs
-    FiniteSkewBoard.auxiliaryG_hasNonnegCoeffs
-    (fun {_m} hm => narayanaDifference_modified_hasNonnegCoeffs (by lia))
-    (fun {m} hm => by
-      simpa [auxiliaryDifference] using auxiliaryG_sub_hasNonnegCoeffs (n := m) (by lia))
+    modifiedNarayanaPolynomial_hasNonnegCoeffs FiniteSkewBoard.auxiliaryG_hasNonnegCoeffs
+    (fun hm => narayanaDifference_modified_hasNonnegCoeffs (by lia))
+    (fun hm => by simpa [auxiliaryDifference] using auxiliaryG_sub_hasNonnegCoeffs (by lia))
     hM_nonneg hdeg hM_const
 
 end GeneralizedSnakePosets

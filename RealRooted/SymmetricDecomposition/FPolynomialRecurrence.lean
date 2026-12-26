@@ -122,24 +122,15 @@ theorem natDegree_le_of_derivRec {Q a b : ℕ → ℝ[X]} (ha : ∀ n, (a n).nat
   induction n with
   | zero => exact h0.le
   | succ n ih =>
-      by_cases hn : n = 0
-      · subst n
-        rw [hQ 0]
-        have hder : (Q 0).derivative = 0 := Polynomial.derivative_eq_zero.mpr h0
-        rw [hder, mul_zero, zero_add]
-        have hb0 := hb 0
-        exact natDegree_mul_le.trans (by lia)
-      · rw [hQ n]
-        apply natDegree_add_le_of_degree_le
-        · apply natDegree_mul_le.trans
-          have hder : (Q n).derivative.natDegree ≤ n - 1 := by
-            rw [Polynomial.natDegree_derivative]
-            exact Nat.sub_le_sub_right ih 1
-          have han := ha n
-          lia
-        · apply natDegree_mul_le.trans
-          have hbn := hb n
-          lia
+    have := ha n
+    have := hb n
+    have := natDegree_derivative_le (Q n)
+    rcases n.eq_zero_or_pos with rfl | hn
+    · rw [hQ 0, derivative_eq_zero.mpr h0, mul_zero, zero_add]
+      exact natDegree_mul_le.trans (by lia)
+    · rw [hQ n]
+      exact natDegree_add_le_of_degree_le (natDegree_mul_le.trans (by lia))
+        (natDegree_mul_le.trans (by lia))
 
 /-- The recurrence-transform identity assuming only a constant initial row. -/
 theorem eq_fPolynomial_of_derivativeRecurrence_of_natDegree_zero {P Q a b : ℕ → ℝ[X]}

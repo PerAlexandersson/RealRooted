@@ -334,21 +334,15 @@ private lemma norm_deriv_add_le_of_posMean_F_le
       ‖deriv g z‖ + ‖deriv F z‖ ≤
         2 * ρ / (ρ - r) ^ 2 * (4 * posMean g ρ + C₂ * (1 + ρ) ^ 2) := by
   intro z hz
-  have h1 := norm_deriv_le_posMean hg (z := z) (ρ := ρ) (by rw [hz]; exact hrρ)
-  have h2 := norm_deriv_le_posMean hF (z := z) (ρ := ρ) (by rw [hz]; exact hrρ)
+  have h1 := norm_deriv_le_posMean hg (hz.trans_lt hrρ)
+  have h2 := norm_deriv_le_posMean hF (hz.trans_lt hrρ)
   rw [hz] at h1 h2
-  have h3 := hF₁ ρ hρ1
-  have hin :
-      (2 * posMean g ρ - (g 0).re) + (2 * posMean F ρ - (F 0).re) ≤
-        4 * posMean g ρ + C₂ * (1 + ρ) ^ 2 := by
-    have hsq : 1 ≤ (1 + ρ) ^ 2 := by nlinarith
-    have b1 := mul_le_mul_of_nonneg_left hsq (abs_nonneg (g 0).re)
-    have b2 := mul_le_mul_of_nonneg_left hsq (abs_nonneg (F 0).re)
-    have b3 := neg_le_abs (g 0).re
-    have b4 := neg_le_abs (F 0).re
-    nlinarith [hC₂]
-  have hfac : 0 ≤ 2 * ρ / (ρ - r) ^ 2 := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hin hfac]
+  have hsq : 1 ≤ (1 + ρ) ^ 2 := by nlinarith
+  have hin : (2 * posMean g ρ - (g 0).re) + (2 * posMean F ρ - (F 0).re) ≤
+      4 * posMean g ρ + C₂ * (1 + ρ) ^ 2 := by
+    nlinarith [hF₁ ρ hρ1, mul_le_mul_of_nonneg_left hsq (abs_nonneg (g 0).re),
+      mul_le_mul_of_nonneg_left hsq (abs_nonneg (F 0).re), neg_le_abs (g 0).re, neg_le_abs (F 0).re]
+  nlinarith [mul_le_mul_of_nonneg_left hin (by positivity : 0 ≤ 2 * ρ / (ρ - r) ^ 2)]
 
 /-- The common pointwise estimates give the same circle-average bound for `wK` and `wM`. -/
 private theorem circleAverage_posLog_wK_and_wM_le

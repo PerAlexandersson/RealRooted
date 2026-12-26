@@ -637,22 +637,16 @@ theorem mapF_orthantCoordMap {S Q : Matrix (Fin n) (Fin n) 𝕜} {lam : Fin n �
   have hvec : Qᴴ.toEuclideanLin (orthantCoordMap Q hSQ.unitary p) =
       WithLp.toLp 2 (fun i ↦ (p i : 𝕜)) := by
     ext i
-    change (Qᴴ *ᵥ (Q *ᵥ fun j ↦ (p j : 𝕜))) i = (p i : 𝕜)
-    rw [Matrix.mulVec_mulVec, hQQ, Matrix.one_mulVec]
+    simp [orthantCoordMap, Matrix.mulVec_mulVec, hQQ]
   have hconj : Qᴴ * rankOnePerturb S (orthantCoordMap Q hSQ.unitary p) * Q =
       (rankOnePerturb (Matrix.diagonal lam) p).map (algebraMap ℝ 𝕜) := by
     rw [rankOnePerturb_conjTranspose_mul_mul, hSQ.conjTranspose_mul_mul, hvec,
       real_cast_rankOnePerturb]
   ext i
-  rw [mapF_apply, tildeF_def, mapF_apply]
-  have heq := (isHermitian_rankOnePerturb hSQ.isHermitian
-    (orthantCoordMap Q hSQ.unitary p)).eigenvaluesInc_conjTranspose_mul_mul_of_unitary hQQ
-    (Fin.cast (Fintype.card_fin n).symm i)
-  rw [← heq]
-  have hcast := congrFun (eigenvaluesInc_map_algebraMap_real (𝕜 := 𝕜)
-    (isHermitian_rankOnePerturb (Matrix.isHermitian_diagonal lam) p))
-    (Fin.cast (Fintype.card_fin n).symm i)
-  rw [← hcast]
+  rw [mapF_apply, tildeF_def, mapF_apply, ← (isHermitian_rankOnePerturb hSQ.isHermitian
+    (orthantCoordMap Q hSQ.unitary p)).eigenvaluesInc_conjTranspose_mul_mul_of_unitary hQQ,
+    ← eigenvaluesInc_map_algebraMap_real (𝕜 := 𝕜)
+    (isHermitian_rankOnePerturb (Matrix.isHermitian_diagonal lam) p)]
   exact congrFun (IsHermitian.eigenvaluesInc_congr hconj _ _) _
 
 /-- Reduction of `mapG S hS` to `tildeG lam` along an eigenbasis `Q`. -/

@@ -233,24 +233,12 @@ theorem jacobiCoefficientPolynomial_eq_C_mul_iterate_derivative
           (risingFactorial ((n : ℝ) + 1) r *
             risingFactorial ((n : ℝ) + b + 1) r)) *
         (derivative^[r]) (jacobiCoefficientPolynomial (n + r) b b) := by
-  rw [iterate_derivative_jacobiCoefficientPolynomial b b r n hb, ← mul_assoc, ← C_mul]
-  have hb0 : risingFactorial (b + 1) r ≠ 0 :=
-    (risingFactorial_pos r (by linarith)).ne'
-  have hn0 : risingFactorial ((n : ℝ) + 1) r ≠ 0 :=
-    (risingFactorial_pos r (by positivity)).ne'
-  have hnb0 : risingFactorial ((n : ℝ) + b + 1) r ≠ 0 :=
-    (risingFactorial_pos r (by
-      have hn : 0 ≤ (n : ℝ) := by positivity
-      linarith)).ne'
-  rw [show
-    risingFactorial (b + 1) r /
-          (risingFactorial ((n : ℝ) + 1) r *
-            risingFactorial ((n : ℝ) + b + 1) r) *
-        (risingFactorial ((n : ℝ) + 1) r *
-          risingFactorial ((n : ℝ) + b + 1) r /
-            risingFactorial (b + 1) r) = 1 by
-      field_simp]
-  simp
+  have hpos {x : ℝ} (hx : 0 < x) : risingFactorial x r ≠ 0 := (risingFactorial_pos r hx).ne'
+  have hn : (0 : ℝ) ≤ n := n.cast_nonneg
+  rw [iterate_derivative_jacobiCoefficientPolynomial b b r n hb, ← mul_assoc, ← C_mul,
+    div_mul_div_comm, mul_comm (risingFactorial (b + 1) r),
+    div_self (mul_ne_zero (mul_ne_zero (hpos (by linarith)) (hpos (by linarith)))
+      (hpos (by linarith))), C_1, one_mul]
 
 private theorem coeff_jacobiCoefficientPolynomial_self (a b : ℝ) (k : ℕ) :
     (jacobiCoefficientPolynomial k a b).coeff k =

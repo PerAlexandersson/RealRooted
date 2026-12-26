@@ -67,14 +67,9 @@ private theorem matching_hypothesis_of_eventual_local_lower_counts
   obtain ⟨ε, hε_pos, hερ, hsep⟩ :=
     Multiset.exists_pos_lt_and_two_mul_le_abs_sub_toFinset f.roots hρ
   obtain ⟨δ, hδ_pos, hδ⟩ := hlocal ε hε_pos
-  refine ⟨δ, hδ_pos, ?_⟩
-  intro μ hμ hμδ
-  obtain ⟨hp_split, hcount⟩ := hδ μ hμ hμδ
-  obtain ⟨u, hu, hRel⟩ :=
-    Multiset.exists_rel_le_of_forall_le_count (s := f.roots)
-      (t := (f + C μ * g).roots) hsep hcount
-  refine ⟨hp_split, u, hu, ?_⟩
-  exact hRel.mono fun _ _ _ _ hclose => lt_trans hclose hερ
+  refine ⟨δ, hδ_pos, fun μ hμ hμδ => ⟨(hδ μ hμ hμδ).1, ?_⟩⟩
+  obtain ⟨u, hu, hRel⟩ := Multiset.exists_rel_le_of_forall_le_count hsep (hδ μ hμ hμδ).2
+  exact ⟨u, hu, hRel.mono fun _ _ _ _ hclose => hclose.trans hερ⟩
 
 /--
 Small-positive-parameter upper root-count equality for `f + C μ * g`.

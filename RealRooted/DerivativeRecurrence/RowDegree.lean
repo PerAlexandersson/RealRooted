@@ -286,22 +286,17 @@ theorem natDegree_le_and_coeff_rec {k : ℕ} {D : ℕ → ℕ} {P : ℕ → ℝ[
     (∀ n, (P n).natDegree ≤ D n) ∧
       ∀ n, (P (n + k)).coeff (D (n + k)) =
         ∑ j ∈ Finset.range k, lagMultD k D terms n j * (P (n + j)).coeff (D (n + j)) := by
-  have hle : ∀ m, (P m).natDegree ≤ D m := by
-    intro m
+  have hs (n : ℕ) := rhs_stepD (P := P) n (hD n) terms hlag (fun t ht => hA t ht n)
+  have hle : ∀ m, (P m).natDegree ≤ D m := fun m ↦ by
     induction m using Nat.strong_induction_on with
     | _ m ih =>
-      rcases lt_or_ge m k with hm | hm
-      · exact hbase m hm
-      obtain ⟨n, rfl⟩ : ∃ n, m = n + k := ⟨m - k, by lia⟩
+      refine (lt_or_ge m k).elim (hbase m) fun hm => ?_
+      obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
       rw [hrec n]
-      exact (rhs_stepD n (hD n) terms hlag (fun t ht => hA t ht n)
-        fun j hj => ih (n + j) (by lia)).1
+      exact (hs n fun j hj => ih (n + j) (by lia)).1
   refine ⟨hle, fun n => ?_⟩
-  have hstep := rhs_stepD n (hD n) terms hlag (fun t ht => hA t ht n)
-    fun j hj => hle (n + j)
-  rw [hrec n, hstep.2]
-  exact sum_map_eq_sum_lag (topCoeffD k D n) (fun j => (P (n + j)).coeff (D (n + j))) terms
-    hlag
+  rw [hrec n, (hs n fun j _ => hle (n + j)).2]
+  exact sum_map_eq_sum_lag (topCoeffD k D n) (fun j => (P (n + j)).coeff (D (n + j))) terms hlag
 
 /-- A degree bound together with a nonvanishing coefficient at the bound gives the degree
 and the leading coefficient. -/

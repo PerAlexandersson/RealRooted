@@ -50,18 +50,12 @@ theorem paperThreeBlock_eq_normalizedReciprocal_mul_input
             signedMultiaffineReciprocalRight
               (MvPolynomial.algebraicSymbol (fun _ : sigma => 1) T)) *
         MvPolynomial.rename paperInputEmbedding f.1 := by
-  classical
-  rw [paperNormalized_signedMultiaffineReciprocalRight_algebraicSymbol_one]
-  rw [map_sum, Finset.sum_mul, paperThreeBlock]
-  apply Finset.sum_congr rfl
-  intro m _hm
-  rw [map_mul]
-  simp only [map_prod, map_pow, map_neg, MvPolynomial.rename_X,
-    MvPolynomial.rename_rename, Function.comp_def,
-    Sum.elim_inl, Sum.elim_inr]
-  rw [← rename_signedBasisMonomial_eq_prod paperSourceEmbedding m]
-  simp only [pairedProduct, map_mul, MvPolynomial.rename_rename,
-    Function.comp_def]
+  rw [paperNormalized_signedMultiaffineReciprocalRight_algebraicSymbol_one, map_sum,
+    Finset.sum_mul, paperThreeBlock]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  simp only [pairedProduct, map_mul, map_prod, map_pow, map_neg, MvPolynomial.rename_X,
+    MvPolynomial.rename_rename, Function.comp_def, Sum.elim_inl, Sum.elim_inr,
+    rename_signedBasisMonomial_eq_prod]
   ring
 
 private theorem signedBasisMonomial_isMultiaffine

@@ -265,17 +265,12 @@ private theorem narayanaInterpolation_eq_schurSzego
     simp only [invPochhammerJensen, coeff_jensenPolynomial, ite_eq_left hk]
     rw [ite_eq_left (Nat.sub_le n k), Nat.choose_symm hk]
     have hα : 0 < θ + 1 := by linarith
-    have hkP : (ascPochhammer ℝ k).eval (θ + 1) ≠ 0 :=
-      (ascPochhammer_pos k (θ + 1) hα).ne'
-    have hnkP : (ascPochhammer ℝ (n - k)).eval (θ + 1) ≠ 0 :=
-      (ascPochhammer_pos (n - k) (θ + 1) hα).ne'
-    have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
+    have := (ascPochhammer_pos k _ hα).ne'
+    have := (ascPochhammer_pos (n - k) _ hα).ne'
     unfold narayanaInterpolationCoeff
     field_simp
-  · have hnk : n < k := Nat.lt_of_not_ge hk
-    rw [coeff_narayanaInterpolation_of_lt hnk, coeff_C_mul,
-      coeff_schurSzegoComp_eq_zero_of_lt hnk]
-    simp
+  · rw [coeff_narayanaInterpolation_of_lt (not_le.1 hk), coeff_C_mul,
+      coeff_schurSzegoComp_eq_zero_of_lt (not_le.1 hk), mul_zero]
 
 /-- The constant coefficient is one throughout the open range `θ > -1`. -/
 theorem coeff_zero_narayanaInterpolation {θ : ℝ} (hθ : -1 < θ) (n : ℕ) :

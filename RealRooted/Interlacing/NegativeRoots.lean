@@ -163,23 +163,15 @@ lemma listAlternates_dropLast_right_lt_zero_of_left_lt_zero :
       (∀ s ∈ ss, s < 0) →
       ∀ r ∈ rs.dropLast, r < 0
   | [], [], _, _, _, hr => by simp at hr
-  | s :: ss, r :: rs, halt, hss_neg, t, ht => by
-      obtain ⟨_, hint⟩ := halt
-      cases rs with
-      | nil => simp at ht
-      | cons r₂ rs' =>
-          cases ss with
-          | nil => simp [ListInterlaces] at hint
-          | cons s₂ ss' =>
-              obtain ⟨hr_s₂, hs₂_r₂, htail⟩ := hint
-              rw [List.dropLast_cons_cons] at ht
-              rcases List.mem_cons.mp ht with rfl | ht'
-              · exact lt_of_le_of_lt hr_s₂ (hss_neg s₂ (by simp))
-              · have haltTail : ListAlternates (s₂ :: ss') (r₂ :: rs') := by
-                  change s₂ ≤ r₂ ∧ ListInterlaces ss' (r₂ :: rs')
-                  exact ⟨hs₂_r₂, htail⟩
-                exact listAlternates_dropLast_right_lt_zero_of_left_lt_zero
-                  haltTail (fun u hu => hss_neg u (by simp [hu])) t ht'
+  | _ :: _, [_], _, _, _, ht => by simp at ht
+  | [_], _ :: _ :: _, halt, _, _, _ => by simp [ListAlternates, ListInterlaces] at halt
+  | s :: s₂ :: ss, r :: r₂ :: rs, ⟨_, hr_s₂, hs₂_r₂, htail⟩, hss_neg, t, ht => by
+      rw [List.dropLast_cons_cons] at ht
+      rcases List.mem_cons.mp ht with rfl | ht'
+      · exact lt_of_le_of_lt hr_s₂ (hss_neg s₂ (by simp))
+      · exact listAlternates_dropLast_right_lt_zero_of_left_lt_zero
+          (ss := s₂ :: ss) (rs := r₂ :: rs) ⟨hs₂_r₂, htail⟩
+          (fun u hu => hss_neg u (by simp [hu])) t ht'
   | [], _ :: _, halt, _, _, _ => by simp [ListAlternates] at halt
   | _ :: _, [], halt, _, _, _ => by simp [ListAlternates] at halt
 

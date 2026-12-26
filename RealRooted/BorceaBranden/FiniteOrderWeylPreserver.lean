@@ -271,22 +271,11 @@ private theorem invertVariable_descFactorial_signedWeylSymbol
         MvPolynomial.C (n.descFactorial (j : ℕ) : ℂ) *
           MvPolynomial.rename some (Q j) *
           MvPolynomial.X none ^ (n - (j : ℕ)) := by
-  rw [coordinateDiagonalOperator_signedWeylSymbol,
-    invertVariable_fintype_sum]
-  apply Finset.sum_congr rfl
-  intro j _hj
-  by_cases hjn : (j : ℕ) ≤ n
-  · exact invertVariable_signed_monomial n (j : ℕ) hjn
-      (n.descFactorial (j : ℕ) : ℂ) (Q j)
-  · have hnj : n < (j : ℕ) := Nat.lt_of_not_ge hjn
-    rw [show MvPolynomial.rename some (Q j) *
-          MvPolynomial.C
-            (((n.descFactorial (j : ℕ) : ℝ) : ℂ) * (-1 : ℂ) ^ (j : ℕ)) *
-          MvPolynomial.X none ^ (j : ℕ) = 0 by
-        simp [Nat.descFactorial_eq_zero_iff_lt.mpr hnj],
-      invertVariable_zero,
-      Nat.descFactorial_eq_zero_iff_lt.mpr hnj]
-    norm_num
+  rw [coordinateDiagonalOperator_signedWeylSymbol, invertVariable_fintype_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rcases le_or_gt (j : ℕ) n with hjn | hnj
+  · exact invertVariable_signed_monomial n (j : ℕ) hjn (n.descFactorial (j : ℕ) : ℂ) (Q j)
+  · simp [Nat.descFactorial_eq_zero_iff_lt.mpr hnj, invertVariable_zero]
 
 private def weylSymbolSubstitution {σ : Type*} (q : σ) :
     Option σ → MvPolynomial (σ ⊕ σ) ℂ :=

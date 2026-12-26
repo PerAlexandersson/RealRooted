@@ -140,27 +140,12 @@ private theorem peakPolynomial_noCommonRoot_of_simple (n : ℕ) (hn : 1 ≤ n)
     (hsimple : HasSimpleRoots (peakPolynomial n)) :
     ∀ r : ℝ, ¬ ((peakPolynomial n).IsRoot r ∧
       (peakPolynomial (n + 1)).IsRoot r) := by
-  intro r hroot
-  obtain ⟨hr, hnext⟩ := hroot
-  have hrmem : r ∈ (peakPolynomial n).roots :=
-    (mem_roots hsimple.ne_zero).mpr hr
-  have hneg : r < 0 := peakPolynomial_roots_neg n hn r hrmem
-  have hder : (peakPolynomial n).derivative.eval r ≠ 0 :=
-    hsimple.eval_derivative_ne_zero hr
-  have hrec : (peakPolynomial (n + 1)).eval r =
-      (2 * r * (1 - r)) * (peakPolynomial n).derivative.eval r +
-        (2 + (((n - 1 : ℕ) : ℝ)) * r) * (peakPolynomial n).eval r := by
-    rw [peakPolynomial_succ n hn]
-    simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow]
-    ring
-  rw [show (peakPolynomial n).eval r = 0 from hr,
-    show (peakPolynomial (n + 1)).eval r = 0 from hnext] at hrec
-  simp only [mul_zero, add_zero] at hrec
-  have hfac : 2 * r * (1 - r) ≠ 0 := by
-    apply mul_ne_zero
-    · exact mul_ne_zero (by norm_num) (ne_of_lt hneg)
-    · linarith
-  exact (mul_ne_zero hfac hder) hrec.symm
+  rintro r ⟨hr, hnext⟩
+  have hneg := peakPolynomial_roots_neg n hn r ((mem_roots hsimple.ne_zero).mpr hr)
+  have hder := hsimple.eval_derivative_ne_zero hr
+  rw [IsRoot, peakPolynomial_succ n hn] at hnext
+  simp [hr.eq_zero, hder] at hnext
+  nlinarith
 
 /-- Every actual peak enumerator has only simple roots. Paper
 `thm:permutationPeaks`. -/

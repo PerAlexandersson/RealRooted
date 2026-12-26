@@ -43,21 +43,12 @@ theorem optionalRisePolynomial_isPFPolynomial
     induction xs with
     | nil => simpa using IsPFPolynomial.one
     | cons x xs ih =>
-        have hx : 0 ≤ x := hxs x (by simp)
-        have htail : ∀ y ∈ xs, 0 ≤ y :=
-          fun y hy => hxs y (by simp [hy])
         have hfactor : IsPFPolynomial (1 + C x * X : ℝ[X]) := by
-          by_cases hx0 : x = 0
-          · simpa [hx0] using IsPFPolynomial.one
-          · have hxpos : 0 < x := lt_of_le_of_ne hx (Ne.symm hx0)
-            have heq : (1 + C x * X : ℝ[X]) =
-                C x * (X + C x⁻¹) := by
-              rw [mul_add, ← C_mul]
-              simp [hx0]
-              ring
-            rw [heq]
-            exact (isPFPolynomial_X_add_C (inv_nonneg.mpr hx)).const_mul hxpos
-        simpa using hfactor.mul (ih htail)
+          rcases (hxs x (by simp)).eq_or_lt with rfl | hx
+          · simpa using IsPFPolynomial.one
+          · simpa [add_comm] using
+              IsPFPolynomial.C_mul_X_add_C_sub_C hx zero_le_one (le_refl 0)
+        simpa using hfactor.mul (ih fun y hy => hxs y (by simp [hy]))
   simpa [optionalRisePolynomial] using hproduct.const_mul hc
 
 /-- The degree of an optional-rise product is bounded by the number of

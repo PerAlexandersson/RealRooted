@@ -361,26 +361,12 @@ theorem morrisB_mul_of_isSymmetric {q : ℕ}
     (hP : P.IsSymmetric) (hQ : Q.IsSymmetric) :
     morrisB q (P * Q) = morrisB q P * Q + P * morrisB q Q := by
   rw [morrisB_eq_morrisBOrdered_of_isSymmetric (hP.mul hQ),
-    morrisBOrdered_apply]
-  have hsplit :
-      (∑ i, ∑ j, if hij : i ≠ j then
-        squaredPDerivDividedDifference i j hij (P * Q) else 0) =
-        (∑ i, ∑ j, if hij : i ≠ j then
-          squaredPDerivDividedDifference i j hij P else 0) * Q +
-        P * ∑ i, ∑ j, if hij : i ≠ j then
-          squaredPDerivDividedDifference i j hij Q else 0 := by
-    rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases hij : i ≠ j
-    · simp only [dite_eq_left hij]
-      rw [squaredPDerivDividedDifference_mul_of_isSymmetric hP hQ]
-    · simp only [dite_eq_right hij, zero_mul, mul_zero, add_zero]
-  rw [hsplit]
-  rw [← morrisBOrdered_apply, ← morrisBOrdered_apply,
-    ← morrisB_eq_morrisBOrdered_of_isSymmetric hP,
-    ← morrisB_eq_morrisBOrdered_of_isSymmetric hQ]
+    morrisB_eq_morrisBOrdered_of_isSymmetric hP, morrisB_eq_morrisBOrdered_of_isSymmetric hQ]
+  simp only [morrisBOrdered_apply, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  split_ifs with hij
+  · exact squaredPDerivDividedDifference_mul_of_isSymmetric hP hQ i j hij
+  · simp
 
 /-- The paper's `B_q`, bundled as a derivation of the symmetric polynomial
 ring; see Liu--Zhang, arXiv:2609.15201v2, equation (4.10). -/

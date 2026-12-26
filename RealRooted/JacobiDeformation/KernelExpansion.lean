@@ -342,23 +342,11 @@ private theorem normalizedJacobiFunctional_normalized_mul_monic
         (shiftedJacobiMonic k (c - 1) (d - 1)).eval 0 *
           normalizedJacobiNorm c d k
       else 0 := by
-  rw [← C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc k]
-  rw [show normalizedShiftedJacobi j c d *
-      (C ((shiftedJacobiMonic k (c - 1) (d - 1)).eval 0) *
-        normalizedShiftedJacobi k c d) =
-    C ((shiftedJacobiMonic k (c - 1) (d - 1)).eval 0) *
-      (normalizedShiftedJacobi j c d * normalizedShiftedJacobi k c d) by ring,
+  rw [← C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc k, mul_left_comm,
     normalizedJacobiFunctional_C_mul]
-  by_cases hjk : j = k
-  · subst k
-    rw [ite_eq_left rfl]
-    simp only [eval_mul, eval_C]
-    rw [normalizedShiftedJacobi_eval_zero hc]
-    simp only [normalizedJacobiNorm]
-    ring
-  · rw [ite_eq_right hjk,
-      normalizedJacobiFunctional_pairwise_orthogonal hc hd hjk]
-    ring
+  rcases eq_or_ne j k with rfl | hjk
+  · simp [normalizedShiftedJacobi_eval_zero hc, normalizedJacobiNorm]
+  · rw [ite_eq_right hjk, normalizedJacobiFunctional_pairwise_orthogonal hc hd hjk, mul_zero]
 
 private theorem normalizedJacobiFunctional_diagonal_term
     {m : ℕ} (b : ℝ) {c d : ℝ} (hc : 0 < c) (hd : 0 < d)

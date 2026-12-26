@@ -211,23 +211,15 @@ theorem lagDefect_eq_zero_of_liftDefect_eq_zero {k : ℕ} (a : Fin k → K[X])
     (hleader : ∀ n, affineIndex d₁ d₀ (n + k) ≠ 0) :
     lagDefect a P = 0 := by
   have hcorr := shiftAction_defectCorrection_eq_smul_lagDefect a d₁ A₁ B gamma P hfactor
-  apply funext
-  intro m
-  change lagDefect a P m = 0
+  have hL : liftDefect d₁ d₀ A₁ A₀ B P = 0 := funext hlift
+  funext m
   induction m with
   | zero => exact hseed
   | succ n ih =>
-      have hid :
-          liftDefect d₁ d₀ A₁ A₀ B P (n + k) -
-            ∑ i, a i * liftDefect d₁ d₀ A₁ A₀ B P (n + i) = _ :=
-        lagDefect_liftDefect a d₁ d₀ A₁ A₀ B P n
-      have hc : LinearRecurrence.shiftAction (defectCorrection a d₁ A₁ B) P n = 0 := by
-        rw [congr_fun hcorr n, Pi.smul_apply, smul_eq_mul, ih, mul_zero]
-      simp only [hlift, mul_zero, sum_const_zero, sub_zero, ih, derivative_zero,
-        hc] at hid
-      have hmul : affineIndex d₁ d₀ (n + k) * lagDefect a P (n + 1) = 0 := by
-        simpa only [add_zero] using hid.symm
-      exact (mul_eq_zero.mp hmul).resolve_left (hleader n)
+    have hid := lagDefect_liftDefect a d₁ d₀ A₁ A₀ B P n
+    rw [hL, congr_fun hcorr n] at hid
+    have h0 : lagDefect a (0 : ℕ → K[X]) n = 0 := by simp [lagDefect]
+    simpa [ih, h0, hleader n] using hid.symm
 
 /-- A differential lift valid from `n₀`, one source-defect seed, and explicit
 source-defect seeds at every exceptional leader rank imply the source recurrence

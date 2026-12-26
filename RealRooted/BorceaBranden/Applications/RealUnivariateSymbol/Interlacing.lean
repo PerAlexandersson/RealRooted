@@ -171,20 +171,14 @@ theorem linearMap_interl_of_finiteSymbol_stable
     (hpout : T p = 0 ∨ HasPosLeadingCoeff (T p))
     (hqout : T q = 0 ∨ HasPosLeadingCoeff (T q)) :
     Interl (T q) (T p) := by
-  rcases hqout with hq0 | hqout
-  · exact Or.inl hq0
-  rcases hpout with hp0 | hpout
-  · exact Or.inr (Or.inl hp0)
+  refine hqout.elim Or.inl fun hqout => hpout.elim (Or.inr ∘ Or.inl) fun hpout => ?_
   have hstab := hermiteBiehlerPolynomial_stable_of_finiteSymbol_stable
     hSymbol hpdeg hqdeg hpq hp hq hpout
   by_cases hdeg : 1 ≤ (T p).natDegree
   · exact (strictInterl_of_stable_general hpout hqout hstab hdeg).toInterl
-  · have hp0 : (T p).natDegree = 0 := by lia
-    have hq0 : (T q).natDegree = 0 := by
-      have := (natDegree_shape_of_stable hpout hqout hstab).1
-      lia
-    obtain ⟨hpne, hpsp⟩ := isRealRooted_of_deg_zero hpout.ne_zero hp0
-    obtain ⟨hqne, hqsp⟩ := isRealRooted_of_deg_zero hqout.ne_zero hq0
-    exact (StrictInterl.of_degree_zero_degree_zero hqne hqsp hpne hpsp hq0 hp0).toInterl
+  have hq0 := (natDegree_shape_of_stable hpout hqout hstab).1
+  exact (StrictInterl.of_degree_zero_degree_zero hqout.ne_zero
+    (Splits.of_natDegree_le_one (by lia)) hpout.ne_zero (Splits.of_natDegree_le_one (by lia))
+    (by lia) (by lia)).toInterl
 
 end RealRooted.BorceaBranden

@@ -107,26 +107,12 @@ theorem jacobi11TransportCoeff_eq_narayanaTransformCoeff_one
     {n k : ℕ} (hk : k ≤ n) :
     jacobi11TransportCoeff n k = narayanaTransformCoeff 1 n k := by
   unfold jacobi11TransportCoeff narayanaTransformCoeff
-  have hden_choose : (Nat.choose (1 + k) k : ℝ) = (k + 1 : ℝ) := by
-    have hnat : Nat.choose (1 + k) k = k + 1 := by simp [Nat.add_comm]
-    exact_mod_cast hnat
-  rw [hden_choose]
-  have hsym : Nat.choose (n + 1) (n - k) = Nat.choose (n + 1) (k + 1) := by
-    have hle : n - k ≤ n + 1 := by lia
-    have hsub : n + 1 - (n - k) = k + 1 := by lia
-    rw [← Nat.choose_symm hle, hsub]
-  have hchoose_nat :
-      (n + 1) * Nat.choose n k =
-        Nat.choose (n + 1) (k + 1) * (k + 1) :=
-    Nat.add_one_mul_choose_eq n k
-  have hchoose :
-      (n + 1 : ℝ) * (Nat.choose n k : ℝ) =
-        (Nat.choose (n + 1) (k + 1) : ℝ) * (k + 1 : ℝ) := by
-    exact_mod_cast hchoose_nat
-  rw [hsym]
-  have hnz : (n + 1 : ℝ) ≠ 0 := by positivity
-  have hkz : (k + 1 : ℝ) ≠ 0 := by positivity
-  field_simp [hnz, hkz]
+  have hden : ((1 + k).choose k : ℝ) = k + 1 := by
+    exact_mod_cast (by simp [Nat.add_comm] : (1 + k).choose k = k + 1)
+  have hchoose : (n + 1 : ℝ) * (n.choose k : ℝ) = ((n + 1).choose (k + 1) : ℝ) * (k + 1 : ℝ) := by
+    exact_mod_cast Nat.add_one_mul_choose_eq n k
+  rw [hden, Nat.choose_symm_of_eq_add (show n + 1 = (n - k) + (k + 1) by lia)]
+  field_simp
   nlinarith
 
 /-- The polynomial obtained from the normalized Jacobi expression is the

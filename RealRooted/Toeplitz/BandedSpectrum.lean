@@ -200,18 +200,12 @@ private theorem modulus_tie_of_expand {N M r q d : ℕ} (hd : 0 < d)
   classical
   have hex (i : Fin N) : ∃ j : Fin M, w i ^ d = v j := by
     have he : (expand ℂ d P).eval (w i) = 0 := by
-      rw [hfw, eval_mul, eval_C, eval_prod]
-      simp only [eval_sub, eval_X, eval_C]
-      rw [prod_eq_zero (mem_univ i) (sub_self (w i)), mul_zero]
-    rw [expand_eval, hfv, eval_mul, eval_C, eval_prod] at he
-    have hp : ∏ j : Fin M, (w i ^ d - v j) = 0 := by
-      simpa only [eval_sub, eval_X, eval_C] using (mul_eq_zero.mp he).resolve_left hb
-    obtain ⟨j, _, hj⟩ := prod_eq_zero_iff.mp hp
-    exact ⟨j, sub_eq_zero.mp hj⟩
+      simp [hfw, eval_prod, Finset.prod_eq_zero_iff, sub_eq_zero]
+    simpa [expand_eval, hfv, eval_prod, hb, Finset.prod_eq_zero_iff, sub_eq_zero] using he
   choose f hf using hex
   by_contra ht
-  have hgap := lt_of_le_of_ne (hmv (by change q - 1 ≤ q; lia)) ht
-  exact (ne_of_lt (modulus_gap_of_pow hd hN hr hq hqM hrN w hw hmw v hmv f hf hgap)) htie
+  exact (modulus_gap_of_pow hd hN hr hq hqM hrN w hw hmw v hmv f hf
+    (lt_of_le_of_ne (hmv (by change q - 1 ≤ q; lia)) ht)).ne htie
 
 /-- The central modulus tie gives a zero limit for every band with simple roots. -/
 theorem isLimitOfZeros_bandedSymbol_of_simple_modulus_tie {r s : ℕ} (Q : ℂ[X])

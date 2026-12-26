@@ -438,22 +438,14 @@ private theorem isNegativeSimple_step_of_natDegree_zero {a b : ℝ}
     (hq : IsNegativeSimple q) (hqd : q.natDegree = 0) :
     IsNegativeSimple (step a b q) ∧ (step a b q).natDegree = 1 := by
   have hq' := hq.toSimpleNegRooted 0 hqd
-  have hconst : q = C (q.coeff 0) := eq_C_of_natDegree_eq_zero hqd
-  have hc : 0 < q.coeff 0 := hq'.coeff_zero_pos
-  have hbase : SimpleNegRooted (X + C (a * b)) 1 := by
-    refine ⟨Polynomial.natDegree_X_add_C _, hasPosLeadingCoeff_X_add_C _, ?_, ?_, ?_, ?_⟩
-    · intro k
-      simp only [coeff_add, coeff_X, coeff_C]
-      split <;> positivity
-    · norm_num [hab]
-    · simpa [sub_eq_add_neg] using (isRealRooted_X_sub_C (-a * b : ℝ)).2
-    · exact hasSimpleRoots_of_natDegree_le_one (X_add_C_ne_zero _)
-        (Polynomial.natDegree_X_add_C (a * b)).le
-  have hscaled := hbase.C_mul hc
-  have hstep : step a b q = C (q.coeff 0) * (X + C (a * b)) := by
-    rw [hconst]
-    simp only [step, theta, derivative_C, map_zero, mul_zero, add_zero,
-      coeff_C, ite_true]
+  obtain ⟨c, rfl⟩ : ∃ c, q = C c := ⟨_, eq_C_of_natDegree_eq_zero hqd⟩
+  have hscaled := SimpleNegRooted.C_mul (d := 1)
+    ⟨natDegree_X_add_C _, hasPosLeadingCoeff_X_add_C _, hasNonnegCoeffs_X_add_C hab.le,
+      by simpa using hab, Splits.X_add_C _,
+      hasSimpleRoots_of_natDegree_le_one (X_add_C_ne_zero _) (natDegree_X_add_C _).le⟩
+    (by simpa using hq'.coeff_zero_pos : 0 < c)
+  have hstep : step a b (C c) = C c * (X + C (a * b)) := by
+    simp [step, theta]
     ring
   rw [hstep]
   exact ⟨isNegativeSimple_of_simpleNegRooted hscaled, by

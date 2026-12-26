@@ -29,15 +29,8 @@ theorem isAdmissible_of_preservesAffineRealRooted {c : ℝ} {f : ℝ[X]}
   have hstar (g : ℝ[X]) :
       starC c f g =
         derivProduct (C c * X) (fun k ↦ 1 / (k.factorial : ℝ)) f g := by
-    rw [starC, derivProduct]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hscalar : C (c ^ k / (k.factorial : ℝ)) =
-        C (1 / (k.factorial : ℝ)) * C c ^ k := by
-      rw [← map_pow, ← map_mul]
-      congr 1
-      ring
-    rw [hscalar, mul_pow]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [div_eq_mul_inv, one_mul, C_mul, C_pow, mul_pow]
     ring
   have h := isRealRootedIn_of_splits_derivProduct_affine
     (w := C c * X) (c := fun k ↦ 1 / (k.factorial : ℝ))
