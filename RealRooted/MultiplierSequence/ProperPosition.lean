@@ -50,24 +50,17 @@ private theorem diagonalOperator_roots_sum_scale
     (hout : (diagonalOperator gamma p).Splits) :
     (diagonalOperator gamma p).roots.sum =
       (gamma (d - 1) / gamma d) * p.roots.sum := by
-  have houtdeg : (diagonalOperator gamma p).natDegree = d :=
-    natDegree_diagonalOperator_eq_of_natDegree_eq hpdeg hp0 hgamma_top
-  have hnext : (diagonalOperator gamma p).nextCoeff =
-      gamma (d - 1) * p.nextCoeff := by
-    rw [Polynomial.nextCoeff, houtdeg, coeff_diagonalOperator,
-      Polynomial.nextCoeff, hpdeg]
-    simp [hd.ne']
+  subst hpdeg
+  have hp := Polynomial.leadingCoeff_ne_zero.mpr hp0
+  have houtdeg := natDegree_diagonalOperator_eq_of_natDegree_eq rfl hp0 hgamma_top
   have hleading : (diagonalOperator gamma p).leadingCoeff =
-      gamma d * p.leadingCoeff := by
-    rw [Polynomial.leadingCoeff, houtdeg, coeff_diagonalOperator,
-      ← hpdeg, Polynomial.leadingCoeff]
-  have hout_vieta := hout.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
-    (by rw [hleading]
-        exact mul_ne_zero hgamma_top (Polynomial.leadingCoeff_ne_zero.mpr hp0))
-  have hp_vieta := hps.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
-    (Polynomial.leadingCoeff_ne_zero.mpr hp0)
-  rw [hout_vieta, hnext, hleading, hp_vieta]
-  field_simp [hgamma_top, Polynomial.leadingCoeff_ne_zero.mpr hp0]
+      gamma p.natDegree * p.leadingCoeff := by
+    rw [Polynomial.leadingCoeff, houtdeg, coeff_diagonalOperator, Polynomial.leadingCoeff]
+  rw [hout.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
+      (by simp [hleading, hgamma_top, hp]),
+    hps.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hp, hleading]
+  simp only [Polynomial.nextCoeff, houtdeg, coeff_diagonalOperator, hd.ne', ite_false]
+  field_simp
 
 /-- A finite multiplier sequence preserves the directed `StrictInterl` relation.
 

@@ -56,19 +56,11 @@ theorem endpointCharacter_eq_eval (κ : ℝ) (j : ℕ) (u : ℝ[X]) :
       zero_add, Nat.descFactorial_self, nsmul_eq_mul, coeff_monomial_apply,
       fallingFactorialTransform, basisTransform_monomial, eval_mul, eval_C,
       eval_stepFallingFactorial_nat_mul, descPochhammer_eval_eq_descFactorial,
-      Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
-    by_cases hn : n ≤ j
-    · rw [Finset.sum_eq_single n]
-      · simp only [ite_true]
-        ring
-      · intro k _ hkn
-        simp [Ne.symm hkn]
-      · exact fun hnot => False.elim (hnot (mem_range.mpr (by lia)))
-    · rw [Nat.choose_eq_zero_of_lt (by lia : j < n), Nat.cast_zero, mul_zero, mul_zero, mul_zero]
-      apply Finset.sum_eq_zero
-      intro k hk
-      have hkn : n ≠ k := by have := mem_range.mp hk; lia
-      simp [hkn]
+      Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul, mul_ite, mul_zero,
+      Finset.sum_ite_eq, mem_range]
+    split_ifs with hn
+    · ring
+    · simp [Nat.choose_eq_zero_of_lt (by lia : j < n)]
 
 /-- Each Poisson endpoint character is multiplicative. -/
 theorem endpointCharacter_starC (κ : ℝ) (j : ℕ) (u v : ℝ[X]) :

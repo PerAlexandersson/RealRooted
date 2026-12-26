@@ -126,19 +126,8 @@ theorem IsLaguerrePolya.comp_affine_real {f : ℂ → ℂ}
       apply hpsplit.comp_of_natDegree_le_one
       exact (natDegree_add_le _ _).trans <|
         max_le (by simpa using natDegree_C_mul_X_pow_le a 1) (by simp)
-  · have hcomp := hptend.comp (fun z : ℂ => (a : ℂ) * z + b)
-      ((continuous_const.mul continuous_id).add continuous_const)
-    convert hcomp using 1
-    · ext n z
-      simp only [Function.comp_apply, Polynomial.map_comp, Polynomial.map_add,
-        Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X,
-        Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_mul,
-        Polynomial.eval_C, Polynomial.eval_X]
-      change ((p n).map Complex.ofRealHom).eval ((a : ℂ) * z + b) =
-        ((p n).map Complex.ofRealHom).eval ((a : ℂ) * z + b)
-      rfl
-    · ext z
-      rfl
+  · simpa [Function.comp_def, Polynomial.map_comp] using hptend.comp
+      (fun z : ℂ => (a : ℂ) * z + b) ((continuous_const.mul continuous_id).add continuous_const)
 
 /-- The rescaled Jensen polynomial of an infinite multiplier sequence is
 zero or splits over the reals. -/

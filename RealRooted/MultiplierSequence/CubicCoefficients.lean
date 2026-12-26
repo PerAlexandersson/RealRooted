@@ -109,22 +109,7 @@ theorem cubicPowerCoeff_recurrence (N : ℕ) (w : ℝ) (s : ℕ) :
     (cubicPowerCoeff_identity N w)
   simp only [coeff_add, coeff_C_mul, coeff_X_pow_mul', coeff_X_mul,
     coeff_derivative] at h
-  simp only [show 2 ≤ s + 2 by lia, show 3 ≤ s + 2 ↔ 1 ≤ s by lia,
-    ite_true, Nat.add_sub_cancel] at h
-  have ht : (if 1 ≤ s then
-      (cubicKernel w ^ N).coeff (s + 2 - 3 + 1) * ((s + 2 - 3 : ℕ) + 1 : ℝ[X]) else 0) =
-      cubicPowerCoeff N w s * (s : ℝ[X]) := by
-    by_cases hs : 1 ≤ s
-    · rw [ite_eq_left hs, ← Nat.cast_add_one, show s + 2 - 3 + 1 = s by lia]
-      rfl
-    · have hs0 : s = 0 := by lia
-      subst s
-      simp
-  rw [ht] at h
-  simp only [cubicPowerCoeff] at h ⊢
-  simp only [Nat.cast_add, Nat.cast_ofNat, map_add, map_mul,
-    map_sub, map_ofNat, map_one, Nat.cast_one, C_eq_natCast, map_pow] at h ⊢
-  linear_combination h
+  rcases s with _ | s <;> simp [cubicPowerCoeff, map_ofNat] at h ⊢ <;> linear_combination h
 
 private def cubicDiagonal : ℝ[X] →+* ℝ[X][X] :=
   (compRingHom (C X * X)).comp (mapRingHom C)

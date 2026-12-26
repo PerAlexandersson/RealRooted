@@ -392,26 +392,20 @@ theorem a116089_eq_reciprocalShift (n : ℕ) :
       (RealRooted.pathPowerCliquePolynomial 4 (3 * n)) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      rcases n with _ | _ | _ | _ | n
-      · norm_num [a116089, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift]
-      · norm_num [a116089, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-      · norm_num [a116089, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        ext i
-        rcases i with _ | _ | _ | i <;>
-          norm_num [Polynomial.coeff_reflect, Polynomial.revAt_le,
-            Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_X, coeff_X_pow]
-      · norm_num [a116089, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        ext i
-        rcases i with _ | _ | _ | _ | i <;>
-          norm_num [Polynomial.coeff_reflect, Polynomial.revAt_le,
-            Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_X, coeff_X_pow]
-      · rw [a116089, ih (n + 3) (by lia), ih (n + 2) (by lia),
-          ih (n + 1) (by lia), ih n (by lia)]
-        exact (reflected_four_gap_three n).symm
+    match n with
+    | 0 | 1 =>
+      norm_num [a116089, Q, RealRooted.pathPowerCliquePolynomial,
+        RealRooted.reciprocalShift, Finset.sum_range_succ]
+    | 2 | 3 =>
+      norm_num [a116089, Q, RealRooted.pathPowerCliquePolynomial,
+        RealRooted.reciprocalShift, Finset.sum_range_succ]
+      ext i
+      rcases i with _ | _ | _ | _ | i <;>
+        norm_num [Polynomial.coeff_reflect, Polynomial.revAt_le,
+          Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_X, coeff_X_pow]
+    | n + 4 =>
+      rw [a116089, ih (n + 3) (by lia), ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
+      exact (reflected_four_gap_three n).symm
 
 /-- A277627 is the path-power family reflected with one extra zero of padding. -/
 theorem a277627_eq_reciprocalShift (n : ℕ) :

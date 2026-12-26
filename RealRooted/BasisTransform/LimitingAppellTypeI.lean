@@ -81,25 +81,20 @@ theorem coeff_productPolynomial {d : ℕ → ℝ} (hd : d 0 = 1)
     (productPolynomial d n).coeff j =
       (((2 * (n + 1)).descFactorial (2 * j) : ℝ) /
         ((2 * (n + 1) : ℕ) : ℝ) ^ (2 * j)) * d j := by
-  have heq : productPolynomial d n =
-      ((((limitingAppellSquarePolynomial d (n + 1)).roots).map
-        (fun x => (((2 * (n + 1) : ℕ) : ℝ)⁻¹ ^ 2) * x)).map
-        (fun x => 1 + C x * X)).prod := by
-    simp only [productPolynomial, Multiset.map_map, Function.comp_def]
-  rw [heq, coeff_multiset_prod]
+  have h := coeff_multiset_prod
+    ((limitingAppellSquarePolynomial d (n + 1)).roots.map
+      (fun x => (((2 * (n + 1) : ℕ) : ℝ)⁻¹ ^ 2) * x)) j
   have he := Multiset.pow_smul_esymm (((2 * (n + 1) : ℕ) : ℝ)⁻¹ ^ 2) j
     (limitingAppellSquarePolynomial d (n + 1)).roots
-  simp only [smul_eq_mul] at he
-  rw [← he]
+  simp only [Multiset.map_map, Function.comp_def, smul_eq_mul] at h he
+  rw [productPolynomial, h, ← he]
   by_cases hj : j ≤ n + 1
   · rw [esymm_roots_limitingAppellSquarePolynomial hd hj (hs (2 * (n + 1)))]
-    rw [← pow_mul, inv_pow, div_eq_mul_inv]
     ring
-  · have hcard : (limitingAppellSquarePolynomial d (n + 1)).roots.card = n + 1 := by
-      rw [← (limitingAppellSquarePolynomial_splits_and_roots_nonneg
-        (hs (2 * (n + 1)))).1.natDegree_eq_card_roots,
-        limitingAppellSquarePolynomial_natDegree hd]
-    rw [Multiset.esymm_of_card_lt (by lia), Nat.descFactorial_eq_zero_iff_lt.mpr (by lia)]
+  · rw [Multiset.esymm_of_card_lt (by
+      rw [splits_iff_card_roots.mp (limitingAppellSquarePolynomial_splits_and_roots_nonneg
+        (hs (2 * (n + 1)))).1, limitingAppellSquarePolynomial_natDegree hd]
+      lia), Nat.descFactorial_eq_zero_iff_lt.mpr (by lia)]
     simp
 
 /-- Every coefficient of the finite products converges to the limiting datum. -/

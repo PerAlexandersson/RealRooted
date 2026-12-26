@@ -395,26 +395,17 @@ theorem binomialPerturbationFamily_negativeRoots_interlaced
     (binomialPerturbationFamily n a).Splits ∧
       (∀ r ∈ (binomialPerturbationFamily n a).roots, r < 0) ∧
       StrictInterl (oddBinomialSection n) (binomialPerturbationFamily n a) := by
-  have hodd : oddBinomialSection n ≠ 0 := by
-    exact BigDescents.oddBinomPolyReal_ne_zero (2 * n) (by positivity)
-  have heven : binomialPerturbationFamily n a ≠ 0 := by
-    intro h
-    have := congrArg (fun p : ℝ[X] ↦ p.coeff 0) h
-    rw [binomialPerturbationFamily_coeff_zero] at this
-    norm_num at this
-  have hstable := binomialPerturbationFamily_stable ha
-  obtain ⟨hodd_nonneg, heven_nonneg, hinterl⟩ :=
-    (isHurwitzStable_oddEvenPolynomial_iff hodd heven).mp hstable
-  refine ⟨hinterl.2.1.2, ?_, hinterl⟩
-  intro r hr
-  have hr_nonpos := roots_nonpos_of_hasNonnegCoeffs heven_nonneg r hr
-  refine lt_of_le_of_ne hr_nonpos ?_
-  intro hr_zero
-  subst r
-  have hroot := (mem_roots heven).mp hr
-  rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero,
-    binomialPerturbationFamily_coeff_zero] at hroot
-  norm_num at hroot
+  have hodd : oddBinomialSection n ≠ 0 :=
+    BigDescents.oddBinomPolyReal_ne_zero (2 * n) (by positivity)
+  have heven : binomialPerturbationFamily n a ≠ 0 := fun h => by
+    simpa [h] using binomialPerturbationFamily_coeff_zero n a
+  obtain ⟨-, heven_nonneg, hinterl⟩ :=
+    (isHurwitzStable_oddEvenPolynomial_iff hodd heven).mp (binomialPerturbationFamily_stable ha)
+  refine ⟨hinterl.2.1.2, fun r hr => lt_of_le_of_ne
+    (roots_nonpos_of_hasNonnegCoeffs heven_nonneg r hr) ?_, hinterl⟩
+  rintro rfl
+  simpa [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero,
+    binomialPerturbationFamily_coeff_zero] using (mem_roots heven).mp hr
 
 /-- The unique parameter vector on the ellipsoid boundary that can produce
 imaginary-axis zeros after the Joukowski substitution. -/

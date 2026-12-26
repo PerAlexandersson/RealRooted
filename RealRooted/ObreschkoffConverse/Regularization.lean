@@ -49,22 +49,15 @@ lemma ObreschkoffConverse.eval_mul_eval_neg_of_interlaces_consecutive_of_no_comm
       g.eval r₁ * g.eval r₂ < 0 := by
   obtain ⟨hf, hg, _, rs, ss, hrs_sorted, hss_sorted, hrs_eq, hss_eq, hint⟩ := hgf
   intro pre r₁ r₂ rest hEq
-  have hrs_sort : rs = f.roots.sort (· ≤ ·) := by
-    apply List.Perm.eq_of_pairwise' hrs_sorted (Multiset.pairwise_sort ..)
-    exact Multiset.coe_eq_coe.mp (hrs_eq.trans (Multiset.sort_eq ..).symm)
-  have hEq_rs : rs = pre ++ r₁ :: r₂ :: rest := by lia
-  have hnonpos :
-      g.eval r₁ * g.eval r₂ ≤ 0 :=
-    eval_mul_eval_nonpos_of_interlacing_consecutive hg.2 hrs_sorted hss_eq hint hEq_rs
-  have hr₁_root : f.IsRoot r₁ := by
-    apply (mem_roots hf.1).mp
-    simpa [hrs_eq] using Multiset.mem_coe.mpr (by simp_all : r₁ ∈ rs)
-  have hr₂_root : f.IsRoot r₂ := by
-    apply (mem_roots hf.1).mp
-    simpa [hrs_eq] using Multiset.mem_coe.mpr (by simp_all : r₂ ∈ rs)
-  have hg₁_ne : g.eval r₁ ≠ 0 := by simp_all
-  have hg₂_ne : g.eval r₂ ≠ 0 := by simp_all
-  grind
+  have hrs_sort : rs = f.roots.sort (· ≤ ·) :=
+    List.Perm.eq_of_pairwise' hrs_sorted (Multiset.pairwise_sort ..)
+      (Multiset.coe_eq_coe.mp (hrs_eq.trans (Multiset.sort_eq ..).symm))
+  have hne : ∀ r ∈ rs, g.eval r ≠ 0 := fun r hr =>
+    hno r ((mem_roots hf.1).mp (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr))
+  have hEq_rs := hrs_sort.trans hEq
+  exact lt_of_le_of_ne
+    (eval_mul_eval_nonpos_of_interlacing_consecutive hg.2 hrs_sorted hss_eq hint hEq_rs)
+    (mul_ne_zero (hne r₁ (by simp [hEq_rs])) (hne r₂ (by simp [hEq_rs])))
 
 /-- No-common-roots is preserved by an invertible linear change of basis in the
 `(f, g)`-plane. This is the algebraic bridge needed for the "pick a special

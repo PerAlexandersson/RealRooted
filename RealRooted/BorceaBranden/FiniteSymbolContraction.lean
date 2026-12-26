@@ -118,17 +118,11 @@ private theorem contractVariables_targetMul_rename
     MvPolynomial.specializeZero_eq_self_of_notMem_vars
       (Sum.inr (Sum.inl i)) (MvPolynomial.rename Sum.inl A)
       (source_notMem_targetVars i A),
-    MvPolynomial.specializeZero_rename Sum.inr Sum.inr_injective,
-    MvPolynomial.pderiv_mul,
-    MvPolynomial.pderiv_eq_zero_of_notMem_vars
-      (source_notMem_targetVars i A),
-    MvPolynomial.pderiv_rename Sum.inr_injective]
-  simp only [zero_mul, zero_add]
-  rw [MvPolynomial.pderiv_mul,
-    MvPolynomial.pderiv_eq_zero_of_notMem_vars
-      (input_notMem_targetVars i A),
-    MvPolynomial.pderiv_rename Sum.inr_injective]
-  simp only [zero_mul, zero_add, map_sub, mul_sub]
+    MvPolynomial.specializeZero_rename Sum.inr Sum.inr_injective]
+  simp only [MvPolynomial.pderiv_mul,
+    MvPolynomial.pderiv_eq_zero_of_notMem_vars (source_notMem_targetVars i A),
+    MvPolynomial.pderiv_eq_zero_of_notMem_vars (input_notMem_targetVars i A),
+    MvPolynomial.pderiv_rename Sum.inr_injective, map_sub, mul_sub, zero_mul, zero_add]
 
 /-- The fixed two-block contraction calculation lifts through arbitrary target
 spectators in the three-block ambient variable type. -/

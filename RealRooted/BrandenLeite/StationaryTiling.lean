@@ -248,22 +248,8 @@ theorem coeff_quadraticMarkedFactorSeries (j : ℕ) :
     rw [show C 2 = (2 : ℝ[X]) by rfl]
     ring
   rw [coeff_markedFactorSeries, hpoly]
-  by_cases hj : j ≤ 3
-  · interval_cases j <;>
-      norm_num [Polynomial.coeff_add, Polynomial.coeff_one,
-        Polynomial.coeff_C_mul, Polynomial.coeff_X,
-        Polynomial.coeff_X_pow]
-  · have hj4 : 4 ≤ j := by lia
-    rw [ite_eq_left (by lia)]
-    have hs0 : j - 1 ≠ 0 := by lia
-    have hs1 : j - 1 ≠ 1 := by lia
-    have hs1' : 1 ≠ j - 1 := Ne.symm hs1
-    have hj1 : j ≠ 1 := by lia
-    have hj2 : j ≠ 2 := by lia
-    have hj3 : j ≠ 3 := by lia
-    simp [Polynomial.coeff_one,
-      Polynomial.coeff_C_mul, Polynomial.coeff_X,
-      Polynomial.coeff_X_pow, hs0, hs1', hj1, hj2, hj3]
+  simp only [coeff_add, coeff_one, coeff_C_mul, coeff_X, coeff_X_pow]
+  split_ifs <;> norm_num <;> lia
 
 /-- The stationary rod model with marked inventory `(1 + z)^2` and lag two. -/
 def quadraticRodRow (n : ℕ) : ℝ[X] :=

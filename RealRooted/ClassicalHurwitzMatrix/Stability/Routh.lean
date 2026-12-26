@@ -77,24 +77,11 @@ theorem IsStrictlyHurwitzStable.noCommonRoot_parts_of_hasNonnegCoeffs
     ¬ (odd.IsRoot r ∧ even.IsRoot r) := by
   rintro ⟨hoddRoot, hevenRoot⟩
   have hr_nonpos : r ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs hoddnn r
-      ((Polynomial.mem_roots hodd0).mpr hoddRoot)
-  let w : ℝ := Real.sqrt (-r)
-  have hw_sq : -(w ^ 2) = r := by
-    rw [Real.sq_sqrt (by linarith : 0 ≤ -r)]
-    ring
-  apply h.noCommonRoot_rotatedParts w
-  constructor
-  · change (even.comp (-(X ^ 2))).IsRoot w
-    rw [Polynomial.IsRoot.def, Polynomial.eval_comp]
-    simp only [Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rwa [hw_sq]
-  · change (-X * odd.comp (-(X ^ 2))).IsRoot w
-    rw [Polynomial.IsRoot.def, Polynomial.eval_mul,
-      Polynomial.eval_neg, Polynomial.eval_X, Polynomial.eval_comp]
-    simp only [Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [hw_sq, hoddRoot]
-    ring
+    roots_nonpos_of_hasNonnegCoeffs hoddnn r ((Polynomial.mem_roots hodd0).mpr hoddRoot)
+  have hw_sq : Real.sqrt (-r) ^ 2 = -r := Real.sq_sqrt (by linarith)
+  refine h.noCommonRoot_rotatedParts (Real.sqrt (-r)) ⟨?_, ?_⟩
+  · simpa [hurwitzRotatedEvenPart, hw_sq] using hevenRoot
+  · simp [hurwitzRotatedOddPart, hw_sq, hoddRoot.eq_zero]
 
 /-- A simple product `-X * p` can only have simple roots coming from `p`. -/
 theorem hasSimpleRoots_of_neg_X_mul {p : ℝ[X]}

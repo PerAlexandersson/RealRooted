@@ -108,24 +108,12 @@ theorem IsTotallyNonneg.hurwitz_odd_coeff_eq_zero_of_coeff_one_eq_zero
   cases n with
   | zero => simpa using h1
   | succ n =>
-      have hrows : StrictMono (![1, 2] : Fin 2 → ℕ) := by decide
-      have hcols : StrictMono (![1, n + 2] : Fin 2 → ℕ) := by
-        intro i j hij
-        fin_cases i <;> fin_cases j <;> simp_all
-      have hminor := h hrows hcols
-      have hcoeff : 0 ≤ c (2 * (n + 1) + 1) :=
-        h.hurwitz_coeff_nonneg _
+      have hminor := h (rows := ![1, 2]) (cols := ![1, n + 2]) (by decide)
+        (Fin.strictMono_iff_lt_succ.2 (by simp))
       rw [Matrix.det_fin_two] at hminor
-      simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Matrix.submatrix_apply,
-        hurwitz_apply, Order.lt_two_iff, zero_le, le_mul_iff_one_le_right,
-        Fin.isValue,
-        cons_val_zero, mul_one, Nat.one_le_ofNat, ↓reduceIte,
-        Nat.add_one_sub_one, h1, Std.le_refl, tsub_self, cons_val_fin_one,
-        cons_val_one, Nat.reduceLeDiff, zero_mul, ite_mul, zero_sub,
-        Left.nonneg_neg_iff] at hminor
-      rw [ite_eq_left (by lia : 1 ≤ 2 * (n + 2))] at hminor
-      rw [show 2 * (n + 2) - 1 = 2 * (n + 1) + 1 by lia] at hminor
-      nlinarith
+      simp [hurwitz_apply, h1, show 1 ≤ 2 * (n + 2) by lia,
+        show 2 * (n + 2) - 1 = 2 * (n + 1) + 1 by lia] at hminor
+      nlinarith [h.hurwitz_coeff_nonneg (2 * (n + 1) + 1)]
 
 /-- The even rows of the classical Hurwitz matrix form the transpose of the
 Toeplitz matrix of the even-indexed coefficient subsequence. -/

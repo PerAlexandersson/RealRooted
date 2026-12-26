@@ -107,26 +107,13 @@ private lemma coe_reciprocalCenterRoots_eq_roots
     (hγ : γ ≠ 0) (hneg : ∀ x ∈ (gammaTransform d γ).roots, x < 0) :
     (↑(reciprocalCenterRoots (d - 2 * γ.natDegree)
       (preferredRoots d γ)) : Multiset ℝ) = (gammaTransform d γ).roots := by
-  let s := preferredRoots d γ
-  unfold reciprocalCenterRoots
-  calc
-    (↑((s.map fun x => x⁻¹).reverse ++
-        (List.replicate (d - 2 * γ.natDegree) (-1 : ℝ) ++ s)) : Multiset ℝ) =
-        (↑((s.map fun x => x⁻¹).reverse) : Multiset ℝ) +
-          ((↑(List.replicate (d - 2 * γ.natDegree) (-1 : ℝ)) : Multiset ℝ) +
-            (↑s : Multiset ℝ)) := by
-      rfl
-    _ = Multiset.map (fun x : ℝ => x⁻¹) (↑s : Multiset ℝ) +
-          (Multiset.replicate (d - 2 * γ.natDegree) (-1) +
-            (↑s : Multiset ℝ)) := by
-      rw [Multiset.coe_reverse, Multiset.coe_replicate]
-      rfl
-    _ = (gammaTransform d γ).roots := by
-      rw [show (↑s : Multiset ℝ) =
-        (gammaTransform d γ).roots.filter
-          (fun x => x ∈ Set.Ioo (-1 : ℝ) 0) by simp [s, preferredRoots]]
-      simpa only [add_assoc] using
-        (roots_gammaTransform_eq_reciprocal_add_neg_one_add hγdeg hγ hneg).symm
+  have hs : (↑(preferredRoots d γ) : Multiset ℝ) =
+      (gammaTransform d γ).roots.filter (fun x => x ∈ Set.Ioo (-1 : ℝ) 0) := by
+    simp [preferredRoots]
+  rw [reciprocalCenterRoots, ← Multiset.coe_add, ← Multiset.coe_add, Multiset.coe_reverse,
+    ← Multiset.map_coe, Multiset.coe_replicate, hs]
+  exact (add_assoc _ _ _).symm.trans
+    (roots_gammaTransform_eq_reciprocal_add_neg_one_add hγdeg hγ hneg).symm
 
 private lemma sort_roots_gammaTransform_eq_reciprocalCenterRoots
     {d : ℕ} {γ : ℝ[X]} (hγdeg : γ.natDegree ≤ d / 2)

@@ -87,27 +87,7 @@ theorem basisDegreeOfLE_repr_apply (κ : σ → ℕ)
     (p : degreeOfLE σ R κ)
     (m : {m : σ →₀ ℕ // ∀ i, m i ≤ κ i}) :
     (basisDegreeOfLE κ).repr p m = p.1.coeff m.1 :=
-  by
-    classical
-    let coeffLinear : degreeOfLE σ R κ →ₗ[R] R :=
-      { toFun := fun q : degreeOfLE σ R κ => q.1.coeff m.1
-        map_add' := fun _ _ => by simp
-        map_smul' := fun _ _ => coeff_smul _ _ _ }
-    have h :
-        coeffLinear =
-          (Finsupp.lapply m :
-            ({m : σ →₀ ℕ // ∀ i, m i ≤ κ i} →₀ R) →ₗ[R] R).comp
-            (basisDegreeOfLE κ).repr.toLinearMap := by
-      apply (basisDegreeOfLE κ).ext
-      intro n
-      by_cases hmn : m = n
-      · subst n
-        change (((basisDegreeOfLE (R := R) κ m).val).coeff m.1) = _
-        simp
-      · have hnm' : n.1 ≠ m.1 := fun h => hmn (Subtype.ext h.symm)
-        change (((basisDegreeOfLE (R := R) κ n).val).coeff m.1) = _
-        simp [hmn, hnm']
-    exact (LinearMap.congr_fun h p).symm
+  rfl
 
 /-- A bounded exponent vector on finitely many variables is the same data as
 choosing an exponent in `Fin (κ i + 1)` for every coordinate. -/

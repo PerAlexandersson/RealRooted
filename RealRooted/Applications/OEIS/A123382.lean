@@ -293,13 +293,8 @@ theorem A123382_splits_of_recurrence (P : ℕ → ℝ[X]) (h0 : P 0 = 1)
         C ((1 / (10 + 2 * (3 + (n : ℝ)) ^ 2 + 3 * n)) *
           (-120 + (-56 * n) + 16 * (3 + (n : ℝ)) ^ 2)) * X ^ 2) * P n)
     (n : ℕ) : (P n).Splits := by
-  have heq : ∀ m, P m = A123382 m := by
-    intro m
-    induction m using Nat.twoStepInduction with
-    | zero => exact h0
-    | one => exact h1
-    | more m ih0 ih1 => rw [hrec, A123382, ih0, ih1]
-  rw [heq]
-  exact A123382_splits n
+  suffices P = A123382 from this ▸ A123382_splits n
+  refine funext fun m => Nat.twoStepInduction h0 h1 (fun m ih0 ih1 => ?_) m
+  rw [hrec, A123382, ih0, ih1]
 
 end RealRooted.OEIS

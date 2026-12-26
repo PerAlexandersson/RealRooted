@@ -276,20 +276,11 @@ theorem Matrix.exists_ordered_minor_ne_zero_of_mulVec_injective
     ∃ rows : Fin q → Fin n, StrictMono rows ∧
       (A.submatrix rows cols).det ≠ 0 := by
   classical
-  let B := A.submatrix id cols
-  have hB : Function.Injective B.mulVec := selected_mulVec_injective A hA cols hcols
-  obtain ⟨C, hCB⟩ := exists_left_inverse_matrix B hB
-  have hsum :
-      (∑ s : Set.powersetCard (Fin n) q,
-        (C.submatrix id
-          (Set.powersetCard.ofFinEmbEquiv.symm s)).det *
-        (B.submatrix
-          (Set.powersetCard.ofFinEmbEquiv.symm s) id).det) ≠ 0 := by
-    rw [← Matrix.det_submatrix_mul_eq_sum_powersetCard C B id id, hCB]
-    simp
-  obtain ⟨s, _, hs⟩ := Finset.exists_ne_zero_of_sum_ne_zero
-    (s := Finset.univ) (by simpa using hsum)
-  refine ⟨Set.powersetCard.ofFinEmbEquiv.symm s,
-    (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono, ?_⟩
-  have hminor := (mul_ne_zero_iff.mp hs).2
-  simpa [B] using hminor
+  obtain ⟨C, hCB⟩ := exists_left_inverse_matrix (A.submatrix id cols)
+    (selected_mulVec_injective A hA cols hcols)
+  have h := Matrix.det_submatrix_mul_eq_sum_powersetCard C (A.submatrix id cols) id id
+  rw [hCB] at h
+  obtain ⟨s, _, hs⟩ := Finset.exists_ne_zero_of_sum_ne_zero (s := Finset.univ)
+    (by rw [← h]; simp)
+  exact ⟨_, (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono,
+    by simpa using (mul_ne_zero_iff.mp hs).2⟩

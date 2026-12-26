@@ -453,24 +453,16 @@ theorem IsTotallyNonneg.charpoly_factorization_nonneg
   classical
   obtain ⟨ν, hνchar, -⟩ :=
     exists_charpoly_compound_eq_prod (A.map (algebraMap ℝ ℂ))
-  have hνroot : ∀ i, ν i ∈
-      (A.map (algebraMap ℝ ℂ)).charpoly.roots := by
-    intro i
-    apply (Polynomial.mem_roots
-      (A.map (algebraMap ℝ ℂ)).charpoly_monic.ne_zero).mpr
-    rw [hνchar, Polynomial.IsRoot.def, Polynomial.eval_prod]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
+  have hνroot : ∀ i, ν i ∈ (A.map (algebraMap ℝ ℂ)).charpoly.roots := fun i =>
+    (Polynomial.mem_roots (A.map (algebraMap ℝ ℂ)).charpoly_monic.ne_zero).mpr (by
+      rw [hνchar, Polynomial.IsRoot.def, Polynomial.eval_prod]
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp))
   choose μ hμ_nonneg hμ_eq using
     fun i => hA.complex_charpoly_roots_nonneg (ν i) (hνroot i)
-  have hmapped : A.charpoly.map (algebraMap ℝ ℂ) =
-      (∏ i, ((X : ℝ[X]) - C (μ i))).map (algebraMap ℝ ℂ) := by
-    rw [← charpoly_map, hνchar, Polynomial.map_prod]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    rw [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, ← hμ_eq i]
-    rfl
-  exact ⟨μ, hμ_nonneg,
-    Polynomial.map_injective (algebraMap ℝ ℂ)
-      (algebraMap ℝ ℂ).injective hmapped⟩
+  refine ⟨μ, hμ_nonneg, Polynomial.map_injective (algebraMap ℝ ℂ)
+    (algebraMap ℝ ℂ).injective ?_⟩
+  rw [← charpoly_map, hνchar, Polynomial.map_prod]
+  simp [hμ_eq]
 
 /-- The characteristic polynomial of a totally nonnegative real matrix splits
 over the reals. -/

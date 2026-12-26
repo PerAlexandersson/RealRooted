@@ -211,24 +211,15 @@ theorem IsQuadraticDifferentialOrbit.not_splits_of_obstructionRank_lt
   have hden : 0 < 8 - 5 * ρ ^ 2 := by linarith
   have htwo : (2 : ℝ) < n :=
     (two_le_quadraticOrbitObstructionRank hρ hγ hsmall).trans_lt hn
-  have hbound :
-      16 - 7 * ρ ^ 2 + 12 * ρ * γ < n * (8 - 5 * ρ ^ 2) := by
-    apply (div_lt_iff₀ hden).mp
-    simpa only [quadraticOrbitObstructionRank] using hn
-  have hinner :
-      (5 * ρ ^ 2 - 8) * n + 16 - 7 * ρ ^ 2 + 12 * ρ * γ < 0 := by
-    nlinarith
-  have hnpos : 0 < (n : ℝ) := by linarith
+  rw [quadraticOrbitObstructionRank, div_lt_iff₀ hden] at hn
   have hnsub : 0 < (n : ℝ) - 1 := by linarith
   have hfactor : 0 < (n : ℝ) ^ 2 * (n - 1) / 12 := by positivity
-  have hneg :
-      n * newtonSum (P n) 2 - newtonSum (P n) 1 ^ 2 < 0 := by
-    rw [hP.newtonSum_obstruction_eq n]
-    exact mul_neg_of_pos_of_neg hfactor hinner
+  have hneg := mul_neg_of_pos_of_neg hfactor
+    (show (5 * ρ ^ 2 - 8) * n + 16 - 7 * ρ ^ 2 + 12 * ρ * γ < 0 by linarith)
   intro hsplits
   have hnonneg := newtonSum_one_sq_le_natDegree_mul_newtonSum_two_of_splits hsplits
   rw [(hP.monic_and_natDegree_eq n).2] at hnonneg
-  linarith
+  linarith [hP.newtonSum_obstruction_eq n]
 
 /-- Above the obstruction threshold, the row has a genuinely nonreal complex zero. -/
 theorem IsQuadraticDifferentialOrbit.exists_nonreal_root_of_obstructionRank_lt

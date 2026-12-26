@@ -188,23 +188,17 @@ private theorem coordinateDiagonalOperator_signedWeylSymbol
         MvPolynomial.rename some (Q j) *
           MvPolynomial.C ((gamma (j : ℕ) : ℂ) * (-1 : ℂ) ^ (j : ℕ)) *
           MvPolynomial.X none ^ (j : ℕ) := by
-  apply (MvPolynomial.optionEquivLeft ℂ σ).injective
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro k
-  rw [optionEquivLeft_coordinateDiagonalOperator_coeff,
-    optionEquivLeft_signedWeylSymbol,
-    optionEquivLeft_descFactorialTerms,
-    polynomial_coeff_fintype_sum, polynomial_coeff_fintype_sum]
-  simp only [Polynomial.coeff_C_mul_X_pow]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _hj
-  by_cases hkj : k = (j : ℕ)
-  · subst k
-    simp only [ite_true]
+  refine (MvPolynomial.optionEquivLeft ℂ σ).injective
+    (AddMonoidAlgebra.ext (Finsupp.ext fun k => ?_))
+  rw [optionEquivLeft_coordinateDiagonalOperator_coeff, optionEquivLeft_signedWeylSymbol,
+    optionEquivLeft_descFactorialTerms]
+  simp only [polynomial_coeff_fintype_sum, Polynomial.coeff_C_mul_X_pow, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  split_ifs with hkj
+  · subst hkj
     rw [map_mul]
     ring_nf
-  · simp [hkj]
+  · simp
 
 private theorem signedWeylSymbol_degreeOf_none_le {σ : Type*} (m : ℕ)
     (Q : Fin (m + 1) → MvPolynomial σ ℂ) :

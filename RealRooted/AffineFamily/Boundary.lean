@@ -38,7 +38,7 @@ namespace RealRooted
 /-- Backward Wagner wrapper used in the affine-family endgame:
 once the right-hand pair `(g, X * f)` is oriented, nonnegative coefficients
 recover the original conclusion `StrictInterl f g`. -/
-private lemma affine_family_pair_data {f g : ℝ[X]}
+private theorem affine_family_pair_data {f g : ℝ[X]}
     (hfnn : HasNonnegCoeffs f)
     (hgnn : HasNonnegCoeffs g)
     (hf0 : f ≠ 0) (hg0 : g ≠ 0)
@@ -53,16 +53,11 @@ private lemma affine_family_pair_data {f g : ℝ[X]}
     X * f ≠ 0 ∧
     HasPosLeadingCoeff (C t * f + g) ∧
     HasPosLeadingCoeff (X * f) := by
-  have hCt_nonneg : HasNonnegCoeffs (C t * f) := hasNonnegCoeffs_C_mul ht.le hfnn
-  have hsum_nonneg : HasNonnegCoeffs (C t * f + g) := hCt_nonneg.add hgnn
-  have hXf_nonneg : HasNonnegCoeffs (X * f) := hfnn.X_mul
-  have hsum_ne : C t * f + g ≠ 0 :=
-    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hCt_nonneg hgnn hg0
-  have hXf_ne : X * f ≠ 0 := mul_ne_zero X_ne_zero hf0
-  refine
-    ⟨posComboRealRooted_of_affine_family (f := f) (g := g) haff (t := t) ht,
-      hsum_nonneg, hXf_nonneg, hsum_ne, hXf_ne,
-      hsum_nonneg.pos_leadingCoeff hsum_ne, (hfnn.pos_leadingCoeff hf0).X_mul⟩
+  have hs := (hasNonnegCoeffs_C_mul ht.le hfnn).add hgnn
+  have hne := add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
+    (hasNonnegCoeffs_C_mul ht.le hfnn) hgnn hg0
+  exact ⟨posComboRealRooted_of_affine_family haff ht, hs, hfnn.X_mul, hne,
+    mul_ne_zero X_ne_zero hf0, hs.pos_leadingCoeff hne, (hfnn.pos_leadingCoeff hf0).X_mul⟩
 
 /-- Closure lemma for a lower-degree right family:
 if every `g + μ f` with `μ > 0` is real-rooted and `deg f < deg g`, then `g`

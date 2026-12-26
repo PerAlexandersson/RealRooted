@@ -108,20 +108,11 @@ private theorem affine_cycle_iff_normalized_cycle {r : ℕ}
   · intro hcycle n
     rw [congrFun (iterate_sequenceDelta_affineNormalizeSequence a b α β P r) n,
       affineNormalizeSequence, hcycle]
-    simp only [mul_comp, add_comp, C_comp, X_comp]
-    congr 1
-    rw [← mul_assoc, ← Polynomial.C_mul]
-    simp [hβ]
+    simp [affineNormalizeSequence, mul_comp, ← mul_assoc, ← Polynomial.C_mul, hβ]
   · intro hcycle n
-    have hn := hcycle n
-    rw [congrFun (iterate_sequenceDelta_affineNormalizeSequence a b α β P r) n,
-      affineNormalizeSequence] at hn
-    have hn' := congrArg (fun p : ℝ[X] ↦ p.comp (C α + C β * X)) hn
-    rw [comp_affineNormalize_comp_affine hβ, mul_comp, X_comp] at hn'
-    have hrecover :
-        (affineNormalizeSequence α β P n).comp (C α + C β * X) = P n := by
-      exact comp_affineNormalize_comp_affine hβ
-    rwa [hrecover] at hn'
+    have hn := congrArg (fun p : ℝ[X] ↦ p.comp (C α + C β * X)) (hcycle n)
+    rw [congrFun (iterate_sequenceDelta_affineNormalizeSequence a b α β P r) n] at hn
+    simpa [affineNormalizeSequence, comp_affineNormalize_comp_affine hβ, mul_comp] using hn
 
 private theorem existsUnique_affineProductRow_iff_normalized
     {r : ℕ} {a b : ℕ → ℝ} {P : ℕ → ℝ[X]} {α β : ℝ}

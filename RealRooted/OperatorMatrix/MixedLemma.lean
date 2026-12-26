@@ -234,27 +234,19 @@ private lemma continuous_coeff_rootPolynomial_separateBy (shift : ℕ → ℝ) (
     ∀ i, Continuous fun eps : ℝ =>
       (rootPolynomial (separateBy shift eps xs : Multiset ℝ)).coeff i := by
   induction xs with
-  | nil =>
-      intro i
-      simpa [separateBy, rootPolynomial] using
-        (continuous_const : Continuous fun _ : ℝ => (1 : ℝ[X]).coeff i)
+  | nil => simp [separateBy, rootPolynomial, coeff_one, continuous_const]
   | cons x xs ih =>
       intro i
-      have hlinear : Continuous fun eps : ℝ => x - eps * shift xs.length :=
-        continuous_const.sub (continuous_id.mul continuous_const)
+      have hl : Continuous fun eps : ℝ => x - eps * shift xs.length := by fun_prop
+      change Continuous fun eps : ℝ => ((X - C (x - eps * shift xs.length)) *
+        rootPolynomial (separateBy shift eps xs : Multiset ℝ)).coeff i
       cases i with
       | zero =>
-        change Continuous fun eps : ℝ =>
-          ((X - C (x - eps * shift xs.length)) *
-            rootPolynomial (separateBy shift eps xs : Multiset ℝ)).coeff 0
         simp only [coeff_X_sub_C_mul, ite_true, zero_sub]
-        exact (hlinear.mul (ih 0)).neg
+        exact (hl.mul (ih 0)).neg
       | succ i =>
-        change Continuous fun eps : ℝ =>
-          ((X - C (x - eps * shift xs.length)) *
-            rootPolynomial (separateBy shift eps xs : Multiset ℝ)).coeff (i + 1)
         simp only [coeff_X_sub_C_mul, Nat.add_sub_cancel]
-        exact (ih i).sub (hlinear.mul (ih (i + 1)))
+        exact (ih i).sub (hl.mul (ih (i + 1)))
 
 private lemma continuous_coeff_rootPolynomial_separateEven (xs : List ℝ) :
     ∀ i, Continuous fun eps : ℝ =>

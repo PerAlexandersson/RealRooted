@@ -31,20 +31,10 @@ theorem charpoly_interlaces_of_tendsto {n : ℕ}
     (hInterlaces : ∀ k,
       RealRooted.Interlaces (P k).charpoly (Q k).charpoly) :
     RealRooted.Interlaces P₀.charpoly Q₀.charpoly := by
-  apply RealRooted.interlaces_of_monic_of_coeff_tendsto
-      (n := n) (p := fun k => (P k).charpoly) (q := fun k => (Q k).charpoly)
-  · exact fun k => (P k).charpoly_monic
-  · exact fun k => (Q k).charpoly_monic
-  · exact P₀.charpoly_monic
-  · exact Q₀.charpoly_monic
-  · exact fun k => by simpa only [Fintype.card_fin] using
-      (P k).charpoly_natDegree_eq_dim
-  · exact fun k => by simpa only [Fintype.card_fin] using
-      (Q k).charpoly_natDegree_eq_dim
-  · simpa only [Fintype.card_fin] using P₀.charpoly_natDegree_eq_dim
-  · simpa only [Fintype.card_fin] using Q₀.charpoly_natDegree_eq_dim
-  · exact hInterlaces
-  · exact fun i => tendsto_charpoly_coeff hP i
-  · exact fun i => tendsto_charpoly_coeff hQ i
+  refine RealRooted.interlaces_of_monic_of_coeff_tendsto (n := n)
+    (p := fun k => (P k).charpoly) (q := fun k => (Q k).charpoly)
+    (fun k => (P k).charpoly_monic) (fun k => (Q k).charpoly_monic) P₀.charpoly_monic
+    Q₀.charpoly_monic ?_ ?_ ?_ ?_ hInterlaces (tendsto_charpoly_coeff hP)
+    (tendsto_charpoly_coeff hQ) <;> simp [charpoly_natDegree_eq_dim]
 
 end Matrix

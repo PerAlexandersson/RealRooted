@@ -38,21 +38,16 @@ theorem cubicShift_recurrence (N s : ℕ) (w : ℝ) :
   match s with
   | 0 => simp [cubicShift, cubicPowerCoeff_one, cubicPowerCoeff_zero]
   | 1 =>
-      have h := cubicPowerCoeff_two N w
       ext k
-      have hc := congrArg (fun p : ℝ[X] => p.coeff k) h
-      simp only [cubicShift, cubicPowerCoeff_zero,
-        mul_assoc, coeff_add, coeff_C_mul] at hc ⊢
+      have hc := congrArg (fun p : ℝ[X] => p.coeff k) (cubicPowerCoeff_two N w)
+      simp only [cubicShift, cubicPowerCoeff_zero, mul_assoc, coeff_add, coeff_C_mul] at hc ⊢
       norm_num at hc ⊢
       linear_combination (1 / 2 : ℝ) * hc
   | s + 2 =>
       ext k
-      have h := congrArg (fun p : ℝ[X] => p.coeff k)
-        (cubicPowerCoeff_recurrence N w s)
-      rw [show s + 2 - 1 = s + 1 by lia]
-      simp only [cubicShift, Nat.cast_add, Nat.cast_ofNat,
-        mul_assoc, coeff_add, coeff_C_mul] at h ⊢
-      have hs : (s : ℝ) + 2 + 1 ≠ 0 := by positivity
+      have h := congrArg (fun p : ℝ[X] => p.coeff k) (cubicPowerCoeff_recurrence N w s)
+      simp only [cubicShift, Nat.reduceSubDiff, Nat.cast_add, Nat.cast_ofNat, mul_assoc,
+        coeff_add, coeff_C_mul] at h ⊢
       field_simp
       linear_combination h
 

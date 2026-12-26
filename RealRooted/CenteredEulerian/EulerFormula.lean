@@ -291,19 +291,8 @@ lemma cotPairSum_eq {k : ℕ} (hk : 1 ≤ k) : cotPairSum k = 4 ^ (k + 1) * Tsum
   congr 1
   funext n
   simp only [Function.comp, tSeq]
-  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have e1 : (1 / 4 - ((n : ℝ) + 1))⁻¹ =
-      4 * ((-1 : ℝ) ^ (2 * n + 1) / (2 * ((2 * n : ℕ) : ℝ) + 3)) := by
-    rw [Odd.neg_one_pow ⟨n, rfl⟩]; push_cast
-    rw [show (1 / 4 - ((n : ℝ) + 1)) = -(4 * n + 3) / 4 by ring, inv_div]
-    field_simp
-    ring
-  have e2 : (1 / 4 + ((n : ℝ) + 1))⁻¹ =
-      4 * ((-1 : ℝ) ^ (2 * n + 1 + 1) / (2 * ((2 * n + 1 : ℕ) : ℝ) + 3)) := by
-    rw [Even.neg_one_pow ⟨n + 1, by ring⟩]; push_cast
-    rw [show (1 / 4 + ((n : ℝ) + 1)) = (4 * n + 5) / 4 by ring, inv_div]
-    field_simp; ring
-  rw [e1, e2, mul_pow, mul_pow, mul_add]
+  rw [mul_add, ← mul_pow, ← mul_pow]
+  congr 2 <;> push_cast <;> simp [pow_succ, pow_mul, inv_eq_iff_eq_inv] <;> field_simp <;> ring
 
 /-- The partial fraction formula `e_k = 2 (2/π)^(k+1) (1 + T_{k+1})` for `k ≥ 1`. -/
 theorem eulerCoeff_formula {k : ℕ} (hk : 1 ≤ k) :

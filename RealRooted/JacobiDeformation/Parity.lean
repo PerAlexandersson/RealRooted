@@ -175,24 +175,10 @@ theorem coeff_polynomial_odd_centralTrinomial (m k : ℕ) :
     ((m : ℝ) + 1) * (polynomial m (1 / 2) 1 (3 / 2) 1 (1 / 4)).coeff k =
       ((2 * m + 1 - k).choose k : ℝ) * (Nat.centralTrinomial (2 * m + 1 - 2 * k) : ℝ) := by
   by_cases hk : k ≤ m
-  · rw [coeff_polynomial, ite_eq_left hk, mul_sum]
-    have hT := Nat.cast_centralTrinomial_two_mul_add_eq_sum_antidiagonal (m - k) 1 (by lia)
-    have hindex : 2 * (m - k) + 1 = 2 * m + 1 - 2 * k := by lia
-    calc
-      ∑ ij ∈ antidiagonal (m - k), ((m : ℝ) + 1) *
-          summand m (1 / 2) 1 (3 / 2) 1 (1 / 4) ij.1 ij.2 =
-          ∑ ij ∈ antidiagonal (m - k), ((2 * m + 1 - k).choose k : ℝ) *
-            (((2 * (m - k) + 1).factorial : ℝ) /
-              ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2 + 1).factorial : ℝ))) := by
-        refine sum_congr rfl ?_
-        exact fun ij hij => odd_summand_factorization hk (mem_antidiagonal.mp hij)
-      _ = (2 * m + 1 - k).choose k *
-          ∑ ij ∈ antidiagonal (m - k), ((2 * (m - k) + 1).factorial : ℝ) /
-            ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2 + 1).factorial : ℝ)) := by
-        rw [mul_sum]
-      _ = ((2 * m + 1 - k).choose k : ℝ) *
-          (Nat.centralTrinomial (2 * m + 1 - 2 * k) : ℝ) := by
-        rw [← hT, hindex]
+  · have hT := Nat.cast_centralTrinomial_two_mul_add_eq_sum_antidiagonal (m - k) 1 (by lia)
+    rw [coeff_polynomial, ite_eq_left hk, mul_sum, sum_congr rfl fun ij hij =>
+      odd_summand_factorization hk (mem_antidiagonal.mp hij), ← mul_sum, ← hT,
+      show 2 * m + 1 - 2 * k = 2 * (m - k) + 1 by lia]
   · have hlt : 2 * m + 1 - k < k := by lia
     rw [coeff_polynomial, ite_eq_right hk, Nat.choose_eq_zero_of_lt hlt]
     norm_num

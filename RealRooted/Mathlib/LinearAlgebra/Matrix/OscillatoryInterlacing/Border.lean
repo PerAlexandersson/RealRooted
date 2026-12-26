@@ -169,15 +169,8 @@ private theorem det_borderAt_plucker {q : ℕ}
       border (A.updateRow r0 x) (Function.update b r0 alpha) y beta =
         (border A b y beta).updateRow r0.castSucc (Fin.snoc x alpha) := by
     ext i j
-    refine Fin.lastCases ?_ (fun i ↦ ?_) i
-    · rw [Matrix.updateRow_ne (Fin.castSucc_ne_last r0).symm]
-      simp [border]
-    · by_cases hi : i = r0
-      · subst i
-        refine Fin.lastCases ?_ (fun j ↦ ?_) j <;>
-          simp [border, Function.update]
-      · refine Fin.lastCases ?_ (fun j ↦ ?_) j <;>
-          simp [border, Matrix.updateRow, Function.update, hi]
+    refine Fin.lastCases ?_ (fun i ↦ ?_) i <;> refine Fin.lastCases ?_ (fun j ↦ ?_) j <;>
+      simp [border, Matrix.updateRow_apply, Function.update_apply, (Fin.castSucc_ne_last r0).symm]
   have hfinal := det_border_plucker A r0 b x y c d alpha beta hx hy
   rw [← hborderUpdate] at hfinal
   rw [det_borderAt, det_borderAt, det_borderAt]

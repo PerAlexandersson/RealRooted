@@ -90,18 +90,11 @@ theorem betaEndpointCharacter_zero_eq_eval (β : ℝ) (j : ℕ) (u : ℝ[X]) :
       zero_add, Nat.descFactorial_self, nsmul_eq_mul, coeff_monomial_apply, betaPreimage,
       basisTransform_monomial, eval_mul, eval_C, descPochhammer_eval_eq_descFactorial,
       Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
-    by_cases hn : n ≤ j
-    · rw [Finset.sum_eq_single n]
-      · simp only [ite_true]
-        ring
-      · intro k _ hkn
-        simp [Ne.symm hkn]
-      · exact fun hnot => False.elim (hnot (mem_range.mpr (by lia)))
-    · rw [Nat.choose_eq_zero_of_lt (by lia : j < n), Nat.cast_zero, mul_zero, mul_zero, mul_zero]
-      apply Finset.sum_eq_zero
-      intro k hk
-      have hkn : n ≠ k := by have := mem_range.mp hk; lia
-      simp [hkn]
+    simp only [mul_ite, mul_zero, ite_div, zero_div, Finset.sum_ite_eq, mem_range]
+    split_ifs with hn
+    · ring
+    · rw [Nat.choose_eq_zero_of_lt (by lia)]
+      simp
 
 /-- Every zero-endpoint character is multiplicative for the generalized diamond product. -/
 theorem betaEndpointCharacter_zero_mul {β : ℝ} (hβ : 0 < β) (j : ℕ) (u v : ℝ[X]) :

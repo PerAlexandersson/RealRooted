@@ -635,10 +635,8 @@ lemma exists_isLevel_iff (B : Board ρ κ) (a : κ → ℕ) (k : ℕ) :
   simp only [lowLevel, highLevel, Finset.sup_le_iff, le_inf'_iff, mem_univ, forall_const]
   constructor
   · rintro ⟨A, hA, hl⟩
-    refine ⟨fun i => by have := hl i; lia, fun i => ?_⟩
-    have h1 := hl i
-    have h2 : colSize A i ≤ B.colCount i := card_le_card (filter_subset_filter _ hA)
-    lia
+    have h2 i : colSize A i ≤ B.colCount i := card_le_card (filter_subset_filter _ hA)
+    exact ⟨fun i => by have := hl i; lia, fun i => by have := hl i; have := h2 i; lia⟩
   · rintro ⟨h1, h2⟩
     classical
     have hex : ∀ i, ∃ t ⊆ B.colCells i, #t = k - a i := fun i =>
@@ -649,16 +647,10 @@ lemma exists_isLevel_iff (B : Board ρ κ) (a : κ → ℕ) (k : ℕ) :
     have hfil : (univ.biUnion t).filter (·.2 = i) = t i := by
       ext e
       simp only [mem_filter, mem_biUnion, mem_univ, true_and]
-      constructor
-      · rintro ⟨⟨j, hj⟩, he2⟩
-        have hj2 : e.2 = j := (mem_filter.1 (ht j hj)).2
-        rw [← he2, hj2]
-        exact hj
-      · intro he
-        exact ⟨⟨i, he⟩, (mem_filter.1 (ht i he)).2⟩
+      refine ⟨fun ⟨⟨j, hj⟩, he⟩ => ?_, fun he => ⟨⟨i, he⟩, (mem_filter.1 (ht i he)).2⟩⟩
+      rwa [← he, (mem_filter.1 (ht j hj)).2]
     rw [colSize, hfil, hcard]
-    have := h1 i
-    lia
+    lia [h1 i]
 
 variable [Fintype ρ] [DecidableEq ρ] {B : Board ρ κ}
 
@@ -740,25 +732,16 @@ lemma weight_union_row {h : ρ} {T S : Finset (ρ × κ)} (hT : T ⊆ B.rowCells
   have hTh : ∀ e ∈ T, e.1 = h := fun e he => (mem_filter.1 (hT he)).2
   have hSh : ∀ e ∈ S, e.1 ≠ h := fun e he => (mem_filter.1 (hS he)).2
   have hd : Disjoint T S := disjoint_left.2 fun e he he' => hSh e he' (hTh e he)
-  have hrow_self : rowSize (T ∪ S) h = #T := by
+  have hrow : ∀ g, B.rowWeight g (rowSize (T ∪ S) g) =
+      (if g = h then B.rowWeight h #T else 1) * (B.eraseRow h).rowWeight g (rowSize S g) := by
+    intro g
     rw [rowSize_union hd]
-    unfold rowSize
-    rw [filter_true_of_mem hTh, filter_false_of_mem hSh, card_empty, add_zero]
-  have hrow_ne : ∀ g, g ≠ h → rowSize (T ∪ S) g = rowSize S g := by
-    intro g hg
-    rw [rowSize_union hd]
-    unfold rowSize
-    rw [filter_false_of_mem fun e he => (hTh e he).trans_ne (Ne.symm hg), card_empty, zero_add]
-  simp only [weight, prod_union hd, eraseRow_cellWeight]
-  rw [Fintype.prod_eq_mul_prod_compl h,
-    Fintype.prod_eq_mul_prod_compl h fun g => (B.eraseRow h).rowWeight g (rowSize S g),
-    hrow_self, eraseRow_rowWeight_self, one_mul]
-  have hrest : ∏ g ∈ {h}ᶜ, B.rowWeight g (rowSize (T ∪ S) g) =
-      ∏ g ∈ {h}ᶜ, (B.eraseRow h).rowWeight g (rowSize S g) := by
-    refine prod_congr rfl fun g hg => ?_
-    have hgh : g ≠ h := by simpa using hg
-    rw [hrow_ne g hgh, eraseRow_rowWeight_of_ne _ hgh]
-  rw [hrest]
+    by_cases hg : g = h
+    · subst hg
+      simp [rowSize, filter_false_of_mem hSh, filter_true_of_mem hTh]
+    · simp [hg, rowSize, filter_false_of_mem fun e he => (hTh e he).trans_ne (Ne.symm hg)]
+  simp only [weight, prod_union hd, eraseRow_cellWeight, hrow, prod_mul_distrib, prod_ite_eq',
+    mem_univ, ite_true]
   ring
 
 /-- Row deletion at the level of coefficients. -/
@@ -774,22 +757,16 @@ lemma coeffAt_row_deletion (h : ρ) (a : κ → ℕ) (k : ℕ) :
     intro T hT
     rw [coeffAt_eq_sum_ite, mul_sum, mul_sum]
     refine sum_congr rfl fun S hS => ?_
-    have hT' := mem_powerset.1 hT
-    have hS' := mem_powerset.1 hS
     have hd : Disjoint T S := disjoint_left.2 fun e he he' =>
-      (mem_filter.1 (hS' he')).2 (mem_filter.1 (hT' he)).2
-    rw [B.weight_union_row hT' hS']
+      (mem_filter.1 (mem_powerset.1 hS he')).2 (mem_filter.1 (mem_powerset.1 hT he)).2
+    rw [B.weight_union_row (mem_powerset.1 hT) (mem_powerset.1 hS)]
     simp only [isLevel_union hd, mul_ite, mul_zero]
   rw [coeffAt_eq_sum_ite, sum_powerset_filter B.cells (·.1 = h)]
-  have hrows : B.cells.filter (·.1 = h) = B.rowCells h := rfl
-  have hcells : B.cells.filter (fun x => ¬ x.1 = h) = (B.eraseRow h).cells := rfl
-  rw [hrows, hcells, sum_congr rfl hstep]
+  refine (sum_congr rfl hstep).trans ?_
   rw [← sum_fiberwise_of_maps_to (g := card) (t := range (#(B.rowCells h) + 1))
     fun T hT => mem_range.2 (Nat.lt_succ_of_le (card_le_card (mem_powerset.1 hT)))]
-  refine sum_congr rfl fun j _ => ?_
-  rw [mul_sum]
-  refine sum_congr rfl fun T hT => ?_
-  rw [(mem_filter.1 hT).2]
+  simp only [mul_sum]
+  exact sum_congr rfl fun j _ => sum_congr rfl fun T hT => by rw [(mem_filter.1 hT).2]
 
 /-- Row deletion: expand `F_a` by the set `T` of chosen cells in row `h`, grouped by `#T`. -/
 theorem poly_row_deletion [Nonempty κ] (h : ρ) (a : κ → ℕ) :

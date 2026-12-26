@@ -120,26 +120,17 @@ theorem MvRealStable.directionalPDeriv_one_ne_zero
     (hstable : MvRealStable H) (hnn : MvPolynomial.HasNonnegCoeffs H)
     (hhom : H.IsHomogeneous d) (hd : d ≠ 0) :
     directionalPDeriv (fun _ : σ => (1 : Real)) H ≠ 0 := by
-  let D := directionalPDeriv (fun _ : σ => (1 : Real)) H
   intro hzero
-  have hD_eval : MvPolynomial.eval (fun _ : σ => (1 : Real)) D = 0 := by
-    rw [show D = 0 by exact hzero]
-    simp
   have heuler := congrArg
     (MvPolynomial.eval (fun _ : σ => (1 : Real)))
     hhom.sum_X_mul_pderiv
-  have hH_eval : 0 < MvPolynomial.eval (fun _ : σ => (1 : Real)) H :=
-    hnn.eval_pos hstable.ne_zero fun _ => zero_lt_one
-  simp only [map_sum, MvPolynomial.eval_mul, MvPolynomial.eval_X,
-    one_mul, map_nsmul] at heuler
-  have hD_eval' : MvPolynomial.eval (fun _ : σ => (1 : Real)) D =
-      ∑ i : σ, MvPolynomial.eval (fun _ : σ => (1 : Real))
-        (MvPolynomial.pderiv i H) := by
-    simp [D, directionalPDeriv]
-  rw [← hD_eval', hD_eval] at heuler
-  have hdpos : 0 < (d : Real) := by exact_mod_cast Nat.pos_of_ne_zero hd
+  have hD := congrArg (MvPolynomial.eval (fun _ : σ => (1 : Real))) hzero
+  have hH := hnn.eval_pos hstable.ne_zero fun _ => zero_lt_one
+  simp only [directionalPDeriv, map_sum, MvPolynomial.eval_mul, MvPolynomial.eval_X,
+    MvPolynomial.eval_C, one_mul, map_nsmul, map_zero] at hD heuler
+  rw [hD] at heuler
   simp only [nsmul_eq_mul] at heuler
-  nlinarith
+  nlinarith [mul_pos (Nat.cast_pos.2 (Nat.pos_of_ne_zero hd)) hH]
 
 /-- The all-ones directional derivative of a positive-degree stable
 homogeneous polynomial with nonnegative coefficients is stable. -/

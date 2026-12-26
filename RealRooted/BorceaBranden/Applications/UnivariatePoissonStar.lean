@@ -248,29 +248,16 @@ def PreservesAffineRealRooted (c : ℝ) (f : ℝ[X]) : Prop :=
 `X - r` passes every affine input exactly when `c * r ≤ 0`. -/
 theorem PreservesAffineRealRooted.linear_iff (c r : ℝ) :
     PreservesAffineRealRooted c (X - C r) ↔ c * r ≤ 0 := by
-  constructor
-  · intro hpres
-    by_contra hnot
-    have hcr : 0 < c * r := lt_of_not_ge hnot
-    have hsplits := hpres (-(r + c)) 1
-    have hinput : C (-(r + c)) + C 1 * X = X - C (r + c) := by
-      simp only [map_add, map_neg, map_one]
+  refine ⟨fun hpres => not_lt.1 fun hcr => starC_root_obstruction_not_splits hcr ?_,
+    fun hcr a b => ?_⟩
+  · simpa [sub_eq_add_neg, add_comm] using hpres (-(r + c)) 1
+  · rw [starC_affine_right]
+    convert quadraticPoly_splits_of_discrim_nonneg_or_linear (a := b) (b := a + b * (c - r))
+      (c := -a * r) ?_ using 1
+    · simp only [derivative_X, derivative_C, map_add, map_sub, map_neg, map_mul]
       ring
-    rw [hinput] at hsplits
-    exact starC_root_obstruction_not_splits hcr hsplits
-  · intro hcr a b
-    rw [starC_affine_right]
-    simp only [derivative_sub, derivative_X, derivative_C, sub_zero]
-    rw [show C a * (X - C r) + C b * X *
-          (X - C r + C c * 1) =
-        C b * X ^ 2 + C (a + b * (c - r)) * X + C (-a * r) by
-      simp only [map_add, map_sub, map_neg, map_mul]
-      ring]
-    apply quadraticPoly_splits_of_discrim_nonneg_or_linear
-    have hbcr : b ^ 2 * (c * r) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (sq_nonneg b) hcr
-    unfold discrim
-    nlinarith [sq_nonneg (a + b * (c + r))]
+    · unfold discrim
+      nlinarith [sq_nonneg (a + b * (c + r)), mul_nonpos_of_nonneg_of_nonpos (sq_nonneg b) hcr]
 
 /-- The bivariate signed Weyl symbol `f(z(1-cw))` of fixed left Poisson
 multiplication. -/

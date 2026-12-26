@@ -80,25 +80,17 @@ theorem derivative_translationLahJointMeasure_log {a b : ℝ} (ha : 0 ≤ a) (hb
     (1 - PowerSeries.C b * PowerSeries.X) *
       PowerSeries.derivative (translationLahMeasureLogSeries (translationLahJointMeasure a b)) =
       PowerSeries.C a := by
-  apply PowerSeries.ext
-  intro n
-  rw [sub_mul, one_mul]
+  refine PowerSeries.ext fun n ↦ ?_
+  rw [sub_mul, one_mul, map_sub, mul_assoc, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_derivative, coeff_translationLahMeasureLogSeries_succ,
+    integral_pow_translationLahJointMeasure ha hb]
   cases n with
-  | zero =>
-      rw [map_sub, mul_assoc, PowerSeries.coeff_C_mul,
-        PowerSeries.coeff_zero_X_mul, mul_zero, sub_zero, PowerSeries.coeff_derivative,
-        coeff_translationLahMeasureLogSeries_succ,
-        integral_pow_translationLahJointMeasure ha hb]
-      simp
+  | zero => simp
   | succ n =>
-      simp only [map_sub, PowerSeries.coeff_derivative,
-        PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul,
-        coeff_translationLahMeasureLogSeries_succ,
-        integral_pow_translationLahJointMeasure ha hb, PowerSeries.coeff_C,
-        Nat.succ_ne_zero, ite_false, mul_assoc, Nat.cast_add, Nat.cast_one]
-      have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-      have hn2 : (n : ℝ) + 1 + 1 ≠ 0 := by positivity
-      rw [pow_succ]
+      simp only [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative,
+        coeff_translationLahMeasureLogSeries_succ, integral_pow_translationLahJointMeasure ha hb,
+        PowerSeries.coeff_C, Nat.succ_ne_zero, ite_false]
+      push_cast
       field_simp
       ring
 

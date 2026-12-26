@@ -55,28 +55,13 @@ private theorem sum_range_differentialCoefficient_X_pow
 theorem differentialOperator_differentialCoefficient_apply
     (L : Module.End ℝ ℝ[X]) (N : ℕ) {p : ℝ[X]} (hp : p.natDegree ≤ N) :
     differentialOperator (differentialCoefficient L) N p = L p := by
-  have hmonomial (n : ℕ) (hn : n ≤ N) (c : ℝ) :
-      differentialOperator (differentialCoefficient L) N (monomial n c) = L (monomial n c) := by
-    have hsum :
-        (∑ k ∈ range (N + 1), differentialCoefficient L k * derivative^[k] (X ^ n)) =
-          L (X ^ n) := by
-      rw [← sum_range_differentialCoefficient_X_pow L n]
-      symm
-      apply Finset.sum_subset (Finset.range_mono (by lia))
-      intro k hk hkn
-      rw [iterate_derivative_eq_zero (by
-        simp only [natDegree_X_pow]
-        simp only [mem_range] at hk hkn
-        lia), mul_zero]
-    rw [← C_mul_X_pow_eq_monomial, ← smul_eq_C_mul, map_smul, map_smul]
-    exact congrArg (c • ·) hsum
-  conv_lhs => rw [p.as_sum_range_C_mul_X_pow]
-  conv_rhs => rw [p.as_sum_range_C_mul_X_pow]
-  simp only [map_sum]
-  apply Finset.sum_congr rfl
-  intro n hn
-  rw [C_mul_X_pow_eq_monomial]
-  exact hmonomial n (by have := Finset.mem_range.mp hn; lia) _
+  rw [p.as_sum_range_C_mul_X_pow, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  rw [← smul_eq_C_mul, map_smul, map_smul]
+  refine congrArg _ ?_
+  rw [← sum_range_differentialCoefficient_X_pow L n]
+  exact (Finset.sum_subset (Finset.range_mono (by simp at hn; lia))
+    fun k _ hkn ↦ by rw [iterate_derivative_eq_zero (by simpa using hkn), mul_zero]).symm
 
 /-- A filtration-preserving map has differential coefficient `qₙ` of degree at most `n`. -/
 theorem natDegree_differentialCoefficient_le

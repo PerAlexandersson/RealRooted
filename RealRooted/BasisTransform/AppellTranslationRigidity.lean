@@ -285,22 +285,16 @@ theorem basisTransform_splits_of_quadraticCoefficient_eq_zero
     (hbeta : 2 * (appellCoefficient P 2).coeff 1 = 0)
     {p : ℝ[X]} (hp : p.Splits) :
     (basisTransform P p).Splits := by
-  have hconstant :=
-    appellCoefficient_natDegree_eq_zero_of_quadraticCoefficient_eq_zero
-      hPdeg hPmonic hpres hbeta
   have hcomm :=
-    (RealRooted.AppellCoefficient.forall_natDegree_eq_zero_iff_commutes_translation
-      P).mp hconstant
+    (RealRooted.AppellCoefficient.forall_natDegree_eq_zero_iff_commutes_translation P).mp
+      (appellCoefficient_natDegree_eq_zero_of_quadraticCoefficient_eq_zero
+        hPdeg hPmonic hpres hbeta)
   obtain ⟨r, hr⟩ := exists_root_upper_bound p
-  have hshiftSplits : (p.comp (X + C r)).Splits := hp.comp_X_add_C r
-  have hshiftRoots : ∀ x ∈ (p.comp (X + C r)).roots, x ≤ 0 := by
-    intro x hx
+  have hout := hpres (p.comp (X + C r)) (hp.comp_X_add_C r) fun x hx => by
     rw [roots_comp_X_add_C] at hx
     obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.mp hx
     linarith [hr y hy]
-  have hout := hpres (p.comp (X + C r)) hshiftSplits hshiftRoots
   rw [hcomm] at hout
-  have hback := hout.comp_X_add_C (-r)
-  simpa [comp_assoc] using hback
+  simpa [comp_assoc] using hout.comp_X_add_C (-r)
 
 end RealRooted

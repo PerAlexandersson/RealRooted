@@ -128,19 +128,13 @@ lemma bernOp_deg_step (n m : ℕ) (hn : n ≠ 0)
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn
   obtain ⟨hd, hc⟩ := descPoly_natDegree n m hn
   set c : ℝ := G.coeff m / (n : ℝ) ^ m with hc_def
-  set r : ℝ[X] := G - C c * descPoly n m with hr_def
-  have hrd : r.natDegree ≤ m := by
-    refine (natDegree_sub_le _ _).trans (max_le hG ?_)
-    exact (natDegree_C_mul_le _ _).trans hd.le
-  have hrc : r.coeff m = 0 := by
-    rw [hr_def, coeff_sub, coeff_C_mul, hc, hc_def]
-    field_simp
-    ring
-  obtain ⟨h1, h2⟩ := h r hrd hrc
-  have hG' : G = r + C c * descPoly n m := by rw [hr_def]; ring
-  have hB : bernOp n G = bernOp n r + C (c * n.descFactorial m) * X ^ m := by
-    rw [hG', map_add, ← smul_eq_C_mul, map_smul, bernOp_descPoly n m hn, smul_eq_C_mul,
-      ← mul_assoc, ← C_mul]
+  obtain ⟨h1, h2⟩ := h (G - C c * descPoly n m)
+    ((natDegree_sub_le _ _).trans (max_le hG ((natDegree_C_mul_le _ _).trans hd.le)))
+    (by rw [coeff_sub, coeff_C_mul, hc, hc_def, div_mul_cancel₀ _ (pow_ne_zero _ hn'), sub_self])
+  have hB : bernOp n G =
+      bernOp n (G - C c * descPoly n m) + C (c * n.descFactorial m) * X ^ m := by
+    rw [map_sub, ← smul_eq_C_mul, map_smul, bernOp_descPoly n m hn, smul_eq_C_mul,
+      ← mul_assoc, ← C_mul, sub_add_cancel]
   rw [hB]
   refine ⟨(natDegree_add_le _ _).trans (max_le h1 (natDegree_C_mul_X_pow_le _ _)), ?_⟩
   rw [coeff_add, h2, coeff_C_mul_X_pow, ite_eq_left rfl, mu, hc_def, zero_add]

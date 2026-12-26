@@ -31,21 +31,14 @@ private theorem rootInv_numerator_aux (hq : 1 ≤ q) (n : ℕ) :
   induction n with
   | zero =>
     intro D M hD hn
-    rw [List.length_eq_zero_iff] at hn
-    subst hn
-    have hM := congrArg Finset.card hD
-    simp only [List.toFinset_nil, Finset.card_empty, Nat.card_Icc] at hM
-    rw [numerator_nil]
-    exact ⟨rootInv_one q, by simp only [natDegree_one, List.length_nil]; lia⟩
+    obtain rfl := List.length_eq_zero_iff.1 hn
+    have hM : M = 0 := by simpa [eq_comm (a := ∅), Finset.Icc_eq_empty_iff] using hD
+    simp [numerator_nil, rootInv_one, hM]
   | succ m ih =>
     intro D M hD hn
-    by_cases hM : M = 0
-    · rw [hM, Finset.Icc_eq_empty (by lia), List.toFinset_eq_empty_iff] at hD
-      simp [hD] at hn
+    have hM : M ≠ 0 := fun h => by simp_all
     obtain ⟨hMD, M', hE, hM'⟩ := erase_max_gapFree hD hM
-    have hlen : (D.erase M).length = m := by
-      rw [List.length_erase_of_mem hMD, hn]
-      rfl
+    have hlen : (D.erase M).length = m := by simp [List.length_erase_of_mem hMD, hn]
     obtain ⟨hP, hdeg⟩ := ih hE hlen
     rw [numerator_perm q (List.perm_cons_erase hMD), numerator_cons]
     have hN : (D.erase M).length + 1 = (numerator q (D.erase M)).natDegree + 1 + M' := by lia

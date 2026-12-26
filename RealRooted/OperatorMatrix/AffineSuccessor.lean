@@ -49,27 +49,21 @@ theorem IsPFPolynomial.interl_affinePFStep {p : ℝ[X]} (hp : IsPFPolynomial p)
     {a α ξ : ℝ} (ha : 0 ≤ a) (hα : 0 ≤ α) (hξ : 0 ≤ ξ) :
     IsPFPolynomial (affinePFStep a α 0 ξ p) ∧ Interl p (affinePFStep a α 0 ξ p) := by
   have hθ := theta_preserves_pf hp
-  have hnn : HasNonnegCoeffs (affinePFStep a α 0 ξ p) := by
-    simpa [affinePFStep, mul_assoc] using
-      ((hasNonnegCoeffs_C_mul ha hp.hasNonnegCoeffs).add
-        (hasNonnegCoeffs_C_mul hα hθ.hasNonnegCoeffs)).add
-        (hasNonnegCoeffs_C_mul hξ hp.X_mul.hasNonnegCoeffs)
+  have h12 := (hasNonnegCoeffs_C_mul ha hp.hasNonnegCoeffs).add
+    (hasNonnegCoeffs_C_mul hα hθ.hasNonnegCoeffs)
+  have h3 := hasNonnegCoeffs_C_mul hξ hp.X_mul.hasNonnegCoeffs
   have hedge : Interl p (affinePFStep a α 0 ξ p) := by
     simpa [affinePFStep, mul_assoc] using
       interl_add_right_of_common_left_of_nonneg
         (interl_nonneg_combo_right_of_common_left_of_pf hp.interl_self hp.interl_theta
           hp hθ ha hα)
-        (((interl_iff_interl_X_mul hp hp).mp hp.interl_self).C_mul_right_of_nonneg hξ)
-        ((hasNonnegCoeffs_C_mul ha hp.hasNonnegCoeffs).add
-          (hasNonnegCoeffs_C_mul hα hθ.hasNonnegCoeffs))
-        (hasNonnegCoeffs_C_mul hξ hp.X_mul.hasNonnegCoeffs)
+        (((interl_iff_interl_X_mul hp hp).mp hp.interl_self).C_mul_right_of_nonneg hξ) h12 h3
   refine ⟨?_, hedge⟩
   by_cases hp0 : p = 0
   · simpa [affinePFStep, hp0, theta] using IsPFPolynomial.zero
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hnn
-  by_cases hout : affinePFStep a α 0 ξ p = 0
-  · exact Or.inl hout
-  · exact Or.inr (hedge.toStrictInterl_of_ne hp0 hout).2.1.2
+  refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+    (by simpa [affinePFStep, mul_assoc] using h12.add h3)
+    ((eq_or_ne _ 0).imp_right fun hout => (hedge.toStrictInterl_of_ne hp0 hout).2.1.2)
 
 /-- At every positive degree cap, universal PF succession excludes a derivative term. -/
 theorem affinePFStep_through_iff {a α δ ξ : ℝ} {N : ℕ} (hN : 1 ≤ N)

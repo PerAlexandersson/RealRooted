@@ -111,25 +111,19 @@ theorem coefficientNorm_sum_sub_constant_lt {ι : Type*} {r : K} (hr : 0 ≤ r)
     (hd : ∀ i ∈ s, coefficientNorm r (p i - C ((p i).coeff 0)) < (p i).coeff 0) :
     let f := ∑ i ∈ s, C (w i) * p i
     coefficientNorm r (f - C (f.coeff 0)) < f.coeff 0 := by
-  classical
   dsimp only
   have he : (∑ i ∈ s, C (w i) * p i) - C ((∑ i ∈ s, C (w i) * p i).coeff 0) =
       ∑ i ∈ s, C (w i) * (p i - C ((p i).coeff 0)) := by
-    simp only [finsetSum_coeff, coeff_C_mul, map_sum, map_mul]
-    rw [← sum_sub_distrib]
-    exact sum_congr rfl (fun i _ => by ring)
+    simp [mul_sub, sum_sub_distrib]
   rw [he]
-  apply (coefficientNorm_sum_le hr _ _).trans_lt
+  refine (coefficientNorm_sum_le hr _ _).trans_lt ?_
   simp only [coefficientNorm_C_mul, finsetSum_coeff, coeff_C_mul]
-  have hl i hi : |w i| = w i := abs_of_nonneg (hw i hi)
-  apply sum_lt_sum
-  · intro i hi
-    rw [hl i hi]
+  obtain ⟨j, hj, hwj⟩ := hp
+  refine sum_lt_sum (fun i hi => ?_) ⟨j, hj, ?_⟩
+  · rw [abs_of_nonneg (hw i hi)]
     exact mul_le_mul_of_nonneg_left (hd i hi).le (hw i hi)
-  · obtain ⟨i, hi, hwi⟩ := hp
-    refine ⟨i, hi, ?_⟩
-    rw [hl i hi]
-    exact mul_lt_mul_of_pos_left (hd i hi) hwi
+  · rw [abs_of_nonneg (hw j hj)]
+    exact mul_lt_mul_of_pos_left (hd j hj) hwj
 
 /-- The constant coefficient and the remaining coefficients have disjoint norm
 contributions. -/

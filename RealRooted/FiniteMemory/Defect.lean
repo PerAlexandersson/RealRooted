@@ -50,28 +50,18 @@ the minimum of their trailing degrees. -/
 theorem HasNonnegCoeffs.natTrailingDegree_add_eq_min {p q : ℝ[X]}
     (hp : HasNonnegCoeffs p) (hq : HasNonnegCoeffs q) (hp0 : p ≠ 0) (hq0 : q ≠ 0) :
     (p + q).natTrailingDegree = min p.natTrailingDegree q.natTrailingDegree := by
-  have hpq0 : p + q ≠ 0 :=
-    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hp hq hq0
-  apply le_antisymm
-  · apply Polynomial.natTrailingDegree_le_of_ne_zero
+  have key {p q : ℝ[X]} (hp : HasNonnegCoeffs p) (hq : HasNonnegCoeffs q) (hp0 : p ≠ 0) :
+      (p + q).natTrailingDegree ≤ p.natTrailingDegree := by
+    apply Polynomial.natTrailingDegree_le_of_ne_zero
     rw [Polynomial.coeff_add]
-    rcases le_total p.natTrailingDegree q.natTrailingDegree with hpq | hqp
-    · rw [min_eq_left hpq]
-      exact (add_pos_of_pos_of_nonneg
-        (lt_of_le_of_ne (hp p.natTrailingDegree)
-          (Ne.symm (Polynomial.coeff_natTrailingDegree_ne_zero.mpr hp0)))
-        (hq p.natTrailingDegree)).ne'
-    · rw [min_eq_right hqp]
-      exact (add_pos_of_nonneg_of_pos (hp q.natTrailingDegree)
-        (lt_of_le_of_ne (hq q.natTrailingDegree)
-          (Ne.symm (Polynomial.coeff_natTrailingDegree_ne_zero.mpr hq0)))).ne'
-  · apply Polynomial.le_natTrailingDegree hpq0
-    intro n hn
-    rw [Polynomial.coeff_add]
-    have hnp : n < p.natTrailingDegree := lt_of_lt_of_le hn (min_le_left _ _)
-    have hnq : n < q.natTrailingDegree := lt_of_lt_of_le hn (min_le_right _ _)
-    rw [Polynomial.coeff_eq_zero_of_lt_natTrailingDegree hnp,
-      Polynomial.coeff_eq_zero_of_lt_natTrailingDegree hnq, add_zero]
+    exact (add_pos_of_pos_of_nonneg
+      ((hp _).lt_of_ne' (Polynomial.coeff_natTrailingDegree_ne_zero.mpr hp0)) (hq _)).ne'
+  refine le_antisymm (le_min (key hp hq hp0) (by rw [add_comm]; exact key hq hp hq0)) ?_
+  refine Polynomial.le_natTrailingDegree
+    (add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hp hq hq0) fun n hn => ?_
+  rw [Polynomial.coeff_add,
+    Polynomial.coeff_eq_zero_of_lt_natTrailingDegree (hn.trans_le (min_le_left _ _)),
+    Polynomial.coeff_eq_zero_of_lt_natTrailingDegree (hn.trans_le (min_le_right _ _)), add_zero]
 
 namespace FiniteMemory
 

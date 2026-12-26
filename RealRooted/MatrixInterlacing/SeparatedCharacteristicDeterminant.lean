@@ -41,23 +41,13 @@ private theorem det_separatedCharacteristicCofactorMatrix_zero
     (separatedCharacteristicCofactorMatrix 0 m d c).det = ∏ j, c j := by
   rw [Matrix.det_eq_det_adjacentRowDiff_of_firstColumn_eq_one]
   · rw [Matrix.det_of_isLowerTriangular]
-    · apply Finset.prod_congr rfl
-      intro j _
-      have hcast : j.castSucc ≠ j.succ := by
-        intro heq
-        have := congrArg Fin.val heq
-        simp at this
-      simp [separatedCharacteristicCofactorMatrix,
-        separatedCharacteristicCofactorTail, hcast]
+    · refine Finset.prod_congr rfl fun j _ ↦ ?_
+      simp [separatedCharacteristicCofactorMatrix, separatedCharacteristicCofactorTail,
+        (Fin.castSucc_lt_succ (i := j)).ne]
     · intro i j hij
       have hij' : i < j := hij
-      have hcast : i.castSucc ≠ j.succ := by
-        intro heq
-        have := congrArg Fin.val heq
-        simp at this
-        lia
-      simp [separatedCharacteristicCofactorMatrix,
-        separatedCharacteristicCofactorTail, hij', hij'.ne, hij'.le, hcast]
+      simp [separatedCharacteristicCofactorMatrix, separatedCharacteristicCofactorTail, hij',
+        hij'.ne, hij'.le, (Fin.castSucc_lt_succ_iff.2 hij'.le).ne]
   · intro i
     simp [separatedCharacteristicCofactorMatrix]
 

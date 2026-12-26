@@ -37,26 +37,13 @@ theorem IsPFPolynomial.coeff_pos_of_coeff_zero_pos
     {k : ℕ} (hk : k ≤ p.natDegree) :
     0 < p.coeff k := by
   have hp0 : p ≠ 0 := by
-    intro hpzero
-    simp [hpzero] at hzero
-  have hnonneg : 0 ≤ p.coeff k := hp.hasNonnegCoeffs k
-  apply lt_of_le_of_ne hnonneg
-  intro hcoeff
-  have hlead : p.coeff p.natDegree ≠ 0 := by
-    rw [Polynomial.coeff_natDegree]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hp0
-  have hkzero : k ≠ 0 := by
-    intro hkzero
-    subst k
-    exact hzero.ne' hcoeff.symm
-  have hktop : p.natDegree ≠ k := by
-    intro hktop
-    apply hlead
-    rw [hktop]
-    exact hcoeff.symm
-  have hkcoeff := hp.hasNoInternalCoeffZeros 0 k p.natDegree
-    (Nat.pos_of_ne_zero hkzero) (lt_of_le_of_ne hk hktop.symm) le_rfl hzero.ne' hlead
-  exact hkcoeff hcoeff.symm
+    rintro rfl
+    simp at hzero
+  refine lt_of_le_of_ne (hp.hasNonnegCoeffs k) fun hcoeff => ?_
+  have hlead : p.coeff p.natDegree ≠ 0 := by simpa using hp0
+  have hkzero : 0 < k := Nat.pos_of_ne_zero fun hk0 => hzero.ne' (hk0 ▸ hcoeff.symm)
+  have hlt : k < p.natDegree := lt_of_le_of_ne hk fun hktop => hlead (hktop ▸ hcoeff.symm)
+  exact hp.hasNoInternalCoeffZeros 0 k p.natDegree hkzero hlt le_rfl hzero.ne' hlead hcoeff.symm
 
 /-- The diagonal symbol is the padded homogenization of its Jensen polynomial. -/
 private theorem finiteAlgebraicSymbol_diagonalLinearMap (N : ℕ) (gamma : ℕ → ℝ) :

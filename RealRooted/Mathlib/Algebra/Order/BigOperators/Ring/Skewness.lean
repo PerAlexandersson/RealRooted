@@ -35,28 +35,13 @@ namespace Finset
 private lemma card_mul_sq_le_card_sub_one_mul_sum_sq {s : Finset ι} {f : ι → ℝ}
     (hs : 2 ≤ #s) (hf : ∑ i ∈ s, f i = 0) {i : ι} (hi : i ∈ s) :
     (#s : ℝ) * f i ^ 2 ≤ ((#s : ℝ) - 1) * ∑ j ∈ s, f j ^ 2 := by
-  have hs' : (2 : ℝ) ≤ #s := by exact_mod_cast hs
-  have h₁ : ((#s : ℝ) * f i) ^ 2 ≤
-      ∑ j ∈ s, (((#s : ℝ) - 1) * f j + f i) ^ 2 := by
-    have h := single_le_sum
-      (f := fun j ↦ (((#s : ℝ) - 1) * f j + f i) ^ 2)
-      (fun j _ ↦ sq_nonneg _) hi
-    convert h using 2
-    ring
-  have h₂ : ∑ j ∈ s, (((#s : ℝ) - 1) * f j + f i) ^ 2 =
-      ((#s : ℝ) - 1) ^ 2 * ∑ j ∈ s, f j ^ 2 +
-        2 * ((#s : ℝ) - 1) * f i * ∑ j ∈ s, f j + (#s : ℝ) * f i ^ 2 := by
-    simp only [add_sq, sum_add_distrib, mul_sum, sum_const, nsmul_eq_mul]
-    congr 1
-    · congr 1
-      · apply sum_congr rfl
-        intro j _
-        ring
-      · apply sum_congr rfl
-        intro j _
-        ring
-  rw [h₂, hf] at h₁
-  nlinarith
+  classical
+  have h := sum_mul_sq_le_sq_mul_sq (s.erase i) f 1
+  simp only [Pi.one_apply, mul_one, one_pow, sum_const, nsmul_eq_mul] at h
+  rw [card_erase_of_mem hi, Nat.cast_sub (by lia), Nat.cast_one,
+    show ∑ j ∈ s.erase i, f j = -f i by linarith [add_sum_erase s f hi]] at h
+  rw [← add_sum_erase s (f · ^ 2) hi]
+  linarith
 
 private theorem sum_pow_three_le {s : Finset ι} {f : ι → ℝ} (hs : 2 ≤ #s)
     (hf : ∑ i ∈ s, f i = 0) (a : ℝ) (ha : 0 ≤ a)
