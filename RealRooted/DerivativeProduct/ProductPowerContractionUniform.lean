@@ -80,28 +80,21 @@ theorem exists_uniform_reference_derivProductPowMap {β : ℝ} (hβ : 0 < β)
         rootDistance (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p) q ≤
           C / (β + p.natDegree * g.natDegree - 1) := by
   obtain ⟨C, hC0, hC⟩ := exists_bounded_residual_derivProductPowMap hβ hg hJ hT
-  refine ⟨C, hC0, ?_⟩
-  intro p hp hpn
+  refine ⟨C, hC0, fun p hp hpn ↦ ?_⟩
   obtain ⟨fs, r, hf, _, hr, _, hsum, he, hcost⟩ := hC p hp
-  have hpfs := isRealRootedIn_betaProductList hβ hf
-  have hpd := natDegree_betaProductList hβ (fun f hm => (hf f hm).ne_zero)
-  have hN : (betaProductList β fs).natDegree + r.natDegree ≠ 0 := by
-    rw [hpd, hsum]
-    exact Nat.mul_ne_zero hpn hg
-  obtain ⟨q, hq, hqd, hdist⟩ := exists_admissible_reference_betaProduct hβ hpfs
-    hr.ne_zero hr.splits hN
-  rw [hpd, hsum] at hqd
-  refine ⟨q, hq, hqd, ?_⟩
-  have hsumr : ((fs.map natDegree).sum : ℝ) + r.natDegree =
-      p.natDegree * g.natDegree := by exact_mod_cast hsum
-  have hdeneq : β + (betaProductList β fs).natDegree + r.natDegree - 1 =
-      β + p.natDegree * g.natDegree - 1 := by rw [hpd]; linarith
-  rw [hdeneq] at hdist
-  rw [he]
-  refine hdist.trans (div_le_div_of_nonneg_right hcost ?_)
+  have hpd := natDegree_betaProductList hβ (fun f hm ↦ (hf f hm).ne_zero)
+  obtain ⟨q, hq, hqd, hdist⟩ := exists_admissible_reference_betaProduct hβ
+    (isRealRootedIn_betaProductList hβ hf) hr.ne_zero hr.splits
+    (by simpa [hpd, hsum] using Nat.mul_ne_zero hpn hg)
   have hN1 : (1 : ℝ) ≤ p.natDegree * g.natDegree := by
     exact_mod_cast Nat.pos_of_ne_zero (Nat.mul_ne_zero hpn hg)
-  linarith
+  have hsumr : ((betaProductList β fs).natDegree : ℝ) + r.natDegree =
+      p.natDegree * g.natDegree := by
+    rw [hpd]
+    exact_mod_cast hsum
+  rw [add_assoc, hsumr] at hdist
+  exact ⟨q, hq, hqd.trans (by rw [hpd, hsum]),
+    he ▸ hdist.trans (div_le_div_of_nonneg_right hcost (by linarith))⟩
 
 /-- Every output root lies in the uniformly shrinking enlargement
 `[-1 - C / (β + N - 1), C / (β + N - 1)]`, with one constant for all source degrees. -/

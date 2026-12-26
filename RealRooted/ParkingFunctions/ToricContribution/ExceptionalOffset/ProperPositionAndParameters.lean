@@ -243,36 +243,8 @@ theorem exceptionalEulerInverse_upper_eq_rPolynomial
 private theorem exists_strictly_between_tendsto_lower {A γ : ℝ} (hAγ : A < γ) :
     ∃ γn : ℕ → ℝ, (∀ n, A < γn n) ∧ (∀ n, γn n < γ) ∧
       Filter.Tendsto γn Filter.atTop (nhds A) := by
-  let gap := (γ - A) / 2
-  let δ : ℕ → ℝ := fun n => gap * ((n + 1 : ℕ) : ℝ)⁻¹
-  let γn : ℕ → ℝ := fun n => A + δ n
-  have hδpos : ∀ n, 0 < δ n := by
-    intro n
-    dsimp only [δ, gap]
-    positivity
-  have hδle : ∀ n, δ n ≤ gap := by
-    intro n
-    dsimp only [δ]
-    apply mul_le_of_le_one_right (by dsimp only [gap]; positivity)
-    exact (inv_le_one₀ (by positivity)).2 (by norm_num)
-  have hinv : Filter.Tendsto (fun n : ℕ => (((n + 1 : ℕ) : ℝ))⁻¹)
-      Filter.atTop (nhds 0) := by
-    have heq : (fun n : ℕ => (((n + 1 : ℕ) : ℝ))⁻¹) =
-        (fun n : ℕ => ((n : ℝ)⁻¹)) ∘ fun n => n + 1 := by
-      funext n
-      simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]
-    rw [heq]
-    exact (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).comp
-      (Filter.tendsto_add_atTop_nat 1)
-  refine ⟨γn, fun n => by dsimp only [γn]; linarith [hδpos n], ?_, ?_⟩
-  · intro n
-    have hn := hδle n
-    dsimp only [γn]
-    dsimp only [gap] at hn
-    linarith
-  · have hδTendsto : Filter.Tendsto δ Filter.atTop (nhds 0) := by
-      simpa only [δ, mul_zero] using tendsto_const_nhds.mul hinv
-    simpa only [γn, add_zero] using tendsto_const_nhds.add hδTendsto
+  obtain ⟨γn, -, hγn, hlim⟩ := exists_seq_strictAnti_tendsto' hAγ
+  exact ⟨γn, fun n => (hγn n).1, fun n => (hγn n).2, hlim⟩
 
 /-- Exceptional Euler inverse coefficients vary continuously with the parameter. -/
 private theorem tendsto_exceptionalEulerInverse_coeff (m ε : ℕ) {A : ℝ}

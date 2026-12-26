@@ -88,26 +88,15 @@ private theorem exists_strict_alternating_root_lists {q p : ℝ[X]}
   have hsimple := hqp.hasSimpleRoots_of_no_common_root hno
   obtain ⟨ss, rs, hss_le, hrs_le, hss_roots, hrs_roots, halt⟩ :=
     hqp.exists_listAlternates_of_natDegree_eq hqdeg
-  have hss_lt : ss.Pairwise (· < ·) := by
-    exact (hss_le.sortedLE.sortedLT_of_nodup (by
-      rw [← Multiset.coe_nodup, hss_roots]
-      exact hsimple.1.roots_nodup)).pairwise
-  have hrs_lt : rs.Pairwise (· < ·) := by
-    exact (hrs_le.sortedLE.sortedLT_of_nodup (by
-      rw [← Multiset.coe_nodup, hrs_roots]
-      exact hp_simple.roots_nodup)).pairwise
-  refine ⟨ss, rs, halt, hss_lt, hrs_lt, ?_, ?_, ?_, hss_roots, hrs_roots⟩
-  · intro s hs hsr
-    apply hno s
-    constructor
-    · apply (mem_roots hqp.1.1).mp
-      rw [← hss_roots]
-      exact Multiset.mem_coe.mpr hs
-    · apply (mem_roots hp_simple.ne_zero).mp
-      rw [← hrs_roots]
-      exact Multiset.mem_coe.mpr hsr
-  · rw [← Multiset.coe_card, hss_roots,
-      Polynomial.splits_iff_card_roots.mp hqp.1.2, hqdeg]
+  have hss_lt := hss_le.sortedLE.sortedLT_of_nodup
+    (Multiset.coe_nodup.1 (hss_roots ▸ hsimple.1.roots_nodup))
+  have hrs_lt := hrs_le.sortedLE.sortedLT_of_nodup
+    (Multiset.coe_nodup.1 (hrs_roots ▸ hp_simple.roots_nodup))
+  refine ⟨ss, rs, halt, hss_lt.pairwise, hrs_lt.pairwise, fun s hs hsr => hno s ⟨?_, ?_⟩, ?_, ?_,
+    hss_roots, hrs_roots⟩
+  · exact (mem_roots hqp.1.1).1 (hss_roots ▸ Multiset.mem_coe.2 hs)
+  · exact (mem_roots hp_simple.ne_zero).1 (hrs_roots ▸ Multiset.mem_coe.2 hsr)
+  · rw [← Multiset.coe_card, hss_roots, Polynomial.splits_iff_card_roots.mp hqp.1.2, hqdeg]
   · rw [← Multiset.coe_card, hrs_roots, Polynomial.splits_iff_card_roots.mp hp]
 
 /-- For a simple split polynomial with negative roots and every `v > 0`,

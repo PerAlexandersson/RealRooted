@@ -115,23 +115,16 @@ lemma exists_rightmost_derivative_root_with_eval_nonpos
     ∃ c, p.derivative.IsRoot c ∧
       (∀ s ∈ p.derivative.roots, s ≤ c) ∧
       p.eval c ≤ 0 := by
-  have hp' : (p.derivative ≠ 0 ∧
-    p.derivative.Splits) := (derivative_interlaces_of_natDegree_ne_zero hp_splits (by lia)).2.1
-  have hp'_pos : HasPosLeadingCoeff p.derivative :=
-    hp_pos.derivative (by lia)
-  have hp'_deg : p.derivative.natDegree = p.natDegree - 1 :=
-    p.natDegree_derivative
-  obtain ⟨c, hc_root, hc_top⟩ :=
-    exists_rightmost_root_of_isRealRooted hp'.1 hp'.2 (by lia)
+  have hp' := (derivative_interlaces_of_natDegree_ne_zero hp_splits (by lia)).2.1
+  have hp'_pos : HasPosLeadingCoeff p.derivative := hp_pos.derivative (by lia)
+  have hp'_deg : p.derivative.natDegree = p.natDegree - 1 := p.natDegree_derivative
+  obtain ⟨c, hc_root, hc_top⟩ := exists_rightmost_root_of_isRealRooted hp'.1 hp'.2 (by lia)
   have hnonpos : p.eval c ≤ 0 := by
     by_contra hpc
-    have hmono :
-        StrictMonoOn (fun x => p.eval x) (Set.Ici c) :=
-      strictMonoOn_eval_Ici_of_derivative_roots_le hp'.1 hp'.2 hp'_pos hc_top
+    have hmono := strictMonoOn_eval_Ici_of_derivative_roots_le hp'.1 hp'.2 hp'_pos hc_top
     obtain ⟨r, hr_root, hcr_le⟩ := exists_root_ge_of_derivative_root hp_splits hdeg hc_root
-    rcases hcr_le.eq_or_lt with hcr | hcr
-    · subst r
-      simp_all
+    rcases hcr_le.eq_or_lt with rfl | hcr
+    · simp_all
     · have := hmono (by simp) (by simp_all) hcr
       simp_all
       linarith

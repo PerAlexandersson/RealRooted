@@ -49,18 +49,11 @@ theorem exists_square_reference_derivProductPowMap (ha : 0 < a) (hw : w.natDegre
   obtain ⟨q, hqm, hqJ, hpq, hqd⟩ := hp.exists_monic_square_strictInterl he
   have hqJ2 := hqJ.pow 2
   have hqs := (hpos _ hqd (hasPosLeadingCoeff_of_monic (hqm.pow 2)) hqJ2).2
-  have hid : derivProductPowMap w (assocCoeff a (w.coeff 2)) g (q ^ 2) =
-      assocProduct a w (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q)
-        (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q) := by
-    rw [pow_two, derivProductPowMap_mul hc0 hassoc]
-    rfl
-  refine ⟨q, hqm, hqJ, hqd, ?_, ?_⟩
-  · rw [hid] at hqs ⊢
-    exact isRealRootedIn_of_splits_assocProduct_self ha hw hA
-      (natDegree_derivProductPowMap hw hA hc0 hc hg hqJ).1 hqs
-  · exact hpq.hasCommonInterleaver_map hJ hpos hp rfl
-      (hasPosLeadingCoeff_of_monic hpm)
-      hqJ2 hqd (hasPosLeadingCoeff_of_monic (hqm.pow 2))
+  refine ⟨q, hqm, hqJ, hqd, ?_, hpq.hasCommonInterleaver_map hJ hpos hp rfl
+    (hasPosLeadingCoeff_of_monic hpm) hqJ2 hqd (hasPosLeadingCoeff_of_monic (hqm.pow 2))⟩
+  rw [pow_two, derivProductPowMap_mul hc0 hassoc] at hqs ⊢
+  exact isRealRootedIn_of_splits_assocProduct_self ha hw hA
+    (natDegree_derivProductPowMap hw hA hc0 hc hg hqJ).1 hqs
 
 /-- At most one root of an even-source image lies below any lower bound for the admissible
 set, with multiplicity. This includes compact intervals and left-bounded rays. -/

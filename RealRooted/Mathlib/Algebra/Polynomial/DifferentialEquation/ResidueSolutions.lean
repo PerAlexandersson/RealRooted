@@ -143,19 +143,12 @@ theorem exists_residueSolution_natDegree_iff (a b : ℕ → K) {r : ℕ} (hr : 0
     have hcoeff : (p.veroneseSection r i).coeff (d / r) ≠ 0 := by
       rw [coeff_veroneseSection hr, Nat.mod_add_div, ← hd, coeff_natDegree]
       exact leadingCoeff_ne_zero.mpr hne
-    have hqne : p.veroneseSection r i ≠ 0 := by
-      intro hz
-      simp [hz] at hcoeff
+    have hqne : p.veroneseSection r i ≠ 0 := fun hz => hcoeff (by simp [hz])
     have hdeg : (p.veroneseSection r i).natDegree = d / r := by
-      apply natDegree_eq_of_le_of_coeff_ne_zero _ hcoeff
-      rw [natDegree_le_iff_coeff_eq_zero]
-      intro k hk
+      refine natDegree_eq_of_le_of_coeff_ne_zero (natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_)
+        hcoeff
       rw [coeff_veroneseSection hr]
-      apply coeff_eq_zero_of_natDegree_lt
-      have hmod := Nat.mod_add_div d r
-      change p.natDegree < d % r + r * k
-      rw [hd]
-      nlinarith
+      exact coeff_eq_zero_of_natDegree_lt (by lia [(Nat.div_lt_iff_lt_mul hr).1 hk])
     simpa only [hdeg] using twoDiagonalDegree_natDegree hmem hqne
   · intro hn
     obtain ⟨p, hp, hmonic, hd, _⟩ := exists_monic_residueSolution hr

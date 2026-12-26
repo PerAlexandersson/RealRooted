@@ -369,23 +369,17 @@ theorem exists_twoDiagonalSolution_coeff_eq_iff {a b : ℕ → K} {ℓ u : ℕ}
   have hℓ : b ℓ = 0 := (hb ℓ).mpr (Or.inl rfl)
   have hu : b u = 0 := (hb u).mpr (Or.inr rfl)
   constructor
-  · rintro ⟨p, hp, _, hpu⟩
+  · rintro ⟨p, hp, -, hpu⟩
     have h := prod_mul_coeff_eq_prod_mul_coeff hp hℓu.le
-    have hz : ∏ k ∈ Finset.Ico ℓ u, b k = 0 :=
-      Finset.prod_eq_zero (Finset.mem_Ico.mpr ⟨le_rfl, hℓu⟩) hℓ
-    rwa [hz, zero_mul, hpu, mul_comm] at h
+    rwa [Finset.prod_eq_zero (Finset.mem_Ico.mpr ⟨le_rfl, hℓu⟩) hℓ, zero_mul, hpu, mul_comm] at h
   · intro hcd
-    have hlow : twoDiagonalPolynomial a b ℓ ∈ twoDiagonalSolutions a b :=
-      twoDiagonalPolynomial_mem
-        ((twoDiagonalDegree_iff_of_two_zeros hℓu hb).mpr (Or.inl rfl))
-    have hhigh : d • twoDiagonalPolynomial a b u ∈ twoDiagonalSolutions a b := by
-      rcases mul_eq_zero.mp hcd with hd | hprod
-      · simp [hd]
-      · exact (twoDiagonalSolutions a b).smul_mem _ (twoDiagonalPolynomial_mem
-          ((twoDiagonalDegree_iff_of_two_zeros hℓu hb).mpr (Or.inr ⟨rfl, hprod⟩)))
+    have hmem {n} (h : n = ℓ ∨ n = u ∧ ∏ k ∈ Finset.Ico ℓ u, a k = 0) :=
+      twoDiagonalPolynomial_mem ((twoDiagonalDegree_iff_of_two_zeros hℓu hb).mpr h)
     refine ⟨c • twoDiagonalPolynomial a b ℓ + d • twoDiagonalPolynomial a b u,
-      (twoDiagonalSolutions a b).add_mem
-        ((twoDiagonalSolutions a b).smul_mem _ hlow) hhigh, ?_, ?_⟩
+      add_mem (Submodule.smul_mem _ _ (hmem (Or.inl rfl))) ?_, ?_, ?_⟩
+    · rcases mul_eq_zero.mp hcd with rfl | h
+      · simp
+      · exact Submodule.smul_mem _ _ (hmem (Or.inr ⟨rfl, h⟩))
     · simp [coeff_twoDiagonalPolynomial_of_eq_zero _ _ _ _ hℓ, hℓu.ne]
     · simp [coeff_twoDiagonalPolynomial_of_eq_zero _ _ _ _ hu, hℓu.ne']
 

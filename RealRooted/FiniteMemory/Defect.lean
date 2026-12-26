@@ -294,25 +294,17 @@ private theorem exists_short_lagWord {r p : ℕ} {active : Set ℕ} {δ : ℕ �
       M.evalFrom_split (s := M.start) (t := M.eval w)
         (by simpa only [Fintype.card_fin] using Nat.le_of_not_gt hlength) rfl
     let w' := u ++ z
-    have hw'_valid : IsLagWord r active w' := by
-      intro l hl
-      apply hw l
-      rw [hw_decomp]
-      simp only [w', List.mem_append] at hl ⊢
-      exact hl.elim (fun hlu ↦ Or.inl (Or.inl hlu)) Or.inr
-    have heval : M.eval w' = M.eval w := by simp only [w', DFA.eval, M.evalFrom_of_append, hu, hz]
+    have hw'_valid : IsLagWord r active w' := fun l hl =>
+      hw l (by simp only [hw_decomp, w', List.mem_append] at hl ⊢; tauto)
     have hw'_mod : Nat.ModEq p (wordLag w') (wordLag w) := by
-      change wordLag w' % p = wordLag w % p
-      rw [← residueDFA_eval_val p hp w', ← residueDFA_eval_val p hp w, heval]
+      rw [Nat.ModEq, ← residueDFA_eval_val p hp w', ← residueDFA_eval_val p hp w]
+      exact congrArg Fin.val
+        (show M.eval w' = M.eval w by simp only [w', DFA.eval, M.evalFrom_of_append, hu, hz])
     have hw'_cost : wordCost δ w' ≤ wordCost δ w := by
-      simp only [w', hw_decomp, wordCost, List.map_append, List.sum_append]
-      lia
+      simp [w', hw_decomp, wordCost]
     have hw'_length : w'.length < w.length := by
-      simp only [w', hw_decomp, List.length_append]
-      have := List.length_pos_of_ne_nil hv
-      lia
-    obtain ⟨x, hx, hxmod, hxcost, hxlength⟩ :=
-      exists_short_lagWord hp w' hw'_valid
+      simp [w', hw_decomp, List.length_pos_of_ne_nil hv]
+    obtain ⟨x, hx, hxmod, hxcost, hxlength⟩ := exists_short_lagWord hp w' hw'_valid
     exact ⟨x, hx, hxmod.trans hw'_mod, hxcost.trans hw'_cost, hxlength⟩
 termination_by w.length
 decreasing_by exact hw'_length
@@ -397,29 +389,20 @@ private theorem exists_zeroCost_adjustment {r p q x y : ℕ} {active : Set ℕ}
     (hxy : Nat.ModEq q x y) :
     ∃ z, IsLagWord r active z ∧ wordCost δ z = 0 ∧
       Nat.ModEq p (x + wordLag z) y := by
-  have hqp : q ∣ p := by
-    rw [← hq]
-    exact Nat.setGcd_dvd_of_mem ⟨hp_active, hp_cost⟩
+  have hqp : q ∣ p := hq ▸ Nat.setGcd_dvd_of_mem ⟨hp_active, hp_cost⟩
   obtain ⟨N, hN⟩ := Nat.exists_mem_closure_of_ge (criticalLags active δ)
-  let m := y + p * (x + N + 1)
-  have hxle : x ≤ m := by dsimp only [m]; nlinarith
-  have hNle : N ≤ m - x := by
-    apply Nat.le_sub_of_add_le
-    have hmul := Nat.mul_le_mul_right (x + N + 1) (Nat.succ_le_iff.mpr hp)
-    dsimp only [m]
-    nlinarith
-  have hym : Nat.ModEq q y m := by
-    simpa only [m, add_zero] using
-      (Nat.ModEq.refl y).add (dvd_mul_of_dvd_left hqp _).zero_modEq_nat
-  have hdiv : q ∣ m - x := (hxy.trans hym).dvd'
-  have hmem : m - x ∈ AddSubmonoid.closure (criticalLags active δ) :=
-    hN (m - x) hNle (hq ▸ hdiv)
-  obtain ⟨z, hz, hsum⟩ := AddSubmonoid.exists_list_of_mem_closure hmem
+  have hk : x + N + 1 ≤ p * (x + N + 1) := Nat.le_mul_of_pos_left _ hp
+  have hxle : x ≤ y + p * (x + N + 1) := by lia
+  have hym : Nat.ModEq q y (y + p * (x + N + 1)) :=
+    (Nat.modEq_iff_dvd' (by lia)).2 (by simpa using dvd_mul_of_dvd_left hqp _)
+  obtain ⟨z, hz, hsum⟩ := AddSubmonoid.exists_list_of_mem_closure
+    (hN (y + p * (x + N + 1) - x) (by lia)
+      (hq ▸ (Nat.modEq_iff_dvd' hxle).1 (hxy.trans hym)))
   refine ⟨z, fun l hl ↦ ⟨(hz l hl).1, hpos l (hz l hl).1, hle l (hz l hl).1⟩,
     wordCost_eq_zero_of_mem hz, ?_⟩
   change (x + wordLag z) % p = y % p
   rw [wordLag, hsum, Nat.add_sub_of_le hxle]
-  simp [m, Nat.add_mod]
+  simp [Nat.add_mod]
 
 theorem exists_bounded_residue_minimizer {r p q : ℕ} {active : Set ℕ}
     {δ : ℕ → ℕ} (hp : 0 < p) (hq_pos : 0 < q) (hp_active : p ∈ active)

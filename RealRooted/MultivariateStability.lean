@@ -948,30 +948,21 @@ points in the open upper half-plane. -/
 theorem exists_upperHalfPlane_mul_eq {z : ℂ}
     (hz : ∀ r : ℝ, 0 ≤ r → z ≠ r) :
     ∃ x y : ℂ, 0 < x.im ∧ 0 < y.im ∧ x * y = z := by
-  by_cases hb : z.im = 0
-  · have ha : z.re < 0 := by
-      by_contra ha
-      exact (hz z.re (le_of_not_gt ha)) (by apply Complex.ext <;> simp_all)
-    refine ⟨Complex.I, (-(z.re) : ℂ) * Complex.I, by simp, ?_, ?_⟩
-    · simpa using neg_pos.mpr ha
-    · apply Complex.ext <;> simp [hb]
-  · let t : ℝ := (z.re + 1) / z.im
-    let x : ℂ := t + Complex.I
-    have hxim : x.im = 1 := by simp [x]
-    have hxne : x ≠ 0 := by
-      intro hx
-      have := congrArg Complex.im hx
-      simp [hxim] at this
-    have hnum : z.im * t - z.re = 1 := by
-      dsimp [t]
-      field_simp
-      ring
-    have hyim : 0 < (z / x).im := by
-      rw [Complex.div_im, hxim, show x.re = t by simp [x], mul_one,
-        div_sub_div_same, hnum]
-      exact div_pos zero_lt_one (Complex.normSq_pos.mpr hxne)
-    refine ⟨x, z / x, by simp [hxim], hyim, ?_⟩
-    field_simp
+  let t : ℝ := (z.re + 1) / z.im
+  have hnum : 0 < z.im * t - z.re := by
+    by_cases hb : z.im = 0
+    · have : z.re < 0 :=
+        lt_of_not_ge fun ha ↦ hz z.re ha (Complex.ext (by simp) (by simpa using hb))
+      simpa [hb, t]
+    · rw [mul_div_cancel₀ _ hb]
+      linarith
+  let x : ℂ := t + Complex.I
+  have hxim : x.im = 1 := by simp [x]
+  have hxne : x ≠ 0 := fun hx ↦ by simp [hx] at hxim
+  have hyim : 0 < (z / x).im := by
+    rw [Complex.div_im, hxim, show x.re = t by simp [x], mul_one, div_sub_div_same]
+    exact div_pos hnum (Complex.normSq_pos.mpr hxne)
+  exact ⟨x, z / x, by simp [hxim], hyim, by field_simp⟩
 
 /-- Root-factor evaluation of a split real polynomial after complexifying its
 coefficients. -/

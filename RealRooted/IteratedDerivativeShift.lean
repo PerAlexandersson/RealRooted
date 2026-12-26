@@ -880,27 +880,15 @@ theorem exists_root_near_iterateTDeriv
   let c : ℝ := p.leadingCoeff⁻¹
   let p₀ : ℝ[X] := C c * p
   have hc_ne : c ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hp_ne)
-  have hp₀_monic : p₀.Monic := by
-    unfold p₀ c
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp_all
-  have hp₀_deg : p₀.natDegree = p.natDegree := by
-    unfold p₀ c
-    rw [natDegree_C_mul hc_ne]
-  have ha₀ : p₀.IsRoot a := by
-    change (C c * p).eval a = 0
-    rw [eval_mul, eval_C, show p.eval a = 0 from ha, mul_zero]
+  have hp₀_monic : p₀.Monic :=
+    monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hp_ne))
+  have ha₀ : p₀.IsRoot a := by simp [p₀, ha.eq_zero]
   obtain ⟨δ, hδ, hnear⟩ :=
     exists_delta_and_real_root_near_iterateTDeriv n ha₀ (by simp_all [p₀]) hp₀_monic hε
-  refine ⟨δ, hδ, ?_⟩
-  intro eps heps_pos heps_small
+  refine ⟨δ, hδ, fun eps heps_pos heps_small => ?_⟩
   obtain ⟨b, hb_root₀, hb_dist⟩ := hnear heps_pos heps_small
-  have hb_eval₀ : (iterateTDeriv eps n p₀).eval b = 0 := by simp_all
-  have hb_eval_scaled : (C c * iterateTDeriv eps n p).eval b = 0 := by
-    simpa [p₀, iterateTDeriv_C_mul] using hb_eval₀
-  rw [Polynomial.eval_mul, Polynomial.eval_C] at hb_eval_scaled
-  have hb_eval : (iterateTDeriv eps n p).eval b = 0 := by simp_all
-  exact ⟨b, by simp_all, by simpa [hp₀_deg] using hb_dist⟩
+  refine ⟨b, ?_, by simpa [p₀, natDegree_C_mul hc_ne] using hb_dist⟩
+  simpa [p₀, iterateTDeriv_C_mul, hc_ne] using (mem_roots'.1 hb_root₀).2
 
 /-- The nearby-root theorem is stable under passing to any iterated derivative,
 because `iterateTDeriv` commutes with the derivative tower. This is the form
