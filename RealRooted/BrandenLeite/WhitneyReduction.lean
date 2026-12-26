@@ -267,25 +267,12 @@ theorem rowPolynomial_whitney_recurrence
       X * LowerTriangularMatrix.rowPolynomial (whitneyReduce R) n +
         C (firstColumnRatio R n) *
           LowerTriangularMatrix.rowPolynomial R n := by
-  ext k
-  rcases k with _ | k
-  · simp [LowerTriangularMatrix.coeff_rowPolynomial hunit.lower,
-      firstColumnRatio_mul hunit hR]
-  · by_cases hkn : k ≤ n
-    · rw [coeff_add, coeff_X_mul, coeff_C_mul,
-        LowerTriangularMatrix.coeff_rowPolynomial
-          (whitneyReduce_isLowerUnitriangular hunit).lower,
-        LowerTriangularMatrix.coeff_rowPolynomial hunit.lower,
-        LowerTriangularMatrix.coeff_rowPolynomial hunit.lower]
-      simp only [whitneyReduce]
-      ring
-    · have hnk : n < k := Nat.lt_of_not_ge hkn
-      rw [LowerTriangularMatrix.coeff_rowPolynomial_of_gt R (by lia),
-        coeff_add, coeff_X_mul,
-        LowerTriangularMatrix.coeff_rowPolynomial_of_gt (whitneyReduce R) hnk,
-        coeff_C_mul,
-        LowerTriangularMatrix.coeff_rowPolynomial_of_gt R (by lia)]
-      ring
+  have h := LowerTriangularMatrix.coeff_rowPolynomial hunit.lower
+  have h' := LowerTriangularMatrix.coeff_rowPolynomial
+    (whitneyReduce_isLowerUnitriangular hunit).lower
+  ext (_ | k)
+  · simp [h, firstColumnRatio_mul hunit hR]
+  · simp [h, h', whitneyReduce]
 
 theorem whitneyIterate_invariant
     {R : LowerTriangularMatrix ℝ}

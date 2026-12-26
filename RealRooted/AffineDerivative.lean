@@ -517,33 +517,17 @@ lemma roots_card_of_sub_pred {p : ℝ[X]} (hp : p ≠ 0)
     {S : Multiset ℝ} (hle : S ≤ p.roots)
     (hcard : S.card + 1 = p.natDegree) :
     p.Splits := by
-  by_contra hne
-  have h1 : p.roots.card ≤ p.natDegree := card_roots' p
-  have h2 : S.card ≤ p.roots.card := Multiset.card_le_card hle
-  have hne_card : p.roots.card ≠ p.natDegree :=
-    fun h => hne (Polynomial.splits_iff_card_roots.mpr h)
-  have hrc : p.roots.card = p.natDegree - 1 := by lia
-  set rprod := (p.roots.map (X - C ·)).prod with hrprod_def
   obtain ⟨q, hpq⟩ := prod_multiset_X_sub_C_dvd p
-  have hrprod_ne : rprod ≠ 0 :=
+  have hrprod_ne : (p.roots.map (X - C ·)).prod ≠ 0 :=
     (monic_multiset_prod_of_monic _ _ fun r _ => monic_X_sub_C r).ne_zero
   have hq_ne : q ≠ 0 := right_ne_zero_of_mul (hpq ▸ hp)
-  have hrprod_roots : rprod.roots = p.roots := roots_multiset_prod_X_sub_C p.roots
-  have hroots : p.roots = rprod.roots + q.roots := by
-    conv_lhs => rw [hpq]; exact roots_mul (hpq ▸ hp)
-  have hq_empty : q.roots = 0 := by
-    rw [hrprod_roots] at hroots
-    have hcard_eq := congr_arg Multiset.card hroots
-    rw [Multiset.card_add] at hcard_eq
-    exact Multiset.card_eq_zero.mp (by lia)
-  have hq_deg : q.natDegree = 1 := by
-    have h3 := natDegree_mul hrprod_ne hq_ne
-    rw [natDegree_multiset_prod_X_sub_C_eq_card, hrc, ← hpq] at h3
-    lia
-  have hq_split := (isRealRooted_of_degree_one hq_deg).2
-  have hq_card := Polynomial.splits_iff_card_roots.mp hq_split
-  rw [hq_empty, Multiset.card_zero, hq_deg] at hq_card
-  lia
+  have h1 := natDegree_mul hrprod_ne hq_ne
+  have h2 := Multiset.card_le_card hle
+  rw [natDegree_multiset_prod_X_sub_C_eq_card, ← hpq] at h1
+  rw [hpq]
+  exact (Splits.multisetProd fun f hf => by
+    obtain ⟨a, -, rfl⟩ := Multiset.mem_map.mp hf
+    exact Splits.X_sub_C a).mul (Splits.of_natDegree_le_one (by lia))
 
 /-! ## Main theorem -/
 

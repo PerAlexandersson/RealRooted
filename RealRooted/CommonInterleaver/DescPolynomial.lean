@@ -70,27 +70,18 @@ theorem strictInterl_left_of_shifted_slots_rootPolynomial
           have : j < f.natDegree := lt_of_lt_of_le hj hdeg_lo
           simpa [rootSeqDesc_length hf] using Nat.succ_lt_succ this⟩) :
     StrictInterl (rootPolynomial (xs : Multiset ℝ)) f := by
+  have hl := rootSeqDesc_length hf
   rw [strictInterl_iff_rootSeqDesc]
-  refine ⟨⟨rootPolynomial_ne_zero _, rootPolynomial_splits _⟩, ⟨hf₀, hf⟩, ?_, ?_, ?_⟩
-  · simp [natDegree_rootPolynomial]
-    lia
-  · intro j hj
-    have hjx : j < xs.length := by simpa [natDegree_rootPolynomial] using hj
-    have hjf : j < f.natDegree := lt_of_lt_of_le hjx hdeg_lo
-    have hroot : j < (rootSeqDesc f).length := by simpa [rootSeqDesc_length hf]
-    have hbound := CommonInterleaver.RootSlots.rootSlot_upper_bound
-      (rs := rootSeqDesc f) (by grind) (by lia) (by simpa [rootSeqDesc_length hf])
-      (hslot j hjx)
-    rw [rootSeqDesc_rootPolynomial hxs, List.getD_eq_getElem _ _ hjx,
-      List.getD_eq_getElem _ _ hroot]
-    simpa using hbound
-  · intro j hj hjf
-    have hjx : j < xs.length := by simpa [natDegree_rootPolynomial] using hj
-    have hroot : j + 1 < (rootSeqDesc f).length := by simpa [rootSeqDesc_length hf] using hjf
-    have hbound := CommonInterleaver.RootSlots.rootSlot_lower_bound
-      (rs := rootSeqDesc f) (by grind) hroot (hslot j hjx)
-    rw [rootSeqDesc_rootPolynomial hxs, List.getD_eq_getElem _ _ hroot,
-      List.getD_eq_getElem _ _ hjx]
-    exact hbound
+  simp only [natDegree_rootPolynomial, Multiset.coe_card]
+  refine ⟨⟨rootPolynomial_ne_zero _, rootPolynomial_splits _⟩, ⟨hf₀, hf⟩, by lia,
+    fun j hj => ?_, fun j hj hjf => ?_⟩
+  · rw [rootSeqDesc_rootPolynomial hxs, List.getD_eq_getElem _ _ hj,
+      List.getD_eq_getElem _ _ (by lia)]
+    simpa using CommonInterleaver.RootSlots.rootSlot_upper_bound
+      (rs := rootSeqDesc f) (by grind) (by lia) (by lia) (hslot j hj)
+  · rw [rootSeqDesc_rootPolynomial hxs, List.getD_eq_getElem _ _ (by lia),
+      List.getD_eq_getElem _ _ hj]
+    exact CommonInterleaver.RootSlots.rootSlot_lower_bound
+      (rs := rootSeqDesc f) (by grind) (by lia) (hslot j hj)
 
 end RealRooted

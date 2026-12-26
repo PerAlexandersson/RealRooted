@@ -455,29 +455,22 @@ private theorem sign_middle (H : EulerianEdge a b u c w) (L : Level a b u c w n 
   have hleft : ∀ k', k' < k →
       0 < (-1 : ℝ) ^ (n - i) * (weightedTriangle a b u c w (n + 3) k').eval (R k i) := by
     intro k' hk'
-    have hbelow : ∀ l < i + 1, R k' l < R k i := fun l hl =>
-      (L.lt_of_lt_of_lt hk' hk (by lia)).trans_le (L.mono_le hk (by lia) hi.le)
-    have habove : ∀ l, i + 1 ≤ l → l ≤ n → R k i < R k' l := fun l hl1 hl2 =>
-      (L.lt_succ hk (by lia) hi).trans_le (L.mono_le (by lia) hl1 hl2)
-    have h := L.sign H (k := k') (κ := i + 1) (by lia) (by lia) hbelow habove
-    rwa [show n + 1 - (i + 1) = n - i by lia] at h
+    simpa using L.sign H (k := k') (κ := i + 1) (by lia) (by lia)
+      (fun l hl => (L.lt_of_lt_of_lt hk' hk (by lia)).trans_le (L.mono_le hk (by lia) hi.le))
+      fun l hl1 hl2 => (L.lt_succ hk (by lia) hi).trans_le (L.mono_le (by lia) hl1 hl2)
   have hright : ∀ k', k < k' → k' ≤ n + 2 →
       0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w (n + 3) k').eval (R k i) := by
     intro k' hk' hk'n
     rcases lt_or_eq_of_le hk'n with hk'n | rfl
-    · have hbelow : ∀ l < i, R k' l < R k i := fun l hl =>
-        (L.lt_succ (k := k') (l := k) (by lia) hk (by lia)).trans_le
-          (L.mono_le hk (by lia : l + 1 ≤ i) hi.le)
-      have habove : ∀ l, i ≤ l → l ≤ n → R k i < R k' l := fun l hl1 hl2 =>
-        (L.lt_of_lt hk0 hk' (by lia) hi).trans_le (L.mono_le (by lia) hl1 hl2)
-      exact L.sign H (k := k') (κ := i) (by lia) (by lia) hbelow habove
-    · have hbelow : ∀ l < i + 1, R (n + 2) l < R k i := fun l hl =>
-        ((L.last_le l (by lia)).trans_lt (L.zero_lt hk0 hk (by lia))).trans_le
-          (L.mono_le hk (by lia) hi.le)
-      have habove : ∀ l, i + 1 ≤ l → l ≤ n + 1 → R k i < R (n + 2) l := fun l hl1 hl2 =>
-        (L.lt_last_succ hk hi).trans_le (L.mono_le_last hl1 hl2)
-      have h := L.sign_last H (κ := i + 1) (by lia) hbelow habove
-      rwa [show n + 2 - (i + 1) = n + 1 - i by lia] at h
+    · exact L.sign H (k := k') (κ := i) (by lia) (by lia)
+        (fun l hl => (L.lt_succ (k := k') (l := k) (by lia) hk (by lia)).trans_le
+          (L.mono_le hk (by lia : l + 1 ≤ i) hi.le))
+        fun l hl1 hl2 => (L.lt_of_lt hk0 hk' (by lia) hi).trans_le (L.mono_le (by lia) hl1 hl2)
+    · rw [← show n + 2 - (i + 1) = n + 1 - i by lia]
+      exact L.sign_last H (κ := i + 1) (by lia)
+        (fun l hl => ((L.last_le l (by lia)).trans_lt (L.zero_lt hk0 hk (by lia))).trans_le
+          (L.mono_le hk (by lia) hi.le))
+        fun l hl1 hl2 => (L.lt_last_succ hk hi).trans_le (L.mono_le_last hl1 hl2)
   exact zero_lt_neg_one_pow_mul_eval_succ_of_isRoot H.u_pos (fun m => (H.c_pos m).le) H.w_pos
     hk0 (by lia) hi hxneg (L.root k hk i (by lia)) hleft fun k' hk' hk'm => hright k' hk' (by lia)
 

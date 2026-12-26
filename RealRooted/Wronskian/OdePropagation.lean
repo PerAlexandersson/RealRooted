@@ -37,23 +37,14 @@ theorem second_order_ode_family_of_recurrence
           c (n + 1) * (p n * g + q n * g.derivative) =
         U n (a n * g.derivative.derivative + b n * g.derivative + c n * g)) :
     ∀ n, a n * (F n).derivative.derivative + b n * (F n).derivative + c n * F n = 0 := by
-  intro n
-  induction n with
-  | zero => exact hbase
-  | succ n ih =>
-      have hinter := hintertwine n (F n)
-      rw [ih, map_zero] at hinter
-      have hrec₀ := hrec n
-      have hrec₁ := congrArg derivative hrec₀
-      have hrec₂ := congrArg derivative hrec₁
-      simp only [derivative_mul, derivative_C, zero_mul, zero_add] at hrec₁ hrec₂
-      have hscaled :
-          C (K n) *
-              (a (n + 1) * (F (n + 1)).derivative.derivative +
-                b (n + 1) * (F (n + 1)).derivative + c (n + 1) * F (n + 1)) = 0 := by
-        linear_combination
-          a (n + 1) * hrec₂ + b (n + 1) * hrec₁ + c (n + 1) * hrec₀ + hinter
-      exact (mul_eq_zero.mp hscaled).resolve_left (C_ne_zero.mpr (hK n))
+  refine fun n => Nat.rec hbase (fun n ih => ?_) n
+  have hinter := hintertwine n (F n)
+  rw [ih, map_zero] at hinter
+  have hrec₁ := congrArg derivative (hrec n)
+  have hrec₂ := congrArg derivative hrec₁
+  simp only [derivative_mul, derivative_C, zero_mul, zero_add] at hrec₁ hrec₂
+  refine (mul_eq_zero.mp ?_).resolve_left (C_ne_zero.mpr (hK n))
+  linear_combination a (n + 1) * hrec₂ + b (n + 1) * hrec₁ + c (n + 1) * hrec n + hinter
 
 /-- A polynomial with nonnegative coefficients, positive leading coefficient and positive
 constant term has only negative roots. -/

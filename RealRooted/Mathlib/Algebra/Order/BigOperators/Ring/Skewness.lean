@@ -78,36 +78,23 @@ private theorem sum_pow_three_le {s : Finset ι} {f : ι → ℝ} (hs : 2 ≤ #s
   simp only [sum_add_distrib, ← mul_sum, hf, h₂, sum_const, nsmul_eq_mul] at h
   nlinarith
 
-private lemma sq_sum_pow_three_le_of_sum_eq_zero_of_two_le {s : Finset ι}
+private theorem sq_sum_pow_three_le_of_sum_eq_zero_of_two_le {s : Finset ι}
     {f : ι → ℝ} (hs : 2 ≤ #s) (hf : ∑ i ∈ s, f i = 0) :
     (#s : ℝ) * ((#s : ℝ) - 1) * (∑ i ∈ s, f i ^ 3) ^ 2 ≤
       ((#s : ℝ) - 2) ^ 2 * (∑ i ∈ s, f i ^ 2) ^ 3 := by
   have hs' : (2 : ℝ) ≤ #s := by exact_mod_cast hs
   have hpos : 0 < (#s : ℝ) * ((#s : ℝ) - 1) := by nlinarith
-  set S₂ := ∑ i ∈ s, f i ^ 2 with hS₂def
-  have hS₂ : 0 ≤ S₂ := sum_nonneg fun i _ ↦ sq_nonneg _
-  set a := Real.sqrt (S₂ / ((#s : ℝ) * ((#s : ℝ) - 1))) with hadef
-  have ha : 0 ≤ a := Real.sqrt_nonneg _
-  have haa : a ^ 2 = S₂ / ((#s : ℝ) * ((#s : ℝ) - 1)) :=
-    Real.sq_sqrt (div_nonneg hS₂ hpos.le)
-  have hscale : S₂ = (#s : ℝ) * ((#s : ℝ) - 1) * a ^ 2 := by rw [haa, mul_div_cancel₀ _ hpos.ne']
+  obtain ⟨a, ha, hscale⟩ : ∃ a : ℝ, 0 ≤ a ∧
+      ∑ i ∈ s, f i ^ 2 = (#s : ℝ) * ((#s : ℝ) - 1) * a ^ 2 :=
+    ⟨Real.sqrt ((∑ i ∈ s, f i ^ 2) / ((#s : ℝ) * ((#s : ℝ) - 1))), Real.sqrt_nonneg _, by
+      rw [Real.sq_sqrt (div_nonneg (sum_nonneg fun i _ ↦ sq_nonneg _) hpos.le),
+        mul_div_cancel₀ _ hpos.ne']⟩
   have hu := sum_pow_three_le hs hf a ha hscale
-  have hl := sum_pow_three_le (f := fun i ↦ -f i) hs (by simp [hf]) a ha (by
-    simpa using hscale)
-  have hneg : ∑ i ∈ s, (-f i) ^ 3 = -∑ i ∈ s, f i ^ 3 := by
-    rw [← sum_neg_distrib]
-    apply sum_congr rfl
-    intro i _
-    ring
-  rw [hneg] at hl
-  have hsq : (∑ i ∈ s, f i ^ 3) ^ 2 ≤
-      ((#s : ℝ) * ((#s : ℝ) - 1) * ((#s : ℝ) - 2) * a ^ 3) ^ 2 :=
-    sq_le_sq' (by linarith) hu
+  have hl := sum_pow_three_le (f := fun i ↦ -f i) hs (by simp [hf]) a ha (by simpa using hscale)
+  simp only [Odd.neg_pow (by decide : Odd 3), sum_neg_distrib] at hl
   rw [hscale]
-  have h := mul_le_mul_of_nonneg_left hsq hpos.le
-  calc
-    _ ≤ _ := h
-    _ = _ := by ring
+  exact (mul_le_mul_of_nonneg_left (sq_le_sq' (by linarith) hu) hpos.le).trans_eq
+    (by ring)
 
 /-- The sharp centered third-moment inequality for an equal-weight finite family.
 Equality is attained when one value occurs once and another occurs at all remaining indices. -/

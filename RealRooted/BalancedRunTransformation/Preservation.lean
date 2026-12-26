@@ -201,23 +201,14 @@ theorem sourceCoefficientGeneral_balancedRunHomogenizedSource_diagonal
           ((Nat.choose n k : ℂ) *
             ((balancedRunTransform n p).comp (X + 1)).coeff k) *
         MvPolynomial.X 0 ^ (n - 2 * k) := by
-  rw [sourceCoefficientGeneral_binaryRunHomogenizedSource_monomial]
-  have htop : n - 1 + 2 = n + 1 := by lia
-  have hsourceDegree : n - 1 + 1 = n := by lia
-  rw [htop]
-  simp only [coeff_scalePolynomial, one_pow, mul_one, hsourceDegree]
+  rw [sourceCoefficientGeneral_binaryRunHomogenizedSource_monomial,
+    show n - 1 + 2 = n + 1 by lia]
+  simp only [coeff_scalePolynomial, one_pow, mul_one, show n - 1 + 1 = n by lia]
   have hscalar := congrArg Complex.ofReal
     (balancedRunHomogenizedSource_diagonal_scalar hp hk)
   push_cast at hscalar
-  rw [hscalar, MvPolynomial.C_mul_X_pow_eq_monomial]
-  have hindex : binaryRunOutputIndex (n - k - k) =
-      Finsupp.single 0 (n - 2 * k) := by
-    ext i
-    fin_cases i
-    · simp [binaryRunOutputIndex]
-      lia
-    · simp [binaryRunOutputIndex]
-  rw [hindex]
+  rw [hscalar, MvPolynomial.C_mul_X_pow_eq_monomial, show n - k - k = n - 2 * k by lia]
+  rfl
 
 /-- Normalized diagonal contraction of the stable source is the signed parity
 lift of the shifted balanced transform. -/

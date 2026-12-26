@@ -284,7 +284,7 @@ private lemma log_chord (hnn : ∀ j, 0 ≤ b j) (hlc : ∀ j, b (j - 1) * b (j 
   simp only [Nat.cast_zero, add_zero] at key
   rw [hq']; push_cast; exact key
 
-private lemma quasi_concave (hnn : ∀ j, 0 ≤ b j)
+private theorem quasi_concave (hnn : ∀ j, 0 ≤ b j)
     (hlc : ∀ j, b (j - 1) * b (j + 1) ≤ b j ^ 2)
     (hnz : ∀ i j k, i < j → j < k → b i ≠ 0 → b k ≠ 0 → b j ≠ 0)
     {i k j : ℤ} (hik : i ≤ k) (hkj : k ≤ j) : min (b i) (b j) ≤ b k := by
@@ -298,25 +298,17 @@ private lemma quasi_concave (hnn : ∀ j, 0 ≤ b j)
   rw [← ht] at key
   rcases eq_or_lt_of_le (hik.trans hkj) with hij | hij
   · subst hij
-    have : k = i := le_antisymm hkj hik
-    subst this; exact min_le_left _ _
+    rw [le_antisymm hkj hik]
+    exact min_le_left _ _
   have hD : (0 : ℝ) < ((j - i : ℤ) : ℝ) := by exact_mod_cast (sub_pos.2 hij)
   have ht0 : (t : ℝ) ≤ ((j - i : ℤ) : ℝ) := by exact_mod_cast (by lia : (t : ℤ) ≤ j - i)
-  have ht1 : (0 : ℝ) ≤ t := by positivity
+  have h1 := Real.log_le_log (lt_min hi hj) (min_le_left (b i) (b j))
+  have h2 := Real.log_le_log (lt_min hi hj) (min_le_right (b i) (b j))
   rw [← Real.log_le_log_iff (lt_min hi hj) hk]
-  rcases le_total (b i) (b j) with h | h
-  · rw [min_eq_left h]
-    have := Real.log_le_log hi h
-    by_contra hc; push Not at hc
-    have : ((j - i : ℤ) : ℝ) * Real.log (b k) < ((j - i : ℤ) : ℝ) * Real.log (b i) :=
-      mul_lt_mul_of_pos_left hc hD
-    nlinarith
-  · rw [min_eq_right h]
-    have := Real.log_le_log hj h
-    by_contra hc; push Not at hc
-    have : ((j - i : ℤ) : ℝ) * Real.log (b k) < ((j - i : ℤ) : ℝ) * Real.log (b j) :=
-      mul_lt_mul_of_pos_left hc hD
-    nlinarith
+  by_contra hc
+  push Not at hc
+  nlinarith [mul_lt_mul_of_pos_left hc hD, mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 ht0),
+    mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg t)]
 
 private lemma mono_left_of_lt (hQ : ∀ i k j, i ≤ k → k ≤ j → min (b i) (b j) ≤ b k)
     {j : ℤ} (hj : b j < b (j + 1)) {i i' : ℤ} (hii' : i ≤ i') (hi' : i' ≤ j + 1) :

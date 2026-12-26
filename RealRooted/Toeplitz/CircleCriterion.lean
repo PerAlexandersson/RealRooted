@@ -299,7 +299,7 @@ private lemma symbol_mul_coeff (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;T⁻�
     Finsupp.sub_apply, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, hm, hc,
     sub_neg_eq_add]
 
-private lemma quadraticForm_eq_coeff (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;T⁻¹]) :
+private theorem quadraticForm_eq_coeff (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;T⁻¹]) :
     quadraticForm b R g = -(symbol b R x * g *
       (LaurentPolynomial.T 1 - LaurentPolynomial.T (-1)) *
         LaurentPolynomial.invert g).coeff 0 := by
@@ -313,23 +313,15 @@ private lemma quadraticForm_eq_coeff (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T
     simp only [sub_mul, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
       LaurentPolynomial.T, AddMonoidAlgebra.coeff_single_mul_apply, one_mul, correlation]
     congr 1 <;> congr 1 <;> lia
-  rw [he, symbol_mul_coeff]
-  simp only [hc, zero_add, zero_sub]
-  have hfirst : correlation g (1 - 1) - correlation g (1 + 1) =
-      correlation g 0 - correlation g 2 := by norm_num
-  rw [hfirst, correlation_neg g 1, sub_self, mul_zero, sub_zero]
-  have hs : b.sum (fun k a => a * R ^ k *
-      (correlation g (- (k : ℤ) - 1) - correlation g (-(k : ℤ) + 1))) =
-      -b.sum (fun k a => a * R ^ k *
-        (correlation g ((k : ℤ) - 1) - correlation g ((k : ℤ) + 1))) := by
-    rw [← Finsupp.sum_neg]
-    apply Finset.sum_congr rfl
-    intro k hk
-    dsimp only
-    rw [show -(k : ℤ) - 1 = -((k : ℤ) + 1) by lia,
-      show -(k : ℤ) + 1 = -((k : ℤ) - 1) by lia, correlation_neg, correlation_neg]
+  have hk (k : ℕ) : correlation g (-(k : ℤ) - 1) - correlation g (-(k : ℤ) + 1) =
+      -(correlation g ((k : ℤ) - 1) - correlation g ((k : ℤ) + 1)) := by
+    rw [show -(k : ℤ) - 1 = -((k : ℤ) + 1) by lia, show -(k : ℤ) + 1 = -((k : ℤ) - 1) by lia,
+      correlation_neg, correlation_neg]
     ring
-  rw [hs, quadraticForm]
+  rw [he, symbol_mul_coeff]
+  simp only [hc, zero_add, zero_sub, hk, mul_neg, Finsupp.sum, Finset.sum_neg_distrib,
+    correlation_neg g 1, quadraticForm]
+  norm_num
   ring
 
 /-- A nonnegative circle polynomial makes its correlation quadratic form nonnegative. -/

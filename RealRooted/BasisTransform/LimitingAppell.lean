@@ -75,35 +75,18 @@ private theorem scaledAppellCoefficient_eq
     {q : ℝ[X]} {k : ℕ} (hq : q.natDegree ≤ k / 2) {s : ℝ} (hs : s ≠ 0) :
     C ((s ^ k)⁻¹) * q.comp (C (-(s ^ 2)) + C s * X) =
       scaledAppellCoefficient q k s⁻¹ := by
-  have hqsum := q.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hq)
-  conv_lhs => rw [hqsum]
+  conv_lhs => rw [q.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hq)]
   rw [Polynomial.sum_comp, Finset.mul_sum, scaledAppellCoefficient]
-  apply Finset.sum_congr rfl
-  intro l hl
-  have hlle : 2 * l ≤ k := by
-    have := Finset.mem_range.mp hl
-    lia
-  have haffine :
-      C (-(s ^ 2)) + C s * X = C (s ^ 2) * (C (-1) + C s⁻¹ * X) := by
-    rw [mul_add, ← C_mul, ← mul_assoc, ← C_mul]
-    rw [show s ^ 2 * (-1) = -(s ^ 2) by ring,
+  refine Finset.sum_congr rfl fun l hl => ?_
+  have hlle : 2 * l ≤ k := by lia [Finset.mem_range.mp hl]
+  have haffine : C (-(s ^ 2)) + C s * X = C (s ^ 2) * (C (-1) + C s⁻¹ * X) := by
+    rw [mul_add, ← C_mul, ← mul_assoc, ← C_mul, show s ^ 2 * (-1) = -(s ^ 2) by ring,
       show s ^ 2 * s⁻¹ = s by field_simp]
-  rw [mul_comp, C_comp, pow_comp, X_comp, haffine, mul_pow, ← C_pow]
-  calc
-    _ = C ((s ^ k)⁻¹ * q.coeff l * (s ^ 2) ^ l) *
-        (C (-1) + C s⁻¹ * X) ^ l := by
-      rw [show C ((s ^ k)⁻¹) *
-          (C (q.coeff l) *
-            (C ((s ^ 2) ^ l) * (C (-1) + C s⁻¹ * X) ^ l)) =
-          (C ((s ^ k)⁻¹) * C (q.coeff l) * C ((s ^ 2) ^ l)) *
-            (C (-1) + C s⁻¹ * X) ^ l by ring]
-      rw [← C_mul, ← C_mul]
-    _ = C (q.coeff l * s⁻¹ ^ (k - 2 * l)) *
-        (C (-1) + C s⁻¹ * X) ^ l := by
-      congr 2
-      rw [show (s ^ 2) ^ l = s ^ (2 * l) by rw [← pow_mul],
-        inv_pow_sub₀ hs hlle]
-      ring
+  have hscal : (s ^ k)⁻¹ * (s ^ 2) ^ l = s⁻¹ ^ (k - 2 * l) := by
+    rw [← pow_mul, inv_pow_sub₀ hs hlle]
+  rw [mul_comp, C_comp, pow_comp, X_comp, haffine, mul_pow, ← hscal]
+  simp only [map_mul, map_pow]
+  ring
 
 private theorem tendsto_coeff_scaledAppellCoefficient
     (q : ℝ[X]) (k i : ℕ) {ι : Type*} {f : Filter ι} {t : ι → ℝ}
@@ -254,27 +237,20 @@ private theorem rescaledBasisPower_splits
   let s : ℝ := m + 1
   have hs : s ≠ 0 := by positivity
   let G := basisTransform P ((X + C (s ^ 2)) ^ N)
-  have hinput : ((X + C (s ^ 2)) ^ N : ℝ[X]).Splits :=
-    (Polynomial.Splits.X_add_C (s ^ 2)).pow N
-  have hroots : ∀ x ∈ ((X + C (s ^ 2)) ^ N : ℝ[X]).roots, x ≤ 0 := by
-    intro x hx
+  have hroots : ∀ x ∈ ((X + C (s ^ 2)) ^ N : ℝ[X]).roots, x ≤ 0 := fun x hx ↦ by
     rw [roots_pow, roots_X_add_C] at hx
-    have hx' : x = -(s ^ 2) :=
-      Multiset.mem_singleton.mp (Multiset.mem_nsmul.mp hx).2
-    rw [hx']
+    obtain rfl := Multiset.mem_singleton.mp (Multiset.mem_nsmul.mp hx).2
     exact neg_nonpos.mpr (sq_nonneg s)
-  have hGs : G.Splits := hpres _ hinput hroots
-  have hGm : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic
-    ((monic_X_add_C (s ^ 2)).pow N)
-  have hshift := isRealRooted_comp_X_add_C hGm.ne_zero hGs (-(s ^ 2))
-  have hscale := isRealRooted_comp_C_mul_X hshift.1 hshift.2 hs
-  have haffine :
-      (X + C (-(s ^ 2))).comp (C s * X) = C (-(s ^ 2)) + C s * X := by
-    rw [add_comp, X_comp, C_comp, add_comm]
+  have hGs : G.Splits := hpres _ ((Polynomial.Splits.X_add_C (s ^ 2)).pow N) hroots
+  have hshift := isRealRooted_comp_X_add_C
+    (basisTransform_monic_of_monic hPdeg hPmonic ((monic_X_add_C (s ^ 2)).pow N)).ne_zero
+    hGs (-(s ^ 2))
+  have haffine : (X + C (-(s ^ 2))).comp (C s * X) = C (-(s ^ 2)) + C s * X := by
+    simp [add_comm]
   rw [rescaledBasisPower]
   change (C ((s ^ N)⁻¹) * G.comp (C (-(s ^ 2)) + C s * X)).Splits
   rw [← haffine, ← comp_assoc]
-  exact hscale.2.C_mul _
+  exact (isRealRooted_comp_C_mul_X hshift.1 hshift.2 hs).2.C_mul _
 
 private theorem rescaledBasisPower_monic
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)

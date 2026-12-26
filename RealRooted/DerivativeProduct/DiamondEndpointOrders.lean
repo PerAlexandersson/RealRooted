@@ -167,19 +167,13 @@ theorem rootMultiplicity_betaProductPowMap_eq_endpoint_order {β e ε : ℝ} (h�
   have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
   by_cases hpa : p.eval (g.eval e) = 0
   · rw [ite_eq_left hpa]
-    have hb := character_level_not_mem_of_betaProduct_self_tests hβ he hg hm hz hmne ht
-    have hpb : p.eval (g.eval e + ε ^ (g - C (g.eval e)).rootMultiplicity e *
-        ((derivative^[(g - C (g.eval e)).rootMultiplicity e]) g).eval e /
-          (ascPochhammer ℝ ((g - C (g.eval e)).rootMultiplicity e)).eval β) ≠ 0 :=
-      fun h ↦ hb (hp.mem_of_isRoot h)
     obtain ⟨hbelow, htop⟩ :=
       eval_iterate_derivative_betaProductPowMap_of_vanishing hβ he hm hz hpa
-    apply rootMultiplicity_eq_of_eval_iterate_derivative hbelow
-    intro hzero
+    refine rootMultiplicity_eq_of_eval_iterate_derivative hbelow fun hzero ↦ ?_
     rw [hzero, mul_zero, zero_div] at htop
-    exact hpb htop.symm
-  · rw [ite_eq_right hpa]
-    apply rootMultiplicity_eq_zero
+    exact character_level_not_mem_of_betaProduct_self_tests hβ he hg hm hz hmne ht
+      (hp.mem_of_isRoot htop.symm)
+  · rw [ite_eq_right hpa, rootMultiplicity_eq_zero]
     simpa only [IsRoot.def, eval_derivProductPowMap_of_eval_eq_zero (betaCoeff_zero β) hw]
       using hpa
 
