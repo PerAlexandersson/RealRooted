@@ -44,26 +44,21 @@ theorem isPFPolynomial_quadratic {m s t : ℝ}
     (ht : 4 * t ^ 2 ≤ 1 + 4 * m - 4 * s) :
     IsPFPolynomial (basisTransform touchard
       (((X - C s) ^ 2 + C (t ^ 2)).comp (X + C m))) := by
-  have htransform : basisTransform touchard
-      (((X - C s) ^ 2 + C (t ^ 2)).comp (X + C m)) =
+  have htransform : basisTransform touchard (((X - C s) ^ 2 + C (t ^ 2)).comp (X + C m)) =
       X ^ 2 + C (1 + 2 * m - 2 * s) * X + C ((m - s) ^ 2 + t ^ 2) := by
     have hcomp : ((X - C s) ^ 2 + C (t ^ 2) : ℝ[X]).comp (X + C m) =
         (X + C (m - s)) * (X + C (m - s)) + C (t ^ 2) := by
       simp only [add_comp, pow_comp, sub_comp, X_comp, C_comp, map_sub]
       ring
     rw [hcomp, Polynomial.basisTransform_add, basisTransform_touchard_mul_X_add_C,
-      basisTransform_touchard_X_add_C]
-    simp only [Polynomial.basisTransform_C, touchard_zero, mul_one,
-      derivative_add, derivative_X, derivative_C, add_zero]
-    simp only [map_add, map_sub, map_mul, map_pow, map_one, map_ofNat]
+      basisTransform_touchard_X_add_C, Polynomial.basisTransform_C]
+    simp [map_ofNat]
     ring
-  rw [htransform]
-  apply IsPFPolynomial.of_realRooted_nonneg
-  · exact ((hasNonnegCoeffs_X.pow 2).add
-      ((hasNonnegCoeffs_C (by nlinarith [sq_nonneg t])).mul hasNonnegCoeffs_X)).add
-        (hasNonnegCoeffs_C (by positivity))
-  · apply monicQuadraticPoly_splits_iff_discrim_nonneg.mpr
-    nlinarith
+  refine htransform ▸ IsPFPolynomial.of_realRooted_nonneg ?_
+    (monicQuadraticPoly_splits_iff_discrim_nonneg.mpr (by nlinarith))
+  exact ((hasNonnegCoeffs_X.pow 2).add
+    ((hasNonnegCoeffs_C (by nlinarith [sq_nonneg t])).mul hasNonnegCoeffs_X)).add
+      (hasNonnegCoeffs_C (by positivity))
 
 /-- A positive-degree monic polynomial satisfying the root bounds has an admissible
 linear or conjugate-pair quadratic factor. -/

@@ -122,25 +122,16 @@ theorem isRealRootedIn_squareKernel_iff (a : ℝ) :
   refine ⟨fun h => (squareKernel_splits_iff a).mp h.splits, fun ha => ?_⟩
   refine IsRealRootedIn.of_rootsIn
     (ne_zero_of_natDegree_gt (n := 0) (by rw [squareKernel_natDegree]; norm_num))
-    ((squareKernel_splits_iff a).mpr ha) ?_
-  intro x hx
-  have hroot : 3 * (2 * x + 1) ^ 3 + 3 * a * (2 * x + 1) ^ 2 +
-      (a ^ 2 - 2) * (2 * x + 1) - a = 0 := by
-    have heq : (squareKernel a).eval x = 3 * (2 * x + 1) ^ 3 +
-        3 * a * (2 * x + 1) ^ 2 + (a ^ 2 - 2) * (2 * x + 1) - a := by
-      simp only [squareKernel, eval_add, eval_mul, eval_C, eval_pow, eval_X]
-      ring
-    exact heq.symm.trans hx
+    ((squareKernel_splits_iff a).mpr ha) fun x hx => ?_
+  simp only [squareKernel, IsRoot.def, eval_add, eval_mul, eval_C, eval_pow, eval_X] at hx
   have hasq := sq_lt_two_of_square_range ha
   constructor
   · by_contra h
-    have hz : 1 < -(2 * x + 1) := by simp only [not_le] at h; linarith
-    have hc := cubic_pos_right (a := -a) (by nlinarith : (-a) ^ 2 < 2) hz
+    have hc := cubic_pos_right (a := -a) (z := -(2 * x + 1)) (by nlinarith) (by linarith)
     nlinarith
   · by_contra h
-    have hz : 1 < 2 * x + 1 := by simp only [not_le] at h; linarith
-    have hc := cubic_pos_right hasq hz
-    linarith
+    have hc := cubic_pos_right hasq (z := 2 * x + 1) (by linarith)
+    nlinarith
 
 /-- The exact global preservation range for the square of `D(D+a)`. -/
 theorem forall_mapsRealRootedIn_secondOrder_sq_iff (a : ℝ) :
