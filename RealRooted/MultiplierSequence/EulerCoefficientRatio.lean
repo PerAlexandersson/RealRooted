@@ -111,25 +111,15 @@ theorem isPFPolynomial_of_euler_pochhammer_coeff_ratio
           eulerWeight d rising falling k * p.coeff (k + 1) =
         ((d : ℝ) - k) * (upper.map (fun b : ℝ => b + d - k - 1)).prod *
           eulerWeight d rising falling (k + 1) * p.coeff k) : IsPFPolynomial p := by
-  have hqd := natDegree_twoSidedJensenPolynomial
-    (fun k => mul_pos (eulerProduct_pos hr k) (invPochhammerProduct_pos hl k))
-    (fun k => mul_pos (eulerProduct_pos hs k) (invPochhammerProduct_pos hu k)) d
-  have hqzero : 0 < (eulerPochhammerPolynomial d lower upper rising falling).coeff 0 := by
+  have hqz : 0 < (eulerPochhammerPolynomial d lower upper rising falling).coeff 0 := by
     rw [eulerPochhammerPolynomial_coeff hu hs]
-    exact mul_pos (eulerWeight_pos hr hs d 0)
-      (pochhammerJensenPolynomial_coeff_pos hl hu (Nat.zero_le d))
-  have hpq := eq_C_mul_of_coeff_ratio (d := d)
-    (A := fun k => ((k : ℝ) + 1) * (lower.map (fun a : ℝ => a + k)).prod *
-      eulerWeight d rising falling k)
-    (B := fun k => ((d : ℝ) - k) * (upper.map (fun b : ℝ => b + d - k - 1)).prod *
-      eulerWeight d rising falling (k + 1))
-    (fun k _ => by
-      have := prod_map_add_natCast_pos hl k
-      have := eulerWeight_pos hr hs d k
-      positivity) hdegree hqd.le hqzero.ne' hratio
-    fun k hk => eulerPochhammerPolynomial_coeff_ratio hl hu hs hk
-  rw [hpq]
-  exact IsPFPolynomial.const_mul (div_pos hzero hqzero)
-    (eulerPochhammerPolynomial_isPF hl hu hr hs d)
+    exact mul_pos (eulerWeight_pos hr hs d 0) (pochhammerJensenPolynomial_coeff_pos hl hu d.zero_le)
+  rw [eq_C_mul_of_coeff_ratio (d := d) (fun k _ ↦ (mul_pos (mul_pos k.cast_add_one_pos
+    (prod_map_add_natCast_pos hl k)) (eulerWeight_pos hr hs d k)).ne') hdegree
+    (natDegree_twoSidedJensenPolynomial
+      (fun k => mul_pos (eulerProduct_pos hr k) (invPochhammerProduct_pos hl k))
+      (fun k => mul_pos (eulerProduct_pos hs k) (invPochhammerProduct_pos hu k)) d).le
+    hqz.ne' hratio fun k hk => eulerPochhammerPolynomial_coeff_ratio hl hu hs hk]
+  exact IsPFPolynomial.const_mul (div_pos hzero hqz) (eulerPochhammerPolynomial_isPF hl hu hr hs d)
 
 end RealRooted

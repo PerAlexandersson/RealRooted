@@ -20,29 +20,9 @@ namespace RealRooted
 theorem isPolyaFreqSeq_choose_row :
     ∀ n : ℕ, IsPolyaFreqSeq (fun k => (Nat.choose n k : ℝ)) := by
   intro n
-  have hpf :=
-    wangYeh_triangularMatrix_rows_pf
-      (A := fun n k => (Nat.choose n k : ℝ))
-      (r := 0) (s := 0) (t := 1)
-      (a := 0) (b := 0) (c := 1)
-      (hlower := by
-        intro i j hij
-        change (Nat.choose i j : ℝ) = 0
-        exact_mod_cast Nat.choose_eq_zero_of_lt hij)
-      (hbase := by norm_num)
-      (hzero := by
-        intro m
-        simp)
-      (hsucc := by
-        intro m k
-        simpa using
-          congrArg (fun z : ℕ => (z : ℝ))
-            (Nat.choose_succ_succ' m k))
-      (hnonneg := by
-        exact fun m k => Nat.cast_nonneg (Nat.choose m k))
-      (hrb := by norm_num)
-      (hboundary := by norm_num)
-      n
-  simpa using hpf
+  exact wangYeh_triangularMatrix_rows_pf (fun n k => (Nat.choose n k : ℝ)) 0 0 1 0 0 1
+    (fun hij => by simp [Nat.choose_eq_zero_of_lt hij]) (by norm_num) (fun m => by simp)
+    (fun m k => by simpa using congrArg (fun z : ℕ => (z : ℝ)) (Nat.choose_succ_succ' m k))
+    (fun m k => Nat.cast_nonneg _) (by norm_num) (by norm_num) n
 
 end RealRooted

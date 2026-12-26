@@ -87,32 +87,16 @@ theorem isRookPlacement_iff_isMatching (P : Finset (Row × Column)) :
   classical
   constructor
   · intro h e₁ he₁ e₂ he₂ hne hcommon
-    rcases Finset.mem_map.mp he₁ with ⟨x, hx, rfl⟩
-    rcases Finset.mem_map.mp he₂ with ⟨y, hy, rfl⟩
-    have hxy : x ≠ y :=
-      fun hxy ↦ hne (congrArg completeBipartiteEdgeEquiv hxy)
-    have hdistinct := h hx hy hxy
-    have hshared : x.1 = y.1 ∨ x.2 = y.2 := by simpa [Set.Nonempty] using hcommon
-    exact hshared.elim hdistinct.1 hdistinct.2
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp he₁
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp he₂
+    have hd := h hx hy fun hxy ↦ hne (congrArg completeBipartiteEdgeEquiv hxy)
+    exact (by simpa [Set.Nonempty] using hcommon : x.1 = y.1 ∨ x.2 = y.2).elim hd.1 hd.2
   · intro h x hx y hy hxy
-    have hne :
-        completeBipartiteEdgeEquiv x ≠ completeBipartiteEdgeEquiv y :=
+    have hne : completeBipartiteEdgeEquiv x ≠ completeBipartiteEdgeEquiv y :=
       fun heq ↦ hxy (completeBipartiteEdgeEquiv.injective heq)
-    have hxmap :
-        completeBipartiteEdgeEquiv x ∈
-          P.map completeBipartiteEdgeEquiv.toEmbedding :=
-      Finset.mem_map.mpr ⟨x, hx, rfl⟩
-    have hymap :
-        completeBipartiteEdgeEquiv y ∈
-          P.map completeBipartiteEdgeEquiv.toEmbedding :=
-      Finset.mem_map.mpr ⟨y, hy, rfl⟩
-    constructor
-    · intro hrow
-      apply h hxmap hymap hne
-      simp [Set.Nonempty, hrow]
-    · intro hcol
-      apply h hxmap hymap hne
-      simp [Set.Nonempty, hcol]
+    have hxy' := h (Finset.mem_map_of_mem _ hx) (Finset.mem_map_of_mem _ hy) hne
+    exact ⟨fun hrow ↦ hxy' (by simp [Set.Nonempty, hrow]),
+      fun hcol ↦ hxy' (by simp [Set.Nonempty, hcol])⟩
 
 /-- The weighted rook polynomial of a finite matrix.  A placement contributes
 the product of its matrix entries times `X` to the number of its rooks. -/

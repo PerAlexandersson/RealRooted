@@ -367,26 +367,20 @@ private theorem isRealRooted_sum_C_mul_of_interl {n : ℕ} (F : ℕ → ℝ[X]) 
     (hne : ∑ k ∈ Finset.range (n + 1), C (h k) * F k ≠ 0) :
     (∑ k ∈ Finset.range (n + 1), C (h k) * F k) ≠ 0 ∧
       (∑ k ∈ Finset.range (n + 1), C (h k) * F k).Splits := by
-  set gs : List ℝ[X] := (List.range (n + 1)).map fun k => C (h k) * F k with hgs
-  have hsum : gs.sum = ∑ k ∈ Finset.range (n + 1), C (h k) * F k := list_sum_range_map _ _
-  have hpair : gs.Pairwise Interl := by
-    rw [hgs, List.pairwise_map]
-    refine (List.pairwise_lt_range : (List.range (n + 1)).Pairwise (· < ·)).imp_of_mem ?_
-    intro i j _ hj hij
-    have hj' := List.mem_range.1 hj
+  rw [← list_sum_range_map fun k => C (h k) * F k] at hne ⊢
+  refine isRealRooted_sum_of_isInterlacingSeq0Nonneg
+    ⟨isInterlacingSeq0_iff_pairwise.2 ?_, ?_⟩ ?_ hne
+  · rw [List.pairwise_map]
+    refine List.pairwise_lt_range.imp_of_mem fun {i j} _ hj hij ↦ ?_
+    have := List.mem_range.1 hj
     exact ((hrow i j hij (by lia)).C_mul_left_of_nonneg (hh i)).C_mul_right_of_nonneg (hh j)
-  have hseq : IsInterlacingSeq0Nonneg gs := by
-    refine ⟨isInterlacingSeq0_iff_pairwise.2 hpair, ?_⟩
-    intro f hf
+  · intro f hf
     obtain ⟨k, -, rfl⟩ := List.mem_map.1 hf
     exact hasNonnegCoeffs_C_mul (hh k) (hnn k)
-  have hreal : ∀ f ∈ gs, f ≠ 0 → (f ≠ 0 ∧ f.Splits) := by
-    intro f hf hf0
+  · intro f hf hf0
     obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hf
-    have hFk : F k ≠ 0 := fun h0 => hf0 (by simp [h0])
-    exact ⟨hf0, Polynomial.Splits.mul (Polynomial.Splits.C _)
-      (hsp k (by simpa using List.mem_range.1 hk) hFk)⟩
-  simpa only [hsum] using isRealRooted_sum_of_isInterlacingSeq0Nonneg hseq hreal (by rwa [hsum])
+    exact ⟨hf0, (Polynomial.Splits.C _).mul
+      (hsp k (by simpa using List.mem_range.1 hk) fun h0 ↦ hf0 (by simp [h0]))⟩
 
 private lemma coeff_zero_sum_C_mul_refined (n : ℕ) (h : ℕ → ℝ) (T : Finset ℕ) :
     (∑ k ∈ Finset.range (n + 1), C (h k) * refined n k ∅ T).coeff 0 = h 0 := by

@@ -74,33 +74,26 @@ theorem isRealRootedIn_normalizedBetaTransform_cross {β r s : ℝ} (hβ : 0 < �
     (hr0 : r < -1) (hs0 : 0 < s) :
     IsRealRootedIn (Icc r s)
       (normalizedBetaTransform β ((X - C r) * (X - C s))) := by
-  have ha : 0 < 1 + β⁻¹ := by positivity
   have hi := inv_pos.mpr hβ
   have hn : (C (1 + β⁻¹) * X ^ 2 + C (β⁻¹ - r - s) * X + C (r * s) : ℝ[X]) ≠ 0 :=
-    ne_zero_of_natDegree_gt (n := 1) (by rw [natDegree_quadratic ha.ne']; norm_num)
+    ne_zero_of_natDegree_gt (n := 1)
+      (by rw [natDegree_quadratic (a := 1 + β⁻¹) (by positivity)]; norm_num)
   refine ⟨by rwa [normalizedBetaTransform_pair],
-    splits_normalizedBetaTransform_pair hβ hr hs, ?_⟩
-  intro x hx
+    splits_normalizedBetaTransform_pair hβ hr hs, fun x hx => ?_⟩
   rw [normalizedBetaTransform_pair] at hx
-  have hroot := (mem_roots hn).mp hx
   have hx0 : (1 + β⁻¹) * x ^ 2 + (β⁻¹ - r - s) * x + r * s = 0 := by
-    simpa only [IsRoot.def, eval_add, eval_mul, eval_C, eval_pow, eval_X] using hroot
+    simpa using (mem_roots hn).mp hx
   constructor
-  · by_contra h
-    have hx1 : x < r := lt_of_not_ge h
-    have hxr : 0 < (x - r) * ((1 + β⁻¹) * (x + r) + (β⁻¹ - r - s)) := by
-      apply mul_pos_of_neg_of_neg (sub_neg.mpr hx1)
-      nlinarith [mul_neg_of_pos_of_neg hi (show x + r + 1 < 0 by linarith)]
-    have hrp : 0 < β⁻¹ * (r * (r + 1)) :=
-      mul_pos hi (mul_pos_of_neg_of_neg (by linarith) (by linarith))
-    nlinarith
-  · by_contra h
-    have hx1 : s < x := lt_of_not_ge h
-    have hxs : 0 < (x - s) * ((1 + β⁻¹) * (x + s) + (β⁻¹ - r - s)) := by
-      apply mul_pos (sub_pos.mpr hx1)
-      nlinarith [mul_pos hi (show 0 < x + s + 1 by linarith)]
-    have hsp : 0 < β⁻¹ * (s * (s + 1)) := mul_pos hi (mul_pos hs0 (by linarith))
-    nlinarith
+  · by_contra! h
+    have hxr := mul_pos_of_neg_of_neg (sub_neg.mpr h)
+      (show (1 + β⁻¹) * (x + r) + (β⁻¹ - r - s) < 0 by
+        nlinarith [mul_neg_of_pos_of_neg hi (show x + r + 1 < 0 by linarith)])
+    nlinarith [mul_pos hi (mul_pos_of_neg_of_neg (by linarith : r + 1 < 0) (by linarith : r < 0))]
+  · by_contra! h
+    have hxs := mul_pos (sub_pos.mpr h)
+      (show 0 < (1 + β⁻¹) * (x + s) + (β⁻¹ - r - s) by
+        nlinarith [mul_pos hi (show 0 < x + s + 1 by linarith)])
+    nlinarith [mul_pos hi (mul_pos hs0 (by linarith : 0 < s + 1))]
 
 private theorem isRealRootedIn_residual {β A B : ℝ} (hβ : 0 < β)
     {Rp Rn : ℝ[X]} {m : Multiset ℝ}

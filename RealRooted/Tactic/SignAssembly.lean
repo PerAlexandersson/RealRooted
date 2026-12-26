@@ -97,23 +97,16 @@ theorem isRealRooted_of_strict_signs_of_natDegree_eq_length_add_two
     (ha_lt : a < rs.head!)
     (ha_pos : 0 < F.eval a) :
     F ≠ 0 ∧ F.Splits := by
-  have hF_natDegree_pos : 0 < F.natDegree := by lia
-  have hF_degree_pos : 0 < F.degree :=
-    natDegree_pos_iff_degree_pos.mp hF_natDegree_pos
-  have hbot : Tendsto (fun x => F.eval x) atBot atBot :=
-    tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd
-      hF_pos hF_degree_pos hF_odd
+  have hpos : 0 < F.degree := natDegree_pos_iff_degree_pos.mp (by lia)
   obtain ⟨uLL, huLL_le, huLL_root⟩ :=
-    exists_isRoot_le_of_eval_pos_of_tendsto_atBot_atBot ha_pos hbot
-  have huLL_lt_a : uLL < a := by
-    apply lt_of_le_of_eval_ne huLL_le
-    rw [huLL_root]
-    linarith
+    exists_isRoot_le_of_eval_pos_of_tendsto_atBot_atBot ha_pos
+      (tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hF_pos hpos hF_odd)
   obtain ⟨uL, ha_uL, huL_head, huL_root⟩ :=
     exists_isRoot_between_of_eval_mul_neg ha_lt (by nlinarith)
   exact isRealRooted_of_two_left_roots_of_strict_signs
     hF_pos hrs_sorted hdeg hn hsign hright huLL_root huL_root
-      (lt_trans huLL_lt_a ha_uL) huL_head
+      ((lt_of_le_of_eval_ne (p := F) huLL_le
+        (by rw [huLL_root.eq_zero]; exact ha_pos.ne)).trans ha_uL) huL_head
 
 /-- Polynomial-source wrapper for
 `isRealRooted_of_strict_signs_of_natDegree_eq_length_add_two`. -/
@@ -164,23 +157,16 @@ theorem isRealRooted_of_strict_signs_of_natDegree_eq_length_add_two_even
     (ha_lt : a < rs.head!)
     (ha_neg : F.eval a < 0) :
     F ≠ 0 ∧ F.Splits := by
-  have hF_natDegree_pos : 0 < F.natDegree := by lia
-  have hF_degree_pos : 0 < F.degree :=
-    natDegree_pos_iff_degree_pos.mp hF_natDegree_pos
-  have hbot : Tendsto (fun x => F.eval x) atBot atTop :=
-    tendsto_eval_atBot_atTop_of_posLeadingCoeff_even
-      hF_pos hF_degree_pos hF_even
+  have hpos : 0 < F.degree := natDegree_pos_iff_degree_pos.mp (by lia)
   obtain ⟨uLL, huLL_le, huLL_root⟩ :=
-    exists_isRoot_le_of_eval_neg_of_tendsto_atBot_atTop ha_neg hbot
-  have huLL_lt_a : uLL < a := by
-    apply lt_of_le_of_eval_ne huLL_le
-    rw [huLL_root]
-    linarith
+    exists_isRoot_le_of_eval_neg_of_tendsto_atBot_atTop ha_neg
+      (tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hF_pos hpos hF_even)
   obtain ⟨uL, ha_uL, huL_head, huL_root⟩ :=
     exists_isRoot_between_of_eval_mul_neg ha_lt (by nlinarith)
   exact isRealRooted_of_two_left_roots_of_strict_signs
     hF_pos hrs_sorted hdeg hn hsign hright huLL_root huL_root
-      (lt_trans huLL_lt_a ha_uL) huL_head
+      ((lt_of_le_of_eval_ne (p := F) huLL_le
+        (by rw [huLL_root.eq_zero]; exact ha_neg.ne')).trans ha_uL) huL_head
 
 /-- Polynomial-source wrapper for
 `isRealRooted_of_strict_signs_of_natDegree_eq_length_add_two_even`. -/
