@@ -61,20 +61,13 @@ theorem even_signVariations_iff_sign_leadingCoeff_eq_sign_trailingCoeff
         rw [← hmono]
         simp [trailingCoeff, natTrailingDegree_monomial
           (leadingCoeff_ne_zero.mpr hp)]
-      · have hcard : p.eraseLead.support.card < p.support.card :=
-          eraseLead_support_card_lt hp
-        have hi := ih p.eraseLead.support.card (by lia) he rfl
-        have htrail := trailingCoeff_eraseLead_of_ne_zero he
+      · have hi := ih _ (hn ▸ eraseLead_support_card_lt hp) he rfl
+        rw [trailingCoeff_eraseLead_of_ne_zero he] at hi
         rw [signVariations_eq_eraseLead_add_ite hp]
-        rw [htrail] at hi
-        have hpLead : sign p.leadingCoeff ≠ 0 := by simp [hp]
-        have heLead : sign p.eraseLead.leadingCoeff ≠ 0 := by simp [he]
-        have hpTrail : sign p.trailingCoeff ≠ 0 := by simp [trailingCoeff_ne_zero.mpr hp]
-        generalize hpSign : sign p.leadingCoeff = sp at hpLead ⊢
-        generalize heSign : sign p.eraseLead.leadingCoeff = se at heLead hi ⊢
-        generalize htSign : sign p.trailingCoeff = st at hpTrail hi ⊢
-        fin_cases sp <;> fin_cases se <;> fin_cases st <;>
-          simp_all [Nat.even_add_one]
+        generalize hpSign : sign p.leadingCoeff = sp
+        generalize heSign : sign p.eraseLead.leadingCoeff = se at hi ⊢
+        generalize htSign : sign p.trailingCoeff = st at hi ⊢
+        fin_cases sp <;> fin_cases se <;> fin_cases st <;> simp_all [Nat.even_add_one]
 
 end Ring
 

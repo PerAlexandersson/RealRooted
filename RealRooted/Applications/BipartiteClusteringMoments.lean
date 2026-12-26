@@ -219,21 +219,14 @@ theorem exists_polynomial_centeredFactorialFunctional (k : ℕ) :
   | more k ih ih' =>
     obtain ⟨p, hpdeg, hpzero, hp⟩ := ih
     obtain ⟨q, hqdeg, hqzero, hq⟩ := ih'
-    refine ⟨-C (k + 1 : ℝ) * (p + X * q), ?_, ?_, ?_⟩
-    · rw [← map_neg]
-      refine (natDegree_C_mul_le _ _).trans ?_
-      apply natDegree_add_le_of_degree_le
-      · exact hpdeg.trans (by lia)
-      · calc
-          (X * q).natDegree ≤ (X : ℝ[X]).natDegree + q.natDegree := natDegree_mul_le
-          _ ≤ 1 + (k + 1) := Nat.add_le_add (by simp) hqdeg
-          _ = k + 2 := by lia
-    · simp only [eval_mul, eval_neg, eval_C, eval_add, eval_X, zero_mul, add_zero,
-        hpzero, hermiteReal_add_two, eval_sub, zero_sub]
+    refine ⟨C (-(k + 1 : ℝ)) * (p + X * q), ?_, ?_, ?_⟩
+    · refine (natDegree_C_mul_le _ _).trans (natDegree_add_le_of_degree_le
+        (hpdeg.trans (by lia)) ((natDegree_mul_le_of_le natDegree_X_le hqdeg).trans (by lia)))
+    · simp [hpzero, hermiteReal_add_two]
       ring
     · intro m s hs hm
       rw [centeredFactorialFunctional_X_pow_add_two hs hm, hp m s hs hm, hq m s hs hm]
-      simp only [eval_mul, eval_neg, eval_C, eval_add, eval_X]
+      simp
 
 /-- At quadratic parameter `-1/2`, the algebraic Gaussian moments agree with
 probabilists' Hermite polynomials at zero. -/

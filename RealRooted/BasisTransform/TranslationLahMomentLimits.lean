@@ -126,27 +126,20 @@ theorem exists_measure_translationLah_moments_of_tendsto
   obtain ⟨C, hC⟩ := hβ.isBoundedUnder_le.bddAbove_range
   let B := max C β
   have hbB (M : ℕ) : βs M ≤ B := (hC (mem_range_self M)).trans (le_max_left _ _)
-  have hβB : β ≤ B := le_max_right _ _
   apply exists_measure_moments_Icc_of_tendsto
     (fun M => translationLahIntervalMeasure hβ0 (atoms M)) m
   intro j
   simp_rw [integral_translationLahIntervalMeasure hβ0
     (fun ua hua => ((hp _).atom_mem_Icc hua).2.2)]
-  have hmass : Tendsto (fun M => ((atoms M).map fun ua => ua.2).sum)
-      atTop (𝓝 (m 0)) := by simpa only [pow_zero, mul_one] using hm 0
   have herr : Tendsto (fun M => (|βs M - β| * j * B ^ (j - 1)) *
       ((atoms M).map fun ua => ua.2).sum) atTop (𝓝 0) := by
     simpa using (((hβ.sub_const β).abs.mul_const (j : ℝ)).mul_const
-      (B ^ (j - 1))).mul hmass
-  have hdiff : Tendsto (fun M =>
-      ((atoms M).map (fun ua => ua.2 * (max 0 (min ua.1 β)) ^ j)).sum -
-      ((atoms M).map (fun ua => ua.2 * ua.1 ^ j)).sum) atTop (𝓝 0) := by
-    apply squeeze_zero_norm (fun M => ?_) herr
-    rw [Real.norm_eq_abs]
-    exact translationLahInterval_moment_sub_le hβ0 (hbB M) hβB
-      (fun ua hua => (hp M).atom_mem_Icc hua) j
-  have ht := hdiff.add (hm j)
-  simpa only [sub_add_cancel, zero_add] using ht
+      (B ^ (j - 1))).mul (by simpa only [pow_zero, mul_one] using hm 0)
+  have hdiff := (tendsto_zero_iff_abs_tendsto_zero _).2 <|
+    squeeze_zero (fun M => abs_nonneg _) (fun M =>
+      translationLahInterval_moment_sub_le hβ0 (hbB M) (le_max_right _ _)
+        (fun ua hua => (hp M).atom_mem_Icc hua) j) herr
+  simpa only [sub_add_cancel, zero_add] using hdiff.add (hm j)
 
 end
 end RealRooted

@@ -205,29 +205,19 @@ theorem exists_iterate_derivative_jPolynomial_eq_C_mul_shiftedJacobi
     ∃ c : ℝ, c ≠ 0 ∧
       (derivative^[d]) (jPolynomial m ε) =
         C c * shiftedJacobi (m - 1 - d) (ε + 1 + d) (1 + d) := by
-  let scale : ℝ := Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1)
-  have hscale : 0 < scale := by
-    apply Polynomial.ring_choose_pos
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
-  have hα : -1 < (ε : ℝ) + 1 := by
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
+  have hε : (0 : ℝ) ≤ ε := by positivity
+  have hscale : 0 < Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1) :=
+    Polynomial.ring_choose_pos (by linarith)
   obtain ⟨c, hc, hcder⟩ :=
     exists_iterate_derivative_shiftedJacobi_eq_C_mul
-      (m - 1) d (α := (ε : ℝ) + 1) (β := 1) hα (by norm_num) hd
+      (m - 1) d (α := (ε : ℝ) + 1) (β := 1) (by linarith) (by norm_num) hd
   have hscaled := congrArg (derivative^[d])
     (C_mul_jPolynomial_eq_shiftedJacobi m ε hm)
-  rw [iterate_derivative_C_mul] at hscaled
-  refine ⟨scale⁻¹ * c, mul_ne_zero (inv_ne_zero hscale.ne') hc, ?_⟩
-  calc
-    (derivative^[d]) (jPolynomial m ε) =
-        C scale⁻¹ * (C scale * (derivative^[d]) (jPolynomial m ε)) := by
-          rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hscale.ne', C_1, one_mul]
-    _ = C scale⁻¹ * (C c * shiftedJacobi (m - 1 - d)
-        ((ε : ℝ) + 1 + d) (1 + d)) := by rw [hscaled, hcder]
-    _ = C (scale⁻¹ * c) * shiftedJacobi (m - 1 - d)
-        ((ε : ℝ) + 1 + d) (1 + d) := by rw [← mul_assoc, ← C_mul]
+  rw [iterate_derivative_C_mul, hcder] at hscaled
+  refine ⟨(Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1))⁻¹ * c,
+    mul_ne_zero (inv_ne_zero hscale.ne') hc, ?_⟩
+  apply mul_left_cancel₀ (C_ne_zero.mpr hscale.ne')
+  rw [hscaled, ← mul_assoc, ← C_mul, mul_inv_cancel_left₀ hscale.ne']
 
 /-- The Jacobi/Rolle base-row invariant needed for horizontal propagation
 through the finite-offset triangle. -/

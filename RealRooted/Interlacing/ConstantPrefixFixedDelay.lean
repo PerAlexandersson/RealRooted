@@ -61,22 +61,13 @@ theorem hasNonnegCoeffs_of_constant_prefix_fixed_delay_recurrence
     exists_successor_recurrence_of_constant_prefix_fixed_delay
       P c a b L hL hc ha hb hprefix hrec
   have hc0 := hc 0 (by lia)
-  let Q : ℕ → ℝ[X] := fun m ↦ C (c 0)⁻¹ * P m
-  have hQ0 : Q 0 = 1 := by
-    dsimp only [Q]
-    rw [hprefix 0 (by lia), ← C_mul]
-    simp [hc0.ne']
-  have hQrec : ∀ m,
-      Q (m + 1) =
-        C (α (m + 1)) * Q m + C (β (m + 1)) * X * Q (m + 1 - L) := by
-    intro m
-    dsimp only [Q]
-    rw [hsuccessor m]
-    ring
   have hQ := hasNonnegCoeffs_of_scaled_fixedDelay_recurrence
-    Q α β L hL (fun m ↦ (hα m).le) hβ hQ0 hQrec n
-  have hscaled := hasNonnegCoeffs_C_mul hc0.le hQ
-  simpa [Q, ← mul_assoc, ← C_mul, hc0.ne'] using hscaled
+    (fun m ↦ C (c 0)⁻¹ * P m) α β L hL (fun m ↦ (hα m).le) hβ
+    (by simp [hprefix 0 (by lia), ← C_mul, hc0.ne'])
+    (fun m ↦ by
+      simp only [hsuccessor m]
+      ring) n
+  simpa [← mul_assoc, ← C_mul, hc0.ne'] using hasNonnegCoeffs_C_mul hc0.le hQ
 
 /-- Rows at distance at most `L` in a positive constant-prefix fixed-delay
 recurrence are in directed weak interlacing position. -/

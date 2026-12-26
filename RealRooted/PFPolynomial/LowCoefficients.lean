@@ -438,20 +438,10 @@ theorem exists_largest_root_lt_two_div_coeff_one {p : ℝ[X]} (hp : IsPFPolynomi
     have := hp.hasNonnegCoeffs 2
     nlinarith [sq_pos_of_pos ha]
   have hε1 : 0 < 1 - ε := by linarith
-  have hlt : 1 / (1 - ε) < 2 := by
-    rw [div_lt_iff₀ hε1]
-    linarith
-  refine ⟨v, hv, hr, hc, hmax, ?_, ?_, ?_, ?_, h5⟩
-  · rw [div_le_iff₀ ha]
-    linarith
-  · rw [lt_div_iff₀ ha]
-    linarith
-  · refine h3.trans ?_
-    rw [div_le_iff₀ hε1]
-    nlinarith
-  · refine le_trans ?_ h4
-    rw [le_div_iff₀ hε1]
-    nlinarith
+  have hlt : 1 / (1 - ε) < 2 := (div_lt_iff₀ hε1).2 (by linarith)
+  exact ⟨v, hv, hr, hc, hmax, (div_le_iff₀ ha).2 (by linarith), (lt_div_iff₀ ha).2 (by linarith),
+    h3.trans ((div_le_iff₀ hε1).2 (by nlinarith)), le_trans ((le_div_iff₀ hε1).2 (by nlinarith)) h4,
+    h5⟩
 
 end LargestRoot
 
