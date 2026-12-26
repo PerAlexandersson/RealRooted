@@ -741,27 +741,15 @@ theorem exists_eigenbasisMatrix {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHerm
       (Fin.revPerm.trans (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin n)))))
   let U : Matrix (Fin n) (Fin n) 𝕜 := hS.eigenvectorUnitary
   refine ⟨U.submatrix id e, ?_, ?_⟩
-  · rw [Matrix.mem_unitaryGroup_iff]
-    simpa only [star_eq_conjTranspose, Matrix.conjTranspose_submatrix,
-      Matrix.submatrix_mul_equiv, Matrix.submatrix_id_id] using
-      Matrix.mem_unitaryGroup_iff.mp hS.eigenvectorUnitary.2
+  · exact Matrix.submatrix_equiv_mem_unitary (e₁ := Equiv.refl _).mpr hS.eigenvectorUnitary.2
   · have hdiag : Uᴴ * S * U = Matrix.diagonal (RCLike.ofReal ∘ hS.eigenvalues) := by
       simpa only [Unitary.conjStarAlgAut_star_apply, star_eq_conjTranspose] using
         hS.conjStarAlgAut_star_eigenvectorUnitary
-    change (U.submatrix id e)ᴴ * S * U.submatrix id e = _
-    rw [Matrix.conjTranspose_submatrix]
-    have hmul : Uᴴ.submatrix e id * S = (Uᴴ * S).submatrix e id := by
-      simpa only [Equiv.coe_refl, Matrix.submatrix_id_id] using
-        Matrix.submatrix_mul_equiv Uᴴ S e (Equiv.refl _) id
-    rw [hmul]
-    have hmul' := Matrix.submatrix_mul_equiv (Uᴴ * S) U e (Equiv.refl _) e
-    simp only [Equiv.coe_refl] at hmul'
-    rw [hmul', hdiag]
-    ext i j
-    simp only [Matrix.submatrix_apply, Matrix.diagonal_apply, Function.comp_apply,
-      e.injective.eq_iff]
-    congr 2
-    exact (eigenvaluesInc_eq_eigenvalues_equiv hS i).symm
+    have hmul := Matrix.submatrix_mul_equiv (Uᴴ * S) U e (Equiv.refl _) e
+    have hmul' := Matrix.submatrix_mul_equiv Uᴴ S e (Equiv.refl _) (Equiv.refl _)
+    simp only [Equiv.coe_refl, Matrix.submatrix_id_id] at hmul hmul'
+    rw [Matrix.conjTranspose_submatrix, hmul', hmul, hdiag, Matrix.submatrix_diagonal_equiv]
+    exact congrArg _ (funext fun i => congrArg _ (eigenvaluesInc_eq_eigenvalues_equiv hS i).symm)
 
 
 end SpectralMaps

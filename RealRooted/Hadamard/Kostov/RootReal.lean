@@ -106,7 +106,7 @@ private theorem bernOp_preimage_factorization
     exact (Fintype.prod_equiv e.toEquiv _ _ (fun _ => rfl)).symm
 
 /-- A pointwise limit of uniformly bounded factored monic polynomials has the same factorization. -/
-private lemma exists_limit_root_factorization
+private theorem exists_limit_root_factorization
     {m : ℕ} {lo hi : ℝ} (p : ℝ[X]) (Fr : ℕ → ℝ[X])
     (happrox : ∀ r, ∃ w : Fin (m - 2) → ℝ,
       (∀ i, w i ∈ Set.Icc lo hi) ∧
@@ -116,23 +116,16 @@ private lemma exists_limit_root_factorization
     ∃ z : Fin (m - 2) → ℝ, (∀ i, z i ∈ Set.Icc lo hi) ∧
       p = X * (X - C 1) * ∏ i, (X - C (z i)) := by
   choose zr hzr using happrox
-  have hK : IsCompact (Set.pi Set.univ fun _ : Fin (m - 2) => Set.Icc lo hi) :=
-    isCompact_univ_pi fun _ => isCompact_Icc
-  obtain ⟨zs, hzs, φ, hφ, hlim⟩ := hK.tendsto_subseq (x := zr)
-    (fun r => Set.mem_univ_pi.mpr (hzr r).1)
-  refine ⟨zs, fun i => Set.mem_univ_pi.mp hzs i, Polynomial.funext fun y => ?_⟩
-  have h1 : Filter.Tendsto (fun r => (Fr (φ r)).eval y) Filter.atTop (nhds (p.eval y)) :=
-    (htendsto y).comp hφ.tendsto_atTop
-  have h2 : Filter.Tendsto (fun r => (Fr (φ r)).eval y) Filter.atTop
-      (nhds ((X * (X - C 1) * ∏ i, (X - C (zs i))).eval y)) := by
-    have e : (fun r => (Fr (φ r)).eval y) =
-        fun r => (X * (X - C 1) * ∏ i, (X - C (zr (φ r) i))).eval y :=
-      funext fun r => by rw [(hzr (φ r)).2]
-    rw [e]
+  obtain ⟨zs, hzs, φ, hφ, hlim⟩ := (isCompact_univ_pi fun _ => isCompact_Icc).tendsto_subseq
+    (x := zr) fun r => Set.mem_univ_pi.mpr (hzr r).1
+  refine ⟨zs, Set.mem_univ_pi.mp hzs, Polynomial.funext fun y =>
+    tendsto_nhds_unique ((htendsto y).comp hφ.tendsto_atTop) ?_⟩
+  have hc : Continuous fun z : Fin (m - 2) → ℝ =>
+      (X * (X - C 1) * ∏ i, (X - C (z i))).eval y := by
     simp only [eval_mul, eval_X, eval_sub, eval_C, eval_prod]
-    refine tendsto_const_nhds.mul (tendsto_finsetProd _ fun i _ => tendsto_const_nhds.sub ?_)
-    exact ((continuous_apply i).tendsto zs).comp hlim
-  exact tendsto_nhds_unique h1 h2
+    fun_prop
+  refine ((hc.tendsto zs).comp hlim).congr fun r => ?_
+  simp [Function.comp_def, (hzr (φ r)).2]
 
 /-- **All zeros of `G_m` are real.**  `G_m = X (X - 1) ∏ (X - z_i)` with `m - 2` (possibly
 repeated) zeros `z_i ∈ [1/n, (n-1)/n]`.  Proved by a compactness argument from the
