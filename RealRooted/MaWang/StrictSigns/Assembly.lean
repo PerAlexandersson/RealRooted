@@ -30,21 +30,14 @@ theorem exists_strictSignInterleaving {F : ℝ[X]} :
         us.Pairwise (· < ·)
   | [], _, _ | [_], _, _ => by simp [ListInterlaces]
   | r₁ :: r₂ :: rest, hrs_sorted, hsign => by
-      have hr₁r₂ : r₁ < r₂ := by
-        have hr₁r₂_le : r₁ ≤ r₂ := List.rel_of_pairwise_cons hrs_sorted (by simp)
-        by_contra hEq
-        have : F.eval r₁ * F.eval r₂ = (F.eval r₁) ^ 2 := by grind
-        nlinarith [hsign [] rfl, sq_nonneg (F.eval r₁)]
+      have hr₁r₂ : r₁ < r₂ := (List.rel_of_pairwise_cons hrs_sorted (by simp)).lt_of_ne fun h =>
+        (hsign [] rfl).not_ge (by subst h; exact mul_self_nonneg _)
       obtain ⟨u, hu₁, hu₂, hu_root⟩ :=
         exists_isRoot_between_of_eval_mul_neg hr₁r₂ (by simpa using hsign [] rfl)
-      have htail_sorted : (r₂ :: rest).Pairwise (· ≤ ·) :=
-        (List.pairwise_cons.mp hrs_sorted).2
-      obtain ⟨us, hus_len, hus_int, hus_roots, hus_pw⟩ :=
-        exists_strictSignInterleaving (F := F) (r₂ :: rest) htail_sorted fun _ hEq => by grind
-      have hu_lt_all : ∀ w ∈ us, u < w :=
-        fun w hw => lt_of_lt_of_le hu₂ (listInterlaces_all_ge us rest r₂ hus_int w hw)
-      refine ⟨u :: us, by simp [hus_len], ⟨hu₁.le, hu₂.le, hus_int⟩, ?_, ?_⟩ <;>
-        simp_all
+      obtain ⟨us, hl, hi, hr, hp⟩ := exists_strictSignInterleaving (F := F) (r₂ :: rest)
+        (List.pairwise_cons.mp hrs_sorted).2 fun _ hEq => by grind
+      refine ⟨u :: us, by simp [hl], ⟨hu₁.le, hu₂.le, hi⟩, ?_, ?_⟩ <;>
+        simp_all [fun w hw => lt_of_lt_of_le hu₂ (listInterlaces_all_ge us rest r₂ hi w hw)]
 
 /-- Public strict wrapper around `exists_strictSignInterleaving`. -/
 theorem exists_roots_strictly_interlacing_of_consecutive_signs {F : ℝ[X]} {rs : List ℝ}
