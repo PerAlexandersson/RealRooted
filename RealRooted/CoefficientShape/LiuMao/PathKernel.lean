@@ -114,21 +114,14 @@ private theorem betaK_elev {d n k : ℕ} (hk : k ≤ d) (hn : d ≤ n) (x : ℝ)
   have hE : ((n : ℝ) + 1) * desc (n : ℝ) (k + l) =
       desc ((n : ℝ) + 1) (k + l) * ((n : ℝ) + 1 - (k + l : ℕ)) := by
     rw [← desc_succ, desc_succ']; congr 2; ring
-  have h1 : (n : ℝ) - (x - 1) = (n : ℝ) + 1 - x := by ring
-  have h2 : ((n + 1 : ℕ) : ℝ) - x = (n : ℝ) + 1 - x := by push_cast; ring
-  have h3 : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
-  rw [h1, h2, h3]
   have hp1 : 0 < desc (n : ℝ) (k + l) := desc_pos (by exact_mod_cast hn)
-  have hp2 : 0 < desc ((n : ℝ) + 1) (k + l) := desc_pos (by push_cast at hn ⊢; exact_mod_cast (by
-    have : ((k + l : ℕ) : ℝ) ≤ n := by exact_mod_cast hn
-    linarith))
-  push_cast at hE
-  have step1 : x * (desc (x - 1) k * desc ((n : ℝ) + 1 - x) l / desc (n : ℝ) (k + l)) +
-      ((n : ℝ) + 1 - x) * (desc x k * desc ((n : ℝ) - x) l / desc (n : ℝ) (k + l)) =
-      ((x * desc (x - 1) k) * desc ((n : ℝ) + 1 - x) l +
-        desc x k * (((n : ℝ) + 1 - x) * desc ((n : ℝ) - x) l)) / desc (n : ℝ) (k + l) := by ring
-  rw [step1, hA, hB, mul_div_assoc', div_eq_div_iff hp1.ne' hp2.ne']
-  linear_combination (-(desc x k * desc ((n : ℝ) + 1 - x) l)) * hE
+  have hp2 : 0 < desc ((n : ℝ) + 1) (k + l) := desc_pos (by exact_mod_cast hn.trans n.le_succ)
+  push_cast at hE ⊢
+  rw [show (n : ℝ) - (x - 1) = n + 1 - x by ring, mul_div_assoc', mul_div_assoc', mul_div_assoc',
+    ← add_div, div_eq_div_iff hp1.ne' hp2.ne']
+  linear_combination (desc ((n : ℝ) + 1 - x) l * desc ((n : ℝ) + 1) (k + l)) * hA +
+    (desc x k * desc ((n : ℝ) + 1) (k + l)) * hB -
+      (desc x k * desc ((n : ℝ) + 1 - x) l) * hE
 
 private theorem gamma_core (x N : ℝ) (hN : 0 < N + 1) (k l : ℕ) :
     (N - x) * (rise (x + 1) k * rise (N - x + 1) l / rise (N + 2) (k + l)) +

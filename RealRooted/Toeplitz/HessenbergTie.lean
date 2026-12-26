@@ -114,10 +114,8 @@ private theorem exists_analyticOnNhd_minimal_root (Q : ℂ[X]) (hQ : Q.coeff 0 =
 private theorem eventually_hessenberg_roots_bounded (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
     (hdeg : 2 ≤ Q.natDegree) (t₀ : ℂ) :
     ∃ M : ℝ, ∀ᶠ t in 𝓝 t₀, ∀ z, Q.eval z = t * z → ‖z‖ ≤ M := by
-  have hpn (t : ℂ) : Q - C t * X ≠ 0 := by
-    intro h
-    have he := congrArg (fun q : ℂ[X] => q.coeff 0) h
-    simp [hQ] at he
+  have hpn (t : ℂ) : Q - C t * X ≠ 0 := fun h => by
+    simpa [hQ] using congrArg (fun q : ℂ[X] => q.coeff 0) h
   have hrel := Polynomial.eventually_rel_roots_norm_sub_lt
     (F := fun t : ℂ => Q - C t * X) (x₀ := t₀) (d := Q.natDegree)
     (fun i _ => by
@@ -131,12 +129,10 @@ private theorem eventually_hessenberg_roots_bounded (Q : ℂ[X]) (hQ : Q.coeff 0
   have hzt : z ∈ (Q - C t * X).roots := (mem_roots (hpn t)).mpr (by
     simpa only [IsRoot.def, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using hz)
   obtain ⟨w, hw, hwz⟩ := Multiset.exists_mem_of_rel_of_mem (Multiset.rel_flip.mpr ht) hzt
-  have hwB := ((mem_roots (hpn t₀)).mp hw).norm_lt_cauchyBound (hpn t₀)
-  have hwB' : ‖w‖ < ((Q - C t₀ * X).cauchyBound : ℝ) := by exact_mod_cast hwB
+  have hwB : ‖w‖ < ((Q - C t₀ * X).cauchyBound : ℝ) :=
+    mod_cast ((mem_roots (hpn t₀)).mp hw).norm_lt_cauchyBound (hpn t₀)
   change ‖w - z‖ < 1 at hwz
-  have he := norm_sub_le_norm_sub_add_norm_sub z w (0 : ℂ)
-  simp only [sub_zero, norm_sub_rev z w] at he
-  exact (by linarith : ‖z‖ < (Q - C t₀ * X).cauchyBound + 1).le
+  linarith [norm_le_norm_add_norm_sub' z w, norm_sub_rev z w]
 
 /-- The minimal branch on a punctured tie-free disc extends analytically across its center. -/
 private theorem exists_analyticOnNhd_minimal_root_extension (Q : ℂ[X])

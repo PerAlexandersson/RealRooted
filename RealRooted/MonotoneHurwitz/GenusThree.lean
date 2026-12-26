@@ -154,31 +154,23 @@ private theorem eval_two_succ_mul_derivative_neg (n : ℕ) {r : ℝ}
     (J 2 (n + 1)).eval r * (derivative^[4] (P (n + 4))).derivative.eval r < 0 := by
   have hD := iterate_derivative_legendreReal_isRealRootedIn (k := 4) (n := n + 4) (by lia)
   have hS := iterate_derivative_legendreReal_hasSimpleRoots (k := 4) (n := n + 4) (by lia)
-  have hr1 := hD.mem_of_isRoot hr
-  have h1r : 0 < 1 - r ^ 2 := by nlinarith [hr1.1, hr1.2]
-  have hd5 : (derivative^[5] (P (n + 4))).eval r ≠ 0 := by
-    have h := hS.eval_derivative_ne_zero hr
-    rwa [← Function.iterate_succ_apply' derivative] at h
-  rw [← Function.iterate_succ_apply' derivative]
+  have h1r : 0 < 1 - r ^ 2 := by nlinarith [(hD.mem_of_isRoot hr).1, (hD.mem_of_isRoot hr).2]
+  have hd5 := hS.eval_derivative_ne_zero hr
+  rw [← Function.iterate_succ_apply' derivative] at hd5 ⊢
   have hred := congrArg (eval r) (onePointTransformed_two_succ_eq_reduced n)
   have hode := congrArg (eval r) (iterate_derivative_legendreReal_differential_equation 3 (n + 4))
   simp only [eval_mul, eval_sub, eval_add, eval_C, eval_X, eval_pow, eval_one, eval_zero,
-    Nat.cast_add, Nat.cast_ofNat, Nat.reduceAdd] at hred hode
-  have hr0 : (derivative^[4] (P (n + 4))).eval r = 0 := hr
-  have hd3 : (derivative^[3] (P (n + 4))).eval r ≠ 0 := by
-    intro h3
-    rw [hr0, h3] at hode
+    Nat.cast_add, Nat.cast_ofNat, Nat.reduceAdd, show (derivative^[4] (P (n + 4))).eval r = 0
+      from hr] at hred hode
+  generalize (derivative^[5] (P (n + 4))).eval r = d5 at *
+  generalize (derivative^[3] (P (n + 4))).eval r = d3 at *
+  have hd3 : d3 ≠ 0 := by
+    rintro rfl
     exact hd5 ((mul_eq_zero.1 (by linear_combination hode)).resolve_left h1r.ne')
-  have hkey : 180 * (1 - r ^ 2) *
-      ((J 2 (n + 1)).eval r * (derivative^[5] (P (n + 4))).eval r) =
-      -(((n : ℝ) + 5) * (5 * n + 8) * ((n + 1) * (n + 8))) *
-        (derivative^[3] (P (n + 4))).eval r ^ 2 := by
-    linear_combination ((1 - r ^ 2) * (derivative^[5] (P (n + 4))).eval r) * hred +
-      (((n : ℝ) + 5) * (5 * n + 8) * (derivative^[3] (P (n + 4))).eval r) * hode +
-      (8 * r * (((n : ℝ) + 5) * (5 * n + 8)) * (derivative^[3] (P (n + 4))).eval r -
-        4 * r * (1 - r ^ 2) * (derivative^[5] (P (n + 4))).eval r) * hr0
-  have hneg : 180 * (1 - r ^ 2) *
-      ((J 2 (n + 1)).eval r * (derivative^[5] (P (n + 4))).eval r) < 0 := by
+  have hneg : 180 * (1 - r ^ 2) * ((J 2 (n + 1)).eval r * d5) < 0 := by
+    have hkey : 180 * (1 - r ^ 2) * ((J 2 (n + 1)).eval r * d5) =
+        -(((n : ℝ) + 5) * (5 * n + 8) * ((n + 1) * (n + 8))) * d3 ^ 2 := by
+      linear_combination ((1 - r ^ 2) * d5) * hred + (((n : ℝ) + 5) * (5 * n + 8) * d3) * hode
     rw [hkey, neg_mul]
     exact neg_neg_of_pos (mul_pos (by positivity) (by positivity))
   exact neg_of_mul_neg_right hneg (by positivity)

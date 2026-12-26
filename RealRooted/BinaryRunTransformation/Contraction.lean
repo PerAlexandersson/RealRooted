@@ -158,27 +158,15 @@ theorem eval_zero_applyNegDifferential_esymm (n i j : ℕ) :
         (applyNegDifferential (MvPolynomial.esymm (Fin n) ℂ i)
           (MvPolynomial.esymm (Fin n) ℂ j)) =
       if i = j then (-1 : ℂ) ^ i * Nat.choose n i else 0 := by
+  have hz (k : ℕ) (hk : 0 < k) :
+      MvPolynomial.constantCoeff (MvPolynomial.esymm (Fin n) ℂ k) = 0 := by
+    refine (map_sum _ _ _).trans (Finset.sum_eq_zero fun t ht => ?_)
+    simp [Finset.prod_const, (Finset.mem_powersetCard.1 ht).2, hk.ne']
   rw [applyNegDifferential_esymm]
-  by_cases hij : i ≤ j
-  · rw [ite_eq_left hij]
-    by_cases heq : i = j
-    · subst j
-      simp
-    · rw [ite_eq_right heq]
-      have hpos : 0 < j - i := by lia
-      rw [map_mul, MvPolynomial.eval_C, map_nsmul]
-      change (-1 : ℂ) ^ i *
-        ((Fintype.card (Fin n) + i - j).choose i •
-          MvPolynomial.aeval (fun _ : Fin n => (0 : ℂ))
-            (MvPolynomial.esymm (Fin n) ℂ (j - i))) = 0
-      rw [MvPolynomial.aeval_esymm_eq_multiset_esymm]
-      have hzero : (Multiset.replicate n (0 : ℂ)).esymm (j - i) = 0 := by
-        have hscale := Multiset.pow_smul_esymm (R := ℂ) (0 : ℂ)
-          (j - i) (Multiset.replicate n (1 : ℂ))
-        simpa [zero_pow hpos.ne'] using hscale.symm
-      simp [hzero]
-  · rw [ite_eq_right hij, ite_eq_right (fun h => hij h.le)]
-    simp
+  rcases lt_trichotomy i j with h | rfl | h
+  · simp [h.le, h.ne, hz (j - i) (by lia)]
+  · simp
+  · simp [h.ne', not_le.2 h]
 
 private theorem normalizedDiagonalContraction_polarizedTerm
     {τ : Type*} (n : ℕ) (A : MvPolynomial τ ℂ)

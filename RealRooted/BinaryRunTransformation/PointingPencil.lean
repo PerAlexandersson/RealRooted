@@ -92,33 +92,19 @@ theorem binaryRunHomogenizedSource_eq_expanded
     binaryRunHomogenizedSource n p t = binaryRunExpandedSource n p t := by
   rw [binaryRunHomogenizedSource_eq_sum, binaryRunExpandedSource]
   apply Finset.sum_congr rfl; intro m hm
-  have hmle : m ≤ n + 1 := by
-    simp only [Finset.mem_range] at hm
-    lia
-  rw [show MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 0) =
-      (MvPolynomial.X (Sum.inr 0) + MvPolynomial.X (Sum.inl 0) :
-        MvPolynomial (Fin 2 ⊕ Fin 2) ℂ) by ring,
-    show MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 1) =
-      (MvPolynomial.X (Sum.inr 1) + MvPolynomial.X (Sum.inl 0) :
-        MvPolynomial (Fin 2 ⊕ Fin 2) ℂ) by ring,
-    add_pow, add_pow]
+  have hmle : m ≤ n + 1 := Nat.lt_succ_iff.1 (Finset.mem_range.1 hm)
+  rw [add_comm _ (MvPolynomial.X (Sum.inr 0) : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ),
+    add_comm _ (MvPolynomial.X (Sum.inr 1) : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ), add_pow, add_pow]
   simp only [Finset.mul_sum, Finset.sum_mul]
-  have hrange : n + 1 - m + 1 = n + 2 - m := by lia
-  rw [hrange]
+  rw [show n + 1 - m + 1 = n + 2 - m by lia]
   conv_lhs => rw [Finset.sum_comm]
   apply Finset.sum_congr rfl; intro a ha
   apply Finset.sum_congr rfl; intro b hb
-  have hale : a ≤ m := by simpa [Finset.mem_range] using ha
-  have hble : b ≤ n + 1 - m := by
-    simp only [Finset.mem_range] at hb
-    lia
-  rw [← binaryRun_expanded_monomial n m a b hmle hale hble
+  rw [← binaryRun_expanded_monomial n m a b hmle
+    (Nat.lt_succ_iff.1 (Finset.mem_range.1 ha)) (by have := Finset.mem_range.1 hb; lia)
     ((scalePolynomial t p).coeff m : ℂ)]
-  rw [show (Nat.choose m a : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ) =
-      MvPolynomial.C (Nat.choose m a : ℂ) by simp,
-    show (Nat.choose (n + 1 - m) b : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ) =
-      MvPolynomial.C (Nat.choose (n + 1 - m) b : ℂ) by simp]
-  rw [map_mul, map_mul]; ring
+  simp only [map_mul, map_natCast]
+  ring
 
 theorem binaryRunSourceIndex_inj {a b c d : ℕ} :
     binaryRunSourceIndex a b = binaryRunSourceIndex c d ↔ a = c ∧ b = d := by
@@ -449,27 +435,19 @@ theorem eval₂_complexify_neg_signedParityLift_derivative_eq_sum
         MvPolynomial.C
             ((-1 : ℂ) ^ (k : ℕ) * (k : ℂ) * q.coeff k) *
           MvPolynomial.X 0 ^ (n + 1 - 2 * (k : ℕ)) := by
-  have hnsub : n - 1 + 1 = n := by lia
-  rw [show complexify (-(signedParityLift (n - 1) q.derivative)) =
-      -(complexify (signedParityLift (n - 1) q.derivative)) by
-        simp [complexify],
-    Polynomial.eval₂_neg,
-    eval₂_complexify_signedParityLift_eq_sum hq]
-  rw [← Finset.sum_neg_distrib, hnsub]
-  rw [Fin.sum_univ_eq_sum_range (fun k : ℕ =>
-    -(MvPolynomial.C ((-1 : ℂ) ^ k * q.derivative.coeff k) *
-      MvPolynomial.X 0 ^ (n - 1 - 2 * k)))]
-  rw [Fin.sum_univ_eq_sum_range (fun k : ℕ =>
-    MvPolynomial.C ((-1 : ℂ) ^ k * (k : ℂ) * q.coeff k) *
-      MvPolynomial.X 0 ^ (n + 1 - 2 * k)), Finset.sum_range_succ']
-  norm_num
-  rw [← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl; intro k hk
-  simp only [Finset.mem_range] at hk
-  rw [Polynomial.coeff_derivative]
-  have hpow : n + 1 - 2 * (k + 1) = n - 1 - 2 * k := by lia
-  rw [hpow, pow_succ]
-  push_cast; simp only [map_add, map_mul, map_natCast, map_one]; ring
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [Nat.add_sub_cancel] at hq ⊢
+  rw [show complexify (-(signedParityLift m q.derivative)) =
+      -(complexify (signedParityLift m q.derivative)) by simp [complexify],
+    Polynomial.eval₂_neg, eval₂_complexify_signedParityLift_eq_sum hq,
+    Fin.sum_univ_succ (n := m + 1)]
+  simp only [Polynomial.coeff_derivative, Fin.val_succ, Fin.val_zero, Nat.cast_zero, zero_mul,
+    mul_zero, map_zero, zero_add, pow_zero, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [show m + 1 + 1 - 2 * (k + 1) = m - 2 * k by lia]
+  push_cast
+  simp only [map_add, map_mul, map_natCast, map_one, map_pow, map_neg, pow_succ]
+  ring
 
 /-- The contracted pointing source is the explicit signed diagonal sum before
 the two summands are repackaged as signed parity lifts. -/

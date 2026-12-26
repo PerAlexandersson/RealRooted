@@ -107,30 +107,22 @@ private lemma oddPolynomial_succ (a : ℕ) :
     field_simp
     ring
 
-private lemma evenPolynomial_succ (a : ℕ) :
+private theorem evenPolynomial_succ (a : ℕ) :
     evenPolynomial (a + 1) =
       nextRow (2 * a + 2) (oddPolynomial (a + 1)) (evenPolynomial a) := by
   ext k
   rcases k with _ | _ | k
   · rw [coeff_zero_evenPolynomial, coeff_zero_nextRow _ (coeff_zero_oddPolynomial _)
       (coeff_zero_evenPolynomial a)]
-  · rw [coeff_succ_nextRow, coeff_succ_oddPolynomial, coeff_succ_evenPolynomial,
-      coeff_succ_evenPolynomial, coeff_zero_evenPolynomial]
-    simp only [Nat.factorial_succ, Nat.zero_add, Nat.choose_one_right, Nat.choose_zero_right]
-    push_cast
+  · simp [coeff_succ_nextRow, coeff_succ_oddPolynomial, coeff_succ_evenPolynomial,
+      coeff_zero_evenPolynomial, Nat.factorial_succ]
     ring
   · rw [coeff_succ_nextRow]
     simp only [coeff_succ_oddPolynomial, coeff_succ_evenPolynomial, Nat.factorial_succ]
     rcases k with _ | k
-    · simp only [Nat.zero_add, Nat.choose_succ_succ' _ 1, Nat.choose_one_right,
-        Nat.choose_zero_right, Nat.cast_add, Nat.cast_mul,
-        Nat.cast_choose_succ_eq_div_mul a 1]
-      push_cast
+    · simp [Nat.choose_succ_succ' _ 1, Nat.cast_choose_succ_eq_div_mul a 1]
       ring
-    · have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-      have hk2 : (k : ℝ) + 1 + 1 ≠ 0 := by positivity
-      have hk3 : (k : ℝ) + 1 + 1 + 1 ≠ 0 := by positivity
-      simp only [Nat.choose_succ_succ' (a + 2), Nat.choose_succ_succ' (a + 1),
+    · simp only [Nat.choose_succ_succ' (a + 2), Nat.choose_succ_succ' (a + 1),
         Nat.choose_succ_succ' a, Nat.cast_add, Nat.cast_mul,
         Nat.cast_choose_succ_eq_div_mul a (k + 1 + 1), Nat.cast_choose_succ_eq_div_mul a (k + 1),
         Nat.cast_choose_succ_eq_div_mul a k]

@@ -280,30 +280,16 @@ theorem IsInterlacingSeq0NonnegRealRooted.diagonalOperator_of_finitePF
     (hfs : IsInterlacingSeq0NonnegRealRooted fs) :
     IsInterlacingSeq0NonnegRealRooted
       (fs.map (diagonalOperator gamma)) := by
-  have hpf (p : ℝ[X]) (hp : p ∈ fs) : IsPFPolynomial p := by
-    apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-      (hfs.nonnegCoeffs p hp)
-    by_cases hp0 : p = 0
-    · exact Or.inl hp0
-    · exact Or.inr (hfs.splits hp hp0)
+  have hpf (p : ℝ[X]) (hp : p ∈ fs) : IsPFPolynomial p :=
+    .of_nonnegCoeffs_eq_zero_or_splits (hfs.nonnegCoeffs p hp)
+      (or_iff_not_imp_left.2 (hfs.splits hp))
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    refine List.pairwise_iff_get.2 ?_
-    intro i j hij
-    let i' : Fin fs.length := ⟨i.1, by simpa using i.2⟩
-    let j' : Fin fs.length := ⟨j.1, by simpa using j.2⟩
-    have hi : fs.get i' ∈ fs := List.get_mem _ _
-    have hj : fs.get j' ∈ fs := List.get_mem _ _
-    have hij' : i' < j' := by simpa [i', j'] using hij
-    have hpq := hfs.interlacingSeq0.interl hij'
-    simpa [i', j'] using
-      IsFinitePFMultiplierSequence.interl_diagonalOperator hgamma
-        (hpf _ hi) (hpf _ hj) hpq (hdeg _ hi) (hdeg _ hj)
-  · intro p hp
-    rcases List.mem_map.mp hp with ⟨q, hq, rfl⟩
-    exact (hgamma (hpf q hq) (hdeg q hq)).hasNonnegCoeffs
-  · intro p hp hp0
-    rcases List.mem_map.mp hp with ⟨q, hq, rfl⟩
-    exact (hgamma (hpf q hq) (hdeg q hq)).ne_zero_and_splits hp0
+  · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_map]
+    exact (isInterlacingSeq0_iff_pairwise.1 hfs.interlacingSeq0).imp_of_mem fun hp hq hpq =>
+      IsFinitePFMultiplierSequence.interl_diagonalOperator hgamma (hpf _ hp) (hpf _ hq) hpq
+        (hdeg _ hp) (hdeg _ hq)
+  · exact List.forall_mem_map.2 fun q hq => (hgamma (hpf q hq) (hdeg q hq)).hasNonnegCoeffs
+  · exact List.forall_mem_map.2 fun q hq hq0 =>
+      (hgamma (hpf q hq) (hdeg q hq)).ne_zero_and_splits hq0
 
 end RealRooted
