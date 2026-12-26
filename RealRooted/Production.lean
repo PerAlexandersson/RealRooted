@@ -3190,6 +3190,15 @@ public import RealRooted.MaTwoOperator.Op
 public import RealRooted.MaTwoOperator.PartialFractions
 public import RealRooted.MaTwoOperator.Sufficiency
 public import RealRooted.MaTwoOperator.TheoremB
+public import RealRooted.Challenges.Combinatorial.DescentHitInterlacing
+public import RealRooted.DescentHit.Defs
+public import RealRooted.DescentHit.GapFree
+public import RealRooted.DescentHit.Insert
+public import RealRooted.DescentHit.InsertRoots
+public import RealRooted.DescentHit.Main
+public import RealRooted.DescentHit.RootCount
+public import RealRooted.DescentHit.Series
+public import RealRooted.DescentHit.Shifts
 
 /-!
 # RealRooted production umbrella
