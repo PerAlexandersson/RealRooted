@@ -104,19 +104,14 @@ theorem a271697_eq_X_mul_of_recurrence {P Q : ℕ → ℝ[X]}
     ∀ n, P (n + 4) = X * Q n := by
   have hP2 : P 2 = X := by simpa [hP0, hP1] using hP 0
   have hP3 : P 3 = X + X ^ 2 := by
-    rw [hP 1, hP2, hP1]
-    norm_num [C_ofNat]
+    norm_num [hP 1, hP2, hP1, C_ofNat]
     ring
-  have hP4 : P 4 = X + C 7 * X ^ 2 + X ^ 3 := by
-    rw [hP 2, hP3, hP2]
-    norm_num [derivative_X_pow, C_ofNat]
+  have hP4 : P 4 = X * Q 0 := by
+    norm_num [hP 2, hP3, hP2, hQ0, derivative_X_pow, C_ofNat]
     ring
-  apply a271697_tail_eq hP hQ
-  · rw [hP4, hQ0]
-    ring
-  · rw [hP 3, hP4, hP3, hQ1]
-    norm_num [derivative_X_pow, C_ofNat]
-    ring
+  refine a271697_tail_eq hP hQ hP4 ?_
+  norm_num [hP 3, hP4, hP3, hQ1, hQ0, derivative_X_pow, C_ofNat]
+  ring
 
 /-- A common `X` factor transports consecutive quotient interlacing
 to the A271697 tail. -/

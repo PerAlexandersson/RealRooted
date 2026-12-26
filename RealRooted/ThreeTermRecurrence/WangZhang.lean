@@ -59,18 +59,13 @@ private lemma Wseq_deg (a b c d : ℝ) : ∀ n, (Wseq a b c d n).natDegree ≤ n
     have hB : (C c * X + C d).natDegree ≤ 1 := by compute_degree
     refine ⟨h2, ?_, ?_⟩
     · rw [Wseq_succ_succ]
-      apply natDegree_add_le_of_degree_le
-      · have := natDegree_mul_le_of_le hA h2; lia
-      · have := natDegree_mul_le_of_le hB h1; lia
-    · rw [Wseq_succ_succ]
-      have e1 : (Wseq a b c d (n + 1)).coeff (n + 1 + 1) = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by lia)
-      have e2 : (Wseq a b c d n).coeff (n + 1) = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by lia)
-      have e3 : (Wseq a b c d n).coeff (n + 1 + 1) = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by lia)
-      simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul, e1, e2, e3, h3]
-      ring
+      exact natDegree_add_le_of_degree_le ((natDegree_mul_le_of_le hA h2).trans (by lia))
+        ((natDegree_mul_le_of_le hB h1).trans (by lia))
+    · have e : ((C c * X + C d) * Wseq a b c d n).coeff (n + 1 + 1) = 0 :=
+        coeff_eq_zero_of_natDegree_lt ((natDegree_mul_le_of_le hB h1).trans_lt (by lia))
+      rw [Wseq_succ_succ, coeff_add, e, add_zero, show n + 1 + 1 = 1 + (n + 1) by lia,
+        coeff_mul_add_eq_of_natDegree_le hA h2, h3]
+      simp [pow_succ']
 
 private lemma Wseq_natDegree {a : ℝ} (ha : a ≠ 0) (b c d : ℝ) (n : ℕ) :
     (Wseq a b c d n).natDegree = n := by

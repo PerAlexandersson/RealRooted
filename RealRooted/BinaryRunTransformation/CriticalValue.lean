@@ -89,20 +89,13 @@ theorem aeval_signedParityLift {n : ℕ} {p : ℝ[X]}
   apply Finset.sum_congr rfl
   intro k hk
   simp only [Finset.mem_range] at hk
-  have hpow : z ^ n = z ^ (n - 2 * k) * z ^ (2 * k) := by
-    rw [← pow_add]
-    congr 1
-    lia
-  have hinv : ((z ^ 2)⁻¹) ^ k = (z ^ (2 * k))⁻¹ := by rw [inv_pow, ← pow_mul]
-  have hneg : (-(z ^ 2)⁻¹) ^ k =
-      (-1) ^ k * (z ^ (2 * k))⁻¹ := by
-    rw [neg_pow, hinv]
-  rw [map_mul, Polynomial.aeval_C, map_pow, Polynomial.aeval_X,
-    hneg, Complex.real_smul]
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 * k := ⟨n - 2 * k, by lia⟩
+  rw [map_mul, Polynomial.aeval_C, map_pow, Polynomial.aeval_X, Complex.real_smul,
+    Nat.add_sub_cancel, pow_add, pow_mul]
+  have h : (z ^ 2) ^ k * (-(z ^ 2)⁻¹) ^ k = (-1) ^ k := by
+    rw [← mul_pow, mul_neg, mul_inv_cancel₀ (pow_ne_zero 2 hz)]
   push_cast
-  rw [hpow]
-  field_simp
-  rfl
+  linear_combination (-(z ^ m * (p.coeff k : ℂ))) * h
 
 theorem eval_signedParityLift {n : ℕ} {p : ℝ[X]}
     (hp : p.natDegree ≤ n / 2) {r : ℝ} (hr : r ≠ 0) :

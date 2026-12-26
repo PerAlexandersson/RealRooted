@@ -199,22 +199,8 @@ theorem affineModifiedNarayana_right_eval_mul_prev_eq_neg_turan
         modifiedNarayanaPolynomial (m + 1)).eval r) *
       (modifiedNarayanaPolynomial (m - 1)).eval r =
         -modifiedNarayanaTuran m r := by
-  let A := (C lam * X + C nu : ℝ[X]).eval r
-  let p₀ := (modifiedNarayanaPolynomial (m - 1)).eval r
-  let p₁ := (modifiedNarayanaPolynomial m).eval r
-  let p₂ := (modifiedNarayanaPolynomial (m + 1)).eval r
-  have hrel : A * p₀ + p₁ = 0 := by
-    simpa [Polynomial.IsRoot.def, A, p₀, p₁, Polynomial.eval_add,
-      Polynomial.eval_mul] using hr
-  have hrel' : A * p₀ = -p₁ := by linarith
-  calc
-    (((C lam * X + C nu) * modifiedNarayanaPolynomial m +
-        modifiedNarayanaPolynomial (m + 1)).eval r) *
-      (modifiedNarayanaPolynomial (m - 1)).eval r
-        = (A * p₁ + p₂) * p₀ := by simp [A, p₀, p₁, p₂, Polynomial.eval_add, Polynomial.eval_mul]
-    _ = p₂ * p₀ + (A * p₀) * p₁ := by ring
-    _ = p₂ * p₀ - p₁ ^ 2 := by rw [hrel']; ring
-    _ = -modifiedNarayanaTuran m r := by simp [modifiedNarayanaTuran, p₀, p₁, p₂]
+  simp only [modifiedNarayanaTuran, IsRoot.def, eval_add, eval_mul] at hr ⊢
+  linear_combination (modifiedNarayanaPolynomial m).eval r * hr
 
 /-- A pointwise nonnegative Turan determinant gives the paper-shaped affine-Narayana
 right-hand sign test at a root of the left-hand polynomial. -/

@@ -39,20 +39,10 @@ theorem LeftRootCountBranch.compatible_translated_of_rightFamily_splits
     Compatible
       (X * (deleteRootFactor f r).comp (X + C r))
       (g.comp (X + C r)) := by
-  have hdelete_rr :
-      deleteRootFactor f r ≠ 0 ∧ (deleteRootFactor f r).Splits :=
-    hleft.delete_ne_zero_and_splits hsgn.left_ne_zero hf
-  have hdelete_shift_rr :
-      (deleteRootFactor f r).comp (X + C r) ≠ 0 ∧
-        ((deleteRootFactor f r).comp (X + C r)).Splits :=
-    isRealRooted_comp_X_add_C hdelete_rr.1 hdelete_rr.2 r
-  have hrestored_split :
-      (X * (deleteRootFactor f r).comp (X + C r)).Splits :=
-    (isRealRooted_X_mul hdelete_shift_rr.1 hdelete_shift_rr.2).2
-  have hg_shift_split : (g.comp (X + C r)).Splits :=
-    (isRealRooted_comp_X_add_C hsgn.right_ne_zero hg r).2
-  exact Compatible.of_splits_of_pos_right_family hrestored_split hg_shift_split
-    hright
+  obtain ⟨h1, h2⟩ := hleft.delete_ne_zero_and_splits hsgn.left_ne_zero hf
+  have h := isRealRooted_comp_X_add_C h1 h2 r
+  exact Compatible.of_splits_of_pos_right_family (isRealRooted_X_mul h.1 h.2).2
+    (isRealRooted_comp_X_add_C hsgn.right_ne_zero hg r).2 hright
 
 /-- Same-degree left Liu branch: after translating the deleted largest root of
 `f` to the origin, every positive right combination of the restored pair

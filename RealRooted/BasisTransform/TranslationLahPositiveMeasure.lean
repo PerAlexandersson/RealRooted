@@ -430,22 +430,16 @@ private theorem basisTransformSeries_derivative_exp_subst
         ((PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C)) =
       B.map C *
         (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C) := by
-  have hBmap : PowerSeries.constantCoeff (B.map C) = 0 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-      PowerSeries.coeff_map,
-      PowerSeries.coeff_zero_eq_constantCoeff_apply, hB, map_zero]
   have hBsubst : PowerSeries.HasSubst (B.map C) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' hBmap
-  rw [basisTransformSeries_exp_subst _ B hB,
-    polynomialRowEGF_derivative_monomials]
-  rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_X hBsubst, PowerSeries.rescale_eq_subst]
-  rw [PowerSeries.smul_eq_C_mul]
+    PowerSeries.HasSubst.of_constantCoeff_zero'
+      (by simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply, hB])
   have hlinear : PowerSeries.HasSubst
       (PowerSeries.C X * PowerSeries.X : PowerSeries ℝ[X]) :=
     PowerSeries.HasSubst.X'.mul_right
-  rw [PowerSeries.subst_comp_subst_apply hlinear hBsubst]
-  rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_C,
-    PowerSeries.subst_X hBsubst]
+  rw [basisTransformSeries_exp_subst _ B hB, polynomialRowEGF_derivative_monomials,
+    PowerSeries.subst_mul hBsubst, PowerSeries.subst_X hBsubst, PowerSeries.rescale_eq_subst,
+    PowerSeries.smul_eq_C_mul, PowerSeries.subst_comp_subst_apply hlinear hBsubst,
+    PowerSeries.subst_mul hBsubst, PowerSeries.subst_C, PowerSeries.subst_X hBsubst]
   rfl
 
 private theorem derivative_translationLahSubstitutionSeries (b : ℝ) :

@@ -479,26 +479,14 @@ theorem affineEndpointSequence {P : ℕ → ℝ[X]} {c a : ℝ} {rho : ℕ → �
 theorem affineEndpointMultiplicity_eq_card_filter (L r n : ℕ) (hL : 0 < L) :
     affineEndpointMultiplicity L r n =
       ((Finset.range n).filter fun j => r + j * L < n).card := by
-  have hfin : (Finset.range n).filter (fun j => r + j * L < n) =
-      Finset.range (affineEndpointMultiplicity L r n) := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_range]
-    by_cases hrn : r < n
-    · have hiff : j < affineEndpointMultiplicity L r n ↔ L * j < n - r := by
-        rw [affineEndpointMultiplicity, ← not_le, ceilDiv_le_iff_le_mul hL, not_le]
-      rw [hiff, Nat.lt_sub_iff_add_lt']
-      constructor
-      · rintro ⟨-, hsum⟩
-        simpa [mul_comm] using hsum
-      · intro hsum
-        have hjprod : j ≤ L * j := by simpa only [Nat.one_mul] using Nat.mul_le_mul_right j hL
-        have hjn : j < n :=
-          hjprod.trans_lt ((Nat.le_add_left (L * j) r).trans_lt hsum)
-        exact ⟨hjn, by simpa [mul_comm] using hsum⟩
-    · have hzero : affineEndpointMultiplicity L r n = 0 := by
-        simp [affineEndpointMultiplicity, Nat.sub_eq_zero_of_le (Nat.le_of_not_gt hrn)]
-      rw [hzero]
-      constructor <;> intro h <;> lia
-  rw [hfin, Finset.card_range]
+  rw [← Finset.card_range (affineEndpointMultiplicity L r n)]
+  congr 1
+  ext j
+  simp only [Finset.mem_filter, Finset.mem_range]
+  have hiff : j < affineEndpointMultiplicity L r n ↔ L * j < n - r := by
+    rw [affineEndpointMultiplicity, ← not_le, ceilDiv_le_iff_le_mul hL, not_le]
+  have hj : j ≤ L * j := Nat.le_mul_of_pos_left j hL
+  rw [hiff, mul_comm j L]
+  lia
 
 end RealRooted.MaWang

@@ -118,20 +118,11 @@ theorem basisTransform_touchard_fallingFactorialPolynomial_mul
   induction m with
   | zero => simp [fallingFactorialPolynomial]
   | succ m ih =>
-      rw [fallingFactorialPolynomial_succ_mul]
-      rw [show (X - C (m : ℝ)) * fallingFactorialPolynomial m * p =
-          (X + C (-(m : ℝ))) * (fallingFactorialPolynomial m * p) by
-        simp only [map_neg]
-        ring]
-      rw [basisTransform_touchard_mul_X_add_C, ih, derivative_mul, derivative_X_pow]
-      have hshift := basisTransform_touchard_comp_X_add_one
-        (p.comp (X + C (m : ℝ)))
-      rw [show (p.comp (X + C (m : ℝ))).comp (X + C 1) =
-          p.comp (X + C ((m + 1 : ℕ) : ℝ)) by
-        rw [Polynomial.comp_assoc]
-        congr 1
-        push_cast
-        simp only [add_comp, X_comp, C_comp, map_add]
+      rw [fallingFactorialPolynomial_succ_mul, mul_assoc, sub_eq_add_neg, ← C_neg,
+        basisTransform_touchard_mul_X_add_C, ih, derivative_mul, derivative_X_pow]
+      have hshift := basisTransform_touchard_comp_X_add_one (p.comp (X + C (m : ℝ)))
+      rw [comp_assoc, show (X + C (m : ℝ) : ℝ[X]).comp (X + C 1) = X + C ((m + 1 : ℕ) : ℝ) by
+        simp
         ring] at hshift
       rw [hshift]
       cases m <;> norm_num [pow_succ, map_neg, map_add, map_zero, map_one] <;> ring

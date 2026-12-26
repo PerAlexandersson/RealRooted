@@ -258,21 +258,11 @@ private theorem avoids_pattern2413_iff {n : ℕ} (σ : Perm (Fin n)) :
   unfold Avoids Avoids2413Pos
   rw [containsPattern_iff_exists_orderEmbedding]
   constructor
-  · intro hav i j k l hij hjk hkl hrel
-    apply hav
-    let f : Fin 4 → Fin n := ![i, j, k, l]
-    have hf : StrictMono f := by
-      rw [Fin.strictMono_iff_lt_succ]
-      intro a
-      fin_cases a <;> assumption
-    refine ⟨OrderEmbedding.ofStrictMono f hf, ?_⟩
-    obtain ⟨h1, h2, h3⟩ := hrel
-    intro a b
-    fin_cases a <;> fin_cases b <;>
-      simp only [Fin.isValue, OrderEmbedding.coe_ofStrictMono, Matrix.cons_val,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      pattern2413, coe_fn_mk, Fin.reduceLT, iff_true, iff_false, not_lt, not_lt_zero,
-      lt_self_iff_false, f] <;> grind
+  · intro hav i j k l hij hjk hkl ⟨h1, h2, h3⟩
+    refine hav ⟨OrderEmbedding.ofStrictMono ![i, j, k, l] ?_, ?_⟩
+    · simpa [Fin.strictMono_iff_lt_succ, Fin.forall_fin_succ] using ⟨hij, hjk, hkl⟩
+    · intro a b
+      fin_cases a <;> fin_cases b <;> simp [pattern2413] <;> lia
   · rintro hav ⟨e, he⟩
     exact hav (e 0) (e 1) (e 2) (e 3) (e.lt_iff_lt.mpr (by decide)) (e.lt_iff_lt.mpr (by decide))
       (e.lt_iff_lt.mpr (by decide)) ⟨(he 2 0).mpr (by decide), (he 0 3).mpr (by decide),

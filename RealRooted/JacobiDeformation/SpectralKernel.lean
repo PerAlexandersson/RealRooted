@@ -234,20 +234,11 @@ theorem aeval_quasiJacobiCollocationMatrix_eq
       quasiJacobiEigenvectorMatrix q α β τ x *
         diagonal (fun n : Fin q => p.eval (eigenvalue (α + β + 2) n)) *
           quasiJacobiEigenvectorMatrixInv q α β τ x := by
-  let A := quasiJacobiCollocationMatrix q α β τ x
-  let Q := quasiJacobiEigenvectorMatrix q α β τ x
-  let R := quasiJacobiEigenvectorMatrixInv q α β τ x
-  let Λ := diagonal (fun n : Fin q => eigenvalue (α + β + 2) n)
-  have hQR : Q * R = 1 :=
-    quasiJacobiEigenvectorMatrix_mul_inv hq hα hβ x hx hroot
-  have hAQ : A * Q = Q * Λ :=
-    quasiJacobiCollocationMatrix_mul_eigenvectorMatrix hq hα hβ x hx hroot
-  calc
-    aeval A p = aeval A p * (Q * R) := by rw [hQR, mul_one]
-    _ = (aeval A p * Q) * R := by rw [mul_assoc]
-    _ = (Q * aeval Λ p) * R := by rw [aeval_mul_of_mul_eq_mul A Λ Q hAQ p]
-    _ = Q * diagonal (fun n : Fin q => p.eval (eigenvalue (α + β + 2) n)) * R := by
-      rw [aeval_diagonal]
+  have h := aeval_mul_of_mul_eq_mul _ _ _
+    (quasiJacobiCollocationMatrix_mul_eigenvectorMatrix hq hα hβ x hx hroot) p
+  rw [aeval_diagonal] at h
+  rw [← mul_one (aeval _ p), ← quasiJacobiEigenvectorMatrix_mul_inv hq hα hβ x hx hroot,
+    ← mul_assoc, h]
 
 /-- Raw entrywise form of the collocation spectral expansion. -/
 theorem aeval_quasiJacobiCollocationMatrix_apply
@@ -399,20 +390,14 @@ theorem aeval_weightNewtonPolynomial_quasiJacobiCollocationMatrix_entry_pos
     0 < (aeval (quasiJacobiCollocationMatrix (N + 1) α β τ x)
       (weightNewtonPolynomial (N + 1) δ (α + β + 2))) i j := by
   have hq : 2 ≤ N + 1 := by lia
-  let A := quasiJacobiCollocationMatrix (N + 1) α β τ x
-  let hA : A.IsHermitian :=
-    quasiJacobiCollocationMatrix_isHermitian hq hα hβ x hx hroot
-  have hs : 0 < α + β + 2 := by linarith
-  apply aeval_weightNewtonPolynomial_entry_pos A hA
-    (fun a b =>
-      (quasiJacobiCollocationMatrix_entry_pos hq hα hβ x hx hroot a b).le)
-    (quasiJacobiCollocationMatrix_sortedEigenvalues_strictAnti
-      hq hα hβ x hx hroot)
-    hδ hδ1 hs
-    (fun k => quasiJacobiCollocationMatrix_increasingEigenvalues
-      hq hα hβ x hx hroot k)
-    i j
-  exact quasiJacobiCollocationMatrix_entry_pos hq hα hβ x hx hroot i j
+  have hpos := quasiJacobiCollocationMatrix_entry_pos hq hα hβ x hx hroot
+  exact aeval_weightNewtonPolynomial_entry_pos _
+    (quasiJacobiCollocationMatrix_isHermitian hq hα hβ x hx hroot)
+    (fun a b => (hpos a b).le)
+    (quasiJacobiCollocationMatrix_sortedEigenvalues_strictAnti hq hα hβ x hx hroot)
+    hδ hδ1 (by linarith)
+    (quasiJacobiCollocationMatrix_increasingEigenvalues hq hα hβ x hx hroot)
+    i j (hpos i j)
 
 /-! ## Weighted signs of the Jacobi spectral kernel
 

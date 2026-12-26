@@ -323,26 +323,17 @@ private lemma allComboRealRooted_quadraticGamma {a b : ℝ}
     (hb : 0 ≤ b) (hab : 2 * b ≤ a ^ 2) (n : ℕ) :
     AllComboRealRooted (quadraticGamma a b n) (quadraticGamma a b (n + 1)) := by
   intro s t
-  let z := s + t
-  let q := s * (b / 2 * (n : ℝ) * ((n : ℝ) - 1)) +
-    t * (b / 2 * ((n : ℝ) + 1) * (n : ℝ))
-  let ell := s * (a * ((n : ℝ) + 1)) + t * (a * ((n : ℝ) + 2))
   have hform : C s * quadraticGamma a b n + C t * quadraticGamma a b (n + 1) =
-      C q * X ^ 2 + C ell * X + C z := by
-    simp only [quadraticGamma, q, ell, z, Nat.cast_add, Nat.cast_one, C_mul, C_add,
-      C_sub, C_1, C_ofNat]
+      C (s * (b / 2 * (n : ℝ) * ((n : ℝ) - 1)) + t * (b / 2 * ((n : ℝ) + 1) * (n : ℝ))) * X ^ 2 +
+        C (s * (a * ((n : ℝ) + 1)) + t * (a * ((n : ℝ) + 2))) * X + C (s + t) := by
+    simp only [quadraticGamma, Nat.cast_add, Nat.cast_one, C_mul, C_add, C_sub, C_1, C_ofNat]
     ring
   rw [hform]
   apply quadraticPoly_splits_of_discrim_nonneg_or_linear
   rw [discrim]
-  have hdecomp : ell ^ 2 - 4 * q * z =
-      (a ^ 2 - 2 * b) * (((n : ℝ) + 1) * z + t) ^ 2 +
-        2 * b * (t + z) ^ 2 + 6 * b * (n : ℝ) * z ^ 2 := by
-    simp only [q, ell, z]
-    ring
-  rw [hdecomp]
-  have hdelta : 0 ≤ a ^ 2 - 2 * b := sub_nonneg.mpr hab
-  positivity
+  nlinarith [mul_nonneg (sub_nonneg.mpr hab) (sq_nonneg (((n : ℝ) + 1) * (s + t) + t)),
+    mul_nonneg hb (sq_nonneg (t + (s + t))),
+    mul_nonneg (mul_nonneg hb n.cast_nonneg) (sq_nonneg (s + t))]
 
 /-- Global Wronskian nonnegativity selects the same orientation in every degree case. -/
 private lemma wronskian_quadraticGamma_nonneg {a b : ℝ}
