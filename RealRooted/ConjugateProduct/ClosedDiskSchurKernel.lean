@@ -52,23 +52,7 @@ theorem schurKernelEntry_transform (a b : ℕ → ℂ) (i j : ℕ) :
       (conj (a 0) * a 0 - b 0 * conj (b 0)) *
           schurKernelEntry a b (i + 1) (j + 1) -
         schurKernelEntry a b (i + 1) 0 * schurKernelEntry a b 0 (j + 1) := by
-  induction i generalizing j with
-  | zero =>
-    rw [schurKernelEntry_succ_succ]
-    simp only [schurKernelEntry, Nat.zero_min, Nat.min_zero, Finset.sum_range_one,
-      Nat.sub_zero, Nat.zero_sub, zero_add, map_sub, map_mul, Complex.conj_conj]
-    ring
-  | succ i ih =>
-    cases j with
-    | zero =>
-      rw [schurKernelEntry_succ_succ]
-      simp only [schurKernelEntry, Nat.zero_min, Nat.min_zero, Finset.sum_range_one,
-        Nat.sub_zero, Nat.zero_sub, zero_add, map_sub, map_mul, Complex.conj_conj]
-      ring
-    | succ j =>
-      rw [schurKernelEntry_succ_succ, ih, schurKernelEntry_succ_succ a b (i + 1) (j + 1)]
-      simp only [schurKernelEntry, Nat.zero_min, Nat.min_zero, Finset.sum_range_one,
-        Nat.sub_zero, Nat.zero_sub, zero_add, map_sub, map_mul, Complex.conj_conj]
-      ring
+  induction i generalizing j <;> rcases j with _ | j <;>
+    simp only [schurKernelEntry_succ_succ, *] <;> simp [schurKernelEntry] <;> ring
 
 end Polynomial

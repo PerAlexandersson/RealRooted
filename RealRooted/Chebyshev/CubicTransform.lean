@@ -50,23 +50,16 @@ theorem row_eval_mul_cos (n : ℕ) (w : ℝ) :
   induction n using Nat.twoStepInduction with
   | zero => simp [row, shiftedChebyshevFamily]
   | one =>
-    simp only [row, shiftedChebyshevFamily, constantLagFamily_one, eval_add, eval_X,
-      eval_C]
-    norm_num only [Nat.cast_one] at ⊢
-    rw [Real.cos_three_mul]
-    linear_combination (-4 * Real.cos w) * (Real.sin_sq_add_cos_sq w)
+    norm_num [row, shiftedChebyshevFamily, Real.cos_three_mul]
+    linear_combination (-4 * Real.cos w) * Real.sin_sq_add_cos_sq w
   | more n ih ih1 =>
     rw [row_add_two]
     simp only [eval_sub, eval_mul, eval_add, eval_X, eval_ofNat]
-    have ht : Real.cos ((2 * (n + 2 : ℝ) + 1) * w) =
-        2 * Real.cos (2 * w) * Real.cos ((2 * (n + 1 : ℝ) + 1) * w) -
-          Real.cos ((2 * (n : ℝ) + 1) * w) := by
-      rw [show (2 * (n + 2 : ℝ) + 1) * w = (2 * (n + 1 : ℝ) + 1) * w + 2 * w by ring,
-        show (2 * (n : ℝ) + 1) * w = (2 * (n + 1 : ℝ) + 1) * w - 2 * w by ring,
-        Real.cos_add, Real.cos_sub]
-      ring
     push_cast at ih1 ⊢
-    rw [ht, Real.cos_two_mul]
+    rw [show (2 * ((n : ℝ) + 2) + 1) * w = (2 * ((n : ℝ) + 1) + 1) * w + 2 * w by ring,
+      Real.cos_add, Real.sin_two_mul, Real.cos_two_mul]
+    rw [show (2 * (n : ℝ) + 1) * w = (2 * ((n : ℝ) + 1) + 1) * w - 2 * w by ring,
+      Real.cos_sub, Real.sin_two_mul, Real.cos_two_mul] at ih
     linear_combination (-4 * Real.sin w ^ 2 + 2) * ih1 - ih +
       (-4) * Real.cos ((2 * (n + 1 : ℝ) + 1) * w) * (Real.sin_sq_add_cos_sq w)
 

@@ -642,22 +642,16 @@ private theorem secondOrderRayOperator_isPFPolynomial_of_isNegativeSimple
     (hthreshold : ∀ j, 1 ≤ j → j ≤ p.natDegree →
       c < secondOrderGapThreshold a b d f delta j) :
     IsPFPolynomial (secondOrderRayOperator a b c d f p) := by
-  let F := secondOrderRayOperator a b c d f p
   have hdegree := secondOrderRayOperator_degree_and_leadingCoeff
     (a := a) (b := b) (c := c) (d := d) (f := f) hb hp.2.2.2.1
-  have hFpos : HasPosLeadingCoeff F := by
-    dsimp only [F]
-    rw [HasPosLeadingCoeff, hdegree.2]
-    exact mul_pos hb hp.2.2.2.1
-  have hFnn : HasNonnegCoeffs F :=
-    secondOrderRayOperator_hasNonnegCoeffs ha hb.le hc hd hf.le
-      hp.isPFPolynomial.hasNonnegCoeffs
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hFnn
-  right
+  have hFnn := secondOrderRayOperator_hasNonnegCoeffs ha hb.le hc hd hf.le
+    hp.isPFPolynomial.hasNonnegCoeffs
+  refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hFnn (.inr ?_)
   obtain ⟨x, hxmono, hxneg, hgapSign⟩ :=
     secondOrderRayOperator_exists_ordered_gap_signs
       ha hb hc hd hf hdelta hdisc hp hthreshold
-  exact splits_of_ordered_negative_gap_signs hdegree.1 hFpos hFnn
+  exact splits_of_ordered_negative_gap_signs hdegree.1
+    (by simpa only [HasPosLeadingCoeff, hdegree.2] using mul_pos hb hp.2.2.2.1) hFnn
     x hxmono hxneg hgapSign
 
 /-- Weak indexed inequalities preserve a negative-simple input, including

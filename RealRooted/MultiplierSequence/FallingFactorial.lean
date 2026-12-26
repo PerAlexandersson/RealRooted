@@ -99,23 +99,17 @@ theorem splits_of_forall_fallingSchur {f : ℝ[X]}
   have hdeg (p : ℕ) : (q p).natDegree ≤ f.natDegree :=
     natDegree_comp_le.trans ((Nat.mul_le_mul_left _ (hlinear p)).trans
       (by simpa using natDegree_fallingSchur_le p f))
-  have hsplit (p : ℕ) : q p = 0 ∨ (q p).Splits :=
-    .inr ((hf p).comp_of_natDegree_le_one (hlinear p))
   have heval (p : ℝ[X]) (hp : p.natDegree ≤ f.natDegree) (z : ℂ) :
       (p.map Complex.ofRealHom).eval z =
         ∑ j ∈ Finset.range (f.natDegree + 1), (p.coeff j : ℂ) * z ^ j := by
-    rw [Polynomial.eval_map, Polynomial.eval₂_eq_sum_range' Complex.ofRealHom
-      (Nat.lt_succ_of_le hp) z]
+    rw [eval_map, eval₂_eq_sum_range' Complex.ofRealHom (Nat.lt_succ_of_le hp) z]
     rfl
-  rcases Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le hdeg hsplit
-      (p₀ := f) (fun z => by
-        simp only [heval _ (hdeg _) z, heval f le_rfl z]
-        refine tendsto_finsetSum _ fun j _ => ?_
-        exact ((Complex.continuous_ofReal.tendsto _).comp
-          (tendsto_coeff_fallingSchur_comp f j)).mul_const (z ^ j)) with hzero | hsplit
-  · rw [hzero]
-    exact Splits.zero
-  · exact hsplit
+  refine (Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le hdeg
+    (fun p => .inr ((hf p).comp_of_natDegree_le_one (hlinear p))) (p₀ := f) fun z => ?_).elim
+    (fun h => h ▸ Splits.zero) id
+  simp only [heval _ (hdeg _) z, heval f le_rfl z]
+  exact tendsto_finsetSum _ fun j _ =>
+    ((Complex.continuous_ofReal.tendsto _).comp (tendsto_coeff_fallingSchur_comp f j)).mul_const _
 
 /-- A real polynomial splits exactly when every falling-factorial truncation splits.
 The convention includes the zero polynomial. -/

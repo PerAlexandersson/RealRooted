@@ -177,25 +177,10 @@ theorem rootCount_diff_le_one_of_natDegree_le_one
     (hdeg : g.natDegree = f.natDegree) (hfdeg : f.natDegree ≤ 1) (x : ℝ) :
       ((f.roots.filter (· ≤ x)).card : ℤ) - (g.roots.filter (· ≤ x)).card ≤ 1 ∧
       ((g.roots.filter (· ≤ x)).card : ℤ) - (f.roots.filter (· ≤ x)).card ≤ 1 := by
-  have hfcard_nat : (f.roots.filter (· ≤ x)).card ≤ 1 := by
-    calc
-      (f.roots.filter (· ≤ x)).card ≤ f.roots.card :=
-        Multiset.card_le_card (Multiset.filter_le _ _)
-      _ = f.natDegree := Polynomial.splits_iff_card_roots.mp hf
-      _ ≤ 1 := hfdeg
-  have hgcard_nat : (g.roots.filter (· ≤ x)).card ≤ 1 := by
-    calc
-      (g.roots.filter (· ≤ x)).card ≤ g.roots.card :=
-        Multiset.card_le_card (Multiset.filter_le _ _)
-      _ = g.natDegree := Polynomial.splits_iff_card_roots.mp hg
-      _ = f.natDegree := hdeg
-      _ ≤ 1 := hfdeg
-  have hfcard : ((f.roots.filter (· ≤ x)).card : ℤ) ≤ 1 := by exact_mod_cast hfcard_nat
-  have hgcard : ((g.roots.filter (· ≤ x)).card : ℤ) ≤ 1 := by exact_mod_cast hgcard_nat
-  have hfnonneg : (0 : ℤ) ≤ (f.roots.filter (· ≤ x)).card := by
-    exact_mod_cast Nat.zero_le (f.roots.filter (· ≤ x)).card
-  have hgnonneg : (0 : ℤ) ≤ (g.roots.filter (· ≤ x)).card := by
-    exact_mod_cast Nat.zero_le (g.roots.filter (· ≤ x)).card
+  have h₁ := Multiset.card_le_card (Multiset.filter_le (· ≤ x) f.roots)
+  have h₂ := Multiset.card_le_card (Multiset.filter_le (· ≤ x) g.roots)
+  have h₃ := Polynomial.splits_iff_card_roots.mp hf
+  have h₄ := Polynomial.splits_iff_card_roots.mp hg
   constructor <;> lia
 
 /-- Low-degree base case for the upper-threshold same-degree root-count

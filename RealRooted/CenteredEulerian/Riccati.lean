@@ -62,29 +62,15 @@ lemma riccati_coeff {c : ℝ} {G : ℝ⟦X⟧} (hG : Riccati c G) (m : ℕ) :
 /-- Uniqueness of solutions of the Riccati equation. -/
 theorem riccati_unique {c : ℝ} {G H : ℝ⟦X⟧} (hG : Riccati c G) (hH : Riccati c H)
     (h0 : constantCoeff G = constantCoeff H) : G = H := by
-  have key : ∀ n, ∀ i ≤ n, coeff i G = coeff i H := by
-    intro n
-    induction n with
-    | zero =>
-      intro i hi
-      rw [Nat.le_zero.mp hi, coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply,
-        h0]
-    | succ m ih =>
-      intro i hi
-      rcases Nat.lt_or_ge i (m + 1) with h | h
-      · exact ih i (by lia)
-      have hi' : i = m + 1 := by lia
-      subst hi'
-      have eG := riccati_coeff hG m
-      have eH := riccati_coeff hH m
-      rw [coeff_sq_congr ih] at eG
-      have hm1 : coeff (m - 1) G = coeff (m - 1) H := ih (m - 1) (by lia)
-      rw [hm1] at eG
-      have hne : (m : ℝ) + 1 ≠ 0 := by positivity
-      have : coeff (m + 1) G * (m + 1) = coeff (m + 1) H * (m + 1) := by rw [eG, eH]
-      exact mul_right_cancel₀ hne this
   ext n
-  exact key n n le_rfl
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | m
+    · simpa using h0
+    · have eG := riccati_coeff hG m
+      have eH := riccati_coeff hH m
+      rw [coeff_sq_congr fun i hi => ih i (by lia), ih (m - 1) (by lia)] at eG
+      exact mul_right_cancel₀ (by positivity : (m : ℝ) + 1 ≠ 0) (by rw [eG, eH])
 
 /-! ### The Möbius step -/
 

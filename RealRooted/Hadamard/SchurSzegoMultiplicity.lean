@@ -47,23 +47,15 @@ theorem schurSzegoComp_X_mul (N : ℕ) (f g : ℝ[X]) :
   · simp [coeff_schurSzegoComp_eq_div]
   · rw [coeff_C_mul, coeff_X_mul, coeff_schurSzegoComp_eq_div, coeff_schurSzegoComp_eq_div,
       coeff_X_mul, coeff_derivative]
-    have h := Nat.add_one_mul_choose_eq N k
     have hc : ((N + 1).choose (k + 1) : ℝ) * (k + 1) = (N + 1) * N.choose k := by
-      exact_mod_cast h.symm
-    rcases eq_or_ne (N.choose k : ℝ) 0 with h0 | h0
-    · have : ((N + 1).choose (k + 1) : ℝ) = 0 := by
-        rw [h0, mul_zero] at hc
-        rcases mul_eq_zero.mp hc with h1 | h1
-        · exact h1
-        · exact absurd h1 (by positivity)
-      rw [this, h0]
-      simp
+      exact_mod_cast (Nat.add_one_mul_choose_eq N k).symm
+    rcases le_or_gt k N with hk | hk
     · have : ((N + 1).choose (k + 1) : ℝ) ≠ 0 := by
-        intro h1
-        rw [h1, zero_mul] at hc
-        exact mul_ne_zero (by positivity) h0 hc.symm
+        exact_mod_cast (Nat.choose_pos (by lia)).ne'
+      have : (N.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
       field_simp
       linear_combination (-(f.coeff k * g.coeff (k + 1))) * hc
+    · simp [Nat.choose_eq_zero_of_lt hk, Nat.choose_eq_zero_of_lt (by lia : N + 1 < k + 1)]
 
 /-- Composition with `(X - a) ^ n` rescales `g`: `(X - a)ⁿ *ₙ g = (-a)ⁿ g(-X / a)`. -/
 theorem schurSzegoComp_X_sub_C_pow {n : ℕ} {a : ℝ} (ha : a ≠ 0) {g : ℝ[X]}

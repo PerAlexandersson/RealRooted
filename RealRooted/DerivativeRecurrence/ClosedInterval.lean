@@ -84,22 +84,17 @@ theorem rootMultiplicity_derivativeStep_of_eval_eq_zero {f u v : ℝ[X]} {e : �
         then f.rootMultiplicity e + 1 else f.rootMultiplicity e := by
   obtain ⟨q, H, -, hqeval, -, hHpos, hqH, -, hFfactor, hHeval⟩ :=
     derivativeStep_endpoint_cofactor hf hF hdeg hinter hv
-  have hq0 : q.rootMultiplicity e = 0 := rootMultiplicity_eq_zero hqeval
-  have hm : H.rootMultiplicity e =
-      if u.eval e + f.rootMultiplicity e * v.derivative.eval e = 0 then 1 else 0 := by
-    split_ifs with heq
-    · have hroot : H.IsRoot e := by simp [IsRoot.def, hHeval, heq]
-      have hpos := (rootMultiplicity_pos hHpos.ne_zero).2 hroot
-      have hle := (hqH.rootMultiplicity_bounds e).2
-      rw [hq0] at hle
-      lia
-    · apply rootMultiplicity_eq_zero
-      rw [IsRoot.def, hHeval]
-      exact mul_ne_zero heq hqeval
   rw [hFfactor, rootMultiplicity_mul
     (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero e)) hHpos.ne_zero),
-    rootMultiplicity_X_sub_C_pow, hm]
-  split_ifs <;> rfl
+    rootMultiplicity_X_sub_C_pow]
+  split_ifs with heq
+  · have hle := (hqH.rootMultiplicity_bounds e).2
+    have hq0 := rootMultiplicity_eq_zero hqeval
+    have := (rootMultiplicity_pos hHpos.ne_zero).2
+      (show H.IsRoot e by simp [IsRoot.def, hHeval, heq])
+    lia
+  · rw [rootMultiplicity_eq_zero (p := H) (by simpa [IsRoot.def, hHeval] using ⟨heq, hqeval⟩)]
+    rfl
 
 /-- The lower endpoint condition for an interlacing derivative step of arbitrary degree. -/
 theorem roots_ge_derivativeStep_iff {f u v : ℝ[X]} {L : ℝ}

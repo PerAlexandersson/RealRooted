@@ -74,16 +74,10 @@ theorem sortedEigenvalues_add_vecMulVec_succ_le {n : ℕ}
     (hB : (A + vecMulVec v (star v)).IsHermitian) (k : Fin n) :
     sortedEigenvalues _ hB k.succ ≤ sortedEigenvalues A hA k.castSucc := by
   obtain ⟨W, hW, hWB⟩ := (courant_fischer 𝕜 _ hB k.succ).1
-  let f : (Fin (n + 1) → 𝕜) →ₗ[𝕜] 𝕜 :=
-    { toFun := fun x => star v ⬝ᵥ x
-      map_add' := dotProduct_add _
-      map_smul' := fun c x => dotProduct_smul c _ x }
-  have hker : n ≤ Module.finrank 𝕜 (LinearMap.ker f) := by
+  let f := dotProductBilin 𝕜 𝕜 (star v)
+  have hdim : (k : ℕ) + 1 ≤ Module.finrank 𝕜 ↥(W ⊓ LinearMap.ker f) := by
     have := LinearMap.finrank_range_add_finrank_ker f
     have := (LinearMap.range f).finrank_le
-    simp_all
-    lia
-  have hdim : (k : ℕ) + 1 ≤ Module.finrank 𝕜 ↥(W ⊓ LinearMap.ker f) := by
     have := Submodule.finrank_sup_add_finrank_inf_eq W (LinearMap.ker f)
     have := (W ⊔ LinearMap.ker f).finrank_le
     simp_all

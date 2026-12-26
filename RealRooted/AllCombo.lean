@@ -270,17 +270,12 @@ lemma simple_pair_of_allComboRealRooted_iterateTDeriv
       HasSimpleRoots (iterateTDeriv eps n g) ∧
       ((iterateTDeriv eps n f).natDegree + 1 = (iterateTDeriv eps n g).natDegree ∨
         (iterateTDeriv eps n f).natDegree = (iterateTDeriv eps n g).natDegree) := by
-  dsimp
-  refine ⟨hall.iterateTDeriv heps _, ?_, ?_, ?_, ?_, ?_⟩
-  · exact ⟨iterateTDeriv_ne_zero hf₀, splits_iterateTDeriv heps hf⟩
-  · exact ⟨iterateTDeriv_ne_zero hg₀, splits_iterateTDeriv heps hg⟩
-  · exact
-      hasSimpleRoots_iterateTDeriv_of_natDegree_le
-        (eps := eps) (n := max f.natDegree g.natDegree) heps hf₀ hf (Nat.le_max_left _ _)
-  · exact
-      hasSimpleRoots_iterateTDeriv_of_natDegree_le
-        (eps := eps) (n := max f.natDegree g.natDegree) heps hg₀ hg (Nat.le_max_right _ _)
-  · simpa using hdeg
+  exact ⟨hall.iterateTDeriv heps _,
+    ⟨iterateTDeriv_ne_zero hf₀, splits_iterateTDeriv heps hf⟩,
+    ⟨iterateTDeriv_ne_zero hg₀, splits_iterateTDeriv heps hg⟩,
+    hasSimpleRoots_iterateTDeriv_of_natDegree_le heps hf₀ hf (Nat.le_max_left _ _),
+    hasSimpleRoots_iterateTDeriv_of_natDegree_le heps hg₀ hg (Nat.le_max_right _ _),
+    by simpa using hdeg⟩
 
 lemma allComboRealRooted_eq_zero_or_isRealRooted_and_hasSimpleRoots_iterateTDeriv
     {f g : ℝ[X]} (hall : AllComboRealRooted f g)

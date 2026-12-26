@@ -108,26 +108,15 @@ theorem shiftAction_indexMul_sub (p : R[X]) (u : ℕ → R) :
       shiftAction (X * p.derivative) u := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      simp only [shiftAction, map_add, mul_add]
-      ext n
-      have hp' := congr_fun hp n
-      have hq' := congr_fun hq n
-      simp only [shiftAction, LinearMap.add_apply, Pi.add_apply, Pi.sub_apply,
-        indexMul_apply] at hp' hq' ⊢
-      linear_combination hp' + hq'
+    simp only [shiftAction, mul_add, map_add, LinearMap.add_apply] at hp hq ⊢
+    rw [← hp, ← hq]
+    abel
   | monomial k a =>
-      ext n
-      simp only [shiftAction_monomial_apply, Pi.smul_apply, smul_eq_mul,
-        forwardShift_pow_apply, indexMul_apply, Pi.sub_apply, derivative_monomial]
-      by_cases hk : k = 0
-      · simp only [hk, add_zero, zero_tsub, Nat.cast_zero, mul_zero, monomial_zero_right,
-          shiftAction_zero, LinearMap.zero_apply, Pi.zero_apply]
-        ring
-      · rw [X_mul_monomial, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hk),
-          shiftAction_monomial_apply]
-        simp only [Pi.smul_apply, smul_eq_mul, forwardShift_pow_apply]
-        simp only [Nat.cast_add]
-        ring
+    ext n
+    rcases k with _ | k
+    · simp [-monomial_zero_left, shiftAction_monomial_apply, derivative_monomial]
+    · simp [shiftAction_monomial_apply, forwardShift_pow_apply, X_mul_monomial]
+      ring
 
 /-- The commutator form of `shiftAction_indexMul_sub`. -/
 theorem shiftAction_indexMul (p : R[X]) (u : ℕ → R) :

@@ -92,24 +92,16 @@ theorem roots_nonpos_of_splits_comp_neg_X_sq {p : ℝ[X]}
   by_contra hr0
   have hrpos : 0 < r := lt_of_not_ge hr0
   have hp0 : p ≠ 0 := Polynomial.ne_zero_of_mem_roots hr
-  have hrroot : p.IsRoot r := (Polynomial.mem_roots hp0).mp hr
   let w : ℂ := Complex.I * (Real.sqrt r : ℂ)
-  have hwim : 0 < w.im := by simp [w, Real.sqrt_pos.2 hrpos]
   have hwsquare : -(w ^ 2) = (r : ℂ) := by
-    dsimp [w]
-    rw [mul_pow, Complex.I_sq]
-    norm_num
-    exact_mod_cast Real.sq_sqrt hrpos.le
-  have hwroot :
-      (complexify (p.comp (-(X ^ 2)))).eval w = 0 := by
-    simp only [complexify, Polynomial.map_comp, Polynomial.map_neg,
-      Polynomial.map_pow, Polynomial.map_X, Polynomial.eval_comp,
-      Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [hwsquare, ← complexify, eval_complexify_ofReal]
-    exact_mod_cast hrroot
-  exact
-    (isUpperHalfPlaneStable_complexify_of_splits h
-      (comp_neg_X_sq_ne_zero hp0)) w hwim hwroot
+    simp [w, mul_pow, ← Complex.ofReal_pow, Real.sq_sqrt hrpos.le]
+  refine isUpperHalfPlaneStable_complexify_of_splits h (comp_neg_X_sq_ne_zero hp0) w
+    (by simp [w, Real.sqrt_pos.2 hrpos]) ?_
+  simp only [complexify, Polynomial.map_comp, Polynomial.map_neg, Polynomial.map_pow,
+    Polynomial.map_X, Polynomial.eval_comp, Polynomial.eval_neg, Polynomial.eval_pow,
+    Polynomial.eval_X]
+  rw [hwsquare, ← complexify, eval_complexify_ofReal]
+  exact_mod_cast (Polynomial.mem_roots hp0).mp hr
 
 /-- If `p` splits over the reals and all its roots are nonpositive, then `p(-X²)` splits. -/
 theorem Polynomial.Splits.comp_neg_X_sq_of_roots_nonpos {p : ℝ[X]} (hp : p.Splits)
