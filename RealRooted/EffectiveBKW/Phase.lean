@@ -100,26 +100,17 @@ theorem exists_alternating (hJ : OrdConnected J) {n N K : ℕ} {L : ℤ}
       ∀ j, 0 < (-1 : ℝ) ^ (L + (j.val : ℤ)) * (P n).eval (s j) := by
   have hsub : Icc a b ⊆ J := hJ.out ha hb
   let c : Fin (K + 1) → ℝ := fun j ↦ ((L : ℝ) + j.val) * Real.pi
-  have hcm : StrictMono c := by
-    intro i j hij
+  have hcm : StrictMono c := fun i j hij ↦ by
     dsimp [c]
-    have hij' : (i.val : ℝ) < j.val := by exact_mod_cast hij
-    exact mul_lt_mul_of_pos_right (by linarith) Real.pi_pos
-  have hcb (j : Fin (K + 1)) : φ b < c j := by
-    dsimp [c]
-    have hj : 0 ≤ (j.val : ℝ) := Nat.cast_nonneg _
-    nlinarith [mul_nonneg hj Real.pi_pos.le]
-  have hca (j : Fin (K + 1)) : c j < φ a := by
-    dsimp [c]
-    have hj : (j.val : ℝ) ≤ K := by exact_mod_cast (Nat.le_of_lt_succ j.isLt)
-    nlinarith [mul_le_mul_of_nonneg_right hj Real.pi_pos.le]
+    gcongr
+    exact_mod_cast hij
   obtain ⟨s, hs, hspec⟩ := exists_strictAnti_eq_of_continuousOn hab (hc.mono hsub) c hcm
-    hcb hca
-  refine ⟨s, hs, fun j ↦ hsub (Ioo_subset_Icc_self (hspec j).1), ?_⟩
-  intro j
-  have ht := hsub (Ioo_subset_Icc_self (hspec j).1)
-  apply h.sign_at_phase hn ht (hd n hN (s j) ht)
-  rw [hp (s j) ht, (hspec j).2]
+    (fun j ↦ (hlo.trans_eq (by simp [c])).trans_le (hcm.monotone (Fin.zero_le j)))
+    (fun j ↦ (hcm.monotone (Fin.le_last j)).trans_lt (by simpa [c] using hhi))
+  have hsJ j := hsub (Ioo_subset_Icc_self (hspec j).1)
+  refine ⟨s, hs, hsJ, fun j ↦ ?_⟩
+  apply h.sign_at_phase hn (hsJ j) (hd n hN (s j) (hsJ j))
+  rw [hp (s j) (hsJ j), (hspec j).2]
   simp [c, Int.cast_add]
 
 end PairExpansion

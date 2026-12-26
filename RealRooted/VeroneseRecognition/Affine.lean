@@ -220,15 +220,8 @@ theorem existsUnique_affineVeroneseProductRow_of_orderTwo_recurrence
   simp only [sequenceDelta]
   rw [show n + 1 + 1 = n + 2 by lia, hrec n]
   simp only [inv_one, map_one, one_mul, map_add]
-  have hdouble : (C A : ℝ[X]) = C (A / 2) + C (A / 2) := by
-    rw [← Polynomial.C_add]
-    congr 1
-    ring
-  have hsquare : (C (A / 2) : ℝ[X]) ^ 2 = C (A ^ 2 / 4) := by
-    rw [← Polynomial.C_pow]
-    congr 1
-    ring
-  rw [hdouble, ← hsquare]
+  rw [show (C A : ℝ[X]) = C (A / 2) + C (A / 2) by rw [← C_add, add_halves],
+    show (C (A ^ 2 / 4) : ℝ[X]) = C (A / 2) ^ 2 by norm_num [← C_pow, div_pow]]
   ring
 
 /-- For order two, the reconstructed affine seed is determined by the first

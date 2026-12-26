@@ -322,34 +322,26 @@ theorem existsUnique_normalForm_of_commute (d : ℕ) (q : ℕ → ℝ[X])
     (hA : Commute (Veronese.differentialSum d q) weightedDerivative) :
     ∃! cv : ℝ × ℝ[X], Veronese.differentialSum d q = normalForm cv.1 cv.2 := by
   let A := Veronese.differentialSum d q
-  have hw : (X * (X + 1) : ℝ[X]) ≠ 0 :=
-    mul_ne_zero X_ne_zero (by simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero)
   have hder : (A 1).derivative = 0 := by
     have he := congrArg (fun T : Module.End ℝ ℝ[X] => T 1) hA.eq
     simp only [mul_apply_eq_comp, weightedDerivative_apply, derivative_one, mul_zero,
       map_zero] at he
-    exact (mul_eq_zero.mp he.symm).resolve_left hw
+    exact (mul_eq_zero.mp he.symm).resolve_left
+      (mul_ne_zero X_ne_zero (by simpa using (monic_X_add_C (1 : ℝ)).ne_zero))
   let c := (A 1).coeff 0
   have h1 : A 1 = C c := eq_C_of_derivative_eq_zero hder
   have heval (r : ℝ) (hr : r = 0 ∨ r = -1) : (A X - C c * X).IsRoot r := by
-    have h := eval_eq_mul_eval_of_commute d q hA hr X
-    change (A X).eval r = (A 1).eval r * X.eval r at h
-    rw [h1, eval_C, eval_X] at h
-    simpa only [IsRoot.def, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using h
-  have hcop : IsCoprime (X : ℝ[X]) (X + 1) := ⟨-1, 1, by ring⟩
-  have hdiv : X * (X + 1) ∣ A X - C c * X := by
-    apply hcop.mul_dvd
-    · simpa only [C_0, sub_zero] using dvd_iff_isRoot.mpr (heval 0 (Or.inl rfl))
-    · simpa only [C_neg, C_1, sub_neg_eq_add] using
-        dvd_iff_isRoot.mpr (heval (-1) (Or.inr rfl))
-  obtain ⟨v, hv⟩ := hdiv
-  have heq : A = normalForm c v := by
-    apply eq_of_commute_of_one_X hA (normalForm_commute c v)
-    · rw [normalForm_one, h1]
-    · rw [normalForm_X]
-      linear_combination hv
-  refine ⟨(c, v), heq, ?_⟩
-  exact fun cv hcv => normalForm_injective (hcv.symm.trans heq)
+    have h : (A X).eval r = (A 1).eval r * X.eval r := eval_eq_mul_eval_of_commute d q hA hr X
+    simpa [h1, sub_eq_zero] using h
+  obtain ⟨v, hv⟩ : X * (X + 1) ∣ A X - C c * X :=
+    IsCoprime.mul_dvd (show IsCoprime (X : ℝ[X]) (X + 1) from ⟨-1, 1, by ring⟩)
+      (by simpa using dvd_iff_isRoot.mpr (heval 0 (Or.inl rfl)))
+      (by simpa using dvd_iff_isRoot.mpr (heval (-1) (Or.inr rfl)))
+  have heq : A = normalForm c v :=
+    eq_of_commute_of_one_X hA (normalForm_commute c v) (by rw [normalForm_one, h1]) (by
+      rw [normalForm_X]
+      linear_combination hv)
+  exact ⟨(c, v), heq, fun cv hcv => normalForm_injective (hcv.symm.trans heq)⟩
 
 /-- The zero-scalar normal form is linear in its kernel. -/
 theorem normalForm_zero_add (u v : ℝ[X]) :
@@ -390,29 +382,19 @@ theorem exists_aeval_eq_normalForm (c : ℝ) (v : ℝ[X]) :
     ∃ F : ℝ[X], aeval weightedDerivative F = normalForm c v := by
   have htransform (p : ℝ[X]) :
       ∃ F : ℝ[X], aeval weightedDerivative F = normalForm 0 (betaTransform 2 p) := by
-    induction p using Polynomial.induction_on with
-    | C a =>
-      refine ⟨C a * X, ?_⟩
-      rw [map_mul, aeval_C, aeval_X, betaTransform_C, normalForm_zero_C,
+    refine Polynomial.induction_on p (fun a => ⟨C a * X, ?_⟩)
+      (fun p q ⟨F, hF⟩ ⟨G, hG⟩ => ⟨F + G, ?_⟩) fun n a ⟨F, hF⟩ => ⟨(X - 1) * F, ?_⟩
+    · rw [map_mul, aeval_C, aeval_X, betaTransform_C, normalForm_zero_C,
         Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
-    | add p q hp hq =>
-      obtain ⟨F, hF⟩ := hp
-      obtain ⟨G, hG⟩ := hq
-      exact ⟨F + G, by rw [map_add, hF, hG, betaTransform_add, normalForm_zero_add]⟩
-    | monomial n a ih =>
-      obtain ⟨F, hF⟩ := ih
-      refine ⟨(X - 1) * F, ?_⟩
-      rw [map_mul, map_sub, aeval_X, map_one, hF,
-        show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring,
-        normalForm_betaTransform_X_mul]
+    · rw [map_add, hF, hG, betaTransform_add, normalForm_zero_add]
+    · rw [map_mul, map_sub, aeval_X, map_one, hF,
+        show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring, normalForm_betaTransform_X_mul]
   obtain ⟨p, hp⟩ := betaTransform_surjective (by norm_num : (0 : ℝ) < 2) v
   obtain ⟨F, hF⟩ := htransform p
   refine ⟨C c + F, ?_⟩
   rw [map_add, aeval_C, hF, hp]
-  apply LinearMap.ext
-  intro h
-  simp only [LinearMap.add_apply, Module.algebraMap_end_apply, smul_eq_C_mul,
-    normalForm_apply, map_zero, zero_mul, zero_add]
+  ext h
+  simp [normalForm_apply]
 
 /-- The polynomial centralizer theorem: a commuting finite-order differential operator
 is a polynomial in `D = x(x+1)d/dx`. -/

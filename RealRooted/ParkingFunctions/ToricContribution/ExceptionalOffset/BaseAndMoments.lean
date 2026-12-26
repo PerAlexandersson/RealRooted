@@ -360,31 +360,15 @@ theorem exceptionalEndpointNumerator_eval_parameterRoot
     (m ε j : ℕ) (hj : j < m) :
     (exceptionalEndpointNumerator m ε).eval
         ((ε : ℝ) + 1 / 2 + j) = 0 := by
-  let γ : ℝ := ε + 1 / 2 + j
-  have hγpos : 0 < γ := by
-    dsimp only [γ]
+  have hden : ∀ k ∈ Finset.range (m + 1), ((ε : ℝ) + 1 / 2 + j) + k ≠ 0 := fun k _ => by
     positivity
-  have hden : ∀ k ∈ Finset.range (m + 1), γ + k ≠ 0 := by
-    intro k _
-    positivity
-  rw [← exceptionalEulerInverse_eval_one_mul_endpointDenominator
-    m ε hden]
-  have hsum := exceptionalBase_partialFraction_eq_zero m ε j hj
-  have hendpoint : (exceptionalEulerInverse m ε γ).eval 1 = 0 := by
-    rw [exceptionalEulerInverse_eval_one_eq_sum]
-    rw [show (∑ k ∈ Finset.range (m + 1),
-        exceptionalBaseCoeff m ε k * (γ / (γ + k))) =
-      γ * ∑ k ∈ Finset.range (m + 1),
-        exceptionalBaseCoeff m ε k / (γ + k) by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro k hk
-          ring]
-    have hsum' : ∑ k ∈ Finset.range (m + 1),
-        exceptionalBaseCoeff m ε k / (γ + k) = 0 := by
-      simpa only [γ, add_assoc, add_left_comm, add_comm] using hsum
-    rw [hsum', mul_zero]
-  rw [hendpoint, zero_mul]
+  rw [← exceptionalEulerInverse_eval_one_mul_endpointDenominator m ε hden,
+    exceptionalEulerInverse_eval_one_eq_sum]
+  have h := exceptionalBase_partialFraction_eq_zero m ε j hj
+  simp only [fun k : ℕ => show (ε : ℝ) + 1 / 2 + k + j = ε + 1 / 2 + j + k by ring] at h
+  refine mul_eq_zero_of_left ?_ _
+  rw [← mul_zero ((ε : ℝ) + 1 / 2 + j), ← h, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun k _ => by ring
 
 private theorem prod_range_erase_natCast_sub
     (m r : ℕ) (hr : r ≤ m) :
@@ -878,28 +862,13 @@ theorem exceptionalEulerInverse_signedMomentIdentity
       -(exceptionalEulerInverse m ε γ).eval 1 *
         ∫ x in Ioi (1 : ℝ),
           p.eval x * x ^ ((ε : ℝ) + 1 / 2 - γ - 1) := by
-  have hα := neg_one_lt_exceptionalAlpha ε
-  have hExterior :
-      (ε : ℝ) + 1 / 2 + p.natDegree < γ := by
-    have : (p.natDegree : ℝ) + 1 ≤ m := by exact_mod_cast (show p.natDegree + 1 ≤ m by lia)
+  have hExterior : (ε : ℝ) + 1 / 2 + p.natDegree < γ := by
+    have : (p.natDegree : ℝ) + 1 ≤ m := by exact_mod_cast hp
     linarith
-  calc
-    (∫ x : ℝ in 0..1,
-        (exceptionalEulerInverse m ε γ * p).eval x *
-          x ^ ((ε : ℝ) - 1 / 2)) =
-        shiftedJacobiFunctional ((ε : ℝ) - 1 / 2) 0
-          (exceptionalEulerInverse m ε γ * p) := by
-      rw [shiftedJacobiFunctional_eq_integral hα (by norm_num)]
-      simp [shiftedJacobiIntegrand, shiftedJacobiWeight]
-    _ = -(exceptionalEulerInverse m ε γ).eval 1 *
-          exceptionalExteriorFunctional
-            ((ε : ℝ) + 1 / 2) γ p :=
-      shiftedJacobiFunctional_exceptionalEulerInverse_mul_eq
-        m ε p hγ hp
-    _ = -(exceptionalEulerInverse m ε γ).eval 1 *
-          ∫ x in Ioi (1 : ℝ),
-            p.eval x * x ^ ((ε : ℝ) + 1 / 2 - γ - 1) := by
-      rw [exceptionalExteriorFunctional_eq_integral _ _ p hExterior]
+  rw [← exceptionalExteriorFunctional_eq_integral _ _ p hExterior,
+    ← shiftedJacobiFunctional_exceptionalEulerInverse_mul_eq m ε p hγ hp,
+    shiftedJacobiFunctional_eq_integral (neg_one_lt_exceptionalAlpha ε) (by norm_num)]
+  simp [shiftedJacobiIntegrand, shiftedJacobiWeight]
 
 end ToricContribution
 end ParkingFunctions

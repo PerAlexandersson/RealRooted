@@ -271,30 +271,24 @@ theorem exists_first_eigenvector (n : ℕ) (hn : 2 ≤ n) :
     ∃ v : Fin (n - 1) → ℝ, v ≠ 0 ∧
       monicPolynomial n v - monicPolynomial n 0 = (X + 1) ^ (n - 1) ∧
       linearPart n v = eigenvalue n 0 • v := by
-  have hX1 : (X + 1 : ℝ[X]) = X - C (-1) := by simp
-  have hTd : ((X + 1 : ℝ[X]) ^ (n - 1)).natDegree ≤ n - 1 := by
-    rw [hX1, natDegree_pow, natDegree_X_sub_C, mul_one]
+  have hTd : ((X + 1 : ℝ[X]) ^ (n - 1)).natDegree ≤ n - 1 := by simp
   obtain ⟨v, hv⟩ := exists_v_of_T n hn ((X + 1) ^ (n - 1)) hTd (by
     simp [zero_pow (show n - 1 ≠ 0 by lia)])
-  refine ⟨v, ?_, by rw [monicPolynomial_sub, hv], ?_⟩
-  · rintro rfl
-    rw [Tv_zero, hX1] at hv
-    exact pow_ne_zero _ (X_sub_C_ne_zero _) hv.symm
+  refine ⟨v, fun h => ?_, by rw [monicPolynomial_sub, hv], ?_⟩
+  · rw [h, Tv_zero] at hv
+    exact pow_ne_zero _ (X_add_C_ne_zero 1) hv.symm
   · have hG : Gv n v = 1 - X := by
       rw [Gv_eq_Psi n hn, hv]
       refine eq_of_eval_eq_off _ _ {1} fun y hy => ?_
       have hy' : y ≠ 1 := by simpa using hy
       have hy'' : 1 - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hy')
-      rw [Psi_eval n _ (hTd.trans (by lia)) y hy']
-      simp only [eval_pow, eval_add, eval_X, eval_one, eval_sub]
-      have e1 : y / (1 - y) + 1 = 1 / (1 - y) := by field_simp; ring
-      rw [e1, show (1 - y) ^ n = (1 - y) ^ (n - 1) * (1 - y) by
-        rw [← pow_succ]; congr 1; lia, mul_comm ((1 - y) ^ (n - 1)), mul_assoc, ← mul_pow,
-        mul_one_div_cancel hy'', one_pow, mul_one]
-    have e0 := eigenvalue_spec n 0 (by lia)
-    apply linearPart_eigen_of_bern n hn v _ e0.1
-    rw [e0.2, zero_add, mu_one n (by lia), hG, map_sub, bernOp_one n (by lia),
-      bernOp_X n (by lia), one_smul]
+      simp only [Psi_eval n _ (hTd.trans (by lia)) y hy', eval_pow, eval_add, eval_X, eval_one,
+        eval_sub]
+      rw [div_add_one hy'', add_sub_cancel, ← pow_sub_one_mul (by lia : n ≠ 0), mul_right_comm,
+        ← mul_pow, mul_div_cancel₀ _ hy'', one_pow, one_mul]
+    apply linearPart_eigen_of_bern n hn v _ (eigenvalue_spec n 0 (by lia)).1
+    rw [(eigenvalue_spec n 0 (by lia)).2, zero_add, mu_one n (by lia), hG, map_sub,
+      bernOp_one n (by lia), bernOp_X n (by lia), one_smul]
 
 /-! ## Reduced eigenpolynomials -/
 
