@@ -142,28 +142,17 @@ theorem IsPolyaFreqSeq.exists_inverse {a : ℕ → ℝ} (h : IsPolyaFreqSeq a) (
 theorem IsPolyaFreqSeq.eq_zero_of_ge {a : ℕ → ℝ} (h : IsPolyaFreqSeq a)
     (h0 : a 0 = 1) {m n : ℕ}
     (hm : a m = 0) (hmn : m ≤ n) : a n = 0 := by
-  classical
-  have hex : ∃ m, a m = 0 := ⟨m, hm⟩
-  set m0 := Nat.find hex with hm0
-  have hm0z : a m0 = 0 := Nat.find_spec hex
-  have hm0le : m0 ≤ m := Nat.find_min' hex hm
-  have hm0pos : 0 < m0 := by
-    rcases Nat.eq_zero_or_pos m0 with h' | h'
-    · rw [h'] at hm0z; rw [h0] at hm0z; exact absurd hm0z one_ne_zero
-    · exact h'
-  have hprev : 0 < a (m0 - 1) := by
-    have hne : a (m0 - 1) ≠ 0 := Nat.find_min hex (by lia)
-    exact lt_of_le_of_ne (h.nonneg _) (Ne.symm hne)
-  have hm0n : m0 ≤ n := by lia
-  rcases hm0n.lt_or_eq with hlt | heq
-  · have := h.minor2 (p := m0) (q := n) (s := 1) hlt (by lia) one_pos
-    rw [hm0z, zero_mul] at this
-    have h2 := h.nonneg n
-    have : a n ≤ 0 := by
-      by_contra hc; push Not at hc
-      linarith [mul_pos hprev hc]
-    linarith
-  · rw [← heq]; exact hm0z
+  induction m using Nat.strong_induction_on generalizing n with
+  | _ m ih =>
+    rcases m.eq_zero_or_pos with rfl | hm0
+    · simp [h0] at hm
+    rcases (h.nonneg (m - 1)).eq_or_lt with hprev | hprev
+    · exact ih (m - 1) (by lia) hprev.symm (by lia)
+    rcases hmn.lt_or_eq with hlt | rfl
+    · have := h.minor2 (p := m) (q := n) (s := 1) hlt hm0 one_pos
+      rw [hm, zero_mul] at this
+      nlinarith [h.nonneg n]
+    · exact hm
 
 /-- The generating function converges absolutely on the disc `a 1 * ‖z‖ < 1`. -/
 theorem IsPolyaFreqSeq.summable_genFun {a : ℕ → ℝ} (h : IsPolyaFreqSeq a)

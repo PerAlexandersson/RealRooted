@@ -103,29 +103,19 @@ private def A119308Coeff (n k : ℕ) : ℝ :=
       (Nat.choose (n + 1) (k + 1) : ℝ)) /
     ((n : ℝ) + 1)
 
-private lemma A119308Coeff_eq_factorial (n k : ℕ) (hk : k < n) :
+private theorem A119308Coeff_eq_factorial (n k : ℕ) (hk : k < n) :
     A119308Coeff n k =
       ((Nat.factorial n : ℝ) * (Nat.factorial (n + 1) : ℝ) *
         (((2 * n + 2 - k : ℕ) : ℝ))) /
       ((Nat.factorial k : ℝ) * (Nat.factorial (k + 2) : ℝ) *
         (Nat.factorial (n + 1 - k) : ℝ) * (Nat.factorial (n - k) : ℝ)) := by
   unfold A119308Coeff
-  have hk0 : k ≤ n + 1 := by lia
-  have hk1 : k + 1 ≤ n + 1 := by lia
-  have hk2 : k + 2 ≤ n + 1 := by lia
-  rw [Nat.cast_choose ℝ hk0, Nat.cast_choose ℝ hk2,
-    Nat.cast_choose ℝ hk1]
-  have hsub0 : n + 1 - k = n - k + 1 := by lia
-  have hsub1 : n + 1 - (k + 1) = n - k := by lia
-  have hsub2 : n + 1 - (k + 2) = n - k - 1 := by lia
-  rw [hsub0, hsub1, hsub2, factorial_succ_cast n,
-    factorial_succ_cast k, factorial_succ_succ_cast k,
-    factorial_succ_cast (n - k)]
-  have hnk : n - k ≠ 0 := by lia
-  rw [factorial_cast_pred hnk]
-  have hfac : ∀ m : ℕ, (Nat.factorial m : ℝ) ≠ 0 :=
-    fun m => Nat.cast_ne_zero.mpr (Nat.factorial_pos m).ne'
-  field_simp [hfac]
+  rw [Nat.cast_choose ℝ (by lia : k ≤ n + 1), Nat.cast_choose ℝ (by lia : k + 2 ≤ n + 1),
+    Nat.cast_choose ℝ (by lia : k + 1 ≤ n + 1), show n + 1 - k = n - k + 1 by lia,
+    show n + 1 - (k + 1) = n - k by lia, show n + 1 - (k + 2) = n - k - 1 by lia,
+    factorial_succ_cast n, factorial_succ_cast k, factorial_succ_succ_cast k,
+    factorial_succ_cast (n - k), factorial_cast_pred (by lia : n - k ≠ 0)]
+  field_simp
   rw [Nat.cast_sub (by lia : k ≤ 2 * n + 2), Nat.cast_sub (by lia : k ≤ n)]
   grind
 

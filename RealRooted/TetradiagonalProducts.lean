@@ -121,25 +121,17 @@ theorem IsNonnegativeLowerSplit.matrix_eq {ell m a b : ℕ → ℝ}
       Matrix.lowerBidiagonalFin n (fun _ => 1) a *
         Matrix.lowerBidiagonalFin n (fun _ => 1) b := by
   have hu : Matrix.upperBidiagonalFin n (fun _ => (1 : ℝ)) (fun _ => 0) = 1 := by
-    ext i j
+    ext
     simp [Matrix.upperBidiagonalFin_apply, Matrix.one_apply]
-  have he := Matrix.threeBidiagonalProduction_apply
-    (fun _ => (1 : ℝ)) a (fun _ => 1) b (fun _ => 1) (fun _ => 0)
   ext i j
-  have he' := he n i j
-  simp only [Matrix.threeBidiagonalProduction, hu, mul_one] at he'
-  rw [he']
+  have he := Matrix.threeBidiagonalProduction_apply (fun _ => (1 : ℝ)) a (fun _ => 1) b
+    (fun _ => 1) (fun _ => 0) n i j
+  simp only [Matrix.threeBidiagonalProduction, hu, mul_one] at he
+  rw [he]
   simp only [lowerTwoBandMatrix, Matrix.bandedLowerHessenberg_apply]
-  split_ifs with hdiag hsuper hsub htwo
-  · cases i.val <;> simp [Matrix.threeBidiagonalDiag]
-  · simp
-  · cases hj : j.val with
-    | zero => simpa [Matrix.threeBidiagonalSub, hj, hsub] using (h.2.2.1 0).symm
-    | succ k =>
-        simp [Matrix.threeBidiagonalSub, hj, hsub, ← h.2.2.1]
-  · rw [show i.val - 1 = j.val + 1 by lia]
-    simpa using (h.2.2.2 j.val).symm
-  · rfl
+  obtain ⟨-, -, hs, hp⟩ := h
+  rcases i with ⟨_ | i, hi⟩ <;> rcases j with ⟨_ | j, hj⟩ <;>
+    simp [Matrix.threeBidiagonalDiag, Matrix.threeBidiagonalSub] <;> split_ifs <;> simp_all
 
 /-- Scalar reconstruction and a successful lower split supply every finite
 lower-lower-upper factorization with the same factor sequences. -/

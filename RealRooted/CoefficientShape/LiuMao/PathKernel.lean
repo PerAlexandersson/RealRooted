@@ -677,28 +677,23 @@ theorem Cmat_rr2 (ha : GLC a) (hb : GLC b) (d1 d2 : ℕ) {r₁ r₂ s₁ s₂ : 
 theorem Cmat_col_glc (ha : GLC a) (hb : GLC b) (d1 d2 s : ℕ) :
     GLC (fun r => Cmat a b d1 d2 r s) := by
   set g : ℕ → ℝ := fun i => ∑ j ∈ range (d1 + 1), Hk d1 d2 i j * toep b s j with hg
-  have hw : LCNIZ d1 (fun k => toep b s (d1 - k)) := ((hb.window s).lcniz d1).rev
-  have hpk := pathKernel_LCNIZ d2 d1 hw
   have hgl : LCNIZ d2 g := by
-    apply hpk.congr; intro i hi; simp only [hg]; rw [← sum_range_reflect]
-    apply sum_congr rfl; intro j hj
-    rw [mem_range] at hj
-    rw [show d1 + 1 - 1 - j = d1 - j by lia, show d1 - (d1 - j) = j by lia]
-    unfold Hk
-    rw [ite_eq_left ⟨hi, by lia⟩, show i + (d1 - j) = d1 + i - j by lia,
-      show d2 - i + j = d2 + j - i by lia]
-    rw [show d2 + j - i = (d2 - i) + j by lia, Nat.choose_symm_add]
-  have hconv := hgl.glc_trunc.conv ha
-  have heq : (fun r => Cmat a b d1 d2 r s) = Hoggar.conv (trunc d2 g) a := by
+    refine (pathKernel_LCNIZ d2 d1 ((hb.window s).lcniz d1).rev).congr fun i hi => ?_
+    simp only [hg]
+    rw [← sum_range_reflect]
+    refine sum_congr rfl fun j hj => ?_
+    have := mem_range.1 hj
+    rw [show d1 + 1 - 1 - j = d1 - j by lia, show d1 - (d1 - j) = j by lia, Hk,
+      ite_eq_left ⟨hi, by lia⟩, show i + (d1 - j) = d1 + i - j by lia,
+      show d2 + j - i = d2 - i + j by lia, Nat.choose_symm_add]
+  have hz : ∀ k, d2 < k → g k = 0 := fun k hk =>
+    sum_eq_zero fun j _ => by simp [Hk, not_le.2 hk]
+  have heq : (fun r => Cmat a b d1 d2 r s) = Hoggar.conv g a := by
     funext r
-    rw [conv_eq_sum_toep_of_support a (trunc d2 g) d2 r
-      (fun i hi => by unfold trunc; rw [ite_eq_right (by lia)])]
-    unfold Cmat
-    apply sum_congr rfl; intro i hi
-    rw [mem_range] at hi
-    rw [trunc_eq_of_le _ (by lia), hg, mul_sum]
-    apply sum_congr rfl; intro j _; ring
-  rw [heq]; exact hconv
+    rw [conv_eq_sum_toep_of_support a g d2 r hz]
+    simp only [Cmat, hg, mul_sum]
+    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
+  exact heq ▸ (hgl.glc hz).conv ha
 
 /-- Row `r` of `C` is `GLC`. -/
 theorem Cmat_row_glc (ha : GLC a) (hb : GLC b) (d1 d2 r : ℕ) :

@@ -146,27 +146,16 @@ theorem eval_derivative_div_eq_neg_sum {f g : ℝ[X]} (hgs : g.Splits) (hgn : g.
   have hg0 : g ≠ 0 := by
     rintro rfl
     simp at hdeg
-  have key : f.derivative.eval x * g.eval x - f.eval x * g.derivative.eval x =
-      ∑ u ∈ g.roots.toFinset,
-        f.eval u / g.derivative.eval u * -(g.eval x ^ 2 / (x - u) ^ 2) := by
-    conv_lhs => rw [eq_sum_C_mul_divByMonic hgs hgn hdeg]
-    rw [derivative_sum, eval_finsetSum, eval_finsetSum, Finset.sum_mul, Finset.sum_mul,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun u hu => ?_
-    have hur : g.IsRoot u := (mem_roots hg0).1 (Multiset.mem_toFinset.1 hu)
-    have hxu : x ≠ u := by
-      rintro rfl
-      exact hx hur
-    have h := eval_derivative_divByMonic_X_sub_C_mul_sub hur hxu
-    simp only [derivative_mul, derivative_C, zero_mul, zero_add, eval_mul, eval_C]
-    linear_combination (f.eval u / g.derivative.eval u) * h
-  rw [key, Finset.sum_div, ← Finset.sum_neg_distrib]
+  conv_lhs => rw [eq_sum_C_mul_divByMonic hgs hgn hdeg]
+  rw [derivative_sum, eval_finsetSum, eval_finsetSum, Finset.sum_mul, Finset.sum_mul,
+    ← Finset.sum_sub_distrib, Finset.sum_div, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun u hu => ?_
   have hur : g.IsRoot u := (mem_roots hg0).1 (Multiset.mem_toFinset.1 hu)
-  have hxu : x - u ≠ 0 := by
-    rintro h
-    exact hx (by rwa [sub_eq_zero.1 h])
-  field_simp
+  have hxu : x - u ≠ 0 := sub_ne_zero.2 fun h => hx (by rwa [h])
+  have h := eval_derivative_divByMonic_X_sub_C_mul_sub hur (sub_ne_zero.1 hxu)
+  simp only [derivative_mul, derivative_C, zero_mul, zero_add, eval_mul, eval_C]
+  rw [div_eq_iff (pow_ne_zero 2 hx)]
+  linear_combination (f.eval u / g.derivative.eval u) * h
 
 /-! ## The Lagrange construction -/
 

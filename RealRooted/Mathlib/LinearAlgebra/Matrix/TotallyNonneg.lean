@@ -99,26 +99,12 @@ protected lemma IsTotallyNonneg.scaleRowsCols {M : Matrix ι ι R}
     (hr : ∀ i, 0 ≤ r i) (hc : ∀ i, 0 ≤ c i) :
     (Matrix.of fun i j => r i * (c j * M i j)).IsTotallyNonneg := by
   intro n rows cols hrows hcols
-  have hmatrix :
-      (Matrix.of fun i j => r i * (c j * M i j)).submatrix rows cols =
-        Matrix.of fun i j =>
-          r (rows i) * (c (cols j) * (M.submatrix rows cols) i j) := by
-    rfl
-  rw [hmatrix]
-  change 0 ≤ (Matrix.of fun i j => r (rows i) * (c (cols j) * M (rows i) (cols j))).det
-  have hrow :
-      (Matrix.of fun i j => r (rows i) * (c (cols j) * M (rows i) (cols j))).det =
-        (∏ i, r (rows i)) *
-          (Matrix.of fun i j => c (cols j) * M (rows i) (cols j)).det :=
-    Matrix.det_mul_column (fun i => r (rows i))
-      (Matrix.of fun i j => c (cols j) * M (rows i) (cols j))
-  rw [hrow]
-  change 0 ≤ (∏ i, r (rows i)) *
-    (Matrix.of fun i j => c (cols j) * (M.submatrix rows cols) i j).det
-  rw [Matrix.det_mul_row (fun j => c (cols j)) (M.submatrix rows cols)]
-  exact mul_nonneg (Finset.prod_nonneg fun i _ => hr (rows i))
-    (mul_nonneg (Finset.prod_nonneg fun j _ => hc (cols j))
-      (hM hrows hcols))
+  refine le_of_le_of_eq (mul_nonneg (Finset.prod_nonneg fun i _ => hr (rows i))
+    (le_of_le_of_eq
+      (mul_nonneg (Finset.prod_nonneg fun j _ => hc (cols j)) (hM hrows hcols))
+      (Matrix.det_mul_row (fun j => c (cols j)) (M.submatrix rows cols)).symm))
+    (Matrix.det_mul_column (fun i => r (rows i))
+      (Matrix.of fun i j => c (cols j) * M (rows i) (cols j))).symm
 
 /-- Every `2 × 2` minor of the entrywise product of two totally nonnegative
 matrices is nonnegative.  The analogous statement is false for larger minors

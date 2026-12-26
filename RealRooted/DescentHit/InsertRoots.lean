@@ -164,29 +164,20 @@ theorem roots_neg_of_strictInterl_of_eval_zero_pos {P T : ℝ[X]} (hPT : StrictI
     (hP : ∀ r ∈ P.roots, r < 0) (hT : HasPosLeadingCoeff T) (h0 : 0 < T.eval 0) :
     ∀ r ∈ T.roots, r < 0 := by
   have hP0 : rootCount P 0 = 0 := by
-    unfold rootCount
-    rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-    intro r hr h
-    linarith [hP r hr]
+    simpa [rootCount, Multiset.filter_eq_nil] using fun r hr => (hP r hr).le
   have hb := (rootCount_bounds_of_strictInterl hPT 0).2
   have hsgn := neg_one_pow_rootCount_mul_eval_pos hPT.2.1.2 hT h0.ne'
-  have hT0 : rootCount T 0 = 0 := by
-    rw [hP0] at hb
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hb with h | h
-    · exact h
-    · rw [h, pow_one] at hsgn
-      linarith
   intro r hr
   by_contra hge
   push Not at hge
-  rcases hge.lt_or_eq with hlt | heq
+  rcases hge.lt_or_eq with hlt | rfl
   · have : 0 < rootCount T 0 := by
       unfold rootCount
       exact Multiset.card_pos_iff_exists_mem.2 ⟨r, Multiset.mem_filter.2 ⟨hr, hlt⟩⟩
-    lia
-  · subst heq
-    have := ((mem_roots hPT.2.1.1).1 hr).eq_zero
+    obtain h : rootCount T 0 = 1 := by lia
+    rw [h, pow_one] at hsgn
     linarith
+  · linarith [((mem_roots hPT.2.1.1).1 hr).eq_zero]
 
 /-- **J5.**  For `q ≥ 1` and `1 ≤ h ≤ M + 1`, inserting `h` preserves the invariant. -/
 theorem rootInv_insertPoly (hq : 1 ≤ q) (hP : RootInv q P)

@@ -134,9 +134,6 @@ private theorem coe_insert_ne_one {q : ℝ} (hq : q ≠ 1) {n h : ℕ} {P : ℝ[
     (hH' : PowerSeries.C (q - 1) * H' =
       PowerSeries.C (q ^ h) * PowerSeries.rescale q H - H) :
     (qPochhammer q (n + 1 + 1) : PowerSeries ℝ) * H' = (insertPoly q (n + 1) h P : ℝ[X]) := by
-  have hq1 : (q - 1) ≠ 0 := sub_ne_zero.2 hq
-  have hC : PowerSeries.C (q - 1) ≠ 0 := fun h0 =>
-    hq1 (PowerSeries.C_injective (by rw [h0, map_zero]))
   have e1 : (qPochhammer q (n + 1 + 1) : PowerSeries ℝ) * PowerSeries.rescale q H =
       (1 - PowerSeries.X) * ((P.comp (C q * X) : ℝ[X]) : PowerSeries ℝ) := by
     rw [qPochhammer_succ' q (n + 1), coe_mul, coe_comp_C_mul_X, coe_comp_C_mul_X, hP, map_mul,
@@ -147,15 +144,12 @@ private theorem coe_insert_ne_one {q : ℝ} (hq : q ≠ 1) {n h : ℕ} {P : ℝ[
     rw [qPochhammer_succ q (n + 1), hP]
     push_cast
     ring
-  refine mul_left_cancel₀ hC ?_
   have hinv : PowerSeries.C (q - 1) * PowerSeries.C (q - 1)⁻¹ = 1 := by
-    rw [← map_mul, mul_inv_cancel₀ hq1, map_one]
-  simp only [insertPoly, hq, ↓reduceIte]
-  push_cast
-  linear_combination (qPochhammer q (n + 1 + 1) : PowerSeries ℝ) * hH' +
-    PowerSeries.C (q ^ h) * e1 - e2 -
-    (PowerSeries.C (q ^ h) * (1 - PowerSeries.X) * ((P.comp (C q * X) : ℝ[X]) : PowerSeries ℝ) -
-      (1 - PowerSeries.C (q ^ (n + 1)) * PowerSeries.X) * (P : PowerSeries ℝ)) * hinv
+    rw [← map_mul, mul_inv_cancel₀ (sub_ne_zero.2 hq), map_one]
+  push_cast [insertPoly, hq, ↓reduceIte]
+  linear_combination (qPochhammer q (n + 1 + 1) : PowerSeries ℝ) * PowerSeries.C (q - 1)⁻¹ * hH' +
+    PowerSeries.C (q ^ h) * PowerSeries.C (q - 1)⁻¹ * e1 - PowerSeries.C (q - 1)⁻¹ * e2 -
+    (qPochhammer q (n + 1 + 1) : PowerSeries ℝ) * H' * hinv
 
 private theorem derivative_one_sub_X_pow (n : ℕ) :
     derivative ((1 - X : ℝ[X]) ^ (n + 1)) = -(C ((n : ℝ) + 1) * (1 - X) ^ n) := by

@@ -31,16 +31,11 @@ theorem IsRealRootedIn.induction_on_X_sub_C {S : Set ℝ} {P : ℝ[X] → Prop}
     (hC : ∀ a : ℝ, a ≠ 0 → P (C a))
     (hstep : ∀ r ∈ S, ∀ q : ℝ[X], IsRealRootedIn S q → P q → P ((X - C r) * q))
     {p : ℝ[X]} (hp : IsRealRootedIn S p) : P p := by
-  suffices h : ∀ n : ℕ, ∀ p : ℝ[X], p.natDegree = n → IsRealRootedIn S p → P p from
-    h _ p rfl hp
-  intro n
-  induction n using Nat.strong_induction_on with
+  induction hn : p.natDegree using Nat.strong_induction_on generalizing p with
   | _ n ih =>
-    intro p hn hp
     by_cases h0 : p.natDegree = 0
-    · rw [eq_C_of_natDegree_eq_zero h0]
-      refine hC _ fun h => hp.ne_zero ?_
-      rw [eq_C_of_natDegree_eq_zero h0, h, map_zero]
+    · obtain ⟨a, rfl⟩ := natDegree_eq_zero.mp h0
+      exact hC a fun h => hp.ne_zero (by simp [h])
     · obtain ⟨r, hr⟩ := hp.splits.exists_eval_eq_zero
         (degree_ne_of_natDegree_ne h0)
       have hfact : (X - C r) * (p /ₘ (X - C r)) = p := mul_divByMonic_eq_iff_isRoot.mpr hr
@@ -51,7 +46,7 @@ theorem IsRealRootedIn.induction_on_X_sub_C {S : Set ℝ} {P : ℝ[X] → Prop}
         rw [natDegree_divByMonic_X_sub_C]
         lia
       rw [← hfact]
-      exact hstep r (hp.mem_of_isRoot hr) _ hq (ih _ hdeg _ rfl hq)
+      exact hstep r (hp.mem_of_isRoot hr) _ hq (ih _ hdeg hq rfl)
 
 /-- A polynomial rooted in the singleton `{r}` is a nonzero constant multiple of a power of
 `X - r`. -/
