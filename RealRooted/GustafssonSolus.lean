@@ -92,34 +92,16 @@ theorem isNonnegLinearForm_gustafssonSolusEntry {n : ℕ}
 theorem hasRowThreshold_gustafssonSolusRow {n : ℕ}
     (phi : Fin n) (dropPivot : Bool) :
     HasRowThreshold (gustafssonSolusRow phi dropPivot) phi.1 := by
-  constructor
-  · simp [gustafssonSolusRow]
-  · intro j
-    let j' : Fin n := ⟨j.1, by simpa [length_gustafssonSolusRow] using j.2⟩
-    have hget :
-        (gustafssonSolusRow phi dropPivot).get j =
-          gustafssonSolusEntry phi dropPivot j' := by
-      change (List.ofFn fun j : Fin n => gustafssonSolusEntry phi dropPivot j).get
-        ⟨j.1, by simpa [gustafssonSolusRow] using j.2⟩ = _
-      simp [j']
-    rw [hget]
-    refine ⟨isNonnegLinearForm_gustafssonSolusEntry phi dropPivot j', ?_, ?_⟩
-    · intro hcoeff
-      unfold gustafssonSolusEntry at hcoeff
-      split_ifs at hcoeff with hlt hdrop
-      · simpa [j'] using (show j'.1 < phi.1 from hlt)
-      · rw [Polynomial.coeff_zero] at hcoeff
-        exact False.elim ((lt_irrefl (0 : ℝ)) hcoeff)
-      · rw [Polynomial.coeff_one] at hcoeff
-        simp at hcoeff
-    · intro hcoeff
-      unfold gustafssonSolusEntry at hcoeff
-      split_ifs at hcoeff with hlt hdrop
-      · simp at hcoeff
-      · rw [Polynomial.coeff_zero] at hcoeff
-        exact False.elim ((lt_irrefl (0 : ℝ)) hcoeff)
-      · have hnot : ¬ j'.1 < phi.1 := by exact fun hjlt => hlt (show j' < phi from hjlt)
-        simpa [j'] using le_of_not_gt hnot
+  refine ⟨by simp [gustafssonSolusRow], fun j => ?_⟩
+  obtain ⟨k, hkj, hget⟩ : ∃ k : Fin n, k.1 = j.1 ∧
+      (gustafssonSolusRow phi dropPivot).get j = gustafssonSolusEntry phi dropPivot k :=
+    ⟨j.cast (by simp), rfl, List.get_ofFn _ j⟩
+  rw [hget]
+  refine ⟨isNonnegLinearForm_gustafssonSolusEntry phi dropPivot k, fun h => ?_, fun h => ?_⟩
+  · unfold gustafssonSolusEntry at h
+    split_ifs at h <;> simp_all [Polynomial.coeff_one, Fin.lt_def]
+  · unfold gustafssonSolusEntry at h
+    split_ifs at h <;> simp_all [Fin.lt_def]
 
 /-- Weak monotonicity of the threshold map, in the zero-based `Fin` indexing
 used by the matrix package. -/

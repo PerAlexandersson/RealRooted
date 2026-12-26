@@ -218,28 +218,16 @@ theorem indepPolyOn_splits_of_cliqueDeletion_pairwiseCompatible
     (hdel : ∀ v ∈ K, (indepPolyOn G (deleteClosedNeighborSupport G S v)).Splits)
     (hpair : PairwiseCompatible (cliqueDeletionFamily G S K)) :
     (indepPolyOn G S).Splits := by
-  let fs := cliqueDeletionFamily G S K
-  have hgood : ∀ f ∈ fs, (f ≠ 0 ∧ f.Splits) ∧ HasPosLeadingCoeff f := by
-    intro f hf
-    change f ∈ cliqueDeletionFamily G S K at hf
-    simp only [cliqueDeletionFamily, List.mem_cons, List.mem_map] at hf
-    rcases hf with rfl | ⟨v, hvK, rfl⟩
-    · exact ⟨⟨indepPolyOn_ne_zero G (S \ K), hbase⟩,
-        indepPolyOn_hasPosLeadingCoeff G (S \ K)⟩
-    · exact ⟨isRealRooted_X_mul
-          (indepPolyOn_ne_zero G (deleteClosedNeighborSupport G S v))
-          (hdel v (Finset.mem_toList.mp hvK)),
-        (indepPolyOn_hasPosLeadingCoeff G (deleteClosedNeighborSupport G S v)).X_mul⟩
-  have hfam : FamilyCompatible fs :=
-    (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible (fs := fs)
-      (fun f hf => (hgood f hf).1) (fun f hf => (hgood f hf).2)).1 hpair
-  have hweighted := hfam (fs.map fun p ↦ ((1 : ℝ), p)) (by
-    simp) (by
-    simp)
-  have hsum : weightedSum (fs.map fun p ↦ ((1 : ℝ), p)) = indepPolyOn G S := by
-    rw [weightedSum_map_one]
-    exact cliqueDeletionFamily_sum G S K hK hKS
-  rw [hsum] at hweighted
+  have hgood : ∀ f ∈ cliqueDeletionFamily G S K,
+      (f ≠ 0 ∧ f.Splits) ∧ HasPosLeadingCoeff f := by
+    simp only [cliqueDeletionFamily, List.forall_mem_cons, List.forall_mem_map, Finset.mem_toList]
+    exact ⟨⟨⟨indepPolyOn_ne_zero G _, hbase⟩, indepPolyOn_hasPosLeadingCoeff G _⟩, fun v hv =>
+      ⟨isRealRooted_X_mul (indepPolyOn_ne_zero G _) (hdel v hv),
+        (indepPolyOn_hasPosLeadingCoeff G _).X_mul⟩⟩
+  have hweighted := ((chudnovskySeymour_pairwiseCompatible_iff_familyCompatible
+    (fun f hf => (hgood f hf).1) (fun f hf => (hgood f hf).2)).1 hpair)
+    ((cliqueDeletionFamily G S K).map fun p ↦ ((1 : ℝ), p)) (by simp) (by simp)
+  rw [weightedSum_map_one, cliqueDeletionFamily_sum G S K hK hKS] at hweighted
   exact (hweighted.resolve_left (indepPolyOn_ne_zero G S)).2
 
 /-- The weighted clique-deletion family assembles compatibility of `I_w(S)`

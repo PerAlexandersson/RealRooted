@@ -121,32 +121,21 @@ theorem hasUniqueSimpleDominantRoot_iff_singleton {f : ℂ[X]} :
   constructor
   · rintro ⟨z, hz, hm, hu⟩
     have he : ‖z‖ = f.rootRadius := by
-      apply le_antisymm (norm_le_rootRadius hz)
+      refine le_antisymm (norm_le_rootRadius hz) ?_
       change f.roots.toFinset.sup (fun w => ‖w‖₊) ≤ ‖z‖₊
-      apply Finset.sup_le
-      intro w hw
-      by_cases hwz : w = z
-      · exact hwz ▸ le_rfl
-      · exact (hu w (Multiset.mem_toFinset.mp hw) hwz).le
-    refine ⟨z, Finset.ext fun w => ?_, hm⟩
-    rw [mem_dominantRoots, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hw, hwR⟩
-      by_contra hwz
-      have hlt := hu w hw hwz
-      linarith
-    · rintro rfl
-      exact ⟨hz, he⟩
+      exact Finset.sup_le fun w hw => (eq_or_ne w z).elim (· ▸ le_rfl)
+        fun h => (hu w (Multiset.mem_toFinset.mp hw) h).le
+    refine ⟨z, Finset.eq_singleton_iff_unique_mem.2
+      ⟨mem_dominantRoots.2 ⟨hz, he⟩, fun w hw => ?_⟩, hm⟩
+    obtain ⟨hw, hwR⟩ := mem_dominantRoots.1 hw
+    by_contra hwz
+    linarith [hu w hw hwz]
   · rintro ⟨z, hs, hm⟩
-    have hz : z ∈ f.dominantRoots := by rw [hs]; exact Finset.mem_singleton_self _
-    obtain ⟨hz, he⟩ := mem_dominantRoots.mp hz
+    obtain ⟨hz, he⟩ := mem_dominantRoots.mp (hs ▸ Finset.mem_singleton_self z)
     refine ⟨z, hz, hm, fun w hw hwz => ?_⟩
     rw [he]
-    apply lt_of_le_of_ne (norm_le_rootRadius hw)
-    intro hwR
-    have hwd : w ∈ f.dominantRoots := mem_dominantRoots.mpr ⟨hw, hwR⟩
-    rw [hs, Finset.mem_singleton] at hwd
-    exact hwz hwd
+    refine (norm_le_rootRadius hw).lt_of_ne fun hwR => hwz ?_
+    simpa [hs] using mem_dominantRoots.mpr ⟨hw, hwR⟩
 
 /-- Unique simple dominance is equivalent to simplicity of the largest real product root. -/
 theorem hasUniqueSimpleDominantRoot_iff_rootMultiplicity {f : ℂ[X]}

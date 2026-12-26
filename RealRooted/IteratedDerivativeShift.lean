@@ -494,29 +494,13 @@ lemma hasSimpleRootsExcept_of_X_sub_C_mul
     (hp_simple : HasSimpleRootsExcept p a) :
     HasSimpleRootsExcept q a := by
   intro x hx_ne hx_root
-  have hp0 : p ≠ 0 := hp_simple.ne_zero
-  have hq0 : q ≠ 0 := by exact fun hq0 => hp0 (by rw [hp_factor, hq0, mul_zero])
-  have hmul_ne : (X - C u : ℝ[X]) * q ≠ 0 :=
-    mul_ne_zero (X_sub_C_ne_zero u) hq0
-  have hp_root : p.IsRoot x := by
-    rw [hp_factor, Polynomial.IsRoot.def, eval_mul]
-    simp [Polynomial.IsRoot.def] at hx_root
-    simp [hx_root]
-  have hp_mult : p.rootMultiplicity x = 1 :=
-    hp_simple x hx_ne hp_root
-  have hmul_mult :
-      ((X - C u : ℝ[X]) * q).rootMultiplicity x =
-        (X - C u : ℝ[X]).rootMultiplicity x + q.rootMultiplicity x :=
-    rootMultiplicity_mul hmul_ne
-  have hp_mult' : ((X - C u : ℝ[X]) * q).rootMultiplicity x = 1 := by
-    simpa [hp_factor] using hp_mult
-  rw [hmul_mult, rootMultiplicity_X_sub_C] at hp_mult'
-  by_cases hxu : x = u
-  · have hq_mult_pos : 0 < q.rootMultiplicity x :=
-      (rootMultiplicity_pos hq0).mpr hx_root
-    simp [hxu] at hp_mult'
-    lia
-  · simpa [hxu] using hp_mult'
+  have hq0 : q ≠ 0 := fun hq0 => hp_simple.ne_zero (by rw [hp_factor, hq0, mul_zero])
+  have hp_mult := hp_simple x hx_ne
+    (by rw [hp_factor, IsRoot.def, eval_mul, hx_root.eq_zero, mul_zero])
+  rw [hp_factor, rootMultiplicity_mul (mul_ne_zero (X_sub_C_ne_zero u) hq0),
+    rootMultiplicity_X_sub_C] at hp_mult
+  have hq_pos := (rootMultiplicity_pos hq0).mpr hx_root
+  split_ifs at hp_mult <;> lia
 
 /-! ## Helper: simple roots vanish under T_ε -/
 

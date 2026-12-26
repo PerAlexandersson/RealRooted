@@ -44,33 +44,20 @@ theorem hermiteHomogeneous_splits_of_nonneg_pencil {p q : ℝ[X]}
     (hermiteHomogeneous p q n).Splits := by
   by_cases hpne : p = 0
   · subst p
-    have hqs : q.Splits := by
-      simpa only [zero_pow two_ne_zero, map_one, one_mul, zero_add] using
-        hpencil 1 zero_le_one
+    have hqs : q.Splits := by simpa using hpencil 1 zero_le_one
     induction n using Nat.twoStepInduction with
-    | zero => simp only [hermiteHomogeneous_zero, Splits.one]
-    | one => simp only [hermiteHomogeneous_one, Splits.zero]
+    | zero => simp
+    | one => simp
     | more n ih _ =>
       rw [hermiteHomogeneous_add_two, zero_mul, zero_add]
-      apply Splits.mul _ ih
-      apply Splits.mul _ hqs
-      exact Splits.of_natDegree_le_one (by compute_degree; norm_num)
-  · apply Polynomial.splits_of_all_roots_real
-    intro z hz
-    rw [Polynomial.eval_map] at hz
-    have hz' : hermiteHomogeneous (p.eval₂ Complex.ofRealHom z)
-        (q.eval₂ Complex.ofRealHom z) n = 0 := by
-      change (Polynomial.eval₂RingHom Complex.ofRealHom z) (hermiteHomogeneous p q n) = 0
-        at hz
-      rwa [map_hermiteHomogeneous] at hz
-    obtain ⟨l, hl, heq⟩ := exists_nonneg_sq_add_eq_zero_of_hermiteHomogeneous_eq_zero hz'
-    have hroot : ((p ^ 2 + C l * q).map Complex.ofRealHom).IsRoot z := by
-      simpa only [Polynomial.IsRoot.def, Polynomial.eval_map, eval₂_add,
-        eval₂_pow, eval₂_mul, eval₂_C, Complex.ofRealHom_eq_coe] using heq
+      exact ((Splits.of_natDegree_le_one (by compute_degree; norm_num)).mul hqs).mul ih
+  · refine Polynomial.splits_of_all_roots_real fun z hz ↦ ?_
+    rw [eval_map, ← coe_eval₂RingHom, map_hermiteHomogeneous] at hz
+    obtain ⟨l, hl, heq⟩ := exists_nonneg_sq_add_eq_zero_of_hermiteHomogeneous_eq_zero hz
+    have hroot : ((p ^ 2 + C l * q).map Complex.ofRealHom).IsRoot z := by simpa [eval_map] using heq
     obtain ⟨r, hr⟩ := (hpencil l hl).mem_range_of_isRoot
       (affine_square_pencil_ne_zero hp hq hpne hl) hroot
-    rw [← hr]
-    exact Complex.ofReal_im r
+    exact hr ▸ Complex.ofReal_im r
 
 /-- Factorial coefficients of the two-size exponential are homogeneous
 Hermite polynomials, with arbitrary polynomial activities. -/

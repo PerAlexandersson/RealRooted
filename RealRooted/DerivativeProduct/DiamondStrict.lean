@@ -205,35 +205,27 @@ private theorem hasSimpleRoots_betaProduct_one_of_posLeadingCoeff {f g : ℝ[X]}
     ((mul_eq_zero.mp hw).imp id fun h => by linarith)
     ((one_lt_rootMultiplicity_iff_isRoot hout).mp hmult).2
 
+/-- Normalizing a nonzero polynomial by its inverse leading coefficient gives a positive one. -/
+private theorem hasPosLeadingCoeff_C_inv_leadingCoeff_mul {f : ℝ[X]} (hf : f ≠ 0) :
+    HasPosLeadingCoeff (C f.leadingCoeff⁻¹ * f) := by
+  change 0 < (C f.leadingCoeff⁻¹ * f).leadingCoeff
+  rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hf)]
+  exact one_pos
+
 /-- A simple kernel with all roots strictly inside `(-1, 0)` preserves simple real roots
 on every nonzero simple real-rooted input. Nonzero constant kernels are included. -/
 theorem hasSimpleRoots_betaProduct_one {f g : ℝ[X]} (hf : IsSimpleRealRooted f)
     (hg : IsRealRootedIn (Ioo (-1) 0) g) (hgs : HasSimpleRoots g) :
     HasSimpleRoots (betaProduct 1 g f) := by
-  let a := f.leadingCoeff⁻¹
-  let b := g.leadingCoeff⁻¹
-  have ha : a ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hf.1)
-  have hb : b ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero)
-  have hfn : IsSimpleRealRooted (C a * f) :=
+  have ha : f.leadingCoeff⁻¹ ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hf.1)
+  have hb : g.leadingCoeff⁻¹ ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero)
+  have hs := hasSimpleRoots_betaProduct_one_of_posLeadingCoeff
     ⟨mul_ne_zero (C_ne_zero.mpr ha) hf.1, hf.2.1.C_mul _, hf.2.2.C_mul ha⟩
-  have hgn := hg.C_mul hb
-  have hfpos : HasPosLeadingCoeff (C a * f) := by
-    change 0 < (C a * f).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀
-      (leadingCoeff_ne_zero.mpr hf.1)]
-    exact one_pos
-  have hgpos : HasPosLeadingCoeff (C b * g) := by
-    change 0 < (C b * g).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀
-      (leadingCoeff_ne_zero.mpr hg.ne_zero)]
-    exact one_pos
-  have hs := hasSimpleRoots_betaProduct_one_of_posLeadingCoeff hfn hfpos hgn
-    (hgs.C_mul hb) hgpos
+    (hasPosLeadingCoeff_C_inv_leadingCoeff_mul hf.1) (hg.C_mul hb) (hgs.C_mul hb)
+    (hasPosLeadingCoeff_C_inv_leadingCoeff_mul hg.ne_zero)
   rw [betaProduct_C_mul_left, betaProduct_C_mul_right] at hs
   intro r hr
-  have hroot : (C b * (C a * betaProduct 1 g f)).IsRoot r := by
-    simp only [IsRoot.def, eval_mul, eval_C, hr.eq_zero, mul_zero]
-  have hm := hs r hroot
+  have hm := hs r (by simp only [IsRoot.def, eval_mul, eval_C, hr.eq_zero, mul_zero])
   rwa [rootMultiplicity_C_mul hb, rootMultiplicity_C_mul ha] at hm
 
 /-- Multiplication by a simple interior diamond kernel preserves nonzero simple

@@ -45,26 +45,18 @@ theorem interl_weightedSum_cone {n : ℕ} (f : ℕ → ℝ[X]) (lam : ℕ → �
     (hlam : ∀ i, 0 ≤ lam i) :
     Interl (f 0) (∑ i ∈ Finset.range (n + 1), C (lam i) * f i) ∧
       Interl (∑ i ∈ Finset.range (n + 1), C (lam i) * f i) (f n) := by
-  classical
-  have hmem : ∀ i ∈ Finset.range (n + 1), i ≤ n := by
-    intro i hi
-    simpa [Nat.lt_succ_iff] using Finset.mem_range.mp hi
+  have hmem : ∀ i ∈ Finset.range (n + 1), i ≤ n := fun i hi =>
+    Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+  have hle : ∀ i j, i ≤ j → j ≤ n → Interl (f i) (f j) := by
+    intro i j hij hj
+    rcases hij.eq_or_lt with rfl | hlt
+    · exact Interl.refl fun _ => (hrr i hj).2
+    · exact (hstrictInterl i j hlt hj).toInterl
   have hnn' : ∀ i ∈ Finset.range (n + 1), HasNonnegCoeffs (C (lam i) * f i) :=
     fun i hi => hasNonnegCoeffs_C_mul (hlam i) (hnn i (hmem i hi))
-  refine ⟨?_, ?_⟩
-  · refine Interl.finsetSum_left_of_nonneg _ _ _ ?_ hnn'
-    intro i hi
-    have hbase : Interl (f 0) (f i) := by
-      rcases Nat.eq_zero_or_pos i with rfl | hpos
-      · exact Interl.refl fun _ => (hrr 0 (Nat.zero_le n)).2
-      · exact (hstrictInterl 0 i hpos (hmem i hi)).toInterl
-    exact Interl.C_mul_right_of_nonneg hbase (hlam i)
-  · refine Interl.finsetSum_right_of_nonneg _ _ _ ?_ hnn'
-    intro i hi
-    have hbase : Interl (f i) (f n) := by
-      rcases eq_or_lt_of_le (hmem i hi) with rfl | hlt
-      · exact Interl.refl fun _ => (hrr i (hmem i hi)).2
-      · exact (hstrictInterl i n hlt le_rfl).toInterl
-    exact Interl.C_mul_left_of_nonneg hbase (hlam i)
+  exact ⟨Interl.finsetSum_left_of_nonneg _ _ _ (fun i hi =>
+      Interl.C_mul_right_of_nonneg (hle 0 i (Nat.zero_le i) (hmem i hi)) (hlam i)) hnn',
+    Interl.finsetSum_right_of_nonneg _ _ _ (fun i hi =>
+      Interl.C_mul_left_of_nonneg (hle i n (hmem i hi) le_rfl) (hlam i)) hnn'⟩
 
 end RealRooted

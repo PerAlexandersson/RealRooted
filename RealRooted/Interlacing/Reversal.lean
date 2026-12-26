@@ -74,27 +74,17 @@ lemma interlaces_reverse_of_roots_neg {g f : ℝ[X]} (h : Interlaces g f)
     ⟨⟨hfne, hfs⟩, ⟨hgne, hgs⟩, hdeg, ⟨rs, ss, hrs, hss, hfr, hgsr, hlist⟩⟩
   have hf0 := coeff_zero_ne_of_roots_neg hfne hf
   have hg0 := coeff_zero_ne_of_roots_neg hgne hg
-  have hfr' := Polynomial.roots_reverse_eq_map_inv hfs hf0
-  have hgr' := Polynomial.roots_reverse_eq_map_inv hgs hg0
-  have hfrs := Polynomial.Splits.reverse hfs
-  have hgrs := Polynomial.Splits.reverse hgs
-  have hnat : ∀ {p : ℝ[X]}, p.Splits → p.coeff 0 ≠ 0 → p.reverse.natDegree = p.natDegree := by
-    intro p hp hp0
-    rw [← Polynomial.splits_iff_card_roots.mp (Polynomial.Splits.reverse hp),
-      Polynomial.roots_reverse_eq_map_inv hp hp0,
-      Multiset.card_map, Polynomial.splits_iff_card_roots.mp hp]
-  have hrslen : rs.length = f.natDegree := by
-    rw [← Polynomial.splits_iff_card_roots.mp hfs, ← hfr, Multiset.coe_card]
-  have hsslen : ss.length = g.natDegree := by
-    rw [← Polynomial.splits_iff_card_roots.mp hgs, ← hgsr, Multiset.coe_card]
-  refine ⟨⟨DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hf0, hfrs⟩,
-    ⟨DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hg0, hgrs⟩, ?_,
+  have hrslen := hfs.length_eq_natDegree_of_coe_eq_roots hfr
+  have hsslen := hgs.length_eq_natDegree_of_coe_eq_roots hgsr
+  refine ⟨⟨DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hf0, hfs.reverse⟩,
+    ⟨DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hg0, hgs.reverse⟩, ?_,
     ⟨(rs.map Inv.inv).reverse, (ss.map Inv.inv).reverse, ?_, ?_, ?_, ?_, ?_⟩⟩
-  · rw [hnat hfs hf0, hnat hgs hg0, hdeg]
+  · simpa [reverse_natDegree, natTrailingDegree_eq_zero.mpr (Or.inr hf0),
+      natTrailingDegree_eq_zero.mpr (Or.inr hg0)] using hdeg
   · exact pairwise_reverse_map_inv hrs fun t ht => hf t (by rw [← hfr]; exact ht)
   · exact pairwise_reverse_map_inv hss fun t ht => hg t (by rw [← hgsr]; exact ht)
-  · rw [hfr', ← hfr]; simp
-  · rw [hgr', ← hgsr]; simp
+  · rw [Polynomial.roots_reverse_eq_map_inv hfs hf0, ← hfr]; simp
+  · rw [Polynomial.roots_reverse_eq_map_inv hgs hg0, ← hgsr]; simp
   · refine interlaces_reverse_map_inv hlist (by lia) fun t ht => ?_
     rcases ht with ht | ht
     · exact hg t (by rw [← hgsr]; exact ht)

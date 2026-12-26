@@ -79,28 +79,13 @@ theorem imageProduct_rootMultiplicity_le_two {m : ℕ} {U V : ℝ}
     (imageProduct U V x).rootMultiplicity a ≤ 2 := by
   rw [← count_roots, roots_imageProduct, Multiset.count_map]
   change (Finset.univ.filter fun i => a = -(imageValue U V (x i))).card ≤ 2
-  by_contra hle
-  have hthree : 2 < (Finset.univ.filter fun i =>
-      a = -(imageValue U V (x i))).card := by lia
-  rw [Finset.two_lt_card] at hthree
-  obtain ⟨i, hi, j, hj, k, hk, hij, hik, hjk⟩ := hthree
-  have hivalue : imageValue U V (x i) = -a := by
-    have := (Finset.mem_filter.mp hi).2
-    linarith
-  have hjvalue : imageValue U V (x j) = -a := by
-    have := (Finset.mem_filter.mp hj).2
-    linarith
-  have hkvalue : imageValue U V (x k) = -a := by
-    have := (Finset.mem_filter.mp hk).2
-    linarith
-  rcases imageValue_three_solution_collision hU hV
-      (hinterior i).1 (hinterior i).2
-      (hinterior j).1 (hinterior j).2
-      (hinterior k).1 (hinterior k).2
-      hivalue hjvalue hkvalue with hxy | hxz | hyz
-  · exact hij (hx hxy)
-  · exact hik (hx hxz)
-  · exact hjk (hx hyz)
+  by_contra! hle
+  simp only [Finset.two_lt_card, mem_filter, mem_univ, true_and] at hle
+  obtain ⟨i, hi, j, hj, k, hk, hij, hik, hjk⟩ := hle
+  obtain h | h | h := imageValue_three_solution_collision hU hV (hinterior i).1 (hinterior i).2
+    (hinterior j).1 (hinterior j).2 (hinterior k).1 (hinterior k).2
+    (neg_eq_iff_eq_neg.1 hi.symm) (neg_eq_iff_eq_neg.1 hj.symm) (neg_eq_iff_eq_neg.1 hk.symm)
+  exacts [hij (hx h), hik (hx h), hjk (hx h)]
 
 /-- The sharp-threshold image value occurs at most once among distinct
 interior nodes. -/
@@ -153,26 +138,19 @@ theorem imageProduct_derivative_package {m : ℕ} {U V : ℝ} (hm : 1 ≤ m)
       HasSimpleRoots (imageProduct U V x).derivative ∧
       ∀ r ∈ (imageProduct U V x).derivative.roots,
         r < -(Real.sqrt U + Real.sqrt V) ^ 2 := by
-  have hdegree : (imageProduct U V x).natDegree ≠ 0 := by
-    rw [imageProduct_natDegree]
-    lia
+  have hdegree : (imageProduct U V x).natDegree ≠ 0 :=
+    (imageProduct_natDegree U V x).trans_ne (by lia)
   obtain ⟨hder0, hdersplits, hdersimple⟩ :=
     derivative_ne_zero_splits_hasSimpleRoots_of_rootMultiplicity_le_two
       (imageProduct_splits U V x) hdegree
       (imageProduct_rootMultiplicity_le_two hU hV x hx hinterior)
-  have hthreshold_simple :
-      (imageProduct U V x).IsRoot (-(Real.sqrt U + Real.sqrt V) ^ 2) →
-        (imageProduct U V x).rootMultiplicity
-          (-(Real.sqrt U + Real.sqrt V) ^ 2) = 1 := by
-    intro hroot
-    exact Nat.le_antisymm
-      (imageProduct_threshold_rootMultiplicity_le_one hU hV x hx hinterior)
-      ((rootMultiplicity_pos (imageProduct_ne_zero U V x)).mpr hroot)
   exact ⟨hder0, hdersplits, hdersimple,
     roots_derivative_lt_of_roots_le_of_rootMultiplicity_eq_one
       (imageProduct_splits U V x) hdegree
-      (imageProduct_roots_le_neg_sqrt_threshold hU hV x hinterior)
-      hthreshold_simple⟩
+      (imageProduct_roots_le_neg_sqrt_threshold hU hV x hinterior) fun hroot =>
+        Nat.le_antisymm
+          (imageProduct_threshold_rootMultiplicity_le_one hU hV x hx hinterior)
+          ((rootMultiplicity_pos (imageProduct_ne_zero U V x)).mpr hroot)⟩
 
 /-! ## Product coordinates for cleared Jacobi image roots -/
 

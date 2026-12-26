@@ -108,30 +108,10 @@ theorem interl_chainPolynomial_succ_of_pos_constantDiagonal
     (hlower : LowerTriangularMatrix.IsLowerTriangular A)
     (hdiag : ∀ n, A n n = δ) (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
     Interl (chainPolynomial A n) (chainPolynomial A (n + 1)) := by
-  let B := normalizeConstantDiagonal δ A
-  have hunit : LowerTriangularMatrix.IsLowerUnitriangular B :=
-    normalizeConstantDiagonal_unit hδ.ne' hlower hdiag
-  have hB : Matrix.IsTotallyNonneg B :=
-    normalizeConstantDiagonal_isTotallyNonneg hδ hA
-  have hinterl : Interl (chainPolynomial B n)
-      (chainPolynomial B (n + 1)) :=
-    interl_chainPolynomial_succ_of_isTotallyNonneg hunit hB n
   rw [chainPolynomial_comp_C_mul_X_normalizeConstantDiagonal hδ.ne' n,
     chainPolynomial_comp_C_mul_X_normalizeConstantDiagonal hδ.ne' (n + 1)]
-  rcases hinterl with hzero | hzero | hinterl
-  · left
-    have hzero' :
-        chainPolynomial (normalizeConstantDiagonal δ A) n = 0 := by
-      simpa [B] using hzero
-    rw [hzero', zero_comp]
-  · right
-    left
-    have hzero' :
-        chainPolynomial (normalizeConstantDiagonal δ A) (n + 1) = 0 := by
-      simpa [B] using hzero
-    rw [hzero', zero_comp]
-  · right
-    right
-    exact hinterl.comp_C_mul_X hδ
+  exact (interl_chainPolynomial_succ_of_isTotallyNonneg
+    (normalizeConstantDiagonal_unit hδ.ne' hlower hdiag)
+    (normalizeConstantDiagonal_isTotallyNonneg hδ hA) n).comp_C_mul_X hδ
 
 end RealRooted.BrandenLeite

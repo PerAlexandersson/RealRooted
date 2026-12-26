@@ -128,7 +128,7 @@ private lemma admissible_minor_pos_of_cut {N t : ℕ}
       (hcols_e.comp (Fin.strictMono_natAdd _)) (fun a ↦ hadm _)
 
 /-- The second small minor in the deletion identity remains admissible. -/
-private lemma inserted_small_minor_pos {N t : ℕ} {M : Matrix (Fin N) (Fin N) ℝ}
+private theorem inserted_small_minor_pos {N t : ℕ} {M : Matrix (Fin N) (Fin N) ℝ}
     (hprev : ∀ ⦃u : ℕ⦄, u < t + 2 → ∀ ⦃rows cols : Fin u → Fin N⦄,
       StrictMono rows → StrictMono cols → IsAdmissibleMinor rows cols →
         0 < (M.submatrix rows cols).det)
@@ -142,20 +142,9 @@ private lemma inserted_small_minor_pos {N t : ℕ} {M : Matrix (Fin N) (Fin N) �
     (hrows.comp (0 : Fin (t + 2)).strictMono_succAbove)
     (hcols'.comp (Fin.strictMono_succ.comp q.castSucc.strictMono_succAbove))
     (fun a ↦ ?_)
-  have hsucc_eq : (q.castSucc.succAbove a).succ =
-      q.castSucc.succ.succAbove a.succ := by
-    by_cases hlt_a : a.castSucc < q.castSucc
-    · rw [Fin.succAbove_of_castSucc_lt _ _ hlt_a,
-        Fin.succAbove_of_castSucc_lt _ _ (show a.succ.castSucc < q.castSucc.succ by
-          change a.1 + 1 < q.1 + 1; exact Nat.succ_lt_succ hlt_a)]
-      rfl
-    · have hge_a : q.castSucc ≤ a.castSucc := not_lt.mp hlt_a
-      rw [Fin.succAbove_of_le_castSucc _ _ hge_a,
-        Fin.succAbove_of_le_castSucc _ _ (show q.castSucc.succ ≤ a.succ.castSucc by
-          change q.1 + 1 ≤ a.1 + 1; exact Nat.succ_le_succ hge_a)]
   change cols' (q.castSucc.succAbove a).succ ≤ rows a.succ
-  rw [hsucc_eq, ← Function.comp_apply (f := cols'), hcomp]
-  exact hadm a.succ
+  rw [← Fin.succ_succAbove_succ]
+  exact (congr_fun hcomp a.succ).le.trans (hadm a.succ)
 
 /-- Induction on the column span, assuming positivity of smaller-order minors. -/
 private theorem admissible_minor_pos_of_previous {N r t : ℕ}

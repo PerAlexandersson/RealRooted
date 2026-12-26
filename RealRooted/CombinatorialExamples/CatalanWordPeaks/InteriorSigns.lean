@@ -66,28 +66,16 @@ private theorem im_sign_of_near_unit {u z : ℂ} {e : ℝ}
     (hz : ‖z - u‖ < 73 / 100) (hr : |z.re| < 1 / 25) :
     0 < e * z.im := by
   by_contra! hj
-  have hprod : z.im * u.im ≤ 0 := by
-    calc
-      _ = (e * z.im) * (e * u.im) := by
-        rw [show (e * z.im) * (e * u.im) = e ^ 2 * (z.im * u.im) by ring, he, one_mul]
-      _ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hj heU.le
-  have hre : z.re * u.re ≤ 1 / 25 := by
-    have hu' : |u.re| ≤ 1 := (abs_re_le_norm u).trans_eq hu
-    calc
-      _ ≤ |z.re * u.re| := le_abs_self _
-      _ = |z.re| * |u.re| := abs_mul _ _
-      _ ≤ (1 / 25) * 1 := mul_le_mul hr.le hu' (abs_nonneg _) (by norm_num)
-      _ = _ := by ring
-  have hnorm : ‖z - u‖ ^ 2 = (z.re - u.re) ^ 2 + (z.im - u.im) ^ 2 := by
-    rw [Complex.sq_norm]
-    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im]
-    ring
-  have hunit : u.re ^ 2 + u.im ^ 2 = 1 := by
-    calc
-      _ = ‖u‖ ^ 2 := by rw [Complex.sq_norm, Complex.normSq_apply]; ring
-      _ = 1 := by rw [hu]; norm_num
+  have hprod : z.im * u.im ≤ 0 :=
+    (show z.im * u.im = (e * z.im) * (e * u.im) by
+      linear_combination (-(z.im * u.im)) * he).trans_le
+      (mul_nonpos_of_nonpos_of_nonneg hj heU.le)
+  have hre : z.re * u.re ≤ 1 / 25 := (le_abs_self _).trans <| (abs_mul _ _).le.trans <|
+    (mul_le_of_le_one_right (abs_nonneg _) ((abs_re_le_norm u).trans_eq hu)).trans hr.le
   have hsmall := pow_lt_pow_left₀ (n := 2) hz (norm_nonneg _) (by decide)
-  nlinarith only [hnorm, hunit, hsmall, hre, hprod, sq_nonneg z.re, sq_nonneg z.im]
+  have hunit := congrArg (· ^ 2) hu
+  simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im] at hsmall hunit
+  nlinarith only [hunit, hsmall, hre, hprod, sq_nonneg z.re, sq_nonneg z.im]
 
 private theorem abs_im_lower {z : ℂ} {a b c : ℝ}
     (ha0 : 0 ≤ a) (hb : |z.re| ≤ b) (hnorm : a < ‖z‖)

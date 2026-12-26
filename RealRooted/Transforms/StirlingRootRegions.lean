@@ -192,32 +192,25 @@ theorem isPFPolynomial_monic_cubic_iff (A B C₀ : ℝ) :
       0 ≤ A ∧ 0 ≤ B ∧ 0 ≤ C₀ ∧
         0 ≤ A ^ 2 * B ^ 2 - 4 * B ^ 3 - 4 * A ^ 3 * C₀ -
           27 * C₀ ^ 2 + 18 * A * B * C₀ := by
-  let p : ℝ[X] := X ^ 3 + C A * X ^ 2 + C B * X + C C₀
-  have hpdeg : p.natDegree ≤ 3 := by
-    dsimp [p]
+  have hpdeg : (X ^ 3 + C A * X ^ 2 + C B * X + C C₀ : ℝ[X]).natDegree ≤ 3 := by
     compute_degree
-  have hdisc : cubicDiscr p =
+  have hdisc : cubicDiscr (X ^ 3 + C A * X ^ 2 + C B * X + C C₀) =
       A ^ 2 * B ^ 2 - 4 * B ^ 3 - 4 * A ^ 3 * C₀ -
         27 * C₀ ^ 2 + 18 * A * B * C₀ := by
     convert cubicDiscr_of_coeffs 1 A B C₀ using 1 <;>
-      simp only [p, map_one, one_mul, one_pow, mul_one]
+      simp only [map_one, one_mul, one_pow, mul_one]
     ring
   constructor
   · intro hp
-    have hA : 0 ≤ A := by simpa [p] using hp.hasNonnegCoeffs 2
-    have hB : 0 ≤ B := by simpa [p] using hp.hasNonnegCoeffs 1
-    have hC : 0 ≤ C₀ := by simpa [p] using hp.hasNonnegCoeffs 0
-    have hd := cubicDiscr_nonneg_of_splits_natDegree_le_three hpdeg hp.splits
-    rw [hdisc] at hd
-    exact ⟨hA, hB, hC, hd⟩
+    exact ⟨by simpa using hp.hasNonnegCoeffs 2, by simpa using hp.hasNonnegCoeffs 1,
+      by simpa using hp.hasNonnegCoeffs 0,
+      hdisc ▸ cubicDiscr_nonneg_of_splits_natDegree_le_three hpdeg hp.splits⟩
   · rintro ⟨hA, hB, hC, hd⟩
-    apply IsPFPolynomial.of_realRooted_nonneg
-    · exact (((hasNonnegCoeffs_X.pow 3).add
+    exact IsPFPolynomial.of_realRooted_nonneg
+      ((((hasNonnegCoeffs_X.pow 3).add
         ((hasNonnegCoeffs_C hA).mul (hasNonnegCoeffs_X.pow 2))).add
-          ((hasNonnegCoeffs_C hB).mul hasNonnegCoeffs_X)).add
-            (hasNonnegCoeffs_C hC)
-    · apply splits_of_natDegree_le_three_cubicDiscr_nonneg hpdeg
-      rwa [hdisc]
+          ((hasNonnegCoeffs_C hB).mul hasNonnegCoeffs_X)).add (hasNonnegCoeffs_C hC))
+      (splits_of_natDegree_le_three_cubicDiscr_nonneg hpdeg (hdisc ▸ hd))
 
 /-- Exact coefficient/discriminant criterion for the grouped cubic source. -/
 theorem isPFPolynomial_touchard_linear_mul_quadratic_iff

@@ -120,21 +120,14 @@ theorem indicatorJointWeight_requestEvents (G : SimpleGraph V) [DecidableRel G.A
       if G.IsIndepSet (S : Set V) then ∏ v ∈ S, requestWeight w request v else 0 := by
   classical
   split_ifs with hS
-  · apply jointWeight_of_disjoint w hw request S
-    exact fun u hu v hv huv => hsep u v huv (hS hu hv huv)
-  · have hbad : ∃ u ∈ S, ∃ v ∈ S, G.Adj u v := by
-      by_contra h
-      push Not at h
-      exact hS (fun u hu v hv _ => h u hu v hv)
-    obtain ⟨u, hu, v, hv, huv⟩ := hbad
+  · exact jointWeight_of_disjoint w hw request S fun u hu v hv huv =>
+      hsep u v huv (hS hu hv huv)
+  · obtain ⟨u, hu, v, hv, huv⟩ : ∃ u ∈ S, ∃ v ∈ S, G.Adj u v := by
+      contrapose! hS
+      exact fun u hu v hv _ => hS u hu v hv
     obtain ⟨i, a, b, ha, hb, hab⟩ := hconflict u v huv
-    apply sum_eq_zero
-    intro f _
-    rw [ite_eq_right]
-    intro h
-    have hfu := (mem_filter.mp (h hu)).2 i a ha
-    have hfv := (mem_filter.mp (h hv)).2 i b hb
-    exact hab (hfu.symm.trans hfv)
+    refine sum_eq_zero fun f _ => ite_eq_right_iff.2 fun h => (hab ?_).elim
+    exact ((mem_filter.mp (h hu)).2 i a ha).symm.trans ((mem_filter.mp (h hv)).2 i b hb)
 
 variable {B : I → Type*} [∀ i, Fintype (B i)]
 

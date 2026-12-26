@@ -265,25 +265,19 @@ theorem hasSimpleRootsExcept_factorialHadamardProduct {f g : ℝ[X]}
       HasSimpleRootsExcept (factorialHadamardProduct f g) 0 := by
     intro g hg hroots hne
     rcases le_total 0 g.leadingCoeff with hlc | hlc
-    · have hpf := isPFPolynomial_of_splits_of_roots_nonpos hg hroots hlc
-      exact hpf.hasSimpleRootsExcept_factorialHadamardProduct hf hne
-    · have hpf : IsPFPolynomial (-g) :=
-        isPFPolynomial_of_splits_of_roots_nonpos hg.neg
-          (by simpa only [roots_neg] using hroots)
-          (by simpa only [leadingCoeff_neg, neg_nonneg] using hlc)
-      have hs := hpf.hasSimpleRootsExcept_factorialHadamardProduct hf
+    · exact (isPFPolynomial_of_splits_of_roots_nonpos hg hroots hlc
+        ).hasSimpleRootsExcept_factorialHadamardProduct hf hne
+    · have hs := (isPFPolynomial_of_splits_of_roots_nonpos hg.neg (by simpa using hroots)
+        (by simpa using hlc)).hasSimpleRootsExcept_factorialHadamardProduct hf
         (by rwa [factorialHadamardProduct_neg_right, neg_ne_zero])
-      rw [factorialHadamardProduct_neg_right] at hs
-      simpa only [neg_neg] using hs.neg
+      simpa only [factorialHadamardProduct_neg_right, neg_neg] using hs.neg
   rcases hsign with hroots | hroots
   · exact hnonpos hg hroots hne
   · have hs := hnonpos hg.comp_neg_X (by
         simpa only [roots_comp_neg_X, Multiset.forall_mem_map_iff, neg_nonpos] using hroots)
-      (by
-        rw [factorialHadamardProduct_comp_neg_X_right]
-        exact comp_neg_X_eq_zero_iff.not.mpr hne)
-    rw [factorialHadamardProduct_comp_neg_X_right] at hs
-    simpa only [comp_neg_X_comp_neg_X] using hs.comp_neg_X
+      (by simpa [factorialHadamardProduct_comp_neg_X_right] using hne)
+    simpa only [factorialHadamardProduct_comp_neg_X_right, comp_neg_X_comp_neg_X]
+      using hs.comp_neg_X
 
 /-- A nonzero split polynomial whose roots have one sign has no zero
 coefficients between its first and last nonzero coefficients. -/

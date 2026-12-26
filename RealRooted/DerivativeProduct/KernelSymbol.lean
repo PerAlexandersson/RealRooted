@@ -38,32 +38,21 @@ private theorem im_nonneg_of_weight_mul_eq {W : ℝ[X]} (hW : W.natDegree ≤ 2)
       (W.coeff 0 : ℂ) + (W.coeff 1 : ℂ) * x + (W.coeff 2 : ℂ) * x ^ 2 := by
     rw [complexify, eval_map, eval₂_eq_sum_range' _ (show W.natDegree < 3 by lia)]
     simp [Finset.sum_range_succ]
-  have hWr : W.eval r = W.coeff 0 + W.coeff 1 * r + W.coeff 2 * r ^ 2 := by
-    rw [eval_eq_sum_range' (show W.natDegree < 3 by lia)]
-    simp [Finset.sum_range_succ]
-  have hne : (complexify W).eval x ≠ 0 := by
-    intro h
-    rw [h, zero_mul] at hz
-    have hi := congrArg Complex.im hz
-    simp only [Complex.zero_im, Complex.sub_im, Complex.ofReal_im] at hi
+  rw [eval_eq_sum_range' (show W.natDegree < 3 by lia)] at hr
+  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add] at hr
+  have hne : (complexify W).eval x ≠ 0 := fun h ↦ by
+    have := congrArg Complex.im hz
+    simp [h] at this
     linarith
-  have hz' : z = ((r : ℂ) - x) / (complexify W).eval x := by
-    apply (eq_div_iff hne).mpr
-    rwa [mul_comm]
+  have hz' : z = ((r : ℂ) - x) / (complexify W).eval x := (eq_div_iff hne).2 (by rwa [mul_comm])
   rw [hz', Complex.div_im, ← sub_div]
-  apply div_nonneg _ (Complex.normSq_nonneg _)
+  refine div_nonneg ?_ (Complex.normSq_nonneg _)
   rw [hWx]
   simp only [Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
     Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, pow_two,
     zero_mul, add_zero, zero_add, zero_sub, sub_zero]
-  have hfactor :
-      -x.im * (W.coeff 0 + W.coeff 1 * x.re + W.coeff 2 * (x.re * x.re - x.im * x.im)) -
-          (r - x.re) * (W.coeff 1 * x.im + W.coeff 2 * (x.re * x.im + x.im * x.re)) =
-        x.im * (-(W.coeff 0 + W.coeff 1 * r + W.coeff 2 * r ^ 2) +
-          W.coeff 2 * ((x.re - r) ^ 2 + x.im ^ 2)) := by ring
-  rw [hfactor]
-  exact mul_nonneg hx.le (add_nonneg (neg_nonneg.mpr (hWr ▸ hr))
-    (mul_nonneg hA (add_nonneg (sq_nonneg _) (sq_nonneg _))))
+  nlinarith [mul_nonneg hx.le (neg_nonneg.2 hr),
+    mul_nonneg hx.le (mul_nonneg hA (add_nonneg (sq_nonneg (x.re - r)) (sq_nonneg x.im)))]
 
 open BorceaBranden in
 /-- The signed Weyl symbol of a fixed-factor derivative product does not vanish in

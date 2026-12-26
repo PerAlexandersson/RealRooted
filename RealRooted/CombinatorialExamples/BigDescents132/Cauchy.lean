@@ -736,43 +736,23 @@ theorem integrableOn_Icpx {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) :
       (fg σ (fzc σ * (1 + (x : ℂ))) * Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re) (Ioi
         (0 : ℝ)) := by
   set C : ℝ := Real.sqrt 2 / (fu σ * fs σ * (fR σ) ^ 2 * Real.sin (fth σ))
-  have hbase : IntegrableOn (fun x : ℝ => C * (x ^ 0 * Real.sqrt x / (1 + x) ^ (n + 0 + 1))) (Ioi (0
-    : ℝ)) :=
-    (integrableOn_beta_Ioi (n := n) (k := 0) (p := 0) (by lia)).const_mul C
-  refine hbase.mono' ?_ ?_
-  · have hcont : ContinuousOn (fun x : ℝ => (Real.sqrt x / (1 + x) ^ (n + 1)) *
-        (fg σ (fzc σ * (1 + (x : ℂ))) * Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re) (Ioi
-          (0 : ℝ)) := by
-      have h1 : ContinuousOn (fun x : ℝ => Real.sqrt x / (1 + x) ^ (n + 1)) (Ioi (0 : ℝ)) := by
-        refine ContinuousOn.div Real.continuous_sqrt.continuousOn
-          ((continuous_const.add continuous_id).pow (n + 1)).continuousOn fun x hx => ?_
-        have hpos : (0 : ℝ) < 1 + x := by linarith [Set.mem_Ioi.mp hx]
-        exact (pow_pos hpos (n + 1)).ne'
-      have h2 : ContinuousOn (fun x : ℝ =>
-          (fg σ (fzc σ * (1 + (x : ℂ))) * Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re)
-            (Ioi (0 : ℝ)) :=
-        Complex.continuous_re.continuousOn.comp
-          (((continuousOn_fg_ray σ).mono Ioi_subset_Ici_self).mul continuousOn_const) (mapsTo_univ _
-            _)
-      exact h1.mul h2
-    exact hcont.aestronglyMeasurable measurableSet_Ioi
+  refine ((integrableOn_beta_Ioi (n := n) (k := 0) (p := 0) (by lia)).const_mul C).mono' ?_ ?_
+  · refine ContinuousOn.aestronglyMeasurable (ContinuousOn.mul (ContinuousOn.div
+      Real.continuous_sqrt.continuousOn (by fun_prop) fun x hx => (pow_pos
+        (by linarith [Set.mem_Ioi.mp hx]) _).ne') ?_) measurableSet_Ioi
+    exact Complex.continuous_re.comp_continuousOn
+      (((continuousOn_fg_ray σ).mono Ioi_subset_Ici_self).mul continuousOn_const)
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    have hx0 : 0 < x := Set.mem_Ioi.mp hx
     have hnn : 0 ≤ Real.sqrt x / (1 + x) ^ (n + 1) :=
-      div_nonneg (Real.sqrt_nonneg _) (pow_nonneg (by linarith) _)
+      div_nonneg (Real.sqrt_nonneg _) (pow_nonneg (by linarith [Set.mem_Ioi.mp hx]) _)
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hnn]
-    have hre_le : |(fg σ (fzc σ * (1 + (x : ℂ))) * Complex.exp (-((n : ℂ) * (fth σ : ℂ) *
-      Complex.I))).re| ≤ C := by
-      calc |(fg σ (fzc σ * (1 + (x : ℂ))) * Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re|
-          ≤ ‖fg σ (fzc σ * (1 + (x : ℂ))) * Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))‖ :=
-            Complex.abs_re_le_norm _
-        _ = ‖fg σ (fzc σ * (1 + (x : ℂ)))‖ * 1 := by
-            rw [norm_mul, show -((n : ℂ) * (fth σ : ℂ) * Complex.I) = ((-(n * fth σ) : ℝ) : ℂ) *
-              Complex.I by
-              push_cast; ring, Complex.norm_exp_ofReal_mul_I]
-        _ ≤ C := by rw [mul_one]; exact fg_ray_norm_le σ hx0.le
-    simp only [pow_zero, one_mul, add_zero]
-    rw [mul_comm C]; exact mul_le_mul_of_nonneg_left hre_le hnn
+    calc _ ≤ Real.sqrt x / (1 + x) ^ (n + 1) * C := mul_le_mul_of_nonneg_left
+          ((Complex.abs_re_le_norm _).trans (by
+            rw [norm_mul, show -((n : ℂ) * (fth σ : ℂ) * Complex.I) =
+              ((-(n * fth σ) : ℝ) : ℂ) * Complex.I by push_cast; ring,
+              Complex.norm_exp_ofReal_mul_I, mul_one]
+            exact fg_ray_norm_le σ (Set.mem_Ioi.mp hx).le)) hnn
+      _ = _ := by ring
 
 /-- The imaginary part of `1 - x / fzc σ` for real `x`. -/
 private theorem im_one_sub_div_fzc (σ x : ℝ) :

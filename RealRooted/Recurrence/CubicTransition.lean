@@ -118,23 +118,16 @@ theorem interl_cubicTransitionStep_two_r_of_nonneg
   have hpXp : Interl S.p (X * S.p) :=
     interl_mul_X_of_interl hS.2.1.interl_self
       hS.2.1.hasNonnegCoeffs hS.2.1.hasNonnegCoeffs
-  have hfirst :
-      Interl S.p (C (γ1 * γ0) * S.r + C (γ1 * w0 + w1 * α0) * (X * S.q)) :=
-    interl_add_right_of_common_left_of_nonneg
-      (hS.2.2.2.2.2.C_mul_right_of_nonneg (mul_nonneg hγ1 hγ0))
-      (hpXq.C_mul_right_of_nonneg
-        (add_nonneg (mul_nonneg hγ1 hw0) (mul_nonneg hw1 hα0)))
-      (hasNonnegCoeffs_C_mul (mul_nonneg hγ1 hγ0) hS.2.2.1.hasNonnegCoeffs)
-      (hasNonnegCoeffs_C_mul
-        (add_nonneg (mul_nonneg hγ1 hw0) (mul_nonneg hw1 hα0))
-        hS.1.X_mul.hasNonnegCoeffs)
+  have h1 := hasNonnegCoeffs_C_mul (mul_nonneg hγ1 hγ0) hS.2.2.1.hasNonnegCoeffs
+  have h2 := hasNonnegCoeffs_C_mul (add_nonneg (mul_nonneg hγ1 hw0) (mul_nonneg hw1 hα0))
+    hS.1.X_mul.hasNonnegCoeffs
   rw [cubicTransitionStep_two_r]
-  exact interl_add_right_of_common_left_of_nonneg hfirst
-    (hpXp.C_mul_right_of_nonneg hw1)
-    ((hasNonnegCoeffs_C_mul (mul_nonneg hγ1 hγ0) hS.2.2.1.hasNonnegCoeffs).add
-      (hasNonnegCoeffs_C_mul
-        (add_nonneg (mul_nonneg hγ1 hw0) (mul_nonneg hw1 hα0))
-        hS.1.X_mul.hasNonnegCoeffs))
+  exact interl_add_right_of_common_left_of_nonneg
+    (interl_add_right_of_common_left_of_nonneg
+      (hS.2.2.2.2.2.C_mul_right_of_nonneg (mul_nonneg hγ1 hγ0))
+      (hpXq.C_mul_right_of_nonneg (add_nonneg (mul_nonneg hγ1 hw0) (mul_nonneg hw1 hα0)))
+      h1 h2)
+    (hpXp.C_mul_right_of_nonneg hw1) (h1.add h2)
     (hasNonnegCoeffs_C_mul hw1 hS.2.1.X_mul.hasNonnegCoeffs)
 
 /-- The state after `n` transitions from `(1, γ, γ²)`. -/

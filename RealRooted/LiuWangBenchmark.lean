@@ -542,23 +542,17 @@ lemma interlaces_liuWangRec_of_ge_threshold_of_nonnegCoeffs (d k : Nat)
       have hInter :
           Interlaces (liuWangRec d (d + 1 + k)) (liuWangRec d ((d + 1 + k) + 1)) := by
         lia
-      have hnonpos :
-          ∀ r, (liuWangRec d ((d + 1 + k) + 1)).IsRoot r → r ≤ 0 :=
-        fun r hr =>
-          roots_nonpos_of_hasNonnegCoeffs (hnonneg ((d + 1 + k) + 1)) r
-            ((mem_roots hInter.1.1).mpr hr)
       have hStrictInterl :
-          StrictInterl (liuWangRec d (d + 2 + k)) (liuWangRec d (d + 3 + k)) :=
-        by simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
-          weakStrictInterl_liuWangRec_step d (d + 1 + k) (by lia) hInter hnonpos
-      have hdeg :
-          (liuWangRec d (d + 3 + k)).natDegree =
-            (liuWangRec d (d + 2 + k)).natDegree + 1 := by
-        rw [natDegree_liuWangRec d (d + 3 + k) (by lia),
-          natDegree_liuWangRec d (d + 2 + k) (by lia)]
-        lia
+          StrictInterl (liuWangRec d (d + 2 + k)) (liuWangRec d (d + 3 + k)) := by
+        simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
+          weakStrictInterl_liuWangRec_step d (d + 1 + k) (by lia) hInter fun r hr =>
+            roots_nonpos_of_hasNonnegCoeffs (hnonneg ((d + 1 + k) + 1)) r
+              ((mem_roots hInter.1.1).mpr hr)
       simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
-        hStrictInterl.toInterlaces hdeg.symm
+        hStrictInterl.toInterlaces (by
+          rw [natDegree_liuWangRec d (d + 3 + k) (by lia),
+            natDegree_liuWangRec d (d + 2 + k) (by lia)]
+          lia)
 
 /-- Conditional global interlacing statement for the recurrence family: once
 nonnegative coefficients are available, the weak Liu--Wang induction extends

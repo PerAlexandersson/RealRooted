@@ -124,24 +124,18 @@ theorem hessenbergModulusTie_iff_of_factorization {ι : Type*}
   have hroot (z : ℂ) : Q.eval z = t * z ↔ ∃ i ∈ s, z = w i :=
     hessenberg_root_iff_mem_factorization Q hQ s w hf
   constructor
-  · rintro ⟨z, hz, hmin, hztie⟩
-    obtain ⟨i, hi, rfl⟩ := (hroot z).mp hz
-    have hmini : ∀ k ∈ s, ‖w i‖ ≤ ‖w k‖ :=
-      fun k hk => hmin (w k) ((hroot (w k)).mpr ⟨k, hk, rfl⟩)
-    rcases hztie with hd | ⟨v, hv, hvi, hvnorm⟩
+  · rintro ⟨z, hz, hmin, hd | ⟨v, hv, hvi, hvn⟩⟩ <;> obtain ⟨i, hi, rfl⟩ := (hroot z).mp hz <;>
+      have hmini : ∀ k ∈ s, ‖w i‖ ≤ ‖w k‖ := fun k hk => hmin _ ((hroot _).mpr ⟨k, hk, rfl⟩)
     · obtain ⟨j, hj, hji, hij⟩ := (hessenberg_derivative_eq_zero_iff Q hQ s w hf hi).mp hd
       exact ⟨i, hi, j, hj, hji.symm, congrArg norm hij, hmini⟩
     · obtain ⟨j, hj, rfl⟩ := (hroot v).mp hv
-      exact ⟨i, hi, j, hj, fun he => hvi (congrArg w he.symm), hvnorm.symm, hmini⟩
+      exact ⟨i, hi, j, hj, fun he => hvi (congrArg w he.symm), hvn.symm, hmini⟩
   · rintro ⟨i, hi, j, hj, hij, heq, hmin⟩
-    refine ⟨w i, (hroot (w i)).mpr ⟨i, hi, rfl⟩, ?_, ?_⟩
-    · intro z hz
-      obtain ⟨k, hk, rfl⟩ := (hroot z).mp hz
-      exact hmin k hk
-    · by_cases hw : w i = w j
-      · exact Or.inl ((hessenberg_derivative_eq_zero_iff Q hQ s w hf hi).mpr
-          ⟨j, hj, hij.symm, hw⟩)
-      · exact Or.inr ⟨w j, (hroot (w j)).mpr ⟨j, hj, rfl⟩, Ne.symm hw, heq.symm⟩
+    refine ⟨w i, (hroot _).mpr ⟨i, hi, rfl⟩,
+      fun z hz => let ⟨k, hk, h⟩ := (hroot z).1 hz; h ▸ hmin k hk, ?_⟩
+    by_cases hw : w i = w j
+    · exact .inl ((hessenberg_derivative_eq_zero_iff Q hQ s w hf hi).mpr ⟨j, hj, hij.symm, hw⟩)
+    · exact .inr ⟨w j, (hroot _).mpr ⟨j, hj, rfl⟩, Ne.symm hw, heq.symm⟩
 
 /-- The normalized Hessenberg Schmidt--Spitzer theorem stated using a complete list of
 inverse roots, counted with multiplicity. There are no exceptional parameter hypotheses. -/

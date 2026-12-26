@@ -24,31 +24,23 @@ namespace Polynomial
 /-- Unique simple dominance is invariant under a common nonzero root scaling. -/
 theorem hasUniqueSimpleDominantRoot_scaleRoots_iff (p : ℂ[X]) {a : ℂ} (ha : a ≠ 0) :
     (p.scaleRoots a).HasUniqueSimpleDominantRoot ↔ p.HasUniqueSimpleDominantRoot := by
-  have hu : IsUnit a := isUnit_iff_ne_zero.mpr ha
-  have hr := roots_scaleRoots p hu
+  have hu := isUnit_iff_ne_zero.mpr ha
   have hm (z : ℂ) := rootMultiplicity_scaleRoots p (a := z) hu.isRegular.left
+  have hr (w : ℂ) : w ∈ (p.scaleRoots a).roots ↔ ∃ v ∈ p.roots, a * v = w := by
+    rw [roots_scaleRoots p hu, Multiset.mem_map]
   constructor
   · rintro ⟨z, hz, hmult, hdom⟩
-    rw [hr, Multiset.mem_map] at hz
-    obtain ⟨w, hw, rfl⟩ := hz
-    refine ⟨w, hw, (hm w).symm.trans hmult, ?_⟩
-    intro v hv hne
-    have hv' : a * v ∈ (p.scaleRoots a).roots := by
-      rw [hr]
-      exact Multiset.mem_map.mpr ⟨v, hv, rfl⟩
-    have hlt := hdom (a * v) hv' (fun h => hne (mul_left_cancel₀ ha h))
+    obtain ⟨w, hw, rfl⟩ := (hr z).1 hz
+    refine ⟨w, hw, (hm w).symm.trans hmult, fun v hv hne => ?_⟩
+    have hlt := hdom (a * v) ((hr _).2 ⟨v, hv, rfl⟩) (fun h => hne (mul_left_cancel₀ ha h))
     rw [norm_mul, norm_mul] at hlt
     exact (mul_lt_mul_iff_right₀ (norm_pos_iff.mpr ha)).mp hlt
   · rintro ⟨z, hz, hmult, hdom⟩
-    refine ⟨a * z, ?_, (hm z).trans hmult, ?_⟩
-    · rw [hr]
-      exact Multiset.mem_map.mpr ⟨z, hz, rfl⟩
-    · intro w hw hne
-      rw [hr, Multiset.mem_map] at hw
-      obtain ⟨v, hv, rfl⟩ := hw
-      rw [norm_mul, norm_mul]
-      exact mul_lt_mul_of_pos_left (hdom v hv (fun h => hne (congrArg (a * ·) h)))
-        (norm_pos_iff.mpr ha)
+    refine ⟨a * z, (hr _).2 ⟨z, hz, rfl⟩, (hm z).trans hmult, fun w hw hne => ?_⟩
+    obtain ⟨v, hv, rfl⟩ := (hr w).1 hw
+    rw [norm_mul, norm_mul]
+    exact mul_lt_mul_of_pos_left (hdom v hv (fun h => hne (congrArg (a * ·) h)))
+      (norm_pos_iff.mpr ha)
 
 /-- Nonzero scaling also preserves two distinct dominant values, the conclusion
 supplied by the degree-gap theorem. -/

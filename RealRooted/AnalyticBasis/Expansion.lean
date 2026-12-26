@@ -433,15 +433,8 @@ theorem initialMinor_collocationMatrix_hasSum_at {n : ℕ} {f : Fin n → ℝ �
             ((partitionFactorialProd j μ : ℝ)⁻¹ *
               infinitePartitionMinor (infiniteWronskianAt f a)ᵀ j j le_rfl (hji.trans hin) μ *
               schurEval μ (fun r ↦ initialNodes x j i hji hin r - a))‖) := by
-  have hmin : ∀ μ : YoungDiagram,
-      infinitePartitionMinor (infiniteWronskianAt (leadingNodes f j (hji.trans hin)) a)ᵀ
-        j j le_rfl le_rfl μ =
-      infinitePartitionMinor (infiniteWronskianAt f a)ᵀ j j le_rfl (hji.trans hin) μ := by
-    intro μ
-    rw [infinitePartitionMinor_def, infinitePartitionMinor_def]
-    congr 1
-  simp_rw [← hmin, initialMinor_collocationMatrix]
-  exact det_collocationMatrix_hasSum hf
+  rw [initialMinor_collocationMatrix]
+  convert det_collocationMatrix_hasSum hf using 6 <;> unfold infinitePartitionMinor <;> congr 1
 
 /-- Center-`a` transpose initial minor expansion (`HasSum` and absolute summability) for
 `\det M_{f, x}^T[i-j+1, …, i | 1, …, j]`. -/
@@ -495,15 +488,9 @@ theorem initialMinor_collocationMatrix_hasSum {n : ℕ} {f : Fin n → ℝ → �
             ((partitionFactorialProd j μ : ℝ)⁻¹ *
               infinitePartitionMinor (infiniteWronskian f)ᵀ j j le_rfl (hji.trans hin) μ *
               schurEval μ (initialNodes x j i hji hin))‖) := by
-  have hsub : ∀ m : Fin j,
-      ∃ (p : FormalMultilinearSeries ℝ ℝ ℝ) (r : ℝ≥0∞),
-        HasFPowerSeriesOnBall (leadingNodes f j (hji.trans hin) m) p 0 r ∧
-        ∀ k : Fin j, initialNodes x j i hji hin k ∈ Metric.eball 0 r := by
-    intro m
-    obtain ⟨p, r, hp, hx⟩ := hf (initialColEmb j (hji.trans hin) m)
-    exact ⟨p, r, hp, fun k ↦ hx (initialRowEmb j i hji hin k)⟩
   simpa only [sub_zero, ← infiniteWronskian_def] using
-    initialMinor_collocationMatrix_hasSum_at j i hji hin hsub
+    initialMinor_collocationMatrix_hasSum_at (a := 0) j i hji hin fun m ↦
+      (hf _).imp fun p ↦ .imp fun r h ↦ ⟨h.1, fun k ↦ h.2 _⟩
 
 /-- Transpose initial minor expansion around `a = 0` (`HasSum` form):
 `\det M_{f, x}^T[i-j+1, …, i | 1, …, j] = V(x_1, …, x_j) ∑_λ C_λ⁻¹ W_f^t[i, λ] s_λ(…)`. -/
@@ -524,15 +511,9 @@ theorem initialTransposeMinor_collocationMatrix_hasSum {n : ℕ} {f : Fin n → 
             ((partitionFactorialProd j μ : ℝ)⁻¹ *
               infinitePartitionMinor (infiniteWronskian f)ᵀ j i hji hin μ *
               schurEval μ (leadingNodes x j (hji.trans hin)))‖) := by
-  have hsub : ∀ m : Fin j,
-      ∃ (p : FormalMultilinearSeries ℝ ℝ ℝ) (r : ℝ≥0∞),
-        HasFPowerSeriesOnBall (initialNodes f j i hji hin m) p 0 r ∧
-        ∀ k : Fin j, leadingNodes x j (hji.trans hin) k ∈ Metric.eball 0 r := by
-    intro m
-    obtain ⟨p, r, hp, hx⟩ := hf (initialRowEmb j i hji hin m)
-    exact ⟨p, r, hp, fun k ↦ hx (initialColEmb j (hji.trans hin) k)⟩
   simpa only [sub_zero, ← infiniteWronskian_def] using
-    initialTransposeMinor_collocationMatrix_hasSum_at j i hji hin hsub
+    initialTransposeMinor_collocationMatrix_hasSum_at (a := 0) j i hji hin fun m ↦
+      (hf _).imp fun p ↦ .imp fun r h ↦ ⟨h.1, fun k ↦ h.2 _⟩
 
 /-- Initial minor expansion around `a = 0` (`tsum` form). -/
 theorem initialMinor_collocationMatrix_tsum {n : ℕ} {f : Fin n → ℝ → ℝ} {x : Fin n → ℝ}

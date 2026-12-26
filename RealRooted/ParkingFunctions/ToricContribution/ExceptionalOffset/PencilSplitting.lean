@@ -175,29 +175,16 @@ private theorem integrableOn_exceptionalExteriorIntegrand
     (c γ : ℝ) (p : ℝ[X]) (hγ : c + p.natDegree < γ) :
     IntegrableOn (fun x : ℝ => p.eval x * x ^ (c - γ - 1))
       (Ioi 1) volume := by
-  have hexponent : ∀ j ∈ Finset.range (p.natDegree + 1),
-      c - γ - 1 + (j : ℝ) < -1 := by
-    intro j hj
-    have hjle : j ≤ p.natDegree := by
-      have hjlt := Finset.mem_range.mp hj
-      lia
-    have hjleCast : (j : ℝ) ≤ p.natDegree := by exact_mod_cast hjle
+  have hsum : IntegrableOn (fun x : ℝ => ∑ j ∈ Finset.range (p.natDegree + 1),
+      p.coeff j * x ^ (c - γ - 1 + (j : ℝ))) (Ioi 1) volume := by
+    refine integrable_finsetSum _ fun j hj ↦ (integrableOn_Ioi_rpow_of_lt ?_ one_pos).const_mul _
+    have : (j : ℝ) ≤ p.natDegree := Nat.cast_le.2 (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
     linarith
-  have hsum : IntegrableOn
-      (fun x : ℝ => ∑ j ∈ Finset.range (p.natDegree + 1),
-        p.coeff j * x ^ (c - γ - 1 + (j : ℝ)))
-      (Ioi 1) volume := by
-    apply integrable_finsetSum
-    intro j hj
-    exact (integrableOn_Ioi_rpow_of_lt
-      (hexponent j hj) one_pos).const_mul _
-  exact hsum.congr_fun (fun x hx => by
-    have hxpos : 0 < x := lt_trans one_pos hx
-    rw [Polynomial.eval_eq_sum_range, Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [Real.rpow_add hxpos, Real.rpow_natCast]
-    ring) measurableSet_Ioi
+  refine hsum.congr_fun (fun x hx => ?_) measurableSet_Ioi
+  rw [Polynomial.eval_eq_sum_range, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Real.rpow_add (one_pos.trans hx), Real.rpow_natCast]
+  ring
 
 private theorem integrableOn_mul_exceptionalPencilExteriorDensity
     (m ε : ℕ) {γ₁ γ₂ a b : ℝ} (p : ℝ[X])

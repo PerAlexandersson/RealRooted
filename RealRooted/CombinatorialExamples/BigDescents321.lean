@@ -42,39 +42,28 @@ theorem interlaces_and_nodup_of_ge {n : ℕ} (hn : 25 ≤ n) :
       (bigDescentPoly n : ℝ[X]).roots.Nodup ∧
       (motzkinRef (n - 2) : ℝ[X]).roots.Nodup ∧
       ∀ x, (motzkinRef (n - 2) : ℝ[X]).IsRoot x → ¬ (bigDescentPoly n : ℝ[X]).IsRoot x := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by lia⟩
-  rw [Nat.add_sub_cancel]
-  set M := (motzkinRef k : ℝ[X])
-  set A := (bigDescentPoly (k + 2) : ℝ[X])
-  obtain ⟨hMs, -⟩ := motzkinRef_splits_nodup k
-  have hdegM : M.natDegree = k / 2 := natDegree_motzkinRef k
-  have hdegA : A.natDegree = (k + 2) / 2 := by
-    obtain ⟨m, hm⟩ : ∃ m, k + 2 = m + 3 := ⟨k - 1, by lia⟩
-    simp only [A, hm]
-    exact natDegree_bigDescentPoly m
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by lia⟩
+  rw [show m + 3 - 2 = m + 1 by lia]
+  set M := (motzkinRef (m + 1) : ℝ[X])
+  set A := (bigDescentPoly (m + 3) : ℝ[X])
+  obtain ⟨hMs, -⟩ := motzkinRef_splits_nodup (m + 1)
+  have hdegM : M.natDegree = (m + 1) / 2 := natDegree_motzkinRef (m + 1)
+  have hdegA : A.natDegree = (m + 3) / 2 := natDegree_bigDescentPoly m
   have hMpos : HasPosLeadingCoeff M := by
-    unfold HasPosLeadingCoeff
-    rw [leadingCoeff, hdegM, coeff_motzkinRef_eq_cast]
-    exact_mod_cast coeff_motzkinRef_half_pos k
+    rw [HasPosLeadingCoeff, leadingCoeff, hdegM, coeff_motzkinRef_eq_cast]
+    exact_mod_cast coeff_motzkinRef_half_pos (m + 1)
   have hApos : HasPosLeadingCoeff A := by
-    unfold HasPosLeadingCoeff
-    obtain ⟨m, hm⟩ : ∃ m, k + 2 = m + 3 := ⟨k - 1, by lia⟩
-    rw [leadingCoeff, hdegA]
-    simp only [A]
-    rw [hm, coeff_bigDescentPoly_eq_cast]
+    rw [HasPosLeadingCoeff, leadingCoeff, hdegA, coeff_bigDescentPoly_eq_cast]
     exact_mod_cast coeff_bigDescentPoly_half_pos m
   have hder : Interlaces M.derivative M :=
     derivative_interlaces_of_natDegree_ne_zero hMs (by rw [hdegM]; lia)
   have hsign : ∀ r, M.IsRoot r → A.eval r * M.derivative.eval r < 0 :=
     fun r hr ↦ eval_mul_derivative_neg (by lia) hr
   have hdeg : A.natDegree = M.natDegree + 1 := by rw [hdegA, hdegM]; lia
-  have hstrict := strictInterl_of_interlaces_eval_mul_neg_succ hder
-    (hMpos.derivative (by rw [hdegM]; lia)) hApos hdeg hsign
-  have hint : Interlaces M A := hstrict.toInterlaces hdeg.symm
+  have hint : Interlaces M A := (strictInterl_of_interlaces_eval_mul_neg_succ hder
+    (hMpos.derivative (by rw [hdegM]; lia)) hApos hdeg hsign).toInterlaces hdeg.symm
   have hdisj : ∀ x, M.IsRoot x → ¬ A.IsRoot x := fun x hM hA ↦ by
-    have := hsign x hM
-    rw [hA.eq_zero, zero_mul] at this
-    exact lt_irrefl _ this
+    simpa [hA.eq_zero] using hsign x hM
   obtain ⟨hAnd, hMnd⟩ := hint.roots_nodup_of_disjoint (fun x hA hM ↦ hdisj x hM hA)
   exact ⟨hint, hAnd, hMnd, hdisj⟩
 

@@ -158,21 +158,14 @@ theorem insertMaximum_old_evenTop_iff {n : ℕ}
   constructor
   · rintro ⟨hpar, k', hadj, hlt⟩
     have hk_ne : k' ≠ slot := by
-      intro hk
-      subst k'
-      have hbad : Fin.last n < (π j).castSucc := by simpa using hlt
-      have hjlt := (π j).isLt
-      have hbadval : n < (π j).val := hbad
-      lia
+      rintro rfl
+      exact Nat.lt_asymm (π j).isLt (by simpa [Fin.lt_def] using hlt)
     obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hk_ne
-    obtain ⟨hjk, hslot⟩ :=
-      (RealRooted.succAbove_adjacent_iff slot j k).mp hadj
-    refine ⟨by simpa using hpar, k, hjk, ?_, hslot⟩
-    simpa using hlt
+    obtain ⟨hjk, hslot⟩ := (RealRooted.succAbove_adjacent_iff slot j k).mp hadj
+    exact ⟨by simpa using hpar, k, hjk, by simpa using hlt, hslot⟩
   · rintro ⟨hpar, k, hjk, hlt, hslot⟩
-    refine ⟨by simpa using hpar, slot.succAbove k, ?_, ?_⟩
-    · exact (RealRooted.succAbove_adjacent_iff slot j k).mpr ⟨hjk, hslot⟩
-    · simpa using hlt
+    exact ⟨by simpa using hpar, slot.succAbove k,
+      (RealRooted.succAbove_adjacent_iff slot j k).mpr ⟨hjk, hslot⟩, by simpa using hlt⟩
 
 /-- The exact statistic change under insertion, before summing over slots. -/
 theorem evenTopDescentCount_insertMaximum {n : ℕ}

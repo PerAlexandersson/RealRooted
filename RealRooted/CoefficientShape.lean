@@ -319,29 +319,21 @@ coefficient sequence.  No sign condition on the coefficients is needed. -/
 theorem hasUltraLogConcaveCoeffs_of_eq_zero_or_splits {p : ℝ[X]} (hrr : p = 0 ∨ p.Splits) :
     HasUltraLogConcaveCoeffs p := by
   rcases hrr with rfl | hsplits
+  · exact fun k _ _ => by simp
   · intro k hk0 hkd
-    simp
-  · intro k hk0 hkd
-    set t := p.roots.map Neg.neg with ht_def
-    have htcard : Multiset.card t = p.natDegree := by
-      rw [ht_def, Multiset.card_map, Polynomial.splits_iff_card_roots.mp hsplits]
+    have hnewton := NewtonAux.newton_esymm_ineq (p.roots.map Neg.neg) (n := p.natDegree)
+      (m := p.natDegree - k) (by simp [splits_iff_card_roots.mp hsplits]) (by lia) (by lia)
+    rw [show p.natDegree - (p.natDegree - k) = k by lia] at hnewton
     have hc1 := coeff_eq_leadingCoeff_mul_esymm_neg_roots hsplits (k := k - 1) (by lia)
     have hck := coeff_eq_leadingCoeff_mul_esymm_neg_roots hsplits (k := k) (by lia)
     have hc2 := coeff_eq_leadingCoeff_mul_esymm_neg_roots hsplits (k := k + 1) (by lia)
-    rw [← ht_def] at hc1 hck hc2
-    have idx1 : p.natDegree - (k - 1) = p.natDegree - k + 1 := by lia
-    have idx2 : p.natDegree - (k + 1) = p.natDegree - k - 1 := by lia
-    rw [idx1] at hc1
-    rw [idx2] at hc2
-    have hnewton := NewtonAux.newton_esymm_ineq t (n := p.natDegree)
-      (m := p.natDegree - k) htcard (by lia) (by lia)
-    have hnm1 : p.natDegree - (p.natDegree - k) = k := by lia
-    rw [hnm1] at hnewton
+    rw [show p.natDegree - (k - 1) = p.natDegree - k + 1 by lia] at hc1
+    rw [show p.natDegree - (k + 1) = p.natDegree - k - 1 by lia] at hc2
     change p.coeff (k - 1) * p.coeff (k + 1) *
         ((k + 1 : ℝ) * ((p.natDegree - k + 1 : ℕ) : ℝ)) ≤
       p.coeff k ^ 2 * ((k : ℝ) * ((p.natDegree - k : ℕ) : ℝ))
     rw [hc1, hck, hc2]
-    have hscaled := mul_le_mul_of_nonneg_left hnewton (sq_nonneg p.leadingCoeff)
+    have := mul_le_mul_of_nonneg_left hnewton (sq_nonneg p.leadingCoeff)
     grind
 
 /-- Level-`n` Newton inequalities for a real-rooted polynomial of degree at most `n`. -/

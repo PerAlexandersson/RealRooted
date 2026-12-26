@@ -295,28 +295,9 @@ theorem homogenizedSubstitution_iterateDerivative {R : Type*} [CommRing R]
   | succ r ih =>
       rw [scaled_iterateDerivative_succ, ih, derivative_sum]
       simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      calc
-        ∑ j ∈ Finset.range (r + 1),
-            (B ^ 2 *
-                (derivativeTransportCoeff N A B r j *
-                  homogenizedSubstitution N A B (derivative^[j] p)).derivative -
-              C (2 * r : R) * B * B.derivative *
-                (derivativeTransportCoeff N A B r j *
-                  homogenizedSubstitution N A B (derivative^[j] p))) =
-          ∑ j ∈ Finset.range (r + 1),
-            ((B ^ 2 * (derivativeTransportCoeff N A B r j).derivative +
-                  C ((N : R) - (2 * r : ℕ)) * B * B.derivative *
-                    derivativeTransportCoeff N A B r j) *
-                homogenizedSubstitution N A B (derivative^[j] p) +
-              substitutionWronskian A B * derivativeTransportCoeff N A B r j *
-                homogenizedSubstitution N A B (derivative^[j + 1] p)) := by
-                  apply Finset.sum_congr rfl
-                  exact fun j hj => derivativeTransport_term hdeg r j
-        _ = ∑ j ∈ Finset.range (r + 2),
-            derivativeTransportCoeff N A B (r + 1) j *
-              homogenizedSubstitution N A B (derivative^[j] p) :=
-          derivativeTransport_sum_succ N r A B fun j ↦
-            homogenizedSubstitution N A B (derivative^[j] p)
+      exact (Finset.sum_congr rfl fun j _ ↦ derivativeTransport_term hdeg r j).trans
+        (derivativeTransport_sum_succ N r A B fun j ↦
+          homogenizedSubstitution N A B (derivative^[j] p))
 
 private theorem derivativeTransportCoeff_two_zero {R : Type*} [CommRing R]
     (N : ℕ) (A B : R[X]) :

@@ -248,34 +248,26 @@ theorem derivative_hadamard_one (n : ℕ) :
 private theorem interl_polynomial_succ : ∀ m : ℕ, m ≠ 0 →
     ∀ n : ℕ, m ≤ n + 1 → StrictInterl (polynomial n m) (polynomial (n + 1) m) := by
   intro m
-  induction m with
-  | zero => simp
-  | succ m ih =>
-      intro hm n hn
-      by_cases hm0 : m = 0
-      · subst m
-        simpa [polynomial_one] using strictInterl_X_add_C_pow_succ (1 : ℝ) n
-      · have hpow : StrictInterl (polynomial (n + 1) 1) (polynomial (n + 2) 1) := by
-          simpa [polynomial_one] using strictInterl_X_add_C_pow_succ (1 : ℝ) (n + 1)
-        have hprev := ih hm0 n (by lia)
-        have haux : Interl (binomialHadamard n m) (binomialHadamard (n + 1) m) := by
-          exact hpow.interl_hadamardProduct
-            (hasNonnegCoeffs_polynomial _ _) (hasNonnegCoeffs_polynomial _ _)
-            (hasNonnegCoeffs_polynomial _ _) (hasNonnegCoeffs_polynomial _ _) hprev
-        have hder := haux.derivative
-        rw [derivative_binomialHadamard n hm0, derivative_binomialHadamard (n + 1) hm0] at hder
-        have hleft : C ((n : ℝ) + 1) * polynomial n (m + 1) ≠ 0 :=
-          mul_ne_zero (C_ne_zero.mpr (by positivity)) (polynomial_ne_zero (by lia) hn)
-        have hright : C (((n + 1 : ℕ) : ℝ) + 1) * polynomial (n + 1) (m + 1) ≠ 0 :=
-          mul_ne_zero (C_ne_zero.mpr (by positivity))
-            (polynomial_ne_zero (by lia) (by lia))
-        have hstrict := hder.toStrictInterl_of_ne hleft hright
-        have hscaled := (hstrict.C_mul_left (a := (n + 1 : ℝ)⁻¹) (by positivity)).C_mul_right
-          (a := (n + 1 + 1 : ℝ)⁻¹) (by positivity)
-        push_cast at hscaled
-        simpa only [← mul_assoc, ← C_mul,
-          inv_mul_cancel₀ (by positivity : (n : ℝ) + 1 ≠ 0),
-          inv_mul_cancel₀ (by positivity : (n : ℝ) + 1 + 1 ≠ 0), C_1, one_mul] using hscaled
+  refine Nat.rec (by simp) (fun m ih hm n hn => ?_) m
+  obtain rfl | hm0 := eq_or_ne m 0
+  · simpa [polynomial_one] using strictInterl_X_add_C_pow_succ (1 : ℝ) n
+  have hpow : StrictInterl (polynomial (n + 1) 1) (polynomial (n + 2) 1) := by
+    simpa [polynomial_one] using strictInterl_X_add_C_pow_succ (1 : ℝ) (n + 1)
+  have haux : Interl (binomialHadamard n m) (binomialHadamard (n + 1) m) :=
+    hpow.interl_hadamardProduct
+      (hasNonnegCoeffs_polynomial _ _) (hasNonnegCoeffs_polynomial _ _)
+      (hasNonnegCoeffs_polynomial _ _) (hasNonnegCoeffs_polynomial _ _)
+      (ih hm0 n (by lia))
+  have hder := haux.derivative
+  rw [derivative_binomialHadamard n hm0, derivative_binomialHadamard (n + 1) hm0] at hder
+  have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
+  have hn2 : (n : ℝ) + 1 + 1 ≠ 0 := by positivity
+  have hstrict := hder.toStrictInterl_of_ne
+    (mul_ne_zero (C_ne_zero.mpr hn1) (polynomial_ne_zero (by lia) hn))
+    (mul_ne_zero (C_ne_zero.mpr (by positivity)) (polynomial_ne_zero (by lia) (by lia)))
+  simpa only [Nat.cast_add, Nat.cast_one, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hn1,
+    inv_mul_cancel₀ hn2, C_1, one_mul] using
+    (hstrict.C_mul_left (inv_ne_zero hn1)).C_mul_right (inv_ne_zero hn2)
 
 /-- Consecutive binomial-product polynomials interlace in the library's orientation.
 The predicate permits shared roots. -/

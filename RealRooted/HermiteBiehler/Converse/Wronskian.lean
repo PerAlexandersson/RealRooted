@@ -39,28 +39,16 @@ theorem im_deriv_mul_conj_eq (p : ℂ[X]) (x : ℝ) :
       = Complex.normSq p.leadingCoeff *
           (p.roots.map (fun w =>
             Complex.normSq ((p.roots.erase w).map (fun u => (x : ℂ) - u)).prod * w.im)).sum := by
-  rw [eval_derivative_eq_sum_complex, eval_eq_prod_roots_complex, map_mul]
-  set S := (p.roots.map (fun w =>
-    ((p.roots.erase w).map (fun u => (x : ℂ) - u)).prod)).sum with hS
-  set T := (p.roots.map (fun u => (x : ℂ) - u)).prod with hT
-  have hre : p.leadingCoeff * S * ((starRingEnd ℂ) p.leadingCoeff * (starRingEnd ℂ) T)
-      = ((Complex.normSq p.leadingCoeff : ℝ) : ℂ) * (S * (starRingEnd ℂ) T) := by
-    rw [← Complex.mul_conj]
-    ring
-  rw [hre, Complex.im_ofReal_mul]
+  rw [eval_derivative_eq_sum_complex, eval_eq_prod_roots_complex, map_mul, mul_mul_mul_comm,
+    Complex.mul_conj, Complex.im_ofReal_mul]
   congr 1
-  rw [hS, ← Multiset.sum_map_mul_right, multiset_sum_im, Multiset.map_map]
+  rw [← Multiset.sum_map_mul_right, multiset_sum_im, Multiset.map_map]
   congr 1
-  apply Multiset.map_congr rfl
-  intro w hw
-  simp only [Function.comp_apply]
-  rw [hT, ← Multiset.prod_map_erase (f := fun u => (x : ℂ) - u) hw, map_mul]
-  set P := ((p.roots.erase w).map (fun u => (x : ℂ) - u)).prod with hP
-  have hps : P * ((starRingEnd ℂ) ((x : ℂ) - w) * (starRingEnd ℂ) P)
-      = ((Complex.normSq P : ℝ) : ℂ) * (starRingEnd ℂ) ((x : ℂ) - w) := by
-    rw [← Complex.mul_conj]
-    ring
-  simp_all
+  refine Multiset.map_congr rfl fun w hw => ?_
+  rw [Function.comp_apply, ← Multiset.prod_map_erase (f := fun u => (x : ℂ) - u) hw, map_mul]
+  generalize ((p.roots.erase w).map (fun u => (x : ℂ) - u)).prod = P
+  simp [Complex.normSq_apply]
+  ring
 
 /-- A stable complex polynomial has nonpositive logarithmic Wronskian on the
 real axis. -/

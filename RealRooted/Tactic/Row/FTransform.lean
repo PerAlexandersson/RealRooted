@@ -254,25 +254,17 @@ theorem interlaces_fPolynomial_sequence
     (hq_deg : ∀ j, (q j).natDegree = (j + 1) / 2)
     (hq_interl : ∀ j, StrictInterl (q j) (q (j + 1)))
     (n : ℕ) : Interlaces (fPolynomial n (q n)) (fPolynomial (n + 1) (q (n + 1))) := by
+  have key : ∀ j d, (q j).natDegree ≤ d → (fPolynomial d (q j)).natDegree = d := fun j d h =>
+    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero h (hq_nonneg j) (hq_ne j)
   rcases n with _ | n
-  · have hq0 : (q 0).natDegree ≤ 0 := by rw [hq_deg]
-    have hq1 : (q 1).natDegree ≤ 1 := by rw [hq_deg]
-    have h0 := isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs
-      hq0 (hq_ne 0) (hq_splits 0) (hq_nonneg 0)
-    have hdeg0 := fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-      hq0 (hq_nonneg 0) (hq_ne 0)
-    have hdeg1 := fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-      hq1 (hq_nonneg 1) (hq_ne 1)
-    exact interlaces_of_natDegree_eq_zero_of_natDegree_eq_one h0.1 hdeg0 hdeg1
-  · have hstrict := StrictInterl.fPolynomial_sequence q hq_nonneg hq_ne hq_splits
-      hq_deg hq_interl (n := n + 1) (by lia)
-    apply hstrict.toInterlaces
-    have hqn : (q (n + 1)).natDegree ≤ n + 1 := by rw [hq_deg]; grind
-    have hqnext : (q (n + 1 + 1)).natDegree ≤ n + 1 + 1 := by rw [hq_deg]; grind
-    rw [fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-        hqn (hq_nonneg (n + 1)) (hq_ne (n + 1)),
-      fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-        hqnext (hq_nonneg (n + 1 + 1)) (hq_ne (n + 1 + 1))]
+  · exact interlaces_of_natDegree_eq_zero_of_natDegree_eq_one
+      (isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs (by rw [hq_deg]) (hq_ne 0)
+        (hq_splits 0) (hq_nonneg 0)).1 (key 0 0 (by rw [hq_deg]))
+      (key 1 1 (by rw [hq_deg]))
+  · refine (StrictInterl.fPolynomial_sequence q hq_nonneg hq_ne hq_splits hq_deg hq_interl
+      (n := n + 1) (by lia)).toInterlaces ?_
+    rw [key (n + 1) (n + 1) (by rw [hq_deg]; grind),
+      key (n + 1 + 1) (n + 1 + 1) (by rw [hq_deg]; grind)]
 
 /-- Floor-half companion to `interlaces_fPolynomial_sequence`, with the same
 constant-to-linear transformed base step. -/
@@ -285,27 +277,17 @@ theorem interlaces_fPolynomial_sequence_floor
     (hq_interl : ∀ j, StrictInterl (q j) (q (j + 1)))
     (n : ℕ) : Interlaces (fPolynomial n (q n))
       (fPolynomial (n + 1) (q (n + 1))) := by
+  have key : ∀ j d, (q j).natDegree ≤ d → (fPolynomial d (q j)).natDegree = d := fun j d h =>
+    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero h (hq_nonneg j) (hq_ne j)
   rcases n with _ | n
-  · have hq0 : (q 0).natDegree ≤ 0 := by rw [hq_deg]
-    have hq1 : (q 1).natDegree ≤ 1 := by rw [hq_deg]; lia
-    have h0 := isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs
-      hq0 (hq_ne 0) (hq_splits 0) (hq_nonneg 0)
-    have hdeg0 := fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-      hq0 (hq_nonneg 0) (hq_ne 0)
-    have hdeg1 := fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-      hq1 (hq_nonneg 1) (hq_ne 1)
-    exact interlaces_of_natDegree_eq_zero_of_natDegree_eq_one h0.1 hdeg0 hdeg1
-  · have hstrict := StrictInterl.fPolynomial_sequence_floor q hq_nonneg
-      hq_ne hq_splits hq_deg hq_interl (n := n + 1)
-    apply hstrict.toInterlaces
-    have hqn : (q (n + 1)).natDegree ≤ n + 1 := by rw [hq_deg]; grind
-    have hqnext : (q (n + 1 + 1)).natDegree ≤ n + 1 + 1 := by
-      rw [hq_deg]
-      grind
-    rw [fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-        hqn (hq_nonneg (n + 1)) (hq_ne (n + 1)),
-      fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-        hqnext (hq_nonneg (n + 1 + 1)) (hq_ne (n + 1 + 1))]
+  · exact interlaces_of_natDegree_eq_zero_of_natDegree_eq_one
+      (isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs (by rw [hq_deg]) (hq_ne 0)
+        (hq_splits 0) (hq_nonneg 0)).1 (key 0 0 (by rw [hq_deg]))
+      (key 1 1 (by rw [hq_deg]; lia))
+  · refine (StrictInterl.fPolynomial_sequence_floor q hq_nonneg hq_ne hq_splits hq_deg hq_interl
+      (n := n + 1)).toInterlaces ?_
+    rw [key (n + 1) (n + 1) (by rw [hq_deg]; grind),
+      key (n + 1 + 1) (n + 1 + 1) (by rw [hq_deg]; grind)]
 
 /-- Predecessor-degree companion to `interlaces_fPolynomial_sequence`. -/
 theorem interlaces_fPolynomial_sequence_pred

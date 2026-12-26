@@ -115,28 +115,22 @@ theorem hermiteHomogeneous_strictInterl_affine {κ β : ℝ}
       (hermiteHomogeneous (C κ + C β * X) X (n + 1)).IsRoot x) := by
   let P := hermiteHomogeneous (C κ + C β * X) X
   have hnn := hasNonnegCoeffs_hermiteHomogeneous_affine hκ.le hβ.le
-  have hne (j : ℕ) : P j ≠ 0 := by
-    intro hz
-    have hzero := coeff_zero_hermiteHomogeneous_affine κ β j
-    change (P j).coeff 0 = κ ^ j at hzero
-    rw [hz, coeff_zero] at hzero
-    exact (pow_pos hκ j).ne hzero
-  have hpos (j : ℕ) : HasPosLeadingCoeff (P j) := (hnn j).pos_leadingCoeff (hne j)
+  have hne (j : ℕ) : P j ≠ 0 := fun hz ↦ (pow_pos hκ j).ne <| by
+    simpa using (congrArg (·.coeff 0) hz).symm.trans (coeff_zero_hermiteHomogeneous_affine κ β j)
   have hdeg (j : ℕ) : (P j).natDegree = j := natDegree_hermiteHomogeneous_affine κ hβ.ne' j
-  have hbase : StrictInterl (P 0) (P 1) := by
-    apply StrictInterl.of_degree_zero_right_of_degree_one (hne 0) (by simp [P]) (hne 1)
+  have hbase : StrictInterl (P 0) (P 1) :=
+    .of_degree_zero_right_of_degree_one (hne 0) (by simp [P]) (hne 1)
       (Splits.of_natDegree_le_one (by rw [hdeg])) (hdeg 0) (hdeg 1)
   have hrec (j : ℕ) : P (j + 2) = (C κ + C β * X) * P (j + 1) +
       (C (2 * (j + 1 : ℝ)) * X) * P j := by
     simpa [P, map_mul, map_ofNat, map_natCast] using
       hermiteHomogeneous_add_two (C κ + C β * X) X j
-  have hweak := LiuWang.strictInterl_succ_of_recurrence_of_eval_nonpos hbase hpos hrec
-    (fun j => by rw [hdeg, hdeg]; lia) (fun j => by rw [hdeg, hdeg]) (by
-      intro j r hr
-      have hrle := isRoot_nonpos_of_hasNonnegCoeffs (hnn (j + 1)) (hne (j + 1)) hr
-      simp only [eval_mul, eval_C, eval_X]
-      exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hrle)
-  exact ⟨hweak n, hermiteHomogeneous_affine_no_common_root hκ.ne' β n⟩
+  exact ⟨LiuWang.strictInterl_succ_of_recurrence_of_eval_nonpos hbase
+    (fun j ↦ (hnn j).pos_leadingCoeff (hne j)) hrec
+    (fun j => by rw [hdeg, hdeg]; lia) (fun j => by rw [hdeg, hdeg]) (fun j r hr ↦ by
+      simpa using mul_nonpos_of_nonneg_of_nonpos (by positivity)
+        (isRoot_nonpos_of_hasNonnegCoeffs (hnn (j + 1)) (hne (j + 1)) hr)) n,
+    hermiteHomogeneous_affine_no_common_root hκ.ne' β n⟩
 
 /-- Every positive-intercept, positive-slope Hermite seed has simple negative real roots. -/
 theorem hermiteHomogeneous_affine_roots {κ β : ℝ}
@@ -156,27 +150,19 @@ theorem hermiteHomogeneous_affine_pencil {κ β : ℝ}
     let p := hermiteHomogeneous (C κ + C β * X) X n
     let q := hermiteHomogeneous (C κ + C β * X) X (n + 1)
     C u * p + C v * q = 0 ∨ IsSimpleRealRooted (C u * p + C v * q) := by
+  intro p q
   have h := hermiteHomogeneous_strictInterl_affine hκ hβ n
   have hs := h.1.hasSimpleRoots_of_no_common_root h.2
   have hnn := hasNonnegCoeffs_hermiteHomogeneous_affine hκ.le hβ.le
-  have hdeg : (hermiteHomogeneous (C κ + C β * X) X (n + 1)).natDegree =
-      (hermiteHomogeneous (C κ + C β * X) X n).natDegree + 1 := by
-    rw [natDegree_hermiteHomogeneous_affine κ hβ.ne',
-      natDegree_hermiteHomogeneous_affine κ hβ.ne']
   have hW := wronskian_pos_of_strictInterl_succ
     ((hnn (n + 1)).pos_leadingCoeff h.1.2.1.1) ((hnn n).pos_leadingCoeff h.1.1.1)
-    hdeg h.1 hs.2.roots_nodup hs.1.roots_nodup (fun x hx hx' => h.2 x ⟨hx', hx⟩)
-  have hWne : ∀ x : ℝ,
-      (ObreschkoffConverse.wronskianPoly
-        (hermiteHomogeneous (C κ + C β * X) X n)
-        (hermiteHomogeneous (C κ + C β * X) X (n + 1))).eval x ≠ 0 := by
-    intro x hx
-    have hpos := hW x
-    simp only [ObreschkoffConverse.wronskianPoly, eval_sub, eval_mul] at hx
-    nlinarith only [hpos, hx]
-  rcases ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
-      (allComboRealRooted_of_strictInterl h.1) hWne u v with hzero | hp
-  · exact Or.inl hzero
-  · exact Or.inr ⟨hp.1.1, hp.1.2, hp.2⟩
+    (by simp only [natDegree_hermiteHomogeneous_affine κ hβ.ne']) h.1 hs.2.roots_nodup
+    hs.1.roots_nodup (fun x hx hx' => h.2 x ⟨hx', hx⟩)
+  refine (ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
+    (allComboRealRooted_of_strictInterl h.1) (fun x hx => ?_) u v).imp_right
+    fun hp ↦ ⟨hp.1.1, hp.1.2, hp.2⟩
+  have := hW x
+  simp only [ObreschkoffConverse.wronskianPoly, eval_sub, eval_mul] at hx
+  nlinarith only [this, hx]
 
 end RealRooted.ExponentialRows

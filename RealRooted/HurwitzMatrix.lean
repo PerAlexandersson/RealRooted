@@ -133,28 +133,12 @@ theorem hurwitz_schurProduct_det_fin_three_of_band_fail {a b : ℕ → ℝ}
     {rows cols : Fin 3 → ℕ} (hrows : StrictMono rows) (hcols : StrictMono cols)
     (l : Fin 3) (hl : rows l < 2 * cols l) :
     ((Matrix.of fun i j ↦ hurwitz a i j * hurwitz b i j).submatrix rows cols).det = 0 := by
-  have : rows 0 ≤ rows 1 := hrows.monotone (by simp)
-  have : rows 1 ≤ rows 2 := hrows.monotone (by simp)
-  have : rows 0 ≤ rows 2 := hrows.monotone (by simp)
-  have : cols 0 ≤ cols 1 := hcols.monotone (by simp)
-  have : cols 1 ≤ cols 2 := hcols.monotone (by simp)
-  have : cols 0 ≤ cols 2 := hcols.monotone (by simp)
+  have hz : ∀ i j, i ≤ l → l ≤ j → hurwitz a (rows i) (cols j) = 0 := fun i j hi hj ↦
+    hurwitz_apply_eq_zero_of_lt a <|
+      (hrows.monotone hi).trans_lt (hl.trans_le (Nat.mul_le_mul_left 2 (hcols.monotone hj)))
   rw [Matrix.det_fin_three]
   simp only [Matrix.submatrix_apply, Matrix.of_apply]
-  fin_cases l <;> simp only [Fin.isValue] at hl ⊢
-  · rw [hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 0),
-      hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 1),
-      hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 2)]
-    ring
-  · rw [hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 1),
-      hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 2),
-      hurwitz_apply_eq_zero_of_lt a (by lia : rows 1 < 2 * cols 1),
-      hurwitz_apply_eq_zero_of_lt a (by lia : rows 1 < 2 * cols 2)]
-    ring
-  · rw [hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 2),
-      hurwitz_apply_eq_zero_of_lt a (by lia : rows 1 < 2 * cols 2),
-      hurwitz_apply_eq_zero_of_lt a (by lia : rows 2 < 2 * cols 2)]
-    ring
+  fin_cases l <;> simp [hz]
 
 /-- Every minor of size at most two of the entrywise product of two totally
 nonnegative Hurwitz matrices is nonnegative.  This fails already for `3 × 3`
@@ -665,26 +649,19 @@ theorem hurwitz_isTotallyNonneg_of_odd_zero {a : ℕ → ℝ}
   · have hsub : (hurwitz a).submatrix rows cols =
         (toeplitz (fun t => a (2 * t))).submatrix (fun k => rows k / 2) cols := by
       ext k l
-      simp only [Matrix.submatrix_apply]
-      have hr : rows k % 2 = 1 := hall k
+      have := hall k
       unfold hurwitz
       simp_all
     rw [hsub]
-    refine heven ?_ hcols
-    intro k1 k2 hk
-    have h1 : rows k1 % 2 = 1 := hall k1
-    have h2 : rows k2 % 2 = 1 := hall k2
-    have hlt := hrows hk
+    refine heven (fun k₁ k₂ hk ↦ ?_) hcols
+    have := hall k₁
+    have := hall k₂
+    have := hrows hk
     lia
   · obtain ⟨k, hk⟩ := not_forall.mp hall
-    have : rows k % 2 = 0 := by simp_all
-    have hzero : ∀ l, ((hurwitz a).submatrix rows cols) k l = 0 := by
-      intro l
-      simp only [Matrix.submatrix_apply]
-      have hrk : rows k = 2 * (rows k / 2) := by lia
-      rw [hrk]
-      exact hurwitz_even_row_eq_zero_of_odd_zero hodd _ _
-    exact le_of_eq (Matrix.det_eq_zero_of_row_eq_zero k hzero).symm
+    refine (Matrix.det_eq_zero_of_row_eq_zero k fun l ↦ ?_).ge
+    simpa [show 2 * (rows k / 2) = rows k by lia] using
+      hurwitz_even_row_eq_zero_of_odd_zero hodd (rows k / 2) (cols l)
 
 /-! ### Entrywise products of totally nonnegative Hurwitz matrices
 
