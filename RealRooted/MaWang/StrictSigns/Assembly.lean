@@ -335,7 +335,7 @@ theorem strictInterl_same_of_strict_signs_of_right_root
     hws_pw.imp le_of_lt, hrs_eq, hws_eq, Or.inr ⟨by lia, hshape⟩⟩
 
 /-- Add one outer point on each side of a sorted interlacing layout. -/
-private lemma listInterlaces_with_outer :
+private theorem listInterlaces_with_outer :
     ∀ {us rs : List ℝ},
       rs ≠ [] →
       rs.Pairwise (· ≤ ·) →
@@ -344,25 +344,17 @@ private lemma listInterlaces_with_outer :
         (∀ r ∈ rs, uL ≤ r) →
         (∀ r ∈ rs, r ≤ uR) →
         ListInterlaces rs (uL :: us ++ [uR])
-  | [], [], hrs_ne, _, _, _, _, _, _ => by
-      lia
+  | _, [], hrs_ne, _, _, _, _, _, _ => (hrs_ne rfl).elim
   | [], [r], _, _, _, _, _, hL, hR => by
       simp [ListInterlaces, hL r (by simp), hR r (by simp)]
   | [], _ :: _ :: _, _, _, hint, _, _, _, _
   | _ :: _, [_], _, _, hint, _, _, _, _ => by simp [ListInterlaces] at hint
-  | _ :: _, [], hrs_ne, _, _, _, _, _, _ => by
-      lia
-  | s :: ss, r₁ :: r₂ :: rs, _, hrs, hint, uL, uR, hL, hR => by
-      obtain ⟨hr₁s, hsr₂, htail⟩ := hint
-      have hrs_tail : (r₂ :: rs).Pairwise (· ≤ ·) := (List.pairwise_cons.mp hrs).2
-      have hL_tail : ∀ r ∈ r₂ :: rs, s ≤ r := by
-        intro r hr
-        rcases List.mem_cons.mp hr with rfl | hr'
-        · lia
-        · exact le_trans hsr₂ (List.Pairwise.rel_head hrs_tail (List.mem_cons_of_mem _ hr'))
-      have hR_tail : ∀ r ∈ r₂ :: rs, r ≤ uR := by simp_all
-      simp only [List.cons_append, ListInterlaces, hL r₁ (by simp), hr₁s, true_and]
-      exact listInterlaces_with_outer (by simp) hrs_tail htail hL_tail hR_tail
+  | s :: ss, r₁ :: r₂ :: rs, _, hrs, ⟨hr₁s, hsr₂, htail⟩, uL, uR, hL, hR => by
+      have hrs_tail := (List.pairwise_cons.mp hrs).2
+      exact ⟨hL r₁ (by simp), hr₁s, listInterlaces_with_outer (by simp) hrs_tail htail
+        (fun r hr => (List.mem_cons.mp hr).elim (· ▸ hsr₂) fun hr' =>
+          hsr₂.trans (hrs_tail.rel_head (List.mem_cons_of_mem _ hr')))
+        fun r hr => hR r (List.mem_cons_of_mem _ hr)⟩
 
 /-- Assemble a differ-by-1 `StrictInterl` statement from strict sign changes on a sorted
 root list together with one strict outer root on each side. -/

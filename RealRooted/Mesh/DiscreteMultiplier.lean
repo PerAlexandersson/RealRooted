@@ -345,29 +345,22 @@ theorem meshGE_one_add_X_mul_meshDifference {p : ℝ[X]} {a b : ℝ} (ha : 0 ≤
     (hp : p.MeshGE 1) (hpnn : HasOnlyNonnegRoots p) :
     (C a * p + C b * (X * meshDifference 1 1 p)).MeshGE 1 ∧
       HasOnlyNonnegRoots (C a * p + C b * (X * meshDifference 1 1 p)) := by
-  have hT : meshDifference 1 1 p = p - p.comp (X - C 1) := by simp [meshDifference]
-  rw [hT]
+  rw [show meshDifference 1 1 p = p - p.comp (X - C 1) by simp [meshDifference]]
+  have h0 : (0 : ℝ[X]).MeshGE 1 ∧ HasOnlyNonnegRoots (0 : ℝ[X]) :=
+    ⟨.of_natDegree_le_one (by simp) (by simp) zero_le_one, Or.inl rfl⟩
   by_cases hdeg : p.natDegree = 0
-  · have hTzero : p - p.comp (X - C 1) = 0 := by
-      rw [eq_C_of_natDegree_eq_zero hdeg]
-      simp
-    rw [hTzero, mul_zero, mul_zero, add_zero]
-    refine ⟨Polynomial.MeshGE.of_natDegree_le_one (hp.1.C_mul a)
-      ((natDegree_C_mul_le a p).trans (by lia)) zero_le_one, ?_⟩
-    by_cases ha0 : a = 0
-    · left
-      simp [ha0]
-    · exact (HasOnlyNonnegRoots.C_mul_iff ha0 p).2 hpnn
-  · rcases ha.eq_or_lt with ha0 | ha'
-    · rcases hb.eq_or_lt with hb0 | hb'
-      · subst ha0
-        subst hb0
-        have e : C (0 : ℝ) * p + C (0 : ℝ) * (X * (p - p.comp (X - C 1))) = 0 := by simp
-        rw [e]
-        exact ⟨Polynomial.MeshGE.of_natDegree_le_one (by simp) (by simp) zero_le_one,
-          Or.inl rfl⟩
-      · exact discreteMultiplier_of_natDegree_ne_zero ha hb (Or.inr hb') hp hpnn hdeg
-    · exact discreteMultiplier_of_natDegree_ne_zero ha hb (Or.inl ha') hp hpnn hdeg
+  · obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp hdeg
+    rw [show C c - (C c).comp (X - C 1) = 0 by simp, mul_zero, mul_zero, add_zero]
+    rcases eq_or_ne a 0 with rfl | ha0
+    · simpa using h0
+    · exact ⟨.of_natDegree_le_one (hp.1.C_mul a) ((natDegree_C_mul_le a (C c)).trans (by lia))
+        zero_le_one, (HasOnlyNonnegRoots.C_mul_iff ha0 (C c)).2 hpnn⟩
+  · by_cases hab : 0 < a ∨ 0 < b
+    · exact discreteMultiplier_of_natDegree_ne_zero ha hb hab hp hpnn hdeg
+    · push Not at hab
+      obtain rfl := le_antisymm hab.1 ha
+      obtain rfl := le_antisymm hab.2 hb
+      simpa using h0
 
 /-- BKS 2016, Theorem 5 for nonpositive coefficients: `p ↦ a p + b X (p - p(X - 1))` with
 `a, b ≤ 0` preserves real-rooted polynomials with nonnegative roots and mesh at least one. -/

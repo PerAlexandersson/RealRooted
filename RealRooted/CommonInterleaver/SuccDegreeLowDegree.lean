@@ -569,30 +569,19 @@ theorem posComboSameDegreePairHasCommonInterleaver_of_natDegree_le_two
     (hfdeg : f.natDegree ≤ 2) :
     ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h := by
   by_cases hle : f.natDegree ≤ 1
-  · exact
-      pairHasCommonInterleaver_of_sameDegree_natDegree_le_one
-        hf_pos hg_pos hdeg hle
-  · have htwo : f.natDegree = 2 := by lia
-    have hf_split : f.Splits :=
-      (hfg.isRealRooted_left_of_sameDegree hf_pos hg_pos hdeg).2
-    have hg_split : g.Splits :=
-      (hfg.isRealRooted_right_of_sameDegree hf_pos hg_pos hdeg).2
-    obtain ⟨hc1, hc2⟩ :=
-      sameDegreeRootCrossing_of_posCombo_natDegree_eq_two
-        hf_pos hg_pos hfg hdeg htwo
-    have hlenf : (rootSeqDesc f).length = f.natDegree := rootSeqDesc_length hf_split
-    have hleng : (rootSeqDesc g).length = g.natDegree := rootSeqDesc_length hg_split
-    refine
-      pairHasCommonInterleaver_of_sameDegree_slotIntersections
-        hf_pos.ne_zero hg_pos.ne_zero hf_split hg_split hdeg ?_
-    intro j hj
-    exact
-      rootSlotInterval_inter_nonempty_of_sameDegree_crossing
-        (rootSeqDesc f) (rootSeqDesc g) rootSeqDesc_pairwise rootSeqDesc_pairwise
-        (by rw [hleng, hlenf, hdeg])
-        (fun k hk1 hk2 => hc1 k hk1 (by rw [hlenf] at hk2; exact hk2))
-        (fun k hk1 hk2 => hc2 k hk1 (by rw [hlenf] at hk2; exact hk2))
-        j (by rw [hlenf]; exact hj) (by rw [hleng, hdeg]; exact hj)
+  · exact pairHasCommonInterleaver_of_sameDegree_natDegree_le_one hf_pos hg_pos hdeg hle
+  · have hf_split : f.Splits := (hfg.isRealRooted_left_of_sameDegree hf_pos hg_pos hdeg).2
+    have hg_split : g.Splits := (hfg.isRealRooted_right_of_sameDegree hf_pos hg_pos hdeg).2
+    obtain ⟨hc1, hc2⟩ := sameDegreeRootCrossing_of_posCombo_natDegree_eq_two
+      hf_pos hg_pos hfg hdeg (by lia)
+    have hlenf := rootSeqDesc_length hf_split
+    have hleng := rootSeqDesc_length hg_split
+    refine pairHasCommonInterleaver_of_sameDegree_slotIntersections
+      hf_pos.ne_zero hg_pos.ne_zero hf_split hg_split hdeg fun j hj => ?_
+    exact rootSlotInterval_inter_nonempty_of_sameDegree_crossing
+      (rootSeqDesc f) (rootSeqDesc g) rootSeqDesc_pairwise rootSeqDesc_pairwise
+      (by lia) (fun k hk1 hk2 => hc1 k hk1 (by lia)) (fun k hk1 hk2 => hc2 k hk1 (by lia))
+      j (by lia) (by lia)
 
 /-- Low-degree positive-combination endpoint for degrees `deg f ≤ deg g ≤ deg f + 1 ≤ 3`.
 The same-degree branch uses the degree-`≤ 2` root-crossing route, while the succ-degree

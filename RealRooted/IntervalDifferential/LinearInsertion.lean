@@ -69,28 +69,14 @@ private theorem positive_signed_difference_product (M : Multiset ℝ) (s : ℝ)
   induction M using Multiset.induction with
   | empty => simp
   | cons a t ih =>
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.countP_cons]
-    have hnot : s ∉ t := fun ht => hs (Multiset.mem_cons_of_mem ht)
+    have hpos := ih fun ht => hs (Multiset.mem_cons_of_mem ht)
     have hne : a ≠ s := fun heq => hs (heq ▸ Multiset.mem_cons_self a t)
-    have hpos := ih hnot
-    by_cases hlt : s < a
-    · simp only [hlt, ite_true, pow_add, pow_one]
-      have hfactor :
-          (s - a) * (t.map (fun r => s - r)).prod *
-            ((-1 : ℝ) ^ t.countP (fun r => s < r) * -1) =
-          (a - s) * ((t.map (fun r => s - r)).prod *
-            (-1 : ℝ) ^ t.countP (fun r => s < r)) := by ring
-      rw [hfactor]
-      exact mul_pos (sub_pos.mpr hlt) hpos
-    · simp only [hlt, ite_false, Nat.add_zero]
-      have halt : a < s := lt_of_le_of_ne (not_lt.mp hlt) hne
-      have hfactor :
-          (s - a) * (t.map (fun r => s - r)).prod *
-            (-1 : ℝ) ^ t.countP (fun r => s < r) =
-          (s - a) * ((t.map (fun r => s - r)).prod *
-            (-1 : ℝ) ^ t.countP (fun r => s < r)) := by ring
-      rw [hfactor]
-      exact mul_pos (sub_pos.mpr halt) hpos
+    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.countP_cons]
+    rcases hne.lt_or_gt with h | h
+    · simp only [not_lt.2 h.le, ite_false, Nat.add_zero]
+      nlinarith [mul_pos (sub_pos.mpr h) hpos]
+    · simp only [h, ite_true, pow_add, pow_one]
+      nlinarith [mul_pos (sub_pos.mpr h) hpos]
 
 private theorem derivative_signed_at_simple_root {F : ℝ[X]}
     (hF : F.Splits) (hnd : F.roots.Nodup) (hF0 : F ≠ 0)
@@ -280,27 +266,16 @@ private theorem linear_eval_mul_neg_at_adjacent {F : ℝ[X]} {n : ℕ}
     (zigzagLinearFactor a F).eval (s.orderEmbOfFin hcard i.castSucc) *
       (zigzagLinearFactor a F).eval (s.orderEmbOfFin hcard i.succ) < 0 := by
   let r := s.orderEmbOfFin hcard
-  have hri : r i.castSucc ∈ F.roots := by
-    apply Multiset.mem_toFinset.mp
-    rw [← hs]
-    exact Finset.orderEmbOfFin_mem s hcard i.castSucc
-  have hrj : r i.succ ∈ F.roots := by
-    apply Multiset.mem_toFinset.mp
-    rw [← hs]
-    exact Finset.orderEmbOfFin_mem s hcard i.succ
-  have hderprod : F.derivative.eval (r i.castSucc) *
-      F.derivative.eval (r i.succ) < 0 :=
-    derivative_eval_mul_neg_at_adjacent hF hF0 hnd s hs hcard i
-  have hqi := sq_sub_one_neg_of_mem_Ioo (hinside _ hri)
-  have hqj := sq_sub_one_neg_of_mem_Ioo (hinside _ hrj)
-  have hqprod : 0 < ((r i.castSucc) ^ 2 - 1) * ((r i.succ) ^ 2 - 1) :=
-    mul_pos_of_neg_of_neg hqi hqj
+  have hr (k : Fin (n + 1)) : r k ∈ F.roots :=
+    Multiset.mem_toFinset.mp (hs ▸ Finset.orderEmbOfFin_mem s hcard k)
+  have hqprod := mul_pos_of_neg_of_neg (sq_sub_one_neg_of_mem_Ioo (hinside _ (hr i.castSucc)))
+    (sq_sub_one_neg_of_mem_Ioo (hinside _ (hr i.succ)))
   change (zigzagLinearFactor a F).eval (r i.castSucc) *
     (zigzagLinearFactor a F).eval (r i.succ) < 0
-  rw [zigzagLinearFactor_eval_root a _ F ((mem_roots hF0).mp hri),
-    zigzagLinearFactor_eval_root a _ F ((mem_roots hF0).mp hrj)]
-  have hneg := mul_neg_of_pos_of_neg hqprod hderprod
-  nlinarith
+  rw [zigzagLinearFactor_eval_root a _ F ((mem_roots hF0).mp (hr i.castSucc)),
+    zigzagLinearFactor_eval_root a _ F ((mem_roots hF0).mp (hr i.succ))]
+  nlinarith [mul_neg_of_pos_of_neg hqprod
+    (derivative_eval_mul_neg_at_adjacent hF hF0 hnd s hs hcard i)]
 
 private theorem linear_eval_mul_neg_at_left {F : ℝ[X]} {n : ℕ}
     (hF : F.Splits) (hF0 : F ≠ 0) (hnd : F.roots.Nodup)

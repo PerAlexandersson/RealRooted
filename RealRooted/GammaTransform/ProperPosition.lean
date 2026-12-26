@@ -208,7 +208,7 @@ private theorem strictInterl_of_preferredRoots_shape {d : ℕ} {γ δ : ℝ[X]}
     exact (listAlternates_iff_interleaves_of_length hlen).1 halt
 
 /-- Original interlacing transports to the preferred roots of both transforms. -/
-private lemma preferredRoots_shape_of_strictInterl {d : ℕ} {γ δ : ℝ[X]}
+private theorem preferredRoots_shape_of_strictInterl {d : ℕ} {γ δ : ℝ[X]}
     (hγdeg : γ.natDegree ≤ d / 2) (hδdeg : δ.natDegree ≤ (d + 1) / 2)
     (hγ : γ ≠ 0) (hδ : δ ≠ 0)
     (hγneg : ∀ x ∈ γ.roots, x < 0) (hδneg : ∀ x ∈ δ.roots, x < 0)
@@ -217,25 +217,17 @@ private lemma preferredRoots_shape_of_strictInterl {d : ℕ} {γ δ : ℝ[X]}
         ListInterlaces (preferredRoots d γ) (preferredRoots (d + 1) δ)) ∨
       ((preferredRoots d γ).length = (preferredRoots (d + 1) δ).length ∧
         ListAlternates (preferredRoots d γ) (preferredRoots (d + 1) δ))) := by
-  let ss := preferredRoots d γ
-  let rs := preferredRoots (d + 1) δ
   have hsorted := hstrictInterl.sorted_roots_shape
   rw [sort_roots_eq_map_gammaRootMap_preferredRoots hγdeg hγ hγneg,
     sort_roots_eq_map_gammaRootMap_preferredRoots hδdeg hδ hδneg] at hsorted
   rcases hsorted with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
-  · left
-    have hlen' : ss.length + 1 = rs.length := by simpa using hlen
-    refine ⟨hlen', ?_⟩
-    apply (listInterlaces_iff_interleaves_of_length hlen').2
-    apply (interleaves_map_gammaRootMap_iff
-      (fun _ hx ↦ mem_preferredRoots hx) (fun _ hx ↦ mem_preferredRoots hx)).1
+  · refine .inl ⟨by simpa using hlen, (listInterlaces_iff_interleaves_of_length
+      (by simpa using hlen)).2 <| (interleaves_map_gammaRootMap_iff
+      (fun _ hx ↦ mem_preferredRoots hx) fun _ hx ↦ mem_preferredRoots hx).1 ?_⟩
     exact (listInterlaces_iff_interleaves_of_length hlen).1 hint
-  · right
-    have hlen' : ss.length = rs.length := by simpa using hlen
-    refine ⟨hlen', ?_⟩
-    apply (listAlternates_iff_interleaves_of_length hlen').2
-    apply (interleaves_map_gammaRootMap_iff
-      (fun _ hx ↦ mem_preferredRoots hx) (fun _ hx ↦ mem_preferredRoots hx)).1
+  · refine .inr ⟨by simpa using hlen, (listAlternates_iff_interleaves_of_length
+      (by simpa using hlen)).2 <| (interleaves_map_gammaRootMap_iff
+      (fun _ hx ↦ mem_preferredRoots hx) fun _ hx ↦ mem_preferredRoots hx).1 ?_⟩
     exact (listAlternates_iff_interleaves_of_length hlen).1 halt
 
 /-- A preferred-root shape expands to interlacing of adjacent gamma transforms. -/

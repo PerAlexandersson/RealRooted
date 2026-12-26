@@ -194,23 +194,12 @@ private theorem natDegree_X_mul_component_eq_or_succ_of_strictInterl_left_top
     (hb0 : b ≠ 0)
     (hap : StrictInterl a p) :
     (X * b).natDegree = d ∨ (X * b).natDegree + 1 = d := by
-  have hall_aXb : AllComboRealRooted a (X * b) :=
-    allComboRealRooted_addend_of_strictInterl_left hp_eq hap
-  have hXb0 : X * b ≠ 0 := mul_ne_zero X_ne_zero hb0
-  have hXb_le_p : (X * b).natDegree ≤ p.natDegree := by
-    apply Polynomial.le_natDegree_of_ne_zero
-    have hcoeff_pos : 0 < p.coeff (X * b).natDegree := by
-      rw [hp_eq, Polynomial.coeff_add]
-      have ha_coeff_nonneg : 0 ≤ a.coeff (X * b).natDegree := ha_nonneg _
-      have hXb_top_pos : 0 < (X * b).coeff (X * b).natDegree := by
-        have hlead : 0 < (X * b).leadingCoeff :=
-          (hb_nonneg.pos_leadingCoeff hb0).X_mul
-        simp_all
-      linarith
-    grind
-  have hXb_le_d : (X * b).natDegree ≤ d := le_trans hXb_le_p hd
-  rcases natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted hall_aXb hap.1.1 hXb0 with
-    hdeg | hdeg | hdeg <;> lia
+  subst hp_eq
+  have hlo := natDegree_add_X_mul_ge_of_hasNonnegCoeffs ha_nonneg hb_nonneg hb0
+  rcases natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted
+    (allComboRealRooted_addend_of_strictInterl_left rfl hap) hap.1.1
+    (mul_ne_zero X_ne_zero hb0) with hdeg | hdeg | hdeg <;>
+    lia [natDegree_X_mul hb0]
 
 private lemma not_isRoot_zero_of_idTransform_fixed_top_of_hasNonnegCoeffs
     {d : ℕ} {p : ℝ[X]}

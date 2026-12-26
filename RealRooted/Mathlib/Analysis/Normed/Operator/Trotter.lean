@@ -48,7 +48,7 @@ private lemma norm_exp_le' (h1 : ‖(1 : 𝔸)‖ ≤ 1) (X : 𝔸) :
   rw [norm_smul, div_eq_inv_mul, norm_inv, Real.norm_natCast]
   exact mul_le_mul_of_nonneg_left (norm_pow_le_of_one h1 X n) (by positivity)
 
-private lemma norm_exp_sub_one_sub_le (X : 𝔸) :
+private theorem norm_exp_sub_one_sub_le (X : 𝔸) :
     ‖NormedSpace.exp X - 1 - X‖ ≤ ‖X‖ ^ 2 * Real.exp ‖X‖ := by
   have hs := NormedSpace.expSeries_summable' (𝕂 := ℝ) X
   have key : NormedSpace.exp X - 1 - X =
@@ -60,20 +60,13 @@ private lemma norm_exp_sub_one_sub_le (X : 𝔸) :
   have hn : Summable fun n : ℕ => ‖((n + 2).factorial⁻¹ : ℝ) • X ^ (n + 2)‖ :=
     (summable_nat_add_iff 2).2 (NormedSpace.norm_expSeries_summable' (𝕂 := ℝ) X)
   rw [key, real_exp_eq_tsum, ← tsum_mul_left]
-  refine (norm_tsum_le_tsum_norm hn).trans ?_
-  refine Summable.tsum_le_tsum (fun n => ?_) hn
-    ((Real.summable_pow_div_factorial _).mul_left _)
-  rw [norm_smul, norm_inv, Real.norm_natCast]
-  have h1 : ‖X ^ (n + 2)‖ ≤ ‖X‖ ^ 2 * ‖X‖ ^ n := by
-    rw [← pow_add, add_comm]; exact norm_pow_le' X (by lia)
-  have h2 : (n.factorial : ℝ) ≤ (n + 2).factorial := by exact_mod_cast Nat.factorial_le (by lia)
-  have h3 : (0:ℝ) < n.factorial := by positivity
-  calc ((n + 2).factorial : ℝ)⁻¹ * ‖X ^ (n + 2)‖
-        ≤ ((n + 2).factorial : ℝ)⁻¹ * (‖X‖ ^ 2 * ‖X‖ ^ n) :=
-        mul_le_mul_of_nonneg_left h1 (by positivity)
-    _ ≤ (n.factorial : ℝ)⁻¹ * (‖X‖ ^ 2 * ‖X‖ ^ n) :=
-        mul_le_mul_of_nonneg_right (inv_anti₀ h3 h2) (by positivity)
-    _ = ‖X‖ ^ 2 * (‖X‖ ^ n / n.factorial) := by ring
+  refine (norm_tsum_le_tsum_norm hn).trans (Summable.tsum_le_tsum (fun n => ?_) hn
+    ((Real.summable_pow_div_factorial _).mul_left _))
+  rw [norm_smul, norm_inv, Real.norm_natCast,
+    show ‖X‖ ^ 2 * (‖X‖ ^ n / n.factorial) = (n.factorial : ℝ)⁻¹ * ‖X‖ ^ (n + 2) by ring]
+  gcongr
+  · lia
+  · exact norm_pow_le' X (by lia)
 
 private lemma exp_pow_eq (X : 𝔸) (k : ℕ) :
     NormedSpace.exp X ^ k = NormedSpace.exp ((k : ℝ) • X) := by

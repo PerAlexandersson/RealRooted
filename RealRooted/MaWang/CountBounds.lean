@@ -159,18 +159,11 @@ private theorem listInterlaces_of_count_bounds
         ss = pre ++ s₁ :: s₂ :: rest →
         pre.length + 1 < ts.countP (· ≤ s₂)) :
     ListInterlaces ss ts := by
-  apply listInterlaces_of_drop_bounds hss hts hlen
-  · intro s rest hEq
-    obtain ⟨u, hu_drop, hu_le⟩ :=
-      exists_mem_drop_le_of_lt_countP (ts := ts) (s := s) (k := 0) (by simp_all)
-    have hu_mem : u ∈ ts := by simp_all
-    have hhead_le_u : ts.head! ≤ u := by simpa using hts.head!_le hu_mem
-    grind
-  · intro pre s rest hEq u hu
-    exact all_ge_of_countP_lt_drop hts (hlt pre hEq) u hu
-  · intro pre s₁ s₂ rest hEq
-    exact exists_mem_drop_le_of_lt_countP
-      (ts := ts) (s := s₂) (k := pre.length + 1) (hle pre hEq)
+  refine listInterlaces_of_drop_bounds hss hts hlen (@fun s rest hEq => ?_)
+    (fun pre _ _ hEq => all_ge_of_countP_lt_drop hts (hlt pre hEq))
+    fun pre _ _ _ hEq => exists_mem_drop_le_of_lt_countP (hle pre hEq)
+  obtain ⟨u, hu, hus⟩ := List.countP_pos_iff.mp (hhead hEq)
+  exact (by simpa using hts.head!_le hu : ts.head! ≤ u).trans (by simpa using hus)
 
 /-- Count-based ordered matching for the same-degree case. If the sorted
 right-hand list has:
