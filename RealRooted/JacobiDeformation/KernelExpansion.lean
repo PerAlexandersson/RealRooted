@@ -514,18 +514,8 @@ theorem kernelWeight_normalizedJacobi_sum_eq_moment_zero_mul_raw
                 (shiftedJacobiMonic j (c - 1) (d - 1)).eval z /
             shiftedJacobiMonicNorm j (c - 1) (d - 1) := by
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [show
-      kernelWeight m δ (c + d) j *
-          (normalizedShiftedJacobi j c d).eval r *
-            (normalizedShiftedJacobi j c d).eval z /
-          normalizedJacobiNorm c d j =
-        kernelWeight m δ (c + d) j *
-          ((normalizedShiftedJacobi j c d).eval r *
-            (normalizedShiftedJacobi j c d).eval z /
-              normalizedJacobiNorm c d j) by ring,
-    normalizedJacobi_kernel_term_eq_moment_zero_mul_raw hc hd j r z]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [mul_assoc, mul_div_assoc, normalizedJacobi_kernel_term_eq_moment_zero_mul_raw hc hd j r z]
   ring
 
 /-! ## The deformation and the raw Jacobi kernel

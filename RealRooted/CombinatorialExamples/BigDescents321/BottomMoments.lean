@@ -102,26 +102,20 @@ private theorem kernelCert0 :
   have hy : 2 * D * PowerSeries.derivative S = PowerSeries.derivative D * S :=
     PowerSeries.two_mul_mul_derivative_sqrt constantCoeff_kernelDisc
   have hv : 2 * D * partialV S = S * partialV D := by
-    rw [← hS, partialV_mul]
-    ring
+    linear_combination -2 * partialV S * hS - S * partialV_mul S S + S * congrArg partialV hS
   have hC : partialV certC0 = 2 * (sY ^ 3 - 8 * sY ^ 2 + 32) := by
     simp only [certC0, PowerSeries.mapDerivation_add, PowerSeries.mapDerivation_sub, partialV_mul,
       partialV_sV, partialV_ofNat, PowerSeries.mapDerivation_X_pow, PowerSeries.mapDerivation_X]
     ring
-  have e1 := four_mul_derivative_kernelDisc
-  have e2 := four_mul_kernelDisc
-  have e3 := four_mul_partialV_kernelDisc
-  have key : 8 * D * (certA0 * PowerSeries.derivative S + certB0 * S -
-      partialV (certC0 * S)) = 0 := by
-    rw [partialV_mul, hC]
-    linear_combination 4 * certA0 * hy - 4 * certC0 * hv + certA0 * S * e1 +
-      (2 * certB0 - 4 * (sY ^ 3 - 8 * sY ^ 2 + 32)) * S * e2 - certC0 * S * e3
   have h8 : (8 : PowerSeries ℚ[X]) * D ≠ 0 := by
     intro h
-    have := congrArg PowerSeries.constantCoeff h
-    rw [map_mul, map_ofNat, constantCoeff_kernelDisc, mul_one, map_zero] at this
-    norm_num at this
-  exact sub_eq_zero.mp ((mul_eq_zero.mp key).resolve_left h8)
+    simpa [D, constantCoeff_kernelDisc, map_ofNat] using congrArg PowerSeries.constantCoeff h
+  refine sub_eq_zero.mp (mul_left_cancel₀ h8 ?_)
+  linear_combination 4 * certA0 * hy - 4 * certC0 * hv +
+    certA0 * S * four_mul_derivative_kernelDisc +
+    (2 * certB0 - 4 * (sY ^ 3 - 8 * sY ^ 2 + 32)) * S * four_mul_kernelDisc -
+    certC0 * S * four_mul_partialV_kernelDisc - 8 * D * partialV_mul certC0 S -
+    8 * D * S * hC
 
 private theorem coeff_kernelCert0_lhs {t : ℕ} (ht : 1 ≤ t) :
     PowerSeries.coeff (t + 3) (certA0 * PowerSeries.derivative kernelSqrt + certB0 * kernelSqrt) =
@@ -341,11 +335,9 @@ theorem kernelCoord_one_pos (s : ℕ) : 0 < kernelCoord (s + 12 : ℕ) 1 := by
     show ((s + 12 : ℕ) : ℤ) - 1 = ((s + 8 + 3 : ℕ) : ℤ) by push_cast; ring,
     show s + 12 = s + 8 + 4 by ring]
   have h1 := kernelMoment_one_sub (s + 8)
-  rw [show kernelMoment ((s + 8 + 4 : ℕ) : ℤ) 1 - kernelMoment ((s + 8 + 3 : ℕ) : ℤ) 1 / 2 =
-    (48 * kernelMoment (s + 8 + 4 : ℕ) 0 - 30 * kernelMoment (s + 8 + 3 : ℕ) 0 +
-      3 * kernelMoment (s + 8 + 2 : ℕ) 0) / 48 by linarith,
-    show s + 8 + 4 = s + 10 + 2 by ring, show s + 8 + 3 = s + 9 + 2 by ring,
-    kernelMoment_zero_eq, kernelMoment_zero_eq, kernelMoment_zero_eq]
+  rw [kernelMoment_zero_eq, kernelMoment_zero_eq, kernelMoment_zero_eq] at h1
+  suffices 0 < -5 * (48 * momentZeroCF (s + 10) - 30 * momentZeroCF (s + 9) +
+    3 * momentZeroCF (s + 8)) / 48 by linarith
   have f : ∀ k j : ℕ, 2 * s + 14 + (k + 1) = j →
       (Nat.fib j : ℚ) = Nat.fib k * Nat.fib (2 * s + 14) + Nat.fib (k + 1) * Nat.fib (2 * s + 15) :=
     fun k j h ↦ h ▸ (fib_add_succ _ k)
@@ -362,16 +354,9 @@ theorem kernelCoord_one_pos (s : ℕ) : 0 < kernelCoord (s + 12 : ℕ) 1 := by
   have hE : 0 < (a * (2000 * (s : ℚ) ^ 4 + 55360 * s ^ 3 + 587800 * s ^ 2 + 2837360 * s +
       5281725) + b * (3200 * (s : ℚ) ^ 4 + 87680 * s ^ 3 + 913600 * s ^ 2 + 4259680 * s +
       7441800)) / (4 ^ (s + 12) * (2 * ((2 * s + 15) * (2 * s + 17) * (2 * s + 19) *
-        (2 * s + 21) * (2 * s + 23) * (2 * s + 25)))) := by
-    have : 0 < b * (3200 * (s : ℚ) ^ 4 + 87680 * s ^ 3 + 913600 * s ^ 2 + 4259680 * s +
-      7441800) := by positivity
-    have : 0 ≤ a * (2000 * (s : ℚ) ^ 4 + 55360 * s ^ 3 + 587800 * s ^ 2 + 2837360 * s +
-      5281725) := by positivity
-    positivity
+        (2 * s + 21) * (2 * s + 23) * (2 * s + 25)))) := by positivity
   refine hE.trans_eq ?_
-  simp only [Nat.reduceAdd, show Nat.fib 3 = 2 by decide, show Nat.fib 4 = 3 by decide,
-    show Nat.fib 5 = 5 by decide, show Nat.fib 6 = 8 by decide, show Nat.fib 7 = 13 by decide,
-    show Nat.fib 8 = 21 by decide, show Nat.fib 9 = 34 by decide, show Nat.fib 10 = 55 by decide]
+  norm_num [Nat.fib_add_two]
   have h1 := two_mul_sub_one_ne_zero (s + 8)
   have h2 := two_mul_sub_one_ne_zero (s + 9)
   have h3 := two_mul_sub_one_ne_zero (s + 10)

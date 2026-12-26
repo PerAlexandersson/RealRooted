@@ -49,6 +49,15 @@ theorem IsHurwitzStable.reflect {F : ℝ[X]} (hF : IsHurwitzStable F) {N : ℕ}
     hF.rightHalfPlaneStable
   simpa [complexify, reflect_map, IsRightHalfPlaneStable] using h
 
+/-- Entries of the Lace matrix of the even and odd parts of a polynomial. -/
+private theorem lacePair_apply_oddEven (p q : ℝ[X]) (i j : ℕ) :
+    lacePair q.coeff p.coeff i j =
+      if 2 * j ≤ i then (oddEvenPolynomial p q).coeff (i - 2 * j) else 0 := by
+  obtain ⟨r, rfl | rfl⟩ := Nat.even_or_odd' i <;> by_cases hj : j ≤ r <;>
+    simp [lacePair, toeplitz_apply, hj, ← Nat.mul_sub, show (2 * r + 1) / 2 = r by lia,
+      show 2 * j ≤ 2 * r + 1 ↔ j ≤ r by lia,
+      show j ≤ r → 2 * r + 1 - 2 * j = 2 * (r - j) + 1 by lia]
+
 /-- The Lace matrix of the even and odd parts is a shifted submatrix of the Hurwitz matrix of
 the reversed polynomial. -/
 theorem lacePair_eq_submatrix_hurwitz_reflect (p q : ℝ[X]) {N : ℕ}
@@ -58,29 +67,14 @@ theorem lacePair_eq_submatrix_hurwitz_reflect (p q : ℝ[X]) {N : ℕ}
   ext i j
   have hc (k : ℕ) (hk : N < k) : (oddEvenPolynomial p q).coeff k = 0 :=
     coeff_eq_zero_of_natDegree_lt (hN.trans_lt hk)
-  simp only [lacePair, Matrix.of_apply, toeplitz_apply, Matrix.submatrix_apply,
-    Matrix.hurwitz_apply, coeff_reflect]
-  obtain ⟨r, rfl | rfl⟩ := Nat.even_or_odd' i
-  · simp only [Nat.mul_mod_right, ite_true, Nat.mul_div_cancel_left _ two_pos]
-    by_cases hj : j ≤ r
-    · rw [ite_eq_left hj]
-      by_cases hle : 2 * r + N ≤ 2 * (j + N)
-      · rw [ite_eq_left hle, revAt_le (by lia),
-          show N - (2 * (j + N) - (2 * r + N)) = 2 * (r - j) by lia,
-          coeff_oddEvenPolynomial_even]
-      · rw [ite_eq_right hle, ← coeff_oddEvenPolynomial_even p q, hc _ (by lia)]
-    · rw [ite_eq_right hj, ite_eq_left (by lia), revAt_eq_self_of_lt (by lia), hc _ (by lia)]
-  · have h1 : (2 * r + 1) % 2 = 1 := by lia
-    have h2 : (2 * r + 1) / 2 = r := by lia
-    simp only [h1, h2, one_ne_zero, ite_false]
-    by_cases hj : j ≤ r
-    · rw [ite_eq_left hj]
-      by_cases hle : 2 * r + 1 + N ≤ 2 * (j + N)
-      · rw [ite_eq_left hle, revAt_le (by lia),
-          show N - (2 * (j + N) - (2 * r + 1 + N)) = 2 * (r - j) + 1 by lia,
-          coeff_oddEvenPolynomial_odd]
-      · rw [ite_eq_right hle, ← coeff_oddEvenPolynomial_odd p q, hc _ (by lia)]
-    · rw [ite_eq_right hj, ite_eq_left (by lia), revAt_eq_self_of_lt (by lia), hc _ (by lia)]
+  rw [lacePair_apply_oddEven]
+  simp only [Matrix.submatrix_apply, Matrix.hurwitz_apply, coeff_reflect]
+  by_cases h : 2 * j ≤ i
+  · by_cases hle : i ≤ 2 * j + N
+    · rw [ite_eq_left h, ite_eq_left (by lia), revAt_le (by lia),
+        show N - (2 * (j + N) - (i + N)) = i - 2 * j by lia]
+    · rw [ite_eq_left h, ite_eq_right (by lia), hc _ (by lia)]
+  · rw [ite_eq_right h, ite_eq_left (by lia), revAt_eq_self_of_lt (by lia), hc _ (by lia)]
 
 /-- If `q(X²) + X p(X²)` is Hurwitz stable, then the two-row Lace matrix of `q` and `p` is
 totally nonnegative (issue #1113).  This is the reversed-row orientation: the forward
