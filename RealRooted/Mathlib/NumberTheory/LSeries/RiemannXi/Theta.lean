@@ -98,22 +98,17 @@ theorem riemannHypothesis_iff_riemannXiTheta_zeros :
   · intro h z hz
     obtain ⟨w, rfl⟩ := (Complex.isOpenQuotientMap_pow 2).surjective z
     rw [riemannXiTheta_sq] at hz
-    have hw := h _ hz
-    simp only [add_re, div_re, one_re, one_im, re_ofNat, im_ofNat] at hw
-    have hw0 : w.re = 0 := by norm_num at hw; linarith
+    have hw0 : w.re = 0 := by simpa using h _ hz
     simp [pow_two, mul_im, hw0]
   · intro h s hs
-    have hz : riemannXiTheta ((s - 1 / 2) ^ 2) = 0 := by rw [riemannXiTheta_sq, add_sub_cancel, hs]
-    have him := h _ hz
-    have him' : 2 * (s.re - 1 / 2) * s.im = 0 := by
+    have him := h ((s - 1 / 2) ^ 2) (by rw [riemannXiTheta_sq, add_sub_cancel, hs])
+    have him' : (s.re - 1 / 2) * s.im = 0 := by
       simp only [pow_two, mul_im, sub_re, sub_im, div_re, div_im, one_re, one_im,
         re_ofNat, im_ofNat] at him
       norm_num at him
       nlinarith
     rcases mul_eq_zero.mp him' with h | h
-    · rcases mul_eq_zero.mp h with h | h
-      · norm_num at h
-      · linarith
+    · linarith
     · have hsreal : (s.re : ℂ) = s := conj_eq_iff_re.mp (conj_eq_iff_im.mpr h)
       exact (riemannXi_ofReal_ne_zero s.re (hsreal ▸ hs)).elim
 

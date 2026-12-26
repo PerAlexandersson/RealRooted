@@ -65,15 +65,11 @@ private theorem roots_mobiusTransform {a b c d : ℝ} {p : ℝ[X]} (hp0 : p ≠ 
       (mobiusTransform p.natDegree a b c d p).roots =
         p.roots.map fun r => (r * d - b) / (a - r * c) := by
   have hfac : ∀ r ∈ p.roots, C (a - r * c) * X + C (b - r * d) =
-      C (a - r * c) * (X - C ((r * d - b) / (a - r * c))) := by
-    intro r hr
+      C (a - r * c) * (X - C ((r * d - b) / (a - r * c))) := fun r hr => by
     rw [mul_sub, ← C_mul, mul_div_cancel₀ _ (hroots r hr), map_sub, map_sub, map_sub]
     ring
   have hκ : p.leadingCoeff * (p.roots.map fun r => a - r * c).prod ≠ 0 :=
-    mul_ne_zero (leadingCoeff_ne_zero.2 hp0)
-      (Multiset.prod_ne_zero fun h => by
-        obtain ⟨r, hr, h0⟩ := Multiset.mem_map.1 h
-        exact hroots r hr h0)
+    mul_ne_zero (leadingCoeff_ne_zero.2 hp0) (Multiset.prod_ne_zero (by simpa using hroots))
   have heq : mobiusTransform p.natDegree a b c d p =
       C (p.leadingCoeff * (p.roots.map fun r => a - r * c).prod) *
         ((p.roots.map fun r => (r * d - b) / (a - r * c)).map fun t => X - C t).prod := by
@@ -82,8 +78,7 @@ private theorem roots_mobiusTransform {a b c d : ℝ} {p : ℝ[X]} (hp0 : p ≠ 
       Multiset.map_map]
     rfl
   rw [heq, roots_C_mul _ hκ, roots_multiset_prod_X_sub_C]
-  exact ⟨mul_ne_zero (C_ne_zero.2 hκ) (monic_multiset_prod_of_monic _ _
-    fun t _ => monic_X_sub_C t).ne_zero, rfl⟩
+  exact ⟨mul_ne_zero (C_ne_zero.2 hκ) (by simp [X_sub_C_ne_zero]), rfl⟩
 
 /-- The Möbius transform in degree `deg p` preserves simple roots when `a d - b c ≠ 0` and no
 root of `p` is sent to infinity. -/

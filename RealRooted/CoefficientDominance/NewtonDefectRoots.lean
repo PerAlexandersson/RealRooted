@@ -545,16 +545,10 @@ theorem rootParameter_isEquivalent_coefficientRatio
       (fun a => localDefect (x a) (n a) (i + 1)) l (𝓝 0)) :
     (fun a => rootParameter (x a) i) ~[l]
       (fun a => coefficientRatio (x a) (n a) i) := by
-  have hile : ∀ᶠ a in l, i ≤ n a := hi.mono fun _ h => h.le
-  have hi1le : ∀ᶠ a in l, i + 1 ≤ n a := hi.mono fun _ h => h
-  have hti := leadingRatio_tendsto_one x n i hpos hanti hile hleft
-  have hti1 := leadingRatio_tendsto_one x n (i + 1) hpos hanti hi1le hright
-  have hquot : Filter.Tendsto
-      ((fun a => leadingRatio (x a) (n a) i) /
-        fun a => leadingRatio (x a) (n a) (i + 1)) l (𝓝 1) := by
-    simpa only [div_one] using hti.div hti1 (by norm_num)
-  apply Asymptotics.isEquivalent_of_tendsto_one
-  apply hquot.congr'
+  have hti := leadingRatio_tendsto_one x n i hpos hanti (hi.mono fun _ h => h.le) hleft
+  have hti1 := leadingRatio_tendsto_one x n (i + 1) hpos hanti (hi.mono fun _ h => h) hright
+  refine Asymptotics.isEquivalent_of_tendsto_one
+    (Filter.Tendsto.congr' ?_ (by simpa using hti.div hti1 one_ne_zero))
   filter_upwards [hi] with a ha
   have hrho : coefficientRatio (x a) (n a) i ≠ 0 := ne_of_gt
     (div_pos (esym_pos (hpos a) ha.le) (esym_pos (hpos a) ha))

@@ -120,25 +120,16 @@ theorem smirnovDescentRefined_ne_zero (m r : ℕ) (hm : 1 < m)
   induction r generalizing i with
   | zero => simp
   | succ r ih =>
-      rw [smirnovDescentRefined_succ, ← List.sum_ofFn]
-      obtain ⟨j, hji⟩ :=
-        Fintype.exists_ne_of_one_lt_card (by simpa using hm) i
-      refine sum_ne_zero_of_hasNonnegCoeffs_of_mem_ne_zero
-        (p := gustafssonSolusEntry i true j *
-          smirnovDescentRefined m r j) ?_ ?_ ?_
-      · intro p hp
-        obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hp
-        exact
-          (isNonnegLinearForm_hasNonnegCoeffs
-            (isNonnegLinearForm_gustafssonSolusEntry i true k)).mul
-          ((smirnovDescentRefined_interlacing m r).1.2 _
-            (List.mem_ofFn.mpr ⟨k, rfl⟩))
-      · exact List.mem_ofFn.mpr ⟨j, rfl⟩
-      · apply mul_ne_zero
-        · by_cases hlt : j < i
-          · simp [gustafssonSolusEntry, hlt]
-          · simp [gustafssonSolusEntry, hlt, hji]
-        · exact ih j
+    rw [smirnovDescentRefined_succ, ← List.sum_ofFn]
+    obtain ⟨j, hji⟩ := Fintype.exists_ne_of_one_lt_card (by simpa using hm) i
+    refine sum_ne_zero_of_hasNonnegCoeffs_of_mem_ne_zero
+      (p := gustafssonSolusEntry i true j * smirnovDescentRefined m r j)
+      (List.forall_mem_ofFn_iff.2 fun k => ?_) (List.mem_ofFn.2 ⟨j, rfl⟩)
+      (mul_ne_zero ?_ (ih j))
+    · exact (isNonnegLinearForm_hasNonnegCoeffs
+        (isNonnegLinearForm_gustafssonSolusEntry i true k)).mul
+        ((smirnovDescentRefined_interlacing m r).1.2 _ (List.mem_ofFn.2 ⟨k, rfl⟩))
+    · by_cases hlt : j < i <;> simp [gustafssonSolusEntry, hlt, hji]
 
 /-- The refined vector has nonzero sum on an alphabet with at least two
 letters. -/

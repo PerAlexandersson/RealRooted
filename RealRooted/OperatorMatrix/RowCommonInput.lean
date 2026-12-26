@@ -305,23 +305,16 @@ theorem row_preserves_iff_commonInputUpTo (N : ℕ) (A B : ℝ[X] →ₗ[ℝ] �
       p.natDegree ≤ N → q.natDegree ≤ N → IsPFPolynomial (A p + B q)) ↔
     ∀ h, IsPFPolynomial h → h.natDegree < N →
       ∀ r : ℝ, 0 < r → IsPFPolynomial (C r * A h + B (X * h)) := by
+  have hXh {h : ℝ[X]} (hN : h.natDegree < N) : (X * h).natDegree ≤ N :=
+    natDegree_mul_le.trans (by simpa [add_comm] using hN.succ_le)
   constructor
   · intro hrow h hh hhN r hr
-    have hself : Interl h (X * h) := by
-      by_cases hh0 : h = 0
-      · simp [hh0, interl_zero_left]
-      · exact (strictInterl_self_X_mul_of_nonneg hh0 hh.splits hh.hasNonnegCoeffs).toInterl
-    have hXh : (X * h).natDegree ≤ N :=
-      natDegree_mul_le.trans (by simp only [natDegree_X]; lia)
-    simpa only [map_C_mul] using hrow (C r * h) (X * h)
-      (hh.const_mul hr) hh.X_mul (hself.C_mul_left_of_nonneg hr.le)
-      ((natDegree_C_mul_le _ _).trans hhN.le) hXh
+    have hself := interl_mul_X_of_interl hh.interl_self hh.hasNonnegCoeffs hh.hasNonnegCoeffs
+    simpa only [map_C_mul] using hrow (C r * h) (X * h) (hh.const_mul hr) hh.X_mul
+      (hself.C_mul_left_of_nonneg hr.le) ((natDegree_C_mul_le _ _).trans hhN.le) (hXh hhN)
   · intro hX p q hp hq hpq hpN hqN
-    apply row_of_commonInput A B hA hB hP _ hp hq hpq hpN hqN
-    intro h hh hhN
-    exact compatible_of_pf_pos (hA h hh hhN.le)
-      (hB _ hh.X_mul (natDegree_mul_le.trans (by simp only [natDegree_X]; lia)))
-      (hX h hh hhN)
+    refine row_of_commonInput A B hA hB hP (fun h hh hhN => ?_) hp hq hpq hpN hqN
+    exact compatible_of_pf_pos (hA h hh hhN.le) (hB _ hh.X_mul (hXh hhN)) (hX h hh hhN)
 
 /-- The unrestricted row reduction for arbitrary real-linear entries. -/
 theorem row_preserves_iff_commonInput (A B : ℝ[X] →ₗ[ℝ] ℝ[X])

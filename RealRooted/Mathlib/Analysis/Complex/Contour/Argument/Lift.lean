@@ -156,25 +156,14 @@ private theorem segRatio_mem_ball_one {γ : ℝ → ℂ} {w : ℂ} {a b δ' ρ :
     {s_j s_jp1 : ℝ} (hsj : s_j ∈ Icc a b) (hsjp1 : s_jp1 ∈ Icc a b)
     (h_le : s_j ≤ s_jp1) (h_mesh : s_jp1 - s_j < δ') (t : ℝ) :
     ‖segRatio γ w s_j s_jp1 t - 1‖ < 1 / 2 := by
-  have h_clamp_mem : segClamp s_j s_jp1 t ∈ Icc s_j s_jp1 :=
-    segClamp_mem_Icc s_j s_jp1 t h_le
-  have h_clamp_in : segClamp s_j s_jp1 t ∈ Icc a b :=
-    ⟨hsj.1.trans h_clamp_mem.1, h_clamp_mem.2.trans hsjp1.2⟩
-  have h_dist : |segClamp s_j s_jp1 t - s_j| < δ' := by
-    have h_nn : 0 ≤ segClamp s_j s_jp1 t - s_j := by linarith [h_clamp_mem.1]
-    rw [abs_of_nonneg h_nn]; linarith [h_clamp_mem.2]
-  have h_lb : ρ ≤ ‖γ s_j - w‖ := h_dist_lb _ hsj
+  have h_clamp_mem := segClamp_mem_Icc s_j s_jp1 t h_le
+  have h_lb := h_dist_lb _ hsj
   have h_pos : 0 < ‖γ s_j - w‖ := hρ_pos.trans_le h_lb
-  have h_ne : γ s_j - w ≠ 0 := norm_pos_iff.mp h_pos
-  unfold segRatio
-  have h_rewrite : (γ (segClamp s_j s_jp1 t) - w) / (γ s_j - w) - 1 =
-      (γ (segClamp s_j s_jp1 t) - γ s_j) / (γ s_j - w) := by
-    rw [div_sub_one h_ne, sub_sub_sub_cancel_right]
-  rw [h_rewrite, norm_div, div_lt_iff₀ h_pos]
-  calc ‖γ (segClamp s_j s_jp1 t) - γ s_j‖
-      < ρ / 2 := h_unif _ _ h_clamp_in hsj h_dist
-    _ ≤ ‖γ s_j - w‖ / 2 := by linarith
-    _ = 1 / 2 * ‖γ s_j - w‖ := by ring
+  have h := h_unif _ _ ⟨hsj.1.trans h_clamp_mem.1, h_clamp_mem.2.trans hsjp1.2⟩ hsj
+    (by rw [abs_of_nonneg (by linarith [h_clamp_mem.1])]; linarith [h_clamp_mem.2])
+  rw [segRatio, div_sub_one (norm_pos_iff.mp h_pos), sub_sub_sub_cancel_right, norm_div,
+    div_lt_iff₀ h_pos]
+  linarith
 
 /-- Continuity of `t ↦ segRatio γ w s_j s_jp1 t` on `Icc a b`. -/
 private theorem continuousOn_segRatio {γ : ℝ → ℂ} {a b : ℝ} (hγ : ContinuousOn γ (Icc a b))

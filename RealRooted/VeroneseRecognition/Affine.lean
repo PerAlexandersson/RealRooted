@@ -175,20 +175,14 @@ theorem sequenceDelta_affine_row_eq_zero_or_splits
     (hseedsplits : (reconstructedAffineVeroneseSeed r α β a b P).Splits)
     (n : ℕ) :
     P n = 0 ∨ (P n).Splits := by
-  have hcycle' := (affine_cycle_iff_normalized_cycle hβ.ne').mp hcycle
-  have hrow := sequenceDelta_row_eq_zero_or_splits hr ha hb hcycle'
-    (by simpa [reconstructedAffineVeroneseSeed] using hseednn)
-    (by simpa [reconstructedAffineVeroneseSeed] using hseedsplits) n
-  have hrecover :
-      (affineNormalizeSequence α β P n).comp (C α + C β * X) = P n :=
+  have hrecover : (affineNormalizeSequence α β P n).comp (C α + C β * X) = P n :=
     comp_affineNormalize_comp_affine hβ.ne'
-  rcases hrow with hzero | hsplits
-  · left
-    rw [← hrecover, hzero]
-    simp
-  · right
-    rw [← hrecover]
-    exact hsplits.comp_of_natDegree_le_one (by simp [hβ.ne'])
+  refine (sequenceDelta_row_eq_zero_or_splits hr ha hb
+    ((affine_cycle_iff_normalized_cycle hβ.ne').mp hcycle)
+    (by simpa [reconstructedAffineVeroneseSeed] using hseednn)
+    (by simpa [reconstructedAffineVeroneseSeed] using hseedsplits) n).imp
+    (fun h => by rw [← hrecover, h, zero_comp])
+    fun h => hrecover ▸ h.comp_of_natDegree_le_one (by simp [hβ.ne'])
 
 /-! ## Constant second-order recurrences -/
 

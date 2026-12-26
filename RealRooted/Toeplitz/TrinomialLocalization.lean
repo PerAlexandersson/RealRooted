@@ -208,25 +208,18 @@ theorem row_zero_invariant_mem_Ico {k : ℕ} (hk : 2 ≤ k) {a b : ℂ}
       (-1 : ℂ) ^ k * b ^ k / a = (w : ℂ) := by
   have hs : 0 < delayThreshold k := delayThreshold_pos hk
   by_cases hb : b = 0
-  · refine ⟨0, le_rfl, ?_, ?_⟩
-    · rw [← inv_delayThreshold hk]
-      exact inv_pos.mpr hs
-    · simp [hb, zero_pow (by lia : k ≠ 0)]
-  · rw [row_eq_pow_mul_eval₂ (by lia) a b hb n] at hz
-    have hF := (mul_eq_zero.mp hz).resolve_left (pow_ne_zero n (neg_ne_zero.mpr hb))
-    obtain ⟨y, hy, heq⟩ := eval₂_delayPolynomial_eq_zero hk hF
+  · exact ⟨0, le_rfl, inv_delayThreshold hk ▸ inv_pos.2 hs,
+      by simp [hb, zero_pow (by lia : k ≠ 0)]⟩
+  · have hbk : (-b) ^ k ≠ 0 := pow_ne_zero k (neg_ne_zero.2 hb)
+    rw [row_eq_pow_mul_eval₂ (by lia) a b hb n] at hz
+    obtain ⟨y, hy, heq⟩ := eval₂_delayPolynomial_eq_zero hk
+      ((mul_eq_zero.mp hz).resolve_left (pow_ne_zero n (neg_ne_zero.2 hb)))
     have hyneg : y < 0 := by linarith
-    refine ⟨1 / (-y), (div_pos zero_lt_one (neg_pos.mpr hyneg)).le, ?_, ?_⟩
+    refine ⟨1 / (-y), (one_div_pos.2 (neg_pos.2 hyneg)).le, ?_, ?_⟩
     · rw [← inv_delayThreshold hk, ← one_div]
       exact one_div_lt_one_div_of_lt hs (by linarith)
-    · have hynz : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hyneg.ne
-      have hrel : (y : ℂ) * ((-1 : ℂ) ^ k * b ^ k) = -a := by
-        have h := (eq_div_iff (pow_ne_zero k (neg_ne_zero.mpr hb))).mp heq
-        have hc : (-b) ^ k = (-1 : ℂ) ^ k * b ^ k := by rw [← mul_pow, neg_one_mul]
-        rwa [hc] at h
-      push_cast
+    · rw [← mul_pow, neg_one_mul, one_div, Complex.ofReal_inv, Complex.ofReal_neg, heq]
       field_simp
-      linear_combination hrel
 
 /-- Real polynomial rows are real-rooted when the critical inverse image is real and
 common zeros of the row and `A` are real. The nonzero-row hypothesis is explicit. -/

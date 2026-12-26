@@ -33,24 +33,16 @@ theorem roots_lt_iff_eval_pos_of_interlaces (hinter : Interlaces f F)
   constructor
   · exact eval_pos_of_all_roots_lt hinter.1.1 hinter.1.2 hFpos
   · intro hFU
-    have hinter' := interlaces_comp_X_add_C hinter U
-    have hFpos' : 0 < (F.comp (X + C U)).leadingCoeff :=
-      (HasPosLeadingCoeff.comp_X_add_C hFpos U)
-    have hFU' : 0 < (F.comp (X + C U)).eval 0 := by simpa [Polynomial.eval_comp] using hFU
-    have hfneg' : ∀ r, (f.comp (X + C U)).IsRoot r → r < 0 := by
-      intro r hr
-      have hr' : f.IsRoot (r + U) := by
-        simpa [Polynomial.IsRoot.def, Polynomial.eval_comp, add_comm] using hr
-      have hrmem : r + U ∈ f.roots :=
-        (mem_roots hinter.2.1.1).mpr hr'
-      have := hfU (r + U) hrmem
+    have hfneg' : ∀ r, (f.comp (X + C U)).IsRoot r → r < 0 := fun r hr => by
+      have := hfU (r + U) ((mem_roots hinter.2.1.1).mpr
+        (by simpa [Polynomial.IsRoot.def, Polynomial.eval_comp, add_comm] using hr))
       linarith
-    have hFneg' := roots_neg_of_interlaces_of_eval_zero_pos hinter' hFpos' hFU' hfneg'
+    have hFneg' := roots_neg_of_interlaces_of_eval_zero_pos (interlaces_comp_X_add_C hinter U)
+      (HasPosLeadingCoeff.comp_X_add_C hFpos U) (by simpa [Polynomial.eval_comp] using hFU)
+      hfneg'
     intro t ht
-    have htF : F.IsRoot t := (mem_roots hinter.1.1).mp ht
-    have ht' : (F.comp (X + C U)).IsRoot (t - U) := by
-      simpa [Polynomial.IsRoot.def, Polynomial.eval_comp] using htF
-    have := hFneg' (t - U) ht'
+    have := hFneg' (t - U) (by
+      simpa [Polynomial.IsRoot.def, Polynomial.eval_comp] using (mem_roots hinter.1.1).mp ht)
     linarith
 
 /-- For an interlacing successor, the upper endpoint sign is equivalent to a weak
