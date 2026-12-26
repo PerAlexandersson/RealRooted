@@ -124,21 +124,15 @@ theorem eventually_posDef_of_firstOrderFullSchurRow
   let G := schurPolynomialMatrix p.coeff p.natDegree p.natDegree
   let A : ℝ → Matrix (Fin p.natDegree) (Fin p.natDegree) ℂ := fun s => G.map (eval (s : ℂ))
   let V := G.map (fun q => q.derivative.eval (R : ℂ))
-  have hV := isHermitian_eval_derivative_schurPolynomialMatrix p.coeff
-    p.natDegree p.natDegree R
   obtain ⟨hG, hker⟩ :=
     (forall_rightPositive_firstOrderFullSchurRow_iff_pos_on_kernel p hR).mp hchain
-  have hderiv : HasDerivAt A V R := by
-    apply hasDerivAt_pi.mpr
-    intro i
-    apply hasDerivAt_pi.mpr
-    exact fun j => ((G i j).hasDerivAt (R : ℂ)).comp_ofReal
-  have hker' : ∀ x, x ≠ 0 → A R *ᵥ x = 0 → 0 < RCLike.re (star x ⬝ᵥ V *ᵥ x) := by
-    simpa only [RCLike.re_eq_complex_re] using hker
-  obtain ⟨δ, hδ, htangent⟩ :=
-    (exists_pos_forall_posDef_add_smul_iff (A R) V hV).mpr ⟨hG, hker'⟩
-  exact eventually_posDef_of_hasDerivAt_of_posDef_add_smul hderiv
+  obtain ⟨δ, hδ, htangent⟩ := (exists_pos_forall_posDef_add_smul_iff (A R) V
+    (isHermitian_eval_derivative_schurPolynomialMatrix p.coeff p.natDegree p.natDegree R)).mpr
+    ⟨hG, by simpa only [RCLike.re_eq_complex_re] using hker⟩
+  exact eventually_posDef_of_hasDerivAt_of_posDef_add_smul
+    (hasDerivAt_pi.mpr fun i => hasDerivAt_pi.mpr fun j =>
+      ((G i j).hasDerivAt (R : ℂ)).comp_ofReal)
     (isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree p.natDegree) hG
-    (by linarith : 0 < δ / 2) (htangent (δ / 2) ⟨by linarith, by linarith⟩)
+    (half_pos hδ) (htangent (δ / 2) ⟨half_pos hδ, half_lt_self hδ⟩)
 
 end Polynomial

@@ -105,19 +105,13 @@ theorem exists_differentiableAt_implicit {F Fθ Fρ : ℝ → ℝ → ℝ} {θ�
       ∀ᶠ θ in 𝓝 θ₀, F θ (ψ θ) = F θ₀ ρ₀ := by
   let f₁ : ℝ → ℝ → ℝ →L[ℝ] ℝ := fun θ ρ => (1 : ℝ →L[ℝ] ℝ).smulRight (Fθ θ ρ)
   let f₂ : ℝ → ℝ → ℝ →L[ℝ] ℝ := fun θ ρ => (1 : ℝ →L[ℝ] ℝ).smulRight (Fρ θ ρ)
-  have cf₁ : ContinuousAt (Function.uncurry f₁) (θ₀, ρ₀) :=
-    ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.continuousAt).comp c1
-  have cf₂ : ContinuousAt (Function.uncurry f₂) (θ₀, ρ₀) :=
-    ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).continuous.continuousAt).comp c2
-  have if₂ : (f₂ (θ₀, ρ₀).1 (θ₀, ρ₀).2).IsInvertible := by
-    refine ContinuousLinearMap.IsInvertible.of_inverse
-      (g := (1 : ℝ →L[ℝ] ℝ).smulRight (Fρ θ₀ ρ₀)⁻¹) ?_ ?_ <;>
-    · ext; simp [f₂, hne]
-  have df₁ : ∀ᶠ v in 𝓝 (θ₀, ρ₀), HasFDerivAt (f := fun θ => F θ v.2) (f₁ v.1 v.2) v.1 :=
-    h1.mono fun v hv => hv.hasFDerivAt
-  have df₂ : ∀ᶠ v in 𝓝 (θ₀, ρ₀), HasFDerivAt (f := fun ρ => F v.1 ρ) (f₂ v.1 v.2) v.2 :=
-    h2.mono fun v hv => hv.hasFDerivAt
-  refine ⟨implicitFunctionOfBivariate df₁ df₂ cf₁ cf₂ if₂, ?_, ?_, ?_⟩
+  have cf₁ := (ContinuousLinearMap.smulRightL ℝ ℝ ℝ 1).continuous.continuousAt.comp c1
+  have cf₂ := (ContinuousLinearMap.smulRightL ℝ ℝ ℝ 1).continuous.continuousAt.comp c2
+  have if₂ : (f₂ (θ₀, ρ₀).1 (θ₀, ρ₀).2).IsInvertible :=
+    ⟨ContinuousLinearEquiv.unitsEquivAut ℝ (.mk0 _ hne), rfl⟩
+  have df₁ := h1.mono fun v hv => hv.hasFDerivAt
+  have df₂ := h2.mono fun v hv => hv.hasFDerivAt
+  refine ⟨implicitFunctionOfBivariate (f₁ := f₁) (f₂ := f₂) df₁ df₂ cf₁ cf₂ if₂, ?_, ?_, ?_⟩
   · exact (hasStrictFDerivAt_implicitFunctionOfBivariate df₁ df₂ cf₁ cf₂ if₂).differentiableAt
   · exact tendsto_implicitFunctionOfBivariate df₁ df₂ cf₁ cf₂ if₂
   · exact eventually_apply_implicitFunctionOfBivariate df₁ df₂ cf₁ cf₂ if₂

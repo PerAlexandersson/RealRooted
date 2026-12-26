@@ -376,24 +376,14 @@ theorem hurwitzMatrixCriterionCounterexample_matrix_isTotallyNonneg :
     convert IsPolyaFreqSeq.linear (r := (-1 : ℝ)) (by norm_num) using 1
     funext n
     simp
-  have hpf : IsPolyaFreqSeq (X * (X + 1) : ℝ[X]).coeff := by
-    simpa only [map_zero, sub_zero] using
+  have hpf : IsPolyaFreqSeq (X ^ 2 + X : ℝ[X]).coeff := by
+    simpa only [map_zero, sub_zero, ← sq, mul_add, mul_one, ← pow_two] using
       IsPolyaFreqSeq.linear_mul (r := (0 : ℝ)) (by norm_num) hpf1
   convert hpf using 1
   funext k
-  rcases Nat.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩
-  · subst hm
-    rw [show m + m = 2 * m by ring, hurwitz_even_row_apply, ite_eq_left (Nat.zero_le m)]
-    rw [show (X * (X + 1) : ℝ[X]) = X ^ 2 + X by ring]
-    simp [hurwitzMatrixCriterionCounterexample,
-      Polynomial.coeff_X_pow, Polynomial.coeff_one, Polynomial.coeff_X]
-    lia
-  · subst hm
-    rw [hurwitz_odd_row_apply, ite_eq_left (Nat.zero_le m)]
-    rw [show (X * (X + 1) : ℝ[X]) = X ^ 2 + X by ring]
-    simp [hurwitzMatrixCriterionCounterexample,
-      Polynomial.coeff_X_pow, Polynomial.coeff_one, Polynomial.coeff_X]
-    lia
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' k <;>
+    simp [hurwitz_even_row_apply, hurwitz_odd_row_apply, hurwitzMatrixCriterionCounterexample,
+      Polynomial.coeff_X_pow, Polynomial.coeff_one, Polynomial.coeff_X] <;> lia
 
 private def hurwitzMatrixCriterionCounterexampleRoot : ℂ :=
   ⟨(1 : ℝ) / 2, Real.sqrt 3 / 2⟩

@@ -215,21 +215,13 @@ theorem exists_complex_aroot_near_in_left_family
     (hrr_ne : (C t * f + g) ≠ 0) (hrr_splits : (C t * f + g).Splits) :
     ∃ w : ℂ, w ∈ (C t * f + g).aroots ℂ ∧
       ‖z - w‖ < ((f.natDegree + 1) * ε) ^ ((f.natDegree : ℝ)⁻¹) * max ‖z‖ 1 := by
-  have hε : 0 < ε := lt_of_le_of_lt
-    (mul_nonneg (by positivity) (add_nonneg (coeffSumRange_nonneg f)
-      (coeffSumRange_nonneg g))) hcoeff_bound
-  let q : ℝ[X] := C (t + 1)⁻¹ * (C t * f + g)
-  have ht1_ne : t + 1 ≠ 0 := by positivity
-  obtain ⟨hq_monic, hq_deg⟩ :=
-    normalized_left_family_monic_natDegree hf_monic hg_monic hdeg ht
-  have hq_rr : q ≠ 0 ∧ q.Splits := by simp_all [q]
-  obtain ⟨w, hw_qroot, hw_dist⟩ :=
-    exists_aroot_near_of_monic_of_coeff_close
-      (f := f) (g := q) (z := z) (ε := ε) hε hz hf_monic hq_monic hq_deg
-      (norm_coeff_sub_normalized_left_family_lt f g ht hcoeff_bound) hq_rr.2
-  have hw_sum_mem : w ∈ (C t * f + g).aroots ℂ := by
-    simpa [q, Polynomial.aroots_C_mul _ (inv_ne_zero ht1_ne)] using hw_qroot
-  grind
+  have hε : 0 < ε := (mul_nonneg (by positivity)
+    (add_nonneg (coeffSumRange_nonneg f) (coeffSumRange_nonneg g))).trans_lt hcoeff_bound
+  obtain ⟨hq_monic, hq_deg⟩ := normalized_left_family_monic_natDegree hf_monic hg_monic hdeg ht
+  obtain ⟨w, hw, hw_dist⟩ := exists_aroot_near_of_monic_of_coeff_close hε hz hf_monic hq_monic
+    hq_deg (norm_coeff_sub_normalized_left_family_lt f g ht hcoeff_bound) (hrr_splits.C_mul _)
+  refine ⟨w, mem_aroots.2 ⟨hrr_ne, ?_⟩, hw_dist⟩
+  simpa [(mod_cast (by positivity : t + 1 ≠ 0) : (t : ℂ) + 1 ≠ 0)] using (mem_aroots.1 hw).2
 
 /-- A real polynomial splits if all of its complex roots have zero imaginary
 part. -/

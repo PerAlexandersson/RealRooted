@@ -154,22 +154,15 @@ private lemma false_of_opposite_bounded_right_families
     (hp_mult : p.rootMultiplicity x = 2)
     (hpp_ne : p.derivative.derivative.eval x ≠ 0)
     (hopp : q₁.eval x * q₂.eval x < 0) : False := by
-  have hq₁_ne : q₁.eval x ≠ 0 := fun h => by rw [h, zero_mul] at hopp; linarith
-  have hq₂_ne : q₂.eval x ≠ 0 := fun h => by rw [h, mul_zero] at hopp; linarith
+  have hq₁_ne := left_ne_zero_of_mul hopp.ne
+  have hq₂_ne := right_ne_zero_of_mul hopp.ne
   by_cases hprod₁ : 0 < p.derivative.derivative.eval x * q₁.eval x
   · exact false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
       hfamily₁ zero_lt_one hp_mult hq₁_ne hprod₁
-  · have hprod₁_neg : p.derivative.derivative.eval x * q₁.eval x < 0 :=
-      lt_of_le_of_ne (le_of_not_gt hprod₁) (mul_ne_zero hpp_ne hq₁_ne)
-    have hprod₂ : 0 < p.derivative.derivative.eval x * q₂.eval x := by
-      rcases (mul_neg_iff.mp hprod₁_neg) with ⟨hpp_pos, hq₁_neg⟩ |
-        ⟨hpp_neg, hq₁_pos⟩
-      · have hq₂_pos : 0 < q₂.eval x := by rcases (mul_neg_iff.mp hopp) with h | h <;> linarith
-        exact mul_pos hpp_pos hq₂_pos
-      · have hq₂_neg : q₂.eval x < 0 := by rcases (mul_neg_iff.mp hopp) with h | h <;> linarith
-        exact mul_pos_of_neg_of_neg hpp_neg hq₂_neg
-    exact false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
-      hfamily₂ zero_lt_one hp_mult hq₂_ne hprod₂
+  · refine false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
+      hfamily₂ zero_lt_one hp_mult hq₂_ne (lt_of_not_ge fun h => ?_)
+    nlinarith [mul_nonneg_of_nonpos_of_nonpos (not_lt.1 hprod₁) h,
+      mul_neg_of_pos_of_neg (sq_pos_of_ne_zero hpp_ne) hopp]
 
 /-- In the succ-degree affine branch with `g(0) ≠ 0`, the endpoint polynomial
 `g` itself has simple roots.

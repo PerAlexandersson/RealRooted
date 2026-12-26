@@ -294,8 +294,7 @@ lemma bernOp_surj (n : ℕ) (hn : n ≠ 0) (μ : ℝ) :
 lemma exists_eigPoly (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     ∃ G : ℝ[X], G.Monic ∧ G.natDegree = m ∧ bernOp n G = mu n m • G := by
   have hn : n ≠ 0 := by lia
-  have hmu : ∀ d < m, mu n d ≠ mu n m := by
-    intro d hd h
+  have hmu : ∀ d < m, mu n d ≠ mu n m := fun d hd h ↦ by
     have := mu_inj n d m (by lia) hm hmn h
     lia
   obtain ⟨hPd, hPc⟩ := bernOp_deg n hn m (X ^ m) (by simp)
@@ -305,17 +304,12 @@ lemma exists_eigPoly (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     intro k hk
     rcases eq_or_lt_of_le hk with rfl | hk'
     · simp [hS, hPc]
-    · rw [hS, coeff_neg, coeff_sub, coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hPd hk'),
-        AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow, ite_eq_right (by lia)]
-      simp
+    · simp [hS, coeff_eq_zero_of_natDegree_lt (hPd.trans_lt hk'), coeff_X_pow, show k ≠ m by lia]
   obtain ⟨R, hRd, hR⟩ := bernOp_surj n hn (mu n m) m hmu S hSd
   refine ⟨X ^ m + R, monic_X_pow_add hRd, ?_, ?_⟩
   · rw [natDegree_add_eq_left_of_degree_lt (by rwa [degree_X_pow]), natDegree_X_pow]
-  · apply sub_eq_zero.mp
-    rw [map_add]
-    calc bernOp n (X ^ m) + bernOp n R - mu n m • (X ^ m + R)
-        = (bernOp n (X ^ m) - mu n m • X ^ m) + (bernOp n R - mu n m • R) := by module
-      _ = 0 := by rw [hR, hS]; module
+  · rw [map_add]
+    linear_combination (norm := module) hR + hS
 
 /-- The canonical monic eigenpolynomial of degree `m` (junk value `0` outside `2 ≤ m ≤ n`). -/
 def eigPoly (n m : ℕ) : ℝ[X] :=
@@ -356,27 +350,22 @@ lemma eigen_unique (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) (G₁ G₂ : ℝ[X
     (hd1 : G₁.natDegree ≤ n) (hd2 : G₂.natDegree ≤ n)
     (hG₁ : bernOp n G₁ = mu n m • G₁) (hG₂ : bernOp n G₂ = mu n m • G₂) :
     ∃ c : ℝ, G₂ = c • G₁ := by
-  have hn : n ≠ 0 := by lia
   have hdeg : ∀ G : ℝ[X], G ≠ 0 → G.natDegree ≤ n → bernOp n G = mu n m • G →
       G.natDegree = m := fun G hG hd hGe =>
-    mu_inj n _ m hd hm hmn (mu_natDegree_of_eigen n hn G _ hG hGe)
-  have e1 := hdeg G₁ h1 hd1 hG₁
-  set c : ℝ := G₂.coeff m / G₁.coeff m with hc
-  have hl1 : G₁.coeff m ≠ 0 := by rw [← e1]; exact leadingCoeff_ne_zero.mpr h1
-  refine ⟨c, ?_⟩
+    mu_inj n _ m hd hm hmn (mu_natDegree_of_eigen n (by lia) G _ hG hGe)
+  have hl1 : G₁.coeff m ≠ 0 := by rw [← hdeg G₁ h1 hd1 hG₁]; exact leadingCoeff_ne_zero.mpr h1
+  refine ⟨G₂.coeff m / G₁.coeff m, ?_⟩
   by_contra hne
-  set D : ℝ[X] := G₂ - c • G₁ with hD
-  have hD0 : D ≠ 0 := sub_ne_zero.mpr hne
+  set D : ℝ[X] := G₂ - (G₂.coeff m / G₁.coeff m) • G₁ with hD
   have hDe : bernOp n D = mu n m • D := by rw [hD, map_sub, map_smul, hG₁, hG₂]; module
   have hDd : D.natDegree ≤ n :=
     (natDegree_sub_le _ _).trans (max_le hd2 ((natDegree_smul_le _ _).trans hd1))
-  have eD := hdeg D hD0 hDd hDe
-  have hDc : D.coeff m = 0 := by
-    rw [hD, coeff_sub, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, hc]
-    field_simp
-    ring
-  rw [← eD] at hDc
-  exact hD0 (leadingCoeff_eq_zero.mp hDc)
+  have hD0 : D ≠ 0 := sub_ne_zero.mpr hne
+  refine hD0 (leadingCoeff_eq_zero.mp ?_)
+  rw [← coeff_natDegree, hdeg D hD0 hDd hDe, hD, coeff_sub, AddMonoidAlgebra.coeff_smul_apply,
+    smul_eq_mul]
+  field_simp
+  ring
 
 /-- Eigenvectors for eigenvalue `1` of degree `≤ n-1` vanishing at `1` are multiples of
 `1 - X`. -/

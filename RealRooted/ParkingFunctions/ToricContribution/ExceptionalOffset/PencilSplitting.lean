@@ -194,23 +194,14 @@ private theorem integrableOn_mul_exceptionalPencilExteriorDensity
       (fun x : ℝ => p.eval x *
         exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x)
       (Ioi 1) volume := by
-  let c : ℝ := ε + 1 / 2
-  let A := a * (exceptionalEulerInverse m ε γ₁).eval 1
-  let B := b * (exceptionalEulerInverse m ε γ₂).eval 1
-  have h₁ := integrableOn_exceptionalExteriorIntegrand
-    c γ₁ p (by simpa only [c] using hγ₁)
-  have h₂ := integrableOn_exceptionalExteriorIntegrand
-    c γ₂ p (by simpa only [c] using hγ₂)
-  have hsum : IntegrableOn
-      (fun x : ℝ =>
-        A * (p.eval x * x ^ (c - γ₁ - 1)) +
-          B * (p.eval x * x ^ (c - γ₂ - 1)))
-      (Ioi 1) volume :=
-    (h₁.const_mul A).add (h₂.const_mul B)
-  exact hsum.congr_fun (fun x hx => by
-    unfold exceptionalPencilExteriorDensity
-    dsimp only [A, B, c]
-    ring) measurableSet_Ioi
+  have h₁ := integrableOn_exceptionalExteriorIntegrand ((ε : ℝ) + 1 / 2) γ₁ p hγ₁
+  have h₂ := integrableOn_exceptionalExteriorIntegrand ((ε : ℝ) + 1 / 2) γ₂ p hγ₂
+  refine IntegrableOn.congr_fun ((h₁.const_mul (a * (exceptionalEulerInverse m ε γ₁).eval 1)).add
+    (h₂.const_mul (b * (exceptionalEulerInverse m ε γ₂).eval 1))) (fun x hx ↦ ?_)
+      measurableSet_Ioi
+  unfold exceptionalPencilExteriorDensity
+  simp only [Pi.add_apply]
+  ring
 
 private theorem setIntegral_pos_of_pos_Ioi
     {f : ℝ → ℝ} (hfInt : IntegrableOn f (Ioi 1) volume)

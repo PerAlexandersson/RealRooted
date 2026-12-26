@@ -122,28 +122,11 @@ theorem intervalIntegrable_rpow_mul_log {r : ℝ} (hr : -1 < r) :
 /-- The integral of `x ^ r * log x` from zero to one. -/
 theorem integral_rpow_mul_log_zero_one {r : ℝ} (hr : -1 < r) :
     (∫ x : ℝ in 0..1, x ^ r * Real.log x) = -1 / (r + 1) ^ 2 := by
-  have hint : IntervalIntegrable
-      (fun x : ℝ => -(x ^ r * Real.log x)) volume 0 1 :=
-    (intervalIntegrable_rpow_mul_log hr).neg
-  have hneg :
-      (∫ x : ℝ in 0..1, -(x ^ r * Real.log x)) = (r + 1)⁻¹ ^ 2 := by
-    rw [integral_eq_sub_of_hasDerivAt_of_tendsto
-      (f := fun x : ℝ =>
-        x ^ (r + 1) / (r + 1) ^ 2 -
-          x ^ (r + 1) * Real.log x / (r + 1))
-      (fa := 0) (fb := (r + 1)⁻¹ ^ 2)
-      (hint := hint)]
-    · ring
-    · norm_num
-    · exact fun x hx => hasDerivAt_rpowLogPrimitive hr hx.1
-    · exact tendsto_rpowLogPrimitive_zero hr
-    · exact tendsto_rpowLogPrimitive_one hr
-  have hneg' : -(∫ x : ℝ in 0..1, x ^ r * Real.log x) =
-      (r + 1)⁻¹ ^ 2 := by
-    rwa [← integral_neg]
-  calc
-    (∫ x : ℝ in 0..1, x ^ r * Real.log x) = -((r + 1)⁻¹ ^ 2) := by
-      linarith
-    _ = -1 / (r + 1) ^ 2 := by field_simp
+  have hneg := integral_eq_sub_of_hasDerivAt_of_tendsto zero_lt_one
+    (fun x hx => hasDerivAt_rpowLogPrimitive hr hx.1) (intervalIntegrable_rpow_mul_log hr).neg
+    (tendsto_rpowLogPrimitive_zero hr) (tendsto_rpowLogPrimitive_one hr)
+  rw [integral_neg, neg_eq_iff_eq_neg, sub_zero] at hneg
+  rw [hneg]
+  field_simp
 
 end intervalIntegral

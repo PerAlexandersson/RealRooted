@@ -64,27 +64,15 @@ theorem jacobiBetaOneLogFunctional_monomial (α c : ℝ) (k : ℕ) :
 theorem hasDerivAt_jacobiBetaOneMoment {α : ℝ} (hα : -1 < α) (k : ℕ) :
     HasDerivAt (fun a => jacobiBetaOneMoment a k)
       (jacobiBetaOneLogMoment α k) α := by
-  have hu : α + (k : ℝ) + 1 ≠ 0 := by
-    have hk : 0 ≤ (k : ℝ) := by positivity
-    linarith
-  have hv : α + (k : ℝ) + 2 ≠ 0 := by
-    have hk : 0 ≤ (k : ℝ) := by positivity
-    linarith
-  have hfirst : HasDerivAt (fun a : ℝ => a + k + 1) 1 α := by
-    simpa only [add_assoc] using
-      (hasDerivAt_id' α).add_const ((k : ℝ) + 1)
-  have hsecond : HasDerivAt (fun a : ℝ => a + k + 2) 1 α := by
-    simpa only [add_assoc] using
-      (hasDerivAt_id' α).add_const ((k : ℝ) + 2)
-  have hinv := (hfirst.mul hsecond).inv (mul_ne_zero hu hv)
-  convert hinv using 1
-  · funext a
-    rfl
-  · change jacobiBetaOneLogMoment α k =
-      -(1 * (α + k + 2) + (α + k + 1) * 1) /
-        ((α + k + 1) * (α + k + 2)) ^ 2
-    simp only [jacobiBetaOneLogMoment]
-    field_simp [hu, hv]
+  have hk : (0 : ℝ) ≤ k := k.cast_nonneg
+  have hu : 0 < α + k + 1 := by linarith
+  have hv : 0 < α + k + 2 := by linarith
+  have hf (c : ℝ) : HasDerivAt (fun a : ℝ => a + k + c) 1 α := by
+    simpa only [add_assoc] using (hasDerivAt_id' α).add_const ((k : ℝ) + c)
+  convert ((hf 1).mul (hf 2)).inv (mul_pos hu hv).ne' using 1
+  · rfl
+  · simp only [jacobiBetaOneLogMoment, Pi.mul_apply]
+    field_simp
     ring
 
 /-- Differentiating the beta-one moment functional at a fixed polynomial

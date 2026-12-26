@@ -122,21 +122,16 @@ theorem insertionRow_splits_quadratic_subst {A B : PowerSeries ℝ} {a b : ℝ}
       (PowerSeries.C a * B + PowerSeries.C (b / 2) * B ^ 2)) n).Splits := by
   let P : PowerSeries ℝ :=
     PowerSeries.C a * PowerSeries.X + PowerSeries.C (b / 2) * PowerSeries.X ^ 2
-  have hP : PowerSeries.constantCoeff P = 0 := by simp [P]
   have hode : PowerSeries.derivative P =
       PowerSeries.C a + PowerSeries.C b * PowerSeries.X + PowerSeries.C 0 * P := by
-    have hc : PowerSeries.C (b / 2) * (2 : PowerSeries ℝ) = PowerSeries.C b := by
-      rw [← map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 2, ← map_mul]
-      congr 1
-      ring
-    simp [P, PowerSeries.derivative.leibniz, smul_eq_mul]
-    linear_combination hc * PowerSeries.X
+    simp [P, PowerSeries.derivative.leibniz, smul_eq_mul, ← mul_assoc,
+      ← map_ofNat (PowerSeries.C : ℝ →+* PowerSeries ℝ) 2, ← map_mul]
   have hsub : P.subst B = PowerSeries.C a * B + PowerSeries.C (b / 2) * B ^ 2 := by
     have hs := PowerSeries.HasSubst.of_constantCoeff_zero' hB
     simp only [P, PowerSeries.subst_add hs, PowerSeries.subst_mul hs,
       PowerSeries.subst_pow hs, PowerSeries.subst_X hs, PowerSeries.subst_C]
     rfl
-  simpa only [hsub] using insertionRow_splits_subst hA hB hP hode ha hb le_rfl
+  simpa only [hsub] using insertionRow_splits_subst hA hB (by simp [P]) hode ha hb le_rfl
     hAnn hBnn n hrow
 
 /-- The degree-raising operation on `q`, with marked series `B = z² q`.

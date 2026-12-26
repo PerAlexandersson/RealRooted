@@ -67,28 +67,12 @@ sampled sine vector. -/
 theorem exists_phase_avoidsZeros_aswKarlinPhasedSineVector
     (θ : ℝ) (degree order blocks : ℕ) :
     ∃ phase : ℝ, AswKarlinPhaseAvoidsZeros phase θ degree order blocks := by
-  classical
-  let bad : Set ℝ :=
-    ⋃ j : Fin (blocks * (degree + order - 1) + 1),
-      {phase : ℝ | Real.sin (phase + (j : ℕ) * θ) = 0}
-  have hbad_countable : bad.Countable := by
-    dsimp [bad]
-    exact Set.countable_iUnion fun j =>
-      aswKarlin_sine_zero_phase_set_countable ((j : ℕ) * θ)
-  by_contra hnone
-  have huniv_subset_bad : (Set.univ : Set ℝ) ⊆ bad := by
-    intro phase _
-    have hnot :
-        ¬ AswKarlinPhaseAvoidsZeros phase θ degree order blocks := by
-      exact fun havoid => hnone ⟨phase, havoid⟩
-    rw [AswKarlinPhaseAvoidsZeros] at hnot
-    push Not at hnot
-    rcases hnot with ⟨j, hj⟩
-    exact Set.mem_iUnion.2 ⟨j, by
-      simpa [aswKarlinPhasedSineVector] using hj⟩
-  have huniv_countable : (Set.univ : Set ℝ).Countable :=
-    hbad_countable.mono huniv_subset_bad
-  exact Set.not_countable_univ huniv_countable
+  by_contra! hnone
+  refine Set.not_countable_univ
+    ((Set.countable_iUnion fun j : Fin (blocks * (degree + order - 1) + 1) =>
+      aswKarlin_sine_zero_phase_set_countable ((j : ℕ) * θ)).mono fun phase _ => ?_)
+  obtain ⟨j, hj⟩ := not_forall.mp (hnone phase)
+  exact Set.mem_iUnion.2 ⟨j, by simpa [aswKarlinPhasedSineVector] using hj⟩
 
 /-- There is always an arbitrarily small positive phase avoiding all zero
 coordinates in Karlin's finite sampled sine vector. -/

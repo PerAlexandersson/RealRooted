@@ -146,25 +146,17 @@ theorem forall_isFinitePFMultiplierSequence_exp_iff_quadratic
     (∀ t : ℝ, 0 ≤ t → IsFinitePFMultiplierSequence d (fun k => Real.exp (t * g k))) ↔
       ∃ A B C₀ : ℝ, A ≤ 0 ∧
         ∀ k, k ≤ d → g k = A * (k : ℝ) ^ 2 + B * k + C₀ := by
-  constructor
-  · intro h
-    refine ⟨(g 2 - 2 * g 1 + g 0) / 2,
-      g 1 - g 0 - (g 2 - 2 * g 1 + g 0) / 2, g 0, ?_,
-      eq_quadratic_of_forall_isFinitePFMultiplierSequence_exp g h⟩
-    have hj := isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
+  refine ⟨fun h => ⟨(g 2 - 2 * g 1 + g 0) / 2, g 1 - g 0 - (g 2 - 2 * g 1 + g 0) / 2, g 0, ?_,
+    eq_quadratic_of_forall_isFinitePFMultiplierSequence_exp g h⟩, ?_⟩
+  · have hj := isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
       (IsFinitePFMultiplierSequence.mono hd (h 1 zero_le_one))
     have hlog := hj.coeffLogConcaveUpTo_of_isPF_jensenPolynomial 1 (by norm_num) (by norm_num)
     norm_num at hlog
-    have hexp : Real.exp (g 0 + g 2) ≤ Real.exp (g 1 + g 1) := by
-      simpa only [Real.exp_add, pow_two] using hlog
-    have := Real.exp_le_exp.mp hexp
+    rw [← Real.exp_add, pow_two, ← Real.exp_add, Real.exp_le_exp] at hlog
     linarith
   · rintro ⟨A, B, C₀, hA, hg⟩ t ht p hp hdeg
-    have heq : diagonalOperator (fun k => Real.exp (t * g k)) p =
-        diagonalOperator (fun k => Real.exp (t * (A * (k : ℝ) ^ 2 + B * k + C₀))) p :=
-      diagonalOperator_congr_of_eq_on_degree (fun k hk => congrArg (fun x => Real.exp (t * x))
-        (hg k hk)) hdeg
-    rw [heq]
+    rw [diagonalOperator_congr_of_eq_on_degree
+      (fun k hk => congrArg (fun x => Real.exp (t * x)) (hg k hk)) hdeg]
     exact isFinitePFMultiplierSequence_exp_mul_quadratic d hA B C₀ ht hp hdeg
 
 /-- A single Jensen family splitting along positive times tending to zero

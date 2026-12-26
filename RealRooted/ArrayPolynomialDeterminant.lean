@@ -184,24 +184,14 @@ private theorem complex_charpoly_roots_pos_of_factorization
     (hfact : A.charpoly = ∏ i, (Polynomial.X - Polynomial.C (μ i))) :
     ∀ z ∈ ((A.map (algebraMap ℝ ℂ)).charpoly.roots),
       ∃ r : ℝ, 0 < r ∧ (r : ℂ) = z := by
-  open Polynomial in
-  have hfactC : (A.map (algebraMap ℝ ℂ)).charpoly =
-      ∏ i, ((X : ℂ[X]) - C (μ i : ℂ)) := by
-    rw [Matrix.charpoly_map, hfact, Polynomial.map_prod]
-    apply Finset.prod_congr rfl
-    intro i hi
-    simp
   intro z hz
-  rw [hfactC] at hz
-  open Polynomial in
-  have hmulti :
-      (∏ i, ((X : ℂ[X]) - C (μ i : ℂ))) =
-        ((Finset.univ.val.map fun i => (μ i : ℂ)).map
-          fun x => (X : ℂ[X]) - C x).prod := by
-    rw [Finset.prod, Multiset.map_map]
-    rfl
-  rw [hmulti, Polynomial.roots_multiset_prod_X_sub_C] at hz
-  obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hz
+  rw [Matrix.charpoly_map, hfact, Polynomial.map_prod] at hz
+  simp only [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C] at hz
+  rw [Polynomial.roots_prod _ _ (Finset.prod_ne_zero_iff.2 fun i _ => Polynomial.X_sub_C_ne_zero _)]
+    at hz
+  simp only [Complex.coe_algebraMap, Polynomial.roots_X_sub_C, Multiset.bind_singleton,
+    Fin.univ_val_map, Multiset.mem_coe, List.mem_ofFn] at hz
+  obtain ⟨i, rfl⟩ := hz
   exact ⟨μ i, hμ i, rfl⟩
 
 theorem gaussianArrayKernelFin_complex_roots_pos (N : ℕ) (a δ : ℝ)

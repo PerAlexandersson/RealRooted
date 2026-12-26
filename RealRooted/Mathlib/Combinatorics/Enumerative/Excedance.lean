@@ -70,29 +70,17 @@ def inversionCount (σ : Perm (Fin n)) : ℕ :=
 /-- Excedance, fixed-point, and anti-excedance positions partition the domain. -/
 theorem excedanceCount_add_fixedPointCount_add_antiExcedanceCount (σ : Perm (Fin n)) :
     σ.excedanceCount + σ.fixedPointCount + σ.antiExcedanceCount = n := by
-  let s := (univ : Finset (Fin n)).filter fun i => ¬i < σ i
-  have h₁ := card_filter_add_card_filter_not (s := (univ : Finset (Fin n)))
-    (fun i => i < σ i)
-  have h₂ := card_filter_add_card_filter_not (s := s) (fun i => σ i = i)
-  have hfixed : s.filter (fun i => σ i = i) = σ.fixedPointSet := by
+  have h : σ.excedanceSet ∪ σ.fixedPointSet ∪ σ.antiExcedanceSet = univ := by
     ext i
-    simp only [s, fixedPointSet, mem_filter, mem_univ, true_and]
-    constructor
-    · rintro ⟨_, hi⟩
-      exact hi
-    · intro hi
-      rw [hi]
-      exact ⟨not_lt_of_ge le_rfl, rfl⟩
-  have hanti : s.filter (fun i => ¬σ i = i) = σ.antiExcedanceSet := by
-    ext i
-    simp only [s, antiExcedanceSet, mem_filter, mem_univ, true_and]
-    constructor
-    · rintro ⟨hle, hne⟩
-      exact lt_of_le_of_ne (le_of_not_gt hle) hne
-    · exact fun hi => ⟨not_lt_of_ge hi.le, hi.ne⟩
-  change σ.excedanceSet.card + σ.fixedPointSet.card + σ.antiExcedanceSet.card = n
-  rw [← hfixed, ← hanti, Nat.add_assoc, h₂]
-  simpa [s, excedanceSet, Nat.add_assoc] using h₁
+    simp only [excedanceSet, fixedPointSet, antiExcedanceSet, mem_union, mem_filter, mem_univ,
+      true_and, iff_true]
+    lia
+  rw [excedanceCount, fixedPointCount, antiExcedanceCount, ← card_union_of_disjoint,
+    ← card_union_of_disjoint, h, card_univ, Fintype.card_fin]
+  · simp [Finset.disjoint_left, excedanceSet, fixedPointSet, antiExcedanceSet]
+    lia
+  · simp [Finset.disjoint_left, excedanceSet, fixedPointSet]
+    lia
 
 /-- Inverting a permutation exchanges its excedance and anti-excedance counts. -/
 theorem excedanceCount_inv_eq_antiExcedanceCount (σ : Perm (Fin n)) :

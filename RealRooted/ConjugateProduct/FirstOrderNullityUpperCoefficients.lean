@@ -45,18 +45,12 @@ theorem finrank_ker_coefficient_products_eq_sylvester
   let C := (toeplitzFin (fun k => q.coeff (n + 1 - k)) n)ᵀ
   let D := (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ
   have hCD : C * D = D * C := (toeplitzFin_reverse_coeff_transpose_commute q p n).eq
-  have hdet : D.det = p.coeff (n + 1) ^ (n + 1) :=
-    det_toeplitzFin_reverse_coeff_transpose p n
-  have hD : IsUnit D := by
-    apply (isUnit_iff_isUnit_det D).mpr
-    apply isUnit_iff_ne_zero.mpr
-    rw [hdet, ← hn, coeff_natDegree]
-    exact pow_ne_zero _ (leadingCoeff_ne_zero.mpr hp)
-  have he := finrank_ker_submatrix_equiv (fromBlocks A B C D) finSumFinEquiv.symm
-  have hs : (fromBlocks A B C D).submatrix finSumFinEquiv.symm finSumFinEquiv.symm =
-      sylvester p q (n + 1) (n + 1) := (sylvester_eq_coefficient_blocks p q n).symm
-  rw [hs] at he
-  exact (finrank_ker_mul_sub_mul_eq_fromBlocks A B C D hCD hD).trans he.symm
+  have hD : IsUnit D := (isUnit_iff_isUnit_det D).mpr (by
+    rw [show D.det = _ from det_toeplitzFin_reverse_coeff_transpose p n, ← hn, coeff_natDegree]
+    exact (isUnit_iff_ne_zero.mpr (leadingCoeff_ne_zero.mpr hp)).pow _)
+  rw [sylvester_eq_coefficient_blocks]
+  exact (finrank_ker_mul_sub_mul_eq_fromBlocks A B C D hCD hD).trans
+    (finrank_ker_submatrix_equiv _ _).symm
 
 /-- The coefficient-product kernel has dimension at most the gcd degree.
 The leading coefficient of the first polynomial is the only required pivot. -/

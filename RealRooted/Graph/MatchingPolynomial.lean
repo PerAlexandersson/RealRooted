@@ -35,23 +35,16 @@ theorem indepPolyOn_univ_induce_finset {V : Type u} [DecidableEq V]
   have hfull : Finset.univ.map e = S := by ext x; simp [e]
   have hind (t : Finset {x // x ∈ (S : Set V)}) :
       G.IsIndepSet (t.map e : Set V) ↔ (G.induce (S : Set V)).IsIndepSet (t : Set _) := by
-    simp only [SimpleGraph.IsIndepSet, Finset.coe_map,
-      e.injective.injOn.pairwise_image]
+    simp only [SimpleGraph.IsIndepSet, Finset.coe_map, e.injective.injOn.pairwise_image]
     rfl
   unfold indepPolyOn indepSetsOn
-  refine Finset.sum_bij (fun t _ ↦ t.map e) ?_ ?_ ?_ ?_
-  · intro t ht
-    obtain ⟨_, ht⟩ := Finset.mem_filter.mp ht
-    refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, (hind t).mpr ht⟩
-    exact (Finset.map_subset_map.mpr (Finset.subset_univ _)).trans hfull.subset
-  · exact fun _ _ _ _ h ↦ Finset.map_injective e h
-  · intro t ht
-    obtain ⟨hsub, ht⟩ := Finset.mem_filter.mp ht
-    have hsub' : t ⊆ Finset.univ.map e :=
-      (Finset.mem_powerset.mp hsub).trans hfull.symm.subset
-    obtain ⟨s, hs, rfl⟩ := Finset.subset_map_iff.mp hsub'
-    exact ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hs, (hind s).mp ht⟩, rfl⟩
-  · simp
+  refine Finset.sum_bij (fun t _ ↦ t.map e) (fun t ht ↦ ?_)
+    (fun _ _ _ _ h ↦ Finset.map_injective e h) (fun t ht ↦ ?_) (by simp)
+  · simp only [Finset.mem_filter, Finset.mem_powerset, ← hind] at ht ⊢
+    exact ⟨(Finset.map_subset_map.2 (Finset.subset_univ t)).trans hfull.subset, ht.2⟩
+  · simp only [Finset.mem_filter, Finset.mem_powerset] at ht
+    obtain ⟨s, hs, rfl⟩ := Finset.subset_map_iff.1 (ht.1.trans hfull.symm.subset)
+    exact ⟨s, Finset.mem_filter.2 ⟨Finset.mem_powerset.2 hs, (hind s).1 ht.2⟩, rfl⟩
 
 /-- Ordinary independence polynomials of induced graphs recover the
 support-restricted independence polynomial. -/

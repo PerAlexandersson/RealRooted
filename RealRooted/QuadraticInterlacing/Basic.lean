@@ -333,17 +333,12 @@ theorem eventually_quadraticInterlacingPencil_card_roots_gt_eq_atTop
     ∀ᶠ a in Filter.atTop,
       ((quadraticInterlacingPencil F G H a).roots.filter (r < ·)).card =
         (F.roots.filter (r < ·)).card := by
-  have hsmall :=
-    eventually_reciprocalQuadraticInterlacingPencil_card_roots_gt_eq
-      hF hG hH hsplits hcoeff0 hneg hr hrF
-  have hsmall_atTop := tendsto_inv_atTop_zero.eventually hsmall
-  filter_upwards [hsmall_atTop, Filter.eventually_gt_atTop (0 : ℝ)] with a ha hapos
-  have hainvpos : 0 < a⁻¹ := inv_pos.mpr hapos
-  have hcount := ha hainvpos
-  have hroots := roots_quadraticInterlacingPencil_reciprocal
-    F G H (inv_ne_zero (ne_of_gt hapos))
-  rw [inv_inv] at hroots
-  rwa [hroots] at hcount
+  filter_upwards [tendsto_inv_atTop_zero.eventually
+    (eventually_reciprocalQuadraticInterlacingPencil_card_roots_gt_eq hF hG hH hsplits hcoeff0
+      hneg hr hrF), Filter.eventually_gt_atTop (0 : ℝ)] with a ha hapos
+  have hcount := ha (inv_pos.2 hapos)
+  rwa [roots_quadraticInterlacingPencil_reciprocal F G H (inv_ne_zero hapos.ne'), inv_inv]
+    at hcount
 
 /-- Every coefficient of the quadratic pencil depends smoothly on its real
 parameter. -/

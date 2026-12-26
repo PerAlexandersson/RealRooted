@@ -187,24 +187,19 @@ private lemma eventually_inverse_mul {a b : ℕ → ℝ} (ha : IsPolyaFreqSeq a)
     ∀ᶠ z in 𝓝 (0 : ℂ),
       (∑' n, (a n : ℂ) * z ^ n) * (∑' n, (b n : ℂ) * (-z) ^ n) = 1 := by
   filter_upwards [eventually_disc (a 1), eventually_disc (b 1)] with z h1 h2
-  have e : ∀ n, (((-1) ^ n * b n : ℝ) : ℂ) * z ^ n = (b n : ℂ) * (-z) ^ n := by
-    intro n; push_cast; rw [neg_pow]; ring
   have hb' : Summable fun n => ‖(((-1) ^ n * b n : ℝ) : ℂ) * z ^ n‖ := by
-    refine (hb.summable_norm_genFun hb0 h2).congr fun n => ?_
-    simp [norm_pow]
-  have := hasSum_conv_mul (b := fun n => (-1) ^ n * b n) (ha.summable_norm_genFun ha0 h1) hb'
-  simp only [e] at this
-  have hc : ∀ n, (natCauchyConvolution a (fun n => (-1) ^ n * b n) n : ℂ) * z ^ n =
-      ((fun n : ℕ => if n = 0 then (1 : ℂ) else 0) n) * z ^ n := by
-    intro n
-    simp only [natCauchyConvolution]
-    rw [hrec n]
-    split_ifs <;> simp
-  simp only [hc] at this
-  apply this.unique
-  convert hasSum_ite_eq 0 (1 : ℂ) using 1
-  funext n
-  rcases Nat.eq_zero_or_pos n with rfl | hn <;> simp_all
+    simpa [norm_mul, norm_pow] using hb.summable_norm_genFun hb0 h2
+  have h := hasSum_conv_mul (b := fun n => (-1) ^ n * b n) (ha.summable_norm_genFun ha0 h1) hb'
+  have hc (n : ℕ) : (natCauchyConvolution a (fun n => (-1) ^ n * b n) n : ℂ) * z ^ n =
+      if n = 0 then 1 else 0 := by
+    simp only [natCauchyConvolution, hrec]
+    split_ifs with hn <;> simp [hn]
+  have e (n : ℕ) : (((-1) ^ n * b n : ℝ) : ℂ) * z ^ n = (b n : ℂ) * (-z) ^ n := by
+    push_cast
+    rw [neg_pow]
+    ring
+  simp only [hc, e] at h
+  exact h.unique (hasSum_ite_eq 0 1)
 
 private lemma eq_neg_inv_of_one_add_mul_eq_zero {c : ℝ} {z : ℂ} (h : 1 + (c : ℂ) * z = 0) :
     c ≠ 0 ∧ z = ((-(1 / c) : ℝ) : ℂ) := by

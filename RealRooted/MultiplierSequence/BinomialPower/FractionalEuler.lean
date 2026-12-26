@@ -183,26 +183,20 @@ theorem integral_eval_dilate_sub_mul_div_nonpos {p : ℝ[X]} (hp : p.eval 0 = 0)
     {r c : ℝ} (hr : 0 ≤ r) (hc : 0 < c) (hc1 : c ≤ 1) :
     (∫ x in 0..r, (p.eval (c * x) - p.eval x) * p.eval x / x) ≤ 0 := by
   let q := p.comp (C c * X)
-  have hqeval (x : ℝ) : q.eval x = p.eval (c * x) := by
-    simp only [q, eval_comp, eval_mul, eval_C, eval_X]
-  have hq0 : q.eval 0 = 0 := by rw [hqeval, mul_zero, hp]
-  have hd0 : (q - p).eval 0 = 0 := by rw [eval_sub, hq0, hp, sub_self]
+  have hqeval (x : ℝ) : q.eval x = p.eval (c * x) := by simp [q]
+  have hq0 : q.eval 0 = 0 := by simp [hqeval, hp]
   have hqint : IntervalIntegrable (fun x => q.eval x ^ 2 / x) volume 0 r := by
     simpa only [pow_two] using intervalIntegrable_eval_mul_eval_div hq0 q 0 r
   have hpint : IntervalIntegrable (fun x => p.eval x ^ 2 / x) volume 0 r := by
     simpa only [pow_two] using intervalIntegrable_eval_mul_eval_div hp p 0 r
-  have hdint := intervalIntegrable_eval_mul_eval_div hd0 p 0 r
-  have hle := intervalIntegral.integral_mono_on hr (hdint.const_mul 2)
-    (hqint.sub hpint) (fun x hx => ?_)
-  · rw [intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_sub hqint hpint] at hle
-    simp only [eval_sub, hqeval] at hle
-    have hcontract := integral_eval_dilate_sq_div_le hp hr hc hc1
-    linarith
-  · have hs : 2 * ((q.eval x - p.eval x) * p.eval x) ≤
-        q.eval x ^ 2 - p.eval x ^ 2 := by
-      nlinarith [sq_nonneg (q.eval x - p.eval x)]
-    simpa only [eval_sub, mul_div_assoc, sub_div] using
-      div_le_div_of_nonneg_right hs hx.1
+  have hle := intervalIntegral.integral_mono_on hr
+    (intervalIntegrable_eval_mul_eval_div (p := q - p) (by simp [hq0, hp]) p 0 r |>.const_mul 2)
+    (hqint.sub hpint) fun x hx ↦ by
+      simpa only [eval_sub, mul_div_assoc, sub_div] using div_le_div_of_nonneg_right
+        (by nlinarith [sq_nonneg (q.eval x - p.eval x)] :
+          2 * ((q.eval x - p.eval x) * p.eval x) ≤ q.eval x ^ 2 - p.eval x ^ 2) hx.1
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub hqint hpint] at hle
+  simp only [eval_sub, hqeval] at hle
+  linarith [integral_eval_dilate_sq_div_le hp hr hc hc1]
 
 end RealRooted.BinomialPower

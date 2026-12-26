@@ -146,25 +146,19 @@ private lemma exists_prod_one_add (g : ℂ[X]) (h0 : g.coeff 0 = 1) :
       g = ∏ j, (1 + Polynomial.C (ξ j) * Polynomial.X) := by
   have hg0 : g ≠ 0 := by rintro rfl; simp at h0
   obtain ⟨r, hr, hfac⟩ := (IsAlgClosed.splits g).exists_fin_eq_C_mul_prod
-  have hrne : ∀ i, r i ≠ 0 := by
-    intro i hi
+  have hrne : ∀ i, r i ≠ 0 := fun i hi => by
     have hroot : r i ∈ g.roots := by rw [← hr]; simp
-    rw [hi, mem_roots hg0, IsRoot, ← coeff_zero_eq_eval_zero, h0] at hroot
-    exact one_ne_zero hroot
+    simp [hi, mem_roots hg0, IsRoot, ← coeff_zero_eq_eval_zero, h0] at hroot
   have hlin : ∀ i, Polynomial.X - Polynomial.C (r i) =
-      Polynomial.C (-r i) * (1 + Polynomial.C (-(r i)⁻¹) * Polynomial.X) := by
-    intro i
-    rw [mul_add, mul_one, ← mul_assoc, ← Polynomial.C_mul, neg_mul_neg,
-      mul_inv_cancel₀ (hrne i), Polynomial.C_1, one_mul, Polynomial.C_neg]
+      Polynomial.C (-r i) * (1 + Polynomial.C (-(r i)⁻¹) * Polynomial.X) := fun i => by
+    rw [mul_add, mul_one, ← mul_assoc, ← map_mul, neg_mul_neg, mul_inv_cancel₀ (hrne i), map_one,
+      one_mul, map_neg]
     ring
   simp_rw [hlin] at hfac
   rw [Finset.prod_mul_distrib, ← map_prod, ← mul_assoc, ← Polynomial.C_mul] at hfac
   have hc : g.leadingCoeff * ∏ i, -r i = 1 := by
-    have := congrArg (fun p => p.eval 0) hfac
-    simpa only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_prod,
-      Polynomial.eval_add, Polynomial.eval_one, Polynomial.eval_X,
-      ← Polynomial.coeff_zero_eq_eval_zero, h0, mul_zero, add_zero, Finset.prod_const_one,
-      mul_one] using this.symm
+    have h : g.eval 0 = 1 := by rwa [← coeff_zero_eq_eval_zero]
+    simpa [h, Polynomial.eval_prod] using (congrArg (Polynomial.eval 0) hfac).symm
   exact ⟨fun i => -(r i)⁻¹, by simpa only [hc, Polynomial.C_1, one_mul] using hfac⟩
 
 open Polynomial in

@@ -103,20 +103,13 @@ private theorem hasSum_polyBasis {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (m :
             r.factorial * y ^ r‖) := by
   let g : ℕ → ℝ := fun r ↦
     iteratedDeriv r (fun z : ℝ ↦ ∑ k : Fin n, A m k * z ^ k.1) 0 / r.factorial * y ^ r
-  have hzero : ∀ r ∉ Finset.range n, g r = 0 := by
-    intro r hr
+  have hzero : ∀ r ∉ Finset.range n, g r = 0 := fun r hr ↦ by
     rw [Finset.mem_range] at hr
     simp [g, iteratedDeriv_polyBasis_zero, hr]
-  have hsum : HasSum g (∑ r ∈ Finset.range n, g r) := hasSum_sum_of_ne_finset_zero hzero
-  have hval : (∑ r ∈ Finset.range n, g r) = ∑ k : Fin n, A m k * y ^ k.1 := by
-    rw [← Fin.sum_univ_eq_sum_range]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    simp [g, iteratedDeriv_polyBasis_zero, k.isLt, Nat.factorial_ne_zero]
-  rw [hval] at hsum
-  have habs : Summable (fun r ↦ ‖g r‖) := by
-    refine summable_of_ne_finset_zero (s := Finset.range n) fun r hr ↦ ?_
-    simp [hzero r hr]
-  exact ⟨hsum, habs⟩
+  refine ⟨?_, summable_of_ne_finset_zero (s := .range n) fun r hr ↦ norm_eq_zero.2 (hzero r hr)⟩
+  have : HasSum g _ := hasSum_sum_of_ne_finset_zero hzero
+  rw [← Fin.sum_univ_eq_sum_range] at this
+  simpa [g, iteratedDeriv_polyBasis_zero, Nat.factorial_ne_zero] using this
 
 /-- Identity `(W_p^t)_{m, r} = r! · A_{m, r}` for `r < n` and `0` for `n ≤ r`. -/
 private theorem infiniteWronskian_polyBasis_transpose_apply {n : ℕ}

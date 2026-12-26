@@ -528,25 +528,15 @@ theorem forall_pos_T_sub_C_splits_iff_abs_le_one (h : ℝ) :
     (∀ n : ℕ, n ≠ 0 → (T ℝ n - C h).Splits) ↔ |h| ≤ 1 := by
   constructor
   · intro hall
-    have hsplits : (T ℝ 3 - C h).Splits := hall 3 (by norm_num)
     have hdisc := cubicDiscr_nonneg_of_splits_natDegree_three
-      (natDegree_T_sub_C (n := 3) h) hsplits
-    have hT3 : T ℝ (3 : ℤ) = 4 * X ^ 3 - 3 * X := by
-      rw [show (3 : ℤ) = 1 + 2 by norm_num, T_add_two]
-      rw [show (1 + 1 : ℤ) = 2 by norm_num, T_two, T_one]
-      ring
-    have hdisc_eq : cubicDiscr (T ℝ (3 : ℤ) - C h) = 432 * (1 - h ^ 2) := by
-      have hpoly : T ℝ (3 : ℤ) - C h =
-          C 4 * X ^ 3 + C 0 * X ^ 2 + C (-3) * X + C (-h) := by
-        rw [hT3]
-        norm_num [← C_ofNat]
-        rw [map_ofNat Polynomial.C 3, map_ofNat Polynomial.C 4]
-        ring
-      rw [hpoly, cubicDiscr_of_coeffs]
-      norm_num
+      (natDegree_T_sub_C (n := 3) h) (hall 3 (by norm_num))
+    have hpoly : T ℝ (3 : ℤ) - C h = C 4 * X ^ 3 + C 0 * X ^ 2 + C (-3) * X + C (-h) := by
+      rw [show (3 : ℤ) = 1 + 2 by norm_num, T_add_two, show (1 + 1 : ℤ) = 2 by norm_num, T_two,
+        T_one]
+      simp only [map_neg, map_ofNat, map_zero]
       ring
     norm_num at hdisc
-    rw [hdisc_eq] at hdisc
+    rw [hpoly, cubicDiscr_of_coeffs] at hdisc
     exact (sq_le_one_iff_abs_le_one h).mp (by nlinarith)
   · exact fun hh n hn => T_sub_C_splits hn (abs_le.mp hh)
 

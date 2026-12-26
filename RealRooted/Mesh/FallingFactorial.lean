@@ -446,25 +446,19 @@ private theorem forwardDifference_of_posLeadingCoeff {p : ℝ[X]} {m : ℕ}
     (forwardDifference p).natDegree = m ∧ HasPosLeadingCoeff (forwardDifference p) ∧
       (forwardDifference p).MeshGE 1 ∧ HasOnlyNonnegRoots (forwardDifference p) := by
   obtain ⟨hWpos, hWdeg, hWp, hWq⟩ := strictInterl_sub_comp_X_sub_C_one hpos hn hmesh
-  have hp0 := hpos.ne_zero
-  have hpr : ∀ r ∈ p.roots, 0 ≤ r := (hnn.resolve_left hp0).2
   obtain ⟨hWmesh, hWroots⟩ := meshGE_one_of_strictInterl_of_comp hWp hWq (by lia)
   have hform : forwardDifference p = (p - p.comp (X - C 1)).comp (X + C 1) := by
-    rw [forwardDifference_apply, sub_comp, comp_assoc]
-    simp
-  have hdeg1 : (X + C (1 : ℝ)).natDegree = 1 := natDegree_X_add_C 1
-  have hne : (X + C (1 : ℝ)).natDegree ≠ 0 := by rw [hdeg1]; exact one_ne_zero
-  have hmesh' : (forwardDifference p).MeshGE 1 := by
-    rw [hform]
-    exact (Polynomial.MeshGE.comp_X_add_C_iff _ 1 1).2 hWmesh
+    simp [forwardDifference_apply, sub_comp, comp_assoc]
+  have hmesh' : (forwardDifference p).MeshGE 1 :=
+    hform ▸ (Polynomial.MeshGE.comp_X_add_C_iff _ 1 1).2 hWmesh
   refine ⟨?_, ?_, hmesh', Or.inr ⟨hmesh'.1, fun r hr => ?_⟩⟩
-  · rw [hform, natDegree_comp, hdeg1, mul_one, hWdeg]
+  · rw [hform, natDegree_comp, natDegree_X_add_C, mul_one, hWdeg]
   · unfold HasPosLeadingCoeff at hWpos ⊢
-    rwa [hform, leadingCoeff_comp hne, leadingCoeff_X_add_C, one_pow, mul_one]
+    rwa [hform, leadingCoeff_comp (by simp), leadingCoeff_X_add_C, one_pow, mul_one]
   · rw [hform, roots_comp_X_add_C, Multiset.mem_map] at hr
     obtain ⟨w, hw, rfl⟩ := hr
     obtain ⟨q, hq, hqw⟩ := hWroots w hw
-    linarith [hpr q hq]
+    linarith [(hnn.resolve_left hpos.ne_zero).2 q hq]
 
 /-! ### Lemma 11: signs of the falling-factorial coordinates -/
 

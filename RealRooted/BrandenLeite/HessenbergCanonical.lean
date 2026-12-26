@@ -25,16 +25,8 @@ theorem hessenbergRow_eq_affineNegativePowerCoeff
     exact PowerSeries.mul_invOfUnit _ _ (by simpa [H] using hH)
   have heq : hessenbergRowSeries A =
       PowerSeries.subst (H - 1)
-        (PowerSeries.binomialSeries (Polynomial ℝ) (-1 : Polynomial ℝ)) := by
-    calc
-      _ = hessenbergRowSeries A *
-          (H * PowerSeries.subst (H - 1)
-            (PowerSeries.binomialSeries (Polynomial ℝ) (-1 : Polynomial ℝ))) := by
-          rw [hcanonical, mul_one]
-      _ = (H * hessenbergRowSeries A) *
-          PowerSeries.subst (H - 1)
-            (PowerSeries.binomialSeries (Polynomial ℝ) (-1 : Polynomial ℝ)) := by ring
-      _ = _ := by rw [hold, one_mul]
+        (PowerSeries.binomialSeries (Polynomial ℝ) (-1 : Polynomial ℝ)) :=
+    mul_left_cancel₀ (left_ne_zero_of_mul_eq_one hold) (hold.trans hcanonical.symm)
   rw [hessenbergRow, heq]
   simp [affineNegativePowerCoeff, H, hessenbergDenominator, hessenbergCoeffs]
 

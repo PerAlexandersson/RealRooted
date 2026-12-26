@@ -198,28 +198,22 @@ also has simple roots. -/
 theorem harmonicFactorProduct_strictInterl_harmonicDerivativeRow (n : ℕ) :
     StrictInterl (harmonicFactorProduct (n + 2)) (harmonicDerivativeRow n) ∧
       HasSimpleRoots (harmonicDerivativeRow n) := by
-  let f := harmonicFactorProduct (n + 2)
-  let u := C ((n : ℝ) + 1) + C (((n : ℝ) + 2) ^ 2) * X
-  let v := -X * (1 + C ((n : ℝ) + 2) * X)
-  have hfdeg : f.natDegree = n + 1 := by dsimp only [f]; rw [harmonicFactorProduct_natDegree]; lia
-  have hfpos : HasPosLeadingCoeff f :=
-    (harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
-      (harmonicFactorProduct_ne_zero (n + 2))
-  have hrec : harmonicDerivativeRow n = u * f + v * f.derivative := by
-    dsimp only [u, v, f]
-    rw [harmonicDerivativeRow_eq]
-    ring
-  apply strictInterl_and_hasSimpleRoots_of_interlaces_eval_mul_neg_succ
-    (harmonicFactorProduct_splits (n + 2)) hfpos (harmonicDerivativeRow_hasPosLeadingCoeff n)
-    (by rw [hfdeg]; lia)
+  have hfdeg : (harmonicFactorProduct (n + 2)).natDegree = n + 1 := by
+    rw [harmonicFactorProduct_natDegree]
+    lia
+  refine strictInterl_and_hasSimpleRoots_of_interlaces_eval_mul_neg_succ
+    (u := C ((n : ℝ) + 1) + C (((n : ℝ) + 2) ^ 2) * X) (v := -X * (1 + C ((n : ℝ) + 2) * X))
+    (harmonicFactorProduct_splits (n + 2))
+    ((harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
+      (harmonicFactorProduct_ne_zero (n + 2)))
+    (harmonicDerivativeRow_hasPosLeadingCoeff n) (by lia)
     (by rw [harmonicDerivativeRow_natDegree, hfdeg])
-    (harmonicFactorProduct_hasSimpleRoots (n + 2)) hrec
+    (harmonicFactorProduct_hasSimpleRoots (n + 2)) 
+      (by rw [harmonicDerivativeRow_eq, neg_mul, neg_mul, sub_eq_add_neg]) ?_
   intro r hr
   have hb := harmonicFactorProduct_root_lt hr
   push_cast at hb
-  dsimp only [v]
-  simp only [eval_mul, eval_neg, eval_X, eval_add, eval_one, eval_C]
-  exact mul_neg_of_pos_of_neg (neg_pos.mpr hb.1) hb.2
+  simpa using mul_neg_of_pos_of_neg (neg_pos.mpr hb.1) hb.2
 
 private theorem harmonicFactorProduct_no_common_harmonicDerivativeRow (n : ℕ) :
     ∀ r, (harmonicFactorProduct (n + 2)).IsRoot r →

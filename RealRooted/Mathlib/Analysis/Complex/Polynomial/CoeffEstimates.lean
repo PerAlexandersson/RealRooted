@@ -50,26 +50,20 @@ private lemma geom_char_sum {ω r : ℂ} {N : ℕ} (hω : IsPrimitiveRoot ω N) 
     {a b : ℕ} (ha : a < N) (hb : b < N) :
     ∑ j : Fin N, (r * ω ^ (j : ℕ)) ^ a * ((r * ω ^ (j : ℕ)) ^ b)⁻¹ =
       if a = b then (N : ℂ) else 0 := by
-  have hN : N ≠ 0 := by lia
-  have hω0 : ω ≠ 0 := hω.ne_zero hN
+  have hω0 : ω ≠ 0 := hω.ne_zero (by lia)
   split_ifs with hab
   · subst hab
     simp [hr, hω0]
   · set u := ω ^ a * (ω ^ b)⁻¹ with hu
     have hterm : ∀ j : ℕ, (r * ω ^ j) ^ a * ((r * ω ^ j) ^ b)⁻¹ =
-        r ^ a * (r ^ b)⁻¹ * u ^ j := by
-      intro j
-      rw [hu, mul_pow, mul_pow, mul_pow, mul_inv, inv_pow, ← pow_mul, ← pow_mul, ← pow_mul,
-        ← pow_mul, mul_comm j a, mul_comm j b]
+        r ^ a * (r ^ b)⁻¹ * u ^ j := fun j => by
+      rw [hu]
       ring
-    rw [Fin.sum_univ_eq_sum_range (fun j => (r * ω ^ j) ^ a * ((r * ω ^ j) ^ b)⁻¹) N]
+    have hu1 : u ≠ 1 := fun h =>
+      hab (hω.pow_inj ha hb ((mul_inv_eq_one₀ (pow_ne_zero _ hω0)).1 h))
     simp_rw [hterm, ← Finset.mul_sum]
-    have hu1 : u ≠ 1 := by
-      intro h
-      rw [hu, mul_inv_eq_one₀ (pow_ne_zero _ hω0)] at h
-      exact hab (hω.pow_inj ha hb h)
-    rw [geom_sum_eq hu1, hu, mul_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm a N,
-      mul_comm b N, pow_mul, pow_mul, hω.pow_eq_one]
+    rw [Fin.sum_univ_eq_sum_range (fun j => u ^ j) N, geom_sum_eq hu1, hu, mul_pow, inv_pow,
+      pow_right_comm, pow_right_comm ω b N, hω.pow_eq_one]
     simp
 
 private lemma char_sum {τ : Type*} [Fintype τ] [DecidableEq τ] {ω r : ℂ} {N : ℕ}
