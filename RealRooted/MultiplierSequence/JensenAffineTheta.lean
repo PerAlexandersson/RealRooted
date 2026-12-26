@@ -217,25 +217,12 @@ private theorem middle_interlaces_succ (n : ℕ) :
 /-- Consecutive affine-theta Jensen rows are in directed proper position. -/
 theorem affineThetaJensenPolynomial_strictInterl_succ (n : ℕ) :
     StrictInterl (affineThetaJensenPolynomial n) (affineThetaJensenPolynomial (n + 1)) := by
-  have hmiddleDegree (m : ℕ) :
-      (affineThetaMiddle m).natDegree = (affineThetaSource m).natDegree := by
-    apply Nat.le_antisymm
-    · exact natDegree_diagonalOperator_le _ _
-    · apply le_natDegree_of_ne_zero
-      rw [affineThetaMiddle, coeff_diagonalOperator]
-      exact mul_ne_zero (rightWeight_pos _).ne'
-        (leadingCoeff_ne_zero.mpr (source_interlaces_succ m).2.1.1)
+  have hneg (m : ℕ) := (middle_isPF m).roots_neg_of_coeff_zero_ne (by
+    rw [middle_coeff_zero]
+    positivity)
   have hreverse : Interlaces (affineThetaMiddle n).reverse (affineThetaMiddle (n + 1)).reverse :=
     interlaces_reverse_of_roots_neg
-      ((middle_interlaces_succ n).toInterlaces (by
-        rw [hmiddleDegree, hmiddleDegree]
-        exact (source_interlaces_succ n).2.2.1))
-      ((middle_isPF (n + 1)).roots_neg_of_coeff_zero_ne (by
-        rw [middle_coeff_zero]
-        positivity))
-      ((middle_isPF n).roots_neg_of_coeff_zero_ne (by
-        rw [middle_coeff_zero]
-        positivity))
+      ((middle_interlaces_succ n).toInterlaces (by simp [middle_natDegree])) (hneg _) (hneg _)
   have hdiag := leftWeight_multiplier.strictInterl_diagonalOperator_of_pos
     leftWeight_pos hreverse.toStrictInterl
   exact (hdiag.C_mul_left (by positivity)).C_mul_right (by positivity)

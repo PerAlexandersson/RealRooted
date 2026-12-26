@@ -33,26 +33,14 @@ theorem aeval_X_one {P : MvPolynomial (Fin 2) ℝ}
     (hP : MvPolynomial.HasNonnegCoeffs P) :
     RealRooted.HasNonnegCoeffs
       (MvPolynomial.aeval ![Polynomial.X, 1] P) := by
-  let Q : MvPolynomial (Fin 1) ℝ :=
-    MvPolynomial.aeval ![MvPolynomial.X 0, 1] P
-  have hQ : MvPolynomial.HasNonnegCoeffs Q := by
-    apply hP.aeval
-    intro i
+  convert (hP.aeval (τ := Fin 1) (f := ![MvPolynomial.X 0, 1]) fun i => by
     fin_cases i
     · exact MvPolynomial.HasNonnegCoeffs.X 0
-    · exact MvPolynomial.HasNonnegCoeffs.one
-  have heq : MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) Q =
-      MvPolynomial.aeval ![Polynomial.X, 1] P := by
-    dsimp only [Q]
-    change (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).toAlgHom
-        (MvPolynomial.aeval ![MvPolynomial.X 0, 1] P) = _
-    rw [MvPolynomial.comp_aeval_apply]
-    congr 1
-    apply MvPolynomial.algHom_ext
-    intro i
-    fin_cases i <;> simp
-  rw [← heq]
-  exact hQ.uniqueAlgEquiv
+    · exact MvPolynomial.HasNonnegCoeffs.one).uniqueAlgEquiv using 1
+  rw [← AlgEquiv.coe_toAlgHom, MvPolynomial.comp_aeval_apply]
+  congr 2
+  ext i
+  fin_cases i <;> simp
 
 end MvPolynomial.HasNonnegCoeffs
 

@@ -266,23 +266,12 @@ theorem _root_.RealRooted.MvUpperHalfPlaneStable.coordinateDiagonalOperator
     (hp : MvUpperHalfPlaneStable p) :
     MvUpperHalfPlaneStableOrZero (coordinateDiagonalOperator gamma q p) := by
   classical
-  have := Fintype.ofFinite σ
   let κ : σ → ℕ := fun i => if i = q then d else p.degreeOf i
   have hκ : κ q = d := by simp [κ]
-  have hpκ : p ∈ _root_.MvPolynomial.degreeOfLE σ ℂ κ := by
-    rw [_root_.MvPolynomial.mem_degreeOfLE_iff_degreeOf]
-    intro i
-    by_cases hi : i = q
-    · simpa [κ, hi] using hpq
-    · simp [κ, hi]
-  let pκ : _root_.MvPolynomial.degreeOfLE σ ℂ κ := ⟨p, hpκ⟩
-  have hresult := coordinateDiagonalOperatorDegreeBox_preserves_stability
-    d gamma q κ hκ hJ pκ hp
-  rcases hresult with hzero | hstable
-  · left
-    exact hzero
-  · right
-    exact hstable
+  have hpκ : p ∈ _root_.MvPolynomial.degreeOfLE σ ℂ κ :=
+    (_root_.MvPolynomial.mem_degreeOfLE_iff_degreeOf p).2 fun i => by
+      by_cases hi : i = q <;> simp [κ, hi, hpq]
+  exact coordinateDiagonalOperatorDegreeBox_preserves_stability d gamma q κ hκ hJ ⟨p, hpκ⟩ hp
 
 /-- An infinite PF multiplier sequence tensorizes in every coordinate. -/
 theorem IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability

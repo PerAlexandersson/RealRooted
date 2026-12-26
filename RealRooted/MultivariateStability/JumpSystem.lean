@@ -848,25 +848,20 @@ theorem MvRealStable.exchangeProperty_indicator {p : MvPolynomial (Fin n) ℝ}
     (haff : ∀ d ∈ p.support, ∀ i, d i ≤ 1) :
     Matroid.ExchangeProperty
       (fun B : Set (Fin n) => JumpSystem.indicator B ∈ JumpSystem.supportInt p) := by
-  classical
   have h01 : ∀ α ∈ JumpSystem.supportInt p, ∀ i, α i = 0 ∨ α i = 1 := by
     rintro α ⟨m, hm, hα⟩ i
     rw [hα i]
-    have := haff m hm i
-    interval_cases h : m i <;> simp
+    exact_mod_cast Nat.le_one_iff_eq_zero_or_eq_one.mp (haff m hm i)
   have hsum : ∀ α ∈ JumpSystem.supportInt p, ∑ i, α i = (r : ℤ) := by
     rintro α ⟨m, hm, hα⟩
     have hw := hhom (mem_support_iff.mp hm)
-    rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (fun _ => by simp)] at hw
-    simp only [hα]
-    simp only [Pi.one_apply, smul_eq_mul, mul_one] at hw
-    exact_mod_cast hw
+    simpa [hα, Finsupp.weight_apply, Finsupp.sum_fintype] using congrArg ((↑) : ℕ → ℤ) hw
   intro X Y hX hY a ⟨haX, haY⟩
   obtain ⟨j, hjX, hjY, hmem⟩ := hp.isJumpSystem_supportInt.exchange h01 hsum hX hY
     (i := a) (by simp [JumpSystem.indicator, haX]) (by simp [JumpSystem.indicator, haY])
   have hjX' : j ∉ X := by simpa [JumpSystem.indicator] using hjX
-  have hjY' : j ∈ Y := by simpa [JumpSystem.indicator] using hjY
-  exact ⟨j, ⟨hjY', hjX'⟩, by beta_reduce; rwa [indicator_exchange haX hjX']⟩
+  exact ⟨j, ⟨by simpa [JumpSystem.indicator] using hjY, hjX'⟩,
+    by beta_reduce; rwa [indicator_exchange haX hjX']⟩
 
 /-- A homogeneous multi-affine real stable polynomial has a support set: some indicator vector
 lies in its support. -/

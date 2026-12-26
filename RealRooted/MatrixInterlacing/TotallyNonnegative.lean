@@ -315,17 +315,11 @@ theorem IsTotallyNonnegRect.isInterlacingSeq_filter_mulVec
     IsInterlacingSeq ((List.ofFn fun i => ∑ j, A i j • f j).filter (· ≠ 0)) ∧
       ∀ i, ∑ j, A i j • f j ≠ 0 →
         HasPosLeadingCoeff (∑ j, A i j • f j) ∧ (∑ j, A i j • f j).Splits := by
+  have hzip (g : Fin n → ℝ[X]) : (List.ofFn g).zipWith (· * ·) (List.ofFn f) =
+      List.ofFn fun j => g j * f j := List.ext_getElem (by simp) (by simp)
   have hrow : tnnMatrixAction A (List.ofFn f) = List.ofFn fun i => ∑ j, A i j • f j := by
-    apply List.ext_get
-    · simp
-    · intro k _ hk
-      have hzip : ((List.ofFn fun j => C (A ⟨k, by simpa using hk⟩ j)).zipWith (· * ·)
-          (List.ofFn f)) = List.ofFn fun j => A ⟨k, by simpa using hk⟩ j • f j := by
-        apply List.ext_get
-        · simp
-        · intro l _ _
-          simp [Polynomial.smul_eq_C_mul]
-      simp [tnnMatrixAction, matPolyAction, constantPolynomialMatrix, hzip, List.sum_ofFn]
+    simp [tnnMatrixAction, matPolyAction, constantPolynomialMatrix, List.map_ofFn, hzip,
+      Polynomial.smul_eq_C_mul, List.sum_ofFn, Function.comp_def]
   obtain ⟨hseq, hreal⟩ := hA.map_interlacingSeq_of_posLeadingCoeff (List.ofFn f) (by simp)
     (by simpa using hf_real) hf
   rw [hrow] at hseq hreal

@@ -582,22 +582,12 @@ private theorem IsTotallyNonneg.column_pred_pos_of_det_ne_zero
     (hi : 0 < A i c) :
     0 < A (i.pred (by lia)).castSucc c := by
   let p : Fin (N + 1) := (i.pred (by lia)).castSucc
-  have hnonneg := hA.nonneg p c
-  by_cases hzero : A p c = 0
-  · have hleft : ∀ k, k < c → A p k = 0 := by
-      intro k hkc
-      apply hprefix p k (Fin.lt_def.mp hkc)
-      have hpval : p.val + 1 = i.val := by
-        dsimp [p]
-        lia
-      lia
-    have htail := hA.column_zero_tail_of_det_ne_zero hdet hleft hzero i
-    have hpi : p < i := by
-      apply Fin.lt_def.2
-      dsimp [p]
-      lia
-    exact (hi.ne' (htail hpi)).elim
-  · exact lt_of_le_of_ne hnonneg (Ne.symm hzero)
+  refine (hA.nonneg p c).lt_of_ne fun hzero => hi.ne' ?_
+  refine hA.column_zero_tail_of_det_ne_zero hdet (fun k hkc => hprefix p k hkc ?_) hzero.symm i ?_
+  · simp only [p, Fin.val_castSucc, Fin.val_pred]
+    lia
+  · simp only [p, Fin.lt_def, Fin.val_castSucc, Fin.val_pred]
+    lia
 
 
 end WhitneyElimination

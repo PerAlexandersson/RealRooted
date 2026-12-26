@@ -113,19 +113,14 @@ private lemma admissible_minor_pos_of_cut {N t : ℕ}
     0 < (M.submatrix rows cols).det := by
   obtain ⟨l, hl⟩ := hcut
   let e : Fin ((l.1 + 1) + ((t - l.1) + 1)) ≃ Fin (t + 2) := finCongr (by lia)
-  have hreidx : (M.submatrix rows cols).det =
-      (M.submatrix (rows ∘ e) (cols ∘ e)).det := by
-    rw [← Matrix.det_submatrix_equiv_self e (M.submatrix rows cols)]; rfl
-  rw [hreidx]
-  have hrows_e : StrictMono (rows ∘ e) := hrows.comp (fun a b hab ↦ hab)
-  have hcols_e : StrictMono (cols ∘ e) := hcols.comp (fun a b hab ↦ hab)
-  have hlt_e : (rows ∘ e) ⟨l.1, by lia⟩ < (cols ∘ e) ⟨l.1 + 1, by lia⟩ := hl
-  rw [hM.det_submatrix_eq_mul_of_lt_succ hrows_e hcols_e hlt_e]
-  refine mul_pos ?_ ?_
-  · exact hprev (by lia) (hrows_e.comp (Fin.strictMono_castAdd _))
-      (hcols_e.comp (Fin.strictMono_castAdd _)) (fun a ↦ hadm _)
-  · exact hprev (by lia) (hrows_e.comp (Fin.strictMono_natAdd _))
-      (hcols_e.comp (Fin.strictMono_natAdd _)) (fun a ↦ hadm _)
+  have hrows_e : StrictMono (rows ∘ e) := hrows.comp fun a b hab ↦ hab
+  have hcols_e : StrictMono (cols ∘ e) := hcols.comp fun a b hab ↦ hab
+  rw [← Matrix.det_submatrix_equiv_self e, Matrix.submatrix_submatrix,
+    hM.det_submatrix_eq_mul_of_lt_succ hrows_e hcols_e hl]
+  exact mul_pos (hprev (by lia) (hrows_e.comp (Fin.strictMono_castAdd _))
+      (hcols_e.comp (Fin.strictMono_castAdd _)) fun a ↦ hadm _)
+    (hprev (by lia) (hrows_e.comp (Fin.strictMono_natAdd _))
+      (hcols_e.comp (Fin.strictMono_natAdd _)) fun a ↦ hadm _)
 
 /-- The second small minor in the deletion identity remains admissible. -/
 private theorem inserted_small_minor_pos {N t : ℕ} {M : Matrix (Fin N) (Fin N) ℝ}

@@ -116,23 +116,13 @@ theorem auxiliaryG_coeff_sub_two_of_narayanaRecurrence
     (n : ℕ) (hn : 2 ≤ n) :
     (FiniteSkewBoard.rookSum n).coeff (n - 2) =
       (n + 1 : ℝ) * n * (n - 1) / 3 := by
-  have hrec := hrec2 (n := n + 1) (by lia)
-  simp only [Nat.add_sub_cancel] at hrec
-  rw [show
-      (1 + X) * modifiedNarayanaPolynomial n =
-        modifiedNarayanaPolynomial n + X * modifiedNarayanaPolynomial n by
-      ring] at hrec
-  have hcoeff := congr_arg (fun p : ℝ[X] => p.coeff ((n - 2) + 1)) hrec
-  simp only [coeff_X_mul, coeff_sub, coeff_add] at hcoeff
-  have hindex : n - 2 + 1 = n - 1 := by lia
-  rw [hindex] at hcoeff
-  have hPsucc := modifiedNarayanaPolynomial_coeff_sub_two (n + 1) (by lia)
-  have hPnext := modifiedNarayanaPolynomial_coeff_sub_one n (by lia)
-  have hPsecond := modifiedNarayanaPolynomial_coeff_sub_two n hn
-  rw [show n + 1 - 2 = n - 1 by lia] at hPsucc
-  rw [hPsucc, hPnext, hPsecond] at hcoeff
-  push_cast at hcoeff ⊢
-  linarith
+  have h1 := modifiedNarayanaPolynomial_coeff_sub_two (n + 1) (by lia)
+  rw [show n + 1 - 2 = n - 1 by lia] at h1
+  rw [auxiliaryG_coeff_of_narayanaRecurrence hrec2, show n - 2 + 1 = n - 1 by lia, h1,
+    modifiedNarayanaPolynomial_coeff_sub_one n (by lia),
+    modifiedNarayanaPolynomial_coeff_sub_two n hn]
+  push_cast
+  ring
 
 /-- Auxiliary-recurrence forces the coefficient one place above the leading
 candidate coefficient of `G_n` to vanish. -/

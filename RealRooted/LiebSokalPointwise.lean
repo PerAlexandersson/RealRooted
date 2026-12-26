@@ -111,20 +111,14 @@ theorem MvUpperHalfPlaneStable.eval_pderiv_div_eval_im_nonpos
   let p : Polynomial ℂ := affineLineRestriction
     (Function.update z i 0) (Function.update (0 : σ → ℂ) i 1) P
   have hp (t : ℂ) (ht : 0 < t.im) : p.eval t ≠ 0 := by
-    dsimp [p]
     rw [eval_affineLineRestriction_coordinate]
-    apply hP
-    intro j
+    refine hP _ fun j => ?_
     by_cases hji : j = i
-    · subst j
-      simpa using ht
+    · simpa [hji] using ht
     · simp [hji, hz j]
-  have hratio := Polynomial.derivative_eval_div_eval_im_nonpos p hp (hz i)
-  dsimp [p] at hratio
-  rw [affineLineRestriction_derivative_coordinate,
-    eval_affineLineRestriction_coordinate,
-    eval_affineLineRestriction_coordinate] at hratio
-  simpa using hratio
+  simpa only [p, affineLineRestriction_derivative_coordinate,
+    eval_affineLineRestriction_coordinate, Function.update_eq_self] using
+    Polynomial.derivative_eval_div_eval_im_nonpos p hp (hz i)
 
 /-- Adjoining a fresh variable times a nonnegative real directional derivative
 preserves upper-half-plane stability. -/

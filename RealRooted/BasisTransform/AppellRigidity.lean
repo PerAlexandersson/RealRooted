@@ -678,21 +678,16 @@ theorem appellCoefficient_natDegree_le
   by_cases hk : 2 ≤ k
   · exact appellCoefficient_natDegree_le_of_shiftedPower_splits hPdeg hPmonic hk
       fun r hr => splits_shiftedPowerImage_of_preserves hPdeg hPmonic hpres k hr
-  · have hk' : k ≤ 1 := by lia
-    interval_cases k
-    · have hPzero : P 0 = 1 :=
-        eq_one_of_monic_natDegree_zero (hPmonic 0) (hPdeg 0)
-      simp [appellCoefficient, hPzero]
-    · have hPzero : P 0 = 1 :=
-        eq_one_of_monic_natDegree_zero (hPmonic 0) (hPdeg 0)
-      have hQ : appellCoefficient P 1 = P 1 - X := by
-        norm_num [appellCoefficient, hPzero, Finset.sum_range_succ]
-        ring
-      rw [hQ]
-      have hPone : (P 1).IsMonicOfDegree 1 := ⟨hPdeg 1, hPmonic 1⟩
-      have hX : (X : ℝ[X]).IsMonicOfDegree 1 := ⟨natDegree_X, monic_X⟩
-      exact Nat.le_zero.mpr <|
-        Nat.lt_one_iff.mp (hPone.natDegree_sub_lt (by lia) hX)
+  have hP0 : P 0 = 1 := eq_one_of_monic_natDegree_zero (hPmonic 0) (hPdeg 0)
+  obtain rfl | rfl : k = 0 ∨ k = 1 := by lia
+  · simp [appellCoefficient, hP0]
+  · have hQ : appellCoefficient P 1 = P 1 - X := by
+      norm_num [appellCoefficient, hP0, Finset.sum_range_succ]
+      ring
+    have hPone : (P 1).IsMonicOfDegree 1 := ⟨hPdeg 1, hPmonic 1⟩
+    rw [hQ]
+    exact Nat.le_zero.mpr (Nat.lt_one_iff.mp (hPone.natDegree_sub_lt (by lia)
+      ⟨natDegree_X, monic_X⟩))
 
 /-- A root-preserving monic basis has the explicit finite formula for every
 coefficient diagonal. -/
