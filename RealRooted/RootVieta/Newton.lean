@@ -46,26 +46,16 @@ theorem reverse_roots_esymm_eq_coeff_div
     p.reverse.roots.esymm k = (-1 : K) ^ k * p.coeff k / p.coeff 0 := by
   have hqsplit : p.reverse.Splits := Polynomial.Splits.reverse hp
   have hqdeg : p.reverse.natDegree = p.natDegree := by
-    rw [Polynomial.reverse_natDegree,
-      Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr h0)]
-    simp
+    simp [Polynomial.reverse_natDegree, Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr h0)]
   by_cases hk : k ≤ p.natDegree
-  · have hqlc : p.reverse.leadingCoeff = p.coeff 0 := by
-      rw [Polynomial.reverse_leadingCoeff,
-        Polynomial.trailingCoeff_eq_coeff_zero h0]
-    have hqcoeff :
-        p.reverse.coeff (p.reverse.natDegree - k) = p.coeff k := by
-      rw [hqdeg, Polynomial.coeff_reverse,
-        Polynomial.revAt_le (Nat.sub_le _ _), Nat.sub_sub_self hk]
-    have hkq : k ≤ p.reverse.natDegree := by rw [hqdeg]; exact hk
-    rw [hqsplit.esymm_roots_eq_coeff_div_leadingCoeff
-      (DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne h0) hkq,
-      hqcoeff, hqlc]
-  · have hkn : p.natDegree < k := Nat.lt_of_not_ge hk
-    have hcard : p.reverse.roots.card < k := by rwa [← hqsplit.natDegree_eq_card_roots, hqdeg]
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt hkn]
-    simp only [mul_zero, zero_div]
-    simp [Multiset.esymm, Multiset.powersetCard_eq_empty k hcard]
+  · rw [hqsplit.esymm_roots_eq_coeff_div_leadingCoeff
+      (DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne h0) (hqdeg ▸ hk), hqdeg,
+      Polynomial.coeff_reverse, Polynomial.revAt_le (Nat.sub_le _ _), Nat.sub_sub_self hk,
+      Polynomial.reverse_leadingCoeff, Polynomial.trailingCoeff_eq_coeff_zero h0]
+  · have hcard : p.reverse.roots.card < k := by
+      rwa [← hqsplit.natDegree_eq_card_roots, hqdeg, ← not_le]
+    simp [Polynomial.coeff_eq_zero_of_natDegree_lt (not_le.1 hk), Multiset.esymm,
+      Multiset.powersetCard_eq_empty k hcard]
 
 /-- Power sums of the reversed roots are reciprocal-root power sums of the
 original polynomial, with multiplicities preserved. -/

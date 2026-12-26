@@ -49,27 +49,16 @@ theorem posCombo_deg1_all_splits :
     ∀ lam μ : ℝ, 0 < lam → 0 < μ →
       (C lam * (C 2 * X + C 1) + C μ * ((X + C 1) * (X + C 2))).Splits := by
   intro lam μ hlam hμ
-  have h_discriminant : (2 * lam + 3 * μ)^2 - 4 * μ * (lam + 2 * μ) > 0 := by nlinarith
-  rw [Polynomial.splits_iff_card_roots]
-  rw [show
-      C lam * (C 2 * X + C 1) + C μ * ((X + C 1) * (X + C 2)) =
-        C μ *
-          ((X -
-              C ((-(2 * lam + 3 * μ) +
-                    Real.sqrt ((2 * lam + 3 * μ)^2 - 4 * μ * (lam + 2 * μ))) /
-                  (2 * μ))) *
-            (X -
-              C ((-(2 * lam + 3 * μ) -
-                    Real.sqrt ((2 * lam + 3 * μ)^2 - 4 * μ * (lam + 2 * μ))) /
-                  (2 * μ)))) from ?_]
-  · rw [Polynomial.roots_mul, Polynomial.roots_mul]
-    · rw [Polynomial.natDegree_mul', Polynomial.natDegree_mul'] <;> aesop
-    · exact mul_ne_zero (Polynomial.X_sub_C_ne_zero _) (Polynomial.X_sub_C_ne_zero _)
-    · exact mul_ne_zero (Polynomial.C_ne_zero.mpr hμ.ne')
-        (mul_ne_zero (Polynomial.X_sub_C_ne_zero _) (Polynomial.X_sub_C_ne_zero _))
-  · refine Polynomial.funext fun x ↦ ?_
+  obtain ⟨s, hs⟩ : ∃ s : ℝ, s ^ 2 = (2 * lam + 3 * μ) ^ 2 - 4 * μ * (lam + 2 * μ) :=
+    ⟨_, Real.sq_sqrt (by nlinarith)⟩
+  have h : C lam * (C 2 * X + C 1) + C μ * ((X + C 1) * (X + C 2)) =
+      C μ * ((X - C ((-(2 * lam + 3 * μ) + s) / (2 * μ))) *
+        (X - C ((-(2 * lam + 3 * μ) - s) / (2 * μ)))) := by
+    refine Polynomial.funext fun x ↦ ?_
     norm_num
     grind
+  rw [h]
+  exact (Splits.C μ).mul ((Splits.X_sub_C _).mul (Splits.X_sub_C _))
 
 private lemma roots_X_add_one_mul_X_add_two_le_neg_one :
     ∀ r ∈ (((X + C 1) * (X + C 2) : ℝ[X]).roots), r ≤ -1 := by

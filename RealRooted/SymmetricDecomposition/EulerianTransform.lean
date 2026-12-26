@@ -292,26 +292,12 @@ private theorem reflectionInterlacing_one_one :
   have hX : StrictInterl (1 : ℝ[X]) X :=
     StrictInterl.of_degree_zero_right_of_degree_one one_ne_zero Polynomial.Splits.one
       X_ne_zero Polynomial.Splits.X (by simp) (by simp)
-  refine ⟨?_, ?_⟩
-  · intro p hp
-    have hp_one : p = 1 := by simpa using hp
-    subst p
-    simp
-  · have hclosure : BrandenVecchi.reflectionClosure 1 [(1 : ℝ[X])] = [1, X] := by
-      simp [BrandenVecchi.reflectionClosure]
-    rw [hclosure]
-    refine ⟨⟨isInterlacingSeq0_iff_pairwise.mpr ?_, ?_⟩, ?_⟩
-    · exact List.pairwise_pair.mpr hX.toInterl
-    · intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hasNonnegCoeffs_one
-      · exact hasNonnegCoeffs_X
-    · intro p hp hp_ne
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact ⟨one_ne_zero, Polynomial.Splits.one⟩
-      · exact ⟨X_ne_zero, Polynomial.Splits.X⟩
+  refine ⟨by simp, ?_⟩
+  rw [show BrandenVecchi.reflectionClosure 1 [(1 : ℝ[X])] = [1, X] by
+    simp [BrandenVecchi.reflectionClosure]]
+  refine ⟨⟨isInterlacingSeq0_iff_pairwise.mpr (List.pairwise_pair.mpr hX.toInterl), ?_⟩, ?_⟩
+  · simp [hasNonnegCoeffs_one, hasNonnegCoeffs_X]
+  · simp [Polynomial.Splits.one, Polynomial.Splits.X]
 
 /-- Every image row of the magic basis is reflection-interlacing with respect to `n + 1`. -/
 theorem row_reflectionInterlacing :

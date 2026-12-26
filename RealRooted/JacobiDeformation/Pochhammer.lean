@@ -266,23 +266,13 @@ private theorem pfaffSaalschutz_stepA (n : ℕ) (a b c : ℝ) :
           ∑ i ∈ Finset.range (n + 1 - k), pfaffSaalschutzTerm a b (c - a - b) n k i := by
   refine Finset.sum_congr rfl fun k hk => ?_
   simp only [Finset.mem_range, Nat.lt_succ_iff] at hk
-  have hc : c + (k : ℝ) = (a + (k : ℝ)) + (b + (c - a - b)) := by ring
   have hr : n - k + 1 = n + 1 - k := by lia
-  rw [hc, risingFactorial_add_eq_sum_range, hr]
-  calc (n.choose k : ℝ) * (risingFactorial a k * risingFactorial b k *
-          (∑ i ∈ Finset.range (n + 1 - k), ((n - k).choose i : ℝ) *
-            (risingFactorial (a + (k : ℝ)) i * risingFactorial (b + (c - a - b)) (n - k - i))) *
-          risingFactorial (c - a - b) (n - k))
-      = ((n.choose k : ℝ) * risingFactorial a k * risingFactorial b k * risingFactorial (c - a -
-          b) (n - k)) *
-          (∑ i ∈ Finset.range (n + 1 - k), ((n - k).choose i : ℝ) *
-            (risingFactorial (a + (k : ℝ)) i * risingFactorial (b + (c - a - b)) (n - k -
-                i))) := by ring
-    _ = ∑ i ∈ Finset.range (n + 1 - k), pfaffSaalschutzTerm a b (c - a - b) n k i := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        simp only [pfaffSaalschutzTerm, risingFactorial_add a k i]
-        ring
+  rw [show c + (k : ℝ) = (a + (k : ℝ)) + (b + (c - a - b)) by ring,
+    risingFactorial_add_eq_sum_range, hr]
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [pfaffSaalschutzTerm, risingFactorial_add a k i]
+  ring
 
 private theorem pfaffSaalschutz_stepC (n j : ℕ) (hj : j ≤ n) (a b d : ℝ) :
     ∑ k ∈ Finset.range (j + 1), pfaffSaalschutzTerm a b d n k (j - k)

@@ -30,26 +30,15 @@ theorem reverseHermiteTransform_affine_derivative
     reverseHermiteTransform ((C a * X + C b) * p + C a * X * p.derivative) =
       (C a * X + C b) * reverseHermiteTransform p +
         C (2 * a) * X * (reverseHermiteTransform p).derivative := by
-  have hform :
-      (C a * X + C b) * p + C a * X * p.derivative =
-        C a * (X * p + X * p.derivative) + C b * p := by ring
-  calc
-    reverseHermiteTransform ((C a * X + C b) * p + C a * X * p.derivative) =
-        (C a * X + C b) * reverseHermiteTransform p +
-          C a * X * (C 2 * reverseHermiteTransform p.derivative +
-            reverseHermiteTransform p.derivative.derivative) := by
-      rw [hform, reverseHermiteTransform_add, reverseHermiteTransform_C_mul,
-        reverseHermiteTransform_C_mul, reverseHermiteTransform_add,
-        reverseHermiteTransform_X_mul, reverseHermiteTransform_X_mul]
-      simp only [map_ofNat]
-      ring
-    _ = (C a * X + C b) * reverseHermiteTransform p +
-        C a * X * (C 2 * (reverseHermiteTransform p).derivative) := by
-      rw [reverseHermiteTransform_derivative_cleared]
-    _ = (C a * X + C b) * reverseHermiteTransform p +
-        C (2 * a) * X * (reverseHermiteTransform p).derivative := by
-      rw [map_mul]
-      ring
+  have h := reverseHermiteTransform_derivative_cleared p
+  simp only [map_ofNat] at h
+  rw [show (C a * X + C b) * p + C a * X * p.derivative =
+      C a * (X * p + X * p.derivative) + C b * p by ring,
+    reverseHermiteTransform_add, reverseHermiteTransform_C_mul, reverseHermiteTransform_C_mul,
+    reverseHermiteTransform_add, reverseHermiteTransform_X_mul, reverseHermiteTransform_X_mul,
+    map_mul, map_ofNat, show 2 * C a * X * (reverseHermiteTransform p).derivative =
+      C a * X * (2 * (reverseHermiteTransform p).derivative) by ring, h]
+  ring
 
 /-- Identify a shifted lag-two family under the reverse-Hermite transform.
 The `start + 2` seeds include the two recurrence seeds and every exceptional

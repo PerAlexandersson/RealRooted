@@ -63,19 +63,12 @@ theorem prefixSum_eq_sum_take_sort_parts {n : ℕ}
   | succ k ih =>
       rw [sum_range_succ, ih]
       by_cases hk : k < Y.rowLens.length
-      · rw [List.sum_take_succ _ _ hk]
-        simp
-      · have hle : Y.rowLens.length ≤ k := Nat.le_of_not_gt hk
-        have hkrow : Y.rowLen k = 0 := by
-          apply Nat.eq_zero_of_not_pos
-          intro hpos
-          have hcell : (k, 0) ∈ Y :=
-            YoungDiagram.mem_iff_lt_rowLen.mpr hpos
-          have hkheight : k < Y.colLen 0 :=
-            YoungDiagram.mem_iff_lt_colLen.mp hcell
-          exact hk (by simpa using hkheight)
-        rw [List.take_of_length_le hle,
-          List.take_of_length_le (hle.trans (Nat.le_succ k)), hkrow,
+      · simp [List.sum_take_succ _ _ hk]
+      · have hkrow : Y.rowLen k = 0 := by
+          by_contra h
+          have hc : (k, 0) ∈ Y := YoungDiagram.mem_iff_lt_rowLen.mpr (Nat.pos_of_ne_zero h)
+          exact hk (by simpa using YoungDiagram.mem_iff_lt_colLen.mp hc)
+        rw [List.take_of_length_le (not_lt.mp hk), List.take_of_length_le (by lia), hkrow,
           add_zero]
 
 /-- A prefix sum counts the cells in the corresponding initial rows of the

@@ -242,25 +242,19 @@ theorem refined_erase {n k : ℕ} {S : Finset ℕ} (T : Finset ℕ) {s : ℕ} (h
     refined n k (S.erase s) T = refined n k S T + refined n k (S.erase s) (T.erase s) := by
   induction n generalizing k S T s with
   | zero =>
-    have hS : S ≠ ∅ := Finset.ne_empty_of_mem hs
-    simp [refined_zero, hS]
+    simp [refined_zero, Finset.ne_empty_of_mem hs]
   | succ n ih =>
     rcases s with _ | s
-    · have hS0 : (0 : ℕ) ∈ S := hs
-      simp [refined_succ, hS0]
-    · have hs' : s ∈ shiftDown S := mem_shiftDown.mpr hs
-      have hsum (U V : Finset ℕ) : ∑ j ∈ U, refined n j ((shiftDown S).erase s) V =
+    · simp [refined_succ, show 0 ∈ S from hs]
+    · have hsum (U V : Finset ℕ) : ∑ j ∈ U, refined n j ((shiftDown S).erase s) V =
           ∑ j ∈ U, refined n j (shiftDown S) V +
-            ∑ j ∈ U, refined n j ((shiftDown S).erase s) (V.erase s) := by
-        rw [← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun j _ => ih _ hs'
-      have h1 := hsum (Finset.range k) ((shiftDown T).erase 0)
-      have h2 := hsum (Finset.Ico k (n + 1)) (shiftDown T)
-      have hSm : (0 ∈ S.erase (s + 1)) ↔ 0 ∈ S := by simp
-      have hTm : (0 ∈ T.erase (s + 1)) ↔ 0 ∈ T := by simp
+            ∑ j ∈ U, refined n j ((shiftDown S).erase s) (V.erase s) :=
+        (Finset.sum_congr rfl fun j _ => ih _ (mem_shiftDown.mpr hs)).trans Finset.sum_add_distrib
       have hc : ((shiftDown T).erase s).erase 0 = ((shiftDown T).erase 0).erase s :=
         Finset.erase_right_comm
-      simp only [refined_succ, shiftDown_erase_succ, hSm, hTm, hc, h1, h2]
+      simp only [refined_succ, shiftDown_erase_succ, Finset.mem_erase, ne_eq, Nat.zero_ne_add_one,
+        not_false_eq_true, true_and, hc,
+        hsum (Finset.range k) ((shiftDown T).erase 0), hsum (Finset.Ico k (n + 1)) (shiftDown T)]
       by_cases hT0 : 0 ∈ T <;> by_cases hS0 : 0 ∈ S <;>
         simp only [hT0, hS0, ↓reduceIte, mul_add] <;> abel
 

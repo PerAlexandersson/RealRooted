@@ -125,22 +125,10 @@ theorem rename_exactDescentContentEnumerator {n : ℕ}
       (exactDescentContentEnumerator U m))
     (G := fun U => exactDescentContentEnumerator U m) ?_ S (by simp)
   intro T _
-  calc
-    Finset.upperZeta Finset.univ
-        (fun U => MvPolynomial.rename e
-          (exactDescentContentEnumerator U m)) T =
-        MvPolynomial.rename e
-          (Finset.upperZeta Finset.univ
-            (fun U => exactDescentContentEnumerator U m) T) := by
-      unfold Finset.upperZeta
-      rw [map_sum]
-    _ = MvPolynomial.rename e (hasDescentsAtContentEnumerator T m) := by
-      rw [← hasDescentsAtContentEnumerator_eq_upperZeta_exactDescent]
-    _ = hasDescentsAtContentEnumerator T m :=
-      rename_hasDescentsAtContentEnumerator T m e
-    _ = Finset.upperZeta Finset.univ
-        (fun U => exactDescentContentEnumerator U m) T :=
-      hasDescentsAtContentEnumerator_eq_upperZeta_exactDescent T m
+  have h := hasDescentsAtContentEnumerator_eq_upperZeta_exactDescent T m
+  have h' := congrArg (MvPolynomial.rename e) h
+  rw [rename_hasDescentsAtContentEnumerator, h] at h'
+  simpa only [Finset.upperZeta, map_sum] using h'.symm
 
 /-- A content coefficient of the exact descent-set enumerator counts the
 literal words in that content fiber. -/

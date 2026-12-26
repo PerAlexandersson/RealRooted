@@ -344,26 +344,14 @@ lemma rdTransform_fPolynomial (d : ℕ) (h : ℝ[X]) :
   refine Polynomial.induction_on' h ?_ ?_
   · simp_all
   · intro n a
+    have hid : idTransform d (monomial n a) = monomial (Polynomial.revAt d n) a := by
+      rw [idTransform, ← C_mul_X_pow_eq_monomial, Polynomial.reflect_C_mul_X_pow,
+        C_mul_X_pow_eq_monomial]
     by_cases hn : n ≤ d
-    · have hf : fPolynomial d (monomial n a) = C a * X ^ n * (X + 1) ^ (d - n) := by
-          simp [fPolynomial_monomial, hn]
-      rw [hf, rdTransform_basis_term d n a hn]
-      have hid : idTransform d (monomial n a) = monomial (d - n) a := by
-        rw [idTransform, ← Polynomial.C_mul_X_pow_eq_monomial, Polynomial.reflect_C_mul_X_pow]
-        rw [Polynomial.revAt_le hn, Polynomial.C_mul_X_pow_eq_monomial]
-      rw [hid]
-      have hsub : d - (d - n) = n := by lia
-      have hfd : fPolynomial d (monomial (d - n) a) = C a * X ^ (d - n) * (X + 1) ^ n := by
-        have hle : d - n ≤ d := Nat.sub_le _ _
-        simpa [hle, hsub] using (fPolynomial_monomial d (d - n) a)
-      lia
-    · have hgt : d < n := lt_of_not_ge hn
-      have hf : fPolynomial d (monomial n a) = 0 := by simp [fPolynomial_monomial, hn]
-      rw [hf, rdTransform_zero]
-      have hid : idTransform d (monomial n a) = monomial n a := by
-        rw [idTransform, ← Polynomial.C_mul_X_pow_eq_monomial, Polynomial.reflect_C_mul_X_pow]
-        rw [Polynomial.revAt_eq_self_of_lt hgt, Polynomial.C_mul_X_pow_eq_monomial]
-      lia
+    · rw [hid, Polynomial.revAt_le hn, fPolynomial_monomial, fPolynomial_monomial]
+      simp only [hn, Nat.sub_le, ↓reduceIte]
+      rw [rdTransform_basis_term d n a hn, Nat.sub_sub_self hn]
+    · simp [hid, Polynomial.revAt_eq_self_of_lt (lt_of_not_ge hn), fPolynomial_monomial, hn]
 
 lemma natDegree_rdTransform_eq (d : ℕ) (p : ℝ[X]) :
     (rdTransform d p).natDegree = p.natDegree := by

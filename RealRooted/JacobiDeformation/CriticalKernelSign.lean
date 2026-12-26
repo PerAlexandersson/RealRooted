@@ -52,18 +52,13 @@ theorem quasiJacobi_kernelWeight_sum_div_eval_prev_pos
               shiftedJacobiMonicNorm l α β) /
         ((shiftedJacobiMonic (q - 1) α β).eval r *
           (shiftedJacobiMonic (q - 1) α β).eval z) := by
-  cases q with
-  | zero => simp at hq
-  | succ N =>
-      have hN : 1 ≤ N := by lia
-      obtain ⟨x, _, hx, hroots, hcomplete⟩ :=
-        exists_quasiJacobiPolynomial_orderedRoots (q := N + 1) (by lia) hα hβ
-      obtain ⟨i, hi⟩ := hcomplete r hr
-      obtain ⟨j, hj⟩ := hcomplete z hz
-      subst r
-      subst z
-      simpa using kernelWeight_quasiJacobi_sum_div_eval_prev_pos
-        hN hm hα hβ hδ hδ1 x hx hroots i j
+  obtain ⟨N, rfl⟩ : ∃ N, q = N + 1 := ⟨q - 1, by lia⟩
+  obtain ⟨x, -, hx, hroots, hcomplete⟩ :=
+    exists_quasiJacobiPolynomial_orderedRoots (q := N + 1) (by lia) hα hβ
+  obtain ⟨i, rfl⟩ := hcomplete r hr
+  obtain ⟨j, rfl⟩ := hcomplete z hz
+  simpa using kernelWeight_quasiJacobi_sum_div_eval_prev_pos
+    (by lia) hm hα hβ hδ hδ1 x hx hroots i j
 
 /-! ## Ordinary critical-kernel sign
 

@@ -29,25 +29,18 @@ theorem productRow_no_common_root {c : ℝ} (hc : 0 < c) {ρ : ℕ → ℝ}
       (productRow c ρ d (n + 1)).IsRoot x) := by
   have hρ' : ∀ k, 0 ≤ ρ k := fun k => (hρ k).le
   apply partialProductRow_no_common_root (fun k => productNodes_nonneg hρ' _)
-  · intro k _
-    exact mul_nonneg hc.le
+  · exact fun k _ => mul_nonneg hc.le
       (newtonDerivativeCoeff_nonneg (productNodes_monotone hρ' hmono) _ _)
   · intro k hk
     have h := newtonDerivativeCoeff_le_mul_succ (productNodes_monotone hρ' hmono)
       (productNodes_nonneg hρ') (n := d + 2) (j := d - k) (by lia)
-    have hi : d - k + 1 = d + 1 - k := by lia
-    have hj : d + 1 - (k + 1) = d - k := by lia
-    rw [hi] at h
-    rw [hj]
+    rw [show d - k + 1 = d + 1 - k by lia] at h
+    rw [show d + 1 - (k + 1) = d - k by lia]
     nlinarith [mul_le_mul_of_nonneg_left h hc.le]
   · simp only [Nat.add_sub_cancel_left]
     rw [newtonDerivativeCoeff_one (by simp [productNodes]) (by simp [productNodes])]
-    apply mul_pos hc
-    apply mul_pos zero_lt_two
-    apply prod_pos
-    intro k hk
-    have hk' := (mem_Ico.mp hk).1
-    simpa [productNodes, show ¬ k < 2 by lia] using hρ (k - 2)
+    refine mul_pos hc (mul_pos zero_lt_two (prod_pos fun k hk => ?_))
+    simpa [productNodes, Nat.not_lt.mpr (mem_Ico.mp hk).1] using hρ (k - 2)
 
 /-- Standard insertion rows of a positive real-rooted block product have genuinely
 strict consecutive alternation: the oriented relation and disjoint real roots. -/

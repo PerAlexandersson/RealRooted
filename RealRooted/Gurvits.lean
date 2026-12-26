@@ -167,18 +167,13 @@ theorem prod_gurvitsFactor_min_mul_capacity_le_coeffIter :
       fun i => (degreeOf_step_le p i).trans (hc i.succ)
     have hnn' : 0 ≤ ∏ i : Fin k, gurvitsFactor (min (c i.succ) (k - i)) :=
       Finset.prod_nonneg fun i _ => gurvitsFactor_nonneg _
-    have hstep := gurvitsFactor_mul_capacity_le_capacity_step_of_degreeOf_le hs hnn
-      (le_min (hc 0) ((degreeOf_le_totalDegree p 0).trans hdeg))
+    have hstep := mul_le_mul_of_nonneg_left
+      (gurvitsFactor_mul_capacity_le_capacity_step_of_degreeOf_le hs hnn
+        (le_min (hc 0) ((degreeOf_le_totalDegree p 0).trans hdeg))) hnn'
     rw [Fin.prod_univ_succ]
     simp only [Fin.val_zero, Nat.sub_zero, Fin.val_succ, Nat.add_sub_add_right]
-    calc gurvitsFactor (min (c 0) (k + 1)) *
-          (∏ i : Fin k, gurvitsFactor (min (c i.succ) (k - i))) * capacity p
-        = (∏ i : Fin k, gurvitsFactor (min (c i.succ) (k - i))) *
-            (gurvitsFactor (min (c 0) (k + 1)) * capacity p) := by ring
-      _ ≤ (∏ i : Fin k, gurvitsFactor (min (c i.succ) (k - i))) * capacity (step p) :=
-          mul_le_mul_of_nonneg_left hstep hnn'
-      _ ≤ coeffIter k (step p) := ih
-      _ = coeffIter (k + 1) p := rfl
+    change _ ≤ coeffIter k (step p)
+    linarith
 
 /-- Iterating Gurvits' inequality over all variables. -/
 theorem prod_gurvitsFactor_mul_capacity_le_coeffIter :

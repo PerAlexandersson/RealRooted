@@ -97,7 +97,6 @@ theorem reflect_chowPolynomial_succ (A : LowerTriangularMatrix R)
     (hdiag : ∀ n, A n n = 1) (n : ℕ) :
     (chowPolynomial A (n + 1)).reflect (n + 1) = X * chowPolynomial A (n + 1) := by
   let P : R[X] := ∑ k : Fin (n + 1), C (A (n + 1) k) * chowDerangement A k
-  let S : R[X] := chowS n P
   have hPdegree : P.natDegree ≤ n := natDegree_chowDerangement_input_le A n
   have hH : chowPolynomial A (n + 1) = P + chowDerangement A (n + 1) := by
     change (∑ k ∈ Finset.range (n + 2),
@@ -105,19 +104,11 @@ theorem reflect_chowPolynomial_succ (A : LowerTriangularMatrix R)
     simpa [P] using
       LowerTriangularMatrix.sum_C_mul_range_succ_eq_fin_sum_add A (hdiag (n + 1))
         (chowDerangement A)
-  have hd : chowDerangement A (n + 1) = X * S := by rw [chowDerangement_succ]
-  have hS : (X - 1) * S = P.reflect n - P :=
-    X_sub_one_mul_chowS n P hPdegree
-  have hreflectP : P.reflect n = P + (X - 1) * S := by
-    calc
-      P.reflect n = (P.reflect n - P) + P := by ring
-      _ = (X - 1) * S + P := by rw [← hS]
-      _ = P + (X - 1) * S := by ring
   have hPshift : P.reflect (n + 1) = P.reflect n * X := by
     simpa [Nat.add_comm] using
       (reflect_mul P (1 : R[X]) (F := n) (G := 1) hPdegree (by simp))
-  rw [hH, reflect_add, reflect_chowDerangement A, hPshift, hreflectP, hd]
-  ring
+  rw [hH, reflect_add, reflect_chowDerangement A, hPshift, chowDerangement_succ]
+  linear_combination (-X) * X_sub_one_mul_chowS n P hPdegree
 
 /-- The reflection relation for the Chow polynomial of a lower unitriangular
 matrix. -/
