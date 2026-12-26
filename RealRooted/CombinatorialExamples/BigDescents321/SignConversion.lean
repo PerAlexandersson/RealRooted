@@ -171,32 +171,17 @@ theorem le_card_pos_roots_refMonic (k : ℕ) :
   have hneg : ∀ x, x ∈ T → -x ∈ T := fun x hx ↦ by
     rw [hmem] at hx ⊢
     rw [IsRoot.def, eval_neg_refMonic, hx.eq_zero, mul_zero]
-  have hN : T.filter (· < 0) = (T.filter (0 < ·)).image (fun x ↦ -x) := by
-    ext x
-    simp only [mem_filter, mem_image]
-    constructor
-    · rintro ⟨hx, hx0⟩
-      exact ⟨-x, ⟨hneg x hx, by linarith⟩, neg_neg x⟩
-    · rintro ⟨y, ⟨hy, hy0⟩, rfl⟩
-      exact ⟨hneg y hy, by linarith⟩
-  have hNcard : (T.filter (· < 0)).card = (T.filter (0 < ·)).card := by
-    rw [hN, card_image_of_injective _ neg_injective]
-  have hZ : (T.filter (· = 0)).card ≤ 1 := by
-    apply card_le_one.mpr
-    intro x hx y hy
-    rw [(mem_filter.mp hx).2, (mem_filter.mp hy).2]
-  have hsplit1 := card_filter_add_card_filter_not (s := T) (fun x : ℝ ↦ 0 < x)
-  have hsplit2 := card_filter_add_card_filter_not (s := T.filter (fun x : ℝ ↦ ¬ 0 < x))
-    (fun x : ℝ ↦ x < 0)
-  have e1 : (T.filter (fun x : ℝ ↦ ¬ 0 < x)).filter (fun x ↦ x < 0) = T.filter (· < 0) := by
-    ext x; simp only [mem_filter]; constructor
-    · rintro ⟨⟨h1, _⟩, h3⟩; exact ⟨h1, h3⟩
-    · rintro ⟨h1, h3⟩; exact ⟨⟨h1, by linarith⟩, h3⟩
-  have e2 : (T.filter (fun x : ℝ ↦ ¬ 0 < x)).filter (fun x ↦ ¬ x < 0) = T.filter (· = 0) := by
-    ext x; simp only [mem_filter]; constructor
-    · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨h1, by linarith⟩
-    · rintro ⟨h1, h3⟩; exact ⟨⟨h1, by linarith⟩, by linarith⟩
-  rw [e1, e2] at hsplit2
+  set P := T.filter (0 < ·)
+  have hsub : T ⊆ insert 0 (P ∪ P.image (fun x ↦ -x)) := by
+    intro x hx
+    simp only [P, mem_insert, mem_union, mem_filter, mem_image]
+    rcases lt_trichotomy x 0 with h | h | h
+    · exact Or.inr (Or.inr ⟨-x, ⟨hneg x hx, by linarith⟩, neg_neg x⟩)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl ⟨hx, h⟩)
+  have h1 := (card_le_card hsub).trans (card_insert_le (0 : ℝ) _)
+  have h2 := card_union_le P (P.image fun x : ℝ ↦ -x)
+  have h3 := card_image_le (s := P) (f := fun x : ℝ ↦ -x)
   lia
 
 /-- `M_k` splits over `ℝ` with simple zeros. -/

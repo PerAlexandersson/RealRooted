@@ -45,26 +45,12 @@ lemma left_root_le_singleton_root_of_positiveSplitRootCountPair_two_one
     (hgroots : g.roots = {c}) :
     a ≤ c := by
   by_contra hac
-  have hca : c < a := lt_of_not_ge hac
-  let x : ℝ := (a + c) / 2
-  have hxa : x ≤ a := by
-    dsimp [x]
-    linarith
-  have hxb : x ≤ b := hxa.trans hab
-  have hcount := h.count.left_sub_le_one x
-  have hf_count : rootCountAtOrAbove f x = 2 := by
-    rw [rootCountAtOrAbove, hfroots]
-    simp only [Multiset.insert_eq_cons]
-    rw [Multiset.filter_cons_of_pos ({b} : Multiset ℝ) hxa]
-    rw [Multiset.filter_singleton (fun r : ℝ => x ≤ r), ite_eq_left hxb]
-    simp
-  have hg_count : rootCountAtOrAbove g x = 0 := by
-    rw [rootCountAtOrAbove, hgroots]
-    rw [Multiset.filter_singleton (fun r : ℝ => x ≤ r),
-      ite_eq_right (by dsimp [x]; linarith)]
-    simp
-  rw [hf_count, hg_count] at hcount
-  norm_num at hcount
+  have hca := not_le.mp hac
+  have hxa : (a + c) / 2 ≤ a := by linarith
+  have hxc : ¬(a + c) / 2 ≤ c := by linarith
+  have hcount := h.count.left_sub_le_one ((a + c) / 2)
+  simp [rootCountAtOrAbove, hfroots, hgroots, Multiset.filter_singleton, hxa, hxa.trans hab,
+    hxc] at hcount
 
 /-- In the `(3, 2)` positive split root-count case, the roots obey the
 finite interleaving inequalities forced by Liu's closed upper-threshold count

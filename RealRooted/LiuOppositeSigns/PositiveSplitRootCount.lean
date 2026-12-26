@@ -229,29 +229,16 @@ theorem left_natDegree_add_card_right_roots_filter_lt_le_right_natDegree_add_one
     (hroots_ge : ∀ r ∈ p.roots, a ≤ r) :
     p.natDegree + (q.roots.filter (fun r => r < a)).card ≤
       q.natDegree + 1 := by
-  let lower := (q.roots.filter (fun r => r < a)).card
-  let upper := rootCountAtOrAbove q a
   have hp_count : rootCountAtOrAbove p a = p.natDegree := by
-    have hfilter : p.roots.filter (fun r => a ≤ r) = p.roots :=
-      Multiset.filter_eq_self.mpr hroots_ge
-    simp [rootCountAtOrAbove, hfilter, Polynomial.splits_iff_card_roots.mp h.left_splits]
-  have hpart : lower + upper = q.natDegree := by
-    have hcard := congrArg Multiset.card
-      (Multiset.filter_add_not (p := fun r : ℝ => r < a) q.roots)
-    have hnot : q.roots.filter (fun r : ℝ => ¬ r < a) =
-        q.roots.filter (fun r : ℝ => a ≤ r) := by
-      apply Multiset.filter_congr
-      intro r _hr
-      simp [not_lt]
-    rw [Multiset.card_add] at hcard
-    simpa [lower, upper, rootCountAtOrAbove, hnot,
-      Polynomial.splits_iff_card_roots.mp h.right_splits]
-      using hcard
-  have hbound : ((p.natDegree : ℤ) - upper) ≤ 1 := by
-    simpa [hp_count, upper] using (h.count.bounds a).1
-  have hpart_int : (lower : ℤ) + upper = q.natDegree := by exact_mod_cast hpart
-  have hmain : (p.natDegree : ℤ) + lower ≤ q.natDegree + 1 := by linarith
-  exact_mod_cast hmain
+    simp [rootCountAtOrAbove, Multiset.filter_eq_self.mpr hroots_ge,
+      Polynomial.splits_iff_card_roots.mp h.left_splits]
+  have hpart : (q.roots.filter (fun r => r < a)).card + rootCountAtOrAbove q a =
+      q.natDegree := by
+    simpa [rootCountAtOrAbove, not_lt, Polynomial.splits_iff_card_roots.mp h.right_splits]
+      using congrArg Multiset.card (Multiset.filter_add_not (fun r : ℝ => r < a) q.roots)
+  have hbound := (h.count.bounds a).1
+  simp only [hp_count] at hbound
+  lia
 
 theorem card_right_roots_filter_lt_eq_zero_of_left_roots_ge_of_left_natDegree_eq_right_add_one
     {p q : ℝ[X]} (h : PositiveSplitRootCountPair p q) {a : ℝ}

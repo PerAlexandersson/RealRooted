@@ -337,26 +337,18 @@ private theorem nearCoefficientTerm_normalization {d : ℝ} {n : ℕ} (hd : 0 < 
   have hscale : rayLeadingScale d n = (2 / Real.pi) * BetaMoments.mass n * A := by
     dsimp [rayLeadingScale, A]
     ring
+  have hphase : nearPhaseUnit d n =
+      -(nearPoint d)⁻¹ ^ n * rayPrefactor d 0 (nearPoint d) / (A : ℂ) := rfl
+  clear_value A
   have hreal : (2 : ℂ) * rayCoefficientTerm d n 0 =
       (rayLeadingScale d n : ℂ) * (nearPhaseUnit d n * nearMean d n) := by
-    rw [rayCoefficientTerm, nearRay_integral_eq_mean hd hD hn, nearPhaseUnit, hscale]
-    change (2 : ℂ) * ((-((nearPoint d)⁻¹ ^ n) / (Real.pi : ℂ)) * _) =
-      (((2 / Real.pi) * BetaMoments.mass n * A : ℝ) : ℂ) *
-        (-(nearPoint d)⁻¹ ^ n * rayPrefactor d 0 (nearPoint d) / (A : ℂ) * nearMean d n)
+    rw [rayCoefficientTerm, nearRay_integral_eq_mean hd hD hn, hphase, hscale,
+      show cutPoint d 0 = nearPoint d from rfl]
+    have hA' : (A : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hA.ne'
     push_cast
-    calc
-      _ = ((2 : ℂ) * ((-((nearPoint d)⁻¹ ^ n) / (Real.pi : ℂ)) *
-          (rayPrefactor d 0 (nearPoint d) * (BetaMoments.mass n : ℂ) * nearMean d n))) *
-          ((A : ℂ) * (A : ℂ)⁻¹) := by
-        rw [mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hA.ne'), mul_one]
-      _ = _ := by ring
-  have hre := congrArg Complex.re hreal
-  have hre2 : (2 : ℂ).re = 2 := by norm_num
-  have him2 : (2 : ℂ).im = 0 := by norm_num
-  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, hre2, him2,
-    zero_mul, sub_zero] at hre
+    field_simp
   apply (div_eq_iff (rayLeadingScale_pos hd hD hn).ne').2
-  simpa only [Complex.mul_re, mul_comm] using hre
+  simpa [Complex.mul_re, mul_comm] using congrArg Complex.re hreal
 
 /-- The exact normalized coefficient as a near-ray mean and a real far-ray error. -/
 theorem normalizedCoefficient_eq_near_add_far {d : ℝ} {n : ℕ} (hd : 0 < d)
