@@ -125,23 +125,11 @@ theorem exists_eq_of_unit_down_crossing
     (hu : ∀ r : Fin m, u r.castSucc ≤ u r.succ + 1)
     (hv : ∀ r : Fin m, v r.succ ≤ v r.castSucc) :
     ∃ r : Fin (m + 1), u r = v r := by
-  by_contra h
-  have hlt : ∀ r : Fin (m + 1), v r < u r := by
-    intro r
+  by_contra! h
+  have hlt (r : Fin (m + 1)) : v r < u r := by
     induction r using Fin.induction with
-    | zero =>
-        by_contra hnot
-        have hle : u 0 ≤ v 0 := Nat.le_of_not_gt hnot
-        exact h ⟨0, Nat.le_antisymm hle hstart⟩
-    | succ r hr =>
-        have hle : v r.succ ≤ u r.succ := by
-          have h_u := hu r
-          have h_v := hv r
-          lia
-        by_contra hnot
-        have hreverse : u r.succ ≤ v r.succ := Nat.le_of_not_gt hnot
-        exact h ⟨r.succ, Nat.le_antisymm hreverse hle⟩
-  have hlast := hlt (Fin.last m)
-  lia
+    | zero => exact Nat.lt_of_le_of_ne hstart (h 0).symm
+    | succ r hr => lia [hu r, hv r, h r.succ]
+  lia [hlt (Fin.last m)]
 
 end Fin

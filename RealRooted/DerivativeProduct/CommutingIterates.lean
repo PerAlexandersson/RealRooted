@@ -160,23 +160,16 @@ theorem forall_mapsRealRootedIn_secondOrder_iff (a : ℝ) :
     intro x
     norm_num
     ring
-  have hne : (2 * X + C (1 + a) : ℝ[X]) ≠ 0 := by
-    rw [heq]
-    exact mul_ne_zero (C_ne_zero.mpr (by norm_num)) (X_sub_C_ne_zero _)
+  have hne : (2 * X + C (1 + a) : ℝ[X]) ≠ 0 :=
+    heq ▸ mul_ne_zero (C_ne_zero.mpr (by norm_num)) (X_sub_C_ne_zero _)
   rw [secondOrder_eq_normalForm]
-  have ht := (normalForm_tfae (c := 0) hne).out 1 3
-  have h : (∀ n, MapsRealRootedIn (normalForm 0 (2 * X + C (1 + a))) n univ univ) ↔
-      IsRealRootedIn (Icc (-1) 0) (2 * X + C (1 + a)) := by
-    simpa using ht
-  rw [h, heq, IsRealRootedIn.C_mul_iff (by norm_num : (2 : ℝ) ≠ 0)]
-  constructor
-  · intro hr
-    have := hr.mem_of_isRoot (by simp : (X - C (-(1 + a) / 2)).IsRoot (-(1 + a) / 2))
+  refine ((normalForm_tfae (c := 0) hne).out 1 3).trans ((and_iff_right rfl).trans ?_)
+  rw [heq, IsRealRootedIn.C_mul_iff (by norm_num : (2 : ℝ) ≠ 0)]
+  refine ⟨fun hr => ?_, fun ha => IsRealRootedIn.X_sub_C ?_⟩
+  · have := hr.mem_of_isRoot (by simp : (X - C (-(1 + a) / 2)).IsRoot (-(1 + a) / 2))
     rw [abs_le]
     constructor <;> linarith [this.1, this.2]
-  · intro ha
-    apply IsRealRootedIn.X_sub_C
-    rw [abs_le] at ha
+  · rw [abs_le] at ha
     constructor <;> linarith [ha.1, ha.2]
 
 /-- The kernel of the positive power `(D(D+a))^(n+1)`. -/

@@ -274,23 +274,18 @@ private theorem ferrersPermutationTerm_swap_last_zero {n : ℕ}
     (π : Equiv.Perm (Fin (n + 1))) :
     ferrersPermutationTerm A (Equiv.swap r (Fin.last n) * π) =
       ferrersPermutationTerm A π := by
-  rw [ferrersPermutationTerm_eq_prod_entry,
-    ferrersPermutationTerm_eq_prod_entry]
-  have key : ∀ ρ : Equiv.Perm (Fin (n + 1)),
-      ∏ j, ferrersEntry A (ρ j) j =
-        ∏ i, ferrersEntry A i (ρ⁻¹ i) := by
-    intro ρ; rw [← Equiv.prod_comp ρ (fun i => ferrersEntry A i (ρ⁻¹ i))]
-    simp
+  simp only [ferrersPermutationTerm_eq_prod_entry]
+  have key (ρ : Equiv.Perm (Fin (n + 1))) :
+      ∏ j, ferrersEntry A (ρ j) j = ∏ i, ferrersEntry A i (ρ⁻¹ i) :=
+    (by simp : _ = ∏ j, ferrersEntry A (ρ j) (ρ⁻¹ (ρ j))).trans
+      (Equiv.prod_comp ρ fun i => ferrersEntry A i (ρ⁻¹ i))
   rw [key, key]
   refine Finset.prod_congr rfl fun i _ => ?_
   by_cases hi : A i (Fin.last n) = 0
-  · rw [ferrersEntry_eq_X_of_zero hA hi,
-      ferrersEntry_eq_X_of_zero hA hi]
+  · simp only [ferrersEntry_eq_X_of_zero hA hi]
   · have h1 : i ≠ r := fun h => hi (h ▸ hr)
     have h2 : i ≠ Fin.last n := fun h => hi (h ▸ hcorner)
-    congr 1
-    rw [mul_inv_rev, Equiv.Perm.mul_apply, Equiv.swap_inv,
-      Equiv.swap_apply_of_ne_of_ne h1 h2]
+    simp [Equiv.swap_apply_of_ne_of_ne h1 h2]
 
 private def extendLast {n : ℕ}
     (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) :=

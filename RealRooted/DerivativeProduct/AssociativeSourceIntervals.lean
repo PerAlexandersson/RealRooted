@@ -29,22 +29,17 @@ private theorem exists_sqrt_mem {β c : ℝ} (hβ : 0 < β) {S : Set ℝ}
   rw [pow_two, normalizedBetaTransform_pair] at h
   have ha : 0 < 1 + β⁻¹ := by positivity
   have hd : 0 ≤ (β⁻¹ - c - c) ^ 2 - 4 * (1 + β⁻¹) * (c * c) := by
-    have := (quadraticPoly_splits_iff_le ha).mp h.splits
-    linarith
+    linarith [(quadraticPoly_splits_iff_le ha).mp h.splits]
   have hroots := roots_quadratic_posLead ha hd
   refine ⟨√((β⁻¹ - c - c) ^ 2 - 4 * (1 + β⁻¹) * (c * c)), Real.sqrt_nonneg _,
-    ?_, ?_, ?_⟩
+    ?_, h.mem_of_mem_roots ?_, h.mem_of_mem_roots ?_⟩
   · rw [Real.sq_sqrt hd]
     ring
-  · refine h.mem_of_mem_roots ?_
-    rw [hroots]
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
-    left
+  · rw [hroots]
+    convert Multiset.mem_cons_self _ _ using 1
     ring
-  · refine h.mem_of_mem_roots ?_
-    rw [hroots]
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
-    right
+  · rw [hroots]
+    convert Multiset.mem_cons_of_mem (Multiset.mem_singleton_self _) using 1
     ring
 
 /-- Real-number core of the left endpoint bound. -/

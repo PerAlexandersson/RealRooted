@@ -56,26 +56,20 @@ theorem exists_isRoot_le_im_of_areApolar_of_natDegree_le {n : ℕ} {b : ℝ} {f 
     (hf : (binomialLift n f).natDegree ≤ n) (hg : (binomialLift n g).natDegree = n)
     (hap : AreApolar n f g) (hroots : ∀ z, (binomialLift n f).IsRoot z → b ≤ z.im) :
     ∃ z, b ≤ z.im ∧ (binomialLift n g).IsRoot z := by
-  have hfhat : (binomialLift n (negComp f)).natDegree ≤ n := by
+  have key (p : ℂ[X]) :
+      (binomialLift n (negComp p)).natDegree = (binomialLift n p).natDegree := by
     rw [negComp_binomialLift, negComp, natDegree_comp]
-    simpa using hf
-  have hghat : (binomialLift n (negComp g)).natDegree = n := by
-    rw [negComp_binomialLift, negComp, natDegree_comp]
-    simpa using hg
+    simp
   have hroothat : (binomialLift n (negComp f)).RootsIn (lowerHalf (-b)) := by
     rw [negComp_binomialLift]
     intro w hw
-    have hw' : (binomialLift n f).IsRoot (-w) := by simpa [negComp, IsRoot.def] using hw
-    have hh := hroots (-w) hw'
-    simp only [Complex.neg_im] at hh
-    rw [mem_lowerHalf]
-    linarith
-  obtain ⟨w, hw, hmem⟩ := grace_apolarity_lowerHalf hfhat hghat
+    have := hroots (-w) (by simpa [negComp, IsRoot.def] using hw)
+    simp only [Complex.neg_im] at this
+    exact mem_lowerHalf.2 (by linarith)
+  obtain ⟨w, hw, hmem⟩ := grace_apolarity_lowerHalf ((key f).le.trans hf) ((key g).trans hg)
     ((areApolar_negComp_iff n f g).mpr hap) hroothat
-  refine ⟨-w, ?_, ?_⟩
-  · have hm : w.im ≤ -b := mem_lowerHalf.mp hmem
-    simpa using neg_le_neg hm
-  · rw [negComp_binomialLift] at hw
-    simpa [negComp, IsRoot.def] using hw
+  refine ⟨-w, by simpa using neg_le_neg (mem_lowerHalf.mp hmem), ?_⟩
+  rw [negComp_binomialLift] at hw
+  simpa [negComp, IsRoot.def] using hw
 
 end RealRooted

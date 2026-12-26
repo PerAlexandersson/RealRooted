@@ -210,21 +210,13 @@ private theorem eval_three_mul_derivative_two_succ_pos (n : ℕ) {r : ℝ}
       (hasPosLeadingCoeff_iterate_derivative_legendreReal (by lia))
       (onePointTransformed_hasPosLeadingCoeff 2 (n + 1))
       (fun _ hx => iterate_derivative_legendreReal_not_isRoot_two_succ n hx) hr
-  have hQ := genusThreeMultiplier_eval_pos n r
   have hm := congrArg (eval r) (onePointTransformed_three_master_identity n)
-  simp only [eval_mul, eval_add, eval_sub, eval_C, eval_X, eval_pow, eval_one] at hm
-  have hr0 : (J 2 (n + 1)).eval r = 0 := hr
-  rw [hr0, mul_zero, add_zero] at hm
-  have hkey : 22680 * ((n : ℝ) + 5) * (5 * n + 8) * (1 - r ^ 2) ^ 2 *
-      ((J 3 n).eval r * (J 2 (n + 1)).derivative.eval r) =
-      (genusThreeMultiplier n).eval r *
-        ((derivative^[4] (P (n + 4))).eval r * (J 2 (n + 1)).derivative.eval r) := by
-    linear_combination (J 2 (n + 1)).derivative.eval r * hm
-  have hpos : 0 < 22680 * ((n : ℝ) + 5) * (5 * n + 8) * (1 - r ^ 2) ^ 2 *
-      ((J 3 n).eval r * (J 2 (n + 1)).derivative.eval r) := by
-    rw [hkey]
-    exact mul_pos hQ hG
-  exact pos_of_mul_pos_right hpos (by positivity)
+  simp only [eval_mul, eval_add, eval_sub, eval_C, eval_X, eval_pow, eval_one, hr.eq_zero,
+    mul_zero, add_zero] at hm
+  refine (mul_pos_iff_of_pos_left
+    (a := 22680 * ((n : ℝ) + 5) * (5 * n + 8) * (1 - r ^ 2) ^ 2) (by positivity)).1 ?_
+  exact (mul_pos (genusThreeMultiplier_eval_pos n r) hG).trans_eq
+    (by linear_combination (-(J 2 (n + 1)).derivative.eval r) * hm)
 
 /-- **Cross-genus interlacing** (Abdelli): `J_{3,m}` interlaces `J_{2,m+1}`. -/
 theorem onePointTransformed_three_interlaces_two_succ (m : ℕ) :

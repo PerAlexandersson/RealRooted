@@ -243,22 +243,14 @@ theorem forall_eq_C_mul_pow_pos_of_rec3 {P : ℕ → ℝ[X]} {F q : ℝ[X]} {e :
     (h1 : ∃ c : ℝ, 0 < c ∧ P 1 = C c * (F * q ^ (1 + e)))
     (h2 : ∃ c : ℝ, 0 < c ∧ P 2 = C c * (F * q ^ (2 + e))) :
     ∀ m, ∃ c : ℝ, 0 < c ∧ P m = C c * (F * q ^ (m + e)) := by
-  have key : ∀ m, (∃ c : ℝ, 0 < c ∧ P m = C c * (F * q ^ (m + e))) ∧
-      (∃ c : ℝ, 0 < c ∧ P (m + 1) = C c * (F * q ^ (m + 1 + e))) ∧
-      ∃ c : ℝ, 0 < c ∧ P (m + 2) = C c * (F * q ^ (m + 2 + e)) := by
-    intro m
-    induction m with
-    | zero => exact ⟨h0, h1, h2⟩
-    | succ m ih =>
-        obtain ⟨⟨a, ha0, ha⟩, ⟨b, hb0, hb⟩, ⟨d, hd0, hd⟩⟩ := ih
-        refine ⟨⟨b, hb0, hb⟩, ⟨d, hd0, by rw [show m + 1 + 1 = m + 2 by lia, hd]⟩,
-          ⟨α m * d + β m * b + γ m * a, ?_, ?_⟩⟩
-        · nlinarith [mul_pos (hα m) hd0, mul_nonneg (hβ m) hb0.le, mul_nonneg (hγ m) ha0.le]
-        · rw [show m + 1 + 2 = m + 3 by lia, hrec, ha, hb, hd,
-            show m + 3 + e = m + e + 3 by lia, show m + 2 + e = m + e + 2 by lia,
-            show m + 1 + e = m + e + 1 by lia]
-          simp only [map_add, map_mul]
-          ring
-  exact fun m => (key m).1
+  refine fun m => Nat.strong_induction_on m fun m ih => ?_
+  refine match m, ih with | 0, _ => h0 | 1, _ => h1 | 2, _ => h2 | m + 3, ih => ?_
+  obtain ⟨a, ha0, ha⟩ := ih m (by lia)
+  obtain ⟨b, hb0, hb⟩ := ih (m + 1) (by lia)
+  obtain ⟨d, hd0, hd⟩ := ih (m + 2) (by lia)
+  refine ⟨α m * d + β m * b + γ m * a,
+    by nlinarith [mul_pos (hα m) hd0, mul_nonneg (hβ m) hb0.le, mul_nonneg (hγ m) ha0.le], ?_⟩
+  simp only [hrec, ha, hb, hd, map_add, map_mul]
+  ring
 
 end RealRooted

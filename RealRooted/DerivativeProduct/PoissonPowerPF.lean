@@ -59,28 +59,23 @@ private theorem natDegree_le_one_of_isPFPolynomial_add_C {g : ℝ[X]}
 theorem forall_isPFPolynomial_starCPowMap_iff (g : ℝ[X]) :
     (∀ p : ℝ[X], IsPFPolynomial p → IsPFPolynomial (starCPowMap 1 g p)) ↔
       ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ g = C a + C b * X := by
-  constructor
-  · intro h
-    have hX : starCPowMap 1 g X = g := by
+  refine ⟨fun h => ?_, ?_⟩
+  · have hX : starCPowMap 1 g X = g := by
       simpa only [pow_one] using
         derivProductPowMap_X_pow (w := X) (c := fun k => 1 ^ k / (k.factorial : ℝ))
           (g := g) 1 |>.trans (derivProductPow_one (by norm_num))
-    have hg : IsPFPolynomial g := by simpa only [hX] using h X isPFPolynomial_X
-    have hlevel : ∀ r : ℝ, 0 ≤ r → IsPFPolynomial (g + C r) := by
-      intro r hr
-      have hm : starCPowMap 1 g (X + C r) = g + C r := by rw [map_add, hX, derivProductPowMap_C]
-      simpa only [hm] using h _ (isPFPolynomial_X_add_C hr)
-    have hd := natDegree_le_one_of_isPFPolynomial_add_C hlevel
+    have hlevel (r : ℝ) (hr : 0 ≤ r) : IsPFPolynomial (g + C r) := by
+      simpa only [map_add, hX, derivProductPowMap_C] using h _ (isPFPolynomial_X_add_C hr)
+    have hg : IsPFPolynomial g := by simpa using hlevel 0 le_rfl
     exact ⟨g.coeff 0, g.coeff 1, hg.hasNonnegCoeffs 0, hg.hasNonnegCoeffs 1,
-      by simpa only [add_comm] using eq_X_add_C_of_natDegree_le_one hd⟩
+      by simpa only [add_comm] using
+        eq_X_add_C_of_natDegree_le_one (natDegree_le_one_of_isPFPolynomial_add_C hlevel)⟩
   · rintro ⟨a, b, ha, hb, rfl⟩ p hp
     rcases hb.eq_or_lt with rfl | hb
     · rw [map_zero, zero_mul, add_zero, starCPowMap_C]
       exact IsPFPolynomial.of_C_nonneg (hp.hasNonnegCoeffs.eval_nonneg ha)
     · rw [starCPowMap_affine_eq_touchard]
-      have hc := hp.comp_C_mul_X_add_C hb ha
-      rw [add_comm] at hc
-      exact hc.basisTransform_touchard
+      simpa only [add_comm] using (hp.comp_C_mul_X_add_C hb ha).basisTransform_touchard
 
 /-- Constant Poisson kernels preserve PF exactly at nonnegative evaluation points. -/
 theorem forall_isPFPolynomial_starCPowMap_C_iff (a : ℝ) :

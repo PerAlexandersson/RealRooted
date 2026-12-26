@@ -92,23 +92,18 @@ private theorem exists_analyticOnNhd_minimal_root (Q : ℂ[X]) (hQ : Q.coeff 0 =
         ∀ z, Q.eval z = t * z → ‖u t‖ ≤ ‖z‖ := by
   classical
   choose u hroot hmin using exists_hessenberg_minimal_root Q hQ hdeg
-  refine ⟨u, ?_, fun t _ => ⟨hroot t, hmin t⟩⟩
-  intro t ht
+  have key (t z : ℂ) : (Q - C t * X).eval z = 0 ↔ Q.eval z = t * z := by
+    simp only [eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero]
+  refine ⟨u, fun t ht => ?_, fun t _ => ⟨hroot t, hmin t⟩⟩
   obtain ⟨w, hw, hd, hgap⟩ := exists_hessenberg_isolated_root Q hQ hdeg (htie t ht)
   obtain ⟨v, hva, hv0, hvroot⟩ := exists_analyticAt_hessenberg_root Q hQ hw hd
-  have hvgap := eventually_hessenberg_root_gap Q hdeg hva hvroot
-    (by simpa only [hv0] using hd) (by
-      intro z hz hzw
-      rw [hv0]
-      apply hgap z
-      · simpa only [eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using hz
-      · simpa only [hv0] using hzw)
-  apply hva.congr
+  have hvgap := eventually_hessenberg_root_gap Q hdeg hva hvroot (by simpa only [hv0] using hd)
+    fun z hz hzw => by
+      simpa only [hv0] using hgap z ((key _ _).1 hz) (by simpa only [hv0] using hzw)
+  refine hva.congr ?_
   filter_upwards [hvgap, hvroot] with s hgs hrs
   by_contra hne
-  have hlt : ‖v s‖ < ‖u s‖ := hgs (u s) (by
-    simpa only [eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using hroot s) (Ne.symm hne)
-  exact (not_lt_of_ge (hmin s (v s) hrs)) hlt
+  exact not_lt_of_ge (hmin s (v s) hrs) (hgs (u s) ((key _ _).2 (hroot s)) (Ne.symm hne))
 
 /-- Nearby denominators have uniformly bounded inverse roots, including at collisions. -/
 private theorem eventually_hessenberg_roots_bounded (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)

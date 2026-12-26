@@ -85,25 +85,11 @@ theorem firstLocalEdge_eq_some (v : V)
       (σ x).val = 0 := by
   unfold firstLocalEdge
   split
-  · rename_i h
-    simp only [Option.some.injEq, Subtype.mk.injEq]
-    constructor
-    · intro he
-      have hx : σ.symm ⟨0, h⟩ = x := Subtype.ext (Sym2.congr_right.mp (congrArg Subtype.val he))
-      rw [← hx, σ.apply_symm_apply]
-    · intro hx
-      have hfin : σ x = ⟨0, h⟩ := Fin.ext hx
-      have he := σ.symm_apply_apply x
-      rw [hfin] at he
-      apply Subtype.ext
-      exact congrArg (fun a : G.neighborSet v => s(v, a.1)) he
-  · rename_i h
-    constructor
-    · intro he
-      contradiction
-    · intro hx
-      have := (σ x).isLt
-      lia
+  · simp only [Option.some.injEq, Subtype.ext_iff, Sym2.congr_right]
+    rw [Subtype.coe_inj, Equiv.symm_apply_eq, Fin.ext_iff, eq_comm]
+  · have := (σ x).isLt
+    simp
+    lia
 
 /-- Taking first choices in the existing local-order model gives exactly its mutual minima. -/
 theorem mutualEdges_firstLocalEdge (L : LocalOrder G) :

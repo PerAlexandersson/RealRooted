@@ -464,28 +464,16 @@ finite multiset. -/
 theorem exists_threshold_no_mem_Ico_left (s : Multiset ℝ) (x : ℝ) :
     ∃ x' : ℝ, x' < x ∧ ∀ r ∈ s, r < x' ∨ x ≤ r := by
   classical
-  set S : Finset ℝ := s.toFinset.filter (· < x) with hS
-  by_cases hSne : S.Nonempty
-  · set m : ℝ := S.max' hSne with hm
-    have hmS : m ∈ S := Finset.max'_mem S hSne
-    have hmx : m < x := (Finset.mem_filter.mp hmS).2
-    refine ⟨(m + x) / 2, by linarith, ?_⟩
-    intro r hr
-    by_cases hrx : r < x
-    · left
-      have hrS : r ∈ S := by
-        rw [hS, Finset.mem_filter]
-        exact ⟨Multiset.mem_toFinset.mpr hr, hrx⟩
-      have hrm : r ≤ m := Finset.le_max' S r hrS
-      linarith
-    · right
-      exact le_of_not_gt hrx
-  · rw [Finset.not_nonempty_iff_eq_empty] at hSne
-    refine ⟨x - 1, by linarith, ?_⟩
-    intro r hr
-    refine Or.inr (le_of_not_gt fun hrx => ?_)
-    have : r ∈ S := by simp [hS, hr, hrx]
-    simp [hSne] at this
+  obtain ⟨m, hmx, hm⟩ : ∃ m < x, ∀ r ∈ s, r < x → r ≤ m := by
+    refine ⟨(insert (x - 1) (s.toFinset.filter (· < x))).max' (Finset.insert_nonempty _ _), ?_,
+      fun r hr hrx => Finset.le_max' _ _ (by simp [hr, hrx])⟩
+    rw [Finset.max'_lt_iff]
+    intro y hy
+    rcases Finset.mem_insert.1 hy with rfl | hy
+    · linarith
+    · exact (Finset.mem_filter.1 hy).2
+  exact ⟨(m + x) / 2, by linarith, fun r hr => (lt_or_ge r x).imp_left fun h => by
+    linarith [hm r hr h]⟩
 
 /-- Push a threshold down to a common non-root so that strict-upper root counts
 there equal Liu's closed-at-or-above counts at the original threshold. -/

@@ -212,25 +212,15 @@ theorem existsUnique_isParkingWord_cyclicValueShift :
     existsUnique_cycle_minimum (n + 1) (Nat.succ_pos n) (parkingHeight w)
       (parkingHeight_add_period w)
   have hs₀le : s₀ ≤ n := by lia
-  refine ⟨⟨parkingShiftStart n s₀, by
-    have := parkingShiftStart_le (n := n) s₀
-    lia⟩, ?_, ?_⟩
-  · dsimp only
-    rw [isParkingWord_cyclicValueShift_iff w _ s₀ hs₀le ?_]
-    · exact hs₀
-    · simpa [add_comm] using parkingShiftStart_add (n := n) s₀ hs₀le
-  · intro c hc
-    have hcle : (c : ℕ) ≤ n := by have := c.isLt; lia
+  refine ⟨⟨parkingShiftStart n s₀, Nat.lt_succ_of_le (parkingShiftStart_le _)⟩, ?_,
+    fun c hc => ?_⟩
+  · refine (isParkingWord_cyclicValueShift_iff w _ s₀ hs₀le ?_).2 hs₀
+    simpa [add_comm] using parkingShiftStart_add (n := n) s₀ hs₀le
+  · have hcle := Fin.is_le c
     have hstart := parkingShiftStart_add (n := n) (c : ℕ) hcle
-    rw [isParkingWord_cyclicValueShift_iff w c (parkingShiftStart n (c : ℕ))
-      (parkingShiftStart_le _) hstart] at hc
-    have : parkingShiftStart n (c : ℕ) = s₀ :=
-      huniq _ ⟨by
-        have := parkingShiftStart_le (n := n) (c : ℕ)
-        lia, hc⟩
-    apply Fin.ext
-    simp only
-    rw [← this, parkingShiftStart_involutive _ hcle]
+    have := huniq _ ⟨Nat.lt_succ_of_le (parkingShiftStart_le _),
+      (isParkingWord_cyclicValueShift_iff w c _ (parkingShiftStart_le _) hstart).1 hc⟩
+    exact Fin.ext ((parkingShiftStart_involutive _ hcle).symm.trans (congrArg _ this))
 
 @[simp]
 theorem cyclicValueShift_apply {n : ℕ} (c : Fin (n + 1))
