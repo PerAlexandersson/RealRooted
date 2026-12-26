@@ -266,26 +266,18 @@ private theorem signed_alternation {p : ℝ[X]} {n : ℕ} {C : ℕ → ℝ} (hCn
     (hone : p.eval 1 = 1) (hcrit : ∀ k ≤ n, 1 ≤ |p.eval (C k)|)
     (hprod : ∀ k < n, p.eval (C k) * p.eval (C (k + 1)) < 0) :
     ∀ k ≤ n, 1 ≤ (-1 : ℝ) ^ (n - k) * p.eval (C k) := by
-  have key : ∀ d k, k + d = n → 1 ≤ (-1 : ℝ) ^ (n - k) * p.eval (C k) := by
-    intro d
-    induction d with
-    | zero =>
-        intro k hk
-        rw [show k = n by lia, Nat.sub_self, pow_zero, one_mul, hCn, hone]
-    | succ d ih =>
-        intro k hk
-        have h1 := ih (k + 1) (by lia)
-        have h2 := hprod k (by lia)
-        have h3 := hcrit k (by lia)
-        rw [show n - k = n - (k + 1) + 1 by lia, pow_succ]
-        rcases neg_one_pow_eq_or ℝ (n - (k + 1)) with he | he <;> rw [he] at h1 ⊢
-        · have hneg : p.eval (C k) < 0 := by nlinarith
-          rw [abs_of_neg hneg] at h3
-          linarith
-        · have hpos : 0 < p.eval (C k) := by nlinarith
-          rw [abs_of_pos hpos] at h3
-          linarith
-  exact fun k hk => key (n - k) k (by lia)
+  intro k hk
+  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hk
+  induction d generalizing k with
+  | zero =>
+      rw [show k = n by lia, Nat.sub_self, pow_zero, one_mul, hCn, hone]
+  | succ d ih =>
+      have h1 := ih (k + 1) (by lia) (by lia)
+      have h2 := hprod k (by lia)
+      have h3 := hcrit k (by lia)
+      rw [show n - k = n - (k + 1) + 1 by lia, pow_succ]
+      rcases neg_one_pow_eq_or ℝ (n - (k + 1)) with he | he <;> rw [he] at h1 ⊢ <;>
+        rcases le_abs'.mp h3 with h | h <;> nlinarith
 
 /-- On each monotone branch `(C k, C (k + 1))` of `p` there is a point where the centered Euler
 step has the sign `(-1) ^ (n - k)` and absolute value at least one, provided `α n ≥ 1`. -/

@@ -75,23 +75,16 @@ theorem shiftedJacobiFunctional_eq_integral
       ∫ x : ℝ in 0..1, shiftedJacobiIntegrand α β p x := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      rw [shiftedJacobiFunctional_add, hp, hq]
-      rw [← intervalIntegral.integral_add
+      rw [shiftedJacobiFunctional_add, hp, hq, ← intervalIntegral.integral_add
         (intervalIntegrable_shiftedJacobiIntegrand hα hβ p)
         (intervalIntegrable_shiftedJacobiIntegrand hα hβ q)]
-      apply intervalIntegral.integral_congr
-      intro x hx
-      simp only [shiftedJacobiIntegrand, eval_add]
-      ring
+      simp only [shiftedJacobiIntegrand, eval_add, add_mul]
   | monomial n c =>
-      rw [shiftedJacobiFunctional_monomial,
-        shiftedJacobiMoment_eq_integral hα hβ n,
+      rw [shiftedJacobiFunctional_monomial, shiftedJacobiMoment_eq_integral hα hβ n,
         ← intervalIntegral.integral_const_mul]
-      apply intervalIntegral.integral_congr_uIoo
-      intro x hx
-      have hxpos : 0 < x := by simpa using hx.1
+      refine intervalIntegral.integral_congr_uIoo fun x hx => ?_
       simp only [shiftedJacobiIntegrand, shiftedJacobiWeight, eval_monomial]
-      rw [Real.rpow_add hxpos, Real.rpow_natCast]
+      rw [Real.rpow_add (by simpa using hx.1), Real.rpow_natCast]
       ring
 
 /-- The shifted Jacobi moment pairing is the classical beta-weighted

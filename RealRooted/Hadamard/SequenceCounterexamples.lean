@@ -79,25 +79,16 @@ theorem rowwiseNormalizedSchurProduct_counterexample :
     basisTransform normalizedSchurCounterexampleR (1 + C 2 * X) =
         C (9 / 8 : ℝ) * X ^ 2 + C 3 * X + C (17 / 8 : ℝ) ∧
       ¬ (C (9 / 8 : ℝ) * X ^ 2 + C 3 * X + C (17 / 8 : ℝ)).Splits := by
-  have hR0 : normalizedSchurCounterexampleR 0 = X ^ 2 + C 2 * X + 1 := by
-    rw [normalizedSchurCounterexampleR]
-    ext (_ | _ | _ | k) <;>
-      norm_num [normalizedSchurCounterexampleP, coeff_schurSzegoComp,
-        Polynomial.coeff_one, Polynomial.coeff_X]
-  have hR1 : normalizedSchurCounterexampleR 1 =
-      C (1 / 16 : ℝ) * X ^ 2 + C (1 / 2 : ℝ) * X + C (9 / 16 : ℝ) := by
-    rw [normalizedSchurCounterexampleR]
-    ext (_ | _ | _ | k) <;>
-      norm_num [normalizedSchurCounterexampleP, coeff_schurSzegoComp,
-        Polynomial.coeff_one, Polynomial.coeff_X]
-  constructor
-  · have hin : (1 + C 2 * X : ℝ[X]) = C 1 * X ^ 0 + C 2 * X ^ 1 := by norm_num [Polynomial.C_ofNat]
-    rw [hin, basisTransform_add, basisTransform_C_mul_X_pow,
-      basisTransform_C_mul_X_pow, hR0, hR1]
-    ext (_ | _ | _ | k) <;>
-      norm_num [Polynomial.coeff_one, Polynomial.coeff_X]
-  · exact quadraticPoly_not_splits_of_discrim_neg
-      (a := (9 / 8 : ℝ)) (b := 3) (c := (17 / 8 : ℝ))
-      (by norm_num) (by norm_num [discrim])
+  have hR : normalizedSchurCounterexampleR 0 = X ^ 2 + C 2 * X + 1 ∧
+      normalizedSchurCounterexampleR 1 =
+        C (1 / 16 : ℝ) * X ^ 2 + C (1 / 2 : ℝ) * X + C (9 / 16 : ℝ) := by
+    constructor <;> ext (_ | _ | _ | k) <;>
+      norm_num [normalizedSchurCounterexampleR, normalizedSchurCounterexampleP,
+        coeff_schurSzegoComp, Polynomial.coeff_one, Polynomial.coeff_X]
+  refine ⟨?_, quadraticPoly_not_splits_of_discrim_neg (a := (9 / 8 : ℝ)) (b := 3)
+    (c := (17 / 8 : ℝ)) (by norm_num) (by norm_num [discrim])⟩
+  have hin : (1 + C 2 * X : ℝ[X]) = C 1 * X ^ 0 + C 2 * X ^ 1 := by norm_num [Polynomial.C_ofNat]
+  rw [hin, basisTransform_add, basisTransform_C_mul_X_pow, basisTransform_C_mul_X_pow, hR.1, hR.2]
+  ext (_ | _ | _ | k) <;> norm_num [Polynomial.coeff_one, Polynomial.coeff_X]
 
 end RealRooted

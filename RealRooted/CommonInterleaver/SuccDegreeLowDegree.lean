@@ -270,22 +270,14 @@ theorem smallRoot_le_of_posCombo_natDegree_eq_one
     (hf_split : f.Splits) (hfdeg : f.natDegree = 1) :
     ∃ a α : ℝ, 0 < a ∧ f.roots = {α} ∧
       ∃ b β γ : ℝ, 0 < b ∧ γ ≤ β ∧ g.roots = {β, γ} ∧ γ ≤ α := by
-  have hgdeg : g.natDegree = 2 := by rw [hdeg, hfdeg]
-  have hg_split : g.Splits :=
-    (hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hdeg).2
-  obtain ⟨a, α, ha, hαroots, hfeq⟩ :=
-    exists_linear_factor_of_natDegree_one hf_pos hf_split hfdeg
-  obtain ⟨b, β, γ, hb, hβγ, hgroots, hgeq⟩ :=
-    exists_quadratic_factor_of_natDegree_two hg_pos hg_split hgdeg
-  refine ⟨a, α, ha, hαroots, b, β, γ, hb, hβγ, hgroots, ?_⟩
-  apply root_le_of_posCombo_deg1 hβγ
-  intro lam mu hlam hmu
-  have hL : C (lam / a) * f = C lam * (X - C α) := by
-    rw [hfeq, ← mul_assoc, ← C_mul, div_mul_cancel₀ _ ha.ne']
-  have hR : C (mu / b) * g = C mu * ((X - C β) * (X - C γ)) := by
-    rw [hgeq, ← mul_assoc, ← C_mul, div_mul_cancel₀ _ hb.ne']
-  rw [← hL, ← hR]
-  exact (hfg (div_pos hlam ha) (div_pos hmu hb)).2
+  obtain ⟨a, α, ha, hαroots, hfeq⟩ := exists_linear_factor_of_natDegree_one hf_pos hf_split hfdeg
+  obtain ⟨b, β, γ, hb, hβγ, hgroots, hgeq⟩ := exists_quadratic_factor_of_natDegree_two hg_pos
+    (hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hdeg).2 (hdeg.trans (by rw [hfdeg]))
+  refine ⟨a, α, ha, hαroots, b, β, γ, hb, hβγ, hgroots,
+    root_le_of_posCombo_deg1 hβγ fun lam mu hlam hmu => ?_⟩
+  have h := (hfg (div_pos hlam ha) (div_pos hmu hb)).2
+  rwa [hfeq, hgeq, ← mul_assoc, ← mul_assoc, ← C_mul, ← C_mul, div_mul_cancel₀ _ ha.ne',
+    div_mul_cancel₀ _ hb.ne'] at h
 
 /-- Counting core (upper threshold): for a singleton `{α}` and an ordered pair
 `{β, γ}` with `γ ≤ α`, the numbers of elements strictly above any `x` differ

@@ -208,26 +208,21 @@ theorem schurSzegoComp_eq_diagonalOperator_pred (n : Nat) (hn : 1 ≤ n) (f p : 
     (hpn : p.coeff n = 0) :
     schurSzegoComp n f p =
       diagonalOperator (fun k ↦ ((n : ℝ) - k) / n) (schurSzegoComp (n - 1) f p) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   ext k
-  rw [coeff_diagonalOperator]
-  by_cases hk : k ≤ n - 1
-  · rw [coeff_schurSzegoComp_of_le (by lia : k ≤ n), coeff_schurSzegoComp_of_le hk]
-    have : ((n - 1).choose k : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (R := ℝ) hk
-    have : (n.choose k : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (R := ℝ) (by lia)
-    have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by lia)
-    have hnat : (n - 1).choose k * n = n.choose k * (n - k) := by
-      have := Nat.choose_mul_succ_eq (n - 1) k
-      simp_all
-    have : ((n - 1).choose k : ℝ) * (n : ℝ) = (n.choose k : ℝ) * ((n : ℝ) - k) := by
-      have := congrArg (Nat.cast (R := ℝ)) hnat
-      push_cast [Nat.cast_sub (by lia : k ≤ n)] at this
-      assumption
-    grind
-  · rw [coeff_schurSzegoComp_eq_zero_of_lt (by lia : n - 1 < k)]
-    by_cases hkn : k = n
-    · rw [hkn, coeff_schurSzegoComp_of_le (le_refl n)]
-      simp [hpn]
-    · rw [coeff_schurSzegoComp_eq_zero_of_lt (by lia : n < k), mul_zero]
+  rw [coeff_diagonalOperator, Nat.add_sub_cancel]
+  by_cases hk : k ≤ m
+  · rw [coeff_schurSzegoComp_of_le (by lia : k ≤ m + 1), coeff_schurSzegoComp_of_le hk]
+    have h := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_mul_succ_eq m k)
+    push_cast [Nat.cast_sub (by lia : k ≤ m + 1)] at h ⊢
+    have := Nat.cast_choose_ne_zero (R := ℝ) hk
+    have := Nat.cast_choose_ne_zero (R := ℝ) (by lia : k ≤ m + 1)
+    field_simp
+    linear_combination (f.coeff k * p.coeff k) * h
+  · rw [coeff_schurSzegoComp_eq_zero_of_lt (by lia : m < k)]
+    by_cases hkn : k = m + 1
+    · simp [hkn, coeff_schurSzegoComp_of_le, hpn]
+    · rw [coeff_schurSzegoComp_eq_zero_of_lt (by lia : m + 1 < k), mul_zero]
 
 theorem diagonalOperator_pred_eq_reflect_derivative (n : Nat) (hn : 1 ≤ n)
     (q : ℝ[X]) (hq : q.natDegree ≤ n) :

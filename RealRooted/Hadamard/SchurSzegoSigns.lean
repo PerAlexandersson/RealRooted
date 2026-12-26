@@ -268,25 +268,20 @@ theorem splits_schurSzegoComp_of_roots_neg {n : ℕ} {P Q : ℝ[X]} (hP : P.natD
     (schurSzegoComp n P Q).Splits := by
   rcases eq_or_ne Q 0 with rfl | hQ0
   · simp [schurSzegoComp_zero_right]
-  set c := Q.leadingCoeff
-  have hc : c ≠ 0 := leadingCoeff_ne_zero.mpr hQ0
-  have hPF : IsPFPolynomial (C c⁻¹ * Q) := by
-    refine IsPFPolynomial.of_realRooted_nonneg (fun k => ?_) ((Splits.C _).mul hQs)
+  have hc : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hQ0
+  have hPF : IsPFPolynomial (C Q.leadingCoeff⁻¹ * Q) := by
+    refine IsPFPolynomial.of_realRooted_nonneg (fun k => ?_) (hQs.C_mul _)
     rw [coeff_C_mul]
     rcases le_or_gt k Q.natDegree with hk | hk
     · have hpos := leadingCoeff_mul_coeff_pos_of_roots_neg hQs hQ0 hneg hk
-      have heq : c⁻¹ * Q.coeff k = c * Q.coeff k / c ^ 2 := by field_simp
-      rw [heq]
-      positivity
+      nlinarith [mul_inv_cancel₀ hc, sq_nonneg (Q.coeff k)]
     · rw [coeff_eq_zero_of_natDegree_lt hk, mul_zero]
   have h := finiteSchurSzegoComposition hPF ((natDegree_C_mul_le _ _).trans hQ) hP hPs
   rw [schurSzegoComp_C_mul_left, schurSzegoComp_comm] at h
-  have hS : schurSzegoComp n P Q = C c * (C c⁻¹ * schurSzegoComp n P Q) := by
-    rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hc, C_1, one_mul]
-  rw [hS]
   rcases h with h | h
-  · simpa only [h, mul_zero] using Splits.zero (R := ℝ)
-  · exact (Splits.C _).mul h
+  · simp [hc] at h
+    simp [h]
+  · simpa [← mul_assoc, ← C_mul, hc] using h.C_mul Q.leadingCoeff
 
 /-- **Kostov–Shapiro**: if `P` is real-rooted of degree `n` and `Q` of degree `n` has only
 negative roots, the Schur–Szegő composition has as many positive, zero and negative roots as

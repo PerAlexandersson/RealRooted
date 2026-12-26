@@ -681,22 +681,16 @@ theorem separableDescentEnumerator_recurrence (R : Type*) [CommSemiring R] {n : 
       X * ∑ k ∈ Finset.Ico 1 n,
         separableSkewIndecomposableEnumerator R k * separableDescentEnumerator R (n - k) := by
   classical
-  have hdisj : _root_.Disjoint ((Finset.Ico 1 n).biUnion (directFirst n))
-      ((Finset.Ico 1 n).biUnion (skewFirst n)) := by
-    refine Finset.disjoint_left.mpr fun σ h1 h2 => ?_
-    obtain ⟨m, -, hm⟩ := Finset.mem_biUnion.mp h1
-    obtain ⟨m', -, hm'⟩ := Finset.mem_biUnion.mp h2
-    exact not_hasSkewSumCut_of_hasDirectSumCut (mem_directFirst.mp hm).2.1
-      (mem_skewFirst.mp hm').2.1
   unfold separableDescentEnumerator
-  rw [separablePermutations_eq_biUnion hn, Finset.genPoly_union _ _ hdisj,
+  rw [separablePermutations_eq_biUnion hn, Finset.genPoly_union _ _ ?_,
     genPoly_biUnion _ _ _ (pairwiseDisjoint_directFirst n),
     genPoly_biUnion _ _ _ (pairwiseDisjoint_skewFirst n), Finset.mul_sum]
-  congr 1
-  · exact Finset.sum_congr rfl fun _ hm =>
-      genPoly_directFirst (Finset.mem_Ico.mp hm).1 (Finset.mem_Ico.mp hm).2
-  · exact Finset.sum_congr rfl fun _ hm =>
-      genPoly_skewFirst (Finset.mem_Ico.mp hm).1 (Finset.mem_Ico.mp hm).2
+  · exact congrArg₂ (· + ·)
+      (Finset.sum_congr rfl fun _ hm => (Finset.mem_Ico.mp hm).elim genPoly_directFirst)
+      (Finset.sum_congr rfl fun _ hm => (Finset.mem_Ico.mp hm).elim genPoly_skewFirst)
+  · exact (Finset.disjoint_biUnion_left _ _ _).2 fun _ _ =>
+      (Finset.disjoint_biUnion_right _ _ _).2 fun _ _ => Finset.disjoint_left.2 fun _ h1 h2 =>
+        not_hasSkewSumCut_of_hasDirectSumCut (mem_directFirst.mp h1).2.1 (mem_skewFirst.mp h2).2.1
 
 /-! ### Reflection and small cases -/
 

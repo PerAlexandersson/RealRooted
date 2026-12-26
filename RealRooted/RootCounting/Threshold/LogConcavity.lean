@@ -50,19 +50,14 @@ theorem sign_of_dominant_logConcave_of_adjacent_bounds
     (hupper : 3 * p.coeff (j + 1) * s < p.coeff j)
     (hlower : 3 * p.coeff (j - 1) < p.coeff j * s) :
     0 < (-1 : ℝ) ^ j * p.eval (-s) := by
-  have hpositive_j : 0 < p.coeff j := hpositive j (by lia)
-  have hden : (0 : ℝ) < p.coeff j * s ^ j := by positivity
-  refine sign_of_dominant_logConcave hdegree hpositive hlog_concave hs j hj hnext ?_ ?_
-  · rw [div_lt_div_iff₀ hden (by norm_num)]
-    have hpow : s ^ (j + 1) = s ^ j * s := by ring
-    rw [hpow]
-    nlinarith [hupper, pow_pos hs j, hpositive_j]
-  · rw [div_lt_div_iff₀ hden (by norm_num)]
-    have hpow : s ^ j = s ^ (j - 1) * s := by
-      rw [← pow_succ]
-      congr 1
-      lia
-    rw [hpow]
-    nlinarith [hlower, pow_pos hs (j - 1), hpositive_j]
+  obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by lia⟩
+  rw [Nat.add_sub_cancel] at hlower
+  have hden : 0 < p.coeff (i + 1) * s ^ (i + 1) := mul_pos (hpositive _ (by lia)) (pow_pos hs _)
+  refine sign_of_dominant_logConcave hdegree hpositive hlog_concave hs _ hj hnext ?_ ?_ <;>
+    rw [div_lt_div_iff₀ hden (by norm_num)]
+  · rw [pow_succ]
+    nlinarith [mul_lt_mul_of_pos_right hupper (pow_pos hs (i + 1))]
+  · rw [Nat.add_sub_cancel, pow_succ]
+    nlinarith [mul_lt_mul_of_pos_right hlower (pow_pos hs i)]
 
 end RealRooted.RootCounting

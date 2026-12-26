@@ -164,21 +164,15 @@ theorem roots_derivative_endpointProduct_mem_Icc {f : ℝ[X]} {a b : ℝ}
   let q : ℝ[X] := (X - C a) * (X - C b)
   have hq_ne : q ≠ 0 := endpointQuadratic_ne_zero a b
   have hqf_ne : q * f ≠ 0 := mul_ne_zero hq_ne hf_pos.ne_zero
-  have hqf_splits : (q * f).Splits :=
-    (isRealRooted_mul hq_ne
-      ((isRealRooted_X_sub_C a).2.mul (isRealRooted_X_sub_C b).2)
-      hf_pos.ne_zero hf).2
-  have hqf_deg : 2 ≤ (q * f).natDegree := by
-    rw [natDegree_mul hq_ne hf_pos.ne_zero]
-    rw [show q.natDegree = 2 by exact natDegree_endpointQuadratic a b]
+  refine roots_derivative_mem_Icc_of_roots_mem_Icc
+    (isRealRooted_mul hq_ne ((isRealRooted_X_sub_C a).2.mul (isRealRooted_X_sub_C b).2)
+      hf_pos.ne_zero hf).2 ?_ ?_
+  · rw [natDegree_mul hq_ne hf_pos.ne_zero, natDegree_endpointQuadratic a b]
     lia
-  have hqf_roots : ∀ r ∈ (q * f).roots, r ∈ Icc a b := by
-    intro r hr
+  · intro r hr
     rw [roots_mul hqf_ne] at hr
     rcases Multiset.mem_add.mp hr with hr | hr
     · exact roots_endpointQuadratic_mem_Icc hab r hr
     · exact hroots r ((mem_roots hf_pos.ne_zero).mp hr)
-  exact roots_derivative_mem_Icc_of_roots_mem_Icc
-    hqf_splits hqf_deg hqf_roots
 
 end RealRooted

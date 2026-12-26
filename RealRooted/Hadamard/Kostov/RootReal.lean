@@ -192,25 +192,19 @@ lemma signVariations_coeffPoly_le (n : ℕ) (hn : 2 ≤ n) (G : ℝ[X]) (h0 : G.
     ∃ s : Finset ℝ, (coeffPoly n G).signVariations ≤ s.card ∧
       ∀ z ∈ s, G.eval z = 0 ∧ 0 < z ∧ z < 1 := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
-  set p := coeffPoly n G with hp_def
-  have hx : StrictMono (fun k : ℕ => (k : ℝ) / n) := fun _ _ hab =>
-    div_lt_div_of_pos_right (by exact_mod_cast hab) hn0
+  have hx : StrictMono (fun k : ℕ => (k : ℝ) / n) := Nat.strictMono_cast.div_const hn0
   obtain ⟨s', hs'1, hs'2⟩ := signVariations_le_roots (fun z => G.eval z)
-    (Polynomial.continuous G) _ hx 1 p.support.card p (n - 1) rfl (by
+    (Polynomial.continuous G) _ hx 1 _ (coeffPoly n G) (n - 1) rfl (by
       intro k hk
-      rw [hp_def, coeffPoly_coeff] at hk ⊢
-      by_cases hkn : k ≤ n
-      · rw [ite_eq_left hkn] at hk ⊢
-        have hk0 : k ≠ 0 := by rintro rfl; simp [h0] at hk
-        have hkn' : k ≠ n := by rintro rfl; simp [div_self hn0.ne', h1] at hk
-        refine ⟨by lia, by lia, ?_⟩
-        rw [sign_mul, sign_pos (show (0 : ℝ) < n.choose k by
-          exact_mod_cast Nat.choose_pos hkn), mul_one]
-      · rw [ite_eq_right hkn] at hk; exact absurd rfl hk)
-  refine ⟨s', hs'1, fun z hz => ?_⟩
-  obtain ⟨e1, e2, e3⟩ := hs'2 z hz
-  refine ⟨e1, lt_trans (by positivity) e2, e3.trans ?_⟩
-  rw [div_lt_one hn0, Nat.cast_sub (by lia)]; simp
+      rw [coeffPoly_coeff] at hk ⊢
+      split_ifs at hk ⊢ with hkn
+      · refine ⟨Nat.pos_of_ne_zero fun h => by simp [h, h0] at hk,
+          Nat.le_sub_one_of_lt (hkn.lt_of_ne fun h => by simp [h, div_self hn0.ne', h1] at hk),
+          ?_⟩
+        simp [sign_mul, Nat.choose_pos hkn]
+      · exact absurd rfl hk)
+  exact ⟨s', hs'1, fun z hz => (hs'2 z hz).imp_right (And.imp (lt_trans (by positivity))
+    (·.trans ((div_lt_one hn0).2 (by exact_mod_cast Nat.pred_lt (by lia)))))⟩
 
 lemma coeffPoly_eval_eq (n : ℕ) (G : ℝ[X]) (t : ℝ) (ht : t ≠ -1) :
     (coeffPoly n G).eval t = (1 + t) ^ n * (bernOp n G).eval (t / (1 + t)) := by

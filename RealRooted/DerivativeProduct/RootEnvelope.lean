@@ -124,24 +124,18 @@ theorem rootwiseLE_starC_one_laguerre_of_degree_le {f g : ℝ[X]} {r M : ℕ}
     (hf : IsRealRootedIn (Iic 0) f) (hg : IsRealRootedIn (Iic 0) g)
     (hfr : f.natDegree = r) (hgM : g.natDegree = M) (hrM : r ≤ M) :
     RootwiseLE (starC 1 f g) (X ^ M * generalizedLaguerre r ((M - r : ℕ) : ℝ)) := by
-  have hfu : RootwiseLE f (X ^ r) := by
-    simpa only [C_0, sub_zero, hfr] using rootwiseLE_X_sub_C_pow hf.splits
-      (fun r hr => hf.mem_of_mem_roots hr)
-  have hgu : RootwiseLE g (X ^ M) := by
-    simpa only [C_0, sub_zero, hgM] using rootwiseLE_X_sub_C_pow hg.splits
-      (fun r hr => hg.mem_of_mem_roots hr)
-  have hgA : IsAdmissible 1 g :=
-    ⟨hg.ne_zero, hg.splits, by simpa only [one_mul, mem_Iic] using hg.2.2⟩
-  have hXA : IsAdmissible 1 (X ^ r) :=
-    ⟨pow_ne_zero _ X_ne_zero, Splits.X.pow _, by
-      intro x hx
-      simp only [roots_X_pow, Multiset.nsmul_singleton, Multiset.mem_replicate] at hx
-      simp only [hx.2, mul_zero, le_refl]⟩
-  have hleft := hfu.starC hgA hf.ne_zero (pow_ne_zero _ X_ne_zero)
-    hf.splits (Splits.X.pow _)
+  subst hfr hgM
+  have hA {h : ℝ[X]} (hh : IsRealRootedIn (Iic 0) h) : IsAdmissible 1 h :=
+    ⟨hh.ne_zero, hh.splits, by simpa only [one_mul, mem_Iic] using hh.2.2⟩
+  have hX (n : ℕ) : IsRealRootedIn (Iic 0) (X ^ n : ℝ[X]) :=
+    (IsRealRootedIn.X (by norm_num)).pow n
+  have hu {h : ℝ[X]} (hh : IsRealRootedIn (Iic 0) h) : RootwiseLE h (X ^ h.natDegree) := by
+    simpa only [C_0, sub_zero] using
+      rootwiseLE_X_sub_C_pow hh.splits fun r hr => hh.mem_of_mem_roots hr
+  have hleft := (hu hf).starC (hA hg) hf.ne_zero (hX _).ne_zero hf.splits (hX _).splits
+  have hright := (hu hg).starC (hA (hX f.natDegree)) hg.ne_zero (hX _).ne_zero hg.splits
+    (hX _).splits
   rw [starC_comm 1 g f, starC_comm 1 g _] at hleft
-  have hright := hgu.starC hXA hg.ne_zero (pow_ne_zero _ X_ne_zero)
-    hg.splits (Splits.X.pow _)
   rw [← starC_one_X_pow hrM]
   exact hleft.trans hright
 

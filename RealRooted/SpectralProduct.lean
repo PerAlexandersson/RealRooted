@@ -336,26 +336,17 @@ theorem spectralInitialRoots_append_tail {N : ℕ}
     (μ : Fin (N + 1) → ℝ) (k : Fin (N + 1)) :
     spectralInitialRoots μ k ++ List.ofFn (spectralTailNodes μ k) =
       List.ofFn μ := by
-  have hsize : (k : ℕ) + (N - (k : ℕ) + 1) = N + 1 := by lia
-  let a : Fin (k : ℕ) → ℝ :=
-    fun i => μ ⟨i, i.isLt.trans k.isLt⟩
-  let b : Fin (N - (k : ℕ) + 1) → ℝ := spectralTailNodes μ k
-  have hfun : Fin.append a b = μ ∘ Fin.cast hsize := by
-    funext x
-    refine Fin.addCases (fun i => ?_) (fun j => ?_) x
-    · simp only [Fin.append_left, Function.comp_apply, a]
-      congr 1
-    · simp only [Fin.append_right, Function.comp_apply, b, spectralTailNodes]
-      congr 1
-  calc
-    spectralInitialRoots μ k ++ List.ofFn (spectralTailNodes μ k) =
-        List.ofFn (Fin.append a b) := by
-          rw [List.ofFn_fin_append]
-          rfl
-    _ = List.ofFn (μ ∘ Fin.cast hsize) := congrArg List.ofFn hfun
-    _ = List.ofFn μ := by
-      simpa [Function.comp_def] using
-        (List.ofFn_congr hsize (μ ∘ Fin.cast hsize))
+  refine List.ext_getElem (by
+    simp [spectralInitialRoots]
+    lia) fun i h1 h2 => ?_
+  simp only [spectralInitialRoots, List.getElem_append, List.getElem_ofFn, spectralTailNodes,
+    List.length_ofFn]
+  split_ifs with h
+  · rfl
+  · congr 1
+    ext
+    simp
+    lia
 
 theorem spectralTailNodes_strictMono {N : ℕ} {μ : Fin (N + 1) → ℝ}
     (hμ : StrictMono μ) (k : Fin (N + 1)) :
