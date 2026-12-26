@@ -431,25 +431,14 @@ theorem pderiv_sub_pderiv_of_isSymmetric_of_isMultiaffine
     (i j : Fin q) :
     pderiv j P - pderiv i P =
       (X i - X j) * pderiv i (pderiv j P) := by
-  have hrename :
-      rename (Equiv.swap i j) (pderiv i P) = pderiv j P := by
-    rw [← pderiv_rename (R := R) (Equiv.swap i j).injective i P,
-      Equiv.swap_apply_left, hP (Equiv.swap i j)]
-  have hconst :
-      specializeZero i (pderiv j P) =
-        specializeZero j (pderiv i P) := by
-    have hs := specializeZero_rename (S := R) (Equiv.swap i j)
-      (Equiv.swap i j).injective j (pderiv i P)
-    rw [Equiv.swap_apply_right, hrename] at hs
-    rw [hs]
-    apply rename_swap_eq_self_of_not_mem_vars i j
-    · intro hi
-      exact hma.notMem_vars_pderiv_self i
-        (Finset.mem_of_mem_erase
-          (vars_specializeZero_subset_erase (pderiv i P) j hi))
-    · intro hj
-      exact Finset.notMem_erase j _
-        (vars_specializeZero_subset_erase (pderiv i P) j hj)
+  have hs := specializeZero_rename (S := R) (Equiv.swap i j) (Equiv.swap i j).injective j
+    (pderiv i P)
+  rw [Equiv.swap_apply_right, ← pderiv_rename (R := R) (Equiv.swap i j).injective i P,
+    Equiv.swap_apply_left, hP (Equiv.swap i j)] at hs
+  have hconst := hs.trans (rename_swap_eq_self_of_not_mem_vars i j
+    (fun hi => hma.notMem_vars_pderiv_self i (Finset.mem_of_mem_erase
+      (vars_specializeZero_subset_erase _ j hi)))
+    (fun hj => Finset.notMem_erase j _ (vars_specializeZero_subset_erase _ j hj)))
   have hi := (hma.pderiv j).eq_specializeZero_add_X_mul_pderiv i
   have hj := (hma.pderiv i).eq_specializeZero_add_X_mul_pderiv j
   rw [hconst] at hi
@@ -774,29 +763,16 @@ private theorem morrisEigenvalue_eq_sum_cells
     rw [← YoungDiagram.length_rowLens,
       YoungDiagram.rowLens_ofPartition_eq_sort_parts]
     simpa [Y] using hmu
-  calc
-    morrisEigenvalue q mu =
-        ∑ i ∈ range q, ∑ j ∈ range (Y.rowLen i),
-          2 * ((q : ℤ) - (i : ℤ) - (j : ℤ) - 1) := by
-      rw [morrisEigenvalue, Finset.mul_sum]
-      refine sum_congr rfl fun i _ => ?_
-      rw [partitionRow_eq_rowLen, Finset.mul_sum]
-      exact sum_congr rfl fun _ _ => by ring
-    _ = ∑ c ∈ Y.cells,
-          2 * ((q : ℤ) - (c.1 : ℤ) - (c.2 : ℤ) - 1) := by
-      rw [← Finset.sum_fiberwise_of_maps_to
-        (g := fun c : ℕ × ℕ => c.1) (t := range q)
-        (fun c hc => by
-          rw [mem_range]
-          have hcell : (c.1, 0) ∈ Y :=
-            Y.up_left_mem le_rfl (Nat.zero_le c.2) hc
-          exact (YoungDiagram.mem_iff_lt_colLen.mp hcell).trans_le hheight)]
-      refine sum_congr rfl fun i _ => ?_
-      change (∑ j ∈ range (Y.rowLen i),
-          2 * ((q : ℤ) - (i : ℤ) - (j : ℤ) - 1)) =
-        ∑ c ∈ Y.row i,
-          2 * ((q : ℤ) - (c.1 : ℤ) - (c.2 : ℤ) - 1)
-      rw [YoungDiagram.row_eq_prod]; simp
+  rw [morrisEigenvalue, Finset.mul_sum, eq_comm, ← Finset.sum_fiberwise_of_maps_to
+    (g := fun c : ℕ × ℕ => c.1) (t := range q) fun c hc => mem_range.2 <|
+      (YoungDiagram.mem_iff_lt_colLen.mp (Y.up_left_mem le_rfl (Nat.zero_le c.2) hc)).trans_le
+        hheight]
+  refine sum_congr rfl fun i _ => ?_
+  rw [partitionRow_eq_rowLen, Finset.mul_sum]
+  change ∑ c ∈ Y.row i, _ = _
+  rw [YoungDiagram.row_eq_prod]
+  simp only [singleton_product, sum_map, Function.Embedding.sectR_apply]
+  exact sum_congr rfl fun _ _ => by ring
 
 private def morrisTwiceIndexSum (q : ℕ) {N : ℕ}
     (mu : N.Partition) : ℤ :=

@@ -137,25 +137,17 @@ theorem phiρ_ge {θ : ℝ} {ρ : ℝ} (hρ : 0 ≤ ρ) :
   have hterm : ∀ j ∈ Finset.Icc 2 s, -(ρ * (((j : ℝ) + 1) * j * |c j| * ρ ^ (j - 1))) ≤
       c j * (((j : ℝ) + 1) * ρ ^ j) * chebUPred (Real.cos θ) j := by
     intro j hj
-    obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by have := (Finset.mem_Icc.mp hj).1; lia⟩
-    have hu := abs_chebUPred_le (Real.abs_cos_le_one θ) (k + 1)
-    have h1 : -(|c (k + 1)| * (((k + 1 : ℕ) : ℝ) + 1) * ρ ^ (k + 1) * ((k + 1 : ℕ) : ℝ)) ≤
-        c (k + 1) * ((((k + 1 : ℕ) : ℝ) + 1) * ρ ^ (k + 1)) * chebUPred (Real.cos θ) (k + 1) := by
-      have h2 : |c (k + 1) * ((((k + 1 : ℕ) : ℝ) + 1) * ρ ^ (k + 1)) *
-          chebUPred (Real.cos θ) (k + 1)| ≤
-          |c (k + 1)| * (((k + 1 : ℕ) : ℝ) + 1) * ρ ^ (k + 1) * ((k + 1 : ℕ) : ℝ) := by
-        rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (pow_nonneg hρ _),
-          abs_of_nonneg (by positivity : (0 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) + 1)]
-        have := abs_nonneg (c (k + 1))
-        have : 0 ≤ ((((k + 1 : ℕ) : ℝ) + 1) * ρ ^ (k + 1)) := by positivity
-        calc _ ≤ |c (k + 1)| * ((((k + 1 : ℕ) : ℝ) + 1) * ρ ^ (k + 1)) * ((k + 1 : ℕ) : ℝ) := by
-              gcongr
-          _ = _ := by ring
-      exact (neg_le_neg h2).trans (neg_abs_le _)
-    simp only [Nat.add_sub_cancel]
-    calc _ = -(|c (k + 1)| * (((k + 1 : ℕ) : ℝ) + 1) * ρ ^ (k + 1) * ((k + 1 : ℕ) : ℝ)) := by
-          rw [show ρ ^ (k + 1) = ρ * ρ ^ k by ring]; ring
-      _ ≤ _ := h1
+    have hρj : ρ * ρ ^ (j - 1) = ρ ^ j := by
+      rw [← pow_succ']
+      congr 1
+      lia [(Finset.mem_Icc.mp hj).1]
+    have hu := abs_chebUPred_le (Real.abs_cos_le_one θ) j
+    have h : |c j * (((j : ℝ) + 1) * ρ ^ j) * chebUPred (Real.cos θ) j| ≤
+        |c j| * (((j : ℝ) + 1) * ρ ^ j) * j := by
+      rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ ((j : ℝ) + 1) * ρ ^ j)]
+      gcongr
+    calc _ = -(|c j| * (((j : ℝ) + 1) * ρ ^ j) * j) := by rw [← hρj]; ring
+      _ ≤ _ := (abs_le.1 h).1
   have := Finset.sum_le_sum hterm
   rw [Finset.sum_neg_distrib, ← Finset.mul_sum] at this
   simp only [phiρ, phiW]

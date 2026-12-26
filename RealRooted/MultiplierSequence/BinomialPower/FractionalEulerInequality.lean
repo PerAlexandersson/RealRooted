@@ -59,22 +59,13 @@ theorem integral_compensated_diagonal (L : ℝ[X] →ₗ[ℝ] ℝ) {s : ℝ}
     simp only [fractionalEuler, diagonalOperator_add, map_add]
     ring
   | monomial n a =>
-    simp only [apply_diagonalOperator_monomial]
-    have heq (h : ℝ) :
-        (exp (-((n : ℝ) * h)) - 1 + (n : ℝ) * h) * L (monomial n a) * h ^ (-1 - s) =
-          ((exp (-((n : ℝ) * h)) - 1 + (n : ℝ) * h) * h ^ (-1 - s)) *
-            L (monomial n a) := by ring
-    simp_rw [heq]
-    by_cases hn : n = 0
-    · subst n
-      simp only [Nat.cast_zero, zero_mul, neg_zero, exp_zero, sub_self, add_zero,
-        integral_zero, fractionalEuler, diagonalOperator_monomial,
-        Real.zero_rpow (by linarith : s ≠ 0), map_zero, mul_zero,
-        integrableOn_zero, true_and]
-    · have hn0 : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+    simp only [apply_diagonalOperator_monomial, fractionalEuler,
+      mul_right_comm _ (L (monomial n a))]
+    rcases n.eq_zero_or_pos with rfl | hn
+    · simp [Real.zero_rpow (zero_lt_one.trans hs).ne']
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
       refine ⟨(integrableOn_exp_neg_mul_sub_one_add_mul hs hs2 hn0).mul_const _, ?_⟩
-      rw [integral_mul_const, integral_exp_neg_mul_sub_one_add_mul s hn0,
-        fractionalEuler, apply_diagonalOperator_monomial]
+      rw [integral_mul_const, integral_exp_neg_mul_sub_one_add_mul s hn0]
       ring
 
 /-- The compensated integral representation (6) in Kabluchko–Marynych (2026),

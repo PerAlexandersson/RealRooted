@@ -229,25 +229,9 @@ theorem pfFactorNumerator_eq_regularizedKernelRow_fin
   ext q
   rw [coeff_regularizedKernelRow]
   by_cases hq : q < N + 1
-  · rw [ite_eq_left hq, strictLowerPart_finiteToeplitz_mul]
-    rw [finiteToeplitz_pow, finiteToeplitz_mul, finiteToeplitz_apply]
-    simp only [Fin.zero_le, ite_true, mk_coeff_eq]
-    rw [mul_comm]
-    unfold pfFactorNumerator
-    simp_rw [Polynomial.C_mul_X_pow_eq_monomial]
-    rw [Polynomial.coeff_sum_range_monomial]
-    by_cases hqi : q ≤ i.val
-    · simp [hqi]
-    · rw [ite_eq_right (by lia)]
-      symm
-      rw [PowerSeries.coeff_mul, Finset.sum_eq_zero]
-      intro p hp
-      rw [coeff_pow_eq_zero_of_lt
-        (constantCoeff_positivePartSeries
-          (fun m ↦ PowerSeries.coeff m
-            (PowerSeries.mk g * PowerSeries.mk h))) (by
-          have hp' := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
-          lia), mul_zero]
+  · rw [ite_eq_left hq, coeff_pfFactorNumerator, strictLowerPart_finiteToeplitz_mul,
+      finiteToeplitz_pow, finiteToeplitz_mul, finiteToeplitz_apply]
+    simp only [Fin.zero_le, ite_true, mk_coeff_eq, Fin.val_zero, Nat.sub_zero, mul_comm]
   · rw [ite_eq_right hq]
     apply Polynomial.coeff_eq_zero_of_natDegree_lt
     exact (natDegree_pfFactorNumerator_le g h i.val).trans_lt (by lia)

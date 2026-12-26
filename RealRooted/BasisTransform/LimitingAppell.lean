@@ -568,30 +568,21 @@ theorem limitingAppellCoefficient_le_pow_div_factorial
     {d : ℕ → ℝ} (hd₀ : d 0 = 1)
     (hsplits : ∀ N, (limitingAppellPolynomial d N).Splits) (j : ℕ) :
     d j ≤ d 1 ^ j / (j.factorial : ℝ) := by
-  let upper : ℕ → ℝ := fun n =>
-    (((2 * n).descFactorial 2 : ℝ) ^ j /
-      ((2 * n).descFactorial (2 * j) : ℝ)) *
-        (d 1 ^ j / (j.factorial : ℝ))
-  have hupper : Tendsto upper atTop (nhds (d 1 ^ j / (j.factorial : ℝ))) := by
-    simpa [upper] using
-      (tendsto_descFactorial_two_ratio j).mul_const
-        (d 1 ^ j / (j.factorial : ℝ))
-  apply ge_of_tendsto hupper
+  have hupper := (tendsto_descFactorial_two_ratio j).mul_const (d 1 ^ j / (j.factorial : ℝ))
+  rw [one_mul] at hupper
+  refine ge_of_tendsto hupper ?_
   filter_upwards [eventually_ge_atTop (max 1 j)] with n hn
-  have hn1 : 1 ≤ n := le_trans (le_max_left 1 j) hn
-  have hjn : j ≤ n := le_trans (le_max_right 1 j) hn
+  obtain ⟨hn1, hjn⟩ := max_le_iff.1 hn
   have hfinite := limitingAppellCoefficient_finite_factorial_bound hd₀ hn1 hjn
     (hsplits (2 * n))
-  have hfactorial : (0 : ℝ) < j.factorial := by positivity
   have hdesc : (0 : ℝ) < (2 * n).descFactorial (2 * j) := by
     exact_mod_cast Nat.descFactorial_pos.mpr (by lia)
   have hbound : d j ≤
       ((((2 * n).descFactorial 2 : ℝ) * d 1) ^ j) /
         ((j.factorial : ℝ) * (2 * n).descFactorial (2 * j)) := by
-    rw [le_div_iff₀ (mul_pos hfactorial hdesc)]
+    rw [le_div_iff₀ (mul_pos (by positivity) hdesc)]
     simpa [mul_assoc, mul_left_comm, mul_comm] using hfinite
   refine hbound.trans_eq ?_
-  dsimp only [upper]
   rw [mul_pow]
   field_simp
 
@@ -636,22 +627,10 @@ theorem limitingAppellCoefficient_two_finite_bound
     2 * (2 * (n : ℝ) - 3) * d 2 ≤ (2 * (n : ℝ) - 1) * d 1 ^ 2 := by
   have hnewton := limitingAppellSquarePolynomial_newton_two hn h
   norm_num [hd₀, Nat.cast_choose_two, Nat.descFactorial] at hnewton
-  have hcast1 : ((2 * n - 1 : ℕ) : ℝ) = 2 * (n : ℝ) - 1 := by
-    rw [Nat.cast_sub (by lia)]
-    push_cast
-    rfl
-  have hcast2 : ((2 * n - 2 : ℕ) : ℝ) = 2 * (n : ℝ) - 2 := by
-    rw [Nat.cast_sub (by lia)]
-    push_cast
-    rfl
-  have hcast3 : ((2 * n - 3 : ℕ) : ℝ) = 2 * (n : ℝ) - 3 := by
-    rw [Nat.cast_sub (by lia)]
-    push_cast
-    rfl
-  rw [hcast1, hcast2, hcast3] at hnewton
-  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  push_cast [Nat.cast_sub (show 1 ≤ 2 * n by lia), Nat.cast_sub (show 2 ≤ 2 * n by lia),
+    Nat.cast_sub (show 3 ≤ 2 * n by lia)] at hnewton
   have hn0 : (0 : ℝ) < n := by positivity
-  have hn1 : (0 : ℝ) < n - 1 := by linarith
+  have hn1 : (0 : ℝ) < n - 1 := sub_pos.2 (by exact_mod_cast hn)
   field_simp [ne_of_gt hn0, ne_of_gt hn1] at hnewton
   have hleft : 0 < 2 * (n : ℝ) - 1 := by linarith
   apply le_of_mul_le_mul_left ?_ hleft
