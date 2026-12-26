@@ -137,25 +137,16 @@ lemma choiceRows_rowData {choices : List (ℕ × Bool)}
     (hdelete : ∀ i j : Fin choices.length, i ≤ j → (choices.get i).1 = (choices.get j).1 →
       (choices.get i).2 = true → (choices.get j).2 = true) :
     RowData (choiceRows choices) := by
-  constructor
-  · intro p hp
-    simp only [choiceRows, List.mem_map] at hp
-    obtain ⟨p, _, rfl⟩ := hp
-    cases p.2 <;> simp [choiceMarker]
-  · intro i j hij
-    dsimp only [choiceRows] at i j ⊢
-    let i' : Fin choices.length := ⟨i.1, by simpa using i.2⟩
-    let j' : Fin choices.length := ⟨j.1, by simpa using j.2⟩
-    simpa [choiceRows, List.get_eq_getElem, i', j'] using hmono i' j' hij
-  · intro i j hij heq hdel
-    dsimp only [choiceRows] at i j heq hdel ⊢
-    let i' : Fin choices.length := ⟨i.1, by simpa using i.2⟩
-    let j' : Fin choices.length := ⟨j.1, by simpa using j.2⟩
-    have heq' : (choices.get i').1 = (choices.get j').1 := by
-      simpa [choiceRows, List.get_eq_getElem, i', j'] using heq
-    have hdel' : (choices.get i').2 = true := choiceMarker_eq_zero.mp <| by
-      simpa [choiceRows, List.get_eq_getElem, i'] using hdel
-    simpa [choiceRows, List.get_eq_getElem, j'] using hdelete i' j' hij heq' hdel'
+  refine ⟨?_, fun i j hij => ?_, fun i j hij heq hdel => ?_⟩
+  · simp only [choiceRows, List.mem_map]
+    rintro _ ⟨p, _, rfl⟩
+    cases p.2 <;> simp
+  · dsimp only [choiceRows] at i j ⊢
+    simpa [List.get_eq_getElem] using hmono (i.cast (by simp)) (j.cast (by simp)) hij
+  · dsimp only [choiceRows] at i j heq hdel ⊢
+    simpa [List.get_eq_getElem] using
+      hdelete (i.cast (by simp)) (j.cast (by simp)) hij (by simpa [List.get_eq_getElem] using heq)
+        (choiceMarker_eq_zero.mp (by simpa [List.get_eq_getElem] using hdel))
 
 lemma delete_eq_true_of_local {choices : List (ℕ × Bool)}
     (hmono : ∀ i j : Fin choices.length, i ≤ j → (choices.get i).1 ≤ (choices.get j).1)

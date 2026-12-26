@@ -245,22 +245,16 @@ private lemma card_filter_eq_of_eq_or_eq_succ {α : Type*}
       (if d = m then a else 0) + (if d + 1 = m then s.card - a else 0) := by
   have hsucc : (s.filter fun x => v x = d + 1).card = s.card - a := by
     have h := Finset.card_filter_add_card_filter_not (s := s) fun x => v x = d
-    have heq : (s.filter fun x => ¬v x = d) = (s.filter fun x => v x = d + 1) := by
-      apply Finset.filter_congr
-      intro x hx
-      rcases hval x hx with h | h <;> lia
-    rw [heq, hcard] at h
+    rw [Finset.filter_congr (p := fun x => ¬v x = d) (q := fun x => v x = d + 1) fun x hx => by
+      rcases hval x hx with h | h <;> lia, hcard] at h
     lia
-  by_cases hm : d = m
-  · subst m
-    simp [hcard]
-  · by_cases hm' : d + 1 = m
-    · subst m
-      simp [hsucc]
-    · simp only [hm, hm', ite_false]
-      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro x hx hv
-      rcases hval x hx with h | h <;> lia
+  rcases eq_or_ne d m with rfl | hm
+  · simp [hcard]
+  rcases eq_or_ne (d + 1) m with rfl | hm'
+  · simp [hsucc]
+  simp only [hm, hm', ite_false, add_zero, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  intro x hx hv
+  rcases hval x hx with h | h <;> lia
 
 private theorem count_des (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (m : ℕ) :
     ((range (l.length + 1)).filter

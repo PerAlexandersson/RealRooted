@@ -69,25 +69,9 @@ theorem coeff_jacobiDifferentialOperator {R : Type*} [CommRing R]
     (jacobiDifferentialOperator b c p).coeff k =
       ((k : R) + 1) * ((k : R) + b) * p.coeff (k + 1) -
         (k : R) * ((k : R) + c - 1) * p.coeff k := by
-  rw [show jacobiDifferentialOperator b c p =
-      X * p.derivative.derivative - X * (X * p.derivative.derivative) +
-        C b * p.derivative - C c * (X * p.derivative) by
-    simp only [jacobiDifferentialOperator]
-    ring]
-  cases k with
-  | zero =>
-      simp [coeff_derivative]
-  | succ k =>
-      simp only [coeff_add, coeff_sub, coeff_C_mul]
-      rw [coeff_X_mul, coeff_X_mul, coeff_X_mul]
-      cases k with
-      | zero =>
-          simp [coeff_derivative]
-          ring
-      | succ k =>
-          rw [coeff_X_mul]
-          simp [coeff_derivative]
-          ring
+  rcases k with _ | _ | k <;>
+    simp [jacobiDifferentialOperator, mul_assoc, sub_mul, add_mul, mul_sub, coeff_derivative,
+      coeff_X_mul] <;> ring
 
 /-- Coefficients after adjoining the eigenvalue term to the shifted Jacobi
 differential operator. -/

@@ -44,16 +44,11 @@ private theorem coeff_affine_insertion {A B : PowerSeries ℝ}
   have he (j : ℕ) :
       (PowerSeries.coeff j (ExponentialRows.exponentialKernel B)).coeff k =
         (k.factorial : ℝ)⁻¹ * PowerSeries.coeff j (B ^ k) := by
-    have hjfac : (j.factorial : ℝ) ≠ 0 := by positivity
-    have hh := ExponentialRows.coeff_exponentialKernelRow hB j k
-    simp only [ExponentialRows.exponentialKernelRow,
-      ExponentialRows.factorialCoeff, coeff_C_mul] at hh
-    apply (mul_left_cancel₀ hjfac)
-    simpa only [mul_assoc] using hh
+    have hj : (j.factorial : ℝ) ≠ 0 := by positivity
+    simpa [ExponentialRows.exponentialKernelRow, ExponentialRows.factorialCoeff, hj,
+      mul_assoc] using ExponentialRows.coeff_exponentialKernelRow hB j k
   simp only [he, mul_sum]
-  apply sum_congr rfl
-  intro j _
-  ring
+  exact sum_congr rfl fun j _ => by ring
 
 private theorem row_coeff (n k : ℕ) (hk : k ≤ n) :
     (row n).coeff k = (n.factorial : ℝ) * (k.factorial : ℝ)⁻¹ *
@@ -140,22 +135,11 @@ private theorem coeff_sumVariables_pow (a b m : ℕ) :
   simp only [hc, MvPowerSeries.coeff_mul_C, MvPowerSeries.X_pow_eq,
     MvPowerSeries.monomial_mul_monomial, mul_one, MvPowerSeries.coeff_monomial,
     indexPair_eq_iff]
+  rw [sum_eq_single a (fun j _ hj => by simp [Ne.symm hj])
+    (fun h => by simp [Nat.choose_eq_zero_of_lt (by simpa using h)])]
   by_cases hm : m = a + b
-  · subst m
-    rw [ite_eq_left rfl, sum_eq_single a]
-    · simp
-    · intro j _ hj
-      simp only [Ne.symm hj, false_and, ite_false, zero_mul]
-    · exact fun h => (h (mem_range.mpr (by lia))).elim
-  · rw [ite_eq_right hm]
-    apply sum_eq_zero
-    intro j hj
-    have hn : ¬ (a = j ∧ b = m - j) := by
-      intro ⟨ha, hb⟩
-      have := mem_range.mp hj
-      apply hm
-      lia
-    simp only [hn, ite_false, zero_mul]
+  · simp [hm]
+  · simpa [hm] using fun _ => Nat.choose_eq_zero_of_lt (by lia)
 
 private theorem coeff_subst_sumVariables (f : PowerSeries ℝ) (a b : ℕ) :
     MvPowerSeries.coeff (indexPair a b) (f.subst sumVariables) =

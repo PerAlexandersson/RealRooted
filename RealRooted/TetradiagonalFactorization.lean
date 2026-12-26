@@ -157,20 +157,11 @@ theorem canonicalLowerSplitSucceeds_of_lower_bound {ell m v : ℕ → ℝ}
     induction n with
     | zero => simpa using hzero
     | succ n ih =>
-        have hcanonpos : 0 < canonicalSecondFactor ell m n :=
-          lt_of_lt_of_le (hv n) ih
-        simp only [canonicalSecondFactor_succ, hcanonpos.ne', ↓reduceIte]
-        have hdiv :
-            m (n + 1) / canonicalSecondFactor ell m n ≤ m (n + 1) / v n :=
-          div_le_div_of_nonneg_left (hm (n + 1)) (hv n) ih
-        linarith [hsucc n]
-  refine ⟨?_, hbound⟩
-  intro n
-  refine ⟨le_trans (hv n).le (hbound n), ?_⟩
-  intro hzero'
-  have := hv n
-  have := hbound n
-  linarith
+        have hpos := (hv n).trans_le ih
+        simp only [canonicalSecondFactor_succ, hpos.ne', ↓reduceIte]
+        linarith [hsucc n, div_le_div_of_nonneg_left (hm (n + 1)) (hv n) ih]
+  refine ⟨fun n => ⟨(hv n).le.trans (hbound n), fun h => ?_⟩, hbound⟩
+  exact absurd h ((hv n).trans_le (hbound n)).ne'
 
 /-- The positive-pivot elimination data for a tetradiagonal recurrence.
 Indices of `ell` and `m` are shifted down by one: `ell 0` is the paper's

@@ -175,20 +175,11 @@ theorem card_filter_gt_eq_of_forall_le_count_and_card_eq
       s.count a ≤ (t.filter (fun q => |q - a| < δ)).card)
     (hcard : t.card = s.card) :
     (t.filter (fun q => x < q)).card = (s.filter (fun r => x < r)).card := by
-  have hRel :=
-    rel_of_forall_le_count_of_card_eq hsep_centers hcount hcard
-  have hgt : (s.filter (fun r => x < r)).card ≤
-      (t.filter (fun q => x < q)).card :=
-    card_filter_gt_le_of_rel_abs_sub_lt hsep_x hRel
-  have hle : (s.filter (fun r => r ≤ x)).card ≤
-      (t.filter (fun q => q ≤ x)).card :=
-    card_filter_le_le_of_rel_abs_sub_lt hsep_x hRel
-  have hsum : (s.filter (fun r => r ≤ x)).card +
-        (s.filter (fun r => x < r)).card =
-      (t.filter (fun q => q ≤ x)).card +
-        (t.filter (fun q ↦ x < q)).card := by
-    rw [card_filter_le_add_card_filter_gt s x,
-      card_filter_le_add_card_filter_gt t x, hcard]
-  grind
+  have hRel := rel_of_forall_le_count_of_card_eq hsep_centers hcount hcard
+  have := card_filter_gt_le_of_rel_abs_sub_lt hsep_x hRel
+  have := card_filter_le_le_of_rel_abs_sub_lt hsep_x hRel
+  have := card_filter_le_add_card_filter_gt s x
+  have := card_filter_le_add_card_filter_gt t x
+  lia
 
 end Multiset

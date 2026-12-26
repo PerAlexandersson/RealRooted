@@ -206,23 +206,16 @@ theorem brandenBasisImage_degree_pos :
   intro n
   induction n with
   | zero =>
-      intro k hk
-      have hk0 : k = 0 := by lia
-      subst k
+      rintro k hk
+      obtain rfl : k = 0 := by lia
       rw [brandenBasisImage_zero]
       exact ⟨natDegree_one, hasPosLeadingCoeff_one⟩
   | succ n ih =>
-      intro k hk
-      cases k with
-      | zero =>
-          rw [brandenBasisImage_succ_zero]
-          exact brandenEulerStep_degree_pos (r := 1)
-            (ih 0 (by lia)).2 (ih 0 (by lia)).1
-      | succ k =>
-          have hkn : k ≤ n := by lia
-          rw [brandenBasisImage_succ_succ]
-          exact brandenEulerStep_degree_pos (r := 0)
-            (ih k hkn).2 (ih k hkn).1
+      rintro (_ | k) hk
+      · rw [brandenBasisImage_succ_zero]
+        exact brandenEulerStep_degree_pos (r := 1) (ih 0 (by lia)).2 (ih 0 (by lia)).1
+      · rw [brandenBasisImage_succ_succ]
+        exact brandenEulerStep_degree_pos (r := 0) (ih k (by lia)).2 (ih k (by lia)).1
 
 theorem brandenBasisImage_roots_nonpos (n k : ℕ) :
     ∀ r ∈ (brandenBasisImage (R := ℝ) n k).roots, r ≤ 0 :=

@@ -52,25 +52,19 @@ theorem binomialSection_eq_narayanaPolynomial (d j : ℕ) :
       C (Nat.choose (d + j) j : ℝ) * (X ^ j * narayanaPolynomial j d) := by
   ext k
   rw [coeff_C_mul, coeff_X_pow_mul']
-  by_cases hk : j ≤ k
-  · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hk
-    simp only [Nat.le_add_right, ↓reduceIte, Nat.add_sub_cancel_left]
-    by_cases hr : r ≤ d
-    · rw [coeff_binomialSection _ _ _ (by lia), coeff_narayanaPolynomial_of_le hr,
-        show d + 2 * j - j = d + j by lia,
-        show d + 2 * j - (j + r) = d + j - r by lia,
-        Nat.choose_symm (by lia : r ≤ d + j)]
-      exact choose_product_div d j r
-    · rw [coeff_narayanaPolynomial_of_lt (by lia : d < r), mul_zero]
-      by_cases hjr : j + r ≤ d + 2 * j
-      · rw [coeff_binomialSection _ _ _ hjr,
-          show d + 2 * j - j = d + j by lia,
+  by_cases hk : k ≤ d + 2 * j
+  · rw [coeff_binomialSection _ _ _ hk, show d + 2 * j - j = d + j by lia]
+    split_ifs with hjk
+    · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hjk
+      by_cases hr : r ≤ d
+      · rw [Nat.add_sub_cancel_left, coeff_narayanaPolynomial_of_le hr,
+          show d + 2 * j - (j + r) = d + j - r by lia, Nat.choose_symm (by lia)]
+        exact choose_product_div d j r
+      · simp [coeff_narayanaPolynomial_of_lt (by lia : d < r),
           Nat.choose_eq_zero_of_lt (by lia : d + j < j + r)]
-        simp
-      · exact coeff_binomialSection_eq_zero _ _ _ (by lia)
-  · rw [ite_eq_right hk, mul_zero, coeff_binomialSection _ _ _ (by lia),
-      Nat.choose_eq_zero_of_lt (by lia : d + 2 * j - j < d + 2 * j - k)]
-    simp
+    · simp [Nat.choose_eq_zero_of_lt (by lia : d + j < d + 2 * j - k)]
+  · rw [coeff_binomialSection_eq_zero _ _ _ (by lia), ite_eq_left (by lia : j ≤ k),
+      coeff_narayanaPolynomial_of_lt (by lia : d < k - j), mul_zero]
 
 /-- The zeroth binomial section is the squared-binomial Narayana polynomial. -/
 theorem binomialSection_zero_eq_narayanaPolynomial (n : ℕ) :

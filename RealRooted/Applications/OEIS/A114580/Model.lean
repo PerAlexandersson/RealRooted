@@ -100,27 +100,19 @@ def pointingModel (n : ℕ) : ℝ[X] :=
 /-- The coefficient model agrees with the existing binary-run transformation. -/
 theorem coeff_pointingModel_eq_pointingCoefficient (n k : ℕ) :
     (pointingModel n).coeff k = pointingCoefficient n k := by
-  rw [pointingModel, coeff_binaryRunTransform_eq_sum_range (by
-    rw [input_natDegree]
-    lia), pointingCoefficient]
-  apply Finset.sum_congr rfl
-  intro m hm
+  rw [pointingModel, coeff_binaryRunTransform_eq_sum_range
+    ((input_natDegree n).trans_le (Nat.div_le_self n 2)), pointingCoefficient]
+  refine Finset.sum_congr rfl fun m hm => ?_
   rw [coeff_input_eq]
-  by_cases hm0 : m = 0
-  · subst m
-    rw [binaryRunPolynomial_zero, coeff_one]
-    simp [motzkinCoefficient, pointingTerm]
-  have hmpos : 0 < m := Nat.pos_of_ne_zero hm0
-  by_cases hk0 : k = 0
-  · subst k
-    rw [coeff_zero_binaryRunPolynomial_of_pos n m hmpos]
-    simp [pointingTerm, hm0]
-  have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
+  rcases m.eq_zero_or_pos with rfl | hmpos
+  · simp [binaryRunPolynomial_zero, coeff_one, motzkinCoefficient, pointingTerm]
+  rcases k.eq_zero_or_pos with rfl | hkpos
+  · rw [coeff_zero_binaryRunPolynomial_of_pos n m hmpos]
+    simp [pointingTerm, hmpos.ne']
   rw [coeff_binaryRunPolynomial_of_pos_formula n m k hmpos hkpos]
-  simp only [motzkinCoefficient, pointingTerm, ite_eq_right hm0,
-    ite_eq_right hk0]
-  have hmn : m ≤ n := by simpa using (Finset.mem_range.mp hm)
-  have hchoose : (Nat.choose n m : ℝ) ≠ 0 := by exact_mod_cast Nat.choose_ne_zero hmn
+  simp only [motzkinCoefficient, pointingTerm, ite_eq_right hmpos.ne', ite_eq_right hkpos.ne']
+  have hchoose : (n.choose m : ℝ) ≠ 0 := by
+    exact_mod_cast Nat.choose_ne_zero (by simpa using Finset.mem_range.mp hm)
   field_simp [hchoose]
 
 /-- The binary-run model has only real zeros, all strictly negative. -/

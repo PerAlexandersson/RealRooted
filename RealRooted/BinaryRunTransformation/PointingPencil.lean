@@ -655,17 +655,12 @@ theorem binaryRunDeformation_critical_sign
     (shiftedBinaryRunPointing n p t).eval (-(r ^ 2)⁻¹) *
       (shiftedBinaryRunDeformation n p t).derivative.derivative.eval
         (-(r ^ 2)⁻¹) ≤ 0 := by
-  have hpencil := mvUpperHalfPlaneStableOrZero_binaryRunPointingPencil
-    (by lia) hp hp0 hdegree ht
-  rcases hpencil.eq_zero_pair_or_stablePencil with hzero | hstable
-  · have hqzero : (shiftedBinaryRunDeformation n p t).derivative = 0 :=
+  rcases (mvUpperHalfPlaneStableOrZero_binaryRunPointingPencil
+    (by lia) hp hp0 hdegree ht).eq_zero_pair_or_stablePencil with ⟨hq, hE⟩ | hstable
+  · rw [shiftedBinaryRunPointing_eq_remainder_add,
+      (signedParityLift_eq_zero_iff (natDegree_binaryRunPointingRemainder_le hdegree t)).mp hE,
       (signedParityLift_eq_zero_iff
-        (natDegree_derivative_shiftedBinaryRunDeformation_le hdegree t)).mp
-        (neg_eq_zero.mp hzero.1)
-    have hEzero : binaryRunPointingRemainder n p t = 0 :=
-      (signedParityLift_eq_zero_iff
-        (natDegree_binaryRunPointingRemainder_le hdegree t)).mp hzero.2
-    rw [shiftedBinaryRunPointing_eq_remainder_add, hEzero, hqzero]
+        (natDegree_derivative_shiftedBinaryRunDeformation_le hdegree t)).mp (neg_eq_zero.mp hq)]
     simp
   · exact binaryRunDeformation_critical_sign_of_stablePencil
       hn hdegree hr hcritical hstable

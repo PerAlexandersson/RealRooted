@@ -71,24 +71,19 @@ theorem coeff_eq_pow_div_factorial_of_coeff_two_eq_half_square
     (hs : ∀ N, (limitingAppellPolynomial d N).Splits)
     (heq : d 2 = d 1 ^ 2 / 2) (j : ℕ) :
     d j = d 1 ^ j / (j.factorial : ℝ) := by
-  have hlog := logOf_eq_C_mul_X_of_coeff_two_eq_half_square hd hs heq
   have hderiv := PowerSeries.mul_derivative_logOf (PowerSeries.mk d) (by simpa using hd)
-  rw [hlog] at hderiv
+  rw [logOf_eq_C_mul_X_of_coeff_two_eq_half_square hd hs heq] at hderiv
   have hrec (n : ℕ) : d (n + 1) * (n + 1 : ℕ) = d n * d 1 := by
-    have h := congrArg (PowerSeries.coeff n) hderiv
-    simpa [PowerSeries.coeff_derivative, PowerSeries.derivative_C,
-      PowerSeries.derivative_X, PowerSeries.coeff_mul_C] using h.symm
+    simpa [PowerSeries.coeff_derivative, PowerSeries.derivative_C, PowerSeries.derivative_X,
+      PowerSeries.coeff_mul_C] using (congrArg (PowerSeries.coeff n) hderiv).symm
   induction j with
   | zero => simpa using hd
   | succ j ih =>
     have h := hrec j
     rw [ih] at h
-    rw [Nat.factorial_succ, Nat.cast_mul, pow_succ]
-    have hf : (j.factorial : ℝ) ≠ 0 := by positivity
-    have hj : (j + 1 : ℝ) ≠ 0 := by positivity
-    push_cast at h
-    push_cast
-    field_simp at h ⊢
+    rw [eq_div_iff (by positivity), Nat.factorial_succ, pow_succ]
+    field_simp at h
+    push_cast at h ⊢
     linear_combination h
 
 /-- The second coefficient attains its bound exactly for exponential data. -/

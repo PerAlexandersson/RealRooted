@@ -541,13 +541,8 @@ private lemma card_perms_cons (P : List ℕ → Prop) (L : List ℕ) (hL0 : L �
       exact ⟨((List.perm_cons x).mpr hp').trans (List.perm_cons_erase hx).symm, hP⟩
   rw [hset, Finset.card_biUnion]
   · exact Finset.sum_congr rfl fun x _ => Finset.card_image_of_injective _ List.cons_injective
-  · intro x _ y _ hxy
-    rw [Function.onFun, Finset.disjoint_left]
-    intro l hl hl'
-    simp only [Finset.mem_image] at hl hl'
-    obtain ⟨a, -, rfl⟩ := hl
-    obtain ⟨b, -, hb⟩ := hl'
-    exact hxy (List.cons.inj hb).1.symm
+  · rintro x - y - hxy
+    simp [Function.onFun, Finset.disjoint_left, hxy.symm]
 
 /-- The refined count: `G n c` counts the rearrangements of `n` distinct numbers avoiding the
 pattern, in which the `c` largest entries appear in monotone order. -/
