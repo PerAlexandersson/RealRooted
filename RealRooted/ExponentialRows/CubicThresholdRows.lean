@@ -102,11 +102,6 @@ theorem cubicExponentialRow_add_three (lam s : ℝ) (n : ℕ) :
   simp only [map_mul, map_add, map_ofNat, map_natCast]
   ring
 
-private theorem natDegree_C_X_mul_bound (r : ℝ) (p : ℝ[X]) :
-    (C r * X * p).natDegree ≤ 1 + p.natDegree := by
-  rw [mul_assoc]
-  exact (natDegree_C_mul_le _ _).trans ((natDegree_mul_le ..).trans (by simp))
-
 /-- The row `cubicExponentialRow lam s n` is monic of degree `n`. -/
 theorem isMonicOfDegree_cubicExponentialRow (lam s : ℝ) (n : ℕ) :
     IsMonicOfDegree (cubicExponentialRow lam s n) n := by
@@ -122,21 +117,13 @@ theorem isMonicOfDegree_cubicExponentialRow (lam s : ℝ) (n : ℕ) :
       apply (hA.pow 2).add_right
       exact (natDegree_C_mul_le ..).trans_lt (by simp)
     · rw [cubicExponentialRow_add_three]
-      have h₂ := ih (n + 2) (by lia)
-      have h₁ := ih (n + 1) (by lia)
-      have h₀ := ih n (by lia)
-      have htop : IsMonicOfDegree ((C lam + X) * cubicExponentialRow lam s (n + 2)) (n + 3) := by
-        convert hA.mul h₂ using 1
-        lia
-      apply (htop.add_right _).add_right
-      · have h := natDegree_C_X_mul_bound (3 * ((n : ℝ) + 2) * ((n : ℝ) + 1))
-          (cubicExponentialRow lam s n)
-        rw [h₀.natDegree_eq] at h
-        lia
-      · have h := natDegree_C_X_mul_bound (2 * s * ((n : ℝ) + 2))
-          (cubicExponentialRow lam s (n + 1))
-        rw [h₁.natDegree_eq] at h
-        lia
+      have hd (c : ℝ) (k : ℕ) (hk : k ≤ n + 1) :
+          (C c * X * cubicExponentialRow lam s k).natDegree < n + 3 :=
+        (natDegree_mul_le_of_le (m := 1) (by compute_degree)
+          (ih k (by lia)).natDegree_eq.le).trans_lt (by lia)
+      have h₂ := hA.mul (ih (n + 2) (by lia))
+      rw [show 1 + (n + 2) = n + 3 by lia] at h₂
+      exact (h₂.add_right (hd _ _ le_rfl)).add_right (hd _ _ (by lia))
 
 /-- Every row `cubicExponentialRow lam s n` is monic. -/
 theorem monic_cubicExponentialRow (lam s : ℝ) (n : ℕ) : (cubicExponentialRow lam s n).Monic :=

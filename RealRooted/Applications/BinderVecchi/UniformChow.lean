@@ -115,29 +115,21 @@ def augChowUniform (r n : ℕ) : ℝ[X] :=
 theorem isPFPolynomial_chowUniform {r n : ℕ} (hr : 1 ≤ r) (hrn : r ≤ n) :
     IsPFPolynomial (chowUniform r n) := by
   obtain ⟨d, rfl⟩ : ∃ d, r = d + 1 := ⟨r - 1, by lia⟩
-  have hrow : BrandenVecchi.IsReflectionInterlacingSeq d
-      ((List.range (d + 1)).map fun k =>
-        DerangementTransform.transform (X ^ k * (1 + X) ^ (d - k))) := by
+  set E : ℕ → ℝ[X] := fun k => DerangementTransform.transform (X ^ k * (1 + X) ^ (d - k)) with hE
+  have hrow : BrandenVecchi.IsReflectionInterlacingSeq d ((List.range (d + 1)).map E) := by
     have := BrandenVecchi.resolvedChowRow_reflectionInterlacing
       DerangementTransform.pascalResolution d
     unfold BrandenVecchi.resolvedChowRow BrandenVecchi.resolvedChowDerangement at this
-    simpa [DerangementTransform.chowDerangedTransform_pascal,
+    simpa [hE, DerangementTransform.chowDerangedTransform_pascal,
       DerangementTransform.pascalResolution] using this
-  have hscaled := scaledRow_reflectionInterlacing
-    (c := magicWeight (d + 1) n) (fun k _ => magicWeight_nonneg _ _ _) hrow
-  have hsum := scaledRow_sum
-    (fun k => DerangementTransform.transform (X ^ k * (1 + X) ^ (d - k))) d
-    (magicWeight (d + 1) n)
-  have hP : (scaledRow (fun k => DerangementTransform.transform (X ^ k * (1 + X) ^ (d - k))) d
-      (magicWeight (d + 1) n)).sum =
-        DerangementTransform.transform (uniformPolynomial (d + 1) n) := by
-    rw [hsum, uniformPolynomial_eq_magicExpansion hr hrn, Nat.add_sub_cancel,
+  have hP : (scaledRow E d (magicWeight (d + 1) n)).sum =
+      DerangementTransform.transform (uniformPolynomial (d + 1) n) := by
+    rw [scaledRow_sum, uniformPolynomial_eq_magicExpansion hr hrn, Nat.add_sub_cancel,
       Polynomial.magicExpansion, map_sum]
-    simp [DerangementTransform.transform_C_mul]
-  have := isPF_chowS_head hscaled
-  rw [hP] at this
-  rw [chowUniform, Nat.add_sub_cancel, add_comm]
-  exact this
+    simp [hE, DerangementTransform.transform_C_mul]
+  have := hP ▸ isPF_chowS_head (scaledRow_reflectionInterlacing
+    (c := magicWeight (d + 1) n) (fun k _ => magicWeight_nonneg _ _ _) hrow)
+  rwa [chowUniform, Nat.add_sub_cancel, add_comm]
 
 /-- The augmented Chow polynomial of `U_{r,n}` is a Pólya frequency polynomial. -/
 theorem isPFPolynomial_augChowUniform {r n : ℕ} (hr : 1 ≤ r) (hrn : r ≤ n) :

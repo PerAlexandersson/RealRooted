@@ -119,21 +119,12 @@ theorem isPFPolynomial_inverse {w s : ι → ℝ} {h : ℝ}
   obtain ⟨hqs, z, _, hzroots, hzloc⟩ := inverse_roots hw hsum hs hp0 rfl r hrroots
     hrmono.monotone (fun i j hij => by simpa only [sub_zero] using
       (le_sub_iff_add_le.mpr (hgap i j hij)))
-  have hqpos : HasPosLeadingCoeff (inverse w s hsum p) := by
-    change 0 < (inverse w s hsum p).leadingCoeff
-    rw [leadingCoeff_inverse]
-    exact hp.hasNonnegCoeffs.pos_leadingCoeff hp0
-  have hqnonpos : ∀ x ∈ (inverse w s hsum p).roots, x ≤ 0 := by
-    intro x hx
-    rw [← hzroots] at hx
-    obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hx
-    have hrmem : r i ∈ p.roots := by
-      rw [← hrroots]
-      exact Multiset.mem_map.mpr ⟨i, by simp, rfl⟩
-    exact (hzloc i).2.trans (by simpa only [sub_zero] using hp.roots_nonpos (r i) hrmem)
-  exact IsPFPolynomial.of_realRooted_nonneg
-    ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hqs).mpr
-      ⟨hqpos, hqnonpos⟩).1 hqs
+  refine IsPFPolynomial.of_realRooted_nonneg
+    ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hqs).mpr ⟨?_, fun x hx ↦ ?_⟩).1 hqs
+  · simpa [HasPosLeadingCoeff, leadingCoeff_inverse] using hp.hasNonnegCoeffs.pos_leadingCoeff hp0
+  · obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp (hzroots ▸ hx)
+    exact ((hzloc i).2.trans_eq (sub_zero _)).trans (hp.roots_nonpos _
+      (hrroots ▸ Multiset.mem_map_of_mem r (Finset.mem_univ_val i)))
 
 /-- The finite positive inverse-average transform preserves every PF polynomial. -/
 theorem isPFPolynomial_transform {w s : ι → ℝ} {h : ℝ}

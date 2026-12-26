@@ -93,29 +93,21 @@ theorem isLocallyConstant_windingNumber_of_closed {γ : ℝ → ℂ} {a b : ℝ}
       (fun w : {w : ℂ // ∀ t ∈ uIcc a b, γ t ≠ w} ↦ windingNumber γ a b w.1) := by
   rw [IsLocallyConstant.iff_eventually_eq]
   rintro ⟨w₀, hw₀⟩
-  -- A uniform lower bound `ρ ≤ ‖γ t - w₀‖`, so the winding number is an integer on `ball w₀ (ρ/2)`.
   obtain ⟨ρ, hρ_pos, h_dist⟩ := exists_curve_dist_lower_bound hγ_cont hw₀
   have key : ∀ w'' : ℂ, dist w'' w₀ < ρ / 2 → ∃ n : ℤ, windingNumber γ a b w'' = n :=
     fun _ hw'' ↦ exists_int_windingNumber_of_closed_of_dist_lt hclosed hP hγ_cont hγ_diff
       hderiv_int h_dist hw''
-  obtain ⟨n₀, hn₀⟩ := key w₀ (by rw [dist_self]; exact half_pos hρ_pos)
-  -- Continuity of the winding number at `w₀` gives a tolerance-`1 / 2` ball.
-  have h_cont := continuousAt_windingNumber_of_avoidance hγ_cont hw₀
-    (intervalIntegrable_inv_sub_mul_deriv hγ_cont hw₀ hderiv_int)
-  rw [Metric.continuousAt_iff] at h_cont
-  obtain ⟨ε, hε_pos, h_close⟩ := h_cont (1 / 2) (by norm_num)
-  -- On the smaller ball both winding numbers are integers within `1 / 2`, hence equal.
+  obtain ⟨n₀, hn₀⟩ := key w₀ (by simpa using hρ_pos)
+  obtain ⟨ε, hε_pos, h_close⟩ := Metric.continuousAt_iff.1
+    (continuousAt_windingNumber_of_avoidance hγ_cont hw₀
+      (intervalIntegrable_inv_sub_mul_deriv hγ_cont hw₀ hderiv_int)) (1 / 2) (by norm_num)
   have hball : ∀ᶠ w in 𝓝 w₀, windingNumber γ a b w = windingNumber γ a b w₀ := by
     filter_upwards [Metric.ball_mem_nhds w₀ (lt_min hε_pos (half_pos hρ_pos))] with w' hw'
-    rw [Metric.mem_ball] at hw'
-    obtain ⟨n', hn'⟩ := key w' (hw'.trans_le (min_le_right _ _))
+    obtain ⟨n', hn'⟩ := key w' ((Metric.mem_ball.1 hw').trans_le (min_le_right _ _))
     have h_dist_int : dist (n' : ℂ) (n₀ : ℂ) < 1 / 2 := by
-      rw [← hn', ← hn₀]; exact h_close (hw'.trans_le (min_le_left _ _))
+      rw [← hn', ← hn₀]; exact h_close ((Metric.mem_ball.1 hw').trans_le (min_le_left _ _))
     rw [hn', hn₀, eq_of_dist_intCast_lt_one (h_dist_int.trans (by norm_num))]
-  -- Transport the neighbourhood statement to the subtype of off-curve points.
-  have hval : Filter.Tendsto (Subtype.val : {w : ℂ // ∀ t ∈ uIcc a b, γ t ≠ w} → ℂ)
-      (𝓝 ⟨w₀, hw₀⟩) (𝓝 w₀) := continuous_subtype_val.continuousAt
-  exact hval.eventually hball
+  exact (continuous_subtype_val.tendsto ⟨w₀, hw₀⟩).eventually hball
 
 /-- The points avoided by `γ` on `[[a, b]]` are exactly the complement of its image there. -/
 private theorem setOf_forall_ne_eq_compl_image {γ : ℝ → ℂ} {a b : ℝ} :

@@ -205,27 +205,18 @@ theorem isHomogeneous_morrisConstantTermPolynomial (m q : ℕ) :
   let P := morrisConstantTermPolynomial m q
   have heq : P.eval₂ MvPolynomial.C (fun i => MvPolynomial.C 2 * MvPolynomial.X i) =
       MvPolynomial.C ((2 : ℚ) ^ (m * (m - 1))) * P := by
-    apply MvPolynomial.funext
-    intro b
-    rw [eval_eval₂]
-    simp only [eval_mul, eval_C, eval_X]
-    have hc : (eval b).comp MvPolynomial.C = RingHom.id ℚ := by
-      ext r
-      exact eval_C r
-    rw [hc]
-    change P.eval₂ (RingHom.id ℚ) (fun i => 2 * b i) =
-      (2 : ℚ) ^ (m * (m - 1)) * P.eval₂ (RingHom.id ℚ) b
-    dsimp only [P]
-    rw [eval₂_morrisConstantTermPolynomial, eval₂_morrisConstantTermPolynomial]
+    refine MvPolynomial.funext fun b ↦ ?_
+    have hc : (eval b).comp MvPolynomial.C = RingHom.id ℚ := RingHom.ext eval_C
+    simp only [P, eval_eval₂, hc, eval₂_id, eval_mul, eval_C, eval_X]
+    rw [← eval₂_id, ← eval₂_id, eval₂_morrisConstantTermPolynomial,
+      eval₂_morrisConstantTermPolynomial]
     exact morrisConstantTermAt_mul m q (Units.mk0 (2 : ℚ) (by norm_num)) b
   intro d hd
   have h := congrArg (fun Q : MvPolynomial (Fin q) ℚ => Q.coeff d) heq
   rw [coeff_eval₂_C_mul_X, coeff_C_mul] at h
-  have hp : (2 : ℚ) ^ d.degree = (2 : ℚ) ^ (m * (m - 1)) :=
-    mul_right_cancel₀ hd h
-  have hdegree : d.degree = m * (m - 1) :=
-    (pow_right_injective₀ (by norm_num : (0 : ℚ) < 2) (by norm_num : (2 : ℚ) ≠ 1)) hp
-  simpa only [Finsupp.degree_eq_weight_one, Pi.one_def] using hdegree
+  simpa only [Finsupp.degree_eq_weight_one, Pi.one_def] using
+    pow_right_injective₀ (by norm_num : (0 : ℚ) < 2) (by norm_num : (2 : ℚ) ≠ 1)
+      (mul_right_cancel₀ hd h)
 
 /-- The two equal alphabet blocks in Liu--Zhang Proposition 5.7. -/
 def morrisTwoBlockAlphabet {K : Type*} (m : ℕ) (y w : K) : Fin (m + m) → K :=

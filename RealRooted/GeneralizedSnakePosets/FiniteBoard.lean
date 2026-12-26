@@ -505,35 +505,12 @@ def isNonNestingPlacementBool (B : FiniteSkewBoard)
 theorem isNonNestingPlacementBool_iff (B : FiniteSkewBoard)
     (P : Finset (ℕ × ℕ)) :
     isNonNestingPlacementBool B P ↔ B.IsNonNestingPlacement P := by
-  simp only [isNonNestingPlacementBool, ne_eq, decide_implies, decide_not,
-    dite_eq_ite, Bool.ite_true_right, Bool.not_or, Bool.not_not,
-    Bool.and_eq_true, finsetAllBool_iff, decide_eq_true_eq, Prod.forall,
-    Bool.or_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true,
-    decide_eq_false_iff_not, not_lt, IsNonNestingPlacement,
-    Finset.subset_iff, Prod.mk.injEq, not_and]
-  constructor
-  · rintro ⟨⟨hsub, hrow⟩, hnest⟩
-    refine ⟨hsub, ?_, ?_⟩
-    · intro a b hab c d hcd hne
-      rcases hrow a b hab c d hcd with hEq | hrow_ne
-      · exact (hne hEq.1 hEq.2).elim
-      · exact hrow_ne
-    · intro a b hab c d hcd hlt
-      rcases hnest a b hab c d hcd with hle | hcol
-      · exact (False.elim ((not_lt_of_ge hle) hlt))
-      · exact hcol
-  · rintro ⟨hsub, hrow, hnest⟩
-    refine ⟨⟨hsub, ?_⟩, ?_⟩
-    · intro a b hab c d hcd
-      by_cases ha : a = c
-      · by_cases hb : b = d
-        · exact Or.inl ⟨ha, hb⟩
-        · exact Or.inr (hrow a b hab c d hcd (by intro _; exact hb))
-      · exact Or.inr ha
-    · intro a b hab c d hcd
-      by_cases hlt : a < c
-      · exact Or.inr (hnest a b hab c d hcd hlt)
-      · exact Or.inl (le_of_not_gt hlt)
+  simp only [isNonNestingPlacementBool, Bool.and_eq_true, finsetAllBool_iff,
+    decide_eq_true_eq, IsNonNestingPlacement, Finset.subset_iff, and_assoc]
+  refine and_congr_right fun _ => and_congr_left fun _ => forall₂_congr fun a _ => ?_
+  refine forall₂_congr fun b _ => ?_
+  simp only [ne_eq, Prod.ext_iff]
+  tauto
 
 /-- The empty board has rook polynomial `1`. -/
 @[simp] theorem rookPolynomial_empty :

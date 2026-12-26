@@ -49,29 +49,19 @@ theorem isInterlacingSeq0NonnegRealRooted_map_fPolynomial
     (hfs : IsInterlacingSeq0NonnegRealRooted fs)
     (hdeg : ∀ p ∈ fs, p.natDegree ≤ d) :
     IsInterlacingSeq0NonnegRealRooted (fs.map (fPolynomial d)) := by
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    refine List.pairwise_iff_get.2 ?_
-    intro i j hij
-    let i' : Fin fs.length := ⟨i.1, by simpa using i.2⟩
-    let j' : Fin fs.length := ⟨j.1, by simpa using j.2⟩
-    have hi : fs.get i' ∈ fs := List.get_mem _ _
-    have hj : fs.get j' ∈ fs := List.get_mem _ _
-    have hij' : i' < j' := by simpa [i', j'] using hij
-    have hpq := hfs.interlacingSeq0.interl hij'
-    simpa [i', j'] using interl_fPolynomial (hdeg _ hi) (hdeg _ hj)
-      (hfs.nonnegCoeffs _ hi) (hfs.nonnegCoeffs _ hj) hpq
-  · intro p hp
-    rcases List.mem_map.mp hp with ⟨q, hq, rfl⟩
+  refine ⟨⟨?_, fun p hp => ?_⟩, fun p hp hp_ne => ?_⟩
+  · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_map]
+    exact (isInterlacingSeq0_iff_pairwise.mp hfs.interlacingSeq0).imp_of_mem fun hp hq h ↦
+      interl_fPolynomial (hdeg _ hp) (hdeg _ hq) (hfs.nonnegCoeffs _ hp)
+        (hfs.nonnegCoeffs _ hq) h
+  · rcases List.mem_map.mp hp with ⟨q, hq, rfl⟩
     exact hasNonnegCoeffs_fPolynomial (hfs.nonnegCoeffs q hq)
-  · intro p hp hp_ne
-    rcases List.mem_map.mp hp with ⟨q, hq, rfl⟩
+  · rcases List.mem_map.mp hp with ⟨q, hq, rfl⟩
     have hq_ne : q ≠ 0 := by
-      intro hq0
-      simp [hq0] at hp_ne
+      rintro rfl
+      simp at hp_ne
     exact isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs
-      (hdeg q hq) hq_ne (hfs.splits hq hq_ne)
-        (hfs.nonnegCoeffs q hq)
+      (hdeg q hq) hq_ne (hfs.splits hq hq_ne) (hfs.nonnegCoeffs q hq)
 
 theorem roots_fPolynomial_mem_Icc {d : ℕ} {p : ℝ[X]}
     (hpdeg : p.natDegree ≤ d) (hp_ne : p ≠ 0) (hp_splits : p.Splits)

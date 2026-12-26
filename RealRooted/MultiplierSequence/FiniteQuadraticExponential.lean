@@ -130,21 +130,15 @@ theorem isFinitePFMultiplierSequence_exp_of_local_jensen
     (le_div_iff₀ (hpos n)).mp (Nat.floor_le (div_nonneg ht (hpos n).le))
   have hceil (n : ℕ) : t < ((N n : ℝ) + 1) * τ n :=
     (div_lt_iff₀ (hpos n)).mp (Nat.lt_floor_add_one (t / τ n))
-  have herror : Tendsto (fun n => t - (N n : ℝ) * τ n) atTop (𝓝 0) :=
-    squeeze_zero (fun n => sub_nonneg.mpr (hfloor n))
-      (fun n => by linarith [hceil n]) hτ
-  have htime : Tendsto (fun n => (N n : ℝ) * τ n) atTop (𝓝 t) := by
-    simpa only [sub_sub_cancel, sub_zero] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ => t) atTop (𝓝 t)).sub herror
-  have hstep (n : ℕ) : IsFinitePFMultiplierSequence d
-      (fun k => Real.exp (τ n * g k)) := by
-    apply isFinitePFMultiplierSequence_iff_jensen_isPF.mpr
-    exact IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_jensenPolynomial (fun _ => Real.exp_nonneg _)) (hs n)
-  intro p hp hdeg
-  apply IsPFPolynomial.of_coeff_tendsto
-    (fun n => IsFinitePFMultiplierSequence.pow (hstep n) (N n) hp hdeg)
-  intro k
+  have htime : Tendsto (fun n => (N n : ℝ) * τ n) atTop (𝓝 t) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le
+      (by simpa using (tendsto_const_nhds (x := t)).sub hτ) tendsto_const_nhds
+      (fun n => by linarith [hceil n]) hfloor
+  have hstep (n : ℕ) : IsFinitePFMultiplierSequence d (fun k => Real.exp (τ n * g k)) :=
+    isFinitePFMultiplierSequence_iff_jensen_isPF.mpr (IsPFPolynomial.of_realRooted_nonneg
+      (hasNonnegCoeffs_jensenPolynomial fun _ => Real.exp_nonneg _) (hs n))
+  refine fun p hp hdeg => IsPFPolynomial.of_coeff_tendsto
+    (fun n => IsFinitePFMultiplierSequence.pow (hstep n) (N n) hp hdeg) fun k => ?_
   simp only [coeff_diagonalOperator, ← Real.exp_nat_mul]
   apply Filter.Tendsto.mul_const
   simpa only [Function.comp_def, mul_assoc] using (Real.continuous_exp.tendsto (t * g k)).comp

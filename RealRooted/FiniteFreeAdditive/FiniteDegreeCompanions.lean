@@ -62,30 +62,23 @@ theorem isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion
     IsPFPolynomial k ∧ Interl k h ↔ HasKreinCompanionExpansion h k := by
   constructor
   · rintro ⟨hk, hkh⟩
-    rcases hkh with hk0 | hhzero | hstrict
-    · subst k
-      exact ⟨[], by simp, by simp, by simp⟩
-    · exact False.elim (hh0 hhzero)
-    · have hkpos := hk.hasNonnegCoeffs.pos_leadingCoeff hstrict.1.1
-      have hhpos := hh.hasNonnegCoeffs.pos_leadingCoeff hh0
-      rcases StrictInterl.exists_kreinSummandExpansion hstrict hkpos hhpos with
-        ⟨l, heq, hnonneg, hsummand, _⟩
+    rcases hkh with rfl | hhzero | hstrict
+    · exact ⟨[], by simp, by simp, by simp⟩
+    · exact absurd hhzero hh0
+    · obtain ⟨l, heq, hnonneg, hsummand, -⟩ := StrictInterl.exists_kreinSummandExpansion hstrict
+        (hk.hasNonnegCoeffs.pos_leadingCoeff hstrict.1.1) (hh.hasNonnegCoeffs.pos_leadingCoeff hh0)
       exact ⟨l, heq, hnonneg, hsummand⟩
   · rintro ⟨l, rfl, hnonneg, hsummand⟩
-    have hqpf : ∀ ap ∈ l, IsPFPolynomial ap.2 :=
-      fun ap hap ↦ (hsummand ap hap).isPFPolynomial hh
-    have hnn : HasNonnegCoeffs (weightedSum l) :=
-      HasNonnegCoeffs.weightedSum l hnonneg
-        (fun ap hap ↦ (hqpf ap hap).hasNonnegCoeffs)
+    have hnn : ∀ ap ∈ l, HasNonnegCoeffs ap.2 := fun ap hap ↦
+      ((hsummand ap hap).isPFPolynomial hh).hasNonnegCoeffs
     have horder : Interl (weightedSum l) h :=
       interl_weightedSum_right_of_nonneg l h hnonneg
-        (fun ap hap ↦ (hsummand ap hap).interl hh0 (hh.ne_zero_and_splits hh0).2)
-        (fun ap hap ↦ (hqpf ap hap).hasNonnegCoeffs)
-    refine ⟨?_, horder⟩
-    apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hnn
+        (fun ap hap ↦ (hsummand ap hap).interl hh0 (hh.ne_zero_and_splits hh0).2) hnn
+    refine ⟨.of_nonnegCoeffs_eq_zero_or_splits (HasNonnegCoeffs.weightedSum l hnonneg hnn) ?_,
+      horder⟩
     rcases horder with hzero | hhzero | hstrict
     · exact Or.inl hzero
-    · exact False.elim (hh0 hhzero)
+    · exact absurd hhzero hh0
     · exact Or.inr hstrict.1.2
 
 /-- Every nonnegative root-deletion expansion yields ordered PF images on

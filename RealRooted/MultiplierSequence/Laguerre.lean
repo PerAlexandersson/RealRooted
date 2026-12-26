@@ -47,18 +47,9 @@ theorem isPFMultiplierSequence_natCast_add {r : ℝ} (hr : 0 ≤ r) :
     IsPFMultiplierSequence (fun k => (k : ℝ) + r) := by
   rw [isPFMultiplierSequence_iff_jensenPolynomial_isPF]
   intro n
-  rw [jensenPolynomial_eq_diagonalOperator_X_add_one_pow]
-  have hnn : HasNonnegCoeffs (diagonalOperator (fun k => (k : ℝ) + r) ((X + 1) ^ n)) := by
-    intro k
-    rw [coeff_diagonalOperator]
-    have hcoeff : 0 ≤ ((X + 1 : ℝ[X]) ^ n).coeff k := by
-      rw [add_pow, finsetSum_coeff]
-      refine Finset.sum_nonneg fun i _ => ?_
-      rw [one_pow, mul_one, ← Nat.cast_comm, ← C_eq_natCast, coeff_C_mul, coeff_X_pow]
-      split_ifs <;> positivity
-    positivity
-  refine IsPFPolynomial.of_realRooted_nonneg hnn ?_
-  rw [diagonalOperator_natCast_add]
+  refine IsPFPolynomial.of_realRooted_nonneg
+    (hasNonnegCoeffs_jensenPolynomial fun k => by positivity) ?_
+  rw [jensenPolynomial_eq_diagonalOperator_X_add_one_pow, diagonalOperator_natCast_add]
   rcases n with _ | m
   · simp [Splits.C r]
   · have hfac : X * derivative ((X + 1 : ℝ[X]) ^ (m + 1)) + C r * (X + 1) ^ (m + 1) =

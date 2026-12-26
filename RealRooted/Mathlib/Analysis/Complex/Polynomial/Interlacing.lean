@@ -257,27 +257,20 @@ theorem isLineInterlacedBy_neg_dir {β γ : ℂ} {f g : ℂ[X]} :
   intro δ ⟨hδ, hf, hg, hdeg, hfL, hgL, hinter⟩
   have hcoords : ∀ p : ℂ[X], p.sortedLineCoords β (-δ) =
       (p.sortedLineCoords β δ).reverse.map (- ·) := fun p ↦ by
-    rw [sortedLineCoords, sortedLineCoords, ← sort_le_map_neg, Multiset.map_map]
-    congr 1; apply Multiset.map_congr rfl; intro z _; simp [lineCoord_neg_dir]
+    simpa [sortedLineCoords, Function.comp_def] using sort_le_map_neg (p.roots.map (lineCoord β δ))
   refine ⟨neg_ne_zero.mpr hδ, hf, hg, hdeg,
     fun z hz ↦ (complexLine_neg_dir β δ).symm ▸ hfL z hz,
     fun z hz ↦ (complexLine_neg_dir β δ).symm ▸ hgL z hz, fun i hi hgi ↦ ?_⟩
-  have htf : (f.sortedLineCoords β δ).length = g.natDegree + 1 := by
-    rw [length_sortedLineCoords_eq_natDegree hf, hdeg]
-  have hsg : (g.sortedLineCoords β δ).length = g.natDegree :=
-    length_sortedLineCoords_eq_natDegree hg
-  have hi_deg : i < g.natDegree := by
-    rw [hcoords g, List.length_map, List.length_reverse, hsg] at hgi; exact hgi
-  set k := g.natDegree - 1 - i
-  have hk_f : k + 1 < (f.sortedLineCoords β δ).length := by lia
-  have hk_g : k < (g.sortedLineCoords β δ).length := by lia
-  obtain ⟨h1, h2⟩ := hinter k hk_f hk_g
-  simp only [hcoords f, hcoords g, List.getElem_map]
-  rw [getElem_reverse_of_eq _ htf (k := k + 1) (by lia) (by rw [List.length_reverse]; lia) hk_f,
-    getElem_reverse_of_eq _ hsg (k := k) (by lia) (by rw [List.length_reverse]; lia) hk_g,
-    getElem_reverse_of_eq _ htf (k := k) (by lia)
-      (by rw [List.length_reverse]; lia) (by lia)]
-  exact ⟨neg_le_neg h2, neg_le_neg h1⟩
+  have htf := hdeg ▸ length_sortedLineCoords_eq_natDegree (β := β) (γ := δ) hf
+  have hsg := length_sortedLineCoords_eq_natDegree (β := β) (γ := δ) hg
+  rw [hcoords g, List.length_map, List.length_reverse, hsg] at hgi
+  obtain ⟨h1, h2⟩ := hinter (g.natDegree - 1 - i) (by lia) (by lia)
+  simp only [hcoords f, hcoords g, List.getElem_map, List.getElem_reverse, htf, hsg]
+  refine ⟨neg_le_neg ?_, neg_le_neg ?_⟩
+  · convert h2 using 2
+    lia
+  · convert h1 using 2
+    lia
 /-- Criterion for `IsLineInterlacedBy` from strictly decreasing root-coordinate parameterizations
 `t : Fin (g.natDegree + 1) → ℝ` and `s : Fin g.natDegree → ℝ`. -/
 theorem isLineInterlacedBy_of_strictAnti {β γ : ℂ} {f g : ℂ[X]}
