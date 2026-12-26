@@ -61,23 +61,10 @@ private theorem inverse_cubic_ode {Y : ℝ⟦X⟧} {p d : ℝ}
     (heq : 3 * Y ^ 3 + 3 * C p * Y = X - C d) :
     (9 * (X - C d) ^ 2 + 12 * (C p) ^ 3) * derivative (derivative Y) +
       9 * (X - C d) * derivative Y - Y = 0 := by
-  have h₃ : derivative (3 : ℝ⟦X⟧) = 0 := by
-    rw [show (3 : ℝ⟦X⟧) = C (3 : ℝ) by exact (map_ofNat C _).symm, derivative_C]
-  have h₉ : derivative (9 : ℝ⟦X⟧) = 0 := by
-    rw [show (9 : ℝ⟦X⟧) = C (9 : ℝ) by exact (map_ofNat C _).symm, derivative_C]
-  have h₁ : (9 * Y ^ 2 + 3 * C p) * derivative Y = 1 := by
-    have h := congrArg (fun f : ℝ⟦X⟧ => derivative f) heq
-    simp only [map_add, map_sub, Derivation.leibniz, derivative_pow, derivative_X, derivative_C,
-      h₃, smul_eq_mul, mul_zero, zero_add, sub_zero] at h
-    norm_num at h
-    linear_combination h
-  have h₂ : (9 * Y ^ 2 + 3 * C p) * derivative (derivative Y) +
-      18 * Y * (derivative Y) ^ 2 = 0 := by
-    have h := congrArg (fun f : ℝ⟦X⟧ => derivative f) h₁
-    simp only [map_add, Derivation.leibniz, derivative_pow, derivative_C, derivative_one,
-      h₃, h₉, smul_eq_mul, mul_zero, add_zero] at h
-    norm_num at h
-    linear_combination h
+  have h₃ : derivative (3 : ℝ⟦X⟧) = 0 := by simpa using Derivation.map_natCast derivative 3
+  have h₁ := congrArg derivative heq
+  have h₂ := congrArg derivative h₁
+  simp [Derivation.leibniz, h₃] at h₁ h₂
   rw [← heq]
   linear_combination (3 * Y ^ 2 + C p) * (3 * Y ^ 2 + 4 * C p) * h₂ +
     (Y - 6 * (3 * Y ^ 2 + 4 * C p) * Y * derivative Y) * h₁

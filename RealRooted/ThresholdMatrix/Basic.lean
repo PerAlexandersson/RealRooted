@@ -197,24 +197,14 @@ theorem isRealRooted_sum_of_isInterlacingSeq0Nonneg
     (hfs_real : ∀ f ∈ fs, f ≠ 0 → (f ≠ 0 ∧ f.Splits))
     (hsum_ne : fs.sum ≠ 0) :
     fs.sum ≠ 0 ∧ fs.sum.Splits := by
-  have hstrict : IsInterlacingSeqNonneg (fs.filter (· ≠ 0)) :=
-    hfs.filter_ne_zero_of_realRooted hfs_real
-  have hfilter_ne : fs.filter (· ≠ 0) ≠ [] := by
-    intro hnil
-    have hsum_filter : (fs.filter (· ≠ 0)).sum = fs.sum := sum_filter_ne_zero fs
-    have hsum_zero : (fs.filter (· ≠ 0)).sum = 0 := by simpa using congrArg List.sum hnil
-    exact hsum_ne (hsum_filter.symm.trans hsum_zero)
   have hlen_pos : 0 < (fs.filter (· ≠ 0)).length := by
-    cases hfilter : fs.filter (· ≠ 0) with
-    | nil => exact False.elim (hfilter_ne hfilter)
-    | cons _ _ => simp
-  have hsum_rr :=
-    isRealRooted_staircaseSum_of_isInterlacingSeqNonneg
-      (fs := fs.filter (· ≠ 0)) (m := 0) hstrict hlen_pos
-  have hsum_rr' :
-      (fs.filter (· ≠ 0)).sum ≠ 0 ∧ (fs.filter (· ≠ 0)).sum.Splits := by
-    simpa [staircaseSum] using hsum_rr
-  rwa [← sum_filter_ne_zero fs]
+    rw [List.length_pos_iff]
+    intro hnil
+    exact hsum_ne ((sum_filter_ne_zero fs).symm.trans (by rw [hnil, List.sum_nil]))
+  have hsum_rr := isRealRooted_staircaseSum_of_isInterlacingSeqNonneg (m := 0)
+    (hfs.filter_ne_zero_of_realRooted hfs_real) hlen_pos
+  rw [← sum_filter_ne_zero fs]
+  simpa [staircaseSum] using hsum_rr
 
 /-! ## Finite-entry shape helpers -/
 

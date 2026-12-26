@@ -50,27 +50,20 @@ private theorem continuousOn_fractionalEulerKernel (s : ℝ) :
 private theorem integrableOn_fractionalEulerKernel_Ioc {s : ℝ} (hs : s < 2) :
     IntegrableOn (fractionalEulerKernel s) (Ioc 0 1) := by
   apply IntegrableOn.congr_set_ae (t := Ioo 0 1) _ Ioo_ae_eq_Ioc.symm
-  have hbound : IntegrableOn (fun h : ℝ => h ^ (1 - s) / 2) (Ioo 0 1) := by
-    apply Integrable.div_const
-    change IntegrableOn (fun h : ℝ => h ^ (1 - s)) (Ioo 0 1)
-    rw [intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one]
-    linarith
+  have hbound := ((intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).2
+    (by linarith : -1 < 1 - s)).div_const 2
   refine hbound.mono'
     (((continuousOn_fractionalEulerKernel s).mono Ioo_subset_Ioi_self).aestronglyMeasurable
-      measurableSet_Ioo) ?_
-  apply ae_restrict_of_forall_mem measurableSet_Ioo
-  intro h hh
+      measurableSet_Ioo) (ae_restrict_of_forall_mem measurableSet_Ioo fun h hh => ?_)
   rw [Real.norm_of_nonneg (fractionalEulerKernel_pos s hh.1).le]
-  have he := Real.exp_le_one_add_add_sq_div_two_of_nonpos (neg_nonpos.mpr hh.1.le)
-  have hp : h ^ 2 * h ^ (-1 - s) = h ^ (1 - s) := by
+  have hp : h ^ (1 - s) = h ^ 2 * h ^ (-1 - s) := by
     rw [← Real.rpow_natCast h 2, ← Real.rpow_add hh.1]
-    congr 1
-    ring
-  calc
-    fractionalEulerKernel s h ≤ (h ^ 2 / 2) * h ^ (-1 - s) := by
-      apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg hh.1.le _)
-      nlinarith
-    _ = h ^ (1 - s) / 2 := by rw [div_mul_eq_mul_div, hp]
+    ring_nf
+  have := mul_le_mul_of_nonneg_right
+    (Real.exp_le_one_add_add_sq_div_two_of_nonpos (neg_nonpos.mpr hh.1.le))
+    (Real.rpow_nonneg hh.1.le (-1 - s))
+  unfold fractionalEulerKernel
+  nlinarith
 
 /-- The linear bound at infinity gives integrability on `(1,∞)` for `s > 1`. -/
 private theorem integrableOn_fractionalEulerKernel_Ioi_one {s : ℝ} (hs : 1 < s) :

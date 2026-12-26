@@ -503,21 +503,11 @@ theorem isNegativeSimple_of_sign_changes_nonneg
     (hsign : ∀ (k : ℕ) (hk : k + 1 < d),
       p.eval (r ⟨k, by lia⟩) * p.eval (r ⟨k + 1, hk⟩) < 0) :
     IsNegativeSimple p := by
-  have hsplits := splits_of_sign_changes_with_left_endpoint
-    hd hp hdegree hlc r hr hfirst hsign
-  have hsimple := hasSimpleRoots_of_sign_changes_with_left_endpoint
-    hd hp hdegree hlc r hr hfirst hsign
-  have hstrict : ∀ x ∈ p.roots, x < 0 := by
-    intro x hx
-    have hx_nonpos := roots_nonpos_of_hasNonnegCoeffs hnonneg x hx
-    have hxne : x ≠ 0 := by
-      intro hxzero
-      subst x
-      have hroot := (mem_roots hp).mp hx
-      rw [Polynomial.IsRoot.def] at hroot
-      linarith
-    exact lt_of_le_of_ne hx_nonpos hxne
-  exact ⟨hp, hsplits, hsimple, hlc, hstrict⟩
+  refine ⟨hp, splits_of_sign_changes_with_left_endpoint hd hp hdegree hlc r hr hfirst hsign,
+    hasSimpleRoots_of_sign_changes_with_left_endpoint hd hp hdegree hlc r hr hfirst hsign, hlc,
+    fun x hx => (roots_nonpos_of_hasNonnegCoeffs hnonneg x hx).lt_of_ne ?_⟩
+  rintro rfl
+  exact hp0.ne' ((mem_roots hp).mp hx)
 
 private theorem isNegativeSimple_generalStep_of_certificate
     (κ a b u v : ℝ) (q : ℝ[X]) (m : ℕ)

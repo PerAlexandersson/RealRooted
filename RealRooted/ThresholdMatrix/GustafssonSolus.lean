@@ -389,17 +389,8 @@ private lemma finChoices_local_of_fin {m : ℕ}
       ((finChoices m phi delete).get ⟨n + 1, hn⟩).2 = true := by
   intro n hn heq hdel
   have hn_m : n < m := by simpa [length_finChoices] using hn
-  let i : Fin m := ⟨n, hn_m⟩
-  have hleft : (i.castSucc : Fin (m + 1)) = Fin.cast (length_finChoices m phi delete)
-      ⟨n, Nat.lt_trans (Nat.lt_succ_self n) hn⟩ := Fin.ext rfl
-  have hright : (i.succ : Fin (m + 1)) =
-      Fin.cast (length_finChoices m phi delete) ⟨n + 1, hn⟩ := Fin.ext rfl
-  have heq' : phi (⟨n, hn_m⟩ : Fin m).castSucc = phi (⟨n, hn_m⟩ : Fin m).succ := by
-    rwa [get_finChoices, get_finChoices, ← hleft, ← hright] at heq
-  have hdel' : delete (⟨n, hn_m⟩ : Fin m).castSucc = true := by
-    rwa [get_finChoices, ← hleft] at hdel
-  rw [get_finChoices, ← hright]
-  exact hlocal ⟨n, hn_m⟩ heq' hdel'
+  simp only [get_finChoices] at heq hdel ⊢
+  exact hlocal ⟨n, hn_m⟩ heq hdel
 
 /-- Gustafsson--Solus Lemma 3.4 in finite-indexed row-choice form.
 

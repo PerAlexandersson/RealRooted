@@ -205,24 +205,13 @@ theorem hasCommonInterleaver_zipWith_mul_reverse_of_interlacingSeqNonneg
     (hfs : IsInterlacingSeqNonneg fs)
     (hgs : IsInterlacingSeqNonneg gs) :
     HasCommonInterleaver (fs.zipWith (· * ·) gs.reverse) := by
-  let ps := fs.zipWith (· * ·) gs.reverse
-  have hpair : PairwiseHasCommonInterleaver ps := by
-    simpa [ps] using
-      pairwiseHasCommonInterleaver_zipWith_mul_reverse_of_interlacingSeqNonneg
-        (fs := fs) (gs := gs) hlen hfs hgs
-  have hrr : ∀ p ∈ ps, p.Splits := by
-    simpa [ps] using
-      splits_of_mem_zipWith_mul
-        (row := fs) (fs := gs.reverse)
-        (fun p hp => hfs.splits hp)
-        (splits_reverse_of_interlacingSeqNonneg hgs)
-  have hpos : ∀ p ∈ ps, HasPosLeadingCoeff p := by
-    simpa [ps] using
-      posLeadingCoeff_of_mem_zipWith_mul
-        (row := fs) (fs := gs.reverse)
-        hfs.posLeadingCoeff
-        (posLeadingCoeff_reverse_of_interlacingSeqNonneg hgs)
-  exact hasCommonInterleaver_of_pairwiseHasCommonInterleaver hrr hpos hpair
+  exact hasCommonInterleaver_of_pairwiseHasCommonInterleaver
+    (splits_of_mem_zipWith_mul (row := fs) (fs := gs.reverse)
+      (fun p hp => hfs.splits hp) (splits_reverse_of_interlacingSeqNonneg hgs))
+    (posLeadingCoeff_of_mem_zipWith_mul (row := fs) (fs := gs.reverse)
+      hfs.posLeadingCoeff (posLeadingCoeff_reverse_of_interlacingSeqNonneg hgs))
+    (pairwiseHasCommonInterleaver_zipWith_mul_reverse_of_interlacingSeqNonneg
+      (fs := fs) (gs := gs) hlen hfs hgs)
 
 /-- Brändén's Lemma 7.8.3: the reversed product-sum of two interlacing
 nonnegative families is real-rooted.

@@ -113,23 +113,15 @@ private theorem isLaguerrePolya_of_aeval_mul {p : ℝ[X]} (hp : p.Splits) :
   | mem p hp =>
     rcases hp with ⟨a, rfl⟩ | ⟨a, rfl⟩
     · intro g ha _ hfg
-      have ha' : a ≠ 0 := by simpa only [ne_eq, C_eq_zero] using ha
-      simp only [aeval_C, coe_algebraMap] at hfg
-      simpa only [← mul_assoc, ← ofReal_mul, inv_mul_cancel₀ ha', ofReal_one, one_mul]
-        using hfg.const_mul_real a⁻¹
+      simpa [C_ne_zero.mp ha] using hfg.const_mul_real a⁻¹
     · intro g _ hg hfg
-      simp only [map_add, aeval_X, aeval_C, coe_algebraMap] at hfg
-      apply IsLaguerrePolya.of_sub_mul (-a) _ hg
-      simpa only [ofReal_neg, sub_neg_eq_add] using hfg
-  | one =>
-    intro g _ _ hfg
-    simpa only [map_one, one_mul] using hfg
+      exact IsLaguerrePolya.of_sub_mul (-a) (by simpa using hfg) hg
+  | one => simp
   | mul p q _ _ ihp ihq =>
     intro g hpq hg hfg
-    apply ihq g (right_ne_zero_of_mul hpq) hg
-    apply ihp (fun z => aeval z q * g z) (left_ne_zero_of_mul hpq)
-      (q.differentiable_aeval.mul hg)
-    simpa only [map_mul, mul_assoc] using hfg
+    exact ihq g (right_ne_zero_of_mul hpq) hg <| ihp (fun z => aeval z q * g z)
+      (left_ne_zero_of_mul hpq) (q.differentiable_aeval.mul hg)
+      (by simpa only [map_mul, mul_assoc] using hfg)
 
 /-- An entire cofactor of a nonzero real splitting polynomial remains Laguerre–Pólya. -/
 theorem IsLaguerrePolya.of_aeval_mul {p : ℝ[X]} {g : ℂ → ℂ}

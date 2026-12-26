@@ -94,27 +94,18 @@ theorem leadingCoeff_mul_eval_pos {p : ℝ[X]} (hp : IsRealRootedIn (Iic 0) p) {
 theorem isRealRootedIn_Iic_sub_C_of_mem_Icc {g : ℝ[X]} (hg : g.natDegree ≠ 0) {a b r : ℝ}
     (hr : r ∈ Icc a b) (ha : IsRealRootedIn (Iic 0) (g - C a))
     (hb : IsRealRootedIn (Iic 0) (g - C b)) : IsRealRootedIn (Iic 0) (g - C r) := by
-  have hne : g - C r ≠ 0 := by
-    intro h
-    apply hg
-    have := congrArg natDegree h
-    rwa [natDegree_sub_C, natDegree_zero] at this
+  have hne : g - C r ≠ 0 := fun h => hg (by simpa using congrArg natDegree h)
   refine ⟨hne, splits_sub_C_of_mem_Icc hg hr ha.splits hb.splits, fun t ht ↦ ?_⟩
   by_contra hpos
   have ht0 : 0 < t := lt_of_not_ge hpos
-  have hroot : g.eval t = r := by
-    have := (mem_roots hne).1 ht
-    simpa [sub_eq_zero] using this
-  have hlc : ∀ s : ℝ, (g - C s).leadingCoeff = g.leadingCoeff := fun s ↦ by
-    refine leadingCoeff_sub_of_degree_lt ?_
-    exact degree_C_le.trans_lt (natDegree_pos_iff_degree_pos.mp (by lia))
+  have hroot : g.eval t = r := by simpa [sub_eq_zero] using (mem_roots hne).1 ht
+  have hlc (s : ℝ) : (g - C s).leadingCoeff = g.leadingCoeff :=
+    leadingCoeff_sub_of_degree_lt (degree_C_le.trans_lt (natDegree_pos_iff_degree_pos.mp (by lia)))
   have h1 := leadingCoeff_mul_eval_pos ha ht0
   have h2 := leadingCoeff_mul_eval_pos hb ht0
   rw [hlc, eval_sub, eval_C, hroot] at h1 h2
-  rcases lt_trichotomy g.leadingCoeff 0 with h | h | h
-  · nlinarith [hr.1]
-  · simp [h] at h1
-  · nlinarith [hr.2]
+  rcases pos_and_pos_or_neg_and_neg_of_mul_pos h1 with ⟨hl, _⟩ | ⟨hl, _⟩ <;>
+    nlinarith [hr.1, hr.2]
 
 /-- **Degree bookkeeping.**  For a nonconstant `g` and a real-rooted input `p`, the image `S_g p`
 is nonzero, `deg S_g p = deg p * deg g` and `lc S_g p = lc p * lc g ^ deg p`. -/
