@@ -65,29 +65,17 @@ theorem exists_isPFPolynomial_fPolynomial_eq {p : ℝ[X]} {n : ℕ}
     (hroots : ∀ r ∈ p.roots, r ∈ Icc (-1 : ℝ) 0) :
     ∃ q : ℝ[X], q.natDegree ≤ n ∧ IsPFPolynomial q ∧
       p = fPolynomial n q := by
-  let q := p.cayleyTransform n
-  have hqnn : HasNonnegCoeffs q :=
-    hasNonnegCoeffs_cayleyTransform_of_roots_mem_Icc hp hdeg hpos.le hroots
-  have hqs : q.Splits := cayleyTransform_splits_real hp hdeg
-  have hqdeg : q.natDegree ≤ n := by
-    dsimp [q]
-    rw [Polynomial.cayleyTransform_eq_rootFactorProduct hp hdeg]
-    refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
-    refine (Polynomial.natDegree_multiset_prod_le _).trans ?_
-    rw [Multiset.map_map]
-    calc
-      (p.roots.map (fun r => ((1 + C r) * X - C r).natDegree)).sum ≤
-          (p.roots.map (fun _ => 1)).sum := by
-            apply Multiset.sum_map_le_sum_map
-            intro r hr
-            compute_degree!
-      _ = p.roots.card := by simp
-      _ = n := by rw [← hp.natDegree_eq_card_roots, hdeg]
-  refine ⟨q, hqdeg, IsPFPolynomial.of_realRooted_nonneg hqnn hqs, ?_⟩
-  have hexp := bernsteinExpansion_cayleyTransform_of_roots_mem_Icc
-    hp hdeg hpos.le hroots
+  have hqdeg : (p.cayleyTransform n).natDegree ≤ n := by
+    rw [Polynomial.cayleyTransform_eq_sum hdeg.le]
+    refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
+    have := Finset.mem_range.mp hk
+    compute_degree
+    lia
+  refine ⟨_, hqdeg, IsPFPolynomial.of_realRooted_nonneg
+    (hasNonnegCoeffs_cayleyTransform_of_roots_mem_Icc hp hdeg hpos.le hroots)
+    (cayleyTransform_splits_real hp hdeg), ?_⟩
   rw [fPolynomial_eq_bernsteinExpansion]
-  exact hexp.1
+  exact (bernsteinExpansion_cayleyTransform_of_roots_mem_Icc hp hdeg hpos.le hroots).1
 
 /-- Conjugacy of an affine Euler shift through `fPolynomial`:
 `F_n ((theta + a) p) = (a - nX) F_n(p) + X(1+X) F_n(p)'`. -/

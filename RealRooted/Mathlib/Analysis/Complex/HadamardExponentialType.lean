@@ -159,23 +159,15 @@ private theorem exists_gap (M : Finset ℝ) (a : ℝ) :
   have hε0 : 0 < ε := by positivity
   by_contra hcon
   push Not at hcon
-  have hsub : Set.Icc a (a + 1) ⊆ ⋃ m ∈ M, Set.Ioo (m - ε) (m + ε) := by
-    intro R hR
+  have hsub : Set.Icc a (a + 1) ⊆ ⋃ m ∈ M, Metric.ball m ε := fun R hR => by
     obtain ⟨m, hm, hlt⟩ := hcon R hR
-    simp only [Set.mem_iUnion]
-    rw [abs_lt] at hlt
-    exact ⟨m, hm, by constructor <;> linarith⟩
-  have h1 := MeasureTheory.measure_mono (μ := MeasureTheory.volume) hsub
-  have h2 := MeasureTheory.measure_biUnion_finset_le (μ := MeasureTheory.volume) M
-    (fun m => Set.Ioo (m - ε) (m + ε))
-  have h3 : ∑ m ∈ M, MeasureTheory.volume (Set.Ioo (m - ε) (m + ε)) =
-      ENNReal.ofReal ((M.card : ℝ) * (2 * ε)) := by
-    simp only [Real.volume_Ioo]
-    rw [Finset.sum_congr rfl (g := fun _ => ENNReal.ofReal (2 * ε)) (fun m _ => by ring_nf),
-      Finset.sum_const, nsmul_eq_mul, ENNReal.ofReal_mul (Nat.cast_nonneg _),
-        ENNReal.ofReal_natCast]
-  have h4 := h1.trans (h2.trans h3.le)
-  rw [Real.volume_Icc, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h4
+    simpa only [Set.mem_iUnion, Metric.mem_ball, Real.dist_eq] using ⟨m, hm, hlt⟩
+  have h4 := (MeasureTheory.measure_mono (μ := MeasureTheory.volume) hsub).trans
+    (MeasureTheory.measure_biUnion_finset_le (μ := MeasureTheory.volume) M
+      fun m => Metric.ball m ε)
+  simp only [Real.volume_ball, Finset.sum_const, nsmul_eq_mul, Real.volume_Icc] at h4
+  rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _),
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at h4
   have h5 : (M.card : ℝ) * (2 * ε) < 1 := by
     rw [hε]
     field_simp
@@ -391,32 +383,22 @@ theorem exists_eq_exp_mul_tprod_of_norm_le_exp {f : ℂ → ℂ} (hf : Different
     ∃ a : ℂ, ∀ w : ℂ, Multipliable (fun k => weierstrassFactorOne (w / z k)) ∧
       f w = Complex.exp (a * w) * ∏' k, weierstrassFactorOne (w / z k) := by
   classical
-  have hf0 : f 0 ≠ 0 := by rw [h0]; exact one_ne_zero
+  have hf0 : f 0 ≠ 0 := by simp [h0]
   have hz0 := zero_enumeration_ne_zero hf hf0 hz
   obtain ⟨A, hA⟩ := hf.zero_count_le hf0 h
-  have hcount : ∀ s : Finset ℕ, ∀ r : ℝ, 1 ≤ r →
-      ((s.filter (fun k => ‖z k‖ ≤ r)).card : ℝ) ≤ A * r := by
-    intro s r hr
-    have h1 := count_le_divisor hf hf0 hz s r
-    have h2 : ((s.filter (fun k => ‖z k‖ ≤ r)).card : ℝ) ≤
-        ((∑ᶠ u, MeromorphicOn.divisor f (Metric.closedBall 0 r) u : ℤ) : ℝ) := by
-      exact_mod_cast h1
-    exact h2.trans (hA r hr)
-  have hs2 : Summable fun k => ‖z k‖⁻¹ ^ 2 := by
-    have := hf.summable_zeros_rpow hf0 h hz (ε := 1) one_pos
-    refine this.congr fun k => ?_
-    rw [Real.rpow_neg (norm_nonneg _), inv_pow]
-    norm_num
-  have hS : Summable fun k => ‖z k‖ ^ (-(3 / 2 : ℝ)) := by
-    have := hf.summable_zeros_rpow hf0 h hz (ε := 1 / 2) (by norm_num)
-    refine this.congr fun k => ?_
-    norm_num
-  obtain ⟨P, hPd, hPprod, hP0, hPord⟩ := Complex.exists_entire_prod_genus_one hz0 hs2
-  have hlow := lower_bound_prod hz0 hcount hS (fun w => hPprod.hasProd (Set.mem_univ w))
+  have hcount (s : Finset ℕ) (r : ℝ) (hr : 1 ≤ r) :
+      ((s.filter (fun k => ‖z k‖ ≤ r)).card : ℝ) ≤ A * r :=
+    (by exact_mod_cast count_le_divisor hf hf0 hz s r :
+      _ ≤ ((∑ᶠ u, MeromorphicOn.divisor f (Metric.closedBall 0 r) u : ℤ) : ℝ)).trans (hA r hr)
+  obtain ⟨P, hPd, hPprod, hP0, hPord⟩ := Complex.exists_entire_prod_genus_one hz0
+    ((hf.summable_zeros_rpow hf0 h hz (ε := 1) one_pos).congr fun k => by
+      norm_num [Real.rpow_neg (norm_nonneg _)])
+  have hP w := hPprod.hasProd (Set.mem_univ w)
+  have hlow := lower_bound_prod hz0 hcount
+    ((hf.summable_zeros_rpow hf0 h hz (ε := 1 / 2) (by norm_num)).congr fun k => by norm_num) hP
   obtain ⟨a, ha⟩ := eq_exp_mul_of_lower_bound hf hPd h0 hP0 h
     (fun w => by rw [hz, hPord]) hlow
-  refine ⟨a, fun w => ⟨(hPprod.hasProd (Set.mem_univ w)).multipliable, ?_⟩⟩
-  rw [ha w, (hPprod.hasProd (Set.mem_univ w)).tprod_eq]
+  exact ⟨a, fun w => ⟨(hP w).multipliable, by rw [ha w, (hP w).tprod_eq]⟩⟩
 
 /-- The same for finitely many zeros: `f w = exp (a w) * ∏ i, (1 - w / z i)`. -/
 theorem exists_eq_exp_mul_prod_of_norm_le_exp {f : ℂ → ℂ} (hf : Differentiable ℂ f)

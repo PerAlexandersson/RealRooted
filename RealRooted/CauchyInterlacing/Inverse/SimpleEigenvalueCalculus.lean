@@ -341,31 +341,19 @@ theorem exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
     ∃ k : Fin m, hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm k) = r := by
   let b := hM.eigenvectorBasis
   have hex : ∃ a : Fin m, ⟪b a, w⟫_ℝ ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    apply hw
-    have hrepr := (b.sum_repr w).symm
-    simp only [OrthonormalBasis.repr_apply_apply] at hrepr
-    rw [hrepr]
-    exact Finset.sum_eq_zero fun a _ ↦ by rw [hall a, zero_smul]
+    by_contra! hall
+    exact hw (b.repr.map_eq_zero_iff.mp (PiLp.ext fun a ↦ (b.repr_apply_apply w a).trans (hall a)))
   obtain ⟨a, ha⟩ := hex
-  have hsym : M.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM
   have hba : M.toEuclideanLin (b a) = hM.eigenvalues a • b a :=
     (toEuclideanLin_eq_smul_iff M (b a) (hM.eigenvalues a)).mpr (hM.mulVec_eigenvectorBasis a)
-  have hrel : hM.eigenvalues a * ⟪b a, w⟫_ℝ = r * ⟪b a, w⟫_ℝ := by
-    calc hM.eigenvalues a * ⟪b a, w⟫_ℝ
-        = ⟪hM.eigenvalues a • b a, w⟫_ℝ := by rw [inner_smul_left, conj_trivial]
-      _ = ⟪M.toEuclideanLin (b a), w⟫_ℝ := by rw [hba]
-      _ = ⟪b a, M.toEuclideanLin w⟫_ℝ := hsym (b a) w
-      _ = ⟪b a, r • w⟫_ℝ := by rw [(toEuclideanLin_eq_smul_iff M w r).mpr heig]
-      _ = r * ⟪b a, w⟫_ℝ := by rw [inner_smul_right]
-  have hev : hM.eigenvalues a = r := mul_right_cancel₀ ha hrel
+  have hrel := isSymmetric_toEuclideanLin_iff.mpr hM (b a) w
+  rw [hba, (toEuclideanLin_eq_smul_iff M w r).mpr heig, inner_smul_left, inner_smul_right] at hrel
+  have hev : hM.eigenvalues a = r := mul_right_cancel₀ ha (by simpa using hrel)
   let e : Fin (Fintype.card (Fin m)) ≃ Fin m :=
     Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin m)))
-  let k : Fin m := Fin.cast (Fintype.card_fin m) (e.symm a).rev
-  refine ⟨k, ?_⟩
-  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by ext; simp [k]
-  rw [hcast, hM.eigenvaluesInc_rev_eq_eigenvalues₀, ← hM.eigenvalues_apply_equivOfCardEq,
+  refine ⟨Fin.cast (Fintype.card_fin m) (e.symm a).rev, ?_⟩
+  simp only [Fin.cast_cast, Fin.cast_refl, id_eq]
+  rw [hM.eigenvaluesInc_rev_eq_eigenvalues₀, ← hM.eigenvalues_apply_equivOfCardEq,
     e.apply_symm_apply, hev]
 
 private lemma eventually_eigenvaluesInc_near {m : ℕ}

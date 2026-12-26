@@ -72,27 +72,21 @@ private theorem exists_factor {m : ℝ} {p : ℝ[X]} (hd : p.natDegree ≠ 0)
     (hz : ∀ z : ℂ, aeval z p = 0 → z.im ≠ 0 → 4 * z.im ^ 2 ≤ 1 + 4 * m - 4 * z.re) :
     ∃ g q : ℝ[X], p = g * q ∧ g.Monic ∧ 0 < g.natDegree ∧
       IsPFPolynomial (basisTransform touchard (g.comp (X + C m))) := by
-  obtain ⟨z, hzp⟩ := IsAlgClosed.exists_aeval_eq_zero ℂ p
-    (degree_ne_of_natDegree_ne hd)
+  obtain ⟨z, hzp⟩ := IsAlgClosed.exists_aeval_eq_zero ℂ p (degree_ne_of_natDegree_ne hd)
   by_cases hi : z.im = 0
-  · have hzr : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hi]
-    have hre : p.IsRoot z.re := by
-      apply isRoot_of_aeval_algebraMap_eq_zero (S := ℂ)
-      simpa only [Complex.coe_algebraMap, ← hzr] using hzp
+  · have hzr : (z.re : ℂ) = z := Complex.ext (by simp) (by simp [hi])
+    have hre : p.IsRoot z.re := isRoot_of_aeval_algebraMap_eq_zero (S := ℂ)
+      (by simpa only [Complex.coe_algebraMap, hzr] using hzp)
     obtain ⟨q, hq⟩ := (dvd_iff_isRoot).mpr hre
-    exact ⟨X - C z.re, q, hq, monic_X_sub_C _, by simp,
-      isPFPolynomial_linear (hr _ hre)⟩
+    exact ⟨X - C z.re, q, hq, monic_X_sub_C _, by simp, isPFPolynomial_linear (hr _ hre)⟩
   · obtain ⟨q, hq⟩ := p.quadratic_dvd_of_aeval_eq_zero_im_ne_zero hzp hi
-    have heq : X ^ 2 - C (2 * z.re) * X + C (‖z‖ ^ 2) =
-        (X - C z.re) ^ 2 + C (z.im ^ 2) := by
+    have hm := isMonicOfDegree_sub_add_two (2 * z.re) (‖z‖ ^ 2)
+    refine ⟨_, q, hq, hm.monic, two_pos.trans_eq hm.natDegree_eq.symm, ?_⟩
+    rw [show X ^ 2 - C (2 * z.re) * X + C (‖z‖ ^ 2) = (X - C z.re) ^ 2 + C (z.im ^ 2) by
       rw [Complex.sq_norm, Complex.normSq_apply]
-      simp only [map_add, map_mul, map_ofNat, pow_two]
-      ring
-    refine ⟨_, q, hq, (isMonicOfDegree_sub_add_two _ _).monic, ?_, ?_⟩
-    · rw [(isMonicOfDegree_sub_add_two (2 * z.re) (‖z‖ ^ 2)).natDegree_eq]
-      norm_num
-    · rw [heq]
-      exact isPFPolynomial_quadratic (hz z hzp hi)
+      simp only [map_add, map_mul, map_pow, map_ofNat]
+      ring]
+    exact isPFPolynomial_quadratic (hz z hzp hi)
 
 /-- The translated Touchard image is PF under the closed root bounds of
 Brenti--Royle--Wagner, Theorem 4.7. -/

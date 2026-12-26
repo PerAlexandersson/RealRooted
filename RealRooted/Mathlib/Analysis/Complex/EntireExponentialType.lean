@@ -204,29 +204,22 @@ theorem exists_log_of_ne_zero {f : ℂ → ℂ} (hf : Differentiable ℂ f)
   set q : ℂ → ℂ := fun z => _root_.deriv f z / f z
   have hq : Differentiable ℂ q := (differentiable_deriv hf).div hf h0
   set G : ℂ → ℂ := fun w => Complex.wedgeIntegral 0 w q
-  have hG : ∀ z, HasDerivAt G (q z) z := by
-    intro z
-    have hz : z ∈ Metric.ball (0 : ℂ) (‖z‖ + 1) := by
-      rw [mem_ball_zero_iff]
-      linarith
-    exact Complex.IsConservativeOn.hasDerivAt_wedgeIntegral hq.continuous.continuousOn hz
-      hq.differentiableOn.isConservativeOn
-  have hGd : Differentiable ℂ G := fun z => (hG z).differentiableAt
+  have hG : ∀ z, HasDerivAt G (q z) z := fun z =>
+    Complex.IsConservativeOn.hasDerivAt_wedgeIntegral hq.continuous.continuousOn
+      (mem_ball_zero_iff.2 (lt_add_one ‖z‖)) hq.differentiableOn.isConservativeOn
   set F : ℂ → ℂ := fun z => f z * Complex.exp (-G z)
   have hFd : ∀ z, HasDerivAt F (_root_.deriv f z * Complex.exp (-G z) +
       f z * (Complex.exp (-G z) * (-q z))) z := fun z =>
     (hf z).hasDerivAt.mul ((hG z).neg.cexp)
-  have hF0 : ∀ z, _root_.deriv F z = 0 := by
-    intro z
-    rw [(hFd z).deriv]
-    simp only [q]
-    field_simp [h0 z]
-    ring
   have hFc : ∀ z, F z = F 0 := fun z =>
-    is_const_of_deriv_eq_zero (fun z => (hFd z).differentiableAt) hF0 z 0
-  have hF0ne : F 0 ≠ 0 := mul_ne_zero (h0 0) (Complex.exp_ne_zero _)
-  refine ⟨fun z => G z + Complex.log (F 0), hGd.add_const _, fun z => ?_⟩
-  rw [Complex.exp_add, Complex.exp_log hF0ne, ← hFc z]
+    is_const_of_deriv_eq_zero (fun z => (hFd z).differentiableAt) (fun z => by
+      simp only [(hFd z).deriv, q]
+      field_simp [h0 z]
+      ring) z 0
+  refine ⟨fun z => G z + Complex.log (F 0), fun z => (hG z).differentiableAt.add_const _,
+    fun z => ?_⟩
+  rw [Complex.exp_add,
+    Complex.exp_log (show F 0 ≠ 0 from mul_ne_zero (h0 0) (Complex.exp_ne_zero _)), ← hFc z]
   simp only [F, Complex.exp_neg]
   field_simp [Complex.exp_ne_zero (G z)]
 

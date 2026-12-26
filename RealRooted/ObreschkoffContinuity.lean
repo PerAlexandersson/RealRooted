@@ -103,23 +103,16 @@ theorem exists_complex_aroot_near_right_family
     (hcoeff_bound : (μ / (μ + 1)) * (coeffSumRange f + coeffSumRange g) < ε) :
     ∃ w : ℂ, w ∈ (f + C μ * g).aroots ℂ ∧
       ‖z - w‖ < ((f.natDegree + 1) * ε) ^ ((f.natDegree : ℝ)⁻¹) * max ‖z‖ 1 := by
-  let t : ℝ := μ⁻¹
-  have ht : 0 < t := by positivity
-  have hμ_ne : μ ≠ 0 := ne_of_gt hμ
-  have hμ1_ne : μ + 1 ≠ 0 := by positivity
-  have hcoeff_bound_left : (t + 1)⁻¹ * (coeffSumRange f + coeffSumRange g) < ε := by
-    have hcalc : (t + 1)⁻¹ = μ / (μ + 1) := by grind
-    lia
-  obtain ⟨w, hw_left_root, hw_dist⟩ :=
-    exists_complex_aroot_near_left_family
-      (hfg := hfg) (hz := hz) hf_monic hg_monic hdeg ht hcoeff_bound_left
-  have hscale :
-      f + C μ * g = C μ * (C t * f + g) := by
-    ext n
-    simp [t]
-    grind
-  have hw_right_root : w ∈ (f + C μ * g).aroots ℂ := by simp_all
-  grind
+  have hμ0 := hμ.ne'
+  have hb : (μ⁻¹ + 1)⁻¹ = μ / (μ + 1) := by
+    field_simp
+    ring
+  obtain ⟨w, hw, hd⟩ := exists_complex_aroot_near_left_family hfg hz hf_monic hg_monic hdeg
+    (inv_pos.2 hμ) (hb ▸ hcoeff_bound)
+  refine ⟨w, ?_, hd⟩
+  rwa [show f + C μ * g = C μ * (C μ⁻¹ * f + g) by
+    rw [mul_add, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hμ0, C_1, one_mul],
+    aroots_C_mul _ hμ0]
 
 /-- Right-family coefficient smallness can be achieved by choosing `μ > 0`
 small enough. -/

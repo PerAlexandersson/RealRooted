@@ -79,32 +79,17 @@ private theorem exists_leftmost_root_lt_roots_of_interlaces {f g : ℝ[X]}
     ∃ r₀, f.IsRoot r₀ ∧ (∀ t ∈ g.roots, r₀ < t) ∧
       ∀ r, f.IsRoot r → r₀ ≤ r := by
   obtain ⟨hf, hg, _, rs, ss, hrs_sorted, _, hrs_eq, hss_eq, hinter⟩ := hgf
-  have hrs_len : rs.length = f.natDegree :=
-    hf.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
-  have hrs_ne : rs ≠ [] := by grind
-  obtain ⟨r₀, rs', hrs_cons⟩ := List.exists_cons_of_ne_nil hrs_ne
-  have hr₀_root : f.IsRoot r₀ := by
-    apply (mem_roots hf.1).mp
-    rw [← hrs_eq, hrs_cons]
-    simp
-  have hinter_cons : ListInterlaces ss (r₀ :: rs') := by simpa [hrs_cons] using hinter
-  have hr₀_lt : ∀ t ∈ g.roots, r₀ < t := by
-    intro t ht
-    have ht_ss : t ∈ ss := by
-      apply Multiset.mem_coe.mp
-      rwa [hss_eq]
-    have hr₀_le_t := listInterlaces_all_ge ss rs' r₀ hinter_cons t ht_ss
-    refine lt_of_le_of_ne hr₀_le_t ?_
-    exact fun hEq => hno r₀ hr₀_root (hEq ▸ (mem_roots hg.1).mp ht)
-  refine ⟨r₀, hr₀_root, hr₀_lt, ?_⟩
-  intro r hr
-  have hr_mem : r ∈ rs := by
-    apply Multiset.mem_coe.mp
-    rw [hrs_eq]
-    exact (mem_roots hf.1).mpr hr
-  have hhead_eq : rs.head! = r₀ := by simp [hrs_cons]
-  rw [← hhead_eq]
-  exact hrs_sorted.head!_le hr_mem
+  have hrs_ne : rs ≠ [] := by
+    have := hf.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
+    grind
+  obtain ⟨r₀, rs', rfl⟩ := List.exists_cons_of_ne_nil hrs_ne
+  have hmem : ∀ r, f.IsRoot r ↔ r ∈ r₀ :: rs' := fun r => by
+    rw [← Multiset.mem_coe, hrs_eq, mem_roots hf.1]
+  refine ⟨r₀, (hmem _).2 (by simp), fun t ht => ?_, fun r hr => ?_⟩
+  · refine (listInterlaces_all_ge ss rs' r₀ hinter t ?_).lt_of_ne fun hEq => ?_
+    · rwa [← Multiset.mem_coe, hss_eq]
+    · exact hno r₀ ((hmem _).2 (by simp)) (hEq ▸ (mem_roots hg.1).mp ht)
+  · exact hrs_sorted.head!_le ((hmem r).1 hr)
 
 /-- Opposite signs against an interlacer force sign changes at consecutive roots. -/
 private theorem consecutive_eval_mul_neg_of_interlaces {f g F : ℝ[X]}

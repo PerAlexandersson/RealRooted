@@ -294,27 +294,17 @@ private theorem exists_interiorRootComplement
     ∃ s : ℝ[X], interiorRootProduct q * s = q ∧
       ∀ x : ℝ, 0 < x → x < 1 → s.eval x ≠ 0 := by
   let rootsI := q.roots.filter fun r => 0 < r ∧ r < 1
-  let P := (rootsI.map fun r => X - C r).prod
-  have hPle : rootsI ≤ q.roots := Multiset.filter_le _ _
-  have hPdvd : P ∣ q :=
-    (Multiset.prod_X_sub_C_dvd_iff_le_roots hq rootsI).mpr hPle
-  obtain ⟨s, hs⟩ := hPdvd
-  have hP : P ≠ 0 :=
-    (Polynomial.monic_multisetProd_X_sub_C rootsI).ne_zero
+  obtain ⟨s, hs⟩ := (Multiset.prod_X_sub_C_dvd_iff_le_roots hq rootsI).mpr
+    (Multiset.filter_le _ _)
+  have hP := (Polynomial.monic_multisetProd_X_sub_C rootsI).ne_zero
   have hs0 : s ≠ 0 := by grind
-  refine ⟨s, ?_, ?_⟩
-  · simpa only [interiorRootProduct, P, rootsI] using hs.symm
-  · intro x hx0 hx1 hsx
-    have hsroot : s.IsRoot x := by simpa only [Polynomial.IsRoot.def] using hsx
-    have hsMem : x ∈ s.roots :=
-      (Polynomial.mem_roots hs0).mpr hsroot
-    have hroots : q.roots = rootsI + s.roots := by
-      rw [hs, Polynomial.roots_mul (mul_ne_zero hP hs0),
-        Polynomial.roots_multiset_prod_X_sub_C]
-    have hcount := congrArg (fun u : Multiset ℝ => u.count x) hroots
-    simp [rootsI, hx0, hx1] at hcount
-    have hsCount := Multiset.count_pos.mpr hsMem
-    lia
+  refine ⟨s, by simpa only [interiorRootProduct, rootsI] using hs.symm, fun x hx0 hx1 hsx => ?_⟩
+  have hroots : q.roots = rootsI + s.roots := by
+    rw [hs, Polynomial.roots_mul (mul_ne_zero hP hs0), Polynomial.roots_multiset_prod_X_sub_C]
+  have hcount := congrArg (fun u : Multiset ℝ => u.count x) hroots
+  simp [rootsI, hx0, hx1] at hcount
+  have := Multiset.count_pos.mpr ((Polynomial.mem_roots hs0).mpr hsx)
+  lia
 
 private theorem interiorRootProduct_signedIntegral_pos
     {q : ℝ[X]} (hq : q ≠ 0) (hqOne : q.eval 1 ≠ 0)

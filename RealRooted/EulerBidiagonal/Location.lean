@@ -106,21 +106,14 @@ theorem exists_generalStep_roots_interlacing
     ∃ us : List ℝ, us.length = m + 1 ∧ ListInterlaces us (L :: (A ++ [0])) ∧
       us.Pairwise (· < ·) ∧ (↑us : Multiset ℝ) = (generalStep κ a b u v q).roots := by
   have hT := generalStep_natDegree_and_leadingCoeff κ a b u v q m hqdeg hq.2.2.2.1 hell
-  have hT0 := generalStep_eval_zero_pos κ a b u v q hκ ha hb hq
-  have hTne : generalStep κ a b u v q ≠ 0 := leadingCoeff_ne_zero.mp hT.2.ne'
-  have hsigns := generalStep_alternating_signs κ a b u v q m L A hAlen hLT hAsign hT0
-  have hsorted : (L :: (A ++ [0])).Pairwise (· ≤ ·) :=
-    (pairwise_lt_cons_append_zero hm hAlen hApair hAneg hLA).imp le_of_lt
   obtain ⟨us, hus_len, hint, hus_roots, hus_pair⟩ :=
     MaWang.exists_roots_strictly_interlacing_of_consecutive_signs
-      (F := generalStep κ a b u v q) hsorted (eval_mul_neg_of_alternating hsigns)
-  have hlen : us.length = m + 1 := by simp_all
-  have hnd : (↑us : Multiset ℝ).Nodup :=
-    Multiset.coe_nodup.mpr (List.Pairwise.imp (fun h => ne_of_lt h) hus_pair)
-  obtain ⟨hroots, _⟩ := roots_eq_of_nodup_of_natDegree_le hTne hnd
-    (fun x hx => hus_roots x (Multiset.mem_coe.mp hx)) (by
-      rw [Multiset.coe_card, hlen, hT.1])
-  exact ⟨us, hlen, hint, hus_pair, hroots.symm⟩
+      ((pairwise_lt_cons_append_zero hm hAlen hApair hAneg hLA).imp le_of_lt)
+      (eval_mul_neg_of_alternating (generalStep_alternating_signs κ a b u v q m L A hAlen hLT
+        hAsign (generalStep_eval_zero_pos κ a b u v q hκ ha hb hq)))
+  exact ⟨us, by simp_all, hint, hus_pair, (roots_eq_of_nodup_of_natDegree_le
+    (leadingCoeff_ne_zero.mp hT.2.ne') (Multiset.coe_nodup.mpr (hus_pair.imp ne_of_lt))
+    (fun x hx => hus_roots x (Multiset.mem_coe.mp hx)) (by simp_all)).1.symm⟩
 /-- Sign of the comparison polynomial at the roots of `T q`, given its root structure. -/
 theorem generalComparison_sign_of_comparison_roots
     (κ a b u v : ℝ) (q : ℝ[X]) (m : ℕ) (hq : IsNegativeSimple q) (hqdeg : q.natDegree = m)

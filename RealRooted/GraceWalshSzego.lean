@@ -285,11 +285,7 @@ theorem exists_eval_const_eq_of_mem_ball {n : ℕ} {P : MvPolynomial (Fin n) ℂ
   have hd : ∀ i, 1 * w i + I ≠ 0 := fun i => by simpa using add_I_ne_zero (hw i)
   have hζ' : (fun i => ((c + r) * w i + I * (c - r)) / (1 * w i + I)) = ζ := by
     ext i
-    have hne : (r : ℂ) - (ζ i - c) ≠ 0 := by
-      intro h
-      have := hζ i
-      rw [Metric.mem_ball, dist_eq_norm, ← sub_eq_zero.1 h, Complex.norm_real] at this
-      exact lt_irrefl _ (lt_of_le_of_lt (Real.le_norm_self r) this)
+    have hne : (r : ℂ) - (ζ i - c) ≠ 0 := fun h => by simpa [w, h] using hw i
     rw [div_eq_iff (hd i)]
     simp only [w]
     field_simp
@@ -297,16 +293,13 @@ theorem exists_eval_const_eq_of_mem_ball {n : ℕ} {P : MvPolynomial (Fin n) ℂ
   obtain ⟨u, hu, h⟩ :=
     exists_eval_multiaffineMobius_eq_zero hsym hma (c + r) (I * (c - r)) 1 I hw hd
   rw [hζ'] at h
-  have hu' : 1 * u + I ≠ 0 := by simpa using add_I_ne_zero hu
   rw [eval_multiaffineMobius _ _ _ _ (hma.sub (MvPolynomial.IsMultiaffine.C _)) _
-    (fun _ => hu')] at h
+    fun _ => by simpa using add_I_ne_zero hu] at h
   have hcay : ((c + r) * u + I * (c - r)) / (1 * u + I) = c + r * ((u - I) / (u + I)) := by
-    rw [one_mul] at hu' ⊢
-    field_simp
+    field_simp [add_I_ne_zero hu]
     ring
-  refine ⟨c + r * ((u - I) / (u + I)), cayley_mem_ball hr hu, ?_⟩
-  rw [← hcay]
-  simpa [sub_eq_zero, add_I_ne_zero hu] using h
+  refine ⟨_, cayley_mem_ball hr hu, ?_⟩
+  simpa [← hcay, sub_eq_zero, add_I_ne_zero hu] using h
 
 /-- If every member of a decreasing sequence of sets contains a root of a nonzero polynomial,
 then some root lies in all of them. -/

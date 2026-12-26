@@ -354,30 +354,16 @@ theorem exists_diagonalOperator_jacobiCoefficientPolynomial_iff
       ∃ r : ℕ, b = a + r := by
   constructor
   · rintro ⟨p, hp⟩
-    have hpEval :=
-      RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div
-        hb hp 0
-    simp only [risingFactorial_zero, div_one] at hpEval
     have hp0 : p ≠ 0 := by
-      intro hpz
-      rw [hpz, eval_zero] at hpEval
-      exact zero_ne_one hpEval
-    have hshift := mul_comp_X_add_C_eq_mul_of_diagonalOperator ha hb hp
-    have hdeg := natDegree_eq_sub_of_mul_comp_X_add_C_eq_mul hp0 hshift
-    refine ⟨p.natDegree, ?_⟩
-    linarith
+      rintro rfl
+      simpa using RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div hb hp 0
+    exact ⟨p.natDegree, by
+      linarith [natDegree_eq_sub_of_mul_comp_X_add_C_eq_mul hp0
+        (mul_comp_X_add_C_eq_mul_of_diagonalOperator ha hb hp)]⟩
   · rintro ⟨r, rfl⟩
-    refine ⟨eulerShiftMultiplierPolynomial a r, fun n ↦ ?_⟩
-    calc
-      jacobiCoefficientPolynomial n a (a + r) =
-          C (risingFactorial (a + 1) r)⁻¹ *
-            eulerShiftRange (a + 1) r
-              (jacobiCoefficientPolynomial n (a + r) (a + r)) :=
-        jacobiCoefficientPolynomial_eq_C_mul_eulerShiftRange a r n ha
-      _ = diagonalOperator
-            (fun k ↦ (eulerShiftMultiplierPolynomial a r).eval (k : ℝ))
-            (jacobiCoefficientPolynomial n (a + r) (a + r)) :=
-        (diagonalOperator_eulerShiftMultiplierPolynomial a r _).symm
+    exact ⟨eulerShiftMultiplierPolynomial a r, fun n ↦
+      (jacobiCoefficientPolynomial_eq_C_mul_eulerShiftRange a r n ha).trans
+        (diagonalOperator_eulerShiftMultiplierPolynomial a r _).symm⟩
 
 /-- Allowing a nonzero scalar depending on the row does not enlarge the
 class of row-independent polynomial Euler multipliers. -/

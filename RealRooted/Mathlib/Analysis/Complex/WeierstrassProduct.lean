@@ -219,27 +219,20 @@ theorem exists_entire_prod_genus_one {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 0)
         F 0 = 1 ∧
       ∀ w : ℂ, analyticOrderAt F w = Set.encard {k | z k = w} := by
   refine main_aux weierstrassFactorOne (by unfold weierstrassFactorOne; fun_prop)
-    (by simp [weierstrassFactorOne]) ?_
+    (by simp [weierstrassFactorOne])
+    (fun y hy => (by simpa [weierstrassFactorOne, sub_eq_zero] using hy : 1 = y).symm)
     (fun c hc => order_one_aux (q := fun x => -c⁻¹ * Complex.exp (x / c)) (by fun_prop)
       (by simp [hc, Complex.exp_ne_zero])
       (fun x => by unfold weierstrassFactorOne; field_simp; ring)) hz
-    (finite_aux hz (p := 2) hs.tendsto_atTop_zero) ?_
-  · intro y hy
-    unfold weierstrassFactorOne at hy
-    rcases mul_eq_zero.1 hy with h | h
-    · linear_combination -h
-    · exact absurd h (Complex.exp_ne_zero y)
-  intro R
-  refine ⟨fun k => R ^ 2 * ‖z k‖⁻¹ ^ 2, hs.mul_left _, ?_⟩
-  have ht : Tendsto (fun k => ‖z k‖⁻¹ ^ 2 * R ^ 2) atTop (𝓝 0) := by
-    simpa using hs.tendsto_atTop_zero.mul_const (R ^ 2)
-  filter_upwards [ht.eventually (gt_mem_nhds one_pos)] with k hk x hx
+    (finite_aux hz (p := 2) hs.tendsto_atTop_zero) fun R => ⟨fun k => R ^ 2 * ‖z k‖⁻¹ ^ 2,
+      hs.mul_left _, ?_⟩
+  filter_upwards [(by simpa using hs.tendsto_atTop_zero.mul_const (R ^ 2) :
+    Tendsto (fun k => ‖z k‖⁻¹ ^ 2 * R ^ 2) atTop (𝓝 0)).eventually (gt_mem_nhds one_pos)]
+    with k hk x hx
   rw [Metric.mem_ball, dist_zero_right] at hx
-  have hx2 : ‖x‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hx.le 2
-  have hn : ‖x / z k‖ = ‖x‖ * ‖z k‖⁻¹ := by rw [norm_div, div_eq_mul_inv]
   have hsq : ‖x / z k‖ ^ 2 ≤ R ^ 2 * ‖z k‖⁻¹ ^ 2 := by
-    rw [hn, mul_pow]; exact mul_le_mul_of_nonneg_right hx2 (by positivity)
-  have h1 : ‖x / z k‖ ≤ 1 := by nlinarith [norm_nonneg (x / z k)]
-  exact (norm_weierstrassFactorOne_sub_one_le h1).trans hsq
+    rw [norm_div, div_eq_mul_inv, mul_pow]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hx.le 2) (by positivity)
+  exact (norm_weierstrassFactorOne_sub_one_le (by nlinarith [norm_nonneg (x / z k)])).trans hsq
 
 end Complex

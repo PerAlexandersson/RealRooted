@@ -112,35 +112,16 @@ lemma isRoot_zero_of_idTransform_fixed_of_natDegree_lt {d : ℕ} {p : ℝ[X]}
 lemma exists_eq_X_mul_of_idTransform_fixed_of_natDegree_lt {d : ℕ} {p : ℝ[X]}
     (hfix : idTransform d p = p) (hdeg : p.natDegree < d) :
     ∃ q, p = X * q ∧ idTransform (d - 2) q = q := by
-  cases d with
-  | zero =>
-      lia
-  | succ d =>
-      cases d with
-      | zero =>
-          have hpdeg : p.natDegree ≤ 0 := by lia
-          have hp0 : p = 0 := by
-            calc
-              p = C (p.coeff 0) := Polynomial.eq_C_of_natDegree_le_zero hpdeg
-              _ = 0 := by simp [coeff_zero_eq_zero_of_idTransform_fixed_of_natDegree_lt hfix hdeg]
-          simp_all
-      | succ n =>
-          have hroot0 : p.IsRoot 0 :=
-            isRoot_zero_of_idTransform_fixed_of_natDegree_lt hfix hdeg
-          obtain ⟨q, hq0⟩ := dvd_iff_isRoot.mpr hroot0
-          have hq : p = X * q := by simp_all
-          have hqdeg : q.natDegree ≤ n := by
-            by_cases hqz : q = 0
-            · simp [hqz]
-            · simp_all
-          have hqdeg' : q.natDegree ≤ n + 1 := le_trans hqdeg (Nat.le_succ _)
-          have hstep1 : idTransform (n + 2) (X * q) = idTransform (n + 1) q := by
-            simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using
-              (idTransform_X_mul_succ (d := n + 1) (p := q) hqdeg')
-          have hstep2 : idTransform (n + 1) q = X * idTransform n q := by
-            simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using
-              (idTransform_of_natDegree_le_pred (d := n + 1) (Nat.succ_pos _) hqdeg)
-          simp_all
+  obtain ⟨q, rfl⟩ :=
+    X_dvd_iff.2 (coeff_zero_eq_zero_of_idTransform_fixed_of_natDegree_lt hfix hdeg)
+  refine ⟨q, rfl, ?_⟩
+  rcases eq_or_ne q 0 with rfl | hq
+  · simp [idTransform]
+  rw [natDegree_X_mul hq] at hdeg
+  obtain ⟨n, rfl⟩ : ∃ n, d = n + 2 := ⟨d - 2, by lia⟩
+  have hstep1 := idTransform_X_mul_succ (d := n + 1) (p := q) (by lia)
+  have hstep2 := idTransform_of_natDegree_le_pred (d := n + 1) (p := q) (Nat.succ_pos _) (by lia)
+  simp_all
 
 theorem isIdDecomposition_descend_of_lt_top
     {d : ℕ} {p a b : ℝ[X]}
