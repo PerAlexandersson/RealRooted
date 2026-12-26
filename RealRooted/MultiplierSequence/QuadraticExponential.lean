@@ -67,7 +67,7 @@ private theorem jensenPolynomial_truncatedOneStep_eq_factor
   simp [map_ofNat C 2]
   ring
 
-private lemma isPFPolynomial_jensenPolynomial_truncatedOneStep
+private theorem isPFPolynomial_jensenPolynomial_truncatedOneStep
     {d : ℕ} {s : ℝ} (hs : 0 ≤ s * (d * (d - 1) : ℕ))
     (hs_one : s * (d * (d - 1) : ℕ) ≤ 1) :
     IsPFPolynomial (jensenPolynomial d (truncatedOneStep d s)) := by
@@ -77,21 +77,14 @@ private lemma isPFPolynomial_jensenPolynomial_truncatedOneStep
   · rw [jensenPolynomial_truncatedOneStep]
     simpa using isPFPolynomial_X_add_one
   · let a : ℝ := s * ((d + 2) * (d + 2 - 1) : ℕ)
-    have ha : 0 ≤ a := hs
-    have ha_one : a ≤ 1 := hs_one
-    have hsqrt : 0 ≤ 1 - Real.sqrt a := by
-      rw [sub_nonneg]
-      exact Real.sqrt_le_one.mpr ha_one
+    have hsqrt : 0 ≤ 1 - Real.sqrt a := sub_nonneg.mpr (Real.sqrt_le_one.mpr hs_one)
     have hfactor :
         ((X + 1 : ℝ[X]) ^ 2 - C a * X ^ 2) =
           (C (1 - Real.sqrt a) * X + 1) *
             (C (1 + Real.sqrt a) * X + 1) := by
-      have hsqrt_sq : (Real.sqrt a) ^ 2 = a := Real.sq_sqrt ha
-      have hCa : C a = C (Real.sqrt a) ^ 2 := by rw [← map_pow, hsqrt_sq]
-      have hCsub : C (1 - Real.sqrt a) = 1 - C (Real.sqrt a) := by rw [map_sub, map_one]
-      have hCadd : C (1 + Real.sqrt a) = 1 + C (Real.sqrt a) := by rw [map_add, map_one]
-      rw [hCa, hCsub, hCadd]
-      ring_nf
+      have hCa : C a = C (Real.sqrt a) ^ 2 := by rw [← map_pow, Real.sq_sqrt hs]
+      rw [hCa, map_sub, map_add, map_one]
+      ring
     rw [jensenPolynomial_truncatedOneStep_eq_factor (by lia), hfactor]
     exact (isPFPolynomial_X_add_one.pow d).mul
       ((isPFPolynomial_C_mul_X_add_one hsqrt).mul

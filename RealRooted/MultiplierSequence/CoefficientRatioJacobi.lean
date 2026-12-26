@@ -88,25 +88,19 @@ theorem isPFPolynomial_of_paired_pochhammer_ratio
     (hratio : ∀ k < d,
       ((k : ℝ) + 1) * (b + k) * p.coeff (k + 1) =
         ρ * (((d : ℝ) - k) * (a + k)) * p.coeff k) : IsPFPolynomial p := by
-  have hcoeff : ∀ k ≤ d, 0 ≤ p.coeff k := by
-    intro k hk
-    induction k with
-    | zero => exact hzero
-    | succ k ih =>
-        have hklt : k < d := by lia
-        have hd : (1 : ℝ) ≤ d := by exact_mod_cast (by lia : 1 ≤ d)
-        have ha0 : 0 < a := by linarith
-        have hak : 0 ≤ a + k := by positivity
-        have hdk : 0 ≤ (d : ℝ) - k := sub_nonneg.mpr (by exact_mod_cast hklt.le)
-        have hright := mul_nonneg (mul_nonneg hρ (mul_nonneg hdk hak)) (ih (by lia))
-        rw [← hratio k hklt] at hright
-        exact nonneg_of_mul_nonneg_right hright (by positivity)
-  refine IsPFPolynomial.of_realRooted_nonneg ?_
+  refine IsPFPolynomial.of_realRooted_nonneg (fun k => ?_)
     (splits_of_paired_pochhammer_ratio ρ hb ha hdegree hratio)
-  intro k
-  by_cases hk : k ≤ d
-  · exact hcoeff k hk
-  · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k)]
+  induction k with
+  | zero => exact hzero
+  | succ k ih =>
+    by_cases hk : k < d
+    · have hd : (k : ℝ) + 1 ≤ d := by exact_mod_cast hk
+      have hk0 : (0 : ℝ) ≤ k := k.cast_nonneg
+      have hright := mul_nonneg (mul_nonneg hρ (mul_nonneg (by linarith : 0 ≤ (d : ℝ) - k)
+        (by linarith : 0 ≤ a + k))) ih
+      rw [← hratio k hk] at hright
+      exact nonneg_of_mul_nonneg_right hright (by positivity)
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k + 1)]
 
 /-- In the usual hypergeometric sign convention, a positive scale gives
 strictly positive roots in the paired-positive region, including its endpoint. -/

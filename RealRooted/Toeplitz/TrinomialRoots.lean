@@ -241,25 +241,13 @@ theorem invariant_eq_of_isRoot_derivative {k : ℕ} (hk : 2 ≤ k) {a b r : ℂ}
   have hp := powers_of_isRoot_derivative (by lia : 1 < k) hr hd
   simp only [Nat.cast_one, pow_one] at hp
   have hr0 := root_ne_zero (by decide : 1 ≠ 0) (by lia : k ≠ 0) hr
-  have hkcast : ((k - 1 : ℕ) : ℂ) = (k : ℂ) - 1 := by
-    rw [Nat.cast_sub (by lia : 1 ≤ k), Nat.cast_one]
-  have hden : (k : ℂ) - 1 ≠ 0 := by
-    rw [← hkcast]
-    exact_mod_cast (show k - 1 ≠ 0 by lia)
-  have ha : a = (1 : ℂ) / ((k : ℂ) - 1) / r ^ k :=
-    (eq_div_iff (pow_ne_zero k hr0)).mpr hp.1
-  have hb : b = (-(k : ℂ) / ((k : ℂ) - 1)) / r := (eq_div_iff hr0).mpr hp.2
-  have hpow : ((k : ℂ) - 1) ^ k = ((k : ℂ) - 1) ^ (k - 1) * ((k : ℂ) - 1) := by
-    rw [← pow_succ, Nat.sub_add_cancel (by lia : 1 ≤ k)]
-  rw [ha, hb, hkcast]
-  have hsign : (-1 : ℂ) ^ k * (-(k : ℂ)) ^ k = (k : ℂ) ^ k := by
-    rw [← mul_pow, neg_one_mul, neg_neg]
+  have hden : (k : ℂ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast (by lia : k ≠ 1))
+  have ha := (eq_div_iff (pow_ne_zero k hr0)).mpr hp.1
+  have hb : -b = k / (k - 1) / r := by
+    rw [eq_div_iff hr0, neg_mul, hp.2, neg_div, neg_neg]
+  rw [← neg_pow, ha, hb, Nat.cast_pred (by lia)]
   simp only [div_pow]
-  calc
-    _ = ((-1 : ℂ) ^ k * (-(k : ℂ)) ^ k) * ((k : ℂ) - 1) /
-        ((k : ℂ) - 1) ^ k := by field_simp
-    _ = (k : ℂ) ^ k / ((k : ℂ) - 1) ^ (k - 1) := by
-      rw [hsign, hpow]
-      field_simp
+  field_simp
+  rw [mul_assoc, ← pow_succ', Nat.sub_add_cancel (by lia : 1 ≤ k)]
 
 end RealRooted.Trinomial

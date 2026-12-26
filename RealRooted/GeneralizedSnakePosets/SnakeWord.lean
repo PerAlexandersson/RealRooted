@@ -226,29 +226,14 @@ theorem changeIndices_eq_nil_of_isConstant {w : SnakeWord}
 theorem isConstant_of_changeIndices_eq_nil {w : SnakeWord}
     (h : w.changeIndices = []) :
     w.IsConstant := by
+  have hfin : ∀ a ∈ w, some a = w[w.length - 1]? := fun a ha => by
+    obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp ha
+    by_contra hne
+    have hmem := SnakeWord.mem_changeIndices.mpr
+      ⟨(List.getElem?_eq_some_iff.mp hi).1, by rwa [hi]⟩
+    simp [h] at hmem
   intro a ha b hb
-  rcases List.mem_iff_getElem?.mp ha with ⟨i, hi⟩
-  rcases List.mem_iff_getElem?.mp hb with ⟨j, hj⟩
-  rcases List.getElem?_eq_some_iff.mp hi with ⟨hilt, _hia⟩
-  rcases List.getElem?_eq_some_iff.mp hj with ⟨hjlt, _hjb⟩
-  have hi_final : w[i]? = w[w.length - 1]? := by
-    by_contra hne
-    have hmem : i ∈ w.changeIndices :=
-      SnakeWord.mem_changeIndices.mpr ⟨hilt, hne⟩
-    rw [h] at hmem
-    simp at hmem
-  have hj_final : w[j]? = w[w.length - 1]? := by
-    by_contra hne
-    have hmem : j ∈ w.changeIndices :=
-      SnakeWord.mem_changeIndices.mpr ⟨hjlt, hne⟩
-    rw [h] at hmem
-    simp at hmem
-  apply Option.some.inj
-  calc
-    some a = w[i]? := hi.symm
-    _ = w[w.length - 1]? := hi_final
-    _ = w[j]? := hj_final.symm
-    _ = some b := hj
+  exact Option.some.inj ((hfin a ha).trans (hfin b hb).symm)
 
 /-- A word is constant exactly when it has no final-letter change indices. -/
 theorem isConstant_iff_changeIndices_eq_nil (w : SnakeWord) :

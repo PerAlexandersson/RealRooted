@@ -279,23 +279,17 @@ theorem intervalLinearFactor_strictInterl_of_matched_shift (d b k : ℝ) {F E : 
       IsCoprime (intervalLinearFactor (d + k) (b - k) F) (intervalLinearFactor d b E) ∧
       (∀ r ∈ (intervalLinearFactor (d + k) (b - k) F).roots, -1 < r ∧ r < 1) ∧
       ∀ r ∈ (intervalLinearFactor d b E).roots, -1 < r ∧ r < 1 := by
-  have ha : |b - k| < d + k := by
-    rw [abs_lt] at hb ⊢
-    constructor <;> linarith [hb.1, hb.2, hk.1]
+  obtain ⟨hk0, hk1⟩ := hk
+  obtain ⟨hb1, hb2⟩ := abs_lt.mp hb
+  have ha : |b - k| < d + k := abs_lt.mpr ⟨by linarith, by linarith⟩
   rcases hFE.natDegree_eq_or_eq_succ with hsame | hsucc
   · exact intervalLinearFactor_strictInterl_of_endpoint_bounds (d + k) (b - k) d b
-      ha hb (by constructor <;> linarith) (by constructor <;> linarith [hk.1, hk.2])
+      ha hb ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩
       hFE hcop hsame.symm (by lia) hFpos hEpos hFi hEi
-  · have hbound (s : ℝ) (hsL : -1 < s) (hsR : s < 1) :
-        |(d + k) * s - (b - k) - (d * s - b) - s| ≤ 1 := by
-      rw [abs_le]
-      have hkl : 0 ≤ 1 - k := by linarith [hk.2]
-      have hsl : 0 ≤ 1 + s := by linarith
-      have hsr : 0 ≤ 1 - s := by linarith
-      constructor
-      · nlinarith [mul_nonneg hkl hsr, hk.1]
-      · nlinarith [mul_nonneg hkl hsl]
-    have hout := intervalLinearFactor_interlaces (d + k) (b - k) d b ha hb hbound
+  · have hout := intervalLinearFactor_interlaces (d + k) (b - k) d b ha hb
+      (fun s hsL hsR => abs_le.mpr
+        ⟨by nlinarith [mul_nonneg (sub_nonneg.mpr hk1) (sub_nonneg.mpr hsR.le)],
+          by nlinarith [mul_nonneg (sub_nonneg.mpr hk1) (show 0 ≤ 1 + s by linarith)]⟩)
       (hFE.toInterlaces hsucc.symm) hcop hFpos hEpos hFi hEi
     exact ⟨hout.1.toStrictInterl, hout.2⟩
 

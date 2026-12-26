@@ -167,30 +167,10 @@ def toWord (σ : Perm (Fin n)) : List (Fin n) :=
 /-- The inversion number of a permutation agrees with that of its one-line word. -/
 theorem inversionCount_toWord (σ : Perm (Fin n)) :
     List.inversionCount σ.toWord = σ.inversionCount := by
-  let e : Fin (List.ofFn σ).length ≃ Fin n := finCongr List.length_ofFn
-  have he (i : Fin (List.ofFn σ).length) :
-      e i = ⟨i.1, by simpa only [List.length_ofFn] using i.2⟩ := by
-    apply Fin.ext
-    rfl
-  unfold List.inversionCount List.inversionSet toWord inversionCount
-  refine card_bij (fun p _ => (e p.1, e p.2)) ?_ ?_ ?_
-  · intro p hp
-    have hp' := (mem_filter.1 hp).2
-    apply mem_filter.2
-    refine ⟨by simp, ?_⟩
-    rw [he p.1, he p.2]
-    exact ⟨by simpa using hp'.1, by simpa [List.get_ofFn] using hp'.2⟩
-  · intro p hp q hq heq
-    exact Prod.ext (e.injective (congrArg Prod.fst heq))
-      (e.injective (congrArg Prod.snd heq))
-  · intro p hp
-    refine ⟨(e.symm p.1, e.symm p.2), ?_, ?_⟩
-    · have hp' := (mem_filter.1 hp).2
-      apply mem_filter.2
-      refine ⟨by simp, ?_⟩
-      exact ⟨by simpa [e] using hp'.1,
-        by simpa [List.get_ofFn, e] using hp'.2⟩
-    · simp only [e.apply_symm_apply]
+  unfold List.inversionCount List.inversionSet toWord inversionCount inversionSet
+  refine card_equiv ((finCongr List.length_ofFn).prodCongr (finCongr List.length_ofFn))
+    fun p => ?_
+  simp [Fin.cast]
 
 end Equiv.Perm
 

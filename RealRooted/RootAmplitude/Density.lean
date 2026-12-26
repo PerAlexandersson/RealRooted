@@ -124,28 +124,12 @@ theorem inv_gap_diff_transfer {D D' d d' e C dmin : ℝ}
     (hd : |d - D| ≤ e) (hd' : |d' - D'| ≤ e)
     (hmodel : 1 / D' - 1 / D ≤ C) :
     1 / d' - 1 / d ≤ C + 4 * e / dmin ^ 2 := by
-  have hDpos : 0 < D := lt_of_lt_of_le hdmin hD
-  have hD'pos : 0 < D' := lt_of_lt_of_le hdmin hD'
-  have h1 : |1 / d - 1 / D| ≤ 2 * e / D ^ 2 :=
-    abs_inv_sub_inv_le hDpos he (by linarith) hd
-  have h2 : |1 / d' - 1 / D'| ≤ 2 * e / D' ^ 2 :=
-    abs_inv_sub_inv_le hD'pos he (by linarith) hd'
-  have hb1 := abs_le.mp h1
-  have hb2 := abs_le.mp h2
-  have hs1 : 2 * e / D ^ 2 ≤ 2 * e / dmin ^ 2 := by
-    refine div_le_div_of_nonneg_left (by linarith) (by positivity) ?_
-    nlinarith
-  have hs2 : 2 * e / D' ^ 2 ≤ 2 * e / dmin ^ 2 := by
-    refine div_le_div_of_nonneg_left (by linarith) (by positivity) ?_
-    nlinarith
-  have hfin : 1 / d' - 1 / d
-      ≤ (1 / D' - 1 / D) + (2 * e / D' ^ 2 + 2 * e / D ^ 2) := by
-    linarith [hb1.1, hb2.2]
-  have hfin2 : (2 * e / D' ^ 2 + 2 * e / D ^ 2) ≤ 4 * e / dmin ^ 2 := by
-    have hsplit : (4 : ℝ) * e / dmin ^ 2 = 2 * e / dmin ^ 2 + 2 * e / dmin ^ 2 := by ring
-    rw [hsplit]
-    linarith [hs1, hs2]
-  linarith [hfin, hfin2, hmodel]
+  have h1 := abs_le.mp (abs_inv_sub_inv_le (hdmin.trans_le hD) he (by linarith) hd)
+  have h2 := abs_le.mp (abs_inv_sub_inv_le (hdmin.trans_le hD') he (by linarith) hd')
+  have hs1 : 2 * e / D ^ 2 ≤ 2 * e / dmin ^ 2 := by gcongr
+  have hs2 : 2 * e / D' ^ 2 ≤ 2 * e / dmin ^ 2 := by gcongr
+  have h4 : 4 * e / dmin ^ 2 = 2 * e / dmin ^ 2 + 2 * e / dmin ^ 2 := by ring
+  linarith [h1.1, h2.2]
 
 /-! ### The outer-region criterion -/
 

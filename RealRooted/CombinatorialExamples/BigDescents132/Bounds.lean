@@ -383,6 +383,10 @@ theorem icpx_rem_bound {n : ℕ} (hn : 2 ≤ n) (σ : ℝ) :
 
 /-! ### 2. Real-Cut Remainders (`ireal_bound_neg` & `ireal_bound_pos`) -/
 
+/-- A lower bound `r ≥ fr1 σ` makes the denominator factor `fs σ * r - 1` positive. -/
+private theorem fs_mul_sub_one_pos (σ : ℝ) {r : ℝ} (hr : fr1 σ ≤ r) : 0 < fs σ * r - 1 :=
+  sub_pos.2 ((inv_lt_iff_one_lt_mul₀' (fs_pos σ)).1 ((inv_fs_lt_fr1 σ).trans_le hr))
+
 /-- Exact change of variable `r = fr1 σ * (1 + y)` on `ireal n σ`, cancelling `1 / (R √(r1 r2)) =
 s`. -/
 theorem ireal_eq_sub_y (n : ℕ) (σ : ℝ) :
@@ -397,28 +401,14 @@ theorem ireal_eq_sub_y (n : ℕ) (σ : ℝ) :
       ∫ y in (0 : ℝ)..(fym σ), gR (fr1 σ * (1 + y)) * fr1 σ := by
     let φ : ℝ → ℝ := fun y => fr1 σ * (1 + y)
     have hderiv : ∀ y ∈ uIcc (0 : ℝ) (fym σ), HasDerivAt φ (fr1 σ) y := fun y _ => by
-      have h1 : HasDerivAt (fun t : ℝ => 1 + t) 1 y := (hasDerivAt_id y).const_add 1
-      simpa [φ] using h1.const_mul (fr1 σ)
+      simpa [φ] using ((hasDerivAt_id y).const_add 1).const_mul (fr1 σ)
     have hgR_cont : ContinuousOn gR (φ '' uIcc (0 : ℝ) (fym σ)) := by
-      set S : Set ℝ := φ '' uIcc (0 : ℝ) (fym σ)
-      refine ContinuousOn.div ?_ ?_ ?_
-      · exact (continuous_norm.continuousOn.comp
-          (continuousOn_const.sub (Complex.continuous_ofReal.continuousOn.div_const _)) (mapsTo_univ
-            _ S)).mul
-          (Real.continuous_sqrt.continuousOn.comp
-            (((continuousOn_id.div_const _).sub continuousOn_const).mul
-              (continuousOn_const.sub (continuousOn_id.div_const _))) (mapsTo_univ _ S))
-      · exact (continuous_pow (n + 2)).continuousOn.mul
-          ((continuousOn_const.mul continuousOn_id).sub continuousOn_const)
-      · intro r hr; rcases hr with ⟨y, hy, rfl⟩
-        rw [Set.uIcc_of_le (fym_pos σ).le] at hy
-        have hr_ge : fr1 σ ≤ φ y := by dsimp only [φ]; nlinarith only [hy.1, fr1_pos σ]
-        have hsr : 0 < fs σ * φ y - 1 := by
-          have h1 := lt_of_lt_of_le (inv_fs_lt_fr1 σ) hr_ge
-          have h2 := mul_lt_mul_of_pos_left h1 (fs_pos σ)
-          rw [mul_inv_cancel₀ (fs_pos σ).ne'] at h2
-          linarith
-        exact mul_ne_zero (pow_ne_zero (n + 2) (lt_of_lt_of_le (fr1_pos σ) hr_ge).ne') hsr.ne'
+      refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
+      rintro _ ⟨y, hy, rfl⟩
+      rw [Set.uIcc_of_le (fym_pos σ).le] at hy
+      have hr_ge : fr1 σ ≤ φ y := by dsimp only [φ]; nlinarith only [hy.1, fr1_pos σ]
+      exact mul_ne_zero (pow_ne_zero _ ((fr1_pos σ).trans_le hr_ge).ne')
+        (fs_mul_sub_one_pos σ hr_ge).ne'
     have hcomp := intervalIntegral.integral_comp_mul_deriv' hderiv continuousOn_const hgR_cont
     have h0 : φ 0 = fr1 σ := by dsimp only [φ]; ring
     have h1 : φ (fym σ) = fr2 σ := by dsimp only [φ]; unfold fym; field_simp [(fr1_pos σ).ne']; ring
@@ -432,40 +422,31 @@ theorem ireal_eq_sub_y (n : ℕ) (σ : ℝ) :
     refine intervalIntegral.integral_congr fun y hy => ?_
     rw [Set.uIcc_of_le (fym_pos σ).le] at hy
     dsimp only [gR]
-    have hr1 := fr1_pos σ; have hr2 := fr2_pos σ; have hR := fR_pos σ
-    have hnorm : ‖1 - ((fr1 σ * (1 + y) : ℝ) : ℂ) / fzc σ‖ = ‖(fr1 σ * (1 + y) : ℝ) - fzc σ‖ / fR σ
-      := by
-      have h1 : 1 - ((fr1 σ * (1 + y) : ℝ) : ℂ) / fzc σ = -(((fr1 σ * (1 + y) : ℝ) : ℂ) - fzc σ) /
-        fzc σ := by
-        field_simp [fzc_ne_zero σ]; ring
-      rw [h1, norm_div, norm_neg]; rfl
+    have hr1 := fr1_pos σ
+    have hr2 := fr2_pos σ
+    have hsr := fs_mul_sub_one_pos σ (by nlinarith only [hy.1, hr1] : fr1 σ ≤ fr1 σ * (1 + y))
+    have hnorm : ‖1 - ((fr1 σ * (1 + y) : ℝ) : ℂ) / fzc σ‖ =
+        ‖(fr1 σ * (1 + y) : ℝ) - fzc σ‖ / fR σ := by
+      rw [fR, norm_sub_rev (_ : ℂ), ← norm_div]
+      congr 1
+      field_simp [fzc_ne_zero σ]
     have hrad : Real.sqrt ((fr1 σ * (1 + y) / fr1 σ - 1) * (1 - fr1 σ * (1 + y) / fr2 σ)) =
         Real.sqrt (y * (fym σ - y)) * Real.sqrt (fr1 σ / fr2 σ) := by
-      have h1 : (fr1 σ * (1 + y) / fr1 σ - 1) * (1 - fr1 σ * (1 + y) / fr2 σ) =
-          (y * (fym σ - y)) * (fr1 σ / fr2 σ) := by
-        unfold fym; field_simp [hr1.ne', hr2.ne']; ring
-      rw [h1, Real.sqrt_mul (mul_nonneg hy.1 (sub_nonneg.mpr hy.2))]
+      rw [← Real.sqrt_mul (mul_nonneg hy.1 (sub_nonneg.mpr hy.2))]
+      congr 1
+      unfold fym
+      field_simp [hr1.ne', hr2.ne']
+      ring
     have hinv_s : Real.sqrt (fr1 σ / fr2 σ) / (fR σ * fr1 σ) = fs σ := by
-      have h1 := fR_mul_sqrt_fr1_fr2_inv σ
-      have h2 : Real.sqrt (fr1 σ / fr2 σ) / fr1 σ = (Real.sqrt (fr1 σ * fr2 σ))⁻¹ := by
-        rw [Real.sqrt_div hr1.le, Real.sqrt_mul hr1.le, div_div, mul_inv]
-        have hsq : Real.sqrt (fr1 σ) * Real.sqrt (fr1 σ) = fr1 σ := Real.mul_self_sqrt hr1.le
-        have hne1 : Real.sqrt (fr1 σ) ≠ 0 := (Real.sqrt_pos.mpr hr1).ne'
-        have hne2 : Real.sqrt (fr2 σ) ≠ 0 := (Real.sqrt_pos.mpr hr2).ne'
-        field_simp [hne1, hne2, hr1.ne']; linarith
-      have h3 : Real.sqrt (fr1 σ / fr2 σ) / (fR σ * fr1 σ) = (fR σ * Real.sqrt (fr1 σ * fr2 σ))⁻¹ :=
-        by
-        rw [mul_inv, ← h2]; ring
-      rw [h3, h1]
-    rw [hnorm, hrad, mul_pow, inv_pow, ← hinv_s]
-    have h1y_ne : (1 + y) ≠ 0 := by linarith [hy.1]
-    have hsr_ne : fs σ * (fr1 σ * (1 + y)) - 1 ≠ 0 := by
-      have hge : fr1 σ ≤ fr1 σ * (1 + y) := by nlinarith only [hy.1, hr1]
-      have h1 := lt_of_lt_of_le (inv_fs_lt_fr1 σ) hge
-      have h2 := mul_lt_mul_of_pos_left h1 (fs_pos σ); rw [mul_inv_cancel₀ (fs_pos σ).ne'] at h2;
-        linarith
-    rw [show (fr1 σ) ^ (n + 2) = (fr1 σ) ^ n * (fr1 σ) ^ 2 by rw [pow_add]]
-    field_simp [hr1.ne', hR.ne', h1y_ne, hsr_ne]
+      rw [← fR_mul_sqrt_fr1_fr2_inv σ, Real.sqrt_div hr1.le, Real.sqrt_mul hr1.le]
+      have := (Real.sqrt_pos.2 hr1).ne'
+      have := (Real.sqrt_pos.2 hr2).ne'
+      have := (fR_pos σ).ne'
+      field_simp
+      exact Real.sq_sqrt hr1.le
+    rw [hnorm, hrad, mul_pow, inv_pow, ← hinv_s, show fr1 σ ^ (n + 2) = fr1 σ ^ n * fr1 σ ^ 2 by
+      rw [pow_add]]
+    field_simp [hr1.ne', (fR_pos σ).ne', (by linarith [hy.1] : 1 + y ≠ 0), hsr.ne']
   rw [hcongr]; ring
 
 /-- Exact integration-by-parts identity `∫_0^{π/2} cos^{2m+2}(φ) dφ = (2m + 1) * W(0, m)`. -/
@@ -518,40 +499,17 @@ theorem ireal_eq_tan_sub (n : ℕ) (σ : ℝ) :
   have hcos_pos : ∀ φ ∈ uIcc (0 : ℝ) φm, 0 < Real.cos φ := by
     intro φ hφ; rw [Set.uIcc_of_le hφm_pos.le] at hφ
     exact Real.cos_pos_of_mem_Ioo ⟨by linarith [hφ.1, Real.pi_pos], lt_of_le_of_lt hφ.2 hφm_lt⟩
-  have hderiv : ∀ φ ∈ uIcc (0 : ℝ) φm, HasDerivAt ψ (2 * Real.tan φ / Real.cos φ ^ 2) φ := by
-    intro φ hφ
-    have htan := Real.hasDerivAt_tan (hcos_pos φ hφ).ne'
-    have hsq := (hasDerivAt_pow 2 (Real.tan φ)).comp φ htan
-    refine hsq.congr_deriv ?_
-    norm_num; ring
-  have hderiv_cont : ContinuousOn (fun φ : ℝ => 2 * Real.tan φ / Real.cos φ ^ 2) (uIcc 0 φm) := by
-    have htan_c : ContinuousOn Real.tan (uIcc 0 φm) :=
-      (ContinuousOn.div Real.continuous_sin.continuousOn Real.continuous_cos.continuousOn
-        fun φ hφ => (hcos_pos φ hφ).ne').congr fun φ _ => Real.tan_eq_sin_div_cos φ
-    exact (continuousOn_const.mul htan_c).div (Real.continuous_cos.pow 2).continuousOn
-      fun φ hφ => (sq_pos_of_pos (hcos_pos φ hφ)).ne'
+  have hderiv : ∀ φ ∈ uIcc (0 : ℝ) φm, HasDerivAt ψ (2 * Real.tan φ / Real.cos φ ^ 2) φ :=
+    fun φ hφ => ((Real.hasDerivAt_tan (hcos_pos φ hφ).ne').pow 2).congr_deriv (by norm_num; ring)
+  have hderiv_cont : ContinuousOn (fun φ : ℝ => 2 * Real.tan φ / Real.cos φ ^ 2) (uIcc 0 φm) :=
+    (continuousOn_const.mul (Real.continuousOn_tan.mono fun φ hφ => (hcos_pos φ hφ).ne')).div
+      (by fun_prop) fun φ hφ => (pow_pos (hcos_pos φ hφ) 2).ne'
   have hgY_cont : ContinuousOn gY (ψ '' uIcc 0 φm) := by
-    set S : Set ℝ := ψ '' uIcc 0 φm
-    refine ContinuousOn.div ?_ ?_ ?_
-    · exact (Real.continuous_sqrt.continuousOn.comp
-        (continuousOn_id.mul (continuousOn_const.sub continuousOn_id)) (mapsTo_univ _ S)).mul
-        (continuous_norm.continuousOn.comp
-          ((Complex.continuous_ofReal.continuousOn.comp
-            (continuousOn_const.mul (continuousOn_const.add continuousOn_id)) (mapsTo_univ _ S)).sub
-            continuousOn_const) (mapsTo_univ _ S))
-    · exact ((continuousOn_const.add continuousOn_id).pow (n + 2)).mul
-        ((continuousOn_const.mul (continuousOn_const.mul (continuousOn_const.add
-          continuousOn_id))).sub
-          continuousOn_const)
-    · intro y hy; rcases hy with ⟨φ, hφ, rfl⟩
-      have hy0 : 0 ≤ ψ φ := sq_nonneg _
-      have h1y : 0 < 1 + ψ φ := by linarith
-      have hsr : 0 < fs σ * (fr1 σ * (1 + ψ φ)) - 1 := by
-        have hge : fr1 σ ≤ fr1 σ * (1 + ψ φ) := by nlinarith only [hy0, fr1_pos σ]
-        have h1 := lt_of_lt_of_le (inv_fs_lt_fr1 σ) hge
-        have h2 := mul_lt_mul_of_pos_left h1 (fs_pos σ); rw [mul_inv_cancel₀ (fs_pos σ).ne'] at h2;
-          linarith
-      exact mul_ne_zero (pow_pos h1y (n + 2)).ne' hsr.ne'
+    refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
+    rintro _ ⟨φ, -, rfl⟩
+    have hy0 : 0 ≤ ψ φ := sq_nonneg _
+    exact mul_ne_zero (pow_pos (by linarith) (n + 2)).ne'
+      (fs_mul_sub_one_pos σ (by nlinarith only [hy0, fr1_pos σ])).ne'
   have hcomp := intervalIntegral.integral_comp_mul_deriv' hderiv hderiv_cont hgY_cont
   have h0 : ψ 0 = 0 := by dsimp only [ψ]; simp
   have h1 : ψ φm = fym σ := by dsimp only [ψ, φm]; rw [Real.tan_arctan, Real.sq_sqrt (fym_pos σ).le]
@@ -563,43 +521,16 @@ theorem ireal_eq_tan_sub (n : ℕ) (σ : ℝ) :
   have hsin_nn : 0 ≤ Real.sin φ := Real.sin_nonneg_of_nonneg_of_le_pi hφ.1 (by linarith [hφ.2,
     hφm_lt, Real.pi_pos])
   have htan_nn : 0 ≤ Real.tan φ := by rw [Real.tan_eq_sin_div_cos]; exact div_nonneg hsin_nn hc.le
-  have htan_le : Real.tan φ ≤ Real.sqrt (fym σ) := by
-    have hmono := Real.strictMonoOn_tan.monotoneOn
-      ⟨by linarith [hφ.1, Real.pi_pos], lt_of_le_of_lt hφ.2 hφm_lt⟩
-      ⟨by linarith [hφm_pos, Real.pi_pos], hφm_lt⟩ hφ.2
-    simpa [φm] using hmono
-  have hsub_nn : 0 ≤ fym σ - Real.tan φ ^ 2 := by
-    have hsq : Real.tan φ ^ 2 ≤ (Real.sqrt (fym σ)) ^ 2 := by nlinarith only [htan_nn, htan_le]
-    rw [Real.sq_sqrt (fym_pos σ).le] at hsq; linarith
-  have hrad : Real.sqrt (Real.tan φ ^ 2 * (fym σ - Real.tan φ ^ 2)) =
-      Real.tan φ * Real.sqrt (fym σ - Real.tan φ ^ 2) := by
-    rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq htan_nn]
   have h1t : 1 + Real.tan φ ^ 2 = (Real.cos φ ^ 2)⁻¹ := by
     rw [Real.tan_eq_sin_div_cos, div_pow, one_add_div (sq_pos_of_pos hc).ne',
       add_comm, Real.sin_sq_add_cos_sq, one_div]
-  have hpow : (1 + Real.tan φ ^ 2) ^ (n + 2) = (Real.cos φ ^ (2 * n + 4))⁻¹ := by
-    rw [h1t, inv_pow, ← pow_mul, show 2 * (n + 2) = 2 * n + 4 by lia]
-  have hsr_ne : fs σ * (fr1 σ * (1 + Real.tan φ ^ 2)) - 1 ≠ 0 := by
-    have hge : fr1 σ ≤ fr1 σ * (1 + Real.tan φ ^ 2) := by
-      nlinarith only [sq_nonneg (Real.tan φ), fr1_pos σ]
-    have h1 := lt_of_lt_of_le (inv_fs_lt_fr1 σ) hge
-    have h2 := mul_lt_mul_of_pos_left h1 (fs_pos σ); rw [mul_inv_cancel₀ (fs_pos σ).ne'] at h2;
-      linarith
+  have hsr_ne := (fs_mul_sub_one_pos σ (by nlinarith only [sq_nonneg (Real.tan φ), fr1_pos σ] :
+    fr1 σ ≤ fr1 σ * (1 + Real.tan φ ^ 2))).ne'
   dsimp only [Function.comp_apply, gY, ψ]
-  rw [hrad, hpow]
-  have htan_eq : Real.tan φ = Real.sin φ / Real.cos φ := Real.tan_eq_sin_div_cos φ
-  rw [show Real.cos φ ^ (2 * n + 4) = Real.cos φ ^ (2 * n) * Real.cos φ ^ 4 by rw [← pow_add]]
-  have h1 : Real.tan φ * Real.sqrt (fym σ - Real.tan φ ^ 2) *
-        ‖(fr1 σ * (1 + Real.tan φ ^ 2) : ℝ) - fzc σ‖ /
-        ((Real.cos φ ^ (2 * n) * Real.cos φ ^ 4)⁻¹ *
-          (fs σ * (fr1 σ * (1 + Real.tan φ ^ 2)) - 1)) *
-        (2 * Real.tan φ / Real.cos φ ^ 2) =
-      2 * (Real.tan φ * Real.cos φ) ^ 2 * Real.cos φ ^ (2 * n) *
-        Real.sqrt (fym σ - Real.tan φ ^ 2) *
-        ‖(fr1 σ * (1 + Real.tan φ ^ 2) : ℝ) - fzc σ‖ /
-        (fs σ * (fr1 σ * (1 + Real.tan φ ^ 2)) - 1) := by
-    field_simp [hc.ne', hsr_ne]
-  rw [h1, htan_eq, div_mul_cancel₀ _ hc.ne']
+  rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq htan_nn, h1t, inv_pow, ← pow_mul,
+    show 2 * (n + 2) = 2 * n + 4 by lia, Real.tan_eq_sin_div_cos]
+  field_simp [hc.ne', hsr_ne]
+  ring
 
 /-- `ireal n σ ≥ 0` for all `n` and `σ`. -/
 theorem ireal_nonneg (n : ℕ) (σ : ℝ) : 0 ≤ ireal n σ := by

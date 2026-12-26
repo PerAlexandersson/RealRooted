@@ -146,29 +146,23 @@ private theorem intervalSpectralApply_pair_roots (z : ℂ) (F : ℝ[X])
       -(2 + (25 / 16 : ℝ) * F.natDegree) / (15 - F.natDegree) ≤ (z ^ 2).re) :
     IntervalSimple (intervalSpectralApply 4 (rootPair z) F) ∧
       (intervalSpectralApply 4 (rootPair z) F).natDegree = F.natDegree + 2 := by
-  have hdisk : (2 * z.re) ^ 2 + (2 * z.im) ^ 2 ≤ 25 / 4 := by
-    simp only [Complex.normSq_apply] at hz
-    nlinarith
+  have hdisk : (2 * z.re) ^ 2 + (2 * z.im) ^ 2 ≤ 25 / 4 := by nlinarith [Complex.normSq_apply z]
   obtain ⟨u, hu, hpair⟩ : ∃ u : ℝ, |u| < 4 ∧
       (2 * z.re - u) ^ 2 + (2 * z.im) ^ 2 <
         intervalInsertionThreshold 4 F.natDegree u := by
     by_cases hd : 6 ≤ F.natDegree
     · refine ⟨0, by norm_num, ?_⟩
       simpa only [sub_zero] using hdisk.trans_lt (intervalInsertionThreshold_six hd)
-    · apply intervalInsertionThreshold_small (by lia) _ _ hdisk
+    · refine intervalInsertionThreshold_small (by lia) _ _ hdisk ?_
       have hm := hstart (by lia)
       simp only [pow_two, Complex.mul_re] at hm
       nlinarith
   have hr := intervalQuadraticFactor_shift_roots 4 (2 * z.re) (2 * z.im) u F
     (by norm_num) hF.2.1 hF.1 hF.2.2.1 hF.2.2.2 hu (mul_ne_zero (by norm_num) hb) hpair
-  have hd := intervalQuadraticFactor_natDegree 4 (2 * z.re) (2 * z.im) F
-    (by norm_num) hF.1
-  have hn : intervalQuadraticFactor 4 (2 * z.re) (2 * z.im) F ≠ 0 := by
-    intro hh
-    rw [hh, natDegree_zero] at hd
-    lia
+  have hd := intervalQuadraticFactor_natDegree 4 (2 * z.re) (2 * z.im) F (by norm_num) hF.1
   rw [rootPair_shape, intervalSpectralApply_pair]
-  refine ⟨IntervalSimple.C_mul ⟨hn, hr⟩ (by norm_num), ?_⟩
+  refine ⟨IntervalSimple.C_mul ⟨ne_zero_of_natDegree_gt (n := 0) (by lia), hr⟩
+    (by norm_num), ?_⟩
   rw [natDegree_C_mul (by norm_num : (1 / 4 : ℝ) ≠ 0), hd]
 
 /-- The remaining power sum supplies the next starting root. -/

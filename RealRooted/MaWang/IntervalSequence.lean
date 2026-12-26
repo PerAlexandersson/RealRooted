@@ -189,23 +189,16 @@ theorem intervalSequence_prefix_iff_multiplicity
           intervalEndpointMultiplicity alpha beta kappa L U ((P 0).rootMultiplicity L) n ≤ 0 ∧
         0 ≤ alpha n * U + beta n + kappa n * (U - L) *
           intervalEndpointMultiplicity alpha beta kappa U L ((P 0).rootMultiplicity U) n := by
-  constructor
-  · intro hall n hn
-    have hm := intervalSequence_prefix_multiplicity hrec hrho hkappa htop hpos hall n (by lia)
-    have hb := (intervalSequence_prefix_iff hrec hrho hkappa htop hpos hseed N).mp hall n hn
-    simpa only [hm.2.2.1, hm.2.2.2] using hb
+  have hiff := intervalSequence_prefix_iff hrec hrho hkappa htop hpos hseed
+  refine ⟨fun hall n hn => ?_, ?_⟩
+  · have hm := intervalSequence_prefix_multiplicity hrec hrho hkappa htop hpos hall n (by lia)
+    simpa only [hm.2.2.1, hm.2.2.2] using (hiff N).mp hall n hn
   · induction N with
-    | zero =>
-      intro _ n hn
-      have hn0 : n = 0 := by lia
-      simpa only [hn0] using hseed
+    | zero => exact fun _ n hn => by rwa [show n = 0 by lia]
     | succ N ih =>
-      intro hb
-      have hprev := ih (fun n hn => hb n (by lia))
-      apply (intervalSequence_prefix_iff hrec hrho hkappa htop hpos hseed (N + 1)).mpr
-      intro n hn
-      have hle : n ≤ N := by lia
-      have hm := intervalSequence_prefix_multiplicity hrec hrho hkappa htop hpos hprev n hle
+      refine fun hb => (hiff (N + 1)).mpr fun n hn => ?_
+      have hm := intervalSequence_prefix_multiplicity hrec hrho hkappa htop hpos
+        (ih fun n hn => hb n (by lia)) n (by lia)
       simpa only [hm.2.2.1, hm.2.2.2] using hb n hn
 
 /-- All rows from an arbitrary seed are confined exactly when both scalar endpoint counters

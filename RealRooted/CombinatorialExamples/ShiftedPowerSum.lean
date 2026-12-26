@@ -291,28 +291,22 @@ theorem isLineInterlacedBy_shiftedPowerSumPoly {d : ℕ} (hd : 1 ≤ d) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hd
   set f : ℂ[X] := (shiftedPowerSumPoly (k + 1 + 1)).map Complex.ofRealHom
   set g : ℂ[X] := (shiftedPowerSumPoly (k + 1)).map Complex.ofRealHom
-  have hf0 : f ≠ 0 := Polynomial.map_ne_zero (shiftedPowerSumPoly_ne_zero (k + 1 + 1))
-  have hg0 : g ≠ 0 := Polynomial.map_ne_zero (shiftedPowerSumPoly_ne_zero (k + 1))
-  have hf_deg : f.natDegree = k + 1 + 1 := by rw [natDegree_map, natDegree_shiftedPowerSumPoly]
   have hg_deg : g.natDegree = k + 1 := by rw [natDegree_map, natDegree_shiftedPowerSumPoly]
   let t : Fin (g.natDegree + 1) → ℝ :=
     fun i ↦ cotHalf (oddPiAngle (k + 1 + 1) ⟨i.val, by lia⟩)
   let s : Fin g.natDegree → ℝ := fun j ↦ cotHalf (oddPiAngle (k + 1) ⟨j.val, by lia⟩)
-  have ht : StrictAnti t := fun i₁ i₂ hij ↦
-    strictAntiOn_cotHalf (oddPiAngle_mem_Ioo _) (oddPiAngle_mem_Ioo _)
-      (strictMono_oddPiAngle (k + 1 + 1) hij)
-  have hs : StrictAnti s := fun j₁ j₂ hij ↦
-    strictAntiOn_cotHalf (oddPiAngle_mem_Ioo _) (oddPiAngle_mem_Ioo _)
-      (strictMono_oddPiAngle (k + 1) hij)
-  refine isLineInterlacedBy_of_strictAnti Complex.I_ne_zero hf0 hg0 (by rw [hf_deg, hg_deg])
-    ht hs (fun i ↦ isRoot_shiftedPowerSumPoly_cotHalf ⟨i.val, by lia⟩)
+  have hc {m n : ℕ} {i : Fin m} {j : Fin n} (h : oddPiAngle m i < oddPiAngle n j) :
+      cotHalf (oddPiAngle n j) < cotHalf (oddPiAngle m i) :=
+    strictAntiOn_cotHalf (oddPiAngle_mem_Ioo _) (oddPiAngle_mem_Ioo _) h
+  have ht : StrictAnti t := fun i₁ i₂ hij ↦ hc (strictMono_oddPiAngle (k + 1 + 1) hij)
+  have hs : StrictAnti s := fun j₁ j₂ hij ↦ hc (strictMono_oddPiAngle (k + 1) hij)
+  refine isLineInterlacedBy_of_strictAnti Complex.I_ne_zero
+    (map_ne_zero (shiftedPowerSumPoly_ne_zero _)) (map_ne_zero (shiftedPowerSumPoly_ne_zero _))
+    (by simp [f, g, natDegree_shiftedPowerSumPoly]) ht hs
+    (fun i ↦ isRoot_shiftedPowerSumPoly_cotHalf ⟨i.val, by lia⟩)
     (fun j ↦ isRoot_shiftedPowerSumPoly_cotHalf ⟨j.val, by lia⟩) fun i hi ↦ ?_
   have hi' : i < k + 1 := hg_deg ▸ hi
-  refine ⟨?_, ?_⟩
-  · exact (strictAntiOn_cotHalf (oddPiAngle_mem_Ioo _) (oddPiAngle_mem_Ioo _)
-      (oddPiAngle_lt_succ hi')).le
-  · exact (strictAntiOn_cotHalf (oddPiAngle_mem_Ioo _) (oddPiAngle_mem_Ioo _)
-      (oddPiAngle_succ_lt hi')).le
+  exact ⟨(hc (oddPiAngle_lt_succ hi')).le, (hc (oddPiAngle_succ_lt hi')).le⟩
 
 end PowerSumInterlacing
 

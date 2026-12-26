@@ -259,20 +259,14 @@ theorem inverse_roots_of_separated {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {
           (inverse w s hsum p).IsRoot (z i)) ∧
         ∀ x ∈ (inverse w s hsum p).roots, ∃ i, x = z i := by
   classical
-  let q := inverse w s hsum p
-  have hq : q ≠ 0 := by simpa only [map_zero] using (inverse w s hsum).injective.ne hp
-  have hqdeg : q.natDegree = n := (natDegree_inverse w s hsum p).trans hdegree
-  have hz : ∀ i, ∃ x, x ∈ Set.Icc (r i - b) (r i - a) ∧ q.IsRoot x :=
-    fun i => exists_isRoot_inverse hw hsum hs (hr i)
-  choose z hz using hz
-  have hzmono : StrictMono z := by
-    exact fun i j hij => ((hz i).1.2.trans_lt (hgap i j hij)).trans_le (hz j).1.1
-  obtain ⟨hqsplit, hqnodup, hqroots⟩ :=
-    roots_eq_of_injective hq hqdeg z hzmono.injective (fun i => (hz i).2)
-  refine ⟨hqsplit, hqnodup, z, hzmono, hz, ?_⟩
-  intro x hx
-  rw [← hqroots] at hx
-  obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hx
+  choose z hz using fun i => exists_isRoot_inverse hw hsum hs (hr i)
+  have hzmono : StrictMono z :=
+    fun i j hij => ((hz i).1.2.trans_lt (hgap i j hij)).trans_le (hz j).1.1
+  obtain ⟨hqsplit, hqnodup, hqroots⟩ := roots_eq_of_injective
+    ((map_ne_zero_iff _ (inverse w s hsum).injective).2 hp)
+    ((natDegree_inverse w s hsum p).trans hdegree) z hzmono.injective fun i => (hz i).2
+  refine ⟨hqsplit, hqnodup, z, hzmono, hz, fun x hx => ?_⟩
+  obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp (hqroots.symm ▸ hx)
   exact ⟨i, rfl⟩
 
 /-- A normalized average supported at one shift is translation, even when zero weights
