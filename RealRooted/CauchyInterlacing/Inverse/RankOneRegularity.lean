@@ -171,33 +171,16 @@ theorem isProperMap_tildeF {n : ℕ} (lam : Fin n → ℝ) :
   refine isProperMap_domRestrict_of_isBounded_preimage (isClosed_stdOrthant n)
     (continuous_tildeF lam).continuousOn fun B hB ↦ ?_
   obtain ⟨R, hR⟩ := hB.exists_norm_le
-  let C : ℝ := max R 0
-  have hC_nonneg : 0 ≤ C := le_max_right R 0
-  have hBC : ∀ μ ∈ B, ‖μ‖ ≤ C := fun μ hμ ↦ (hR μ hμ).trans (le_max_left R 0)
-  let M : ℝ := Real.sqrt ((n : ℝ) * C + ∑ i : Fin n, |lam i|)
   rw [isBounded_iff_forall_norm_le]
-  refine ⟨M, fun p ⟨_, hpB⟩ ↦ ?_⟩
-  let μ : EuclideanSpace ℝ (Fin n) := tildeF lam p
-  have hμC : ‖μ‖ ≤ C := hBC μ hpB
-  have hμ_coord : ∀ i : Fin n, |μ i| ≤ C := fun i ↦ (PiLp.norm_apply_le μ i).trans hμC
-  let D := Matrix.diagonal lam
-  have hD : D.IsHermitian := Matrix.isHermitian_diagonal lam
-  have hsum : ∑ i : Fin n, μ i = (∑ i : Fin n, lam i) + ‖p‖ ^ 2 := by
-    have hs := sum_mapF hD p
-    simpa [μ, tildeF_def, D, Matrix.trace_diagonal] using hs
-  have hpsq : ‖p‖ ^ 2 ≤ (n : ℝ) * C + ∑ i : Fin n, |lam i| := by
-    have hpeq : ‖p‖ ^ 2 = (∑ i : Fin n, μ i) - ∑ i : Fin n, lam i := by linarith
-    rw [hpeq]
-    calc (∑ i : Fin n, μ i) - ∑ i : Fin n, lam i
-        ≤ |(∑ i : Fin n, μ i) - ∑ i : Fin n, lam i| := le_abs_self _
-      _ ≤ |∑ i : Fin n, μ i| + |∑ i : Fin n, lam i| := abs_sub _ _
-      _ ≤ (∑ i : Fin n, |μ i|) + ∑ i : Fin n, |lam i| :=
-          add_le_add (Finset.abs_sum_le_sum_abs _ _) (Finset.abs_sum_le_sum_abs _ _)
-      _ ≤ (∑ _ : Fin n, C) + ∑ i : Fin n, |lam i| :=
-          add_le_add_left (Finset.sum_le_sum fun i _ ↦ hμ_coord i) _
-      _ = (n : ℝ) * C + ∑ i : Fin n, |lam i| := by
-          simp [Finset.sum_const, Fintype.card_fin]
-  exact Real.le_sqrt_of_sq_le hpsq
+  refine ⟨Real.sqrt ((n : ℝ) * R + ∑ i : Fin n, |lam i|),
+    fun p ⟨_, hpB⟩ ↦ Real.le_sqrt_of_sq_le ?_⟩
+  have hsum : ∑ i : Fin n, tildeF lam p i = (∑ i : Fin n, lam i) + ‖p‖ ^ 2 := by
+    simpa [tildeF_def, Matrix.trace_diagonal] using sum_mapF (Matrix.isHermitian_diagonal lam) p
+  have h1 : ∑ i : Fin n, tildeF lam p i ≤ ∑ _ : Fin n, R := Finset.sum_le_sum fun i _ ↦
+    (Real.le_norm_self _).trans ((PiLp.norm_apply_le _ i).trans (hR _ hpB))
+  have h2 := (neg_le_abs (∑ i : Fin n, lam i)).trans (Finset.abs_sum_le_sum_abs _ _)
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h1
+  linarith
 
 end InteriorAndProperness
 

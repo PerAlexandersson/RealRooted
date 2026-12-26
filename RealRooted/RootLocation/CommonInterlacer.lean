@@ -106,33 +106,26 @@ theorem isRealRootedIn_weightedSum_of_splits (hJ : J.OrdConnected) {n : ℕ}
     (hdeg : ∀ ap ∈ l, ap.2.natDegree = n) (hpos : ∀ ap ∈ l, HasPosLeadingCoeff ap.2)
     (hnn : ∀ ap ∈ l, 0 ≤ ap.1) (hex : ∃ ap ∈ l, 0 < ap.1)
     (hs : (weightedSum l).Splits) : IsRealRootedIn J (weightedSum l) := by
-  have hne : weightedSum l ≠ 0 :=
-    leadingCoeff_ne_zero.1 (hasPosLeadingCoeff_weightedSum l hnn hpos hex).ne'
+  have hne : weightedSum l ≠ 0 := (hasPosLeadingCoeff_weightedSum l hnn hpos hex).ne_zero
   refine ⟨hne, hs, fun x hx => ?_⟩
   by_contra hxJ
-  have hroot : (weightedSum l).eval x = 0 := (mem_roots hne).1 hx
   have hne_x : ∀ ap ∈ l, ∀ r ∈ ap.2.roots, r ≠ x := fun ap hap r hr hrx =>
     hxJ (hrx ▸ (hrr ap hap).mem_of_mem_roots hr)
-  by_cases hA : ∀ ap ∈ l, ∀ r ∈ ap.2.roots, r < x
-  · have hsg : ∀ ap ∈ l, 0 < (1 : ℝ) * ap.2.eval x := fun ap hap => by
-      simpa using eval_pos_of_all_roots_lt (hrr ap hap).ne_zero (hrr ap hap).splits (hpos ap hap)
-        (hA ap hap)
-    have := (eval_weightedSum_sign 1 l hnn hsg).2 hex
-    simp [hroot] at this
-  · push Not at hA
-    obtain ⟨ap, hap, r, hr, hrx⟩ := hA
-    have hxr : x < r := lt_of_le_of_ne hrx (hne_x ap hap r hr).symm
-    have hB : ∀ bq ∈ l, ∀ s ∈ bq.2.roots, x < s := by
-      intro bq hbq s hs'
-      by_contra hsx
-      have hsx' : s < x := lt_of_le_of_ne (not_lt.1 hsx) (hne_x bq hbq s hs')
-      exact hxJ (hJ.out ((hrr bq hbq).mem_of_mem_roots hs')
-        ((hrr ap hap).mem_of_mem_roots hr) ⟨hsx'.le, hxr.le⟩)
-    have hsg : ∀ bq ∈ l, 0 < (-1 : ℝ) ^ n * bq.2.eval x := fun bq hbq => by
+  obtain ⟨ε, hsg⟩ : ∃ ε : ℝ, ∀ bq ∈ l, 0 < ε * bq.2.eval x := by
+    by_cases hA : ∀ ap ∈ l, ∀ r ∈ ap.2.roots, r < x
+    · exact ⟨1, fun ap hap => by
+        simpa using eval_pos_of_all_roots_lt (hrr ap hap).ne_zero (hrr ap hap).splits
+          (hpos ap hap) (hA ap hap)⟩
+    · push Not at hA
+      obtain ⟨ap, hap, r, hr, hrx⟩ := hA
+      refine ⟨(-1) ^ n, fun bq hbq => ?_⟩
+      have hB : ∀ s ∈ bq.2.roots, x < s := fun s hs' => by
+        by_contra! hsx
+        exact hxJ (hJ.out ((hrr bq hbq).mem_of_mem_roots hs')
+          ((hrr ap hap).mem_of_mem_roots hr) ⟨hsx, hrx⟩)
       simpa [hdeg bq hbq] using
-        eval_pos_of_forall_lt_roots (hrr bq hbq).splits (hpos bq hbq) (hB bq hbq)
-    have := (eval_weightedSum_sign ((-1) ^ n) l hnn hsg).2 hex
-    simp [hroot] at this
+        eval_pos_of_forall_lt_roots (hrr bq hbq).splits (hpos bq hbq) hB
+  simpa [((mem_roots hne).1 hx).eq_zero] using (eval_weightedSum_sign ε l hnn hsg).2 hex
 
 end Hull
 

@@ -46,22 +46,16 @@ theorem isRealRootedIn_Iic_scaling_level_iff {c r : ℝ} (hc : 0 < c) :
     have hd : (C c * (X * (X + 1)) - C r : ℝ[X]).natDegree = 2 := by
       rw [natDegree_sub_C, natDegree_C_mul hc.ne']
       compute_degree!
-    obtain ⟨x, hx⟩ := hp.splits.exists_eval_eq_zero (by
-      rw [degree_eq_natDegree hp.ne_zero, hd]
-      norm_num)
-    have he : c * (x * (x + 1)) = r := by
-      simpa only [eval_sub, eval_mul, eval_C, eval_X, eval_add, eval_one, sub_eq_zero] using hx
-    have hlc : HasPosLeadingCoeff (C c * (X * (X + 1)) - C r) := by
-      change 0 < _
-      rw [leadingCoeff, hd]
-      simpa only [mul_add, coeff_sub, coeff_C_mul, coeff_add, coeff_mul_X,
-        coeff_X_one, coeff_X_of_ne_one (by norm_num : 2 ≠ 1),
-        coeff_C_of_ne_zero (by norm_num : 2 ≠ 0),
-        coeff_C_of_ne_zero (by norm_num : 1 ≠ 0), add_zero, mul_one, sub_zero] using hc
-    have hnn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hp.splits).mpr
-      ⟨hlc, fun x hx => hp.mem_of_mem_roots hx⟩).1 0
-    simp only [coeff_sub, mul_coeff_zero, coeff_C_zero, coeff_X_zero, zero_mul] at hnn
-    exact ⟨by nlinarith [mul_nonneg hc.le (sq_nonneg (x + 1 / 2))], by linarith⟩
+    obtain ⟨x, hx⟩ := hp.splits.exists_eval_eq_zero
+      (degree_ne_of_natDegree_ne (hd ▸ two_ne_zero))
+    have hx' := hp.mem_of_isRoot (r := -1 - x) (by
+      simp at hx ⊢
+      linear_combination hx)
+    have hx0 := hp.mem_of_isRoot hx
+    simp only [mem_Iic] at hx' hx0
+    simp only [eval_sub, eval_mul, eval_C, eval_X, eval_add, eval_one, sub_eq_zero] at hx
+    constructor <;> nlinarith [mul_nonneg hc.le (sq_nonneg (x + 1 / 2)),
+      mul_nonneg hc.le (mul_nonneg (neg_nonneg.2 hx0) (by linarith : 0 ≤ x + 1))]
   · intro hr
     exact ((RealRooted.isRealRootedIn_scaling_level_iff hc).mpr hr).mono
       (fun _ hx => hx.2)

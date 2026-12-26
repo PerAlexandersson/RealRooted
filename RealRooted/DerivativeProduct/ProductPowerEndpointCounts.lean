@@ -119,23 +119,13 @@ theorem isRealRootedIn_derivProductPowMap_Icc_iff (ha : 0 < a) (hw : w.natDegree
   have hd := natDegree_derivProductPowMap hw hA (assocCoeff_zero _ _)
     (assocCoeff_nonneg ha.le hA) hg hp
   have hs := hT p rfl hp
-  constructor
-  · intro h
-    have hl := (isRealRootedIn_Ici_iff_card_lt_eq_zero hd.1 hs u).mp (h.mono fun _ hr ↦ hr.1)
-    have hh := (isRealRootedIn_Iic_iff_card_gt_eq_zero hd.1 hs v).mp (h.mono fun _ hr ↦ hr.2)
-    constructor
-    · by_contra hn
-      rw [hlo, ite_eq_left (lt_of_not_ge hn)] at hl
-      exact Nat.one_ne_zero hl
-    · by_contra hn
-      rw [hhi, ite_eq_left (lt_of_not_ge hn)] at hh
-      exact Nat.one_ne_zero hh
-  · rintro ⟨hl, hh⟩
-    have hL := (isRealRootedIn_Ici_iff_card_lt_eq_zero hd.1 hs u).mpr
-      (hlo.trans (ite_eq_right (not_lt.mpr hl)))
-    have hR := (isRealRootedIn_Iic_iff_card_gt_eq_zero hd.1 hs v).mpr
-      (hhi.trans (ite_eq_right (not_lt.mpr hh)))
-    exact ⟨hd.1, hs, fun r hr ↦ ⟨hL.mem_of_mem_roots hr, hR.mem_of_mem_roots hr⟩⟩
+  have hI : IsRealRootedIn (Icc u v) (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) ↔
+      IsRealRootedIn (Ici u) (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) ∧
+        IsRealRootedIn (Iic v) (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) :=
+    ⟨fun h ↦ ⟨h.mono fun _ hr ↦ hr.1, h.mono fun _ hr ↦ hr.2⟩, fun h ↦ h.1.inter h.2⟩
+  rw [hI, isRealRootedIn_Ici_iff_card_lt_eq_zero hd.1 hs u,
+    isRealRootedIn_Iic_iff_card_gt_eq_zero hd.1 hs v, hlo, hhi]
+  simp [not_lt]
 
 /-- The compact even-source theorem with no separate endpoint-zero assumptions: both exact
 exterior counts are determined by the two source evaluations. -/

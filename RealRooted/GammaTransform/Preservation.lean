@@ -32,30 +32,18 @@ lemma hasNonnegCoeffs_gammaQuadraticFactor {r : ℝ} (hr : r ≤ 0) :
 
 lemma isRealRooted_gammaQuadraticFactor {r : ℝ} (hr : r ≤ 0) :
     ((X - C r * (X + 1) ^ 2) ≠ 0 ∧ (X - C r * (X + 1) ^ 2).Splits) := by
-  by_cases hr0 : r = 0
+  rcases hr.eq_or_lt with hr0 | hrlt
   · simp_all
-  · set t : ℝ := -r with ht_def
-    have hrlt : r < 0 := lt_of_le_of_ne hr hr0
-    have ht_pos : 0 < t := by simp_all
-    have hpoly :
-        X - C r * (X + 1) ^ 2 = C t * X ^ 2 + C (2 * t + 1) * X + C t := by
-      subst t
-      simp only [map_neg, map_add, map_mul, map_ofNat, map_one]
+  · have hpoly : X - C r * (X + 1) ^ 2 = C (-r) * X ^ 2 + C (1 - 2 * r) * X + C (-r) := by
+      simp only [map_neg, map_sub, map_mul, map_ofNat, map_one]
       ring
-    have hroots :
-        (C t * X ^ 2 + C (2 * t + 1) * X + C t).roots =
-          {(-(2 * t + 1) - Real.sqrt (t * 4 + 1)) / (2 * t),
-            (-(2 * t + 1) + Real.sqrt (t * 4 + 1)) / (2 * t)} := by
-      apply (Polynomial.roots_quadratic_eq_pair_iff_of_ne_zero' (a := t) (b := 2 * t + 1)
-        (c := t) (ha := ne_of_gt ht_pos)).2
-      grind
+    have ha : -r ≠ 0 := neg_ne_zero.2 hrlt.ne
+    obtain ⟨x, hx⟩ := exists_quadratic_eq_zero (a := -r) (b := 1 - 2 * r) (c := -r) ha
+      ⟨√(1 - 4 * r), by rw [discrim, Real.mul_self_sqrt (by linarith)]; ring⟩
+    have hdeg := natDegree_quadratic ha (b := 1 - 2 * r) (c := -r)
     rw [hpoly]
-    refine ⟨?_, ?_⟩
-    · intro hzero
-      simp_all
-    · rw [Polynomial.splits_iff_card_roots, hroots,
-        Polynomial.natDegree_quadratic (ne_of_gt ht_pos)]
-      simp
+    exact ⟨ne_zero_of_natDegree_gt (n := 0) (by lia),
+      Splits.of_natDegree_eq_two hdeg (x := x) (by simp; linarith)⟩
 
 /-- The gamma transform preserves real-rootedness on nonnegative-coefficient
 inputs whose degree fits the ambient floor `d / 2`. -/

@@ -110,28 +110,14 @@ private theorem isRealStableLimit_of_forall_eq_zero
     (P : (σ →₀ ℕ) → MvPolynomial τ ℝ) (hP : ∀ α, P α = 0) :
     IsRealStableLimit P := by
   classical
-  let q : ℕ → MvPolynomial (τ ⊕ σ) ℝ := fun k =>
-    MvPolynomial.C (((k + 1 : ℕ) : ℝ)⁻¹)
-  have hq : ∀ k, MvRealStable (q k) := by
-    intro k z _hz
-    simp only [q, complexifyMv, MvPolynomial.map_C, MvPolynomial.eval_C]
-    exact Complex.ofReal_ne_zero.mpr
-      (inv_ne_zero (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)))
-  have hreal : ∀ e, realSeriesCoeff P e = 0 := by
-    intro e
-    simp [realSeriesCoeff, hP]
-  refine ⟨q, hq, ?_, ?_⟩
-  · intro x
-    simp only [hreal, Complex.ofReal_zero, zero_mul, norm_zero]
-    exact summable_zero
+  have hreal : ∀ e, realSeriesCoeff P e = 0 := fun e ↦ by simp [realSeriesCoeff, hP]
+  refine ⟨fun k ↦ MvPolynomial.C (((k + 1 : ℕ) : ℝ)⁻¹), fun k z _ ↦ ?_, fun x ↦ ?_, ?_⟩
+  · simpa [complexifyMv] using Nat.cast_add_one_ne_zero k
+  · simp [hreal]
   · have ht := Complex.continuous_ofReal.continuousAt.tendsto.comp
       tendsto_one_div_add_atTop_nhds_zero_nat
-    simpa only [q, complexifyMv, MvPolynomial.map_C, MvPolynomial.eval_C,
-      hreal, Complex.ofReal_zero, zero_mul, tsum_zero, Function.comp_def, one_div,
-      Complex.ofRealHom_eq_coe, map_inv₀, map_natCast, Nat.cast_add, Nat.cast_one,
-      Complex.ofReal_inv,
-      Complex.ofReal_add, Complex.ofReal_natCast, Complex.ofReal_one]
-      using (ht.tendstoUniformly_const (α := τ ⊕ σ → ℂ)).tendstoLocallyUniformly
+    simpa [hreal, Function.comp_def, complexifyMv] using
+      (ht.tendstoUniformly_const (α := τ ⊕ σ → ℂ)).tendstoLocallyUniformly
 
 /-- Cofinal-subsequence form of Borcea--Brändén, arXiv:0809.0401,
 Theorem 5.1 (real reverse implication). -/

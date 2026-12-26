@@ -114,31 +114,22 @@ theorem isRealRooted_of_interlaces_sub_C_mul_of_forall_pos
     (hdeg_lo : f.natDegree ≤ F.natDegree)
     (hsub_rr : ∀ {δ : ℝ}, 0 < δ → ((F - C δ * g) ≠ 0 ∧ (F - C δ * g).Splits)) :
     F ≠ 0 ∧ F.Splits := by
-  have hF_ne : F ≠ 0 := hF_pos.ne_zero
-  have hlc_pos : 0 < F.leadingCoeff := by simpa [HasPosLeadingCoeff] using hF_pos
-  have hlc_ne : F.leadingCoeff ≠ 0 := ne_of_gt hlc_pos
+  have hlc_ne : F.leadingCoeff ≠ 0 := by simpa [HasPosLeadingCoeff] using hF_pos.ne'
   let q : ℝ[X] := C F.leadingCoeff⁻¹ * F
-  have hq_monic : q.Monic := by
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp_all
-  have hq_ne : q ≠ 0 := mul_ne_zero (by simp [hlc_ne]) hF_ne
   have hq_deg_pos : 0 < q.natDegree := by
     simp only [q, natDegree_C_mul (inv_ne_zero hlc_ne)]
     obtain ⟨_, _, hdeg, _, _, _, _, _, _, _⟩ := hgf
     lia
-  have hroots_real :
-      ∀ z ∈ (q.map (algebraMap ℝ ℂ)).roots, z ∈ (algebraMap ℝ ℂ).range := by
-    simpa only [q] using map_normalization_roots_mem_range_of_sub_C_mul
-      hgf hlc_ne hdeg_lo hsub_rr hq_monic hq_deg_pos
   have hq_split : q.Splits :=
-    Polynomial.Splits.of_splits_map (i := algebraMap ℝ ℂ)
-      (IsAlgClosed.splits _) hroots_real
-  have hq_rr : q ≠ 0 ∧ q.Splits := ⟨hq_ne, hq_split⟩
-  have hF_eq : C F.leadingCoeff * q = F := by
-    change C F.leadingCoeff * (C F.leadingCoeff⁻¹ * F) = F
+    Polynomial.Splits.of_splits_map (i := algebraMap ℝ ℂ) (IsAlgClosed.splits _)
+      (by
+        simpa only [q] using map_normalization_roots_mem_range_of_sub_C_mul hgf hlc_ne hdeg_lo
+          hsub_rr (monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hlc_ne)) hq_deg_pos)
+  have hF_eq : F = C F.leadingCoeff * q := by
     rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hlc_ne, C_1, one_mul]
-  rw [← hF_eq]
-  simp_all [-hF_eq]
+  rw [hF_eq]
+  exact ⟨mul_ne_zero (by simp [hlc_ne]) (mul_ne_zero (by simp [hlc_ne]) hF_pos.ne_zero),
+    (Polynomial.Splits.C _).mul hq_split⟩
 
 end RealRooted.MaWang
 

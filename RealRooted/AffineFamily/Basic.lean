@@ -75,30 +75,20 @@ theorem isRealRooted_affine_combo_of_strictInterl_nonneg {f g : ℝ[X]}
     (h : StrictInterl f g) (hfnn : HasNonnegCoeffs f) (hgnn : HasNonnegCoeffs g)
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits) := by
-  have hf : (f ≠ 0 ∧ f.Splits) := h.1
-  have hg : (g ≠ 0 ∧ g.Splits) := h.2.1
-  have hXf : ((X * f) ≠ 0 ∧ (X * f).Splits) := isRealRooted_X_mul hf.1 hf.2
-  have hg_Xf : StrictInterl g (X * f) := strictInterl_mul_X_of_strictInterl_of_nonneg h hfnn hgnn
-  have hf_Xf : StrictInterl f (X * f) := strictInterl_self_X_mul_of_nonneg hf.1 hf.2 hfnn
-  have hsXf : StrictInterl (C s * (X * f)) (X * f) :=
-    StrictInterl.C_mul_self hXf.1 hXf.2 hs.ne'
-  have htf : StrictInterl (C t * f) (X * f) := StrictInterl.C_mul_left hf_Xf ht.ne'
-  have hg_pos : HasPosLeadingCoeff g := hgnn.pos_leadingCoeff hg.1
-  have hXf_pos : HasPosLeadingCoeff (X * f) :=
-    (hfnn.pos_leadingCoeff hf.1).X_mul
-  have hsXf_pos : HasPosLeadingCoeff (C s * (X * f)) :=
-    hasPosLeadingCoeff_C_mul hs hXf_pos
-  have htf_pos : HasPosLeadingCoeff (C t * f) :=
-    hasPosLeadingCoeff_C_mul ht (hfnn.pos_leadingCoeff hf.1)
+  have hf := h.1
+  have hf_pos := hfnn.pos_leadingCoeff hf.1
+  have hXf := isRealRooted_X_mul hf.1 hf.2
   have hmid : StrictInterl (g + C s * (X * f)) (X * f) :=
-    StrictInterl.add_of_right_of_posLeadingCoeff hg_Xf hsXf hg_pos hsXf_pos
-  have hmid_nonneg : HasNonnegCoeffs (g + C s * (X * f)) := by
-    refine hgnn.add ?_
-    exact (hasNonnegCoeffs_C_mul hs.le hfnn.X_mul)
-  have hmid_pos : HasPosLeadingCoeff (g + C s * (X * f)) :=
-    hmid_nonneg.pos_leadingCoeff hmid.1.1
+    StrictInterl.add_of_right_of_posLeadingCoeff
+      (strictInterl_mul_X_of_strictInterl_of_nonneg h hfnn hgnn)
+      (StrictInterl.C_mul_self hXf.1 hXf.2 hs.ne') (hgnn.pos_leadingCoeff h.2.1.1)
+      (hasPosLeadingCoeff_C_mul hs hf_pos.X_mul)
+  have hmid_nonneg : HasNonnegCoeffs (g + C s * (X * f)) :=
+    hgnn.add (hasNonnegCoeffs_C_mul hs.le hfnn.X_mul)
   have hsum : StrictInterl (C t * f + (g + C s * (X * f))) (X * f) :=
-    StrictInterl.add_of_right_of_posLeadingCoeff htf hmid htf_pos hmid_pos
+    StrictInterl.add_of_right_of_posLeadingCoeff
+      (StrictInterl.C_mul_left (strictInterl_self_X_mul_of_nonneg hf.1 hf.2 hfnn) ht.ne') hmid
+      (hasPosLeadingCoeff_C_mul ht hf_pos) (hmid_nonneg.pos_leadingCoeff hmid.1.1)
   simpa [left_distrib, right_distrib, mul_assoc, add_assoc, add_left_comm, add_comm] using hsum.1
 
 /-- The repeated-column `2 x 2` affine test follows from interlacing and

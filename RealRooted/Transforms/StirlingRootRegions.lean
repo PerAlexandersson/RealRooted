@@ -257,27 +257,21 @@ theorem isPFPolynomial_touchard_half_shifted_cubic_iff {b w : ℝ} :
   rw [basisTransform_touchard_half_shifted_cubic]
   constructor
   · intro hp
-    have hprod0 : (X + C (b + 1 / 2)) * q ≠ 0 :=
-      ((monic_X_add_C _).mul (Polynomial.isMonicOfDegree_add_add_two _ _).monic).ne_zero
-    have hroot_nonpos := hp.roots_nonpos (-(b + 1 / 2))
-      ((mem_roots hprod0).mpr (by simp [Polynomial.IsRoot]))
     have hqpf : IsPFPolynomial q :=
-      hp.of_X_sub_C_mul_factor (u := -(b + 1 / 2))
-        (by simp only [map_neg, sub_neg_eq_add, q])
-    have hconst : 0 ≤ b ^ 2 + w := by
-      simpa only [q, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X_zero,
-        coeff_C_zero, OfNat.zero_ne_ofNat, ite_false, mul_zero, zero_add] using
-          hqpf.hasNonnegCoeffs 0
+      hp.of_X_sub_C_mul_factor (u := -(b + 1 / 2)) (by simp only [map_neg, sub_neg_eq_add, q])
+    have hroot := hp.roots_nonpos (-(b + 1 / 2)) ((mem_roots
+      ((monic_X_add_C _).mul (Polynomial.isMonicOfDegree_add_add_two _ _).monic).ne_zero).mpr
+        (by simp [Polynomial.IsRoot]))
+    have hconst : 0 ≤ b ^ 2 + w := by simpa [q, coeff_zero_eq_eval_zero] using hqpf.1 0
     have hdisc := monicQuadraticPoly_splits_iff_discrim_nonneg.mp hqpf.splits
     exact ⟨by linarith, by linarith, by nlinarith⟩
   · rintro ⟨hb, hlower, hupper⟩
     refine (isPFPolynomial_X_add_C (by linarith)).mul
       (IsPFPolynomial.of_realRooted_nonneg ?_ ?_)
-    · exact ((hasNonnegCoeffs_X.pow 2).add
-        ((hasNonnegCoeffs_C (by linarith)).mul hasNonnegCoeffs_X)).add
-          (hasNonnegCoeffs_C (by linarith))
-    · apply monicQuadraticPoly_splits_iff_discrim_nonneg.mpr
-      nlinarith
+    · rintro (_ | _ | _ | n) <;>
+        simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] <;> norm_num <;>
+        linarith
+    · exact monicQuadraticPoly_splits_iff_discrim_nonneg.mpr (by nlinarith)
 
 /-- For nonnegative `w`, the lower bound in the half-shifted cubic criterion is automatic. -/
 theorem isPFPolynomial_touchard_half_shifted_cubic_iff_of_nonneg

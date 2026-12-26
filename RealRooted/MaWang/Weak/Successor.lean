@@ -16,7 +16,7 @@ noncomputable section
 namespace RealRooted.MaWang
 
 /-- A maximal right-root count with the wrong evaluation sign forces a shared root. -/
-private lemma isRoot_of_countP_gt_eq_rest_add_two
+private theorem isRoot_of_countP_gt_eq_rest_add_two
     {f g F : ℝ[X]} {rs ts : List ℝ}
     (hF_splits : F.Splits) (hF_pos : HasPosLeadingCoeff F)
     (hrs_eq : (↑rs : Multiset ℝ) = f.roots)
@@ -30,19 +30,13 @@ private lemma isRoot_of_countP_gt_eq_rest_add_two
     (hEq : rs = pre ++ r :: rest)
     (hcount_gt : ts.countP (r < ·) = rest.length + 2) :
     F.IsRoot r := by
-  have hr_root : f.IsRoot r := isRoot_of_mem_sorted_roots_eq hrs_eq hEq
-  have hFg_nonpos : F.eval r * g.eval r ≤ 0 := hroot_nonpos r hr_root
+  have hFg := hroot_nonpos r (isRoot_of_mem_sorted_roots_eq hrs_eq hEq)
+  have hg := hgsign pre hEq
   rcases Nat.even_or_odd rest.length with heven | hodd
-  · have hF_nonpos : F.eval r ≤ 0 := by
-      have hg_pos' : 0 < g.eval r := (hgsign pre hEq).1 heven
-      nlinarith [hFg_nonpos, hg_pos']
-    exact isRoot_of_eval_nonpos_of_even_countP_gt hF_splits hF_pos hts_eq hF_nonpos
-      (by grind)
-  · have hF_nonneg : 0 ≤ F.eval r := by
-      have hg_neg' : g.eval r < 0 := (hgsign pre hEq).2 hodd
-      nlinarith [hFg_nonpos, hg_neg']
-    exact isRoot_of_eval_nonneg_of_odd_countP_gt hF_splits hF_pos hts_eq hF_nonneg
-      (by grind)
+  · exact isRoot_of_eval_nonpos_of_even_countP_gt hF_splits hF_pos hts_eq
+      (nonpos_of_mul_nonpos_left hFg (hg.1 heven)) (by grind)
+  · exact isRoot_of_eval_nonneg_of_odd_countP_gt hF_splits hF_pos hts_eq
+      (nonneg_of_mul_nonpos_left hFg (hg.2 hodd)) (by grind)
 
 /-- The first left root has at least the degree offset many right roots below it. -/
 private theorem offset_le_countP_le_of_first
