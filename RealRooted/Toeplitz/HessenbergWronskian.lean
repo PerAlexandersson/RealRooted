@@ -48,26 +48,20 @@ theorem le_eval_wronskian_hessenbergVector_succ {A : Matrix (Fin (n + 1)) (Fin (
     (A i a * A j b - A i b * A j a) *
         (wronskian (hessenbergVector A k a) (hessenbergVector A k b)).eval x ≤
       (wronskian (hessenbergVector A (k + 1) i) (hessenbergVector A (k + 1) j)).eval x := by
-  set f := hessenbergVector A k with hf
-  have hseq := isInterlacingSeqNonneg_hessenbergVector hA hcol k
-  have haug := hseq.tp2AugmentedVector
-  have hpair : ∀ ⦃c d⦄, c < d →
-      StrictInterl (tp2AugmentedVector f c) (tp2AugmentedVector f d) :=
-    List.pairwise_ofFn.mp (isInterlacingSeq_iff_pairwise.mp haug.2)
+  set f := hessenbergVector A k
+  have haug := (isInterlacingSeqNonneg_hessenbergVector hA hcol k).tp2AugmentedVector
   have hlead : ∀ c, HasPosLeadingCoeff (tp2AugmentedVector f c) := fun c =>
     (haug.nonnegCoeffs _ (List.mem_ofFn.mpr ⟨c, rfl⟩)).pos_leadingCoeff
       (haug.realRooted _ (List.mem_ofFn.mpr ⟨c, rfl⟩)).1
-  have hR := hA.tp2StepMatrix hcol zero_le_one
-  have hstep : ∀ i, hessenbergVector A (k + 1) i = ∑ c : Fin (n + 2),
-      C (tp2StepMatrix A 1 i.succ c) * tp2AugmentedVector f c := fun i =>
-    tp2AffineStep_eq_sum A 1 f i
   have key := le_eval_wronskian_sum_sum (fun c => tp2StepMatrix A 1 i.succ c)
     (fun c => tp2StepMatrix A 1 j.succ c) (tp2AugmentedVector f) x
-    (fun c d hcd => mul_nonneg (hR.minor_nonneg (Fin.succ_lt_succ_iff.mpr hij) hcd)
-      (wronskian_eval_nonneg_of_strictInterl (hlead d) (hlead c) (hpair hcd) x))
+    (fun c d hcd => mul_nonneg
+      ((hA.tp2StepMatrix hcol zero_le_one).minor_nonneg (Fin.succ_lt_succ_iff.mpr hij) hcd)
+      (wronskian_eval_nonneg_of_strictInterl (hlead d) (hlead c)
+        (List.pairwise_ofFn.mp (isInterlacingSeq_iff_pairwise.mp haug.2) hcd) x))
     (k₀ := a.castSucc) (ℓ₀ := b.castSucc) (Fin.castSucc_lt_castSucc_iff.mpr hab)
-  rw [← hstep, ← hstep] at key
-  simpa using key
+  rw [← tp2AffineStep_eq_sum, ← tp2AffineStep_eq_sum] at key
+  simpa [hessenbergVector, f] using key
 
 end RealRooted
 

@@ -97,37 +97,28 @@ private lemma lavoid_map_add (c : ℕ) (s : List ℕ) : lavoid (s.map (· + c)) 
     simp only [List.map_cons, lavoid, ih, List.pairwise_map]
     simp only [Nat.add_lt_add_iff_right]
 
-private lemma lavoid_append_top {s t : List ℕ} {b : ℕ}
+private theorem lavoid_append_top {s t : List ℕ} {b : ℕ}
     (hs : ∀ x ∈ s, x < b) (ht : ∀ x ∈ t, x < b) :
     lavoid (s ++ b :: t) ↔ lavoid s ∧ lavoid t ∧ ∀ x ∈ s, ∀ y ∈ t, y ≤ x := by
+  have hP : ∀ (u : List ℕ) (m : ℕ), (∀ c ∈ u, c ≤ m) →
+      u.Pairwise (fun y c => ¬ (m < c ∧ c < y)) := fun u m h =>
+    List.pairwise_of_forall_mem_list fun a _ c hc hh => (h c hc).not_gt hh.1
   induction s with
   | nil =>
     simp only [List.nil_append, lavoid, List.not_mem_nil, false_implies, implies_true, and_true,
       true_and]
-    constructor
-    · exact fun h => h.2
-    · intro h
-      refine ⟨?_, h⟩
-      exact List.Pairwise.imp_of_mem (R := fun _ _ => True) (fun {a c} ha hc _ => by
-        have := ht c hc; have := ht a ha; lia) (List.pairwise_of_forall (fun _ _ => trivial))
+    exact ⟨fun h => h.2, fun h => ⟨hP t b fun x hx => (ht x hx).le, h⟩⟩
   | cons x s ih =>
     have hs' : ∀ z ∈ s, z < b := fun z hz => hs z (List.mem_cons_of_mem _ hz)
-    have hxb : x < b := hs x (by simp)
     simp only [List.cons_append, lavoid, ih hs', List.pairwise_append, List.pairwise_cons,
       List.mem_cons, forall_eq_or_imp]
     constructor
-    · rintro ⟨⟨h1, ⟨h2, h3⟩, h4⟩, h5, h6, h7⟩
-      refine ⟨⟨h1, h5⟩, h6, ?_, h7⟩
-      intro y hy
-      have := h2 y hy; have := ht y hy; lia
+    · rintro ⟨⟨h1, ⟨h2, -⟩, -⟩, h5, h6, h7⟩
+      exact ⟨⟨h1, h5⟩, h6, fun y hy => not_lt.1 fun hxy => h2 y hy ⟨hxy, ht y hy⟩, h7⟩
     · rintro ⟨⟨h1, h5⟩, h6, h8, h7⟩
-      refine ⟨⟨h1, ⟨?_, ?_⟩, ?_⟩, h5, h6, h7⟩
-      · intro y hy; have := h8 y hy; lia
-      · exact List.Pairwise.imp_of_mem (R := fun _ _ => True) (fun {a c} ha hc _ => by
-          have := h8 c hc; lia) (List.pairwise_of_forall (fun _ _ => trivial))
-      · intro a ha
-        refine ⟨by have := hs' a ha; lia, ?_⟩
-        intro c hc; have := h8 c hc; lia
+      exact ⟨⟨h1, ⟨fun y hy hh => (h8 y hy).not_gt hh.1, hP t x h8⟩, fun a ha =>
+        ⟨fun hh => (hs' a ha).not_gt hh.2, fun c hc hh => (h8 c hc).not_gt hh.1⟩⟩,
+        h5, h6, h7⟩
 
 private lemma append_cons_cancel {s s' t t' : List ℕ} {m : ℕ} (hs : m ∉ s) (hs' : m ∉ s')
     (h : s ++ m :: t = s' ++ m :: t') : s = s' ∧ t = t' := by

@@ -108,32 +108,24 @@ theorem linearCombination_eq_polynomial {γ θ : ℕ → ℝ} {K n : ℕ}
       polynomial (fun i ↦ if i ≤ K then v - θ i else v) u n := by
   let φ := fun i ↦ if i ≤ K then v - θ i else v
   have hprefix : ∀ m, m ≤ K → polynomial φ u m = polynomial (fun i ↦ v - θ i) u m := by
-    intro m hm
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      simp only [polynomial, φ, ite_eq_left (show m + 1 ≤ K from hm), ih (by lia)]
+    refine fun m ↦ Nat.rec (fun _ ↦ rfl) (fun m ih hm ↦ ?_) m
+    simp only [polynomial, φ, ite_eq_left (show m + 1 ≤ K from hm), ih (by lia)]
   have htransform : ∀ m, K ≤ m →
       basisTransform (polynomial (fun _ ↦ v) u)
         (X ^ (m - K) * auxiliaryPolynomial γ K) = polynomial φ u m := by
     intro m hm
     induction m, hm using Nat.le_induction with
     | base =>
-      simp only [Nat.sub_self, pow_zero, one_mul, hP, basisTransform_product]
-      exact (hprefix K le_rfl).symm
+      simpa only [Nat.sub_self, pow_zero, one_mul, hP, basisTransform_product] using
+        (hprefix K le_rfl).symm
     | succ m hm ih =>
-      rw [show m + 1 - K = (m - K) + 1 by lia, pow_succ', mul_assoc,
-        basisTransform_X_mul, ih]
+      rw [Nat.succ_sub hm, pow_succ', mul_assoc, basisTransform_X_mul, ih]
       simp only [polynomial, φ, ite_eq_right (by lia : ¬ m + 1 ≤ K)]
   rw [← htransform n hn, auxiliaryPolynomial, Finset.mul_sum,
     basisTransform_finset_sum, linearCombination]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hjK : j ≤ K := Nat.le_of_lt_succ (mem_range.mp hj)
-  rw [show X ^ (n - K) * (C (γ j) * X ^ (K - j)) =
-      C (γ j) * X ^ (n - j) by
-    rw [← mul_assoc, mul_comm (X ^ (n - K)), mul_assoc, ← pow_add,
-      show n - K + (K - j) = n - j by lia], basisTransform_C_mul_X_pow]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [mul_left_comm, ← pow_add, show n - K + (K - j) = n - j by lia [mem_range.mp hj],
+    basisTransform_C_mul_X_pow]
 
 private def normalized (φ : ℕ → ℝ) (u : ℝ) : ℕ → ℝ[X]
   | 0 => 1

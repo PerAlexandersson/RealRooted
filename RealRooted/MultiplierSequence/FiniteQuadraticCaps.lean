@@ -298,30 +298,21 @@ theorem lateWeight_isFinitePFMultiplierSequence_iff {m : ℕ} (hm : 1 ≤ m) (d 
     IsFinitePFMultiplierSequence d (fun k => (lateWeight m k : ℝ)) ↔ d ≤ m := by
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hweight : (fun k => (lateWeight m k : ℝ)) =
-      weight (2 * m - 1) (2 * (2 * m - 1)) (2 * m + 1) := by
-    funext k
-    exact (weight_eq_lateWeight m k).symm
+      weight (2 * m - 1) (2 * (2 * m - 1)) (2 * m + 1) :=
+    funext fun k => (weight_eq_lateWeight m k).symm
+  have hnn : ∀ k, 0 ≤ weight (2 * m - 1) (2 * (2 * m - 1)) (2 * m + 1) k := fun k =>
+    (weight_eq_lateWeight m k).symm ▸ (Int.cast_nonneg (lateWeight_pos hm k).le)
   rw [hweight]
   by_cases hd : 2 ≤ d
-  · rw [isFinitePFMultiplierSequence_iff hd (fun k _ =>
-      (weight_eq_lateWeight m k).symm ▸ (Int.cast_nonneg (lateWeight_pos hm k).le))]
-    have hfactor :
-        4 * (2 * (m : ℝ) - 1) * (2 * m + 1) +
+  · rw [isFinitePFMultiplierSequence_iff hd fun k _ => hnn k,
+      show 4 * (2 * (m : ℝ) - 1) * (2 * m + 1) +
           d * ((2 * (2 * m - 1)) ^ 2 - 4 * (2 * m - 1) * (2 * m + 1)) =
-        4 * (2 * m - 1) * (2 * m + 1 - 2 * d) := by ring
-    rw [hfactor]
-    have hpos : 0 < 4 * (2 * (m : ℝ) - 1) := by linarith
-    rw [mul_nonneg_iff_of_pos_left hpos]
-    constructor
-    · intro h
-      have : (d : ℝ) < (m + 1 : ℕ) := by push_cast; linarith
-      exact Nat.lt_succ_iff.mp (by exact_mod_cast this)
-    · intro h
-      have : (d : ℝ) ≤ m := by exact_mod_cast h
-      linarith
+        4 * (2 * m - 1) * (2 * m + 1 - 2 * d) by ring,
+      mul_nonneg_iff_of_pos_left (by linarith), sub_nonneg]
+    norm_cast
+    lia
   · exact ⟨fun _ => by lia, fun _ =>
-      isFinitePFMultiplierSequence_of_le_one (by lia) (fun k _ =>
-        (weight_eq_lateWeight m k).symm ▸ (Int.cast_nonneg (lateWeight_pos hm k).le))⟩
+      isFinitePFMultiplierSequence_of_le_one (by lia) fun k _ => hnn k⟩
 
 /-- The first failed input is the PF polynomial `(1 + X)^(m + 1)`. -/
 theorem lateWeight_first_failure {m : ℕ} (hm : 1 ≤ m) :

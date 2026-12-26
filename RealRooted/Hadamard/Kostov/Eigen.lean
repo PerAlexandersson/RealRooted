@@ -52,24 +52,18 @@ theorem linearPart_eigenspace_line (n : ℕ) (hn : 2 ≤ n) (k : ℕ) (hk : k < 
   have hBv := bern_of_linearPart_eigen n hn v _ hne hv'
   rw [hinv] at hBu hBv
   have hGu : Gv n u ≠ 0 := fun h => hu (Gv_injective n hn u h)
-  have hdu := (Gv_natDegree n hn u).trans (show n - 1 ≤ n by lia)
-  have hdv := (Gv_natDegree n hn v).trans (show n - 1 ≤ n by lia)
-  have hc : ∃ c : ℝ, Gv n v = c • Gv n u := by
+  have hd : ∀ w, (Gv n w).natDegree ≤ n := fun w => (Gv_natDegree n hn w).trans (by lia)
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, Gv n v = c • Gv n u := by
     rcases Nat.eq_zero_or_pos k with rfl | hk0
     · rw [zero_add, mu_one n (by lia)] at hBu hBv
-      have fu := eigen_one_form n (by lia) (Gv n u) hdu hBu (Gv_eval_one n u)
-      have fv := eigen_one_form n (by lia) (Gv n v) hdv hBv (Gv_eval_one n v)
-      have ha : (Gv n u).coeff 0 ≠ 0 := by intro h; rw [h, map_zero, zero_mul] at fu; exact hGu fu
-      refine ⟨(Gv n v).coeff 0 / (Gv n u).coeff 0, ?_⟩
-      calc Gv n v = C ((Gv n v).coeff 0) * (1 - X) := fv
-        _ = ((Gv n v).coeff 0 / (Gv n u).coeff 0) • (C ((Gv n u).coeff 0) * (1 - X)) := by
-          rw [smul_eq_C_mul, ← mul_assoc, ← C_mul, div_mul_cancel₀ _ ha]
-        _ = _ := by rw [← fu]
-    · exact eigen_unique n (k + 1) (by lia) (by lia) (Gv n u) (Gv n v) hGu hdu hdv hBu hBv
-  obtain ⟨c, hc⟩ := hc
-  refine ⟨c, ?_⟩
-  have : Gv n (v - c • u) = 0 := by rw [Gv_sub_smul, hc, sub_self]
-  exact sub_eq_zero.mp (Gv_injective n hn _ this)
+      have fu := eigen_one_form n (by lia) (Gv n u) (hd u) hBu (Gv_eval_one n u)
+      have fv := eigen_one_form n (by lia) (Gv n v) (hd v) hBv (Gv_eval_one n v)
+      generalize (Gv n u).coeff 0 = a at fu
+      generalize (Gv n v).coeff 0 = b at fv
+      have ha : a ≠ 0 := fun h => hGu (by simpa [h] using fu)
+      exact ⟨b / a, by rw [fv, fu, smul_eq_C_mul, ← mul_assoc, ← C_mul, div_mul_cancel₀ _ ha]⟩
+    · exact eigen_unique n (k + 1) (by lia) (by lia) (Gv n u) (Gv n v) hGu (hd u) (hd v) hBu hBv
+  exact ⟨c, sub_eq_zero.mp (Gv_injective n hn _ (by rw [Gv_sub_smul, hc, sub_self]))⟩
 
 /-- The reduced eigenpolynomial is monic in its natural range. -/
 theorem eigenpolynomial_monic (n j : ℕ) (hj : j + 3 ≤ n) :

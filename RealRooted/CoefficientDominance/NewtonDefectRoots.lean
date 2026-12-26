@@ -183,29 +183,21 @@ theorem leadingRatio_mem_linear_box
     1 - 2 * localDefect x n k ≤ leadingRatio x n k ∧
       leadingRatio x n k ≤ 1 := by
   have hepos : 0 < esym x n k := esym_pos hpos hkn
-  have htop := topProd_le_esym (x := x) (fun i => (hpos i).le) hkn
-  constructor
-  · by_cases hk0 : k = 0
-    · subst k
-      norm_num [localDefect, leadingRatio, topProd, esym_zero]
-    · by_cases hnk : n ≤ k
-      · have hkn' : k = n := Nat.le_antisymm hkn hnk
-        subst k
-        rw [localDefect, ite_eq_left (Or.inr le_rfl), mul_zero, sub_zero,
-          leadingRatio, esym_self, div_self (ne_of_gt (topProd_pos hpos n))]
-      · rw [localDefect, ite_eq_right (not_or_intro hk0 hnk), leadingRatio]
-        have hcross := one_sub_two_mul_defect_mul_esym_le_topProd
-          x (fun i => (hpos i).le) hanti n k
-        calc
-          1 - 2 *
-              (esym x n (k - 1) * esym x n (k + 1) / esym x n k ^ 2) =
-              (esym x n k ^ 2 -
-                2 * esym x n (k - 1) * esym x n (k + 1)) /
-                esym x n k ^ 2 := by field_simp
-          _ ≤ (topProd x k * esym x n k) / esym x n k ^ 2 :=
-            (div_le_div_iff_of_pos_right (sq_pos_of_pos hepos)).2 hcross
-          _ = topProd x k / esym x n k := by field_simp
-  · exact (div_le_one hepos).2 htop
+  refine ⟨?_, (div_le_one hepos).2 (topProd_le_esym (fun i => (hpos i).le) hkn)⟩
+  by_cases hk0 : k = 0
+  · subst k
+    norm_num [localDefect, leadingRatio, topProd, esym_zero]
+  by_cases hnk : n ≤ k
+  · obtain rfl : k = n := Nat.le_antisymm hkn hnk
+    rw [localDefect, ite_eq_left (Or.inr le_rfl), mul_zero, sub_zero, leadingRatio, esym_self,
+      div_self (ne_of_gt (topProd_pos hpos k))]
+  rw [localDefect, ite_eq_right (not_or_intro hk0 hnk), leadingRatio]
+  have hcross := one_sub_two_mul_defect_mul_esym_le_topProd x (fun i => (hpos i).le) hanti n k
+  calc 1 - 2 * (esym x n (k - 1) * esym x n (k + 1) / esym x n k ^ 2)
+      = (esym x n k ^ 2 - 2 * esym x n (k - 1) * esym x n (k + 1)) / esym x n k ^ 2 := by
+        field_simp
+    _ ≤ (topProd x k * esym x n k) / esym x n k ^ 2 := by gcongr
+    _ = topProd x k / esym x n k := by field_simp
 
 /-- Under a quarter-defect hypothesis, the quadratic constant bounds the
 leading-subset ratio from below. -/

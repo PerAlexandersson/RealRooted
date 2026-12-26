@@ -40,29 +40,18 @@ private theorem leanderXOutputRegion_ne_zero_and_splits {n : ℕ}
     (hrr : ∀ h, f h ≠ 0 ∧ (f h).Splits) (h : Fin n) :
     leanderXOutputRegion f i j a b h ≠ 0 ∧
       (leanderXOutputRegion f i j a b h).Splits := by
-  have hba : b ≠ 0 ∨ a ≠ 0 := hab.symm
+  have haff : leanderAffineFactor b a ≠ 0 := fun hz => by
+    have := (leanderAffineFactor_eq_zero_iff b a).mp hz
+    tauto
+  have hX := isRealRooted_X_mul_of_isRealRooted (hrr h)
   unfold leanderXOutputRegion
   split
-  next =>
-    exact ⟨mul_ne_zero
-        (fun hz => hba.elim (fun hb0 => hb0 <| by
-            exact (leanderAffineFactor_eq_zero_iff b a).mp hz |>.1)
-          (fun ha0 => ha0 <| by
-            exact (leanderAffineFactor_eq_zero_iff b a).mp hz |>.2))
-        (isRealRooted_X_mul_of_isRealRooted (hrr h)).1,
-      (leanderAffineFactor_splits b a).mul
-        (isRealRooted_X_mul_of_isRealRooted (hrr h)).2⟩
+  next => exact ⟨mul_ne_zero haff hX.1, (leanderAffineFactor_splits b a).mul hX.2⟩
   next =>
     split
-    next => exact isRealRooted_X_mul_of_isRealRooted (hrr h)
+    next => exact hX
     next =>
-      exact ⟨mul_ne_zero
-          (fun hz => hba.elim (fun hb0 => hb0 <| by
-              exact (leanderAffineFactor_eq_zero_iff b a).mp hz |>.1)
-            (fun ha0 => ha0 <| by
-              exact (leanderAffineFactor_eq_zero_iff b a).mp hz |>.2))
-          (hrr h).1,
-        (leanderAffineFactor_splits b a).mul (hrr h).2⟩
+      exact ⟨mul_ne_zero haff (hrr h).1, (leanderAffineFactor_splits b a).mul (hrr h).2⟩
 
 private theorem leanderXOutputRegion_hasPosLeadingCoeff {n : ℕ}
     (f : Fin n → ℝ[X]) (i j : Fin n) {a b : ℝ}
