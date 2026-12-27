@@ -83,23 +83,13 @@ theorem degreeOf_uniqueAlgEquiv_symm
     degreeOf default ((MvPolynomial.uniqueAlgEquiv R σ).symm p) =
       p.natDegree := by
   apply le_antisymm
-  · rw [degreeOf_le_iff]
-    intro d hd
-    have hcoeff : p.coeff (d default) ≠ 0 := by
-      rw [← MvPolynomial.coeff_uniqueAlgEquiv_symm R p d]
-      exact MvPolynomial.mem_support_iff.mp hd
-    exact Polynomial.le_natDegree_of_ne_zero hcoeff
-  · rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-    intro n hn
-    have hnotmem :
-        Finsupp.single default n ∉
-          ((MvPolynomial.uniqueAlgEquiv R σ).symm p).support := by
-      apply MvPolynomial.notMem_support_of_degreeOf_lt default
-      simpa using hn
-    have hzero := MvPolynomial.notMem_support_iff.mp hnotmem
-    rw [MvPolynomial.coeff_uniqueAlgEquiv_symm R p
-      (Finsupp.single default n)] at hzero
-    simpa using hzero
+  · refine degreeOf_le_iff.2 fun d hd => Polynomial.le_natDegree_of_ne_zero ?_
+    rwa [← MvPolynomial.coeff_uniqueAlgEquiv_symm R p d, ← MvPolynomial.mem_support_iff]
+  · refine Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun n hn => ?_
+    have := MvPolynomial.notMem_support_iff.mp (MvPolynomial.notMem_support_of_degreeOf_lt
+      (p := (MvPolynomial.uniqueAlgEquiv R σ).symm p) default
+      (s := Finsupp.single default n) (by simpa using hn))
+    rwa [MvPolynomial.coeff_uniqueAlgEquiv_symm, Finsupp.single_eq_same] at this
 
 /-- Passing from a uniquely indexed multivariate polynomial to a univariate
 polynomial does not increase total degree. -/

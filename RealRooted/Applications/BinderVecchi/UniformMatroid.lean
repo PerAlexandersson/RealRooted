@@ -44,25 +44,20 @@ def convSum (a b m : ℕ) : ℕ :=
 
 /-- The negative-binomial convolution identity. -/
 theorem convSum_eq (a b m : ℕ) : convSum a b m = (a + b + m + 1).choose m := by
-  have h := Nat.sum_range_succ_choose_mul_choose (a + b + m) a b
-  rw [show a + b + m + 1 = a + (b + m + 1) by lia, sum_range_add] at h
-  have hzero : ∑ i ∈ range a, i.choose a * (a + b + m - i).choose b = 0 := by
-    exact sum_eq_zero fun i hi => by rw [Nat.choose_eq_zero_of_lt (mem_range.mp hi), zero_mul]
-  rw [hzero, zero_add] at h
+  have hzero : ∑ i ∈ range a, i.choose a * (a + b + m - i).choose b = 0 :=
+    sum_eq_zero fun i hi => by rw [Nat.choose_eq_zero_of_lt (mem_range.mp hi), zero_mul]
   have htail : ∑ i ∈ range (b + m + 1),
       (a + i).choose a * (a + b + m - (a + i)).choose b = convSum a b m := by
     rw [convSum, ← sum_subset (range_subset_range.mpr (by lia : m + 1 ≤ b + m + 1))]
-    · apply sum_congr rfl
-      intro i hi
-      have hi' : i ≤ m := by simpa only [mem_range, Nat.lt_succ_iff] using hi
+    · refine sum_congr rfl fun i hi => ?_
+      rw [mem_range] at hi
       rw [Nat.choose_symm_add, show a + b + m - (a + i) = b + m - i by lia]
-      congr 1
-      exact Nat.choose_symm_of_eq_add (by lia)
+      exact congrArg _ (Nat.choose_symm_of_eq_add (by lia))
     · intro i hi_mem hi
-      have := mem_range.mp hi_mem
-      have hi' : m < i := by simpa only [mem_range, Nat.lt_succ_iff, not_le] using hi
+      simp only [mem_range, not_lt] at hi_mem hi
       rw [Nat.choose_eq_zero_of_lt (by lia : a + b + m - (a + i) < b), mul_zero]
-  rw [htail] at h
+  have h := Nat.sum_range_succ_choose_mul_choose (a + b + m) a b
+  rw [show a + b + m + 1 = a + (b + m + 1) by lia, sum_range_add, hzero, zero_add, htail] at h
   simpa only [Nat.add_assoc] using h.trans
     (Nat.choose_symm_of_eq_add (by lia : a + (b + m + 1) = a + b + 1 + m))
 

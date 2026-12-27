@@ -42,22 +42,13 @@ theorem continuousAt_widomCoefficient {N : ℕ} (r : ℕ) (α : Fin N → ℂ �
     ContinuousAt (fun t => widomCoefficient r (fun i => α i t) I) t₀ := by
   have hdet : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M.det) :=
     continuous_id.matrix_det
-  have hnum : ContinuousAt (fun t => Matrix.of fun i j : Fin N =>
-      if (j.val < r ↔ i ∈ I) then α i t ^ (N - 1 - j.val) else 0) t₀ := by
-    apply continuousAt_pi.mpr
-    intro i
-    apply continuousAt_pi.mpr
-    intro j
-    change ContinuousAt (fun t =>
-      if (j.val < r ↔ i ∈ I) then α i t ^ (N - 1 - j.val) else 0) t₀
-    split_ifs
-    · exact (hα i).pow _
-    · exact continuousAt_const
-  have hden : ContinuousAt (fun t => Matrix.of fun i j : Fin N =>
-      α i t ^ (N - 1 - j.val)) t₀ := by
-    exact continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => (hα i).pow _
-  exact (hdet.continuousAt.comp hnum).div (hdet.continuousAt.comp hden)
+  refine (hdet.continuousAt.comp ?_).div (hdet.continuousAt.comp ?_)
     (det_vandermonde_desc_ne_zero _ hinj)
+  · refine continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => ?_
+    simp only [Matrix.of_apply]
+    split_ifs
+    exacts [(hα i).pow _, continuousAt_const]
+  · exact continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j => (hα i).pow _
 
 /-- Strict separation of a complete local negative-reciprocal root enumeration
 excludes late zeros from a fixed ball. The simple-root theorem below constructs

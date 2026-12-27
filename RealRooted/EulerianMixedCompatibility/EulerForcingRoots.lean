@@ -47,16 +47,9 @@ private theorem deflatedRow_seed_interlacing {c : ℕ → ℝ} (hc : ∀ n, 2 �
     (by simp only [deflatedRow_natDegree]; norm_num)
     (by norm_num only [deflatedRow_natDegree])).mpr
   intro r hr
-  have hrval : r = -(c 1 + 3) := by
-    have he := hr.eq_zero
-    rw [deflatedRow_two, eval_add, eval_X, eval_C] at he
-    linarith
-  subst r
-  have hrec := deflatedRow_succ c 2
-  rw [hrec, deflatedRow_two]
-  simp only [derivative_add, derivative_X, derivative_C, eval_add, eval_mul,
-    eval_sub, eval_one, eval_X, eval_C, eval_zero]
-  norm_num
+  obtain rfl : r = -(c 1 + 3) :=
+    eq_neg_of_add_eq_zero_left (by simpa [deflatedRow_two] using hr.eq_zero)
+  simp [deflatedRow_succ c 2, deflatedRow_two]
   nlinarith [hc 1]
 
 /-- The initial pair satisfies the amplitude alternative with budget five. -/

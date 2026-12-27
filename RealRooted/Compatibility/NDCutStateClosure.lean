@@ -170,24 +170,14 @@ private theorem cutPrefix_interl_cutStrictSuffix {m : ℕ}
     {P Q : Fin m → ℝ[X]} (h : OrderedCutCompatible P Q)
     (i j : Fin m) : Interl (cutPrefix P i) (cutStrictSuffix Q j) := by
   unfold cutPrefix cutStrictSuffix
-  apply Interl.finsetSum_pairwise_of_nonneg Finset.univ Finset.univ
-  · intro k _ l _
-    by_cases hk : k ≤ i
-    · by_cases hl : j < l
-      · simp only [hk, hl, ite_true]
-        exact (strictInterl_of_compatible_and_X_mul_left
-          (h.p_pos k).ne_zero (h.q_pos l).ne_zero
-          (h.p_nonneg k) (h.q_nonneg l) (h.pq k l) (h.xpq k l)).toInterl
-      · simp [hk, hl, interl_zero_right]
-    · simp [hk, interl_zero_left]
-  · intro k _
-    split
-    · exact h.p_nonneg k
-    · exact hasNonnegCoeffs_zero
-  · intro k _
-    split
-    · exact h.q_nonneg k
-    · exact hasNonnegCoeffs_zero
+  refine Interl.finsetSum_pairwise_of_nonneg _ _ _ _ (fun k _ l _ => ?_)
+    (fun k _ => by split <;> simp [h.p_nonneg k, hasNonnegCoeffs_zero])
+    fun k _ => by split <;> simp [h.q_nonneg k, hasNonnegCoeffs_zero]
+  by_cases hk : k ≤ i <;> by_cases hl : j < l <;>
+    simp only [hk, hl, ite_true, ite_false, interl_zero_left, interl_zero_right]
+  exact (strictInterl_of_compatible_and_X_mul_left
+    (h.p_pos k).ne_zero (h.q_pos l).ne_zero (h.p_nonneg k) (h.q_nonneg l)
+    (h.pq k l) (h.xpq k l)).toInterl
 
 private theorem cutStrictSuffix_interl_forward {m : ℕ}
     {P Q : Fin m → ℝ[X]} (h : OrderedCutCompatible P Q)

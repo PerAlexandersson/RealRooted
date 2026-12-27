@@ -513,18 +513,11 @@ theorem contDiffAt_eigenvaluesInc_of_simple {E : Type*}
   obtain ⟨w₀, hw₀_norm, hw₀_eig⟩ := exists_unit_eigenvector_eigenvaluesInc (hA x₀) i
   obtain ⟨_, lamMap, _, hlam_diff, _, _, _, hev_eq⟩ :=
     exists_smooth_local_eigenpair (hA x₀) hsimple i hw₀_norm hw₀_eig
-  have hcomp : ContDiffAt ℝ k (lamMap ∘ A) x₀ :=
-    (hlam_diff.of_le le_top).comp x₀ hA_diff
-  have hev_x : (fun x ↦ (hA x).eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i)) =ᶠ[𝓝 x₀]
-      lamMap ∘ A := by
-    have hpre : ∀ᶠ x in 𝓝 x₀, ∀ hM : (A x).IsHermitian,
-        hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i) = lamMap (A x) :=
-      hA_diff.continuousAt.eventually
-        (p := fun M : Matrix (Fin m) (Fin m) ℝ ↦ ∀ hM : M.IsHermitian,
-          hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i) = lamMap M) hev_eq
-    filter_upwards [hpre] with x hx
-    exact hx (hA x)
-  exact hcomp.congr_of_eventuallyEq hev_x
+  refine ((hlam_diff.of_le le_top).comp x₀ hA_diff).congr_of_eventuallyEq ?_
+  filter_upwards [hA_diff.continuousAt.eventually
+    (p := fun M : Matrix (Fin m) (Fin m) ℝ ↦ ∀ hM : M.IsHermitian,
+      hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i) = lamMap M) hev_eq] with x hx
+  exact hx (hA x)
 
 /-- **Hellmann–Feynman derivative formula (given `HasFDerivAt A A' x₀`)**: at a point `x₀` where
 `A x₀` has simple spectrum, the `i`-th ascending eigenvalue has Fréchet derivative

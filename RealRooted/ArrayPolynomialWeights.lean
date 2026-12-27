@@ -197,18 +197,13 @@ theorem dNorm_recurrence_of_le (m l : ℕ) (hl : l ≤ m) :
       = dNorm (m + 2) (l + 2)
         + alphaC (m + 3) * dNorm (m + 1) (l + 1)
         + betaC (m + 3) * dNorm m l := by
-  have key : ∀ j ∈ Finset.range (l + 1),
-      cWeight (m + 3) (j + 2) * eCube (l - j)
-        = cWeight (m + 2) (j + 2) * eCube (l - j)
-          + alphaC (m + 3) * (cWeight (m + 1) (j + 1) * eCube (l - j))
-          + betaC (m + 3) * (cWeight m j * eCube (l - j)) := by
+  have key : ∀ j ∈ Finset.range (l + 1), cWeight (m + 3) (j + 2) * eCube (l - j) =
+      cWeight (m + 2) (j + 2) * eCube (l - j) +
+        alphaC (m + 3) * (cWeight (m + 1) (j + 1) * eCube (l - j)) +
+        betaC (m + 3) * (cWeight m j * eCube (l - j)) := by
     intro j hj
-    have hjm : j ≤ m := by simp only [Finset.mem_range] at hj; lia
-    have hrec := cWeight_recurrence (m - j) j
-    rw [show j + (m - j) + 3 = m + 3 by lia, show j + (m - j) + 2 = m + 2 by lia,
-      show j + (m - j) + 1 = m + 1 by lia, show j + (m - j) = m by lia] at hrec
-    rw [hrec]
-    ring
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (show j ≤ m by simp at hj; lia)
+    rw [cWeight_recurrence k j, add_mul, add_mul, mul_assoc, mul_assoc]
   rw [dNorm_split_two (m + 3) l, dNorm_split_two (m + 2) l,
     dNorm_split_one (m + 1) l, dNorm_eq m l, Finset.sum_congr rfl key,
     Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,

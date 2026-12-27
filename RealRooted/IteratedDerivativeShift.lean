@@ -459,21 +459,13 @@ lemma derivative_common_factor_quotient_no_common_of_hasSimpleRoots
     ∀ x : ℝ, ((X - C a) * q).IsRoot x →
       ¬ (C (m : ℝ) * q + (X - C a) * q.derivative).IsRoot x := by
   intro x hx hquot
-  have hx_eval : (x - a) * q.eval x = 0 := by simpa [Polynomial.IsRoot.def] using hx
-  rcases mul_eq_zero.mp hx_eval with hxa | hqeval
-  · have : x = a := by linarith
-    subst x
+  by_cases hxa : x = a
+  · subst hxa
     exact derivative_common_factor_quotient_not_isRoot_of_not_dvd_X_sub_C
       hm hq_nodvd hquot
-  · have hqroot : q.IsRoot x := hqeval
-    have hx_ne : x ≠ a := by
-      intro hxa
-      subst x
-      exact hq_nodvd ((dvd_iff_isRoot).2 hqroot)
-    simp only [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C, eval_sub, eval_X,
-      hqeval, mul_zero, zero_add] at hquot
-    exact (mul_ne_zero (sub_ne_zero.mpr hx_ne)
-      (hq_simple.eval_derivative_ne_zero hqroot)) hquot
+  have hqroot : q.IsRoot x := by simpa [Polynomial.IsRoot.def, sub_eq_zero, hxa] using hx
+  simp [Polynomial.IsRoot.def, hqroot.eq_zero, sub_eq_zero, hxa,
+    hq_simple.eval_derivative_ne_zero hqroot] at hquot
 
 /-- Deleting one real linear factor preserves simple roots away from the same
 exceptional point. -/

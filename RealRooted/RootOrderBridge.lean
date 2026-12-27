@@ -53,20 +53,15 @@ private theorem count_le_iff_sorted_get {M N : Multiset ℝ} {k : ℕ}
         (N.sort (· ≤ ·))[i - k]! ≤ (M.sort (· ≤ ·))[i]! := by
   constructor
   · intro hc i hki hi
-    have hiN : i - k < N.card := by lia
     have hself := (sort_getElem_le_iff (M := M) _ i hi).mp le_rfl
     have hbound := hc ((M.sort (· ≤ ·))[i]!)
-    exact (sort_getElem_le_iff _ (i - k) hiN).mpr (by lia)
+    exact (sort_getElem_le_iff _ (i - k) (by lia)).mpr (by lia)
   · intro h x
     by_contra hh
     have hM := Multiset.card_le_card (Multiset.filter_le (fun y : ℝ ↦ y ≤ x) M)
-    let i := (N.filter (· ≤ x)).card + k
-    have hi : i < M.card := by dsimp [i]; lia
-    have hki : k ≤ i := by dsimp [i]; lia
-    have hiN : i - k < N.card := by lia
-    have hMx := (sort_getElem_le_iff (M := M) x i hi).mpr (by dsimp [i]; lia)
-    have hNx := (sort_getElem_le_iff (M := N) x (i - k) hiN).mp ((h i hki hi).trans hMx)
-    dsimp [i] at hNx
+    have hi : (N.filter (· ≤ x)).card + k < M.card := by lia
+    have hMx := (sort_getElem_le_iff (M := M) x _ hi).mpr (by lia)
+    have := (sort_getElem_le_iff (M := N) x _ (by lia)).mp ((h _ (by lia) hi).trans hMx)
     lia
 
 /-- Reverse lookup uses the complementary ascending index. -/

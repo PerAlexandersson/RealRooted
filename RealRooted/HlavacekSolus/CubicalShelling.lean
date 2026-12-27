@@ -312,17 +312,10 @@ private lemma cubeMonicSource_reflect {d l : ℕ} (hl : l ≤ d) :
     simp [rs]
     lia
   have hprod : affineFactorProduct rs = cubeMonicSource d l := by
-    dsimp [rs]
-    rw [affineFactorProduct_append, affineFactorProduct_replicate,
-      affineFactorProduct_replicate]
-    simp [cubeMonicSource]
+    simp [rs, affineFactorProduct_append, affineFactorProduct_replicate, cubeMonicSource]
   have hmapped : affineFactorProduct (rs.map (1 - ·)) =
       (X + 1) ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l) := by
-    dsimp [rs]
-    rw [List.map_append, List.map_replicate, List.map_replicate,
-      affineFactorProduct_append, affineFactorProduct_replicate,
-      affineFactorProduct_replicate]
-    norm_num
+    norm_num [rs, affineFactorProduct_append, affineFactorProduct_replicate]
   rw [← hmapped, polynomialValueEulerNumerator_affineFactorProduct_reflect,
     hprod, hrslen]
 

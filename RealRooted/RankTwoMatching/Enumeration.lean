@@ -221,18 +221,8 @@ theorem disjointEquivIndex_ext
   rcases x with ⟨⟨A, hAx⟩, ⟨⟨B, hBx⟩, f⟩⟩
   rcases y with ⟨⟨A', hAy⟩, ⟨⟨B', hBy⟩, g⟩⟩
   dsimp only at hA hB hf ⊢
-  subst A'
-  subst B'
-  have hAp : hAx = hAy := Subsingleton.elim _ _
-  cases hAp
-  have hBp : hBx = hBy := Subsingleton.elim _ _
-  cases hBp
-  have hfg : f = g := by
-    apply Equiv.ext
-    intro i
-    apply Subtype.ext
-    exact hf i i rfl
-  cases hfg
+  subst A' B'
+  obtain rfl : f = g := Equiv.ext fun i => Subtype.ext (hf i i rfl)
   rfl
 
 omit [Fintype V] in
