@@ -485,22 +485,17 @@ except the root `0` when `i ≠ 0`. -/
 theorem eq_zero_of_isRoot_weightedTriangle_of_lt (H : PositiveBox a b u c w) {m i j : ℕ}
     (hij : i < j) (hjm : j < m) {x : ℝ} (hi : (weightedTriangle a b u c w m i).IsRoot x)
     (hj : (weightedTriangle a b u c w m j).IsRoot x) : i ≠ 0 ∧ x = 0 := by
-  obtain _ | _ | n := m
-  · lia
-  · lia
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 2 := ⟨m - 2, by lia⟩
   obtain ⟨R, L⟩ := exists_level H n
   obtain ⟨t, ht, rfl⟩ := L.exists_eq_of_isRoot H (by lia) hi
-  obtain ⟨t', ht', heq⟩ := L.exists_eq_of_isRoot H (by lia) hj
-  rcases lt_trichotomy t t' with h | rfl | h
-  · exact absurd heq ((L.lt_succ (k := i) (l := j) (by lia) (by lia) (by lia)).trans_le
-      (L.mono_le (by lia) (by lia : t + 1 ≤ t') ht')).ne'
-  · rcases lt_or_eq_of_le ht with ht | rfl
-    · exact absurd heq (L.lt_of_lt_of_lt hij (by lia) ht).ne'
-    · rcases Nat.eq_zero_or_pos i with rfl | hi0
-      · exact absurd heq (L.zero_lt (by lia) (by lia) le_rfl).ne'
-      · exact ⟨hi0.ne', L.last_zero i hi0.ne' (by lia)⟩
-  · exact absurd heq ((L.lt_succ (k := j) (l := i) (by lia) (by lia) (by lia)).trans_le
-      (L.mono_le (by lia) (by lia : t' + 1 ≤ t) ht)).ne
+  obtain ⟨s, hs, e⟩ := L.exists_eq_of_isRoot H (by lia) hj
+  rcases lt_trichotomy t s with h | rfl | h
+  · exact absurd e ((L.lt_succ (by lia) (by lia) (by lia)).trans_le <| L.mono_le (by lia) h hs).ne'
+  · rcases ht.lt_or_eq with ht | rfl
+    · exact absurd e (L.lt_of_lt_of_lt hij (by lia) ht).ne'
+    · rcases eq_or_ne i 0 with rfl | h0
+      exacts [absurd e (L.zero_lt (by lia) (by lia) le_rfl).ne', ⟨h0, L.last_zero i h0 (by lia)⟩]
+  · exact absurd e ((L.lt_succ (by lia) (by lia) (by lia)).trans_le <| L.mono_le (by lia) h ht).ne
 
 /-- **Abdelli's master theorem, Regime I.**  In the positive box column `0` of the weighted
 triangle interlaces from one row to the next: `p m 0 ≪ p (m + 1) 0`.  The interlacing is strict:

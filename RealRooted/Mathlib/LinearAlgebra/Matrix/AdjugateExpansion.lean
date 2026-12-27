@@ -73,14 +73,9 @@ theorem evalQuotient_mul_X_sub_C (a : A) : ∀ roots : List R,
       rw [evalQuotient, rootsProduct, add_mul, mul_assoc, ih]
       simp only [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_X,
         Polynomial.map_C, aeval_mul, aeval_sub, aeval_X, aeval_C, C_sub, C_mul]
-      have hc := map_commute (rootsProduct roots) (C a)
-      have hr := map_commute (rootsProduct roots) (C (algebraMap R A r))
-      have hX := commute_X ((rootsProduct roots).map (algebraMap R A))
-      have hc' := hc.eq
-      have hr' := hr.eq
-      have hX' := hX.eq
       simp only [mul_sub, sub_mul]
-      rw [hc', hX']
+      rw [(map_commute (rootsProduct roots) (C a)).eq,
+        (commute_X ((rootsProduct roots).map (algebraMap R A))).eq]
       noncomm_ring
 
 /-- Right multiplication by the monic linear polynomial `X - C a` is

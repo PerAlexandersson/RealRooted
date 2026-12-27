@@ -82,16 +82,11 @@ theorem eventually_nonreal_pair {s u v : ℝ} (hs : 0 < s) (hv : s < v)
   obtain ⟨w, hw, hsmall, hroot, him, _⟩ := exists_exterior_numerator_root hs hv hD
   have hlim := isLimitOfZeros_image_of_numerator_root hw hsmall hroot
     (ne_of_gt (hs.trans hv))
-  have hnear : ∀ᶠ z in 𝓝 (w + s / w), 0 < z.im :=
-    (Complex.continuous_im.continuousAt).eventually (lt_mem_nhds him)
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hnear
-  filter_upwards [hlim δ hδ, eventually_ge_atTop 2] with n hn hn2
-  obtain ⟨z, hzball, hz⟩ := hn
-  refine ⟨z, hball hzball, ?_⟩
-  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hn2
-  have hnm : n = m + 2 := by lia
-  rw [hnm] at hz ⊢
-  exact nonreal_pair_of_root hs (ne_of_gt hv) m (hball hzball) hz
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp
+    ((Complex.continuous_im.continuousAt).eventually (lt_mem_nhds him))
+  filter_upwards [hlim δ hδ, eventually_ge_atTop 2] with n ⟨z, hzball, hz⟩ hn2
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by lia⟩
+  exact ⟨z, hball hzball, nonreal_pair_of_root hs (ne_of_gt hv) m (hball hzball) hz⟩
 
 private theorem upper_root_eq {s u v : ℝ} {n : ℕ} {z w : ℂ}
     (hz : 0 < z.im) (hw : 0 < w.im)

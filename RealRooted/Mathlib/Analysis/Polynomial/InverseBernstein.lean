@@ -39,20 +39,13 @@ theorem eq_of_derivative_eval_eq_zero {p : ℝ[X]} {n : ℕ} (hn : 0 < n) (hdeg 
     {z : ℝ} (hz : p.derivative.eval z = 0) : ∃ j, z = c j := by
   classical
   have hd : p.derivative ≠ 0 := p.derivative_ne_zero.mpr (by lia)
-  let S : Finset ℝ := Finset.univ.image c
-  have hroots : p.derivative.roots = S.val :=
-    p.derivative.roots_eq_of_natDegree_le_card_of_ne_zero
-      (fun x hx => by
-        obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
-        exact hc0 i)
-      (by
-        dsimp only [S]
-        rw [Finset.card_image_of_injective _ hc.injective, Finset.card_univ,
-          Fintype.card_fin, natDegree_derivative, hdeg]) hd
-  have hzS : z ∈ S := by
+  have hroots := p.derivative.roots_eq_of_natDegree_le_card_of_ne_zero
+    (S := Finset.univ.image c) (by simpa using hc0)
+    (by simp [Finset.card_image_of_injective _ hc.injective, natDegree_derivative, hdeg]) hd
+  have hzS : z ∈ Finset.univ.image c := by
     rw [← Finset.mem_val, ← hroots]
     exact (mem_roots hd).mpr hz
-  simpa only [S, Finset.mem_image, Finset.mem_univ, true_and, eq_comm] using hzS
+  simpa [eq_comm] using hzS
 
 /-- Root and critical-point structure of a degree-`n` polynomial with `n` simple roots in
 `(-1, 1)`: roots `r 0 < ⋯ < r (n - 1)` in `(-1, 1)`, zeros `c j ∈ (r j, r (j + 1))` of `p'`, and

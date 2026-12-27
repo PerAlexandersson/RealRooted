@@ -113,15 +113,9 @@ private lemma divX_stirlingPermutations_succ (n : ℕ) :
     (stirlingPermutations (n + 2)).divX =
       (1 + C (2 * ((n : ℝ) + 1)) * X) * (stirlingPermutations (n + 1)).divX +
         X * (1 - X) * ((stirlingPermutations (n + 1)).divX).derivative := by
-  have hx (j : ℕ) : X * (stirlingPermutations (j + 1)).divX =
-      stirlingPermutations (j + 1) := by
-    have hzero : (stirlingPermutations (j + 1)).coeff 0 = 0 := by
-      rw [stirlingPermutations_succ, stirlingPermutationsCoeffA,
-        stirlingPermutationsCoeffB]
-      simp only [mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul_zero, mul_zero,
-        zero_add]
-    simpa only [hzero, map_zero, add_zero] using
-      X_mul_divX_add (stirlingPermutations (j + 1))
+  have hx (j : ℕ) : X * (stirlingPermutations (j + 1)).divX = stirlingPermutations (j + 1) := by
+    simpa [stirlingPermutations_succ, stirlingPermutationsCoeffA, stirlingPermutationsCoeffB,
+      mul_assoc] using X_mul_divX_add (stirlingPermutations (j + 1))
   apply mul_left_cancel₀ (X_ne_zero (R := ℝ))
   rw [hx (n + 1), stirlingPermutations_succ, stirlingPermutationsCoeffA,
     stirlingPermutationsCoeffB]

@@ -77,17 +77,11 @@ theorem dom_of_conjugate_modes {S : Set ℝ} (B μ : ℝ → ℂ)
   intro n _ t ht
   unfold Dominates
   rw [hr n t ht, abs_mul, Nat.abs_ofNat]
-  calc
-    _ ≤ 2 * (‖B t‖ * ‖μ t‖ ^ n) := by
-      simpa only [norm_mul, norm_pow] using
-        mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm (B t * μ t ^ n)) (by norm_num)
-    _ ≤ 2 * (‖B t‖ * ‖h.lam t‖ ^ n) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (norm_nonneg _) (hμ t ht) n) (norm_nonneg _)) (by norm_num)
-    _ < _ := by
-      have hp := pow_pos (norm_pos_iff.mpr (h.lam_ne_zero (hS ht))) n
-      have := mul_lt_mul_of_pos_right (hB t ht) hp
-      linarith
+  have hp := pow_pos (norm_pos_iff.mpr (h.lam_ne_zero (hS ht))) n
+  have := Complex.abs_re_le_norm (B t * μ t ^ n)
+  rw [norm_mul, norm_pow] at this
+  linarith [mul_lt_mul_of_pos_right (hB t ht) hp,
+    mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hμ t ht) n) (norm_nonneg (B t))]
 
 end PairExpansion
 end RealRooted.EffectiveBKW
