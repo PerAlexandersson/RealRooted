@@ -48,21 +48,7 @@ theorem isPositive_step (r : Nat) (w : List Nat) : IsPositive (step r w) := by
 theorem nodup_insertIdx {a : Nat} {w : List Nat} (hw : w.Nodup)
     (ha : a ∉ w) {r : Nat} (hr : r ≤ w.length) :
     (w.insertIdx r a).Nodup := by
-  induction r generalizing w with
-  | zero => simpa using List.nodup_cons.mpr ⟨ha, hw⟩
-  | succ r ih =>
-      cases w with
-      | nil => simp at hr
-      | cons b w =>
-          rw [List.nodup_cons] at hw
-          have haTail : a ∉ w := fun hmem => ha (by simp [hmem])
-          have hrTail : r ≤ w.length := by simpa using hr
-          simp only [List.insertIdx_succ_cons, List.nodup_cons]
-          refine ⟨?_, ih hw.2 haTail hrTail⟩
-          intro hb
-          rcases List.eq_or_mem_of_mem_insertIdx hb with hba | hbTail
-          · exact ha (by simp [hba])
-          · exact hw.1 hbTail
+  exact (List.perm_insertIdx a w hr).nodup_iff.mpr (List.nodup_cons.mpr ⟨ha, hw⟩)
 
 /-- Raising every entry preserves nodupness. -/
 theorem nodup_raise {w : List Nat} (hw : w.Nodup) : (raise w).Nodup := by

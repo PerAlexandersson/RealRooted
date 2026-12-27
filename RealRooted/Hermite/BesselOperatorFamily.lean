@@ -168,19 +168,14 @@ theorem mvUpperHalfPlaneStable_besselHomogenization (N : ℕ) {lambda : ℝ}
     (hN : f.natDegree ≤ N) :
     MvUpperHalfPlaneStable (besselHomogenization N lambda f) := by
   intro z hz
-  have ht : 0 < (z none).im := hz none
-  have ht0 : z none ≠ 0 := fun hzero => by simp [hzero] at ht
+  have ht0 : z none ≠ 0 := fun hzero => by simpa [hzero] using hz none
   rw [eval_besselHomogenization_eq_pow_mul N lambda f hN z ht0]
-  apply mul_ne_zero (pow_ne_zero N ht0)
-  apply eval_complexify_ne_zero_of_splits_of_im_pos hsplits hf
+  refine mul_ne_zero (pow_ne_zero N ht0)
+    (eval_complexify_ne_zero_of_splits_of_im_pos hsplits hf ?_)
   rw [Complex.sub_im, Complex.add_im, Complex.div_im]
   simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, zero_div]
-  have hnorm : 0 < Complex.normSq (z none) := Complex.normSq_pos.mpr ht0
-  have hterm :
-      0 ≤ lambda * (z none).im / Complex.normSq (z none) :=
-    div_nonneg (mul_nonneg hlambda ht.le) hnorm.le
-  have hx : 0 < (z (some ())).im := hz (some ())
-  linarith
+  have hterm := div_nonneg (mul_nonneg hlambda (hz none).le) (Complex.normSq_pos.mpr ht0).le
+  linarith [show 0 < (z (some ())).im from hz _, show 0 < (z none).im from hz _]
 
 /-- Every distinguished-variable coefficient of a finite Bessel auxiliary is
 zero or upper-half-plane stable. -/

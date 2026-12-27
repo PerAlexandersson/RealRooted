@@ -56,20 +56,16 @@ private lemma le_norm_center_of_sphere {c z0 : ℂ} {r ρ M : ℝ} (hρ : 0 < ρ
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball c r))
     (hne : ∀ z ∈ ball c r, f z ≠ 0) (hsub : closedBall z0 ρ ⊆ ball c r)
     (hbd : ∀ z ∈ sphere z0 ρ, M ≤ ‖f z‖) : M ≤ ‖f z0‖ := by
-  have hd : DiffContOnCl ℂ (fun z => (f z)⁻¹) (ball z0 ρ) := by
-    apply DifferentiableOn.diffContOnCl
-    rw [closure_ball z0 hρ.ne']
-    exact (hf.mono hsub).inv (fun z hz => hne z (hsub hz))
-  have key := Complex.norm_le_of_forall_mem_frontier_norm_le (isBounded_ball) hd (C := M⁻¹)
-    (by
-      intro z hz
+  have hd : DiffContOnCl ℂ (fun z => (f z)⁻¹) (ball z0 ρ) :=
+    DifferentiableOn.diffContOnCl <| closure_ball z0 hρ.ne' ▸
+      (hf.mono hsub).inv fun z hz => hne z (hsub hz)
+  have key := Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hd (C := M⁻¹)
+    (fun z hz => by
       rw [frontier_ball z0 hρ.ne'] at hz
-      rw [norm_inv]
-      exact inv_anti₀ hM (hbd z hz))
+      simpa using inv_anti₀ hM (hbd z hz))
     (subset_closure (mem_ball_self hρ))
-  have h0 : f z0 ≠ 0 := hne z0 (hsub (mem_closedBall_self hρ.le))
   rw [norm_inv] at key
-  exact (inv_le_inv₀ (norm_pos_iff.mpr h0) hM).mp key
+  exact (inv_le_inv₀ (norm_pos_iff.mpr (hne z0 (hsub (mem_closedBall_self hρ.le)))) hM).mp key
 
 /-- A locally uniform limit of zero-free holomorphic functions on a ball is either zero-free or
 identically zero there. -/

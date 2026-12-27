@@ -39,14 +39,10 @@ theorem isUpperHalfPlaneStable_hermiteBiehler_veroneseSections
       (hermiteBiehlerPolynomial
         (veroneseSectionPolynomial r j p)
         (veroneseSectionPolynomial r k p)) := by
-  have hstrictInterl := strictInterl_veroneseSectionPolynomial_of_residue_lt
-    hr hjk hk hpnn hp0 hps hj0 hk0
-  have hjnn : HasNonnegCoeffs (veroneseSectionPolynomial r j p) :=
-    hasNonnegCoeffs_veroneseSectionPolynomial hr hpnn
-  have hknn : HasNonnegCoeffs (veroneseSectionPolynomial r k p) :=
-    hasNonnegCoeffs_veroneseSectionPolynomial hr hpnn
   exact hermiteBiehlerForwardPos
-    (hjnn.pos_leadingCoeff hj0) (hknn.pos_leadingCoeff hk0) hstrictInterl
+    ((hasNonnegCoeffs_veroneseSectionPolynomial hr hpnn).pos_leadingCoeff hj0)
+    ((hasNonnegCoeffs_veroneseSectionPolynomial hr hpnn).pos_leadingCoeff hk0)
+    (strictInterl_veroneseSectionPolynomial_of_residue_lt hr hjk hk hpnn hp0 hps hj0 hk0)
 
 /-- The odd/even recombination of two ordered normalized Veronese residues is
 Hurwitz stable.  The higher residue supplies the odd component and the lower

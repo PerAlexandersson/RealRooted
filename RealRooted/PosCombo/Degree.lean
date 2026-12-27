@@ -26,19 +26,13 @@ lemma natDegree_pos_combo_eq_right_of_natDegree_le {f g : ℝ[X]}
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (C a * f + C b * g).natDegree = g.natDegree := by
+  have hfa : (C a * f).natDegree = f.natDegree := natDegree_C_mul ha.ne'
+  have hgb : (C b * g).natDegree = g.natDegree := natDegree_C_mul hb.ne'
   rcases lt_or_eq_of_le hdeg with hlt | heq
-  · simpa [natDegree_C_mul ha.ne', natDegree_C_mul hb.ne'] using
-      (Polynomial.natDegree_add_eq_right_of_natDegree_lt
-        (by simpa [natDegree_C_mul ha.ne', natDegree_C_mul hb.ne'] using hlt) :
-          (C a * f + C b * g).natDegree = (C b * g).natDegree)
-  · have hsame : (C a * f + C b * g).natDegree = f.natDegree := by
-      simpa [natDegree_C_mul ha.ne', natDegree_C_mul hb.ne'] using
-        (natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff
-          (by simpa [natDegree_C_mul ha.ne', natDegree_C_mul hb.ne'] using heq)
-          (hasPosLeadingCoeff_C_mul ha hf_pos)
-          (hasPosLeadingCoeff_C_mul hb hg_pos) :
-            (C a * f + C b * g).natDegree = (C a * f).natDegree)
-    lia
+  · exact (natDegree_add_eq_right_of_natDegree_lt (by lia)).trans hgb
+  · exact (natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff (by lia)
+      (hasPosLeadingCoeff_C_mul ha hf_pos) (hasPosLeadingCoeff_C_mul hb hg_pos)).trans
+        (by lia)
 
 /-- Positive combinations inherit a positive leading coefficient from the
 summand of maximal degree. -/

@@ -366,17 +366,13 @@ private theorem nonneg_parameter_of_interlacing {a b l : ℝ} (hb : 0 < b) (hl :
         ¬ (perturbation a b l c (n + 2)).IsRoot r)) :
     ∀ c, 0 < c → a ≤ c + b / c := by
   intro c hc
-  by_contra hneg
-  have hk : 0 < a - c - b / c := by linarith
+  by_contra! hneg
   obtain ⟨n, hn⟩ := exists_nat_gt ((a * l -
     (2 * a - 3 * c - b / c + (a - 2 * (b / c)) * l)) / (a - c - b / c))
-  have hn' := (div_lt_iff₀ hk).mp hn
   obtain ⟨r, hr, hle⟩ := perturbation_exists_root_le_first hb hl c n
-  have hg := lowerBound_lt_root_of_strictInterl hb hl hc (n + 1)
-    (h c (n + 1)).1 (h c (n + 1)).2 hr
-  dsimp only [lowerBound] at hg
-  push_cast at hg
-  nlinarith
+  have hg := lowerBound_lt_root_of_strictInterl hb hl hc (n + 1) (h c _).1 (h c _).2 hr
+  push_cast [lowerBound] at hg
+  nlinarith [(div_lt_iff₀ (by linarith)).mp hn]
 
 /-- Genuine consecutive interlacing of all perturbations forces both sharp
 parameter inequalities. -/

@@ -60,16 +60,12 @@ theorem mvRealStable_iff_aeval_X_ne_zero_and_splits {n : ℕ}
   have hmaC : MvPolynomial.IsMultiaffine (complexifyMv P) := fun i =>
     (MvPolynomial.degreeOf_le_iff.mpr fun m hm =>
       MvPolynomial.degreeOf_le_iff.mp (hma i) m (MvPolynomial.support_map_subset _ _ hm))
-  have hiff : MvUpperHalfPlaneStable (complexifyMv P) ↔ _ :=
-    mvUpperHalfPlaneStable_iff_eval_diagonalProjection_ne_zero (hsym.map Complex.ofRealHom) hmaC
-  simp only [eval_diagonalProjection, ← eval_complexify_aeval_const] at hiff
-  rw [MvRealStable, hiff]
-  constructor
-  · intro h
-    refine ⟨fun h0 => ?_, IsUpperHalfPlaneStable.splits_complexify h⟩
-    exact h Complex.I (by simp) (by simp [h0])
-  · rintro ⟨h0, hs⟩
-    exact isUpperHalfPlaneStable_complexify_of_splits hs h0
+  refine (mvUpperHalfPlaneStable_iff_eval_diagonalProjection_ne_zero
+    (P := complexifyMv P) (hsym.map Complex.ofRealHom) hmaC).trans ?_
+  simp only [eval_diagonalProjection, ← eval_complexify_aeval_const]
+  exact ⟨fun h => ⟨fun h0 => h Complex.I (by simp) (by simp [h0]),
+    IsUpperHalfPlaneStable.splits_complexify h⟩,
+    fun ⟨h0, hs⟩ => isUpperHalfPlaneStable_complexify_of_splits hs h0⟩
 
 end RealRooted
 

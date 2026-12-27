@@ -338,18 +338,11 @@ theorem natDegree_comp_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro k hk
   rw [coeff_comp_binaryRunTransform hp, Polynomial.sum_def]
-  apply Finset.sum_eq_zero
-  intro m hm
-  have hmle : m ≤ n := (Polynomial.le_natDegree_of_ne_zero
-    (Polynomial.mem_support_iff.mp hm)).trans hp
-  have htwok : n + 1 < 2 * k := by lia
-  by_cases hmk : k ≤ m
-  · have hother : n + 1 - m < k := by lia
-    rw [Nat.choose_eq_zero_of_lt hother]
-    simp
-  · have hmk' : m < k := Nat.lt_of_not_ge hmk
-    rw [Nat.choose_eq_zero_of_lt hmk']
-    simp
+  refine Finset.sum_eq_zero fun m hm => ?_
+  have hmle : m ≤ n := (Polynomial.le_natDegree_of_mem_supp m hm).trans hp
+  rcases lt_or_ge m k with hmk | hmk
+  · simp [Nat.choose_eq_zero_of_lt hmk]
+  · simp [Nat.choose_eq_zero_of_lt (show n + 1 - m < k by lia)]
 
 /-- The unshifted binary-run transform has the same global degree bound. -/
 theorem natDegree_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}

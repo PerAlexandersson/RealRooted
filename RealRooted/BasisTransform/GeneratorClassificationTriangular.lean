@@ -131,19 +131,8 @@ theorem monicTriangularRestriction_sub_one_pow_eq_zero
     (N : ℕ) (T : Module.End ℝ ℝ[X])
     (hT : ∀ n ≤ N, (T (X ^ n)).Monic ∧ (T (X ^ n)).natDegree = n) :
     (monicTriangularRestriction N T hT - 1) ^ (N + 1) = 0 := by
-  let U := T - 1
-  have hU : ∀ p ∈ degreeLT ℝ (N + 1), U p ∈ degreeLT ℝ (N + 1) := by
-    intro p hp
-    exact (degreeLT ℝ (N + 1)).sub_mem
-      (mem_degreeLT_of_monic_triangular T N hT hp) hp
-  have heq : monicTriangularRestriction N T hT - 1 = degreeRestriction N U hU := by
-    ext p
-    rfl
-  rw [heq]
-  apply LinearMap.ext
-  intro p
-  apply Subtype.ext
-  rw [degreeRestriction_pow_apply]
+  refine LinearMap.ext fun p => Subtype.ext ?_
+  rw [monicTriangularRestriction_sub_one_pow_apply]
   exact sub_one_pow_apply_eq_zero T N hT le_rfl p.property
 
 /-- The logarithm of an arbitrary monic triangular map has the same nilpotency bound. -/

@@ -598,19 +598,12 @@ theorem morrisB_isTriangularOn_msymm [Nontrivial R] {N q : ℕ} :
       (fun mu : {mu : N.Partition // mu.parts.card ≤ q} =>
         msymm (Fin q) R mu.1)
       (fun mu => (morrisBWeight q mu.1.conjugate : R)) := by
-  let b := fun mu : {mu : N.Partition // mu.parts.card ≤ q} =>
-    morrisElementary (R := R) q mu.1
-  have hb : (morrisB q).IsTriangularOn b
-      (fun mu => (morrisBWeight q mu.1.conjugate : R)) := by
-    intro mu
-    rw [show b mu = morrisElementary (R := R) q mu.1 by rfl,
-      morrisB_morrisElementary q mu.1 mu.2]
-    change morrisBWeight q mu.1.conjugate • b mu -
-      (morrisBWeight q mu.1.conjugate : R) • b mu ∈ _
-    rw [← Nat.cast_smul_eq_nsmul R]
-    simpa only [sub_self] using Submodule.zero_mem _
-  exact hb.change_generators_of_unitriangular
-    morrisElementary_sub_msymm_mem_lowerSpan msymm_sub_morrisElementary_mem_lowerSpan
+  refine LinearMap.IsTriangularOn.change_generators_of_unitriangular
+    (b := fun mu : {mu : N.Partition // mu.parts.card ≤ q} => morrisElementary (R := R) q mu.1)
+    (fun mu => ?_) morrisElementary_sub_msymm_mem_lowerSpan
+    msymm_sub_morrisElementary_mem_lowerSpan
+  rw [morrisB_morrisElementary q mu.1 mu.2, ← Nat.cast_smul_eq_nsmul R, sub_self]
+  exact zero_mem _
 
 private theorem partitionRow_eq_rowLen {N : ℕ}
     (mu : N.Partition) (i : ℕ) :

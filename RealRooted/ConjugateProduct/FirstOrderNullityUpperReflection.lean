@@ -98,17 +98,11 @@ theorem natDegree_gcd_reciprocalConjugate_le_sum
     (EuclideanDomain.gcd p (p.reciprocalConjugate (R : ℂ))).natDegree ≤
       ∑ z ∈ p.roots.toFinset.filter (fun z => ‖z‖ ^ 2 = R), p.rootMultiplicity z := by
   classical
-  let g := EuclideanDomain.gcd p (p.reciprocalConjugate (R : ℂ))
-  have hgp : g ∣ p := EuclideanDomain.gcd_dvd_left _ _
-  have hgq : g ∣ p.reciprocalConjugate (R : ℂ) := EuclideanDomain.gcd_dvd_right _ _
-  have hle : g.roots ≤ p.roots.filter (fun z => ‖z‖ ^ 2 = R) := by
-    apply Multiset.le_filter.mpr
-    refine ⟨roots.le_of_dvd hp hgp, ?_⟩
-    intro z hz
-    have hzg : g.IsRoot z := isRoot_of_mem_roots hz
-    exact norm_sq_eq_of_isRoot_reciprocalConjugate hp hR hdisk
-      (hzg.dvd hgp) (hzg.dvd hgq)
-  rw [← card_filter_roots_eq_sum_rootMultiplicity, (IsAlgClosed.splits g).natDegree_eq_card_roots]
-  exact Multiset.card_le_card hle
+  have hgp := EuclideanDomain.gcd_dvd_left p (p.reciprocalConjugate (R : ℂ))
+  have hgq := EuclideanDomain.gcd_dvd_right p (p.reciprocalConjugate (R : ℂ))
+  rw [← card_filter_roots_eq_sum_rootMultiplicity, (IsAlgClosed.splits _).natDegree_eq_card_roots]
+  refine Multiset.card_le_card (Multiset.le_filter.mpr ⟨roots.le_of_dvd hp hgp, fun z hz => ?_⟩)
+  have hzg := isRoot_of_mem_roots hz
+  exact norm_sq_eq_of_isRoot_reciprocalConjugate hp hR hdisk (hzg.dvd hgp) (hzg.dvd hgq)
 
 end Polynomial

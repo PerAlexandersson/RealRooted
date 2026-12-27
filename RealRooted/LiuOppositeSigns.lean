@@ -182,15 +182,11 @@ private lemma no_roots_between_of_no_mem_Ioc_of_least_root
     (hdleast : ∀ z : ℝ, b < z → f.IsRoot z ∨ g.IsRoot z → d ≤ z) :
     ∀ z : ℝ, c < z → z < d → ¬ f.IsRoot z ∧ ¬ g.IsRoot z := by
   intro z hcz hzd
-  constructor
-  · intro hfz
-    have hz_mem : z ∈ f.roots := (Polynomial.mem_roots hf_ne).mpr hfz
-    rcases hgap_f z hz_mem with hzc | hbz
+  refine ⟨fun hfz => ?_, fun hgz => ?_⟩
+  · rcases hgap_f z ((Polynomial.mem_roots hf_ne).mpr hfz) with hzc | hbz
     · exact (not_lt_of_ge hzc) hcz
     · exact (not_lt_of_ge (hdleast z hbz (Or.inl hfz))) hzd
-  · intro hgz
-    have hz_mem : z ∈ g.roots := (Polynomial.mem_roots hg_ne).mpr hgz
-    rcases hgap_g z hz_mem with hzc | hbz
+  · rcases hgap_g z ((Polynomial.mem_roots hg_ne).mpr hgz) with hzc | hbz
     · exact (not_lt_of_ge hzc) hcz
     · exact (not_lt_of_ge (hdleast z hbz (Or.inr hgz))) hzd
 
