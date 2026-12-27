@@ -107,17 +107,12 @@ theorem eventually_forall_splits_of_isCompact {T : Type*} [TopologicalSpace T]
     (hcoeff : ∀ k ∈ K, ∀ i, ContinuousAt (fun u => (p u).coeff i) (0, k)) :
     ∀ᶠ β in 𝓝 (0 : ℝ), ∀ k ∈ K, (p (β, k)).Splits := by
   let S : Set (ℝ × T) := {u | (p u).Splits}
-  have hnear (k : T) (hk : k ∈ K) : S ∈ 𝓝 (0, k) :=
-    eventually_splits_of_continuous_coeff p (.of_forall hdegree) (hbase k hk)
-      (hs k hk) (hsimple k hk) (hcoeff k hk)
-  have hsub : ({0} : Set ℝ) ×ˢ K ⊆ interior S := by
-    rintro ⟨β, k⟩ ⟨hβ, hk⟩
-    have hβ0 : β = 0 := mem_singleton_iff.mp hβ
-    subst β
-    exact mem_interior_iff_mem_nhds.mpr (hnear k hk)
-  obtain ⟨U, V, hU, _, h0, hKV, hUV⟩ :=
-    generalized_tube_lemma isCompact_singleton hK isOpen_interior hsub
-  filter_upwards [hU.mem_nhds (h0 (mem_singleton 0))] with β hβ
-  exact fun k hk => (interior_subset (s := S)) (hUV ⟨hβ, hKV hk⟩)
+  obtain ⟨U, V, hU, -, h0, hKV, hUV⟩ := generalized_tube_lemma (isCompact_singleton (x := (0 : ℝ)))
+    hK (isOpen_interior (s := S)) fun ⟨β, k⟩ ⟨hβ, hk⟩ => by
+      obtain rfl : β = 0 := hβ
+      exact mem_interior_iff_mem_nhds.mpr (eventually_splits_of_continuous_coeff p
+        (.of_forall hdegree) (hbase k hk) (hs k hk) (hsimple k hk) (hcoeff k hk))
+  filter_upwards [hU.mem_nhds (h0 (mem_singleton 0))] with β hβ k hk
+  exact interior_subset (s := S) (hUV ⟨hβ, hKV hk⟩)
 
 end RealRooted

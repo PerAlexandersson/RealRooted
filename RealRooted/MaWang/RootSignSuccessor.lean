@@ -253,14 +253,8 @@ private lemma exists_pos_sub_derivative_sign
     (hsign : ∀ r, f.IsRoot r → F.eval r * f.derivative.eval r ≤ 0) :
     ∃ eps : ℝ, 0 < eps ∧ 0 < (F - C eps * f.derivative).eval 0 ∧
       ∀ r, f.IsRoot r → (F - C eps * f.derivative).eval r * f.derivative.eval r < 0 := by
-  let d := f.derivative.eval 0
-  let eps := F.eval 0 / (2 * (d + 1))
-  have hden : 0 < 2 * (d + 1) := by positivity
-  have heps : 0 < eps := div_pos hF_zero hden
-  have hepsd : eps * d < F.eval 0 := by
-    dsimp only [eps]
-    rw [div_mul_eq_mul_div, div_lt_iff₀ hden]
-    nlinarith
+  obtain ⟨eps, heps, hmul⟩ : ∃ eps : ℝ, 0 < eps ∧ eps * (f.derivative.eval 0 + 1) = F.eval 0 :=
+    ⟨_, div_pos hF_zero (by positivity), div_mul_cancel₀ _ (by positivity)⟩
   refine ⟨eps, heps, ?_, fun r hr ↦ ?_⟩
   · simp only [eval_sub, eval_mul, eval_C]
     linarith

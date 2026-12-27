@@ -187,17 +187,12 @@ theorem exists_bilinear_decomposition (w : Finset ι → ℂ) {k l : ι} (hkl : 
             ∏ i ∈ S, (if i = k then u₁ else if i = l then u₂ else z i) =
           A + c * B * u₁ + c * C * u₂ + D * (u₁ * u₂) := by
   set m : Finset ι → ℂ := fun S => ∏ i ∈ S, if i = k ∨ i = l then 1 else z i with hm
-  refine ⟨∑ S : Finset ι, (if k ∈ S then 0 else if l ∈ S then 0 else w S * m S),
-    ∑ S : Finset ι, (if k ∈ S then (if l ∈ S then 0 else w S * m S) else 0),
-    ∑ S : Finset ι, (if k ∈ S then 0 else if l ∈ S then w S * m S else 0),
-    ∑ S : Finset ι, (if k ∈ S then (if l ∈ S then w S * m S else 0) else 0),
-    fun u₁ u₂ => ⟨?_, ?_⟩⟩
-  · simp only [prod_ite_ite_eq hkl, Finset.sum_mul, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun S _ => ?_
-    by_cases hk : k ∈ S <;> by_cases hl : l ∈ S <;> simp [hk, hl, hm] <;> ring
-  · simp only [prod_ite_ite_eq hkl, Finset.sum_mul, Finset.mul_sum,
-      ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun S _ => ?_
+  refine ⟨∑ S : Finset ι, if k ∉ S ∧ l ∉ S then w S * m S else 0,
+    ∑ S : Finset ι, if k ∈ S ∧ l ∉ S then w S * m S else 0,
+    ∑ S : Finset ι, if k ∉ S ∧ l ∈ S then w S * m S else 0,
+    ∑ S : Finset ι, if k ∈ S ∧ l ∈ S then w S * m S else 0, fun u₁ u₂ => ⟨?_, ?_⟩⟩ <;>
+    simp only [prod_ite_ite_eq hkl, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib] <;>
+    refine Finset.sum_congr rfl fun S _ => ?_ <;>
     by_cases hk : k ∈ S <;> by_cases hl : l ∈ S <;> simp [hk, hl, hm] <;> ring
 
 /-- Multiplying the coefficients by a Lee–Yang crossing factor `c` (applied when exactly one of

@@ -205,15 +205,10 @@ theorem exists_schurSzegoComp_eq_X_sub_C_pow_mul {n m l : ℕ} {f g : ℝ[X]} {a
       R.eval (-(a * b)) ≠ 0 := by
   obtain ⟨u, hfu, hu⟩ := f.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hf0 a
   obtain ⟨v, hgv, hv⟩ := g.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hg0 b
-  rw [hm] at hfu
-  rw [hl] at hgv
-  rw [dvd_iff_isRoot, IsRoot] at hu hv
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    exact hu eval_zero
-  have hdeg : f.natDegree = m + u.natDegree := by
-    rw [hfu, natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero a)) hu0, natDegree_pow,
-      natDegree_X_sub_C, mul_one]
+  simp only [hm, hl, dvd_iff_isRoot, IsRoot] at hfu hu hgv hv
+  have hu0 : u ≠ 0 := fun h => hu (by simp [h])
+  have hdeg : m + u.natDegree = n := by
+    simpa [hfu, natDegree_mul, hu0, X_sub_C_ne_zero] using hf
   obtain ⟨R, hR, hRx⟩ := exists_schurSzegoComp_X_sub_C_pow_mul ha hb hv
     (by rw [← hgv, hg]) (n - m) (by lia) (by lia) u (by lia)
   refine ⟨R, ?_, hRx hu⟩

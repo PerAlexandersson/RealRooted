@@ -126,23 +126,15 @@ private lemma exists_mem_eq_foldr_min_of_forall_le
     {xs : List ℕ} {seed : ℕ} (hxs : xs ≠ []) (hseed : ∀ a ∈ xs, a ≤ seed) :
     ∃ a ∈ xs, a = xs.foldr Nat.min seed := by
   induction xs with
-  | nil =>
-      simp_all
+  | nil => simp_all
   | cons x xs ih =>
-      cases xs with
-      | nil =>
-        refine ⟨x, by simp, ?_⟩
-        simp [List.foldr_cons, Nat.min_eq_left (hseed x (by simp))]
-      | cons y ys =>
-        have hseed_tail : ∀ a ∈ y :: ys, a ≤ seed :=
-          fun a ha => hseed a (by simp [ha])
-        obtain ⟨a, ha, haeq⟩ := ih (by simp) hseed_tail
-        by_cases hx : x ≤ (y :: ys).foldr Nat.min seed
-        · refine ⟨x, by simp, ?_⟩
-          exact (Nat.min_eq_left hx).symm
-        · refine ⟨a, by simp [ha], ?_⟩
-          have hle : (y :: ys).foldr Nat.min seed ≤ x := by lia
-          exact haeq.trans (Nat.min_eq_right hle).symm
+    by_cases hxs' : xs = []
+    · simp_all
+    · obtain ⟨a, ha, haeq⟩ := ih hxs' fun a h => hseed a (by simp [h])
+      rw [List.foldr_cons]
+      by_cases hx : x ≤ xs.foldr Nat.min seed
+      · exact ⟨x, by simp, by lia⟩
+      · exact ⟨a, by simp [ha], by lia⟩
 
 lemma exists_mem_leftCsDegree_of_ne_nil {fs : List ℝ[X]} (hfs : fs ≠ []) :
     ∃ f ∈ fs, f.natDegree = leftCsDegree fs := by

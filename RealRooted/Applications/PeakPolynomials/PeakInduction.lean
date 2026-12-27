@@ -349,22 +349,16 @@ lemma exists_next_W_sub_next_A_eq_mul (k l : Fin m') :
       (F.next m' ι).W l - (F.next m' ι).A k = (X - C 1) * H ∧
       HasNonnegCoeffs H := by
   rcases le_or_gt (ι k) (ι l) with hkl | hlk
-  · -- Case k ≤ l: W_l^+ - A_k^+ = (W_l^+ - W_k^+) + (W_k^+ - A_k^+)
-    let band := Finset.univ.filter (fun j : Fin m => ι k ≤ j ∧ j < ι l)
-    refine ⟨F.S (ι k) + band.sum F.U, ?_, (F.hasNonnegCoeffs_S _).add
-      (hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i))⟩
-    have hWW := F.next_W_sub_next_W (ι := ι) k l hkl
-    have hWA := (F.next m' ι).W_sub_A k
-    simp only [next_D] at hWA
-    linear_combination hWW + hWA
-  · -- Case k > l: W_l^+ - A_k^+ = (W_l^+ - A_l^+) + (A_l^+ - A_k^+)
-    let band := Finset.univ.filter (fun j : Fin m => ι l ≤ j ∧ j < ι k)
-    refine ⟨F.S (ι l) + band.sum F.D, ?_, (F.hasNonnegCoeffs_S _).add
-      (hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i))⟩
-    have hAA := F.next_A_sub_next_A (ι := ι) k l (le_of_lt hlk)
-    have hWA := (F.next m' ι).W_sub_A l
-    simp only [next_D] at hWA
-    linear_combination hWA + hAA
+  · let band := Finset.univ.filter (fun j : Fin m => ι k ≤ j ∧ j < ι l)
+    refine ⟨(F.next m' ι).D k + band.sum F.U, ?_,
+      ((F.next m' ι).hasNonnegCoeffs_D k).add
+        (hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i))⟩
+    linear_combination F.next_W_sub_next_W (ι := ι) k l hkl + (F.next m' ι).W_sub_A k
+  · let band := Finset.univ.filter (fun j : Fin m => ι l ≤ j ∧ j < ι k)
+    refine ⟨(F.next m' ι).D l + band.sum F.D, ?_,
+      ((F.next m' ι).hasNonnegCoeffs_D l).add
+        (hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i))⟩
+    linear_combination (F.next m' ι).W_sub_A l + F.next_A_sub_next_A (ι := ι) k l hlk.le
 
 private lemma sum_filter_Icc_eq_add {f : Fin m → ℝ[X]} {a b : Fin m} (hab : a ≤ b) :
     (Finset.univ.filter (· < b)).sum f =

@@ -114,22 +114,11 @@ theorem exists_rel_le_of_forall_le_count {s t : Multiset ℝ} {δ : ℝ}
     (hcount : ∀ a ∈ s.toFinset,
       s.count a ≤ (t.filter (fun q => |q - a| < δ)).card) :
     ∃ u, u ≤ t ∧ Multiset.Rel (fun r q => |q - r| < δ) s u := by
-  classical
-  let cluster : ℝ → Multiset ℝ := fun a =>
-    if h : a ∈ s.toFinset then
-      Classical.choose <|
-        exists_le_card_eq_of_le_card (t.filter (fun q => |q - a| < δ))
-          (hcount a h)
-    else 0
-  have hcluster : ∀ a (ha : a ∈ s.toFinset),
-      cluster a ≤ t.filter (fun q ↦ |q - a| < δ) ∧
-        (cluster a).card = s.count a := fun a ha ↦ by
-    grind
-  refine exists_rel_le_of_clusters cluster (fun a ha ↦ (hcluster a ha).2) ?_ ?_
-  · exact fun a ha q hq ↦
-      (Multiset.mem_filter.mp (Multiset.mem_of_le (hcluster a ha).1 hq)).2
-  · exact le_trans (Finset.sum_le_sum fun a ha => (hcluster a ha).1)
-      (sum_filter_ball_le hsep)
+  choose! cluster hle hcard using fun a (ha : a ∈ s.toFinset) =>
+    exists_le_card_eq_of_le_card (t.filter (fun q => |q - a| < δ)) (hcount a ha)
+  exact exists_rel_le_of_clusters cluster hcard
+    (fun a ha q hq => (Multiset.mem_filter.mp (Multiset.mem_of_le (hle a ha) hq)).2)
+    ((Finset.sum_le_sum hle).trans (sum_filter_ball_le hsep))
 
 /-- Local multiplicity lower bounds give a full proximity matching when the
 source and target multisets have the same cardinality. -/

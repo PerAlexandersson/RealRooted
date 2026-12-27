@@ -57,15 +57,9 @@ theorem fallingSchur_eq_C_mul_reverse_inv_ascPochhammer {p : ℝ[X]} {n : ℕ}
       (diagonalOperator
         (fun k => ((ascPochhammer ℝ k).eval ((n - p.natDegree + 1 : ℕ) : ℝ))⁻¹)
         p.reverse).reverse := by
-  have hα : 0 < ((n - p.natDegree + 1 : ℕ) : ℝ) := by positivity
-  have hδ : ((ascPochhammer ℝ p.natDegree).eval
-      ((n - p.natDegree + 1 : ℕ) : ℝ))⁻¹ ≠ 0 :=
-    inv_ne_zero (ascPochhammer_pos _ _ hα).ne'
   rw [← diagonalOperator_const_sequence,
-    diagonalOperator_reverse_diagonalOperator_reverse
-      (fun _ => (n.descFactorial p.natDegree : ℝ))
-      (fun k => ((ascPochhammer ℝ k).eval ((n - p.natDegree + 1 : ℕ) : ℝ))⁻¹)
-      hp0 hδ]
+    diagonalOperator_reverse_diagonalOperator_reverse _ _ hp0
+      (inv_ne_zero (ascPochhammer_pos _ _ (by positivity)).ne')]
   ext k
   rw [coeff_fallingSchur_eq_descFactorial, coeff_diagonalOperator]
   by_cases hk : k ≤ p.natDegree

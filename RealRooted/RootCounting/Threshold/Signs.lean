@@ -119,17 +119,8 @@ theorem exists_isRoot_neg_family_of_signed_evals {p : ℝ[X]} {J d : ℕ}
     (hloup : ∀ i, i < J → lo i < hi i) :
     ∃ x : ℕ → ℝ, ∀ i, i < J →
       lo i < x i ∧ x i < hi i ∧ p.IsRoot (-(x i)) := by
-  classical
-  have hroot : ∀ i : ℕ, ∃ x : ℝ, i < J →
-      lo i < x ∧ x < hi i ∧ p.IsRoot (-x) := by
-    intro i
-    by_cases hiJ : i < J
-    · obtain ⟨x, hxlo, hxhi, hxroot⟩ :=
-        exists_isRoot_neg_between_of_signed_evals
-          (hloup i hiJ) (hlosign i hiJ) (hhisign i hiJ)
-      exact ⟨x, fun _ => ⟨hxlo, hxhi, hxroot⟩⟩
-    · exact ⟨0, fun hiJ' => (hiJ hiJ').elim⟩
-  choose x hx using hroot
+  choose! x hx using fun i (hiJ : i < J) =>
+    exists_isRoot_neg_between_of_signed_evals (hloup i hiJ) (hlosign i hiJ) (hhisign i hiJ)
   exact ⟨x, hx⟩
 
 /-- Alternating signed evaluations at `d + 1` ordered points imply splitness. -/

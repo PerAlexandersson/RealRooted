@@ -432,21 +432,13 @@ theorem eventually_not_splits_of_nonreal_limit {W : ℕ → ℝ[X]} {z₀ : ℂ}
     (hlim : Complex.IsLimitOfZeros
       (fun n z => ((W n).map Complex.ofRealHom).eval z) z₀) :
     ∀ᶠ n in atTop, ¬(W n).Splits := by
-  let ε := |z₀.im| / 2
-  have hε : 0 < ε := by dsimp [ε]; positivity
-  filter_upwards [hW, hlim ε hε] with n hn ⟨z, hz, hroot⟩ hsplit
-  have hzim : z.im ≠ 0 := by
-    intro heq
-    have hbound := Complex.abs_im_le_norm (z - z₀)
-    rw [Complex.sub_im, heq, zero_sub, abs_neg] at hbound
-    rw [mem_ball, dist_eq_norm] at hz
-    dsimp [ε] at hz
-    have hpos : 0 < |z₀.im| := abs_pos.mpr hz₀
-    linarith
-  have hrange : z ∈ (Complex.ofRealHom).range :=
+  filter_upwards [hW, hlim (|z₀.im| / 2) (by positivity)] with n hn ⟨z, hz, hroot⟩ hsplit
+  obtain ⟨x, rfl⟩ : z ∈ Complex.ofRealHom.range :=
     hsplit.mem_range_of_isRoot hn (i := Complex.ofRealHom) hroot
-  obtain ⟨x, rfl⟩ := hrange
-  exact hzim (by simp)
+  have hb := Complex.abs_im_le_norm (x - z₀)
+  rw [mem_ball, dist_eq_norm, Complex.ofRealHom_eq_coe] at hz
+  simp only [Complex.sub_im, Complex.ofReal_im, zero_sub, abs_neg] at hb
+  linarith [abs_pos.mpr hz₀]
 
 /-- **Order-two BKW criterion.** Suppose the Chebyshev-data rows
 `W₀ = 1`, `W₁ = A`, `W (n+2) = A W (n+1) + B W n` satisfy strict degree dominance.

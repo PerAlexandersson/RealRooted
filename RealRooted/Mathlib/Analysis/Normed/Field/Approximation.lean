@@ -99,21 +99,14 @@ theorem eventually_forall_norm_coeff_sub_lt
     (hcoeff : ∀ i : ℕ, Continuous fun t => (p t).coeff i)
     (t : T) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ u in 𝓝 t, ∀ i : ℕ, ‖(p u).coeff i - (p t).coeff i‖ < δ := by
-  have hfinite : ∀ᶠ u in 𝓝 t,
-      ∀ i ∈ Finset.range (d + 1),
-        ‖(p u).coeff i - (p t).coeff i‖ < δ := by
-    rw [Finset.eventually_all]
-    intro i hi
-    simpa [dist_eq_norm] using
-      Metric.tendsto_nhds.mp (hcoeff i).continuousAt δ hδ
-  filter_upwards [hfinite] with u hu
-  intro i
-  by_cases hi : i ≤ d
-  · exact hu i (Finset.mem_range.mpr (Nat.lt_succ_iff.mpr hi))
-  · have hdi : d < i := Nat.lt_of_not_ge hi
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by simpa [hdegree u]),
-      Polynomial.coeff_eq_zero_of_natDegree_lt (by simpa [hdegree t])]
-    simpa using hδ
+  have hfinite : ∀ᶠ u in 𝓝 t, ∀ i ∈ Finset.range (d + 1),
+      ‖(p u).coeff i - (p t).coeff i‖ < δ :=
+    (Finset.eventually_all _).2 fun i _ => by
+      simpa [dist_eq_norm] using Metric.tendsto_nhds.mp (hcoeff i).continuousAt δ hδ
+  filter_upwards [hfinite] with u hu i
+  rcases le_or_gt i d with hi | hi
+  · exact hu i (Finset.mem_range.2 (by lia))
+  · simp [Polynomial.coeff_eq_zero_of_natDegree_lt, hdegree, hi, hδ]
 
 /-- If the roots of a continuous monic fixed positive-degree family stay in
 the union of two disjoint open sets, the locus where every root lies in the
