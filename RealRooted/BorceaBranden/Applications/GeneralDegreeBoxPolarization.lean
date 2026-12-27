@@ -512,17 +512,12 @@ theorem sourceBlockwisePolarizationGeneral_algebraicSymbol_eq_sum
               (boxComplementIndex κ r))) *
           MvPolynomial.rename Sum.inr
             (blockElementarySymmetric κ r.1) := by
-  classical
   unfold sourceBlockwisePolarizationGeneral
-  apply Fintype.sum_congr
-  intro r
-  rw [sourceCoefficientGeneral_algebraicSymbol]
-  have hchoose : MvPolynomial.boxChoose κ r.1 ≠ 0 := by
-    unfold MvPolynomial.boxChoose
-    exact Finset.prod_ne_zero_iff.mpr fun i _ => (Nat.choose_pos (r.2 i)).ne'
-  rw [map_mul]
-  simp only [MvPolynomial.rename_C]
-  rw [← mul_assoc, ← MvPolynomial.C_mul]
+  refine Fintype.sum_congr _ _ fun r => ?_
+  have hchoose : MvPolynomial.boxChoose κ r.1 ≠ 0 :=
+    Finset.prod_ne_zero_iff.2 fun i _ => (Nat.choose_pos (r.2 i)).ne'
+  rw [sourceCoefficientGeneral_algebraicSymbol, map_mul, MvPolynomial.rename_C, ← mul_assoc,
+    ← MvPolynomial.C_mul]
   simp [hchoose]
 
 /-- The source-polarized unpolarized symbol in the common normal form indexed
@@ -1153,15 +1148,10 @@ theorem mvUpperHalfPlaneStable_partialBlockwisePolarizationDegreeBox
     MvUpperHalfPlaneStable (partialBlockwisePolarizationDegreeBox κ S p) := by
   induction S using Finset.induction_on with
   | empty =>
-      have hrename := rename_partialBlockwisePolarizationDegreeBox_empty κ p
-      have heq :
-          MvPolynomial.rename (sourcePolarizationStageEmptyEquiv κ).symm p.1 =
-            partialBlockwisePolarizationDegreeBox κ ∅ p := by
-        rw [← hrename, MvPolynomial.rename_rename,
-          (sourcePolarizationStageEmptyEquiv κ).symm_comp_self,
-          MvPolynomial.rename_id_apply]
-      rw [← heq]
-      exact hp.rename
+      refine MvUpperHalfPlaneStable.of_rename (f := sourcePolarizationStageEmptyEquiv κ) ?_
+        (sourcePolarizationStageEmptyEquiv κ).injective
+      rw [rename_partialBlockwisePolarizationDegreeBox_empty]
+      exact hp
   | @insert i S hi ih =>
       rw [← LinearMap.congr_fun
         (sourcePolarizationStageStep_partialBlockwisePolarizationDegreeBox

@@ -118,14 +118,8 @@ theorem sum_parkingSmirnovWords_relabelWord {n : ℕ}
   apply Finset.sum_congr rfl
   intro μ hμ
   rw [parkingSmirnovWords_filter_wordContent_eq μ hμ]
-  calc
-    (∑ w ∈ fixedContentSmirnovWords (n := n) μ,
-        (X : ℤ[X]) ^
-          (List.ofFn (relabelWord e w)).descentCount) =
-      fixedContentSmirnovPolynomial (n := n) (μ.map e) :=
-        sum_fixedContentSmirnovWords_relabelWord μ e
-    _ = fixedContentSmirnovPolynomial (n := n) μ :=
-      fixedContentSmirnovPolynomial_map_equiv μ e
+  exact (sum_fixedContentSmirnovWords_relabelWord μ e).trans
+    (fixedContentSmirnovPolynomial_map_equiv μ e)
 
 /-- Smirnov words whose image under one alphabet relabeling is parking. -/
 def parkingSmirnovRelabelPreimage {n : ℕ}

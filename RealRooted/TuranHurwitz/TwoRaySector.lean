@@ -69,18 +69,12 @@ theorem twoRaySector_mul_sq_re_pos {x z : ℂ} (hx : 0 < x.re) (hz : z ∈ twoRa
     push_cast
     field_simp
     ring
-  rw [hidentity]
-  simp only [← Complex.ofReal_pow, Complex.add_re, Complex.mul_re,
+  simp only [hidentity, ← Complex.ofReal_pow, Complex.add_re, Complex.mul_re,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  by_cases hazero : a = 0
-  · have hbpos : 0 < b := by
-      by_contra h
-      have hbzero : b = 0 := by linarith
-      simp [hazero, hbzero] at hne
-    have hterm := mul_pos (sq_pos_of_pos hbpos) hinv
-    simpa [hazero] using hterm
-  · have hapos : 0 < a := lt_of_le_of_ne ha (Ne.symm hazero)
-    nlinarith [mul_pos (sq_pos_of_pos hapos) hx, mul_nonneg (sq_nonneg b) hinv.le,
+  rcases ha.eq_or_lt with rfl | hapos
+  · have hbpos : 0 < b := hb.lt_of_ne (by rintro rfl; simp at hne)
+    simpa using mul_pos (sq_pos_of_pos hbpos) hinv
+  · nlinarith [mul_pos (sq_pos_of_pos hapos) hx, mul_nonneg (sq_nonneg b) hinv.le,
       mul_nonneg ha hb]
 
 end RealRooted.TuranHurwitz

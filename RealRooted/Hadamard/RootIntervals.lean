@@ -387,25 +387,20 @@ private theorem tendsto_eval_map_schurSzegoComp_taylor (D : ℕ) (f G : ℝ[X]) 
     (he : Tendsto e atTop (𝓝 0)) :
     Tendsto (fun k => ((schurSzegoComp D f (taylor (e k) G)).map Complex.ofRealHom).eval z) atTop
       (𝓝 (((schurSzegoComp D f G).map Complex.ofRealHom).eval z)) := by
-  have hform : ∀ H : ℝ[X], ((schurSzegoComp D f H).map Complex.ofRealHom).eval z =
-      ∑ k ∈ Finset.range (D + 1),
-        ((f.coeff k * H.coeff k / (D.choose k : ℝ) : ℝ) : ℂ) * z ^ k := fun H => by
-    rw [eval_eq_sum_range' (n := D + 1)
-      (Nat.lt_succ_of_le (natDegree_map_le.trans (natDegree_schurSzegoComp_le D f H)))]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [coeff_map, coeff_schurSzegoComp_of_le (Nat.le_of_lt_succ (Finset.mem_range.1 hk))]
-    rfl
   let Ψ : ℝ → ℂ := fun ε => ∑ k ∈ Finset.range (D + 1),
     ((f.coeff k * (hasseDeriv k G).eval ε / (D.choose k : ℝ) : ℝ) : ℂ) * z ^ k
   have hΨ : Continuous Ψ := by
-    refine continuous_finsetSum _ fun k _ => ?_
-    exact (Complex.continuous_ofReal.comp
-      (((continuous_const.mul (Polynomial.continuous _)).div_const _))).mul continuous_const
-  have h1 : ∀ ε, ((schurSzegoComp D f (taylor ε G)).map Complex.ofRealHom).eval z = Ψ ε :=
-    fun ε => by simp only [hform, taylor_coeff, Ψ]
-  have h0 : ((schurSzegoComp D f G).map Complex.ofRealHom).eval z = Ψ 0 := by simpa using h1 0
-  simp only [h1, h0]
-  exact (hΨ.tendsto 0).comp he
+    unfold Ψ
+    fun_prop
+  have h1 (ε : ℝ) :
+      ((schurSzegoComp D f (taylor ε G)).map Complex.ofRealHom).eval z = Ψ ε := by
+    rw [eval_eq_sum_range' (n := D + 1)
+      (Nat.lt_succ_of_le (natDegree_map_le.trans (natDegree_schurSzegoComp_le D f _)))]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [coeff_map, coeff_schurSzegoComp_of_le (Nat.le_of_lt_succ (Finset.mem_range.1 hk)),
+      taylor_coeff]
+    rfl
+  simpa [h1, taylor_zero G ▸ h1 0, Function.comp_def] using (hΨ.tendsto 0).comp he
 
 /-- **Ray root intervals for lower-degree inputs.** Let `G` have exact degree `D` and roots in
 `[-b, 0]`, and let `f` have degree at most `D` and roots in `[-v, 0]`. The composition is either

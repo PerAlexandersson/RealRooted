@@ -232,20 +232,15 @@ private theorem truncatedStaircaseRookPolynomial_three_rows_tail_sum_direct
           C ((3 : ℝ) * (Nat.choose (n + 3) 3 : ℝ) -
             (Nat.choose (n + 3) 2 : ℝ)) * X ^ 2 +
             C (Nat.choose (n + 3) 4 : ℝ) * X ^ 3 := by
-  induction n with
-  | zero => norm_num [Nat.choose]
-  | succ n ih =>
-      rw [reverse_tail_sum_succ (fun j => truncatedStaircaseRookPolynomial j 3) n 3,
-        ih,
-        truncatedStaircaseRookPolynomial_three_rows (n + 3) (by lia)]
-      apply Polynomial.funext
-      intro x
-      simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one]
-      simp only [Nat.choose_succ_succ, Nat.choose_one_right, Nat.choose_zero_right]
-      push_cast [nat_choose_two_cast_real,
-        Nat.cast_sub (by lia : 3 ≤ 3 * (n + 3)),
-        Nat.cast_sub (by lia : 2 ≤ n + 3)]
-      ring
+  refine Nat.rec (by norm_num [Nat.choose]) (fun n ih => ?_) n
+  rw [reverse_tail_sum_succ (fun j => truncatedStaircaseRookPolynomial j 3) n 3, ih,
+    truncatedStaircaseRookPolynomial_three_rows (n + 3) (by lia)]
+  refine Polynomial.funext fun x => ?_
+  simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one, Nat.choose_succ_succ,
+    Nat.choose_one_right, Nat.choose_zero_right]
+  push_cast [nat_choose_two_cast_real, Nat.cast_sub (by lia : 3 ≤ 3 * (n + 3)),
+    Nat.cast_sub (by lia : 2 ≤ n + 3)]
+  ring
 
 /-- Tail sum of three-row truncated-staircase rook polynomials. -/
 private theorem truncatedStaircaseRookPolynomial_three_rows_tail_sum (n : ℕ)
@@ -344,15 +339,9 @@ theorem truncatedStaircaseRookPolynomial_five_rows (n : ℕ) (hn : 5 ≤ n) :
   dsimp [truncatedStaircaseBottomRowExpansion] at hbottom
   rw [truncatedStaircaseRookPolynomial_four_rows n (by lia),
     truncatedStaircaseRookPolynomial_four_rows_tail_sum n (by lia)] at hbottom
-  rw [hbottom]
-  have hcast_sub_four : ((n - 4 : ℕ) : ℝ) = (n : ℝ) - 4 := by
-    rw [Nat.cast_sub (by lia : 4 ≤ n)]
-    norm_num
-  rw [hcast_sub_four]
-  have hchoose2_n : ((Nat.choose n 2 : ℕ) : ℝ) = (n : ℝ) * ((n : ℝ) - 1) / 2 :=
-    nat_choose_two_cast_real n
-  rw [add_X_mul_quartic_coeffs, hchoose2_n]
+  rw [hbottom, add_X_mul_quartic_coeffs]
   congr 1
+  push_cast [nat_choose_two_cast_real, Nat.cast_sub (by lia : 4 ≤ n)]
   ring_nf
 
 /-- Tail sum of five-row truncated-staircase rook polynomials. -/

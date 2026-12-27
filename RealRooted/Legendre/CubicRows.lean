@@ -71,20 +71,15 @@ theorem transformedPolynomial_eval_endpoints {a : ℕ → ℝ} (n : ℕ) (ha : a
     have := mem_range.mp hj
     have := Nat.div_le_self n 2
     lia
-  rw [transformedPolynomial_eq_sum]
-  constructor
-  · rw [eval_finsetSum, sum_eq_single 0]
-    · simp only [eval_mul, eval_C, ha, one_mul, transformedSection_zero,
-        shiftedLegendreReal_eval_zero]
+  have key (x : ℝ) (h : ∀ j ∈ range (n / 2 + 1), j ≠ 0 → (transformedSection n j).eval x = 0) :
+      (transformedPolynomial n a).eval x = (shiftedLegendreReal n).eval x := by
+    rw [transformedPolynomial_eq_sum, eval_finsetSum, sum_eq_single 0]
+    · simp [ha, transformedSection_zero]
     · intro j hj hj0
-      simp only [eval_mul, eval_C, (hterm j hj hj0).1, mul_zero]
+      simp [h j hj hj0]
     · simp
-  · rw [eval_finsetSum, sum_eq_single 0]
-    · simp only [eval_mul, eval_C, ha, one_mul, transformedSection_zero,
-        shiftedLegendreReal_eval_one]
-    · intro j hj hj0
-      simp only [eval_mul, eval_C, (hterm j hj hj0).2, mul_zero]
-    · simp
+  rw [key 0 fun j hj hj0 => (hterm j hj hj0).1, key 1 fun j hj hj0 => (hterm j hj hj0).2]
+  exact ⟨shiftedLegendreReal_eval_zero n, shiftedLegendreReal_eval_one n⟩
 
 /-- The exact normalized head at an interior stationary point. -/
 theorem first_three_transformedSections_eval (n : ℕ) (q : ℝ) {u : ℝ}

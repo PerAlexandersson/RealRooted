@@ -83,23 +83,18 @@ theorem symbolDerivativeOperator_eq_zero_or_splits {ψ p : ℝ[X]}
   by_cases hp0 : p = 0
   · simp [symbolDerivativeOperator, hp0]
   rw [symbolDerivativeOperator_eq_sum]
-  apply sum_mul_iterate_derivative_eq_zero_or_splits _ ?_ hp0 hp
-  intro x y hx hy
+  refine sum_mul_iterate_derivative_eq_zero_or_splits _ (fun x y hx hy => ?_) hp0 hp
   have heval (f : ℝ[X]) (hf : f.natDegree < ψ.natDegree + 1) :
       ∑ j : Fin (ψ.natDegree + 1), (f.coeff j : ℂ) * (-y) ^ j.val =
         (complexify f).eval (-y) := by
-    rw [Fin.sum_univ_eq_sum_range
-      (fun j => (f.coeff j : ℂ) * (-y) ^ j) (ψ.natDegree + 1)]
-    simpa [complexify, eval_map] using
-      (eval₂_eq_sum_range' Complex.ofRealHom hf (-y)).symm
-  have hs := symbol_nonzero hψ hα hx hy
-  convert hs using 1
-  simp only [complexify, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_X,
-    Polynomial.map_C, eval_add, eval_mul, eval_X, eval_C, Complex.ofRealHom_eq_coe,
-    add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum]
-  rw [heval ψ (Nat.lt_succ_self _),
-    heval ψ.derivative (by have := natDegree_derivative_le ψ; lia)]
-  rfl
+    rw [Fin.sum_univ_eq_sum_range (fun j => (f.coeff j : ℂ) * (-y) ^ j),
+      eval_eq_sum_range' (n := ψ.natDegree + 1) (by simpa [complexify] using hf)]
+    simp [complexify]
+  convert symbol_nonzero hψ hα hx hy using 1
+  rw [← heval ψ (Nat.lt_succ_self _),
+    ← heval ψ.derivative (by have := natDegree_derivative_le ψ; lia), Finset.mul_sum,
+    Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun j _ => by simp [complexify, add_mul, mul_assoc, mul_left_comm]
 
 /-- Nonnegative symbol coefficients give a constant-coefficient operator
 which preserves nonnegative coefficients. -/

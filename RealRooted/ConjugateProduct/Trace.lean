@@ -44,16 +44,9 @@ private theorem trace_aeval_real {ι : Type*} [Fintype ι] [DecidableEq ι]
       (((A.charpoly.map Complex.ofRealHom).roots.map
         (fun z => g.eval₂ Complex.ofRealHom z)).sum).re := by
   have hm : (aeval A g).map Complex.ofRealHom =
-      aeval (A.map Complex.ofRealHom) (g.map Complex.ofRealHom) := by
-    induction g using Polynomial.induction_on' with
-    | add g h ihg ihh =>
-      rw [map_add, Matrix.map_add Complex.ofRealHom (map_add Complex.ofRealHom),
-        Polynomial.map_add, map_add, ihg, ihh]
-    | monomial j a =>
-      simp only [aeval_monomial, map_monomial]
-      rw [← Matrix.map_pow]
-      ext i j
-      simp [Matrix.algebraMap_eq_diagonal, Matrix.diagonal_mul, Matrix.map_apply]
+      aeval (A.map Complex.ofRealHom) (g.map Complex.ofRealHom) :=
+    ((aeval_map_algebraMap ℂ (A.map Complex.ofRealHom) g).trans
+      (aeval_algHom_apply (Complex.ofRealAm.mapMatrix (m := ι)) A g)).symm
   have he := Matrix.trace_aeval_eq_sum_roots_charpoly_of_splits
     (IsAlgClosed.splits (A.map Complex.ofRealHom).charpoly) (g.map Complex.ofRealHom)
   rw [← hm, Matrix.charpoly_map] at he
