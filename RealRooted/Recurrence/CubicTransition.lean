@@ -326,19 +326,14 @@ theorem cubicTransitionFamily_interl_add_two {α γ w : ℝ}
       (cubicTransitionFamily α γ w (n + 2)) := by
   cases n with
   | zero =>
-      convert interl_C_C 1 (γ ^ 2) using 1 <;>
-        simp [cubicTransitionFamily, cubicTransitionIterate, cubicTransitionStep]
+      simpa [cubicTransitionFamily, cubicTransitionIterate, cubicTransitionStep, pow_two] using
+        interl_C_C 1 (γ * γ)
   | succ n =>
-      let S := cubicTransitionIterate α γ w n
-      have h := cubicTransitionIterate_isOrderedPFTriple hα hγ hw n
-      have hpXq : Interl S.p (X * S.q) :=
-        interl_mul_X_of_interl h.2.2.2.1 h.1.hasNonnegCoeffs h.2.1.hasNonnegCoeffs
-      have hout : Interl S.p (C γ * S.r + C w * (X * S.q)) :=
-        interl_add_right_of_common_left_of_nonneg
-          (h.2.2.2.2.2.C_mul_right_of_nonneg hγ) (hpXq.C_mul_right_of_nonneg hw)
-          (hasNonnegCoeffs_C_mul hγ h.2.2.1.hasNonnegCoeffs)
-          (hasNonnegCoeffs_C_mul hw h.1.X_mul.hasNonnegCoeffs)
-      simpa [S, cubicTransitionFamily, cubicTransitionIterate, cubicTransitionStep] using hout
+      obtain ⟨h1, h2, h3, h4, -, h6⟩ := cubicTransitionIterate_isOrderedPFTriple hα hγ hw n
+      exact interl_add_right_of_common_left_of_nonneg (h6.C_mul_right_of_nonneg hγ)
+        ((interl_mul_X_of_interl h4 h1.hasNonnegCoeffs h2.hasNonnegCoeffs).C_mul_right_of_nonneg hw)
+        (hasNonnegCoeffs_C_mul hγ h3.hasNonnegCoeffs)
+        (hasNonnegCoeffs_C_mul hw h1.X_mul.hasNonnegCoeffs)
 
 /-- Rows at distance three in the cubic family are in directed weak interlacing order. -/
 theorem cubicTransitionFamily_interl_add_three {α γ w : ℝ}

@@ -157,20 +157,14 @@ private lemma differentiable_powerSeries {c : ℕ → ℂ}
     Differentiable ℂ (fun z => ∑' k, c k * z ^ k) := by
   intro z
   set R : ℝ := ‖z‖ + 1
-  have hU : IsOpen (Metric.ball (0 : ℂ) R) := Metric.isOpen_ball
-  have hu : Summable fun k => ‖c k * (R : ℂ) ^ k‖ := summable_norm_iff.2 (hc R)
-  have hT := tendstoUniformlyOn_tsum hu (s := Metric.ball (0 : ℂ) R)
-    (f := fun k (x : ℂ) => c k * x ^ k) (fun k x hx => by
-      simp only [norm_mul, norm_pow]
-      refine mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) ?_ k) (norm_nonneg _)
-      have := (Metric.mem_ball.1 hx).le
-      simp only [dist_zero_right] at this
-      simpa [Complex.norm_real, abs_of_nonneg (by positivity : (0:ℝ) ≤ R)] using this)
-  have hd : DifferentiableOn ℂ (fun z => ∑' k, c k * z ^ k) (Metric.ball 0 R) := by
-    refine hT.tendstoLocallyUniformlyOn.differentiableOn
-      (Eventually.of_forall fun s => ?_) hU
-    exact (Differentiable.differentiableOn (by fun_prop))
-  exact hd.differentiableAt (hU.mem_nhds (by simp [R]))
+  have hd : DifferentiableOn ℂ (fun z => ∑' k, c k * z ^ k) (Metric.ball 0 R) :=
+    differentiableOn_tsum_of_summable_norm (summable_norm_iff.2 (hc R))
+      (fun k => by fun_prop) Metric.isOpen_ball fun k w hw => by
+        rw [norm_mul, norm_mul, norm_pow, norm_pow]
+        gcongr
+        simpa [Complex.norm_real, abs_of_nonneg (by positivity : (0 : ℝ) ≤ R)] using
+          (mem_ball_zero_iff.1 hw).le
+  exact hd.differentiableAt (Metric.isOpen_ball.mem_nhds (by simp [R]))
 
 private lemma tsum_mul_zero_pow (c : ℕ → ℂ) : ∑' n, c n * (0 : ℂ) ^ n = c 0 := by
   rw [tsum_eq_single 0] <;> simp_all [zero_pow]

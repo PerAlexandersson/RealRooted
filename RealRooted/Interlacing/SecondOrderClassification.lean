@@ -687,15 +687,11 @@ theorem derivative_add_lag_interl_of_leadingCoeffRatio {p g : ℝ[X]}
     (hlambda : -(g.leadingCoeff / p.leadingCoeff) * q ≤ lambda) :
     Interl (q • g.derivative + lambda • p) g := by
   by_cases hpdeg0 : p.natDegree = 0
-  · have hder := sub_eq_zero.mp
-      (derivative_sub_leadingCoeffRatio_eq_zero_of_natDegree_eq_zero hdeg hp_pos hpdeg0)
-    have hmu : 0 ≤ q * (g.leadingCoeff / p.leadingCoeff) + lambda := by linarith
-    have heq : q • g.derivative + lambda • p =
-        C (q * (g.leadingCoeff / p.leadingCoeff) + lambda) * p := by
-      rw [hder, Polynomial.smul_eq_C_mul, Polynomial.smul_eq_C_mul, C_add, C_mul]
-      ring
-    rw [heq]
-    exact hpg.C_mul_left_of_nonneg hmu
+  · convert hpg.C_mul_left_of_nonneg
+      (a := q * (g.leadingCoeff / p.leadingCoeff) + lambda) (by linarith) using 1
+    rw [sub_eq_zero.mp (derivative_sub_leadingCoeffRatio_eq_zero_of_natDegree_eq_zero hdeg
+      hp_pos hpdeg0), Polynomial.smul_eq_C_mul, Polynomial.smul_eq_C_mul, C_add, C_mul]
+    ring
   · exact derivative_add_lag_interl_of_leadingCoeffRatio_of_natDegree_ne_zero
       hpg hdeg hp_pos hg_pos hpdeg0 hq hlambda
 

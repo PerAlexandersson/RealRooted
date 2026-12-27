@@ -32,19 +32,14 @@ private theorem det_prependRow_single
     (prependRow (fun k ↦ if k = j then 1 else 0) M).det =
       (-1 : R) ^ (j : ℕ) * (M.submatrix id j.succAbove).det := by
   classical
-  rw [Matrix.det_succ_row_zero]
-  refine (Finset.sum_eq_single j ?_ ?_).trans ?_
-  · intro k _ hkj
-    have hzero : prependRow (fun k ↦ if k = j then 1 else 0) M 0 k = 0 := by
-      change (if k = j then 1 else 0) = 0
-      simp [hkj]
-    rw [hzero, mul_zero, zero_mul]
-  · simp
-  · have hone : prependRow (fun k ↦ if k = j then 1 else 0) M 0 j = 1 := by
-      change (if j = j then 1 else 0) = 1
-      simp
-    rw [hone, mul_one]
+  have h0 (k : Fin (n + 1)) :
+      prependRow (fun k ↦ if k = j then 1 else 0) M 0 k = if k = j then 1 else 0 := rfl
+  rw [Matrix.det_succ_row_zero, Finset.sum_eq_single j]
+  · simp only [h0, ite_true, mul_one]
     rfl
+  · intro k _ hkj
+    simp [h0, hkj]
+  · simp
 
 private theorem det_prependRow_single_castSucc
     {R : Type*} [CommRing R] {q : ℕ}

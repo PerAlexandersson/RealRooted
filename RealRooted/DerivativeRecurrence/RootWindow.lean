@@ -615,21 +615,16 @@ theorem derivativeRecurrence_roots_le_step_of_degree (hF : F = A * f.derivative 
     (hs : f.Splits) (hpos : 0 < f.leadingCoeff) (hU : ∀ t ∈ f.roots, t ≤ U)
     (hAB : ∀ x, U < x → 0 < B.eval x * (x - U) + min (A.eval x) 0 * f.natDegree) :
     ∀ t ∈ F.roots, t ≤ U := by
-  intro t ht
-  refine le_of_not_gt fun hlt => ?_
-  have h0 : F.eval t = 0 := isRoot_of_mem_roots ht
-  rw [hF, eval_add, eval_mul, eval_mul] at h0
+  refine fun t ht => le_of_not_gt fun hlt => ?_
+  have h0 := isRoot_of_mem_roots ht
+  simp only [hF, IsRoot.def, eval_add, eval_mul] at h0
   have hf := eval_pos_of_roots_le hs hpos hU hlt
-  have hf' := derivative_eval_nonneg_of_roots_le hs hpos hU hlt
-  have hb := derivative_eval_mul_sub_le_of_roots_le hs hpos hU hlt
   have hab := hAB t hlt
-  have hd : (0 : ℝ) ≤ f.natDegree := Nat.cast_nonneg _
-  have hsub : 0 < t - U := by linarith
-  rcases le_total (A.eval t) 0 with h | h
-  · rw [min_eq_left h] at hab
-    nlinarith [mul_nonneg (neg_nonneg.mpr h) (sub_nonneg.mpr hb), mul_pos hf hab]
-  · rw [min_eq_right h] at hab
-    nlinarith [mul_nonneg (mul_nonneg h hf') hsub.le, mul_pos hf hab]
+  rcases le_total (A.eval t) 0 with h | h <;> simp only [min_eq_left h, min_eq_right h] at hab
+  · nlinarith [mul_nonneg (neg_nonneg.2 h) (sub_nonneg.2
+      (derivative_eval_mul_sub_le_of_roots_le hs hpos hU hlt)), mul_pos hf hab]
+  · nlinarith [mul_nonneg (mul_nonneg h (derivative_eval_nonneg_of_roots_le hs hpos hU hlt))
+      (sub_pos.2 hlt).le, mul_pos hf hab]
 
 /-- Roots stay at most `U` when, at each point beyond `U`, either `A ≥ 0` and `B > 0`, or
 `B (x - U) + min A 0 * deg f > 0`. -/

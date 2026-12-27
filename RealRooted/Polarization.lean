@@ -478,18 +478,11 @@ theorem diagonalProjectionDegreeBox_basisDegreeOfLE {n : ℕ}
       MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : Fin 1 => n)
         (diagonalDegreeBoxIndex m) := by
   apply Subtype.ext
-  change (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm
-      (diagonalProjection n
-        (MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : Fin n => 1) m)) =
-    ((MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : Fin 1 => n)
-      (diagonalDegreeBoxIndex m) :
-        MvPolynomial.degreeOfLE (Fin 1) ℂ (fun _ => n)) :
-      MvPolynomial (Fin 1) ℂ)
   apply (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).injective
-  rw [AlgEquiv.apply_symm_apply, diagonalProjection_basisDegreeOfLE,
-    MvPolynomial.coe_basisDegreeOfLE,
-    MvPolynomial.uniqueAlgEquiv_monomial]
-  simp [diagonalDegreeBoxIndex, Polynomial.X_pow_eq_monomial]
+  simp only [diagonalProjectionDegreeBox, LinearMap.codRestrict_apply, LinearMap.domRestrict_apply,
+    LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, AlgEquiv.apply_symm_apply,
+    diagonalProjection_basisDegreeOfLE]
+  simp [MvPolynomial.coe_basisDegreeOfLE, diagonalDegreeBoxIndex, Polynomial.X_pow_eq_monomial]
 
 end RealRooted
 

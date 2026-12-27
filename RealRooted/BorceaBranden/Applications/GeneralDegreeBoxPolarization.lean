@@ -700,19 +700,12 @@ theorem diagonalDegreeBoxIndexGeneral_apply_eq_card_blockSupport
     (diagonalDegreeBoxIndexGeneral κ b).1 i =
       (exponentBlockSupports κ b i).card := by
   change (b.1.mapDomain Sigma.fst) i = _
-  rw [Finsupp.mapDomain, Finsupp.sum_apply, Finsupp.sum_fintype _ _ (by intro x; simp)]
-  rw [Fintype.sum_sigma, Finset.sum_eq_single i]
-  · simp only [Finsupp.single_eq_same]
-    change (∑ j : Fin (κ i), b.1 ⟨i, j⟩) =
-      (Finset.univ.filter fun j => b.1 ⟨i, j⟩ = 1).card
-    rw [Finset.card_filter]
-    apply Finset.sum_congr rfl
-    intro j _hj
-    have hle := b.2 ⟨i, j⟩
-    interval_cases h : b.1 ⟨i, j⟩ <;> simp
-  · intro j _hj hji
-    simp [hji]
-  · simp
+  rw [Finsupp.mapDomain, Finsupp.sum_apply, Finsupp.sum_fintype _ _ (by simp), Fintype.sum_sigma,
+    Finset.sum_eq_single i (fun j _ hji => by simp [hji]) (by simp)]
+  simp only [Finsupp.single_eq_same, exponentBlockSupports, Finset.card_filter]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have := b.2 ⟨i, j⟩
+  interval_cases h : b.1 ⟨i, j⟩ <;> simp
 
 /-- The fiber of diagonal aggregation over a bounded source exponent. -/
 abbrev DiagonalAggregateFiber {σ : Type*} [Fintype σ]
@@ -1445,16 +1438,12 @@ theorem diagonalProjectionDegreeBoxGeneral_blockwisePolarization_basis
       MvPolynomial.basisDegreeOfLE κ m := by
   classical
   apply Subtype.ext
-  rw [blockwisePolarizationDegreeBoxGeneral_basis,
-    coe_diagonalProjectionDegreeBoxGeneral,
+  rw [blockwisePolarizationDegreeBoxGeneral_basis, coe_diagonalProjectionDegreeBoxGeneral,
     MvPolynomial.coe_basisDegreeOfLE]
-  simp only [blockwisePolarizationBasis, map_prod,
-    rename_blockwisePolarizationFactor]
+  simp only [blockwisePolarizationBasis, map_prod, rename_blockwisePolarizationFactor]
   rw [← MvPolynomial.prod_X_pow_eq_monomial]
-  symm
-  apply Finset.prod_subset (Finset.subset_univ m.1.support)
-  intro i _hi hiSupport
-  simp [Finsupp.notMem_support_iff.mp hiSupport]
+  exact (Finset.prod_subset (Finset.subset_univ _)
+    fun i _ hi => by simp [Finsupp.notMem_support_iff.mp hi]).symm
 
 /-- Blockwise polarization is a section of diagonal projection. -/
 theorem diagonalProjectionDegreeBoxGeneral_blockwisePolarization

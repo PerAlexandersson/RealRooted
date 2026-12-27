@@ -54,20 +54,10 @@ theorem derangementDescentPolynomial_recurrence (n : ℕ) (hn : 2 ≤ n) :
     derangementDescentPolynomial n =
       eulerInsertionStep 1 (n - 2) (derangementDescentPolynomial (n - 1)) +
         C ((-1 : ℝ) ^ n) * X ^ (n - 1) := by
-  have hcast : ((n - 2 : ℕ) : ℝ) + 1 = (n : ℝ) - 1 := by
-    have hnat : n - 2 + 2 = n := by lia
-    have hreal := congrArg (fun k : ℕ => (k : ℝ)) hnat
-    push_cast at hreal
-    linarith
-  have hcoef : (n : ℝ[X]) - 1 = C (((n - 2 : ℕ) : ℝ) + 1) := by
-    rw [hcast, map_sub]
-    simp only [map_natCast, map_one]
-  rw [← derangementDescent_D_eq n,
-    ← derangementDescent_D_eq (n - 1), DerangementDescent.D_recurrence n hn,
-    eulerInsertionStep_eq, hcoef]
-  have hnegpow : (-1 : ℝ[X]) ^ n = C ((-1 : ℝ) ^ n) := by simp
-  rw [hnegpow, hcast]
-  simp only [map_one]
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by lia⟩
+  rw [← derangementDescent_D_eq, ← derangementDescent_D_eq (k + 2 - 1),
+    DerangementDescent.D_recurrence _ hn, eulerInsertionStep_eq]
+  simp
   ring
 
 private theorem derangementDescentPolynomial_one :
