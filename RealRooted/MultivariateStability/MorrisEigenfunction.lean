@@ -336,16 +336,9 @@ private theorem finEquiv_last {N q : ℕ}
         MorrisDownsetIndex q lambda) := by
   let oldOrder : PartialOrder (MorrisDownsetIndex q lambda) := inferInstance
   let e := morrisDownsetFinOrderIso lambda hlambda
-  change e (Fin.last _) =
-    @toLinearExtension (MorrisDownsetIndex q lambda) oldOrder
-      (⟨lambda, le_rfl, hlambda⟩ : MorrisDownsetIndex q lambda)
-  apply le_antisymm
-  · exact (@toLinearExtension (MorrisDownsetIndex q lambda) oldOrder).monotone
-      (e (Fin.last _)).2.1
-  · rw [← e.apply_symm_apply
-      (@toLinearExtension (MorrisDownsetIndex q lambda) oldOrder
-        (⟨lambda, le_rfl, hlambda⟩ : MorrisDownsetIndex q lambda))]
-    exact e.monotone (Fin.le_last _)
+  let t := @toLinearExtension (MorrisDownsetIndex q lambda) oldOrder
+  change e (Fin.last _) = t ⟨lambda, le_rfl, hlambda⟩
+  exact le_antisymm (t.monotone (e (Fin.last _)).2.1) (e.symm_apply_le.1 (Fin.le_last _))
 
 private theorem finEquiv_symm_lt {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q)

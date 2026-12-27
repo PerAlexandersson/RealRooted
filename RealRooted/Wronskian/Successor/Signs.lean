@@ -72,19 +72,12 @@ lemma exists_root_gt_of_posLeadingCoeff_eval_neg {n : ℕ} {g : ℝ[X]}
     (hg_pos : HasPosLeadingCoeff g) (hg_deg : g.natDegree = n + 2)
     (s : ℝ) (hsign : g.eval s < 0) :
     ∃ x, s < x ∧ g.IsRoot x := by
-  have hnd_pos : 0 < g.natDegree := by simp_all
-  have h_tendsto_top : Filter.Tendsto (fun t ↦ g.eval t) Filter.atTop Filter.atTop := by
-    rw [Polynomial.tendsto_atTop_iff_leadingCoeff_nonneg]
-    exact ⟨Polynomial.natDegree_pos_iff_degree_pos.mp hnd_pos, hg_pos.le⟩
-  have h_ex : ∃ x : ℝ, s < x ∧ 0 < g.eval x :=
-    (Filter.Eventually.and (Filter.eventually_gt_atTop s)
-      (h_tendsto_top.eventually_gt_atTop 0)).exists
-  obtain ⟨x, hx_gt, hx_pos⟩ := h_ex
-  have h_cont : ContinuousOn (fun t ↦ g.eval t) (Set.Icc s x) :=
-    g.continuous.continuousOn
-  have h_ivt : ∃ c ∈ Set.Ioo s x, g.eval c = 0 :=
-    intermediate_value_Ioo hx_gt.le h_cont ⟨hsign, hx_pos⟩
-  obtain ⟨c, hc, hc0⟩ := h_ivt
+  have htop : Filter.Tendsto (fun t ↦ g.eval t) Filter.atTop Filter.atTop :=
+    tendsto_atTop_of_leadingCoeff_nonneg
+      (natDegree_pos_iff_degree_pos.mp (by simp_all)) hg_pos.le
+  obtain ⟨x, hx, hxp⟩ :=
+    ((Filter.eventually_gt_atTop s).and (htop.eventually_gt_atTop 0)).exists
+  obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hx.le g.continuous.continuousOn ⟨hsign, hxp⟩
   exact ⟨c, hc.1, hc0⟩
 
 /-- Opposite negative-to-positive endpoint evaluations force a polynomial

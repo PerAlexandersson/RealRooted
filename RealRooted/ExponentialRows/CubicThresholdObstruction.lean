@@ -187,15 +187,11 @@ private theorem eventually_negative_coeff_of_ratio_recurrences {s lam : ℝ} (hs
     ∃ k : ℕ, ∀ᶠ n in atTop,
       coeff k (momentStep s (eps n) (R n 0) (R n 1) (R n 2)) < 0 := by
   obtain ⟨E, hE, hpoly, hE₀⟩ := ratio_germ_exists s lam
-  have hD0 : constantCoeff (X * E) = 0 := by simp
-  have hD1 : coeff 1 (X * E) = 1 := (coeff_succ_X_mul 0 E).trans hE₀
-  let M := momentStep s 0 E E E
-  have heC : constantCoeff E = 1 := by simpa only [coeff_zero_eq_constantCoeff_apply] using hE₀
-  have hM0 : coeff 0 M = 1 := by simp [M, momentStep, heC]
-  have hM : X * M = X * E - C s * (X * E) ^ 2 + (X * E) ^ 3 := by
-    simp [M, momentStep]
+  have hM : X * momentStep s 0 E E E = X * E - C s * (X * E) ^ 2 + (X * E) ^ 3 := by
+    simp [momentStep]
     ring
-  obtain ⟨k, hk⟩ := exists_coeff_neg_of_cubic_moment hs hy hD0 hD1 hM0 hpoly hM
+  obtain ⟨k, hk⟩ := exists_coeff_neg_of_cubic_moment hs hy (by simp) (by simpa using hE₀)
+    (by simpa [momentStep] using hE₀) hpoly hM
   exact ⟨k, eventually_negative_moment heps hrec hE k hk⟩
 
 /-- The reflection of the polynomial `p` in degree `l`, viewed as a power series, with the

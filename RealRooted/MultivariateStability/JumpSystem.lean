@@ -262,20 +262,16 @@ theorem exists_shift {p : MvPolynomial (Fin n) ℝ} (hp : Stable p) (j : Fin n) 
     (hne : ∃ d ∈ p.support, k ≤ d j) :
     ∃ q : MvPolynomial (Fin n) ℝ, Stable q ∧
       ∀ e, e ∈ q.support ↔ e + Finsupp.single j k ∈ p.support := by
+  obtain ⟨d, hd, hkd⟩ := hne
   induction k with
   | zero => exact ⟨p, hp, fun e => by simp⟩
   | succ k ih =>
-    obtain ⟨d, hd, hkd⟩ := hne
-    obtain ⟨q, hq, hqs⟩ := ih ⟨d, hd, by lia⟩
-    have hsupp : ∀ e, e ∈ (pderiv j q).support ↔
-        e + Finsupp.single j (k + 1) ∈ p.support := by
-      intro e; rw [mem_support_pderiv, hqs, add_assoc, ← Finsupp.single_add, add_comm 1 k]
-    refine ⟨pderiv j q, hq.pderiv j ?_, hsupp⟩
-    intro h0
-    have hmem := (hsupp (d - Finsupp.single j (k + 1))).2 (by
-      rwa [tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hkd)])
-    rw [h0] at hmem
-    simp at hmem
+    obtain ⟨q, hq, hqs⟩ := ih (by lia)
+    have hsupp (e) : e ∈ (pderiv j q).support ↔ e + Finsupp.single j (k + 1) ∈ p.support := by
+      rw [mem_support_pderiv, hqs, add_assoc, ← Finsupp.single_add, add_comm 1 k]
+    refine ⟨pderiv j q, hq.pderiv j fun h0 => ?_, hsupp⟩
+    simpa [h0] using (hsupp (d - Finsupp.single j (k + 1))).2
+      (by rwa [tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hkd)])
 
 end RealRooted.JumpSystem
 

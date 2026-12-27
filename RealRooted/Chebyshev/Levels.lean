@@ -411,20 +411,15 @@ theorem affineLevel_natDegree {α lam h : ℝ} {n : ℕ}
 theorem affineLevel_leadingCoeff {α lam h : ℝ} {n : ℕ}
     (hn : n ≠ 0) (hα : 0 < α) (hlam : 0 < lam) :
     (affineLevel α lam h n).leadingCoeff = α * 2 ^ (n - 1) * lam ^ n := by
-  have hT_degree : (T ℝ n).natDegree = n := by simp
-  have hlevel_lc : (T ℝ n - C h).leadingCoeff = (T ℝ n).leadingCoeff := by
-    unfold Polynomial.leadingCoeff
-    rw [Polynomial.natDegree_sub_C, hT_degree, Polynomial.coeff_sub]
-    simp [Polynomial.coeff_C, hn]
-  have hinner_degree : (1 + C lam * X : ℝ[X]).natDegree = 1 := by compute_degree!; exact hlam.ne'
-  have hinner_lc : (1 + C lam * X : ℝ[X]).leadingCoeff = lam := by
-    rw [Polynomial.leadingCoeff, hinner_degree]
+  have hdeg : (1 + C lam * X : ℝ[X]).natDegree = 1 := by compute_degree!; exact hlam.ne'
+  have hlc : (1 + C lam * X : ℝ[X]).leadingCoeff = lam := by
+    rw [leadingCoeff, hdeg]
     compute_degree!
-  unfold affineLevel
-  rw [Polynomial.leadingCoeff_C_mul_of_isUnit (isUnit_iff_ne_zero.mpr hα.ne')]
-  rw [Polynomial.leadingCoeff_comp (by rw [hinner_degree]; exact one_ne_zero), hlevel_lc,
-    Polynomial.Chebyshev.leadingCoeff_T, hinner_lc, natDegree_T_sub_C]
-  norm_num
+  rw [affineLevel, leadingCoeff_C_mul_of_isUnit (isUnit_iff_ne_zero.mpr hα.ne'),
+    leadingCoeff_comp (by rw [hdeg]; exact one_ne_zero),
+    leadingCoeff_sub_of_degree_lt (degree_C_le.trans_lt (by simp; lia)),
+    Chebyshev.leadingCoeff_T, hlc, natDegree_T_sub_C]
+  simp
   ring
 
 /-- Every real root of an affine Chebyshev level with positive scale parameter

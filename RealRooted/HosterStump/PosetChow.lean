@@ -75,12 +75,7 @@ theorem flagF_eq_sum_hVec_mul_desLeCount [OrderBot P] (hP : IsSimplicialPoset P 
     (flagF rk T : ℝ) =
       ∑ k ∈ range (n + 1), hVec n rk k * (desLeCount n k (reflectSet n T) : ℝ) := by
   rcases T.eq_empty_or_nonempty with rfl | hne
-  · have hr : reflectSet n ∅ = ∅ := by simp [reflectSet]
-    rw [flagF_empty, hr, Finset.sum_eq_single 0]
-    · simp [desLeCount_empty, hVec_zero hP]
-    · intro k _ hk
-      simp [desLeCount_empty, hk]
-    · exact fun h0 => absurd (Finset.mem_range.mpr (Nat.succ_pos n)) h0
+  · simp [reflectSet, flagF_empty, desLeCount_empty, hVec_zero hP]
   · have hm : T.max' hne < n := Finset.mem_range.mp (hT (T.max'_mem hne))
     rw [flagF_eq_fVec_mul hP T hne, Nat.cast_mul, fVec_eq_sum_hVec n rk _ (by lia),
       Finset.sum_mul]

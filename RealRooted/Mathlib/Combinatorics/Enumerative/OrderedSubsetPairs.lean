@@ -47,16 +47,11 @@ private theorem forall2_le_countP_le
   | nil => simp
   | cons hxy_head hxy_tail ih =>
       rename_i x y xs ys
-      cases hyt : decide (y ≤ t)
-      · have hygt : t < y := Nat.lt_of_not_ge (of_decide_eq_false hyt)
-        have hzero : (y :: ys).countP (· ≤ t) = 0 :=
-          countP_eq_zero_of_sortedLT_head_gt hys hygt
-        rw [hzero]
-        exact Nat.zero_le _
-      · have hyle : y ≤ t := of_decide_eq_true hyt
-        have hxle : x ≤ t := hxy_head.trans hyle
-        simp only [countP_cons, ge_iff_le, hxle, hyle, decide_true, ↓reduceIte]
+      by_cases hyt : y ≤ t
+      · simp only [countP_cons, hxy_head.trans hyt, hyt, decide_true, ↓reduceIte]
         exact Nat.succ_le_succ (ih (sortedLT_tail hxs) (sortedLT_tail hys))
+      · rw [countP_eq_zero_of_sortedLT_head_gt hys (Nat.lt_of_not_ge hyt)]
+        exact Nat.zero_le _
 
 private theorem forall2_le_of_countP_le
     {xs ys : List ℕ} (hxs : xs.SortedLT) (hys : ys.SortedLT)

@@ -655,19 +655,14 @@ theorem continuous_mapF {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHermitian) :
   let g : EuclideanSpace 𝕜 (Fin n) → {A : Matrix (Fin n) (Fin n) 𝕜 // A.IsHermitian} :=
     fun v ↦ ⟨rankOnePerturb S v, isHermitian_rankOnePerturb hS v⟩
   have hg : Continuous g := by
-    refine Continuous.subtype_mk (continuous_pi fun i ↦ continuous_pi fun j ↦ ?_) _
-    simp only [rankOnePerturb_def, Matrix.add_apply, Matrix.vecMulVec_apply, Pi.star_apply]
-    exact continuous_const.add
-      (((PiLp.continuous_apply 2 (fun _ : Fin n ↦ 𝕜) i).comp continuous_id).mul
-      (continuous_star.comp ((PiLp.continuous_apply 2 (fun _ : Fin n ↦ 𝕜) j).comp continuous_id)))
+    refine Continuous.subtype_mk ?_ _
+    rw [funext (rankOnePerturb_def S)]
+    fun_prop
   have hcont : Continuous (fun v ↦
       (g v).2.eigenvalues₀ : EuclideanSpace 𝕜 (Fin n) → Fin (Fintype.card (Fin n)) → ℝ) :=
     Matrix.continuous_eigenvalues₀.comp hg
-  refine (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toContinuousLinearEquiv.symm.continuous.comp ?_
-  rw [continuous_pi_iff]
-  intro i
-  simp only [IsHermitian.eigenvaluesInc_def]
-  exact (continuous_apply _).comp hcont
+  exact (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toContinuousLinearEquiv.symm.continuous.comp
+    (continuous_pi fun i ↦ (continuous_apply _).comp hcont)
 
 /-- Continuity of `mapG S hS`. -/
 @[fun_prop]

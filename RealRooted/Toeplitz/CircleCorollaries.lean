@@ -70,22 +70,14 @@ theorem circleNonneg_four_of_radius (c a d R : ℝ) (hR : 0 < R)
 
 private lemma exists_radius_four {a d : ℝ} (ha : 0 < a) (h : 27 * d ^ 2 ≤ a ^ 3) :
     ∃ R : ℝ, 0 < R ∧ 1 ≤ a * R ^ 2 - 2 * |d| * R ^ 3 := by
-  by_cases hd : d = 0
-  · refine ⟨(a + 1) / a, div_pos (by linarith) ha, ?_⟩
-    simp only [hd, abs_zero, mul_zero, zero_mul, sub_zero]
-    apply (mul_le_mul_iff_right₀ ha).mp
-    have hid : a * ((a + 1) / a) ^ 2 * a = (a + 1) ^ 2 := by field_simp
-    nlinarith [sq_nonneg a]
-  · have hdpos : 0 < |d| := abs_pos.mpr hd
-    refine ⟨a / (3 * |d|), div_pos ha (by positivity), ?_⟩
-    have hs : |d| ^ 2 = d ^ 2 := sq_abs d
-    have hid : (a * (a / (3 * |d|)) ^ 2 - 2 * |d| * (a / (3 * |d|)) ^ 3) *
-        (27 * d ^ 2) = a ^ 3 := by
-      rw [← hs]
-      field_simp
-      ring_nf
-    have hden : 0 < 27 * d ^ 2 := by positivity
+  have hR : √(3 / a) ^ 2 = 3 / a := Real.sq_sqrt (by positivity)
+  refine ⟨√(3 / a), by positivity, ?_⟩
+  have h1 : (|d| * √(3 / a)) ^ 2 ≤ (a / 3) ^ 2 := by
+    rw [mul_pow, sq_abs, hR, div_pow, ← mul_div_assoc, div_le_iff₀ ha]
     nlinarith
+  have h2 : |d| * √(3 / a) ≤ a / 3 := le_of_sq_le_sq h1 (by positivity)
+  have h3 : a * √(3 / a) ^ 2 = 3 := by rw [hR]; field_simp
+  nlinarith [Real.sqrt_nonneg (3 / a)]
 
 /-- Under `a³ ≥ 27d²` and `a > 0`, all consecutive constant four-term rows
 interlace and have simple real roots, including equality in the cubic bound. -/

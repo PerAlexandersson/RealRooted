@@ -61,20 +61,13 @@ theorem factorialPolynomial_eq_sum {n : ℕ} (h : Fin n → ℕ) :
     factorialPolynomial h = ∑ j ∈ Finset.range (n + 1),
       C ((descPochhammerBasis ℝ).repr (factorialPolynomial h) j) *
         descPochhammer ℝ j := by
-  let b := descPochhammerBasis ℝ
-  have hbound : ∀ j, n < j → b.repr (factorialPolynomial h) j = 0 :=
-    natDegree_le_iff_repr_descPochhammerBasis.mp
-      (factorialPolynomial_monic_natDegree h).2.le
-  have hexp := b.linearCombination_repr (factorialPolynomial h)
-  rw [Finsupp.linearCombination_apply] at hexp
-  rw [Finsupp.sum_of_support_subset _ (s := Finset.range (n + 1))] at hexp
-  · simpa [b, smul_eq_C_mul] using hexp.symm
-  · intro j hj
-    have hjne := Finsupp.mem_support_iff.mp hj
-    simpa only [Finset.mem_range, Nat.lt_succ_iff] using
-      le_of_not_gt (fun hjgt => hjne (hbound j hjgt))
-  · intros
-    simp
+  have hbound := natDegree_le_iff_repr_descPochhammerBasis.mp
+    (factorialPolynomial_monic_natDegree h).2.le
+  have hexp := (descPochhammerBasis ℝ).linearCombination_repr (factorialPolynomial h)
+  rw [Finsupp.linearCombination_apply, Finsupp.sum_of_support_subset _ (s := Finset.range (n + 1))
+    (fun j hj => Finset.mem_range_succ_iff.2 (not_lt.1 fun hlt =>
+      (Finsupp.mem_support_iff.1 hj) (hbound j hlt))) _ (by simp)] at hexp
+  simpa [smul_eq_C_mul] using hexp.symm
 
 /-- **Goldman--Joichi--White factorization**, with rook numbers defined by
 the falling-factorial formula rather than by rook-placement bijections. -/

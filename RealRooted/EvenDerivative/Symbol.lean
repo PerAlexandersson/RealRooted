@@ -52,19 +52,15 @@ theorem evenDerivativeTest_eq_applyAsDifferentialOperator (hM : ∀ k, M < k →
       HermitePoulain.applyAsDifferentialOperator (evenDerivativeSymbol c M) (X ^ N) := by
   rw [evenDerivativeSymbol, applyAsDifferentialOperator_sum,
     evenDerivativeTest_eq_sum_range (B := N / 2 + M + 1) (by lia)]
-  have h1 : ∀ k ∈ Finset.range (M + 1), HermitePoulain.applyAsDifferentialOperator
-      (C ((-1) ^ k * c k) * X ^ (2 * k)) (X ^ N) =
-      C ((-1) ^ k * c k * (N.descFactorial (2 * k) : ℝ)) * X ^ (N - 2 * k) := by
-    intro k _
-    rw [C_mul_X_pow_eq_monomial, HermitePoulain.applyAsDifferentialOperator_monomial,
+  symm
+  refine (Finset.sum_congr rfl fun k _ => ?_).trans
+    (Finset.sum_subset (Finset.range_mono (by lia)) fun k hk hk' => ?_)
+  · rw [C_mul_X_pow_eq_monomial, HermitePoulain.applyAsDifferentialOperator_monomial,
       iterate_derivative_X_pow_eq_smul, smul_eq_C_mul]
     simp only [C_mul]
     ring
-  rw [Finset.sum_congr rfl h1]
-  symm
-  refine Finset.sum_subset (Finset.range_mono (by lia)) fun k hk hk' => ?_
-  simp only [Finset.mem_range, not_lt] at hk hk'
-  simp [hM k (by lia)]
+  · simp only [Finset.mem_range, not_lt] at hk hk'
+    simp [hM k (by lia)]
 
 /-- **Polynomial case of the all-degree criterion.**  If `c` has finite support and the signed
 symbol `∑ₖ (-1)ᵏ cₖ w^{2k}` is real-rooted, then every test polynomial `p_N` is real-rooted

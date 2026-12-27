@@ -39,19 +39,13 @@ private theorem exists_elementaryMean_polynomial (t : Multiset ℝ) :
       ∀ k ≤ t.card, p.coeff k / (t.card.choose k : ℝ) = elementaryMean t k := by
   let g : ℝ[X] := (t.map fun a ↦ X + C a).prod
   have hg : g.natDegree = t.card := by simp [g, natDegree_multiset_prod, X_add_C_ne_zero]
-  have hs : g.Splits := by
-    apply Polynomial.Splits.multisetProd
-    intro p hp
-    obtain ⟨a, _, rfl⟩ := Multiset.mem_map.mp hp
-    exact Polynomial.Splits.X_add_C a
   refine ⟨reflect t.card g, natDegree_reflect_le.trans (max_le le_rfl hg.le),
-    hs.reflect hg.le, ?_⟩
-  intro k hk
-  rw [coeff_reflect, revAt_le hk]
-  change (t.map fun a ↦ (X : ℝ[X]) + C a).prod.coeff (t.card - k) /
-      (t.card.choose k : ℝ) = elementaryMean t k
-  rw [Multiset.prod_X_add_C_coeff t (Nat.sub_le _ _), Nat.sub_sub_self hk]
-  rfl
+    (Polynomial.Splits.multisetProd fun p hp => ?_).reflect hg.le, fun k hk => ?_⟩
+  · obtain ⟨a, _, rfl⟩ := Multiset.mem_map.mp hp
+    exact .X_add_C a
+  · rw [coeff_reflect, revAt_le hk]
+    exact congrArg (· / _) (by rw [Multiset.prod_X_add_C_coeff t (Nat.sub_le _ _),
+      Nat.sub_sub_self hk])
 
 /-- Every parameter list has a real splitting polynomial witness at the reduced degree. -/
 theorem exists_weightedMean_polynomial (t : Multiset ℝ) (as : List ℝ)

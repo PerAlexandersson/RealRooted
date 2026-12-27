@@ -120,20 +120,13 @@ private theorem exists_sorted_roots {P : ℂ[X]} {N : ℕ} (hN : P.natDegree = N
     (hsep : P.Separable) :
     ∃ v : Fin N → ℂ, Function.Injective v ∧ Monotone (fun i => ‖v i‖) ∧
       P = C P.leadingCoeff * ∏ i, (X - C (v i)) := by
+  subst hN
   obtain ⟨u, hu, hf⟩ := (IsAlgClosed.splits P).exists_fin_eq_C_mul_prod
   have huj : Function.Injective u := by
-    have hn := Polynomial.nodup_roots hsep
-    rw [← hu, Multiset.nodup_map_iff_inj_on univ.nodup] at hn
-    exact fun i j hij => hn i (mem_univ i) j (mem_univ j) hij
-  let e : Fin N ≃ Fin P.natDegree := finCongr hN.symm
-  let w := u ∘ e
-  let σ := Tuple.sort (fun i => ‖w i‖)
-  refine ⟨w ∘ σ, (huj.comp e.injective).comp σ.injective, ?_, ?_⟩
-  · exact Tuple.monotone_sort (fun i => ‖w i‖)
-  · calc
-      P = C P.leadingCoeff * ∏ i, (X - C (u i)) := hf
-      _ = _ := congrArg (C P.leadingCoeff * ·)
-        (Fintype.prod_equiv (σ.trans e) _ _ (fun _ => rfl)).symm
+    simpa [← hu, Fin.univ_val_map, List.nodup_ofFn] using Polynomial.nodup_roots hsep
+  let σ := Tuple.sort (fun i => ‖u i‖)
+  refine ⟨u ∘ σ, huj.comp σ.injective, Tuple.monotone_sort fun i => ‖u i‖, ?_⟩
+  exact hf.trans (congrArg _ (Fintype.prod_equiv σ _ _ fun _ => rfl).symm)
 
 /-- A degree-sized distinct root alphabet saturates every power-map fiber. -/
 private theorem card_fiber_pow {N M d : ℕ} (hd : 0 < d) (hN : N = d * M)

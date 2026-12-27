@@ -137,21 +137,12 @@ lemma false_of_forall_pos_mul_le {a M : ℝ} (ha : 0 < a)
 lemma false_of_forall_Ioo_mul_le {a M ε : ℝ} (ha : 0 < a) (hε : 0 < ε)
     (h : ∀ μ : ℝ, 0 < μ → μ < ε → a ≤ μ * M) : False := by
   have hden : (0 : ℝ) < 2 * |M| + 1 := by positivity
-  set c : ℝ := a / (2 * |M| + 1) with hc
-  have hcpos : 0 < c := by positivity
-  set μ : ℝ := min c (ε / 2) with hμdef
-  have hμpos : 0 < μ := lt_min hcpos (by positivity)
-  have hμlt : μ < ε := lt_of_le_of_lt (min_le_right _ _) (by linarith)
-  have hμc : μ ≤ c := min_le_left _ _
-  have hkey : a ≤ μ * M := h μ hμpos hμlt
-  rcases le_or_gt M 0 with hM | hM
-  · have : μ * M ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hμpos.le hM
-    linarith
-  · have hcM : c * M < a := by
-      rw [hc, div_mul_eq_mul_div, div_lt_iff₀ hden, abs_of_pos hM]
-      nlinarith
-    have hμM : μ * M ≤ c * M := mul_le_mul_of_nonneg_right hμc hM.le
-    linarith
+  set μ : ℝ := min (a / (2 * |M| + 1)) (ε / 2)
+  have hμpos : 0 < μ := lt_min (by positivity) (by positivity)
+  have hkey := h μ hμpos (lt_of_le_of_lt (min_le_right _ _) (by linarith))
+  have hμc : μ * (2 * |M| + 1) ≤ a := (le_div_iff₀ hden).1 (min_le_left _ _)
+  nlinarith [mul_le_mul_of_nonneg_left (le_abs_self M) hμpos.le,
+    mul_nonneg hμpos.le (abs_nonneg M)]
 
 /-- Eventual (small-`μ`) form of the succ-degree left endpoint.  It suffices
 that the members `f + C μ * g` are real-rooted for all small positive `μ`; the

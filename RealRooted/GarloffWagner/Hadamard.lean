@@ -50,16 +50,9 @@ private theorem factorialHadamardProduct_secondDoubleDeletedTerm_interl
       (factorialHadamardProduct f (antiderivative (divFactorial p) - C u * divFactorial p)) := by
   have hsummand : IsKreinSummand q p := Or.inr ⟨u, hfactor⟩
   have hp : IsPFPolynomial p := hsummand.isPFPolynomial hq
-  have hpL : IsPFPolynomial (divFactorial p) := hp.divFactorial
-  have hqL : IsPFPolynomial (divFactorial q) := hq.divFactorial
-  have hpq : Interl p q :=
-    hsummand.interl hq0 (hq.ne_zero_and_splits hq0).2
-  have hLpLq : Interl (divFactorial p) (divFactorial q) := hpq.divFactorial
-  have hSchur :
-      Interl (factorialHadamardProduct f (divFactorial p))
-        (factorialHadamardProduct f (divFactorial q)) :=
-    Interl.factorialHadamardProduct_left hf hpL hqL hLpLq
-  simpa [hfactor, divFactorial_X_sub_C_mul] using hSchur
+  have hpq : Interl p q := hsummand.interl hq0 (hq.ne_zero_and_splits hq0).2
+  simpa [hfactor, divFactorial_X_sub_C_mul] using
+    Interl.factorialHadamardProduct_left hf hp.divFactorial hq.divFactorial hpq.divFactorial
 
 /-- Garloff--Wagner's double-deleted compatibility paragraph in Theorem 4(b),
 in the ordinary-Hadamard form needed for the two-pair theorem: if `f` and `p`

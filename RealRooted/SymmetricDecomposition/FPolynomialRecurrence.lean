@@ -30,14 +30,8 @@ theorem fPolynomial_derivative {d : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ d) :
       C (d : ℝ) * (X + 1) * fPolynomial d p + fPolynomial d p.derivative := by
   have hT : fPolynomial d p.derivative = ∑ k ∈ Finset.range (d + 1),
       C (p.coeff k * k) * X ^ (k - 1) * (X + 1) ^ (d + 1 - k) := by
-    have h2 := Finset.sum_range_succ (fun k => C (p.coeff k * k) * X ^ (k - 1) *
-      (X + 1) ^ (d + 1 - k)) (d + 1)
-    rw [Finset.sum_range_succ', coeff_eq_zero_of_natDegree_lt (p := p) (n := d + 1) (by lia)] at h2
-    simp only [zero_mul, map_zero, add_zero, CharP.cast_eq_zero, mul_zero] at h2
-    refine Eq.trans ?_ h2
-    unfold fPolynomial
-    refine Finset.sum_congr rfl fun k _ => ?_
-    simp [coeff_derivative, Nat.add_sub_add_right]
+    rw [Finset.sum_range_succ', fPolynomial, Finset.sum_range_succ]
+    simp [coeff_derivative, coeff_eq_zero_of_natDegree_lt (p := p) (n := d + 1) (by lia)]
   rw [hT]
   unfold fPolynomial
   rw [derivative_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
