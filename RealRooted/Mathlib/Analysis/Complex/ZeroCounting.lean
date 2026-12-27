@@ -171,18 +171,14 @@ theorem card_filter_eq_le_divisor {ι : Type*} {f : ℂ → ℂ} (hf : Different
     (hz : ∀ w : ℂ, analyticOrderAt f w = Set.encard {k | z k = w}) (s : Finset ι) {r : ℝ}
     {u : ℂ} (hu : ‖u‖ ≤ r) [DecidablePred (fun k => z k = u)] :
     ((s.filter (fun k => z k = u)).card : ℤ) ≤ divisor f (Metric.closedBall 0 r) u := by
-  have ha : AnalyticOnNhd ℂ f Set.univ := fun z _ => hf.analyticAt z
-  rw [divisor_apply (ha.mono (Set.subset_univ _)).meromorphicOn (by simpa using hu),
+  rw [divisor_apply (fun z _ => (hf.analyticAt z).meromorphicAt) (by simpa using hu),
     (hf.analyticAt u).meromorphicOrderAt_eq]
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 (analyticOrderAt_ne_top_of_ne_zero hf h0 u)
   rw [← hn]
   simp only [ENat.map_natCast, WithTop.untop₀_coe]
   have : ((s.filter (fun k => z k = u)).card : ℕ∞) ≤ n := by
     rw [hn, hz u, ← Set.encard_coe_eq_coe_finsetCard]
-    apply Set.encard_le_encard
-    intro k hk
-    simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hk ⊢
-    exact hk.2
+    exact Set.encard_le_encard fun k hk => (Finset.mem_filter.1 hk).2
   exact_mod_cast this
 
 /-- The number of enumerated zeros of `f` in a finite set of indices, lying in the closed disc of

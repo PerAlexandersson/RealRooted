@@ -221,19 +221,12 @@ theorem chowRowTransform_natDegree_le
     {p : ℝ[X]} (hp : p ∈ chowRowTransform n fs) :
     p.natDegree ≤ n + 1 := by
   rcases List.mem_map.mp hp with ⟨k, hk, rfl⟩
-  have hsumdeg : fs.sum.natDegree ≤ n :=
-    natDegree_list_sum_le_of_forall_le fun q hq => h.natDegree_le hq
-  have hSdeg : (chowS n fs.sum).natDegree ≤ n :=
-    natDegree_chowS_le n fs.sum hsumdeg
-  have htaildeg : (fs.drop k).sum.natDegree ≤ n :=
+  have hS := natDegree_chowS_le n fs.sum
+    (natDegree_list_sum_le_of_forall_le fun q hq => h.natDegree_le hq)
+  have htail : (fs.drop k).sum.natDegree ≤ n :=
     natDegree_list_sum_le_of_forall_le fun q hq => h.natDegree_le (List.mem_of_mem_drop hq)
-  have hmuldeg : (X * chowS n fs.sum).natDegree ≤ n + 1 :=
-    calc
-      (X * chowS n fs.sum).natDegree ≤ X.natDegree + (chowS n fs.sum).natDegree :=
-        natDegree_mul_le
-      _ ≤ n + 1 := by simp; lia
-  exact (natDegree_add_le (X * chowS n fs.sum) (fs.drop k).sum).trans
-    (max_le hmuldeg (by lia))
+  exact (natDegree_add_le _ _).trans
+    (max_le (natDegree_mul_le.trans (by simp; lia)) (by lia))
 
 /-- Any earlier transformed row member precedes any later one. This is the
 three-block cone argument in Branden--Vecchi, Theorem 4.13. -/

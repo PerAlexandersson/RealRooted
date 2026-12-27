@@ -95,18 +95,11 @@ theorem chowPolynomial_geometricScale
     chowPolynomial (LowerTriangularMatrix.geometricScale c A) n =
       C (c ^ n) * chowPolynomial A n := by
   rw [chowPolynomial_eq, chowPolynomial_eq, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hpow : c ^ (n - k) * c ^ k = c ^ n := by
+    rw [← pow_add, Nat.sub_add_cancel (Finset.mem_range_succ_iff.mp hk)]
   rw [chowDerangement_geometricScale]
-  have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  have hpow : c ^ (n - k) * c ^ k = c ^ n := by rw [← pow_add, Nat.sub_add_cancel hkn]
-  simp only [LowerTriangularMatrix.geometricScale_apply]
-  change C (c ^ (n - k) * A n k) *
-      (C (c ^ k) * chowDerangement A k) =
-    C (c ^ n) * (C (A n k) * chowDerangement A k)
-  simp only [map_mul]
-  rw [← hpow]
-  simp only [map_mul]
+  simp only [LowerTriangularMatrix.geometricScale_apply, ← hpow, map_mul]
   ring
 
 theorem chowDerangement_geometricScale_zero_rank

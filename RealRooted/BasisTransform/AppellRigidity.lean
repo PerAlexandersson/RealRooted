@@ -121,17 +121,11 @@ private theorem coeff_basisTransform_add_pow_sub_one
     (hPmonic : ∀ n, (P n).Monic) {k : ℕ} (hk : 1 ≤ k) (r : ℝ) :
     (basisTransform P ((X + C r) ^ k)).coeff (k - 1) =
       (P k).coeff (k - 1) + k * r := by
-  rw [coeff_basisTransform_add_pow hPdeg k 1 hk r]
-  have hks : k - 1 + 1 = k := Nat.sub_add_cancel hk
-  rw [← hks, Finset.sum_Icc_succ_top (by lia)]
-  simp only [hks]
-  rw [Finset.Icc_self, Finset.sum_singleton]
-  have hlead : (P (k - 1)).coeff (k - 1) = 1 := by
-    simpa only [hPdeg] using (hPmonic (k - 1)).coeff_natDegree
-  rw [hlead]
-  have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
-  rw [hchoose]
-  simp only [show k - (k - 1) = 1 by lia]
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+  have hlead : (P j).coeff j = 1 := by
+    simpa only [hPdeg] using (hPmonic j).coeff_natDegree
+  rw [coeff_basisTransform_add_pow hPdeg _ 1 hk r, Nat.add_sub_cancel,
+    Finset.sum_Icc_succ_top (by lia), Finset.Icc_self, Finset.sum_singleton, hlead]
   simp
   ring
 

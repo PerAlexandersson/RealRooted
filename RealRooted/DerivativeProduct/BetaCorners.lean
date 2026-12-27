@@ -39,14 +39,10 @@ private theorem betaProduct_affine_corners (β : ℝ) (u v : ℝ[X]) (a b : ℝ)
       (X + C c) * p = C (1 - c) * (X * p) + C c * ((X + 1) * p) := by
     simp only [map_sub, map_one]
     ring
-  calc
-    _ = betaProduct β
-        (C (1 - a) * (X * u) + C a * ((X + 1) * u))
-        (C (1 - b) * (X * v) + C b * ((X + 1) * v)) := congrArg₂ _ (h u a) (h v b)
-    _ = _ := by
-      simp only [betaProduct_add_left, betaProduct_add_right, betaProduct_C_mul_left,
-        betaProduct_C_mul_right, weightedSum_cons, weightedSum_nil, map_mul]
-      ring
+  rw [h u a, h v b]
+  simp only [betaProduct_add_left, betaProduct_add_right, betaProduct_C_mul_left,
+    betaProduct_C_mul_right, weightedSum_cons, weightedSum_nil, map_mul]
+  ring
 
 /-- Moving one root in each input to zero gives a common upper interlacer for all four
 corners and their convex combinations (issue #2368, Lemma 2). -/

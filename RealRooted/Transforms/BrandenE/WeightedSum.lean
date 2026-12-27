@@ -161,15 +161,9 @@ theorem brandenBasisWeightedSum_isPFPolynomial_of_le
   · exact IsPFPolynomial.of_realRooted_nonneg
       (brandenBasisWeightedSum_nonneg n s a ha)
       (brandenBasisWeightedSum_splits_of_nonneg n s a hkn ha hpos)
-  · have hzero : brandenBasisWeightedSum n s a = 0 := by
-      rw [brandenBasisWeightedSum]
-      apply Finset.sum_eq_zero
-      intro k hk
-      have hk_nonpos : ¬0 < a k := fun hkpos => hpos ⟨k, hk, hkpos⟩
-      have hkzero : a k = 0 :=
-        le_antisymm (le_of_not_gt hk_nonpos) (ha k hk)
-      simp [hkzero]
-    rw [hzero]
+  · push Not at hpos
+    rw [brandenBasisWeightedSum, Finset.sum_eq_zero fun k hk => by
+      simp [le_antisymm (hpos k hk) (ha k hk)]]
     exact IsPFPolynomial.zero
 
 end Real

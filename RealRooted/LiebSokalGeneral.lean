@@ -115,14 +115,8 @@ private theorem blockEmbedding_notMem_vars_prod
           (⟨j, y⟩ : BorceaBranden.PolarizedSource kappa)) (P j)).vars := by
   classical
   intro hx
-  have hx' := MvPolynomial.vars_prod
-    (fun j ↦ MvPolynomial.rename
-      (fun y : Fin (kappa j) ↦
-        (⟨j, y⟩ : BorceaBranden.PolarizedSource kappa)) (P j)) hx
-  simp only [Finset.mem_biUnion] at hx'
-  obtain ⟨j, hj, hxj⟩ := hx'
-  have hji : j ≠ i := fun h => hi (h ▸ hj)
-  exact blockEmbedding_notMem_vars_rename kappa hji.symm x (P j) hxj
+  obtain ⟨j, hj, hxj⟩ := Finset.mem_biUnion.1 (MvPolynomial.vars_prod _ hx)
+  exact blockEmbedding_notMem_vars_rename kappa (ne_of_mem_of_not_mem hj hi).symm x (P j) hxj
 
 private theorem applyNegDifferential_blockProducts
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ)
@@ -368,20 +362,10 @@ private theorem choose_differential_identity
     {d j k : ℕ} (hj : j ≤ d) (hk : k ≤ j) :
     k.factorial * (d + k - j).choose k * d.choose (j - k) =
       d.choose j * j.descFactorial k := by
-  have hchoose := Nat.choose_mul (n := d) (k := j) (s := j - k)
-    (Nat.sub_le j k)
-  rw [Nat.choose_symm hk] at hchoose
-  have hjsub : j - (j - k) = k := by lia
-  rw [hjsub] at hchoose
-  have hsub : d - (j - k) = d + k - j := by lia
-  rw [hsub] at hchoose
-  calc
-    k.factorial * (d + k - j).choose k * d.choose (j - k) =
-        k.factorial * (d.choose (j - k) * (d + k - j).choose k) := by ring
-    _ = k.factorial * (d.choose j * j.choose k) := by rw [← hchoose]
-    _ = d.choose j * (k.factorial * j.choose k) := by ring
-    _ = d.choose j * j.descFactorial k := by
-      rw [Nat.descFactorial_eq_factorial_mul_choose]
+  have h := Nat.choose_mul (n := d) (k := j) (s := j - k) (Nat.sub_le j k)
+  rw [Nat.choose_symm hk, show j - (j - k) = k by lia, show d - (j - k) = d + k - j by lia] at h
+  rw [Nat.descFactorial_eq_factorial_mul_choose]
+  linear_combination k.factorial * h.symm
 
 private theorem normalized_differential_coefficient
     {d j k : ℕ} (hj : j ≤ d) (hk : k ≤ j) :

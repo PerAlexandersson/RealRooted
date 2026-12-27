@@ -91,9 +91,7 @@ theorem betaTransform_X_add_C_mul (β r : ℝ) (p : ℝ[X]) :
 theorem betaTransform_descPochhammer (β : ℝ) :
     ∀ n : ℕ, betaTransform β (descPochhammer ℝ n) =
       C ((ascPochhammer ℝ n).eval β) * X ^ n
-  | 0 => by
-      rw [descPochhammer_zero, ascPochhammer_zero, eval_one, C_1, one_mul, pow_zero,
-        betaTransform_one]
+  | 0 => by simp [betaTransform_one]
   | n + 1 => by
       rw [descPochhammer_succ_right, mul_comm (descPochhammer ℝ n) (X - (n : ℝ[X])),
         show X - (n : ℝ[X]) = X + C (-(n : ℝ)) by simp [sub_eq_add_neg],
@@ -102,9 +100,7 @@ theorem betaTransform_descPochhammer (β : ℝ) :
       cases n with
       | zero => simp
       | succ n =>
-          rw [Nat.add_sub_cancel]
-          push_cast
-          simp only [map_mul, map_add, map_neg, map_natCast, map_one]
+          simp
           ring
 
 /-- Multiplication by `X` before `betaTransform` is `β` times the diamond product with `X`

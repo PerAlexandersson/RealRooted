@@ -167,16 +167,8 @@ theorem choiceMass_choiceMarginal [∀ i, DecidableEq (B i)]
   simp only [choiceMass, choiceMarginal]
   rw [Fintype.prod_sum]
   refine sum_congr rfl fun g _ => ?_
-  by_cases h : (fun i => first i (g i)) = f
-  · have hi (i : I) : first i (g i) = f i := congrFun h i
-    simp only [ite_eq_left (hi _), ite_eq_left h]
-  · rw [ite_eq_right h]
-    have hex : ∃ i, first i (g i) ≠ f i := by
-      by_contra hn
-      push Not at hn
-      exact h (funext hn)
-    obtain ⟨i, hi⟩ := hex
-    exact prod_eq_zero (mem_univ i) (ite_eq_right hi)
+  simp only [funext_iff]
+  convert Fintype.prod_ite_zero (p := fun i => first i (g i) = f i) (f := fun i => w i (g i))
 
 omit [Fintype V] [DecidableEq V] in
 /-- Every independently thinned count depending only on the mapped choices depends

@@ -67,15 +67,9 @@ private theorem chowRowTransform_weightedResolvedChowRow
   · simp [resolvedChowRow, weightedResolvedChowRow]
   · intro k hkleft hkright
     have hk : k ≤ n + 1 := by simpa [resolvedChowRow] using hkright
-    have hktransform : k < (weightedResolvedChowRow resolution n).length + 1 := by
-      simpa [weightedResolvedChowRow] using Nat.lt_succ_of_le hk
-    rw [getElem_chowRowTransform hktransform]
-    rw [show (resolvedChowRow resolution (n + 1)).get ⟨k, hkright⟩ =
-        resolvedChowDerangement resolution (n + 1) k by
-      simp [resolvedChowRow]]
-    rw [resolvedChowDerangement_succ resolution hk,
-      weightedResolvedChowRow_sum,
-      weightedResolvedChowRow_drop_sum resolution n k]
+    rw [getElem_chowRowTransform (by simp [weightedResolvedChowRow]; lia)]
+    simp [resolvedChowRow, resolvedChowDerangement_succ resolution hk,
+      weightedResolvedChowRow_sum, weightedResolvedChowRow_drop_sum resolution n k]
 
 private theorem resolvedChowRow_zero
     {A : LowerTriangularMatrix ℝ}
