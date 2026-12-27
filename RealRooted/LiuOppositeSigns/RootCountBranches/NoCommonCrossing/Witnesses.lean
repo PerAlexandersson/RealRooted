@@ -122,14 +122,9 @@ theorem OppositeLeadingSigns.exists_unique_pos_crossing_add_right_of_not_odd_int
       μ = -f.eval x / g.eval x ∧
       (f + C μ * g).derivative.eval x ≠ 0 ∧
       (∀ ν : ℝ, 0 < ν → (f + C ν * g).IsRoot x → ν = μ) := by
-  have hcross :=
-    (hsgn.not_odd_intCard_roots_gt_sub_iff_exists_pos_isRoot_add_right
-      hf hg hxf hxg).mp hnot_odd
-  have hfx_eval : f.eval x ≠ 0 :=
-    (Polynomial.not_isRoot_iff_eval_ne_zero f x).mp hxf
-  have hsign : f.eval x * g.eval x < 0 :=
-    (exists_pos_isRoot_add_right_iff_eval_mul_neg hfx_eval).mp hcross
-  exact hfg.exists_unique_pos_parameter_crossing_add_right_of_sign hno hsign
+  exact hfg.exists_unique_pos_parameter_crossing_add_right_of_sign hno <|
+    (exists_pos_isRoot_add_right_iff_eval_mul_neg hxf).mp <|
+    (hsgn.not_odd_intCard_roots_gt_sub_iff_exists_pos_isRoot_add_right hf hg hxf hxg).mp hnot_odd
 
 end LiuOppositeSigns
 end RealRooted

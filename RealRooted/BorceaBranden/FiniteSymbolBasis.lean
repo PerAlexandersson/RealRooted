@@ -189,15 +189,7 @@ theorem algebraicSymbol_finOne_eq_sum_range
             (T (basisDegreeOfLE (R := R) (fun _ : Fin 1 => n)
               (finOneDegreeIndex n k))) *
           X (Sum.inr default) ^ (n - k) := by
-  classical
-  let g : ℕ → MvPolynomial (τ ⊕ Fin 1) R := fun k =>
-    C (n.choose k : R) *
-      rename (Sum.inl : τ → τ ⊕ Fin 1)
-        (T (basisDegreeOfLE (R := R) (fun _ : Fin 1 => n)
-          (finOneDegreeIndex n k))) *
-      X (Sum.inr default) ^ (n - k)
-  rw [algebraicSymbol_finOne_eq_sum_fin (n := n) (T := T)]
-  simpa [g] using Fin.sum_univ_eq_sum_range g (n + 1)
+  rw [algebraicSymbol_finOne_eq_sum_fin, Finset.sum_range]
 
 end
 

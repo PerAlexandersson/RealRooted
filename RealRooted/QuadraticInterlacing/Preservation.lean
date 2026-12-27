@@ -292,16 +292,9 @@ theorem allComboRealRooted_quadraticInterlacingTangent_right
       (quadraticInterlacingTangent F G a)
       (quadraticInterlacingRight G H a) := by
   intro alpha beta
-  rw [quadraticInterlacingRight_eq_pencil_sub_tangent]
-  rw [← show C (alpha - a * beta) * quadraticInterlacingTangent F G a +
-      C beta * quadraticInterlacingPencil F G H a =
-      C alpha * quadraticInterlacingTangent F G a +
-        C beta * (quadraticInterlacingPencil F G H a -
-          C a * quadraticInterlacingTangent F G a) by
-    simp only [map_sub, map_mul]
-    ring
-  ]
-  exact h (alpha - a * beta) beta
+  convert h (alpha - a * beta) beta using 1
+  rw [quadraticInterlacingPencil_eq_right_add_tangent, map_sub, map_mul]
+  ring
 
 /-- Algebraic end of the quadratic closure argument.
 

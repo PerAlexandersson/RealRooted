@@ -90,23 +90,16 @@ theorem a273717Term_eq_path_mul (m k j : ℕ) (hk : 2 * k ≤ m) (hj : j ≤ k) 
 /-- The first-telescope coefficient sum is the path input times the cubic multiplier. -/
 theorem a273717Coeff_eq_path_mul (m k : ℕ) (hk : 2 * k ≤ m) :
     a273717Coeff m k = (a273717Path m).coeff k * cubicMultiplier m (1 / 2) k := by
-  rw [a273717Coeff, cubicMultiplier, Finset.mul_sum]
-  symm
-  calc
-    _ = ∑ j ∈ Finset.range (k + 1), a273717Term m k j := by
-      refine Finset.sum_congr rfl ?_
-      intro j hj
-      exact (a273717Term_eq_path_mul m k j hk
-        (Nat.le_of_lt_succ (Finset.mem_range.mp hj))).symm
-    _ = _ := by
-      apply Finset.sum_subset (Finset.range_mono (by lia : k + 1 ≤ m + 2))
-      intro j _ hj
-      have hi : a273717ReciprocalFactorial ((k : ℤ) - j) = 0 := by
-        have hjk : k < j := by simpa only [Finset.mem_range, not_lt, Nat.add_one_le_iff] using hj
-        simp [a273717ReciprocalFactorial,
-          reciprocalFactorial_of_neg (by lia : (k : ℤ) - j < 0)]
-      rw [a273717Term, hi]
-      ring
+  rw [a273717Coeff, cubicMultiplier, Finset.mul_sum,
+    ← Finset.sum_subset (Finset.range_mono (by lia : k + 1 ≤ m + 2))]
+  · exact Finset.sum_congr rfl fun j hj ↦
+      a273717Term_eq_path_mul m k j hk (Nat.le_of_lt_succ (Finset.mem_range.mp hj))
+  · intro j _ hj
+    simp only [Finset.mem_range, not_lt] at hj
+    have hi : a273717ReciprocalFactorial ((k : ℤ) - j) = 0 := by
+      simp [a273717ReciprocalFactorial, reciprocalFactorial_of_neg (by lia : (k : ℤ) - j < 0)]
+    rw [a273717Term, hi]
+    ring
 
 /-- The native A273717 row is the cubic diagonal transform of the scaled path polynomial. -/
 theorem A273717_eq_diagonalOperator (m : ℕ) :

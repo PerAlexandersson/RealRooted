@@ -436,16 +436,9 @@ theorem RootCountCompatible.odd_card_roots_gt_add_of_left_no_isRoot_Ioo
     (htwo : 2 ≤ (q.roots.filter (fun r => a < r ∧ r < b)).card) :
     Odd ((p.roots.filter (a < ·)).card +
       (q.roots.filter (a < ·)).card) := by
-  let P := (p.roots.filter (a < ·)).card
-  have hQa_eq :
-      (q.roots.filter (a < ·)).card = P + 1 := by
-    simpa [P] using
-      h.card_right_roots_gt_eq_left_roots_gt_add_one_of_left_no_isRoot_Ioo
-        hp_ne hq_ne hab hp_no hqb htwo
-  refine ⟨P, ?_⟩
-  change P + (q.roots.filter (a < ·)).card = 2 * P + 1
-  rw [hQa_eq]
-  ring
+  have := h.card_right_roots_gt_eq_left_roots_gt_add_one_of_left_no_isRoot_Ioo
+    hp_ne hq_ne hab hp_no hqb htwo
+  exact ⟨(p.roots.filter (a < ·)).card, by lia⟩
 
 /-- Move a real threshold strictly downward without crossing any element of a
 finite multiset. -/

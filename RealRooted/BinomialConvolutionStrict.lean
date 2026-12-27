@@ -38,18 +38,14 @@ theorem PreservesRealRootedUpTo.isSimpleRealRooted_or_zero
     {c : ℝ} (hc : c ≠ 0) (h1 : T 1 = C c)
     {f : ℝ[X]} (hf : IsSimpleRealRooted f) (hdeg : f.natDegree ≤ N) :
     T f = 0 ∨ IsSimpleRealRooted (T f) := by
-  by_cases hzero : T f = 0
-  · exact Or.inl hzero
-  have hs : (T f).Splits := (hT hdeg hf.2.1).resolve_left hzero
+  refine or_iff_not_imp_left.mpr fun hzero => ?_
   obtain ⟨ε, hε, hplus, hminus⟩ := hf.exists_pos_splits_add_C
   have hC (a : ℝ) : T (C a) = C (a * c) := by
-    rw [show (C a : ℝ[X]) = a • 1 by rw [smul_eq_C_mul, mul_one],
-      T.map_smul, h1, smul_eq_C_mul, ← C_mul]
+    rw [← mul_one (C a), ← smul_eq_C_mul, map_smul, h1, smul_C, smul_eq_mul]
   have hpert (a : ℝ) (ha : (f + C a).Splits) : (T f + C (a * c)).Splits := by
-    have hh := hT (by rw [natDegree_add_C]; exact hdeg) ha
-    rw [T.map_add, hC] at hh
-    exact hh.elim (fun hz => hz ▸ Splits.zero) id
-  exact Or.inr ⟨hzero, hs,
+    rw [← hC, ← T.map_add]
+    exact (hT (by rwa [natDegree_add_C]) ha).elim (fun hz => hz ▸ Splits.zero) id
+  exact ⟨hzero, (hT hdeg hf.2.1).resolve_left hzero,
     hasSimpleRoots_of_splits_add_C_of_splits_sub_C hzero (mul_ne_zero hε.ne' hc)
       (hpert ε hplus) (by simpa only [neg_mul] using hpert (-ε) hminus)⟩
 

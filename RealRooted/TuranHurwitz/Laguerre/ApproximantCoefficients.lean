@@ -122,16 +122,12 @@ theorem aeval_laguerreApproxFamily {c : LaguerreParameters} (hc : c.Admissible)
           (laguerreApproxBase (c.a₁ / c.sigma) (c.b₂ / c.sigma) (c.a₂ / c.a₁) k
             (z + (c.lam : ℂ)))).coeff j := by
   rw [coeff_positiveEuler (one_div_pos.mpr hc.sigma_pos),
-    rising_integer_shift_ratio (one_div_pos.mpr hc.sigma_pos)]
-  have hparam : 1 / c.sigma + (N : ℝ) = c.a₂ / c.a₁ := by linarith
-  rw [hparam, coeff_laguerreApproxBase hc.ratio_pos]
+    rising_integer_shift_ratio (one_div_pos.mpr hc.sigma_pos),
+    show 1 / c.sigma + (N : ℝ) = c.a₂ / c.a₁ by linarith,
+    coeff_laguerreApproxBase hc.ratio_pos]
   simp only [laguerreApproxFamily, map_mul, map_sum, Polynomial.aeval_C, map_pow,
-    laguerreShift, map_add, Polynomial.aeval_X, Complex.coe_algebraMap]
-  push_cast
-  simp only [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro r _
-  simp only [mul_pow]
-  ring
+    laguerreShift, map_add, Polynomial.aeval_X, Complex.coe_algebraMap, Finset.mul_sum]
+  push_cast [mul_pow]
+  exact Finset.sum_congr rfl fun r _ ↦ by ring
 
 end RealRooted.TuranHurwitz

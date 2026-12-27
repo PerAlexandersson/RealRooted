@@ -237,19 +237,10 @@ theorem MvUpperHalfPlaneStable.signedMultiaffineReciprocal
     (hP : MvPolynomial.IsMultiaffine P) :
     MvUpperHalfPlaneStable (signedMultiaffineReciprocal P) := by
   intro z hz
-  have hz0 : ∀ i, z i ≠ 0 := fun i hzero => by
-    have := hz i
-    rw [hzero] at this
-    simp at this
+  have hz0 : ∀ i, z i ≠ 0 := fun i h => by simpa [h] using hz i
   rw [eval_signedMultiaffineReciprocal hP z hz0]
-  apply mul_ne_zero
-  · exact Finset.prod_ne_zero_iff.mpr fun i hi => hz0 i
-  · apply hstable
-    intro i
-    change 0 < -((z i)⁻¹).im
-    rw [Complex.inv_im]
-    simpa only [neg_div, neg_neg] using
-      div_pos (hz i) (Complex.normSq_pos.mpr (hz0 i))
+  refine mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hz0 i) (hstable _ fun i => ?_)
+  simpa [Complex.inv_im, neg_div] using div_pos (hz i) (Complex.normSq_pos.mpr (hz0 i))
 
 end
 

@@ -40,17 +40,9 @@ theorem admissible_perturb_boundaryEpsilon {c : Parameters} (hc : c.Admissible)
     (ha : 0 < c.a₁) (hb₂ : 0 < c.b₂) (ht : c.tau = 0) (k : ℕ) :
     (perturbB₁ c (boundaryEpsilon c k)).Admissible := by
   obtain ⟨hpos, hle⟩ := boundaryEpsilon_pos_and_le hc ha hb₂ k
-  let delta := c.a₁ * c.b₂ / (c.a₁ + c.a₂ + 1)
-  have hden : 0 < c.a₁ + c.a₂ + 1 := by linarith [hc.a₂_nonneg]
-  have hdelta : 0 < delta := div_pos (mul_pos ha hb₂) hden
-  have hproduct : delta * (c.a₁ + c.a₂ + 1) = c.a₁ * c.b₂ :=
-    div_mul_cancel₀ _ hden.ne'
   have hcross : c.a₂ * boundaryEpsilon c k ≤ c.a₁ * (boundaryEpsilon c k + c.b₂) := by
-    have hmul := mul_le_mul_of_nonneg_left hle hc.a₂_nonneg
-    have hapos := mul_pos ha hpos
-    have hadelta := mul_pos ha hdelta
-    change c.a₂ * boundaryEpsilon c k ≤ c.a₂ * delta at hmul
-    nlinarith
+    have := (le_div_iff₀ (by linarith [hc.a₂_nonneg])).mp hle
+    nlinarith [mul_pos ha hpos]
   refine ⟨hc.a₁_nonneg, hc.a₂_nonneg, hpos.le, hc.b₂_nonneg, hc.lam_nonneg,
     hc.tau_nonneg, hcross, ?_, ?_⟩
   · simpa only [perturbB₁, ht, zero_mul, add_zero] using add_pos hpos hb₂

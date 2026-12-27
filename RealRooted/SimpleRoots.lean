@@ -53,20 +53,14 @@ theorem StrictInterl.hasSimpleRoots_of_no_common_root
     {f g : ℝ[X]} (hstrictInterl : StrictInterl f g)
     (hno : ∀ r : ℝ, ¬ (f.IsRoot r ∧ g.IsRoot r)) :
     HasSimpleRoots f ∧ HasSimpleRoots g := by
-  constructor
-  · intro r hroot
-    have hother : ¬ g.IsRoot r := fun hr ↦ hno r ⟨hroot, hr⟩
-    have hotherMult : g.rootMultiplicity r = 0 := by simp_all
-    have hpos : 0 < f.rootMultiplicity r :=
-      (Polynomial.rootMultiplicity_pos hstrictInterl.1.1).mpr hroot
-    have hbound := (hstrictInterl.rootMultiplicity_bounds r).1
+  refine ⟨fun r hroot ↦ ?_, fun r hroot ↦ ?_⟩
+  · have := (hstrictInterl.rootMultiplicity_bounds r).1
+    have := (Polynomial.rootMultiplicity_pos hstrictInterl.1.1).mpr hroot
+    have : g.rootMultiplicity r = 0 := rootMultiplicity_eq_zero fun hr ↦ hno r ⟨hroot, hr⟩
     lia
-  · intro r hroot
-    have hother : ¬ f.IsRoot r := fun hr ↦ hno r ⟨hr, hroot⟩
-    have hotherMult : f.rootMultiplicity r = 0 := by simp_all
-    have hpos : 0 < g.rootMultiplicity r :=
-      (Polynomial.rootMultiplicity_pos hstrictInterl.2.1.1).mpr hroot
-    have hbound := (hstrictInterl.rootMultiplicity_bounds r).2
+  · have := (hstrictInterl.rootMultiplicity_bounds r).2
+    have := (Polynomial.rootMultiplicity_pos hstrictInterl.2.1.1).mpr hroot
+    have : f.rootMultiplicity r = 0 := rootMultiplicity_eq_zero fun hr ↦ hno r ⟨hr, hroot⟩
     lia
 
 /-- A coprime strictly interlacing pair has simple real roots in both entries. -/

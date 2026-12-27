@@ -46,19 +46,11 @@ theorem StrictInterl.eq_of_sameDegree_of_leadingCoeff_eq_of_roots_sum_eq
     (hlc : f.leadingCoeff = g.leadingCoeff)
     (hsum : f.roots.sum = g.roots.sum) :
     f = g := by
-  rcases hstrictInterl with ⟨hf, hg, ss, rs, _hss_sorted, _hrs_sorted,
-    hss_eq, hrs_eq, hshape⟩
-  have hlen_ss : ss.length = f.natDegree := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hf.2]
-  have hlen_rs : rs.length = g.natDegree := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
-  have halt : ListAlternates ss rs := by simp_all
-  have hlist : ss = rs := by
-    apply list_eq_of_forall₂_le_of_sum_ge (listAlternates_forall₂_le halt)
-    have hcoe : (rs : Multiset ℝ).sum = (ss : Multiset ℝ).sum := by rw [hrs_eq, hss_eq, hsum]
-    simpa using hcoe.le
-  have hroots : f.roots = g.roots := by rw [← hss_eq, ← hrs_eq, hlist]
-  rw [hf.2.eq_prod_roots, hg.2.eq_prod_roots, hlc, hroots]
+  obtain ⟨ss, rs, -, -, hss, hrs, halt⟩ := hstrictInterl.exists_listAlternates_of_natDegree_eq hdeg
+  have hlist : ss = rs := list_eq_of_forall₂_le_of_sum_ge (listAlternates_forall₂_le halt)
+    (by simpa [← Multiset.sum_coe, hss, hrs] using hsum.ge)
+  rw [hstrictInterl.1.2.eq_prod_roots, hstrictInterl.2.1.2.eq_prod_roots, hlc, ← hss, ← hrs,
+    hlist]
 
 /-- At a root of the right polynomial in a positive-leading coprime
 strictly interlacing pair, the left value and right derivative have strictly the

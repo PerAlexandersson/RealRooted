@@ -33,22 +33,17 @@ members. -/
 theorem PairwiseCompatible.familyCompatible {fs : List ℝ[X]}
     (hpair : PairwiseCompatible fs) (hpf : ∀ p ∈ fs, IsPFPolynomial p) :
     FamilyCompatible fs := by
-  set gs := fs.filter fun p => decide (p ≠ 0)
-  have hmem {p : ℝ[X]} (hp : p ∈ gs) : p ∈ fs ∧ p ≠ 0 := by simpa [gs] using hp
-  have hrr : ∀ p ∈ gs, p ≠ 0 ∧ p.Splits := fun p hp =>
-    (hpf p (hmem hp).1).ne_zero_and_splits (hmem hp).2
-  have hpos : ∀ p ∈ gs, HasPosLeadingCoeff p := fun p hp =>
-    (hpf p (hmem hp).1).hasNonnegCoeffs.pos_leadingCoeff (hmem hp).2
-  have hlist : fs.Pairwise Compatible := List.pairwise_iff_get.mpr hpair
-  have hfamily : FamilyCompatible gs :=
-    (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible hrr hpos).mp
-      (List.pairwise_iff_get.mp (hlist.filter _))
+  have hmem {p : ℝ[X]} (hp : p ∈ fs.filter fun p => decide (p ≠ 0)) : p ∈ fs ∧ p ≠ 0 := by
+    simpa using hp
+  have hfamily := (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible
+    (fun p hp => (hpf p (hmem hp).1).ne_zero_and_splits (hmem hp).2)
+    (fun p hp => (hpf p (hmem hp).1).hasNonnegCoeffs.pos_leadingCoeff (hmem hp).2)).mp
+    (List.pairwise_iff_get.mp ((List.pairwise_iff_get.mpr hpair).filter _))
   intro ws hws hweights
-  have hvs {ap : ℝ × ℝ[X]} (hap : ap ∈ ws.filter fun ap => decide (ap.2 ≠ 0)) :
-      ap ∈ ws ∧ ap.2 ≠ 0 := by simpa using hap
   rw [← weightedSum_filter_ne_zero ws]
-  exact hfamily _ (fun ap hap => by simpa [gs] using ⟨hws ap (hvs hap).1, (hvs hap).2⟩)
-    fun ap hap => hweights ap (hvs hap).1
+  refine hfamily _ (fun ap hap => ?_) fun ap hap => hweights ap (List.mem_filter.1 hap).1
+  obtain ⟨h1, h2⟩ := List.mem_filter.1 hap
+  simpa using ⟨hws ap h1, by simpa using h2⟩
 
 /-- Nonnegative weighted sums of a pairwise-compatible PF family are PF. -/
 theorem PairwiseCompatible.isPFPolynomial_weightedSum {fs : List ℝ[X]}
