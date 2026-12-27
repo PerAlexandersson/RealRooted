@@ -105,18 +105,14 @@ private lemma finite_cnt_diff_support_above {u₁ u₂ v₁ v₂ : ℕ → ℝ}
     (hD : ∀ s, D s ≠ 0 ↔ cnt u₁ s + cnt u₂ s ≠ cnt v₁ s + cnt v₂ s)
     {t : ℝ} (ht : 0 < t) : {s | t ≤ s ∧ D s ≠ 0}.Finite := by
   have hsupp : ∀ s, D s ≠ 0 →
-      cnt u₁ s ≠ 0 ∨ cnt u₂ s ≠ 0 ∨ cnt v₁ s ≠ 0 ∨ cnt v₂ s ≠ 0 := by
-    intro s hs
-    rw [hD] at hs
+      cnt u₁ s ≠ 0 ∨ cnt u₂ s ≠ 0 ∨ cnt v₁ s ≠ 0 ∨ cnt v₂ s ≠ 0 := fun s hs => by
+    have := (hD s).1 hs
     lia
   refine (((((finite_ge su₁ ht).image u₁).union ((finite_ge su₂ ht).image u₂)).union
     ((finite_ge sv₁ ht).image v₁)).union ((finite_ge sv₂ ht).image v₂)).subset ?_
   rintro s ⟨hts, hs⟩
-  rcases hsupp s hs with h1 | h1 | h1 | h1 <;> obtain ⟨i, rfl⟩ := cnt_ne_zero h1
-  · exact Or.inl (Or.inl (Or.inl ⟨i, hts, rfl⟩))
-  · exact Or.inl (Or.inl (Or.inr ⟨i, hts, rfl⟩))
-  · exact Or.inl (Or.inr ⟨i, hts, rfl⟩)
-  · exact Or.inr ⟨i, hts, rfl⟩
+  rcases hsupp s hs with h1 | h1 | h1 | h1 <;> obtain ⟨i, rfl⟩ := cnt_ne_zero h1 <;>
+    simp only [Set.mem_union, Set.mem_image] <;> aesop
 
 /-- Fiber counts weighted by the absolute fiber value form a summable family. -/
 private lemma summable_cnt_mul_abs {u : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (su : Summable u) :

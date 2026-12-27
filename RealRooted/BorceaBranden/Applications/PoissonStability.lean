@@ -114,16 +114,12 @@ private theorem finiteOrderWeylOperator_monomial_eq_action
         (poissonWeylFamilyC (τ := τ) m (MvPolynomial.monomial d c)) P =
       actionAlong Sum.inl (MvPolynomial.monomial d c) P := by
   classical
-  rw [finiteOrderWeylOperator, actionAlong,
-    MvPolynomial.sum_monomial_eq (by simp)]
-  simp only [poissonWeylFamilyC, poissonWeylCoeffC_monomial]
-  simp only [LinearMap.coe_mk, AddHom.coe_mk]
-  have hsum := fin_sum_choose_of_le (d false + d true) m hdm
-    (fun j =>
-      MvPolynomial.rename Sum.inl (MvPolynomial.monomial d c) *
-        iteratedPDerivAt (Sum.inl true) j P)
-  simp only [mul_assoc]
-  rw [hsum, shiftDeriv_eq_sum_iterated, Finset.mul_sum]
+  rw [finiteOrderWeylOperator, actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
+  simp only [poissonWeylFamilyC, poissonWeylCoeffC_monomial, LinearMap.coe_mk, AddHom.coe_mk,
+    mul_assoc]
+  rw [fin_sum_choose_of_le _ m hdm
+    fun j => MvPolynomial.rename Sum.inl (MvPolynomial.monomial d c) *
+      iteratedPDerivAt (Sum.inl true) j P, shiftDeriv_eq_sum_iterated, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by ring
 
 private theorem bool_degree_eq (d : Bool →₀ ℕ) :

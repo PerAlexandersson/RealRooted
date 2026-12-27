@@ -222,15 +222,11 @@ theorem fallingFactorialTransform_poisson_affine_recurrence
     fallingFactorialTransform c (P n) =
       ∏ k ∈ Finset.range n, (C (a k) + C (b k) * X) := by
   induction n with
-  | zero =>
-      rw [hP0]
-      simpa only [pow_zero, stepFallingFactorial, Finset.range_zero,
-        Finset.prod_empty]
-        using fallingFactorialTransform_X_pow c 0
+  | zero => simpa [hP0, stepFallingFactorial] using fallingFactorialTransform_X_pow c 0
   | succ n ih =>
-      rw [hrec n, ← starC_linear_factor_left,
-        fallingFactorialTransform_starC_affine, ih, Finset.prod_range_succ]
-      ring
+    rw [hrec n, ← starC_linear_factor_left, fallingFactorialTransform_starC_affine, ih,
+      Finset.prod_range_succ]
+    ring
 
 
 /-! ## Full multiplicativity and associativity -/

@@ -255,21 +255,13 @@ theorem algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox
 private theorem finiteFreeAdditiveConvolutionSymbol_realStable
     {σ : Type*} {g : ℝ[X]} (hg0 : g ≠ 0) (hgs : g.Splits) (q : σ) :
     MvRealStable (finiteFreeAdditiveConvolutionSymbol g q) := by
-  unfold MvRealStable
   intro z hz hzero
-  have hgstable := isUpperHalfPlaneStable_complexify_of_splits hgs hg0
-  apply hgstable (z (Sum.inl q) + z (Sum.inr q))
-  · simpa only [Complex.add_im] using
-      add_pos (hz (Sum.inl q)) (hz (Sum.inr q))
-  · have hC :
-        (MvPolynomial.eval z).comp
-            ((MvPolynomial.C : ℂ →+* MvPolynomial (σ ⊕ σ) ℂ).comp
-              Complex.ofRealHom) =
-          Complex.ofRealHom := by
-      ext r
-      simp
-    simpa [finiteFreeAdditiveConvolutionSymbol, complexifyMv, complexify,
-      Polynomial.hom_eval₂, hC, Polynomial.eval_map] using hzero
+  refine isUpperHalfPlaneStable_complexify_of_splits hgs hg0 (z (Sum.inl q) + z (Sum.inr q))
+    (by simpa only [Complex.add_im] using add_pos (hz (Sum.inl q)) (hz (Sum.inr q))) ?_
+  have hC : (MvPolynomial.eval z).comp (MvPolynomial.C : ℂ →+* MvPolynomial (σ ⊕ σ) ℂ) =
+      RingHom.id ℂ := MvPolynomial.eval₂Hom_comp_C _ _
+  simpa [finiteFreeAdditiveConvolutionSymbol, complexifyMv, complexify,
+    Polynomial.hom_eval₂, Polynomial.eval_map, ← RingHom.comp_assoc, hC] using hzero
 
 private theorem mvRealStable_pow {σ : Type*} {P : MvPolynomial σ ℝ}
     (hP : MvRealStable P) (n : ℕ) : MvRealStable (P ^ n) := by
@@ -305,16 +297,11 @@ theorem finiteFreeAdditiveConvolutionAt_realStableOrZero
   classical
   let _ := Fintype.ofFinite σ
   let κ : σ → ℕ := fun i => if i = q then D else p.degreeOf i
-  have hκ : κ q = D := by simp [κ]
-  have hpκ : p ∈ MvPolynomial.degreeOfLE σ ℝ κ := by
-    rw [MvPolynomial.mem_degreeOfLE_iff_degreeOf]
-    intro i
-    by_cases hi : i = q
-    · simpa [κ, hi] using hpq
-    · simp [κ, hi]
-  let pκ : MvPolynomial.degreeOfLE σ ℝ κ := ⟨p, hpκ⟩
-  exact RealRooted.BorceaBranden.PreservesRealStabilityOnDegreeBox.finiteFreeAdditiveConvolution
-    q D hg0 hgs hgdeg κ hκ pκ hp
+  refine RealRooted.BorceaBranden.PreservesRealStabilityOnDegreeBox.finiteFreeAdditiveConvolution
+    q D hg0 hgs hgdeg κ (by simp [κ]) ⟨p, ?_⟩ hp
+  rw [MvPolynomial.mem_degreeOfLE_iff_degreeOf]
+  intro i
+  by_cases hi : i = q <;> simp_all [κ]
 
 /-! ### Directed interlacing -/
 

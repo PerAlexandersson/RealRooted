@@ -361,14 +361,11 @@ theorem dehomogenize_homogeneousOddStep
         2 * (1 + MvPolynomial.X none) *
           MvPolynomial.rename some
             (MvPolynomial.dehomogenize (MvPolynomial.pderiv none Q)) := by
-  have hderiv := dehomogenize_homogeneousFactorDerivative Q
-  change MvPolynomial.dehomogenize
-      (MvPolynomial.pderiv none (homogeneousAdjoinFactor Q)) = _ at hderiv
   rw [homogeneousOddStep, dehomogenize_rename_option_join,
     dehomogenize_homogeneousFactorDerivative, map_add, map_mul,
-    MvPolynomial.dehomogenize_rename_some,
-    dehomogenize_homogeneousAdjoinFactor,
-    MvPolynomial.dehomogenize_rename_some, hderiv]
+    MvPolynomial.dehomogenize_rename_some, dehomogenize_homogeneousAdjoinFactor,
+    MvPolynomial.dehomogenize_rename_some, ← homogeneousFactorDerivative,
+    dehomogenize_homogeneousFactorDerivative]
   simp
   ring
 

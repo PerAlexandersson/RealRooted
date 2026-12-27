@@ -54,17 +54,7 @@ theorem forall_eval_rename_iff
     (q : R → Prop) :
     (∀ y : τ → R, q (eval y (rename f P))) ↔
       ∀ x : σ → R, q (eval x P) := by
-  constructor
-  · intro h x
-    let y : τ → R := Function.extend f x (fun _ => 0)
-    have hy := h y
-    rw [eval_rename] at hy
-    have hext : y ∘ f = x := by
-      funext i
-      exact hf.extend_apply x (fun _ => 0) i
-    rwa [hext] at hy
-  · intro h y
-    rw [eval_rename]
-    exact h (y ∘ f)
+  refine ⟨fun h x => ?_, fun h y => by simpa only [eval_rename] using h (y ∘ f)⟩
+  simpa only [eval_rename, Function.extend_comp hf] using h (Function.extend f x 0)
 
 end MvPolynomial

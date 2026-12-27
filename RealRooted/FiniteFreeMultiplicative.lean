@@ -196,16 +196,8 @@ theorem finiteElementaryCoeff_finiteFreeMultiplicativeConvolution
   unfold finiteElementaryCoeff
   rw [coeff_finiteFreeMultiplicativeConvolution,
     ite_eq_left (Nat.sub_le d k), Nat.sub_sub_self hk, Nat.choose_symm hk]
-  let s : ℝ := (-1 : ℝ) ^ k
-  have hs : s * s = 1 := by simpa [pow_two] using (Parity.neg_one_pow_sq k)
-  have hchoose : (Nat.choose d k : ℝ) ≠ 0 :=
-    Nat.cast_choose_ne_zero (R := ℝ) hk
-  change
-    s * (s * (p.coeff (d - k) * q.coeff (d - k) /
-      (Nat.choose d k : ℝ))) / (Nat.choose d k : ℝ) =
-      (s * p.coeff (d - k) / (Nat.choose d k : ℝ)) *
-        (s * q.coeff (d - k) / (Nat.choose d k : ℝ))
-  field_simp [hchoose]
+  have := Nat.cast_choose_ne_zero (R := ℝ) hk
+  field_simp
 
 /-- Finite-free multiplicative convolution of monic degree-`d` polynomials
 is again monic of degree `d`. -/

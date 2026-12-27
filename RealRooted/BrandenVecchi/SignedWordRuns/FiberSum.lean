@@ -483,14 +483,10 @@ theorem coeff_signedTupleSkeletonRunSeries
         signedTupleRunLengthSummand weight skeleton lengths := by
   classical
   rw [signedTupleSkeletonRunSeries, signedTupleRunLengthFiber]
-  apply coeff_prod_eq_sum_filter
-  · intro lengths hvalid
-    rw [signedTupleRunLengthSummand]
-    exact Finset.prod_congr rfl fun i _ =>
+  refine coeff_prod_eq_sum_filter _ _ _ ?_ (fun _ hinvalid => ?_) n
+  · exact fun _ hvalid => Finset.prod_congr rfl fun i _ =>
       coeff_signedRunSeries_of_tupleAssignment weight hvalid i
-  · intro lengths hinvalid
-    obtain ⟨i, hi⟩ :=
-      exists_coeff_signedRunSeries_eq_zero_of_not_tupleAssignment weight hinvalid
+  · obtain ⟨i, hi⟩ := exists_coeff_signedRunSeries_eq_zero_of_not_tupleAssignment weight hinvalid
     exact Finset.prod_eq_zero (Finset.mem_univ i) hi
 
 /-- The finite disjoint union of all Smirnov skeleton/run-length pairs that

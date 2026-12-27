@@ -149,19 +149,15 @@ theorem forall_eq_C_mul_pow_of_rec2 {P : ℕ → ℝ[X]} {F q : ℝ[X]} {e : ℕ
     (h0 : ∃ c : ℝ, P 0 = C c * (F * q ^ (0 + e)))
     (h1 : ∃ c : ℝ, P 1 = C c * (F * q ^ (1 + e))) :
     ∀ m, ∃ c : ℝ, P m = C c * (F * q ^ (m + e)) := by
-  have key : ∀ m, (∃ c : ℝ, P m = C c * (F * q ^ (m + e))) ∧
-      ∃ c : ℝ, P (m + 1) = C c * (F * q ^ (m + 1 + e)) := by
-    intro m
-    induction m with
-    | zero => exact ⟨h0, h1⟩
-    | succ m ih =>
-        obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := ih
-        refine ⟨⟨b, hb⟩, ⟨α m * b + β m * a, ?_⟩⟩
-        rw [hrec, ha, hb, show m + 1 + 1 + e = m + e + 2 by lia,
-          show m + 1 + e = m + e + 1 by lia]
-        simp only [map_add, map_mul]
-        ring
-  exact fun m => (key m).1
+  intro m
+  induction m using Nat.twoStepInduction with
+  | zero => exact h0
+  | one => exact h1
+  | more m ha hb =>
+    obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := And.intro ha hb
+    refine ⟨α m * b + β m * a, ?_⟩
+    simp only [map_add, map_mul, hrec, ha, hb]
+    ring
 
 /-- An order-three recurrence whose multipliers are `α n · q`, `β n · q ^ 2` and
 `γ n · q ^ 3` keeps the form `P m = c m · F · q ^ (m + e)` of its first three rows. -/

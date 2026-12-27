@@ -46,14 +46,8 @@ theorem firstOrderFullSchurRow_eq_leading_submatrix (p : ℂ[X]) {k : ℕ}
         ((firstOrderSchurVariation
           (schurPolynomialMatrix p.coeff p.natDegree p.natDegree) (R : ℂ)).submatrix
            (Fin.castLE hk) (Fin.castLE hk)) R := by
-  have hblock := schurPolynomialMatrix_submatrix p.coeff p.natDegree hk
-  have hmap : ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).map
-      (eval (R : ℂ))).submatrix (Fin.castLE hk) (Fin.castLE hk) =
-        (schurPolynomialMatrix p.coeff p.natDegree k).map (eval (R : ℂ)) := by
-    change ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).submatrix _ _).map
-      (eval (R : ℂ)) = _
-    rw [hblock]
-  rw [hmap, firstOrderSchurVariation_submatrix, hblock]
+  rw [Matrix.submatrix_map, firstOrderSchurVariation_submatrix,
+    schurPolynomialMatrix_submatrix p.coeff p.natDegree hk]
   rfl
 
 private theorem re_dotProduct_firstOrderSchurVariation_eq

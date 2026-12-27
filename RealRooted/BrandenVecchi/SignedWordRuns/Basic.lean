@@ -162,16 +162,11 @@ private theorem expand_blocksToRuns {α : Type*} :
   | [], _, _ => by simp [blocksToRuns]
   | block :: blocks, hnil, hconstant => by
       have hblock : block ≠ [] := fun h => hnil (by simp [h])
-      have hblocks : [] ∉ blocks := fun h => hnil (by simp [h])
-      have hrep :
-          List.replicate block.length (block.head hblock) = block := by
-        symm
-        exact (List.isChain_eq_iff_eq_replicate.mp
-          (hconstant block (by simp))) _ (List.head_mem_head? _)
-      have htailconstant : ∀ current ∈ blocks, current.IsChain (· = ·) :=
-        fun current hcurrent => hconstant current (by simp [hcurrent])
-      simp [blocksToRuns, hrep,
-        expand_blocksToRuns blocks hblocks htailconstant]
+      have hrep : List.replicate block.length (block.head hblock) = block :=
+        ((List.isChain_eq_iff_eq_replicate.mp (hconstant block (by simp))) _
+          (List.head_mem_head? _)).symm
+      simp [blocksToRuns, hrep, expand_blocksToRuns blocks (fun h => hnil (by simp [h]))
+        fun current hcurrent => hconstant current (by simp [hcurrent])]
 
 /-- Expanding the canonical run-length compression recovers the source list. -/
 @[simp]
