@@ -43,25 +43,13 @@ theorem scaledPolarTwo_comp_negXsq (N : ℕ) (h : ℝ[X]) :
 root into a split quadratic. -/
 theorem X_sub_C_comp_negXsq_splits (r : ℝ) (hr : r ≤ 0) :
     ((X - C r).comp (-(X : ℝ[X]) ^ 2)).Splits := by
-  have hsquare : (Real.sqrt (-r)) ^ 2 = -r := Real.sq_sqrt (by linarith)
-  set s := Real.sqrt (-r) with hsdef
-  have hfactor : (X - C r).comp (-(X : ℝ[X]) ^ 2)
-      = -((X - C s) * (X + C s)) := by
+  obtain ⟨s, rfl⟩ : ∃ s : ℝ, r = -s ^ 2 := ⟨√(-r), by linarith [Real.sq_sqrt (neg_nonneg.mpr hr)]⟩
+  have hfactor : (X - C (-s ^ 2)).comp (-(X : ℝ[X]) ^ 2) = -((X - C s) * (X - C (-s))) := by
     rw [Polynomial.sub_comp, Polynomial.X_comp, Polynomial.C_comp]
-    have hconstant_square : (C s) ^ 2 = C (-r) := by rw [← Polynomial.C_pow, hsquare]
-    have hroot : (C r : ℝ[X]) = -(C s) ^ 2 := by
-      rw [hconstant_square]
-      simp
-    rw [hroot]
+    simp only [map_neg, map_pow]
     ring
   rw [hfactor]
-  refine Polynomial.Splits.neg (Polynomial.Splits.mul ?_ ?_)
-  · exact (isRealRooted_X_sub_C s).2
-  · have hrewrite : (X + C s : ℝ[X]) = X - C (-s) := by
-      rw [map_neg]
-      ring
-    rw [hrewrite]
-    exact (isRealRooted_X_sub_C (-s)).2
+  exact ((isRealRooted_X_sub_C s).2.mul (isRealRooted_X_sub_C (-s)).2).neg
 
 /-- The substitution `X ↦ -X²` preserves splitness for PF polynomials. -/
 theorem comp_negXsq_splits_of_isPFPolynomial {h : ℝ[X]} (hh : IsPFPolynomial h) :

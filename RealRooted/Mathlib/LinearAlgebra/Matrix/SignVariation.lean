@@ -960,23 +960,13 @@ lemma StrictlyAlternates.pointwise_mul_pos_or_neg {n : ℕ}
     {x y : Fin (n + 1) → ℝ} (hx : StrictlyAlternates x)
     (hy : StrictlyAlternates y) (hx0 : x 0 ≠ 0) (hy0 : y 0 ≠ 0) :
     (∀ i, 0 < x i * y i) ∨ (∀ i, x i * y i < 0) := by
-  have hxy0 : x 0 * y 0 ≠ 0 := mul_ne_zero hx0 hy0
   have hstep (i : Fin n) :
       0 < (x i.castSucc * y i.castSucc) * (x i.succ * y i.succ) := by
-    rw [show (x i.castSucc * y i.castSucc) * (x i.succ * y i.succ) =
-      (x i.castSucc * x i.succ) * (y i.castSucc * y i.succ) by ring]
-    exact mul_pos_of_neg_of_neg (hx i) (hy i)
-  rcases lt_or_gt_of_ne hxy0 with hneg | hpos
-  · right
-    intro i
-    induction i using Fin.induction with
-    | zero => exact hneg
-    | succ i ih => exact neg_of_mul_pos_right (hstep i) ih.le
-  · left
-    intro i
-    induction i using Fin.induction with
-    | zero => exact hpos
-    | succ i ih => exact pos_of_mul_pos_right (hstep i) ih.le
+    have := mul_pos_of_neg_of_neg (hx i) (hy i)
+    linarith
+  rcases lt_or_gt_of_ne (mul_ne_zero hx0 hy0) with hneg | hpos
+  · exact Or.inr (Fin.induction hneg fun i ih => neg_of_mul_pos_right (hstep i) ih.le)
+  · exact Or.inl (Fin.induction hpos fun i ih => pos_of_mul_pos_right (hstep i) ih.le)
 
 lemma signVariations_congr_sign {R : Type*} [Zero R] [LinearOrder R]
     {n : ℕ} {x y : Fin n → R}

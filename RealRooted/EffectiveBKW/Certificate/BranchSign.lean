@@ -37,23 +37,16 @@ def SignCond.check (c : SignCond) (b : Branch) : Bool :=
 theorem SignCond.check_sound {c : SignCond} {b : Branch} (hb : b.check = true)
     (h : c.check b = true) {t : ℝ} (ht : t ∈ Icc b.lo.val b.hi.val) :
     0 < (if c.neg then -1 else 1 : ℝ) * c.f.eval t (b.y t) := by
-  have hcov : Branch.covers b.lo b.hi b.cells = true := by
-    simp only [Branch.check, Bool.and_eq_true] at hb
-    exact hb.1.1.2
-  obtain ⟨cell, hcell, htc⟩ := Branch.covers_sound hcov ht
+  have hy := (Branch.check_sound hb).2.2
+  simp only [Branch.check, Bool.and_eq_true] at hb
+  obtain ⟨cell, hcell, htc⟩ := Branch.covers_sound hb.1.1.2 ht
   obtain ⟨i, hi, hci⟩ := List.getElem_of_mem hcell
   simp only [check, Bool.and_eq_true] at h
-  have href := List.all_eq_true.mp h.1 i (List.mem_range.mpr hi)
-  obtain ⟨v, hv, hvi⟩ := List.any_eq_true.mp href
+  obtain ⟨v, hv, hvi⟩ := List.any_eq_true.mp (List.all_eq_true.mp h.1 i (List.mem_range.mpr hi))
   have hbox := List.all_eq_true.mp h.2 v hv
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hbox
-  have heq : v.2 = cell := by
-    have hvi' : v.1 = i := beq_iff_eq.mp hvi
-    rw [hvi', List.getElem?_eq_getElem hi, hci] at hbox
-    exact Option.some.inj hbox.1.symm
-  have hy := (Branch.check_sound hb).2.2 cell hcell t htc
-  rw [heq] at hbox
-  have hp := IntPoly2.posOnBox_sound hbox.2 htc hy
-  simpa only [IntPoly2.eval_signed] using hp
+  rw [beq_iff_eq.mp hvi, List.getElem?_eq_getElem hi, hci] at hbox
+  obtain rfl := Option.some.inj hbox.1
+  simpa only [IntPoly2.eval_signed] using IntPoly2.posOnBox_sound hbox.2 htc (hy _ hcell t htc)
 
 end RealRooted.EffectiveBKW

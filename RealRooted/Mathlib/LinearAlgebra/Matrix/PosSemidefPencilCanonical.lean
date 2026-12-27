@@ -38,21 +38,16 @@ theorem PosSemidef.fromBlocks_smul {ι : Type*} [Finite ι]
     (fromBlocks (p • Z) (q • Z) (q • Z) (r • Z)).PosSemidef := by
   have := Fintype.ofFinite ι
   refine PosSemidef.of_dotProduct_mulVec_nonneg ?_ (fun v => ?_)
-  · rw [IsHermitian, fromBlocks_conjTranspose]
-    simp only [conjTranspose_smul, star_trivial, hZ.isHermitian.eq]
-  · have hy := hZ.dotProduct_mulVec_nonneg (v ∘ Sum.inr)
-    have hxy := hZ.dotProduct_mulVec_nonneg
-      (p • (v ∘ Sum.inl) + q • (v ∘ Sum.inr))
-    simp only [star_trivial, mulVec_add, mulVec_smul, dotProduct_add,
-      add_dotProduct, smul_dotProduct, dotProduct_smul, smul_eq_mul] at hy hxy ⊢
-    rw [fromBlocks_mulVec, ← Sum.elim_comp_inl_inr v, sumElim_dotProduct_sumElim]
-    simp only [Sum.elim_comp_inl, Sum.elim_comp_inr, smul_mulVec,
-      dotProduct_add, dotProduct_smul, smul_eq_mul]
-    rcases hp.eq_or_lt with hp | hp
-    · have hq0 : q = 0 := by nlinarith
-      simpa only [← hp, hq0, zero_mul, zero_add, add_zero] using mul_nonneg hr hy
-    · apply (mul_nonneg_iff_of_pos_left hp).mp
-      nlinarith [mul_nonneg (sub_nonneg.mpr hq) hy]
+  · simp [IsHermitian, fromBlocks_transpose, show Zᵀ = Z from hZ.isHermitian.eq]
+  · obtain ⟨x, y, rfl⟩ : ∃ x y, v = Sum.elim x y := ⟨_, _, (Sum.elim_comp_inl_inr v).symm⟩
+    have hy := hZ.dotProduct_mulVec_nonneg y
+    have hxy := hZ.dotProduct_mulVec_nonneg (p • x + q • y)
+    simp only [star_trivial, fromBlocks_mulVec, sumElim_dotProduct_sumElim, Sum.elim_comp_inl,
+      Sum.elim_comp_inr, smul_mulVec, mulVec_add, mulVec_smul, dotProduct_add, add_dotProduct,
+      smul_dotProduct, dotProduct_smul, smul_eq_mul] at hy hxy ⊢
+    rcases hp.eq_or_lt with rfl | hp
+    · simpa [show q = 0 by nlinarith] using mul_nonneg hr hy
+    · nlinarith [mul_nonneg (sub_nonneg.mpr hq) hy]
 
 /-- The corrected cross block of the canonical quadratic-pencil transport. -/
 @[expose] def quadraticPencilTransportCrossBlock {ι : Type*}

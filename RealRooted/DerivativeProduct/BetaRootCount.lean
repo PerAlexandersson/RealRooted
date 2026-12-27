@@ -266,17 +266,11 @@ theorem abs_rootCountAbove_betaProductPow_sub_le {β : ℝ} (hβ : 0 < β) (hβ1
       ((derivProductPow (X * (X + 1)) (betaCoeff β) h n).roots.filter (t < ·)).card| ≤
         f.natDegree := by
   rw [← betaProductList_replicate, ← betaProductList_replicate]
-  apply abs_rootCountAbove_betaProductList_sub_le hβ hβ1
-  · intro p hp
-    have heq := List.eq_of_mem_replicate hp
-    subst p
-    exact ⟨hf, hfpos⟩
-  · intro p hp
-    have heq := List.eq_of_mem_replicate hp
-    subst p
-    exact ⟨hh, hhpos⟩
-  · simp only [List.map_replicate, hdeg]
-  · exact fun p hp => (List.eq_of_mem_replicate hp) ▸ le_rfl
+  exact abs_rootCountAbove_betaProductList_sub_le hβ hβ1 (D := f.natDegree)
+    (fun p hp => (List.eq_of_mem_replicate hp) ▸ ⟨hf, hfpos⟩)
+    (fun p hp => (List.eq_of_mem_replicate hp) ▸ ⟨hh, hhpos⟩)
+    (by simp only [List.map_replicate, hdeg])
+    (fun p hp => (List.eq_of_mem_replicate hp) ▸ le_rfl) t
 
 /-- For positive-degree kernels the empirical distribution functions of their `n`th diamond
 powers differ by at most `1 / n` at every threshold (issue #2368, formula (8)). -/

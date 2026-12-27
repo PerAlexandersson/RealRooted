@@ -148,18 +148,13 @@ theorem aeval_div_eval_one_eq_prod {p : ℝ[X]} (hs : p.Splits) (hnn : ∀ k, 0 
     (hp : p ≠ 0) (z : ℂ) :
     aeval z p / p.eval 1 =
       (p.roots.map fun a => ((1 - (1 - a)⁻¹ : ℝ) : ℂ) + ((1 - a)⁻¹ : ℝ) * z).prod := by
-  have hroot : ∀ a ∈ p.roots, (1 - a : ℂ) ≠ 0 := fun a ha => by
-    have := roots_nonpos_of_coeff_nonneg hnn ha
-    exact_mod_cast (show (1 - a : ℝ) ≠ 0 by linarith)
+  have hroot (a : ℝ) (ha : a ∈ p.roots) : (1 - a : ℂ) ≠ 0 :=
+    mod_cast (sub_pos.mpr (by linarith [roots_nonpos_of_coeff_nonneg hnn ha])).ne'
   have hlc : (p.leadingCoeff : ℂ) ≠ 0 := by exact_mod_cast leadingCoeff_ne_zero.mpr hp
-  have hval : ∀ w : ℂ,
-      aeval w p = p.leadingCoeff * (p.roots.map fun a : ℝ => w - (a : ℂ)).prod := by
-    intro w
+  have hval (w : ℂ) : aeval w p = p.leadingCoeff * (p.roots.map (w - ↑·)).prod := by
     conv_lhs => rw [hs.eq_prod_roots]
-    rw [map_mul, aeval_C, map_multiset_prod, Multiset.map_map]
-    simp
-  have h1 : ((p.eval 1 : ℝ) : ℂ) = aeval (1 : ℂ) p := by
-    simpa using (aeval_algebraMap_apply_eq_algebraMap_eval (A := ℂ) (1 : ℝ) p).symm
+    simp [map_multiset_prod, Multiset.map_map]
+  have h1 : ((p.eval 1 : ℝ) : ℂ) = aeval (1 : ℂ) p := by simp [aeval_def]
   rw [h1, hval, hval, mul_div_mul_left _ _ hlc, ← Multiset.prod_map_div]
   refine congrArg _ (Multiset.map_congr rfl fun a ha => ?_)
   push_cast

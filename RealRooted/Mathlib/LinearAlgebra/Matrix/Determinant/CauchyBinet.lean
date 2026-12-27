@@ -88,19 +88,11 @@ theorem Set.powersetCard.exists_orderEmb_comp_perm_eq_of_injective
   let emb : Fin q ↪ I := ⟨f, hf⟩
   let s : Set.powersetCard I q := Set.powersetCard.ofFinEmb q I emb
   let e : Fin q ↪o I := Set.powersetCard.ofFinEmbEquiv.symm s
-  have hfRange : Set.range f = (s : Set I) :=
-    (coe_ofFinEmb_eq_range emb).symm
   have hRange : Set.range f = Set.range e :=
-    hfRange.trans (range_orderEmbOfPowersetCard s).symm
-  let ee : Fin q ≃ Set.range e := Equiv.ofInjective e e.injective
-  let p : Equiv.Perm (Fin q) :=
-    (Equiv.ofInjective f hf).trans
-      ((Set.equivOfEq hRange).trans ee.symm)
-  refine ⟨s, p, ?_⟩
-  intro i
-  have hfi : f i ∈ Set.range e := hRange ▸ ⟨i, rfl⟩
-  change e (ee.symm ⟨f i, hfi⟩) = f i
-  exact congrArg Subtype.val (ee.apply_symm_apply ⟨f i, hfi⟩)
+    (coe_ofFinEmb_eq_range emb).symm.trans (range_orderEmbOfPowersetCard s).symm
+  let ee := Equiv.ofInjective e e.injective
+  refine ⟨s, (Equiv.ofInjective f hf).trans ((Set.equivOfEq hRange).trans ee.symm), fun i => ?_⟩
+  exact congrArg Subtype.val (ee.apply_symm_apply ⟨f i, hRange ▸ ⟨i, rfl⟩⟩)
 
 private theorem range_comp_perm {q : ℕ} {I : Type*}
     (e : Fin q → I) (p : Equiv.Perm (Fin q)) :
@@ -214,16 +206,10 @@ theorem Matrix.det_submatrix_mul_eq_sum_powersetCard
           (Set.powersetCard.ofFinEmbEquiv.symm s)).det *
         (A.submatrix
           (Set.powersetCard.ofFinEmbEquiv.symm s) cols).det := by
-  classical
-  rw [Matrix.det_submatrix_mul_eq_sum_fun_det, sum_function_eq_sum_embedding_of_zero_noninjective]
-  · rw [Set.powersetCard.sum_embedding_eq_sum_orderEmb_perm]
-    apply Fintype.sum_congr
-    intro s
-    simpa using sum_perm_det_submatrix_comp_mul_prod_eq L A rows cols
-      (Set.powersetCard.ofFinEmbEquiv.symm s)
-  · intro f hf
-    rw [Matrix.det_submatrix_eq_zero_of_not_injective_right L rows f hf,
-      zero_mul]
+  rw [det_submatrix_mul_eq_sum_fun_det, sum_function_eq_sum_embedding_of_zero_noninjective _
+    fun f hf => mul_eq_zero_of_left (det_submatrix_eq_zero_of_not_injective_right L rows f hf) _,
+    Set.powersetCard.sum_embedding_eq_sum_orderEmb_perm]
+  simp [sum_perm_det_submatrix_comp_mul_prod_eq]
 
 private theorem selected_mulVec_injective
     {R : Type*} [Field R] {n m q : ℕ}
