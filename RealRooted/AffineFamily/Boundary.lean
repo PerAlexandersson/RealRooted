@@ -333,18 +333,11 @@ protected lemma AffineFamily.isRealRooted_iterate_derivative_of_lt_natDegree
   | 0, _ => by simp_all
   | n + 1, hn => by
       rw [Function.iterate_succ_apply']
-      have hprev : (((derivative^[n]) p) ≠ 0 ∧ ((derivative^[n]) p).Splits) :=
-        AffineFamily.isRealRooted_iterate_derivative_of_lt_natDegree
-          hp_ne hp_splits (Nat.lt_of_succ_lt hn)
-      have hnonzero :
-          derivative ((derivative^[n]) p) ≠ 0 := by
-        simpa [Function.iterate_succ_apply'] using
-          (iterate_derivative_ne_zero_of_le_natDegree
-            (p := p) (k := n + 1) hp_ne (Nat.le_of_lt hn))
-      exact
-        (derivative_eq_zero_or_ne_zero_and_splits hprev.2).elim
-          (fun h0 => False.elim (hnonzero h0))
-          id
+      refine (derivative_eq_zero_or_ne_zero_and_splits
+        (AffineFamily.isRealRooted_iterate_derivative_of_lt_natDegree
+          hp_ne hp_splits (Nat.lt_of_succ_lt hn)).2).resolve_left ?_
+      simpa [Function.iterate_succ_apply'] using
+        iterate_derivative_ne_zero_of_le_natDegree (k := n + 1) hp_ne hn.le
 
 /-- Packaged same-degree rightmost-factor reduction for later sign arguments:
 from `StrictInterl f g`, choose the rightmost root of `g`, factor it off, and retain a

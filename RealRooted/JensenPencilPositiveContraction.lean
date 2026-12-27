@@ -29,21 +29,13 @@ positive linear coefficient. -/
 theorem IsPFPolynomial.coeff_one_pos_of_coeff_zero_pos
     {p : ℝ[X]} (hp : IsPFPolynomial p) (hp0 : 0 < p.coeff 0)
     (hdeg : p.natDegree ≠ 0) : 0 < p.coeff 1 := by
-  have hpne : p ≠ 0 := by
-    intro h
-    subst p
-    simp at hp0
-  have htop : 0 < p.coeff p.natDegree := by
-    rw [← Polynomial.leadingCoeff]
-    exact hp.hasNonnegCoeffs.pos_leadingCoeff hpne
-  have hone_ne : p.coeff 1 ≠ 0 := by
-    rcases eq_or_lt_of_le (Nat.one_le_iff_ne_zero.mpr hdeg) with hdegree | hdegree
-    · simpa [hdegree] using htop.ne'
-    · exact
-        (hasNoInternalCoeffZeros_of_hasNonnegCoeffs_of_eq_zero_or_splits
-          hp.1 hp.2.1) 0 1 p.natDegree (by lia) hdegree le_rfl
-          hp0.ne' htop.ne'
-  exact lt_of_le_of_ne (hp.hasNonnegCoeffs 1) (Ne.symm hone_ne)
+  have hpne : p ≠ 0 := fun h ↦ hp0.ne' (by simp [h])
+  have htop : 0 < p.coeff p.natDegree := hp.hasNonnegCoeffs.pos_leadingCoeff hpne
+  refine lt_of_le_of_ne (hp.hasNonnegCoeffs 1) (Ne.symm ?_)
+  rcases eq_or_lt_of_le (Nat.one_le_iff_ne_zero.mpr hdeg) with hdegree | hdegree
+  · simpa [hdegree] using htop.ne'
+  · exact (hasNoInternalCoeffZeros_of_hasNonnegCoeffs_of_eq_zero_or_splits hp.1 hp.2.1)
+      0 1 p.natDegree (by lia) hdegree le_rfl hp0.ne' htop.ne'
 
 private theorem ne_zero_of_coeff_zero_pos {p : ℝ[X]}
     (hp0 : 0 < p.coeff 0) : p ≠ 0 :=

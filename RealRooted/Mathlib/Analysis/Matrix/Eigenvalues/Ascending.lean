@@ -62,12 +62,8 @@ theorem IsHermitian.eigenvaluesInc_diagonal {k : ℕ} {d : Fin k → ℝ} (hd : 
     ((finCongr (Fintype.card_fin k)).symm.trans Fin.revPerm)
   set μ : Fin (Fintype.card (Fin k)) → ℝ := fun r ↦ d (Fin.cast (Fintype.card_fin k) r.rev)
   have hw : ∀ r, D.toEuclideanLin (w r) = (μ r : 𝕜) • w r := fun r ↦ by
-    have hs : w r = EuclideanSpace.single (Fin.cast (Fintype.card_fin k) r.rev) (1 : 𝕜) := by
-      simp [w, EuclideanSpace.basisFun_apply]
-    rw [hs, EuclideanSpace.single]; ext a
-    simp only [toLpLin_apply, PiLp.ofLp_single, PiLp.toLp_apply, PiLp.smul_apply, smul_eq_mul,
-      D, diagonal_mulVec_single, mul_one, Pi.single_apply, μ]
-    split_ifs <;> simp
+    ext a
+    simp [w, D, μ, EuclideanSpace.basisFun_apply, Pi.single_apply, Algebra.smul_def]
   have heq := LinearMap.IsSymmetric.eigenvalues_eq_of_eigenbasis
     (isSymmetric_toEuclideanLin_iff.mpr hD) finrank_euclideanSpace w
     (fun _ _ hrs ↦ hd (by simpa only [Fin.le_def, Fin.val_cast] using Fin.rev_le_rev.mpr hrs)) hw

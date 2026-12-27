@@ -270,18 +270,14 @@ theorem IsMultiaffine.isRayleigh_of_vars_subset
     (hpair : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ∀ x : σ → ℝ,
       0 ≤ eval x (rayleighDifference P i j)) :
     IsRayleigh P := by
-  classical
   intro i j x
-  by_cases hij : i = j
-  · subst j
-    exact hP.eval_rayleighDifference_self_nonneg i x
+  rcases eq_or_ne i j with rfl | hij
+  · exact hP.eval_rayleighDifference_self_nonneg i x
   by_cases hi : i ∈ P.vars
   · by_cases hj : j ∈ P.vars
     · exact hpair i (hvars hi) j (hvars hj) hij x
-    · rw [rayleighDifference_eq_zero_of_notMem_vars_right P hj]
-      simp
-  · rw [rayleighDifference_eq_zero_of_notMem_vars_left P hi]
-    simp
+    · simp [rayleighDifference_eq_zero_of_notMem_vars_right P hj]
+  · simp [rayleighDifference_eq_zero_of_notMem_vars_left P hi]
 
 end
 

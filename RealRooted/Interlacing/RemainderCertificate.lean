@@ -118,18 +118,13 @@ theorem Interlaces.pow_mul_of_linear_remainder {q R S : ℝ[X]} (m : ℕ)
     (hqS : q * S = R * (C p * X + C d) + C β)
     (hq : q.Splits) (hq0 : q ≠ 0) (ha : 0 < a) (hp : 0 < p) (hβ : β < 0) :
     Interlaces (q ^ m * R) (q ^ (m + 1) * S) := by
-  have hbase := strictInterl_linear_of_remainder (a := a) (b := b) (p := p)
-    (d := d) (β := β) ha hp hβ
-  have hstrict : StrictInterl R (q * S) := by rwa [hR, hqS, hR]
-  have hRdeg : R.natDegree = 1 := by rw [hR]; exact natDegree_linear ha.ne'
-  have hqSform : q * S =
-      C (a * p) * X ^ 2 + C (a * d + b * p) * X + C (b * d + β) := by
-    rw [hqS, hR]; simp only [C_mul, C_add]; ring
-  have hqSdeg : (q * S).natDegree = 2 := by
-    rw [hqSform]; exact natDegree_quadratic (mul_ne_zero ha.ne' hp.ne')
-  have hdeg : R.natDegree + 1 = (q * S).natDegree := by rw [hRdeg, hqSdeg]
-  have hmul := (hstrict.toInterlaces hdeg).mul_both_of_splits (hq.pow m)
-    (pow_ne_zero m hq0)
-  simpa [pow_succ, mul_assoc] using hmul
+  have hstrict : StrictInterl R (q * S) := hqS ▸ hR ▸ strictInterl_linear_of_remainder ha hp hβ
+  have hdeg : R.natDegree + 1 = (q * S).natDegree := by
+    rw [hqS, hR, natDegree_linear ha.ne']
+    symm
+    compute_degree!
+    exact ⟨ha.ne', hp.ne'⟩
+  simpa [pow_succ, mul_assoc] using
+    (hstrict.toInterlaces hdeg).mul_both_of_splits (hq.pow m) (pow_ne_zero m hq0)
 
 end RealRooted

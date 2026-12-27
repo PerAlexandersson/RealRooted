@@ -47,18 +47,10 @@ theorem MvPolynomial.IsMultiaffine.vars_combo_specializeZero_pderiv_subset_erase
     (MvPolynomial.C α * MvPolynomial.specializeZero i P +
         MvPolynomial.C β * MvPolynomial.pderiv i P).vars ⊆
       P.vars.erase i := by
-  have hleft :
-      (MvPolynomial.C α * MvPolynomial.specializeZero i P).vars ⊆
-        (MvPolynomial.specializeZero i P).vars :=
-    (MvPolynomial.vars_mul _ _).trans (by simp)
-  have hright :
-      (MvPolynomial.C β * MvPolynomial.pderiv i P).vars ⊆
-        (MvPolynomial.pderiv i P).vars :=
-    (MvPolynomial.vars_mul _ _).trans (by simp)
-  exact (MvPolynomial.vars_add_subset _ _).trans
-    (Finset.union_subset
-      (hleft.trans (MvPolynomial.vars_specializeZero_subset_erase P i))
-      (hright.trans (hma.vars_pderiv_subset_erase i)))
+  refine (MvPolynomial.vars_add_subset _ _).trans (Finset.union_subset ?_ ?_)
+  · exact ((MvPolynomial.vars_mul _ _).trans (by simp)).trans
+      (MvPolynomial.vars_specializeZero_subset_erase P i)
+  · exact ((MvPolynomial.vars_mul _ _).trans (by simp)).trans (hma.vars_pderiv_subset_erase i)
 
 /-- For finite variable types, every multiaffine Rayleigh polynomial is zero
 or multivariate real stable. -/

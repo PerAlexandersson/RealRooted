@@ -234,20 +234,9 @@ theorem C_sq_mul_quadraticInterlacingPencil_inv
     (F G H : ℝ[X]) {b : ℝ} (hb : b ≠ 0) :
     C (b ^ 2) * quadraticInterlacingPencil F G H b⁻¹ =
       quadraticInterlacingPencil H G F b := by
-  simp only [quadraticInterlacingPencil, mul_add, map_mul, map_pow]
-  have hlinear : C b ^ 2 * (C 2 * C b⁻¹) = C 2 * C b := by
-    simp only [← map_mul, ← map_pow]
-    congr 1
-    field_simp
-  have hquadratic : C b ^ 2 * C b⁻¹ ^ 2 = (1 : ℝ[X]) := by
-    simp only [← map_mul, ← map_pow]
-    rw [show b ^ 2 * b⁻¹ ^ 2 = 1 by field_simp, map_one]
-  calc
-    C b ^ 2 * H + C b ^ 2 * (C 2 * C b⁻¹ * G) +
-        C b ^ 2 * (C b⁻¹ ^ 2 * F) =
-      C b ^ 2 * H + (C b ^ 2 * (C 2 * C b⁻¹)) * G +
-        (C b ^ 2 * C b⁻¹ ^ 2) * F := by ring
-    _ = F + C 2 * C b * G + C b ^ 2 * H := by rw [hlinear, hquadratic]; ring
+  have hu : C b * C b⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel₀ hb, map_one]
+  simp only [quadraticInterlacingPencil, map_mul, map_pow]
+  linear_combination (F * (C b * C b⁻¹ + 1) + C 2 * C b * G) * hu
 
 /-- Splitting of the forward quadratic pencil implies splitting of its
 reciprocal pencil on nonnegative parameters. -/

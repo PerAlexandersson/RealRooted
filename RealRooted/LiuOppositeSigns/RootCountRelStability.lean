@@ -24,18 +24,13 @@ theorem IsLargestRoot.abs_sub_lt_of_roots_rel
     (hr : IsLargestRoot p r) (hs : IsLargestRoot q s)
     (hmatch : Multiset.Rel (fun a b ↦ |b - a| < δ) p.roots q.roots) :
     |s - r| < δ := by
-  have hr_mem : r ∈ p.roots := (Polynomial.mem_roots hp_ne).mpr hr.isRoot
-  have hs_mem : s ∈ q.roots := (Polynomial.mem_roots hq_ne).mpr hs.isRoot
-  obtain ⟨b, hb_mem, hrb⟩ :=
-    Multiset.exists_mem_of_rel_of_mem hmatch hr_mem
+  obtain ⟨b, hb_mem, hrb⟩ := Multiset.exists_mem_of_rel_of_mem hmatch
+    ((Polynomial.mem_roots hp_ne).mpr hr.isRoot)
   obtain ⟨a, ha_mem, has⟩ := by
-    simpa only [Function.flip_def] using
-      Multiset.exists_mem_of_rel_of_mem ((Multiset.rel_flip).2 hmatch) hs_mem
-  have hb_le : b ≤ s := hs.roots_le b hb_mem
-  have ha_le : a ≤ r := hr.roots_le a ha_mem
-  rw [abs_lt]
-  constructor
-  · linarith [(abs_lt.mp hrb).1]
-  · linarith [(abs_lt.mp has).2]
+    simpa only [Function.flip_def] using Multiset.exists_mem_of_rel_of_mem
+      ((Multiset.rel_flip).2 hmatch) ((Polynomial.mem_roots hq_ne).mpr hs.isRoot)
+  rw [abs_lt] at hrb has ⊢
+  constructor <;>
+    linarith [hrb.1, has.2, hs.roots_le b hb_mem, hr.roots_le a ha_mem]
 
 end RealRooted
