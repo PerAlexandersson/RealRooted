@@ -246,16 +246,12 @@ theorem mvUpperHalfPlaneStableOrZero_balancedRunSignedParityLift
         ((balancedRunTransform n p).comp (X + 1)))).eval₂
           (MvPolynomial.C : ℂ →+* MvPolynomial (Fin 2) ℂ)
           (MvPolynomial.X 0)) := by
-  have hsmall : p.natDegree ≤ n - 1 :=
-    hdegree.trans (by grind)
-  have hsource :=
-    (mvUpperHalfPlaneStable_binaryRunHomogenizedSource hp hp0 hsmall
-      (t := 1) one_pos).orZero
-  have hcontracted := hsource.normalizedDiagonalContraction
-    (fun i => degreeOf_balancedRunHomogenizedSource_source_le n (by lia) p i)
-  rw [normalizedDiagonalContraction_balancedRunHomogenizedSource (by lia)
-    (hsmall.trans (by lia))] at hcontracted
-  exact hcontracted
+  have hsmall : p.natDegree ≤ n - 1 := hdegree.trans (by grind)
+  rw [← normalizedDiagonalContraction_balancedRunHomogenizedSource (by lia)
+    (hsmall.trans (by lia))]
+  exact (mvUpperHalfPlaneStable_binaryRunHomogenizedSource hp hp0 hsmall
+    (t := 1) one_pos).orZero.normalizedDiagonalContraction
+    fun i => degreeOf_balancedRunHomogenizedSource_source_le n (by lia) p i
 
 /-- Splitness of a signed parity lift descends to the original polynomial. -/
 theorem splits_of_signedParityLift_splits

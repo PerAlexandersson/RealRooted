@@ -131,16 +131,12 @@ theorem natDegree_le_two_of_derivProduct_assoc {w : ℝ[X]} {c : ℕ → ℝ}
   have h := derivProduct_assoc_second_derivative hw hc0 hassoc
   have hc2 : c 2 ≠ 0 := by
     intro hz
-    rw [hz, C_0, zero_mul] at h
-    exact (pow_ne_zero 2 hc1) (C_eq_zero.mp h.symm)
+    simp [hz] at h
+    exact hc1 (by simpa using h.symm)
   have hd := congrArg derivative h
   simp only [derivative_mul, derivative_C, derivative_add, derivative_ofNat,
     zero_mul, zero_add] at hd
-  have hddd : w.derivative.derivative.derivative = 0 :=
-    (mul_eq_zero.mp ((mul_eq_zero.mp hd).resolve_left (C_ne_zero.mpr hc2))).resolve_left
-      (C_ne_zero.mpr hc1)
-  have he := derivative_eq_zero.mp hddd
-  rw [natDegree_derivative, natDegree_derivative] at he
+  simp [hc1, hc2] at hd
   lia
 
 /-- The nonzero weight makes the coefficients of a vanishing derivative product uniquely

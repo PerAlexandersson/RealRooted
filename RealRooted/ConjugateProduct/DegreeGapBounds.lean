@@ -130,16 +130,11 @@ theorem norm_eval_lt_level_mul_of_quotient_bound {A B : ℂ[X]} {r T : ℝ}
       (‖B.leadingCoeff‖ * r ^ B.natDegree - coefficientMagnitudeBound B.eraseLead r) < T)
     {y z : ℂ} (hy : ‖y‖ = T) (hz : ‖z‖ = r) :
     ‖A.eval z‖ < ‖y * B.eval z‖ := by
-  have hnonneg := coefficientMagnitudeBound_nonneg B.eraseLead hr
-  have hden : 0 < ‖B.leadingCoeff‖ * r ^ B.natDegree -
-      coefficientMagnitudeBound B.eraseLead r := by linarith
-  have hT0 : 0 < T := lt_of_le_of_lt
-    (div_nonneg (coefficientMagnitudeBound_nonneg A hr) hden.le) hT
-  have hbound := (div_lt_iff₀ hden).mp hT
-  have hB := norm_eval_ge_leading_sub_tail B hz
-  have hA := norm_eval_le_coefficientMagnitudeBound A hz.le
+  have hbound := (div_lt_iff₀ (sub_pos.mpr
+    (by linarith [coefficientMagnitudeBound_nonneg B.eraseLead hr]))).mp hT
   rw [norm_mul, hy]
-  exact hA.trans_lt (hbound.trans_le (mul_le_mul_of_nonneg_left hB hT0.le))
+  exact (norm_eval_le_coefficientMagnitudeBound A hz.le).trans_lt (hbound.trans_le
+    (mul_le_mul_of_nonneg_left (norm_eval_ge_leading_sub_tail B hz) ((norm_nonneg y).trans_eq hy)))
 
 /-- The derivative's Cauchy radius and the absolute-coefficient sum bound all
 critical values, including values at repeated critical points. -/

@@ -211,20 +211,13 @@ private theorem moment_euler_identity {E M : ℝ⟦X⟧} {s : ℝ}
     (hD : X * E - C (2 * s) * (X * E) ^ 2 + 3 * (X * E) ^ 3 = X)
     (hM : X * M = X * E - C s * (X * E) ^ 2 + (X * E) ^ 3) :
     X * derivative E = (M + X * derivative M - 1) * E := by
-  let D := X * E
-  change D - C (2 * s) * D ^ 2 + 3 * D ^ 3 = X at hD
-  change X * M = D - C s * D ^ 2 + D ^ 3 at hM
-  have h := congrArg (fun f : ℝ⟦X⟧ => derivative f) hM
+  have h := congrArg derivative hM
   simp only [map_add, map_sub, Derivation.leibniz, derivative_pow, derivative_X,
     derivative_C, smul_eq_mul, mul_zero] at h
   norm_num at h
   rw [map_mul, map_ofNat] at hD
-  have hchain : D * (M + X * derivative M) = X * derivative D := by
-    linear_combination D * h + derivative D * hD
-  dsimp only [D] at hchain
-  simp only [Derivation.leibniz, derivative_X, smul_eq_mul, mul_one] at hchain
   apply mul_left_cancel₀ (PowerSeries.X_ne_zero (R := ℝ))
-  linear_combination -hchain
+  linear_combination (-(X * E)) * h - (E + X * derivative E) * hD
 
 private theorem coeffs_nonneg_of_moment {D M : ℝ⟦X⟧} {s : ℝ}
     (hD0 : constantCoeff D = 0) (hD1 : coeff 1 D = 1)

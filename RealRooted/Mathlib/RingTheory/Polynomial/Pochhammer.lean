@@ -126,13 +126,8 @@ theorem natDegree_le_iff_repr_descPochhammerBasis {R : Type*} [CommRing R] [IsDo
     ext i
     simp [descPochhammerSequence]
   rw [natDegree_le_iff_degree_le, ← mem_degreeLE, ← hspan, Module.Basis.mem_span_image]
-  constructor
-  · intro h k hk
-    by_contra hne
-    exact absurd (h (Finset.mem_coe.mpr (Finsupp.mem_support_iff.mpr hne))) (not_le.mpr hk)
-  · intro h k hk
-    by_contra hkn
-    exact (Finsupp.mem_support_iff.mp (Finset.mem_coe.mp hk)) (h k (not_le.mp hkn))
+  simp only [Set.subset_def, Finset.mem_coe, Finsupp.mem_support_iff, Set.mem_Iic]
+  exact forall_congr' fun k => by rw [← not_lt, not_imp_not]
 
 end
 

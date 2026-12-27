@@ -308,18 +308,10 @@ theorem natDegree_sub_C_mul_ne_zero_of_ne
     (A - C r * B).natDegree ≠ 0 := by
   by_cases hr : r = 0
   · simpa [hr] using hA
-  have hCBdegree : (C r * B).natDegree = B.natDegree :=
-    Polynomial.natDegree_C_mul hr
+  have hCB : (C r * B).natDegree = B.natDegree := Polynomial.natDegree_C_mul hr
   rcases lt_or_gt_of_ne hdegree with hlt | hgt
-  · rw [Polynomial.natDegree_sub_eq_right_of_natDegree_lt]
-    · intro hBzero
-      rw [hCBdegree] at hBzero
-      rw [hBzero] at hlt
-      exact (Nat.not_lt_zero _ hlt)
-    · rwa [hCBdegree]
-  · rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt]
-    · exact hA
-    · rwa [hCBdegree]
+  · rw [Polynomial.natDegree_sub_eq_right_of_natDegree_lt] <;> lia
+  · rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt] <;> lia
 
 /-! ## Quadratic rational substitution -/
 

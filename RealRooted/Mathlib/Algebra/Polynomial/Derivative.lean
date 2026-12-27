@@ -174,16 +174,11 @@ lemma natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
     q.natDegree = p.natDegree + 1 ∧
       q.leadingCoeff = (b * (p.natDegree : R) + d) * p.leadingCoeff := by
   dsimp only
-  have hle := natDegree_quadratic_derivative_add_linear_mul_add_le p r a b c d hr
   have hcoeff :=
     coeff_quadratic_derivative_add_linear_mul_add_natDegree_succ p r a b c d hr
-  have hcoeff_ne :
-      ((C a * X + C b * X ^ 2) * p.derivative +
-        (C c + C d * X) * p + r).coeff (p.natDegree + 1) ≠ 0 := by
-    rwa [hcoeff]
-  have hdegree := natDegree_eq_of_le_of_coeff_ne_zero hle hcoeff_ne
-  refine ⟨hdegree, ?_⟩
-  rw [← coeff_natDegree, hdegree, hcoeff]
+  have hdegree := natDegree_eq_of_le_of_coeff_ne_zero
+    (natDegree_quadratic_derivative_add_linear_mul_add_le p r a b c d hr) (by rwa [hcoeff])
+  exact ⟨hdegree, by rw [← coeff_natDegree, hdegree, hcoeff]⟩
 
 /-- Iterating noncancelling quadratic-derivative steps raises the degree once
 per step and multiplies the leading coefficient by the prospective top factors. -/

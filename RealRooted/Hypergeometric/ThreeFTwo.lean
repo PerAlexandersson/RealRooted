@@ -369,19 +369,11 @@ theorem monicThreeFTwo_one {a₁ a₂ b₁ b₂ : ℝ}
     monicThreeFTwo a₁ a₂ b₁ b₂ 1 = (production a₁ a₂ b₁ b₂ 1).charpoly := by
   rw [monicThreeFTwo_eq_C_mul ha₁ ha₂ hb₁ hb₂, production, Matrix.twoBranchedProduction,
     Matrix.threeBidiagonalProduction_charpoly_one]
-  have h₁ := ha₁.ne'
-  have h₂ := ha₂.ne'
-  have h₃ := hb₁.ne'
-  have h₄ := hb₂.ne'
-  ext k
-  match k with
-  | 0 => simp [threeFTwoCoeff, upperOne, upperTwo, branchedWeight, neg_div]
-  | 1 =>
-      simp [threeFTwoCoeff, upperOne, upperTwo]
-      field_simp
-  | k + 2 =>
-      simp [threeFTwoCoeff, Nat.choose_eq_zero_of_lt (show 1 < k + 2 by lia),
-        coeff_X]
+  ext (_ | _ | k)
+  · simp [threeFTwoCoeff, upperOne, upperTwo, branchedWeight, neg_div]
+  · simp [threeFTwoCoeff, upperOne, upperTwo]
+    field_simp
+  · simp [threeFTwoCoeff, Nat.choose_eq_zero_of_lt (show 1 < k + 2 by lia), coeff_X]
 
 private theorem production_charpoly_two (a₁ a₂ : ℝ) {b₁ b₂ : ℝ}
     (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) :

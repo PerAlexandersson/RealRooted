@@ -119,16 +119,12 @@ theorem mul_three_pow_le_four_pow (C : K) (hC : 0 ≤ C) (N : ℕ) (hN : 3 ≤ N
   induction n, hn using Nat.le_induction with
   | base => exact hbase
   | succ k hk ih =>
-      have hk3 : (3 : K) ≤ (k : K) := by
-        have hkk : (3 : ℕ) ≤ k := le_trans hN hk
-        exact_mod_cast hkk
-      have h3 : (3 : K) ^ (k + 1) = 3 * 3 ^ k := by ring
-      have h4 : (4 : K) ^ (k + 1) = 4 * 4 ^ k := by ring
-      have hp : (0 : K) < 3 ^ k := by positivity
-      have hslack : (0 : K) ≤ C * 3 ^ k * ((k : K) - 3) :=
-        mul_nonneg (mul_nonneg hC (le_of_lt hp)) (by linarith)
+      have hk3 : (3 : K) ≤ (k : K) := by exact_mod_cast hN.trans hk
+      have hslack : (0 : K) ≤ C * 3 ^ k * ((k : K) - 3) := by
+        have : (0 : K) ≤ k - 3 := by linarith
+        positivity
       push_cast
-      rw [h3, h4]
+      rw [pow_succ, pow_succ]
       linarith [ih, hslack]
 
 /-- The explicit numerical threshold `exp 4 < 55`. -/

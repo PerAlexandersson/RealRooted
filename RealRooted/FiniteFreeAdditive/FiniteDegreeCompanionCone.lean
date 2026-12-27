@@ -46,21 +46,15 @@ theorem coeff_rescaledJensenDifferentialTest_of_le
 private theorem natDegree_rescaledJensenDifferentialTest_le
     (N : ℕ) (h : ℝ[X]) :
     (rescaledJensenDifferentialTest N h).natDegree ≤ h.natDegree := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro j hj
+  refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun j hj => ?_
   by_cases hjN : j ≤ N
   · rw [coeff_rescaledJensenDifferentialTest_of_le N h hjN,
       coeff_eq_zero_of_natDegree_lt hj, mul_zero]
-  · have hNlt : N < j := Nat.lt_of_not_ge hjN
-    apply coeff_eq_zero_of_natDegree_lt
-    apply Polynomial.natDegree_comp_le.trans_lt
-    have hinner : (C (N : ℝ)⁻¹ * X).natDegree ≤ 1 :=
-      (Polynomial.natDegree_C_mul_le _ X).trans Polynomial.natDegree_X_le
-    have houter : (jensenDifferentialTest N h).natDegree ≤ N := by
-      rw [jensenDifferentialTest]
-      exact Polynomial.natDegree_reflect_le.trans
+  · refine coeff_eq_zero_of_natDegree_lt (Polynomial.natDegree_comp_le.trans_lt ?_)
+    have houter : (jensenDifferentialTest N h).natDegree ≤ N :=
+      Polynomial.natDegree_reflect_le.trans
         (max_le le_rfl (natDegree_finiteDifferentialTest_le N h))
-    nlinarith [Nat.zero_le (jensenDifferentialTest N h).natDegree]
+    nlinarith [Polynomial.natDegree_C_mul_le (N : ℝ)⁻¹ X, Polynomial.natDegree_X_le (R := ℝ)]
 
 private theorem tendsto_coeff_rescaledJensenDifferentialTest_add
     (D : ℕ) (h : ℝ[X]) (j : ℕ) :

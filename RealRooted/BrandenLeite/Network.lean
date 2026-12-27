@@ -626,19 +626,13 @@ theorem networkMatrix_eq_of_resolution
     {R : LowerTriangularMatrix S} (resolution : Resolution R) :
     networkMatrix resolution.lambda = R := by
   ext n k
-  have hpol : LowerTriangularMatrix.rowPolynomial (networkMatrix resolution.lambda) n =
-      LowerTriangularMatrix.rowPolynomial R n := by
-    rw [← networkResolvingPolynomial_zero resolution.lambda n]
-    rw [networkResolvingPolynomial_eq_resolution resolution n 0 (Nat.zero_le n)]
-    exact resolution.row_zero n
-  calc
-    networkMatrix resolution.lambda n k =
-        (LowerTriangularMatrix.rowPolynomial (networkMatrix resolution.lambda) n).coeff k :=
-      (LowerTriangularMatrix.coeff_rowPolynomial
-        (isLowerTriangular_networkMatrix resolution.lambda) n k).symm
-    _ = (LowerTriangularMatrix.rowPolynomial R n).coeff k := congrArg (·.coeff k) hpol
-    _ = R n k := LowerTriangularMatrix.coeff_rowPolynomial
-      resolution.lowerUnitriangular.lower n k
+  rw [← LowerTriangularMatrix.coeff_rowPolynomial
+      (isLowerTriangular_networkMatrix resolution.lambda) n k,
+    ← LowerTriangularMatrix.coeff_rowPolynomial resolution.lowerUnitriangular.lower n k]
+  congr 2
+  rw [← networkResolvingPolynomial_zero resolution.lambda n,
+    networkResolvingPolynomial_eq_resolution resolution n 0 (Nat.zero_le n)]
+  exact resolution.row_zero n
 
 /-- Nonnegative edge weights give nonnegative weighted path counts. -/
 theorem networkPathSum_nonneg {R : Type*} [CommSemiring R] [PartialOrder R]
