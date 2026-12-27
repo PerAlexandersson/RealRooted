@@ -523,24 +523,10 @@ case uses a positive diagonal entry). -/
 lemma collatzWielandtFn_of_ones_is_pos
     (hA_irred : IsIrreducible A) (hA_nonneg : ∀ i j, 0 ≤ A i j) :
     0 < collatzWielandtFn A (fun _ ↦ 1) := by
-  let x_ones : n → ℝ := fun _ ↦ 1
-  have h_supp_nonempty : ({i | 0 < x_ones i}.toFinset).Nonempty := by
-    rw [Set.toFinset_nonempty]
-    obtain ⟨i⟩ := ‹Nonempty n›
-    exact ⟨i, by simp [x_ones]⟩
-  dsimp [collatzWielandtFn]
-  rw [dite_eq_left h_supp_nonempty]
-  have h_supp_ones : {i | 0 < x_ones i}.toFinset = Finset.univ := by
-    ext a; simp [x_ones, zero_lt_one]
-  have h_inf_eq :
-      ({i | 0 < x_ones i}.toFinset.inf' h_supp_nonempty fun i ↦ (A *ᵥ x_ones) i / x_ones i) =
-      (Finset.univ.inf' (by rwa [← h_supp_ones]) fun i ↦ (A *ᵥ x_ones) i / x_ones i) := by
-    congr
-  rw [h_inf_eq]
-  apply (Finset.lt_inf'_iff Finset.univ_nonempty).mpr
+  have hne : ({i | 0 < (fun _ : n => (1 : ℝ)) i}.toFinset).Nonempty := by simp
+  rw [CollatzWielandt.collatzWielandtFn_eq_inf' A hne, Finset.lt_inf'_iff]
   intro i _
-  simpa [Matrix.mulVec, dotProduct, x_ones] using
-    row_sum_pos_of_irreducible_nonneg hA_irred hA_nonneg i
+  simpa [Matrix.mulVec, dotProduct] using row_sum_pos_of_irreducible_nonneg hA_irred hA_nonneg i
 
 open scoped Classical in
 /-- The Perron root is positive for an irreducible nonnegative matrix: the Collatz–Wielandt value at

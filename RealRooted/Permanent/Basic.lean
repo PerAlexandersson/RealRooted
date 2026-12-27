@@ -115,20 +115,13 @@ theorem columnPermanent_isMultiaffine {n : ℕ}
   unfold columnPermanent Matrix.permanent
   apply MvPolynomial.IsMultiaffine.sum
   intro σ hσ j
-  refine (MvPolynomial.degreeOf_prod_le j Finset.univ
-    (fun i => MvPolynomial.X i + MvPolynomial.C (A (σ i) i))).trans ?_
-  calc
-    ∑ i, (MvPolynomial.X i + MvPolynomial.C (A (σ i) i) :
-        MvPolynomial (Fin n) ℝ).degreeOf j ≤
-        ∑ i, if i = j then 1 else 0 := by
-      apply Finset.sum_le_sum
-      intro i hi
-      refine (MvPolynomial.degreeOf_add_le j _ _).trans ?_
-      by_cases hij : i = j
-      · subst i
-        simp
-      · simp [MvPolynomial.degreeOf_X, hij, Ne.symm hij]
-    _ = 1 := by simp
+  refine (MvPolynomial.degreeOf_prod_le j Finset.univ _).trans
+    ((Finset.sum_le_sum (g := fun i => if i = j then 1 else 0) fun i _ => ?_).trans (by simp))
+  refine (MvPolynomial.degreeOf_add_le j _ _).trans ?_
+  by_cases hij : i = j
+  · subst i
+    simp
+  · simp [MvPolynomial.degreeOf_X, hij, Ne.symm hij]
 
 /-- Diagonal restriction commutes with a product over a finite set. -/
 theorem diagonal_finsetProd {ι σ : Type*}

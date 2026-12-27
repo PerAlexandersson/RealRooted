@@ -327,19 +327,14 @@ private theorem coeff_weightedMonomial_mul {n : Type*}
     (C (a i) * X ^ (d j - d i) * G i k *
       (C (a k) * X ^ (d j - d k))).coeff (2 * d j) = a i * L i k * a k := by
   by_cases hai : a i = 0
-  · simp only [hai, map_zero, zero_mul, coeff_zero]
+  · simp [hai]
   by_cases hak : a k = 0
-  · simp only [hak, map_zero, zero_mul, mul_zero, coeff_zero]
-  have hi := hmax i hai
-  have hk := hmax k hak
-  have hsum : 2 * d j = (d i + d k) + ((d j - d i) + (d j - d k)) := by lia
-  have hpoly :
-      C (a i) * X ^ (d j - d i) * G i k * (C (a k) * X ^ (d j - d k)) =
-        C (a i * a k) * G i k * X ^ ((d j - d i) + (d j - d k)) := by
-    simp only [map_mul]
-    rw [pow_add]
-    ring
-  rw [hpoly, hsum, coeff_mul_X_pow, coeff_C_mul, ← hL]
+  · simp [hak]
+  obtain ⟨hi, hk⟩ : d i ≤ d j ∧ d k ≤ d j := ⟨hmax i hai, hmax k hak⟩
+  have hpoly : C (a i) * X ^ (d j - d i) * G i k * (C (a k) * X ^ (d j - d k)) =
+      C (a i) * (C (a k) * (G i k * X ^ ((d j - d i) + (d j - d k)))) := by ring
+  rw [hpoly, show 2 * d j = (d i + d k) + ((d j - d i) + (d j - d k)) by lia,
+    coeff_C_mul, coeff_C_mul, coeff_mul_X_pow, ← hL]
   ring
 
 /-- A kernel vector makes the top coefficient of the changed diagonal vanish. -/

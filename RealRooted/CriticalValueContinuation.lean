@@ -100,20 +100,13 @@ theorem continuous_coeff_monicDerivative
     (i : ℕ) :
     Continuous fun t => (monicDerivative (p t)).coeff i := by
   have hlc : Continuous fun t => (p t).derivative.leadingCoeff := by
-    rw [show (fun t => (p t).derivative.leadingCoeff) =
-        fun t => (p t).coeff D * (D : ℝ) by
-      funext t
-      rw [Polynomial.leadingCoeff_derivative, Polynomial.leadingCoeff,
-        hdegree t]]
+    simp only [Polynomial.leadingCoeff_derivative]
+    simp only [Polynomial.leadingCoeff, hdegree]
     exact (hcoeff D).mul_const D
-  have hlc0 : ∀ t, (p t).derivative.leadingCoeff ≠ 0 := by
-    intro t
-    exact leadingCoeff_ne_zero.mpr <|
-      Polynomial.derivative_ne_zero.mpr (by simpa [hdegree t] using hD)
-  simp only [monicDerivative, Polynomial.coeff_C_mul,
-    Polynomial.coeff_derivative]
-  exact (hlc.inv₀ hlc0).mul
-    ((hcoeff (i + 1)).mul_const (i + 1))
+  have hlc0 : ∀ t, (p t).derivative.leadingCoeff ≠ 0 := fun t =>
+    leadingCoeff_ne_zero.mpr (Polynomial.derivative_ne_zero.mpr (by simpa [hdegree t] using hD))
+  simp only [monicDerivative, Polynomial.coeff_C_mul, Polynomial.coeff_derivative]
+  exact (hlc.inv₀ hlc0).mul ((hcoeff (i + 1)).mul_const (i + 1))
 
 /-- For a fixed-degree coefficientwise-continuous family, the locus where the
 polynomial is PF and every critical value has squared magnitude at least `δ`

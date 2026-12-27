@@ -97,18 +97,13 @@ theorem comp_eq_of_banded_roots_proportional {K : Type*} [Field K]
     Q.comp (C c * X) = C (c ^ r) * Q := by
   have hinj : Set.InjOn u S := by
     intro x hx y hy hxy
-    apply mul_right_cancel₀
-      (pow_ne_zero r (banded_root_ne_zero_of_eval Q hr hQ (hu y hy)))
+    apply mul_right_cancel₀ (pow_ne_zero r (banded_root_ne_zero_of_eval Q hr hQ (hu y hy)))
     rw [← hu y hy, ← hxy, hu x hx, hxy]
-  let p := Q.comp (C c * X) - C (c ^ r) * Q
-  have heval (t : K) (ht : t ∈ S) : p.IsRoot (u t) := by
-    change p.eval (u t) = 0
-    simp only [p, eval_sub, eval_comp, eval_mul, eval_C, eval_X]
-    rw [← hc t ht, hv t ht, hc t ht, hu t ht, mul_pow]
-    ring
-  have hp : p = 0 := Polynomial.eq_zero_of_infinite_isRoot p
-    ((hS.image hinj).mono (by rintro _ ⟨t, ht, rfl⟩; exact heval t ht))
-  exact sub_eq_zero.mp hp
+  refine sub_eq_zero.mp (Polynomial.eq_zero_of_infinite_isRoot _ ((hS.image hinj).mono ?_))
+  rintro _ ⟨t, ht, rfl⟩
+  simp only [Set.mem_ofPred_eq, IsRoot.def, eval_sub, eval_comp, eval_mul, eval_C, eval_X]
+  rw [← hc t ht, hv t ht, hc t ht, hu t ht, mul_pow]
+  ring
 
 /-- Any rotational symmetry of a symbol with pole order `r` has `c^r = 1`.
 This is the obstruction that replaces `c = 1` for Hessenberg symbols. -/

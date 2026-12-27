@@ -102,18 +102,13 @@ theorem coeff_realAffineLineRestriction_homogeneousTopApproximation
         (MvPolynomial.homogeneousComponent P.totalDegree P) := by
   rw [realAffineLineRestriction_homogeneousTopApproximation,
     Polynomial.finsetSum_coeff, Finset.sum_eq_single P.totalDegree]
-  · simp only [Polynomial.coeff_C_mul, Nat.sub_self, pow_zero, one_mul]
-    exact MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction
+  · simpa using MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction
       (MvPolynomial.homogeneousComponent_isHomogeneous P.totalDegree P) a b
   · intro k hk hkd
-    rw [Polynomial.coeff_C_mul,
-      Polynomial.coeff_eq_zero_of_natDegree_lt]
-    · simp
-    · have hk_le : k ≤ P.totalDegree :=
-        Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-      exact (MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le
-        (MvPolynomial.homogeneousComponent_isHomogeneous k P) a b).trans_lt
-          (lt_of_le_of_ne hk_le hkd)
+    rw [Polynomial.coeff_C_mul, Polynomial.coeff_eq_zero_of_natDegree_lt, mul_zero]
+    exact (MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le
+      (MvPolynomial.homogeneousComponent_isHomogeneous k P) a b).trans_lt
+        (lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)) hkd)
   · simp
 
 /-- Damping does not increase the degree of an affine-line restriction beyond

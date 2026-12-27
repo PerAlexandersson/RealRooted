@@ -126,25 +126,16 @@ theorem reverseHermiteBasis_monic_natDegree :
 /-- The reverse-Hermite transform preserves the top nonzero coefficient. -/
 theorem coeff_reverseHermiteTransform_natDegree {p : ℝ[X]} (hp : p ≠ 0) :
     (reverseHermiteTransform p).coeff p.natDegree = p.leadingCoeff := by
-  rw [reverseHermiteTransform, coeff_basisTransform, Polynomial.sum_def]
-  have hnmem : p.natDegree ∈ p.support := Polynomial.natDegree_mem_support_of_ne_zero hp
-  rw [Finset.sum_eq_single_of_mem p.natDegree hnmem]
-  · rw [coeff_natDegree]
-    have hcoeff :
-        (reverseHermiteBasis (R := ℝ) p.natDegree).coeff p.natDegree = 1 := by
-      have htop :=
-        (reverseHermiteBasis_monic_natDegree p.natDegree).1.coeff_natDegree
-      rwa [(reverseHermiteBasis_monic_natDegree p.natDegree).2] at htop
-    simp [hcoeff]
+  rw [reverseHermiteTransform, coeff_basisTransform, Polynomial.sum_def,
+    Finset.sum_eq_single_of_mem p.natDegree (natDegree_mem_support_of_ne_zero hp)]
+  · have h := reverseHermiteBasis_monic_natDegree p.natDegree
+    have h1 := h.1.coeff_natDegree
+    rw [h.2] at h1
+    rw [coeff_natDegree, h1, mul_one]
   · intro n hn hne
-    have hnle : n ≤ p.natDegree :=
-      le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hn)
-    have hnlt : n < p.natDegree := lt_of_le_of_ne hnle hne
-    have hzero :
-        (reverseHermiteBasis (R := ℝ) n).coeff p.natDegree = 0 := by
-      apply coeff_eq_zero_of_natDegree_lt
-      rwa [(reverseHermiteBasis_monic_natDegree n).2]
-    simp [hzero]
+    rw [coeff_eq_zero_of_natDegree_lt (p := reverseHermiteBasis (R := ℝ) n)
+      (by simpa [(reverseHermiteBasis_monic_natDegree n).2] using
+        lt_of_le_of_ne (le_natDegree_of_mem_supp n hn) hne), mul_zero]
 
 /-- The reverse-Hermite transform preserves the degree of a nonzero polynomial. -/
 theorem natDegree_reverseHermiteTransform {p : ℝ[X]} (hp : p ≠ 0) :

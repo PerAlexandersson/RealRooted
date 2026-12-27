@@ -253,17 +253,12 @@ theorem chowPolynomial_interl_chowDerangement_of_isTotallyNonneg
       rw [chowPolynomial_zero A (hunit.diagonal 0), chowDerangement_zero]
       exact Interl.refl fun _ => Polynomial.Splits.one
   | succ n =>
-      have hrow := resolvedChowRow_reflectionInterlacing resolution (n + 1)
-      have hdirect : IsInterlacingSeq0NonnegRealRooted
-          (resolvedChowRow resolution (n + 1)) :=
-        hrow.closedSequence.sublist (by simp [reflectionClosure])
-      let first : Fin (resolvedChowRow resolution (n + 1)).length :=
-        ⟨0, by rw [length_resolvedChowRow]; lia⟩
-      let last : Fin (resolvedChowRow resolution (n + 1)).length :=
-        ⟨n + 1, by rw [length_resolvedChowRow]; lia⟩
-      have hinterl := hdirect.interlacingSeq0.interl
-        (i := first) (j := last) (by change 0 < n + 1; lia)
-      simpa [first, last, resolvedChowRow] using hinterl
+      have hdirect : IsInterlacingSeq0NonnegRealRooted (resolvedChowRow resolution (n + 1)) :=
+        (resolvedChowRow_reflectionInterlacing resolution (n + 1)).closedSequence.sublist
+          (by simp [reflectionClosure])
+      simpa [resolvedChowRow] using hdirect.interlacingSeq0.interl
+        (i := ⟨0, by simp [length_resolvedChowRow]⟩)
+        (j := ⟨n + 1, by simp [length_resolvedChowRow]⟩) (by simp [Fin.lt_def])
 
 /-- Strict within-row endpoint relation under explicit nonvanishing
 hypotheses. -/

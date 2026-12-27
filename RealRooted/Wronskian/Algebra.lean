@@ -255,17 +255,8 @@ theorem coeff_wronskian (p q : ℝ[X]) (l : ℕ) :
   have hcoeff := congrArg (fun r : ℝ[X] ↦ r.coeff (l + 1)) hpoly
   rw [coeff_X_mul, coeff_sub, coeff_mul, coeff_mul] at hcoeff
   simp only [coeff_theta] at hcoeff
-  calc
-    (wronskian p q).coeff l =
-        (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (l + 1),
-            p.coeff ij.1 * ((ij.2 : ℝ) * q.coeff ij.2)) -
-          ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (l + 1),
-            ((ij.1 : ℝ) * p.coeff ij.1) * q.coeff ij.2 := hcoeff
-    _ = _ := by
-      rw [← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro ij _
-      ring
+  rw [hcoeff, ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun ij _ => by ring
 
 /-- For positive equal degree `n`, the coefficient of `X^(2n-2)` in the
 Wronskian is the cross-difference of the leading two coefficients. -/

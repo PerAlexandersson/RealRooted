@@ -128,22 +128,10 @@ private theorem complement_sign_eq {σ : Type*} [Fintype σ]
     (∏ i, (-1 : ℝ) ^ (κ i - m i)) =
       globalBoxSign κ * monomialSign m := by
   rw [globalBoxSign, monomialSign, ← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
-  intro i _hi
-  have hsquare : ((-1 : ℝ) ^ m i) * ((-1 : ℝ) ^ m i) = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul]
-    norm_num
-  calc
-    (-1 : ℝ) ^ (κ i - m i) =
-        (-1 : ℝ) ^ (κ i - m i) * 1 := by ring
-    _ = (-1 : ℝ) ^ (κ i - m i) *
-        (((-1 : ℝ) ^ m i) * ((-1 : ℝ) ^ m i)) := by rw [hsquare]
-    _ = ((-1 : ℝ) ^ (κ i - m i) * (-1 : ℝ) ^ m i) *
-        (-1 : ℝ) ^ m i := by ring
-    _ = (-1 : ℝ) ^ ((κ i - m i) + m i) * (-1 : ℝ) ^ m i := by
-      rw [pow_add]
-    _ = (-1 : ℝ) ^ κ i * (-1 : ℝ) ^ m i := by
-      rw [Nat.sub_add_cancel (hm i)]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le (hm i)
+  rw [hk, Nat.add_sub_cancel_left, pow_add, mul_right_comm, ← pow_add, ← two_mul, pow_mul]
+  norm_num
 
 /-- Simultaneous source reflection, normalized so its monomial factor is the
 right-complement sign occurring in the negative algebraic symbol. -/
