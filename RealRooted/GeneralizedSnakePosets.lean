@@ -546,19 +546,10 @@ theorem firstColumnExtension_card
       (ferrers (partitionPrefix (partitionSubOne lam) i)).IsNonNestingPlacement Q) :
     (firstColumnExtension i Q).card = Q.card + 1 := by
   classical
-  rw [firstColumnExtension]
-  have hnot : (i, 1) ∉ Q.image fun a => (a.1, a.2 + 1) := by
-    intro hi
-    rcases Finset.mem_image.mp hi with ⟨a, ha, hmap⟩
-    have hrow : a.1 = i := by simpa using congrArg (fun x : ℕ × ℕ => x.1) hmap
-    exact (ne_of_lt (row_lt_of_mem_partitionPrefix_subOne hQ ha) hrow).elim
-  have hinj :
-      Set.InjOn (fun a : ℕ × ℕ => (a.1, a.2 + 1)) ↑Q := by
-    intro a _ha b _hb hmap
-    have hrow : a.1 = b.1 := by simpa using congrArg (fun x : ℕ × ℕ => x.1) hmap
-    have hcol_add : a.2 + 1 = b.2 + 1 := by simpa using congrArg (fun x : ℕ × ℕ => x.2) hmap
-    exact Prod.ext hrow (Nat.add_right_cancel hcol_add)
-  rw [Finset.card_insert_eq_ite, ite_eq_right hnot, Finset.card_image_of_injOn hinj]
+  rw [firstColumnExtension, Finset.card_insert_of_notMem, Finset.card_image_of_injective _
+    (fun a b h => by simpa [Prod.ext_iff] using h)]
+  simp only [Finset.mem_image, Prod.mk.injEq, not_exists, not_and]
+  exact fun a ha h => ((row_lt_of_mem_partitionPrefix_subOne hQ ha).ne h).elim
 
 /-- The reinserted first-column rook is not already present in a shifted valid
 remainder. -/

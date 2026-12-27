@@ -80,17 +80,12 @@ theorem forall_splits_zero_iff (u v : ℝ) :
       (isMonicOfDegree 0 u v 2).natDegree_eq (h 2)
     simpa [polynomial_two] using he
   · intro hD n
-    cases n with
-    | zero => simp
-    | succ n =>
-      cases n with
-      | zero => exact Splits.of_natDegree_le_one (by simp)
-      | succ n =>
-        rw [polynomial_zero_lag]
-        exact (Splits.X.pow n).mul (by
-          have he := monicQuadraticPoly_splits_iff_discrim_nonneg (b := u) (c := v)
-          apply he.2
-          linarith)
+    rcases n with _ | _ | n
+    · simp
+    · exact Splits.of_natDegree_le_one (by simp)
+    · rw [polynomial_zero_lag]
+      exact (Splits.X.pow n).mul
+        ((monicQuadraticPoly_splits_iff_discrim_nonneg (b := u) (c := v)).2 (by linarith))
 
 /-- For arbitrary real lag, the all-row criterion also forces nonnegative lag. -/
 theorem forall_splits_iff_nonneg {s u v : ℝ} :

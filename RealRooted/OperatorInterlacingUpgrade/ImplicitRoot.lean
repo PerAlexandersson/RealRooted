@@ -65,21 +65,9 @@ private theorem finRootPolynomial_div_factor_eq_delete
     {n : ℕ} (r : Fin n → ℝ) (i : Fin n) :
     finRootPolynomial r / (X - C (r i)) =
       ∏ j ∈ (Finset.univ : Finset (Fin n)).erase i, (X - C (r j)) := by
-  have hroot : (finRootPolynomial r).IsRoot (r i) := by
-    rw [Polynomial.IsRoot.def, finRootPolynomial_eq_prod, eval_prod]
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    simp
-  have hfactor : (X - C (r i)) *
-      (finRootPolynomial r / (X - C (r i))) = finRootPolynomial r :=
-    IsRoot.mul_div_eq hroot
-  have hprod : (X - C (r i)) *
-      ∏ j ∈ (Finset.univ : Finset (Fin n)).erase i, (X - C (r j)) =
-      finRootPolynomial r := by
-    rw [finRootPolynomial_eq_prod]
-    exact
-      (Finset.mul_prod_erase Finset.univ (fun j => X - C (r j)) (Finset.mem_univ i))
-  apply mul_left_cancel₀ (X_sub_C_ne_zero (r i))
-  rw [hfactor, hprod]
+  rw [finRootPolynomial_eq_prod]
+  exact (EuclideanDomain.eq_div_of_mul_eq_right (X_sub_C_ne_zero _)
+    (Finset.mul_prod_erase _ (fun j => X - C (r j)) (Finset.mem_univ i))).symm
 
 private theorem hasNonnegCoeffs_finRootPolynomial_of_nonpos
     {n : ℕ} {r : Fin n → ℝ} (hr : ∀ j, r j ≤ 0) :

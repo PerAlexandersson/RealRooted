@@ -44,17 +44,11 @@ theorem gaussianEval_hermiteHomogeneous_affine (s z c b : ℂ) (n : ℕ) :
   | zero => simp
   | one => simp
   | more n ih ih' =>
-    have he : hermiteHomogeneous (C z + C c * X) (C b) (n + 2) =
-        C z * hermiteHomogeneous (C z + C c * X) (C b) (n + 1) +
-          C c * (X * hermiteHomogeneous (C z + C c * X) (C b) (n + 1)) +
-            C (2 * (n + 1 : ℕ) * b) *
-              hermiteHomogeneous (C z + C c * X) (C b) n := by
-      rw [hermiteHomogeneous_add_two]
-      simp only [map_mul, map_ofNat, map_natCast]
-      ring
-    rw [he, gaussianEval_add, gaussianEval_add, gaussianEval_C_mul, gaussianEval_C_mul,
-      gaussianEval_C_mul, gaussianEval_X_mul, derivative_hermiteHomogeneous_affine,
-      gaussianEval_C_mul, ih, ih', hermiteHomogeneous_add_two]
+    rw [hermiteHomogeneous_add_two, show (2 : ℂ[X]) * ((n + 1 : ℕ) : ℂ[X]) * C b =
+      C (2 * (n + 1 : ℕ) * b) by
+        simp only [map_mul, map_ofNat, map_natCast]]
+    simp only [add_mul, mul_assoc, gaussianEval_add, gaussianEval_C_mul, gaussianEval_X_mul,
+      derivative_hermiteHomogeneous_affine, ih, ih', hermiteHomogeneous_add_two]
     ring
 
 /-- The limiting functional produces exactly the variance prescribed by the cap-model

@@ -326,13 +326,9 @@ theorem homogenizedSubstitution_secondDerivative {R : Type*} [CommRing R]
           homogenizedSubstitution N A B p.derivative +
         substitutionWronskian A B ^ 2 *
           homogenizedSubstitution N A B p.derivative.derivative := by
-  have h := homogenizedSubstitution_iterateDerivative (A := A) (B := B) hdeg 2
-  simp only [show 2 * 2 = 4 by decide, Function.iterate_succ_apply',
-    Function.iterate_zero_apply, Finset.sum_range_succ, Finset.sum_range_zero,
-    zero_add] at h
-  rw [derivativeTransportCoeff_two_zero,
-    derivativeTransportCoeff_two_one, derivativeTransportCoeff_two_two] at h
-  simpa [add_assoc] using h
+  simpa [Finset.sum_range_succ, derivativeTransportCoeff_two_zero, derivativeTransportCoeff_two_one,
+    derivativeTransportCoeff_two_two, add_assoc] using
+    homogenizedSubstitution_iterateDerivative (A := A) (B := B) hdeg 2
 
 /-- The natural-degree Dickson substitution with parameter `a`. -/
 def dicksonSubstitution (a : ℝ) (p : ℝ[X]) : ℝ[X] :=

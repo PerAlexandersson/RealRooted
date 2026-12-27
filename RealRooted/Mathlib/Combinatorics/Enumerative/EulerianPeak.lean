@@ -156,22 +156,8 @@ private lemma pk_cons (a : ℕ) (m : List ℕ) :
 private lemma getD_insertIdx (l : List ℕ) (x : ℕ) (j i : ℕ) (hj : j ≤ l.length) :
     (l.insertIdx j x).getD i 0 =
       if i < j then l.getD i 0 else if i = j then x else l.getD (i - 1) 0 := by
-  induction l generalizing j i with
-  | nil =>
-    simp only [List.length_nil, nonpos_iff_eq_zero] at hj
-    subst hj
-    rcases i with _ | i <;> simp
-  | cons a l ih =>
-    rcases j with _ | j
-    · rcases i with _ | i <;> simp
-    · rcases i with _ | i
-      · simp
-      · simp only [List.insertIdx_succ_cons, List.getD_cons_succ]
-        rw [ih j i (by simpa using hj)]
-        rcases i with _ | i
-        · simp
-          split_ifs <;> lia
-        · simp
+  simp only [List.getD_eq_getElem?_getD, List.getElem?_insertIdx]
+  split_ifs <;> simp_all
 
 private lemma getD_lt_of_forall {l : List ℕ} {N : ℕ} (hN : ∀ x ∈ l, x < N)
     (i : ℕ) (hi : i < l.length) : l.getD i 0 < N := by

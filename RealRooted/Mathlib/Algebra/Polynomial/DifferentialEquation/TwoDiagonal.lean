@@ -263,18 +263,14 @@ theorem finrank_twoDiagonalSolutions_of_two_zeros {a b : ℕ → K} {ℓ u : ℕ
   classical
   rw [finrank_twoDiagonalSolutions a b {ℓ, u}
     (fun k hk => by simpa using (hb k).mp hk)]
-  have hne : ℓ ≠ u := hℓu.ne
-  by_cases hprod : ∏ k ∈ Finset.Ico ℓ u, a k = 0
-  · have hset : twoDiagonalDegrees a b {ℓ, u} = {ℓ, u} := by
-      ext k
+  have hset : twoDiagonalDegrees a b {ℓ, u} =
+      if ∏ k ∈ Finset.Ico ℓ u, a k = 0 then {ℓ, u} else {ℓ} := by
+    ext k
+    split_ifs with hprod <;>
       simp [twoDiagonalDegrees, twoDiagonalDegree_iff_of_two_zeros hℓu hb, hprod]
-    simp [hset, hprod, hne]
-  · have hset : twoDiagonalDegrees a b {ℓ, u} = {ℓ} := by
-      ext k
-      simp only [twoDiagonalDegrees, Finset.mem_filter, Finset.mem_insert,
-        Finset.mem_singleton, twoDiagonalDegree_iff_of_two_zeros hℓu hb, hprod]
-      tauto
-    simp [hset, hprod]
+    tauto
+  rw [hset]
+  split_ifs <;> simp [hℓu.ne]
 
 /-- A system with exactly one diagonal zero has dimension one. -/
 theorem finrank_twoDiagonalSolutions_of_one_zero {a b : ℕ → K} {u : ℕ}

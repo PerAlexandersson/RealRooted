@@ -102,19 +102,15 @@ theorem halfStepWindow (h : EulerLagRows A k c) (n : ℕ) :
   induction n with
   | zero =>
     have hseed (i : ℕ) (hi : i ≤ 2 * (k - 1)) : halfStepSeq A i = 1 := by
-      obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' i
-      · rw [halfStepSeq_two_mul, h.seed m (by lia)]
-      · rw [halfStepSeq_two_mul_add_one, h.seed m (by lia), thetaPlusOne_one]
+      obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' i <;>
+        simp [halfStepSeq_two_mul, halfStepSeq_two_mul_add_one, h.seed m (by lia), thetaPlusOne_one]
     intro i j _ hij hj
     rw [hseed i (by lia), hseed j (by lia)]
     exact StrictInterl.refl one_ne_zero Polynomial.Splits.one
   | succ n ih =>
-    refine ih.succ_of_euler_lag hk
-      (fun m ↦ by rw [halfStepSeq_two_mul_add_one, halfStepSeq_two_mul]) ?_
+    exact ih.succ_of_euler_lag hk (fun m ↦ by simp)
+      (fun q ↦ by simp [show 2 * (q + k) - 1 = 2 * (q + k - 1) + 1 by lia, h.step q])
       h.pos h.hasNonnegCoeffs_halfStepSeq
-    intro q
-    rw [halfStepSeq_two_mul, show 2 * (q + k) - 1 = 2 * (q + k - 1) + 1 by lia,
-      halfStepSeq_two_mul_add_one, halfStepSeq_two_mul_add_one, h.step q]
 
 /-- Rows at distance at most `k - 1` strictly interlace in an Euler-lag recurrence. -/
 theorem strictInterl_add_of_lt (h : EulerLagRows A k c) (m : ℕ) {r : ℕ} (hr : r < k) :

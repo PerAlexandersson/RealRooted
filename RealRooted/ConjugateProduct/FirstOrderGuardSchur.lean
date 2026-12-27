@@ -126,15 +126,8 @@ theorem full_row_one_eq_zero_iff_sum_sq_ge_two {p : ℂ[X]} (hd : p.natDegree �
   rw [coeff_firstOrderFullSchurRow_one_eq_zero_iff hp hR,
     eq_sq_rootRadius_of_full_row_zero hd hR hdisk hzero,
     ← rootMultiplicity_conjugateProduct]
-  have hroot := (isGreatest_real_roots_conjugateProduct hd).1
-  constructor
-  · intro h
-    have ht := (one_lt_rootMultiplicity_iff_isRoot (monic_conjugateProduct p).ne_zero).mpr
-      ⟨hroot, h⟩
-    lia
-  · intro h
-    exact ((one_lt_rootMultiplicity_iff_isRoot (monic_conjugateProduct p).ne_zero).mp
-      (by lia)).2
+  exact (and_iff_right (isGreatest_real_roots_conjugateProduct hd).1).symm.trans
+    (one_lt_rootMultiplicity_iff_isRoot (monic_conjugateProduct p).ne_zero).symm
 
 /-- Under containment and a zero constant guard, the derivative guard is
 equivalent to failure of a unique simple dominant root. -/

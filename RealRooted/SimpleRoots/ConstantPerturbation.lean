@@ -52,17 +52,13 @@ theorem hasSimpleRoots_of_splits_add_C_of_splits_sub_C {p : ℝ[X]} (hp : p ≠ 
   · exact hasSimpleRoots_of_natDegree_le_one hp hd
   intro r hr
   by_contra hm
-  have hval : p.eval r = 0 := hr
   have hder : p.derivative.eval r = 0 :=
-    ((one_lt_rootMultiplicity_iff_isRoot hp).1 (by
-      have := (rootMultiplicity_pos hp).2 hr
-      lia)).2
-  have h₁ := deriv2_mul_lt_deriv_sq_at_non_root hpos (by rw [natDegree_add_C]; lia)
-    (by rw [eval_add, eval_C, hval, zero_add]; exact hv)
-  have h₂ := deriv2_mul_lt_deriv_sq_at_non_root hneg (by rw [natDegree_add_C]; lia)
-    (by rw [eval_add, eval_C, hval, zero_add]; exact neg_ne_zero.mpr hv)
-  simp only [derivative_add, derivative_C, add_zero, hder, eval_add, eval_C, hval, zero_add,
-    ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_neg] at h₁ h₂
-  linarith
+    ((one_lt_rootMultiplicity_iff_isRoot hp).1 (lt_of_le_of_ne ((rootMultiplicity_pos hp).2 hr)
+      (Ne.symm hm))).2
+  have key {w : ℝ} (hw : w ≠ 0) (h : (p + C w).Splits) :
+      p.derivative.derivative.eval r * w < 0 := by
+    simpa [hder, hr.eq_zero] using deriv2_mul_lt_deriv_sq_at_non_root (a := r) h
+      (by rw [natDegree_add_C]; lia) (by simpa [hr.eq_zero] using hw)
+  linarith [key hv hpos, key (neg_ne_zero.2 hv) hneg]
 
 end RealRooted
