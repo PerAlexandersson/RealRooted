@@ -142,20 +142,15 @@ theorem two_mul_denominator_mul_squareRoot_mul_generatingFunction :
   have hB := congrArg (substAlgHom (R := Polynomial ℝ) hs) kernel_mul_kernelReciprocal
   simp only [map_mul, map_add, map_one, coe_substAlgHom, NarayanaSeries.kernel,
     subst_X hs, subst_C, ← C_apply] at hB
-  calc
-    _ = 2 * (denominator * ((1 + NarayanaSeries.series) *
-        (1 + C Polynomial.X * NarayanaSeries.series))) *
-          subst NarayanaSeries.series kernelReciprocal + 2 * squareRoot := by
-      dsimp only [generatingFunction]
-      linear_combination
-        2 * denominator * subst NarayanaSeries.series kernelReciprocal *
-          squareRoot_mul_derivative_series +
-        2 * squareRoot * denominator_mul_rescale_kernelReciprocal
-    _ = 2 * (1 + C Polynomial.X * X * NarayanaSeries.series) + 2 * squareRoot := by
-      rw [denominator_mul_kernel_subst, mul_assoc, mul_assoc, hB, mul_one]
-    _ = squareRoot + numerator := by
-      dsimp only [squareRoot, numerator]
-      ring
+  have hS : squareRoot = 1 - (1 + C Polynomial.X) * X -
+      2 * C Polynomial.X * X * NarayanaSeries.series := rfl
+  dsimp only [generatingFunction, numerator]
+  linear_combination
+    2 * denominator * subst NarayanaSeries.series kernelReciprocal *
+        squareRoot_mul_derivative_series +
+      2 * squareRoot * denominator_mul_rescale_kernelReciprocal +
+      2 * subst NarayanaSeries.series kernelReciprocal * denominator_mul_kernel_subst +
+      2 * (1 + C Polynomial.X * X * NarayanaSeries.series) * hB + hS
 
 /-- The quadratic generating-function equation of issue #2238 holds for the
 literal binomial rows, without a model-identification assumption. -/

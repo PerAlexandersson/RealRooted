@@ -130,20 +130,12 @@ theorem splits_of_signs {q : ℝ[X]} {d : ℕ} (hd : q.natDegree = d)
     (halt : ∀ i : Fin d, (-1 : ℝ) ^ (σ i.castSucc) = -((-1 : ℝ) ^ (σ i.succ))) :
     q.Splits := by
   have hq : q ≠ 0 := by
-    intro hq
-    subst q
-    have h := hsign 0
-    simp at h
+    rintro rfl
+    simpa using hsign 0
   refine splits_of_strict_sign_changes_fin hq hd x (fun i j hij => hmono hij) (fun i => ?_)
   have h₁ := hsign i.castSucc
   have h₂ := hsign i.succ
-  have hrel := halt i
-  rcases neg_one_pow_eq_or ℝ (σ i.succ) with hB | hB
-  · rw [hB] at h₂ hrel
-    rw [hrel] at h₁
-    nlinarith [h₁, h₂]
-  · rw [hB] at h₂ hrel
-    rw [hrel] at h₁
-    nlinarith [h₁, h₂]
+  rw [halt i] at h₁
+  rcases neg_one_pow_eq_or ℝ (σ i.succ) with hB | hB <;> rw [hB] at h₁ h₂ <;> nlinarith
 
 end RealRooted.RootCounting

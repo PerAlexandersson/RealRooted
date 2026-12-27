@@ -232,23 +232,10 @@ private theorem translationLahSubstitutionSeries_mul_one_sub (β : ℝ) :
     translationLahSubstitutionSeries β *
         (1 - PowerSeries.C β * PowerSeries.X) =
       PowerSeries.X := by
-  rw [mul_sub, mul_one]
-  rw [show translationLahSubstitutionSeries β *
-      (PowerSeries.C β * PowerSeries.X) =
-      PowerSeries.C β *
-        (translationLahSubstitutionSeries β * PowerSeries.X) by ring]
-  apply PowerSeries.ext
-  intro n
-  cases n with
-  | zero => simp
-  | succ n =>
-      cases n with
-      | zero => simp [coeff_translationLahSubstitutionSeries_succ,
-          PowerSeries.coeff_succ_mul_X]
-      | succ n =>
-          simp [coeff_translationLahSubstitutionSeries_succ,
-            PowerSeries.coeff_succ_mul_X, PowerSeries.coeff_X, pow_succ]
-          ring
+  ext n
+  rcases n with _ | _ | n <;>
+    simp [mul_sub, mul_left_comm _ (PowerSeries.C β), PowerSeries.coeff_succ_mul_X,
+      PowerSeries.coeff_X, pow_succ']
 
 /-- Composing two Lah substitution series adds their parameters. -/
 theorem translationLahSubstitutionSeries_subst (β b : ℝ) :

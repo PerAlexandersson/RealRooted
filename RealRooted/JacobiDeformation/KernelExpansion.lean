@@ -148,15 +148,8 @@ private theorem sum_rank_one {α β γ ε : Type*}
   refine (sum_comm_four sα sβ sε sγ (fun a b e g =>
     w a b * (u a b g * p g) * (v a b e * q e))).trans ?_
   rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro g _
-  apply Finset.sum_congr rfl
-  intro e _
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro b _
-  ring
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+    Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
 /-- Pointwise finite monic-Jacobi expansion of the Appell kernel. -/
 theorem eval_appellJacobiKernel_eq_appellKernelCoefficientMatrix

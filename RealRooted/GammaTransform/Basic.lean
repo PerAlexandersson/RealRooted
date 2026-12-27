@@ -136,25 +136,10 @@ lemma idTransform_X_add_one_pow (n : ℕ) :
 
 lemma idTransform_gammaBasisTerm (d i : ℕ) (hi : 2 * i ≤ d) :
     idTransform d (gammaBasisTerm d i) = gammaBasisTerm d i := by
-  let n := d - 2 * i
-  have hd_eq : d = i + (d - i) := by lia
-  have hterm :
-      gammaBasisTerm d i = X ^ i * ((X + 1 : ℝ[X]) ^ n) := by
-    simp [gammaBasisTerm, n]
-  have hqdeg0 : ((X + 1 : ℝ[X]) ^ n).natDegree ≤ n := natDegree_X_add_one_pow_le n
-  have hqdeg : ((X + 1 : ℝ[X]) ^ n).natDegree ≤ d - i := by lia
-  calc
-    idTransform d (gammaBasisTerm d i)
-        = idTransform (i + (d - i)) (gammaBasisTerm d i) := by lia
-    _ = idTransform (i + (d - i)) (X ^ i * ((X + 1 : ℝ[X]) ^ n)) := by lia
-    _ = idTransform (d - i) ((X + 1 : ℝ[X]) ^ n) :=
-          idTransform_X_pow_mul (m := d - i) (k := i) hqdeg
-    _ = X ^ i * idTransform n ((X + 1 : ℝ[X]) ^ n) := by
-          rw [show d - i = n + i by
-            lia]
-          exact idTransform_raise (m := n) (k := i) hqdeg0
-    _ = X ^ i * ((X + 1 : ℝ[X]) ^ n) := by rw [idTransform_X_add_one_pow]
-    _ = gammaBasisTerm d i := by lia
+  obtain ⟨n, rfl⟩ : ∃ n, d = 2 * i + n := ⟨d - 2 * i, by lia⟩
+  have h : ((X + 1 : ℝ[X]) ^ n).natDegree ≤ n := natDegree_X_add_one_pow_le n
+  rw [gammaBasisTerm, Nat.add_sub_cancel_left, show 2 * i + n = i + (n + i) by lia,
+    idTransform_X_pow_mul (h.trans (by lia)), idTransform_raise h, idTransform_X_add_one_pow]
 
 lemma idTransform_finsetSum {ι : Type} (d : ℕ) (s : Finset ι)
     (f : ι → ℝ[X]) :

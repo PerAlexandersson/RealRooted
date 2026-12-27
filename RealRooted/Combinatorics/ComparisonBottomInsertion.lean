@@ -370,16 +370,8 @@ theorem sum_val_ne_one_comparisonBottomMonomial_step
         MvPolynomial.X 1 *
           MvPolynomial.rename succEmbedding
             (comparisonBottomInsertionCore (R := R) (b :: w)) := by
-  let e : {r : Fin ((a :: b :: w).length + 1) // (r : Nat) ≠ 1} ≃
-      {r : Fin ((a :: b :: w).length + 1) // r ≠ 1} :=
-    Equiv.subtypeEquivRight fun r => (Fin.ne_iff_vne r 1).symm
-  calc
-    _ = ∑ r : {r : Fin ((a :: b :: w).length + 1) // r ≠ 1},
-        comparisonBottomMonomial (R := R) (step r.1 (a :: b :: w)) := by
-      apply Fintype.sum_equiv e
-      intro r
-      rfl
-    _ = _ := sum_nonOne_comparisonBottomMonomial_step hpos hnodup hab
+  exact (Fintype.sum_equiv (Equiv.subtypeEquivRight fun r => (Fin.ne_iff_vne r 1).symm) _ _
+    fun _ => rfl).trans (sum_nonOne_comparisonBottomMonomial_step hpos hnodup hab)
 
 /-- Intrinsic form of the non-one-slot identity for a word with an initial
 ascent. -/

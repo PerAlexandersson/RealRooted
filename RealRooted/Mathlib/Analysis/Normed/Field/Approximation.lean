@@ -222,13 +222,8 @@ theorem forall_isRoot_im_neg_of_isPreconnected
     p hmonic hdegree hd hcoeff (fun t => IsAlgClosed.splits (p t))
     (isOpen_lt Complex.continuous_im continuous_const)
     (isOpen_lt continuous_const Complex.continuous_im)
-    (Set.disjoint_left.mpr (by
-      intro z hzneg hzpos
-      change z.im < 0 at hzneg
-      change 0 < z.im at hzpos
-      exact (not_lt_of_ge hzpos.le) hzneg))
-    (fun t z hz => lt_or_gt_of_ne (havoid t z hz))
-    hs ha hb hstart
+    (Set.disjoint_left.mpr fun _ h₁ h₂ => lt_asymm h₁ h₂)
+    (fun t z hz => lt_or_gt_of_ne (havoid t z hz)) hs ha hb hstart
 
 end
 

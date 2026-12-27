@@ -90,16 +90,10 @@ theorem two_le_rootMultiplicity_prod_pow_iff {ι : Type*} (s : Finset ι)
       ∑ i ∈ s, (F i).rootMultiplicity z := by
     simpa only [pow_one, one_mul] using rootMultiplicity_prod_pow s F (fun _ => 1) hF z
   rw [rootMultiplicity_prod_pow s F n hF z, he, Finset.two_le_sum_mul_iff s n _ hn]
-  apply or_congr Iff.rfl
-  simp only [IsRoot, eval_prod, Finset.prod_eq_zero_iff, Finset.mem_filter]
-  constructor
-  · rintro ⟨i, hi, hni, hmi⟩
-    refine ⟨i, ⟨hi, hni⟩, ?_⟩
-    exact isRoot_of_mem_roots (Multiset.count_pos.mp (by simpa only [count_roots] using hmi))
-  · rintro ⟨i, ⟨hi, hni⟩, hroot⟩
-    refine ⟨i, hi, hni, ?_⟩
-    rw [← count_roots]
-    exact Multiset.count_pos.mpr ((mem_roots (hF i hi).ne_zero).mpr hroot)
+  refine or_congr_right ?_
+  simp only [IsRoot, eval_prod, Finset.prod_eq_zero_iff, Finset.mem_filter, and_assoc]
+  exact exists_congr fun i ↦ and_congr_right fun hi ↦ and_congr_right fun _ ↦
+    rootMultiplicity_pos (hF i hi).ne_zero
 
 /-- The support and repeated-root marking statements hold after every coefficient
 specialization of the monic factors, including at collisions. -/

@@ -47,12 +47,8 @@ private theorem tendsto_esymm_normalizedSquareRoots
     {d : ℕ → ℝ} (hd : d 0 = 1)
     (hs : ∀ N, (limitingAppellPolynomial d N).Splits) (j : ℕ) :
     Tendsto (fun n => (normalizedSquareRoots d n).esymm j) atTop (𝓝 (d j)) := by
-  have htwo : Tendsto (fun n : ℕ => 2 * n) atTop atTop := by
-    refine tendsto_atTop.2 ?_
-    intro b
-    filter_upwards [eventually_ge_atTop b] with n hn
-    lia
-  have hlim := ((Nat.tendsto_descFactorial_div_pow_atTop (2 * j)).comp htwo).mul_const (d j)
+  have hlim := ((Nat.tendsto_descFactorial_div_pow_atTop (2 * j)).comp
+    (tendsto_id.const_mul_atTop' two_pos)).mul_const (d j)
   simp only [one_mul] at hlim
   apply hlim.congr'
   filter_upwards [eventually_ge_atTop j] with n hn
@@ -61,8 +57,7 @@ private theorem tendsto_esymm_normalizedSquareRoots
     (limitingAppellSquarePolynomial d n).roots
   simp only [smul_eq_mul] at he
   rw [← he, esymm_roots_limitingAppellSquarePolynomial hd hn (hs (2 * n))]
-  dsimp only [Function.comp_apply]
-  rw [← pow_mul, inv_pow, div_eq_mul_inv]
+  simp only [Function.comp_apply, id]
   ring
 
 private theorem tendsto_powerSum_normalizedSquareRoots

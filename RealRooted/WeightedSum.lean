@@ -240,23 +240,16 @@ lemma toSumCompatibleLeft_map_one {h : ℝ[X]} :
     ∀ {l : List ℝ[X]},
       WeightedCompatibleLeft h (l.map (fun p => ((1 : ℝ), p))) →
       SumCompatibleLeft h l
-  | [], hl => by
-      cases hl
+  | [], hl => nomatch hl
   | [p], hl => by
       cases hl with
-      | singleton _ hstrictInterl hpos =>
-          simpa using SumCompatibleLeft.singleton hstrictInterl hpos
-      | cons_zero ha _ _ _ =>
-          simp_all
-      | cons_pos _ _ _ hl =>
-          cases hl
+      | singleton _ hs hpos => simpa using SumCompatibleLeft.singleton hs hpos
+      | cons_zero ha => simp_all
+      | cons_pos _ _ _ hl => cases hl
   | p :: q :: l, hl => by
       cases hl with
-      | cons_zero ha _ _ _ =>
-          simp_all
-      | cons_pos _ hstrictInterl hpos htail =>
-          exact SumCompatibleLeft.cons hstrictInterl hpos
-            (toSumCompatibleLeft_map_one htail)
+      | cons_zero ha => simp_all
+      | cons_pos _ hs hpos ht => exact .cons hs hpos (toSumCompatibleLeft_map_one ht)
 
 end WeightedCompatibleLeft
 

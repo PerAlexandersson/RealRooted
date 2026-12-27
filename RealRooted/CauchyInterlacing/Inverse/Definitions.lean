@@ -155,20 +155,10 @@ theorem trace_borderedMatrix_sq (S : Matrix (Fin n) (Fin n) 𝕜)
       (S * S).trace + ((2 * ‖v‖ ^ 2 + c ^ 2 : ℝ) : 𝕜) := by
   rw [borderedMatrix_def, reindex_mul_same, trace_reindex_same, Matrix.fromBlocks_multiply,
     trace_fromBlocks, Matrix.trace_add, Matrix.trace_add]
-  have hv2 := norm_sq_coe_eq_sum v
-  have h1 : (Matrix.of (fun i (_ : Fin 1) ↦ v i) *
-      Matrix.of (fun (_ : Fin 1) j ↦ star (v j))).trace = ((‖v‖ ^ 2 : ℝ) : 𝕜) := by
-    rw [hv2]
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-  have h2 : (Matrix.of (fun (_ : Fin 1) j ↦ star (v j)) *
-      Matrix.of (fun i (_ : Fin 1) ↦ v i)).trace = ((‖v‖ ^ 2 : ℝ) : 𝕜) := by
-    rw [hv2]
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, mul_comm]
-  have h3 : (Matrix.of (fun (_ _ : Fin 1) ↦ (c : 𝕜)) *
-      Matrix.of (fun (_ _ : Fin 1) ↦ (c : 𝕜))).trace = ((c ^ 2 : ℝ) : 𝕜) := by
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, sq]
-  rw [h1, h2, h3]
-  push_cast
+  rw [show ((2 * ‖v‖ ^ 2 + c ^ 2 : ℝ) : 𝕜) = 2 * ((‖v‖ ^ 2 : ℝ) : 𝕜) + c * c by
+    push_cast
+    ring, norm_sq_coe_eq_sum v]
+  simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, mul_comm]
   ring
 
 /-- Block-unitary matrix extending `Q : Matrix (Fin n) (Fin n) 𝕜` by `1` on the border index. -/
