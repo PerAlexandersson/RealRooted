@@ -345,16 +345,11 @@ theorem isPolyaFreqSeq_coeff_of_reflectedJacobiOperator_eq_zero
     {p : ℝ[X]} (hp : reflectedJacobiOperator n alpha (-(m : ℝ)) p = 0)
     (hpzero : 0 ≤ p.coeff 0) :
     IsPolyaFreqSeq p.coeff := by
-  have hcpos : 0 < Ring.choose ((n - m : ℕ) + alpha) (n - m) := by
-    apply Polynomial.ring_choose_pos
-    have hnonneg : 0 ≤ ((n - m : ℕ) : ℝ) := by positivity
-    linarith
-  have hsnonneg :
-      0 ≤ p.coeff 0 * (Ring.choose ((n - m : ℕ) + alpha) (n - m))⁻¹ :=
-    mul_nonneg hpzero (inv_nonneg.mpr hcpos.le)
+  have hcpos : 0 < Ring.choose ((n - m : ℕ) + alpha) (n - m) :=
+    Polynomial.ring_choose_pos (by linarith [Nat.cast_nonneg (α := ℝ) (n - m)])
   have hpnn : HasNonnegCoeffs p := by
     rw [eq_C_mul_endpoint_factor_of_reflectedJacobiOperator_eq_zero n m halpha hmn hp]
-    exact hasNonnegCoeffs_C_mul hsnonneg
+    exact hasNonnegCoeffs_C_mul (by positivity)
       (endpoint_factor_jacobi_hasNonnegCoeffs n m halpha)
   exact aissenSchoenbergWhitney_reverse hpnn
     (splits_of_reflectedJacobiOperator_eq_zero n m halpha hmn hp)

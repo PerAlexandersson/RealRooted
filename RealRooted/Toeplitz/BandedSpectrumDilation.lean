@@ -147,18 +147,10 @@ theorem isLimitOfZeros_dilatedSymbol (b : ℤ → ℂ) {d : ℕ} (hd : 0 < d) {t
   intro δ hδ
   obtain ⟨M, hM⟩ := eventually_atTop.mp (hlim δ hδ)
   filter_upwards [eventually_ge_atTop (d * max M 1)] with n hn
-  have hdn : d ≤ n := calc
-    d = d * 1 := (mul_one d).symm
-    _ ≤ d * max M 1 := Nat.mul_le_mul_left d (le_max_right M 1)
-    _ ≤ n := hn
-  have hMn : M ≤ n / d := (Nat.le_div_iff_mul_le hd).mpr (by
-    simpa only [Nat.mul_comm] using
-      (Nat.mul_le_mul_left d (le_max_left M 1)).trans hn)
-  obtain ⟨t, ht, he⟩ := hM (n / d) hMn
+  have hdn : d ≤ n := by nlinarith [le_max_right M 1]
+  obtain ⟨t, ht, he⟩ := hM (n / d) ((Nat.le_div_iff_mul_le hd).2 (by nlinarith [le_max_left M 1]))
   obtain ⟨q, hq⟩ := charpoly_laurentSection_dvd_dilatedSymbol b hd hdn
-  refine ⟨t, ht, ?_⟩
-  change (laurentSection b (n / d)).charpoly.eval t = 0 at he
-  rw [hq, eval_mul, he, zero_mul]
+  exact ⟨t, ht, by simp [hq, he]⟩
 
 /-- Polynomial expansion preserves zero limits after scaling the negative
 bandwidth by the same positive integer. -/

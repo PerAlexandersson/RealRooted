@@ -75,18 +75,14 @@ theorem iteratedDeriv_two_sin_mul_neg_even_zpow (a : ℂ) (r : ℕ) {z : ℂ}
         4 * (r : ℂ) ^ 2 * a ^ 2 * sin (a * z) ^ (-(2 * r : ℕ) : ℤ) =
       2 * (r : ℂ) * (2 * r + 1) * a ^ 2 *
         sin (a * z) ^ (-(2 * (r + 1) : ℕ) : ℤ) := by
-  have hf : ContDiffAt ℂ 2 (fun w : ℂ => sin w ^ (-(2 * r : ℕ) : ℤ)) (a * z) := by
-    simp only [zpow_neg, zpow_natCast]
-    exact (Complex.contDiff_sin.contDiffAt.pow (2 * r)).inv (pow_ne_zero _ hz)
-  have hlin : iteratedDeriv 2 (fun w : ℂ => a * w) z = 0 := by
-    rw [show (2 : ℕ) = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one,
-      deriv_const_mul_id']
-    simp
-  have hcomp := iteratedDeriv_comp_two hf
+  have hlin : iteratedDeriv 2 (fun w : ℂ => a * w) z = 0 := by simp [iteratedDeriv_succ]
+  have hcomp := iteratedDeriv_comp_two
+    (show ContDiffAt ℂ 2 (fun w : ℂ => sin w ^ (-(2 * r : ℕ) : ℤ)) (a * z) by
+      simp only [zpow_neg, zpow_natCast]
+      exact (Complex.contDiff_sin.contDiffAt.pow (2 * r)).inv (pow_ne_zero _ hz))
     (show ContDiffAt ℂ 2 (fun w : ℂ => a * w) z by fun_prop)
   simp only [Function.comp_def, deriv_const_mul_id, hlin, mul_zero, add_zero] at hcomp
   rw [hcomp]
-  have h := congrArg (fun v : ℂ => v * a ^ 2) (iteratedDeriv_two_sin_neg_even_zpow r hz)
-  linear_combination h
+  linear_combination a ^ 2 * iteratedDeriv_two_sin_neg_even_zpow r hz
 
 end Complex

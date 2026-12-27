@@ -600,17 +600,11 @@ theorem isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_linea
       ∀ f ∈ veroneseSectionPolynomialListDesc r (linearFactorProduct as),
         f ≠ 0 → (f ≠ 0 ∧ f.Splits) := by
   induction as with
-  | nil =>
-      simpa [linearFactorProduct] using
-        isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_one
-          (r := r) hr
+  | nil => exact isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_one hr
   | cons a as ih =>
-      have has_tail : ∀ b ∈ as, 0 ≤ b := by simp_all
-      have htail := ih has_tail
-      simpa [linearFactorProduct] using
-        isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_X_add_C_mul
-          (r := r) hr (a := a) (has a (by simp)) (p := linearFactorProduct as)
-          htail.1 htail.2
+      have htail := ih fun b hb => has b (by simp [hb])
+      exact isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_X_add_C_mul
+        hr (has a (by simp)) htail.1 htail.2
 
 lemma linearFactorProduct_neg_roots_eq_rootsProduct (p : ℝ[X]) :
     linearFactorProduct (p.roots.toList.map fun x => -x) =

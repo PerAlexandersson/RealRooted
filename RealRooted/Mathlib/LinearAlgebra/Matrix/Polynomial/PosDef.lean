@@ -186,23 +186,16 @@ Adapted from the Apache-2.0-licensed `TauCeti.isOpen_setOfPred_re_dotProduct_pos
 `TauCeti/Analysis/Matrix/PosDef.lean` at commit `396c3bd971e9722aa8656231760e710fe641d8cf`. -/
 private theorem isOpen_setOf_forall_dotProduct_mulVec_pos {n : Type*} [Fintype n] :
     IsOpen {M : Matrix n n ℝ | ∀ x : n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ M *ᵥ x} := by
-  rw [isOpen_iff_mem_nhds]
-  intro M hM
+  refine isOpen_iff_mem_nhds.2 fun M hM => ?_
   have key : ∀ᶠ N in nhds M,
-      ∀ x ∈ Metric.sphere (0 : n → ℝ) 1, 0 < x ⬝ᵥ N *ᵥ x := by
-    refine (isCompact_sphere (0 : n → ℝ) 1).eventually_forall_of_forall_eventually
-      fun y hy => ?_
-    rw [mem_sphere_zero_iff_norm] at hy
-    have hy0 : y ≠ 0 := norm_ne_zero_iff.1 (hy ▸ one_ne_zero)
-    have hcont : Continuous fun z : Matrix n n ℝ × (n → ℝ) =>
-        z.2 ⬝ᵥ z.1 *ᵥ z.2 := by fun_prop
-    exact (isOpen_lt continuous_const hcont).mem_nhds (hM y hy0)
+      ∀ x ∈ Metric.sphere (0 : n → ℝ) 1, 0 < x ⬝ᵥ N *ᵥ x :=
+    (isCompact_sphere (0 : n → ℝ) 1).eventually_forall_of_forall_eventually fun y hy =>
+      (isOpen_lt continuous_const (by fun_prop : Continuous fun z : Matrix n n ℝ × (n → ℝ) =>
+        z.2 ⬝ᵥ z.1 *ᵥ z.2)).mem_nhds (hM y (ne_zero_of_mem_unit_sphere ⟨y, hy⟩))
   filter_upwards [key] with N hN x hx
   have hx0 : 0 < ‖x‖ := norm_pos_iff.2 hx
-  have h := hN (‖x‖⁻¹ • x) (by simp [norm_smul, hx0.ne'])
-  simp only [Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul] at h
-  exact (mul_pos_iff_of_pos_left (inv_pos.mpr hx0)).mp
-    ((mul_pos_iff_of_pos_left (inv_pos.mpr hx0)).mp h)
+  simpa [Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, hx0] using
+    hN (‖x‖⁻¹ • x) (by simp [norm_smul, hx0.ne'])
 
 /-- A continuous nonsingular symmetric family of real matrices which is positive definite at one
 point is positive definite everywhere on the real line. -/

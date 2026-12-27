@@ -160,17 +160,12 @@ theorem isPFPolynomial_of_pochhammer_list_coeff_ratio
       ((k : ℝ) + 1) * (lower.map (fun a : ℝ => a + k)).prod * p.coeff (k + 1) =
         ((d : ℝ) - k) * (upper.map (fun b : ℝ => b + d - k - 1)).prod * p.coeff k) :
     IsPFPolynomial p := by
-  have hqd := natDegree_twoSidedJensenPolynomial (invPochhammerProduct_pos hl)
-    (invPochhammerProduct_pos hr) d
   have hqzero := pochhammerJensenPolynomial_coeff_pos hl hr (Nat.zero_le d)
-  have hpq := eq_C_mul_of_coeff_ratio (d := d)
-    (A := fun k => ((k : ℝ) + 1) * (lower.map (fun a : ℝ => a + k)).prod)
-    (B := fun k => ((d : ℝ) - k) * (upper.map (fun b : ℝ => b + d - k - 1)).prod)
-    (fun k _ => by have := prod_map_add_natCast_pos hl k; positivity) hdegree hqd.le
-    hqzero.ne' hratio fun k hk => pochhammerJensenPolynomial_coeff_ratio hl hr hk
-  rw [hpq]
-  exact IsPFPolynomial.const_mul (div_pos hzero hqzero)
-    (pochhammerJensenPolynomial_isPF hl hr d)
+  rw [eq_C_mul_of_coeff_ratio (fun k _ => by have := prod_map_add_natCast_pos hl k; positivity)
+    hdegree (natDegree_twoSidedJensenPolynomial (invPochhammerProduct_pos hl)
+      (invPochhammerProduct_pos hr) d).le hqzero.ne' hratio
+    fun k hk => pochhammerJensenPolynomial_coeff_ratio hl hr hk]
+  exact IsPFPolynomial.const_mul (div_pos hzero hqzero) (pochhammerJensenPolynomial_isPF hl hr d)
 
 /-- The one-element-list specialization of the Pochhammer coefficient-ratio criterion. -/
 theorem isPFPolynomial_of_pochhammer_coeff_ratio

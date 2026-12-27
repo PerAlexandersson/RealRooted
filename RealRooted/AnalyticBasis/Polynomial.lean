@@ -81,15 +81,10 @@ private theorem iteratedDeriv_polyBasis_zero {n : ℕ} (A : Matrix (Fin n) (Fin 
   rw [iteratedDeriv_fun_sum hcont]
   simp_rw [iteratedDeriv_const_mul_field, iteratedDeriv_fun_pow_zero]
   split_ifs with hr
-  · rw [Finset.sum_eq_single ⟨r, hr⟩]
-    · simp [mul_comm]
-    · intro k _ hk
-      have hne : r ≠ k.1 := fun h ↦ hk (Fin.ext h.symm)
-      simp [hne]
-    · exact fun hmem => absurd (Finset.mem_univ _) hmem
-  · refine Finset.sum_eq_zero fun k _ ↦ ?_
-    have hne : r ≠ k.1 := fun h ↦ hr (h ▸ k.isLt)
-    simp [hne]
+  · rw [Finset.sum_eq_single_of_mem ⟨r, hr⟩ (Finset.mem_univ _) fun k _ hk ↦ by
+      simp_all [Fin.ext_iff, eq_comm]]
+    simp [mul_comm]
+  · exact Finset.sum_eq_zero fun k _ ↦ by simp [show r ≠ k.1 from fun h ↦ hr (h ▸ k.isLt)]
 
 /-- A polynomial `x ↦ ∑ k : Fin n, A m k * x ^ k.1` equals its Maclaurin series everywhere. -/
 private theorem hasSum_polyBasis {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (m : Fin n) (y : ℝ) :

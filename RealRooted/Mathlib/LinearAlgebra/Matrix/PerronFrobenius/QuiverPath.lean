@@ -128,19 +128,14 @@ theorem isStrictlySimple_of_shortest
     IsStrictlySimple p := by
   classical
   by_contra h_dup
-  obtain ⟨v, hv_in, hv_ge₂⟩ :=
-    not_strictly_simple_iff_exists_repeated_vertex.mp h_dup
-  obtain ⟨p₁, p₂, hp, hv_not_tail⟩ :=
-    p.exists_eq_comp_and_notMem_tail_of_mem_vertices hv_in
-  have hv_in_p1_dropLast :=
-    mem_dropLast_of_count_ge_two hp hv_not_tail hv_ge₂
-  obtain ⟨q, c, h_p1_split, hc_pos⟩ :=
-    exists_comp_loop_of_mem_vertices_dropLast p₁ hv_in_p1_dropLast
-  let p' : Path a b := q.comp p₂
-  have h_shorter : p'.length < p.length := by
-    rw [hp, h_p1_split, length_comp, length_comp, length_comp]
-    lia
-  exact (not_le.mpr h_shorter) (h_min p')
+  obtain ⟨v, hv_in, hv_ge₂⟩ := not_strictly_simple_iff_exists_repeated_vertex.mp h_dup
+  obtain ⟨p₁, p₂, hp, hv_not_tail⟩ := p.exists_eq_comp_and_notMem_tail_of_mem_vertices hv_in
+  obtain ⟨q, c, h_p1_split, hc_pos⟩ := exists_comp_loop_of_mem_vertices_dropLast p₁
+    (mem_dropLast_of_count_ge_two hp hv_not_tail hv_ge₂)
+  have := h_min (q.comp p₂)
+  rw [hp, h_p1_split] at this
+  simp only [length_comp] at this
+  lia
 
 /-- The length of a strictly simple path is at most one less than the number of vertices in the
 graph. -/
