@@ -186,22 +186,11 @@ theorem geometricScale_unitNormalizedRegularizedSequence
         (unitNormalizedRegularizedSequence N a epsilon) =
       projectiveRegularizedSequence N a epsilon := by
   funext d
-  have hscale := congrFun
-    (geometricScale_regularizedSequence N a epsilon) d
-  simp only [geometricScale] at hscale ⊢
+  have h := congrFun (geometricScale_regularizedSequence N a epsilon) d
+  simp only [geometricScale] at h ⊢
   rw [unitNormalizedRegularizedSequence]
-  calc
-    epsilon ^ d *
-        ((epsilon ^ N)⁻¹ *
-          BrandenLeite.regularizedSequence N a epsilon d) =
-        (epsilon ^ N)⁻¹ *
-          (epsilon ^ d *
-            BrandenLeite.regularizedSequence N a epsilon d) := by ring
-    _ = (epsilon ^ N)⁻¹ *
-        (epsilon ^ N * projectiveRegularizedSequence N a epsilon d) := by
-      rw [hscale]
-    _ = projectiveRegularizedSequence N a epsilon d := by
-      simp [pow_ne_zero N hepsilon]
+  field_simp [hepsilon]
+  linear_combination h
 
 /-- At each positive parameter, rank homogeneity supplies exactly the scalar
 `epsilon ^ n`; the Chow variable itself is not rescaled. -/

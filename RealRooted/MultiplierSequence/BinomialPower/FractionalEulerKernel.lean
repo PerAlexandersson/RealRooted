@@ -72,22 +72,17 @@ private theorem integrableOn_fractionalEulerKernel_Ioi_one {s : ℝ} (hs : 1 < s
     integrableOn_Ioi_rpow_of_lt (by linarith) zero_lt_one
   refine hbound.mono'
     (((continuousOn_fractionalEulerKernel s).mono (Ioi_subset_Ioi zero_le_one)).aestronglyMeasurable
-      measurableSet_Ioi) ?_
-  apply ae_restrict_of_forall_mem measurableSet_Ioi
-  intro h hh
+      measurableSet_Ioi) (ae_restrict_of_forall_mem measurableSet_Ioi fun h hh => ?_)
   have hh0 : 0 < h := zero_lt_one.trans hh
   rw [Real.norm_of_nonneg (fractionalEulerKernel_pos s hh0).le]
-  have he : exp (-h) ≤ 1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr hh0.le)
   calc
-    fractionalEulerKernel s h ≤ h * h ^ (-1 - s) := by
-      exact mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg hh0.le _)
+    fractionalEulerKernel s h ≤ h * h ^ (-1 - s) :=
+      mul_le_mul_of_nonneg_right (by linarith [Real.exp_le_one_iff.2 (by linarith : -h ≤ 0)])
+        (Real.rpow_nonneg hh0.le _)
     _ = h ^ (-s) := by
-      calc
-        h * h ^ (-1 - s) = h ^ (1 : ℝ) * h ^ (-1 - s) := by rw [Real.rpow_one]
-        _ = h ^ (-s) := by
-          rw [← Real.rpow_add hh0]
-          congr 1
-          ring
+      rw [mul_comm, ← Real.rpow_add_one hh0.ne']
+      congr 1
+      ring
 
 /-- The normalization integral converges for `1 < s < 2`, as asserted in the
 proof of Kabluchko–Marynych (2026), arXiv:2611.40129, Lemma 2.1. -/

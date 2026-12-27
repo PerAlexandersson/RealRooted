@@ -271,20 +271,15 @@ theorem im_ratio_nonpos {f g : ℝ[X]} (hpq : StrictInterl g f)
     {z : ℂ} (hz : 0 < z.im) :
     ((complexify g).eval z / (complexify f).eval z).im ≤ 0 := by
   obtain ⟨⟨hg₀, hgs⟩, ⟨-, hfs⟩, ss, rs, -, -, hsseq, hrseq, hshape⟩ := id hpq
-  have hgc : g.roots.card = g.natDegree := Polynomial.splits_iff_card_roots.mp hgs
-  have hfc : f.roots.card = f.natDegree := Polynomial.splits_iff_card_roots.mp hfs
+  have hgc : g.natDegree = ss.length := by
+    simpa [← hsseq] using (Polynomial.splits_iff_card_roots.mp hgs).symm
+  have hfc : f.natDegree = rs.length := by
+    simpa [← hrseq] using (Polynomial.splits_iff_card_roots.mp hfs).symm
   rcases hshape with ⟨hlen, _⟩ | ⟨hlen, _⟩
-  · have hdd : g.natDegree + 1 = f.natDegree := by
-      rw [← hgc, ← hfc, ← hsseq, ← hrseq]
-      simpa using hlen
-    have hgdeg : g.degree < f.natDegree := by
-      rw [degree_eq_natDegree hg₀]
-      exact_mod_cast by lia
-    exact im_ratio_nonpos_of_distinct hpq hflc hglc hfnd hgnd hno_common h_deg₁ hgdeg hz
-  · have heq : g.natDegree = f.natDegree := by
-      rw [← hgc, ← hfc, ← hsseq, ← hrseq]
-      simpa using hlen
-    exact im_ratio_nonpos_of_distinct_eqdeg hpq hflc hglc hfnd hgnd hno_common h_deg₁ heq hz
+  · exact im_ratio_nonpos_of_distinct hpq hflc hglc hfnd hgnd hno_common h_deg₁
+      (degree_le_natDegree.trans_lt (by exact_mod_cast (by lia : g.natDegree < f.natDegree))) hz
+  · exact im_ratio_nonpos_of_distinct_eqdeg hpq hflc hglc hfnd hgnd hno_common h_deg₁
+      (by lia) hz
 
 theorem hermiteBiehlerForwardPos_of_distinct {f g : ℝ[X]}
     (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g) (hpq : StrictInterl g f)

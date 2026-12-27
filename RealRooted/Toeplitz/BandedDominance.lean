@@ -195,17 +195,12 @@ theorem exists_dominant_subset_tie_iff {r s : ℕ} (hr : 0 < r) (hs : 0 < s)
     change r - 1 ≤ r; lia)
   constructor
   · rintro ⟨I, hI, hne, hprod⟩
-    apply le_antisymm _ hle
-    by_contra hn
-    have hu := he.mpr (lt_of_not_ge hn) I hI hne
-    exact (ne_of_lt hu) hprod
+    refine le_antisymm (not_lt.1 fun hn => ?_) hle
+    exact (he.mpr hn I hI hne).ne hprod
   · intro htie
-    have hnot : ¬∀ I : Finset (Fin (r + s)), I.card = r →
-        I ≠ largestRootSubset r s →
-        ‖∏ i ∈ I, z i‖ < ‖∏ i ∈ largestRootSubset r s, z i‖ := by
-      exact fun hu => (ne_of_lt (he.mp hu)) htie.symm
-    push Not at hnot
-    obtain ⟨I, hI, hne, hprod⟩ := hnot
-    exact ⟨I, hI, hne, le_antisymm (norm_prod_le_largestRootSubset z hmono hI) hprod⟩
+    by_contra hnone
+    push Not at hnone
+    exact (he.mp fun I hI hne => (norm_prod_le_largestRootSubset z hmono hI).lt_of_ne
+      (hnone I hI hne)).ne htie.symm
 
 end RealRooted.Toeplitz

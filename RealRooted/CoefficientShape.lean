@@ -350,20 +350,14 @@ theorem hasNoInternalCoeffZeros_of_hasNonnegCoeffs_of_eq_zero_or_splits {p : ℝ
   · intro i j k _ _ _ hai _
     simp at hai
   · intro i j k hij hjk hkd hai _
-    have hp0 : p ≠ 0 := by rintro rfl; simp at hai
-    have hlc : 0 < p.leadingCoeff := hpnn.pos_leadingCoeff hp0
+    have hp0 : p ≠ 0 := fun h => by simp [h] at hai
+    have hlc := hpnn.pos_leadingCoeff hp0
     have hroots_nonpos := roots_nonpos_of_hasNonnegCoeffs hpnn
     have ht : ∀ x ∈ p.roots.map Neg.neg, 0 ≤ x := by simp_all
-    have hid : i ≤ p.natDegree := by grind
-    have hjd : j ≤ p.natDegree := le_of_lt (lt_of_lt_of_le hjk hkd)
-    have hcoeff_i := coeff_eq_leadingCoeff_mul_esymm_neg_roots hsplits hid
-    have hei : 0 < (p.roots.map Neg.neg).esymm (p.natDegree - i) := by
-      rcases lt_or_eq_of_le
-          (Multiset.esymm_nonneg_of_forall_nonneg ht (p.natDegree - i)) with h | h <;> grind
-    have hb : p.natDegree - j ≤ p.natDegree - i := by lia
-    have hej : 0 < (p.roots.map Neg.neg).esymm (p.natDegree - j) :=
-      esymm_pos_mono_of_forall_nonneg ht hb hei
-    have hcoeff_j := coeff_eq_leadingCoeff_mul_esymm_neg_roots hsplits hjd
+    have hcoeff_i := coeff_eq_leadingCoeff_mul_esymm_neg_roots hsplits (by lia : i ≤ p.natDegree)
+    have hei := (Multiset.esymm_nonneg_of_forall_nonneg ht (p.natDegree - i)).lt_of_ne' (by grind)
+    have hej := esymm_pos_mono_of_forall_nonneg ht (by lia : p.natDegree - j ≤ p.natDegree - i) hei
+    have hcoeff_j := coeff_eq_leadingCoeff_mul_esymm_neg_roots hsplits (by lia : j ≤ p.natDegree)
     grind
 
 /-- Real-rooted polynomials have log-concave coefficients; no sign condition is needed. -/

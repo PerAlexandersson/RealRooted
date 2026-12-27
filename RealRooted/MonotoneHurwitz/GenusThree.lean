@@ -101,18 +101,12 @@ theorem genusThreeMultiplier_eval_pos (n : ℕ) (x : ℝ) : 0 < (genusThreeMulti
     71386 * n ^ 2 + 37608 * n + 8640
   have ha : 0 < a := by positivity
   have hdisc : 0 < 4 * a * c - b ^ 2 := by
-    have h : 4 * a * c - b ^ 2 = 4608 * (313 * (n : ℝ) ^ 8 + 9668 * n ^ 7 + 118426 * n ^ 6 +
-        769634 * n ^ 5 + 2928529 * n ^ 4 + 6640838 * n ^ 3 + 8525832 * n ^ 2 + 5333760 * n +
-        1036800) := by
-      ring
-    rw [h]
+    simp only [a, b, c]
+    ring_nf
     positivity
   have hval : (genusThreeMultiplier n).eval x = a * x ^ 4 - b * x ^ 2 + c := by
     simp [genusThreeMultiplier, a, b, c]
   rw [hval]
-  have hsq : 4 * a * (a * x ^ 4 - b * x ^ 2 + c) =
-      (2 * a * x ^ 2 - b) ^ 2 + (4 * a * c - b ^ 2) := by
-    ring
   nlinarith [sq_nonneg (2 * a * x ^ 2 - b)]
 
 /-- **Master identity in genus three** (Abdelli):

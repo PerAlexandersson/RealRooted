@@ -39,22 +39,11 @@ theorem hasNonnegCoeffs_cayleyTransform_of_roots_mem_Icc
     (hroots : ∀ r ∈ p.roots, r ∈ Set.Icc (-1 : ℝ) 0) :
     HasNonnegCoeffs (p.cayleyTransform n) := by
   rw [Polynomial.cayleyTransform_eq_rootFactorProduct hp hdeg]
-  apply hasNonnegCoeffs_C_mul hlead
-  apply hasNonnegCoeffs_multisetProd
-  intro q hq
+  refine hasNonnegCoeffs_C_mul hlead (hasNonnegCoeffs_multisetProd _ fun q hq => ?_)
   obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hq
   have hrange := hroots r hr
-  rw [show (1 + C r) * X - C r =
-      C (1 + r) * X + C (-r) by
-        simp only [map_add, map_one, map_neg]
-        ring]
   intro k
-  rcases k with _ | _ | k
-  · simp
-    linarith [hrange.2]
-  · simp
-    linarith [hrange.1]
-  · simp [coeff_one]
+  rcases k with _ | _ | k <;> simp [coeff_one, coeff_C] <;> linarith [hrange.1, hrange.2]
 
 /-- The Cayley coefficients give the exact degree-`n` Bernstein expansion of
 an interval-rooted polynomial, and all those coefficients are nonnegative. -/

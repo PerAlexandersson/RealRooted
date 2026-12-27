@@ -578,21 +578,16 @@ theorem integral_representation (n : ℕ) {w : ℝ} (hw : Real.cos w ≠ 0) :
         8 / Real.pi * (Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2)) *
           (ChebyshevTransform.row n).eval
             (-4 * ((2 / Real.sqrt 5 * Real.sin b) * Real.sin w) ^ 2) := by
-  have he (b : ℝ) :
-      8 / Real.pi * (Real.cos b ^ 2 / (1 + 4 * Real.cos b ^ 2)) *
-          (ChebyshevTransform.row n).eval
-            (-4 * ((2 / Real.sqrt 5 * Real.sin b) * Real.sin w) ^ 2) =
-        8 / Real.pi * ZI w (2 * n + 1) b := by
-    have hsin := sin_ang w b
-    have harg : ((2 / Real.sqrt 5 * Real.sin b) * Real.sin w) = Real.sin (ang w b) := by
-      rw [hsin, par]
+  rw [intervalIntegral.integral_congr (g := fun b => 8 / Real.pi * ZI w (2 * n + 1) b)
+    (fun b _ => ?_), intervalIntegral.integral_const_mul, ChebyshevTransform.row_eval n hw]
+  · exact phat_eq n w hw
+  · have harg : (2 / Real.sqrt 5 * Real.sin b) * Real.sin w = Real.sin (ang w b) := by
+      rw [sin_ang, par]
       ring
+    dsimp only
     rw [harg, ChebyshevTransform.row_eval n (cos_ang_ne w b)]
     dsimp [ZI, TI]
     ring
-  rw [intervalIntegral.integral_congr (fun b _ => he b),
-    intervalIntegral.integral_const_mul, ChebyshevTransform.row_eval n hw]
-  exact phat_eq n w hw
 
 /-- A native row sequence with the same numerator and denominator recurrences
 is the canonical A339000 family. This interface retains only algebraic obligations. -/

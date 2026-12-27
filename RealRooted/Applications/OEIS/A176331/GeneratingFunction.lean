@@ -165,21 +165,16 @@ theorem generatingFunction_quadratic :
   have hJ : numerator ^ 2 = discriminant + 4 * denominator := by
     dsimp only [numerator, discriminant, denominator]
     ring
-  have h := two_mul_denominator_mul_squareRoot_mul_generatingFunction
-  have hs := squareRoot_sq
   have hH : IsUnit denominator :=
     isUnit_iff_exists_inv.mpr ⟨_, denominator_mul_rescale_kernelReciprocal⟩
-  have he : 4 * denominator *
-      (denominator * discriminant * generatingFunction ^ 2 -
-        discriminant * generatingFunction - 1) = 0 := by
-    linear_combination
-      (2 * denominator * squareRoot * generatingFunction - squareRoot + numerator) * h -
-      (4 * denominator ^ 2 * generatingFunction ^ 2 -
-        4 * denominator * generatingFunction + 1) * hs + hJ
   have hfour : IsUnit (4 : PowerSeries (Polynomial ℝ)) := by
-    simpa only [RingHom.comp_apply, map_ofNat] using
-      (isUnit_iff_ne_zero.mpr (by norm_num : (4 : ℝ) ≠ 0)).map
-        ((PowerSeries.C (R := Polynomial ℝ)).comp Polynomial.C)
-  exact (hfour.mul hH).mul_right_eq_zero.mp he
+    simpa only [map_ofNat] using (isUnit_iff_ne_zero.2 (by norm_num : (4 : ℝ) ≠ 0)).map
+      (algebraMap ℝ (PowerSeries (Polynomial ℝ)))
+  refine (hfour.mul hH).mul_right_eq_zero.mp ?_
+  linear_combination
+    (2 * denominator * squareRoot * generatingFunction - squareRoot + numerator) *
+      two_mul_denominator_mul_squareRoot_mul_generatingFunction -
+    (4 * denominator ^ 2 * generatingFunction ^ 2 -
+      4 * denominator * generatingFunction + 1) * squareRoot_sq + hJ
 
 end RealRooted.Applications.OEIS.A176331
