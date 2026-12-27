@@ -50,17 +50,10 @@ theorem integrable_det_rows
     MeasureTheory.Integrable
       (fun x : n → E => (Matrix.of fun i j => f i (x i) j).det)
       (MeasureTheory.Measure.pi μ) := by
-  have hfun :
-      (fun x : n → E => (Matrix.of fun i j => f i (x i) j).det) =
-        fun x => ∑ σ : Equiv.Perm n, ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-          ∏ i, f i (x i) (σ i) := by
-    funext x
-    rw [Matrix.det_apply_row]
-    simp_rw [Units.smul_def, ← Int.cast_smul_eq_zsmul ℝ]
-    rfl
-  rw [hfun]
-  apply MeasureTheory.integrable_finsetSum Finset.univ
-  exact fun σ _ => (MeasureTheory.Integrable.fintype_prod fun i => hf i (σ i)).const_mul _
+  simp only [Matrix.det_apply_row, Matrix.of_apply, Units.smul_def, ← Int.cast_smul_eq_zsmul ℝ,
+    smul_eq_mul]
+  exact MeasureTheory.integrable_finsetSum _ fun σ _ =>
+    (MeasureTheory.Integrable.fintype_prod fun i => hf i (σ i)).const_mul _
 
 /-- The determinant of rowwise integrals is the integral of the pointwise determinant. -/
 theorem det_integral_rows_eq_integral_det

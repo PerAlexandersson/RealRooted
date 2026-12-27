@@ -67,20 +67,9 @@ theorem indepPolyOn_eq_one_add_X_pow_of_isIndepSet
     (G : _root_.SimpleGraph V) [DecidableRel G.Adj]
     (S : Finset V) (hS : G.IsIndepSet (S : Set V)) :
     indepPolyOn G S = (1 + X) ^ S.card := by
-  have hsets : indepSetsOn G S = S.powerset := by
-    ext t
-    simp only [indepSetsOn, Finset.mem_filter, Finset.mem_powerset]
-    constructor
-    · exact fun h => h.1
-    · exact fun ht => ⟨ht, hS.mono (by exact_mod_cast ht)⟩
-  rw [indepPolyOn, hsets]
-  ext k
-  rw [Polynomial.finsetSum_coeff, Polynomial.coeff_one_add_X_pow]
-  simp only [Polynomial.coeff_X_pow]
-  rw [Finset.sum_boole]
-  norm_cast
-  simpa [Finset.powersetCard_eq_filter, eq_comm] using
-    (Finset.card_powersetCard k S)
+  rw [indepPolyOn, indepSetsOn, Finset.filter_true_of_mem fun t ht =>
+    hS.mono (by exact_mod_cast mem_powerset.1 ht), ← prod_const, prod_one_add]
+  simp
 
 /-- The support consisting of a claw center and three independent neighbors
 has the universal claw obstruction polynomial. -/

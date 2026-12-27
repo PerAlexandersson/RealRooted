@@ -323,18 +323,12 @@ theorem insertionOperator_eval_derivative_ne_zero_of_simple_roots_Ioo
     (hsimple : ∀ r, f.IsRoot r → f.derivative.eval r ≠ 0)
     (hb : 0 < b) {r : ℝ} (hr : (insertionOperator a b f).IsRoot r) :
     (insertionOperator a b f).derivative.eval r ≠ 0 := by
-  have hf_ne : f ≠ 0 := by
-    intro hzero
-    simp [hzero] at hdeg
-  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hf_ne) with hlc | hlc
-  · obtain ⟨hneg_splits, hneg_pos, hneg_roots, hneg_simple⟩ :=
-      neg_interval_data hf hlc hroots hsimple
-    have hout := insertionOperator_eval_derivative_ne_zero
-      a b hneg_splits hneg_pos (by simpa using hdeg) hneg_roots hneg_simple hb
-      (r := r) (by simpa [IsRoot.def] using hr)
-    simpa using neg_ne_zero.mpr hout
-  · exact insertionOperator_eval_derivative_ne_zero
-      a b hf hlc hdeg hroots hsimple hb hr
+  have hf0 : f ≠ 0 := fun h => by simp [h] at hdeg
+  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hf0) with hlc | hlc
+  · obtain ⟨h₁, h₂, h₃, h₄⟩ := neg_interval_data hf hlc hroots hsimple
+    simpa using neg_ne_zero.mpr (insertionOperator_eval_derivative_ne_zero a b h₁ h₂
+      (by simpa using hdeg) h₃ h₄ hb (r := r) (by simpa [IsRoot.def] using hr))
+  · exact insertionOperator_eval_derivative_ne_zero a b hf hlc hdeg hroots hsimple hb hr
 
 theorem insertionOperator_eq_C_mul_X_sub_C_of_natDegree_zero
     (a b : ℝ) {f : ℝ[X]} (hdeg : f.natDegree = 0) (hf0 : f.eval 0 ≠ 0)

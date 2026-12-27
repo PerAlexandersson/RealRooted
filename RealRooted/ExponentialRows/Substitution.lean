@@ -60,17 +60,12 @@ theorem interl_exponentialSubstitution {P : PowerSeries ℝ} {a b l : ℝ}
     {f g : ℝ[X]} (hf : IsPFPolynomial f) (hg : IsPFPolynomial g)
     (hfg : Interl f g) :
     Interl (exponentialSubstitution P f) (exponentialSubstitution P g) := by
-  apply interl_map_of_substitution_rule (exponentialSubstitution P) ha hb hl
-  · intro q hq
-    exact hasNonnegCoeffs_exponentialSubstitution hP
-      (coeff_nonneg_of_substitution_ode hP hode ha hb hl) hq
-  · exact coeff_zero_exponentialSubstitution hP
-  · exact exponentialSubstitution_one hP
-  · exact exponentialSubstitution_linear_mul hP hode
-  · exact natDegree_exponentialSubstitution_le hP
-  · exact hf
-  · exact hg
-  · exact hfg
+  exact interl_map_of_substitution_rule (exponentialSubstitution P) ha hb hl
+    (fun q hq => hasNonnegCoeffs_exponentialSubstitution hP
+      (coeff_nonneg_of_substitution_ode hP hode ha hb hl) hq)
+    (coeff_zero_exponentialSubstitution hP) (exponentialSubstitution_one hP)
+    (exponentialSubstitution_linear_mul hP hode) (natDegree_exponentialSubstitution_le hP)
+    hf hg hfg
 
 /-- Substitution closure for an arbitrary unmarked series: every real-rooted
 input row with nonnegative coefficients has a real-rooted substituted row.

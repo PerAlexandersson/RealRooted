@@ -93,21 +93,11 @@ theorem insertionRow_isRealRooted_quartic_of_disc_le {a b c : ℝ}
     (hb : 0 ≤ b) (hc : 0 < c) (hdisc : b ^ 2 ≤ 4 * a * c) (n : ℕ) :
     let w := markedBlockWeights (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)
     insertionRow w n ≠ 0 ∧ (insertionRow w n).Splits := by
-  let β := b / (2 * c)
-  let γ := a - b ^ 2 / (4 * c)
-  have hβ : 0 ≤ β := div_nonneg hb (by positivity)
-  have hγ : 0 ≤ γ := by
-    dsimp [γ]
-    rw [sub_nonneg, div_le_iff₀ (by positivity : 0 < 4 * c)]
-    nlinarith
-  have he1 : γ + c * β ^ 2 = a := by
-    dsimp [γ, β]
-    field_simp [hc.ne']
-    ring
-  have he2 : 2 * c * β = b := by
-    dsimp [β]
-    field_simp [hc.ne']
-  simpa only [he1, he2] using insertionRow_isRealRooted_quartic_square hβ hγ hc.le n
+  obtain ⟨β, hβ, rfl⟩ : ∃ β, 0 ≤ β ∧ b = 2 * c * β :=
+    ⟨b / (2 * c), by positivity, by field_simp⟩
+  obtain ⟨γ, hγ, rfl⟩ : ∃ γ, 0 ≤ γ ∧ a = γ + c * β ^ 2 :=
+    ⟨a - c * β ^ 2, by nlinarith, by ring⟩
+  exact insertionRow_isRealRooted_quartic_square hβ hγ hc.le n
 
 /-- For every nonnegative triple `a,b,c`, all quartic exponential insertion rows
 are nonzero and have only real zeros. This combines Theorems A and C. -/

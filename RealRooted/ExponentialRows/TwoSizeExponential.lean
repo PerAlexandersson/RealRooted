@@ -116,20 +116,11 @@ theorem insertionRow_two_size_eq_hermite (a b c d : ℝ) (n : ℕ) :
       (PowerSeries.C a * PowerSeries.X + PowerSeries.C c * PowerSeries.X ^ 2)
       (PowerSeries.C b * PowerSeries.X + PowerSeries.C d * PowerSeries.X ^ 2)) n =
       hermiteHomogeneous (C a + C b * X) (C c + C d * X) n := by
-  have hzero (v w : ℝ) : PowerSeries.constantCoeff
-      (PowerSeries.C v * PowerSeries.X + PowerSeries.C w * PowerSeries.X ^ 2) = 0 := by
-    simp only [map_add, map_mul, map_pow, PowerSeries.constantCoeff_X,
-      zero_pow two_ne_zero, mul_zero, add_zero]
-  rw [insertionRow_affineBlockWeights_eq_exponential (hzero a c) (hzero b d)]
-  have hexp :
-      (PowerSeries.C a * PowerSeries.X + PowerSeries.C c * PowerSeries.X ^ 2).map C +
-        PowerSeries.C X *
-          (PowerSeries.C b * PowerSeries.X + PowerSeries.C d * PowerSeries.X ^ 2).map C =
-      PowerSeries.C (C a + C b * X) * PowerSeries.X +
-        PowerSeries.C (C c + C d * X) * PowerSeries.X ^ 2 := by
-    simp only [map_add, map_mul, map_pow, PowerSeries.map_C, PowerSeries.map_X]
-    ring
-  rw [hexp, factorialCoeff_exp_two_size]
+  rw [insertionRow_affineBlockWeights_eq_exponential (by simp) (by simp),
+    ← factorialCoeff_exp_two_size]
+  congr 2
+  simp only [map_add, map_mul, map_pow, PowerSeries.map_C, PowerSeries.map_X]
+  ring
 
 /-- The exact boundary's sufficient direction for all exponential insertion
 rows with two affine block weights. Every nonnegative parameter face is included. -/
