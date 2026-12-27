@@ -139,20 +139,11 @@ theorem reflectedNarayanaGamma_derivative_recurrence
 private theorem reflect_pure_recurrence_multiplier (a : ℝ) :
     reflect 2 (C a * (1 - C 4 * X) : ℝ[X]) =
       C a * X * (X - C 4) := by
-  rw [reflect_C_mul]
-  have hsucc : reflect 2 (1 - C 4 * X : ℝ[X]) =
-      reflect 1 (1 - C 4 * X) * X := by
-    exact Polynomial.reflect_succ (1 - C 4 * X : ℝ[X]) (D := 1)
-      (by compute_degree!)
-  have hpoly : (1 - C 4 * X : ℝ[X]) = C 1 + C (-4) * X := by
-    apply Polynomial.funext
-    intro x
-    simp only [eval_sub, eval_one, eval_mul, eval_C, eval_X, eval_add]
-    ring
-  rw [hsucc, hpoly, reflect_linear]
-  apply Polynomial.funext
-  intro x
-  simp only [eval_mul, eval_sub, eval_add, eval_C, eval_X]
+  have hsucc : reflect 2 (1 - C 4 * X : ℝ[X]) = reflect 1 (1 - C 4 * X) * X :=
+    Polynomial.reflect_succ (1 - C 4 * X : ℝ[X]) (D := 1) (by compute_degree!)
+  rw [reflect_C_mul, hsucc, show (1 - C 4 * X : ℝ[X]) = C 1 + C (-4) * X by simp [sub_eq_add_neg],
+    reflect_linear]
+  simp only [map_neg, map_one]
   ring
 
 /-- The reflected continuous Narayana gamma polynomials satisfy the pure

@@ -131,21 +131,7 @@ theorem residueShift_eq_matrixOperator (hr : 0 < r) :
 /-- Multiplication by `X ^ r` is multiplication by the section variable on every coordinate. -/
 theorem residueShift_pow_apply (hr : 0 < r) (v : Fin r → K[X]) (i : Fin r) :
     (residueShift hr ^ r) v i = X * v i := by
-  rw [residueShift, ← map_pow]
-  have hpow : ∀ n : ℕ, (LinearMap.mulLeft K (X : K[X])) ^ n =
-      LinearMap.mulLeft K (X ^ n) := by
-    intro n
-    induction n with
-    | zero =>
-        apply LinearMap.ext
-        intro p
-        simp
-    | succ n ih =>
-        rw [pow_succ, ih]
-        apply LinearMap.ext
-        intro p
-        simp only [mul_apply_eq_comp, LinearMap.mulLeft_apply, pow_succ, mul_assoc]
-  rw [hpow r, residueConj_apply, LinearMap.mulLeft_apply,
+  rw [residueShift, ← map_pow, LinearMap.pow_mulLeft, residueConj_apply, LinearMap.mulLeft_apply,
     veroneseSection_X_pow_mul hr i.isLt, veroneseSection_veroneseRecompose hr]
 
 /-- The cyclic multiplication matrix satisfies `C ^ r = X I` in the section variable. -/

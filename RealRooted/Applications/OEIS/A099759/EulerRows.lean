@@ -61,20 +61,15 @@ theorem row_degree_monic (n : ℕ) : (row n).natDegree = n ∧ (row n).Monic := 
   induction n with
   | zero => exact ⟨natDegree_one, monic_one⟩
   | succ n ih =>
-    have htop : (row (n + 1)).coeff (n + 1) = 1 := by
-      have hz : (row n).coeff (n + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-      rw [row_coeff_succ, ite_eq_left rfl, sub_self, hz]
-      ring
+    have hz (k : ℕ) (hk : n < k) : (row n).coeff k = 0 :=
+      coeff_eq_zero_of_natDegree_lt (by lia)
+    have htop : (row (n + 1)).coeff (n + 1) = 1 := by simp [row_coeff_succ, hz (n + 1)]
     have hle : (row (n + 1)).natDegree ≤ n + 1 := by
-      rw [natDegree_le_iff_coeff_eq_zero]
-      intro k hk
+      refine natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_
       obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : k ≠ 0)
-      rw [row_coeff_succ, ite_eq_right (by lia),
-        coeff_eq_zero_of_natDegree_lt (by lia),
-        coeff_eq_zero_of_natDegree_lt (by lia)]
-      ring
-    have hd := natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; norm_num)
-    exact ⟨hd, by rw [Monic.def, leadingCoeff, hd, htop]⟩
+      simp [row_coeff_succ, hz j (by lia), hz (j + 1) (by lia), show j ≠ n by lia]
+    have hd := natDegree_eq_of_le_of_coeff_ne_zero hle (by simp [htop])
+    exact ⟨hd, by simp [Monic, leadingCoeff, hd, htop]⟩
 
 /-- The leading endpoint coefficient of each row is one. -/
 theorem row_coeff_top (n : ℕ) : (row n).coeff n = 1 := by

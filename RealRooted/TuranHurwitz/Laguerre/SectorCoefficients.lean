@@ -51,15 +51,7 @@ private theorem root_product_pair (x : ℂ) (s : Multiset ℂ) :
   induction s using Multiset.induction_on with
   | empty => simp [rotatedSquareProduct]
   | @cons r s ih =>
-      simp only [Multiset.card_cons, pow_succ, map_mul, Multiset.map_cons,
-        Multiset.prod_cons, mul_comp, sub_comp, X_comp, C_comp] at ih ⊢
-      have he :
-          expand ℂ 2 ((rotatedSquareProduct x (r ::ₘ s)).comp (C x * X)) =
-            (C x * X ^ 2 - C (x * r ^ 2)) *
-              expand ℂ 2 ((rotatedSquareProduct x s).comp (C x * X)) := by
-        simp [rotatedSquareProduct, mul_comp, expand_X]
-      rw [he]
-      simp only [map_mul, map_pow, C_neg, C_1] at ih ⊢
+      simp [pow_succ, rotatedSquareProduct, mul_comp, expand_X] at ih ⊢
       linear_combination C x * (X - C r) * (-X - C r) * ih
 
 /-- Pairing a polynomial with its reflection encodes its rotated squared roots. -/

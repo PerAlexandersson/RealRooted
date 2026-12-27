@@ -265,17 +265,11 @@ theorem risingFactorial_mixed_moment_cancel
           risingFactorial (c + d) (i + k)) =
       (risingFactorial d k / risingFactorial (c + d) k) *
         (risingFactorial a i / risingFactorial (c + d + k) i) := by
-  have hs : 0 < c + d := by linarith
-  have hci : 0 < risingFactorial c i := risingFactorial_pos i hc
-  have hsk : 0 < risingFactorial (c + d) k := risingFactorial_pos k hs
-  have hski : 0 < risingFactorial (c + d + k) i := by
-    apply risingFactorial_pos
-    positivity
-  have hsplit := (risingFactorial_add (c + d) k i).symm
-  rw [show (c + d : ℝ) + k = c + d + k by ring,
-    Nat.add_comm] at hsplit
-  rw [← hsplit]
-  field_simp [hci.ne', hsk.ne', hski.ne']
+  rw [add_comm i k, risingFactorial_add]
+  have := risingFactorial_pos i hc
+  have := risingFactorial_pos k (by positivity : 0 < c + d)
+  have := risingFactorial_pos i (by positivity : 0 < c + d + k)
+  field_simp
 
 theorem normalizedJacobiFunctional_sum {ι : Type*} (c d : ℝ)
     (s : Finset ι) (p : ι → ℝ[X]) :
