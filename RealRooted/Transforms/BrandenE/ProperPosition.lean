@@ -65,26 +65,14 @@ private theorem brandenBasisImage_two_two :
 private theorem brandenBasisImage_small_splits
     (n k : ℕ) (hn : n ≤ 2) (hk : k ≤ n) :
     (brandenBasisImage (R := ℝ) n k).Splits := by
-  interval_cases n
-  · have hk0 : k = 0 := by lia
-    subst k
-    rw [brandenBasisImage_zero]
-    exact Polynomial.Splits.one
-  · interval_cases k
-    · rw [brandenBasisImage_one_zero]
-      simpa using Polynomial.Splits.X_add_C (1 : ℝ)
-    · rw [brandenBasisImage_one_one]
-      exact Polynomial.Splits.X
-  · have hlin : (C 2 * X + C 1 : ℝ[X]).Splits :=
-      Polynomial.Splits.of_natDegree_le_one (by compute_degree)
-    interval_cases k
-    · rw [brandenBasisImage_two_zero]
-      exact (Polynomial.Splits.X_add_C (1 : ℝ)).mul hlin
-    · rw [brandenBasisImage_two_one]
-      exact ((Polynomial.Splits.C (2 : ℝ)).mul Polynomial.Splits.X).mul
-        (Polynomial.Splits.X_add_C (1 : ℝ))
-    · rw [brandenBasisImage_two_two]
-      exact Polynomial.Splits.X.mul hlin
+  have hlin : (C 2 * X + 1 : ℝ[X]).Splits :=
+    Polynomial.Splits.of_natDegree_le_one (by compute_degree)
+  have hX1 : (X + 1 : ℝ[X]).Splits := by simpa using Polynomial.Splits.X_add_C (1 : ℝ)
+  interval_cases n <;> interval_cases k <;>
+    simp only [brandenBasisImage_zero, brandenBasisImage_one_zero, brandenBasisImage_one_one,
+      brandenBasisImage_two_zero, brandenBasisImage_two_one, brandenBasisImage_two_two] <;>
+    simp [Polynomial.Splits.mul, Polynomial.Splits.X, Polynomial.Splits.one, hlin, hX1,
+      Polynomial.Splits.C]
 
 /-- The Euler step places a split polynomial properly before its image when
 all roots lie in `[-1, 0]`. -/
@@ -96,21 +84,12 @@ theorem brandenEulerStep_strictInterl {r : ℝ} {p : ℝ[X]} {n : ℕ}
     (hroot_hi : ∀ x ∈ p.roots, x ≤ 0) :
     StrictInterl p (brandenEulerStep r p) := by
   have hstep := brandenEulerStep_degree_pos (r := r) hp_pos hdeg
-  apply MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree
-      (u := X + C r) (v := X * (1 + X)) hp_splits
-  · simpa [hdeg] using hn
-  · change p.natDegree ≤ (brandenEulerStep r p).natDegree
-    rw [hdeg, hstep.1]
-    lia
-  · change (brandenEulerStep r p).natDegree ≤ p.natDegree + 1
-    rw [hdeg, hstep.1]
-  · change HasPosLeadingCoeff (brandenEulerStep r p)
-    exact hstep.2
-  · exact hp_pos
-  · intro x hx
-    have hx' := (mem_roots hp_pos.ne_zero).mpr hx
-    exact eval_X_mul_one_add_X_nonpos_of_mem_Icc
-      (hroot_lo x hx') (hroot_hi x hx')
+  refine MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree (u := X + C r)
+    (v := X * (1 + X)) hp_splits (hn.trans_eq hdeg.symm)
+    ((hdeg.trans_le (Nat.le_succ n)).trans_eq hstep.1.symm)
+    (hstep.1.le.trans_eq (by rw [hdeg])) hstep.2 hp_pos fun x hx => ?_
+  have hx' := (mem_roots hp_pos.ne_zero).mpr hx
+  exact eval_X_mul_one_add_X_nonpos_of_mem_Icc (hroot_lo x hx') (hroot_hi x hx')
 
 /-- Every in-range Brändén binomial-basis image splits over the reals. -/
 theorem brandenBasisImage_splits :
@@ -157,24 +136,18 @@ theorem brandenBasisImage_endpoint_identity :
       X * brandenBasisImage (R := ℝ) n 0 =
         (X + 1) * brandenBasisImage n n := by
   intro n hn
-  induction n with
-  | zero => lia
-  | succ n ih =>
-      by_cases hn0 : n = 0
-      · subst n
-        rw [brandenBasisImage_succ_zero, brandenBasisImage_succ_succ,
-          brandenBasisImage_zero]
-        simp [brandenEulerStep]
-        ring
-      · have ihn := ih (by lia)
-        rw [brandenBasisImage_succ_zero, brandenBasisImage_succ_succ]
-        have hder := congrArg Polynomial.derivative ihn
-        simp only [Polynomial.derivative_mul, Polynomial.derivative_X,
-          Polynomial.derivative_add, Polynomial.derivative_one] at hder
-        norm_num at hder
-        simp only [brandenEulerStep]
-        norm_num [map_one]
-        linear_combination X * (X + 1) * hder
+  induction n, hn using Nat.le_induction with
+  | base =>
+      rw [brandenBasisImage_one_zero, brandenBasisImage_one_one]
+      ring
+  | succ n hn ih =>
+      rw [brandenBasisImage_succ_zero, brandenBasisImage_succ_succ]
+      have hder := congrArg Polynomial.derivative ih
+      simp only [Polynomial.derivative_mul, Polynomial.derivative_X,
+        Polynomial.derivative_add, Polynomial.derivative_one] at hder
+      simp only [brandenEulerStep]
+      norm_num [map_one] at hder ⊢
+      linear_combination X * (X + 1) * hder
 
 theorem brandenBasisImage_endpoint_strictInterl (n : ℕ) (hn : 1 ≤ n) :
     StrictInterl (brandenBasisImage (R := ℝ) n 0) (brandenBasisImage n n) := by

@@ -220,25 +220,20 @@ private theorem branchPolynomial_nonneg_of_root {c u v : ℝ} (hc : 0 < c) (hv :
     (hvu : v ≤ u) (hrel : branchPolynomial c v = 0) : 0 ≤ branchPolynomial c u := by
   have hv0 : 0 < v := by nlinarith
   have hu0 : 0 < u := by linarith
-  have hcu : 1 ≤ c * u := by nlinarith
-  have hQ : 0 < 2 * c * u ^ 4 * v ^ 4 + 4 * c * u ^ 3 * v ^ 3 + 2 * c * u ^ 3 * v
-      + 2 * c * u ^ 2 * v ^ 2 + 2 * c * u * v ^ 3 - 2 * u ^ 3 * v ^ 2 + u ^ 3
-      - 2 * u ^ 2 * v ^ 3 + u ^ 2 * v + u * v ^ 2 + v ^ 3 := by
-    have h1 : u ^ 3 * v ^ 2 ≤ c * u ^ 3 * v ^ 3 := by
-      nlinarith [mul_le_mul_of_nonneg_right hv (by positivity : (0 : ℝ) ≤ u ^ 3 * v ^ 2)]
-    have h2 : u ^ 2 * v ^ 3 ≤ u ^ 3 * v ^ 2 := by
-      nlinarith [mul_pos (pow_pos hu0 2) (pow_pos hv0 2)]
-    have hp : 0 < 2 * c * u ^ 4 * v ^ 4 + 2 * c * u ^ 3 * v + 2 * c * u ^ 2 * v ^ 2
-        + 2 * c * u * v ^ 3 + u ^ 3 + u ^ 2 * v + u * v ^ 2 + v ^ 3 := by positivity
-    nlinarith [h1, h2, hp]
-  have hid : v ^ 4 * branchPolynomial c u - u ^ 4 * branchPolynomial c v
-      = (u - v) * (2 * c * u ^ 4 * v ^ 4 + 4 * c * u ^ 3 * v ^ 3 + 2 * c * u ^ 3 * v
-        + 2 * c * u ^ 2 * v ^ 2 + 2 * c * u * v ^ 3 - 2 * u ^ 3 * v ^ 2 + u ^ 3
-        - 2 * u ^ 2 * v ^ 3 + u ^ 2 * v + u * v ^ 2 + v ^ 3) := by
-    unfold branchPolynomial; ring
+  obtain ⟨Q, hQ, hid⟩ : ∃ Q : ℝ, 0 < Q ∧
+      v ^ 4 * branchPolynomial c u - u ^ 4 * branchPolynomial c v = (u - v) * Q := by
+    refine ⟨(2 * c * u ^ 4 * v ^ 4 + 2 * c * u ^ 3 * v + 2 * c * u ^ 2 * v ^ 2
+      + 2 * c * u * v ^ 3 + u ^ 3 + u ^ 2 * v + u * v ^ 2 + v ^ 3) +
+      (4 * c * u ^ 3 * v ^ 3 - 2 * u ^ 3 * v ^ 2 - 2 * u ^ 2 * v ^ 3),
+      add_pos_of_pos_of_nonneg (by positivity) ?_, ?_⟩
+    · nlinarith [mul_le_mul_of_nonneg_right hv (by positivity : (0 : ℝ) ≤ u ^ 3 * v ^ 2),
+        mul_pos (pow_pos hu0 2) (pow_pos hv0 2),
+        mul_nonneg (sub_nonneg.2 hvu) (by positivity : (0 : ℝ) ≤ u ^ 2 * v ^ 2)]
+    · unfold branchPolynomial
+      ring
   rw [hrel] at hid
-  have : 0 ≤ v ^ 4 * branchPolynomial c u := by nlinarith [mul_nonneg (sub_nonneg.mpr hvu) hQ.le]
-  exact nonneg_of_mul_nonneg_right this (by positivity)
+  exact nonneg_of_mul_nonneg_right (by nlinarith [mul_nonneg (sub_nonneg.mpr hvu) hQ.le])
+    (by positivity : 0 < v ^ 4)
 
 /-- Smaller cosines have larger radii on the positive branch. -/
 theorem lt_of_branchPolynomial_eq_zero {c₁ c₂ u₁ u₂ : ℝ} (hc₂0 : 0 < c₂) (hk₂ : 1 ≤ c₂ * u₂)

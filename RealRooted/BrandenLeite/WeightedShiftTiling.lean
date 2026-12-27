@@ -172,21 +172,12 @@ theorem weightedShiftTilingRow_succ_eq
         X * ∑ j : Fin (N + 1),
           C (markedShiftKernel as N r s.succ j) *
             weightedShiftTilingRow b as N r j := by
-  have hsucc := weightedShiftTilingRow_eq_global b as N hr s.succ
-  have hpred := weightedShiftTilingRow_eq_global b as N hr s.castSucc
-  have hG0 : weightedGreenKernel b N s.succ 0 =
-      b (s.val + 1) * weightedGreenKernel b N s.castSucc 0 := by
-    rw [weightedGreenKernel_apply_succ]
-    simp
-  have hGK (j : Fin (N + 1)) :
-      (weightedGreenKernel b N * markedShiftKernel as N r) s.succ j =
-        markedShiftKernel as N r s.succ j + b (s.val + 1) *
-          (weightedGreenKernel b N * markedShiftKernel as N r)
-            s.castSucc j :=
-    weightedGreenKernel_mul_apply_succ b s (markedShiftKernel as N r) j
-  rw [hsucc, hpred, hG0]
-  simp_rw [hGK, map_add, map_mul, add_mul, mul_assoc]
+  rw [weightedShiftTilingRow_eq_global b as N hr s.succ,
+    weightedShiftTilingRow_eq_global b as N hr s.castSucc,
+    weightedGreenKernel_apply_succ]
+  simp_rw [weightedGreenKernel_mul_apply_succ, map_add, map_mul, add_mul, mul_assoc]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+  simp
   ring
 
 /-- The finite recurrence with the marked-kernel entries resolved into their

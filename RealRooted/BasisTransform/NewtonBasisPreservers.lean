@@ -327,23 +327,14 @@ theorem _root_.RealRooted.NewtonPreservesNonposRootedUpTo.of_parametersAffineUpT
   obtain ⟨h, hh, hc⟩ := hc
   intro p hpdeg hproots
   let d : ℕ → ℝ := fun j => c 0 + (j : ℝ) * h
-  have hbasis : ∀ n ∈ p.support,
-      newtonBasisPolynomial c n = newtonBasisPolynomial d n := by
-    intro n hn
-    unfold newtonBasisPolynomial
-    apply Finset.prod_congr rfl
-    intro j hj
-    have hnN : n ≤ N := (le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hn)).trans hpdeg
-    have hjN : j < N := (Finset.mem_range.mp hj).trans_le hnN
-    rw [hc j hjN]
-  have htransform : newtonBasisTransform c p = newtonBasisTransform d p := by
-    change basisTransform (newtonBasisPolynomial c) p =
-      basisTransform (newtonBasisPolynomial d) p
-    exact basisTransform_eq_of_eq_on_support hbasis
-  rw [htransform]
+  have hbasis : ∀ n ∈ p.support, newtonBasisPolynomial c n = newtonBasisPolynomial d n :=
+    fun n hn => Finset.prod_congr rfl fun j hj => by
+      rw [hc j ((Finset.mem_range.mp hj).trans_le
+        ((le_natDegree_of_ne_zero (Polynomial.mem_support_iff.mp hn)).trans hpdeg))]
+  rw [show newtonBasisTransform c p = newtonBasisTransform d p from
+    basisTransform_eq_of_eq_on_support hbasis]
   exact NewtonPreservesNonposRooted.of_parametersAffine
-    (show NewtonParametersAffine d from ⟨h, hh, fun j => by simp [d]⟩)
-    p hproots
+    (show NewtonParametersAffine d from ⟨h, hh, fun j => by simp [d]⟩) p hproots
 
 /-- Through degree `N ≥ 2`, repeated-root tests are equivalent to affine
 Newton parameters through index `N - 1`. -/

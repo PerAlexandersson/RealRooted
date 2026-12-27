@@ -130,27 +130,10 @@ private theorem oneSubPderivList_sub_le
 private theorem pderiv_eq_zero_of_isHomogeneous_zero
     {σ : Type*} {H : MvPolynomial σ ℝ} (hH : H.IsHomogeneous 0) (i : σ) :
     MvPolynomial.pderiv i H = 0 := by
-  classical
-  ext m
-  rw [MvPolynomial.coeff_pderiv]
-  by_cases hcoeff : H.coeff (m + Finsupp.single i 1) = 0
-  · simp [hcoeff]
-  · have hmem : m + Finsupp.single i 1 ∈ H.support :=
-      MvPolynomial.mem_support_iff.mpr hcoeff
-    have hhom := hH.degree_eq_sum_deg_support hmem
-    have hsumzero :
-        ∑ x ∈ (m + Finsupp.single i 1).support,
-          ((m + Finsupp.single i 1 : σ →₀ ℕ) x) = 0 := hhom.symm
-    have hi : i ∈ (m + Finsupp.single i 1).support := by
-      rw [Finsupp.mem_support_iff]
-      simp
-    have hzero := (Finset.sum_eq_zero_iff_of_nonneg (fun x _ =>
-      (show (0 : ℕ) ≤ (m + Finsupp.single i 1 : σ →₀ ℕ) x by
-        exact Nat.zero_le _))).mp hsumzero
-    have hfalse : False := by
-      have hi0 := hzero i hi
-      simp at hi0
-    exact hfalse.elim
+  by_cases h : H = 0
+  · simp [h]
+  · rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp (hH.totalDegree h)]
+    simp
 
 private theorem oneSubPderiv_isHomogeneous_zero
     {σ : Type*} {H : MvPolynomial σ ℝ} (hH : H.IsHomogeneous 0) (i : σ) :

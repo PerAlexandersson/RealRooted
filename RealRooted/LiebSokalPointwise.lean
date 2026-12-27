@@ -32,23 +32,16 @@ theorem _root_.Polynomial.derivative_eval_div_eval_im_neg
     (hdegree : p.natDegree ≠ 0) {z : ℂ} (hz : 0 < z.im) :
     (p.derivative.eval z / p.eval z).im < 0 := by
   have hpz : p.eval z ≠ 0 := hp z hz
-  have hpne : p ≠ 0 := fun hzero => hpz (by simp [hzero])
   have hsplits : p.Splits := IsAlgClosed.splits p
-  have hroots_ne : p.roots ≠ 0 := hsplits.roots_ne_zero hdegree
-  have hroots_im : ∀ r ∈ p.roots, r.im ≤ 0 := by
-    exact fun r hr => le_of_not_gt fun hrpos => hp r hrpos ((Polynomial.mem_roots hpne).mp hr)
-  let S : Multiset ℂ := p.roots.map fun r => 1 / (z - r)
-  have hS_ne : S ≠ 0 := by simp [S, hroots_ne]
-  have hS_im (u : ℂ) (hu : u ∈ S) : u.im < 0 := by
-    simp only [S, Multiset.mem_map] at hu
-    obtain ⟨r, hr, rfl⟩ := hu
-    exact Complex.one_div_sub_im_neg ((hroots_im r hr).trans_lt hz)
-  have hsum_im : S.sum.im < 0 := by
-    have hmap : S.sum.im = (S.map fun u => u.im).sum := by
-      simpa using map_multiset_sum Complex.imAddGroupHom S
-    rw [hmap]
-    simpa using Multiset.sum_lt_sum_of_nonempty hS_ne hS_im
-  rwa [hsplits.eval_derivative_div_eval_of_ne_zero hpz]
+  have hpne : p ≠ 0 := fun hzero => hpz (by simp [hzero])
+  have hlt : ∀ r ∈ p.roots, (1 / (z - r)).im < (fun _ => (0 : ℝ)) r := fun r hr =>
+    Complex.one_div_sub_im_neg
+      ((le_of_not_gt fun h => hp r h ((Polynomial.mem_roots hpne).mp hr)).trans_lt hz)
+  have hsum := Multiset.sum_lt_sum_of_nonempty (hsplits.roots_ne_zero hdegree) hlt
+  rw [hsplits.eval_derivative_div_eval_of_ne_zero hpz]
+  change Complex.imAddGroupHom _ < 0
+  rw [map_multiset_sum, Multiset.map_map]
+  exact hsum.trans_eq (by simp)
 
 /-- The logarithmic derivative of a polynomial with no roots in the open
 upper half-plane has nonpositive imaginary part there. -/

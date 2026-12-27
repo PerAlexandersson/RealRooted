@@ -142,24 +142,17 @@ theorem algebraicSymbol_degreeBoxInclusion {σ : Type*} [Fintype σ] (κ : σ �
       ∏ i, (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i) :
         MvPolynomial (σ ⊕ σ) R) ^ κ i := by
   classical
-  have hterm : ∀ m : {m : σ →₀ ℕ // ∀ i, m i ≤ κ i},
-      MvPolynomial.C (MvPolynomial.boxChoose κ m.1 : R) *
-          MvPolynomial.rename Sum.inl
-            (degreeBoxInclusion (R := R) κ (MvPolynomial.basisDegreeOfLE κ m)) *
-        MvPolynomial.rightComplementMonomial κ m.1 =
-      ∏ i, (MvPolynomial.X (Sum.inl i) ^ (m.1 i) * MvPolynomial.X (Sum.inr i) ^ (κ i - m.1 i) *
-        ((κ i).choose (m.1 i) : MvPolynomial (σ ⊕ σ) R)) := by
-    intro m
-    simp only [degreeBoxInclusion, LinearMap.coe_mk, AddHom.coe_mk,
-      MvPolynomial.coe_basisDegreeOfLE, MvPolynomial.boxChoose,
-      MvPolynomial.rightComplementMonomial, MvPolynomial.monomial_eq, MvPolynomial.C_1, one_mul,
-      Finsupp.prod_fintype _ _ (fun i => pow_zero _), map_prod, map_pow, MvPolynomial.rename_X,
-      Nat.cast_prod, Finset.prod_mul_distrib, map_natCast]
-    ring
-  rw [MvPolynomial.algebraicSymbol, Finset.sum_congr rfl fun m _ => hterm m]
+  rw [MvPolynomial.algebraicSymbol]
   simp_rw [add_pow, ← Fin.sum_univ_eq_sum_range]
   rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
-  exact Fintype.sum_equiv (MvPolynomial.degreeOfLEIndexEquiv κ) _ _ fun m => rfl
+  refine Fintype.sum_equiv (MvPolynomial.degreeOfLEIndexEquiv κ) _ _ fun m => ?_
+  simp only [degreeBoxInclusion, LinearMap.coe_mk, AddHom.coe_mk,
+    MvPolynomial.coe_basisDegreeOfLE, MvPolynomial.boxChoose,
+    MvPolynomial.rightComplementMonomial, MvPolynomial.monomial_eq, MvPolynomial.C_1, one_mul,
+    Finsupp.prod_fintype _ _ (fun i => pow_zero _), map_prod, map_pow, MvPolynomial.rename_X,
+    Nat.cast_prod, Finset.prod_mul_distrib, map_natCast, MvPolynomial.degreeOfLEIndexEquiv,
+    Equiv.coe_fn_mk]
+  ring
 
 /-- The symbol of `∂_q^j` on a degree box with `κ q = n`: the derivative only hits the
 `q`-th factor of `∏ i, (x_i + y_i) ^ κ i`. -/

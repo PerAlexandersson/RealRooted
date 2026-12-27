@@ -274,24 +274,19 @@ private lemma Wseq_splits {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
   let b' : ℕ → ℝ := fun k => b + 1 / (k + 1)
   let p : ℕ → ℝ[X] := fun k => Wseq a (b' k) c d n
   have hb'tend : Filter.Tendsto b' Filter.atTop (nhds b) := by
-    simpa [b'] using tendsto_const_nhds.add
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hhom : Complex.ofRealHom = algebraMap ℝ ℂ := by ext; rfl
-  have hlimit := Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
+    simpa [b'] using tendsto_const_nhds.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  refine (Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
     (p := p) (p₀ := Wseq a b c d n) (N := n)
     (fun k => (Wseq_deg a (b' k) c d n).1)
     (fun k => Or.inr (Wseq_splits_of_lt ha (by dsimp [b']; positivity) hc hd (by
-      have hk : 0 < (1 : ℝ) / (k + 1) := by positivity
       dsimp [b']
-      nlinarith [mul_pos hk hc]) n))
-    (fun z => by
-      rw [hhom]
-      have ht := (Wseq_continuous a c d z n).continuousAt.tendsto.comp hb'tend
-      simpa only [p, Function.comp_def, aeval_def, eval₂_eq_eval_map] using ht)
-  rcases hlimit with hzero | hsplits
-  · exact (pow_ne_zero _ ha.ne') (by
-      simpa [hzero] using (Wseq_leadingCoeff ha.ne' b c d n).symm) |>.elim
-  · exact hsplits
+      nlinarith [mul_pos (show (0 : ℝ) < 1 / (k + 1) by positivity) hc]) n))
+    fun z => by
+      simpa only [p, Function.comp_def, aeval_def, eval₂_eq_eval_map,
+        show Complex.ofRealHom = algebraMap ℝ ℂ from rfl] using
+        (Wseq_continuous a c d z n).continuousAt.tendsto.comp hb'tend).resolve_left
+    fun hzero => ?_
+  simpa [hzero, ha.ne'] using (Wseq_leadingCoeff ha.ne' b c d n).symm
 
 /-- Wang–Zhang, arXiv:1712.06105, Theorem 2.1 (sufficiency; RealRooted issue #2067).
 For `a, b, c, d > 0` with `a d ≤ b c`, every row of `W₀ = 1`, `W₁ = X`,

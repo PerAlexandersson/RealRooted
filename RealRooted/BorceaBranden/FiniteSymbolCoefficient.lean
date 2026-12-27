@@ -86,15 +86,10 @@ theorem applyMonomialDifferential_indicator_monomial
   classical
   rw [← applyMonomialDifferentialAlong_differentialVariableOrder,
     applyMonomialDifferentialAlong_indicator_eq_foldl]
-  let l := (differentialVariableOrder sigma).filter
-    (fun i => decide (i ∈ s))
-  have hl : l.Nodup := (nodup_differentialVariableOrder sigma).filter _
-  have hfinset : l.toFinset = s := by
-    ext i
-    simp [l]
-  have h := foldl_pderiv_indicator_monomial l hl t c
-  rw [hfinset] at h
-  simpa [l] using h
+  have h := foldl_pderiv_indicator_monomial ((differentialVariableOrder sigma).filter (· ∈ s))
+    ((nodup_differentialVariableOrder sigma).filter _) t c
+  rwa [show ((differentialVariableOrder sigma).filter (· ∈ s)).toFinset = s by
+    simp [Finset.ext_iff]] at h
 
 /-- Specializing the right variable block to zero is Mathlib's operation that
 kills every monomial involving a variable outside the left block. -/

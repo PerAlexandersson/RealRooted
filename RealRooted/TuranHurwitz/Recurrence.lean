@@ -125,26 +125,16 @@ theorem turan_zero_one (c : Parameters) :
 theorem aeval_turan_zero_one_ne_zero {c : Parameters} (hc : c.Admissible) (z : ℂ)
     (hz : -c.lam < z.re) : aeval z (turan 0 1 (family c)) ≠ 0 := by
   have hq : 0 < (z + (c.lam : ℂ)).re := by simpa using (show 0 < z.re + c.lam by linarith)
-  have hq0 : z + (c.lam : ℂ) ≠ 0 := by
-    intro heq
-    rw [heq] at hq
-    exact (lt_irrefl 0) hq
   have hs : (c.b₁ + c.b₂ + c.tau * c.a₂ : ℂ) ≠ 0 := by exact_mod_cast hc.numerator_pos.ne'
   have hlin : 0 < ((c.a₁ : ℂ) + (c.b₁ : ℂ) * (z + (c.lam : ℂ))).re := by
     simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
       zero_mul, sub_zero]
-    by_cases hb : c.b₁ = 0
-    · have := hc.slope_pos
-      simp only [hb, zero_mul, add_zero] at this ⊢
-      exact this
-    · have hbpos := lt_of_le_of_ne hc.b₁_nonneg (Ne.symm hb)
-      nlinarith [hc.a₁_nonneg, mul_pos hbpos hq]
-  have hlin0 : (c.a₁ : ℂ) + (c.b₁ : ℂ) * (z + (c.lam : ℂ)) ≠ 0 := by
-    intro heq
-    rw [heq] at hlin
-    exact (lt_irrefl 0) hlin
+    rcases hc.b₁_nonneg.eq_or_lt with hb | hb
+    · simpa [← hb] using hc.slope_pos
+    · nlinarith [hc.a₁_nonneg, mul_pos hb hq]
   simpa [turan_zero_one, shiftedVariable] using
-    mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr hs) hq0) hlin0
+    mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr hs) (Complex.ne_zero_of_re_pos hq))
+      (Complex.ne_zero_of_re_pos hlin)
 
 /-- In particular, the first Turán polynomial is nonzero. -/
 theorem turan_zero_one_ne_zero {c : Parameters} (hc : c.Admissible) :

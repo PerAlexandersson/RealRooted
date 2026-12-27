@@ -191,23 +191,14 @@ theorem affineLevel_add_three (α lam h : ℝ) (n : ℕ) :
       (C 3 + C (2 * lam) * X) * affineLevel α lam h (n + 2) -
         (C 3 + C (2 * lam) * X) * affineLevel α lam h (n + 1) +
           affineLevel α lam h n := by
-  have hn3 : ((n + 3 : ℕ) : ℤ) = (n : ℤ) + 1 + 2 := by
-    norm_num
-    ring
-  have hn2 : ((n + 2 : ℕ) : ℤ) = (n : ℤ) + 2 := by norm_num
-  have hn1 : ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by norm_num
-  have hn2' : (n : ℤ) + 1 + 1 = ((n + 2 : ℕ) : ℤ) := by
-    rw [hn2]
-    ring
-  have hrec2 : T ℝ (n + 2 : ℕ) = 2 * X * T ℝ (n + 1 : ℕ) - T ℝ n := by rw [hn2, T_add_two, hn1]
-  have hrec3 : T ℝ (n + 3 : ℕ) =
-      2 * X * T ℝ (n + 2 : ℕ) - T ℝ (n + 1 : ℕ) := by
-    rw [hn3, T_add_two, hn2', hn1]
+  have h2 := T_add_two ℝ (n : ℤ)
+  have h3 : T ℝ ((n : ℤ) + 3) = 2 * X * T ℝ ((n : ℤ) + 2) - T ℝ ((n : ℤ) + 1) := by
+    simpa [add_assoc, one_add_one_eq_two] using T_add_two ℝ ((n : ℤ) + 1)
   unfold affineLevel
-  rw [hrec3, hrec2]
+  push_cast
+  rw [h3, h2]
   simp only [Polynomial.sub_comp, Polynomial.mul_comp, Polynomial.C_comp,
-    Polynomial.X_comp, Polynomial.ofNat_comp, map_mul]
-  rw [map_ofNat Polynomial.C 2, map_ofNat Polynomial.C 3]
+    Polynomial.X_comp, Polynomial.ofNat_comp, map_mul, map_ofNat Polynomial.C]
   ring
 
 /-- The second-kind Chebyshev polynomial over `ℝ` splits. -/

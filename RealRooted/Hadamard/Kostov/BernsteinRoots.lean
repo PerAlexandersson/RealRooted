@@ -174,23 +174,17 @@ lemma bernOp_pow_roots_le (n : ℕ) (hn : 2 ≤ n) : ∀ (r : ℕ) (G : ℝ[X]),
       y < ((n - 1 : ℕ) : ℝ) / n) →
     ∃ s' : Finset ℝ, s.card ≤ s'.card ∧
       ∀ z ∈ s', G.eval z = 0 ∧ (1 : ℝ) / n < z ∧ z < ((n - 1 : ℕ) : ℝ) / n := by
-  have hn0 : n ≠ 0 := by lia
   have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
   have hlt1 : ((n - 1 : ℕ) : ℝ) / n < 1 := by rw [div_lt_one hn', Nat.cast_sub (by lia)]; simp
-  intro r
-  induction r with
-  | zero => intro G _ _ _ s hs; exact ⟨s, le_rfl, by simpa using hs⟩
-  | succ r ih =>
-    intro G h0 h1 hG s hs
-    rw [pow_succ, mul_apply_eq_comp] at hG hs
-    obtain ⟨s₁, hs₁, hs₁'⟩ := ih (bernOp n G) (by rw [bernOp_eval_zero, h0])
-      (by rw [bernOp_eval_one n hn0, h1]) hG s hs
-    have hBG : bernOp n G ≠ 0 := fun h => hG (by simp [h])
-    obtain ⟨s', hs', hs''⟩ := bernOp_roots_le n hn G h0 h1 hBG s₁ (by
-      intro y hy
-      obtain ⟨e1, e2, e3⟩ := hs₁' y hy
-      exact ⟨e1, lt_trans (by positivity) e2, e3.trans hlt1⟩)
-    exact ⟨s', hs₁.trans hs', hs''⟩
+  refine Nat.rec (fun G _ _ _ s hs => ⟨s, le_rfl, by simpa using hs⟩)
+    fun r ih G h0 h1 hG s hs => ?_
+  rw [pow_succ, mul_apply_eq_comp] at hG hs
+  obtain ⟨s₁, hs₁, hs₁'⟩ := ih (bernOp n G) (by rw [bernOp_eval_zero, h0])
+    (by rw [bernOp_eval_one n (by lia), h1]) hG s hs
+  obtain ⟨s', hs', hs''⟩ := bernOp_roots_le n hn G h0 h1 (fun h => hG (by simp [h])) s₁ fun y hy =>
+    let ⟨e1, e2, e3⟩ := hs₁' y hy
+    ⟨e1, lt_trans (by positivity) e2, e3.trans hlt1⟩
+  exact ⟨s', hs₁.trans hs', hs''⟩
 
 lemma eigPoly_eval_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) : (eigPoly n m).eval 0 = 0 :=
   eigen_eval_zero n _ _ (mu_lt_one n m hm hmn).ne (eigPoly_spec n m hm hmn).2.2

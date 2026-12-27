@@ -296,22 +296,12 @@ theorem appellKernelCoefficientMatrix_offDiagonal_eq_zero
     (m : ℕ) (b : ℝ) {c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
     ∀ a e : Fin (m + 1), a ≠ e →
       appellKernelCoefficientMatrix m b c d hc hd a e = 0 := by
-  let basis : Fin (m + 1) → ℝ[X] := fun a =>
-    shiftedJacobiMonic a (c - 1) (d - 1)
-  let operator := jacobiDifferentialOperatorLinearMap c (c + d)
-  let eigen : Fin (m + 1) → ℝ := fun a => -eigenvalue (c + d) a
-  have heigen : Function.Injective eigen := by
-    intro a e hae
-    apply Fin.ext
-    apply (eigenvalue_strictMono (by linarith : 0 < c + d)).injective
-    exact neg_injective hae
-  have hbasis : LinearIndependent ℝ basis :=
-    shiftedJacobiMonic_linearIndependent_fin (c - 1) (d - 1)
-      (by linarith) (by linarith) m
-  have hoperator : ∀ a, operator (basis a) = C (eigen a) * basis a :=
-    fun a => jacobiDifferentialOperatorLinearMap_shiftedJacobiMonic c d a
-  apply eigenCoefficient_diagonal_of_action_eq heigen hbasis hoperator
-  intro r z
+  have heigen : Function.Injective fun a : Fin (m + 1) => -eigenvalue (c + d) a :=
+    fun a e hae => Fin.ext <|
+      (eigenvalue_strictMono (by linarith : 0 < c + d)).injective (neg_injective hae)
+  refine eigenCoefficient_diagonal_of_action_eq heigen
+    (shiftedJacobiMonic_linearIndependent_fin (c - 1) (d - 1) (by linarith) (by linarith) m)
+    (fun a => jacobiDifferentialOperatorLinearMap_shiftedJacobiMonic c d a) fun r z => ?_
   rw [eigenKernelActionLeft_appellKernelCoefficientMatrix m b hc hd,
     eigenKernelActionRight_appellKernelCoefficientMatrix m b hc hd]
   exact eval_jacobiDifferentialOperator_appellJacobiKernel_eq m b hc hd

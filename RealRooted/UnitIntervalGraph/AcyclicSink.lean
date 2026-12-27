@@ -639,13 +639,7 @@ theorem acyclicSinkPolynomial_succ {m : ℕ} (a : Data (m + 1)) (q : ℝ) :
   simp_rw [a.sum_extensionMonomials]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum]
   congr 1
-  unfold insertionCorrection noSinkFromPolynomial
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro O hO
-  rw [a.noSinkFrom_left_iff]
-  by_cases hno : ∀ x ∈ a.lastEarlierNeighbors, ¬O.1.IsSink x <;>
-    simp [hno]
+  simp [insertionCorrection, noSinkFromPolynomial, Finset.mul_sum, a.noSinkFrom_left_iff]
 
 private theorem adj_same_left {v x y : Fin n}
     (hx : a.graph.Adj v x) (hy : a.graph.Adj v y)

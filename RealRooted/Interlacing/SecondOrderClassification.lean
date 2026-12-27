@@ -330,18 +330,11 @@ theorem secondOrderRay_tail_basisTransform_isPFPolynomial
         (fun n ↦ ((secondOrderRayOperatorₗ a b c d f : ℝ[X] → ℝ[X])^[n])
           (((secondOrderRayOperatorₗ a b c d f : ℝ[X] → ℝ[X])^[k]) g)) q) := by
   let L := secondOrderRayOperatorₗ a b c d f
-  have horbit : ∀ n : ℕ, IsPFPolynomial (((L : ℝ[X] → ℝ[X])^[n]) g) := by
-    intro n
-    induction n with
-    | zero => simpa using hg
-    | succ n ih =>
-        rw [Function.iterate_succ_apply']
-        have hpres := hshift 0 heta
-        simpa [L, secondOrderRayOperator_sub_const] using hpres _ ih
-  apply isPFPolynomial_basisTransform_iterate_of_shift_preservers
-    L g k (eta := eta) (horbit k) ?_ hq_pos hq_splits hq_roots
-  intro rho hrho p hp
-  simpa [L, secondOrderRayOperator_sub_const] using hshift rho hrho p hp
+  have hs : ∀ rho ≤ eta, ∀ {p : ℝ[X]}, IsPFPolynomial p → IsPFPolynomial (L p - C rho * p) :=
+    fun rho hrho p hp => by simpa [L, secondOrderRayOperator_sub_const] using hshift rho hrho p hp
+  exact isPFPolynomial_basisTransform_iterate_of_shift_preservers L g k (eta := eta)
+    (Set.MapsTo.iterate (s := {p : ℝ[X] | IsPFPolynomial p})
+      (fun p hp => by simpa using hs 0 heta hp) k hg) hs hq_pos hq_splits hq_roots
 
 /-- The residues of a successor-degree Lagrange expansion sum to the ratio of
 leading coefficients. -/

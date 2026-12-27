@@ -67,24 +67,15 @@ theorem amplitudeDenominator_eq {t b : ℝ} (hb : 0 < b)
     amplitudeDenominator t b = (b * scalarD t b ^ 2 : ℝ) * pairLambda t b *
       (pairLambda t b ^ 2 + (cofactorLinear t b : ℂ) * pairLambda t b +
         cofactorConstant t b) := by
-  have hd := (scalarD_pos (t := t) hb).ne'
-  have hH : scalarH t b = (2 * pairReal t b + cofactorLinear t b) * scalarD t b := by
-    dsimp [scalarH, cofactorLinear, scalarJ, pairReal]
-    field_simp
-    ring
-  have hL : scalarL t b =
-      (2 * pairReal t b * (2 * pairReal t b + cofactorLinear t b) +
-        cofactorConstant t b - b) * b * scalarD t b ^ 2 := by
-    dsimp [scalarL, scalarK, scalarH, cofactorLinear, scalarJ, cofactorConstant, pairReal]
-    field_simp
-    ring
-  unfold amplitudeDenominator
-  rw [hL, hH]
-  push_cast
+  have hd : (scalarD t b : ℂ) ≠ 0 := by exact_mod_cast (scalarD_pos (t := t) hb).ne'
+  have hb' : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
   have hquad := pairLambda_sq hab
-  push_cast at hquad
-  linear_combination -(b : ℂ) * (scalarD t b : ℂ) ^ 2 *
-    (pairLambda t b + 2 * (pairReal t b : ℂ) + (cofactorLinear t b : ℂ)) * hquad
+  simp only [amplitudeDenominator, scalarL, scalarK, scalarH, cofactorLinear, scalarJ,
+    cofactorConstant, pairReal] at hquad ⊢
+  push_cast at hquad ⊢
+  field_simp at hquad ⊢
+  linear_combination -(b : ℂ) * (pairLambda t b * scalarD t b + 4 * scalarA t b -
+    scalarD t b * scalarS t) * hquad
 
 
 /-- The numerator norm is exactly its cleared scalar expression. -/

@@ -417,20 +417,12 @@ theorem aeval_weightNewtonPolynomial_quasiJacobiCollocationMatrix_entry_pos_of_l
     0 < (aeval (quasiJacobiCollocationMatrix (N + 1) α β τ x)
       (weightNewtonPolynomial m δ (α + β + 2))) i j := by
   have hq : 2 ≤ N + 1 := by lia
-  let A := quasiJacobiCollocationMatrix (N + 1) α β τ x
-  let hA : A.IsHermitian :=
-    quasiJacobiCollocationMatrix_isHermitian hq hα hβ x hx hroot
-  have hs : 0 < α + β + 2 := by linarith
-  apply aeval_weightNewtonPolynomial_entry_pos_of_dimension_le A hA
-    (fun a b =>
-      (quasiJacobiCollocationMatrix_entry_pos hq hα hβ x hx hroot a b).le)
-    (quasiJacobiCollocationMatrix_sortedEigenvalues_strictAnti
-      hq hα hβ x hx hroot)
-    hm hδ hδ1 hs
-    (fun k => quasiJacobiCollocationMatrix_increasingEigenvalues
-      hq hα hβ x hx hroot k)
-    i j
-  exact quasiJacobiCollocationMatrix_entry_pos hq hα hβ x hx hroot i j
+  exact aeval_weightNewtonPolynomial_entry_pos_of_dimension_le _
+    (quasiJacobiCollocationMatrix_isHermitian hq hα hβ x hx hroot)
+    (fun a b => (quasiJacobiCollocationMatrix_entry_pos hq hα hβ x hx hroot a b).le)
+    (quasiJacobiCollocationMatrix_sortedEigenvalues_strictAnti hq hα hβ x hx hroot)
+    hm hδ hδ1 (by linarith) (quasiJacobiCollocationMatrix_increasingEigenvalues hq hα hβ x hx hroot)
+    i j (quasiJacobiCollocationMatrix_entry_pos hq hα hβ x hx hroot i j)
 
 private theorem eval_weightNewtonPolynomial_eq_kernelWeight_div_zero
     {m q : ℕ} {δ s : ℝ} (hm : q ≤ m) (hδ : 0 < δ) (hs : 0 < s)

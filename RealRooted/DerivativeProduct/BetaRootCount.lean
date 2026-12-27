@@ -292,16 +292,11 @@ theorem abs_rootCDF_betaProductPow_sub_le {β : ℝ} (hβ : 0 < β) (hβ1 : β �
         (n * f.natDegree)| ≤ 1 / (n : ℝ) := by
   have hb := abs_rootCDF_betaProductList_sub_le hβ hβ1 (D := f.natDegree)
     (N := n * f.natDegree) (fs := List.replicate n f) (hs := List.replicate n h)
-    (fun p hp => by have heq := List.eq_of_mem_replicate hp; subst p; exact ⟨hf, hfpos⟩)
-    (fun p hp => by have heq := List.eq_of_mem_replicate hp; subst p; exact ⟨hh, hhpos⟩)
+    (fun p hp => (List.eq_of_mem_replicate hp) ▸ ⟨hf, hfpos⟩)
+    (fun p hp => (List.eq_of_mem_replicate hp) ▸ ⟨hh, hhpos⟩)
     (by simp only [List.map_replicate, hdeg])
-    (by simp) (Nat.mul_pos (Nat.pos_of_ne_zero hn) (Nat.pos_of_ne_zero hd))
-    (fun p hp => (List.eq_of_mem_replicate hp) ▸ le_rfl) t
-  rw [betaProductList_replicate, betaProductList_replicate] at hb
-  have heq : (f.natDegree : ℝ) / (n * f.natDegree) = 1 / (n : ℝ) := by
-    have hdn : (f.natDegree : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd
-    have hnn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
-    field_simp
-  simpa only [Nat.cast_mul, heq] using hb
+    (by simp) (by positivity) (fun p hp => (List.eq_of_mem_replicate hp) ▸ le_rfl) t
+  have heq : (f.natDegree : ℝ) / (n * f.natDegree) = 1 / (n : ℝ) := by field_simp
+  simpa only [betaProductList_replicate, Nat.cast_mul, heq] using hb
 
 end RealRooted

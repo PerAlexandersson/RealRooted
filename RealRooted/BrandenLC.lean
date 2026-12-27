@@ -769,17 +769,12 @@ private lemma UV_eq_PhiD (p : ℝ[X]) (hs : p.Splits) (s : ℂ) :
   simp only [Set.mem_ofPred_eq, eval_mul, eval_pow, eval_X, eval_C]
   rw [Upol_eval, Vpol_eval p s hz0, PhiD_eval _ _ (Fpol_natDegree_le p hs s) hz0,
     eval_map_eq_prod p hs, eval_map_eq_prod p hs, Fpol, eval_multiset_prod, Multiset.map_map]
-  have key : (p.roots.map fun r : ℝ => s * z - (r : ℂ)).prod *
-      (p.roots.map fun r : ℝ => -s / z - (r : ℂ)).prod =
-      (p.roots.map (eval (z - z⁻¹) ∘ fun r : ℝ =>
-        C ((r : ℂ) ^ 2 - s ^ 2) + C (-(r : ℂ) * s) * X)).prod := by
-    rw [← Multiset.prod_map_mul]
-    congr 1
-    refine Multiset.map_congr rfl fun r _ => ?_
-    simp only [Function.comp_apply, eval_add, eval_C, eval_mul, eval_X]
+  have h (r : ℝ) : eval (z - z⁻¹) (C ((r : ℂ) ^ 2 - s ^ 2) + C (-(r : ℂ) * s) * X) =
+      (s * z - r) * (-s / z - r) := by
+    simp only [eval_add, eval_C, eval_mul, eval_X]
     field_simp
     ring
-  rw [← key]
+  simp only [Function.comp_def, h, Multiset.prod_map_mul]
   ring
 
 private lemma factor_ne_zero (r : ℝ) {s : ℂ} (hs : s ≠ 0) :

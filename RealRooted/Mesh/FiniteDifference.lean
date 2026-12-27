@@ -132,25 +132,16 @@ private theorem stablePencil_add_base_of_common_direction
     (hgf : IsUpperHalfPlaneStablePencil g f)
     (hhf : IsUpperHalfPlaneStablePencil h f) :
     IsUpperHalfPlaneStablePencil (g + h) f := by
-  intro z w hz hw
-  let F := (complexify f).eval z
-  let G := (complexify g).eval z
-  let H := (complexify h).eval z
-  have hF : F ≠ 0 :=
-    eval_complexify_ne_zero_of_splits_of_im_pos hfs hf0 hz
-  have hG : 0 ≤ (G / F).im := stablePencil_im_ratio_nonneg hf0 hfs hgf hz
-  have hH : 0 ≤ (H / F).im := stablePencil_im_ratio_nonneg hf0 hfs hhf hz
-  have hsum : (G + H) / F = G / F + H / F := by ring
-  have hmap : complexify (g + h) = complexify g + complexify h := by simp [complexify]
-  rw [hmap, eval_add]
-  change G + H + w * F ≠ 0
-  intro hzero
-  have hw_eq : w = -((G + H) / F) := by
-    rw [← neg_div]
-    apply (eq_div_iff hF).2
+  intro z w hz hw hzero
+  have hF := eval_complexify_ne_zero_of_splits_of_im_pos hfs hf0 hz
+  rw [show complexify (g + h) = complexify g + complexify h by simp [complexify], eval_add] at hzero
+  have hw_eq : w = -((complexify g).eval z / (complexify f).eval z +
+      (complexify h).eval z / (complexify f).eval z) := by
+    field_simp
     linear_combination hzero
-  rw [hw_eq, Complex.neg_im, hsum, Complex.add_im] at hw
-  linarith
+  rw [hw_eq, Complex.neg_im, Complex.add_im] at hw
+  linarith [stablePencil_im_ratio_nonneg hf0 hfs hgf hz,
+    stablePencil_im_ratio_nonneg hf0 hfs hhf hz]
 
 private theorem stablePencil_X_sub_C_mul_self
     {p : ℝ[X]} (hp0 : p ≠ 0) (hps : p.Splits) (α : ℝ) :

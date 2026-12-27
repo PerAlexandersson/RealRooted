@@ -245,24 +245,19 @@ theorem applyAsDifferentialOperator_eq_zero_or_splits {f g : ℝ[X]}
     (hg : g ≠ 0 ∧ g.Splits) :
     applyAsDifferentialOperator f g = 0 ∨
       (applyAsDifferentialOperator f g).Splits := by
-  have (p : ℝ[X]) (hp : p.Splits) : ∀ ⦃q : ℝ[X]⦄, q.Splits →
-      applyAsDifferentialOperator p q = 0 ∨ (applyAsDifferentialOperator p q).Splits := by
-    induction hp using Submonoid.closure_induction with
-    | mem x hx =>
-      intro q hq
-      rcases hx with ⟨a, rfl⟩ | ⟨a, rfl⟩
-      · exact applyAsDifferentialOperator_C_eq_zero_or_splits hq
-      · exact applyAsDifferentialOperator_X_add_C_eq_zero_or_splits hq
-    | one =>
-      intro q hq
-      simp [hq]
-    | mul x y _ _ ihx ihy =>
-      intro q hq
-      rw [applyAsDifferentialOperator_mul]
-      rcases ihy hq with hy | hy
-      · simp [hy]
-      · exact ihx hy
-  exact this f hf.2 hg.2
+  obtain ⟨-, hf⟩ := hf
+  obtain ⟨-, hg⟩ := hg
+  induction hf using Submonoid.closure_induction generalizing g with
+  | mem x hx =>
+    rcases hx with ⟨a, rfl⟩ | ⟨a, rfl⟩
+    · exact applyAsDifferentialOperator_C_eq_zero_or_splits hg
+    · exact applyAsDifferentialOperator_X_add_C_eq_zero_or_splits hg
+  | one => simp [hg]
+  | mul x y _ _ ihx ihy =>
+    rw [applyAsDifferentialOperator_mul]
+    rcases ihy hg with hy | hy
+    · simp [hy]
+    · exact ihx hy
 
 end HermitePoulain
 end RealRooted

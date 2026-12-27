@@ -118,20 +118,9 @@ theorem StrictInterl.derivative_eval_mul_derivative_outer_signs
       0 < g.derivative.eval r * f.derivative.eval r := by
   obtain ⟨hgr, hfr⟩ := hgf.derivative_eval_pos_of_roots_lt hg hf hd hr hright
   obtain ⟨hgl, hfl⟩ := hgf.derivative_eval_sign_of_lt_roots hg hf hd hl hleft
-  rw [pow_succ] at hgl
-  have hgneg : (-1 : ℝ) ^ g.natDegree * g.derivative.eval l < 0 := by nlinarith only [hgl]
-  have hprod := mul_neg_of_neg_of_pos hgneg hfl
-  have hsq : ((-1 : ℝ) ^ g.natDegree) ^ 2 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
-  have heq : ((-1 : ℝ) ^ g.natDegree * g.derivative.eval l) *
-      ((-1 : ℝ) ^ g.natDegree * f.derivative.eval l) =
-      g.derivative.eval l * f.derivative.eval l := by
-    calc
-      _ = ((-1 : ℝ) ^ g.natDegree) ^ 2 *
-          (g.derivative.eval l * f.derivative.eval l) := by ring
-      _ = _ := by rw [hsq, one_mul]
-  exact ⟨heq ▸ hprod, mul_pos hgr hfr⟩
+  refine ⟨?_, mul_pos hgr hfr⟩
+  rcases neg_one_pow_eq_or ℝ g.natDegree with h | h <;> rw [pow_succ, h] at hgl <;>
+    rw [h] at hfl <;> nlinarith
 
 /-- A separate derivative-lag summand has nonpositive root flux at both
 outer roots exactly when its coefficient is nonnegative at the smallest

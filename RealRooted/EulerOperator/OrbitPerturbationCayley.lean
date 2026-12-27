@@ -58,12 +58,7 @@ theorem cayleyEulerOrbit_succ {α : ℝ} (hα : 0 < α) (n : ℕ) :
   rw [centeredEulerOrbit_succ, centeredEulerStep_comp_two_mul_X_add_one]
   generalize (centeredEulerOrbit α n).comp (C 2 * X + C 1) = P at hdeg ⊢
   have hθ : (X * P.derivative).natDegree ≤ n := by
-    by_cases hP : P.derivative = 0
-    · simp [hP]
-    have hlt := natDegree_derivative_lt (p := P) fun h ↦ hP (derivative_of_natDegree_zero h)
-    have hX : (X : ℝ[X]).natDegree ≤ 1 := natDegree_X_le
-    have := natDegree_mul_le (p := (X : ℝ[X])) (q := P.derivative)
-    lia
+    simpa using (natDegree_C_mul_add_affine_mul_derivative_le P 0 0 1).trans hdeg
   rw [show (C 2 * X + C 1) * P + C (2 * α) * (X + 1) * (X * P.derivative) =
       C 2 * (X * P) + C 1 * P + C (2 * α) * (X * (X * P.derivative) + X * P.derivative) by ring]
   rw [cayleyTransform_add, cayleyTransform_add, cayleyTransform_C_mul, cayleyTransform_C_mul,

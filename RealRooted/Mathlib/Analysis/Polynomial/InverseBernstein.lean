@@ -263,20 +263,13 @@ private theorem abs_eval_le_abs_eval_critical_of_unique {p : ℝ[X]} {a b c x : 
   have hxy : p.eval x ^ 2 ≤ p.eval y ^ 2 := hmax hx
   by_cases hy0 : p.eval y = 0
   · rw [hy0] at hxy
-    simpa only [abs_eq_zero.mpr (by nlinarith : p.eval x = 0)] using abs_nonneg (p.eval c)
-  have hyint : y ∈ Ioo a b := by
-    constructor
-    · exact lt_of_le_of_ne hy.1 (by rintro rfl; exact hy0 ha)
-    · exact lt_of_le_of_ne hy.2 (by rintro rfl; exact hy0 hb)
+    exact (abs_eq_zero.mpr (by nlinarith)).trans_le (abs_nonneg _)
+  have hyint : y ∈ Ioo a b :=
+    ⟨lt_of_le_of_ne hy.1 fun h => hy0 (h ▸ ha), lt_of_le_of_ne hy.2 fun h => hy0 (h ▸ hb)⟩
   have hd := (hmax.isLocalMax (Icc_mem_nhds hyint.1 hyint.2)).hasDerivAt_eq_zero
     ((p.hasDerivAt y).pow 2)
-  have hcrit : p.derivative.eval y = 0 := by
-    norm_num only [Nat.cast_ofNat, Nat.reduceSub, pow_one] at hd
-    rcases mul_eq_zero.mp hd with h | h
-    · exact ((mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hy0) h).elim
-    · exact h
-  rw [hunique y hyint hcrit] at hxy
-  exact (sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).mp (by simpa only [sq_abs] using hxy)
+  rw [hunique y hyint (by simpa [hy0] using hd)] at hxy
+  exact sq_le_sq.mp hxy
 
 /-- Alternating values of size at least one force every interior critical value to have size at
 least one. -/

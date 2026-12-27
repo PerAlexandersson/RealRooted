@@ -101,20 +101,9 @@ theorem adjacentCount_ofFn_succ {α : Type*}
   induction n with
   | zero => simp
   | succ n ih =>
-      let initialWord : Fin (n + 1) → α := fun i => word i.castSucc
-      let last := word (Fin.last (n + 1))
-      have hword : Fin.snoc initialWord last = word :=
-        Fin.snoc_init_self word
-      rw [← hword, List.ofFn_succ']
-      simp only [Fin.snoc_castSucc, Fin.snoc_last]
-      rw [List.concat_eq_append]
-      change adjacentCount relation (List.ofFn initialWord ++ [last]) = _
-      rw [adjacentCount_append_singleton relation last
-          (List.ofFn initialWord) (by simp),
-        ih initialWord, Fin.sum_univ_castSucc]
-      simp only [List.getLast_ofFn_succ, Fin.snoc_castSucc,
-        Fin.succ_last, Fin.snoc_last, Fin.succ_castSucc,
-        initialWord, last]
+    rw [List.ofFn_succ', List.concat_eq_append,
+      adjacentCount_append_singleton _ _ _ (by simp), ih, Fin.sum_univ_castSucc]
+    simp only [List.getLast_ofFn_succ, Fin.succ_last, Fin.succ_castSucc]
 
 /-- Counting adjacent strict decreases is the canonical descent count `List.descentCount`. -/
 private theorem adjacentCount_eq_descentCount {α : Type*} [LinearOrder α]

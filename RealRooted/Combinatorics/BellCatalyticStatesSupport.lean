@@ -61,22 +61,15 @@ theorem bellSmallExp_succ (j n : ℕ) :
           bellSmallExp j (n - a) := by
   simp only [bellSmallExp, bellSmall_succ, Nat.factorial_succ, Nat.cast_mul,
     Nat.cast_add, Nat.cast_one, sum_div, mul_sum]
-  apply sum_congr rfl
-  intro a ha
-  have ha' : a ≤ n := by have := mem_range.mp ha; lia
+  refine sum_congr rfl fun a ha => ?_
   have hfac : (n.choose a : ℝ) * (a.factorial : ℝ) * ((n - a).factorial : ℝ) =
       (n.factorial : ℝ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial ha'
-  by_cases h : a + 1 < j
-  · rw [ite_eq_left h, ite_eq_left (by lia)]
-    have hna : ((n - a).factorial : ℝ) ≠ 0 := by positivity
-    have hn : (n.factorial : ℝ) ≠ 0 := by positivity
-    have ha0 : (a.factorial : ℝ) ≠ 0 := by positivity
-    have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
-    field_simp
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by have := mem_range.mp ha; lia)
+  simp only [show a < j - 1 ↔ a + 1 < j by lia]
+  split_ifs
+  · field_simp
     linear_combination bellSmall j (n - a) * hfac
-  · rw [ite_eq_right h, ite_eq_right (by lia)]
-    simp only [zero_mul, zero_div, mul_zero]
+  · simp
 
 /-- Restricted-exponential log-concavity applies to the actual small-block counts. -/
 theorem bellSmallExp_pos_logConcave {j : ℕ} (hj : 2 ≤ j) :

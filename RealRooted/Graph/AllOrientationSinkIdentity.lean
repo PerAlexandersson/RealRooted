@@ -279,13 +279,8 @@ theorem allOrientationSinkPolynomial_comp_X_add_one {V : Type u} [Fintype V]
   apply sum_congr rfl
   intro T _
   rw [← sum_filter, sum_const, nsmul_eq_mul, ← C_eq_natCast, card_sinks_superset]
-  have hE : allOrientationEdgeCount G = Fintype.card G.edgeSet := by
-    rw [allOrientationEdgeCount, Nat.card_eq_fintype_card]
-  have hdeg : ∀ v, allOrientationDegree G v = G.degree v := by
-    intro v
-    change Nat.card (G.neighborSet v) = G.degree v
-    rw [Nat.card_eq_fintype_card, G.card_neighborSet_eq_degree]
-  simp only [hE, hdeg]
+  simp only [allOrientationEdgeCount, SimpleGraph.natCardDegree, Nat.card_eq_fintype_card,
+    SimpleGraph.card_neighborSet_eq_degree]
   split_ifs
   · rw [C_mul, map_prod, mul_assoc]
   · simp
