@@ -319,25 +319,13 @@ lemma rdTransform_X_add_one_mul_succ (d : ℕ) (p : ℝ[X]) :
 lemma rdTransform_basis_term (d n : ℕ) (a : ℝ) (hn : n ≤ d) :
     rdTransform d (C a * X ^ n * (X + 1) ^ (d - n)) = C a * X ^ (d - n) * (X + 1) ^ n := by
   simp only [rdTransform, mul_comp, pow_comp, add_comp, C_comp, X_comp, one_comp]
-  rw [show (-X - 1 : ℝ[X]) = -(X + 1) by ring,
-    show (-(X + 1) + 1 : ℝ[X]) = -X by ring]
-  have hsign : (-1 : ℝ) ^ d * ((-1) ^ n * (-1) ^ (d - n)) = 1 := by
+  rw [show (-X - 1 : ℝ[X]) = -(X + 1) by ring, show (-(X + 1) + 1 : ℝ[X]) = -X by ring,
+    neg_pow (X + 1 : ℝ[X]), neg_pow (X : ℝ[X])]
+  have hsign : (-1 : ℝ[X]) ^ d * ((-1) ^ n * (-1) ^ (d - n)) = 1 := by
     rw [← pow_add, Nat.add_sub_of_le hn, ← pow_add, ← two_mul, pow_mul]
-    norm_num
-  have hneg (q : ℝ[X]) (m : ℕ) : (-q) ^ m = C ((-1 : ℝ) ^ m) * q ^ m := by
-    rw [neg_pow, show (-1 : ℝ[X]) = C (-1 : ℝ) by simp, Polynomial.C_pow]
-  rw [hneg, hneg]
-  calc
-    C ((-1 : ℝ) ^ d) *
-          (C a * (C ((-1 : ℝ) ^ n) * (X + 1) ^ n) *
-            (C ((-1 : ℝ) ^ (d - n)) * X ^ (d - n))) =
-        (C ((-1 : ℝ) ^ d) *
-          (C ((-1 : ℝ) ^ n) * C ((-1 : ℝ) ^ (d - n))) * C a) *
-            X ^ (d - n) * (X + 1) ^ n := by ring
-    _ = C (((-1 : ℝ) ^ d * ((-1) ^ n * (-1) ^ (d - n))) * a) *
-          X ^ (d - n) * (X + 1) ^ n := by
-      rw [← Polynomial.C_mul, ← Polynomial.C_mul, ← Polynomial.C_mul]
-    _ = C a * X ^ (d - n) * (X + 1) ^ n := by rw [hsign, one_mul]
+    simp
+  simp only [map_pow, map_neg, map_one]
+  linear_combination (C a * X ^ (d - n) * (X + 1) ^ n) * hsign
 
 lemma rdTransform_fPolynomial (d : ℕ) (h : ℝ[X]) :
     rdTransform d (fPolynomial d h) = fPolynomial d (idTransform d h) := by

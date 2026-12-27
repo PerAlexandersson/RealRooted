@@ -360,18 +360,12 @@ theorem pairHasCommonInterleaver_of_sameDegree_rootCrossing
           (rootSeqDesc f).getD j 0 ≤ (rootSeqDesc g).getD (j - 1) 0)) :
     ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h := by
   obtain ⟨hc1, hc2⟩ := hcross
-  have hlenf : (rootSeqDesc f).length = f.natDegree := rootSeqDesc_length hf_split
-  have hleng : (rootSeqDesc g).length = g.natDegree := rootSeqDesc_length hg_split
+  rw [← rootSeqDesc_length hf_split] at hc1 hc2
   refine pairHasCommonInterleaver_of_sameDegree_slotIntersections
-    hf hg hf_split hg_split hdeg ?_
-  intro j _
-  exact
-    rootSlotInterval_inter_nonempty_of_sameDegree_crossing
-      (rootSeqDesc f) (rootSeqDesc g) rootSeqDesc_pairwise rootSeqDesc_pairwise
-      (by rw [hleng, hlenf, hdeg])
-      (fun k hk1 hk2 => hc1 k hk1 (by rw [hlenf] at hk2; exact hk2))
-      (fun k hk1 hk2 => hc2 k hk1 (by rw [hlenf] at hk2; exact hk2))
-      j _ _
+    hf hg hf_split hg_split hdeg fun j _ => ?_
+  exact rootSlotInterval_inter_nonempty_of_sameDegree_crossing
+    (rootSeqDesc f) (rootSeqDesc g) rootSeqDesc_pairwise rootSeqDesc_pairwise
+    (by rw [rootSeqDesc_length hf_split, rootSeqDesc_length hg_split, hdeg]) hc1 hc2 j _ _
 
 /-- A same-degree pair of split polynomials whose upper root counts differ by at
 most one at every common non-root threshold has a common interleaver. -/

@@ -148,21 +148,12 @@ theorem rMat_decomp (i j : ℕ) :
       + (if j = 1 then (3 - aConst) * coeff (i + 2) (qS * fS) else 0)
       + ∑ k ∈ Finset.range (i + 1), (eulerRatio (k + 2) - aConst) * alpha (i + 2) (k + 2) *
           phi j (k + 2) := by
-  have hm : rMat i j =
-      ∑ k ∈ Finset.range (i + 3), eulerRatio k * alpha (i + 2) k * phi j k := by
-    rw [rMat, mMat]; rfl
-  have split3 : ∀ f : ℕ → ℝ, ∑ k ∈ Finset.range (i + 3), f k =
-      f 0 + f 1 + ∑ k ∈ Finset.range (i + 1), f (k + 2) := by
-    intro f
-    rw [show i + 3 = i + 1 + 1 + 1 by ring, Finset.sum_range_succ', Finset.sum_range_succ']
-    ring
-  rw [hm, ← sum_alpha_mul_phi, show i + 2 + 1 = i + 3 by ring, split3, split3]
-  rw [phi_zero, phi_one, eulerRatio_zero, eulerRatio_one, alpha_zero_eq, alpha_one_eq]
-  have hsplit : ∀ k ∈ Finset.range (i + 1), eulerRatio (k + 2) * alpha (i + 2) (k + 2) *
-      phi j (k + 2) = aConst * (alpha (i + 2) (k + 2) * phi j (k + 2)) +
-        (eulerRatio (k + 2) - aConst) * alpha (i + 2) (k + 2) * phi j (k + 2) :=
-    fun k _ => by ring
-  rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib, ← Finset.mul_sum]
+  have hm : rMat i j = aConst * coeff (i + 2) (hS * X ^ j) + ∑ k ∈ Finset.range (i + 3),
+      (eulerRatio k - aConst) * alpha (i + 2) k * phi j k := by
+    rw [← sum_alpha_mul_phi, Finset.mul_sum, ← Finset.sum_add_distrib, rMat, mMat]
+    exact Finset.sum_congr rfl fun k _ => by rw [phi]; ring
+  rw [hm, Finset.sum_range_succ' _ (i + 2), Finset.sum_range_succ' _ (i + 1), phi_zero, phi_one,
+    eulerRatio_zero, eulerRatio_one, alpha_zero_eq, alpha_one_eq]
   split_ifs with h0 h1 h1 <;> first | lia | ring
 
 end RealRooted.CenteredEulerian

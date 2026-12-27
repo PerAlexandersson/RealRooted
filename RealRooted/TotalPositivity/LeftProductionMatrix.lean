@@ -357,23 +357,18 @@ private theorem product_apply_eq_zero_of_lt
     (hsi : s ≤ i) (hji : j < i) (hilen : i < s + len) :
     product q n s len (n + i) j = 0 := by
   induction len generalizing s i j with
-  | zero => exfalso; lia
+  | zero => lia
   | succ len ih =>
       by_cases his : i = s
       · subst i
         simpa [show n + s ≠ j by lia] using
           product_apply_prefix q n s (len + 1) (n + s) j hji
-      · have hsi' : s + 1 ≤ i := by lia
-        rw [product_succ, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single (n + i)]
-        · rw [factor_apply_tail q n s (n + i) (n + i) (by lia)]
-          simp only [ite_true, one_mul]
-          exact ih (s + 1) i j hsi' hji (by lia)
+      · rw [product_succ, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single (n + i)]
+        · rw [factor_apply_tail q n s (n + i) (n + i) (by lia), ite_eq_left rfl, one_mul]
+          exact ih (s + 1) i j (by lia) hji (by lia)
         · intro k hk hki
-          have hfactor : factor q n s (n + i) k = 0 := by
-            rw [factor_apply_tail q n s (n + i) k (by lia)]
-            exact ite_eq_right (Ne.symm hki)
-          rw [hfactor, zero_mul]
-        · exact fun hnot => False.elim (hnot (Finset.mem_Icc.mpr ⟨by lia, le_rfl⟩))
+          rw [factor_apply_tail q n s (n + i) k (by lia), ite_eq_right (Ne.symm hki), zero_mul]
+        · exact fun hnot => (hnot (Finset.mem_Icc.mpr ⟨by lia, le_rfl⟩)).elim
 
 /-- The finite product in Theorem 1.4, of order `n + r + 1`. -/
 def finiteProduct (q : ℕ → ℕ → ℝ) (n r : ℕ) :

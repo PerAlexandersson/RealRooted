@@ -357,24 +357,19 @@ is the Perron root of A.
 theorem pft_irreducible {n : Type*} [Fintype n] [Nonempty n]
   {A : Matrix n n ℝ} (hA_irred : A.IsIrreducible) :
     ∃! (v : RealRooted.standardSimplex ℝ n), ∃ (r : ℝ), r > 0 ∧ A *ᵥ v.val = r • v.val := by
-  let B : Matrix n n ℝ := 1 + A
-  have hB_nonneg : ∀ i j, 0 ≤ B i j := fun i j => Matrix.one_add_apply_nonneg hA_irred.nonneg i j
-  have hB_prim : B.IsPrimitive :=
-    by simpa [B] using one_add_isPrimitive_of_irreducible hA_irred
-  obtain ⟨v, hv_unique⟩ := pft_primitive hB_prim hB_nonneg
+  have hB_prim : (1 + A).IsPrimitive := one_add_isPrimitive_of_irreducible hA_irred
+  obtain ⟨v, hv_unique⟩ := pft_primitive hB_prim
+    fun i j => Matrix.one_add_apply_nonneg hA_irred.nonneg i j
   obtain ⟨rB, hrB_pos, h_eig_B⟩ := hv_unique.1
-  let r : ℝ := rB - 1
-  have h_eig_A : A *ᵥ v.val = r • v.val := by
-    simpa [B, r] using mulVec_eq_sub_one_smul_of_one_add_mulVec h_eig_B
-  have hr_pos : 0 < r := by
-    exact sub_pos.mpr <| by
-      simpa [B] using one_lt_eigenvalue_one_add_of_irreducible hA_irred
-        (eigenvector_of_primitive_is_positive hB_prim hrB_pos h_eig_B v.2.1
-          (RealRooted.ne_zero_of_mem_standardSimplex v.2))
-        h_eig_B
-  refine ⟨v, ⟨r, hr_pos, h_eig_A⟩, ?_⟩
-  · intro v' ⟨r', hr'_pos, h_eig_A'⟩
-    exact (stdSimplex_eigenvector_eq_of_irreducible
-      (v := v) (w := v') hA_irred hr_pos hr'_pos h_eig_A h_eig_A').symm
+  have hr_pos : 0 < rB - 1 := sub_pos.mpr <|
+    one_lt_eigenvalue_one_add_of_irreducible hA_irred
+      (eigenvector_of_primitive_is_positive hB_prim hrB_pos h_eig_B v.2.1
+        (RealRooted.ne_zero_of_mem_standardSimplex v.2))
+      h_eig_B
+  have h_eig_A : A *ᵥ v.val = (rB - 1) • v.val :=
+    mulVec_eq_sub_one_smul_of_one_add_mulVec h_eig_B
+  exact ⟨v, ⟨rB - 1, hr_pos, h_eig_A⟩, fun v' ⟨r', hr'_pos, h_eig_A'⟩ =>
+    (stdSimplex_eigenvector_eq_of_irreducible
+      (v := v) (w := v') hA_irred hr_pos hr'_pos h_eig_A h_eig_A').symm⟩
 
 end Matrix

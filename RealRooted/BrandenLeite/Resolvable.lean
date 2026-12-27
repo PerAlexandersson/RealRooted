@@ -70,20 +70,9 @@ theorem polynomial_eq_pow_add_sum {n k : ℕ} (hk : k ≤ n + 1) :
   induction hk using Nat.decreasingInduction with
   | self => simp [resolution.diagonal]
   | of_succ k hk ih =>
-      rw [resolution.recurrence n k (Nat.le_of_lt_succ hk), ih]
-      calc
-        X ^ (n + 1) +
-              ∑ j ∈ Finset.Ico (k + 1) (n + 1),
-                C (resolution.lambda n j) * resolution.polynomial n j +
-            C (resolution.lambda n k) * resolution.polynomial n k =
-            X ^ (n + 1) +
-              (C (resolution.lambda n k) * resolution.polynomial n k +
-                ∑ j ∈ Finset.Ico (k + 1) (n + 1),
-                  C (resolution.lambda n j) * resolution.polynomial n j) := by ring
-        _ = X ^ (n + 1) +
-              ∑ j ∈ Finset.Ico k (n + 1),
-                C (resolution.lambda n j) * resolution.polynomial n j := by
-          rw [Finset.sum_eq_sum_Ico_succ_bot hk]
+      rw [resolution.recurrence n k (Nat.le_of_lt_succ hk), ih,
+        Finset.sum_eq_sum_Ico_succ_bot hk]
+      ring
 
 /-- The bottom member of a resolving row is its row-generating polynomial. -/
 theorem rowPolynomial_eq_pow_add_sum (n : ℕ) :

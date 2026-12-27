@@ -202,15 +202,8 @@ theorem residueDerivative_apply (hr : 0 < r) (v : Fin r → K[X])
   change (p.derivative.veroneseSection r j).coeff n = _
   rw [coeff_veroneseSection hr, coeff_derivative,
     show j + r * n + 1 = j + 1 + r * n by lia, hv]
-  cases n with
-  | zero =>
-      simp only [coeff_add, coeff_C_mul, coeff_X_mul_zero, mul_zero, zero_add,
-        Nat.add_zero]
-      ring
-  | succ n =>
-      simp only [coeff_add, coeff_C_mul, coeff_X_mul, coeff_derivative,
-        Nat.cast_add, Nat.cast_one, Nat.cast_mul]
-      ring
+  cases n <;> simp only [coeff_add, coeff_C_mul, coeff_X_mul_zero, coeff_X_mul, coeff_derivative,
+    mul_zero, zero_add, Nat.add_zero, Nat.cast_add, Nat.cast_one, Nat.cast_mul] <;> ring
 
 /-- Differentiation of the final residue wraps to the derivative of the zeroth component. -/
 theorem residueDerivative_apply_last (hr : 0 < r) (v : Fin r → K[X]) :

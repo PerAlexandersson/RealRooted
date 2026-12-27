@@ -92,22 +92,13 @@ private theorem pow_succ_apply_eq_zero_of_commutator
     (hTC : Commute T C) {q : ℕ} {x : M} (hx : (T ^ q) x = 0) :
     (T ^ (q + 1)) (N x) = 0 := by
   induction q generalizing x with
-  | zero =>
-      simp only [pow_zero, one_apply_eq_self] at hx
-      subst x
-      simp
+  | zero => simp_all
   | succ q ih =>
-      have hTx : (T ^ q) (T x) = 0 := by simpa only [pow_succ, mul_apply_eq_comp] using hx
-      have hN : (T ^ (q + 1)) (N (T x)) = 0 := ih hTx
       have hC : (T ^ (q + 1)) (C x) = 0 := by
-        have hc := LinearMap.congr_fun (hTC.pow_left (q + 1)).eq x
-        simp only [mul_apply_eq_comp] at hc
-        rw [hc, hx, map_zero]
-      rw [show q + 1 + 1 = (q + 1) + 1 by rfl, pow_succ, mul_apply_eq_comp,
-        show T (N x) = N (T x) + C x by
-          simpa only [mul_apply_eq_comp, LinearMap.add_apply] using
-            LinearMap.congr_fun hcomm x,
-        map_add, hN, hC, add_zero]
+        simpa [hx] using LinearMap.congr_fun (hTC.pow_left (q + 1)).eq x
+      have hTN : T (N x) = N (T x) + C x := by simpa using LinearMap.congr_fun hcomm x
+      rw [pow_succ _ (q + 1), mul_apply_eq_comp, hTN, map_add,
+        ih (by simpa [pow_succ] using hx), hC, add_zero]
 
 private def polynomialShiftEnd (p : Polynomial K[X]) : Module.End K (ℕ → K[X]) :=
   (LinearRecurrence.shiftAction p).restrictScalars K
