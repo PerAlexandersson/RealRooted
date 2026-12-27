@@ -516,12 +516,8 @@ theorem algebraicSymbol_sourcePolarizedOperator_eq_sum
               (diagonalDegreeBoxIndex m))) *
           rightComplementMonomial (R := ℂ) (τ := τ)
             (fun _ : Fin n => 1) m.1 := by
-  rw [algebraicSymbol_eq_sum]
-  apply Finset.sum_congr rfl
-  intro m _
-  rw [boxChoose_one_of_le_one m.1 m.2,
-    sourcePolarizedOperator_basisDegreeOfLE]
-  simp
+  refine (algebraicSymbol_eq_sum _ _).trans (Finset.sum_congr rfl fun m _ => ?_)
+  simp [boxChoose_one_of_le_one m.1 m.2, sourcePolarizedOperator_basisDegreeOfLE]
 
 /-- Expanding the paper's `Pi^up` on the one-variable symbol cancels the
 binomial coefficient and replaces each source monomial by `e_r`. -/

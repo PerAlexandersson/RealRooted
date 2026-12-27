@@ -235,15 +235,11 @@ theorem affineVeroneseProductRow_orderTwo_eq_of_recurrence
       ((P 1).comp (C B⁻¹ * (X ^ 2 - C (c + A ^ 2 / 4))) +
         (X - C (A / 2)) *
           (P 0).comp (C B⁻¹ * (X ^ 2 - C (c + A ^ 2 / 4)))) n = P n := by
-  obtain ⟨H, hH, _⟩ :=
-    existsUnique_affineVeroneseProductRow_of_orderTwo_recurrence
-      A B c hB P hrec
+  obtain ⟨H, hH, -⟩ :=
+    existsUnique_affineVeroneseProductRow_of_orderTwo_recurrence A B c hB P hrec
   have hseed := eq_reconstructedAffineVeroneseSeed_of_affineProductRow_eq
-    (r := 2) (by norm_num) (a := fun _ ↦ A / 2) (b := fun _ ↦ 1)
-    (by simp) hB hH
-  rw [reconstructedAffineVeroneseSeed_orderTwo_eq] at hseed
-  rw [← hseed]
-  exact hH n
+    (r := 2) (by norm_num) (by simp) hB hH
+  exact (hseed.trans (reconstructedAffineVeroneseSeed_orderTwo_eq A B c P)) ▸ hH n
 
 /-- Fibonacci-type rows with `P₀ = P₁ = 1` are affine odd sections of
 successive powers of `X + 1 / 2`. -/

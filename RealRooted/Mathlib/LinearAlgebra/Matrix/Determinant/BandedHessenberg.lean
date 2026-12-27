@@ -130,12 +130,8 @@ private lemma bandedLowerHessenbergAntepenultimateInnerCofactor_lastColumn
     bandedLowerHessenbergAntepenultimateCofactor, Matrix.submatrix_apply,
     bandedLowerHessenberg_apply, Fin.val_castSucc]
   by_cases hi : i = Fin.last n
-  · subst i
-    simp
-  · have hval : i.val ≠ n := fun h => hi (Fin.ext (by simpa using h))
-    have hil : i.val < n := by
-      have := i.isLt
-      lia
+  · simp [hi]
+  · have : i.val ≠ n := by simpa [Fin.ext_iff] using hi
     simp [hi]
     lia
 

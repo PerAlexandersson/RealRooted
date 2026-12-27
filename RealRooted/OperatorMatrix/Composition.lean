@@ -62,19 +62,7 @@ theorem apply_one {n : ℕ} (f : Fin n → ℝ[X]) :
   classical
   funext i
   simp only [apply, Matrix.one_apply]
-  calc
-    (∑ j : Fin n, (if i = j then (1 : Module.End ℝ ℝ[X]) else 0) (f j)) =
-        ∑ j : Fin n, if j = i then f j else 0 := by
-      apply Finset.sum_congr rfl
-      intro j _
-      by_cases hji : j = i
-      · subst j
-        simp
-      · have hij : i ≠ j := fun h => hji h.symm
-        simp [hji, hij]
-    _ = f i := by
-      rw [Finset.sum_ite_eq']
-      simp
+  rw [Finset.sum_eq_single i] <;> aesop
 
 /-- The identity operator matrix preserves ordered PF vectors. -/
 theorem preservesOrderedPF_one {n : ℕ} :

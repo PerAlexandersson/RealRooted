@@ -150,14 +150,7 @@ lemma bernOp_deg (n : ℕ) (hn : n ≠ 0) (m : ℕ) (G : ℝ[X]) (hG : G.natDegr
     simp [this]
   | succ m ih =>
     refine bernOp_deg_step n (m + 1) hn (fun r hr hr0 => ?_) G hG
-    have hr' : r.natDegree ≤ m := by
-      rw [natDegree_le_iff_coeff_eq_zero] at hr ⊢
-      intro k hk
-      rcases Nat.lt_or_ge (m + 1) k with h | h
-      · exact hr k h
-      · obtain rfl : k = m + 1 := by lia
-        exact hr0
-    obtain ⟨h1, -⟩ := ih r hr'
+    obtain ⟨h1, -⟩ := ih r (natDegree_le_pred hr hr0)
     exact ⟨h1.trans (Nat.le_succ m), coeff_eq_zero_of_natDegree_lt (by lia)⟩
 
 lemma mu_zero (n : ℕ) : mu n 0 = 1 := by simp [mu]

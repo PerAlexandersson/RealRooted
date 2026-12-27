@@ -260,21 +260,16 @@ def a277627 : ℕ → ℝ[X]
 theorem a109955_eq_reciprocalShift (n : ℕ) :
     a109955 n = RealRooted.reciprocalShift n
       (RealRooted.pathPowerCliquePolynomial 3 (3 * n)) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      rcases n with _ | _ | _ | n
-      · norm_num [a109955, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift]
-      · norm_num [a109955, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        ring
-      · norm_num [a109955, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
-          Nat.add_one_sub_one, pow_one]
-        ring
-      · rw [a109955, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-        exact (reflected_three_gap_three 0 n (Or.inl rfl)).symm
+  refine Nat.strong_induction_on n fun n ih => ?_
+  by_cases hn : n < 3
+  · interval_cases n <;> norm_num [a109955, Q, RealRooted.pathPowerCliquePolynomial,
+      RealRooted.reciprocalShift, Finset.sum_range_succ] <;>
+    ext i <;> rcases i with _ | _ | _ | i <;>
+    norm_num [Polynomial.coeff_reflect, Polynomial.revAt_le,
+      Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_one, coeff_X, coeff_X_pow]
+  · obtain ⟨n, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by lia⟩
+    rw [a109955, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
+    exact (reflected_three_gap_three 0 n (Or.inl rfl)).symm
 
 /-- A127893 is the offset-two reflected third section of the cubic family. -/
 theorem a127893_eq_reciprocalShift (n : ℕ) :
@@ -351,21 +346,17 @@ theorem a109960_eq_reciprocalShift (n : ℕ) :
 theorem a116088_eq_reciprocalShift (n : ℕ) :
     a116088 n = RealRooted.reciprocalShift n
       (RealRooted.pathPowerCliquePolynomial 3 (2 * n)) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      rcases n with _ | _ | _ | n
-      · norm_num [a116088, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift]
-      · norm_num [a116088, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-      · norm_num [a116088, Q, RealRooted.pathPowerCliquePolynomial,
-          RealRooted.reciprocalShift, Finset.sum_range_succ]
-        ext i
-        rcases i with _ | _ | _ | i <;>
-          norm_num [Polynomial.coeff_reflect, Polynomial.revAt_le,
-            Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_X, coeff_X_pow]
-      · rw [a116088, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-        exact (reflected_three_gap_two n).symm
+  refine Nat.strong_induction_on n fun n ih => ?_
+  by_cases hn : n < 3
+  · interval_cases n <;> norm_num [a116088, Q, RealRooted.pathPowerCliquePolynomial,
+      RealRooted.reciprocalShift, Finset.sum_range_succ]
+    ext i
+    rcases i with _ | _ | _ | i <;>
+    norm_num [Polynomial.coeff_reflect, Polynomial.revAt_le,
+      Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_X, coeff_X_pow]
+  · obtain ⟨n, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by lia⟩
+    rw [a116088, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
+    exact (reflected_three_gap_two n).symm
 
 /-- A116089 is the reflected third section of the quartic path-power family. -/
 theorem a116089_eq_reciprocalShift (n : ℕ) :

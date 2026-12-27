@@ -294,17 +294,11 @@ private lemma affine_cross_of_interl
     u * V ≤ U * v := by
   have hstrict := h.toStrictInterl_of_ne
     (isRealRooted_affine_factor hu).1 (isRealRooted_affine_factor hU).1
-  have hp : (C u * X + C v : ℝ[X]) = C u * (X + C (v / u)) := by
-    rw [mul_add, ← C_mul, mul_div_cancel₀ v hu.ne']
-  have hq : (C U * X + C V : ℝ[X]) = C U * (X + C (V / U)) := by
-    rw [mul_add, ← C_mul, mul_div_cancel₀ V hU.ne']
-  have hpdeg : (C u * X + C v : ℝ[X]).natDegree = 1 := by grind
-  have hqdeg : (C U * X + C V : ℝ[X]).natDegree = 1 := by grind
-  have hsum := hstrict.roots_sum_le_of_sameDegree (hpdeg.trans hqdeg.symm)
-  rw [hp, hq, roots_C_mul _ hu.ne', roots_C_mul _ hU.ne',
-    roots_X_add_C, roots_X_add_C] at hsum
-  have hdiv : V / U ≤ v / u := by simpa using hsum
-  rw [div_le_div_iff₀ hU hu] at hdiv
+  have hsum := hstrict.roots_sum_le_of_sameDegree
+    ((natDegree_linear hu.ne').trans (natDegree_linear hU.ne').symm)
+  rw [roots_C_mul_X_add_C _ hu.ne', roots_C_mul_X_add_C _ hU.ne'] at hsum
+  simp only [Multiset.sum_singleton, neg_le_neg_iff, ← div_eq_inv_mul,
+    div_le_div_iff₀ hU hu] at hsum
   linarith
 
 private lemma not_interl_affine_of_cross_lt

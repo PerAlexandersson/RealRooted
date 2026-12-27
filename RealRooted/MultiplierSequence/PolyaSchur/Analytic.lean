@@ -264,18 +264,11 @@ theorem analyticOnNhd_complexExpGeneratingFunction_of_summable (gamma : ℕ → 
   let c : ℕ → ℂ := fun k => ((gamma k / k.factorial : ℝ) : ℂ)
   let p : FormalMultilinearSeries ℂ ℂ ℂ := FormalMultilinearSeries.ofScalars ℂ c
   have hp : p.radius = ⊤ := by
-    apply FormalMultilinearSeries.radius_eq_top_of_summable_norm p
-    intro r
-    dsimp only [p]
-    simp_rw [FormalMultilinearSeries.ofScalars_norm ℂ c]
-    convert hsum (r : ℝ) r.coe_nonneg using 1
-    ext n
-    simp only [Complex.norm_real, c, norm_div, Real.norm_natCast]
-    ring
-  have hball : Metric.eball (0 : ℂ) p.radius = Set.univ := by simp [hp]
-  rw [← hball]
-  simpa only [complexExpGeneratingFunction, p,
-    FormalMultilinearSeries.ofScalarsSum] using p.analyticOnNhd
+    refine FormalMultilinearSeries.radius_eq_top_of_summable_norm p fun r => ?_
+    simp_rw [p, FormalMultilinearSeries.ofScalars_norm ℂ c]
+    simpa [c, mul_div_right_comm] using hsum r r.coe_nonneg
+  simpa only [complexExpGeneratingFunction, p, FormalMultilinearSeries.ofScalarsSum] using
+    p.analyticOnNhd.mono (by simp [hp])
 
 /-- Under the all-radius majorant, the complexified rescaled Jensen
 polynomials converge locally uniformly to the entire exponential-generating

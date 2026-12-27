@@ -62,14 +62,10 @@ theorem affineLogCoeff_prod_linear_degree_and_pos {ι : Type*}
     (affineLogCoeff Q B n).natDegree = n / r ∧
       ∀ k ≤ n / r, 0 < (affineLogCoeff Q B n).coeff k := by
   dsimp
-  apply natDegree_affineLogCoeff_and_coeff_pos _ B r (by simp) hr hB hBzero hBpos
-  · intro k hk m
-    exact coeff_subst_binomialSeries_neg_prod_linear_pos s hs α hα
-      (by exact_mod_cast Nat.pos_of_ne_zero hk) m
-  · exact hn
-  · apply coeff_zero_affineLogCoeff_prod_linear_pos s hs α hα B
-    · rw [← coeff_zero_eq_constantCoeff_apply]
-      exact hBzero 0 (Nat.pos_of_ne_zero hr)
-    · exact hn
+  exact natDegree_affineLogCoeff_and_coeff_pos _ B r (by simp) hr hB hBzero hBpos
+    (fun k hk m => coeff_subst_binomialSeries_neg_prod_linear_pos s hs α hα
+      (by exact_mod_cast Nat.pos_of_ne_zero hk) m) hn
+    (coeff_zero_affineLogCoeff_prod_linear_pos s hs α hα B
+      (by simpa using hBzero 0 (Nat.pos_of_ne_zero hr)) hn)
 
 end RealRooted.BrandenLeite

@@ -122,18 +122,9 @@ private theorem basisTransform_derivative_commutes_of_basis_derivative
     (p : ℝ[X]) :
     (basisTransform P p).derivative = basisTransform P p.derivative := by
   induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-      simp only [basisTransform_add, derivative_add, hp, hq]
+  | add p q hp hq => simp only [basisTransform_add, derivative_add, hp, hq]
   | monomial n a =>
-      rw [basisTransform_monomial, derivative_C_mul, hP]
-      cases n with
-      | zero => simp
-      | succ n =>
-          rw [derivative_monomial, basisTransform_monomial]
-          simp only [Nat.succ_sub_one]
-          push_cast
-          rw [C_mul]
-          ring
+      cases n <;> simp [basisTransform_monomial, hP, C_mul, mul_assoc, mul_left_comm]
 
 private theorem derivative_appellCoefficient_eq_zero_of_basis_derivative
     {P : ℕ → ℝ[X]}

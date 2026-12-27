@@ -294,18 +294,14 @@ theorem aeval_turan_scaling (P Q : ℕ → ℝ[X]) (z u s : ℂ)
     Polynomial.aeval z (turan m n P) =
       s ^ (2 * m + 2 * n) * Polynomial.aeval u (turan m n Q) := by
   rw [turan, map_sum, turan, map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hjle : j ≤ 2 * n := by simpa using Finset.mem_range.mp hj
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hj' := Finset.mem_range.mp hj
   have hpow : s ^ (m + j) * s ^ (m + 2 * n - j) = s ^ (2 * m + 2 * n) := by
     rw [← pow_add]
     congr 1
     lia
   simp only [map_mul, Polynomial.aeval_C]
-  rw [hP, hP]
-  linear_combination
-    ((algebraMap ℝ ℂ)
-      ((-1 : ℝ) ^ (n + j) / ((j.factorial : ℝ) * ((2 * n - j).factorial : ℝ))) *
-      Polynomial.aeval u (Q (m + j)) * Polynomial.aeval u (Q (m + 2 * n - j))) * hpow
+  rw [hP, hP, ← hpow]
+  ring
 
 end RealRooted.TuranHurwitz

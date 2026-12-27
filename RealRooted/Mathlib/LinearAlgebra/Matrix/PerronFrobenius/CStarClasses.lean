@@ -140,21 +140,16 @@ lemma coeff_of_aligned_vector {u vi : ℂ} {k : ℝ}
 lemma align_each_with_sum {u : ℂ} {v : ι → ℂ} {s : Finset ι}
   (h_eq : u = ∑ i ∈ s, v i) (h_sum : ‖u‖ = ∑ i ∈ s, ‖v i‖) (h_ne : u ≠ 0) :
   ∀ i ∈ s, (‖u‖ : ℂ) • v i = (‖v i‖ : ℂ) • u := by
-  have h_norm_ne_zero : ‖u‖ ≠ 0 := by rwa [norm_ne_zero_iff]
   intro i hi
-  have ⟨k, k_nonneg, hk⟩ :=
+  obtain ⟨k, k_nonneg, hk⟩ :=
     each_term_is_nonneg_real_multiple_of_sum_of_triangle_eq s h_eq h_sum h_ne i hi
-  have coeff_mul : k * ‖u‖ = ‖v i‖ := by
-    have hk' : k = ‖v i‖ / ‖u‖ := coeff_of_aligned_vector hk k_nonneg h_ne
-    rw [hk', div_mul_cancel₀ ‖v i‖ h_norm_ne_zero]
-  calc
-    (‖u‖ : ℂ) • v i
-      = ↑‖u‖ * v i := by simp [smul_eq_mul]
-    _ = ↑‖u‖ * (k * u) := by rw [hk]
-    _ = (k * ↑‖u‖) * u := by ring
-    _ = ↑(k * ‖u‖) * u := by simp [ofReal_mul]
-    _ = ↑‖v i‖ * u := by rw [coeff_mul]
-    _ = (‖v i‖ : ℂ) • u := by simp [smul_eq_mul, mul_comm]
+  have hu : (‖u‖ : ℂ) ≠ 0 := by simpa using h_ne
+  have h2 : (‖v i‖ : ℂ) = k * ‖u‖ := by
+    rw [coeff_of_aligned_vector hk k_nonneg h_ne]
+    push_cast
+    field_simp
+  simp only [smul_eq_mul]
+  linear_combination (‖u‖ : ℂ) * hk - u * h2
 
 variable {n : Type*} [Fintype n]
 /--

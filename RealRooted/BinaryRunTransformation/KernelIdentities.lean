@@ -188,19 +188,15 @@ theorem balancedRunTransform_derivative_eq {n : ℕ} {p : ℝ[X]}
     balancedRunTransform n (derivative p) =
       binaryRunTransform n (theta p) +
         (1 - X) * derivative (binaryRunTransform n p) := by
-  rw [← edgeLM_apply]
-  change (balancedRunTransformLinearMap n ∘ₗ derivative) p = edgeLM n p
-  refine linearMap_eq_of_X_pow (fun m hm => ?_) hp
-  simp only [LinearMap.comp_apply, edgeLM_apply]
+  refine linearMap_eq_of_X_pow (Φ := balancedRunTransformLinearMap n ∘ₗ derivative)
+    (Ψ := edgeLM n) (fun m hm => ?_) hp
   rcases m with _ | j
-  · simp [theta]
-  · rw [derivative_X_pow, theta_X_pow]
-    simp only [Nat.add_sub_cancel, balancedRunTransformLinearMap_apply]
-    rw [← smul_eq_C_mul, ← smul_eq_C_mul, balancedRunTransform_smul,
-      binaryRunTransform_smul]
-    simp only [balancedRunTransform_X_pow, binaryRunTransform_X_pow,
-      smul_eq_C_mul, Nat.cast_add, Nat.cast_one]
-    exact (binaryRunPolynomial_derivative_identity n j (by lia)).symm
+  · simp [edgeLM_apply, theta]
+  · simpa only [LinearMap.comp_apply, edgeLM_apply, derivative_X_pow, theta_X_pow,
+      Nat.add_sub_cancel, balancedRunTransformLinearMap_apply, C_mul', balancedRunTransform_smul,
+      binaryRunTransform_smul, balancedRunTransform_X_pow, binaryRunTransform_X_pow,
+      Nat.cast_add, Nat.cast_one] using
+      (binaryRunPolynomial_derivative_identity n j (by lia)).symm
 
 private theorem polarTheta_X_pow (N m : ℕ) :
     polarTheta N (X ^ m : ℝ[X]) = C ((N : ℝ) - m) * X ^ m := by
