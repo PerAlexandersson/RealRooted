@@ -26,25 +26,20 @@ Hermite polynomial. The first lift may have degree less than `n`. -/
 theorem apolarPairing_eq_gaussianEval {n : ℕ} {p f g : ℂ[X]} {s : ℂ}
     (hf : binomialLift n f = p) (hg : binomialLift n g = hermiteHomogeneousPoly s n) :
     apolarPairing n f g = gaussianEval s p := by
-  have hp : p.natDegree ≤ n := hf ▸ natDegree_binomialLift_le n f
   rw [gaussianEval, Polynomial.sum_eq_of_subset _ (by simp)
-    (show p.support ⊆ range (n + 1) from fun k hk =>
-      mem_range_succ_iff.mpr ((le_natDegree_of_mem_supp k hk).trans hp))]
-  apply sum_congr rfl
-  intro k hk
+    (show p.support ⊆ range (n + 1) from fun k hk => mem_range_succ_iff.mpr
+      ((le_natDegree_of_mem_supp k hk).trans (hf ▸ natDegree_binomialLift_le n f)))]
+  refine sum_congr rfl fun k hk => ?_
   have hkn : k ≤ n := mem_range_succ_iff.mp hk
   have hpk := congrArg (fun q : ℂ[X] => q.coeff k) hf
   rw [coeff_binomialLift, ite_eq_left hkn] at hpk
   have hgk := congrArg (fun q : ℂ[X] => q.coeff (n - k)) hg
   rw [coeff_binomialLift, ite_eq_left (Nat.sub_le n k), coeff_hermiteHomogeneousPoly,
     Nat.sub_sub_self hkn, Nat.choose_symm hkn] at hgk
-  have hgn : g.coeff (n - k) = hermiteHomogeneous 0 s k :=
-    mul_left_cancel₀ (Nat.cast_choose_ne_zero (R := ℂ) hkn) hgk
-  change (-1 : ℂ) ^ k * (n.choose k : ℂ) * f.coeff k * g.coeff (n - k) = _
-  rw [hgn]
-  calc
-    _ = p.coeff k * ((-1 : ℂ) ^ k * hermiteHomogeneous 0 s k) := by rw [← hpk]; ring
-    _ = _ := by rw [neg_one_pow_mul_hermiteHomogeneous_zero]
+  have hgn := mul_left_cancel₀ (Nat.cast_choose_ne_zero (R := ℂ) hkn) hgk
+  linear_combination ((-1 : ℂ) ^ k * n.choose k * f.coeff k) * hgn +
+    (n.choose k * f.coeff k : ℂ) * neg_one_pow_mul_hermiteHomogeneous_zero s k +
+    hermiteHomogeneous 0 s k * hpk
 
 /-- A finite set of roots strictly above the real line has a positive uniform
 lower bound on the imaginary parts. The inserted value `1` handles constants. -/

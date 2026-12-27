@@ -235,18 +235,10 @@ theorem StrictInterl.fPolynomial_sequence_floor
     {n : ℕ} :
     StrictInterl (fPolynomial n (q n))
       (fPolynomial (n + 1) (q (n + 1))) := by
-  let m := (n + 1) / 2
-  have hqn_deg : (q n).natDegree ≤ m := by
-    rw [hq_deg]
-    dsimp [m]
-    grind
-  have hqnext_deg : (q (n + 1)).natDegree ≤ m := by rw [hq_deg]
-  have hmax : m = max (q n).natDegree (q (n + 1)).natDegree := by
-    rw [hq_deg, hq_deg]
-    dsimp [m]
-    grind
+  have h1 := hq_deg n
+  have h2 := hq_deg (n + 1)
   exact StrictInterl.fPolynomial_sequence_of_box q hq_nonneg hq_ne hq_splits hq_interl
-    hqn_deg hqnext_deg hmax (by dsimp [m]; grind)
+    (m := (n + 1) / 2) (by lia) (by lia) (by lia) (by lia)
 /-- Transfers consecutive strict interlacing through the `f`-polynomial
 transform when the auxiliary degrees are `j - 1`. -/
 theorem StrictInterl.fPolynomial_sequence_pred

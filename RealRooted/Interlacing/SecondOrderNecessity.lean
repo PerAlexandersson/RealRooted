@@ -378,21 +378,13 @@ theorem _root_.RealRooted.SecondOrderRay.not_splits_X_pow_of_discrim_neg
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : m ≠ 0)
   rw [secondOrderRayOperator_X_pow_succ_factor]
   intro hout
-  let q : ℝ[X] := C b * X ^ 2 + C (a + d * (n + 1)) * X +
-    C ((n + 1) * (c + f * n))
-  have hq : q ≠ 0 := by
-    intro hzero
-    have hdegree : q.natDegree = 2 := by
-      dsimp only [q]
-      exact natDegree_quadratic hb
-    rw [hzero] at hdegree
-    simp at hdegree
-  have hqsplit := isRealRooted_of_dvd
-    (mul_ne_zero (pow_ne_zero n X_ne_zero) hq) hout hq (dvd_mul_left q (X ^ n))
-  apply quadraticPoly_not_splits_of_discrim_neg hb _ hqsplit.2
-  simp only [discrim]
-  norm_num [Nat.cast_succ] at hneg
-  nlinarith
+  have hnot := quadraticPoly_not_splits_of_discrim_neg (a := b)
+    (b := a + d * (n + 1)) (c := (n + 1) * (c + f * n)) hb (by
+      rw [discrim]
+      norm_num [Nat.cast_succ] at hneg
+      nlinarith)
+  exact hnot (hout.of_dvd (mul_ne_zero (pow_ne_zero n X_ne_zero)
+    fun h => hnot (h ▸ Splits.zero)) (dvd_mul_left _ _))
 
 /-- In the middle branch at the minimizing index, universal preservation is
 equivalent to nonnegativity of the monomial residual discriminant. -/

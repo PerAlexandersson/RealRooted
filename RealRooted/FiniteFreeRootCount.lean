@@ -259,21 +259,10 @@ theorem RootwiseLE.of_strictInterl_sameDegree {p q : ℝ[X]} (hpq : StrictInterl
   have hlen : ss.length = rs.length := by
     rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hp.2,
       ← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hq.2, hdeg]
-  have halt : ListAlternates ss rs := by
-    rcases hshape with hbad | halt
-    · exfalso
-      lia
-    · exact halt.2
-  have hsort_ss : p.roots.sort (· ≤ ·) = ss := by
-    apply List.Perm.eq_of_pairwise' (Multiset.pairwise_sort _ _) hss
-    exact Multiset.coe_eq_coe.mp
-      ((Multiset.sort_eq p.roots (· ≤ ·)).trans hss_eq.symm)
-  have hsort_rs : q.roots.sort (· ≤ ·) = rs := by
-    apply List.Perm.eq_of_pairwise' (Multiset.pairwise_sort _ _) hrs
-    exact Multiset.coe_eq_coe.mp
-      ((Multiset.sort_eq q.roots (· ≤ ·)).trans hrs_eq.symm)
+  have halt := (hshape.resolve_left fun hbad => by lia).2
   unfold RootwiseLE
-  rw [hsort_ss, hsort_rs]
+  rw [← hss_eq, ← hrs_eq, Multiset.coe_sort, Multiset.coe_sort, List.mergeSort_eq_self _ hss,
+    List.mergeSort_eq_self _ hrs]
   exact listAlternates_forall₂_le halt
 
 private theorem forall₂_filter_gt_length_le (t : ℝ) :

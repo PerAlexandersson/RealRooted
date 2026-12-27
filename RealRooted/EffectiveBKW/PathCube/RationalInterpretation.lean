@@ -89,21 +89,13 @@ theorem amplitudeNumerator_eq {t b : ℝ} (hb : 0 < b)
   have hz : pairLambda t b ≠ 0 :=
     norm_pos_iff.mp (by rw [norm_pairLambda hab]; exact Real.sqrt_pos.mpr hb)
   have hrev := numerator_reversal t hz
-  have hcubic : pairLambda t b ^ 3 =
-      (4 * pairReal t b ^ 2 - b : ℝ) * pairLambda t b - (2 * pairReal t b * b : ℝ) := by
-    rw [pow_succ, pairLambda_sq hab]
-    push_cast
-    calc
-      _ = (2 * pairReal t b : ℝ) * pairLambda t b ^ 2 - (b : ℂ) * pairLambda t b := by
-        push_cast
-        ring
-      _ = _ := by rw [pairLambda_sq hab]; push_cast; ring
+  have hsq := pairLambda_sq hab
   unfold amplitudeNumerator
-  rw [scalarU_eq hb, scalarV_eq hb, hcubic]
-  have hscaled := congrArg (fun z : ℂ ↦ (b * scalarD t b ^ 2 : ℝ) * z) hrev
-  rw [hcubic, pairLambda_sq hab] at hscaled
-  push_cast at hscaled ⊢
-  linear_combination -hscaled
+  rw [scalarU_eq hb, scalarV_eq hb]
+  push_cast at hrev hsq ⊢
+  linear_combination (-((b : ℂ) * (scalarD t b : ℂ) ^ 2)) * hrev -
+    ((b : ℂ) * (scalarD t b : ℂ) ^ 2) *
+      (pairLambda t b + 2 * (pairReal t b : ℂ) - 2 * (t : ℂ)) * hsq
 
 /-- The cleared denominator uses exactly the same common scalar. -/
 theorem amplitudeDenominator_eq_reciprocal {t b : ℝ} (hb : 0 < b)
