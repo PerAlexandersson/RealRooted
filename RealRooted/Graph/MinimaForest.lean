@@ -57,18 +57,8 @@ lemma lineGraph_adj_iff {e f : F.edgeSet} :
   · rintro ⟨hne, v, hve, hvf⟩
     obtain ⟨a, ha⟩ := Sym2.mem_iff_exists.1 hve
     obtain ⟨b, hb⟩ := Sym2.mem_iff_exists.1 hvf
-    have ha' : F.Adj v a := by
-      have := e.2
-      rw [ha] at this
-      exact (F.mem_edgeSet).1 this
-    have hb' : F.Adj v b := by
-      have := f.2
-      rw [hb] at this
-      exact (F.mem_edgeSet).1 this
-    refine ⟨v, ⟨a, ha'⟩, ⟨b, hb'⟩, Subtype.ext ha, Subtype.ext hb, ?_⟩
-    rintro hab
-    apply hne
-    apply Subtype.ext
+    refine ⟨v, ⟨a, by simpa [ha] using e.2⟩, ⟨b, by simpa [hb] using f.2⟩,
+      Subtype.ext ha, Subtype.ext hb, fun hab => hne (Subtype.ext ?_)⟩
     rw [ha, hb, show a = b from congrArg Subtype.val hab]
   · rintro ⟨v, a, b, rfl, rfl, hab⟩
     exact ⟨fun h ↦ hab (edgeAt_inj.1 h), v, by simp, by simp⟩

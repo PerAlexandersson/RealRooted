@@ -117,19 +117,14 @@ theorem literalWordWeakLeftPeakTerminalNonDescentRefined_succ
   unfold literalWordWeakLeftPeakTerminalNonDescentRefined
     literalWordWeakLeftPeakTerminalDescentRefined
   rw [sum_snoc]
-  apply Fintype.sum_congr
-  intro i
-  simp only [Fin.snoc_last]
+  refine Fintype.sum_congr _ _ fun i => ?_
   by_cases hij : i ≤ j
-  · have hji : ¬j < i := not_lt.mpr hij
-    simp only [ite_eq_left hij, hji, not_false_eq_true, ite_true]
-    rw [← Finset.sum_add_distrib]
-    apply Fintype.sum_congr
-    intro w
+  · simp only [Fin.snoc_last, ite_eq_left hij, not_lt.mpr hij, not_false_eq_true, ite_true,
+      ← Finset.sum_add_distrib]
+    refine Fintype.sum_congr _ _ fun w => ?_
     rw [weakLeftPeakWeight_snoc_snoc]
-    by_cases hold : i < w (Fin.last r) <;> simp [hji, hold]
-  · have hji : j < i := lt_of_not_ge hij
-    simp [hij, hji]
+    by_cases hold : i < w (Fin.last r) <;> simp [hij, hold]
+  · simp [hij, lt_of_not_ge hij]
 
 /-- Appending a terminal descent multiplies exactly the old non-descent states
 above the new final letter by `X`. -/

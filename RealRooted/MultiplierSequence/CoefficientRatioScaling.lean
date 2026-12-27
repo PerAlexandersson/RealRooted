@@ -142,18 +142,12 @@ theorem isPFPolynomial_of_scaled_euler_pochhammer_ratio
         ρ * (((d : ℝ) - k) * (upper.map (fun b : ℝ => b + d - k - 1)).prod *
           eulerWeight d rising falling (k + 1)) * p.coeff k) : IsPFPolynomial p := by
   rw [eq_C_mul_comp_eulerPochhammer_of_coeff_ratio ρ hl hu hr hs hdegree hratio]
-  have hqzero : 0 < (eulerPochhammerPolynomial d lower upper rising falling).coeff 0 := by
-    rw [eulerPochhammerPolynomial_coeff hu hs]
-    exact mul_pos (eulerWeight_pos hr hs d 0)
-      (pochhammerJensenPolynomial_coeff_pos hl hu (Nat.zero_le d))
-  apply IsPFPolynomial.const_mul (div_pos hzero hqzero)
-  apply IsPFPolynomial.of_realRooted_nonneg
-  · intro k
-    rw [comp_C_mul_X_coeff]
-    exact mul_nonneg ((eulerPochhammerPolynomial_isPF hl hu hr hs d).hasNonnegCoeffs k)
-      (pow_nonneg hρ k)
-  · exact (eulerPochhammerPolynomial_isPF hl hu hr hs d).splits.comp_of_natDegree_le_one
-      ((natDegree_C_mul_le ρ X).trans natDegree_X_le)
+  have hq := eulerPochhammerPolynomial_isPF hl hu hr hs d
+  exact (IsPFPolynomial.of_C_nonneg (div_nonneg hzero.le (hq.hasNonnegCoeffs 0))).mul
+    (.of_realRooted_nonneg (fun k => by
+      rw [comp_C_mul_X_coeff]
+      exact mul_nonneg (hq.hasNonnegCoeffs k) (pow_nonneg hρ k))
+      (hq.splits.comp_of_natDegree_le_one ((natDegree_C_mul_le ρ X).trans natDegree_X_le)))
 
 /-- Every real scale gives splitting for an Euler--Pochhammer certificate;
 its constant coefficient may have either sign or vanish. -/

@@ -70,24 +70,19 @@ theorem jacobiCoefficientOperator_eq_zero_iff (n : ℕ) {a b : ℝ}
     (ha : -1 < a) (p : ℝ[X]) :
     jacobiCoefficientOperator n a b p = 0 ↔
       p = C (p.coeff 0) * jacobiCoefficientPolynomial n a b := by
-  constructor
-  · intro hp
-    apply eq_of_quadratic_second_order_operator_eq_zero 1 (-1) (a + 1)
-      (2 * n + b - 1) (-(n * (n + b)))
-    · intro k
-      have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-      linarith
-    · rw [coeff_C_mul, jacobiCoefficientPolynomial_coeff_zero, mul_one]
-    · simpa only [map_neg, map_one, neg_mul, one_mul, ← sub_eq_add_neg,
-        jacobiCoefficientOperator] using hp
-    · have h : jacobiCoefficientOperator n a b
-          (C (p.coeff 0) * jacobiCoefficientPolynomial n a b) = 0 := by
-        rw [jacobiCoefficientOperator_C_mul,
-          jacobiCoefficientOperator_jacobiCoefficientPolynomial n ha, mul_zero]
-      simpa only [map_neg, map_one, neg_mul, one_mul, ← sub_eq_add_neg,
-        jacobiCoefficientOperator] using h
-  · intro hp
-    rw [hp, jacobiCoefficientOperator_C_mul,
+  have hz : jacobiCoefficientOperator n a b
+      (C (p.coeff 0) * jacobiCoefficientPolynomial n a b) = 0 := by
+    rw [jacobiCoefficientOperator_C_mul,
       jacobiCoefficientOperator_jacobiCoefficientPolynomial n ha, mul_zero]
+  refine ⟨fun hp => ?_, fun hp => by rwa [hp]⟩
+  apply eq_of_quadratic_second_order_operator_eq_zero 1 (-1) (a + 1)
+    (2 * n + b - 1) (-(n * (n + b)))
+  · intro k
+    linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  · rw [coeff_C_mul, jacobiCoefficientPolynomial_coeff_zero, mul_one]
+  · simpa only [map_neg, map_one, neg_mul, one_mul, ← sub_eq_add_neg,
+      jacobiCoefficientOperator] using hp
+  · simpa only [map_neg, map_one, neg_mul, one_mul, ← sub_eq_add_neg,
+      jacobiCoefficientOperator] using hz
 
 end RealRooted

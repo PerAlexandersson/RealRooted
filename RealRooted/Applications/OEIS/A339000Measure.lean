@@ -186,27 +186,21 @@ private theorem density_lower {s : ℝ} (hs : s ∈ Icc (0 : ℝ) (4 / 5)) :
 /-- The atom and a uniform subinterval give the strict domination certificate. -/
 theorem lowerMeasure_le_momentMeasure :
     ChebyshevTransform.lowerMeasure (17 / 45) (5 / 9) (4 / 5) ≤ momentMeasure := by
-  change ENNReal.ofReal (17 / 45 : ℝ) • Measure.dirac 1 +
-    ENNReal.ofReal (5 / 9 : ℝ) • volume.restrict (Icc 0 (4 / 5)) ≤
-      ENNReal.ofReal atomMass • Measure.dirac 1 + continuousMeasure
-  apply add_le_add
-  · apply Measure.le_iff.mpr
-    intro t _
-    simp only [smul_apply, smul_eq_mul]
-    exact mul_le_mul_left (ENNReal.ofReal_le_ofReal atomMass_ge) _
+  rw [ChebyshevTransform.lowerMeasure, momentMeasure]
+  refine add_le_add (Measure.le_iff.mpr fun t _ => ?_) ?_
+  · simpa only [smul_apply, smul_eq_mul] using
+      mul_le_mul_left (ENNReal.ofReal_le_ofReal atomMass_ge) _
   · rw [← withDensity_const]
-    have hsub : Icc (0 : ℝ) (4 / 5) ⊆ Icc 0 radius := by
-      exact fun s hs => ⟨hs.1, hs.2.trans (by nlinarith [radius_sq, radius_pos])⟩
-    have hbase : (volume.restrict (Icc (0 : ℝ) (4 / 5))).withDensity
-        (fun s => ENNReal.ofReal (density s)) ≤ continuousMeasure := by
-      apply Measure.le_iff.mpr
-      intro t ht
-      rw [continuousMeasure, withDensity_apply _ ht, withDensity_apply _ ht]
-      exact lintegral_mono' (Measure.restrict_mono Subset.rfl
-        (Measure.restrict_mono hsub le_rfl)) le_rfl
-    apply (withDensity_mono ?_).trans hbase
-    filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
-    exact ENNReal.ofReal_le_ofReal (density_lower hs)
+    have hsub : Icc (0 : ℝ) (4 / 5) ⊆ Icc 0 radius :=
+      fun s hs => ⟨hs.1, hs.2.trans (by nlinarith [radius_sq, radius_pos])⟩
+    calc _ ≤ (volume.restrict (Icc (0 : ℝ) (4 / 5))).withDensity
+          (fun s => ENNReal.ofReal (density s)) := withDensity_mono (by
+        filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
+        exact ENNReal.ofReal_le_ofReal (density_lower hs))
+      _ = continuousMeasure.restrict (Icc 0 (4 / 5)) := by
+        rw [continuousMeasure, restrict_withDensity measurableSet_Icc,
+          Measure.restrict_restrict_of_subset hsub]
+      _ ≤ continuousMeasure := Measure.restrict_le_self
 
 /-- The rational certificate satisfies the strict hypothesis of the general theorem. -/
 theorem strict_domination :

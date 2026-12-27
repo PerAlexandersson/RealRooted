@@ -148,18 +148,10 @@ theorem linear_tail_sequence_ne_zero {A : ℕ → ℝ[X]} {c a b u v : ℝ}
       exact C_ne_zero.mpr hc
   | 1 => by
       rw [h1]
-      intro hzero
-      have hdeg : (C a + C b * X : ℝ[X]).natDegree = 1 := by compute_degree!
-      rw [hzero] at hdeg
-      simp at hdeg
+      exact linearFactor_ne_zero hb
   | n + 2 => by
       rw [hstep n]
-      have htail : (C u + C v * X : ℝ[X]) ≠ 0 := by
-        intro hzero
-        have hdeg : (C u + C v * X : ℝ[X]).natDegree = 1 := by compute_degree!
-        rw [hzero] at hdeg
-        simp at hdeg
-      exact mul_ne_zero htail
+      exact mul_ne_zero (linearFactor_ne_zero hv)
         (linear_tail_sequence_ne_zero (A := A) hc hb hv h0 h1 hstep (n + 1))
 
 /-- Splitting for a sequence with constant and linear bases and fixed linear tail. -/
@@ -246,25 +238,16 @@ theorem linear_tail_sequence_interlaces {A : ℕ → ℝ[X]} {c a b u v : ℝ}
     (hc : 0 < c) (ha : 0 ≤ a) (hb : 0 < b) (hu : 0 ≤ u) (hv : 0 < v)
     (h0 : A 0 = C c) (h1 : A 1 = C a + C b * X)
     (hstep : ∀ n, A (n + 2) = (C u + C v * X) * A (n + 1)) :
-    ∀ n, Interlaces (A n) (A (n + 1))
-  | 0 => by
-      exact
-        interlaces_of_natDegree_eq_zero_of_natDegree_eq_one
-          (linear_tail_sequence_ne_zero (A := A) hc.ne' hb.ne' hv.ne' h0 h1 hstep 0)
-          (linear_tail_sequence_natDegree (A := A) hc.ne' hb.ne' hv.ne' h0 h1 hstep 0)
-          (linear_tail_sequence_natDegree (A := A) hc.ne' hb.ne' hv.ne' h0 h1 hstep 1)
-  | n + 1 => by
-      change Interlaces (A (n + 1)) (A (n + 2))
-      rw [hstep n]
-      exact
-        interlaces_self_mul_C_add_C_mul_X_of_nonnegCoeffs
-          (linear_tail_sequence_ne_zero (A := A) hc.ne' hb.ne' hv.ne' h0 h1 hstep
-            (n + 1))
-          (linear_tail_sequence_splits (A := A) (c := c) (a := a) (b := b) (u := u)
-            (v := v) h0 h1 hstep (n + 1))
-          (linear_tail_sequence_nonneg (A := A) hc.le ha hb.le hu hv.le h0 h1 hstep
-            (n + 1))
-          hu hv
+    ∀ n, Interlaces (A n) (A (n + 1)) := by
+  have hne := linear_tail_sequence_ne_zero (A := A) hc.ne' hb.ne' hv.ne' h0 h1 hstep
+  have hdeg := linear_tail_sequence_natDegree (A := A) hc.ne' hb.ne' hv.ne' h0 h1 hstep
+  rintro (_ | n)
+  · exact interlaces_of_natDegree_eq_zero_of_natDegree_eq_one (hne 0) (hdeg 0) (hdeg 1)
+  · change Interlaces (A (n + 1)) (A (n + 2))
+    rw [hstep n]
+    exact interlaces_self_mul_C_add_C_mul_X_of_nonnegCoeffs (hne (n + 1))
+      (linear_tail_sequence_splits h0 h1 hstep (n + 1))
+      (linear_tail_sequence_nonneg hc.le ha hb.le hu hv.le h0 h1 hstep (n + 1)) hu hv
 
 /-- Nonvanishing for a sequence with fixed monomial tail recurrence. -/
 theorem monomial_tail_sequence_ne_zero {A : ℕ → ℝ[X]} {c a b u : ℝ}
