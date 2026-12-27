@@ -248,15 +248,10 @@ theorem IsMultiplierSequence.strictInterl_weightedSum_right_of_pos
       (weightedSum (l.map fun ap => (ap.1, diagonalOperator gamma ap.2)))
       (diagonalOperator gamma h) := by
   apply StrictInterl.weightedSum_right_of_nonneg
-  · simpa only [List.forall_mem_map] using hnonneg
-  · rw [List.forall_mem_map]
-    intro bp hbp
-    exact IsMultiplierSequence.strictInterl_diagonalOperator_of_pos
-      hgamma hgamma_pos (hinterl bp hbp)
-  · rw [List.forall_mem_map]
-    exact fun bp hbp => (hpoly_pos bp hbp).diagonalOperator_of_pos hgamma_pos
-  · rcases hex with ⟨ap, hap, hpos⟩
-    exact ⟨_, List.mem_map.mpr ⟨ap, hap, rfl⟩, hpos⟩
+  exacts [List.forall_mem_map.2 hnonneg, List.forall_mem_map.2 fun ap hap =>
+      hgamma.strictInterl_diagonalOperator_of_pos hgamma_pos (hinterl ap hap),
+    List.forall_mem_map.2 fun ap hap => (hpoly_pos ap hap).diagonalOperator_of_pos hgamma_pos,
+    hex.elim fun ap ⟨hap, hpos⟩ => ⟨_, List.mem_map_of_mem hap, hpos⟩]
 
 /-- Applying a finite PF multiplier coordinatewise preserves zero-aware
 nonnegative real-rooted interlacing lists under a uniform degree bound. -/

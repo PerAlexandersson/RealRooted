@@ -102,21 +102,15 @@ neighbour `x` with `vx ∈ S` has rank `0`. -/
 theorem LocalOrder.subset_mutualMinima_iff (L : LocalOrder G) (S : Finset G.edgeSet) :
     S ⊆ L.mutualMinima ↔ ∀ (v : V) (x : G.neighborSet v),
       (⟨s(v, x.1), G.mem_edgeSet.2 x.2⟩ : G.edgeSet) ∈ S → (L v x).val = 0 := by
-  constructor
-  · intro h v x hx
-    have hm := h hx
-    simp only [LocalOrder.mutualMinima, Finset.mem_filter, Finset.mem_univ, true_and] at hm
-    obtain ⟨a, b, hab, he, ha, hb⟩ := hm
-    obtain ⟨x, hvx⟩ := x
+  simp only [Finset.subset_iff, LocalOrder.mutualMinima, Finset.mem_filter, Finset.mem_univ,
+    true_and]
+  refine ⟨fun h v ⟨x, hvx⟩ hx => ?_, fun h ⟨e, he'⟩ he => ?_⟩
+  · obtain ⟨a, b, hab, he, ha, hb⟩ := h hx
     rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ha
-    · exact hb
-  · intro h e he
-    obtain ⟨e, he'⟩ := e
-    induction e using Sym2.inductionOn with
+    exacts [ha, hb]
+  · induction e using Sym2.inductionOn with
     | _ a b =>
       have hab : G.Adj a b := by simpa using he'
-      simp only [LocalOrder.mutualMinima, Finset.mem_filter, Finset.mem_univ, true_and]
       refine ⟨a, b, hab, rfl, h a ⟨b, hab⟩ he, h b ⟨a, hab.symm⟩ ?_⟩
       convert he using 2
       exact Sym2.eq_swap

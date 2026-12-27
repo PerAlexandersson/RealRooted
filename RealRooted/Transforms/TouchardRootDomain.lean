@@ -166,18 +166,13 @@ theorem IsRealRootedIn.basisTransform_touchard_Iic {c : ℝ} (hc0 : 0 ≤ c) (hc
   have hroot := (mem_roots huniv.ne_zero).1 hx
   obtain ⟨a, F, R, ha, hpeq, hF0, hFPF, hR⟩ := exists_eq_C_mul_mul_of_isRealRootedIn_Iic_quarter hp'
   have hTF0 := basisTransform_ne_zero natDegree_touchard touchard_ne_zero hF0
-  have hTp : basisTransform touchard p =
-      C a * basisTransform touchard (F * R) := by
-    rw [hpeq, basisTransform_touchard_C_mul]
-  rw [IsRoot.def, hTp, eval_mul, eval_C, mul_eq_zero] at hroot
+  rw [IsRoot.def, hpeq, basisTransform_touchard_C_mul, eval_mul, eval_C, mul_eq_zero] at hroot
   have hroot' := hroot.resolve_left ha
   rcases hR with rfl | ⟨r, hr, hr0, rfl⟩
-  · rw [mul_one] at hroot'
-    exact (hFPF.roots_nonpos x ((mem_roots hTF0).2 hroot')).trans hc0
+  · exact (hFPF.roots_nonpos x ((mem_roots hTF0).2 (mul_one F ▸ hroot'))).trans hc0
   · rw [basisTransform_touchard_mul, basisTransform_touchard_X_sub_C] at hroot'
-    by_contra hxc
-    have hrc : r ≤ c := hp.mem_of_mem_roots hr
-    exact (eval_starC_one_X_sub_C_pos hFPF hTF0 hr0 (lt_of_le_of_lt hrc (not_le.mp hxc))).ne' hroot'
+    exact not_lt.1 fun hxc => (eval_starC_one_X_sub_C_pos hFPF hTF0 hr0
+      (lt_of_le_of_lt (hp.mem_of_mem_roots hr) hxc)).ne' hroot'
 
 /-- If the Touchard transform of `(X - c) ^ 2` is rooted in `(-∞, c]`, then `c ≥ 0`. -/
 private theorem nonneg_of_isRealRootedIn_Iic_basisTransform_touchard_sq {c : ℝ}

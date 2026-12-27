@@ -111,19 +111,10 @@ private lemma weightedSum_interl_right (l : List (ℝ × ℝ[X])) (h : ℝ[X])
   | nil => simpa using interl_zero_left h
   | cons ap l ih =>
       rcases ap with ⟨a, p⟩
-      rw [weightedSum_cons]
-      apply interl_add_left_of_common_right_of_nonneg
-      · exact (hinterl (a, p) (by simp)).C_mul_left_of_nonneg
-          (hweights (a, p) (by simp))
-      · apply ih
-        · exact fun b hb => hweights b (by simp [hb])
-        · exact fun b hb => hinterl b (by simp [hb])
-        · exact fun b hb => hnn b (by simp [hb])
-      · exact hasNonnegCoeffs_C_mul
-          (hweights (a, p) (by simp)) (hnn (a, p) (by simp))
-      · exact hasNonnegCoeffs_weightedSum l
-          (fun b hb => hweights b (by simp [hb]))
-          (fun b hb => hnn b (by simp [hb]))
+      simp only [List.forall_mem_cons] at hweights hinterl hnn
+      exact interl_add_left_of_common_right_of_nonneg
+        (hinterl.1.C_mul_left_of_nonneg hweights.1) (ih hweights.2 hinterl.2 hnn.2)
+        (hasNonnegCoeffs_C_mul hweights.1 hnn.1) (hasNonnegCoeffs_weightedSum l hweights.2 hnn.2)
 
 private lemma isPFPolynomial_of_interl_right {p q : ℝ[X]}
     (hp_ne : p ≠ 0) (hq_ne : q ≠ 0) (hqnn : HasNonnegCoeffs q)

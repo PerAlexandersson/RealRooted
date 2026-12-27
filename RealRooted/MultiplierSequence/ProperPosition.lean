@@ -254,20 +254,15 @@ theorem Interlaces.reverse_diagonalOperator_reverse_of_pos
     (hf0 : f.coeff 0 ≠ 0) (hg0 : g.coeff 0 ≠ 0) :
     Interlaces (diagonalOperator delta f.reverse).reverse
       (diagonalOperator delta g.reverse).reverse := by
-  have hrev := interlaces_reverse_of_roots_neg hfg
-    (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hg.hasNonnegCoeffs hg0)
-    (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hf.hasNonnegCoeffs hf0)
-  have hdiag := hrev.diagonalOperator_of_pos hdelta hpos
-  have hnn (p : ℝ[X]) (hp : IsPFPolynomial p) :
-      HasNonnegCoeffs (diagonalOperator delta p.reverse) :=
-    hp.reverse.hasNonnegCoeffs.diagonalOperator (fun k => (hpos k).le)
-  have hconst (p : ℝ[X]) (hp : p ≠ 0) :
-      (diagonalOperator delta p.reverse).coeff 0 ≠ 0 := by
-    rw [coeff_diagonalOperator, Polynomial.coeff_zero_reverse]
-    exact mul_ne_zero (hpos 0).ne' (Polynomial.leadingCoeff_ne_zero.mpr hp)
-  exact interlaces_reverse_of_roots_neg hdiag
-    (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hnn g hg) (hconst g hfg.1.1))
-    (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hnn f hf) (hconst f hfg.2.1.1))
+  have key (p : ℝ[X]) (hp : IsPFPolynomial p) (hp0 : p ≠ 0) :=
+    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+      (hp.reverse.hasNonnegCoeffs.diagonalOperator fun k => (hpos k).le)
+      (by simpa [coeff_diagonalOperator, (hpos 0).ne'] using hp0)
+  exact interlaces_reverse_of_roots_neg
+    ((interlaces_reverse_of_roots_neg hfg
+      (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hg.hasNonnegCoeffs hg0)
+      (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hf.hasNonnegCoeffs hf0)
+      ).diagonalOperator_of_pos hdelta hpos) (key g hg hfg.1.1) (key f hf hfg.2.1.1)
 
 /-- The elementary coefficient identity for reversal-conjugated diagonal operators.
 A nonzero constant term fixes the reversal degree, and the top multiplier prevents

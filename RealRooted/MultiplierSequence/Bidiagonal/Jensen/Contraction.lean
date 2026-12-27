@@ -40,18 +40,12 @@ theorem BidiagonalJensenPencilCertificate.toPFPreserver
     (hcert : BidiagonalJensenPencilCertificate alpha beta d) :
     BidiagonalPFPreserver alpha beta d := by
   intro p hp hdeg
-  have hcompat :
-      Compatible
-        (schurSzegoComp d (jensenPolynomial d alpha) p)
-        (X * schurSzegoComp d (jensenPolynomial d beta) p) :=
-    Compatible.schurSzegoComp_jensenPencil hcert.1 hcert.2.1 hp
-      (natDegree_jensenPolynomial_le d alpha)
-      (natDegree_jensenPolynomial_le d beta) hdeg hcert.compatible
-  have hout_nonneg : HasNonnegCoeffs (bidiagonalOperator alpha beta p) :=
-    hp.hasNonnegCoeffs.bidiagonalOperator_of_degree_le hdeg
-      (fun k hk => hcert.alpha_nonneg_of_le hk)
-      (fun k hk => hcert.beta_nonneg_of_le hk)
-  apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits hout_nonneg
+  have hcompat := Compatible.schurSzegoComp_jensenPencil hcert.1 hcert.2.1 hp
+    (natDegree_jensenPolynomial_le d alpha) (natDegree_jensenPolynomial_le d beta) hdeg
+    hcert.compatible
+  refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+    (hp.hasNonnegCoeffs.bidiagonalOperator_of_degree_le hdeg
+      (fun k hk => hcert.alpha_nonneg_of_le hk) fun k hk => hcert.beta_nonneg_of_le hk) ?_
   rw [bidiagonalOperator_eq_schurSzegoComp hdeg]
   rcases hcompat 1 1 (by norm_num) (by norm_num) with hzero | hsplits
   · simpa using Or.inl hzero

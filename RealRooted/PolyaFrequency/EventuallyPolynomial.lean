@@ -150,22 +150,14 @@ theorem IsPolyaFreqSeq.causalFwdDiff_initialMinor_nonneg
     (hap : ∀ᶠ k in atTop, a k = p.eval (k : ℝ)) {n : ℕ}
     {rows : Fin n → ℕ} (hrows : StrictMono rows) :
     0 ≤ ((toeplitz (Function.causalFwdDiff a)).submatrix rows Fin.val).det := by
-  have hrows_lt : ∀ᶠ N in atTop, ∀ i, rows i < N :=
-    Filter.eventually_all.mpr fun i => eventually_gt_atTop (rows i)
-  have hlimit := ha.det_normalizedToeplitzMinorLimit_nonneg hp hap hrows hrows_lt
-  have hrow : ∀ j, normalizedToeplitzMinorLimit a rows (Fin.last n) j = 1 := by
-    intro j
-    simp [normalizedToeplitzMinorLimit]
+  have hlimit := ha.det_normalizedToeplitzMinorLimit_nonneg hp hap hrows
+    (Filter.eventually_all.mpr fun i => eventually_gt_atTop (rows i))
   rw [Matrix.det_eq_last_apply_mul_det_adjacentColumnDifference_of_lastRow_eq
-    (normalizedToeplitzMinorLimit a rows) 1 hrow] at hlimit
-  have hblock : Matrix.of (fun (i j : Fin n) =>
-      normalizedToeplitzMinorLimit a rows i.castSucc j.castSucc -
-        normalizedToeplitzMinorLimit a rows i.castSucc j.succ) =
-      (toeplitz (Function.causalFwdDiff a)).submatrix rows Fin.val := by
-    ext i j
-    simpa [normalizedToeplitzMinorLimit] using
-      (toeplitz_causalFwdDiff a (rows i) (j : ℕ)).symm
-  simpa [hblock] using hlimit
+    (normalizedToeplitzMinorLimit a rows) 1 fun j => by simp [normalizedToeplitzMinorLimit],
+    one_mul] at hlimit
+  convert hlimit using 2
+  ext i j
+  simpa [normalizedToeplitzMinorLimit] using (toeplitz_causalFwdDiff a (rows i) (j : ℕ))
 
 /-- A Pólya-frequency sequence which eventually agrees with evaluations of a
 nonzero real polynomial is eventually strictly positive. -/

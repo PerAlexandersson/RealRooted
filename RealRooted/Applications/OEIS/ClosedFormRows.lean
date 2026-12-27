@@ -234,21 +234,15 @@ private lemma A100898_filter_path_pathSupport (n : ℕ) (hn : 1 ≤ n) :
       A100898PathSupport (n - 1) := by
   classical
   ext e
-  rw [Finset.mem_filter]
+  simp only [Finset.mem_filter, A100898PathSupport, Finset.mem_image, Finset.mem_range]
   constructor
-  · rintro ⟨he, hnon⟩
-    rcases Finset.mem_image.mp he with ⟨i, hi, rfl⟩
-    have hin : i < n - 1 := Finset.mem_range.mp hi
-    have hnon' : ¬ (n - 1 + 1 = i ∨ i + 1 = n - 1) := by
-      simpa [A100898_line_adj_path_path] using hnon
-    exact Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (by lia), rfl⟩
-  · intro he
-    rcases Finset.mem_image.mp he with ⟨i, hi, rfl⟩
-    have hin : i < n - 1 - 1 := Finset.mem_range.mp hi
-    constructor
-    · exact Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (by lia), rfl⟩
-    · rw [A100898_line_adj_path_path]
-      lia
+  · rintro ⟨⟨i, hi, rfl⟩, hnon⟩
+    rw [A100898_line_adj_path_path] at hnon
+    exact ⟨i, by lia, rfl⟩
+  · rintro ⟨i, hi, rfl⟩
+    refine ⟨⟨i, by lia, rfl⟩, ?_⟩
+    rw [A100898_line_adj_path_path]
+    lia
 
 private theorem A100898_filter_spoke_extendedSupport (n : ℕ) (hn : 1 ≤ n) :
     (insert (A100898PathEdge (n - 1)) (A100898FanSupport n)).filter

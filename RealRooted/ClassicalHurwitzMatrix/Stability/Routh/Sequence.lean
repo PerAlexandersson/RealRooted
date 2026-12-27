@@ -35,19 +35,14 @@ theorem IsStrictlyHurwitzStable.natDegree_routhReducedPolynomial_add_one_of_oddS
     (hdegreePos : 0 < odd.natDegree) :
     (routhReducedPolynomial (routhCoefficient odd even) odd even).natDegree + 1 =
       (oddEvenPolynomial odd even).natDegree := by
-  have hredDegree :=
-    h.natDegree_routhReducedOddPart_add_one_of_oddShape
-      hodd heven hdegree hdegreePos
-  have hredData :=
-    h.strictInterl_routhReducedOddPart_of_oddShape
-      hodd heven hdegree hdegreePos
-  have hredPos : HasPosLeadingCoeff
-      (routhReducedOddPart (routhCoefficient odd even) odd even) :=
-    HasNonnegCoeffs.pos_leadingCoeff hredData.2 hredData.1.1.1
+  have hredDegree := h.natDegree_routhReducedOddPart_add_one_of_oddShape
+    hodd heven hdegree hdegreePos
+  have hredData := h.strictInterl_routhReducedOddPart_of_oddShape hodd heven hdegree hdegreePos
   rw [routhReducedPolynomial,
-    natDegree_oddEvenPolynomial hredPos.ne_zero,
-    natDegree_oddEvenPolynomial hodd.ne_zero, hdegree]
-  rw [max_eq_left (by lia), max_eq_right (by lia)]
+    natDegree_oddEvenPolynomial
+      (HasNonnegCoeffs.pos_leadingCoeff hredData.2 hredData.1.1.1).ne_zero,
+    natDegree_oddEvenPolynomial hodd.ne_zero]
+  lia
 
 end RealRooted
 

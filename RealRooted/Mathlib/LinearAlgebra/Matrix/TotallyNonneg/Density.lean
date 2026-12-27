@@ -117,20 +117,13 @@ theorem IsTotallyNonneg.rank_add_le_rank_tnRankIter {n s k : ℕ}
   induction s with
   | zero => simp [Matrix.tnRankIter]
   | succ s ih =>
-      have hs' : A.rank + s ≤ n + 1 := by lia
-      have hrank := ih hs'
-      let B := Matrix.tnRankIter s k A
-      have hB : B.IsTotallyNonneg := hA.tnRankIter
-      by_cases hdef : B.rank < n + 1
-      · have hinc := hB.rank_lt_tnRankStep (k := k) hdef
-        simpa [Matrix.tnRankIter, B] using
-          (show A.rank + (s + 1) ≤ (Matrix.tnRankStep k B).rank by lia)
-      · have hfull : B.rank = n + 1 := by
-          have hle := B.rank_le_width
-          lia
-        have hstep : Matrix.tnRankStep k B = B := by simp [Matrix.tnRankStep, hdef]
-        simp only [Matrix.tnRankIter]
-        rwa [hstep, hfull]
+      simp only [Matrix.tnRankIter]
+      by_cases hdef : (Matrix.tnRankIter s k A).rank < n + 1
+      · have := (hA.tnRankIter (s := s) (k := k)).rank_lt_tnRankStep (k := k) hdef
+        have := ih (by lia)
+        lia
+      · simp only [Matrix.tnRankStep, hdef, ↓reduceIte]
+        lia
 
 /-- A canonical nonsingular approximation obtained by iterating exactly the
 rank deficiency many conditional steps. -/

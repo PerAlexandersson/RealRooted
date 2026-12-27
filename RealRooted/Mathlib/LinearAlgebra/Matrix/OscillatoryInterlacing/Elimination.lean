@@ -226,23 +226,10 @@ private theorem whitney_prior_rows_strictMono {m q : ℕ}
     (hrows : StrictMono rows) (hp : rows r.succ = s.succ)
     (hs : ∀ i, rows i ≠ s.castSucc) :
     StrictMono (Function.update rows r.castSucc s.castSucc) := by
-  apply strictMono_update_at rows r.castSucc s.castSucc hrows
-  · intro i hi
-    have hir : rows i < rows r.castSucc := hrows hi
-    have hprior : rows r.castSucc < s.castSucc := by
-      have hlt : rows r.castSucc < s.succ := by simpa [hp] using hrows r.castSucc_lt_succ
-      have hle : rows r.castSucc ≤ s.castSucc := by
-        apply Fin.le_iff_val_le_val.2
-        change (rows r.castSucc).val < s.val + 1 at hlt
-        exact Nat.lt_succ_iff.mp hlt
-      exact lt_of_le_of_ne hle (hs r.castSucc)
-    exact hir.trans hprior
-  · intro i hi
-    have hindex : r.succ ≤ i := by
-      apply Fin.le_iff_val_le_val.2
-      change r.val < i.val at hi
-      exact Nat.succ_le_iff.2 hi
-    exact lt_of_lt_of_le (by simp [hp]) (hrows.monotone hindex)
+  refine strictMono_update_at rows r.castSucc s.castSucc hrows (fun i hi ↦ ?_) fun i hi ↦ ?_
+  · have hlt : rows r.castSucc < s.succ := by simpa [hp] using hrows r.castSucc_lt_succ
+    exact (hrows hi).trans (lt_of_le_of_ne (Fin.le_castSucc_iff.2 hlt) (hs _))
+  · exact lt_of_lt_of_le (by simp [hp]) (hrows.monotone (Fin.castSucc_lt_iff_succ_le.1 hi))
 
 /-- The bordered Plücker identity rewritten entirely in terms of ordered minors of `A`. -/
 private theorem whitney_submatrix_plucker {m n q : ℕ}

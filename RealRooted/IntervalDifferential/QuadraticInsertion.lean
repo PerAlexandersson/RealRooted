@@ -155,19 +155,14 @@ theorem zigzagQuadraticFactor_roots (F : ℝ[X]) (a b : ℝ)
       (zigzagQuadraticFactor a b F).roots.Nodup ∧
       ∀ r ∈ (zigzagQuadraticFactor a b F).roots, -1 < r ∧ r < 1 := by
   have hF0 : F ≠ 0 := ne_zero_of_natDegree_gt (show 0 < F.natDegree by lia)
-  have ha : -3 < a ∧ a < 3 := by constructor <;> nlinarith [sq_nonneg b]
-  obtain ⟨hG, hGnd, hGinside⟩ :=
-    zigzagLinearFactor_roots F a hF hF0 hnd hinside ha.1 ha.2
+  obtain ⟨hG, hGnd, hGinside⟩ := zigzagLinearFactor_roots F a hF hF0 hnd hinside
+    (by nlinarith [sq_nonneg b]) (by nlinarith [sq_nonneg b])
   have hG0 := zigzagLinearFactor_ne_zero a F hF0
-  apply splits_nodup_interval_of_root_derivative_signs hG hG0 hGnd hGinside
-  · rw [zigzagQuadraticFactor_natDegree a b F hF0,
-      zigzagLinearFactor_natDegree a F hF0]
-  · intro s hs
-    have hlinear := (mem_roots hG0).mp hs
-    exact zigzagQuadraticFactor_eval_derivative_mul_neg F hF hdeg hinside
-      a b s hdisk (hGinside s hs)
-      (zigzagLinearFactor_eval_base_ne_zero hF hF0 hnd hinside a s hlinear) hlinear
-  · exact (zigzagQuadraticFactor_endpoint_signs F hF0 hinside a b hdisk).1
-  · exact (zigzagQuadraticFactor_endpoint_signs F hF0 hinside a b hdisk).2
+  have hend := zigzagQuadraticFactor_endpoint_signs F hF0 hinside a b hdisk
+  exact splits_nodup_interval_of_root_derivative_signs hG hG0 hGnd hGinside
+    (by rw [zigzagQuadraticFactor_natDegree a b F hF0, zigzagLinearFactor_natDegree a F hF0])
+    (fun s hs => zigzagQuadraticFactor_eval_derivative_mul_neg F hF hdeg hinside a b s hdisk
+      (hGinside s hs) (zigzagLinearFactor_eval_base_ne_zero hF hF0 hnd hinside a s
+        ((mem_roots hG0).mp hs)) ((mem_roots hG0).mp hs)) hend.1 hend.2
 
 end RealRooted.IntervalDifferential
