@@ -27,23 +27,15 @@ theorem residue_zero_eq {a c x y u v w : ℝ}
     residue (normalizedRoots a c x y) (cubicPolynomial u v w) 0 =
       rationalAmplitude a c x y u v w * ((a : ℂ) + c * Complex.I) /
         (((a : ℂ) + c * Complex.I) - ((a : ℂ) - c * Complex.I)) := by
-  have hpair : 1 - ((a : ℂ) - c * Complex.I) * ((a : ℂ) + c * Complex.I)⁻¹ =
-      (((a : ℂ) + c * Complex.I) - ((a : ℂ) - c * Complex.I)) /
-        ((a : ℂ) + c * Complex.I) := by
-    field_simp
-  have hcof : (cofactorPolynomial (normalizedRoots a c x y) 0).eval
-      ((a : ℂ) + c * Complex.I)⁻¹ =
-      (1 - ((a : ℂ) - c * Complex.I) * ((a : ℂ) + c * Complex.I)⁻¹) *
-        ((1 - (x : ℂ) * ((a : ℂ) + c * Complex.I)⁻¹) *
-          (1 - (y : ℂ) * ((a : ℂ) + c * Complex.I)⁻¹)) := by
-    simp [cofactorPolynomial, normalizedRoots, linearPolynomial, Fin.prod_univ_succ]
-  unfold residue
-  change (cubicPolynomial u v w).eval ((a : ℂ) + c * Complex.I)⁻¹ /
-    (cofactorPolynomial (normalizedRoots a c x y) 0).eval
-      ((a : ℂ) + c * Complex.I)⁻¹ = _
-  rw [hcof, mul_comm (1 - ((a : ℂ) - c * Complex.I) *
-    ((a : ℂ) + c * Complex.I)⁻¹), div_mul_eq_div_div, hpair, div_div_eq_mul_div]
-  rfl
+  unfold residue rationalAmplitude
+  set z : ℂ := (a : ℂ) + c * Complex.I with hzdef
+  set w : ℂ := (a : ℂ) - c * Complex.I with hwdef
+  have hpair : 1 - w * z⁻¹ = (z - w) / z := by field_simp
+  have hcof : (cofactorPolynomial (normalizedRoots a c x y) 0).eval z⁻¹ =
+      (1 - w * z⁻¹) * ((1 - (x : ℂ) * z⁻¹) * (1 - (y : ℂ) * z⁻¹)) := by
+    simp [cofactorPolynomial, normalizedRoots, linearPolynomial, Fin.prod_univ_succ, z, w]
+  rw [show normalizedRoots a c x y 0 = z from rfl, hcof, hpair, mul_comm ((z - w) / z),
+    ← div_div, div_div_eq_mul_div]
 
 private theorem unit_root_polar {a c : ℝ} (hu : a ^ 2 + c ^ 2 = 1) (hc : 0 < c) :
     Complex.exp ((Real.arccos a : ℂ) * Complex.I) = (a : ℂ) + c * Complex.I := by

@@ -139,22 +139,13 @@ theorem secondOrder_upper_scalar_lower_bound
     (hj : 0 < j) (hs : 0 < s) (hqj : j ≤ q)
     (_hz : 0 ≤ z) (hzsq : z ^ 2 = f * j * H) :
     2 * z ≤ H * s / v + f * v / s * q := by
-  have hqdiv : j / s ≤ q / s := div_le_div_of_nonneg_right hqj hs.le
-  have hscale : f * v * (j / s) ≤ f * v * (q / s) :=
-    mul_le_mul_of_nonneg_left hqdiv (mul_pos hf hv).le
-  have hleft : 0 ≤ H * s / v := div_nonneg (mul_nonneg hH.le hs.le) hv.le
-  have hright : 0 ≤ f * v * (j / s) :=
-    mul_nonneg (mul_pos hf hv).le (div_nonneg hj.le hs.le)
-  have hprod : (H * s / v) * (f * v * (j / s)) = z ^ 2 := by
+  have hscale : f * v / s * j ≤ f * v / s * q := by gcongr
+  have hleft : 0 ≤ H * s / v := by positivity
+  have hright : 0 ≤ f * v / s * j := by positivity
+  have hprod : (H * s / v) * (f * v / s * j) = z ^ 2 := by
     rw [hzsq]
     field_simp
-  have hsquare : 0 ≤ (H * s / v - f * v * (j / s)) ^ 2 := sq_nonneg _
-  have hamgm : 2 * z ≤ H * s / v + f * v * (j / s) := by nlinarith
-  calc
-    2 * z ≤ H * s / v + f * v * (j / s) := hamgm
-    _ ≤ H * s / v + f * v / s * q := by
-      rw [show f * v / s * q = f * v * (q / s) by ring]
-      linarith
+  nlinarith [sq_nonneg (H * s / v - f * v / s * j)]
 
 /-! ## The minimizing integer -/
 

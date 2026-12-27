@@ -50,21 +50,14 @@ theorem rootMultiplicity_sub_C_eval_data {g : R[X]} (hg : g.natDegree ≠ 0) (e 
       (∀ k, 0 < k → k < m → ((derivative^[k]) g).eval e = 0) ∧
       ((derivative^[m]) g).eval e ≠ 0 := by
   let u := g - C (g.eval e)
-  have hu : u ≠ 0 := by
-    intro h
-    apply hg
-    simpa only [u, natDegree_sub_C, natDegree_zero] using congrArg natDegree h
+  have hu : u ≠ 0 := fun h => hg (by simpa [u] using congrArg natDegree h)
   have hm : 0 < u.rootMultiplicity e := (rootMultiplicity_pos hu).mpr (by simp [u])
   have hd (k : ℕ) (hk : 0 < k) : (derivative^[k]) u = (derivative^[k]) g := by
     simp only [u, iterate_derivative_sub, iterate_derivative_C hk, sub_zero]
   have htop : ((derivative^[u.rootMultiplicity e]) g).eval e ≠ 0 := by
-    rw [← hd _ hm]
-    exact eval_iterate_derivative_rootMultiplicity_ne_zero hu e
-  refine ⟨hm, ?_, ?_, htop⟩
-  · by_contra h
-    exact htop (by rw [iterate_derivative_eq_zero (by lia), eval_zero])
-  · intro k hk hkm
-    rw [← hd k hk]
-    exact isRoot_iterate_derivative_of_lt_rootMultiplicity hkm
+    simpa only [← hd _ hm] using eval_iterate_derivative_rootMultiplicity_ne_zero hu e
+  refine ⟨hm, by_contra fun h => htop ?_, fun k hk hkm => ?_, htop⟩
+  · rw [iterate_derivative_eq_zero (by lia), eval_zero]
+  · exact hd k hk ▸ isRoot_iterate_derivative_of_lt_rootMultiplicity hkm
 
 end Polynomial

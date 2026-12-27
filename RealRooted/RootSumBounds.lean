@@ -92,19 +92,13 @@ private theorem roots_sum_lt_natDegree_mul_of_succDegree_add_right_small
   obtain ⟨δ, hδ_pos, hδ⟩ :=
     neg_add_mul_div_mul_eventually_lt (a := f.leadingCoeff) (b := g.leadingCoeff)
       (c := g.coeff f.natDegree) (B := (g.natDegree : ℝ) * A) hf_pos hg_pos
-  refine ⟨δ, hδ_pos, ?_⟩
-  intro μ hμ hμδ hp_split
-  have hμ_ne : μ ≠ 0 := ne_of_gt hμ
+  refine ⟨δ, hδ_pos, fun μ hμ hμδ hp_split => ?_⟩
   have hlt : f.natDegree < g.natDegree := by lia
-  have hnat := Polynomial.natDegree_add_C_mul_of_natDegree_lt hμ_ne hlt
-  have hlc : (f + C μ * g).leadingCoeff = μ * g.leadingCoeff :=
-    Polynomial.leadingCoeff_add_C_mul_of_natDegree_lt hμ_ne hlt
-  have hnext : (f + C μ * g).nextCoeff =
-      f.leadingCoeff + μ * g.coeff f.natDegree :=
-    Polynomial.nextCoeff_add_C_mul_of_natDegree_succ hμ_ne hdeg
-  have hlc_ne : (f + C μ * g).leadingCoeff ≠ 0 := by grind
-  have hsum := hp_split.roots_sum_eq_neg_nextCoeff_div_leadingCoeff hlc_ne
-  simp_all
+  have hnat := natDegree_add_C_mul_of_natDegree_lt hμ.ne' hlt
+  have hlc := leadingCoeff_add_C_mul_of_natDegree_lt hμ.ne' hlt
+  have hsum := hp_split.roots_sum_eq_neg_nextCoeff_div_leadingCoeff
+    (by simp [hlc, hμ.ne', hg_pos.ne'])
+  simp_all [nextCoeff_add_C_mul_of_natDegree_succ hμ.ne' hdeg]
 
 /-- Polynomial-root form: if the sum of the roots of `p` is strictly less than
 `(p.roots.card : ℝ) * A`, then `p` has a root strictly below `A`. -/

@@ -269,22 +269,11 @@ theorem shiftedDifferenceInterlacing_modified_left_boundary_not_strictRootBound 
         modifiedNarayanaPolynomial (2 - 1) + modifiedNarayanaPolynomial 2).roots),
           s ≤ c) ∧ c < 0 := by
   rintro ⟨c, hle, hc⟩
-  have hpoly_ne : -X + C (3 : ℝ) * X + X ^ 2 ≠ 0 := by
-    intro h
-    have heval := congr_arg (fun p : ℝ[X] => p.eval 1) h
-    norm_num at heval
-  have hboundary_ne :
-      (C (0 : ℝ) * X + C (-1 : ℝ)) *
-          modifiedNarayanaPolynomial (2 - 1) + modifiedNarayanaPolynomial 2 ≠
-        0 := by
-    rwa [shiftedDifferenceInterlacing_modified_left_boundary_eq]
-  have hzero_mem :
-      (0 : ℝ) ∈ (((C (0 : ℝ) * X + C (-1 : ℝ)) *
-        modifiedNarayanaPolynomial (2 - 1) + modifiedNarayanaPolynomial 2).roots) :=
-    (Polynomial.mem_roots hboundary_ne).mpr
-      shiftedDifferenceInterlacing_modified_left_boundary_isRoot_zero
-  have hzero_le : (0 : ℝ) ≤ c := hle 0 hzero_mem
-  linarith
+  refine hc.not_ge (hle 0 ((Polynomial.mem_roots ?_).mpr
+    shiftedDifferenceInterlacing_modified_left_boundary_isRoot_zero))
+  rw [shiftedDifferenceInterlacing_modified_left_boundary_eq]
+  intro h
+  simpa using congr_arg (eval 1) h
 
 end GeneralizedSnakePosets
 end RealRooted

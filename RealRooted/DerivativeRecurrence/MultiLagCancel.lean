@@ -34,17 +34,12 @@ theorem rhs_natDegree_le_add_of_degreeLaw {k e : ℕ} {D : ℕ → ℕ} {P : ℕ
   induction terms with
   | nil => simp [rhs]
   | cons t ts ih =>
-      have ht : t.1 < k := hlag t (by simp)
-      have hDt : D (n + t.1) ≤ D (n + k) + e :=
-        (hD t.1 ht).trans (Nat.le_add_right _ _)
-      have hterm := natDegree_mul_iterate_derivative_le
-        (d := D (n + k) + e - D (n + t.1)) (j := t.2.1)
-        (hA t (by simp)) (hP t.1 ht)
-      have hsum := ih (fun s hs => hlag s (by simp [hs]))
-        (fun s hs => hA s (by simp [hs]))
+      have ht := hlag t (by simp)
+      have hDt := hD t.1 ht
+      have hterm := natDegree_mul_iterate_derivative_le (hA t (by simp)) (hP t.1 ht)
+      have hsum := ih (fun s hs => hlag s (by simp [hs])) (fun s hs => hA s (by simp [hs]))
       simp only [rhs, List.map_cons, List.sum_cons]
-      refine (natDegree_add_le _ _).trans (max_le ?_ hsum)
-      exact hterm.trans (Nat.add_sub_of_le hDt).le
+      exact (natDegree_add_le _ _).trans (max_le (hterm.trans (by lia)) hsum)
 
 /-- A polynomial of degree at most `N + e` whose coefficients in the whole excess window
 `N + 1, ..., N + e` vanish has degree at most `N`. -/

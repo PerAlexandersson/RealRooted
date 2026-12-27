@@ -73,21 +73,16 @@ private theorem schurSzegoComp_pf_disc_arith
     (hpd : 2 * N * (d * g) ≤ (N - 1) * e ^ 2)
     (hN : 2 ≤ N) :
     4 * (a * d * (c * g / (N * (N - 1) / 2))) ≤ (b * e / N) ^ 2 := by
-  have hNpos : (0 : ℝ) < N := by linarith
+  have hN0 : (0 : ℝ) < N := by linarith
   have hN1 : (0 : ℝ) < N - 1 := by linarith
-  have hac : 0 ≤ a * c := mul_nonneg ha hc
-  have hkey : 4 * (a * d * (c * g / (N * (N - 1) / 2))) =
-      8 * (a * c) * (d * g) / (N * (N - 1)) := by
-    field_simp
-    ring
-  rw [hkey, div_pow, div_le_div_iff₀ (mul_pos hNpos hN1) (pow_pos hNpos 2)]
-  rcases le_total (d * g) 0 with hdg | hdg
-  · linarith [mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hac (sq_nonneg N)) hdg,
-      mul_nonneg (sq_nonneg (b * e)) (mul_pos hNpos hN1).le]
-  · have hmul : 4 * (a * c) * (2 * N * (d * g)) ≤
-        b ^ 2 * ((N - 1) * e ^ 2) :=
-      mul_le_mul hfd hpd (by positivity) (sq_nonneg b)
-    linarith [mul_le_mul_of_nonneg_right hmul hNpos.le, sq_nonneg (b * e)]
+  have key : 4 * (a * c) * (2 * N * (d * g)) ≤ b ^ 2 * ((N - 1) * e ^ 2) := by
+    rcases le_total (d * g) 0 with h | h
+    · nlinarith [mul_nonneg (mul_nonneg ha hc) hN0.le,
+        mul_nonneg (sq_nonneg b) (mul_nonneg hN1.le (sq_nonneg e))]
+    · exact mul_le_mul hfd hpd (by positivity) (sq_nonneg b)
+  rw [div_pow]
+  field_simp
+  nlinarith [mul_le_mul_of_nonneg_left key hN0.le]
 
 /-- **Schur--Szego discriminant inequality with a degree-`≤ 2` PF factor.**
 For a level `n ≥ 2`, a PF factor `f` of degree at most two, and a splitting

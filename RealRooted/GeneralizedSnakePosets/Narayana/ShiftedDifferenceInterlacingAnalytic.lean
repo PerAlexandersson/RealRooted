@@ -63,15 +63,10 @@ theorem shiftedDifferenceInterlacing_modified_u_v_roots_sum_of_combinatorial_con
         modifiedNarayanaPolynomial m).roots.sum ≤
       ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
         FiniteSkewBoard.rookSum m).roots.sum := by
-  apply shiftedDifferenceInterlacing_modified_u_v_roots_sum_of_combinatorial_concrete_u_degree
-    hrec2 h34 hV_split
-  · intro m' lam' nu' hm' hlam' _
-    rw [auxiliaryGPencil_natDegree_of_narayanaRecurrence hrec2 hm' hlam',
-      modifiedNarayanaPencil_natDegree (by lia) hlam']
-    lia
-  · exact hm
-  · exact hlam
-  · exact hnu
+  refine shiftedDifferenceInterlacing_modified_u_v_roots_sum_of_combinatorial_concrete_u_degree
+    hrec2 h34 hV_split (fun hm' hlam' _ => ?_) hm hlam hnu
+  rw [auxiliaryGPencil_natDegree_of_narayanaRecurrence hrec2 hm' hlam',
+    modifiedNarayanaPencil_natDegree (by lia) hlam', Nat.sub_add_cancel (by lia)]
 
 /-- The section 3 recurrence gives the auxiliary Braun--Jal pencil a positive
 leading coefficient throughout the parameter range used in section 4. -/

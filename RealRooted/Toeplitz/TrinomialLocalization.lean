@@ -233,18 +233,13 @@ theorem row_isRealRooted {k : ℕ} (hk : 2 ≤ k) (A B : ℝ[X]) (n : ℕ)
     (hexception : ∀ z : ℂ, A.eval₂ Complex.ofRealHom z = 0 →
       (row 1 k A B n).eval₂ Complex.ofRealHom z = 0 → z.im = 0) :
     row 1 k A B n ≠ 0 ∧ (row 1 k A B n).Splits := by
-  refine ⟨hne, Polynomial.splits_of_all_roots_real ?_⟩
-  intro z hz
+  refine ⟨hne, Polynomial.splits_of_all_roots_real fun z hz => ?_⟩
   have hzeval : (row 1 k A B n).eval₂ Complex.ofRealHom z = 0 := by simpa [eval_map] using hz
   by_cases ha : A.eval₂ Complex.ofRealHom z = 0
   · exact hexception z ha hzeval
-  · have hscalar : row 1 k (A.eval₂ Complex.ofRealHom z)
-        (B.eval₂ Complex.ofRealHom z) n = 0 := by
-      have hm := map_row (eval₂RingHom Complex.ofRealHom z) (by decide : 1 ≠ 0)
-        (by lia : k ≠ 0) A B n
-      exact hm.symm.trans hzeval
-    obtain ⟨w, hw0, hw1, hw⟩ := row_zero_invariant_mem_Ico hk ha hscalar
-    exact hcurve z w hw0 hw1 ha hw
+  obtain ⟨w, hw0, hw1, hw⟩ := row_zero_invariant_mem_Ico hk ha
+    ((map_row (eval₂RingHom Complex.ofRealHom z) one_ne_zero (by lia) A B n).symm.trans hzeval)
+  exact hcurve z w hw0 hw1 ha hw
 
 /-- At a finite row zero away from `a = 0`, the lag-one denominator has no multiple
 root: multiple roots would force the strictly excluded critical endpoint. -/

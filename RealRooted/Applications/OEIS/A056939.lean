@@ -348,17 +348,11 @@ theorem polynomial_eq_binomial_sum (n : ℕ) :
   rw [polynomial_eq_schur, coeff_C_mul, coeff_sum_range_monomial]
   by_cases hk : k ≤ n
   · rw [coeff_schurModel_eq_coeff hk, ite_eq_left (by lia : k < n + 1), modelCoeff,
-      Nat.cast_choose ℝ (by lia : k ≤ n + 2),
-      Nat.cast_choose ℝ (by lia : k + 1 ≤ n + 2),
-      Nat.cast_choose ℝ (by lia : k + 2 ≤ n + 2)]
-    have hfac : ∀ j : ℕ, (Nat.factorial j : ℝ) ≠ 0 :=
-      fun j => Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)
-    have hn := factorial_succ_cast n
-    have hn' := factorial_succ_cast (n + 1)
-    push_cast at hn hn'
-    rw [show n + 2 - (k + 1) = n + 1 - k by lia,
-      show n + 2 - (k + 2) = n - k by lia, hn', hn]
-    field_simp [hfac]
+      Nat.cast_choose ℝ (by lia : k ≤ n + 2), Nat.cast_choose ℝ (by lia : k + 1 ≤ n + 2),
+      Nat.cast_choose ℝ (by lia : k + 2 ≤ n + 2), show n + 2 - (k + 1) = n + 1 - k by lia,
+      show n + 2 - (k + 2) = n - k by lia, Nat.factorial_succ (n + 1), Nat.factorial_succ n]
+    push_cast
+    field_simp
     ring
   · rw [coeff_schurModel_eq_zero_of_lt (by lia), ite_eq_right (by lia : ¬k < n + 1), mul_zero]
 

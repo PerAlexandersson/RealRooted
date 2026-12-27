@@ -224,21 +224,14 @@ private theorem narayanaTransformCoeff_eq_scale
       ((n : ℝ) + 2 - k) * (n + 1 - k) * (n + 2 + m - k) *
         (n + 1 + m - k) * narayanaPureRecScale m n k := by
   rw [narayanaTransformCoeff_eq_factorial m n k hkn]
-  have h₁ : ((n + 2 - k).factorial : ℝ) =
-      ((n : ℝ) + 2 - k) * ((n : ℝ) + 1 - k) * (n - k).factorial := by
-    rw [show n + 2 - k = (n - k) + 2 by lia,
-      factorial_succ_succ_cast (n - k), Nat.cast_sub hkn]
-    ring
-  have h₂ : ((n + 2 + m - k).factorial : ℝ) =
-      ((n : ℝ) + 2 + m - k) * ((n : ℝ) + 1 + m - k) *
-        (n + m - k).factorial := by
-    rw [show n + 2 + m - k = (n + m - k) + 2 by lia,
-      factorial_succ_succ_cast (n + m - k),
-      Nat.cast_sub (by lia : k ≤ n + m), Nat.cast_add]
-    ring
+  have h₁ := factorial_cast_sub_of_eq_succ (n + 1) (n + 2) k rfl (by lia)
+  have h₂ := factorial_cast_sub_of_eq_succ n (n + 1) k rfl hkn
+  have h₃ := factorial_cast_sub_of_eq_succ (n + 1 + m) (n + 2 + m) k (by lia) (by lia)
+  have h₄ := factorial_cast_sub_of_eq_succ (n + m) (n + 1 + m) k (by lia) (by lia)
   dsimp only [narayanaPureRecScale]
   field_simp [factorial_cast_ne_zero]
-  rw [h₁, h₂]
+  rw [h₁, h₂, h₃, h₄]
+  push_cast
   ring
 
 /- The `(n, k - 1)` coefficient in terms of the common recurrence scale. -/
