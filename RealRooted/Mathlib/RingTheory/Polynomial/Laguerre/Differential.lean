@@ -229,19 +229,12 @@ theorem generalizedLaguerre_second_derivative_recurrence (n : ℕ) (α : R) :
           X * (generalizedLaguerre n α).derivative.derivative := by
   rw [generalizedLaguerre_succ, laguerreRaisingStep]
   have hode := generalizedLaguerre_ode n α
-  simp only [laguerreDifferentialOperator] at hode
+  simp only [laguerreDifferentialOperator, map_add, map_one, map_ofNat] at hode ⊢
+  generalize generalizedLaguerre n α = L at hode ⊢
   calc
-    (X + C ((n : R) + α + 1)) * generalizedLaguerre n α +
-        X * (generalizedLaguerre n α).derivative =
-      (C (α + 1) + X) * generalizedLaguerre n α +
-        X * (generalizedLaguerre n α).derivative +
-          C (n : R) * generalizedLaguerre n α := by simp only [map_add, map_one]; ring
-    _ = (C (α + 1) + X) * generalizedLaguerre n α +
-        (C (α + 1) + C 2 * X) *
-          (generalizedLaguerre n α).derivative +
-          X * (generalizedLaguerre n α).derivative.derivative := by
+    _ = (C α + 1 + X) * L + X * L.derivative + C (n : R) * L := by ring
+    _ = _ := by
       rw [← hode]
-      simp only [map_add, map_one, map_ofNat]
       ring
 
 /-- Differentiation lowers the index and raises the parameter. -/

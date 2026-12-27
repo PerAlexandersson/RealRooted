@@ -225,23 +225,16 @@ theorem forall_roots_le_finiteFreeAdditiveConvolution {d : ℕ} {p q : ℝ[X]} {
     (hps : p.Splits) (hqs : q.Splits)
     (hpB : ∀ r ∈ p.roots, r ≤ B) (hqb : ∀ r ∈ q.roots, r ≤ b) :
     ∀ r ∈ (finiteFreeAdditiveConvolution d p q).roots, r ≤ B + b := by
-  set a := p.leadingCoeff with ha
-  set e := q.leadingCoeff with he
-  have ha0 : a ≠ 0 := leadingCoeff_ne_zero.2 hp0
-  have he0 : e ≠ 0 := leadingCoeff_ne_zero.2 hq0
-  have hconv : finiteFreeAdditiveConvolution d (C a * p) (C e * q) =
-      C (a * e) * finiteFreeAdditiveConvolution d p q := by
-    rw [finiteFreeAdditiveConvolution_C_mul_left, finiteFreeAdditiveConvolution_C_mul_right,
-      ← mul_assoc, ← C_mul]
-  have hpos : ∀ {f : ℝ[X]}, f ≠ 0 → HasPosLeadingCoeff (C f.leadingCoeff * f) := by
-    intro f hf
-    have := leadingCoeff_ne_zero.2 hf
-    simpa [HasPosLeadingCoeff, leadingCoeff_mul] using mul_self_pos.2 this
+  have hpos : ∀ {f : ℝ[X]}, f ≠ 0 → HasPosLeadingCoeff (C f.leadingCoeff * f) := fun hf => by
+    simpa [HasPosLeadingCoeff, leadingCoeff_mul] using mul_self_pos.2 (leadingCoeff_ne_zero.2 hf)
+  have ha0 := leadingCoeff_ne_zero.2 hp0
+  have he0 := leadingCoeff_ne_zero.2 hq0
   have key := forall_roots_le_finiteFreeAdditiveConvolution_of_pos (d := d) (B := B) (b := b)
     (by rwa [natDegree_C_mul ha0]) (by rwa [natDegree_C_mul he0]) (hpos hp0) (hpos hq0)
-    ((Splits.C a).mul hps) ((Splits.C e).mul hqs)
+    ((Splits.C _).mul hps) ((Splits.C _).mul hqs)
     (by rwa [roots_C_mul _ ha0]) (by rwa [roots_C_mul _ he0])
-  rwa [hconv, roots_C_mul _ (mul_ne_zero ha0 he0)] at key
+  rwa [finiteFreeAdditiveConvolution_C_mul_left, finiteFreeAdditiveConvolution_C_mul_right,
+    ← mul_assoc, ← C_mul, roots_C_mul _ (mul_ne_zero ha0 he0)] at key
 
 /-- **Walsh's upper ray bound for the finite-free additive convolution.**  If `p` and `q` have
 degree `d` and are rooted in `(-∞, B]` and `(-∞, b]`, then `p ⊞_d q` is rooted in `(-∞, B + b]`.

@@ -74,24 +74,14 @@ theorem gammaOperator_natDegree_le_of_natDegree_le
     {p : ℝ[X]} (hn : p.natDegree ≤ n / 2) :
     (gammaOperator n p).natDegree ≤ (n + 1) / 2 := by
   rw [natDegree_le_iff_coeff_eq_zero]
-  intro j hj
-  cases j with
-  | zero => simp at hj
-  | succ k =>
-      rw [gammaOperator_coeff]
-      have hkone : p.natDegree < k + 1 := by
-        have hdiv : n / 2 ≤ (n + 1) / 2 := by lia
-        lia
-      rw [coeff_eq_zero_of_natDegree_lt hkone]
-      by_cases hk : p.natDegree < k
-      · rw [coeff_eq_zero_of_natDegree_lt hk]
-        simp
-      · have hkle : k ≤ p.natDegree := Nat.le_of_not_gt hk
-        have hkn : k ≤ n / 2 := hkle.trans hn
-        have hboundary : n = 2 * k := by lia
-        rw [hboundary]
-        push_cast
-        ring
+  rintro (_ | k) hj
+  · simp at hj
+  · rw [gammaOperator_coeff, coeff_eq_zero_of_natDegree_lt (show p.natDegree < k + 1 by lia)]
+    rcases lt_or_ge p.natDegree k with hk | hk
+    · simp [coeff_eq_zero_of_natDegree_lt hk]
+    · obtain rfl : n = 2 * k := by lia
+      push_cast
+      ring
 
 /-! ### The two gamma components -/
 

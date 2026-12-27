@@ -121,24 +121,10 @@ theorem hasRowThresholdLinearStructure_gustafssonSolusMatrix {m n : ℕ}
     {phi : Fin m → Fin n} {dropPivot : Fin m → Bool}
     (hphi : GustafssonSolusWeaklyIncreasing phi) :
     HasRowThresholdLinearStructure (gustafssonSolusMatrix phi dropPivot) := by
-  refine ⟨fun i => (phi ⟨i.1, by simpa [gustafssonSolusMatrix] using i.2⟩).1,
-    ?_, ?_⟩
-  · intro i
-    let i' : Fin m := ⟨i.1, by simpa [gustafssonSolusMatrix] using i.2⟩
-    have hget :
-        (gustafssonSolusMatrix phi dropPivot).get i =
-          gustafssonSolusRow (phi i') (dropPivot i') := by
-      change (List.ofFn fun i : Fin m =>
-        gustafssonSolusRow (phi i) (dropPivot i)).get
-          ⟨i.1, by simpa [gustafssonSolusMatrix] using i.2⟩ = _
-      simp [i']
-    rw [hget]
-    exact hasRowThreshold_gustafssonSolusRow (phi i') (dropPivot i')
-  · intro i j hij
-    let i' : Fin m := ⟨i.1, by simpa [gustafssonSolusMatrix] using i.2⟩
-    let j' : Fin m := ⟨j.1, by simpa [gustafssonSolusMatrix] using j.2⟩
-    have hij' : i' ≤ j' := by simpa [i', j'] using hij
-    simpa [i', j'] using hphi hij'
+  have hlen : (gustafssonSolusMatrix phi dropPivot).length = m := by simp [gustafssonSolusMatrix]
+  refine ⟨fun i => (phi (i.cast hlen)).1, fun i => ?_, fun i j hij => hphi hij⟩
+  convert hasRowThreshold_gustafssonSolusRow (phi (i.cast hlen)) (dropPivot (i.cast hlen)) using 2
+  exact List.get_ofFn _ i
 
 /-! ## Preservation theorem -/
 

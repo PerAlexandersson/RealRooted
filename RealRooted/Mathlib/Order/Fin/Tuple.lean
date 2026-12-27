@@ -26,21 +26,14 @@ theorem insertNth_of_bounds
     (hafter : ∀ i : Fin n, p ≤ i.castSucc → x < f i) :
     StrictMono (Fin.insertNth p x f) := by
   intro i j hij
-  revert j
-  refine Fin.succAboveCases p ?_ (fun i => ?_) i
-  · intro j hij
-    revert hij
-    refine Fin.succAboveCases p ?_ (fun j => ?_) j
-    · exact fun hij => (lt_irrefl _ hij).elim
-    · intro hij
-      simpa using hafter j ((Fin.lt_succAbove_iff_le_castSucc p j).mp hij)
-  · intro j hij
-    revert hij
-    refine Fin.succAboveCases p ?_ (fun j => ?_) j
-    · intro hij
-      simpa using hbefore i ((Fin.succAbove_lt_iff_castSucc_lt p i).mp hij)
-    · intro hij
-      simpa using hf (Fin.succAbove_lt_succAbove_iff.mp hij)
+  rcases Fin.eq_self_or_eq_succAbove p i with hi | ⟨i, rfl⟩ <;>
+    rcases Fin.eq_self_or_eq_succAbove p j with hj | ⟨j, rfl⟩
+  · simp [hi, hj] at hij
+  · rw [hi] at hij ⊢
+    simpa using hafter j ((Fin.lt_succAbove_iff_le_castSucc p j).mp hij)
+  · rw [hj] at hij ⊢
+    simpa using hbefore i ((Fin.succAbove_lt_iff_castSucc_lt p i).mp hij)
+  · simpa using hf (Fin.succAbove_lt_succAbove_iff.mp hij)
 
 /-- Inserting a missing interior value into a strictly ordered finite tuple produces an
 ordered larger tuple whose deletion recovers the original tuple. -/

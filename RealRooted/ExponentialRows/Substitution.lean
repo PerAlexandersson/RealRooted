@@ -163,18 +163,13 @@ theorem insertionRow_splits_marked_degree_raising {q : ℝ[X]} {a b : ℝ}
         markedBlockWeights (X ^ 2 * Q) := by
     have h1 : (X ^ 2 * Q).coeff 1 = 0 := by simp [Polynomial.coeff_X_pow_mul']
     simpa using affineBlockWeights_X_eq_markedBlockWeights h1
-  have hAnn (r : ℕ) : 0 ≤ PowerSeries.coeff r (PowerSeries.X : PowerSeries ℝ) := by
-    simp only [PowerSeries.coeff_X]
-    split_ifs <;> positivity
-  have hqnn (r : ℕ) : 0 ≤ PowerSeries.coeff r (q : PowerSeries ℝ) := by simpa using hq r
-  have hin : (insertionRow (affineBlockWeights PowerSeries.X
-      (PowerSeries.X ^ 2 * (q : PowerSeries ℝ))) n).Splits := by
-    simpa only [hweights] using hrow
-  have H := insertionRow_splits_degree_raising (by simp) ha hb hAnn hqnn n hin
-  have hQ : (PowerSeries.C a * (q : PowerSeries ℝ) +
-      PowerSeries.C (b / 2) * PowerSeries.X ^ 2 * (q : PowerSeries ℝ) ^ 2) =
-        ((C a * q + C (b / 2) * X ^ 2 * q ^ 2 : ℝ[X]) : PowerSeries ℝ) := by simp
-  simpa only [hQ, hweights] using H
+  have H := insertionRow_splits_degree_raising (A := PowerSeries.X) (q := (q : PowerSeries ℝ))
+    (by simp) ha hb (fun r => by
+      rw [PowerSeries.coeff_X]
+      positivity)
+    (fun r => by simpa using hq r) n (by simpa only [hweights] using hrow)
+  rw [← hweights]
+  simpa using H
 
 /-- Equal singleton weights in the unmarked and marked series give binomial rows. -/
 theorem insertionRow_affine_X_X (n : ℕ) :

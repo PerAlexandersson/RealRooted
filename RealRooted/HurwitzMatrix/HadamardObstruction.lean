@@ -43,53 +43,40 @@ def hadamardCounterexampleLeft : Matrix (Fin 3) (Fin 3) ℝ :=
 def hadamardCounterexampleRight : Matrix (Fin 3) (Fin 3) ℝ :=
   !![2, 1, 1; 2, 2, 3; 0, 1, 2]
 
-/-- The first witness matrix is totally nonnegative. -/
-theorem hadamardCounterexampleLeft_isTotallyNonneg :
-    hadamardCounterexampleLeft.IsTotallyNonneg := fun n rows cols hrows hcols => by
-  change 0 ≤ (hadamardCounterexampleLeft.submatrix rows cols).det
+/-- A `3 × 3` matrix with nonnegative entries, `2 × 2` minors and determinant is TN. -/
+private theorem isTotallyNonneg_fin_three {M : Matrix (Fin 3) (Fin 3) ℝ} (h1 : ∀ r c, 0 ≤ M r c)
+    (h2 : ∀ r₀ r₁ c₀ c₁, r₀ < r₁ → c₀ < c₁ → 0 ≤ M r₀ c₀ * M r₁ c₁ - M r₀ c₁ * M r₁ c₀)
+    (h3 : 0 ≤ M.det) : M.IsTotallyNonneg := fun n rows cols hrows hcols => by
+  change 0 ≤ (M.submatrix rows cols).det
   have hn : n ≤ 3 := strictMono_fin_three_le hrows
   interval_cases n
   · norm_num
-  · erw [Matrix.det_fin_one]
-    simp only [Matrix.submatrix_apply]
-    generalize rows 0 = r0, cols 0 = c0
-    fin_cases r0 <;> fin_cases c0 <;> norm_num [hadamardCounterexampleLeft]
-  · erw [Matrix.det_fin_two]
-    have hr := hrows (show (0 : Fin 2) < 1 by decide)
-    have hc := hcols (show (0 : Fin 2) < 1 by decide)
-    simp only [Matrix.submatrix_apply]
-    generalize rows 0 = r0, rows 1 = r1 at hr ⊢
-    generalize cols 0 = c0, cols 1 = c1 at hc ⊢
-    fin_cases r0 <;> fin_cases r1 <;> fin_cases c0 <;> fin_cases c1 <;>
-      (revert hr hc; norm_num [hadamardCounterexampleLeft])
+  · simpa [Matrix.det_fin_one] using h1 _ _
+  · simpa [Matrix.det_fin_two] using
+      h2 _ _ _ _ (hrows (show (0 : Fin 2) < 1 by decide)) (hcols (show (0 : Fin 2) < 1 by decide))
   · obtain ⟨r0, r1, r2⟩ := strictMono_fin_three_eq hrows
     obtain ⟨c0, c1, c2⟩ := strictMono_fin_three_eq hcols
-    erw [Matrix.det_fin_three]
-    simp [r0, r1, r2, c0, c1, c2, hadamardCounterexampleLeft]
+    simpa [Matrix.det_fin_three, r0, r1, r2, c0, c1, c2] using h3
+
+/-- The first witness matrix is totally nonnegative. -/
+theorem hadamardCounterexampleLeft_isTotallyNonneg :
+    hadamardCounterexampleLeft.IsTotallyNonneg :=
+  isTotallyNonneg_fin_three
+    (fun r c => by fin_cases r <;> fin_cases c <;> norm_num [hadamardCounterexampleLeft])
+    (fun r₀ r₁ c₀ c₁ hr hc => by
+      fin_cases r₀ <;> fin_cases r₁ <;> fin_cases c₀ <;> fin_cases c₁ <;>
+        (revert hr hc; norm_num [hadamardCounterexampleLeft]))
+    (by simp [Matrix.det_fin_three, hadamardCounterexampleLeft])
 
 /-- The second witness matrix is totally nonnegative. -/
 theorem hadamardCounterexampleRight_isTotallyNonneg :
-    hadamardCounterexampleRight.IsTotallyNonneg := fun n rows cols hrows hcols => by
-  change 0 ≤ (hadamardCounterexampleRight.submatrix rows cols).det
-  have hn : n ≤ 3 := strictMono_fin_three_le hrows
-  interval_cases n
-  · norm_num
-  · erw [Matrix.det_fin_one]
-    simp only [Matrix.submatrix_apply]
-    generalize rows 0 = r0, cols 0 = c0
-    fin_cases r0 <;> fin_cases c0 <;> norm_num [hadamardCounterexampleRight]
-  · erw [Matrix.det_fin_two]
-    have hr := hrows (show (0 : Fin 2) < 1 by decide)
-    have hc := hcols (show (0 : Fin 2) < 1 by decide)
-    simp only [Matrix.submatrix_apply]
-    generalize rows 0 = r0, rows 1 = r1 at hr ⊢
-    generalize cols 0 = c0, cols 1 = c1 at hc ⊢
-    fin_cases r0 <;> fin_cases r1 <;> fin_cases c0 <;> fin_cases c1 <;>
-      (revert hr hc; norm_num [hadamardCounterexampleRight])
-  · obtain ⟨r0, r1, r2⟩ := strictMono_fin_three_eq hrows
-    obtain ⟨c0, c1, c2⟩ := strictMono_fin_three_eq hcols
-    erw [Matrix.det_fin_three]
-    simp [r0, r1, r2, c0, c1, c2, hadamardCounterexampleRight]; norm_num
+    hadamardCounterexampleRight.IsTotallyNonneg :=
+  isTotallyNonneg_fin_three
+    (fun r c => by fin_cases r <;> fin_cases c <;> norm_num [hadamardCounterexampleRight])
+    (fun r₀ r₁ c₀ c₁ hr hc => by
+      fin_cases r₀ <;> fin_cases r₁ <;> fin_cases c₀ <;> fin_cases c₁ <;>
+        (revert hr hc; norm_num [hadamardCounterexampleRight]))
+    (by norm_num [Matrix.det_fin_three, hadamardCounterexampleRight])
 
 /-- The Hadamard product of the two witness matrices has determinant `-2`. -/
 theorem hadamard_det_eq :

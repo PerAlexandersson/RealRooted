@@ -470,19 +470,14 @@ theorem insertionOperator_natDegree_one_data
       (∀ r ∈ (insertionOperator a b f).roots, r ∈ Set.Ioo (0 : ℝ) 1) ∧
       (∀ r, (insertionOperator a b f).IsRoot r →
         (insertionOperator a b f).derivative.eval r ≠ 0) := by
-  have hf_ne : f ≠ 0 := by rintro rfl; simp at hdeg
-  have hcard : f.roots.card = 1 := by rw [Polynomial.splits_iff_card_roots.mp hf, hdeg]
-  obtain ⟨u, hu_roots⟩ := Multiset.card_eq_one.mp hcard
-  have hu_root : f.IsRoot u := (mem_roots hf_ne).mp (by simp [hu_roots])
-  have hu := hroots u hu_root
+  have hf_ne : f ≠ 0 := fun h => by simp [h] at hdeg
+  have hcard := Polynomial.splits_iff_card_roots.mp hf
+  obtain ⟨u, hu_roots⟩ := Multiset.card_eq_one.mp (hcard.trans hdeg)
+  have hu := hroots u ((mem_roots hf_ne).mp (by simp [hu_roots]))
   have hfactor : f = C f.leadingCoeff * (X - C u) := by
-    have hprod :=
-      (C_leadingCoeff_mul_prod_multiset_X_sub_C (Polynomial.splits_iff_card_roots.mp hf)).symm
-    rw [hu_roots] at hprod
-    simpa using hprod
+    simpa [hu_roots] using (C_leadingCoeff_mul_prod_multiset_X_sub_C hcard).symm
   rw [hfactor]
-  exact insertionOperator_C_mul_X_sub_C_data a b f.leadingCoeff u
-    (leadingCoeff_ne_zero.mpr hf_ne) hu ha hba
+  exact insertionOperator_C_mul_X_sub_C_data a b _ u (leadingCoeff_ne_zero.mpr hf_ne) hu ha hba
 
 /-- Uniform interval-insertion data in every input degree.  The endpoint value
 hypothesis excludes the zero polynomial in the constant case. -/

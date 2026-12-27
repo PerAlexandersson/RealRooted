@@ -363,21 +363,14 @@ private lemma eventually_eigenvaluesInc_near {m : ℕ}
         hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm j)| < ε := by
   let f : {A : Matrix (Fin m) (Fin m) ℝ // A.IsHermitian} → (Fin m → ℝ) :=
     fun A j ↦ A.2.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm j)
-  have hf_cont : Continuous f := by
-    refine continuous_pi fun j ↦ ?_
+  have hf : Continuous f := continuous_pi fun j ↦ by
     simpa only [f, IsHermitian.eigenvaluesInc_def, Function.comp_def] using
       (continuous_apply _).comp (Matrix.continuous_eigenvalues₀ (n := Fin m) (𝕜 := ℝ))
-  have hsub_nhds :
-      ∀ᶠ B : {A : Matrix (Fin m) (Fin m) ℝ // A.IsHermitian} in 𝓝 ⟨M₀, hM₀⟩,
-        ∀ j : Fin m, |f B j - f ⟨M₀, hM₀⟩ j| < ε := by
-    rw [eventually_all]
-    exact fun j => Metric.tendsto_nhds.mp ((continuous_apply j).comp hf_cont).continuousAt ε hε
-  rw [Filter.Eventually, nhds_induced] at hsub_nhds
-  obtain ⟨U, hU_nhds, hU_sub⟩ := hsub_nhds
-  refine Filter.eventually_of_mem hU_nhds fun M hM_mem hM j ↦ ?_
-  have hmem : (⟨M, hM⟩ : {A : Matrix (Fin m) (Fin m) ℝ // A.IsHermitian}) ∈
-      Subtype.val ⁻¹' U := hM_mem
-  exact hU_sub hmem j
+  have h := hf.continuousAt.eventually (Metric.ball_mem_nhds (f ⟨M₀, hM₀⟩) hε)
+  rw [Filter.Eventually, nhds_induced] at h
+  obtain ⟨U, hU, hsub⟩ := h
+  refine Filter.eventually_of_mem hU fun M hM hH j ↦ ?_
+  exact (dist_pi_lt_iff hε).1 (hsub (a := ⟨M, hH⟩) hM) j
 
 /-- A continuous local eigenvalue branch agrees with its sorted eigenvalue
 near a simple spectrum. -/

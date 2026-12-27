@@ -331,25 +331,18 @@ private theorem xf_noIntZeros {d : ℕ} {b : ℕ → ℝ} (hb : IsULC d b) : NoI
 private theorem h1_b {n : ℕ} {b : ℕ → ℝ} (hb : IsULC (n + 1) b) :
     ∀ i j, i < j → dL b j * dR b n i ≤ dL b i * dR b n j := by
   intro i j hij
-  have hnn := hb.1
   by_cases hj : j ≤ n
   · have hx := spread (xf_nonneg hb) (xf_lc hb) (xf_noIntZeros hb)
-      (p := i) (q := i + 1) (r := j) (s := j + 1) (by lia) (by lia) (by lia) (by lia)
-      (by lia)
-    simp only [xf] at hx
-    rw [show n + 1 - i = (n - i) + 1 by lia, show n + 1 - (j + 1) = n - j by lia,
-      show n + 1 - (i + 1) = n - i by lia, show n + 1 - j = (n - j) + 1 by lia] at hx
-    simp only [Nat.factorial_succ] at hx
-    simp only [dL, dR]
-    rw [show n + 1 - i = (n - i) + 1 by lia, show n + 1 - j = (n - j) + 1 by lia]
+      (p := i) (q := i + 1) (r := j) (s := j + 1) (by lia) (by lia) (by lia) (by lia) (by lia)
+    simp only [xf, dL, dR, Nat.add_sub_add_right, Nat.factorial_succ,
+      Nat.sub_add_comm (show i ≤ n by lia), Nat.sub_add_comm hj] at hx ⊢
     push_cast at hx ⊢
-    have hΦ : (0:ℝ) < (i.factorial : ℝ) * ((n - i).factorial : ℝ) * (j.factorial : ℝ) *
-        ((n - j).factorial : ℝ) := by positivity
-    refine le_of_mul_le_mul_right ?_ hΦ
+    refine le_of_mul_le_mul_right ?_ (by positivity : (0 : ℝ) < (i.factorial : ℝ) *
+      ((n - i).factorial : ℝ) * (j.factorial : ℝ) * ((n - j).factorial : ℝ))
     linear_combination hx
   · simp only [dL, dR, hb.2.1 (j + 1) (by lia), zero_mul]
-    have := hnn (i + 1); have := hnn i; have := hnn j
-    positivity
+    exact mul_nonneg (mul_nonneg (hb.1 _) (Nat.cast_nonneg _))
+      (mul_nonneg (hb.1 _) (Nat.cast_nonneg _))
 
 private theorem h2_b {n : ℕ} {b : ℕ → ℝ} (hb : IsULC (n + 1) b) :
     ∀ i j, i < j → dR b n j * sh (dL b) i ≤ dR b n i * sh (dL b) j := by

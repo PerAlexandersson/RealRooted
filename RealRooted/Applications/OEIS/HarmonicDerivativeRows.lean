@@ -172,20 +172,13 @@ private theorem harmonicDerivativeRow_coeff_zero (n : ℕ) :
 /-- The derivative-image rows have nonnegative coefficients. -/
 theorem harmonicDerivativeRow_hasNonnegCoeffs (n : ℕ) :
     HasNonnegCoeffs (harmonicDerivativeRow n) := by
-  have heq : harmonicDerivativeRow n =
-      (C ((n : ℝ) + 1) + C (((n : ℝ) + 2) ^ 2) * X) * harmonicFactorProduct (n + 2) +
-        (C (-1) * X + C (-((n : ℝ) + 2)) * X ^ 2) *
-          (harmonicFactorProduct (n + 2)).derivative := by
-    rw [harmonicDerivativeRow_eq]
-    simp only [map_neg, map_one]
-    ring
-  rw [heq]
+  rw [harmonicDerivativeRow_eq, sub_eq_add_neg, ← neg_mul]
   apply hasNonnegCoeffs_mul_add_mul_derivative (N := n + 1)
     (by rw [harmonicFactorProduct_natDegree]; lia) (by simp) ?_
     (harmonicFactorProduct_hasNonnegCoeffs (n + 2))
   intro i j hj
   have hj' : (j : ℝ) ≤ (n : ℝ) + 1 := by exact_mod_cast hj
-  simp only [coeff_add, coeff_C_mul, coeff_C, coeff_X, coeff_X_pow]
+  simp only [coeff_add, coeff_neg, coeff_X_mul, coeff_one, coeff_C_mul, coeff_C, coeff_X]
   rcases i with _ | _ | i
   · norm_num
     linarith
