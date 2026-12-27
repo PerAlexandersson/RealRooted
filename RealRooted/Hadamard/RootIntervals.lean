@@ -194,16 +194,8 @@ private theorem factorial_mul_choose_mul_descFactorial {D m k : ℕ} (hmD : m �
     Nat.choose_mul_factorial_mul_factorial (hkm.trans hmD)
   have hchooseM : m.choose k * k.factorial * (m - k).factorial = m.factorial :=
     Nat.choose_mul_factorial_mul_factorial hkm
-  calc
-    m.factorial * (D.choose k * (D - k).descFactorial (D - m)) =
-        (m.choose k * k.factorial * (m - k).factorial) *
-          (D.choose k * (D - k).descFactorial (D - m)) := by rw [hchooseM]
-    _ = m.choose k *
-        (D.choose k * k.factorial *
-          ((m - k).factorial * (D - k).descFactorial (D - m))) := by ring
-    _ = m.choose k * (D.choose k * k.factorial * (D - k).factorial) := by
-      rw [hdesc]
-    _ = m.choose k * D.factorial := by rw [hchooseD]
+  rw [← hchooseM, ← hchooseD, ← hdesc]
+  ring
 
 /-- Ratio form of `factorial_mul_choose_mul_descFactorial`. -/
 private theorem choose_div_choose_eq_factorial_div_factorial_mul_descFactorial

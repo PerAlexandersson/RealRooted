@@ -45,10 +45,9 @@ private theorem exists_orthonormal_range (H : Matrix (Fin N) (Fin K) 𝕜) :
     ∃ Q : Matrix (Fin N) (Fin H.rank) 𝕜, Qᴴ * Q = 1 ∧
       LinearMap.range Q.toEuclideanLin = LinearMap.range H.toEuclideanLin := by
   let U := LinearMap.range H.toEuclideanLin
-  have hrank : H.rank = Module.finrank 𝕜 U :=
+  let b := (stdOrthonormalBasis 𝕜 U).reindex <| finCongr <| Eq.symm <|
     H.rank_eq_finrank_range_toLin (EuclideanSpace.basisFun (Fin N) 𝕜).toBasis
       (EuclideanSpace.basisFun (Fin K) 𝕜).toBasis
-  let b := (stdOrthonormalBasis 𝕜 U).reindex (finCongr hrank.symm)
   let E := U.subtypeₗᵢ.comp b.repr.symm.toLinearIsometry
   let Q : Matrix (Fin N) (Fin H.rank) 𝕜 := toEuclideanLin.symm E.toLinearMap
   have hQE : Q.toEuclideanLin = E.toLinearMap := toEuclideanLin.apply_symm_apply _
@@ -57,12 +56,8 @@ private theorem exists_orthonormal_range (H : Matrix (Fin N) (Fin K) 𝕜) :
     rw [toLpLin_mul_same, toEuclideanLin_conjTranspose_eq_adjoint, toLpLin_one, hQE]
     exact E.adjoint_comp_self'
   · rw [hQE]
-    apply Submodule.ext
-    intro x
-    constructor
-    · rintro ⟨y, rfl⟩
-      exact (b.repr.symm y).property
-    · exact fun hx => ⟨b.repr ⟨x, hx⟩, congrArg Subtype.val (b.repr.symm_apply_apply ⟨x, hx⟩)⟩
+    change LinearMap.range (U.subtype ∘ₗ b.repr.symm.toLinearEquiv.toLinearMap) = U
+    rw [LinearMap.range_comp, LinearEquiv.range, Submodule.map_top, Submodule.range_subtype]
 
 /-- The two projection identities needed from the Moore–Penrose inverse. -/
 private theorem moorePenroseMatrix_projection (H : Matrix (Fin N) (Fin K) 𝕜) :

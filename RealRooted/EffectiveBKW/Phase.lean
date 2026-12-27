@@ -29,23 +29,15 @@ theorem exists_strictAnti_eq_of_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab 
     (hb : ∀ j, f b < c j) (ha : ∀ j, c j < f a) :
     ∃ s : Fin K → ℝ, StrictAnti s ∧ ∀ j, s j ∈ Ioo a b ∧ f (s j) = c j := by
   induction K generalizing b with
-  | zero =>
-      exact ⟨Fin.elim0, by intro i; exact Fin.elim0 i, by intro i; exact Fin.elim0 i⟩
+  | zero => exact ⟨Fin.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
   | succ K ih =>
-      obtain ⟨z, hz, hfz⟩ := intermediate_value_Ioo' hab.le hf ⟨hb 0, ha 0⟩
-      have hf' : ContinuousOn f (Icc a z) :=
-        hf.mono (Icc_subset_Icc le_rfl hz.2.le)
-      obtain ⟨s, hs, hspec⟩ := ih hz.1 hf' (fun j ↦ c j.succ)
-        (hc.comp Fin.strictMono_succ)
-        (fun j ↦ by rw [hfz]; exact hc (show (0 : Fin (K + 1)) < j.succ by simp))
-        (fun j ↦ ha j.succ)
-      refine ⟨Fin.cons z s, ?_, ?_⟩
-      · exact (Fin.strictMono_cons (α := OrderDual ℝ)).mpr
-          ⟨fun j ↦ (hspec j).1.2, hs⟩
-      · intro j
-        refine Fin.cases ?_ (fun i ↦ ?_) j
-        · exact ⟨hz, hfz⟩
-        · exact ⟨⟨(hspec i).1.1, (hspec i).1.2.trans hz.2⟩, (hspec i).2⟩
+    obtain ⟨z, hz, hfz⟩ := intermediate_value_Ioo' hab.le hf ⟨hb 0, ha 0⟩
+    obtain ⟨s, hs, hspec⟩ := ih hz.1 (hf.mono (Icc_subset_Icc le_rfl hz.2.le))
+      (fun j ↦ c j.succ) (hc.comp Fin.strictMono_succ) (fun j ↦ hfz ▸ hc j.succ_pos)
+      (fun j ↦ ha j.succ)
+    refine ⟨Fin.cons z s, (Fin.strictMono_cons (α := OrderDual ℝ)).mpr
+      ⟨fun j ↦ (hspec j).1.2, hs⟩, Fin.cases ⟨hz, hfz⟩ fun i ↦ ?_⟩
+    exact ⟨⟨(hspec i).1.1, (hspec i).1.2.trans hz.2⟩, (hspec i).2⟩
 
 namespace PairExpansion
 

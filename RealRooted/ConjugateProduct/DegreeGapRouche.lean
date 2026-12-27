@@ -57,23 +57,17 @@ theorem exists_root_norm_gt_sub_C_mul {A B : ℂ[X]} (hB : B ≠ 0)
     (hdeg : B.natDegree < A.natDegree) {y : ℂ} (hy : y ≠ 0) {r : ℝ}
     (hcircle : ∀ z : ℂ, ‖z‖ = r → ‖A.eval z‖ < ‖y * B.eval z‖) :
     ∃ z ∈ (A - C y * B).roots, r < ‖z‖ := by
-  classical
   by_contra! houter
-  have hinner : ∀ z ∈ (A - C y * B).roots, ‖z‖ < r := by
-    intro z hz
-    apply lt_of_le_of_ne (houter z hz)
-    intro he
-    have hp := (isRoot_of_mem_roots hz).eq_zero
-    simp only [eval_sub, eval_mul, eval_C, sub_eq_zero] at hp
-    have hlt := hcircle z he
-    rw [hp] at hlt
-    exact lt_irrefl _ hlt
+  have hinner : ∀ z ∈ (A - C y * B).roots, ‖z‖ < r := fun z hz =>
+    (houter z hz).lt_of_ne fun he => by
+      have hp := (isRoot_of_mem_roots hz).eq_zero
+      simp only [eval_sub, eval_mul, eval_C, sub_eq_zero] at hp
+      exact (hcircle z he).ne (by rw [hp])
   have he := count_roots_norm_lt_sub_C_mul hB hdeg hy hcircle
   rw [Multiset.countP_eq_card.mpr hinner,
     ← (IsAlgClosed.splits (A - C y * B)).natDegree_eq_card_roots,
     natDegree_sub_eq_left_of_natDegree_lt ((natDegree_C_mul_le y B).trans_lt hdeg)] at he
-  have hle := Multiset.countP_le_card (p := fun z : ℂ => ‖z‖ < r) B.roots
-  rw [← (IsAlgClosed.splits B).natDegree_eq_card_roots] at hle
-  lia
+  exact hdeg.not_ge (he.le.trans ((Multiset.countP_le_card _ _).trans
+    (IsAlgClosed.splits B).natDegree_eq_card_roots.ge))
 
 end Polynomial

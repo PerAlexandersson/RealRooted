@@ -164,13 +164,8 @@ theorem factorialFunctional_eq_factorial_coeff (m : ℕ) (p : ℝ[X]) :
       PowerSeries.monomial_eq_C_mul_X_pow, mul_assoc,
       PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
     split_ifs with hk
-    · have hfac : ((m - k).factorial : ℝ) * (m.descFactorial k : ℝ) =
-          (m.factorial : ℝ) := by
-        exact_mod_cast Nat.factorial_mul_descFactorial hk
-      rw [PowerSeries.coeff_exp]
-      norm_num only [map_div₀, map_natCast, map_one]
-      rw [← hfac]
-      have hn : ((m - k).factorial : ℝ) ≠ 0 := by positivity
+    · rw [PowerSeries.coeff_exp, ← Nat.factorial_mul_descFactorial hk]
+      norm_num only [map_div₀, map_natCast, map_one, Nat.cast_mul]
       field_simp
     · rw [Nat.descFactorial_eq_zero_iff_lt.mpr (by lia)]
       simp

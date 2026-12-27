@@ -60,21 +60,15 @@ private lemma finiteDifferenceOp_fallPoly (Q : ℝ[X]) (i : ℕ) (hi : Q.natDegr
   unfold finiteDifferenceOp
   rw [sum_over_range _ (fun n => by simp), cofPoly, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j hj => ?_
-  simp only [mul_one]
   have hjk : j ≤ Q.natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
   have e0 : (fallPoly i).comp (X - C (j : ℝ)) =
       ∏ n ∈ Finset.Ico j (j + i), (X - C (n : ℝ)) := by
     rw [fallPoly, prod_comp, Finset.prod_Ico_eq_prod_range, Nat.add_sub_cancel_left]
-    refine Finset.prod_congr rfl fun m _ => ?_
-    simp only [sub_comp, X_comp, C_comp]
-    push_cast; rw [C_add]; ring
-  have e1 : ∏ n ∈ Finset.Ico i (j + i), (X - C (n : ℝ)) =
-      ∏ l ∈ Finset.range j, (X - C ((i : ℝ) + l)) := by
-    rw [Finset.prod_Ico_eq_prod_range, Nat.add_sub_cancel]
-    refine Finset.prod_congr rfl fun m _ => ?_
-    push_cast; rfl
-  rw [e0, ← Finset.prod_Ico_consecutive _ hjk (by lia : Q.natDegree ≤ j + i),
-    ← Finset.prod_Ico_consecutive _ hi (by lia : i ≤ j + i), e1]
+    simp [sub_sub]
+  rw [mul_one, e0, ← Finset.prod_Ico_consecutive _ hjk (by lia : Q.natDegree ≤ j + i),
+    ← Finset.prod_Ico_consecutive _ hi (by lia : i ≤ j + i),
+    Finset.prod_Ico_eq_prod_range (fun n : ℕ => X - C (n : ℝ)) i (j + i), Nat.add_sub_cancel]
+  push_cast
   ring
 
 private lemma meshGE_fallPoly (i : ℕ) : (fallPoly i).MeshGE 1 := by

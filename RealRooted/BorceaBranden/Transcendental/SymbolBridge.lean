@@ -512,20 +512,10 @@ private theorem fall_mul_signedInvFactorial_eq_boxChoose
         (MvPolynomial.boxChoose (fun i => β i) α : ℂ) := by
   classical
   unfold fall signedInvFactorial multiFactorial MvPolynomial.boxChoose
-  have hdesc :
-      (∏ i, (β i).descFactorial (α i)) =
-        (∏ i, (α i).factorial) * ∏ i, (β i).choose (α i) := by
-    simp_rw [Nat.descFactorial_eq_factorial_mul_choose,
-      Finset.prod_mul_distrib]
-  have hdescReal :
-      (∏ i, ((β i).descFactorial (α i) : ℝ)) =
-        ((∏ i, (α i).factorial) * ∏ i, (β i).choose (α i) : ℕ) := by
-    exact_mod_cast hdesc
-  rw [hdescReal]
+  simp_rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul, Finset.prod_mul_distrib]
   push_cast
   have hfactorial : (∏ i, ((α i).factorial : ℂ)) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr fun i _hi => by
-      exact_mod_cast Nat.factorial_ne_zero (α i)
+    Finset.prod_ne_zero_iff.mpr fun i _ => by exact_mod_cast Nat.factorial_ne_zero (α i)
   field_simp
 
 omit [Finite τ] in

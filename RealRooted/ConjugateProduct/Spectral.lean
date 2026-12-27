@@ -115,18 +115,13 @@ theorem exists_nonreal_not_hasUniqueSimpleDominantRoot_iff (F : ℂ → ℂ[X])
           (F (a + b * Complex.I)).realConjugateProduct 1) +
           Matrix.signature (weightedHermiteMatrix
             (F (a + b * Complex.I)).realConjugateProduct (X - C R)) = 1 := by
-  constructor
-  · rintro ⟨x, hx, hf⟩
-    have hd : (F (x.re + x.im * Complex.I)).natDegree ≠ 0 :=
-      (Complex.re_add_im x).symm ▸ hdeg x hx
-    have hf' : ¬(F (x.re + x.im * Complex.I)).HasUniqueSimpleDominantRoot :=
-      (Complex.re_add_im x).symm ▸ hf
-    obtain ⟨R, hR, hdR, hsig⟩ := (not_hasUniqueSimpleDominantRoot_iff_signatures hd).mp hf'
-    exact ⟨x.re, x.im, R, hx, hR, hdR, hsig⟩
-  · rintro ⟨a, b, R, hb, hR, hdR, hsig⟩
-    have hx : (a + b * Complex.I : ℂ).im ≠ 0 := by simpa using hb
-    exact ⟨a + b * Complex.I, hx,
-      (not_hasUniqueSimpleDominantRoot_iff_signatures (hdeg _ hx)).mpr ⟨R, hR, hdR, hsig⟩⟩
+  refine (exists_congr fun x => and_congr_right fun hx =>
+    not_hasUniqueSimpleDominantRoot_iff_signatures (hdeg x hx)).trans ⟨?_, ?_⟩
+  · rintro ⟨x, hx, R, h⟩
+    rw [← Complex.re_add_im x] at h
+    exact ⟨x.re, x.im, R, hx, h⟩
+  · rintro ⟨a, b, R, hb, h⟩
+    exact ⟨a + b * Complex.I, by simpa using hb, R, h⟩
 
 /-- The combined spectral certificate expressed with multiplication traces in
 the quotient algebra. -/

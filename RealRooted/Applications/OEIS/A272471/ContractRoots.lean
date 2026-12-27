@@ -98,18 +98,13 @@ private theorem exists_signed_node (n j : ℕ) (hj1 : 1 ≤ j) (hj2 : 2 * j < n 
   obtain ⟨w, p, x, hw, hp2, hp3, hx0, hroot, hx, hres, hp, hbranch, hr⟩ :=
     exists_node_data hc0 hc1
   have hw0 : 0 < w := by linarith
-  have hs : Real.sqrt w ^ 2 = w := Real.sq_sqrt hw0.le
   have hr1 : 1 < Real.sqrt w := by linarith
-  have hcu : 1 ≤ Real.cos ((j : ℝ) * Real.pi / (n + 3 : ℕ)) * Real.sqrt w := by nlinarith [hp]
   have hz : 2 < w + 1 / w := by
     nlinarith [mul_one_div_cancel hw0.ne', sq_pos_of_pos (show 0 < w - 1 by linarith)]
-  have hθ := angle_bounds hj1 hj2
-  refine ⟨x, Real.sqrt w, hx0, hr1, hcu, hbranch, by rwa [hs], by rwa [hs], ?_⟩
-  exact eval_sign_pos_of_node hr1 hp2 hp3 (by rwa [hs]) (by rwa [hs]) hp hc0 hc1
-    hθ.1 (by linarith [Real.pi_pos]) n j (by
-      have hN : (n + 3 : ℝ) ≠ 0 := by positivity
-      push_cast
-      field_simp)
+  rw [← Real.sq_sqrt hw0.le] at hz hres hroot hx
+  exact ⟨x, Real.sqrt w, hx0, hr1, by linarith, hbranch, hz, hres,
+    eval_sign_pos_of_node hr1 hp2 hp3 hroot hx hp hc0 hc1 (angle_bounds hj1 hj2).1
+      (by linarith [Real.pi_pos, (angle_bounds hj1 hj2).2]) n j (by field_simp)⟩
 
 private noncomputable def nodePoint (n j : ℕ) : ℝ :=
   if h : 1 ≤ j ∧ 2 * j < n + 3 then (exists_signed_node n j h.1 h.2).choose else 0
