@@ -138,15 +138,8 @@ theorem contractMappedVariablePairs_targetMul_rename
   induction l generalizing P with
   | nil => rfl
   | cons i l ih =>
-      change contractMappedVariablePairs paperSourceEmbedding
-          paperInputEmbedding l
-          (contractVariables (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inr i))
-            (MvPolynomial.rename Sum.inl A * MvPolynomial.rename Sum.inr P)) =
-        MvPolynomial.rename Sum.inl A *
-          MvPolynomial.rename Sum.inr
-            (contractVariablePairs l
-              (contractVariables (Sum.inl i) (Sum.inr i) P))
-      rw [contractVariables_targetMul_rename, ih]
+      exact (congrArg (contractMappedVariablePairs _ _ l)
+        (contractVariables_targetMul_rename i A P)).trans (ih _)
 
 /-- The sign contributed by `(-w)^m` cancels the sign in the fixed-pair
 Lieb--Sokal contraction formula. -/

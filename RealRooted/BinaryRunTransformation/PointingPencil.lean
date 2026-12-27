@@ -549,23 +549,18 @@ theorem degreeOf_binaryRunPointingSource_source_le
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) (t : ℝ) (i : Fin 2) :
     (binaryRunPointingSource n p t).degreeOf (Sum.inr i) ≤ n := by
   have hzero := degreeOf_binaryRunHomogenizedSource_source_zero_le hp t
-  have hderivZero :
-      (MvPolynomial.pderiv (Sum.inr 0)
-        (binaryRunHomogenizedSource n p t)).degreeOf (Sum.inr 0) ≤ n :=
-    (MvPolynomial.degreeOf_pderiv_le _ _ _).trans hzero
-  have hderivOne :=
-    degreeOf_pderiv_binaryRunHomogenizedSource_source_one_le n p t
+  have hD (j : Fin 2) : (MvPolynomial.pderiv (Sum.inr 0)
+      (binaryRunHomogenizedSource n p t)).degreeOf (Sum.inr j) ≤ n := by
+    fin_cases j
+    exacts [(MvPolynomial.degreeOf_pderiv_le _ _ _).trans hzero,
+      degreeOf_pderiv_binaryRunHomogenizedSource_source_one_le n p t]
   rw [binaryRunPointingSource, add_mul]
   refine (MvPolynomial.degreeOf_add_le _ _ _).trans (max_le ?_ ?_)
   · fin_cases i
-    · exact (degreeOf_X_mul_pderiv_le _ _ _).trans hzero
-    · exact (MvPolynomial.degreeOf_mul_le _ _ _).trans (by
-        simpa [MvPolynomial.degreeOf_X] using hderivOne)
-  · fin_cases i
-    · exact (MvPolynomial.degreeOf_mul_le _ _ _).trans (by
-        simpa [MvPolynomial.degreeOf_X] using hderivZero)
-    · exact (MvPolynomial.degreeOf_mul_le _ _ _).trans (by
-        simpa [MvPolynomial.degreeOf_X] using hderivOne)
+    exacts [(degreeOf_X_mul_pderiv_le _ _ _).trans hzero,
+      (MvPolynomial.degreeOf_mul_le _ _ _).trans (by simpa [MvPolynomial.degreeOf_X] using hD 1)]
+  · exact (MvPolynomial.degreeOf_mul_le _ _ _).trans (by
+      simpa [MvPolynomial.degreeOf_X] using hD i)
 
 @[simp] theorem eval_binaryRunHomogenizedSource
     (n : ℕ) (p : ℝ[X]) (t : ℝ) (z : Fin 2 ⊕ Fin 2 → ℂ) :

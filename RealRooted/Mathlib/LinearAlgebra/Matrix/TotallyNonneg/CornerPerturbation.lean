@@ -34,18 +34,11 @@ theorem det_add_single_zero_zero {R : Type*} [CommRing R] {n : ℕ}
       (A + Matrix.single 0 0 t).submatrix Fin.succ j.succAbove =
         A.submatrix Fin.succ j.succAbove := by
     ext i k
-    rw [Matrix.submatrix_apply, Matrix.add_apply, Matrix.single_apply,
-      Matrix.submatrix_apply]
-    split_ifs with h
-    · exact (Fin.succ_ne_zero i h.1.symm).elim
-    · exact add_zero _
+    simp [(Fin.succ_ne_zero i).symm]
   rw [det_succ_row_zero, det_succ_row_zero]
   simp_rw [hsub]
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
-  have hzero : ∀ j : Fin n, (0 : Fin (n + 1)) ≠ j.succ := fun j =>
-    Ne.symm (Fin.succ_ne_zero j)
-  simp only [Fin.val_zero, pow_zero, one_mul]
-  simp [hzero, Fin.succAbove_zero]
+  simp [Fin.succAbove_zero, (Fin.succ_ne_zero _).symm]
   ring
 
 /-- Adding `t` to the northwest corner subtracts `C t` times the complementary

@@ -30,19 +30,14 @@ theorem derivativeRecurrence_strictInterl_of_half_degree
     (hnn : ∀ n, HasNonnegCoeffs (Q n))
     (hA : ∀ n r, r ≤ 0 → (A n).eval r ≤ 0) :
     ∀ n, StrictInterl (Q n) (Q (n + 1))
-  | 0 =>
-      (interlaces_of_natDegree_eq_zero_of_natDegree_eq_one
-        (Polynomial.leadingCoeff_ne_zero.mp (hpos 0).ne') (hdeg 0) (hdeg 1)).toStrictInterl
-  | n + 1 => by
-      refine derivativeRecurrence_strictInterl_step (hrec (n + 1))
-        (derivativeRecurrence_strictInterl_of_half_degree hrec hdeg hpos hnn hA n).2.1.2
-        (by rw [hdeg]; grind) (hpos (n + 1)) (hpos (n + 2))
-        (by rw [hdeg, hdeg]; grind) (by rw [hdeg, hdeg]; grind) ?_
-      intro r hr
-      apply hA (n + 1) r
-      exact roots_nonpos_of_hasNonnegCoeffs (hnn (n + 1)) r
-        ((Polynomial.mem_roots
-          (Polynomial.leadingCoeff_ne_zero.mp (hpos (n + 1)).ne')).mpr hr)
+  | 0 => (interlaces_of_natDegree_eq_zero_of_natDegree_eq_one
+      (leadingCoeff_ne_zero.mp (hpos 0).ne') (hdeg 0) (hdeg 1)).toStrictInterl
+  | n + 1 => derivativeRecurrence_strictInterl_step (hrec (n + 1))
+      (derivativeRecurrence_strictInterl_of_half_degree hrec hdeg hpos hnn hA n).2.1.2
+      (by rw [hdeg]; grind) (hpos (n + 1)) (hpos (n + 2))
+      (by rw [hdeg, hdeg]; grind) (by rw [hdeg, hdeg]; grind) fun r hr =>
+        hA (n + 1) r (isRoot_nonpos_of_hasNonnegCoeffs (hnn (n + 1))
+          (leadingCoeff_ne_zero.mp (hpos (n + 1)).ne') hr)
 
 /-- Consecutive strict interlacing for a nonnegative derivative recurrence of
 degree `n / 2`.  The Ma--Wang constant-row branch handles the initial

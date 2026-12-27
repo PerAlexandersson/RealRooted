@@ -191,23 +191,15 @@ theorem delannoyNormalized_ne_zero (n : ℕ) :
 /-- Every root of `delannoyVertical n` has real part `-1 / 2`. -/
 theorem delannoyVertical_root_re (n : ℕ) {z : ℂ}
     (hz : z ∈ (delannoyVertical n).roots) : z.re = -1 / 2 := by
-  have hI : Complex.I ≠ 0 := Complex.I_ne_zero
-  have hscale : Complex.I ^ n ≠ 0 := pow_ne_zero _ hI
   rw [delannoyVertical, Polynomial.mul_comp, Polynomial.C_comp,
-    roots_C_mul _ hscale] at hz
-  have hq :
-      (C (-Complex.I) * (X + C (1 / 2 : ℂ)) : ℂ[X]) =
-        C (-Complex.I) * X + C (-Complex.I * (1 / 2 : ℂ)) := by
-    grind
-  rw [hq, roots_comp_C_mul_X_add_C _ _ _
-    (isUnit_iff_ne_zero.mpr (neg_ne_zero.mpr hI))] at hz
+    roots_C_mul _ (pow_ne_zero _ Complex.I_ne_zero), mul_add, ← C_mul,
+    roots_comp_C_mul_X_add_C _ _ _
+      (isUnit_iff_ne_zero.mpr (neg_ne_zero.mpr Complex.I_ne_zero))] at hz
   rcases Multiset.mem_map.mp hz with ⟨w, hw, rfl⟩
-  have hmaproots := (delannoyNormalized_splits n).roots_map_of_injective
-    (i := Complex.ofRealHom) Complex.ofReal_injective
-  rw [hmaproots] at hw
+  rw [(delannoyNormalized_splits n).roots_map_of_injective
+    (i := Complex.ofRealHom) Complex.ofReal_injective] at hw
   rcases Multiset.mem_map.mp hw with ⟨r, _, rfl⟩
-  have hinv : Ring.inverse (-Complex.I) = Complex.I := by simp
-  rw [hinv]
+  rw [show Ring.inverse (-Complex.I) = Complex.I by simp]
   simp
   ring
 

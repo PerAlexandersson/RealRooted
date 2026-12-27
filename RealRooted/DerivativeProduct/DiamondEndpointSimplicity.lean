@@ -83,19 +83,13 @@ private theorem diamond_self_test_data {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}
       (derivProduct (X * (X + 1)) (betaCoeff β) (g - C r) (g - C r))) ∧
     (∀ r ∈ J, (derivProduct (X * (X + 1)) (betaCoeff β)
       (g - C r) (g - C r)).natDegree ≠ 0) := by
-  have hgr (r : ℝ) : g - C r ≠ 0 := by
-    intro h
-    apply hg
-    simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree h
-  constructor
-  · intro r hr
-    exact (isRealRootedIn_betaProduct_self_of_splits hβ (hgr r) (ht r hr)).mono
-      (diamond_endpoint_data he).2.2.2.2
-  · intro r _
-    rw [natDegree_derivProduct natDegree_X_mul_X_add_one_le
-      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-      (betaCoeff_zero β) (betaCoeff_nonneg hβ) (hgr r) (hgr r), natDegree_sub_C]
-    lia
+  have hgr (r : ℝ) : g - C r ≠ 0 := sub_ne_zero.2 fun h => hg (h ▸ natDegree_C r)
+  refine ⟨fun r hr => (isRealRootedIn_betaProduct_self_of_splits hβ (hgr r) (ht r hr)).mono
+    (diamond_endpoint_data he).2.2.2.2, fun r _ => ?_⟩
+  rw [natDegree_derivProduct natDegree_X_mul_X_add_one_le
+    (coeff_two_X_mul_X_add_one ▸ zero_le_one) (betaCoeff_zero β) (betaCoeff_nonneg hβ)
+    (hgr r) (hgr r), natDegree_sub_C]
+  lia
 
 /-- Two distinct source values whose squared linear images split force a nonzero kernel
 first derivative at either endpoint. Connectedness of the source set is unnecessary. -/
