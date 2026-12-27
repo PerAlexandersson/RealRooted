@@ -33,20 +33,8 @@ theorem eval_derivative_derivProduct_of_eval_eq_zero {w : ℝ[X]} {c : ℕ → �
       c 0 * (f.derivative.eval e * g.eval e + f.eval e * g.derivative.eval e) +
         c 1 * w.derivative.eval e * f.derivative.eval e * g.derivative.eval e := by
   rw [derivProduct_eq_sum_range (N := f.natDegree + 3) (by lia), derivative_sum,
-    eval_finsetSum]
-  have hz (k : ℕ) :
-      ((C (c (k + 2)) * w ^ (k + 2) * (derivative^[k + 2]) f *
-        (derivative^[k + 2]) g).derivative).eval e = 0 := by
-    simp [derivative_mul, derivative_pow, he, pow_succ]
-  rw [Finset.sum_range_succ', Finset.sum_range_succ']
-  have hsum : ∑ k ∈ Finset.range (f.natDegree + 1),
-      ((C (c (k + 1 + 1)) * w ^ (k + 1 + 1) * (derivative^[k + 1 + 1]) f *
-        (derivative^[k + 1 + 1]) g).derivative).eval e = 0 :=
-    Finset.sum_eq_zero fun k _ => hz k
-  rw [hsum]
-  simp only [Function.iterate_zero, Function.iterate_one, id, pow_zero, pow_one,
-    mul_one, derivative_mul, derivative_C, zero_mul, mul_zero,
-    zero_add, add_zero, eval_add, eval_mul, eval_C, he]
+    eval_finsetSum, Finset.sum_range_succ', Finset.sum_range_succ']
+  simp [derivative_mul, derivative_pow, he, pow_succ]
   ring
 
 /-- Evaluation plus a scaled first derivative is a multiplicative endpoint character. -/

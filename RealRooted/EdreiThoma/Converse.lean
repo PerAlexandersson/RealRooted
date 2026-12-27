@@ -367,17 +367,11 @@ private lemma even_odd_hasSum {a : ℕ → ℝ} {z : ℂ} {s t u : ℂ}
     (h1 : HasSum (fun n => (a n : ℂ) * z ^ n) s)
     (h2 : HasSum (fun n => (a n : ℂ) * (-z) ^ n) t)
     (h3 : HasSum (fun n => (a (2 * n) : ℂ) * (z ^ 2) ^ n) u) : s + t = 2 * u := by
-  have h12 := h1.add h2
-  have hinj : Function.Injective (fun k : ℕ => 2 * k) := fun x y h => by simpa using h
   have hzero : ∀ n ∉ Set.range (fun k : ℕ => 2 * k),
-      (a n : ℂ) * z ^ n + (a n : ℂ) * (-z) ^ n = 0 := by
-    intro n hn
-    have hodd : Odd n := by
-      rcases Nat.even_or_odd n with ⟨k, hk⟩ | ho
-      · exact absurd ⟨k, by simp only; lia⟩ hn
-      · exact ho
-    rw [hodd.neg_pow]; ring
-  have h4 := (hinj.hasSum_iff hzero).2 h12
+      (a n : ℂ) * z ^ n + (a n : ℂ) * (-z) ^ n = 0 := fun n hn => by
+    have hodd : Odd n := Nat.not_even_iff_odd.mp fun ⟨k, hk⟩ => hn ⟨k, by lia⟩
+    simp [hodd.neg_pow]
+  have h4 := ((mul_right_injective₀ two_ne_zero).hasSum_iff hzero).2 (h1.add h2)
   have h5 : HasSum (fun k => 2 * ((a (2 * k) : ℂ) * (z ^ 2) ^ k)) (s + t) := by
     convert h4 using 1
     funext k

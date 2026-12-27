@@ -36,19 +36,14 @@ theorem eq_fallingFactorialTransform_of_starC_recurrence
     (htarget : ∀ n,
       Q (start + n + 1) = fallingFactorialTransform c (F n) * Q (start + n))
     (n : ℕ) : Q n = fallingFactorialTransform c (P n) := by
-  let source : ℕ → (Fin 1 → ℝ[X]) → ℝ[X] := fun m w => starC c (F m) (w 0)
-  let target : ℕ → (Fin 1 → ℝ[X]) → ℝ[X] := fun m w =>
-    fallingFactorialTransform c (F m) * w 0
-  have hcert :
-      RecurrenceTransformCertificate (fallingFactorialTransform c) P Q start 1 source target := by
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro m
-      simpa [source, Nat.add_assoc] using hsource m
-    · intro m
-      simpa [target, Nat.add_assoc] using htarget m
-    · exact fun i hi => hinit (start + i) (by lia)
-    · exact fun m w => fallingFactorialTransform_starC c (F m) (w 0)
-  exact hcert.eq_transform_of_prefix (fun i hi => hinit i (by lia)) n
+  refine RecurrenceTransformCertificate.eq_transform_of_prefix (order := 1)
+    (source := fun m w => starC c (F m) (w 0))
+    (target := fun m w => fallingFactorialTransform c (F m) * w 0)
+    ⟨fun m => ?_, fun m => ?_, fun i hi => hinit (start + i) (by lia),
+      fun m w => fallingFactorialTransform_starC c (F m) (w 0)⟩
+    (fun i hi => hinit i (by lia)) n
+  · simpa [Nat.add_assoc] using hsource m
+  · simpa [Nat.add_assoc] using htarget m
 
 /-- The transformed tail of a fixed-parameter Poisson recurrence is the
 ordinary product of its transformed factors times its transformed seed.

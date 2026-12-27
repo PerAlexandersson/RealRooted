@@ -166,18 +166,13 @@ theorem eval_appellJacobiKernel_eq_appellKernelCoefficientMatrix
         appellKernelCoefficientMatrix m b c d hc hd a e *
           (shiftedJacobiMonic a (c - 1) (d - 1)).eval r *
           (shiftedJacobiMonic e (c - 1) (d - 1)).eval z := by
-  classical
   unfold appellJacobiKernel
-  simp_rw [eval_finsetSum, eval_mul, eval_C]
-  simp_rw [appellKernelSummand_eq_truncated]
-  simp_rw [truncatedJacobiBernstein_eq_sum m _ _ hc hd, eval_finsetSum,
-    eval_mul, eval_C]
+  simp_rw [eval_finsetSum, eval_mul, eval_C, appellKernelSummand_eq_truncated,
+    truncatedJacobiBernstein_eq_sum m _ _ hc hd, eval_finsetSum, eval_mul, eval_C]
   simpa only [appellKernelCoefficientMatrix] using
-    sum_rank_one (Finset.range (m + 1)) (Finset.range (m + 1))
-      (Finset.univ : Finset (Fin (m + 1))) (Finset.univ : Finset (Fin (m + 1)))
-      (fun i j => appellKernelCoefficient m b c d i j)
-      (fun i j a => jacobiBernsteinCoefficient m i j c d hc hd a)
-      (fun i j e => jacobiBernsteinCoefficient m i j c d hc hd e)
+    sum_rank_one (Finset.range (m + 1)) (Finset.range (m + 1)) Finset.univ Finset.univ
+      (appellKernelCoefficient m b c d) (fun i j => jacobiBernsteinCoefficient m i j c d hc hd)
+      (fun i j => jacobiBernsteinCoefficient m i j c d hc hd)
       (fun a => (shiftedJacobiMonic a (c - 1) (d - 1)).eval r)
       (fun e => (shiftedJacobiMonic e (c - 1) (d - 1)).eval z)
 

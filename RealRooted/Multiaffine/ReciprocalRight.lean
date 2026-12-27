@@ -178,15 +178,10 @@ theorem eval_signedMultiaffineReciprocalRight
           (Sum.elim
             (fun i => z (Sum.inl i))
             (fun i => -(z (Sum.inr i))⁻¹)) P := by
-  unfold signedMultiaffineReciprocalRight
-  rw [MvPolynomial.sum_def, MvPolynomial.eval_sum]
-  conv_rhs => rw [MvPolynomial.as_sum P, MvPolynomial.eval_sum]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro d hd
-  exact eval_signedMultiaffineReciprocalRight_term d
-    (fun i => MvPolynomial.degreeOf_le_iff.mp (hP i) d hd)
-    (P.coeff d) z hz
+  rw [signedMultiaffineReciprocalRight, MvPolynomial.sum_def, MvPolynomial.eval_sum]
+  conv_rhs => rw [MvPolynomial.as_sum P, MvPolynomial.eval_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun d hd => eval_signedMultiaffineReciprocalRight_term d
+    (fun i => MvPolynomial.degreeOf_le_iff.mp (hP i) d hd) (P.coeff d) z hz
 
 /-- Signed reciprocal substitution in the right-hand block preserves
 upper-half-plane stability while leaving all left-hand coordinates unchanged. -/

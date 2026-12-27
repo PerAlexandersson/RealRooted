@@ -62,22 +62,16 @@ private lemma eq_quadratic_of_third_difference {d : ℕ} (g : ℕ → ℝ)
     ∀ k, k ≤ d → g k =
       ((g 2 - 2 * g 1 + g 0) / 2) * (k : ℝ) ^ 2 +
         (g 1 - g 0 - (g 2 - 2 * g 1 + g 0) / 2) * k + g 0 := by
-  intro k
-  induction k using Nat.strong_induction_on with
-  | ind k ih =>
-      intro hk
-      rcases k with (_ | _ | _ | k)
-      · simp
-      · norm_num
-      · norm_num
-        ring
-      · have h0 := ih k (by lia) (by lia)
-        have h1 := ih (k + 1) (by lia) (by lia)
-        have h2 := ih (k + 2) (by lia) (by lia)
-        have h3 := hdiff k (by lia)
-        rw [h0, h1, h2] at h3
-        norm_num [Nat.cast_add, Nat.cast_one] at h3 ⊢
-        linarith
+  refine fun k => Nat.strong_induction_on k fun k ih hk => ?_
+  rcases k with (_ | _ | _ | k)
+  · simp
+  · norm_num
+  · norm_num
+    ring
+  · have h3 := hdiff k (by lia)
+    rw [ih k (by lia) (by lia), ih (k + 1) (by lia) (by lia), ih (k + 2) (by lia) (by lia)] at h3
+    norm_num [Nat.cast_add, Nat.cast_one] at h3 ⊢
+    linarith
 
 /-- The second-order term of the cubic Jensen discriminant forces the third
 forward difference of a generator to vanish at a repeated-root initial row. -/

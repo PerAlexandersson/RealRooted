@@ -65,21 +65,15 @@ theorem eval_specializeAtList_twoCoordinateSpectators {R σ : Type*}
     eval z (specializeAtList x (twoCoordinateSpectators P i j) P) =
       eval (Function.update (Function.update x i (z i)) j (z j)) P := by
   rw [eval_specializeAtList]
-  apply eval_eq_of_eq_on_vars
-  intro k hk
-  by_cases hki : k = i
-  · subst k
-    rw [specializeAtListAssignment_eq_of_not_mem]
-    · simp [hij]
-    · simp [twoCoordinateSpectators]
-  · by_cases hkj : k = j
-    · subst k
-      rw [specializeAtListAssignment_eq_of_not_mem]
-      · simp
-      · simp [twoCoordinateSpectators]
-    · rw [specializeAtListAssignment_eq_of_mem]
-      · simp [hki, hkj]
-      · simp [twoCoordinateSpectators, hk, hki, hkj]
+  refine eval_eq_of_eq_on_vars _ _ _ fun k hk => ?_
+  by_cases hs : k ∈ twoCoordinateSpectators P i j
+  · rw [specializeAtListAssignment_eq_of_mem _ _ hs]
+    simp_all [twoCoordinateSpectators]
+  · rw [specializeAtListAssignment_eq_of_not_mem _ _ hs]
+    by_cases hkj : k = j
+    · simp [hkj]
+    · obtain rfl : k = i := by simpa [twoCoordinateSpectators, hk, hkj] using hs
+      simp [hkj]
 
 /-- Evaluating a two-coordinate affine slice is evaluation at the
 corresponding updated point. -/

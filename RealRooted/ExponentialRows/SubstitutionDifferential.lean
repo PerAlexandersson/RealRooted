@@ -38,8 +38,8 @@ from a PF input with positive constant coefficient. Its output may vanish. -/
 theorem eq_zero_or_coeff_zero_pos_derivative_add_C_mul {p : ℝ[X]}
     (hp : IsPFPolynomial p) (hp0 : 0 < p.coeff 0) {c : ℝ} (hc : 0 ≤ c) :
     p.derivative + C c * p = 0 ∨ 0 < (p.derivative + C c * p).coeff 0 := by
-  by_cases hc0 : c = 0
-  · simp only [hc0, map_zero, zero_mul, add_zero]
+  rcases hc.eq_or_lt with rfl | hcpos
+  · simp only [map_zero, zero_mul, add_zero]
     by_cases hdeg : p.natDegree = 0
     · exact Or.inl (derivative_eq_zero.mpr hdeg)
     right
@@ -47,15 +47,10 @@ theorem eq_zero_or_coeff_zero_pos_derivative_add_C_mul {p : ℝ[X]}
       (derivative_interlaces_of_natDegree_ne_zero hp.splits hdeg) (fun r hr =>
         roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs hp0.ne'
           r ((mem_roots (by intro h; simp only [h, coeff_zero, lt_self_iff_false] at hp0)).mpr hr))
-    have hne : p.derivative.coeff 0 ≠ 0 := by
-      intro hz
-      have := hroots 0 (by simpa only [IsRoot.def, eval_zero, coeff_zero_eq_eval_zero] using hz)
-      exact (lt_irrefl 0) this
-    exact lt_of_le_of_ne (hp.hasNonnegCoeffs.derivative 0) (Ne.symm hne)
-  · right
-    have hcpos : 0 < c := lt_of_le_of_ne hc (Ne.symm hc0)
-    rw [coeff_add, coeff_C_mul]
-    exact add_pos_of_nonneg_of_pos (hp.hasNonnegCoeffs.derivative 0) (mul_pos hcpos hp0)
+    refine lt_of_le_of_ne (hp.hasNonnegCoeffs.derivative 0) fun hz => (lt_irrefl 0) (hroots 0 ?_)
+    simpa only [IsRoot.def, eval_zero, coeff_zero_eq_eval_zero] using hz.symm
+  · exact Or.inr (by simpa only [coeff_add, coeff_C_mul] using
+      add_pos_of_nonneg_of_pos (hp.hasNonnegCoeffs.derivative 0) (mul_pos hcpos hp0))
 
 /-- A finite differential-factor chain with a nonzero endpoint has no earlier
 zero input, since all its transitions send zero to zero. -/

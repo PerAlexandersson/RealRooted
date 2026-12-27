@@ -236,22 +236,17 @@ theorem eq_centralTrinomial_of_recurrence {K : Type*} [Field K] [CharZero K]
     (hrec : ∀ n : ℕ, ((n : K) + 2) * a (n + 2) =
       (2 * (n : K) + 3) * a (n + 1) + 3 * ((n : K) + 1) * a n) (n : ℕ) :
     a n = centralTrinomial n := by
-  have main : ∀ n : ℕ, a n = centralTrinomial n ∧
-      a (n + 1) = centralTrinomial (n + 1) := by
-    intro n
-    induction n with
-    | zero => exact ⟨by simp [h0], by simp [h1]⟩
-    | succ n ih =>
-      refine ⟨ih.2, ?_⟩
-      have hne : ((n : K) + 2) ≠ 0 := by exact_mod_cast (Nat.succ_ne_zero (n + 1))
-      have hcast : ((n : K) + 2) * (centralTrinomial (n + 2) : K) =
-          (2 * (n : K) + 3) * centralTrinomial (n + 1) +
-            3 * ((n : K) + 1) * centralTrinomial n := by
-        exact_mod_cast centralTrinomial_succ_succ n
-      have hrec' := hrec n
-      rw [ih.1, ih.2, ← hcast] at hrec'
-      exact mul_left_cancel₀ hne hrec'
-  exact (main n).1
+  induction n using Nat.twoStepInduction with
+  | zero => simp [h0]
+  | one => simp [h1]
+  | more n ih ih1 =>
+    have hcast : ((n : K) + 2) * (centralTrinomial (n + 2) : K) =
+        (2 * (n : K) + 3) * centralTrinomial (n + 1) +
+          3 * ((n : K) + 1) * centralTrinomial n := by
+      exact_mod_cast centralTrinomial_succ_succ n
+    have h := hrec n
+    rw [ih, ih1, ← hcast] at h
+    exact mul_left_cancel₀ (by exact_mod_cast Nat.succ_ne_zero (n + 1)) h
 
 /-- The factorial form of the central trinomial coefficient on a single
 antidiagonal, for either parity of the index. -/

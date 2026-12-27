@@ -236,23 +236,18 @@ private theorem eval_one_pos_and_le (g n : ℕ) :
     0 < (J g n).eval 1 ∧ (J g n).eval 1 ≤ (J g (n + 1)).eval 1 := by
   induction g generalizing n with
   | zero =>
-    induction n with
-    | zero => simpa [onePointTransformed_apply_one] using one_le_coeff_apply_one 0
-    | succ n ih =>
-      have h := congrArg (eval 1) (onePointTransformed_zero_add_two n)
-      simp only [eval_mul, eval_sub, eval_C, eval_X, mul_one] at h
-      refine ⟨by linarith [ih.1, ih.2], ?_⟩
-      nlinarith [ih.1, ih.2]
+    refine Nat.rec (by simpa [onePointTransformed_apply_one] using one_le_coeff_apply_one 0)
+      (fun n ih => ?_) n
+    have h := congrArg (eval 1) (onePointTransformed_zero_add_two n)
+    simp only [eval_mul, eval_sub, eval_C, eval_X, mul_one] at h
+    constructor <;> nlinarith [ih.1, ih.2]
   | succ g ihg =>
-    induction n with
-    | zero => simpa [onePointTransformed_apply_one] using one_le_coeff_apply_one (g + 1)
-    | succ n ih =>
-      have h := congrArg (eval 1) (onePointTransformed_succ_add_two g n)
-      simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X, mul_one] at h
-      have hR : 0 < ((n : ℝ) + 4) * ((n : ℝ) + 3) ^ 2 * (J g (n + 2)).eval 1 :=
-        mul_pos (by positivity) (ihg (n + 2)).1
-      refine ⟨by linarith [ih.1, ih.2], ?_⟩
-      nlinarith [ih.1, ih.2]
+    refine Nat.rec (by simpa [onePointTransformed_apply_one] using one_le_coeff_apply_one (g + 1))
+      (fun n ih => ?_) n
+    have h := congrArg (eval 1) (onePointTransformed_succ_add_two g n)
+    simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X, mul_one] at h
+    have hR := mul_pos (show (0 : ℝ) < (n + 4) * (n + 3) ^ 2 by positivity) (ihg (n + 2)).1
+    constructor <;> nlinarith [ih.1, ih.2]
 
 /-- `J_{g,n}(1) > 0`. -/
 theorem onePointTransformed_eval_one_pos (g n : ℕ) : 0 < (J g n).eval 1 :=

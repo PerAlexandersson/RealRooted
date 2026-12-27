@@ -459,18 +459,13 @@ lemma entries_share_phase_of_primitive
     (h_norm_eq_r : ‖μ‖ = perronRoot A)
     (hx_abs_pos : ∀ i, 0 < ‖x i‖) :
     ∀ i j : n, x i / ‖x i‖ = x j / ‖x j‖ := by
-  obtain ⟨k, _hk_pos, hAk_pos⟩ := hA_prim.2
-  intro i j
+  obtain ⟨k, -, hAk⟩ := hA_prim.2
   obtain ⟨m⟩ := ‹Nonempty n›
-  let v l := ((A ^ k) m l : ℂ) * x l
-  have hτ :=
-    triangle_equality_for_primitive_power hA_prim hx_eig h_x_abs_eig h_norm_eq_r m k hAk_pos
-  have hi := term_ne_zero_of_pos_entry (hAk_pos m i) (norm_pos_iff.mp (hx_abs_pos i))
-  have hj := term_ne_zero_of_pos_entry (hAk_pos m j) (norm_pos_iff.mp (hx_abs_pos j))
-  calc
-    x i / ‖x i‖ = v i / ‖v i‖ := component_phase_alignment (hAk_pos m i) (hx_abs_pos i)
-    _ = v j / ‖v j‖ := Complex.phase_eq_of_fintype_triangle_eq hτ hi hj
-    _ = x j / ‖x j‖ := (component_phase_alignment (hAk_pos m j) (hx_abs_pos j)).symm
+  have hv (l : n) := term_ne_zero_of_pos_entry (hAk m l) (norm_pos_iff.mp (hx_abs_pos l))
+  exact fun i j => (component_phase_alignment (hAk m i) (hx_abs_pos i)).trans
+    ((Complex.phase_eq_of_fintype_triangle_eq
+      (triangle_equality_for_primitive_power hA_prim hx_eig h_x_abs_eig h_norm_eq_r m k hAk)
+      (hv i) (hv j)).trans (component_phase_alignment (hAk m j) (hx_abs_pos j)).symm)
 
 lemma eigenvector_phase_aligned_of_primitive
     {A : Matrix n n ℝ} (hA_prim : IsPrimitive A) (_ : ∀ i j, 0 ≤ A i j)

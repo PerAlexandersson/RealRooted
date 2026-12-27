@@ -313,22 +313,14 @@ theorem eval_ordinaryHomogenization_eq_pow_mul_eval_div
     (hdeg : p.totalDegree ≤ d) {y : K} (hy : y ≠ 0) (z : σ → K) :
     eval (fun o => Option.elim o y z) (ordinaryHomogenization p d) =
       y ^ d * eval (fun i => z i / y) p := by
+  have hfun : y • (fun i => z i / y) = z := funext fun i => mul_div_cancel₀ _ hy
   rw [eval_ordinaryHomogenization]
-  conv_rhs =>
-    rw [← sum_homogeneousComponent_range_of_totalDegree_le p hdeg]
+  conv_rhs => rw [← sum_homogeneousComponent_range_of_totalDegree_le p hdeg]
   rw [eval_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hk_le : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  have hscale := (homogeneousComponent_isHomogeneous k p).eval_smul
-    y (fun i => z i / y)
-  have hfun : y • (fun i => z i / y) = z := by
-    funext i
-    change y * (z i / y) = z i
-    rw [div_eq_mul_inv, ← mul_assoc, mul_comm y (z i), mul_assoc,
-      mul_inv_cancel₀ hy, mul_one]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hscale := (homogeneousComponent_isHomogeneous k p).eval_smul y (fun i => z i / y)
   rw [hfun] at hscale
-  rw [hscale, ← mul_assoc, ← pow_add, Nat.sub_add_cancel hk_le]
+  rw [hscale, ← mul_assoc, ← pow_add, Nat.sub_add_cancel (Finset.mem_range_succ_iff.mp hk)]
 
 /-- Dehomogenizing the exact total-degree homogenization recovers the source
 polynomial. -/

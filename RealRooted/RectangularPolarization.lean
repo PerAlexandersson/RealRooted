@@ -59,18 +59,10 @@ theorem eval_rectangularPolarization (m n : ℕ) (p : ℂ[X])
           (Finset.univ.val.map (z ∘ Sum.inr)).esymm (m + k) := by
   simp only [rectangularPolarization, MvPolynomial.eval_sum,
     MvPolynomial.eval_mul, MvPolynomial.eval_C, MvPolynomial.eval_rename]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [show MvPolynomial.eval (z ∘ Sum.inl)
-        (MvPolynomial.esymm (Fin n) ℂ k) =
-      (Finset.univ.val.map (z ∘ Sum.inl)).esymm k by
-        exact MvPolynomial.aeval_esymm_eq_multiset_esymm
-          (Fin n) ℂ k (z ∘ Sum.inl),
-    show MvPolynomial.eval (z ∘ Sum.inr)
-        (MvPolynomial.esymm (Fin (m + n)) ℂ (m + k)) =
-      (Finset.univ.val.map (z ∘ Sum.inr)).esymm (m + k) by
-        exact MvPolynomial.aeval_esymm_eq_multiset_esymm
-          (Fin (m + n)) ℂ (m + k) (z ∘ Sum.inr)]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [← MvPolynomial.aeval_esymm_eq_multiset_esymm (Fin n) ℂ k,
+    ← MvPolynomial.aeval_esymm_eq_multiset_esymm (Fin (m + n)) ℂ (m + k)]
+  rfl
 
 /-- The left-variable polynomial obtained after fixing the right variables. -/
 def rectangularLeftSlice (m n : ℕ) (p : ℂ[X])
