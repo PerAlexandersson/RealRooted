@@ -60,22 +60,10 @@ theorem lowerSpan_eq_of_unitriangular {b d : ι → M}
 theorem IsTriangularOn.mapsTo_lowerSpan {f : M →ₗ[R] M} {b : ι → M}
     {c : ι → R} (hf : f.IsTriangularOn b c) (i : ι) :
     Set.MapsTo f (lowerSpan (R := R) b i) (lowerSpan (R := R) b i) := by
-  intro x hx
-  induction hx using Submodule.span_induction with
-  | mem x hx =>
-      rcases hx with ⟨j, hji, rfl⟩
-      have hrem := lowerSpan_mono (R := R) b hji (hf j)
-      have hdiag : c j • b j ∈ lowerSpan (R := R) b i := by
-        apply Submodule.smul_mem
-        exact Submodule.subset_span ⟨j, hji, rfl⟩
-      change f (b j) ∈ lowerSpan (R := R) b i
-      simpa only [sub_add_cancel] using
-        (lowerSpan (R := R) b i).add_mem hrem hdiag
-  | zero => simp
-  | add x y _ _ hx hy =>
-      simpa using (lowerSpan (R := R) b i).add_mem hx hy
-  | smul r x _ hx =>
-      simpa using (lowerSpan (R := R) b i).smul_mem r hx
+  refine fun x hx => (Submodule.span_le (p := (lowerSpan (R := R) b i).comap f)).2 ?_ hx
+  rintro _ ⟨j, hji, rfl⟩
+  have hdiag : b j ∈ lowerSpan (R := R) b i := Submodule.subset_span ⟨j, hji, rfl⟩
+  simpa using add_mem (lowerSpan_mono (R := R) b hji (hf j)) (Submodule.smul_mem _ (c j) hdiag)
 
 /-- Triangularity and its diagonal are unchanged by a unitriangular change of
 generators that induces the same strict lower spans. -/

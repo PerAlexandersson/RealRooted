@@ -110,20 +110,15 @@ theorem IsRealRootedIn.basisTransform_touchard {p : ℝ[X]} (hp : IsRealRootedIn
   obtain ⟨a, F, R, ha, rfl, hF0, hFPF, hR⟩ := exists_eq_C_mul_mul_of_isRealRootedIn_Iic_quarter hp
   have hne := basisTransform_ne_zero natDegree_touchard touchard_ne_zero hp.ne_zero
   refine IsRealRootedIn.univ_iff.mpr ⟨hne, ?_⟩
-  rw [basisTransform_touchard_C_mul]
+  rw [basisTransform_touchard_C_mul] at hne ⊢
   refine Splits.C_mul ?_ a
   have hTF0 := basisTransform_ne_zero natDegree_touchard touchard_ne_zero hF0
   rcases hR with rfl | ⟨r, -, -, rfl⟩
-  · rw [mul_one]
-    exact (hFPF.ne_zero_and_splits hTF0).2
+  · simpa using (hFPF.ne_zero_and_splits hTF0).2
   · rw [basisTransform_touchard_mul, basisTransform_touchard_X_sub_C]
-    have hadm := Poisson.IsPFPolynomial.isAdmissible zero_le_one hFPF hTF0
-    have hne' : Poisson.starC 1 (basisTransform touchard F) (X - C r) ≠ 0 := by
-      rw [← basisTransform_touchard_X_sub_C r, ← basisTransform_touchard_mul]
-      exact basisTransform_ne_zero natDegree_touchard touchard_ne_zero
-        (mul_ne_zero hF0 (X_sub_C_ne_zero r))
-    exact (hadm.preservesRealRootedOrZero (X - C r)
-      ⟨X_sub_C_ne_zero r, Splits.X_sub_C r⟩).resolve_left hne'
+    refine ((Poisson.IsPFPolynomial.isAdmissible zero_le_one hFPF hTF0).preservesRealRootedOrZero
+      (X - C r) ⟨X_sub_C_ne_zero r, Splits.X_sub_C r⟩).resolve_left ?_
+    simpa [basisTransform_touchard_mul, basisTransform_touchard_X_sub_C, ha] using hne
 
 /-- The Touchard transform of `(X - r) ^ 2` does not split when `r > 1 / 4`: its discriminant is
 `1 - 4 r`. -/

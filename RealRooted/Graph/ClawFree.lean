@@ -28,22 +28,13 @@ def ClawFree {V : Type u} (G : _root_.SimpleGraph V) : Prop :=
 theorem ClawFree.induce {V : Type u} {G : _root_.SimpleGraph V}
     (hG : ClawFree G) (s : Set V) : ClawFree (G.induce s) := by
   intro v t hneigh hind
-  let t' : Finset V := t.map ⟨Subtype.val, Subtype.val_injective⟩
-  have ht'_neigh : ∀ w ∈ t', G.Adj v w := by
-    intro w hw
-    rcases Finset.mem_map.mp hw with ⟨x, hx, rfl⟩
-    simp_all
-  have ht'_ind : G.IsNIndepSet 3 t' := by
-    refine ⟨?_, ?_⟩
-    · rw [SimpleGraph.isIndepSet_iff]
-      intro a ha b hb hne hadj
-      rcases Finset.mem_map.mp ha with ⟨a', ha', rfl⟩
-      rcases Finset.mem_map.mp hb with ⟨b', hb', hb_eq⟩
-      subst hb_eq
-      exact hind.isIndepSet ha' hb' (fun h => hne (congrArg Subtype.val h)) hadj
-    · rw [Finset.card_map]
-      exact hind.card_eq
-  exact hG v t' ht'_neigh ht'_ind
+  refine hG v (t.map ⟨Subtype.val, Subtype.val_injective⟩) (by simp_all)
+    ⟨?_, by simp [hind.card_eq]⟩
+  rw [SimpleGraph.isIndepSet_iff]
+  intro a ha b hb hne hadj
+  obtain ⟨a', ha', rfl⟩ := Finset.mem_map.mp ha
+  obtain ⟨b', hb', rfl⟩ := Finset.mem_map.mp hb
+  exact hind.isIndepSet ha' hb' (fun h => hne (congrArg Subtype.val h)) hadj
 
 private theorem ClawFree.adj_of_forced_triangle {V : Type u}
     {G : _root_.SimpleGraph V} (hG : ClawFree G)

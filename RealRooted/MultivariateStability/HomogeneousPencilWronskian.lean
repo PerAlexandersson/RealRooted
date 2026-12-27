@@ -58,15 +58,11 @@ theorem wronskian_realAffineLineRestriction
           MvPolynomial.coordinateWronskian Q P i) := by
   rw [Polynomial.wronskian, derivative_realAffineLineRestriction,
     derivative_realAffineLineRestriction]
-  unfold realAffineLineRestriction
-  rw [← map_mul, ← map_mul, ← map_sub]
+  simp only [realAffineLineRestriction, ← map_mul, ← map_sub]
   congr 1
-  rw [directionalPDeriv, directionalPDeriv, Finset.mul_sum,
+  simp only [directionalPDeriv, MvPolynomial.coordinateWronskian, Finset.mul_sum,
     Finset.sum_mul, ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [MvPolynomial.coordinateWronskian]
-  ring
+  exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- A positive-direction restriction of a nonzero homogeneous polynomial
 with nonnegative coefficients has positive leading coefficient. -/

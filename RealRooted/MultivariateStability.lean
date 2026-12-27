@@ -490,18 +490,11 @@ theorem MvUpperHalfPlaneStable.of_rename {sigma tau : Type*}
     (hf : Function.Injective f) : MvUpperHalfPlaneStable P := by
   classical
   intro z hz
-  let w : tau → ℂ := Function.extend f z (fun _ => Complex.I)
-  have hw : ∀ j, 0 < (w j).im := by
-    intro j
+  have hne := hP (Function.extend f z fun _ => Complex.I) fun j => by
     by_cases hj : ∃ i, f i = j
     · obtain ⟨i, rfl⟩ := hj
-      change 0 < (Function.extend f z (fun _ => Complex.I) (f i)).im
-      rw [hf.extend_apply]
-      exact hz i
-    · change 0 < (Function.extend f z (fun _ => Complex.I) j).im
-      rw [Function.extend_apply' z (fun _ => Complex.I) j hj]
-      norm_num
-  have hne := hP w hw
+      simpa [hf.extend_apply] using hz i
+    · simp [Function.extend_apply' z _ j hj]
   rwa [MvPolynomial.eval_rename, Function.extend_comp hf] at hne
 
 /-- Injective variable renaming preserves and reflects upper-half-plane

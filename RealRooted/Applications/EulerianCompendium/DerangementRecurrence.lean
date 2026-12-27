@@ -281,13 +281,9 @@ theorem D_recurrence (n : ℕ) (hn : 2 ≤ n) :
   have h1 : T (m + 1) N ((-1) ^ (m + 1) * X ^ m) = (-1) ^ (m + 1) * (N.choose (m + 1) : ℝ) := by
     rw [show ((-1 : ℝ[X]) ^ (m + 1) * X ^ m) = C ((-1 : ℝ) ^ (m + 1)) * X ^ m by simp,
       ← smul_eq_C_mul, map_smul, smul_eq_mul]
-    have := T_X_pow (m + 1) N (by lia)
-    simp only [Nat.add_sub_cancel] at this
-    rw [this]
-  rw [h1]
-  have := Z_succ m N
+    exact congrArg _ (T_X_pow (m + 1) N (by lia))
   have h2 : (Z (m + 1) N : ℝ) = N * Z m N + (-1) ^ (m + 1) * (N.choose (m + 1) : ℝ) := by
-    exact_mod_cast this
-  rw [h2]; ring
+    exact_mod_cast Z_succ m N
+  linear_combination h2 - h1
 
 end RealRooted.EulerianCompendium.DerangementDescent
