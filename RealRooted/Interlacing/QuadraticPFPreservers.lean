@@ -209,23 +209,18 @@ theorem not_isPFPolynomial_rhoGammaOperator_zero_one :
       (rhoGammaOperator 0 1 ((X + 1 : ℝ[X]) ^ 2)) := by
   let q : ℝ[X] := C 1 * X ^ 3 + C 3 * X ^ 2 + C 5 * X + C 1
   have hout : rhoGammaOperator 0 1 ((X + 1 : ℝ[X]) ^ 2) = q := by
-    dsimp only [q]
-    rw [rhoGammaOperator_eq]
-    simp only [derivative_pow, derivative_mul, derivative_add, derivative_X,
-      derivative_one, derivative_ofNat, add_zero, Nat.cast_ofNat, map_ofNat,
-      mul_one]
+    simp only [q, rhoGammaOperator_eq, derivative_pow, derivative_mul, derivative_add,
+      derivative_X, derivative_one, derivative_ofNat, add_zero, Nat.cast_ofNat, map_ofNat, mul_one]
     norm_num
     ring
   have hdeg_eq : q.natDegree = 3 := by
-    dsimp [q]
+    simp only [q]
     compute_degree <;> norm_num
   have hdisc : cubicDiscr q < 0 := by
-    dsimp [q]
-    rw [cubicDiscr_of_coeffs]
+    simp only [q, cubicDiscr_of_coeffs]
     norm_num
-  intro hpf
-  have hsplit : q.Splits := by simpa [hout] using hpf.splits
-  exact (not_splits_of_cubicDiscr_neg_of_natDegree_le_three hdeg_eq.le hdisc) hsplit
+  exact fun hpf => not_splits_of_cubicDiscr_neg_of_natDegree_le_three hdeg_eq.le hdisc
+    (by simpa [hout] using hpf.splits)
 
 /-- A concrete failure below the threshold: `(X + 1)²` is PF, but its
 image under the normalized operator at `rho = 0`, `gamma = 1` is not. -/

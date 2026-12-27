@@ -83,18 +83,10 @@ theorem norm_sq_eq_of_isRoot_reciprocalConjugate
     intro h
     exact eval_zero_reciprocalConjugate_ne_zero hp (Complex.ofReal_ne_zero.mpr hR.ne')
       (by simpa only [IsRoot, h] using hzr)
-  let w := conj ((R : ℂ) / z)
-  have hw : p.IsRoot w := (isRoot_reciprocalConjugate_iff p (R : ℂ) hz0).mp hzr
-  have hmul : z * conj w = (R : ℂ) := by
-    dsimp only [w]
-    rw [Complex.conj_conj]
-    field_simp
-  have hnorm := congrArg (fun a : ℂ => ‖a‖ ^ 2) hmul
-  rw [norm_mul, Complex.norm_conj, mul_pow, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_pos hR] at hnorm
-  have hle := mul_le_mul_of_nonneg_left (hdisk w hw) (sq_nonneg ‖z‖)
-  have hzle := hdisk z hz
-  nlinarith
+  have h := hdisk _ ((isRoot_reciprocalConjugate_iff p (R : ℂ) hz0).mp hzr)
+  rw [Complex.norm_conj, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR, div_pow,
+    div_le_iff₀ (by positivity)] at h
+  nlinarith [hdisk z hz]
 
 /-- The filtered root multiset counts boundary roots with their full
 multiplicities, rather than counting only the distinct boundary values. -/

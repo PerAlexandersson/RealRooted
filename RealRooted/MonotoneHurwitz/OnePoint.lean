@@ -366,21 +366,12 @@ theorem onePointHurwitz_add_two (g n : ℕ) :
     (Set.finite_singleton (1 : ℝ)).infinite_compl)
   have ht : t ≠ 1 := Set.mem_compl_singleton_iff.1 ht
   have h1 : -1 * t + 1 ≠ 0 := fun h => ht (by linarith)
-  have ht1 : t - 1 ≠ 0 := sub_ne_zero.2 ht
   change (onePointHurwitz g (n + 2)).eval t = _
   rw [eval_onePointHurwitz_add_two g n ht, eval_mul, eval_X, eval_mul, eval_C,
-    eval_mobiusTransform _ _ _ _ _ (natDegree_onePointTransformed g n).le h1]
-  have hx : (t + 1) / (t - 1) = -((1 * t + 1) / (-1 * t + 1)) := by
-    rw [show -1 * t + 1 = -(t - 1) by ring, div_neg, neg_neg, one_mul]
-  have hp : (t - 1) ^ n = (-1) ^ n * (-1 * t + 1) ^ n := by
-    rw [← mul_pow]
-    ring_nf
-  have hs : (-1 : ℝ) ^ n * (-1) ^ n = 1 := by
-    rw [← mul_pow]
-    norm_num
-  rw [hx, onePointTransformed_eval_neg, hp]
-  linear_combination t * (-1 * t + 1) ^ n *
-    (J g n).eval ((1 * t + 1) / (-1 * t + 1)) / ((n : ℝ) + 2) * hs
+    eval_mobiusTransform _ _ _ _ _ (natDegree_onePointTransformed g n).le h1,
+    show -1 * t + 1 = -(t - 1) by ring, one_mul, div_neg, onePointTransformed_eval_neg, neg_pow]
+  linear_combination -(t * (t - 1) ^ n * (J g n).eval ((t + 1) / (t - 1)) / ((n : ℝ) + 2)) *
+    (by simp [← mul_pow] : (-1 : ℝ) ^ n * (-1) ^ n = 1)
 
 /-- The reduced polynomial is the Möbius transform of `J_{g,n}`, up to the factor `1/(n + 2)`. -/
 theorem onePointHurwitzReduced_add_two (g n : ℕ) :

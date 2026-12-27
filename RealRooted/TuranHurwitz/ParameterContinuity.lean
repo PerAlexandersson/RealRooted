@@ -80,23 +80,18 @@ theorem natDegree_family_perturb_le (c : Parameters) (ht : c.tau = 0) (e : ℝ) 
   induction j with
   | zero => simp
   | succ j ih =>
-      let q := shiftedVariable c
       have hrec : family (perturbB₁ c e) (j + 1) =
-          (q * (C c.a₁ + C e * q)) * (family (perturbB₁ c e) j).derivative +
-            (C c.a₂ + C (e + c.b₂) * q) * family (perturbB₁ c e) j := by
+          (C c.a₂ + C (e + c.b₂) * (X + C c.lam)) * family (perturbB₁ c e) j +
+            ((X + C c.lam) * (C c.a₁ + C e * (X + C c.lam))) *
+              (family (perturbB₁ c e) j).derivative := by
         simp only [family, perturbB₁, ht, zero_mul, map_zero, add_zero, sub_zero, mul_one,
-          q, shiftedVariable]
-        exact add_comm _ _
-      have hA : (q * (C c.a₁ + C e * q)).natDegree ≤ 1 + 1 := by
-        dsimp [q, shiftedVariable]
-        compute_degree
-      have hB : (C c.a₂ + C (e + c.b₂) * q).natDegree ≤ 1 := by
-        dsimp [q, shiftedVariable]
-        compute_degree
+          shiftedVariable]
       rw [hrec]
       exact Polynomial.natDegree_add_le_of_degree_le
-        (RealRooted.natDegree_mul_iterate_derivative_le (d := 1) (j := 1) hA ih)
-        (RealRooted.natDegree_mul_iterate_derivative_le (d := 1) (j := 0) hB ih)
+        (RealRooted.natDegree_mul_iterate_derivative_le (d := 1) (j := 0)
+          (by compute_degree) ih)
+        (RealRooted.natDegree_mul_iterate_derivative_le (d := 1) (j := 1)
+          (by compute_degree) ih)
 
 /-- The perturbed Turán expression has continuous coefficients. -/
 theorem continuous_coeff_turan_perturb (c : Parameters) (ht : c.tau = 0) (m n k : ℕ) :

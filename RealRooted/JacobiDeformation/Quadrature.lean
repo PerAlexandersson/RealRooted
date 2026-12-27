@@ -58,23 +58,14 @@ theorem nodal_eq_quasiJacobiPolynomial {q : ℕ} (hq : 1 ≤ q)
     (x : Fin q → ℝ) (hx : Function.Injective x)
     (hroot : ∀ i, (quasiJacobiPolynomial q α β τ).IsRoot (x i)) :
     Lagrange.nodal Finset.univ x = quasiJacobiPolynomial q α β τ := by
-  let v := Lagrange.nodal Finset.univ x
-  let p := quasiJacobiPolynomial q α β τ
-  have hvmonic : v.Monic :=
-    Lagrange.nodal_monic
-  have hvdeg : v.degree = q := by
-    rw [degree_eq_natDegree hvmonic.ne_zero]
-    simp [v]
-  have hpdata : p.IsMonicOfDegree q :=
-    quasiJacobiPolynomial_isMonicOfDegree hq hα hβ
-  have hpdeg : p.degree = q := by rw [degree_eq_natDegree hpdata.ne_zero, hpdata.natDegree_eq]
-  apply Polynomial.eq_of_degree_le_of_eval_index_eq Finset.univ hx.injOn
-  · rw [hvdeg]
-    simp
-  · exact hvdeg.trans hpdeg.symm
-  · rw [hvmonic.leadingCoeff, hpdata.monic.leadingCoeff]
-  · intro i _
-    rw [Lagrange.eval_nodal_at_node (mem_univ i), hroot i]
+  have hdeg {f : ℝ[X]} (h : f.IsMonicOfDegree q) : f.degree = q := by
+    rw [degree_eq_natDegree h.ne_zero, h.natDegree_eq]
+  have hv : (Lagrange.nodal Finset.univ x).IsMonicOfDegree q := ⟨by simp, Lagrange.nodal_monic⟩
+  have hp := quasiJacobiPolynomial_isMonicOfDegree hq hα hβ (τ := τ)
+  refine Polynomial.eq_of_degree_le_of_eval_index_eq Finset.univ hx.injOn
+    (by simp [hdeg hv]) ((hdeg hv).trans (hdeg hp).symm)
+    (by rw [hv.leadingCoeff_eq, hp.leadingCoeff_eq]) fun i _ => ?_
+  rw [Lagrange.eval_nodal_at_node (mem_univ i), hroot i]
 
 /-- The quasi-Jacobi polynomial is orthogonal to every polynomial of degree at
 most `q - 2`. -/

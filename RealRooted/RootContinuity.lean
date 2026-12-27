@@ -159,23 +159,18 @@ private lemma normalized_left_family_monic_natDegree
     (hdeg : g.natDegree = f.natDegree) {t : ℝ} (ht : 0 < t) :
     (C (t + 1)⁻¹ * (C t * f + g)).Monic ∧
       (C (t + 1)⁻¹ * (C t * f + g)).natDegree = f.natDegree := by
-  have ht_ne : t ≠ 0 := ne_of_gt ht
-  have ht1_ne : t + 1 ≠ 0 := by positivity
-  have hf_pos : HasPosLeadingCoeff f := hasPosLeadingCoeff_of_monic hf_monic
-  have hg_pos : HasPosLeadingCoeff g := hasPosLeadingCoeff_of_monic hg_monic
-  have hCt_f_pos : HasPosLeadingCoeff (C t * f) := hasPosLeadingCoeff_C_mul ht hf_pos
-  have hCt_deg : (C t * f).natDegree = f.natDegree := by rw [natDegree_C_mul ht_ne]
+  have hCt_deg : (C t * f).natDegree = f.natDegree := natDegree_C_mul ht.ne'
   have hsum_deg : (C t * f + g).natDegree = f.natDegree :=
-    (natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff
-      (hCt_deg.trans hdeg.symm) hCt_f_pos hg_pos).trans hCt_deg
+    (natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff (hCt_deg.trans hdeg.symm)
+      (hasPosLeadingCoeff_C_mul ht (hasPosLeadingCoeff_of_monic hf_monic))
+      (hasPosLeadingCoeff_of_monic hg_monic)).trans hCt_deg
   have hsum_lc : (C t * f + g).leadingCoeff = t + 1 := by
     have hg_coeff : g.coeff f.natDegree = 1 := by simpa [hdeg] using hg_monic.coeff_natDegree
     unfold Polynomial.leadingCoeff
     simp_all
-  constructor
-  · apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp_all
-  · rw [natDegree_C_mul (inv_ne_zero ht1_ne), hsum_deg]
+  refine ⟨monic_C_mul_of_mul_leadingCoeff_eq_one ?_, ?_⟩
+  · rw [hsum_lc, inv_mul_cancel₀ (by positivity)]
+  · rw [natDegree_C_mul (inv_ne_zero (by positivity)), hsum_deg]
 
 /-- Root continuity for the normalized left affine family:
 if `f, g` are monic of the same degree and `C t * f + g` is real-rooted, then under a

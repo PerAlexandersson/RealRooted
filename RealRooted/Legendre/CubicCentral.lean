@@ -189,24 +189,18 @@ theorem one_le_two_mul_shiftedLegendreReal_energy {n : ℕ} (hn : n ≠ 0) :
     1 ≤ 2 * (n : ℝ) *
       (energy ((n : ℝ) * (n + 1)) (shiftedLegendreReal n)).eval (1 / 2) := by
   rcases Nat.even_or_odd n with ⟨h, rfl⟩ | ⟨h, rfl⟩
-  · have hh : h ≠ 0 := by lia
-    rw [show h + h = 2 * h by lia]
-    have he := shiftedLegendreReal_energy_center_even h
-    push_cast at he ⊢
-    rw [he]
-    nlinarith [one_le_four_mul_centralRatio_sq hh]
+  · rw [show h + h = 2 * h by lia, shiftedLegendreReal_energy_center_even]
+    push_cast
+    nlinarith [one_le_four_mul_centralRatio_sq (by lia : h ≠ 0)]
   · push_cast
     rw [show (2 * (h : ℝ) + 1) * (2 * h + 1 + 1) =
       (2 * h + 1) * (2 * h + 2) by ring,
       shiftedLegendreReal_energy_center_odd, ← mul_div_assoc]
     apply (le_div_iff₀ (by positivity : 0 < 2 * (h : ℝ) + 2)).mpr
-    by_cases hh : h = 0
-    · subst h
-      norm_num [centralRatio]
-    · have hbound := one_le_four_mul_centralRatio_sq hh
-      have hm := mul_le_mul_of_nonneg_left hbound
-        (by positivity : 0 ≤ 2 * (h : ℝ) + 2)
-      nlinarith [sq_nonneg (centralRatio h)]
+    have hb := one_le_four_mul_centralRatio_sq (by lia : h + 1 ≠ 0)
+    push_cast at hb
+    nlinarith [congrArg (· ^ 2) (centralRatio_succ h),
+      mul_le_mul_of_nonneg_left hb (by positivity : (0 : ℝ) ≤ h + 1)]
 
 /-- At every stationary point of a positive-degree shifted Legendre polynomial,
 its squared value is at least `1/(2n)`. -/

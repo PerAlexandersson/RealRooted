@@ -196,22 +196,14 @@ theorem norm_lt_inv_of_reflect_coefficientNorm_lt {r : ℝ} (hr : 0 < r)
     (hp : coefficientNorm r (reflect n p - C (p.coeff n)) < |p.coeff n|)
     {z : ℂ} (hz : p.eval₂ (algebraMap ℝ ℂ) z = 0) : ‖z‖ < r⁻¹ := by
   by_contra hn
-  have hle : r⁻¹ ≤ ‖z‖ := le_of_not_gt hn
   have hz0 : z ≠ 0 := by
-    intro he
-    have ht : 0 < r⁻¹ := inv_pos.mpr hr
-    simp only [he, norm_zero] at hle
-    linarith
+    rintro rfl
+    simp [hr] at hn
   have hi : ‖z⁻¹‖ ≤ r := by
-    rw [norm_inv]
-    exact (inv_le_comm₀ (norm_pos_iff.mpr hz0) hr).mpr hle
-  have hc : (reflect n p).eval₂ (algebraMap ℝ ℂ) z⁻¹ ≠ 0 := by
-    apply eval₂_ne_zero_of_coefficientNorm_lt
-    · simpa using hp
-    · exact hi
+    rw [norm_inv, inv_le_comm₀ (norm_pos_iff.mpr hz0) hr]
+    exact not_lt.mp hn
   let _ : Invertible z := invertibleOfNonzero hz0
-  apply hc
-  simpa only [invOf_eq_inv] using
-    (eval₂_reflect_eq_zero_iff (algebraMap ℝ ℂ) z n p hd).mpr hz
+  refine eval₂_ne_zero_of_coefficientNorm_lt (reflect n p) (by simpa using hp) hi ?_
+  simpa only [invOf_eq_inv] using (eval₂_reflect_eq_zero_iff (algebraMap ℝ ℂ) z n p hd).mpr hz
 
 end Polynomial

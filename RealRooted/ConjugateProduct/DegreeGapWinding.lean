@@ -51,14 +51,7 @@ theorem not_hasContinuousLogOn_pow_div_fourier {P : ℝ} (hP : P ≠ 0)
     dsimp only
     rw [div_pow, fourier_pow]
   have he := TauCeti.eq_of_hasContinuousLogOn_div_fourier hP hlog hpow
-  have hkpos : (0 : ℤ) < k := by exact_mod_cast (show 0 < k by lia)
-  have hnpos : 0 < n := by
-    by_contra! hle
-    have := mul_nonpos_of_nonneg_of_nonpos hkpos.le hle
-    linarith
-  have hn₁ : 1 ≤ n := by lia
-  have hkn := mul_le_mul_of_nonneg_left hn₁ hkpos.le
   have hk₂ : (2 : ℤ) ≤ k := by exact_mod_cast hk
-  nlinarith
+  rcases le_or_gt n 0 with hn0 | hn0 <;> nlinarith
 
 end Polynomial

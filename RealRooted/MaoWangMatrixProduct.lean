@@ -111,25 +111,8 @@ def affineBasisPolynomial (a d : ℝ) (n : ℕ) : ℝ[X] :=
 theorem natDegree_affineBasisPolynomial_le (a d : ℝ) (n : ℕ) :
     (affineBasisPolynomial a d n).natDegree ≤ n := by
   unfold affineBasisPolynomial
-  calc
-    ((C a * X + C d : ℝ[X]) ^ n).natDegree
-        ≤ n * (C a * X + C d : ℝ[X]).natDegree :=
-      Polynomial.natDegree_pow_le
-    _ ≤ n * 1 :=
-      Nat.mul_le_mul_left n (by
-        calc
-          (C a * X + C d : ℝ[X]).natDegree
-              ≤ max (C a * X).natDegree (C d).natDegree :=
-            Polynomial.natDegree_add_le _ _
-          _ ≤ max 1 0 := by
-            apply max_le_max
-            · by_cases ha0 : a = 0
-              · simp [ha0]
-              · rw [Polynomial.natDegree_C_mul ha0]
-                simp
-            · simp
-          _ = 1 := by simp)
-    _ = n := by simp
+  simpa using Polynomial.natDegree_pow_le.trans
+    (Nat.mul_le_mul_left n (Polynomial.natDegree_linear_le (a := a) (b := d)))
 
 theorem basisTransform_affineBasisPolynomial
     (a d : ℝ) (p : ℝ[X]) :

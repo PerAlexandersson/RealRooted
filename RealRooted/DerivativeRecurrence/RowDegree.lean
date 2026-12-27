@@ -340,17 +340,12 @@ theorem natDegree_eq_and_leadingCoeff_eq_of_degreeLaw {k : ℕ} {D : ℕ → ℕ
     (hc0 : ∀ n, c n ≠ 0) (n : ℕ) :
     (P n).natDegree = D n ∧ (P n).leadingCoeff = c n := by
   obtain ⟨hle, hcoef⟩ := natDegree_le_and_coeff_rec hrec hlag hD hA fun j hj => (hbase j hj).1
-  have key : ∀ m, (P m).coeff (D m) = c m := by
-    intro m
-    induction m using Nat.strong_induction_on with
-    | _ m ih =>
-      rcases lt_or_ge m k with hm | hm
-      · exact (hbase m hm).2
-      obtain ⟨n, rfl⟩ : ∃ n, m = n + k := ⟨m - k, by lia⟩
-      rw [hcoef n, hc n]
-      refine Finset.sum_congr rfl fun j hj => ?_
-      rw [ih (n + j) (by have := Finset.mem_range.mp hj; lia)]
-  exact natDegree_eq_and_leadingCoeff_eq_of_coeff hle key hc0 n
+  refine natDegree_eq_and_leadingCoeff_eq_of_coeff hle (fun m ↦ ?_) hc0 n
+  refine Nat.strong_induction_on m fun m ih => ?_
+  refine (lt_or_ge m k).elim (fun hm => (hbase m hm).2) fun hm => ?_
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
+  rw [hcoef n, hc n]
+  exact Finset.sum_congr rfl fun j hj => by rw [ih _ (by simpa using hj)]
 
 /-- The linear law is the special case `D n = D₀ + d * n`: `lagMultD` is `lagMult`. -/
 theorem lagMultD_linear (k d D₀ : ℕ) (terms : List (ℕ × ℕ × (ℕ → ℝ[X])))

@@ -428,20 +428,14 @@ theorem nonneg_iff_forall_besselOperator_splits (lambda : ℝ) (r : ℕ) :
   · exact fun hlambda f hf => besselOperator_splits hlambda r hf
   · intro hpreserves
     by_contra hlambda
-    have hnegative : lambda < 0 := lt_of_not_ge hlambda
-    let p := besselOperator lambda r (X ^ (r + 2))
-    have hpdeg : p.natDegree = 2 := by
-      dsimp [p]
+    have hpdeg : (besselOperator lambda r (X ^ (r + 2))).natDegree = 2 := by
       rw [natDegree_besselOperator lambda r (X ^ (r + 2)) (by simp) (by simp)]
       simp
-    have hpsplits : p.Splits :=
-      hpreserves (X ^ (r + 2)) (Polynomial.Splits.X_pow (r + 2))
-    have hdisc := quadratic_disc_coeff_le_of_splits_natDegree_two hpdeg hpsplits
-    have hp0 : 0 < p.coeff 0 :=
-      coeff_zero_besselOperator_X_pow_add_two_pos hnegative r
-    have hp1 : p.coeff 1 = 0 := coeff_one_besselOperator_X_pow_add_two lambda r
-    have hp2 : 0 < p.coeff 2 := coeff_two_besselOperator_X_pow_add_two_pos lambda r
-    rw [hp1] at hdisc
+    have hdisc := quadratic_disc_coeff_le_of_splits_natDegree_two hpdeg
+      (hpreserves (X ^ (r + 2)) (Polynomial.Splits.X_pow (r + 2)))
+    have hp0 := coeff_zero_besselOperator_X_pow_add_two_pos (lt_of_not_ge hlambda) r
+    have hp2 := coeff_two_besselOperator_X_pow_add_two_pos lambda r
+    rw [coeff_one_besselOperator_X_pow_add_two lambda r] at hdisc
     nlinarith
 
 end

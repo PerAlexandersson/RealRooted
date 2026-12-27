@@ -376,22 +376,15 @@ theorem natDegree_of_recurrence {P : ℕ → ℝ[X]} {α : ℕ → ℝ} {β : �
       (1 + C ((n : ℝ) * β + α n) * X) * P n +
         C β * X * (1 - X) * (P n).derivative)
     (hα : ∀ n, α n ≠ 0) (n : ℕ) : (P n).natDegree = n := by
-  have hrec' : ∀ n, P (n + 1) =
-      (C β * X + C (-β) * X ^ 2) * (P n).derivative +
-        (C 1 + C ((n : ℝ) * β + α n) * X) * P n + 0 := by
-    intro n
-    rw [hrec n]
-    simp only [map_one, map_neg]
-    ring
   have h := Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
     P (fun _ ↦ 0) (fun _ ↦ β) (fun _ ↦ -β) (fun _ ↦ 1)
-    (fun n ↦ (n : ℝ) * β + α n) hrec' (by rw [hP0]; exact one_ne_zero)
-    (fun _ ↦ by simp only [natDegree_zero]; exact Nat.zero_le _) ?_ n
-  · simpa only [hP0, natDegree_one, zero_add] using h.1
-  · intro n
-    rw [hP0, natDegree_one, zero_add]
-    convert hα n using 1
-    ring
+    (fun n ↦ (n : ℝ) * β + α n)
+    (fun n ↦ by
+      rw [hrec n]
+      simp only [map_one, map_neg]
+      ring) (by simp [hP0])
+    (fun _ ↦ by simp) (fun n ↦ by simpa [hP0, mul_comm] using hα n) n
+  simpa only [hP0, natDegree_one, zero_add] using h.1
 
 /-- Coefficient-matrix formulation of Mao's uniform theorem, with the support bound derived
 from the recurrence. The base polynomial is explicitly `1`, so no real-rootedness assumption
