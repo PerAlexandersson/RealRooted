@@ -97,23 +97,18 @@ theorem roots_iterate_derivative_mul_X_sub_C_pow_mem_Icc
     (ha : a ∈ Set.Icc u v) (hroots : ∀ x ∈ q.roots, x ∈ Set.Icc u v)
     (n : ℕ) :
     ∀ x ∈ (derivative^[r] (q * (X - C a) ^ n)).roots, x ∈ Set.Icc u v := by
-  have hpow_ne : ((X - C a) ^ n : ℝ[X]) ≠ 0 := pow_ne_zero n (X_sub_C_ne_zero a)
-  have hp_ne : q * (X - C a) ^ n ≠ 0 := mul_ne_zero hq_pos.ne_zero hpow_ne
-  have hp_deg : (q * (X - C a) ^ n).natDegree = q.natDegree + n := by
-    rw [natDegree_mul hq_pos.ne_zero hpow_ne, natDegree_pow, natDegree_X_sub_C]
-    ring
-  apply roots_iterate_derivative_mem_Icc
-    (hq.mul ((Polynomial.Splits.X_sub_C a).pow n))
-  · intro x hx
-    rw [roots_mul hp_ne] at hx
-    rcases Multiset.mem_add.mp hx with hx | hx
-    · exact hroots x hx
-    · rw [roots_pow, roots_X_sub_C] at hx
-      simp only [Multiset.mem_nsmul, Multiset.mem_singleton] at hx
-      rcases hx with ⟨_, rfl⟩
-      exact ha
-  · rw [hp_deg]
-    lia
+  have hp_ne : q * (X - C a) ^ n ≠ 0 :=
+    mul_ne_zero hq_pos.ne_zero (pow_ne_zero n (X_sub_C_ne_zero a))
+  refine roots_iterate_derivative_mem_Icc (hq.mul ((Polynomial.Splits.X_sub_C a).pow n)) ?_
+    (hr.trans (natDegree_le_of_dvd (dvd_mul_right q _) hp_ne))
+  intro x hx
+  rw [roots_mul hp_ne] at hx
+  rcases Multiset.mem_add.mp hx with hx | hx
+  · exact hroots x hx
+  · rw [roots_pow, roots_X_sub_C] at hx
+    simp only [Multiset.mem_nsmul, Multiset.mem_singleton] at hx
+    rcases hx with ⟨_, rfl⟩
+    exact ha
 
 private def sequenceShift : Module.End ℝ[X] (ℕ → ℝ[X]) where
   toFun P n := P (n + 1)

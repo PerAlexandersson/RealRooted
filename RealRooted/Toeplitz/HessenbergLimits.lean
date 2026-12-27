@@ -106,21 +106,14 @@ theorem not_eventually_eq_hessenberg_root_ratio (Q : ℂ[X]) (hQ : Q.coeff 0 = 1
     ¬∀ᶠ t in 𝓝 t₀, (u t)⁻¹ / (v t)⁻¹ = (u t₀)⁻¹ / (v t₀)⁻¹ := by
   intro hc
   let c := (u t₀)⁻¹ / (v t₀)⁻¹
-  let S := {t | Q.eval (u t) = t * u t ∧ Q.eval (v t) = t * v t ∧
-    (u t)⁻¹ / (v t)⁻¹ = c}
-  have hS : S ∈ 𝓝 t₀ := hu.and (hv.and hc)
-  have hprop (t : ℂ) (ht : t ∈ S) : v t = c * u t := by
-    have hun := root_ne_zero Q hQ ht.1
-    have hvn := root_ne_zero Q hQ ht.2.1
-    have he := ht.2.2
-    field_simp [hun, hvn] at he
-    linear_combination he
-  have hc1 := eq_one_of_hessenberg_roots_proportional Q hQ
-    (infinite_of_mem_nhds t₀ hS) u v c
-    (fun t ht => ht.1) (fun t ht => ht.2.1) hprop
-  have he := hprop t₀ (mem_of_mem_nhds hS)
-  rw [hc1, one_mul] at he
-  exact hne he.symm
+  have hS : ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t ∧ Q.eval (v t) = t * v t ∧
+      (u t)⁻¹ / (v t)⁻¹ = c := hu.and (hv.and hc)
+  have hc1 := eq_one_of_hessenberg_roots_proportional Q hQ (infinite_of_mem_nhds t₀ hS) u v c
+    (fun t ht => ht.1) (fun t ht => ht.2.1) fun t ⟨h1, h2, he⟩ => by
+      field_simp [root_ne_zero Q hQ h1, root_ne_zero Q hQ h2] at he
+      linear_combination he
+  exact hne (inv_injective ((div_eq_one_iff_eq (inv_ne_zero
+    (root_ne_zero Q hQ (mem_of_mem_nhds hS).2.1))).1 hc1))
 
 /-- A simple inverse root extends to an analytic root branch even when other roots collide. -/
 theorem exists_analyticAt_hessenberg_root (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)

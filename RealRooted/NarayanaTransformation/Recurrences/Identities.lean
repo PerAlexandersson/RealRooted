@@ -281,23 +281,17 @@ private theorem narayanaTransformCoeff_pred_pred_eq_scale
     (narayanaTransformCoeff m n (k - 2) : ℝ) =
       (k : ℝ) * (k - 1) * (m + k) * (m + k - 1) *
         narayanaPureRecScale m n k := by
-  rw [narayanaTransformCoeff_eq_factorial m n (k - 2) (by lia)]
-  have h₁ : (k.factorial : ℝ) = k * (k - 1) * (k - 2).factorial := by
-    conv_lhs => rw [show k = (k - 2) + 2 by lia]
-    rw [factorial_succ_succ_cast, Nat.cast_sub hk]
-    ring
-  have h₂ : ((m + k).factorial : ℝ) =
-      (m + k) * (m + k - 1) * (m + (k - 2)).factorial := by
-    conv_lhs => rw [show m + k = m + (k - 2) + 2 by lia]
-    rw [factorial_succ_succ_cast]
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by lia⟩
+  rw [Nat.add_sub_cancel, narayanaTransformCoeff_eq_factorial m n j (by lia)]
+  have h : ((m + (j + 2)).factorial : ℝ) = (m + j + 2) * (m + j + 1) * (m + j).factorial := by
+    rw [← add_assoc, factorial_succ_succ_cast]
     push_cast
-    rw [Nat.cast_sub hk]
     ring
   dsimp only [narayanaPureRecScale]
-  have h₃ : n - (k - 2) = n + 2 - k := by lia
-  have h₄ : n + m - (k - 2) = n + 2 + m - k := by lia
+  rw [show n + 2 - (j + 2) = n - j by lia, show n + 2 + m - (j + 2) = n + m - j by lia]
   field_simp [factorial_cast_ne_zero]
-  rw [h₃, h₄, h₁, h₂]
+  rw [factorial_succ_succ_cast j, h]
+  push_cast
   ring
 
 lemma narayanaTransformCoeff_pure_rec (m n k : ℕ) (hk : 2 ≤ k) (hkn : k ≤ n) :

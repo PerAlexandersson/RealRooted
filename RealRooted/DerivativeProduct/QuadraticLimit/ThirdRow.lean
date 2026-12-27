@@ -36,23 +36,17 @@ theorem row_one_isRealRootedIn {c : ℝ} (hc : (2 * c - 1) ^ 2 ≤ 3 / 2) :
     ⟨row_ne_zero _ _, (row_one_splits_iff _).mpr hc, ?_⟩
   intro x hx
   have hq : x * (x + 1) * (3 * x ^ 2 + (4 * c + 1) * x + 2 * c ^ 2) = 0 := by
-    have he := hx
-    rw [row_one, IsRoot.def] at he
-    simp only [eval_mul, eval_X, eval_add, eval_one, eval_pow, eval_C] at he
-    nlinarith only [he]
-  have hlo : 0 < 4 * c + 1 := by nlinarith
-  have hhi : 4 * c - 5 < 0 := by nlinarith
+    rw [row_one, IsRoot.def] at hx
+    simp only [eval_mul, eval_X, eval_add, eval_one, eval_pow, eval_C] at hx
+    nlinarith only [hx]
   rcases mul_eq_zero.mp hq with hw | hq
   · rcases mul_eq_zero.mp hw with hx | hx <;> constructor <;> linarith
   · constructor
-    · by_contra h
-      have hx : x + 1 < 0 := by simp only [not_le] at h; linarith
-      have hm := mul_pos_of_neg_of_neg hhi hx
-      nlinarith [sq_nonneg (x + 1), sq_nonneg (c - 1)]
-    · by_contra h
-      have hx : 0 < x := lt_of_not_ge h
-      have hm := mul_pos hlo hx
-      nlinarith [sq_nonneg x, sq_nonneg c]
+    · by_contra! h
+      nlinarith [mul_pos_of_neg_of_neg (by nlinarith : 4 * c - 5 < 0) (by linarith : x + 1 < 0),
+        sq_nonneg (x + 1), sq_nonneg (c - 1)]
+    · by_contra! h
+      nlinarith [mul_pos (by nlinarith : 0 < 4 * c + 1) h, sq_nonneg x, sq_nonneg c]
 
 /-- The three critical points of the quadratic limit lie strictly inside the diamond interval. -/
 theorem derivative_row_one_isRealRootedIn {c : ℝ}

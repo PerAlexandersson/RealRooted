@@ -248,22 +248,17 @@ private theorem rootMultiplicity_linear_mul_derivative_add
     (A * p + (X - C t) * B * p.derivative).rootMultiplicity t =
       p.rootMultiplicity t := by
   obtain ⟨q, hq, hqnot⟩ := p.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hp t
-  have hqeval : q.eval t ≠ 0 := fun hzero => hqnot (dvd_iff_isRoot.mpr hzero)
-  let m := p.rootMultiplicity t
-  let r := (A + C (m : ℝ) * B) * q + (X - C t) * B * q.derivative
-  have hreval : r.eval t ≠ 0 := by
-    change ((A + C (m : ℝ) * B) * q + (X - C t) * B * q.derivative).eval t ≠ 0
-    simpa only [eval_add, eval_mul, eval_C, eval_sub, eval_X, sub_self,
-      zero_mul, zero_add, add_zero] using mul_ne_zero h hqeval
-  have hr0 : r ≠ 0 := fun hr => hreval (by rw [hr, eval_zero])
-  have hfactor : A * p + (X - C t) * B * p.derivative = (X - C t) ^ m * r := by
-    change p = (X - C t) ^ m * q at hq
-    rw [hq, derivative_mul, derivative_X_sub_C_pow]
-    dsimp only [r]
+  generalize p.rootMultiplicity t = m at hq h ⊢
+  subst hq
+  have hreval : ((A + C (m : ℝ) * B) * q + (X - C t) * B * q.derivative).eval t ≠ 0 := by
+    simpa using mul_ne_zero h fun hz => hqnot (dvd_iff_isRoot.mpr hz)
+  have hfactor : A * ((X - C t) ^ m * q) + (X - C t) * B * ((X - C t) ^ m * q).derivative =
+      (X - C t) ^ m * ((A + C (m : ℝ) * B) * q + (X - C t) * B * q.derivative) := by
+    rw [derivative_mul, derivative_X_sub_C_pow]
     cases m with
-    | zero => simp only [pow_zero, Nat.cast_zero, map_zero, zero_mul, zero_add]; ring
+    | zero => simp
     | succ k => simp only [Nat.succ_sub_one, pow_succ]; ring
-  rw [hfactor, mul_comm, rootMultiplicity_mul_X_sub_C_pow hr0,
+  rw [hfactor, mul_comm, rootMultiplicity_mul_X_sub_C_pow fun hr => hreval (by rw [hr, eval_zero]),
     rootMultiplicity_eq_zero hreval, zero_add]
 
 /-- A positive interval Euler parameter preserves the multiplicity at zero,

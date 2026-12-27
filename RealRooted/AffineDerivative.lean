@@ -394,19 +394,14 @@ private lemma mkAffineInterleaving_ge (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f.nat
     ∀ x ∈ mkAffineInterleaving f c hdeg hc hroots_nonpos (r₁ :: rest)
         hrs hsorted hsub hgap,
       r₁ ≤ x
-  | _, [], _, _, _, _ => by simp [mkAffineInterleaving]
-  | r₁, r₂ :: rest', hrs, hsorted, hsub, hgap => by
-    intro x hx
+  | _, [], _, _, _, _, _, hx => by simp_all [mkAffineInterleaving]
+  | r₁, r₂ :: rest', hrs, hsorted, hsub, hgap, x, hx => by
     simp only [mkAffineInterleaving, List.mem_cons] at hx
-    have hr₁r₂ : r₁ ≤ r₂ := List.rel_of_pairwise_cons hsorted (.head _)
     rcases hx with rfl | hx
     · grind
-    · have hrest : ∀ r ∈ r₂ :: rest', f.IsRoot r :=
-        List.forall_mem_of_forall_mem_cons hrs
-      have hsorted_tail := (List.pairwise_cons.mp hsorted).2
-      have hsub_tail : (↑(r₂ :: rest') : Multiset ℝ) ≤ f.roots := by lia
-      exact le_trans hr₁r₂ (mkAffineInterleaving_ge f c hdeg hc hroots_nonpos
-        r₂ rest' hrest hsorted_tail hsub_tail hgap.2 x hx)
+    · exact (List.rel_of_pairwise_cons hsorted (.head _)).trans (mkAffineInterleaving_ge f c
+        hdeg hc hroots_nonpos r₂ rest' (List.forall_mem_of_forall_mem_cons hrs)
+        (List.pairwise_cons.mp hsorted).2 (by lia) hgap.2 x hx)
 
 /-- Root multiplicity of `g = C c * f + (1 - X) * f'` at a nonpositive point
     is at least `f.rootMultiplicity a - 1`, provided `g ≠ 0`. -/

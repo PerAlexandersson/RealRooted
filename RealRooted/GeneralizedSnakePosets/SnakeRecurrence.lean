@@ -79,14 +79,8 @@ private theorem mem_bandCells_split (htail : ∀ g < s, ℓ g = .R) (hchange : �
     · exact Or.inr ⟨hij.1, hij.2, h⟩
     · left
       obtain ⟨-, -, hR, hL⟩ := mem_bandCells.mp h
-      have h₁ : ¬ (i ≤ s ∧ s < j) := fun ⟨h₁, h₂⟩ => by
-        have := hR s h₁ h₂
-        rw [hchange] at this
-        cases this
-      have h₂ : ¬ (j < s ∧ j < i) := fun ⟨h₁, h₂⟩ => by
-        have := hL j le_rfl h₂
-        rw [htail j h₁] at this
-        cases this
+      have h₁ : ¬ (i ≤ s ∧ s < j) := fun ⟨h₁, h₂⟩ => by simpa [hchange] using hR s h₁ h₂
+      have h₂ : ¬ (j < s ∧ j < i) := fun ⟨h₁, h₂⟩ => by simpa [htail j h₁] using hL j le_rfl h₂
       lia
   · rintro (⟨hij, hjs⟩ | ⟨-, -, h⟩)
     · exact mem_bandCells.mpr ⟨by lia, by lia, fun g _ h₂ => htail g (by lia),

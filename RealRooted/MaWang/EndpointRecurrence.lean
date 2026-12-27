@@ -54,18 +54,12 @@ theorem pureLag_add_sum_eq_coeff_of_mul_generatingSeries_eq
   rw [PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hcoeff
   simp only [Polynomial.coeff_coe, PowerSeries.coeff_mk] at hcoeff
-  have hsubset :
-      (∑ j ∈ range (q + 1), D.coeff j * P (n + q - j)) =
-        ∑ j ∈ range (n + q + 1), D.coeff j * P (n + q - j) := by
-    apply Finset.sum_subset (Finset.range_subset_range.mpr (by lia))
-    intro j hjbig hjsmall
-    have hj : q < j := by
-      rw [Finset.mem_range] at hjbig
-      rw [Finset.mem_range, not_lt] at hjsmall
-      lia
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hDdeg.symm ▸ hj), zero_mul]
-  rw [← hsubset, Finset.sum_range_succ', hD0, one_mul] at hcoeff
-  simpa [add_comm] using hcoeff
+  rw [← Finset.sum_subset (Finset.range_subset_range.mpr (by lia : q + 1 ≤ n + q + 1))
+    (f := fun j => D.coeff j * P (n + q - j)) fun j _ hjsmall => ?_,
+    Finset.sum_range_succ', hD0, one_mul] at hcoeff
+  · linear_combination hcoeff
+  · rw [Finset.mem_range, not_lt] at hjsmall
+    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by lia), zero_mul]
 
 /-- A numerator of degree below the denominator order gives the homogeneous
 pure-lag recurrence from index zero. -/

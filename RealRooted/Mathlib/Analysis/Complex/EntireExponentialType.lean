@@ -131,27 +131,21 @@ open Complex
 /-- An entire complex function whose real part has at most linear growth is affine. -/
 theorem exists_affine_of_re_le {g : ℂ → ℂ} (hg : Differentiable ℂ g) {C : ℝ}
     (h : ∀ z, (g z).re ≤ C * (1 + ‖z‖)) : ∃ a b : ℂ, ∀ z, g z = a * z + b := by
-  have h2 : ∀ c, _root_.deriv (_root_.deriv g) c = 0 := by
-    intro c
-    have hdd : ∀ R : ℝ, 1 ≤ R → ‖_root_.deriv (_root_.deriv g) c‖ * R ^ 2 ≤
-        2 * (2 * (|C| * (1 + 2 * ‖c‖) + 1) + 3 * ‖g 0‖) + (8 * |C|) * R := by
-      intro R hR
-      have hR0 : 0 < R := by linarith
-      have hbound := norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (c := c) (f := g) 2 hR0
-        hg.diffContOnCl (C := 2 * (|C| * (1 + 2 * (‖c‖ + R)) + 1) + 3 * ‖g 0‖) (by
-          intro z hz
-          apply norm_le_of_re_le hg h (by positivity)
-          rw [mem_sphere_iff_norm] at hz
-          calc
-            ‖z‖ = ‖(z - c) + c‖ := by ring_nf
-            _ ≤ ‖z - c‖ + ‖c‖ := norm_add_le _ _
-            _ = ‖c‖ + R := by rw [hz]; ring)
-      rw [iteratedDeriv_succ, iteratedDeriv_one, le_div_iff₀ (by positivity)] at hbound
-      simp at hbound
-      nlinarith [abs_nonneg C]
-    exact norm_eq_zero.mp
-      (eq_zero_of_mul_sq_le (norm_nonneg _) (by positivity) (by positivity) hdd)
-  exact exists_affine_of_deriv_deriv_eq_zero hg h2
+  refine exists_affine_of_deriv_deriv_eq_zero hg fun c => ?_
+  have hdd : ∀ R : ℝ, 1 ≤ R → ‖_root_.deriv (_root_.deriv g) c‖ * R ^ 2 ≤
+      2 * (2 * (|C| * (1 + 2 * ‖c‖) + 1) + 3 * ‖g 0‖) + (8 * |C|) * R := by
+    intro R hR
+    have hR0 : 0 < R := by linarith
+    have hbound := norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (c := c) (f := g) 2 hR0
+      hg.diffContOnCl (C := 2 * (|C| * (1 + 2 * (‖c‖ + R)) + 1) + 3 * ‖g 0‖) (by
+        intro z hz
+        rw [mem_sphere_iff_norm] at hz
+        exact norm_le_of_re_le hg h (by positivity) (by linarith [norm_le_norm_add_norm_sub' z c]))
+    rw [iteratedDeriv_succ, iteratedDeriv_one, le_div_iff₀ (by positivity)] at hbound
+    simp at hbound
+    nlinarith [abs_nonneg C]
+  exact norm_eq_zero.mp
+    (eq_zero_of_mul_sq_le (norm_nonneg _) (by positivity) (by positivity) hdd)
 
 /-- An entire complex function whose real part grows at most like
 `(1 + ‖z‖) ^ (3 / 2)` is affine. -/

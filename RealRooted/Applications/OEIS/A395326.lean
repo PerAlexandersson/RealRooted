@@ -209,27 +209,16 @@ private lemma polynomial_ne_zero (n : ℕ) : polynomial n ≠ 0 := by
 
 private lemma polynomial_interl (n : ℕ) :
     Interl (polynomial n) (polynomial (n + 1)) := by
-  let f := (touchard n).comp (C (1 / 2 : ℝ) * X)
-  let g := (touchard (n + 1)).comp (C (1 / 2 : ℝ) * X)
   have htouch := strictInterl_touchard_succ n
-  have hfpf : IsPFPolynomial f := by
-    simpa only [f, map_zero, add_zero] using
-      IsPFPolynomial.comp_C_mul_X_add_C (a := 1 / 2) (d := 0)
-        (by norm_num) (by norm_num)
-        (IsPFPolynomial.of_realRooted_nonneg
-          (touchard_nonnegCoeffs n) htouch.1.2)
-  have hgpf : IsPFPolynomial g := by
-    simpa only [g, map_zero, add_zero] using
-      IsPFPolynomial.comp_C_mul_X_add_C (a := 1 / 2) (d := 0)
-        (by norm_num) (by norm_num)
-        (IsPFPolynomial.of_realRooted_nonneg
-          (touchard_nonnegCoeffs (n + 1)) htouch.2.1.2)
-  have hfg : StrictInterl f g := htouch.comp_C_mul_X (by norm_num)
-  have htransform :
-      Interl (reverseHermiteTransform f) (reverseHermiteTransform g) :=
-    reverseHermiteTransform_strictInterl_to_interl hfpf hgpf hfg
-  simpa only [polynomial, transform, f, g] using
-    htransform.comp_C_mul_X (by norm_num)
+  have hpf (m : ℕ) (hm : (touchard m).Splits) :
+      IsPFPolynomial ((touchard m).comp (C (1 / 2 : ℝ) * X)) := by
+    simpa only [map_zero, add_zero] using
+      IsPFPolynomial.comp_C_mul_X_add_C (a := 1 / 2) (d := 0) (by norm_num) (by norm_num)
+        (IsPFPolynomial.of_realRooted_nonneg (touchard_nonnegCoeffs m) hm)
+  simpa only [polynomial, transform] using
+    (reverseHermiteTransform_strictInterl_to_interl (hpf n htouch.1.2)
+      (hpf (n + 1) htouch.2.1.2) (htouch.comp_C_mul_X (by norm_num))).comp_C_mul_X
+        (by norm_num)
 
 /-- Consecutive model rows interlace. -/
 theorem polynomial_interlaces (n : ℕ) :

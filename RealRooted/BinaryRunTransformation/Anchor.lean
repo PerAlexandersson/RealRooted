@@ -189,23 +189,12 @@ private theorem pathMatchingPolynomial_reflect_add_four (N d : ℕ)
     (pathMatchingPolynomial (N + 4)).reflect (d + 2) =
       (X + 2) * (pathMatchingPolynomial (N + 2)).reflect (d + 1) -
         (pathMatchingPolynomial N).reflect d := by
-  have hmain := congrArg (fun p : ℝ[X] => p.reflect (d + 2))
-    (pathMatchingPolynomial_add_four N)
-  have hprodNext := Polynomial.reflect_mul
-    (F := 1) (G := d + 1) (1 + 2 * X : ℝ[X])
-      (pathMatchingPolynomial (N + 2)) (by norm_num) hnext
-  have hprodBase := Polynomial.reflect_mul
-    (F := 2) (G := d) (X ^ 2 : ℝ[X])
-      (pathMatchingPolynomial N) (by simp) hbase
-  rw [Polynomial.reflect_sub] at hmain
-  have hprodNext' : ((1 + 2 * X) * pathMatchingPolynomial (N + 2)).reflect (d + 2) =
-      (1 + 2 * X : ℝ[X]).reflect 1 *
-        (pathMatchingPolynomial (N + 2)).reflect (d + 1) := by
-    simpa only [show d + 2 = 1 + (d + 1) by lia] using hprodNext
-  have hprodBase' : (X ^ 2 * pathMatchingPolynomial N).reflect (d + 2) =
-      (X ^ 2 : ℝ[X]).reflect 2 * (pathMatchingPolynomial N).reflect d := by
-    simpa only [show d + 2 = 2 + d by lia] using hprodBase
-  rwa [hprodNext', hprodBase', reflect_one_add_two_mul_X, reflect_X_sq, one_mul] at hmain
+  rw [pathMatchingPolynomial_add_four, Polynomial.reflect_sub, mul_comm (1 + 2 * X : ℝ[X]),
+    mul_comm (X ^ 2 : ℝ[X]),
+    Polynomial.reflect_mul _ (1 + 2 * X : ℝ[X]) (F := d + 1) (G := 1) hnext (by compute_degree),
+    Polynomial.reflect_mul _ (X ^ 2 : ℝ[X]) (F := d) (G := 2) hbase (by compute_degree),
+    reflect_one_add_two_mul_X, reflect_X_sq]
+  ring
 
 theorem evenPathReverse_add_two (d : ℕ) :
     evenPathReverse (d + 2) =

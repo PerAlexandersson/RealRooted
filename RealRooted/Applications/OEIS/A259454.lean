@@ -174,21 +174,12 @@ private lemma pS_eval_mul_neg (n : ℕ) {r : ℝ} (hr : (pS (n + 1)).IsRoot r)
   have hA : (pA (n + 1)).eval r = -r * (pS n).eval r := by
     rw [pA_succ']
     simp only [eval_sub, eval_mul, eval_X, hr.eq_zero, zero_sub, neg_mul]
-  have hF : (pS (n + 2)).eval r =
-      r * (pA (n + 1)).eval r + r * (pE (n + 1)).eval r := by
-    rw [pS_succ (n + 1)]
-    simp only [eval_add, eval_mul, eval_one, eval_X, hr.eq_zero, mul_zero, zero_add]
   simp only [eval_sub, eval_mul, hr.eq_zero, zero_mul, sub_zero] at hD
-  have hAne : (pA (n + 1)).eval r ≠ 0 := by
-    rw [hA]
-    exact mul_ne_zero (neg_ne_zero.mpr hneg.ne) hprev
-  calc
-    (pS (n + 2)).eval r * (pS n).eval r =
-        -((pA (n + 1)).eval r ^ 2 +
-          (pE (n + 1)).eval r * (pA (n + 1)).eval r) := by
-      rw [hF]
-      linear_combination ((pA (n + 1)).eval r + (pE (n + 1)).eval r) * hA
-    _ < 0 := by nlinarith [sq_pos_of_ne_zero hAne]
+  have hAne : (pA (n + 1)).eval r ≠ 0 := hA ▸ mul_ne_zero (neg_ne_zero.mpr hneg.ne) hprev
+  rw [pS_succ (n + 1)]
+  simp only [eval_add, eval_mul, eval_one, eval_X, hr.eq_zero, mul_zero, zero_add]
+  linear_combination sq_pos_of_ne_zero hAne + hD +
+    ((pA (n + 1)).eval r + (pE (n + 1)).eval r) * hA
 
 /-- Apply the general strict sign step instead of constructing roots and root lists. -/
 private lemma pS_interlaces_and_no_common (n : ℕ) :

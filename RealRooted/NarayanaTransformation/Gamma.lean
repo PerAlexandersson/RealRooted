@@ -60,25 +60,11 @@ private lemma narayanaZeroGammaCoeff_mul_factorial {n k : ℕ} (hk : 2 * k ≤ n
     (Nat.choose n k * Nat.choose (n - k) k) *
         (Nat.factorial k * Nat.factorial k * Nat.factorial (n - 2 * k)) =
       Nat.factorial n := by
-  have hkn : k ≤ n := by lia
-  have hknk : k ≤ n - k := by lia
-  have h₁ : Nat.choose n k *
-      (Nat.factorial k * Nat.factorial (n - k)) = Nat.factorial n := by
-    simpa [mul_assoc] using Nat.choose_mul_factorial_mul_factorial hkn
-  have h₂ : Nat.choose (n - k) k *
-      (Nat.factorial k * Nat.factorial (n - 2 * k)) = Nat.factorial (n - k) := by
-    rw [show n - 2 * k = n - k - k by lia]
-    simpa [mul_assoc] using Nat.choose_mul_factorial_mul_factorial hknk
-  calc
-    (Nat.choose n k * Nat.choose (n - k) k) *
-          (Nat.factorial k * Nat.factorial k * Nat.factorial (n - 2 * k)) =
-        Nat.choose n k *
-          (Nat.factorial k *
-            (Nat.choose (n - k) k *
-              (Nat.factorial k * Nat.factorial (n - 2 * k)))) := by ring
-    _ = Nat.choose n k *
-        (Nat.factorial k * Nat.factorial (n - k)) := by rw [h₂]
-    _ = Nat.factorial n := h₁
+  have h₁ := Nat.choose_mul_factorial_mul_factorial (by lia : k ≤ n)
+  have h₂ := Nat.choose_mul_factorial_mul_factorial (by lia : k ≤ n - k)
+  rw [show n - k - k = n - 2 * k by lia] at h₂
+  rw [← h₁, ← h₂]
+  ring
 
 private lemma coeff_narayanaZeroGammaPolynomial_eq_factorial
     {n k : ℕ} (hk : 2 * k ≤ n) :

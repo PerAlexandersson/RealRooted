@@ -189,16 +189,11 @@ private theorem raw_residue_sub_sq {t b : ℝ} (ht : t < 0) (hb : 0 < b)
         (4 * scalarHh t b ^ 2 * cofactorDiscriminantNumerator t b) := by
   obtain ⟨hx, hy, hs, hp⟩ := cofactor_roots_spec (s := cofactorLinear t b)
     (cofactorConstant_neg ht hb)
-  have hc := Real.sqrt_pos.mpr (sub_pos.mpr hab)
-  have hxy : cofactorPositive (cofactorLinear t b) (cofactorConstant t b) ≠
-      cofactorNegative (cofactorLinear t b) (cofactorConstant t b) := ne_of_gt (hy.trans hx)
   dsimp only
-  rw [realResidue_sub_sq hc hxy, pointwise_pair_circle hab, hs, neg_neg, hp,
-    residueDifferenceNumerator_eq hb, residueDenominator_eq hb, cofactor_discriminant_eq hb]
-  have hd := (scalarD_pos (t := t) hb).ne'
-  have hH := (scalarHh_pos_of_pair_nonreal ht hb hab).ne'
-  have hdisc := (cofactor_discriminant_pos ht hb).ne'
-  field_simp [hd, hb.ne', hH, hdisc]
+  rw [realResidue_sub_sq (Real.sqrt_pos.mpr (sub_pos.mpr hab)) (ne_of_gt (hy.trans hx)),
+    pointwise_pair_circle hab, hs, neg_neg, hp, residueDifferenceNumerator_eq hb,
+    residueDenominator_eq hb, cofactor_discriminant_eq hb]
+  field_simp [(scalarD_pos (t := t) hb).ne', hb.ne', (scalarHh_pos_of_pair_nonreal ht hb hab).ne']
   ring
 
 /-- The normalized sine square is the cleared imaginary square over a positive scale. -/
@@ -283,18 +278,12 @@ theorem normalizedResidue_sub_sq_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)
   have hpos := pointwiseMinusDifference_pos ht hb hc hp
   rw [normalizedResidue_sub_sq ht hb hab, normalizedImag_sq hb hab, Complex.sq_norm,
     phaseAmplitude_normSq hb hab.le (amplitudeDenominator_ne_zero_of_pair_nonreal ht hb hab)]
-  have he : b * scalarNn t b / (scalarD t b ^ 2 * scalarHh t b) -
-      pairImaginaryNumerator t b / (b * scalarD t b ^ 2) *
-        (b * cofactorDifferenceNumerator t b ^ 2 /
-          (4 * scalarHh t b ^ 2 * cofactorDiscriminantNumerator t b)) =
-      pointwiseMinusDifference t b /
-        (4 * scalarD t b ^ 2 * scalarHh t b ^ 2 * cofactorDiscriminantNumerator t b) := by
-    unfold pointwiseMinusDifference
-    field_simp [hd.ne', hb.ne', hH.ne', hdisc.ne']
-  have hq := div_pos hpos (show 0 <
+  rw [← sub_pos]
+  convert div_pos hpos (show 0 <
     4 * scalarD t b ^ 2 * scalarHh t b ^ 2 * cofactorDiscriminantNumerator t b by positivity)
-  rw [← he] at hq
-  exact sub_pos.mp hq
+    using 1
+  unfold pointwiseMinusDifference
+  field_simp [hd.ne', hb.ne', hH.ne', hdisc.ne']
 
 /-- Strict pointwise amplitude dominance, with no uniform lower bound or cutoff. -/
 theorem normalizedResidue_amplitude_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)

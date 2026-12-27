@@ -439,25 +439,9 @@ theorem monomial_bool_eq {R : Type*} [CommSemiring R]
     (d : Bool →₀ ℕ) (c : R) :
     MvPolynomial.monomial d c =
       MvPolynomial.C c * z ^ d false * v ^ d true := by
-  rw [show d = Finsupp.single false (d false) +
-      Finsupp.single true (d true) by ext i; cases i <;> simp]
-  simp only [Finsupp.add_apply, Finsupp.single_eq_same,
-    Finsupp.single_eq_of_ne (by decide : true ≠ false),
-    Finsupp.single_eq_of_ne (by decide : false ≠ true), add_zero, zero_add]
-  calc
-    MvPolynomial.monomial
-        (Finsupp.single false (d false) + Finsupp.single true (d true)) c =
-        MvPolynomial.C c * MvPolynomial.monomial
-          (Finsupp.single false (d false) + Finsupp.single true (d true)) 1 := by
-      rw [MvPolynomial.C_mul_monomial]
-      simp only [mul_one]
-    _ = MvPolynomial.C c *
-          (MvPolynomial.monomial (Finsupp.single false (d false)) 1 *
-            MvPolynomial.monomial (Finsupp.single true (d true)) 1) := by
-      rw [MvPolynomial.monomial_mul_monomial]
-      simp only [one_mul]
-    _ = MvPolynomial.C c * z ^ d false * v ^ d true := by
-      simp only [← MvPolynomial.X_pow_eq_monomial]; ring
+  rw [MvPolynomial.monomial_eq, Finsupp.prod_fintype _ _ (by simp), Fintype.prod_bool]
+  simp only [z, v]
+  ring
 
 private def actionEnd {R : Type*} [CommRing R]
     (f : MvPolynomial Bool R) : Module.End R (MvPolynomial Bool R) :=

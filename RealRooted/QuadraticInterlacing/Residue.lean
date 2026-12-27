@@ -238,20 +238,12 @@ theorem quadraticInterlacingTangent_residue_nonneg_of_branch_limit
         (quadraticInterlacingPencil F G H (α s)).derivative.eval s) :
     0 ≤ (quadraticInterlacingTangent F G a).eval r /
       (quadraticInterlacingPencil F G H a).derivative.eval r := by
-  have hnumCont : ContinuousAt
-      (fun s => (quadraticInterlacingTangent F G (α s)).eval s) r := by
-    simp only [quadraticInterlacingTangent, eval_add, eval_mul, eval_C]
-    fun_prop
-  have hdenCont : ContinuousAt
-      (fun s =>
-        (quadraticInterlacingPencil F G H (α s)).derivative.eval s) r := by
-    simp only [quadraticInterlacingPencil, derivative_add, derivative_C_mul,
-      eval_add, eval_mul, eval_C]
-    fun_prop
-  rw [← hαbase] at hder ⊢
-  exact le_of_tendsto_of_tendsto tendsto_const_nhds
-    ((hnumCont.tendsto.mono_left nhdsWithin_le_nhds).div
-      (hdenCont.tendsto.mono_left nhdsWithin_le_nhds) hder) hres
+  subst hαbase
+  refine ge_of_tendsto ?_ hres
+  refine (ContinuousAt.tendsto ?_).mono_left nhdsWithin_le_nhds
+  simp only [quadraticInterlacingTangent, quadraticInterlacingPencil, derivative_add,
+    derivative_C_mul, eval_add, eval_mul, eval_C] at hder ⊢
+  fun_prop (disch := exact hder)
 
 /-- A regular parameter root extends to a smooth local spatial branch. -/
 private theorem exists_contDiffAt_quadraticParameter_root

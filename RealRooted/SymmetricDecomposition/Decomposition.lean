@@ -421,25 +421,18 @@ lemma natDegree_rdDecompositionAFormula_le {d : ℕ} {p : ℝ[X]} (hd : p.natDeg
     (rdDecompositionAFormula d p).natDegree ≤ d := by
   cases d with
   | zero =>
-      have hp0 : p = C (p.coeff 0) := Polynomial.eq_C_of_natDegree_le_zero hd
-      have hA0 : rdDecompositionAFormula 0 p = p := by
-        rw [hp0, rdDecompositionAFormula]
+      rw [show rdDecompositionAFormula 0 p = p by
+        rw [Polynomial.eq_C_of_natDegree_le_zero hd, rdDecompositionAFormula]
         simp [rdTransform]
-        ring
-      lia
+        ring]
+      exact hd
   | succ n =>
-      have hbdeg : (rdDecompositionBFormula (n + 1) p).natDegree ≤ n :=
-        by simpa using natDegree_rdDecompositionBFormula_le hd
-      have hXb : (X * rdDecompositionBFormula (n + 1) p).natDegree ≤ n + 1 := by
-        have hXb' :=
-          Polynomial.natDegree_mul_le_of_le Polynomial.natDegree_X_le hbdeg
-        lia
-      have hA : rdDecompositionAFormula (n + 1) p =
-          p - X * rdDecompositionBFormula (n + 1) p := by
+      rw [show rdDecompositionAFormula (n + 1) p = p - X * rdDecompositionBFormula (n + 1) p by
         unfold rdDecompositionAFormula rdDecompositionBFormula
-        ring
-      rw [hA]
-      simpa using Polynomial.natDegree_sub_le_of_le hd hXb
+        ring]
+      simpa using Polynomial.natDegree_sub_le_of_le hd
+        ((Polynomial.natDegree_mul_le_of_le Polynomial.natDegree_X_le
+          (by simpa using natDegree_rdDecompositionBFormula_le hd)).trans_eq (add_comm 1 n))
 
 private theorem rdDecompositionFormulas_fixed {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d) :
     rdTransform d (rdDecompositionAFormula d p) = rdDecompositionAFormula d p ∧

@@ -107,23 +107,13 @@ theorem row_natDegree_leadingCoeff (a : ℝ) (n : ℕ) :
     (row a n).natDegree = 2 * (n + 1) ∧
       (row a n).leadingCoeff = ((2 * n + 1).factorial : ℝ) := by
   induction n with
-  | zero =>
-    simpa only [row, Nat.zero_add, Nat.mul_zero, Nat.factorial_one, Nat.cast_one,
-      mul_one] using ⟨(kernel_monic_natDegree ((a + 1) / 2)).2,
-        (kernel_monic_natDegree ((a + 1) / 2)).1.leadingCoeff⟩
+  | zero => simp [row, kernel]
   | succ n ih =>
-    have h := differential_natDegree_leadingCoeff a (by rw [ih.1]; lia)
-    change (differential a (row a n)).natDegree = _ ∧
-      (differential a (row a n)).leadingCoeff = _
-    refine ⟨by rw [h.1, ih.1]; ring, ?_⟩
-    have hfac : ((2 * (n + 1) + 1).factorial : ℝ) =
-        (2 * (n + 1) + 1) * (2 * (n + 1)) * ((2 * n + 1).factorial : ℝ) := by
-      conv_lhs =>
-        rw [show 2 * (n + 1) + 1 = (2 * n + 1 + 1) + 1 by lia,
-          Nat.factorial_succ, Nat.factorial_succ]
-      push_cast
-      ring
-    rw [h.2, ih.1, ih.2, hfac]
+    have h := differential_natDegree_leadingCoeff a (p := row a n) (by rw [ih.1]; lia)
+    rw [row, h.1, h.2, ih.1, ih.2]
+    refine ⟨by ring, ?_⟩
+    rw [show 2 * (n + 1) + 1 = 2 * n + 1 + 1 + 1 by lia, Nat.factorial_succ (2 * n + 1 + 1),
+      Nat.factorial_succ (2 * n + 1)]
     push_cast
     ring
 

@@ -142,9 +142,8 @@ theorem normalizedJacobiFunctional_normalizedShiftedJacobi_one_sub_X_pow_eq_zero
     {c d : ℝ} (hc : 0 < c) (hd : 0 < d) {j k : ℕ} (hkj : k < j) :
     normalizedJacobiFunctional c d
         (normalizedShiftedJacobi j c d * (1 - X) ^ k) = 0 := by
-  have horth :
-      shiftedJacobiInner (c - 1) (d - 1)
-        (shiftedJacobi j (c - 1) (d - 1)) ((1 - X) ^ k) = 0 := by
+  have horth : shiftedJacobiFunctional (c - 1) (d - 1)
+      (shiftedJacobi j (c - 1) (d - 1) * (1 - X) ^ k) = 0 := by
     apply shiftedJacobiInner_eq_zero
     · linarith
     · linarith
@@ -152,15 +151,7 @@ theorem normalizedJacobiFunctional_normalizedShiftedJacobi_one_sub_X_pow_eq_zero
         simp [sub_eq_add_neg]]
       simpa only [Nat.mul_one] using hkj
   unfold normalizedJacobiFunctional normalizedShiftedJacobi
-  change
-    shiftedJacobiFunctional (c - 1) (d - 1)
-        ((C (Ring.choose ((j : ℝ) + c - 1) j)⁻¹ *
-          shiftedJacobi j (c - 1) (d - 1)) * (1 - X) ^ k) /
-      shiftedJacobiMoment (c - 1) (d - 1) 0 = 0
-  rw [mul_assoc, shiftedJacobiFunctional_C_mul]
-  change _ * shiftedJacobiInner (c - 1) (d - 1)
-      (shiftedJacobi j (c - 1) (d - 1)) ((1 - X) ^ k) / _ = 0
-  rw [horth, mul_zero, zero_div]
+  rw [mul_assoc, shiftedJacobiFunctional_C_mul, horth, mul_zero, zero_div]
 
 /-! ## Coefficients of normalized shifted Jacobi polynomials
 

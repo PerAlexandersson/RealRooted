@@ -53,23 +53,13 @@ private theorem normalization_differential_coefficient
     ((m - i).factorial : ℝ) / m.factorial *
         (finiteFreeAdditiveDerivativeNormalization D m g).coeff (m - i) =
       ((D - i).factorial : ℝ) / D.factorial * g.coeff (D - i) := by
-  rw [finiteFreeAdditiveDerivativeNormalization, coeff_C_mul,
-    coeff_iterate_derivative]
-  simp only [nsmul_eq_mul]
-  have hindex : m - i + (D - m) = D - i := by lia
-  rw [hindex]
-  have hfactor := Nat.factorial_mul_descFactorial
-    (n := D - i) (k := D - m) (by lia)
-  have hsub : D - i - (D - m) = m - i := by lia
-  rw [hsub] at hfactor
-  have hfactorReal :
-      (((m - i).factorial : ℕ) : ℝ) * (D - i).descFactorial (D - m) =
-        ((D - i).factorial : ℕ) := by
-    exact_mod_cast hfactor
-  have hmfac : ((m.factorial : ℕ) : ℝ) ≠ 0 := by positivity
-  have hDfac : ((D.factorial : ℕ) : ℝ) ≠ 0 := by positivity
+  rw [finiteFreeAdditiveDerivativeNormalization, coeff_C_mul, coeff_iterate_derivative,
+    nsmul_eq_mul, show m - i + (D - m) = D - i by lia]
+  have h := Nat.factorial_mul_descFactorial (n := D - i) (k := D - m) (by lia)
+  rw [show D - i - (D - m) = m - i by lia] at h
   field_simp
-  rw [← hfactorReal]
+  rw [← (by exact_mod_cast h : (((m - i).factorial : ℕ) : ℝ) * (D - i).descFactorial (D - m) =
+    ((D - i).factorial : ℕ))]
   ring
 
 /-- Lower-degree normalization for finite-free additive convolution. If the first input has

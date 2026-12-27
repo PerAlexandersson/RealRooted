@@ -291,16 +291,9 @@ theorem reciprocalShift_X_mul_one_sub_X_mul_derivative {m : ℕ}
         C (m : ℝ) * (X - 1) * reciprocalShift m p := by
   have hder : p.derivative.natDegree ≤ m - 1 := by simp_all
   have hfac : (X * (1 - X) : ℝ[X]).reflect 2 = X - 1 := by
-    rw [show (X * (1 - X) : ℝ[X]) = C 1 * X ^ 1 + C (-1) * X ^ 2 by
-        simp only [C_1, map_neg, pow_one]
-        ring,
-      reflect_add, reflect_C_mul_X_pow, reflect_C_mul_X_pow]
-    simp
-    ring
-  have hrefdeg : (p.reflect m).natDegree ≤ m :=
-    natDegree_reflect_le.trans (max_le le_rfl hp)
-  have hpolar :=
-    polarTheta_eq_reciprocalShift_derivative_reciprocalShift m (p.reflect m) hrefdeg
+    simpa [mul_sub, reflect_sub, ← pow_two] using reflect_monomial (R := ℝ) 2 1
+  have hpolar := polarTheta_eq_reciprocalShift_derivative_reciprocalShift m (p.reflect m)
+    (natDegree_reflect_le.trans (max_le le_rfl hp))
   simp only [reciprocalShift, reflect_reflect] at hpolar
   unfold reciprocalShift
   rw [show m + 1 = 2 + (m - 1) by lia,

@@ -133,22 +133,15 @@ theorem morrisElementary_mem_morrisDegreeSubmodule {q N n : ℕ}
 theorem morrisDegreeSubmodule_eq_elementary (q N : ℕ) :
     morrisDegreeSubmodule q N = morrisElementarySubmodule q N := by
   apply le_antisymm
-  · apply Submodule.span_le.mpr
+  · refine Submodule.span_le.mpr ?_
     rintro _ ⟨i, rfl⟩
     obtain ⟨b, hb⟩ := msymm_eq_esymmPart_conjugate_add_lower
       (K := ℝ) i.2.1 i.2.2
-    rw [show morrisMsymm q N i = msymm (Fin q) ℝ i.2.1 by rfl,
-      hb]
-    apply Submodule.add_mem
-    · apply Submodule.subset_span
-      exact ⟨i, rfl⟩
-    · apply Submodule.sum_mem
-      intro eta heta
-      apply Submodule.smul_mem
-      have heta' := (mem_strictDominanceDownset.mp heta).2
-      let j : MorrisDegreeIndex q N :=
-        ⟨i.1, ⟨eta, heta'⟩⟩
-      exact Submodule.subset_span ⟨j, rfl⟩
+    rw [show morrisMsymm q N i = msymm (Fin q) ℝ i.2.1 by rfl, hb]
+    refine Submodule.add_mem _ (Submodule.subset_span ⟨i, rfl⟩) (Submodule.sum_mem _ ?_)
+    intro eta heta
+    exact Submodule.smul_mem _ _ (Submodule.subset_span
+      ⟨⟨i.1, ⟨eta, (mem_strictDominanceDownset.mp heta).2⟩⟩, rfl⟩)
   · apply Submodule.span_le.mpr
     rintro _ ⟨i, rfl⟩
     exact morrisElementary_mem_morrisDegreeSubmodule i.2.1 i.2.2

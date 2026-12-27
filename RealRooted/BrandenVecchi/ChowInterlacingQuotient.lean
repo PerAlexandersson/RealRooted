@@ -72,25 +72,14 @@ theorem roots_le_of_strictInterl_of_left_roots_lt_of_right_root
     {f g : ℝ[X]} {c : ℝ} (hstrictInterl : StrictInterl f g)
     (hleft : ∀ r ∈ f.roots, r < c) (hc : g.IsRoot c) :
     ∀ r ∈ g.roots, r ≤ c := by
-  rcases hstrictInterl with ⟨hf, hg, ss, rs, _hss_sorted, _hrs_sorted,
-    hss_eq, hrs_eq, hshape⟩
-  have hleft' : ∀ r ∈ ss, r < c := by
-    intro r hr
-    apply hleft r
-    rw [← hss_eq]
-    exact Multiset.mem_coe.mpr hr
-  have hc' : c ∈ rs := by
-    apply Multiset.mem_coe.mp
-    rw [hrs_eq]
-    exact (mem_roots hg.1).mpr hc
-  have hrs_le : ∀ r ∈ rs, r ≤ c := by
-    rcases hshape with ⟨_, hint⟩ | ⟨_, halt⟩
-    · exact listInterlaces_right_le_of_left_lt_of_mem hint hleft' hc'
-    · exact listAlternates_right_le_of_left_lt_of_mem halt hleft' hc'
+  rcases hstrictInterl with ⟨hf, hg, ss, rs, _, _, hss_eq, hrs_eq, hshape⟩
+  have hleft' : ∀ r ∈ ss, r < c := fun r hr => hleft r (hss_eq ▸ Multiset.mem_coe.mpr hr)
+  have hc' : c ∈ rs := Multiset.mem_coe.mp (hrs_eq ▸ (mem_roots hg.1).mpr hc)
   intro r hr
-  apply hrs_le r
-  apply Multiset.mem_coe.mp
-  rwa [hrs_eq]
+  have hr' : r ∈ rs := Multiset.mem_coe.mp (hrs_eq ▸ hr)
+  rcases hshape with ⟨_, hint⟩ | ⟨_, halt⟩
+  · exact listInterlaces_right_le_of_left_lt_of_mem hint hleft' hc' r hr'
+  · exact listAlternates_right_le_of_left_lt_of_mem halt hleft' hc' r hr'
 
 namespace BrandenVecchi
 

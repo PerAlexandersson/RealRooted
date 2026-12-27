@@ -120,23 +120,16 @@ private theorem reflected_three_gap_three (c n : ℕ) (hc : c = 0 ∨ c = 2) :
       (3 + X) * RealRooted.reciprocalShift (n + 2) (Q 3 (3 * (n + 2) + c)) -
         3 * RealRooted.reciprocalShift (n + 1) (Q 3 (3 * (n + 1) + c)) +
           RealRooted.reciprocalShift n (Q 3 (3 * n + c)) := by
-  rw [show 3 * (n + 3) + c = (3 * n + c) + 9 by lia,
-    show 3 * (n + 2) + c = (3 * n + c) + 6 by lia,
-    show 3 * (n + 1) + c = (3 * n + c) + 3 by lia]
-  simp only [Q]
-  rw [RealRooted.reciprocalShift, pathPowerCliquePolynomial_three_gap_three,
-    reflect_add, reflect_sub]
-  rw [show 3 * n + c + 6 = 3 * (n + 2) + c by lia,
-    show 3 * n + c + 3 = 3 * (n + 1) + c by lia]
-  rw [show n + 3 = 1 + (n + 2) by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_three_three_le c (n + 2) hc)]
-  rw [show 1 + (n + 2) = 2 + (n + 1) by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_three_three_le c (n + 1) hc)]
-  rw [show 2 + (n + 1) = 3 + n by lia,
-    reflect_mul _ _ (by compute_degree!) (degree_Q_three_three_le c n hc)]
-  simp only [← C_ofNat, reflect_add, reflect_one, pow_one, reflect_C_mul, reflect_X,
-    Std.le_refl, revAt_le, tsub_self, pow_zero, mul_one, reflect_monomial, one_mul]
-  simp only [RealRooted.reciprocalShift]
+  have hd := fun j ↦ degree_Q_three_three_le c j hc
+  have hshift : Q 3 (3 * (n + 3) + c) = Q 3 (3 * (n + 2) + c) +
+      3 * (X ^ 1 * Q 3 (3 * (n + 2) + c)) - 3 * (X ^ 2 * Q 3 (3 * (n + 1) + c)) +
+        X ^ 3 * Q 3 (3 * n + c) := by
+    rw [show 3 * (n + 3) + c = 3 * n + c + 9 by lia, show 3 * (n + 2) + c = 3 * n + c + 6 by lia,
+      show 3 * (n + 1) + c = 3 * n + c + 3 by lia]
+    linear_combination pathPowerCliquePolynomial_three_gap_three (3 * n + c)
+  simp only [hshift, RealRooted.reciprocalShift, ← C_ofNat, reflect_sub, reflect_add, reflect_C_mul]
+  rw [reflect_succ _ (hd _), reflect_X_pow_mul _ 1 (hd _), reflect_X_pow_mul _ 2 (hd _),
+    reflect_X_pow_mul _ 3 (hd _)]
   ring
 
 private theorem reflected_three_gap_two (n : ℕ) :

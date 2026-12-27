@@ -49,21 +49,16 @@ private theorem mem_Icc_of_sum_abs_sub {xs ys : List ℝ} (hlen : xs.length = ys
   | nil => simp
   | cons x xs ih =>
     cases ys with
-    | nil => simp only [List.length_cons, List.length_nil] at hlen; lia
+    | nil => simp at hlen
     | cons y ys =>
-      have ht := ih (by simpa only [List.length_cons, Nat.add_right_cancel_iff] using hlen)
-        (fun z hz => hy z (List.mem_cons_of_mem _ hz))
-      have hyab := hy y (by simp)
-      have habs := abs_le.mp (le_refl |x - y|)
+      have ht := ih (by simpa using hlen) fun z hz => hy z (List.mem_cons_of_mem _ hz)
+      obtain ⟨h1, h2⟩ := hy y (by simp)
+      obtain ⟨h3, h4⟩ := abs_le.mp (le_refl |x - y|)
       have hnonneg := sum_abs_sub_nonneg xs ys
-      intro z hz
-      simp only [List.mem_cons] at hz
-      simp only [List.zipWith_cons_cons, List.sum_cons, mem_Icc]
-      rcases hz with rfl | hz
-      · constructor <;> linarith [hyab.1, hyab.2, habs.1, habs.2]
-      · have hzab := ht z hz
-        have hxy := abs_nonneg (x - y)
-        constructor <;> linarith [hzab.1, hzab.2]
+      simp only [List.mem_cons, forall_eq_or_imp, List.zipWith_cons_cons, List.sum_cons, mem_Icc]
+      refine ⟨by constructor <;> linarith, fun z hz => ?_⟩
+      have hzab := ht z hz
+      constructor <;> linarith [hzab.1, hzab.2, abs_nonneg (x - y)]
 
 /-- A root-distance bound to an equal-degree interval-rooted polynomial controls every
 root, including repeated roots and interval endpoints. -/

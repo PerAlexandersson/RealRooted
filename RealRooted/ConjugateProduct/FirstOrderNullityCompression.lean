@@ -85,18 +85,12 @@ theorem rootMultiplicity_det_eq_card_iff_posDef_derivative_block
     Fintype.card κ ≤ G.det.rootMultiplicity (R : ℂ) ∧
       (G.det.rootMultiplicity (R : ℂ) = Fintype.card κ ↔
         ((G.map (fun p => p.derivative.eval (R : ℂ))).submatrix Sum.inr Sum.inr).PosDef) := by
-  classical
-  have hG : G.det ≠ 0 := by
-    obtain ⟨s, hs⟩ := hpos.exists
-    have hd := hs.det_pos.ne'
-    have hm := RingHom.map_det (Polynomial.evalRingHom (s : ℂ)) G
-    intro h
-    rw [h, map_zero] at hm
-    exact hd hm.symm
-  have hD := posSemidef_derivative_block_of_eventually_posDef G R
-    (fun i j => hrow i (.inr j)) hpos
+  obtain ⟨s, hs⟩ := hpos.exists
   have h := Polynomial.rootMultiplicity_det_eq_card_iff_of_vanishing_rows G (R : ℂ)
-    hG hrow hcol hA.det_pos.ne'
-  exact ⟨h.1, h.2.trans hD.posDef_iff_det_ne_zero.symm⟩
+    (fun h => hs.det_pos.ne' (by
+      simpa [h] using (RingHom.map_det (Polynomial.evalRingHom (s : ℂ)) G).symm))
+    hrow hcol hA.det_pos.ne'
+  exact ⟨h.1, h.2.trans (posSemidef_derivative_block_of_eventually_posDef G R
+    (fun i j => hrow i (.inr j)) hpos).posDef_iff_det_ne_zero.symm⟩
 
 end Matrix

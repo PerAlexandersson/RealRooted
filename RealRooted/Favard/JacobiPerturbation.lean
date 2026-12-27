@@ -98,24 +98,19 @@ theorem row_strictInterl_perturbation {a b l : ℝ} (hb : 0 < b) (hl : 0 < l)
     (c : ℝ) (n : ℕ) :
     StrictInterl (row a b l n) (perturbation a b l c (n + 1)) := by
   have hm := perturbation_isMonicOfDegree a b l c (n + 1)
-  have hpos := hasPosLeadingCoeff_of_monic hm.monic
   cases n with
-  | zero =>
-      rw [row]
-      exact (interlaces_one_linear hm.natDegree_eq).toStrictInterl
+  | zero => exact (interlaces_one_linear hm.natDegree_eq).toStrictInterl
   | succ n =>
       apply strictInterl_of_interlaces_eval_mul_neg_succ
         ((row_strictInterl hb hl n).toInterlaces (by
           simp only [(row_isMonicOfDegree a b l _).natDegree_eq]))
         (hasPosLeadingCoeff_of_monic (row_isMonicOfDegree a b l n).monic)
-        hpos
+        (hasPosLeadingCoeff_of_monic hm.monic)
       · simp only [hm.natDegree_eq, (row_isMonicOfDegree a b l _).natDegree_eq]
       · intro r hr
-        have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-        have hprev : (row a b l n).eval r ≠ 0 := by exact fun he => row_noCommonRoot hb hl n r he hr
+        have hprev : (row a b l n).eval r ≠ 0 := fun he => row_noCommonRoot hb hl n r he hr
         have hβ : 0 < b * (n + 1) * (n + 2 * l) := by positivity
-        simp only [perturbation, row, eval_add, eval_sub, eval_mul, eval_X, eval_C,
-          hr.eq_zero, mul_zero, zero_sub, add_zero]
+        simp [perturbation, row, hr.eq_zero]
         nlinarith [sq_pos_of_ne_zero hprev]
 
 /-- Every individual perturbed row has simple real roots, without conditions on `a,c`. -/

@@ -103,18 +103,7 @@ theorem reverseHermiteTransform_derivative
   have hC : C (1 / 2 : R) * C 2 = (1 : R[X]) := by
     rw [← C_mul]
     norm_num
-  calc
-    (reverseHermiteTransform p).derivative =
-        (C (1 / 2 : R) * C 2) *
-          (reverseHermiteTransform p).derivative := by rw [hC, one_mul]
-    _ = C (1 / 2 : R) *
-        (C 2 * (reverseHermiteTransform p).derivative) := by ring
-    _ = C (1 / 2 : R) *
-        (C 2 * reverseHermiteTransform p.derivative +
-          reverseHermiteTransform p.derivative.derivative) := by rw [h]
-    _ = reverseHermiteTransform p.derivative +
-        C (1 / 2 : R) *
-          reverseHermiteTransform p.derivative.derivative := by
-      rw [mul_add, ← mul_assoc, hC, one_mul]
+  linear_combination C (1 / 2 : R) * h +
+    (reverseHermiteTransform p.derivative - (reverseHermiteTransform p).derivative) * hC
 
 end RealRooted
