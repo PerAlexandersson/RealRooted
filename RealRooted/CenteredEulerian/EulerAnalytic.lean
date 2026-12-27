@@ -35,25 +35,12 @@ namespace RealRooted.CenteredEulerian
 lemma real_cot_series (x : ℝ) (hx : ∀ n : ℤ, (n : ℝ) ≠ x) :
     HasSum (fun n : ℕ => 1 / (x - (n + 1)) + 1 / (x + (n + 1)))
       (π * Real.cot (π * x) - 1 / x) := by
-  have hxC : (x : ℂ) ∈ Complex.integerComplement := by
-    rw [Complex.integerComplement_eq]
-    rintro ⟨n, hn⟩
-    exact hx n (by exact_mod_cast hn)
-  have hsum : Summable fun n : ℕ => 1 / ((x : ℂ) - (n + 1)) + 1 / ((x : ℂ) + (n + 1)) := by
-    have := summable_cotTerm hxC
-    simpa [cotTerm] using this
-  have h := cot_series_rep' hxC
-  have hR : Summable fun n : ℕ => 1 / (x - (n + 1)) + 1 / (x + (n + 1)) := by
-    have : (fun n : ℕ => 1 / ((x : ℂ) - (n + 1)) + 1 / ((x : ℂ) + (n + 1))) =
-        fun n : ℕ => ((1 / (x - (n + 1)) + 1 / (x + (n + 1)) : ℝ) : ℂ) := by
-      funext n; push_cast; ring
-    rw [this] at hsum
-    exact Complex.summable_ofReal.mp hsum
+  have hxC : (x : ℂ) ∈ Complex.integerComplement :=
+    Complex.mem_integerComplement_iff.2 fun ⟨n, hn⟩ => hx n (by exact_mod_cast hn)
+  have hR : Summable fun n : ℕ => 1 / (x - (n + 1)) + 1 / (x + (n + 1)) :=
+    Complex.summable_ofReal.mp (by simpa [cotTerm] using summable_cotTerm hxC)
   convert hR.hasSum using 1
-  apply Complex.ofReal_injective
-  rw [Complex.ofReal_tsum]
-  push_cast
-  exact h
+  exact_mod_cast cot_series_rep' hxC
 
 /-- Geometric expansion of `1/(α - y)`. -/
 lemma hasSum_inv_sub (α y : ℝ) (hα : α ≠ 0) (hy : |y| < |α|) :

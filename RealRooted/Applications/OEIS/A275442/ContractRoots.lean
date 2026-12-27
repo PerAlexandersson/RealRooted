@@ -103,25 +103,20 @@ private theorem signed_eval_nodePoint_pos {g : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤
 private theorem polynomial_splits_nodup {g : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤ 1) (n : ℕ) :
     (polynomial g n).Splits ∧ (polynomial g n).roots.Nodup := by
   by_cases hd : n / 4 = 0
-  · have hdeg : (polynomial g n).natDegree = 0 := (polynomial_natDegree hg1 n).trans hd
-    refine ⟨Splits.of_natDegree_le_one (by lia), ?_⟩
-    rw [eq_C_of_natDegree_eq_zero hdeg, roots_C]
+  · refine ⟨Splits.of_natDegree_le_one (by simp [polynomial_natDegree hg1 n, hd]), ?_⟩
+    rw [eq_C_of_natDegree_eq_zero ((polynomial_natDegree hg1 n).trans hd), roots_C]
     exact Multiset.nodup_zero
-  · have hindex (i : Fin (n / 4)) : 4 * (i : ℕ) < n := by
-      have := i.isLt
-      lia
+  · have hindex (i : Fin (n / 4)) : 4 * (i : ℕ) < n := by lia
     have hnonpos (i : Fin (n / 4)) : nodePoint n i ≤ 0 := by
-      by_cases hi : (i : ℕ) = 0
+      rcases Nat.eq_zero_or_pos (i : ℕ) with hi | hi
       · simp [hi, nodePoint_zero]
-      · obtain ⟨k, hk, _, he⟩ := nodePoint_spec (by lia) (hindex i)
-        rw [he]
-        exact (coordinate_neg hk).le
-    have h := CubicRecurrence.roots_of_phase_signs (Nat.pos_of_ne_zero hd)
+      · obtain ⟨k, hk, _, he⟩ := nodePoint_spec hi (hindex i)
+        exact he ▸ (coordinate_neg hk).le
+    exact (CubicRecurrence.roots_of_phase_signs (Nat.pos_of_ne_zero hd)
       (polynomial_natDegree hg1 n) (polynomial_leadingCoeff_pos hg1 n)
       (fun i : Fin (n / 4) => nodePoint n i)
       (fun _ j hij => nodePoint_lt hij (hindex j)) hnonpos
-      (fun i => signed_eval_nodePoint_pos hg0 hg1 n i (hindex i))
-    exact ⟨h.1, h.2.1⟩
+      (fun i => signed_eval_nodePoint_pos hg0 hg1 n i (hindex i))).imp_right And.left
 
 /-- For every `0 ≤ g ≤ 1`, rank `n` has exactly `n / 4` distinct, strictly negative roots. -/
 theorem polynomial_roots {g : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤ 1) (n : ℕ) :

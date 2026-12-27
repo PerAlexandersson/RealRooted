@@ -396,18 +396,12 @@ theorem rectangularDifferential_diagonal_identity
       MvPolynomial.X 1 ^ m *
         xyLift ((rectangularAdditiveConvolution m n f g).map
           Complex.ofRealHom) := by
-  rw [rectangularDifferential_expansion]
-  rw [rectangularDifferentialDiagonalSummand_triangle m n
-    (f.map Complex.ofRealHom) (g.map Complex.ofRealHom)]
-  rw [xyLift_rectangularAdditiveConvolution_expansion]
-  apply Finset.sum_congr rfl
-  intro K hK
-  have hKn : K ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hK)
+  rw [rectangularDifferential_expansion, rectangularDifferentialDiagonalSummand_triangle m n _ _,
+    xyLift_rectangularAdditiveConvolution_expansion]
+  refine Finset.sum_congr rfl fun K hK => ?_
   rw [rectangularConvolutionCoeff_monomial_expansion]
-  apply Finset.sum_congr rfl
-  intro a ha
-  exact rectangularDifferentialDiagonalCore_reindex m n K a hKn
-    (Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)) f g
+  exact Finset.sum_congr rfl fun a ha => rectangularDifferentialDiagonalCore_reindex m n K a
+    (Finset.mem_range_succ_iff.mp hK) (Finset.mem_range_succ_iff.mp ha) f g
 
 end
 

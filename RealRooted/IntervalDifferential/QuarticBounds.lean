@@ -109,21 +109,13 @@ theorem quartic_quadratic_eval_nine_pos_of_disk (k p : ℝ)
     0 < 81 + 9 * k + p := by
   by_cases hneg : k ^ 2 - 4 * p < 0
   · nlinarith [sq_nonneg (9 + k / 2)]
-  let s := Real.sqrt (k ^ 2 - 4 * p)
-  have hs : s ^ 2 = k ^ 2 - 4 * p := Real.sq_sqrt (le_of_not_gt hneg)
-  let a := (-k + s) / 2
-  let b := (-k - s) / 2
-  have ha : a ^ 2 + k * a + p = 0 := by dsimp [a]; nlinarith [hs]
-  have hb : b ^ 2 + k * b + p = 0 := by dsimp [b]; nlinarith [hs]
-  have hab := quadratic_real_root_abs_le_of_quartic_disk k p a hroots ha
-  have hbb := quadratic_real_root_abs_le_of_quartic_disk k p b hroots hb
-  have ha9 : 0 < 9 - a := by have := (abs_le.mp hab).2; linarith
-  have hb9 : 0 < 9 - b := by have := (abs_le.mp hbb).2; linarith
-  have hfactor : 81 + 9 * k + p = (9 - a) * (9 - b) := by
-    dsimp [a, b]
-    nlinarith [hs]
-  rw [hfactor]
-  exact mul_pos ha9 hb9
+  obtain ⟨s, hs⟩ : ∃ s : ℝ, s ^ 2 = k ^ 2 - 4 * p := ⟨_, Real.sq_sqrt (le_of_not_gt hneg)⟩
+  have key (r : ℝ) (hr : r ^ 2 + k * r + p = 0) : 0 < 9 - r := by
+    have := (abs_le.mp (quadratic_real_root_abs_le_of_quartic_disk k p r hroots hr)).2
+    linarith
+  have ha := key ((-k + s) / 2) (by nlinarith [hs])
+  have hb := key ((-k - s) / 2) (by nlinarith [hs])
+  nlinarith [mul_pos ha hb]
 
 /-- The three scalar hypotheses of the checked quartic seed follow from the disk. -/
 theorem quartic_seed_scalar_bounds_of_disk (k p : ℝ)

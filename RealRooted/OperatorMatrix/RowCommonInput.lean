@@ -164,23 +164,18 @@ private lemma pairwise_mapped_with_right {N : ℕ} (A : ℝ[X] →ₗ[ℝ] ℝ[X
     {q b : ℝ[X]} (hb : IsPFPolynomial b) {gs : List ℝ[X]}
     (hinput : ∀ f ∈ gs, IsPFPolynomial f ∧ f.natDegree ≤ N ∧ StrictInterl f q)
     (hAB : ∀ f ∈ gs, Compatible (A f) b) : PairwiseCompatible (b :: gs.map A) := by
-  apply pairwiseCompatible_of_forall_mem
-  intro f hf g hg
-  rcases List.mem_cons.mp hf with rfl | hf
-  · rcases List.mem_cons.mp hg with rfl | hg
-    · exact Compatible.self_of_splits hb.splits
-    · rcases List.mem_map.mp hg with ⟨v, hv, rfl⟩
-      exact (hAB v hv).comm
-  · rcases List.mem_map.mp hf with ⟨u, hu, rfl⟩
-    rcases List.mem_cons.mp hg with rfl | hg
-    · exact hAB u hu
-    · rcases List.mem_map.mp hg with ⟨v, hv, rfl⟩
-      obtain ⟨hfpf, hfN, hfq⟩ := hinput u hu
-      obtain ⟨hgpf, hgN, hgq⟩ := hinput v hv
-      exact compatible_map A hA hfpf hgpf hfN hgN
-        (Compatible.of_commonInterleaver hfq hgq
-          (hfpf.hasNonnegCoeffs.pos_leadingCoeff hfq.1.1)
-          (hgpf.hasNonnegCoeffs.pos_leadingCoeff hgq.1.1))
+  refine pairwiseCompatible_of_forall_mem fun f hf g hg => ?_
+  simp only [List.mem_cons, List.mem_map] at hf hg
+  rcases hf with rfl | ⟨u, hu, rfl⟩ <;> rcases hg with rfl | ⟨v, hv, rfl⟩
+  · exact Compatible.self_of_splits hb.splits
+  · exact (hAB v hv).comm
+  · exact hAB u hu
+  · obtain ⟨hfpf, hfN, hfq⟩ := hinput u hu
+    obtain ⟨hgpf, hgN, hgq⟩ := hinput v hv
+    exact compatible_map A hA hfpf hgpf hfN hgN
+      (Compatible.of_commonInterleaver hfq hgq
+        (hfpf.hasNonnegCoeffs.pos_leadingCoeff hfq.1.1)
+        (hgpf.hasNonnegCoeffs.pos_leadingCoeff hgq.1.1))
 
 /-- For a simple right input the residue expansion and compatibility suffice, including the
 polynomial part in the equal-degree case. -/

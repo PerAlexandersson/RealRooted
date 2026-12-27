@@ -99,15 +99,10 @@ theorem quarter_tail_of_large_radius {p : K[X]} (hp : p ≠ 0) {r : ℝ}
     simpa only [he, coefficientMagnitudeBound_zero, mul_zero, hd, pow_zero, mul_one] using hlc
   · have htail := coefficientMagnitudeBound_le_mul_div_pow p.eraseLead_natDegree_le one_pos hr
     simp only [div_one] at htail
-    have hl := (div_lt_iff₀ hlc).mp hlarge
-    have hpow : 0 < r ^ (p.natDegree - 1) := pow_pos hrpos _
-    have hstrict := mul_lt_mul_of_pos_right hl hpow
-    have he : r * ‖p.leadingCoeff‖ * r ^ (p.natDegree - 1) =
-        ‖p.leadingCoeff‖ * r ^ p.natDegree := by
-      calc
-        _ = ‖p.leadingCoeff‖ * (r * r ^ (p.natDegree - 1)) := by ring
-        _ = _ := by rw [← pow_succ', Nat.sub_add_cancel (by lia : 1 ≤ p.natDegree)]
-    rw [he] at hstrict
+    have hstrict := mul_lt_mul_of_pos_right ((div_lt_iff₀ hlc).mp hlarge)
+      (pow_pos hrpos (p.natDegree - 1))
+    rw [show r ^ p.natDegree = r * r ^ (p.natDegree - 1) by
+      rw [← pow_succ', Nat.sub_add_cancel (Nat.pos_of_ne_zero hd)]]
     linarith
 
 /-- Removing the leading monomial leaves exactly the tail used by the code. -/

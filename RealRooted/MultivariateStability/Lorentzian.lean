@@ -263,23 +263,15 @@ private lemma hessian_nonneg {d : ℕ} {g : MvPolynomial (Fin n) ℝ} (h : Good 
 private lemma quadPoly_hessian {g : MvPolynomial (Fin n) ℝ} (hg : g.IsHomogeneous 2) :
     quadPoly (hessian g) = C 2 * g := by
   have e := MvPolynomial.IsHomogeneous.sum_X_mul_pderiv hg
-  have e1 : ∀ i, pderiv i g = ∑ j, X j * C (hessian g j i) := by
-    intro i
-    have h1 := MvPolynomial.IsHomogeneous.sum_X_mul_pderiv
-      (MvPolynomial.IsHomogeneous.pderiv (i := i) hg)
-    have h2 : ∀ j, pderiv j (pderiv i g) = C (hessian g j i) := by
-      intro j
-      have h3 : (pderiv j (pderiv i g)).IsHomogeneous 0 :=
-        MvPolynomial.IsHomogeneous.pderiv (MvPolynomial.IsHomogeneous.pderiv hg)
+  have e1 : ∀ i, pderiv i g = ∑ j, X j * C (hessian g j i) := fun i => by
+    have h2 : ∀ j, pderiv j (pderiv i g) = C (hessian g j i) := fun j => by
+      have h3 := (hg.pderiv (i := i)).pderiv (i := j)
       rw [← totalDegree_zero_iff_isHomogeneous, totalDegree_eq_zero_iff_eq_C] at h3
-      rw [h3]
-      rfl
-    simp only [h2] at h1
-    simpa using h1.symm
+      exact h3
+    simpa [h2] using (MvPolynomial.IsHomogeneous.sum_X_mul_pderiv (hg.pderiv (i := i))).symm
   simp only [e1, Finset.mul_sum] at e
-  have e2 : C 2 * g = 2 • g := by
-    rw [show (C 2 : MvPolynomial (Fin n) ℝ) = 2 from map_ofNat C 2, two_mul, two_smul]
-  rw [e2, ← e, quadPoly, Finset.sum_comm]
+  rw [show C 2 * g = 2 • g by rw [two_smul, ← two_mul, map_ofNat], ← e, quadPoly,
+    Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 

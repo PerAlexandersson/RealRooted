@@ -151,18 +151,13 @@ lemma prod_sub_eq_neg_one_pow_mul_prod_abs {m : ℕ}
         (-1) ^ (if k < j then 1 else 0) * |r k - r j| := by
     refine Finset.prod_congr rfl fun j hj ↦ ?_
     split_ifs with hjk
-    · simp only [pow_one, neg_mul, one_mul]
-      rw [abs_of_neg (sub_neg.mpr (hr hjk))]
-      ring
-    · simp only [pow_zero, one_mul]
-      rw [abs_of_nonneg (sub_nonneg.mpr (hr.monotone (not_lt.mp hjk)))]
-  rw [h_prod_sign_abs, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
-  congr 2
+    · simp [abs_of_neg (sub_neg.mpr (hr hjk))]
+    · simp [abs_of_nonneg (sub_nonneg.mpr (hr.monotone (not_lt.mp hjk)))]
   have : (Finset.univ.erase k).filter (fun x ↦ k < x) = Finset.Ioi k := by
     ext x
-    simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, Finset.mem_Ioi, and_true]
-    exact ⟨fun h ↦ h.2, fun h ↦ ⟨ne_of_gt h, h⟩⟩
-  rw [Finset.sum_boole, this, Fin.card_Ioi]
+    simpa using ne_of_gt
+  rw [h_prod_sign_abs, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum,
+    Finset.sum_boole, this, Fin.card_Ioi]
   rfl
 
 /-- The sign of `p` at the `k`-th root of `q`, when `q' p > 0` at the roots of `q`. -/

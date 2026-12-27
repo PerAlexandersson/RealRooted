@@ -88,22 +88,12 @@ theorem polynomialValueSeq_eq_sum_choose_fwdDiff_upto_natDegree
       ∑ k ∈ Finset.range (p.natDegree + 1),
         n.choose k • ((fwdDiff (1 : ℕ))^[k] (polynomialValueSeq p)) 0 := by
   rw [polynomialValueSeq_eq_sum_choose_fwdDiff]
-  by_cases hnd : n ≤ p.natDegree
-  · apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hnd))
-    intro k hkDegree hkN
-    have hnk : n < k := by
-      simp only [Finset.mem_range, not_lt] at hkDegree hkN
-      lia
-    simp [Nat.choose_eq_zero_of_lt hnk]
-  · symm
-    have hdn : p.natDegree ≤ n := by lia
-    apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hdn))
-    intro k hkN hkDegree
-    have hdk : p.natDegree < k := by
-      simp only [Finset.mem_range, not_lt] at hkN hkDegree
-      lia
-    rw [congr_fun (fwdDiff_iter_polynomialValueSeq_eq_zero_of_natDegree_lt hdk) 0]
-    simp
+  rcases le_total n p.natDegree with h | h
+  · refine Finset.sum_subset (Finset.range_mono (by lia)) fun k hk hkn => ?_
+    simp [Nat.choose_eq_zero_of_lt (by simp at hk hkn; lia : n < k)]
+  · refine (Finset.sum_subset (Finset.range_mono (by lia)) fun k hk hkd => ?_).symm
+    have hdk : p.natDegree < k := by simp at hk hkd; lia
+    simp [congr_fun (fwdDiff_iter_polynomialValueSeq_eq_zero_of_natDegree_lt hdk) 0]
 
 /-- The top forward difference of a polynomial-value sequence is the constant
 sequence given by the leading coefficient times the degree factorial. -/

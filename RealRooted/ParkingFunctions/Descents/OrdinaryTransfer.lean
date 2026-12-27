@@ -178,25 +178,12 @@ parking-function enumerator in positive length. -/
 theorem parkingWordDescentSum_succ_eq_parkingDescentPolynomialInt (n : ℕ) :
     (∑ w ∈ parkingWords (n + 1), (X : ℤ[X]) ^ (List.ofFn w).descentCount) =
       parkingDescentPolynomialInt (n + 1) := by
-  unfold parkingDescentPolynomialInt
-  unfold Finset.genPoly
-  symm
-  apply Finset.sum_bij (fun w _ => parkingWordEmbed w)
-  · intro w hw
-    rw [mem_parkingWords_iff]
-    exact mem_embeddedParkingFunctions_iff_isParkingWord.mp
-      (Finset.mem_image.mpr ⟨w, hw, rfl⟩)
-  · exact fun w₁ _ w₂ _ h => parkingWordEmbed_injective h
-  · intro w hw
-    have hw' : w ∈ embeddedParkingFunctions n :=
-      mem_embeddedParkingFunctions_iff_isParkingWord.mpr
-        (mem_parkingWords_iff.mp hw)
-    rw [embeddedParkingFunctions, Finset.mem_image] at hw'
-    obtain ⟨v, hv, hvw⟩ := hw'
-    exact ⟨v, hv, hvw⟩
-  · intro w _
-    beta_reduce
-    rw [descentCount_parkingWordEmbed]
+  have h : parkingWords (n + 1) = embeddedParkingFunctions n := by
+    ext w
+    rw [mem_parkingWords_iff, mem_embeddedParkingFunctions_iff_isParkingWord]
+  rw [parkingDescentPolynomialInt, Finset.genPoly, h, embeddedParkingFunctions,
+    Finset.sum_image fun _ _ _ _ h => parkingWordEmbed_injective h]
+  simp only [descentCount_parkingWordEmbed]
 
 /-- Exact integral ordinary parking-to-all-words transfer. -/
 theorem parkingDescentPolynomialInt_succ_nsmul

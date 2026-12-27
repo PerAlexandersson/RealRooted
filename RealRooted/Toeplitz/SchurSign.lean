@@ -167,19 +167,13 @@ theorem rectangularSchurQuotient_grid_signed_pos (n j : ℕ) (a c : ℝ)
         (Complex.exp (((-((j : ℝ) * Real.pi / (n + 2)) : ℝ) : ℂ) * Complex.I))).re := by
   have hac : a ≠ c := by rintro rfl; linarith
   rw [rectangularSchurQuotient_grid n j a c hac hj hjn, Complex.ofReal_re]
-  have hε : (-1 : ℝ) ^ j = 1 ∨ (-1 : ℝ) ^ j = -1 := by
-    rcases Nat.even_or_odd j with h | h
-    · exact Or.inl h.neg_one_pow
-    · exact Or.inr h.neg_one_pow
-  have hd : 0 < (n : ℝ) + 2 := by positivity
   have hθ : 0 < (j : ℝ) * Real.pi / (n + 2) := by positivity
   have hπ : (j : ℝ) * Real.pi / (n + 2) < Real.pi := by
-    rw [div_lt_iff₀ hd]
-    have hjn' : (j : ℝ) < (n : ℝ) + 2 := by exact_mod_cast hjn
-    simpa only [mul_comm Real.pi] using mul_lt_mul_of_pos_right hjn' Real.pi_pos
+    rw [div_lt_iff₀ (by positivity)]
+    nlinarith [mul_pos (sub_pos.2 (by exact_mod_cast hjn : (j : ℝ) < n + 2)) Real.pi_pos]
   simpa only [pow_succ, mul_neg_one] using
     schurValue_signed_pos a c (Real.cos ((j : ℝ) * Real.pi / (n + 2))) ((-1) ^ j)
-      (n + 2) (by lia) ha hc hε
+      (n + 2) (by lia) ha hc (neg_one_pow_eq_or ℝ j)
       (schurQuadratic_pos a _ hθ hπ) (schurQuadratic_pos c _ hθ hπ)
 
 end RealRooted.Toeplitz

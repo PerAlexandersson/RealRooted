@@ -36,22 +36,11 @@ private theorem raySide_of_nonneg_remainder {p h w t e theta : ℝ}
     0 ≤ p * t + theta * e ∨
       (p * t + theta * e) ^ 2 ≤ 4 * w * t * (h * t + e) := by
   rcases hp with hp | hp
-  · left
-    positivity
-  by_cases hsum : 0 ≤ p * t + theta * e
-  · exact Or.inl hsum
-  right
-  have hleft : 0 ≤ -(p * t + theta * e) := by linarith
-  have hbound : -(p * t + theta * e) ≤ -p * t := by nlinarith [mul_nonneg htheta he]
-  have hright : 0 ≤ -p * t := hleft.trans hbound
-  have hsq := (sq_le_sq₀ hleft hright).mpr hbound
-  calc
-    (p * t + theta * e) ^ 2 = (-(p * t + theta * e)) ^ 2 := by ring
-    _ ≤ (-p * t) ^ 2 := hsq
-    _ = p ^ 2 * t ^ 2 := by ring
-    _ ≤ (4 * w * h) * t ^ 2 := mul_le_mul_of_nonneg_right hp (sq_nonneg t)
-    _ ≤ 4 * w * t * (h * t + e) := by
-      nlinarith [mul_nonneg (mul_nonneg hw ht.le) he]
+  · exact Or.inl (by positivity)
+  refine (le_or_gt 0 (p * t + theta * e)).imp_right fun hs => ?_
+  have h1 := mul_nonneg htheta he
+  nlinarith [mul_nonneg (mul_nonneg hw ht.le) he, mul_le_mul_of_nonneg_right hp (sq_nonneg t),
+    mul_nonneg h1 (by linarith : 0 ≤ -(2 * p * t + theta * e))]
 
 /-- A positive rescaling of one scalar side of the ray test can be cancelled. -/
 private theorem raySide_of_pos_rescaling {p h w t : ℝ} (ht : 0 < t)
