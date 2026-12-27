@@ -60,15 +60,12 @@ theorem eval_taylorDifferentialOperator_exp_mul_sq (p : ℝ[X]) (s x : ℝ) :
       (gaussianEval (s : ℂ) ((complexify p).comp (X + C (x : ℂ)))).re := by
   have hmap : (complexify p).comp (X + C (x : ℂ)) = complexify (taylor x p) := by
     simp [complexify, taylor_apply, Polynomial.map_comp]
-  have hsupp : (complexify (taylor x p)).support ⊆ Finset.range (p.natDegree + 1) := by
-    intro j hj
-    exact Finset.mem_range_succ_iff.mpr ((le_natDegree_of_mem_supp j hj).trans
-      (natDegree_map_le.trans (natDegree_taylor p x).le))
-  rw [hmap, gaussianEval, Polynomial.sum_eq_of_subset _ (by simp) hsupp, Complex.re_sum]
+  rw [hmap, gaussianEval, Polynomial.sum_eq_of_subset _ (by simp)
+    (supp_subset_range (p := complexify (taylor x p))
+      (Nat.lt_succ_of_le (natDegree_map_le.trans (natDegree_taylor p x).le))), Complex.re_sum]
   simp only [taylorDifferentialOperator, eval_finsetSum, eval_mul, eval_C, complexify,
     coeff_map, Complex.ofRealHom_eq_coe, Complex.re_ofReal_mul, iteratedDeriv_exp_mul_sq_zero]
-  apply Finset.sum_congr rfl
-  intro j _
+  refine Finset.sum_congr rfl fun j _ => ?_
   have hder : (derivative^[j] p).eval x = (j.factorial : ℝ) * (taylor x p).coeff j := by
     rw [← factorial_smul_hasseDeriv, LinearMap.smul_apply, taylor_coeff]
     simp [nsmul_eq_mul]

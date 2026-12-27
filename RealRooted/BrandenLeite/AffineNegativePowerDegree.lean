@@ -30,14 +30,9 @@ theorem coeff_affineNegativePowerCoeff_zero_and_pos
       (subst (Q - 1) (binomialSeries ℝ (-κ - (k : ℝ))))) (n k : ℕ) :
     (n < r * k → (affineNegativePowerCoeff κ Q B n).coeff k = 0) ∧
       (r * k ≤ n → 0 < (affineNegativePowerCoeff κ Q B n).coeff k) := by
-  have hB0 : constantCoeff B = 0 := by
-    rw [← coeff_zero_eq_constantCoeff_apply]
-    exact hBzero 0 (Nat.pos_of_ne_zero hr)
-  have hexp : (affineNegativePowerCoeff κ Q B n).coeff k =
-      Ring.multichoose κ k * coeff n
-        (B ^ k * subst (Q - 1) (binomialSeries ℝ (-κ - (k : ℝ)))) :=
-    coeff_coeff_subst_binomialSeries_neg Q B hQ hB0 κ n k
-  rw [hexp]
+  unfold affineNegativePowerCoeff
+  rw [coeff_coeff_subst_binomialSeries_neg Q B hQ
+    (by simpa using hBzero 0 (Nat.pos_of_ne_zero hr)) κ n k]
   exact const_mul_coeff_pow_mul_zero_and_pos (Ring.multichoose_pos hκ k) B _ r hB hBzero
     hBpos (hQpos k) k n
 

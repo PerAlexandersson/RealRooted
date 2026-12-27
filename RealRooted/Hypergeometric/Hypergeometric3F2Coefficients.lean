@@ -72,17 +72,12 @@ theorem doublePochhammerCoeff_succ {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n k : 
       (n.choose k : ℝ) * ((n : ℝ) - k) := by
     by_cases hk : k ≤ n
     · exact_mod_cast Nat.choose_succ_right_eq n k
-    · simp [Nat.choose_eq_zero_of_lt (by lia : n < k),
-        Nat.choose_eq_zero_of_lt (by lia : n < k + 1)]
-  have hden (x : ℝ) (hx : 0 < x) : (ascPochhammer ℝ k).eval x ≠ 0 :=
-    (ascPochhammer_pos k x hx).ne'
+    · simp [Nat.choose_eq_zero_of_lt, not_le.1 hk, (not_le.1 hk).trans (Nat.lt_succ_self k)]
   simp only [doublePochhammerCoeff, show 2 * (k + 1) = (2 * k + 1) + 1 by lia,
     ascPochhammer_succ_eval, Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat]
-  field_simp [hden a ha, hden b hb, ne_of_gt (show 0 < a + k by positivity),
-    ne_of_gt (show 0 < b + k by positivity)]
-  linear_combination
-    ((ascPochhammer ℝ (2 * k)).eval (n + a + b - 1) *
-      (n + a + b - 1 + 2 * k) * (n + a + b + 2 * k)) * hchoose
+  field_simp [(ascPochhammer_pos k a ha).ne', (ascPochhammer_pos k b hb).ne']
+  linear_combination ((ascPochhammer ℝ (2 * k)).eval (n + a + b - 1) *
+    (n + a + b - 1 + 2 * k) * (n + a + b + 2 * k)) * hchoose
 
 /-- One step in the row index, with denominators cleared. -/
 theorem doublePochhammerCoeff_row_succ (a b : ℝ) (n k : ℕ) :

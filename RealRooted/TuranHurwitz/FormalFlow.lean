@@ -118,11 +118,7 @@ private theorem derivative_binomial_flowDenominator (d : ℝ) (u : ℂ) :
           (PowerSeries.binomialSeries ℝ (-d)).subst (-PowerSeries.C u * S) := by
   have heuler := binomial_subst_euler (-d) (-PowerSeries.C u * S) (by simp)
   have hcancel := PowerSeries.mul_inv_cancel (flowDenominator u) (by simp)
-  have hne : flowDenominator u ≠ 0 := by
-    intro heq
-    have h := congrArg PowerSeries.constantCoeff heq
-    simp at h
-  apply mul_left_cancel₀ hne
+  apply mul_left_cancel₀ (left_ne_zero_of_mul_eq_one hcancel)
   simp only [PowerSeries.derivative.leibniz, map_neg, PowerSeries.derivative_C,
     derivative_complexTanhSeries, neg_zero, mul_zero, add_zero, smul_eq_mul] at heuler
   dsimp [flowDenominator] at hcancel ⊢

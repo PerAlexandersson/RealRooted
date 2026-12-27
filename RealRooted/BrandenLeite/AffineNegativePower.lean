@@ -47,14 +47,9 @@ theorem det_weightedDerivativeKernel_affineNegativePowerCoeff
         ((weightedDerivativeKernel κ (fun k => coeff k B)).submatrix
           Fin.val Fin.val : Matrix (Fin n) (Fin n) R)).map Polynomial.C) =
       (n.factorial : Polynomial R) * affineNegativePowerCoeff κ Q B n := by
-  let H := map Polynomial.C Q - C Polynomial.X * map Polynomial.C B
-  have hH : constantCoeff H = 1 := constantCoeff_map_C_sub_C_X_mul_map_C hQ hB
-  have hid := det_weightedDerivativeKernel_subst_binomialSeries_neg
-    (Polynomial.C κ) H hH n
-  have hcoeff (k : ℕ) : coeff k H =
-      Polynomial.C (coeff k Q) - Polynomial.X * Polynomial.C (coeff k B) := by
-    simp [H, coeff_C_mul]
-  simp_rw [hcoeff] at hid
+  have hid := det_weightedDerivativeKernel_subst_binomialSeries_neg (Polynomial.C κ) _
+    (constantCoeff_map_C_sub_C_X_mul_map_C hQ hB) n
+  simp only [map_sub, coeff_map, coeff_C_mul] at hid
   rwa [weightedDerivativeKernel_signed_sub_X_mul] at hid
 
 end RealRooted.BrandenLeite

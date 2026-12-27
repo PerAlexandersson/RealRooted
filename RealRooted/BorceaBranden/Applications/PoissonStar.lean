@@ -550,14 +550,9 @@ private theorem end_eq_on_z_pow_v_pow {R : Type*} [CommRing R]
   induction a with
   | zero => simpa using end_eq_on_v_pow A B hAD hBD h1 b
   | succ a ih =>
-      have hA := LinearMap.congr_fun hAZ.eq (z ^ a * v ^ b)
-      change A (z * (z ^ a * v ^ b)) = z * A (z ^ a * v ^ b) at hA
-      have hB := LinearMap.congr_fun hBZ.eq (z ^ a * v ^ b)
-      change B (z * (z ^ a * v ^ b)) = z * B (z ^ a * v ^ b) at hB
-      rw [pow_succ]
-      have hz : (z : MvPolynomial Bool R) ^ a * z * v ^ b =
-          z * (z ^ a * v ^ b) := by ring
-      rw [hz, hA, hB, ih]
+      rw [pow_succ', mul_assoc]
+      exact (LinearMap.congr_fun hAZ.eq _).trans
+        ((congrArg (z * ·) ih).trans (LinearMap.congr_fun hBZ.eq _).symm)
 
 private theorem end_eq_of_commute {R : Type*} [CommRing R]
     (A B : Module.End R (MvPolynomial Bool R))

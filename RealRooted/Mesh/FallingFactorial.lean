@@ -366,22 +366,17 @@ theorem forwardDifference_descPochhammer (i : ℕ) :
 theorem descPochhammerBasis_repr_forwardDifference (p : ℝ[X]) (j : ℕ) :
     (descPochhammerBasis ℝ).repr (forwardDifference p) j =
       ((j : ℝ) + 1) * (descPochhammerBasis ℝ).repr p (j + 1) := by
-  have e : ∀ k, descPochhammerBasis ℝ k = descPochhammer ℝ k := fun k =>
-    descPochhammerBasis_apply k
   have h : (descPochhammerBasis ℝ).coord j ∘ₗ forwardDifference =
       ((j : ℝ) + 1) • (descPochhammerBasis ℝ).coord (j + 1) := by
     refine (descPochhammerBasis ℝ).ext fun i => ?_
-    rw [LinearMap.comp_apply]
-    conv_lhs =>
-      rw [e i, forwardDifference_descPochhammer, ← e (i - 1), map_smul,
-        Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-    rw [LinearMap.smul_apply, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-    simp only [smul_eq_mul]
+    simp only [LinearMap.comp_apply, LinearMap.smul_apply, Basis.coord_apply, Basis.repr_self,
+      smul_eq_mul]
+    rw [descPochhammerBasis_apply, forwardDifference_descPochhammer,
+      ← descPochhammerBasis_apply, map_smul, Basis.repr_self]
     rcases i with _ | k
     · simp
     · by_cases hk : k = j <;> simp_all
-  have := LinearMap.congr_fun h p
-  simpa using this
+  simpa using LinearMap.congr_fun h p
 
 /-! ### Proper position of the difference -/
 

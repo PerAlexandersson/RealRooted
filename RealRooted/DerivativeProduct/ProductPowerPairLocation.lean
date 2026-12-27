@@ -49,18 +49,13 @@ theorem card_roots_assocProduct_levels_gt (ha : 0 < a) (hw : w.natDegree ≤ 2)
     (hv : ∀ x, w.eval x ≤ 0 → x ≤ v) :
     ((assocProduct a w (g - C r) (g - C s)).roots.filter (v < ·)).card =
       if (r < g.eval v ∧ g.eval v < s) ∨ (s < g.eval v ∧ g.eval v < r) then 1 else 0 := by
-  have hp := (IsRealRootedIn.X_sub_C hr).mul (IsRealRootedIn.X_sub_C hs)
-  have hm := (monic_X_sub_C r).mul (monic_X_sub_C s)
-  have hd : ((X - C r) * (X - C s) : ℝ[X]).natDegree = 2 := by
-    rw [natDegree_mul (X_sub_C_ne_zero r) (X_sub_C_ne_zero s)]
-    simp
-  have hc := card_roots_derivProductPowMap_gt_eq_ite ha hw hA hg hJ hp hm
-    (by rw [hd]; exact even_two) (fun q hqd hq ↦
-      splits_derivProductPowMap_of_quadratic_tests hpair hq (hqd.trans hd)) hv0 hv
-  rw [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _),
-    derivProductPowMap_X_sub_C (assocCoeff_zero _ _)] at hc
-  simpa only [assocProduct, eval_mul, eval_sub, eval_X, eval_C, mul_neg_iff, sub_neg, sub_pos,
-    and_comm, or_comm] using hc
+  have hd : ((X - C r) * (X - C s) : ℝ[X]).natDegree = 2 := by compute_degree!
+  have hc := card_roots_derivProductPowMap_gt_eq_ite ha hw hA hg hJ (he := hd ▸ even_two)
+    ((IsRealRootedIn.X_sub_C hr).mul (.X_sub_C hs)) ((monic_X_sub_C r).mul (monic_X_sub_C s))
+    (fun q hqd hq ↦ splits_derivProductPowMap_of_quadratic_tests hpair hq (hqd.trans hd)) hv0 hv
+  simpa only [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _),
+    derivProductPowMap_X_sub_C (assocCoeff_zero _ _), assocProduct, eval_mul, eval_sub, eval_X,
+    eval_C, mul_neg_iff, sub_neg, sub_pos, and_comm, or_comm] using hc
 
 /-- Under the mixed quadratic test alone, the lower exterior count is one precisely when
 its endpoint level strictly separates the two source roots; boundary equality gives zero. -/
@@ -71,18 +66,13 @@ theorem card_roots_assocProduct_levels_lt (ha : 0 < a) (hw : w.natDegree ≤ 2)
     (hu : ∀ x, w.eval x ≤ 0 → u ≤ x) :
     ((assocProduct a w (g - C r) (g - C s)).roots.filter (· < u)).card =
       if (r < g.eval u ∧ g.eval u < s) ∨ (s < g.eval u ∧ g.eval u < r) then 1 else 0 := by
-  have hp := (IsRealRootedIn.X_sub_C hr).mul (IsRealRootedIn.X_sub_C hs)
-  have hm := (monic_X_sub_C r).mul (monic_X_sub_C s)
-  have hd : ((X - C r) * (X - C s) : ℝ[X]).natDegree = 2 := by
-    rw [natDegree_mul (X_sub_C_ne_zero r) (X_sub_C_ne_zero s)]
-    simp
-  have hc := card_roots_derivProductPowMap_lt_eq_ite ha hw hA hg hJ hp hm
-    (by rw [hd]; exact even_two) (fun q hqd hq ↦
-      splits_derivProductPowMap_of_quadratic_tests hpair hq (hqd.trans hd)) hu0 hu
-  rw [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _),
-    derivProductPowMap_X_sub_C (assocCoeff_zero _ _)] at hc
-  simpa only [assocProduct, eval_mul, eval_sub, eval_X, eval_C, mul_neg_iff, sub_neg, sub_pos,
-    and_comm, or_comm] using hc
+  have hd : ((X - C r) * (X - C s) : ℝ[X]).natDegree = 2 := by compute_degree!
+  have hc := card_roots_derivProductPowMap_lt_eq_ite ha hw hA hg hJ (he := hd ▸ even_two)
+    ((IsRealRootedIn.X_sub_C hr).mul (.X_sub_C hs)) ((monic_X_sub_C r).mul (monic_X_sub_C s))
+    (fun q hqd hq ↦ splits_derivProductPowMap_of_quadratic_tests hpair hq (hqd.trans hd)) hu0 hu
+  simpa only [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _),
+    derivProductPowMap_X_sub_C (assocCoeff_zero _ _), assocProduct, eval_mul, eval_sub, eval_X,
+    eval_C, mul_neg_iff, sub_neg, sub_pos, and_comm, or_comm] using hc
 
 /-- A mixed pair is admissible exactly when neither finite endpoint level strictly separates
 its source roots, assuming only the mixed quadratic tests. -/

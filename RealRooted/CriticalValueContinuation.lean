@@ -164,20 +164,11 @@ theorem hasSimpleRoots_of_criticalValueMargin
     (hmargin : ∀ x, p.derivative.IsRoot x → δ ≤ p.eval x ^ 2) :
     HasSimpleRoots p := by
   intro x hx
-  have hxderiv : ¬p.derivative.IsRoot x := by
-    intro hxderiv
-    have hbound := hmargin x hxderiv
-    rw [Polynomial.IsRoot.def] at hx
-    rw [hx] at hbound
-    norm_num at hbound
-    exact (not_lt_of_ge hbound) hδ
-  have hpos : 0 < p.rootMultiplicity x :=
-    (Polynomial.rootMultiplicity_pos hp0).2 hx
-  have hle : p.rootMultiplicity x ≤ 1 := by
-    by_contra h
-    have htwo : 1 < p.rootMultiplicity x := by lia
-    exact hxderiv ((Polynomial.one_lt_rootMultiplicity_iff_isRoot hp0).1 htwo).2
-  lia
+  have hxd : ¬p.derivative.IsRoot x := fun hd => by
+    simpa [hx.eq_zero, hδ.not_ge] using hmargin x hd
+  exact le_antisymm
+    (not_lt.1 fun h => hxd ((Polynomial.one_lt_rootMultiplicity_iff_isRoot hp0).1 h).2)
+    ((Polynomial.rootMultiplicity_pos hp0).2 hx)
 
 /-- The derivative of a positive-degree split polynomial with simple roots
 also has simple roots. -/

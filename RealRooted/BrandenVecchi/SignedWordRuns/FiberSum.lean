@@ -190,15 +190,11 @@ theorem coeff_signedRunSeries_of_tupleAssignment
     PowerSeries.coeff (lengths i) (signedRunSeries weight (skeleton i)) =
       C (weight (skeleton i) ^ lengths i) *
         (1 + X) ^ (lengths i - 1) := by
-  rcases (skeleton i).isNegative_or_isPositive with
-    hnegative | hpositive
-  · obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le' (hlengths i).1
-    rw [hm]
-    exact coeff_signedRunSeries_of_isNegative weight hnegative m
-  · have hlength : lengths i = 1 := (hlengths i).2 hpositive
-    rw [hlength]
-    simpa using
-      (coeff_signedRunSeries_of_isPositive weight hpositive 1)
+  rcases (skeleton i).isNegative_or_isPositive with hn | hp
+  · rw [← Nat.succ_pred_eq_of_pos (hlengths i).1]
+    exact coeff_signedRunSeries_of_isNegative weight hn _
+  · rw [(hlengths i).2 hp]
+    simpa using coeff_signedRunSeries_of_isPositive weight hp 1
 
 theorem exists_coeff_signedRunSeries_eq_zero_of_not_tupleAssignment
     {R : Type*} [CommSemiring R] {q p k : ℕ}
@@ -258,15 +254,10 @@ private lemma coeff_prod_eq_sum_filter
       ∏ i, PowerSeries.coeff (lengths i) (series i) = 0) (n : ℕ) :
     PowerSeries.coeff n (∏ i, series i) =
       ∑ lengths ∈ (Finset.univ.finsuppAntidiag n).filter admissible, summand lengths := by
-  rw [PowerSeries.coeff_prod]
-  change (∑ lengths ∈ Finset.univ.finsuppAntidiag n,
-    ∏ i, PowerSeries.coeff (lengths i) (series i)) = _
-  rw [Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro lengths _
-  by_cases h : admissible lengths
-  · simp [h, hvalid lengths h]
-  · simp [h, hinvalid lengths h]
+  rw [PowerSeries.coeff_prod, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun lengths _ => ?_
+  split_ifs with h
+  exacts [hvalid lengths h, hinvalid lengths h]
 
 /-- A fixed skeleton's length-`n` coefficient is the finite sum over its
 admissible run-length fiber. -/

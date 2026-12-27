@@ -618,18 +618,10 @@ theorem MvUpperHalfPlaneStable.of_translate_add_real {sigma : Type*}
         (fun i => MvPolynomial.C (a i : ℂ) + MvPolynomial.X i) P)) :
     MvUpperHalfPlaneStable P := by
   intro z hz
-  have htranslated :
-      MvPolynomial.aeval (fun i => z i - (a i : ℂ))
-        (MvPolynomial.aeval
-          (fun i => MvPolynomial.C (a i : ℂ) + MvPolynomial.X i) P) ≠ 0 :=
-    hP (fun i => z i - (a i : ℂ)) (by
-      intro i
-      simpa using hz i)
-  rw [MvPolynomial.comp_aeval_apply, aeval_real_C_add_X] at htranslated
-  have hsub : (fun i => (a i : ℂ) + (z i - (a i : ℂ))) = z := by
-    funext i
-    simp
-  rwa [hsub] at htranslated
+  have h := hP (fun i => z i - a i) fun i => by simpa using hz i
+  change MvPolynomial.aeval _ _ ≠ 0 at h
+  rwa [MvPolynomial.comp_aeval_apply, aeval_real_C_add_X,
+    _root_.funext fun i => add_sub_cancel _ _] at h
 
 /-- Real coordinate translation preserves upper-half-plane stability in both
 directions. -/

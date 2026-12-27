@@ -75,18 +75,12 @@ private theorem two_step_zero_of_chebyshev_parameter (w : ℕ → ℂ)
     (hq : A ^ 2 = -4 * B * c ^ 2)
     (hc : (Polynomial.Chebyshev.U ℂ (n : ℤ)).eval c = 0) :
     w n = 0 := by
-  let x := A / (2 * t)
-  have h2t : (2 : ℂ) * t ≠ 0 := mul_ne_zero (by norm_num) ht
-  have hxsq : x ^ 2 = c ^ 2 := by
-    dsimp [x]
-    rw [div_pow]
-    apply (div_eq_iff (pow_ne_zero _ h2t)).mpr
-    rw [mul_pow]
+  have hxsq : (A / (2 * t)) ^ 2 = c ^ 2 := by
+    field_simp
     linear_combination hq - (4 * c ^ 2) * htsq
-  have hUx : (Polynomial.Chebyshev.U ℂ (n : ℤ)).eval x = 0 := by
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hxsq with hx | hx
-    · simp [hx, hc]
-    · simp [hx, Polynomial.Chebyshev.U_eval_neg, hc]
+  have hUx : (Polynomial.Chebyshev.U ℂ (n : ℤ)).eval (A / (2 * t)) = 0 := by
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hxsq with hx | hx <;>
+      simp [hx, Polynomial.Chebyshev.U_eval_neg, hc]
   rw [two_step_chebyshev_form w A B t ht htsq h0 h1 hrec n, hUx, mul_zero]
 
 private theorem tendsto_chebyshev_grid (t : ℝ) (ht0 : 0 < t) :

@@ -80,19 +80,11 @@ theorem generalizedLaguerre_differential_coeff
         (generalizedLaguerre n α).coeff (k + 1) +
       k * (generalizedLaguerre n α).coeff k =
         n * (generalizedLaguerre n α).coeff k := by
-  by_cases hk : k < n
+  rcases lt_trichotomy k n with hk | rfl | hk
   · rw [succ_mul_mul_coeff_generalizedLaguerre n k α hk,
       ← add_mul, ← Nat.cast_add, Nat.sub_add_cancel hk.le]
-  · by_cases hkn : k = n
-    · subst k
-      rw [coeff_generalizedLaguerre,
-        ite_eq_right (by lia : ¬n + 1 ≤ n)]
-      simp
-    · have hnk : n < k := lt_of_le_of_ne (Nat.le_of_not_gt hk) (Ne.symm hkn)
-      rw [coeff_generalizedLaguerre,
-        ite_eq_right (Nat.not_le.mpr (hnk.trans (Nat.lt_succ_self k))),
-        coeff_generalizedLaguerre, ite_eq_right (Nat.not_le.mpr hnk)]
-      simp
+  · simp [coeff_generalizedLaguerre]
+  · simp [coeff_generalizedLaguerre, hk.not_ge, (hk.trans k.lt_succ_self).not_ge]
 
 /-- The Laguerre differential operator in the sign-reversed normalization. -/
 noncomputable def laguerreDifferentialOperator (α : R) (p : R[X]) : R[X] :=

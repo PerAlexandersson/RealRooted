@@ -44,20 +44,11 @@ theorem exists_ordered_roots_of_strict_sign_changes {p : ℝ[X]} {n : ℕ}
     (hsign : ∀ i : Fin n, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
     ∃ r : Fin n → ℝ, StrictMono r ∧
       ∀ i, x i.castSucc < r i ∧ r i < x i.succ ∧ p.IsRoot (r i) := by
-  have hgap (i : Fin n) :
-      ∃ z : ℝ, x i.castSucc < z ∧ z < x i.succ ∧ p.IsRoot z := by
-    obtain ⟨z, hz, hzero⟩ := exists_isRoot_Ioo_of_eval_mul_neg (hx i.castSucc_lt_succ) (hsign i)
-    exact ⟨z, hz.1, hz.2, hzero⟩
-  let r : Fin n → ℝ := fun i => (hgap i).choose
-  have hr (i : Fin n) :
-      x i.castSucc < r i ∧ r i < x i.succ ∧ p.IsRoot (r i) :=
-    (hgap i).choose_spec
-  refine ⟨r, ?_, hr⟩
-  intro i j hij
-  have hle : i.succ ≤ j.castSucc := by
-    change i.val + 1 ≤ j.val
-    exact Nat.succ_le_of_lt hij
-  exact ((hr i).2.1.trans_le (hx.monotone hle)).trans (hr j).1
+  choose r hr using fun i : Fin n =>
+    exists_isRoot_Ioo_of_eval_mul_neg (hx i.castSucc_lt_succ) (hsign i)
+  exact ⟨r, fun i j hij => ((hr i).1.2.trans_le
+    (hx.monotone (Fin.succ_le_castSucc_iff.mpr hij))).trans (hr j).1.1,
+    fun i => ⟨(hr i).1.1, (hr i).1.2, (hr i).2⟩⟩
 
 /-- A strict sign grid exhausts the roots of a nonzero polynomial whose degree
 is at most the number of gaps. The roots are simple, lie between the outer

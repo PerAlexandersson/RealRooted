@@ -165,17 +165,9 @@ theorem eigenvalue_is_perron_root_of_positive_eigenvector
     (hv_pos : ∀ i, 0 < v i)
     (h_eig : A *ᵥ v = r • v) :
     r = perronRoot A := by
-  have h_ge : perronRoot A ≤ r :=
-    eigenvalue_is_ub_of_positive_eigenvector
-      (A := A) hA_nonneg hr_pos hv_pos h_eig
-  have h_le : r ≤ perronRoot A := by
-    rw [← eq_eigenvalue_of_positive_eigenvector hv_pos h_eig]
-    have hv_nonneg : ∀ i, 0 ≤ v i := fun i ↦ (hv_pos i).le
-    have hv_ne_zero : v ≠ 0 := Pi.ne_zero_of_pos hv_pos
-    apply le_csSup (CollatzWielandt.bddAbove A hA_nonneg)
-    rw [@Set.mem_image]
-    exact ⟨v, ⟨hv_nonneg, hv_ne_zero⟩, rfl⟩
-  exact le_antisymm h_le h_ge
+  exact le_antisymm
+    (eigenvalue_le_perron_root_of_positive_eigenvector hA_nonneg hr_pos hv_pos h_eig)
+    (eigenvalue_is_ub_of_positive_eigenvector (A := A) hA_nonneg hr_pos hv_pos h_eig)
 
 omit [DecidableEq n] in
 open scoped Classical in

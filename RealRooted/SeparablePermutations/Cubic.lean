@@ -40,17 +40,8 @@ private lemma gammaTransform_succ_of_natDegree_le (d : ℕ) (p : ℝ[X])
     simpa [two_mul, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
       (gammaTransform_odd m p)
   · obtain ⟨m, rfl⟩ := hd
-    have hdiv : (2 * m + 1) / 2 = m := by apply Nat.div_eq_of_lt_le <;> lia
-    have hp' : p.natDegree ≤ m := by simpa [hdiv] using hp
-    have hp'' : p.natDegree ≤ (2 * m) / 2 := by simpa using hp'
-    calc
-      gammaTransform (2 * m + 1 + 1) p = gammaTransform (2 * m + 2) p := by
-        congr 1
-      _ = (X + 1) ^ 2 * gammaTransform (2 * m) p :=
-        gammaTransform_pad_two (d := 2 * m) (γ := p) hp''
-      _ = (X + 1) * ((X + 1) * gammaTransform (2 * m) p) := by ring
-      _ = (X + 1) * gammaTransform (2 * m + 1) p := by
-        rw [gammaTransform_odd]
+    rw [gammaTransform_odd, gammaTransform_pad_two (d := 2 * m) (by lia)]
+    ring
 
 private lemma gammaTransform_three_mul_of_natDegree_le
     {a b c : ℕ} {p q r : ℝ[X]}

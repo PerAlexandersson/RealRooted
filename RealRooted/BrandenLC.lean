@@ -483,15 +483,9 @@ private lemma tendsto_wH_HN (k : ℕ) : Tendsto (fun N => wH (HN N) k) atTop (nh
         (descFactorial_div_tendsto 0 j)).div_const _)
       filter_upwards [eventually_ge_atTop j] with N hN
       rw [HN_coeff N j hN]
-    have := ((Complex.continuous_ofReal.tendsto _).comp hlim).const_mul
-      ((k.factorial : ℂ) * (-1) ^ j)
-    refine this.congr' (Eventually.of_forall fun N => ?_) |>.trans ?_
-    · simp
-    · rw [one_mul]
-      refine le_of_eq ?_
-      congr 1
-      push_cast
-      ring
+    convert ((Complex.continuous_ofReal.tendsto _).comp hlim).const_mul
+      ((k.factorial : ℂ) * (-1) ^ j) using 2 <;> simp
+    ring
   · exact tendsto_const_nhds
 
 /-- The Catalan moment sequence is good. -/
@@ -588,17 +582,11 @@ private lemma Lam_wcat_eq_kappa (F : ℂ[X]) (D : ℕ) (hF : F.natDegree ≤ D) 
   refine sum_congr rfl fun k hk => ?_
   have hk' : k ≤ D := Nat.lt_succ_iff.mp (mem_range.mp hk)
   rw [wcat_eq]
-  simp only [mul_assoc, coeff_C_mul, coeff_mul_X_pow']
-  rw [ite_eq_left (by lia : D + 2 - k ≤ D + 2),
-    ite_eq_left (by lia : D + 2 - k ≤ D + 4),
-    (by lia : D + 2 - (D + 2 - k) = k),
-    (by lia : D + 4 - (D + 2 - k) = k + 2)]
-  by_cases h2 : 2 ≤ k
-  · rw [ite_eq_left h2, ite_eq_left (by lia : D + 2 - k ≤ D),
-      (by lia : D - (D + 2 - k) = k - 2)]
-    ring
-  · rw [ite_eq_right h2, ite_eq_right (by lia)]
-    ring
+  simp only [mul_assoc, coeff_C_mul, coeff_mul_X_pow', show D + 2 - k ≤ D + 2 by lia,
+    show D + 2 - k ≤ D + 4 by lia, show D + 2 - k ≤ D ↔ 2 ≤ k by lia, ite_true,
+    show D + 2 - (D + 2 - k) = k by lia, show D + 4 - (D + 2 - k) = k + 2 by lia,
+    show D - (D + 2 - k) = k - 2 by lia]
+  split_ifs <;> ring
 
 /-- Evaluate the encoded substitution polynomial away from zero. -/
 private lemma PhiD_eval (D : ℕ) (F : ℂ[X]) (hF : F.natDegree ≤ D) {z : ℂ} (hz : z ≠ 0) :

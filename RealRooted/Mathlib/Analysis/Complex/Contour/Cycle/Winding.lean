@@ -110,22 +110,12 @@ the cycle value is their coefficient-weighted sum. -/
 theorem exists_int_windingNumber_of_not_mem_trace (C : Cycle) {z : ℂ} (hz : z ∉ trace C) :
     ∃ n : ℤ, windingNumber z C = n := by
   classical
-  have hgen : ∀ γ ∈ FreeAbelianGroup.support C,
-      ∃ n : ℤ, Complex.Contour.windingNumber γ γ.a γ.b z = n := by
-    intro γ hγ
-    exact γ.isPiecewiseC1On.exists_int_windingNumber γ.source_eq_target
-      (avoids_of_mem_support hz hγ)
-  let n : PiecewiseC1ClosedCurve → ℤ := fun γ ↦
-    if hγ : γ ∈ FreeAbelianGroup.support C then Classical.choose (hgen γ hγ) else 0
-  have hn : ∀ γ ∈ FreeAbelianGroup.support C,
-      Complex.Contour.windingNumber γ γ.a γ.b z = n γ := by
-    intro γ hγ
-    simpa only [n, dite_eq_left hγ] using Classical.choose_spec (hgen γ hγ)
+  choose! n hn using fun γ (hγ : γ ∈ FreeAbelianGroup.support C) =>
+    γ.isPiecewiseC1On.exists_int_windingNumber γ.source_eq_target (avoids_of_mem_support hz hγ)
   refine ⟨∑ γ ∈ FreeAbelianGroup.support C, FreeAbelianGroup.coeff γ C * n γ, ?_⟩
   rw [windingNumber_eq_sum_support]
   push_cast
-  refine Finset.sum_congr rfl fun γ hγ ↦ ?_
-  rw [hn γ hγ]
+  exact Finset.sum_congr rfl fun γ hγ ↦ by rw [hn γ hγ]
 
 /-- **Local constancy off the trace.** The winding number of a contour cycle, viewed as a function
 on the complement of its trace, is locally constant. This is the finite-sum extension of local

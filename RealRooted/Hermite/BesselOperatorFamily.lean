@@ -353,19 +353,12 @@ theorem besselOperator_eq_zero_or_isUpperHalfPlaneStable_complexify
     besselOperator lambda r f = 0 ∨
       IsUpperHalfPlaneStable (complexify (besselOperator lambda r f)) := by
   by_cases hf0 : f = 0
-  · exact Or.inl (by rw [hf0, besselOperator_zero])
-  have hcoeff := mvUpperHalfPlaneStableOrZero_coeff_besselHomogenization
-    f.natDegree r hlambda hf0 hf le_rfl
-  rcases hcoeff with hzero | hstable
-  · left
-    apply (Polynomial.map_eq_zero_iff (f := Complex.ofRealHom)
-      Complex.ofReal_injective).mp
-    change complexify (besselOperator lambda r f) = 0
-    rw [← coeff_besselHomogenization f.natDegree r lambda f le_rfl, hzero]
-    simp
-  · right
-    rw [← coeff_besselHomogenization f.natDegree r lambda f le_rfl]
-    exact isUpperHalfPlaneStable_uniqueAlgEquiv_unit hstable
+  · simp [hf0, besselOperator_zero]
+  have hc := coeff_besselHomogenization f.natDegree r lambda f le_rfl
+  rcases mvUpperHalfPlaneStableOrZero_coeff_besselHomogenization
+    f.natDegree r hlambda hf0 hf le_rfl with hzero | hstable
+  · exact Or.inl (by simpa [complexify, hzero] using hc.symm)
+  · exact Or.inr (hc ▸ isUpperHalfPlaneStable_uniqueAlgEquiv_unit hstable)
 
 /-- For nonnegative parameter, every finite Bessel operator preserves real
 rootedness, with the zero polynomial included in Mathlib's `Splits` predicate. -/

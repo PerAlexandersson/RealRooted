@@ -134,14 +134,10 @@ private theorem gamma_core (x N : ℝ) (hN : 0 < N + 1) (k l : ℕ) :
   have hE : rise (N + 1) (k + l) * (N + 1 + (k + l : ℕ)) = (N + 1) * rise (N + 2) (k + l) := by
     rw [← rise_succ, rise_succ']; congr 2; ring
   push_cast at hE
-  have hp1 : 0 < rise (N + 1) (k + l) := rise_pos hN _
-  have hp2 : 0 < rise (N + 2) (k + l) := rise_pos (by linarith) _
-  have step1 : (N - x) * (rise (x + 1) k * rise (N - x + 1) l / rise (N + 2) (k + l)) +
-      (x + 1) * (rise (x + 1 + 1) k * rise (N - x) l / rise (N + 2) (k + l)) =
-      (rise (x + 1) k * ((N - x) * rise (N - x + 1) l) +
-        ((x + 1) * rise (x + 1 + 1) k) * rise (N - x) l) / rise (N + 2) (k + l) := by ring
-  rw [step1, hA, hB, mul_div_assoc', div_eq_div_iff hp2.ne' hp1.ne']
-  linear_combination (rise (x + 1) k * rise (N - x) l) * hE
+  rw [mul_div_assoc', mul_div_assoc', ← add_div, mul_div_assoc',
+    div_eq_div_iff (rise_pos (by linarith) _).ne' (rise_pos hN _).ne']
+  linear_combination (rise (x + 1) k * rise (N + 1) (k + l)) * hB +
+    (rise (N - x) l * rise (N + 1) (k + l)) * hA + (rise (x + 1) k * rise (N - x) l) * hE
 
 private theorem gammaK_red {d n k : ℕ} (hk : k ≤ d) (x : ℝ) :
     (((n + 1 : ℕ) : ℝ) - x) * gammaK d (n + 1) x k +

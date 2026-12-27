@@ -160,21 +160,12 @@ theorem eulerBidiagonalStepWithConstant_eq_bidiagonalOperator
     (c : ℝ) (d : ℕ) (p : ℝ[X]) :
     eulerBidiagonalStepWithConstant c d p =
       bidiagonalOperator (eulerAlphaWithConstant c) (eulerBeta d) p := by
-  have hform : eulerBidiagonalStepWithConstant c d p =
-      C c * p + C ((d : ℝ) + 1) * (X * p) + X * p.derivative -
-        X ^ 2 * p.derivative := by
-    simp [eulerBidiagonalStepWithConstant]
-    ring
-  rw [hform]
-  ext k
-  cases k with
-  | zero => simp [bidiagonalOperator, eulerAlphaWithConstant]
-  | succ k =>
-      cases k <;>
-        simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
-          coeff_X_pow_mul', coeff_derivative,
-          coeff_bidiagonalOperator_succ] <;>
-        simp [eulerAlphaWithConstant, eulerBeta] <;> ring
+  ext (_ | k)
+  · simp [eulerBidiagonalStepWithConstant, bidiagonalOperator, eulerAlphaWithConstant]
+  · rw [coeff_bidiagonalOperator_succ]
+    rcases k with _ | k <;>
+    simp [eulerBidiagonalStepWithConstant, eulerAlphaWithConstant, eulerBeta, add_mul, sub_mul,
+      mul_assoc, coeff_X_mul, coeff_X_pow_mul', coeff_derivative] <;> ring
 
 /-- On its natural degree box, a nonzero positive-leading input gains exactly
 one degree under the Euler step and keeps positive leading coefficient. -/

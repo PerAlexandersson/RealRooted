@@ -139,18 +139,13 @@ lemma firstNonzero_derivEvalList {c : ℝ} {k : ℕ} :
   induction k with
   | zero =>
     intro n q _ _ hk
-    replace hk : q.eval c ≠ 0 := hk
-    cases n with
-    | zero => simp [derivEvalList, List.firstNonzero, hk]
-    | succ n => simp [derivEvalList, List.firstNonzero, hk]
+    cases n <;> simp_all [derivEvalList, List.firstNonzero]
   | succ k ih =>
     intro n q hkn h0 hk
     obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_lt (Nat.lt_of_lt_of_le k.lt_succ_self hkn)
     have hq0 : q.eval c = 0 := h0 0 k.succ_pos
-    have key := ih (n := k + n) (q := derivative q) (by lia)
-      (fun i hi => h0 (i + 1) (by lia)) hk
-    simp only [derivEvalList, List.firstNonzero, hq0, ↓reduceIte]
-    exact key
+    simpa [derivEvalList, List.firstNonzero, hq0] using
+      ih (n := k + n) (q := derivative q) (by lia) (fun i hi => h0 (i + 1) (by lia)) hk
 
 lemma firstNonzero_derivEvalList_eq {q : ℝ[X]} (hq : q ≠ 0) (c : ℝ) :
     (derivEvalList q c q.natDegree).firstNonzero =

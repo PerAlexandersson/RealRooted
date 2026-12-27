@@ -99,12 +99,8 @@ theorem average_surjective (w s : ι → ℝ) (hw : ∑ i, w i = 1) :
       change IsUnit (average w s (X ^ n)).leadingCoeff
       rw [leadingCoeff_average w s hw, leadingCoeff_X_pow]
       exact isUnit_one
-  apply LinearMap.range_eq_top.mp
-  apply top_unique
-  rw [← hspan]
-  apply Submodule.span_le.mpr
-  rintro _ ⟨n, rfl⟩
-  exact ⟨X ^ n, rfl⟩
+  rw [← LinearMap.range_eq_top, eq_top_iff, ← hspan, Submodule.span_le, Set.range_subset_iff]
+  exact fun n => ⟨X ^ n, rfl⟩
 
 /-- The degree-triangular linear equivalence associated to a normalized average. -/
 def averageEquiv (w s : ι → ℝ) (hw : ∑ i, w i = 1) : ℝ[X] ≃ₗ[ℝ] ℝ[X] :=

@@ -122,22 +122,8 @@ private theorem coordinateDeterminant_derivative_eval_zero {n : ℕ}
 private theorem coordinateDeterminant_eval_zero {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) :
     (coordinateDeterminant t A).eval 0 = t ^ n := by
-  unfold coordinateDeterminant
-  change (Polynomial.evalRingHom 0) (Matrix.det _) = _
-  erw [RingHom.map_det]
-  change ((Polynomial.C t • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) +
-      (Polynomial.X : Polynomial ℝ) • A.map Polynomial.C).map
-        (Polynomial.eval 0)).det = _
-  have hmatrix :
-      ((Polynomial.C t) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) +
-          (Polynomial.X : Polynomial ℝ) • A.map Polynomial.C).map
-        (Polynomial.eval 0) = t • (1 : Matrix (Fin n) (Fin n) ℝ) := by
-    apply Matrix.ext
-    intro r c
-    by_cases hrc : r = c <;>
-      simp [Matrix.add_apply, Matrix.smul_apply, hrc]
-  rw [hmatrix, Matrix.det_smul, Matrix.det_one]
-  simp only [Fintype.card_fin, mul_one]
+  rw [coordinateDeterminant, eval_det_add_X_smul, Matrix.det_smul]
+  simp
 
 /-- Jacobi's starting-barrier identity for a normalized PSD determinant pencil. -/
 theorem realDetPencil_barrier_eq_trace_div {n m : ℕ}

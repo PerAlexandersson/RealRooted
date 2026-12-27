@@ -777,17 +777,10 @@ theorem extendOrientation_isSink_prefix {m : ℕ}
     (x : Fin m) :
     (P.extendOrientation O cut).IsSink x.castSucc ↔
       O.IsSink x ∧ x ∉ cut.lower := by
-  constructor
-  · intro hsink
-    refine ⟨?_, ?_⟩
-    · intro y hxy
-      exact hsink y.castSucc
-        ((P.extendOrientation_directed_prefix O cut x y).2 hxy)
-    · intro hx
-      exact hsink (Fin.last m)
-        ((P.extendOrientation_directed_to_last O cut x).2 hx)
-  · rintro ⟨hsink, hxLower⟩ v
-    refine Fin.lastCases ?_ (fun y ↦ ?_) v
+  refine ⟨fun hsink => ⟨fun y hxy => ?_, fun hx => ?_⟩, fun ⟨hsink, hxLower⟩ v => ?_⟩
+  · exact hsink y.castSucc ((P.extendOrientation_directed_prefix O cut x y).2 hxy)
+  · exact hsink (Fin.last m) ((P.extendOrientation_directed_to_last O cut x).2 hx)
+  · refine Fin.lastCases ?_ (fun y ↦ ?_) v
     · exact fun hxlast => hxLower ((P.extendOrientation_directed_to_last O cut x).1 hxlast)
     · exact fun hxy => hsink y ((P.extendOrientation_directed_prefix O cut x y).1 hxy)
 
@@ -797,19 +790,14 @@ theorem extendOrientation_isSink_last {m : ℕ}
     (O : Orientation P.init.graph) (cut : InsertionCut P O) :
     (P.extendOrientation O cut).IsSink (Fin.last m) ↔
       cut.lower = P.lastEarlierNeighbors := by
-  constructor
-  · intro hsink
-    apply Finset.Subset.antisymm cut.lower_subset
-    intro y hyK
-    by_contra hyLower
-    exact hsink y.castSucc
-      ((P.extendOrientation_directed_from_last O cut y).2 ⟨hyK, hyLower⟩)
-  · intro hfull v
-    refine Fin.lastCases ?_ (fun y ↦ ?_) v
+  refine ⟨fun hsink => Finset.Subset.antisymm cut.lower_subset fun y hyK => ?_,
+    fun hfull v => ?_⟩
+  · by_contra hyLower
+    exact hsink y.castSucc ((P.extendOrientation_directed_from_last O cut y).2 ⟨hyK, hyLower⟩)
+  · refine Fin.lastCases ?_ (fun y ↦ ?_) v
     · exact (P.extendOrientation O cut).not_directed_self (Fin.last m)
     · intro hlasty
-      obtain ⟨hyK, hyLower⟩ :=
-        (P.extendOrientation_directed_from_last O cut y).1 hlasty
+      obtain ⟨hyK, hyLower⟩ := (P.extendOrientation_directed_from_last O cut y).1 hlasty
       exact hyLower (hfull.symm ▸ hyK)
 
 /-- A proper insertion cut contains no sink of the prefix orientation. -/

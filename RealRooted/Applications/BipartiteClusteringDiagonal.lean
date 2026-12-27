@@ -97,17 +97,13 @@ private theorem factorial_coeff_exp_mul_linear_symm (c : ℝ) (m k : ℕ) :
     (k.factorial : ℝ) * PowerSeries.coeff k (PowerSeries.exp ℝ *
       ((1 + C c * X : ℝ[X]) : PowerSeries ℝ) ^ m) := by
   rw [factorial_coeff_exp_mul_linear, factorial_coeff_exp_mul_linear]
-  have he (a b : ℕ) (ha : a ≤ m + k) :
-      (∑ l ∈ range (a + 1), (b.choose l : ℝ) * (a.descFactorial l : ℝ) * c ^ l) =
-        ∑ l ∈ range (m + k + 1), (b.choose l : ℝ) *
-          (a.descFactorial l : ℝ) * c ^ l := by
-    apply sum_subset (by intro l hl; simp only [mem_range] at hl ⊢; lia)
-    intro l _ hl
-    have hlt : a < l := by simp only [mem_range] at hl; lia
-    rw [Nat.descFactorial_eq_zero_iff_lt.mpr hlt, Nat.cast_zero, mul_zero, zero_mul]
+  have he (a b : ℕ) (ha : a ≤ m + k) : ∑ l ∈ range (a + 1), (b.choose l : ℝ) *
+      a.descFactorial l * c ^ l = ∑ l ∈ range (m + k + 1), (b.choose l : ℝ) *
+        a.descFactorial l * c ^ l := by
+    refine sum_subset (range_mono (by lia)) fun l _ hl => ?_
+    simp [Nat.descFactorial_eq_zero_iff_lt.mpr (by simpa using hl : a < l)]
   rw [he m k (by lia), he k m (by lia)]
-  apply sum_congr rfl
-  intro l _
+  refine sum_congr rfl fun l _ => ?_
   simp only [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
   ring
 

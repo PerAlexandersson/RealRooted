@@ -230,16 +230,10 @@ private theorem coeff_composition_succ (n k : ℕ) (a : List ℝ)
               (Nat.choose (n - 1) (k + 1) : ℝ) * x)).prod /
         (Nat.choose n (k + 1) : ℝ) ^ a.length := by
   induction a with
-  | nil =>
-      simp [composition, coeff_X_add_one_pow]
+  | nil => simp [composition, coeff_X_add_one_pow]
   | cons x xs ih =>
-      rw [composition, schurSzegoComp_comm,
-        coeff_schurSzegoComp_factor_succ hk, ih]
-      rw [← Multiset.cons_coe]
-      simp only [List.length_cons, Multiset.map_cons, Multiset.prod_cons]
-      have hc : (Nat.choose n (k + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
-      field_simp [hc]
-      ring
+    rw [composition, schurSzegoComp_comm, coeff_schurSzegoComp_factor_succ hk, ih]
+    simp [pow_succ, mul_comm, mul_left_comm, mul_assoc, div_eq_mul_inv, (Nat.choose_pos hk).ne']
 
 /-- The composition coefficients are the stated affine function of the
 elementary-symmetric coordinates of its factors. -/

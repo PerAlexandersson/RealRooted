@@ -314,18 +314,13 @@ theorem card_bad_superset (J : Finset (Fin N)) :
   induction n generalizing J with
   | zero =>
     have hb : ∀ u : Fin 0 → Fin N, bad u = ∅ := fun u => by simp [bad]
-    simp only [hb, subset_empty, nonpos_iff_eq_zero, card_eq_zero]
-    by_cases hJ : J = ∅
-    · subst hJ; simp
-    · simp [hJ]
+    by_cases hJ : J = ∅ <;> simp [hb, hJ]
   | succ n ih =>
     rcases J.eq_empty_or_nonempty with hJ | ⟨a, ha⟩
-    · subst hJ; simp
-    · rw [card_bad_succ J a ha, ih, card_erase_of_mem ha]
-      have hpos : 0 < J.card := card_pos.2 ⟨a, ha⟩
-      by_cases h : J.card ≤ n + 1
-      · rw [ite_eq_left (by lia), ite_eq_left h]
-        congr 1; lia
-      · rw [ite_eq_right (by lia), ite_eq_right h]
+    · simp [hJ]
+    · have hpos : 0 < J.card := card_pos.2 ⟨a, ha⟩
+      rw [card_bad_succ J a ha, ih, card_erase_of_mem ha]
+      simp only [show J.card - 1 ≤ n ↔ J.card ≤ n + 1 by lia,
+        show n - (J.card - 1) = n + 1 - J.card by lia]
 
 end RealRooted.FiniteWords

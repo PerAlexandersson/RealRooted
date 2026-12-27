@@ -172,21 +172,15 @@ private lemma validWord_castSucc_iff (w : Fin n → Fin n) :
 
 private lemma card_validWords (n : ℕ) :
     (validWords n).card = (parkingFunctions n).card := by
-  symm
-  refine Finset.card_bij (fun w _ i => (w i).castSucc) ?_ ?_ ?_
-  · intro w hw
-    simp only [parkingFunctions, Finset.mem_filter, Finset.mem_univ, true_and] at hw
-    simpa [validWords, validWord_castSucc_iff] using hw
+  refine (Finset.card_bij (fun w _ i => (w i).castSucc) ?_ ?_ ?_).symm
+  · simp [parkingFunctions, validWords, validWord_castSucc_iff]
   · intro a _ b _ h
     funext i
-    have := congrFun h i
-    simpa using this
+    simpa using congrFun h i
   · intro u hu
     simp only [validWords, Finset.mem_filter, Finset.mem_univ, true_and] at hu
     refine ⟨fun i => (u i).castLT (validWord_lt u hu i), ?_, ?_⟩
-    · simp only [parkingFunctions, Finset.mem_filter, Finset.mem_univ, true_and]
-      rw [← validWord_castSucc_iff]
-      simpa using hu
+    · simpa [parkingFunctions, ← validWord_castSucc_iff] using hu
     · funext i
       simp
 

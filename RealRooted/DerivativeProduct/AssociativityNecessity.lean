@@ -119,13 +119,9 @@ theorem derivProduct_assoc_second_derivative {w : ℝ[X]} {c : ℕ → ℝ}
   simp only [derivative_X, derivative_X_pow, Nat.cast_ofNat, derivative_add,
     derivative_mul, derivative_C, zero_mul, one_mul, zero_add] at h
   norm_num at h
-  simp only [map_ofNat] at h
-  have he : (2 : ℝ[X]) * w ^ 2 *
-      (C (c 2) * (2 + C (c 1) * w.derivative.derivative) - C (c 1 ^ 2)) = 0 := by
-    simp only [map_pow] at ⊢
-    linear_combination h
-  exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left
-    (mul_ne_zero (by norm_num) (pow_ne_zero _ hw)))
+  refine mul_left_cancel₀ (mul_ne_zero two_ne_zero (pow_ne_zero 2 hw)) ?_
+  simp only [map_pow, map_ofNat] at h ⊢
+  linear_combination h
 
 /-- A nonzero first coefficient forces an associative nonzero weight to be quadratic. -/
 theorem natDegree_le_two_of_derivProduct_assoc {w : ℝ[X]} {c : ℕ → ℝ}

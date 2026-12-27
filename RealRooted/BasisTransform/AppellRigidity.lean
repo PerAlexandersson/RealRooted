@@ -592,20 +592,13 @@ theorem splits_shiftedPowerImage_of_preserves
     (hpres : ∀ p : ℝ[X], p.Splits →
       (∀ r ∈ p.roots, r ≤ 0) → (basisTransform P p).Splits)
     (k : ℕ) {r : ℝ} (hr : 0 ≤ r) : (shiftedPowerImage P k r).Splits := by
-  have hinput : ((X + C r) ^ k : ℝ[X]).Splits :=
-    (Polynomial.Splits.X_add_C r).pow k
-  have hroots : ∀ x ∈ ((X + C r) ^ k : ℝ[X]).roots, x ≤ 0 := by
-    intro x hx
-    rw [roots_pow, roots_X_add_C] at hx
-    have hx' : x = -r := Multiset.mem_singleton.mp (Multiset.mem_nsmul.mp hx).2
-    rw [hx']
-    exact neg_nonpos.mpr hr
-  have himage := hpres ((X + C r) ^ k) hinput hroots
-  have hnonzero : basisTransform P ((X + C r) ^ k) ≠ 0 :=
-    (basisTransform_monic_of_monic hPdeg hPmonic
-      ((monic_X_add_C r).pow k)).ne_zero
-  rw [shiftedPowerImage, show X - C r = X + C (-r) by rw [C_neg]; ring]
-  exact (isRealRooted_comp_X_add_C hnonzero himage (-r)).2
+  have hroots : ∀ x ∈ ((X + C r) ^ k : ℝ[X]).roots, x ≤ 0 := fun x hx => by
+    simp only [roots_pow, roots_X_add_C, Multiset.mem_nsmul, Multiset.mem_singleton] at hx
+    linarith [hx.2]
+  have himage := hpres _ ((Polynomial.Splits.X_add_C r).pow k) hroots
+  rw [shiftedPowerImage, sub_eq_add_neg, ← C_neg]
+  exact (isRealRooted_comp_X_add_C
+    (basisTransform_monic_of_monic hPdeg hPmonic ((monic_X_add_C r).pow k)).ne_zero himage (-r)).2
 
 /-- A degree-triangular monic basis transform preserving every polynomial with
 nonpositive real roots satisfies the half-degree bound on its differential

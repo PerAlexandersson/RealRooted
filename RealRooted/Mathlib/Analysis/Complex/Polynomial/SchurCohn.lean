@@ -202,18 +202,14 @@ theorem eval_conjReverse_schurTransform {p : ℂ[X]} (h : ‖p.coeff 0‖ < ‖p
   obtain ⟨m, hm⟩ := Nat.exists_eq_add_one_of_ne_zero hn
   have hu : (conj z)⁻¹ ≠ 0 := inv_ne_zero ((_root_.map_ne_zero _).2 hz)
   have e1 := eval_schurTransform_mul p (conj z)⁻¹
-  have e2 := eval_conjReverse hu p
-  have e3 := eval_conjReverse hz p
-  rw [map_inv₀, Complex.conj_conj, inv_inv] at e2
-  rw [e2] at e1
+  rw [eval_conjReverse hu, map_inv₀, Complex.conj_conj, inv_inv] at e1
   have e1' := congrArg conj e1
-  simp only [map_mul, map_sub, map_pow, map_inv₀, Complex.conj_conj] at e1'
-  rw [eval_conjReverse hz, natDegree_schurTransform h, hm, Nat.add_sub_cancel]
-  rw [hm] at e1' e3
+  simp only [map_mul, map_sub, map_pow, map_inv₀, Complex.conj_conj, hm] at e1'
+  simp only [eval_conjReverse hz, natDegree_schurTransform h, hm, Nat.add_sub_cancel]
   have f1 : z ^ m = z ^ (m + 1) * z⁻¹ := by rw [pow_succ, mul_assoc, mul_inv_cancel₀ hz, mul_one]
   have f2 : z ^ (m + 1) * z⁻¹ ^ (m + 1) = 1 := by rw [← mul_pow, mul_inv_cancel₀ hz, one_pow]
   linear_combination conj (p.schurTransform.eval (conj z)⁻¹) * f1 + z ^ (m + 1) * e1' -
-    p.leadingCoeff * e3 - conj (p.coeff 0) * p.eval z * f2
+    conj (p.coeff 0) * p.eval z * f2
 
 /-- **Schur–Cohn criterion** (Schur 1917, Cohn 1922).  A complex polynomial `p` of positive
 degree has all its roots in the open unit disk if and only if `‖a₀‖ < ‖aₙ‖` and its Schur

@@ -133,16 +133,10 @@ theorem directionalPDeriv_sq_sub_directionalPDeriv
         MvPolynomial.C (b i * b j) *
           MvPolynomial.rayleighDifference P i j := by
   classical
-  simp only [directionalPDeriv, MvPolynomial.rayleighDifference,
-    map_sum, MvPolynomial.pderiv_C_mul, pow_two, Finset.sum_mul,
-    Finset.mul_sum, map_mul]
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro j hj
-  ring
+  simp only [directionalPDeriv, MvPolynomial.rayleighDifference, map_sum,
+    MvPolynomial.pderiv_C_mul, pow_two, Finset.sum_mul, Finset.mul_sum, map_mul,
+    ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 /-- The univariate Laguerre form of an affine-line restriction is the
 restriction of the weighted Rayleigh sum. -/

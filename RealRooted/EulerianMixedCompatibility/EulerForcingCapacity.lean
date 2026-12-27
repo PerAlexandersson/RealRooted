@@ -43,21 +43,17 @@ private theorem companionRow_degree_pos_nonneg {c : ℕ → ℝ}
     (hc : ∀ n, 0 ≤ c n) (n : ℕ) :
     (companionRow c n).natDegree = n ∧
       HasPosLeadingCoeff (companionRow c n) ∧ HasNonnegCoeffs (companionRow c n) := by
-  have he : eulerInsertionStep 0 n (row c n) = X * companionRow c n :=
-    eulerInsertionStep_zero_eq_X_mul n (row c n)
+  unfold companionRow
   have hp := eulerInsertionStep_degree_pos (c := 0) (row_degree_pos c n).1.le
     (row_degree_pos c n).2
   have hn := (row_hasNonnegCoeffs hc n).eulerInsertionStep (c := 0) (by norm_num)
     (row_degree_pos c n).1.le
-  rw [he] at hp hn
-  have hne : companionRow c n ≠ 0 := by exact fun hz => hp.2.ne_zero (by rw [hz, mul_zero])
-  refine ⟨?_, ?_, ?_⟩
+  rw [eulerInsertionStep_zero_eq_X_mul] at hp hn
+  have hne := right_ne_zero_of_mul hp.2.ne_zero
+  refine ⟨?_, ?_, fun k => by simpa only [coeff_X_mul] using hn (k + 1)⟩
   · rw [natDegree_X_mul hne, (row_degree_pos c n).1] at hp
     lia
-  · simpa only [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_X, one_mul]
-      using hp.2
-  · intro k
-    simpa only [coeff_X_mul] using hn (k + 1)
+  · simpa only [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_X, one_mul] using hp.2
 
 /-- The affine companion precedes the constant-deleted row. -/
 theorem companionRow_strictInterl_sub_one {c : ℕ → ℝ} (hc : ∀ n, 2 ≤ c n)

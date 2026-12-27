@@ -119,19 +119,13 @@ private lemma eq_quadratic_of_forall_isFinitePFMultiplierSequence_exp
     ∀ k, k ≤ d → g k =
       ((g 2 - 2 * g 1 + g 0) / 2) * (k : ℝ) ^ 2 +
         (g 1 - g 0 - (g 2 - 2 * g 1 + g 0) / 2) * k + g 0 := by
-  apply eq_quadratic_of_third_difference g
-  intro r hr
-  have hshift (t : ℝ) (ht : 0 ≤ t) : IsFinitePFMultiplierSequence 3
-      (fun k => Real.exp (t * g (k + r))) :=
-    IsFinitePFMultiplierSequence.shift r (IsFinitePFMultiplierSequence.mono (by lia) (h t ht))
-  have hsplit (n : ℕ) : (jensenPolynomial 3
-      (fun k => Real.exp ((1 / (n + 1 : ℝ)) * g (k + r)))).Splits :=
-    (isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
-      (hshift _ (by positivity))).splits
-  have hdiff := cubic_exp_third_difference (fun k => g (k + r))
-    (fun n => by positivity : ∀ n : ℕ, 0 < 1 / (n + 1 : ℝ))
-    tendsto_one_div_add_atTop_nhds_zero_nat hsplit
-  simpa only [Nat.zero_add, Nat.add_zero, Nat.add_comm] using hdiff
+  refine eq_quadratic_of_third_difference g fun r hr => ?_
+  simpa only [Nat.zero_add, Nat.add_zero, Nat.add_comm] using
+    cubic_exp_third_difference (fun k => g (k + r)) (fun n => by positivity)
+      tendsto_one_div_add_atTop_nhds_zero_nat fun n =>
+        (isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
+          (IsFinitePFMultiplierSequence.shift r
+            (IsFinitePFMultiplierSequence.mono (by lia) (h _ (by positivity))))).splits
 
 /-- Finite diagonal exponential PF semigroups are exactly the quadratic generators
 with nonpositive quadratic coefficient, restricted to the finite degree range. -/

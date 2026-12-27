@@ -224,21 +224,16 @@ theorem S_succ_eq {a : ℕ → ℝ} (hA : ∀ n m, A a n m ≠ 0) (m n : ℕ) :
 theorem S_succ_shift_sub_eq {a : ℕ → ℝ} (hA : ∀ n m, A a n m ≠ 0) (m n : ℕ) :
     S a (m + 1) (n + 1) - S a m (n + 1) = - (C (gam a m n) * X * S a m n) := by
   have key : Q a (m + 1) (n + 1) - Q a m (n + 1) = C (gam a m n) * X * Q a m n := by
-    apply Polynomial.funext; intro x
+    refine Polynomial.funext fun x => ?_
     have h5 := congrArg (eval x) (bord_dodgson_5 a m n)
     have ha := congrArg (eval x) (bord_dodgson_a a m n)
     have ht := toep_dodgson a n m
-    simp only [eval_mul, eval_sub, eval_C, eval_X] at h5 ha
-    simp only [Q_eq, eval_mul, eval_sub, eval_C, eval_X, gam]
-    have := hA n (m + 1); have := hA (n + 1) m; have := hA n m; have := hA (n + 1) (m + 1)
-    have h0 := hA n (m + 1)
-    rw [← eq_div_iff h0] at h5 ha ht
+    simp only [Q_eq, eval_mul, eval_sub, eval_C, eval_X, gam] at h5 ha ⊢
+    rw [← eq_div_iff (hA n (m + 1))] at h5 ha ht
     rw [h5, ha, ht]
-    field_simp
+    field_simp [hA]
     ring
-  simp only [S]
-  rw [← sub_comp, key]
-  simp only [mul_comp, C_comp, X_comp]
+  simp only [S, ← sub_comp, key, mul_comp, C_comp, X_comp]
   ring
 
 /-- sign twist of the Toeplitz entries. -/

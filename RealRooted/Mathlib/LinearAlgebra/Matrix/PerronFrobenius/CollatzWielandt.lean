@@ -310,19 +310,9 @@ theorem eigenvalue_le_perron_root_of_positive_eigenvector
     (hv_pos : ∀ i, 0 < v i) (h_eig : A *ᵥ v = r • v) :
     r ≤ perronRoot A := by
   classical
-  have hv_nonneg : ∀ i, 0 ≤ v i := fun i ↦ (hv_pos i).le
-  have hv_ne_zero : v ≠ 0 :=
-    Pi.ne_zero_of_pos hv_pos
-  have h_r : r = collatzWielandtFn A v :=
-    (eq_eigenvalue_of_positive_eigenvector hv_pos h_eig).symm
-  have h_le : collatzWielandtFn A v ≤ perronRoot A := by
-    dsimp [perronRoot]
-    have h_bdd : BddAbove (collatzWielandtFn A '' nonnegNeZero) :=
-      bddAbove A hA_nonneg
-    apply le_csSup h_bdd
-    have hv_in : v ∈ nonnegNeZero := ⟨hv_nonneg, hv_ne_zero⟩
-    exact Set.mem_image_of_mem (collatzWielandtFn A) hv_in
-  simpa [h_r] using h_le
+  rw [← eq_eigenvalue_of_positive_eigenvector hv_pos h_eig]
+  exact le_csSup (bddAbove A hA_nonneg)
+    ⟨v, ⟨fun i ↦ (hv_pos i).le, Pi.ne_zero_of_pos hv_pos⟩, rfl⟩
 
 omit [Nonempty n] in
 /--

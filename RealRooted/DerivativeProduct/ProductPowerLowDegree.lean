@@ -52,21 +52,15 @@ theorem assocProduct_levels_eq (a : ℝ) (w g : ℝ[X]) (r s : ℝ) :
     assocProduct a w (g - C r) (g - C s) = assocProduct a w g g -
       C (r + s) * g + C (r * s) := by
   have hp : (X - C r) * (X - C s) =
-      (X ^ 2 - C (r + s) * X + C (r * s) : ℝ[X]) := by
+      (X ^ 2 - C (r + s) * X ^ 1 + C (r * s) : ℝ[X]) := by
     simp only [map_add, map_mul]
     ring
-  have hX : derivProductPowMap w (assocCoeff a (w.coeff 2)) g X = g := by
-    simpa only [pow_one, derivProductPow_one (assocCoeff_zero _ _)] using
-      (derivProductPowMap_X_pow (w := w) (c := assocCoeff a (w.coeff 2)) (g := g) 1)
-  have hi := congrArg (derivProductPowMap w (assocCoeff a (w.coeff 2)) g) hp
   simpa only [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _),
-    derivProductPowMap_X_sub_C (assocCoeff_zero _ _),
-    map_add (derivProductPowMap w (assocCoeff a (w.coeff 2)) g),
-    map_sub (derivProductPowMap w (assocCoeff a (w.coeff 2)) g),
+    derivProductPowMap_X_sub_C (assocCoeff_zero _ _), LinearMap.map_add, LinearMap.map_sub,
     linearMap_C_mul, derivProductPowMap_C, derivProductPowMap_X_pow,
     derivProductPow_succ, derivProductPow_one (assocCoeff_zero _ _),
     derivProductPow_zero, derivProduct_one_right_of_zero_eq_one (assocCoeff_zero _ _),
-    hX, assocProduct] using hi
+    assocProduct] using congrArg (derivProductPowMap w (assocCoeff a (w.coeff 2)) g) hp
 
 /-- The parameterized cubic image is
 `G₃ - (r+s+t)G₂ + (rs+rt+st)g - rst`. -/

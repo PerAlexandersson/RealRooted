@@ -33,19 +33,14 @@ theorem eq_C_mul_comp_of_coeff_ratio {p q : ℝ[X]} {d : ℕ} {A B : ℕ → ℝ
     (hpr : ∀ k < d, A k * p.coeff (k + 1) = ρ * B k * p.coeff k)
     (hqr : ∀ k < d, A k * q.coeff (k + 1) = B k * q.coeff k) :
     p = C (p.coeff 0 / q.coeff 0) * q.comp (C ρ * X) := by
-  have hdegree : (q.comp (C ρ * X)).natDegree ≤ d := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
-    rw [comp_C_mul_X_coeff, coeff_eq_zero_of_natDegree_lt (hq.trans_lt hk), zero_mul]
+  have hdegree : (q.comp (C ρ * X)).natDegree ≤ d :=
+    natDegree_comp_le.trans <| (Nat.mul_le_mul hq
+      ((natDegree_C_mul_le ρ X).trans natDegree_X_le)).trans_eq (mul_one d)
   have hzero : (q.comp (C ρ * X)).coeff 0 = q.coeff 0 := by simp
-  have hscaled : ∀ k < d,
-      A k * (q.comp (C ρ * X)).coeff (k + 1) =
-        ρ * B k * (q.comp (C ρ * X)).coeff k := by
-    intro k hk
-    simp only [comp_C_mul_X_coeff, pow_succ]
-    linear_combination ρ ^ k * ρ * hqr k hk
-  have hq0' : (q.comp (C ρ * X)).coeff 0 ≠ 0 := by rwa [hzero]
-  simpa only [hzero] using eq_C_mul_of_coeff_ratio hA hp hdegree hq0' hpr hscaled
+  simpa only [hzero] using eq_C_mul_of_coeff_ratio hA hp hdegree (by rwa [hzero]) hpr
+    fun k hk => by
+      simp only [comp_C_mul_X_coeff, pow_succ]
+      linear_combination ρ ^ k * ρ * hqr k hk
 
 /-- A scaled positive-parameter Pochhammer certificate identifies its exact
 Jensen model, with the normalization fixed by the constant coefficient. -/

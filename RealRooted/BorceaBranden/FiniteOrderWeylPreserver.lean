@@ -303,12 +303,8 @@ private theorem bind₁_invertVariable_descFactorial_signedWeylSymbol
           (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^
             (n - (j : ℕ)) := by
   rw [invertVariable_descFactorial_signedWeylSymbol, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _hj
-  rw [map_mul, map_mul, map_pow, MvPolynomial.bind₁_C_right,
-    bind₁_weylSymbolSubstitution_rename_some,
-    MvPolynomial.bind₁_X_right]
-  rfl
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp [bind₁_weylSymbolSubstitution_rename_some, weylSymbolSubstitution]
 
 private theorem finiteOrderWeylOperatorDegreeBox_algebraicSymbol
     {σ : Type*} [Fintype σ] [DecidableEq σ] (q : σ) (m n : ℕ)

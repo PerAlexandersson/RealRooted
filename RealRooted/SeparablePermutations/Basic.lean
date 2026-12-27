@@ -89,19 +89,13 @@ theorem monic_compressionSourcePolynomial (N : ℕ) : (compressionSourcePolynomi
 theorem hasNonnegCoeffs_compressionSourcePolynomial (N : ℕ) :
     RealRooted.HasNonnegCoeffs (compressionSourcePolynomial N) := by
   induction N with
-  | zero =>
-    intro k
-    rw [compressionSourcePolynomial_zero, coeff_one]
-    split_ifs <;> norm_num
+  | zero => simpa using hasNonnegCoeffs_one
   | succ N ih =>
-    intro k
-    cases k with
-    | zero =>
-      rw [coeff_compressionSourcePolynomial_succ_zero]
+    rintro (_ | k)
+    · rw [coeff_compressionSourcePolynomial_succ_zero]
       have := ih 0
       positivity
-    | succ k =>
-      rw [coeff_compressionSourcePolynomial_succ_succ]
+    · rw [coeff_compressionSourcePolynomial_succ_succ]
       have h1 := ih k
       have h2 := ih (k + 1)
       positivity

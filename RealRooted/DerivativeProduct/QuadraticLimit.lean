@@ -87,20 +87,15 @@ theorem differential_natDegree_leadingCoeff (a : ℝ) {p : ℝ[X]} (hd : p.natDe
       (differential a p).leadingCoeff =
         p.natDegree * (p.natDegree + 1) * p.leadingCoeff := by
   have h₁ := firstOrder_degree a hd
-  have h₂ := firstOrder_degree 0 (p := X * (X + 1) * p.derivative + C a * p)
-    (by rw [h₁.1]; lia)
-  have heq : X * (X + 1) *
-      (X * (X + 1) * p.derivative + C a * p).derivative +
-        C 0 * (X * (X + 1) * p.derivative + C a * p) = differential a p := by
-    simp only [differential, derivative_mul, derivative_X, derivative_one,
-      derivative_C, map_zero, zero_mul, add_zero, one_mul, mul_one, map_add, C_1]
+  set q := X * (X + 1) * p.derivative + C a * p with hq
+  have h₂ := firstOrder_degree 0 (p := q) (by rw [h₁.1]; lia)
+  have heq : X * (X + 1) * q.derivative + C 0 * q = differential a p := by
+    simp only [hq, differential, derivative_mul, derivative_X, derivative_one, derivative_C,
+      map_zero, zero_mul, add_zero, one_mul, mul_one, map_add, C_1]
     ring
   rw [heq, h₁.1, h₁.2] at h₂
-  constructor
-  · simpa only [Nat.add_assoc] using h₂.1
-  · push_cast at h₂
-    rw [h₂.2]
-    ring
+  push_cast at h₂
+  exact ⟨by simpa only [Nat.add_assoc] using h₂.1, by linear_combination h₂.2⟩
 
 /-- The exact degree and factorial leading coefficient of every row. -/
 theorem row_natDegree_leadingCoeff (a : ℝ) (n : ℕ) :

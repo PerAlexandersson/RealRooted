@@ -128,24 +128,16 @@ theorem phaseAmplitude_ne_zero_of_pointwise {t b : ℝ}
 /-- The real cofactor denominator is strictly positive when the dominant pair is nonreal. -/
 theorem scalarHh_pos_of_pair_nonreal {t b : ℝ} (ht : t < 0) (hb : 0 < b)
     (hab : pairReal t b ^ 2 < b) : 0 < scalarHh t b := by
-  let x := cofactorPositive (cofactorLinear t b) (cofactorConstant t b)
-  let y := cofactorNegative (cofactorLinear t b) (cofactorConstant t b)
   obtain ⟨_, _, hs, hp⟩ := cofactor_roots_spec (s := cofactorLinear t b)
     (cofactorConstant_neg ht hb)
   have hc : 0 < Real.sqrt (b - pairReal t b ^ 2) := Real.sqrt_pos.mpr (sub_pos.mpr hab)
-  have hx : 0 < pairDistance (pairReal t b) (Real.sqrt (b - pairReal t b ^ 2)) x := by
-    unfold pairDistance
-    positivity
-  have hy : 0 < pairDistance (pairReal t b) (Real.sqrt (b - pairReal t b ^ 2)) y := by
-    unfold pairDistance
-    positivity
-  have hprod := mul_pos hx hy
-  rw [pairDistance_mul, pointwise_pair_circle hab] at hprod
-  dsimp [x, y] at hprod
-  rw [hs, neg_neg, hp, residueDenominator_eq hb] at hprod
-  have hd : 0 < b ^ 2 * scalarD t b ^ 2 := by
-    exact mul_pos (sq_pos_of_pos hb) (sq_pos_of_pos (scalarD_pos hb))
-  simpa using (lt_div_iff₀ hd).mp hprod
+  have hd : ∀ z, 0 < pairDistance (pairReal t b) (Real.sqrt (b - pairReal t b ^ 2)) z :=
+    fun z => by unfold pairDistance; positivity
+  have hprod := mul_pos (hd (cofactorPositive (cofactorLinear t b) (cofactorConstant t b)))
+    (hd (cofactorNegative (cofactorLinear t b) (cofactorConstant t b)))
+  rw [pairDistance_mul, pointwise_pair_circle hab, hs, neg_neg, hp,
+    residueDenominator_eq hb] at hprod
+  simpa using (lt_div_iff₀ (mul_pos (sq_pos_of_pos hb) (sq_pos_of_pos (scalarD_pos hb)))).mp hprod
 
 /-- The amplitude denominator is nonzero throughout the nonreal region, without uniform bounds. -/
 theorem amplitudeDenominator_ne_zero_of_pair_nonreal {t b : ℝ}
@@ -167,15 +159,11 @@ private theorem raw_residue_add {t b : ℝ} (ht : t < 0) (hb : 0 < b)
       cofactorSumNumerator t b / (2 * scalarHh t b) := by
   obtain ⟨hx, hy, hs, hp⟩ := cofactor_roots_spec (s := cofactorLinear t b)
     (cofactorConstant_neg ht hb)
-  have hc := Real.sqrt_pos.mpr (sub_pos.mpr hab)
-  have hxy : cofactorPositive (cofactorLinear t b) (cofactorConstant t b) ≠
-      cofactorNegative (cofactorLinear t b) (cofactorConstant t b) := ne_of_gt (hy.trans hx)
   dsimp only
-  rw [realResidue_add hc hxy, pointwise_pair_circle hab, hs, neg_neg, hp,
-    residueSumNumerator_eq hb, residueDenominator_eq hb]
-  have hd := (scalarD_pos (t := t) hb).ne'
-  have hH := (scalarHh_pos_of_pair_nonreal ht hb hab).ne'
-  field_simp [hd, hb.ne', hH]
+  rw [realResidue_add (Real.sqrt_pos.mpr (sub_pos.mpr hab)) (ne_of_gt (hy.trans hx)),
+    pointwise_pair_circle hab, hs, neg_neg, hp, residueSumNumerator_eq hb,
+    residueDenominator_eq hb]
+  field_simp [(scalarD_pos (t := t) hb).ne', hb.ne', (scalarHh_pos_of_pair_nonreal ht hb hab).ne']
 
 private theorem raw_residue_sub_sq {t b : ℝ} (ht : t < 0) (hb : 0 < b)
     (hab : pairReal t b ^ 2 < b) :

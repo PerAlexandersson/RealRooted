@@ -163,21 +163,13 @@ private lemma comp_X_add_C_eq_C_mul_X_of_natDegree_one_of_isRoot
     {f : ℝ[X]} {r : ℝ} (hf0 : f ≠ 0) (hf_deg1 : f.natDegree = 1)
     (hfr : f.IsRoot r) :
     f.comp (X + C r) = C (f.coeff 1) * X := by
-  have hf_deg_le_one : f.degree ≤ 1 := by simp [degree_eq_natDegree hf0, hf_deg1]
-  have hf_eq : f = C (f.coeff 1) * X + C (f.coeff 0) :=
-    eq_X_add_C_of_degree_le_one hf_deg_le_one
-  have hroot_rel : f.coeff 1 * r + f.coeff 0 = 0 := by
-    have hf_eval : f.eval r = 0 := by simpa [Polynomial.IsRoot.def] using hfr
-    rw [hf_eq, eval_add, eval_mul, eval_C, eval_X] at hf_eval
-    simpa using hf_eval
-  calc
-    f.comp (X + C r) = (C (f.coeff 1) * X + C (f.coeff 0)).comp (X + C r) := by
-      exact congrArg (fun p : ℝ[X] ↦ p.comp (X + C r)) hf_eq
-    _ = C (f.coeff 1) * (X + C r) + C (f.coeff 0) := by simp
-    _ = C (f.coeff 1) * X + C (f.coeff 1 * r + f.coeff 0) := by
-      simp only [map_add, map_mul]
-      ring
-    _ = C (f.coeff 1) * X := by rw [hroot_rel, C_0, add_zero]
+  have hf := eq_X_add_C_of_degree_le_one
+    (show f.degree ≤ 1 by simp [degree_eq_natDegree hf0, hf_deg1])
+  have h : f.coeff 1 * r + f.coeff 0 = 0 := by
+    simpa [eval_eq_sum_range' (by lia : f.natDegree < 2), Finset.sum_range_succ, add_comm] using hfr
+  conv_lhs => rw [hf]
+  simp only [add_comp, mul_comp, C_comp, X_comp]
+  rw [mul_add, add_assoc, ← C_mul, ← C_add, h, C_0, add_zero]
 
 /-- The quadratic coefficient of a translated positive-leading polynomial is nonnegative. -/
 private lemma coeff_two_comp_X_add_C_nonneg_of_natDegree_one_or_two

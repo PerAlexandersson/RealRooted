@@ -184,19 +184,12 @@ theorem hurwitz_schurProduct_det_fin_three_of_row0_below {a b : ℕ → ℝ}
     (h : rows 0 < 2 * cols 1) :
     0 ≤ ((Matrix.of fun i j ↦ hurwitz a i j * hurwitz b i j).submatrix rows cols).det := by
   have hc12 : cols 1 < cols 2 := hcols (by simp)
-  have h2 := ha.hadamard_det_fin_two hb (rows := ![rows 1, rows 2])
-    (cols := ![cols 1, cols 2])
+  have h2 := ha.hadamard_det_fin_two hb (rows := ![rows 1, rows 2]) (cols := ![cols 1, cols 2])
     (strictMono_pair (hrows (by simp))) (strictMono_pair hc12)
-  rw [Matrix.det_fin_two] at h2
-  simp only [Matrix.submatrix_apply, Matrix.of_apply, Matrix.cons_val_zero,
-    Matrix.cons_val_one] at h2
-  have hM00 : 0 ≤ hurwitz a (rows 0) (cols 0) * hurwitz b (rows 0) (cols 0) :=
-    mul_nonneg (ha.nonneg _ _) (hb.nonneg _ _)
-  rw [Matrix.det_fin_three]
-  simp only [Matrix.submatrix_apply, Matrix.of_apply]
-  rw [hurwitz_apply_eq_zero_of_lt a h,
-    hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 2)]
-  linarith [mul_nonneg hM00 h2]
+  simp only [Matrix.det_fin_two, Matrix.det_fin_three, Matrix.submatrix_apply, Matrix.of_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, hurwitz_apply_eq_zero_of_lt a h,
+    hurwitz_apply_eq_zero_of_lt a (by lia : rows 0 < 2 * cols 2)] at h2 ⊢
+  linarith [mul_nonneg (mul_nonneg (ha.nonneg (rows 0) (cols 0)) (hb.nonneg (rows 0) (cols 0))) h2]
 
 /-- Triangular reduction along the right column.  If the middle selected row lies
 below the staircase of the last column, then the two entries above the

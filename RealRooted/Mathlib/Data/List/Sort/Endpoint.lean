@@ -30,17 +30,12 @@ lemma eq_filter_ne_append_replicate_count {l : List α} {a : α}
   | nil => simp
   | cons b l ih =>
       rw [pairwise_cons] at hsorted
-      have hsorted' := hsorted.2
-      have hupper' : ∀ x ∈ l, x ≤ a :=
-        fun x hx => hupper x (mem_cons_of_mem _ hx)
+      have hupper' : ∀ x ∈ l, x ≤ a := fun x hx => hupper x (mem_cons_of_mem _ hx)
       by_cases hb : b = a
       · subst b
-        have hendpoint : ∀ x ∈ l, x = a :=
-          fun x hx => le_antisymm (hupper' x hx) (hsorted.1 x hx)
-        have hfilter : l.filter (fun x ↦ decide (x ≠ a)) = [] := by
-          rw [filter_eq_nil_iff]
-          grind
-        grind
+        obtain ⟨n, rfl⟩ : ∃ n, l = replicate n a := ⟨_, eq_replicate_iff.2 ⟨rfl, fun x hx =>
+          le_antisymm (hupper' x hx) (hsorted.1 x hx)⟩⟩
+        simp [replicate_succ]
       · grind
 
 /-- A list sorted by `≤` with the root multiset `{a, b}`, `a ≤ b`, is `[a, b]`. -/

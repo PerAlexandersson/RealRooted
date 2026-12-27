@@ -103,16 +103,10 @@ private theorem differentiableOn_cotTerm_derivative (R : ℝ) (k n : ℕ) :
   have h : DifferentiableOn ℂ (fun z : ℂ => (-1) ^ k * k.factorial *
       ((z + (n + 1)) ^ (-1 - k : ℤ) + (z - (n + 1)) ^ (-1 - k : ℤ)))
       (integerComplement ∩ ball 0 R) := by
-    apply DifferentiableOn.const_mul
-    apply DifferentiableOn.add <;> refine DifferentiableOn.zpow (by fun_prop) <| .inl ?_
-    · intro z hz
-      simpa only [Int.cast_add, Int.cast_natCast, Int.cast_one] using
-        integerComplement_add_ne_zero hz.1 (n + 1)
-    · intro z hz
-      simpa only [Int.cast_neg, Int.cast_add, Int.cast_natCast, Int.cast_one,
-        sub_eq_add_neg] using integerComplement_add_ne_zero hz.1 (-(n + 1))
-  apply h.congr
-  intro z hz
+    refine .const_mul (.add ?_ ?_) _ <;> refine .zpow (by fun_prop) (.inl fun z hz => ?_)
+    · simpa using integerComplement_add_ne_zero hz.1 (n + 1)
+    · simpa [sub_eq_add_neg] using integerComplement_add_ne_zero hz.1 (-(n + 1))
+  refine h.congr fun z hz => ?_
   rw [iteratedDerivWithin_of_isOpen hopen hz, eqOn_iteratedDeriv_cotTerm k n hz.1]
 
 /-- The iterated derivative of the cotangent series is its termwise derivative on a smaller

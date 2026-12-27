@@ -48,21 +48,14 @@ theorem coeff_orderedBellPolynomial_succ (n k : ℕ) :
     (orderedBellPolynomial (R := R) (n + 1)).coeff (k + 1) =
       (orderedBellPolynomial n).coeff (k + 1) * (k + 1 : R) +
         (orderedBellPolynomial n).coeff k * (k + 1 : R) := by
-  rw [orderedBellPolynomial_succ]
-  rw [show
-      X * (1 + X) * (orderedBellPolynomial (R := R) n).derivative =
-        X * (orderedBellPolynomial n).derivative +
-          X * (X * (orderedBellPolynomial n).derivative) by
-        noncomm_ring]
+  rw [orderedBellPolynomial_succ, mul_assoc, add_mul, one_mul, mul_add]
+  simp only [coeff_add, coeff_X_mul]
   cases k with
-  | zero =>
-      simpa [coeff_derivative] using
-        add_comm ((orderedBellPolynomial (R := R) n).coeff 0)
-          ((orderedBellPolynomial n).coeff 1)
+  | zero => simpa [coeff_derivative] using add_comm _ _
   | succ k =>
-      simp only [coeff_add, coeff_X_mul, coeff_derivative]
-      push_cast
-      noncomm_ring
+    simp only [coeff_X_mul, coeff_derivative]
+    push_cast
+    noncomm_ring
 
 /-- The top coefficient is `n!`, and every coefficient above degree `n`
 vanishes. -/

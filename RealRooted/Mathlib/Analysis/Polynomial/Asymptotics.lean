@@ -233,16 +233,8 @@ theorem causalFwdDiffPolynomial_iter_eq_zero_of_natDegree_lt (p : ℝ[X])
   | succ k ih =>
     rw [Function.iterate_succ_apply]
     by_cases hp : p.natDegree = 0
-    · have hpC : p = C (p.coeff 0) := by
-        apply eq_C_of_degree_le_zero
-        exact (natDegree_le_iff_degree_le).mp (le_of_eq hp)
-      have hT : causalFwdDiffPolynomial p = 0 := by
-        rw [hpC]
-        exact causalFwdDiffPolynomial_C _
-      rw [hT]
+    · rw [eq_C_of_natDegree_eq_zero hp, causalFwdDiffPolynomial_C]
       exact causalFwdDiffPolynomial_iter_zero k
-    · exact ih (causalFwdDiffPolynomial p)
-        (lt_of_lt_of_le (natDegree_sub_comp_X_sub_C_lt hp)
-          (Nat.le_of_lt_succ hk))
+    · exact ih _ ((natDegree_sub_comp_X_sub_C_lt hp).trans_le (Nat.le_of_lt_succ hk))
 
 end Polynomial

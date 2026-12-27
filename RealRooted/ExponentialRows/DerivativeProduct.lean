@@ -181,18 +181,13 @@ private lemma derivativeProductAux_of_zero (r : ℕ → ℝ) (m n : ℕ)
     (hz : (i : ℕ) + 1 < m + 1 → r ((i : ℕ) + 1) = 0) :
     derivativeProductAux r m n v i =
       C (n + 1 : ℝ) * v ⟨(i : ℕ) + 1, by lia⟩ := by
-  unfold derivativeProductAux
-  rw [sum_eq_single (⟨(i : ℕ) + 1, by lia⟩ : Fin (m + 2))]
+  rw [derivativeProductAux, sum_eq_single (⟨(i : ℕ) + 1, by lia⟩ : Fin (m + 2))]
   · simp [partialProductMatrix]
   · intro j _ hj
     by_cases hij : (i : ℕ) < j
-    · have hneq : (j : ℕ) ≠ (i : ℕ) + 1 := fun h => hj (Fin.ext h)
-      have hlt : (i : ℕ) + 1 < j := by lia
-      have hprod : (∏ k ∈ Ico ((i : ℕ) + 1) (j : ℕ), r k) = 0 := by
-        apply prod_eq_zero (i := (i : ℕ) + 1)
-        · exact mem_Ico.mpr ⟨le_rfl, hlt⟩
-        · exact hz (by have := j.isLt; lia)
-      simp [partialProductMatrix, hij, hprod]
+    · have hlt : (i : ℕ) + 1 < j := lt_of_le_of_ne hij fun h => hj (Fin.ext h.symm)
+      simp [partialProductMatrix, hij, prod_eq_zero (f := r) (mem_Ico.2 ⟨le_rfl, hlt⟩)
+        (hz (by have := j.isLt; lia))]
     · simp [partialProductMatrix, hij]
   · simp
 

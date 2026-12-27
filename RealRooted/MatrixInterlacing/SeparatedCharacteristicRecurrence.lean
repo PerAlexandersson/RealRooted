@@ -59,14 +59,9 @@ theorem eq_separatedCharacteristicRows_coordinate_from {h m : ℕ}
     (hinitial : ∀ r < h + m,
       P (start + r) = separatedCharacteristicRows a b seed r i) :
     ∀ n, P (start + n) = separatedCharacteristicRows a b seed n i := by
-  let E := LinearRecurrence.ofMatrix (separatedCharacteristicFinMatrix a b)
-  have horbit : E.IsSolution
-      (fun n ↦ separatedCharacteristicRows a b seed n i) :=
-    separatedCharacteristicRows_coordinate_isSolution a b seed i
-  have heq : (fun n ↦ P (start + n)) =
-      (fun n ↦ separatedCharacteristicRows a b seed n i) := by
-    apply (E.eq_iff_eqOn_range_order _ _ hP horbit).2
-    exact fun r hr => hinitial r (Finset.mem_range.mp hr)
-  exact fun n ↦ congrFun heq n
+  exact fun n ↦ congrFun
+    (((LinearRecurrence.ofMatrix (separatedCharacteristicFinMatrix a b)).eq_iff_eqOn_range_order
+      _ _ hP (separatedCharacteristicRows_coordinate_isSolution a b seed i)).2
+        fun r hr => hinitial r (Finset.mem_range.mp hr)) n
 
 end RealRooted

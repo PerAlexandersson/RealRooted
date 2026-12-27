@@ -75,21 +75,11 @@ lemma fPolynomial_monomial (d n : ℕ) (a : ℝ) :
 lemma fPolynomial_natDegree_le (d : ℕ) (h : ℝ[X]) :
     (fPolynomial d h).natDegree ≤ d := by
   unfold fPolynomial
-  refine Polynomial.natDegree_sum_le_of_forall_le
-    (s := Finset.range (d + 1))
-    (f := fun k => C (h.coeff k) * X ^ k * (X + 1) ^ (d - k)) ?_
-  intro k hk
+  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
   have hk_le : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  have hleft : (C (h.coeff k) * X ^ k).natDegree ≤ k :=
-    (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_X_pow_le k)
-  have hright : ((X + 1) ^ (d - k) : ℝ[X]).natDegree ≤ d - k := by
-    rw [show (X + 1 : ℝ[X]) = X + C (1 : ℝ) by simp]
-    exact le_of_eq (Polynomial.natDegree_pow_X_add_C (n := d - k) (r := (1 : ℝ)))
   calc
-    (C (h.coeff k) * X ^ k * (X + 1) ^ (d - k)).natDegree
-        ≤ k + (d - k) := by
-          simpa [mul_assoc] using
-            (Polynomial.natDegree_mul_le_of_le hleft hright)
+    _ ≤ k + (d - k) := Polynomial.natDegree_mul_le_of_le
+      (by compute_degree) (by compute_degree)
     _ = d := by lia
 
 lemma coeff_fPolynomial_top (d : ℕ) (h : ℝ[X]) :

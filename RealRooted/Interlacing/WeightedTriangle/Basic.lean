@@ -230,19 +230,13 @@ theorem coeff_one_weightedTriangle_pos (ha : ∀ m, 0 < a m) (hu : ∀ m, 0 < u 
   induction m generalizing j with
   | zero => lia
   | succ m ih =>
-    have h := coeff_weightedTriangle_succ_of_le (a := a) (b := b) (u := u) (c := c) (w := w)
-      (m := m) hj (by lia) 0
-    rw [zero_add] at h
-    rw [h, sum_eq_zero (s := Ico 1 j) fun k hk => by
+    rw [coeff_weightedTriangle_succ_of_le hj (by lia) 0, sum_eq_zero (s := Ico 1 j) fun k hk => by
       rw [coeff_zero_weightedTriangle_of_ne_zero (by have := (mem_Ico.mp hk).1; lia),
         mul_zero], mul_zero, add_zero]
-    have h0 : 0 < u m * (weightedTriangle a b u c w m 0).coeff 0 :=
-      mul_pos (hu m) (coeff_zero_weightedTriangle_zero_pos ha (by lia))
-    have h1 : 0 ≤ ∑ k ∈ Ico j m, w m k * (weightedTriangle a b u c w m k).coeff 1 := by
-      refine sum_nonneg fun k hk => ?_
-      obtain ⟨hk1, hk2⟩ := mem_Ico.mp hk
-      exact mul_nonneg (hw m k) (ih (j := k) (by lia) hk2).le
-    linarith
+    exact add_pos_of_pos_of_nonneg
+      (mul_pos (hu m) (coeff_zero_weightedTriangle_zero_pos ha (by lia)))
+      (sum_nonneg fun k hk => mul_nonneg (hw m k)
+        (ih (j := k) (by have := (mem_Ico.mp hk).1; lia) (mem_Ico.mp hk).2).le)
 
 /-- Row `m` has degree at most `m - 1`. -/
 theorem natDegree_weightedTriangle_le (m j : ℕ) :

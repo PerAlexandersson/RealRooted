@@ -84,18 +84,13 @@ lemma hasSum_coeff_sinS (z : ℝ) :
   rw [← hinj.hasSum_iff]
   · convert h using 1
     funext n
-    simp only [Function.comp, coeff_sinS]
-    rw [ite_eq_right (by simp)]
-    have : (2 * n + 1) / 2 = n := by lia
-    rw [this]
+    simp [coeff_sinS, show (2 * n + 1) / 2 = n by lia]
     ring
   · intro m hm
-    rw [coeff_sinS, ite_eq_left]
-    · simp
-    · by_contra hodd
-      rw [Nat.not_even_iff_odd] at hodd
-      obtain ⟨r, rfl⟩ := hodd
-      exact hm ⟨r, rfl⟩
+    rw [coeff_sinS, ite_eq_left ?_, zero_mul]
+    by_contra he
+    rw [Nat.even_iff] at he
+    exact hm ⟨m / 2, by lia⟩
 
 lemma abs_coeff_cosS_le (n : ℕ) : |coeff n cosS| ≤ 1 / (n.factorial : ℝ) := by
   rw [coeff_cosS]

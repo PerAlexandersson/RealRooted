@@ -59,15 +59,10 @@ theorem derivative_row_one_isRealRootedIn {c : ℝ}
   intro x hx
   have hr := hd.mem_of_mem_roots hx
   have he : (row (2 * c - 1) 1).derivative.eval x = 0 := isRoot_of_mem_roots hx
-  have hx0 : x ≠ 0 := by
-    rintro rfl
+  refine ⟨lt_of_le_of_ne hr.1 ?_, lt_of_le_of_ne hr.2 ?_⟩ <;> rintro rfl <;>
     norm_num [row_one, derivative_mul, derivative_pow] at he
-    exact h0 (by nlinarith [sq_nonneg c])
-  have hx1 : x ≠ -1 := by
-    rintro rfl
-    norm_num [row_one, derivative_mul, derivative_pow] at he
-    exact h1 (by nlinarith [sq_nonneg (c - 1)])
-  exact ⟨lt_of_le_of_ne hr.1 hx1.symm, lt_of_le_of_ne hr.2 hx0⟩
+  · exact h1 (by nlinarith [sq_nonneg (c - 1)])
+  · exact h0 (by nlinarith [sq_nonneg c])
 
 /-- The limiting cubic image has six simple real roots in the strict parameter range,
 including the regimes in which one root is exterior to the diamond interval. -/

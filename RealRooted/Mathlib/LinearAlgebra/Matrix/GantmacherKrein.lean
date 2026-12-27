@@ -263,17 +263,10 @@ private lemma card_prod_insert_erase_eq_of_eq
       (∏ x ∈ insert b (S.erase a), f x) = ∏ x ∈ S, f x ∧
       insert b (S.erase a) ≠ S := by
   have hb_erase : b ∉ S.erase a := fun h => hb (Finset.mem_of_mem_erase h)
-  have hcard : (insert b (S.erase a)).card = S.card := by
-    rw [Finset.card_insert_of_notMem hb_erase, Finset.card_erase_of_mem ha]
-    exact Nat.sub_add_cancel (Finset.one_le_card.mpr ⟨a, ha⟩)
-  have hprod : (∏ x ∈ insert b (S.erase a), f x) = ∏ x ∈ S, f x := by
-    rw [Finset.prod_insert hb_erase, ← hfab]
+  refine ⟨?_, ?_, fun h => hb (h ▸ Finset.mem_insert_self b _)⟩
+  · rw [Finset.card_insert_of_notMem hb_erase, Finset.card_erase_add_one ha]
+  · rw [Finset.prod_insert hb_erase, ← hfab]
     exact Finset.mul_prod_erase S f ha
-  have hne : insert b (S.erase a) ≠ S := by
-    intro h
-    have : b ∈ insert b (S.erase a) := by simp
-    exact hb (h ▸ this)
-  exact ⟨hcard, hprod, hne⟩
 
 /-- The complex eigenvalues of a real matrix can be listed by decreasing norm, compatibly with the
 characteristic polynomials of all its compounds. -/
@@ -570,20 +563,11 @@ theorem charpoly_splits_of_forall_compound_primitive
     (hprim : ∀ q, 1 ≤ q → q ≤ n → (compound q A).IsPrimitive) :
     A.charpoly.Splits ∧ ∀ t ∈ A.charpoly.roots, 0 < t := by
   obtain ⟨μ, hμ_pos, hfact⟩ := exists_charpoly_eq_prod_of_forall_compound_primitive hprim
-  have hmulti : A.charpoly
-      = ((Finset.univ.val.map μ).map fun a => (X : ℝ[X]) - C a).prod := by
-    rw [hfact, Finset.prod, Multiset.map_map]
-    rfl
-  have hroots : A.charpoly.roots = Finset.univ.val.map μ := by
-    rw [hmulti, Polynomial.roots_multiset_prod_X_sub_C]
-  constructor
-  · rw [Polynomial.splits_iff_card_roots, hroots]
-    have hdeg : A.charpoly.natDegree = n := by simp
-    simp [hdeg]
-  · intro t ht
-    rw [hroots] at ht
-    obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp ht
-    exact hμ_pos i
+  refine ⟨by simp [hfact], fun t ht => ?_⟩
+  obtain ⟨-, h⟩ := Polynomial.mem_roots'.1 ht
+  obtain ⟨i, rfl⟩ : ∃ i, t = μ i := by
+    simpa [hfact, Polynomial.eval_prod, sub_eq_zero, Finset.prod_eq_zero_iff] using h
+  exact hμ_pos i
 
 end Matrix
 

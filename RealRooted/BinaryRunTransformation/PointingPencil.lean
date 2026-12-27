@@ -286,19 +286,14 @@ theorem degreeOf_X_mul_pderiv_le
       P.degreeOf j := by
   classical
   rw [MvPolynomial.degreeOf_le_iff]
-  intro d hd; apply MvPolynomial.monomial_le_degreeOf j
+  refine fun d hd => MvPolynomial.monomial_le_degreeOf j ?_
   rw [MvPolynomial.mem_support_iff] at hd ⊢
-  have himem : i ∈ d.support := by
-    by_contra hi
-    rw [MvPolynomial.coeff_X_mul', ite_eq_right hi] at hd
-    exact hd rfl
-  rw [MvPolynomial.coeff_X_mul', ite_eq_left himem,
-    MvPolynomial.coeff_pderiv] at hd
-  have hle : Finsupp.single i 1 ≤ d := by
-    rw [Finsupp.single_le_iff]
-    exact Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp himem)
-  rw [tsub_add_cancel_of_le hle] at hd
-  intro hzero; simp [hzero] at hd
+  rw [MvPolynomial.coeff_X_mul'] at hd
+  split_ifs at hd with h
+  · rw [MvPolynomial.coeff_pderiv, tsub_add_cancel_of_le (Finsupp.single_le_iff.2
+      (Nat.one_le_iff_ne_zero.2 (Finsupp.mem_support_iff.1 h)))] at hd
+    exact left_ne_zero_of_mul hd
+  · exact absurd rfl hd
 
 theorem binaryRunHomogenizedSource_pointing_scalar
     {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤ n) (t : ℝ)
@@ -503,18 +498,13 @@ theorem degreeOf_binaryRunHomogenizedSource_source_zero_le
   refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun m _ => ?_)
   refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun a ha => ?_)
   refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun b _ => ?_)
-  let c : ℂ := (scalePolynomial t p).coeff m * Nat.choose m a *
-    Nat.choose (n + 1 - m) b
-  by_cases hc : c = 0
-  · simp [c, hc]
+  by_cases hc : (scalePolynomial t p).coeff m * Nat.choose m a * Nat.choose (n + 1 - m) b = (0 : ℂ)
+  · simp [hc]
   rw [MvPolynomial.degreeOf_monomial_eq _ _ hc]
-  have hcoeff : (scalePolynomial t p).coeff m ≠ 0 := by
-    intro h
-    simp [c, h] at hc
-  have hm : m ≤ n := (Polynomial.le_natDegree_of_ne_zero hcoeff).trans
-    ((natDegree_scalePolynomial_le t p).trans hp)
-  simpa [binaryRunSourceIndex] using
-    (Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)).trans hm
+  have hm : m ≤ n := (Polynomial.le_natDegree_of_ne_zero
+    (by simpa using left_ne_zero_of_mul (left_ne_zero_of_mul hc))).trans
+      ((natDegree_scalePolynomial_le t p).trans hp)
+  simpa [binaryRunSourceIndex] using (Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)).trans hm
 
 theorem degreeOf_pderiv_binaryRunHomogenizedSource_source_one_le
     (n : ℕ) (p : ℝ[X]) (t : ℝ) :

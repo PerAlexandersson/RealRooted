@@ -227,17 +227,10 @@ theorem hermiteReal_integral_orthogonal (i j : ℕ) :
       if i = j then
         Real.sqrt (2 * Real.pi) * (i.factorial : ℝ)
       else 0 := by
-  rw [show
-    (∫ x : ℝ,
-      (hermiteReal i).eval x * (hermiteReal j).eval x *
-        hermiteGaussianWeight x) =
-      hermiteGaussianPairing (hermiteReal i) (hermiteReal j) by
-    rw [hermiteGaussianPairing_apply]
-    apply integral_congr_ae
-    filter_upwards with x
-    simp [hermiteGaussianIntegrand, mul_assoc]]
-  rw [hermiteGaussianPairing_apply_eq_favardPairing,
-    hermiteReal_favardPairing_apply]
+  have h := hermiteGaussianPairing_apply_eq_favardPairing (hermiteReal i) (hermiteReal j)
+  rw [hermiteReal_favardPairing_apply, hermiteGaussianPairing_apply] at h
+  simp only [hermiteGaussianIntegrand, eval_mul] at h
+  rw [h]
   split_ifs <;> ring
 
 /-- The squared Gaussian norm of the `n`th real probabilists' Hermite

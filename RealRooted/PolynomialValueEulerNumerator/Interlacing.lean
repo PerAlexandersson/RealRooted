@@ -155,17 +155,10 @@ private lemma all_ge_right_head_of_listInterlaces :
   | [], [], _, _ => by simp
   | s :: ss, r₂ :: rs, r, h => by
       have ht := all_ge_right_head_of_listInterlaces h.2.2
-      constructor
-      · intro x hx
-        rcases List.mem_cons.mp hx with rfl | hx
-        · exact h.1
-        · exact h.1.trans (h.2.1.trans (ht.1 x hx))
-      · intro x hx
-        rcases List.mem_cons.mp hx with rfl | hx
-        · exact le_rfl
-        · rcases List.mem_cons.mp hx with rfl | hx
-          · exact h.1.trans h.2.1
-          · exact (h.1.trans h.2.1).trans (ht.2 x (by simp [hx]))
+      have hrs := h.1.trans h.2.1
+      exact ⟨List.forall_mem_cons.2 ⟨h.1, fun x hx => hrs.trans (ht.1 x hx)⟩,
+        List.forall_mem_cons.2 ⟨le_rfl, List.forall_mem_cons.2 ⟨hrs,
+          fun x hx => hrs.trans (ht.2 x (List.mem_cons_of_mem _ hx))⟩⟩⟩
   | [], _ :: _, _, h => by simp [ListInterlaces] at h
   | _ :: _, [], _, h => by simp [ListInterlaces] at h
 

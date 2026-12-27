@@ -117,15 +117,10 @@ theorem couplingRayCriterion_iff_distance_proportional_endpoints
         (fun t ↦ theta * a ^ 2 + s * t + theta * b ^ 2 * t ^ 2) w ↔
       couplingIntervalDistance (s + 2 * theta * a * b) (j + 2 * a * b) ^ 2 /
         (4 * (j + 2 * a * b)) ≤ w := by
-  rw [couplingRayCriterion_iff_proportional_endpoints ha hb htheta₀ htheta₁ hw]
-  have hcriterion := couplingRayCriterion_quadratic_iff_of_boundary
-    (j₀ := 0) (j₁ := j + 2 * a * b) (j₂ := 0)
-    (s₀ := 0) (s₁ := s + 2 * theta * a * b) (s₂ := 0)
-    hw (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by simp)
-  have hdistance := couplingRayCriterion_quadratic_iff_distance_of_boundary
-    (j₀ := 0) (j₁ := j + 2 * a * b) (j₂ := 0)
-    (s₀ := 0) (s₁ := s + 2 * theta * a * b) (s₂ := 0)
-    hw (by rfl) hh (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by simp)
-  exact hcriterion.symm.trans hdistance
+  rw [couplingRayCriterion_iff_proportional_endpoints ha hb htheta₀ htheta₁ hw,
+    ← couplingRayCriterion_quadratic_iff_of_boundary (j₀ := 0) (j₂ := 0) (s₀ := 0) (s₂ := 0)
+      hw le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl (zero_mul 0)]
+  exact couplingRayCriterion_quadratic_iff_distance_of_boundary (j₀ := 0) (j₂ := 0) (s₀ := 0)
+    (s₂ := 0) hw le_rfl hh le_rfl le_rfl le_rfl le_rfl le_rfl (zero_mul 0)
 
 end RealRooted.OperatorMatrix

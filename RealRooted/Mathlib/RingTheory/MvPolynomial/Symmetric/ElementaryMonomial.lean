@@ -49,18 +49,9 @@ private theorem esymmColumnMultiplicity_cons (q k : ℕ)
         (Nat.sub_lt hkpos Nat.zero_lt_one).trans_le hkq⟩ 1 +
         esymmColumnMultiplicity q s := by
   ext i
-  simp only [esymmColumnMultiplicity_apply, Multiset.count_cons,
-    Finsupp.add_apply, Finsupp.single_apply]
-  by_cases hi : i = ⟨k - 1,
-      (Nat.sub_lt hkpos Nat.zero_lt_one).trans_le hkq⟩
-  · subst i
-    simp [Nat.sub_add_cancel hkpos, Nat.add_comm]
-  · have hik : k ≠ i.val + 1 := by
-      intro h
-      apply hi
-      ext
-      lia
-    simp [Ne.symm hi, Ne.symm hik]
+  simp only [esymmColumnMultiplicity_apply, Multiset.count_cons, Finsupp.add_apply,
+    Finsupp.single_apply, Fin.ext_iff]
+  split_ifs <;> lia
 
 private theorem esymmAlgHomMonomial_esymmColumnMultiplicity
     (q : ℕ) (s : Multiset ℕ)
@@ -73,11 +64,7 @@ private theorem esymmAlgHomMonomial_esymmColumnMultiplicity
       simp
   | @cons k s ih =>
       have hkpos : 0 < k := hspos k (by simp)
-      have hkq : k ≤ q := hsq k (by simp)
-      let i : Fin q :=
-        ⟨k - 1, (Nat.sub_lt hkpos Nat.zero_lt_one).trans_le hkq⟩
-      rw [esymmColumnMultiplicity_cons q k s hkpos hkq,
-        esymmAlgHomMonomial_add,
+      rw [esymmColumnMultiplicity_cons q k s hkpos (hsq k (by simp)), esymmAlgHomMonomial_add,
         esymmAlgHomMonomial_single_one,
         ih (fun l hl ↦ hspos l (by simp [hl])) (fun l hl ↦ hsq l (by simp [hl]))]
       simp [Nat.sub_add_cancel hkpos]

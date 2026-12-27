@@ -247,12 +247,8 @@ lemma eval_derivative_univPoly (z : Fin n → ℂ) (j : Fin n) (q : MvPolynomial
   have : ∏ l, z l ^ ((d - Finsupp.single j 1 : Fin n →₀ ℕ) l) =
       z j ^ (d j - 1) * ∏ l, (if l = j then 1 else z l ^ d l) := by
     rw [← prod_ite_factor]
-    refine Finset.prod_congr rfl fun l _ => ?_
-    by_cases hl : l = j
-    · subst hl; simp
-    · simp [hl, Finsupp.single_eq_of_ne hl]
-  rw [this]
-  simp only [map_mul, map_natCast, Complex.coe_algebraMap]
+    exact Finset.prod_congr rfl fun l _ => by by_cases hl : l = j <;> simp_all
+  simp only [this, map_mul, map_natCast, Complex.coe_algebraMap]
   ring
 
 theorem Stable.pderiv {p : MvPolynomial (Fin n) ℝ} (hp : Stable p) (j : Fin n)

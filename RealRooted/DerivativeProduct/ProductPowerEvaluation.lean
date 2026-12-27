@@ -83,23 +83,11 @@ private theorem eval_eq_zero_of_nonpos_of_pos_left {w : ℝ[X]} {e : ℝ}
 Thus no additional endpoint-root hypothesis is needed in applications of the count formulas. -/
 theorem eval_endpoints_eq_zero_of_nonpos_set_Icc {w : ℝ[X]} {u v : ℝ} (huv : u ≤ v)
     (hW : {x : ℝ | w.eval x ≤ 0} = Set.Icc u v) : w.eval u = 0 ∧ w.eval v = 0 := by
-  have hleft : w.eval u ≤ 0 := by
-    change u ∈ {x : ℝ | w.eval x ≤ 0}
-    rw [hW]
-    exact ⟨le_rfl, huv⟩
-  have hright : w.eval v ≤ 0 := by
-    change v ∈ {x : ℝ | w.eval x ≤ 0}
-    rw [hW]
-    exact ⟨huv, le_rfl⟩
-  constructor
-  · apply eval_eq_zero_of_nonpos_of_pos_left hleft
-    intro x hxu
-    exact lt_of_not_ge fun hx ↦ (not_le.mpr hxu)
-      (show x ∈ Set.Icc u v by rw [← hW]; exact hx).1
-  · apply eval_eq_zero_of_nonpos_of_pos_right hright
-    intro x hvx
-    exact lt_of_not_ge fun hx ↦ (not_le.mpr hvx)
-      (show x ∈ Set.Icc u v by rw [← hW]; exact hx).2
+  have h x : w.eval x ≤ 0 ↔ x ∈ Set.Icc u v := Set.ext_iff.mp hW x
+  exact ⟨eval_eq_zero_of_nonpos_of_pos_left ((h u).2 ⟨le_rfl, huv⟩) fun x hxu =>
+      lt_of_not_ge fun hx => ((h x).1 hx).1.not_gt hxu,
+    eval_eq_zero_of_nonpos_of_pos_right ((h v).2 ⟨huv, le_rfl⟩) fun x hvx =>
+      lt_of_not_ge fun hx => ((h x).1 hx).2.not_gt hvx⟩
 
 /-- The finite endpoint of a right-bounded polynomial sublevel ray is a zero. -/
 theorem eval_eq_zero_of_nonpos_set_Iic {w : ℝ[X]} {v : ℝ}

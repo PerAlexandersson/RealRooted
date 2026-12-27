@@ -60,19 +60,11 @@ theorem elementarySymmetricTriangle_succ_succ
     elementarySymmetricTriangle w (n + 1) (k + 1) =
       elementarySymmetricTriangle w n k +
         w n * elementarySymmetricTriangle w n (k + 1) := by
-  by_cases hk : k ≤ n
-  · by_cases hkn : k = n
-    · subst k
-      simp [elementarySymmetricTriangle, elementarySymmetricPrefix_zero]
-    · have hklt : k < n := lt_of_le_of_ne hk hkn
-      have hdegree : n + 1 - (k + 1) = (n - (k + 1)) + 1 := by lia
-      simp only [elementarySymmetricTriangle_apply, ite_eq_left hk,
-        ite_eq_left (by lia : k + 1 ≤ n + 1), ite_eq_left (by lia : k + 1 ≤ n)]
-      rw [hdegree, elementarySymmetricPrefix_succ]
-      congr 2
-      lia
-  · have hnk : n < k := Nat.lt_of_not_ge hk
-    simp [elementarySymmetricTriangle, hk, show ¬k + 1 ≤ n by lia,
+  rcases lt_trichotomy k n with hk | rfl | hk
+  · simp [elementarySymmetricTriangle, hk.le, Nat.succ_le_of_lt hk, elementarySymmetricPrefix_succ,
+      show n - k = n - (k + 1) + 1 by lia]
+  · simp [elementarySymmetricTriangle]
+  · simp [elementarySymmetricTriangle, show ¬k ≤ n by lia, show ¬k + 1 ≤ n by lia,
       show ¬k + 1 ≤ n + 1 by lia]
 
 /-- Leading finite truncation of `elementarySymmetricTriangle`. -/

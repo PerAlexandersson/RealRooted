@@ -141,23 +141,17 @@ private theorem isSimpleRealRooted_factorialJensenPolynomial_one (n : ℕ) :
 Kabluchko–Marynych (2026), arXiv:2611.40129, Proposition 3.1. -/
 theorem hasSimpleRoots_modifiedLaguerre_of_mem_Icc (n : ℕ) {s : ℝ}
     (hs : s ∈ Icc 1 2) : HasSimpleRoots (modifiedLaguerre n s) := by
-  have hne : modifiedLaguerre n s ≠ 0 := by
-    intro hz
-    have hc := modifiedLaguerre_eval_zero n s
-    rw [hz, eval_zero] at hc
-    exact zero_ne_one hc
+  have hne : modifiedLaguerre n s ≠ 0 := fun hz => by
+    simpa [hz] using modifiedLaguerre_eval_zero n s
   intro r hr
-  have hmem := (mem_roots hne).mpr hr
-  have hrpos := roots_modifiedLaguerre_pos n s r hmem
-  have hn : 1 ≤ n := by
-    have hd := Polynomial.natDegree_pos_of_eval₂_root hne (RingHom.id ℝ) hr (fun _ hx => hx)
-    rw [natDegree_modifiedLaguerre] at hd
-    lia
-  have hderiv := eval_derivative_modifiedLaguerre_ne_zero hn hs.1 hs.2 hrpos hr
-  have hpos := (rootMultiplicity_pos hne).mpr hr
-  by_contra hmult
-  have htwo : 1 < (modifiedLaguerre n s).rootMultiplicity r := by lia
-  exact hderiv ((one_lt_rootMultiplicity_iff_isRoot hne).mp htwo).2.eq_zero
+  have hn : 0 < n := by
+    simpa [natDegree_modifiedLaguerre] using
+      natDegree_pos_of_eval₂_root hne (RingHom.id ℝ) hr (fun _ hx => hx)
+  have hderiv := eval_derivative_modifiedLaguerre_ne_zero hn hs.1 hs.2
+    (roots_modifiedLaguerre_pos n s r ((mem_roots hne).mpr hr)) hr
+  exact le_antisymm
+    (not_lt.1 fun h => hderiv ((one_lt_rootMultiplicity_iff_isRoot hne).mp h).2.eq_zero)
+    ((rootMultiplicity_pos hne).mpr hr)
 
 private theorem continuous_eval_map_modifiedLaguerre (n : ℕ) (z : ℂ) :
     Continuous (fun s : ℝ => ((modifiedLaguerre n s).map Complex.ofRealHom).eval z) := by

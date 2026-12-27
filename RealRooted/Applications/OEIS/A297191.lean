@@ -253,15 +253,10 @@ theorem eval_div_pow_polynomial (x : ℝ) (hx : x ≠ 0) (n : ℕ) :
         ((1 + 3 * x + x ^ 2) / x) n := by
   have hnormalized := LinearRecurrence.quadraticRescale_isSolution hx
     (evalSequence_isSolution x)
-  have hnormalized' :
-      (LinearRecurrence.quadratic
-        (2 * ((1 + 4 * x + x ^ 2) / (2 * x))) (-1)).IsSolution
-        (LinearRecurrence.quadraticRescale x
-          (fun k ↦ (polynomial k).eval x)) := by
-    convert hnormalized using 1
-    · field_simp [hx]
-  have hclosed := congrFun
-    (LinearRecurrence.isSolution_eq_quadraticChebyshevSolution hnormalized') n
+  have hclosed := congrFun (LinearRecurrence.isSolution_eq_quadraticChebyshevSolution
+    (t := (1 + 4 * x + x ^ 2) / (2 * x)) (by
+      convert hnormalized using 1
+      field_simp)) n
   simpa only [LinearRecurrence.quadraticRescale, polynomial, eval_one, one_div,
     pow_zero, pow_one, div_one, eval_add, eval_mul, eval_ofNat, eval_X,
     eval_pow] using hclosed

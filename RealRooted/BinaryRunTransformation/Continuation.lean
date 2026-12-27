@@ -534,15 +534,9 @@ private theorem coeff_zero_binaryRunTransform {n : ℕ} {p : ℝ[X]}
       (binaryRunPolynomial n m).coeff 0 = if m = 0 then 1 else 0 := by
     by_cases hm : m = 0
     · simp [hm]
-    · simp only [binaryRunPolynomial, hm, ite_false]
-      rw [Polynomial.finsetSum_coeff]
-      apply Finset.sum_eq_zero
-      intro k hk
-      rw [Polynomial.coeff_monomial]
-      have hk0 : k ≠ 0 := by
-        have : 1 ≤ k := (Finset.mem_Icc.mp hk).1
-        lia
-      simp [hk0]
+    · simp only [binaryRunPolynomial, hm, ite_false, Polynomial.finsetSum_coeff]
+      exact Finset.sum_eq_zero fun k hk => by
+        simp [Nat.pos_iff_ne_zero.1 (Finset.mem_Icc.1 hk).1]
   rw [coeff_binaryRunTransform_eq_sum_range hpdeg]
   simp_rw [hbasis]
   simp

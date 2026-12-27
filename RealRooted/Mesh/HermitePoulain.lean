@@ -73,13 +73,9 @@ theorem finiteDifferenceOp_mul :
         finiteDifferenceOp_monomial, finiteDifferenceOp_monomial, finiteDifferenceOp_monomial,
         add_comp, mul_add]
     | monomial m b =>
-      have hcomp : (X - C ((m : ℝ) * α)).comp (X - C ((n : ℝ) * α)) =
-          X - C (((n + m : ℕ) : ℝ) * α) := by
-        simp only [sub_comp, X_comp, C_comp, Nat.cast_add, add_mul, C_add]
-        ring
       simp only [monomial_mul_monomial, finiteDifferenceOp_monomial, mul_comp, C_comp,
-        comp_assoc, hcomp]
-      rw [C_mul, mul_assoc]
+        comp_assoc, sub_comp, X_comp, Nat.cast_add, add_mul, C_add, C_mul]
+      ring_nf
 
 /-- The symbol `X - C r` gives `p(x - α) - r p(x)`. -/
 theorem finiteDifferenceOp_X_sub_C (r : ℝ) :

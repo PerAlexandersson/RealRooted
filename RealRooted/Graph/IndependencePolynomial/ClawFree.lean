@@ -144,14 +144,10 @@ theorem compatible_weighted_deleteClosedNeighborSupport_pair_of_commonClosedNeig
         (deleteClosedNeighborSupport G S u) wt)
       (X * weightedIndepPolyOn G
         (deleteClosedNeighborSupport G S v) wt) := by
-  let H := S \ commonClosedNeighborSetOn G S u v
-  have hp := hPair
-    (hG.neighborSetOn_sdiff_commonClosedNeighbor_simplicial huv)
-    (hG.neighborSetOn_sdiff_commonClosedNeighbor_simplicial_right huv)
-  simpa [H,
-    sdiff_commonClosedNeighbor_sdiff_neighborSetOn_eq_deleteClosedNeighborSupport G huv,
+  simpa [sdiff_commonClosedNeighbor_sdiff_neighborSetOn_eq_deleteClosedNeighborSupport G huv,
     sdiff_commonClosedNeighbor_sdiff_neighborSetOn_eq_deleteClosedNeighborSupport_right G huv]
-    using Compatible.X_mul hp
+    using (hPair (hG.neighborSetOn_sdiff_commonClosedNeighbor_simplicial huv)
+      (hG.neighborSetOn_sdiff_commonClosedNeighbor_simplicial_right huv)).X_mul
 
 /-- Weighted adjacent-neighbor case of the vertex-deletion compatibility
 lemma. The recurrence coefficient is the weight of the expanded vertex. -/

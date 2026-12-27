@@ -105,20 +105,12 @@ theorem eulerInsertionStep_degree_pos
     (hpdeg : p.natDegree ≤ d) (hp_pos : HasPosLeadingCoeff p) :
     (eulerInsertionStep c d p).natDegree = p.natDegree + 1 ∧
       HasPosLeadingCoeff (eulerInsertionStep c d p) := by
-  have hfactor : 0 < (d : ℝ) + 1 - p.natDegree := by
-    have hcast : (p.natDegree : ℝ) ≤ d := Nat.cast_le.mpr hpdeg
-    linarith
-  have hcoeff :
-      0 < (eulerInsertionStep c d p).coeff (p.natDegree + 1) := by
-    rw [coeff_eulerInsertionStep_succ, coeff_eq_zero_of_natDegree_lt (by lia)]
-    simp only [mul_zero, zero_add]
-    change 0 < ((d : ℝ) + 1 - p.natDegree) * p.leadingCoeff
-    exact mul_pos hfactor hp_pos
-  have hdeg : (eulerInsertionStep c d p).natDegree = p.natDegree + 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero
-      (natDegree_eulerInsertionStep_le c d p) hcoeff.ne'
-  refine ⟨hdeg, ?_⟩
-  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
+  have hcoeff : 0 < (eulerInsertionStep c d p).coeff (p.natDegree + 1) := by
+    rw [coeff_eulerInsertionStep_succ, coeff_eq_zero_of_natDegree_lt (by lia), mul_zero, zero_add]
+    exact mul_pos (by linarith [(Nat.cast_le (α := ℝ)).mpr hpdeg]) hp_pos
+  have hdeg := natDegree_eq_of_le_of_coeff_ne_zero (natDegree_eulerInsertionStep_le c d p)
+    hcoeff.ne'
+  exact ⟨hdeg, by rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]⟩
 
 /-- Nonnegative boundary and coefficient weights preserve coefficient
 nonnegativity up to the declared degree bound. -/

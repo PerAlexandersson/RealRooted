@@ -181,16 +181,8 @@ private theorem factorialHadamardProduct_interl_of_weightedSum_right {f g p : �
     (hnn : ∀ ap ∈ l, HasNonnegCoeffs (factorialHadamardProduct ap.2 p)) :
     Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p) := by
   rw [hf, factorialHadamardProduct_weightedSum_left]
-  apply interl_weightedSum_right_of_nonneg
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hnonneg ap0 hap0
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hinterl ap0 hap0
-  · intro ap hap
-    obtain ⟨ap0, hap0, rfl⟩ := List.mem_map.mp hap
-    exact hnn ap0 hap0
+  exact interl_weightedSum_right_of_nonneg _ _ (List.forall_mem_map.2 hnonneg)
+    (List.forall_mem_map.2 hinterl) (List.forall_mem_map.2 hnn)
 
 /-- Theorem 12(b) reducer after Lemma 7 has expanded the left input into
 Krein summands of the right input. -/

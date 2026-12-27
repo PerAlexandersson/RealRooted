@@ -333,16 +333,11 @@ theorem StrictInterl.mul_X_sub_C_both {f g : ℝ[X]} (h : StrictInterl f g) (r :
     hss.orderedInsert _ _, hrs.orderedInsert _ _, ?_, ?_, ?_⟩
   · exact coe_orderedInsert_eq_roots_mul_X_sub_C hf.1 hss_eq r
   · exact coe_orderedInsert_eq_roots_mul_X_sub_C hg.1 hrs_eq r
-  · rcases hcase with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
-    · refine Or.inl ⟨?_, listInterlaces_orderedInsert hlen hint r⟩
-      rw [List.orderedInsert_length (r := (· ≤ ·)) ss r,
-        List.orderedInsert_length (r := (· ≤ ·)) rs r]
-      lia
-    · exact Or.inr ⟨by
-        rw [List.orderedInsert_length (r := (· ≤ ·)) ss r,
-          List.orderedInsert_length (r := (· ≤ ·)) rs r]
-        lia,
-        listAlternates_orderedInsert hlen halt r⟩
+  · have hs := List.orderedInsert_length (r := (· ≤ ·)) ss r
+    have hr := List.orderedInsert_length (r := (· ≤ ·)) rs r
+    rcases hcase with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
+    · exact Or.inl ⟨by lia, listInterlaces_orderedInsert hlen hint r⟩
+    · exact Or.inr ⟨by lia, listAlternates_orderedInsert hlen halt r⟩
 
 /-- Cancelling a common affine factor preserves strict interlacing. -/
 theorem StrictInterl.of_mul_X_sub_C_both {f g : ℝ[X]} {r : ℝ}

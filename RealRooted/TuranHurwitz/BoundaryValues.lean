@@ -85,21 +85,17 @@ theorem shiftedVariable_mul_derivative_pow (c : Parameters) (j : ℕ) :
 theorem family_eq_monomial_rising (c : Parameters) (ha : c.a₁ = 0) (he : c.a₂ = 0)
     (hb : c.b₁ ≠ 0) (j : ℕ) :
     family c j = C (c.b₁ ^ j * rising ((c.b₁ + c.b₂) / c.b₁) j) * shiftedVariable c ^ j := by
-  let d := (c.b₁ + c.b₂) / c.b₁
-  have hscalar : c.b₁ * d = c.b₁ + c.b₂ := by dsimp [d]; field_simp
-  have hC := congrArg (Polynomial.C (R := ℝ)) hscalar
-  simp only [map_mul, map_add] at hC
-  change family c j = C (c.b₁ ^ j * rising d j) * shiftedVariable c ^ j
+  generalize hd : (c.b₁ + c.b₂) / c.b₁ = d
+  have hC : C c.b₁ * C d = C c.b₁ + C c.b₂ := by rw [← C_mul, ← C_add, ← hd, mul_div_cancel₀ _ hb]
   induction j with
   | zero => simp
   | succ j ih =>
       rw [family, ha, he, ih, derivative_mul, derivative_C, zero_mul, zero_add,
         rising_succ, pow_succ c.b₁]
       simp only [map_zero, zero_add, map_mul, map_add, map_pow]
-      have hpower := shiftedVariable_mul_derivative_pow c j
       linear_combination
         (C c.b₁ ^ j * C (rising d j) * C c.b₁ * shiftedVariable c *
-          (1 - C c.tau * shiftedVariable c)) * hpower -
+          (1 - C c.tau * shiftedVariable c)) * shiftedVariable_mul_derivative_pow c j -
         (C c.b₁ ^ j * C (rising d j) * shiftedVariable c ^ (j + 1)) * hC
 
 /-- The monomial-boundary rows have geometrically scaled rising values at every point. -/

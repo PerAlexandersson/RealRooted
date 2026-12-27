@@ -88,22 +88,12 @@ including positions above the support and the constant row. -/
 theorem coeff_generatingFunction (n : ℕ) : coeff n generatingFunction = polynomial n := by
   rw [coeff_generatingFunction_eq_section]
   ext k
-  have hterm (j : ℕ) :
-      (coeff n ((-1 : PowerSeries (Polynomial ℝ)) ^ (n - j) *
-        NarayanaSeries.kernel ^ j)).coeff k =
-        if k ≤ n then
-          (-1 : ℝ) ^ (n - j) * (j.choose (n - k) : ℝ) * (j.choose k : ℝ) else 0 := by
-    have hs : (-1 : PowerSeries (Polynomial ℝ)) ^ (n - j) =
-        C (Polynomial.C ((-1 : ℝ) ^ (n - j))) := by
-      simp only [map_pow, map_neg, map_one]
-    rw [hs, coeff_C_mul, Polynomial.coeff_C_mul,
-      NarayanaSeries.coeff_coeff_kernel_pow]
-    split_ifs <;> ring
-  simp only [map_sum, Polynomial.finsetSum_coeff, hterm]
+  simp only [show ∀ m : ℕ, (-1 : PowerSeries (Polynomial ℝ)) ^ m =
+      C (Polynomial.C ((-1 : ℝ) ^ m)) by simp, map_sum, Polynomial.finsetSum_coeff, coeff_C_mul,
+    Polynomial.coeff_C_mul, NarayanaSeries.coeff_coeff_kernel_pow]
   by_cases hk : k ≤ n
-  · simp only [ite_eq_left hk, coeff_polynomial n k hk, coefficient]
-  · simp only [ite_eq_right hk, Finset.sum_const_zero,
-      coeff_polynomial_eq_zero n k (by lia)]
+  · simp [hk, coeff_polynomial n k hk, coefficient, mul_assoc, mul_comm]
+  · simp [hk, coeff_polynomial_eq_zero n k (by lia)]
 
 /-- The derivative of the Lagrange branch has the square-root denominator. -/
 private theorem squareRoot_mul_derivative_series :

@@ -163,21 +163,10 @@ lemma hasPosLeadingCoeff_xSubQuadraticQuadratic (a b c d μ : ℝ) :
     HasPosLeadingCoeff
       (X * ((X - C a) * (X - C b)) -
         C μ * ((X - C c) * (X - C d))) := by
-  have hquad_pos : HasPosLeadingCoeff ((X - C a) * (X - C b)) :=
-    (hasPosLeadingCoeff_X_sub_C a).mul (hasPosLeadingCoeff_X_sub_C b)
-  have hleft_pos : HasPosLeadingCoeff (X * ((X - C a) * (X - C b))) :=
-    hquad_pos.X_mul
-  have hleft_deg : (X * ((X - C a) * (X - C b))).natDegree = 3 := by compute_degree <;> norm_num
-  have hdeg_lt : (C μ * ((X - C c) * (X - C d))).natDegree <
-      (X * ((X - C a) * (X - C b))).natDegree := by
-    rw [hleft_deg]
-    compute_degree
-    norm_num
-  unfold HasPosLeadingCoeff at hleft_pos ⊢
-  have hdegree_lt : degree (C μ * ((X - C c) * (X - C d))) <
-      degree (X * ((X - C a) * (X - C b))) :=
-    degree_lt_degree hdeg_lt
-  rwa [leadingCoeff_sub_of_degree_lt hdegree_lt]
+  have h3 : (X * ((X - C a) * (X - C b))).natDegree = 3 := by compute_degree <;> norm_num
+  have h2 : (C μ * ((X - C c) * (X - C d))).natDegree ≤ 2 := by compute_degree
+  exact hasPosLeadingCoeff_of_monic (Monic.sub_of_left
+    (monic_X.mul ((monic_X_sub_C a).mul (monic_X_sub_C b))) (degree_lt_degree (by lia)))
 
 /-- Evaluation form of the normalized quadratic/quadratic x-subtraction leaf. -/
 lemma eval_xSubQuadraticQuadratic (a b c d μ x : ℝ) :

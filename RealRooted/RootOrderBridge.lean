@@ -296,15 +296,10 @@ theorem count_gt_diff_le_one_of_count_le_two
       ((M.filter (x < ·)).card : ℤ) - (N.filter (x < ·)).card ≤ 1 ∧
       ((N.filter (x < ·)).card : ℤ) - (M.filter (x < ·)).card ≤ 1 := by
   intro x
-  have hpartM := Multiset.card_filter_le_add_card_filter_gt M x
-  have hpartN := Multiset.card_filter_le_add_card_filter_gt N x
-  have hMcard : (M.filter (· ≤ x)).card + (M.filter (x < ·)).card = d := by simp_all
-  have hNcard : (N.filter (· ≤ x)).card + (N.filter (x < ·)).card = d + 1 := by simp_all
-  have : ((M.filter (· ≤ x)).card : ℤ) + (M.filter (x < ·)).card = d := by grind
-  have hNcardz :
-      ((N.filter (· ≤ x)).card : ℤ) + (N.filter (x < ·)).card = d + 1 := by grind
-  have hlower := hcount x
-  grind
+  have := Multiset.card_filter_le_add_card_filter_gt M x
+  have := Multiset.card_filter_le_add_card_filter_gt N x
+  have := hcount x
+  lia
 
 /-- Succ-degree root crossing from the more analytic upper-threshold count
 bound.

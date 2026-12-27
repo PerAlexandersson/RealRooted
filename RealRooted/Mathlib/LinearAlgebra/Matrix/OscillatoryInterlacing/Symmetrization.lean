@@ -82,21 +82,8 @@ private theorem charpoly_diagonal_conjugate {n : Type*} [Fintype n] [DecidableEq
     (T : Matrix n n ℝ) (d : n → ℝ) (hd : ∀ i, d i ≠ 0) :
     (Matrix.diagonal (fun i ↦ (d i)⁻¹) * T * Matrix.diagonal d).charpoly =
       T.charpoly := by
-  let D := Matrix.diagonal d
-  let Dinv := Matrix.diagonal (fun i ↦ (d i)⁻¹)
-  have hcancel : D * Dinv = 1 := by
-    rw [Matrix.diagonal_mul_diagonal]
-    ext i j
-    by_cases hij : i = j
-    · subst j
-      simp [hd i]
-    · simp [hij]
-  calc
-    (Matrix.diagonal (fun i ↦ (d i)⁻¹) * T * Matrix.diagonal d).charpoly =
-        (Dinv * T * D).charpoly := rfl
-    _ = (D * (Dinv * T)).charpoly := Matrix.charpoly_mul_comm _ _
-    _ = ((D * Dinv) * T).charpoly := by rw [Matrix.mul_assoc]
-    _ = T.charpoly := by rw [hcancel, Matrix.one_mul]
+  rw [Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, Matrix.diagonal_mul_diagonal]
+  simp [hd]
 
 private theorem symmetrizeTridiagonal_charpoly {N : ℕ}
     (T : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)

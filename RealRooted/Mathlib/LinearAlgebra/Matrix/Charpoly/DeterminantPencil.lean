@@ -49,20 +49,14 @@ theorem det_map_add_X_smul_of_mul_eq_one
     (M B L S : Matrix n n R) (hMB : M * B = 1) :
     det (M.map C + (X : R[X]) • (S * L * S).map C) =
       C M.det * det (1 + (X : R[X]) • (S * B * S * L).map C) := by
-  have hmul :
-      M.map C * (1 + (X : R[X]) • (B * S * L * S).map C) =
-        M.map C + (X : R[X]) • (S * L * S).map C := by
-    rw [Matrix.mul_add, Matrix.mul_one, Matrix.mul_smul, ← Matrix.map_mul]
-    congr 2
-    simp only [← Matrix.mul_assoc, hMB, Matrix.one_mul]
-  have hrotate :
-      det (1 + (X : R[X]) • (B * S * L * S).map C) =
-        det (1 + (X : R[X]) • (S * B * S * L).map C) := by
-    simpa only [Matrix.map_mul, Matrix.mul_assoc, Matrix.smul_mul, Matrix.mul_smul] using
-      det_one_add_mul_comm ((X : R[X]) • (B * S * L).map C) (S.map C)
-  rw [← hmul, Matrix.det_mul, hrotate]
+  have hmul : M.map C * (1 + (X : R[X]) • (B * S * L * S).map C) =
+      M.map C + (X : R[X]) • (S * L * S).map C := by
+    simp [Matrix.mul_add, ← Matrix.map_mul, ← Matrix.mul_assoc, hMB]
+  rw [← hmul, Matrix.det_mul]
   congr 1
-  exact (C.map_det M).symm
+  · exact (C.map_det M).symm
+  · simpa only [Matrix.map_mul, Matrix.mul_assoc, Matrix.smul_mul, Matrix.mul_smul] using
+      det_one_add_mul_comm ((X : R[X]) • (B * S * L).map C) (S.map C)
 
 /-- Factoring the variable coefficient of an affine determinant pencil gives
 an ordinary characteristic-polynomial pencil. -/
