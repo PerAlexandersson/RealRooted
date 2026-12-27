@@ -23,19 +23,11 @@ theorem weightedDerivativeKernel_sum_eq_zero_of_recurrence
         ((j : R) + κ * (n + 1 - j : ℕ)) * h (n + 1 - j) * q j)
     (i : ℕ) :
     ∑ j ∈ Finset.range (i + 2), weightedDerivativeKernel κ h i j * q j = 0 := by
-  have hs :
-      (∑ j ∈ Finset.range (i + 2), weightedDerivativeKernel κ h i j * q j) =
-        ∑ j ∈ Finset.range (i + 2),
-          ((j : R) + κ * (i + 1 - j : ℕ)) * h (i + 1 - j) * q j := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hj' : j ≤ i + 1 := by have := Finset.mem_range.mp hj; lia
-    simp [weightedDerivativeKernel, hj']
-  rw [hs, show i + 2 = (i + 1) + 1 by lia, Finset.sum_range_succ]
-  simp only [Nat.sub_self, Nat.cast_zero, mul_zero, add_zero, hzero, mul_one]
-  simp only [Nat.cast_add, Nat.cast_one]
-  rw [hq]
-  exact add_neg_cancel _
+  rw [Finset.sum_range_succ, Finset.sum_congr rfl (g := fun j : ℕ =>
+    ((j : R) + κ * (i + 1 - j : ℕ)) * h (i + 1 - j) * q j) fun j hj => ?_]
+  · simp [weightedDerivativeKernel, hzero]
+    linear_combination hq i
+  · simp [weightedDerivativeKernel, (Finset.mem_range.mp hj).le]
 
 /-- Multiplying coefficient number `k` by `(-1)^k` corresponds to changing
 the formal variable's sign. The same sign change preserves annihilation of

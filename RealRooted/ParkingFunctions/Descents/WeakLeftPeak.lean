@@ -95,17 +95,7 @@ theorem weakLeftPeakNumberFromDescentSet_extend_last {r : ℕ}
         if h ∧ Fin.last r ∉ D then 1 else 0 := by
   unfold weakLeftPeakNumberFromDescentSet
   rw [weakLeftPeakSetFromDescentSet_extend_last]
-  by_cases hnew : h ∧ Fin.last r ∉ D
-  · simp only [ite_eq_left hnew]
-    have hdisjoint : Disjoint
-        ((weakLeftPeakSetFromDescentSet D).map Fin.castSuccEmb)
-        {Fin.last (r + 1)} := by
-      rw [Finset.disjoint_singleton_right]
-      simp [Fin.castSucc_ne_last]
-    rw [Finset.card_union_of_disjoint hdisjoint, Finset.card_map,
-      Finset.card_singleton]
-  · simp only [ite_eq_right hnew, Finset.union_empty, Finset.card_map,
-      Nat.add_zero]
+  split_ifs <;> simp [Fin.castSucc_ne_last]
 
 /-- Weak left peaks of a nonempty word. -/
 def weakLeftPeakSet {n : ℕ} {α : Type*} [LT α]

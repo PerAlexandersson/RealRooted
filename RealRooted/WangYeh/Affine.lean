@@ -33,21 +33,14 @@ private theorem wangYehAffineFactor_stable
     IsUpperHalfPlaneStable
       (C ((b : ℂ) - Complex.I * d) * X + C ((a : ℂ) - Complex.I * c)) := by
   intro z hz hzero
-  have hre : b * z.re + d * z.im + a = 0 := by
-    have hre' := congrArg Complex.re hzero
-    norm_num [Complex.mul_re, Complex.mul_im] at hre' ⊢
-    linarith
-  have him : b * z.im - d * z.re - c = 0 := by
-    have him' := congrArg Complex.im hzero
-    norm_num [Complex.mul_re, Complex.mul_im] at him' ⊢
-    linarith
+  have hre := congrArg Complex.re hzero
+  have him := congrArg Complex.im hzero
+  norm_num [Complex.mul_re, Complex.mul_im] at hre him
   have hcombined : (b ^ 2 + d ^ 2) * z.im + a * d - b * c = 0 := by
     linear_combination b * him + d * hre
   rcases hbd with hb | hd
-  · have hb_sq : 0 < b ^ 2 := sq_pos_of_ne_zero hb
-    nlinarith [sq_nonneg d]
-  · have hd_sq : 0 < d ^ 2 := sq_pos_of_ne_zero hd
-    nlinarith [sq_nonneg b]
+  · nlinarith [sq_pos_of_ne_zero hb, sq_nonneg d]
+  · nlinarith [sq_pos_of_ne_zero hd, sq_nonneg b]
 
 /-- **Wang--Yeh affine criterion.** Let `g` precede `f`, with both leading
 coefficients positive. If `b * c ≤ a * d`, then

@@ -75,20 +75,12 @@ theorem trace_adjugate_firstOrderSchurVariation
     ((G.map (eval r)).adjugate * firstOrderSchurVariation G r).trace =
       2 * r * G.det.derivative.eval r -
         2 * (∑ i : Fin k, (i.val : K)) * G.det.eval r := by
-  let A := G.map (eval r)
-  let J : Matrix (Fin k) (Fin k) K := diagonal fun i => (i.val : K)
-  have he : A.det = G.det.eval r := (RingHom.map_det (evalRingHom r) G).symm
+  have he : (G.map (eval r)).det = G.det.eval r := (RingHom.map_det (evalRingHom r) G).symm
   rw [firstOrderSchurVariation_eq, Matrix.mul_sub, Matrix.mul_sub, Matrix.mul_smul,
-    trace_sub, trace_sub, trace_smul]
-  change 2 * r * (A.adjugate * G.map (fun p => p.derivative.eval r)).trace -
-    (A.adjugate * (J * A)).trace - (A.adjugate * (A * J)).trace = _
-  have hleft : (A.adjugate * (J * A)).trace = A.det * J.trace := by
-    rw [← Matrix.mul_assoc, trace_mul_cycle, mul_adjugate,
-      Matrix.smul_mul, one_mul, trace_smul, smul_eq_mul]
-  have hright : (A.adjugate * (A * J)).trace = A.det * J.trace := by
-    rw [← Matrix.mul_assoc, adjugate_mul, Matrix.smul_mul, one_mul, trace_smul, smul_eq_mul]
-  rw [hleft, hright, ← eval_derivative_det_eq_trace, he]
-  simp only [J, trace_diagonal]
+    trace_sub, trace_sub, trace_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+    trace_mul_cycle _ (diagonal _), mul_adjugate, adjugate_mul, Matrix.map_map, Function.comp_def,
+    ← eval_derivative_det_eq_trace]
+  simp [trace_diagonal, he]
   ring
 
 /-- Exact radial normalization cancels the diagonal correction. This is the

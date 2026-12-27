@@ -278,23 +278,16 @@ def VeroneseLinearFactorMatrixDescHas2x2 (r : ℕ) (a : ℝ) : Prop :=
 theorem veroneseLinearFactorMatrixDesc_has2x2_one (a : ℝ) :
     VeroneseLinearFactorMatrixDescHas2x2 1 a := by
   intro i₁ i₂ j₁ j₂ _ _ s t hs _
-  fin_cases i₁
-  fin_cases i₂
-  fin_cases j₁
-  fin_cases j₂
-  have hlin : ((C s * X + C (t + 1) : ℝ[X]) ≠ 0 ∧ (C s * X + C (t + 1) : ℝ[X]).Splits) :=
-    isRealRooted_affine_factor (s := s) (t := t + 1) hs
-  have hxpa : ((X + C a : ℝ[X]) ≠ 0 ∧ (X + C a : ℝ[X]).Splits) := by
+  fin_cases i₁, i₂, j₁, j₂
+  obtain ⟨h₁, h₂⟩ := isRealRooted_affine_factor (s := s) (t := t + 1) hs
+  obtain ⟨h₃, h₄⟩ : (X + C a : ℝ[X]) ≠ 0 ∧ (X + C a : ℝ[X]).Splits := by
     simpa using isRealRooted_affine_factor (s := 1) (t := a) zero_lt_one
-  have hrr : (((C s * X + C (t + 1)) * (X + C a) : ℝ[X]) ≠ 0 ∧
-    ((C s * X + C (t + 1)) * (X + C a) : ℝ[X]).Splits) :=
-    isRealRooted_mul hlin.1 hlin.2 hxpa.1 hxpa.2
   have hfactor :
       ((C s * X + C t) * (C a + X) + (C a + X) : ℝ[X]) =
         (C s * X + C (t + 1)) * (X + C a) := by
     grind
   simpa [veroneseLinearFactorRowDesc, oneSupportSeq, hfactor] using
-    (Interl.refl fun _ => hrr.2)
+    (Interl.refl fun _ => (isRealRooted_mul h₁ h₂ h₃ h₄).2)
 
 /-- The entry `(i, j)` of the constant matrix: `a` if `j = i`, `1` if `j = i + 1`, and `0`
 otherwise. -/

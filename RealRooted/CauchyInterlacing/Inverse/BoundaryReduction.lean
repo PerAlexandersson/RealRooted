@@ -138,20 +138,9 @@ private lemma toEuclideanLin_insertZero_of_zero_row {m : ℕ}
     M.toEuclideanLin (insertZero i x) =
       insertZero i ((M.submatrix i.succAbove i.succAbove).toEuclideanLin x) := by
   ext a
-  have hsum : (M.toEuclideanLin (insertZero i x)) a =
-      ∑ l : Fin m, M a (i.succAbove l) * x l := by
-    change ∑ b : Fin (m + 1), M a b * insertZero i x b = _
-    rw [Fin.sum_univ_succAbove _ i]
-    simp [insertZero_apply_same, insertZero_apply_succAbove]
-  rw [hsum]
-  refine Fin.succAboveCases i ?_ ?_ a
-  · simp only [insertZero_apply_same]
-    refine Finset.sum_eq_zero fun l _ ↦ ?_
-    rw [hrow (i.succAbove l), ite_eq_right_iff.mpr (fun h ↦ absurd h (Fin.succAbove_ne i l)),
-      zero_mul]
-  · intro s
-    simp only [insertZero_apply_succAbove, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
-      Matrix.submatrix_apply]
+  refine Fin.succAboveCases i ?_ (fun s ↦ ?_) a <;>
+  simp [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succAbove _ i, hrow,
+    Fin.succAbove_ne, insertZero_apply_same, insertZero_apply_succAbove]
 
 /-- **Eigenvalue insertion for a symmetric matrix with a decoupled coordinate**: if row `i` and
 column `i` of a real symmetric `(m + 1) × (m + 1)` matrix `M` vanish off the diagonal and have

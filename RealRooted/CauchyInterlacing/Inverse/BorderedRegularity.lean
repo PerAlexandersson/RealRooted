@@ -162,21 +162,17 @@ theorem tildeG_mem_interior_polytopeG_of_mem_interior {n : ℕ} {lam : Fin n →
     (hpc : pc ∈ interior (domainG n)) :
     tildeG lam pc ∈ interior (polytopeG lam) := by
   rw [interior_domainG, Set.mem_prod, interior_stdOrthant] at hpc
-  have hp_pos : ∀ i : Fin n, 0 < pc.1 i := hpc.1
-  let D := Matrix.diagonal lam
-  have hD : D.IsHermitian := Matrix.isHermitian_diagonal lam
-  have hfwd := cauchy_interlacing_forward hD pc.1 pc.2
-  have heig : (fun i : Fin n ↦ hD.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i)) = lam := by
-    ext i
-    rw [hD.eigenvaluesInc_diagonal hlam.monotone]
-    rfl
-  have hmem : tildeG lam pc ∈ polytopeG lam := by simpa only [tildeG_def, heig] using hfwd
+  have hD := Matrix.isHermitian_diagonal lam
+  have heig : (fun i : Fin n ↦ hD.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i)) = lam :=
+    funext fun i ↦ hD.eigenvaluesInc_diagonal hlam.monotone _
+  have hmem : tildeG lam pc ∈ polytopeG lam := by
+    simpa only [tildeG_def, heig] using cauchy_interlacing_forward hD pc.1 pc.2
   rw [interior_polytopeG]
   intro i
-  have hpi_ne : pc.1 i ≠ 0 := (hp_pos i).ne'
-  refine ⟨lt_of_le_of_ne (hmem i).1 ?_, lt_of_le_of_ne (hmem i).2 ?_⟩
-  · exact fun heq => hpi_ne ((tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mp ⟨i.castSucc, heq⟩)
-  · exact fun heq => hpi_ne ((tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mp ⟨i.succ, heq.symm⟩)
+  refine ⟨lt_of_le_of_ne (hmem i).1 fun heq => (hpc.1 i).ne' ?_,
+    lt_of_le_of_ne (hmem i).2 fun heq => (hpc.1 i).ne' ?_⟩
+  · exact (tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mp ⟨i.castSucc, heq⟩
+  · exact (tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mp ⟨i.succ, heq.symm⟩
 
 /-- **Simplicity on the interior (the paper (i), `𝒟_d ⊆ ∂𝒟`)**: for strictly
 increasing `lam`, `tildeG lam pc` has simple (strictly increasing) spectrum at every

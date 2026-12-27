@@ -202,17 +202,10 @@ private lemma tildeF_perturb_mem_closedBall {n : ℕ} (lam : Fin n → ℝ)
   change ∑ i : Fin n, tildeF (perturbLam lam m) p i =
     RCLike.re (Matrix.diagonal (perturbLam lam m)).trace + ‖p‖ ^ 2 at hsum
   rw [hp] at hsum
-  have htr : RCLike.re (Matrix.diagonal (perturbLam lam m)).trace =
-      ∑ i : Fin n, perturbLam lam m i := by
-    simp [Matrix.trace_diagonal]
-  have hμsum : ∑ i : Fin n, perturbVec μ m i =
-      (∑ i : Fin n, μ i) + ∑ i : Fin n, perturbShift n m i := by
-    simpa [perturbVec] using Finset.sum_add_distrib
-  have hlamsum : ∑ i : Fin n, perturbLam lam m i =
-      (∑ i : Fin n, lam i) + ∑ i : Fin n, perturbShift n m i := by
-    simpa [perturbLam] using Finset.sum_add_distrib
-  have hnorm_sq : ‖p‖ ^ 2 = ∑ i : Fin n, μ i - ∑ i : Fin n, lam i := by linarith
-  rw [Metric.mem_closedBall, dist_zero_right, ← Real.sqrt_sq (norm_nonneg p), hnorm_sq]
+  simp only [perturbVec, perturbLam, Finset.sum_add_distrib, Matrix.trace_diagonal,
+    RCLike.re_to_real] at hsum
+  rw [Metric.mem_closedBall, dist_zero_right, ← Real.sqrt_sq (norm_nonneg p)]
+  exact Real.sqrt_le_sqrt (by linarith)
 
 private lemma tildeG_perturb_mem_closedBall {n : ℕ} (lam : Fin n → ℝ)
     (μ : EuclideanSpace ℝ (Fin (n + 1))) (m : ℕ) (p : EuclideanSpace ℝ (Fin n)) (c : ℝ)

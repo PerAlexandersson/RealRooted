@@ -130,17 +130,13 @@ theorem twoDiagonalPolynomial_mem {a b : ℕ → K} {n : ℕ}
       ite_eq_left (by lia : k + 1 ≤ n), ite_eq_left hkn.le]
     rw [Finset.prod_eq_prod_Ico_succ_bot hkn]
     by_cases hb : b k = 0
-    · have hz := hn.2 k hkn hb
-      have hprod : a k * (∏ j ∈ Finset.Ico (k + 1) n, a j / b j) = 0 := by
-        rw [Finset.prod_div_distrib, ← mul_div_assoc, ←
-          Finset.prod_eq_prod_Ico_succ_bot hkn, hz, zero_div]
-      simpa [hb] using hprod
+    · rw [hb, zero_mul, Finset.prod_div_distrib, ← mul_div_assoc,
+        ← Finset.prod_eq_prod_Ico_succ_bot hkn, hn.2 k hkn hb, zero_div]
     · field_simp
   · by_cases heq : k = n
     · subst k
       simp [coeff_twoDiagonalPolynomial, hn.1]
-    · simp [coeff_twoDiagonalPolynomial, show ¬ k ≤ n by lia,
-        show ¬ k + 1 ≤ n by lia]
+    · simp [coeff_twoDiagonalPolynomial, show ¬ k ≤ n by lia, show ¬ k + 1 ≤ n by lia]
 
 /-- Possible nonzero degrees of a two-diagonal system, with no restrictions on
 its diagonal zero pattern. -/
@@ -249,23 +245,14 @@ theorem twoDiagonalDegree_iff_of_one_zero {a b : ℕ → K} {u n : ℕ}
 theorem twoDiagonalDegree_iff_of_two_zeros {a b : ℕ → K} {ℓ u n : ℕ}
     (hℓu : ℓ < u) (hb : ∀ k, b k = 0 ↔ k = ℓ ∨ k = u) :
     TwoDiagonalDegree a b n ↔ n = ℓ ∨ n = u ∧ ∏ k ∈ Finset.Ico ℓ u, a k = 0 := by
+  simp only [TwoDiagonalDegree, hb]
   constructor
-  · intro hn
-    rcases (hb n).mp hn.1 with h | h
-    · exact Or.inl h
-    · subst n
-      exact Or.inr ⟨rfl, hn.2 ℓ hℓu ((hb ℓ).mpr (Or.inl rfl))⟩
-  · rintro (h | ⟨h, hprod⟩)
-    · subst n
-      refine ⟨(hb ℓ).mpr (Or.inl rfl), ?_⟩
-      intro k hk hbk
-      rcases (hb k).mp hbk with h | h <;> lia
-    · subst n
-      refine ⟨(hb u).mpr (Or.inr rfl), ?_⟩
-      intro k hk hbk
-      rcases (hb k).mp hbk with rfl | rfl
-      · exact hprod
-      · lia
+  · rintro ⟨rfl | rfl, h⟩
+    · exact Or.inl rfl
+    · exact Or.inr ⟨rfl, h ℓ hℓu (Or.inl rfl)⟩
+  · rintro (rfl | ⟨rfl, hprod⟩)
+    · exact ⟨Or.inl rfl, fun k hk h ↦ by rcases h with rfl | rfl <;> lia⟩
+    · exact ⟨Or.inr rfl, fun k hk h ↦ by rcases h with rfl | rfl <;> first | exact hprod | lia⟩
 
 open Classical in
 /-- The two-zero dimension dichotomy, without assumptions on the upper diagonal. -/

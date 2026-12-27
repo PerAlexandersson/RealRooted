@@ -75,19 +75,12 @@ theorem weightPolynomial_transform_roots (n r : ℕ) :
       (binomialSquareTransform n (weightPolynomial n r)).roots.card = n ∧
       ∀ x ∈ (binomialSquareTransform n (weightPolynomial n r)).roots, x < 0 := by
   have hw := weightPolynomial_isPF n r
-  have hzero : (weightPolynomial n r).coeff 0 ≠ 0 := by
-    rw [coeff_zero_weightPolynomial]
-    exact one_ne_zero
-  have hneg : ∀ x ∈ (weightPolynomial n r).roots, x < 0 := by
-    intro x hx
-    apply lt_of_le_of_ne (hw.2.2 x hx)
-    intro he
-    have heval := (mem_roots (ne_zero_of_mem_roots hx)).mp hx
-    rw [IsRoot, he, ← coeff_zero_eq_eval_zero] at heval
-    exact hzero heval
-  simpa only [coeff_zero_weightPolynomial] using binomialSquareTransform_roots
-    (n := n) hw.splits hneg (by rw [coeff_zero_weightPolynomial]; exact zero_lt_one)
-    (by have hd := natDegree_weightPolynomial_le n r; lia)
+  have h0 := coeff_zero_weightPolynomial n r
+  simpa only [h0] using binomialSquareTransform_roots (n := n) hw.splits
+    (fun x hx => (hw.2.2 x hx).lt_of_ne fun he => by
+      simpa [IsRoot, he, ← coeff_zero_eq_eval_zero, h0] using
+        (mem_roots (ne_zero_of_mem_roots hx)).mp hx)
+    (by rw [h0]; exact zero_lt_one) (by have := natDegree_weightPolynomial_le n r; lia)
 
 /-- The `n`th antidiagonal row of A143007, with the initial row indexed by zero. -/
 def polynomial (n : ℕ) : ℝ[X] := binomialSquareTransform n (weightPolynomial n 1)

@@ -128,23 +128,14 @@ nonnegative. -/
 theorem weightedLowerChip_isTotallyNonneg
     {b : ℕ → ℝ} (hb : ∀ i, 0 ≤ b i) {N : ℕ} (s : Fin N) :
     (weightedLowerChip b s).IsTotallyNonneg := by
-  have heq : weightedLowerChip b s =
-      Matrix.lowerBidiagonalFin (N + 1) (fun _ => 1)
-        (fun j => if j = s.val then b (s.val + 1) else 0) := by
+  rw [show weightedLowerChip b s = Matrix.lowerBidiagonalFin (N + 1) (fun _ => 1)
+      (fun j => if j = s.val then b (s.val + 1) else 0) by
     ext i j
-    simp only [weightedLowerChip, Matrix.transvection,
-      Matrix.add_apply, Matrix.one_apply, Matrix.single_apply,
-      Matrix.lowerBidiagonalFin_apply]
-    grind
-  rw [heq]
-  exact Matrix.isTotallyNonneg_lowerBidiagonalFin
-    (N + 1) (fun _ => 1)
-      (fun j => if j = s.val then b (s.val + 1) else 0)
-      (by simp) (by
-        intro j
-        by_cases hjs : j = s.val
-        · simp [hjs, hb]
-        · simp [hjs])
+    simp only [weightedLowerChip, Matrix.transvection, Matrix.add_apply, Matrix.one_apply,
+      Matrix.single_apply, Matrix.lowerBidiagonalFin_apply]
+    grind]
+  exact Matrix.isTotallyNonneg_lowerBidiagonalFin _ _ _ (by simp) fun j => by
+    split_ifs <;> simp [hb]
 
 /-- Left multiplication by a weighted lower chip performs the corresponding
 adjacent row addition. -/

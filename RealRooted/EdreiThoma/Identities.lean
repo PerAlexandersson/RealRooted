@@ -77,22 +77,8 @@ private lemma toep_dodgson (a : ℕ → ℝ) (n m : ℕ) :
     A a (n + 2) (m + 1) * A a n (m + 1) =
       A a (n + 1) (m + 1) * A a (n + 1) (m + 1) - A a (n + 1) (m + 2) * A a (n + 1) m := by
   have h := Matrix.det_mul_det_interior (toepM a (n + 2) (m + 1))
-  have e1 : (toepM a (n + 2) (m + 1)).submatrix Fin.succ Fin.succ = toepM a (n + 1) (m + 1) := by
-    ext i j; simp [toepM]; congr 1; ring
-  have e2 : (toepM a (n + 2) (m + 1)).submatrix Fin.castSucc Fin.castSucc =
-      toepM a (n + 1) (m + 1) := by
-    ext i j; simp [toepM]
-  have e3 : (toepM a (n + 2) (m + 1)).submatrix Fin.succ Fin.castSucc =
-      toepM a (n + 1) (m + 2) := by
-    ext i j; simp [toepM]; congr 1; ring
-  have e4 : (toepM a (n + 2) (m + 1)).submatrix Fin.castSucc Fin.succ = toepM a (n + 1) m := by
-    ext i j; simp [toepM]; congr 1; ring
-  have e5 : (toepM a (n + 2) (m + 1)).submatrix
-      (fun i : Fin n => i.castSucc.succ) (fun i : Fin n => i.castSucc.succ) =
-        toepM a n (m + 1) := by
-    ext i j; simp [toepM]; congr 1; ring
-  rw [e1, e2, e3, e4, e5] at h
-  simpa [A_eq] using h
+  simp only [A_eq]
+  convert h using 4 <;> ext i j <;> simp [toepM] <;> congr 1 <;> ring
 
 private lemma Ctc_congr (a : ℕ → ℝ) {x y : ℤ} (h : x = y) :
     C (tc a x) = C (tc a y) := by
