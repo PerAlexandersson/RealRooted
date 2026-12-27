@@ -176,16 +176,10 @@ theorem rationalSubstitution_ne_zero {A B p : ℝ[X]} (hp : p ≠ 0)
     rationalSubstitution_complex_eq_prod] at hmap
   have hpmap : p.map Complex.ofRealHom ≠ 0 :=
     (Polynomial.map_ne_zero_iff Complex.ofRealHom.injective).mpr hp
-  have hprod :
-      ((p.map Complex.ofRealHom).roots.map fun z =>
-        A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom).prod ≠ 0 := by
-    apply Multiset.prod_ne_zero
-    simp only [Multiset.mem_map, not_exists, not_and]
-    exact fun z _ => hratio z
-  apply mul_ne_zero
-      (C_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hpmap))
-      hprod
-  exact hmap
+  refine mul_ne_zero (C_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hpmap))
+    (Multiset.prod_ne_zero fun h => ?_) hmap
+  obtain ⟨z, -, hz⟩ := Multiset.mem_map.1 h
+  exact hratio z hz
 
 /-- Every real fiber of a nonconstant quotient is nonzero. -/
 theorem sub_C_mul_ne_zero_of_hasNonconstantRatio {A B : ℝ[X]}

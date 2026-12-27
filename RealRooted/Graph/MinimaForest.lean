@@ -76,23 +76,18 @@ def Rel (L : LocalOrder F) (e f : F.edgeSet) : Prop :=
 omit [Fintype V] [DecidableEq V] in
 lemma rel_edgeAt (L : LocalOrder F) (v : V) (a b : F.neighborSet v) :
     Rel L (edgeAt v a) (edgeAt v b) ↔ L v b < L v a := by
-  constructor
-  · rintro ⟨u, c, d, h1, h2, hlt⟩
-    have h1' := congrArg Subtype.val h1
-    have h2' := congrArg Subtype.val h2
-    simp only [edgeAt_val, Sym2.eq_iff] at h1' h2'
-    by_cases huv : v = u
-    · subst huv
-      have hc : a = c := Subtype.ext (by rcases h1' with h | h <;> grind)
-      have hd : b = d := Subtype.ext (by rcases h2' with h | h <;> grind)
-      subst hc hd
-      exact hlt
-    · have hc : (c : V) = v := by rcases h1' with h | h <;> grind
-      have hd : (d : V) = v := by rcases h2' with h | h <;> grind
-      have : c = d := Subtype.ext (hc.trans hd.symm)
-      subst this
-      exact absurd hlt (lt_irrefl _)
-  · exact fun h => ⟨v, a, b, rfl, rfl, h⟩
+  refine ⟨?_, fun h => ⟨v, a, b, rfl, rfl, h⟩⟩
+  rintro ⟨u, c, d, h1, h2, hlt⟩
+  have h1' := congrArg Subtype.val h1
+  have h2' := congrArg Subtype.val h2
+  simp only [edgeAt_val, Sym2.eq_iff] at h1' h2'
+  by_cases huv : v = u
+  · subst huv
+    obtain rfl : a = c := Subtype.ext (by grind)
+    obtain rfl : b = d := Subtype.ext (by grind)
+    exact hlt
+  · obtain rfl : c = d := Subtype.ext (by grind)
+    exact absurd hlt (lt_irrefl _)
 
 /-- The orientation of the line graph induced by a local order: the line-graph edge
 between two edges at a vertex `v` points from the larger to the smaller rank at `v`. -/

@@ -87,21 +87,16 @@ theorem row_hasNonnegCoeffs (n : ℕ) : HasNonnegCoeffs (row n) := by
   induction n with
   | zero => exact hasNonnegCoeffs_one
   | succ n ih =>
-    intro k
-    cases k with
-    | zero => rw [row_coeff_zero]; positivity
-    | succ k =>
-      rw [row_coeff_succ]
-      by_cases hk : k ≤ n
-      · have hk' : (k : ℝ) ≤ n := by exact_mod_cast hk
-        exact add_nonneg
-          (add_nonneg (by split_ifs <;> positivity)
-            (mul_nonneg (by linarith) (ih k)))
-          (mul_nonneg (by positivity) (ih (k + 1)))
-      · rw [coeff_eq_zero_of_natDegree_lt (by rw [(row_degree_monic n).1]; lia),
-          coeff_eq_zero_of_natDegree_lt (by rw [(row_degree_monic n).1]; lia),
-          ite_eq_right (by lia)]
-        norm_num
+    rintro (_ | k)
+    · rw [row_coeff_zero]
+      positivity
+    · rw [row_coeff_succ]
+      have h1 : 0 ≤ ((n : ℝ) - k) * (row n).coeff k := by
+        rcases le_or_gt k n with hk | hk
+        · exact mul_nonneg (sub_nonneg.2 (mod_cast hk)) (ih k)
+        · rw [coeff_eq_zero_of_natDegree_lt (by rw [(row_degree_monic n).1]; lia), mul_zero]
+      have h2 := mul_nonneg (by positivity : (0 : ℝ) ≤ k + 1) (ih (k + 1))
+      split_ifs <;> linarith
 
 /-- Reflection symmetry of the row coefficients. -/
 theorem row_coeff_symm (n k : ℕ) (hk : k ≤ n) :

@@ -122,22 +122,14 @@ Pólya-frequency polynomial, hence has only nonpositive real roots.
 theorem raySemigroupBasis_isPFPolynomial {a b t : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (ht : 0 ≤ t) (n : ℕ) :
     IsPFPolynomial (raySemigroupBasis a b t n) := by
-  let P := raySemigroupBasis a b t
-  have hrec : ∀ m, P (m + 1) =
-      (C (t * (a + b * m)) + C 1 * X) * P m +
-        C ((b * t) * 1) * X * (P m).derivative := by
-    intro m
-    rw [show P (m + 1) =
-      (X + C (t * (a + b * m))) * P m +
-        C (b * t) * X * (P m).derivative by rfl]
-    simp only [mul_one]
-    ring_nf
-    simp
-  exact (Poisson.isPFPolynomial_and_interl_of_poisson_affine_recurrence
+  refine (Poisson.isPFPolynomial_and_interl_of_poisson_affine_recurrence
     (c := b * t) (a := fun m => t * (a + b * m)) (b := fun _ => 1)
-    (P := P) (mul_nonneg hb ht)
+    (P := raySemigroupBasis a b t) (mul_nonneg hb ht)
     (fun m => mul_nonneg ht (add_nonneg ha (mul_nonneg hb (Nat.cast_nonneg m))))
-    (fun _ => by norm_num) (by simp [P, IsPFPolynomial.one]) hrec n).1
+    (fun _ => by norm_num) (by simp [IsPFPolynomial.one]) (fun m => ?_) n).1
+  rw [raySemigroupBasis_succ]
+  simp only [map_one, one_mul, mul_one]
+  ring
 
 /-- The step-`b t` falling-factorial transform conjugates each ray-semigroup
 row to a translated generalized rising factorial.

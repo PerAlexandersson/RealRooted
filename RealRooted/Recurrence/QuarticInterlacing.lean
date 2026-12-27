@@ -175,21 +175,14 @@ private lemma quartic_auxiliary_eq_weightedSum {u v w : ℝ} {S : QuarticInterla
     (hS : S.IsAdmissible u v w) (hu : 0 < u) :
     S.d + (S.s + X * S.f1) = weightedSum
       [(1 / u, S.f2), (w / u, X * S.f0), (1, X * S.f1), (1 - v / u, S.s)] := by
-  let sPlus : ℝ[X] := S.s + X * S.f1
-  let dPlus : ℝ[X] := S.d + sPlus
-  have h : dPlus = weightedSum
-      [(1 / u, S.f2), (w / u, X * S.f0), (1, X * S.f1), (1 - v / u, S.s)] := by
-    dsimp [dPlus, sPlus]
-    simp only [add_zero, one_div]
-    ext n
-    have hb := congrArg (fun p : ℝ[X] => p.coeff n) hS.balance
-    simp only [Polynomial.coeff_sub, Polynomial.coeff_add,
-      Polynomial.coeff_C_mul] at hb
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul]
-    rw [hb]
-    field_simp [hu.ne']
-    ring
-  exact h
+  ext n
+  have hb := congrArg (fun p : ℝ[X] => p.coeff n) hS.balance
+  simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_C_mul] at hb
+  simp only [weightedSum_cons, weightedSum_nil, Polynomial.coeff_add,
+    Polynomial.coeff_C_mul, add_zero]
+  rw [hb]
+  field_simp [hu.ne']
+  ring
 
 /-- The first auxiliary update is nonzero PF, between the retained row and the new sum. -/
 private theorem quartic_auxiliary_certificates {u v w : ℝ} {S : QuarticInterlacingState}

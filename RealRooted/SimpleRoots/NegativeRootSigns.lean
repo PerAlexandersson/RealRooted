@@ -232,20 +232,10 @@ private theorem root_sign_grid {P : Polynomial ℝ} {d : ℕ} (r : Fin d → ℝ
     (hs : ∀ i, 0 < (-1 : ℝ) ^ (d - i.val) * P.eval (r i)) :
     StrictMono (Fin.snoc (α := fun _ => ℝ) r 0) ∧
       ∀ i, 0 < (-1 : ℝ) ^ (d - i.val) * P.eval (Fin.snoc (α := fun _ => ℝ) r 0 i) := by
-  refine ⟨?_, ?_⟩
-  · intro i j hij
-    cases i using Fin.lastCases with
-    | last => exact (not_lt_of_ge (Fin.le_last _) hij).elim
-    | cast i =>
-      cases j using Fin.lastCases with
-      | last => simpa only [Fin.snoc_castSucc, Fin.snoc_last] using hneg i
-      | cast j =>
-        simpa only [Fin.snoc_castSucc] using hr (by simpa only [Fin.castSucc_lt_castSucc_iff]
-          using hij)
-  · intro i
-    cases i using Fin.lastCases with
-    | last => simpa using h0
-    | cast i => simpa only [Fin.snoc_castSucc, Fin.val_castSucc] using hs i
+  refine ⟨fun i j hij => ?_, fun i => ?_⟩
+  · cases i using Fin.lastCases <;> cases j using Fin.lastCases <;>
+      simp_all [hr.lt_iff_lt, not_lt_of_ge (Fin.le_last _)]
+  · cases i using Fin.lastCases <;> simp [h0, hs]
 
 /-- Unified strict interlacing & simple-negative-root criterion:
     if `f` has simple negative roots `rf`, `0 < g.leadingCoeff`, `0 < g.eval 0`,

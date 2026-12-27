@@ -84,18 +84,13 @@ theorem ratio_le_range {t : ℕ → ℝ} {N : ℕ} (hpositive : ∀ k, k < N →
   induction d with
   | zero => simp
   | succ d ih =>
-      have hprevious : j + d + 1 < N := by lia
       have hinduction := ih (by lia)
       have hlocal := hlog_concave (j + d) (by lia)
       have hterm : 0 < t (j + d) := hpositive _ (by lia)
       have hnext : 0 < t (j + d + 1) := hpositive _ (by lia)
       have hj : 0 < t j := hpositive j (by lia)
-      have hgoal : t (j + d + 1 + 1) * t j ≤ t (j + 1) * t (j + d + 1) := by
-        nlinarith [hinduction, hlocal, hterm, hnext, hj]
-      calc
-        t (j + (d + 1) + 1) * t j = t (j + d + 1 + 1) * t j := by ring_nf
-        _ ≤ t (j + 1) * t (j + d + 1) := hgoal
-        _ = t (j + 1) * t (j + (d + 1)) := by ring_nf
+      change t (j + d + 1 + 1) * t j ≤ t (j + 1) * t (j + d + 1)
+      nlinarith [hinduction, hlocal, hterm, hnext, hj]
 
 /-- Upper-tail geometric decay inside a finite positive log-concave range. -/
 theorem decay_up_range {t : ℕ → ℝ} {N : ℕ} (hpositive : ∀ k, k < N → 0 < t k)

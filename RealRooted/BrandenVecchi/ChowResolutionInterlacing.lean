@@ -85,23 +85,11 @@ private theorem resolvedChowRow_zero
 
 private theorem reflectionInterlacing_one :
     IsReflectionInterlacingSeq 0 [(1 : ℝ[X])] := by
-  have hself : Interl (1 : ℝ[X]) 1 :=
-    Interl.refl fun _ => Polynomial.Splits.one
-  refine ⟨?_, ?_⟩
-  · intro p hp
-    have hp_one : p = 1 := by simpa using hp
-    subst p
-    simp
-  · have hclosure : reflectionClosure 0 [(1 : ℝ[X])] = [1, 1] := by simp [reflectionClosure]
-    rw [hclosure]
-    refine ⟨⟨isInterlacingSeq0_iff_pairwise.mpr ?_, ?_⟩, ?_⟩
-    · simpa using hself
-    · intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl <;> exact hasNonnegCoeffs_one
-    · intro p hp hp_ne
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl <;> exact ⟨one_ne_zero, Polynomial.Splits.one⟩
+  refine ⟨by simp, ?_⟩
+  rw [show reflectionClosure 0 [(1 : ℝ[X])] = [1, 1] by simp [reflectionClosure]]
+  refine ⟨⟨isInterlacingSeq0_iff_pairwise.mpr ?_, by simp [hasNonnegCoeffs_one]⟩, ?_⟩
+  · simpa using Interl.refl fun _ => Polynomial.Splits.one
+  · simp
 
 /-- Bränden--Vecchi, Theorem 4.16: every transformed resolving row is
 reflection-interlacing at its natural degree bound. -/

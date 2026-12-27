@@ -54,14 +54,9 @@ theorem rectangularSchurQuotient_eq_of_pow_eq (n : ℕ) (a c z w ε : ℂ)
   rw [show n + 3 = (n + 2) + 1 by lia,
     Matrix.det_alternant_four_of_pow_eq a c z w ε (n + 2) hz hw,
     Matrix.det_vandermonde_four]
-  have hac' := sub_ne_zero.mpr hac
-  have hzw' := sub_ne_zero.mpr hzw
   by_cases hd : (a - z) * (a - w) * (c - z) * (c - w) = 0
-  · have : (a - c) * (a - z) * (a - w) * (c - z) * (c - w) * (z - w) = 0 := by
-      calc
-        _ = (a - c) * ((a - z) * (a - w) * (c - z) * (c - w)) * (z - w) := by ring
-        _ = 0 := by rw [hd]; ring
-    simp [hd, this]
+  · simp only [mul_eq_zero] at hd
+    rcases hd with ((h | h) | h) | h <;> simp [sub_eq_zero.1 h]
   · field_simp
 
 /-- The quadratic denominator in the Schur evaluation is strictly positive at every

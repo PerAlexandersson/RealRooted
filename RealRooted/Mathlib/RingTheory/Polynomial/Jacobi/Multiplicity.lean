@@ -152,14 +152,10 @@ theorem rootMultiplicity_map_shiftedJacobi_le_one
   simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_sub,
     Polynomial.map_X, Polynomial.map_one, ← Polynomial.derivative_map,
     Polynomial.map_C, Polynomial.map_zero] at hode
-  by_cases hr : p.IsRoot r
-  · have hder := eval_derivative_ne_zero_of_second_order_ode hp (A := X * (1 - X)) hode hr
-      (by simpa using mul_ne_zero hr0 (sub_ne_zero.mpr (Ne.symm hr1)))
-    by_contra hmult
-    have h := (one_lt_rootMultiplicity_iff_isRoot hp).mp (show 1 < p.rootMultiplicity r by
-      dsimp [p]; lia)
-    exact hder h.2
-  · exact (rootMultiplicity_eq_zero hr).le.trans (by lia)
+  by_contra hmult
+  obtain ⟨hr, hder⟩ := (one_lt_rootMultiplicity_iff_isRoot hp).mp (not_le.mp hmult)
+  exact eval_derivative_ne_zero_of_second_order_ode hp (A := X * (1 - X)) hode hr
+    (by simpa using mul_ne_zero hr0 (sub_ne_zero.mpr (Ne.symm hr1))) hder
 
 /-- Multiplicities at distinct points use disjoint occurrences in the root multiset. -/
 private theorem endpoint_multiplicities_le_natDegree (p : ℝ[X]) :
