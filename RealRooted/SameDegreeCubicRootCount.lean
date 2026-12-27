@@ -73,16 +73,11 @@ theorem not_posComboRealRooted_quadratic_separated
     (hq2le : ∀ r ∈ q2.roots, r ≤ z1) (hq1ge : ∀ r ∈ q1.roots, z2 ≤ r) :
     ¬ PosComboRealRooted q1 q2 := by
   intro hpc
-  obtain ⟨a, b, hab, hq1roots, hq1fac⟩ :=
-    exists_roots_pair_of_splits_natDegree_two hs1 hd1
-  obtain ⟨c, d, hcd, hq2roots, hq2fac⟩ :=
-    exists_roots_pair_of_splits_natDegree_two hs2 hd2
-  have ha : z2 ≤ a := hq1ge a (by rw [hq1roots]; simp)
-  have hd : d ≤ z1 := hq2le d (by rw [hq2roots]; simp)
-  have hsep : d < a := lt_of_le_of_lt hd (lt_of_lt_of_le hz ha)
-  rw [hq1fac, hq2fac] at hpc
-  exact not_posComboRealRooted_pos_scaled_quadratic_roots_separated
-    h1 h2 hab hcd hsep hpc
+  obtain ⟨a, b, hab, hr1, hf1⟩ := exists_roots_pair_of_splits_natDegree_two hs1 hd1
+  obtain ⟨c, d, hcd, hr2, hf2⟩ := exists_roots_pair_of_splits_natDegree_two hs2 hd2
+  rw [hf1, hf2] at hpc
+  exact not_posComboRealRooted_pos_scaled_quadratic_roots_separated h1 h2 hab hcd
+    ((hq2le d (by simp [hr2])).trans_lt (hz.trans_le (hq1ge a (by simp [hr1])))) hpc
 
 /-- A positive-combination real-rooted same-degree cubic pair with positive
 leading coefficients cannot be fully separated by a strict gap. -/

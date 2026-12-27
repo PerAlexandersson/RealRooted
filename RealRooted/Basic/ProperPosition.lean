@@ -305,14 +305,9 @@ theorem of_quadratic_cubic_root_lists
     (hab : a ≤ b) (hbc : b ≤ c) (huv : u ≤ v)
     (hau : a ≤ u) (hub : u ≤ b) (hbv : b ≤ v) (hvc : v ≤ c) :
     Interlaces g f := by
-  refine ⟨⟨hf_ne, hf_splits⟩, ⟨hg_ne, hg_splits⟩, ?_, [a, b, c], [u, v],
-    ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hgdeg, hfdeg]
-  · simp [hab, hbc, hab.trans hbc]
-  · simp [huv]
-  · rw [hf_roots]
-  · rw [hg_roots]
-  · simp [ListInterlaces, hau, hub, hbv, hvc]
+  exact ⟨⟨hf_ne, hf_splits⟩, ⟨hg_ne, hg_splits⟩, by rw [hgdeg, hfdeg], [a, b, c], [u, v],
+    by simp [hab, hbc, hab.trans hbc], by simp [huv], hf_roots.symm, hg_roots.symm,
+    by simp [ListInterlaces, hau, hub, hbv, hvc]⟩
 
 end Interlaces
 

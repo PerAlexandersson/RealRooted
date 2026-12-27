@@ -482,21 +482,17 @@ is positive, so the roots stay below `1`, and parity gives the lower bound. -/
 theorem onePointTransformed_isRealRootedIn_of_strictInterl {g : ℕ}
     (h : ∀ m, StrictInterl (J g m) (J g (m + 1))) (n : ℕ) :
     IsRealRootedIn (Set.Ioo (-1) 1) (J g n) := by
-  have hlt : ∀ n, ∀ t ∈ (J g n).roots, t < 1 := by
-    intro n
+  have hlt (n : ℕ) : ∀ t ∈ (J g n).roots, t < 1 := by
     induction n with
     | zero => simp
     | succ n ih =>
-      exact (roots_lt_iff_eval_pos_of_interlaces ((h n).toInterlaces (by
-        rw [natDegree_onePointTransformed, natDegree_onePointTransformed]))
-        (onePointTransformed_hasPosLeadingCoeff g (n + 1)) ih).2
-        (onePointTransformed_eval_one_pos g (n + 1))
+      exact (roots_lt_iff_eval_pos_of_interlaces
+        ((h n).toInterlaces (by simp [natDegree_onePointTransformed]))
+        (onePointTransformed_hasPosLeadingCoeff g _) ih).2 (onePointTransformed_eval_one_pos g _)
   have hne := (onePointTransformed_hasPosLeadingCoeff g n).ne_zero
   refine ⟨hne, (h n).1.2, fun t ht => ⟨?_, hlt n t ht⟩⟩
-  have hneg : -t ∈ (J g n).roots := by
-    rw [mem_roots hne, IsRoot.def, onePointTransformed_eval_neg,
-      ((mem_roots hne).1 ht).eq_zero, mul_zero]
-  linarith [hlt n _ hneg]
+  linarith [hlt n (-t) ((mem_roots hne).2 (by
+    rw [IsRoot.def, onePointTransformed_eval_neg, ((mem_roots hne).1 ht).eq_zero, mul_zero]))]
 
 /-- **Cross-genus interlacing implies consecutive interlacing, uniformly in the genus**
 (Abdelli): if `J_{g+1,m} ≪ J_{g,m+1}` strictly for every `m`, then `J_{g+1,m} ≪ J_{g+1,m+1}`

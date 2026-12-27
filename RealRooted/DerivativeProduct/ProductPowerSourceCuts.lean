@@ -32,18 +32,12 @@ private theorem not_between_of_card_filter_eq {E : Finset ℝ} {r s : ℝ}
   classical
   suffices hh : ∀ {r s : ℝ}, r < e → e < s →
       (E.filter (· < r)).card < (E.filter (· < s)).card by
-    rintro (hrs | hsr)
-    · exact (hh hrs.1 hrs.2).ne h
-    · exact (hh hsr.1 hsr.2).ne h.symm
+    rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+    exacts [(hh h1 h2).ne h, (hh h1 h2).ne h.symm]
   intro r s hre hes
-  apply Finset.card_lt_card
-  refine Finset.ssubset_iff_subset_ne.mpr ⟨?_, ?_⟩
-  · intro x hx
-    exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hx).1,
-      ((Finset.mem_filter.mp hx).2.trans hre).trans hes⟩
-  · intro heq
-    have hem : e ∈ E.filter (· < r) := heq ▸ Finset.mem_filter.mpr ⟨he, hes⟩
-    exact (not_lt_of_ge hre.le) (Finset.mem_filter.mp hem).2
+  exact Finset.card_lt_card ((Finset.ssubset_iff_of_subset
+    (Finset.monotone_filter_right E fun x _ hx => hx.trans (hre.trans hes))).mpr
+    ⟨e, by simp [he, hes], by simp [hre.le]⟩)
 
 /-- A level strictly separating two points of an interval lies in its interior. -/
 theorem mem_interior_of_between_source {J : Set ℝ} (hJ : J.OrdConnected)

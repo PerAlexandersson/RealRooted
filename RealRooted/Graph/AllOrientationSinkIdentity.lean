@@ -108,18 +108,11 @@ lemma ofDartChoice_chosenDart (O : Orientation G) :
   apply Orientation.ext
   funext u v
   by_cases h : G.Adj u v
-  · have key : (ofDartChoice (chosenDart O) (chosenDart_edge O)).Directed u v ↔
-        O.Directed u v := by
-      rw [ofDartChoice_directed]
-      constructor
-      · rintro ⟨h', hd⟩
-        have := chosenDart_directed O ⟨s(u, v), h'⟩
-        rwa [hd] at this
-      · intro hd
-        exact ⟨h, directed_dart_unique O (chosenDart_edge O _) (chosenDart_directed O _) hd⟩
-    simp only [Orientation.Directed] at key
-    cases h1 : O.dir u v <;>
-      cases h2 : (ofDartChoice (chosenDart O) (chosenDart_edge O)).dir u v <;> simp_all
+  · refine Bool.eq_iff_iff.mpr ((ofDartChoice_directed _ _ u v).trans ⟨?_, fun hd =>
+      ⟨h, directed_dart_unique O (chosenDart_edge O _) (chosenDart_directed O _) hd⟩⟩)
+    rintro ⟨h', hd⟩
+    have := chosenDart_directed O ⟨s(u, v), h'⟩
+    rwa [hd] at this
   · rw [O.dir_eq_false_of_not_adj h, (ofDartChoice _ _).dir_eq_false_of_not_adj h]
 
 /-- Orientations in which every vertex of `T` is a sink correspond to choices,

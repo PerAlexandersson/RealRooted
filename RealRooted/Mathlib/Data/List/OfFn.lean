@@ -50,15 +50,7 @@ theorem ofFn_succAbove_eq_eraseIdx
   · simp [List.length_eraseIdx, p.isLt]
   · intro i hi₁ _
     simp only [List.getElem_ofFn, List.getElem_eraseIdx]
-    split
-    · rw [Fin.succAbove_of_castSucc_lt p _ (by
-        change i < (p : ℕ)
-        exact ‹i < (p : ℕ)›)]
-      congr
-    · rw [Fin.succAbove_of_le_castSucc p _ (by
-        change (p : ℕ) ≤ i
-        exact Nat.le_of_not_gt ‹¬i < (p : ℕ)›)]
-      congr
+    split <;> congr 1 <;> simp [Fin.succAbove, Fin.lt_def, *]
 
 /-- Removing an interior coordinate agrees with erasing its interior-list index. -/
 theorem ofFn_interior_succAbove_eq_eraseIdx

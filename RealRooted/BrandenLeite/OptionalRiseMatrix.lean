@@ -37,20 +37,12 @@ theorem optionalRiseMatrixFactor_isTotallyNonneg
     {a : ℕ → ℝ} (ha : ∀ i, 0 ≤ a i) (N : ℕ) :
     (optionalRiseMatrixFactor a N).IsTotallyNonneg := by
   have heq : optionalRiseMatrixFactor a N =
-      Matrix.lowerBidiagonalFin (N + 1) (fun _ => 1)
-        (fun j => a (j + 1)) := by
+      Matrix.lowerBidiagonalFin (N + 1) (fun _ => 1) (fun j => a (j + 1)) := by
     ext i j
-    rw [optionalRiseMatrixFactor_apply,
-      Matrix.lowerBidiagonalFin_apply]
-    by_cases hij : i = j
-    · simp [hij]
-    · by_cases hsub : i.val = j.val + 1
-      · simp [hij, hsub]
-      · simp [hij, hsub]
+    rw [optionalRiseMatrixFactor_apply, Matrix.lowerBidiagonalFin_apply]
+    split_ifs <;> simp_all
   rw [heq]
-  exact Matrix.isTotallyNonneg_lowerBidiagonalFin
-    (N + 1) (fun _ => 1) (fun j => a (j + 1))
-      (by simp) (fun j => ha (j + 1))
+  exact Matrix.isTotallyNonneg_lowerBidiagonalFin _ _ _ (by simp) fun j => ha (j + 1)
 
 /-- Left multiplication by one optional-rise factor either stays at the
 current level or reads the preceding row. -/
@@ -128,20 +120,13 @@ theorem orderedOptionalRiseCoefficient_eq_zero_of_length_lt
     (as : List (ℕ → ℝ)) {n j : ℕ} (h : as.length < j) :
     orderedOptionalRiseCoefficient as n j = 0 := by
   induction as generalizing n j with
-  | nil =>
-      cases j with
-      | zero => simp at h
-      | succ j => rfl
+  | nil => cases j <;> simp_all [orderedOptionalRiseCoefficient]
   | cons a as ih =>
       cases j with
       | zero => simp at h
       | succ j =>
-          rw [orderedOptionalRiseCoefficient]
-          have hj : as.length < j := by simp at h; lia
-          rw [ih (by lia)]
-          by_cases hn : 0 < n
-          · rw [ite_eq_left hn, ih hj, mul_zero, add_zero]
-          · rw [ite_eq_right hn, add_zero]
+          have hj : as.length < j := by simpa using h
+          simp [orderedOptionalRiseCoefficient, ih hj, ih (hj.trans j.lt_succ_self)]
 
 /-- One cannot make more strict rises than the starting level permits. -/
 theorem orderedOptionalRiseCoefficient_eq_zero_of_lt

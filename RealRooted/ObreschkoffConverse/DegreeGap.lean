@@ -242,18 +242,12 @@ private theorem not_allComboRealRooted_const_left_of_natDegree_ge_two
     (hp_ne : p ≠ 0) (hp_splits : p.Splits)
     (hdeg : 2 ≤ p.natDegree) :
     ¬ AllComboRealRooted (C c) p := by
-  by_cases hp_pos : 0 < p.leadingCoeff
-  · exact
-      not_allComboRealRooted_const_left_of_natDegree_ge_two_of_pos
-        hc hp_splits hp_pos hdeg
+  rcases (leadingCoeff_ne_zero.mpr hp_ne).lt_or_gt with h | h
   · intro hall
-    have hneg_pos : HasPosLeadingCoeff (-p) := by
-      have hne0 : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp_ne
-      exact hasPosLeadingCoeff_neg (by grind)
-    exact
-      not_allComboRealRooted_const_left_of_natDegree_ge_two_of_pos
-        hc hp_splits.neg hneg_pos (by simp_all)
-        (by simpa using hall.C_mul_right (c := (-1 : ℝ)))
+    exact not_allComboRealRooted_const_left_of_natDegree_ge_two_of_pos hc
+      hp_splits.neg (hasPosLeadingCoeff_neg h) (by simp_all)
+      (by simpa using hall.C_mul_right (c := (-1 : ℝ)))
+  · exact not_allComboRealRooted_const_left_of_natDegree_ge_two_of_pos hc hp_splits h hdeg
 
 /-- A degree gap of at least `2` is incompatible with `AllComboRealRooted`.
 

@@ -170,20 +170,12 @@ private lemma not_interleaves_append_replicate_succ_right
     [LinearOrder α] (l₁ l₂ : List α) (k : ℕ) (hlt : ∀ x ∈ l₁, x < a)
     (hlen : l₁.length = (l₂ ++ List.replicate (k + 1) a).length)
     (h : Interleaves (· ≤ ·) l₁ (l₂ ++ List.replicate (k + 1) a)) : False := by
-  have hlength : l₁.length ≥ 1 := by
-    simp only [length_append, length_replicate] at hlen
-    lia
-  obtain ⟨l₁', b, rfl⟩ : ∃ l₁' b, l₁ = l₁' ++ [b] := by
-    rcases eq_nil_or_concat l₁ with hnil | ⟨l₁', b, h₁⟩
-    · simp [hnil] at hlength
-    · exact ⟨l₁', b, by simpa only [concat_eq_append] using h₁⟩
-  rw [show l₂ ++ List.replicate (k + 1) a =
-        (l₂ ++ List.replicate k a) ++ [a] by
-      rw [append_assoc, ← replicate_succ']] at h hlen
+  rcases eq_nil_or_concat l₁ with rfl | ⟨l₁', b, rfl⟩
+  · simp at hlen
+  simp only [concat_eq_append, replicate_succ', ← append_assoc] at h hlen hlt
   have hlength' : l₁'.length = (l₂ ++ List.replicate k a).length := by grind
   rw [interleaves_append_singleton_append_singleton_of_length_eq_length hlength'] at h
-  have hb : b ∈ l₁' ++ [b] := by simp
-  grind
+  exact absurd (hlt b (by simp)) (not_lt.mpr h.1)
 
 private theorem interleaves_drop_replicate_of_lt_aux
     [LinearOrder α] (l₁ l₂ : List α) (hlt₁ : ∀ x ∈ l₁, x < a)

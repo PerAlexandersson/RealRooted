@@ -322,20 +322,11 @@ private theorem opZ_commute_euler {R : Type*} [CommSemiring R] :
 private theorem opV_commute_euler {R : Type*} [CommSemiring R] :
     opV * (eulerOp : Module.End R (MvPolynomial Bool R)) = eulerOp * opV := by
   apply LinearMap.ext; intro P
-  change v * (MvPolynomial.pderiv true
-      (v * (MvPolynomial.pderiv true P + P) +
-        z * MvPolynomial.pderiv false P) +
-      (v * (MvPolynomial.pderiv true P + P) +
-        z * MvPolynomial.pderiv false P)) =
-    v * (MvPolynomial.pderiv true
-      (v * (MvPolynomial.pderiv true P + P)) +
-      v * (MvPolynomial.pderiv true P + P)) +
-    z * MvPolynomial.pderiv false
-      (v * (MvPolynomial.pderiv true P + P))
-  simp only [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self,
+  simp only [opV, eulerOp, mulLinear, shiftMap, mul_apply_eq_comp, LinearMap.add_apply,
+    LinearMap.coe_mk, AddHom.coe_mk, one_apply_eq_self, Derivation.coeFn_coe,
+    MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X_self, map_add, one_mul, zero_mul, zero_add,
     MvPolynomial.pderiv_X_of_ne (i := true) (j := false) (by decide),
-    MvPolynomial.pderiv_X_of_ne (i := false) (j := true) (by decide),
-    one_mul, zero_mul, zero_add, map_add]
+    MvPolynomial.pderiv_X_of_ne (i := false) (j := true) (by decide)]
   rw [pderiv_comm_bool]; ring
 
 private def fallingEnd {R M : Type*} [CommRing R] [AddCommGroup M]

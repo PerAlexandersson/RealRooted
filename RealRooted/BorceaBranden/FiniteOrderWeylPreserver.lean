@@ -173,12 +173,8 @@ private theorem optionEquivLeft_descFactorialTerms {σ : Type*} (gamma : ℕ →
           (Q j * MvPolynomial.C
             ((gamma (j : ℕ) : ℂ) * (-1 : ℂ) ^ (j : ℕ))) *
           Polynomial.X ^ (j : ℕ) := by
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro j _hj
-  rw [map_mul, map_mul, map_pow, optionEquivLeft_rename_some,
-    MvPolynomial.optionEquivLeft_C, MvPolynomial.optionEquivLeft_X_none,
-    ← Polynomial.C_mul]
+  simp only [map_sum, map_mul, map_pow, optionEquivLeft_rename_some,
+    MvPolynomial.optionEquivLeft_C, MvPolynomial.optionEquivLeft_X_none]
 
 private theorem coordinateDiagonalOperator_signedWeylSymbol
     {σ : Type*} (gamma : ℕ → ℝ) (m : ℕ)
