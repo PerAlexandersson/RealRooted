@@ -32,18 +32,11 @@ private theorem hasDerivAt_rpowLogPrimitive {r x : ℝ} (hr : -1 < r)
       (-(x ^ r * Real.log x)) x := by
   have hr1 : r + 1 ≠ 0 := by linarith
   have hpow := Real.hasDerivAt_rpow_const (p := r + 1) (Or.inl hx.ne')
-  have hlog := Real.hasDerivAt_log hx.ne'
-  have h := (hpow.div_const ((r + 1) ^ 2)).sub
-    ((hpow.mul hlog).div_const (r + 1))
-  have hscalar :
-      (r + 1) * x ^ (r + 1 - 1) / (r + 1) ^ 2 -
-          ((r + 1) * x ^ (r + 1 - 1) * Real.log x +
-            x ^ (r + 1) * x⁻¹) / (r + 1) =
-        -(x ^ r * Real.log x) := by
-    rw [show r + 1 - 1 = r by ring, Real.rpow_add_one hx.ne' r]
-    field_simp
-    ring
-  exact h.congr_deriv hscalar
+  refine ((hpow.div_const ((r + 1) ^ 2)).sub
+    ((hpow.mul (Real.hasDerivAt_log hx.ne')).div_const (r + 1))).congr_deriv ?_
+  rw [show r + 1 - 1 = r by ring, Real.rpow_add_one hx.ne' r]
+  field_simp
+  ring
 
 private theorem tendsto_rpowLogPrimitive_zero {r : ℝ} (hr : -1 < r) :
     Tendsto

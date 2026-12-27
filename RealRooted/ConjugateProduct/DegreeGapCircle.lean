@@ -46,20 +46,14 @@ private theorem exists_continuous_dominant_loop {F : AddCircle (1 : ℝ) → ℂ
       ‖z‖ = (F u).rootRadius → ‖w‖ = (F u).rootRadius → z = w) :
     ∃ g : AddCircle (1 : ℝ) → ℂ, Continuous g ∧
       ∀ u, g u ∈ (F u).roots ∧ ‖g u‖ = (F u).rootRadius := by
-  have hex (u : AddCircle (1 : ℝ)) :
-      ∃ z ∈ (F u).roots, ‖z‖ = (F u).rootRadius := by
-    apply exists_norm_eq_rootRadius
-    rwa [natDegree_eq_of_degree_eq_some (hdeg u)]
-  choose g hroot hnorm using hex
-  have hmax (u) (z) (hz : z ∈ (F u).roots) : ‖z‖ ≤ ‖g u‖ := by
-    rw [hnorm u]
-    exact norm_le_rootRadius hz
-  refine ⟨g, continuous_iff_continuousAt.mpr (fun u => ?_), fun u => ⟨hroot u, hnorm u⟩⟩
-  apply continuousAt_of_isRoot_of_unique_dominant
-    (fun i _ => (hcoeff i).continuousAt) hdeg hroot hmax
-  intro z hz hne
-  apply lt_of_le_of_ne (hmax u z hz)
-  exact fun he => hne (huniq u z hz (g u) (hroot u) (he.trans (hnorm u)) (hnorm u))
+  choose g hroot hnorm using fun u : AddCircle (1 : ℝ) =>
+    exists_norm_eq_rootRadius (by rwa [natDegree_eq_of_degree_eq_some (hdeg u)])
+  have hmax u z (hz : z ∈ (F u).roots) : ‖z‖ ≤ ‖g u‖ :=
+    (hnorm u).symm ▸ norm_le_rootRadius hz
+  refine ⟨g, continuous_iff_continuousAt.mpr fun u => ?_, fun u => ⟨hroot u, hnorm u⟩⟩
+  exact continuousAt_of_isRoot_of_unique_dominant (fun i _ => (hcoeff i).continuousAt) hdeg
+    hroot hmax fun z hz hne => lt_of_le_of_ne (hmax u z hz) fun he =>
+      hne (huniq u z hz (g u) (hroot u) (he.trans (hnorm u)) (hnorm u))
 
 private theorem not_continuous_outer_root_loop {A B : ℂ[X]} (hA : A ≠ 0) (hB : B ≠ 0)
     (hgap : 2 ≤ A.natDegree - B.natDegree) {r T : ℝ} (hr : 0 < r) (hT : 0 < T)

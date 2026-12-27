@@ -115,22 +115,16 @@ theorem harmonicFactorProduct_hasSimpleRoots (n : ℕ) :
   induction n with
   | zero => exact hasSimpleRoots_of_natDegree_le_one one_ne_zero (by simp [harmonicFactorProduct])
   | succ n ih =>
-    have hlin : HasSimpleRoots (1 + C (n : ℝ) * X : ℝ[X]) :=
-      hasSimpleRoots_of_natDegree_le_one
-        (by intro h; have hc := congrArg (fun p : ℝ[X] => p.coeff 0) h; simp at hc)
-        (by compute_degree)
     intro r hr
-    rw [harmonicFactorProduct_succ,
-      rootMultiplicity_mul (harmonicFactorProduct_ne_zero (n + 1))]
+    have hne := harmonicFactorProduct_ne_zero (n + 1)
+    rw [harmonicFactorProduct_succ] at hr hne ⊢
+    rw [rootMultiplicity_mul hne]
     by_cases hold : (harmonicFactorProduct n).IsRoot r
-    · have hbound := harmonicFactorProduct_root_lt hold
-      rw [rootMultiplicity_eq_zero (by simpa only [IsRoot.def, eval_add, eval_one, eval_mul,
-        eval_C, eval_X] using hbound.2.ne), ih r hold, zero_add]
-    · have heval : (harmonicFactorProduct n).eval r ≠ 0 := hold
-      rw [rootMultiplicity_eq_zero heval, add_zero]
-      apply hlin r
-      rw [harmonicFactorProduct_succ, IsRoot.def, eval_mul] at hr
-      exact (mul_eq_zero.mp hr).resolve_right heval
+    · rw [rootMultiplicity_eq_zero (by simpa only [IsRoot.def, eval_add, eval_one, eval_mul,
+        eval_C, eval_X] using (harmonicFactorProduct_root_lt hold).2.ne), ih r hold, zero_add]
+    · rw [rootMultiplicity_eq_zero hold, add_zero]
+      exact hasSimpleRoots_of_natDegree_le_one (left_ne_zero_of_mul hne) (by compute_degree) r
+        ((root_mul.mp hr).resolve_right hold)
 
 /-- The generic quadratic-derivative formula supplies both top-degree facts. -/
 private theorem harmonicDerivativeRow_degree_pos (n : ℕ) :

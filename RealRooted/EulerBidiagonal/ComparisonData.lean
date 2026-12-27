@@ -143,21 +143,14 @@ theorem exists_comparison_root_pos_of_neg
     ∃ e, (generalComparison κ a b v q).IsRoot e ∧ 0 < e := by
   obtain ⟨hGdeg, hGlc⟩ := generalComparison_natDegree_of_v_ne_zero κ a b v q m hv.ne hqdeg
     hq.2.2.2.1
-  have hGneg : (generalComparison κ a b v q).leadingCoeff ≤ 0 := by
-    rw [hGlc]
-    exact (mul_neg_of_neg_of_pos hv hq.2.2.2.1).le
-  have hdegpos : 0 < (generalComparison κ a b v q).degree := by
-    apply natDegree_pos_iff_degree_pos.mp
-    lia
-  have ht := (generalComparison κ a b v q).tendsto_atBot_of_leadingCoeff_nonpos hdegpos hGneg
   have hzero := generalComparison_eval_zero_pos κ a b v q hκ ha hb hq
-  obtain ⟨e, he0, heroot⟩ :=
-    exists_isRoot_ge_of_eval_nonneg_of_tendsto_atTop_atBot hzero.le ht
+  obtain ⟨e, he0, heroot⟩ := exists_isRoot_ge_of_eval_nonneg_of_tendsto_atTop_atBot hzero.le
+    ((generalComparison κ a b v q).tendsto_atBot_of_leadingCoeff_nonpos
+      (natDegree_pos_iff_degree_pos.mp (by lia))
+      (hGlc.trans_le (mul_neg_of_neg_of_pos hv hq.2.2.2.1).le))
   refine ⟨e, heroot, lt_of_le_of_ne he0 ?_⟩
-  intro h
-  have := heroot.eq_zero
-  rw [← h] at this
-  linarith
+  rintro rfl
+  exact hzero.ne' heroot
 
 /-- A nonzero polynomial with a nodup list of roots of full length splits with exactly these
 roots. -/

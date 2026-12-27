@@ -114,21 +114,16 @@ theorem exists_monic_residueSolution {a b : ℕ → K} {r : ℕ} (hr : 0 < r)
     ∃ p ∈ residueSolutions a b r, p.Monic ∧ p.natDegree = i + r * n ∧
       ∀ j : Fin r, j ≠ i → p.veroneseSection r j = 0 := by
   let q := twoDiagonalPolynomial (fun k => a (i + r * k)) (fun k => b (i + r * k)) n
-  have hq : q.Monic := monic_twoDiagonalPolynomial _ _ _
-  have hqe : (expand K r q).Monic := (monic_expand_iff hr).mpr hq
-  refine ⟨X ^ (i : ℕ) * expand K r q, ?_, (monic_X_pow _).mul hqe, ?_, ?_⟩
-  · apply (mem_residueSolutions_iff a b hr _).mpr
-    intro j
-    rw [veroneseSection_X_pow_mul_expand hr]
+  have hqe : (expand K r q).Monic :=
+    (monic_expand_iff hr).mpr (monic_twoDiagonalPolynomial _ _ _)
+  refine ⟨X ^ (i : ℕ) * expand K r q, (mem_residueSolutions_iff a b hr _).mpr fun j => ?_,
+    (monic_X_pow _).mul hqe, ?_, fun j hji => by simp [veroneseSection_X_pow_mul_expand hr, hji]⟩
+  · rw [veroneseSection_X_pow_mul_expand hr]
     split_ifs with hji
-    · subst j
-      exact twoDiagonalPolynomial_mem hn
-    · exact (twoDiagonalSolutions _ _).zero_mem
-  · rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hqe.ne_zero, natDegree_X_pow,
-      natDegree_expand, natDegree_twoDiagonalPolynomial]
+    exacts [hji ▸ twoDiagonalPolynomial_mem hn, (twoDiagonalSolutions _ _).zero_mem]
+  · rw [natDegree_mul (by simp) hqe.ne_zero]
+    simp [natDegree_expand, natDegree_twoDiagonalPolynomial, q]
     ring
-  · intro j hji
-    rw [veroneseSection_X_pow_mul_expand hr, ite_eq_right hji]
 
 /-- Possible nonzero degrees of the full step recurrence are exactly the
 admissible degrees in the corresponding residue classes. -/

@@ -252,21 +252,12 @@ private theorem exists_contDiffAt_quadraticParameter_root
     (hpregular : (quadraticParameterEvaluation F G H r).derivative.eval a ≠ 0) :
     ∃ α : ℝ → ℝ, ContDiffAt ℝ 1 α r ∧ α r = a ∧
       ∀ᶠ s in nhds r, (quadraticParameterEvaluation F G H s).IsRoot (α s) := by
-  let p : ℝ → ℝ[X] := fun s => quadraticParameterEvaluation F G H s
-  have hpsmooth : ContDiffAt ℝ 1
-      (fun z : ℝ × ℝ => (p z.1).eval z.2) (r, a) := by
-    rw [show (fun z : ℝ × ℝ => (p z.1).eval z.2) =
-        fun z => H.eval z.1 + 2 * G.eval z.1 * z.2 +
-          F.eval z.1 * z.2 ^ 2 by
-      funext z
-      simp [p, quadraticParameterEvaluation]]
-    exact ((((Polynomial.contDiff_aeval H ∞).comp contDiff_fst).add
-      ((contDiff_const.mul
-        ((Polynomial.contDiff_aeval G ∞).comp contDiff_fst)).mul
-          contDiff_snd)).add
-      (((Polynomial.contDiff_aeval F ∞).comp contDiff_fst).mul
-        (contDiff_snd.pow 2))).contDiffAt.of_le (by norm_num)
-  exact exists_contDiffAt_polynomial_root p hpsmooth hproot hpregular
+  refine exists_contDiffAt_polynomial_root _ ?_ hproot hpregular
+  have h (P : ℝ[X]) : ContDiffAt ℝ 1 (fun z : ℝ × ℝ => P.eval z.1) (r, a) :=
+    ((Polynomial.contDiff_aeval P ∞).comp contDiff_fst).contDiffAt.of_le (by norm_num)
+  simp only [quadraticParameterEvaluation, eval_add, eval_mul, eval_C, eval_pow, eval_X]
+  exact ((h H).add ((contDiffAt_const.mul (h G)).mul contDiffAt_snd)).add
+    ((h F).mul (contDiffAt_snd.pow 2))
 
 /-- Every simple negative root of the positive-parameter quadratic pencil has
 a nonnegative tangent residue.  Exceptional levels are reached by a local

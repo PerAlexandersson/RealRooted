@@ -60,20 +60,13 @@ theorem exists_centered_coordinates (D : ℕ) (Q : ℝ[X]) (hQ : Q.natDegree ≤
     (fun i => Q.eval (2 * (i.val : ℝ) + 3))
   refine ⟨g, Polynomial.eq_of_natDegree_lt_card_of_eval_eq Q _
     (f := fun i : Fin (D + 1) => 2 * (i.val : ℝ) + 3) ?_ ?_ ?_⟩
-  · intro i j h
-    apply Fin.ext
-    exact_mod_cast (show (i.val : ℝ) = j.val by linarith)
+  · exact fun i j h => Fin.ext (by exact_mod_cast (by linarith : (i.val : ℝ) = j.val))
   · intro i
-    have h := congrFun hg i
     simpa only [Matrix.mulVec, dotProduct, coordinateMatrix, Matrix.of_apply,
-      eval_finsetSum, eval_mul, eval_C, mul_comm] using h.symm
-  · have hs : (∑ i : Fin (D + 1), C (g i) * zigzagBasis i.val (D - i.val)).natDegree ≤ D := by
-      apply natDegree_sum_le_of_forall_le
-      intro i _
-      exact (natDegree_C_mul_le _ _).trans (by
-        rw [zigzagBasis_natDegree]
-        exact le_of_eq (Nat.add_sub_of_le (by have := i.isLt; lia)))
-    simpa only [Fintype.card_fin] using (max_le hQ hs).trans_lt (Nat.lt_succ_self D)
+      eval_finsetSum, eval_mul, eval_C, mul_comm] using (congrFun hg i).symm
+  · rw [Fintype.card_fin]
+    refine (max_le hQ (natDegree_sum_le_of_forall_le _ _ fun i _ => ?_)).trans_lt D.lt_succ_self
+    exact (natDegree_C_mul_le _ _).trans ((zigzagBasis_natDegree _ _).le.trans (by lia))
 
 /-- The centered-basis coordinates are unique. -/
 theorem centered_coordinates_eq (D : ℕ) (g h : Fin (D + 1) → ℝ)

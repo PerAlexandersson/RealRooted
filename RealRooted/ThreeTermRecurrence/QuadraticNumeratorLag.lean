@@ -131,21 +131,11 @@ theorem forall_simple_strict_interlacing_iff_pos {s u v : ℝ} :
       Interlaces (polynomial s u v n) (polynomial s u v (n + 1)) ∧
       ∀ r, ¬ ((polynomial s u v n).IsRoot r ∧
         (polynomial s u v (n + 1)).IsRoot r)) ↔ 0 < s ∧ v < s := by
-  constructor
-  · intro h
-    have hs : 0 ≤ s := (forall_splits_iff_nonneg.1 (fun n => (h n).1.2.1)).1
-    have hsne : s ≠ 0 := by
-      intro heq
-      subst s
-      apply (h 3).2.2 0
-      constructor
-      · rw [Polynomial.IsRoot.def, polynomial_zero_lag]
-        simp
-      · rw [Polynomial.IsRoot.def, polynomial_zero_lag]
-        simp
-    have hspos := lt_of_le_of_ne hs (Ne.symm hsne)
-    exact ⟨hspos, (forall_simple_strict_interlacing_iff hspos).1 h⟩
-  · rintro ⟨hs, hv⟩
-    exact (forall_simple_strict_interlacing_iff hs).2 hv
+  refine ⟨fun h => ?_, fun ⟨hs, hv⟩ => (forall_simple_strict_interlacing_iff hs).2 hv⟩
+  have hspos : 0 < s :=
+    (forall_splits_iff_nonneg.1 fun n => (h n).1.2.1).1.lt_of_ne fun heq => by
+      subst heq
+      refine (h 3).2.2 0 ⟨?_, ?_⟩ <;> simp [Polynomial.IsRoot.def, polynomial_zero_lag]
+  exact ⟨hspos, (forall_simple_strict_interlacing_iff hspos).1 h⟩
 
 end RealRooted.QuadraticNumerator

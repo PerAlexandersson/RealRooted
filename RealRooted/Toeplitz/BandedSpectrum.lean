@@ -270,18 +270,13 @@ theorem frequently_isRoot_bandedSymbol_iff_of_simple_roots {r s : ℕ} (Q : ℂ[
     (∀ δ > 0, ∃ᶠ n in atTop, ∃ t ∈ ball t₀ δ,
       (laurentSection (bandedSymbol Q r) n).charpoly.eval t = 0) ↔
       ‖w ⟨r - 1, by lia⟩‖ = ‖w ⟨r, by lia⟩‖ := by
-  constructor
-  · intro hlim
-    by_contra htie
-    have hgap : ‖w ⟨r - 1, by lia⟩‖ < ‖w ⟨r, by lia⟩‖ :=
-      lt_of_le_of_ne (hmono (by change r - 1 ≤ r; lia)) htie
-    obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_bandedSymbol_of_modulus_gap Q hN hr hs
-      hQ t₀ w hinj hf hmono hgap
-    obtain ⟨n, ⟨t, ht, hzero⟩, hn⟩ := ((hlim δ hδ).and_eventually he).exists
-    exact hn t ht hzero
-  · intro htie δ hδ
-    exact (isLimitOfZeros_bandedSymbol_of_simple_modulus_tie Q hN hr hs hQ t₀ w hinj hf
-      hmono htie δ hδ).frequently
+  refine ⟨fun hlim => ?_, fun htie δ hδ =>
+    (isLimitOfZeros_bandedSymbol_of_simple_modulus_tie Q hN hr hs hQ t₀ w hinj hf hmono htie δ
+      hδ).frequently⟩
+  by_contra htie
+  obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_bandedSymbol_of_modulus_gap Q hN hr hs hQ t₀ w hinj hf
+    hmono (lt_of_le_of_ne (hmono (Fin.mk_le_mk.2 (Nat.sub_le r 1))) htie)
+  exact ((hlim δ hδ).and_eventually he).exists.elim fun n ⟨⟨t, ht, hz⟩, hn⟩ => hn t ht hz
 
 /-- Liminf and subsequential limsup zero limits agree at every simple-root parameter. -/
 theorem isLimitOfZeros_iff_frequently_bandedSymbol_of_simple_roots {r s : ℕ} (Q : ℂ[X])

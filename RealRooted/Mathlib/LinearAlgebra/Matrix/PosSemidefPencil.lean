@@ -136,22 +136,15 @@ theorem exists_pos_posSemidef_add_smul_iff {ι : Type*} [Fintype ι]
     (∃ t : ℝ, 0 < t ∧ (C + t • D).PosSemidef) ↔
     (∀ z : ι → ℝ, C *ᵥ z = 0 → 0 ≤ z ⬝ᵥ (D *ᵥ z)) ∧
     (∀ z : ι → ℝ, C *ᵥ z = 0 → z ⬝ᵥ (D *ᵥ z) = 0 → D *ᵥ z = 0) := by
-  constructor
-  · rintro ⟨t, ht, hA⟩
-    constructor
-    · intro z hz
-      have h := hA.dotProduct_mulVec_nonneg z
-      rw [star_trivial, psdPencil_quad_add_smul, hz, dotProduct_zero, zero_add] at h
-      exact (mul_nonneg_iff_of_pos_left ht).1 h
-    · intro z hz hzD
-      have h0 : star z ⬝ᵥ (C + t • D) *ᵥ z = 0 := by
-        rw [star_trivial, psdPencil_quad_add_smul, hz, hzD]
-        simp
-      have h := (hA.dotProduct_mulVec_zero_iff (x := z)).1 h0
-      rw [add_mulVec, hz, zero_add, smul_mulVec] at h
-      exact (smul_eq_zero.1 h).resolve_left ht.ne'
-  · rintro ⟨h1, h2⟩
-    exact psdPencil_backward C D hC hD h1 h2
+  refine ⟨fun ⟨t, ht, hA⟩ => ?_, fun ⟨h1, h2⟩ => psdPencil_backward C D hC hD h1 h2⟩
+  have hq (z : ι → ℝ) (hz : C *ᵥ z = 0) :
+      z ⬝ᵥ (C + t • D) *ᵥ z = t * (z ⬝ᵥ (D *ᵥ z)) := by
+    rw [psdPencil_quad_add_smul, hz]
+    simp
+  refine ⟨fun z hz => ?_, fun z hz hzD => ?_⟩
+  · simpa [hq z hz, ht] using hA.dotProduct_mulVec_nonneg z
+  · have h := (hA.dotProduct_mulVec_zero_iff (x := z)).1 (by simp [hq z hz, hzD])
+    simpa [add_mulVec, hz, smul_mulVec, ht.ne'] using h
 
 
 /-- Entrywise pairing of two matrices. -/

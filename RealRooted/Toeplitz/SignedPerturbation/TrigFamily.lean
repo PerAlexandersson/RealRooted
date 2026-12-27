@@ -44,22 +44,12 @@ theorem hasDerivAt_trigFamily (hT : ∀ t, HasDerivAt T (T' t) t) {θ ρ : ℝ �
     (hθ : HasDerivAt θ θ' t₀) (hρ : HasDerivAt ρ ρ' t₀) (hne : ρ t₀ ≠ 0) :
     HasDerivAt (fun t => trigFamily s c σ T (θ t) (ρ t))
       (trigFamilyθ s c σ T' (θ t₀) (ρ t₀) * θ' + trigFamilyρ s c σ T (θ t₀) (ρ t₀) * ρ') t₀ := by
-  have h1 : HasDerivAt (fun t => (ρ t + σ * (ρ t)⁻¹) * T (θ t))
-      ((ρ' + σ * (-(ρ') / ρ t₀ ^ 2)) * T (θ t₀) + (ρ t₀ + σ * (ρ t₀)⁻¹) * (T' (θ t₀) * θ')) t₀ :=
-    (hρ.add ((hρ.inv hne).const_mul σ)).mul ((hT _).comp t₀ hθ)
-  have h2 : ∀ j ∈ Finset.Icc 2 s, HasDerivAt (fun t => c j * ρ t ^ j * T (j * θ t))
-      (c j * (j * ρ t₀ ^ (j - 1) * ρ') * T (j * θ t₀) +
-        c j * ρ t₀ ^ j * (T' (j * θ t₀) * (j * θ'))) t₀ := by
-    exact fun j _ => ((hρ.pow j).const_mul (c j)).mul ((hT _).comp t₀ (hθ.const_mul (j : ℝ)))
-  refine (h1.add (HasDerivAt.fun_sum h2)).congr_deriv ?_
-  simp only [trigFamilyθ, trigFamilyρ, add_mul, Finset.sum_mul, Finset.sum_add_distrib]
-  have e1 : ∑ x ∈ Finset.Icc 2 s, c x * (x * ρ t₀ ^ (x - 1) * ρ') * T (x * θ t₀) =
-      ∑ x ∈ Finset.Icc 2 s, c x * (x * ρ t₀ ^ (x - 1)) * T (x * θ t₀) * ρ' :=
-    Finset.sum_congr rfl fun j _ => by ring
-  have e2 : ∑ x ∈ Finset.Icc 2 s, c x * ρ t₀ ^ x * (T' (x * θ t₀) * (x * θ')) =
-      ∑ x ∈ Finset.Icc 2 s, c x * ρ t₀ ^ x * (x * T' (x * θ t₀)) * θ' :=
-    Finset.sum_congr rfl fun j _ => by ring
-  rw [e1, e2]
+  refine (((hρ.add ((hρ.inv hne).const_mul σ)).mul ((hT _).comp t₀ hθ)).add
+    (HasDerivAt.fun_sum fun (j : ℕ) (_ : j ∈ Finset.Icc 2 s) =>
+      ((hρ.pow j).const_mul (c j)).mul ((hT _).comp t₀ (hθ.const_mul (j : ℝ))))).congr_deriv ?_
+  simp only [trigFamilyθ, trigFamilyρ, Function.comp_apply, Pi.add_apply, Pi.pow_apply,
+    Pi.inv_apply, add_mul, Finset.sum_mul, Finset.sum_add_distrib]
+  simp only [mul_assoc, mul_comm, mul_left_comm]
   ring
 
 

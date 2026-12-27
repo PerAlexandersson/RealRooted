@@ -829,22 +829,12 @@ theorem extendOrientation_sinks_of_properCut {m : ℕ}
     (O : Orientation P.init.graph) (cut : InsertionCut P O)
     (hproper : cut.lower ≠ P.lastEarlierNeighbors) :
     (P.extendOrientation O cut).sinks = O.sinks.map Fin.castSuccEmb := by
-  classical
   ext v
   refine Fin.lastCases ?_ (fun x ↦ ?_) v
-  · rw [Orientation.mem_sinks, P.extendOrientation_isSink_last]
-    simp [hproper]
-  · rw [Orientation.mem_sinks, P.extendOrientation_isSink_prefix]
-    constructor
-    · rintro ⟨hxSink, hxLower⟩
-      exact Finset.mem_map.mpr ⟨x, by simpa using hxSink, rfl⟩
-    · intro hx
-      rcases Finset.mem_map.mp hx with ⟨y, hySink, hyx⟩
-      have hyx' : y = x := Fin.castSucc_inj.mp hyx
-      subst y
-      rw [Orientation.mem_sinks] at hySink
-      exact ⟨hySink, fun hxLower ↦
-        P.not_isSink_of_mem_properCut O cut hproper hxLower hySink⟩
+  · simp [Orientation.mem_sinks, P.extendOrientation_isSink_last, hproper]
+  · simp only [Orientation.mem_sinks, P.extendOrientation_isSink_prefix, Finset.mem_map,
+      Fin.coe_castSuccEmb, Fin.castSucc_inj, exists_eq_right]
+    exact and_iff_left_of_imp fun hs hl => P.not_isSink_of_mem_properCut O cut hproper hl hs
 
 /-- For the full cut, the new sinks are the old sinks outside the final
 neighbor clique, together with the final vertex. -/

@@ -33,13 +33,8 @@ theorem hasNonnegCoeffs_and_sub_mul_of_threeTerm
   induction n with
   | zero => exact ⟨hzero, hone⟩
   | succ n ih =>
-    have hp : HasNonnegCoeffs (P (n + 1)) := by
-      convert ih.2.add (hR.mul ih.1) using 1
-      ring
-    refine ⟨hp, ?_⟩
-    have h := ((hA n).mul ih.2).add ((hB n).mul ih.1)
-    convert h using 1
-    rw [show n + 1 + 1 = n + 2 by lia, hrec n]
-    ring
+    refine ⟨by simpa using ih.2.add (hR.mul ih.1), ?_⟩
+    convert ((hA n).mul ih.2).add ((hB n).mul ih.1) using 1
+    linear_combination hrec n
 
 end RealRooted

@@ -77,23 +77,18 @@ theorem factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial {f g : ℝ[
 theorem factorialHadamardProduct_eq_zero_or_splits {f g : ℝ[X]} (hf : f.Splits)
     (hg : g.Splits) (hsign : (∀ r ∈ g.roots, r ≤ 0) ∨ ∀ r ∈ g.roots, 0 ≤ r) :
     factorialHadamardProduct f g = 0 ∨ (factorialHadamardProduct f g).Splits := by
-  have hnonpos : ∀ {g : ℝ[X]}, g.Splits → (∀ r ∈ g.roots, r ≤ 0) →
+  have hnonpos {g : ℝ[X]} (hg : g.Splits) (hroots : ∀ r ∈ g.roots, r ≤ 0) :
       factorialHadamardProduct f g = 0 ∨ (factorialHadamardProduct f g).Splits := by
-    intro g hg hroots
     rcases le_total 0 g.leadingCoeff with hlc | hlc
     · exact factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial hf
         (isPFPolynomial_of_splits_of_roots_nonpos hg hroots hlc)
-    · have hneg := factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial hf
-        (isPFPolynomial_of_splits_of_roots_nonpos hg.neg (by simpa using hroots)
-          (by simpa using hlc))
-      rw [factorialHadamardProduct_neg_right] at hneg
-      rcases hneg with h | h
-      · exact .inl (neg_eq_zero.mp h)
-      · exact .inr (by simpa using h.neg)
-  rcases hsign with hroots | hroots
-  · exact hnonpos hg hroots
-  · have h := hnonpos hg.comp_neg_X (by
-      simpa only [roots_comp_neg_X, Multiset.forall_mem_map_iff, neg_nonpos] using hroots)
-    rwa [factorialHadamardProduct_comp_neg_X_right, comp_neg_X_eq_zero_or_splits_iff] at h
+    · simpa [factorialHadamardProduct_neg_right] using
+        factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial hf
+          (isPFPolynomial_of_splits_of_roots_nonpos hg.neg (by simpa using hroots)
+            (by simpa using hlc))
+  refine hsign.elim (hnonpos hg) fun hroots => ?_
+  have h := hnonpos hg.comp_neg_X (by
+    simpa only [roots_comp_neg_X, Multiset.forall_mem_map_iff, neg_nonpos] using hroots)
+  rwa [factorialHadamardProduct_comp_neg_X_right, comp_neg_X_eq_zero_or_splits_iff] at h
 
 end RealRooted

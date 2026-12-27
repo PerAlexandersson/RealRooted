@@ -50,23 +50,12 @@ lemma fPolynomial_succ_of_natDegree_le {d : ℕ} {p : ℝ[X]}
     (hp : p.natDegree ≤ d) :
     fPolynomial (d + 1) p = (X + 1) * fPolynomial d p := by
   unfold fPolynomial
-  rw [Finset.sum_range_succ]
-  have htop : p.coeff (d + 1) = 0 :=
-    Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp (Nat.lt_succ_self d))
-  rw [htop]
-  simp only [map_zero, zero_mul, tsub_self, pow_zero, mul_one, add_zero]
-  calc
-    ∑ k ∈ Finset.range (d + 1),
-        C (p.coeff k) * X ^ k * (X + 1) ^ (d + 1 - k)
-      = ∑ k ∈ Finset.range (d + 1),
-          (X + 1) * (C (p.coeff k) * X ^ k * (X + 1) ^ (d - k)) := by
-            apply Finset.sum_congr rfl
-            intro k hk
-            have hk_le : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-            have hsub : d + 1 - k = (d - k) + 1 := by lia
-            grind
-    _ = (X + 1) * ∑ k ∈ Finset.range (d + 1),
-          C (p.coeff k) * X ^ k * (X + 1) ^ (d - k) := by rw [Finset.mul_sum]
+  rw [Finset.sum_range_succ, coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le hp), Finset.mul_sum]
+  simp only [map_zero, zero_mul, add_zero]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+  rw [show d + 1 - k = d - k + 1 by lia, pow_succ]
+  ring
 
 lemma hasNonnegCoeffs_fPolynomial {d : ℕ} {h : ℝ[X]} (hh : HasNonnegCoeffs h) :
     HasNonnegCoeffs (fPolynomial d h) := by

@@ -105,23 +105,14 @@ theorem hasSimpleRoots_of_comp_neg_X_sq {p : ℝ[X]} (hp0 : p ≠ 0)
     (hroots : ∀ r : ℝ, p.IsRoot r → r ≤ 0)
     (hcomp : HasSimpleRoots (p.comp (-(X ^ 2)))) : HasSimpleRoots p := by
   intro r hroot
-  have hr_nonpos := hroots r hroot
-  let w : ℝ := Real.sqrt (-r)
-  have hw_sq : -(w ^ 2) = r := by
-    rw [Real.sq_sqrt (by linarith : 0 ≤ -r)]
-    ring
-  have hcompRoot : (p.comp (-(X ^ 2))).IsRoot w := by
-    rw [Polynomial.IsRoot.def, Polynomial.eval_comp]
-    simp only [Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rwa [hw_sq]
+  have hw : -(Real.sqrt (-r) ^ 2) = r := by
+    rw [Real.sq_sqrt (by linarith [hroots r hroot]), neg_neg]
   have hpos := (Polynomial.rootMultiplicity_pos hp0).mpr hroot
   by_contra hmult_ne
-  have hderRoot : p.derivative.IsRoot r :=
+  have hder : p.derivative.IsRoot r :=
     ((Polynomial.one_lt_rootMultiplicity_iff_isRoot hp0).mp (by lia)).2
-  change p.derivative.eval r = 0 at hderRoot
-  apply hcomp.eval_derivative_ne_zero hcompRoot
-  simp [Polynomial.derivative_comp, Polynomial.eval_mul,
-    Polynomial.eval_comp, hw_sq, hderRoot]
+  refine hcomp.eval_derivative_ne_zero (r := Real.sqrt (-r)) (by simpa [hw] using hroot) ?_
+  simp [Polynomial.derivative_comp, hw, hder.eq_zero]
 
 /-- In the even-degree parity shape, both rotated parts of a strictly stable
 polynomial have simple real roots. -/

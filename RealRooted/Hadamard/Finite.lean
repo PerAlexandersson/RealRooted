@@ -87,20 +87,15 @@ theorem finiteSchurSzegoComposition_of_factors_natDegree_le_two
     (hf : IsPFPolynomial f) (hfdeg : f.natDegree ≤ 2)
     (hpdeg : p.natDegree ≤ 2) (hsplit : p.Splits) :
     schurSzegoComp n f p = 0 ∨ (schurSzegoComp n f p).Splits := by
-  by_cases hq0 : schurSzegoComp n f p = 0
-  · exact Or.inl hq0
+  refine (eq_or_ne _ 0).imp_right fun hq0 => ?_
   by_cases hqle1 : (schurSzegoComp n f p).natDegree ≤ 1
-  · exact Or.inr (isRealRooted_of_natDegree_le_one hq0 hqle1).2
-  have hqle2 : (schurSzegoComp n f p).natDegree ≤ 2 :=
-    le_trans (natDegree_schurSzegoComp_le_left n f p) hfdeg
+  · exact (isRealRooted_of_natDegree_le_one hq0 hqle1).2
   have hqdeg : (schurSzegoComp n f p).natDegree = 2 :=
-    le_antisymm hqle2 (Nat.succ_le_of_lt (not_le.mp hqle1))
+    le_antisymm ((natDegree_schurSzegoComp_le_left n f p).trans hfdeg) (by lia)
   have hn : 2 ≤ n := hqdeg ▸ natDegree_schurSzegoComp_le n f p
-  have hdisc : 0 ≤ (schurSzegoComp n f p).coeff 1 ^ 2 -
-      4 * (schurSzegoComp n f p).coeff 2 * (schurSzegoComp n f p).coeff 0 := by
-    have := four_mul_coeff_zero_mul_coeff_two_le_coeff_one_sq_schurSzegoComp
-      hn hf hfdeg hpdeg hsplit
-    linarith [this]
-  exact Or.inr (splits_of_natDegree_eq_two_of_discrim_nonneg hqdeg (by
-    simpa [discrim] using hdisc))
+  have := four_mul_coeff_zero_mul_coeff_two_le_coeff_one_sq_schurSzegoComp
+    hn hf hfdeg hpdeg hsplit
+  refine splits_of_natDegree_eq_two_of_discrim_nonneg hqdeg ?_
+  simp only [discrim]
+  linarith
 end RealRooted

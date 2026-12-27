@@ -285,21 +285,12 @@ theorem gammaTransform_eq_X_add_one_pow_mul_minimal
     gammaTransform d γ =
       (X + 1) ^ (d - 2 * γ.natDegree) *
         gammaTransform (2 * γ.natDegree) γ := by
-  let n := γ.natDegree
-  let m := d / 2
-  change gammaTransform d γ =
-    (X + 1) ^ (d - 2 * n) * gammaTransform (2 * n) γ
-  have hnm : n ≤ m := hγ
-  have hbase : n ≤ (2 * n) / 2 := by simp
-  have hiter := gammaTransform_add_two_mul (2 * n) (m - n) hbase
-  rcases Nat.mod_two_eq_zero_or_one d with heven | hodd
-  · have hd : d = 2 * m := by dsimp [m]; lia
-    rw [hd, show 2 * m = 2 * n + 2 * (m - n) by lia, hiter]
-    congr 2
-    lia
-  · have hd : d = 2 * m + 1 := by dsimp [m]; lia
-    rw [hd, gammaTransform_odd, show 2 * m = 2 * n + 2 * (m - n) by lia, hiter,
-      show 2 * n + 2 * (m - n) + 1 - 2 * n = 2 * (m - n) + 1 by lia, pow_succ']
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hγ
+  have hiter := gammaTransform_add_two_mul (2 * γ.natDegree) k (γ := γ) (by simp)
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' d
+  · rw [show 2 * m = 2 * γ.natDegree + 2 * k by lia, hiter, Nat.add_sub_cancel_left]
+  · rw [gammaTransform_odd, show 2 * m = 2 * γ.natDegree + 2 * k by lia, hiter,
+      show 2 * γ.natDegree + 2 * k + 1 - 2 * γ.natDegree = 2 * k + 1 by lia, pow_succ']
     ring
 
 lemma gammaTransform_even_succ (m : ℕ) (γ : ℝ[X]) :
