@@ -181,17 +181,12 @@ theorem derivative_exponentialKernel_of_ode {B : PowerSeries ℝ} {a b l : ℝ}
           PowerSeries.mapDerivation (Polynomial.derivative' (R := ℝ)) (exponentialKernel B) +
         PowerSeries.C (C b * X) * (PowerSeries.X * exponentialKernel B) := by
   have harg : PowerSeries.derivative (PowerSeries.C X * B.map C) =
-      PowerSeries.C X * (PowerSeries.derivative B).map C := by
-    ext n
-    simp only [PowerSeries.coeff_derivative, PowerSeries.coeff_C_mul,
-      PowerSeries.coeff_map, map_mul, map_add, map_one, map_natCast]
-    ring
-  rw [parameterDerivative_exponentialKernel hB]
-  simp only [exponentialKernel]
-  rw [PowerSeries.derivative_subst
-    (PowerSeries.HasSubst.of_constantCoeff_zero' (constantCoeff_kernelArgument hB)),
+      PowerSeries.C X * (PowerSeries.derivative B).map C :=
+    PowerSeries.ext fun n ↦ by simp [PowerSeries.coeff_derivative]
+  rw [parameterDerivative_exponentialKernel hB, exponentialKernel,
+    PowerSeries.derivative_subst (.of_constantCoeff_zero' (constantCoeff_kernelArgument hB)),
     PowerSeries.derivative_exp, harg, hode]
-  simp only [map_add, map_mul, PowerSeries.map_C, PowerSeries.map_X]
+  simp
   ring
 
 private theorem factorialCoeff_parameterDerivative (H : PowerSeries ℝ[X]) (n : ℕ) :

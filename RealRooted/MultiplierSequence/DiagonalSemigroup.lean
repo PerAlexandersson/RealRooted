@@ -183,22 +183,17 @@ theorem forall_isPFMultiplierSequence_exp_iff_quadratic (g : ℕ → ℝ) :
       ∃ A B C₀ : ℝ, A ≤ 0 ∧ ∀ k, g k = A * (k : ℝ) ^ 2 + B * k + C₀ := by
   constructor
   · intro h
-    refine ⟨(g 2 - 2 * g 1 + g 0) / 2,
-      g 1 - g 0 - (g 2 - 2 * g 1 + g 0) / 2, g 0, ?_, ?_⟩
-    · obtain ⟨A, B, C₀, hA, hg⟩ :=
-        (forall_isFinitePFMultiplierSequence_exp_iff_quadratic (d := 2) le_rfl g).mp
-          (fun t ht => IsPFMultiplierSequence.finite (h t ht) 2)
-      have h0 := hg 0 (by norm_num)
-      have h1 := hg 1 (by norm_num)
-      have h2 := hg 2 le_rfl
-      norm_num at h0 h1 h2
-      linarith
-    · intro k
-      exact eq_quadratic_of_forall_isFinitePFMultiplierSequence_exp g
-        (fun t ht => IsPFMultiplierSequence.finite (h t ht) k) k le_rfl
+    refine ⟨(g 2 - 2 * g 1 + g 0) / 2, g 1 - g 0 - (g 2 - 2 * g 1 + g 0) / 2, g 0, ?_,
+      fun k => eq_quadratic_of_forall_isFinitePFMultiplierSequence_exp g
+        (fun t ht => (h t ht).finite k) k le_rfl⟩
+    obtain ⟨A, B, C₀, hA, hg⟩ :=
+      (forall_isFinitePFMultiplierSequence_exp_iff_quadratic (d := 2) le_rfl g).mp
+        fun t ht => (h t ht).finite 2
+    rw [hg 0 (by norm_num), hg 1 (by norm_num), hg 2 le_rfl]
+    push_cast
+    linarith
   · rintro ⟨A, B, C₀, hA, hg⟩ t ht d
-    have hseq : g = fun k : ℕ => A * (k : ℝ) ^ 2 + B * k + C₀ := funext hg
-    rw [hseq]
-    exact fun p hp hdeg => isFinitePFMultiplierSequence_exp_mul_quadratic d hA B C₀ ht hp hdeg
+    rw [funext hg]
+    exact isFinitePFMultiplierSequence_exp_mul_quadratic d hA B C₀ ht
 
 end RealRooted

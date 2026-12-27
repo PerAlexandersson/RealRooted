@@ -296,22 +296,13 @@ lemma exists_root_below_min_of_wronskian_pos {n : ℕ} (hn : n ≠ 0)
     (hW : ∀ t : ℝ, 0 < p.derivative.eval t * q.eval t - p.eval t * q.derivative.eval t)
     (r : Fin n → ℝ) (hr_mono : StrictMono r) (hr_roots : ∀ k, q.IsRoot (r k)) :
     ∃ x, p.IsRoot x ∧ x < r ⟨0, Nat.pos_of_ne_zero hn⟩ := by
-  set k : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
-  have h_sign₀ : 0 < p.eval (r k) * (-1) ^ (n - k.val) :=
-    sign_p_at_root_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots k
-  simp only [k, Nat.sub_zero] at h_sign₀
-  have h_tendsto_bot :
-      Filter.Tendsto (fun x ↦ p.eval x * (-1) ^ (n + 1)) Filter.atBot Filter.atTop :=
-    tendsto_eval_mul_neg_one_pow_atBot hp_pos hp_deg
-  obtain ⟨x, hx₁, hx₂⟩ := (Filter.Eventually.and (Filter.eventually_lt_atBot (r k))
-    (h_tendsto_bot.eventually_gt_atTop 0)).exists
-  rcases mul_neg_iff.mp (mul_neg_of_pos_mul_neg_one_pow_succ h_sign₀ hx₂) with h | h
-  · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo' hx₁.le p.continuous.continuousOn
-      (Set.mem_Ioo.mpr ⟨h.2, h.1⟩)
-    exact ⟨c, hc0, hc.2⟩
-  · obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hx₁.le p.continuous.continuousOn
-      (Set.mem_Ioo.mpr ⟨h.1, h.2⟩)
-    exact ⟨c, hc0, hc.2⟩
+  obtain ⟨x, hx₁, hx₂⟩ := ((Filter.eventually_lt_atBot (r ⟨0, Nat.pos_of_ne_zero hn⟩)).and
+    ((tendsto_eval_mul_neg_one_pow_atBot hp_pos hp_deg).eventually_gt_atTop 0)).exists
+  obtain ⟨c, hc, hc0⟩ := (mul_neg_iff.mp (mul_neg_of_pos_mul_neg_one_pow_succ
+    (sign_p_at_root_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots _) hx₂)).elim
+    (fun h => intermediate_value_Ioo' hx₁.le p.continuous.continuousOn ⟨h.2, h.1⟩)
+    fun h => intermediate_value_Ioo hx₁.le p.continuous.continuousOn ⟨h.1, h.2⟩
+  exact ⟨c, hc0, hc.2⟩
 
 lemma exists_root_above_max_of_wronskian_pos {n : ℕ} (hn : n ≠ 0)
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)

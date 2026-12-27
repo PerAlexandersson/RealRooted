@@ -33,21 +33,11 @@ theorem exists_strictInterlLeft_factor_of_right_isRoot {f g : ℝ[X]} (h : Stric
         s ≠ 0 ∧ s.Splits ∧
         1 ≤ g.rootMultiplicity u := by
   have hf0 : f ≠ 0 := h.1.1
-  have hfs : f.Splits := h.1.2
-  have hmul : g.rootMultiplicity u - 1 ≤ f.rootMultiplicity u :=
-    rootMultiplicity_sub_one_le_of_strictInterl_right h u
-  have hdvd : (X - C u) ^ (g.rootMultiplicity u - 1) ∣ f :=
-    (le_rootMultiplicity_iff hf0).mp hmul
-  obtain ⟨s, hs⟩ := hdvd
-  have hs0 : s ≠ 0 := by
-    intro hs_zero
-    rw [hs_zero, mul_zero] at hs
-    exact hf0 hs
-  have hs_dvd : s ∣ f := ⟨(X - C u) ^ (g.rootMultiplicity u - 1), by
-    rw [hs]
-    ring⟩
-  exact ⟨s, hs, hs0, (isRealRooted_of_dvd hf0 hfs hs0 hs_dvd).2,
-    Nat.succ_le_of_lt ((rootMultiplicity_pos h.2.1.1).2 hu)⟩
+  obtain ⟨s, hs⟩ := (le_rootMultiplicity_iff hf0).mp
+    (rootMultiplicity_sub_one_le_of_strictInterl_right h u)
+  have hs0 : s ≠ 0 := right_ne_zero_of_mul (by rwa [← hs])
+  exact ⟨s, hs, hs0, (isRealRooted_of_dvd hf0 h.1.2 hs0 (Dvd.intro_left _ hs.symm)).2,
+    (rootMultiplicity_pos h.2.1.1).2 hu⟩
 
 /-- For the coefficient construction, every residual `f - c g` is divisible by
 the same one-less-than-full `u`-factor measured from the right input `g`. -/
@@ -55,24 +45,10 @@ theorem exists_strictInterlResidual_factor_of_right_rootMultiplicity {f g : ℝ[
     (h : StrictInterl f g) (u : ℝ) (c : ℝ) :
     ∃ s : ℝ[X],
       f - C c * g = (X - C u) ^ (g.rootMultiplicity u - 1) * s := by
-  let d : ℝ[X] := (X - C u) ^ (g.rootMultiplicity u - 1)
-  have hdvd_f : d ∣ f := by
-    have hf0 : f ≠ 0 := h.1.1
-    have hmul : g.rootMultiplicity u - 1 ≤ f.rootMultiplicity u :=
-      rootMultiplicity_sub_one_le_of_strictInterl_right h u
-    dsimp [d]
-    exact (le_rootMultiplicity_iff hf0).mp hmul
-  have hg0 : g ≠ 0 := h.2.1.1
-  have hmul_g : g.rootMultiplicity u - 1 ≤ g.rootMultiplicity u := Nat.sub_le _ _
-  have hdvd_g : d ∣ g := by
-    dsimp [d]
-    exact (le_rootMultiplicity_iff hg0).mp hmul_g
-  obtain ⟨sf, hf⟩ := hdvd_f
-  obtain ⟨sg, hg⟩ := hdvd_g
-  refine ⟨sf - C c * sg, ?_⟩
-  change f - C c * g = d * (sf - C c * sg)
-  rw [hf, hg]
-  ring
+  obtain ⟨sf, hf⟩ := (le_rootMultiplicity_iff h.1.1).mp
+    (rootMultiplicity_sub_one_le_of_strictInterl_right h u)
+  obtain ⟨sg, hg⟩ := (le_rootMultiplicity_iff h.2.1.1).mp (Nat.sub_le (g.rootMultiplicity u) 1)
+  exact ⟨sf - C c * sg, by linear_combination hf - C c * hg⟩
 
 /-- If two polynomials have the same `(m - 1)`-fold root factor at `u`, then
 choosing the coefficient by quotient evaluation makes their difference gain

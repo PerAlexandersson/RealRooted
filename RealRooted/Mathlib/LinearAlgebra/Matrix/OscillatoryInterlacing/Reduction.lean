@@ -349,17 +349,12 @@ theorem exists_whitneyTridiagonal {N : ℕ}
         ∀ i j, i.val + 1 < j.val → T i j = 0 := by
   obtain ⟨H, hH, hHdet, hHchar, hHtrailing, _, hHlower⟩ :=
     exists_whitneyUpperHessenberg A hA hdet
-  have hHT : H.transpose.IsTotallyNonneg :=
-    hH.toRect.transpose.toSquare
-  have hHTdet : H.transpose.det ≠ 0 := by simpa using hHdet
   obtain ⟨T, hT, hTdet, hTchar, hTtrailing, hTupper, hTlower⟩ :=
-    exists_whitneyUpperHessenberg H.transpose hHT hHTdet
-  have hHTupper : ∀ i j, i.val + 1 < j.val → H.transpose i j = 0 :=
-    fun i j hij => hHlower j i hij
-  exact ⟨T, hT, hTdet,
-    hTchar.trans ((Matrix.charpoly_transpose H).trans hHchar),
-    hTtrailing.trans ((charpoly_transpose_submatrix_succ H).trans hHtrailing),
-    hTlower, hTupper hHTupper⟩
+    exists_whitneyUpperHessenberg H.transpose hH.toRect.transpose.toSquare
+      (by simpa using hHdet)
+  exact ⟨T, hT, hTdet, hTchar.trans ((Matrix.charpoly_transpose H).trans hHchar),
+    hTtrailing.trans ((charpoly_transpose_submatrix_succ H).trans hHtrailing), hTlower,
+    hTupper fun i j => hHlower j i⟩
 
 /-- Bottom-up Whitney sweep of the first column. After `t` stages the last
 `t` entries have been cleared, unless `t` exceeds the matrix dimension. -/

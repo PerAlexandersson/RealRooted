@@ -205,22 +205,11 @@ theorem finiteSignedWordEnumerator_replicate_one_nil_eq_smirnov_length
       weightedSmirnovPolynomial
         (fun _ : Fin (List.replicate m (1 : ℝ)).length => (1 : ℝ)) n := by
   unfold finiteSignedWordEnumerator
-  calc
-    signedWordEnumerator
-          (finiteSignedLetterWeight (List.replicate m (1 : ℝ)) []) n =
-        signedWordEnumerator
-          (fun _ : SignedLetter 0 (List.replicate m (1 : ℝ)).length =>
-            (1 : ℝ)) n := by
-      apply signedWordEnumerator_congr
-      intro letter
-      rcases letter.exists_negative_or_positive with
-        ⟨i, hi⟩ | ⟨i, hi⟩
-      · exact Fin.elim0 i
-      · rw [hi, finiteSignedLetterWeight_positive]
-        simp
-    _ = weightedSmirnovPolynomial
-          (fun _ : Fin (List.replicate m (1 : ℝ)).length => (1 : ℝ)) n :=
-      signedWordEnumerator_one_zero_negative_eq_smirnov _ n
+  refine (signedWordEnumerator_congr (fun letter => ?_) n).trans
+    (signedWordEnumerator_one_zero_negative_eq_smirnov _ n)
+  rcases letter.exists_negative_or_positive with ⟨i, hi⟩ | ⟨i, hi⟩
+  · exact Fin.elim0 i
+  · simp [hi, finiteSignedLetterWeight_positive]
 
 /-- The all-one Smirnov enumerator depends only on the cardinality of its
 finite alphabet, not on a chosen equality witness for that cardinality. -/

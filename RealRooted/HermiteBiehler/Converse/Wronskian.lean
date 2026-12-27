@@ -133,23 +133,10 @@ theorem exists_neg_root_of_stable_no_real {f g : ℝ[X]}
     (hnoreal : ∀ t : ℝ, (hermiteBiehlerPolynomial f g).eval (t : ℂ) ≠ 0)
     (hpos : 0 < (hermiteBiehlerPolynomial f g).natDegree) :
     ∃ w₀ ∈ (hermiteBiehlerPolynomial f g).roots, w₀.im < 0 := by
-  have hsplits : (hermiteBiehlerPolynomial f g).Splits := IsAlgClosed.splits _
-  have hne_roots : (hermiteBiehlerPolynomial f g).roots ≠ 0 := by
-    intro h₀
-    have h_card : (hermiteBiehlerPolynomial f g).roots.card = 0 := by simp [h₀]
-    rw [splits_iff_card_roots.mp hsplits] at h_card
-    rw [h_card] at hpos
-    lia
-  obtain ⟨w₀, hw₀⟩ := Multiset.exists_mem_of_ne_zero hne_roots
-  refine ⟨w₀, hw₀, ?_⟩
-  have h_le : w₀.im ≤ 0 := im_nonpos_of_stable_root hstab (isRoot_of_mem_roots hw₀)
-  rcases lt_or_eq_of_le h_le with h_lt | h_eq
-  · exact h_lt
-  · exfalso
-    have hreal : w₀ = ((w₀.re : ℝ) : ℂ) := Complex.ext rfl h_eq
-    have hroot : (hermiteBiehlerPolynomial f g).eval w₀ = 0 := isRoot_of_mem_roots hw₀
-    rw [hreal] at hroot
-    exact hnoreal w₀.re hroot
+  obtain ⟨w₀, hw₀⟩ := Complex.exists_root (natDegree_pos_iff_degree_pos.mp hpos)
+  refine ⟨w₀, (mem_roots (ne_zero_of_natDegree_gt hpos)).2 hw₀,
+    (im_nonpos_of_stable_root hstab hw₀).lt_of_ne fun h => hnoreal w₀.re ?_⟩
+  rwa [Complex.ext (z := (w₀.re : ℂ)) (w := w₀) rfl h.symm]
 
 theorem strictInterl_of_stable_same_degree_no_common {f g : ℝ[X]}
     (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g)

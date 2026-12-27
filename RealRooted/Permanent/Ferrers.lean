@@ -223,16 +223,8 @@ theorem ferrersPermanent_eq_lastZeroContribution_add_lastOneContribution
     (fun π : Equiv.Perm (Fin (n + 1)) =>
       A (π (Fin.last n)) (Fin.last n) = 0)]
   congr 1
-  have hfilter :
-      Finset.univ.filter
-          (fun π : Equiv.Perm (Fin (n + 1)) =>
-            ¬A (π (Fin.last n)) (Fin.last n) = 0) =
-        Finset.univ.filter
-          (fun π : Equiv.Perm (Fin (n + 1)) =>
-            A (π (Fin.last n)) (Fin.last n) = 1) := by
-    apply Finset.filter_congr; intro π _
-    rcases hzeroOne (π (Fin.last n)) (Fin.last n) with h | h <;> simp [h]
-  rw [hfilter]
+  refine Finset.sum_congr (Finset.filter_congr fun π _ => ?_) fun _ _ => rfl
+  rcases hzeroOne (π (Fin.last n)) (Fin.last n) with h | h <;> simp [h]
 
 end
 

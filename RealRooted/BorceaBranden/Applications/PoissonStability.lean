@@ -140,18 +140,13 @@ private theorem finiteOrderWeylOperator_eq_action {τ : Type*}
   simp only [LinearMap.coe_mk, AddHom.coe_mk, poissonWeylFamilyC,
     poissonWeylCoeffC, MvPolynomial.sum_def, Finset.sum_mul]
   rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro d hd
-  have hdm : d false + d true ≤ f.totalDegree := by
-    rw [← bool_degree_eq]
-    exact MvPolynomial.le_totalDegree hd
-  have hmono := finiteOrderWeylOperator_monomial_eq_action
-    d (f.coeff d) f.totalDegree hdm P
+  refine Finset.sum_congr rfl fun d hd => ?_
+  have hmono := finiteOrderWeylOperator_monomial_eq_action d (f.coeff d) f.totalDegree
+    ((bool_degree_eq d).symm.trans_le (MvPolynomial.le_totalDegree hd)) P
   rw [finiteOrderWeylOperator, actionAlong,
     MvPolynomial.sum_monomial_eq (by simp)] at hmono
-  simp only [LinearMap.coe_mk, AddHom.coe_mk, poissonWeylFamilyC,
-    poissonWeylCoeffC_monomial] at hmono
-  exact hmono
+  simpa only [LinearMap.coe_mk, AddHom.coe_mk, poissonWeylFamilyC,
+    poissonWeylCoeffC_monomial] using hmono
 
 private theorem signed_binomial_sum {σ : Type*} (R W : MvPolynomial σ ℂ)
     (n m : ℕ) (hnm : n ≤ m) :

@@ -98,20 +98,11 @@ private theorem factorialHadamardProduct_interl_right_linearFactor_of_derivative
     (hF : IsPFPolynomial (factorialHadamardProduct f p))
     (hD : IsPFPolynomial (factorialHadamardProduct (derivative f) p)) :
     Interl (factorialHadamardProduct f p) (factorialHadamardProduct f ((X - C u) * p)) := by
-  have hX :
-      Interl (factorialHadamardProduct f p)
-        (X * factorialHadamardProduct (derivative f) p) :=
-    interl_mul_X_of_interl hder hD.hasNonnegCoeffs hF.hasNonnegCoeffs
-  have hself : Interl (factorialHadamardProduct f p) (factorialHadamardProduct f p) :=
-    hF.interl_self
-  have hcombo :
-      Interl (factorialHadamardProduct f p)
-        (C (1 : ℝ) * (X * factorialHadamardProduct (derivative f) p) +
-          C (-u) * factorialHadamardProduct f p) :=
-    interl_nonneg_combo_right_of_common_left_of_nonneg hX hself
-      (hD.X_mul.hasNonnegCoeffs) hF.hasNonnegCoeffs zero_le_one (by linarith)
   rw [factorialHadamardProduct_X_sub_C_mul_right]
-  simpa [sub_eq_add_neg] using hcombo
+  simpa [sub_eq_add_neg] using
+    interl_nonneg_combo_right_of_common_left_of_nonneg
+      (interl_mul_X_of_interl hder hD.hasNonnegCoeffs hF.hasNonnegCoeffs) hF.interl_self
+      hD.X_mul.hasNonnegCoeffs hF.hasNonnegCoeffs zero_le_one (b := -u) (by linarith)
 
 /-- PF-preservation form of
 
@@ -291,17 +282,11 @@ private theorem factorialHadamardProduct_interl_of_kreinDeletedFactor
   by_cases hq0 : q = 0
   · have hg0 : g = 0 := by rw [hfactor, hq0, mul_zero]
     simp [hq0, hg0, interl_zero_left]
-  have hg0 : g ≠ 0 := by
-    rw [hfactor]
-    exact mul_ne_zero (X_sub_C_ne_zero u) hq0
-  have hu_root : g.IsRoot u := by
-    rw [hfactor, Polynomial.IsRoot.def, eval_mul, eval_sub, eval_X, eval_C]
-    ring
-  have hu : u ≤ 0 :=
-    hg.roots_nonpos u ((mem_roots hg0).mpr hu_root)
+  have hg0 : g ≠ 0 := hfactor ▸ mul_ne_zero (X_sub_C_ne_zero u) hq0
   simpa [hfactor] using
     factorialHadamardProduct_interl_left_linearFactor_of_derivative_interl
-      (q := q) (p := p) (u := u) hu hder hF hD
+      (q := q) (p := p) (u := u)
+      (hg.roots_nonpos u ((mem_roots hg0).mpr (by simp [hfactor]))) hder hF hD
 
 namespace IsKreinSummand
 

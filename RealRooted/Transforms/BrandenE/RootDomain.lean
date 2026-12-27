@@ -264,16 +264,9 @@ private theorem exists_sqrt_mem_of_isRealRootedIn_brandenE_X_sub_C_sq {S : Set �
   refine ⟨√((1 - c - c) ^ 2 - 4 * 2 * (c * c)), Real.sqrt_nonneg _, ?_, ?_, ?_⟩
   · rw [Real.sq_sqrt hd]
     ring
-  · refine h.mem_of_mem_roots ?_
-    rw [hroots]
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
-    left
-    ring
-  · refine h.mem_of_mem_roots ?_
-    rw [hroots]
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
-    right
-    ring
+  · exact h.mem_of_mem_roots (hroots ▸ Multiset.mem_cons.2 (.inl (by ring)))
+  · exact h.mem_of_mem_roots
+      (hroots ▸ Multiset.mem_cons.2 (.inr (Multiset.mem_singleton.2 (by ring))))
 
 /-- **Invariant intervals of the `E` transform, sharp form.**  For `A ≤ B`, Brändén's `E` transform
 sends every polynomial rooted in `[A, B]` to a polynomial rooted in `[A, B]` if and only if

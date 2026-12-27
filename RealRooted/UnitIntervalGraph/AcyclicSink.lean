@@ -511,16 +511,11 @@ theorem extendOrientation_noSinkFrom_iff {m k : ℕ} (a : Data (m + 1))
       cut.lower ≠ a.lastEarlierNeighbors ∧ a.init.NoSinkFrom O k := by
   constructor
   · intro hno
-    have hproper : cut.lower ≠ a.lastEarlierNeighbors := by
-      intro hfull
-      exact hno (Fin.last m) hk
-        ((a.extendOrientation_isSink_last O cut).2 hfull)
-    refine ⟨hproper, ?_⟩
-    intro x hxk hxSink
-    have hxLower : x ∉ cut.lower := by
-      exact fun hx => a.not_isSink_of_mem_properCut O cut hproper hx hxSink
-    exact hno x.castSucc hxk
-      ((a.extendOrientation_isSink_prefix O cut x).2 ⟨hxSink, hxLower⟩)
+    have hproper : cut.lower ≠ a.lastEarlierNeighbors := fun hfull =>
+      hno (Fin.last m) hk ((a.extendOrientation_isSink_last O cut).2 hfull)
+    exact ⟨hproper, fun x hxk hxSink => hno x.castSucc hxk
+      ((a.extendOrientation_isSink_prefix O cut x).2
+        ⟨hxSink, fun hx => a.not_isSink_of_mem_properCut O cut hproper hx hxSink⟩)⟩
   · rintro ⟨hproper, hno⟩ v hvk
     revert hvk
     refine Fin.lastCases ?_ (fun x ↦ ?_) v
