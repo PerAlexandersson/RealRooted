@@ -94,23 +94,18 @@ private theorem coeff_eq_zero (H : EulerianEdge a b u c w) {m j N : ℕ} (hjm : 
   | zero => lia
   | succ m ih =>
     rcases Nat.lt_or_ge m 2 with hm | hm
-    · obtain rfl : m = 1 := by lia
-      obtain rfl : j = 0 := by lia
-      rw [weightedTriangle_two_zero, H.b_eq_zero, map_zero, zero_mul, add_zero, coeff_C]
-      simp only [show N ≠ 0 by lia, ↓reduceIte]
+    · obtain ⟨rfl, rfl⟩ : m = 1 ∧ j = 0 := by lia
+      simp [weightedTriangle_two_zero, H.b_eq_zero, coeff_C, show N ≠ 0 by lia]
     obtain ⟨N, rfl⟩ : ∃ N', N = N' + 1 := ⟨N - 1, by lia⟩
-    have hlast : ∀ k, k < m → (weightedTriangle a b u c w m k).coeff (N + 1) = 0 :=
-      fun k _ => coeff_eq_zero_of_natDegree_lt
-        ((natDegree_weightedTriangle_le m k).trans_lt (by lia))
+    have hlast : ∀ k < m, (weightedTriangle a b u c w m k).coeff (N + 1) = 0 := fun k _ =>
+      coeff_eq_zero_of_natDegree_lt ((natDegree_weightedTriangle_le m k).trans_lt (by lia))
     rcases Nat.eq_zero_or_pos j with rfl | hj
-    · rw [coeff_weightedTriangle_succ_zero (by lia), H.b_eq_zero, zero_mul, add_zero,
-        hlast 0 (by lia), mul_zero, zero_add]
-      exact sum_eq_zero fun k hk => by rw [hlast k (mem_Ico.mp hk).2, mul_zero]
+    · rw [coeff_weightedTriangle_succ_zero (by lia), H.b_eq_zero]
+      simp +contextual [hlast 0 (by lia), hlast, mem_Ico, sum_eq_zero]
     · rw [coeff_weightedTriangle_succ_of_le hj.ne' (by lia), ih (j := 0) (by lia) (by lia),
-        mul_zero, zero_add, sum_eq_zero fun k hk => by
-          rw [ih (j := k) (by have := mem_Ico.mp hk; lia) (by lia), mul_zero], mul_zero,
-        zero_add]
-      exact sum_eq_zero fun k hk => by rw [hlast k (mem_Ico.mp hk).2, mul_zero]
+        sum_eq_zero fun k hk => by
+          rw [ih (j := k) (by have := mem_Ico.mp hk; lia) (by lia), mul_zero]]
+      simp +contextual [hlast, mem_Ico, sum_eq_zero]
 
 private theorem coeff_top_pos (H : EulerianEdge a b u c w) (n : ℕ) :
     (∀ j, j < n + 1 → 0 < (weightedTriangle a b u c w (n + 2) j).coeff n) ∧

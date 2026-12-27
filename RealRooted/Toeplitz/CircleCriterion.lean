@@ -166,12 +166,11 @@ private lemma circleEval_invert (p : ℝ[T;T⁻¹]) (θ : ℝ) :
 private lemma circleEval_symbol_im (b : ℕ →₀ ℝ) (R x θ : ℝ) :
     (circleEval θ (symbol b R x)).im =
       (circlePolynomial b R).eval (Real.cos θ) * Real.sin θ := by
-  have hm (a : ℝ) (k : ℤ) :
-      (circleEval θ (LaurentPolynomial.C a * LaurentPolynomial.T k)).im =
-        a * Real.sin ((k : ℝ) * θ) := by
-    rw [circleEval_monomial, Complex.mul_im]
-    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-    rw [← Complex.ofReal_intCast, ← Complex.ofReal_mul, Complex.exp_ofReal_mul_I_im]
+  have hm (a : ℝ) (k : ℤ) : (circleEval θ (LaurentPolynomial.C a * LaurentPolynomial.T k)).im =
+      a * Real.sin ((k : ℝ) * θ) := by
+    rw [circleEval_monomial, ← Complex.ofReal_intCast, ← Complex.ofReal_mul, Complex.mul_im,
+      Complex.exp_ofReal_mul_I_im]
+    simp
   have hc (a : ℝ) : circleEval θ (LaurentPolynomial.C a) = a := by
     simpa using circleEval_monomial θ a 0
   simp only [symbol, map_add, map_sub, hc, Complex.add_im, Complex.sub_im,
@@ -180,12 +179,8 @@ private lemma circleEval_symbol_im (b : ℕ →₀ ℝ) (R x θ : ℝ) :
     Polynomial.eval_finsetSum, Polynomial.eval_mul, add_mul, neg_mul, Finset.sum_mul]
   congr 1
   · simp
-  · apply Finset.sum_congr rfl
-    intro k hk
-    rw [mul_assoc (b k * R ^ k), Chebyshev.U_real_cos]
-    congr 2
-    push_cast
-    ring
+  · exact Finset.sum_congr rfl fun k _ => by
+      simp [mul_assoc, Chebyshev.U_real_cos]
 
 private theorem energy_nonneg (b : ℕ →₀ ℝ) (R x : ℝ) (hQ : CircleNonneg b R)
     (g : ℝ[T;T⁻¹]) :

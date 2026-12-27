@@ -110,16 +110,9 @@ theorem clawFree_of_weightedIndepPoly_splits
       (weightedIndepPoly G wt).Splits) :
     ClawFree G := by
   intro v s hneigh hind
-  let T := insert v s
-  let wt : V → ℝ := fun w => if w ∈ T then 1 else 0
-  have hwt : ∀ w, 0 ≤ wt w := by
-    intro w
-    simp only [wt]
-    split <;> norm_num
-  have hsplits := hall wt hwt
-  rw [show wt = fun w => if w ∈ T then 1 else 0 by rfl,
-    weightedIndepPoly_eq_indepPolyOn_indicator G T,
-    show T = insert v s by rfl,
+  have hsplits := hall (fun w => if w ∈ insert v s then 1 else 0)
+    fun w => by split <;> norm_num
+  rw [weightedIndepPoly_eq_indepPolyOn_indicator G (insert v s),
     indepPolyOn_claw_obstruction G hneigh hind] at hsplits
   apply (not_splits_of_cubicDiscr_neg_of_natDegree_le_three
     (p := 1 + 4 * X + 3 * X ^ 2 + X ^ 3)

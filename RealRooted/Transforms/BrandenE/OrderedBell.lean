@@ -70,24 +70,16 @@ theorem coeff_orderedBellPolynomial_top_and_above :
     ∀ n : ℕ,
       (orderedBellPolynomial (R := R) n).coeff n = (n.factorial : R) ∧
         ∀ k > n, (orderedBellPolynomial (R := R) n).coeff k = 0
-  | 0 => by
-      constructor
-      · simp [orderedBellPolynomial]
-      · rintro (_ | k) hk
-        · lia
-        · simp [orderedBellPolynomial, coeff_one]
+  | 0 => ⟨by simp [orderedBellPolynomial], fun k hk => by
+      simp [orderedBellPolynomial, coeff_one, hk.ne']⟩
   | n + 1 => by
-      rcases coeff_orderedBellPolynomial_top_and_above n with ⟨htop, habove⟩
-      constructor
-      · rw [coeff_orderedBellPolynomial_succ,
-          habove (n + 1) (by lia), htop]
-        simp only [zero_mul, zero_add, Nat.factorial_succ, Nat.cast_mul]
-        simpa [Nat.cast_add, Nat.cast_one] using
-          (Nat.cast_commute (n + 1) (n.factorial : R)).eq.symm
+      obtain ⟨htop, habove⟩ := coeff_orderedBellPolynomial_top_and_above n
+      refine ⟨?_, ?_⟩
+      · rw [coeff_orderedBellPolynomial_succ, habove (n + 1) (by lia), htop]
+        simpa [Nat.factorial_succ] using (Nat.cast_commute (n + 1) (n.factorial : R)).eq.symm
       · rintro (_ | k) hk
         · lia
-        · rw [coeff_orderedBellPolynomial_succ,
-            habove (k + 1) (by lia), habove k (by lia)]
+        · rw [coeff_orderedBellPolynomial_succ, habove (k + 1) (by lia), habove k (by lia)]
           simp
 
 theorem coeff_orderedBellPolynomial_self (n : ℕ) :

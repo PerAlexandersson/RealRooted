@@ -52,22 +52,16 @@ theorem coeff_hermiteHomogeneousPoly (s : ℂ) (n k : ℕ) :
   induction n generalizing k with
   | zero => cases k <;> simp [hermiteHomogeneousPoly, coeff_one]
   | succ n ih =>
-    cases k with
-    | zero =>
-      rw [Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero,
-        coeff_zero_eq_eval_zero]
+    rcases k with _ | k
+    · rw [Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero, coeff_zero_eq_eval_zero]
       exact eval_hermiteHomogeneous (0 : ℂ) s (n + 1)
-    | succ k =>
-      have hd := congrArg (fun p : ℂ[X] => p.coeff k)
-        (derivative_hermiteHomogeneousPoly s n)
+    · have hd := congrArg (fun p : ℂ[X] => p.coeff k) (derivative_hermiteHomogeneousPoly s n)
       simp only [coeff_derivative, coeff_natCast_mul, ih] at hd
       push_cast at hd
-      have hc : (n + 1 : ℂ) * (n.choose k : ℂ) =
-          ((n + 1).choose (k + 1) : ℂ) * (k + 1 : ℂ) := by
-        exact_mod_cast Nat.add_one_mul_choose_eq n k
-      have hk : (k + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
+      have hc := congrArg ((↑) : ℕ → ℂ) (Nat.add_one_mul_choose_eq n k)
+      push_cast at hc
       simp only [Nat.succ_sub_succ_eq_sub]
-      apply mul_right_cancel₀ hk
+      apply mul_right_cancel₀ (Nat.cast_add_one_ne_zero k)
       linear_combination hd + hermiteHomogeneous 0 s (n - k) * hc
 
 /-- The homogeneous Hermite polynomial is monic of its indicated degree. -/

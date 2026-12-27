@@ -87,22 +87,14 @@ private theorem chowInput_eq_resolvedChowWeightSum
     (∑ k : Fin (n + 1),
         C (A (n + 1) k) * chowDerangement A k) =
       resolvedChowWeightSum resolution n := by
-  have hrow := resolution.rowPolynomial_eq_pow_add_sum n
-  have hmap := congrArg (chowDerangedTransform A) hrow
+  have hmap := congrArg (chowDerangedTransform A) (resolution.rowPolynomial_eq_pow_add_sum n)
   simp only [LinearMap.map_add, map_sum,
     chowDerangedTransform_rowPolynomial, chowDerangedTransform_X_pow,
     chowDerangedTransform_C_mul] at hmap
   change chowPolynomial A (n + 1) =
     chowDerangement A (n + 1) + resolvedChowWeightSum resolution n at hmap
-  have hsplit :
-      chowPolynomial A (n + 1) =
-        (∑ k : Fin (n + 1),
-          C (A (n + 1) k) * chowDerangement A k) +
-            chowDerangement A (n + 1) := by
-    rw [chowPolynomial_eq]
-    exact LowerTriangularMatrix.sum_C_mul_range_succ_eq_fin_sum_add A
-      (resolution.lowerUnitriangular.diagonal (n + 1)) (chowDerangement A)
-  rw [hsplit] at hmap
+  rw [chowPolynomial_eq, LowerTriangularMatrix.sum_C_mul_range_succ_eq_fin_sum_add A
+    (resolution.lowerUnitriangular.diagonal (n + 1)) (chowDerangement A)] at hmap
   linear_combination hmap
 
 /-- The Chow-derangement successor is the `chowS` image of the weighted

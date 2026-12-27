@@ -74,27 +74,14 @@ private theorem natDegree_op_le (a b : ℝ) (h : ℝ[X]) : (op a b h).natDegree 
 
 private theorem coeff_op_succ (a b : ℝ) (h : ℝ[X]) :
     (op a b h).coeff (h.natDegree + 1) = h.leadingCoeff * (h.natDegree + a + b) := by
-  rw [op_eq]
   have hd : (derivative h).coeff (h.natDegree + 1) = 0 :=
     coeff_eq_zero_of_natDegree_lt ((natDegree_derivative_le h).trans_lt (by lia))
-  rcases Nat.eq_zero_or_pos h.natDegree with h0 | hpos
-  · obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp h0
-    have e : (C a + C b) * (C c * X) = C ((a + b) * c) * X := by
-      simp only [C_mul, C_add]
-      ring
-    simp [e]
-    ring
-  · obtain ⟨m, hm⟩ : ∃ m, h.natDegree = m + 1 := ⟨h.natDegree - 1, by lia⟩
-    have e1 : (X ^ 2 * derivative h).coeff (h.natDegree + 1) = h.leadingCoeff * h.natDegree := by
-      simp only [coeff_X_pow_mul', show 2 ≤ h.natDegree + 1 by lia, ↓reduceIte]
-      rw [show h.natDegree + 1 - 2 = m by lia, coeff_derivative,
-        leadingCoeff, hm]
-      push_cast
-      ring
-    simp only [coeff_add, coeff_sub, hd, e1, coeff_C_mul, coeff_X_mul]
-    rw [coeff_eq_zero_of_natDegree_lt (p := h) (n := h.natDegree + 1) (by lia)]
-    simp only [leadingCoeff]
-    ring
+  have he (k : ℕ) : (X * derivative h).coeff k = k * h.coeff k := by
+    rcases k with _ | k <;> simp [coeff_derivative, mul_comm]
+  rw [op_eq, show X ^ 2 * derivative h = X * (X * derivative h) by ring]
+  simp only [coeff_add, coeff_sub, hd, coeff_X_mul, he, coeff_C_mul, leadingCoeff,
+    coeff_eq_zero_of_natDegree_lt (p := h) (n := h.natDegree + 1) (by lia)]
+  ring
 
 /-- The degree of `op a b h` is `deg h + 1` unless the leading coefficient cancels. -/
 theorem natDegree_op {a b : ℝ} {h : ℝ[X]} (h0 : h ≠ 0)

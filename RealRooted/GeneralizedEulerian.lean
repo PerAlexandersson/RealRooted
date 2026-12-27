@@ -78,24 +78,14 @@ lemma coeff_generalizedEulerian_succ (c : ℝ) (n k : ℕ) :
       (1 + c * ((k : ℝ) + 1)) * (generalizedEulerian c n).coeff (k + 1)
         + (1 + c * ((n : ℝ) - (k : ℝ))) *
           (generalizedEulerian c n).coeff k := by
-  rw [generalizedEulerian_succ]
-  rw [show (1 + C (c * (n : ℝ) + 1) * X) * generalizedEulerian c n =
-      generalizedEulerian c n +
-        C (c * (n : ℝ) + 1) * (X * generalizedEulerian c n) by ring]
-  rw [show C c * X * (1 - X) * (generalizedEulerian c n).derivative =
-      C c * (X * (generalizedEulerian c n).derivative)
-        - C c * (X ^ 2 * (generalizedEulerian c n).derivative) by ring]
+  rw [generalizedEulerian_succ, show (1 + C (c * (n : ℝ) + 1) * X) * generalizedEulerian c n +
+      C c * X * (1 - X) * (generalizedEulerian c n).derivative =
+      generalizedEulerian c n + C (c * (n : ℝ) + 1) * (X * generalizedEulerian c n) +
+        (C c * (X * (generalizedEulerian c n).derivative) -
+          C c * (X ^ 2 * (generalizedEulerian c n).derivative)) by ring]
   simp only [coeff_add, coeff_sub, coeff_C_mul]
   rw [coeff_X_mul, coeff_X_mul, coeff_X_pow_mul']
-  by_cases hk : k = 0
-  · subst k
-    norm_num [coeff_derivative]
-    ring
-  · rw [ite_eq_left (by lia : 2 ≤ k + 1), coeff_derivative, coeff_derivative]
-    have hidx : k + 1 - 2 + 1 = k := by lia
-    rw [hidx]
-    have hcast : ((k + 1 - 2 : ℕ) : ℝ) + 1 = (k : ℝ) := by exact_mod_cast hidx
-    grind
+  rcases k with _ | k <;> norm_num [coeff_derivative] <;> ring
 
 /-- Positive-parameter generalized Eulerian polynomials have the expected
 degree, nonnegative coefficients, and only real roots. -/

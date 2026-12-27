@@ -138,16 +138,10 @@ theorem compatible_jensen_translate
         (mul_ne_zero X_ne_zero hB0))
   have hTA := hA.comp_X_add_C_and_coeff_zero_pos hA0 heps
   have hTB := hB.comp_X_add_C_and_coeff_zero_pos hB0 heps
-  have hTA_ne : A.comp (X + C eps) ≠ 0 := by
-    intro hzero
-    exact hTA.2.ne' (by rw [hzero]; simp)
-  have hTB_ne : B.comp (X + C eps) ≠ 0 := by
-    intro hzero
-    exact hTB.2.ne' (by rw [hzero]; simp)
-  apply LiuOppositeSigns.RootCountCompatible.compatible_of_pf
-    (p := A.comp (X + C eps)) (q := X * B.comp (X + C eps))
-    _ hTA.1 hTB.1.X_mul hTA_ne (mul_ne_zero X_ne_zero hTB_ne)
-  exact rootCountCompatible_jensen_translate hA hB hB0 hcount heps
+  exact LiuOppositeSigns.RootCountCompatible.compatible_of_pf
+    (rootCountCompatible_jensen_translate hA hB hB0 hcount heps) hTA.1 hTB.1.X_mul
+    (fun h ↦ by simpa [h] using hTA.2)
+    (mul_ne_zero X_ne_zero fun h ↦ by simpa [h] using hTB.2)
 
 /-- Coefficientwise PF closure transfers compatibility of all positive
 translations back to the unshifted Jensen pencil. -/

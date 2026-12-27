@@ -88,17 +88,10 @@ theorem cliqueDeletionFamily_pairwiseCompatible_of_neighborOutside_compatible
       Compatible (indepPolyOn G ((S \ K) \ neighborOutsideCliqueOn G S K u))
         (indepPolyOn G ((S \ K) \ neighborOutsideCliqueOn G S K v))) :
     PairwiseCompatible (cliqueDeletionFamily G S K) := by
-  apply cliqueDeletionFamily_pairwiseCompatible_of_compatible G S K hbase
-  · intro v hv
-    have hsupport :=
-      deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique G (S := S) hK hv
-    simp_all
-  · intro u hu v hv
-    have huSupport :=
-      deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique G (S := S) hK hu
-    have hvSupport :=
-      deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique G (S := S) hK hv
-    simp_all
+  have hs := fun v (hv : v ∈ K) =>
+    deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique G (S := S) hK hv
+  exact cliqueDeletionFamily_pairwiseCompatible_of_compatible G S K hbase
+    (fun v hv => by simp_all) fun u hu v hv => by simp_all
 
 /-- The finite family used to prove compatibility of `I(S)` with
 `X * I(S \ K)` in Chudnovsky--Seymour Lemma 2.5.2. -/

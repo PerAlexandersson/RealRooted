@@ -111,23 +111,17 @@ theorem coefficientSignatures_add_eq_iff_signPatterns {p q : ℝ[X]} {n : ℕ}
     p.coefficientSignature + q.coefficientSignature = k ↔
       ∃ s ∈ signatureSumSignPatterns n k,
         p.HasCoefficientSigns s.1 ∧ q.HasCoefficientSigns s.2 := by
-  have he (r : ℝ[X]) (hr : r.natDegree ≤ n) (s : Fin (n + 1) → SignType)
-      (hs : r.HasCoefficientSigns s) :
-      r.coefficientSignature = (signPolynomial s).coefficientSignature := by
-    apply (coefficientSignature_eq_iff_signPattern hr _).mpr
-    exact ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩,
-      (hasCoefficientSigns_iff r s).mp hs⟩
-  constructor
-  · intro hk
-    let s : Fin (n + 1) → SignType := fun i => SignType.sign (p.coeff i.val)
-    let t : Fin (n + 1) → SignType := fun i => SignType.sign (q.coeff i.val)
-    have hs : p.HasCoefficientSigns s := (hasCoefficientSigns_iff p s).mpr fun _ => rfl
-    have ht : q.HasCoefficientSigns t := (hasCoefficientSigns_iff q t).mpr fun _ => rfl
-    refine ⟨(s, t), Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, hs, ht⟩
-    change (signPolynomial s).coefficientSignature + (signPolynomial t).coefficientSignature = k
-    rwa [← he p hp s hs, ← he q hq t ht]
+  have he {r : ℝ[X]} (hr : r.natDegree ≤ n) {s : Fin (n + 1) → SignType}
+      (hs : ∀ i : Fin (n + 1), SignType.sign (r.coeff i.val) = s i) :
+      r.coefficientSignature = (signPolynomial s).coefficientSignature :=
+    (coefficientSignature_eq_iff_signPattern hr _).mpr
+      ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, hs⟩
+  simp only [hasCoefficientSigns_iff]
+  refine ⟨fun hk => ⟨(fun i => SignType.sign (p.coeff i), fun i => SignType.sign (q.coeff i)),
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, fun _ => rfl, fun _ => rfl⟩, ?_⟩
+  · rwa [← he hp fun _ => rfl, ← he hq fun _ => rfl]
   · rintro ⟨s, hs, hps, hqs⟩
-    rw [he p hp s.1 hps, he q hq s.2 hqs]
+    rw [he hp hps, he hq hqs]
     exact (Finset.mem_filter.mp hs).2
 
 end Polynomial

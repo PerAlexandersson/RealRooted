@@ -372,20 +372,9 @@ theorem coeff_blockRow_eq_egf_of_coeff_zero {B : ℝ[X][X]} (hB : B.coeff 0 = 0)
             ℝ[X]) : PowerSeries ℝ)) := by
   by_cases hk : k ≤ n
   · exact coeff_blockRow_eq_egf B m n k hk
-  · have hz := bivariateFactorialFunctional_pow_eq_zero hB m n k (by lia)
-    have he := bivariateFactorialFunctional_eq_egf m n (B ^ k)
-    rw [hz] at he
-    rw [coeff_blockRow, ite_eq_right hk]
-    rw [show (m.factorial : ℝ) * (n.factorial : ℝ) / (k.factorial : ℝ) *
-        PowerSeries.coeff m
-          (PowerSeries.exp ℝ * (((PowerSeries.coeff n
-            (PowerSeries.exp ℝ[X] * ((B ^ k : ℝ[X][X]) : PowerSeries ℝ[X]))) :
-              ℝ[X]) : PowerSeries ℝ)) =
-        ((m.factorial : ℝ) * (n.factorial : ℝ) * PowerSeries.coeff m
-          (PowerSeries.exp ℝ * (((PowerSeries.coeff n
-            (PowerSeries.exp ℝ[X] * ((B ^ k : ℝ[X][X]) : PowerSeries ℝ[X]))) :
-              ℝ[X]) : PowerSeries ℝ))) / (k.factorial : ℝ) by ring]
-    rw [← he, zero_div]
+  · have he := bivariateFactorialFunctional_eq_egf m n (B ^ k)
+    rw [bivariateFactorialFunctional_pow_eq_zero hB m n k (by lia)] at he
+    rw [coeff_blockRow, ite_eq_right hk, div_mul_eq_mul_div, ← he, zero_div]
 
 /-- The formal series `exp(y) exp(tB(x,y))`, with variables ordered as `t,y,x`.
 The remaining unmarked factor `exp(x)` is inserted at the final extraction. -/
