@@ -88,23 +88,9 @@ theorem coeff_darbouxOperator_succ {R : Type*} [CommRing R]
     (darbouxOperator a b p).coeff (k + 1) =
       ((k : R) + 1 + a) * p.coeff (k + 1) -
         ((k : R) + b) * p.coeff k := by
-  have hform :
-      darbouxOperator a b p =
-        X * p.derivative - X * (X * p.derivative) +
-          C a * p - C b * (X * p) := by
-    simp only [darbouxOperator]
-    ring
-  rw [hform, coeff_sub, coeff_add, coeff_sub, coeff_X_mul,
-    coeff_C_mul, coeff_C_mul, coeff_X_mul, coeff_derivative]
-  cases k with
-  | zero =>
-      simp
-      ring
-  | succ k =>
-      rw [coeff_X_mul, coeff_derivative,
-        show k + 1 + 1 = (k + 1) + 1 by rfl, coeff_X_mul]
-      push_cast
-      ring
+  simp only [darbouxOperator, add_mul, sub_mul, mul_sub, one_mul, mul_assoc, coeff_add,
+    coeff_sub, coeff_X_mul, coeff_C_mul, coeff_derivative]
+  cases k <;> simp [coeff_X_mul, coeff_derivative] <;> ring
 
 /-- Differentiating a Darboux operator shifts both parameters and contributes
 the scalar correction `-b`. -/

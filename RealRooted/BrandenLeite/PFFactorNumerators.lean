@@ -66,21 +66,14 @@ theorem coeff_pfFactorNumerator (g h : ℕ → ℝ) (n q : ℕ) :
           positivePartSeries
             (fun k ↦ PowerSeries.coeff k
               (PowerSeries.mk g * PowerSeries.mk h)) ^ q) := by
-  unfold pfFactorNumerator
-  simp_rw [Polynomial.C_mul_X_pow_eq_monomial]
-  rw [Polynomial.coeff_sum_range_monomial]
-  by_cases hq : q ≤ n
-  · simp [hq]
-  · rw [ite_eq_right (by lia)]
-    symm
-    rw [PowerSeries.coeff_mul, Finset.sum_eq_zero]
-    intro p hp
-    rw [coeff_pow_eq_zero_of_lt
-      (constantCoeff_positivePartSeries
-        (fun k ↦ PowerSeries.coeff k
-          (PowerSeries.mk g * PowerSeries.mk h))) (by
-        have hp' := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
-        lia), mul_zero]
+  rw [pfFactorNumerator, Polynomial.finsetSum_coeff]
+  simp only [Polynomial.coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
+  split_ifs with hq
+  · rfl
+  · rw [PowerSeries.coeff_mul]
+    refine (Finset.sum_eq_zero fun p hp => ?_).symm
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
+    rw [coeff_pow_eq_zero_of_lt (constantCoeff_positivePartSeries _) (by lia), mul_zero]
 
 /-- The initial numerator row is the constant coefficient of the first
 factor. -/

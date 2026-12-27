@@ -74,14 +74,8 @@ theorem coeff_intervalOperator_natDegree (ell : ℝ) (p : ℝ[X]) :
     (le_refl p.natDegree)
   simp only [add_zero, Function.iterate_succ_apply', Function.iterate_zero, id_eq] at h₂ h₁ h₀
   rw [intervalOperator, coeff_add, coeff_add, h₂, h₁, h₀]
-  have hcoeff : (4 * X * (1 + X) : ℝ[X]).coeff 2 = 4 := by
-    have hshape : (4 * X * (1 + X) : ℝ[X]) = C 4 * X + C 4 * X ^ 2 := by
-      rw [map_ofNat]
-      ring
-    rw [hshape, coeff_add, coeff_C_mul, coeff_C_mul]
-    norm_num [coeff_X]
-  rw [Nat.cast_descFactorial_two, show 0 + 2 = 2 from rfl, hcoeff]
-  norm_num
+  rw [Nat.cast_descFactorial_two]
+  simp [mul_add, mul_assoc, coeff_X]
   ring
 
 /-- For positive `ell`, the interval operator preserves the degree of a nonzero input. -/

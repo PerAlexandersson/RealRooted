@@ -148,21 +148,12 @@ theorem comparisonBottomMonomial_step_one_cons
       MvPolynomial.X 1 *
         MvPolynomial.rename succEmbedding (comparisonBottomMonomial w) := by
   have hone : 1 ∉ (comparisonBottomSupport w).map succEmbedding := by
-    intro hmem
-    rw [Finset.mem_map] at hmem
-    obtain ⟨x, hx, hxeq⟩ := hmem
-    have hxzero : x = 0 := by
-      change x + 1 = 1 at hxeq
-      lia
-    subst x
-    exact zero_not_mem_comparisonBottomSupport
-      (fun y hy => hpos y (by simp [hy])) hx
-  rw [comparisonBottomMonomial,
-    comparisonBottomSupport_step_one_cons hpos,
-    MvPolynomial.finsetMonomial_insert hone, comparisonBottomMonomial]
-  congr 1
-  exact (MvPolynomial.rename_finsetMonomial succEmbedding
-    succEmbedding.injective (comparisonBottomSupport w)).symm
+    simpa [succEmbedding] using
+      zero_not_mem_comparisonBottomSupport (fun y hy => hpos y (by simp [hy]))
+  rw [comparisonBottomMonomial, comparisonBottomSupport_step_one_cons hpos,
+    MvPolynomial.finsetMonomial_insert hone, comparisonBottomMonomial,
+    MvPolynomial.rename_finsetMonomial succEmbedding succEmbedding.injective]
+  rfl
 
 /-- Insertion after the first two positions preserves the first comparison. -/
 theorem comparisonBottomSupport_step_add_two_cons

@@ -229,22 +229,12 @@ theorem collocationMatrix_mulVec_eval {q : ℕ}
     (collocationMatrix D x).mulVec (fun j => p.eval (x j)) =
       fun i => (D p).eval (x i) := by
   funext i
-  have hpdeg : p.degree < (#(Finset.univ : Finset (Fin q)) : WithBot ℕ) := by
-    apply lt_of_le_of_lt degree_le_natDegree
-    simpa using hp
-  have hinterp := Lagrange.eq_interpolate hx.injOn
-    (f := p) hpdeg
-  have heval := congrArg (fun r : ℝ[X] => (D r).eval (x i)) hinterp
-  rw [Lagrange.interpolate_apply, map_sum, eval_finsetSum] at heval
-  rw [Matrix.mulVec]
-  change (∑ j, (D (Lagrange.basis Finset.univ x j)).eval (x i) *
-    p.eval (x j)) = (D p).eval (x i)
-  rw [heval]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [← smul_eq_C_mul, map_smul]
-  simp only [eval_smul, smul_eq_mul]
-  ring
+  have hpdeg : p.degree < (#(Finset.univ : Finset (Fin q)) : WithBot ℕ) :=
+    degree_le_natDegree.trans_lt (by simpa using hp)
+  conv_rhs => rw [Lagrange.eq_interpolate (f := p) hx.injOn hpdeg]
+  simp only [Matrix.mulVec, dotProduct, collocationMatrix, Lagrange.interpolate_apply,
+    ← smul_eq_C_mul, map_sum, map_smul, eval_finsetSum, eval_smul, smul_eq_mul]
+  exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
 /-- At a different node, the first derivative of a Lagrange cardinal
 polynomial is the quotient of the two nodal derivatives. -/

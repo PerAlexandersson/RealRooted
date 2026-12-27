@@ -119,23 +119,14 @@ theorem coeff_narayanaPolynomial_deriv_lag_rec (m n k : ℕ) (hkpos : k ≠ 0) :
       ((n : ℝ) + 2 * m + 2 + 2 * k) * (narayanaPolynomial m (n + 1)).coeff k +
         ((3 * n : ℝ) + 2 * m + 6 - 2 * k) *
           (narayanaPolynomial m (n + 1)).coeff (k - 1) := by
-  rcases le_or_gt k (n + 2) with hk | hk
-  · rw [coeff_narayanaPolynomial_of_le hk]
-    have : k - 1 ≤ n + 1 := by lia
-    rcases le_or_gt k (n + 1) with hk | hk
-    · rw [coeff_narayanaPolynomial_of_le hk, coeff_narayanaPolynomial_of_le this]
-      exact narayanaTransformCoeff_deriv_lag_rec m n k hkpos hk
-    · obtain rfl : k = n + 2 := by lia
-      change _ = _ + _ * (narayanaPolynomial m (n + 1)).coeff (n + 1)
-      rw [narayanaTransformCoeff_self,
-        coeff_narayanaPolynomial_of_lt (Nat.lt_succ_self (n + 1)),
-        coeff_narayanaPolynomial_of_le le_rfl, narayanaTransformCoeff_self]
-      push_cast
-      ring
-  · rw [coeff_narayanaPolynomial_of_lt hk,
-      coeff_narayanaPolynomial_of_lt (by lia : n + 1 < k),
-      coeff_narayanaPolynomial_of_lt (by lia : n + 1 < k - 1)]
+  rcases lt_trichotomy k (n + 2) with hk | rfl | hk
+  · rw [coeff_narayanaPolynomial_of_le hk.le, coeff_narayanaPolynomial_of_le (by lia),
+      coeff_narayanaPolynomial_of_le (by lia)]
+    exact narayanaTransformCoeff_deriv_lag_rec m n k hkpos (by lia)
+  · simp
     ring
+  · simp [coeff_narayanaPolynomial_of_lt hk, coeff_narayanaPolynomial_of_lt (by lia : n + 1 < k),
+      coeff_narayanaPolynomial_of_lt (by lia : n + 1 < k - 1)]
 
 theorem narayanaPolynomial_deriv_lag_rec (m n : ℕ) :
     C ((n : ℝ) + 2 * m + 2) * narayanaPolynomial m (n + 2) =

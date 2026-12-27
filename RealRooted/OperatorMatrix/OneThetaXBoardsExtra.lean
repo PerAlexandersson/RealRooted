@@ -68,25 +68,13 @@ private theorem row_sum_preserves_pf_iff_rank (a b : Letter) :
 private theorem column_comparison_preserves_iff_rank (a c : Letter) :
     (∀ p, IsPFPolynomial p → Interl (a.linearMap p) (c.linearMap p)) ↔
       a.rank ≤ c.rank := by
-  constructor
-  · intro hcompare
-    have hpair : PreservesOrderedPFPair a.linearMap a.linearMap c.linearMap c.linearMap := by
-      intro f g hf hg hfg
-      have hsum : IsPFPolynomial (f + g) := hf.add_of_interl hg hfg
-      have htop := letter_preserves_pf a hsum
-      have hbottom := letter_preserves_pf c hsum
-      have hinterl := hcompare (f + g) hsum
-      exact ⟨by simpa only [map_add] using htop,
-        by simpa only [map_add] using hbottom,
-        by simpa only [map_add] using hinterl⟩
-    exact (repeated_column_allowed_iff_rank a c).mp
-      ((PreservesOrderedPFPair.iff_isAllowedBlock a a c c).mp hpair)
-  · intro hrank p hp
-    have hallowed : a.IsAllowedBlock a c c :=
-      (repeated_column_allowed_iff_rank a c).mpr hrank
-    have hout := (PreservesOrderedPFPair.iff_isAllowedBlock a a c c).mpr hallowed
-      p 0 hp IsPFPolynomial.zero (interl_zero_right p)
-    simpa only [map_zero, add_zero] using hout.2.2
+  rw [← repeated_column_allowed_iff_rank, ← PreservesOrderedPFPair.iff_isAllowedBlock]
+  refine ⟨fun hcompare f g hf hg hfg => ?_, fun h p hp => ?_⟩
+  · have hsum := hf.add_of_interl hg hfg
+    simpa only [map_add] using And.intro (letter_preserves_pf a hsum)
+      (And.intro (letter_preserves_pf c hsum) (hcompare _ hsum))
+  · simpa only [map_zero, add_zero] using
+      (h p 0 hp IsPFPolynomial.zero (interl_zero_right p)).2.2
 
 /-- A one-row `{1, θ, X}` matrix preserves ordered PF vectors exactly when its entries weakly
 decrease from left to right in the order `1 < θ < X`. -/
