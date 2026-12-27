@@ -85,24 +85,11 @@ private lemma exists_ge_perm_le {r : ℕ} (π : Equiv.Perm (Fin r)) (i₀ : Fin 
     ∃ i : Fin r, i₀ ≤ i ∧ π i ≤ i₀ := by
   by_contra h
   push Not at h
-  let s : Finset (Fin r) := univ.filter fun i ↦ i₀ ≤ i
-  let t : Finset (Fin r) := univ.filter fun j ↦ i₀ < j
-  have hsub : s.image π ⊆ t := by
-    intro j hj
-    obtain ⟨i, hi, rfl⟩ := mem_image.mp hj
-    rw [mem_filter] at hi ⊢
-    exact ⟨mem_univ _, h i hi.2⟩
-  have hcard : s.card ≤ t.card := by
-    rw [← card_image_of_injective s π.injective]
-    exact card_le_card hsub
-  have htsub : t ⊂ s := by
-    rw [ssubset_iff_subset_ne]
-    refine ⟨fun j hj ↦ ?_, fun heq ↦ ?_⟩
-    · rw [mem_filter] at hj ⊢
-      exact ⟨mem_univ _, hj.2.le⟩
-    · have hmem : i₀ ∈ t := heq.symm ▸ mem_filter.mpr ⟨mem_univ _, le_rfl⟩
-      exact lt_irrefl i₀ (mem_filter.mp hmem).2
-  exact not_lt_of_ge hcard (card_lt_card htsub)
+  have hcard := Finset.card_le_card_of_injOn π
+    (fun i hi ↦ Finset.mem_Ioi.mpr (h i (Finset.mem_Ici.mp hi))) π.injective.injOn
+    (s := Finset.Ici i₀) (t := Finset.Ioi i₀)
+  simp only [Fin.card_Ici, Fin.card_Ioi] at hcard
+  lia
 
 theorem det_hsymmInt_skew_eq_zero_of_not_le {inner outer : YoungDiagram} {r : ℕ}
     (hnot : ¬ inner ≤ outer) (hinner : inner.colLen 0 ≤ r) :

@@ -160,17 +160,10 @@ theorem eq_zero_of_derivProduct_derivative_eq_zero {w : ℝ[X]} {d : ℕ → ℝ
     · rw [← Function.iterate_succ_apply, iterate_derivative_X_pow_eq_C_mul,
         iterate_derivative_X_pow_eq_C_mul, Nat.sub_self, Nat.sub_self,
         Nat.descFactorial_self, Nat.descFactorial_self, pow_zero, mul_one, mul_one] at he
-      have hf : C (j.factorial : ℝ) ≠ 0 :=
-        C_ne_zero.mpr (by exact_mod_cast Nat.factorial_ne_zero j)
-      have hg : C ((j + 1).factorial : ℝ) ≠ 0 :=
-        C_ne_zero.mpr (by exact_mod_cast Nat.factorial_ne_zero (j + 1))
-      exact C_eq_zero.mp (((mul_eq_zero.mp
-        (((mul_eq_zero.mp he).resolve_right hg))).resolve_right hf |> mul_eq_zero.mp).resolve_right
-          (pow_ne_zero j hw))
+      simpa [hw, Nat.factorial_ne_zero] using he
     · intro k hk hkj
-      have hklt : k < j := by simp only [mem_range] at hk; lia
-      rw [ih k hklt, C_0, zero_mul, zero_mul, zero_mul]
-    · exact fun hn => False.elim (hn (mem_range.mpr (Nat.lt_succ_self j)))
+      simp [ih k (Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp (mem_range.mp hk)) hkj)]
+    · exact fun hn => (hn (mem_range.mpr j.lt_succ_self)).elim
 
 /-- Associativity forces every successor coefficient recurrence for a quadratic weight. -/
 theorem derivProduct_coeff_recurrence {w : ℝ[X]} {c : ℕ → ℝ} (hw : w ≠ 0)

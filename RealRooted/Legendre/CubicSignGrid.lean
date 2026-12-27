@@ -66,23 +66,17 @@ private theorem eval_mul_neg_of_stationary {n : ℕ} (hn : 2 ≤ n) {x : ℝ}
     (shiftedLegendreReal n).derivative.derivative.eval x *
       (shiftedLegendreReal n).eval x < 0 := by
   have hb := shiftedLegendreReal_derivative_isRoot_mem_Ioo hn hx
-  have he := shiftedLegendreReal_sq_eval_ge (by lia : n ≠ 0) hx
   have hx0 : (shiftedLegendreReal n).derivative.eval x = 0 := hx
   have ho := congrArg (fun q : ℝ[X] => q.eval x)
     (shiftedLegendreReal_differential_equation n)
   simp only [eval_add, eval_mul, eval_sub, eval_one, eval_ofNat, eval_X, eval_C,
     eval_zero, hx0, mul_zero, add_zero] at ho
-  have hp : (0 : ℝ) < (n : ℝ) * (n + 1) := by positivity
-  have hL : 0 < (shiftedLegendreReal n).eval x ^ 2 := by
-    have hn0 : (0 : ℝ) < 1 / (2 * (n : ℝ)) := by positivity
-    linarith
-  have heq : x * (1 - x) * ((shiftedLegendreReal n).derivative.derivative.eval x *
-      (shiftedLegendreReal n).eval x) =
-        -((n : ℝ) * (n + 1)) * (shiftedLegendreReal n).eval x ^ 2 := by
-    linear_combination (shiftedLegendreReal n).eval x * ho
-  have hneg : -((n : ℝ) * (n + 1)) * (shiftedLegendreReal n).eval x ^ 2 < 0 :=
-    mul_neg_of_neg_of_pos (neg_lt_zero.mpr hp) hL
-  nlinarith [mul_pos hb.1 (sub_pos.mpr hb.2)]
+  have hL : 0 < (shiftedLegendreReal n).eval x ^ 2 :=
+    lt_of_lt_of_le (by positivity) (shiftedLegendreReal_sq_eval_ge (by lia : n ≠ 0) hx)
+  by_contra hcon
+  nlinarith [mul_nonneg (mul_pos hb.1 (sub_pos.mpr hb.2)).le (not_lt.mp hcon),
+    mul_pos (by positivity : (0 : ℝ) < (n : ℝ) * (n + 1)) hL,
+    mul_eq_zero_of_left ho ((shiftedLegendreReal n).eval x)]
 
 private theorem exists_shiftedLegendreReal_sign_grid_aux {s e a b : ℝ} (hs : s ^ 2 = 1)
     (he : e ^ 2 = 1) (ha : 0 < s * a * (e * -1)) (hb : 0 < s * b * e) : a * b < 0 := by

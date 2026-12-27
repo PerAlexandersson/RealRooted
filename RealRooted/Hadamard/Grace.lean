@@ -90,15 +90,10 @@ theorem eval_map_schurSzegoComp_eq_sum (n : Nat) (f p : ℝ[X])
     (Nat.lt_succ_of_le ((natDegree_map_le).trans (natDegree_schurSzegoComp_le n f p)))]
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   have hk' : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  rw [coeff_map, coeff_schurSzegoComp_of_le hk']
-  have hFk : (f.map Complex.ofRealHom).coeff k = (Nat.choose n k : ℂ) * F₀.coeff k := by
-    rw [← hF, coeff_binomialLift, ite_eq_left hk']
-  have hPk : (p.map Complex.ofRealHom).coeff k = (Nat.choose n k : ℂ) * P₀.coeff k := by
-    rw [← hP, coeff_binomialLift, ite_eq_left hk']
-  rw [coeff_map, Complex.ofRealHom_eq_coe] at hFk hPk
-  have : (Nat.choose n k : ℂ) ≠ 0 := Nat.cast_choose_ne_zero (R := ℂ) hk'
-  rw [Complex.ofRealHom_eq_coe, Complex.ofReal_div, Complex.ofReal_mul]
-  push_cast
+  have hFk := congrArg (·.coeff k) hF
+  have hPk := congrArg (·.coeff k) hP
+  have := Nat.cast_choose_ne_zero (R := ℂ) hk'
+  simp [coeff_binomialLift, hk', coeff_schurSzegoComp_of_le hk'] at hFk hPk ⊢
   grind
 
 theorem coeff_n_binomialLift_apolarTwist (n : Nat) (z : ℂ) {F₀ f : ℂ[X]}

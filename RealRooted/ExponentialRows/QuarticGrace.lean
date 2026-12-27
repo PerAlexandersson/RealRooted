@@ -64,18 +64,13 @@ theorem eval₂_insertionRow_quartic_square_ne_zero {β γ c : ℝ}
   let p := hermiteAuxiliary (β : ℂ) ((γ : ℂ) * t) n
   have hroots : ∀ z, (p.comp (C ω * X)).IsRoot z → 0 < z.im := by
     intro z hz
-    have hz' : p.IsRoot (ω * z) := by simpa [IsRoot.def] using hz
-    have hh := im_mul_conj_pos_of_isRoot_hermiteAuxiliary hβ hγ hωi hw hz'
-    have he : (ω * z) * starRingEnd ℂ ω = (ω * starRingEnd ℂ ω) * z := by ring
-    rw [he] at hh
-    simp only [Complex.mul_conj, Complex.ofReal_im,
-      Complex.ofReal_re, Complex.mul_im, zero_mul, add_zero] at hh
-    have hn : 0 ≤ Complex.normSq ω := Complex.normSq_nonneg _
-    nlinarith
+    have hh := im_mul_conj_pos_of_isRoot_hermiteAuxiliary hβ hγ hωi hw
+      (by simpa [IsRoot.def] using hz)
+    rw [mul_right_comm, Complex.mul_conj, Complex.im_ofReal_mul] at hh
+    nlinarith [Complex.normSq_nonneg ω]
   have hn := gaussianEval_ne_zero_of_roots_im_pos hc hroots
-  rw [gaussianEval_comp_C_mul_X] at hn
-  have hs : ω ^ 2 * (-(c : ℂ)) = (c : ℂ) * t := by rw [hw]; ring
-  rwa [hs] at hn
+  rw [gaussianEval_comp_C_mul_X, hw] at hn
+  simpa [p, mul_comm] using hn
 
 /-- Completed-square quartics with nonnegative parameters have real-rooted insertion rows. -/
 theorem insertionRow_isRealRooted_quartic_square {β γ c : ℝ}

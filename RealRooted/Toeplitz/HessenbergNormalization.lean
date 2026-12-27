@@ -144,19 +144,12 @@ theorem eventually_not_splits_hessenbergSymbol_of_ne_zero {ι : Type*}
     (htie : ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ‖w i‖ = ‖w j‖ ∧ ∀ k ∈ s, ‖w i‖ ≤ ‖w k‖)
     (him : t₀.im ≠ 0) :
     ∀ᶠ n in atTop, ¬(laurentSection (hessenbergSymbol Q) n).charpoly.Splits := by
-  have hQ' : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by
-    rw [coeff_map]
-    exact (map_ne_zero Complex.ofRealHom).mpr hQ
+  have hQ' : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by simpa using hQ
   have hd : 2 ≤ (Q.map Complex.ofRealHom).natDegree := by
-    simpa only [natDegree_map_eq_of_injective (f := Complex.ofRealHom)
-      Complex.ofReal_injective] using hdeg
+    rwa [natDegree_map_eq_of_injective Complex.ofRealHom.injective]
   have hlim := (isLimitOfZeros_hessenbergSymbol_iff_of_ne_zero
     (Q.map Complex.ofRealHom) hQ' hd s w t₀ a hf).mpr htie
-  have hmap (n : ℕ) :
-      (laurentSection (hessenbergSymbol (Q.map Complex.ofRealHom)) n).charpoly =
-        ((laurentSection (hessenbergSymbol Q) n).charpoly).map Complex.ofRealHom := by
-    rw [laurentSection_hessenbergSymbol_map, Matrix.charpoly_map]
-  simp_rw [hmap] at hlim
+  simp only [laurentSection_hessenbergSymbol_map, Matrix.charpoly_map] at hlim
   exact RealRooted.eventually_not_splits_of_nonreal_limit him
     (Filter.Eventually.of_forall fun n => (Matrix.charpoly_monic _).ne_zero) hlim
 

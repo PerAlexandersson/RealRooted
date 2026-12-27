@@ -249,22 +249,14 @@ lemma eigenvalue_le_of_positive_eigenvectors [Nonempty n]
     (hv_pos : ∀ i, 0 < v i) (hw_pos : ∀ i, 0 < w i)
     (hv_eig : A *ᵥ v = r • v) (hw_eig : A *ᵥ w = s • w) :
     s ≤ r := by
-  let c : ℝ := Finset.univ.inf' Finset.univ_nonempty (fun i : n => v i / w i)
-  have hc_pos : 0 < c := (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ =>
-    div_pos (hv_pos i) (hw_pos i)
-  obtain ⟨i₀, _, hc_eq⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
-    (fun i : n => v i / w i)
-  have hle : ∀ j, c * w j ≤ v j := fun j =>
-    (le_div_iff₀ (hw_pos j)).mp (Finset.inf'_le _ (Finset.mem_univ j))
-  have h_sum := mulVec_smul_le_mulVec_of_forall_smul_le i₀ (fun j => hA_nonneg i₀ j) c hle
-  have h_eq : v i₀ = c * w i₀ :=
-    (mul_inv_eq_iff_eq_mul₀ (ne_of_gt <| hw_pos i₀)).mp hc_eq.symm
-  have h_pos : 0 < c * w i₀ := mul_pos hc_pos (hw_pos i₀)
-  apply le_of_mul_le_mul_right _ h_pos
-  calc
-    s * (c * w i₀) = c * (s * w i₀) := by ring
-    _ ≤ (A *ᵥ v) i₀ := by simpa [hw_eig, Pi.smul_apply, smul_eq_mul] using h_sum
-    _ = r * (c * w i₀) := by simp [hv_eig, h_eq, Pi.smul_apply, smul_eq_mul]
+  obtain ⟨i₀, hi₀⟩ := Finite.exists_min fun i => v i / w i
+  set c := v i₀ / w i₀
+  have h_sum := mulVec_smul_le_mulVec_of_forall_smul_le i₀ (fun j => hA_nonneg i₀ j) c
+    fun j => (le_div_iff₀ (hw_pos j)).mp (hi₀ j)
+  have h_eq : v i₀ = c * w i₀ := (div_mul_cancel₀ _ (hw_pos i₀).ne').symm
+  have h_pos : 0 < c * w i₀ := mul_pos (div_pos (hv_pos _) (hw_pos _)) (hw_pos i₀)
+  simp only [hw_eig, hv_eig, Pi.smul_apply, smul_eq_mul, h_eq] at h_sum
+  exact le_of_mul_le_mul_right (by linarith) h_pos
 
 omit [DecidableEq n] in
 /-- A scalar multiple of a simplex vector is the same simplex vector only when the scalar is `1`. -/

@@ -500,23 +500,14 @@ theorem esymm_roots_limitingAppellSquarePolynomial
     (hsplits : (limitingAppellPolynomial d (2 * n)).Splits) :
     (limitingAppellSquarePolynomial d n).roots.esymm j =
       ((2 * n).descFactorial (2 * j) : ℝ) * d j := by
-  let p := limitingAppellSquarePolynomial d n
-  have hpmonic : p.Monic := limitingAppellSquarePolynomial_monic hd₀ n
-  have hpdeg : p.natDegree = n := limitingAppellSquarePolynomial_natDegree hd₀ n
-  have hpsplits : p.Splits :=
+  have hpmonic := limitingAppellSquarePolynomial_monic hd₀ n
+  have hpdeg := limitingAppellSquarePolynomial_natDegree hd₀ n
+  have hcard := splits_iff_card_roots.mp
     (limitingAppellSquarePolynomial_splits_and_roots_nonneg hsplits).1
-  have hcard : p.roots.card = p.natDegree := splits_iff_card_roots.mp hpsplits
   have hv := leadingCoeff_mul_esymm_roots_eq_coeff_of_card hcard (hpdeg.symm ▸ hj)
-  rw [hpmonic.leadingCoeff, one_mul, hpdeg,
-    coeff_limitingAppellSquarePolynomial_sub d hj] at hv
-  calc
-    p.roots.esymm j = (-1 : ℝ) ^ j *
-        ((-1 : ℝ) ^ j * ((2 * n).descFactorial (2 * j) : ℝ) * d j) := hv
-    _ = ((2 * n).descFactorial (2 * j) : ℝ) * d j := by
-      calc
-        _ = ((-1 : ℝ) ^ j * (-1) ^ j) *
-            ((2 * n).descFactorial (2 * j) : ℝ) * d j := by ring
-        _ = _ := by rw [← pow_add]; norm_num
+  rw [hpmonic.leadingCoeff, one_mul, hpdeg, coeff_limitingAppellSquarePolynomial_sub d hj,
+    ← mul_assoc, ← mul_assoc, ← mul_pow] at hv
+  simpa using hv
 
 private theorem limitingAppellCoefficient_finite_factorial_bound
     {d : ℕ → ℝ} (hd₀ : d 0 = 1) {n j : ℕ} (hn : 1 ≤ n) (hj : j ≤ n)

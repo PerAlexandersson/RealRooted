@@ -213,24 +213,15 @@ lemma eigPoly_roots_symm (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) (z : Fin (m 
     (hz : StrictMono z) (hz01 : ∀ i, 0 < z i ∧ z i < 1)
     (hG : eigPoly n m = X * (X - C 1) * ∏ i, (X - C (z i))) :
     ∀ i, z (Fin.rev i) = 1 - z i := by
-  have hroot : ∀ i, ∃ l, z l = 1 - z i := by
-    intro i
-    refine root_index_of_prod z _ (by linarith [(hz01 i).2]) (by linarith [(hz01 i).1]) ?_
-    rw [← hG]
-    have h1 := congrArg (eval (z i)) (eigPoly_reflect n m hm hmn)
-    simp only [eval_comp, eval_sub, eval_one, eval_X, eval_mul, eval_C] at h1
-    rw [h1, hG]; simp [eval_prod, Finset.prod_eq_zero (Finset.mem_univ i)]
-  choose τ hτ using hroot
-  have hστ : StrictMono (fun i => Fin.rev (τ i)) := by
-    intro i i' hii'
-    have h := hz hii'
-    rw [Fin.rev_lt_rev]
-    have : z (τ i') < z (τ i) := by rw [hτ, hτ]; linarith
-    exact hz.lt_iff_lt.mp this
-  have hid := fin_strictMono_eq_id _ hστ
+  choose τ hτ using fun i => root_index_of_prod z (1 - z i) (by linarith [(hz01 i).2])
+    (by linarith [(hz01 i).1]) (by
+      have h1 := congrArg (eval (z i)) (eigPoly_reflect n m hm hmn)
+      simpa [hG, eval_prod, Finset.prod_eq_zero (Finset.mem_univ i)] using h1)
+  have hστ : StrictMono (fun i => Fin.rev (τ i)) := fun i i' hii' =>
+    Fin.rev_lt_rev.mpr (hz.lt_iff_lt.mp (by linarith [hz hii', hτ i, hτ i']))
   intro i
-  have h2 : τ i = i.rev := by rw [← Fin.rev_rev (τ i), congrFun hid i]; rfl
-  rw [← h2]; exact hτ i
+  exact (congrArg z (Fin.rev_eq_iff.mp (congrFun (fin_strictMono_eq_id _ hστ) i)).symm).trans
+    (hτ i)
 
 /-- Combinatorial core of the lower-half comparison. -/
 lemma lower_interlace {j : ℕ} (a : Fin j → ℝ) (b : Fin (j + 2) → ℝ) (ha : StrictMono a)

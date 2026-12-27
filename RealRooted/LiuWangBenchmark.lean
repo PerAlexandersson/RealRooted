@@ -340,23 +340,13 @@ lemma eval_zero_liuWangRec_pos (d n : Nat) (hn : 1 ≤ n) (hnd : n ≤ d + 1) :
   revert hn hnd
   refine Nat.strong_induction_on n ?_
   intro n ih hn hnd
-  cases n with
-  | zero =>
-      lia
-  | succ n =>
-      cases n with
-      | zero =>
-          simp
-      | succ n =>
-          rw [eval_zero_liuWangRec_succ_succ]
-          have hfactor : 0 < (((d : ℝ) - n) / (n + 1 : ℝ)) := by
-            have hlt_nat : n < d := by lia
-            have hnum : 0 < ((d : ℝ) - n) := by simp_all
-            have hden : 0 < (n + 1 : ℝ) := by positivity
-            simp_all
-          have hprev : 0 < (liuWangRec d (n + 1)).eval 0 :=
-            ih (n + 1) (by lia) (by lia) (by lia)
-          simp_all
+  rcases n with _ | _ | n
+  · lia
+  · simp
+  · rw [eval_zero_liuWangRec_succ_succ]
+    have hlt : (n : ℝ) < d := by exact_mod_cast (by lia : n < d)
+    exact mul_pos (div_pos (by linarith) (by positivity))
+      (ih (n + 1) (by lia) (by lia) (by lia))
 
 lemma zero_not_isRoot_liuWangRec (d n : Nat) (hn : 1 ≤ n) (hnd : n ≤ d + 1) :
     ¬ (liuWangRec d n).IsRoot 0 := by
