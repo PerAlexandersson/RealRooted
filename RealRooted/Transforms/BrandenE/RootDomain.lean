@@ -300,23 +300,17 @@ theorem isRealRootedIn_Icc_of_brandenE_recurrence {a : ℕ → ℝ}
     (ha : ∀ n, (1 - √2) / 2 ≤ a n ∧ a n ≤ (1 + √2) / 2) {P : ℕ → ℝ[X]} (h0 : P 0 = 1)
     (hP : ∀ n, P (n + 1) = (X + C (a (n + 1))) * P n + X * (X + 1) * derivative (P n)) (n : ℕ) :
     IsRealRootedIn (Icc (-(1 + √2) / 2) ((√2 - 1) / 2)) (P n) := by
-  have hE1 := brandenE_one_eq
-  suffices h : ∀ n, ∃ q : ℝ[X], IsRealRootedIn (Icc (-(1 + √2) / 2) ((√2 - 1) / 2)) q ∧
-      P n = brandenE q by
-    obtain ⟨q, hq, hPq⟩ := h n
-    rw [hPq]
-    exact hq.brandenE_Icc le_rfl neg_one_add_sqrt_two_div_two_le
-      zero_le_sqrt_two_sub_one_div_two le_rfl
-  intro n
-  induction n with
-  | zero => exact ⟨1, IsRealRootedIn.one, by rw [h0, hE1]⟩
-  | succ n ih =>
-    obtain ⟨q, hq, hPq⟩ := ih
-    refine ⟨(X + C (a (n + 1))) * q, ?_, ?_⟩
-    · rw [show (X + C (a (n + 1)) : ℝ[X]) = X - C (-a (n + 1)) by simp [sub_eq_add_neg]]
-      refine (IsRealRootedIn.X_sub_C ?_).mul hq
-      constructor <;> linarith [(ha (n + 1)).1, (ha (n + 1)).2]
-    · rw [hP, brandenE_mul_X_add_C, hPq]
-      ring
+  obtain ⟨q, hq, hPq⟩ : ∃ q : ℝ[X],
+      IsRealRootedIn (Icc (-(1 + √2) / 2) ((√2 - 1) / 2)) q ∧ P n = brandenE q := by
+    induction n with
+    | zero => exact ⟨1, IsRealRootedIn.one, by rw [h0, brandenE_one_eq]⟩
+    | succ n ih =>
+      obtain ⟨q, hq, hPq⟩ := ih
+      refine ⟨(X - C (-a (n + 1))) * q, (IsRealRootedIn.X_sub_C ?_).mul hq, ?_⟩
+      · constructor <;> linarith [ha (n + 1)]
+      · rw [map_neg, sub_neg_eq_add, hP, brandenE_mul_X_add_C, hPq]
+        ring
+  exact hPq ▸ hq.brandenE_Icc le_rfl neg_one_add_sqrt_two_div_two_le
+    zero_le_sqrt_two_sub_one_div_two le_rfl
 
 end RealRooted

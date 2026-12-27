@@ -231,24 +231,17 @@ private theorem lowerReentrantCorner_shifted_strictInterl_and_noCommonRoot (n : 
     StrictInterl (lowerReentrantCorner (n + 1)) (lowerReentrantCorner (n + 2)) ∧
       ∀ r, (lowerReentrantCorner (n + 2)).IsRoot r →
         ¬ (lowerReentrantCorner (n + 1)).IsRoot r := by
-  apply strictInterl_and_noCommonRoot_of_affine_lag_degree_step
-    (P := fun m => lowerReentrantCorner (m + 1))
-    (a := fun m => (m : ℝ) + 3) (b := fun m => (m : ℝ) + 2)
-    (A := fun m => C ((m : ℝ) + 4))
-  · intro m
-    positivity
-  · intro m
-    positivity
-  · intro m
-    simpa [Nat.add_assoc] using lowerReentrantCorner_degree_step (m + 1)
-  · intro m
-    rw [lowerReentrantCorner_natDegree]
-    exact Nat.div_pos (by lia) (by decide)
-  · exact fun m => lowerReentrantCorner_hasNonnegCoeffs (m + 1)
-  · exact fun m => lowerReentrantCorner_hasPosLeadingCoeff (m + 1)
-  · exact lowerReentrantCorner_one_strictInterl_two
-  · exact lowerReentrantCorner_one_two_noCommon
-  · exact lowerReentrantCorner_shifted_recurrence
+  exact strictInterl_and_noCommonRoot_of_affine_lag_degree_step
+    (fun m => lowerReentrantCorner (m + 1)) (fun m => (m : ℝ) + 3) (fun m => (m : ℝ) + 2)
+    (fun m => C ((m : ℝ) + 4)) (fun m => by positivity) (fun m => by positivity)
+    (fun m => by simpa [Nat.add_assoc] using lowerReentrantCorner_degree_step (m + 1))
+    (fun m => by
+      rw [lowerReentrantCorner_natDegree]
+      exact Nat.div_pos (by lia) (by decide))
+    (fun m => lowerReentrantCorner_hasNonnegCoeffs (m + 1))
+    (fun m => lowerReentrantCorner_hasPosLeadingCoeff (m + 1))
+    lowerReentrantCorner_one_strictInterl_two lowerReentrantCorner_one_two_noCommon
+    lowerReentrantCorner_shifted_recurrence n
 
 private theorem lowerReentrantCorner_zero_strictInterl_one :
     StrictInterl (lowerReentrantCorner 0) (lowerReentrantCorner 1) := by

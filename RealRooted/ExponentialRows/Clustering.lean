@@ -37,23 +37,8 @@ theorem markedBlockWeights_quartic_eq (u v w : ℝ) (r : ℕ) :
       C (w / 24) * X ^ 4) r =
       if r = 1 then 1 else if r = 2 then C u * X else if r = 3 then C v * X
         else if r = 4 then C w * X else 0 := by
-  rcases r with _ | _ | _ | _ | _ | r
-  · norm_num [markedBlockWeights, coeff_C_mul, coeff_X_pow]
-  · simp
-  · norm_num [markedBlockWeights, coeff_C_mul, coeff_X_pow]
-    rw [← map_mul]
-    congr 1
-    ring
-  · norm_num [markedBlockWeights, coeff_C_mul, coeff_X_pow]
-    rw [← map_mul]
-    congr 1
-    ring
-  · norm_num [markedBlockWeights, coeff_C_mul, coeff_X_pow]
-    rw [← map_mul]
-    congr 1
-    ring
-  · simp [markedBlockWeights, show r + 5 ≠ 2 by lia, show r + 5 ≠ 3 by lia,
-      show r + 5 ≠ 4 by lia]
+  rcases r with _ | _ | _ | _ | _ | r <;>
+    norm_num [markedBlockWeights, coeff_C_mul, coeff_X_pow, ← map_mul] <;> ring
 
 /-- The support-weight insertion recurrence identifies the clustering rows with the
 canonical exponential rows. A combinatorial model needs to prove only this recurrence. -/

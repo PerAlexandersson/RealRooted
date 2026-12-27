@@ -27,26 +27,21 @@ open Polynomial Filter Topology
 /-- Two-point AM–GM with weights `1 / (n + 1)` and `n / (n + 1)`, in power form. -/
 theorem mul_pow_le_add_div_pow {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (n : ℕ) :
     u * v ^ n ≤ ((u + n * v) / (n + 1)) ^ (n + 1) := by
-  rcases n.eq_zero_or_pos with rfl | hn
-  · simp
   rcases hv.eq_or_lt with rfl | hv
-  · rw [zero_pow hn.ne', mul_zero]
-    positivity
-  obtain ⟨w, hw⟩ : ∃ w, w = (u + n * v) / (n + 1) := ⟨_, rfl⟩
-  rw [← hw]
-  have hw0 : 0 < w := hw ▸ by positivity
-  have hb := one_add_mul_le_pow (a := w / v - 1) (by
-    have : 0 ≤ w / v := by positivity
-    linarith) (n + 1)
-  rw [add_sub_cancel, div_pow, le_div_iff₀ (by positivity)] at hb
-  have hwn : ((n : ℝ) + 1) * w = u + n * v := by
-    rw [hw]
+  · cases n
+    · simp
+    · simpa using by positivity
+  have hb := one_add_mul_le_pow (a := (u / v - 1) / (n + 1)) (by
+    rw [le_div_iff₀ (by positivity)]
+    linarith [div_nonneg hu hv.le, (n.cast_nonneg : (0 : ℝ) ≤ n)]) (n + 1)
+  rw [← mul_le_mul_iff_of_pos_left (pow_pos hv (n + 1)), ← mul_pow] at hb
+  convert hb using 1
+  · push_cast
     field_simp
-  calc u * v ^ n = (1 + ((n + 1 : ℕ) : ℝ) * (w / v - 1)) * v ^ (n + 1) := by
-        push_cast
-        field_simp
-        linear_combination (-v ^ (n + 1)) * hwn
-    _ ≤ w ^ (n + 1) := hb
+    ring
+  · congr 1
+    field_simp
+    ring
 
 /-- AM–GM for the factors `1 + x`, `x ∈ m`, padded to `d ≥ card m` factors:
 `∏ (1 + x) ≤ (1 + (∑ x) / d) ^ d`. -/

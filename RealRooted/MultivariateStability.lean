@@ -41,26 +41,15 @@ theorem one_div_sub_im_neg {w r : ℂ} (h : r.im < w.im) :
 the open upper half-plane. -/
 theorem mul_div_add_im_pos {x y : ℂ} (hx : 0 < x.im) (hy : 0 < y.im) :
     0 < (x * y / (x + y)).im := by
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    simp at hx
-  have hy0 : y ≠ 0 := by
-    rintro rfl
-    simp at hy
-  have hsum0 : x + y ≠ 0 := by
-    intro h
-    have := congrArg im h; simp only [add_im, zero_im] at this; linarith
-  have hnum :
-      (x * y).im * (x + y).re - (x * y).re * (x + y).im =
-        y.im * Complex.normSq x + x.im * Complex.normSq y := by
-    simp only [Complex.mul_im, Complex.mul_re, Complex.add_im,
-      Complex.add_re, Complex.normSq_apply]
-    ring
-  rw [Complex.div_im, ← sub_div, hnum]
-  exact div_pos
-    (add_pos (mul_pos hy (Complex.normSq_pos.mpr hx0))
-      (mul_pos hx (Complex.normSq_pos.mpr hy0)))
-    (Complex.normSq_pos.mpr hsum0)
+  have hne {z : ℂ} (hz : 0 < z.im) : 0 < Complex.normSq z :=
+    Complex.normSq_pos.2 fun h => by simp [h] at hz
+  rw [Complex.div_im, ← sub_div]
+  refine div_pos ?_ (hne (by simpa using add_pos hx hy))
+  have h₁ := mul_pos hy (hne hx)
+  have h₂ := mul_pos hx (hne hy)
+  simp only [Complex.mul_im, Complex.mul_re, Complex.add_im, Complex.add_re,
+    Complex.normSq_apply] at h₁ h₂ ⊢
+  linarith
 
 end Complex
 

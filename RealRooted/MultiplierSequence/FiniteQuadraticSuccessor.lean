@@ -165,20 +165,15 @@ private theorem linear_pair_isPF_interl {R : ℝ} (hR : 0 < R) {K : ℝ[X]}
   have hL : IsPFPolynomial (C (2 * R) + X) := by
     simpa only [add_comm] using isPFPolynomial_X_add_C (by positivity : 0 ≤ 2 * R)
   have hG : IsPFPolynomial (C R + C 2 * X) := by
-    apply IsPFPolynomial.of_realRooted_nonneg
-    · simpa only [add_comm] using
-        hasNonnegCoeffs_affine_linear (by norm_num : (0 : ℝ) ≤ 2) hR.le
-    · have hlin := isRealRooted_affine_factor (s := (2 : ℝ)) (t := R) (by norm_num)
-      simpa only [add_comm] using hlin.2
+    rw [add_comm]
+    exact .of_realRooted_nonneg (hasNonnegCoeffs_affine_linear zero_le_two hR.le)
+      (isRealRooted_affine_factor zero_lt_two).2
   refine ⟨hL.mul hK, hG.mul hK, ?_⟩
-  by_cases hK0 : K = 0
-  · simp only [hK0, mul_zero]
-    exact interl_zero_left 0
-  have hlin := strictInterl_affine_linear_affine_linear_of_cross
-    (u := (1 : ℝ)) (v := 2 * R) (U := 2) (V := R)
-    (by norm_num) (by norm_num) (by linarith)
-  have hmul := (hlin.mul_both_of_splits hK.splits hK0).toInterl
-  simpa only [map_one, one_mul, mul_comm, add_comm] using hmul
+  rcases eq_or_ne K 0 with rfl | hK0
+  · simpa using interl_zero_left 0
+  simpa only [map_one, one_mul, mul_comm, add_comm] using
+    ((strictInterl_affine_linear_affine_linear_of_cross (u := (1 : ℝ)) (v := 2 * R) (U := 2)
+      (V := R) (by norm_num) (by norm_num) (by linarith)).mul_both_of_splits hK.splits hK0).toInterl
 
 /-- Every PF input through the prescribed cap has two PF coordinates in the required order. -/
 theorem lateSuccessor_isPF_interl {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR : 0 < R)

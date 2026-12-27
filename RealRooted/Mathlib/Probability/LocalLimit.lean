@@ -266,23 +266,18 @@ private lemma log_chord (hnn : ∀ j, 0 ≤ b j) (hlc : ∀ j, b (j - 1) * b (j 
     {p q : ℤ} (hp : 0 < b p) (hq : 0 < b q) (hpq : p ≤ q) (i : ℕ) (hi : (i : ℤ) ≤ q - p) :
     (((q - p : ℤ) : ℝ) - i) * Real.log (b p) + i * Real.log (b q) ≤
       ((q - p : ℤ) : ℝ) * Real.log (b (p + i)) := by
-  obtain ⟨L, hL⟩ : ∃ L : ℕ, q - p = L := ⟨(q - p).toNat, by lia⟩
-  have hq' : q = p + L := by lia
-  rw [hL] at hi ⊢
+  lift q - p to ℕ using (by lia) with L hL
+  have hl (t : ℕ) : b (p + t) * b (p + (t + 2 : ℕ)) ≤ b (p + (t + 1 : ℕ)) ^ 2 := by
+    convert hlc (p + (t + 1 : ℕ)) using 3 <;> push_cast <;> ring
   have key := concave_seq_chord (fun t => Real.log (b (p + t))) L (fun t ht => by
-    have hpos : ∀ s : ℕ, s ≤ L → 0 < b (p + s) := fun s hs =>
+    have hpos (s : ℕ) (hs : s ≤ L) : 0 < b (p + s) :=
       pos_between hnn hnz hp hq (by lia) (by lia)
     have h0 := hpos t (by lia)
-    have h1 := hpos (t + 1) (by lia)
-    have h2 := hpos (t + 2) (by lia)
-    have hl := hlc (p + (t + 1 : ℕ))
-    have e1 : p + ((t + 1 : ℕ) : ℤ) - 1 = p + (t : ℕ) := by push_cast; ring
-    have e2 : p + ((t + 1 : ℕ) : ℤ) + 1 = p + ((t + 2 : ℕ) : ℤ) := by push_cast; ring
-    rw [e1, e2] at hl
-    rw [← Real.log_mul h0.ne' h2.ne', two_mul, ← Real.log_mul h1.ne' h1.ne']
-    exact Real.log_le_log (mul_pos h0 h2) (by nlinarith)) i (by exact_mod_cast hi)
-  simp only [Nat.cast_zero, add_zero] at key
-  rw [hq']; push_cast; exact key
+    have h2 := hpos (t + 2) ht
+    rw [← Real.log_mul h0.ne' h2.ne']
+    exact (Real.log_le_log (mul_pos h0 h2) (hl t)).trans_eq (by simp [Real.log_pow]))
+      i (by exact_mod_cast hi)
+  simpa [show q = p + L by lia] using key
 
 private theorem quasi_concave (hnn : ∀ j, 0 ≤ b j)
     (hlc : ∀ j, b (j - 1) * b (j + 1) ≤ b j ^ 2)

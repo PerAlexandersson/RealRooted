@@ -175,24 +175,16 @@ lemma listInterlaces_dropLast_right_of_listAlternates :
     ∀ {ss rs : List ℝ}, ListAlternates ss rs →
       ListInterlaces rs.dropLast ss
   | [], [], _ => by simp [ListInterlaces]
-  | s :: ss, r :: rs, halt => by
-      obtain ⟨hsr, hint⟩ := halt
-      cases rs with
-      | nil =>
-          cases ss with
-          | nil => simp [ListInterlaces]
-          | cons _ _ => simp [ListInterlaces] at hint
-      | cons r₂ rs' =>
-          cases ss with
-          | nil => simp [ListInterlaces] at hint
-          | cons s₂ ss' =>
-              obtain ⟨hrs₂, hs₂r₂, htail⟩ := hint
-              rw [List.dropLast_cons_cons]
-              exact ⟨hsr, hrs₂,
-                listInterlaces_dropLast_right_of_listAlternates
-                  ⟨hs₂r₂, htail⟩⟩
-  | [], _ :: _, halt => by simp [ListAlternates] at halt
+  | [_], [_], _ => by simp [ListInterlaces]
+  | s :: s₂ :: ss, r :: r₂ :: rs, halt => by
+      obtain ⟨hsr, hrs₂, hs₂r₂, htail⟩ := halt
+      rw [List.dropLast_cons_cons]
+      exact ⟨hsr, hrs₂,
+        listInterlaces_dropLast_right_of_listAlternates ⟨hs₂r₂, htail⟩⟩
+  | [], _ :: _, halt
   | _ :: _, [], halt => by simp [ListAlternates] at halt
+  | [_], _ :: _ :: _, halt
+  | _ :: _ :: _, [_], halt => by simp [ListAlternates, ListInterlaces] at halt
 
 private lemma getLast_eq_zero_of_roots_nonpos_coeff_zero {g : ℝ[X]} {rs : List ℝ}
     (hg : g ≠ 0) (hroots : ∀ r ∈ g.roots, r ≤ 0) (hg0 : g.coeff 0 = 0)
