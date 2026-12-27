@@ -76,23 +76,18 @@ private lemma tests_of_preservesUpTo {N : ℕ} {A B C D : ℝ[X] →ₗ[ℝ] ℝ
     (hpres : PreservesOrderedPFPairUpTo N A B C D) :
     CommonInputColumnsUpTo N A B C D ∧ CommonInputProportionalUpTo N A B C D ∧
       CommonInputSuccessorUpTo N A B C D := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro h hh hhN
-    constructor
-    · simpa using hpres h 0 hh IsPFPolynomial.zero (interl_zero_right h) hhN (by simp)
-    · simpa using hpres 0 h IsPFPolynomial.zero hh (interl_zero_left h) (by simp) hhN
-  · intro h hh hhN r hr
-    simpa only [map_const_mul] using hpres h (Polynomial.C r * h) hh (hh.const_mul hr)
+  refine ⟨fun h hh hhN ↦ ⟨?_, ?_⟩, fun h hh hhN r hr ↦ ?_, fun h hh hhN r hr ↦ ?_⟩
+  · simpa using hpres h 0 hh IsPFPolynomial.zero (interl_zero_right h) hhN (by simp)
+  · simpa using hpres 0 h IsPFPolynomial.zero hh (interl_zero_left h) (by simp) hhN
+  · simpa only [map_const_mul] using hpres h (Polynomial.C r * h) hh (hh.const_mul hr)
       (hh.interl_self.C_mul_right_of_nonneg hr.le) hhN
       ((natDegree_C_mul_le _ _).trans hhN)
-  · intro h hh hhN r hr
-    have hXh : (X * h).natDegree ≤ N :=
-      natDegree_mul_le.trans (by simp only [natDegree_X]; lia)
-    have hself := interl_mul_X_of_interl hh.interl_self
-      hh.hasNonnegCoeffs hh.hasNonnegCoeffs
-    simpa only [map_const_mul] using hpres (Polynomial.C r * h) (X * h)
-      (hh.const_mul hr) hh.X_mul (hself.C_mul_left_of_nonneg hr.le)
-      ((natDegree_C_mul_le _ _).trans hhN.le) hXh
+  · simpa only [map_const_mul] using hpres (Polynomial.C r * h) (X * h)
+      (hh.const_mul hr) hh.X_mul
+      ((interl_mul_X_of_interl hh.interl_self hh.hasNonnegCoeffs
+        hh.hasNonnegCoeffs).C_mul_left_of_nonneg hr.le)
+      ((natDegree_C_mul_le _ _).trans hhN.le)
+      (natDegree_mul_le.trans (by simp only [natDegree_X]; lia))
 
 /-- Apply the row theorem with the proportional test in its `A h + r B h` normalization. -/
 private lemma row_of_tests {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])

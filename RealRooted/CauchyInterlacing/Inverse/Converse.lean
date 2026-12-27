@@ -224,17 +224,11 @@ private lemma tildeG_perturb_mem_closedBall {n : ℕ} (lam : Fin n → ℝ)
     RCLike.re (Matrix.diagonal (perturbLam lam m) * Matrix.diagonal (perturbLam lam m)).trace +
       2 * ‖p‖ ^ 2 + c ^ 2 at hnsq
   rw [hpc] at hnsq
-  have htr2_nonneg :
-      0 ≤ RCLike.re
-        (Matrix.diagonal (perturbLam lam m) * Matrix.diagonal (perturbLam lam m)).trace := by
-    rw [Matrix.diagonal_mul_diagonal]
-    simp only [RCLike.re_to_real, Matrix.trace_diagonal]
-    exact Finset.sum_nonneg fun i _ ↦ mul_self_nonneg _
-  have hμ_le := perturbVec_norm_sq_le μ m
-  have hcsq := sq_nonneg c
-  have hnorm_le : ‖p‖ ^ 2 ≤ (∑ j : Fin (n + 1), (|μ j| + ((n + 1 : ℕ) : ℝ)) ^ 2) / 2 := by linarith
-  rw [Metric.mem_closedBall, dist_zero_right, ← Real.sqrt_sq (norm_nonneg p)]
-  exact Real.sqrt_le_sqrt hnorm_le
+  have htr2_nonneg : 0 ≤ RCLike.re
+      (Matrix.diagonal (perturbLam lam m) * Matrix.diagonal (perturbLam lam m)).trace := by
+    simpa using Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (perturbLam lam m i)
+  rw [Metric.mem_closedBall, dist_zero_right, ← abs_norm]
+  exact Real.abs_le_sqrt (by linarith [sq_nonneg c, perturbVec_norm_sq_le μ m])
 
 private lemma tildeG_perturb_c_eq {n : ℕ} (lam : Fin n → ℝ)
     (μ : EuclideanSpace ℝ (Fin (n + 1))) (m : ℕ) (p : EuclideanSpace ℝ (Fin n)) (c : ℝ)

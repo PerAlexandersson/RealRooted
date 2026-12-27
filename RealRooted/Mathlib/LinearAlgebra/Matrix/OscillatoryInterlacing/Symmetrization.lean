@@ -125,20 +125,11 @@ private theorem symmetrizeTridiagonal_adjacent {N : ℕ}
     (hsub : ∀ i : Fin N, 0 < T i.succ i.castSucc) (i : Fin N) :
     symmetrizeTridiagonal T i.castSucc i.succ =
       symmetrizeTridiagonal T i.succ i.castSucc := by
-  have hdpos := tridiagonalScale_pos T hsuper hsub i.castSucc
-  have hratio : 0 < T i.succ i.castSucc / T i.castSucc i.succ :=
-    div_pos (hsub i) (hsuper i)
-  have hsqrt : 0 < Real.sqrt
-      (T i.succ i.castSucc / T i.castSucc i.succ) :=
-    Real.sqrt_pos.2 hratio
-  have hsquare : Real.sqrt
-      (T i.succ i.castSucc / T i.castSucc i.succ) ^ 2 =
-        T i.succ i.castSucc / T i.castSucc i.succ :=
-    Real.sq_sqrt hratio.le
-  rw [symmetrizeTridiagonal_apply, symmetrizeTridiagonal_apply,
-    tridiagonalScale_succ]
-  field_simp [hdpos.ne', hsqrt.ne', (hsuper i).ne']
-  rw [hsquare]
+  have hratio : 0 < T i.succ i.castSucc / T i.castSucc i.succ := div_pos (hsub i) (hsuper i)
+  have hsqrt := Real.sqrt_pos.2 hratio
+  rw [symmetrizeTridiagonal_apply, symmetrizeTridiagonal_apply, tridiagonalScale_succ]
+  field_simp [(tridiagonalScale_pos T hsuper hsub i.castSucc).ne', hsqrt.ne', (hsuper i).ne']
+  rw [Real.sq_sqrt hratio.le]
   field_simp [(hsuper i).ne']
 
 private theorem symmetrizeTridiagonal_isHermitian {N : ℕ}

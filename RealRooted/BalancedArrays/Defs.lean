@@ -400,20 +400,9 @@ lemma sum_powerset_filter {α M : Type*} [DecidableEq α] [AddCommMonoid M] (s :
   rw [← sum_product']
   symm
   refine sum_nbij' (fun x => x.1 ∪ x.2) (fun A => (A.filter p, A.filter fun x => ¬ p x))
-    ?_ ?_ ?_ ?_ ?_
-  · rintro ⟨T, S⟩ hx
-    simp only [mem_product, mem_powerset] at hx ⊢
-    exact union_subset (hx.1.trans (filter_subset _ _)) (hx.2.trans (filter_subset _ _))
-  · intro A hA
-    simp only [mem_powerset, mem_product] at hA ⊢
-    exact ⟨filter_subset_filter _ hA, filter_subset_filter _ hA⟩
-  · rintro ⟨T, S⟩ hx
-    simp only [mem_product, mem_powerset, subset_iff, mem_filter] at hx
-    refine Prod.ext ?_ ?_ <;> ext x <;> simp only [mem_filter, mem_union] <;> grind
-  · intro A _
-    exact filter_union_filter_not_eq _ _
-  · intro _ _
-    rfl
+    ?_ ?_ ?_ ?_ ?_ <;>
+    simp only [Prod.forall, mem_product, mem_powerset, subset_iff, mem_filter, mem_union,
+      Prod.ext_iff, Finset.ext_iff] <;> grind
 
 /-! ### Coefficients -/
 

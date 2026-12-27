@@ -72,18 +72,11 @@ theorem sum_codeMonomial_extensions {n : ℕ}
         (DistinctValues.codeMonomial (fun i : Fin n => a i.castSucc)
           (O.1.earlierInDegree (· < ·))) := by
   classical
+  have h (k) : ((P.insertionCutEquivFin O).symm k).lower.card = k :=
+    congrArg Fin.val ((P.insertionCutEquivFin O).apply_symm_apply k)
   simp_rw [P.codeMonomial_extend]
-  let f (k : ℕ) : MvPolynomial ℕ ℝ :=
-    if k = 0 then MvPolynomial.C (a (Fin.last n)) *
-      DistinctValues.codeMonomial (fun i : Fin n => a i.castSucc) (O.1.earlierInDegree (· < ·))
-    else MvPolynomial.X (k - 1) * MvPolynomial.specializeAt (k - 1) 1
-      (DistinctValues.codeMonomial (fun i : Fin n => a i.castSucc) (O.1.earlierInDegree (· < ·)))
-  change (∑ cut : InsertionCut P O.1, f cut.lower.card) = _
-  have hsum : (∑ cut : InsertionCut P O.1, f cut.lower.card) =
-      ∑ k : Fin (P.lastEarlierNeighbors.card + 1), f k := by
-    exact Fintype.sum_equiv (P.insertionCutEquivFin O) _ _ (by intro cut; rfl)
-  rw [hsum, Fin.sum_univ_succ]
-  simp [f, DistinctValues.step]
+  rw [← (P.insertionCutEquivFin O).symm.sum_comp, Fin.sum_univ_succ]
+  simp [h, DistinctValues.step]
 
 /-- The actual graph orientation sum obeys the marked column recurrence. -/
 theorem valueMarkedAcyclicPolynomial_succ {n : ℕ}

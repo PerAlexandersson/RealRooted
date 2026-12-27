@@ -152,24 +152,13 @@ descent coordinate is allowed to be zero by the zero-aware state order. -/
 theorem terminalND_orderedNDCutCompatible_zero (m : ℕ) :
     OrderedNDCutCompatible (terminalNonDescentReal m 0)
       (terminalDescentReal m 0) := by
-  refine ⟨?_, ?_⟩
-  · change OrderedCutCompatible (terminalPairMixReal m 0)
-      (terminalXPairMixReal m 0)
-    exact terminalPairMixReal_orderedCutCompatible_zero m
-  · apply isInterlacingSeq0NonnegRealRooted_of_mem_C_nonneg
-    intro p hp
-    rcases List.mem_append.mp hp with hp | hp
-    · have hp' :
-        p ∈ List.ofFn (terminalNonDescentReal m 0) := by
-        simpa [ndCutStateOrder] using hp
-      simp only [List.mem_ofFn] at hp'
-      rcases hp' with ⟨j, rfl⟩
-      refine ⟨((j.val + 1 : ℕ) : ℝ), by positivity, ?_⟩
-      exact terminalNonDescentReal_zero_closed m j
-    · simp only [List.mem_ofFn] at hp
-      rcases hp with ⟨j, rfl⟩
-      refine ⟨((m - (j.val + 1) : ℕ) : ℝ), by positivity, ?_⟩
-      exact terminalDescentReal_zero_closed m j
+  refine ⟨terminalPairMixReal_orderedCutCompatible_zero m, ?_⟩
+  apply isInterlacingSeq0NonnegRealRooted_of_mem_C_nonneg
+  intro p hp
+  simp only [ndCutStateOrder, List.mem_append, List.mem_reverse, List.mem_ofFn] at hp
+  rcases hp with ⟨j, rfl⟩ | ⟨j, rfl⟩
+  · exact ⟨((j.val + 1 : ℕ) : ℝ), by positivity, terminalNonDescentReal_zero_closed m j⟩
+  · exact ⟨((m - (j.val + 1) : ℕ) : ℝ), by positivity, terminalDescentReal_zero_closed m j⟩
 
 end
 

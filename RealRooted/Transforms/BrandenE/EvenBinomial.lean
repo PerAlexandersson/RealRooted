@@ -121,21 +121,12 @@ private theorem two_mul_even_binomial_sum (a b : ℝ[X]) (n : ℕ) :
           C (n.choose k : ℝ) * a ^ k * b ^ (n - k)) =
       (a + b) ^ n + (-a + b) ^ n := by
   classical
-  rw [Finset.sum_filter, Finset.mul_sum, add_pow, add_pow,
-    ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rcases Nat.even_or_odd k with heven | hodd
-  · rw [ite_eq_left heven]
-    have hneg : (-a) ^ k = a ^ k := by simp_all
-    rw [hneg]
-    norm_num [map_ofNat]
+  rw [Finset.sum_filter, Finset.mul_sum, add_pow, add_pow, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rcases Nat.even_or_odd k with h | h
+  · simp [h, h.neg_pow, map_ofNat]
     ring
-  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hodd)]
-    have hneg : (-a) ^ k = -(a ^ k) := by
-      rw [show -a = (-1 : ℝ[X]) * a by ring, mul_pow,
-        hodd.neg_one_pow, neg_one_mul]
-    simp_all
+  · simp [h, h.neg_pow, Nat.not_even_iff_odd.mpr]
 
 /-- Closed form for the even binomial input to Brändén's E transform. -/
 theorem brandenEvenBinomialInput_eq (n : ℕ) :

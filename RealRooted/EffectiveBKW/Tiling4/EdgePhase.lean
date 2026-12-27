@@ -115,24 +115,16 @@ private theorem tendsto_spectral_rightEdge :
 private theorem tendsto_scaledAmplitude_rightEdge :
     Tendsto (fun t ↦ scaledAmplitude t (realRoot t)) (𝓝[<] rightEdge)
       (𝓝 (scaledAmplitude rightEdge (realRoot rightEdge))) := by
-  have ht : Tendsto (fun t : ℝ ↦ t) (𝓝[<] rightEdge) (𝓝 rightEdge) :=
-    continuousWithinAt_id
-  have hp := ht.prodMk_nhds tendsto_realRoot_rightEdge
   have hd : Continuous (fun p : ℝ × ℝ ↦ characteristicDeriv p.1 p.2) := by
-    dsimp [characteristicDeriv]; fun_prop
-  have hnum : Continuous (fun p : ℝ × ℝ ↦ p.2 * (p.2 - p.1)) := by fun_prop
-  have hC : Tendsto (fun t ↦ thirdAmplitude t (realRoot t)) (𝓝[<] rightEdge)
-      (𝓝 (thirdAmplitude rightEdge (realRoot rightEdge))) :=
-    (hnum.continuousAt.div hd.continuousAt characteristicDeriv_rightEdge_pos.ne').tendsto.comp hp
-  have hx : Continuous (fun p : ℝ × ℝ ↦ pairReal p.1 p.2) := by dsimp [pairReal]; fun_prop
-  have hy : Continuous (fun p : ℝ × ℝ ↦ pairImag p.1 p.2) := by
-    dsimp [pairImag, pairImagSq, pairNormSq, pairReal]; fun_prop
-  have hOne : Tendsto (fun _ : ℝ ↦ (1 : ℝ)) (𝓝[<] rightEdge) (𝓝 1) := tendsto_const_nhds
-  have hRe := (hOne.sub hC).mul (hy.continuousAt.tendsto.comp hp)
-  have hIm := (((hOne.sub hC).mul
-    (hx.continuousAt.tendsto.comp hp)).sub_const 1).add (hC.mul tendsto_realRoot_rightEdge)
-  have h := hRe.ofReal.add (hIm.ofReal.mul_const Complex.I)
-  simpa only [Function.comp_def, scaledAmplitude, Complex.mk_eq_add_mul_I] using h
+    dsimp [characteristicDeriv]
+    fun_prop
+  have hg : ContinuousAt (fun p : ℝ × ℝ ↦ scaledAmplitude p.1 p.2)
+      (rightEdge, realRoot rightEdge) := by
+    simp only [scaledAmplitude, thirdAmplitude, pairImag, pairImagSq, pairNormSq, pairReal,
+      Complex.mk_eq_add_mul_I]
+    fun_prop (disch := exact characteristicDeriv_rightEdge_pos.ne')
+  exact hg.tendsto.comp
+    ((tendsto_id.mono_left nhdsWithin_le_nhds).prodMk_nhds tendsto_realRoot_rightEdge)
 
 private theorem arg_scaledAmplitude {t : ℝ} (ht : t < rightEdge) :
     Complex.arg (scaledAmplitude t (realRoot t)) = Complex.arg (amplitude t (realRoot t)) := by

@@ -131,24 +131,19 @@ lemma nonnegPS_fS : NonnegPS fS := coeff_fS_nonneg
 lemma sum_abs_alpha_le (M m : ℕ) :
     ∑ n ∈ Finset.range M, |alpha n m| ≤ 2 * (π / 2) ^ m := by
   have hdom : DomPS (qS * fS ^ m) (absPS qS * fS ^ m) :=
-    DomPS.mul (fun n => by rw [coeff_absPS]) (fun n => by
-      rw [abs_of_nonneg ((nonnegPS_fS.pow m) n)])
+    DomPS.mul (fun n => (coeff_absPS qS n).ge) fun n => (abs_of_nonneg (nonnegPS_fS.pow m n)).le
   calc ∑ n ∈ Finset.range M, |alpha n m|
       ≤ ∑ n ∈ Finset.range M, coeff n (absPS qS * fS ^ m) * 1 ^ n :=
-        Finset.sum_le_sum (fun n _ => by rw [one_pow, mul_one]; exact hdom n)
+        Finset.sum_le_sum fun n _ => (hdom n).trans_eq (by simp)
     _ ≤ (∑ n ∈ Finset.range M, coeff n (absPS qS) * 1 ^ n) *
           (∑ n ∈ Finset.range M, coeff n (fS ^ m) * 1 ^ n) :=
         sum_coeff_mul_le (nonnegPS_absPS qS) (nonnegPS_fS.pow m) zero_le_one M
     _ ≤ 2 * (π / 2) ^ m := by
-        have h1 : ∑ n ∈ Finset.range M, coeff n (absPS qS) * 1 ^ n ≤ 2 := by
-          simp only [one_pow, mul_one, coeff_absPS]; exact sum_abs_qS_le M
-        have h2 : ∑ n ∈ Finset.range M, coeff n (fS ^ m) * 1 ^ n ≤ (π / 2) ^ m := by
-          refine (sum_coeff_pow_le nonnegPS_fS zero_le_one M m).trans ?_
-          simp only [one_pow, mul_one]
-          exact pow_le_pow_left₀ (Finset.sum_nonneg (fun n _ => nonnegPS_fS n))
-            (sum_coeff_fS_le M) m
-        apply mul_le_mul h1 h2 (Finset.sum_nonneg (fun n _ =>
-          mul_nonneg ((nonnegPS_fS.pow m) n) (by norm_num))) (by norm_num)
+        refine mul_le_mul (by simpa only [one_pow, mul_one, coeff_absPS] using sum_abs_qS_le M)
+          ((sum_coeff_pow_le nonnegPS_fS zero_le_one M m).trans ?_)
+          (Finset.sum_nonneg fun n _ => by simpa using (nonnegPS_fS.pow m) n) (by norm_num)
+        simpa only [one_pow, mul_one] using pow_le_pow_left₀
+          (Finset.sum_nonneg fun n _ => nonnegPS_fS n) (sum_coeff_fS_le M) m
 
 /-- The residual (tail) term of `R_{ij}`. -/
 noncomputable def tailR (j i : ℕ) : ℝ :=

@@ -29,19 +29,14 @@ private theorem taylorDifferentialOperator_X_pow (f : ℂ → ℂ) (n : ℕ) :
   simp only [taylorDifferentialOperator, natDegree_X_pow, finsetSum_coeff, coeff_C_mul,
     coeff_iterate_derivative, nsmul_eq_mul, coeff_reflect]
   by_cases hk : k ≤ n
-  · rw [revAt_le hk, coeff_jensenPolynomial, ite_eq_left (Nat.sub_le _ _)]
-    rw [Finset.sum_eq_single (n - k)]
-    · rw [Nat.add_sub_of_le hk, coeff_X_pow_self, mul_one,
-        Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
-      simp only [div_natCast_re]
-      field_simp
-    · intro j _ hj
-      simp [coeff_X_pow, show k + j ≠ n by lia]
-    · simp
+  · rw [revAt_le hk, coeff_jensenPolynomial, ite_eq_left (Nat.sub_le _ _),
+      Finset.sum_eq_single (n - k) (fun j _ hj => by simp [coeff_X_pow, show k + j ≠ n by lia])
+        (by simp), Nat.add_sub_of_le hk, coeff_X_pow_self, mul_one,
+      Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
+    simp only [div_natCast_re]
+    field_simp
   · rw [revAt_eq_self_of_lt (lt_of_not_ge hk), coeff_jensenPolynomial, ite_eq_right hk]
-    apply Finset.sum_eq_zero
-    intro j _
-    simp [coeff_X_pow, show k + j ≠ n by lia]
+    exact Finset.sum_eq_zero fun j _ => by simp [coeff_X_pow, show k + j ≠ n by lia]
 
 /-- Every Jensen polynomial of the Taylor data of a Laguerre–Pólya function splits. -/
 theorem IsLaguerrePolya.jensenPolynomial_splits {f : ℂ → ℂ}
