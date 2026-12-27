@@ -429,21 +429,16 @@ theorem frequently_isRoot_hessenbergSymbol_iff {ι : Type*}
     (∀ δ > 0, ∃ᶠ n in atTop, ∃ t ∈ ball t₀ δ,
       (laurentSection (hessenbergSymbol Q) n).charpoly.eval t = 0) ↔
       ∃ i ∈ s, ∃ j ∈ s, i ≠ j ∧ ‖w i‖ = ‖w j‖ ∧ ∀ k ∈ s, ‖w i‖ ≤ ‖w k‖ := by
-  classical
-  constructor
-  · intro hlim
-    obtain ⟨i, hi, hmin⟩ := s.exists_min_image (fun k => ‖w k‖) hs
+  refine ⟨fun hlim => ?_, fun htie δ hδ => ?_⟩
+  · obtain ⟨i, hi, hmin⟩ := s.exists_min_image (fun k => ‖w k‖) hs
     by_contra htie
-    have hstrict (k : ι) (hk : k ∈ s) (hki : k ≠ i) : ‖w i‖ < ‖w k‖ := by
-      apply lt_of_le_of_ne (hmin k hk)
-      exact fun he => htie ⟨i, hi, k, hk, hki.symm, he, hmin⟩
     obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_hessenbergSymbol_of_simple_roots
-      Q hQ hdeg s w t₀ a hinj hf hi hstrict
+      Q hQ hdeg s w t₀ a hinj hf hi fun k hk hki =>
+        (hmin k hk).lt_of_ne fun he => htie ⟨i, hi, k, hk, hki.symm, he, hmin⟩
     obtain ⟨n, ⟨t, ht, hzero⟩, hn⟩ := ((hlim δ hδ).and_eventually he).exists
     exact hn t ht hzero
-  · intro htie δ hδ
-    exact ((isLimitOfZeros_hessenbergSymbol_iff Q hQ hdeg s hs w t₀ a hinj hf).mpr
-      htie δ hδ).frequently
+  · exact ((isLimitOfZeros_hessenbergSymbol_iff Q hQ hdeg s hs w t₀ a hinj hf).2 htie
+      δ hδ).frequently
 
 /-- A nonreal smallest-modulus tie with simple inverse roots of a real Hessenberg symbol
 forces every sufficiently late characteristic polynomial to fail to split over the reals.

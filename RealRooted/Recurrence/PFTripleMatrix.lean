@@ -256,15 +256,10 @@ theorem isOrderedPFTriple_of_recurrence_scaled {κ : ℝ} (hκ : 0 < κ)
       exact ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, IsPFPolynomial.one,
         interl_zero_left 0, interl_zero_left 1, interl_zero_left 1⟩
   | succ s ih =>
-      have hdκ : 0 ≤ d s / κ := div_nonneg (hd s) hκ.le
-      have hc : a s * κ ≤ e s - d s / κ := by
-        have : d s / κ ≤ e s - a s * κ := by
-          rw [div_le_iff₀ hκ]
-          nlinarith [hq s]
-        linarith
-      have hstep := RealRooted.PreservesScaledPFTriple.of_nonneg hκ (ha s) (hb s) hdκ hc _ _ _ ih
-      rw [third_order_step hκ.ne' s (hrec s)] at hstep
-      simpa using hstep
+      have hstep := PreservesScaledPFTriple.of_nonneg (c := e s - d s / κ) hκ (ha s) (hb s)
+        (div_nonneg (hd s) hκ.le) (le_sub_comm.2 ((div_le_iff₀ hκ).2 (by nlinarith [hq s])))
+        _ _ _ ih
+      simpa using third_order_step hκ.ne' s (hrec s) ▸ hstep
 
 /-- Under the hypotheses of `isOrderedPFTriple_of_recurrence_scaled`, every `P s` is PF. -/
 theorem isPFPolynomial_of_recurrence_scaled {κ : ℝ} (hκ : 0 < κ)

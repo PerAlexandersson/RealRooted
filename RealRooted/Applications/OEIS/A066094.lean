@@ -46,27 +46,19 @@ def IsBalaSeries (G : PowerSeries ℝ[X]) : Prop :=
 
 /-- The type D Eulerian generating function satisfies Bala's identity. -/
 theorem isBalaSeries_egf : IsBalaSeries egf := by
+  have hsq (c : ℝ[X]) : expSeries (2 * c) = expSeries c * expSeries c := by
+    rw [expSeries, expSeries, PowerSeries.exp_mul_exp_eq_exp_add, two_mul]
+  have hwu : expSeries (X - 1) * expSeries (1 - X) = 1 := by
+    rw [expSeries, expSeries, PowerSeries.exp_mul_exp_eq_exp_add,
+      show X - 1 + (1 - X) = (0 : ℝ[X]) by ring, PowerSeries.rescale_zero_apply,
+      PowerSeries.constantCoeff_exp, map_one]
   have h := egf_mul
-  unfold IsBalaSeries expSeries
-  have hwu : PowerSeries.rescale (X - 1) (PowerSeries.exp ℝ[X]) *
-      PowerSeries.rescale (1 - X) (PowerSeries.exp ℝ[X]) = 1 := by
-    rw [PowerSeries.exp_mul_exp_eq_exp_add, show X - 1 + (1 - X) = (0 : ℝ[X]) by ring,
-      PowerSeries.rescale_zero_apply, PowerSeries.constantCoeff_exp, map_one]
-  have hww : PowerSeries.rescale (2 * (X - 1)) (PowerSeries.exp ℝ[X]) =
-      PowerSeries.rescale (X - 1) (PowerSeries.exp ℝ[X]) *
-        PowerSeries.rescale (X - 1) (PowerSeries.exp ℝ[X]) := by
-    rw [PowerSeries.exp_mul_exp_eq_exp_add, two_mul]
-  have huu : PowerSeries.rescale (2 * (1 - X)) (PowerSeries.exp ℝ[X]) =
-      PowerSeries.rescale (1 - X) (PowerSeries.exp ℝ[X]) *
-        PowerSeries.rescale (1 - X) (PowerSeries.exp ℝ[X]) := by
-    rw [PowerSeries.exp_mul_exp_eq_exp_add, two_mul]
-  rw [hww] at h
-  rw [huu]
-  set w := PowerSeries.rescale (X - 1) (PowerSeries.exp ℝ[X])
-  set u := PowerSeries.rescale (1 - X) (PowerSeries.exp ℝ[X])
-  simp only [map_sub, map_one, map_mul] at h ⊢
-  linear_combination (-(u * u)) * h +
-    (-(egf * (w * u + 1)) - (PowerSeries.C X - 1) * u) * hwu
+  simp only [hsq] at h
+  unfold IsBalaSeries
+  simp only [hsq, map_sub, map_one, map_mul] at h ⊢
+  linear_combination (-(expSeries (1 - X) * expSeries (1 - X))) * h +
+    (-(egf * (expSeries (X - 1) * expSeries (1 - X) + 1)) -
+      (PowerSeries.C X - 1) * expSeries (1 - X)) * hwu
 
 /-- Bala's identity determines the generating function. -/
 theorem eq_egf_of_isBalaSeries {G : PowerSeries ℝ[X]} (hG : IsBalaSeries G) : G = egf := by

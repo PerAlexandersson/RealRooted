@@ -174,24 +174,13 @@ theorem isRealRooted_left_of_monic_sameDegree
     {f g : ℝ[X]} (hfg : PosComboRealRooted f g)
     (hf_monic : f.Monic) (hg_monic : g.Monic)
     (hdeg : g.natDegree = f.natDegree) : (f ≠ 0 ∧ f.Splits) := by
-  have hf_ne : f ≠ 0 := hf_monic.ne_zero
-  have hroots_real :
-      ∀ z ∈ (f.map (algebraMap ℝ ℂ)).roots, z ∈ (algebraMap ℝ ℂ).range := by
-    intro z hz_mem
-    have hmap_ne : f.map (algebraMap ℝ ℂ) ≠ 0 := by simp_all
-    have hz_root : (f.map (algebraMap ℝ ℂ)).IsRoot z :=
-      (Polynomial.mem_roots hmap_ne).1 hz_mem
-    have hz_aeval : f.aeval z = 0 := by simp_all
-    have hz_im :
-        z.im = 0 :=
-      im_eq_zero_of_aeval_zero_of_monic_sameDegree
-        (hfg := hfg) (z := z) hz_aeval hf_monic hg_monic hdeg
-    refine ⟨z.re, Complex.ext_iff.2 ?_⟩
-    simp [hz_im]
-  have hsplit : f.Splits :=
-    Polynomial.Splits.of_splits_map (i := algebraMap ℝ ℂ)
-      (IsAlgClosed.splits _) hroots_real
-  lia
+  refine ⟨hf_monic.ne_zero, .of_splits_map (i := algebraMap ℝ ℂ) (IsAlgClosed.splits _)
+    fun z hz => ?_⟩
+  have hz_aeval : f.aeval z = 0 := by
+    have := (Polynomial.mem_roots (by simp [hf_monic.ne_zero])).1 hz
+    simp_all
+  refine ⟨z.re, Complex.ext_iff.2 ?_⟩
+  simp [im_eq_zero_of_aeval_zero_of_monic_sameDegree (hfg := hfg) hz_aeval hf_monic hg_monic hdeg]
 
 /-- Equal-degree positive-combination real-rootedness implies `f` is
 real-rooted (without monicity assumptions). -/

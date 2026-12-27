@@ -59,18 +59,9 @@ theorem jacobi_second_derivative_reduce
       (C c₀ * X - C (c₂ * D) * (1 - X)) * T +
         (C c₁ * X * (1 - X) -
           C c₂ * (1 - X) * (C b - C c * X)) * T.derivative := by
-  have hode' :
-      X * (1 - X) * T.derivative.derivative +
-        (C b - C c * X) * T.derivative + C D * T = 0 := by
-    simpa [jacobiDifferentialOperator] using hode
   have h := Polynomial.second_derivative_reduce_of_second_order_ode
-    T (1 - X) X (C b - C c * X) (C D) c₀ c₁ c₂ hode'
-  calc
-    _ = (C c₀ * X - C c₂ * (1 - X) * C D) * T +
-        (C c₁ * X * (1 - X) -
-          C c₂ * (1 - X) * (C b - C c * X)) * T.derivative := h
-    _ = _ := by
-      simp only [map_mul]
-      ring
+    T (1 - X) X (C b - C c * X) (C D) c₀ c₁ c₂ (by simpa [jacobiDifferentialOperator] using hode)
+  simp only [map_mul]
+  linear_combination h
 
 end RealRooted

@@ -485,19 +485,14 @@ private theorem isSeparable_and_isFirstSumCut_iff {m k : ℕ} (hm : 0 < m) (hk :
   · rintro ⟨hsep, hcut, hmin⟩
     obtain ⟨a, b, rfl⟩ := exists_eq_directSum_of_hasDirectSumCut hcut
     obtain ⟨ha, hb⟩ := (isSeparable_directSum_iff a b).mp hsep
-    refine ⟨a, b, ⟨⟨ha, fun c hc hcut' => ?_⟩, hb⟩, rfl⟩
-    have := hmin c (hasDirectSumCut_directSum_left b hcut')
-    lia
+    exact ⟨a, b, ⟨⟨ha, fun c hc hcut' =>
+      (hmin c (hasDirectSumCut_directSum_left b hcut')).not_gt hc⟩, hb⟩, rfl⟩
   · rintro ⟨a, b, ⟨⟨ha, hai⟩, hb⟩, rfl⟩
     refine ⟨(isSeparable_directSum_iff a b).mpr ⟨ha, hb⟩,
-      hasDirectSumCut_directSum hm hk a b, fun c hc => ?_⟩
-    by_contra hlt
-    push Not at hlt
+      hasDirectSumCut_directSum hm hk a b, fun c hc => not_lt.1 fun hlt => ?_⟩
     refine hai c hlt ⟨hc.1, hlt, fun i j hi hj => ?_⟩
-    have := hc.2.2 (Fin.castAdd k i) (Fin.castAdd k j) hi hj
-    rw [directSum_apply_left, directSum_apply_left, Fin.lt_def, Fin.val_castAdd,
-      Fin.val_castAdd] at this
-    exact Fin.lt_def.mpr this
+    simpa only [directSum_apply_left, Fin.lt_def, Fin.val_castAdd] using
+      hc.2.2 (Fin.castAdd k i) (Fin.castAdd k j) hi hj
 
 private theorem isSeparable_and_isFirstSkewCut_iff {m k : ℕ} (hm : 0 < m) (hk : 0 < k)
     (σ : Perm (Fin (m + k))) :

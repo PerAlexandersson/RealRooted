@@ -262,15 +262,9 @@ lemma interlaces_isCoprime_even (m : ℕ) :
   rw [derivative_mul, derivative_X, one_mul, eval_add, eval_mul, eval_X,
     eval_derivative_expand_two, expand_eval, expand_eval]
   rcases hr with rfl | hU
-  · have := H.eval_zero_u_mul_v m
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero, mul_zero]
-    rw [mul_comm]
-    exact this
-  · have hu : (hessenbergRow (n := n + 1 + n) (parityBlock A) m).IsRoot (r ^ 2) := hU
-    have hpos := H.pos_of_isRoot_u hu
-    have h := H.eval_v_mul_derivative_u_pos m hu
-    rw [hU]
-    nlinarith [mul_pos hpos h]
+  · simpa [mul_comm] using H.eval_zero_u_mul_v m
+  · rw [hU]
+    nlinarith [mul_pos (H.pos_of_isRoot_u hU) (H.eval_v_mul_derivative_u_pos m hU)]
 
 /-- Strict interlacing of `P_{2m+1}` and `P_{2m+2}` (`γ = 0`). -/
 lemma interlaces_isCoprime_odd (m : ℕ) :

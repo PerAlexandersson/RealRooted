@@ -107,21 +107,13 @@ theorem isClosedUpperHalfPlaneStable_rotateLeftHalfPlaneToUpper_iff
   constructor
   · intro hp z hz
     by_contra hzneg
-    have hzre : 0 ≤ z.re := le_of_not_gt hzneg
-    have hwim : 0 ≤ (Complex.I * z).im := by simpa [Complex.mul_im] using hzre
-    have hne := hp (Complex.I * z) hwim
-    apply hne
-    rw [eval_rotateLeftHalfPlaneToUpper]
-    have hrotate : -Complex.I * (Complex.I * z) = z := by
-      rw [neg_mul, ← mul_assoc, Complex.I_mul_I]
-      simp
-    rw [hrotate, hz]
+    refine hp (Complex.I * z) (by simpa [Complex.mul_im] using le_of_not_gt hzneg) ?_
+    rw [eval_rotateLeftHalfPlaneToUpper, show -Complex.I * (Complex.I * z) = z by
+      simp [← mul_assoc]]
+    exact hz
   · intro hp z hzim hroot
     rw [eval_rotateLeftHalfPlaneToUpper] at hroot
-    have hlt := hp (-Complex.I * z) hroot
-    have hre : (-Complex.I * z).re = z.im := by simp [Complex.mul_re]
-    rw [hre] at hlt
-    exact (not_lt_of_ge hzim) hlt
+    exact (not_lt_of_ge hzim) (by simpa using hp _ hroot)
 
 /-- Strict Hurwitz stability gives closed-upper-half-plane exclusion for the
 Hermite--Biehler polynomial formed by the rotated parity parts. -/

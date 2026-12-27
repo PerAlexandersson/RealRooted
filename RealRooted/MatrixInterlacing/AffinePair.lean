@@ -166,13 +166,8 @@ lemma isInterlacingSeqAndNonneg_reverse_rowPairAffineSeq
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     IsInterlacingSeq ((rowPairAffineSeq row₁ row₂ s t).reverse) ∧
       ∀ p ∈ (rowPairAffineSeq row₁ row₂ s t).reverse, HasNonnegCoeffs p := by
-  refine
-    ⟨isInterlacingSeq_reverse_rowPairAffineSeq
-      (n := n) (row₁ := row₁) (row₂ := row₂)
-      hrow₁_len hrow₂_len h2x2 hs ht,
-    fun p hp ↦ hasNonnegCoeffs_rowPairAffineSeq
-      (row₁ := row₁) (row₂ := row₂)
-      hrow₁_nonneg hrow₂_nonneg hs.le ht.le p (by grind)⟩
+  exact ⟨isInterlacingSeq_reverse_rowPairAffineSeq hrow₁_len hrow₂_len h2x2 hs ht, fun p hp =>
+    hasNonnegCoeffs_rowPairAffineSeq hrow₁_nonneg hrow₂_nonneg hs.le ht.le p (by simpa using hp)⟩
 
 lemma isInterlacingSeq0Nonneg_reverse_rowPairAffineSeq
     {row₁ row₂ : List ℝ[X]}

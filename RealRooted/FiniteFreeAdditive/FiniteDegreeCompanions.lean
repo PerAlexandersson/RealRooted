@@ -325,20 +325,13 @@ theorem interl_multishiftJensenPolynomial_removeNth
   let q := multishiftJensenPolynomial (Fin.removeNth i s)
   have hqpf : IsPFPolynomial q :=
     isPFPolynomial_multishiftJensenPolynomial fun j ↦ hs (i.succAbove j)
+  rw [multishiftJensenPolynomial_eq_factor_mul_removeNth (s := s) i]
   rcases (hs i).eq_or_lt with hzero | hpos
-  · rw [multishiftJensenPolynomial_eq_factor_mul_removeNth (s := s) i,
-      hzero.symm]
-    simpa [q] using hqpf.interl_self
-  · have hq0 : q ≠ 0 := by
-      intro hzero
-      have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff 0) hzero
-      rw [coeff_multishiftJensenPolynomial, Polynomial.coeff_zero] at hcoeff
-      simp [shiftMultiset] at hcoeff
-    have hstep := interlaces_self_mul_C_add_C_mul_X_of_nonnegCoeffs
-      hq0 hqpf.splits hqpf.hasNonnegCoeffs
-      zero_le_one hpos
-    rw [multishiftJensenPolynomial_eq_factor_mul_removeNth (s := s) i]
-    simpa [q, add_comm] using hstep.toStrictInterl.toInterl
+  · simpa [q, hzero.symm] using hqpf.interl_self
+  · have hq0 : q ≠ 0 := fun h ↦ by
+      simpa [q, coeff_multishiftJensenPolynomial, shiftMultiset] using congrArg (·.coeff 0) h
+    simpa [q, add_comm] using (interlaces_self_mul_C_add_C_mul_X_of_nonnegCoeffs hq0
+      hqpf.splits hqpf.hasNonnegCoeffs zero_le_one hpos).toStrictInterl.toInterl
 
 /-- The full and one-shift-deleted multishift symbols give ordered PF images
 through their common degree cap. -/

@@ -44,20 +44,15 @@ theorem isSchurStable_dilate_iff_realRadialSchurMinors {p : ℂ[X]} (hp : p ≠ 
   have hrC : (Real.sqrt s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr
   let q := p.comp (C (Real.sqrt s : ℂ) * X)
   have hq : q ≠ 0 := (comp_C_mul_X_eq_zero_iff (by simpa using hrC)).not.2 hp
-  have hdeg : q.natDegree = p.natDegree := by
-    rw [natDegree_comp, natDegree_C_mul hrC, natDegree_X, mul_one]
+  have hdeg : q.natDegree = p.natDegree := by simp [q, natDegree_comp, hrC]
   have he (k : ℕ) (hk : k ≤ p.natDegree) :
       (realRadialSchurMinor p k).eval s = (unitSchurMatrix q k).det.re := by
-    rw [eval_realRadialSchurMinor]
     have h := eval_radialSchurMinor_sq_eq_det_unit p hr hk
     rw [← Complex.ofReal_pow, Real.sq_sqrt hs.le] at h
-    exact congrArg Complex.re h
+    rw [eval_realRadialSchurMinor, h]
   rw [isSchurStable_iff_unitSchurMinors hq, hdeg]
-  constructor <;> intro h k hk hkn
-  · rw [he k hkn]
-    exact h k hk hkn
-  · rw [← he k hkn]
-    exact h k hk hkn
+  refine forall₃_congr fun k hk hkn => ?_
+  rw [he k hkn]
 
 /-- The RightPositive radial leading-minor chain is equivalent to containment
 of every root in the closed disk. This includes multiple boundary roots and

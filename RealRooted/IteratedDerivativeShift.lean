@@ -925,19 +925,14 @@ private lemma laguerre_form_prod (c a : ℝ) (s : Multiset ℝ) :
   | empty => simp
   | cons r s ih =>
       let q : ℝ[X] := C c * (s.map fun r => X - C r).prod
-      have hprod : (C c * ((r ::ₘ s).map fun r => X - C r).prod : ℝ[X]) =
-          (X - C r) * q := by
+      rw [show (C c * ((r ::ₘ s).map fun r => X - C r).prod : ℝ[X]) = (X - C r) * q by
         simp only [Multiset.map_cons, Multiset.prod_cons, q]
-        ring
-      rw [hprod]
+        ring]
       simp only [derivative_mul, derivative_sub, derivative_X, derivative_C,
         derivative_add, sub_zero, one_mul, eval_add, eval_mul, eval_sub, eval_X, eval_C]
       have hmul := mul_nonneg (sq_nonneg (a - r)) ih.1
-      constructor
-      · nlinarith [sq_nonneg (q.eval a)]
-      · intro _ hvalue
-        have hq : q.eval a ≠ 0 := (mul_ne_zero_iff.mp hvalue).2
-        nlinarith [sq_pos_of_ne_zero hq]
+      refine ⟨by nlinarith [sq_nonneg (q.eval a)], fun _ hv => ?_⟩
+      nlinarith [sq_pos_of_ne_zero (mul_ne_zero_iff.mp hv).2]
 
 lemma deriv2_mul_lt_deriv_sq_at_non_root {p : ℝ[X]} {a : ℝ} (hp : p.Splits)
     (hdeg : 1 ≤ p.natDegree)

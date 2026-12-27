@@ -141,19 +141,7 @@ private theorem key_edge_two {j : ℕ} :
         - 3 * (((2 * j : ℕ) : ℝ) + 1) * F (2 * j) (j + 1)
       = G (2 * j) (j + 1 + 1) - G (2 * j) (j + 1) := by
   unfold F G
-  rw [ite_eq_left (show 2 * (j + 1) ≤ 2 * j + 2 by lia),
-    ite_eq_right (show ¬ 2 * (j + 1) ≤ 2 * j + 1 by lia),
-    ite_eq_right (show ¬ 2 * (j + 1) ≤ 2 * j by lia),
-    ite_eq_right (show ¬ 2 * (j + 1 + 1) ≤ 2 * j + 2 by lia),
-    ite_eq_left (show 2 * (j + 1) ≤ 2 * j + 2 by lia),
-    show 2 * j + 2 - 2 * (j + 1) = 0 from by lia]
-  have e2 : (((2 * j + 2).factorial : ℕ) : ℝ) =
-      (2 * (j : ℝ) + 2) * (2 * (j : ℝ) + 1) *
-        (((2 * j).factorial : ℕ) : ℝ) := by
-    rw [Nat.factorial_succ (2 * j + 1), Nat.factorial_succ (2 * j)]
-    push_cast
-    ring
-  rw [e2]
+  simp (disch := lia) only [ite_eq_left, ite_eq_right, show 2 * j + 2 - 2 * (j + 1) = 0 by lia]
   push_cast [Nat.factorial]
   field_simp
   ring

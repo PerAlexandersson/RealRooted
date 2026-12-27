@@ -86,20 +86,14 @@ theorem interleaves_map_gammaRootMap_iff :
       List.Interleaves (fun x y : ℝ => x ≤ y)
           (ss.map gammaRootMap) (rs.map gammaRootMap) ↔
         List.Interleaves (fun x y : ℝ => x ≤ y) ss rs
-  | [], rs, _, _ => by
-      cases rs <;> simp
+  | [], rs, _, _ => by cases rs <;> simp
   | _ :: _, [], _, _ => by simp
   | s :: ss, r :: rs, hss, hrs => by
-      rw [List.map_cons, List.map_cons, List.interleaves_cons_cons,
-        List.interleaves_cons_cons,
-        strictMonoOn_gammaRootMap.le_iff_le
-          (hrs r (by simp)) (hss s (by simp))]
-      apply and_congr_right
-      intro _
-      simpa only [List.map_cons] using
-        interleaves_map_gammaRootMap_iff
-          (ss := rs) (rs := s :: ss)
-          (fun x hx => hrs x (List.mem_cons_of_mem r hx)) hss
+      rw [List.map_cons, List.map_cons, List.interleaves_cons_cons, List.interleaves_cons_cons,
+        strictMonoOn_gammaRootMap.le_iff_le (hrs r (by simp)) (hss s (by simp))]
+      refine and_congr_right fun _ => ?_
+      simpa only [List.map_cons] using interleaves_map_gammaRootMap_iff
+        (fun x hx => hrs x (List.mem_cons_of_mem r hx)) hss
 termination_by ss rs => ss.length + rs.length
 
 /-- The quadratic reciprocal-pair factor in Hoster--Stump, Proposition 2.5,
