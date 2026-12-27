@@ -143,22 +143,13 @@ theorem StrictInterl.roots_countP_eq {f g : ℝ[X]} (hpq : StrictInterl g f)
     (x : ℝ) (hxf : x ∈ f.roots) (hxg : x ∉ g.roots) :
     f.roots.countP (fun r => x < r) = g.roots.countP (fun r => x < r) := by
   obtain ⟨⟨hg₀, hgs⟩, ⟨hf₀, hfs⟩, ss, rs, hss, hrs, hsseq, hrseq, hshape⟩ := hpq
-  have hrs_strict : rs.Pairwise (· < ·) :=
-    (hrs.sortedLE.sortedLT_of_nodup (by
-      rw [← Multiset.coe_nodup, hrseq]
-      exact hfnd)).pairwise
-  have hss_strict : ss.Pairwise (· < ·) :=
-    (hss.sortedLE.sortedLT_of_nodup (by
-      rw [← Multiset.coe_nodup, hsseq]
-      exact hgnd)).pairwise
+  have hrs' := (hrs.sortedLE.sortedLT_of_nodup (by rwa [← Multiset.coe_nodup, hrseq])).pairwise
+  have hss' := (hss.sortedLE.sortedLT_of_nodup (by rwa [← Multiset.coe_nodup, hsseq])).pairwise
   have hxrs : x ∈ rs := by rw [← Multiset.mem_coe, hrseq]; simp_all
   have hxss : x ∉ ss := by rw [← Multiset.mem_coe, hsseq]; simp [*]
-  have hlist : rs.countP (fun r ↦ decide (x < r)) = ss.countP (fun s ↦ decide (x < s)) := by
-    rcases hshape with ⟨_, hint⟩ | ⟨_, halt⟩
-    · exact countP_eq_interlaces_strict ss rs hss_strict hrs_strict hint x hxrs hxss
-    · exact countP_eq_alternates_strict ss rs hss_strict hrs_strict halt x hxrs hxss
   rw [← hrseq, ← hsseq, Multiset.coe_countP, Multiset.coe_countP]
-  simp [*]
+  simpa using hshape.elim (fun ⟨_, h⟩ => countP_eq_interlaces_strict ss rs hss' hrs' h x hxrs hxss)
+    (fun ⟨_, h⟩ => countP_eq_alternates_strict ss rs hss' hrs' h x hxrs hxss)
 
 /-! ## Residue positivity -/
 

@@ -254,19 +254,12 @@ theorem _root_.RealRooted.VeroneseRecognition.section_X_add_half_pow_comp_eq_of_
       (C (1 / 4 : ℝ) + X) = P n := by
   have h := affineVeroneseProductRow_orderTwo_eq_of_recurrence
     1 1 0 one_ne_zero P (by simpa using hrec) n
-  have hseed : (1 : ℝ[X]) + (X - C (1 / 2 : ℝ)) =
-      X + C (1 / 2 : ℝ) := by
-    rw [show (1 : ℝ[X]) = C 1 by simp,
-      show (1 : ℝ) = 1 / 2 + 1 / 2 by norm_num, map_add]
+  have hseed : (1 : ℝ[X]) + (X - C (1 / 2 : ℝ)) = X + C (1 / 2 : ℝ) := by
+    rw [show (1 : ℝ[X]) = C 1 by simp, show (1 : ℝ) = 1 / 2 + 1 / 2 by norm_num, map_add]
     ring
-  have hfactor : C (1 / 2 : ℝ) + X = X + C (1 / 2 : ℝ) := by ring
-  rw [hzero, hone] at h
-  simp only [one_comp, mul_one] at h
-  rw [hseed] at h
-  simp only [affineVeroneseProductRow, veroneseProductRow,
-    veroneseProductParent, Finset.prod_const, Finset.card_range] at h
-  simp only [map_one, one_mul, one_pow, zero_add] at h
-  rw [hfactor] at h
+  simp only [hzero, hone, one_comp, mul_one, hseed, affineVeroneseProductRow, veroneseProductRow,
+    veroneseProductParent, Finset.prod_const, Finset.card_range, map_one, one_mul, one_pow,
+    zero_add, add_comm (C (1 / 2 : ℝ)) X] at h
   simpa [pow_succ'] using h
 
 end RealRooted

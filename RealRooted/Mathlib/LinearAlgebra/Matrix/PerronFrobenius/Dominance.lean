@@ -245,22 +245,11 @@ lemma subinvariant_equality_implies_eigenvector
     {v : n → ℝ} (_ : ∀ i, 0 ≤ v i) (_ : v ≠ 0)
     (h_subinv : perronRoot A • v ≤ A *ᵥ v) :
     A *ᵥ v = perronRoot A • v := by
-  let r := perronRoot A
-  let z := A *ᵥ v - r • v
-  have hz_nonneg : ∀ i, 0 ≤ z i := by
-    intro i
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_nonneg, z]
-    exact h_subinv i
-  by_cases hz_zero : z = 0
-  · simp only [sub_eq_zero, z] at hz_zero
-    exact hz_zero
-  · obtain ⟨u, hu_pos, hu_left_eig⟩ :=
-      exists_positive_left_perron_eigenvector hA_irred hA_nonneg
-    have h_dot_z : u ⬝ᵥ z = 0 := by
-      simpa [z, r] using dotProduct_left_perron_sub_eq_zero (u := u) (y := v) hu_left_eig
-    have h_z_eq_zero : z = 0 :=
-      eq_zero_of_dotProduct_eq_zero_of_nonneg_of_pos hz_nonneg hu_pos (by rwa [dotProduct_comm])
-    exact (hz_zero h_z_eq_zero).elim
+  obtain ⟨u, hu_pos, hu_left_eig⟩ := exists_positive_left_perron_eigenvector hA_irred hA_nonneg
+  refine sub_eq_zero.1 (eq_zero_of_dotProduct_eq_zero_of_nonneg_of_pos
+    (fun i => sub_nonneg.2 (h_subinv i)) hu_pos ?_)
+  rw [dotProduct_comm]
+  exact dotProduct_left_perron_sub_eq_zero hu_left_eig
 
 omit [DecidableEq n] in
 open scoped Classical in

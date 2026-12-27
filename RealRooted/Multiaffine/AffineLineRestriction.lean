@@ -92,20 +92,12 @@ theorem MvPolynomial.IsMultiaffine.realAffineLineRestriction_pderiv_update_zero
       realAffineLineRestriction (Function.update a i 0)
         (Function.update b i 0) (MvPolynomial.pderiv i P) := by
   classical
-  apply Polynomial.funext
-  intro t
+  refine Polynomial.funext fun t => ?_
   simp only [eval_realAffineLineRestriction]
-  let z : σ → ℝ := fun j => a j + b j * t
-  have hupdate := hP.eval_update_pderiv_eq i z 0
-  rw [← hupdate]
-  have hassignment : Function.update z i 0 =
-      fun j => Function.update a i 0 j + Function.update b i 0 j * t := by
-    funext j
-    by_cases hji : j = i
-    · subst j
-      simp [z]
-    · simp [z, hji]
-  rw [hassignment]
+  rw [← hP.eval_update_pderiv_eq i (fun j => a j + b j * t) 0]
+  congr 2
+  funext j
+  by_cases hji : j = i <;> simp [hji]
 
 /-- The derivative of an affine-line restriction is the restriction of the
 directional derivative. -/

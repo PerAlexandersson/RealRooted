@@ -169,23 +169,11 @@ theorem acyclicSinkPolynomial_fin_zero
     (G : _root_.SimpleGraph (Fin 0)) (q : ℝ) :
     acyclicSinkPolynomial G q = 1 := by
   classical
-  let O : Orientation G :=
-    { dir := fun i ↦ Fin.elim0 i
-      dir_ne_of_adj := by intro i; exact Fin.elim0 i
-      dir_eq_false_of_not_adj := by intro i; exact Fin.elim0 i }
-  let Q : Orientation.AcyclicOrientation G :=
-    ⟨O, ⟨fun i ↦ Fin.elim0 i, by intro i; exact Fin.elim0 i⟩⟩
   let : Unique (Orientation.AcyclicOrientation G) :=
-    { default := Q
-      uniq := by
-        intro R
-        apply Subtype.ext
-        apply Orientation.ext
-        funext i
-        exact Fin.elim0 i }
+    ⟨⟨⟨⟨fun i ↦ i.elim0, fun ⦃i⦄ ↦ i.elim0, fun ⦃i⦄ ↦ i.elim0⟩, fun i ↦ i.elim0,
+      fun ⦃i⦄ ↦ i.elim0⟩⟩, fun _ ↦ Subtype.ext (Orientation.ext (funext fun i ↦ i.elim0))⟩
   rw [acyclicSinkPolynomial, Fintype.sum_unique]
-  simp [orientationMonomial, Rel.ascentCount,
-    Orientation.sinkCount, Orientation.sinks]
+  simp [orientationMonomial, Rel.ascentCount, Orientation.sinkCount, Orientation.sinks]
 
 end Polynomial
 

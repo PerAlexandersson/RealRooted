@@ -265,21 +265,16 @@ theorem PosCert.check_sound {c : PosCert} {p : IntPoly} {lo hi : QNum}
     0 < p.eval x := by
   simp only [PosCert.check, intervalData, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨hlo, hhi⟩, hlt⟩, hs⟩, hne⟩, hc⟩, he⟩ := h
-  have hc' : ∀ a ∈ c.coeffs.map (fun a : ℤ => (a : ℝ)), 0 < a := by
-    intro a ha
-    obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
-    exact_mod_cast (of_decide_eq_true (List.all_eq_true.mp hc b hb) : 0 < b)
-  have hm : c.coeffs.map (fun a : ℤ => (a : ℝ)) ≠ [] := by
-    exact fun hm => hne (List.map_eq_nil_iff.mp hm)
-  have hp := bernsteinEval_pos_on_interval hm hc' hlo hhi hlt hx
-  have hid := congrArg (Polynomial.eval x) (eqCheck_sound he)
-  change (IntPoly.scale c.scale p).eval x = _ at hid
-  rw [eval_scale, ← eval, eval_bernsteinList] at hid
+  have hp := bernsteinEval_pos_on_interval (p := c.coeffs.map (fun a : ℤ => (a : ℝ)))
+    (fun hm => hne (List.map_eq_nil_iff.mp hm))
+    (List.forall_mem_map.2 fun b hb =>
+      Int.cast_pos.2 (of_decide_eq_true (List.all_eq_true.mp hc b hb))) hlo hhi hlt hx
+  have hid : (IntPoly.scale c.scale p).eval x = _ :=
+    congrArg (Polynomial.eval x) (eqCheck_sound he)
   have hlin (a b : ℤ) : eval [a, b] x = a + x * b := by simp [eval, polynomial, ofList_cons]
-  simp only [hlin] at hid
-  have hs' : (0 : ℝ) < c.scale := by exact_mod_cast hs
-  have hprod : 0 < (c.scale : ℝ) * p.eval x := by simpa only [hid, Int.cast_neg] using hp
-  exact (mul_pos_iff_of_pos_left hs').mp hprod
+  rw [eval_scale, ← eval, eval_bernsteinList, hlin, hlin] at hid
+  exact (mul_pos_iff_of_pos_left (Int.cast_pos.2 hs : (0 : ℝ) < c.scale)).mp
+    (by simpa only [hid, Int.cast_neg] using hp)
 
 /-- Automatic interval positivity using the homogenized Bernstein transform.
 The substitution identity is proved once; the upper endpoint is checked separately. -/
@@ -454,21 +449,16 @@ theorem PosCert.check_sound {c : PosCert} {f : IntPoly2} {tlo thi lo hi : QNum}
     0 < f.eval t y := by
   simp only [PosCert.check, IntPoly.intervalData, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨hlo, hhi⟩, hlt⟩, hs⟩, hne⟩, hc⟩, he⟩ := h
-  have hc' : ∀ a ∈ c.coeffs.map (fun p : IntPoly => p.eval t), 0 < a := by
-    intro a ha
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
-    exact IntPoly.posOn_sound (List.all_eq_true.mp hc p hp) ht
-  have hm : c.coeffs.map (fun p : IntPoly => p.eval t) ≠ [] := by
-    exact fun hm => hne (List.map_eq_nil_iff.mp hm)
-  have hp := bernsteinEval_pos_on_interval hm hc' hlo hhi hlt hy
-  have hid := eqCheck_sound he t y
-  rw [eval_smul, eval_bernsteinList] at hid
+  have hp := bernsteinEval_pos_on_interval (p := c.coeffs.map (fun p : IntPoly => p.eval t))
+    (fun hm => hne (List.map_eq_nil_iff.mp hm))
+    (List.forall_mem_map.2 fun p hp => IntPoly.posOn_sound (List.all_eq_true.mp hc p hp) ht)
+    hlo hhi hlt hy
   have hlin (a b : ℤ) : eval [[a], [b]] t y = a + y * b := by
     simp [eval, IntPoly.eval, IntPoly.polynomial, ofList_cons]
-  simp only [hlin] at hid
-  have hs' : (0 : ℝ) < c.scale := by exact_mod_cast hs
-  have hprod : 0 < (c.scale : ℝ) * f.eval t y := by simpa only [hid, Int.cast_neg] using hp
-  exact (mul_pos_iff_of_pos_left hs').mp hprod
+  have hid := eqCheck_sound he t y
+  rw [eval_smul, eval_bernsteinList, hlin, hlin] at hid
+  exact (mul_pos_iff_of_pos_left (Int.cast_pos.2 hs : (0 : ℝ) < c.scale)).mp
+    (by simpa only [hid, Int.cast_neg] using hp)
 
 /-- Automatic box positivity, by Bernstein conversion in both directions. -/
 def posOnBox (f : IntPoly2) (tlo thi lo hi : QNum) : Bool :=

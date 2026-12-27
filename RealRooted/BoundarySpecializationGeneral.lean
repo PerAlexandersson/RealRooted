@@ -129,18 +129,12 @@ theorem _root_.MvPolynomial.specializeZero_translate_single_eq_specializeAt_real
             ((Function.update (0 : alpha → ℝ) i c j : ℝ) : ℂ) +
             MvPolynomial.X j) P) =
       MvPolynomial.specializeAt i (c : ℂ) P := by
-  classical
-  apply MvPolynomial.funext
-  intro z
-  simp only [MvPolynomial.eval_specializeZero,
-    MvPolynomial.eval_specializeAt, ← MvPolynomial.aeval_eq_eval,
-    MvPolynomial.comp_aeval_apply]
+  refine MvPolynomial.funext fun z => ?_
+  simp only [MvPolynomial.eval_specializeZero, MvPolynomial.eval_specializeAt,
+    ← MvPolynomial.aeval_eq_eval, MvPolynomial.comp_aeval_apply]
   congr 1
   ext j
-  by_cases hji : j = i
-  · subst j
-    simp
-  · simp [hji]
+  by_cases hji : j = i <;> simp [hji]
 
 /-- Specializing one coordinate at a real boundary value preserves
 upper-half-plane stability up to the zero polynomial, with no coordinate-degree

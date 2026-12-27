@@ -170,22 +170,10 @@ theorem RootCountCompatible.of_left_natDegree_zero_right_natDegree_le_one
     (hpdeg : p.natDegree = 0) (hqdeg : q.natDegree ≤ 1) :
     RootCountCompatible p q := by
   intro x
-  have hp_count :
-      rootCountAtOrAbove p x = 0 :=
-    rootCountAtOrAbove_eq_zero_of_splits_natDegree_eq_zero
-      hp_splits hpdeg x
-  have hq_le : rootCountAtOrAbove q x ≤ 1 :=
-    (rootCountAtOrAbove_le_natDegree_of_splits hq_splits x).trans hqdeg
-  have hq_nonneg : (0 : ℤ) ≤ (rootCountAtOrAbove q x : ℤ) := by
-    exact_mod_cast Nat.zero_le (rootCountAtOrAbove q x)
-  have hq_le_int : (rootCountAtOrAbove q x : ℤ) ≤ 1 := by exact_mod_cast hq_le
-  calc
-    |((rootCountAtOrAbove p x : ℤ) - (rootCountAtOrAbove q x : ℤ))|
-        = |(rootCountAtOrAbove q x : ℤ)| := by
-          rw [hp_count]
-          simp
-    _ = (rootCountAtOrAbove q x : ℤ) := abs_of_nonneg hq_nonneg
-    _ ≤ 1 := hq_le_int
+  have hp := (rootCountAtOrAbove_le_natDegree_of_splits hp_splits x).trans hpdeg.le
+  have hq := (rootCountAtOrAbove_le_natDegree_of_splits hq_splits x).trans hqdeg
+  rw [abs_le]
+  lia
 
 theorem RootCountCompatible.of_natDegree_le_one
     {p q : ℝ[X]} (hp_splits : p.Splits) (hq_splits : q.Splits)

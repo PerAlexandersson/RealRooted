@@ -748,18 +748,8 @@ theorem _root_.RealRooted.LimitingAppell.forall_polynomial_eq_iff_coeff_eq_pow_d
   constructor
   · intro h j
     have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 0) (h (2 * j))
-    rw [coeff_zero_limitingAppellPolynomial_even,
-      coeff_zero_limitingAppellPolynomial_even] at hcoeff
-    have hscalar :
-        (-1 : ℝ) ^ j * ((2 * j).descFactorial (2 * j) : ℝ) ≠ 0 := by
-      apply mul_ne_zero
-      · exact pow_ne_zero _ (by norm_num)
-      · exact_mod_cast (Nat.descFactorial_pos.mpr le_rfl).ne'
-    apply mul_left_cancel₀ hscalar
-    simpa [mul_assoc] using hcoeff
-  · intro hd N
-    congr 1
-    funext j
-    exact hd j
+    simp only [coeff_zero_limitingAppellPolynomial_even] at hcoeff
+    exact mul_left_cancel₀ (by simp [Nat.descFactorial_self, Nat.factorial_ne_zero]) hcoeff
+  · exact fun hd N => by rw [funext hd]
 
 end RealRooted

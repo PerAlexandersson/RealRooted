@@ -67,20 +67,14 @@ lemma affineVector_invariant {M : ℕ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ
       IsInterlacingSeqNonneg (affineVector M k 0 :: List.ofFn (affineVector M (k + 1))) := by
   have hstep : ∀ k, IsInterlacingSeqNonneg (List.ofFn (affineVector M k)) →
       IsInterlacingSeqNonneg (affineVector M k 0 :: List.ofFn (affineVector M (k + 1))) :=
-    fun k hk => (hM k).interlacingSeqNonneg_cons_tp2AffineStep (hcol k) zero_le_one hk fun i => by
-      simpa [affineVector] using affineVector_ne_zero M (k + 1) i
-  induction k with
-  | zero =>
-    have h0 : IsInterlacingSeqNonneg (List.ofFn (affineVector M 0)) := by
-      refine ⟨fun p hp => ?_, isInterlacingSeq_iff_pairwise.mpr (List.pairwise_ofFn.mpr ?_)⟩
-      · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hp
-        exact ⟨⟨one_ne_zero, Splits.one⟩, hasNonnegCoeffs_one⟩
-      · exact fun i j _ => StrictInterl.refl one_ne_zero Splits.one
-    exact ⟨h0, hstep 0 h0⟩
-  | succ k ih =>
-    have h1 : IsInterlacingSeqNonneg (List.ofFn (affineVector M (k + 1))) :=
-      ih.2.sublist (List.sublist_cons_self _ _)
-    exact ⟨h1, hstep (k + 1) h1⟩
+    fun k hk => (hM k).interlacingSeqNonneg_cons_tp2AffineStep (hcol k) zero_le_one hk
+      (affineVector_ne_zero M (k + 1))
+  have hall (k : ℕ) : IsInterlacingSeqNonneg (List.ofFn (affineVector M k)) := by
+    refine Nat.rec ?_ (fun k ih => (hstep k ih).sublist (List.sublist_cons_self _ _)) k
+    exact ⟨List.forall_mem_ofFn_iff.mpr fun j => ⟨⟨one_ne_zero, Splits.one⟩, hasNonnegCoeffs_one⟩,
+      isInterlacingSeq_iff_pairwise.mpr
+        (List.pairwise_ofFn.mpr fun i j _ => StrictInterl.refl one_ne_zero Splits.one)⟩
+  exact ⟨hall k, hstep k (hall k)⟩
 
 /-- **The vector recursion preserves ordered interlacing**: every stage is an interlacing
 sequence with nonnegative coefficients. -/

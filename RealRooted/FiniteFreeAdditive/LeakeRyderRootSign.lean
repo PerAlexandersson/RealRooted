@@ -29,23 +29,14 @@ Both equal degrees and a degree gap of one are allowed. -/
 theorem StrictInterl.roots_lt_of_eval_pos {p q : ℝ[X]} (hpq : StrictInterl p q)
     (hq : HasPosLeadingCoeff q) {x : ℝ} (hp : ∀ t ∈ p.roots, t ≤ x)
     (hx : 0 < q.eval x) : ∀ t ∈ q.roots, t < x := by
-  have hfilter : p.roots.filter (x < ·) = 0 := by
-    rw [Multiset.filter_eq_nil]
-    exact fun t ht => not_lt_of_ge (hp t ht)
+  have hnotroot : ¬ q.IsRoot x := fun h => hx.ne' h.eq_zero
+  obtain ⟨k, hk⟩ := (hpq.2.1.2.eval_pos_iff_even_card_roots_gt hq hnotroot).mp hx
+  have h0 : (p.roots.filter (x < ·)).card = 0 :=
+    Multiset.card_eq_zero.mpr (Multiset.filter_eq_nil.mpr fun t ht => not_lt_of_ge (hp t ht))
   have hcount := (rootCountAboveOriented_of_strictInterl hpq x).2
-  rw [hfilter, Multiset.card_zero] at hcount
-  have hnotroot : ¬ q.IsRoot x := fun h => (ne_of_gt hx) h.eq_zero
-  have heven := (hpq.2.1.2.eval_pos_iff_even_card_roots_gt hq hnotroot).mp hx
-  have hzero : (q.roots.filter (x < ·)).card = 0 := by
-    obtain ⟨k, hk⟩ := heven
-    lia
   intro t ht
-  have hle : t ≤ x := by
-    by_contra h
-    have hmem : t ∈ q.roots.filter (x < ·) :=
-      Multiset.mem_filter.mpr ⟨ht, lt_of_not_ge h⟩
-    rw [Multiset.card_eq_zero.mp hzero] at hmem
-    exact Multiset.notMem_zero t hmem
-  exact lt_of_le_of_ne hle fun h => hnotroot (h ▸ isRoot_of_mem_roots ht)
+  refine lt_of_le_of_ne (not_lt.mp fun h => ?_) fun h => hnotroot (h ▸ isRoot_of_mem_roots ht)
+  have := Multiset.card_pos_iff_exists_mem.mpr ⟨t, Multiset.mem_filter.mpr ⟨ht, h⟩⟩
+  lia
 
 end RealRooted

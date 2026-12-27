@@ -113,17 +113,11 @@ theorem affineNegativePowerCoeff_prod_linear_splits_and_roots_neg
       ((∏ i ∈ s, (1 - Polynomial.C (α i) * Polynomial.X) : ℝ[X]) : PowerSeries ℝ) B n
     q ≠ 0 ∧ q.Splits ∧ ∀ x ∈ q.roots, x < 0 := by
   dsimp
-  have hpf := isPFPolynomial_affineNegativePowerCoeff_prod_linear s hs α hα hκ
-    B hB hBs hBnn n
+  have hpf := isPFPolynomial_affineNegativePowerCoeff_prod_linear s hs α hα hκ B hB hBs hBnn n
   have hc := coeff_zero_affineNegativePowerCoeff_prod_linear_pos
     s hs α hα (B : PowerSeries ℝ) (by simpa using hB) hκ n
   rw [← Polynomial.coe_prod_one_sub_C_mul_X] at hc
-  have hn : affineNegativePowerCoeff κ
-      ((∏ i ∈ s, (1 - Polynomial.C (α i) * Polynomial.X) : ℝ[X]) : PowerSeries ℝ)
-      B n ≠ 0 := by
-    intro hz
-    simp only [hz, Polynomial.coeff_zero, lt_self_iff_false] at hc
-  exact ⟨hn, (hpf.ne_zero_and_splits hn).2,
-    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hpf.hasNonnegCoeffs hc.ne'⟩
+  obtain ⟨hn, hsp⟩ := hpf.ne_zero_and_splits fun h => hc.ne' (by simp [h])
+  exact ⟨hn, hsp, roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hpf.hasNonnegCoeffs hc.ne'⟩
 
 end RealRooted.BrandenLeite

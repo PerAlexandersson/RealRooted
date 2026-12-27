@@ -61,23 +61,17 @@ private lemma abs_entry_le_of_charpoly_coeff_le {d : ℕ}
     (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsSymm) {C : ℝ} (hC : 0 ≤ C)
     (hcoeff : ∀ j : Fin (d + 1), |M.charpoly.coeff j| ≤ C) (i j : Fin d) :
     |M i j| ≤ C ^ 2 + 2 * C + 1 := by
-  have hd : 0 < d := Fin.pos i
   let _ : Nonempty (Fin d) := ⟨i⟩
   have htrace : |Matrix.trace M| ≤ C := by
     rw [Matrix.trace_eq_neg_charpoly_coeff, abs_neg, Fintype.card_fin]
     exact hcoeff ⟨d - 1, by lia⟩
-  have hc2 := abs_charpolyRev_coeff_two_le M hC hcoeff
   have hentry : M i j ^ 2 ≤ Matrix.trace (M * M) := by
     rw [← sum_sq_entries_eq_trace_mul_self M hM]
     exact Finset.single_le_sum (fun p _ ↦ sq_nonneg (M p.1 p.2)) (Finset.mem_univ (i, j))
   rw [Matrix.trace_mul_self_eq] at hentry
-  have htrsq : Matrix.trace M ^ 2 ≤ C ^ 2 := by
-    calc
-      Matrix.trace M ^ 2 = |Matrix.trace M| ^ 2 := (sq_abs _).symm
-      _ ≤ C ^ 2 := (sq_le_sq₀ (abs_nonneg _) hC).2 htrace
-  have hc2lower : -C ≤ M.charpolyRev.coeff 2 := neg_le_of_abs_le hc2
-  have habs : |M i j| ≤ M i j ^ 2 + 1 := by nlinarith [sq_nonneg (|M i j| - 1), sq_abs (M i j)]
-  linarith
+  nlinarith [abs_le.mp (abs_charpolyRev_coeff_two_le M hC hcoeff), abs_le.mp htrace,
+    sq_le_sq' (abs_le.mp htrace).1 (abs_le.mp htrace).2, sq_abs (M i j),
+    sq_nonneg (|M i j| - 1)]
 
 private lemma tendsto_symmetricPencilEvaluation {d : ℕ}
     {U V : ℕ → Matrix (Fin d) (Fin d) ℝ} {U₀ V₀ : Matrix (Fin d) (Fin d) ℝ}
