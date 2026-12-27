@@ -243,18 +243,9 @@ private theorem negRightVariablesHom_rightComplementMonomial
   unfold MvPolynomial.rightComplementMonomial
   rw [map_prod]
   simp only [map_pow, MvPolynomial.negRightVariablesHom_X_inr]
-  have hpow (i : σ) :
-      (-MvPolynomial.X (Sum.inr i) : MvPolynomial (τ ⊕ σ) R) ^
-          (κ i - m i) =
-        ((-1 : R) ^ (κ i - m i)) •
-          MvPolynomial.X (Sum.inr i) ^ (κ i - m i) := by
-    rw [neg_pow, MvPolynomial.smul_eq_C_mul]
-    have hone : (-1 : MvPolynomial (τ ⊕ σ) R) =
-        MvPolynomial.C (-1 : R) := by simp
-    rw [hone, map_pow]
-  simp_rw [hpow]
-  simp only [MvPolynomial.smul_eq_C_mul, ← map_prod,
-    Finset.prod_mul_distrib]
+  have hpow (i : σ) := neg_pow (MvPolynomial.X (Sum.inr i) : MvPolynomial (τ ⊕ σ) R) (κ i - m i)
+  rw [MvPolynomial.smul_eq_C_mul, map_prod]
+  simp only [hpow, map_pow, map_neg, map_one, Finset.prod_mul_distrib]
 
 /-- Source reflection converts the positive algebraic symbol into the
 right-sign-reversed algebraic symbol. -/

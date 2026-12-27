@@ -173,23 +173,15 @@ theorem orientationRightVertices_ofDisjointEquiv {A B : Finset V}
     orientationRightVertices (orientationOfDisjointEquiv hAB f)
         (orientationOfDisjointEquiv_mem hAB f) = B := by
   ext x
+  rw [orientationRightVertices, Finset.mem_image]
   constructor
-  · intro hx
-    rw [orientationRightVertices, Finset.mem_image] at hx
-    obtain ⟨e, he, hex⟩ := hx
-    rw [other_orientationOfDisjointEquiv hAB f e.1 e.2] at hex
-    exact hex ▸ (f ((edgeIndexEquiv hAB f).symm e)).2
-  · intro hx
-    rw [orientationRightVertices, Finset.mem_image]
-    let j : B := ⟨x, hx⟩
-    let i : A := f.symm j
-    let e : matchingOfDisjointEquiv hAB f := edgeIndexEquiv hAB f i
-    refine ⟨e, by simp, ?_⟩
+  · rintro ⟨e, -, rfl⟩
     rw [other_orientationOfDisjointEquiv hAB f e.1 e.2]
-    change (f ((edgeIndexEquiv hAB f).symm e)).1 = x
-    rw [show e = edgeIndexEquiv hAB f i from rfl,
-      (edgeIndexEquiv hAB f).symm_apply_apply]
-    exact congrArg Subtype.val (f.apply_symm_apply j)
+    exact (f _).2
+  · intro hx
+    refine ⟨edgeIndexEquiv hAB f (f.symm ⟨x, hx⟩), by simp, ?_⟩
+    rw [other_orientationOfDisjointEquiv hAB f _ (Subtype.prop _)]
+    simp
 
 omit [Fintype V] in
 theorem card_finsetEquiv (A B : Finset V) (f : A ≃ B) :

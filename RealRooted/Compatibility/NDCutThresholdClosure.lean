@@ -69,15 +69,10 @@ theorem ndCutThresholdRows_has2x2 {m q : ℕ} :
         (thresholdEntry ((ndCutThresholdRows m).get i₂).1
           ((ndCutThresholdRows m).get i₂).2 j₂.val) := by
   intro i₁ i₂ j₁ j₂ hi hj
-  have ht := (pairwise_ndCutThresholdRows m).rel_get_of_le hi
-  have hone : ∀ i : Fin (ndCutThresholdRows m).length,
-      ((ndCutThresholdRows m).get i).2 = 1 := by
-    intro i
-    change ((List.map (fun t => (t, 1)) (ndCutThresholds m)).get
-      ⟨i.1, by simpa [ndCutThresholdRows] using i.2⟩).2 = 1
-    simp
+  have hone (i : Fin (ndCutThresholdRows m).length) : ((ndCutThresholdRows m).get i).2 = 1 :=
+    (congrArg Prod.snd (List.mem_map.mp (List.get_mem _ i)).choose_spec.2).symm
   rw [hone i₁, hone i₂]
-  exact has2x2_thresholdEntry_one ht hj
+  exact has2x2_thresholdEntry_one ((pairwise_ndCutThresholdRows m).rel_get_of_le hi) hj
 
 /-- The selected marker-one structural cut matrix preserves a zero-aware
 nonnegative interlacing family and real-rootedness of every nonzero output. -/

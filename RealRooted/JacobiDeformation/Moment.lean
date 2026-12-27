@@ -326,20 +326,12 @@ theorem normalizedJacobiFunctional_normalizedShiftedJacobi_one_sub_X_pow
         risingFactorial (c + d) (k + j) := by
   have hs : 0 < c + d := by linarith
   have hsum := chu_vandermonde_terminating j k (c + d) hs
-  have hnum : (j : ℝ) + (c + d) - 1 = (j : ℝ) + c + d - 1 := by ring
-  rw [hnum] at hsum
-  rw [normalizedJacobiFunctional_normalizedShiftedJacobi_one_sub_X_pow_eq_sum
-    hc hd j k, hsum]
-  have hsk : 0 < risingFactorial (c + d) k := risingFactorial_pos k hs
-  have hskj : 0 < risingFactorial (c + d + k) j := by
-    apply risingFactorial_pos
-    positivity
-  have htotal : 0 < risingFactorial (c + d) (k + j) :=
-    risingFactorial_pos (k + j) hs
-  have hsplit := (risingFactorial_add (c + d) k j).symm
-  field_simp [hsk.ne', hskj.ne', htotal.ne']
-  rw [← hsplit]
-  ring
+  rw [show (j : ℝ) + (c + d) - 1 = (j : ℝ) + c + d - 1 by ring] at hsum
+  have hsk := (risingFactorial_pos k hs).ne'
+  have hskj := (risingFactorial_pos j (by positivity : 0 < c + d + k)).ne'
+  rw [normalizedJacobiFunctional_normalizedShiftedJacobi_one_sub_X_pow_eq_sum hc hd j k, hsum,
+    risingFactorial_add]
+  field_simp
 
 /-! ## Monic and value-one normalizations
 

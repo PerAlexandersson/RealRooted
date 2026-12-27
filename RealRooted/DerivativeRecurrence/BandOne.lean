@@ -36,23 +36,16 @@ theorem natDegree_endpoints_leadingCoeff_pos_iff {r : ℝ[X]} {m : ℕ}
     ((r.natDegree = m + 1 ∧ 0 < r.leadingCoeff) ∨
       (r.natDegree = m ∧ 0 < r.leadingCoeff)) ↔
       0 < r.coeff (m + 1) ∨ (r.coeff (m + 1) = 0 ∧ 0 < r.coeff m) := by
-  constructor
-  · rintro (⟨hdeg, hpos⟩ | ⟨hdeg, hpos⟩)
-    · left
-      simpa [leadingCoeff, hdeg] using hpos
-    · right
-      exact ⟨coeff_eq_zero_of_natDegree_lt (by lia),
-        by simpa [leadingCoeff, hdeg] using hpos⟩
-  · rintro (htop | ⟨htop, hnext⟩)
-    · have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hr htop.ne'
-      exact Or.inl ⟨hdeg, by simpa [leadingCoeff, hdeg] using htop⟩
-    · have hle : r.natDegree ≤ m := by
-        by_contra h
-        have heq : r.natDegree = m + 1 := by lia
-        have hne : r ≠ 0 := by intro hz; simp [hz] at hnext
-        exact (leadingCoeff_ne_zero.mpr hne) (by simpa [leadingCoeff, heq] using htop)
-      have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hle hnext.ne'
-      exact Or.inr ⟨hdeg, by simpa [leadingCoeff, hdeg] using hnext⟩
+  obtain h | h | h : r.natDegree < m ∨ r.natDegree = m ∨ r.natDegree = m + 1 := by lia
+  · have h1 := coeff_eq_zero_of_natDegree_lt h
+    have h2 := coeff_eq_zero_of_natDegree_lt (h.trans m.lt_succ_self)
+    simp [h1, h2, h.ne, (by lia : r.natDegree ≠ m + 1)]
+  · have h1 := coeff_eq_zero_of_natDegree_lt (by lia : r.natDegree < m + 1)
+    simp [h, h1, leadingCoeff]
+  · have h1 : r.coeff (m + 1) ≠ 0 := by
+      have := leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt (n := 0) (by lia : 0 < r.natDegree))
+      simpa [leadingCoeff, h] using this
+    simp [h, h1, leadingCoeff]
 
 end Polynomial
 

@@ -64,21 +64,12 @@ theorem noCommonRoot_succ_of_favard
     ∀ n r, (P n).IsRoot r → ¬ (P (n + 1)).IsRoot r := by
   intro n
   induction n with
-  | zero =>
-      intro r hr
-      rw [Polynomial.IsRoot.def, hrec.1] at hr
-      simp at hr
+  | zero => exact fun r hr => by simp [hrec.1] at hr
   | succ n ih =>
       intro r hn hn_succ
       have hstep := congrArg (fun p : ℝ[X] => p.eval r) (hrec.2.2 n)
-      rw [Polynomial.IsRoot.def] at hn hn_succ
-      simp only [eval_sub, eval_mul, eval_C, eval_X] at hstep
-      rw [hn, hn_succ] at hstep
-      have hprev : (P n).IsRoot r := by
-        rw [Polynomial.IsRoot.def]
-        have hβ_pos := hβ n
-        nlinarith
-      exact ih r hprev hn
+      simp only [eval_sub, eval_mul, eval_C, eval_X, hn.eq_zero, hn_succ.eq_zero] at hstep
+      exact ih r (Polynomial.IsRoot.def.mpr (by nlinarith [hβ n])) hn
 
 /-- Every real root of a member of a positive Favard family has multiplicity
 one. -/

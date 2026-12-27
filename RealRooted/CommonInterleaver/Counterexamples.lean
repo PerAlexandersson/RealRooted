@@ -374,25 +374,20 @@ private lemma orientCex_noCommon :
 private lemma orientCex_posComboRealRooted :
     PosComboRealRooted orientCexF orientCexG := by
   intro lam mu hlam hmu
-  have hlammu : (0 : ℝ) < lam + mu := by linarith
-  have hc : (0 : ℝ) ≤ (lam + 4 * mu) / (lam + mu) := by positivity
-  set r : ℝ := Real.sqrt ((lam + 4 * mu) / (lam + mu)) with hr
-  have hr2 : r ^ 2 = (lam + 4 * mu) / (lam + mu) := by simp_all
-  have : (lam + mu) * r ^ 2 = lam + 4 * mu := by grind
-  have hpoly :
-      C lam * orientCexF + C mu * orientCexG =
-        C (lam + mu) * (X - C r) * (X - C (-r)) := by
-    apply Polynomial.funext
-    intro x
+  have hs : (0 : ℝ) < lam + mu := by linarith
+  obtain ⟨r, hr⟩ : ∃ r : ℝ, (lam + mu) * r ^ 2 = lam + 4 * mu :=
+    ⟨Real.sqrt ((lam + 4 * mu) / (lam + mu)),
+      by rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ hs.ne']⟩
+  have hpoly : C lam * orientCexF + C mu * orientCexG =
+      C (lam + mu) * (X - C r) * (X - C (-r)) := by
+    refine Polynomial.funext fun x => ?_
     simp only [orientCexF, orientCexG, eval_add, eval_mul, eval_sub, eval_C, eval_X]
     grind
-  refine ⟨?_, ?_⟩
-  · rw [hpoly]
-    exact mul_ne_zero (mul_ne_zero (Polynomial.C_ne_zero.mpr hlammu.ne')
-      (X_sub_C_ne_zero _)) (X_sub_C_ne_zero _)
-  · rw [hpoly]
-    exact ((Polynomial.Splits.C _).mul (Polynomial.Splits.X_sub_C _)).mul
-      (Polynomial.Splits.X_sub_C _)
+  rw [hpoly]
+  exact ⟨mul_ne_zero (mul_ne_zero (C_ne_zero.mpr hs.ne') (X_sub_C_ne_zero _))
+      (X_sub_C_ne_zero _),
+    ((Polynomial.Splits.C _).mul (Polynomial.Splits.X_sub_C _)).mul
+      (Polynomial.Splits.X_sub_C _)⟩
 
 private lemma orientCex_not_strictInterl :
     ¬ (StrictInterl orientCexF orientCexG ∨ StrictInterl orientCexG orientCexF) := by

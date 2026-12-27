@@ -199,16 +199,11 @@ theorem natDegree_and_leadingCoeff_quadratic_derivative_recurrence
       (P n).leadingCoeff =
         (Finset.range n).prod (fun k =>
           b k * (((P 0).natDegree + k : ℕ) : R) + d k) * (P 0).leadingCoeff := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      have hstep := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-        (P n) (r n) (a n) (b n) (c n) (d n) (hr n) (htop n)
-      constructor
-      · rw [hrec n, hstep.1, ih.1]
-        simp [Nat.add_assoc]
-      · rw [hrec n, hstep.2, ih.1, Finset.prod_range_succ, ih.2]
-        ring
+  refine Nat.rec (by simp) (fun n ih => ?_) n
+  obtain ⟨h1, h2⟩ := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
+    (P n) (r n) (a n) (b n) (c n) (d n) (hr n) (htop n)
+  rw [hrec n, h1, h2, ih.1, ih.2, Finset.prod_range_succ]
+  exact ⟨by lia, by ring⟩
 
 /-- Over a ring without zero divisors, nonzero scalar top factors and a
 nonzero seed give the checkable hypotheses needed for exact recurrence degree

@@ -51,26 +51,19 @@ private theorem op_eq (a b : ℝ) (h : ℝ[X]) :
 
 private theorem natDegree_op_le (a b : ℝ) (h : ℝ[X]) : (op a b h).natDegree ≤ h.natDegree + 1 := by
   rw [op_eq]
+  have hd := natDegree_derivative_le h
   have h1 : (X ^ 2 * derivative h).natDegree ≤ h.natDegree + 1 := by
     rcases Nat.eq_zero_or_pos h.natDegree with h0 | hpos
-    · obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp h0
-      simp
-    · refine (natDegree_mul_le).trans ?_
-      have := natDegree_derivative_le h
+    · simp [derivative_of_natDegree_zero h0]
+    · refine natDegree_mul_le.trans ?_
       simp only [natDegree_pow, natDegree_X]
       lia
-  have h2 : (derivative h).natDegree ≤ h.natDegree + 1 := (natDegree_derivative_le h).trans (by lia)
-  have h3 : (C (a + b) * (X * h)).natDegree ≤ h.natDegree + 1 := by
-    refine (natDegree_C_mul_le _ _).trans ?_
-    refine natDegree_mul_le.trans ?_
+  refine natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le
+    ((natDegree_sub_le _ _).trans (max_le h1 (by lia))) ?_) ?_
+  · refine (natDegree_C_mul_le _ _).trans (natDegree_mul_le.trans ?_)
     simp
     lia
-  have h4 : (C (a - b) * h).natDegree ≤ h.natDegree + 1 :=
-    (natDegree_C_mul_le _ _).trans (by lia)
-  have h5 : (X ^ 2 * derivative h - derivative h).natDegree ≤ h.natDegree + 1 :=
-    (natDegree_sub_le _ _).trans (max_le h1 h2)
-  exact (natDegree_add_le _ _).trans (max_le
-    ((natDegree_add_le _ _).trans (max_le h5 h3)) h4)
+  · exact (natDegree_C_mul_le _ _).trans (by lia)
 
 private theorem coeff_op_succ (a b : ℝ) (h : ℝ[X]) :
     (op a b h).coeff (h.natDegree + 1) = h.leadingCoeff * (h.natDegree + a + b) := by
