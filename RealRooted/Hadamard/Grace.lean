@@ -179,25 +179,20 @@ theorem core_squeeze {n : Nat} {f p : ℝ[X]}
 theorem schurSzegoComp_X_mul_left (n : Nat) (hn : 1 ≤ n) (f₁ p : ℝ[X]) :
     schurSzegoComp n (X * f₁) p =
       X * schurSzegoComp (n - 1) f₁ (C (n : ℝ)⁻¹ * derivative p) := by
-  ext k
-  rcases k with _ | k
-  · rw [coeff_schurSzegoComp_of_le (Nat.zero_le n), coeff_X_mul_zero, zero_mul,
-      zero_div, coeff_X_mul_zero]
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  rw [Nat.add_sub_cancel]
+  ext (_ | k)
+  · simp [coeff_schurSzegoComp_of_le]
   · rw [coeff_X_mul]
-    by_cases hk : k ≤ n - 1
-    · rw [coeff_schurSzegoComp_of_le (by lia : k + 1 ≤ n),
+    by_cases hk : k ≤ m
+    · rw [coeff_schurSzegoComp_of_le (by lia : k + 1 ≤ m + 1),
         coeff_schurSzegoComp_of_le hk, coeff_X_mul, coeff_C_mul, coeff_derivative]
-      have : ((n - 1).choose k : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (R := ℝ) hk
-      have : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by lia)
-      have : (n.choose (k + 1) : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (R := ℝ) (by lia)
-      have hnat : n * (n - 1).choose k = n.choose (k + 1) * (k + 1) := by
-        have := Nat.add_one_mul_choose_eq (n - 1) k
-        simp_all
-      have : (n.choose (k + 1) : ℝ) * ((k : ℝ) + 1) = (n : ℝ) * ((n - 1).choose k : ℝ) := by
-        exact_mod_cast hnat.symm
+      have h := congrArg (Nat.cast : ℕ → ℝ) (Nat.add_one_mul_choose_eq m k)
+      push_cast at h ⊢
+      field_simp [Nat.cast_choose_ne_zero (R := ℝ) hk,
+        Nat.cast_choose_ne_zero (R := ℝ) (by lia : k + 1 ≤ m + 1)]
       grind
-    · rw [coeff_schurSzegoComp_eq_zero_of_lt (by lia : n < k + 1),
-        coeff_schurSzegoComp_eq_zero_of_lt (by lia : n - 1 < k)]
+    · rw [coeff_schurSzegoComp_eq_zero_of_lt (by lia), coeff_schurSzegoComp_eq_zero_of_lt (by lia)]
 
 theorem schurSzegoComp_eq_diagonalOperator_pred (n : Nat) (hn : 1 ≤ n) (f p : ℝ[X])
     (hpn : p.coeff n = 0) :

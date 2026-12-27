@@ -87,22 +87,14 @@ theorem rootDistance_diamondProductList_orderedBell_mul_le {fs : List ℝ[X]}
         rootDistance (diamondProductList fs) (orderedBellPolynomial (fs.map natDegree).sum) ≤
       (fs.map fun f => (f.natDegree : ℝ) ^ 2).sum := by
   have hpair : List.Forall₂ (fun f g : ℝ[X] => f.natDegree = g.natDegree) fs
-      (fs.map fun f => orderedBellPolynomial f.natDegree) := by
-    rw [List.forall₂_map_right_iff]
-    exact List.forall₂_same.mpr (fun f _ => (orderedBellPolynomial_natDegree _).symm)
-  have hg : ∀ g ∈ fs.map (fun f => orderedBellPolynomial f.natDegree),
-      IsRealRootedIn (Icc (-1 : ℝ) 0) g := by
-    intro g hm
-    obtain ⟨f, _, rfl⟩ := List.mem_map.mp hm
-    exact isRealRootedIn_orderedBellPolynomial _
-  have he := rootDistance_diamondProductList_mul_le hpair hf hg
-  have href : fs.map (fun f => orderedBellPolynomial (R := ℝ) f.natDegree) =
-      (fs.map natDegree).map (fun d => orderedBellPolynomial d) := by
-    simp only [List.map_map, Function.comp_def]
-  rw [href, diamondProductList_orderedBellPolynomial] at he
-  have hb := degree_mul_reference_distance_sum_le fs hf
-  rw [href] at hb
-  exact he.trans hb
+      ((fs.map natDegree).map fun d => orderedBellPolynomial d) := by
+    rw [List.map_map, List.forall₂_map_right_iff, List.forall₂_same]
+    exact fun f _ => (orderedBellPolynomial_natDegree _).symm
+  have he := rootDistance_diamondProductList_mul_le hpair hf
+    (List.forall_mem_map.mpr fun d _ => isRealRootedIn_orderedBellPolynomial d)
+  rw [diamondProductList_orderedBellPolynomial] at he
+  refine he.trans ?_
+  simpa only [List.map_map, Function.comp_def] using degree_mul_reference_distance_sum_le fs hf
 
 /-- The universal finite normalized root-distance comparison with `B_N`, with the exact
 sum-of-squared-degrees normalization and with constant factors allowed. -/

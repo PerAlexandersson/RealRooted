@@ -61,19 +61,12 @@ theorem rootDistance_betaProductPow_div_le {β : ℝ} (hβ : 0 < β) {f h : ℝ[
       (β + f.natDegree - 1) / (β + (n : ℝ) * f.natDegree - 1) *
         (rootDistance f h / f.natDegree) := by
   have hdpos : (0 : ℝ) < f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hfdeg
-  have hnpos : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
   have hN : (1 : ℝ) ≤ (n : ℝ) * f.natDegree := by
     exact_mod_cast Nat.mul_pos (Nat.pos_of_ne_zero hn) (Nat.pos_of_ne_zero hfdeg)
   have hden : 0 < β + (n : ℝ) * f.natDegree - 1 := by linarith
-  apply (div_le_iff₀ (mul_pos hnpos hdpos)).mpr
-  have heq :
-      ((β + f.natDegree - 1) / (β + (n : ℝ) * f.natDegree - 1) *
-        (rootDistance f h / f.natDegree)) * ((n : ℝ) * f.natDegree) =
-      ((n : ℝ) * (β + f.natDegree - 1) * rootDistance f h) /
-        (β + (n : ℝ) * f.natDegree - 1) := by
-    field_simp
-  rw [heq, le_div_iff₀ hden]
-  simpa only [mul_comm] using rootDistance_betaProductPow_mul_le hβ hf hh hd n
+  rw [div_mul_div_comm, div_le_div_iff₀ (by linarith) (mul_pos hden hdpos)]
+  nlinarith [mul_le_mul_of_nonneg_right
+    (rootDistance_betaProductPow_mul_le hβ hf hh hd n) hdpos.le]
 
 /-- The generalized geometric polynomials are interval-rooted for every positive parameter. -/
 theorem isRealRootedIn_generalizedGeometricPolynomial {β : ℝ} (hβ : 0 < β) (n : ℕ) :

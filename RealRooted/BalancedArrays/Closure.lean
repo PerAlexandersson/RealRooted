@@ -124,23 +124,17 @@ theorem roots_mem_of_eventually_of_tendsto_eval [l.NeBot] {S : Set ℂ} (hS : Is
     (hroots : ∀ᶠ i in l, ∀ r ∈ (p i).roots, r ∈ S)
     (heval : ∀ μ : ℂ, Tendsto (fun i => (p i).eval μ) l (𝓝 (p₀.eval μ))) :
     ∀ μ ∈ p₀.roots, μ ∈ S := by
-  intro μ hμ
-  by_contra hμS
-  obtain ⟨ε, hε, hball⟩ : ∃ ε > 0, Metric.ball μ ε ⊆ Sᶜ :=
-    Metric.isOpen_iff.mp hS.isOpen_compl μ hμS
-  have hfar : ∀ᶠ i in l, ∀ r ∈ (p i).roots, ε ≤ ‖μ - r‖ := hroots.mono fun i hi r hr => by
-    by_contra hlt
-    exact hball (by rw [Metric.mem_ball, dist_comm, dist_eq_norm]; exact lt_of_not_ge hlt)
-      (hi r hr)
+  refine fun μ hμ => by_contra fun hμS => ?_
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hS.isOpen_compl μ hμS
+  have hfar : ∀ᶠ i in l, ∀ r ∈ (p i).roots, ε ≤ ‖μ - r‖ :=
+    hroots.mono fun i hi r hr => le_of_not_gt fun hlt =>
+      hball (Metric.mem_ball'.2 (by rwa [dist_eq_norm])) (hi r hr)
   obtain ⟨hp₀ne, h0⟩ := mem_roots'.mp hμ
-  obtain ⟨t, ht⟩ := not_forall.mp fun h : ∀ t, p₀.eval t = 0 =>
-    hp₀ne (Polynomial.funext fun x => by simpa using h x)
-  have hlimμ : Tendsto (fun i => ‖(p i).eval μ‖) l (𝓝 0) := by
-    simpa [h0.eq_zero] using (heval μ).norm
-  exact ht (norm_eq_zero.mp (tendsto_nhds_unique (heval t).norm (squeeze_zero'
-    (Eventually.of_forall fun _ => norm_nonneg _)
+  refine hp₀ne (Polynomial.funext fun t => (norm_eq_zero.mp (tendsto_nhds_unique
+    (heval t).norm (squeeze_zero' (.of_forall fun _ => norm_nonneg _)
     (hfar.mono fun i hi => norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub hε (hdeg i) hi)
-    (by simpa using hlimμ.const_mul ((1 + ‖t - μ‖ / ε) ^ N)))))
+    (by simpa [h0.eq_zero] using (heval μ).norm.const_mul ((1 + ‖t - μ‖ / ε) ^ N))))).trans
+      eval_zero.symm)
 
 /-- **Limits of real-rooted polynomials.** A coefficientwise limit of eventually split real
 polynomials of uniformly bounded degree splits. -/

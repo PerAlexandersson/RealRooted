@@ -81,21 +81,15 @@ theorem schurSzegoComp_X_sub_C_pow_mul_X_pow {a : ℝ} (ha : a ≠ 0) (j : ℕ) 
         C K * X ^ j * (derivative^[j] g).comp (C (-a⁻¹) * X) := by
   induction j with
   | zero =>
-    intro n g _ hg
-    refine ⟨(-a) ^ n, pow_ne_zero _ (neg_ne_zero.mpr ha), ?_⟩
-    rw [Nat.sub_zero, pow_zero, mul_one, mul_one, Function.iterate_zero_apply]
-    exact schurSzegoComp_X_sub_C_pow ha hg
+    exact fun n g _ hg => ⟨(-a) ^ n, pow_ne_zero _ (neg_ne_zero.mpr ha), by
+      simpa using schurSzegoComp_X_sub_C_pow ha hg⟩
   | succ j ih =>
     intro n g hj hg
     obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 := ⟨n - 1, by lia⟩
-    obtain ⟨K, hK, hEq⟩ := ih N (derivative g) (by lia)
-      ((natDegree_derivative_le g).trans (by lia))
-    refine ⟨(N + 1 : ℝ)⁻¹ * K, mul_ne_zero (inv_ne_zero (by positivity)) hK, ?_⟩
-    have hsplit : (X - C a) ^ (N + 1 - (j + 1)) * X ^ (j + 1) =
-        X * ((X - C a) ^ (N - j) * X ^ j) := by
-      rw [Nat.add_sub_add_right, pow_succ]
-      ring
-    rw [hsplit, schurSzegoComp_X_mul, hEq, Function.iterate_succ_apply, C_mul, pow_succ]
+    obtain ⟨K, hK, hEq⟩ := ih N _ (by lia) ((natDegree_derivative_le g).trans (by lia))
+    refine ⟨(N + 1 : ℝ)⁻¹ * K, by positivity, ?_⟩
+    rw [Nat.add_sub_add_right, pow_succ', mul_left_comm, schurSzegoComp_X_mul, hEq,
+      Function.iterate_succ_apply, C_mul]
     ring
 
 /-- If `b` is a root of `(X - b) ^ l * v` of multiplicity exactly `l`, then it is a root of the

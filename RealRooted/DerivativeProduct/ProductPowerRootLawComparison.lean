@@ -76,20 +76,13 @@ theorem rootDistance_betaProductList_reference_mul_le {β : ℝ} (hβ : 0 < β)
           (generalizedGeometricPolynomial β (fs.map natDegree).sum) ≤
       (fs.map fun f => (f.natDegree : ℝ) * (β + f.natDegree - 1)).sum := by
   have hpair : List.Forall₂ (fun f g : ℝ[X] => f.natDegree = g.natDegree) fs
-      (fs.map fun f => generalizedGeometricPolynomial β f.natDegree) := by
-    rw [List.forall₂_map_right_iff, List.forall₂_same]
+      ((fs.map natDegree).map (generalizedGeometricPolynomial β)) := by
+    rw [List.map_map, List.forall₂_map_right_iff, List.forall₂_same]
     exact fun f _ => (degree_geometric hβ _).symm
-  have hg : ∀ g ∈ fs.map (fun f => generalizedGeometricPolynomial β f.natDegree),
-      IsRealRootedIn (Icc (-1 : ℝ) 0) g := by
-    intro g hg
-    obtain ⟨f, _, rfl⟩ := List.mem_map.mp hg
-    exact isRealRootedIn_generalizedGeometricPolynomial hβ _
-  have he := rootDistance_betaProductList_mul_le hβ hpair hf hg
-  have href : fs.map (fun f => generalizedGeometricPolynomial β f.natDegree) =
-      (fs.map natDegree).map (generalizedGeometricPolynomial β) := by
-    simp only [List.map_map, Function.comp_def]
-  rw [href, betaProductList_geometric_degrees hβ] at he
-  apply he.trans
+  have he := rootDistance_betaProductList_mul_le hβ hpair hf
+    (List.forall_mem_map.mpr fun d _ => isRealRootedIn_generalizedGeometricPolynomial hβ d)
+  rw [betaProductList_geometric_degrees hβ] at he
+  refine he.trans ?_
   simpa only [List.map_map, Function.comp_def] using reference_distance_sum_le hβ fs hf
 
 /-- Bounded factor degrees give the multiplication form of the universal finite reference

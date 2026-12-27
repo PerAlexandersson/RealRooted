@@ -417,26 +417,21 @@ theorem row_splits_of_sq_eq_one {a : ℝ} (ha : a ^ 2 = 1) (n : ℕ) :
 /-- Every row splits on both discriminant boundaries, including repeated roots. -/
 theorem row_splits_of_sq_eq_three_halves {a : ℝ} (ha : a ^ 2 = 3 / 2) (n : ℕ) :
     (row a n).Splits := by
-  let ε : ℕ → ℝ := fun m => 1 / ((m : ℝ) + 10)
-  have he (m : ℕ) : 0 < ε m ∧ ε m ≤ 1 / 10 := by
-    have hm := Nat.cast_nonneg (α := ℝ) m
-    exact ⟨by dsimp [ε]; positivity, (div_le_iff₀ (by positivity)).mpr (by linarith)⟩
-  have helim : Tendsto ε atTop (𝓝 0) := by
-    simpa only [ε, Function.comp_def, Nat.cast_add, Nat.cast_ofNat] using
-      (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 10)
-  have hb : Tendsto (fun m => a * (1 - ε m)) atTop (𝓝 a) := by
-    simpa only [sub_zero, mul_one] using
-      (tendsto_const_nhds (x := a)).mul ((tendsto_const_nhds (x := (1 : ℝ))).sub helim)
-  apply row_splits_of_parameter_limit n hb
-  intro m
+  let ε : ℕ → ℝ := fun m => 1 / ((m + 10 : ℕ) : ℝ)
+  have he (m : ℕ) : 0 < ε m ∧ ε m ≤ 1 / 10 :=
+    ⟨one_div_pos.2 (by positivity), one_div_le_one_div_of_le (by norm_num) (by simp)⟩
+  have helim : Tendsto ε atTop (𝓝 0) :=
+    (tendsto_const_div_atTop_nhds_zero_nat 1).comp (tendsto_add_atTop_nat 10)
+  refine row_splits_of_parameter_limit n (b := fun m => a * (1 - ε m))
+    (by simpa using (tendsto_const_nhds (x := a)).mul
+          ((tendsto_const_nhds (x := (1 : ℝ))).sub helim)) fun m => ?_
   have hsq : (a * (1 - ε m)) ^ 2 < 3 / 2 := by
     rw [mul_pow, ha]
     nlinarith [(he m).1, (he m).2]
   have hsqgt : 1 < (a * (1 - ε m)) ^ 2 := by
     rw [mul_pow, ha]
     nlinarith [(he m).1, (he m).2, sq_nonneg (ε m)]
-  exact row_splits_of_sq_lt hsq (by intro h; rw [h] at hsqgt; norm_num at hsqgt)
-    (by intro h; rw [h] at hsqgt; norm_num at hsqgt) n
+  exact row_splits_of_sq_lt hsq (fun h => by simp [h] at hsqgt) (fun h => by simp [h] at hsqgt) n
 
 /-- The sharp all-row classification, with no restriction excluding repeated-root parameters. -/
 theorem forall_row_splits_iff (a : ℝ) :

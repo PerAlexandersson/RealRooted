@@ -140,23 +140,17 @@ theorem shiftedJacobiInner_positiveJacobiOperator_eq_derivative
     shiftedJacobiInner α β p (positiveJacobiOperator α β r) =
       shiftedJacobiInner (α + 1) (β + 1) p.derivative r.derivative := by
   induction p using Polynomial.induction_on' with
-  | add p s hp hs =>
-      simp only [shiftedJacobiInner_add_left, derivative_add, hp, hs]
+  | add p s hp hs => simp only [shiftedJacobiInner_add_left, derivative_add, hp, hs]
   | monomial m a =>
-      induction r using Polynomial.induction_on' with
-      | add r s hr hs =>
-          simp only [map_add, shiftedJacobiInner_add_right, hr, hs]
-      | monomial n b =>
-          rw [← C_mul_X_pow_eq_monomial, ← C_mul_X_pow_eq_monomial,
-            show positiveJacobiOperator α β (C b * X ^ n) =
-                C b * positiveJacobiOperator α β (X ^ n) by
-              rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul],
-            derivative_C_mul, derivative_C_mul,
-            shiftedJacobiInner_C_mul_left,
-            shiftedJacobiInner_C_mul_right,
-            shiftedJacobiInner_C_mul_left,
-            shiftedJacobiInner_C_mul_right,
-            shiftedJacobiInner_X_pow_positiveJacobiOperator_X_pow hα hβ]
+    induction r using Polynomial.induction_on' with
+    | add r s hr hs => simp only [map_add, shiftedJacobiInner_add_right, hr, hs]
+    | monomial n b =>
+      rw [← C_mul_X_pow_eq_monomial, ← C_mul_X_pow_eq_monomial,
+        show positiveJacobiOperator α β (C b * X ^ n) =
+          C b * positiveJacobiOperator α β (X ^ n) by rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul],
+        derivative_C_mul, derivative_C_mul]
+      simp only [shiftedJacobiInner_C_mul_left, shiftedJacobiInner_C_mul_right,
+        shiftedJacobiInner_X_pow_positiveJacobiOperator_X_pow hα hβ]
 
 /-- The positive Jacobi differential operator has strictly positive energy
 on every nonconstant polynomial. -/

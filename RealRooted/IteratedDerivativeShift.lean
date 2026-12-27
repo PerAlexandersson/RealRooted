@@ -951,22 +951,17 @@ lemma rootMultiplicity_tDeriv_le_one_of_not_isRoot_all
     (tDeriv eps p).rootMultiplicity a ≤ 1 := by
   obtain hp₀ | hp₀ := eq_zero_or_pos p.natDegree
   · simp [tDeriv_of_natDegree_eq_zero, rootMultiplicity_eq_zero ha, *]
-  by_contra h
-  push Not at h
+  by_contra! h
   have hT_ne : tDeriv eps p ≠ 0 := tDeriv_ne_zero <| by rintro rfl; simp at hp₀
-  have hT_root : (tDeriv eps p).IsRoot a := (rootMultiplicity_pos hT_ne).mp (by lia)
-  have hT_deriv_root : (tDeriv eps p).derivative.IsRoot a :=
-    isRoot_derivative_of_rootMultiplicity_ge_two (by lia)
-  have hpa : p.eval a ≠ 0 := ha
   have hcond1 : p.eval a = eps * p.derivative.eval a := by
     simpa only [tDeriv, Polynomial.IsRoot, eval_sub, eval_mul, eval_C, sub_eq_zero]
-      using hT_root
+      using (rootMultiplicity_pos hT_ne).mp (by lia : 0 < (tDeriv eps p).rootMultiplicity a)
   have hcond2 : p.derivative.eval a = eps * p.derivative.derivative.eval a := by
-    rw [derivative_tDeriv] at hT_deriv_root
-    simpa only [tDeriv, Polynomial.IsRoot, eval_sub, eval_mul, eval_C, sub_eq_zero]
-      using hT_deriv_root
-  have heq : p.derivative.derivative.eval a * p.eval a = p.derivative.eval a ^ 2 := by grind
-  linarith [deriv2_mul_lt_deriv_sq_at_non_root hp hp₀ hpa]
+    simpa only [tDeriv, Polynomial.IsRoot, derivative_sub, derivative_C_mul, eval_sub, eval_mul,
+      eval_C, sub_eq_zero] using isRoot_derivative_of_rootMultiplicity_ge_two
+        (by lia : 2 ≤ (tDeriv eps p).rootMultiplicity a)
+  exact (deriv2_mul_lt_deriv_sq_at_non_root hp hp₀ ha).ne
+    (by linear_combination p.derivative.derivative.eval a * hcond1 - p.derivative.eval a * hcond2)
 
 /-- Backward chain for an arbitrary nonzero derivative shift. -/
 lemma rootMultiplicity_eq_succ_of_tDeriv_ge_two_of_ne
