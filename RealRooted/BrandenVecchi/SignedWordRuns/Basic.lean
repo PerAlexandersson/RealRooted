@@ -304,20 +304,8 @@ theorem isSignedList_ofFn_iff {q p n : ℕ}
   cases n with
   | zero => simp [IsSignedList]
   | succ n =>
-      rw [IsSignedList, List.isChain_ofFn, isSignedWord_succ_iff]
-      constructor
-      · intro h i
-        have hadjacent := h i.val (by lia)
-        convert hadjacent using 1 <;>
-          apply congrArg word <;>
-          apply Fin.ext <;>
-          rfl
-      · intro h i hi
-        have hadjacent := h ⟨i, by lia⟩
-        convert hadjacent using 1 <;>
-          apply congrArg word <;>
-          apply Fin.ext <;>
-          rfl
+      rw [IsSignedList, List.isChain_ofFn, isSignedWord_succ_iff, Fin.forall_iff]
+      exact ⟨fun h i hi => h i (by lia), fun h i hi => h i (by lia)⟩
 
 namespace RunLengthData
 

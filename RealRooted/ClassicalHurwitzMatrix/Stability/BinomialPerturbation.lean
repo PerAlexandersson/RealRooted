@@ -354,22 +354,15 @@ private lemma isHurwitzStable_of_rhp_of_coeff_zero_pos {p : ℝ[X]}
     (hzero : 0 < p.coeff 0) (hrhp : IsRightHalfPlaneStable (complexify p)) :
     IsHurwitzStable p := by
   have hp : p ≠ 0 := by
-    intro hp
-    subst p
+    rintro rfl
     norm_num at hzero
-  have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp
-  rcases lt_or_gt_of_ne hlc with hlc_neg | hlc_pos
-  · have hneg_pos : HasPosLeadingCoeff (-p) := by
-      simp only [HasPosLeadingCoeff, leadingCoeff_neg]
-      linarith
-    have hrhp_neg : IsRightHalfPlaneStable (complexify (-p)) := by
-      intro z hz
-      rw [show complexify (-p) = -complexify p by simp [complexify]]
-      simpa using hrhp z hz
-    have hcoeff := hasNonnegCoeffs_of_isRightHalfPlaneStable hneg_pos hrhp_neg 0
+  rcases (leadingCoeff_ne_zero.mpr hp).lt_or_gt with hlc | hlc
+  · have hcoeff := hasNonnegCoeffs_of_isRightHalfPlaneStable (p := -p)
+      (by simpa [HasPosLeadingCoeff] using hlc)
+      (fun z hz => by simpa [complexify] using hrhp z hz) 0
     simp only [coeff_neg] at hcoeff
     linarith
-  · exact (isHurwitzStable_iff_isRightHalfPlaneStable hlc_pos).mpr hrhp
+  · exact (isHurwitzStable_iff_isRightHalfPlaneStable hlc).mpr hrhp
 
 /-- The odd/even lift of every admissible perturbation is weakly Hurwitz stable. -/
 private lemma binomialPerturbationFamily_stable

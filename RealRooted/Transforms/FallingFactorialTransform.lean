@@ -119,19 +119,13 @@ theorem isPFPolynomial_of_fallingFactorialTransform {α s : ℝ} (hα : 0 < α)
   rw [touchard_fallingFactorialTransform] at hq
   have hqdeg := (natDegree_diagonalOperator_le
     (fun k => (ascPochhammer ℝ (n - k)).eval α * (s⁻¹) ^ k) p).trans hp
-  have hr := (isPFMultiplierSequence_inv_ascPochhammer hα).diagonalOperator_isPF
-    (hq.reciprocalShift hqdeg)
-  have hrdeg : (diagonalOperator (fun k => ((ascPochhammer ℝ k).eval α)⁻¹)
-      (reciprocalShift n
-        (diagonalOperator (fun k => (ascPochhammer ℝ (n - k)).eval α * (s⁻¹) ^ k) p))).natDegree
-      ≤ n :=
-    (natDegree_diagonalOperator_le _ _).trans
-      (natDegree_reflect_le.trans (max_le le_rfl hqdeg))
-  have hout := hr.reciprocalShift hrdeg
+  have hout := ((isPFMultiplierSequence_inv_ascPochhammer hα).diagonalOperator_isPF
+    (hq.reciprocalShift hqdeg)).reciprocalShift (D := n)
+    ((natDegree_diagonalOperator_le _ _).trans (natDegree_reflect_le.trans (max_le le_rfl hqdeg)))
   rw [reflect_cancel_weights hα n p hp] at hout
-  have hscale := hout.comp_C_mul_X_add_C hs (d := 0) le_rfl
   simpa only [C_0, add_zero, comp_assoc, mul_comp, C_comp, X_comp, ← mul_assoc,
-    ← C_mul, inv_mul_cancel₀ hs.ne', C_1, one_mul, comp_X] using hscale
+    ← C_mul, inv_mul_cancel₀ hs.ne', C_1, one_mul, comp_X] using
+    hout.comp_C_mul_X_add_C hs (d := 0) le_rfl
 
 /-- The weighted falling-factorial criterion: a degree-`n`, positive-leading transform
 with strictly negative roots gives a degree-`n` input with positive constant and

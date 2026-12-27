@@ -375,22 +375,12 @@ lemma isLargestRoot_getLast_of_roots_toFinset_sort_eq_cons_cons
     {p : ℝ[X]} (hp_ne : p ≠ 0) {a b : ℝ} {xs : List ℝ}
     (hrs : p.roots.toFinset.sort (· ≤ ·) = a :: b :: xs) :
     IsLargestRoot p ((b :: xs).getLast (List.cons_ne_nil b xs)) := by
-  let last := (b :: xs).getLast (List.cons_ne_nil b xs)
-  have hlast_mem_tail : last ∈ b :: xs :=
-    List.getLast_mem (List.cons_ne_nil b xs)
-  have hlast_mem : last ∈ p.roots.toFinset.sort (· ≤ ·) := by
-    rw [hrs]
-    exact List.mem_cons.mpr (Or.inr hlast_mem_tail)
-  have hlast_root : p.IsRoot last := by
-    rw [Finset.mem_sort, Multiset.mem_toFinset] at hlast_mem
-    exact (Polynomial.mem_roots hp_ne).mp hlast_mem
-  refine ⟨hlast_root, ?_⟩
-  intro r hr
-  have hr_mem : r ∈ p.roots.toFinset.sort (· ≤ ·) := by rwa [Finset.mem_sort, Multiset.mem_toFinset]
-  have hsorted_le : (p.roots.toFinset.sort (· ≤ ·)).SortedLE :=
-    (Finset.sortedLT_sort p.roots.toFinset).sortedLE
-  have hle := hsorted_le.pairwise.rel_getLast hr_mem
-  simpa [last, hrs] using hle
+  have hmem (r : ℝ) : r ∈ p.roots.toFinset.sort (· ≤ ·) ↔ r ∈ p.roots := by
+    rw [Finset.mem_sort, Multiset.mem_toFinset]
+  refine ⟨(mem_roots hp_ne).mp ((hmem _).mp
+    (hrs ▸ List.mem_cons_of_mem a (List.getLast_mem _))), fun r hr => ?_⟩
+  simpa [hrs] using
+    (Finset.sortedLT_sort p.roots.toFinset).sortedLE.pairwise.rel_getLast ((hmem r).mpr hr)
 
 end LiuOppositeSigns
 end RealRooted

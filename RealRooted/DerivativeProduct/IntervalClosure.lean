@@ -99,20 +99,16 @@ theorem isRealRootedIn_derivProduct_of_splits {w : ℝ[X]} {c : ℕ → ℝ}
     (hf : IsRealRootedIn S f) (hg : IsRealRootedIn S g)
     (hne : derivProduct w c f g ≠ 0) (hs : (derivProduct w c f g).Splits) :
     IsRealRootedIn S (derivProduct w c f g) := by
-  refine ⟨hne, hs, fun x hx ↦ ?_⟩
-  by_contra hxn
-  have hroot : (derivProduct w c f g).eval x = 0 := (mem_roots hne).mp hx
+  refine ⟨hne, hs, fun x hx ↦ of_not_not fun hxn ↦ ?_⟩
   by_cases hleft : ∀ r ∈ S, r < x
   · exact eval_derivProduct_ne_zero_of_roots_lt hc0 hc
-      (hf.mono hleft) (hg.mono hleft) (hw x hxn) hroot
+      (hf.mono hleft) (hg.mono hleft) (hw x hxn) ((mem_roots hne).mp hx)
   · push Not at hleft
     obtain ⟨r, hrS, hxr⟩ := hleft
-    have hright : ∀ s ∈ S, x < s := by
-      intro s hsS
-      by_contra hxs
-      exact hxn (hS.out hsS hrS ⟨le_of_not_gt hxs, hxr⟩)
+    have hright : ∀ s ∈ S, x < s := fun s hsS =>
+      lt_of_not_ge fun hxs ↦ hxn (hS.out hsS hrS ⟨hxs, hxr⟩)
     exact eval_derivProduct_ne_zero_of_roots_gt hc0 hc
-      (hf.mono hright) (hg.mono hright) (hw x hxn) hroot
+      (hf.mono hright) (hg.mono hright) (hw x hxn) ((mem_roots hne).mp hx)
 
 /-- Associative derivative products preserve every admissible interval root set, including
 closed rays and the whole real line. -/

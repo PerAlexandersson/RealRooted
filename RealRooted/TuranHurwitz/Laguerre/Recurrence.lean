@@ -97,23 +97,18 @@ private theorem laguerreFamily_derivative_recurrence (c : LaguerreParameters) (j
 theorem laguerreFamily_natDegree_and_leadingCoeff_pos {c : LaguerreParameters}
     (hc : c.Admissible) (j : ℕ) :
     (laguerreFamily c j).natDegree = j ∧ 0 < (laguerreFamily c j).leadingCoeff := by
-  have hA (n : ℕ) :
-      (C ((1 + c.sigma * n)⁻¹) * C c.a₁ * laguerreShift c).natDegree ≤ 1 + 1 := by
-    dsimp [laguerreShift]
-    compute_degree
-    norm_num
-  have hB (n : ℕ) :
-      (C ((1 + c.sigma * n)⁻¹) *
-        (C (c.a₂ + c.a₁ * n) + C c.b₂ * laguerreShift c)).natDegree ≤ 1 := by
-    dsimp [laguerreShift]
-    compute_degree
-  have h := RealRooted.derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos
+  simpa using RealRooted.derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos
     (P := laguerreFamily c) (d := 1) (D₀ := 0) (laguerreFamily_derivative_recurrence c)
-    hA hB (by simp) (by simp) (by simp)
+    (fun n => by
+      dsimp [laguerreShift]
+      compute_degree!)
+    (fun n => by
+      dsimp [laguerreShift]
+      compute_degree)
+    (by simp) (by simp) (by simp)
     (fun n => by
       norm_num [laguerreShift, mul_assoc, coeff_C_mul, coeff_add, coeff_X, coeff_C]
       exact mul_pos (inv_pos.mpr (laguerre_normalization_pos hc n)) hc.b₂_pos) j
-  simpa using h
 
 /-- No admissible recurrence row is zero. -/
 theorem laguerreFamily_ne_zero {c : LaguerreParameters} (hc : c.Admissible) (j : ℕ) :

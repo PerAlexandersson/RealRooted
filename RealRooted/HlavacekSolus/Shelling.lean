@@ -91,20 +91,12 @@ theorem isRealRooted_sum_of_isInterlacingSeq
     (hpos : ∀ p ∈ pieces, HasPosLeadingCoeff p)
     (hne : pieces ≠ []) :
     pieces.sum ≠ 0 ∧ pieces.sum.Splits := by
-  cases pieces with
-  | nil => exact (hne rfl).elim
-  | cons head tail =>
-      by_cases htail_nil : tail = []
-      · subst tail
-        simpa using hreal head (by simp)
-      · have hcomp : SumCompatibleLeft head tail :=
-          sumCompatibleLeft_of_isInterlacingSeq hseq hpos htail_nil
-        have hhead_pos : HasPosLeadingCoeff head := hpos head (by simp)
-        have hsum_pos : HasPosLeadingCoeff tail.sum :=
-          SumCompatibleLeft.hasPosLeadingCoeff_sum hcomp
-        have hrr := hcomp.toStrictInterl.isRealRooted_pos_combo
-          hhead_pos hsum_pos (a := (1 : ℝ)) (b := (1 : ℝ)) (by norm_num) (by norm_num)
-        simpa [List.sum_cons] using hrr
+  obtain ⟨head, tail, rfl⟩ := List.exists_cons_of_ne_nil hne
+  rcases eq_or_ne tail [] with rfl | htail
+  · simpa using hreal head (by simp)
+  · have hcomp := sumCompatibleLeft_of_isInterlacingSeq hseq hpos htail
+    simpa using hcomp.toStrictInterl.isRealRooted_pos_combo (hpos head (by simp))
+      hcomp.hasPosLeadingCoeff_sum (a := (1 : ℝ)) (b := (1 : ℝ)) (by norm_num) (by norm_num)
 
 /-- Permutation form of the paper-facing aggregation lemma. -/
 theorem isRealRooted_of_perm_sum_of_isInterlacingSeq

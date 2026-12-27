@@ -69,14 +69,10 @@ private lemma jacobiRowStep_certificate (n : ℕ) (a b : ℝ) (p : ℝ[X]) :
         jacobiCoefficientDerivativeWeight (n + 1) a b) * X * (1 - X) *
         jacobiCoefficientOperator n a b p := by
   simp only [jacobiRowStep, quadraticDerivativeStep, jacobiCoefficientOperator,
-    derivative_add, derivative_mul, derivative_C, derivative_X, derivative_sub,
-    derivative_one, zero_add, zero_mul, zero_sub, mul_one]
-  apply Polynomial.funext
-  intro z
-  simp only [eval_sub, eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_neg, eval_one,
     jacobiCoefficientXWeight, jacobiCoefficientRecurrenceDen, jacobiCoefficientDerivativeWeight,
     jacobiCoefficientLagConstant, jacobiCoefficientLagX, jacobiCoefficientLagWeight,
-    Nat.cast_add, Nat.cast_one]
+    derivative_mul, derivative_add, derivative_sub, derivative_C, derivative_X, derivative_one]
+  simp only [map_mul, map_add, map_sub, map_pow, map_natCast, map_one, C_ofNat, Nat.cast_add]
   ring
 
 /-- The first three rows satisfy the three-term identity, including the singular

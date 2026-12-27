@@ -84,18 +84,14 @@ theorem linearNormalization_vectorField (a b t : ℂ) (q : PowerSeries ℂ)
         (PowerSeries.C (2 * a) + PowerSeries.C b * q)) *
           PowerSeries.derivative (linearArgument a b t q) := by
   have hcancel := PowerSeries.mul_inv_cancel (linearScale a t q) hF
-  have hsquare : linearScale a t q ^ 2 * (linearScale a t q)⁻¹ ^ 2 = 1 := by
-    rw [← mul_pow, hcancel, one_pow]
-  calc
-    _ = linearScale a t q *
-        (linearNumerator a b t q ^ 2 - linearScale a t q ^ 2) *
-          (linearScale a t q)⁻¹ ^ 2 := by
-      simp only [linearArgument]
-      linear_combination linearScale a t q * hsquare
-    _ = _ := by
-      rw [linearNormalization_quadratic, derivative_linearArgument _ _ _ _ hq hF]
-      simp only [linearScale, map_mul]
-      ring
+  rw [derivative_linearArgument _ _ _ _ hq hF, linearArgument]
+  generalize (linearScale a t q)⁻¹ = I at hcancel ⊢
+  have hS : linearScale a t q = PowerSeries.C a * (1 - PowerSeries.C t * q) := rfl
+  have hM := map_mul PowerSeries.C a (b + 2 * a * t)
+  linear_combination (linearScale a t q * I ^ 2) * linearNormalization_quadratic a b t q +
+    (linearScale a t q * (linearScale a t q * I + 1)) * hcancel +
+    (q * (PowerSeries.C (2 * a) + PowerSeries.C b * q) * I ^ 2) *
+      (PowerSeries.C (b + 2 * a * t) * hS - (1 - PowerSeries.C t * q) * hM)
 
 /-- The row-index term cancels against differentiating the scale. -/
 theorem linearNormalization_cancellation (a b t : ℂ) (q : PowerSeries ℂ)

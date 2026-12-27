@@ -29,20 +29,16 @@ theorem leadingCoeff_derivProductPowMap_eq_mul (hw : w.natDegree ≤ 2)
     (derivProductPowMap w c g p).leadingCoeff =
       p.leadingCoeff * (derivProductPow w c g p.natDegree).leadingCoeff := by
   have hg0 : g ≠ 0 := fun h ↦ hg (h ▸ natDegree_zero)
-  change (basisTransform (derivProductPow w c g) p).leadingCoeff = _
-  have hdeg : (basisTransform (derivProductPow w c g) p).natDegree =
-      p.natDegree * g.natDegree := (natDegree_derivProductPowMap hw hA hc0 hc hg hp).2
-  rw [leadingCoeff, hdeg,
-    coeff_basisTransform, Polynomial.sum_def]
-  rw [Finset.sum_eq_single p.natDegree]
-  · rw [coeff_natDegree, ← natDegree_derivProductPow hw hA hc0 hc hg0 p.natDegree,
-      coeff_natDegree]
+  rw [leadingCoeff, (natDegree_derivProductPowMap hw hA hc0 hc hg hp).2, derivProductPowMap,
+    Polynomial.basisTransformₗ_apply, coeff_basisTransform, Polynomial.sum_def,
+    Finset.sum_eq_single p.natDegree]
+  · rw [coeff_natDegree, ← natDegree_derivProductPow hw hA hc0 hc hg0 _, coeff_natDegree]
   · intro k hk hkn
-    have hklt : k < p.natDegree := lt_of_le_of_ne (le_natDegree_of_mem_supp k hk) hkn
     rw [coeff_eq_zero_of_natDegree_lt (p := derivProductPow w c g k) (by
       rw [natDegree_derivProductPow hw hA hc0 hc hg0]
-      exact Nat.mul_lt_mul_of_pos_right hklt (Nat.pos_of_ne_zero hg)), mul_zero]
-  · exact fun hnot => False.elim (hnot (mem_support_iff.mpr (leadingCoeff_ne_zero.mpr hp.ne_zero)))
+      exact Nat.mul_lt_mul_of_pos_right (lt_of_le_of_ne (le_natDegree_of_mem_supp k hk) hkn)
+        (Nat.pos_of_ne_zero hg)), mul_zero]
+  · exact (absurd (natDegree_mem_support_of_ne_zero hp.ne_zero) ·)
 
 /-- Even product powers have positive leading coefficient, including for negative-leading
 kernels. Associativity pairs the two halves into a self-product. -/

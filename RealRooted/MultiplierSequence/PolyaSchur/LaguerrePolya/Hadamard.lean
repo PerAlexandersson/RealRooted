@@ -61,23 +61,16 @@ private theorem isLaguerrePolya_weierstrassFactor (a : ℝ) :
 private theorem isLaguerrePolya_of_uniform_products {ι : Type*} (g : ι → ℂ → ℂ)
     (f : ℂ → ℂ) (hg : ∀ i, IsLaguerrePolya (g i))
     (hprod : HasProdLocallyUniformlyOn g f Set.univ) : IsLaguerrePolya f := by
-  classical
   apply IsLaguerrePolya.of_forall_approx
   intro R ε hε
-  have hlim := tendstoLocallyUniformlyOn_univ.mp
-    (hasProdLocallyUniformlyOn_iff_tendstoLocallyUniformlyOn.mp hprod)
-  have hU := tendstoLocallyUniformly_iff_forall_isCompact.mp hlim _
+  have hU := tendstoLocallyUniformly_iff_forall_isCompact.mp (tendstoLocallyUniformlyOn_univ.mp
+    (hasProdLocallyUniformlyOn_iff_tendstoLocallyUniformlyOn.mp hprod)) _
     (isCompact_closedBall (0 : ℂ) R)
-  rw [Metric.tendstoUniformlyOn_iff] at hU
-  obtain ⟨s, hs⟩ := (hU (ε / 2) (half_pos hε)).exists
+  obtain ⟨s, hs⟩ := (Metric.tendstoUniformlyOn_iff.mp hU (ε / 2) (half_pos hε)).exists
   obtain ⟨p, hp, hpd⟩ := (isLaguerrePolya_prod s g (fun i _ => hg i)).exists_approx
     R (half_pos hε)
-  refine ⟨p, hp, fun z hz => ?_⟩
-  calc dist (f z) ((p.map ofRealHom).eval z)
-      ≤ dist (f z) (∏ i ∈ s, g i z) +
-        dist (∏ i ∈ s, g i z) ((p.map ofRealHom).eval z) := dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 := add_lt_add (hs z (mem_closedBall_zero_iff.mpr hz)) (hpd z hz)
-    _ = ε := add_halves ε
+  refine ⟨p, hp, fun z hz => (dist_triangle _ (∏ i ∈ s, g i z) _).trans_lt ?_⟩
+  linarith [hs z (mem_closedBall_zero_iff.mpr hz), hpd z hz]
 
 /-- A real entire function of order at most one, nonzero at zero and with only real
 zeros, is a locally uniform limit of real-rooted real polynomials. -/
