@@ -275,75 +275,49 @@ private theorem IsReflectionInterlacingSeq.chowSExtension_nonnegCoeffs
     {n : ℕ} {f g : ℝ[X]} (h : IsReflectionInterlacingSeq n [f, g]) :
     ∀ p ∈ [chowS n f, f, g, X * chowS n g + g, X * chowS n g + g,
       g.reflect n, f.reflect n, X * chowS n f], HasNonnegCoeffs p := by
-  have hfnn := h.closedSequence.nonnegCoeffs f (by simp [reflectionClosure])
-  have hgnn := h.closedSequence.nonnegCoeffs g (by simp [reflectionClosure])
-  have hSnn :=
+  have hf := h.closedSequence.nonnegCoeffs f (by simp [reflectionClosure])
+  have hg := h.closedSequence.nonnegCoeffs g (by simp [reflectionClosure])
+  have hS :=
     (IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect
       (h.sublist (by simp) : IsReflectionInterlacingSeq n [f])).1
-  have hTnn :=
+  have hT :=
     (IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect
       (h.sublist (by simp) : IsReflectionInterlacingSeq n [g])).1
-  intro p hp
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact hSnn
-  · exact hfnn
-  · exact hgnn
-  · exact hTnn.X_mul.add hgnn
-  · exact hTnn.X_mul.add hgnn
-  · exact hgnn.reflect n
-  · exact hfnn.reflect n
-  · exact hSnn.X_mul
+  simp only [List.forall_mem_cons]
+  exact ⟨hS, hf, hg, hT.X_mul.add hg, hT.X_mul.add hg, hg.reflect n, hf.reflect n,
+    hS.X_mul, by simp⟩
 
 /-- Every polynomial in the four-term Chow extension has degree at most the reflection bound. -/
 private theorem IsReflectionInterlacingSeq.chowSExtension_natDegree_le
     {n : ℕ} {f g : ℝ[X]} (h : IsReflectionInterlacingSeq n [f, g]) :
     ∀ p ∈ [chowS n f, f, g, X * chowS n g + g], p.natDegree ≤ n := by
-  have hfdegree : f.natDegree ≤ n := h.natDegree_le (by simp)
-  have hgdegree : g.natDegree ≤ n := h.natDegree_le (by simp)
-  have hSdegree := natDegree_chowS_le n f hfdegree
-  have hTdegree := natDegree_chowS_le n g hgdegree
-  have hgrdegree : (g.reflect n).natDegree ≤ n :=
-    natDegree_reflect_le.trans (max_le le_rfl hgdegree)
-  have hfactor := X_sub_one_mul_chowS n g hgdegree
-  have hq : X * chowS n g + g = chowS n g + g.reflect n := by
-    calc
-      X * chowS n g + g =
-          chowS n g + ((X - 1) * chowS n g + g) := by ring
-      _ = chowS n g + g.reflect n := by rw [hfactor]; ring
+  have hf := h.natDegree_le (by simp : f ∈ [f, g])
+  have hg := h.natDegree_le (by simp : g ∈ [f, g])
   intro p hp
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl
-  · exact hSdegree
-  · exact hfdegree
-  · exact hgdegree
-  · rw [hq]
-    exact (natDegree_add_le _ _).trans (max_le hTdegree hgrdegree)
+  · exact natDegree_chowS_le n f hf
+  · exact hf
+  · exact hg
+  · rw [show X * chowS n g + g = chowS n g + g.reflect n by
+      linear_combination X_sub_one_mul_chowS n g hg]
+    exact (natDegree_add_le _ _).trans
+      (max_le (natDegree_chowS_le n g hg) (natDegree_reflect_le.trans (max_le le_rfl hg)))
 
 /-- The reflected Chow extension is a zero-aware nonnegative interlacing sequence. -/
 private theorem IsReflectionInterlacingSeq.chowSExtension_closedSequence
     {n : ℕ} {f g : ℝ[X]} (h : IsReflectionInterlacingSeq n [f, g]) :
     IsInterlacingSeq0NonnegRealRooted
       (reflectionClosure n [chowS n f, f, g, X * chowS n g + g]) := by
-  let closed := [chowS n f, f, g, X * chowS n g + g, X * chowS n g + g,
-    g.reflect n, f.reflect n, X * chowS n f]
-  have hstrict : IsInterlacingSeqNonneg (closed.filter (· ≠ 0)) := by
-    simpa [closed] using h.chowSExtension_filter_ne_zero
-  have hnonneg : ∀ p ∈ closed, HasNonnegCoeffs p := by
-    simpa [closed] using h.chowSExtension_nonnegCoeffs
-  have hreal : ∀ p ∈ closed, p ≠ 0 → p.Splits := by
-    exact fun p hp hp_ne => hstrict.splits (by simp [closed, hp, hp_ne])
-  have hclosed := isInterlacingSeq0NonnegRealRooted_of_filter_ne_zero
-    hstrict hnonneg hreal
-  have hfdegree : f.natDegree ≤ n := h.natDegree_le (by simp)
-  have hgdegree : g.natDegree ≤ n := h.natDegree_le (by simp)
-  have hrefS : (chowS n f).reflect n = X * chowS n f := reflect_chowS n f hfdegree
-  have hrefq : (X * chowS n g + g).reflect n = X * chowS n g + g :=
-    reflect_X_mul_chowS_add_self hgdegree
-  have hclosure :
-      reflectionClosure n [chowS n f, f, g, X * chowS n g + g] = closed := by
-    simp [reflectionClosure, closed, hrefS, hrefq]
-  exact hclosure.symm ▸ hclosed
+  have hf := h.natDegree_le (by simp : f ∈ [f, g])
+  have hg := h.natDegree_le (by simp : g ∈ [f, g])
+  have hstrict := h.chowSExtension_filter_ne_zero
+  rw [show reflectionClosure n [chowS n f, f, g, X * chowS n g + g] =
+      [chowS n f, f, g, X * chowS n g + g, X * chowS n g + g, g.reflect n, f.reflect n,
+        X * chowS n f] by
+    simp [reflectionClosure, reflect_chowS n f hf, reflect_X_mul_chowS_add_self hg]]
+  exact isInterlacingSeq0NonnegRealRooted_of_filter_ne_zero hstrict h.chowSExtension_nonnegCoeffs
+    fun p hp hp0 ↦ hstrict.splits (List.mem_filter.2 ⟨hp, by simpa using hp0⟩)
 
 /-- Branden--Vecchi, Lemma 4.12: adjoining the two Chow endpoints to a
 two-member reflection-interlacing sequence preserves reflection interlacing.

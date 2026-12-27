@@ -715,19 +715,13 @@ private theorem weightedV_eq_sum (μ₀ μ₁ : ℝ) {n : ℕ} (r : Fin n → �
         (Finset.univ : Finset (Fin n)).powersetCard 0 ∪
           (Finset.univ : Finset (Fin n)).powersetCard 1 := by
     ext I
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
-      Finset.mem_powersetCard, Finset.subset_univ]
-    lia
-  have hdisj : Disjoint ((Finset.univ : Finset (Fin n)).powersetCard 0)
-      ((Finset.univ : Finset (Fin n)).powersetCard 1) :=
-    Finset.disjoint_left.mpr fun I h0 h1 ↦ by
-      have := (Finset.mem_powersetCard.mp h0).2; have := (Finset.mem_powersetCard.mp h1).2; lia
-  rw [hsplit, Finset.sum_union hdisj]
+    simp [Nat.le_one_iff_eq_zero_or_eq_one]
+  rw [hsplit, Finset.sum_union (Finset.disjoint_powersetCard_of_ne (by lia) _ _)]
   congr 1
-  · rw [Finset.powersetCard_zero, Finset.sum_singleton]; simp [rootDeletionWeight_empty]
+  · simp [rootDeletionWeight_empty]
   · rw [rootDeletionSum_def, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun I hI ↦ ?_
-    simp [(Finset.mem_powersetCard.mp hI).2, map_mul, mul_assoc]
+    exact Finset.sum_congr rfl fun I hI ↦ by
+      simp [(Finset.mem_powersetCard.mp hI).2, map_mul, mul_assoc]
 
 private theorem weightedQ_eq_sum (ν₀ ν₁ ν₂ : ℝ) {n : ℕ} (r : Fin n → ℝ) :
     Polynomial.C ν₀ * rootDeletionPoly r ∅ +

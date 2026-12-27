@@ -318,21 +318,15 @@ theorem weightedIndepPolyOn_sdiff_clique {V : Type u} [DecidableEq V]
         ∑ v ∈ K, C (wt v) * X *
           weightedIndepPolyOn G (deleteClosedNeighborSupport G S v) wt := by
   classical
-  revert S hK
-  induction K using Finset.induction_on with
+  induction K using Finset.induction_on generalizing S with
   | empty => simp
   | @insert v K hvK ih =>
-    intro S hK hKS
     have hvS := hKS (Finset.mem_insert_self v K)
     have hKS' : K ⊆ S.erase v := by grind
-    rw [weightedIndepPolyOn_erase G wt hvS, ih (S.erase v) (by simp_all) hKS']
-    have hsdiff : S.erase v \ K = S \ insert v K := by
-      ext w
-      simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_insert]
-      tauto
-    rw [hsdiff, Finset.sum_insert hvK]
-    rw [Finset.sum_congr rfl fun x hx ↦ by
-      rw [deleteClosedNeighborSupport_erase_eq_of_clique G hK hvK hx]]
+    rw [weightedIndepPolyOn_erase G wt hvS, ih (S.erase v) (by simp_all) hKS',
+      Finset.erase_sdiff_comm, ← Finset.sdiff_insert, Finset.sum_insert hvK,
+      Finset.sum_congr rfl fun x hx ↦ by
+        rw [deleteClosedNeighborSupport_erase_eq_of_clique G hK hvK hx]]
     ring
 
 /-- Chudnovsky--Seymour's clique-deletion expansion in finite-support form,

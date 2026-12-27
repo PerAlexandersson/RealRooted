@@ -218,19 +218,13 @@ theorem NoCommonRoots.xSub_splits_of_natDegree_le_card_tails
     (X * p - C μ * q).Splits := by
   let P := X * p - C μ * q
   have hPnot : ¬ P.IsRoot a := hno.not_isRoot_xSub_of_left_root ha hμ.ne'
-  have hfilter : P.roots.filter (a ≤ ·) = P.roots.filter (a < ·) := by
-    apply Multiset.filter_congr
-    intro x hx
-    have hxa : x ≠ a := by
+  have hfilter : P.roots.filter (a ≤ ·) = P.roots.filter (a < ·) :=
+    Multiset.filter_congr fun x hx ↦ ⟨fun h ↦ h.lt_of_ne (by
       rintro rfl
-      exact hPnot (Polynomial.isRoot_of_mem_roots hx)
-    exact ⟨fun h => lt_of_le_of_ne h hxa.symm, le_of_lt⟩
-  have hpack :
-      (P.roots.filter (fun x => x ≤ a)).card + (P.roots.filter (fun x => a ≤ x)).card =
-        P.roots.card := by
-    rw [hfilter]
-    simpa only [Multiset.card_add, not_le] using
-      congrArg Multiset.card (Multiset.filter_add_not (fun x => x ≤ a) P.roots)
+      exact hPnot (Polynomial.isRoot_of_mem_roots hx)), le_of_lt⟩
+  have hpack : (P.roots.filter (· ≤ a)).card + (P.roots.filter (a ≤ ·)).card = P.roots.card := by
+    simpa only [hfilter, Multiset.card_add, not_le] using
+      congrArg Multiset.card (Multiset.filter_add_not (· ≤ a) P.roots)
   exact Polynomial.splits_of_le_roots_of_natDegree_le_card (s := P.roots)
     le_rfl (hcount.trans hpack.le)
 

@@ -41,27 +41,21 @@ def trunc (d : ℕ) (a : ℕ → ℝ) (k : ℕ) : ℝ := if k ≤ d then a k els
 /-- The truncation of an `LCNIZ` sequence is `GLC`. -/
 theorem LCNIZ.glc_trunc {d : ℕ} {a : ℕ → ℝ} (h : LCNIZ d a) : GLC (trunc d a) := by
   obtain ⟨h0, h1, h2⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro k
-    unfold trunc
+  refine ⟨fun k ↦ ?_, fun k hk ↦ ?_, fun i j k hij hjk hi hk ↦ ?_⟩
+  · unfold trunc
     split_ifs with hk
     · exact h0 k hk
     · exact le_rfl
-  · intro k hk
-    unfold trunc
-    by_cases hkd : k < d
-    · rw [ite_eq_left (by lia), ite_eq_left (by lia), ite_eq_left (by lia)]
+  · rcases lt_or_ge k d with hkd | hkd
+    · simp only [trunc, ite_eq_left (by lia : k - 1 ≤ d), ite_eq_left (by lia : k + 1 ≤ d),
+        ite_eq_left hkd.le]
       exact h1 k hk hkd
-    · rw [ite_eq_right (show ¬ (k + 1 ≤ d) by lia), mul_zero]
+    · simp only [trunc, ite_eq_right (show ¬ k + 1 ≤ d by lia), mul_zero]
       exact sq_nonneg _
-  · intro i j k hij hjk hi hk
-    unfold trunc at hi hk ⊢
-    split_ifs at hk with hkd
-    · split_ifs at hi with hid
-      · rw [ite_eq_left (by lia)]
-        exact h2 i j k hij hjk hkd hi hk
-      · exact absurd rfl hi
-    · exact absurd rfl hk
+  · have hkd : k ≤ d := by_contra fun hkd ↦ hk (by simp [trunc, hkd])
+    simp only [trunc, ite_eq_left hkd, ite_eq_left (by lia : i ≤ d),
+      ite_eq_left (by lia : j ≤ d)] at hi hk ⊢
+    exact h2 i j k hij hjk hkd hi hk
 
 /-- Truncation does not change the entries up to the cutoff. -/
 theorem trunc_eq_of_le {d : ℕ} (a : ℕ → ℝ) {k : ℕ} (hk : k ≤ d) : trunc d a k = a k := by

@@ -246,22 +246,15 @@ theorem IsStrictlyHurwitzStable.routhReducedPolynomial_of_evenShape
     (hdegree : even.natDegree = odd.natDegree + 1) :
     IsStrictlyHurwitzStable
       (routhReducedPolynomial (routhCoefficient odd even) odd even) := by
-  obtain ⟨hoddnn, _⟩ :=
-    h.hasNonnegCoeffs_parts_of_evenShape hodd heven hdegree
-  obtain ⟨hodd0, _⟩ :=
-    h.coeff_zero_pos_parts_of_evenShape hodd heven hdegree
+  obtain ⟨hoddnn, _⟩ := h.hasNonnegCoeffs_parts_of_evenShape hodd heven hdegree
+  obtain ⟨hodd0, _⟩ := h.coeff_zero_pos_parts_of_evenShape hodd heven hdegree
   obtain ⟨hstrictInterl, hrednn⟩ :=
     h.strictInterl_routhReducedOddPart_of_evenShape hodd heven hdegree
-  have hredPos : HasPosLeadingCoeff
-      (routhReducedOddPart (routhCoefficient odd even) odd even) :=
-    HasNonnegCoeffs.pos_leadingCoeff hrednn hstrictInterl.1.1
-  have hHB := hermiteBiehlerForwardPos hodd hredPos hstrictInterl
-  have hright :=
-    hermiteBiehlerStableToHurwitzOddEven hrednn hoddnn hHB
   rw [routhReducedPolynomial]
   exact isStrictlyHurwitzStable_oddEvenPolynomial_of_rightHalfPlaneStable
-    hright hodd0.ne'
-      (h.noCommonRoot_routhReducedOddPart hoddnn hodd0.ne')
+    (hermiteBiehlerStableToHurwitzOddEven hrednn hoddnn
+      (hermiteBiehlerForwardPos hodd (hrednn.pos_leadingCoeff hstrictInterl.1.1) hstrictInterl))
+    hodd0.ne' (h.noCommonRoot_routhReducedOddPart hoddnn hodd0.ne')
 
 /-- A strictly stable odd-shape polynomial remains strictly stable after one
 Routh reduction, including the terminal constant case. -/

@@ -554,18 +554,12 @@ theorem Interlaces.reflectedReciprocal {p q : ℝ[X]} (h : Interlaces p q)
   have hsign (n : ℕ) : (-1 : ℝ) ^ n ≠ 0 := pow_ne_zero n (by norm_num)
   have hnormalized := ((hrev.toStrictInterl.C_mul_left
     (hsign p.natDegree)).C_mul_right (hsign q.natDegree)).toInterlaces
-      (by simpa only [Polynomial.natDegree_C_mul (hsign p.natDegree),
-          Polynomial.natDegree_C_mul (hsign q.natDegree)]
-        using hrev.2.2.1)
+      (by simpa only [Polynomial.natDegree_C_mul (hsign _)] using hrev.2.2.1)
   refine ⟨hnormalized, ?_, ?_⟩
-  · intro x hx
-    rw [reflectedReciprocal_roots h.2.1.1 h.2.1.2 hp, Multiset.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    exact neg_neg_of_pos (inv_pos.mpr (hp y hy))
-  · intro x hx
-    rw [reflectedReciprocal_roots h.1.1 h.1.2 hq, Multiset.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    exact neg_neg_of_pos (inv_pos.mpr (hq y hy))
+  · simpa only [reflectedReciprocal_roots h.2.1.1 h.2.1.2 hp, Multiset.forall_mem_map_iff,
+      Left.neg_neg_iff, inv_pos] using hp
+  · simpa only [reflectedReciprocal_roots h.1.1 h.1.2 hq, Multiset.forall_mem_map_iff,
+      Left.neg_neg_iff, inv_pos] using hq
 
 /-- A positive-spectrum interlacing pair with disjoint roots transfers to a
 proper-position pair with simple negative roots and no common root. -/
