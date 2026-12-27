@@ -42,22 +42,13 @@ theorem rootMultiplicity_eq_add_one_of_derivative_ge_two
     p.rootMultiplicity a = p.derivative.rootMultiplicity a + 1 := by
   obtain rfl | hp0 := eq_or_ne p 0
   · simp at hm
-  have hpd0 : p.derivative ≠ 0 := by
-    intro hzero
-    rw [hzero] at hm
-    simp at hm
-  have hpdeg : p.natDegree ≠ 0 := by
-    intro hdeg
-    rw [Polynomial.eq_C_of_natDegree_eq_zero hdeg] at hpd0
-    simp at hpd0
-  have hinterl : RealRooted.StrictInterl p.derivative p :=
-    (RealRooted.derivative_interlaces_of_natDegree_ne_zero hp hpdeg).toStrictInterl
-  have hroot : p.IsRoot a := by
-    apply (rootMultiplicity_pos hp0).mp
-    have hb := hinterl.rootMultiplicity_bounds a
-    lia
+  have hpdeg : p.natDegree ≠ 0 := fun hdeg => by
+    simp [derivative_of_natDegree_zero hdeg] at hm
+  have hb := (RealRooted.derivative_interlaces_of_natDegree_ne_zero hp
+    hpdeg).toStrictInterl.rootMultiplicity_bounds a
+  have hroot : p.IsRoot a := (rootMultiplicity_pos hp0).mp (by lia)
   rw [derivative_rootMultiplicity_of_root hroot]
-  have hpos := (rootMultiplicity_pos hp0).mpr hroot
+  have := (rootMultiplicity_pos hp0).mpr hroot
   lia
 
 /-- A multiple root after iterated differentiation comes from a root whose

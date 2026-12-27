@@ -85,18 +85,10 @@ theorem rootMultiplicity_applyTDerivList_eq_add_length_of_ge_two
   | nil => simp
   | cons eps epss ih =>
       have heps : 0 < eps := hpos eps (by simp)
-      have htail : ∀ eta ∈ epss, 0 < eta :=
-        fun eta heta ↦ hpos eta (List.mem_cons_of_mem eps heta)
-      have hTsplit : (tDeriv eps p).Splits := splits_tDeriv heps hp
-      have htail_eq := ih htail hTsplit hm
-      have hm' :
-          2 ≤ (applyTDerivList epss (tDeriv eps p)).rootMultiplicity a := by
-        simpa only [applyTDerivList_cons] using hm
-      have hTmult : 2 ≤ (tDeriv eps p).rootMultiplicity a := by
-        rw [htail_eq]
-        exact le_trans hm' (Nat.le_add_right _ _)
-      have hstep := rootMultiplicity_eq_succ_of_tDeriv_ge_two_of_ne heps.ne' hp hTmult
-      simp only [applyTDerivList_cons, List.length_cons]
+      simp only [applyTDerivList_cons, List.length_cons] at hm ⊢
+      have htail_eq := ih (fun eta heta ↦ hpos eta (List.mem_cons_of_mem eps heta))
+        (splits_tDeriv heps hp) hm
+      have := rootMultiplicity_eq_succ_of_tDeriv_ge_two_of_ne heps.ne' hp (a := a) (by lia)
       lia
 
 /-- Enough positive derivative shifts make every root simple. -/

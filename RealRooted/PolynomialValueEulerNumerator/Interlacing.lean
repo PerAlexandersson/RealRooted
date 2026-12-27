@@ -56,20 +56,11 @@ private lemma repr_iterate_forwardDifference (r : ℕ) :
   | zero => simp
   | succ r ih =>
       intro p k
-      rw [Function.iterate_succ_apply', descPochhammerBasis_repr_forwardDifference,
-        ih]
-      have hfac :
-          (k + 1) * (k + 2).ascFactorial r =
-            (k + 1).ascFactorial (r + 1) := by
-        rw [Nat.succ_ascFactorial, Nat.ascFactorial_succ]
-      have hfacR :
-          ((k + 1 : ℕ) : ℝ) * ((k + 2).ascFactorial r : ℕ) =
-            ((k + 1).ascFactorial (r + 1) : ℕ) := by
-        exact_mod_cast hfac
-      push_cast at hfacR ⊢
-      rw [← mul_assoc, hfacR]
-      congr 2
-      lia
+      rw [Function.iterate_succ_apply', descPochhammerBasis_repr_forwardDifference, ih,
+        show k + (r + 1) = k + 1 + r by lia, ← mul_assoc]
+      congr 1
+      exact_mod_cast (by rw [Nat.succ_ascFactorial, Nat.ascFactorial_succ] :
+        (k + 1) * (k + 2).ascFactorial r = (k + 1).ascFactorial (r + 1))
 
 private lemma eval_iterate_forwardDifference (r : ℕ) :
     ∀ (p : ℝ[X]) (x : ℝ),

@@ -139,20 +139,7 @@ theorem rescale_mul_toeplitzChowSeries
           PowerSeries.C X * toeplitzChowSeries a) := by
   have h := toeplitzChowDerangementSeries_mul_rescale a ha0
   rw [toeplitzChowSeries_eq_mul] at h ⊢
-  calc
-    PowerSeries.rescale X (toeplitzCoefficientSeries a) *
-          (toeplitzCoefficientSeries a *
-            toeplitzChowDerangementSeries a) =
-        toeplitzCoefficientSeries a *
-          (toeplitzChowDerangementSeries a *
-            PowerSeries.rescale X (toeplitzCoefficientSeries a)) := by
-      ring
-    _ = toeplitzCoefficientSeries a *
-          (1 - PowerSeries.C X +
-            PowerSeries.C X *
-              (toeplitzCoefficientSeries a *
-                toeplitzChowDerangementSeries a)) := by
-      rw [h]
+  linear_combination (toeplitzCoefficientSeries a) * h
 
 /-- Uniqueness form of the Toeplitz Chow product equation. Any formal series
 satisfying the same marked/unmarked equation is the Chow series. -/

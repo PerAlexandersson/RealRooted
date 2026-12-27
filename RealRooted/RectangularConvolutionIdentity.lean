@@ -279,19 +279,12 @@ private theorem rectangularDifferential_expansion
         ∑ k ∈ Finset.range (n + 1),
           rectangularDifferentialDiagonalSummand m n p q i k := by
   rw [rectangularDifferential_eq_doubleSum, map_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  unfold rectangularDifferentialDiagonalSummand
-  simpa [rectangularDifferentialDiagonalCore,
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  simpa [rectangularDifferentialDiagonalSummand, rectangularDifferentialDiagonalCore,
     reciprocalRectangularTerm, rectangularTerm, mul_assoc] using
-    rectangularDifferentialTerm_diagonal_ite m n i k
-      (q.coeff (n - i) / (n.choose i : ℂ) /
-        ((m + n).choose i : ℂ))
-      (p.coeff k / (n.choose k : ℂ) /
-        ((m + n).choose (m + k) : ℂ))
+    rectangularDifferentialTerm_diagonal_ite m n i k _ _
 
 private theorem rectangularWeight_eq_gamma
     (m n i k : ℕ) (hi : i ≤ k) (hk : k ≤ n) :

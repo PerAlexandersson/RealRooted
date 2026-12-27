@@ -62,26 +62,11 @@ protected lemma CommonInterleaver.RootSlots.rootSlotInterval_inter_nonempty_of_l
 lemma rootSlotInterval_nonempty (rs : List ℝ) (hrs : rs.Pairwise (· ≥ ·))
     (j : Fin (rs.length + 1)) : (rootSlotInterval rs j).Nonempty := by
   unfold rootSlotInterval
-  by_cases h0 : j.1 = 0
-  · cases rs with
-    | nil =>
-        simp
-    | cons r rs =>
-        simp_all
-  · by_cases hj : j.1 = rs.length
-    · by_cases hrs_nil : rs = []
-      · simp_all
-      · obtain ⟨r, tl, hrev⟩ := List.exists_cons_of_ne_nil
-          ((List.reverse_ne_nil_iff.mpr hrs_nil))
-        simp_all
-    · refine ⟨rs.get ⟨j.1, by lia⟩, ?_⟩
-      simp only [h0, ↓reduceDIte, hj, List.get_eq_getElem, Set.mem_Icc, Std.le_refl, true_and]
-      have hjlt : j.1 < rs.length := by lia
-      let jm1 : Fin rs.length := ⟨j.1 - 1, by lia⟩
-      let jj : Fin rs.length := ⟨j.1, hjlt⟩
-      have hpair := List.pairwise_iff_get.mp hrs
-      have hlt : jm1 < jj := by grind
-      grind
+  split_ifs
+  · cases rs <;> simp
+  · split <;> simp
+  · exact Set.nonempty_Icc.mpr (List.pairwise_iff_get.mp hrs ⟨j.1 - 1, by lia⟩ ⟨j.1, by lia⟩
+      (Fin.mk_lt_mk.mpr (by lia)))
 
 lemma rootSlotInterval_ordConnected (rs : List ℝ) (j : Fin (rs.length + 1)) :
     Set.OrdConnected (rootSlotInterval rs j) := by

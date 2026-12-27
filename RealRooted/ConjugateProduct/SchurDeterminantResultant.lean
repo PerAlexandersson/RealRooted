@@ -72,19 +72,14 @@ theorem resultant_eq_det_coefficient_products {K : Type*} [Field K]
   let B := toeplitzFin p.coeff n
   let C := (toeplitzFin (fun k => q.coeff (n + 1 - k)) n)ᵀ
   let D := (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ
-  have hD : D.det ≠ 0 := by
-    rw [det_toeplitzFin_reverse_coeff_transpose]
-    exact pow_ne_zero _ hp
+  have hD : D.det ≠ 0 :=
+    (det_toeplitzFin_reverse_coeff_transpose p n).trans_ne (pow_ne_zero _ hp)
   let : Invertible D := Matrix.invertibleOfIsUnitDet D (isUnit_iff_ne_zero.2 hD)
   have hcomm : D * C = C * D := (toeplitzFin_reverse_coeff_transpose_commute p q n).eq
   have heq : (A - B * ⅟D * C) * D = A * D - B * C := by
-    calc
-      _ = A * D - B * (⅟D * (C * D)) := by noncomm_ring
-      _ = _ := by
-        rw [← hcomm, ← Matrix.mul_assoc (⅟D) D, invOf_mul_self, Matrix.one_mul]
+    simp [sub_mul, Matrix.mul_assoc, ← hcomm]
   change resultant p q (n + 1) (n + 1) = (A * D - B * C).det
   rw [resultant, sylvester_eq_coefficient_blocks, det_submatrix_equiv_self]
-  change (fromBlocks A B C D).det = (A * D - B * C).det
   rw [det_fromBlocks₂₂, mul_comm, ← det_mul, heq]
 
 end Polynomial

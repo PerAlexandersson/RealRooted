@@ -39,25 +39,15 @@ theorem reciprocalShift_model_sorted (l : List ℝ) (k : ℕ)
     (hsorted : l.Pairwise (· ≤ ·)) (hnonpos : ∀ x ∈ l, x ≤ 0) :
     ((l.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r)
       ++ List.replicate k 0).Pairwise (· ≤ ·) := by
-  set L := l.filter fun r ↦ decide (r ≠ 0) with hL
-  have hnegative : ∀ x ∈ L, x < 0 := by grind
-  have hsortedL : L.Pairwise (· ≤ ·) := hsorted.filter _
-  have hinverse : (L.reverse.map fun r ↦ 1 / r).Pairwise (· ≤ ·) := by
-    rw [List.pairwise_map, List.pairwise_reverse]
-    refine hsortedL.imp_of_mem ?_
-    intro a b ha hb hab
-    exact one_div_antitone_of_nonpos (hnegative b hb) hab
+  have hneg : ∀ x ∈ l.filter (fun r ↦ decide (r ≠ 0)), x < 0 := by grind
   rw [List.pairwise_append]
-  refine ⟨hinverse, by simp, ?_⟩
-  intro a ha b hb
-  rw [List.mem_map] at ha
-  obtain ⟨x, hx, hxa⟩ := ha
-  rw [List.mem_reverse] at hx
-  rw [← hxa]
-  have hneg : 1 / x < 0 := one_div_neg.mpr (hnegative x hx)
-  have hb_zero : b = 0 := (List.mem_replicate.mp hb).2
-  rw [hb_zero]
-  exact hneg.le
+  refine ⟨?_, by simp, ?_⟩
+  · rw [List.pairwise_map, List.pairwise_reverse]
+    exact (hsorted.filter _).imp_of_mem fun {_ b} _ hb hab ↦
+      one_div_antitone_of_nonpos (hneg b hb) hab
+  · simp only [List.mem_map, List.mem_reverse, List.mem_replicate]
+    rintro _ ⟨x, hx, rfl⟩ _ ⟨-, rfl⟩
+    exact (one_div_neg.mpr (hneg x hx)).le
 
 /-- A sorted-list representative of a split polynomial's roots transports to
 the reciprocal-shift root multiset through inverse roots and degree padding. -/

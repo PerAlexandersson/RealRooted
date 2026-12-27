@@ -110,23 +110,18 @@ theorem residueAuxiliary_degree_lt
     (residueAuxiliary a m f g).degree < f.natDegree := by
   have hpolar : (C (f.natDegree : ℝ) * f +
       (C a - X) * f.derivative).natDegree ≤ f.natDegree - 1 := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro j hj
-    have heq : (C a - X : ℝ[X]) = C a + C (-1) * X := by simp [sub_eq_add_neg]
-    rw [heq, coeff_C_mul_add_affine_mul_derivative]
-    rcases eq_or_lt_of_le (show f.natDegree ≤ j by lia) with rfl | hj
-    · simp [coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _)]
-    · rw [coeff_eq_zero_of_natDegree_lt hj,
-        coeff_eq_zero_of_natDegree_lt (hj.trans (Nat.lt_succ_self _))]
-      ring
-  have hpolar_lt : ((f.natDegree - 1 : ℕ) : WithBot ℕ) < f.natDegree := by
-    exact_mod_cast Nat.sub_lt hfdeg (by decide : 0 < 1)
-  rw [residueAuxiliary, sub_eq_add_neg, ← neg_mul]
-  refine (degree_add_le _ _).trans_lt (max_lt ?_ ?_)
-  · exact (degree_le_natDegree.trans (by exact_mod_cast hpolar)).trans_lt hpolar_lt
-  · by_cases hm : m = 0
-    · simp [hm]
-    · rwa [degree_mul, degree_neg, degree_C hm, zero_add]
+    refine natDegree_le_iff_coeff_eq_zero.2 fun j hj ↦ ?_
+    rw [show (C a - X : ℝ[X]) = C a + C (-1) * X by simp [sub_eq_add_neg],
+      coeff_C_mul_add_affine_mul_derivative,
+      coeff_eq_zero_of_natDegree_lt (show f.natDegree < j + 1 by lia)]
+    obtain rfl | hj := eq_or_lt_of_le (show f.natDegree ≤ j by lia)
+    · simp
+    · simp [coeff_eq_zero_of_natDegree_lt hj]
+  rw [residueAuxiliary]
+  refine (degree_sub_le _ _).trans_lt (max_lt ((degree_le_of_natDegree_le hpolar).trans_lt ?_) ?_)
+  · exact_mod_cast Nat.sub_lt hfdeg one_pos
+  · rw [← smul_eq_C_mul]
+    exact (degree_smul_le _ _).trans_lt hgdeg
 
 /-- A positive-point evaluation gap forces the residue auxiliary to have the
 same sign as `f'` at every root of `f`. -/

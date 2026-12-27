@@ -216,16 +216,8 @@ theorem roots_neg_of_strictInterl_sameDegree_of_roots_neg {g f : ℝ[X]}
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hf.2]
   rcases hshape with ⟨_, hint⟩ | ⟨_, halt⟩
   · lia
-  · have hrs_neg : ∀ s ∈ rs, s < 0 := by
-      intro s hs
-      apply hf_neg s
-      apply (mem_roots hf.1).mp
-      simpa [hrs_eq] using Multiset.mem_coe.mpr hs
-    have hss_neg : ∀ s ∈ ss, s < 0 :=
-      listAlternates_left_lt_of_right_lt halt hrs_neg
-    intro r hr
-    apply hss_neg r
-    apply Multiset.mem_coe.mp
-    simp_all
+  · have hss_neg := listAlternates_left_lt_of_right_lt halt fun s hs =>
+      hf_neg s ((mem_roots hf.1).mp (by simp [← hrs_eq, hs]))
+    exact fun r hr => hss_neg r (Multiset.mem_coe.mp (hss_eq ▸ (mem_roots hg.1).mpr hr))
 
 end RealRooted

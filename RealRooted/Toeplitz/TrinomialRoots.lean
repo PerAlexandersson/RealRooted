@@ -174,23 +174,14 @@ theorem rootMultiplicity_eq_two_of_isRoot_derivative {ℓ k : ℕ}
     (hr : (trinomial 0 ℓ k 1 b a).IsRoot r)
     (hd : (trinomial 0 ℓ k 1 b a).derivative.IsRoot r) :
     (trinomial 0 ℓ k 1 b a).rootMultiplicity r = 2 := by
-  have hp : trinomial 0 ℓ k (1 : K) b a ≠ 0 := by
-    intro h
-    have hc := trinomial_trailing_coeff' (u := (1 : K)) (v := b) (w := a)
-      (by lia : 0 < ℓ) hℓk
-    simp [h] at hc
+  have heq := sq_mul_eval_second_derivative_of_isRoot hr hd
+  have hk : (k : K) * ℓ ≠ 0 := by simp [hℓ, show k ≠ 0 by lia]
+  have hp : trinomial 0 ℓ k (1 : K) b a ≠ 0 := fun h => hk (by simpa [h] using heq.symm)
   have hlow := (one_lt_rootMultiplicity_iff_isRoot hp).mpr ⟨hr, hd⟩
-  have hsecond : (trinomial 0 ℓ k 1 b a).derivative.derivative.eval r ≠ 0 := by
-    intro h
-    have heq := sq_mul_eval_second_derivative_of_isRoot hr hd
-    rw [h, mul_zero] at heq
-    have hk : (k : K) ≠ 0 := by exact_mod_cast (show k ≠ 0 by lia)
-    have hℓ' : (ℓ : K) ≠ 0 := by exact_mod_cast hℓ
-    exact mul_ne_zero hk hℓ' heq.symm
-  have hupp : ¬ 2 < (trinomial 0 ℓ k 1 b a).rootMultiplicity r := by
-    intro h
+  have hupp : ¬ 2 < (trinomial 0 ℓ k 1 b a).rootMultiplicity r := fun h => hk (by
     have hroot := isRoot_iterate_derivative_of_lt_rootMultiplicity h
-    exact hsecond (by simpa [Function.iterate_succ_apply] using hroot)
+    simp only [Function.iterate_succ_apply, Function.iterate_zero, id, IsRoot.def] at hroot
+    rw [← heq, hroot, mul_zero])
   lia
 
 /-- A multiple root of a real normalized trinomial with coprime lags is real. -/

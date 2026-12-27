@@ -301,24 +301,14 @@ theorem reflectedNarayanaGamma_interlaces
     {theta : ℝ} (htheta : -1 < theta) (n : ℕ) :
     Interlaces (reflectedNarayanaGamma theta n)
       (reflectedNarayanaGamma theta (n + 1)) := by
-  have hPF : ∀ m, IsPFPolynomial (continuousNarayanaGamma theta m) := fun m ↦
-    IsPFPolynomial.of_realRooted_nonneg
-      (continuousNarayanaGamma_hasNonnegCoeffs htheta m)
+  have hPF (m : ℕ) : IsPFPolynomial (continuousNarayanaGamma theta m) :=
+    .of_realRooted_nonneg (continuousNarayanaGamma_hasNonnegCoeffs htheta m)
       (continuousNarayanaGamma_splits htheta m)
-  have hstrict := strictInterl_reciprocalShift_succ (n := n)
-    (hPF n)
-    (hPF (n + 1))
-    ((natDegree_continuousNarayanaGamma_le theta n).trans (Nat.div_le_self n 2))
-    ((natDegree_continuousNarayanaGamma_le theta (n + 1)).trans
-      (Nat.div_le_self (n + 1) 2))
-    (strictInterl_continuousNarayanaGamma_succ htheta n)
-  change Interlaces
-    (reciprocalShift n (continuousNarayanaGamma theta n))
-    (reciprocalShift (n + 1) (continuousNarayanaGamma theta (n + 1)))
-  apply hstrict.toInterlaces
-  change (reflectedNarayanaGamma theta n).natDegree + 1 =
-    (reflectedNarayanaGamma theta (n + 1)).natDegree
-  rw [natDegree_reflectedNarayanaGamma htheta n,
-    natDegree_reflectedNarayanaGamma htheta (n + 1)]
+  have hdeg (m : ℕ) : (continuousNarayanaGamma theta m).natDegree ≤ m :=
+    (natDegree_continuousNarayanaGamma_le theta m).trans (Nat.div_le_self m 2)
+  exact (strictInterl_reciprocalShift_succ (hPF n) (hPF (n + 1)) (hdeg n) (hdeg (n + 1))
+    (strictInterl_continuousNarayanaGamma_succ htheta n)).toInterlaces
+    ((congrArg (· + 1) (natDegree_reflectedNarayanaGamma htheta n)).trans
+      (natDegree_reflectedNarayanaGamma htheta (n + 1)).symm)
 
 end RealRooted

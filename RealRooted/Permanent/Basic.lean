@@ -236,22 +236,11 @@ theorem rename_columnPermanent_submatrix {n : ℕ}
   classical
   unfold columnPermanent
   simp only [Matrix.submatrix_apply, id_eq]
-  rw [rename_permanent τ
-    (fun i j : Fin n =>
-      MvPolynomial.X j + MvPolynomial.C (A i (τ j)))]
-  have hmatrix :
-      (fun i j =>
-        MvPolynomial.rename τ
-          (MvPolynomial.X j + MvPolynomial.C (A i (τ j)))) =
-        Matrix.submatrix
-          (fun i j => MvPolynomial.X j + MvPolynomial.C (A i j)) id τ := by
-    funext i j
-    change MvPolynomial.rename τ
-        (MvPolynomial.X j + MvPolynomial.C (A i (τ j))) =
-      MvPolynomial.X (τ j) + MvPolynomial.C (A i (τ j))
-    simp
-  rw [hmatrix]
-  exact Matrix.permanent_permute_rows τ _
+  rw [rename_permanent τ (fun i j : Fin n => MvPolynomial.X j + MvPolynomial.C (A i (τ j))),
+    ← Matrix.permanent_permute_rows τ
+      (fun i j => MvPolynomial.X j + MvPolynomial.C (A i j) : Matrix (Fin n) (Fin n) _)]
+  simp [Matrix.submatrix]
+  rfl
 
 end
 
