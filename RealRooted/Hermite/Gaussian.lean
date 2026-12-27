@@ -30,18 +30,11 @@ theorem derivative_hermiteHomogeneousPoly (s : ℂ) (n : ℕ) :
   | zero => simp [hermiteHomogeneousPoly]
   | one => simp [hermiteHomogeneousPoly, hermiteHomogeneous_add_two]; ring
   | more n ih ih' =>
-    change (X * hermiteHomogeneousPoly s (n + 2) +
-      2 * ((n + 2 : ℕ) : ℂ[X]) * C s * hermiteHomogeneousPoly s (n + 1)).derivative = _
-    simp only [derivative_add, derivative_mul, derivative_X, one_mul, ih',
-      derivative_ofNat, derivative_natCast, derivative_C, zero_mul, mul_zero,
-      add_zero, zero_add, ih]
-    change _ = ((n + 3 : ℕ) : ℂ[X]) *
-      (X * hermiteHomogeneousPoly s (n + 1) +
-        2 * ((n + 1 : ℕ) : ℂ[X]) * C s * hermiteHomogeneousPoly s n)
-    have hr : hermiteHomogeneousPoly s (n + 2) =
-        X * hermiteHomogeneousPoly s (n + 1) +
-          2 * ((n + 1 : ℕ) : ℂ[X]) * C s * hermiteHomogeneousPoly s n := rfl
-    rw [hr]
+    unfold hermiteHomogeneousPoly at *
+    rw [hermiteHomogeneous_add_two]
+    simp only [derivative_add, derivative_mul, derivative_X, derivative_ofNat, derivative_natCast,
+      derivative_C, ih, ih']
+    rw [hermiteHomogeneous_add_two X (C s) n]
     push_cast
     ring
 

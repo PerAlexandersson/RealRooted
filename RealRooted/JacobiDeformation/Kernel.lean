@@ -323,16 +323,10 @@ theorem eigenKernelAction_eq_of_diagonal {n : ℕ} {coefficient : Fin n → Fin 
     (r z : ℝ) :
     eigenKernelActionLeft coefficient basis operator r z =
       eigenKernelActionRight coefficient basis operator r z := by
-  classical
   unfold eigenKernelActionLeft eigenKernelActionRight
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  by_cases hij : i = j
-  · subst j
-    rw [hoperator i]
-    simp only [eval_mul, eval_C]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  obtain rfl | hij := eq_or_ne i j
+  · simp only [hoperator i, eval_mul, eval_C]
     ring
   · rw [hdiagonal i j hij]
     ring

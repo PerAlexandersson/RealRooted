@@ -67,19 +67,13 @@ theorem decay_up {t : ℕ → ℝ} (hpositive : ∀ k, 0 < t k)
   | zero => simp
   | succ d ih =>
       have hj : 0 < t j := hpositive j
-      have hratio := ratio_le hpositive hlog_concave j d
       have hstep : t (j + d + 1) ≤ t (j + d) * (t (j + 1) / t j) := by
-        have hdivision : t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := by rwa [le_div_iff₀ hj]
-        calc
-          t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := hdivision
-          _ = t (j + d) * (t (j + 1) / t j) := by ring
-      have hratio_nonneg : (0 : ℝ) ≤ t (j + 1) / t j :=
-        le_of_lt (div_pos (hpositive _) hj)
+        rw [← mul_div_assoc, le_div_iff₀ hj]
+        linarith [ratio_le hpositive hlog_concave j d]
       calc
-        t (j + (d + 1)) = t (j + d + 1) := by ring_nf
-        _ ≤ t (j + d) * (t (j + 1) / t j) := hstep
+        t (j + (d + 1)) ≤ t (j + d) * (t (j + 1) / t j) := hstep
         _ ≤ (t j * (t (j + 1) / t j) ^ d) * (t (j + 1) / t j) :=
-            mul_le_mul_of_nonneg_right ih hratio_nonneg
+            mul_le_mul_of_nonneg_right ih (div_pos (hpositive _) hj).le
         _ = t j * (t (j + 1) / t j) ^ (d + 1) := by ring
 
 /-- Adjacent ratios are antitone inside a finite positive log-concave range. -/

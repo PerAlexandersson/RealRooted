@@ -179,24 +179,19 @@ constants. -/
 theorem derivative_interl_of_strictInterl_sameDegree {f g : ℝ[X]}
     (hfg : StrictInterl f g) (hdeg : f.natDegree = g.natDegree) :
     Interl f.derivative g.derivative := by
-  by_cases hlarge_deg : 2 ≤ f.natDegree
-  · exact derivative_interl_of_strictInterl_sameDegree_two_le hfg hdeg hlarge_deg
-  · by_cases hfdeg0 : f.natDegree = 0
-    · have hfder : f.derivative = 0 := Polynomial.derivative_eq_zero.mpr hfdeg0
-      have hgdeg0 : g.natDegree = 0 := by lia
-      have hgder : g.derivative = 0 := Polynomial.derivative_eq_zero.mpr hgdeg0
-      rw [hfder, hgder]
-      exact interl_zero_zero
-    · have hfdeg1 : f.natDegree = 1 := by lia
-      have hgdeg1 : g.natDegree = 1 := by lia
-      have hfder_ne : f.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by lia)
-      have hgder_ne : g.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr (by lia)
-      have hfder_deg0 : f.derivative.natDegree = 0 := by simp_all
-      have hgder_deg0 : g.derivative.natDegree = 0 := by simp_all
-      exact
-        (StrictInterl.of_degree_zero_degree_zero hfder_ne
-          (isRealRooted_of_deg_zero hfder_ne hfder_deg0).2 hgder_ne
-          (isRealRooted_of_deg_zero hgder_ne hgder_deg0).2 hfder_deg0 hgder_deg0).toInterl
+  by_cases h2 : 2 ≤ f.natDegree
+  · exact derivative_interl_of_strictInterl_sameDegree_two_le hfg hdeg h2
+  by_cases h0 : f.natDegree = 0
+  · rw [derivative_eq_zero.mpr h0, derivative_eq_zero.mpr (hdeg ▸ h0)]
+    exact interl_zero_zero
+  have hf' : f.derivative ≠ 0 := derivative_ne_zero.mpr (by lia)
+  have hg' : g.derivative ≠ 0 := derivative_ne_zero.mpr (by lia)
+  have hf0 : f.derivative.natDegree = 0 :=
+    Nat.eq_zero_of_le_zero ((natDegree_derivative_le f).trans (by lia))
+  have hg0 : g.derivative.natDegree = 0 :=
+    Nat.eq_zero_of_le_zero ((natDegree_derivative_le g).trans (by lia))
+  exact (StrictInterl.of_degree_zero_degree_zero hf' (isRealRooted_of_deg_zero hf' hf0).2 hg'
+    (isRealRooted_of_deg_zero hg' hg0).2 hf0 hg0).toInterl
 
 /-- Differentiation preserves zero-aware weak interlacing (Rolle--Obreschkoff).
 The same-degree branch is `derivative_interl_of_strictInterl_sameDegree`; the

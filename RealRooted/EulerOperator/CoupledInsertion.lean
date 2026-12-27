@@ -239,15 +239,10 @@ private lemma coupledEuler_p_strictInterl
       0 < (P n).eval 0 ∧ (∀ r, (P n).IsRoot r → r < 0)) :
     ∀ n, StrictInterl (P n) (P (n + 1)) := by
   intro n
-  obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, hzero, _⟩ := hPdata n
-  have ha : ((P n).natDegree : ℝ) < b n := by rw [hdeg]; exact hb n
-  have hpack := realEulerInsertionStep_simple_roots_strictInterl
-    (c := c + lam n) (a := b n) (by linarith [hlam n]) ha
-    hpos hnn hsplits hsimple hzero
-  have heq : P (n + 1) = realEulerInsertionStep (c + lam n) (b n) (P n) := by
-    simpa [realEulerInsertionStep] using hP n
-  rw [heq]
-  exact hpack.2.2.2.2.2.2.1
+  obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, hzero, -⟩ := hPdata n
+  rw [hP n]
+  exact (realEulerInsertionStep_simple_roots_strictInterl (c := c + lam n) (a := b n)
+    (by linarith [hlam n]) (by rw [hdeg]; exact hb n) hpos hnn hsplits hsimple hzero).2.2.2.2.2.2.1
 
 /-- The second-family insertion step gives cross-family strict interlacing
 and excludes common real roots. -/

@@ -595,20 +595,15 @@ theorem contractVariablePairs_pairedProduct
     contractVariablePairs (differentialVariableOrder sigma) (pairedProduct F G) =
       MvPolynomial.rename Sum.inr (applyNegDifferential F G) := by
   classical
-  unfold applyNegDifferential
-  rw [MvPolynomial.sum_def]
+  rw [applyNegDifferential, MvPolynomial.sum_def]
   conv_lhs => rw [MvPolynomial.as_sum F]
   rw [pairedProduct, map_sum, Finset.sum_mul, contractVariablePairs_sum, map_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  change contractVariablePairs (differentialVariableOrder sigma)
-      (pairedProduct (MvPolynomial.monomial d (F.coeff d)) G) = _
-  rw [contractVariablePairs_pairedProduct_monomial
-    (differentialVariableOrder sigma)
-    (nodup_differentialVariableOrder sigma) d
-    (by intro i hi; simp) (fun i => MvPolynomial.degreeOf_le_iff.mp (hF i) d hd)]
-  rw [listExponentSum_differentialVariableOrder,
+  rw [← pairedProduct, contractVariablePairs_pairedProduct_monomial _
+    (nodup_differentialVariableOrder sigma) d (fun i _ => by simp)
+    (fun i => MvPolynomial.degreeOf_le_iff.mp (hF i) d hd)]
+  simp [listExponentSum_differentialVariableOrder,
     applyMonomialDifferentialAlong_differentialVariableOrder]
-  simp
 
 /-- A product in disjoint left and right variable blocks is multiaffine when
 both factors are. -/
