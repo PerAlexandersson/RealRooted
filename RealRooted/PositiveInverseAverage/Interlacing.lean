@@ -123,19 +123,15 @@ theorem leadingCoeff_transform (w s : ι → ℝ) (hsum : ∑ i, w i = 1)
   by_cases hp : p = 0
   · simp [hp]
   rw [Polynomial.leadingCoeff, natDegree_transform, transform_eq_basisTransform,
-    coeff_basisTransform, Polynomial.sum_def]
-  rw [sum_eq_single_of_mem p.natDegree (natDegree_mem_support_of_ne_zero hp)]
-  · have hrow : (transform w s hsum h (X ^ p.natDegree)).coeff p.natDegree = 1 := by
-      have hm := (monic_transform_X_pow w s hsum h p.natDegree).leadingCoeff
-      rwa [Polynomial.leadingCoeff, natDegree_transform, natDegree_X_pow] at hm
-    rw [hrow, mul_one, coeff_natDegree]
+    coeff_basisTransform, Polynomial.sum_def,
+    sum_eq_single_of_mem p.natDegree (natDegree_mem_support_of_ne_zero hp)]
+  · have hm := (monic_transform_X_pow w s hsum h p.natDegree).leadingCoeff
+    rw [Polynomial.leadingCoeff, natDegree_transform, natDegree_X_pow] at hm
+    rw [hm, mul_one, coeff_natDegree]
   · intro j hj hjne
-    have hjlt : j < p.natDegree := lt_of_le_of_ne
-      (le_natDegree_of_ne_zero (mem_support_iff.mp hj)) hjne
-    have hcoeff : (transform w s hsum h (X ^ j)).coeff p.natDegree = 0 := by
-      apply coeff_eq_zero_of_natDegree_lt
-      rwa [natDegree_transform, natDegree_X_pow]
-    rw [hcoeff, mul_zero]
+    rw [coeff_eq_zero_of_natDegree_lt (p := transform w s hsum h (X ^ j)) (by
+      rw [natDegree_transform, natDegree_X_pow]
+      exact lt_of_le_of_ne (le_natDegree_of_mem_supp j hj) hjne), mul_zero]
 
 /-- Nonnegative coefficients are preserved because every basis row is PF. -/
 theorem hasNonnegCoeffs_transform {w s : ι → ℝ} {h : ℝ}

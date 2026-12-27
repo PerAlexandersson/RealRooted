@@ -20,23 +20,17 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 derivative identity without choosing an inverse. -/
 theorem mul_derivative_logOf (H : PowerSeries R) (hH : constantCoeff H = 1) :
     H * derivative (logOf H) = derivative H := by
-  let G := H - 1
-  have hg : HasSubst G := HasSubst.of_constantCoeff_zero' (by simp [G, hH])
+  have hg : HasSubst (H - 1) := HasSubst.of_constantCoeff_zero' (by simp [hH])
   have hX : substAlgHom (R := R) hg (1 + X) = H := by
     rw [map_add, map_one, substAlgHom_X hg]
-    dsimp [G]
     ring
   have heq := congrArg (substAlgHom (R := R) hg)
     (derivative_log_mul_one_add_X (A := R))
   rw [map_mul, hX, map_one] at heq
   simp only [coe_substAlgHom] at heq
-  change H * derivative (subst G (log R)) = derivative H
-  rw [derivative_subst hg]
-  have hgd : derivative G = derivative H := by simp [G]
-  rw [hgd]
-  calc
-    _ = (subst G (derivative (log R)) * H) * derivative H := by ring
-    _ = derivative H := by rw [heq, one_mul]
+  change H * derivative (subst (H - 1) (log R)) = derivative H
+  rw [derivative_subst hg, show derivative (H - 1) = derivative H by simp]
+  linear_combination derivative H * heq
 
 /-- The formal logarithm is additive on products of normalized series. -/
 theorem logOf_mul [HasUniqueDiv R] (H K : PowerSeries R)

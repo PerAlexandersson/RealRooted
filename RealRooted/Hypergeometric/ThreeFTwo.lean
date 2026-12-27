@@ -251,17 +251,13 @@ theorem monicThreeFTwo_eq_C_mul {a₁ a₂ b₁ b₂ : ℝ}
         ((ascPochhammer ℝ n).eval (upperOne b₁ n) *
           (ascPochhammer ℝ n).eval (upperTwo b₂ n))) * threeFTwo a₁ a₂ b₁ b₂ n := by
   obtain ⟨hu₁, hu₂⟩ := upperParameters_pos hb₁ hb₂ n
-  have h₁ := (ascPochhammer_pos n a₁ ha₁).ne'
-  have h₂ := (ascPochhammer_pos n a₂ ha₂).ne'
-  have h₃ := (ascPochhammer_pos n _ hu₁).ne'
-  have h₄ := (ascPochhammer_pos n _ hu₂).ne'
-  have hs : (-1 : ℝ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; simp
   unfold monicThreeFTwo
   congr 2
   apply inv_eq_of_mul_eq_one_right
   simp only [threeFTwoCoeff, Nat.choose_self, Nat.cast_one, mul_one]
-  field_simp
-  nlinarith [hs]
+  field_simp [(ascPochhammer_pos n a₁ ha₁).ne', (ascPochhammer_pos n a₂ ha₂).ne',
+    (ascPochhammer_pos n _ hu₁).ne', (ascPochhammer_pos n _ hu₂).ne']
+  simp [sq, ← mul_pow]
 
 /-- Every coefficient varies continuously under a simultaneous upper-parameter
 shift. The lower parameters, and hence all denominators, stay fixed. -/

@@ -52,16 +52,8 @@ theorem lt_abs_re_of_sq_mul_eq (z N D : ℂ) {h : ℝ} (hh : 0 < h) (hzD : z ^ 2
     rw [← hzD, mul_assoc, Complex.mul_conj]
   rw [hN, Complex.re_mul_ofReal, Complex.im_mul_ofReal] at hpos
   rw [Complex.lt_abs_re_iff_sq z hh]
-  set n := Complex.normSq D
-  have hn : 0 ≤ n := Complex.normSq_nonneg D
-  have key : ((z ^ 2).im * n) ^ 2 + 4 * h ^ 2 * ((z ^ 2).re * n) * n - 4 * h ^ 4 * n ^ 2
-      = n ^ 2 * (((z ^ 2).im) ^ 2 + 4 * h ^ 2 * (z ^ 2).re - 4 * h ^ 4) := by ring
-  rw [key] at hpos
-  by_contra hc
-  push Not at hc
-  have : n ^ 2 * (((z ^ 2).im) ^ 2 + 4 * h ^ 2 * (z ^ 2).re - 4 * h ^ 4) ≤ 0 :=
-    mul_nonpos_of_nonneg_of_nonpos (by positivity) hc
-  linarith
+  by_contra! hc
+  linarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg (Complex.normSq D)) hc]
 
 end Complex
 

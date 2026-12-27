@@ -96,20 +96,13 @@ theorem leadingCoeff_derivProductPow_betaCoeff_one {g : ℝ[X]} (hg : g ≠ 0) (
     (derivProductPow (X * (X + 1)) (betaCoeff 1) g n).leadingCoeff =
       ((n * g.natDegree).factorial : ℝ) / (g.natDegree.factorial : ℝ) ^ n *
         g.leadingCoeff ^ n := by
-  let p := brandenEPreimage g
-  have hp : p ≠ 0 := fun h => hg (by
-    rw [← brandenE_preimage g]
-    change brandenE p = 0
-    rw [h, brandenE_zero])
-  have hpg : brandenE p = g := brandenE_preimage g
-  have hd : p.natDegree = g.natDegree := by rw [← hpg, natDegree_brandenE hp]
-  have hl : p.leadingCoeff * (g.natDegree.factorial : ℝ) = g.leadingCoeff := by
-    rw [← hd, ← leadingCoeff_brandenE hp, hpg]
-  rw [derivProductPow_betaCoeff_one_eq_brandenE, leadingCoeff_brandenE (pow_ne_zero n hp),
-    leadingCoeff_pow, natDegree_pow, hd]
-  have hfac : (g.natDegree.factorial : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  rw [← hl, mul_pow]
+  obtain ⟨p, rfl⟩ : ∃ p, brandenE p = g := ⟨_, brandenE_preimage g⟩
+  have hp : p ≠ 0 := by
+    rintro rfl
+    simp at hg
+  rw [derivProductPow_betaCoeff_one_eq_brandenE, brandenEPreimage_brandenE,
+    leadingCoeff_brandenE (pow_ne_zero n hp), leadingCoeff_pow, natDegree_pow,
+    leadingCoeff_brandenE hp, natDegree_brandenE hp, mul_pow]
   field_simp
 
 /-- The finite higher derivative recurrence for the diamond powers. -/

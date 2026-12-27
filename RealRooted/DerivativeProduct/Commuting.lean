@@ -479,20 +479,16 @@ theorem mapsRealRootedIn_normalForm_Icc {v : ℝ[X]}
     MapsRealRootedIn (normalForm 0 v) n (Icc (-1) 0) (Icc (-1) 0) := by
   intro p _ hp
   by_cases hd : p.derivative = 0
-  · left
-    simp [normalForm_apply, hd, betaProduct, derivProduct_zero_right]
-  · right
-    have hpdeg : 1 ≤ p.natDegree := by
-      have := derivative_ne_zero.mp hd
-      lia
-    have hdp := hp.iterate_derivative_Icc hpdeg
-    change IsRealRootedIn (Icc (-1) 0) p.derivative at hdp
-    have hprod := betaProduct_isRealRootedIn_Icc (by norm_num : (0 : ℝ) < 2) hv hdp
+  · exact .inl (by simp [normalForm_apply, hd, betaProduct, derivProduct_zero_right])
+  · have hprod := betaProduct_isRealRootedIn_Icc (by norm_num : (0 : ℝ) < 2) hv
+      (hp.iterate_derivative_Icc (r := 1)
+        (Nat.one_le_iff_ne_zero.mpr (derivative_ne_zero.mp hd)))
     have hw : IsRealRootedIn (Icc (-1) 0) (X * (X + 1) : ℝ[X]) :=
-      (IsRealRootedIn.X (by norm_num)).mul
-        (by simpa only [sub_neg_eq_add, C_neg, C_1] using
-          (IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1) 0 by norm_num)))
-    simpa only [normalForm_apply, map_zero, zero_mul, zero_add] using hw.mul hprod
+      (IsRealRootedIn.X (by norm_num)).mul (by
+        simpa using IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1) 0 by norm_num))
+    exact .inr (by
+      simpa only [normalForm_apply, map_zero, zero_mul, zero_add, Function.iterate_one] using
+        hw.mul hprod)
 
 /-- Polynomial evaluation at `D` acts on constants by evaluation of the polynomial at zero. -/
 theorem aeval_apply_one (F : ℝ[X]) : aeval weightedDerivative F 1 = C (F.eval 0) := by

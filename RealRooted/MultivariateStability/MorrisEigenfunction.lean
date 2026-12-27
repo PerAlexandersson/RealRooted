@@ -383,20 +383,13 @@ private theorem morrisElementary_sub_msymm_mem_downsetLower {N q : ℕ}
     morrisElementary (R := ℝ) q lambda - msymm (Fin q) ℝ lambda ∈
       LinearMap.lowerSpan (R := ℝ) (morrisDownsetMsymm q lambda)
         (⟨lambda, le_rfl, hlambda⟩ : MorrisDownsetIndex q lambda) := by
-  rw [morrisElementary,
-    esymmPart_conjugate_eq_msymm_add_lower lambda hlambda]
-  simp only [add_sub_cancel_left]
-  apply Submodule.sum_mem
-  intro mu hmu
-  apply Submodule.smul_mem
+  rw [morrisElementary, esymmPart_conjugate_eq_msymm_add_lower lambda hlambda,
+    add_sub_cancel_left]
+  refine Submodule.sum_mem _ fun mu hmu => Submodule.smul_mem _ _ ?_
+  have hd := Nat.Partition.mem_erase_dominanceDownset.mp hmu
   by_cases hlen : mu.parts.card ≤ q
-  · apply Submodule.subset_span
-    refine ⟨⟨mu, ?_, hlen⟩, ?_, rfl⟩
-    · exact (Nat.Partition.mem_erase_dominanceDownset.mp hmu).le
-    · exact Nat.Partition.mem_erase_dominanceDownset.mp hmu
-  · have hcard : Fintype.card (Fin q) < mu.parts.card := by simpa using Nat.lt_of_not_ge hlen
-    rw [msymm_eq_zero_of_card_lt mu hcard]
-    exact Submodule.zero_mem _
+  · exact Submodule.subset_span ⟨⟨mu, hd.le, hlen⟩, hd, rfl⟩
+  · simp [msymm_eq_zero_of_card_lt mu (show Fintype.card (Fin q) < _ by simpa using hlen)]
 
 private theorem morrisElementary_mem_morrisDownsetSubmodule {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q) :

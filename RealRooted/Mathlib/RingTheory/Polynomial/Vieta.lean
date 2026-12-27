@@ -33,20 +33,12 @@ theorem leadingCoeff_mul_esymm_roots_eq_coeff_of_card
     {k : ℕ} (hk : k ≤ p.natDegree) :
     p.leadingCoeff * p.roots.esymm k =
       (-1 : R) ^ k * p.coeff (p.natDegree - k) := by
-  have hv := Polynomial.coeff_eq_esymm_roots_of_card hcard
-    (k := p.natDegree - k) (Nat.sub_le _ _)
-  rw [Nat.sub_sub_self hk] at hv
-  rw [hv]
+  rw [Polynomial.coeff_eq_esymm_roots_of_card hcard (Nat.sub_le _ _), Nat.sub_sub_self hk]
   have hsign : (-1 : R) ^ k * (-1 : R) ^ k = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul]
+    rw [← mul_pow]
     simp
-  calc
-    p.leadingCoeff * p.roots.esymm k =
-        1 * (p.leadingCoeff * p.roots.esymm k) := by rw [one_mul]
-    _ = ((-1 : R) ^ k * (-1 : R) ^ k) *
-        (p.leadingCoeff * p.roots.esymm k) := by rw [hsign]
-    _ = (-1 : R) ^ k *
-        (p.leadingCoeff * (-1 : R) ^ k * p.roots.esymm k) := by ring
+  rw [show (-1 : R) ^ k * (p.leadingCoeff * (-1 : R) ^ k * p.roots.esymm k) =
+    ((-1 : R) ^ k * (-1 : R) ^ k) * (p.leadingCoeff * p.roots.esymm k) by ring, hsign, one_mul]
 
 variable {K : Type*} [Field K]
 

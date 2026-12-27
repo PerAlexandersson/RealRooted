@@ -555,14 +555,10 @@ private theorem meshDifference_rootReplacementChain_strict_of_stable
       (meshDifference α lam (rootReplacementChain rs β j)) := by
   have hdeg {k : ℕ} (hk : k < 2 * rs.length) :
       (meshDifference α lam (rootReplacementChain rs β k)).natDegree = rs.length := by
-    rw [meshDifference_natDegree_of_ne_one _ _ _ hlam,
-      rootReplacementChain_natDegree rs β hk]
-  have hlci := meshDifference_rootReplacementChain_leadingCoeff rs β α lam hlam i
-  have hlcj := meshDifference_rootReplacementChain_leadingCoeff rs β α lam hlam j
-  apply strictInterl_of_stable_same_degree_lc
-    (by rw [hdeg hi, hdeg hj]) (by rw [hdeg hi]; exact hn)
-    (by rw [hlci, hlcj]) (by rw [hlci]; exact sub_ne_zero.mpr (Ne.symm hlam))
-    hstable
+    rw [meshDifference_natDegree_of_ne_one _ _ _ hlam, rootReplacementChain_natDegree rs β hk]
+  have hlc := meshDifference_rootReplacementChain_leadingCoeff rs β α lam hlam
+  exact strictInterl_of_stable_same_degree_lc ((hdeg hi).trans (hdeg hj).symm) (hdeg hi ▸ hn)
+    ((hlc i).trans (hlc j).symm) ((hlc i).symm ▸ sub_ne_zero.mpr hlam.symm) hstable
 
 private theorem meshDifference_rootReplacementChain_nonzero
     (rs : List ℝ) (β α lam : ℝ) (hlam : lam ≠ 1) (k : ℕ) :

@@ -315,21 +315,14 @@ lemma listAlternates_left_le_of_right_le {ss rs : List ℝ} {c : ℝ}
     (halt : ListAlternates ss rs)
     (hrs : ∀ r ∈ rs, r ≤ c) :
     ∀ s ∈ ss, s ≤ c := by
-  induction ss generalizing rs with
-  | nil =>
-      simp
-  | cons s ss ih =>
+  cases ss with
+  | nil => simp
+  | cons s ss =>
       cases rs with
-      | nil =>
-          simp [ListAlternates] at halt
+      | nil => simp [ListAlternates] at halt
       | cons r rs' =>
-          rcases halt with ⟨hsr, htail⟩
-          intro t ht
-          simp only [List.mem_cons] at ht
-          rcases ht with rfl | ht
-          · exact le_trans hsr (hrs r (by simp))
-          · exact listInterlaces_left_le_of_right_le htail
-              (fun x hx => hrs x (by lia)) t ht
+          exact List.forall_mem_cons.2 ⟨halt.1.trans (hrs r (by simp)),
+            listInterlaces_left_le_of_right_le halt.2 hrs⟩
 
 lemma listAlternates_all_le_getLast {ss rs : List ℝ}
     (hrs_ne : rs ≠ [])

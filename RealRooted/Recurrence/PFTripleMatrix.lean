@@ -148,20 +148,15 @@ theorem PreservesScaledPFTriple.of_nonneg {l a b c d : ℝ} (hl : 0 < l) (ha : 0
 their cross products. -/
 private lemma mul_le_mul_of_interl_affine {u v U V : ℝ} (hu : 0 < u) (hv : 0 ≤ v) (hU : 0 ≤ U)
     (hV : 0 < V) (h : Interl (C u * X + C v) (C U * X + C V)) : V * u ≤ v * U := by
-  have hf0 : (C u * X + C v : ℝ[X]) ≠ 0 := by
-    intro h0
+  have hf0 : (C u * X + C v : ℝ[X]) ≠ 0 := fun h0 => by
     simpa [natDegree_linear hu.ne'] using congrArg natDegree h0
-  have hg0 : (C U * X + C V : ℝ[X]) ≠ 0 := by
-    intro h0
+  have hg0 : (C U * X + C V : ℝ[X]) ≠ 0 := fun h0 => by
     simpa [hV.ne'] using congrArg (AddMonoidAlgebra.coeff · 0) h0
   have hstrict := h.toStrictInterl_of_ne hf0 hg0
-  have hle := hstrict.natDegree_le
-  rw [natDegree_linear hu.ne'] at hle
   rcases hU.eq_or_lt with rfl | hUpos
-  · simp at hle
-  · have hdeg : (C u * X + C v : ℝ[X]).natDegree = (C U * X + C V : ℝ[X]).natDegree := by
-      rw [natDegree_linear hu.ne', natDegree_linear hUpos.ne']
-    have := eval_cross_le_of_strictInterl_sameDegree_of_nonneg hstrict hdeg
+  · exact absurd hstrict.natDegree_le (by simp [natDegree_linear hu.ne'])
+  · have := eval_cross_le_of_strictInterl_sameDegree_of_nonneg hstrict
+      (by rw [natDegree_linear hu.ne', natDegree_linear hUpos.ne'])
       ((hasNonnegCoeffs_C_mul hu.le hasNonnegCoeffs_X).add (hasNonnegCoeffs_C hv))
       ((hasNonnegCoeffs_C_mul hU hasNonnegCoeffs_X).add (hasNonnegCoeffs_C hV.le))
     simpa [leadingCoeff, natDegree_linear hu.ne', natDegree_linear hUpos.ne'] using this

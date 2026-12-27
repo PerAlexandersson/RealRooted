@@ -566,18 +566,13 @@ private theorem morrisElementary_sub_msymm_mem_lowerSpan
       LinearMap.lowerSpan (R := R)
         (fun mu : {mu : N.Partition // mu.parts.card ≤ q} =>
           msymm (Fin q) R mu.1) lambda := by
-  rw [morrisElementary,
-    esymmPart_conjugate_eq_msymm_add_lower lambda.1 lambda.2]
-  simp only [add_sub_cancel_left]
-  apply Submodule.sum_mem
-  intro mu hmu
+  rw [morrisElementary, esymmPart_conjugate_eq_msymm_add_lower lambda.1 lambda.2,
+    add_sub_cancel_left]
+  refine Submodule.sum_mem _ fun mu hmu => ?_
   by_cases hlen : mu.parts.card ≤ q
-  · apply Submodule.smul_mem
-    apply Submodule.subset_span
-    refine ⟨⟨mu, hlen⟩, ?_, rfl⟩
-    exact Nat.Partition.mem_erase_dominanceDownset.mp hmu
-  · have hcard : Fintype.card (Fin q) < mu.parts.card := by simpa using Nat.lt_of_not_ge hlen
-    simp [msymm_eq_zero_of_card_lt mu hcard]
+  · exact Submodule.smul_mem _ _ (Submodule.subset_span
+      ⟨⟨mu, hlen⟩, Nat.Partition.mem_erase_dominanceDownset.mp hmu, rfl⟩)
+  · simp [msymm_eq_zero_of_card_lt mu (show Fintype.card (Fin q) < _ by simpa using hlen)]
 
 private theorem msymm_sub_morrisElementary_mem_lowerSpan
     [Nontrivial R] {N q : ℕ}
@@ -920,19 +915,13 @@ theorem morrisD_isTriangularOn_msymm [Nontrivial R] {N q : ℕ} :
         msymm (Fin q) R mu.1)
       (fun mu => (morrisEigenvalue q mu.1 : R)) := by
   intro mu
-  change morrisD q (msymm (Fin q) R mu.1) -
-      (morrisEigenvalue q mu.1 : R) • msymm (Fin q) R mu.1 ∈ _
-  have hb := morrisB_isTriangularOn_msymm
-    (R := R) (N := N) (q := q) mu
-  have hz := morrisBWeight_conjugate_sub_morrisAWeight mu.1 mu.2
-  have hweight : (morrisEigenvalue q mu.1 : R) =
-      (morrisBWeight q mu.1.conjugate : R) -
-        (morrisAWeight mu.1 : R) := by
-    have hr := congrArg (fun z : ℤ => (z : R)) hz
-    simpa only [Int.cast_sub, Int.cast_natCast] using hr.symm
-  rw [morrisD_apply, morrisA_msymm,
-    ← Nat.cast_smul_eq_nsmul R, hweight, sub_smul]
-  convert hb using 1; abel
+  have hz := congrArg (fun z : ℤ => (z : R))
+    (morrisBWeight_conjugate_sub_morrisAWeight mu.1 mu.2)
+  simp only [Int.cast_sub, Int.cast_natCast] at hz
+  convert morrisB_isTriangularOn_msymm (R := R) (N := N) (q := q) mu using 1
+  dsimp only
+  rw [morrisD_apply, morrisA_msymm, ← Nat.cast_smul_eq_nsmul R, ← hz, sub_smul]
+  abel
 
 /-- The Morris operator `D_q` maps symmetric polynomials to symmetric
 polynomials. -/

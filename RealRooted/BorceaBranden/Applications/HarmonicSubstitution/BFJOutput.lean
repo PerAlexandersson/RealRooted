@@ -63,17 +63,11 @@ theorem map_bfjOutput {R S : Type*} [CommSemiring R] [CommSemiring S]
   unfold bfjOutput
   rw [← map_bfjCoefficient]
   simp only [aeval_def]
-  change (Polynomial.mapRingHom f)
-      (MvPolynomial.eval₂Hom Polynomial.C ![Polynomial.X, 1]
-        (bfjCoefficient P Q b)) =
-    MvPolynomial.eval₂Hom Polynomial.C ![Polynomial.X, 1]
-      (MvPolynomial.map f (bfjCoefficient P Q b))
-  rw [MvPolynomial.map_eval₂Hom, MvPolynomial.eval₂Hom_map_hom]
+  change (Polynomial.mapRingHom f) (eval₂ Polynomial.C ![Polynomial.X, 1] _) = _
+  rw [eval₂_comp_left, eval₂_map]
   congr 1
-  apply MvPolynomial.ringHom_ext'
-  · ext r
-    simp
-  · intro i
+  · exact RingHom.ext (by simp)
+  · funext i
     fin_cases i <;> simp
 
 /-- The BFJ output is additive in its first input. -/

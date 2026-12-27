@@ -86,17 +86,11 @@ theorem matchingPolynomial_strictInterl_deleteVertex
       (weightedMatchingGeneratingPolynomial G wt) := by
   classical
   unfold weightedMatchingGeneratingPolynomialDeleteVertex
-  rw [weightedMatchingGeneratingPolynomial,
-    weightedIndepPoly_eq_weightedIndepPolyOn_univ]
-  have h := strictInterl_weightedIndepPolyOn_sdiff_of_simplicialClique
-    (lineGraph_clawFree G) wt hwt
-    (lineGraph_incidentEdges_isSimplicialCliqueOn G v)
-  have hsupp :
-      Finset.univ \ (Finset.univ.filter fun e : G.edgeSet ↦ v ∈ (e : Sym2 V)) =
-        Finset.univ.filter fun e : G.edgeSet ↦ v ∉ (e : Sym2 V) := by
-    ext e
-    simp
-  rwa [← hsupp]
+  rw [weightedMatchingGeneratingPolynomial, weightedIndepPoly_eq_weightedIndepPolyOn_univ]
+  convert strictInterl_weightedIndepPolyOn_sdiff_of_simplicialClique (lineGraph_clawFree G) wt hwt
+    (lineGraph_incidentEdges_isSimplicialCliqueOn G v) using 2
+  ext
+  simp
 
 end Graph
 end RealRooted
