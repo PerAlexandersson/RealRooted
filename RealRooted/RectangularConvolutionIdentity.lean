@@ -338,13 +338,8 @@ private theorem xyLift_rectangularAdditiveConvolution_expansion
   apply Finset.sum_congr rfl
   intro K hK
   have hKn : K ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hK)
-  simp only [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow,
-    Polynomial.map_X, Polynomial.eval₂_mul, Polynomial.eval₂_C,
-    Polynomial.eval₂_pow, Polynomial.eval₂_X]
-  change MvPolynomial.X 1 ^ m *
-      (MvPolynomial.C (rectangularConvolutionCoeff m n f g K : ℂ) *
-        (MvPolynomial.X 0 * MvPolynomial.X 1) ^ (n - K)) = _
-  rw [show m + n - K = m + (n - K) by lia, pow_add]
+  rw [show m + n - K = m + (n - K) by lia]
+  simp [mul_pow, pow_add]
   ring
 
 private theorem rectangularDifferentialDiagonalCore_reindex

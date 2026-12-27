@@ -27,22 +27,16 @@ theorem IsLaguerrePolya.laguerre_form_nonneg
     0 ≤ (_root_.deriv f (x : ℂ)).re ^ 2 - (f (x : ℂ)).re *
       (_root_.deriv (_root_.deriv f) (x : ℂ)).re := by
   rcases hf with ⟨p, hp, hlim⟩
-  apply hlim.laguerre_form_nonneg
-  · exact Eventually.of_forall fun n =>
-      Polynomial.differentiable ((p n).map Complex.ofRealHom)
-  · have hderiv : ∀ q : ℂ[X],
-        _root_.deriv (fun z => q.eval z) = fun z => q.derivative.eval z :=
-      fun q => funext fun _ => Polynomial.deriv q
-    filter_upwards [] with n
-    intro t
-    have hre : ∀ q : ℝ[X], ((q.map Complex.ofRealHom).eval (t : ℂ)).re = q.eval t := by
-      intro q
-      rw [Polynomial.eval_map, show (t : ℂ) = Complex.ofRealHom t from rfl,
-        Polynomial.eval₂_at_apply]
-      rfl
-    simp only [hderiv, Polynomial.derivative_map, hre]
-    rcases hp n with hp | hp
-    · simp [hp]
-    · exact RealRooted.laguerre_form_nonneg hp t
+  refine hlim.laguerre_form_nonneg (Eventually.of_forall fun _ => Polynomial.differentiable _)
+    (Eventually.of_forall fun n t => ?_) x
+  have hderiv (q : ℂ[X]) : _root_.deriv (fun z => q.eval z) = fun z => q.derivative.eval z :=
+    funext fun _ => Polynomial.deriv q
+  have hre (q : ℝ[X]) : ((q.map Complex.ofRealHom).eval (t : ℂ)).re = q.eval t := by
+    rw [← Complex.ofRealHom_eq_coe, eval_map, eval₂_at_apply]
+    simp
+  simp only [hderiv, Polynomial.derivative_map, hre]
+  rcases hp n with hp | hp
+  · simp [hp]
+  · exact RealRooted.laguerre_form_nonneg hp t
 
 end RealRooted

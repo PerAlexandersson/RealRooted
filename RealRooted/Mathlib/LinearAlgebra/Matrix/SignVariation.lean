@@ -391,20 +391,10 @@ protected theorem NodalInsertion.eraseIdx_last_append_singleton
     NodalInsertion
       (pre ++ middle.eraseIdx (i + 1) ++ [b])
       (pre ++ middle ++ [b]) := by
-  have hi : i < middle.length := by simp [hlen]
-  have hiErase : i + 1 < middle.length := by simp [hlen]
-  have hiLocal : i + 2 < (middle ++ [b]).length := by simp [hlen]
-  have hleft : (middle ++ [b])[i] = middle[i] :=
-    List.getElem_append_left hi
-  have hright : (middle ++ [b])[i + 2] = b := by simp [List.getElem_append_right, hlen]
-  rw [← List.eraseIdx_append_middle
-    pre middle [b] (i + 1) hiErase]
-  simpa only [List.append_nil, List.append_assoc] using
-    NodalInsertion.eraseIdx_append_middle
-      pre (middle ++ [b]) [] i hiLocal
-      (by rw [hleft]; exact ha)
-      (by rw [hright]; exact hb)
-      (by rw [hleft, hright]; exact hab)
+  rw [← List.eraseIdx_append_middle pre middle [b] (i + 1) (by simp [hlen])]
+  simpa using NodalInsertion.eraseIdx_append_middle pre (middle ++ [b]) [] i (by simp [hlen])
+    (by simpa [List.getElem_append_left, hlen] using ha) (by simpa [hlen] using hb)
+    (by simpa [List.getElem_append_left, hlen] using hab)
 
 /-- Adding unchanged list context preserves repeated nodal insertions. -/
 protected theorem NodalInsertion.reflTransGen_append_context

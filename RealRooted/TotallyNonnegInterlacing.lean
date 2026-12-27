@@ -106,21 +106,12 @@ theorem IsTotallyNonneg.trailing_charpoly_interlaces {N : ℕ}
     (hA : A.IsTotallyNonneg) :
     RealRooted.Interlaces
       (A.submatrix Fin.succ Fin.succ).charpoly A.charpoly := by
-  let Q : ℕ → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
-    Matrix.nonsingularTNApprox A
-  let P : ℕ → Matrix (Fin N) (Fin N) ℝ := fun k =>
-    (Q k).submatrix Fin.succ Fin.succ
-  have hQall : Tendsto Q Filter.atTop (nhds A) := by
-    simpa [Q] using Matrix.tendsto_nonsingularTNApprox A
-  have hQ : ∀ i j, Tendsto (fun k => Q k i j) Filter.atTop (nhds (A i j)) :=
-    fun i j => tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hQall i) j
-  have hP : ∀ i j, Tendsto (fun k => P k i j) Filter.atTop
-      (nhds ((A.submatrix Fin.succ Fin.succ) i j)) := by
-    intro i j
-    simpa [P, Matrix.submatrix_apply] using hQ i.succ j.succ
-  apply charpoly_interlaces_of_tendsto hP hQ
-  intro k
-  simpa [P, Q] using
+  have hQ : ∀ i j, Tendsto (fun k => Matrix.nonsingularTNApprox A k i j) Filter.atTop
+      (nhds (A i j)) := fun i j =>
+    tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (Matrix.tendsto_nonsingularTNApprox A) i) j
+  refine charpoly_interlaces_of_tendsto (P := fun k => (Matrix.nonsingularTNApprox A k).submatrix
+    Fin.succ Fin.succ) (fun i j => hQ i.succ j.succ) hQ fun k => ?_
+  simpa using
     (hA.nonsingularTNApprox (k := k)).trailing_charpoly_interlaces_of_det_ne_zero
       (hA.det_nonsingularTNApprox_ne_zero (k := k))
 

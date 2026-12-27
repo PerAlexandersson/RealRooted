@@ -66,24 +66,16 @@ theorem IsAppellUpTo.basisTransform_eq_finiteFreeAdditive
     {N : ℕ} {P : ℕ → ℝ[X]} (hP : IsAppellUpTo N P)
     (hdeg : ∀ k ≤ N, (P k).natDegree ≤ k) {p : ℝ[X]} (hp : p.natDegree ≤ N) :
     basisTransform P p = finiteFreeAdditiveConvolution N p (P N) := by
-  let T : ℝ[X] →ₗ[ℝ] ℝ[X] :=
-    { toFun := fun f => finiteFreeAdditiveConvolution N f (P N)
-      map_add' := fun f g => finiteFreeAdditiveConvolution_add_left N f g (P N)
-      map_smul' := fun c f => by
-        simpa only [smul_eq_C_mul, RingHom.id_apply] using
-          finiteFreeAdditiveConvolution_C_mul_left N c f (P N) }
-  have hrow : ∀ k ≤ N, T (X ^ k) = P k := by
-    intro k hk
-    change finiteFreeAdditiveConvolution N (X ^ k) (P N) = P k
-    rw [finiteFreeAdditiveConvolution_eq_lowerDegree hk (by simp),
-      hP.derivativeNormalization hk, additiveConvolution_X_pow (hdeg k hk)]
-  change basisTransformₗ P p = T p
+  change basisTransformₗ P p = finiteFreeAdditiveConvolutionLinearMap N (P N) p
   rw [p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hp)]
   simp only [map_sum, linearMap_C_mul]
-  apply sum_congr rfl
-  intro k hk
-  rw [basisTransformₗ_apply, basisTransform_X_pow,
-    hrow k (mem_range_succ_iff.mp hk)]
+  refine sum_congr rfl fun k hk => ?_
+  have hk := mem_range_succ_iff.mp hk
+  rw [basisTransformₗ_apply, basisTransform_X_pow]
+  congr 1
+  change _ = finiteFreeAdditiveConvolution N (X ^ k) (P N)
+  rw [finiteFreeAdditiveConvolution_eq_lowerDegree hk (by simp),
+    hP.derivativeNormalization hk, additiveConvolution_X_pow (hdeg k hk)]
 
 /-- The sequence map of an Appell family adds the root window of its top row
 to the input interval, including lower-degree and constant inputs. -/
@@ -141,15 +133,10 @@ theorem IsAppellUpTo.binomialConvolution_map_Icc
     IsRealRootedIn (Icc (A + (a * L + b * V)) (B + (a * U + b * W)))
       (basisTransform (RealRooted.binomialConvolution P Q a b) p) := by
   have hR := hP.binomialConvolution hQ hab
-  have hR0 : RealRooted.binomialConvolution P Q a b 0 = 1 := by
-    rw [binomialConvolution_zero, hP0, hQ0, one_mul]
-  apply hR.basisTransform_Icc ?_
+  refine hR.basisTransform_Icc (fun k hk => ?_)
     (hP.binomialConvolution_Icc hQ hPdeg hQdeg ha hb hab hPN hQN le_rfl) hpdeg hp
-  intro k hk
-  apply natDegree_eq_of_le_of_coeff_ne_zero
-    (natDegree_binomialConvolution_le (fun j hj => (hPdeg j (hj.trans hk)).le)
-      (fun j hj => (hQdeg j (hj.trans hk)).le))
-  rw [hR.coeff hk le_rfl, Nat.sub_self, hR0]
-  simp
+  refine natDegree_eq_of_le_of_coeff_ne_zero (natDegree_binomialConvolution_le
+    (fun j hj => (hPdeg j (hj.trans hk)).le) fun j hj => (hQdeg j (hj.trans hk)).le) ?_
+  simp [hR.coeff hk le_rfl, binomialConvolution_zero, hP0, hQ0]
 
 end RealRooted

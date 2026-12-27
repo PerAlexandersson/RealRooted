@@ -180,19 +180,12 @@ theorem IsStrictlyHurwitzStable.strictInterl_routhReducedOddPart_of_oddShape
     StrictInterl (routhReducedOddPart (routhCoefficient odd even) odd even) odd ∧
       HasNonnegCoeffs
         (routhReducedOddPart (routhCoefficient odd even) odd even) := by
-  let c := routhCoefficient odd even
-  let q := even - Polynomial.C c * odd
   obtain ⟨hqNe, hqSplits, hq0, hredStrictInterl, hqNonpos⟩ :=
     h.routhNumerator_divX_interlacing_data hodd heven hdegree hdegreePos
-  have hdivEval : 0 < q.divX.eval 0 := by
-    rw [← Polynomial.coeff_zero_eq_eval_zero]
-    change 0 <
-      (routhReducedOddPart (routhCoefficient odd even) odd even).coeff 0
-    exact h.coeff_zero_routhReducedOddPart_pos hodd heven hdegree hdegreePos
-  have hdivnn := hasNonnegCoeffs_divX_of_splits_roots_nonpos_eval_zero_pos
-    hqNe hqSplits hq0 hqNonpos hdivEval
-  change StrictInterl q.divX odd ∧ HasNonnegCoeffs q.divX
-  exact ⟨hredStrictInterl, hdivnn⟩
+  exact ⟨hredStrictInterl, hasNonnegCoeffs_divX_of_splits_roots_nonpos_eval_zero_pos
+    hqNe hqSplits hq0 hqNonpos
+    ((h.coeff_zero_routhReducedOddPart_pos hodd heven hdegree hdegreePos).trans_eq
+      (Polynomial.coeff_zero_eq_eval_zero _))⟩
 
 /-- A nonterminal odd-shape Routh step lowers the parity degree by exactly
 one. -/

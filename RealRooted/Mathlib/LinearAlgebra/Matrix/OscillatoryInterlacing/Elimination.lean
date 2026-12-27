@@ -543,20 +543,14 @@ private theorem IsTotallyNonneg.column_zero_tail_of_det_ne_zero
   intro j hij
   by_contra hj
   have hjpos : 0 < A j c := lt_of_le_of_ne (hA.nonneg j c) (Ne.symm hj)
-  have hrow : ∀ k, A i k = 0 := by
-    intro k
-    rcases lt_trichotomy k c with hkc | rfl | hck
-    · exact hleft k hkc
-    · exact hi
-    · let rows : Fin 2 → Fin (N + 1) := ![i, j]
-      let cols : Fin 2 → Fin (N + 1) := ![c, k]
-      have hrows : StrictMono rows := strictMono_pair hij
-      have hcols : StrictMono cols := strictMono_pair hck
-      have hminor := hA hrows hcols
-      simp only [Matrix.det_fin_two, Matrix.submatrix_apply, rows, cols,
-        Matrix.cons_val_zero, Matrix.cons_val_one] at hminor
-      rw [hi, zero_mul, zero_sub] at hminor; nlinarith [hA.nonneg i k]
-  exact hdet (Matrix.det_eq_zero_of_row_eq_zero i hrow)
+  refine hdet (Matrix.det_eq_zero_of_row_eq_zero i fun k => ?_)
+  rcases lt_trichotomy k c with hkc | rfl | hck
+  · exact hleft k hkc
+  · exact hi
+  · have hminor := hA (strictMono_pair hij) (strictMono_pair hck)
+    simp only [Matrix.det_fin_two, Matrix.submatrix_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, hi, zero_mul, zero_sub] at hminor
+    nlinarith [hA.nonneg i k]
 
 /-- Consequently, positive first-column support in a nonsingular TN matrix
 has no gaps. -/
