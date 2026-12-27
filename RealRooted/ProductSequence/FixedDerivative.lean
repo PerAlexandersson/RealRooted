@@ -53,18 +53,14 @@ theorem iterate_derivative_mul_X_sub_C_pow_standard
       derivative^[r] (q * (X - C a) ^ n) ≠ 0 ∧
       (derivative^[r] (q * (X - C a) ^ n)).Splits ∧
       (derivative^[r] (q * (X - C a) ^ n)).natDegree = q.natDegree + n - r := by
-  have hpow_ne : ((X - C a) ^ n : ℝ[X]) ≠ 0 := pow_ne_zero n (X_sub_C_ne_zero a)
-  have hp_ne : q * (X - C a) ^ n ≠ 0 := mul_ne_zero hq_pos.ne_zero hpow_ne
+  have hp_pos := hq_pos.mul (hasPosLeadingCoeff_of_monic ((monic_X_sub_C a).pow n))
   have hp_deg : (q * (X - C a) ^ n).natDegree = q.natDegree + n := by
-    rw [natDegree_mul hq_pos.ne_zero hpow_ne, natDegree_pow, natDegree_X_sub_C]
-    ring
-  have hrp : r ≤ (q * (X - C a) ^ n).natDegree := by rw [hp_deg]; lia
-  have hp_pos : HasPosLeadingCoeff (q * (X - C a) ^ n) :=
-    hq_pos.mul (hasPosLeadingCoeff_of_monic ((monic_X_sub_C a).pow n))
+    simp [natDegree_mul, hq_pos.ne_zero, X_sub_C_ne_zero]
+  have hrp : r ≤ (q * (X - C a) ^ n).natDegree := by lia
   refine ⟨hp_pos.iterate_derivative_of_le_natDegree hrp,
-    iterate_derivative_ne_zero_of_le_natDegree hp_ne hrp,
+    iterate_derivative_ne_zero_of_le_natDegree hp_pos.ne_zero hrp,
     (hq.mul ((Polynomial.Splits.X_sub_C a).pow n)).iterate_derivative r, ?_⟩
-  rw [natDegree_iterate_derivative_eq_sub hp_ne hrp, hp_deg]
+  rw [natDegree_iterate_derivative_eq_sub hp_pos.ne_zero hrp, hp_deg]
 
 /-- Fixed derivatives of consecutive products are in directed weak proper
 position. -/

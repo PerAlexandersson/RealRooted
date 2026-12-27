@@ -109,20 +109,12 @@ theorem notMem_vars_coordinateWronskian_of_notMem_vars
     (hkP : k ∉ P.vars) (hkQ : k ∉ Q.vars) (i : σ) :
     k ∉ (coordinateWronskian P Q i).vars := by
   classical
-  have hkPi : k ∉ (pderiv i P).vars :=
-    fun h => hkP (vars_pderiv_subset P i h)
-  have hkQi : k ∉ (pderiv i Q).vars :=
-    fun h => hkQ (vars_pderiv_subset Q i h)
   intro h
   unfold coordinateWronskian at h
-  rcases Finset.mem_union.mp
-      (vars_sub_subset
-        (p := P * pderiv i Q) (q := pderiv i P * Q) h) with
-    hleft | hright
-  · exact (Finset.mem_union.mp (vars_mul P (pderiv i Q) hleft)).elim
-      hkP hkQi
-  · exact (Finset.mem_union.mp (vars_mul (pderiv i P) Q hright)).elim
-      hkPi hkQ
+  rcases Finset.mem_union.mp (vars_sub_subset (p := P * pderiv i Q) (q := pderiv i P * Q) h)
+    with h | h <;>
+    rcases Finset.mem_union.mp (vars_mul _ _ h) with h | h
+  exacts [hkP h, hkQ (vars_pderiv_subset _ _ h), hkP (vars_pderiv_subset _ _ h), hkQ h]
 
 /-- A Rayleigh difference is a coordinate Wronskian of a partial derivative
 against the original polynomial. -/

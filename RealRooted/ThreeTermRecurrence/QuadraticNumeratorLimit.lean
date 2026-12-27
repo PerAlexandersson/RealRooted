@@ -172,20 +172,12 @@ theorem isLimitOfZeros_lower {s u v : ℝ} (hs : 0 < s) (hv : s < v)
     Complex.IsLimitOfZeros (fun n z => aeval z (polynomial s u v n))
       ((-u / 2 * (1 + s / v) : ℝ) -
         ((Real.sqrt (4 * v - u ^ 2) / 2 * (1 - s / v) : ℝ) : ℂ) * Complex.I) := by
-  let ζ : ℂ := (-u / 2 * (1 + s / v) : ℝ) +
-    ((Real.sqrt (4 * v - u ^ 2) / 2 * (1 - s / v) : ℝ) : ℂ) * Complex.I
-  have hζ : starRingEnd ℂ ζ =
-      ((-u / 2 * (1 + s / v) : ℝ) -
-        ((Real.sqrt (4 * v - u ^ 2) / 2 * (1 - s / v) : ℝ) : ℂ) * Complex.I) := by
-    simp [ζ, sub_eq_add_neg, map_ofNat]
-  rw [← hζ]
-  intro ε hε
-  filter_upwards [isLimitOfZeros_upper hs hv hD ε hε] with n hn
-  obtain ⟨z, hz, he⟩ := hn
-  refine ⟨starRingEnd ℂ z, ?_, ?_⟩
-  · rw [mem_ball, dist_eq_norm, ← map_sub, Complex.norm_conj]
-    simpa only [Metric.mem_ball, dist_eq_norm, ζ] using hz
-  · rw [Polynomial.aeval_conj, he, map_zero]
+  have key : ∀ z, Complex.IsLimitOfZeros (fun n z => aeval z (polynomial s u v n)) z →
+      Complex.IsLimitOfZeros (fun n z => aeval z (polynomial s u v n)) (starRingEnd ℂ z) :=
+    fun z h ε hε => (h ε hε).mono fun n ⟨w, hw, he⟩ => ⟨starRingEnd ℂ w,
+      by simpa [mem_ball, Complex.dist_conj_conj] using hw,
+      by simpa [Polynomial.aeval_conj] using he⟩
+  simpa [sub_eq_add_neg, map_ofNat] using key _ (isLimitOfZeros_upper hs hv hD)
 
 /-- In the excluded region every sufficiently late row fails to split over the reals. -/
 theorem eventually_not_splits {s u v : ℝ} (hs : 0 < s) (hv : s < v)

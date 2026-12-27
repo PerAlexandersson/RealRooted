@@ -198,20 +198,15 @@ theorem isRealRootedIn_Iic_quarter_of_touchard_recurrence {a : ℕ → ℝ} (ha 
     {P : ℕ → ℝ[X]} (h0 : P 0 = 1)
     (hP : ∀ n, P (n + 1) = (X + C (a (n + 1))) * P n + X * derivative (P n)) (n : ℕ) :
     IsRealRootedIn (Iic (1 / 4)) (P n) := by
-  have hT1 := basisTransform_touchard_one
-  suffices h : ∀ n, ∃ q : ℝ[X], IsRealRootedIn (Iic (1 / 4)) q ∧
-      P n = basisTransform touchard q by
-    obtain ⟨q, hq, hPq⟩ := h n
-    rw [hPq]
-    exact hq.basisTransform_touchard_Iic (by norm_num) le_rfl
-  intro n
-  induction n with
-  | zero => exact ⟨1, IsRealRootedIn.one, by rw [h0, hT1]⟩
-  | succ n ih =>
-    obtain ⟨q, hq, hPq⟩ := ih
-    refine ⟨(X + C (a (n + 1))) * q, ?_, ?_⟩
-    · rw [show (X + C (a (n + 1)) : ℝ[X]) = X - C (-a (n + 1)) by simp [sub_eq_add_neg]]
+  obtain ⟨q, hq, hPq⟩ : ∃ q : ℝ[X], IsRealRootedIn (Iic (1 / 4)) q ∧
+      P n = basisTransform touchard q := by
+    induction n with
+    | zero => exact ⟨1, IsRealRootedIn.one, by rw [h0, basisTransform_touchard_one]⟩
+    | succ n ih =>
+      obtain ⟨q, hq, hPq⟩ := ih
+      refine ⟨(X + C (a (n + 1))) * q, ?_, by rw [hP, basisTransform_touchard_mul_X_add_C, hPq]⟩
+      rw [show (X + C (a (n + 1)) : ℝ[X]) = X - C (-a (n + 1)) by simp [sub_eq_add_neg]]
       exact (IsRealRootedIn.X_sub_C (mem_Iic.2 (by linarith [ha (n + 1)]))).mul hq
-    · rw [hP, basisTransform_touchard_mul_X_add_C, hPq]
+  exact hPq ▸ hq.basisTransform_touchard_Iic (by norm_num) le_rfl
 
 end RealRooted

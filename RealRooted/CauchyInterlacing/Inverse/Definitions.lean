@@ -485,21 +485,17 @@ theorem interior_polytopeG {lam : Fin n → ℝ} :
     interior (polytopeG lam) =
       {μ : EuclideanSpace ℝ (Fin (n + 1)) |
         ∀ i : Fin n, μ i.castSucc < lam i ∧ lam i < μ i.succ} := by
+  have key (j : Fin (n + 1)) (s : Set ℝ) :
+      interior {μ : EuclideanSpace ℝ (Fin (n + 1)) | μ j ∈ s} = {μ | μ j ∈ interior s} :=
+    (IsOpenMap.preimage_interior_eq_interior_preimage
+      (PiLp.isOpenMap_apply 2 (fun _ : Fin (n + 1) ↦ ℝ) j)
+      (EuclideanSpace.proj j).continuous s).symm
   simp only [polytopeG, Set.ofPred_forall, Set.ofPred_and, interior_iInter_of_finite,
     interior_inter]
   congr 1
   funext i
-  refine congrArg₂ (fun s t : Set (EuclideanSpace ℝ (Fin (n + 1))) ↦ s ∩ t) ?_ ?_
-  · have h := IsOpenMap.preimage_interior_eq_interior_preimage
-      (PiLp.isOpenMap_apply 2 (fun _ : Fin (n + 1) ↦ ℝ) i.castSucc)
-      (EuclideanSpace.proj i.castSucc).continuous (Set.Iic (lam i))
-    rw [interior_Iic] at h
-    simpa only [Set.preimage, Set.Iic, Set.Iio, Set.mem_ofPred_eq] using h.symm
-  · have h := IsOpenMap.preimage_interior_eq_interior_preimage
-      (PiLp.isOpenMap_apply 2 (fun _ : Fin (n + 1) ↦ ℝ) i.succ)
-      (EuclideanSpace.proj i.succ).continuous (Set.Ici (lam i))
-    rw [interior_Ici] at h
-    simpa only [Set.preimage, Set.Ici, Set.Ioi, Set.mem_ofPred_eq] using h.symm
+  exact congrArg₂ _ (by simpa using key i.castSucc (Set.Iic (lam i)))
+    (by simpa using key i.succ (Set.Ici (lam i)))
 
 /-- Frontier of `polytopeG lam` when `lam` is strictly monotone. -/
 theorem frontier_polytopeG {lam : Fin n → ℝ} :

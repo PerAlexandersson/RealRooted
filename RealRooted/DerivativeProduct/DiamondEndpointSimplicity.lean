@@ -117,12 +117,7 @@ theorem rootMultiplicity_betaProductPowMap_of_self_tests {β : ℝ} (hβ : 0 < �
   apply rootMultiplicity_derivProductPowMap_of_self_tests (betaCoeff_zero β) hw hn ?_
     (hg := eval_derivative_ne_zero_of_betaProduct_self_tests hβ hg hJ ht he)
     (ht := hloc) (hd := hd) hp
-  rw [betaCoeff_one, hw']
-  have h : ε * (β⁻¹ * ε) = β⁻¹ := by
-    calc
-      _ = β⁻¹ * ε ^ 2 := by ring
-      _ = _ := by rw [hs, mul_one]
-  rw [h]
+  rw [betaCoeff_one, hw', show ε * (β⁻¹ * ε) = β⁻¹ by linear_combination β⁻¹ * hs]
   exact inv_pos.mpr hβ
 
 /-- A zero endpoint kernel derivative forces every nonempty source set satisfying the

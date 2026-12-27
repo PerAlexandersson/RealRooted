@@ -136,16 +136,11 @@ theorem jacobiCoefficientPolynomial_three_term (n : ℕ) {a b : ℝ}
         jacobiCoefficientPolynomial n a b := by
   cases n with
   | zero =>
-      simpa only [jacobiCoefficientLagDen, jacobiCoefficientLagConstant,
-        jacobiCoefficientLagX, jacobiCoefficientLagWeight, jacobiCoefficientPolynomial_zero,
-        Nat.cast_zero, mul_zero, zero_add, one_mul, mul_one, pow_two, mul_assoc] using
-        jacobi_three_term_zero (b := b) ha
+      simpa [jacobiCoefficientLagDen, jacobiCoefficientLagConstant, jacobiCoefficientLagX,
+        jacobiCoefficientLagWeight, pow_two, mul_assoc] using jacobi_three_term_zero (b := b) ha
   | succ n =>
-      apply jacobi_three_term_of_den_ne_zero (n + 1) ha hb
-      have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-      unfold jacobiCoefficientRecurrenceDen
-      simp only [Nat.cast_add, Nat.cast_one]
-      exact (mul_pos (by linarith) (by linarith)).ne'
+      have hn : (1 : ℝ) ≤ (n + 1 : ℕ) := Nat.one_le_cast.2 n.succ_pos
+      exact jacobi_three_term_of_den_ne_zero (n + 1) ha hb (mul_pos (by linarith) (by linarith)).ne'
 
 /-- Two seeds and the denominator-cleared three-term recurrence recognize the Jacobi family
 throughout the full positive parameter range. -/

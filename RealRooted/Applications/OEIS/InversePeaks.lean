@@ -207,21 +207,13 @@ theorem inversePeakEulerian_strictInterl_and_noCommonRoot (n : ℕ) :
     StrictInterl (inversePeakEulerian n) (inversePeakEulerian (n + 1)) ∧
       ∀ r, (inversePeakEulerian (n + 1)).IsRoot r →
         ¬ (inversePeakEulerian n).IsRoot r := by
-  apply strictInterl_and_noCommonRoot_of_quadratic_lag_degree_step
-    (P := inversePeakEulerian) (a := 2) (b := 2) (c := 1)
-    (Q := fun m => C 1 + C ((m : ℝ) + 2) * X)
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact inversePeakEulerian_degree_step
-  · intro m
-    rw [inversePeakEulerian_natDegree]
-    exact Nat.div_pos (by lia) (by decide)
-  · exact inversePeakEulerian_hasPosLeadingCoeff
-  · exact fun m r hr => inversePeakEulerian_root_neg m hr
-  · exact inversePeakEulerian_base_strictInterl
-  · exact inversePeakEulerian_base_noCommon
-  · exact inversePeakEulerian_affine_recurrence
+  refine strictInterl_and_noCommonRoot_of_quadratic_lag_degree_step inversePeakEulerian 2 2 1
+    (fun m => C 1 + C ((m : ℝ) + 2) * X) (by norm_num) (by norm_num) (by norm_num)
+    inversePeakEulerian_degree_step (fun m => ?_) inversePeakEulerian_hasPosLeadingCoeff
+    (fun m _ hr => inversePeakEulerian_root_neg m hr) inversePeakEulerian_base_strictInterl
+    inversePeakEulerian_base_noCommon inversePeakEulerian_affine_recurrence n
+  rw [inversePeakEulerian_natDegree]
+  exact Nat.div_pos (by lia) (by decide)
 
 /-- Consecutive inverse-peak rows strictly interlace. -/
 theorem inversePeakEulerian_strictInterl (n : ℕ) :

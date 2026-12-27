@@ -81,20 +81,12 @@ private theorem raySemigroupTransform_shifted_square (a b t r : ℝ) :
     raySemigroupTransform a b t ((X + C r) ^ 2) =
       X ^ 2 + C (2 * (r + t * (a + b))) * X +
         C (r ^ 2 + 2 * r * t * a + t ^ 2 * a * (a + b)) := by
-  rw [show (X + C r) ^ 2 = X ^ 2 + (2 * r) • X + (r ^ 2) • 1 by
+  rw [show (X + C r) ^ 2 = X ^ 2 + (2 * r) • X ^ 1 + (r ^ 2) • X ^ 0 by
     simp only [Polynomial.smul_eq_C_mul, map_mul, map_ofNat, map_pow]
     ring]
-  rw [raySemigroupTransform_add, raySemigroupTransform_add,
-    raySemigroupTransform_smul, raySemigroupTransform_smul]
-  rw [raySemigroupTransform_X_pow, raySemigroupBasis_two]
-  rw [show (1 : ℝ[X]) = X ^ 0 by simp, raySemigroupTransform_X_pow,
-    raySemigroupBasis_zero]
-  have hX : raySemigroupTransform a b t X = X + C (t * a) := by
-    rw [show (X : ℝ[X]) = X ^ 1 by simp, raySemigroupTransform_X_pow,
-      raySemigroupBasis_one]
-    simp
-  rw [hX]
-  simp only [map_mul, map_add, map_ofNat, map_pow]
+  simp only [raySemigroupTransform_add, raySemigroupTransform_smul, raySemigroupTransform_X_pow,
+    raySemigroupBasis_zero, raySemigroupBasis_one, raySemigroupBasis_two,
+    map_mul, map_add, map_ofNat, map_pow]
   ring
 
 /-- The algebraic ray semigroup preserves every PF polynomial at every

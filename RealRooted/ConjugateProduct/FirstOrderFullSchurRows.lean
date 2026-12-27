@@ -86,22 +86,12 @@ theorem isHermitian_eval_derivative_schurPolynomialMatrix
 squared radius, with the zero-based diagonal correction. -/
 theorem isHermitian_firstOrderSchurVariation (c : ℕ → ℂ) (d k : ℕ) (R : ℝ) :
     (firstOrderSchurVariation (schurPolynomialMatrix c d k) (R : ℂ)).IsHermitian := by
-  let A := (schurPolynomialMatrix c d k).map (eval (R : ℂ))
-  let V := (schurPolynomialMatrix c d k).map (fun q => q.derivative.eval (R : ℂ))
-  let J : Matrix (Fin k) (Fin k) ℂ := Matrix.diagonal fun i => (i.val : ℂ)
-  have hA := isHermitian_eval_schurPolynomialMatrix c d k R
-  have hV := isHermitian_eval_derivative_schurPolynomialMatrix c d k R
-  have hJ : J.IsHermitian := by
-    apply Matrix.isHermitian_diagonal_iff.mpr
-    exact fun i => star_natCast i.val
-  rw [firstOrderSchurVariation_eq]
-  change (((2 * (R : ℂ)) • V - J * A - A * J)ᴴ = _)
-  rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_sub,
-    Matrix.conjTranspose_smul, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
-    hJ.eq, hA.eq, hV.eq]
-  simp only [map_mul, map_ofNat, Complex.star_def, Complex.conj_ofReal]
-  change (2 * (R : ℂ)) • V - A * J - J * A =
-    (2 * (R : ℂ)) • V - J * A - A * J
-  abel
+  refine Matrix.IsHermitian.ext fun i j => ?_
+  have hA := (isHermitian_eval_schurPolynomialMatrix c d k R).apply i j
+  have hV := (isHermitian_eval_derivative_schurPolynomialMatrix c d k R).apply i j
+  simp only [Matrix.map_apply] at hA hV
+  simp only [firstOrderSchurVariation, star_sub, star_mul', star_add, map_ofNat, star_natCast,
+    Complex.star_def, Complex.conj_ofReal, hA, hV]
+  ring
 
 end Polynomial

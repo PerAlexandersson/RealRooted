@@ -281,22 +281,14 @@ theorem mem_changeIndices_of_lastChangeIndex?_eq_some {w : SnakeWord} {k : ℕ}
 theorem isLastChangeIndex_of_lastChangeIndex?_eq_some {w : SnakeWord} {k : ℕ}
     (h : w.lastChangeIndex? = some k) :
     w.IsLastChangeIndex k := by
-  let l := w.changeIndices
-  have hlast : l.getLast? = some k := by simpa [l, lastChangeIndex?] using h
-  have hne : l ≠ [] := by
-    intro hnil
-    rw [hnil] at hlast
-    simp at hlast
-  have hlast_eq : l.getLast hne = k := by
-    have hget := List.getLast?_eq_getLast_of_ne_nil (l := l) hne
-    rw [hlast] at hget
-    exact Option.some.inj hget.symm
-  refine ⟨mem_changeIndices_of_lastChangeIndex?_eq_some h, ?_⟩
-  intro j hj
-  have hpair : l.Pairwise (fun a b => a ≤ b) :=
-    List.SortedLE.pairwise (by simpa [l] using sortedLE_changeIndices w)
-  have hjle : j ≤ l.getLast hne := hpair.rel_getLast (by simpa [l] using hj)
-  simpa [hlast_eq] using hjle
+  obtain ⟨ys, hys⟩ := List.getLast?_eq_some_iff.1 h
+  have hp := (sortedLE_changeIndices w).pairwise
+  rw [hys, List.pairwise_append] at hp
+  refine ⟨mem_changeIndices_of_lastChangeIndex?_eq_some h, fun j hj => ?_⟩
+  rw [hys, List.mem_append] at hj
+  rcases hj with hj | hj
+  · exact hp.2.2 j hj k (by simp)
+  · simp_all
 
 /-- A predicate-form last-change index agrees with the computable one. -/
 theorem lastChangeIndex?_eq_some_of_isLastChangeIndex {w : SnakeWord} {k : ℕ}

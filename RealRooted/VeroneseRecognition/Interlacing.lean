@@ -46,16 +46,12 @@ theorem interl_veroneseSectionPolynomial_of_residue_le
   obtain rfl | hjk := hjk.eq_or_lt
   · exact (hp.veroneseSection hr hk).interl_self
   by_cases hk0 : veroneseSectionPolynomial r k p = 0
-  · rw [hk0]
-    exact interl_zero_left _
+  · exact hk0 ▸ interl_zero_left _
   by_cases hj0 : veroneseSectionPolynomial r j p = 0
-  · rw [hj0]
-    exact interl_zero_right _
+  · exact hj0 ▸ interl_zero_right _
   have hp0 : p ≠ 0 := by
-    intro h
-    apply hk0
-    ext n
-    simp [coeff_veroneseSectionPolynomial hr, h]
+    rintro rfl
+    simp [veroneseSectionPolynomial, hr.ne', DFunLike.ext_iff] at hk0
   exact (strictInterl_veroneseSectionPolynomial_of_residue_lt hr hjk hk
     hp.hasNonnegCoeffs hp0 hp.splits hj0 hk0).toInterl
 

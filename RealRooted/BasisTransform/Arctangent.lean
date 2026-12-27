@@ -203,18 +203,13 @@ theorem transform_X_pow_mul_sub_isSimpleRealRooted (n : ℕ) (r : ℝ) :
 coefficient has simple real roots. -/
 theorem linearCombination_isSimpleRealRooted (n : ℕ) {α : ℝ} (hα : α ≠ 0) (β : ℝ) :
     IsSimpleRealRooted (C α * row (n + 1) + C β * row n) := by
-  have hscale : (2 : ℝ)⁻¹ ^ (n + 1) * 2 = (2 : ℝ)⁻¹ ^ n := by
-    rw [pow_succ]
-    norm_num
-    ring
-  have hcoef : α * (2 : ℝ)⁻¹ ^ (n + 1) * (2 * β / α) = β * (2 : ℝ)⁻¹ ^ n := by
-    norm_num at hscale
-    field_simp
-    linear_combination β * hscale
   have he : C α * row (n + 1) + C β * row n =
       C (α * (2 : ℝ)⁻¹ ^ (n + 1)) *
         (monicRow (n + 1) + C (2 * β / α) * monicRow n) := by
-    simp only [row, mul_add, ← mul_assoc, ← C_mul, hcoef]
+    simp only [row, mul_add, ← mul_assoc, ← C_mul]
+    congr 3
+    field_simp
+    ring
   rw [he]
   have h := monicRow_add_isSimpleRealRooted n (2 * β / α)
   have hc := mul_ne_zero hα (scalar_ne_zero (n + 1))

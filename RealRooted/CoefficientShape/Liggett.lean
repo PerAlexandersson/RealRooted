@@ -265,23 +265,18 @@ private theorem isULC_dR {n : ℕ} {b : ℕ → ℝ} (hb : IsULC (n + 1) b) : Is
 
 private theorem isULC_dL {n : ℕ} {b : ℕ → ℝ} (hb : IsULC (n + 1) b) : IsULC n (dL b) := by
   obtain ⟨hnn, hsupp, hnz, hulc⟩ := hb
-  refine ⟨fun k => mul_nonneg (hnn _) (Nat.cast_nonneg _), fun k hk => ?_, ?_, ?_⟩
+  refine ⟨fun k => mul_nonneg (hnn _) (Nat.cast_nonneg _), fun k hk => ?_,
+    fun i j k hij hjk hi hk => ?_, fun k hk0 hkn => ?_⟩
   · simp [dL, hsupp (k + 1) (by lia)]
-  · intro i j k hij hjk hi hk
-    simp only [dL, ne_eq, mul_eq_zero, not_or, Nat.cast_eq_zero] at hi hk ⊢
+  · simp only [dL, ne_eq, mul_eq_zero, not_or, Nat.cast_eq_zero] at hi hk ⊢
     exact ⟨hnz (i + 1) (j + 1) (k + 1) (by lia) (by lia) hi.1 hk.1, by lia⟩
-  · intro k hk0 hkn
-    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
-    obtain ⟨r, hr⟩ : ∃ r, n = j + 1 + r + 1 := ⟨n - j - 2, by lia⟩
+  · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+    obtain ⟨r, rfl⟩ : ∃ r, n = j + 1 + r + 1 := ⟨n - j - 2, by lia⟩
     have h := hulc (j + 1 + 1) (by lia) (by lia)
-    simp only [add_tsub_cancel_right] at h
-    simp only [dL, add_tsub_cancel_right]
-    rw [show n + 1 - (j + 1 + 1) + 1 = r + 2 by lia,
-      show n + 1 - (j + 1 + 1) = r + 1 by lia] at h
-    rw [show n - (j + 1) + 1 = r + 2 by lia, show n - (j + 1) = r + 1 by lia]
+    simp only [dL, Nat.add_assoc, Nat.add_sub_add_left, Nat.add_sub_cancel_left,
+      add_tsub_cancel_right] at h ⊢
     push_cast at h ⊢
-    have := mul_le_mul_of_nonneg_right h (by positivity : (0:ℝ) ≤ ((j:ℝ) + 1) * ((j:ℝ) + 2))
-    linear_combination this
+    linear_combination mul_le_mul_of_nonneg_right h (by positivity : (0 : ℝ) ≤ (j + 1) * (j + 2))
 
 private theorem sh_dL (b : ℕ → ℝ) (t : ℕ) : sh (dL b) t = b t * (t : ℝ) := by
   cases t with

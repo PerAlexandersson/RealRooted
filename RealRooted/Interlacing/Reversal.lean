@@ -246,13 +246,7 @@ theorem interlaces_of_eq_reflect_of_coeff_zero_pos
     (hzero : ∀ n, 0 < (R n).coeff 0)
     (hR : ∀ n, Interlaces (R n) (R (n + 1))) :
     ∀ n, Interlaces (P n) (P (n + 1)) := by
-  have hneg : ∀ m, ∀ t ∈ (R m).roots, t < 0 := by
-    intro m t ht
-    refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs (hnn m) t ht) ?_
-    intro h
-    have hroot := isRoot_of_mem_roots ht
-    rw [h, IsRoot.def, ← coeff_zero_eq_eval_zero] at hroot
-    exact (hzero m).ne' hroot
+  have hneg := fun m ↦ roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hnn m) (hzero m).ne'
   intro n
   rw [hPR n, hPR (n + 1)]
   simpa only [reverse, hdeg] using

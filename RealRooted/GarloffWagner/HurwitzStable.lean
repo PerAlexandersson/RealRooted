@@ -37,21 +37,16 @@ theorem isHurwitzStable_oddEvenPolynomial_zero_left_iff {q : ℝ[X]} :
     IsHurwitzStable (oddEvenPolynomial 0 q) ↔ q ≠ 0 ∧ IsPFPolynomial q := by
   constructor
   · intro h
-    have hq : q ≠ 0 := by
-      rintro rfl
-      exact (h.rightHalfPlaneStable 1 (by simp)) (by simp)
-    have hstab := h.isUpperHalfPlaneStable_hermiteBiehlerPolynomial
-    simp only [hermiteBiehlerPolynomial, complexify, Polynomial.map_zero, mul_zero,
-      add_zero] at hstab
-    exact ⟨hq, IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_right_of_oddEvenPolynomial h.hasNonnegCoeffs)
-      (IsUpperHalfPlaneStable.splits_complexify hstab)⟩
+    exact ⟨fun h0 ↦ h.rightHalfPlaneStable 1 (by simp) (by simp [h0]),
+      IsPFPolynomial.of_realRooted_nonneg
+        (hasNonnegCoeffs_right_of_oddEvenPolynomial h.hasNonnegCoeffs)
+        (IsUpperHalfPlaneStable.splits_complexify (by simpa [hermiteBiehlerPolynomial,
+          complexify] using h.isUpperHalfPlaneStable_hermiteBiehlerPolynomial))⟩
   · rintro ⟨hq, hpf⟩
-    refine ⟨hasNonnegCoeffs_oddEvenPolynomial (fun _ ↦ by simp) hpf.hasNonnegCoeffs,
-      hermiteBiehlerStableToHurwitzOddEven (fun _ ↦ by simp) hpf.hasNonnegCoeffs ?_⟩
-    have hs : q.Splits := hpf.splits
-    simpa [hermiteBiehlerPolynomial, complexify] using
-      isUpperHalfPlaneStable_complexify_of_splits hs hq
+    exact ⟨hasNonnegCoeffs_oddEvenPolynomial (fun _ ↦ by simp) hpf.hasNonnegCoeffs,
+      hermiteBiehlerStableToHurwitzOddEven (fun _ ↦ by simp) hpf.hasNonnegCoeffs
+        (by simpa [hermiteBiehlerPolynomial, complexify] using
+          isUpperHalfPlaneStable_complexify_of_splits hpf.splits hq)⟩
 
 /-- `X p(X²)` is Hurwitz stable exactly when `p` is a nonzero PF polynomial. -/
 theorem isHurwitzStable_oddEvenPolynomial_zero_right_iff {p : ℝ[X]} :

@@ -315,15 +315,10 @@ theorem interl_pfFactorNumerator_succ
       (pfFactorNumerator g h (n + 1)) := by
   obtain ⟨a, haPF, ha0, halim⟩ := exists_pf_pos_zero_approximation_of_pf hg
   obtain ⟨b, hbPF, hb0, hblim⟩ := exists_pf_pos_zero_approximation_of_pf hh
-  apply interl_of_pf_coeff_tendsto_of_natDegree_le
-    (fun k ↦ pfFactorNumerator_isPFPolynomial_of_pos
-      (haPF k) (hbPF k) (ha0 k) (hb0 k) n)
-    (fun k ↦ pfFactorNumerator_isPFPolynomial_of_pos
-      (haPF k) (hbPF k) (ha0 k) (hb0 k) (n + 1))
-    (fun k ↦ interl_pfFactorNumerator_succ_of_pos
-      (haPF k) (hbPF k) (ha0 k) (hb0 k) n)
-    (fun _ ↦ (natDegree_pfFactorNumerator_le _ _ n).trans
-      (Nat.le_succ n))
+  have hpf (k m : ℕ) := pfFactorNumerator_isPFPolynomial_of_pos (haPF k) (hbPF k) (ha0 k) (hb0 k) m
+  exact interl_of_pf_coeff_tendsto_of_natDegree_le (fun k ↦ hpf k n) (fun k ↦ hpf k (n + 1))
+    (fun k ↦ interl_pfFactorNumerator_succ_of_pos (haPF k) (hbPF k) (ha0 k) (hb0 k) n)
+    (fun _ ↦ (natDegree_pfFactorNumerator_le _ _ n).trans n.le_succ)
     (fun _ ↦ natDegree_pfFactorNumerator_le _ _ (n + 1))
     (tendsto_coeff_pfFactorNumerator halim hblim n)
     (tendsto_coeff_pfFactorNumerator halim hblim (n + 1))

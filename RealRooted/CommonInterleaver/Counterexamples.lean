@@ -389,20 +389,16 @@ private lemma orientCex_not_strictInterl :
   rintro (hfg | hgf)
   · have hcount :=
       (sameDegreeRootCountOriented_of_strictInterl hfg
-        (by simp [orientCexF_natDegree, orientCexG_natDegree])
-        (-(3 / 2 : ℝ))).1
-    rw [orientCexF_roots, orientCexG_roots] at hcount
-    rw [show ({(2 : ℝ), -2} : Multiset ℝ) = {2} + {-2} by rfl,
-      show ({(1 : ℝ), -1} : Multiset ℝ) = {1} + {-1} by rfl] at hcount
-    norm_num [Multiset.filter_add, Multiset.filter_singleton] at hcount
+        (by simp [orientCexF_natDegree, orientCexG_natDegree]) (-(3 / 2 : ℝ))).1
+    simp only [orientCexF_roots, orientCexG_roots, Multiset.insert_eq_cons, Multiset.filter_cons,
+      Multiset.filter_singleton] at hcount
+    norm_num at hcount
   · have hcount :=
       (sameDegreeRootCountOriented_of_strictInterl hgf
-        (by simp [orientCexF_natDegree, orientCexG_natDegree])
-        (3 / 2 : ℝ)).1
-    rw [orientCexG_roots, orientCexF_roots] at hcount
-    rw [show ({(1 : ℝ), -1} : Multiset ℝ) = {1} + {-1} by rfl,
-      show ({(2 : ℝ), -2} : Multiset ℝ) = {2} + {-2} by rfl] at hcount
-    norm_num [Multiset.filter_add, Multiset.filter_singleton] at hcount
+        (by simp [orientCexF_natDegree, orientCexG_natDegree]) (3 / 2 : ℝ)).1
+    simp only [orientCexF_roots, orientCexG_roots, Multiset.insert_eq_cons, Multiset.filter_cons,
+      Multiset.filter_singleton] at hcount
+    norm_num at hcount
 
 /-- Positive-combination real-rootedness without common roots does not force
 either interlacing orientation, even in equal degree. -/

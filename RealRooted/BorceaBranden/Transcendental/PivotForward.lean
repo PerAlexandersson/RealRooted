@@ -48,20 +48,10 @@ private theorem lambdaBar_eq_glue_coeffPoly (β : σ →₀ ℕ)
     lambdaBar β p = glue (fun α => MvPolynomial.coeffPoly α p) (fun α => fall α β) β := by
   ext e
   rw [coeff_lambdaBar, coeff_glue]
-  let E : (τ ⊕ σ →₀ ℕ) ≃ (τ →₀ ℕ) × (σ →₀ ℕ) :=
-    Finsupp.sumFinsuppEquivProdFinsupp
-  have he : (E e).1.sumElim (E e).2 = e := by
-    change E.symm (E e) = e
-    exact E.symm_apply_apply e
-  unfold seriesCoeff
-  rw [MvPolynomial.coeff_coeffPoly, he]
-  by_cases hle : (E e).2 ≤ β
-  · simp only [hle, ite_true, E]
-  · have hle' : ¬(Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β := by simpa only [E] using hle
-    have hfall : fall (Finsupp.sumFinsuppEquivProdFinsupp e).2 β = 0 := by
-      apply fall_eq_zero_of_not_le
-      exact hle'
-    simp only [hle', ite_false, hfall, Complex.ofReal_zero, zero_mul]
+  obtain ⟨⟨a, b⟩, rfl⟩ := Finsupp.sumFinsuppEquivProdFinsupp.symm.surjective e
+  by_cases hle : b ≤ β
+  · simp [seriesCoeff, MvPolynomial.coeff_coeffPoly, hle]
+  · simp [seriesCoeff, MvPolynomial.coeff_coeffPoly, hle, fall_eq_zero_of_not_le hle]
 
 omit [DecidableEq σ] in
 private theorem tendstoLocallyUniformly_const_function

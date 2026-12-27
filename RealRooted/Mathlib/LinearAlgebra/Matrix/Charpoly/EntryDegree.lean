@@ -37,21 +37,9 @@ private theorem natDegree_det_le_of_entry_le {R n : Type*} [CommRing R]
     [Fintype n] [DecidableEq n] (M : Matrix n n R[X]) (k : ℕ)
     (hM : ∀ i j, (M i j).natDegree ≤ k) : M.det.natDegree ≤ Fintype.card n * k := by
   rw [det_apply]
-  refine (natDegree_sum_le _ _).trans ?_
-  refine Multiset.max_le_of_forall_le _ _ ?_
-  simp only [forall_apply_eq_imp_iff, true_and, Function.comp_apply,
-    Multiset.mem_map, exists_imp, Finset.mem_univ_val]
-  intro σ
-  calc
-    natDegree (Equiv.Perm.sign σ • ∏ i : n, M (σ i) i) ≤
-        natDegree (∏ i : n, M (σ i) i) := by
-      rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hσ | hσ
-      · rw [hσ, one_smul]
-      · rw [hσ, Units.neg_smul, one_smul, natDegree_neg]
-    _ ≤ ∑ i : n, natDegree (M (σ i) i) :=
-      natDegree_prod_le (Finset.univ : Finset n) fun i : n ↦ M (σ i) i
-    _ ≤ Finset.univ.card • k := Finset.sum_le_card_nsmul _ _ k fun i _ ↦ hM (σ i) i
-    _ = Fintype.card n * k := by simp
+  refine natDegree_sum_le_of_forall_le _ _ fun σ _ => (natDegree_smul_le _ _).trans ?_
+  exact (natDegree_prod_le _ _).trans
+    ((Finset.sum_le_card_nsmul _ _ k fun i _ => hM _ _).trans_eq (by simp))
 
 /-- Entrywise degree bounds imply the natural bounds on all coefficients of the characteristic
 polynomial.  This is the converse direction of Hanselka's degree criterion used in item B1 of

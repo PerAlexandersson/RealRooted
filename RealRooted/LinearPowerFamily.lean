@@ -164,16 +164,11 @@ theorem linear_tail_sequence_splits {A : ℕ → ℝ[X]} {c a b u v : ℝ}
       exact Polynomial.Splits.C c
   | 1 => by
       rw [h1]
-      apply Polynomial.Splits.of_natDegree_le_one
-      compute_degree!
+      exact Polynomial.Splits.of_natDegree_le_one (by compute_degree!)
   | n + 2 => by
       rw [hstep n]
-      have htail_splits : (C u + C v * X : ℝ[X]).Splits := by
-        apply Polynomial.Splits.of_natDegree_le_one
-        compute_degree!
-      exact htail_splits.mul
-        (linear_tail_sequence_splits (A := A) (c := c) (a := a) (b := b) (u := u)
-          (v := v) h0 h1 hstep (n + 1))
+      exact (Polynomial.Splits.of_natDegree_le_one (by compute_degree!)).mul
+        (linear_tail_sequence_splits h0 h1 hstep (n + 1))
 
 /-- Coefficientwise nonnegativity for constant/linear bases and fixed linear tail. -/
 theorem linear_tail_sequence_nonneg {A : ℕ → ℝ[X]} {c a b u v : ℝ}
@@ -183,18 +178,14 @@ theorem linear_tail_sequence_nonneg {A : ℕ → ℝ[X]} {c a b u v : ℝ}
     ∀ n, HasNonnegCoeffs (A n)
   | 0 => by
       rw [h0]
-      simpa [pow_one] using
-        (hasNonnegCoeffs_linear_pow (a := c) (b := 0) hc (by norm_num) 1)
+      exact hasNonnegCoeffs_C hc
   | 1 => by
       rw [h1]
-      simpa [pow_one] using hasNonnegCoeffs_linear_pow (a := a) (b := b) ha hb 1
+      exact (hasNonnegCoeffs_C ha).add (hasNonnegCoeffs_C_mul hb hasNonnegCoeffs_X)
   | n + 2 => by
       rw [hstep n]
-      have htail_nonneg : HasNonnegCoeffs (C u + C v * X : ℝ[X]) := by
-        simpa [pow_one] using
-          hasNonnegCoeffs_linear_pow (a := u) (b := v) hu hv 1
-      exact htail_nonneg.mul
-        (linear_tail_sequence_nonneg (A := A) hc ha hb hu hv h0 h1 hstep (n + 1))
+      exact ((hasNonnegCoeffs_C hu).add (hasNonnegCoeffs_C_mul hv hasNonnegCoeffs_X)).mul
+        (linear_tail_sequence_nonneg hc ha hb hu hv h0 h1 hstep (n + 1))
 
 /-- Degree profile for constant/linear bases and fixed degree-one linear tail. -/
 theorem linear_tail_sequence_natDegree {A : ℕ → ℝ[X]} {c a b u v : ℝ}

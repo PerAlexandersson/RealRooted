@@ -85,17 +85,13 @@ theorem reflect_loweringEulerStep_of_reflect {M : ℕ} {p : ℝ[X]}
   ext i
   rw [coeff_reflect]
   by_cases hi : i ≤ M - 1
-  · rw [revAt_le hi, coeff_loweringEulerStep, coeff_loweringEulerStep]
-    have hcoeff (j : ℕ) (hj : j ≤ M) : p.coeff (M - j) = p.coeff j := by
-      have h := congrArg (fun q : ℝ[X] ↦ q.coeff j) hsym
-      simpa [coeff_reflect, revAt_le hj] using h
-    rw [show M - 1 - i = M - (i + 1) by lia, hcoeff (i + 1) (by lia),
-      show M - (i + 1) + 1 = M - i by lia, hcoeff i (by lia)]
-    have hcast : ((M - (i + 1) : ℕ) : ℝ) = (M : ℝ) - 1 - i := by
-      rw [Nat.cast_sub (by lia : i + 1 ≤ M)]
-      push_cast
-      ring
-    rw [hcast]
+  · have hcoeff (j : ℕ) (hj : j ≤ M) : p.coeff (M - j) = p.coeff j := by
+      simpa [coeff_reflect, revAt_le hj] using congrArg (fun q : ℝ[X] ↦ q.coeff j) hsym
+    rw [revAt_le hi, coeff_loweringEulerStep, coeff_loweringEulerStep,
+      show M - 1 - i = M - (i + 1) by lia, hcoeff (i + 1) (by lia),
+      show M - (i + 1) + 1 = M - i by lia, hcoeff i (by lia),
+      Nat.cast_sub (by lia : i + 1 ≤ M)]
+    push_cast
     ring
   · rw [revAt_eq_self_of_lt (by lia)]
 

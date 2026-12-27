@@ -111,21 +111,10 @@ lemma rootMultiplicity_sub_one_le_rootMultiplicity_tDeriv
     {eps : ℝ} {p : ℝ[X]} (a : ℝ)
     (hT_ne : tDeriv eps p ≠ 0) :
     p.rootMultiplicity a - 1 ≤ (tDeriv eps p).rootMultiplicity a := by
-  set m := p.rootMultiplicity a
-  rcases Nat.eq_zero_or_pos m with hm0 | hm_pos
-  · lia
-  have hp_ne : p ≠ 0 := by rintro rfl; simp_all
-  have hdvd_p : (X - C a) ^ m ∣ p :=
-    (le_rootMultiplicity_iff hp_ne).mp le_rfl
-  have hdvd_p' : (X - C a) ^ (m - 1) ∣ p.derivative :=
-    pow_sub_one_dvd_derivative_of_pow_dvd hdvd_p
-  have hdvd_p_weakened : (X - C a) ^ (m - 1) ∣ p :=
-    (pow_dvd_pow _ (Nat.sub_le m 1)).trans hdvd_p
-  have hdvd_cmul : (X - C a) ^ (m - 1) ∣ C eps * p.derivative :=
-    dvd_mul_of_dvd_right hdvd_p' _
-  have hdvd_T : (X - C a) ^ (m - 1) ∣ tDeriv eps p := by
-    simpa [tDeriv] using dvd_sub hdvd_p_weakened hdvd_cmul
-  exact (le_rootMultiplicity_iff hT_ne).mpr hdvd_T
+  have hdvd := pow_rootMultiplicity_dvd p a
+  refine (le_rootMultiplicity_iff hT_ne).mpr ?_
+  simpa [tDeriv] using dvd_sub ((pow_dvd_pow _ (Nat.sub_le _ 1)).trans hdvd)
+    (dvd_mul_of_dvd_right (pow_sub_one_dvd_derivative_of_pow_dvd hdvd) _)
 
 /-- If `p` has a root of multiplicity `m ≥ 2` at `a`, and `ε ≠ 0`,
     then `(X - C a)^m` does NOT divide `T_ε(p)`.

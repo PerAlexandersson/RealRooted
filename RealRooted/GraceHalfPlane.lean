@@ -121,22 +121,10 @@ theorem polarDeriv_rootsIn_lowerHalf_of_natDegree_le
 theorem multiset_avg_mem_lowerHalf {b : ℝ} (S : Multiset ℂ) (hS : S ≠ 0)
     (hz : ∀ z ∈ S, z ∈ lowerHalf b) :
     S.sum / (S.card : ℂ) ∈ lowerHalf b := by
-  have : 0 < S.card := Multiset.card_pos.mpr hS
-  have hcardℝ : (0 : ℝ) < (S.card : ℝ) := by simp [*]
-  have hsum_im : S.sum.im = (S.map (fun z ↦ z.im)).sum := by
-    have := map_multiset_sum Complex.imAddGroupHom S
-    simp_all
-  have : S.sum.im ≤ b * (S.card : ℝ) := by
-    rw [hsum_im]
-    have : (S.map (fun z ↦ z.im)).sum ≤ (S.map (fun _ : ℂ ↦ b)).sum :=
-      Multiset.sum_map_le_sum_map _ _ (fun z hzS ↦ hz z hzS)
-    have : (S.map (fun _ : ℂ ↦ b)).sum = b * (S.card : ℝ) := by
-      rw [Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul, mul_comm]
-    simp_all
-  have hquot_im : (S.sum / (S.card : ℂ)).im = S.sum.im / (S.card : ℝ) := by simp
-  simp only [mem_lowerHalf, hquot_im]
-  rw [div_le_iff₀ hcardℝ]
-  simp_all
+  have hcard : (0 : ℝ) < S.card := by simpa using Multiset.card_pos.mpr hS
+  have h := Multiset.sum_le_card_nsmul (S.map (·.im)) b (by simpa using hz)
+  have hsum := map_multiset_sum Complex.imAddGroupHom S
+  simp_all [mem_lowerHalf, Complex.div_natCast_im, div_le_iff₀, mul_comm]
 
 theorem polarDeriv_rootsIn_lowerHalf {n : Nat} {b : ℝ} {ζ : ℂ}
     {A : ℂ[X]} (hn : 1 ≤ n) (hA : A.natDegree = n)

@@ -89,16 +89,11 @@ theorem preserves_of_support_subsingleton
   by_cases hq : ∃ i, q i ≠ 0
   · obtain ⟨i, hi⟩ := hq
     right
-    rw [eq_single q i (fun j hji ↦ by
-      by_contra hj
-      exact hji (hsupport hj hi))]
+    rw [eq_single q i fun j hji ↦ by_contra fun hj ↦ hji (hsupport hj hi)]
     exact (hsplits i hi).mul (hp.2.comp_X_sub_C (i : ℝ))
-  · left
-    simp only [apply]
-    apply Finset.sum_eq_zero
-    intro i _
-    have hi : q i = 0 := not_ne_iff.mp (not_exists.mp hq i)
-    simp [hi]
+  · push Not at hq
+    left
+    simp [apply, hq]
 
 /-- The polynomial-identity step in the converse of BKS (2016), Lemma 8: if at each real
 point at most one coefficient is nonzero, then at most one coefficient polynomial is nonzero. -/

@@ -76,19 +76,13 @@ lemma interlaces_comp_X_add_C {g f : ℝ[X]} (h : Interlaces g f) (r : ℝ) :
     ⟨⟨hfne, hfs⟩, ⟨hgne, hgs⟩, hdeg, ⟨rs, ss, hrs, hss, hfr, hgsr, hlist⟩⟩
   refine ⟨⟨(Polynomial.comp_X_add_C_ne_zero_iff).2 hfne, hfs.comp_X_add_C r⟩,
     ⟨(Polynomial.comp_X_add_C_ne_zero_iff).2 hgne, hgs.comp_X_add_C r⟩, ?_,
-    ⟨rs.map (· - r), ss.map (· - r), ?_, ?_, ?_, ?_, ?_⟩⟩
+    ⟨rs.map (· - r), ss.map (· - r), pairwise_map_sub_const hrs r, pairwise_map_sub_const hss r,
+      ?_, ?_, listInterlaces_map_sub_const hlist r⟩⟩
   · simpa [Polynomial.natDegree_comp] using hdeg
-  · exact pairwise_map_sub_const hrs r
-  · exact pairwise_map_sub_const hss r
-  · rw [roots_comp_X_add_C]
-    calc
-      (↑(rs.map (· - r)) : Multiset ℝ) = Multiset.map (· - r) (↑rs) := by simp
-      _ = Multiset.map (· - r) f.roots := by rw [hfr]
-  · rw [roots_comp_X_add_C]
-    calc
-      (↑(ss.map (· - r)) : Multiset ℝ) = Multiset.map (· - r) (↑ss) := by simp
-      _ = Multiset.map (· - r) g.roots := by rw [hgsr]
-  · exact listInterlaces_map_sub_const hlist r
+  · rw [roots_comp_X_add_C, ← hfr]
+    simp
+  · rw [roots_comp_X_add_C, ← hgsr]
+    simp
 
 /-- A reflection followed by a translation preserves legacy interlacing. -/
 lemma interlaces_comp_neg_X_sub_C {g f : ℝ[X]} (h : Interlaces g f) (r : ℝ) :

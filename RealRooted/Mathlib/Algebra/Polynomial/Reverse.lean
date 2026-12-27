@@ -109,20 +109,16 @@ theorem natDegree_X_mul_C_mul_sub_X_mul_derivative_le {r : A[X]} {N : ℕ}
     (hr : r.natDegree ≤ N) :
     (X * (C (N : A) * r - X * derivative r)).natDegree ≤ N := by
   rw [natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by lia⟩
-  rw [coeff_X_mul, coeff_sub, coeff_C_mul]
-  rcases m with _ | m
-  · have hN : N = 0 := by lia
-    subst hN
+  rintro (_ | _ | k) hk
+  · lia
+  · obtain rfl : N = 0 := by lia
     simp
-  · rw [coeff_X_mul, coeff_derivative]
-    rcases Nat.lt_or_ge N (m + 1) with h | h
-    · rw [coeff_eq_zero_of_natDegree_lt (hr.trans_lt h)]
-      ring
-    · have hN : N = m + 1 := by lia
-      subst hN
+  · rw [coeff_X_mul, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative]
+    by_cases h : N = k + 1
+    · subst h
       push_cast
+      ring
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia)]
       ring
 
 /-- The derivative of a reflection: `(X ^ N r (1 / X))' = X ^ N · (X (N r - X r'))(1 / X)`. -/

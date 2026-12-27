@@ -339,22 +339,12 @@ theorem evenTop_even_insertion_slot_sum {n : ℕ} (heven : (n + 1) % 2 = 0)
 private theorem odd_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
     k • (X : ℝ[X]) ^ (k - 1) + (n + 1 - k) • X ^ k =
       (1 - X) * (X ^ k).derivative + C ((n + 1 : ℕ) : ℝ) * X ^ k := by
-  simp only [nsmul_eq_mul, derivative_X_pow, C_eq_natCast]
-  have hsub : ((n + 1 - k : ℕ) : ℝ[X]) =
-      ((n + 1 : ℕ) : ℝ[X]) - (k : ℝ[X]) := Nat.cast_sub (by lia)
-  by_cases hkzero : k = 0
-  · subst k
-    simp
-  · have hkpos : 1 ≤ k := by lia
-    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by rw [← pow_succ', Nat.sub_add_cancel hkpos]
-    calc
-      (k : ℝ[X]) * X ^ (k - 1) + ((n + 1 - k : ℕ) : ℝ[X]) * X ^ k =
-          (k : ℝ[X]) * X ^ (k - 1) + ((n + 1 : ℕ) : ℝ[X]) * X ^ k -
-            (k : ℝ[X]) * (X * X ^ (k - 1)) := by
-            rw [hsub, hpow]
-            ring
-      _ = (1 - X) * ((k : ℝ[X]) * X ^ (k - 1)) +
-            ((n + 1 : ℕ) : ℝ[X]) * X ^ k := by ring
+  cases k with
+  | zero => simp
+  | succ k =>
+    simp only [nsmul_eq_mul, derivative_X_pow, C_eq_natCast, Nat.add_sub_cancel]
+    push_cast [Nat.cast_sub (by lia : k ≤ n)]
+    ring
 
 private theorem even_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
     (k + 1) • (X : ℝ[X]) ^ k + (n - k) • X ^ (k + 1) =

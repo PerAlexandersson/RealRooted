@@ -573,21 +573,13 @@ private theorem continuousOn_of_compact_graph {s : Set ℝ} {y : ℝ → ℝ}
     (hg : IsCompact ((fun t => (t, y t)) '' s)) : ContinuousOn y s := by
   let g := (fun t => (t, y t)) '' s
   let : CompactSpace g := isCompact_iff_compactSpace.mp hg
-  let proj : g → s := fun v => ⟨v.val.1, by
-    obtain ⟨t, ht, he⟩ := v.property
-    exact he ▸ ht⟩
-  have hcont : Continuous proj :=
-    (continuous_fst.comp continuous_subtype_val).subtype_mk _
-  have hsurj : Function.Surjective proj := fun t =>
+  have hm : Set.MapsTo Prod.fst g s := fun _ ⟨_, ht, he⟩ => he ▸ ht
+  have hcont := continuous_fst.restrict hm
+  have hsurj : Function.Surjective (hm.restrict _ _ _) := fun t =>
     ⟨⟨(t, y t), mem_image_of_mem _ t.property⟩, rfl⟩
-  apply continuousOn_iff_continuous_domRestrict.mpr
-  apply (hcont.isClosedMap.isQuotientMap hcont hsurj).continuous_iff.mpr
-  convert continuous_snd.comp (continuous_subtype_val : Continuous (Subtype.val : g → ℝ × ℝ))
-    using 1
-  funext v
-  obtain ⟨t, ht, he⟩ := v.property
-  change y v.val.1 = v.val.2
-  rw [← he]
+  refine continuousOn_iff_continuous_domRestrict.mpr
+    ((hcont.isClosedMap.isQuotientMap hcont hsurj).continuous_iff.mpr
+      ((continuous_snd.comp continuous_subtype_val).congr fun ⟨_, _, _, he⟩ => by simp [← he]))
 
 /-- A checked branch is continuous, lies on the curve, and stays inside every covering strip. -/
 theorem Branch.check_sound {b : Branch} (h : b.check = true) :

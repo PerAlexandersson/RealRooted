@@ -219,21 +219,12 @@ theorem inversePeakTypeB_strictInterl_and_noCommonRoot (n : ℕ) :
     StrictInterl (inversePeakTypeB n) (inversePeakTypeB (n + 1)) ∧
       ∀ r, (inversePeakTypeB (n + 1)).IsRoot r →
         ¬ (inversePeakTypeB n).IsRoot r := by
-  apply strictInterl_and_noCommonRoot_of_quadratic_lag_degree_step
-    (P := inversePeakTypeB) (a := 2) (b := 2) (c := 4)
-    (Q := fun m => C 1 + C ((2 * m : ℕ) + 5 : ℝ) * X)
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact fun m => Or.inr (inversePeakTypeB_degree_step m)
-  · intro m
-    rw [inversePeakTypeB_natDegree]
-    lia
-  · exact inversePeakTypeB_hasPosLeadingCoeff
-  · exact fun m r hr => inversePeakTypeB_root_neg m hr
-  · exact inversePeakTypeB_base_strictInterl
-  · exact inversePeakTypeB_base_noCommon
-  · exact inversePeakTypeB_recurrence
+  refine strictInterl_and_noCommonRoot_of_quadratic_lag_degree_step inversePeakTypeB 2 2 4
+    (fun m => C 1 + C ((2 * m : ℕ) + 5 : ℝ) * X) (by norm_num) (by norm_num) (by norm_num)
+    (fun m => Or.inr (inversePeakTypeB_degree_step m))
+    (fun m => by rw [inversePeakTypeB_natDegree]; lia) inversePeakTypeB_hasPosLeadingCoeff
+    (fun m _ hr => inversePeakTypeB_root_neg m hr) inversePeakTypeB_base_strictInterl
+    inversePeakTypeB_base_noCommon inversePeakTypeB_recurrence n
 
 /-- Consecutive type-B rows strictly interlace. -/
 theorem inversePeakTypeB_strictInterl (n : ℕ) :

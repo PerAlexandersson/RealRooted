@@ -168,15 +168,10 @@ theorem of_rootCountAbove_left_sub_right_bounds_below_largest_of_nonRoot
           (g.roots.filter (x < ·)).card ≤ 2) :
     LeftRootCountBranch f g r s := by
   refine LeftRootCountBranch.of_rootCountAbove_left_sub_right_bounds_of_nonRoot
-    hf_ne hg_ne hr hs hlargest ?_
-  intro x hfx hgx
-  by_cases hx : x < r
+    hf_ne hg_ne hr hs hlargest fun x hfx hgx => ?_
+  rcases lt_or_ge x r with hx | hx
   · exact hbound x hx hfx hgx
-  · have hx_ge : r ≤ x := not_lt.mp hx
-    have hf_zero := hr.rootCountAbove_eq_zero_of_le hx_ge
-    have hg_zero := hs.rootCountAbove_eq_zero_of_le (hlargest.trans hx_ge)
-    rw [hf_zero, hg_zero]
-    norm_num
+  · simp [hr.rootCountAbove_eq_zero_of_le hx, hs.rootCountAbove_eq_zero_of_le (hlargest.trans hx)]
 
 /-- A root-free threshold after `c` and a least root after that threshold make
 the open interval from `c` to the least root root-free. -/

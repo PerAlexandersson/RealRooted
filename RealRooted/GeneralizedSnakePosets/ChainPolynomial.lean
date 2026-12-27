@@ -193,19 +193,8 @@ theorem rookPolynomial_eq_chainPolynomial (B : FiniteSkewBoard) :
   unfold rookPolynomial chainPolynomial
   refine Finset.sum_congr (Finset.filter_congr fun P hP => ?_) fun _ _ => rfl
   have hPB := Finset.mem_powerset.mp hP
-  constructor
-  · rintro ⟨-, hrow, hord⟩ a ha b hb hab
-    rcases lt_or_gt_of_ne (hrow a ha b hb hab) with h | h
-    · exact Or.inl ⟨h, hord a ha b hb h⟩
-    · exact Or.inr ⟨h, hord b hb a ha h⟩
-  · intro h
-    refine ⟨hPB, fun a ha b hb hab => ?_, fun a ha b hb hlt => ?_⟩
-    · rcases h a ha b hb hab with h | h
-      · exact h.1.ne
-      · exact h.1.ne'
-    · rcases h a ha b hb (fun hab => by rw [hab] at hlt; exact lt_irrefl _ hlt) with h | h
-      · exact h.2
-      · exact absurd h.1 (lt_asymm hlt)
+  simp only [IsNonNestingPlacement, IsRelChain, nestRel]
+  grind
 
 /-- Reflecting the column order turns the non-nesting order into the
 increasing order. -/

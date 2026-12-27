@@ -136,17 +136,11 @@ theorem narayanaPolynomial_deriv_lag_rec (m n : ℕ) :
           (narayanaPolynomial m (n + 1)).derivative := by
   ext k
   rw [add_mul, sub_mul, mul_assoc, mul_assoc]
-  rcases k with _ | _ | k
+  rcases k with _ | k
   · simp
-  · rw [coeff_C_mul, coeff_narayanaPolynomial_deriv_lag_rec m n 1 one_ne_zero]
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative, sq,
-      mul_assoc, coeff_X_mul_zero]
-    ring
-  · rw [coeff_C_mul, coeff_narayanaPolynomial_deriv_lag_rec m n (k + 2) (by lia)]
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative, sq,
-      mul_assoc]
-    push_cast
-    ring
+  · rw [coeff_C_mul, coeff_narayanaPolynomial_deriv_lag_rec m n (k + 1) k.succ_ne_zero]
+    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative, sq, mul_assoc]
+    rcases k with _ | k <;> simp [coeff_X_mul, coeff_derivative] <;> ring
 
 /- The common factorial scale used in the pure recurrence. -/
 private def narayanaPureRecScale (m n k : ℕ) : ℝ :=

@@ -230,19 +230,14 @@ theorem rootMultiplicity_schurSzegoComp {n m l : ℕ} {f g : ℝ[X]} {a b : ℝ}
     (hf : f.natDegree = n) (hg : g.natDegree = n) (ha : a ≠ 0) (hb : b ≠ 0)
     (hm : f.rootMultiplicity a = m) (hl : g.rootMultiplicity b = l) (hn : n ≤ m + l) :
     (schurSzegoComp n f g).rootMultiplicity (-(a * b)) = m + l - n := by
-  rcases eq_or_ne f 0 with rfl | hf0
-  · have hn0 : n = 0 := by rw [← hf, natDegree_zero]
-    subst hn0
-    have hl0 : l = 0 := by rw [← hl, eq_C_of_natDegree_eq_zero hg, rootMultiplicity_C]
-    rw [rootMultiplicity_zero] at hm
-    simp [← hm, hl0, schurSzegoComp_zero_left]
-  rcases eq_or_ne g 0 with rfl | hg0
-  · have hn0 : n = 0 := by rw [← hg, natDegree_zero]
+  by_cases h : f = 0 ∨ g = 0
+  · have hn0 : n = 0 := by rcases h with rfl | rfl <;> simp_all
     subst hn0
     have hm0 : m = 0 := by rw [← hm, eq_C_of_natDegree_eq_zero hf, rootMultiplicity_C]
-    rw [rootMultiplicity_zero] at hl
-    simp [← hl, hm0, schurSzegoComp_zero_right]
-  obtain ⟨R, hR, hRx⟩ := exists_schurSzegoComp_eq_X_sub_C_pow_mul hf0 hg0 hf hg ha hb hm hl hn
+    have hl0 : l = 0 := by rw [← hl, eq_C_of_natDegree_eq_zero hg, rootMultiplicity_C]
+    rcases h with rfl | rfl <;> simp [hm0, hl0, schurSzegoComp_zero_left, schurSzegoComp_zero_right]
+  rw [not_or] at h
+  obtain ⟨R, hR, hRx⟩ := exists_schurSzegoComp_eq_X_sub_C_pow_mul h.1 h.2 hf hg ha hb hm hl hn
   rw [hR]
   exact rootMultiplicity_X_sub_C_pow_mul_of_eval_ne_zero hRx _
 

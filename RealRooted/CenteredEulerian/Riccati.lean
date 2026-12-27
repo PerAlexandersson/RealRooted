@@ -136,24 +136,19 @@ lemma constantCoeff_gSeries (c : ℝ) : constantCoeff (gSeries c) = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_gSeries, polynomial_zero, Polynomial.eval_one]
 
 lemma riccati_gSeries (c : ℝ) : Riccati c (gSeries c) := by
-  have hf := constantCoeff_fS
-  have hfs := hasSubst_of_cc_zero hf
+  have hfs := hasSubst_of_cc_zero constantCoeff_fS
   set Y := (rescale c eulerS).subst fS with hY
-  have hcc : (C c : ℝ⟦X⟧) * C (1 / 2 : ℝ) = C (c / 2) := by rw [← map_mul]; ring_nf
+  have hcc : (C c : ℝ⟦X⟧) * C (1 / 2 : ℝ) = C (c / 2) := by rw [← map_mul, mul_one_div]
   have hDY : D Y = C (c / 2) * (Y ^ 2 + 1) * invqS := by
     rw [hY, derivative_subst (R := ℝ) hfs, derivative_rescale, derivative_eulerS, derivative_fS,
       map_mul (rescale c), map_add, map_pow, map_one, rescale_C', ← coe_substAlgHom hfs,
       map_mul, map_mul, map_add, map_pow, map_one, coe_substAlgHom hfs,
-      subst_C' _ hf, subst_C' _ hf, ← hcc]
+      subst_C' _ constantCoeff_fS, subst_C' _ constantCoeff_fS, ← hcc]
     ring
-  have hq := qS_ode
-  rw [map_neg, map_one] at hq
-  have hsq := qS_sq
-  have hinv := qS_mul_invqS
-  unfold Riccati
-  rw [gSeries, ← hY, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
+  have hq : (1 - X ^ 2) * D qS = -X * qS := by simpa using qS_ode
+  rw [Riccati, gSeries, ← hY, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
   linear_combination Y * hq + (1 - X ^ 2) * qS * hDY +
-    C (c / 2) * (1 - X ^ 2) * (Y ^ 2 + 1) * hinv - C (c / 2) * Y ^ 2 * hsq
+    C (c / 2) * (1 - X ^ 2) * (Y ^ 2 + 1) * qS_mul_invqS - C (c / 2) * Y ^ 2 * qS_sq
 
 lemma riccati_one_add_X : Riccati 1 (1 + X) := by
   unfold Riccati

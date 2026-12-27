@@ -452,22 +452,9 @@ theorem IsPFPolynomial.reciprocalShift {D : ℕ} {p : ℝ[X]}
 theorem reciprocalShift_succ_eq_X_mul {D : ℕ} {p : ℝ[X]}
     (hdegree : p.natDegree ≤ D) :
     reciprocalShift (D + 1) p = X * reciprocalShift D p := by
-  ext i
-  cases i with
-  | zero =>
-      rw [reciprocalShift, Polynomial.coeff_reflect, Polynomial.revAt_zero,
-        coeff_X_mul_zero]
-      exact coeff_eq_zero_of_natDegree_lt (by lia)
-  | succ i =>
-      rw [reciprocalShift, Polynomial.coeff_reflect, coeff_X_mul,
-        reciprocalShift, Polynomial.coeff_reflect]
-      by_cases hi : i ≤ D
-      · simp_all
-      · have hDi : D < i := by lia
-        rw [Polynomial.revAt_eq_self_of_lt hDi,
-          Polynomial.revAt_eq_self_of_lt (by lia : D + 1 < i + 1),
-          coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hdegree hDi),
-          coeff_eq_zero_of_natDegree_lt (by lia)]
+  rw [reciprocalShift_eq_X_pow_mul_reverse hdegree,
+    reciprocalShift_eq_X_pow_mul_reverse (hdegree.trans (Nat.le_succ D)), ← mul_assoc,
+    ← pow_succ', show D + 1 - p.natDegree = D - p.natDegree + 1 by lia]
 
 /-- Multiplication by `X + 1` preserves the polynomial PF cone. -/
 theorem isPFPolynomial_mul_X_add_one {p : ℝ[X]}

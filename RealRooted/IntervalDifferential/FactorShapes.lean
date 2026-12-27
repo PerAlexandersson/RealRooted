@@ -69,19 +69,7 @@ theorem real_pair_sq_le_of_disk (a b : ℝ)
       ((((X - C a) ^ 2 + C (b ^ 2) : ℝ[X]).map (algebraMap ℝ ℂ)).eval c = 0) →
         Complex.normSq c ≤ 13 / 3) :
     a ^ 2 + b ^ 2 ≤ 13 / 3 := by
-  let c : ℂ := ⟨a, b⟩
-  have hceq : c = (a : ℂ) + (b : ℂ) * Complex.I := Complex.mk_eq_add_mul_I a b
-  have heval :
-      (((X - C a) ^ 2 + C (b ^ 2) : ℝ[X]).map (algebraMap ℝ ℂ)).eval c =
-        (c - (a : ℂ)) ^ 2 + (b : ℂ) ^ 2 := by
-    simp
-  have hc : ((((X - C a) ^ 2 + C (b ^ 2) : ℝ[X]).map (algebraMap ℝ ℂ)).eval c = 0) := by
-    rw [heval, hceq]
-    calc
-      ((a : ℂ) + (b : ℂ) * Complex.I - (a : ℂ)) ^ 2 + (b : ℂ) ^ 2 =
-          (b : ℂ) ^ 2 * (Complex.I ^ 2 + 1) := by ring
-      _ = 0 := by rw [Complex.I_sq]; ring
-  have hb := hroot c hc
-  simpa only [c, Complex.normSq_mk, pow_two] using hb
+  have hb := hroot ⟨a, b⟩ (by simp [Complex.ext_iff, pow_two])
+  simpa only [Complex.normSq_mk, pow_two] using hb
 
 end RealRooted.IntervalDifferential

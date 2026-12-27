@@ -208,16 +208,12 @@ theorem intervalIntegrable_truncated_mul_deriv {γ : ℝ → ℂ} {f : ℂ → �
     (h_bd : ∀ t : ℝ, ε < ‖γ t - z₀‖ → ‖f (γ t)‖ ≤ M) :
     IntervalIntegrable (fun t => if ‖γ t - z₀‖ > ε then f (γ t) * deriv γ t else 0)
       MeasureTheory.volume a b := by
-  refine (hderiv_int.norm.const_mul M).mono_fun h_aesm
-    (Filter.Eventually.of_forall fun t => ?_)
-  -- β-reduce the two sides of the a.e. bound
-  change ‖if ‖γ t - z₀‖ > ε then f (γ t) * deriv γ t else 0‖ ≤ ‖M * ‖deriv γ t‖‖
-  by_cases h_far : ‖γ t - z₀‖ > ε
-  · rw [ite_eq_left h_far, norm_mul]
-    calc ‖f (γ t)‖ * ‖deriv γ t‖
-        ≤ M * ‖deriv γ t‖ := mul_le_mul_of_nonneg_right (h_bd t h_far) (norm_nonneg _)
-      _ ≤ ‖M * ‖deriv γ t‖‖ := le_abs_self _
-  · rw [ite_eq_right h_far, norm_zero]
+  refine (hderiv_int.norm.const_mul M).mono_fun h_aesm (.of_forall fun t => ?_)
+  dsimp only
+  split_ifs with h_far
+  · rw [norm_mul]
+    exact (mul_le_mul_of_nonneg_right (h_bd t h_far) (norm_nonneg _)).trans (le_abs_self _)
+  · rw [norm_zero]
     positivity
 
 /-- The `ε`-truncated order-`k` polar integrand is interval-integrable: off the `ε`-ball it is

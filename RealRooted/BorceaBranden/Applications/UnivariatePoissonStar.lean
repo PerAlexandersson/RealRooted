@@ -391,21 +391,13 @@ theorem not_preservesPF_affine_of_neg {c b : ℝ} (hc : c < 0) (hb : 0 < b)
     (a : ℝ) :
     ¬PreservesPF c (C a + C b * X) := by
   intro hpres
-  have hden : 0 < -(c * b) := neg_pos.mpr (mul_neg_of_neg_of_pos hc hb)
+  have hden : 0 < -(c * b) := by nlinarith
   obtain ⟨N, hN⟩ := exists_nat_gt (a / (-(c * b)))
-  have hscaled := mul_lt_mul_of_pos_right hN hden
-  rw [div_mul_cancel₀ a hden.ne'] at hscaled
-  have hnegative : a + c * b * N < 0 := by nlinarith
-  have hpow : IsPFPolynomial ((X : ℝ[X]) ^ N) := isPFPolynomial_X.pow N
-  have hcoeff := (hpres (X ^ N) hpow).hasNonnegCoeffs N
+  have hcoeff := (hpres (X ^ N) (isPFPolynomial_X.pow N)).hasNonnegCoeffs N
   rw [starC_affine_X_pow] at hcoeff
-  have hnonneg : 0 ≤ a + c * b * N := by
-    rw [coeff_add, coeff_C_mul, coeff_C_mul, coeff_X_pow,
-      coeff_X_pow] at hcoeff
-    have hne : ¬N = N + 1 := Nat.ne_of_lt (Nat.lt_succ_self N)
-    simp only [hne, ite_false, ite_true, mul_zero, zero_add, mul_one] at hcoeff
-    exact hcoeff
-  exact (not_lt_of_ge hnonneg) hnegative
+  simp only [coeff_add, coeff_C_mul, coeff_X_pow] at hcoeff
+  simp at hcoeff
+  nlinarith [(div_lt_iff₀ hden).mp hN]
 
 /-- Exact negative-parameter PF classification: only nonnegative constants
 can be fixed left factors preserving every finite PF polynomial. -/

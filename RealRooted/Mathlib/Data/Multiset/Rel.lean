@@ -48,17 +48,11 @@ private theorem rel_uncross_min_cons {α : Type*} [LinearOrder α]
     (hrel : Multiset.Rel R (a ::ₘ as) (b ::ₘ bs)) :
     R a b ∧ Multiset.Rel R as bs := by
   obtain ⟨d, ds, hdb, hds, heq⟩ := Multiset.rel_cons_right.mp hrel
-  rcases Multiset.cons_eq_cons.mp heq with hsame | hswap
-  · rcases hsame with ⟨rfl, rfl⟩
-    exact ⟨hdb, hds⟩
-  · rcases hswap with ⟨_, cs, has, hds'⟩
-    subst as
-    subst ds
-    obtain ⟨c, ts, hac, hct, rfl⟩ := Multiset.rel_cons_left.mp hds
-    have had : a ≤ d := ha d (by simp)
-    have hbc : b ≤ c := hb c (by simp)
-    obtain ⟨hab, hdc⟩ := huncross had hbc hac hdb
-    exact ⟨hab, Multiset.Rel.cons hdc hct⟩
+  rcases Multiset.cons_eq_cons.mp heq with ⟨rfl, rfl⟩ | ⟨_, cs, rfl, rfl⟩
+  · exact ⟨hdb, hds⟩
+  · obtain ⟨c, ts, hac, hct, rfl⟩ := Multiset.rel_cons_left.mp hds
+    obtain ⟨hab, hdc⟩ := huncross (ha d (by simp)) (hb c (by simp)) hac hdb
+    exact ⟨hab, .cons hdc hct⟩
 
 /-- A sorted multiset with head `a` and tail `as` decomposes accordingly. -/
 private theorem sort_eq_cons_aux {α : Type*} [LinearOrder α] {s : Multiset α} {a : α}

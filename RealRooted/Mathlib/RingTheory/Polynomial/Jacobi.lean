@@ -771,18 +771,9 @@ private lemma leading_choose_succ_degree (n : ℕ) (α β : ℝ) :
         Ring.choose (n + α + β + n) n := by
   have hfirst := succ_mul_choose_succ (2 * n + α + β + 1) n
   have hsecond := sub_mul_choose_add_one (2 * n + α + β) n
-  have hfirst' :
-      (n + 1) * Ring.choose (2 * n + α + β + 2) (n + 1) =
-        (2 * n + α + β + 2) * Ring.choose (2 * n + α + β + 1) n := by
-    convert hfirst using 1 <;> ring_nf
-  have hsecond' :
-      (n + α + β + 1) * Ring.choose (2 * n + α + β + 1) n =
-        (2 * n + α + β + 1) * Ring.choose (2 * n + α + β) n := by
-    convert hsecond using 1; ring
-  ring_nf at hfirst' hsecond' ⊢
-  linear_combination
-    (n + α + β + 1) * hfirst' +
-      ((2 : ℝ) * n + α + β + 2) * hsecond'
+  rw [show (n : ℝ) + 1 + α + β + (n + 1) = 2 * n + α + β + 1 + 1 by ring,
+    show (n : ℝ) + α + β + n = 2 * n + α + β by ring]
+  linear_combination (n + α + β + 1) * hfirst + ((2 : ℝ) * n + α + β + 2) * hsecond
 
 private lemma leading_scale_succ_degree (n : ℕ) (α β : ℝ) :
     (n + 1) * (n + α + β + 1) *

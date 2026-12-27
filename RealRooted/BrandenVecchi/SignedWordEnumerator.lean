@@ -198,18 +198,7 @@ theorem isSignedWord_map_iff {q p q' p' n : ℕ}
     IsSignedWord n (mapSignedWord e.toEmbedding w) ↔ IsSignedWord n w := by
   cases n with
   | zero => simp
-  | succ n =>
-      rw [isSignedWord_succ_iff, isSignedWord_succ_iff]
-      constructor
-      · intro hw i
-        rcases hw i with hne | hnegative
-        · left
-          exact fun heq => hne (congrArg e heq)
-        · exact Or.inr ((hneg _).mp hnegative)
-      · intro hw i
-        rcases hw i with hne | hnegative
-        · exact Or.inl (fun heq => hne (e.injective heq))
-        · exact Or.inr ((hneg _).mpr hnegative)
+  | succ n => simp [isSignedWord_succ_iff, SignedAdjacent, mapSignedWord, hneg, e.injective.eq_iff]
 
 /-- Mapping a word and transporting every letter weight preserves its word
 weight. -/

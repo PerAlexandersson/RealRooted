@@ -77,19 +77,10 @@ private theorem natDegree_prod_affine_pow_le_total
     (∏ i ∈ s,
       (Polynomial.C (a i) + Polynomial.C (b i) * Polynomial.X) ^ e i).natDegree ≤
       ∑ i ∈ s, e i := by
-  classical
-  apply (Polynomial.natDegree_prod_le s fun i =>
-    (Polynomial.C (a i) + Polynomial.C (b i) * Polynomial.X) ^ e i).trans
-  apply Finset.sum_le_sum
-  intro i hi
-  have hlin :
-      (Polynomial.C (a i) +
-        Polynomial.C (b i) * Polynomial.X).natDegree ≤ 1 := by
-    apply (Polynomial.natDegree_add_le _ _).trans
-    exact max_le (by simp)
-      ((Polynomial.natDegree_C_mul_le (b i) Polynomial.X).trans
-        Polynomial.natDegree_X_le)
-  simpa using Polynomial.natDegree_pow_le_of_le (e i) hlin
+  refine (Polynomial.natDegree_prod_le s _).trans (Finset.sum_le_sum fun i _ => ?_)
+  refine (Polynomial.natDegree_pow_le_of_le _ (m := 1) ?_).trans_eq (mul_one _)
+  rw [add_comm]
+  exact Polynomial.natDegree_linear_le
 
 /-- An affine-line restriction has univariate degree at most the total degree
 of the multivariate polynomial. -/

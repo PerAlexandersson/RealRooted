@@ -248,16 +248,11 @@ theorem isLimitOfZeros_bandedSymbol_iff_of_simple_roots {r s : ℕ} (Q : ℂ[X])
     Complex.IsLimitOfZeros
         (fun n t => (laurentSection (bandedSymbol Q r) n).charpoly.eval t) t₀ ↔
       ‖w ⟨r - 1, by lia⟩‖ = ‖w ⟨r, by lia⟩‖ := by
-  constructor
-  · intro hlim
-    by_contra htie
-    have hgap : ‖w ⟨r - 1, by lia⟩‖ < ‖w ⟨r, by lia⟩‖ :=
-      lt_of_le_of_ne (hmono (by change r - 1 ≤ r; lia)) htie
-    obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_bandedSymbol_of_modulus_gap Q hN hr hs
-      hQ t₀ w hinj hf hmono hgap
-    obtain ⟨n, hn, t, ht, hzero⟩ := (he.and (hlim δ hδ)).exists
-    exact hn t ht hzero
-  · exact isLimitOfZeros_bandedSymbol_of_simple_modulus_tie Q hN hr hs hQ t₀ w hinj hf hmono
+  refine ⟨fun hlim => by_contra fun htie => ?_,
+    isLimitOfZeros_bandedSymbol_of_simple_modulus_tie Q hN hr hs hQ t₀ w hinj hf hmono⟩
+  obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_bandedSymbol_of_modulus_gap Q hN hr hs hQ t₀ w hinj hf
+    hmono (lt_of_le_of_ne (hmono (Fin.mk_le_mk.2 (Nat.sub_le r 1))) htie)
+  exact (he.and (hlim δ hδ)).exists.elim fun n ⟨hn, t, ht, hz⟩ => hn t ht hz
 
 /-- At simple-root parameters of arbitrary bands, subsequential zero limits
 are exactly the same central modulus ties as liminf zero limits. -/

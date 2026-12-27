@@ -136,21 +136,17 @@ theorem rootMultiplicity_lt_of_ode
     (A : ℕ → K[X]) (d : ℕ) (r : K) {p : K[X]} (hp : p ≠ 0)
     (hode : ∑ j ∈ Finset.range (d + 1), A j * derivative^[j] p = 0)
     (hA : (A d).eval r ≠ 0) : p.rootMultiplicity r < d := by
-  rcases rootMultiplicity_lt_or_indicial_eq_zero A d d r hp hode
-      (fun j hj hdj => by
-        have hjd : j = d := by have := Finset.mem_range.mp hj; lia
-        subst j
-        simp) with h | h
-  · exact h
-  have hfilter : (Finset.range (d + 1)).filter (d ≤ ·) = {d} := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
-    lia
-  rw [hfilter] at h
-  simp only [Finset.sum_singleton, Nat.sub_self, taylor_coeff_zero] at h
-  have hz : (p.rootMultiplicity r).descFactorial d = 0 :=
-    Nat.cast_eq_zero.mp ((mul_eq_zero.mp h).resolve_left hA)
-  exact Nat.descFactorial_eq_zero_iff_lt.mp hz
+  refine (rootMultiplicity_lt_or_indicial_eq_zero A d d r hp hode fun j hj hdj => ?_).elim id
+    fun h => ?_
+  · obtain rfl := le_antisymm (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hdj
+    simp
+  · have hfilter : (Finset.range (d + 1)).filter (d ≤ ·) = {d} := by
+      ext
+      simp [le_antisymm_iff]
+    rw [hfilter] at h
+    simp only [Finset.sum_singleton, Nat.sub_self, taylor_coeff_zero] at h
+    exact Nat.descFactorial_eq_zero_iff_lt.mp
+      (Nat.cast_eq_zero.mp ((mul_eq_zero.mp h).resolve_left hA))
 
 /-- The singular-point identity for any nonzero polynomial solution of a
 second-order equation, without dividing by the derivative of its leading coefficient. -/

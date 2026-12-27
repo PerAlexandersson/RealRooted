@@ -274,20 +274,13 @@ theorem isRealRooted_and_hasRootsNonpos_of_isRealRooted_gammaTransform_of_natDeg
     (hp_ne : (gammaTransform d γ) ≠ 0) (hp_splits : (gammaTransform d γ).Splits)
     (hp_nonpos : HasRootsNonpos (gammaTransform d γ)) :
     (γ ≠ 0 ∧ γ.Splits) ∧ HasRootsNonpos γ := by
-  let q : ℝ[X] := gammaTransform (2 * γ.natDegree) γ
-  have hq0 : q ≠ 0 := by
-    intro hq_zero
-    have hγ0 : γ = 0 :=
-      (gammaTransform_eq_zero_iff_of_natDegree_le
-        (d := 2 * γ.natDegree) (γ := γ) (by lia)).mp (by lia)
-    simp_all
-  have hqdvd : q ∣ gammaTransform d γ := by
-    simpa [q] using gammaTransform_minimal_dvd (d := d) (γ := γ) hγdeg
-  have hq_rr : (q ≠ 0 ∧ q.Splits) := isRealRooted_of_dvd hp_ne hp_splits hq0 hqdvd
-  have hq_nonpos : HasRootsNonpos q := hasRootsNonpos_of_dvd hp_nonpos hp_ne hqdvd hq0
-  simpa [q] using
-    (isRealRooted_and_hasRootsNonpos_of_isRealRooted_gammaTransform_minimal
-      (γ := γ) hq_rr.1 hq_rr.2 hq_nonpos)
+  have hγ0 : γ ≠ 0 := fun h ↦ hp_ne (by simp [h])
+  have hq0 : gammaTransform (2 * γ.natDegree) γ ≠ 0 := fun hq ↦
+    hγ0 ((gammaTransform_eq_zero_iff_of_natDegree_le (d := 2 * γ.natDegree) (by lia)).mp hq)
+  have hqdvd := gammaTransform_minimal_dvd (d := d) hγdeg
+  have hq_rr := isRealRooted_of_dvd hp_ne hp_splits hq0 hqdvd
+  exact isRealRooted_and_hasRootsNonpos_of_isRealRooted_gammaTransform_minimal hq_rr.1 hq_rr.2
+    (hasRootsNonpos_of_dvd hp_nonpos hp_ne hqdvd hq0)
 
 /-- Gamma-polynomial real-rootedness criterion: if `p` has gamma-polynomial
 `γ` in ambient degree `d`, then `γ` is real-rooted with nonpositive roots if

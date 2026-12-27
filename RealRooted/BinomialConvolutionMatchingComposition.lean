@@ -121,19 +121,13 @@ theorem matchingDerivativeMap_comp_exponentialSubstitution {a : ℝ} (ha : a ≠
     (matchingDerivativeMap a b).comp (ExponentialRows.exponentialSubstitution h) =
       ExponentialRows.exponentialSubstitution (PowerSeries.C a * h + PowerSeries.C b * h ^ 2) := by
   rw [matchingDerivativeMap_eq_exponentialSubstitution ha]
-  let Q : PowerSeries ℝ := ((C a * X + C b * X ^ 2 : ℝ[X]) : PowerSeries ℝ)
-  have hQ : PowerSeries.constantCoeff Q = 0 := by
+  have hQ : PowerSeries.constantCoeff ((C a * X + C b * X ^ 2 : ℝ[X]) : PowerSeries ℝ) = 0 := by
     change (C a * X + C b * X ^ 2 : ℝ[X]).coeff 0 = 0
     simp
-  have hsub : Q.subst h = PowerSeries.C a * h + PowerSeries.C b * h ^ 2 := by
-    dsimp only [Q]
-    rw [PowerSeries.subst_coe (PowerSeries.HasSubst.of_constantCoeff_zero' hh)]
-    simp only [map_add, map_mul, map_pow, aeval_C, aeval_X]
-    rfl
-  apply LinearMap.ext
-  intro p
-  change ExponentialRows.exponentialSubstitution Q
-    (ExponentialRows.exponentialSubstitution h p) = _
-  rw [← ExponentialRows.exponentialSubstitution_subst hh hQ, hsub]
+  refine LinearMap.ext fun p => ?_
+  rw [LinearMap.comp_apply, ← ExponentialRows.exponentialSubstitution_subst hh hQ,
+    PowerSeries.subst_coe (PowerSeries.HasSubst.of_constantCoeff_zero' hh)]
+  simp only [map_add, map_mul, map_pow, aeval_C, aeval_X]
+  rfl
 
 end RealRooted

@@ -187,17 +187,13 @@ theorem hyperbolicKernel_pde (d : ℝ) :
       Z * (4 + PowerSeries.C (C (4 * d + 6)) * Z) *
         parameterDerivative (hyperbolicKernel d) +
       PowerSeries.C (C (2 * d)) * Z * hyperbolicKernel d := by
-  rw [derivative_derivative_hyperbolicKernel,
-    derivative_derivative_sinhSquarePolynomialSeries,
-    derivative_sinhSquarePolynomialSeries_sq,
-    parameterDerivative_parameterDerivative_hyperbolicKernel,
-    parameterDerivative_hyperbolicKernel]
-  simp only [map_mul, map_add, map_one, map_ofNat]
-  have h₀ := hyperbolicKernel_shift d
+  rw [parameterDerivative_parameterDerivative_hyperbolicKernel]
+  simp only [derivative_derivative_hyperbolicKernel, parameterDerivative_hyperbolicKernel,
+    derivative_derivative_sinhSquarePolynomialSeries, derivative_sinhSquarePolynomialSeries_sq,
+    map_mul, map_add, map_one, map_ofNat]
   have h₁ := hyperbolicKernel_shift (d + 1)
-  rw [show d + 1 + 1 = d + 2 by ring] at h₁
-  linear_combination (2 * PowerSeries.C (C d) * Z) * h₀ +
-    (4 * PowerSeries.C (C d) * (PowerSeries.C (C d) + 1) * Z ^ 2 *
-      sinhSquarePolynomialSeries) * h₁
+  rw [add_assoc, one_add_one_eq_two] at h₁
+  linear_combination (2 * PowerSeries.C (C d) * Z) * hyperbolicKernel_shift d +
+    (4 * PowerSeries.C (C d) * (PowerSeries.C (C d) + 1) * Z ^ 2 * sinhSquarePolynomialSeries) * h₁
 
 end RealRooted.TuranHurwitz

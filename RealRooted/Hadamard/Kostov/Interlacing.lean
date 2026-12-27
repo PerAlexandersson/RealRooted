@@ -466,20 +466,10 @@ lemma interlace_of_between {k : ℕ} (z : Fin k → ℝ) (u : Fin (k + 1) → �
     (hu : StrictMono u) (hbet : ∀ i : Fin k, ∃ l, u i.castSucc < z l ∧ z l < u i.succ) :
     ∀ i, u i.castSucc < z i ∧ z i < u i.succ := by
   choose σ hσ using hbet
-  have hσm : StrictMono σ := by
-    intro i i' hii'
-    have h1 := (hσ i).2
-    have h2 := (hσ i').1
-    have h3 : u i.succ ≤ u i'.castSucc := hu.monotone (Fin.succ_le_castSucc_iff.mpr hii')
-    exact hz.lt_iff_lt.mp (by linarith)
-  have hid : σ = id := by
-    have hs : Function.Surjective σ := Finite.surjective_of_injective hσm.injective
-    have := Subsingleton.elim (StrictMono.orderIsoOfSurjective σ hσm hs) (OrderIso.refl _)
-    funext i
-    exact congrArg (fun e : Fin k ≃o Fin k => e i) this
+  have hσm : StrictMono σ := fun i i' hii' ↦ hz.lt_iff_lt.mp (by
+    linarith [(hσ i).2, (hσ i').1, hu.monotone (Fin.succ_le_castSucc_iff.mpr hii')])
   intro i
-  have := hσ i
-  rwa [hid] at this
+  simpa [hσm.apply_eq] using hσ i
 
 end Kostov
 end RealRooted

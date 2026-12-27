@@ -98,19 +98,13 @@ theorem MvUpperHalfPlaneStable.invertVariable {τ : Type*} {P : MvPolynomial (Op
 theorem map_invertVariable {R S τ : Type*} [CommRing R] [CommRing S] (f : R →+* S) (d : ℕ)
     (P : MvPolynomial (Option τ) R) :
     MvPolynomial.map f (invertVariable d P) = invertVariable d (MvPolynomial.map f P) := by
-  have hsq : ∀ Q : MvPolynomial (Option τ) R,
+  have hsq (Q : MvPolynomial (Option τ) R) :
       MvPolynomial.optionEquivLeft S τ (MvPolynomial.map f Q) =
         (MvPolynomial.optionEquivLeft R τ Q).map (MvPolynomial.map f) := by
-    intro Q
-    have h : (MvPolynomial.optionEquivLeft S τ).toRingHom.comp (MvPolynomial.map f) =
-        (Polynomial.mapRingHom (MvPolynomial.map f)).comp
-          (MvPolynomial.optionEquivLeft R τ).toRingHom := by
-      apply MvPolynomial.ringHom_ext
-      · intro r
-        simp
-      · intro i
-        cases i <;> simp
-    exact RingHom.congr_fun h Q
+    induction Q using MvPolynomial.induction_on with
+    | C r => simp
+    | add p q hp hq => simp [hp, hq]
+    | mul_X p i hp => cases i <;> simp [hp]
   apply (MvPolynomial.optionEquivLeft S τ).injective
   rw [hsq, invertVariable, invertVariable, AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply,
     hsq, ← reflect_map, Polynomial.map_comp, Polynomial.map_neg, Polynomial.map_X]

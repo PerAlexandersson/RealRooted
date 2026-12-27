@@ -49,16 +49,10 @@ theorem preservesAffineRealRooted_of_preservesRealRootedOrZero
     (hpres : PreservesRealRootedOrZero (starCLinearMap c f)) :
     PreservesAffineRealRooted c f := by
   intro a b
-  let g : ℝ[X] := C a + C b * X
-  change (starC c f g).Splits
-  by_cases hg0 : g = 0
+  by_cases hg0 : C a + C b * X = 0
   · rw [hg0, starC_zero_right]
     exact Polynomial.Splits.zero
-  · have hgs : g.Splits := Polynomial.Splits.of_natDegree_le_one (by
-      dsimp only [g]
-      refine (natDegree_add_le _ _).trans (max_le (by simp) ?_)
-      exact natDegree_mul_le.trans (by simp))
-    rcases hpres g ⟨hg0, hgs⟩ with hzero | hs
+  · rcases hpres _ ⟨hg0, .of_natDegree_le_one (by compute_degree)⟩ with hzero | hs
     · rw [starCLinearMap_apply] at hzero
       rw [hzero]
       exact Polynomial.Splits.zero

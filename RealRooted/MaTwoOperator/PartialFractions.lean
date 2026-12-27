@@ -184,18 +184,13 @@ theorem natDegree_add_one_and_hasPosLeadingCoeff_sum_C_mul_divByMonic {g : ℝ[X
       HasPosLeadingCoeff (∑ u ∈ g.roots.toFinset, C (c u) * (g /ₘ (X - C u))) := by
   have hcard : g.roots.toFinset.card = g.natDegree := by
     rw [Multiset.toFinset_card_of_nodup hgn, hgs.natDegree_eq_card_roots]
-  have hne : g.roots.toFinset.Nonempty := Finset.card_pos.1 (by lia)
   have hsum : 0 < ∑ u ∈ g.roots.toFinset, c u := Finset.sum_pos (fun u hu =>
-    hc u ((mem_roots hg.ne_zero).1 (Multiset.mem_toFinset.1 hu))) hne
+    hc u ((mem_roots hg.ne_zero).1 (Multiset.mem_toFinset.1 hu))) (Finset.card_pos.1 (by lia))
   have hcoeff := coeff_sum_C_mul_divByMonic hdeg g.roots.toFinset c
   have hpos : 0 < g.leadingCoeff * ∑ u ∈ g.roots.toFinset, c u := mul_pos hg hsum
-  have hnat : (∑ u ∈ g.roots.toFinset, C (c u) * (g /ₘ (X - C u))).natDegree =
-      g.natDegree - 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero (natDegree_sum_C_mul_divByMonic_le g _ c)
-      (hcoeff ▸ hpos.ne')
-  refine ⟨by lia, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hnat, hcoeff]
-  exact hpos
+  have hnat := natDegree_eq_of_le_of_coeff_ne_zero (natDegree_sum_C_mul_divByMonic_le g _ c)
+    (hcoeff ▸ hpos.ne')
+  exact ⟨by lia, by rwa [HasPosLeadingCoeff, leadingCoeff, hnat, hcoeff]⟩
 
 /-- The Lagrange construction with positive weights on the roots of `g` has degree
 `deg g - 1`. -/

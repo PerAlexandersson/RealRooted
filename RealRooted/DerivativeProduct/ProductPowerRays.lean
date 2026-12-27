@@ -90,18 +90,12 @@ theorem not_splits_assocProduct_level_self_of_empty
     ¬ (assocProduct a w (g - C r) (g - C r)).Splits := by
   intro hs
   have hloc := isRealRootedIn_of_splits_assocProduct_self ha hw hA (level_ne_zero hg r) hs
-  have hz : (assocProduct a w (g - C r) (g - C r)).roots = 0 := by
-    apply Multiset.eq_zero_of_forall_notMem
-    intro x hx
-    have := hloc.mem_of_mem_roots hx
-    rwa [hW] at this
-  have hd := natDegree_derivProduct hw hA (assocCoeff_zero _ _)
-    (assocCoeff_nonneg ha.le hA) (level_ne_zero hg r) (level_ne_zero hg r)
-  have hc := hs.natDegree_eq_card_roots
-  rw [hz, Multiset.card_zero] at hc
-  change (assocProduct a w (g - C r) (g - C r)).natDegree = _ at hd
-  rw [hd, natDegree_sub_C] at hc
-  exact hg (by lia)
+  have hz : (assocProduct a w (g - C r) (g - C r)).roots = 0 :=
+    Multiset.eq_zero_of_forall_notMem fun x hx => by simpa [hW] using hloc.mem_of_mem_roots hx
+  have hd : (assocProduct a w (g - C r) (g - C r)).natDegree = _ :=
+    natDegree_derivProduct hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA)
+      (level_ne_zero hg r) (level_ne_zero hg r)
+  exact hg (by simpa [hz, hd] using hs.natDegree_eq_card_roots)
 
 /-- The degree-two criterion when the admissible set is empty. A nonempty source cannot
 satisfy its quadratic part. -/

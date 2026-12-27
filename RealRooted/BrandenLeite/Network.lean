@@ -280,20 +280,15 @@ theorem networkPathWeightFrom_one_eq_networkShift {R : Type*} [CommSemiring R]
     networkPathWeightFrom weights (n + 1) 1 s =
       networkPathWeight (networkShift weights) s := by
   unfold networkPathWeightFrom networkPathWeight
-  apply Finset.prod_congr rfl
-  intro t _
+  refine Finset.prod_congr rfl fun t _ => ?_
   by_cases ht : t ∈ s
   · simp [ht]
-  · rw [ite_eq_right ht, ite_eq_right ht]
-    have hbefore : horizontalBefore s t ≤ t.val := horizontalBefore_le s t
-    have hsub : t.val - horizontalBefore s t ≤ n :=
-      (Nat.sub_le _ _).trans (Nat.le_of_lt t.isLt)
-    have hpos : 0 < n - (t.val - horizontalBefore s t) :=
-      Nat.sub_pos_of_lt ((Nat.sub_le _ _).trans_lt t.isLt)
-    rw [Nat.succ_sub hsub]
-    simp only [networkShift, Nat.succ_sub_one]
-    rw [Nat.sub_add_cancel (Nat.succ_le_iff.mpr hpos)]
-    simp [Nat.add_comm]
+  · have hbefore := horizontalBefore_le s t
+    have := t.isLt
+    simp only [ht, ite_false, networkShift]
+    rw [Nat.add_comm 1]
+    congr 2
+    lia
 
 private theorem networkPathWeightFrom_succ_map {R : Type*} [CommSemiring R]
     (weights : ℕ → ℕ → R) (n k : ℕ) {length : ℕ} (s : Finset (Fin length)) :
@@ -361,19 +356,8 @@ private theorem networkPathsFrom_eq_powersetCard_of_le_left {n k j : ℕ}
       (Finset.univ : Finset (Fin (n - k))).powersetCard (j - k) := by
   by_cases hjn : j ≤ n
   · exact networkPathsFrom_eq_powersetCard hkj hjn
-  · ext s
-    rw [networkPathsFrom, ite_eq_right (fun h => hjn h.2)]
-    simp only [Finset.mem_powersetCard]
-    constructor
-    · simp
-    · intro hs
-      exfalso
-      have hcard : s.card ≤ n - k := by
-        calc
-          s.card ≤ (Finset.univ : Finset (Fin (n - k))).card := Finset.card_le_card hs.1
-          _ = n - k := Fintype.card_fin _
-      rw [hs.2] at hcard
-      lia
+  · rw [networkPathsFrom, ite_eq_right fun h => hjn h.2, eq_comm, Finset.powersetCard_eq_empty]
+    simpa using (by lia : n - k < j - k)
 
 private theorem networkPathSumFrom_succ_target {R : Type*} [CommSemiring R]
     (weights : ℕ → ℕ → R) {n k : ℕ} (hkn : k ≤ n) (r : ℕ) :

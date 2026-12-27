@@ -61,14 +61,10 @@ theorem largestRoot_convolution_pinching_mono
   have hdeg (c : ℝ) : ((X - C c) * h).natDegree + 1 ≤ n := by
     rw [natDegree_mul (X_sub_C_ne_zero c) hh.ne_zero, natDegree_X_sub_C]
     lia
-  have h₁ := largestRoot_convolution_mul_X_sub_C_mono (hpos μ)
-    ((Splits.X_sub_C μ).mul hhs) hr hrs hrn (hdeg μ) hμν
-  have h₂ := largestRoot_convolution_mul_X_sub_C_mono (hpos ν)
-    ((Splits.X_sub_C ν).mul hhs) hr hrs hrn (hdeg ν) hμν
-  have hcomm : (X - C ν) * ((X - C μ) * h) =
-      (X - C μ) * ((X - C ν) * h) := by ring
-  rw [hcomm] at h₁
-  simpa only [pow_two, mul_assoc] using h₁.trans h₂
+  have key (c : ℝ) := largestRoot_convolution_mul_X_sub_C_mono (hpos c)
+    ((Splits.X_sub_C c).mul hhs) hr hrs hrn (hdeg c) hμν
+  simpa only [pow_two, mul_assoc] using
+    ((key μ).trans_eq (by rw [mul_left_comm])).trans (key ν)
 
 /-- Replacing the smaller selected root by the larger selected root bounds the
 original convolution from above. -/

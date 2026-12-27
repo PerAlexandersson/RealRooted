@@ -50,19 +50,11 @@ private lemma neg_inv_roots_pos_mem_max {p : ℝ[X]}
     (∀ x ∈ p.roots.map (fun r : ℝ => -r⁻¹), 0 < x) ∧
       -s⁻¹ ∈ p.roots.map (fun r : ℝ => -r⁻¹) ∧
       ∀ x ∈ p.roots.map (fun r : ℝ => -r⁻¹), x ≤ -s⁻¹ := by
-  have hsneg := hneg s hs
-  refine ⟨?_, Multiset.mem_map.mpr ⟨s, hs, rfl⟩, ?_⟩
-  · rintro x hx
+  refine ⟨fun x hx => ?_, Multiset.mem_map.mpr ⟨s, hs, rfl⟩, fun x hx => ?_⟩ <;>
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
-    rw [neg_pos, inv_eq_one_div]
-    exact div_neg_of_pos_of_neg one_pos (hneg r hr)
-  · rintro x hx
-    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
-    have hrneg := hneg r hr
-    have hrs : r ≤ s := by linarith [hmin r hr]
-    have hidentity : (r⁻¹ - s⁻¹) * (r * s) = s - r := by field_simp [hrneg.ne, hsneg.ne]
-    rw [neg_le_neg_iff]
-    nlinarith [mul_pos_of_neg_of_neg hrneg hsneg]
+  · simpa using hneg r hr
+  · rw [neg_le_neg_iff, inv_le_inv_of_neg (hneg s hs) (hneg r hr)]
+    linarith [hmin r hr]
 
 /-- Ratios of a least-magnitude negative root to all other roots lie in `[0, 1]`. -/
 private lemma erased_root_ratios_mem_unit_interval {p : ℝ[X]}

@@ -578,15 +578,9 @@ theorem posComboPairHasCommonInterleaver_of_adjacent_natDegree_le_two
     (hgdeg : g.natDegree ≤ 2) :
     ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h := by
   rcases Nat.lt_or_ge f.natDegree g.natDegree with hlt | hge
-  · have hsucc : g.natDegree = f.natDegree + 1 := by lia
-    have hfdeg : f.natDegree ≤ 1 := by lia
-    exact
-      posComboNoCommonSuccDegreePairHasCommonInterleaver_of_natDegree_le_one
-        hf_pos hg_pos hfg hsucc hfdeg
-  · have hsame : g.natDegree = f.natDegree := by lia
-    have hfdeg : f.natDegree ≤ 2 := by lia
-    exact
-      posComboSameDegreePairHasCommonInterleaver_of_natDegree_le_two
-        hf_pos hg_pos hfg hsame hfdeg
+  · exact posComboNoCommonSuccDegreePairHasCommonInterleaver_of_natDegree_le_one
+      hf_pos hg_pos hfg (by lia) (by lia)
+  · exact posComboSameDegreePairHasCommonInterleaver_of_natDegree_le_two
+      hf_pos hg_pos hfg (by lia) (by lia)
 
 end RealRooted

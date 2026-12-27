@@ -66,20 +66,16 @@ theorem positivePrefixPolynomial_identity (N : ℕ) (hN : N ≠ 0) :
       PowerSeries.C (C ((N : ℝ) ^ 2)) +
         PowerSeries.C (C (2 * (N : ℝ) ^ 2)) * PowerSeries.X +
         PowerSeries.C (C ((N : ℝ) ^ 2 + 1)) * PowerSeries.X ^ 2 := by
-  have hNreal : (N : ℝ) ≠ 0 := by exact_mod_cast hN
   have hm : PowerSeries.mk (positivePrefixPolynomial N) =
-      PowerSeries.C (C ((N : ℝ) ^ 2)) *
-        PowerSeries.mk (fun n =>
-          (polynomial 1 2 (1 + 1 / (N : ℝ) ^ 2) n).comp (X + C 2)) := by
+      PowerSeries.C (C ((N : ℝ) ^ 2)) * PowerSeries.mk (fun n =>
+        (polynomial 1 2 (1 + 1 / (N : ℝ) ^ 2) n).comp (C 1 * X + C 2)) := by
     ext n
-    simp only [positivePrefixPolynomial, PowerSeries.coeff_mk, PowerSeries.coeff_C_mul]
-  have hident := affineDenominator_mul_mk 1 2 (1 + 1 / (N : ℝ) ^ 2) 1 2
-  simp only [C_1, one_mul] at hident
-  rw [hm, mul_left_comm, hident]
-  have he : (N : ℝ) ^ 2 * (1 + 1 / (N : ℝ) ^ 2) = (N : ℝ) ^ 2 + 1 := by field_simp [hNreal]
+    simp only [positivePrefixPolynomial, PowerSeries.coeff_mk, PowerSeries.coeff_C_mul, C_1,
+      one_mul]
+  rw [hm, mul_left_comm, affineDenominator_mul_mk]
+  have he : (N : ℝ) ^ 2 * (1 + 1 / (N : ℝ) ^ 2) = (N : ℝ) ^ 2 + 1 := by field_simp
   simp only [numerator, mul_add, mul_one, ← mul_assoc, ← map_mul, he]
-  congr 2
-  ring
+  ring_nf
 
 /-- Every coefficient of the scaled and translated family is a nonnegative integer. -/
 theorem positivePrefixPolynomial_coeff (N : ℕ) (hN : N ≠ 0) (n k : ℕ) :

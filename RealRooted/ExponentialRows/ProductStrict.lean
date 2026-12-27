@@ -58,19 +58,13 @@ theorem insertionRow_strictInterl_cubic {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) 
     let w := markedBlockWeights (C a * X ^ 2 + C b * X ^ 3)
     StrictInterl (insertionRow w n) (insertionRow w (n + 1)) ∧
       ∀ x, ¬ ((insertionRow w n).IsRoot x ∧ (insertionRow w (n + 1)).IsRoot x) := by
-  by_cases hb0 : b = 0
-  · subst b
-    simpa [blockProduct_eq] using insertionRow_strictInterl_of_blockProduct ha
+  rcases hb.eq_or_lt with rfl | hbp
+  · simpa [blockProduct_eq] using insertionRow_strictInterl_of_blockProduct ha
       (ρ := fun _ => 1) (fun _ => zero_lt_one) (fun _ _ _ => le_rfl) 0 n
-  · have hbp : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
-    have he : C b * blockProduct (fun _ => a / b) 1 =
-        C a * X ^ 2 + C b * X ^ 3 := by
+  · have he : C b * blockProduct (fun _ => a / b) 1 = C a * X ^ 2 + C b * X ^ 3 := by
       simp only [blockProduct_eq, prod_range_one]
-      calc
-        _ = C (b * (a / b)) * X ^ 2 + C b * X ^ 3 := by
-          simp only [map_mul]
-          ring
-        _ = _ := by rw [mul_div_cancel₀ a hb0]
+      linear_combination
+        X ^ 2 * (by rw [← C_mul, mul_div_cancel₀ a hbp.ne'] : C b * C (a / b) = C a)
     simpa only [he] using insertionRow_strictInterl_of_blockProduct hbp
       (ρ := fun _ => a / b) (fun _ => div_pos ha hbp) (fun _ _ _ => le_rfl) 1 n
 

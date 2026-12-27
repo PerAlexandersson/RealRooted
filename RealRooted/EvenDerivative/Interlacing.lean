@@ -64,18 +64,12 @@ private theorem im_ratio_evenDerivativeTest_nonpos (hc0 : c 0 = 1) {m : ℕ}
     (hsplit : (evenDerivativeTest c (m + 1)).Splits) {z : ℂ} (hz : 0 < z.im) :
     ((complexify (evenDerivativeTest c m)).eval z /
       (complexify (evenDerivativeTest c (m + 1))).eval z).im ≤ 0 := by
-  have hder := congrArg (fun q => (complexify q).eval z) (derivative_evenDerivativeTest (c := c) m)
-  simp only [complexify, eval_mul, eval_C, Polynomial.map_mul,
-    Polynomial.map_C, Complex.ofRealHom_eq_coe] at hder
   have hlog := logDeriv_complexify_im_neg hsplit (evenDerivativeTest_ne_zero hc0 _)
     (by rw [natDegree_evenDerivativeTest hc0]; lia) hz
-  have hne : ((m + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero m
   have : (complexify (evenDerivativeTest c m)).eval z =
       (1 / ((m + 1 : ℕ) : ℝ) : ℝ) *
         (complexify (evenDerivativeTest c (m + 1))).derivative.eval z := by
-    simp only [complexify] at hlog ⊢
-    rw [Polynomial.derivative_map, hder]
-    push_cast
+    simp [complexify, Polynomial.derivative_map, derivative_evenDerivativeTest]
     field_simp
   rw [this, mul_div_assoc]
   exact im_real_mul_nonpos _ _ (by positivity) hlog.le

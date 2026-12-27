@@ -134,16 +134,12 @@ theorem natDegree_regularizedKernelRow_le_row
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro q hiq
   rw [coeff_regularizedKernelRow]
-  split
-  next _ =>
-    apply Matrix.pow_mul_apply_eq_zero_of_lt_add_of_strictLower_lower
+  split_ifs
+  · exact Matrix.pow_mul_apply_eq_zero_of_lt_add_of_strictLower_lower
       (Matrix.strictLowerPart (G * H)) G
-    · intro a b hab
-      exact Matrix.strictLowerPart_apply_eq_zero_of_le _
-        (Fin.mk_le_mk.mpr hab)
-    · exact hG
-    · simpa using hiq
-  next _ => rfl
+      (fun a b hab => Matrix.strictLowerPart_apply_eq_zero_of_le _ (Fin.mk_le_mk.mpr hab)) hG
+      (by simpa using hiq)
+  · rfl
 
 /-- If the lower product has zero diagonal, regularization changes nothing and
 the row is the kernel row from `KernelRow`. -/

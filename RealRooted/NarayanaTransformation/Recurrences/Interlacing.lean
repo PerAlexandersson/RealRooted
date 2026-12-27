@@ -24,17 +24,11 @@ theorem narayanaPolynomial_no_common_root (m : ℕ) :
       ¬ (narayanaPolynomial m n).IsRoot r := by
   intro n
   induction n with
-  | zero =>
-      simp
+  | zero => simp
   | succ n ih =>
       intro r hr₂ hr₁
       have hr_ne : r ≠ 1 := fun h => (narayanaPolynomial_eval_one_pos m (n + 1)).ne' (h ▸ hr₁)
-      have : (C ((n : ℝ) + 2 * m + 2) * narayanaPolynomial m (n + 2)).eval r =
-          (C ((2 * n : ℝ) + 2 * m + 3) * ((1 + X) * narayanaPolynomial m (n + 1)) -
-            C ((n : ℝ) + 1) * ((1 - X) ^ 2 * narayanaPolynomial m n)).eval r :=
-        congrArg (eval r) (narayanaPolynomial_pure_rec m n)
-      simp only [eval_mul, eval_C, eval_sub, eval_add, eval_pow, eval_one, eval_X] at this
-      rw [hr₂, hr₁] at this
+      have h := congrArg (eval r) (narayanaPolynomial_pure_rec m n)
       have : (1 - r) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr (Ne.symm hr_ne))
       have : ((n : ℝ) + 1) ≠ 0 := by positivity
       simp_all

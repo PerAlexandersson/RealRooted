@@ -43,20 +43,16 @@ theorem principalSubmatrix_charpoly_interlaces {n : ℕ}
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (hA : A.IsHermitian) (i : Fin (n + 1)) :
     Interlaces (A.submatrix i.succAbove i.succAbove).charpoly A.charpoly := by
-  set B := A.submatrix i.succAbove i.succAbove
-  have hB : B.IsHermitian := hA.submatrix i.succAbove
+  have hB := hA.submatrix i.succAbove
   have hint := cauchy_interlacing ℝ A hA i
-  exact
-    ⟨⟨A.charpoly_monic.ne_zero, hA.splits_charpoly⟩,
-      ⟨B.charpoly_monic.ne_zero, hB.splits_charpoly⟩,
-      by simp [charpoly_natDegree_eq_dim],
-      List.ofFn fun k : Fin (n + 1) => sortedEigenvalues A hA k.rev,
-      List.ofFn fun k : Fin n => sortedEigenvalues B hB k.rev,
-      pairwise_ofFn_sortedEigenvalues_rev A hA, pairwise_ofFn_sortedEigenvalues_rev B hB,
-      coe_ofFn_sortedEigenvalues_rev A hA, coe_ofFn_sortedEigenvalues_rev B hB,
-      listInterlaces_of_interleaves_of_length (by simp)
-        (List.interleaves_ofFn_odd.2
-          ⟨fun k => by simpa [Fin.rev_succ] using (hint k.rev).2,
-            fun k => by simpa [Fin.rev_castSucc] using (hint k.rev).1⟩)⟩
+  exact ⟨⟨A.charpoly_monic.ne_zero, hA.splits_charpoly⟩,
+    ⟨(charpoly_monic _).ne_zero, hB.splits_charpoly⟩, by simp [charpoly_natDegree_eq_dim],
+    List.ofFn fun k : Fin (n + 1) => sortedEigenvalues A hA k.rev,
+    List.ofFn fun k : Fin n => sortedEigenvalues _ hB k.rev,
+    pairwise_ofFn_sortedEigenvalues_rev A hA, pairwise_ofFn_sortedEigenvalues_rev _ hB,
+    coe_ofFn_sortedEigenvalues_rev A hA, coe_ofFn_sortedEigenvalues_rev _ hB,
+    listInterlaces_of_interleaves_of_length (by simp) (List.interleaves_ofFn_odd.2
+      ⟨fun k => by simpa [Fin.rev_succ] using (hint k.rev).2,
+        fun k => by simpa [Fin.rev_castSucc] using (hint k.rev).1⟩)⟩
 
 end RealRooted
