@@ -40,28 +40,21 @@ theorem lowerSpan_mono (b : ι → M) {i j : ι} (hij : i < j) :
   rintro _ ⟨k, hki, rfl⟩
   exact ⟨k, hki.trans hij, rfl⟩
 
+/-- Strict lower spans compare when generators differ by lower-span remainders. -/
+private theorem lowerSpan_le_of_sub_mem {b d : ι → M}
+    (hbd : ∀ i, b i - d i ∈ lowerSpan (R := R) d i) (i : ι) :
+    lowerSpan (R := R) b i ≤ lowerSpan (R := R) d i := by
+  refine Submodule.span_le.mpr ?_
+  rintro _ ⟨j, hji, rfl⟩
+  simpa using (lowerSpan (R := R) d i).add_mem (lowerSpan_mono (R := R) d hji (hbd j))
+    (Submodule.subset_span ⟨j, hji, rfl⟩ : d j ∈ lowerSpan (R := R) d i)
+
 /-- Two mutually unitriangular families have the same strict lower spans. -/
 theorem lowerSpan_eq_of_unitriangular {b d : ι → M}
     (hbd : ∀ i, b i - d i ∈ lowerSpan (R := R) d i)
     (hdb : ∀ i, d i - b i ∈ lowerSpan (R := R) b i) (i : ι) :
-    lowerSpan (R := R) b i = lowerSpan (R := R) d i := by
-  apply le_antisymm
-  · apply Submodule.span_le.mpr
-    rintro _ ⟨j, hji, rfl⟩
-    change b j ∈ lowerSpan (R := R) d i
-    have hrem := lowerSpan_mono (R := R) d hji (hbd j)
-    have hgen : d j ∈ lowerSpan (R := R) d i :=
-      Submodule.subset_span ⟨j, hji, rfl⟩
-    simpa only [sub_add_cancel] using
-      (lowerSpan (R := R) d i).add_mem hrem hgen
-  · apply Submodule.span_le.mpr
-    rintro _ ⟨j, hji, rfl⟩
-    change d j ∈ lowerSpan (R := R) b i
-    have hrem := lowerSpan_mono (R := R) b hji (hdb j)
-    have hgen : b j ∈ lowerSpan (R := R) b i :=
-      Submodule.subset_span ⟨j, hji, rfl⟩
-    simpa only [sub_add_cancel] using
-      (lowerSpan (R := R) b i).add_mem hrem hgen
+    lowerSpan (R := R) b i = lowerSpan (R := R) d i :=
+  le_antisymm (lowerSpan_le_of_sub_mem hbd i) (lowerSpan_le_of_sub_mem hdb i)
 
 /-- A triangular linear map preserves every strict lower span. -/
 theorem IsTriangularOn.mapsTo_lowerSpan {f : M →ₗ[R] M} {b : ι → M}

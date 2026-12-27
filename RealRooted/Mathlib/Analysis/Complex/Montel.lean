@@ -39,22 +39,15 @@ private theorem lipschitzOnWith_closedBall_of_norm_le {F : ℂ → ℂ} {c : ℂ
     (hM : ∀ z ∈ ball c (2 * r), ‖F z‖ ≤ M) :
     LipschitzOnWith (Real.toNNReal (M / (r / 2))) F (closedBall c r) := by
   have hsub : closedBall c r ⊆ ball c (2 * r) := closedBall_subset_ball (by linarith)
-  have hd : ∀ z ∈ closedBall c r, ‖deriv F z‖ ≤ M / (r / 2) := by
-    intro z hz
-    have hzc : closedBall z (r / 2) ⊆ ball c (2 * r) := by
-      intro w hw
-      have h₁ := mem_closedBall.mp hz
-      have h₂ := mem_closedBall.mp hw
-      rw [mem_ball]
-      linarith [dist_triangle w z c]
-    exact Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by positivity)
-      (hF.diffContOnCl_ball hzc) fun w hw => hM w (hzc (sphere_subset_closedBall hw))
-  apply LipschitzOnWith.of_dist_le_mul
-  intro z hz w hw
-  rw [dist_eq_norm, dist_eq_norm]
-  exact ((convex_closedBall c r).norm_image_sub_le_of_norm_deriv_le
+  refine (convex_closedBall c r).lipschitzOnWith_of_nnNorm_deriv_le
     (fun x hx => (hF x (hsub hx)).differentiableAt (isOpen_ball.mem_nhds (hsub hx)))
-    hd hw hz).trans (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal _) (norm_nonneg _))
+    fun z hz => ?_
+  have hzc : closedBall z (r / 2) ⊆ ball c (2 * r) :=
+    closedBall_subset_ball' (by linarith [mem_closedBall.mp hz])
+  rw [← norm_toNNReal]
+  exact Real.toNNReal_le_toNNReal
+    (Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (by positivity)
+      (hF.diffContOnCl_ball hzc) fun w hw => hM w (hzc (sphere_subset_closedBall hw)))
 
 /-- A uniformly bounded holomorphic sequence on `ball c (2 * r)` has a subsequence converging
 locally uniformly on `ball c r` to a holomorphic function. -/

@@ -151,18 +151,13 @@ theorem interl_weightedSum_right_of_nonneg :
   | [], h, _, _, _ => by
       simp [interl_zero_left]
   | (a, p) :: l, h, hnonneg, hinterl, hnn => by
-      have htail_nonneg : ∀ ap ∈ l, 0 ≤ ap.1 :=
-        fun ap hap => hnonneg ap (by simp [hap])
-      have htail_nn : ∀ ap ∈ l, HasNonnegCoeffs ap.2 :=
-        fun ap hap => hnn ap (by simp [hap])
+      obtain ⟨ha, hnonneg'⟩ := List.forall_mem_cons.1 hnonneg
+      obtain ⟨hp, hinterl'⟩ := List.forall_mem_cons.1 hinterl
+      obtain ⟨hnp, hnn'⟩ := List.forall_mem_cons.1 hnn
       simpa [weightedSum_cons] using
-        interl_add_left_of_common_right_of_nonneg
-          (Interl.C_mul_left_of_nonneg (hinterl (a, p) (by simp))
-            (hnonneg (a, p) (by simp)))
-          (interl_weightedSum_right_of_nonneg l h htail_nonneg
-            (fun ap hap => hinterl ap (by simp [hap])) htail_nn)
-          (hasNonnegCoeffs_C_mul (hnonneg (a, p) (by simp)) (hnn (a, p) (by simp)))
-          (HasNonnegCoeffs.weightedSum l htail_nonneg htail_nn)
+        interl_add_left_of_common_right_of_nonneg (Interl.C_mul_left_of_nonneg hp ha)
+          (interl_weightedSum_right_of_nonneg l h hnonneg' hinterl' hnn')
+          (hasNonnegCoeffs_C_mul ha hnp) (HasNonnegCoeffs.weightedSum l hnonneg' hnn')
 
 theorem factorialHadamardProduct_weightedSum_left :
     ∀ (l : List (ℝ × ℝ[X])) (p : ℝ[X]),

@@ -632,21 +632,16 @@ theorem mapDomain_sigma_fst_le {σ : Type*} [Finite σ]
     (m.mapDomain Sigma.fst) i ≤ κ i := by
   classical
   let := Fintype.ofFinite σ
-  rw [Finsupp.mapDomain, Finsupp.sum_apply]
+  rw [Finsupp.mapDomain, Finsupp.sum_fintype _ _ (by simp),
+    Finsupp.finsetSum_apply]
   simp only [Finsupp.single_apply]
-  change (∑ x ∈ m.support, if x.fst = i then m x else 0) ≤ κ i
   calc
-    (∑ x ∈ m.support, if x.fst = i then m x else 0) ≤
-        ∑ x ∈ m.support, if x.fst = i then 1 else 0 :=
+    (∑ x : PolarizedSource κ, if x.fst = i then m x else 0) ≤
+        ∑ x : PolarizedSource κ, if x.fst = i then 1 else 0 :=
       Finset.sum_le_sum fun x _ => by split_ifs <;> simp_all
-    _ ≤ ∑ x : PolarizedSource κ, if x.fst = i then 1 else 0 :=
-      Finset.sum_le_sum_of_subset (Finset.subset_univ _)
     _ = κ i := by
-      rw [Fintype.sum_sigma, Finset.sum_eq_single i]
-      · simp
-      · intro j hj hji
-        simp [hji]
-      · simp
+      rw [Fintype.sum_sigma]
+      simp [apply_ite Finset.card]
 
 /-- Aggregate a multiaffine exponent vector across each polarized block. -/
 noncomputable def diagonalDegreeBoxIndexGeneral

@@ -243,22 +243,9 @@ lemma mMat_zero_one {n : ℕ} (hn : 2 ≤ n) : mMat n 0 = 0 ∧ mMat n 1 = 0 := 
   have h := X_sq_mul_polynomial n
   have e1 := congrArg (Polynomial.eval 1) h
   have e2 := congrArg (Polynomial.eval (-1)) h
-  rw [Polynomial.eval_mul, polynomial_eval_one hn, mul_zero, Polynomial.eval_finsetSum] at e1
-  rw [Polynomial.eval_mul, polynomial_eval_neg_one hn, mul_zero, Polynomial.eval_finsetSum] at e2
-  have split : ∀ c : ℝ,
-      ∑ j ∈ Finset.range (n + 3), (Polynomial.C (mMat n j) * polynomial j).eval c =
-        mMat n 0 + mMat n 1 * c + ∑ j ∈ Finset.range (n + 1),
-          mMat n (j + 2) * (polynomial (j + 2)).eval c := by
-    intro c
-    rw [Finset.sum_range_succ', Finset.sum_range_succ']
-    simp [polynomial_zero, polynomial_one]
-    ring
-  rw [split] at e1 e2
-  have z1 : ∑ j ∈ Finset.range (n + 1), mMat n (j + 2) * (polynomial (j + 2)).eval 1 = 0 :=
-    Finset.sum_eq_zero (fun j _ => by rw [polynomial_eval_one (by lia), mul_zero])
-  have z2 : ∑ j ∈ Finset.range (n + 1), mMat n (j + 2) * (polynomial (j + 2)).eval (-1) = 0 :=
-    Finset.sum_eq_zero (fun j _ => by rw [polynomial_eval_neg_one (by lia), mul_zero])
-  rw [z1] at e1; rw [z2] at e2
+  simp [Polynomial.eval_finsetSum, Finset.sum_range_succ', polynomial_zero, polynomial_one,
+    polynomial_eval_one, polynomial_eval_neg_one, polynomial_eval_one hn,
+    polynomial_eval_neg_one hn] at e1 e2
   constructor <;> linarith
 
 /-- The matrix `R_{ij}` of multiplication by `c²` in the basis `r_j = p_{j+2}/(c²-1)`. -/

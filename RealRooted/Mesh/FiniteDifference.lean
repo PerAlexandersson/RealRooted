@@ -320,24 +320,15 @@ private theorem strictInterl_of_stable_same_degree_lc {f g : ℝ[X]}
 private theorem meshGE_rootPolynomial_of_chain (rs : List ℝ) {α : ℝ}
     (hα : 0 ≤ α) (hgap : rs.IsChain (fun a b : ℝ => a + α ≤ b)) :
     (rootPolynomial (rs : Multiset ℝ)).MeshGE α := by
-  have htrans : Trans (fun a b : ℝ => a + α ≤ b)
-      (fun a b : ℝ => a + α ≤ b) (fun a b : ℝ => a + α ≤ b) :=
-    ⟨by intro a b c hab hbc; linarith⟩
-  have hpair : rs.Pairwise (fun a b : ℝ => a + α ≤ b) :=
-    @List.IsChain.pairwise ℝ (fun a b : ℝ => a + α ≤ b) rs htrans hgap
   have hsorted : rs.Pairwise (· ≤ ·) :=
-    hpair.imp (by intro a b hab; linarith)
+    List.isChain_iff_pairwise.1 (hgap.imp fun a b h => by linarith)
   have hsort : (rootPolynomial (rs : Multiset ℝ)).roots.sort (· ≤ ·) = rs := by
-    rw [roots_rootPolynomial]
-    apply List.Perm.eq_of_pairwise' (Multiset.pairwise_sort _ _) hsorted
-    exact Multiset.coe_eq_coe.mp (Multiset.sort_eq _ _)
-  refine ⟨rootPolynomial_splits _, hα, ?_⟩
-  intro i hi
+    rw [roots_rootPolynomial, Multiset.coe_sort, List.mergeSort_eq_self]
+    simpa using hsorted
+  refine ⟨rootPolynomial_splits _, hα, fun i hi => ?_⟩
   rw [hsort] at hi ⊢
-  have hstep := List.isChain_iff_getElem.mp hgap i hi
-  simpa [List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem (by lia : i < rs.length),
-    List.getElem?_eq_getElem hi, Option.getD_some] using hstep
+  simpa [List.getD_eq_getElem, hi, (by lia : i < rs.length)] using
+    List.isChain_iff_getElem.mp hgap i hi
 
 private theorem meshGE_roots_chain {p : ℝ[X]} {β : ℝ} (hp : p.MeshGE β) :
     (p.roots.sort (· ≤ ·)).IsChain (fun a b : ℝ => a + β ≤ b) := by

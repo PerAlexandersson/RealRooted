@@ -47,14 +47,9 @@ private theorem map_prod_rational_rule
         C l * X * (T (∏ j ∈ s, (X + C (r j)))).derivative +
         ∑ j ∈ s, (C b * X - C (d * r j)) *
           T (∏ k ∈ s.erase j, (X + C (r k))) := by
-  rw [hstep, X_mul_derivative_prod_X_add_C, map_sub, Polynomial.linearMap_C_mul, map_sum]
-  have hder : (∏ j ∈ s, (X + C (r j))).derivative =
-      ∑ j ∈ s, ∏ k ∈ s.erase j, (X + C (r k)) := by
-    simp only [Polynomial.derivative_prod_finset, derivative_add, derivative_X,
-      derivative_C, add_zero, mul_one]
-  rw [hder, map_sum]
-  simp only [Polynomial.linearMap_C_mul, mul_sum, sub_mul, sum_sub_distrib,
-    map_add, map_mul, mul_sub, mul_assoc]
+  rw [hstep, X_mul_derivative_prod_X_add_C, derivative_prod_finset]
+  simp [mul_sub, sub_mul, mul_sum, sum_sub_distrib, mul_assoc, Polynomial.linearMap_C_mul,
+    ← nsmul_eq_mul]
   ring
 
 /-- Adjoin the derivative to a finite deletion family and apply Liu–Wang.

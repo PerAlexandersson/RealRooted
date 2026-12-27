@@ -194,22 +194,14 @@ lemma listInterlaces_of_listAlternates_append_zero :
     ss.length + 1 = rs.length →
     ListAlternates rs (ss ++ [0]) →
     ListInterlaces ss rs
-  | [], [_], _, halt => by
-    simp only [ListAlternates, List.nil_append, ListInterlaces] at halt ⊢
+  | [], [_], _, _ => by simp [ListInterlaces]
   | s :: _, _ :: [], hlen, _ => by simp at hlen
   | s :: ss', r₁ :: r₂ :: rs', hlen, halt => by
-    simp only [ListAlternates, List.cons_append] at halt
-    obtain ⟨hr₁s, htail_inter⟩ := halt
-    match ss', rs' with
-    | [], [] =>
-      simp only [ListInterlaces, List.nil_append] at htail_inter ⊢
-      lia
-    | s' :: ss'', rs'' =>
-      simp only [ListInterlaces, List.cons_append] at htail_inter
-      obtain ⟨hsr₂, hr₂s', htail'⟩ := htail_inter
-      refine ⟨hr₁s, hsr₂, ?_⟩
-      exact listInterlaces_of_listAlternates_append_zero (s' :: ss'') (r₂ :: rs'')
-        (by simp_all) (by simp only [ListAlternates, List.cons_append]; lia)
+    rcases ss' with _ | ⟨s', ss''⟩
+    · rcases rs' with _ | _ <;> simp_all [ListInterlaces, ListAlternates]
+    · have ih := listInterlaces_of_listAlternates_append_zero (s' :: ss'') (r₂ :: rs')
+        (by simp_all) (by simp_all [ListAlternates, ListInterlaces])
+      simp_all [ListInterlaces, ListAlternates]
 
 private lemma listInterlaces_of_listAlternates_append_right
     {ss qs : List ℝ} {uR : ℝ}
