@@ -38,22 +38,16 @@ private def closedCoeff (n k : ℕ) : ℝ :=
 private theorem coeff_row_eq (n k : ℕ) : (row n).coeff k = closedCoeff n k := by
   rw [row, coeff_reflect, closedCoeff]
   by_cases hk : k ≤ n
-  · rw [revAt_le hk, coeff_narayanaDiagonal, ite_eq_left hk]
-    simp only [one_mul]
-    rw [show n - (n - k) = k by lia,
-      show n + 1 - (n - k) = k + 1 by lia]
+  · rw [revAt_le hk, coeff_narayanaDiagonal, ite_eq_left hk, one_mul,
+      show n - (n - k) = k by lia, show n + 1 - (n - k) = k + 1 by lia]
     have hb : ((k : ℝ) + 1) * (k.choose (n - k) : ℝ) =
         ((k + 1).choose (n - k + 1) : ℝ) * ((n - k : ℕ) + 1) := by
       exact_mod_cast Nat.add_one_mul_choose_eq k (n - k)
-    have hk' : (k : ℝ) + 1 ≠ 0 := by positivity
-    have hn' : (n - k : ℕ) + (1 : ℝ) ≠ 0 := by positivity
     field_simp
     linear_combination ((k + 1).choose (n - k) : ℝ) * hb
-  · rw [revAt_eq_self_of_lt (by lia), coeff_narayanaDiagonal, ite_eq_right hk]
-    simp only [one_mul]
-    rw [Nat.sub_eq_zero_of_le (by lia : n ≤ k),
-      Nat.choose_eq_zero_of_lt (by lia : 0 < k)]
-    simp
+  · simp [revAt_eq_self_of_lt (by lia : n < k), coeff_narayanaDiagonal, hk,
+      Nat.sub_eq_zero_of_le (by lia : n ≤ k), Nat.choose_eq_zero_iff]
+    lia
 
 private def factorialCoeff (k : ℕ) (u v : ℤ) : ℚ :=
   k.factorial * (k + 1).factorial * reciprocalFactorial (u - 1) * reciprocalFactorial u *

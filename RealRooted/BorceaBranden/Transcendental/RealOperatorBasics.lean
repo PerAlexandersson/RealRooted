@@ -69,21 +69,13 @@ theorem complexificationMvLinearMap_complexify
     (T : MvPolynomial σ ℝ →ₗ[ℝ] MvPolynomial σ ℝ)
     (p : MvPolynomial σ ℝ) :
     complexificationMvLinearMap T (complexifyMv p) = complexifyMv (T p) := by
-  let lhs : MvPolynomial σ ℝ →ₗ[ℝ] MvPolynomial σ ℂ :=
-    (complexificationMvLinearMap T).restrictScalars ℝ |>.comp
-      (complexifyMvLinearFull σ)
-  let rhs : MvPolynomial σ ℝ →ₗ[ℝ] MvPolynomial σ ℂ :=
-    (complexifyMvLinearFull σ).comp T
-  have hmaps : lhs = rhs := by
-    apply (MvPolynomial.basisMonomials σ ℝ).ext
-    intro m
-    change complexificationMvLinearMap T
-        (complexifyMv (MvPolynomial.monomial m 1)) =
-      complexifyMv (T (MvPolynomial.monomial m 1))
-    rw [show complexifyMv (MvPolynomial.monomial m 1) =
-        MvPolynomial.monomial m 1 by simp [complexifyMv]]
-    exact complexificationMvLinearMap_monomial_one T m
-  exact LinearMap.congr_fun hmaps p
+  refine LinearMap.congr_fun
+    (f := ((complexificationMvLinearMap T).restrictScalars ℝ).comp (complexifyMvLinearFull σ))
+    (g := (complexifyMvLinearFull σ).comp T)
+    ((MvPolynomial.basisMonomials σ ℝ).ext fun m => ?_) p
+  change complexificationMvLinearMap T (complexifyMv (MvPolynomial.monomial m 1)) =
+    complexifyMv (T (MvPolynomial.monomial m 1))
+  simp [complexifyMv]
 
 private theorem signedInvFactorial_eq_realSignedInvFactorial
     (α : σ →₀ ℕ) :

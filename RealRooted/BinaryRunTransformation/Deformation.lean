@@ -78,20 +78,9 @@ theorem comp_binaryRunTransform_eq_sum_range
     (binaryRunTransform n p).comp (X + 1) =
       ∑ m ∈ Finset.range (n + 1),
         C (p.coeff m) * (binaryRunPolynomial n m).comp (X + 1) := by
-  rw [binaryRunTransform, Polynomial.basisTransform, Polynomial.sum_def]
-  change (Polynomial.compRingHom (X + 1))
-      (∑ m ∈ p.support, C (p.coeff m) * binaryRunPolynomial n m) = _
-  rw [map_sum]
-  simp_rw [map_mul, Polynomial.coe_compRingHom_apply, C_comp]
-  apply Finset.sum_subset
-  · intro m hm
-    rw [Finset.mem_range]
-    exact Nat.lt_succ_of_le <|
-      (Polynomial.le_natDegree_of_ne_zero
-        (Polynomial.mem_support_iff.mp hm)).trans hp
-  · intro m hmrange hmsupport
-    rw [Polynomial.notMem_support_iff.mp hmsupport]
-    simp
+  rw [binaryRunTransform, Polynomial.basisTransform,
+    Polynomial.sum_over_range' _ (by simp) _ (Nat.lt_succ_of_le hp)]
+  simp [C_comp]
 
 /-- Fixed-range expansion of the shifted deformation.  This form exposes its
 polynomial dependence on the scaling parameter. -/
@@ -128,20 +117,10 @@ theorem contDiff_shiftedBinaryRunDeformation_eval_prod
     ContDiff ℝ ∞
       (fun z : ℝ × ℝ =>
         (shiftedBinaryRunDeformation n p z.1).eval z.2) := by
-  rw [show (fun z : ℝ × ℝ =>
-      (shiftedBinaryRunDeformation n p z.1).eval z.2) =
-      fun z => ∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * z.1 ^ m) *
-          ((binaryRunPolynomial n m).comp (X + 1)).eval z.2 by
-    funext z
-    rw [shiftedBinaryRunDeformation_eq_sum_range hp,
-      Polynomial.eval_finsetSum]
-    simp]
-  apply ContDiff.sum
-  intro m _
-  exact (contDiff_const.mul (contDiff_fst.pow m)).mul
-    ((Polynomial.contDiff_aeval
-      ((binaryRunPolynomial n m).comp (X + 1)) ∞).comp contDiff_snd)
+  simp_rw [shiftedBinaryRunDeformation_eq_sum_range hp, Polynomial.eval_finsetSum,
+    Polynomial.eval_mul, Polynomial.eval_C]
+  exact ContDiff.sum fun m _ => (contDiff_const.mul (contDiff_fst.pow m)).mul
+    ((Polynomial.contDiff_aeval ((binaryRunPolynomial n m).comp (X + 1)) ∞).comp contDiff_snd)
 
 /-- Evaluation of the spatial derivative of the shifted deformation is jointly
 smooth in the scaling parameter and the polynomial variable. -/

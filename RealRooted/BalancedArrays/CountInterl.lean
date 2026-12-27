@@ -178,18 +178,13 @@ private theorem countP_le_of_getD_le :
       L.getD l 0 ≤ x → L.countP (fun r => x < r) ≤ l
   | [], _, _, _, hl, _ => by simp at hl
   | a :: L, 0, x, hL, _, hx => by
-      simp only [List.getD_cons_zero] at hx
-      rw [List.pairwise_cons] at hL
-      have h0 : L.countP (fun r => x < r) = 0 :=
-        List.countP_eq_zero.mpr fun r hr => by
-          have := hL.1 r hr
-          simp only [decide_eq_true_eq, not_lt]
-          linarith
-      simp [h0, not_lt.mpr hx]
+      simp only [List.getD_cons_zero, List.pairwise_cons] at hx hL
+      rw [List.countP_cons, List.countP_eq_zero.mpr fun r hr => by
+        simpa using (hL.1 r hr).trans hx]
+      simp [not_lt.mpr hx]
   | a :: L, l + 1, x, hL, hl, hx => by
       simp only [List.getD_cons_succ] at hx
-      rw [List.pairwise_cons] at hL
-      have := countP_le_of_getD_le hL.2 (by simpa using hl) hx
+      have := countP_le_of_getD_le (List.pairwise_cons.1 hL).2 (by simpa using hl) hx
       rw [List.countP_cons]
       split_ifs <;> lia
 

@@ -41,14 +41,10 @@ private lemma continuous_tildeF_prod (n : ℕ) :
     simp only [rankOnePerturb_def, Matrix.add_apply, Matrix.diagonal_apply,
       Matrix.vecMulVec_apply, star_trivial]
     split_ifs <;> fun_prop
-  have hcont : Continuous (fun q : (Fin n → ℝ) × EuclideanSpace ℝ (Fin n) ↦
-      (g q).2.eigenvalues₀) :=
-    Matrix.continuous_eigenvalues₀.comp hg
-  refine (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toContinuousLinearEquiv.symm.continuous.comp ?_
-  rw [continuous_pi_iff]
-  intro i
+  refine (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toContinuousLinearEquiv.symm.continuous.comp
+    (continuous_pi fun i ↦ ?_)
   simp only [IsHermitian.eigenvaluesInc_def]
-  exact (continuous_apply _).comp hcont
+  exact (continuous_apply _).comp (Matrix.continuous_eigenvalues₀.comp hg)
 
 private theorem continuous_tildeG_prod (n : ℕ) :
     Continuous (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦ tildeG q.1 q.2) := by

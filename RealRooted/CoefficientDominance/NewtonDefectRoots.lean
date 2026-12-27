@@ -236,21 +236,14 @@ private theorem coefficientRatio_mul_le_rootParameter_of_le_leadingRatio
     (x : ℕ → ℝ) (hpos : ∀ i, 0 < x i) (hanti : Antitone x)
     {n i : ℕ} (hi : i < n) (c : ℝ) (hc : c ≤ leadingRatio x n i) :
     c * coefficientRatio x n i ≤ rootParameter x i := by
-  rw [rootParameter_eq_coefficientRatio_mul_leadingRatio x hpos hi]
-  have htiPos : 0 < leadingRatio x n i :=
-    div_pos (topProd_pos hpos i) (esym_pos hpos hi.le)
+  have htiPos : 0 < leadingRatio x n i := div_pos (topProd_pos hpos i) (esym_pos hpos hi.le)
   have hti1Pos : 0 < leadingRatio x n (i + 1) :=
     div_pos (topProd_pos hpos (i + 1)) (esym_pos hpos hi)
-  have hratio : c ≤ leadingRatio x n i / leadingRatio x n (i + 1) := hc.trans (by
-    apply (le_div_iff₀ hti1Pos).2
-    nlinarith [mul_nonneg htiPos.le
-      (sub_nonneg.mpr (leadingRatio_mem_linear_box x hpos hanti hi).2)])
-  calc
-    c * coefficientRatio x n i = coefficientRatio x n i * c := mul_comm _ _
-    _ ≤ coefficientRatio x n i *
-        (leadingRatio x n i / leadingRatio x n (i + 1)) :=
-      mul_le_mul_of_nonneg_left hratio
-        (div_pos (esym_pos hpos hi.le) (esym_pos hpos hi)).le
+  rw [rootParameter_eq_coefficientRatio_mul_leadingRatio x hpos hi, mul_comm]
+  refine mul_le_mul_of_nonneg_left (hc.trans ((le_div_iff₀ hti1Pos).2 ?_))
+    (div_pos (esym_pos hpos hi.le) (esym_pos hpos hi)).le
+  nlinarith [mul_nonneg htiPos.le
+    (sub_nonneg.mpr (leadingRatio_mem_linear_box x hpos hanti hi).2)]
 
 private theorem rootParameter_le_coefficientRatio_div_of_le_leadingRatio
     (x : ℕ → ℝ) (hpos : ∀ i, 0 < x i) (hanti : Antitone x)

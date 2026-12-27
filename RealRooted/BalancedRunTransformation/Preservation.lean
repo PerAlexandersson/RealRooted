@@ -103,20 +103,9 @@ theorem comp_balancedRunTransform_eq_sum_range
     (balancedRunTransform n p).comp (X + 1) =
       ∑ m ∈ Finset.range (n + 1),
         C (p.coeff m) * (balancedRunPolynomial n m).comp (X + 1) := by
-  rw [balancedRunTransform, Polynomial.basisTransform, Polynomial.sum_def]
-  change (Polynomial.compRingHom (X + 1))
-      (∑ m ∈ p.support, C (p.coeff m) * balancedRunPolynomial n m) = _
-  rw [map_sum]
-  simp_rw [map_mul, Polynomial.coe_compRingHom_apply, C_comp]
-  apply Finset.sum_subset
-  · intro m hm
-    rw [Finset.mem_range]
-    exact Nat.lt_succ_of_le <|
-      (Polynomial.le_natDegree_of_ne_zero
-        (Polynomial.mem_support_iff.mp hm)).trans hp
-  · intro m hmrange hmsupport
-    rw [Polynomial.notMem_support_iff.mp hmsupport]
-    simp
+  rw [balancedRunTransform, Polynomial.basisTransform,
+    Polynomial.sum_over_range' _ (by simp) _ (Nat.lt_succ_of_le hp)]
+  simp [C_comp]
 
 /-- Coefficient formula for the shifted balanced transform. -/
 theorem coeff_comp_balancedRunTransform_eq_sum_range

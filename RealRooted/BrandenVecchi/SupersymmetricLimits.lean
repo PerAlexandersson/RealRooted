@@ -120,22 +120,10 @@ def exponentialTruncation (gamma : ℝ) (N : ℕ) : PowerSeries ℝ :=
 theorem coeff_exponentialTruncation (gamma : ℝ) (N k : ℕ) :
     PowerSeries.coeff k (exponentialTruncation gamma N) =
       (N.choose k : ℝ) * (gamma * (N : ℝ)⁻¹) ^ k := by
-  let a := gamma * (N : ℝ)⁻¹
-  have hseries : exponentialTruncation gamma N =
-      (((1 + Polynomial.C a * Polynomial.X : Polynomial ℝ) ^ N : Polynomial ℝ) :
-        PowerSeries ℝ) := by
-    simp [exponentialTruncation, a]
-  rw [hseries, Polynomial.coeff_coe]
-  calc
-    ((1 + Polynomial.C a * Polynomial.X : Polynomial ℝ) ^ N).coeff k =
-        (((1 + Polynomial.X : Polynomial ℝ) ^ N).comp
-          (Polynomial.C a * Polynomial.X)).coeff k := by
-      congr 2
-      simp
-    _ = ((1 + Polynomial.X : Polynomial ℝ) ^ N).coeff k * a ^ k := by
-      rw [Polynomial.comp_C_mul_X_coeff]
-    _ = (N.choose k : ℝ) * (gamma * (N : ℝ)⁻¹) ^ k := by
-      rw [Polynomial.coeff_one_add_X_pow]
+  rw [show exponentialTruncation gamma N = ((((1 + Polynomial.X : Polynomial ℝ) ^ N).comp
+      (Polynomial.C (gamma * (N : ℝ)⁻¹) * Polynomial.X) : Polynomial ℝ) : PowerSeries ℝ) by
+    simp [exponentialTruncation], Polynomial.coeff_coe, Polynomial.comp_C_mul_X_coeff,
+    Polynomial.coeff_one_add_X_pow]
 
 /-- Each fixed coefficient of the binomial approximation converges to the
 corresponding coefficient of `exp (gamma X)`. -/

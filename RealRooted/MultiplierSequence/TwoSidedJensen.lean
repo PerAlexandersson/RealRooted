@@ -58,17 +58,9 @@ theorem coeff_twoSidedJensenPolynomial
   rw [twoSidedJensenPolynomial, coeff_diagonalOperator,
     Polynomial.coeff_reverse, natDegree_jensenPolynomial_eq hdelta]
   by_cases hk : k ≤ n
-  · rw [Polynomial.revAt_le hk, coeff_jensenPolynomial]
-    simp only [Nat.sub_le, ite_true]
-    rw [Nat.choose_symm hk]
-    simp only [hk, ite_true]
+  · simp [Polynomial.revAt_le hk, Nat.choose_symm hk, hk]
     ring
-  · have hnk : n < k := Nat.lt_of_not_ge hk
-    rw [Polynomial.revAt_eq_self_of_lt hnk,
-      coeff_eq_zero_of_natDegree_lt (by
-        rw [natDegree_jensenPolynomial_eq hdelta]
-        exact hnk)]
-    simp only [mul_zero, hk, ite_false]
+  · simp [Polynomial.revAt_eq_self_of_lt (not_le.1 hk), hk]
 
 /-- A two-sided Jensen polynomial with positive weights has its full ambient
 degree. -/

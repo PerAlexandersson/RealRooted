@@ -185,15 +185,10 @@ private lemma compatible_row_entries_of_blocks {m n : ℕ}
   intro a b ha hb
   obtain ⟨k, hki⟩ := exists_fin_ne hm i
   have hscaled := scaled_pair_isOrderedPF ha hb hf hg hfg
-  have hlinear (r : Fin m) :
-      M r j (C a * f) + M r l (C b * g) =
-        C a * M r j f + C b * M r l g := by
-    simp only [map_C_mul]
+  simp only [← map_C_mul]
   rcases lt_or_gt_of_ne hki with hki | hik
-  · rw [← hlinear i]
-    exact (hblock k i j l hki hjl _ _ hscaled.1 hscaled.2.1 hscaled.2.2).2.1
-  · rw [← hlinear i]
-    exact (hblock i k j l hik hjl _ _ hscaled.1 hscaled.2.1 hscaled.2.2).1
+  · exact (hblock k i j l hki hjl _ _ hscaled.1 hscaled.2.1 hscaled.2.2).2.1
+  · exact (hblock i k j l hik hjl _ _ hscaled.1 hscaled.2.1 hscaled.2.2).1
 
 private lemma row_isPFPolynomial_of_blocks {m n : ℕ}
     (M : Fin m → Fin n → ℝ[X] →ₗ[ℝ] ℝ[X]) (hm : 2 ≤ m) (hn : 2 ≤ n)
