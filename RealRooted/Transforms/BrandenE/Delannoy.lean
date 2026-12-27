@@ -341,18 +341,14 @@ private lemma cayleyTransform_twoPascal_add_delannoy (n : ℕ) :
         C (delannoyPascalWeight n k) * X ^ k := by
   rw [Polynomial.cayleyTransform_add, Polynomial.cayleyTransform_twoPascal]
   change (1 + X : ℝ[X]) ^ n + delannoyCayley n = _
-  rw [((1 + X : ℝ[X]) ^ n).as_sum_range_C_mul_X_pow'
-      (n := n + 1) (by
-        rw [show (1 + X : ℝ[X]) = X + C 1 by simp [add_comm],
-          natDegree_pow_X_add_C]
-        lia),
-    (delannoyCayley n).as_sum_range_C_mul_X_pow'
-      (n := n + 1) (by rw [delannoyCayley_natDegree]; lia),
-    ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro k hk
-  simp only [Polynomial.coeff_one_add_X_pow, delannoyPascalWeight]
-  grind
+  ext k
+  simp only [coeff_add, coeff_one_add_X_pow, finsetSum_coeff, coeff_C_mul, coeff_X_pow,
+    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_range, delannoyPascalWeight]
+  split_ifs with hk
+  · rfl
+  · rw [Nat.choose_eq_zero_of_lt (by lia), coeff_eq_zero_of_natDegree_lt
+      (by rw [delannoyCayley_natDegree]; lia)]
+    simp
 
 private lemma brandenBasisWeightedInput_natDegree_le
     (n : ℕ) (s : Finset ℕ) (a : ℕ → ℝ)

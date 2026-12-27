@@ -99,17 +99,13 @@ theorem codeMonomial_succ {n : ℕ} (a : Fin (n + 1) → ℝ) (e : Fin (n + 1) �
       else MvPolynomial.X (e (Fin.last n) - 1) *
         MvPolynomial.specializeAt (e (Fin.last n) - 1) 1
           (codeMonomial (fun i : Fin n => a i.castSucc) (fun i : Fin n => e i.castSucc)) := by
-  classical
   cases he : e (Fin.last n) with
   | zero =>
-      simp only [he, ite_true, codeMonomial, Fin.prod_univ_castSucc,
-        codeValues_succ_zero e he, MvPolynomial.C_mul]
+      simp [he, codeMonomial, Fin.prod_univ_castSucc, codeValues_succ_zero e he]
       ring
   | succ k =>
-      simp only [Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel, codeMonomial,
-        Fin.prod_univ_castSucc, he, ite_false, mul_one,
-        codeValues_succ_pos e he, MvPolynomial.specializeAt_mul, MvPolynomial.specializeAt_C]
-      rw [mul_left_comm, X_mul_specializeAt_prod_X]
+      simp [he, codeMonomial, Fin.prod_univ_castSucc, codeValues_succ_pos e he, -map_prod,
+        mul_left_comm (MvPolynomial.X k), X_mul_specializeAt_prod_X]
 
 /-- Relabeling the positions of a code preserves its weighted monomial. -/
 theorem codeMonomial_equiv {V W : Type*} [Fintype V] [Fintype W]

@@ -160,17 +160,11 @@ lemma binomialRows_rowData {ts : List ℕ}
     RowData (binomialRows ts) := by
   constructor
   · intro p hp
-    simp only [binomialRows, List.mem_map] at hp
-    obtain ⟨t, _, rfl⟩ := hp
-    by_cases ht : t = 0
-    · exact Or.inr (by simp [binomialMarker, ht])
-    · exact Or.inl (by simp [binomialMarker, ht])
+    obtain ⟨t, _, rfl⟩ := List.mem_map.1 hp
+    by_cases ht : t = 0 <;> simp [binomialMarker, ht]
   · intro i j hij
-    let i' : Fin ts.length := ⟨i.1, by simpa using i.2⟩
-    let j' : Fin ts.length := ⟨j.1, by simpa using j.2⟩
-    have hij' : i' ≤ j' := hij
-    have hkey := hmono i' j' hij'
-    simpa [binomialRows, List.get_eq_getElem, i', j'] using hkey
+    simpa [binomialRows, List.get_eq_getElem] using
+      hmono ⟨i.1, by simpa using i.2⟩ ⟨j.1, by simpa using j.2⟩ hij
   · intro i j _ heq hi
     simp only [binomialRows, List.get_eq_getElem, List.getElem_map] at heq hi ⊢
     simpa [binomialMarker, heq] using hi

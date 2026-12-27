@@ -134,20 +134,14 @@ theorem card_neighbor_filter_eq [DecidableRel G.Adj] (S : Finset G.edgeSet) (v :
         (⟨s(v, x.1), G.mem_edgeSet.2 x.2⟩ : G.edgeSet) ∈ S)).card =
       (S.filter (fun e => v ∈ e.1)).card := by
   refine Finset.card_bij (fun x _ => ⟨s(v, x.1), G.mem_edgeSet.2 x.2⟩) ?_ ?_ ?_
-  · intro x hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    exact ⟨hx, Sym2.mem_mk_left _ _⟩
+  · exact fun x hx => Finset.mem_filter.2 ⟨by simpa using hx, Sym2.mem_mk_left _ _⟩
   · exact fun x _ y _ h => Subtype.ext (Sym2.congr_right.1 (congrArg Subtype.val h))
   · intro e he
-    simp only [Finset.mem_filter] at he
-    obtain ⟨heS, hv⟩ := he
-    have hadj : G.Adj v (Sym2.Mem.other hv) := by
-      rw [← SimpleGraph.mem_edgeSet, Sym2.other_spec hv]; exact e.2
-    have heq : (⟨s(v, Sym2.Mem.other hv), G.mem_edgeSet.2 hadj⟩ : G.edgeSet) = e :=
+    obtain ⟨heS, hv⟩ := Finset.mem_filter.1 he
+    have hadj : G.Adj v hv.other := G.mem_edgeSet.1 ((Sym2.other_spec hv).symm ▸ e.2)
+    have heq : (⟨s(v, hv.other), G.mem_edgeSet.2 hadj⟩ : G.edgeSet) = e :=
       Subtype.ext (Sym2.other_spec hv)
-    refine ⟨⟨Sym2.Mem.other hv, hadj⟩, ?_, heq⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    convert heS
+    exact ⟨⟨_, hadj⟩, by simpa [heq] using heS, heq⟩
 
 omit [Fintype V] in
 theorem isMatchingEdgeFinset_iff_card_le_one (S : Finset G.edgeSet) :

@@ -167,15 +167,10 @@ theorem brandenE_strictInterl_one_root_replacement
       (brandenE ((X - C v) * h)) := by
   have hh : rootPolynomial h.roots = h := by
     simpa [rootPolynomial] using (hsplits.eq_prod_roots_of_monic hmonic).symm
-  have hu_poly : rootPolynomial (u ::ₘ h.roots) = (X - C u) * h := by
+  have key (w : ℝ) : rootPolynomial (w ::ₘ h.roots) = (X - C w) * h := by
     rw [rootPolynomial, Multiset.map_cons, Multiset.prod_cons]
-    change (X - C u) * rootPolynomial h.roots = (X - C u) * h
-    rw [hh]
-  have hv_poly : rootPolynomial (v ::ₘ h.roots) = (X - C v) * h := by
-    rw [rootPolynomial, Multiset.map_cons, Multiset.prod_cons]
-    change (X - C v) * rootPolynomial h.roots = (X - C v) * h
-    rw [hh]
-  rw [← hu_poly, ← hv_poly]
+    exact congrArg ((X - C w) * ·) hh
+  rw [← key, ← key]
   exact brandenE_strictInterl_rootPolynomial_cons_move h.roots hroots huv
 
 private def rootsInUnitBox (s : Multiset ℝ) : Prop :=

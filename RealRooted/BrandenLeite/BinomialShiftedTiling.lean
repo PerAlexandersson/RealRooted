@@ -179,14 +179,9 @@ theorem binomialShiftedRecurrenceCoefficient_four
       norm_num [binomialShiftedRecurrenceCoefficient,
         twoSeedRecurrenceCoefficient, Nat.choose,
         Polynomial.C_ofNat] <;> ring
-  · have hj5 : 5 ≤ j := by lia
-    have hB : Nat.choose 4 j = 0 := Nat.choose_eq_zero_of_lt (by lia)
-    have hA : Nat.choose (4 - 2) (j - 2) = 0 :=
-      Nat.choose_eq_zero_of_lt (by norm_num; lia)
-    simp [binomialShiftedRecurrenceCoefficient,
-      twoSeedRecurrenceCoefficient, hB, hA, (show 2 ≤ j by lia),
-      (show j ≠ 4 by lia), (show j ≠ 3 by lia),
-      (show j ≠ 2 by lia), (show j ≠ 1 by lia)]
+  · obtain ⟨k, rfl⟩ : ∃ k, j = k + 5 := ⟨j - 5, by lia⟩
+    simp [binomialShiftedRecurrenceCoefficient, twoSeedRecurrenceCoefficient,
+      Nat.choose_eq_zero_of_lt]
 
 /-- The displayed cubic recurrence from the binomial two-seed construction. -/
 theorem binomialShiftedRodRow_three_add_three (n : ℕ) :

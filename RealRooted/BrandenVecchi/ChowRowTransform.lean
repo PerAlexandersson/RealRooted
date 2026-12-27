@@ -332,18 +332,14 @@ private theorem chowS_drop_eq_zero_of_sum_eq_zero
   let a := (fs.take k).sum
   let b := (fs.drop k).sum
   have hab : IsReflectionInterlacingSeq n [a, b] := by simpa [a, b] using h.twoBlockSums k
-  have hadeg := hab.natDegree_le (f := a) (by simp)
-  have hbdeg := hab.natDegree_le (f := b) (by simp)
-  have hSann : HasNonnegCoeffs (chowS n a) := hab.chowS_nonnegCoeffs
-  have hb_single : IsReflectionInterlacingSeq n [b] := hab.sublist (by simp)
-  have hSbnn : HasNonnegCoeffs (chowS n b) :=
-    (hb_single.chowS_nonnegCoeffs_and_interl_self_reflect).1
   have hsum : fs.sum = a + b := by rw [← List.take_append_drop k fs, List.sum_append]
-  have hzero : chowS n a + chowS n b = 0 := by rw [← chowS_add_of_degree_le hadeg hbdeg, ← hsum, hS]
-  have hSb : chowS n b = 0 := by
-    by_contra hb
-    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hSann hSbnn hb hzero
-  simpa [b] using hSb
+  have hzero : chowS n a + chowS n b = 0 := by
+    rw [← chowS_add_of_degree_le (hab.natDegree_le (f := a) (by simp))
+      (hab.natDegree_le (f := b) (by simp)), ← hsum, hS]
+  have hb : IsReflectionInterlacingSeq n [b] := hab.sublist (by simp)
+  by_contra hne
+  exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hab.chowS_nonnegCoeffs
+    hb.chowS_nonnegCoeffs_and_interl_self_reflect.1 hne hzero
 
 private theorem drop_sum_reflect_eq_self_of_chowS_sum_eq_zero
     {n : ℕ} {fs : List ℝ[X]} (h : IsReflectionInterlacingSeq n fs)

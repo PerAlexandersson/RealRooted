@@ -226,21 +226,14 @@ theorem brandenBasisImage_roots_ge_neg_one (n k : ℕ) (hk : k ≤ n) :
     ∀ r ∈ (brandenBasisImage (R := ℝ) n k).roots, -1 ≤ r := by
   intro r hr
   by_contra hnot
-  have hrlt : r < -1 := lt_of_not_ge hnot
-  let t : ℝ := -1 - r
-  have ht : 0 < t := by dsimp [t]; linarith
-  have href := congrArg (Polynomial.eval t) (brandenBasisImage_reflect n k hk)
-  rw [Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_C] at href
-  have harg : (C (-1) - X : ℝ[X]).eval t = r := by simp [t]
-  rw [harg] at href
+  have ht : 0 < -1 - r := by linarith [not_le.1 hnot]
+  have href := congrArg (Polynomial.eval (-1 - r)) (brandenBasisImage_reflect n k hk)
   have hleft : (brandenBasisImage n k).eval r = 0 :=
     (mem_roots (brandenBasisImage_degree_pos n k hk).2.ne_zero).mp hr
-  rw [hleft] at href
-  have hpow : ((-1 : ℝ) ^ n) ≠ 0 := by positivity
-  have hother_pos : 0 < (brandenBasisImage n (n - k)).eval t :=
+  have hother_pos : 0 < (brandenBasisImage n (n - k)).eval (-1 - r) :=
     eval_pos_of_hasNonnegCoeffs (brandenBasisImage_nonneg n (n - k))
       (brandenBasisImage_degree_pos n (n - k) (by lia)).2.ne_zero ht
-  exact (mul_ne_zero hpow hother_pos.ne') href.symm
+  simp [hleft, hother_pos.ne'] at href
 
 end Real
 
