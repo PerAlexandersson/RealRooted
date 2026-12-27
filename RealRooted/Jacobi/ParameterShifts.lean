@@ -279,18 +279,13 @@ private theorem mul_comp_X_add_C_eq_mul_of_diagonalOperator
   apply (Set.infinite_range_of_injective Nat.cast_injective).mono
   rintro x ⟨k, rfl⟩
   simp only [Set.mem_ofPred_eq, eval_mul, eval_add, eval_X, eval_C, eval_comp]
-  rw [show (k : ℝ) + 1 = ((k + 1 : ℕ) : ℝ) by norm_num]
-  rw [
-    RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div
-      hb h (k + 1),
-    RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div
-      hb h k]
-  rw [risingFactorial_succ, risingFactorial_succ]
-  have ha0 : risingFactorial (a + 1) k ≠ 0 :=
-    (risingFactorial_pos k (by linarith)).ne'
-  have hak0 : a + 1 + (k : ℝ) ≠ 0 := by
-    have hk : 0 ≤ (k : ℝ) := by positivity
-    linarith
+  rw [show (k : ℝ) + 1 = ((k + 1 : ℕ) : ℝ) by norm_num,
+    RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div hb h (k + 1),
+    RealRooted.JacobiCoefficientPolynomial.eval_eq_risingFactorial_div hb h k,
+    risingFactorial_succ, risingFactorial_succ]
+  have ha0 : risingFactorial (a + 1) k ≠ 0 := (risingFactorial_pos k (by linarith)).ne'
+  have hak0 : a + 1 + (k : ℝ) ≠ 0 :=
+    (by linarith [k.cast_nonneg (α := ℝ)] : 0 < a + 1 + (k : ℝ)).ne'
   field_simp [ha0, hak0]
   ring_nf
 

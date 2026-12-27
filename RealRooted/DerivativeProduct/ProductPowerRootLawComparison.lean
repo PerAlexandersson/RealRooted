@@ -56,22 +56,16 @@ private theorem reference_distance_sum_le {β : ℝ} (hβ : 0 < β) (fs : List �
   induction fs with
   | nil => simp
   | cons f fs ih =>
-    have ht := ih (fun g hg => hf g (List.mem_cons_of_mem _ hg))
-    have hb : (β + f.natDegree - 1) *
-        rootDistance f (generalizedGeometricPolynomial β f.natDegree) ≤
-          f.natDegree * (β + f.natDegree - 1) := by
-      by_cases hd : f.natDegree = 0
-      · have hr : f.roots = 0 := by rw [eq_C_of_natDegree_eq_zero hd, roots_C]
-        simp only [rootDistance, hr, Multiset.sort_zero, List.zipWith_nil_left,
-          List.sum_nil, hd, Nat.cast_zero, mul_zero, zero_mul, le_refl]
-      · have hdpos : (1 : ℝ) ≤ f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hd
-        have hdist := rootDistance_le_degree_mul_sub (hf f (by simp))
-          (isRealRootedIn_generalizedGeometricPolynomial hβ f.natDegree)
-          (degree_geometric hβ _).symm
-        have hweight : 0 ≤ β + f.natDegree - 1 := by linarith
-        have hm := mul_le_mul_of_nonneg_left hdist hweight
-        nlinarith
-    simpa only [List.map_cons, List.zipWith_cons_cons, List.sum_cons] using add_le_add hb ht
+    simp only [List.map_cons, List.zipWith_cons_cons, List.sum_cons]
+    refine add_le_add ?_ (ih fun g hg => hf g (List.mem_cons_of_mem _ hg))
+    by_cases hd : f.natDegree = 0
+    · rw [eq_C_of_natDegree_eq_zero hd]
+      simp [rootDistance]
+    · have hdpos : (1 : ℝ) ≤ f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hd
+      have hdist := rootDistance_le_degree_mul_sub (hf f (by simp))
+        (isRealRootedIn_generalizedGeometricPolynomial hβ f.natDegree)
+        (degree_geometric hβ _).symm
+      nlinarith [mul_le_mul_of_nonneg_left hdist (show 0 ≤ β + f.natDegree - 1 by linarith)]
 
 /-- The finite reference comparison in multiplication form, allowing constant factors
 and total degree zero. -/

@@ -43,21 +43,15 @@ theorem transfer_of_centered_disk (D : ℕ) (hD : 3 ≤ D) (H Q : ℝ[X]) (hH0 :
     (hdisk : ∀ c : ℂ, (Q.map (algebraMap ℝ ℂ)).eval c = 0 →
       Complex.normSq c ≤ 13 / 3) :
     H.natDegree = D ∧ H.Splits ∧ H.roots.Nodup ∧ ∀ r ∈ H.roots, r < 0 := by
-  have hQ0 : Q ≠ 0 := by
-    intro h
-    rw [h, natDegree_zero] at hQdeg
-    lia
+  have hQ0 : Q ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
   obtain ⟨hsplit, hsimple, hbounds⟩ :=
-    zigzagTransform_parity_roots_of_disk Q hQ0 (by rw [hQdeg]; exact hD) hparity hdisk
+    zigzagTransform_parity_roots_of_disk Q hQ0 (hQdeg ▸ hD) hparity hdisk
   have hGdeg : (zigzagTransform Q).natDegree = D := by rw [zigzagTransform_natDegree, hQdeg]
-  have hresult := splits_roots_nodup_neg_of_mobius_eval
-    (H := H) (G := zigzagTransform Q) hH0 (by rw [hGdeg]; exact hHdeg)
-    (zigzagTransform_ne_zero Q hQ0) hsplit hsimple hbounds (by
-      intro z hzL _ hzroot
+  simpa only [hGdeg] using splits_roots_nodup_neg_of_mobius_eval
+    (H := H) (G := zigzagTransform Q) hH0 (hGdeg ▸ hHdeg)
+    (zigzagTransform_ne_zero Q hQ0) hsplit hsimple hbounds fun z hzL _ hzroot => by
       have hz : z + 1 ≠ 0 := by linarith
-      have heval := zigzagTransform_coeff_sum_eval D H hHdeg z hz
-      rw [← hQ, hzroot, mul_zero] at heval
-      exact (mul_eq_zero.mp heval).resolve_left (pow_ne_zero _ hz))
-  simpa only [hGdeg] using hresult
+      simpa [mobiusIntervalRoot, ← hQ, hzroot, hz] using
+        zigzagTransform_coeff_sum_eval D H hHdeg z hz
 
 end RealRooted.IntervalDifferential

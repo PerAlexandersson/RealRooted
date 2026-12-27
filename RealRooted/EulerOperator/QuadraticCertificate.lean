@@ -136,15 +136,10 @@ theorem secondOrder_differential_eq_of_square_numerator_shift
   have hs := secondOrder_derivationShift_eq_zero_of_square D c hsq hV hB hhom
   have hD1 := congrArg D hF
   have hD2 := congrArg D hD1
-  have hc : D (algebraMap R A c) = 0 := D.map_algebraMap c
-  simp only [D.leibniz, D.map_sub, smul_eq_mul, hM] at hD1
-  simp only [D.leibniz, D.map_add, D.map_sub, smul_eq_mul, hM, hc,
-    mul_zero, add_zero] at hD2
   apply mul_left_cancel₀ hM0
-  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply] at hH hs ⊢
-  simp only [D.map_sub, D.map_add, D.leibniz, smul_eq_mul, hc, mul_zero, add_zero] at hH hs
-  linear_combination hH - hs + delta * hD2 +
-    (V - 2 * algebraMap R A c * delta) * hD1 +
+  simp only [D.leibniz, D.map_sub, D.map_add, D.map_algebraMap, smul_eq_mul, hM, mul_zero,
+    add_zero, Function.iterate_succ_apply', Function.iterate_zero_apply] at hD1 hD2 hH hs ⊢
+  linear_combination hH - hs + delta * hD2 + (V - 2 * algebraMap R A c * delta) * hD1 +
     (algebraMap R A c ^ 2 * delta - algebraMap R A c * V + W) * hF
 
 end RealRooted

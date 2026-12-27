@@ -64,25 +64,20 @@ theorem sum_euler_bound (u b : ℕ → ℚ) (hu : ∀ i, 0 ≤ u i)
     (he : ∀ (n : ℕ), n ≠ 0 → (n : ℚ) * b n ≤ ∑ i ∈ range n, u (n - i) * b i)
     {c : ℚ} (hc : c < 1) (hm : ∀ N, ∑ i ∈ range N, u i / (i : ℚ) ≤ c) (N : ℕ) :
     ∑ i ∈ range N, b i ≤ 1 / (1 - c) := by
-  have hcn : 0 ≤ c := by simpa using hm 0
-  by_cases hN : N = 0
-  · simp [hN, hc.le]
-  · have hpoint (n : ℕ) : b n ≤ (if n = 0 then 1 else 0) +
-        ∑ i ∈ range (n + 1), (u i / (i : ℚ)) * b (n - i) := by
-      by_cases hn : n = 0
-      · simp [hn, h0]
-      · simpa only [ite_eq_right hn, zero_add] using
-          euler_convolution_le u b hu hb hn (he n hn)
-    have hs := sum_le_sum (s := range N) (fun i _ => hpoint i)
-    rw [sum_add_distrib] at hs
-    have hz : (∑ i ∈ range N, if i = 0 then (1 : ℚ) else 0) = 1 := by simp [Nat.pos_of_ne_zero hN]
-    rw [hz] at hs
-    have ht := sum_convolution_le (fun i => u i / (i : ℚ)) b
-      (fun i => div_nonneg (hu i) (Nat.cast_nonneg i)) hb N
-    have hmass : 0 ≤ ∑ i ∈ range N, b i := sum_nonneg (fun i _ => hb i)
-    have hm' := mul_le_mul_of_nonneg_right (hm N) hmass
-    apply (le_div_iff₀ (sub_pos.mpr hc)).mpr
-    nlinarith
+  have hpoint (n : ℕ) : b n ≤ (if n = 0 then 1 else 0) +
+      ∑ i ∈ range (n + 1), (u i / (i : ℚ)) * b (n - i) := by
+    by_cases hn : n = 0
+    · simp [hn, h0]
+    · simpa only [ite_eq_right hn, zero_add] using
+        euler_convolution_le u b hu hb hn (he n hn)
+  have hs := sum_le_sum (s := range N) (fun i _ => hpoint i)
+  rw [sum_add_distrib] at hs
+  have hz : (∑ i ∈ range N, if i = 0 then (1 : ℚ) else 0) ≤ 1 := by
+    simpa [sum_ite_eq'] using ite_le_one (p := 0 < N) le_rfl zero_le_one
+  have ht := sum_convolution_le (fun i => u i / (i : ℚ)) b
+    (fun i => div_nonneg (hu i) (Nat.cast_nonneg i)) hb N
+  exact (le_div_iff₀ (sub_pos.mpr hc)).2 <| by
+    nlinarith [hm N, (sum_nonneg fun i _ => hb i : 0 ≤ ∑ i ∈ range N, b i)]
 
 /-- The index times an Euler coefficient has a uniform bound from the kernel
 peak and total logarithmic mass. -/

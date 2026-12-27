@@ -107,26 +107,16 @@ theorem row_hasNonnegCoeffs (n : ℕ) : HasNonnegCoeffs (row n) := by
 theorem row_coeff_symm (n k : ℕ) (hk : k ≤ n) :
     (row n).coeff k = (row n).coeff (n - k) := by
   induction n generalizing k with
-  | zero =>
-    have hk0 : k = 0 := by lia
-    subst k
-    rfl
+  | zero => simp [show k = 0 by lia]
   | succ n ih =>
-    by_cases hk0 : k = 0
-    · subst k
-      rw [row_coeff_zero, Nat.sub_zero, row_coeff_top]
-    by_cases hktop : k = n + 1
-    · subst k
-      rw [Nat.sub_self, row_coeff_zero, row_coeff_top]
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
-    have hj : j < n := by lia
-    rw [row_coeff_succ, ite_eq_right (by lia)]
-    have hsub : n + 1 - (j + 1) = (n - j - 1) + 1 := by lia
-    rw [hsub, row_coeff_succ, ite_eq_right (by lia), ih j (by lia), ih (j + 1) (by lia)]
-    have hcast : ((n - j - 1 : ℕ) : ℝ) = (n : ℝ) - j - 1 := by
-      rw [Nat.cast_sub (by lia), Nat.cast_sub (by lia), Nat.cast_one]
-    rw [show n - (j + 1) = n - j - 1 by lia,
-      show n - j - 1 + 1 = n - j by lia, hcast]
+    obtain _ | j := k
+    · simp [row_coeff_zero, row_coeff_top]
+    obtain rfl | hj := eq_or_lt_of_le (Nat.lt_succ_iff.mp hk)
+    · simp [row_coeff_zero, row_coeff_top]
+    rw [row_coeff_succ, ite_eq_right (by lia), show n + 1 - (j + 1) = (n - (j + 1)) + 1 by lia,
+      row_coeff_succ, ite_eq_right (by lia), ih j (by lia), ih (j + 1) (by lia),
+      show n - (j + 1) + 1 = n - j by lia]
+    push_cast [Nat.cast_sub (by lia : j + 1 ≤ n)]
     ring
 
 /-- Every A099759 row is reciprocal. -/

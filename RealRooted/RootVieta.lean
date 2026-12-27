@@ -91,21 +91,12 @@ theorem sum_sq_eq (s : Multiset ℝ) (h : ∀ ξ ∈ s, ξ ≠ 0) :
       have ha : a ≠ 0 := h a (Multiset.mem_cons_self a t)
       have ht : ∀ ξ ∈ t, ξ ≠ 0 := fun ξ hξ => h ξ (Multiset.mem_cons_of_mem hξ)
       have h0 : (rootProd t).coeff 0 ≠ 0 := coeff_zero_ne_zero ht
-      have hA := coeff_one_div t ht
+      have hA := (div_eq_iff h0).mp (coeff_one_div t ht)
       have hI := ih ht
-      set A := (t.map (fun ξ => -(1 / ξ))).sum with hAdef
-      set B := (t.map (fun ξ => (1 / ξ) ^ 2)).sum with hBdef
-      have hc1 : (rootProd t).coeff 1 = A * (rootProd t).coeff 0 :=
-        (div_eq_iff h0).mp hA
-      have hc2 : (rootProd t).coeff 2 = (A ^ 2 - B) * (rootProd t).coeff 0 / 2 := by
-        field_simp at hI
-        linarith
       rw [coeff_two_cons, coeff_zero_cons, Multiset.map_cons, Multiset.sum_cons,
-        Multiset.map_cons, Multiset.sum_cons, hc1, hc2]
-      field_simp
-      rw [hAdef, hBdef]
-      simp only [one_div]
-      ring_nf
+        Multiset.map_cons, Multiset.sum_cons, hA]
+      field_simp at hI ⊢
+      nlinarith [hI, sq_nonneg a]
 
 /-! ### Transfer to an arbitrary polynomial with a full set of roots -/
 

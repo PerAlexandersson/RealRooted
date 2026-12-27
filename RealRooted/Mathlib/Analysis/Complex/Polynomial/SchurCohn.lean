@@ -164,28 +164,15 @@ private theorem pow_card_mul_prod_le {s : Multiset ℂ} (hs : ∀ r ∈ s, ‖r�
 
 private theorem prod_map_norm_lt_one {s : Multiset ℂ} (hs : ∀ r ∈ s, ‖r‖ < 1) (hne : s ≠ 0) :
     (s.map fun r => ‖0 - r‖).prod < 1 := by
-  have hle : ∀ t : Multiset ℂ, (∀ r ∈ t, ‖r‖ < 1) → (t.map fun r => ‖0 - r‖).prod ≤ 1 := by
-    intro t
-    induction t using Multiset.induction_on with
-    | empty => simp
-    | cons a t ih =>
-      intro ht
-      have ha : ‖0 - a‖ < 1 := by
-        rw [zero_sub, norm_neg]
-        exact ht a (Multiset.mem_cons_self a t)
-      have ih' := ih fun r hr => ht r (Multiset.mem_cons_of_mem hr)
-      have h0 := prod_map_norm_nonneg t (fun r => 0 - r)
-      rw [Multiset.map_cons, Multiset.prod_cons]
-      nlinarith [norm_nonneg (0 - a)]
-  obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hne
-  obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem ha
-  have ha' : ‖0 - a‖ < 1 := by
-    rw [zero_sub, norm_neg]
-    exact hs a ha
-  have ht := hle t fun r hr => hs r (Multiset.mem_cons_of_mem hr)
-  have h0 := prod_map_norm_nonneg t (fun r => 0 - r)
-  rw [Multiset.map_cons, Multiset.prod_cons]
-  nlinarith [norm_nonneg (0 - a)]
+  induction s using Multiset.induction_on with
+  | empty => exact absurd rfl hne
+  | cons a t ih =>
+    have ha : ‖0 - a‖ < 1 := by simpa using hs a (Multiset.mem_cons_self a t)
+    have h0 := prod_map_norm_nonneg t (fun r => 0 - r)
+    rw [Multiset.map_cons, Multiset.prod_cons]
+    by_cases ht : t = 0
+    · simpa [ht] using ha
+    · nlinarith [ih (fun r hr => hs r (Multiset.mem_cons_of_mem hr)) ht, norm_nonneg (0 - a)]
 
 /-- For a Schur stable polynomial `q`, `‖q* z‖ ≤ ‖q z‖` whenever `1 ≤ ‖z‖`. -/
 theorem IsSchurStable.norm_eval_conjReverse_le {p : ℂ[X]} (hp : p.IsSchurStable) {z : ℂ}

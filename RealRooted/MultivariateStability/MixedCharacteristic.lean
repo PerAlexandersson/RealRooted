@@ -311,26 +311,10 @@ theorem mixedCharacteristic_fin_one_fin_one
     (A : Matrix (Fin 1) (Fin 1) ℝ) :
     mixedCharacteristic (m := 1) (n := 1) (fun _ => A) =
       Polynomial.X - Polynomial.C (A 0 0) := by
-  have hp : pencil (m := 1) (n := 1) (fun _ => A) =
-      MvPolynomial.X (Sum.inl (0 : Fin 1)) * MvPolynomial.C 1 +
-        MvPolynomial.X (Sum.inr (0 : Fin 1)) *
-          MvPolynomial.C (A 0 0) := by
-    unfold pencil realDetPencil
-    let M : Matrix (Fin 1) (Fin 1) (MvPolynomial (Sum (Fin 1) (Fin 1)) ℝ) :=
-      fun i j => MvPolynomial.C ((0 : Matrix (Fin 1) (Fin 1) ℝ) i j) +
-        ∑ k : Sum (Fin 1) (Fin 1),
-          MvPolynomial.X k * MvPolynomial.C (pencilMatrices (fun _ => A) k i j)
-    change Matrix.det M = _
-    rw [Matrix.det_fin_one M]
-    simp [M, pencilMatrices]
-  rw [show mixedCharacteristic (m := 1) (n := 1) (fun _ => A) =
-      commonPhaseRestriction (outputWeights 1)
-        (oneSubPderivList (operatorList 1)
-          (pencil (m := 1) (n := 1) (fun _ => A)) :
-          MvPolynomial (Sum (Fin 1) (Fin 1)) ℝ) by rfl]
-  rw [hp]
-  simp [commonPhaseRestriction, operatorList, oneSubPderiv,
-    outputWeights]
+  unfold mixedCharacteristic mixedCharacteristicMv pencil realDetPencil mvDetPencil
+  simp only [Matrix.zero_apply, map_zero, zero_add]
+  erw [Matrix.det_fin_one]
+  simp [pencilMatrices, commonPhaseRestriction, operatorList, oneSubPderiv, outputWeights]
 
 /-- Two coordinate rank-one projections give the explicit polynomial
 `(X - 1)^2`.

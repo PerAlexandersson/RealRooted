@@ -48,22 +48,16 @@ variable {𝕜 : Type*} [RCLike 𝕜] {n : ℕ}
 /-- Diagonal real model `tildeF lam p` lies in `polytopeF lam` whenever `lam` is monotone. -/
 theorem tildeF_mem_polytopeF_of_mono {lam : Fin n → ℝ} (hlam : Monotone lam)
     (p : EuclideanSpace ℝ (Fin n)) : tildeF lam p ∈ polytopeF lam := by
-  let D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal lam
-  have hD : D.IsHermitian := Matrix.isHermitian_diagonal lam
+  have hD := Matrix.isHermitian_diagonal lam
   have hT := isHermitian_rankOnePerturb hD p
   have hd (i : Fin n) :
-      hD.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i) = lam i := by
-    rw [hD.eigenvaluesInc_diagonal hlam]
-    rfl
-  intro i
-  constructor
+      hD.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i) = lam i :=
+    hD.eigenvaluesInc_diagonal hlam _
+  refine fun i => ⟨?_, fun hi => ?_⟩
   · rw [← hd i]
     simpa only [tildeF_def, mapF_apply, eigenvaluesInc_eq_sortedEigenvalues_rev,
-      rankOnePerturb_def, D] using
-      RealRooted.sortedEigenvalues_le_add_vecMulVec hD p.ofLp hT i.rev
-  · intro hi
-    obtain _ | m := n
-    · exact Fin.elim0 i
+      rankOnePerturb_def] using RealRooted.sortedEigenvalues_le_add_vecMulVec hD p.ofLp hT i.rev
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
     let j : Fin m := ⟨m - 1 - i.val, by lia⟩
     have h := RealRooted.sortedEigenvalues_add_vecMulVec_succ_le hD p.ofLp hT j
     rw [← hd ⟨i.val + 1, hi⟩]

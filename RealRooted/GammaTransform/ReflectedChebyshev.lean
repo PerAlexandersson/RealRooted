@@ -135,22 +135,16 @@ theorem splits_of_gamma_recurrence {P : ℕ → ℝ[X]} (c t scale : ℝ) (z : �
     (hp1 : P 1 = C scale * ((z + 1) ^ 2 + C ((2 + c) * t) * z))
     (hrec : ∀ n, P (n + 2) = ((z + 1) ^ 2 + C (2 * t) * z) * P (n + 1) -
       C (t ^ 2) * z ^ 2 * P n) (n : ℕ) : (P n).Splits := by
-  let M := fun n => C scale * (gammaLift c t n).comp z
-  have hM : ∀ n, M (n + 2) = ((z + 1) ^ 2 + C (2 * t) * z) * M (n + 1) -
-      C (t ^ 2) * z ^ 2 * M n := by
-    intro n
-    dsimp only [M]
-    rw [gammaLift_step c t ht]
-    simp only [add_comp, sub_comp, mul_comp, pow_comp, C_comp, X_comp, one_comp]
-    ring
-  have hlink : ∀ n, P n = M n := by
-    intro n
+  have hlink (n : ℕ) : P n = C scale * (gammaLift c t n).comp z := by
     induction n using Nat.twoStepInduction with
-    | zero => simpa [M, gammaLift_zero] using hp0
+    | zero => simpa [gammaLift_zero] using hp0
     | one =>
-        simpa only [M, gammaLift_one, add_comp, mul_comp, pow_comp, X_comp, C_comp,
-          one_comp] using hp1
-    | more n h0 h1 => rw [hrec, hM, h0, h1]
+        simpa only [gammaLift_one, add_comp, mul_comp, pow_comp, X_comp, C_comp, one_comp] using
+          hp1
+    | more n h0 h1 =>
+        rw [hrec, h0, h1, gammaLift_step c t ht]
+        simp only [add_comp, sub_comp, mul_comp, pow_comp, C_comp, X_comp, one_comp]
+        ring
   rw [hlink]
   exact ((gammaLift_splits c t hc ht n).comp_of_natDegree_le_one hz).C_mul scale
 

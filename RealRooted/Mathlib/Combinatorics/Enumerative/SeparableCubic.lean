@@ -105,23 +105,15 @@ private theorem skewSeries_eq :
   refine PowerSeries.ext fun n => ?_
   rw [map_add, PowerSeries.coeff_X, sumSeries, sepSeries, coeff_mul_series]
   · rcases Nat.lt_or_ge n 2 with hn | hn
-    · interval_cases n
-      · simp only [skewSeries, PowerSeries.coeff_mk, shiftedSkewIndecomposableEnumerator,
-          ↓reduceIte, zero_ne_one, Finset.Ico_eq_empty_of_le (Nat.zero_le 1),
-          Finset.sum_empty, add_zero]
-      · simp only [skewSeries, PowerSeries.coeff_mk, shiftedSkewIndecomposableEnumerator,
-          one_ne_zero, ↓reduceIte, separableSkewIndecomposableEnumerator_one,
-          Finset.Ico_self, Finset.sum_empty, add_zero]
-    · have h0 : n ≠ 0 := by lia
-      have h1 : n ≠ 1 := by lia
-      simp only [skewSeries, PowerSeries.coeff_mk, shiftedSkewIndecomposableEnumerator, h0, h1,
-        ↓reduceIte, zero_add, separableSkewIndecomposableEnumerator_recurrence R hn]
+    · interval_cases n <;> simp [skewSeries, shiftedSkewIndecomposableEnumerator,
+        separableSkewIndecomposableEnumerator_one]
+    · simp only [skewSeries, PowerSeries.coeff_mk, shiftedSkewIndecomposableEnumerator,
+        show n ≠ 0 by lia, show n ≠ 1 by lia, ↓reduceIte, zero_add,
+        separableSkewIndecomposableEnumerator_recurrence R hn]
       refine Finset.sum_congr rfl fun k hk => ?_
-      have := Finset.mem_Ico.mp hk
-      have hk0 : k ≠ 0 := by lia
-      have hk1 : n - k ≠ 0 := by lia
-      simp only [shiftedSumIndecomposableEnumerator, shiftedSeparableEnumerator, hk0, hk1,
-        ↓reduceIte]
+      obtain ⟨hk1, hk2⟩ := Finset.mem_Ico.mp hk
+      simp only [shiftedSumIndecomposableEnumerator, shiftedSeparableEnumerator,
+        show k ≠ 0 by lia, show n - k ≠ 0 by lia, ↓reduceIte]
   · simp only [shiftedSumIndecomposableEnumerator, ↓reduceIte]
   · simp only [shiftedSeparableEnumerator, ↓reduceIte]
 

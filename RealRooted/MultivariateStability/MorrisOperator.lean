@@ -250,22 +250,11 @@ theorem squaredPDerivDividedDifference_mul_of_isSymmetric
       squaredPDerivDividedDifference i j hij P * Q +
         P * squaredPDerivDividedDifference i j hij Q := by
   apply X_sub_X_mul_left_injective (R := R) i j hij
-  change (X i - X j) * squaredPDerivDividedDifference i j hij (P * Q) =
-    (X i - X j) *
-      (squaredPDerivDividedDifference i j hij P * Q +
-        P * squaredPDerivDividedDifference i j hij Q)
-  rw [X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric
-    (hP.mul hQ)]
-  have hP' :=
-    X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hP i j hij
-  have hQ' :=
-    X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hQ i j hij
-  simp only [pderiv_mul]
-  calc
-    _ = (X i ^ 2 * pderiv i P - X j ^ 2 * pderiv j P) * Q +
-        P * (X i ^ 2 * pderiv i Q - X j ^ 2 * pderiv j Q) := by
-      ring
-    _ = _ := by rw [← hP', ← hQ']; ring
+  have hP' := X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hP i j hij
+  have hQ' := X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric hQ i j hij
+  have hPQ := X_sub_X_mul_squaredPDerivDividedDifference_of_isSymmetric (hP.mul hQ) i j hij
+  simp only [pderiv_mul] at hPQ
+  linear_combination hPQ - Q * hP' - P * hQ'
 
 /-- The operator
 `B_q = 2 * ∑ i < j, (x_i ^ 2 * ∂_i - x_j ^ 2 * ∂_j) / (x_i - x_j)`

@@ -47,23 +47,13 @@ theorem weightedDerivativeKernel_signed_sum_eq_zero
     ∑ j ∈ Finset.range (i + 2),
       weightedDerivativeKernel κ (fun k => (-1 : R) ^ k * h k) i j *
         ((-1 : R) ^ j * q j) = 0 := by
-  calc
-    _ = (-1 : R) ^ (i + 1) *
-        ∑ j ∈ Finset.range (i + 2), weightedDerivativeKernel κ h i j * q j := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j hj
-      have hj' : j ≤ i + 1 := by have := Finset.mem_range.mp hj; lia
-      have hsign : (-1 : R) ^ (i + 1 - j) * (-1 : R) ^ j =
-          (-1 : R) ^ (i + 1) := by
-        rw [← pow_add, Nat.sub_add_cancel hj']
-      simp only [weightedDerivativeKernel, ite_eq_left hj']
-      calc
-        _ = ((-1 : R) ^ (i + 1 - j) * (-1 : R) ^ j) *
-            (((j : R) + κ * (i + 1 - j : ℕ)) * h (i + 1 - j) * q j) := by
-          ring
-        _ = _ := by rw [hsign]
-    _ = 0 := by rw [hq, mul_zero]
+  rw [← mul_zero ((-1 : R) ^ (i + 1)), ← hq i, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hj' : j ≤ i + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+  simp only [weightedDerivativeKernel, ite_eq_left hj']
+  rw [show (-1 : R) ^ (i + 1) = (-1) ^ (i + 1 - j) * (-1) ^ j by
+    rw [← pow_add, Nat.sub_add_cancel hj']]
+  ring
 
 /-- The factorial-scaled coefficients of a normalized formal negative
 power are determinants of the weighted kernel with sign-reversed input.

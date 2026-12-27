@@ -324,23 +324,10 @@ private theorem totalDegree_pderiv_add_one_le {σ : Type*}
   classical
   unfold MvPolynomial.totalDegree
   rw [Finset.sup_add (MvPolynomial.support_nonempty.mpr hD)]
-  apply Finset.sup_le
-  intro d hd
-  have hcoeff : (MvPolynomial.pderiv q P).coeff d ≠ 0 :=
-    MvPolynomial.mem_support_iff.mp hd
-  rw [MvPolynomial.coeff_pderiv] at hcoeff
-  have hPcoeff : P.coeff (d + Finsupp.single q 1) ≠ 0 := by
-    intro hzero
-    rw [hzero, zero_mul] at hcoeff
-    exact hcoeff rfl
-  have hmem : d + Finsupp.single q 1 ∈ P.support :=
-    MvPolynomial.mem_support_iff.mpr hPcoeff
-  calc
-    d.sum (fun _ e => e) + 1 =
-        (d + Finsupp.single q 1).sum (fun _ e => e) := by
-      simp [Finsupp.sum_add_index]
-    _ ≤ P.support.sup (fun s => s.sum fun _ e => e) :=
-      Finset.le_sup (f := fun s => s.sum fun _ e => e) hmem
+  refine Finset.sup_le fun d hd => ?_
+  rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_pderiv] at hd
+  exact le_of_eq_of_le (by simp [Finsupp.sum_add_index])
+    (MvPolynomial.le_totalDegree (MvPolynomial.mem_support_iff.mpr (left_ne_zero_of_mul hd)))
 
 private theorem totalDegree_iteratedPDerivAt_add_le {σ : Type*}
     (q : σ) (j : ℕ) {P : MvPolynomial σ ℝ}

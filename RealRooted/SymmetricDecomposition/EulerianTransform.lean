@@ -80,19 +80,13 @@ theorem transform_X_mul (p : ℝ[X]) :
   | monomial n a =>
     rw [← C_mul_X_pow_eq_monomial, derivative_C_mul_X_pow]
     rcases n with _ | m
-    · have h0 : X * (C a * X ^ 0) = C a * X ^ 1 := by ring
-      rw [h0]
-      simp
-    · have h1 : X * (C a * X ^ (m + 1)) = C a * X ^ (m + 2) := by ring
-      have h2 : X * (C (a * ((m + 1 : ℕ) : ℝ)) * X ^ (m + 1 - 1)) =
-          C (a * ((m + 1 : ℕ) : ℝ)) * X ^ (m + 1) := by
-        simp only [Nat.add_sub_cancel]
-        ring
-      rw [h1, h2, transform_C_mul, transform_C_mul, transform_C_mul]
+    · simp
+    · rw [Nat.add_sub_cancel, show X * (C a * X ^ (m + 1)) = C a * X ^ (m + 2) by ring,
+        show X * (C (a * ((m + 1 : ℕ) : ℝ)) * X ^ m) = C (a * ((m + 1 : ℕ) : ℝ)) * X ^ (m + 1)
+          by ring, transform_C_mul, transform_C_mul, transform_C_mul]
       simp only [transform_X_pow, image, derivative_mul, derivative_C, zero_mul, zero_add,
         derivative_X, one_mul, generalizedEulerian_succ]
-      simp only [Nat.cast_add, Nat.cast_one, map_mul, map_add, map_one, map_natCast, one_mul,
-        ]
+      simp only [Nat.cast_add, Nat.cast_one, map_mul, map_add, map_one, map_natCast, one_mul]
       ring
 
 /-- The binomial Eulerian polynomial `A°((1 + X) ^ N)`. -/

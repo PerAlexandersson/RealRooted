@@ -165,22 +165,11 @@ theorem literalWordWeakLeftPeakPolynomialIntOfAlphabet_succ_succ
   unfold literalWordWeakLeftPeakPolynomialIntOfAlphabet
     literalWordWeakLeftPeakTerminalNonDescentRefined
     literalWordWeakLeftPeakTerminalDescentRefined
-  rw [show (∑ w : Fin (r + 2) → Fin m,
-      (X : ℤ[X]) ^ wordWeakLeftPeakNumber w) =
-      ∑ j : Fin m, ∑ u : Fin (r + 1) → Fin m,
-        X ^ wordWeakLeftPeakNumber (Fin.snoc u j) by
-    symm
-    simpa only [Fintype.sum_prod_type] using
-      Fintype.sum_equiv (Fin.snocEquiv fun _ : Fin (r + 2) => Fin m)
-        (fun x : Fin m × (Fin (r + 1) → Fin m) =>
-          (X : ℤ[X]) ^ wordWeakLeftPeakNumber (Fin.snoc x.2 x.1))
-        (fun x => X ^ wordWeakLeftPeakNumber x)
-        (fun _ => rfl)]
-  apply Fintype.sum_congr
-  intro j
+  rw [sum_snoc m (r + 1) fun w => X ^ wordWeakLeftPeakNumber w]
+  refine Fintype.sum_congr _ _ fun j => ?_
   rw [← Finset.sum_add_distrib]
-  apply Fintype.sum_congr
-  exact fun u => (terminalRefinedWeight_add_terminalDescentWeight u j).symm
+  exact Fintype.sum_congr _ _ fun u =>
+    (terminalRefinedWeight_add_terminalDescentWeight u j).symm
 
 end
 

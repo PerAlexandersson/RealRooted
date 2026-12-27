@@ -95,25 +95,12 @@ private theorem sum_filter_ball_le {s t : Multiset ℝ} {δ : ℝ}
     (∑ a ∈ s.toFinset, t.filter (fun q => |q - a| < δ)) ≤ t := by
   classical
   refine Multiset.le_iff_count.mpr fun q => ?_
-  have hcount_sum :
-      Multiset.count q (∑ a ∈ s.toFinset, t.filter (fun q => |q - a| < δ)) =
-        ∑ a ∈ s.toFinset, if |q - a| < δ then Multiset.count q t else 0 := by
-    induction s.toFinset using Finset.induction with
-    | empty =>
-        simp
-    | insert a A ha ih =>
-        rw [Finset.sum_insert ha, Finset.sum_insert ha, Multiset.count_add, ih]
-        simp [Multiset.count_filter]
-  rw [hcount_sum, Finset.sum_ite, Finset.sum_const_zero, add_zero,
-    Finset.sum_const, smul_eq_mul]
+  simp only [Multiset.count_sum', Multiset.count_filter, Finset.sum_ite, Finset.sum_const_zero,
+    add_zero, Finset.sum_const, smul_eq_mul]
   have hcard_le : (s.toFinset.filter (fun a ↦ |q - a| < δ)).card ≤ 1 := by
     refine Finset.card_le_one.mpr fun a ha b hb ↦ ?_
     grind
-  calc
-    (s.toFinset.filter (fun a ↦ |q - a| < δ)).card * Multiset.count q t
-        ≤ 1 * Multiset.count q t :=
-      Nat.mul_le_mul_right _ hcard_le
-    _ = Multiset.count q t := one_mul _
+  exact (Nat.mul_le_mul_right _ hcard_le).trans_eq (one_mul _)
 
 /--
 Global count-to-matching form.

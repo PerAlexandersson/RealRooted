@@ -38,24 +38,14 @@ theorem strictInterl_polarTheta_self {N : ℕ} {p : ℝ[X]} (hp : IsPFPolynomial
     StrictInterl (polarTheta N p) p := by
   set q := reciprocalShift N p with hq
   have hqpf : IsPFPolynomial q := IsPFPolynomial.reciprocalShift hp hpdeg
-  have hqdeg : q.natDegree ≤ N := by
-    rw [hq]
-    unfold reciprocalShift
-    exact (Polynomial.natDegree_reflect_le).trans (max_le le_rfl hpdeg)
-  have hbase : StrictInterl q (theta q) :=
-    strictInterl_self_theta_of_natDegree_ne_zero hqpf (by lia)
-  have htheta_pf : IsPFPolynomial (theta q) := theta_preserves_pf hqpf
-  have htheta_deg : (theta q).natDegree ≤ N := (natDegree_theta_le q).trans hqdeg
-  have htransport :
-      StrictInterl (reciprocalShift N (theta q)) (reciprocalShift N q) :=
-    reciprocalShift_reverses_strictInterl hqpf htheta_pf hqdeg htheta_deg hbase
-  have hinvol : reciprocalShift N q = p := by
-    rw [hq]
-    unfold reciprocalShift
-    simp
-  have hpolar : reciprocalShift N (theta q) = polarTheta N p := by
-    rw [hq, ← polarTheta_eq_reciprocalShift_theta_reciprocalShift N p hpdeg]
-  simpa [hinvol, hpolar] using htransport
+  have hqdeg : q.natDegree ≤ N :=
+    (Polynomial.natDegree_reflect_le).trans (max_le le_rfl hpdeg)
+  have htransport := reciprocalShift_reverses_strictInterl hqpf (theta_preserves_pf hqpf) hqdeg
+    ((natDegree_theta_le q).trans hqdeg)
+    (strictInterl_self_theta_of_natDegree_ne_zero hqpf (by lia))
+  have hinvol : reciprocalShift N q = p := by simp [hq, reciprocalShift]
+  rwa [hinvol, hq, ← polarTheta_eq_reciprocalShift_theta_reciprocalShift N p hpdeg]
+    at htransport
 
 /-- Boundary form of `strictInterl_derivative_polarTheta`, with nonvanishing supplied
 explicitly when the polar operator may drop the leading degree.  This is the shared

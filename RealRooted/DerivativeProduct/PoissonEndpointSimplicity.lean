@@ -44,20 +44,13 @@ private theorem poisson_self_test_data {κ : ℝ} (hκ : 0 < κ) {g : ℝ[X]}
     (∀ r ∈ J, (derivProduct X (fun k ↦ κ ^ k / (k.factorial : ℝ))
       (g - C r) (g - C r)).natDegree ≠ 0) := by
   have hw : (X : ℝ[X]).natDegree ≤ 2 := by simp
-  have hgr (r : ℝ) : g - C r ≠ 0 := by
-    intro h
-    apply hg
-    simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree h
-  constructor
-  · intro r hr
-    have hs : (assocProduct κ X (g - C r) (g - C r)).Splits := by
-      rw [← starC_eq_assocProduct]
-      exact ht r hr
-    have h := isRealRootedIn_of_splits_assocProduct_self hκ hw (by norm_num [coeff_X]) (hgr r) hs
+  have hgr (r : ℝ) : g - C r ≠ 0 := fun h ↦ hg (by simpa using congrArg natDegree h)
+  refine ⟨fun r hr ↦ ?_, fun r _ ↦ ?_⟩
+  · have h := isRealRootedIn_of_splits_assocProduct_self hκ hw (by norm_num [coeff_X]) (hgr r)
+      (by rw [← starC_eq_assocProduct]; exact ht r hr)
     rw [← starC_eq_assocProduct, starC_eq_derivProduct] at h
-    exact h.mono (by intro x hx; simpa using hx)
-  · intro r _
-    rw [natDegree_derivProduct hw (by norm_num [coeff_X]) (by simp)
+    exact h.mono fun x hx ↦ by simpa using hx
+  · rw [natDegree_derivProduct hw (by norm_num [coeff_X]) (by simp)
       (fun k ↦ by positivity) (hgr r) (hgr r), natDegree_sub_C]
     lia
 

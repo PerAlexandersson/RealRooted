@@ -175,23 +175,18 @@ private lemma rp_strictMono {a b c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hK : a * 
   have p2 := rp_pos ha hK n j
   have h1 := rp_eq ha hK n i
   have h2 := rp_eq ha hK n j
-  have hn : (0:ℝ) < n := by exact_mod_cast (show 0 < n by lia)
+  have hn : (0 : ℝ) < n := Nat.cast_pos.2 (by lia)
   have ht : Real.cos (j * Real.pi / n) < Real.cos (i * Real.pi / n) := by
-    apply Real.cos_lt_cos_of_nonneg_of_le_pi
-    · positivity
-    · rw [div_le_iff₀ hn]; have : (j:ℝ) ≤ n := by exact_mod_cast hjn.le
-      nlinarith [Real.pi_pos]
-    · apply div_lt_div_of_pos_right _ hn
-      have : (i:ℝ) < j := by exact_mod_cast hij
-      nlinarith [Real.pi_pos]
+    apply Real.cos_lt_cos_of_nonneg_of_le_pi (by positivity)
+    · rw [div_le_iff₀ hn]
+      nlinarith [Real.pi_pos, (by exact_mod_cast hjn.le : (j:ℝ) ≤ n)]
+    · gcongr
   set ti := Real.cos (i * Real.pi / n)
-  set tj := Real.cos (j * Real.pi / n)
   set ri := rp a b c d n i
   set rj := rp a b c d n j
-  have hpos : 0 < a * ri + 2 * c * ti := by by_contra hcon; push Not at hcon; nlinarith
-  have hpos' : 0 < a * (ri + rj) + 2 * c * ti := by nlinarith
-  by_contra hcon; push Not at hcon
-  nlinarith [mul_nonneg (sub_nonneg.2 hcon) hpos'.le, mul_pos (mul_pos hc p2) (sub_pos.2 ht)]
+  have hpos : 0 < a * (ri + rj) + 2 * c * ti := by nlinarith [mul_pos (mul_pos ha p1) p2]
+  by_contra! hcon
+  nlinarith [mul_nonneg (sub_nonneg.2 hcon) hpos.le, mul_pos (mul_pos hc p2) (sub_pos.2 ht)]
 
 private lemma splits_of_card_roots_ge {p : ℝ[X]} {m : ℕ} (hdeg : p.natDegree = m + 1)
     (hroots : m ≤ p.roots.card) : p.Splits := by

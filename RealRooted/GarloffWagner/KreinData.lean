@@ -84,23 +84,12 @@ theorem kreinCoefficient_sub_dvd_fullRoot
     (hq : q = (X - C u) ^ (m - 1) * r)
     (hr : r.eval u ≠ 0) :
     (X - C u) ^ m ∣ h - C (s.eval u / r.eval u) * q := by
-  let a : ℝ := s.eval u / r.eval u
-  change (X - C u) ^ m ∣ h - C a * q
-  have hroot : (s - C a * r).IsRoot u := by
-    rw [Polynomial.IsRoot.def, eval_sub, eval_mul, eval_C]
-    dsimp [a]
-    field_simp [hr]
-    ring
-  obtain ⟨t, ht⟩ := (dvd_iff_isRoot).2 hroot
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
+  have hroot : (s - C (s.eval u / r.eval u) * r).IsRoot u := by simp [hr]
+  obtain ⟨t, ht⟩ := dvd_iff_isRoot.2 hroot
   refine ⟨t, ?_⟩
-  rw [hh, hq]
-  calc
-    (X - C u) ^ (m - 1) * s - C a * ((X - C u) ^ (m - 1) * r)
-        = (X - C u) ^ (m - 1) * (s - C a * r) := by ring
-    _ = (X - C u) ^ (m - 1) * ((X - C u) * t) := by rw [ht]
-    _ = (X - C u) ^ m * t := by
-      nth_rw 2 [show m = m - 1 + 1 by exact (Nat.sub_add_cancel hm).symm]
-      ring
+  rw [hh, hq, Nat.add_sub_cancel]
+  linear_combination (X - C u) ^ k * ht
 
 /-- Coefficient-evaluation divisibility step in the local Garloff--Wagner
 orientation.  After factoring a residual and a deleted-root summand by the

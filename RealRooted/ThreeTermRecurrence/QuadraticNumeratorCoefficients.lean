@@ -136,26 +136,19 @@ theorem positivePrefixPolynomial_simple_neg {N n : ℕ} (hN : 2 ≤ N)
     (hn : 1 ≤ n) (hnN : n ≤ N) :
     IsSimpleRealRooted (positivePrefixPolynomial N n) ∧
       ∀ r ∈ (positivePrefixPolynomial N n).roots, r < 0 := by
-  have hNne : (N : ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by lia)
+  have hNne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by lia)
   have hp := isSimpleRealRooted_prefix hN hn hnN
   have hsimp := (hp.2.2.comp_C_mul_X_add_C (a := 1) (b := 2) one_ne_zero).C_mul
     (pow_ne_zero 2 hNne)
   simp only [C_1, one_mul] at hsimp
   refine ⟨⟨hsimp.ne_zero, (Splits.C ((N : ℝ) ^ 2)).mul
-    (hp.2.1.comp_X_add_C 2), hsimp⟩, ?_⟩
-  intro r hr
-  have he := ((mem_roots hsimp.ne_zero).1 hr).eq_zero
-  simp only [eval_mul, eval_C, eval_comp, eval_add,
-    eval_X] at he
-  have hrroot : (polynomial 1 2 (1 + 1 / (N : ℝ) ^ 2) n).IsRoot (r + 2) :=
-    (mul_eq_zero.1 he).resolve_left (pow_ne_zero 2 hNne)
+    (hp.2.1.comp_X_add_C 2), hsimp⟩, fun r hr => ?_⟩
+  have hrroot : (polynomial 1 2 (1 + 1 / (N : ℝ) ^ 2) n).IsRoot (r + 2) := by
+    simpa [hNne] using ((mem_roots hsimp.ne_zero).1 hr).eq_zero
   rcases Nat.eq_or_lt_of_le hn with rfl | hn
-  · have heq : r + 2 + 2 = 0 := by
-      simpa only [polynomial_one, Polynomial.IsRoot.def, eval_add, eval_X, eval_C] using hrroot
+  · simp [polynomial_one] at hrroot
     linarith
-  · have hloc := roots_prefix hN (by lia : 2 ≤ n) hnN (r + 2)
-      ((mem_roots hp.1).2 hrroot)
-    linarith [hloc.2]
+  · linarith [(roots_prefix hN (by lia : 2 ≤ n) hnN (r + 2) ((mem_roots hp.1).2 hrroot)).2]
 
 /-- The nonnegative integral family eventually has exactly two nonreal roots,
 counted with multiplicity. -/

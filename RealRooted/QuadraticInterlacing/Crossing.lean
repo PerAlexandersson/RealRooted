@@ -385,24 +385,19 @@ theorem quadraticParameterEvaluation_not_isRoot_before_first_positive
     (hrs : positiveQuadraticParameterRoots F G H r = a :: xs)
     (hz0 : 0 ≤ z) (hza : z < a) :
     ¬(quadraticParameterEvaluation F G H r).IsRoot z := by
-  let q := quadraticParameterEvaluation F G H r
-  have hqdeg : q.natDegree = 2 := quadraticParameterEvaluation_natDegree hrF
-  have hqne : q ≠ 0 := fun hzero => by simp [hzero] at hqdeg
+  have hqne : quadraticParameterEvaluation F G H r ≠ 0 := fun hzero => by
+    simpa [hzero] using quadraticParameterEvaluation_natDegree (G := G) (H := H) hrF
   intro hzroot
   rcases hz0.eq_or_lt with rfl | hzpos
-  · apply hrH
-    simpa [quadraticInterlacingPencil] using
-      (quadraticParameterEvaluation_isRoot_iff F G H r 0).1 hzroot
-  · have hzmem : z ∈ positiveQuadraticParameterRoots F G H r := by
-      rw [mem_positiveQuadraticParameterRoots_iff]
-      exact ⟨(Polynomial.mem_roots hqne).2 hzroot, hzpos⟩
-    rw [hrs] at hzmem
-    rcases List.mem_cons.mp hzmem with hzaeq | hzmem
-    · subst z
-      exact (lt_irrefl a hza).elim
-    · have hpair := positiveQuadraticParameterRoots_pairwise F G H r
-      rw [hrs, List.pairwise_cons] at hpair
-      exact (not_lt_of_ge hza.le) (hpair.1 z hzmem)
+  · exact hrH (by simpa [quadraticInterlacingPencil] using
+      (quadraticParameterEvaluation_isRoot_iff F G H r 0).1 hzroot)
+  · have hzmem : z ∈ a :: xs := hrs ▸ mem_positiveQuadraticParameterRoots_iff.2
+      ⟨(Polynomial.mem_roots hqne).2 hzroot, hzpos⟩
+    have hpair : (a :: xs).Pairwise (· < ·) :=
+      hrs ▸ positiveQuadraticParameterRoots_pairwise F G H r
+    rcases List.mem_cons.1 hzmem with rfl | hzmem
+    · exact lt_irrefl _ hza
+    · exact lt_asymm hza ((List.pairwise_cons.1 hpair).1 z hzmem)
 
 /-- After the final positive crossing, the parameter chamber is root-free. -/
 theorem quadraticParameterEvaluation_not_isRoot_after_last_positive

@@ -46,27 +46,16 @@ threshold-matrix refinement. -/
 theorem literalWordDescentRefined_eq_wordDescentRefined (m r : ℕ) :
     literalWordDescentRefinedList m r = wordDescentRefined m r := by
   induction r with
-  | zero =>
-      change List.ofFn (literalWordDescentRefined m 0) = List.replicate m 1
-      rw [show literalWordDescentRefined m 0 = fun _ => 1 by
-        funext i
-        simp]
-      exact List.ofFn_const m 1
+  | zero => simp [literalWordDescentRefinedList, wordDescentRefined, List.ext_getElem_iff]
   | succ r ihr =>
-      apply List.ext_get
-      · simp [literalWordDescentRefinedList, wordDescentRefined]
-      · intro k hk₁ hk₂
-        let i : Fin m := ⟨k, by simpa [literalWordDescentRefinedList] using hk₁⟩
-        rw [show (literalWordDescentRefinedList m (r + 1)).get ⟨k, hk₁⟩ =
-          literalWordDescentRefined m (r + 1) i by
-          simp [literalWordDescentRefinedList, i]]
-        rw [show (wordDescentRefined m (r + 1)).get ⟨k, hk₂⟩ =
-          staircaseSum (wordDescentRefined m r) i.val by
-          simpa [i] using wordDescentRefined_succ_get m r i]
-        rw [literalWordDescentRefined_succ, ← staircaseSum_ofFn]
-        change staircaseSum (literalWordDescentRefinedList m r) i.val =
-          staircaseSum (wordDescentRefined m r) i.val
-        rw [ihr]
+      refine List.ext_getElem (by simp [literalWordDescentRefinedList, wordDescentRefined])
+        fun k hk₁ hk₂ => ?_
+      have hk : k < m := by simpa [literalWordDescentRefinedList] using hk₁
+      have h := wordDescentRefined_succ_get m r ⟨k, hk⟩
+      simp only at h
+      rw [h, ← ihr]
+      simp only [literalWordDescentRefinedList, List.getElem_ofFn, literalWordDescentRefined_succ]
+      exact (staircaseSum_ofFn m _ ⟨k, hk⟩).symm
 
 /-- The literal finite all-word descent polynomial agrees with the checked
 recursive word polynomial. -/

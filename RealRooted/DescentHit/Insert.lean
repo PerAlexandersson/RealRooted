@@ -230,25 +230,20 @@ theorem natDegree_insertPoly (hq : 1 ≤ q) (hP : IsNegativeSimple P) {M : ℕ}
     (insertPoly q N h P).natDegree = (if h ≤ M then P.natDegree + 1 else P.natDegree) ∧
       HasPosLeadingCoeff (insertPoly q N h P) := by
   have hle := natDegree_insertPoly_le q N h P
+  have key : ∀ d, (insertPoly q N h P).natDegree ≤ d → 0 < (insertPoly q N h P).coeff d →
+      (insertPoly q N h P).natDegree = d ∧ HasPosLeadingCoeff (insertPoly q N h P) :=
+    fun d hd hpos => ⟨natDegree_eq_of_le_of_coeff_ne_zero hd hpos.ne', by
+      rwa [HasPosLeadingCoeff, leadingCoeff, natDegree_eq_of_le_of_coeff_ne_zero hd hpos.ne']⟩
   by_cases hM : h ≤ M
-  · have hpos := coeff_succ_degree_pos hq hP hN hM
-    have hdeg : (insertPoly q N h P).natDegree = P.natDegree + 1 :=
-      le_antisymm hle (le_natDegree_of_ne_zero hpos.ne')
-    simp only [hM, ↓reduceIte]
-    exact ⟨hdeg, by unfold HasPosLeadingCoeff leadingCoeff; rw [hdeg]; exact hpos⟩
+  · simp only [hM, ↓reduceIte]
+    exact key _ hle (coeff_succ_degree_pos hq hP hN hM)
   · have hh' : h = M + 1 := by lia
-    have hz := coeff_succ_degree_eq_zero (q := q) (P := P) hN hh'
-    have hpos := coeff_degree_pos hq hP hN hh'
-    have hle' : (insertPoly q N h P).natDegree ≤ P.natDegree := by
-      refine natDegree_le_iff_coeff_eq_zero.2 fun m hm => ?_
-      have : P.natDegree + 1 ≤ m := hm
-      rcases this.eq_or_lt with rfl | hlt
-      · exact hz
-      · exact coeff_eq_zero_of_natDegree_lt (by lia)
-    have hdeg : (insertPoly q N h P).natDegree = P.natDegree :=
-      le_antisymm hle' (le_natDegree_of_ne_zero hpos.ne')
     simp only [hM, ↓reduceIte]
-    exact ⟨hdeg, by unfold HasPosLeadingCoeff leadingCoeff; rw [hdeg]; exact hpos⟩
+    refine key _ (natDegree_le_iff_coeff_eq_zero.2 fun m hm => ?_)
+      (coeff_degree_pos hq hP hN hh')
+    rcases (show P.natDegree + 1 ≤ m from hm).eq_or_lt with rfl | hlt
+    · exact coeff_succ_degree_eq_zero (q := q) (P := P) hN hh'
+    · exact coeff_eq_zero_of_natDegree_lt (by lia)
 
 /-- Scaling the variable by a positive number preserves `IsNegativeSimple`. -/
 lemma IsNegativeSimple.comp_C_mul_X {a : ℝ} (ha : 0 < a) (hP : IsNegativeSimple P) :

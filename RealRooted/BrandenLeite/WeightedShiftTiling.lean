@@ -288,22 +288,16 @@ theorem orderedOptionalRiseCoefficient_map_mul
         descendingWeightProduct w n j := by
   induction alphas generalizing n j with
   | nil =>
-      cases j with
-      | zero => simp [constantOptionalRiseCoefficient,
-          descendingWeightProduct]
-      | succ j => simp [constantOptionalRiseCoefficient,
-          orderedOptionalRiseCoefficient]
+    cases j <;> simp [constantOptionalRiseCoefficient, descendingWeightProduct,
+      orderedOptionalRiseCoefficient]
   | cons a alphas ih =>
-      cases j with
-      | zero => simp [constantOptionalRiseCoefficient,
-          descendingWeightProduct]
-      | succ j =>
-          have hn : 0 < n := by lia
-          rw [List.map_cons, orderedOptionalRiseCoefficient,
-            ite_eq_left hn, constantOptionalRiseCoefficient,
-            ih hj, ih (show j ≤ n - 1 by lia),
-            descendingWeightProduct_succ w (show j < n by lia)]
-          ring
+    cases j with
+    | zero => simp [constantOptionalRiseCoefficient, descendingWeightProduct]
+    | succ j =>
+      rw [List.map_cons, orderedOptionalRiseCoefficient, ite_eq_left (show 0 < n by lia),
+        constantOptionalRiseCoefficient, ih hj, ih (show j ≤ n - 1 by lia),
+        descendingWeightProduct_succ w (show j < n by lia)]
+      ring
 
 /-- The finite recurrence specialized to separated optional-rise weights
 `a * w n`. -/

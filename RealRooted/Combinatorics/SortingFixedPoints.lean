@@ -123,20 +123,15 @@ theorem rank_insertNth_le (u' : Fin n → Fin N) (a : Fin N) (p x : Fin (n + 1))
   rw [ite_eq_right (not_lt.2 hx), zero_add, ← card_filter, ← card_union_of_disjoint]
   · congr 1
     ext j
-    simp only [mem_filter, mem_univ, true_and, mem_union]
     have : p.succAbove j < x ↔ j.val < x.val := by
-      by_cases hjp : j.castSucc < p
-      · rw [Fin.succAbove_of_castSucc_lt p j hjp, Fin.lt_def]; simp
-      · rw [Fin.succAbove_of_le_castSucc p j (not_lt.1 hjp), Fin.lt_def]
-        rw [not_lt, Fin.le_def] at hjp
-        rw [Fin.le_def] at hx
-        simp only [Fin.val_castSucc, Fin.val_succ] at hjp ⊢
+      unfold Fin.succAbove
+      split_ifs with h
+      · simp [Fin.lt_def]
+      · simp only [Fin.lt_def, Fin.le_def, Fin.val_succ, Fin.val_castSucc] at *
         lia
-    rw [this]
+    simp only [mem_filter, mem_univ, true_and, mem_union, this]
     tauto
-  · rw [disjoint_filter]
-    rintro j _ h1 ⟨_, h2⟩
-    rw [h2] at h1; exact lt_irrefl _ h1
+  · exact disjoint_filter.2 fun j _ h1 h2 => lt_irrefl _ (h2.2 ▸ h1)
 
 theorem isFixed_insertNth_iff (u' : Fin n → Fin N) (a : Fin N) (p : Fin (n + 1)) :
     IsFixed (Fin.insertNth (α := fun _ => Fin N) p a u') p ↔

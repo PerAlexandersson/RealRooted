@@ -297,21 +297,16 @@ theorem transform_magicExpansion_ne_zero {d : ℕ} (hd : 2 ≤ d) {c : ℕ → �
     simpa [polynomial] using (monic_sturmDerangementsExc (n := n + 2) (by lia)).ne_zero
   have hdpos : 0 < (polynomial d).eval 1 :=
     eval_pos_of_hasNonnegCoeffs (hasNonnegCoeffs_polynomial d) hdne one_pos
+  have hev : ∀ k ≤ d, 0 < (transform (X ^ k * (1 + X) ^ (d - k))).eval 1 := fun k hk =>
+    hdpos.trans_le (polynomial_eval_one_le_transform hk)
   intro h0
-  have h1 : (transform (magicExpansion d c)).eval 1 = 0 := by simp [h0]
-  have h2 : (transform (magicExpansion d c)).eval 1 =
-      ∑ k ∈ Finset.range (d + 1), c k * (transform (X ^ k * (1 + X) ^ (d - k))).eval 1 := by
-    simp [Polynomial.magicExpansion, map_sum, eval_finsetSum]
-  have hnn : ∀ k ∈ Finset.range (d + 1),
-      0 ≤ c k * (transform (X ^ k * (1 + X) ^ (d - k))).eval 1 := by
-    intro k hk
-    have hkd : k ≤ d := by simpa [Nat.lt_succ_iff] using hk
-    exact mul_nonneg (hc k hkd) (hdpos.le.trans (polynomial_eval_one_le_transform hkd))
-  have hle := Finset.single_le_sum hnn (Finset.mem_range_succ_iff.mpr hk₀)
-  have hlt : 0 < c k₀ * (transform (X ^ k₀ * (1 + X) ^ (d - k₀))).eval 1 :=
-    mul_pos hck₀ (hdpos.trans_le (polynomial_eval_one_le_transform hk₀))
-  rw [← h2, h1] at hle
-  exact absurd hlt (not_lt.mpr hle)
+  have h1 : 0 < (transform (magicExpansion d c)).eval 1 := by
+    simp only [Polynomial.magicExpansion, map_sum, eval_finsetSum, transform_C_mul, eval_mul,
+      eval_C]
+    exact Finset.sum_pos' (fun k hk => mul_nonneg (hc k (Finset.mem_range_succ_iff.mp hk))
+      (hev k (Finset.mem_range_succ_iff.mp hk)).le)
+      ⟨k₀, Finset.mem_range_succ_iff.mpr hk₀, mul_pos hck₀ (hev k₀ hk₀)⟩
+  simp [h0] at h1
 
 /-- **Brändén--Solus, Corollary 3.7**, strict form: for `2 ≤ d` and a nonnegative magic-basis
 combination `f` with some positive coordinate, `A_d ≺ D f ≺ d_d` strictly, where

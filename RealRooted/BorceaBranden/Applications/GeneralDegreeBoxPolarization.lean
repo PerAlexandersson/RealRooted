@@ -1213,23 +1213,18 @@ theorem isMultiaffine_blockwisePolarizationBasis
   classical
   unfold blockwisePolarizationBasis
   induction (Finset.univ : Finset σ) using Finset.induction_on with
-  | empty =>
-      intro a
-      simp [MvPolynomial.degreeOf_one]
+  | empty => exact fun a => by simp [MvPolynomial.degreeOf_one]
   | @insert i s hi ih =>
       rw [Finset.prod_insert hi]
-      apply MvPolynomial.IsMultiaffine.mul_of_disjoint_vars
-      · exact (_root_.RealRooted.isMultiaffine_polarization
-          (κ i) (Polynomial.X ^ m.1 i)).rename (blockEmbedding_injective κ i)
-      · exact ih
-      · rw [Finset.disjoint_left]
-        intro a ha_i ha_s
-        have hai := fst_eq_of_mem_vars_blockwisePolarizationFactor κ m i ha_i
-        obtain ⟨j, hjs, haj⟩ := Finset.mem_biUnion.mp <| MvPolynomial.vars_prod
-          (fun j => MvPolynomial.rename (blockEmbedding κ j)
-            (_root_.RealRooted.polarization (κ j) (Polynomial.X ^ m.1 j))) ha_s
-        have haj' := fst_eq_of_mem_vars_blockwisePolarizationFactor κ m j haj
-        exact hi (haj'.symm.trans hai ▸ hjs)
+      refine MvPolynomial.IsMultiaffine.mul_of_disjoint_vars
+        ((_root_.RealRooted.isMultiaffine_polarization
+          (κ i) (Polynomial.X ^ m.1 i)).rename (blockEmbedding_injective κ i)) ih ?_
+      refine Finset.disjoint_left.2 fun a ha_i ha_s => ?_
+      obtain ⟨j, hjs, haj⟩ := Finset.mem_biUnion.mp <| MvPolynomial.vars_prod
+        (fun j => MvPolynomial.rename (blockEmbedding κ j)
+          (_root_.RealRooted.polarization (κ j) (Polynomial.X ^ m.1 j))) ha_s
+      exact hi ((fst_eq_of_mem_vars_blockwisePolarizationFactor κ m j haj).symm.trans
+        (fst_eq_of_mem_vars_blockwisePolarizationFactor κ m i ha_i) ▸ hjs)
 
 /-- General source polarization from degree box `κ` to the all-ones box on
 the blocks `Σ i, Fin (κ i)`. -/

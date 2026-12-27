@@ -57,25 +57,11 @@ theorem tendsto_tnRankStep_of_tendsto {n : ℕ}
     {A₀ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
     (hA : Tendsto A atTop (𝓝 A₀)) :
     Tendsto (fun k => tnRankStep k (A k)) atTop (𝓝 A₀) := by
-  have hsingle : Tendsto
-      (fun k : ℕ => Matrix.single (0 : Fin (n + 1)) 0
-        (1 / ((k : ℝ) + 1))) atTop
-      (𝓝 (0 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)) := by
-    apply tendsto_pi_nhds.2
-    intro i
-    apply tendsto_pi_nhds.2
-    intro j
-    by_cases h : 0 = i ∧ 0 = j
-    · rcases h with ⟨rfl, rfl⟩
-      simpa using
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    · simp [h]
-  have hop := (tendsto_gaussianSandwich_nat_of_tendsto hA).add hsingle
-  have hop' : Tendsto
-      (fun k => gaussianSandwich (A k) ((k : ℝ) + 1) +
-        Matrix.single 0 0 (1 / ((k : ℝ) + 1))) atTop (𝓝 A₀) := by
-    simpa using hop
-  simpa [tnRankStep] using hop'.if' hA
+  have h := (tendsto_gaussianSandwich_nat_of_tendsto hA).add
+    ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).smul_const
+      (Matrix.single (0 : Fin (n + 1)) 0 (1 : ℝ)))
+  rw [zero_smul, add_zero] at h
+  simpa [tnRankStep, Matrix.smul_single] using h.if' hA
 
 /-- Every conditional rank step preserves total nonnegativity. -/
 theorem IsTotallyNonneg.tnRankStep {n k : ℕ}

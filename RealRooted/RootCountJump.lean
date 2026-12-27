@@ -168,21 +168,16 @@ theorem sum_card_filter_Ioo_zip_tail_add_card_filter_ge_getLast_le_card_filter_g
     (s.filter (a < ·)).card := by
   induction xs generalizing a b with
   | nil =>
-      have hab_lt : a < b := List.IsChain.rel hchain
       simpa using!
-        (card_filter_Ioo_add_card_filter_ge_eq_card_filter_gt s hab_lt).le
+        (card_filter_Ioo_add_card_filter_ge_eq_card_filter_gt s (List.IsChain.rel hchain)).le
   | cons c t ih =>
-      have hab_lt : a < b := List.IsChain.rel hchain
-      have hgap_le :
-          (s.filter (fun r => a < r ∧ r < b)).card ≤
-            (s.filter (fun r => a < r ∧ r ≤ b)).card :=
-        Multiset.card_le_card
-          (Multiset.monotone_filter_right s fun _ hr => ⟨hr.1, le_of_lt hr.2⟩)
-      have hpart :=
-        card_filter_gt_eq_card_filter_Ioc_add_card_filter_gt s (le_of_lt hab_lt)
-      simpa [List.getLast_cons, Nat.add_assoc] using
-        (Nat.add_le_add hgap_le
-          (ih (a := b) (b := c) (List.IsChain.of_cons hchain))).trans_eq hpart.symm
+      have h1 := ih (a := b) (b := c) (List.IsChain.of_cons hchain)
+      have h2 := card_filter_gt_eq_card_filter_Ioc_add_card_filter_gt s hchain.rel.le
+      have h3 : (s.filter fun r => a < r ∧ r < b).card ≤
+          (s.filter fun r => a < r ∧ r ≤ b).card :=
+        Multiset.card_le_card (Multiset.monotone_filter_right s fun _ hr => ⟨hr.1, hr.2.le⟩)
+      simp [List.getLast_cons] at h1 ⊢
+      lia
 
 /-- The closed lower tail at the first list entry, the adjacent open gaps, and
 the closed upper tail at the last list entry fit inside the whole multiset. -/

@@ -242,27 +242,16 @@ theorem reflectedNarayanaGamma_eq_X_pow_mul_reverse
 theorem rootMultiplicity_zero_reflectedNarayanaGamma
     {theta : ℝ} (htheta : -1 < theta) (n : ℕ) :
     (reflectedNarayanaGamma theta n).rootMultiplicity 0 = (n + 1) / 2 := by
-  let G := continuousNarayanaGamma theta n
   have hGpos := continuousNarayanaGamma_hasPosLeadingCoeff htheta n
-  have hG0 : G.coeff 0 ≠ 0 := by
-    rw [continuousNarayanaGamma_coeff_zero]
-    norm_num
-  have hrev : G.reverse ≠ 0 :=
-    DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne hG0
-  have hprod : X ^ (n - n / 2) * G.reverse ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ X_ne_zero) hrev
-  rw [reflectedNarayanaGamma_eq_X_pow_mul_reverse htheta n,
-    rootMultiplicity_mul hprod]
+  have hroot : ¬ (continuousNarayanaGamma theta n).reverse.IsRoot 0 := by
+    rw [IsRoot.def, ← coeff_zero_eq_eval_zero, coeff_zero_reverse]
+    exact hGpos.ne'
   have hpow : (X ^ (n - n / 2) : ℝ[X]).rootMultiplicity 0 = n - n / 2 := by
     simpa using rootMultiplicity_X_sub_C_pow (R := ℝ) 0 (n - n / 2)
-  have hreverse : G.reverse.rootMultiplicity 0 = 0 := by
-    apply rootMultiplicity_eq_zero
-    intro hroot
-    have hzero : G.leadingCoeff = 0 := by
-      rwa [← Polynomial.coeff_zero_reverse, coeff_zero_eq_eval_zero]
-    exact hGpos.ne' hzero
-  rw [hpow, hreverse, add_zero]
-  rcases Nat.mod_two_eq_zero_or_one n with heven | hodd <;> lia
+  rw [reflectedNarayanaGamma_eq_X_pow_mul_reverse htheta n,
+    rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) (fun h ↦ hroot (by simp [h]))),
+    hpow, rootMultiplicity_eq_zero hroot, add_zero]
+  lia
 
 /-- Every nonzero root of a reflected continuous Narayana gamma polynomial
 is strictly negative. -/

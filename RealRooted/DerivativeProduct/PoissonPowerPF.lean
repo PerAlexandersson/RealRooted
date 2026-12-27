@@ -33,22 +33,17 @@ private theorem natDegree_le_one_of_isPFPolynomial_add_C {g : ℝ[X]}
     (h : ∀ r : ℝ, 0 ≤ r → IsPFPolynomial (g + C r)) : g.natDegree ≤ 1 := by
   by_contra hd
   have hdeg : 2 ≤ g.natDegree := by lia
-  have hg : IsPFPolynomial g := by simpa only [map_zero, add_zero] using h 0 le_rfl
+  have hg : IsPFPolynomial g := by simpa using h 0 le_rfl
   have h1 := h 1 zero_le_one
   have hc : 0 < (g + C 1).coeff 0 := by
-    simp only [coeff_add, coeff_C_zero]
-    linarith [hg.hasNonnegCoeffs 0]
+    simpa using add_pos_of_nonneg_of_pos (hg.hasNonnegCoeffs 0) one_pos
   have h2 : 0 < g.coeff 2 := by
-    simpa only [coeff_add, coeff_C_of_ne_zero (by norm_num : 2 ≠ 0), add_zero] using
-      h1.coeff_pos_of_coeff_zero_pos (k := 2) hc (by rw [natDegree_add_C]; exact hdeg)
+    simpa [coeff_one] using h1.coeff_pos_of_coeff_zero_pos (k := 2) hc
+      (by rwa [natDegree_add_C])
   let r := g.coeff 1 ^ 2 / g.coeff 2 + 1
   have hr : 0 ≤ r := by dsimp [r]; positivity
-  have hlog := (h r hr).hasLogConcaveCoeffs 1 (by norm_num) (by
-    rw [natDegree_add_C]
-    lia)
-  norm_num only [Nat.sub_self, Nat.reduceAdd, coeff_add, coeff_C_zero,
-    coeff_C_of_ne_zero (by norm_num : 2 ≠ 0),
-    coeff_C_of_ne_zero (by norm_num : 1 ≠ 0), add_zero] at hlog
+  have hlog := (h r hr).hasLogConcaveCoeffs 1 (by norm_num) (by rwa [natDegree_add_C])
+  norm_num [coeff_one] at hlog
   have he : r * g.coeff 2 = g.coeff 1 ^ 2 + g.coeff 2 := by
     dsimp [r]
     field_simp

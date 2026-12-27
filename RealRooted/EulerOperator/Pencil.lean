@@ -68,19 +68,13 @@ theorem strictInterl_thetaa_thetab {f : ℝ[X]} (hf : IsPFPolynomial f)
   set g := X * f.derivative + C b * f with hg
   have hfg : StrictInterl f g := strictInterl_self_thetac hf hdeg hb
   have hab0 : (0 : ℝ) < a - b := by linarith
-  have hcf : StrictInterl (C (a - b) * f) g := StrictInterl.C_mul_left hfg hab0.ne'
-  have hg0 : g ≠ 0 := hfg.2.1.1
-  have hgs : g.Splits := hfg.2.1.2
-  have hgg : StrictInterl g g := StrictInterl.refl hg0 hgs
-  have hCab_ne : (C (a - b) : ℝ[X]) ≠ 0 := C_ne_zero.mpr hab0.ne'
-  have hCf_ne : C (a - b) * f ≠ 0 := mul_ne_zero hCab_ne hf0
-  have hpos_cf : HasPosLeadingCoeff (C (a - b) * f) :=
-    (hasNonnegCoeffs_C_mul hab0.le hnn).pos_leadingCoeff hCf_ne
-  have hnn_g : HasNonnegCoeffs g :=
-    HasNonnegCoeffs.add hnn.derivative.X_mul (hasNonnegCoeffs_C_mul hb.le hnn)
-  have hpos_g : HasPosLeadingCoeff g := hnn_g.pos_leadingCoeff hg0
   have hsum : StrictInterl (C (a - b) * f + g) g :=
-    StrictInterl.add_of_right_of_posLeadingCoeff hcf hgg hpos_cf hpos_g
+    StrictInterl.add_of_right_of_posLeadingCoeff (StrictInterl.C_mul_left hfg hab0.ne')
+      (StrictInterl.refl hfg.2.1.1 hfg.2.1.2)
+      ((hasNonnegCoeffs_C_mul hab0.le hnn).pos_leadingCoeff
+        (mul_ne_zero (C_ne_zero.mpr hab0.ne') hf0))
+      ((HasNonnegCoeffs.add hnn.derivative.X_mul (hasNonnegCoeffs_C_mul hb.le hnn)).pos_leadingCoeff
+        hfg.2.1.1)
   grind
 
 /-- A nonconstant polynomial PF member lies to the left of its Euler

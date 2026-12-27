@@ -94,22 +94,16 @@ theorem strictInterl_twoSidedJensenPolynomial_succ
     (n : ℕ) :
     StrictInterl (twoSidedJensenPolynomial n gamma delta)
       (twoSidedJensenPolynomial (n + 1) gamma delta) := by
-  have hpowers : StrictInterl ((X + 1 : ℝ[X]) ^ n) ((X + 1) ^ (n + 1)) := by
-    simpa only [C_1] using strictInterl_X_add_C_pow_succ 1 n
   have hjensen : StrictInterl (jensenPolynomial n delta)
       (jensenPolynomial (n + 1) delta) := by
     rw [jensenPolynomial_eq_diagonalOperator_X_add_one_pow,
       jensenPolynomial_eq_diagonalOperator_X_add_one_pow]
-    exact hdelta.strictInterl_diagonalOperator_of_pos hdeltaPos hpowers
-  have hdegree : (jensenPolynomial n delta).natDegree + 1 =
-      (jensenPolynomial (n + 1) delta).natDegree := by
-    rw [natDegree_jensenPolynomial_eq hdeltaPos,
-      natDegree_jensenPolynomial_eq hdeltaPos]
-  have hreverse : Interlaces (jensenPolynomial n delta).reverse
-      (jensenPolynomial (n + 1) delta).reverse :=
-    interlaces_reverse_of_roots_neg (hjensen.toInterlaces hdegree)
+    exact hdelta.strictInterl_diagonalOperator_of_pos hdeltaPos
+      (by simpa only [C_1] using strictInterl_X_add_C_pow_succ 1 n)
+  refine hgamma.strictInterl_diagonalOperator_of_pos hgammaPos
+    (interlaces_reverse_of_roots_neg (hjensen.toInterlaces ?_)
       (roots_jensenPolynomial_neg hdeltaPos (n + 1))
-      (roots_jensenPolynomial_neg hdeltaPos n)
-  exact hgamma.strictInterl_diagonalOperator_of_pos hgammaPos hreverse.toStrictInterl
+      (roots_jensenPolynomial_neg hdeltaPos n)).toStrictInterl
+  rw [natDegree_jensenPolynomial_eq hdeltaPos, natDegree_jensenPolynomial_eq hdeltaPos]
 
 end RealRooted

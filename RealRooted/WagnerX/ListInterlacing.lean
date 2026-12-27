@@ -180,24 +180,14 @@ lemma listAlternates_append_zero :
     ListInterlaces ss rs →
     (∀ r ∈ rs, r ≤ 0) →
     ListAlternates rs (ss ++ [0])
-  | [], [r₁], _, _, hrs => by
-    simp only [ListAlternates, List.nil_append, ListInterlaces]
-    simp_all
+  | [], [r₁], _, _, hrs => by simp_all [ListAlternates, ListInterlaces]
   | s :: _, _ :: [], hlen, _, _ => by simp at hlen
   | s :: ss', r₁ :: r₂ :: rs', hlen, hint, hrs => by
     obtain ⟨hr₁s, hsr₂, htail⟩ := hint
-    simp only [ListAlternates, List.cons_append]
-    refine ⟨hr₁s, ?_⟩
     have ih := listAlternates_append_zero ss' (r₂ :: rs') (by simp_all) htail
       (List.forall_mem_of_forall_mem_cons hrs)
-    match ss', rs' with
-    | [], [] =>
-      simp only [ListInterlaces, List.nil_append]
-      simp_all
-    | s' :: ss'', _ =>
-      simp only [ListInterlaces, List.cons_append]
-      simp only [ListAlternates, List.cons_append] at ih
-      lia
+    rcases ss' with _ | ⟨s', ss''⟩ <;> rcases rs' with _ | ⟨r', rs''⟩ <;>
+      simp_all [ListInterlaces, ListAlternates]
 
 lemma listInterlaces_of_listAlternates_append_zero :
     ∀ (ss rs : List ℝ),

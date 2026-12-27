@@ -381,24 +381,15 @@ private theorem networkPathSumFrom_succ_target {R : Type*} [CommSemiring R]
       weights n k * networkPathSumFrom weights n k (k + r + 1) +
         networkPathSumFrom weights (n + 1) (k + 1) (k + r + 1) := by
   unfold networkPathSumFrom
-  rw [networkPathsFrom_eq_powersetCard_of_le_left (Nat.le_succ_of_le hkn) (by lia)]
-  rw [networkPathsFrom_eq_powersetCard_of_le_left hkn (by lia)]
-  rw [networkPathsFrom_eq_powersetCard_of_le_left (by lia) (by lia)]
-  have hsub : k + (r + 1) - (k + 1) = r := by
-    have hadd : k + (r + 1) = (k + 1) + r := by lia
-    rw [hadd, Nat.add_sub_cancel_left]
-  have hsub1 : k + r + 1 - k = r + 1 := by
-    simpa only [Nat.add_assoc] using Nat.add_sub_cancel_left k (r + 1)
-  have hsub2 : k + r + 1 - (k + 1) = r := by rwa [Nat.add_assoc]
-  have hlen1 : n + 1 - k = n - k + 1 := by simpa only [Nat.succ_eq_add_one] using Nat.succ_sub hkn
-  have hlen2' : n.succ - k.succ = n - k := Nat.succ_sub_succ n k
+  rw [networkPathsFrom_eq_powersetCard_of_le_left (Nat.le_succ_of_le hkn) (by lia),
+    networkPathsFrom_eq_powersetCard_of_le_left hkn (by lia),
+    networkPathsFrom_eq_powersetCard_of_le_left (by lia) (by lia)]
+  have e1 : n + 1 - k = n - k + 1 := by lia
+  have e2 : k + r + 1 - k = r + 1 := by lia
+  have e3 : k + r + 1 - (k + 1) = r := by lia
   convert sum_networkPathWeightFrom_succ weights n k r (length := n - k) using 1
-  · rw [hsub1]
-    simp only [Nat.succ_eq_add_one]
-    rw [hlen1]
-  · rw [hsub1, hsub2]
-    simp only [Nat.succ_eq_add_one]
-    rw [hlen2']
+  · rw [e2, e1]
+  · rw [e2, e3, Nat.add_sub_add_right]
 
 private theorem networkPathSumFrom_same_target {R : Type*} [CommSemiring R]
     (weights : ℕ → ℕ → R) {n k : ℕ} (hkn : k ≤ n) :

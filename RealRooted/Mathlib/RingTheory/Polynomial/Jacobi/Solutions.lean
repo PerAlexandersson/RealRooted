@@ -103,23 +103,8 @@ theorem jacobiDifferentialOperator_one_sub_X_pow_mul
         C D * ((1 - X) ^ q * R) =
       (1 - X) ^ q * (jacobiDifferentialOperator b (b + q + 1) R +
         C (D - q * b) * R) := by
-  cases q with
-  | zero => simp
-  | succ q =>
-      cases q with
-      | zero =>
-          simp only [jacobiDifferentialOperator, Nat.cast_one, pow_one, derivative_mul,
-            derivative_X, derivative_one, derivative_zero, map_add,
-            map_sub, map_one, zero_add, one_mul]
-          ring
-      | succ q =>
-          simp only [jacobiDifferentialOperator, derivative_mul, derivative_pow,
-            derivative_X, derivative_one, derivative_zero, derivative_C, map_add,
-            map_sub, map_mul, map_one, zero_mul, zero_add,
-            Nat.succ_sub_one]
-          push_cast
-          simp only [map_add, map_one]
-          rw [pow_succ (1 - X) (q + 1), pow_succ (1 - X) q]
-          ring
+  rcases q with _ | _ | q <;>
+  simp [jacobiDifferentialOperator, derivative_pow] <;>
+  ring
 
 end Polynomial

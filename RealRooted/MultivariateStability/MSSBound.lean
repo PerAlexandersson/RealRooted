@@ -356,23 +356,12 @@ theorem mixedCharacteristic_roots_le_one_add_sqrt_sq {n m : ℕ}
     :
     ∀ r ∈ (mixedCharacteristic As).roots,
       r ≤ (1 + Real.sqrt ε) ^ 2 := by
-  let t : ℝ := ε + Real.sqrt ε
-  let δ : ℝ := 1 / (1 - ε / t)
-  have hs : 0 < Real.sqrt ε := Real.sqrt_pos.2 hε
-  have ht : 0 < t := by
-    dsimp [t]
-    positivity
-  have hεt : ε < t := by
-    dsimp [t]
-    linarith
-  have hparam : 0 < δ ∧ ε / t ≤ 1 - 1 / δ := by simpa only [δ] using update_parameter hε.le hεt
   intro r hr
-  calc
-    r ≤ t + δ := mixedCharacteristic_roots_le As hAs hsum ht
-      hparam.1 hparam.2 htrace r hr
-    _ = (1 + Real.sqrt ε) ^ 2 := by
-      dsimp [t, δ]
-      exact optimized_endpoint hε
+  have hs : 0 < Real.sqrt ε := Real.sqrt_pos.2 hε
+  have ht : 0 < ε + Real.sqrt ε := by positivity
+  obtain ⟨h1, h2⟩ := update_parameter hε.le (by linarith : ε < ε + Real.sqrt ε)
+  exact (mixedCharacteristic_roots_le As hAs hsum ht h1 h2 htrace r hr).trans_eq
+    (optimized_endpoint hε)
 
 end
 

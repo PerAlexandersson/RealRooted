@@ -270,24 +270,18 @@ private theorem natDegree_eq_of_le_of_top_two_coeff_eq {P Q : ℝ[X]} {m : ℕ}
     (htop : P.coeff m = Q.coeff m)
     (hprev : P.coeff (m - 1) = Q.coeff (m - 1)) :
     P.natDegree = Q.natDegree := by
-  have hQlead : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hQ
-  have hQdegree : Q.natDegree = m - 1 ∨ Q.natDegree = m := by lia
-  rcases hQdegree with hdrop | hfull
-  · rw [hdrop]
-    apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-    · apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
-      intro k hk
-      by_cases hkm : k = m
-      · subst k
-        rw [htop]
-        exact Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
-      · exact Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
-    · rw [hprev]
-      simpa only [Polynomial.leadingCoeff, hdrop] using hQlead
-  · rw [hfull]
-    apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hPupper
-    rw [htop]
-    simpa only [Polynomial.leadingCoeff, hfull] using hQlead
+  have heq : ∀ k, m - 1 ≤ k → P.coeff k = Q.coeff k := by
+    intro k hk
+    rcases (by lia : k = m - 1 ∨ k = m ∨ m < k) with rfl | rfl | h
+    · exact hprev
+    · exact htop
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia), coeff_eq_zero_of_natDegree_lt (by lia)]
+  refine natDegree_eq_of_le_of_coeff_ne_zero
+    (natDegree_le_iff_coeff_eq_zero.2 fun k hk => ?_) ?_
+  · rw [heq k (by lia)]
+    exact coeff_eq_zero_of_natDegree_lt hk
+  · rw [heq _ hQlower]
+    exact leadingCoeff_ne_zero.2 hQ
 
 /-- Cramer's rule gives coefficientwise-convergent pencil approximants with fixed top terms. -/
 private theorem exists_cramer_approximants {L U Q : ℝ[X]} {R : ℕ → ℝ[X]}

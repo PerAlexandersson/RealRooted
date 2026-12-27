@@ -50,22 +50,16 @@ theorem shiftedChebyshevFamily_coeff (c : ℝ) (n k : ℕ) :
     coeff_C_mul, oddPathReverse, evenPathReverse]
   simp only [coeff_reflect, coeff_pathMatchingPolynomial]
   by_cases hk : k ≤ n
-  · rw [revAt_le hk]
-    have heven : 2 * n - (n - k) = n + k := by lia
-    rw [heven]
-    have hodd : 2 * n + 1 - (n - k) = n + k + 1 := by lia
-    rw [hodd,
+  · rw [revAt_le hk, show 2 * n - (n - k) = n + k by lia,
+      show 2 * n + 1 - (n - k) = n + k + 1 by lia,
       Nat.choose_symm_of_eq_add (show n + k = (n - k) + 2 * k by lia),
-      Nat.choose_symm_of_eq_add
-        (show n + k + 1 = (n - k) + (2 * k + 1) by lia),
+      Nat.choose_symm_of_eq_add (show n + k + 1 = (n - k) + (2 * k + 1) by lia),
       Nat.choose_succ_succ']
     push_cast
     ring
-  · have hnk : n < k := Nat.lt_of_not_ge hk
-    rw [revAt_eq_self_of_lt hnk]
-    rw [Nat.choose_eq_zero_of_lt (by lia), Nat.choose_eq_zero_of_lt (by lia),
-      Nat.choose_eq_zero_of_lt (by lia), Nat.choose_eq_zero_of_lt (by lia)]
-    simp
+  · rw [revAt_eq_self_of_lt (by lia)]
+    simp [Nat.choose_eq_zero_of_lt, show 2 * n + 1 - k < k by lia, show 2 * n - k < k by lia,
+      show n + k < 2 * k by lia, show n + k < 2 * k + 1 by lia]
 
 private theorem shiftedChebyshevFamily_hasNonnegCoeffs
     (c : ℝ) (n : ℕ) (hn : 0 < n) (hc : -1 - 1 / (n : ℝ) ≤ c) :

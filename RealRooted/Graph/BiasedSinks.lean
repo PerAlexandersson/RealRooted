@@ -142,26 +142,21 @@ theorem requestEvents_sinkRequest (f : ∀ e, EdgeDirection G e) :
     requestEvents (sinkRequest G) f = (directionOrientation G f).sinks := by
   ext v
   simp only [requestEvents, mem_filter, mem_univ, true_and, Orientation.mem_sinks]
-  constructor
-  · intro h w hvw
-    rw [directionOrientation, AllOrientationSinkIdentity.ofDartChoice_directed] at hvw
+  refine ⟨fun h w hvw => ?_, fun h e d hd => ?_⟩
+  · rw [directionOrientation, AllOrientationSinkIdentity.ofDartChoice_directed] at hvw
     obtain ⟨hadj, heq⟩ := hvw
-    let e : G.edgeSet := ⟨s(v, w), hadj⟩
-    let d : EdgeDirection G e := ⟨⟨(w, v), hadj.symm⟩, Sym2.eq_swap⟩
-    have hf := h e d ((sinkRequest_eq_some G).mpr rfl)
-    have hvw' := congrArg (fun a : EdgeDirection G e => a.1.snd) hf
-    rw [heq] at hvw'
-    exact hadj.ne hvw'.symm
-  · intro h e d hd
-    have hdv := (sinkRequest_eq_some G).mp hd
-    apply Subtype.ext
-    rcases (SimpleGraph.dart_edge_eq_iff (f e).1 d.1).mp ((f e).2.trans d.2.symm) with heq | heq
-    · exact heq
-    · have hdir := AllOrientationSinkIdentity.ofDartChoice_directed_self
+    have hf := h ⟨s(v, w), hadj⟩ ⟨⟨(w, v), hadj.symm⟩, Sym2.eq_swap⟩
+      ((sinkRequest_eq_some G).mpr rfl)
+    have hvw' := congrArg (fun a : EdgeDirection G ⟨s(v, w), hadj⟩ => a.1.snd) hf
+    exact hadj.ne (heq ▸ hvw').symm
+  · have hdv := (sinkRequest_eq_some G).mp hd
+    refine Subtype.ext (((SimpleGraph.dart_edge_eq_iff (f e).1 d.1).mp
+      ((f e).2.trans d.2.symm)).resolve_right fun heq => ?_)
+    have hdir : (directionOrientation G f).Directed (f e).1.fst (f e).1.snd :=
+      AllOrientationSinkIdentity.ofDartChoice_directed_self
         (fun e => (f e).1) (fun e => (f e).2) e
-      change (directionOrientation G f).Directed (f e).1.fst (f e).1.snd at hdir
-      rw [heq, SimpleGraph.Dart.fst_symm, hdv] at hdir
-      exact (h _ hdir).elim
+    rw [heq, SimpleGraph.Dart.fst_symm, hdv] at hdir
+    exact (h _ hdir).elim
 
 /-- Sink probabilities, as products of all incoming edge-direction probabilities. -/
 def biasedSinkWeight (law : OrientationLaw G) (v : V) : ℝ :=

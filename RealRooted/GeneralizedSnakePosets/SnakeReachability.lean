@@ -410,21 +410,9 @@ theorem snakeReachableFuel_succ_of_reachable {w : SnakeWord} {fuel a b : ℕ}
       subst b
       simp
   | succ fuel ih =>
-      change ((a == b) ||
-        (List.range (snakeCodeBound w)).any fun c =>
-          snakeCoverEdge w a c && snakeReachableFuel w (fuel + 1) c b) = true
-      change ((a == b) ||
-        (List.range (snakeCodeBound w)).any fun c =>
-          snakeCoverEdge w a c && snakeReachableFuel w fuel c b) = true at hreach
-      rw [Bool.or_eq_true] at hreach
-      rcases hreach with hab | hstep
-      · rw [beq_iff_eq] at hab
-        simp [hab]
-      · simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true] at hstep
-        simp only [Bool.or_eq_true, beq_iff_eq, List.any_eq_true, List.mem_range,
-          Bool.and_eq_true]
-        rcases hstep with ⟨c, hc, hcover, htail⟩
-        exact Or.inr ⟨c, hc, hcover, ih htail⟩
+      rw [snakeReachableFuel] at hreach ⊢
+      simp only [Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true] at hreach ⊢
+      exact hreach.imp id fun ⟨c, hc, h1, h2⟩ => ⟨c, hc, h1, ih h2⟩
 
 /-- Increasing the available fuel preserves reachability. -/
 theorem snakeReachableFuel_of_le {w : SnakeWord} {fuel fuel' a b : ℕ}

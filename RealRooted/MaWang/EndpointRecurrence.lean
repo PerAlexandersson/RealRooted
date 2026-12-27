@@ -32,20 +32,14 @@ theorem pureLag_eq_of_mul_generatingSeries_eq {R : Type*} [CommRing R]
   have hcoeff := congrArg (PowerSeries.coeff (n + q)) hgen
   rw [PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hcoeff
-  simp only [Polynomial.coeff_coe, PowerSeries.coeff_mk] at hcoeff
-  rw [Polynomial.coeff_eq_zero_of_natDegree_lt hNdeg] at hcoeff
-  have hsubset :
-      (∑ j ∈ range (q + 1), D.coeff j * P (n + q - j)) =
-        ∑ j ∈ range (n + q + 1), D.coeff j * P (n + q - j) := by
-    apply Finset.sum_subset (Finset.range_subset_range.mpr (by lia))
-    intro j hjbig hjsmall
-    have hj : q < j := by
-      rw [Finset.mem_range] at hjbig
-      rw [Finset.mem_range, not_lt] at hjsmall
-      lia
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hDdeg.symm ▸ hj), zero_mul]
-  rw [← hsubset, Finset.sum_range_succ', hD0, one_mul] at hcoeff
-  linear_combination hcoeff
+  simp only [Polynomial.coeff_coe, PowerSeries.coeff_mk,
+    Polynomial.coeff_eq_zero_of_natDegree_lt hNdeg] at hcoeff
+  rw [← Finset.sum_subset (Finset.range_subset_range.mpr (by lia : q + 1 ≤ n + q + 1))
+    (f := fun j => D.coeff j * P (n + q - j)) fun j _ hjsmall => ?_,
+    Finset.sum_range_succ', hD0, one_mul] at hcoeff
+  · linear_combination hcoeff
+  · rw [Finset.mem_range, not_lt] at hjsmall
+    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by lia), zero_mul]
 
 /-- Before the numerator vanishes, coefficient extraction gives its exact
 defect from the homogeneous denominator recurrence. -/

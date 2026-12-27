@@ -72,25 +72,13 @@ private lemma roots_eq_of_two_distinct_roots {p : ℝ[X]} {r₁ r₂ : ℝ}
     (hr₁ : p.IsRoot r₁) (hr₂ : p.IsRoot r₂) :
     p.Splits ∧ p.roots = (↑[r₁, r₂] : Multiset ℝ) := by
   have hp0 : p ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hpdeg]; norm_num)
-  have hsplits : p.Splits := by
-    apply Polynomial.splits_of_finset_roots_of_natDegree_le_card (s := {r₁, r₂})
-    · intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl
-      · exact hr₁
-      · exact hr₂
-    · rw [hpdeg]
-      simp [hr.ne]
   have hsub : (↑[r₁, r₂] : Multiset ℝ) ≤ p.roots := by
-    rw [Multiset.le_iff_subset (by simp [hr.ne])]
-    intro x hx
-    simp only [Multiset.mem_coe, List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl
-    · exact (mem_roots hp0).mpr hr₁
-    · exact (mem_roots hp0).mpr hr₂
-  refine ⟨hsplits, (Multiset.eq_of_le_of_card_le hsub ?_).symm⟩
-  rw [Polynomial.splits_iff_card_roots.mp hsplits, hpdeg]
-  simp
+    refine (Multiset.le_iff_subset (by simp [hr.ne])).2 fun x hx ↦ ?_
+    rcases (by simpa using hx : x = r₁ ∨ x = r₂) with rfl | rfl <;> exact (mem_roots hp0).2 ‹_›
+  have hcard : p.roots.card = p.natDegree :=
+    le_antisymm (card_roots' p) (hpdeg ▸ by simpa using Multiset.card_le_card hsub)
+  exact ⟨splits_iff_card_roots.mpr hcard,
+    (Multiset.eq_of_le_of_card_le hsub (by simp [hcard, hpdeg])).symm⟩
 
 /-! ### Private steps in the quadratic remainder argument -/
 

@@ -31,24 +31,14 @@ theorem quadratic_norm_step_bound {p q β₁ β₂ : R} {lam : ℝ} {S : ℕ →
     (hlam : 0 ≤ lam) (k : ℕ) :
     ‖S (k + 1)‖ ≤ lam * ‖S k‖ + lam ^ k * (‖S 1‖ + lam * ‖S 0‖) := by
   have hT := quadratic_telescope hS hsum hprod k
-  have hD : ‖S 1 - β₁ * S 0‖ ≤ ‖S 1‖ + lam * ‖S 0‖ := by
-    calc
-      ‖S 1 - β₁ * S 0‖ ≤ ‖S 1‖ + ‖β₁ * S 0‖ := norm_sub_le _ _
-      _ ≤ ‖S 1‖ + lam * ‖S 0‖ := by
-        gcongr
-        exact norm_mul_le_of_le h1 le_rfl
+  have hD : ‖S 1 - β₁ * S 0‖ ≤ ‖S 1‖ + lam * ‖S 0‖ :=
+    (norm_sub_le _ _).trans (add_le_add le_rfl (norm_mul_le_of_le h1 le_rfl))
   have hE : S (k + 1) = β₁ * S k + β₂ ^ k * (S 1 - β₁ * S 0) := by
     rw [sub_eq_iff_eq_add] at hT
     simpa [add_comm] using hT
   rw [hE]
-  calc
-    ‖β₁ * S k + β₂ ^ k * (S 1 - β₁ * S 0)‖
-        ≤ ‖β₁ * S k‖ + ‖β₂ ^ k * (S 1 - β₁ * S 0)‖ := norm_add_le _ _
-    _ ≤ lam * ‖S k‖ + lam ^ k * ‖S 1 - β₁ * S 0‖ := by
-      gcongr
-      · exact norm_mul_le_of_le h1 le_rfl
-      · exact SeminormedRing.norm_pow_mul_le β₂ _ h2 hlam k
-    _ ≤ lam * ‖S k‖ + lam ^ k * (‖S 1‖ + lam * ‖S 0‖) := by gcongr
+  exact (norm_add_le _ _).trans (add_le_add (norm_mul_le_of_le h1 le_rfl)
+    ((SeminormedRing.norm_pow_mul_le β₂ _ h2 hlam k).trans (by gcongr)))
 
 /-- A quadratic recurrence with bounded characteristic roots has at most a
 linear factor times the corresponding geometric norm bound. -/

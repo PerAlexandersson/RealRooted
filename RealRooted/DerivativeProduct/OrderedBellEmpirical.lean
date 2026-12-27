@@ -98,20 +98,13 @@ theorem wassersteinEDist_empiricalRootMeasure_le {f g : ℝ[X]}
     (ys := g.roots.sort (· ≤ ·)) (by
       simp only [Multiset.length_sort, ← hf.natDegree_eq_card_roots,
         ← hg.natDegree_eq_card_roots, hd])
-  have he (p : ℝ[X]) : ((p.roots.sort (· ≤ ·)).map Measure.dirac).sum =
-      rootCountingMeasure p := by
-    change (↑((p.roots.sort (· ≤ ·)).map Measure.dirac) : Multiset (Measure ℝ)).sum = _
-    rw [← Multiset.map_coe, Multiset.sort_eq]
-    rfl
-  rw [he, he] at h
+  simp only [← Multiset.sum_coe, ← Multiset.map_coe, Multiset.sort_eq] at h
   rw [empiricalRootMeasure, empiricalRootMeasure, ← hd,
     TauCeti.wassersteinEDist_smul (by simp) (by simpa using hpos)]
   simp only [div_one, ENNReal.toReal_one, ENNReal.rpow_one]
-  calc
-    _ ≤ (f.natDegree : ℝ≥0∞)⁻¹ * ENNReal.ofReal (rootDistance f g) :=
-      mul_le_mul le_rfl h zero_le zero_le
-    _ = _ := by
-      rw [ENNReal.ofReal_div_of_pos (by exact_mod_cast Nat.pos_of_ne_zero hpos),
-        ENNReal.ofReal_natCast, div_eq_mul_inv, mul_comm]
+  refine (mul_le_mul' le_rfl h).trans_eq ?_
+  rw [ENNReal.ofReal_div_of_pos (by exact_mod_cast Nat.pos_of_ne_zero hpos),
+    ENNReal.ofReal_natCast, div_eq_mul_inv]
+  exact mul_comm _ _
 
 end RealRooted

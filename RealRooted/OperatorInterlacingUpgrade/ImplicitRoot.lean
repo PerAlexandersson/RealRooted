@@ -100,25 +100,16 @@ private theorem strictInterl_finRootPolynomial_div_factor
     StrictInterl (finRootPolynomial r / (X - C (r i))) (finRootPolynomial r) := by
   have hpne : finRootPolynomial r ≠ 0 :=
     (rootPolynomial_monic ((Finset.univ : Finset (Fin n)).val.map r)).ne_zero
-  have hpsplits : (finRootPolynomial r).Splits := by
-    exact rootPolynomial_splits ((Finset.univ : Finset (Fin n)).val.map r)
   have hroot : (finRootPolynomial r).IsRoot (r i) := by
     rw [Polynomial.IsRoot.def, finRootPolynomial_eq_prod, eval_prod]
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    simp
-  have hfactor : (X - C (r i)) *
-      (finRootPolynomial r / (X - C (r i))) = finRootPolynomial r :=
-    IsRoot.mul_div_eq hroot
-  have hqne : finRootPolynomial r / (X - C (r i)) ≠ 0 := by
-    intro hq
-    apply hpne
-    rw [← hfactor, hq, mul_zero]
-  have hqdvd : finRootPolynomial r / (X - C (r i)) ∣ finRootPolynomial r := by
-    refine ⟨X - C (r i), ?_⟩
-    rw [mul_comm, hfactor]
-  have hqrr := isRealRooted_of_dvd hpne hpsplits hqne hqdvd
-  have hstrict := strictInterl_self_X_sub_C_mul hqrr.1 hqrr.2 (r i)
-  rwa [hfactor] at hstrict
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
+  have hfactor := IsRoot.mul_div_eq hroot
+  have hqne : finRootPolynomial r / (X - C (r i)) ≠ 0 := fun hq =>
+    hpne (by rw [← hfactor, hq, mul_zero])
+  have hqrr := isRealRooted_of_dvd hpne
+    (rootPolynomial_splits ((Finset.univ : Finset (Fin n)).val.map r)) hqne
+    (Dvd.intro_left _ hfactor)
+  simpa only [hfactor] using strictInterl_self_X_sub_C_mul hqrr.1 hqrr.2 (r i)
 
 /- The local branch theorem below is the one-dimensional implicit-function
 calculation.  The quotient is positive in the usual monomial-chain situation;
