@@ -42,29 +42,6 @@ theorem isAdmissible_of_preservesAffineRealRooted {c : ℝ} {f : ℝ[X]}
       exact hpres a b)
   simpa [IsAdmissible, IsRealRootedIn] using h
 
-/-- For a nonzero fixed factor, affine real-rootedness preservation is
-equivalent to the exact root-sign admissibility condition. -/
-theorem preservesAffineRealRooted_iff_isAdmissible {c : ℝ} {f : ℝ[X]}
-    (hf0 : f ≠ 0) :
-    PreservesAffineRealRooted c f ↔ IsAdmissible c f := by
-  constructor
-  · exact isAdmissible_of_preservesAffineRealRooted hf0
-  · intro hf a b
-    let g : ℝ[X] := C a + C b * X
-    change (starC c f g).Splits
-    by_cases hg0 : g = 0
-    · rw [hg0, starC_zero_right]
-      exact Polynomial.Splits.zero
-    · have hgs : g.Splits := Polynomial.Splits.of_natDegree_le_one (by
-        dsimp only [g]
-        refine (natDegree_add_le _ _).trans (max_le (by simp) ?_)
-        exact natDegree_mul_le.trans (by simp))
-      rcases hf.preservesRealRootedOrZero g ⟨hg0, hgs⟩ with hzero | hs
-      · rw [starCLinearMap_apply] at hzero
-        rw [hzero]
-        exact Polynomial.Splits.zero
-      · simpa only [starCLinearMap_apply] using hs
-
 /-- Preservation on every nonzero split input implies preservation on the
 affine test class. -/
 theorem preservesAffineRealRooted_of_preservesRealRootedOrZero
@@ -86,6 +63,16 @@ theorem preservesAffineRealRooted_of_preservesRealRootedOrZero
       rw [hzero]
       exact Polynomial.Splits.zero
     · simpa only [starCLinearMap_apply] using hs
+
+/-- For a nonzero fixed factor, affine real-rootedness preservation is
+equivalent to the exact root-sign admissibility condition. -/
+theorem preservesAffineRealRooted_iff_isAdmissible {c : ℝ} {f : ℝ[X]}
+    (hf0 : f ≠ 0) :
+    PreservesAffineRealRooted c f ↔ IsAdmissible c f := by
+  constructor
+  · exact isAdmissible_of_preservesAffineRealRooted hf0
+  · exact fun hf => preservesAffineRealRooted_of_preservesRealRootedOrZero
+      hf.preservesRealRootedOrZero
 
 /-- For a nonzero fixed factor, preservation on all split inputs is equivalent
 to preservation on affine inputs. -/

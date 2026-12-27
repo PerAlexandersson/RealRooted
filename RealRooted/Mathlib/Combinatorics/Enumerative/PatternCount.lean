@@ -36,22 +36,11 @@ theorem patternCount_eq_zero_iff [LT α] [LT β]
     [DecidableRel (· < · : α → α → Prop)] [DecidableRel (· < · : β → β → Prop)]
     (l : List α) (p : List β) :
     l.patternCount p = 0 ↔ l.Avoids p := by
-  unfold patternCount List.Avoids List.ContainsPattern
-  rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
-  constructor
-  · intro h hcontains
-    obtain ⟨s, hs, hst⟩ := List.any_eq_true.mp hcontains
-    have hlen : s.length = p.length :=
-      sameOrderType_length (of_decide_eq_true hst)
-    have hslen : s ∈ l.sublistsLen p.length := by
-      rw [List.mem_sublistsLen]
-      exact ⟨(List.mem_sublists.mp hs), hlen⟩
-    exact h s hslen hst
-  · intro h s hs hst
-    have hsubl : s ∈ l.sublists := by
-      rw [List.mem_sublists]
-      exact (List.mem_sublistsLen.mp hs).1
-    exact h (List.any_eq_true.mpr ⟨s, hsubl, hst⟩)
+  simp only [patternCount, List.Avoids, List.ContainsPattern, List.length_eq_zero_iff,
+    List.filter_eq_nil_iff, List.mem_sublistsLen, List.any_eq_true, List.mem_sublists,
+    decide_eq_true_eq, not_exists, not_and]
+  exact ⟨fun h s hs hst => h s ⟨hs, sameOrderType_length hst⟩ hst,
+    fun h s hs hst => h s hs.1 hst⟩
 
 /-- Fixed-length sublists commute with mapping. -/
 private theorem sublistsLen_map (f : α → β) (n : ℕ) (l : List α) :

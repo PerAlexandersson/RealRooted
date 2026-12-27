@@ -292,22 +292,17 @@ theorem rayCriterion_theta_polar_iff (N : ℕ) (w : ℝ) (hw : 0 ≤ w) :
 theorem rayCriterion_polar_theta_iff (N : ℕ) (w : ℝ) (hw : 0 ≤ w) (hN : 1 ≤ N) :
     CouplingRayCriterion (fun t ↦ t) (fun t ↦ (N : ℝ) * t) w ↔
       ((N : ℝ) - 1) ^ 2 ≤ 4 * w := by
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
   constructor
   · intro h
-    have h1 := (h 1 zero_lt_one).2
-    rcases h1 with hle | hsq
-    · have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast hN
-      have heq : (N : ℝ) = 1 := by linarith
+    rcases (h 1 zero_lt_one).2 with hle | hsq
+    · have heq : (N : ℝ) = 1 := by linarith
       simp [heq, hw]
     · nlinarith
   · intro h t ht
-    constructor
-    · left
-      positivity
-    · by_cases hN : (N : ℝ) ≤ 1
-      · exact Or.inl (by nlinarith)
-      · right
-        have hmul := mul_le_mul_of_nonneg_right h (sq_nonneg t)
-        nlinarith
+    refine ⟨Or.inl (by positivity), ?_⟩
+    by_cases hN : (N : ℝ) ≤ 1
+    · exact Or.inl (by nlinarith)
+    · exact Or.inr (by nlinarith [mul_le_mul_of_nonneg_right h (sq_nonneg t)])
 
 end RealRooted.OperatorMatrix

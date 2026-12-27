@@ -121,20 +121,10 @@ theorem pderiv_inl_prod_erase_X_add_X_pow {σ : Type*} [Fintype σ] [DecidableEq
         (∏ i ∈ Finset.univ.erase q,
           ((MvPolynomial.X (Sum.inl i) : MvPolynomial (σ ⊕ σ) R) +
             MvPolynomial.X (Sum.inr i)) ^ κ i) = 0 := by
-  have hprod : ∀ (s : Finset σ), (∀ i ∈ s, i ≠ q) →
-      MvPolynomial.pderiv (Sum.inl q)
-        (∏ i ∈ s, ((MvPolynomial.X (Sum.inl i) : MvPolynomial (σ ⊕ σ) R) +
-          MvPolynomial.X (Sum.inr i)) ^ κ i) = 0 := by
-    intro s hs
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih =>
-      have hiq : i ≠ q := hs i (by simp)
-      rw [Finset.prod_insert hi, MvPolynomial.pderiv_mul, ih (by simp_all),
-        MvPolynomial.pderiv_pow, map_add, MvPolynomial.pderiv_X_of_ne (by simpa using hiq),
-        MvPolynomial.pderiv_X_of_ne Sum.inr_ne_inl]
-      simp
-  exact hprod _ fun i hi => (Finset.mem_erase.mp hi).1
+  refine Finset.prod_induction _ (fun p => MvPolynomial.pderiv (Sum.inl q) p = 0)
+    (fun a b ha hb => by simp [ha, hb]) (by simp) fun i hi => ?_
+  have hiq : i ≠ q := Finset.ne_of_mem_erase hi
+  simp [hiq]
 
 /-- The symbol of the inclusion of a degree box is `∏ i, (x_i + y_i) ^ κ i`. -/
 theorem algebraicSymbol_degreeBoxInclusion {σ : Type*} [Fintype σ] (κ : σ → ℕ) :

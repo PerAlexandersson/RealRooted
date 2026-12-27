@@ -105,20 +105,13 @@ theorem rCoeff_succ_mul (m ε d k : ℕ) :
         rCoeff m ε d (k + 1) =
       (-(m : ℝ) + k) * ((m : ℝ) + 1 + ε + k) *
         ((ε : ℝ) + 1 / 2 + d + k) * rCoeff m ε d k := by
-  simp only [rCoeff]
-  rw [realRisingFactorial_succ, realRisingFactorial_succ,
-    realRisingFactorial_succ, realRisingFactorial_succ,
-    realRisingFactorial_succ, Nat.factorial_succ]
-  have h₁ : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2) k := by
-    apply realRisingFactorial_pos
-    positivity
-  have h₂ : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2 + d + 3 / 2) k := by
-    apply realRisingFactorial_pos
-    positivity
-  have hkfac : 0 < (k.factorial : ℝ) := by positivity
-  have hksucc : 0 < (k : ℝ) + 1 := by positivity
+  have h₁ : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2) k :=
+    realRisingFactorial_pos _ (by positivity)
+  have h₂ : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2 + d + 3 / 2) k :=
+    realRisingFactorial_pos _ (by positivity)
+  simp only [rCoeff, realRisingFactorial_succ, Nat.factorial_succ]
   push_cast
-  field_simp [h₁.ne', h₂.ne', hkfac.ne', hksucc.ne']
+  field_simp [h₁.ne', h₂.ne']
   ring
 
 theorem catalan_pos (n : ℕ) : 0 < catalan n := by

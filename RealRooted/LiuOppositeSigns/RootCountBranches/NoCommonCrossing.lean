@@ -48,21 +48,10 @@ theorem posComboRealRooted_of_compatible_noCommon_nonconstant
     (hg : g.Splits) (hg_deg : g.natDegree ≠ 0) :
     PosComboRealRooted f g := by
   intro α β hα hβ
-  rcases hcompat α β hα.le hβ.le with hzero | hrr
-  · exfalso
-    have hg_ne : g ≠ 0 := by exact fun hg_zero => hg_deg (by simp [hg_zero])
-    obtain ⟨r, hr_mem⟩ :=
-      Multiset.exists_mem_of_ne_zero (hg.roots_ne_zero hg_deg)
-    have hgr : g.IsRoot r := (Polynomial.mem_roots hg_ne).mp hr_mem
-    have hsum_eval : (C α * f + C β * g).eval r = 0 := by simp [hzero]
-    have hgr_eval : g.eval r = 0 := by simpa [Polynomial.IsRoot.def] using hgr
-    have hfr_eval : f.eval r = 0 := by
-      have hα_eval : α * f.eval r = 0 := by
-        simpa [eval_add, eval_mul, eval_C, hgr_eval] using hsum_eval
-      exact (mul_eq_zero.mp hα_eval).resolve_left (ne_of_gt hα)
-    have hfr : f.IsRoot r := by simpa [Polynomial.IsRoot.def] using hfr_eval
-    exact (hno r hfr) hgr
-  · exact hrr
+  refine (hcompat α β hα.le hβ.le).resolve_left fun hzero => ?_
+  obtain ⟨r, hr⟩ := Multiset.exists_mem_of_ne_zero (hg.roots_ne_zero hg_deg)
+  have hgr := (mem_roots'.1 hr).2
+  exact hno r (by simpa [hgr.eq_zero, hα.ne'] using congrArg (eval r) hzero) hgr
 
 end LiuOppositeSigns
 end RealRooted

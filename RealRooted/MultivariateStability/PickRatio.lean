@@ -171,14 +171,10 @@ private lemma pf_eval {K : Type*} [Field K] [Algebra ℝ K] (F G Q : ℝ[X]) (S 
     Finset.sum_div]
   congr 1
   refine Finset.sum_congr rfl fun r hr => ?_
-  have hFe : (X - C r) * (F /ₘ (X - C r)) = F :=
-    mul_divByMonic_eq_iff_isRoot.2 (hS r hr)
-  have hF' : aeval w F = (w - algebraMap ℝ K r) * aeval w (F /ₘ (X - C r)) := by
-    conv_lhs => rw [← hFe]
-    simp
-  rw [hF'] at hw ⊢
-  have h1 : w - algebraMap ℝ K r ≠ 0 := left_ne_zero_of_mul hw
-  have h2 := right_ne_zero_of_mul hw
+  have hF' := congrArg (aeval w) (mul_divByMonic_eq_iff_isRoot.2 (hS r hr))
+  simp only [map_mul, map_sub, aeval_X, aeval_C] at hF'
+  rw [← hF'] at hw ⊢
+  obtain ⟨h1, h2⟩ := mul_ne_zero_iff.1 hw
   simp only [map_mul, aeval_C]
   field_simp
 

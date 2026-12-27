@@ -202,17 +202,10 @@ private lemma polynomialBracket_product_derivative (c : ℝ) (ρ : ℕ → ℝ) 
   unfold blockProduct
   rw [derivative_prod_eq_sum_newtonDerivativeCoeff, polynomialBracket_sum]
   simp_rw [polynomialBracket_C_mul]
-  change C c * (∑ i ∈ range (d + 1 + 1),
-    C (newtonDerivativeCoeff (productNodes ρ) (d + 2) i) *
-      polynomialBracket (prefixProduct ρ i) f n) = _
-  rw [sum_reverse_succ (fun i =>
-    C (newtonDerivativeCoeff (productNodes ρ) (d + 2) i) *
-      polynomialBracket (prefixProduct ρ i) f n) (d + 1)]
-  rw [newtonDerivativeCoeff_zero (by simp [productNodes]) (by simp [productNodes])]
-  simp only [map_zero, zero_mul, zero_add, mul_sum, map_mul]
-  apply sum_congr rfl
-  intro j _
-  ring
+  rw [sum_reverse_succ _ (d + 1), newtonDerivativeCoeff_zero (by simp [productNodes])
+    (by simp [productNodes])]
+  simp only [map_zero, zero_mul, zero_add, mul_sum, map_mul, mul_assoc]
+  rfl
 
 /-- The recurrence vector in increasing partial-product degree after reversing its coordinates. -/
 private noncomputable def productVector (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ) :

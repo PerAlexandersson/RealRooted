@@ -33,21 +33,13 @@ theorem prod_sub_sign_pos (M : Multiset ℝ) (s : ℝ) (hs : s ∉ M) :
   induction M using Multiset.induction with
   | empty => simp
   | cons a t ih =>
+    have ih := ih fun h => hs (Multiset.mem_cons_of_mem h)
     rw [Multiset.map_cons, Multiset.prod_cons, Multiset.countP_cons]
-    have h_s_notin_t : s ∉ t := fun h_mem ↦ hs (Multiset.mem_cons_of_mem h_mem)
-    have h_as_ne : a ≠ s := fun h_eq ↦ hs (h_eq ▸ Multiset.mem_cons_self a t)
-    have h_ih := ih h_s_notin_t
-    set P := (t.map (fun r => s - r)).prod * (-1 : ℝ) ^ (t.countP (fun r => s < r))
-    by_cases h_lt : s < a
-    · simp only [h_lt, ite_true, pow_add, pow_one]
-      have : (s - a) * (t.map (fun r ↦ s - r)).prod *
-          ((-1 : ℝ) ^ t.countP (fun r ↦ s < r) * -1) = (a - s) * P := by ring
-      simp_all
-    · simp only [h_lt, ite_false, Nat.add_zero]
-      have h_as_lt : a < s := lt_of_le_of_ne (not_lt.mp h_lt) h_as_ne
-      have : (s - a) * (t.map (fun r ↦ s - r)).prod *
-          (-1 : ℝ) ^ t.countP (fun r ↦ s < r) = (s - a) * P := by ring
-      simp_all
+    rcases lt_or_gt_of_ne fun h : a = s => hs (h ▸ Multiset.mem_cons_self a t) with h | h
+    · simpa [h.not_gt, mul_assoc] using mul_pos (sub_pos.2 h) ih
+    · have := mul_pos (sub_pos.2 h) ih
+      simp only [h, ite_true, pow_succ]
+      linarith
 
 theorem deriv_at_root_sign {p : ℝ[X]} (hp : p.Splits) (hlc : 0 < p.leadingCoeff) (s : ℝ)
     (hs : s ∈ p.roots) (hcount : p.roots.count s = 1) :

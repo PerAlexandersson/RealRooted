@@ -185,21 +185,14 @@ theorem posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
     (hqdeg : q.natDegree ≤ p.natDegree) (μ : ℝ) :
     HasPosLeadingCoeff (X * p - C μ * q) ∧
       (X * p - C μ * q).natDegree = p.natDegree + 1 := by
-  have hXp_deg : (X * p).natDegree = p.natDegree + 1 :=
+  have hXp : (X * p).natDegree = p.natDegree + 1 :=
     Polynomial.natDegree_X_mul h.left_pos.ne_zero
-  have hC_deg_lt : (C μ * q).natDegree < (X * p).natDegree := by
-    have hC_le : (C μ * q).natDegree ≤ q.natDegree :=
-      Polynomial.natDegree_C_mul_le μ q
-    rw [hXp_deg]
-    exact hC_le.trans_lt (hqdeg.trans_lt (Nat.lt_succ_self _))
-  have hnegC_deg_lt : (-(C μ * q)).natDegree < (X * p).natDegree := by simpa using hC_deg_lt
-  constructor
-  · simpa [sub_eq_add_neg] using
-      hasPosLeadingCoeff_add_of_natDegree_lt_left
-        (p := X * p) (q := -(C μ * q)) hnegC_deg_lt h.left_pos.X_mul
-  · simpa [hXp_deg, sub_eq_add_neg] using
-      Polynomial.natDegree_add_eq_left_of_natDegree_lt
-        (p := X * p) (q := -(C μ * q)) hnegC_deg_lt
+  have hlt : (-(C μ * q)).natDegree < (X * p).natDegree := by
+    rw [natDegree_neg, hXp]
+    exact (Polynomial.natDegree_C_mul_le μ q).trans_lt (by lia)
+  rw [sub_eq_add_neg]
+  exact ⟨hasPosLeadingCoeff_add_of_natDegree_lt_left hlt h.left_pos.X_mul,
+    (Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt).trans hXp⟩
 
 theorem rootCountAbove_bounds_of_nonRoot {p q : ℝ[X]}
     (h : PositiveSplitRootCountPair p q) {x : ℝ}

@@ -92,21 +92,15 @@ theorem polynomial_eq_of_lambda_eq {S : Type*} [CommSemiring S] [LE S]
     (left right : Resolution R)
     (hlambda : ∀ n k, k ≤ n → left.lambda n k = right.lambda n k) :
     ∀ n k, k ≤ n → left.polynomial n k = right.polynomial n k := by
-  intro n
-  induction n with
-  | zero =>
-      intro k hk
-      have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
-      subst k
-      rw [left.diagonal, right.diagonal]
+  intro n k hk
+  induction n generalizing k with
+  | zero => rw [Nat.eq_zero_of_le_zero hk, left.diagonal, right.diagonal]
   | succ n ih =>
-      intro k hk
-      induction hk using Nat.decreasingInduction with
-      | self => rw [left.diagonal, right.diagonal]
-      | of_succ k hk ihk =>
-          have hkn : k ≤ n := Nat.le_of_lt_succ hk
-          rw [left.recurrence n k hkn, right.recurrence n k hkn,
-            ihk, ih k hkn, hlambda n k hkn]
+    induction hk using Nat.decreasingInduction with
+    | self => rw [left.diagonal, right.diagonal]
+    | of_succ k hk ihk =>
+      have hkn := Nat.le_of_lt_succ hk
+      rw [left.recurrence n k hkn, right.recurrence n k hkn, ihk, ih k hkn, hlambda n k hkn]
 
 end Resolution
 

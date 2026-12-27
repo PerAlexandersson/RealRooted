@@ -86,19 +86,14 @@ private theorem polynomial_add_four_eq (a b : ℝ) (n : ℕ) :
     polynomial a b (n + 4) = (1 + X) ^ n * quarticCofactor a b n := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
+    refine Polynomial.funext fun x => ?_
     match n with
     | 0 | 1 | 2 =>
-      apply Polynomial.funext
-      intro x
       simp only [polynomial, quarticCofactor, eval_add, eval_mul, eval_sub, eval_pow,
         eval_one, eval_X, eval_C, eval_ofNat, Nat.cast_ofNat]
       ring
     | k + 3 =>
-      rw [show k + 3 + 4 = (k + 2) + 5 by lia, polynomial,
-        ih (k + 2) (by lia), show k + 2 + 3 = (k + 1) + 4 by lia,
-        ih (k + 1) (by lia), show k + 2 + 2 = k + 4 by lia, ih k (by lia)]
-      apply Polynomial.funext
-      intro x
+      rw [polynomial, ih (k + 2) (by lia), ih (k + 1) (by lia), ih k (by lia)]
       simp only [quarticCofactor, eval_add, eval_mul, eval_sub, eval_pow,
         eval_one, eval_X, eval_C, eval_ofNat, Nat.cast_add, Nat.cast_ofNat, pow_add]
       ring

@@ -141,21 +141,12 @@ theorem rCoeff_offset_zero (m ε k : ℕ) :
       realRisingFactorial (-(m : ℝ)) k *
           realRisingFactorial ((m : ℝ) + 1 + ε) k /
         (realRisingFactorial ((ε : ℝ) + 2) k * k.factorial) := by
-  let A := realRisingFactorial (-(m : ℝ)) k
-  let B := realRisingFactorial ((m : ℝ) + 1 + ε) k
-  let C := realRisingFactorial ((ε : ℝ) + 1 / 2) k
-  let D := realRisingFactorial ((ε : ℝ) + 2) k
-  let F : ℝ := k.factorial
-  have hc : 0 < C := by
-    apply realRisingFactorial_pos
-    positivity
+  have hc : 0 < realRisingFactorial ((ε : ℝ) + 1 / 2) k :=
+    realRisingFactorial_pos _ (by positivity)
   simp only [rCoeff, Nat.cast_zero, add_zero]
   rw [show (ε : ℝ) + 1 / 2 + 3 / 2 = (ε : ℝ) + 2 by ring]
-  change A * B * C / (C * D * F) = A * B / (D * F)
-  calc
-    A * B * C / (C * D * F) = C * (A * B) / (C * (D * F)) := by
-      congr 1 <;> ring
-    _ = A * B / (D * F) := mul_div_mul_left _ _ hc.ne'
+  generalize realRisingFactorial ((ε : ℝ) + 1 / 2) k = C at hc ⊢
+  field_simp
 
 theorem rCoeff_offset_zero_succ (m ε k : ℕ) :
     rCoeff m ε 0 (k + 1) = jCoeff m ε (k + 1) - jCoeff m ε k := by
@@ -196,18 +187,11 @@ theorem rPolynomial_zero_eq_one_sub_X_mul_jPolynomial
   | zero =>
       simp [hm]
   | succ k =>
-      rw [coeff_rPolynomial, coeff_one_sub_X_mul_succ]
-      by_cases hk : k < m
-      · rw [ite_eq_left (by lia : k + 1 ≤ m), coeff_jPolynomial,
-          coeff_jPolynomial, ite_eq_left hk]
-        by_cases hksucc : k + 1 < m
-        · rw [ite_eq_left hksucc, rCoeff_offset_zero_succ]
-        · have heq : k + 1 = m := by lia
-          rw [ite_eq_right hksucc, rCoeff_offset_zero_succ, heq,
-            jCoeff_self_eq_zero m ε hm, zero_sub]
-      · rw [ite_eq_right (by lia : ¬k + 1 ≤ m), coeff_jPolynomial,
-          coeff_jPolynomial, ite_eq_right (by lia : ¬k + 1 < m),
-          ite_eq_right (by lia : ¬k < m), sub_zero]
+      simp only [coeff_rPolynomial, coeff_one_sub_X_mul_succ, coeff_jPolynomial]
+      rcases lt_trichotomy (k + 1) m with h | rfl | h
+      · simp [h, h.le, (by lia : k < m), rCoeff_offset_zero_succ]
+      · simp [rCoeff_offset_zero_succ, jCoeff_self_eq_zero _ _ hm]
+      · simp [(by lia : ¬k + 1 ≤ m), (by lia : ¬k + 1 < m), (by lia : ¬k < m)]
 
 theorem natDegree_rPolynomial_le (m ε d : ℕ) :
     (rPolynomial m ε d).natDegree ≤ m := by

@@ -32,17 +32,12 @@ private theorem prod_norm_le_of_separated {ι : Type*} [DecidableEq ι] (z : ι 
     (s t : Finset ι) (hc : t.card = s.card)
     (hsep : ∀ i ∈ t \ s, ∀ j ∈ s \ t, ‖z i‖ ≤ ‖z j‖) :
     ‖∏ i ∈ t, z i‖ ≤ ‖∏ i ∈ s, z i‖ := by
-  classical
-  have hec : Fintype.card ↥(t \ s) = Fintype.card ↥(s \ t) := by
-    simpa only [Fintype.card_coe] using card_sdiff_comm hc
-  let e := Fintype.equivOfCardEq hec
+  let e := (t \ s).equivOfCardEq (card_sdiff_comm hc)
   have hle : (∏ i ∈ t \ s, ‖z i‖) ≤ ∏ i ∈ s \ t, ‖z i‖ := by
     rw [← prod_coe_sort (t \ s), ← prod_coe_sort (s \ t)]
-    calc
-      _ ≤ ∏ i : ↥(t \ s), ‖z (e i)‖ :=
-        prod_le_prod₀ (fun _ _ => norm_nonneg _)
-          (fun i _ => hsep i i.property (e i) (e i).property)
-      _ = _ := Fintype.prod_equiv e _ _ (fun _ => rfl)
+    exact (prod_le_prod₀ (fun _ _ => norm_nonneg _)
+      (fun (i : ↥(t \ s)) _ => hsep i i.property (e i) (e i).property)).trans_eq
+        (Fintype.prod_equiv e _ _ fun _ => rfl)
   rw [norm_prod, norm_prod,
     ← prod_sdiff (inter_subset_right (s₁ := s) (s₂ := t)),
     ← prod_sdiff (inter_subset_left (s₁ := s) (s₂ := t)),
