@@ -81,25 +81,20 @@ theorem polynomialCoeff_neg_logOf_one_sub (p : PowerSeries R)
     (hp : constantCoeff p = 0) {k : ℕ} (hk : k ≠ 0) :
     polynomialCoeff k (-logOf (1 - C Polynomial.X * map Polynomial.C p)) =
       C (algebraMap ℚ R (1 / (k : ℚ))) * p ^ k := by
-  have hneg : -(C Polynomial.X * map Polynomial.C p) =
-      C Polynomial.X * map Polynomial.C (-p) := by simp
   have hq : HasSubst (C Polynomial.X * map Polynomial.C (-p)) :=
     HasSubst.of_constantCoeff_zero' (by
-      rw [← coeff_zero_eq_constantCoeff_apply, coeff_C_mul, coeff_map,
-        map_neg, coeff_zero_eq_constantCoeff_apply, hp, neg_zero, map_zero, mul_zero])
+      simp [← coeff_zero_eq_constantCoeff_apply, -coeff_zero_eq_constantCoeff,
+        (coeff_zero_eq_constantCoeff_apply p).trans hp])
   have hmap : (map Polynomial.C (log R)).subst
       (C Polynomial.X * map Polynomial.C (-p)) =
         (log R).subst (C Polynomial.X * map Polynomial.C (-p)) := by
     simpa only [Polynomial.algebraMap_eq] using
       RealRooted.TuranHurwitz.subst_map_algebraMap (log R) _ hq
-  rw [map_neg, logOf_eq, sub_sub_cancel_left, hneg,
-    ← map_log Polynomial.C, hmap,
-    polynomialCoeff_subst _ _ (by simp [hp]), coeff_log, ite_eq_right hk]
-  calc
-    _ = C (-((algebraMap ℚ R) ((-1 : ℚ) ^ (k + 1) / k)) * (-1 : R) ^ k) * p ^ k := by
-      rw [neg_pow, map_mul, map_neg, map_pow, map_neg, map_one]
-      ring
-    _ = _ := by rw [log_sign k]
+  rw [map_neg, logOf_eq, sub_sub_cancel_left, show -(C Polynomial.X * map Polynomial.C p) =
+      C Polynomial.X * map Polynomial.C (-p) by simp, ← map_log Polynomial.C, hmap,
+    polynomialCoeff_subst _ _ (by simp [hp]), coeff_log, ite_eq_right hk, neg_pow, ← log_sign k]
+  simp
+  ring
 
 /-- Positive-degree coefficients of a normalized scalar linear logarithm. -/
 theorem coeff_neg_logOf_one_sub_mul_X (a : R) {n : ℕ} (hn : n ≠ 0) :

@@ -57,18 +57,8 @@ theorem pderiv_finsetProd_X {R σ : Type*} [CommSemiring R] [DecidableEq σ]
       by_cases hax : a = x
       · subst a
         simp [ha, ih]
-      · have hxa : x ≠ a := Ne.symm hax
-        by_cases hxt : x ∈ t
-        · simp only [Finset.prod_insert ha, pderiv_mul,
-            pderiv_X_of_ne hax, ih, hxt, ite_eq_left, zero_mul,
-            zero_add, Finset.mem_insert, hxa]
-          split
-          · have haerase : a ∉ t.erase x :=
-              fun h => ha (Finset.erase_subset x t h)
-            rw [Finset.erase_insert_of_ne hax, Finset.prod_insert haerase]
-          · rename_i h
-            exact (h (Or.inr trivial)).elim
-        · simp [ha, hax, hxa, hxt, ih]
+      · by_cases hxt : x ∈ t <;>
+          simp [pderiv_X_of_ne hax, ih, hxt, hax, Ne.symm hax, Finset.erase_insert_of_ne hax, ha]
 
 open scoped Classical in
 /-- The partial derivative of a possibly noninjective renaming is the sum of

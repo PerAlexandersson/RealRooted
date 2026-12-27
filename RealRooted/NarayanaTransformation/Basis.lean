@@ -229,22 +229,15 @@ private theorem pairwise_add_le_of_two_listInterlaces (μ : ℝ) :
       ListInterlaces ps qs →
       ListInterlaces (ps.map fun x => x - μ) qs →
       qs.Pairwise (fun x y => x + μ ≤ y)
-  | [], [], _, _, _ => by simp
-  | [], [_], _, _, _ => by simp
+  | [], [], _, _, _ | [], [_], _, _, _ => by simp
   | [], _ :: _ :: _, _, h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], _, h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [_], _, h, _ => by simp [ListInterlaces] at h
+  | _ :: _, [], _, h, _ | _ :: _, [_], _, h, _ => by simp [ListInterlaces] at h
   | p :: ps, q₁ :: q₂ :: qs, hsorted, hleft, hshift => by
-      simp only [ListInterlaces] at hleft
-      simp only [List.map_cons, ListInterlaces] at hshift
-      rw [List.pairwise_cons]
-      refine ⟨?_, pairwise_add_le_of_two_listInterlaces μ
+      simp only [List.map_cons, ListInterlaces] at hleft hshift
+      refine List.pairwise_cons.2 ⟨fun q hq => ?_, pairwise_add_le_of_two_listInterlaces μ
         (List.pairwise_cons.mp hsorted).2 hleft.2.2 hshift.2.2⟩
-      intro q hq
-      have hq₂q : q₂ ≤ q := by
-        rcases List.mem_cons.mp hq with rfl | hq
-        · exact le_rfl
-        · exact List.rel_of_pairwise_cons (List.pairwise_cons.mp hsorted).2 hq
+      have hq₂q : q₂ ≤ q := (List.mem_cons.mp hq).elim (fun h => h ▸ le_rfl)
+        (List.rel_of_pairwise_cons (List.pairwise_cons.mp hsorted).2)
       linarith [hleft.2.1, hshift.1]
 
 /-- Two interlacings against a polynomial and its translate recover the root

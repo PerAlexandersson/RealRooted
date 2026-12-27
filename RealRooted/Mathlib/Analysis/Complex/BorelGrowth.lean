@@ -446,25 +446,14 @@ theorem poly_of_mean_pos_re_le {g : ℂ → ℂ} (hg : Differentiable ℂ g) {A 
     (h : ∀ r : ℝ, 0 < r →
       Real.circleAverage (fun z => max (g z).re 0) 0 r ≤ A * (1 + r) ^ k) :
     ∃ p : Polynomial ℂ, p.natDegree ≤ k ∧ ∀ z, g z = p.eval z := by
-  refine ⟨∑ n ∈ Finset.range (k + 1),
-    Polynomial.C (iteratedDeriv n g 0 / n.factorial) * Polynomial.X ^ n, ?_, ?_⟩
-  · apply Polynomial.natDegree_sum_le_of_forall_le
-    intro n hn
-    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
-      (Nat.le_of_lt_succ (Finset.mem_range.mp hn))
-  · intro z
-    rw [← Complex.taylorSeries_eq_of_entire' 0 z hg, Polynomial.eval_finsetSum]
-    rw [tsum_eq_sum (s := Finset.range (k + 1))]
-    · apply Finset.sum_congr rfl
-      intro n _
-      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
-        sub_zero]; ring
-    · intro n hn
-      have hn' : ¬ n < k + 1 := fun hlt => hn (Finset.mem_range.mpr hlt)
-      have hnk : k < n := by lia
-      have := coeff_eq_zero_of_growth hg h hnk
-      rw [div_eq_inv_mul] at this
-      simp [this]
+  refine ⟨∑ n ∈ .range (k + 1), .C (iteratedDeriv n g 0 / n.factorial) * .X ^ n, ?_, fun z => ?_⟩
+  · exact Polynomial.natDegree_sum_le_of_forall_le _ _ fun n hn =>
+      (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by simpa [Nat.lt_succ_iff] using hn)
+  · rw [← Complex.taylorSeries_eq_of_entire' 0 z hg, Polynomial.eval_finsetSum,
+      tsum_eq_sum (s := Finset.range (k + 1)) fun n hn => ?_]
+    · simp [div_eq_inv_mul]
+    · have := coeff_eq_zero_of_growth hg h (by simp at hn; lia : k < n)
+      simp_all [div_eq_zero_iff, or_comm]
 
 end Complex
 

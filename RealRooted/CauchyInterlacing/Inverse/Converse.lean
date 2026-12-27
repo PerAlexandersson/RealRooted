@@ -365,21 +365,15 @@ theorem not_exists_pos_corner_of_negative_trace :
     μ ∈ polytopeG (fun i ↦ hS.eigenvaluesInc (Fin.cast (Fintype.card_fin 1).symm i)) ∧
       ¬ ∃ (v : EuclideanSpace ℂ (Fin 1)) (c : ℝ), 0 < c ∧ mapG S hS (v, c) = μ := by
   intro S hS μ
-  have hSQ : IsEigenbasisMatrix S 1 (fun _ : Fin 1 ↦ (0 : ℝ)) :=
-    ⟨Submonoid.one_mem _, by ext a b; simp [S]⟩
-  have heig : ∀ i : Fin 1,
-      hS.eigenvaluesInc (Fin.cast (Fintype.card_fin 1).symm i) = 0 :=
-    eigenvaluesInc_of_eigenbasis (fun _ _ _ ↦ le_rfl) hSQ
-  refine ⟨?_, ?_⟩
-  · intro i
-    simp only [heig]
-    fin_cases i
+  have heig (i : Fin 1) : hS.eigenvaluesInc (Fin.cast (Fintype.card_fin 1).symm i) = 0 :=
+    eigenvaluesInc_of_eigenbasis (Q := 1) (lam := fun _ ↦ 0) (fun _ _ _ ↦ le_rfl)
+      ⟨Submonoid.one_mem _, by ext a b; simp [S]⟩ i
+  refine ⟨fun i ↦ ?_, ?_⟩
+  · simp only [heig, Fin.fin_one_eq_zero i]
     simp [μ]
   · rintro ⟨v, c, hc, hmap⟩
     have hsum := sum_mapG hS v c
-    rw [hmap] at hsum
-    have hμsum : ∑ i : Fin 2, μ i = -2 := by simp [Fin.sum_univ_two, μ]
-    have htr : RCLike.re S.trace = 0 := by simp [S]
+    simp [hmap, Fin.sum_univ_two, μ, S] at hsum
     linarith
 
 end ConverseTheorems

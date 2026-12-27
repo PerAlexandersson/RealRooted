@@ -156,24 +156,17 @@ theorem positivePrefixPolynomial_nonreal_card (N : ℕ) (hN : N ≠ 0) :
     ∀ᶠ n in atTop,
       ((((positivePrefixPolynomial N n).map (algebraMap ℝ ℂ)).roots).filter
         (fun z => z.im ≠ 0)).card = 2 := by
-  have hNreal : (N : ℝ) ≠ 0 := by exact_mod_cast hN
-  have hNcomplex : (N : ℂ) ≠ 0 := by exact_mod_cast hN
   have hε : 0 < 1 / (N : ℝ) ^ 2 := by positivity
   filter_upwards [eventually_nonreal_pair (s := 1) (u := 2)
     (v := 1 + 1 / (N : ℝ) ^ 2) (by norm_num) (by linarith) (by nlinarith)] with n hn
-  obtain ⟨z, _, _, hpair⟩ := hn
+  obtain ⟨z, -, -, hpair⟩ := hn
   let p := (polynomial 1 2 (1 + 1 / (N : ℝ) ^ 2) n).map (algebraMap ℝ ℂ)
   have he : (positivePrefixPolynomial N n).map (algebraMap ℝ ℂ) =
       C ((N : ℂ) ^ 2) * p.comp (X + C 2) := by
     simp [positivePrefixPolynomial, p, map_comp, Complex.coe_algebraMap]
-  rw [he, roots_C_mul _ (pow_ne_zero 2 hNcomplex)]
   have hroots : (p.comp (X + C 2)).roots = p.roots.map (fun z => z - 2) := by
     simpa using roots_comp_C_mul_X_add_C p (1 : ℂ) 2 isUnit_one
-  rw [hroots]
-  have htwo : (2 : ℂ).im = 0 := by norm_num
-  simp only [Multiset.filter_map, Function.comp_def, Complex.sub_im,
-    htwo, sub_zero, Multiset.card_map]
-  rw [hpair]
-  simp
+  rw [he, roots_C_mul _ (pow_ne_zero 2 (by exact_mod_cast hN)), hroots]
+  simpa [p, Multiset.filter_map] using congrArg Multiset.card hpair
 
 end RealRooted.QuadraticNumerator

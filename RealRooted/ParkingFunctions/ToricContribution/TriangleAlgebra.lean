@@ -303,25 +303,11 @@ theorem negOnePow_mul_iterate_derivative_jPolynomial_eval_zero_pos
     (m ε d : ℕ) (hm : 0 < m) (hd : d ≤ m - 1) :
     0 < (-1 : ℝ) ^ d * ((derivative^[d]) (jPolynomial m ε)).eval 0 := by
   rw [iterate_derivative_jPolynomial_eval_zero m ε d (by lia), jCoeff]
-  have hA := negOnePow_mul_realRisingFactorial_one_sub_nat_pos m d hd
-  have hB : 0 < realRisingFactorial ((m : ℝ) + 2 + ε) d := by
-    apply realRisingFactorial_pos
-    positivity
-  have hC : 0 < realRisingFactorial ((ε : ℝ) + 2) d := by
-    apply realRisingFactorial_pos
-    positivity
-  have hF : 0 < (d.factorial : ℝ) := by positivity
-  rw [show
-      (-1 : ℝ) ^ d *
-          ((d.factorial : ℝ) *
-            (realRisingFactorial (1 - (m : ℝ)) d *
-                realRisingFactorial ((m : ℝ) + 2 + ε) d /
-              (realRisingFactorial ((ε : ℝ) + 2) d * d.factorial))) =
-        ((-1 : ℝ) ^ d * realRisingFactorial (1 - (m : ℝ)) d) *
-            realRisingFactorial ((m : ℝ) + 2 + ε) d /
-          realRisingFactorial ((ε : ℝ) + 2) d by
-      field_simp [hF.ne']]
-  exact div_pos (mul_pos hA hB) hC
+  have hB := realRisingFactorial_pos (a := (m : ℝ) + 2 + ε) d (by positivity)
+  have hC := realRisingFactorial_pos (a := (ε : ℝ) + 2) d (by positivity)
+  have hF : (d.factorial : ℝ) ≠ 0 := by positivity
+  convert div_pos (mul_pos (negOnePow_mul_realRisingFactorial_one_sub_nat_pos m d hd) hB) hC using 1
+  field_simp
 
 /-- Every signed triangle entry in a nonexceptional row is positively oriented
 at the left endpoint. -/

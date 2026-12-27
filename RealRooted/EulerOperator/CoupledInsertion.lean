@@ -105,18 +105,13 @@ theorem realEulerInsertionStep_simple_roots_strictInterl
       HasNonnegCoeffs q ∧ q.Splits ∧ HasSimpleRoots q ∧
       (∀ r, q.IsRoot r → r < 0) ∧ StrictInterl p q ∧
       (∀ r, p.IsRoot r → ¬ q.IsRoot r) ∧ 0 < q.eval 0 := by
-  have hp : SimpleNegRooted p p.natDegree :=
-    ⟨rfl, hp_pos, hp_nn, by simpa only [coeff_zero_eq_eval_zero] using hp_zero,
-      hp_splits, hp_simple⟩
-  have hstep := hp.darbouxOperator hc ha
-  have heq : realEulerInsertionStep c a p = darbouxOperator c (-a) p := by
+  obtain ⟨h, k⟩ := (show SimpleNegRooted p p.natDegree from ⟨rfl, hp_pos, hp_nn,
+    by rwa [coeff_zero_eq_eval_zero], hp_splits, hp_simple⟩).darbouxOperator hc ha
+  rw [show realEulerInsertionStep c a p = darbouxOperator c (-a) p by
     simp only [realEulerInsertionStep, darbouxOperator, map_neg]
-    ring
-  dsimp only
-  rw [heq]
-  exact ⟨hstep.1.natDegree_eq, hstep.1.pos, hstep.1.nonneg, hstep.1.splits,
-    hstep.1.simple, fun r hr => hstep.1.isRoot_neg hr, hstep.2.1, hstep.2.2,
-    by simpa only [coeff_zero_eq_eval_zero] using hstep.1.coeff_zero_pos⟩
+    ring]
+  exact ⟨h.natDegree_eq, h.pos, h.nonneg, h.splits, h.simple, fun _ => h.isRoot_neg, k.1, k.2,
+    by simpa only [coeff_zero_eq_eval_zero] using h.coeff_zero_pos⟩
 
 /-- Two coupled first-order Euler recurrences imply a second-order recurrence
 for the second family. -/

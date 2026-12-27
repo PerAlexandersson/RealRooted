@@ -67,27 +67,18 @@ theorem eval_neg_two (ε : ℝ) (n : ℕ) :
 /-- The extra prefix grid point lies beyond the perturbation scale `1 / m²`. -/
 theorem one_div_sq_lt_cos_gap (m : ℕ) (hm : 0 < m) :
     1 / (m : ℝ) ^ 2 < 2 * (1 - Real.cos (Real.pi / (2 * m))) := by
-  have hmpos : (0 : ℝ) < m := by exact_mod_cast hm
   have hmone : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  let t := Real.pi / (4 * m)
-  have hs : 1 / (2 * (m : ℝ)) < Real.sin t := by
-    have he := Real.lt_sin_mul
-      (by positivity : 0 < 1 / (2 * (m : ℝ)))
-      ((div_lt_one (by positivity : 0 < 2 * (m : ℝ))).2 (by linarith))
-    convert he using 1
-    dsimp [t]
+  have hs : 1 / (2 * (m : ℝ)) < Real.sin (Real.pi / (4 * m)) := by
+    convert Real.lt_sin_mul (by positivity : 0 < 1 / (2 * (m : ℝ)))
+      ((div_lt_one (by positivity : 0 < 2 * (m : ℝ))).2 (by linarith)) using 2
+    ring
+  have hsq := pow_lt_pow_left₀ hs (by positivity) two_ne_zero
+  have hc : Real.cos (Real.pi / (2 * m)) = 1 - 2 * Real.sin (Real.pi / (4 * m)) ^ 2 := by
+    rw [← Real.cos_two_mul_eq_one_sub]
     congr 1
     ring
-  have hspos : 0 < Real.sin t := lt_trans (by positivity) hs
-  have hsq : (1 / (2 * (m : ℝ))) ^ 2 < Real.sin t ^ 2 := by
-    have he : 0 < (Real.sin t - 1 / (2 * (m : ℝ))) *
-        (Real.sin t + 1 / (2 * (m : ℝ))) := mul_pos (sub_pos.2 hs) (add_pos hspos (by positivity))
-    nlinarith
-  have hangle : 2 * t = Real.pi / (2 * m) := by dsimp [t]; ring
-  have hc := Real.cos_two_mul t
-  rw [hangle] at hc
   have hf : 4 * (1 / (2 * (m : ℝ))) ^ 2 = 1 / (m : ℝ) ^ 2 := by ring
-  nlinarith [Real.sin_sq_add_cos_sq t]
+  linarith
 
 /-- The normalized values at the ordinary Chebyshev grid points are exactly alternating. -/
 theorem eval_neg_cos_grid (ε : ℝ) {m j : ℕ} (hm : 0 < m) (hj : 0 < j) (hjm : j < m) :

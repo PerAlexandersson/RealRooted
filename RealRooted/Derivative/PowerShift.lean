@@ -69,24 +69,12 @@ private lemma powerDerivativeShift_source_degree_leadingCoeff
     let q := C c * (X ^ m * f) + (X ^ m * f).derivative
     q ≠ 0 ∧ q.natDegree = f.natDegree + m ∧
       q.leadingCoeff = c * f.leadingCoeff := by
-  let r : ℝ[X] := X ^ m * f
-  have hr_ne : r ≠ 0 := mul_ne_zero (pow_ne_zero m X_ne_zero) hf
-  have hr_degree : r.natDegree = f.natDegree + m := by
-    simp [r, natDegree_mul (pow_ne_zero m X_ne_zero) hf, Nat.add_comm]
-  have hr_leadingCoeff : r.leadingCoeff = f.leadingCoeff := by simp [r]
-  let q : ℝ[X] := C c * r + r.derivative
-  have hq : q = C c * tDeriv (-c⁻¹) r := by
-    change C c * r + r.derivative = C c * tDeriv (-c⁻¹) r
-    exact (C_mul_tDeriv_neg_inv r hc).symm
-  have hq_ne : q ≠ 0 := by
-    rw [hq]
-    exact mul_ne_zero (C_ne_zero.mpr hc) (tDeriv_ne_zero hr_ne)
-  have hq_degree : q.natDegree = f.natDegree + m := by
-    rw [hq, natDegree_C_mul hc, natDegree_tDeriv, hr_degree]
-  have hq_leadingCoeff : q.leadingCoeff = c * f.leadingCoeff := by
-    rw [hq, leadingCoeff_mul, leadingCoeff_C, leadingCoeff_tDeriv,
-      hr_leadingCoeff]
-  exact ⟨hq_ne, hq_degree, hq_leadingCoeff⟩
+  intro q
+  have hX : (X : ℝ[X]) ^ m ≠ 0 := pow_ne_zero m X_ne_zero
+  have hq : q = C c * tDeriv (-c⁻¹) (X ^ m * f) := (C_mul_tDeriv_neg_inv _ hc).symm
+  rw [hq, natDegree_C_mul hc, natDegree_tDeriv, natDegree_mul hX hf, leadingCoeff_mul,
+    leadingCoeff_C, leadingCoeff_tDeriv]
+  simp [hc, hf, hX, tDeriv_ne_zero, Nat.add_comm]
 
 /-- The power derivative shift of a nonzero polynomial has the same degree as
 the input polynomial. -/
