@@ -276,21 +276,15 @@ theorem forall_isRealRootedIn_Icc_brandenE_iff {A B : ℝ} (hAB : A ≤ B) :
       -(1 + √2) / 2 ≤ A ∧ A ≤ -1 ∧ 0 ≤ B ∧ B ≤ (√2 - 1) / 2 := by
   refine ⟨fun h ↦ ?_, fun h p hp ↦ hp.brandenE_Icc h.1 h.2.1 h.2.2.1 h.2.2.2⟩
   have hsub := (forall_splits_brandenE_iff (Icc A B)).1 fun p hp ↦ (h p hp).splits
-  have hAmem : A ∈ Icc A B := ⟨le_rfl, hAB⟩
-  have hBmem : B ∈ Icc A B := ⟨hAB, le_rfl⟩
   obtain ⟨t, ht0, ht2, h1, -⟩ := exists_sqrt_mem_of_isRealRootedIn_brandenE_X_sub_C_sq
-    (h _ ((IsRealRootedIn.X_sub_C hAmem).pow 2))
+    (h _ ((IsRealRootedIn.X_sub_C (⟨le_rfl, hAB⟩ : A ∈ Icc A B)).pow 2))
   obtain ⟨u, hu0, hu2, -, h2⟩ := exists_sqrt_mem_of_isRealRootedIn_brandenE_X_sub_C_sq
-    (h _ ((IsRealRootedIn.X_sub_C hBmem).pow 2))
-  refine ⟨(hsub hAmem).1, ?_, ?_, (hsub hBmem).2⟩
-  · have h1' : t ≤ -1 - 2 * A := by linarith [h1.1]
-    have := pow_le_pow_left₀ ht0 h1' 2
-    by_contra hA
-    nlinarith
-  · have h2' : u ≤ 1 + 2 * B := by linarith [h2.2]
-    have := pow_le_pow_left₀ hu0 h2' 2
-    by_contra hB
-    nlinarith
+    (h _ ((IsRealRootedIn.X_sub_C (⟨hAB, le_rfl⟩ : B ∈ Icc A B)).pow 2))
+  refine ⟨(hsub ⟨le_rfl, hAB⟩).1, ?_, ?_, (hsub ⟨hAB, le_rfl⟩).2⟩
+  · by_contra hA
+    nlinarith [h1.1]
+  · by_contra hB
+    nlinarith [h2.2]
 
 /-- **Rows of an ordered Bell type recurrence.**  Let `P 0 = 1` and
 `P (n + 1) = (X + a (n + 1)) * P n + X * (X + 1) * (P n)'` with

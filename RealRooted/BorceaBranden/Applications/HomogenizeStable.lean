@@ -33,23 +33,14 @@ theorem homogenizeBivariate_eq_homogenize (d : ℕ) (p : Polynomial ℝ) :
 theorem homogenizeBivariate_stable_of_splits_nonpos {p : Polynomial ℝ}
     (hp0 : p ≠ 0) (hpSplits : p.Splits) (hroots : ∀ r ∈ p.roots, r ≤ 0) :
     IsBivariateUpperStable (complexifyMv (homogenizeBivariate p.natDegree p)) := by
-  have hhomogenized := congrArg
-    (fun q : Polynomial ℝ => q.homogenize p.natDegree)
-    hpSplits.eq_prod_roots
-  have hhom :
-      complexifyMv (homogenizeBivariate p.natDegree p) =
-        MvPolynomial.C (p.leadingCoeff : ℂ) *
-          (p.roots.map (fun r : ℝ =>
-            MvPolynomial.X 0 - MvPolynomial.C (r : ℂ) * MvPolynomial.X 1)).prod := by
-    rw [homogenizeBivariate_eq_homogenize, hhomogenized,
-      Polynomial.homogenize_C_mul,
-      hpSplits.natDegree_eq_card_roots, Polynomial.homogenize_rootFactorProduct]
-    unfold complexifyMv
-    rw [map_mul, map_multiset_prod]
-    simp [Multiset.map_map]
-  rw [hhom]
-  apply (MvUpperHalfPlaneStable.nonposRootFactorProduct 0 1 p.roots hroots).C_mul
-  exact_mod_cast Polynomial.leadingCoeff_ne_zero.mpr hp0
+  have hh := congrArg (fun q : Polynomial ℝ => q.homogenize p.natDegree) hpSplits.eq_prod_roots
+  convert (MvUpperHalfPlaneStable.nonposRootFactorProduct (sigma := Fin 2) 0 1 p.roots hroots).C_mul
+    (c := (p.leadingCoeff : ℂ)) (by exact_mod_cast Polynomial.leadingCoeff_ne_zero.mpr hp0) using 2
+  rw [homogenizeBivariate_eq_homogenize, hh, Polynomial.homogenize_C_mul,
+    hpSplits.natDegree_eq_card_roots, Polynomial.homogenize_rootFactorProduct]
+  unfold complexifyMv
+  rw [map_mul, map_multiset_prod]
+  simp [Multiset.map_map]
 
 /-- A split polynomial with nonpositive roots has stable-or-zero bivariate homogenization. -/
 theorem homogenizeBivariate_stableOrZero_of_splits_nonpos {p : Polynomial ℝ}

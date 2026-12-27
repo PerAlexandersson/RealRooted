@@ -163,24 +163,17 @@ theorem generalizedLaguerre_isGeneralizedSturmSeq (n : ℕ) {α : ℝ}
 range, including the factored boundary `α = -1`. -/
 theorem generalizedLaguerre_roots_nodup (n : ℕ) {α : ℝ} (hα : -1 ≤ α) :
     (generalizedLaguerre n α).roots.Nodup := by
-  by_cases hα_strict : -1 < α
-  · exact generalizedLaguerre_roots_nodup_of_neg_one_lt n hα_strict
-  · have hα_eq : α = -1 := by linarith
-    subst α
-    cases n with
+  rcases hα.eq_or_lt with rfl | hα
+  · cases n with
     | zero => simp
     | succ n =>
-        rw [generalizedLaguerre_succ_neg_one]
-        rw [Polynomial.roots_mul
+        rw [generalizedLaguerre_succ_neg_one, Polynomial.roots_mul
           (mul_ne_zero X_ne_zero (monic_generalizedLaguerre n 1).ne_zero),
           Polynomial.roots_X, Multiset.nodup_add]
-        refine ⟨by simp,
-          generalizedLaguerre_roots_nodup_of_neg_one_lt n (by norm_num), ?_⟩
-        rw [Multiset.singleton_disjoint]
-        intro hzero
-        have := generalizedLaguerre_roots_neg n (by norm_num : -1 < (1 : ℝ))
-          0 hzero
-        norm_num at this
+        refine ⟨by simp, generalizedLaguerre_roots_nodup_of_neg_one_lt n (by norm_num),
+          Multiset.singleton_disjoint.2 fun hzero => absurd
+            (generalizedLaguerre_roots_neg n (by norm_num : -1 < (1 : ℝ)) 0 hzero) (by norm_num)⟩
+  · exact generalizedLaguerre_roots_nodup_of_neg_one_lt n hα
 
 /-- Generalized Laguerre polynomials have simple roots throughout the closed
 classical parameter range. -/

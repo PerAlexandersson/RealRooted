@@ -82,22 +82,18 @@ upper half-plane is nonzero. This is a finite consequence of Grace's theorem. -/
 theorem gaussianEval_ne_zero_of_roots_im_pos {p : ℂ[X]} {c : ℝ} (hc : 0 ≤ c)
     (hroots : ∀ z, p.IsRoot z → 0 < z.im) : gaussianEval (-(c : ℂ)) p ≠ 0 := by
   have hp : p ≠ 0 := by
-    intro he
-    have hh := hroots (-Complex.I) (by simp [he, IsRoot.def])
-    norm_num at hh
+    rintro rfl
+    exact absurd (hroots (-Complex.I) (by simp)) (by norm_num)
   obtain ⟨ε, hε, hεroots⟩ := exists_pos_le_im_of_roots_im_pos hp hroots
-  let n := p.natDegree
-  obtain ⟨f, hf⟩ := exists_binomialLift_eq p (le_refl n)
-  obtain ⟨g, hg⟩ := exists_binomialLift_eq (hermiteHomogeneousPoly (-(c : ℂ)) n)
-    (hermiteHomogeneousPoly_monic (-(c : ℂ)) n).2.le
+  obtain ⟨f, hf⟩ := exists_binomialLift_eq p (le_refl p.natDegree)
+  obtain ⟨g, hg⟩ := exists_binomialLift_eq (hermiteHomogeneousPoly (-(c : ℂ)) p.natDegree)
+    (hermiteHomogeneousPoly_monic (-(c : ℂ)) p.natDegree).2.le
   intro he
-  have hap : AreApolar n f g := by rw [AreApolar, apolarPairing_eq_gaussianEval hf hg, he]
   obtain ⟨z, hz, hroot⟩ := exists_isRoot_le_im_of_areApolar_of_natDegree_le
-    (natDegree_binomialLift_le n f)
+    (natDegree_binomialLift_le _ f)
     (by rw [hg]; exact (hermiteHomogeneousPoly_monic _ _).2)
-    hap (by rw [hf]; exact hεroots)
+    (by rw [AreApolar, apolarPairing_eq_gaussianEval hf hg, he]) (by rw [hf]; exact hεroots)
   rw [hg] at hroot
-  have hi := im_eq_zero_of_isRoot_hermiteHomogeneousPoly hc hroot
-  linarith
+  linarith [im_eq_zero_of_isRoot_hermiteHomogeneousPoly hc hroot]
 
 end RealRooted

@@ -63,14 +63,8 @@ theorem fromBlocks_quadratic_transform_eq {ι : Type*} [Fintype ι] [DecidableEq
         fromBlocks H₀ S Sᵀ H₂ * fromBlocks (d • 1) (c • 1) (b • 1) (a • 1) +
         fromBlocks ((b * d) • Z) 0 0 ((a * c) • Z) := by
   rw [fromBlocks_transpose, fromBlocks_multiply, fromBlocks_multiply, ← fromBlocks_add]
-  simp only [transpose_smul, transpose_one, Matrix.smul_mul, Matrix.mul_smul,
-    Matrix.one_mul, Matrix.mul_one, smul_add, smul_smul,
-    transpose_add, transpose_transpose, h₀, h₂]
   ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp only [fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-      fromBlocks_apply₂₂, Matrix.add_apply, Matrix.smul_apply, Matrix.zero_apply, smul_eq_mul] <;>
-    ring
+  rcases i with i | i <;> rcases j with j | j <;> simp [h₀, h₂] <;> ring
 
 /-- A block diagonal sum of positive-semidefinite matrices is positive semidefinite. -/
 private theorem posSemidef_fromBlocks_zero {ι : Type*} [Finite ι]

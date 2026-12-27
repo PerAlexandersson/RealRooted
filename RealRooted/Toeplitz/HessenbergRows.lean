@@ -100,17 +100,8 @@ lemma hessenbergSignedVector_succ (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (
   have h1 : hessenbergVector A (k + 1) i =
       ∑ j, C (A i j) * hessenbergVector A k j + X * hessenbergVector A k 0 := by
     simp [hessenbergVector, tp2AffineStep, smul_eq_C_mul]
-  have h2 : (∑ j, C (A i j) * hessenbergVector A k j + X * hessenbergVector A k 0).comp (-X) =
-      ∑ j, C (A i j) * (hessenbergVector A k j).comp (-X) +
-        (-X) * (hessenbergVector A k 0).comp (-X) := by
-    rw [add_comp, mul_comp, X_comp, ← Polynomial.coe_compRingHom_apply, map_sum]
-    simp [mul_comp]
-  simp only [hessenbergSignedVector, h1, h2, pow_succ, map_mul, map_neg, map_one]
-  have hS : ∑ j, C (A i j) * (C ((-1 : ℝ) ^ k) * (hessenbergVector A k j).comp (-X)) =
-      C ((-1 : ℝ) ^ k) * ∑ j, C (A i j) * (hessenbergVector A k j).comp (-X) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  rw [hS]
+  simp only [hessenbergSignedVector, h1, add_comp, mul_comp, X_comp, C_comp, sum_comp, pow_succ,
+    map_mul, map_neg, map_one, mul_left_comm (C (A i _)) (C ((-1 : ℝ) ^ k)), ← Finset.mul_sum]
   ring
 
 /-! ### The generating series of the signed vector -/

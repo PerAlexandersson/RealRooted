@@ -96,11 +96,9 @@ theorem forall_splits_zero_iff (u v : ℝ) :
 theorem forall_splits_iff_nonneg {s u v : ℝ} :
     (∀ n, (polynomial s u v n).Splits) ↔
       0 ≤ s ∧ (v ≤ s ∨ 4 * v ≤ u ^ 2) := by
-  constructor
-  · intro h
-    have hs : 0 ≤ s := by
-      by_contra hn
-      obtain ⟨n, he⟩ := (eventually_not_splits_of_neg (lt_of_not_ge hn) u v).exists
+  refine ⟨fun h => ?_, ?_⟩
+  · have hs : 0 ≤ s := not_lt.1 fun hn => by
+      obtain ⟨n, he⟩ := (eventually_not_splits_of_neg hn u v).exists
       exact he (h n)
     refine ⟨hs, ?_⟩
     rcases hs.eq_or_lt with rfl | hs
@@ -108,10 +106,8 @@ theorem forall_splits_iff_nonneg {s u v : ℝ} :
     · exact (forall_splits_iff hs).1 h
   · rintro ⟨hs, hregion⟩
     rcases hs.eq_or_lt with rfl | hs
-    · apply (forall_splits_zero_iff u v).2
-      rcases hregion with hv | hD
-      · nlinarith [sq_nonneg u]
-      · exact hD
+    · exact (forall_splits_zero_iff u v).2
+        (hregion.elim (fun hv => by nlinarith [sq_nonneg u]) id)
     · exact (forall_splits_iff hs).2 hregion
 
 /-- The arbitrary-lag weak consecutive-interlacing criterion. -/

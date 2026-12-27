@@ -117,21 +117,14 @@ theorem hermiteHomogeneous_zero_even_div_factorial (s : ℝ) (j : ℕ) :
   have hm : (j.factorial : ℝ) * hermiteHomogeneous 0 s (2 * j) =
       ((2 * j).factorial : ℝ) * s ^ j := by
     induction j with
-    | zero => simp only [mul_zero, hermiteHomogeneous_zero, Nat.factorial_zero,
-        Nat.cast_one, one_mul, pow_zero]
+    | zero => simp
     | succ j ih =>
       rw [show 2 * (j + 1) = 2 * j + 2 by lia, hermiteHomogeneous_add_two,
         zero_mul, zero_add, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ]
       push_cast
-      rw [pow_succ]
-      calc
-        _ = (2 * (j + 1) * (2 * j + 1) * s) *
-            ((j.factorial : ℝ) * hermiteHomogeneous 0 s (2 * j)) := by ring
-        _ = _ := by rw [ih]; ring
-  have hj : (j.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-  have h₂j : ((2 * j).factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero (2 * j)
-  apply (div_eq_div_iff h₂j hj).mpr
-  simpa only [mul_comm] using hm
+      linear_combination (2 * (j + 1) * (2 * j + 1) * s) * ih
+  rw [div_eq_div_iff (by positivity) (by positivity)]
+  linear_combination hm
 
 /-- Pair consecutive summands in a finite even-length sum. -/
 private theorem sum_range_double (f : ℕ → ℝ[X]) (N : ℕ) :

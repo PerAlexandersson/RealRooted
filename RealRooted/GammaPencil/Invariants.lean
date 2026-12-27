@@ -50,23 +50,14 @@ natural degree box. -/
 theorem gammaOperator_hasNonnegCoeffs_of_natDegree_le
     {p : ℝ[X]} (hn : p.natDegree ≤ n / 2) (hp : HasNonnegCoeffs p) :
     HasNonnegCoeffs (gammaOperator n p) := by
-  intro j
-  cases j with
-  | zero =>
-      simpa [gammaOperator_constantCoeff] using hp 0
-  | succ k =>
-      rw [gammaOperator_coeff]
-      by_cases hk : k ≤ n / 2
-      · have hkn : 2 * k ≤ n := by lia
-        have hkn' : (2 : ℝ) * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hkn
-        exact add_nonneg
-          (mul_nonneg (by positivity) (hp (k + 1)))
-          (mul_nonneg (by linarith) (hp k))
-      · have hkdeg : p.natDegree < k := by lia
-        have hkdeg' : p.natDegree < k + 1 := by lia
-        rw [coeff_eq_zero_of_natDegree_lt hkdeg',
-          coeff_eq_zero_of_natDegree_lt hkdeg]
-        simp
+  rintro (_ | k)
+  · simpa [gammaOperator_constantCoeff] using hp 0
+  · rw [gammaOperator_coeff]
+    by_cases hk : k ≤ n / 2
+    · have : (2 : ℝ) * k ≤ n := by exact_mod_cast (by lia : 2 * k ≤ n)
+      exact add_nonneg (mul_nonneg (by positivity) (hp _)) (mul_nonneg (by linarith) (hp k))
+    · simp [coeff_eq_zero_of_natDegree_lt (show p.natDegree < k + 1 by lia),
+        coeff_eq_zero_of_natDegree_lt (show p.natDegree < k by lia)]
 
 /-- A gamma-operator step raises the natural degree box from `n / 2` to
 `(n + 1) / 2`. -/

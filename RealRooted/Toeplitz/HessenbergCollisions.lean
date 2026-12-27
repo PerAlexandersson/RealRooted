@@ -76,19 +76,15 @@ theorem hessenberg_nodal_of_no_collision (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
       Lagrange.nodal (Q - C t * X).roots.toFinset id := by
   classical
   let p := Q - C t * X
-  have hpn : p ≠ 0 := by
-    intro h
-    have he := congrArg (fun q : ℂ[X] => q.coeff 0) h
-    simp [p, hQ] at he
+  have hpn : p ≠ 0 := fun h => by simpa [p, hQ] using congrArg (·.coeff 0) h
   have hsep : p.Separable := (Polynomial.separable_def p).mpr <|
     (Polynomial.isCoprime_iff_aeval_ne_zero_of_isAlgClosed ℂ ℂ p p.derivative).mpr (by
       intro w
       simp only [Polynomial.aeval_def]
       exact not_and_or.mp (fun h => ht ⟨w, h⟩))
-  have he := (IsAlgClosed.splits p).eq_prod_roots
-  change p = C p.leadingCoeff * Lagrange.nodal p.roots.toFinset id
-  simpa only [Lagrange.nodal, id_eq, Finset.prod, Multiset.toFinset_val,
-    Multiset.dedup_eq_self.mpr (Polynomial.nodup_roots hsep)] using he
+  simpa only [p, Lagrange.nodal, id_eq, Finset.prod, Multiset.toFinset_val,
+    Multiset.dedup_eq_self.mpr (Polynomial.nodup_roots hsep)] using
+    (IsAlgClosed.splits p).eq_prod_roots
 
 /-- The cofactor of a continuous simple inverse branch varies continuously in both variables. -/
 private theorem continuousAt_hessenberg_cofactor_eval (Q : ℂ[X])

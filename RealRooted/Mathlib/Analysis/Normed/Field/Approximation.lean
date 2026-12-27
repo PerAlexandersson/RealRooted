@@ -176,13 +176,9 @@ theorem forall_isRoot_mem_of_isPreconnected
     (ha : a ∈ s) (hb : b ∈ s)
     (hstart : ∀ z, (p a).IsRoot z → z ∈ U) :
     ∀ z, (p b).IsRoot z → z ∈ U := by
-  let L : Set T := {t | ∀ z, (p t).IsRoot z → z ∈ U}
-  have hclopen : IsClopen L :=
-    Polynomial.isClopen_forall_isRoot_mem_of_partition
-      p hmonic hdegree hd hcoeff hsplits hU hV hUV hcover
-  have hsubset : s ⊆ L :=
-    hs.subset_isClopen hclopen ⟨a, ha, hstart⟩
-  exact hsubset hb
+  exact (hs.subset_isClopen
+    (Polynomial.isClopen_forall_isRoot_mem_of_partition
+      p hmonic hdegree hd hcoeff hsplits hU hV hUV hcover) ⟨a, ha, hstart⟩) hb
 
 /-- In a continuous monic fixed positive-degree family of complex
 polynomials whose roots avoid the real axis, the locus where every root lies

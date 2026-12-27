@@ -94,17 +94,12 @@ theorem forall₂_le_of_forall_pos_exists_close
         List.Forall₂ (fun y y' => |y' - y| < ρ) ys ys' ∧
         List.Forall₂ (· ≤ ·) xs' ys') :
     List.Forall₂ (· ≤ ·) xs ys := by
-  have hlen : xs.length = ys.length := by
-    obtain ⟨xs', ys', hxs, hys, hxy⟩ := h 1 zero_lt_one
-    exact hxs.length_eq.trans (hxy.length_eq.trans hys.length_eq.symm)
-  apply List.forall₂_of_length_eq_of_get hlen
-  intro i hix hiy
-  apply le_of_forall_pos_exists_close_le
-  intro ρ hρ
+  obtain ⟨_, _, hxs, hys, hxy⟩ := h 1 zero_lt_one
+  refine List.forall₂_of_length_eq_of_get
+    (hxs.length_eq.trans (hxy.length_eq.trans hys.length_eq.symm)) fun i hix hiy => ?_
+  refine le_of_forall_pos_exists_close_le fun ρ hρ => ?_
   obtain ⟨xs', ys', hxs, hys, hxy⟩ := h ρ hρ
-  have hix' : i < xs'.length := by simpa only [hxs.length_eq] using hix
-  have hiy' : i < ys'.length := by simpa only [hys.length_eq] using hiy
-  exact ⟨xs'.get ⟨i, hix'⟩, ys'.get ⟨i, hiy'⟩,
-    hxs.get hix hix', hys.get hiy hiy', hxy.get hix' hiy'⟩
+  exact ⟨xs'.get ⟨i, hxs.length_eq ▸ hix⟩, ys'.get ⟨i, hys.length_eq ▸ hiy⟩,
+    hxs.get hix _, hys.get hiy _, hxy.get _ _⟩
 
 end RealRooted

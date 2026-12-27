@@ -92,18 +92,12 @@ theorem hermiteHomogeneous_affine_no_common_root {κ : ℝ} (hκ : κ ≠ 0) (β
   | succ n ih =>
     intro x hx
     have hxne : x ≠ 0 := by
-      intro heq
-      have hzero := hx.1.eq_zero
-      rw [heq, ← coeff_zero_eq_eval_zero, coeff_zero_hermiteHomogeneous_affine] at hzero
-      exact pow_ne_zero (n + 1) hκ hzero
-    have heq := hx.2.eq_zero
-    rw [hermiteHomogeneous_add_two] at heq
-    simp only [eval_add, eval_mul, eval_natCast, eval_ofNat, eval_one, eval_X, hx.1.eq_zero,
-      mul_zero, zero_add, Nat.cast_add, Nat.cast_one] at heq
-    have hs : (2 : ℝ) * (n + 1) * x ≠ 0 := mul_ne_zero (by positivity) hxne
-    have hprev : (hermiteHomogeneous (C κ + C β * X) X n).IsRoot x :=
-      (mul_eq_zero.mp heq).resolve_left hs
-    exact ih x ⟨hprev, hx.1⟩
+      rintro rfl
+      rw [IsRoot, ← coeff_zero_eq_eval_zero, coeff_zero_hermiteHomogeneous_affine] at hx
+      exact pow_ne_zero (n + 1) hκ hx.1
+    refine ih x ⟨?_, hx.1⟩
+    simpa [IsRoot, hermiteHomogeneous_add_two, hx.1.eq_zero, hxne, n.cast_add_one_ne_zero] using
+      hx.2
 
 /-- Positive-intercept, positive-slope Hermite seeds have genuine strict consecutive
 interlacing, including disjointness of their real zeros. -/

@@ -87,23 +87,16 @@ positive factors. -/
 theorem gapProd_split (hstrict : StrictMono g) (n k : ℕ) (hindex : k < n) :
     gapProd g n k
       = (∏ j ∈ range k, (g k - g j)) * ∏ j ∈ Ico (k + 1) n, (g j - g k) := by
-  have hdisjoint : Disjoint (range k) (Ico (k + 1) n) := by
-    refine Finset.disjoint_left.mpr ?_
-    intro a ha hb
-    simp only [Finset.mem_range] at ha
-    simp only [Finset.mem_Ico] at hb
-    lia
+  have hdisjoint : Disjoint (range k) (Ico (k + 1) n) :=
+    Finset.disjoint_left.2 fun a ha hb => by
+      simp only [Finset.mem_range, Finset.mem_Ico] at ha hb
+      lia
   rw [gapProd, erase_range_eq n k hindex, Finset.prod_union hdisjoint]
   congr 1
-  · refine Finset.prod_congr rfl ?_
-    intro j hj
-    have hlt : g j < g k := hstrict (Finset.mem_range.mp hj)
-    exact abs_of_pos (by linarith)
-  · refine Finset.prod_congr rfl ?_
-    intro j hj
-    have hlt : g k < g j := hstrict (Finset.mem_Ico.mp hj).1
-    rw [abs_sub_comm]
-    exact abs_of_pos (by linarith)
+  · exact Finset.prod_congr rfl fun j hj =>
+      abs_of_pos (sub_pos.2 (hstrict (Finset.mem_range.1 hj)))
+  · exact Finset.prod_congr rfl fun j hj =>
+      (abs_sub_comm _ _).trans (abs_of_pos (sub_pos.2 (hstrict (Finset.mem_Ico.1 hj).1)))
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Splits off the shared nearest-neighbor factor on the low side. -/
