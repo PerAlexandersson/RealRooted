@@ -112,18 +112,10 @@ theorem signVariations_mulVec_le_card_sub_one_of_strictMaximalMinors
             (A.submatrix rows' id).det)
     (x : Fin q → ℝ) :
     Fin.signVariations (A.mulVec x) ≤ q - 1 := by
-  by_cases hq0 : q = 0
-  · subst q
-    have hzero : A.mulVec x = 0 := by
-      ext i
-      simp [Matrix.mulVec, dotProduct]
-    simp [hzero]
-  · have hq : 0 < q := Nat.pos_of_ne_zero hq0
-    by_contra hle
-    have hlarge : q ≤ Fin.signVariations (A.mulVec x) := by lia
-    exact not_exists_strictlyAlternating_rows_of_strictMaximalMinors
-      hq hminor x
-        (Fin.exists_strictMono_strictlyAlternates_of_le_signVariations
-          hq hlarge)
+  rcases q.eq_zero_or_pos with rfl | hq
+  · simp [show A.mulVec x = 0 from funext fun i => by simp [Matrix.mulVec, dotProduct]]
+  · by_contra hle
+    exact not_exists_strictlyAlternating_rows_of_strictMaximalMinors hq hminor x
+      (Fin.exists_strictMono_strictlyAlternates_of_le_signVariations hq (by lia))
 
 end Matrix

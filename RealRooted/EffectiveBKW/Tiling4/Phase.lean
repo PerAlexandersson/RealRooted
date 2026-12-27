@@ -53,25 +53,18 @@ private theorem term_polar (n : ℕ) (t : ℝ) :
     amplitude t (realRoot t) * eigenvalue t (realRoot t) ^ n =
       (‖amplitude t (realRoot t)‖ * ‖eigenvalue t (realRoot t)‖ ^ n : ℝ) *
         Complex.exp ((phase n t : ℂ) * Complex.I) := by
-  let A := amplitude t (realRoot t)
-  let z := eigenvalue t (realRoot t)
-  change A * z ^ n = (‖A‖ * ‖z‖ ^ n : ℝ) * Complex.exp ((phase n t : ℂ) * Complex.I)
-  calc
-    A * z ^ n = (‖A‖ * Complex.exp ((Complex.arg A : ℂ) * Complex.I)) *
-        (‖z‖ * Complex.exp ((Complex.arg z : ℂ) * Complex.I)) ^ n := by
-      rw [Complex.norm_mul_exp_arg_mul_I, Complex.norm_mul_exp_arg_mul_I]
-    _ = (‖A‖ * ‖z‖ ^ n : ℝ) *
-        (Complex.exp ((Complex.arg A : ℂ) * Complex.I) *
-          Complex.exp ((Complex.arg z : ℂ) * Complex.I) ^ n) := by
-      push_cast
-      rw [mul_pow]
-      ring
-    _ = _ := by
-      rw [← Complex.exp_nat_mul, ← Complex.exp_add]
-      congr 2
-      dsimp [phase, A, z]
-      push_cast
-      ring
+  have hA := Complex.norm_mul_exp_arg_mul_I (amplitude t (realRoot t))
+  have hz := Complex.norm_mul_exp_arg_mul_I (eigenvalue t (realRoot t))
+  have hph : (phase n t : ℂ) * Complex.I =
+      n * ((Complex.arg (eigenvalue t (realRoot t)) : ℂ) * Complex.I) +
+        (Complex.arg (amplitude t (realRoot t)) : ℂ) * Complex.I := by
+    simp only [phase]
+    push_cast
+    ring
+  rw [hph, Complex.exp_add, Complex.exp_nat_mul]
+  conv_lhs => rw [← hA, ← hz]
+  push_cast
+  ring
 
 /-- The phase gives the real cosine identity consumed by effective BKW. -/
 theorem term_re_eq_norm_mul_cos (n : ℕ) (t : ℝ) :

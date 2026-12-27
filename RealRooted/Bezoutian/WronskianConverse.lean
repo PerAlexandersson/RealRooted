@@ -104,26 +104,17 @@ lemma StrictInterlSameDegree.of_fin_interlacing {n : ℕ}
 lemma tendsto_eval_mul_neg_one_pow_atBot {n : ℕ} {p : ℝ[X]}
     (hp_pos : HasPosLeadingCoeff p) (hp_deg : p.natDegree = n + 1) :
     Filter.Tendsto (fun x ↦ p.eval x * (-1) ^ (n + 1)) Filter.atBot Filter.atTop := by
-  have h_leading :
-      0 < Polynomial.leadingCoeff (p.comp (-Polynomial.X)) * (-1) ^ (n + 1) := by
-    rw [Polynomial.comp_neg_X_leadingCoeff_eq, hp_deg]
-    rcases Nat.even_or_odd (n + 1) with h | h <;>
-      rw [h.neg_one_pow] <;> norm_num <;> exact hp_pos
-  have h_tendsto_comp :
-      Filter.Tendsto
-        (fun x ↦ Polynomial.eval x
-          (p.comp (-Polynomial.X) * Polynomial.C ((-1) ^ (n + 1))))
-        Filter.atTop Filter.atTop := by
-    rw [Polynomial.tendsto_atTop_iff_leadingCoeff_nonneg]
-    rw [Polynomial.degree_mul, Polynomial.degree_C] <;> norm_num [h_leading]
-    refine ⟨Polynomial.natDegree_pos_iff_degree_pos.mp ?_, ?_⟩
-    · simp [*]
-    · simpa [hp_deg] using h_leading.le
-  have h_tendsto_neg :
-      Filter.Tendsto (fun x ↦ p.eval (-x) * (-1) ^ (n + 1)) Filter.atTop Filter.atTop := by
-    simp_all
-  convert h_tendsto_neg.comp Filter.tendsto_neg_atBot_atTop using 2
-  simp
+  have h0 : ((-1 : ℝ) ^ (n + 1)) ≠ 0 := by simp
+  have hq := Polynomial.tendsto_atTop_of_leadingCoeff_nonneg
+    (P := p.comp (-Polynomial.X) * Polynomial.C ((-1 : ℝ) ^ (n + 1)))
+    (by
+      rw [Polynomial.degree_mul_C h0, Polynomial.degree_comp_neg_X]
+      exact Polynomial.natDegree_pos_iff_degree_pos.1 (by lia))
+    (by
+      rw [Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C,
+        Polynomial.comp_neg_X_leadingCoeff_eq, hp_deg, mul_right_comm, ← mul_pow]
+      simpa using hp_pos.le)
+  simpa [Function.comp_def] using hq.comp Filter.tendsto_neg_atBot_atTop
 
 lemma mul_neg_of_pos_mul_neg_one_pow_succ {n : ℕ} {a b : ℝ}
     (ha : 0 < a * (-1) ^ n) (hb : 0 < b * (-1) ^ (n + 1)) :

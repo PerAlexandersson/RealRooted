@@ -87,22 +87,15 @@ theorem summable_mul_pow (ha : ∀ k, 0 < a k) (h : ∀ k, 4 * a k * a (k + 2) �
     tendsto_pow_atTop_atTop_of_one_lt (by norm_num)
   filter_upwards [ht.eventually_ge_atTop (2 * a 1 * ρ / a 0)] with k hk
   have h0 := ha 0
-  have h1 := ha 1
   have hk0 := ha k
   have hk1 := ha (k + 1)
   rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-  have hk' : 2 * a 1 * ρ ≤ a 0 * 4 ^ k := by
-    rw [div_le_iff₀ h0] at hk
-    linarith
-  have key : (a 0 * 4 ^ k) * (a (k + 1) * ρ ^ (k + 1)) ≤ (a 0 * 4 ^ k) * (1 / 2 * (a k * ρ ^ k)) :=
-    calc (a 0 * 4 ^ k) * (a (k + 1) * ρ ^ (k + 1)) = (a (k + 1) * a 0 * 4 ^ k) * (ρ * ρ ^ k) := by
-          ring
-      _ ≤ (a 1 * a k) * (ρ * ρ ^ k) :=
-          mul_le_mul_of_nonneg_right (mul_pow_le ha h k) (by positivity)
-      _ = (2 * a 1 * ρ) * (1 / 2 * (a k * ρ ^ k)) := by ring
-      _ ≤ (a 0 * 4 ^ k) * (1 / 2 * (a k * ρ ^ k)) :=
-          mul_le_mul_of_nonneg_right hk' (by positivity)
-  exact le_of_mul_le_mul_left key (by positivity)
+  rw [div_le_iff₀ h0] at hk
+  have hρk : 0 ≤ a k * ρ ^ k := by positivity
+  rw [pow_succ]
+  refine le_of_mul_le_mul_left ?_ (mul_pos h0 (pow_pos (by norm_num : (0 : ℝ) < 4) k))
+  nlinarith [mul_le_mul_of_nonneg_right (mul_pow_le ha h k) (mul_nonneg (pow_nonneg hρ k) hρ),
+    mul_le_mul_of_nonneg_right hk hρk]
 
 /-- **Hutchinson's theorem** (1923).  If `a k > 0` and `4 a_k a_{k+2} ≤ a_{k+1}^2` for all `k`,
 then `∑ a_k z^k` is an entire function in the Laguerre–Pólya class.  Kurtz's theorem on real

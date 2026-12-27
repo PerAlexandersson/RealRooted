@@ -39,24 +39,19 @@ theorem iteratedDeriv_exp_mul_sq_zero (s : ℂ) (j : ℕ) :
   let f (z : ℂ) := Complex.exp (s * z ^ 2)
   have hd : deriv f = fun z => (2 * s) * (z * f z) := by
     funext z
-    refine (((hasDerivAt_pow 2 z).const_mul s).cexp.deriv).trans ?_
-    change _ = 2 * s * (z * Complex.exp (s * z ^ 2))
-    rw [show ((2 : ℕ) : ℂ) * z ^ (2 - 1) = 2 * z by norm_num]
+    rw [deriv_cexp (by fun_prop)]
+    simp [f]
     ring
   change iteratedDeriv j f 0 = _
   induction j using Nat.twoStepInduction with
   | zero => simp [f]
   | one => simp [iteratedDeriv_succ', hd]
   | more j ih _ =>
-    rw [iteratedDeriv_succ', hd, iteratedDeriv_const_mul_field]
-    have hprod := iteratedDeriv_fun_mul (n := j + 1) (x := (0 : ℂ))
-      (f := fun z : ℂ => z) (g := f) (by fun_prop) (by dsimp [f]; fun_prop)
-    rw [hprod, Finset.sum_eq_single 1]
-    · simp [ih, hermiteHomogeneous_add_two]
-      ring
-    · intro i _ hi
-      simp [iteratedDeriv_fun_id_zero, hi]
-    · simp
+    rw [iteratedDeriv_succ', hd, iteratedDeriv_const_mul_field,
+      iteratedDeriv_fun_mul (n := j + 1) (x := 0) (f := fun z : ℂ => z) (g := f)
+        (by fun_prop) (by dsimp [f]; fun_prop)]
+    simp [iteratedDeriv_fun_id_zero, ih, hermiteHomogeneous_add_two]
+    ring
 
 /-- Evaluating the finite Taylor differential operator at a real point is the
 Gaussian moment functional on the translated polynomial. -/

@@ -200,25 +200,15 @@ theorem shiftedChebyshevFamily_strictInterl_parameter
     {c d : ℝ} (hcd : c < d) (n : ℕ) :
     StrictInterl (shiftedChebyshevFamily d (n + 1))
       (shiftedChebyshevFamily c (n + 1)) := by
-  let h := shiftedChebyshevFamily 0 n
-  let q := shiftedChebyshevFamily c (n + 1)
-  have hhq : StrictInterl h q := by
-    simpa [h, q] using shiftedChebyshevFamily_zero_strictInterl_parameter c n
-  have hhpos : HasPosLeadingCoeff h := hasPosLeadingCoeff_of_monic <| by
-    simpa [h, shiftedChebyshevFamily] using
-      (constantLagFamily_isMonicOfDegree 1 2 0 n).monic
-  have hqpos : HasPosLeadingCoeff q := hasPosLeadingCoeff_of_monic <| by
-    simpa [q, shiftedChebyshevFamily] using
-      (constantLagFamily_isMonicOfDegree 1 2 c (n + 1)).monic
-  have hcombo := hhq.nonneg_combo_right hhpos hqpos
-    (show 0 ≤ d - c by linarith) zero_le_one (Or.inl (sub_pos.mpr hcd))
-  have hcombo' : StrictInterl (C (d - c) * h + q) q := by simpa only [C_1, one_mul] using hcombo
-  have heq : C (d - c) * h + q = shiftedChebyshevFamily d (n + 1) := by
-    dsimp [h, q]
+  have hM (c : ℝ) (m : ℕ) : HasPosLeadingCoeff (shiftedChebyshevFamily c m) :=
+    hasPosLeadingCoeff_of_monic (constantLagFamily_isMonicOfDegree 1 2 c m).monic
+  have hcombo := (shiftedChebyshevFamily_zero_strictInterl_parameter c n).nonneg_combo_right
+    (hM 0 n) (hM c (n + 1)) (show 0 ≤ d - c by linarith) zero_le_one (Or.inl (sub_pos.mpr hcd))
+  have heq : C (d - c) * shiftedChebyshevFamily 0 n + shiftedChebyshevFamily c (n + 1) =
+      shiftedChebyshevFamily d (n + 1) := by
     rw [shiftedChebyshevFamily_affine d n, shiftedChebyshevFamily_affine c n, C_sub]
     ring
-  change StrictInterl (shiftedChebyshevFamily d (n + 1)) q
-  rwa [← heq]
+  rwa [C_1, one_mul, heq] at hcombo
 
 /-- The positive-degree coefficients of a reflected row. The missing
 `k = 0` case is `reflectedShiftedChebyshevFamily_coeff_zero`. -/

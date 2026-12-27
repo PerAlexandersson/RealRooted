@@ -144,18 +144,13 @@ theorem sortedEigenvalues_submatrix_le {d N : ℕ}
   let E := embedSubmatrixₗ (𝕜 := 𝕜) f hf
   obtain ⟨W, hWcard, hW⟩ :=
     (courant_fischer 𝕜 (A.submatrix f f) (hA.submatrix f) k).1
-  have hE : Function.Injective E := embedSubmatrixₗ_injective f hf
-  have hcard : Module.finrank 𝕜 (W.map E) = (k : ℕ) + 1 := by
-    rw [← hWcard]
-    exact LinearEquiv.finrank_eq (Submodule.equivMapOfInjective E hE W).symm
+  have hcard : Module.finrank 𝕜 (W.map E) = (k : ℕ) + 1 :=
+    (Submodule.equivMapOfInjective E (embedSubmatrixₗ_injective f hf) W).symm.finrank_eq.trans
+      hWcard
   obtain ⟨z, hz, hz0, hzR⟩ :=
-    (courant_fischer 𝕜 A hA (Fin.castLE hdN k)).2
-      (W.map E) (by simpa using hcard)
+    (courant_fischer 𝕜 A hA (Fin.castLE hdN k)).2 (W.map E) (by simpa using hcard)
   obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hz
-  refine (hW x hx ?_).trans ?_
-  · intro hx0
-    subst x
-    exact hz0 (map_zero E)
-  · simpa [E, rayleigh_submatrix_embedSubmatrix A f hf] using hzR
+  exact (hW x hx fun hx0 => hz0 (by simp [hx0])).trans
+    (by simpa [E, rayleigh_submatrix_embedSubmatrix A f hf] using hzR)
 
 end RealRooted

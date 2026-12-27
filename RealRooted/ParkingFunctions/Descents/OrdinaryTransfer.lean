@@ -84,22 +84,14 @@ theorem sum_fixedContentWords_relabelWord {n m : ℕ}
       fixedContentWordDescentPolynomial (n := n + 1) (μ.map e) := by
   classical
   unfold fixedContentWordDescentPolynomial
-  apply Finset.sum_bij (fun w _ => relabelWord e w)
-  · intro w hw
-    rw [mem_fixedContentWords_iff] at hw ⊢
+  refine Finset.sum_nbij' (relabelWord e) (relabelWord e.symm) (fun w hw => ?_) (fun w hw => ?_)
+    (fun w _ => relabelWord_symm_relabelWord e w)
+    (fun w _ => by simpa using relabelWord_symm_relabelWord e.symm w) fun w _ => rfl
+  · rw [mem_fixedContentWords_iff] at hw ⊢
     rw [wordContent_relabelWord, hw]
-  · intro w₁ _ w₂ _ h
-    funext i
-    exact e.injective (congrFun h i)
-  · intro w hw
-    refine ⟨relabelWord e.symm w, ?_, ?_⟩
-    · rw [mem_fixedContentWords_iff] at hw ⊢
-      rw [wordContent_relabelWord, hw, Multiset.map_map]
-      simp
-    · funext i
-      exact e.apply_symm_apply (w i)
-  · intro w _
-    rfl
+  · rw [mem_fixedContentWords_iff] at hw ⊢
+    rw [wordContent_relabelWord, hw, Multiset.map_map]
+    simp
 
 /-- The complete parking-word sum is the sum of its represented fibers. -/
 theorem sum_fixedContentWordDescentPolynomial_parkingWordContents (n : ℕ) :

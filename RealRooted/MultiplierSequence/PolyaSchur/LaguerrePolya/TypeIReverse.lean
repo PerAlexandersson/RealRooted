@@ -38,17 +38,12 @@ private theorem tendstoLocallyUniformly_iterate_deriv_eval_map
   induction k with
   | zero => simpa using hlim
   | succ k ih =>
-      have hderiv := (tendstoLocallyUniformlyOn_univ.mpr ih).deriv
-        (Eventually.of_forall fun n =>
-          (Polynomial.differentiable
-            (((Polynomial.derivative^[k]) (p n)).map Complex.ofRealHom)).differentiableOn)
-        isOpen_univ
-      rw [tendstoLocallyUniformlyOn_univ] at hderiv
-      convert hderiv using 1
-      · ext n z
-        simp only [Function.comp_apply, Polynomial.deriv, Function.iterate_succ_apply',
-          Polynomial.derivative_map]
-      · rw [Function.iterate_succ_apply']
+    simp only [Function.iterate_succ_apply']
+    convert tendstoLocallyUniformlyOn_univ.1 ((tendstoLocallyUniformlyOn_univ.2 ih).deriv
+      (Eventually.of_forall fun n => (Polynomial.differentiable _).differentiableOn)
+      isOpen_univ) using 1
+    ext n z
+    simp [Polynomial.derivative_map]
 
 private theorem eval_zero_map_iterate_derivative
     (p : ℝ[X]) (k : ℕ) :

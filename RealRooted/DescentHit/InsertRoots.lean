@@ -83,21 +83,15 @@ theorem strictInterl_insertPoly_of_one_lt (hq : 1 < q) (hP : RootInv q P)
   obtain ⟨hlo, hhi, hlc⟩ := natDegree_bounds hq.le hPn hN hh
   have hG := (IsNegativeSimple.comp_C_mul_X (by linarith : (0 : ℝ) < q) hPn).1
   refine strictInterl_of_sign hPn hlc hlo hhi fun r hr => ?_
-  have hle := hPG.eval_mul_derivative_nonpos_of_left_root hPn.2.2.2.1 hG.2.2.2.1 hr
-  have hGr : (P.comp (C q * X)).eval r ≠ 0 := hno r hr
-  have hd : P.derivative.eval r ≠ 0 := hPn.2.2.1.eval_derivative_ne_zero hr
   have hrneg : r < 0 := hPn.2.2.2.2 r ((mem_roots hPn.1).2 hr)
   have hlt : P.eval (q * r) * P.derivative.eval r < 0 := by
-    have := lt_of_le_of_ne hle (mul_ne_zero hGr hd)
-    simpa using this
-  have hc : 0 < (q - 1)⁻¹ * (q ^ h * (1 - r)) := by
-    have : 0 < q - 1 := sub_pos.2 hq
-    have : 0 < 1 - r := by linarith
-    have : 0 < q ^ h := pow_pos (by linarith) h
-    positivity
+    simpa using lt_of_le_of_ne
+      (hPG.eval_mul_derivative_nonpos_of_left_root hPn.2.2.2.1 hG.2.2.2.1 hr)
+      (mul_ne_zero (hno r hr) (hPn.2.2.1.eval_derivative_ne_zero hr))
+  have hc : 0 < (q - 1)⁻¹ * (q ^ h * (1 - r)) :=
+    mul_pos (inv_pos.2 (sub_pos.2 hq)) (mul_pos (pow_pos (by linarith) h) (by linarith))
   rw [eval_insertPoly_of_isRoot hq.ne' hr]
-  calc _ = ((q - 1)⁻¹ * (q ^ h * (1 - r))) * (P.eval (q * r) * P.derivative.eval r) := by ring
-    _ < 0 := mul_neg_of_pos_of_neg hc hlt
+  nlinarith [mul_neg_of_pos_of_neg hc hlt]
 
 /-- **J3.**  For `q = 1`, `P ≪ insertPoly 1 N h P` without common roots: at a root `r` of `P`,
 `insertPoly 1 N h P (r) P'(r) = r (1 - r) P'(r)² < 0`. -/

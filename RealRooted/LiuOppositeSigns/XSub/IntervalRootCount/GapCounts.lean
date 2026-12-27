@@ -419,21 +419,16 @@ private lemma two_le_card_roots_filter_le_of_gap_signs
       (P.eval y < 0 ∧ 0 < P.eval a ∧ Odd upper)) :
     2 ≤ (P.roots.filter (fun x => x ≤ a)).card := by
   have hdeg : 0 < P.degree := natDegree_pos_iff_degree_pos.mp (by lia)
-  have hmul : P.eval y * P.eval a < 0 := by
-    rcases hsign with ⟨hy, ha, _⟩ | ⟨hy, ha, _⟩
-    · exact mul_neg_of_pos_of_neg hy ha
-    · exact mul_neg_of_neg_of_pos hy ha
-  obtain ⟨c₂, hyc₂, hc₂a, hc₂⟩ := exists_isRoot_between_of_eval_mul_neg hya hmul
-  obtain ⟨c₁, hc₁y, hc₁⟩ : ∃ c₁ ≤ y, P.IsRoot c₁ := by
-    rcases hsign with ⟨hy, _, heven⟩ | ⟨hy, _, hodd⟩
-    · exact exists_isRoot_le_of_eval_nonneg_of_tendsto_atBot_atBot hy.le
-        (tendsto_eval_atBot_atBot_of_neg_posLeadingCoeff_even hnegP_pos hdeg
-          (hdegree ▸ heven.add (by norm_num)))
-    · exact exists_isRoot_le_of_eval_nonpos_of_tendsto_atBot_atTop hy.le
-        (tendsto_eval_atBot_atTop_of_neg_posLeadingCoeff_odd hnegP_pos hdeg
-          (hdegree ▸ hodd.add_even (by norm_num)))
+  obtain ⟨c, hyc, hca, hc⟩ := exists_isRoot_between_of_eval_mul_neg hya (mul_neg_iff.2 (by tauto))
+  obtain ⟨c₁, hc₁y, hc₁⟩ : ∃ c₁ ≤ y, P.IsRoot c₁ := hsign.elim
+    (fun ⟨hy, _, heven⟩ => exists_isRoot_le_of_eval_nonneg_of_tendsto_atBot_atBot hy.le
+      (tendsto_eval_atBot_atBot_of_neg_posLeadingCoeff_even hnegP_pos hdeg
+        (hdegree ▸ heven.add (by norm_num))))
+    fun ⟨hy, _, hodd⟩ => exists_isRoot_le_of_eval_nonpos_of_tendsto_atBot_atTop hy.le
+      (tendsto_eval_atBot_atTop_of_neg_posLeadingCoeff_odd hnegP_pos hdeg
+        (hdegree ▸ hodd.add_even (by norm_num)))
   exact two_le_card_roots_filter_le_of_two_isRoot_ordered
-    (neg_ne_zero.mp hnegP_pos.ne_zero) (hc₁y.trans_lt hyc₂) hc₂a hc₁ hc₂
+    (neg_ne_zero.mp hnegP_pos.ne_zero) (hc₁y.trans_lt hyc) hca hc₁ hc
 
 /-- With one lower exterior root, the upper-tail parity gives a sign change
 between the first left root and negative infinity. -/

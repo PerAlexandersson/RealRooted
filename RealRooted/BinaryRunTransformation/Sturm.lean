@@ -362,25 +362,16 @@ theorem roots_neg_binaryRunPolynomial_divX
     (n m : ℕ) (hm0 : 0 < m) (hmid : 2 * m ≤ n + 1) :
     ∀ r, (binaryRunPolynomial n m).divX.IsRoot r → r < 0 := by
   intro r hr
-  by_cases hm1 : m = 1
-  · subst m
-    rw [binaryRunPolynomial_one n (by lia)] at hr
+  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by lia⟩
+  rcases j.eq_zero_or_pos with rfl | hj0
+  · rw [zero_add, binaryRunPolynomial_one n (by lia)] at hr
     have hdiv : (X : ℝ[X]).divX = 1 := by simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
     simp [hdiv, Polynomial.IsRoot] at hr
-  · let j := m - 1
-    have hj0 : 0 < j := by simp [j]; lia
-    have hjmid : 2 * j < n := by simp [j]; lia
-    have hstrict := strictInterl_binaryRunPolynomial_divX_succ n j hj0 hjmid
-    have hj : j + 1 = m := by simp [j, Nat.sub_add_cancel (by lia : 1 ≤ m)]
-    have hsplits : (binaryRunPolynomial n m).divX.Splits := by simpa [hj] using hstrict.2.1.2
-    have hne : (binaryRunPolynomial n m).divX ≠ 0 := by simpa [hj] using hstrict.2.1.1
-    have hr_nonpos := roots_nonpos_of_realrooted_of_nonneg_coeffs
-      ⟨hne, hsplits⟩ (hasNonnegCoeffs_binaryRunPolynomial n m).divX r hr
-    have hr0 : r ≠ 0 := by
-      intro hrzero
-      subst r
-      exact (ne_of_gt (eval_zero_binaryRunPolynomial_divX_pos n m hm0 (by lia))) hr
-    exact lt_of_le_of_ne hr_nonpos hr0
+  · have hstrict := strictInterl_binaryRunPolynomial_divX_succ n j hj0 (by lia)
+    refine lt_of_le_of_ne (roots_nonpos_of_realrooted_of_nonneg_coeffs
+      ⟨hstrict.2.1.1, hstrict.2.1.2⟩ (hasNonnegCoeffs_binaryRunPolynomial n _).divX r hr) ?_
+    rintro rfl
+    exact (eval_zero_binaryRunPolynomial_divX_pos n _ hm0 (by lia)).ne' hr
 
 /-- Consecutive reduced basis images before the midpoint have no common root;
 hence their interlacing is strict in the ordinary root sense. -/

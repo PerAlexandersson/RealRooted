@@ -155,20 +155,14 @@ theorem strictInterl_and_noCommonRoot_of_affine_lag_second_order_derivative_of_n
         (C c * X) * P n) :
     ∀ n, StrictInterl (P n) (P (n + 1)) ∧
       ∀ r : ℝ, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r :=
+  have hdeg := natDegree_affine_lag_second_order_derivative h0 h1 hrec
   strictInterl_and_noCommonRoot_of_quadratic_lag P a a c
-    (fun n ↦ C 1 + C ((a + 1) + a * (n : ℝ)) * X) ha ha.le hc
-    (natDegree_affine_lag_second_order_derivative h0 h1 hrec)
+    (fun n ↦ C 1 + C ((a + 1) + a * (n : ℝ)) * X) ha ha.le hc hdeg
     (pos_leading_affine_lag_second_order_derivative h0 h1 hrec)
     (fun n _ hr ↦ root_neg_affine_lag_second_order_derivative_of_nonneg_lag
       ha.le hc h0 h1 hrec n hr)
-    (by
-      rw [h0]
-      exact (interlaces_one_linear (by
-        rw [natDegree_affine_lag_second_order_derivative h0 h1 hrec])).toStrictInterl)
-    (fun r _ hr0 ↦ by
-      rw [Polynomial.IsRoot.def, h0] at hr0
-      simp at hr0)
-    hrec
+    (h0 ▸ (interlaces_one_linear (hdeg 1)).toStrictInterl)
+    (fun r _ hr0 ↦ by simp_all) hrec
 
 /-- The rankwise invariants supplied by the independent-lag recurrence
 theorem. -/

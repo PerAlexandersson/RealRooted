@@ -27,25 +27,11 @@ theorem sum_pow_le {s : Finset ℕ} (hs : ∀ d ∈ s, 1 ≤ d) {r : ℝ}
     (hr_nonneg : 0 ≤ r) (hr_lt_one : r < 1) :
     ∑ d ∈ s, r ^ d ≤ r / (1 - r) := by
   classical
-  have hdenom : (0 : ℝ) < 1 - r := by linarith
-  have hsubset : s ⊆ Finset.Ico 1 (s.sup id + 1) := by
-    intro d hd
-    rw [Finset.mem_Ico]
-    exact ⟨hs d hd, Nat.lt_succ_of_le (Finset.le_sup (f := id) hd)⟩
-  refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg hsubset
-    (fun d _ _ => by positivity)) ?_
-  have hupper : 1 ≤ s.sup id + 1 := by lia
-  have hsplit : (1 : ℝ) + ∑ d ∈ Finset.Ico 1 (s.sup id + 1), r ^ d
-      = ∑ d ∈ Finset.range (s.sup id + 1), r ^ d := by
-    rw [Finset.range_eq_Ico,
-      ← Finset.sum_Ico_consecutive (fun d => r ^ d) (Nat.zero_le 1) hupper]
-    simp
-  have hgeometric : (∑ d ∈ Finset.range (s.sup id + 1), r ^ d) * (1 - r) ≤ 1 := by
-    have hsum := geom_sum_mul r (s.sup id + 1)
-    have hpower : (0 : ℝ) ≤ r ^ (s.sup id + 1) := by positivity
-    linarith [hsum, hpower]
-  rw [le_div_iff₀ hdenom]
-  nlinarith [hsplit, hgeometric, hdenom]
+  have hsubset : s ⊆ Finset.Ico 1 (s.sup id + 1) := fun d hd =>
+    Finset.mem_Ico.2 ⟨hs d hd, Nat.lt_succ_of_le (Finset.le_sup (f := id) hd)⟩
+  refine (Finset.sum_le_sum_of_subset_of_nonneg hsubset fun d _ _ => by positivity).trans ?_
+  rw [le_div_iff₀ (sub_pos.2 hr_lt_one)]
+  linarith [geom_sum_Ico_mul r (by lia : 1 ≤ s.sup id + 1), pow_nonneg hr_nonneg (s.sup id + 1)]
 
 /-- The sum of two geometric tails is less than one below ratio `1 / 3`. -/
 theorem two_geom_lt_one {r : ℝ} (hr_lt_third : r < 1 / 3) :

@@ -451,22 +451,12 @@ private theorem secondOrderRayOperator_eval_div_pos_of_gapCertificate
     (hcert : SecondOrderGapCertificate a b c d f j v) :
     0 < a - c * v + (d * v - b - f * v ^ 2) * s / v +
       f * v / s * q := by
-  rcases hcert with ⟨hv, hcert⟩
-  dsimp only at hcert
-  rcases hcert with hlower | hmiddle | hupper
-  · rcases hlower with ⟨hH, hc⟩
-    have hbound := secondOrder_lower_scalar_lower_bound
-      hf.le hv hj hs hqs
+  obtain ⟨hv, ⟨hH, hc⟩ | ⟨hHlow, hHhigh, hc⟩ | ⟨z, hz, hH, hzsq, hc⟩⟩ := hcert
+  · have hbound := secondOrder_lower_scalar_lower_bound hf.le hv hj hs hqs
     rw [← hH] at hbound
     nlinarith
-  · rcases hmiddle with ⟨hHlow, hHhigh, hc⟩
-    have hbound := secondOrder_middle_scalar_lower_bound
-      hf.le hv hj hs hqj hqs hHlow hHhigh
-    nlinarith
-  · obtain ⟨z, hz, hH, hzsq, hc⟩ := hupper
-    have hbound := secondOrder_upper_scalar_lower_bound
-      hf hv hH hj hs hqj hz hzsq
-    nlinarith
+  · nlinarith [secondOrder_middle_scalar_lower_bound hf.le hv hj hs hqj hqs hHlow hHhigh]
+  · nlinarith [secondOrder_upper_scalar_lower_bound hf hv hH hj hs hqj hz hzsq]
 
 /-- Below the strict indexed threshold, the selected point in the `j`-th
 gap has positive operator quotient. -/

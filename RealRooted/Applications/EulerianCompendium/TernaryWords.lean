@@ -150,20 +150,14 @@ theorem ternaryWordRunCount_snoc {n : ℕ} (w : Fin n → Fin 3) (a : Fin 3) :
   by_cases hn : n = 0
   · subst n
     simp [ternaryWordRunCount, ternaryWordAscents]
-  · have hcard : (ternaryWordAscents w).card ≤ n - 1 := by
-      change ((Finset.range (n - 1)).filter _).card ≤ n - 1
-      calc
-        _ ≤ (Finset.range (n - 1)).card :=
-          Finset.card_le_card (Finset.filter_subset _ _)
-        _ = n - 1 := by simp
+  · have hcard : (ternaryWordAscents w).card ≤ n - 1 :=
+      (Finset.card_filter_le _ _).trans (by simp)
+    have hnot : n - 1 ∉ ternaryWordAscents w := by
+      simp [ternaryWordAscents, Finset.mem_filter, Finset.mem_range]
     rw [ternaryWordRunCount, ternaryWordRunCount, ternaryWordAscents_snoc]
     by_cases hasc : ternaryWordLetterAt w (n - 1) < a
-    · have hnot : n - 1 ∉ ternaryWordAscents w := by
-        simp [ternaryWordAscents, Finset.mem_filter, Finset.mem_range]
-      simp [hn, hasc, hnot]
-    · have hnot : n - 1 ∉ ternaryWordAscents w := by
-        simp [ternaryWordAscents, Finset.mem_filter, Finset.mem_range]
-      simp [hn, hasc]
+    · simp [hn, hasc, hnot]
+    · simp [hn, hasc]
       lia
 
 /-- Transition of the three last-letter enumerators when one letter is appended. -/

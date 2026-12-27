@@ -61,24 +61,18 @@ private def signedLift (n : ℕ) (B : ℝ[X]) : ℝ[X] :=
 private theorem signedLift_eq_reflect {n : ℕ} {B : ℝ[X]}
     (hdeg : B.natDegree ≤ n / 2) :
     signedLift n B = (B.comp (-(X ^ 2))).reflect n := by
-  have hsum : ∀ s : Finset ℕ, ∀ f : ℕ → ℝ[X],
-      reflect n (∑ i ∈ s, f i) = ∑ i ∈ s, reflect n (f i) := by
-    intro s f
-    induction s using Finset.induction_on with
-    | empty => simp only [sum_empty, reflect_zero]
-    | @insert a s ha ih => simp only [sum_insert ha, reflect_add, ih]
+  have hsum (s : Finset ℕ) (f : ℕ → ℝ[X]) :
+      reflect n (∑ i ∈ s, f i) = ∑ i ∈ s, reflect n (f i) :=
+    map_sum (AddMonoidHom.mk' (reflect n : ℝ[X] → ℝ[X]) fun p q => reflect_add p q n) f s
   have h : reflect n (signedLift n B) = B.comp (-(X ^ 2)) := by
     rw [signedLift, hsum]
     conv_rhs => rw [B.as_sum_range_C_mul_X_pow' (by lia : B.natDegree < n / 2 + 1)]
     rw [Polynomial.sum_comp]
-    apply sum_congr rfl
-    intro j hj
+    refine sum_congr rfl fun j hj => ?_
     have hjn : 2 * j ≤ n := by simp only [mem_range] at hj; lia
-    rw [reflect_C_mul_X_pow, revAt_le (by lia), show n - (n - 2 * j) = 2 * j by lia]
-    have hpow : (-(X ^ 2) : ℝ[X]) ^ j = C ((-1 : ℝ) ^ j) * X ^ (2 * j) := by
-      simp only [map_pow, map_neg, map_one]
-      rw [neg_pow, pow_mul]
-    rw [mul_comp, C_comp, pow_comp, X_comp, hpow, map_mul]
+    rw [reflect_C_mul_X_pow, revAt_le (by lia), show n - (n - 2 * j) = 2 * j by lia, mul_comp,
+      C_comp, pow_comp, X_comp, neg_pow, pow_mul]
+    simp only [map_mul, map_pow, map_neg, map_one]
     ring
   simpa only [reflect_reflect] using congrArg (reflect n) h
 

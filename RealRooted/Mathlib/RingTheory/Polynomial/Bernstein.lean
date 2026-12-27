@@ -225,25 +225,17 @@ private lemma sum_descFactorial_mul_bernstein {R : Type*} [CommRing R]
     (N j : ℕ) (hj : j ≤ N) (z : R) :
     ∑ k ∈ range (N + 1), (N.choose k : R) * (k.descFactorial j : R) * z ^ k *
       (1 - z) ^ (N - k) = (N.descFactorial j : R) * z ^ j := by
-  have hN : N + 1 = j + (N - j + 1) := by lia
-  rw [hN, sum_range_add, sum_eq_zero (s := range j), zero_add]
-  · have h1 : ∀ m ∈ range (N - j + 1),
-        (N.choose (j + m) : R) * ((j + m).descFactorial j : R) * z ^ (j + m) *
-          (1 - z) ^ (N - (j + m)) =
-        (N.descFactorial j : R) * z ^ j *
-          (z ^ m * (1 - z) ^ (N - j - m) * ((N - j).choose m : R)) := by
-      intro m _
-      have hcast := congrArg (fun n : ℕ => (n : R))
-        (choose_add_mul_descFactorial N j m)
-      push_cast at hcast
-      rw [pow_add, Nat.sub_sub]
-      linear_combination (z ^ j * z ^ m * (1 - z) ^ (N - (j + m))) * hcast
-    rw [sum_congr rfl h1, ← mul_sum, ← add_pow]
-    simp
-  · intro k hk
-    rw [mem_range] at hk
-    rw [(Nat.descFactorial_eq_zero_iff_lt).mpr hk]
-    simp
+  rw [(by lia : N + 1 = j + (N - j + 1)), sum_range_add, sum_eq_zero (s := range j) fun k hk => by
+      simp [(Nat.descFactorial_eq_zero_iff_lt).mpr (mem_range.mp hk)], zero_add]
+  refine (sum_congr rfl fun m _ => ?_).trans (show ∑ m ∈ range (N - j + 1),
+      (N.descFactorial j : R) * z ^ j *
+        (z ^ m * (1 - z) ^ (N - j - m) * ((N - j).choose m : R)) = _ by
+    rw [← mul_sum, ← add_pow]
+    simp)
+  have hcast := congrArg (Nat.cast (R := R)) (choose_add_mul_descFactorial N j m)
+  push_cast at hcast
+  rw [pow_add, Nat.sub_sub]
+  linear_combination (z ^ j * z ^ m * (1 - z) ^ (N - (j + m))) * hcast
 
 /-- A falling-factorial sum written in the degree-`N` Bernstein basis. -/
 theorem sum_descFactorial_mul_pow (c : ℕ → R) (N : ℕ) (z : R) [CommRing R] :

@@ -235,23 +235,17 @@ theorem tsum_inv_sq_add_int_eq {z : ℂ} (hz : z ∈ integerComplement) (hznorm 
   simp only [iteratedDeriv_one, pow_one, Nat.factorial_one, Nat.cast_one, mul_one,
     neg_mul, one_mul] at hseries
   have hsin := sin_pi_mul_ne_zero hz
-  have hlinear : HasDerivAt (fun w : ℂ => (Real.pi : ℂ) * w) Real.pi z := by
-    convert (hasDerivAt_id z).const_mul (Real.pi : ℂ) using 1 <;> simp
-  have hc := (hasDerivAt_cos (Real.pi * z)).comp z hlinear
-  have hs := (hasDerivAt_sin (Real.pi * z)).comp z hlinear
-  have hder := ((hc.div hs hsin).const_mul (Real.pi : ℂ)).deriv
-  simp only [Pi.div_apply, Function.comp_apply] at hder
+  have hlin := (hasDerivAt_id' z).const_mul (Real.pi : ℂ)
+  have hder := ((hlin.ccos.div hlin.csin hsin).const_mul (Real.pi : ℂ)).deriv
+  simp only [Pi.div_apply] at hder
   have hvalue : deriv (fun w : ℂ => (Real.pi : ℂ) * cot (Real.pi * w)) z =
       -(Real.pi : ℂ) ^ 2 / sin (Real.pi * z) ^ 2 := by
     simp only [Complex.cot]
     rw [hder]
-    calc
-      _ = -((Real.pi : ℂ) ^ 2) *
-          (sin (Real.pi * z) ^ 2 + cos (Real.pi * z) ^ 2) / sin (Real.pi * z) ^ 2 := by ring
-      _ = _ := by rw [sin_sq_add_cos_sq]; ring
-  rw [hvalue] at hseries
-  have h := congrArg (fun w : ℂ => -w) hseries
-  simpa only [neg_div, neg_neg] using h.symm
+    field_simp
+    linear_combination -sin_sq_add_cos_sq (Real.pi * z)
+  rw [hvalue, neg_div] at hseries
+  exact (neg_inj.mp hseries).symm
 
 /-- Inverse-power pole sums of order at least two converge absolutely. -/
 theorem summable_inv_pow_add_int (p : ℕ) (hp : 2 ≤ p) (z : ℂ) :

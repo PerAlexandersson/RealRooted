@@ -246,19 +246,12 @@ theorem truncation_mul {A B : LowerTriangularMatrix ℝ}
   ext i j
   simp only [Matrix.submatrix_apply, Matrix.of_apply, LowerTriangularMatrix.mul_apply,
     Matrix.mul_apply]
-  change (∑ k ∈ Finset.Icc j.val i.val, A i.val k * B k j.val) =
-    ∑ k : Fin N, (fun m : ℕ => A i.val m * B m j.val) k.val
   rw [Fin.sum_univ_eq_sum_range (fun m : ℕ => A i.val m * B m j.val) N]
-  have hsubset : Finset.Icc j.val i.val ⊆ Finset.range N := by
-    exact fun k hk => Finset.mem_range.mpr ((Finset.mem_Icc.mp hk).2.trans_lt i.isLt)
-  rw [← Finset.sum_subset hsubset]
-  intro k hkRange hkIcc
-  by_cases hkj : k < j.val
-  · rw [hB hkj, mul_zero]
-  · have hik : i.val < k := by
-      by_contra hik
-      exact hkIcc (Finset.mem_Icc.mpr ⟨not_lt.mp hkj, not_lt.mp hik⟩)
-    rw [hA hik, zero_mul]
+  refine Finset.sum_subset (fun k hk => ?_) fun k _ hkIcc => ?_
+  · exact Finset.mem_range.mpr ((Finset.mem_Icc.mp hk).2.trans_lt i.isLt)
+  · rcases lt_or_ge k j.val with hkj | hkj
+    · rw [hB hkj, mul_zero]
+    · rw [hA (lt_of_not_ge fun h => hkIcc (Finset.mem_Icc.mpr ⟨hkj, h⟩)), zero_mul]
 
 /-- Every finite truncation of a shifted production factor is totally nonnegative. -/
 theorem factor_fin_isTotallyNonneg

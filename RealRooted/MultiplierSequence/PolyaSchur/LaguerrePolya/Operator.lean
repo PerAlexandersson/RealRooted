@@ -39,23 +39,18 @@ theorem taylorDifferentialOperator_eq_zero_or_splits_of_tendsto_coeff {φ : ℂ 
       (𝓝 ((iteratedDeriv k φ 0 / k.factorial).re)))
     {g : ℝ[X]} (hg : g.Splits) :
     taylorDifferentialOperator φ g = 0 ∨ (taylorDifferentialOperator φ g).Splits := by
-  by_cases hg0 : g = 0
-  · left; simp [taylorDifferentialOperator, hg0]
+  refine (eq_or_ne g 0).elim (fun h => .inl (by simp [taylorDifferentialOperator, h])) fun hg0 => ?_
   refine eq_zero_or_splits_of_tendsto_eval_of_natDegree_le (N := g.natDegree)
-    (p := fun n => applyAsDifferentialOperator (p n) g) (fun n => ?_) (fun n => ?_) fun z => ?_
-  · rw [applyAsDifferentialOperator_eq_sum_range_right]
-    refine (natDegree_sum_le_of_forall_le _ _ fun k _ => ?_)
-    refine (natDegree_C_mul_le _ _).trans ?_
-    exact (natDegree_iterate_derivative _ _).trans (Nat.sub_le _ _)
-  · rcases hp n with h | h
-    · left; simp [applyAsDifferentialOperator, h]
-    · by_cases hpn : p n = 0
-      · left; simp [applyAsDifferentialOperator, hpn]
-      exact HermitePoulain.applyAsDifferentialOperator_eq_zero_or_splits ⟨hpn, h⟩ ⟨hg0, hg⟩
+    (p := fun n => applyAsDifferentialOperator (p n) g)
+    (fun n => natDegree_applyAsDifferentialOperator_le _ _) (fun n => ?_) fun z => ?_
+  · by_cases hpn : p n = 0
+    · simp [applyAsDifferentialOperator, hpn]
+    · exact HermitePoulain.applyAsDifferentialOperator_eq_zero_or_splits
+        ⟨hpn, (hp n).resolve_left hpn⟩ ⟨hg0, hg⟩
   · simp only [applyAsDifferentialOperator_eq_sum_range_right, taylorDifferentialOperator,
       Polynomial.map_sum, Polynomial.map_mul, map_C, eval_finsetSum, eval_mul, eval_C]
-    refine tendsto_finsetSum _ fun k _ => ?_
-    exact ((Complex.continuous_ofReal.tendsto _).comp (hcoeff k)).mul tendsto_const_nhds
+    exact tendsto_finsetSum _ fun k _ =>
+      ((Complex.continuous_ofReal.tendsto _).comp (hcoeff k)).mul tendsto_const_nhds
 
 /-- **The Laguerre–Pólya operator theorem.**  For `φ` in the Laguerre–Pólya class, `φ(D)`
 maps real-rooted real polynomials to real-rooted polynomials or zero. -/

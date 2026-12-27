@@ -47,19 +47,14 @@ private theorem transformedPolynomial_roots (n : ℕ) {q : ℝ} {a : ℕ → ℝ
     (transformedPolynomial n a).natDegree = n ∧ (transformedPolynomial n a).Splits ∧
       (transformedPolynomial n a).roots.Nodup ∧
       ∀ x ∈ (transformedPolynomial n a).roots, 0 < x ∧ x < 1 := by
-  have hsmall (n : ℕ) (hn : n < 2) : transformedPolynomial n a = shiftedLegendreReal n := by
-    rw [transformedPolynomial_eq_sum, show n / 2 = 0 by lia]
+  by_cases hn : n < 2
+  · rw [transformedPolynomial_eq_sum, show n / 2 = 0 by lia]
     simp only [zero_add, sum_range_one, ha0, map_one, one_mul, transformedSection_zero]
-  rcases n with _ | _ | k
-  · rw [hsmall 0 (by decide)]
-    exact ⟨shiftedLegendreReal_natDegree 0, shiftedLegendreReal_splits 0,
-      shiftedLegendreReal_roots_nodup 0, fun x hx =>
-        shiftedLegendreReal_isRoot_mem_Ioo 0 (isRoot_of_mem_roots hx)⟩
-  · rw [hsmall 1 (by decide)]
-    exact ⟨shiftedLegendreReal_natDegree 1, shiftedLegendreReal_splits 1,
-      shiftedLegendreReal_roots_nodup 1, fun x hx =>
-        shiftedLegendreReal_isRoot_mem_Ioo 1 (isRoot_of_mem_roots hx)⟩
-  · apply splits_nodup_of_sign_at_legendre_extrema k
+    exact ⟨shiftedLegendreReal_natDegree n, shiftedLegendreReal_splits n,
+      shiftedLegendreReal_roots_nodup n, fun x hx =>
+        shiftedLegendreReal_isRoot_mem_Ioo n (isRoot_of_mem_roots hx)⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by lia⟩
+    apply splits_nodup_of_sign_at_legendre_extrema k
     · exact natDegree_mobiusTransform_le _ _ _ _ _ (natDegree_polynomial_le _ _)
     · exact (transformedPolynomial_eval_endpoints _ ha0).1
     · exact (transformedPolynomial_eval_endpoints _ ha0).2

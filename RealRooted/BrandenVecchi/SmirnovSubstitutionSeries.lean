@@ -48,23 +48,8 @@ theorem smirnovSubstitutionFixed_eq_eval {m : ℕ} (t : A)
       Polynomial.eval (PowerSeries.C t)
         (weightedSmirnovPolynomial weight k) := by
   classical
-  rw [smirnovSubstitutionFixed, weightedSmirnovPolynomial]
-  change _ =
-    (Polynomial.evalRingHom (PowerSeries.C t))
-      (∑ word ∈ smirnovWords m k,
-        C (wordWeight weight word) *
-          X ^ (List.ofFn word).descentCount)
-  simp_rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro word _
-  change PowerSeries.C (t ^ (List.ofFn word).descentCount) *
-      (∏ i, weight (word i)) =
-    Polynomial.eval (PowerSeries.C t)
-      (C (wordWeight weight word) *
-        X ^ (List.ofFn word).descentCount)
-  rw [eval_C_mul, eval_X_pow, wordWeight]
-  simp only [map_pow]
-  ring
+  simp [smirnovSubstitutionFixed, weightedSmirnovPolynomial, wordWeight,
+    Polynomial.eval_finsetSum, Polynomial.eval_prod, mul_comm]
 
 /-- The substituted contribution of nonempty skeletons with prescribed last
 letter.  The index counts the letters preceding the last letter. -/

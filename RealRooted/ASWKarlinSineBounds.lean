@@ -266,22 +266,13 @@ lemma signVariations_sin_add_mul_lt_of_last_le_nat_mul_pi
     Fin.signVariations
         (fun j : Fin (N + 1) => Real.sin (phase + (j : ℕ) * θ)) <
       order := by
-  by_cases hθ : θ = 0
-  · have hconst :
-        (fun j : Fin (N + 1) => Real.sin (phase + (j : ℕ) * θ)) =
-          fun _ : Fin (N + 1) => Real.sin phase := by
-      funext j
-      simp [hθ]
-    rw [hconst]
-    rcases le_total 0 (Real.sin phase) with hsin_nonneg | hsin_nonpos
-    · rw [Fin.signVariations_eq_zero_of_forall_nonneg
-        (fun _ : Fin (N + 1) => Real.sin phase) (fun _ => hsin_nonneg)]
-      exact horder
-    · rw [Fin.signVariations_eq_zero_of_forall_nonpos
-        (fun _ : Fin (N + 1) => Real.sin phase) (fun _ => hsin_nonpos)]
-      exact horder
+  rcases hθ0.eq_or_lt with rfl | hθpos
+  · simp only [mul_zero, add_zero]
+    rcases le_total 0 (Real.sin phase) with h | h
+    · rwa [Fin.signVariations_eq_zero_of_forall_nonneg _ fun _ => h]
+    · rwa [Fin.signVariations_eq_zero_of_forall_nonpos _ fun _ => h]
   · exact signVariations_sin_add_mul_lt_of_last_le_nat_mul_pi_of_theta_pos
-      horder hphase0 (lt_of_le_of_ne hθ0 (Ne.symm hθ)) hlast
+      horder hphase0 hθpos hlast
 
 /-- Repeated Karlin phased sine vectors inherit the general phased sampled-sine
 sign-variation bound from a final-angle estimate. -/
