@@ -135,17 +135,11 @@ private lemma sum_even_odd_split {M : Type*} [AddCommMonoid M]
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, Finset.sum_range_succ,
-        Finset.sum_range_succ, ih, Finset.sum_range_succ, Finset.sum_range_succ]
+      simp [Nat.mul_succ, Finset.sum_range_succ, ih]
       abel
   rw [← hpair]
-  apply Finset.sum_subset
-  · intro k hk
-    simp only [Finset.mem_range] at hk ⊢
-    lia
-  · intro k _ hk
-    simp only [Finset.mem_range, not_lt] at hk
-    exact hf k (by lia)
+  exact Finset.sum_subset (Finset.range_subset_range.2 (by lia)) fun k _ hk =>
+    hf k (not_lt.1 (Finset.mem_range.not.1 hk))
 
 private lemma pow_I_mul_even (h : ℝ) (k : ℕ) :
     (Complex.I * (h : ℂ)) ^ (2 * k) = ((-1) ^ k * h ^ (2 * k) : ℝ) := by

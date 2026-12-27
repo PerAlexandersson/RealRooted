@@ -258,21 +258,11 @@ theorem tendsto_supersymmetricDenominatorPrefix
   rw [PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto]
   intro d
   have hneg : Summable fun i => |-beta i| := by simpa using hbeta
-  have hprefix := tendsto_linearFactorPrefix (fun i => -beta i) hneg
-  have hcoeff : ∀ e, Tendsto
-      (fun N => PowerSeries.coeff e
-        (∏ i ∈ Finset.range N,
-          (1 + PowerSeries.C (-beta i) * PowerSeries.X))) atTop
-      (𝓝 (PowerSeries.coeff e (linearFactorProduct fun i => -beta i))) := by
-    rwa [PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto] at hprefix
-  have hinv := tendsto_coeff_inv_of_constantCoeff_one
-    (fun N => ∏ i ∈ Finset.range N,
-      (1 + PowerSeries.C (-beta i) * PowerSeries.X))
-    (linearFactorProduct fun i => -beta i)
-    (fun N => by simp)
-    (linearFactorProduct_constantCoeff (fun i => -beta i) hneg)
-    hcoeff d
-  simpa only [supersymmetricDenominatorPrefix_eq_inv] using hinv
+  simpa only [supersymmetricDenominatorPrefix_eq_inv] using
+    tendsto_coeff_inv_of_constantCoeff_one _ _ (fun N => by simp)
+      (linearFactorProduct_constantCoeff _ hneg)
+      ((PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).1
+        (tendsto_linearFactorPrefix _ hneg)) d
 
 /-- The infinite Aissen--Schoenberg--Whitney--Edrei symbol, with the numerator
 and denominator products interpreted through the convergent linear-factor

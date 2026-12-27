@@ -128,23 +128,11 @@ theorem sum_parkingWords_descentSetWeight_eq_parkingFunctions
     (weight : Finset (Fin n) → M) :
     (∑ w ∈ parkingWords (n + 1), weight (descentSet w)) =
       ∑ w ∈ parkingFunctions (n + 1), weight (descentSet w) := by
-  classical
-  symm
-  apply Finset.sum_bij (fun w _ => parkingWordEmbed w)
-  · intro w hw
-    rw [mem_parkingWords_iff]
-    exact mem_embeddedParkingFunctions_iff_isParkingWord.mp
-      (Finset.mem_image.mpr ⟨w, hw, rfl⟩)
-  · exact fun w₁ _ w₂ _ h => parkingWordEmbed_injective h
-  · intro w hw
-    have hw' : w ∈ embeddedParkingFunctions n :=
-      mem_embeddedParkingFunctions_iff_isParkingWord.mpr
-        (mem_parkingWords_iff.mp hw)
-    rw [embeddedParkingFunctions, Finset.mem_image] at hw'
-    obtain ⟨v, hv, hvw⟩ := hw'
-    exact ⟨v, hv, hvw⟩
-  · intro w _
-    rw [descentSet_parkingWordEmbed]
+  have hE : parkingWords (n + 1) = embeddedParkingFunctions n :=
+    Finset.ext fun w => by
+      rw [mem_parkingWords_iff, mem_embeddedParkingFunctions_iff_isParkingWord]
+  rw [hE, embeddedParkingFunctions, Finset.sum_image fun _ _ _ _ h => parkingWordEmbed_injective h]
+  simp only [descentSet_parkingWordEmbed]
 
 /-- Exact positive-length transfer for every descent-set weight. -/
 theorem succ_nsmul_parkingDescentSetWeightSum_eq_wordSum

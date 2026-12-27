@@ -52,17 +52,11 @@ private theorem tendsto_rpowLogPrimitive_zero {r : ℝ} (hr : -1 < r) :
           x ^ (r + 1) * Real.log x / (r + 1))
       (𝓝[>] 0) (𝓝 0) := by
   have hr1 : 0 < r + 1 := by linarith
-  have hpow : Tendsto (fun x : ℝ => x ^ (r + 1)) (𝓝[>] 0) (𝓝 0) := by
-    have hc : ContinuousWithinAt (fun x : ℝ => x ^ (r + 1))
-        (Ioi 0) 0 :=
-      (Real.continuous_rpow_const hr1.le).continuousAt.continuousWithinAt
-    simpa [Real.zero_rpow hr1.ne'] using
-      hc.tendsto
-  have hlogpow :
-      Tendsto (fun x : ℝ => Real.log x * x ^ (r + 1)) (𝓝[>] 0) (𝓝 0) :=
-    tendsto_log_mul_rpow_nhdsGT_zero hr1
+  have hpow := ((Real.continuous_rpow_const hr1.le).tendsto 0).mono_left
+    (nhdsWithin_le_nhds (s := Ioi 0))
+  rw [Real.zero_rpow hr1.ne'] at hpow
   have h := (hpow.div_const ((r + 1) ^ 2)).sub
-    (hlogpow.mul_const ((r + 1)⁻¹))
+    ((tendsto_log_mul_rpow_nhdsGT_zero hr1).mul_const ((r + 1)⁻¹))
   convert h using 1
   · ext x
     ring
