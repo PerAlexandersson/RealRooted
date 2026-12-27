@@ -40,20 +40,12 @@ private theorem splitCoordinate_stable {σ : Type*} [DecidableEq σ]
     MvRealStable (splitCoordinate q a b p) := by
   intro z hz
   rw [eval_complexify_eq_aeval, splitCoordinate, MvPolynomial.comp_aeval_apply]
-  have he : (fun i => MvPolynomial.aeval z
-      (if i = q then MvPolynomial.C a * MvPolynomial.X (some q) +
-        MvPolynomial.C b * MvPolynomial.X none else MvPolynomial.X (some i))) =
-      fun i => if i = q then (a : ℂ) * z (some q) + (b : ℂ) * z none else z (some i) := by
-    funext i
-    split_ifs <;> simp
-  rw [he, ← eval_complexify_eq_aeval]
-  apply hp
-  intro i
+  simp only [apply_ite (MvPolynomial.aeval z), map_add, map_mul, MvPolynomial.aeval_X,
+    MvPolynomial.aeval_C]
+  rw [← eval_complexify_eq_aeval]
+  refine hp _ fun i => ?_
   split_ifs
-  · change 0 < ((a : ℂ) * z (some q) + (b : ℂ) * z none).im
-    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-      zero_mul, add_zero]
-    exact add_pos (mul_pos ha (hz (some q))) (mul_pos hb (hz none))
+  · simpa using add_pos (mul_pos ha (hz (some q))) (mul_pos hb (hz none))
   · exact hz (some i)
 
 private theorem splitCoordinate_monomial {σ : Type*} [DecidableEq σ]

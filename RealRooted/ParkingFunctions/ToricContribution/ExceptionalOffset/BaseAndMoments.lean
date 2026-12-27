@@ -828,15 +828,10 @@ theorem shiftedJacobiFunctional_exceptionalEulerInverse_mul_eq
         (exceptionalEulerInverse m ε γ * p) =
       -(exceptionalEulerInverse m ε γ).eval 1 *
         exceptionalExteriorFunctional ((ε : ℝ) + 1 / 2) γ p := by
-  rw [p.as_sum_range_C_mul_X_pow' hp, Finset.mul_sum,
-    shiftedJacobiFunctional_sum, exceptionalExteriorFunctional_sum,
-    Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [show exceptionalEulerInverse m ε γ *
-        (C (p.coeff j) * X ^ j) =
-      C (p.coeff j) * (exceptionalEulerInverse m ε γ * X ^ j) by ring,
-    shiftedJacobiFunctional_C_mul,
+  rw [p.as_sum_range_C_mul_X_pow' hp, Finset.mul_sum, shiftedJacobiFunctional_sum,
+    exceptionalExteriorFunctional_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [mul_left_comm (exceptionalEulerInverse m ε γ), shiftedJacobiFunctional_C_mul,
     exceptionalExteriorFunctional_C_mul,
     shiftedJacobiFunctional_exceptionalEulerInverse_mul_X_pow_eq
       m ε j hγ (Finset.mem_range.mp hj)]

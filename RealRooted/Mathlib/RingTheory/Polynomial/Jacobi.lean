@@ -238,14 +238,7 @@ theorem shiftedJacobi_reflection (n : ℕ) (α β : ℝ) :
         rw [derivative_shiftedJacobi, ih (α + 1) (β + 1)]
         simp
         ring
-      · have hsign :
-            (-1 : ℝ) ^ (n + 1) * (-1 : ℝ) ^ (n + 1) = 1 := by
-          rw [← pow_add, show n + 1 + (n + 1) = 2 * (n + 1) by lia, pow_mul]
-          norm_num
-        simp only [shiftedJacobi_eval_zero, Nat.cast_add, Nat.cast_one, map_pow,
-          map_neg, map_one, eval_mul, eval_pow, eval_neg, eval_one, eval_comp,
-          eval_sub, eval_X, sub_zero, shiftedJacobi_eval_one]
-        rw [← mul_assoc, hsign, one_mul]
+      · simp [shiftedJacobi_eval_zero, shiftedJacobi_eval_one, ← mul_assoc, ← mul_pow]
 
 private lemma succ_mul_ringChoose (x : ℝ) (k : ℕ) :
     (k + 1 : ℝ) * Ring.choose x (k + 1) =
@@ -520,18 +513,10 @@ theorem shiftedJacobi_differential_equation (n : ℕ) (α β : ℝ) :
   simp only [coeff_zero]
   rcases lt_trichotomy k n with hk | rfl | hk
   · have hr := coeff_succ_relation n k α β hk
-    have hscalar :
-        (n : ℝ) * (n + α + β + 1) - k * (k + α + β + 1) =
-          ((n - k : ℕ) : ℝ) * (n + α + β + k + 1) := by
-      rw [Nat.cast_sub hk.le]
-      ring
-    rw [hscalar]
+    push_cast [Nat.cast_sub hk.le] at hr
     linear_combination hr
   · simp [coeff_shiftedJacobi]
-  · rw [coeff_shiftedJacobi n (k + 1), coeff_shiftedJacobi n k]
-    rw [ite_eq_right (Nat.not_le.mpr (hk.trans_le (Nat.le_succ k))),
-      ite_eq_right (Nat.not_le.mpr hk)]
-    simp
+  · simp [coeff_shiftedJacobi, hk.not_ge, show ¬k + 1 ≤ n by lia]
 
 /-- The shifted Jacobi polynomial is an eigenvector of its differential
 operator. -/

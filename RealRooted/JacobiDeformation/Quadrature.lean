@@ -114,20 +114,14 @@ theorem shiftedJacobi_quadratureWeight_pos {q : ℕ} (hq : 2 ≤ q)
       quasiJacobiPolynomial q α β τ) (i : Fin q) :
     0 < Lagrange.quadratureWeight
       (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i := by
-  let L := Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)
-  apply Lagrange.quadratureWeight_pos hq L x hx
+  apply Lagrange.quadratureWeight_pos hq _ x hx
   · intro g hg
     change shiftedJacobiInner α β (Lagrange.nodal Finset.univ x) g = 0
     rw [hnodal]
     exact shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg
   · intro p hp _
-    have hpos := shiftedJacobiMomentPairingBilinForm_posDef hα hβ p hp
-    have hpos' : 0 < shiftedJacobiInner α β p p := by
-      simpa only [LinearMap.BilinMap.toQuadraticMap_apply,
-        Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using hpos
-    change 0 < shiftedJacobiFunctional α β (p * p)
-    simpa only [shiftedJacobiInner, shiftedJacobiFunctional,
-      Polynomial.momentPairing] using hpos'
+    simpa [shiftedJacobiFunctional, Polynomial.momentPairing] using
+      shiftedJacobiMomentPairingBilinForm_posDef hα hβ p hp
 
 /-- Root-data form of exact quasi-Jacobi quadrature. -/
 theorem shiftedJacobi_quadrature_exact_of_roots {q : ℕ} (hq : 2 ≤ q)
@@ -234,20 +228,13 @@ theorem shiftedJacobiMonic_eval_prev_ne_zero_of_roots
     (hroot : ∀ i, (quasiJacobiPolynomial q α β τ).IsRoot (x i))
     (i : Fin q) :
     (shiftedJacobiMonic (q - 1) α β).eval (x i) ≠ 0 := by
-  have hpmono :=
-    (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).isMonicOfDegree (q - 1)
-  have hnorm := shiftedJacobiMomentPairingBilinForm_posDef hα hβ
-    (shiftedJacobiMonic (q - 1) α β) hpmono.monic.ne_zero
-  have hnormpos :
-      0 < shiftedJacobiInner α β (shiftedJacobiMonic (q - 1) α β)
-        (shiftedJacobiMonic (q - 1) α β) := by
-    simpa only [LinearMap.BilinMap.toQuadraticMap_apply,
-      Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using hnorm
   intro heval
   have hid := shiftedJacobi_derivative_mul_quadratureWeight_mul_eval_prev
     hq hα hβ x hx hroot i
-  rw [heval, mul_zero] at hid
-  linarith
+  rw [heval, mul_zero, shiftedJacobiInner] at hid
+  simpa [← hid] using shiftedJacobiMomentPairingBilinForm_posDef hα hβ _
+    ((shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).isMonicOfDegree
+      (q - 1)).monic.ne_zero
 
 /-- The positive ratio `v'(x_i) / p_{q-1}(x_i)` used to normalize the
 quasi-Jacobi collocation matrix. -/

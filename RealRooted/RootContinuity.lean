@@ -258,22 +258,15 @@ theorem splits_of_symmetric_substitution {f h : ℝ[X]} (n : ℕ)
     (hrel : ∀ {u : ℂ}, u ≠ 0 →
       f.aeval (-(u ^ 2)) = u ^ n * h.aeval ((1 - u ^ 2) / u)) :
     f.Splits := by
-  apply splits_of_forall_aeval_im_eq_zero
-  intro z hz
+  refine splits_of_forall_aeval_im_eq_zero fun z hz => ?_
   by_cases hz0 : z = 0
   · simp [hz0]
   obtain ⟨u, hu2⟩ := IsAlgClosed.exists_pow_nat_eq (-z) (n := 2) (by norm_num)
-  have hu : u ≠ 0 := by
-    rintro rfl
-    simp_all
-  have hneg : -(u ^ 2) = z := by simp [hu2]
-  have heval : h.aeval ((1 - u ^ 2) / u) = 0 := by
-    have h := hrel hu
-    rw [hneg, hz] at h
-    exact (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero n hu)
-  rw [← hneg]
-  exact neg_sq_im_eq_zero_of_substitution_real hu
-    (im_eq_zero_of_aeval_eq_zero hh hhs heval)
+  obtain rfl : z = -(u ^ 2) := by rw [hu2, neg_neg]
+  have hu : u ≠ 0 := fun h => hz0 (by simp [h])
+  have h := hz.symm.trans (hrel hu)
+  exact neg_sq_im_eq_zero_of_substitution_real hu (im_eq_zero_of_aeval_eq_zero hh hhs
+    ((mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero n hu)))
 
 /-- A monic polynomial is real-rooted if it has arbitrarily close monic,
 same-degree, real-rooted approximants. -/

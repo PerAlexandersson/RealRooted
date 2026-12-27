@@ -198,16 +198,10 @@ theorem signedWeylSymbol_poissonWeylFamilyC {τ : Type*}
   simp only [map_sum, poissonWeylFamilyC, poissonWeylCoeffC,
     MvPolynomial.sum_def, Finset.sum_mul]
   rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro d hd
-  have hdm : d false + d true ≤ f.totalDegree := by
-    rw [← bool_degree_eq]
-    exact MvPolynomial.le_totalDegree hd
-  have hmono := signedWeylSymbol_monomial (τ := τ)
-    d (f.coeff d) f.totalDegree hdm
-  rw [signedWeylSymbol, poissonSymbol] at hmono
-  simp only [poissonWeylFamilyC, poissonWeylCoeffC_monomial] at hmono
-  exact hmono
+  refine Finset.sum_congr rfl fun d hd => ?_
+  have hdm := (bool_degree_eq d).symm.trans_le (MvPolynomial.le_totalDegree hd)
+  simpa only [signedWeylSymbol, poissonSymbol, poissonWeylFamilyC, poissonWeylCoeffC_monomial] using
+    signedWeylSymbol_monomial (τ := τ) d (f.coeff d) f.totalDegree hdm
 
 private theorem shiftDeriv_succ {R σ : Type*} [CommSemiring R]
     (q : σ) (n : ℕ) (P : MvPolynomial σ R) :

@@ -114,18 +114,9 @@ private theorem scaledDiagonal_coeff {q : ℕ} (t : ℝ)
         (polarizationRootPolynomial x)).coeff (q - ((k : ℕ) + 1)) =
       (morrisBScale q t k : ℂ) * (-1 : ℂ) ^ ((k : ℕ) + 1) *
         (Finset.univ.val.map x).esymm ((k : ℕ) + 1) := by
-  rw [Polynomial.coeff_C_mul,
-    BorceaBranden.coeff_realDiagonalOperator,
-    coeff_polarizationRootPolynomial x
-      (Nat.succ_le_iff.mpr k.isLt)]
-  have hscale :
-      (Real.exp (t * (q * (q - 1) : ℕ)) : ℂ) *
-        quadraticExponentialMultiplier t (q - ((k : ℕ) + 1)) =
-          morrisBScale q t k := by
-    rw [← Complex.ofReal_mul]
-    exact_mod_cast (morrisBScale_eq_multiplier q t k).symm
-  rw [← mul_assoc, hscale]
-  simp only [Nat.succ_eq_add_one, mul_assoc]
+  rw [Polynomial.coeff_C_mul, BorceaBranden.coeff_realDiagonalOperator,
+    coeff_polarizationRootPolynomial x (Nat.succ_le_iff.mpr k.isLt), ← mul_assoc,
+    ← Complex.ofReal_mul, ← morrisBScale_eq_multiplier, mul_assoc]
 
 /-- The strict upper-half-plane root lift in Liu--Zhang equation (4.22). -/
 theorem exists_morrisBRootLift {q : ℕ} {t : ℝ} (ht : 0 ≤ t)

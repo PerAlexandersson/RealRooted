@@ -36,22 +36,15 @@ private theorem splits_sum_Ico_of_interl (F : ℕ → ℝ[X]) (a : ℕ)
     ∀ b : ℕ, (∀ k, a ≤ k → k < b → F k ≠ 0 → (F k).Splits) →
       (∀ i j, a ≤ i → i < j → j < b → Interl (F i) (F j)) →
       ∑ k ∈ Finset.Ico a b, F k ≠ 0 → (∑ k ∈ Finset.Ico a b, F k).Splits := by
-  intro b
-  induction b with
-  | zero =>
-    intro _ _ h
-    simp at h
-  | succ b ih =>
-    intro hsp hint hne
-    by_cases hab : a ≤ b
-    · rw [Finset.sum_Ico_succ_top hab] at hne ⊢
-      refine splits_add_of_interl ?_ (hasNonnegCoeffs_finsetSum _ _ fun k _ => hnn k) (hnn b)
-        (ih (fun k h1 h2 => hsp k h1 (by lia)) (fun i j h1 h2 h3 => hint i j h1 h2 (by lia)))
-        (hsp b hab (by lia)) hne
-      refine Interl.finsetSum_right_of_nonneg _ _ _ (fun i hi => ?_) fun k _ => hnn k
-      have := Finset.mem_Ico.1 hi
-      exact hint i b this.1 this.2 (by lia)
-    · simp [Finset.Ico_eq_empty_of_le (show b + 1 ≤ a by lia)] at hne
+  refine Nat.rec (by simp) fun b ih hsp hint hne => ?_
+  by_cases hab : a ≤ b
+  · rw [Finset.sum_Ico_succ_top hab] at hne ⊢
+    refine splits_add_of_interl ?_ (hasNonnegCoeffs_finsetSum _ _ fun k _ => hnn k) (hnn b)
+      (ih (fun k h1 h2 => hsp k h1 (by lia)) (fun i j h1 h2 h3 => hint i j h1 h2 (by lia)))
+      (hsp b hab (by lia)) hne
+    exact Interl.finsetSum_right_of_nonneg _ _ _ (fun i hi => hint i b (Finset.mem_Ico.1 hi).1
+      (Finset.mem_Ico.1 hi).2 (by lia)) fun k _ => hnn k
+  · simp [Finset.Ico_eq_empty_of_le (show b + 1 ≤ a by lia)] at hne
 
 /-! ### The data of the induction hypothesis -/
 

@@ -222,18 +222,12 @@ theorem snakeInterlacingStepOne_strictInterl_of_recurrence
     (hprefix : StrictInterl (M (w.takePrefix k)) (M (w.takePrefix (k + 1))))
     (hM_nonneg : ∀ u, HasNonnegCoeffs (M u)) :
     StrictInterl (M w.deleteFinal) (M w) := by
-  let f : ℝ[X] := M (w.takePrefix (k + 1))
-  let g : ℝ[X] := M (w.takePrefix k)
-  have hdel : w.deleteFinal = w.takePrefix (k + 1) :=
-    SnakeWord.deleteFinal_eq_takePrefix_succ_of_length_sub_eq_one hsuffix
-  have hrec_w : M w = (1 + X) * f + X * g := by
-    dsimp [f, g]
+  have hrec_w : M w = (1 + X) * M (w.takePrefix (k + 1)) + X * M (w.takePrefix k) := by
     rw [hrec hlast.not_isConstant hlast, hsuffix, hP_one, hG_one]
     ring
-  have hstep := snakeInterlacingStepOne_strictInterl_of_strictInterl_nonneg
-    (f := f) (g := g) hprefix
-    (hM_nonneg (w.takePrefix (k + 1))) (hM_nonneg (w.takePrefix k))
-  rwa [hdel, hrec_w]
+  rw [SnakeWord.deleteFinal_eq_takePrefix_succ_of_length_sub_eq_one hsuffix, hrec_w]
+  exact snakeInterlacingStepOne_strictInterl_of_strictInterl_nonneg hprefix
+    (hM_nonneg _) (hM_nonneg _)
 
 /-- Length-induction skeleton for the snake interlacing theorem.
 

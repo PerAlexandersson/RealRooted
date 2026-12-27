@@ -38,21 +38,9 @@ theorem second_order_ode_auxiliary_sq {p a b : ℝ[X]} {lam x : ℝ}
       (b.eval x ^ 2 + 4 * a.eval x * lam) * p.eval x ^ 2 +
         4 * a.eval x ^ 2 *
           (p.derivative.eval x ^ 2 - p.eval x * p.derivative.derivative.eval x) := by
-  have hode_eval := congrArg (eval x) hode
-  simp only [eval_sub, eval_add, eval_mul, eval_C, eval_zero] at hode_eval
-  calc
-    (2 * a.eval x * p.derivative.eval x + b.eval x * p.eval x) ^ 2 =
-        (b.eval x ^ 2 + 4 * a.eval x * lam) * p.eval x ^ 2 +
-          4 * a.eval x ^ 2 *
-            (p.derivative.eval x ^ 2 - p.eval x * p.derivative.derivative.eval x) +
-          4 * a.eval x * p.eval x *
-            (a.eval x * p.derivative.derivative.eval x +
-              b.eval x * p.derivative.eval x - lam * p.eval x) := by
-      ring
-    _ = (b.eval x ^ 2 + 4 * a.eval x * lam) * p.eval x ^ 2 +
-        4 * a.eval x ^ 2 *
-          (p.derivative.eval x ^ 2 - p.eval x * p.derivative.derivative.eval x) := by
-      rw [hode_eval, mul_zero, add_zero]
+  have h := congrArg (eval x) hode
+  simp only [eval_sub, eval_add, eval_mul, eval_C, eval_zero] at h
+  linear_combination (4 * a.eval x * p.eval x) * h
 
 /-- Under strict positivity of the ODE discriminant, the auxiliary expression
 `2 a p' + b p` cannot vanish away from the roots of a splitting polynomial. -/
@@ -62,21 +50,11 @@ theorem second_order_ode_auxiliary_ne_zero {p a b : ℝ[X]} {lam x : ℝ}
     (hdisc : 0 < b.eval x ^ 2 + 4 * a.eval x * lam)
     (hpx : p.eval x ≠ 0) :
     2 * a.eval x * p.derivative.eval x + b.eval x * p.eval x ≠ 0 := by
-  have hlag := laguerre_form_nonneg hp x
-  have hfirst :
-      0 < (b.eval x ^ 2 + 4 * a.eval x * lam) * p.eval x ^ 2 :=
-    mul_pos hdisc (by positivity)
-  have hsecond :
-      0 ≤ 4 * a.eval x ^ 2 *
-        (p.derivative.eval x ^ 2 - p.eval x * p.derivative.derivative.eval x) :=
-    mul_nonneg (by positivity) hlag
-  have hsq :
-      0 < (2 * a.eval x * p.derivative.eval x + b.eval x * p.eval x) ^ 2 := by
-    rw [second_order_ode_auxiliary_sq hode]
-    exact add_pos_of_pos_of_nonneg hfirst hsecond
   intro hzero
+  have hsq := second_order_ode_auxiliary_sq (x := x) hode
   rw [hzero] at hsq
-  norm_num at hsq
+  linarith [mul_pos hdisc (by positivity : 0 < p.eval x ^ 2),
+    mul_nonneg (by positivity : 0 ≤ 4 * a.eval x ^ 2) (laguerre_form_nonneg hp x)]
 
 /-- A rightmost root of a splitting polynomial satisfying
 `a * p'' + b * p' - λ * p = 0` lies to the left of `L` when the ODE
