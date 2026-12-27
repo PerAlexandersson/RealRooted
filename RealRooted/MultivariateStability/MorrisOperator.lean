@@ -770,20 +770,13 @@ private theorem row_twiceIndexSum_gap_lower (i l m : ℕ) :
         (l : ℤ) * (2 * (i : ℤ) + (l : ℤ) - 1) ≥
       2 * (((m : ℤ) - (l : ℤ)) * ((i : ℤ) + (l : ℤ)) +
         ((l - m : ℕ) : ℤ)) := by
-  rcases lt_trichotomy l m with hlt | rfl | hgt
-  · rw [Nat.sub_eq_zero_of_le (Nat.le_of_lt hlt)]
-    have hc : (l : ℤ) < (m : ℤ) := by exact_mod_cast hlt
-    have hp := mul_nonneg (show 0 ≤ (m : ℤ) - l by lia)
-      (show 0 ≤ (m : ℤ) - l - 1 by lia)
-    ring_nf at hp ⊢
-    nlinarith
-  · simp
-  · rw [Nat.cast_sub (Nat.le_of_lt hgt)]
-    have hc : (m : ℤ) < (l : ℤ) := by exact_mod_cast hgt
-    have hp := mul_nonneg (show 0 ≤ (l : ℤ) - m by lia)
-      (show 0 ≤ (l : ℤ) - m - 1 by lia)
-    ring_nf at hp ⊢
-    nlinarith
+  have key (d : ℤ) : 0 ≤ d * (d - 1) := by
+    rcases le_or_gt d 0 with h | h <;> nlinarith
+  rcases le_total l m with h | h
+  · rw [Nat.sub_eq_zero_of_le h, Nat.cast_zero]
+    nlinarith [key ((m : ℤ) - l)]
+  · rw [Nat.cast_sub h]
+    nlinarith [key ((l : ℤ) - m)]
 
 private theorem sum_mul_nonpos_of_prefix_nonneg_of_monotone
     (q : ℕ) (d b : ℕ → ℤ)

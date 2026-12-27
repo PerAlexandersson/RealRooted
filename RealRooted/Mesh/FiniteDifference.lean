@@ -271,20 +271,12 @@ private theorem strictInterl_of_stable_same_degree_lc {f g : ℝ[X]}
     (hlc : f.leadingCoeff = g.leadingCoeff) (hlc0 : f.leadingCoeff ≠ 0)
     (hstable : IsUpperHalfPlaneStablePencil g f) : StrictInterl f g := by
   rcases lt_or_gt_of_ne hlc0 with hneg | hpos
-  · have hfpos : HasPosLeadingCoeff (-f) := by simpa [HasPosLeadingCoeff] using neg_pos.mpr hneg
-    have hgpos : HasPosLeadingCoeff (-g) := by
-      simpa [HasPosLeadingCoeff, ← hlc] using neg_pos.mpr hneg
-    have hgdeg : (-g).natDegree ≠ 0 := by simpa [← hdeg] using hn.ne'
-    have hstrict : StrictInterl (-f) (-g) :=
-      (isUpperHalfPlaneStablePencil_iff_strictInterl hgpos hfpos hgdeg).1
-        hstable.neg_neg
-    have hleft := hstrict.C_mul_left (a := -1) (by norm_num)
-    have hboth := hleft.C_mul_right (a := -1) (by norm_num)
-    simpa using hboth
-  · have hfpos : HasPosLeadingCoeff f := hpos
-    have hgpos : HasPosLeadingCoeff g := by simpa [HasPosLeadingCoeff, ← hlc] using hpos
-    have hgdeg : g.natDegree ≠ 0 := by lia
-    exact (isUpperHalfPlaneStablePencil_iff_strictInterl hgpos hfpos hgdeg).1 hstable
+  · have hstrict := (isUpperHalfPlaneStablePencil_iff_strictInterl
+      (by simpa [HasPosLeadingCoeff, ← hlc] using hneg) (by simpa [HasPosLeadingCoeff] using hneg)
+      (by simpa [← hdeg] using hn.ne')).1 hstable.neg_neg
+    simpa using (hstrict.C_mul_left (a := -1) (by norm_num)).C_mul_right (a := -1) (by norm_num)
+  · exact (isUpperHalfPlaneStablePencil_iff_strictInterl
+      (by simpa [HasPosLeadingCoeff, ← hlc] using hpos) hpos (by lia)).1 hstable
 
 private theorem meshGE_rootPolynomial_of_chain (rs : List ℝ) {α : ℝ}
     (hα : 0 ≤ α) (hgap : rs.IsChain (fun a b : ℝ => a + α ≤ b)) :

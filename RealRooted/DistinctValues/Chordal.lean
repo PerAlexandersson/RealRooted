@@ -101,20 +101,9 @@ theorem valueMarkedAcyclicPolynomial_succ {n : ℕ}
 theorem valueMarkedAcyclicPolynomial_zero (P : FinReversePerfectEliminationOrder 0)
     (a : Fin 0 → ℝ) : valueMarkedAcyclicPolynomial P.graph (· < ·) a = 1 := by
   classical
-  let O : Orientation P.graph :=
-    { dir := fun i => Fin.elim0 i
-      dir_ne_of_adj := by intro i; exact Fin.elim0 i
-      dir_eq_false_of_not_adj := by intro i; exact Fin.elim0 i }
-  let Q : Orientation.AcyclicOrientation P.graph :=
-    ⟨O, ⟨fun i => Fin.elim0 i, by intro i; exact Fin.elim0 i⟩⟩
   let : Unique (Orientation.AcyclicOrientation P.graph) :=
-    { default := Q
-      uniq := by
-        intro R
-        apply Subtype.ext
-        apply Orientation.ext
-        funext i
-        exact Fin.elim0 i }
+    ⟨⟨⟨⟨fun i ↦ i.elim0, fun ⦃i⦄ ↦ i.elim0, fun ⦃i⦄ ↦ i.elim0⟩, fun i ↦ i.elim0,
+      fun ⦃i⦄ ↦ i.elim0⟩⟩, fun _ ↦ Subtype.ext (Orientation.ext (funext fun i ↦ i.elim0))⟩
   simp [valueMarkedAcyclicPolynomial, DistinctValues.codeMonomial,
     DistinctValues.codeValues]
 

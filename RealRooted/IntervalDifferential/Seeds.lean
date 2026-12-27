@@ -33,21 +33,16 @@ theorem zigzagTransform_cubic_factorization (k : ℝ) (hk : k < 11) :
     zigzagTransform (X ^ 3 + C k * X) =
       C 60 * X * (X - C (Real.sqrt ((11 - k) / 20))) *
         (X + C (Real.sqrt ((11 - k) / 20))) := by
-  have hs : Real.sqrt ((11 - k) / 20) ^ 2 = (11 - k) / 20 :=
-    Real.sq_sqrt (by linarith)
+  have hs : C (Real.sqrt ((11 - k) / 20)) ^ 2 = C ((11 - k) / 20) := by
+    rw [← map_pow, Real.sq_sqrt (by linarith)]
   rw [zigzagTransform_cubic]
-  have hc : C (Real.sqrt ((11 - k) / 20)) ^ 2 = C ((11 - k) / 20) := by rw [← map_pow, hs]
-  calc
-    C 3 * X * (C 20 * X ^ 2 + C (k - 11)) =
-      C 60 * X * (X ^ 2 - C ((11 - k) / 20)) := by
-        have hscale : C (60 : ℝ) * C ((11 - k) / 20) = C (33 - 3 * k) := by
-          rw [← map_mul]
-          congr 1
-          ring
-        simp only [map_sub, map_mul, map_ofNat] at hscale ⊢
-        linear_combination X * hscale
-    _ = C 60 * X * (X - C (Real.sqrt ((11 - k) / 20))) *
-        (X + C (Real.sqrt ((11 - k) / 20))) := by rw [← hc]; ring
+  have hk' : C (k - 11) = -(C 20 * C ((11 - k) / 20)) := by
+    rw [← map_mul, ← map_neg]
+    congr 1
+    ring
+  rw [hk', ← hs]
+  simp only [map_ofNat]
+  ring
 
 /-- Appendix C.3: the odd cubic seed has simple roots strictly inside the interval. -/
 theorem zigzagTransform_cubic_roots (k : ℝ) (hk : |k| ≤ 13 / 3) :

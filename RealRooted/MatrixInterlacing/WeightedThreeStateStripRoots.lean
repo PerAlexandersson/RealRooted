@@ -222,20 +222,11 @@ theorem weightedStripRow_one_fourth_half_four_roots :
       (weightedStripRow (1 / 4) (1 / 2) 4).roots.Nodup ∧
       ∀ z ∈ (weightedStripRow (1 / 4) (1 / 2) 4).roots,
         -8 < z ∧ z < 0 := by
-  let x : Fin 3 → ℝ := ![-8, -1, 0]
-  have hx : StrictMono x := by
-    rw [Fin.strictMono_iff_lt_succ]
-    intro i
-    fin_cases i <;> norm_num [x]
-  have hsign : ∀ i : Fin 2,
-      (weightedStripRow (1 / 4) (1 / 2) 4).eval (x i.castSucc) *
-        (weightedStripRow (1 / 4) (1 / 2) 4).eval (x i.succ) < 0 := by
-    intro i
-    fin_cases i <;>
-      norm_num [x, weightedStripRow, weightedThreeState, weightedThreeStateStep]
-  simpa [x] using weightedStripRow_roots_of_sign_changes
-    (rho := (1 / 4 : ℝ)) (e := (1 / 2 : ℝ)) (n := 4)
-    (by norm_num) (by norm_num) x hx hsign
+  simpa using weightedStripRow_roots_of_sign_changes (rho := 1 / 4) (e := 1 / 2) (n := 4)
+    (by norm_num) (by norm_num) ![-8, -1, 0]
+    (Fin.strictMono_iff_lt_succ.2 fun i ↦ by fin_cases i <;> norm_num) fun i ↦ by
+      fin_cases i <;>
+        norm_num [weightedStripRow, weightedThreeState, weightedThreeStateStep]
 
 /-- The fifth row at `(rho,e)=(1/4,1/2)` has two simple roots in `(-3,0)`. -/
 theorem weightedStripRow_one_fourth_half_five_roots :
@@ -244,18 +235,11 @@ theorem weightedStripRow_one_fourth_half_five_roots :
       ∀ z ∈ (weightedStripRow (1 / 4) (1 / 2) 5).roots,
         -3 < z ∧ z < 0 := by
   let x : Fin 3 → ℝ := ![-3, -1, 0]
-  have hx : StrictMono x := by
-    rw [Fin.strictMono_iff_lt_succ]
-    intro i
-    fin_cases i <;> norm_num [x]
-  have hsign : ∀ i : Fin 2,
-      (weightedStripRow (1 / 4) (1 / 2) 5).eval (x i.castSucc) *
-        (weightedStripRow (1 / 4) (1 / 2) 5).eval (x i.succ) < 0 := by
-    intro i
-    fin_cases i <;>
-      norm_num [x, weightedStripRow, weightedThreeState, weightedThreeStateStep]
   simpa [x] using weightedStripRow_roots_of_sign_changes
-    (rho := (1 / 4 : ℝ)) (e := (1 / 2 : ℝ)) (n := 5)
-    (by norm_num) (by norm_num) x hx hsign
+    (rho := (1 / 4 : ℝ)) (e := (1 / 2 : ℝ)) (n := 5) (by norm_num) (by norm_num) x
+    (Fin.strictMono_iff_lt_succ.2 fun i => by fin_cases i <;> norm_num [x])
+    fun i : Fin 2 => by
+      fin_cases i <;>
+        norm_num [x, weightedStripRow, weightedThreeState, weightedThreeStateStep]
 
 end RealRooted

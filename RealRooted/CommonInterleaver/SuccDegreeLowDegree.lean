@@ -487,14 +487,10 @@ theorem succDegreeRootCrossing_of_posCombo_natDegree_le_one
     (∀ j, 1 ≤ j → j < f.natDegree →
         (rootSeqDesc f).getD j 0 ≤ (rootSeqDesc g).getD (j - 1) 0) := by
   rcases nat_eq_zero_or_eq_one_of_le_one hfdeg with hf0 | hf1
-  · have hg_split : g.Splits :=
-      (hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hdeg).2
-    exact succDegreeRootCrossing_of_rootCountAbove hf_split hg_split hdeg
-      (fun x =>
-        succDegreeRootCountAbove_of_posCombo_natDegree_eq_zero
-          hf_pos hg_pos hfg hdeg hf_split hf0 x)
-  · exact succDegreeRootCrossing_of_posCombo_natDegree_eq_one
-      hf_pos hg_pos hfg hdeg hf_split hf1
+  · exact succDegreeRootCrossing_of_rootCountAbove hf_split
+      (hfg.isRealRooted_right_of_succDegree hf_pos hg_pos hdeg).2 hdeg
+      (succDegreeRootCountAbove_of_posCombo_natDegree_eq_zero hf_pos hg_pos hfg hdeg hf_split hf0)
+  · exact succDegreeRootCrossing_of_posCombo_natDegree_eq_one hf_pos hg_pos hfg hdeg hf_split hf1
 
 /-- Low-degree base case for the succ-degree root-slot data in the
 positive-combination setting.  Root continuity supplies the

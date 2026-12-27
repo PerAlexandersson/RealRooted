@@ -95,20 +95,11 @@ private lemma mem_dropLast_of_count_ge_two
     {p₁ : Path a v} {p₂ : Path v b} (hp : p = p₁.comp p₂)
     (hv_not_tail : v ∉ p₂.vertices.tail) (hv_ge₂ : p.vertices.count v ≥ 2) :
     v ∈ p₁.vertices.dropLast := by
-  have h_count_p : p.vertices.count v =
-      (p₁.vertices.dropLast ++ p₂.vertices).count v := by
-    rw [← vertices_comp, ← hp]
-  rw [h_count_p, List.count_append] at hv_ge₂
-  have h_head : v ∈ p₂.vertices.head? := by simp only [vertices_head?, Option.mem_def]
+  rw [hp, vertices_comp, List.count_append] at hv_ge₂
   have h_shape : p₂.vertices = v :: p₂.vertices.tail :=
-    (List.cons_head?_tail h_head).symm
-  have h_count_p2 : p₂.vertices.count v = 1 := by
-    rw [h_shape]
-    simp only [List.count_cons_self, List.count_eq_zero_of_not_mem hv_not_tail]
-  have hcount : 1 ≤ (p₁.vertices.dropLast).count v := by
-    rw [h_count_p2] at hv_ge₂
-    lia
-  exact List.count_pos_iff.mp (lt_of_lt_of_le Nat.zero_lt_one hcount)
+    (List.cons_head?_tail (by simp [vertices_head?])).symm
+  rw [h_shape, List.count_cons_self, List.count_eq_zero_of_not_mem hv_not_tail] at hv_ge₂
+  exact List.count_pos_iff.mp (by lia)
 
 /-- A nonterminal occurrence of the endpoint cuts off a positive-length loop. -/
 private theorem exists_comp_loop_of_mem_vertices_dropLast

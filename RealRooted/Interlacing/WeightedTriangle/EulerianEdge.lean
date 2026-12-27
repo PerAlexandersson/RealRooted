@@ -792,19 +792,15 @@ theorem weightedTriangle_root_nonpos (H : EulerianEdge a b u c w) {m j : ℕ} (h
     {x : ℝ} (hx : (weightedTriangle a b u c w m j).IsRoot x) : x ≤ 0 := by
   obtain _ | _ | _ | n := m
   · lia
-  · obtain rfl : j = 0 := by lia
-    simp at hx
-  · rcases Nat.lt_or_ge j 1 with hj | hj
-    · obtain rfl : j = 0 := by lia
-      exact absurd hx (H.not_isRoot_two_zero x)
-    · obtain rfl : j = 1 := by lia
-      exact (H.isRoot_two_one.mp hx).le
+  · simp [show j = 0 by lia] at hx
+  · interval_cases j
+    · exact absurd hx (H.not_isRoot_two_zero x)
+    · exact (H.isRoot_two_one.mp hx).le
   · obtain ⟨R, L⟩ := exists_level H n
     rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp hjm) with h | rfl
     · obtain ⟨t, ht, rfl⟩ := L.exists_eq_of_isRoot H (by lia) hx
-      calc R j t ≤ R (n + 1) n := (L.mono_le (by lia) ht le_rfl).trans
-            (L.le_of_le (by lia) le_rfl le_rfl)
-        _ = 0 := L.last_zero (n + 1) (by lia) le_rfl
+      exact ((L.mono_le (by lia) ht le_rfl).trans (L.le_of_le (by lia) le_rfl le_rfl)).trans_eq
+        (L.last_zero (n + 1) (by lia) le_rfl)
     · obtain ⟨t, ht, rfl⟩ := L.exists_eq_of_isRoot_last H hx
       exact (L.mono_le_last ht le_rfl).trans_eq L.last_last_zero
 
