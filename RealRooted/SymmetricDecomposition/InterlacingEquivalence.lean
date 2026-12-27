@@ -631,21 +631,13 @@ theorem strictInterlFPolynomialTransport {d : ℕ} {u v : ℝ[X]}
     (hu_nonneg : HasNonnegCoeffs u) (hv_nonneg : HasNonnegCoeffs v) :
     StrictInterl (fPolynomial d u) (fPolynomial d v) ↔ StrictInterl u v := by
   let m := max u.natDegree v.natDegree
-  have hum : u.natDegree ≤ m := le_max_left _ _
-  have hvm : v.natDegree ≤ m := le_max_right _ _
   have hmd : m ≤ d := max_le hud hvd
   have hu_pad : fPolynomial d u = (X + 1) ^ (d - m) * fPolynomial m u := by
-    simpa [m] using fPolynomial_pad_by_X_add_one_pow hum hmd
+    simpa [m] using fPolynomial_pad_by_X_add_one_pow (le_max_left _ _) hmd
   have hv_pad : fPolynomial d v = (X + 1) ^ (d - m) * fPolynomial m v := by
-    simpa [m] using fPolynomial_pad_by_X_add_one_pow hvm hmd
-  calc
-    StrictInterl (fPolynomial d u) (fPolynomial d v)
-        ↔ StrictInterl ((X + 1) ^ (d - m) * fPolynomial m u)
-          ((X + 1) ^ (d - m) * fPolynomial m v) := by lia
-    _ ↔ StrictInterl (fPolynomial m u) (fPolynomial m v) :=
-          strictInterl_iff_strictInterl_mul_X_add_one_pow_both
-    _ ↔ StrictInterl u v :=
-      strictInterlFPolynomialTransportMinimal (d := m) rfl hu_nonneg hv_nonneg
+    simpa [m] using fPolynomial_pad_by_X_add_one_pow (le_max_right _ _) hmd
+  rw [hu_pad, hv_pad, strictInterl_iff_strictInterl_mul_X_add_one_pow_both]
+  exact strictInterlFPolynomialTransportMinimal (d := m) rfl hu_nonneg hv_nonneg
 
 theorem BrandenSolus.last_equiv
     {d : ℕ} {p a b : ℝ[X]}

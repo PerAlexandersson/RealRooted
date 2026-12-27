@@ -60,22 +60,11 @@ private theorem shiftAction_defectCorrection_apply {k : ℕ} (a : Fin k → K[X]
     (d₁ A₁ B : K[X]) (P : ℕ → K[X]) (n : ℕ) :
     LinearRecurrence.shiftAction (defectCorrection a d₁ A₁ B) P n =
       correctionAction a d₁ A₁ B P n := by
-  have shiftAction_sum (g : Fin k → Polynomial K[X]) :
-      LinearRecurrence.shiftAction (∑ i, g i) =
-        ∑ i, LinearRecurrence.shiftAction (g i) := by
-    simp [LinearRecurrence.shiftAction]
-  have shiftAction_sub (p q : Polynomial K[X]) :
-      LinearRecurrence.shiftAction (p - q) =
-        LinearRecurrence.shiftAction p - LinearRecurrence.shiftAction q := by
-    simp [LinearRecurrence.shiftAction]
-  rw [defectCorrection, shiftAction_sum]
-  simp only [LinearMap.sum_apply, Finset.sum_apply, correctionAction]
-  apply Fintype.sum_congr
-  intro i
-  rw [shiftAction_sub, LinearMap.sub_apply,
-    LinearRecurrence.shiftAction_monomial_apply,
-    LinearRecurrence.shiftAction_monomial_apply]
+  rw [defectCorrection, correctionAction]
+  simp only [LinearRecurrence.shiftAction, map_sum, LinearMap.sum_apply, Finset.sum_apply]
+  refine Fintype.sum_congr _ _ fun i => ?_
   simp [correctionSummand, Nat.add_assoc]
+  ring
 
 private theorem derivative_lagDefect {k : ℕ} (a : Fin k → K[X])
     (P : ℕ → K[X]) (n : ℕ) :

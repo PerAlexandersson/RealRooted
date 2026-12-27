@@ -128,13 +128,7 @@ theorem sourceCoefficientGeneral_binaryRunHomogenizedSource
                   Nat.choose (n + 1 - m) b)
             else 0 := by
   rw [binaryRunHomogenizedSource_eq_expanded, binaryRunExpandedSource]
-  simp only [sourceCoefficientGeneral_sum]
-  apply Finset.sum_congr rfl; intro m hm
-  apply Finset.sum_congr rfl; intro a ha
-  apply Finset.sum_congr rfl; intro b hb
-  exact sourceCoefficientGeneral_monomial_sumElim
-    (binaryRunOutputIndex (n + 1 - a - b))
-    (binaryRunSourceIndex a b) r _
+  simp only [sourceCoefficientGeneral_sum, sourceCoefficientGeneral_monomial_sumElim]
 
 theorem sourceCoefficientGeneral_binaryRunHomogenizedSource_index
     (n : ℕ) (p : ℝ[X]) (t : ℝ) (k l : ℕ) :

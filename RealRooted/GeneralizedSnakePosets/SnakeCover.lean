@@ -263,23 +263,12 @@ theorem snakeCoverEdge_takePrefix_succ_shift_iff
 theorem snakeCoverEdge_lt {w : SnakeWord} {a b : ℕ}
     (hcover : snakeCoverEdge w a b = true) :
     a < b := by
-  rw [snakeCoverEdge, Bool.or_eq_true] at hcover
-  rcases hcover with hchain | hcross
-  · rw [Bool.and_eq_true] at hchain
-    rcases hchain with ⟨hnext, _hbound⟩
-    rw [beq_iff_eq] at hnext
-    lia
-  · rw [snakeCrossCoverEdge] at hcross
-    simp only [List.any_eq_true, List.mem_range] at hcross
-    rcases hcross with ⟨idx, _hidx, hbool⟩
-    split at hbool
-    · simp only [Bool.and_eq_true, beq_iff_eq] at hbool
-      rcases hbool with ⟨rfl, rfl⟩
-      simp [snakeRowCode, snakeColCode]
-    · simp only [Bool.and_eq_true, beq_iff_eq] at hbool
-      rcases hbool with ⟨rfl, rfl⟩
-      simp [snakeRowCode, snakeColCode]
-      lia
+  simp only [snakeCoverEdge, snakeCrossCoverEdge, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq,
+    List.any_eq_true, List.mem_range] at hcover
+  rcases hcover with ⟨h, -⟩ | ⟨idx, -, hb⟩
+  · lia
+  · split at hb <;> simp only [Bool.and_eq_true, beq_iff_eq] at hb <;>
+      rcases hb with ⟨rfl, rfl⟩ <;> simp only [snakeRowCode, snakeColCode] <;> lia
 
 /-- Covers in an all-`R` snake word are same-chain successor covers or the
 constant-`R` cross-chain covers. -/

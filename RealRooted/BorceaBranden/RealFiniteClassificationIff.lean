@@ -75,19 +75,9 @@ theorem sourceNegation_monomial_one {σ : Type*} [Fintype σ]
   change negVariablesHom (MvPolynomial.monomial m 1) = _
   rw [MvPolynomial.monomial_eq, Finsupp.prod_pow, map_mul, map_one, one_mul, map_prod]
   simp only [map_pow, negVariablesHom_X]
-  have hpow (i : σ) :
-      (-MvPolynomial.X i : MvPolynomial σ ℝ) ^ m i =
-        ((-1 : ℝ) ^ m i) • MvPolynomial.X i ^ m i := by
-    rw [neg_pow, MvPolynomial.smul_eq_C_mul]
-    have hone : (-1 : MvPolynomial σ ℝ) = MvPolynomial.C (-1 : ℝ) := by simp
-    rw [hone, map_pow]
-  simp_rw [hpow]
-  rw [show (∏ i, ((-1 : ℝ) ^ m i • MvPolynomial.X i ^ m i)) =
-      MvPolynomial.C (∏ i, (-1 : ℝ) ^ m i) *
-        ∏ i, MvPolynomial.X i ^ m i by
-    simp only [MvPolynomial.smul_eq_C_mul, ← map_prod,
-      Finset.prod_mul_distrib]]
-  simp only [map_one, one_mul, MvPolynomial.smul_eq_C_mul]
+  rw [Finset.prod_congr rfl fun i _ => neg_pow (MvPolynomial.X (R := ℝ) i) (m i),
+    Finset.prod_mul_distrib]
+  simp only [MvPolynomial.smul_eq_C_mul, map_prod, map_pow, map_neg, map_one, one_mul]
 
 /-- Simultaneous source negation preserves real stability. -/
 theorem MvRealStable.sourceNegation {σ : Type*}

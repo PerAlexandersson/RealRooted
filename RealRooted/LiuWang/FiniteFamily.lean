@@ -97,11 +97,7 @@ theorem strictInterl_derivative_lag_of_eval_nonpos
   · intro r hr
     have hgf_sign := hgf.eval_mul_eval_derivative_nonneg hg_pos hf_pos hr
     nlinarith [hv_nonpos r hr, hw_nonpos r hr, sq_nonneg (f.derivative.eval r)]
-  · exact fun r hr _ ↦ hv_nonpos r hr
-  · exact fun r hr _ ↦ hw_nonpos r hr
-  · exact hF_pos
-  · exact hdeg_lo
-  · exact hdeg_hi
+  exacts [fun r hr _ ↦ hv_nonpos r hr, fun r hr _ ↦ hw_nonpos r hr, hF_pos, hdeg_lo, hdeg_hi]
 
 /-! ## Regression examples -/
 

@@ -155,22 +155,9 @@ private theorem signed_product_opposite (c u v : ℝ) (k : ℕ)
     (hc : c ≠ 0)
     (hu : 0 < c * u * (-1 : ℝ) ^ (k + 1))
     (hv : 0 < c * v * (-1 : ℝ) ^ k) : u * v < 0 := by
-  have hsquare : (((-1 : ℝ) ^ k) ^ 2) = 1 := by
-    rw [← pow_mul]
-    simp
-  rw [pow_succ] at hu
-  have hprod := mul_pos hu hv
-  have heq :
-      (c * u * ((-1 : ℝ) ^ k * -1)) * (c * v * (-1 : ℝ) ^ k) =
-        -(c ^ 2 * (u * v)) := by
-    calc
-      _ = -(c ^ 2 * (u * v) * (((-1 : ℝ) ^ k) ^ 2)) := by ring
-      _ = _ := by rw [hsquare]; ring
-  rw [heq] at hprod
-  have hcpos : 0 < c ^ 2 := sq_pos_of_ne_zero hc
-  by_contra hn
-  have huv : 0 ≤ u * v := le_of_not_gt hn
-  linarith [mul_nonneg hcpos.le huv]
+  have hc2 := sq_pos_of_ne_zero hc
+  rcases neg_one_pow_eq_or ℝ k with h | h <;> simp only [pow_succ, h] at hu hv <;>
+    nlinarith [mul_pos hu hv]
 
 private theorem signed_product_same (c u v : ℝ) (k : ℕ)
     (hc : c ≠ 0)

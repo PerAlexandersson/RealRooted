@@ -132,15 +132,11 @@ theorem shiftedJacobi_weighted_collocation_comm {q : ℕ} (hq : 2 ≤ q)
       Lagrange.quadratureWeight
         (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x j *
         Lagrange.collocationMatrix (positiveJacobiOperator α β) x j i := by
-  let L := Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)
-  apply Lagrange.quadratureWeight_mul_collocationMatrix_comm hq L
-    (positiveJacobiOperator α β) x hx
-  · intro g hg
-    change shiftedJacobiInner α β (Lagrange.nodal Finset.univ x) g = 0
-    rw [nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot]
-    exact shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg
-  · exact positiveJacobiOperator_natDegree_lt α β
-  · exact shiftedJacobiFunctional_mul_positiveJacobiOperator_comm hα hβ
+  exact Lagrange.quadratureWeight_mul_collocationMatrix_comm hq _ (positiveJacobiOperator α β) x hx
+    (fun g hg => (nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot).symm ▸
+      shiftedJacobiInner_quasiJacobiPolynomial_eq_zero hq hα hβ g hg)
+    (positiveJacobiOperator_natDegree_lt α β)
+    (shiftedJacobiFunctional_mul_positiveJacobiOperator_comm hα hβ) i j
 
 /-- The signed quasi-Jacobi collocation similarity is symmetric. -/
 theorem quasiJacobiCollocationMatrix_isSymm

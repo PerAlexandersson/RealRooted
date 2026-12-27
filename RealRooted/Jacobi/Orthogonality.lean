@@ -174,21 +174,16 @@ theorem shiftedJacobiMoment_sub_succ_eq_shift_beta
     shiftedJacobiMoment α β k - shiftedJacobiMoment α β (k + 1) =
       shiftedJacobiMoment α (β + 1) k := by
   have hk : 0 ≤ (k : ℝ) := by positivity
-  have ha : 0 < α + (k : ℝ) + 1 := by linarith
-  have hb : 0 < β + 1 := by linarith
   have hab : 0 < α + β + (k : ℝ) + 2 := by linarith
-  rw [shiftedJacobiMoment, shiftedJacobiMoment, shiftedJacobiMoment]
-  rw [show α + ((k + 1 : ℕ) : ℝ) + 1 =
-      (α + (k : ℝ) + 1) + 1 by push_cast; ring,
-    show α + β + ((k + 1 : ℕ) : ℝ) + 2 =
-      (α + β + (k : ℝ) + 2) + 1 by push_cast; ring,
-    show β + 1 + 1 = (β + 1) + 1 by ring,
-    show α + (β + 1) + (k : ℝ) + 2 =
-      (α + β + (k : ℝ) + 2) + 1 by ring,
-    Real.Gamma_add_one ha.ne', Real.Gamma_add_one hab.ne',
-    Real.Gamma_add_one hb.ne']
-  field_simp [(Real.Gamma_pos_of_pos hab).ne', hab.ne']
-  ring
+  have h := shiftedJacobiMoment_succ hα hβ k
+  have h' : shiftedJacobiMoment α (β + 1) k * (α + β + k + 2) =
+      (β + 1) * shiftedJacobiMoment α β k := by
+    rw [shiftedJacobiMoment, shiftedJacobiMoment,
+      show α + (β + 1) + k + 2 = (α + β + k + 2) + 1 by ring,
+      show β + 1 + 1 = (β + 1) + 1 by ring, Real.Gamma_add_one hab.ne',
+      Real.Gamma_add_one (by linarith : 0 < β + 1).ne']
+    field_simp [(Real.Gamma_pos_of_pos hab).ne']
+  exact mul_right_cancel₀ hab.ne' (by linear_combination h - h')
 
 /-- Multiplication by `X` shifts the first beta parameter of the finite
 shifted-Jacobi moment functional. -/

@@ -36,21 +36,11 @@ theorem snakeCrossCoverEdge_iff {w : SnakeWord} {a b : ℕ} :
       ∃ g < w.length,
         (gapLetter w g = .L ∧ a = snakeRowCode g ∧ b = snakeColCode (g + 1)) ∨
           (gapLetter w g = .R ∧ a = snakeColCode g ∧ b = snakeRowCode (g + 1)) := by
-  rw [snakeCrossCoverEdge]
-  simp only [List.any_eq_true, List.mem_range]
-  constructor
-  · rintro ⟨idx, hidx, h⟩
-    refine ⟨w.length - (idx + 1), by lia, ?_⟩
-    have hg : gapLetter w (w.length - (idx + 1)) = w.getD idx SnakeLetter.L := by
-      rw [gapLetter, show w.length - (w.length - (idx + 1) + 1) = idx by lia]
-    rw [hg]
-    cases hl : w.getD idx SnakeLetter.L <;> simp_all
-  · rintro ⟨g, hg, h⟩
-    refine ⟨w.length - (g + 1), by lia, ?_⟩
-    have hgap : w.length - (w.length - (g + 1) + 1) = g := by lia
-    rw [hgap]
-    rcases h with ⟨hl, rfl, rfl⟩ | ⟨hl, rfl, rfl⟩ <;>
-      rw [gapLetter, List.getD_eq_getElem?_getD] at hl <;> simp [hl]
+  simp only [snakeCrossCoverEdge, List.any_eq_true, List.mem_range, gapLetter]
+  constructor <;> rintro ⟨i, hi, h⟩ <;> refine ⟨w.length - (i + 1), by lia, ?_⟩ <;>
+    simp only [show w.length - (w.length - (i + 1) + 1) = i by lia]
+  · cases hl : w.getD i SnakeLetter.L <;> simp_all
+  · rcases h with ⟨hl, rfl, rfl⟩ | ⟨hl, rfl, rfl⟩ <;> simp_all
 
 /-- The semantic order on codes: same chain and weakly increasing, or a cross
 pair separated by a gap with the right letter. -/
