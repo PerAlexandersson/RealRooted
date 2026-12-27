@@ -26,23 +26,13 @@ theorem binomialConvolution_succ (P Q : ℕ → ℝ[X]) (a b : ℝ) (n : ℕ) :
     binomialConvolution P Q a b (n + 1) =
       ∑ k ∈ range (n + 1), C ((n.choose k : ℝ) * a ^ k * b ^ (n - k)) *
         (C a * P (k + 1) * Q (n - k) + C b * P k * Q (n - k + 1)) := by
-  calc
-    _ = ∑ k ∈ range (n + 2), ((n + 1).choose k : ℝ[X]) *
-        (C (a ^ k * b ^ (n + 1 - k)) * P k * Q (n + 1 - k)) := by
-      simp only [binomialConvolution, map_mul, map_natCast, mul_assoc]
-    _ = (∑ k ∈ range (n + 1), (n.choose k : ℝ[X]) *
-        (C (a ^ k * b ^ (n + 1 - k)) * P k * Q (n + 1 - k))) +
-        ∑ k ∈ range (n + 1), (n.choose k : ℝ[X]) *
-          (C (a ^ (k + 1) * b ^ (n - k)) * P (k + 1) * Q (n - k)) :=
-      Finset.sum_choose_succ_mul (fun i j => C (a ^ i * b ^ j) * P i * Q j) n
-    _ = _ := by
-      rw [← sum_add_distrib]
-      apply sum_congr rfl
-      intro k hk
-      have hk : k ≤ n := mem_range_succ_iff.mp hk
-      rw [show n + 1 - k = n - k + 1 by lia]
-      simp only [pow_succ, map_mul, map_natCast]
-      ring
+  have h := Finset.sum_choose_succ_mul (fun i j => C (a ^ i * b ^ j) * P i * Q j) n
+  simp only [binomialConvolution, map_mul, map_natCast, mul_assoc] at h ⊢
+  rw [h, ← sum_add_distrib]
+  refine sum_congr rfl fun k hk => ?_
+  rw [Nat.sub_add_comm (mem_range_succ_iff.mp hk)]
+  simp only [pow_succ, map_mul]
+  ring
 
 /-- Matching the two differential coefficients makes weighted convolution
 satisfy the same first-order recurrence, with the added linear coefficient. -/

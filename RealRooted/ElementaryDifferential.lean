@@ -129,16 +129,11 @@ private theorem applyMonomialDifferential_indicator_esymm
       else 0 := by
   rw [← RealRooted.applyMonomialDifferentialAlong_differentialVariableOrder,
     applyMonomialDifferentialAlong_indicator]
-  let l := (RealRooted.differentialVariableOrder sigma).filter
-    (fun x => decide (x ∈ s))
-  have hl : l.Nodup :=
-    (RealRooted.nodup_differentialVariableOrder sigma).filter _
-  have hfinset : l.toFinset = s := by
-    ext x
-    simp [l]
-  have hlength : l.length = s.card := by rw [← hfinset, List.toFinset_card_of_nodup hl]
-  change listPDeriv l (esymmOn (R := R) Finset.univ j) = _
-  rw [listPDeriv_esymmOn l hl Finset.univ (by simp) j, hlength, hfinset]
+  have hl := (RealRooted.nodup_differentialVariableOrder sigma).filter (fun x => decide (x ∈ s))
+  change listPDeriv _ (esymmOn (R := R) Finset.univ j) = _
+  rw [listPDeriv_esymmOn _ hl Finset.univ (by simp) j, ← List.toFinset_card_of_nodup hl,
+    show ((RealRooted.differentialVariableOrder sigma).filter (fun x => decide (x ∈ s))).toFinset
+      = s by ext; simp]
 
 private theorem sum_esymmOn_sdiff {R sigma : Type*} [CommSemiring R]
     [Fintype sigma] [DecidableEq sigma] (i k : ℕ) :

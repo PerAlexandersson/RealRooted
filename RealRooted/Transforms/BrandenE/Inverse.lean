@@ -29,23 +29,17 @@ monomial. -/
 theorem brandenE_descPochhammer [CommRing R] :
     ∀ n : ℕ,
       brandenE (descPochhammer R n) = C (n.factorial : R) * X ^ n
-  | 0 => by
-      rw [show descPochhammer R 0 = 1 by simp,
-        show (1 : R[X]) = X ^ 0 by simp, brandenE_X_pow]
-      simp
+  | 0 => by simpa using brandenE_X_pow (R := R) 0
   | n + 1 => by
-      rw [descPochhammer_succ_right, mul_comm (descPochhammer R n) (X - (n : R[X]))]
-      rw [show X - (n : R[X]) = X + C (-(n : R)) by
-        simp [sub_eq_add_neg]]
-      rw [brandenE_mul_X_add_C, brandenE_descPochhammer]
-      simp only [derivative_mul, derivative_C, zero_mul, zero_add]
-      rw [Nat.factorial_succ]
+      rw [descPochhammer_succ_right, mul_comm (descPochhammer R n) (X - (n : R[X])),
+        show X - (n : R[X]) = X + C (-(n : R)) by simp [sub_eq_add_neg],
+        brandenE_mul_X_add_C, brandenE_descPochhammer]
       cases n with
       | zero => simp
       | succ n =>
-          rw [Polynomial.derivative_X_pow_succ]
-          push_cast
-          simp only [map_add, map_one, map_mul, map_neg]
+          simp only [derivative_mul, derivative_C, zero_add, derivative_X_pow_succ,
+            Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, map_add, map_one, map_mul, map_neg,
+            derivative_one]
           ring
 
 /-- Brändén's `E` transform is injective whenever factorials remain nonzero. -/

@@ -166,25 +166,19 @@ theorem isSimplicialFlagH_flagHOfH (n : ℕ) (h : ℕ → ℝ) :
 
 private lemma card_le_of_isIsolated_of_subset_Ico {a m : ℕ} {D : Finset ℕ} (hD : IsIsolated D)
     (hsub : D ⊆ Finset.Ico a (a + m)) : D.card ≤ (m + 1) / 2 := by
-  have hmaps : ∀ i ∈ D, (i - a) / 2 ∈ Finset.range ((m + 1) / 2) := by
-    intro i hi
-    have := Finset.mem_Ico.1 (hsub hi)
-    rw [Finset.mem_range]
+  refine (Finset.card_le_card_of_injOn (fun i => (i - a) / 2)
+    (t := Finset.range ((m + 1) / 2)) (fun i hi => ?_) ?_).trans_eq (Finset.card_range _)
+  · have := Finset.mem_Ico.1 (hsub hi)
+    rw [Finset.mem_coe, Finset.mem_range]
     lia
-  have hinj : Set.InjOn (fun i => (i - a) / 2) (D : Set ℕ) := by
-    intro i hi j hj hij
+  · intro i hi j hj hij
     have hi' := Finset.mem_Ico.1 (hsub hi)
     have hj' := Finset.mem_Ico.1 (hsub hj)
-    have hij' : (i - a) / 2 = (j - a) / 2 := hij
+    dsimp only at hij
     by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have e : j = i + 1 := by lia
-      exact hD i hi (e ▸ hj)
-    · have e : i = j + 1 := by lia
-      exact hD j hj (e ▸ hi)
-  calc D.card ≤ (Finset.range ((m + 1) / 2)).card :=
-        Finset.card_le_card_of_injOn _ hmaps hinj
-    _ = (m + 1) / 2 := Finset.card_range _
+    rcases (by lia : j = i + 1 ∨ i = j + 1) with rfl | rfl
+    · exact hD i hi hj
+    · exact hD j hj hi
 
 private lemma card_le_of_mem_isolatedSubsets_Icc {n : ℕ} {D : Finset ℕ}
     (hD : D ∈ isolatedSubsets (Finset.Icc 1 (n - 1))) : D.card ≤ n / 2 := by

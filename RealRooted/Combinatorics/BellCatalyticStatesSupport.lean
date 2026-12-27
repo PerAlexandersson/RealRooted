@@ -142,18 +142,13 @@ theorem bellNormalized_coeff_one {j : ℕ} (hj : 2 ≤ j) (n : ℕ) :
       if j ≤ h then (1 / (h.factorial : ℝ)) *
         (bellSmallExp j (n - h) / bellSmallExp j n) else 0 := by
   rw [bellNormalized, coeff_C_mul, thresholdBell_coeff_one hj, mul_sum]
-  apply sum_congr rfl
-  intro h hh
+  refine sum_congr rfl fun h hh => ?_
   by_cases hjh : j ≤ h
   · rw [ite_eq_left hjh, ite_eq_left hjh]
-    have hh' : h ≤ n := by have := mem_range.mp hh; lia
     have hfac : (n.choose h : ℝ) * (h.factorial : ℝ) * ((n - h).factorial : ℝ) =
         (n.factorial : ℝ) := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial hh'
-    have hu : bellSmall j n ≠ 0 := ne_of_gt (bellSmall_pos hj n)
-    have hn : (n.factorial : ℝ) ≠ 0 := by positivity
-    have hh0 : (h.factorial : ℝ) ≠ 0 := by positivity
-    have hnh : ((n - h).factorial : ℝ) ≠ 0 := by positivity
+      exact_mod_cast Nat.choose_mul_factorial_mul_factorial (mem_range_succ_iff.mp hh)
+    have hu := (bellSmall_pos hj n).ne'
     simp only [bellSmallExp]
     field_simp
     linear_combination bellSmall j (n - h) * hfac

@@ -51,21 +51,14 @@ theorem blockWeightSeries_markedBlockWeights (B : ℝ[X])
     blockWeightSeries (markedBlockWeights B) = markedExponent B := by
   apply factorialCoeff_ext
   intro n
-  cases n with
-  | zero =>
-    simp only [factorialCoeff, blockWeightSeries, PowerSeries.coeff_mk, markedExponent,
-      map_add, PowerSeries.coeff_C_mul, coeff_polynomialSeries, PowerSeries.coeff_X,
-      hzero, map_zero, mul_zero, add_zero, Nat.factorial_zero, Nat.cast_one, map_one,
-      Nat.zero_ne_one, ↓reduceIte]
-  | succ n =>
-    rw [factorialCoeff_blockWeightSeries]
-    by_cases hn : n + 1 = 1
-    · have hn' : n = 0 := by lia
-      subst n
+  rcases n with _ | n
+  · simp [factorialCoeff, blockWeightSeries, markedExponent,
+      -PowerSeries.coeff_zero_eq_constantCoeff, hzero]
+  · rw [factorialCoeff_blockWeightSeries]
+    by_cases hn : n = 0
+    · subst hn
       simp [markedBlockWeights, markedExponent, factorialCoeff, PowerSeries.coeff_X, hone]
-    · simp only [markedBlockWeights, ite_eq_right hn, markedExponent, factorialCoeff,
-        map_add, PowerSeries.coeff_C_mul, coeff_polynomialSeries, PowerSeries.coeff_X]
-      simp only [zero_add, map_mul]
+    · simp [markedBlockWeights, hn, markedExponent, factorialCoeff, PowerSeries.coeff_X]
       ring
 
 /-- The insertion rows are exactly `n! [z^n] exp(z + t B(z))` for a double-zero block polynomial. -/

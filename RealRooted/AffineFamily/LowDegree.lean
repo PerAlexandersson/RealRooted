@@ -204,20 +204,10 @@ private lemma affine_family_comp_eq_quadratic
     (hsrt : s * r + t = 1) :
     (((C s * X + C t) * f) + g).comp (X + C r) =
       C (s * a + A) * X ^ 2 + C (a + B) * X + C c := by
-  calc
-    (((C s * X + C t) * f) + g).comp (X + C r) =
-        (C s * (X + C r) + C t) * (f.comp (X + C r)) + g.comp (X + C r) := by
-          simp
-    _ = (C s * X + C (s * r + t)) * (C a * X) +
-        (C A * X ^ 2 + C B * X + C c) := by
-          rw [hf_comp, hg_comp]
-          simp only [map_add, map_mul]
-          ring
-    _ = (C s * X + C 1) * (C a * X) + (C A * X ^ 2 + C B * X + C c) := by
-      rw [hsrt]
-    _ = C (s * a + A) * X ^ 2 + C (a + B) * X + C c := by
-      simp only [map_add, map_mul, C_1]
-      ring
+  obtain rfl : t = 1 - s * r := by linarith
+  simp only [add_comp, mul_comp, C_comp, X_comp, hf_comp, hg_comp, map_add, map_mul, map_sub,
+    map_one, sub_comp, one_comp]
+  ring
 
 private theorem eval_nonpos_at_root_of_degree_one_of_affine_family
     {f g : ℝ[X]}

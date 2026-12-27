@@ -95,24 +95,19 @@ theorem narayanaAuxiliaryGRecurrence_modified :
 theorem auxiliaryG_sub_hasNonnegCoeffs {n : ℕ} (hn : 1 ≤ n) :
     HasNonnegCoeffs (rookSum n - rookSum (n - 1)) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
-  have hcol : ∀ i ∈ Finset.range m,
-      truncatedStaircaseRookPolynomial (m + 1) i =
-        truncatedStaircaseRookPolynomial m i +
-          X * ∑ j ∈ Finset.range i, truncatedStaircaseRookPolynomial m j := fun i hi =>
-    truncatedStaircaseRookPolynomial_succ_cols m i (by simp at hi; lia)
   have heq : rookSum (m + 1) - rookSum (m + 1 - 1) =
       truncatedStaircaseRookPolynomial (m + 1) m +
         X * ∑ i ∈ Finset.range m, ∑ j ∈ Finset.range i,
           truncatedStaircaseRookPolynomial m j := by
     rw [Nat.add_sub_cancel, rookSum, rookSum, List.sum_map_range,
-      List.sum_map_range, Finset.sum_range_succ, Finset.sum_congr rfl hcol,
+      List.sum_map_range, Finset.sum_range_succ,
+      Finset.sum_congr rfl fun i hi =>
+        truncatedStaircaseRookPolynomial_succ_cols m i (by simp at hi; lia),
       Finset.sum_add_distrib, ← Finset.mul_sum]
     ring
   rw [heq]
-  refine (rookPolynomial_hasNonnegCoeffs _).add ?_
-  refine HasNonnegCoeffs.X_mul ?_
-  exact hasNonnegCoeffs_finsetSum _ _ fun i _ =>
-    hasNonnegCoeffs_finsetSum _ _ fun j _ => rookPolynomial_hasNonnegCoeffs _
+  exact (rookPolynomial_hasNonnegCoeffs _).add (.X_mul (hasNonnegCoeffs_finsetSum _ _ fun i _ =>
+    hasNonnegCoeffs_finsetSum _ _ fun j _ => rookPolynomial_hasNonnegCoeffs _))
 
 end FiniteSkewBoard
 end GeneralizedSnakePosets

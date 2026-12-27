@@ -55,24 +55,16 @@ lemma bezoutSeqEntry.eq_zero_of_le_right {A : Type*} [CommRing A] (a b : ℕ →
 lemma bezoutSeqEntry.telescoping {A : Type*} [CommRing A] (a b : ℕ → A) (i j : ℕ) :
     bezoutSeqEntry a b i (j + 1) - bezoutSeqEntry a b (i + 1) j =
     a (i + 1) * b (j + 1) - a (j + 1) * b (i + 1) := by
-  rcases le_or_gt i j with hij | hij
-  · rcases eq_or_lt_of_le hij with rfl | h_lt
-    · rw [bezoutSeqEntry.comm a b i (i + 1), sub_self]
-      simp [*]
-    · have hmin₁ : min i (j + 1) = i := min_eq_left (Nat.le_succ_of_le hij)
-      have hmin₂ : min (i + 1) j = i + 1 := min_eq_left h_lt
-      have h_index : (i + 1) + j + 1 - (i + 1) = j + 1 := by lia
-      simp only [bezoutSeqEntry, hmin₁, hmin₂, Finset.sum_sub_distrib,
-        Finset.sum_range_succ]
-      rw [h_index]
-      ring_nf
-  · have hmin₁ : min i (j + 1) = j + 1 := min_eq_right hij
-    have hmin₂ : min (i + 1) j = j := min_eq_right (Nat.le_succ_of_le hij.le)
-    have h_index : i + (j + 1) + 1 - (j + 1) = i + 1 := by lia
-    simp only [bezoutSeqEntry, hmin₁, hmin₂, Finset.sum_sub_distrib,
-      Finset.sum_range_succ]
-    rw [h_index]
-    ring_nf
+  simp only [bezoutSeqEntry, show i + (j + 1) + 1 = i + 1 + j + 1 by lia]
+  rcases lt_trichotomy i j with h | rfl | h
+  · rw [min_eq_left (by lia), min_eq_left (by lia), Finset.sum_range_succ _ (i + 1),
+      show i + 1 + j + 1 - (i + 1) = j + 1 by lia]
+    ring
+  · rw [min_eq_left (by lia), min_eq_right (by lia)]
+    ring
+  · rw [min_eq_right (by lia), min_eq_right (by lia), Finset.sum_range_succ _ (j + 1),
+      show i + 1 + j + 1 - (j + 1) = i + 1 by lia]
+    ring
 
 lemma bezoutSeqEntry.coeff_mul_sub_coeff_mul {A : Type*} [CommRing A] (a b : ℕ → A)
     (i j : ℕ) :

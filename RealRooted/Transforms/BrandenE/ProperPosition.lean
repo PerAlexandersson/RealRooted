@@ -196,18 +196,11 @@ theorem brandenBasisImage_strictInterl
     StrictInterl (brandenBasisImage (R := ℝ) n i) (brandenBasisImage n j) := by
   by_cases heq : i = j
   · subst j
-    have hi : i ≤ n := hij.trans hj
-    exact StrictInterl.refl (brandenBasisImage_degree_pos n i hi).2.ne_zero
-      (brandenBasisImage_splits n i hi)
+    exact StrictInterl.refl (brandenBasisImage_degree_pos n i (hij.trans hj)).2.ne_zero
+      (brandenBasisImage_splits n i (hij.trans hj))
   by_cases hn : n < 2
-  · have hn_cases : n = 0 ∨ n = 1 := by lia
-    rcases hn_cases with rfl | rfl
-    · exact (heq (by lia)).elim
-    · have hi : i = 0 := by lia
-      have hj' : j = 1 := by lia
-      subst i
-      subst j
-      exact brandenBasisImage_endpoint_strictInterl 1 (by norm_num)
+  · obtain ⟨rfl, rfl, rfl⟩ : i = 0 ∧ j = 1 ∧ n = 1 := by lia
+    exact brandenBasisImage_endpoint_strictInterl 1 (by norm_num)
   · exact strictInterl_chain_of_consecutive_of_endpoint
       (fun k ↦ brandenBasisImage (R := ℝ) n k) 0 n
       (fun k _ hk ↦ brandenBasisImage_adjacent_strictInterl n k (by lia) hk)

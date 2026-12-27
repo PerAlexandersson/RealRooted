@@ -221,25 +221,14 @@ theorem mem_lastEarlierNeighbors_iff_left {m : ℕ} (a : Data (m + 1)) (i : Fin 
 @[simp]
 theorem card_lastEarlierNeighbors {m : ℕ} (a : Data (m + 1)) :
     a.lastEarlierNeighbors.card = a.width (Fin.last m) := by
-  let lower := a.left (Fin.last m)
-  have hset : a.lastEarlierNeighbors = Finset.univ.filter fun i : Fin m ↦ lower ≤ i.val := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact a.mem_lastEarlierNeighbors_iff_left i
-  have hcard :
-      (Finset.univ.filter fun i : Fin m ↦ lower ≤ i.val).card =
-        (Finset.Ico lower m).card := by
-    apply Finset.card_bij (fun i _ ↦ i.val)
-    · intro i hi
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-      exact Finset.mem_Ico.mpr ⟨hi, i.isLt⟩
-    · exact fun i₁ hi₁ i₂ hi₂ heq => Fin.ext heq
-    · intro k hk
-      rw [Finset.mem_Ico] at hk
-      refine ⟨⟨k, hk.2⟩, ?_, rfl⟩
-      simp [hk.1]
-  rw [hset, hcard]
-  simp [width, lower]
+  have hmap : a.lastEarlierNeighbors.map Fin.valEmbedding =
+      Finset.Ico (a.left (Fin.last m)) m := by
+    ext k
+    simp only [Finset.mem_map, a.mem_lastEarlierNeighbors_iff_left, Fin.valEmbedding_apply,
+      Finset.mem_Ico]
+    exact ⟨fun ⟨i, h, hi⟩ => hi ▸ ⟨h, i.isLt⟩, fun ⟨h, hk⟩ => ⟨⟨k, hk⟩, h, rfl⟩⟩
+  rw [← Finset.card_map Fin.valEmbedding, hmap]
+  simp [width]
 
 /-- The earlier neighbors of the final vertex form a clique. -/
 theorem lastEarlierNeighbors_isClique {m : ℕ} (a : Data (m + 1)) :

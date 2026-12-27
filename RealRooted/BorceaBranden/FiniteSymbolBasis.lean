@@ -174,13 +174,8 @@ theorem algebraicSymbol_finOne_eq_sum_fin
   rw [algebraicSymbol]
   apply Fintype.sum_equiv (degreeOfLEFinOneEquiv n)
   intro m
-  have hindex : finOneDegreeIndex n (m.1 0) = m := by
-    apply (degreeOfLEFinOneEquiv n).injective
-    apply Fin.ext
-    simp [finOneDegreeIndex, degreeOfLEFinOneEquiv_val,
-      Nat.min_eq_left (m.2 0)]
-  simp [hindex, boxChoose,
-    rightComplementMonomial, degreeOfLEFinOneEquiv_val]
+  simp [boxChoose, rightComplementMonomial]
+  rfl
 
 /-- Expand a one-variable algebraic symbol over the natural-number range
 `0, ..., n`. -/

@@ -415,16 +415,11 @@ private theorem algebraicSymbol_realStable_of_orientation_pos
     (complexifyMv (MvPolynomial.algebraicSymbol κ T))
   rw [← algebraicSymbol_complexificationDegreeBoxLinearMap]
   intro u hu
-  let z : σ → ℂ := fun i => u (Sum.inl i)
-  let W : σ → ℂ := fun i => u (Sum.inr i)
-  have hz : ∀ i, 0 < (z i).im := fun i => hu (Sum.inl i)
+  obtain ⟨z, W, rfl⟩ : ∃ z W, u = Sum.elim z W := ⟨_, _, (Sum.elim_comp_inl_inr u).symm⟩
   have hW : ∀ i, 0 < (W i).im := fun i => hu (Sum.inr i)
-  have hfiber := stable_shiftedBox_output_of_orientation_pos
-    hT W hW (hpos W hW)
-  have heval := hfiber z hz
-  rw [← eval_algebraicSymbol_eq_eval_shiftedBoxPolynomial] at heval
-  have huEq : Sum.elim z W = u := funext fun i ↦ by cases i <;> rfl
-  simpa only [huEq] using heval
+  have heval := stable_shiftedBox_output_of_orientation_pos hT W hW (hpos W hW) z
+    fun i => hu (Sum.inl i)
+  rwa [← eval_algebraicSymbol_eq_eval_shiftedBoxPolynomial] at heval
 
 private theorem algebraicSymbolNegRight_realStable_of_orientation_neg
     {σ : Type*} [Fintype σ] {κ : σ → ℕ}
