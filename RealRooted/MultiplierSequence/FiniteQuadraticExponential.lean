@@ -59,21 +59,16 @@ theorem isFinitePFMultiplierSequence_exp_quadratic
     IsFinitePFMultiplierSequence d
       (fun k => Real.exp (A * (k : ℝ) ^ 2 + B * k + C₀)) := by
   intro p hp hdeg
-  have hheat := isFinitePFMultiplierSequence_exp_symmetric_quadratic d (neg_nonneg.mpr hA)
-    hp hdeg
-  have hPF := (hheat.comp_C_mul_X_add_C (Real.exp_pos (B + A * d)) (d := 0) le_rfl).const_mul
+  have hPF := ((isFinitePFMultiplierSequence_exp_symmetric_quadratic d (neg_nonneg.mpr hA) hp
+    hdeg).comp_C_mul_X_add_C (Real.exp_pos (B + A * d)) (d := 0) le_rfl).const_mul
     (Real.exp_pos C₀)
-  have hweight (k : ℕ) : Real.exp (A * (k : ℝ) ^ 2 + B * k + C₀) =
-      Real.exp C₀ * Real.exp (B + A * d) ^ k *
-        Real.exp (-A * (k : ℝ) * ((d : ℝ) - k)) := by
-    rw [← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
-    congr 1
-    ring
   convert hPF using 1
   ext k
-  simp only [coeff_diagonalOperator, coeff_C_mul, comp_C_mul_X_coeff, C_0, add_zero]
-  rw [hweight]
-  ring
+  simp only [coeff_diagonalOperator, coeff_C_mul, comp_C_mul_X_coeff, C_0, add_zero,
+    ← Real.exp_nat_mul, ← mul_assoc, ← Real.exp_add]
+  ring_nf
+  rw [mul_assoc, ← Real.exp_add]
+  ring_nf
 
 /-- Through degree at least two, exponential quadratic PF preservation holds
 exactly when the quadratic coefficient of the exponent is nonpositive. -/

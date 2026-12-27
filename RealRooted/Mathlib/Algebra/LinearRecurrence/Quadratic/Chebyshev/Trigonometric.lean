@@ -29,21 +29,11 @@ theorem isSolution_mul_sin_eq_cos {θ : ℝ} {E : ℕ → ℝ}
     (hE : (quadratic (2 * Real.cos θ) (-1)).IsSolution E) (k : ℕ) :
     E k * Real.sin θ = E 0 * Real.cos (k * θ) * Real.sin θ +
       (E 1 - E 0 * Real.cos θ) * Real.sin (k * θ) := by
-  have hEq := congrFun (isSolution_eq_quadraticChebyshevSolution hE) k
-  rw [hEq]
+  rw [congrFun (isSolution_eq_quadraticChebyshevSolution hE) k]
   unfold quadraticChebyshevSolution
   rw [Chebyshev.T_real_cos]
-  calc
-    (E 0 * Real.cos ((k : ℤ) * θ) +
-        (E 1 - E 0 * Real.cos θ) * (Chebyshev.U ℝ ((k : ℤ) - 1)).eval (Real.cos θ)) *
-        Real.sin θ
-        = E 0 * Real.cos ((k : ℤ) * θ) * Real.sin θ +
-          (E 1 - E 0 * Real.cos θ) *
-            ((Chebyshev.U ℝ ((k : ℤ) - 1)).eval (Real.cos θ) * Real.sin θ) := by ring
-    _ = E 0 * Real.cos (k * θ) * Real.sin θ +
-          (E 1 - E 0 * Real.cos θ) * Real.sin (k * θ) := by
-        rw [Chebyshev.U_real_cos]
-        push_cast
-        ring_nf
+  have := Chebyshev.U_real_cos θ ((k : ℤ) - 1)
+  push_cast [sub_add_cancel] at this ⊢
+  linear_combination (E 1 - E 0 * Real.cos θ) * this
 
 end LinearRecurrence

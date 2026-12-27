@@ -260,22 +260,13 @@ private theorem jPolynomialRoot_eq_monicRoot
     (m ε : ℕ) (hm : 0 < m) (i : Fin (m - 1)) :
     jPolynomialRoot m ε i =
       shiftedJacobiMonicRoot (m - 1) i ((ε : ℝ) + 1) 1 := by
-  let scale : ℝ :=
-    Ring.choose (((m - 1 : ℕ) : ℝ) + ((ε : ℝ) + 1)) (m - 1)
-  have hscale : 0 < scale := by
-    apply Polynomial.ring_choose_pos
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
-  have heq := C_mul_jPolynomial_eq_shiftedJacobi m ε hm
+  have hε : (0 : ℝ) ≤ ε := ε.cast_nonneg
   have hroots : (jPolynomial m ε).roots =
       (shiftedJacobi (m - 1) ((ε : ℝ) + 1) 1).roots := by
-    have h := congrArg Polynomial.roots heq
-    rwa [Polynomial.roots_C_mul _ hscale.ne'] at h
+    rw [← C_mul_jPolynomial_eq_shiftedJacobi m ε hm, Polynomial.roots_C_mul _
+      (Polynomial.ring_choose_pos (by linarith)).ne']
   rw [jPolynomialRoot, RealRooted.orderedRoot, hroots]
-  exact orderedRoot_shiftedJacobi_eq_monicRoot
-    (m - 1) (by
-      have hε : 0 ≤ (ε : ℝ) := by positivity
-      linarith) (by norm_num) i
+  exact orderedRoot_shiftedJacobi_eq_monicRoot (m - 1) (by linarith) (by norm_num) i
 
 private theorem exceptionalRoot_interlacing_jPolynomialRoot
     (m ε : ℕ) (hm : 0 < m) :

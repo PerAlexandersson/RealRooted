@@ -293,16 +293,11 @@ theorem jensenPolynomial_three_normalized_eq_reflect_iterate_derivative
   · rw [coeff_jensenPolynomial_three_normalized_eq_descFactorial_coeff hn hk p,
       coeff_C_mul,
       coeff_reflect_iterate_derivative_reflect_eq_descFactorial_coeff hn hk p]
-  · have hder_deg : ((derivative^[n - 3]) (reflect n p)).natDegree ≤ 3 :=
-      (natDegree_iterate_derivative _ _).trans <| by
-        have : (reflect n p).natDegree ≤ n :=
-          Polynomial.natDegree_reflect_le.trans (by rw [max_eq_left hpdeg])
-        lia
-    have hzero : (reflect 3 ((derivative^[n - 3]) (reflect n p))).coeff k = 0 :=
-      coeff_eq_zero_of_natDegree_lt <| lt_of_le_of_lt
-        (Polynomial.natDegree_reflect_le.trans (by rw [max_eq_left hder_deg]))
-        (Nat.lt_of_not_le hk)
-    rw [coeff_C_mul, hzero, mul_zero, coeff_jensenPolynomial, ite_eq_right hk]
+  · have h1 := natDegree_reflect_le (N := n) (p := p)
+    have h2 := natDegree_iterate_derivative (reflect n p) (n - 3)
+    have h3 := natDegree_reflect_le (N := 3) (p := (derivative^[n - 3]) (reflect n p))
+    rw [coeff_C_mul, coeff_eq_zero_of_natDegree_lt (p := reflect 3 ((derivative^[n - 3])
+      (reflect n p))) (by lia), mul_zero, coeff_jensenPolynomial, ite_eq_right hk]
 
 /-- If the left factor has degree at most three, the fixed-degree
 Schur--Szego composition is the degree-three Jensen polynomial attached to the

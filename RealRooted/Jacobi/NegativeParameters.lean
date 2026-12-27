@@ -56,18 +56,9 @@ theorem isRoot_shiftedJacobi_neg_nat_neg_nat
   · exact Or.inl hr0
   by_cases hr1 : r = 1
   · exact Or.inr (Or.inl hr1)
-  right; right
-  rw [shiftedJacobi_neg_nat_neg_nat n p q hs, IsRoot.def] at hr
-  simp only [eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one, mul_eq_zero] at hr
-  have hroot : (shiftedJacobi (n - (p + q)) (p : ℝ) q).IsRoot r := by
-    rcases hr with hsign | hx | h1 | hroot
-    · exact (pow_ne_zero p (by norm_num : (-1 : ℝ) ≠ 0) hsign).elim
-    · exact (pow_ne_zero p hr0 hx).elim
-    · exact (pow_ne_zero q (sub_ne_zero.mpr (Ne.symm hr1)) h1).elim
-    · exact hroot
-  exact shiftedJacobi_isRoot_mem_Ioo _
-    (by have := Nat.cast_nonneg (α := ℝ) p; linarith)
-    (by have := Nat.cast_nonneg (α := ℝ) q; linarith) hroot
+  rw [shiftedJacobi_neg_nat_neg_nat n p q hs] at hr
+  exact .inr (.inr (shiftedJacobi_isRoot_mem_Ioo _ (neg_one_lt_zero.trans_le p.cast_nonneg)
+    (neg_one_lt_zero.trans_le q.cast_nonneg) (by simpa [hr0, sub_eq_zero, Ne.symm hr1] using hr)))
 
 /-- In the nonzero range, the degree is exactly the index, even though arbitrary
 Jacobi parameters can cause degree drops. -/

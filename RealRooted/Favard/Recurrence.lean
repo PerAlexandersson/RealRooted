@@ -74,22 +74,12 @@ theorem isMonicOfDegree (hrec : SatisfiesFavardRecurrence P α β) (n : Nat) :
     (P n).IsMonicOfDegree n := by
   induction n using Nat.twoStepInduction with
   | zero => simp [hrec.1]
-  | one =>
-      rw [hrec.2.1]
-      exact Polynomial.isMonicOfDegree_X_sub_one (α 0)
+  | one => simpa [hrec.2.1] using Polynomial.isMonicOfDegree_X_sub_one (α 0)
   | more n ih ih_succ =>
       rw [hrec.2.2 n]
-      have hlead :=
-        (Polynomial.isMonicOfDegree_X_sub_one (α (n + 1))).mul ih_succ
-      have hlead' :
-          ((X - C (α (n + 1))) * P (n + 1)).IsMonicOfDegree (n + 2) := by
-        simpa only [Nat.one_add] using hlead
-      have hlow : (C (β (n + 1)) * P n).natDegree < n + 2 := by
-        calc
-          _ ≤ (P n).natDegree := Polynomial.natDegree_C_mul_le _ _
-          _ = n := ih.natDegree_eq
-          _ < n + 2 := by simp
-      exact hlead'.sub hlow
+      refine .sub (by simpa only [Nat.one_add] using
+        (Polynomial.isMonicOfDegree_X_sub_one (α (n + 1))).mul ih_succ) ?_
+      exact (Polynomial.natDegree_C_mul_le _ _).trans_lt (by simp [ih.natDegree_eq])
 
 /-- Every member of a Favard family is monic. -/
 theorem monic (hrec : SatisfiesFavardRecurrence P α β) (n : Nat) :

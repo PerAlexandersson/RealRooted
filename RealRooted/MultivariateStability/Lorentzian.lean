@@ -303,22 +303,15 @@ theorem isLorentzian_of_stable {p : MvPolynomial (Fin n) ℝ} (hp : JumpSystem.S
     {d : ℕ} (hhom : p.IsHomogeneous d) (hnn : ∀ m, 0 ≤ p.coeff m) : IsLorentzian d p := by
   refine ⟨hhom, hnn, isMConvex_support_of_stable hp hhom, fun α hα => ?_⟩
   have hg := (Good.partialDeriv ⟨Or.inr hp, hhom, hnn⟩ α : Good (d - ∑ i, α i) _)
-  have hd : d - ∑ i, α i = 2 := by lia
-  rw [hd] at hg
-  obtain ⟨hs, hh, hc⟩ := hg
-  rcases hs with h0 | hst
-  · rw [h0]
+  rw [show d - ∑ i, α i = 2 by lia] at hg
+  obtain ⟨hs | hst, hh, hc⟩ := hg
+  · rw [hs]
     intro x y hx
-    have h00 : hessian (0 : MvPolynomial (Fin n) ℝ) = 0 := by
-      ext i j
-      simp [hessian]
-    rw [h00] at hx
-    simp at hx
+    simp [hessian, Matrix.mulVec, dotProduct] at hx
   · refine hasAtMostOnePositiveEigenvalue_of_stable (hessian_isSymm _)
-      (hessian_nonneg (show Good 2 (partialDeriv α p) from ?_)) ?_
-    · exact ⟨Or.inr hst, hh, hc⟩
-    · rw [quadPoly_hessian hh]
-      exact stable_C_mul hst (by norm_num)
+      (hessian_nonneg ⟨Or.inr hst, hh, hc⟩) ?_
+    rw [quadPoly_hessian hh]
+    exact stable_C_mul hst (by norm_num)
 
 /-- The condition `HasAtMostOnePositiveEigenvalue` implies that a Hermitian (real symmetric)
 matrix has at most one positive eigenvalue, counted with multiplicity. -/

@@ -168,21 +168,15 @@ theorem linearIndependent_shiftedJacobi_endpoint_pair
     (hs : (ℓ : ℝ) + u - p + β + 1 = 0) :
     LinearIndependent ℝ ![shiftedJacobi ℓ (-(p : ℝ)) β,
       X ^ p * shiftedJacobi (u - p) p β] := by
-  apply linearIndependent_fin2.mpr
-  constructor
+  refine linearIndependent_fin2.mpr ⟨?_, fun c hc => ?_⟩
   · change X ^ p * shiftedJacobi (u - p) p β ≠ 0
-    intro hz
-    have h := coeff_X_pow_mul_shiftedJacobi_ne_zero ℓ u p β hℓp hpu hs
-    apply h
-    rw [hz, coeff_zero]
-  · intro c hc
-    change c • (X ^ p * shiftedJacobi (u - p) p β) =
-      shiftedJacobi ℓ (-(p : ℝ)) β at hc
-    have hlow := coeff_shiftedJacobi_ne_zero_of_degree_sum ℓ u (-(p : ℝ)) β
-      (hℓp.trans_le hpu).le (by linarith)
-    apply hlow
-    have h := congrArg (fun f : ℝ[X] => f.coeff ℓ) hc
-    simpa [AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_mul', not_le.mpr hℓp] using h.symm
+    exact fun hz =>
+      coeff_X_pow_mul_shiftedJacobi_ne_zero ℓ u p β hℓp hpu hs (by rw [hz, coeff_zero])
+  · change c • (X ^ p * shiftedJacobi (u - p) p β) = shiftedJacobi ℓ (-(p : ℝ)) β at hc
+    refine coeff_shiftedJacobi_ne_zero_of_degree_sum ℓ u (-(p : ℝ)) β (hℓp.trans_le hpu).le
+      (by linarith) ?_
+    simpa [AddMonoidAlgebra.coeff_smul_apply, coeff_X_pow_mul', not_le.mpr hℓp] using
+      (congrArg (·.coeff ℓ) hc).symm
 
 /-- The explicit exceptional Jacobi basis, indexed by its lower and upper
 solution degrees. The spanning and independence theorems above identify its vectors. -/

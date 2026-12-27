@@ -624,22 +624,14 @@ theorem limitingAppellCoefficient_two_le_half_square
     {d : ℕ → ℝ} (hd₀ : d 0 = 1)
     (hsplits : ∀ N, (limitingAppellPolynomial d N).Splits) :
     d 2 ≤ d 1 ^ 2 / 2 := by
-  by_contra hlt
-  push Not at hlt
+  by_contra! hlt
   have hpos : 0 < 2 * d 2 - d 1 ^ 2 := by linarith
-  obtain ⟨m, hm⟩ := exists_nat_gt
-    ((6 * d 2 - d 1 ^ 2) / (2 * d 2 - d 1 ^ 2))
-  have hm' : 6 * d 2 - d 1 ^ 2 < (2 * d 2 - d 1 ^ 2) * m := by
-    rw [div_lt_iff₀ hpos] at hm
-    linarith
-  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  obtain ⟨m, hm⟩ := exists_nat_gt ((6 * d 2 - d 1 ^ 2) / (2 * d 2 - d 1 ^ 2))
   have hfinite := limitingAppellCoefficient_two_finite_bound hd₀
     (show 2 ≤ m + 2 by lia) (hsplits (2 * (m + 2)))
-  have hcast : ((m + 2 : ℕ) : ℝ) = (m : ℝ) + 2 := by
-    push_cast
-    rfl
-  rw [hcast] at hfinite
-  nlinarith [mul_nonneg hpos.le hm0]
+  rw [div_lt_iff₀ hpos] at hm
+  push_cast at hfinite
+  nlinarith [mul_nonneg hpos.le m.cast_nonneg]
 
 /-- Splitness of the second limiting row forces `d₁ ≥ 0`. -/
 theorem limitingAppellCoefficient_one_nonneg

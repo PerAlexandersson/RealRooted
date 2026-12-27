@@ -256,17 +256,12 @@ private theorem isULC_dR {n : ℕ} {b : ℕ → ℝ} (hb : IsULC (n + 1) b) : Is
     exact ⟨hnz i j k hij hjk hi.1 hk.1, by lia⟩
   · intro k hk0 hkn
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
-    obtain ⟨r, hr⟩ : ∃ r, n = j + 1 + r + 1 := ⟨n - j - 2, by lia⟩
+    obtain ⟨r, rfl⟩ : ∃ r, n = j + 1 + r + 1 := ⟨n - j - 2, by lia⟩
     have h := hulc (j + 1) (by lia) (by lia)
-    simp only [add_tsub_cancel_right] at h
-    simp only [dR, add_tsub_cancel_right]
-    rw [show n + 1 - (j + 1) + 1 = r + 3 by lia, show n + 1 - (j + 1) = r + 2 by lia] at h
-    rw [show n + 1 - j = r + 3 by lia, show n + 1 - (j + 1 + 1) = r + 1 by lia,
-      show n - (j + 1) + 1 = r + 2 by lia, show n + 1 - (j + 1) = r + 2 by lia,
-      show n - (j + 1) = r + 1 by lia]
+    simp only [dR, Nat.add_assoc, Nat.add_sub_add_left, Nat.add_sub_cancel_left,
+      add_tsub_cancel_right] at h ⊢
     push_cast at h ⊢
-    have := mul_le_mul_of_nonneg_right h (by positivity : (0:ℝ) ≤ ((r:ℝ) + 1) * ((r:ℝ) + 2))
-    linear_combination this
+    linear_combination (((r : ℝ) + 1) * ((r : ℝ) + 2)) * h
 
 private theorem isULC_dL {n : ℕ} {b : ℕ → ℝ} (hb : IsULC (n + 1) b) : IsULC n (dL b) := by
   obtain ⟨hnn, hsupp, hnz, hulc⟩ := hb

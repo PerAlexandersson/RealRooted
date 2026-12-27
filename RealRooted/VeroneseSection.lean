@@ -336,20 +336,11 @@ theorem lacePair_veroneseSectionSeq {a b : ℕ → ℝ} {r k row col : ℕ}
       veronesePairLace r a b (veronesePairSectionRowMap r k row) col := by
   unfold lacePair veronesePairSectionRowMap
   dsimp
-  by_cases heven : row % 2 = 0
-  · rw [ite_eq_left heven]
-    have hrowmap :
-        2 * (k + r * (row / 2)) + row % 2 =
-          2 * (k + r * (row / 2)) := by
-      lia
-    simpa [hrowmap] using
-      (veronesePairLace_even (a := a) (b := b) (r := r) (k := k)
-      (n := row / 2) (c := col) hk).symm
-  · rw [ite_eq_right heven]
-    have hmod : row % 2 = 1 := by lia
-    simpa [hmod] using
-      (veronesePairLace_odd (a := a) (b := b) (r := r) (k := k)
-      (n := row / 2) (c := col) hk).symm
+  rcases Nat.mod_two_eq_zero_or_one row with h | h
+  · simpa [h] using
+      (veronesePairLace_even (a := a) (b := b) (r := r) (k := k) (n := row / 2) (c := col) hk).symm
+  · simpa [h] using
+      (veronesePairLace_odd (a := a) (b := b) (r := r) (k := k) (n := row / 2) (c := col) hk).symm
 
 /-- Fixed-residue heredity for the interleaved Veronese pair.  This is the
 two-row TNN form of the "in particular" statement in Athanasiadis--Wagner
