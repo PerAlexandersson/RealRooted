@@ -44,26 +44,14 @@ namespace RealRooted
 /-- The auxiliary polynomial is monic when its leading coordinate is normalized by `γ₀ = 1`. -/
 theorem monic_laguerrePochhammerSum {K : ℕ} {gamma : ℕ → ℝ} (hgamma : gamma 0 = 1) :
     (laguerrePochhammerSum K gamma).Monic := by
-  apply monic_of_natDegree_le_of_coeff_eq_one K
-  · rw [laguerrePochhammerSum]
-    refine natDegree_sum_le_of_forall_le _ _ ?_
-    intro j hj
-    exact (natDegree_C_mul_le _ _).trans (by
-      rw [ascPochhammer_natDegree]
-      exact Nat.sub_le K j)
-  · rw [laguerrePochhammerSum, finsetSum_coeff]
-    simp only [coeff_C_mul]
-    rw [Finset.sum_eq_single 0]
-    · have htop := (monic_ascPochhammer (S := ℝ) K).coeff_natDegree
-      rw [ascPochhammer_natDegree] at htop
-      simpa [hgamma] using htop
-    · intro j hj hj0
-      simp only [Finset.mem_range] at hj
-      rw [coeff_eq_zero_of_natDegree_lt (by
-        rw [ascPochhammer_natDegree]
-        lia)]
-      simp
-    · simp
+  rw [laguerrePochhammerSum, Finset.sum_range_succ', hgamma]
+  simp only [pow_zero, mul_one, map_one, one_mul, Nat.sub_zero]
+  refine (monic_ascPochhammer ℝ K).add_of_right ?_
+  rw [degree_eq_natDegree (monic_ascPochhammer ℝ K).ne_zero, ascPochhammer_natDegree]
+  refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe K)).2 fun j hj => ?_)
+  refine (degree_le_of_natDegree_le
+    ((natDegree_C_mul_le _ _).trans (ascPochhammer_natDegree ℝ _).le)).trans_lt ?_
+  exact WithBot.coe_lt_coe.2 (Nat.sub_lt (Nat.zero_lt_of_lt (Finset.mem_range.1 hj)) j.succ_pos)
 
 /-- Iteration of the sign-reversed Laguerre raising step over a finite parameter list. -/
 @[expose] noncomputable def laguerreRaisingSteps {R : Type*} [CommSemiring R] :

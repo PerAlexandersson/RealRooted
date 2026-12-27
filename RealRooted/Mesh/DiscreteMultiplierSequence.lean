@@ -349,17 +349,8 @@ private theorem meshGE_descPochhammer (n : ℕ) : (descPochhammer ℝ n).MeshGE 
   · rw [roots_descPochhammer, Multiset.mem_map] at hr hs'
     obtain ⟨j, -, rfl⟩ := hr
     obtain ⟨k, -, rfl⟩ := hs'
-    have hjk : j ≠ k := fun h => hrs (by rw [h])
-    rw [le_abs]
-    rcases lt_or_gt_of_ne hjk with h | h
-    · right
-      have : j + 1 ≤ k := h
-      have : (j : ℝ) + 1 ≤ k := by exact_mod_cast this
-      linarith
-    · left
-      have : k + 1 ≤ j := h
-      have : (k : ℝ) + 1 ≤ j := by exact_mod_cast this
-      linarith
+    exact_mod_cast Int.one_le_abs (z := (j : ℤ) - k)
+      (sub_ne_zero.2 fun h => hrs (by exact_mod_cast h))
 
 /-- The shifted falling factorial `[x - t]_n`. -/
 private def shiftedFalling (n : ℕ) (t : ℝ) : ℝ[X] := (descPochhammer ℝ n).comp (X - C t)

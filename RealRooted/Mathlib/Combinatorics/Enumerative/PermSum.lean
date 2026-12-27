@@ -126,25 +126,7 @@ private theorem rev_natAdd_rev {m n : ℕ} (j : Fin n) :
 private theorem list_ofFn_sum {α : Type*} {m n : ℕ} (f : Fin (m + n) → α) :
     List.ofFn f = List.ofFn (fun i : Fin m => f (Fin.castAdd n i)) ++
       List.ofFn (fun j : Fin n => f (Fin.natAdd m j)) := by
-  apply List.ext_getElem
-  · simp
-  · intro i hi₁ hi₂
-    simp only [List.length_ofFn, List.length_append] at hi₁ hi₂ ⊢
-    by_cases h : i < m
-    · rw [List.getElem_append_left (by simpa using h)]
-      simp only [List.getElem_ofFn]
-      rfl
-    · have hmn : m ≤ i := by lia
-      rw [List.getElem_append_right (by simpa using hmn)]
-      simp only [List.getElem_ofFn]
-      apply congrArg f
-      apply Fin.ext
-      have hleft :
-          (List.ofFn (fun i : Fin m => f (Fin.castAdd n i))).length = m := by
-        simp
-      simp only [hleft] at *
-      simp only [Fin.val_natAdd]
-      lia
+  exact List.ofFn_add
 
 /-- The one-line word of a direct sum is the concatenation of its blocks. -/
 theorem directSum_toList {m n : ℕ} (σ : Perm (Fin m)) (τ : Perm (Fin n)) :

@@ -351,18 +351,8 @@ theorem mk_evenBinomialKCoeff_mul_one_sub :
     simpa using
       BrandenVecchi.finiteSupersymmetricSeries_mul_denominators
         ([] : List ℝ) ([1] : List ℝ)
-  calc
-    PowerSeries.C 1 * PowerSeries.X ^ 2 *
-          BrandenVecchi.finiteSupersymmetricSeries [] [1] *
-        (1 - PowerSeries.X) =
-      PowerSeries.X ^ 2 *
-        (BrandenVecchi.finiteSupersymmetricSeries [] [1] *
-          (1 - PowerSeries.X)) := by
-            simp only [map_one]
-            ring
-    _ = PowerSeries.X ^ 2 := by
-      rw [hs]
-      simp
+  rw [map_one]
+  linear_combination PowerSeries.X ^ 2 * hs
 
 /-- The Riordan realization of
 `R_m(X) = ∑_j binom(m-j,2j) X^j`. -/

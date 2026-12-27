@@ -160,22 +160,11 @@ private lemma modelCoeff_pred_pred_factor {n k : ℕ} (hk : 2 ≤ k) :
     modelCoeff n (k - 2) =
       (k : ℝ) ^ 2 * ((k : ℝ) - 1) * ((k : ℝ) + 1) ^ 2 *
         ((k : ℝ) + 2) * commonFactor n k := by
-  have hkm₁ := factorial_cast_pred (by lia : k - 1 ≠ 0)
-  rw [show k - 1 - 1 = k - 2 by lia,
-    Nat.cast_sub (by lia : 1 ≤ k)] at hkm₁
-  norm_num at hkm₁
-  have hkfac := factorial_cast_pred (by lia : k ≠ 0)
-  rw [hkm₁] at hkfac
-  have hkfac₁ := factorial_succ_cast k
-  have hkfac₂ := factorial_succ_cast (k + 1)
-  rw [modelCoeff, commonFactor]
-  push_cast at hkfac₁ hkfac₂ ⊢
-  simp only [show k - 2 + 1 = k - 1 by lia,
-    show k - 2 + 2 = k by lia,
-    show n - (k - 2) = n + 2 - k by lia,
-    show n + 1 - (k - 2) = n + 3 - k by lia,
-    show n + 2 - (k - 2) = n + 4 - k by lia]
-  rw [hkfac₂, hkfac₁, hkfac, hkm₁]
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by lia⟩
+  simp only [modelCoeff, commonFactor, Nat.add_sub_cancel, Nat.factorial_succ,
+    show n + 2 - (j + 2) = n - j by lia, show n + 3 - (j + 2) = n + 1 - j by lia,
+    show n + 4 - (j + 2) = n + 2 - j by lia]
+  push_cast
   field_simp
   ring
 

@@ -90,20 +90,11 @@ theorem matchingOrientation_ne_other
     (e f : M) :
     o e.1 e.2 ≠ Sym2.Mem.other' (ho f.1 f.2) := by
   intro heq
-  by_cases hef : e = f
-  · subst f
-    have hother : Sym2.Mem.other' (ho e.1 e.2) ≠ o e.1 e.2 := by
-      simpa only [Sym2.other_eq_other'] using
-        Sym2.other_ne
-          ((_root_.SimpleGraph.completeGraph V).not_isDiag_of_mem_edgeSet e.1.2)
-          (ho e.1 e.2)
-    exact hother heq.symm
-  · apply hM e.2 f.2 (fun h ↦ hef (Subtype.ext h))
-    refine ⟨o e.1 e.2, ?_⟩
-    constructor
-    · exact ho e.1 e.2
-    · rw [heq]
-      exact Sym2.other_mem' (ho f.1 f.2)
+  rcases eq_or_ne e f with rfl | hef
+  · exact Sym2.other_ne ((_root_.SimpleGraph.completeGraph V).not_isDiag_of_mem_edgeSet e.1.2)
+      (ho e.1 e.2) ((Sym2.other_eq_other' (ho e.1 e.2)).trans heq.symm)
+  · exact hM e.2 f.2 (fun h ↦ hef (Subtype.ext h))
+      ⟨o e.1 e.2, ho e.1 e.2, heq ▸ Sym2.other_mem' (ho f.1 f.2)⟩
 
 /-- The finite set of the chosen endpoints `o e` over the edges `e` of `M`. -/
 def orientationLeftVertices

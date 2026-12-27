@@ -205,20 +205,15 @@ private theorem narayanaTransformCoeff_add_one_pred_eq_scale
       ((n : ℝ) + 1) * (n + 1 + m) * (k : ℝ) * (m + k) *
         narayanaPureRecScale m n k := by
   rw [narayanaTransformCoeff_eq_factorial m (n + 1) (k - 1) (by lia)]
-  have h₁ := factorial_succ_cast n
-  have h₂ : ((n + 1 + m).factorial : ℝ) =
-      (n + 1 + m) * (n + m).factorial := by
+  have h₂ : ((n + 1 + m).factorial : ℝ) = (n + 1 + m) * (n + m).factorial := by
     rw [show n + 1 + m = n + m + 1 by ring, factorial_succ_cast (n + m)]
     push_cast
     ring
-  have h₃ := factorial_cast_pred (by lia : k ≠ 0)
-  have h₄ := factorial_cast_pred (by lia : m + k ≠ 0)
   dsimp only [narayanaPureRecScale]
-  have h₅ : n + 1 - (k - 1) = n + 2 - k := by lia
-  have h₆ : n + 1 + m - (k - 1) = n + 2 + m - k := by lia
-  have h₇ : m + k - 1 = m + (k - 1) := by lia
   field_simp [factorial_cast_ne_zero]
-  rw [h₅, h₆, h₁, h₂, h₃, h₄, h₇]
+  rw [show n + 1 - (k - 1) = n + 2 - k by lia, show n + 1 + m - (k - 1) = n + 2 + m - k by lia,
+    factorial_succ_cast n, h₂, factorial_cast_pred (by lia : k ≠ 0),
+    factorial_cast_pred (by lia : m + k ≠ 0), show m + k - 1 = m + (k - 1) by lia]
   push_cast
   ring
 

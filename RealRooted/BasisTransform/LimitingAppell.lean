@@ -593,22 +593,14 @@ theorem limitingAppellSquarePolynomial_newton_two
     (d 0 / (n.choose 0 : ℝ)) *
         (((2 * n).descFactorial 4 : ℝ) * d 2 / (n.choose 2 : ℝ)) ≤
       (-((2 * n).descFactorial 2 : ℝ) * d 1 / (n.choose 1 : ℝ)) ^ 2 := by
-  let p := limitingAppellSquarePolynomial d n
-  have hpdeg : p.natDegree ≤ n := limitingAppellSquarePolynomial_natDegree_le d n
-  have hpsplit : p.Splits :=
-    (limitingAppellSquarePolynomial_splits_and_roots_nonneg h).1
-  have hrefsplit : (reflect n p).Splits := Polynomial.Splits.reflect hpsplit hpdeg
-  have hrefdeg : (reflect n p).natDegree ≤ n :=
-    Polynomial.natDegree_reflect_le.trans (max_le le_rfl hpdeg)
+  have hpdeg := limitingAppellSquarePolynomial_natDegree_le d n
   have hnewton := normalized_coeff_left_logConcave_of_splits_natDegree_le
-    hrefdeg hrefsplit
-  rw [coeff_reflect, coeff_reflect, coeff_reflect, revAt_zero,
-    revAt_le (by lia : 1 ≤ n), revAt_le hn] at hnewton
-  dsimp only [p] at hnewton
-  rw [coeff_limitingAppellSquarePolynomial_top,
+    (Polynomial.natDegree_reflect_le.trans (max_le le_rfl hpdeg))
+    (Polynomial.Splits.reflect (limitingAppellSquarePolynomial_splits_and_roots_nonneg h).1 hpdeg)
+  rwa [coeff_reflect, coeff_reflect, coeff_reflect, revAt_zero, revAt_le (by lia : 1 ≤ n),
+    revAt_le hn, coeff_limitingAppellSquarePolynomial_top,
     coeff_limitingAppellSquarePolynomial_next d (by lia),
     coeff_limitingAppellSquarePolynomial_next_two d hn] at hnewton
-  exact hnewton
 
 /-- The first Newton inequality after cancelling its positive combinatorial
 factors. -/

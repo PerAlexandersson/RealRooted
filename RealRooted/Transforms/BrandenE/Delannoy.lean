@@ -268,20 +268,9 @@ theorem map_brandenDelannoy_eq_delannoyVertical : ∀ n : ℕ,
   | zero => simp
   | one => simp
   | more n ih ih_succ =>
-      have hreal' :
-          C ((n + 2 : ℕ) : ℂ) *
-              (brandenDelannoy (n + 2)).map Complex.ofRealHom =
-            (C 2 * X + 1) *
-                (brandenDelannoy (n + 1)).map Complex.ofRealHom +
-              C ((n + 1 : ℕ) : ℂ) *
-                (brandenDelannoy n).map Complex.ofRealHom := by
-        simpa using congrArg (Polynomial.map Complex.ofRealHom)
-          (brandenDelannoy_recurrence n)
-      have hcomplex := delannoyVertical_recurrence n
-      apply mul_left_cancel₀
-        (show C ((n + 2 : ℕ) : ℂ) ≠ 0 by
-          rw [Polynomial.C_ne_zero]
-          exact_mod_cast (by lia : (n + 2 : ℕ) ≠ 0))
+      have h := congrArg (Polynomial.map Complex.ofRealHom) (brandenDelannoy_recurrence n)
+      have hc := delannoyVertical_recurrence n
+      apply mul_left_cancel₀ (C_ne_zero.2 (Nat.cast_ne_zero.2 (by lia : n + 2 ≠ 0)))
       simp_all
 
 /-- Cayley transform of the real Delannoy preimage. -/

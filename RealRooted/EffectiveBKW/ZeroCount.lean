@@ -152,19 +152,12 @@ theorem le_card_roots (hJ : OrdConnected J) {n N K : ℕ} {L : ℤ}
     (hlo : φ b < (L : ℝ) * Real.pi)
     (hhi : ((L : ℝ) + K) * Real.pi < φ a) :
     K ≤ ((P n).roots.toFinset.filter (fun t ↦ t ∈ J)).card := by
-  classical
   obtain ⟨s, hs, hmem, hsign⟩ := h.exists_alternating hJ hn hd hN hc hp ha hb hab hlo hhi
-  have hne : P n ≠ 0 := by
-    intro heq
-    have := hsign 0
-    simp [heq] at this
+  have hne : P n ≠ 0 := fun heq => by simpa [heq] using hsign 0
   obtain ⟨r, hr, hroot⟩ := exists_roots_of_strictAnti_alternating hJ s hs hmem hsign
   rw [← hr]
-  apply Finset.card_le_card
-  intro z hz
-  exact Finset.mem_filter.mpr
-    ⟨Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hne).mpr (hroot z hz).2),
-      (hroot z hz).1⟩
+  exact Finset.card_le_card fun z hz => Finset.mem_filter.2
+    ⟨Multiset.mem_toFinset.2 ((Polynomial.mem_roots hne).2 (hroot z hz).2), (hroot z hz).1⟩
 
 /-- Effective BKW with a closed degree budget. The hypotheses are exactly those of
 `exists_alternating`, together with the degree bound. Every root is real, simple, and

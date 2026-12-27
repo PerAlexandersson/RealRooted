@@ -141,20 +141,15 @@ private lemma model_top (n : ℕ) :
   | succ n ih =>
     have he : (evenModel (n + 1)).natDegree ≤ n + 1 := by
       rw [evenModel_succ]
-      refine (natDegree_add_le _ _).trans (max_le ?_ (by simp))
-      refine (natDegree_add_le _ _).trans (max_le (by lia) ?_)
-      exact natDegree_mul_le.trans (by rw [natDegree_X]; lia)
+      exact natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le
+        (ih.1.1.trans n.le_succ) (natDegree_mul_le.trans (by rw [natDegree_X]; lia))) (by simp)
     have hec : (evenModel (n + 1)).coeff (n + 1) = 1 := by
-      rw [evenModel_succ, coeff_add, coeff_add, coeff_X_mul, ih.2.2,
-        coeff_eq_zero_of_natDegree_lt (ih.1.1.trans_lt (Nat.lt_succ_self n))]
-      simp [coeff_one]
-    have ho : (oddModel (n + 1)).natDegree ≤ n + 1 := by
-      rw [oddModel_succ]
-      exact (natDegree_add_le _ _).trans (max_le he (by lia))
-    have hoc : (oddModel (n + 1)).coeff (n + 1) = 1 := by
-      rw [oddModel_succ, coeff_add, hec,
-        coeff_eq_zero_of_natDegree_lt (ih.2.1.trans_lt (Nat.lt_succ_self n)), add_zero]
-    exact ⟨⟨he, hec⟩, ⟨ho, hoc⟩⟩
+      simp [evenModel_succ, ih.2.2, coeff_one,
+        coeff_eq_zero_of_natDegree_lt (ih.1.1.trans_lt n.lt_succ_self)]
+    refine ⟨⟨he, hec⟩, ?_, ?_⟩
+    · rw [oddModel_succ]
+      exact natDegree_add_le_of_degree_le he (by lia)
+    · simp [oddModel_succ, hec, coeff_eq_zero_of_natDegree_lt (ih.2.1.trans_lt n.lt_succ_self)]
 
 private lemma model_top_row (n : ℕ) :
     (model n).natDegree ≤ n / 2 ∧ (model n).coeff (n / 2) = 1 := by

@@ -198,24 +198,17 @@ theorem listAlternates_getD_bounds :
     ∀ (ss rs : List ℝ), ListAlternates ss rs → ss.length = rs.length →
       (∀ i, i < ss.length → ss.getD i 0 ≤ rs.getD i 0) ∧
       (∀ i, i + 1 < ss.length → rs.getD i 0 ≤ ss.getD (i + 1) 0)
-  | [], [], _, _ => by refine ⟨?_, ?_⟩ <;> (intro i hi; simp at hi)
-  | [], _ :: _, h, _ => by simp [ListAlternates] at h
+  | [], [], _, _ => by simp
+  | [], _ :: _, h, _
   | _ :: _, [], h, _ => by simp [ListAlternates] at h
   | _ :: ss', r :: rs', h, hlen => by
       obtain ⟨hsr, htail⟩ := h
-      have hlen' : ss'.length + 1 = (r :: rs').length := by simpa using hlen
-      obtain ⟨ih1, ih2⟩ := listInterlaces_getD_bounds ss' (r :: rs') htail hlen'
-      refine ⟨?_, ?_⟩
-      · intro i hi
-        match i with
-        | 0 => simpa using hsr
-        | k + 1 =>
-            simpa using ih2 k (by simpa using hi)
-      · intro i hi
-        match i with
-        | 0 => simpa using ih1 0 (by simpa using hi)
-        | k + 1 =>
-            simpa using ih1 (k + 1) (by simpa using hi)
+      obtain ⟨ih1, ih2⟩ :=
+        listInterlaces_getD_bounds ss' (r :: rs') htail (by simpa using hlen)
+      refine ⟨?_, fun i hi => by simpa using ih1 i (by simpa using hi)⟩
+      rintro (_ | k) hi
+      · simpa using hsr
+      · simpa using ih2 k (by simpa using hi)
 
 /-- A pair of coordinate bounds constructs a differ-by-one list interlacing. -/
 theorem listInterlaces_of_getD_bounds :
@@ -303,23 +296,12 @@ lemma listInterlaces_left_le_of_right_le {ss rs : List ℝ} {c : ℝ}
     (hrs : ∀ r ∈ rs, r ≤ c) :
     ∀ s ∈ ss, s ≤ c := by
   induction ss generalizing rs with
-  | nil =>
-      simp
+  | nil => simp
   | cons s ss ih =>
-      cases rs with
-      | nil =>
-          simp [ListInterlaces] at hint
-      | cons r₁ rs' =>
-          cases rs' with
-          | nil =>
-              simp [ListInterlaces] at hint
-          | cons r₂ rs'' =>
-              rcases hint with ⟨_, hs_r₂, htail⟩
-              intro t ht
-              simp only [List.mem_cons] at ht
-              rcases ht with rfl | ht
-              · exact le_trans hs_r₂ (hrs r₂ (by simp))
-              · grind
+      rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs''⟩⟩ <;> simp only [ListInterlaces] at hint
+      obtain ⟨_, hs, htail⟩ := hint
+      exact List.forall_mem_cons.2 ⟨hs.trans (hrs r₂ (by simp)),
+        ih htail fun r hr => hrs r (by simp [hr])⟩
 
 lemma listInterlaces_all_le_getLast {ss rs : List ℝ}
     (hrs_ne : rs ≠ [])

@@ -728,16 +728,8 @@ private theorem meshDifference_tendsto_eval_complexify
       (complexify (meshDifference α a p)).eval z =
         (complexify p).eval z - (a : ℂ) * (complexify q).eval z := by
     simp [meshDifference, complexify, q]
-  have hcoe : Filter.Tendsto (fun k => (lam k : ℂ)) Filter.atTop (nhds 1) :=
-    (Complex.continuous_ofReal.tendsto 1).comp hlam
-  have hconst : Filter.Tendsto (fun _ : ℕ => (complexify p).eval z)
-      Filter.atTop (nhds ((complexify p).eval z)) := tendsto_const_nhds
-  have hlim : Filter.Tendsto
-      (fun k => (complexify p).eval z - (lam k : ℂ) * (complexify q).eval z)
-      Filter.atTop
-      (nhds ((complexify p).eval z - (1 : ℂ) * (complexify q).eval z)) :=
-    hconst.sub (hcoe.mul_const _)
-  simpa [hform] using hlim
+  simp only [hform]
+  exact tendsto_const_nhds.sub (((Complex.continuous_ofReal.tendsto 1).comp hlam).mul_const _)
 
 private theorem eval_complexify_comp_X_sub_C (p : ℝ[X]) (β : ℝ) (z : ℂ) :
     (complexify (p.comp (X - C β))).eval z =

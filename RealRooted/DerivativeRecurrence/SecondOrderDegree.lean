@@ -82,19 +82,13 @@ theorem monic_of_second_order_derivative
     (hcancel : ∀ n, b n - a * ((n : ℝ) + 1) = 1) (n : ℕ) :
     (P n).Monic := by
   have hdegree := natDegree_of_second_order_derivative P a c b h0 h1 hrec hcancel
-  change (P n).coeff (P n).natDegree = 1
-  rw [hdegree n]
+  rw [Monic.def, leadingCoeff, hdegree n]
   induction n using Nat.twoStepInduction with
   | zero => simp [h0]
   | one => simp [h1, coeff_one]
   | more n _ ih =>
-      have habove₁ : (P (n + 1)).coeff (n + 1 + 1) = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by rw [hdegree]; lia)
-      have habove₀ : (P n).coeff (n + 1) = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by rw [hdegree]; lia)
-      rw [second_order_derivative_coeff_succ_succ P a c b hrec, habove₁, habove₀]
-      simpa only [Nat.cast_add, Nat.cast_one, hcancel n, mul_zero, zero_add, add_zero,
-        one_mul] using ih
+      simpa [second_order_derivative_coeff_succ_succ P a c b hrec, hcancel n,
+        coeff_eq_zero_of_natDegree_lt, hdegree] using ih
 
 /-- Nonvanishing consequence of `second_order_derivative_top_and_above`. -/
 theorem ne_zero_of_second_order_derivative
