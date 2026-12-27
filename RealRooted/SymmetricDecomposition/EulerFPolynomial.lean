@@ -363,20 +363,13 @@ theorem forall_intervalEulerOperator_roots_mem_Icc_iff
       ∀ r ∈ ((C a - C (n : ℝ) * X) * p +
         X * (1 + X) * p.derivative).roots, r ∈ Icc (-1 : ℝ) 0) ↔
       0 ≤ a ∨ a ≤ -(n : ℝ) := by
-  constructor
-  · intro hall
-    by_contra ha
-    have ha0 : a < 0 := lt_of_not_ge (not_or.mp ha).1
-    have han : -(n : ℝ) < a := lt_of_not_ge (not_or.mp ha).2
-    obtain ⟨p, hps, hpdeg, hppos, hproots, hF0, hFroot⟩ :=
-      exists_intervalEulerOperator_root_one hn han ha0
-    have hmem : (1 : ℝ) ∈ ((C a - C (n : ℝ) * X) * p +
-        X * (1 + X) * p.derivative).roots :=
-      (Polynomial.mem_roots hF0).mpr hFroot
-    have hbad := hall p hps hpdeg hppos hproots 1 hmem
-    norm_num at hbad
-  · intro ha p hps hpdeg hppos hproots
-    exact intervalEulerOperator_roots_mem_Icc
-      hps hpdeg hppos hproots ha
+  refine ⟨fun hall => ?_, fun ha p hps hpdeg hppos hproots =>
+    intervalEulerOperator_roots_mem_Icc hps hpdeg hppos hproots ha⟩
+  by_contra ha
+  push Not at ha
+  obtain ⟨p, hps, hpdeg, hppos, hproots, hF0, hFroot⟩ :=
+    exists_intervalEulerOperator_root_one hn ha.2 ha.1
+  have := hall p hps hpdeg hppos hproots 1 ((Polynomial.mem_roots hF0).mpr hFroot)
+  norm_num at this
 
 end RealRooted

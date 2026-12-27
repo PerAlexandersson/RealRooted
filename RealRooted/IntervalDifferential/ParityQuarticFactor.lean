@@ -85,22 +85,16 @@ theorem exists_even_quartic_divisor_of_parity (q : ℝ[X])
     ∃ k p : ℝ, (X ^ 4 + C k * X ^ 2 + C p : ℝ[X]) ∣ q := by
   rcases hparity with heven | hodd
   · have hrepr := eq_expand_contract_of_even q heven
-    have hhalf : 2 ≤ (contract 2 q).natDegree := by
+    obtain ⟨k, p, hfactor⟩ := exists_quartic_dvd_expand (contract 2 q) (by
       rw [hrepr, natDegree_expand] at hdeg
-      lia
-    obtain ⟨k, p, hfactor⟩ := exists_quartic_dvd_expand (contract 2 q) hhalf
+      lia)
     exact ⟨k, p, by rwa [hrepr]⟩
   · have hrepr := eq_X_mul_expand_contract_of_odd q hodd
-    have hhalf : 2 ≤ (contract 2 q.divX).natDegree := by
+    obtain ⟨k, p, hfactor⟩ := exists_quartic_dvd_expand (contract 2 q.divX) (by
       rw [hrepr] at hdeg
-      have hupper := natDegree_mul_le
-        (p := (X : ℝ[X])) (q := expand ℝ 2 (contract 2 q.divX))
-      rw [natDegree_X, natDegree_expand] at hupper
-      lia
-    obtain ⟨k, p, hfactor⟩ := exists_quartic_dvd_expand (contract 2 q.divX) hhalf
-    obtain ⟨s, hs⟩ := hfactor
-    refine ⟨k, p, ?_⟩
-    rw [hrepr, hs]
-    exact ⟨X * s, by ring⟩
+      have := hdeg.trans natDegree_mul_le
+      rw [natDegree_X, natDegree_expand] at this
+      lia)
+    exact ⟨k, p, hrepr ▸ hfactor.mul_left X⟩
 
 end RealRooted.IntervalDifferential

@@ -107,7 +107,7 @@ theorem exp_schurGrid_pow (n j : ℕ) :
       Complex.exp (((-((j : ℝ) * Real.pi / (n + 2)) : ℝ) : ℂ) * Complex.I) ^ (n + 2) =
         (-1 : ℂ) ^ j := by
   have hn : (n : ℂ) + 2 ≠ 0 := by exact_mod_cast (show (n : ℝ) + 2 ≠ 0 by positivity)
-  constructor
+  refine (fun h1 => ⟨h1, ?_⟩) ?_
   · rw [← Complex.exp_nat_mul]
     have he : (n + 2 : ℂ) *
         ((((j : ℝ) * Real.pi / (n + 2) : ℝ) : ℂ) * Complex.I) =
@@ -116,14 +116,8 @@ theorem exp_schurGrid_pow (n j : ℕ) :
       field_simp
     simp only [Nat.cast_add, Nat.cast_ofNat]
     rw [he, Complex.exp_nat_mul, Complex.exp_pi_mul_I]
-  · rw [← Complex.exp_nat_mul]
-    have he : (n + 2 : ℂ) *
-        (((-((j : ℝ) * Real.pi / (n + 2)) : ℝ) : ℂ) * Complex.I) =
-        (j : ℂ) * (-(Real.pi * Complex.I)) := by
-      push_cast
-      field_simp
-    simp only [Nat.cast_add, Nat.cast_ofNat]
-    rw [he, Complex.exp_nat_mul, Complex.exp_neg_pi_mul_I]
+  · rw [Complex.ofReal_neg, neg_mul, Complex.exp_neg, inv_pow, h1, ← inv_pow, inv_neg,
+      inv_one]
 
 /-- The exact Schur sign identity on the angle grid. All grid variables are distinct
 when `|a| < 1 < |c|`, so this is also the regular bialternant evaluation of `s_(n,n)`. -/

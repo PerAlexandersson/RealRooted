@@ -177,20 +177,15 @@ theorem forall_eq_C_mul_pow_of_rec3 {P : ℕ → ℝ[X]} {F q : ℝ[X]} {e : ℕ
     (h1 : ∃ c : ℝ, P 1 = C c * (F * q ^ (1 + e)))
     (h2 : ∃ c : ℝ, P 2 = C c * (F * q ^ (2 + e))) :
     ∀ m, ∃ c : ℝ, P m = C c * (F * q ^ (m + e)) := by
-  have key : ∀ m, (∃ c : ℝ, P m = C c * (F * q ^ (m + e))) ∧
-      (∃ c : ℝ, P (m + 1) = C c * (F * q ^ (m + 1 + e))) ∧
-      ∃ c : ℝ, P (m + 2) = C c * (F * q ^ (m + 2 + e)) := by
+  let A (m : ℕ) : Prop := ∃ c : ℝ, P m = C c * (F * q ^ (m + e))
+  have key : ∀ m, A m ∧ A (m + 1) ∧ A (m + 2) := by
     intro m
     induction m with
     | zero => exact ⟨h0, h1, h2⟩
     | succ m ih =>
         obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨d, hd⟩⟩ := ih
-        refine ⟨⟨b, hb⟩, ⟨d, by rw [show m + 1 + 1 = m + 2 by lia, hd]⟩,
-          ⟨α m * d + β m * b + γ m * a, ?_⟩⟩
-        rw [show m + 1 + 2 = m + 3 by lia, hrec, ha, hb, hd,
-          show m + 3 + e = m + e + 3 by lia, show m + 2 + e = m + e + 2 by lia,
-          show m + 1 + e = m + e + 1 by lia]
-        simp only [map_add, map_mul]
+        refine ⟨⟨b, hb⟩, ⟨d, hd⟩, ⟨α m * d + β m * b + γ m * a, ?_⟩⟩
+        simp only [map_add, map_mul, hrec, ha, hb, hd]
         ring
   exact fun m => (key m).1
 

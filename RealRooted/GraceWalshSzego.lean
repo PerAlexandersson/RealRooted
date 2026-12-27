@@ -320,23 +320,18 @@ theorem exists_eval_const_eq_of_mem_closedBall {n : ℕ} {P : MvPolynomial (Fin 
     ∃ w ∈ Metric.closedBall c r, MvPolynomial.eval (fun _ => w) P = MvPolynomial.eval ζ P := by
   set v := MvPolynomial.eval ζ P
   set q : ℂ[X] := diagonalProjection n P - Polynomial.C v
-  have hroot : ∀ z, q.IsRoot z ↔ MvPolynomial.eval (fun _ => z) P = v := by
-    intro z; simp [q, eval_diagonalProjection, sub_eq_zero]
+  have hroot : ∀ z, q.IsRoot z ↔ MvPolynomial.eval (fun _ => z) P = v := fun z => by
+    simp [q, eval_diagonalProjection, sub_eq_zero]
   by_cases hq : q = 0
   · exact ⟨c, Metric.mem_closedBall_self hr, (hroot c).1 (by simp [hq])⟩
   obtain ⟨z, hz, hS⟩ := exists_isRoot_forall_mem hq
     (S := fun k : ℕ => Metric.ball c (r + 1 / (k + 1)))
     (fun k l hkl => Metric.ball_subset_ball (by gcongr))
-    (fun k => by
-      obtain ⟨w, hw, h⟩ := exists_eval_const_eq_of_mem_ball hsym hma
-        (by positivity : 0 < r + 1 / ((k : ℝ) + 1))
-        fun i => Metric.closedBall_subset_ball (lt_add_of_pos_right r (by positivity)) (hζ i)
-      exact ⟨w, hw, (hroot w).2 h⟩)
-  refine ⟨z, ?_, (hroot z).1 hz⟩
-  rw [Metric.mem_closedBall]
-  refine le_of_forall_pos_lt_add fun ε hε => ?_
-  obtain ⟨k, hk⟩ := exists_nat_one_div_lt hε
-  linarith [Metric.mem_ball.1 (hS k)]
+    (fun k => (exists_eval_const_eq_of_mem_ball hsym hma (by positivity : 0 < r + 1 / ((k : ℝ) + 1))
+      fun i => Metric.closedBall_subset_ball (lt_add_of_pos_right r (by positivity)) (hζ i)).imp
+        fun w hw => ⟨hw.1, (hroot w).2 hw.2⟩)
+  refine ⟨z, Metric.mem_closedBall.2 (le_of_forall_pos_lt_add fun ε hε => ?_), (hroot z).1 hz⟩
+  exact (exists_nat_one_div_lt hε).elim fun k hk => by linarith [Metric.mem_ball.1 (hS k)]
 
 /-- **Grace–Walsh–Szegő coincidence theorem**, closed half-planes
 `{z | 0 ≤ ((z - b) / a).im}`. -/

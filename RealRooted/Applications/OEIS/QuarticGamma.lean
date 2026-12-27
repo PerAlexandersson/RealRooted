@@ -369,15 +369,10 @@ theorem gammaPolynomial_strictInterl_succ {a b : ℝ}
     simp only [gammaPolynomial]
     compute_degree
   | n + 2 =>
-    have hp := (hasNonnegCoeffs_gammaPolynomial ha hb (n + 2)).pos_leadingCoeff
-      (gammaPolynomial_ne_zero a b (n + 2))
-    have hq := (hasNonnegCoeffs_gammaPolynomial ha hb (n + 3)).pos_leadingCoeff
-      (gammaPolynomial_ne_zero a b (n + 3))
-    rw [gammaPolynomial_add_two_eq] at hp
-    rw [show n + 3 = (n + 1) + 2 by lia, gammaPolynomial_add_two_eq] at hq
-    rw [gammaPolynomial_add_two_eq, show n + 2 + 1 = (n + 1) + 2 by lia,
-      gammaPolynomial_add_two_eq]
-    exact strictInterl_of_allComboRealRooted_of_wronskian_nonneg hq hp
+    have h (k : ℕ) := (hasNonnegCoeffs_gammaPolynomial ha hb (k + 2)).pos_leadingCoeff
+      (gammaPolynomial_ne_zero a b (k + 2))
+    simp only [gammaPolynomial_add_two_eq] at h ⊢
+    exact strictInterl_of_allComboRealRooted_of_wronskian_nonneg (h (n + 1)) (h n)
       (allComboRealRooted_quadraticGamma hb hab n).comm
       (wronskian_quadraticGamma_nonneg ha hb hab n)
 

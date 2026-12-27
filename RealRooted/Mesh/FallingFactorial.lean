@@ -506,21 +506,16 @@ private theorem forwardDifference_of_meshGE {q : ℝ[X]} (hmesh : q.MeshGE 1) (h
       (forwardDifference q).MeshGE 1 ∧ HasOnlyNonnegRoots (forwardDifference q) := by
   obtain ⟨m, hm⟩ : ∃ m, q.natDegree = m + 1 := ⟨q.natDegree - 1, by lia⟩
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hq0) with hneg | hpos
-  · have hq' : HasPosLeadingCoeff (C (-1) * q) := by
-      unfold HasPosLeadingCoeff
-      rw [leadingCoeff_mul, leadingCoeff_C]
-      linarith
-    have hm' : (C (-1) * q).natDegree = m + 1 := by rw [natDegree_C_mul (by norm_num), hm]
-    obtain ⟨h1, h2, h3, h4⟩ := forwardDifference_of_posLeadingCoeff hq' hm'
+  · obtain ⟨h1, h2, h3, h4⟩ := forwardDifference_of_posLeadingCoeff (m := m)
+      (by simpa [HasPosLeadingCoeff] using hneg : HasPosLeadingCoeff (C (-1) * q))
+      (by rw [natDegree_C_mul (by norm_num), hm])
       ((Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).2 hmesh)
       ((HasOnlyNonnegRoots.C_mul_iff (by norm_num) _).2 hnn)
     rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul] at h1 h2 h3 h4
-    refine ⟨?_, by rw [natDegree_C_mul (by norm_num)] at h1; lia,
+    exact ⟨fun h0 => by simp [h0, HasPosLeadingCoeff] at h2,
+      by rw [natDegree_C_mul (by norm_num)] at h1; lia,
       (Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).1 h3,
       (HasOnlyNonnegRoots.C_mul_iff (by norm_num) _).1 h4⟩
-    intro h0
-    rw [h0, mul_zero] at h2
-    exact h2.ne_zero rfl
   · obtain ⟨h1, h2, h3, h4⟩ := forwardDifference_of_posLeadingCoeff hpos hm hmesh hnn
     exact ⟨h2.ne_zero, by lia, h3, h4⟩
 

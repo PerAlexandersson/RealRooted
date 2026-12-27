@@ -358,23 +358,13 @@ private theorem exists_splitsAt (n : ℕ) (hn : 2 ≤ n) (σ : Perm (Fin n))
   let f : ℕ → ℕ := fun i => if h : i < n then (σ ⟨i, h⟩).val else 0
   have hf : ∀ i : Fin n, f i.val = (σ i).val := fun i => by simp [f, i.isLt]
   obtain ⟨m, hm, hmn, hs⟩ := main_aux f n hn
-    (fun i j hi hj h => by
-      have e1 : f i = (σ ⟨i, hi⟩).val := hf ⟨i, hi⟩
-      have e2 : f j = (σ ⟨j, hj⟩).val := hf ⟨j, hj⟩
-      have : σ ⟨i, hi⟩ = σ ⟨j, hj⟩ := Fin.ext (by lia)
-      simpa using σ.injective this)
+    (fun i j hi hj h => by simpa [f, hi, hj, Fin.val_inj] using h)
     (fun i j k l a b c d => by
-      have := h1 ⟨i, by lia⟩ ⟨j, by lia⟩ ⟨k, by lia⟩ ⟨l, d⟩ a b c
-      simpa [Fin.lt_def, ← hf] using this)
+      simpa [Fin.lt_def, ← hf] using h1 ⟨i, by lia⟩ ⟨j, by lia⟩ ⟨k, by lia⟩ ⟨l, d⟩ a b c)
     (fun i j k l a b c d => by
-      have := h2 ⟨i, by lia⟩ ⟨j, by lia⟩ ⟨k, by lia⟩ ⟨l, d⟩ a b c
-      simpa [Fin.lt_def, ← hf] using this)
-  refine ⟨m, hm, hmn, ?_⟩
-  rcases hs with hs | hs
-  · exact Or.inl fun i j hi hj => by
-      have := hs i j hi hj j.isLt; rw [hf, hf] at this; exact this
-  · exact Or.inr fun i j hi hj => by
-      have := hs i j hi hj j.isLt; rw [hf, hf] at this; exact this
+      simpa [Fin.lt_def, ← hf] using h2 ⟨i, by lia⟩ ⟨j, by lia⟩ ⟨k, by lia⟩ ⟨l, d⟩ a b c)
+  exact ⟨m, hm, hmn, hs.imp (fun hs i j hi hj => by simpa [hf] using hs i j hi hj j.isLt)
+    fun hs i j hi hj => by simpa [hf] using hs i j hi hj j.isLt⟩
 
 
 /-- A separable permutation of length at least two has a proper direct-sum or skew-sum cut.

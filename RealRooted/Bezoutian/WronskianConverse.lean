@@ -331,19 +331,13 @@ lemma exists_root_above_max_of_wronskian_pos {n : ℕ} (hn : n ≠ 0)
   set k : Fin n := ⟨n - 1, Nat.sub_lt (Nat.pos_of_ne_zero hn) Nat.one_pos⟩
   have hsign : 0 < p.eval (r k) * (-1) ^ (n - (n - 1)) :=
     sign_p_at_root_of_wronskian_pos' hq_pos hq_deg hW r hr_mono hr_roots k
-  have : n - (n - 1) = 1 := by lia
-  rw [this, pow_one] at hsign
-  have : p.eval (r k) < 0 := by simp_all
-  have h_tendsto_top : Filter.Tendsto (fun x ↦ p.eval x) Filter.atTop Filter.atTop := by
-    apply Polynomial.tendsto_atTop_of_leadingCoeff_nonneg
-    · rw [← Polynomial.natDegree_pos_iff_degree_pos, hp_deg]
-      exact Nat.succ_pos n
-    · exact hp_pos.le
-  obtain ⟨x, hx₁, hx₂⟩ := (Filter.Eventually.and
-    (Filter.eventually_gt_atTop (r k))
-    (h_tendsto_top.eventually_gt_atTop 0)).exists
+  rw [show n - (n - 1) = 1 by lia, pow_one] at hsign
+  obtain ⟨x, hx₁, hx₂⟩ := ((Filter.eventually_gt_atTop (r k)).and
+    ((tendsto_atTop_of_leadingCoeff_nonneg
+      (natDegree_pos_iff_degree_pos.mp (by lia : 0 < p.natDegree))
+      hp_pos.le).eventually_gt_atTop 0)).exists
   obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hx₁.le p.continuous.continuousOn
-    (Set.mem_Ioo.mpr ⟨this, hx₂⟩)
+    ⟨by linarith, hx₂⟩
   exact ⟨c, hc0, hc.1⟩
 
 lemma apply_lt_of_card_lt_le {m : ℕ} {t : Fin m → ℝ} (ht : StrictMono t) {c : ℝ}

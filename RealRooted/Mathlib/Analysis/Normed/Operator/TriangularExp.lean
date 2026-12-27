@@ -48,25 +48,14 @@ private lemma exp_mulVec_of_mulVec_eq_zero (X : Matrix m m ℝ) (v : m → ℝ)
     (h : X *ᵥ v = 0) :
     NormedSpace.exp X *ᵥ v = v := by
   rw [NormedSpace.exp_eq_tsum ℝ]
-  have hs := NormedSpace.expSeries_summable' (𝕂 := ℝ) X
-  let L : Matrix m m ℝ →ₗ[ℝ] (m → ℝ) :=
-    { toFun := fun M => M *ᵥ v
-      map_add' := fun _ _ => Matrix.add_mulVec _ _ _
-      map_smul' := fun _ _ => Matrix.smul_mulVec _ _ _ }
-  have := (hs.hasSum.map L (LinearMap.continuous_of_finiteDimensional L)).tsum_eq
-  calc
-    L (∑' n : ℕ, (n.factorial : ℝ)⁻¹ • X ^ n) =
-        ∑' n : ℕ, L ((n.factorial : ℝ)⁻¹ • X ^ n) := by
-      change L _ = ∑' n : ℕ,
-        (⇑L ∘ fun k : ℕ => (k.factorial : ℝ)⁻¹ • X ^ k) n
-      exact this.symm
-    _ = v := by
-      rw [tsum_eq_single 0]
-      · simp [L]
-      · intro k hk
-        obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
-        simp only [L, LinearMap.coe_mk, AddHom.coe_mk, Matrix.smul_mulVec,
-          pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_zero, smul_zero]
+  let L : Matrix m m ℝ →L[ℝ] (m → ℝ) :=
+    LinearMap.toContinuousLinearMap ((Matrix.mulVecBilin ℝ ℝ).flip v)
+  change L _ = v
+  rw [L.map_tsum (NormedSpace.expSeries_summable' (𝕂 := ℝ) X), tsum_eq_single 0]
+  · simp [L]
+  · intro k hk
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+    simp [L, pow_succ, h]
 
 private theorem norm_one_add_smul_le (M : Matrix m m ℝ) (c h : ℝ) (hh : 0 ≤ h)
     (hch : c * h ≤ 1)

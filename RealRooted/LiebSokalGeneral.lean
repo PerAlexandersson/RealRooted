@@ -261,15 +261,10 @@ private theorem fold_coordinateDiagonalOperator_zero_or_stable
   induction l generalizing P with
   | nil => exact Or.inr hP
   | cons i l ih =>
-      rw [List.foldl_cons]
-      have hseq := BorceaBranden.isPFMultiplierSequence_descFactorial (kappa i)
-      have hstep :=
-        BorceaBranden.IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability
-          hseq (P.degreeOf i) i le_rfl hP
-      rcases hstep with hzero | hstable
-      · left
-        rw [hzero, fold_coordinateDiagonalOperator_zero]
-      · exact ih hstable
+    refine (BorceaBranden.IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability
+      (BorceaBranden.isPFMultiplierSequence_descFactorial (kappa i)) (P.degreeOf i) i le_rfl
+      hP).elim (fun hzero => Or.inl ?_) ih
+    rw [List.foldl_cons, hzero, fold_coordinateDiagonalOperator_zero]
 
 private theorem descFactorialScale_zero_or_stable
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ)

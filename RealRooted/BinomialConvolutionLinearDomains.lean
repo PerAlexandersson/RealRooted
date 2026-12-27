@@ -124,18 +124,11 @@ theorem forall_isRealRootedIn_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A)
     (∀ p : ℝ[X], IsRealRootedIn J p → IsRealRootedIn univ
       (derivProductPowMap (C A * X ^ 2 + C B * X + C D) (assocCoeff θ⁻¹ A) X p)) ↔
       J ⊆ {r | A * r ^ 2 + B * r + D ≤ (B ^ 2 - 4 * A * D) / (4 * θ)} := by
-  have hdomain : (J ⊆ {r | A * r ^ 2 + B * r + D ≤ (B ^ 2 - 4 * A * D) / (4 * θ)}) ↔
-      J ⊆ {r | 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D} := by
-    constructor
-    · intro h r hr
-      have hd := (le_div_iff₀ (by positivity : 0 < 4 * θ)).mp (h hr)
-      change 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D
-      nlinarith
-    · intro h r hr
-      apply (le_div_iff₀ (by positivity : 0 < 4 * θ)).mpr
-      have hd := h hr
-      change 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D at hd
-      nlinarith
+  have hdomain : {r | A * r ^ 2 + B * r + D ≤ (B ^ 2 - 4 * A * D) / (4 * θ)} =
+      {r | 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D} := by
+    ext r
+    simp only [Set.mem_ofPred_eq]
+    rw [le_div_iff₀ (by positivity), mul_comm]
   rw [hdomain, ← forall_splits_iff hθ hA J]
   refine ⟨fun h p hp => (h p hp).splits, fun h p hp => ?_⟩
   have hc : (C A * X ^ 2 + C B * X + C D : ℝ[X]).coeff 2 = A := by simp

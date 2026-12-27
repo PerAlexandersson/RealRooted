@@ -172,20 +172,15 @@ private theorem exists_zero_Ico_of_pos {ι : Type*} [Fintype ι]
   by_contra hn
   have hnonneg : ∀ i, 0 ≤ f (t i) := by
     intro i
-    by_contra hi
-    have hi' : f (t i) < 0 := lt_of_not_ge hi
-    by_cases hit : t i ≤ t k
-    · obtain ⟨x, hx, hfx⟩ := intermediate_value_Icc hit
-        (hf.mono (Icc_subset_Icc (ht i).1 (ht k).2)) ⟨hi'.le, hfk.le⟩
-      exact hn ⟨x, ⟨(ht i).1.trans hx.1, hx.2.trans_lt hkb⟩, hfx⟩
-    · have hki : t k ≤ t i := le_of_not_ge hit
-      obtain ⟨x, hx, hfx⟩ := intermediate_value_Ico' hki
-        (hf.mono (Icc_subset_Icc (ht k).1 (ht i).2)) ⟨hi', hfk.le⟩
-      exact hn ⟨x, ⟨(ht k).1.trans hx.1, hx.2.trans_le (ht i).2⟩, hfx⟩
-  have hpos : 0 < ∑ i, w i * f (t i) :=
-    sum_pos' (fun i _ => mul_nonneg (hw i) (hnonneg i))
-      ⟨k, mem_univ k, mul_pos hk hfk⟩
-  linarith
+    by_contra! hi
+    obtain ⟨x, hx, hfx⟩ := intermediate_value_uIcc (hf.mono (uIcc_subset_Icc (ht i) (ht k)))
+      (mem_uIcc.2 (Or.inl ⟨hi.le, hfk.le⟩))
+    refine hn ⟨x, ⟨(uIcc_subset_Icc (ht i) (ht k) hx).1, ?_⟩, hfx⟩
+    rcases mem_uIcc.1 hx with ⟨-, h⟩ | ⟨-, h⟩
+    · exact h.trans_lt hkb
+    · exact lt_of_lt_of_le (lt_of_le_of_ne h (fun e => hi.ne (e ▸ hfx))) (ht i).2
+  exact (sum_pos' (fun i _ => mul_nonneg (hw i) (hnonneg i))
+    ⟨k, mem_univ k, mul_pos hk hfk⟩).ne' hzero
 
 /-- A zero finite positive average has a zero before the right endpoint if some active
 sample lies before that endpoint. -/
