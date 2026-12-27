@@ -55,25 +55,8 @@ private lemma apply_pairInput {m n : ℕ}
     (M : Fin m → Fin n → ℝ[X] →ₗ[ℝ] ℝ[X])
     {j l : Fin n} (hjl : j ≠ l) (f g : ℝ[X]) (i : Fin m) :
     apply M (pairInput j l f g) i = M i j f + M i l g := by
-  classical
   simp only [apply, pairInput]
-  calc
-    _ = ∑ q, if q = j then M i q f else if q = l then M i q g else 0 :=
-      Finset.sum_congr rfl fun q _ => by
-        split
-        · rfl
-        · split
-          · rfl
-          · exact (M i q).map_zero
-    _ = _ := by
-      rw [show (∑ q, if q = j then M i q f else if q = l then M i q g else 0) =
-          (∑ q, if q = j then M i q f else 0) +
-            ∑ q, if q = l then M i q g else 0 by
-        rw [← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro q _
-        by_cases hqj : q = j <;> simp [hqj, hjl]]
-      simp
+  rw [Finset.sum_eq_add j l hjl] <;> simp +contextual [hjl.symm]
 
 private lemma apply_singleInput {m n : ℕ}
     (M : Fin m → Fin n → ℝ[X] →ₗ[ℝ] ℝ[X])

@@ -376,20 +376,9 @@ protected theorem NodalInsertion.eraseIdx_first_middle
     NodalInsertion
       ([a] ++ middle.eraseIdx 0 ++ post)
       ([a] ++ middle ++ post) := by
-  rw [← List.eraseIdx_append_middle [a] middle post 0 (by lia)]
-  change NodalInsertion
-    (([a] ++ middle ++ post).eraseIdx 1)
-    ([a] ++ middle ++ post)
-  simpa only [List.nil_append, List.length_nil, zero_add,
-    List.append_assoc] using
-    NodalInsertion.eraseIdx_append_middle
-      [] ([a] ++ middle) post 0
-      (by
-        simp only [List.length_append, List.length_singleton]
-        lia)
-      (by simpa using ha)
-      (by simpa using hb)
-      (by simpa using hab)
+  simpa using (NodalInsertion.eraseIdx_succ ([a] ++ middle) 0
+    (by simpa using Nat.succ_le_of_lt hmiddle) (by simpa using ha) (by simpa using hb)
+    (by simpa using hab)).append_context [] post
 
 /-- Deleting the final entry of a middle block is one nodal insertion in
 reverse when its preceding entry and a retained singleton endpoint have

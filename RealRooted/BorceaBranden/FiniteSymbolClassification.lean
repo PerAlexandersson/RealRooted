@@ -280,20 +280,10 @@ theorem algebraicSymbol_stable_of_preserves_of_shiftedBox_ne_zero
       T (shiftedBoxPolynomial κ W) ≠ 0) :
     MvUpperHalfPlaneStable (MvPolynomial.algebraicSymbol κ T) := by
   intro u hu
-  let z : τ → ℂ := fun i => u (Sum.inl i)
-  let W : σ → ℂ := fun i => u (Sum.inr i)
-  have hz : ∀ i, 0 < (z i).im := fun i => hu (Sum.inl i)
-  have hW : ∀ i, 0 < (W i).im := fun i => hu (Sum.inr i)
-  have hout := hT (shiftedBoxPolynomial κ W)
-    (mvUpperHalfPlaneStable_shiftedBoxPolynomial κ W hW)
-  have houtStable : MvUpperHalfPlaneStable
-      (T (shiftedBoxPolynomial κ W)) :=
-    hout.resolve_left (hne W hW)
-  have heval := houtStable z hz
-  rw [← specializeRight_algebraicSymbol κ W T,
-    eval_specializeRight] at heval
-  have hu_eq : Sum.elim z W = u := by funext i; cases i <;> rfl
-  simpa only [hu_eq] using heval
+  have hW : ∀ i, 0 < (u (Sum.inr i)).im := fun i => hu (Sum.inr i)
+  rw [← Sum.elim_comp_inl_inr u, eval_algebraicSymbol_eq_eval_shiftedBoxPolynomial]
+  exact ((hT _ (mvUpperHalfPlaneStable_shiftedBoxPolynomial κ _ hW)).resolve_left
+    (hne _ hW)) _ fun i => hu (Sum.inl i)
 
 /-- The exceptional branch in Borcea--Brändén Theorem 1.1: the operator has a
 one-dimensional representation with a stable spanning polynomial. This also

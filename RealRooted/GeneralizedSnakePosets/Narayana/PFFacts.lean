@@ -40,23 +40,8 @@ theorem affineModifiedNarayanaShiftedInterlacing_modified_zero_one
         narayanaDifference modifiedNarayanaPolynomial m)
       ((C (0 : ℝ) * X + C (1 : ℝ)) * modifiedNarayanaPolynomial m +
         narayanaDifference modifiedNarayanaPolynomial (m + 1)) := by
-  have hbase := affineModifiedNarayanaInterlacing_modified_zero_zero (m := m)
-  have hleft :
-      ((C (0 : ℝ) * X + C (1 : ℝ)) * modifiedNarayanaPolynomial (m - 1) +
-          narayanaDifference modifiedNarayanaPolynomial m) =
-        ((C (0 : ℝ) * X + C (0 : ℝ)) * modifiedNarayanaPolynomial (m - 1) +
-          modifiedNarayanaPolynomial m) := by
-    rw [narayanaDifference]
-    simp
-  have hright :
-      ((C (0 : ℝ) * X + C (1 : ℝ)) * modifiedNarayanaPolynomial m +
-          narayanaDifference modifiedNarayanaPolynomial (m + 1)) =
-        ((C (0 : ℝ) * X + C (0 : ℝ)) * modifiedNarayanaPolynomial m +
-          modifiedNarayanaPolynomial (m + 1)) := by
-    rw [narayanaDifference]
-    simp only [Nat.add_sub_cancel]
-    simp
-  rwa [hleft, hright]
+  simpa [narayanaDifference] using
+    affineModifiedNarayanaInterlacing_modified_zero_zero (m := m)
 
 /-- The coefficient-side modified Narayana family also satisfies
 `P_0 = 1` and `N_{n+1} = X * P_n`. -/

@@ -68,24 +68,19 @@ theorem abs_le_coefficientMagnitudeBound_of_mem_realRootedLevels
     (hs : (((φ.map Complex.ofRealHom).derivative.cauchyBound : NNReal) : ℝ) ≤ s)
     (hy : y ∈ realRootedLevels φ) :
     |y| ≤ coefficientMagnitudeBound (φ.map Complex.ofRealHom) s := by
+  have e (q : ℝ[X]) (t : ℝ) : (q.map Complex.ofRealHom).eval (t : ℂ) = ((q.eval t : ℝ) : ℂ) :=
+    eval_map_apply Complex.ofRealHom t
   have hcrit (t : ℝ) (ht : (φ - C y).derivative.IsRoot t) : |t| ≤ s := by
     have ht' : (φ.map Complex.ofRealHom).derivative.IsRoot (t : ℂ) := by
-      rw [derivative_sub, derivative_C, sub_zero] at ht
-      rw [derivative_map]
-      change (φ.derivative.map Complex.ofRealHom).eval (Complex.ofRealHom t) = 0
-      rw [eval_map_apply, ht.eq_zero, map_zero]
-    have hn := ht'.norm_lt_cauchyBound (derivative_ne_zero.mpr (by
-      rw [natDegree_map]; lia))
-    have hr : ‖(t : ℂ)‖ <
-        ((φ.map Complex.ofRealHom).derivative.cauchyBound : ℝ) := hn
+      simpa [derivative_map, IsRoot, e] using ht
+    have hr : ‖(t : ℂ)‖ < ((φ.map Complex.ofRealHom).derivative.cauchyBound : ℝ) :=
+      ht'.norm_lt_cauchyBound (derivative_ne_zero.mpr (by simpa using (by lia : φ.natDegree ≠ 0)))
     simpa only [Complex.norm_real, Real.norm_eq_abs] using hr.le.trans hs
   obtain ⟨t, ht, hts⟩ := exists_root_abs_le_of_critical_bound hy
     (by rwa [natDegree_sub_C]) hcrit
-  have hvalue : φ.eval t = y := by simpa only [IsRoot, eval_sub, eval_C, sub_eq_zero] using ht
   have hb := norm_eval_le_coefficientMagnitudeBound (φ.map Complex.ofRealHom)
-    (z := (t : ℂ)) (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hts)
-  change ‖(φ.map Complex.ofRealHom).eval (Complex.ofRealHom t)‖ ≤ _ at hb
-  rwa [eval_map_apply, Complex.ofRealHom_eq_coe, hvalue, Complex.norm_real, Real.norm_eq_abs] at hb
+    (z := (t : ℂ)) (by simpa using hts)
+  simpa [e, show φ.eval t = y by simpa [sub_eq_zero] using ht] using hb
 
 /-- Every level beyond the code's critical-value bound has a nonreal preimage,
 including real levels outside the bounded interval of real-rooted levels. -/

@@ -32,19 +32,11 @@ theorem abs_lt_of_gap_recurrence_of_contract {S : ℕ → ℝ} {s : ℕ} {u v A 
     rw [quadratic_isSolution_iff]
     intro k
     convert hS (N % s + k * s) using 1 <;> dsimp [E] <;> congr 1 <;> ring
-  have h0 : |E 0| ≤ A := by
-    dsimp [E]
-    simp only [zero_mul, add_zero]
-    exact hseed _ (by have := Nat.mod_lt N hs0; lia)
-  have h1 : |E 1| ≤ A := by
-    dsimp [E]
-    simp only [one_mul]
-    exact hseed _ (by have := Nat.mod_lt N hs0; lia)
-  have hdiv : 2 ≤ N / s := (Nat.le_div_iff_mul_le hs0).mpr hN
-  have hbound := abs_lt_of_quadratic_of_abs_add_lt_one hE huv hA h0 h1 hdiv
-  have hmod : N % s + N / s * s = N := by simpa only [Nat.mul_comm] using Nat.mod_add_div N s
-  change |S (N % s + N / s * s)| < A at hbound
-  rwa [hmod] at hbound
+  have hlt := Nat.mod_lt N hs0
+  have h0 : |E 0| ≤ A := by simpa [E] using hseed (N % s) (by lia)
+  have h1 : |E 1| ≤ A := by simpa [E] using hseed (N % s + s) (by lia)
+  simpa [E, Nat.mod_add_div'] using abs_lt_of_quadratic_of_abs_add_lt_one hE huv hA h0 h1
+    ((Nat.le_div_iff_mul_le hs0).mpr hN)
 
 /-- A normalized oscillatory solution plus a perturbation contracting on residue
 classes has the expected strict sign at every interior integer-pi node. -/
