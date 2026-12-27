@@ -33,17 +33,13 @@ private theorem strictInterl_mul_add_mul_of_eval_nonpos_of_pos {f g a b : ℝ[X]
     (hdeg_hi : (a * f + b * g).natDegree ≤ f.natDegree + 1)
     (hb : ∀ r, f.IsRoot r → b.eval r ≤ 0) :
     StrictInterl f (a * f + b * g) := by
-  have h := strictInterl_mul_add_sum_mul_of_combined_flux_of_pos hf_pos hgf.2.1.2
-    (s := ({0} : Finset Unit)) (b := fun _ : Unit ↦ b) (g := fun _ : Unit ↦ g)
-    (fun i hi ↦ by simpa using hgf)
-    (fun i hi ↦ by simpa using hg_pos)
+  simpa using strictInterl_mul_add_sum_mul_of_combined_flux_of_pos hf_pos hgf.2.1.2 (a := a)
+    (s := {0}) (b := fun _ : Unit ↦ b) (g := fun _ ↦ g) (fun _ _ ↦ hgf) (fun _ _ ↦ hg_pos)
     (fun r hr ↦ by
-      simp only [Finset.sum_singleton, eval_mul]
       simpa [mul_assoc] using mul_nonpos_of_nonpos_of_nonneg (hb r hr)
         (hgf.eval_mul_eval_derivative_nonneg hg_pos hf_pos hr))
-    (fun i hi r hr _ ↦ by simpa using hb r hr)
-    (by simpa using hF_pos) (by simpa using hdeg_lo) (by simpa using hdeg_hi)
-  simpa using h
+    (fun _ _ r hr _ ↦ hb r hr) (by simpa using hF_pos) (by simpa using hdeg_lo)
+    (by simpa using hdeg_hi)
 
 /-- **Liu--Wang criterion** (Liu--Wang 2007, Theorem 2.1).  Let `g ≪ f` (`StrictInterl g f`,
 of either degree shape) with `g` of positive leading coefficient, and let

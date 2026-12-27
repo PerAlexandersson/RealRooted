@@ -205,16 +205,11 @@ theorem strictInterl_of_uniform_perturbation (b : ℕ →₀ ℝ) (R : ℝ)
   have hRpos : 0 < R := by linarith
   apply strictInterl_of_circleNonneg b R hRpos
   apply circleNonneg_of_weighted_abs_sum b R hRpos
-  rw [hb]
   have hs : R * (∑ k ∈ b.support.erase 1, (k : ℝ) * |b k| * R ^ k) =
       ∑ k ∈ b.support.erase 1, (k : ℝ) * |b k| * R ^ (k + 1) := by
     rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [pow_succ]
-    ring_nf
-  have hi : R * R⁻¹ = 1 := mul_inv_cancel₀ hRpos.ne'
-  apply (mul_le_mul_iff_right₀ hRpos).mp
+    exact Finset.sum_congr rfl fun k _ => by ring
+  rw [hb, inv_le_iff_one_le_mul₀' hRpos]
   nlinarith
 
 end RealRooted.Toeplitz.Circle

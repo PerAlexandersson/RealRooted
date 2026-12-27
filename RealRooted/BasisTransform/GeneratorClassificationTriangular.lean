@@ -43,20 +43,14 @@ theorem sub_one_mem_degreeLT
     (hT : ∀ n ≤ N, (T (X ^ n)).Monic ∧ (T (X ^ n)).natDegree = n)
     {n : ℕ} (hn : n ≤ N) {p : ℝ[X]} (hp : p ∈ degreeLT ℝ (n + 1)) :
     (T - 1) p ∈ degreeLT ℝ n := by
-  have hpdeg : p.natDegree ≤ n := by
-    by_cases hp0 : p = 0
-    · simp [hp0]
-    · have hdeg := mem_degreeLT.mp hp
-      rw [degree_eq_natDegree hp0] at hdeg
-      exact Nat.le_of_lt_succ (WithBot.coe_lt_coe.mp hdeg)
-  rw [p.as_sum_range_C_mul_X_pow]
-  simp only [map_sum, ← smul_eq_C_mul, map_smul]
-  apply Submodule.sum_mem
-  intro k hk
-  apply Submodule.smul_mem
-  have hkdeg : k ≤ n := by have := mem_range.mp hk; lia
-  exact (degreeLT_mono hkdeg)
-    (sub_one_X_pow_mem_degreeLT T N hT (hkdeg.trans hn))
+  classical
+  have hle : degreeLT ℝ (n + 1) ≤ (degreeLT ℝ n).comap (T - 1) := by
+    rw [degreeLT_eq_span_X_pow, Submodule.span_le]
+    intro _ hq
+    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hq
+    have : k ≤ n := by simpa [Nat.lt_succ_iff] using hk
+    exact degreeLT_mono this (sub_one_X_pow_mem_degreeLT T N hT (this.trans hn))
+  exact hle hp
 
 /-- A monic triangular map preserves its finite degree space. -/
 theorem mem_degreeLT_of_monic_triangular

@@ -43,21 +43,9 @@ private theorem sum_hasseDeriv_scale (p : ℂ[X]) (c x y : ℂ) :
     (∑ j ∈ Finset.range (p.natDegree + 1),
         c ^ j * x ^ j * (hasseDeriv j p).eval x * (-1) ^ j * y ^ j) =
       p.eval (x * (1 - c * y)) := by
-  calc
-    (∑ j ∈ Finset.range (p.natDegree + 1),
-        c ^ j * x ^ j * (hasseDeriv j p).eval x * (-1) ^ j * y ^ j) =
-        (taylor x p).eval (-c * x * y) := by
-          rw [Polynomial.eval_eq_sum_range, natDegree_taylor]
-          apply Finset.sum_congr rfl
-          intro j hj
-          rw [taylor_coeff]
-          simp only [mul_pow]
-          ring
-    _ = p.eval ((-c * x * y) + x) := by
-      exact Polynomial.taylor_eval x p (-c * x * y)
-    _ = p.eval (x * (1 - c * y)) := by
-      congr 1
-      ring
+  rw [show x * (1 - c * y) = -c * x * y + x by ring, ← taylor_eval,
+    eval_eq_sum_range (p := taylor x p), natDegree_taylor]
+  exact Finset.sum_congr rfl fun j _ => by rw [taylor_coeff]; ring
 
 private theorem sum_eval_poisson_symbol (c : ℝ) (f : ℝ[X]) (x y : ℂ) :
     ∑ j : Fin (f.natDegree + 1),

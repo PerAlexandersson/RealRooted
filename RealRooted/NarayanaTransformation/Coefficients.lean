@@ -132,21 +132,8 @@ theorem sum_range_choose_gamma (m k : ℕ) (hk : k ≤ m) :
     ∑ r ∈ Finset.range (k + 1),
         Nat.choose m r * Nat.choose (m - r) r * Nat.choose (m - 2 * r) (k - r) =
       (Nat.choose m k) ^ 2 := by
-  calc
-    ∑ r ∈ Finset.range (k + 1),
-        Nat.choose m r * Nat.choose (m - r) r * Nat.choose (m - 2 * r) (k - r) =
-        ∑ r ∈ Finset.range (k + 1),
-          Nat.choose m k * Nat.choose k r * Nat.choose (m - k) r := by
-            apply Finset.sum_congr rfl
-            exact fun r hr => choose_gamma_term m k r hk (by simpa using hr)
-    _ = Nat.choose m k *
-        (∑ r ∈ Finset.range (k + 1),
-          Nat.choose k r * Nat.choose (m - k) r) := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro r _
-          ring
-    _ = (Nat.choose m k) ^ 2 := by rw [sum_range_choose_mul_choose_same m k hk, pow_two]
+  refine (Finset.sum_congr rfl fun r hr => choose_gamma_term m k r hk (by simpa using hr)).trans ?_
+  simp_rw [mul_assoc, ← Finset.mul_sum, sum_range_choose_mul_choose_same m k hk, sq]
 
 /-- Gamma coefficients of the binomial-square Narayana polynomial
 `narayanaPolynomial 0 n`. -/

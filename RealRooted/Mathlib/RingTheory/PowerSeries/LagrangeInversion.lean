@@ -115,20 +115,15 @@ theorem succ_mul_coeff_succ_subst [IsDomain A] [CharZero A] (ρ φ S H : A⟦X�
     (m + 1 : A) * coeff (m + 1) (subst S H) = coeff m (d⁄dX H * φ ^ (m + 1)) := by
   have hSs : HasSubst S := HasSubst.of_constantCoeff_zero' hS0
   have hψ := hasSubst_X_mul ρ
-  have hS1 : coeff 1 S ≠ 0 := by
-    intro h0
-    have := congrArg (coeff 1) hS
-    rw [subst_mul hSs, subst_X hSs, coeff_X, ite_eq_left rfl, coeff_mul,
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at this
-    simp [Finset.sum_range_succ, h0, hS0] at this
-  have hU : subst (X * ρ) S = X := by
-    have h0 : subst S (subst (X * ρ) S - X) = 0 := by
+  have hS1 : coeff 1 S ≠ 0 := fun h0 => by
+    simpa [subst_mul hSs, subst_X hSs, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+      Finset.sum_range_succ, h0, hS0] using congrArg (coeff 1) hS
+  have hU : subst (X * ρ) S = X :=
+    sub_eq_zero.1 (subst_eq_zero_imp S _ hS0 hS1 (by
       rw [← coe_substAlgHom hSs, map_sub, coe_substAlgHom hSs,
-        subst_comp_subst_apply hψ hSs, hS, X_subst, subst_X hSs, sub_self]
-    exact sub_eq_zero.1 (subst_eq_zero_imp S _ hS0 hS1 h0)
-  have := coeff_derivative_subst_X_mul_mul_pow ρ φ (subst S H) h m
-  rw [subst_comp_subst_apply hSs hψ, hU, X_subst] at this
-  exact this.symm
+        subst_comp_subst_apply hψ hSs, hS, X_subst, subst_X hSs, sub_self]))
+  rw [← coeff_derivative_subst_X_mul_mul_pow ρ φ (subst S H) h m,
+    subst_comp_subst_apply hSs hψ, hU, X_subst]
 
 /-- Existence of a fixed point with zero constant coefficient for a map `T` on power series
 that preserves series with zero constant coefficient and is contracting for the `X`-adic

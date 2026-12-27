@@ -187,20 +187,14 @@ theorem strictInterl_descentNumerator_insert (hq : 0 < q) (hS : S ⊆ Finset.Icc
     (hr2 : 2 ≤ r) (hrn : r ≤ n) (hrS : r ∉ S) :
     StrictInterl (descentNumerator n S q) (descentNumerator n (insert r S) q) ∧
       ∀ x, (descentNumerator n (insert r S) q).IsRoot x → ¬ (descentNumerator n S q).IsRoot x := by
-  have hn : 1 ≤ n := by lia
-  have hS' : insert r S ⊆ Finset.Icc 2 n := Finset.insert_subset (Finset.mem_Icc.2 ⟨hr2, hrn⟩) hS
   obtain ⟨hf, hfs, -, -, hfr⟩ := isNegativeSimple_descentNumerator hq hS
-  obtain ⟨hg, hgs, -, -, hgr⟩ := isNegativeSimple_descentNumerator hq hS'
-  have eS : descentNumerator n S q = numerator q (lowerFrom n (shifts n S)) := by
-    have := lowerFrom_length (shifts n S)
-    rw [length_shifts] at this
-    rw [descentNumerator, this]
-  have eI : descentNumerator n (insert r S) q = numerator q (lowerFrom (r - 1) (shifts n S)) := by
-    rw [descentNumerator, shifts_insert hr2 hrS]
-  have h₁ := strictRootShift_lowerFrom_shifts_of_lt hq hS (j := r - 1) (k := n) (by lia) le_rfl
+  obtain ⟨hg, hgs, -, -, hgr⟩ := isNegativeSimple_descentNumerator hq
+    (Finset.insert_subset (Finset.mem_Icc.2 ⟨hr2, hrn⟩) hS)
+  have h₁ := strictRootShift_lowerFrom_shifts_of_lt hq hS (j := r - 1) (k := (shifts n S).length)
+    (by rw [length_shifts]; lia) (length_shifts n S).le
   have h₂ := strictRootShift_lowerFrom_shifts_of_lt hq hS (j := 0) (k := r - 1) (by lia) (by lia)
-  rw [← eS, ← eI] at h₁
-  rw [← eI, ← X_mul_descentNumerator hS hn] at h₂
+  rw [lowerFrom_length, ← shifts_insert hr2 hrS] at h₁
+  rw [← X_mul_descentNumerator hS (by lia), ← shifts_insert hr2 hrS] at h₂
   exact strictInterl_of_strictRootShift hf hfs hg hgs hfr hgr h₁ h₂
 
 end RealRooted.DescentHit
