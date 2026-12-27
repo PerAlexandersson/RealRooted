@@ -242,17 +242,12 @@ lemma firstNonzero_mul_eval_pos_left {q : ℝ[X]} (hq : q ≠ 0) {c y : ℝ} (hy
   subst hfac
   simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C] at hz ⊢
   have hg : ∀ z ∈ Icc y c, g.eval z ≠ 0 := by
-    intro z hzc hgz
-    rcases hzc.2.eq_or_lt with h | h
-    · exact hgc (h ▸ hgz)
-    · exact hz z ⟨hzc.1, h⟩ (by rw [hgz, mul_zero])
-  have hpos := eval_mul_eval_pos_of_forall_ne_zero hyc.le hg
-  have key : (-1) ^ μ * ((μ.factorial : ℝ) * g.eval c) * ((y - c) ^ μ * g.eval y) =
-      ((μ.factorial : ℝ) * (c - y) ^ μ) * (g.eval y * g.eval c) := by
-    rw [show c - y = -1 * (y - c) by ring, mul_pow]
-    ring
-  rw [key]
-  exact mul_pos (mul_pos (Nat.cast_pos.mpr μ.factorial_pos) (pow_pos (sub_pos.mpr hyc) _)) hpos
+    rintro z ⟨hzy, hzc⟩ hgz
+    exact hzc.eq_or_lt.elim (fun h => hgc (h ▸ hgz)) fun h => hz z ⟨hzy, h⟩ (by simp [hgz])
+  convert mul_pos (mul_pos (Nat.cast_pos.mpr μ.factorial_pos) (pow_pos (sub_pos.mpr hyc) μ))
+    (eval_mul_eval_pos_of_forall_ne_zero hyc.le hg) using 1
+  rw [← neg_sub y c, neg_pow (y - c)]
+  ring
 
 lemma lt_zero_iff_lt_zero_of_mul_pos {x y : ℝ} (h : 0 < x * y) : x < 0 ↔ y < 0 := by
   rcases pos_and_pos_or_neg_and_neg_of_mul_pos h with ⟨hx, hy⟩ | ⟨hx, hy⟩

@@ -402,14 +402,8 @@ private theorem eval_jacobiDifferentialOperator_appellJacobiKernel_split
         appellKernelCoefficient m b c d i j * z ^ i * (1 - z) ^ j *
           (((i + j : ℕ) : ℝ) * ((i + j : ℕ) + c + d - 1)) *
             (jacobiBernstein i j).eval r) := by
-  rw [eval_jacobiDifferentialOperator_appellJacobiKernel]
-  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro j _
-  ring
+  simp only [eval_jacobiDifferentialOperator_appellJacobiKernel, mul_add, mul_sub,
+    Finset.sum_add_distrib, Finset.sum_sub_distrib, ← mul_assoc]
 
 private theorem diagonal_action_difference (m : ℕ) (b c d r z : ℝ) :
     (∑ i ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (m + 1),

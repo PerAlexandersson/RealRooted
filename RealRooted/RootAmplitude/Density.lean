@@ -77,17 +77,12 @@ theorem gap_le_gap_of_criterion (g : ℕ → ℝ) (hpos : ∀ i, 0 < g i) (k : �
   set b : ℝ := Real.log (g (k + 1) / g k) with hbdef
   set a : ℝ := Real.log (g (k + 2) / g (k + 1)) with hadef
   have hga : g (k + 2) = g (k + 1) * Real.exp a := by
-    rw [hadef, Real.exp_log (by positivity)]
-    field_simp
+    rw [hadef, Real.exp_log (by positivity), mul_div_cancel₀ _ hgk1.ne']
   have hgb : g k = g (k + 1) * Real.exp (-b) := by
-    rw [Real.exp_neg, hbdef, Real.exp_log (by positivity)]
-    field_simp
-  have hpade := one_sub_exp_neg_le hb
-  have hea : a ≤ Real.exp a - 1 := by linarith [Real.add_one_le_exp a]
+    rw [Real.exp_neg, hbdef, Real.exp_log (by positivity), inv_div, mul_div_cancel₀ _ hgk1.ne']
   have hchain : 1 - Real.exp (-b) ≤ Real.exp a - 1 :=
-    le_trans hpade (le_trans hcrit hea)
-  change g (k + 1) - g k ≤ g (k + 2) - g (k + 1)
-  rw [hga, hgb]
+    (one_sub_exp_neg_le hb).trans (hcrit.trans (by linarith [Real.add_one_le_exp a]))
+  rw [gap, gap, hga, hgb]
   nlinarith [hgk1, hchain]
 
 /-- The reciprocal logarithmic-gap criterion also forces convexity. -/

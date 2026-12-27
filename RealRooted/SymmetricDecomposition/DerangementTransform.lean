@@ -160,10 +160,7 @@ theorem chowDerangement_pascal :
   refine (BrandenVecchi.chowDerangement_chowPolynomial_unique pascal
     (fun n => by simp [pascal]) polynomial (fun n => transform ((1 + X) ^ n))
     rfl ?_ ?_ ?_ ?_).1
-  · intro n
-    cases n with
-    | zero => simp [polynomial]
-    | succ n => simpa [polynomial] using reflect_sturmDerangementsExc (n + 1)
+  · rintro (_ | n) <;> simp [polynomial, reflect_sturmDerangementsExc]
   · intro n
     change (transform ((1 + X) ^ (n + 1))).reflect (n + 1) = X * transform ((1 + X) ^ (n + 1))
     rw [transform_one_add_X_pow_succ_eq,
@@ -171,12 +168,8 @@ theorem chowDerangement_pascal :
         (generalizedEulerian_reflect 1 n)]
     ring
   · intro n
-    rw [one_add_X_pow_eq_sum, map_sum]
-    exact Finset.sum_congr rfl fun k _ => by rw [transform_C_mul, transform_X_pow]
-  · intro n
-    cases n with
-    | zero => simp [polynomial]
-    | succ n => simpa [polynomial] using natDegree_le_sturmDerangementsExc (n + 1)
+    simp [one_add_X_pow_eq_sum, transform_C_mul, transform_X_pow]
+  · rintro (_ | n) <;> simp [polynomial, natDegree_le_sturmDerangementsExc]
 
 /-- The derangement polynomial is fixed by reflection at its natural bound. -/
 theorem reflect_polynomial (j : ℕ) : (polynomial j).reflect j = polynomial j := by

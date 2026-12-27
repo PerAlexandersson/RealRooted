@@ -632,25 +632,13 @@ theorem even_card_roots_filter_Ioo_of_eval_mul_pos
     {p : ℝ[X]} (hp_ne : p ≠ 0) (hp : p.Splits)
     {a b : ℝ} (hab : a ≤ b) (hprod : 0 < p.eval a * p.eval b) :
     Even (p.roots.filter (fun r => a < r ∧ r < b)).card := by
-  let A := (p.roots.filter (a < ·)).card
-  let B := (p.roots.filter (b < ·)).card
-  let I := (p.roots.filter (fun r => a < r ∧ r < b)).card
-  have hpa : ¬ p.IsRoot a := by simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').1
-  have hpb : ¬ p.IsRoot b := by simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').2
-  have hnorm := eval_mul_eval_mul_leadingCoeff_sq_negOnePow_pos hp_ne hp hpa hpb
-  have hlc_sq : 0 < p.leadingCoeff * p.leadingCoeff :=
-    mul_self_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hp_ne)
-  have hAB_even : Even (A + B) := by
-    by_contra hnot
-    rw [(Nat.not_even_iff_odd.mp hnot).neg_one_pow] at hnorm
-    nlinarith
-  have hb_not_mem : b ∉ p.roots := by simpa [Polynomial.mem_roots hp_ne] using hpb
-  have hsplit : I + B = A := by
-    simpa [I, B, A] using
-      card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
-        (s := p.roots) hab hb_not_mem
-  rw [← hsplit] at hAB_even
-  exact (Nat.even_add.mp (by simpa [Nat.add_assoc] using hAB_even)).mpr ⟨B, by ring⟩
+  have ha : ¬ p.IsRoot a := fun h => by simp [h.eq_zero] at hprod
+  have hb : ¬ p.IsRoot b := fun h => by simp [h.eq_zero] at hprod
+  have hnorm := eval_mul_eval_mul_leadingCoeff_sq_negOnePow_pos hp_ne hp ha hb
+  by_contra hnot
+  rw [((odd_card_filter_gt_add_iff_odd_card_filter_Ioo_of_not_mem p.roots hab
+    (by simpa [mem_roots hp_ne] using hb)).2 (Nat.not_even_iff_odd.mp hnot)).neg_one_pow] at hnorm
+  nlinarith [mul_pos hprod (mul_self_pos.mpr (leadingCoeff_ne_zero.mpr hp_ne))]
 
 /-- A nonzero splitting polynomial with an even number of roots, counted with
 multiplicity, in an open interval has same-sign endpoint values, provided
@@ -661,23 +649,12 @@ theorem eval_mul_eval_pos_of_even_card_roots_filter_Ioo
     (heven : Even (p.roots.filter (fun r => a < r ∧ r < b)).card)
     (ha : ¬ p.IsRoot a) (hb : ¬ p.IsRoot b) :
     0 < p.eval a * p.eval b := by
-  let A := (p.roots.filter (a < ·)).card
-  let B := (p.roots.filter (b < ·)).card
-  let I := (p.roots.filter (fun r => a < r ∧ r < b)).card
   have hnorm := eval_mul_eval_mul_leadingCoeff_sq_negOnePow_pos hp_ne hp ha hb
-  have hlc_sq : 0 < p.leadingCoeff * p.leadingCoeff :=
-    mul_self_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hp_ne)
-  have hb_not_mem : b ∉ p.roots := by simpa [Polynomial.mem_roots hp_ne] using hb
-  have hsplit : I + B = A := by
-    simpa [I, B, A] using
-      card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
-        (s := p.roots) hab hb_not_mem
-  have hAB_even : Even (A + B) := by
-    rw [← hsplit]
-    simpa [Nat.add_assoc] using
-      Even.add (by simpa [I] using heven) (show Even (B + B) from ⟨B, by ring_nf⟩)
-  rw [hAB_even.neg_one_pow, mul_one] at hnorm
-  exact (mul_pos_iff_of_pos_right hlc_sq).mp hnorm
+  have hAB := odd_card_filter_gt_add_iff_odd_card_filter_Ioo_of_not_mem p.roots hab
+    (by simpa [mem_roots hp_ne] using hb)
+  rw [(Nat.not_odd_iff_even.mp (hAB.not.mpr (Nat.not_odd_iff_even.mpr heven))).neg_one_pow,
+    mul_one] at hnorm
+  exact (mul_pos_iff_of_pos_right (mul_self_pos.mpr (leadingCoeff_ne_zero.mpr hp_ne))).mp hnorm
 
 /-- A nonzero splitting polynomial with an odd number of roots, counted with
 multiplicity, in an open interval has opposite-sign endpoint values, provided

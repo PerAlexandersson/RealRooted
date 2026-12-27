@@ -34,25 +34,16 @@ at `c` has the same sign as the polynomial. -/
 private theorem exists_root_mul_eval_pos {q : ℝ[X]} (hq : q ≠ 0) (hs : q.Splits)
     (hm : q.Monic) (ho : Odd q.natDegree) {c : ℝ} (hc : q.eval c ≠ 0) :
     ∃ a ∈ q.roots, 0 < (c - a) * q.eval c := by
-  by_contra h
-  push Not at h
-  have hrootne : ∀ a ∈ q.roots, a ≠ c := fun a ha hac ↦ hc (hac ▸ (mem_roots hq).mp ha)
+  by_contra! h
+  have hne : ∀ a ∈ q.roots, a ≠ c := fun a ha hac ↦ hc (hac ▸ (mem_roots hq).mp ha)
   rcases hc.lt_or_gt with hneg | hpos
-  · have hlt : ∀ a ∈ q.roots, a < c := by
-      intro a ha
-      have := h a ha
-      have := hrootne a ha
-      exact lt_of_le_of_ne (by nlinarith) (hrootne a ha)
-    have := eval_pos_of_all_roots_lt hq hs (hasPosLeadingCoeff_of_monic hm) hlt
+  · have := eval_pos_of_all_roots_lt hq hs (hasPosLeadingCoeff_of_monic hm) fun a ha ↦
+      lt_of_le_of_ne (by nlinarith [h a ha]) (hne a ha)
     linarith
-  · have hgt : ∀ a ∈ q.roots, c < a := by
-      intro a ha
-      have := h a ha
-      have := hrootne a ha
-      exact lt_of_le_of_ne (by nlinarith) (hrootne a ha).symm
-    have hfilter : q.roots.filter (c < ·) = q.roots := Multiset.filter_eq_self.mpr hgt
-    have hodd : Odd (q.roots.filter (c < ·)).card := by rwa [hfilter, ← hs.natDegree_eq_card_roots]
-    have := (hs.eval_neg_iff_odd_card_roots_gt (hasPosLeadingCoeff_of_monic hm) hc).mpr hodd
+  · have hgt : ∀ a ∈ q.roots, c < a := fun a ha ↦
+      lt_of_le_of_ne (by nlinarith [h a ha]) (hne a ha).symm
+    have := (hs.eval_neg_iff_odd_card_roots_gt (hasPosLeadingCoeff_of_monic hm) hc).mpr
+      (by rwa [Multiset.filter_eq_self.mpr hgt, ← hs.natDegree_eq_card_roots])
     linarith
 
 /-- Move a single source root inside the interval and pass its root-location conclusion to

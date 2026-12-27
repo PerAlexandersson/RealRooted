@@ -86,8 +86,7 @@ private theorem factorialCoeff_recurrence (n j : ℕ) :
       (n + 4) * factorialCoeff j (n + 3 - j) (2 * j - n + 1 - 2) +
       (2 * n + 5) * factorialCoeff j (n + 3 - j - 1) (2 * j - n + 1 - 1) -
       (n + 1) * factorialCoeff j (n + 3 - j - 2) (2 * j - n + 1) := by
-  generalize hx : (n : ℤ) + 3 - j = x
-  generalize hy : 2 * (j : ℤ) - n + 1 = y
+  generalize hx : (n : ℤ) + 3 - j = x, hy : 2 * (j : ℤ) - n + 1 = y
   have hR (z : ℤ) (d : ℕ) := reciprocalFactorial_sub_nat z d
   have h1 (z : ℤ) : reciprocalFactorial (z - 1) = z * reciprocalFactorial z := by simpa using hR z 1
   have h2 (z : ℤ) : reciprocalFactorial (z - 2) = z * (z - 1) * reciprocalFactorial z := by
@@ -95,12 +94,8 @@ private theorem factorialCoeff_recurrence (n j : ℕ) :
   have h3 (z : ℤ) :
       reciprocalFactorial (z - 3) = z * (z - 1) * (z - 2) * reciprocalFactorial z := by
     simpa [descPochhammer_succ_right, mul_assoc] using hR z 3
-  simp only [factorialCoeff, sub_sub]
-  norm_num only [h1, h2, h3, Nat.factorial_succ]
-  have hxq : (x : ℚ) = n + 3 - j := by rw [← hx]; push_cast; ring
-  have hyq : (y : ℚ) = 2 * j - n + 1 := by rw [← hy]; push_cast; ring
-  push_cast
-  rw [hxq, hyq]
+  norm_num only [factorialCoeff, sub_sub, h1, h2, h3, Nat.factorial_succ]
+  push_cast [← hx, ← hy]
   ring
 
 /-- The coefficient formula in the native orientation, including support boundaries. -/

@@ -333,22 +333,12 @@ theorem comp_C_mul_X_add_C {a d : ℝ} (ha : 0 < a) (hd : 0 ≤ d)
     IsPFPolynomial (p.comp (C a * X + C d)) := by
   induction hdeg : p.natDegree using Nat.strong_induction_on generalizing p with
   | ind n ih =>
-      by_cases hp0 : p = 0
-      · simpa [hp0] using IsPFPolynomial.zero
-      by_cases hn0 : n = 0
-      · have hpC : p = C (p.coeff 0) :=
-          Polynomial.eq_C_of_natDegree_eq_zero (by simpa [hdeg] using hn0)
-        rw [hpC]
-        have hcoeff_nonneg : 0 ≤ p.coeff 0 := hp.hasNonnegCoeffs 0
-        simpa using IsPFPolynomial.of_C_nonneg hcoeff_nonneg
-      · have hpos : 0 < p.natDegree := by
-          rw [hdeg]
-          exact Nat.pos_of_ne_zero hn0
-        obtain ⟨u, q, hu, hfactor, hq, hqdeg⟩ :=
-          hp.exists_X_sub_C_factor_of_pos_natDegree hpos
-        rw [hfactor]
-        simp only [Polynomial.comp, Polynomial.eval₂_mul, Polynomial.eval₂_sub,
-          Polynomial.eval₂_X, Polynomial.eval₂_C]
+      obtain rfl | hpos := Nat.eq_zero_or_pos n
+      · obtain ⟨c, rfl⟩ := natDegree_eq_zero.mp hdeg
+        simpa using IsPFPolynomial.of_C_nonneg (a := c) (by simpa using hp.hasNonnegCoeffs 0)
+      · obtain ⟨u, q, hu, hfactor, hq, hqdeg⟩ :=
+          hp.exists_X_sub_C_factor_of_pos_natDegree (hdeg ▸ hpos)
+        rw [hfactor, mul_comp, sub_comp, X_comp, C_comp]
         exact (C_mul_X_add_C_sub_C ha hd hu).mul
           (ih q.natDegree (by simpa [hdeg] using hqdeg) hq rfl)
 

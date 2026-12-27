@@ -450,17 +450,10 @@ theorem comparisonWord_decodeFrom_congr {w v code : List Nat}
   | nil => exact hcomp
   | cons r code ih =>
       rw [decodeFrom_cons, decodeFrom_cons]
-      have hrW : r ≤ w.length := hcode.1
-      have hstep := comparisonWord_step_congr hw hv hlen hcomp hrW
-      have hlengthW := length_step hrW
-      have hrV : r ≤ v.length := by simpa [hlen] using hrW
-      have hlengthV := length_step hrV
-      have htail : ValidFrom (step r w).length code := by
-        rw [hlengthW]
-        exact hcode.2
-      apply ih (isPositive_step r w) (isPositive_step r v)
-      · rw [hlengthW, hlengthV, hlen]
-      · exact hstep
-      · exact htail
+      have hrV : r ≤ v.length := hlen ▸ hcode.1
+      exact ih (isPositive_step r w) (isPositive_step r v)
+        (by rw [length_step hcode.1, length_step hrV, hlen])
+        (comparisonWord_step_congr hw hv hlen hcomp hcode.1)
+        (by simpa only [length_step hcode.1] using hcode.2)
 
 end RealRooted.MinimumInsertionWord

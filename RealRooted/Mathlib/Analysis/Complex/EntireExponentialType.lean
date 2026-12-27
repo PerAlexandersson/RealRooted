@@ -100,25 +100,17 @@ private theorem eq_zero_of_mul_sq_le_rpow {x A B : ℝ} (hx : 0 ≤ x) (hA : 0 �
     (hB : 0 ≤ B)
     (h : ∀ R : ℝ, 1 ≤ R → x * R ^ 2 ≤ A + B * R ^ (3 / 2 : ℝ)) : x = 0 := by
   by_contra hne
-  have hxp : 0 < x := lt_of_le_of_ne hx (Ne.symm hne)
+  have hxp : 0 < x := hx.lt_of_ne' hne
   set t := (A + B) / x + 1 with ht
-  have ht1 : 1 ≤ t := by
-    have : 0 ≤ (A + B) / x := by positivity
-    linarith
-  have ht0 : 0 ≤ t := by linarith
+  have ht1 : 1 ≤ t := le_add_of_nonneg_left (by positivity)
   have hh := h (t ^ 2) (one_le_pow₀ ht1)
-  have hpow : (t ^ 2) ^ (3 / 2 : ℝ) = t ^ 3 := by
-    rw [← Real.rpow_natCast t 2, ← Real.rpow_mul ht0, ← Real.rpow_natCast t 3]
-    norm_num
-  rw [hpow] at hh
+  rw [← Real.rpow_natCast t 2, ← Real.rpow_mul (by linarith)] at hh
+  norm_num at hh
   have hxt : x * t = A + B + x := by
     rw [ht]
     field_simp
   have h3 : 1 ≤ t ^ 3 := one_le_pow₀ ht1
-  have hAt : A ≤ A * t ^ 3 := le_mul_of_one_le_right hA h3
-  have h4 : x * t * t ^ 3 ≤ (A + B) * t ^ 3 := by nlinarith
-  have h5 : x * t ≤ A + B := le_of_mul_le_mul_right h4 (by positivity)
-  linarith
+  nlinarith [mul_le_mul_of_nonneg_left h3 hA, mul_pos hxp (by positivity : 0 < t ^ 3)]
 
 private theorem norm_le_of_re_le_rpow {g : ℂ → ℂ} (hg : Differentiable ℂ g) {C : ℝ}
     (h : ∀ z, (g z).re ≤ C * (1 + ‖z‖) ^ (3 / 2 : ℝ)) {ρ : ℝ} (hρ : 0 < ρ) {z : ℂ}

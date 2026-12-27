@@ -131,22 +131,17 @@ theorem forall_multiples_isRealRootedIn_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA 
       IsRealRootedIn univ (derivProductPowMap (C A * X ^ 2 + C B * X + C D)
         (assocCoeff ((m : ℝ) * θ)⁻¹ A) X p)) ↔
       J ⊆ {r | A * r ^ 2 + B * r + D ≤ 0} := by
-  constructor
-  · intro h r hr
-    change A * r ^ 2 + B * r + D ≤ 0
-    by_contra hn
+  refine ⟨fun h r hr => ?_, fun h m hm p hp => ?_⟩
+  · by_contra hn
     have hw : 0 < A * r ^ 2 + B * r + D := lt_of_not_ge hn
     obtain ⟨m, hm⟩ := exists_nat_gt
       (max 0 ((B ^ 2 - 4 * A * D) / (4 * θ * (A * r ^ 2 + B * r + D))))
     have hmpos : (0 : ℝ) < m := (le_max_left _ _).trans_lt hm
-    have hmne : m ≠ 0 := by exact_mod_cast hmpos.ne'
     have hs := (splits_square_iff (mul_pos hmpos hθ) hA r).mp
-      (h m hmne _ ((IsRealRootedIn.X_sub_C hr).pow 2)).splits
-    have hlt := (div_lt_iff₀ (mul_pos (mul_pos (by norm_num) hθ) hw)).mp
-      ((le_max_right _ _).trans_lt hm)
-    nlinarith
-  · intro h m hm p hp
-    have hmpos : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero hm
+      (h m (Nat.cast_pos.mp hmpos).ne' _ ((IsRealRootedIn.X_sub_C hr).pow 2)).splits
+    nlinarith [(div_lt_iff₀ (mul_pos (mul_pos (by norm_num) hθ) hw)).mp
+      ((le_max_right _ _).trans_lt hm)]
+  · have hmpos : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero hm
     exact (isRealRootedIn_nonpos (mul_pos hmpos hθ) hA (hp.mono h)).mono (subset_univ _)
 
 end RealRooted.CanonicalDerivative

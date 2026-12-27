@@ -277,15 +277,10 @@ private lemma coupledEuler_cross_strictInterl
       ∀ r, (P n).IsRoot r → ¬ (Q (n + 1)).IsRoot r := by
   intro n
   obtain ⟨hdeg, hpos, hnn, hsplits, hsimple, hzero, _⟩ := hPdata n
-  have ha : ((P n).natDegree : ℝ) < t n := by
-    rw [hdeg, ht n]
-    linarith [hb n, hlam n]
-  have hpack := realEulerInsertionStep_simple_roots_strictInterl
-    (c := c) (a := t n) hc ha hpos hnn hsplits hsimple hzero
-  have heq : Q (n + 1) = realEulerInsertionStep c (t n) (P n) := by
-    simpa [realEulerInsertionStep] using hQ n
-  rw [heq]
-  exact ⟨hpack.2.2.2.2.2.2.1, hpack.2.2.2.2.2.2.2.1⟩
+  have hpack := realEulerInsertionStep_simple_roots_strictInterl (c := c) (a := t n) hc
+    (by linarith [hb n, hlam n, ht n, show ((P n).natDegree : ℝ) = n by rw [hdeg]])
+    hpos hnn hsplits hsimple hzero
+  exact hQ n ▸ ⟨hpack.2.2.2.2.2.2.1, hpack.2.2.2.2.2.2.2.1⟩
 
 /-- Coupled positive Euler recurrences have degree-indexed simple negative
 rows; both families interlace adjacently, and each `P n` interlaces

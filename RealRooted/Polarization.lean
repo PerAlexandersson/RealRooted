@@ -449,24 +449,11 @@ theorem diagonalProjection_basisDegreeOfLE {n : ℕ}
     diagonalProjection n
         (MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : Fin n => 1) m) =
       Polynomial.X ^ m.1.degree := by
-  change MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-      (MvPolynomial.rename (fun _ : Fin n => (0 : Fin 1))
-        ((MvPolynomial.basisDegreeOfLE (R := ℂ)
-          (fun _ : Fin n => 1) m :
-            MvPolynomial.degreeOfLE (Fin n) ℂ (fun _ => 1)) :
-          MvPolynomial (Fin n) ℂ)) =
-    Polynomial.X ^ m.1.degree
-  rw [MvPolynomial.coe_basisDegreeOfLE]
-  rw [MvPolynomial.rename_monomial, MvPolynomial.uniqueAlgEquiv_monomial]
-  rw [Polynomial.X_pow_eq_monomial]
-  apply congrArg (fun k : ℕ => Polynomial.monomial k (1 : ℂ))
-  calc
-    (Finsupp.mapDomain (fun _ : Fin n => (0 : Fin 1)) m.1) default =
-        m.1.sum (fun _ e => e) := by
-      simp [Finsupp.mapDomain, Finsupp.sum_apply]
-    _ = m.1.degree := by
-      rw [Finsupp.degree_apply]
-      rfl
+  simp only [diagonalProjection, LinearMap.coe_mk, AddHom.coe_mk, MvPolynomial.coe_basisDegreeOfLE,
+    MvPolynomial.rename_monomial, MvPolynomial.uniqueAlgEquiv_monomial,
+    Polynomial.X_pow_eq_monomial]
+  congr 2
+  simp [Finsupp.mapDomain, Finsupp.degree_apply, Finsupp.sum]
 
 private theorem degree_le_fin_card_of_le_one {n : ℕ}
     (m : Fin n →₀ ℕ) (hm : ∀ i, m i ≤ 1) :

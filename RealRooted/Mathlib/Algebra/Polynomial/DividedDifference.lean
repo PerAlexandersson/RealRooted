@@ -157,23 +157,14 @@ theorem dividedDifference_prod_X_sub_C_eq_zero_of_lt :
         dividedDifference n v (∏ i, (X - C (ν i))) = 0 := by
   intro k
   induction k with
-  | zero =>
-      intro n ν v _ hkn
-      cases n with
-      | zero => simp at hkn
-      | succ n => simp
+  | zero => rintro (_ | n) ν v - hkn <;> simp_all
   | succ k ih =>
-      intro n ν v hv hkn
-      cases n with
-      | zero => simp at hkn
-      | succ n =>
-          have hk_lower : k < n := Nat.lt_of_succ_lt_succ hkn
-          have hk_same : k < n + 1 := hk_lower.trans (Nat.lt_succ_self n)
-          rw [Fin.prod_univ_castSucc, dividedDifference_mul_X_sub_C n v hv]
-          rw [ih _ _ hv hk_same,
-            ih _ (fun i : Fin (n + 1) => v i.castSucc)
-              (hv.comp (Fin.castSucc_injective (n + 1))) hk_lower]
-          simp
+    rintro (_ | n) ν v hv hkn
+    · simp at hkn
+    · rw [Fin.prod_univ_castSucc, dividedDifference_mul_X_sub_C n v hv, ih _ _ hv (by lia),
+        ih _ (fun i : Fin (n + 1) => v i.castSucc) (hv.comp (Fin.castSucc_injective (n + 1)))
+          (by lia)]
+      simp
 
 /-- The top divided difference of a monic product of `n` linear factors is
 one. -/

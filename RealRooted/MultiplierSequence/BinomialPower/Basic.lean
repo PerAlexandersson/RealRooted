@@ -150,25 +150,20 @@ theorem coeff_modifiedLaguerre_succ (n k : ℕ) (s : ℝ) :
     (k + 1 : ℝ) ^ s * (k + 1 : ℝ) * (modifiedLaguerre n s).coeff (k + 1) =
       ((k : ℝ) - n) * (modifiedLaguerre n s).coeff k := by
   rw [coeff_modifiedLaguerre, coeff_modifiedLaguerre]
-  rcases lt_trichotomy k n with hk | rfl | hk
+  by_cases hk : k < n
   · rw [ite_eq_left (by lia : k + 1 ≤ n), ite_eq_left hk.le]
-    have hc : (n.choose (k + 1) : ℝ) * (k + 1 : ℝ) =
-        (n.choose k : ℝ) * ((n : ℝ) - k) := by
+    have hc : (n.choose (k + 1) : ℝ) * (k + 1 : ℝ) = (n.choose k : ℝ) * ((n : ℝ) - k) := by
       have h := congrArg (fun t : ℕ => (t : ℝ)) (Nat.choose_succ_right_eq n k)
       simpa only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_sub hk.le] using h
-    have hp : (0 : ℝ) < k + 1 := by positivity
-    have hf : (0 : ℝ) < k.factorial := by positivity
-    rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-      Real.mul_rpow hp.le hf.le, pow_succ]
-    calc
-      _ = -((-1 : ℝ) ^ k) * ((n.choose (k + 1) : ℝ) * (k + 1 : ℝ)) /
-          (k.factorial : ℝ) ^ s := by
-        field_simp [(Real.rpow_pos_of_pos hp s).ne', (Real.rpow_pos_of_pos hf s).ne']
-      _ = _ := by rw [hc]; ring
-  · rw [ite_eq_right (by lia : ¬ k + 1 ≤ k), ite_eq_left le_rfl]
-    simp only [sub_self, mul_zero, zero_mul]
-  · rw [ite_eq_right (by lia : ¬ k + 1 ≤ n), ite_eq_right (not_le.mpr hk),
-      mul_zero, mul_zero]
+    rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, Real.mul_rpow (by positivity)
+      (by positivity), pow_succ]
+    field_simp
+    linear_combination -hc
+  · rw [ite_eq_right (by lia : ¬ k + 1 ≤ n)]
+    split_ifs with h
+    · obtain rfl : k = n := by lia
+      simp
+    · simp
 
 /-- The reflected real-parameter Laguerre polynomial has nonnegative coefficients. -/
 theorem hasNonnegCoeffs_factorialJensenPolynomial (n : ℕ) (s : ℝ) :

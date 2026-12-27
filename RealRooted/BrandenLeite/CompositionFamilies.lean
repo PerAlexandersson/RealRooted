@@ -419,19 +419,14 @@ theorem coeff_a207327DenominatorSeries (n : ℕ) :
     PowerSeries.coeff n a207327DenominatorSeries =
       if n = 0 then 1 else if n = 1 then -(1 + X)
       else if n = 2 then -(2 * X) else if n = 3 then -X else 0 := by
-  rw [a207327DenominatorSeries, (PowerSeries.coeff n : PowerSeries ℝ[X] →ₗ[ℝ[X]] ℝ[X]).map_sub]
-  rw [coeff_polynomialLift, PowerSeries.coeff_C_mul,
-    coeff_polynomialLift]
-  have hQ :
-      (1 - PowerSeries.X : PowerSeries ℝ) =
-        ((1 - X : ℝ[X]) : PowerSeries ℝ) := by
-    simp
-  have hA :
-      (PowerSeries.X * (1 + PowerSeries.X) ^ 2 : PowerSeries ℝ) =
-        ((X + X ^ 2 + X ^ 2 + X ^ 3 : ℝ[X]) : PowerSeries ℝ) := by
-    norm_num
-    ring
-  rw [hQ, hA, Polynomial.coeff_coe, Polynomial.coeff_coe]
+  rw [a207327DenominatorSeries, map_sub, coeff_polynomialLift, PowerSeries.coeff_C_mul,
+    coeff_polynomialLift,
+    show (1 - PowerSeries.X : PowerSeries ℝ) = ((1 - X : ℝ[X]) : PowerSeries ℝ) by simp,
+    show (PowerSeries.X * (1 + PowerSeries.X) ^ 2 : PowerSeries ℝ) =
+      ((X + X ^ 2 + X ^ 2 + X ^ 3 : ℝ[X]) : PowerSeries ℝ) by
+        norm_num
+        ring,
+    Polynomial.coeff_coe, Polynomial.coeff_coe]
   by_cases hn : n ≤ 3
   · interval_cases n <;>
       norm_num [Polynomial.coeff_one, Polynomial.coeff_X, Polynomial.C_ofNat] <;> ring

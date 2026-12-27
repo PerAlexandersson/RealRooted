@@ -491,21 +491,9 @@ lemma eigenvector_phase_aligned_of_primitive
     (hx_abs_pos : ∀ i, 0 < ‖x i‖) :
     ∃ c : ℂ, ‖c‖ = 1 ∧ x = fun i ↦ c * ‖x i‖ := by
   obtain ⟨i₀⟩ := ‹Nonempty n›
-  let c   : ℂ := x i₀ / ‖x i₀‖
-  have hc_norm : ‖c‖ = 1 := by
-    have h_pos : 0 < ‖x i₀‖ := hx_abs_pos i₀
-    simp [c, h_pos.ne']
-  have h_same_phase : ∀ j : n, x j / ‖x j‖ = c := by
-    intro j
-    simp_rw [c]
-    exact entries_share_phase_of_primitive hA_prim hx_eig h_x_abs_eig h_norm_eq_r hx_abs_pos j i₀
-  refine ⟨c, hc_norm, ?_⟩
-  funext j
-  have hnorm_ne_zero : ‖x j‖ ≠ 0 := (hx_abs_pos j).ne'
-  calc
-    x j = (x j / ‖x j‖) * ‖x j‖ := by
-      simpa using eq_mul_div_ofReal_norm_complex (x j) hnorm_ne_zero
-    _ = c * ‖x j‖ := by rw [h_same_phase j]
+  refine ⟨x i₀ / ‖x i₀‖, by simp [(hx_abs_pos i₀).ne'], funext fun j => ?_⟩
+  exact (div_eq_iff (Complex.ofReal_ne_zero.mpr (hx_abs_pos j).ne')).mp
+    (entries_share_phase_of_primitive hA_prim hx_eig h_x_abs_eig h_norm_eq_r hx_abs_pos j i₀)
 
 omit [Nonempty n] [DecidableEq n] in
 /-- Cancel a nonzero scalar from a scalar multiple eigenvector equation. -/

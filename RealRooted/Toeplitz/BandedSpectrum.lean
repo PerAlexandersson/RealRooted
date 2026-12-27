@@ -315,18 +315,9 @@ theorem eventually_not_splits_bandedSymbol_of_simple_roots {r s : ℕ} (Q : ℝ[
     (hmono : Monotone fun i => ‖w i‖)
     (htie : ‖w ⟨r - 1, by lia⟩‖ = ‖w ⟨r, by lia⟩‖) (him : t₀.im ≠ 0) :
     ∀ᶠ n in atTop, ¬(laurentSection (bandedSymbol Q r) n).charpoly.Splits := by
-  have hN' : (Q.map Complex.ofRealHom).natDegree = r + s := by
-    rwa [natDegree_map_eq_of_injective Complex.ofReal_injective]
-  have hQ' : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by
-    rw [coeff_map]
-    exact (map_ne_zero Complex.ofRealHom).mpr hQ
   have hlim := isLimitOfZeros_bandedSymbol_of_simple_modulus_tie (Q.map Complex.ofRealHom)
-    hN' hr hs hQ' t₀ w hinj hf hmono htie
-  have hmap (n : ℕ) :
-      (laurentSection (bandedSymbol (Q.map Complex.ofRealHom) r) n).charpoly =
-        ((laurentSection (bandedSymbol Q r) n).charpoly).map Complex.ofRealHom := by
-    rw [laurentSection_bandedSymbol_map, Matrix.charpoly_map]
-  simp_rw [hmap] at hlim
+    (by simpa using hN) hr hs (by simpa using hQ) t₀ w hinj hf hmono htie
+  simp_rw [laurentSection_bandedSymbol_map, Matrix.charpoly_map] at hlim
   exact RealRooted.eventually_not_splits_of_nonreal_limit him
     (Filter.Eventually.of_forall fun n => (Matrix.charpoly_monic _).ne_zero) hlim
 

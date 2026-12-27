@@ -297,17 +297,11 @@ theorem eulerLag_endpoints (p q : ℝ[X]) (lam : ℝ) {m : ℕ}
     (by simp) (by simp) (by compute_degree) hp hq (by simp)
   have hqzero : q.coeff (m + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
   refine ⟨by simpa using hcap, ?_, ?_⟩
-  · rw [coeff_add, coeff_add, coeff_X_mul_derivative,
-      show C lam * X * p = C lam * (X * p) by ring,
-      coeff_C_mul, coeff_X_mul, hqzero]
-    ring
+  · simp [mul_assoc, coeff_X_mul, coeff_derivative, hqzero]
   · cases m with
     | zero => simp [mul_assoc]
     | succ m =>
-        rw [coeff_add, coeff_add, coeff_X_mul_derivative,
-          show C lam * X * p = C lam * (X * p) by ring, coeff_C_mul, coeff_X_mul]
-        simp only [Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte,
-          Nat.add_sub_cancel]
+        simp [mul_assoc, coeff_X_mul, coeff_derivative]
         ring
 
 /-- Positive lag scalars in an `I + θ` recurrence give the alternating
@@ -373,15 +367,10 @@ theorem eulerianLag_natDegree {P : ℕ → ℝ[X]} {lam : ℕ → ℝ} {D : ℕ}
   | zero => simpa using h0
   | one => exact h1
   | more n ih0 ih1 =>
-      obtain ⟨hcap, ht⟩ := eulerianLag_endpoints (P n) (P (n + 1)) (lam n)
-        (m := D + (n + 1)) (by lia) ih1.1.le
-      have hscalar : ((D + (n + 1) : ℕ) : ℝ) + 1 = (n : ℝ) + (D : ℝ) + 2 := by
-        push_cast
-        ring
-      rw [hscalar, ← hrec n] at hcap ht
+      obtain ⟨hcap, ht⟩ := eulerianLag_endpoints (P n) (P (n + 1)) (lam n) (by lia) ih1.1.le
+      rw [show ((D + (n + 1) : ℕ) : ℝ) + 1 = n + D + 2 by grind, ← hrec n] at hcap ht
       have htop : 0 < (P (n + 2)).coeff (D + (n + 1) + 1) := by
-        rw [ht]
-        simpa [leadingCoeff, ih1.1] using ih1.2
+        simpa [ht, leadingCoeff, ih1.1] using ih1.2
       have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hcap htop.ne'
       exact ⟨by lia, by simpa [leadingCoeff, hdeg] using htop⟩
 

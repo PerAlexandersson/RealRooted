@@ -223,24 +223,13 @@ private lemma exists_root_upper_bound_lt_zero_of_hasNonnegCoeffs_of_not_isRoot_z
     (hp_rr_ne : p ≠ 0) (hp_nonneg : HasNonnegCoeffs p)
     (hp0_root : ¬ p.IsRoot 0) :
     ∃ c : ℝ, (∀ s ∈ p.roots, s ≤ c) ∧ c < 0 := by
-  let rs := p.roots.sort (· ≤ ·)
-  have hrs_sorted : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hrs_eq : (↑rs : Multiset ℝ) = p.roots := Multiset.sort_eq ..
-  by_cases hrs_nil : rs = []
-  · refine ⟨-1, ?_, by simp⟩
-    intro s hs
-    simp [← hrs_eq, hrs_nil] at hs
-  · refine ⟨rs.getLast hrs_nil, ?_, ?_⟩
-    · intro s hs
-      apply List.Pairwise.rel_getLast hrs_sorted
-      exact Multiset.mem_coe.mp (by simpa [hrs_eq] using hs)
-    · have hc_root : p.IsRoot (rs.getLast hrs_nil) := by
-        apply (mem_roots hp_rr_ne).mp
-        simp [← hrs_eq]
-      have hc_nonpos : rs.getLast hrs_nil ≤ 0 :=
-        roots_nonpos_of_hasNonnegCoeffs hp_nonneg (rs.getLast hrs_nil) <|
-          (mem_roots hp_rr_ne).mpr hc_root
-      grind
+  by_cases hr : p.roots.toFinset.Nonempty
+  · obtain ⟨c, hc, hmax⟩ := p.roots.toFinset.exists_max_image id hr
+    rw [Multiset.mem_toFinset] at hc
+    exact ⟨c, fun s hs => hmax s (Multiset.mem_toFinset.2 hs),
+      lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hp_nonneg c hc)
+        fun h => hp0_root (h ▸ (mem_roots hp_rr_ne).1 hc)⟩
+  · exact ⟨-1, fun s hs => (hr ⟨s, Multiset.mem_toFinset.2 hs⟩).elim, by simp⟩
 
 /-- With `a` at the top degree `d` of an identity decomposition, either orientation of the
 strict interlacing of `a` and `X * b` gives `a ≪ X * b`. -/

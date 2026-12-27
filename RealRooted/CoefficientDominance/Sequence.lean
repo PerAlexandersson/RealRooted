@@ -125,21 +125,16 @@ theorem decay_up_range {t : ℕ → ℝ} {N : ℕ} (hpositive : ∀ k, k < N →
   induction d with
   | zero => simp
   | succ d ih =>
-      have hj : 0 < t j := hpositive j (by lia)
-      have hinduction := ih (by lia)
+      have hj := hpositive j (by lia)
+      have hj1 := hpositive (j + 1) hnext
+      have hih := ih (by lia)
       have hratio := ratio_le_range hpositive hlog_concave j d (by lia)
       have hstep : t (j + d + 1) ≤ t (j + d) * (t (j + 1) / t j) := by
-        have hdivision : t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := by rwa [le_div_iff₀ hj]
-        calc
-          t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := hdivision
-          _ = t (j + d) * (t (j + 1) / t j) := by ring
-      have hratio_nonneg : (0 : ℝ) ≤ t (j + 1) / t j :=
-        le_of_lt (div_pos (hpositive _ (by lia)) hj)
+        rw [← mul_div_assoc, le_div_iff₀ hj]
+        linarith
       calc
-        t (j + (d + 1)) = t (j + d + 1) := by ring_nf
-        _ ≤ t (j + d) * (t (j + 1) / t j) := hstep
-        _ ≤ (t j * (t (j + 1) / t j) ^ d) * (t (j + 1) / t j) :=
-            mul_le_mul_of_nonneg_right hinduction hratio_nonneg
+        t (j + (d + 1)) ≤ t (j + d) * (t (j + 1) / t j) := hstep
+        _ ≤ t j * (t (j + 1) / t j) ^ d * (t (j + 1) / t j) := by gcongr
         _ = t j * (t (j + 1) / t j) ^ (d + 1) := by ring
 
 /-- Lower-tail geometric decay inside a finite positive log-concave range. -/

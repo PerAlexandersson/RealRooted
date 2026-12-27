@@ -85,17 +85,12 @@ private theorem eval_weightedSum_sign (ε : ℝ) :
       (fun ap hap => hsg ap (by simp [hap]))
     have heq : ε * (weightedSum ((a, p) :: l)).eval x =
         a * (ε * p.eval x) + ε * (weightedSum l).eval x := by
-      simp only [weightedSum_cons, eval_add, eval_mul, eval_C]; ring
-    refine ⟨heq ▸ by positivity, ?_⟩
-    rintro ⟨⟨b, q⟩, hbq, hb⟩
-    rw [heq]
+      simp [weightedSum_cons, mul_add, mul_left_comm]
+    refine ⟨heq ▸ by positivity, fun ⟨⟨b, q⟩, hbq, hb⟩ => ?_⟩
     rcases List.mem_cons.1 hbq with h | h
     · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      have := mul_pos hb hp
-      linarith
-    · have hbq' : 0 < ε * (weightedSum l).eval x := ih2 ⟨(b, q), h, hb⟩
-      have := mul_nonneg ha hp.le
-      linarith
+      linarith [mul_pos hb hp]
+    · linarith [ih2 ⟨(b, q), h, hb⟩, mul_nonneg ha hp.le]
 
 /-- **Hull lemma.** A nonnegative combination, with some positive weight, of positive-leading
 polynomials of one degree `n` that are rooted in an interval `J` is rooted in `J` as soon as it

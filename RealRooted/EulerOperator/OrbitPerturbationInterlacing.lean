@@ -52,26 +52,16 @@ interval and `p'` does not vanish inside it. -/
 private theorem derivative_mul_eval_pos {p : ℝ[X]} {u v r : ℝ}
     (hne : ∀ x ∈ Ioo u v, p.derivative.eval x ≠ 0) (hprod : p.eval u * p.eval v < 0)
     (hr : r ∈ Ioo u v) : 0 < p.derivative.eval r * p.eval v := by
+  wlog hd : ∀ x ∈ Ioo u v, 0 < p.derivative.eval x generalizing p
+  · have hd' := (Polynomial.derivative_pos_or_neg_of_ne_zero hne).resolve_left hd
+    simpa using this (p := -p) (by simpa using hne) (by simpa using hprod)
+      (fun x hx ↦ by simpa using hd' x hx)
   have huv : u ≤ v := (hr.1.trans hr.2).le
-  rcases Polynomial.derivative_pos_or_neg_of_ne_zero hne with hd | hd
-  · have hmono : StrictMonoOn (fun x ↦ p.eval x) (Icc u v) := by
-      refine strictMonoOn_of_deriv_pos (convex_Icc u v) p.continuous.continuousOn
-        fun x hx ↦ ?_
-      rw [interior_Icc] at hx
-      simpa [Polynomial.deriv] using hd x hx
-    have hlt : p.eval u < p.eval v :=
-      hmono ⟨le_rfl, huv⟩ ⟨huv, le_rfl⟩ (hr.1.trans hr.2)
-    have hv : 0 < p.eval v := by nlinarith
-    exact mul_pos (hd r hr) hv
-  · have hanti : StrictAntiOn (fun x ↦ p.eval x) (Icc u v) := by
-      refine strictAntiOn_of_deriv_neg (convex_Icc u v) p.continuous.continuousOn
-        fun x hx ↦ ?_
-      rw [interior_Icc] at hx
-      simpa [Polynomial.deriv] using hd x hx
-    have hlt : p.eval v < p.eval u :=
-      hanti ⟨le_rfl, huv⟩ ⟨huv, le_rfl⟩ (hr.1.trans hr.2)
-    have hv : p.eval v < 0 := by nlinarith
-    exact mul_pos_of_neg_of_neg (hd r hr) hv
+  have hlt : p.eval u < p.eval v :=
+    strictMonoOn_of_deriv_pos (convex_Icc u v) p.continuous.continuousOn
+      (fun x hx ↦ by simpa [Polynomial.deriv, interior_Icc] using hd x (by simpa using hx))
+      ⟨le_rfl, huv⟩ ⟨huv, le_rfl⟩ (hr.1.trans hr.2)
+  exact mul_pos (hd r hr) (by nlinarith)
 
 /-- Perturbing `p` by `b X ^ n` keeps the sign of `p` at its alternation points when the
 critical values of `p` dominate `b c ^ n` and `b > -1`. -/

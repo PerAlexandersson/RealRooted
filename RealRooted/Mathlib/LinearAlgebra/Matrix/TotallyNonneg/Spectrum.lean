@@ -389,23 +389,14 @@ theorem complex_charpoly_roots_nonneg_of_factorization
     (hfactor : A.charpoly = ∏ i, (X - C (μ i))) :
     ∀ z ∈ (A.map (algebraMap ℝ ℂ)).charpoly.roots,
       ∃ r : ℝ, 0 ≤ r ∧ (r : ℂ) = z := by
-  have hfactorC : (A.map (algebraMap ℝ ℂ)).charpoly =
-      ∏ i, ((X : ℂ[X]) - C (μ i : ℂ)) := by
-    rw [Matrix.charpoly_map, hfactor, Polynomial.map_prod]
-    apply Finset.prod_congr rfl
-    intro i _
-    simp
   intro z hz
-  rw [hfactorC] at hz
-  have hmulti :
-      (∏ i, ((X : ℂ[X]) - C (μ i : ℂ))) =
-        ((Finset.univ.val.map fun i => (μ i : ℂ)).map
-          fun x => (X : ℂ[X]) - C x).prod := by
-    rw [Finset.prod, Multiset.map_map]
-    rfl
-  rw [hmulti, Polynomial.roots_multiset_prod_X_sub_C] at hz
-  obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hz
-  exact ⟨μ i, hμ i, rfl⟩
+  rw [Matrix.charpoly_map, hfactor, Polynomial.map_prod] at hz
+  have := (Polynomial.mem_roots'.mp hz).2
+  simp only [Polynomial.IsRoot.def, Polynomial.eval_prod, Finset.prod_eq_zero_iff,
+    Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, Polynomial.eval_sub,
+    Polynomial.eval_X, Polynomial.eval_C, sub_eq_zero, Finset.mem_univ, true_and] at this
+  obtain ⟨i, hi⟩ := this
+  exact ⟨μ i, hμ i, by simp [hi]⟩
 
 /-- Two-sided Gaussian smoothing converges entrywise to the original matrix. -/
 theorem tendsto_gaussianSandwich_atTop (A : Matrix (Fin n) (Fin n) ℝ) :

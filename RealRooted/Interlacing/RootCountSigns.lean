@@ -49,20 +49,13 @@ private lemma countP_lt_adjacent {pre rest : List ℝ} {r₁ r₂ : ℝ}
   obtain ⟨hr₁, hmid'⟩ := List.pairwise_cons.mp hmid
   obtain ⟨hr₂, _⟩ := List.pairwise_cons.mp hmid'
   have h12 : r₁ < r₂ := hr₁ r₂ (by simp)
-  have hpre₁ : pre.countP (fun r => decide (r₁ < r)) = 0 :=
-    List.countP_eq_zero.mpr (fun x hx => by
-      have := hcross x hx r₁ (by simp)
-      simpa using this.le)
-  have hpre₂ : pre.countP (fun r => decide (r₂ < r)) = 0 :=
-    List.countP_eq_zero.mpr (fun x hx => by
-      have := (hcross x hx r₁ (by simp)).trans h12
-      simpa using this.le)
-  have hrest₁ : rest.countP (fun r => decide (r₁ < r)) = rest.length :=
-    List.countP_eq_length.mpr (fun x hx => by simpa using h12.trans (hr₂ x hx))
-  have hrest₂ : rest.countP (fun r => decide (r₂ < r)) = rest.length :=
-    List.countP_eq_length.mpr (fun x hx => by simpa using hr₂ x hx)
-  simp only [List.countP_append, List.countP_cons, hpre₁, hpre₂, hrest₁, hrest₂, h12,
-    lt_self_iff_false, decide_true, decide_false, ite_true, not_lt.mpr h12.le]
+  have hpre : ∀ a, r₁ ≤ a → pre.countP (fun r => decide (a < r)) = 0 := fun a ha =>
+    List.countP_eq_zero.mpr fun x hx => by simpa using (hcross x hx r₁ (by simp)).le.trans ha
+  have hrest : ∀ a, a ≤ r₂ → rest.countP (fun r => decide (a < r)) = rest.length := fun a ha =>
+    List.countP_eq_length.mpr fun x hx => by simpa using ha.trans_lt (hr₂ x hx)
+  simp only [List.countP_append, List.countP_cons, hpre r₁ le_rfl, hpre r₂ h12.le,
+    hrest r₁ h12.le, hrest r₂ le_rfl, h12, lt_self_iff_false, decide_true, decide_false,
+    ite_true, not_lt.mpr h12.le]
   lia
 
 /-- `p ≪ F` strictly, from the signs of `F` at the roots of `p`, measured by the number of roots

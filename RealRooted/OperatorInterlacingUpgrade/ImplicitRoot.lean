@@ -225,15 +225,10 @@ theorem finRootPolynomial_shift_deriv_nonneg_of_monomialChain
     (hregular : (T (finRootPolynomial r)).derivative.eval ρ ≠ 0) :
     0 ≤ (T (finRootPolynomial r / (X - C (r i)))).eval ρ /
       (T (finRootPolynomial r)).derivative.eval ρ := by
-  have hpnn : HasNonnegCoeffs (finRootPolynomial r) :=
-    hasNonnegCoeffs_finRootPolynomial_of_nonpos hr
-  have hqnn : HasNonnegCoeffs (finRootPolynomial r / (X - C (r i))) :=
-    hasNonnegCoeffs_finRootPolynomial_div_factor_of_nonpos i hr
-  have hinter := strictInterl_finRootPolynomial_div_factor r i
-  have hdegree : (finRootPolynomial r).natDegree ≤ D := by
-    rw [finRootPolynomial, natDegree_rootPolynomial, Multiset.card_map]
-    simpa using hD
-  have hmap := strictInterl_map_of_monomialChain hinter hqnn hpnn hdegree hTnn hTrr hmono
-  exact finRootPolynomial_shift_deriv_nonneg_of_strictInterl hr hmap hTnn hroot hregular
+  exact finRootPolynomial_shift_deriv_nonneg_of_strictInterl hr
+    (strictInterl_map_of_monomialChain (strictInterl_finRootPolynomial_div_factor r i)
+      (hasNonnegCoeffs_finRootPolynomial_div_factor_of_nonpos i hr)
+      (hasNonnegCoeffs_finRootPolynomial_of_nonpos hr)
+      (by simpa [finRootPolynomial] using hD) hTnn hTrr hmono) hTnn hroot hregular
 
 end RealRooted

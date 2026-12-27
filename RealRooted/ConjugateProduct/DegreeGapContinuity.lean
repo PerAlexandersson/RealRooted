@@ -31,25 +31,12 @@ private theorem exists_pos_norm_gap (s : Finset ℂ) (u : ℂ)
     (h : ∀ z ∈ s, z ≠ u → ‖z‖ < ‖u‖) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ z ∈ s, z ≠ u → 4 * δ ≤ ‖u‖ - ‖z‖ := by
   classical
-  revert h
-  induction s using Finset.induction_on with
-  | empty =>
-    exact fun _ => ⟨1, one_pos, fun z hz => (Finset.notMem_empty z hz).elim⟩
-  | @insert a s ha ih =>
-    intro h
-    obtain ⟨δ, hδ, hgap⟩ := ih (fun z hz => h z (Finset.mem_insert_of_mem hz))
-    by_cases hau : a = u
-    · refine ⟨δ, hδ, fun z hz hzu => ?_⟩
-      rcases Finset.mem_insert.mp hz with rfl | hz
-      · exact (hzu hau).elim
-      · exact hgap z hz hzu
-    · have hpos : 0 < (‖u‖ - ‖a‖) / 4 := by
-        have := h a (Finset.mem_insert_self a s) hau
-        linarith
-      refine ⟨min δ ((‖u‖ - ‖a‖) / 4), lt_min hδ hpos, fun z hz hzu => ?_⟩
-      rcases Finset.mem_insert.mp hz with rfl | hz
-      · linarith [min_le_right δ ((‖u‖ - ‖z‖) / 4)]
-      · linarith [hgap z hz hzu, min_le_left δ ((‖u‖ - ‖a‖) / 4)]
+  by_cases ht : (s.filter (· ≠ u)).Nonempty
+  · obtain ⟨z₀, hz₀, hmin⟩ := Finset.exists_min_image _ (fun z => ‖u‖ - ‖z‖) ht
+    rw [Finset.mem_filter] at hz₀
+    refine ⟨(‖u‖ - ‖z₀‖) / 4, by linarith [h z₀ hz₀.1 hz₀.2], fun z hz hzu => ?_⟩
+    linarith [hmin z (Finset.mem_filter.2 ⟨hz, hzu⟩)]
+  · exact ⟨1, one_pos, fun z hz hzu => (ht ⟨z, Finset.mem_filter.2 ⟨hz, hzu⟩⟩).elim⟩
 
 /-- A root selection of maximal modulus is continuous at a uniquely dominant
 value in a fixed-degree family with continuous coefficients. Simplicity is not required. -/

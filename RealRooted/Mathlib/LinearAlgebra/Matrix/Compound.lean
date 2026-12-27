@@ -219,28 +219,20 @@ theorem charpoly_compound_of_blockTriangular {n : ℕ} {T : Matrix (Fin n) (Fin 
 
 /-- The compound of the identity is the identity. -/
 theorem compound_one {n q : ℕ} : compound q (1 : Matrix (Fin n) (Fin n) R) = 1 := by
+  have hT : (1 : Matrix (Fin n) (Fin n) R).BlockTriangular id := fun i j h =>
+    Matrix.one_apply_ne h.ne'
   ext s t
   rcases eq_or_ne s t with rfl | hst
-  · rw [compound_apply, Matrix.one_apply_eq,
-      show (1 : Matrix (Fin n) (Fin n) R).submatrix (powersetEnum s) (powersetEnum s) = 1 by
-        ext k l
-        simp [Matrix.one_apply, (strictMono_powersetEnum s).injective.eq_iff],
-      Matrix.det_one]
-  · rw [compound_apply, Matrix.one_apply_ne hst]
-    obtain ⟨k, hk⟩ : ∃ k, ∀ l, powersetEnum t l ≠ powersetEnum s k := by
-      by_contra hc
-      push Not at hc
-      refine hst ?_
-      have hsub : ∀ i : Fin n, i ∈ s → i ∈ t := by
-        intro i hi
-        rw [← Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem] at hi ⊢
-        obtain ⟨a, ha⟩ := hi
-        obtain ⟨l, hl⟩ := hc a
-        exact ⟨l, hl.trans ha⟩
-      have hcard : (t : Finset (Fin n)).card ≤ (s : Finset (Fin n)).card := by
-        rw [Set.powersetCard.mem_iff.1 s.prop, Set.powersetCard.mem_iff.1 t.prop]
-      exact Subtype.ext (Finset.eq_of_subset_of_card_le (fun i hi => hsub i hi) hcard)
-    exact Matrix.det_eq_zero_of_row_eq_zero k fun l => Matrix.one_apply_ne (hk l).symm
+  · rw [compound_apply_self_of_blockTriangular hT]
+    simp
+  · have hsymm : compound q (1 : Matrix (Fin n) (Fin n) R) s t = compound q 1 t s := by
+      rw [compound_apply, compound_apply, ← Matrix.det_transpose, Matrix.transpose_submatrix,
+        Matrix.transpose_one]
+    rw [Matrix.one_apply_ne hst]
+    rcases lt_or_gt_of_ne (powersetCode_injective.ne hst) with h | h
+    · rw [hsymm]
+      exact blockTriangular_compound hT q h
+    · exact blockTriangular_compound hT q h
 
 /-- The characteristic polynomial of a compound matrix is invariant under
 conjugation, by multiplicativity. -/

@@ -38,16 +38,11 @@ theorem derivProductPowMap_realRooted_iff_critical_points_neg
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p)) ↔
     ∀ p : ℝ[X], IsRealRootedIn J p → p.natDegree ≤ 2 →
       IsRealRootedIn univ (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p) := by
-  have hpos : HasPosLeadingCoeff (-g) := by
-    change 0 < (-g).leadingCoeff
-    rwa [leadingCoeff_neg, neg_pos]
-  have hi := derivProductPowMap_realRooted_iff_critical_points ha hw hA hpos
-    (by simpa only [natDegree_neg] using hd)
+  have hi := derivProductPowMap_realRooted_iff_critical_points (g := -g) ha hw hA
+    (by simpa [HasPosLeadingCoeff] using hg) (by simpa only [natDegree_neg] using hd)
     (hJ.preimage_anti (fun _ _ h ↦ neg_le_neg h)) huv hW
     (fun x hx ↦ hcrit x (by simpa only [derivative_neg, roots_neg] using hx))
     (by simpa only [natDegree_neg, eval_neg, neg_le_neg_iff] using hpar)
-  rw [derivProductPowMap_realRooted_neg_iff,
-    derivProductPowMap_realRooted_neg_degree_iff] at hi
-  exact hi
+  rwa [derivProductPowMap_realRooted_neg_iff, derivProductPowMap_realRooted_neg_degree_iff] at hi
 
 end RealRooted

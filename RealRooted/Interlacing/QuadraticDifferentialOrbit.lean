@@ -100,24 +100,16 @@ private lemma coeff_pred_eq_firstMoment {P : ℕ → ℝ[X]} {ρ γ : ℝ}
     (hP : IsQuadraticDifferentialOrbit P ρ γ) {n : ℕ} (hn : 1 ≤ n) :
     (P n).coeff (n - 1) = quadraticOrbitFirstMoment ρ γ n := by
   induction n, hn using Nat.le_induction with
-  | base =>
-      rw [hP.2 0, hP.1]
-      simp [rhoGammaOperator_eq, quadraticOrbitFirstMoment]
+  | base => simp [hP.2 0, hP.1, rhoGammaOperator_eq, quadraticOrbitFirstMoment]
   | succ n hn ih =>
       have hshape := hP.monic_and_natDegree_eq n
-      have htop : (P n).coeff n = 1 := by
-        calc
-          (P n).coeff n = (P n).coeff (P n).natDegree := by rw [hshape.2]
-          _ = (P n).leadingCoeff := coeff_natDegree
-          _ = 1 := hshape.1.leadingCoeff
+      have htop : (P n).coeff n = 1 := by simpa only [hshape.2] using hshape.1.coeff_natDegree
       have habove : (P n).coeff (n + 1) = 0 :=
         coeff_eq_zero_of_natDegree_lt (hshape.2.trans_lt (Nat.lt_succ_self n))
       rw [Nat.add_sub_cancel, hP.2 n, ← Nat.sub_add_cancel hn,
         coeff_rhoGammaOperator_succ, Nat.sub_add_cancel hn,
         show n - 1 + 2 = n + 1 by lia, htop, habove, ih]
-      rw [quadraticOrbitFirstMoment, quadraticOrbitFirstMoment,
-        Nat.cast_sub hn]
-      push_cast
+      push_cast [quadraticOrbitFirstMoment, Nat.cast_sub hn]
       ring
 
 /-- The first Newton sum is the negative of the explicit first signed moment. -/

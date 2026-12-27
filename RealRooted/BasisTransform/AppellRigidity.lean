@@ -164,25 +164,12 @@ private theorem coeff_taylor_sub_one {G : ℝ[X]} {k : ℕ} (hk : 1 ≤ k)
     (hG : G.natDegree ≤ k) (r : ℝ) :
     (taylor (-r) G).coeff (k - 1) =
       G.coeff (k - 1) - k * r * G.coeff k := by
-  rw [coeff_taylor_eq_sum_range_of_natDegree_le G (-r) (k - 1) k hG]
-  have hsubset : Icc (k - 1) k ⊆ range (k + 1) := by
-    exact fun i hi => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
-  rw [← Finset.sum_subset hsubset]
-  · have hks : k - 1 + 1 = k := Nat.sub_add_cancel hk
-    rw [← hks, Finset.sum_Icc_succ_top (by lia)]
-    simp only [hks]
-    rw [Finset.Icc_self, Finset.sum_singleton]
-    have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
-    rw [hchoose]
-    simp only [show k - (k - 1) = 1 by lia]
-    norm_num
-    ring
-  · intro i hirange hiIcc
-    have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hirange)
-    have hi : i < k - 1 := lt_of_not_ge fun hki =>
-      hiIcc (Finset.mem_Icc.mpr ⟨hki, hik⟩)
-    rw [Nat.choose_eq_zero_of_lt hi]
-    simp
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+  rw [Nat.add_sub_cancel, coeff_taylor_eq_sum_range_of_natDegree_le G (-r) j (j + 1) hG,
+    sum_range_succ, sum_range_succ, sum_eq_zero fun i hi ↦
+      by simp [Nat.choose_eq_zero_of_lt (mem_range.mp hi)]]
+  simp
+  ring
 
 private theorem coeff_taylor_sub_two {G : ℝ[X]} {k : ℕ} (hk : 2 ≤ k)
     (hG : G.natDegree ≤ k) (r : ℝ) :

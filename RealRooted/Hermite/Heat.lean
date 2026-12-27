@@ -323,21 +323,15 @@ theorem continuous_coeff_heatDiagonal (p : ℝ[X]) (i : ℕ) :
     | zero => exact continuous_const
     | one => exact continuous_const
     | more k ih _ =>
-      simp only [moment_add_two, coeff_C_mul]
       cases j with
-      | zero => simp only [coeff_X_mul_zero, mul_zero]; exact continuous_const
+      | zero =>
+        simpa only [moment_add_two, coeff_C_mul, coeff_X_mul_zero, mul_zero] using continuous_const
       | succ j =>
-        simp only [coeff_X_mul]
-        exact ((continuous_const.mul (continuous_const.add continuous_const)).mul
-          continuous_id).mul (ih j)
+        simp only [moment_add_two, coeff_C_mul, coeff_X_mul]
+        exact (continuous_const.mul continuous_id).mul (ih j)
   simp only [heatDiagonal, finsetSum_coeff, coeff_mul]
-  apply continuous_finsetSum
-  intro k _
-  apply continuous_finsetSum
-  intro a _
-  apply Continuous.mul _ continuous_const
-  apply continuous_finsetSum
-  exact fun b _ => continuous_const.mul (hm k b.2)
+  refine continuous_finsetSum _ fun k _ => continuous_finsetSum _ fun a _ => ?_
+  exact (continuous_finsetSum _ fun b _ => continuous_const.mul (hm k b.2)).mul continuous_const
 
 /-- A derivative-linked pair of simple split seeds stays disjoint under frozen backward heat. -/
 theorem gaussianHeat_no_common_root_of_derivative {p q : ℝ[X]} {a s : ℝ}

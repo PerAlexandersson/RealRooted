@@ -81,20 +81,12 @@ theorem even_signVariations_X_sub_C_mul_iff_not
     {p : R[X]} {r : R} (hr : 0 < r) (hp : p ≠ 0) :
     Even (((X - C r) * p).signVariations) ↔
       ¬Even p.signVariations := by
-  have hprod : (X - C r) * p ≠ 0 :=
-    mul_ne_zero (X_sub_C_ne_zero r) hp
-  rw [even_signVariations_iff_sign_leadingCoeff_eq_sign_trailingCoeff hprod,
-    even_signVariations_iff_sign_leadingCoeff_eq_sign_trailingCoeff hp]
-  have hlead : ((X - C r) * p).leadingCoeff = p.leadingCoeff := by simp
-  have htrailFactor : (X - C r : R[X]).trailingCoeff = -r := by
-    rw [trailingCoeff_eq_coeff_zero]
-    · simp
-    · simp [hr.ne']
-  rw [hlead, trailingCoeff_mul, htrailFactor]
-  have htrailSign : sign (-r * p.trailingCoeff) = -sign p.trailingCoeff := by
-    rw [sign_mul]
-    simp [hr]
-  rw [htrailSign]
+  have htrail : ((X - C r) * p).trailingCoeff = -r * p.trailingCoeff := by
+    simp [trailingCoeff_mul, trailingCoeff_eq_coeff_zero, hr.ne']
+  rw [even_signVariations_iff_sign_leadingCoeff_eq_sign_trailingCoeff
+      (mul_ne_zero (X_sub_C_ne_zero r) hp),
+    even_signVariations_iff_sign_leadingCoeff_eq_sign_trailingCoeff hp,
+    leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul, htrail, sign_mul]
   have hpLead : sign p.leadingCoeff ≠ 0 := by simp [hp]
   have hpTrail : sign p.trailingCoeff ≠ 0 := by simp [trailingCoeff_ne_zero.mpr hp]
   generalize hpSign : sign p.leadingCoeff = sp at hpLead ⊢

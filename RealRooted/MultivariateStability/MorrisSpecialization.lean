@@ -71,21 +71,14 @@ private theorem coeff_zero_rescaleOuter {K : Type*} [Field K] (a : Kˣ)
   have heq : f * HahnSeries.single (n : ℤ) 1 = HahnSeries.ofPowerSeries ℤ K p := by
     simpa only [← hn, LaurentSeries.coe_algebraMap, HahnSeries.ofPowerSeries_X_pow] using h
   have hres := congrArg (rescaleOuter a) heq
-  have hsingle : rescaleOuter a (HahnSeries.single (n : ℤ) 1) =
-      HahnSeries.single (n : ℤ) ((a : K) ^ n) := by
-    have hs : (HahnSeries.single (n : ℤ) (1 : K)) = (HahnSeries.single 1 1) ^ n := by
-      simp only [HahnSeries.single_pow, nsmul_eq_mul, mul_one, one_pow]
-    rw [hs, map_pow, rescaleOuter_single_one]
-    simp only [HahnSeries.single_pow, nsmul_eq_mul, mul_one]
-  rw [map_mul, hsingle, rescaleOuter_powerSeries] at hres
+  rw [map_mul, show HahnSeries.single (n : ℤ) (1 : K) = HahnSeries.single 1 1 ^ n by simp,
+    map_pow, rescaleOuter_single_one, rescaleOuter_powerSeries] at hres
   have hc := congrArg (fun g : LaurentSeries K => g.coeff (n : ℤ)) hres
-  rw [HahnSeries.coeff_mul_single, sub_self,
-    HahnSeries.ofPowerSeries_apply_coeff, PowerSeries.coeff_rescale] at hc
   have hp := congrArg (fun g : LaurentSeries K => g.coeff (n : ℤ)) heq
-  rw [HahnSeries.coeff_mul_single, sub_self, mul_one,
-    HahnSeries.ofPowerSeries_apply_coeff] at hp
-  rw [← hp, mul_comm] at hc
-  exact mul_left_cancel₀ (pow_ne_zero _ a.ne_zero) hc
+  simp only [HahnSeries.single_pow, Int.nsmul_eq_mul, mul_one, HahnSeries.coeff_mul_single,
+    sub_self, HahnSeries.ofPowerSeries_apply_coeff, PowerSeries.coeff_rescale] at hc hp
+  rw [hp]
+  exact mul_right_cancel₀ (pow_ne_zero n a.ne_zero) (hc.trans (mul_comm _ _))
 
 private def rescaleTower {K : Type*} [Field K] (a : Kˣ) :
     (n : ℕ) → IteratedLaurentSeries K n →+* IteratedLaurentSeries K n

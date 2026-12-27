@@ -165,19 +165,13 @@ theorem eq_C_mul_endpoint_factor_of_reflectedJacobiOperator_eq_zero
     p =
       C (p.coeff 0 * (Ring.choose ((n - m : ℕ) + alpha) (n - m))⁻¹) *
         ((1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)) := by
-  let c := Ring.choose ((n - m : ℕ) + alpha) (n - m)
-  have hcpos : 0 < c := by
-    apply Polynomial.ring_choose_pos
-    have hnonneg : 0 ≤ ((n - m : ℕ) : ℝ) := by positivity
-    linarith
-  have hcandidate :
-      ((1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)).coeff 0 = c := by
-    rw [coeff_zero_eq_eval_zero]
-    simp [c]
+  set c := Ring.choose ((n - m : ℕ) + alpha) (n - m)
+  have hcpos : 0 < c :=
+    Polynomial.ring_choose_pos (by linarith [(Nat.cast_nonneg (n - m) : (0 : ℝ) ≤ ↑(n - m))])
   apply eq_of_reflectedJacobiOperator_eq_zero n halpha
-  · rw [coeff_C_mul, hcandidate]
-    dsimp [c] at hcpos ⊢
-    field_simp
+  · have : ((1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)).coeff 0 = c := by
+      simp [coeff_zero_eq_eval_zero, c]
+    rw [coeff_C_mul, this, inv_mul_cancel_right₀ hcpos.ne']
   · exact hp
   · rw [reflectedJacobiOperator_C_mul,
       reflectedJacobiOperator_endpoint_factor_eq_zero n m alpha hmn]

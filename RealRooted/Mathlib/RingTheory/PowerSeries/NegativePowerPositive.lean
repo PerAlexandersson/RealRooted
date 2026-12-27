@@ -62,22 +62,13 @@ theorem coeff_subst_binomialSeries_neg_prod_linear_pos {ι : Type*}
     0 < coeff n (subst
       ((∏ i ∈ s, (1 - C (α i) * X : PowerSeries ℝ)) - 1)
       (binomialSeries ℝ (-κ))) := by
-  classical
-  induction s using Finset.induction_on generalizing n with
-  | empty => simp at hs
-  | @insert a s ha ih =>
-    have haα : 0 < α a := hα a (Finset.mem_insert_self _ _)
-    have hsα : ∀ i ∈ s, 0 < α i := fun i hi ↦ hα i (Finset.mem_insert_of_mem hi)
-    have hlin : constantCoeff (1 - C (α a) * X : PowerSeries ℝ) = 1 := by simp
-    have hprod : constantCoeff (∏ i ∈ s, (1 - C (α i) * X : PowerSeries ℝ)) = 1 := by simp
-    rw [Finset.prod_insert ha, subst_binomialSeries_neg_mul κ _ _ hlin hprod]
-    by_cases hsn : s.Nonempty
-    · exact coeff_mul_pos_of_coeff_pos
-        (coeff_subst_binomialSeries_neg_linear_pos hκ haα)
-        (fun k ↦ ih hsn hsα k) n
-    · have hempty : s = ∅ := Finset.not_nonempty_iff_eq_empty.mp hsn
-      subst s
-      simpa [subst_zero_eq_C_constantCoeff] using
-        coeff_subst_binomialSeries_neg_linear_pos hκ haα n
+  induction hs using Finset.Nonempty.cons_induction generalizing n with
+  | singleton a =>
+    simpa using coeff_subst_binomialSeries_neg_linear_pos hκ (hα a (by simp)) n
+  | cons a s ha hs ih =>
+    rw [Finset.prod_cons, subst_binomialSeries_neg_mul κ _ _ (by simp) (by simp)]
+    exact coeff_mul_pos_of_coeff_pos
+      (coeff_subst_binomialSeries_neg_linear_pos hκ (hα a (by simp)))
+      (ih fun i hi ↦ hα i (by simp [hi])) n
 
 end PowerSeries

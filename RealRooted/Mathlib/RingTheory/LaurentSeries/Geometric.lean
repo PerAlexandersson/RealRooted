@@ -59,26 +59,18 @@ ordered inverse-Vandermonde factors in Liu--Zhang Lemma 5.1. -/
 theorem coeff_inv_pow_two_C_sub_single_one (u : Kˣ) (n : ℕ) :
     (((HahnSeries.C (u : K) - single (1 : ℤ) 1) ^ 2)⁻¹).coeff n =
       (n + 1 : K) /ₚ u ^ (n + 2) := by
-  rw [← inv_pow, inv_C_sub_single_one, ← map_pow]
-  calc
-    _ = PowerSeries.coeff n (PowerSeries.invUnitsSub u ^ 2) :=
-      HahnSeries.ofPowerSeries_apply_coeff (Γ := ℤ) _ n
-    _ = ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n,
-        PowerSeries.coeff p.1 (PowerSeries.invUnitsSub u) *
-          PowerSeries.coeff p.2 (PowerSeries.invUnitsSub u) := by
-      rw [pow_two, PowerSeries.coeff_mul]
-    _ = ∑ _p ∈ Finset.HasAntidiagonal.antidiagonal n, (1 : K) /ₚ u ^ (n + 2) := by
-      apply Finset.sum_congr rfl
-      intro p hp
-      rw [PowerSeries.coeff_invUnitsSub, PowerSeries.coeff_invUnitsSub,
-        divp_mul_divp, one_mul, ← pow_add]
-      have hsum : p.1 + 1 + (p.2 + 1) = n + 2 := by
+  rw [← inv_pow, inv_C_sub_single_one, ← map_pow,
+    HahnSeries.ofPowerSeries_apply_coeff (Γ := ℤ), pow_two, PowerSeries.coeff_mul]
+  have h (p : ℕ × ℕ) (hp : p ∈ Finset.HasAntidiagonal.antidiagonal n) :
+      PowerSeries.coeff p.1 (PowerSeries.invUnitsSub u) *
+        PowerSeries.coeff p.2 (PowerSeries.invUnitsSub u) = 1 /ₚ u ^ (n + 2) := by
+    rw [PowerSeries.coeff_invUnitsSub, PowerSeries.coeff_invUnitsSub, divp_mul_divp, one_mul,
+      ← pow_add, show p.1 + 1 + (p.2 + 1) = n + 2 by
         have := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
-        lia
-      rw [hsum]
-    _ = (n + 1 : K) /ₚ u ^ (n + 2) := by
-      simp only [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul,
-        divp, one_mul, Nat.cast_add, Nat.cast_one]
+        lia]
+  rw [Finset.sum_congr rfl h]
+  simp only [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul,
+    divp, one_mul, Nat.cast_add, Nat.cast_one]
 
 /-- The squared inverse likewise has no negative outer powers. -/
 theorem coeff_inv_pow_two_C_sub_single_one_of_neg (u : Kˣ)

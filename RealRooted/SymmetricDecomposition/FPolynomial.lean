@@ -80,26 +80,8 @@ lemma hasNonnegCoeffs_fPolynomial {d : ℕ} {h : ℝ[X]} (hh : HasNonnegCoeffs h
 lemma fPolynomial_monomial (d n : ℕ) (a : ℝ) :
     fPolynomial d (monomial n a) =
       if n ≤ d then C a * X ^ n * (X + 1) ^ (d - n) else 0 := by
-  by_cases h : n ≤ d
-  · have hn : n ∈ Finset.range (d + 1) := by simp_all
-    unfold fPolynomial
-    rw [Finset.sum_eq_single n]
-    · simp_all
-    · intro k hk hkn
-      have hcoeff : (monomial n a).coeff k = 0 := by simp [coeff_monomial, mt Eq.symm hkn]
-      simp_all
-    · lia
-  · unfold fPolynomial
-    have hsum :
-        ∑ k ∈ Finset.range (d + 1),
-          C (((monomial n a).coeff k)) * X ^ k * (X + 1) ^ (d - k) = 0 := by
-      refine Finset.sum_eq_zero ?_
-      intro k hk
-      have hklt : k < d + 1 := Finset.mem_range.mp hk
-      have hkn : k ≠ n := by lia
-      have hcoeff : (monomial n a).coeff k = 0 := by simp [coeff_monomial, mt Eq.symm hkn]
-      simp_all
-    lia
+  unfold fPolynomial
+  simp [Finsupp.single_apply, apply_ite C]
 
 lemma fPolynomial_natDegree_le (d : ℕ) (h : ℝ[X]) :
     (fPolynomial d h).natDegree ≤ d := by

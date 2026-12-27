@@ -124,25 +124,13 @@ private theorem choose_square_convolution (n j : ℕ) (hj : j ≤ n) :
     ∑ i ∈ Finset.range (n - j + 1),
         (n.choose (n - i)) ^ 2 * ((n - i).choose j) ^ 2 =
       (n.choose j) ^ 2 * (2 * (n - j)).choose (n - j) := by
-  calc
-    ∑ i ∈ Finset.range (n - j + 1),
-        (n.choose (n - i)) ^ 2 * ((n - i).choose j) ^ 2 =
-        ∑ i ∈ Finset.range (n - j + 1),
-          (n.choose j) ^ 2 * ((n - j).choose i) ^ 2 := by
-            apply Finset.sum_congr rfl
-            intro i hi
-            have hi' : i ≤ n - j := Finset.mem_range_succ_iff.mp hi
-            have hji : j ≤ n - i := by lia
-            have hmul := Nat.choose_mul (n := n) (k := n - i) (s := j) hji
-            have hidx : n - i - j = n - j - i := by lia
-            rw [hidx] at hmul
-            have hsym := Nat.choose_symm hi'
-            grind
-    _ = (n.choose j) ^ 2 *
-          ∑ i ∈ Finset.range (n - j + 1), ((n - j).choose i) ^ 2 := by
-            rw [Finset.mul_sum]
-    _ = (n.choose j) ^ 2 * (2 * (n - j)).choose (n - j) := by
-            rw [Nat.sum_range_choose_sq]
+  rw [← Nat.sum_range_choose_sq, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi' : i ≤ n - j := Finset.mem_range_succ_iff.mp hi
+  have hmul := Nat.choose_mul (n := n) (k := n - i) (s := j) (by lia)
+  rw [show n - i - j = n - j - i by lia] at hmul
+  have hsym := Nat.choose_symm hi'
+  grind
 
 /-- Coefficients of the double order-zero Narayana transform. -/
 theorem coeff_doubleNarayanaPolynomial (n j : ℕ) :

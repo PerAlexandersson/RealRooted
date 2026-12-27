@@ -658,23 +658,18 @@ theorem derivativeRecurrence_roots_ge_step_of_degree (hF : F = A * f.derivative 
     ∀ t ∈ F.roots, L ≤ t := by
   intro t ht
   refine le_of_not_gt fun hlt => ?_
-  have h0 : F.eval t = 0 := isRoot_of_mem_roots ht
-  rw [hF, eval_add, eval_mul, eval_mul] at h0
   have hf := neg_one_pow_mul_eval_pos_of_roots_ge hs hpos hL hlt
   have hf' := derivative_neg_one_pow_mul_eval_nonneg_of_roots_ge hs hpos hL hlt
   have hb := derivative_eval_mul_sub_le_of_roots_ge hs hpos hL hlt
   have hab := hAB t hlt
-  have hd : (0 : ℝ) ≤ f.natDegree := Nat.cast_nonneg _
-  have hsub : 0 < L - t := by linarith
-  -- multiply `F t = 0` by `(-1)^(d+1)`
-  have key : (-1 : ℝ) ^ (f.natDegree + 1) * (A.eval t * f.derivative.eval t +
-      B.eval t * f.eval t) = 0 := by rw [h0, mul_zero]
+  have key := congrArg ((-1 : ℝ) ^ (f.natDegree + 1) * ·) (isRoot_of_mem_roots ht)
+  simp only [hF, eval_add, eval_mul, mul_zero] at key
   rw [pow_succ] at key hf' hb
   rcases le_total (A.eval t) 0 with h | h
   · rw [min_eq_left h] at hab
     nlinarith [mul_nonneg (neg_nonneg.mpr h) (sub_nonneg.mpr hb), mul_pos hf hab]
   · rw [min_eq_right h] at hab
-    nlinarith [mul_nonneg (mul_nonneg h hf') hsub.le, mul_pos hf hab]
+    nlinarith [mul_nonneg (mul_nonneg h hf') (sub_pos.mpr hlt).le, mul_pos hf hab]
 
 /-- Roots stay at least `L` when, at each point below `L`, either `A ≥ 0` and `B < 0`, or
 `B (x - L) + min A 0 * deg f > 0`: the mirror of `derivativeRecurrence_roots_le_step_of_or`. -/

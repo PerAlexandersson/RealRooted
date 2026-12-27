@@ -37,22 +37,11 @@ theorem coeff_zero_affine_lag_second_order_derivative
         (C 1 + C ((a + 1) + a * (n : ℝ)) * X) * P (n + 1) +
         (C c * X) * P n) :
     ∀ n : ℕ, coeff (P n) 0 = 1
-  | 0 => by rw [h0]; simp
-  | 1 => by rw [h1]; simp
+  | 0 => by simp [h0]
+  | 1 => by simp [h1]
   | n + 2 => by
-      have ih := coeff_zero_affine_lag_second_order_derivative h0 h1 hrec (n + 1)
-      rw [hrec n]
-      rw [show (C a * X + C (-a) * X ^ 2) * (P (n + 1)).derivative =
-          C a * (X * (P (n + 1)).derivative) +
-            C (-a) * (X ^ 2 * (P (n + 1)).derivative) by ring]
-      rw [show (C 1 + C ((a + 1) + a * (n : ℝ)) * X) * P (n + 1) =
-          P (n + 1) + C ((a + 1) + a * (n : ℝ)) * (X * P (n + 1)) by
-            rw [map_one]
-            ring]
-      rw [show (C c * X) * P n = C c * (X * P n) by ring]
-      simp only [coeff_add, coeff_C_mul]
-      norm_num
-      exact ih
+      simp [hrec n, mul_coeff_zero,
+        coeff_zero_affine_lag_second_order_derivative h0 h1 hrec (n + 1)]
 
 private theorem nonneg_coeffs_affine_lag_second_order_derivative_aux
     (ha : 0 ≤ a) (hc : 0 ≤ c) (h0 : P 0 = 1) (h1 : P 1 = 1 + X)

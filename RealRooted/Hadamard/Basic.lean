@@ -492,25 +492,17 @@ theorem cubicDiscr_schurSzegoComp_nonneg_iff_of_three_le
     {n : ℕ} (hn : 3 ≤ n) (f p : ℝ[X]) :
     0 ≤ cubicDiscr (schurSzegoComp n f p) ↔
       0 ≤ schurSzegoCompCubicDiscrNumerator n f p := by
-  have h1n : 1 ≤ n := le_trans (by norm_num) hn
-  have h2n : 2 ≤ n := le_trans (by norm_num) hn
-  have hc2R : (0 : ℝ) < (Nat.choose n 2 : ℝ) := by exact_mod_cast Nat.choose_pos h2n
-  have hc3R : (0 : ℝ) < (Nat.choose n 3 : ℝ) := by exact_mod_cast Nat.choose_pos hn
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast lt_of_lt_of_le (by norm_num) hn
-  have hKpos : (0 : ℝ) <
-      (n : ℝ) ^ 3 * (Nat.choose n 2 : ℝ) ^ 3 * (Nat.choose n 3 : ℝ) ^ 2 := by
-    positivity
+  have hc2 : (0 : ℝ) < Nat.choose n 2 := by exact_mod_cast Nat.choose_pos (by lia)
+  have hc3 : (0 : ℝ) < Nat.choose n 3 := by exact_mod_cast Nat.choose_pos hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by lia : 0 < n)
   have hEq : cubicDiscr (schurSzegoComp n f p)
       * ((n : ℝ) ^ 3 * (Nat.choose n 2 : ℝ) ^ 3 * (Nat.choose n 3 : ℝ) ^ 2) =
       schurSzegoCompCubicDiscrNumerator n f p := by
     unfold cubicDiscr schurSzegoCompCubicDiscrNumerator
-    rw [coeff_schurSzegoComp_of_le (Nat.zero_le n) f p,
-        coeff_schurSzegoComp_of_le h1n f p,
-        coeff_schurSzegoComp_of_le h2n f p,
-        coeff_schurSzegoComp_of_le hn f p,
-        Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one]
-    field_simp [ne_of_gt hc2R, ne_of_gt hc3R, ne_of_gt hnR]
-  rw [← mul_nonneg_iff_of_pos_right hKpos, hEq]
+    simp (disch := lia) only [coeff_schurSzegoComp_of_le, Nat.choose_zero_right,
+      Nat.choose_one_right, Nat.cast_one]
+    field_simp
+  rw [← hEq, mul_nonneg_iff_of_pos_right (by positivity)]
 
 /-- The diagonal-operator Jensen form is enough for the denominator-cleared
 cubic-discriminant numerator.

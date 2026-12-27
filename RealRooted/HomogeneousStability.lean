@@ -323,21 +323,10 @@ theorem dehomogenize_homogeneousFactorDerivative
         (1 + MvPolynomial.X none) *
           MvPolynomial.rename some
             (MvPolynomial.dehomogenize (MvPolynomial.pderiv none Q)) := by
-  classical
-  have hinj : Function.Injective (Option.map (@some σ)) := by
-    intro a b h
-    cases a <;> cases b <;> simp_all
-  have hpderiv :
-      MvPolynomial.pderiv none
-          (MvPolynomial.rename (Option.map (@some σ)) Q) =
-        MvPolynomial.rename (Option.map (@some σ))
-          (MvPolynomial.pderiv none Q) := by
-    simpa using MvPolynomial.pderiv_rename hinj none Q
-  rw [homogeneousFactorDerivative, homogeneousAdjoinFactor,
-    MvPolynomial.pderiv_mul, hpderiv, map_add, map_mul, map_mul,
-    MvPolynomial.dehomogenize_rename_option_map,
+  have h := MvPolynomial.pderiv_rename (Option.map_injective (Option.some_injective σ)) none Q
+  simp_all [homogeneousFactorDerivative, homogeneousAdjoinFactor,
     MvPolynomial.dehomogenize_rename_option_map]
-  simp
+  ring
 
 theorem dehomogenize_rename_option_join
     {σ R : Type*} [CommSemiring R]

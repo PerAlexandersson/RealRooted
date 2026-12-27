@@ -32,21 +32,14 @@ private theorem exists_contDiffAt_root {E : Type*} [NormedAddCommGroup E]
       ∀ᶠ u in 𝓝 t, (p u).IsRoot (ξ u) := by
   let F : E × ℝ → ℝ := fun z => (p z.1).eval z.2
   let A : ℝ →L[ℝ] ℝ := fderiv ℝ F (t, r) ∘L ContinuousLinearMap.inr ℝ E ℝ
-  have hfull : HasFDerivAt F (fderiv ℝ F (t, r)) (t, r) :=
-    (hF.differentiableAt (by simp)).hasFDerivAt
-  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ ((p t).derivative.eval r) := by
-    apply HasFDerivAt.unique
-    · exact hfull.comp r (hasFDerivAt_prodMk_right t r)
-    · exact (p t).hasFDerivAt r
   have hAinv : A.IsInvertible := by
-    rw [hA]
+    rw [show A = _ from HasFDerivAt.unique (((hF.differentiableAt (by simp)).hasFDerivAt).comp r
+      (hasFDerivAt_prodMk_right t r)) ((p t).hasFDerivAt r)]
     exact ContinuousLinearMap.toSpanSingleton_isInvertible hd
   refine ⟨hF.implicitFunction (by simp) hAinv,
     (hF.contDiffAt_implicitFunction (by simp) hAinv).continuousAt,
     hF.implicitFunction_apply_self (by simp) hAinv, ?_⟩
-  filter_upwards [hF.eventually_apply_implicitFunction (by simp) hAinv] with u hu
-  change F (u, hF.implicitFunction (by simp) hAinv u) = 0
-  exact hu.trans hr
+  exact (hF.eventually_apply_implicitFunction (by simp) hAinv).mono fun u hu => hu.trans hr
 
 private theorem eventually_splits_of_smooth_eval {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] (p : E → ℝ[X]) {t : E} {d : ℕ}

@@ -38,22 +38,16 @@ theorem count_roots_norm_lt_sub_C_mul {A B : ℂ[X]} (hB : B ≠ 0)
     (hcircle : ∀ z : ℂ, ‖z‖ = r → ‖A.eval z‖ < ‖y * B.eval z‖) :
     ((A - C y * B).roots.countP fun z => ‖z‖ < r) =
       B.roots.countP fun z => ‖z‖ < r := by
-  have hA : A - C y * B ≠ 0 := by
-    apply ne_zero_of_natDegree_gt (n := 0)
-    rw [natDegree_sub_eq_left_of_natDegree_lt ((natDegree_C_mul_le y B).trans_lt hdeg)]
-    exact (Nat.zero_le _).trans_lt hdeg
-  have hcomp : -C y * B ≠ 0 := mul_ne_zero (neg_ne_zero.mpr (C_ne_zero.mpr hy)) hB
-  have hf : TauCeti.IsZeroMultiplicity (fun z => (-C y * B).eval z)
-      (fun z => (-C y * B).roots.count z) := by
-    simpa only [count_roots] using TauCeti.isZeroMultiplicity_eval_rootMultiplicity hcomp
-  have hg : TauCeti.IsZeroMultiplicity (fun z => (A - C y * B).eval z)
-      (fun z => (A - C y * B).roots.count z) := by
-    simpa only [count_roots] using TauCeti.isZeroMultiplicity_eval_rootMultiplicity hA
-  have he := hf.countP_dist_lt_eq_of_norm_sub_lt (c := 0) (r := r) hg (by
-    intro z hz
-    have hz' : ‖z‖ = r := by simpa only [Metric.mem_sphere, dist_zero_right] using hz
-    simpa only [eval_sub, eval_mul, eval_neg, eval_C, neg_mul, sub_neg_eq_add,
-      sub_add_cancel, norm_neg] using hcircle z hz')
+  have hA : A - C y * B ≠ 0 := fun h => hdeg.not_ge (by
+    rw [sub_eq_zero.1 h]
+    exact natDegree_C_mul_le y B)
+  have hzm (p : ℂ[X]) (hp : p ≠ 0) : TauCeti.IsZeroMultiplicity (fun z => p.eval z)
+      (fun z => p.roots.count z) := by
+    simpa only [count_roots] using TauCeti.isZeroMultiplicity_eval_rootMultiplicity hp
+  have hf := hzm _ (mul_ne_zero (neg_ne_zero.mpr (C_ne_zero.mpr hy)) hB)
+  have he := hf.countP_dist_lt_eq_of_norm_sub_lt (c := 0) (r := r) (hzm _ hA) fun z hz => by
+    simpa only [eval_sub, eval_mul, eval_neg, eval_C, neg_mul, sub_neg_eq_add, sub_add_cancel,
+      norm_neg] using hcircle z (by simpa only [Metric.mem_sphere, dist_zero_right] using hz)
   rw [neg_mul, roots_neg, roots_C_mul B hy] at he
   simpa only [dist_zero_right] using he
 
