@@ -144,21 +144,16 @@ theorem eq_C_mul_of_coeff_ratio {p q : ℝ[X]} {d : ℕ} {A B : ℕ → ℝ}
     (hpr : ∀ k < d, A k * p.coeff (k + 1) = B k * p.coeff k)
     (hqr : ∀ k < d, A k * q.coeff (k + 1) = B k * q.coeff k) :
     p = C (p.coeff 0 / q.coeff 0) * q := by
-  set c := p.coeff 0 / q.coeff 0
-  have heq : ∀ k ≤ d, p.coeff k = c * q.coeff k := by
-    intro k hk
-    induction k with
-    | zero => exact (div_mul_cancel₀ _ hq0).symm
-    | succ k ih =>
-        refine mul_left_cancel₀ (hA k (by lia)) ?_
-        rw [hpr k (by lia), ih (by lia)]
-        linear_combination -c * hqr k (by lia)
   ext k
   rw [coeff_C_mul]
-  by_cases hk : k ≤ d
-  · exact heq k hk
-  · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k),
-      coeff_eq_zero_of_natDegree_lt (by lia : q.natDegree < k), mul_zero]
+  induction k with
+  | zero => exact (div_mul_cancel₀ _ hq0).symm
+  | succ k ih =>
+    by_cases hk : k < d
+    · refine mul_left_cancel₀ (hA k hk) ?_
+      linear_combination hpr k hk + B k * ih - (p.coeff 0 / q.coeff 0) * hqr k hk
+    · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k + 1),
+        coeff_eq_zero_of_natDegree_lt (by lia : q.natDegree < k + 1), mul_zero]
 
 /-- A positive constant coefficient and the hypergeometric coefficient ratio
 with positive parameters certify the polynomial PF property. The degree bound

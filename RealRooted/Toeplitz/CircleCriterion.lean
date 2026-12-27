@@ -413,16 +413,9 @@ private lemma energy_identity_coeff (b : ℕ →₀ ℝ) (R x : ℝ) (n : ℕ)
   have hi := boundary_identity (symbol b R x * fundamentalVector b R x n)
     (fundamentalVector b R x n) n (fundamentalVector_support b R x n) hzero hinterior
   rw [hlast] at hi
-  have hg1 : (fundamentalVector b R x n).coeff 1 = R := by simp [fundamentalVector_coeff, hn]
-  have hgn : (fundamentalVector b R x n).coeff n =
-      R ^ n * (row b (n - 1)).eval x := by
-    simp [fundamentalVector_coeff, hn]
-  rw [hi, hg1, hgn]
-  have hp : R ^ (n + 1) * R ^ n = R ^ (2 * n + 1) := by
-    rw [← pow_add]
-    congr 1
-    lia
-  linear_combination -((row b (n - 1)).eval x * (row b (n + 1)).eval x) * hp
+  rw [hi]
+  simp [fundamentalVector_coeff, hn]
+  ring
 
 /-- The exact correlation energy identity at a real zero of a recurrence row.
 Source: unpublished manuscript. -/

@@ -82,15 +82,10 @@ theorem derivative_eval_eq_of_certificate (dt : Derivation R A A)
     u * dt f + w * dx f + v * f = r := by
   have ht := dt.apply_eval_eq f q
   have hx := dx.apply_eval_eq f q
-  rw [hq, map_zero, ← eval_equivPolynomialSelf] at ht hx
-  simp only [smul_eq_mul] at ht hx
   have he := congrArg (Polynomial.eval f) hcert
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub,
-    Polynomial.eval_C, Polynomial.eval_X, hq, mul_zero] at he
-  have hprod : q.derivative.eval f * (u * dt f + w * dx f + v * f - r) = 0 := by
-    linear_combination -u * ht - w * hx - he
-  apply sub_eq_zero.mp
-  apply hf.mul_left_cancel
-  rwa [mul_zero]
+  rw [hq, map_zero, ← eval_equivPolynomialSelf] at ht hx
+  simp only [smul_eq_mul, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub,
+    Polynomial.eval_C, Polynomial.eval_X, hq, mul_zero] at ht hx he
+  exact sub_eq_zero.mp (hf.mul_left_cancel (by linear_combination -u * ht - w * hx - he))
 
 end Derivation

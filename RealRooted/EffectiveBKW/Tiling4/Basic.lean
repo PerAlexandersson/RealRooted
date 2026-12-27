@@ -215,26 +215,12 @@ noncomputable def numerator : PowerSeries ℝ[X] := 1 - PowerSeries.C X * PowerS
 
 /-- The recurrence proves the rational generating-function identity. -/
 theorem denominator_mul_rowSeries : denominator * rowSeries = numerator := by
-  apply PowerSeries.ext
-  intro n
+  refine PowerSeries.ext fun n => ?_
   simp only [denominator, numerator, sub_mul, add_mul, one_mul, mul_assoc,
     map_add, map_sub, PowerSeries.coeff_C_mul,
     PowerSeries.coeff_X_pow_mul', rowSeries, PowerSeries.coeff_mk]
-  match n with
-  | 0 => simp
-  | 1 => norm_num [PowerSeries.coeff_one, PowerSeries.coeff_X]
-  | 2 =>
-    norm_num [polynomial, PowerSeries.coeff_one, PowerSeries.coeff_X]
-    ring
-  | n + 3 =>
-    rw [show n + 3 = (n + 2) + 1 by lia, PowerSeries.coeff_succ_X_mul,
-      PowerSeries.coeff_mk]
-    simp only [show 2 ≤ n + 2 + 1 by lia, show 3 ≤ n + 2 + 1 by lia, ite_true,
-      show n + 3 - 2 = n + 1 by lia, show n + 3 - 3 = n by lia,
-      PowerSeries.coeff_one, PowerSeries.coeff_X,
-      show n + 3 ≠ 0 by lia, show n + 3 ≠ 1 by lia, ite_false,
-      mul_zero, sub_zero, polynomial_add_three]
-    ring
+  rcases n with _ | _ | _ | n <;>
+    simp [polynomial_two, polynomial_add_three, PowerSeries.coeff_X] <;> ring
 
 /-- The formal series equals the numerator times the canonical inverse denominator. -/
 theorem rowSeries_eq_mul_invOfUnit :

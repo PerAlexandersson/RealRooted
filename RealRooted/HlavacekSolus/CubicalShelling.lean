@@ -84,23 +84,11 @@ private lemma eval_reflect {p : ℝ[X]} {n : ℕ}
     (hdeg : p.natDegree ≤ n) {x : ℝ} (hx : x ≠ 0) :
     (p.reflect n).eval x = x ^ n * p.eval (1 / x) := by
   let _ : Invertible x⁻¹ := invertibleOfNonzero (inv_ne_zero hx)
-  have h := Polynomial.eval₂_reflect_mul_pow
-    (RingHom.id ℝ) x⁻¹ n p hdeg
-  simp only [invOf_eq_inv] at h
-  change (p.reflect n).eval (x⁻¹)⁻¹ * (x⁻¹) ^ n = p.eval x⁻¹ at h
-  rw [inv_inv] at h
-  have hpow : x ^ n * (x⁻¹) ^ n = 1 := by
-    rw [← mul_pow]
-    field_simp
-    simp
-  calc
-    (p.reflect n).eval x =
-        x ^ n * ((p.reflect n).eval x * (x⁻¹) ^ n) := by
-          rw [show x ^ n * ((p.reflect n).eval x * (x⁻¹) ^ n) =
-            (p.reflect n).eval x * (x ^ n * (x⁻¹) ^ n) by ring,
-            hpow, mul_one]
-    _ = x ^ n * p.eval x⁻¹ := by rw [h]
-    _ = x ^ n * p.eval (1 / x) := by rw [one_div]
+  have h := Polynomial.eval₂_reflect_mul_pow (RingHom.id ℝ) x⁻¹ n p hdeg
+  rw [invOf_eq_inv, inv_inv] at h
+  change (p.reflect n).eval x * (x⁻¹) ^ n = p.eval x⁻¹ at h
+  rw [one_div, ← h, inv_pow]
+  field_simp
 
 private theorem cayleyTransform_comp_neg_one_sub_X {p : ℝ[X]} {n : ℕ}
     (hdeg : p.natDegree ≤ n) :

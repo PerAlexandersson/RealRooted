@@ -83,18 +83,13 @@ private theorem euler_polynomial_budget_step
     (hW : (3 / 2 : ℝ) * E < E') :
     D' < z ∨ β * D' ^ 2 < E' := by
   by_cases hE : β * D ^ 2 < E
-  · right
-    have hmul := mul_le_mul_of_nonneg_left hratio hβ.le
-    nlinarith only [hmul, hE, hW]
-  · left
-    have hu : D < u := hbudget.resolve_right hE
+  · exact .inr (by nlinarith only [mul_le_mul_of_nonneg_left hratio hβ.le, hE, hW])
+  · have hu : D < u := hbudget.resolve_right hE
     have hu0 : 0 < u := hD.trans_lt hu
-    have hEu : E < β * u ^ 2 := by
-      have hsq : D ^ 2 < u ^ 2 := by nlinarith
-      exact (le_of_not_gt hE).trans_lt (mul_lt_mul_of_pos_left hsq hβ)
-    have hzu : (m - β) * u < z := by nlinarith only [hcleared, hEu, hu0]
-    have hD'u : D' < (3 / 2 : ℝ) * u := by nlinarith [sq_nonneg D, sq_nonneg (D' - 3 / 2 * u)]
-    exact hD'u.trans_le ((mul_le_mul_of_nonneg_right hmβ hu0.le).trans hzu.le)
+    have hEu : E < β * u ^ 2 := (not_lt.mp hE).trans_lt (mul_lt_mul_of_pos_left (by nlinarith) hβ)
+    exact .inl <| (by nlinarith [sq_nonneg D, sq_nonneg (D' - 3 / 2 * u)] :
+      D' < (3 / 2 : ℝ) * u).trans_le <| (mul_le_mul_of_nonneg_right hmβ hu0.le).trans
+      (by nlinarith only [hcleared, hEu, hu0] : (m - β) * u < z).le
 
 /-- A pointwise amplitude bound controls every small pencil at the covered
 roots, and gives the strict quantitative derivative margin. -/

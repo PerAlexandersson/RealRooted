@@ -36,21 +36,16 @@ theorem esymm_pos_of_esymm_succ_pos {t : Multiset ℝ} (ht : ∀ x ∈ t, 0 ≤ 
     (h : 0 < t.esymm (k + 1)) : 0 < t.esymm k := by
   obtain ⟨s, hs, hpos⟩ : ∃ s ∈ t.powersetCard (k + 1), 0 < s.prod := by
     by_contra! hcon
-    refine h.not_ge ((Multiset.sum_le_card_nsmul _ 0 fun x hx => ?_).trans (by simp))
-    obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.mp hx
-    exact hcon s hs
+    exact h.not_ge ((Multiset.sum_le_card_nsmul _ 0
+      (Multiset.forall_mem_map_iff.mpr hcon)).trans (by simp))
   obtain ⟨hst, hcard⟩ := Multiset.mem_powersetCard.mp hs
   obtain ⟨a, ha⟩ := Multiset.card_pos_iff_exists_mem.mp (by lia : 0 < Multiset.card s)
   obtain ⟨s', rfl⟩ := Multiset.exists_cons_of_mem ha
-  have hs't : s' ≤ t := (Multiset.le_cons_self s' a).trans hst
-  have hprod : 0 < s'.prod := by
-    rw [Multiset.prod_cons] at hpos
-    exact pos_of_mul_pos_right hpos (ht a (Multiset.subset_of_le hst ha))
-  refine hprod.trans_le (Multiset.single_le_sum ?_ _ (Multiset.mem_map.mpr
-    ⟨s', Multiset.mem_powersetCard.mpr ⟨hs't, ?_⟩, rfl⟩))
-  · intro x hx
-    obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp hx
-    exact Multiset.prod_nonneg fun y hy =>
+  rw [Multiset.prod_cons] at hpos
+  refine (pos_of_mul_pos_right hpos (ht a (Multiset.subset_of_le hst ha))).trans_le
+    (Multiset.single_le_sum ?_ _ (Multiset.mem_map.mpr
+      ⟨s', Multiset.mem_powersetCard.mpr ⟨(Multiset.le_cons_self s' a).trans hst, ?_⟩, rfl⟩))
+  · exact Multiset.forall_mem_map_iff.mpr fun u hu => Multiset.prod_nonneg fun y hy =>
       ht y (Multiset.subset_of_le (Multiset.mem_powersetCard.mp hu).1 hy)
   · simpa using hcard
 

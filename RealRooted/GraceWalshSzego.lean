@@ -163,19 +163,14 @@ theorem eval_multiaffineMobius_of_forall_eq_zero [CommRing K] (a b c d : K)
   have hm0 : ∀ i, (∑ j, Finsupp.single j 1 : σ →₀ ℕ) i = 1 := fun i => by
     simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
   rw [eval_multiaffineMobius_eq, Finset.sum_eq_single (∑ j, Finsupp.single j 1)]
-  · congr 1
-    exact Finset.prod_congr rfl fun i _ => by simp [hm0 i]
+  · simp [hm0]
   · intro m hm hne
     obtain ⟨i, hi⟩ : ∃ i, m i = 0 := by
       by_contra! h
-      exact hne (Finsupp.ext fun i => by
-        have := degreeOf_le_iff.mp (hP i) m hm
-        have := h i
-        rw [hm0 i]
-        lia)
+      refine hne (Finsupp.ext fun i => (hm0 i).symm ▸ le_antisymm ?_ (Nat.pos_of_ne_zero (h i)))
+      exact degreeOf_le_iff.mp (hP i) m hm
     rw [Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi, hw i]), mul_zero]
-  · intro h
-    rw [notMem_support_iff.mp h, zero_mul]
+  · simp +contextual
 
 end Mobius
 

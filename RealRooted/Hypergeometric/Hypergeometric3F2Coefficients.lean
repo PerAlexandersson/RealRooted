@@ -120,23 +120,17 @@ theorem doublePochhammerCoeff_eq_threeFTwoCoeff {a b : ℝ}
     (ha : 0 < a) (hb : 0 < b) (n k : ℕ) :
     doublePochhammerCoeff a b n k =
       threeFTwoCoeff a b ((a + b) / 2) ((a + b + 1) / 2) n k * (-4) ^ k := by
-  by_cases hn : n = 0
-  · subst n
-    cases k <;> simp [doublePochhammerCoeff, threeFTwoCoeff]
+  obtain rfl | hn := eq_or_ne n 0
+  · cases k <;> simp [doublePochhammerCoeff, threeFTwoCoeff]
   induction k with
   | zero => simp
   | succ k ih =>
-    have h := threeFTwoCoeff_succ ha hb ((a + b) / 2) ((a + b + 1) / 2) n k
-    have hg := doublePochhammerCoeff_succ ha hb n k
-    apply mul_right_cancel₀
-      (show ((k : ℝ) + 1) * (a + k) * (b + k) ≠ 0 by positivity)
-    rw [pow_succ]
-    have hu := upper_product a b hn k
-    rw [ih] at hg
-    linear_combination hg +
-      (4 * (-4 : ℝ) ^ k) * h -
+    apply mul_right_cancel₀ (show ((k : ℝ) + 1) * (a + k) * (b + k) ≠ 0 by positivity)
+    linear_combination doublePochhammerCoeff_succ ha hb n k +
+      ((n - k : ℝ) * ((n + a + b - 1 + 2 * k) * (n + a + b + 2 * k))) * ih +
+      (4 * (-4 : ℝ) ^ k) * threeFTwoCoeff_succ ha hb ((a + b) / 2) ((a + b + 1) / 2) n k -
       (threeFTwoCoeff a b ((a + b) / 2) ((a + b + 1) / 2) n k *
-        (-4) ^ k * ((n : ℝ) - k)) * hu
+        (-4) ^ k * ((n : ℝ) - k)) * upper_product a b hn k
 
 /-- Double-step Pochhammer rows are the scaled terminating hypergeometric rows. -/
 theorem doublePochhammer_eq_threeFTwo {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :

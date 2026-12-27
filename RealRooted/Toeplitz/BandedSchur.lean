@@ -116,16 +116,9 @@ theorem eval_charpoly_bandedSymbol_mul_vandermonde {R : Type*} [CommRing R]
   have h := congrArg (MvPolynomial.eval α)
     (TauCeti.diagramSchurPoly_mul_alternant (R := R) N (YoungDiagram.rect r n)
       (by simp only [YoungDiagram.colLen_rect]; split_ifs <;> lia))
-  simp only [map_mul, TauCeti.alternant_def, RingHom.map_det,
-    YoungDiagram.betaNumber_def, YoungDiagram.rowLen_rect] at h
-  have hm (e : Fin N → ℕ) :
-      (MvPolynomial.eval α).mapMatrix (Matrix.of fun i j : Fin N =>
-        (MvPolynomial.X i : MvPolynomial (Fin N) R) ^ e j) =
-      Matrix.of (fun i j : Fin N => α i ^ e j) := by
-    ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, map_pow,
-      MvPolynomial.eval_X]
-  rw [hm, hm] at h
+  simp only [map_mul, TauCeti.alternant_def, RingHom.map_det, YoungDiagram.betaNumber_def,
+    YoungDiagram.rowLen_rect, RingHom.mapMatrix_apply, Matrix.map, Matrix.of_apply, map_pow,
+    MvPolynomial.eval_X] at h
   rw [eval_charpoly_bandedSymbol_eq_schur Q r t a α hf, mul_assoc, h]
 
 end RealRooted.Toeplitz

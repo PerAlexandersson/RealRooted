@@ -31,22 +31,13 @@ theorem derivative_hermite_succ (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [hermite_succ, derivative_sub, derivative_mul, derivative_X,
-        one_mul, ih, derivative_C_mul]
-      calc
-        hermite (n + 1) + X * (C (n + 1 : ℤ) * hermite n) -
-            C (n + 1 : ℤ) * derivative (hermite n) =
-          hermite (n + 1) +
-            C (n + 1 : ℤ) * (X * hermite n - derivative (hermite n)) := by
-              ring
-        _ = hermite (n + 1) + C (n + 1 : ℤ) * hermite (n + 1) := by
-          rw [← hermite_succ]
-        _ = (C 1 + C (n + 1 : ℤ)) * hermite (n + 1) := by
-          simp [add_mul]
-        _ = C (n + 2 : ℤ) * hermite (n + 1) := by
-          rw [← C_add]
-          congr 2
-          ring
+    have h : derivative (hermite n) = X * hermite n - hermite (n + 1) := by
+      rw [hermite_succ]
+      ring
+    rw [hermite_succ, derivative_sub, derivative_mul, derivative_X, one_mul, ih,
+      derivative_C_mul, h]
+    push_cast [C_add, C_1]
+    ring
 
 /-- The probabilists' Hermite polynomials satisfy their monic three-term
 recurrence. -/

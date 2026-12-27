@@ -601,17 +601,12 @@ theorem eq_polynomial_of_recurrence {P Q : ℕ → ℝ[X]}
       (2 + 3 * X) * P (m + 1) - (1 - X) ^ 2 * P m + Q (m + 2)) :
     ∀ n, P n = polynomial n := by
   have hQeq (n : ℕ) : Q n = sqrtRow n := by
-    induction n using Nat.twoStepInduction with
-    | zero => exact hQ0
-    | one => exact hQ1
-    | more n ih ih1 =>
-      apply mul_left_cancel₀ (show C ((n : ℝ) + 2) ≠ 0 by exact C_ne_zero.mpr (by positivity))
-      rw [hQ, sqrtRow_rec, ih, ih1]
+    refine Nat.twoStepInduction hQ0 hQ1 (fun n ih ih1 => ?_) n
+    refine mul_left_cancel₀ (C_ne_zero.mpr (by positivity : ((n : ℝ) + 2) ≠ 0)) ?_
+    rw [hQ, sqrtRow_rec, ih, ih1]
   intro n
-  induction n using Nat.twoStepInduction with
-  | zero => exact hP0
-  | one => exact hP1
-  | more n ih ih1 => rw [hP, polynomial_add_two, ih, ih1, hQeq]
+  refine Nat.twoStepInduction hP0 hP1 (fun n ih ih1 => ?_) n
+  rw [hP, polynomial_add_two, ih, ih1, hQeq]
 
 /-- The square-root numerator has degree at most its row index. -/
 theorem sqrtRow_natDegree_le (n : ℕ) : (sqrtRow n).natDegree ≤ n := by

@@ -286,19 +286,14 @@ theorem derivProduct_assoc_nonneg_iff {w : ℝ[X]} {c : ℕ → ℝ}
       derivProduct w c f (derivProduct w c g h)) ↔
       w = 0 ∨ (∀ j, j ≠ 0 → c j = 0) ∨
         (0 < c 1 ∧ w.natDegree ≤ 2 ∧ 0 ≤ w.coeff 2 ∧ c = assocCoeff (c 1) (w.coeff 2)) := by
-  constructor
-  · intro h
-    by_cases hw : w = 0
-    · exact Or.inl hw
-    · right
-      rcases (hc 1).eq_or_lt with hc1 | hc1
-      · exact Or.inl (fun j hj => derivProduct_coeff_eq_zero_of_assoc hw hc0 hc1.symm h hj)
-      · exact Or.inr ⟨hc1, (derivProduct_assoc_iff hw hc0 hc1 hc).mp h⟩
+  refine ⟨fun h => or_iff_not_imp_left.mpr fun hw => ?_, ?_⟩
+  · rcases (hc 1).eq_or_lt with hc1 | hc1
+    · exact Or.inl fun j hj => derivProduct_coeff_eq_zero_of_assoc hw hc0 hc1.symm h hj
+    · exact Or.inr ⟨hc1, (derivProduct_assoc_iff hw hc0 hc1 hc).mp h⟩
   · rintro (rfl | hz | ⟨hc1, hw2, hA, he⟩) f g h
     · simp only [derivProduct_zero_weight hc0, mul_assoc]
     · simp only [derivProduct_eq_mul_of_coeff_eq_zero hc0 hz, mul_assoc]
-    · exact derivProduct_assoc hw2 hA hc0 hc (by
-        intro j
+    · exact derivProduct_assoc hw2 hA hc0 hc (fun j => by
         rw [he]
         simpa only [assocCoeff_one] using assocCoeff_recurrence hc1.le hA j) f g h
 

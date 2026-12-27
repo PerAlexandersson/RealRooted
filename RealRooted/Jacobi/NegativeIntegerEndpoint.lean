@@ -53,18 +53,12 @@ theorem eq_of_quadratic_second_order_operator_eq_zero
       (C c + C d * X) * q.derivative + C e * q = 0) :
     p = q := by
   ext k
-  induction k with
-  | zero => exact hcoeff
-  | succ k ih =>
-      have hpcoeff := congrArg (fun r : ℝ[X] ↦ r.coeff k) hp
-      have hqcoeff := congrArg (fun r : ℝ[X] ↦ r.coeff k) hq
-      rw [coeff_quadratic_second_order_operator, coeff_zero, ih] at hpcoeff
-      rw [coeff_quadratic_second_order_operator, coeff_zero] at hqcoeff
-      have hkone : (k + 1 : ℝ) ≠ 0 := by positivity
-      have hfactor : (k + 1 : ℝ) * (a * k + c) ≠ 0 :=
-        mul_ne_zero hkone (hregular k)
-      apply (mul_left_cancel₀ hfactor)
-      linear_combination hpcoeff - hqcoeff
+  refine Nat.rec hcoeff (fun k ih => ?_) k
+  have hp' := congrArg (·.coeff k) hp
+  have hq' := congrArg (·.coeff k) hq
+  simp only [coeff_quadratic_second_order_operator, coeff_zero, ih] at hp' hq'
+  exact mul_left_cancel₀ (mul_ne_zero (by positivity : (k + 1 : ℝ) ≠ 0) (hregular k))
+    (by linear_combination hp' - hq')
 
 /-- The Jacobi differential operator in the coordinate reflected through the origin. -/
 @[expose]

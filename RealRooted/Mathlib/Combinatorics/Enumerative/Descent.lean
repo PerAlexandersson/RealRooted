@@ -299,21 +299,9 @@ theorem descentSet_ofFn_snoc {n : ℕ} (w : Fin (n + 1) → α) (x : α) :
   ext i
   rw [Finset.mem_union, mem_descentSet_ofFn, mem_descentSet_ofFn]
   rcases lt_trichotomy i n with hi | rfl | hi
-  · have h1 : i + 1 < n + 1 := Nat.add_lt_add_right hi 1
-    have h2 : i + 1 < n + 2 := by lia
-    have hn : i ≠ n := Nat.ne_of_lt hi
-    have e1 : (Fin.snoc w x : Fin (n + 2) → α) ⟨i + 1, h2⟩ = w ⟨i + 1, h1⟩ := by simp [Fin.snoc, h1]
-    have e2 : (Fin.snoc w x : Fin (n + 2) → α) ⟨i, by lia⟩ = w ⟨i, by lia⟩ := by
-      simp [Fin.snoc, show i < n + 1 by lia]
-    split_ifs <;> simp [h1, h2, e1, e2, hn]
-  · have e2 : (Fin.snoc w x : Fin (i + 2) → α) ⟨i, by lia⟩ = w (Fin.last i) := by
-      simp [Fin.snoc, Fin.last]
-    have e1 : (Fin.snoc w x : Fin (i + 2) → α) ⟨i + 1, by lia⟩ = x := by simp [Fin.snoc]
-    split_ifs with h <;> simp [e1, e2, h]
-  · have h1 : ¬ i + 1 < n + 2 := by lia
-    have h2 : ¬ i + 1 < n + 1 := by lia
-    have hn : i ≠ n := by lia
-    split_ifs <;> simp [h1, h2, hn]
+  · split_ifs <;> simp [Fin.snoc, hi, hi.ne, hi.trans_le n.le_succ]
+  · split_ifs with h <;> simpa [Fin.snoc, Fin.last] using h
+  · split_ifs <;> simp [Fin.snoc, hi.not_gt, hi.ne', show ¬i < n + 1 by lia]
 
 /-- Appending a letter adds one descent exactly when the letter is smaller than the previous
 last letter. -/

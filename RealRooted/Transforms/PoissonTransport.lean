@@ -51,17 +51,12 @@ theorem eq_starC_of_raising_recurrence
       C (a n) * (X * (Q (start + n) + C c * (Q (start + n)).derivative)) +
         C (b n) * Q (start + n))
     (n : ℕ) : Q n = starC c F (P n) := by
-  let update : ℕ → (Fin 1 → ℝ[X]) → ℝ[X] := fun m w =>
-    C (a m) * (X * (w 0 + C c * (w 0).derivative)) + C (b m) * w 0
-  have hcert : RecurrenceTransformCertificate (starC c F) P Q start 1 update update := by
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro m
-      simpa [update, Nat.add_assoc] using hsource m
-    · intro m
-      simpa [update, Nat.add_assoc] using htarget m
-    · exact fun i hi => hinit (start + i) (by lia)
-    · exact fun m w => starC_affine_raising c (a m) (b m) F (w 0)
-  exact hcert.eq_transform_of_prefix (fun i hi => hinit i (by lia)) n
+  refine RecurrenceTransformCertificate.eq_transform_of_prefix (order := 1)
+    (source := fun m w => C (a m) * (X * (w 0 + C c * (w 0).derivative)) + C (b m) * w 0)
+    (target := fun m w => C (a m) * (X * (w 0 + C c * (w 0).derivative)) + C (b m) * w 0)
+    ⟨fun m => by simpa [Nat.add_assoc] using hsource m,
+      fun m => by simpa [Nat.add_assoc] using htarget m, fun i hi => hinit (start + i) (by lia),
+      fun m w => starC_affine_raising c (a m) (b m) F (w 0)⟩ (fun i hi => hinit i (by lia)) n
 
 /-- Cancel the nonzero factorial in a differential coefficient identity. -/
 private theorem coefficient_eq_of_factorial_mul_eq

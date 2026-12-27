@@ -222,21 +222,10 @@ theorem divFactorial_sub_C_mul_derivative_interl_self {p : ℝ[X]} {u : ℝ}
     Interl (divFactorial p - C u * derivative (divFactorial p)) (divFactorial p) := by
   have hpL : IsPFPolynomial (divFactorial p) := by
     simpa [divFactorialShift_zero_apply] using hp.divFactorialShift 0
-  have hder :
-      Interl (derivative (divFactorial p)) (divFactorial p) :=
-    hpL.derivative_interl_self
-  have hscaled :
-      Interl (C (-u) * derivative (divFactorial p)) (divFactorial p) :=
-    Interl.C_mul_left_of_nonneg hder (by linarith)
-  have hDnn : HasNonnegCoeffs (derivative (divFactorial p)) :=
-    hpL.derivative.hasNonnegCoeffs
-  have hscaled_nn :
-      HasNonnegCoeffs (C (-u) * derivative (divFactorial p)) :=
-    hasNonnegCoeffs_C_mul (by linarith : 0 ≤ -u) hDnn
-  have hsum :
-      Interl (divFactorial p + C (-u) * derivative (divFactorial p)) (divFactorial p) :=
-    interl_add_left_of_common_right_of_nonneg hpL.interl_self hscaled
-      hpL.hasNonnegCoeffs hscaled_nn
+  have hu' : 0 ≤ -u := neg_nonneg.2 hu
+  have hsum := interl_add_left_of_common_right_of_nonneg hpL.interl_self
+    (Interl.C_mul_left_of_nonneg hpL.derivative_interl_self hu') hpL.hasNonnegCoeffs
+    (hasNonnegCoeffs_C_mul hu' hpL.derivative.hasNonnegCoeffs)
   simpa [sub_eq_add_neg, C_neg, neg_mul] using hsum
 
 /-- PF-cone form of `divFactorial_sub_C_mul_derivative_interl_self`. -/

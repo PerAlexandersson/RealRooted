@@ -118,13 +118,10 @@ theorem eqCheck_sound {p q : IntPoly} (h : p.eqCheck q = true) :
   induction p generalizing q with
   | nil => exact (ofList_eq_zero_of_all h).symm
   | cons a p ih =>
-    cases q with
-    | nil => exact ofList_eq_zero_of_all h
-    | cons b q =>
-      simp only [eqCheck, Bool.and_eq_true, beq_iff_eq] at h
-      have ht := ih h.2
-      simpa only [polynomial, ofList_cons, h.1] using
-        congrArg (fun r : ℝ[X] => C (b : ℝ) + X * r) ht
+    obtain _ | ⟨b, q⟩ := q
+    · exact ofList_eq_zero_of_all h
+    · simp only [eqCheck, Bool.and_eq_true, beq_iff_eq] at h
+      simpa [polynomial, ofList_cons, h.1] using ih h.2
 
 /-- Multiplication by an integer. -/
 def scale (a : ℤ) (p : IntPoly) : IntPoly := p.map (a * ·)
