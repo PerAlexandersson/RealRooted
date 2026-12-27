@@ -161,11 +161,7 @@ theorem applyMonomialDifferential_single_nat
       rw [Finsupp.single_zero, applyMonomialDifferential_zero]
       rfl
   | succ n ih =>
-      have hs : Finsupp.single i (n + 1) =
-          Finsupp.single i n + Finsupp.single i 1 := by
-        ext j
-        by_cases hji : j = i <;> simp [hji]
-      rw [hs, applyMonomialDifferential_comp,
+      rw [Finsupp.single_add, applyMonomialDifferential_comp,
         applyMonomialDifferential_single, ih]
       change iteratedPDerivAt i n (iteratedPDerivAt i 1 P) =
         iteratedPDerivAt i 1 (iteratedPDerivAt i n P)

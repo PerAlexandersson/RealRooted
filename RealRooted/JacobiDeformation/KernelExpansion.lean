@@ -338,11 +338,7 @@ theorem appellKernelCoefficientMatrix_diagonal_weight
     normalizedJacobiFunctional_sum] at hprojection
   simp_rw [normalizedJacobiFunctional_diagonal_term
     ((m : ℝ) + c + d - 1 + δ) hc hd a] at hprojection
-  rw [Finset.sum_eq_single a] at hprojection
-  · simpa only [ite_eq_left, eval_zero, pow_two, mul_assoc] using hprojection
-  · intro k _ hka
-    rw [ite_eq_right (Ne.symm hka)]
-  · simp
+  simpa [Finset.sum_ite_eq, Finset.sum_ite_eq', pow_two, mul_assoc] using hprojection
 
 private theorem diagonal_monic_term_eq_normalized
     {m : ℕ} (δ : ℝ) {c d z : ℝ} (hc : 0 < c) (hd : 0 < d)

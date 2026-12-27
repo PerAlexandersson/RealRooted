@@ -434,11 +434,7 @@ private theorem applyNegDifferential_X_pow
     applyNegDifferential_monomial,
     applyMonomialDifferential_single_nat,
     iteratedPDerivAt_monomial]
-  have hsub : Finsupp.single i j - Finsupp.single i k =
-      Finsupp.single i (j - k) := by
-    ext x
-    simp
-  rw [hsub]
+  rw [← Finsupp.single_tsub]
   simp only [Finsupp.sum_single_index, Finsupp.single_eq_same,
     mul_one]
   rw [MvPolynomial.X_pow_eq_monomial]

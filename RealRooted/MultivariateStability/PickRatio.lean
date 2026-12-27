@@ -65,23 +65,18 @@ and `A > 0`. -/
 private lemma sign_lemma (A : ℝ) (m : ℕ) (hm : 1 ≤ m) (hA : A ≠ 0)
     (h : ∀ θ : ℝ, 0 < θ → θ < Real.pi → 0 ≤ A * Real.sin (m * θ)) :
     m = 1 ∧ 0 < A := by
-  have hmpos : (0 : ℝ) < m := by exact_mod_cast hm
-  have h1 := h (Real.pi / (2 * m)) (by positivity) (by
-    rw [div_lt_iff₀ (by positivity)]
-    have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-    nlinarith [Real.pi_pos])
-  have e1 : (m : ℝ) * (Real.pi / (2 * m)) = Real.pi / 2 := by field_simp
-  rw [e1, Real.sin_pi_div_two, mul_one] at h1
-  have hApos : 0 < A := lt_of_le_of_ne h1 (Ne.symm hA)
-  refine ⟨?_, hApos⟩
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have h1 := h (Real.pi / (2 * m)) (by positivity) (div_lt_self Real.pi_pos (by linarith))
+  rw [show (m : ℝ) * (Real.pi / (2 * m)) = Real.pi / 2 by field_simp, Real.sin_pi_div_two,
+    mul_one] at h1
+  refine ⟨?_, lt_of_le_of_ne h1 hA.symm⟩
   by_contra hne
   have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast (by lia : 2 ≤ m)
-  have h2 := h (3 * Real.pi / (2 * m)) (by positivity) (by
-    rw [div_lt_iff₀ (by positivity)]
-    nlinarith [Real.pi_pos])
-  have e2 : (m : ℝ) * (3 * Real.pi / (2 * m)) = Real.pi / 2 + Real.pi := by field_simp; ring
-  rw [e2, Real.sin_add_pi, Real.sin_pi_div_two] at h2
-  linarith
+  have h2 := h ((Real.pi / 2 + Real.pi) / m) (by positivity)
+    ((div_lt_iff₀ (by positivity)).mpr (by nlinarith [Real.pi_pos]))
+  rw [show (m : ℝ) * ((Real.pi / 2 + Real.pi) / m) = Real.pi / 2 + Real.pi by field_simp,
+    Real.sin_add_pi, Real.sin_pi_div_two] at h2
+  exact hA (by linarith)
 
 /-- Local analysis at a real root which is not a root of `G`. -/
 private theorem local_pole (F G : ℝ[X]) (hF : F ≠ 0) (r : ℝ) (hr : F.IsRoot r)

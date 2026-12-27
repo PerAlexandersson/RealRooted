@@ -108,21 +108,13 @@ theorem sum_sq_div_le_betaDegreeDiameter {β : ℝ} (hβ : 0 < β) {ds : List �
     (ds.map fun d : ℕ => (d : ℝ) ^ 2).sum / (ds.sum : ℝ) ^ 2 ≤
       betaDegreeDiameter β ds + 1 / ds.sum := by
   have hn : (0 : ℝ) < ds.sum := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hb : 0 ≤ β / ds.sum := (div_pos hβ hn).le
-  have he : 0 ≤ 1 / (ds.sum : ℝ) := by positivity
-  have hq : (ds.map fun d : ℕ => (d : ℝ) ^ 2).sum / (ds.sum : ℝ) ^ 2 ≤ 1 :=
-    (div_le_one (sq_pos_of_pos hn)).mpr (degree_square_sum_bounds ds).2
-  have hqe : 1 / (ds.sum : ℝ) ≤
-      (ds.map fun d : ℕ => (d : ℝ) ^ 2).sum / (ds.sum : ℝ) ^ 2 := by
-    rw [div_le_div_iff₀ hn (sq_pos_of_pos hn)]
-    nlinarith [mul_le_mul_of_nonneg_left (degree_square_sum_bounds ds).1 hn.le]
-  have hd : 0 < 1 + β / ds.sum - 1 / ds.sum := by
-    have := div_pos (diameter_den_pos hβ hN) hn
-    simpa only [add_div, sub_div, div_self hn.ne', add_comm β] using this
-  rw [betaDegreeDiameter_eq_normalized hN, ← sub_le_iff_le_add, le_div_iff₀ hd]
-  nlinarith [mul_nonneg hb (show 0 ≤ 1 -
-      (ds.map fun d : ℕ => (d : ℝ) ^ 2).sum / (ds.sum : ℝ) ^ 2 + 1 / ds.sum by linarith),
-    mul_nonneg he (sub_nonneg.mpr hqe)]
+  have hd := diameter_den_pos hβ hN
+  obtain ⟨h1, h2⟩ := degree_square_sum_bounds ds
+  unfold betaDegreeDiameter
+  rw [div_add_div _ _ (mul_pos hn hd).ne' hn.ne',
+    div_le_div_iff₀ (sq_pos_of_pos hn) (mul_pos (mul_pos hn hd) hn)]
+  nlinarith [mul_nonneg (pow_nonneg hn.le 3) (mul_nonneg hβ.le (sub_nonneg.2 h2)),
+    mul_nonneg (pow_nonneg hn.le 3) (sub_nonneg.2 h1), mul_nonneg (pow_nonneg hn.le 4) hβ.le]
 
 /-- If the diameter is smaller than one, it quantitatively controls the normalized parameter. -/
 theorem div_total_le_betaDegreeDiameter {β : ℝ} (hβ : 0 < β) {ds : List ℕ}

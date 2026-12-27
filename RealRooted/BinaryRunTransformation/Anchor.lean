@@ -99,17 +99,12 @@ theorem pathMatchingPolynomial_add_two (N : ℕ) :
   ext k
   rcases k with _ | k
   · simp
-  rw [coeff_add, coeff_X_mul, coeff_pathMatchingPolynomial,
-    coeff_pathMatchingPolynomial, coeff_pathMatchingPolynomial]
-  by_cases hk : k ≤ N
-  · have hpascal := Nat.choose_succ_succ' (N - k) k
-    rw [show N + 2 - (k + 1) = N - k + 1 by lia,
-      show N + 1 - (k + 1) = N - k by lia,
-      hpascal]
-    push_cast
+  simp only [coeff_add, coeff_X_mul, coeff_pathMatchingPolynomial]
+  rcases le_or_gt k N with hk | hk
+  · rw [show N + 2 - (k + 1) = N - k + 1 by lia, show N + 1 - (k + 1) = N - k by lia,
+      Nat.choose_succ_succ', Nat.cast_add]
     ring
-  · have hkN : N < k := Nat.lt_of_not_ge hk
-    rw [Nat.choose_eq_zero_of_lt (by lia : N + 2 - (k + 1) < k + 1),
+  · rw [Nat.choose_eq_zero_of_lt (by lia : N + 2 - (k + 1) < k + 1),
       Nat.choose_eq_zero_of_lt (by lia : N + 1 - (k + 1) < k + 1),
       Nat.choose_eq_zero_of_lt (by lia : N - k < k)]
     simp

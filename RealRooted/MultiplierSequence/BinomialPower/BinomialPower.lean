@@ -35,15 +35,9 @@ theorem binomialPowerPolynomial_add_one_eq (n : ℕ) (s : ℝ) :
     coeff_twoSidedJensenPolynomial (reciprocalFactorialPower_pos s)]
   by_cases hk : k ≤ n
   · simp only [hk, ite_true, reciprocalFactorialPower]
-    have hc : (n.choose k : ℝ) * (k.factorial : ℝ) * ((n - k).factorial : ℝ) =
-        (n.factorial : ℝ) := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial hk
-    have hcpos : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hk
-    rw [Real.rpow_add_one hcpos.ne', ← hc,
-      Real.mul_rpow (mul_nonneg hcpos.le (by positivity)) (by positivity),
-      Real.mul_rpow hcpos.le (by positivity)]
-    field_simp [(Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < k.factorial) s).ne',
-      (Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < (n - k).factorial) s).ne']
+    rw [Nat.cast_choose ℝ hk, Real.rpow_add_one (by positivity),
+      Real.div_rpow (by positivity) (by positivity), Real.mul_rpow (by positivity) (by positivity)]
+    field_simp
   · simp only [hk, ite_false, mul_zero]
 
 /-- The reversal of a reflected real-exponent modified Laguerre polynomial has

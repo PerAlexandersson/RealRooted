@@ -210,9 +210,7 @@ geometric transform. -/
 theorem betaTransform_comp_neg_X_sub_C {β : ℝ} (hβ : 0 < β) (p : ℝ[X]) :
     (betaTransform β p).comp (C (-1) * X + C (-1)) =
       betaTransform β (p.comp (C (-1) * X + C (-β))) := by
-  have hX : betaTransform β X = C β * X := by
-    simpa only [mul_one, derivative_one, mul_zero, add_zero, betaTransform_one] using
-      betaTransform_X_mul β 1
+  have hX : betaTransform β X = C β * X := by simpa using betaTransform_X_mul β 1
   have hL : betaTransform β (C (-1) * X + C (-β)) =
       (C β * X).comp (C (-1) * X + C (-1)) := by
     rw [betaTransform_add, betaTransform_C_mul, hX, betaTransform_C]
@@ -220,12 +218,10 @@ theorem betaTransform_comp_neg_X_sub_C {β : ℝ} (hβ : 0 < β) (p : ℝ[X]) :
     ring
   induction p using Polynomial.induction_on with
   | C a => simp only [betaTransform_C, C_comp]
-  | add p q hp hq =>
-    simp only [betaTransform_add, add_comp, hp, hq]
+  | add p q hp hq => simp only [betaTransform_add, add_comp, hp, hq]
   | monomial n a ih =>
-    have hx : C a * X ^ (n + 1) = X * (C a * X ^ n) := by ring
-    rw [hx, betaTransform_mul hβ, mul_comp, betaProduct_comp_neg_X_sub_one, ih,
-      betaTransform_mul hβ, X_comp, hL, hX]
+    rw [show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring, betaTransform_mul hβ, mul_comp,
+      betaProduct_comp_neg_X_sub_one, ih, betaTransform_mul hβ, X_comp, hL, hX]
 
 /-- At minus one, the endpoint character evaluates the inverse transform at `-β-j`. -/
 theorem betaEndpointCharacter_neg_one_eq_eval {β : ℝ} (hβ : 0 < β)

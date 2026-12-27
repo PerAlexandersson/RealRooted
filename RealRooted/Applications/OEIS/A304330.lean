@@ -175,18 +175,14 @@ private theorem qPolynomial_invariants : ∀ n : ℕ,
   intro n
   induction n with
   | zero =>
-      refine ⟨by simp [qPolynomial], hasNonnegCoeffs_one, ?_⟩
-      simp [qPolynomial, HasPosLeadingCoeff]
+      exact ⟨by simp [qPolynomial], hasNonnegCoeffs_one, by simp [qPolynomial, HasPosLeadingCoeff]⟩
   | succ n ih =>
       have hm := mOperator_degree_pos ih.2.2
-      have hm0 : mOperator (qPolynomial n) ≠ 0 := hm.2.ne_zero
       have hdeg : (qPolynomial (n + 1)).natDegree = n + 1 := by
-        rw [qPolynomial, natDegree_thetaPlusOne_of_ne_zero hm0, hm.1, ih.1]
+        rw [qPolynomial, natDegree_thetaPlusOne_of_ne_zero hm.2.ne_zero, hm.1, ih.1]
       refine ⟨hdeg, (mOperator_nonneg ih.2.1).thetaPlusOne, ?_⟩
-      rw [HasPosLeadingCoeff, leadingCoeff, hdeg, qPolynomial,
-        coeff_thetaPlusOne]
-      have hindex : n + 1 = (mOperator (qPolynomial n)).natDegree := by rw [hm.1, ih.1]
-      rw [hindex, coeff_natDegree]
+      rw [HasPosLeadingCoeff, leadingCoeff, hdeg, qPolynomial, coeff_thetaPlusOne,
+        show n + 1 = _ from (ih.1 ▸ hm.1).symm, coeff_natDegree]
       exact mul_pos (by positivity) hm.2
 
 private theorem qPolynomial_isPF (n : ℕ) : IsPFPolynomial (qPolynomial n) := by

@@ -273,20 +273,13 @@ theorem PositiveSplitRootCountPair.deleteRootFactor_commonRoot {p q : ℝ[X]}
     (hp : p.IsRoot r) (hq : q.IsRoot r) :
     PositiveSplitRootCountPair (deleteRootFactor p r)
       (deleteRootFactor q r) := by
-  have hp_delete_pos : HasPosLeadingCoeff (deleteRootFactor p r) := by
-    simpa [HasPosLeadingCoeff,
-      leadingCoeff_deleteRootFactor_of_isRoot h.left_pos.ne_zero hp]
-      using h.left_pos
-  have hq_delete_pos : HasPosLeadingCoeff (deleteRootFactor q r) := by
-    simpa [HasPosLeadingCoeff,
-      leadingCoeff_deleteRootFactor_of_isRoot h.right_pos.ne_zero hq]
-      using h.right_pos
-  exact
-    ⟨hp_delete_pos, hq_delete_pos,
-      deleteRootFactor_splits_of_isRoot h.left_splits hp,
-      deleteRootFactor_splits_of_isRoot h.right_splits hq,
-      h.count.deleteRootFactor_commonRoot
-        h.left_pos.ne_zero h.right_pos.ne_zero hp hq⟩
+  refine ⟨?_, ?_, deleteRootFactor_splits_of_isRoot h.left_splits hp,
+    deleteRootFactor_splits_of_isRoot h.right_splits hq,
+    h.count.deleteRootFactor_commonRoot h.left_pos.ne_zero h.right_pos.ne_zero hp hq⟩
+  · simpa [HasPosLeadingCoeff,
+      leadingCoeff_deleteRootFactor_of_isRoot h.left_pos.ne_zero hp] using h.left_pos
+  · simpa [HasPosLeadingCoeff,
+      leadingCoeff_deleteRootFactor_of_isRoot h.right_pos.ne_zero hq] using h.right_pos
 
 /-- Deleting a common root from both endpoints of a positive-split pair
 preserves the left-successor degree relation. -/

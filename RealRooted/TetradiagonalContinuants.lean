@@ -97,15 +97,11 @@ theorem IsNonnegativeLowerSplit.lowerContinuant_eq_sum {ell m a b : ℕ → ℝ}
   induction k with
   | zero => simp
   | succ k ih =>
-      rw [h.lowerContinuant_succ, ih, Finset.sum_range_succ _ (k + 1)]
+      rw [h.lowerContinuant_succ, ih, Finset.sum_range_succ _ (k + 1), Finset.mul_sum, add_comm]
       simp only [Finset.Ico_self, Finset.prod_empty, mul_one]
-      rw [add_comm]
       congr 1
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [Finset.prod_Ico_succ_top (by simpa only [Finset.mem_range,
-        Nat.lt_succ_iff] using hj)]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [Finset.prod_Ico_succ_top (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
       ring
 
 /-- Every interval continuant of a nonnegative split is nonnegative, including

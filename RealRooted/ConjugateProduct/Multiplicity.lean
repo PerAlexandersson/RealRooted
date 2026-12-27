@@ -83,17 +83,10 @@ theorem rootMultiplicity_conjugateProduct (f : ℂ[X]) :
     (fun p : ℂ × ℂ => p.1 * conj p.2)).count _ = _
   rw [Multiset.map_bind, Multiset.count_bind]
   simp only [Multiset.map_map, Function.comp_def]
-  have he :
-      (f.roots.map fun a =>
-        (f.roots.map fun b => a * conj b).count (↑(f.rootRadius ^ 2) : ℂ)) =
-      f.roots.map (fun a => if ‖a‖ = f.rootRadius then f.roots.count a else 0) := by
-    apply Multiset.map_congr rfl
-    exact fun a ha => count_conjugateProducts_row ha
-  rw [he, Finset.sum_multiset_map_count]
+  rw [Multiset.map_congr rfl fun a ha => count_conjugateProducts_row ha,
+    Finset.sum_multiset_map_count]
   simp only [smul_eq_mul, dominantRoots, Finset.sum_filter, count_roots]
-  apply Finset.sum_congr rfl
-  intro z hz
-  split_ifs <;> simp only [pow_two, mul_zero]
+  exact Finset.sum_congr rfl fun z _ => by split_ifs <;> simp only [pow_two, mul_zero]
 
 /-- A nonconstant polynomial has at least one distinct dominant value. -/
 theorem dominantRoots_nonempty {f : ℂ[X]} (hd : f.natDegree ≠ 0) :
