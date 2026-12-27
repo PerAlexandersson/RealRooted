@@ -333,20 +333,15 @@ theorem no_uniform_cap (n : ℕ) :
       IsFinitePFMultiplierSequence n (weight A V c) ∧
       ¬ IsPFMultiplierSequence (weight A V c) := by
   let m := n + 1
-  have hm : 1 ≤ m := by dsimp [m]; lia
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hweight : weight (2 * m - 1) (2 * (2 * m - 1)) (2 * m + 1) =
-      fun k => (lateWeight m k : ℝ) := funext (weight_eq_lateWeight m)
+  have hm : 1 ≤ m := Nat.succ_pos n
+  have hm' : (1 : ℝ) ≤ m := Nat.one_le_cast.mpr hm
   refine ⟨2 * m - 1, 2 * (2 * m - 1), 2 * m + 1,
     by linarith, by linarith, by linarith,
-    fun k => ⟨lateWeight m k, lateWeight_pos hm k, weight_eq_lateWeight m k⟩, ?_, ?_⟩
-  · rw [hweight]
-    exact (lateWeight_isFinitePFMultiplierSequence_iff hm n).mpr (by dsimp [m]; lia)
-  · rw [hweight]
-    intro h
-    have hfail := (lateWeight_first_failure hm).2
-    apply hfail
-    exact h (m + 1) (isPFPolynomial_X_add_one.pow (m + 1)) (natDegree_X_add_one_pow_le _)
+    fun k => ⟨lateWeight m k, lateWeight_pos hm k, weight_eq_lateWeight m k⟩, ?_, ?_⟩ <;>
+    rw [funext (weight_eq_lateWeight m)]
+  · exact (lateWeight_isFinitePFMultiplierSequence_iff hm n).mpr (by lia)
+  · exact fun h => (lateWeight_first_failure hm).2
+      (h (m + 1) (isPFPolynomial_X_add_one.pow (m + 1)) (natDegree_X_add_one_pow_le _))
 
 /-- The degree-four witness retains the exact published coefficients. -/
 theorem lateWeight_three_image :

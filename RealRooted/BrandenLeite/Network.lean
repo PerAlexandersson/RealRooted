@@ -414,21 +414,12 @@ theorem networkPathSumFrom_step {R : Type*} [CommSemiring R]
     networkPathSumFrom weights (n + 1) k j =
       weights n k * networkPathSumFrom weights n k j +
         networkPathSumFrom weights (n + 1) (k + 1) j := by
-  by_cases hjk : j < k
-  · rw [networkPathSumFrom_eq_zero_of_lt_left weights (n := n + 1) (k := k) hjk]
-    rw [networkPathSumFrom_eq_zero_of_lt_left weights (n := n) (k := k) hjk]
-    rw [networkPathSumFrom_eq_zero_of_lt_left weights (n := n + 1) (k := k + 1)
-      (lt_of_lt_of_le hjk (Nat.le_succ _))]
-    simp
-  by_cases hj : j = k
-  · subst j
-    exact networkPathSumFrom_same_target weights hkn
-  have hkj : k < j := lt_of_le_of_ne (Nat.le_of_not_gt hjk) (Ne.symm hj)
-  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt hkj)
-  subst j
-  cases r with
-  | zero => simp at hkj
-  | succ r => simpa [Nat.add_assoc] using networkPathSumFrom_succ_target weights hkn r
+  rcases lt_trichotomy j k with hjk | rfl | hkj
+  · simp [networkPathSumFrom_eq_zero_of_lt_left weights hjk,
+      networkPathSumFrom_eq_zero_of_lt_left weights (hjk.trans (Nat.lt_succ_self k))]
+  · exact networkPathSumFrom_same_target weights hkn
+  · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_lt hkj
+    simpa [Nat.add_assoc] using networkPathSumFrom_succ_target weights hkn r
 
 /-- Reindexing the path sum from column one gives the path sum of the shifted
 triangular network. -/

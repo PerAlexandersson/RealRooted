@@ -483,22 +483,16 @@ theorem natDegree_rescaledBinaryRunDeformation_eq
     {n : ℕ} (hn : 1 ≤ n) {p : ℝ[X]} (hp : HasNonnegCoeffs p)
     (hpTop : 0 < p.coeff ((n + 1) / 2)) {t : ℝ} (ht : 0 ≤ t) :
     (rescaledBinaryRunDeformation n p t).natDegree = (n + 1) / 2 := by
-  apply le_antisymm (natDegree_rescaledBinaryRunDeformation_le n p t)
-  apply Polynomial.le_natDegree_of_ne_zero
+  refine (natDegree_rescaledBinaryRunDeformation_le n p t).antisymm
+    (Polynomial.le_natDegree_of_ne_zero ?_)
   rw [coeff_rescaledBinaryRunDeformation_of_le p t le_rfl]
-  apply ne_of_gt
-  apply Finset.sum_pos'
-  · intro m hm
-    exact mul_nonneg
-      (mul_nonneg (hp m) (hasNonnegCoeffs_binaryRunPolynomial n m _))
-      (pow_nonneg ht _)
-  · refine ⟨(n + 1) / 2, by simp; lia, ?_⟩
-    rw [coeff_binaryRunPolynomial_self n ((n + 1) / 2) (by lia)]
-    have hnum : 0 < (Nat.choose
-        (n + 1 - (n + 1) / 2) ((n + 1) / 2) : ℝ) := by
-      exact_mod_cast Nat.choose_pos (by lia)
-    have hden : 0 < (Nat.choose n ((n + 1) / 2) : ℝ) := by exact_mod_cast Nat.choose_pos (by lia)
-    simpa using mul_pos hpTop (div_pos hnum hden)
+  refine (Finset.sum_pos' (fun m _ => ?_) ⟨(n + 1) / 2, by simp; lia, ?_⟩).ne'
+  · exact mul_nonneg
+      (mul_nonneg (hp m) (hasNonnegCoeffs_binaryRunPolynomial n m _)) (pow_nonneg ht _)
+  · rw [coeff_binaryRunPolynomial_self n ((n + 1) / 2) (by lia)]
+    have h₁ := Nat.choose_pos (n := n + 1 - (n + 1) / 2) (k := (n + 1) / 2) (by lia)
+    have h₂ := Nat.choose_pos (n := n) (k := (n + 1) / 2) (by lia)
+    simpa using mul_pos hpTop (div_pos (Nat.cast_pos.2 h₁) (Nat.cast_pos.2 h₂))
 
 /-- Every coefficient of the rescaled family is a polynomial function of the
 scale, including at scale zero. -/

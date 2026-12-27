@@ -210,20 +210,10 @@ theorem roots_binomialDerivativeRow_mem_Icc (r n : ℕ) :
     (q := (X : ℝ[X]) ^ r)
     (hasPosLeadingCoeff_of_monic (monic_X.pow r))
     ((Polynomial.Splits.X).pow r) (r := r) (by simp)
-    (a := -1) (u := -1) (v := 0) (by simp) (by
-      intro x hx
-      rw [roots_pow, roots_X] at hx
-      simp only [Multiset.mem_nsmul, Multiset.mem_singleton] at hx
-      rcases hx with ⟨_, rfl⟩
-      simp) n
-  have hlin : (X - C (-1 : ℝ) : ℝ[X]) = 1 + X := by
-    norm_num
-    ring
-  rw [hlin] at hbase
-  intro x hx
-  apply hbase x
-  simpa only [binomialDerivativeRow,
-    roots_C_mul _ (by positivity : (r.factorial : ℝ)⁻¹ ≠ 0)] using hx
+    (a := -1) (u := -1) (v := 0) (by simp) (fun x hx => by simp_all [roots_pow]) n
+  rw [show (X - C (-1 : ℝ) : ℝ[X]) = 1 + X by simp [add_comm]] at hbase
+  refine fun x hx => hbase x ?_
+  rwa [binomialDerivativeRow, roots_C_mul _ (by positivity)] at hx
 
 /-- Zero is not a root of a normalized binomial derivative row. -/
 theorem eval_zero_binomialDerivativeRow (r n : ℕ) :

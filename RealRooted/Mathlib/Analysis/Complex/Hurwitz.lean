@@ -210,17 +210,10 @@ private theorem tendstoLocallyUniformlyOn_log_of_closedBall_one
     (hH : ∀ᶠ n in atTop, Set.MapsTo (H n) s (closedBall 1 (1 / 2))) :
     TendstoLocallyUniformlyOn (fun n z => log (H n z)) (fun z => log (h z))
       atTop s := by
-  have hsub : closedBall (1 : ℂ) (1 / 2 : ℝ) ⊆ slitPlane := by
-    intro z hz
-    apply ball_one_subset_slitPlane
-    rw [mem_ball, dist_eq_norm]
-    have hle : dist z (1 : ℂ) ≤ 1 / 2 := mem_closedBall.mp hz
-    rw [dist_eq_norm] at hle
-    linarith
-  have hcont : ContinuousOn log (closedBall (1 : ℂ) (1 / 2 : ℝ)) :=
-    fun z hz => (analyticAt_id.clog (hsub hz)).continuousAt.continuousWithinAt
-  have huc : UniformContinuousOn log (closedBall (1 : ℂ) (1 / 2 : ℝ)) :=
-    (isCompact_closedBall (1 : ℂ) (1 / 2 : ℝ)).uniformContinuousOn_of_continuous hcont
+  have hsub : closedBall (1 : ℂ) (1 / 2 : ℝ) ⊆ slitPlane :=
+    (closedBall_subset_ball (by norm_num)).trans ball_one_subset_slitPlane
+  have huc := (isCompact_closedBall (1 : ℂ) (1 / 2 : ℝ)).uniformContinuousOn_of_continuous
+    fun z hz => (continuousAt_clog (hsub hz)).continuousWithinAt
   simpa only [Function.comp_def] using
     huc.comp_tendstoLocallyUniformlyOn hconv hh hH
 

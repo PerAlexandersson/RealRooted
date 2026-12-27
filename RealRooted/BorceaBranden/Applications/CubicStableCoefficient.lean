@@ -198,14 +198,10 @@ private theorem splits_extracted_coefficient {P : MvPolynomial (Option Unit) ℝ
     ((MvPolynomial.uniqueAlgEquiv ℝ Unit)
       ((MvPolynomial.optionEquivLeft ℝ Unit P).coeff k)).Splits := by
   have hc := hP.optionEquivLeft_coeff_zero_or_of_finite k
-  change MvUpperHalfPlaneStableOrZero
-    ((MvPolynomial.optionEquivLeft ℂ Unit (MvPolynomial.map Complex.ofRealHom P)).coeff k) at hc
-  rw [← MvPolynomial.map_optionEquivLeft_coeff] at hc
+  rw [complexifyMv, ← MvPolynomial.map_optionEquivLeft_coeff] at hc
   rcases hc with hzero | hstable
-  · have hreal : (MvPolynomial.optionEquivLeft ℝ Unit P).coeff k = 0 := by
-      apply MvPolynomial.map_injective Complex.ofRealHom Complex.ofReal_injective
-      simpa only [map_zero] using hzero
-    rw [hreal, map_zero]
+  · rw [(map_eq_zero_iff _ (MvPolynomial.map_injective Complex.ofRealHom
+      Complex.ofReal_injective)).1 hzero, map_zero]
     exact Polynomial.Splits.zero
   · apply IsUpperHalfPlaneStable.splits_complexify
     intro z hz

@@ -50,15 +50,8 @@ private lemma root_witnesses_of_alt (R : ℝ[X]) (p : ℕ → ℝ) (k : ℕ)
     ∃ r : ℕ → ℝ,
       (∀ i, i < k → p i < r i ∧ r i < p (i + 1) ∧ R.eval (r i) = 0) ∧
         Set.InjOn r (Finset.range k) := by
-  have hr : ∀ i, ∃ r : ℝ, i < k → p i < r ∧ r < p (i + 1) ∧ R.eval r = 0 := by
-    intro i
-    by_cases hi : i < k
-    · obtain ⟨r, h1, h2, h3⟩ := exists_root_of_mul_neg R (hinc i hi) (halt i hi)
-      exact ⟨r, fun _ => ⟨h1, h2, h3⟩⟩
-    · exact ⟨0, fun h => absurd h hi⟩
-  choose r hr using hr
-  refine ⟨r, hr, ?_⟩
-  intro a ha b hb hab
+  choose! r hr using fun i (hi : i < k) => exists_root_of_mul_neg R (hinc i hi) (halt i hi)
+  refine ⟨r, hr, fun a ha b hb hab => ?_⟩
   simp only [Finset.coe_range, Set.mem_Iio] at ha hb
   by_contra hne
   rcases lt_or_gt_of_ne hne with h | h

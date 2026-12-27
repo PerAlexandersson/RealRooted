@@ -100,15 +100,9 @@ theorem risingSeries_pair (d : ℝ) :
     (-PowerSeries.X) * PowerSeries.X = -(PowerSeries.X ^ 2) by ring] at hp
   rw [risingSeries, rescale_subst_scalar _ _ _ hX]
   simp only [map_neg, PowerSeries.rescale_X, map_neg, map_one, neg_one_mul, neg_neg]
-  rw [hp, PowerSeries.expand_apply,
-    PowerSeries.subst_comp_subst_apply hX
-      (PowerSeries.HasSubst.of_constantCoeff_zero' (by simp))]
-  have hsq : PowerSeries.HasSubst (PowerSeries.X ^ 2 : PowerSeries ℝ) :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)
-  have hneg : (-PowerSeries.X : PowerSeries ℝ).subst (PowerSeries.X ^ 2) =
-      -((PowerSeries.X : PowerSeries ℝ) ^ 2) := by
-    rw [← PowerSeries.coe_substAlgHom hsq, map_neg, PowerSeries.substAlgHom_X]
-  rw [hneg]
+  have hsq : PowerSeries.HasSubst (PowerSeries.X ^ 2 : PowerSeries ℝ) := .X_pow two_ne_zero
+  rw [hp, PowerSeries.expand_apply, PowerSeries.subst_comp_subst_apply hX hsq]
+  simp only [← PowerSeries.coe_substAlgHom hsq, map_neg, PowerSeries.substAlgHom_X]
 
 /-- The exact alternating rising-factorial convolution at every even index. -/
 theorem alternating_rising_convolution (d : ℝ) (n : ℕ) :

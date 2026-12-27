@@ -68,19 +68,15 @@ private theorem strictInterl_reverse_factorialJensenPolynomial_succ (n : ℕ) {s
       ∀ r, (factorialJensenPolynomial n s).reverse.IsRoot r →
         ¬ (factorialJensenPolynomial (n + 1) s).reverse.IsRoot r := by
   have hsplit := (isSimpleRealRooted_factorialJensenPolynomial (n + 1) hs).2.1.reverse
-  have hdegree : (factorialJensenPolynomial (n + 1) s).reverse.natDegree ≠ 0 := by
-    rw [natDegree_reverse_factorialJensenPolynomial]
-    lia
-  have hinter := (derivative_interlaces_of_natDegree_ne_zero hsplit hdegree).toStrictInterl
+  have hinter := (derivative_interlaces_of_natDegree_ne_zero hsplit
+    (by simp [natDegree_reverse_factorialJensenPolynomial])).toStrictInterl
   rw [derivative_reverse_factorialJensenPolynomial_succ] at hinter
   have hscale : (n + 1 : ℝ) ≠ 0 := by positivity
-  have hinter' := hinter.C_mul_left (inv_ne_zero hscale)
-  simp only [← mul_assoc, ← C_mul, inv_mul_cancel₀ hscale, C_1, one_mul] at hinter'
-  refine ⟨hinter', fun r hr hroot => ?_⟩
+  refine ⟨by simpa only [← mul_assoc, ← C_mul, inv_mul_cancel₀ hscale, C_1, one_mul]
+    using hinter.C_mul_left (inv_ne_zero hscale), fun r hr hroot => ?_⟩
   apply (hasSimpleRoots_reverse_factorialJensenPolynomial (n + 1) hs).eval_derivative_ne_zero
     hroot
-  rw [derivative_reverse_factorialJensenPolynomial_succ,
-    eval_mul, eval_C, hr.eq_zero, mul_zero]
+  simp [derivative_reverse_factorialJensenPolynomial_succ, hr.eq_zero]
 
 /-- Consecutive binomial-power polynomials strictly interlace and have no common
 root for every real `γ ≥ 2`; Kabluchko–Marynych (2026), arXiv:2611.40129,

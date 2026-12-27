@@ -116,19 +116,11 @@ private lemma norm_coeff_sub_normalized_left_family_le
         (t + 1)⁻¹ * (coeffSumRange f + coeffSumRange g) := by
   intro i
   rw [show (C (t + 1)⁻¹ * (C t * f + g)).coeff i - f.coeff i =
-    (t + 1)⁻¹ * (g.coeff i - f.coeff i) by simp; grind]
-  calc
-    ‖(t + 1)⁻¹ * (g.coeff i - f.coeff i)‖ =
-        (t + 1)⁻¹ * ‖g.coeff i - f.coeff i‖ := by
-      rw [norm_mul, Real.norm_of_nonneg (by positivity)]
-    _ ≤ (t + 1)⁻¹ * (‖g.coeff i‖ + ‖f.coeff i‖) := by
-      gcongr
-      exact norm_sub_le _ _
-    _ ≤ (t + 1)⁻¹ * (coeffSumRange g + coeffSumRange f) := by
-      gcongr
-      · exact coeff_norm_le_coeffSumRange g i
-      · exact coeff_norm_le_coeffSumRange f i
-    _ = (t + 1)⁻¹ * (coeffSumRange f + coeffSumRange g) := by ring
+    (t + 1)⁻¹ * (g.coeff i - f.coeff i) by simp; grind, norm_mul,
+    Real.norm_of_nonneg (by positivity)]
+  gcongr
+  linarith [norm_sub_le (g.coeff i) (f.coeff i), coeff_norm_le_coeffSumRange g i,
+    coeff_norm_le_coeffSumRange f i]
 
 /-- Strict coefficient control from an explicit scalar bound. -/
 private lemma norm_coeff_sub_normalized_left_family_lt

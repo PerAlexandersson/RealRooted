@@ -315,19 +315,10 @@ theorem hasSimpleRootsExcept_of_reflectedJacobiOperator_eq_zero
     HasSimpleRootsExcept p (-1) := by
   rw [eq_C_mul_endpoint_factor_of_reflectedJacobiOperator_eq_zero n m halpha hmn hp]
     at hpne ⊢
-  let s := p.coeff 0 * (Ring.choose ((n - m : ℕ) + alpha) (n - m))⁻¹
-  let q := (1 + X) ^ m * (shiftedJacobi (n - m) alpha m).comp (-X)
-  have hs : s ≠ 0 := by
-    intro hzero
-    apply hpne
-    simp [s, hzero]
+  have hs := C_ne_zero.mp (left_ne_zero_of_mul hpne)
   intro r hrne hr
-  have hqr : q.IsRoot r := by
-    change (C s * q).IsRoot r at hr
-    rw [Polynomial.IsRoot.def, eval_mul, eval_C] at hr
-    exact (mul_eq_zero.mp hr).resolve_left hs
-  rw [← count_roots, roots_C_mul q hs, count_roots]
-  exact endpoint_factor_jacobi_hasSimpleRootsExcept n m halpha r hrne hqr
+  rw [← count_roots, roots_C_mul _ hs, count_roots]
+  exact endpoint_factor_jacobi_hasSimpleRootsExcept n m halpha r hrne (by simpa [hs] using hr)
 
 /-- Every root of a nonzero solution is `-1` or lies strictly between `-1` and `0`. -/
 theorem _root_.RealRooted.ReflectedJacobi.eq_neg_one_or_mem_Ioo_of_isRoot

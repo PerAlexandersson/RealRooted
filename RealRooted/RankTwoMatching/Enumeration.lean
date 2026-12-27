@@ -234,18 +234,12 @@ theorem orientationVertexEquiv_ofDisjointEquiv_val
       (matchingOfDisjointEquiv_isMatching hAB f)
       (orientationOfDisjointEquiv hAB f)
       (orientationOfDisjointEquiv_mem hAB f)) i).1 = (f j).1 := by
-  let M := matchingOfDisjointEquiv hAB f
-  let o := orientationOfDisjointEquiv hAB f
-  let hM := matchingOfDisjointEquiv_isMatching hAB f
-  let ho := orientationOfDisjointEquiv_mem hAB f
-  let e : M := (orientationLeftEquiv hM o ho).symm i
-  have heleft : o e.1 e.2 = i.1 :=
-    congrArg Subtype.val
-      ((orientationLeftEquiv hM o ho).apply_symm_apply i)
-  have hedgeIndex : ((edgeIndexEquiv hAB f).symm e).1 = j.1 := heleft.trans hij
-  change Sym2.Mem.other' (ho e.1 e.2) = (f j).1
+  obtain ⟨e, rfl⟩ := (orientationLeftEquiv (matchingOfDisjointEquiv_isMatching hAB f) _
+    (orientationOfDisjointEquiv_mem hAB f)).surjective i
+  simp only [orientationVertexEquiv, Equiv.trans_apply, Equiv.symm_apply_apply]
+  change Sym2.Mem.other' (orientationOfDisjointEquiv_mem hAB f e.1 e.2) = (f j).1
   rw [other_orientationOfDisjointEquiv hAB f e.1 e.2]
-  exact congrArg Subtype.val (congrArg f (Subtype.ext hedgeIndex))
+  exact congrArg Subtype.val (congrArg f (Subtype.ext hij))
 
 theorem orientedMatchingToDisjointEquiv_disjointEquivToOrientedMatching
     {k : ℕ} (y : DisjointEquivIndex (V := V) k) :

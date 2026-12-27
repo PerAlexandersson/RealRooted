@@ -36,22 +36,16 @@ If `F ρ * G' ρ < 0` at every root `ρ` of `G`, then `F` splits. -/
 theorem splits_of_eval_mul_derivative_neg {F G : ℝ[X]} (hG : G.Splits)
     (hdeg : F.natDegree = G.natDegree + 1) (hlc : 0 < F.leadingCoeff * G.leadingCoeff)
     (hsign : ∀ ρ, G.IsRoot ρ → F.eval ρ * (derivative G).eval ρ < 0) : F.Splits := by
-  have hG0 : G.leadingCoeff ≠ 0 := by
-    rintro h
-    rw [h, mul_zero] at hlc
-    exact lt_irrefl _ hlc
   rcases Nat.eq_zero_or_pos G.natDegree with h0 | hn
   · exact Splits.of_natDegree_le_one (by lia)
   obtain ⟨n, hn'⟩ : ∃ n, G.natDegree = n + 1 := ⟨G.natDegree - 1, by lia⟩
-  rcases lt_or_gt_of_ne hG0 with hneg | hpos
-  · have hF : F.leadingCoeff < 0 := by nlinarith
-    have := splits_of_wronskian_neg_succ_of_isRoot (f := -G) (g := -F) (n := n)
+  rcases pos_and_pos_or_neg_and_neg_of_mul_pos hlc with ⟨hF, hpos⟩ | ⟨hF, hneg⟩
+  · exact splits_of_wronskian_neg_succ_of_isRoot hpos hF hn' (by lia) hG
+      (fun ρ hρ => by simpa [mul_comm] using hsign ρ hρ)
+  · have := splits_of_wronskian_neg_succ_of_isRoot (f := -G) (g := -F) (n := n)
       (by simpa [HasPosLeadingCoeff] using hneg) (by simpa [HasPosLeadingCoeff] using hF)
       (by simpa using hn') (by simpa [hn'] using hdeg) hG.neg
       (fun ρ hρ => by simpa [mul_comm] using hsign ρ (by simpa using hρ))
     simpa using this.neg
-  · have hF : HasPosLeadingCoeff F := by unfold HasPosLeadingCoeff; nlinarith
-    exact splits_of_wronskian_neg_succ_of_isRoot hpos hF hn' (by lia) hG
-      (fun ρ hρ => by simpa [mul_comm] using hsign ρ hρ)
 
 end RealRooted

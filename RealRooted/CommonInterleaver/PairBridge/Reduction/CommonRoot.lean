@@ -24,22 +24,12 @@ private lemma nonneg_of_add_mul_pos_forall {a b : ℝ}
     (h : ∀ {μ : ℝ}, 0 < μ → 0 ≤ a + μ * b) :
     0 ≤ a := by
   by_contra ha
-  have ha_lt : a < 0 := lt_of_not_ge ha
-  by_cases hb : b ≤ 0
-  · have hbad : a + (1 : ℝ) * b < 0 := by linarith
-    exact not_lt_of_ge (h zero_lt_one) hbad
-  · have hb_pos : 0 < b := lt_of_not_ge hb
-    let μ : ℝ := -a / (2 * b)
-    have hμ_pos : 0 < μ := by
-      unfold μ
-      simp_all
-    have hμ_ge : 0 ≤ a + μ * b := h hμ_pos
-    have hμ_bad : a + μ * b < 0 := by
-      unfold μ
-      have hb_ne : b ≠ 0 := ne_of_gt hb_pos
-      field_simp [hb_ne]
-      linarith
-    grind
+  push Not at ha
+  rcases le_or_gt b 0 with hb | hb
+  · linarith [h one_pos]
+  · have hμ := h (div_pos (neg_pos.2 ha) (mul_pos two_pos hb))
+    have key : -a / (2 * b) * b = -a / 2 := by field_simp
+    linarith
 
 private lemma coeff_nonneg_of_add_C_mul_nonneg_forall
     {f g : ℝ[X]}

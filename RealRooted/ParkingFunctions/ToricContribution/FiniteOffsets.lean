@@ -507,20 +507,12 @@ theorem signedDiagonalRoot_terminal_interlacing_jPolynomialRoot
       signedDiagonalRoot m ε (m - 1) i < jPolynomialRoot m ε i) ∧
     ∀ (i j : Fin (m - 1)), i < j →
       jPolynomialRoot m ε i < signedDiagonalRoot m ε (m - 1) j := by
-  let T := signedTriangleFamily ((ε : ℝ) + 1 / 2)
-    (jPolynomial m ε) (m - 1) (m - 1)
-  have hT_data : IntervalRootData T (m - 1) := by
-    simpa only [T] using signedTriangleFamily_self_intervalRootData m ε (m - 1) hm le_rfl
+  have hT_data := signedTriangleFamily_self_intervalRootData m ε (m - 1) hm le_rfl
   have hJ_data := jPolynomial_intervalRootData m ε hm
-  have hstrict := signedTriangleFamily_terminal_strictInterlSameDegree_jPolynomial m ε hm
-  have hinter := hstrict.interlacing_fin hJ_data.natDegree_eq
-    (signedDiagonalRoot m ε (m - 1))
-    (fun i => hT_data.orderedRoot_isRoot i)
-    hT_data.strictMono_orderedRoot
-    (jPolynomialRoot m ε)
-    (fun i => hJ_data.orderedRoot_isRoot i)
+  exact (signedTriangleFamily_terminal_strictInterlSameDegree_jPolynomial m ε hm).interlacing_fin
+    hJ_data.natDegree_eq (signedDiagonalRoot m ε (m - 1)) hT_data.orderedRoot_isRoot
+    hT_data.strictMono_orderedRoot (jPolynomialRoot m ε) hJ_data.orderedRoot_isRoot
     hJ_data.strictMono_orderedRoot
-  exact hinter
 
 /-- Increasing the finite offset moves each indexed diagonal root weakly to
 the left. -/

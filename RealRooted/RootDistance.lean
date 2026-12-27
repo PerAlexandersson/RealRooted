@@ -80,21 +80,14 @@ private theorem sum_abs_sub_le_of_bracket {lo xs ys hi : List ℝ}
     (hxh : List.Forall₂ (· ≤ ·) xs hi) (hyh : List.Forall₂ (· ≤ ·) ys hi) :
     (xs.zipWith (fun x y => |x - y|) ys).sum ≤ hi.sum - lo.sum := by
   induction hlx generalizing ys hi with
-  | nil =>
-    cases hly
-    cases hxh
-    simp
-  | @cons l x ls xs hlx htail ih =>
-    cases hly with
-    | @cons _ y _ ys hly hlytail =>
-      cases hxh with
-      | @cons _ u _ us hxu hxutail =>
-        cases hyh with
-        | cons hyu hyutail =>
-          have htailbound := ih hlytail hxutail hyutail
-          have hbound : |x - y| ≤ u - l := abs_le.mpr ⟨by linarith, by linarith⟩
-          simp only [List.zipWith_cons_cons, List.sum_cons]
-          linarith
+  | nil => simp_all
+  | @cons l x _ _ hlx htail ih =>
+    rcases hly with _ | @⟨_, y, _, _, hly, hlytail⟩
+    rcases hxh with _ | ⟨hxu, hxutail⟩
+    rcases hyh with _ | ⟨hyu, hyutail⟩
+    have := ih hlytail hxutail hyutail
+    simp only [List.zipWith_cons_cons, List.sum_cons]
+    rcases abs_cases (x - y) with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith
 
 /-- A common coordinatewise bracket bounds the distance by its root-sum width. -/
 theorem rootDistance_le_of_rootwiseLE {lo f g hi : ℝ[X]}

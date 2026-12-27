@@ -147,12 +147,8 @@ theorem partialProductRow_strictInterl_succ {r q : ℕ → ℝ}
   have h' := h.toStrictInterl_of_ne
     (mul_ne_zero (C_ne_zero.mpr hn) (partialProductRow_ne_zero r q (m + 1) n))
     (partialProductRow_ne_zero r q (m + 1) (n + 1))
-  have heq : C ((n + 1 : ℝ)⁻¹) *
-      (C (n + 1 : ℝ) * partialProductRow r q (m + 1) n) =
-      partialProductRow r q (m + 1) n := by
-    rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ hn, map_one, one_mul]
   have hh := h'.C_mul_left (inv_ne_zero hn)
-  rwa [heq] at hh
+  rwa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hn, C_1, one_mul] at hh
 
 /-- Adjacent auxiliary coordinates obey multiplication by their next linear factor. -/
 theorem partialProductVector_aux_succ (r q : ℕ → ℝ) {m i : ℕ} (hi : i + 1 < m)

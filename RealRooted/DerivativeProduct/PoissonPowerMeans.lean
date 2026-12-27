@@ -33,18 +33,11 @@ theorem tendsto_mean_roots_diamondPow {g : ℝ[X]}
       (derivProductPow (X * (X + 1)) (betaCoeff 1) g n).roots.sum /
         (derivProductPow (X * (X + 1)) (betaCoeff 1) g n).natDegree)
       atTop (𝓝 (-1 / 2)) := by
-  have ht : Tendsto (fun n : ℕ =>
-      (g.roots.sum / g.natDegree + 1 / 2) * (n : ℝ)⁻¹ - 1 / 2)
-      atTop (𝓝 (-1 / 2)) := by
-    simpa only [mul_zero, zero_sub, neg_div] using
-      (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul
-        (g.roots.sum / g.natDegree + 1 / 2) |>.sub_const (1 / 2)
-  apply ht.congr'
-  filter_upwards [eventually_ge_atTop 1] with n hn
+  rw [show (-1 / 2 : ℝ) = (g.roots.sum / g.natDegree + 1 / 2) * 0 - 1 / 2 by ring]
+  refine (((tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul _).sub_const _).congr' ?_
+  filter_upwards [eventually_ne_atTop 0] with n hn
   rw [roots_sum_diamondPow hg hd (by lia),
     natDegree_derivProductPow_betaCoeff_one hg.ne_zero, Nat.cast_mul]
-  have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by lia)
-  have hdR : (g.natDegree : ℝ) ≠ 0 := by exact_mod_cast hd
   field_simp
   ring
 

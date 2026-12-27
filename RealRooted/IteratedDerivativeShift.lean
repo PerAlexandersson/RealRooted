@@ -963,19 +963,15 @@ lemma rootMultiplicity_eq_succ_of_tDeriv_ge_two_of_ne
     (heps : eps ≠ 0) (hp : p.Splits)
     (hm : 2 ≤ (tDeriv eps p).rootMultiplicity a) :
     p.rootMultiplicity a = (tDeriv eps p).rootMultiplicity a + 1 := by
-  obtain rfl | hp₀ := eq_or_ne p 0
-  · simp at hm
+  have hp₀ : p ≠ 0 := fun h => by simp [h] at hm
   have hroot : p.IsRoot a := by
     by_contra ha
-    have := rootMultiplicity_tDeriv_le_one_of_not_isRoot_all (eps := eps) hp ha
-    lia
+    lia [rootMultiplicity_tDeriv_le_one_of_not_isRoot_all (eps := eps) hp ha]
   have h2 : 2 ≤ p.rootMultiplicity a := by
+    by_contra! hlt
     have h1 := (rootMultiplicity_pos hp₀).mpr hroot
-    by_contra hlt
-    push Not at hlt
-    have h1eq : p.rootMultiplicity a = 1 := by lia
-    have := not_isRoot_tDeriv_of_simple_root heps hp₀ hroot h1eq
-    exact this ((rootMultiplicity_pos (tDeriv_ne_zero hp₀)).mp (by lia))
+    exact not_isRoot_tDeriv_of_simple_root heps hp₀ hroot (by lia)
+      ((rootMultiplicity_pos (tDeriv_ne_zero hp₀)).mp (by lia))
   rw [rootMultiplicity_tDeriv_of_multiple heps hp₀ h2 (tDeriv_ne_zero hp₀)]
   lia
 

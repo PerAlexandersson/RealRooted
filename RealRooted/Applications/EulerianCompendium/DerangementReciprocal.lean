@@ -151,17 +151,12 @@ private theorem reciprocalDerangementPolynomial_recurrence_of_descent
     reciprocalDerangementPolynomial (n + 1) =
       eulerInsertionStep 1 (n - 1) (reciprocalDerangementPolynomial n) +
         C ((-1 : ℝ) ^ (n + 1)) := by
-  have hbound := derangementDescentPolynomial_natDegree_le n
-  have hidx : n - 1 + 1 = n := by lia
-  have hreflect :
-      (eulerInsertionStep 1 (n - 1) (derangementDescentPolynomial n)).reflect n =
-        eulerInsertionStep 1 (n - 1)
-          ((derangementDescentPolynomial n).reflect (n - 1)) := by
-    simpa only [hidx] using
-      reflect_eulerInsertionStep_one (n - 1) (derangementDescentPolynomial n) hbound
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have h := reflect_eulerInsertionStep_one m _
+    (derangementDescentPolynomial_natDegree_le (m + 1))
   unfold reciprocalDerangementPolynomial
-  rw [show n + 1 - 1 = n by lia, hrec, reflect_add,
-    hreflect, reflect_C_mul_X_pow]
+  simp only [Nat.add_sub_cancel] at hrec h ⊢
+  rw [hrec, reflect_add, h, reflect_C_mul_X_pow]
   simp [revAt_le]
 
 /-- The reciprocal recurrence uniquely identifies the reciprocal sequence

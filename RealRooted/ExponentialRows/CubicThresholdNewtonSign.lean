@@ -64,15 +64,11 @@ private theorem prod_geometric_log {v : Multiset ℝ} (hv : ∀ r ∈ v, 0 ≤ r
     obtain ⟨L, hL, hU⟩ := ih (fun x hx => hv _ (Multiset.mem_cons_of_mem hx))
     let g : ℝ⟦X⟧ := rescale r (mk 1)
     have hg : g * (1 - C r * X) = 1 := by
-      simpa only [g, map_mul, map_sub, map_one, rescale_X] using
-        congrArg (rescale r) (mk_one_mul_one_sub_eq_one ℝ)
-    have hr := hv _ (Multiset.mem_cons_self _ _)
-    refine ⟨C r * g + L, ?_, ?_⟩
-    · intro k
-      rw [map_add, coeff_C_mul, show coeff k g = r ^ k by simp [g, coeff_rescale]]
-      exact add_nonneg (mul_nonneg hr (pow_nonneg hr _)) (hL _)
-    · simp only [Multiset.map_cons, Multiset.prod_cons, Derivation.leibniz, map_sub,
-        derivative_C, derivative_one, derivative_X, smul_eq_mul, mul_zero, mul_one]
+      simpa [g] using congrArg (rescale r) (mk_one_mul_one_sub_eq_one ℝ)
+    have hr := hv r (Multiset.mem_cons_self _ _)
+    refine ⟨C r * g + L, fun k => ?_, ?_⟩
+    · simpa [g, coeff_rescale] using add_nonneg (mul_nonneg hr (pow_nonneg hr k)) (hL k)
+    · simp
       linear_combination (1 - C r * X) * hU +
         C r * (v.map (fun a => (1 : ℝ⟦X⟧) - C a * X)).prod * hg
 

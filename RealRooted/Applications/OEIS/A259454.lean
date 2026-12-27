@@ -187,21 +187,16 @@ private lemma pS_interlaces_and_no_common (n : ℕ) :
       ∀ r, (pS (n + 1)).IsRoot r → ¬ (pS n).IsRoot r := by
   induction n with
   | zero =>
-      refine ⟨?_, ?_⟩
-      · rw [pS_zero]
-        exact interlaces_one_linear (by rw [pS_natDegree])
-      · intro r _ hr
-        simp only [pS_zero, Polynomial.IsRoot, eval_one, one_ne_zero] at hr
+      refine ⟨?_, by simp [pS_zero]⟩
+      rw [pS_zero]
+      exact interlaces_one_linear (by rw [pS_natDegree])
   | succ n ih =>
       have hsign := fun r hr => pS_eval_mul_neg n hr (ih.2 r hr)
       have hi := MaWang.strictInterl_of_interlaces_eval_mul_neg_succ ih.1
         (pS_leadingCoeff_pos n) (pS_leadingCoeff_pos (n + 2))
         (by rw [pS_natDegree, pS_natDegree]) hsign
-      refine ⟨hi.toInterlaces (by rw [pS_natDegree, pS_natDegree]), ?_⟩
-      intro r hr hrprev
-      have h := hsign r hrprev
-      rw [hr.eq_zero, zero_mul] at h
-      exact (lt_irrefl 0) h
+      exact ⟨hi.toInterlaces (by rw [pS_natDegree, pS_natDegree]),
+        fun r hr hrprev => by simpa [hr.eq_zero] using hsign r hrprev⟩
 
 /-- Consecutive A259454 rows are in strict proper position.
 

@@ -171,20 +171,13 @@ theorem not_hasUniqueSimpleDominantRoot_iff_exists {f : ℂ[X]}
       ∃ r : ℝ, f.conjugateProduct.eval (r : ℂ) = 0 ∧
         f.conjugateProduct.derivative.eval (r : ℂ) = 0 ∧
         ∀ s : ℝ, f.conjugateProduct.eval (s : ℂ) = 0 → s ≤ r := by
-  rw [not_hasUniqueSimpleDominantRoot_iff hd]
-  constructor
-  · intro hm
-    have hroots := (one_lt_rootMultiplicity_iff_isRoot
-      (monic_conjugateProduct f).ne_zero).mp hm
-    exact ⟨f.rootRadius ^ 2, hroots.1, hroots.2, fun s hs =>
-      (isGreatest_real_roots_conjugateProduct hd).2 hs⟩
-  · rintro ⟨r, hr, hdr, hmax⟩
-    have he : r = f.rootRadius ^ 2 := le_antisymm
-      ((isGreatest_real_roots_conjugateProduct hd).2 hr)
-      (hmax _ (isGreatest_real_roots_conjugateProduct hd).1)
-    rw [he] at hr hdr
-    exact (one_lt_rootMultiplicity_iff_isRoot (monic_conjugateProduct f).ne_zero).mpr
-      ⟨hr, hdr⟩
+  rw [not_hasUniqueSimpleDominantRoot_iff hd,
+    one_lt_rootMultiplicity_iff_isRoot (monic_conjugateProduct f).ne_zero]
+  have hg := isGreatest_real_roots_conjugateProduct hd
+  refine ⟨fun h => ⟨_, h.1, h.2, fun s hs => hg.2 hs⟩, ?_⟩
+  rintro ⟨r, hr, hdr, hmax⟩
+  obtain rfl : r = f.rootRadius ^ 2 := le_antisymm (hg.2 hr) (hmax _ hg.1)
+  exact ⟨hr, hdr⟩
 
 /-- For squarefree inputs, failure of unique simple dominance is exactly the
 existence of two distinct dominant values. -/

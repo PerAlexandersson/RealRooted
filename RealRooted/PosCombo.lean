@@ -717,16 +717,11 @@ theorem strictInterl_or_reverse_of_same_degree_one
   obtain ⟨rf, hrf_eq⟩ : ∃ rf, f.roots = {rf} :=
     Multiset.card_eq_one.mp (by simpa [hf_deg1] using Polynomial.splits_iff_card_roots.mp hf_rr.2)
   obtain ⟨rg, hrg_eq⟩ : ∃ rg, g.roots = {rg} :=
-    Multiset.card_eq_one.mp (by
-      simpa [show g.natDegree = 1 by lia] using Polynomial.splits_iff_card_roots.mp hg_rr.2)
-  by_cases hle : rf ≤ rg
-  · left
-    exact ⟨hf_rr, hg_rr, [rf], [rg], by simp, by simp, by simp [hrf_eq],
-      by simp [hrg_eq], Or.inr ⟨by simp, by simp [ListAlternates, ListInterlaces, hle]⟩⟩
-  · right
-    have hge : rg ≤ rf := le_of_not_ge hle
-    exact ⟨hg_rr, hf_rr, [rg], [rf], by simp, by simp, by simp [hrg_eq],
-      by simp [hrf_eq], Or.inr ⟨by simp, by simp [ListAlternates, ListInterlaces, hge]⟩⟩
+    Multiset.card_eq_one.mp (by simpa [hdeg.trans hf_deg1] using splits_iff_card_roots.mp hg_rr.2)
+  wlog hle : rf ≤ rg generalizing f g rf rg
+  · exact (this (by lia) (by lia) hg_rr hf_rr _ hrg_eq _ hrf_eq (le_of_not_ge hle)).symm
+  exact Or.inl ⟨hf_rr, hg_rr, [rf], [rg], by simp, by simp, by simp [hrf_eq],
+    by simp [hrg_eq], Or.inr ⟨by simp, by simp [ListAlternates, ListInterlaces, hle]⟩⟩
 
 end PosComboRealRooted
 

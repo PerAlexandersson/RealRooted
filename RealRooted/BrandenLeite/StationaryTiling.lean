@@ -134,17 +134,13 @@ theorem rationalRodRow_eq_sub_sum
           PowerSeries.coeff (j + 1)
               (rationalRodDenominatorSeries ys c r xs) *
             rationalRodRow ys c r xs (n - (j + 1)) := by
-  apply eq_sub_sum_of_finite_denominator_numerator
-    (D := fun j =>
-      PowerSeries.coeff j (rationalRodDenominatorSeries ys c r xs))
-    (E := fun j => if j = 0 then 1 else 0)
-  · rw [rationalRodDenominatorSeries, map_sub,
-      coeff_polynomialLift, PowerSeries.coeff_C_mul,
-      coeff_polynomialLift, PowerSeries.coeff_zero_eq_constantCoeff,
-      constantCoeff_rationalBackgroundDenominator,
-      constantCoeff_markedFactorSeries c hr xs]
-    simp
-  · exact rationalRodRow_finite_denominator ys c hr xs
+  refine eq_sub_sum_of_finite_denominator_numerator
+    (D := fun j => PowerSeries.coeff j (rationalRodDenominatorSeries ys c r xs)) ?_
+    (rationalRodRow_finite_denominator ys c hr xs) n
+  rw [rationalRodDenominatorSeries, map_sub, coeff_polynomialLift, PowerSeries.coeff_C_mul,
+    coeff_polynomialLift, PowerSeries.coeff_zero_eq_constantCoeff,
+    constantCoeff_rationalBackgroundDenominator, constantCoeff_markedFactorSeries c hr xs]
+  simp
 
 @[simp]
 theorem rationalRodRow_zero

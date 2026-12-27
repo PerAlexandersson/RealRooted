@@ -59,22 +59,13 @@ lemma listInterlaces_prod_mul_prod_nonpos_at_heads
     {ss : List ℝ} {r₁ r₂ : ℝ} {rest : List ℝ}
     (hint : ListInterlaces ss (r₁ :: r₂ :: rest)) :
     (ss.map (fun x => r₁ - x)).prod * (ss.map (fun x => r₂ - x)).prod ≤ 0 := by
-  obtain ⟨s, ss', rfl⟩ : ∃ s ss', ss = s :: ss' := by
-    cases ss with
-    | nil => simp [ListInterlaces] at hint
-    | cons s ss => simp
-  obtain ⟨hr₁s, hsr₂, htail⟩ := hint
-  have hr₁r₂ : r₁ ≤ r₂ := le_trans hr₁s hsr₂
-  have hs_head_nonpos : (r₁ - s) * (r₂ - s) ≤ 0 := by nlinarith
-  have htail_nonneg' :
-      0 ≤ (ss'.map (fun x => r₁ - x)).prod * (ss'.map (fun x => r₂ - x)).prod := by
-    simpa using listInterlaces_tail_pair_prod_nonneg hr₁r₂ htail
-  calc
-    ((s :: ss').map (fun x => r₁ - x)).prod * ((s :: ss').map (fun x => r₂ - x)).prod
-        = ((r₁ - s) * (r₂ - s)) *
-            ((ss'.map (fun x => r₁ - x)).prod * (ss'.map (fun x => r₂ - x)).prod) := by
-              simp [mul_assoc, mul_left_comm]
-    _ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hs_head_nonpos htail_nonneg'
+  cases ss with
+  | nil => simp [ListInterlaces] at hint
+  | cons s ss =>
+    obtain ⟨hr₁s, hsr₂, htail⟩ := hint
+    have h := listInterlaces_tail_pair_prod_nonneg (hr₁s.trans hsr₂) htail
+    simp only [List.map_cons, List.prod_cons, List.prod_map_mul] at h ⊢
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg (by nlinarith : (r₁ - s) * (r₂ - s) ≤ 0) h]
 
 /-- A list satisfying `ListInterlaces ss rs` is sorted (pairwise ≤). -/
 lemma orderedInsert_eq_cons_of_forall_le {a : ℝ} :

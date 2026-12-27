@@ -92,14 +92,10 @@ private lemma oddPolynomial_succ (a : ℕ) :
   rcases k with _ | _ | k
   · rw [coeff_zero_oddPolynomial, coeff_zero_nextRow _ (coeff_zero_evenPolynomial a)
       (coeff_zero_oddPolynomial a)]
-  · rw [coeff_succ_nextRow, coeff_succ_oddPolynomial, coeff_succ_oddPolynomial,
-      coeff_succ_evenPolynomial, coeff_zero_oddPolynomial]
-    simp only [Nat.factorial_succ, Nat.zero_add, Nat.choose_one_right, Nat.choose_zero_right]
-    push_cast
+  · simp [coeff_succ_nextRow, coeff_succ_oddPolynomial, coeff_succ_evenPolynomial,
+      coeff_zero_oddPolynomial, Nat.factorial_succ]
     ring
-  · have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-    have hk2 : (k : ℝ) + 1 + 1 ≠ 0 := by positivity
-    rw [coeff_succ_nextRow]
+  · rw [coeff_succ_nextRow]
     simp only [coeff_succ_oddPolynomial, coeff_succ_evenPolynomial, Nat.factorial_succ,
       Nat.choose_succ_succ' (a + 1), Nat.choose_succ_succ' a, Nat.cast_add, Nat.cast_mul,
       Nat.cast_choose_succ_eq_div_mul a (k + 1), Nat.cast_choose_succ_eq_div_mul a k]

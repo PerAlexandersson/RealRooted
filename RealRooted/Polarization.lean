@@ -415,18 +415,12 @@ theorem mvUpperHalfPlaneStable_reducedPolarization {n : ℕ} {f : ℂ[X]}
   intro z hz hzero
   obtain ⟨g, hg⟩ := exists_binomialLift_eq (polarizationRootPolynomial z)
     (natDegree_polarizationRootPolynomial z).le
-  have hgdeg : (binomialLift n g).natDegree = n := by rw [hg, natDegree_polarizationRootPolynomial]
-  have hap : AreApolar n f g := by
-    rw [AreApolar,
-      ← eval_reducedPolarization_eq_apolarPairing_of_binomialLift_eq_rootPolynomial
-      f g z hg, hzero]
-  have hroots : (binomialLift n f).RootsIn (lowerHalf 0) := by
-    exact fun w hw => not_lt.mp (fun hwpos => hstable w hwpos hw)
-  obtain ⟨w, hwroot, hwlower⟩ :=
-    grace_apolarity_lowerHalf hdeg hgdeg hap hroots
-  obtain ⟨i, hwi⟩ :=
-    exists_eq_of_isRoot_polarizationRootPolynomial (hg ▸ hwroot)
-  rw [hwi] at hwlower
+  obtain ⟨w, hwroot, hwlower⟩ := grace_apolarity_lowerHalf hdeg
+    (by rw [hg, natDegree_polarizationRootPolynomial])
+    (by rwa [AreApolar,
+      ← eval_reducedPolarization_eq_apolarPairing_of_binomialLift_eq_rootPolynomial f g z hg])
+    fun w hw => not_lt.mp fun hwpos => hstable w hwpos hw
+  obtain ⟨i, rfl⟩ := exists_eq_of_isRoot_polarizationRootPolynomial (hg ▸ hwroot)
   exact (not_le_of_gt (hz i)) (by simpa [lowerHalf] using hwlower)
 
 /-- Exact-degree upper-half-plane stability is preserved by univariate

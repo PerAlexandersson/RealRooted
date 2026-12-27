@@ -217,22 +217,15 @@ private theorem testRoots_nodup (m : ℕ) {t : ℝ} (ht : 0 < t) : (testRoots m 
 
 private theorem meshClass_testRoots (m : ℕ) {t : ℝ} (ht : 0 < t) :
     MeshClass ((testRoots m t).map fun r => X - C r).prod := by
-  have hsplit : ((testRoots m t).map fun r => X - C r).prod.Splits := by
-    apply Splits.multisetProd
-    intro f hf
-    obtain ⟨r, -, rfl⟩ := Multiset.mem_map.mp hf
-    exact Splits.X_sub_C r
+  have hsplit : ((testRoots m t).map fun r => X - C r).prod.Splits :=
+    Splits.multisetProd (Multiset.forall_mem_map_iff.2 fun r _ => Splits.X_sub_C r)
   have hroots := roots_multiset_prod_X_sub_C (testRoots m t)
   refine ⟨?_, Or.inr ⟨hsplit, fun r hr => ?_⟩⟩
-  · rw [Polynomial.MeshGE.iff_roots_nodup_pairwise_gap one_pos]
-    refine ⟨hsplit, by rw [hroots]; exact testRoots_nodup m ht, fun r hr s hs hrs => ?_⟩
-    rw [hroots] at hr hs
-    rw [le_abs]
+  · rw [Polynomial.MeshGE.iff_roots_nodup_pairwise_gap one_pos, hroots]
+    refine ⟨hsplit, testRoots_nodup m ht, fun r hr s hs hrs => le_abs.2 ?_⟩
     rcases lt_or_gt_of_ne hrs with h | h
-    · right
-      linarith [testRoots_gap ht hr hs h]
-    · left
-      linarith [testRoots_gap ht hs hr h]
+    · exact .inr (by linarith [testRoots_gap ht hr hs h])
+    · exact .inl (by linarith [testRoots_gap ht hs hr h])
   · rw [hroots, mem_testRoots] at hr
     rcases hr with ⟨j, -, rfl⟩ | rfl | rfl <;> positivity
 

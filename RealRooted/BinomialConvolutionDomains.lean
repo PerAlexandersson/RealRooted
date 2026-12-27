@@ -78,24 +78,17 @@ theorem source_subset_of_forall_splits {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 �
 is an interval, including empty sets, singletons, rays and the whole line. -/
 theorem ordConnected_nonpos {A B D : ℝ} (hA : 0 ≤ A) :
     ({r | A * r ^ 2 + B * r + D ≤ 0} : Set ℝ).OrdConnected := by
-  constructor
-  intro r hr s hs x hx
-  change A * x ^ 2 + B * x + D ≤ 0
-  change A * r ^ 2 + B * r + D ≤ 0 at hr
-  change A * s ^ 2 + B * s + D ≤ 0 at hs
-  change r ≤ x ∧ x ≤ s at hx
-  rcases eq_or_lt_of_le (hx.1.trans hx.2) with hrs | hrs
-  · have hxr : x = r := le_antisymm (hrs ▸ hx.2) hx.1
-    simpa only [hxr] using hr
-  · have h1 := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hx.1) hs
+  refine ⟨fun r hr s hs x hx => ?_⟩
+  simp only [Set.mem_ofPred_eq] at hr hs ⊢
+  rcases (hx.1.trans hx.2).eq_or_lt with hrs | hrs
+  · obtain rfl : x = r := le_antisymm (hrs ▸ hx.2) hx.1
+    exact hr
+  · by_contra hpos
+    have h1 := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hx.1) hs
     have h2 := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hx.2) hr
     have h3 := mul_nonneg (mul_nonneg hA (sub_nonneg.mpr hrs.le)) (mul_nonneg (sub_nonneg.mpr hx.1)
       (sub_nonneg.mpr hx.2))
-    have he : (s - r) * (A * x ^ 2 + B * x + D) =
-        (x - r) * (A * s ^ 2 + B * s + D) +
-        (s - x) * (A * r ^ 2 + B * r + D) - A * (s - r) * ((x - r) * (s - x)) := by ring
-    exact nonpos_of_mul_nonpos_right (by linarith [he] :
-      (s - r) * (A * x ^ 2 + B * x + D) ≤ 0) (sub_pos.mpr hrs)
+    nlinarith [mul_pos (sub_pos.mpr hrs) (not_le.mp hpos)]
 
 /-- The canonical map preserves the nonpositive region of any quadratic weight
 with nonnegative leading quadratic coefficient. -/

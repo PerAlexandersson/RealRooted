@@ -995,19 +995,11 @@ theorem shiftedJacobiSubdiag_pos (n : ℕ) {α β : ℝ}
   by_cases hn1 : n = 1
   · subst n
     rw [shiftedJacobiSubdiag, ite_eq_right (by norm_num : (1 : ℕ) ≠ 0), ite_eq_left rfl]
-    have hα1 : 0 < 1 + α := by linarith
-    have hβ1 : 0 < 1 + β := by linarith
-    have hsum2 : 0 < α + β + 2 := by linarith
-    have hsum3 : 0 < α + β + 3 := by linarith
-    positivity
+    exact div_pos (mul_pos (by linarith) (by linarith))
+      (mul_pos (pow_pos (by linarith) _) (by linarith))
   · rw [shiftedJacobiSubdiag, ite_eq_right (by lia), ite_eq_right hn1]
     have hnR : (2 : ℝ) ≤ n := by exact_mod_cast (by lia : 2 ≤ n)
-    have hnα : 0 < (n : ℝ) + α := by linarith
-    have hnβ : 0 < (n : ℝ) + β := by linarith
-    have hnαβ : 0 < (n : ℝ) + α + β := by linarith
-    have htwo : 0 < 2 * (n : ℝ) + α + β := by linarith
-    have htwoPred : 0 < 2 * (n : ℝ) + α + β - 1 := by linarith
-    have htwoSucc : 0 < 2 * (n : ℝ) + α + β + 1 := by linarith
-    positivity
+    exact div_pos (mul_pos (mul_pos (mul_pos (by linarith) (by linarith)) (by linarith))
+      (by linarith)) (mul_pos (mul_pos (pow_pos (by linarith) _) (by linarith)) (by linarith))
 
 end Polynomial

@@ -174,16 +174,9 @@ theorem sq_max_div_le_sum_sq_div (ds : List ℕ) :
     induction ds with
     | nil => simp
     | cons d ds ih =>
-      simp only [List.foldr_cons, List.map_cons, List.sum_cons]
-      rcases le_total d (ds.foldr max 0) with h | h
-      · rw [max_eq_right h]
-        nlinarith [sq_nonneg (d : ℝ)]
-      · rw [max_eq_left h]
-        have hs : 0 ≤ (ds.map fun d : ℕ => (d : ℝ) ^ 2).sum := by
-          exact List.sum_nonneg (fun x hx => by
-            obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx
-            positivity)
-        linarith
+      simp only [List.foldr_cons, List.map_cons, List.sum_cons, Nat.cast_max]
+      rcases max_cases (d : ℝ) (ds.foldr max 0 : ℕ) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;>
+        nlinarith [sq_nonneg (d : ℝ), sq_nonneg ((ds.foldr max 0 : ℕ) : ℝ)]
   rw [div_pow]
   exact div_le_div_of_nonneg_right hb (sq_nonneg _)
 

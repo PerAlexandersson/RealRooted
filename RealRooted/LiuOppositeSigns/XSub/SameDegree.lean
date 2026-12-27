@@ -29,21 +29,10 @@ theorem not_positiveSplitLeftSuccDegreeTranslatedXStrictInterl
     (hpair : PositiveSplitRootCountPair f g)
     (hdeg : f.natDegree = g.natDegree + 1) :
     ¬ StrictInterl (g.comp (X + C r)) (X * f.comp (X + C r)) := by
-  intro hstrictInterl
-  have hF_ne : f.comp (X + C r) ≠ 0 :=
-    (hpair.left_pos.comp_X_add_C r).ne_zero
-  have hXF_deg :
-      (X * f.comp (X + C r)).natDegree =
-        (f.comp (X + C r)).natDegree + 1 :=
-    natDegree_X_mul hF_ne
-  have hF_deg : (f.comp (X + C r)).natDegree = f.natDegree := by simp [Polynomial.natDegree_comp]
-  have hG_deg : (g.comp (X + C r)).natDegree = g.natDegree := by simp [Polynomial.natDegree_comp]
-  have hgap :
-      (g.comp (X + C r)).natDegree + 1 <
-        (X * f.comp (X + C r)).natDegree := by
-    rw [hXF_deg, hF_deg, hG_deg]
-    lia
-  exact hstrictInterl.not_of_left_natDegree_succ_lt_right hgap
+  intro h
+  refine h.not_of_left_natDegree_succ_lt_right ?_
+  rw [natDegree_X_mul (hpair.left_pos.comp_X_add_C r).ne_zero]
+  simp [natDegree_comp, hdeg]
 
 /-- Quadratic terminal case for the x-subtraction pencil with two degree-one
 endpoints and a nonnegative constant term on the right endpoint. -/

@@ -95,14 +95,9 @@ private theorem nextCoeff_mul_of_ne_zero {f g : ℝ[X]} (hf : f ≠ 0) (hg : g �
     simp
   obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero hfd
   obtain ⟨e, he⟩ := Nat.exists_eq_succ_of_ne_zero hgd
-  rw [nextCoeff, natDegree_mul hf hg, hd, he]
-  rw [show (d + 1 + (e + 1) - 1) = d + e + 1 by lia,
-    coeff_mul_add_add_one_eq_of_natDegree_le (by rw [hd]) (by rw [he]),
-    leadingCoeff, leadingCoeff, hd, he]
-  rw [nextCoeff, nextCoeff, hd, he]
-  simp only [Nat.succ_ne_zero, ite_false, Nat.succ_sub_one]
-  have hsumne : d.succ + e.succ ≠ 0 := by lia
-  simp only [hsumne, ite_false]
+  rw [nextCoeff, natDegree_mul hf hg, hd, he, show d + 1 + (e + 1) - 1 = d + e + 1 by lia,
+    coeff_mul_add_add_one_eq_of_natDegree_le (by rw [hd]) (by rw [he])]
+  simp [nextCoeff, leadingCoeff, hd, he]
   ring
 
 private theorem coeff_starCTerm_one_pred (c : ℝ) (f g : ℝ[X]) :

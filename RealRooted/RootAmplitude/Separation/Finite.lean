@@ -99,21 +99,11 @@ theorem staircaseProd_below {q : K} (hq : 1 ≤ q) {g : ℕ → K} {n k : ℕ}
     (hsep : IsMultiplicativelySeparatedOn q g n) (hk : k < n) :
     ∏ j ∈ range k, (q ^ (j + 1) - 1)
       ≤ ∏ i ∈ range k, (g k / g i - 1) := by
-  have hreflect :
-      ∏ j ∈ range k, (q ^ ((k - 1 - j) + 1) - 1)
-        = ∏ j ∈ range k, (q ^ (j + 1) - 1) :=
-    Finset.prod_range_reflect (fun j => q ^ (j + 1) - 1) k
-  rw [← hreflect]
-  refine Finset.prod_le_prod₀ ?_ ?_
-  · intro i hi
-    have hnonneg : (1 : K) ≤ q ^ ((k - 1 - i) + 1) := one_le_pow₀ hq
-    linarith
-  · intro i hi
-    have hik : i < k := mem_range.mp hi
-    have hidx : (k - 1 - i) + 1 = k - i := by lia
-    rw [hidx]
-    have hratio := hsep.pow_le_ratio (le_trans zero_le_one hq) hpos hik.le hk
-    linarith
+  rw [← Finset.prod_range_reflect (fun j => q ^ (j + 1) - 1) k]
+  refine Finset.prod_le_prod₀ (fun i _ => sub_nonneg.2 (one_le_pow₀ hq)) fun i hi => ?_
+  have hik : i < k := mem_range.mp hi
+  rw [show (k - 1 - i) + 1 = k - i by lia]
+  linarith [hsep.pow_le_ratio (le_trans zero_le_one hq) hpos hik.le hk]
 
 /-- The factors above a distinguished entry dominate the upper geometric
 staircase. -/

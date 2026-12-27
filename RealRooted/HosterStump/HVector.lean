@@ -46,23 +46,12 @@ private lemma sum_coeff_X_pow_mul_one_sub_X_pow (n j : ℕ) (hj : j ≤ n) :
 private lemma sum_coeff_mul_X_pow_mul_one_add_X_pow (n : ℕ) (f : ℕ → ℝ) :
     ∑ k ∈ range (n + 1), C ((∑ j ∈ range (n + 1), C (f j) * X ^ j * (1 - X) ^ (n - j)).coeff k) *
       X ^ k * (1 + X) ^ (n - k) = ∑ j ∈ range (n + 1), C (f j) * X ^ j := by
-  have h1 : ∀ k : ℕ, (∑ j ∈ range (n + 1), C (f j) * X ^ j * (1 - X : ℝ[X]) ^ (n - j)).coeff k =
-      ∑ j ∈ range (n + 1), f j * (X ^ j * (1 - X : ℝ[X]) ^ (n - j)).coeff k := by
-    intro k
-    rw [finsetSum_coeff]
-    refine sum_congr rfl fun j _ => ?_
-    rw [mul_assoc, coeff_C_mul]
-  simp only [h1, map_sum, map_mul, sum_mul]
+  simp only [finsetSum_coeff, mul_assoc, coeff_C_mul, map_sum, map_mul, sum_mul]
   rw [sum_comm]
   refine sum_congr rfl fun j hj => ?_
-  have hjn : j ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hj)
-  have key := sum_coeff_X_pow_mul_one_sub_X_pow n j hjn
-  calc _ = C (f j) * ∑ k ∈ range (n + 1),
-        C ((X ^ j * (1 - X : ℝ[X]) ^ (n - j)).coeff k) * X ^ k * (1 + X) ^ (n - k) := by
-        rw [mul_sum]
-        refine sum_congr rfl fun k _ => ?_
-        ring
-    _ = C (f j) * X ^ j := by rw [key]
+  conv_rhs => rw [mul_comm, ← sum_coeff_X_pow_mul_one_sub_X_pow n j
+    (Nat.lt_succ_iff.mp (mem_range.mp hj)), sum_mul]
+  exact sum_congr rfl fun k _ => by ring
 
 /-- The coefficient of `X ^ i` in `X ^ k * (1 + X) ^ (n - k)`, for `k ≤ n` and `i ≤ n`. -/
 private lemma coeff_X_pow_mul_one_add_X_pow (n k i : ℕ) (hk : k ≤ n) (hi : i ≤ n) :

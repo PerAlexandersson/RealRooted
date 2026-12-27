@@ -125,16 +125,12 @@ theorem specialization_reciprocalParameterPolynomial {P : ℚ[X][X]} (hP : P.Mon
     coeff_scaleRoots, hP.natDegree_map]
   change ((P.coeff j).reflect (k * (P.natDegree - j))).eval₂ (algebraMap ℚ ℂ) z = _
   rw [← pow_mul]
-  by_cases hj : j < P.natDegree
-  · change ((P.coeff j).reflect (k * (P.natDegree - j))).eval₂ (algebraMap ℚ ℂ) z =
-      (P.coeff j).eval₂ (algebraMap ℚ ℂ) z⁻¹ * z ^ (k * (P.natDegree - j))
-    rw [eval₂_reflect_eq_pow_mul (hk j hj) hz, mul_comm]
-  · have hj : P.natDegree ≤ j := le_of_not_gt hj
-    rcases eq_or_lt_of_le hj with rfl | hj
-    · rw [hP.coeff_natDegree, Nat.sub_self, mul_zero, pow_zero, mul_one]
-      simp
-    · rw [coeff_eq_zero_of_natDegree_lt hj]
-      simp
+  refine (eval₂_reflect_eq_pow_mul ?_ hz).trans (mul_comm _ _)
+  rcases lt_or_ge j P.natDegree with hj | hj
+  · exact hk j hj
+  · rcases hj.eq_or_lt with rfl | hj
+    · simp [hP.coeff_natDegree]
+    · simp [coeff_eq_zero_of_natDegree_lt hj]
 
 /-- The implementation's least scaling satisfies the exact transformation identity. -/
 theorem specialization_reciprocalParameterScaling {P : ℚ[X][X]} (hP : P.Monic)

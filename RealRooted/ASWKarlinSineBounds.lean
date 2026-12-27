@@ -140,21 +140,10 @@ lemma signVariations_sin_mul_le_floor_div_pi
     Fin.signVariations
         (fun j : Fin (N + 1) => Real.sin ((j : ℕ) * θ)) ≤
       ⌊((N : ℝ) * θ) / Real.pi⌋₊ := by
-  let r : ℕ := ⌊((N : ℝ) * θ) / Real.pi⌋₊
-  have hquot :
-      ((N : ℝ) * θ) / Real.pi < ((r + 1 : ℕ) : ℝ) := by
-    simpa only [r, Nat.cast_add, Nat.cast_one] using
-      Nat.lt_floor_add_one (((N : ℝ) * θ) / Real.pi)
-  have hlast :
-      (N : ℝ) * θ ≤ ((r + 1 : ℕ) : ℝ) * Real.pi := by
-    have hmul := mul_lt_mul_of_pos_right hquot Real.pi_pos
-    rw [div_mul_cancel₀ _ Real.pi_ne_zero] at hmul
-    exact hmul.le
-  have hlt :=
-    signVariations_sin_mul_lt_of_last_le_nat_mul_pi
-      (N := N) (order := r + 1) (by positivity) hθ0 hlast
-  exact Nat.lt_succ_iff.mp
-    (by simpa only [Nat.succ_eq_add_one] using hlt)
+  refine Nat.lt_succ_iff.mp (signVariations_sin_mul_lt_of_last_le_nat_mul_pi
+    (order := ⌊((N : ℝ) * θ) / Real.pi⌋₊ + 1) (by positivity) hθ0 ?_)
+  rw [Nat.cast_succ, ← div_le_iff₀ Real.pi_pos]
+  exact (Nat.lt_floor_add_one _).le
 
 /-- Absolute-angle form of the sampled-sine floor bound for Karlin's repeated
 vector. -/

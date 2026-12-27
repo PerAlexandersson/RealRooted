@@ -120,13 +120,9 @@ private theorem strictInterl_commonKernel_one_two :
         | succ k => simp [coeff_commonKernel, coeff_X, show ¬ 2 * (k + 1 + 1) ≤ 2 by lia]
   have h2roots : (commonKernel 2).roots = {-1 / 2} := by
     rw [h2, roots_C_mul _ (by norm_num), roots_X_sub_C]
-  refine ⟨⟨by rw [h1]; exact one_ne_zero, ?_⟩, ⟨commonKernel_ne_zero 2, ?_⟩,
-    [], [-1 / 2], by simp, by simp, ?_, ?_, Or.inl ⟨by simp, trivial⟩⟩
-  · rw [h1]
-    exact Splits.one
-  · exact Splits.of_natDegree_eq_one (by simpa using natDegree_commonKernel 2)
-  · simp [h1]
-  · simp [h2roots]
+  exact ⟨⟨by simp [h1], by simp [h1]⟩, ⟨commonKernel_ne_zero 2,
+    Splits.of_natDegree_eq_one (by simpa using natDegree_commonKernel 2)⟩,
+    [], [-1 / 2], by simp, by simp, by simp [h1], by simp [h2roots], Or.inl ⟨by simp, trivial⟩⟩
 
 /-- The common kernels `h_{r+1}` and `h_{r+2}` strictly interlace and have no common root
 (Zhang, SSRN 7510941). -/

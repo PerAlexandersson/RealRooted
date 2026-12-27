@@ -178,21 +178,12 @@ theorem risingFactorial_add_eq_sum_range (x y : ℝ) (n : ℕ) :
       (n.choose k : ℝ) * (risingFactorial x k * risingFactorial y (n - k)) := by
   have h := sum_range_choose_mul_fallingFactorial_mul_fallingFactorial (-x) (-y) n
   simp only [← neg_one_pow_mul_risingFactorial, ← neg_add] at h
-  have hsum :
-      (∑ k ∈ range (n + 1), (n.choose k : ℝ) *
-        ((-1 : ℝ) ^ k * risingFactorial x k) *
-          ((-1 : ℝ) ^ (n - k) * risingFactorial y (n - k))) =
-      (-1 : ℝ) ^ n * ∑ k ∈ range (n + 1),
-        (n.choose k : ℝ) * (risingFactorial x k * risingFactorial y (n - k)) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hkn : k ≤ n := Finset.mem_range_succ_iff.mp hk
-    have hpow : (-1 : ℝ) ^ n = (-1) ^ k * (-1) ^ (n - k) := by rw [← pow_add, Nat.add_sub_of_le hkn]
-    rw [hpow]
-    ring
-  rw [hsum] at h
-  exact (mul_left_cancel₀ (pow_ne_zero n (by norm_num)) h).symm
+  refine mul_left_cancel₀ (pow_ne_zero n (by norm_num : (-1 : ℝ) ≠ 0)) ?_
+  rw [← h, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [show (-1 : ℝ) ^ n = (-1) ^ k * (-1) ^ (n - k) by
+    rw [← pow_add, Nat.add_sub_of_le (Finset.mem_range_succ_iff.mp hk)]]
+  ring
 
 /-- The general terminating Chu–Vandermonde sum, with denominators cleared:
 `∑_{i=0}^{j} (-1)^i C(j,i) risingFactorial a i * risingFactorial (b+i) (j-i) =

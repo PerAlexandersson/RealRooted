@@ -135,19 +135,13 @@ theorem quasiJacobiEigenvectorMatrixInv_mul
     (hroot : ∀ i, (quasiJacobiPolynomial q α β τ).IsRoot (x i)) :
     quasiJacobiEigenvectorMatrixInv q α β τ x *
         quasiJacobiEigenvectorMatrix q α β τ x = 1 := by
-  apply Matrix.ext
-  intro n k
-  rw [Matrix.mul_apply, Matrix.one_apply]
-  have hinv := congrFun₂
-    (jacobiEvaluationMatrixInv_mul hq hα hβ x hx hroot) n k
-  rw [Matrix.mul_apply, Matrix.one_apply] at hinv
+  ext n k
+  have hinv := congrFun₂ (jacobiEvaluationMatrixInv_mul hq hα hβ x hx hroot) n k
+  simp only [Matrix.mul_apply, Matrix.one_apply, quasiJacobiEigenvectorMatrixInv,
+    quasiJacobiEigenvectorMatrix, jacobiEvaluationMatrix] at hinv ⊢
   rw [← hinv]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [quasiJacobiEigenvectorMatrixInv,
-    quasiJacobiEigenvectorMatrix, jacobiEvaluationMatrix]
-  field_simp [quasiJacobiCollocationScale_ne_zero
-    hq hα hβ x hx hroot i]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  field_simp [quasiJacobiCollocationScale_ne_zero hq hα hβ x hx hroot i]
 
 theorem quasiJacobiEigenvectorMatrix_mul_inv
     {q : ℕ} (hq : 2 ≤ q) {α β τ : ℝ}

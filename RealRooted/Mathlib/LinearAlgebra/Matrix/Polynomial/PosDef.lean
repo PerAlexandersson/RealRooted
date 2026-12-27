@@ -310,13 +310,8 @@ private theorem natDegree_weightedMonomial_mul_le {n : Type*}
   · simp only [hak, map_zero, zero_mul, mul_zero, natDegree_zero, zero_le]
   have hi := hmax i hai
   have hk := hmax k hak
-  have hvi := natDegree_C_mul_X_pow (d j - d i) (a i) hai
-  have hvk := natDegree_C_mul_X_pow (d j - d k) (a k) hak
-  have hmul := natDegree_mul_le
-    (p := C (a i) * X ^ (d j - d i) * G i k)
-    (q := C (a k) * X ^ (d j - d k))
-  have hleft := natDegree_mul_le (p := C (a i) * X ^ (d j - d i)) (q := G i k)
-  have hbound := hentry i k
+  refine (natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_C_mul_X_pow_le _ _)
+    (hentry i k)) (natDegree_C_mul_X_pow_le _ _)).trans ?_
   lia
 
 /-- The top coefficient of a weighted matrix entry is its scalar kernel summand. -/

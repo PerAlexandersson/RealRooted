@@ -57,21 +57,16 @@ private theorem natTrailingDegree_beta_term {β : ℝ} (hβ : 0 < β) {f g : ℝ
     (C (betaCoeff β k) * (X * (X + 1)) ^ k *
       (derivative^[k]) f * (derivative^[k]) g).natTrailingDegree =
         k + ((derivative^[k]) f).natTrailingDegree + ((derivative^[k]) g).natTrailingDegree := by
-  have hc : betaCoeff β k ≠ 0 := (betaCoeff_pos hβ k).ne'
-  have hw : (X * (X + 1) : ℝ[X]) ^ k ≠ 0 :=
-    pow_ne_zero k (mul_ne_zero X_ne_zero (by exact X_add_C_ne_zero 1))
-  rw [natTrailingDegree_mul (mul_ne_zero (mul_ne_zero (C_ne_zero.mpr hc) hw) hf) hg,
-    natTrailingDegree_mul (mul_ne_zero (C_ne_zero.mpr hc) hw) hf,
-    natTrailingDegree_mul (C_ne_zero.mpr hc) hw, natTrailingDegree_C, zero_add]
-  have hp : ((X + 1 : ℝ[X]) ^ k).natTrailingDegree = 0 := by
-    apply natTrailingDegree_eq_zero.mpr
-    right
-    rw [coeff_zero_eq_eval_zero]
-    simp
-  have hpow : (X + 1 : ℝ[X]) ^ k ≠ 0 := by
-    apply pow_ne_zero
-    simpa only [C_1] using X_add_C_ne_zero (1 : ℝ)
-  rw [mul_pow, mul_comm, natTrailingDegree_mul_X_pow hpow, hp, zero_add]
+  have hc : C (betaCoeff β k) ≠ 0 := C_ne_zero.mpr (betaCoeff_pos hβ k).ne'
+  have hX : (X + 1 : ℝ[X]) ≠ 0 := by simpa only [C_1] using X_add_C_ne_zero (1 : ℝ)
+  have hw : (X * (X + 1) : ℝ[X]) ^ k ≠ 0 := pow_ne_zero k (mul_ne_zero X_ne_zero hX)
+  have hp : ((X + 1 : ℝ[X]) ^ k).natTrailingDegree = 0 :=
+    natTrailingDegree_eq_zero.mpr (Or.inr (by simp [coeff_zero_eq_eval_zero]))
+  rw [natTrailingDegree_mul (mul_ne_zero (mul_ne_zero hc hw) hf) hg,
+    natTrailingDegree_mul (mul_ne_zero hc hw) hf, natTrailingDegree_mul hc hw,
+    natTrailingDegree_C, zero_add, mul_pow, mul_comm,
+    natTrailingDegree_mul_X_pow (pow_ne_zero k hX),
+    hp, zero_add]
 
 /-- With nonnegative coefficients, zero has the maximum of the input multiplicities in a
 nonzero diamond product. No splitting hypothesis is needed. -/

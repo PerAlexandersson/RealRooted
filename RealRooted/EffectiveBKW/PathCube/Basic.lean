@@ -131,12 +131,7 @@ private theorem state_coeff_zero (r : ℕ) : (state r 0).coeff 0 = 1 := by
 private theorem state_hasNonnegCoeffs (r : ℕ) (i : Fin 4) :
     HasNonnegCoeffs (state r i) := by
   induction r generalizing i with
-  | zero =>
-    fin_cases i
-    · exact hasNonnegCoeffs_one
-    · exact hasNonnegCoeffs_zero
-    · exact hasNonnegCoeffs_zero
-    · exact hasNonnegCoeffs_zero
+  | zero => fin_cases i <;> simp [state, hasNonnegCoeffs_one, hasNonnegCoeffs_zero]
   | succ r ih =>
     have h₂ : HasNonnegCoeffs (2 : ℝ[X]) := by rintro (_ | k) <;> simp
     have h₃ : HasNonnegCoeffs (3 : ℝ[X]) := by rintro (_ | k) <;> simp

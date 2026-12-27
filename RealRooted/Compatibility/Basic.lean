@@ -111,18 +111,12 @@ lemma reflect_of_natDegree_le {f g : ℝ[X]} (h : Compatible f g) {N : ℕ}
       C α * reflect N f + C β * reflect N g =
         reflect N (C α * f + C β * g) := by
     simp [Polynomial.reflect_add, Polynomial.reflect_C_mul]
-  have hdeg_combo : (C α * f + C β * g).natDegree ≤ N :=
-    (Polynomial.natDegree_add_le _ _).trans <|
-      max_le
-        ((Polynomial.natDegree_C_mul_le α f).trans hfN)
-        ((Polynomial.natDegree_C_mul_le β g).trans hgN)
   rcases h α β hα hβ with hzero | hrr
-  · left
-    simp [hcomb, hzero]
-  · right
-    rw [hcomb]
-    exact ⟨fun hzero => hrr.1 (Polynomial.reflect_eq_zero_iff.mp hzero),
-      Polynomial.Splits.reflect hrr.2 hdeg_combo⟩
+  · simp [hcomb, hzero]
+  · rw [hcomb]
+    exact Or.inr ⟨fun hz => hrr.1 (Polynomial.reflect_eq_zero_iff.mp hz),
+      Polynomial.Splits.reflect hrr.2 (natDegree_add_le_of_degree_le
+        ((natDegree_C_mul_le _ _).trans hfN) ((natDegree_C_mul_le _ _).trans hgN))⟩
 
 /-- Reflecting both members at a common degree bound preserves and reflects
 compatibility. -/

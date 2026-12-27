@@ -31,16 +31,12 @@ private theorem normalized_remainder_eq {t b : ℝ} (ht : t < 0) (hb : 0 < b)
       normalizedResidue t b false * normalizedPositive t b ^ n +
         normalizedResidue t b true * normalizedNegative t b ^ n := by
   obtain ⟨hx, hy⟩ := normalized_real_signs ht hb
-  have hgen : (denominatorPolynomial (spectralRoots t b) : PowerSeries ℂ) *
-      normalizedSeries t (Real.sqrt b) =
-      cubicPolynomial (-2 * t * (Real.sqrt b)⁻¹) (-2 * t * (Real.sqrt b)⁻¹ ^ 2)
-        (-t ^ 2 * (1 - t) * (Real.sqrt b)⁻¹ ^ 3) := by
-    rw [← normalizedDenominator_factorization ht hb hab.le hc,
-      normalized_generating_function, normalizedNumerator_eq]
-  have hr := coeff_re_sub_pair_eq (spectralRoots_ne_zero ht hb hab)
-    (spectralRoots_injective ht hb hab) hx.ne' hy.ne (normalizedSeries t (Real.sqrt b)) hgen n
+  have hgen := (normalizedDenominator_factorization ht hb hab.le hc ▸
+    normalized_generating_function t (Real.sqrt b)).trans (normalizedNumerator_eq t _)
   simpa only [spectralRoots, coeff_normalizedSeries, Complex.ofReal_re,
-    modeRemainder, normalizedResidue, Bool.false_eq_true, ite_false, ite_true] using hr
+    modeRemainder, normalizedResidue, Bool.false_eq_true, ite_false, ite_true] using
+    coeff_re_sub_pair_eq (spectralRoots_ne_zero ht hb hab)
+      (spectralRoots_injective ht hb hab) hx.ne' hy.ne _ hgen n
 
 /-- The two certified symmetric signs give the exact sine error bound for every index. -/
 theorem pointwise_sine_error_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)

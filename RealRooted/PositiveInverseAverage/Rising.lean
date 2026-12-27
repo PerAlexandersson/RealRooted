@@ -44,19 +44,14 @@ theorem strictInterl_risingFactorial_shift {h : ℝ} (hh : 0 < h) {p : ℝ[X]}
   induction hn : p.natDegree using Nat.strong_induction_on generalizing p with
   | ind n ih =>
     by_cases hn0 : n = 0
-    · have hpC := eq_C_of_natDegree_eq_zero (hn.trans hn0)
-      rw [hpC] at hp hp0 ⊢
-      simpa [risingFactorialPolynomial] using
-        StrictInterl.refl hp0 (hp.ne_zero_and_splits hp0).2
-    · obtain ⟨r, q, hr, hpq, hqpf, hqdeg⟩ :=
-        hp.exists_X_sub_C_factor_of_pos_natDegree (by lia)
-      have hq0 : q ≠ 0 := by exact fun hq => hp0 (by rw [hpq, hq, mul_zero])
-      have hshift := ih q.natDegree (by lia) hqpf hq0 rfl
-      have hqimage := generalizedRisingFactorialPreservesPF hh hqpf
-      have hstep := (risingFactorialStep_pf_shiftStrictInterl hh.le
-        (neg_nonneg.mpr hr) hqimage hshift).2
-      have hpq' : p = (X + C (-r)) * q := by simpa [sub_eq_add_neg] using hpq
-      simpa only [hpq', basisTransform_risingFactorial_mul_X_add_C] using hstep
+    · rw [eq_C_of_natDegree_eq_zero (hn.trans hn0)] at hp hp0 ⊢
+      simpa [risingFactorialPolynomial] using StrictInterl.refl hp0 (hp.ne_zero_and_splits hp0).2
+    · obtain ⟨r, q, hr, hpq, hqpf, hqdeg⟩ := hp.exists_X_sub_C_factor_of_pos_natDegree (by lia)
+      have hstep := (risingFactorialStep_pf_shiftStrictInterl hh.le (neg_nonneg.mpr hr)
+        (generalizedRisingFactorialPreservesPF hh hqpf)
+        (ih q.natDegree (by lia) hqpf (right_ne_zero_of_mul (hpq ▸ hp0)) rfl)).2
+      subst hpq
+      simpa only [sub_eq_add_neg, ← C_neg, basisTransform_risingFactorial_mul_X_add_C] using hstep
 
 /-- The rising-factorial transform of every PF polynomial has mesh at least its positive
 step. This includes the zero polynomial and constants. -/

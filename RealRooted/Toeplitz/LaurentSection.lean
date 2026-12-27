@@ -89,18 +89,8 @@ theorem splits_charpoly_fiveDiagonal (d a s r : ℝ) (hr : r ≠ 0) (n : ℕ) :
         else if k = 2 ∨ k = -2 then s else 0)) n).charpoly.Splits := by
   apply splits_charpoly_laurentSection_of_balance _ n r hr
   intro k
-  have he :
-      (if -k = 0 then d else if -k = 1 ∨ -k = -1 then a
-        else if -k = 2 ∨ -k = -2 then s else 0) =
-      (if k = 0 then d else if k = 1 ∨ k = -1 then a
-        else if k = 2 ∨ k = -2 then s else 0) := by
-    congr 1
-    · lia
-    · congr 1
-      · lia
-      · congr 1
-        lia
-  rw [neg_neg, he, ← mul_assoc, ← zpow_add₀ hr]
+  simp only [neg_eq_iff_eq_neg, or_comm, neg_neg]
+  rw [← mul_assoc, ← zpow_add₀ hr]
   congr 2
   ring
 

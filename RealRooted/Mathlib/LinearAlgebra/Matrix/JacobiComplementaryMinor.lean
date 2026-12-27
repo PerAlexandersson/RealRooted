@@ -142,19 +142,14 @@ private lemma sign_sortEquiv {s t : Finset (Fin N)} {k : ℕ} (hs : s.card = k) 
     (Perm.sign ((sortEquiv s hs).symm.trans (sortEquiv t ht)) : ℤ) =
       (-1) ^ (∑ z ∈ s, (z : ℕ) + ∑ z ∈ t, (z : ℕ)) := by
   have hk : k ≤ N := by rw [← hs]; simpa using Finset.card_le_univ s
-  have h1 := sign_sortEquiv_init hk s hs
-  have h2 := sign_sortEquiv_init hk t ht
+  have h1 := eq_mul_inv_of_mul_eq (sign_sortEquiv_init hk s hs)
+  have h2 := eq_mul_inv_of_mul_eq (sign_sortEquiv_init hk t ht)
   set E0 := sortEquiv (initSeg N k) (card_initSeg hk)
   have : (sortEquiv s hs).symm.trans (sortEquiv t ht) =
       (E0.symm.trans (sortEquiv s hs)).symm.trans (E0.symm.trans (sortEquiv t ht)) := by
     ext z; simp
-  rw [this, Perm.sign_trans, Perm.sign_symm]
-  have key : ∀ (u : ℤˣ) (n m : ℕ), u * (-1) ^ n = (-1) ^ m → u = (-1) ^ m * (-1) ^ n := by
-    intro u n m hu
-    rw [← hu, mul_assoc, ← pow_add, ← two_mul, pow_mul]; simp
-  rw [key _ _ _ h1, key _ _ _ h2]
-  push_cast
-  rw [pow_add]
+  rw [this, Perm.sign_trans, Perm.sign_symm, h1, h2, pow_add]
+  push_cast [Int.units_inv_eq_self]
   have : ((-1 : ℤ) ^ (∑ z ∈ initSeg N k, (z : ℕ))) ^ 2 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul]; simp
   linear_combination ((-1 : ℤ) ^ ∑ z ∈ t, (z:ℕ)) * ((-1 : ℤ) ^ ∑ z ∈ s, (z:ℕ)) * this

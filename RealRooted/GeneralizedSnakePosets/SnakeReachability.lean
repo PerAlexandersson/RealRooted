@@ -39,20 +39,13 @@ theorem snakeReachableFuel_le {w : SnakeWord} {fuel a b : ℕ}
   induction fuel generalizing a with
   | zero =>
       simp only [snakeReachableFuel, beq_iff_eq] at hreach
-      subst b
-      exact le_rfl
+      exact hreach.le
   | succ fuel ih =>
-      change ((a == b) ||
-        (List.range (snakeCodeBound w)).any fun c =>
-          snakeCoverEdge w a c && snakeReachableFuel w fuel c b) = true at hreach
-      rw [Bool.or_eq_true] at hreach
-      rcases hreach with hab | hstep
-      · rw [beq_iff_eq] at hab
-        subst b
-        exact le_rfl
-      · simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true] at hstep
-        rcases hstep with ⟨c, _hc, hcover, htail⟩
-        exact le_trans (Nat.le_of_lt (snakeCoverEdge_lt hcover)) (ih htail)
+      simp only [snakeReachableFuel, Bool.or_eq_true, beq_iff_eq, List.any_eq_true,
+        List.mem_range, Bool.and_eq_true] at hreach
+      rcases hreach with rfl | ⟨c, -, hcover, htail⟩
+      · exact le_rfl
+      · exact (snakeCoverEdge_lt hcover).le.trans (ih htail)
 
 /-- If the target code is smaller than the source code, no fuel can reach it. -/
 theorem snakeReachableFuel_eq_false_of_target_lt {w : SnakeWord}

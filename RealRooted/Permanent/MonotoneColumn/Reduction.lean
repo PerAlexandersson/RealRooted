@@ -27,19 +27,11 @@ theorem permanent_updateCol_add {n R : Type*} [Fintype n] [DecidableEq n]
   classical
   unfold permanent
   rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro σ hσ
-  have hprod (w : n → R) :
-      ∏ k ∈ Finset.univ.erase j, (M.updateCol j w) (σ k) k =
-        ∏ k ∈ Finset.univ.erase j, M (σ k) k := by
-    apply Finset.prod_congr rfl
-    intro k hk
-    rw [Matrix.updateCol_ne (Finset.ne_of_mem_erase hk)]
+  refine Finset.sum_congr rfl fun σ _ => ?_
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j),
     ← Finset.mul_prod_erase _ _ (Finset.mem_univ j),
     ← Finset.mul_prod_erase _ _ (Finset.mem_univ j)]
-  simp only [updateCol_self, Pi.add_apply, add_mul]
-  rw [hprod (u + v), hprod u, hprod v]
+  simp +contextual [Finset.prod_congr rfl, add_mul]
 
 end Matrix
 

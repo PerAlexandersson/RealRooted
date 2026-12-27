@@ -224,21 +224,13 @@ private theorem roots_eq_of_injective {p : ℝ[X]} {n : ℕ} (hp : p ≠ 0)
     (hroot : ∀ i, p.IsRoot (r i)) :
     p.Splits ∧ p.roots.Nodup ∧ univ.val.map r = p.roots := by
   classical
-  have hnodup : (univ.val.map r).Nodup :=
-    univ.nodup.map hr
-  have hsub : univ.val.map r ≤ p.roots := by
-    apply (Multiset.le_iff_subset hnodup).mpr
-    intro x hx
-    obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hx
-    exact (mem_roots hp).mpr (hroot i)
+  have hnodup := univ.nodup.map hr
   have heq : univ.val.map r = p.roots := by
-    apply Multiset.eq_of_le_of_card_le hsub
-    simpa only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin, ← hdeg]
-      using card_roots' p
-  refine ⟨splits_iff_card_roots.mpr ?_, ?_, heq⟩
-  · rw [← heq]
-    simp only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin, hdeg]
-  · rwa [← heq]
+    refine Multiset.eq_of_le_of_card_le ((Multiset.le_iff_subset hnodup).mpr fun x hx => ?_) ?_
+    · obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hx
+      exact (mem_roots hp).mpr (hroot i)
+    · simpa [← hdeg] using card_roots' p
+  exact ⟨splits_iff_card_roots.mpr (by simp [← heq, hdeg]), heq ▸ hnodup, heq⟩
 
 /-- For strictly separated input roots, the inverse average has one simple root in each
 reflected support interval, and these are all its roots. The closed-interval localization is

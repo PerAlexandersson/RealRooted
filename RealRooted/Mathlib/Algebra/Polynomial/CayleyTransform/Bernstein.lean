@@ -33,23 +33,11 @@ def bernsteinExpansion {R : Type*} [Semiring R]
 theorem natDegree_bernsteinExpansion_le {R : Type*} [Semiring R] [Nontrivial R]
     (n : ℕ) (q : R[X]) :
     (bernsteinExpansion n q).natDegree ≤ n := by
-  unfold bernsteinExpansion
-  refine natDegree_sum_le_of_forall_le (Finset.range (n + 1))
-    (fun k => C (q.coeff k) * (X ^ k * (1 + X) ^ (n - k))) ?_
-  intro k hk
+  refine natDegree_sum_le_of_forall_le _ _ fun k hk => ?_
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  calc
-    (C (q.coeff k) * (X ^ k * (1 + X) ^ (n - k))).natDegree ≤
-        (X ^ k * (1 + X) ^ (n - k) : R[X]).natDegree :=
-      natDegree_C_mul_le _ _
-    _ ≤ (X ^ k : R[X]).natDegree +
-        ((1 + X) ^ (n - k) : R[X]).natDegree := natDegree_mul_le
-    _ ≤ k + (n - k) := by
-      gcongr
-      · simp
-      · rw [show (1 + X : R[X]) = X + C 1 by simp [add_comm],
-          natDegree_pow_X_add_C]
-    _ = n := Nat.add_sub_of_le hkn
+  refine (natDegree_C_mul_le _ _).trans (natDegree_mul_le.trans ?_)
+  rw [show (1 + X : R[X]) = X + C 1 by simp [add_comm], natDegree_pow_X_add_C, natDegree_X_pow]
+  lia
 
 /-- The Bernstein expansion of a polynomial of degree at most `n` is its Möbius transform with
 matrix `(1, 0; 1, 1)`. -/

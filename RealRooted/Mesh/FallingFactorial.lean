@@ -100,23 +100,15 @@ private theorem meshGE_of_pairwise_sort {W : ℝ[X]} (hs : W.Splits)
 private theorem pairwise_of_listInterlaces_map :
     ∀ (ss rs : List ℝ), ListInterlaces ss rs → ListInterlaces (ss.map (· + 1)) rs →
       rs.Pairwise (fun a b : ℝ => a + 1 ≤ b)
-  | [], [], _, _ => by simp
-  | [], [_], _, _ => by simp
-  | [], _ :: _ :: _, h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [], h, _ => by simp [ListInterlaces] at h
-  | _ :: _, [_], h, _ => by simp [ListInterlaces] at h
-  | s :: ss, r₁ :: r₂ :: rs, h, h' => by
-      simp only [List.map_cons] at h'
-      obtain ⟨h1, h2, h3⟩ := h
-      obtain ⟨h1', h2', h3'⟩ := h'
+  | [], [], _, _ | [], [_], _, _ => by simp
+  | [], _ :: _ :: _, h, _ | _ :: _, [], h, _ | _ :: _, [_], h, _ => by
+      simp [ListInterlaces] at h
+  | s :: ss, r₁ :: r₂ :: rs, ⟨h1, h2, h3⟩, ⟨h1', h2', h3'⟩ => by
       have ih := pairwise_of_listInterlaces_map ss (r₂ :: rs) h3 h3'
-      rw [List.pairwise_cons]
-      refine ⟨?_, ih⟩
-      intro x hx
+      refine List.pairwise_cons.2 ⟨fun x hx => ?_, ih⟩
       rcases List.mem_cons.mp hx with rfl | hx
       · linarith
-      · have := (List.pairwise_cons.mp ih).1 x hx
-        linarith
+      · linarith [(List.pairwise_cons.mp ih).1 x hx]
 
 private theorem listInterlaces_cons_map_add_one :
     ∀ (ss : List ℝ) (c : ℝ), ss.Pairwise (fun a b : ℝ => a + 1 ≤ b) →

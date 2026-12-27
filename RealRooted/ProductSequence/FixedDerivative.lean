@@ -74,18 +74,13 @@ theorem strictInterl_iterate_derivative_mul_X_sub_C_pow_succ
     StrictInterl
       (derivative^[r] (q * (X - C a) ^ n))
       (derivative^[r] (q * (X - C a) ^ (n + 1))) := by
-  have hpow_ne : ((X - C a) ^ n : ℝ[X]) ≠ 0 := pow_ne_zero n (X_sub_C_ne_zero a)
-  have hp_ne : q * (X - C a) ^ n ≠ 0 := mul_ne_zero hq_pos.ne_zero hpow_ne
-  have hp_splits : (q * (X - C a) ^ n).Splits :=
-    hq.mul ((Polynomial.Splits.X_sub_C a).pow n)
-  have hbase :
-      Interl (q * (X - C a) ^ n) (q * (X - C a) ^ (n + 1)) := by
+  have hp_ne : q * (X - C a) ^ n ≠ 0 :=
+    mul_ne_zero hq_pos.ne_zero (pow_ne_zero n (X_sub_C_ne_zero a))
+  have hbase : Interl (q * (X - C a) ^ n) (q * (X - C a) ^ (n + 1)) := by
     simpa [pow_succ, mul_assoc, mul_left_comm, mul_comm] using
-      (Interlaces.toStrictInterl
-        (interlaces_self_mul_of_natDegree_eq_one hp_ne hp_splits
-          (natDegree_X_sub_C a))).toInterl
-  have hinter := hbase.iterate_derivative r
-  exact hinter.toStrictInterl_of_ne
+      (Interlaces.toStrictInterl (interlaces_self_mul_of_natDegree_eq_one hp_ne
+        (hq.mul ((Polynomial.Splits.X_sub_C a).pow n)) (natDegree_X_sub_C a))).toInterl
+  exact (hbase.iterate_derivative r).toStrictInterl_of_ne
     (iterate_derivative_mul_X_sub_C_pow_standard hq_pos hq hr a n).2.1
     (iterate_derivative_mul_X_sub_C_pow_standard hq_pos hq hr a (n + 1)).2.1
 

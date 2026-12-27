@@ -58,17 +58,10 @@ theorem signatures_eq_one_iff_isGreatest {p : ℝ[X]} (hp : p.Monic)
   classical
   have he := two_mul_card_roots_gt_eq_signatures_sub_one hp hd hR
   have hz : (p.roots.toFinset.filter fun r => R < r).card = 0 ↔
-      ∀ r : ℝ, p.IsRoot r → r ≤ R := by
+      IsGreatest {r : ℝ | p.IsRoot r} R := by
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    simp only [Multiset.mem_toFinset, mem_roots hp.ne_zero, not_lt]
-  constructor
-  · intro h
-    have hc : ((p.roots.toFinset.filter fun r => R < r).card : ℤ) = 0 := by lia
-    have hc' : (p.roots.toFinset.filter fun r => R < r).card = 0 := by exact_mod_cast hc
-    exact ⟨hR, hz.mp hc'⟩
-  · intro h
-    have hc := hz.mpr h.2
-    rw [hc, Nat.cast_zero, mul_zero] at he
-    lia
+    simp [IsGreatest, upperBounds, mem_roots hp.ne_zero, hR.eq_zero]
+  rw [← hz]
+  lia
 
 end Polynomial

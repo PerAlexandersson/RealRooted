@@ -113,22 +113,14 @@ theorem sum_choose_mul_choose_shift (m k : ℕ) :
     ∑ i ∈ Finset.range (k + 1),
         Nat.choose k i * Nat.choose (2 * m + k) (m + i) =
       Nat.choose (2 * m + 2 * k) (m + k) := by
-  have h1 : Nat.choose (2 * m + 2 * k) (m + k) =
-      ∑ i ∈ Finset.range (m + k + 1),
-        Nat.choose k i * Nat.choose (2 * m + k) (m + k - i) := by
-    rw [show 2 * m + 2 * k = k + (2 * m + k) by ring, Nat.add_choose_eq]
-    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      fun i j => Nat.choose k i * Nat.choose (2 * m + k) j]
-  rw [h1, ← Finset.sum_subset (Finset.range_mono (by lia : k + 1 ≤ m + k + 1))]
-  · rw [← Finset.sum_flip]
-    exact Finset.sum_congr rfl fun x hx => by
-      rw [Nat.choose_symm (Finset.mem_range_succ_iff.mp hx),
-        Nat.add_sub_assoc (Finset.mem_range_succ_iff.mp hx)]
+  rw [show 2 * m + 2 * k = k + (2 * m + k) by ring, Nat.add_choose_eq,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    ← Finset.sum_subset (Finset.range_mono (by lia : k + 1 ≤ m + k + 1))]
+  · refine Finset.sum_congr rfl fun i hi => congrArg _ (Nat.choose_symm_of_eq_add ?_)
+    simp only [Finset.mem_range] at hi
+    lia
   · intro x _ hx
-    have hx' : k < x :=
-      Nat.lt_of_succ_le (Nat.le_of_not_gt (by simpa [Finset.mem_range] using hx))
-    rw [Nat.choose_eq_zero_of_lt hx']
-    ring
+    rw [Nat.choose_eq_zero_of_lt (by simpa [Finset.mem_range] using hx), zero_mul]
 
 /-- Reciprocal-factorial form of the Chu--Vandermonde summation appearing in
 the Mao--Wang Section 2 coefficient bridge. -/

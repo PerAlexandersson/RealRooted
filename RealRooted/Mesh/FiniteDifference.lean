@@ -260,20 +260,10 @@ theorem meshDifference_leadingCoeff_of_ne_one (p : ℝ[X]) (α lam : ℝ)
     (meshDifference α lam p).leadingCoeff = (1 - lam) * p.leadingCoeff := by
   by_cases hp0 : p = 0
   · simp [meshDifference, hp0]
-  let q := p.comp (X - C α)
-  have hqdeg : q.natDegree = p.natDegree := by
-    dsimp [q]
-    rw [natDegree_comp_eq_of_mul_ne_zero (by simp [hp0])]
-    simp
-  have hqlead : q.leadingCoeff = p.leadingCoeff := by
-    dsimp [q]
-    rw [leadingCoeff_comp (by simp), leadingCoeff_X_sub_C, one_pow, mul_one]
-  change (meshDifference α lam p).coeff (meshDifference α lam p).natDegree = _
-  rw [meshDifference_natDegree_of_ne_one p α lam hlam]
-  have hqcoeff : q.coeff p.natDegree = p.leadingCoeff := by rw [← hqdeg, coeff_natDegree, hqlead]
-  simp only [meshDifference, coeff_sub, coeff_C_mul]
-  change p.coeff p.natDegree - lam * q.coeff p.natDegree = _
-  rw [coeff_natDegree, hqcoeff]
+  have h := coeff_comp_degree_mul_degree (p := p) (q := X - C α) (by simp)
+  rw [natDegree_X_sub_C, mul_one, leadingCoeff_X_sub_C, one_pow, mul_one] at h
+  rw [leadingCoeff, meshDifference_natDegree_of_ne_one p α lam hlam, meshDifference, coeff_sub,
+    coeff_C_mul, h, coeff_natDegree]
   ring
 
 private theorem strictInterl_of_stable_same_degree_lc {f g : ℝ[X]}

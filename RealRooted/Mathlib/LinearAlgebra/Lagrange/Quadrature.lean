@@ -208,16 +208,11 @@ theorem symmetrizedCollocationMatrix_isSymm {q : ℕ}
       quadratureWeight L x i * collocationMatrix D x i j =
         quadratureWeight L x j * collocationMatrix D x j i) :
     (symmetrizedCollocationMatrix L D x).IsSymm := by
-  apply Matrix.IsSymm.ext
-  intro i j
+  refine Matrix.IsSymm.ext fun i j => ?_
   have hi := hweight i
   have hj := hweight j
-  have hsqrti : Real.sqrt (quadratureWeight L x i) ≠ 0 :=
-    (Real.sqrt_pos.2 hi).ne'
-  have hsqrtj : Real.sqrt (quadratureWeight L x j) ≠ 0 :=
-    (Real.sqrt_pos.2 hj).ne'
   rw [symmetrizedCollocationMatrix, symmetrizedCollocationMatrix]
-  field_simp [hsqrti, hsqrtj]
+  field_simp [(Real.sqrt_pos.2 hi).ne', (Real.sqrt_pos.2 hj).ne']
   rw [Real.sq_sqrt hi.le, Real.sq_sqrt hj.le]
   exact (hweighted i j).symm
 

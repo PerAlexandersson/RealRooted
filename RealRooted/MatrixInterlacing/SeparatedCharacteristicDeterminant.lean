@@ -168,18 +168,11 @@ theorem separatedCharacteristicFinMatrix_charpoly {h m : ℕ} (hh : 0 < h)
         C (X : ℝ[X]) * ∏ j, (X - C (C (b j))) := by
   rw [separatedCharacteristicFinMatrix_eq_upper_add_vecMulVec,
     Matrix.charpoly_add_vecMulVec, separatedCharacteristicUpperFinMatrix_charpoly,
-    ← Matrix.cramer_eq_adjugate_mulVec]
-  unfold dotProduct
-  rw [Finset.sum_eq_single (⟨0, by lia⟩ : Fin (h + m))]
+    ← Matrix.cramer_eq_adjugate_mulVec, dotProduct,
+    Finset.sum_eq_single_of_mem (⟨0, by lia⟩ : Fin (h + m)) (Finset.mem_univ _)]
   · simp [separatedCharacteristicXColumn,
       separatedCharacteristicUpperFinMatrix_cramer_zero hh a b]
   · intro j _ hj
-    have hj0 : (j : ℕ) ≠ 0 := by
-      intro hval
-      apply hj
-      apply Fin.ext
-      exact hval
-    simp [separatedCharacteristicXColumn, hj0]
-  · simp
+    simp [separatedCharacteristicXColumn, show (j : ℕ) ≠ 0 from fun hv => hj (Fin.ext hv)]
 
 end RealRooted

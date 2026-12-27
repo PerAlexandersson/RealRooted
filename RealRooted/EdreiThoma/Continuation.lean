@@ -411,22 +411,16 @@ private lemma pn_succ_le_T (n k : ℕ) (sγ : Summable fun m => gam a m n) :
     cp a ((Sinf (n + 1)).comp (-X)) (k + 1) ≤
       cp a ((Sinf n).comp (-X)) k * ∑' μ, gam a (μ + k) n := by
   have sγ' : Summable fun μ => gam a (μ + k) n := (summable_nat_add_iff k).2 sγ
-  have hT : ∀ M, k ≤ M → pc a M (n + 1) (k + 1) ≤
-      cp a ((Sinf n).comp (-X)) k * ∑' μ, gam a (μ + k) n := by
-    intro M hM
-    rw [pc_telescope hP n k M hM]
-    calc ∑ μ ∈ Finset.Ico k M, gam a μ n * pc a μ n k
-        ≤ ∑ μ ∈ Finset.Ico k M, gam a μ n * cp a ((Sinf n).comp (-X)) k :=
-          Finset.sum_le_sum fun μ hμ => mul_le_mul_of_nonneg_left
-            (pc_le_pn hpf hP hS0 hSlim (Finset.mem_Ico.1 hμ).1) (gam_pos_of_A_pos hP μ n).le
-      _ = cp a ((Sinf n).comp (-X)) k * ∑ μ ∈ Finset.Ico k M, gam a μ n := by
-          rw [← Finset.sum_mul, mul_comm]
-      _ ≤ cp a ((Sinf n).comp (-X)) k * ∑' μ, gam a (μ + k) n := by
-          refine mul_le_mul_of_nonneg_left ?_ (pn_nonneg hpf hP hSlim n k)
-          rw [Finset.sum_Ico_eq_sum_range]
-          simp only [add_comm k]
-          exact sγ'.sum_le_tsum _ fun i _ => (gam_pos_of_A_pos hP _ n).le
-  exact le_of_tendsto (pc_tendsto hSlim (n + 1) (k + 1)) ((eventually_ge_atTop k).mono hT)
+  refine le_of_tendsto (pc_tendsto hSlim (n + 1) (k + 1))
+    ((eventually_ge_atTop k).mono fun M hM => ?_)
+  rw [pc_telescope hP n k M hM]
+  refine (Finset.sum_le_sum fun μ hμ => mul_le_mul_of_nonneg_left
+    (pc_le_pn hpf hP hS0 hSlim (Finset.mem_Ico.1 hμ).1) (gam_pos_of_A_pos hP μ n).le).trans ?_
+  rw [← Finset.sum_mul, mul_comm]
+  refine mul_le_mul_of_nonneg_left ?_ (pn_nonneg hpf hP hSlim n k)
+  rw [Finset.sum_Ico_eq_sum_range]
+  simp only [add_comm k]
+  exact sγ'.sum_le_tsum _ fun i _ => (gam_pos_of_A_pos hP _ n).le
 
 end Limits
 

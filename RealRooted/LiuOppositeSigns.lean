@@ -341,13 +341,9 @@ theorem rootCountAbove_bounds_of_crossOwned_consecutive_roots
         ((f.roots.filter (x < ·)).card : ℤ) -
           (g.roots.filter (x < ·)).card ≤ 2 := by
   intro x hx hfx hgx
-  obtain ⟨_c, _hxc, _hcroot, _hleast, howner⟩ :=
-    owner_diff_bounds_of_crossOwned_consecutive_roots
-      hf_ne hg_ne hr hs hlargest hsimple_f hsimple_g hdisj hcross
-      x hx hfx hgx
-  rcases howner with ⟨_hfc, hlow, hhigh⟩ | ⟨_hgc, hlow, hhigh⟩
-  · exact ⟨by linarith, hhigh⟩
-  · exact ⟨hlow, by linarith⟩
+  rcases owner_diff_bounds_of_crossOwned_consecutive_roots hf_ne hg_ne hr hs hlargest hsimple_f
+    hsimple_g hdisj hcross x hx hfx hgx with ⟨-, -, -, -, ⟨-, h1, h2⟩ | ⟨-, h1, h2⟩⟩ <;>
+    exact ⟨by linarith, by linarith⟩
 
 theorem of_crossOwned_consecutive_roots
     {f g : ℝ[X]} {r s : ℝ} (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)

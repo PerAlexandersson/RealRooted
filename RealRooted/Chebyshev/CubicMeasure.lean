@@ -214,13 +214,9 @@ theorem momentRow_roots {μ : Measure ℝ} [IsProbabilityMeasure μ]
   have h := Polynomial.splits_nodup_unique_roots_of_strictAnti_alternating
     (momentRow_natDegree_le μ n) (fun i : Fin (n + 1) => grid n i) (grid_strictAnti n)
     (fun i => momentRow_grid_sign hμ ha hh hb0 hb hle hdom n i (by lia))
-  refine ⟨h.1, h.2.1, h.2.2.1, ?_, h.2.2.2.2⟩
-  intro z hz
-  have hz' := h.2.2.2.1 z hz
-  change grid n n < z ∧ z < grid n 0 at hz'
-  have hleft := grid_mem n n le_rfl
-  rw [grid_zero] at hz'
-  exact ⟨hleft.1.trans hz'.1, hz'.2⟩
+  refine ⟨h.1, h.2.1, h.2.2.1, fun z hz => ?_, h.2.2.2.2⟩
+  have hz' : grid n n < z ∧ z < grid n 0 := h.2.2.2.1 z hz
+  exact ⟨((grid_mem n n le_rfl).1).trans hz'.1, grid_zero n ▸ hz'.2⟩
 
 /-- The splitting-only interface for the probability-measure criterion. -/
 theorem momentRow_splits {μ : Measure ℝ} [IsProbabilityMeasure μ]
